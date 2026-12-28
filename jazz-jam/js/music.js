@@ -53,7 +53,7 @@ window.JJ_MUSIC = (() => {
   window.addEventListener("pageshow", () => { stale = true; });
   function revive() {
     const stuck = ctx && (stale || ctx.__houseStuck || ctx.state !== "running") && performance.now() - (ctx.__born || 0) > 1000;
-    if (ctx && !stuck) { stale = false; return; }
+    if (ctx && !stuck) { stale = false; if (ctx.state !== "running") ctx.resume().catch(() => {}); return; }
     if (song && song.running) { stale = false; ensure(); return; }
     if (ctx) { try { ctx.close().catch(() => {}); } catch (e) { /* ignore */ } }
     ctx = null; bank = null;

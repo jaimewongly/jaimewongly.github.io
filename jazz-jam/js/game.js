@@ -82,11 +82,11 @@
     const list = $("songs"); let h = "";
     S.SONGS.forEach((s, i) => {
       const open = unlocked(i), b = bestOf(s.id), p = perfectOf(s.id);
-      const mins = Math.round(S.build(s).total);
+      const secs = Math.round(S.build(s).total);
       h += `<button class="song${open ? "" : " locked"}" data-i="${i}" ${open ? "" : 'aria-disabled="true"'} aria-label="${s.name}${open ? `, ${b} of 3 stars${p ? ", a Perfect take" : ""}` : ", locked"}">
         <span class="rec">${open ? record(SONG_COL[i], p) : `<span class="rec-lock">${LOCK}</span>`}</span>
         <span class="t"><b>${i + 1}. ${s.name}</b><small>${open ? s.blurb : "Play the song before to open it"}</small></span>
-        <span class="r">${open ? `<span class="stars">${[0, 1, 2].map((k) => star(k < b)).join("")}</span><small>${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, "0")}</small>` : ""}</span></button>`;
+        <span class="r">${open ? `<span class="stars">${[0, 1, 2].map((k) => star(k < b)).join("")}</span><small>${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}</small>` : ""}</span></button>`;
     });
     list.innerHTML = h;
     const done = S.SONGS.filter((s) => bestOf(s.id)).length, gold = S.SONGS.filter((s) => perfectOf(s.id)).length;
@@ -116,11 +116,15 @@
     lightStage(); soloLight(null);
     stageBox.style.setProperty("--beat", (plan.beat * (plan.bpb === 3 ? 1.5 : 2)).toFixed(3) + "s");
     $("tuning").hidden = false;
-    M.prepare(() => {
-      if (!play || play.song !== song) return;
+    const me = play;
+    M.prepare(function go() {
+      if (play !== me) return;
+      // a sheet open (help, settings) or the page away: the band waits
+      if (sheetOpen() || document.hidden) { setTimeout(go, 150); return; }
+      // the sound may have been rebuilt meanwhile (the app came back): draw the band again first
+      if (!M.start(plan, { chart: notes, lead: 0.7 })) { M.prepare(go); return; }
       $("tuning").hidden = true;
       play.state = "song";
-      M.start(plan, { chart: notes, lead: 0.7 });
       loop();
     });
   }
@@ -130,23 +134,32 @@
   }
 
   // ---------- pause (the button, or the page hiding) ----------
-  let pausedAt = null;
-  function pause(auto) {
-    if (!play || play.state !== "song" || pausedAt != null) return;
+  // quiet: held for a sheet (help, settings); the song carries on by itself when the sheet closes
+  let pausedAt = null, quietPause = false, resuming = false;
+  function pause(auto, quiet) {
+    if (!play || play.state !== "song") return;
+    if (pausedAt != null) { if (!quiet && !resuming) { quietPause = false; if (!sheetOpen()) $("pauseBack").hidden = false; } return; }
     pausedAt = M.heard() || 0; releaseAll(true); M.stop();
-    $("pauseBack").hidden = false;
+    quietPause = !!quiet;
+    if (!quiet) $("pauseBack").hidden = false;
     if (!auto) M.sfx.tap();
   }
   function resume() {
-    if (!play || pausedAt == null) return;
-    $("pauseBack").hidden = true;
-    const from = Math.max(0, pausedAt - 2 * play.plan.beat); pausedAt = null;
-    M.prepare(() => { if (!play) return; M.start(play.plan, { chart: play.notes, from, lead: 1.0 }); });
+    if (!play || pausedAt == null || resuming) return;
+    $("pauseBack").hidden = true; quietPause = false; resuming = true;
+    const from = Math.max(0, pausedAt - 2 * play.plan.beat), me = play;
+    M.prepare(function again() {
+      resuming = false;
+      if (play !== me || pausedAt == null) return;
+      if (document.hidden) { $("pauseBack").hidden = false; return; }   // still paused, still at the same place
+      if (!M.start(play.plan, { chart: play.notes, from, lead: 1.0 })) { resuming = true; M.prepare(again); return; }
+      pausedAt = null;
+    });
   }
   $("pauseBtn").addEventListener("click", () => pause(false));
   $("goOn").addEventListener("click", () => { M.sfx.tap(); resume(); });
-  $("restart").addEventListener("click", () => { $("pauseBack").hidden = true; pausedAt = null; M.sfx.tap(); begin(play.i, true); });
-  $("toList").addEventListener("click", () => { $("pauseBack").hidden = true; pausedAt = null; M.sfx.tap(); leave(); });
+  $("restart").addEventListener("click", () => { $("pauseBack").hidden = true; pausedAt = null; quietPause = false; M.sfx.tap(); begin(play.i, true); });
+  $("toList").addEventListener("click", () => { $("pauseBack").hidden = true; pausedAt = null; quietPause = false; M.sfx.tap(); leave(); });
   document.addEventListener("visibilitychange", () => { if (document.hidden) { pause(true); if (play && play.state === "curtain") skipShow(); } });
   window.addEventListener("pagehide", () => pause(true));
   window.addEventListener("blur", () => releaseAll(false));
@@ -162,7 +175,7 @@
   }
   window.addEventListener("resize", fit);
   const geo = () => {
-    const pluckY = H - Math.min(78, Math.max(58, H * 0.17)), top = 4, bw = Math.min(W * 0.94, 460), tw = bw * 0.46;
+    const pluckY = H - Math.min(78, Math.max(58, H * 0.17)), top = 4, bw = Math.min(W * 0.94, 560), tw = bw * 0.46;
     return { pluckY, top, bw, tw, cx: W / 2 };
   };
   const spacing = (G, y) => { const u = Math.max(0, Math.min(1.2, (y - G.top) / (G.pluckY - G.top))); return (G.tw + (G.bw - G.tw) * u) / 4.3; };
@@ -226,7 +239,7 @@
       const pH = (n.ts - now) / T, l = n.lane, playable = n.play || n.auto;
       if (!playable) {   // Easy: the in-between notes play by themselves; a small dot shows them go by
         const y = yAt(G, pH); if (y > G.pluckY + 6 || y < G.top) continue;
-        g.beginPath(); g.arc(laneX(G, l, y), y, noteR(G, y) * 0.34, 0, Math.PI * 2); g.fillStyle = "#8a6c62"; g.fill();
+        g.beginPath(); g.arc(laneX(G, l, y), y, noteR(G, y) * 0.28, 0, Math.PI * 2); g.fillStyle = "#6a5048"; g.fill();
         continue;
       }
       const alpha = n.judged === "miss" ? 0.4 : 1;
@@ -240,8 +253,13 @@
             const w0 = noteR(G, y0) * 0.55, w1 = noteR(G, y1) * 0.55, x0 = laneX(G, l, y0), x1 = laneX(G, l, y1);
             g.beginPath(); g.moveTo(x0 - w0, y0); g.lineTo(x1 - w1, y1); g.arc(x1, y1, w1, Math.PI, 0); g.lineTo(x0 + w0, y0); g.closePath();
             g.fillStyle = n.broke ? "#8a6c62" : LANE_COL[l]; g.fill(); g.strokeStyle = INK; g.lineWidth = 2.4; g.stroke();
-            if (!n.broke) { g.strokeStyle = "rgba(255,250,243,.55)"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0 - w0 * 0.35, y0 - 6); g.lineTo(x1 - w1 * 0.35, y1 + 4); g.stroke(); }
           }
+        }
+        if (holding) {   // the head sits in its ring while held
+          const x = laneX(G, l, G.pluckY), r = noteR(G, G.pluckY);
+          g.beginPath(); g.arc(x, G.pluckY, r, 0, Math.PI * 2); g.fillStyle = CREAM; g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke();
+          g.beginPath(); g.arc(x, G.pluckY, r * 0.52, 0, Math.PI * 2); g.fillStyle = LANE_COL[l]; g.fill(); g.lineWidth = 1.8; g.stroke();
+          g.beginPath(); g.arc(x, G.pluckY, r * 0.16, 0, Math.PI * 2); g.fillStyle = INK; g.fill();
         }
         if (holding || (n.judged && n.judged !== "miss")) { g.globalAlpha = 1; continue; }
       }
@@ -395,7 +413,7 @@
       stageBox.style.setProperty("--groove", play.groove.toFixed(3));
       $("groove").dataset.n = Math.round(play.groove * 5);
       $("progFill").style.width = Math.max(0, Math.min(100, (now / play.plan.total) * 100)).toFixed(1) + "%";
-      if (now > play.plan.total - 0.1) { finish(); return; }
+      if (now > play.plan.total - 0.1 + Math.max(0, offset())) { finish(); return; }
     }
     if (play.state === "curtain") showFrame();
     draw();
@@ -412,9 +430,11 @@
       if (n.hold) { max += 0.5; if (n.done && !n.broke) got += 0.5; else if (n.judged !== "miss") broke++; }
     });
     const pct = max ? got / max : 1;
-    return { pct, stars: pct >= 0.92 ? 3 : pct >= 0.72 ? 2 : 1, perfect: missed === 0 && broke === 0 && ns.length > 0, missed, broke };
+    const lags = ns.filter((n) => typeof n.lag === "number").map((n) => n.lag), lag = lags.length ? lags.reduce((a, b) => a + b, 0) / lags.length : 0;
+    return { pct, stars: pct >= 0.92 ? 3 : pct >= 0.72 ? 2 : 1, perfect: missed === 0 && broke === 0 && ns.length > 0, missed, broke, lag };
   }
   function finish(forced) {
+    play.notes.forEach((n) => { if (n.hold && n.holding !== false && n.holding != null && !n.done && !n.broke) holdDone(n); });
     const res = forced || result(), s = play.song, d = play.diff;
     play.res = res;
     const b = save.best[s.id] && typeof save.best[s.id] === "object" ? save.best[s.id] : {};
@@ -437,7 +457,7 @@
     cur.events.filter((e) => e.k === "bass").forEach((e) => notes.push(Object.assign({ t: e.t, d: e.d, m: e.m, lane: S.laneOf(Math.min(55, e.m)), ts: e.t * cur.beat, te: (e.t + e.d) * cur.beat, play: false, auto: true, judged: null, hold: false })));
     play.showNotes = notes;
     show_ = { at: performance.now(), skipOk: performance.now() + 1200, spot: -1, done: false, buzzed: {} };
-    M.prepare(() => { if (play && play.state === "curtain") M.curtain(cur, 0.35); });
+    M.prepare(function go() { if (play && play.state === "curtain" && show_ && !show_.done && !M.curtain(cur, 0.35)) M.prepare(go); });
     stageBox.classList.add("show");
     $("hintLine").textContent = "The curtain call.";
     setTimeout(() => { if (show_ && !show_.done) showSkip(); }, 1200);
@@ -464,7 +484,10 @@
     show_.done = true; hideSkip(); stageBox.classList.remove("show"); soloLight(null);
     play.state = "card"; showCard();
   }
+  let cardAt = 0;
   function skipShow() { if (!show_ || show_.done) return; M.stop(); endShow(); }
+  // the click that follows a skipping tap, and any click in the card's first moment, lands on nothing
+  document.addEventListener("click", (e) => { if (performance.now() - cardAt < 450 && e.target.closest && e.target.closest("#card")) { e.stopPropagation(); e.preventDefault(); } }, true);
   function showSkip() { $("skipNote").hidden = false; }
   function hideSkip() { $("skipNote").hidden = true; }
   // a tap or Enter, Space or Escape skips the show (after the 1.2 s grace)
@@ -483,7 +506,11 @@
     $("cardTitle").textContent = s.name;
     $("cardStars").innerHTML = [0, 1, 2].map((k) => star(k < r.stars, "land")).join("");
     [...$("cardStars").children].forEach((el, k) => { el.style.animationDelay = (0.15 + k * 0.32) + "s"; el.classList.toggle("off", k >= r.stars); });
-    $("cardLine").textContent = `Timing ${Math.round(r.pct * 100)}%` + (r.perfect ? ". Every note played." : r.missed ? `. ${r.missed} note${r.missed === 1 ? "" : "s"} played soft.` : ". Every note played.");
+    const bits = [];
+    if (r.missed) bits.push(`${r.missed} note${r.missed === 1 ? "" : "s"} played soft`);
+    if (r.broke) bits.push(`${r.broke} long note${r.broke === 1 ? "" : "s"} let go early`);
+    $("cardLine").textContent = `Timing ${Math.round(r.pct * 100)}%. ` + (bits.length ? bits.join(", ") + "." : "Every note played.");
+    cardAt = performance.now();
     $("cardGold").hidden = !r.perfect;
     $("cardGoldArt").innerHTML = record("#ffd45e", true, 56);
     $("cardGoldText").textContent = r.newPerfect ? "A Perfect take! A gold record for this song." : "A Perfect take.";
@@ -493,11 +520,11 @@
     $("card").hidden = false; $("admireBack").hidden = true;
     for (let k = 0; k < r.stars; k++) M.sfx.star(k, 0.15 + k * 0.32);
     if (r.perfect) M.sfx.perfect(0.15 + r.stars * 0.32 + 0.2); else M.sfx.done(0.15 + r.stars * 0.32 + 0.3);
-    $("hintLine").textContent = r.perfect ? "A gold record goes on the song's sleeve." : r.stars < 3 ? "Every play counts. Try Settings, Timing if the taps feel early or late." : "Three stars. Lovely timing.";
+    $("hintLine").textContent = r.perfect ? "A gold record goes on the song's sleeve." : Math.abs(r.lag || 0) > 0.045 ? `Your taps ran a little ${r.lag > 0 ? "late" : "early"}. Settings, Timing can allow for it.` : r.stars < 3 ? "Every play counts." : "Three stars. Lovely timing.";
   }
-  function hideCard() { $("card").hidden = true; $("admireBack").hidden = true; }
-  $("cardX").addEventListener("click", () => { M.sfx.tap(); $("card").hidden = true; $("admireBack").hidden = false; });
-  $("admireBack").addEventListener("click", () => { M.sfx.tap(); $("card").hidden = false; $("admireBack").hidden = true; });
+  function hideCard() { $("card").hidden = true; $("admireBack").hidden = true; $("hintLine").style.visibility = ""; }
+  $("cardX").addEventListener("click", () => { M.sfx.tap(); $("card").hidden = true; $("admireBack").hidden = false; $("hintLine").style.visibility = "hidden"; });
+  $("admireBack").addEventListener("click", () => { M.sfx.tap(); $("card").hidden = false; $("admireBack").hidden = true; $("hintLine").style.visibility = ""; });
   $("nextBtn").addEventListener("click", () => { M.sfx.tap(); begin(play.i + 1); });
   $("againBtn").addEventListener("click", () => { M.sfx.tap(); begin(play.i, true); });
   $("listBtn").addEventListener("click", () => { M.sfx.tap(); leave(); });
@@ -506,18 +533,21 @@
   const sheets = ["helpBack", "setBack", "calBack", "pauseBack"];
   const sheetOpen = () => sheets.some((id) => !$(id).hidden);
   function openSheet(id) { $(id).hidden = false; const sh = $(id).querySelector(".sheet"); if (sh) sh.scrollTop = 0; }
-  function closeSheet(id) { $(id).hidden = true; if (id === "helpBack" && !save.help) { save.help = true; store(); } if (id === "calBack") calStop(); }
-  $("helpBtn").addEventListener("click", () => { M.sfx.tap(); if (play && play.state === "song") pause(true); openSheet("helpBack"); });
+  function closeSheet(id) {
+    $(id).hidden = true; if (id === "helpBack" && !save.help) { save.help = true; store(); } if (id === "calBack") calStop();
+    if (quietPause && !sheetOpen()) resume();
+  }
+  $("helpBtn").addEventListener("click", () => { M.sfx.tap(); if (play && play.state === "song") pause(true, true); openSheet("helpBack"); });
   // How to play closes on a tap anywhere
   $("helpBack").addEventListener("click", () => { closeSheet("helpBack"); });
-  $("setBtn").addEventListener("click", () => { M.sfx.tap(); if (play && play.state === "song") pause(true); drawSettings(); openSheet("setBack"); });
+  $("setBtn").addEventListener("click", () => { M.sfx.tap(); if (play && play.state === "song") pause(true, true); drawSettings(); openSheet("setBack"); });
   $("setBack").addEventListener("click", (e) => { if (e.target === $("setBack")) closeSheet("setBack"); });
   $("setX").addEventListener("click", () => { M.sfx.tap(); closeSheet("setBack"); });
   $("setOk").addEventListener("click", () => { M.sfx.tap(); closeSheet("setBack"); });
   $("soundRow").addEventListener("click", () => { save.sound = !save.sound; M.set(save.sound); store(); drawSettings(); M.sfx.tap(); });
-  $("setHelp").addEventListener("click", () => { M.sfx.tap(); closeSheet("setBack"); openSheet("helpBack"); });
-  $("timingRow").addEventListener("click", () => { M.sfx.tap(); closeSheet("setBack"); openCal(); });
-  document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; for (const id of sheets) if (!$(id).hidden) { if (id === "pauseBack") resume(); else closeSheet(id); e.preventDefault(); return; } });
+  $("setHelp").addEventListener("click", () => { M.sfx.tap(); openSheet("helpBack"); closeSheet("setBack"); });
+  $("timingRow").addEventListener("click", () => { M.sfx.tap(); openCal(); closeSheet("setBack"); });
+  document.addEventListener("keydown", (e) => { if (!$("pauseBack").hidden && (e.key === " " || e.key === "Enter") && e.target === document.body) { e.preventDefault(); resume(); return; } if (e.key !== "Escape") return; for (const id of sheets) if (!$(id).hidden) { if (id === "pauseBack") resume(); else closeSheet(id); e.preventDefault(); return; } });
   function drawSettings() {
     $("soundRow").setAttribute("aria-checked", save.sound);
     $("timingVal").textContent = save.offset === 0 ? "as it is" : `${Math.abs(save.offset)} ms ${save.offset > 0 ? "later" : "earlier"}`;
@@ -533,7 +563,9 @@
   function calStop() { if (cal) { clearTimeout(cal.timer); cal = null; } $("calPad").classList.remove("live"); }
   $("calStart").addEventListener("click", () => {
     calStop();
+    if (!M.on) { calShow("Turn Sound on in Settings first: the check plays clicks to tap along with."); return; }
     M.prepare(() => {
+      if ($("calBack").hidden) return;
       const c = M.ensure(); if (!c) return;
       const beat = 0.6;
       cal = { t0: c.currentTime + 0.01 + 0.5, beat, taps: [] };   // the audio clock's time of the first click
