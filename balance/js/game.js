@@ -576,7 +576,7 @@
     const chipT = setTimeout(() => { chip.hidden = false; }, GRACE);
     const onTap = (e) => {
       if (!still()) { endSkip(); return; }
-      if (e.type === "keydown" ? !["Enter", " ", "Escape"].includes(e.key) : e.target.closest("button, a, dialog")) return;   // Retry and the header buttons still work
+      if (e.type === "keydown" ? !["Enter", " ", "Escape"].includes(e.key) : e.target.closest(".hf, dialog, #retry-btn, #levels-btn, #level-pill")) return;   // Retry, Levels and the header still work
       if (performance.now() - t0 < GRACE) return;
       e.preventDefault(); e.stopPropagation();
       if (e.type === "pointerdown") swallowClick();
