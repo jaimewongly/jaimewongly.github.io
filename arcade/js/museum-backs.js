@@ -12,6 +12,25 @@ window.MUSEUM_BACKS = (() => {
     const f = (v) => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k);
     return "#" + ((1 << 24) | (f(r) << 16) | (f(gg) << 8) | f(b)).toString(16).slice(1);
   };
+  // Blueberry's mane from behind (Jaime, 2026-12-28: drawn properly, with an outline, not a flat stripe): a crest over
+  // the crown between his ears and outlined locks falling to his right, into the mane the closet draws behind his head.
+  // drop: his front crest (the closet's faceExtra) would peek over the top of the head between the ears, so it goes.
+  // Two looks; "A" is in. To swap to "B" (centre tufts straight down the back of his head) change BLUEBERRY_BACK below.
+  const lock = (d, hl = []) => `<path d="${d}" fill="#5b4fa0" stroke="#7a4e32" stroke-width="4.5" stroke-linejoin="round"/>` +
+    hl.map((q) => `<path d="${q}" fill="none" stroke="#7d72c4" stroke-width="3" stroke-linecap="round"/>`).join("");
+  const tuftB = (cx, y, h, lean) => `M${cx - 26},${y} C${cx - 30},${y + h * .5} ${cx - 12 + lean},${y + h * .8} ${cx + lean},${y + h} C${cx + 12 + lean},${y + h * .8} ${cx + 30},${y + h * .5} ${cx + 26},${y} Z`;
+  const BLUEBERRY_MANE = {
+    A: { late: true, drop: ["M66,58 C74,30", "M82,44 Q118,32", "M108,50 Q126,55"],
+      top: lock("M94,68 C84,52 96,36 116,36 C140,36 160,48 172,70 C162,68 152,68 144,72 C136,66 124,66 114,70 C106,66 100,68 94,68 Z", ["M104,46 Q130,40 154,56"]),
+      m: lock("M140,64 C160,66 176,80 180,100 C183,114 180,126 174,134 Q170,140 166,134 C160,122 154,110 148,100 C142,90 134,80 124,74 Z", ["M158,80 Q172,98 172,120"]) +
+        lock("M112,66 C134,66 150,82 156,104 C160,120 158,138 152,150 Q148,156 144,150 C138,134 132,118 126,106 C120,94 112,86 102,80 Z", ["M130,82 Q144,100 148,132"]) +
+        lock("M92,66 C108,68 120,80 124,96 C126,106 126,114 122,120 Q118,124 116,118 C110,106 104,96 98,90 C94,86 88,82 82,80 Z", ["M102,80 Q114,90 118,106"]) },
+    B: { late: true, drop: ["M66,58 C74,30", "M82,44 Q118,32", "M108,50 Q126,55"],
+      top: lock("M86,60 C84,46 92,36 102,36 C112,36 120,46 118,60 C110,64 94,64 86,60 Z", ["M96,46 Q102,40 108,44"]),
+      m: lock(tuftB(100, 112, 46, -6), ["M94,124 Q96,140 94,150"]) + lock(tuftB(100, 82, 46, 7), ["M102,94 Q108,108 106,120"]) +
+        lock(tuftB(100, 52, 46, -7), ["M96,64 Q96,78 92,90"]) },
+  };
+  const BLUEBERRY_BACK = BLUEBERRY_MANE.A;
   const BACKS = {
     tumble: { m: '<path d="M40,96 Q100,70 160,96 L160,40 L40,40 Z" fill="#a8a0b8"/><path d="M60,150 Q100,166 140,150" fill="none" stroke="#e9e4ef" stroke-width="12" stroke-linecap="round"/>' },
     capy: { m: '' },
@@ -30,7 +49,7 @@ window.MUSEUM_BACKS = (() => {
     luigi: { m: '' },
     cheese: { m: '<ellipse cx="100" cy="162" rx="54" ry="26" fill="#ffe7c2"/>' },
     snowpig: { m: '' },
-    blueberry: { m: '<path d="M86,30 C94,22 110,22 116,32 C122,70 122,120 114,176 C106,182 94,182 88,176 C80,120 80,70 86,30 Z" fill="#5b4fa0"/><path d="M98,36 Q104,100 100,170" fill="none" stroke="#7d72c4" stroke-width="5" stroke-linecap="round"/>' },   // his mane, down the back of his head
+    blueberry: BLUEBERRY_BACK,   // his mane, down the back of his head (BLUEBERRY_MANE above)
     gator: { m: '<g fill="#5fae6c" stroke="#7a4e32" stroke-width="3"><ellipse cx="100" cy="62" rx="6" ry="8"/><ellipse cx="100" cy="84" rx="7" ry="9"/><ellipse cx="100" cy="108" rx="7.5" ry="10"/><ellipse cx="100" cy="134" rx="8" ry="10.5"/></g>' },
     camel: { m: '' },
   };
@@ -49,6 +68,7 @@ window.MUSEUM_BACKS = (() => {
       const kids = [...root.childNodes]; let lastG = -1; kids.forEach((n, i) => { if (n.nodeName === "g") lastG = i; });
       kids.forEach((n, i) => { if (i > lastG && n.nodeName !== "defs" && n.nodeName !== "style") root.removeChild(n); });
     } else {
+      if (B.drop) for (const p of [...root.getElementsByTagName("path")]) if (B.drop.some((x) => (p.getAttribute("d") || "").startsWith(x))) p.remove();
       const paths = [...root.getElementsByTagName("path")], hp = B.head || "M100,5";
       const head = paths.find((p) => (p.getAttribute("d") || "").startsWith(hp) && !isOutline(fillOf(p)) && !/url\(/.test(fillOf(p)));
       if (head) {
@@ -76,11 +96,12 @@ window.MUSEUM_BACKS = (() => {
           `<clipPath id="${pre}l"><rect x="-300" y="${line}" width="800" height="600"/></clipPath><clipPath id="${pre}h"><path d="${d}"${T}/></clipPath></defs>` +
           (ears ? `<g clip-path="url(#${pre}o)">${ears}</g>` : "") +
           `<g clip-path="url(#${pre}l)"><path d="${d}"${T} fill="none" stroke="#7a4e32" stroke-width="10" stroke-linejoin="round"/><path d="${d}"${T} fill="${fur}"/>` +
-          `<g clip-path="url(#${pre}h)">${B.m || ""}` +
-          // the crown whorl and the nape: what tells you it's the back of a head
-          `<path d="M92,70 q10,4 8,18 M104,68 q9,6 5,19" fill="none" stroke="${shade(fur, -0.1)}" stroke-width="4" stroke-linecap="round"/>` +
+          `<g clip-path="url(#${pre}h)">${B.late ? "" : B.m || ""}` +
+          // the crown whorl and the nape: what tells you it's the back of a head (B.late: a mane that lies over the nape
+          // instead, and hides the whorl; B.top: a piece over the head's edge, e.g. a mane tuft between the ears)
+          (B.late ? "" : `<path d="M92,70 q10,4 8,18 M104,68 q9,6 5,19" fill="none" stroke="${shade(fur, -0.1)}" stroke-width="4" stroke-linecap="round"/>`) +
           `<path d="M66,146 q6,8 12,0 q6,8 12,0 q6,8 12,0 q6,8 12,0 q6,8 12,0 q6,8 12,0" fill="none" stroke="${shade(fur, -0.14)}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` +
-          `</g></g>` + (fruit ? `<g${T}>${fruit}</g>` : "");
+          `${B.late ? B.m || "" : ""}</g>${B.top || ""}</g>` + (fruit ? `<g${T}>${fruit}</g>` : "");
       }
     }
     const g = doc.createElementNS(NS, "g"); g.setAttribute("transform", "translate(200 0) scale(-1 1)");
