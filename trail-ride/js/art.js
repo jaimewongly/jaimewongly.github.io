@@ -15,59 +15,66 @@ window.TrailArt = (function () {
   const PONY_NAME = "Blueberry";   // Jaime named him (2026-12-27); not shown in the game
   const f2 = (n) => Math.round(n * 100) / 100;
 
-  // ---------------------------------------------------------------- the pony
-  const COAT = "#e8b77a", FAR = "#c98f55", MANE = "#8a5a3a", HOOF = "#6b4a33", MUZ = "#f6dcb4";
+  // ---------------------------------------------------------------- the pony (Blueberry, option A, 2026-12-27)
+  // periwinkle coat, an indigo flowing mane, the teal blanket. Body, neck, head and muzzle are ONE silhouette:
+  // an outline pass first, then the fill pass on top, so there are no seams at the neck.
+  const PC = { coat: "#93b6ea", far: "#7294cf", mane: "#5b4fa0", maneD: "#463c86", muz: "#cfe0f7", hoof: "#5d4a3a",
+    ear: "#f4b9c9", blush: "#f6a7c0", blanket: "#5fa59b", blanket2: "#8fcbc1", saddle: "#a8743f" };
+  const BODY = `<ellipse cx="42" cy="54" rx="25" ry="14"/>`;
+  const NECK = `<path d="M45 52 C47 40 53 31 60 27 L80 35 C78 46 73 53 66.5 57.5 C61 61.5 55 63 49 62 Z"/><ellipse cx="60" cy="53.5" rx="9.5" ry="9"/>`;
+  const HEAD = `<ellipse cx="72" cy="27" rx="21" ry="18.5"/>`, MUZZLE = `<ellipse cx="87" cy="36" rx="12.2" ry="9.4"/>`;
+  const EYES = [[73, 25, 4.3, 6.2], [86.5, 23.5, 3, 5]];                       // near eye, far eye
+  const NOSTRILS = [[89, 32.6, 1.5, 2.1, -20], [95.2, 31.6, 1.2, 1.8, -10]];
+  // a hand-drawn hair shape: one outlined path, plus a few inner strand lines in the darker mane shade
+  const hair = (d, lines) => `<path d="${d}" fill="${PC.mane}" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` +
+    lines.map((q) => `<path d="${q}" fill="none" stroke="${PC.maneD}" stroke-width="1.7" stroke-linecap="round"/>`).join("");
+  // the flowing tail, behind the body
+  const TAIL = hair("M24 45 C12 40 2 47 1 57 C0.5 63 2 68 5.5 71.5 C6 68.5 8 67 11 67.5 C11.5 66 14 64 16.5 64.5 C17 60 20 56 25 54 Z",
+    ["M19 47 Q8 53 6.5 66", "M22 51 Q15 57 13.5 63"]);
+  // the neck mane (sways a little as he walks) and the swooping forelock
+  const mane = (sw) => `<g transform="rotate(${f2(sw * 0.35)} 60 12)">` +
+    hair("M66 6 C60 3.5 53 6 51.5 11.5 C46.5 12.5 44.5 17 46 21.5 C42.5 23.5 41 28 42.8 31.5 C39.5 34.5 38.5 38.5 41 42 C39.5 45 41.5 48 45.5 48.5 L49 45 C50 40 53 33 57 27 C59 22 62 17 66 13 Z",
+      ["M61 10 Q54 13.5 49.5 19.5", "M58 18 Q51 22.5 46.5 29", "M55 27 Q49 32 44.5 39"]) + `</g>` +
+    hair("M62 9 C66 2.5 78 2 83.5 6.5 C87.5 10 88.5 15 86.6 18.4 C86 15.5 84 13 80.5 12.5 C77 12.2 74.5 14.5 72.8 17 C71.5 14.5 69 13 66 13.4 C64 12.5 62 11 62 9 Z",
+      ["M67 7 Q78 5.5 84.5 12.5", "M66.5 10.5 Q71 10.5 73.5 13.5"]);
+  const EARS = `<ellipse cx="62.5" cy="7" rx="5" ry="10" fill="${PC.coat}" stroke="${O}" stroke-width="2.6" transform="rotate(-18 62.5 7)"/><ellipse cx="63.4" cy="8" rx="2" ry="5.5" fill="${PC.ear}" transform="rotate(-18 63.4 8)"/>` +
+    `<ellipse cx="76" cy="6" rx="5" ry="10" fill="${PC.coat}" stroke="${O}" stroke-width="2.6" transform="rotate(16 76 6)"/><ellipse cx="75.4" cy="7" rx="2" ry="5.5" fill="${PC.ear}" transform="rotate(16 75.4 7)"/>`;
+  const OUTLINE = `fill="${O}" stroke="${O}" stroke-width="6" stroke-linejoin="round"`;
   // a slightly tapered leg hanging from its hip (x, 58), swung by deg (positive swings the hoof back)
   function leg(x, fill, deg) {
     return `<g transform="rotate(${f2(deg)} ${x} 58)"><path d="M${x - 5.5} 56 L${x - 4.5} 80 a2.5 2.5 0 0 0 2.5 2.5 h4 a2.5 2.5 0 0 0 2.5 -2.5 L${x + 5.5} 56 Z" fill="${fill}" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>` +
-      `<path d="M${x - 4.6} 77 h9.2 v3 a2.5 2.5 0 0 1 -2.5 2.5 h-4.2 a2.5 2.5 0 0 1 -2.5 -2.5 Z" fill="${HOOF}" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/></g>`;
+      `<path d="M${x - 4.6} 77 h9.2 v3 a2.5 2.5 0 0 1 -2.5 2.5 h-4.2 a2.5 2.5 0 0 1 -2.5 -2.5 Z" fill="${PC.hoof}" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/></g>`;
   }
-  // phase: null = standing; 0..1 = the trot. opts.blink closes the eye for a moment.
+  // phase: null = standing; 0..1 = the trot. opts.blink closes the eyes for a moment.
   function pony(phase, opts = {}) {
     const walking = phase !== null && phase !== undefined;
-    const s = walking ? Math.sin(phase * Math.PI * 2) : 0;
-    const A = 15;
+    const s = walking ? Math.sin(phase * Math.PI * 2) : 0, A = 15;
     // the trot: near-front with far-back, then near-back with far-front
-    const nb = walking ? A * s : 3, fb = walking ? -A * s : -3, nf = walking ? -A * s : -3, ff = walking ? A * s : 3;
+    const nb = walking ? A * s : 3, fb = walking ? -A * s : -3, nf = walking ? -A * s : 2, ff = walking ? A * s : -3;
     const bob = walking ? -1.6 * Math.abs(Math.cos(phase * Math.PI * 2)) : 0;   // the body lifts between footfalls
     const nod = walking ? 2.2 * Math.sin(phase * Math.PI * 4) : 0;
     const swish = walking ? 6 * Math.sin(phase * Math.PI * 2 + 1) : 0;
-    const eye = opts.blink
-      ? `<path d="M72.4 25 Q76.4 28 80.4 25" fill="none" stroke="${O}" stroke-width="2.2" stroke-linecap="round"/>`
-      : `<ellipse cx="76" cy="24" rx="4.4" ry="6.4" fill="#fffaf2"/><ellipse cx="76.5" cy="24" rx="3" ry="5" fill="${O}"/><circle cx="77.6" cy="21.6" r="1.2" fill="#fff"/>`;
+    const sway = walking ? 3 * Math.sin(phase * Math.PI * 4 + 0.6) : 0;
+    const eyes = EYES.map(([x, y, rx, ry], i) => opts.blink
+      ? `<path d="M${f2(x - rx)} ${f2(y + 1)} Q${x} ${f2(y + 4)} ${f2(x + rx)} ${f2(y + 1)}" fill="none" stroke="${O}" stroke-width="${i ? 1.9 : 2.2}" stroke-linecap="round"/>`
+      : `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fffaf2"/><ellipse cx="${f2(x + rx * 0.1)}" cy="${y}" rx="${f2(rx * 0.68)}" ry="${f2(ry * 0.78)}" fill="${O}"/><circle cx="${f2(x + rx * 0.36)}" cy="${f2(y - ry * 0.38)}" r="${f2(rx * 0.28)}" fill="#fff"/>`).join("");
+    const nos = NOSTRILS.map(([x, y, rx, ry, r]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${O}" transform="rotate(${r} ${x} ${y})"/>`).join("");
+    const head = (inner) => `<g transform="rotate(${f2(nod)} 56 46)">${inner}</g>`;
     return `<g class="pony">` +
-      // far legs first (darker), hanging from the body
-      `<g transform="translate(0 ${f2(bob * 0.4)})">${leg(34, FAR, fb)}${leg(62, FAR, ff)}</g>` +
-      // near legs, tucked under the body so their tops never cut across the belly
-      `<g transform="translate(0 ${f2(bob * 0.4)})">${leg(21, COAT, nb)}${leg(52, COAT, nf)}</g>` +
+      `<g transform="translate(0 ${f2(bob * 0.4)})">${leg(34, PC.far, fb)}${leg(62, PC.far, ff)}</g>` +
+      `<g transform="translate(0 ${f2(bob * 0.4)})">${leg(21, PC.coat, nb)}${leg(52, PC.coat, nf)}</g>` +
       `<g transform="translate(0 ${f2(bob)})">` +
-      // the tail, behind the body
-      `<g transform="rotate(${f2(swish)} 20 50)"><path d="M20 48 C8 46 2 56 4 70 C6 76 13 76 13 70 C13 62 17 56 23 54 Z" fill="${MANE}" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/></g>` +
-      `<ellipse cx="42" cy="54" rx="25" ry="14" fill="${COAT}" stroke="${O}" stroke-width="3"/>` +
-      `</g>` +
-      `<g transform="translate(0 ${f2(bob)})">` +
-      // the saddle blanket and a little saddle
-      `<path d="M28 41 h22 v15 a3 3 0 0 1 -3 3 h-16 a3 3 0 0 1 -3 -3 Z" fill="#5fa59b" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` +
-      `<path d="M31 45 h16" stroke="#8fcbc1" stroke-width="2" stroke-linecap="round"/>` +
-      `<path d="M31 40 C34 34 46 34 49 40 V45 H31 Z" fill="#a8743f" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` +
-      `<g transform="rotate(${f2(nod)} 56 46)">` +
-      // short thick neck leaning forward
-      `<path d="M48 50 C50 40 54 32 60 28 L78 38 C74 48 68 56 62 62 Z" fill="${COAT}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>` +
-      // leaf ears behind the head
-      `<ellipse cx="62" cy="6" rx="5" ry="10" fill="${COAT}" stroke="${O}" stroke-width="2.6" transform="rotate(-18 62 6)"/><ellipse cx="63" cy="7" rx="2" ry="5.5" fill="#f2c9a0" transform="rotate(-18 63 7)"/>` +
-      `<ellipse cx="75" cy="5" rx="5" ry="10" fill="${COAT}" stroke="${O}" stroke-width="2.6" transform="rotate(16 75 5)"/><ellipse cx="74.5" cy="6" rx="2" ry="5.5" fill="#f2c9a0" transform="rotate(16 74.5 6)"/>` +
-      // the big chibi head and muzzle
-      `<ellipse cx="72" cy="27" rx="21" ry="18.5" fill="${COAT}" stroke="${O}" stroke-width="3"/>` +
-      `<ellipse cx="88" cy="35" rx="12" ry="9.5" fill="${MUZ}" stroke="${O}" stroke-width="2.6"/>` +
-      // the mane down the back of the neck, and a forelock
-      `<path d="M58 12 C48 18 46 28 48 36 C42 40 42 48 48 52 C52 46 54 38 58 32 C56 26 58 18 62 14 Z" fill="${MANE}" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>` +
-      `<path d="M62 12 C64 6 74 5 78 11 C74 12 72 16 70 19 C68 15 65 13 62 12 Z" fill="${MANE}" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>` +
-      // one eye, a blush, a nostril and one smile
-      eye +
-      `<ellipse cx="68" cy="34" rx="4.6" ry="2.8" fill="#ffb0c0"/>` +
-      `<circle cx="94" cy="32" r="1.6" fill="${O}"/>` +
-      `<path d="M86 39.5 Q89.5 42.5 93 39" fill="none" stroke="${O}" stroke-width="2.1" stroke-linecap="round"/>` +
-      `</g></g></g>`;
+      `<g transform="rotate(${f2(swish)} 20 50)">${TAIL}</g>` +
+      head(EARS) +
+      `<g ${OUTLINE}>${BODY}</g>` + head(`<g ${OUTLINE}>${NECK}${HEAD}${MUZZLE}</g>`) +
+      `<g fill="${PC.coat}">${BODY}</g>` + head(`<g fill="${PC.coat}">${NECK}${HEAD}</g><g fill="${PC.muz}">${MUZZLE}</g>`) +
+      head(`<ellipse cx="66" cy="34.5" rx="4.4" ry="2.6" fill="${PC.blush}"/>` + eyes + nos +
+        `<path d="M85 40 Q89.5 43.2 94 39.6" fill="none" stroke="${O}" stroke-width="2.1" stroke-linecap="round"/>` + mane(sway)) +
+      // the saddle blanket and a little saddle (over the foot of the mane)
+      `<path d="M28 41 h22 v15 a3 3 0 0 1 -3 3 h-16 a3 3 0 0 1 -3 -3 Z" fill="${PC.blanket}" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` +
+      `<path d="M31 45 h16" stroke="${PC.blanket2}" stroke-width="2" stroke-linecap="round"/>` +
+      `<path d="M31 40 C34 34 46 34 49 40 V45 H31 Z" fill="${PC.saddle}" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` +
+      `</g></g>`;
   }
 
   // ---------------------------------------------------------------- small pieces
