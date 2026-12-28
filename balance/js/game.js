@@ -90,7 +90,7 @@
     Composite.add(engine.world, stones);
     blocks = level.blocks.map((spec, j) => ({ k: spec.k, spec, look: ART.blockLook(spec, j), angle: (spec.turn || 0) * STEP, state: "tray", body: null, placedAt: 0, flipAt: 0 }));
     held = null; selected = 0; tapped = -1; phase = "play";
-    celebAt = 0; snap = null;
+    celebAt = 0; snap = null; endSkip();
     cueOn = !S.tapTurned && (S.cueShown || 0) < 2;
     if (cueOn) { S.cueShown = (S.cueShown || 0) + 1; save(); } splashes = 0; ripples = []; poofs = []; bits = []; partyAt = [];
     hideRibbon(); stopCount();
@@ -547,7 +547,8 @@
     celebrate(clock());   // (the same clock the drawing uses)
     $("mascot").classList.add("cheer");
     const wonLevel = level;
-    setTimeout(() => {
+    const showCard = () => {
+      endSkip();
       if (phase !== "won" || level !== wonLevel) return;   // Retry or another level during the party: no card on the new round
       $("r-title").textContent = "Balanced!"; $("admire-btn").textContent = "Admire it"; $("ribbon").classList.remove("oops");
       $("r-art").innerHTML = ART.mascot();
@@ -558,7 +559,35 @@
       $("back-btn").textContent = $("next-btn").textContent;
       $("ribbon").classList.add("show"); SND.buzz("success");   // the very end of the party
       setHint("Everything stayed dry. Lovely balancing!");
-    }, reduced() ? 100 : CELEB_MS);
+    };
+    const cardT = setTimeout(showCard, reduced() ? 100 : CELEB_MS);
+    if (!reduced()) armSkip(() => {   // a tap after the grace: the rain stops and the card comes straight away
+      clearTimeout(cardT); partyAt = []; bits = []; celebAt = 0; showCard();
+    }, () => phase === "won" && level === wonLevel);
+  }
+  // Tap to skip (wins.md): taps and keys do nothing for the first 1.2 s, then a "Tap to skip" chip shows and a tap,
+  // Enter, Space or Escape jumps to the card. A tap on a button (Retry) still does its job instead; the tap that
+  // skips never also presses a card button.
+  let endSkip = () => {};
+  function armSkip(skip, still) {
+    endSkip();
+    const GRACE = 1200, t0 = performance.now();
+    const chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip"; chip.hidden = true; $("stage").appendChild(chip);   // at the foot of the scene, clear of the tray and the hint
+    const chipT = setTimeout(() => { chip.hidden = false; }, GRACE);
+    const onTap = (e) => {
+      if (!still()) { endSkip(); return; }
+      if (e.type === "keydown" ? !["Enter", " ", "Escape"].includes(e.key) : e.target.closest("button, a, dialog")) return;   // Retry and the header buttons still work
+      if (performance.now() - t0 < GRACE) return;
+      e.preventDefault(); e.stopPropagation();
+      if (e.type === "pointerdown") swallowClick();
+      skip();
+    };
+    document.addEventListener("pointerdown", onTap, true); document.addEventListener("keydown", onTap, true);
+    endSkip = () => { clearTimeout(chipT); chip.remove(); document.removeEventListener("pointerdown", onTap, true); document.removeEventListener("keydown", onTap, true); endSkip = () => {}; };
+  }
+  function swallowClick() {   // the lift after a skip tap must not land on the card's buttons
+    const eat = (e) => { e.preventDefault(); e.stopPropagation(); };
+    document.addEventListener("click", eat, true); setTimeout(() => document.removeEventListener("click", eat, true), 500);
   }
   function shavings() {
     const box = document.createElement("div"); box.className = "shavings";
