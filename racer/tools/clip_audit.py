@@ -38,6 +38,7 @@ KNOWN = {
     "BLOSSOM": {"bwall*": "the temple wall runs on past the frame, 5%"},
     "PIRATE": {"pxrib*": "cave rib tiles", "pxhull": "the hull under the stern joins it at its top edge", "pxbulk*": "ship bulwark tiles", "pxfalls": "the cliff runs on", "pxsails": "the yards run past the sails",
                "pxlight": "the islet edge, 3-6%", "pxgang": "gangway rope rails run on", "pxwreck": "the wreck's bowsprit, 6%"},
+    "MYROOM": {"sky#0": "the room's far wall runs up past the top of the screen (sized so its top never shows, even sunk)"},   # ROOM: Tiny in My Room
     "SEA": {"sky#6": "the surface shimmer runs off the top of the sea", "sky#7": "a sunbeam falls from the surface", "wreck": "its sand mound spreads to the edges, 0.5%"},
 }
 def known(world, k):
