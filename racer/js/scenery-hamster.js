@@ -334,39 +334,42 @@ window.HIDEAWAY = (() => {
     }
     return d;
   }
-  // the peeking face in a home's door (the house's own frame: door x 14.2..25.8, its floor y 32.5): ears with pink
-  // insides and a fur rim, a tufted head, the house eyes with a twinkle, a blush, a pink nose, ONE small mouth, two
-  // long whiskers each side from the muzzle, each hamster's own extra
+  // the peeking face in a home's door (the house's own frame: door x 14.2..25.8, its floor y 32.5), unmistakably a
+  // hamster: a small round head with chubby cheek pouches bulging out wider than its top, a short pale muzzle, a tiny
+  // round pink nose, ONE small mouth, two short curved whiskers a side, the house eyes, each one's own coat markings
+  // (as on its close-up) and extra; it peeks out of a deep, dark doorway (wider than the head, shadowed at the top)
   function peekFace(c, cast, n) {
-    const sw = 0.22, cid = "hpd" + n;
-    const base = c.base, sh = c.shade, light = c.light, belly = c.belly || "#fffdf8", earC = c.ear || base, patch = c.patch;
-    const ear = (x) => `<circle cx="${x}" cy="23.7" r="1.95" fill="${earC}" stroke="${OUT_}" stroke-width="${sw}"/><circle cx="${x}" cy="23.85" r="1.1" fill="${INEAR}"/>` +
-      `<path d="M${r2(x - 1.05)} ${23.95}Q${r2(x - 0.9)} 22.8 ${r2(x + 0.2)} 22.75" fill="none" stroke="${RING_}" stroke-width=".18" stroke-linecap="round"/>`;
-    const head = tuftCircle(20, 28.9, 5.0, 4.4, 14, 0.06, Math.PI * 0.92, Math.PI * 2.08) + "L25 32.6L15 32.6Z";
-    const eye = (x) => `<ellipse cx="${x}" cy="27.5" rx=".78" ry="1.12" fill="${RING_}"/><ellipse cx="${x}" cy="27.5" rx=".55" ry=".9" fill="${OUT_}"/>` +
-      `<path d="M${r2(x - .48)} 27.85Q${x} 28.65 ${r2(x + .48)} 27.85Q${x} 28.2 ${r2(x - .48)} 27.85Z" fill="#a8744c"/><circle cx="${r2(x + .2)}" cy="27.05" r=".24" fill="${RING_}"/>`;
+    const sw = 0.22, cid = "hpd" + n, coatKey = cast[1];
+    const base = c.base, light = c.light, belly = c.belly || "#fffdf8", patch = c.patch, earC = c.ear || base;
+    const head = "M16.6 32.5C15.6 31.9 15.35 30.6 15.85 29.6C16.25 28.8 16.6 28.4 16.9 27.6C17.3 26.1 18.5 25.3 20 25.3C21.5 25.3 22.7 26.1 23.1 27.6C23.4 28.4 23.75 28.8 24.15 29.6C24.65 30.6 24.4 31.9 23.4 32.5Z";
+    const ear = (x) => `<circle cx="${x}" cy="25.75" r="1.3" fill="${earC}" stroke="${OUT_}" stroke-width="${sw}"/><circle cx="${x}" cy="25.85" r=".72" fill="${INEAR}"/>` +
+      `<path d="M${r2(x - .72)} 25.95Q${r2(x - .6)} 25.15 ${r2(x + .15)} 25.1" fill="none" stroke="${RING_}" stroke-width=".2" stroke-linecap="round"/>`;
+    const eye = (x) => `<ellipse cx="${x}" cy="28.15" rx=".56" ry=".8" fill="${RING_}"/><ellipse cx="${x}" cy="28.15" rx=".4" ry=".66" fill="${OUT_}"/>` +
+      `<path d="M${r2(x - .35)} 28.42Q${x} 29 ${r2(x + .35)} 28.42Q${x} 28.68 ${r2(x - .35)} 28.42Z" fill="#a8744c"/><circle cx="${r2(x + .15)}" cy="27.85" r=".17" fill="${RING_}"/>`;
     let x = "";
-    if (cast[2] === "sprout") x = `<path d="M21.4 24.7Q21.6 23.5 21.9 22.8" fill="none" stroke="${OUT_}" stroke-width=".2" stroke-linecap="round"/><path d="M21.9 22.9C20.7 21.9 19.4 22.2 19.2 23.1C20.2 23.7 21.3 23.6 21.9 22.9Z" fill="#9bd583" stroke="${OUT_}" stroke-width=".18"/><path d="M21.9 22.95C22.4 21.8 23.7 21.5 24.3 22.2C23.8 23.1 22.8 23.4 21.9 22.95Z" fill="#7cc46a" stroke="${OUT_}" stroke-width=".18"/>`;
-    else if (cast[2] === "flower") x = [0, 72, 144, 216, 288].map((a) => `<ellipse cx="${r2(23.9 + Math.cos(a * Math.PI / 180) * .62)}" cy="${r2(22.4 + Math.sin(a * Math.PI / 180) * .62)}" rx=".52" ry=".52" fill="#ffc9d4" stroke="${OUT_}" stroke-width=".14"/>`).join("") + `<circle cx="23.9" cy="22.4" r=".38" fill="#ffd23f"/>`;
-    else if (cast[2] === "glasses") x = `<circle cx="18.1" cy="27.5" r="1.45" fill="none" stroke="${OUT_}" stroke-width=".18"/><circle cx="21.9" cy="27.5" r="1.45" fill="none" stroke="${OUT_}" stroke-width=".18"/><path d="M19.55 27.4Q20 27.05 20.45 27.4" fill="none" stroke="${OUT_}" stroke-width=".18"/>`;
-    else if (cast[2] === "bow") x = `<path d="M23.2 23.4L21.9 22.5L22 24.3ZM23.2 23.4L24.6 22.4L24.5 24.3Z" fill="#ff9fb3" stroke="${OUT_}" stroke-width=".16" stroke-linejoin="round"/><circle cx="23.2" cy="23.4" r=".36" fill="#f27f98" stroke="${OUT_}" stroke-width=".14"/>`;
+    if (cast[2] === "sprout") x = `<path d="M21 26Q21.2 24.8 21.6 23.95" fill="none" stroke="${OUT_}" stroke-width=".34" stroke-linecap="round"/><path d="M21 26Q21.2 24.8 21.6 23.95" fill="none" stroke="#7cc46a" stroke-width=".16" stroke-linecap="round"/><path d="M21.6 24C20.6 23.2 19.5 23.4 19.3 24.2C20.2 24.7 21.1 24.6 21.6 24Z" fill="#9bd583" stroke="${OUT_}" stroke-width=".14"/><path d="M21.6 24.05C22 23.1 23.1 22.85 23.6 23.4C23.2 24.2 22.4 24.45 21.6 24.05Z" fill="#7cc46a" stroke="${OUT_}" stroke-width=".14"/>`;
+    else if (cast[2] === "flower") x = [0, 72, 144, 216, 288].map((a) => `<ellipse cx="${r2(23.1 + Math.cos(a * Math.PI / 180) * .5)}" cy="${r2(24.75 + Math.sin(a * Math.PI / 180) * .5)}" rx=".42" ry=".42" fill="#ffc9d4" stroke="${OUT_}" stroke-width=".12"/>`).join("") + `<circle cx="23.1" cy="24.75" r=".3" fill="#ffd23f"/>`;
+    else if (cast[2] === "glasses") x = `<circle cx="18.7" cy="28.15" r="1.05" fill="none" stroke="${OUT_}" stroke-width=".18"/><circle cx="21.3" cy="28.15" r="1.05" fill="none" stroke="${OUT_}" stroke-width=".18"/><path d="M19.75 28.05Q20 27.8 20.25 28.05" fill="none" stroke="${OUT_}" stroke-width=".16"/>`;
+    else if (cast[2] === "bow") x = `<g transform="translate(22.7 25.2) scale(1.45) translate(-22.7 -25.2)"><path d="M22.7 25.2L21.6 24.5L21.7 26ZM22.7 25.2L23.9 24.4L23.8 26Z" fill="#ff9fb3" stroke="${OUT_}" stroke-width=".14" stroke-linejoin="round"/><circle cx="22.7" cy="25.2" r=".3" fill="#f27f98" stroke="${OUT_}" stroke-width=".12"/></g>`;
+    // the doorway: deep and dark, its top in shadow (the head sits well inside it)
     let s = `<defs><clipPath id="${cid}"><path d="M14.2 32.5v-6.4a5.8 5.8 0 0 1 11.6 0v6.4z"/></clipPath><clipPath id="${cid}h"><path d="${head}"/></clipPath></defs><g class="hm" clip-path="url(#${cid})">`;
-    s += ear(16.3) + ear(23.7);
+    s += `<path d="M14.2 32.5v-6.4a5.8 5.8 0 0 1 11.6 0v6.4z" fill="#5e3e2c"/><path d="M14.2 26.1a5.8 5.8 0 0 1 11.6 0v1.4a5.8 4.4 0 0 0 -11.6 0z" fill="#46291b"/>`;
+    s += ear(17.6) + ear(22.4);
     s += `<path d="${head}" fill="${base}"/><g clip-path="url(#${cid}h)">`;
-    s += `<path d="M15 26.2Q17.5 24.4 20 24.3Q22.5 24.4 25 26.2Q22.5 25.4 20 25.4Q17.5 25.4 15 26.2Z" fill="${light}"/>`;   // light on the top of the head
-    if (patch && cast[1] === "patch") s += `<ellipse cx="21.9" cy="27.3" rx="1.9" ry="1.75" fill="${patch}"/>`;
-    else if (patch) s += `<path d="M14.6 24.2Q20 22.2 25.4 24.2L25.4 28.2Q23.2 26.2 20 26.6Q16.8 26.2 14.6 28.2Z" fill="${patch}"/>`;   // the coloured cap, white muzzle
-    s += `<path d="M16.3 32.6Q16.8 29.4 20 29.1Q23.2 29.4 23.7 32.6Z" fill="${belly}"/>`;   // the pale muzzle and chest
-    s += `<path d="M14.6 31.2Q15.4 32.2 16.6 32.6L14.6 32.6ZM25.4 31.2Q24.6 32.2 23.4 32.6L25.4 32.6Z" fill="${sh}"/>`;
+    s += `<path d="M17.4 27.1Q20 25.4 22.6 27.1Q20 26.3 17.4 27.1Z" fill="${light}"/>`;
+    // the markings, as on each one's close-up
+    if (coatKey === "orange" || coatKey === "greyw") s += `<path d="M15 25L25 25L25 27.9Q23.4 27 22.3 27.4Q21.3 26.6 20 26.7Q18.7 26.6 17.7 27.4Q16.6 27 15 27.9Z" fill="${patch}"/>`;   // the coloured cap over the head, a white face
+    if (coatKey === "patch") s += `<ellipse cx="21.45" cy="28.05" rx="1.35" ry="1.25" fill="${patch}"/><path d="M15 31.8Q16.4 30.9 16.9 32.6L15 32.6Z" fill="${patch}"/>`;   // the patch round one eye, a patch low on a cheek
+    s += `<ellipse cx="20" cy="30.45" rx="1.35" ry=".95" fill="${belly}"/>`;   // the short pale muzzle
+    if (c.belly) s += `<path d="M17.8 32.6Q18.2 31.5 20 31.4Q21.8 31.5 22.2 32.6Z" fill="${belly}"/>`;
     s += `</g><path d="${head}" fill="none" stroke="${OUT_}" stroke-width="${sw}" stroke-linejoin="round"/>`;
-    s += eye(18.1) + eye(21.9);
-    s += `<ellipse cx="16.7" cy="29.6" rx="1.05" ry=".62" fill="${BLUSH_}"/><ellipse cx="23.3" cy="29.6" rx="1.05" ry=".62" fill="${BLUSH_}"/>`;
-    // two long whiskers each side, from the side of the muzzle sweeping out over the cheek
-    s += `<path d="M18.9 29.75C17.8 29.5 16.6 29.3 15.2 29.35M18.9 30.15C17.8 30.45 16.7 30.85 15.5 31.35M21.1 29.75C22.2 29.5 23.4 29.3 24.8 29.35M21.1 30.15C22.2 30.45 23.3 30.85 24.5 31.35" fill="none" stroke="${WHISK}" stroke-width=".2" stroke-linecap="round"/>`;
-    s += `<path d="M19.35 29.05C19.4 28.6 20.6 28.6 20.65 29.05C20.7 29.5 20.2 29.85 20 29.87C19.8 29.85 19.3 29.5 19.35 29.05Z" fill="${NOSE_}" stroke="${OUT_}" stroke-width=".18"/>`;
-    s += `<path d="M20 29.87V30.2M19.45 30.25Q19.72 30.6 20 30.2Q20.28 30.6 20.55 30.25" fill="none" stroke="${OUT_}" stroke-width=".14" stroke-linecap="round"/>`;   // ONE small mouth
-    // its two front paws on the door sill, toes forward
-    for (const px of [17.6, 22.4]) s += `<ellipse cx="${px}" cy="32.35" rx=".95" ry=".55" fill="${PAW_}" stroke="${OUT_}" stroke-width=".16"/><path d="M${r2(px - .35)} 32.05v.35M${px} 32v.38M${r2(px + .35)} 32.05v.35" stroke="${OUT_}" stroke-width=".16" stroke-linecap="round"/>`;
+    s += eye(18.7) + eye(21.3);
+    s += `<ellipse cx="17.35" cy="30.2" rx=".72" ry=".46" fill="${BLUSH_}"/><ellipse cx="22.65" cy="30.2" rx=".72" ry=".46" fill="${BLUSH_}"/>`;   // the cheek pouches' blush
+    // two short, gently curved whiskers each side, from the side of the muzzle out over the cheek
+    s += `<path d="M18.8 30.15Q18 29.85 17.05 29.9M18.85 30.5Q18.1 30.6 17.25 31.05M21.2 30.15Q22 29.85 22.95 29.9M21.15 30.5Q21.9 30.6 22.75 31.05" fill="none" stroke="${WHISK}" stroke-width=".13" stroke-linecap="round"/>`;
+    s += `<circle cx="20" cy="29.85" r=".34" fill="${NOSE_}" stroke="${OUT_}" stroke-width=".1"/><circle cx="19.9" cy="29.75" r=".1" fill="#ffd0db"/>`;   // a tiny round pink nose
+    s += `<path d="M20 30.19V30.4M19.68 30.42Q19.84 30.66 20 30.4Q20.16 30.66 20.32 30.42" fill="none" stroke="${OUT_}" stroke-width=".13" stroke-linecap="round"/>`;   // ONE small mouth
+    for (const px of [18.3, 21.7]) s += `<ellipse cx="${px}" cy="32.4" rx=".7" ry=".42" fill="${PAW_}" stroke="${OUT_}" stroke-width=".14"/><path d="M${r2(px - .25)} 32.15v.25M${px} 32.12v.28M${r2(px + .25)} 32.15v.25" stroke="${OUT_}" stroke-width=".1" stroke-linecap="round"/>`;
     return s + x + `</g>`;
   }
   // Sprout from behind (Side by Side), in the close-up's style: a tufted coat in two tones (light along the top of the
