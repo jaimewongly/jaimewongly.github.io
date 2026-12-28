@@ -104,6 +104,9 @@ window.MYROOM = (() => {
     { const HA = win.ART, o = PK.opt.hamster; let s = ""; try { s = HA && HA.hamster ? HA.hamster(62, false, o ? o.k : undefined) : ""; } catch (e) { s = ""; }
       if (s) want("hamster", s.replace(/<svg class="ham" viewBox="-1 -2 62 46"[^>]*>/, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 78 58">'), 520, 387); else want("hamster", box(tile("hamster"), VB), big(480), big(480)); }
     { const HA = win.ART; if (HA && HA.house) { let s = ""; try { s = HA.house("#dcbca0", true, 400).replace(/<g class="hm">[\s\S]*?<\/g>/, ""); } catch (e) { s = ""; } if (s) want("house", s, 800, 800); } }
+    // the cottage bedroom has no armchair: a little oak stool by the wall instead, with the house props' dried flowers
+    // in their jug on it (house/js/props.js)
+    { const HP = win.HOUSE_PROPS; let s = ""; try { s = HP && HP.svgDoc ? HP.svgDoc("dried-flowers", { size: 360, variant: 0 }) : ""; } catch (e) { s = ""; } if (s) want("dried", s, 360, 360); }
     await Promise.all(jobs);
   }
   PK.ready = loadRoom().catch(() => {}).then(() => { PK.done = true; sky = null; });
@@ -445,10 +448,10 @@ window.MYROOM = (() => {
       // the wall clock (its hands drawn live: it tells the real time)
       clocks.push([w * 0.9, base - H * 0.58, Math.max(14, H * 0.045)]);
     }, 1);
-    // nearer: the furniture along the far wall, a dresser with a mirror, a bookcase, an armchair, a toy chest
+    // nearer: the furniture along the far wall, a dresser with a mirror, a bookcase, a stool with dried flowers, a toy chest
     const near = A.bake(w, h, (c) => {
       seed = 73;
-      const items = [[0.05, "case"], [0.36, "dresser"], [0.56, "chair"], [0.7, "chest"], [0.93, "case"]];
+      const items = [[0.05, "case"], [0.36, "dresser"], [0.56, "stool"], [0.7, "chest"], [0.93, "case"]];
       for (const [fx, kind] of items) {
         const x = w * fx;
         if (kind === "dresser") { const dw = 150, dh = H * 0.2, top = base - dh; rr(c, x - dw / 2, top, dw, dh - 6, 4); fs(c, WALNUT[2], 1.6);
@@ -460,8 +463,14 @@ window.MYROOM = (() => {
           for (let r = 0; r < 4; r++) { const sy = top + 8 + r * (chh - 14) / 4, sh = (chh - 14) / 4; c.fillStyle = OAK[0]; c.fillRect(x - cw / 2 + 6, sy, cw - 12, sh - 4); let bx = x - cw / 2 + 8;
             while (bx < x + cw / 2 - 14) { const bw = 5 + rnd() * 6, bh = sh * (0.55 + rnd() * 0.35); c.fillStyle = ["#a86a5c", "#5e7590", "#b8803e", "#7d8f55", "#efe4cc", "#8a6a8a", "#c98478"][Math.floor(rnd() * 7)]; c.fillRect(bx, sy + sh - 4 - bh, bw, bh); c.strokeStyle = "rgba(122,78,50,.7)"; c.lineWidth = 0.8; c.strokeRect(bx, sy + sh - 4 - bh, bw, bh); bx += bw + 1; }
             c.fillStyle = OAK[1]; c.fillRect(x - cw / 2 + 6, sy + sh - 4, cw - 12, 4); } }
-        if (kind === "chair") { const cw = 100, top = base - H * 0.18; rr(c, x - cw / 2 + 10, top, cw - 20, H * 0.14, 18); fs(c, "#8399ae", 1.6); rr(c, x - cw / 2, top + H * 0.07, 22, H * 0.11, 9); fs(c, "#7389a0", 1.4); rr(c, x + cw / 2 - 22, top + H * 0.07, 22, H * 0.11, 9); fs(c, "#7389a0", 1.4);
-          rr(c, x - cw / 2 + 18, top + H * 0.1, cw - 36, H * 0.06, 6); fs(c, "#93a9bc", 1.2); rr(c, x - 14, top + H * 0.02, 28, 22, 8); fs(c, "#d9cbaa", 1.2); c.fillStyle = WALNUT[1]; c.fillRect(x - cw / 2 + 6, base - 7, 6, 7); c.fillRect(x + cw / 2 - 12, base - 7, 6, 7); }
+        if (kind === "stool") {   // a turned oak stool (round top, splayed legs, a rung), the dried flowers' jug on it
+          const sw = 64, top = base - H * 0.085, im = PK.driedC;   // (cropped once, in bakePicks)
+          for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(x + sd * 18, top + 6); c.lineTo(x + sd * 28, base); c.lineTo(x + sd * 21, base); c.lineTo(x + sd * 12, top + 6); c.closePath(); c.fillStyle = OAK[1]; c.fill(); c.strokeStyle = O; c.lineWidth = 1.2; c.stroke(); }
+          rr(c, x - 22, top + (base - top) * 0.55, 44, 5, 2); fs(c, OAK[1], 1);
+          ell(c, x, top + 4, sw / 2, 7); fs(c, OAK[1], 1.4); ell(c, x, top, sw / 2, 7); fs(c, OAK[2], 1.4); ell(c, x - 8, top - 2, 10, 2); c.fillStyle = "rgba(255,255,255,.3)"; c.fill();
+          if (im) { const ih = H * 0.16, iw = ih * im.width / im.height; c.drawImage(im, x - iw / 2, top + 2 - ih, iw, ih); }
+          else { rr(c, x - 10, top - 26, 20, 26, 6); fs(c, "#c9a07a", 1.2); }
+        }
         if (kind === "chest") { const cw = 90, chh = H * 0.1, top = base - chh; rr(c, x - cw / 2, top, cw, chh - 2, 4); fs(c, "#c98d5a", 1.6); c.fillStyle = "#a8743f"; c.fillRect(x - cw / 2, top + chh * 0.32, cw, 4); rr(c, x - 7, top + chh * 0.3, 14, 10, 2); fs(c, BRASS, 1);
           circ(c, x + cw * 0.3, top - 9, 10); fs(c, "#e5747f", 1.2); c.strokeStyle = "#fffaf3"; c.lineWidth = 2; c.beginPath(); c.arc(x + cw * 0.3, top - 9, 6, 0.4, 2.4); c.stroke(); rr(c, x - cw * 0.35, top - 14, 14, 14, 2); fs(c, "#8fb8d8", 1.1); words(c, "A", x - cw * 0.35 + 7, top - 7, 12, 10, O); }
       }
@@ -740,6 +749,7 @@ window.MYROOM = (() => {
     if (I.wall && !PICKED.wall) { wallTex(); PICKED.wall = 1; }
     if (I.rug && !PICKED.rug) { rugTex(); PICKED.rug = 1; }
     if (PK.opt.floor && !PICKED.floor) { floorTex(false); floorTex(true); PICKED.floor = 1; }
+    if (I.dried && !PK.driedC) { PK.driedC = cropped(I.dried, 2); sky = null; }
     const one = (name, key, ww) => { if (I[name] && !PICKED[key]) { SP[key] = M(cropped(I[name], 4)); PICKED[key] = 1; if (ww) WW[key] = ww; } };
     one("stuffy", "rmstuffy"); one("snack", "rmsnack"); one("bowl", "rmbowl"); one("sock", "rmsock"); one("hamster", "rmhamster");
     if (I.hat && !PICKED.hat) { SP.rmhatpost = M(postArt(true)); PICKED.hat = 1; }
