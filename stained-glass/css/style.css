@@ -1,4 +1,4 @@
-/* Stained Glass: layout and colours. A warm conservatory wall, cream paper buttons, house brown outlines. */
+/* Stained Glass: layout and colours. A mahogany wall, a gilded window, cream paper buttons, house brown outlines. */
 :root {
   --ink: #7a4e32; --text: #5a4636; --muted: #8a6a55; --paper: #fffaf3; --ledge: #e3cdb4;
   --accent: #9bd583; --accent-ledge: #7cc46a; --accent-text: #3d6b33;
@@ -64,6 +64,9 @@ button { cursor: pointer; }
 #board .sun-rays { transform-origin: 20px 20px; animation: rays 30s linear infinite; }
 @keyframes rays { to { transform: rotate(360deg); } }
 #board .lantern.lit { animation: lantern-sway 3.6s ease-in-out infinite; }
+/* a waiting lantern's ring breathes gently, so the eye finds the lanterns first */
+#board .lantern .halo { animation: halo 2.4s ease-in-out infinite; }
+@keyframes halo { 0%, 100% { transform: scale(0.94); opacity: 0.95; } 50% { transform: scale(1.04); opacity: 0.55; } }
 @keyframes lantern-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
 #board .lantern.pop { animation: lantern-pop 0.45s ease-out, lantern-sway 3.6s ease-in-out 0.45s infinite; }
 @keyframes lantern-pop { 0% { transform: scale(0.8); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
@@ -98,8 +101,8 @@ button { cursor: pointer; }
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
 }
 .tool:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
-/* disabled: solid pale paper (see-through would turn muddy over the wood) */
-.tool:disabled { cursor: default; background: #efe4d6; color: #b39c88; border-color: #b8987c; box-shadow: 0 3px 0 #cdb79f; }
+/* disabled: solid pale paper (see-through would turn muddy over the wood); its colours are with the gilded look below */
+.tool:disabled { cursor: default; }
 .tool.primary { background: var(--accent); color: var(--accent-text); box-shadow: 0 3px 0 var(--accent-ledge); font-weight: 600; }
 .tool .hi { width: 20px; height: 20px; }
 
@@ -184,54 +187,29 @@ button { cursor: pointer; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* ---------- frame looks being tried (?look=a|b|c, 2026-12-28): not the default ---------- */
-/* every look: the strips under the title are plaques with a brass stud at each end */
-[data-look] .status, [data-look] .key { position: relative; padding-left: 22px; padding-right: 22px; }
-[data-look] .status::before, [data-look] .status::after, [data-look] .key::before, [data-look] .key::after {
+/* ---------- the gilded look (Jaime picked it, 2026-12-28) ----------
+   The window sits in a gold casement on a mahogany wall. The status strip is a brass plaque; the hint and the colour
+   key are cream with a gold rim; both strips carry a brass stud at each end. Buttons stay cream, seated on brass. */
+body { background: #5e3a26; }
+.hf { --hf-shadow: #b98222; }
+.hf-plate { box-shadow: inset 0 0 0 2px #fffaf3, inset 0 0 0 4px #e3ab3c, 0 4px 0 #b98222; }
+.icon-btn, .tool, .tool.primary { box-shadow: 0 3px 0 #b98222; }
+.icon-btn:active, .tool:active { box-shadow: 0 1px 0 #b98222; }
+.seg { box-shadow: 0 3px 0 #b98222; }
+.status { background: #f2cf72; color: #4a2f1c; box-shadow: inset 0 0 0 2px #f8e2a0, 0 3px 0 #9c6a18; }
+.status, .tally, .timer { color: #4a2f1c; }
+.key, .hint-toast { background: #fffaf3; box-shadow: inset 0 0 0 2px #fffaf3, inset 0 0 0 4px #e3ab3c, 0 3px 0 #9c6a18; }
+.status, .key { position: relative; padding-left: 22px; padding-right: 22px; }
+.status::before, .status::after, .key::before, .key::after {
   content: ""; position: absolute; top: 50%; width: 6px; height: 6px; margin-top: -4px; border-radius: 50%;
-  background: #e3ab3c; border: 1.5px solid #7a4e32; box-shadow: inset 0 -2px 0 #b98222; }
-[data-look] .status::before, [data-look] .key::before { left: 7px; }
-[data-look] .status::after, [data-look] .key::after { right: 7px; }
-
-/* A: dark carved walnut. The strips are walnut plaques with cream lettering and a brass rule; the buttons stay ivory, seated on walnut. */
-[data-look="a"] body { background: #3d2416; }
-[data-look="a"] .hf { --hf-shadow: #24140b; }
-[data-look="a"] .icon-btn, [data-look="a"] .tool { box-shadow: 0 3px 0 #24140b; }
-[data-look="a"] .icon-btn:active, [data-look="a"] .tool:active { box-shadow: 0 1px 0 #24140b; }
-[data-look="a"] .seg { border-color: #24140b; box-shadow: 0 3px 0 #24140b; }
-[data-look="a"] .status, [data-look="a"] .key, [data-look="a"] .hint-toast {
-  background: #6b4129; border-color: #24140b; color: #fbecd2; box-shadow: inset 0 0 0 2.5px #d9a440, 0 3px 0 #24140b; }
-[data-look="a"] .status, [data-look="a"] .tally { color: #fbecd2; }
-[data-look="a"] .timer { color: #fff6e4; }
-[data-look="a"] .key .mix { color: #fbecd2; }
-[data-look="a"] .tool:disabled { background: #cdbba5; color: #7d6450; border-color: #5a3a26; box-shadow: 0 3px 0 #24140b; }
-[data-look="a"] .tool.primary { box-shadow: 0 3px 0 #24140b; }
-
-/* B: gilded. The strips are brass plaques; the title plate and buttons stay cream with a gold rule, seated on brass. */
-[data-look="b"] body { background: #5e3a26; }
-[data-look="b"] .hf { --hf-shadow: #b98222; }
-[data-look="b"] .hf-plate { box-shadow: inset 0 0 0 2px #fffaf3, inset 0 0 0 4px #e3ab3c, 0 4px 0 #b98222; }
-[data-look="b"] .icon-btn, [data-look="b"] .tool { box-shadow: 0 3px 0 #b98222; }
-[data-look="b"] .icon-btn:active, [data-look="b"] .tool:active { box-shadow: 0 1px 0 #b98222; }
-[data-look="b"] .seg { box-shadow: 0 3px 0 #b98222; }
-[data-look="b"] .status { background: #f2cf72; color: #4a2f1c; box-shadow: inset 0 0 0 2px #f8e2a0, 0 3px 0 #9c6a18; }
-[data-look="b"] .key, [data-look="b"] .hint-toast { background: #fffaf3; box-shadow: inset 0 0 0 2px #fffaf3, inset 0 0 0 4px #e3ab3c, 0 3px 0 #9c6a18; }
-[data-look="b"] .status::before, [data-look="b"] .status::after, [data-look="b"] .key::before, [data-look="b"] .key::after {
-  background: #b98222; box-shadow: inset 0 -2px 0 #8a5c12; }
-[data-look="b"] .status, [data-look="b"] .tally, [data-look="b"] .timer { color: #4a2f1c; }
-[data-look="b"] .tool:disabled { background: #e9d9b8; color: #9c8160; border-color: #9c7a52; box-shadow: 0 3px 0 #9c6a18; }
-[data-look="b"] .tool.primary { box-shadow: 0 3px 0 #b98222; }
-
-/* C: honey oak niche. The strips stay cream paper, framed in an oak moulding with brass studs; the buttons sit on oak. */
-[data-look="c"] body { background: #c4904f; }
-[data-look="c"] .hf { --hf-shadow: #8a5a2e; }
-[data-look="c"] .icon-btn, [data-look="c"] .tool { box-shadow: 0 3px 0 #8a5a2e; }
-[data-look="c"] .icon-btn:active, [data-look="c"] .tool:active { box-shadow: 0 1px 0 #8a5a2e; }
-[data-look="c"] .seg { box-shadow: 0 3px 0 #8a5a2e; }
-[data-look="c"] .status, [data-look="c"] .key, [data-look="c"] .hint-toast {
-  background: #f6e6c8; box-shadow: inset 0 0 0 2px #f6e6c8, inset 0 0 0 4px #c9904f, 0 3px 0 #8a5a2e; }
-[data-look="c"] .tool:disabled { background: #ead7bd; color: #a8865f; border-color: #a4774a; box-shadow: 0 3px 0 #8a5a2e; }
-[data-look="c"] .tool.primary { box-shadow: 0 3px 0 #8a5a2e; }
+  background: #b98222; border: 1.5px solid #7a4e32; box-shadow: inset 0 -2px 0 #8a5c12; }
+.status::before, .key::before { left: 7px; }
+.status::after, .key::after { right: 7px; }
+.tool:disabled { background: #e9d9b8; color: #9c8160; border-color: #9c7a52; box-shadow: 0 3px 0 #9c6a18; }
+/* the colour-blind shapes switch in How to play */
+.shapes-row { margin-top: 10px; }
+.shapes-row p { margin: 6px 0 0; }
+.shapes-btn b { margin-left: 4px; font-weight: 600; }
+.shapes-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
 /* the studs take a little room: on narrow phones the key's groups sit closer so it stays on one line */
-@media (max-width: 400px) { [data-look] .key { gap: 8px; padding-left: 19px; padding-right: 19px; } [data-look] .key .mix { gap: 1px; } }
-[data-look] #board-wrap { min-width: min(100%, 150px); }
+@media (max-width: 400px) { .key { gap: 8px; padding-left: 19px; padding-right: 19px; } .key .mix { gap: 1px; } }
