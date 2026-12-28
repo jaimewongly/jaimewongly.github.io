@@ -95,12 +95,12 @@
   // ---------- the room colours ----------
   // The Dinosaur Hall's layer: a skull snapping its jaw, the very clack of the Hoodoo Digs win (hoodoo-digs/js/sound.js
   // clack: a hollow wooden tock gliding down, a low one then a high one, with a dusty tick on top).
-  //   "A": clack-clack (low, high) on beat 4 and its off-beat, at the end of every 4-bar phrase (about every 13 s)
+  //   "A": clack-clack (low, high) on beat 4 and its off-beat, every bar (about every 3.3 s): Jaime's pick
   //   "B": a little chatter, four quick clacks on beat 4, at the end of every 8 bars (about every 27 s)
   const DINO_LAYER = "A";
   const CLACK = 3.5;   // the clack's loudness in the band: measured, a clack is about -47 at its loudest 100 ms, a little under the vibraphone tune (-44)
   const CLACKS = {
-    A: (bar) => bar % 4 === 3 ? [[3, 0, 0], [3, SWING, 1]] : [],   // [beat, how far into it, high?]
+    A: () => [[3, 0, 0], [3, SWING, 1]],   // [beat, how far into it, high?]: every bar, "la la la la, clack-clack" (Jaime's pick)
     B: (bar) => bar % 8 === 7 ? [[3, 0, 0], [3, 0.25, 1], [3, 0.5, 0], [3, 0.75, 1]] : [],
   };
   const ROOM = {
