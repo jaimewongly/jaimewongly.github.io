@@ -46,7 +46,8 @@ window.THEME = (() => {
     const gy = hem - 3, gh = h - gy - 6, k = Math.min(gh / 40, bubble ? Math.max(1.05, w / 420) : 1.7);
     return { hem, leg, gy, gh, k, mx: Math.round(bubble ? leg + 38 * k + 6 : w * .4), sx: Math.round(w - 2 * leg - 30 * k) };
   }
-  function bed(w, h, bubble) {
+  const LF_DX = 54;   // the find's spot on the floor: this far right of his middle (his units), clear of his right paw
+  function bed(w, h, bubble, find) {
     const { hem, leg, gy, gh, k, mx, sx } = bedGeom(w, h, bubble);
     const n = Math.max(4, Math.round(w / 26)), sw = w / n;
     let scal = ""; for (let i = 0; i < n; i++) scal += `a${(sw / 2).toFixed(2)} 5 0 0 1 ${(-sw).toFixed(2)} 0`;
@@ -63,8 +64,11 @@ window.THEME = (() => {
           `<ellipse cx="-23" cy="-8.5" rx="4.6" ry="2.8" fill="#ffb0c0"/><ellipse cx="23" cy="-8.5" rx="4.6" ry="2.8" fill="#ffb0c0"/>` +
           `<g class="ub-eye"><circle cy="-19" r="12.5" fill="#fffdf8" stroke="${O}" stroke-width="2.4"/><g class="ub-look"><circle cy="-19" r="5.8" fill="${O}"/><circle cx="-2" cy="-21.2" r="1.7" fill="#fffdf8"/></g></g>` +
         `</g></g></g>` +
+        `<g transform="translate(${mx - leg} ${gh}) scale(${k.toFixed(3)})"><g class="ub-lf"></g></g>` +
       `</svg>` +
-      `<g transform="translate(${mx} ${h - 6}) scale(${k.toFixed(3)})"><g class="ub-paws">${paw(-25)}${paw(25)}</g></g>` +
+      `<g transform="translate(${mx} ${h - 6}) scale(${k.toFixed(3)})"><g class="ub-paws">${paw(-25)}${paw(25)}</g><g class="ub-lfp"></g></g>` +
+      // what he found on his last win, left on the floor beside him (lfSpot)
+      (find ? `<g class="ub-find" transform="translate(${(mx + LF_DX * k).toFixed(1)} ${(h - 6 + 3 * k).toFixed(1)}) scale(${(1.1 * k).toFixed(3)})">${findSvg(find)}</g>` : "") +
       [0, 1].map(i => { const x = i ? w - leg - 2 : 2; return `<rect x="${x}" y="${gy - 4}" width="${leg}" height="${h - gy + 2.6}" rx="4" fill="${WOOD}" stroke="${O}" stroke-width="2.4"/><path d="M${x + leg * .32} ${gy + 6}V${h - 7}" stroke="#a86c42" stroke-width="2" stroke-linecap="round"/>`; }).join("") +
       `<path d="M1.5 -3H${w - 1.5}V${hem - 5}${scal}Z" fill="${QUILT}" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>` +
       `<path d="M8 ${hem - 8.5}H${w - 8}" stroke="${STITCH}" stroke-width="1.8" stroke-dasharray="5 4" stroke-linecap="round"/>` +
@@ -72,6 +76,119 @@ window.THEME = (() => {
       `<rect class="sock-hit" x="${sx + leg - 20 * k}" y="${gy}" width="${40 * k}" height="${h - gy}" fill="#fff" opacity="0"/>` +
       `</svg>`;
   }
+  // ---------- "Lost and found" (Jaime's pick C, 2026-12-27): after the win, the monster under the bed rummages, finds
+  // something lost from another arcade game, shows it off, leaves it by the bed and dives back under ----------
+  // Each find is drawn standing on y = 0 (its bottom at about y 1), centred on x = 0, about 26 tall: one per game.
+  const FINDS = (() => {
+    const s = `stroke="${O}" stroke-linejoin="round"`;
+    const golf = `<circle cy="-11" r="10.5" fill="#fffaf2"/><path d="M-9.4-6.3A10.5 10.5 0 0 0 9.4-6.3 13 13 0 0 1-9.4-6.3Z" fill="#e6ddd0"/>` +
+      `<g fill="#d9cfc0"><circle cx="-2.6" cy="-14.9" r="1.2"/><circle cx="2.6" cy="-13.6" r="1.2"/><circle cx="-1.3" cy="-9.7" r="1.2"/><circle cx="-6.4" cy="-11.6" r="1.2"/><circle cx="5.8" cy="-8.8" r="1.2"/><circle cx="1.4" cy="-18.4" r="1.1"/></g>` +
+      `<circle cy="-11" r="10.5" fill="none" ${s} stroke-width="2"/>`;
+    // Sock Drawer's sky-hearts sock (its own drawing, a little smaller), face and all
+    const heart = (x, y) => `<path transform="translate(${x} ${y}) scale(1.3)" d="M0 1.6C-2.6-.2-2.2-2.6-.8-2.6-.2-2.6 0-2 0-1.6 0-2 .2-2.6.8-2.6 2.2-2.6 2.6-.2 0 1.6Z" fill="#fff"/>`;
+    const SOCKP = "M12 6C12 4 14 3 16 3H26C28 3 29 4 29 6V21C29 24 31 25 34 25.5 37.5 26 39 29 39 31.5 39 35.5 36 37.5 31.5 37.5H18C13.5 37.5 11 34.5 11 30V6Z";
+    const sock = `<g transform="scale(.72) translate(-25 -37.5)"><path d="${SOCKP}" fill="#6fb9ec"/>` +
+      `<path d="M12 6C12 4 14 3 16 3H26C28 3 29 4 29 6V10H12Z" fill="#fff"/><path d="M14.6 4.6V9M18 4.6V9M21.4 4.6V9M24.8 4.6V9" stroke="#bcdcf2" stroke-width="1.3" stroke-linecap="round"/>` +
+      `<path d="M11 30.2C14 30.6 16 33.2 16.4 37.5H18C13.5 37.5 11 34.5 11 30.2Z" fill="#fff"/><path d="M32.6 25.2C37.5 26 39 29 39 31.5 39 35.5 36 37.5 31.5 37.5H29.5C32 34.5 33 30 32.6 25.2Z" fill="#fff"/>` +
+      heart(18, 29) + heart(26.6, 32.6) +
+      `<path d="${SOCKP}" fill="none" ${s} stroke-width="2.7"/><path d="M12 10H29" ${s} stroke-width="2"/>` +
+      `<circle cx="16.6" cy="15.6" r="1.6" fill="${O}"/><circle cx="23.4" cy="15.6" r="1.6" fill="${O}"/><ellipse cx="14.2" cy="18.6" rx="1.8" ry="1.1" fill="#ffb0c0"/><ellipse cx="25.8" cy="18.6" rx="1.8" ry="1.1" fill="#ffb0c0"/>` +
+      `<path d="M18.6 18q1.4 1.5 2.8 0" fill="none" stroke="${O}" stroke-width="1.6" stroke-linecap="round"/></g>`;
+    const seed = `<g transform="translate(0 -11.5) rotate(16) scale(1.32)"><path d="M0-9.5C5.4-5 5.4 5 0 9.5-5.4 5-5.4-5 0-9.5Z" fill="#6e625c" ${s} stroke-width="1.6"/>` +
+      `<path d="M-1.9-6.2V6.4M1.9-6.2V6.4" stroke="#efe5d6" stroke-width="1.1" stroke-linecap="round"/></g>`;
+    const PINP = "M8 1C10.7 1 12.2 3.2 12.2 5.7 12.2 8.3 10.9 9.9 10.9 12.2 10.9 16.2 15 20 15 28 15 33 13.6 37 12.4 39H3.6C2.4 37 1 33 1 28 1 20 5.1 16.2 5.1 12.2 5.1 9.9 3.8 8.3 3.8 5.7 3.8 3.2 5.3 1 8 1Z";
+    const pin = `<g transform="translate(-5.4 -26) scale(.68)"><path d="${PINP}" fill="#fffaf3"/>` +
+      `<path d="M11.4 16.4C13.6 19.4 14.2 23.4 14.2 28 14.2 32.4 13 36 12 38.4H10.4C11.4 35 12 31.6 12 28 12 23.4 11.8 19.4 11.4 16.4Z" fill="#f1e3c8"/>` +
+      `<path d="M5 10.4H11V13.8H5Z" fill="#f0745c"/><path d="${PINP}" fill="none" ${s} stroke-width="2.9"/></g>`;
+    // Hoodoo Digs' ammonite: a ribbed coil
+    const amm = (() => {
+      const cx = 0, cy = -12, R = 12.2; let ribs = "", sp = "";
+      for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a), b = a + .22;
+        ribs += `M${(cx + c * 8.2).toFixed(2)} ${(cy + sn * 8.2).toFixed(2)}Q${(cx + Math.cos(a + .1) * 10.4).toFixed(2)} ${(cy + Math.sin(a + .1) * 10.4).toFixed(2)} ${(cx + Math.cos(b) * 11.6).toFixed(2)} ${(cy + Math.sin(b) * 11.6).toFixed(2)}`; }
+      for (let i = 0; i <= 40; i++) { const t = i / 40, a = t * Math.PI * 2 * 2.1 + 1, r = 1.2 + t * 7; sp += `${i ? "L" : "M"}${(cx + Math.cos(a) * r).toFixed(2)} ${(cy + Math.sin(a) * r).toFixed(2)}`; }
+      return `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#efd6a6"/><path d="M-8.6-3.4A12.2 12.2 0 0 0 10.6-18 14 14 0 0 1-8.6-3.4Z" fill="#ddb983"/>` +
+        `<path d="${ribs}" fill="none" stroke="#c99d63" stroke-width="1.15" stroke-linecap="round"/><path d="${sp}" fill="none" stroke="#a47546" stroke-width="1.7" stroke-linecap="round"/>` +
+        `<circle cx="${cx}" cy="${cy}" r="1.5" fill="#c49660"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" ${s} stroke-width="2"/>`;
+    })();
+    // Hive Five's honey letter tile (a pointy-top hexagon)
+    const hex = [0, 1, 2, 3, 4, 5].map(i => { const a = (60 * i - 90) * Math.PI / 180; return `${(12.6 * Math.cos(a)).toFixed(2)} ${(-12.6 + 12.6 * Math.sin(a)).toFixed(2)}`; });
+    const tile = `<path d="M${hex.join("L")}Z" fill="#ee8a3c" ${s} stroke-width="2.2"/><text x="0" y="-7.4" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="15" fill="#4a3426">M</text>`;
+    // Trail Ride's horseshoe, open end up for luck
+    const shoe = `<path d="M-8.4-24C-9.8-10-6-1.6 0-1.6S9.8-10 8.4-24" fill="none" stroke="${O}" stroke-width="7.4" stroke-linecap="round"/>` +
+      `<path d="M-8.4-24C-9.8-10-6-1.6 0-1.6S9.8-10 8.4-24" fill="none" stroke="#cfd8e3" stroke-width="3.4" stroke-linecap="round"/>` +
+      `<g fill="${O}"><circle cx="-8.3" cy="-16" r=".85"/><circle cx="-6.6" cy="-8.6" r=".85"/><circle cx="6.6" cy="-8.6" r=".85"/><circle cx="8.3" cy="-16" r=".85"/></g>`;
+    // Snug Lunch's onigiri, face and nori
+    const oni = `<g transform="translate(-14 -24.6) scale(.7)"><path d="M20 5.5C25 5.5 34.5 22 34.5 28 34.5 33 30 35 20 35 10 35 5.5 33 5.5 28 5.5 22 15 5.5 20 5.5Z" fill="#fffaf3" ${s} stroke-width="2.9"/>` +
+      `<path d="M12.5 26H27.5V35H12.5Z" fill="#4f6b4a" ${s} stroke-width="2.7"/><ellipse cx="15" cy="21" rx="1.5" ry="1.8" fill="${O}"/><ellipse cx="25" cy="21" rx="1.5" ry="1.8" fill="${O}"/>` +
+      `<ellipse cx="12.2" cy="23.6" rx="2" ry="1.2" fill="#ffb0c0"/><ellipse cx="27.8" cy="23.6" rx="2" ry="1.2" fill="#ffb0c0"/><path d="M18.4 23.2Q20 25 21.6 23.2" fill="none" stroke="${O}" stroke-width="1.7" stroke-linecap="round"/></g>`;
+    // Fish Tanks' fan shell
+    const shell = `<path d="M-4.2-2L-5.6 1.4H5.6L4.2-2Z" fill="#ffc9b8" ${s} stroke-width="1.9"/><path d="M-13-2A13 13 0 0 1 13-2Z" fill="#ffc9b8" ${s} stroke-width="2"/>` +
+      `<path d="M0-2V-12.4M0-2L-7.4-10.4M0-2L7.4-10.4M0-2L-11-6.4M0-2L11-6.4" stroke="${O}" stroke-width="1.4" stroke-linecap="round"/>`;
+    // Spot of Tea's teacup (Rosie's, red rim and mint wave) on its saucer
+    const BOWL = "M-17-14H17C17 1 10 10 0 10-10 10-17 1-17-14Z";
+    const cup = `<g transform="translate(-.8 -8.2) scale(.58)"><path d="M14-10C26-11 26 4 12 4" fill="none" stroke="${O}" stroke-width="7.6" stroke-linecap="round"/><path d="M14-10C26-11 26 4 12 4" fill="none" stroke="#fff6ea" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<path d="${BOWL}" fill="#fff6ea"/><path d="M-16.6-11.4H16.6" stroke="#ee6a6a" stroke-width="3.6"/><path d="M-15.2 1Q-11.4-2.2-7.6 1T0 1 7.6 1 15.2 1" fill="none" stroke="#9fd8a8" stroke-width="3.4" stroke-linecap="round"/>` +
+      `<path d="${BOWL}" fill="none" ${s} stroke-width="3.4"/><path d="M-23 10C-12 16 12 16 23 10 19 6-19 6-23 10Z" fill="#ee6a6a" ${s} stroke-width="3.2"/></g>`;
+    // a cat's-eye marble for the Marble Run that's on its way
+    const marble = `<circle cy="-11" r="10.5" fill="#bfe6f2"/><path d="M-8.4-6.4C-4.6-4.6-3.4-12.6 0-12.6S4.8-15.8 8.4-15.6C5.4-12.4 4.4-8.8 0-9.2S-4.6-5-8.4-6.4Z" fill="#f08a5d" ${s} stroke-width="1.3"/>` +
+      `<path d="M-6-6.6C-3.4-6.4-2.6-11 0-10.9S4.2-13.6 6.4-14.4" fill="none" stroke="#3f8fc9" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="-4.6" cy="-15.6" rx="2.2" ry="1.3" transform="rotate(-35 -4.6 -15.6)" fill="#fffdf8"/>` +
+      `<circle cy="-11" r="10.5" fill="none" ${s} stroke-width="2"/>`;
+    return [
+      { id: "golf", name: "a Teeny Golf ball", svg: golf },
+      { id: "sock", name: "a sock from the Sock Drawer", svg: sock },
+      { id: "onigiri", name: "a Snug Lunch onigiri", svg: oni },
+      { id: "marble", name: "a cat's-eye marble", svg: marble },
+      { id: "ammonite", name: "a Hoodoo Digs ammonite", svg: amm },
+      { id: "teacup", name: "a little teacup", svg: cup },
+      { id: "pin", name: "a Roly Poly Lanes pin", svg: pin },
+      { id: "shell", name: "a Fish Tanks shell", svg: shell },
+      { id: "horseshoe", name: "a Trail Ride horseshoe", svg: shoe },
+      { id: "tile", name: "a Hive Five letter tile", svg: tile },
+      { id: "seed", name: "a Hamster Tubes seed", svg: seed },
+    ];
+  })();
+  const findSvg = (id) => { const f = FINDS.find(x => x.id === id) || FINDS[0]; return `<g class="find">${f.svg}</g>`; };
+
+  // the monster under the bed, whole (ported from the storyboard): ground at y = 0, eye at (0, -63), 72 wide.
+  // p: { aL, aR (arm angles: 0 down, 90 straight out, 170 nearly up, negative = across the belly), eye (open, sparkle,
+  // happy), lx, ly (where he looks), mouth (smile, open, wide), sx, sy, lean, front (drawn over the belly, under the
+  // arms), hand (drawn last) }
+  const G = UB.fill, GD = UB.deep, BELLY = "#c5e8a6", PINK = "#ffb0c0", L = 21;
+  const lfArm = (side, a) => `<g transform="translate(${side * 29} -40) rotate(${(-side * a).toFixed(1)})">` +
+    `<path d="M-7.5 0a7.5 7.5 0 0 1 15 0V${L}a7.5 7.5 0 0 1-15 0Z" fill="${G}" stroke="${O}" stroke-width="2.3" stroke-linejoin="round"/>` +
+    `<path d="M-2.7 ${L + 6.2}v-3.6M2.7 ${L + 6.2}v-3.6" stroke="${O}" stroke-width="1.6" stroke-linecap="round"/></g>`;
+  const lfTip = (side, a) => { const r = a * Math.PI / 180; return [side * 29 + side * L * Math.sin(r), -40 + L * Math.cos(r)]; };
+  function lfEye(e, lx = 0, ly = 0) {
+    if (e === "happy") return `<path d="M-9.5-60.5q9.5-12 19 0" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>`;
+    const sp = e === "sparkle";
+    let s = `<circle cy="-63" r="12.5" fill="#fffdf8" stroke="${O}" stroke-width="2.4"/>`;
+    s += `<circle cx="${lx.toFixed(2)}" cy="${(-63 + ly).toFixed(2)}" r="${sp ? 6.6 : 5.8}" fill="${O}"/><circle cx="${(lx - 2.2).toFixed(2)}" cy="${(-65.4 + ly).toFixed(2)}" r="${sp ? 2.2 : 1.7}" fill="#fffdf8"/>`;
+    if (sp) s += `<circle cx="${(lx + 2.4).toFixed(2)}" cy="${(-60.8 + ly).toFixed(2)}" r="1" fill="#fffdf8"/>`;
+    return s;
+  }
+  function lfMouth(m) {
+    if (m === "open") return `<path d="M-6.5-47h13q0 8-6.5 8t-6.5-8Z" fill="${O}" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="0" cy="-41.6" rx="3.4" ry="1.6" fill="#f2849c"/><path d="M-4.3-47l1.3 2.4 1.3-2.4Z" fill="#fffdf8"/>`;
+    if (m === "wide") return `<path d="M-8-48h16q0 10-8 10t-8-10Z" fill="${O}" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="0" cy="-41" rx="4.4" ry="2" fill="#f2849c"/><path d="M-5.6-48l1.4 2.6 1.4-2.6ZM2.8-48l1.4 2.6 1.4-2.6Z" fill="#fffdf8"/>`;
+    return `<path d="M-5.6-46.4q2.8 3.2 5.6 0 2.8 3.2 5.6 0" fill="none" stroke="${O}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  function lfMonster(p) {
+    const q = Object.assign({ aL: 12, aR: 12, eye: "open", lx: 0, ly: 0, mouth: "smile", sx: 1, sy: 1, lean: 0, front: "", hand: "" }, p);
+    const body = `<path d="M-36-60a36 36 0 0 1 72 0V-27Q36-6 0-6T-36-27Z" fill="${G}" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    const feet = [-1, 1].map(s => `<ellipse cx="${s * 15}" cy="-4.5" rx="11" ry="6.8" fill="${G}" stroke="${O}" stroke-width="2.3"/>` +
+      `<path d="M${s * 15 - 3} 1.4v-3M${s * 15 + 3} 1.4v-3" stroke="${O}" stroke-width="1.5" stroke-linecap="round"/>`).join("");
+    const face = `<ellipse cx="0" cy="-23" rx="20" ry="12.5" fill="${BELLY}"/>` +
+      `<path d="M-27-67q3-9 11-13" fill="none" stroke="${GD}" stroke-width="3" stroke-linecap="round"/>` +
+      `<ellipse cx="-23" cy="-52.5" rx="4.6" ry="2.8" fill="${PINK}"/><ellipse cx="23" cy="-52.5" rx="4.6" ry="2.8" fill="${PINK}"/>` +
+      lfEye(q.eye, q.lx, q.ly) + lfMouth(q.mouth);
+    return `<g transform="rotate(${q.lean.toFixed(1)}) scale(${q.sx.toFixed(3)} ${q.sy.toFixed(3)})">${feet}${body}${face}${q.front}${lfArm(-1, q.aL)}${q.hand ? "" : lfArm(1, q.aR)}${q.hand}</g>`;
+  }
+  // his head and paws in the gap (the gap's own units: floor at 0, as .ub-mon)
+  const lfPaw = (x, y = 0) => `<g transform="translate(${x} ${y})"><path d="M-9.5 4.5v-6a9.5 8 0 0 1 19 0v6Z" fill="${G}" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/><path d="M-3.2 4.5v-4M3.2 4.5v-4" stroke="${O}" stroke-width="1.6" stroke-linecap="round"/></g>`;
+  const lfUpPaw = (x, y) => `<g transform="translate(${x} ${y})"><path d="M-5.5 12V-2h11V12Z" fill="${G}" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/><circle cy="-6" r="9" fill="${G}" stroke="${O}" stroke-width="2.2"/><path d="M-3-14.6v3.4M3-14.6v3.4" stroke="${O}" stroke-width="1.6" stroke-linecap="round"/></g>`;
+  const lfStar = (x, y, r, c = "#fbe7a0") => `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(r / 10).toFixed(3)})" d="M0-10q1.6 8.4 10 10-8.4 1.6-10 10-1.6-8.4-10-10 8.4-1.6 10-10Z" fill="${c}" stroke="${O}" stroke-width="${(16 / r).toFixed(2)}" stroke-linejoin="round"/>`;
+  const lfTicks = (x, y, s, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})" stroke="${O}" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M0-9v-6M8-6l4-4M-8-6l-4-4"/></g>`;
+  const lfPuff = (x, y, s) => `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})" d="M-13 4a6 6 0 0 1 3-10 8 8 0 0 1 15-2 6 6 0 0 1 8 7 4 4 0 0 1 0 5Z" fill="#fff3dc" stroke="${O}" stroke-width="${(2.2 / Math.max(s, .3)).toFixed(2)}" stroke-linejoin="round"/>`;
+  const lf = { FINDS, findSvg, DX: LF_DX, monster: lfMonster, arm: lfArm, tip: lfTip, eye: lfEye, paw: lfPaw, upPaw: lfUpPaw, star: lfStar, ticks: lfTicks, puff: lfPuff };
   // the bedroom window: night outside, a crescent moon and three stars (the room itself stays light)
   const windowArt = () => `<svg class="wa-window" viewBox="0 0 60 76" aria-hidden="true">` +
     `<rect x="4" y="3" width="52" height="62" rx="5" fill="#dba673" stroke="${O}" stroke-width="2.4"/><rect x="10" y="9" width="40" height="50" rx="2.5" fill="#455884" stroke="${O}" stroke-width="2"/>` +
@@ -93,7 +210,7 @@ window.THEME = (() => {
 
   return {
     name: "Many Monsters",
-    room: { bed, bedGeom, windowArt, portrait, prints, quilt: QUILT },
+    room: { bed, bedGeom, windowArt, portrait, prints, quilt: QUILT, lf },
     tag: "a spin-symmetry puzzle",
     colours,
     textures,

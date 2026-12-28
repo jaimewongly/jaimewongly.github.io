@@ -101,6 +101,7 @@
     elapsed = g.time || 0;
     sel = -1;
     stopWinShow();
+    lfFloor = null;
     hangArt();
     buildBoard();
     renderAll();
@@ -258,13 +259,13 @@
     const a = $("app").getBoundingClientRect(), b = $("board").getBoundingClientRect();
     let floor = SHORT.matches ? innerHeight * .7 : b.top + b.height * .62;   // no bed: the quilt lies half on the floor
     if (bedH) {
-      const bwid = Math.round(b.width), key = bwid + "x" + bedH + bubble;
-      if (key !== bedKey) { bedKey = key; BED.innerHTML = TH.room.bed(bwid, bedH, bubble); }
+      const bwid = Math.round(b.width), key = bwid + "x" + bedH + bubble + lfFloor;
+      if (key !== bedKey) { bedKey = key; BED.innerHTML = TH.room.bed(bwid, bedH, bubble, lfFloor); }
       const bd = BED.getBoundingClientRect(), top = b.bottom - 24;
       DROP.style.cssText = `left:${(b.left - a.left).toFixed(1)}px;width:${b.width.toFixed(1)}px;top:${(top - a.top).toFixed(1)}px;height:${Math.max(0, bd.top - top + 3).toFixed(1)}px`;
       floor = bd.top + Math.min(16, bedH * .2);
       if (bubble) {   // the tip, as the monster's speech bubble: clear of the home bar at the very bottom
-        const g = TH.room.bedGeom(bwid, bedH, true), left = b.left + g.mx + 37 * g.k + 13, right = b.right - g.leg - 5;
+        const g = TH.room.bedGeom(bwid, bedH, true), left = b.left + g.mx + (lfFloor ? (LF.DX + 15) : 37) * g.k + 13, right = b.right - g.leg - 5;
         const bottom = bd.bottom - (padBottom >= 20 ? 19 : 8), topB = Math.min(bd.top + g.gy + 3, bottom - 52);
         $("hint").style.cssText = `left:${(left - a.left).toFixed(1)}px;width:${(right - left).toFixed(1)}px;top:${(topB - a.top).toFixed(1)}px;height:${(bottom - topB).toFixed(1)}px`;
         fitTip();
@@ -616,13 +617,14 @@
     if (newBest) S.best[bk] = Math.round(elapsed);
     S.endless[sd(n, diff)] = (S.endless[sd(n, diff)] || 0) + 1;
     S.wins = (S.wins || 0) + 1;
+    const find = pickFind();
     persist();
     family = [...new Set(col)].slice(0, 3);   // for the portrait on the wall (shown from the next puzzle on; not saved)
     SND.win();
-    showWonBoard(false, newBest && prevBest);
+    showWonBoard(false, newBest && prevBest, find);
   }
 
-  function showWonBoard(instant, newBest) {
+  function showWonBoard(instant, newBest, find) {
     $("board").classList.add("won");
     look(null);
     el.eye.forEach(e => e.classList.remove("sel", "pick", "hop"));
@@ -661,10 +663,17 @@
     $("r-sub").innerHTML = sub;
     if (instant) return;
     if (newBest) $("best-pill").classList.add("new-best");
-    const toCard = () => { stopWinShow(); placeRibbon(); $("ribbon").classList.add("show"); SND.buzz("success", show ? 0 : 2.2); /* the very end of the win show (after the stomp tune when motion is reduced) */ if (show) setTimeout(eyeRain, 150); };
-    if (!show) { setTimeout(toCard, 0); return; }
+    let lfRan = false;
+    const toCard = () => { lfStop(true); stopWinShow(); placeRibbon(); $("ribbon").classList.add("show"); SND.buzz("success", show || lfRan ? 0 : 2.2); /* the very end of the win show (after the stomp tune when motion is reduced) */ if (show) setTimeout(eyeRain, 150); };
+    // then the monster under the bed brings out what he found (Lost and found), and the card comes up after him
+    const finder = (still) => { lfRan = true; const ms = lostFound(find, still); winShow.timers.push(setTimeout(toCard, ms)); };
+    if (!show) {
+      if (!find) { setTimeout(toCard, 0); return; }
+      winShow = { timers: [], skip: null };
+      winShow.timers.push(setTimeout(() => finder(true), 300));
+    }
     // the card waits about 2 s so the dressed-up monsters and their cheer are seen (the same on every size)
-    winShow.timers.push(setTimeout(toCard, 2110));
+    else winShow.timers.push(setTimeout(() => { if (find) finder(false); else toCard(); }, 2110));
     // a tap or key during the show skips to the card: everyone dressed at once, and the click after it is swallowed
     winShow.skip = ev => {
       ev.preventDefault(); ev.stopPropagation();
@@ -766,7 +775,174 @@
     }
     run.raf = requestAnimationFrame(step);
   }
+  // ---------- Lost and found (Jaime's pick C, 2026-12-27) ----------
+  // After the dress-up and stomp, the monster under the bed rustles about, finds something lost from another arcade
+  // game, pops out to show it off and hand it over, leaves it on the floor between his paws and dives back under in
+  // puffs, then the card comes up (about 4 s). A different find each win, in turn; the save remembers which have been
+  // found (S.lf). Without the bed (short screens) he peeks up from the bottom edge with it instead; with reduced
+  // motion he simply fades in and out holding it. A tap skips straight to the card, as before.
+  const LF = TH.room.lf, NS_SVG = "http://www.w3.org/2000/svg";
+  let lfRun = null, lfFloor = null;
+  function pickFind() {
+    if (!isObj(S.lf)) S.lf = { n: 0, found: {} };
+    if (!isObj(S.lf.found)) S.lf.found = {};
+    const i = Number.isFinite(S.lf.n) && S.lf.n >= 0 ? Math.floor(S.lf.n) : 0, f = LF.FINDS[i % LF.FINDS.length];
+    S.lf.n = i + 1; S.lf.found[f.id] = (S.lf.found[f.id] || 0) + 1;
+    return f;
+  }
+  const lerp = (a, b, u) => a + (b - a) * u, ease = u => u * u * (3 - 2 * u);
+  // a pose at time t from a list of keys: numbers glide from one key to the next, words (eye, mouth) switch at a key
+  function poseAt(keys, t) {
+    let i = 0; while (i < keys.length - 1 && keys[i + 1].t <= t) i++;
+    const a = keys[i], b = keys[Math.min(i + 1, keys.length - 1)], u = b === a ? 0 : ease(Math.max(0, Math.min(1, (t - a.t) / (b.t - a.t))));
+    const p = Object.assign({}, a);
+    for (const k in a) if (typeof a[k] === "number" && typeof b[k] === "number") p[k] = lerp(a[k], b[k], u);
+    return p;
+  }
+  const OUT_KEYS = (() => {
+    const up = { aL: 120, aR: 160, lx: 0, ly: -2, fh: 0, eye: "sparkle", mouth: "wide", sx: 1, sy: 1, y: 0 };
+    const front = { aL: -30, aR: -30, lx: 0, ly: 2.5, fh: 1, eye: "sparkle", mouth: "open", sx: 1, sy: 1, y: 0 };
+    const down = { aL: 14, aR: 62, lx: 5, ly: 4.5, fh: 2, eye: "open", mouth: "smile", sx: 1, sy: 1, y: 0 };
+    return [
+      Object.assign({}, up, { t: 1.25, y: 55, sx: .94, sy: 1.08 }), Object.assign({}, up, { t: 1.45, y: -9, sx: .97, sy: 1.05 }),
+      Object.assign({}, up, { t: 1.62 }), Object.assign({}, up, { t: 2.0 }),
+      Object.assign({}, front, { t: 2.28 }), Object.assign({}, front, { t: 2.5, y: -5, sx: .98, sy: 1.04 }), Object.assign({}, front, { t: 2.7 }),
+      Object.assign({}, front, { t: 2.9 }), Object.assign({}, down, { t: 3.3 }),
+      Object.assign({}, down, { t: 3.42, sx: 1.1, sy: .86 }), Object.assign({}, down, { t: 3.64, y: 120, sx: .92, sy: 1.08 }),
+    ];
+  })();
+  const PEEK_KEYS = (() => {
+    const up = { aL: 120, aR: 160, lx: 0, ly: -2, fh: 0, eye: "sparkle", mouth: "wide", sx: 1, sy: 1, y: 0 };
+    return [
+      Object.assign({}, up, { t: .5, y: 110, sx: .94, sy: 1.08 }), Object.assign({}, up, { t: .78, y: -8, sx: .97, sy: 1.05 }),
+      Object.assign({}, up, { t: .95 }), Object.assign({}, up, { t: 1.5, eye: "happy" }), Object.assign({}, up, { t: 1.64, y: -5, aL: 138, eye: "happy" }),
+      Object.assign({}, up, { t: 1.8 }), Object.assign({}, up, { t: 2.2 }),
+      Object.assign({}, up, { t: 2.32, sx: 1.08, sy: .9 }), Object.assign({}, up, { t: 2.6, y: 120, sx: .94, sy: 1.06 }),
+    ];
+  })();
+  // where the find sits in his hands, in his own units: held up beside his head (it follows that arm) or hugged to his belly
+  function heldAt(p) {
+    const [tx, ty] = LF.tip(1, p.aR), up = [tx + 1.5, ty - 4, 1.15, 8], front = [0, -5, 1.35, 0], u = Math.min(1, p.fh);
+    return up.map((v, i) => lerp(v, front[i], u));
+  }
+  function lostFound(find, still) {
+    const bed = bedH > 0, T = still ? 2.5 : bed ? 4.0 : 3.0;
+    const ov = document.createElementNS(NS_SVG, "svg");
+    ov.setAttribute("class", "lf-ov"); ov.setAttribute("aria-hidden", "true");
+    document.body.appendChild(ov);
+    document.body.classList.add("lf-on");
+    if (bed) BED.classList.add("lf-hide");
+    const run = lfRun = { ov, raf: 0, find, bed, t0: performance.now() };
+    const at = (s, fn) => winShow.timers.push(setTimeout(() => { if (lfRun === run) fn(); }, s * 1000));
+    const rustle = () => { SND.rustle(); SND.buzz("light"); }, chime = () => { SND.chime(0); SND.buzz("medium"); }, puff = () => { SND.tick(); SND.buzz("light"); };
+    const back = () => { lfSay(run); document.body.classList.remove("lf-on"); };
+    const home = () => {   // the find stays on the floor and he is back in his gap, rising from below
+      lfDrop(find.id); if (!still) BED.classList.add("duck"); BED.classList.remove("lf-hide");
+      BED.querySelectorAll(".ub-lf, .ub-lfp").forEach(g => { g.innerHTML = ""; });
+      if (!still) { void BED.offsetWidth; BED.classList.remove("duck"); }
+    };
+    if (still) { at(0, rustle); at(.3, chime); at(1.8, puff); if (bed) at(2.2, home); at(2.2, back); }
+    else if (bed) { at(.05, rustle); at(.45, rustle); at(.85, chime); at(3.42, puff); at(3.64, home); at(3.86, back); }
+    else { at(.05, rustle); at(.35, rustle); at(.8, chime); at(2.36, puff); at(2.85, back); }
+    const frame = () => {
+      if (lfRun !== run) return;
+      lfDraw(run, (performance.now() - run.t0) / 1000, still);
+      run.raf = requestAnimationFrame(frame);
+    };
+    frame();
+    return T * 1000;
+  }
+  function lfDraw(run, t, still) {
+    const W = innerWidth, H = innerHeight, f = run.find, fsvg = LF.findSvg(f.id);
+    run.ov.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    let s = "", op = 1;
+    if (still) op = t < .4 ? t / .4 : t < 1.8 ? 1 : Math.max(0, 1 - (t - 1.8) / .4);
+    const art = run.bed && BED.querySelector(".bed-art");
+    if (art) {
+      const w = +art.getAttribute("width"), h = +art.getAttribute("height"), g = TH.room.bedGeom(w, h, bubble);
+      const R = art.getBoundingClientRect(), k = g.k, K = k * 1.18, gx = R.left + g.mx, ground = Math.min(R.bottom, H) - 5;
+      const fx = gx + LF.DX * k, fy = R.top + h - 6 + 3 * k, fs = 1.1 * k;   // the find's spot on the floor, beside him (as the bed draws it)
+      const gap = BED.querySelector(".ub-lf"), paws = BED.querySelector(".ub-lfp");
+      const inGap = (p, dx = 0, dy = 0) => `<g transform="translate(${dx.toFixed(2)} ${(44 + dy).toFixed(2)})">${LF.monster(p)}</g>`;
+      if (still) {
+        const p = { aL: -30, aR: -30, eye: "sparkle", ly: 2.5, mouth: "smile", fh: 1 }, [hx, hy, hs] = heldAt(p);
+        p.front = `<g transform="translate(${hx} ${hy}) scale(${hs})">${fsvg}</g>`;
+        s += `<g opacity="${op.toFixed(3)}" transform="translate(${gx.toFixed(1)} ${ground.toFixed(1)}) scale(${K.toFixed(3)})">${LF.monster(p)}</g>`;
+      } else if (t < 1.25) {
+        let gs = "", ps = "";
+        if (t < .85) {   // rustle, rustle: he shuffles about in the dark, looking this way and that
+          const ph = Math.sin(t * Math.PI * 2 * 1.55), dx = 13 * ph, dy = 1.6 * Math.abs(Math.cos(t * Math.PI * 2 * 1.55));
+          gs = inGap({ eye: "open", lx: 6 * Math.cos(t * Math.PI * 2 * 1.55 - .6), ly: 1 }, dx, dy);
+          ps = LF.paw(-25 + dx * .8) + LF.paw(25 + dx * .8);
+          const side = Math.cos(t * Math.PI * 2 * 1.55);
+          if (Math.abs(side) > .35) s += `<g transform="translate(${gx.toFixed(1)} ${(R.top + g.gy + 2).toFixed(1)}) scale(${k.toFixed(3)})">${LF.ticks(side > 0 ? dx + 50 : dx - 50, 8, .85, side > 0 ? 30 : -30)}</g>`;
+        } else {         // found it!
+          const pop = Math.min(1, (t - .85) / .14);
+          gs = inGap({ eye: "sparkle", lx: 4, ly: -3 }, 0, 0);
+          ps = LF.paw(-25) + `<g transform="translate(44 ${(-2 + 8 * (1 - pop)).toFixed(2)}) rotate(-14) scale(1.3)">${fsvg}</g>` + LF.upPaw(30, -10 + 8 * (1 - pop));
+          const tw = 1 + .15 * Math.sin(t * 22);
+          s += `<g transform="translate(${gx.toFixed(1)} ${(R.top + g.gy).toFixed(1)}) scale(${k.toFixed(3)})">${LF.star(64, 0, 7 * pop * tw)}${LF.star(84, -10, 5 * pop / tw, "#ffcdbd")}</g>`;
+        }
+        if (gap) gap.innerHTML = gs;
+        if (paws) paws.innerHTML = ps;
+      } else {
+        if (gap && gap.innerHTML) { gap.innerHTML = ""; if (paws) paws.innerHTML = ""; }
+        if (t < 3.64) {
+          const p = poseAt(OUT_KEYS, t), y = ground + p.y * K;
+          let free = "";
+          if (p.fh < 2) {   // in his hands; on the way down to the floor it glides from his belly to its spot
+            let [hx, hy, hs] = heldAt(p);
+            if (p.fh > 1) { const u = p.fh - 1; hx = lerp(hx, (fx - gx) / K / p.sx, u); hy = lerp(hy, (fy - y) / K / p.sy, u); hs = lerp(hs, fs / K, u); }
+            p.front = `<g transform="translate(${hx.toFixed(2)} ${hy.toFixed(2)}) scale(${hs.toFixed(3)})">${fsvg}</g>`;
+          } else free = `<g transform="translate(${fx.toFixed(1)} ${fy.toFixed(1)}) scale(${fs.toFixed(3)})">${fsvg}</g>`;
+          s += `<g transform="translate(${gx.toFixed(1)} ${y.toFixed(1)}) scale(${K.toFixed(3)})">${LF.monster(p)}`;
+          if (t > 1.5 && t < 2.1) { const tw = Math.sin((t - 1.5) * 9); s += LF.star(64, -84, 7 + 1.4 * tw) + LF.star(58, -108, 5 - tw, "#ffcdbd"); }
+          if (t > 2.3 && t < 2.9) { const tw = Math.sin((t - 2.3) * 9); s += LF.star(38, -14, 6 + tw) + LF.star(-40, -8, 4.6 - tw, "#ffcdbd"); }
+          s += `</g>` + free;
+        }
+        // the dive: three flat puff clouds where he went, which then fade
+        if (t > 3.4 && t < 4) {
+          const u = ease(Math.min(1, (t - 3.4) / .18)), o = t < 3.76 ? 1 : Math.max(0, 1 - (t - 3.76) / .22);
+          s += `<g opacity="${o.toFixed(3)}">${LF.puff(gx - 36 * K, ground - 4 * K, K * (.4 + .7 * u))}${LF.puff(gx + 2 * K, ground - 2 * K, K * (.5 + .85 * u))}${LF.puff(gx + 28 * K, ground - 4 * K, K * (.4 + .65 * u))}</g>`;
+        }
+      }
+    } else {
+      // no bed (short screens): he peeks up from the bottom edge of the screen with it, then sinks back down
+      const b = $("board").getBoundingClientRect(), K = Math.max(.85, Math.min(1.15, W / 360));
+      const x = Math.max(56 * K, Math.min(W - 70 * K, b.left + 58 * K)), ground = H + 34 * K;
+      if (!still && t < .5) s += `<g transform="translate(${x.toFixed(1)} ${H}) scale(${K.toFixed(3)})">${LF.ticks(t < .25 ? -26 : 26, -2, .85, t < .25 ? -30 : 30)}</g>`;
+      if (still || (t >= .5 && t < 2.6)) {
+        const p = still ? Object.assign({ aL: 120, aR: 160, lx: 0, ly: -2, fh: 0, eye: "sparkle", mouth: "smile", sx: 1, sy: 1, y: 0 }) : poseAt(PEEK_KEYS, t);
+        const [hx, hy, hs] = heldAt(p);
+        p.front = `<g transform="translate(${hx.toFixed(2)} ${hy.toFixed(2)}) scale(${hs.toFixed(3)})">${fsvg}</g>`;
+        s += `<g opacity="${op.toFixed(3)}" transform="translate(${x.toFixed(1)} ${(ground + p.y * K).toFixed(1)}) scale(${K.toFixed(3)})">${LF.monster(p)}`;
+        if (!still && t > .8 && t < 2.25) { const tw = Math.sin((t - .8) * 9); s += LF.star(64, -84, 7 + 1.4 * tw) + LF.star(58, -108, 5 - tw, "#ffcdbd"); }
+        s += `</g>`;
+      }
+      if (!still && t > 2.36 && t < 2.98) {
+        const u = ease(Math.min(1, (t - 2.36) / .16)), o = t < 2.74 ? 1 : Math.max(0, 1 - (t - 2.74) / .22);
+        s += `<g opacity="${o.toFixed(3)}">${LF.puff(x - 36 * K, H - 2, K * (.4 + .7 * u))}${LF.puff(x, H - 1, K * (.5 + .85 * u))}${LF.puff(x + 34 * K, H - 2, K * (.4 + .65 * u))}</g>`;
+      }
+    }
+    run.ov.innerHTML = s;
+  }
+  // put the find on the floor by the bed (the bed's own drawing keeps it there until the next puzzle)
+  function lfDrop(id) { if (lfFloor === id) return; lfFloor = id; if (bedH) placeScene(); }
+  function lfStop(finish) {
+    const run = lfRun; if (!run) return;
+    lfRun = null;
+    cancelAnimationFrame(run.raf); run.ov.remove();
+    document.body.classList.remove("lf-on");
+    BED.classList.remove("lf-hide", "duck");
+    BED.querySelectorAll(".ub-lf, .ub-lfp").forEach(g => { g.innerHTML = ""; });
+    if (finish) { if (run.bed) lfDrop(run.find.id); lfSay(run); }
+  }
+  function lfSay(run) {
+    if (run.said) return; run.said = true;
+    say(run.bed ? `Found it: ${run.find.name}! It's by the bed for you.` : `Found it: ${run.find.name}!`, 9000);
+  }
   function stopWinShow() {
+    lfStop(false);
     if (!winShow) return;
     winShow.timers.forEach(clearTimeout);
     if (winShow.skip) { document.removeEventListener("pointerdown", winShow.skip, true); document.removeEventListener("keydown", winShow.skip, true); }
@@ -1049,7 +1225,7 @@
 
   // ---------- go ----------
   // for testing on a local server only
-  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__monsters = { get dots() { return G && G.dots; }, get done() { return done; }, get n() { return n; }, get sol() { return Array.from(sol); }, get own() { return Array.from(own); }, solveIt() { for (let i = 0; i < n * n; i++) own[i] = sol[i]; renderAll(); checkWin(); } };
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__monsters = { get dots() { return G && G.dots; }, get done() { return done; }, get n() { return n; }, get sol() { return Array.from(sol); }, get own() { return Array.from(own); }, solveIt() { for (let i = 0; i < n * n; i++) own[i] = sol[i]; renderAll(); checkWin(); }, nextFind(id) { const i = LF.FINDS.findIndex(f => f.id === id); if (i >= 0) { if (!isObj(S.lf)) S.lf = { n: 0, found: {} }; S.lf.n = i; } return i; }, get lf() { return S.lf; } };
   loadGame(S.cur.n, S.cur.diff);
   if (!S.seenHelp) openHelp();
 })();
