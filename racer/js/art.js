@@ -467,31 +467,14 @@ window.ART = (() => {
   // painted over with the head's own shape in their fur, below a "hat line", so hats, crowns and fruit on top still show.
   // Ears are repainted solid (no pink insides from behind). Then each friend's back-of-head markings go on top.
   // All coordinates are the closet's (the house body: head about x 30-170, y 46-158).
-  // Blueberry's mane from behind (Jaime, 2026-12-28: drawn properly, with an outline, not a flat stripe): a crest over
-  // the crown between his ears and outlined locks falling to his right, into the mane the closet draws behind his head.
-  // drop: his front crest (the closet's faceExtra) would peek over the top of the head between the ears, so it goes.
-  // Looks: "A" swept locks; "A2" (in) A plus two slim locks down the middle; "B" centre tufts straight down the back of
-  // his head. Swap via BLUEBERRY_BACK below.
-  const lock = (d, hl = []) => `<path d="${d}" fill="#5b4fa0" stroke="#7a4e32" stroke-width="4.5" stroke-linejoin="round"/>` +
-    hl.map((q) => `<path d="${q}" fill="none" stroke="#7d72c4" stroke-width="3" stroke-linecap="round"/>`).join("");
-  const tuftB = (cx, y, h, lean) => `M${cx - 26},${y} C${cx - 30},${y + h * .5} ${cx - 12 + lean},${y + h * .8} ${cx + lean},${y + h} C${cx + 12 + lean},${y + h * .8} ${cx + 30},${y + h * .5} ${cx + 26},${y} Z`;
-  const BLUEBERRY_MANE = {
-    A: { late: true, drop: ["M66,58 C74,30", "M82,44 Q118,32", "M108,50 Q126,55"],
-      top: lock("M94,68 C84,52 96,36 116,36 C140,36 160,48 172,70 C162,68 152,68 144,72 C136,66 124,66 114,70 C106,66 100,68 94,68 Z", ["M104,46 Q130,40 154,56"]),
-      m: lock("M140,64 C160,66 176,80 180,100 C183,114 180,126 174,134 Q170,140 166,134 C160,122 154,110 148,100 C142,90 134,80 124,74 Z", ["M158,80 Q172,98 172,120"]) +
-        lock("M112,66 C134,66 150,82 156,104 C160,120 158,138 152,150 Q148,156 144,150 C138,134 132,118 126,106 C120,94 112,86 102,80 Z", ["M130,82 Q144,100 148,132"]) +
-        lock("M92,66 C108,68 120,80 124,96 C126,106 126,114 122,120 Q118,124 116,118 C110,106 104,96 98,90 C94,86 88,82 82,80 Z", ["M102,80 Q114,90 118,106"]) },
-    A2: { late: true, drop: ["M66,58 C74,30", "M82,44 Q118,32", "M108,50 Q126,55"],
-      // A, plus two slim locks down the middle of the back of his head (Jaime, 2026-12-28), drawn under A's locks
-      top: "", m: lock("M84,74 C80,86 75,98 75,110 C75,118 78,124 82,128 Q85,130 86,126 C87,116 90,106 93,98 C95,92 95,84 93,76 Q89,70 84,74 Z", ["M81,92 Q79,104 80,116"]) +
-        lock("M90,70 C102,80 108,96 106,112 C105,120 102,127 98,133 Q95,136 94,131 C94,120 92,110 88,100 C86,94 85,86 86,78 Z", ["M94,86 Q100,100 100,118"]) },
-    B: { late: true, drop: ["M66,58 C74,30", "M82,44 Q118,32", "M108,50 Q126,55"],
-      top: lock("M86,60 C84,46 92,36 102,36 C112,36 120,46 118,60 C110,64 94,64 86,60 Z", ["M96,46 Q102,40 108,44"]),
-      m: lock(tuftB(100, 112, 46, -6), ["M94,124 Q96,140 94,150"]) + lock(tuftB(100, 82, 46, 7), ["M102,94 Q108,108 106,120"]) +
-        lock(tuftB(100, 52, 46, -7), ["M96,64 Q96,78 92,90"]) },
-  };
-  BLUEBERRY_MANE.A2.top = BLUEBERRY_MANE.A.top; BLUEBERRY_MANE.A2.m += BLUEBERRY_MANE.A.m;   // A's own crest and locks, unchanged
-  const BLUEBERRY_BACK = BLUEBERRY_MANE.A2;
+  // Blueberry's mane from behind, "Shaggy Crown, clean" (Jaime, 2026-12-28; it replaces look A2, swept locks): the same
+  // shaggy mane the closet draws over his crown (dress-up/tools/blueberry-spec.js, maneBack, printed here), seen from
+  // behind as ONE silhouette with one outline, the side mane joined into it, his ears up through it, and a lock at the
+  // nape. drop: every path of his front mane (the closet's faceExtra; his ears stay) and of the side mane behind his
+  // head (the back silhouette takes it in, so it would only add a second outline).
+  const BLUEBERRY_BACK = { late: true, m: "",
+    drop: ["M36,84 Q31.9,7", "M52,58 Q61.0,4", "M88,46 Q91,52 ", "M112,46 Q109,5", "M100,56 Q101,7", "M89,60 Q88,68 ", "M111,60 Q112,6", "M100,26 Q101,3", "M48,50 Q44,58 ", "M152,50 Q156,5", "M68,54 Q62,60 ", "M132,54 Q138,6", "M140,52 C164", "M160,62 Q178", "M178,128 Q18", "M166,152 Q17"],
+    top: "<g fill=\"#7a4e32\" stroke=\"#7a4e32\" stroke-width=\"9\" stroke-linejoin=\"round\"><path d=\"M32,76 Q30.9,62.5 36,50 Q42.8,38.8 54,32 Q60.4,36.8 64,44 Q70.0,36.0 76,28 Q86.9,17.6 100,10 Q113.1,17.6 124,28 Q130.0,36.0 136,44 Q139.6,36.8 146,32 Q159.6,40.4 168,54 Q178.6,63.1 184,76 Q194.8,90.3 198,108 Q190.5,111.9 182,112 Q191.1,127.8 192,146 Q181.3,145.4 172,140 Q178.8,155.3 178,172 Q165.1,166.6 156,156 Q146.7,139.2 146,120 Q146.1,133.7 140,146 Q129.0,126.4 128,104 Q124.6,116.4 116,126 Q107.6,113.2 106,98 Q99.7,102.7 92,104 Q85.1,97.2 82,88 Q76.5,91.4 70,92 Q63.1,85.2 60,76 Q56.2,78.0 52,78 Q41.8,79.4 32,76 Z\"/></g><g fill=\"#5b4fa0\"><path d=\"M32,76 Q30.9,62.5 36,50 Q42.8,38.8 54,32 Q60.4,36.8 64,44 Q70.0,36.0 76,28 Q86.9,17.6 100,10 Q113.1,17.6 124,28 Q130.0,36.0 136,44 Q139.6,36.8 146,32 Q159.6,40.4 168,54 Q178.6,63.1 184,76 Q194.8,90.3 198,108 Q190.5,111.9 182,112 Q191.1,127.8 192,146 Q181.3,145.4 172,140 Q178.8,155.3 178,172 Q165.1,166.6 156,156 Q146.7,139.2 146,120 Q146.1,133.7 140,146 Q129.0,126.4 128,104 Q124.6,116.4 116,126 Q107.6,113.2 106,98 Q99.7,102.7 92,104 Q85.1,97.2 82,88 Q76.5,91.4 70,92 Q63.1,85.2 60,76 Q56.2,78.0 52,78 Q41.8,79.4 32,76 Z\"/></g><g transform=\"translate(0,-6)\"><path d=\"M68,62 C60,48 61,30 70,14 C82,24 90,40 90,56 Z\" fill=\"#7a4e32\" stroke=\"#7a4e32\" stroke-width=\"10\" stroke-linejoin=\"round\"/><path d=\"M132,62 C140,48 139,30 130,14 C118,24 110,40 110,56 Z\" fill=\"#7a4e32\" stroke=\"#7a4e32\" stroke-width=\"10\" stroke-linejoin=\"round\"/><path d=\"M68,62 C60,48 61,30 70,14 C82,24 90,40 90,56 Z\" fill=\"#93b6ea\"/><path d=\"M132,62 C140,48 139,30 130,14 C118,24 110,40 110,56 Z\" fill=\"#93b6ea\"/></g><defs><mask id=\"bkblueberrym\" maskUnits=\"userSpaceOnUse\" x=\"-60\" y=\"-60\" width=\"320\" height=\"380\"><g transform=\"translate(0,-6)\"><path d=\"M68,62 C60,48 61,30 70,14 C82,24 90,40 90,56 Z\" fill=\"#fff\"/><path d=\"M132,62 C140,48 139,30 130,14 C118,24 110,40 110,56 Z\" fill=\"#fff\"/></g></mask></defs><path d=\"M52,52 Q61.0,42.8 72,36 Q75.6,39.5 78,44 Q81.6,40.5 86,38 Q92.7,43.3 98,50 Q98.7,56.0 98,62 Q75.0,64.8 52,62 Q51.4,57.0 52,52 Z M148,62 Q125.0,64.8 102,62 Q101.3,56.0 102,50 Q107.3,43.3 114,38 Q118.5,40.4 122,44 Q124.5,39.6 128,36 Q139.0,42.8 148,52 Q148.6,57.0 148,62 Z\" fill=\"#5b4fa0\"/><g mask=\"url(#bkblueberrym)\"><path d=\"M52,52 Q61.0,42.8 72,36 Q75.6,39.5 78,44 Q81.6,40.5 86,38 Q92.7,43.3 98,50 Q98.7,56.0 98,62 Q75.0,64.8 52,62 Q51.4,57.0 52,52 Z M148,62 Q125.0,64.8 102,62 Q101.3,56.0 102,50 Q107.3,43.3 114,38 Q118.5,40.4 122,44 Q124.5,39.6 128,36 Q139.0,42.8 148,52 Q148.6,57.0 148,62 Z\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"5\" stroke-linejoin=\"round\"/></g><path d=\"M86,40 Q89,50 90,58\" fill=\"none\" stroke=\"#7d72c4\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M114,40 Q111,50 110,58\" fill=\"none\" stroke=\"#7d72c4\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M128,106 Q132,118 135,126\" fill=\"none\" stroke=\"#7d72c4\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M100,50 Q104,68 104,90\" fill=\"none\" stroke=\"#7d72c4\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M144,64 Q154,100 154,134\" fill=\"none\" stroke=\"#7d72c4\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M76,56 Q72,70 72,84\" fill=\"none\" stroke=\"#7d72c4\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M100,26 Q101,32 100,38\" fill=\"none\" stroke=\"#7d72c4\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M170,68 Q182,86 188,102\" fill=\"none\" stroke=\"#7d72c4\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M178,124 Q184,134 186,140\" fill=\"none\" stroke=\"#7d72c4\" stroke-width=\"3\" stroke-linecap=\"round\"/><g fill=\"#7a4e32\" stroke=\"#7a4e32\" stroke-width=\"9\" stroke-linejoin=\"round\"><path d=\"M88,160 C100,156 116,160 124,170 C132,180 136,192 134,204 C128,198 122,194 116,192 C118,198 116,204 112,208 C104,194 96,182 86,170 Z\"/></g><g fill=\"#5b4fa0\"><path d=\"M88,160 C100,156 116,160 124,170 C132,180 136,192 134,204 C128,198 122,194 116,192 C118,198 116,204 112,208 C104,194 96,182 86,170 Z\"/></g><path d=\"M100,164 Q116,172 124,190\" fill=\"none\" stroke=\"#7d72c4\" stroke-width=\"3\" stroke-linecap=\"round\"/>" };
   const BACKS = {
     tumble: { m: '<path d="M40,96 Q100,70 160,96 L160,40 L40,40 Z" fill="#a8a0b8"/><path d="M60,150 Q100,166 140,150" fill="none" stroke="#e9e4ef" stroke-width="12" stroke-linecap="round"/>' },
     capy: { m: '' },
@@ -510,7 +493,7 @@ window.ART = (() => {
     luigi: { m: '' },
     cheese: { m: '<ellipse cx="100" cy="162" rx="54" ry="26" fill="#ffe7c2"/>' },
     snowpig: { m: '' },
-    blueberry: BLUEBERRY_BACK,   // his mane, down the back of his head (BLUEBERRY_MANE above)
+    blueberry: BLUEBERRY_BACK,   // his mane, from behind (above)
     gator: { m: '<g fill="#5fae6c" stroke="#7a4e32" stroke-width="3"><ellipse cx="100" cy="62" rx="6" ry="8"/><ellipse cx="100" cy="84" rx="7" ry="9"/><ellipse cx="100" cy="108" rx="7.5" ry="10"/><ellipse cx="100" cy="134" rx="8" ry="10.5"/></g>' },
     camel: { m: '' },
   };
