@@ -42,6 +42,10 @@
     if (!Number.isInteger(w.at) || w.at < 0 || w.at > n) w.at = 0;
     if (!Number.isFinite(w.best)) w.best = null;
     if (w.cur && !(Number.isInteger(w.cur.hole) && Number.isFinite(w.cur.x) && Number.isFinite(w.cur.y) && Number.isInteger(w.cur.strokes))) w.cur = null;
+    // each hole's own best (w.hb[i]; a 1 is that hole's ace), from rounds and single-hole practice alike.
+    // A save from before hole records starts from the scores of the round it holds.
+    if (!Array.isArray(w.hb)) w.hb = w.scores.slice();
+    w.hb = Array.from({ length: n }, (_, i) => (Number.isFinite(w.hb[i]) && w.hb[i] > 0 ? Math.round(w.hb[i]) : null));
     return w;
   }
 
@@ -109,7 +113,7 @@
     const solo = soloCapy(), cad = S.world.caddie || 'mabel', P = (window.KIT_PIECES || {})[S.wid];
     const capySrc = solo ? 'img/space/capy-space-face.svg' : 'img/cast/capy-face.svg';
     const cadSrc = P && P['cad-face'] ? 'img/' + P['cad-face'][0] : 'img/cast/' + cad + '-face.svg';
-    const img = (src) => `<img src="${src}?v=tg70" alt="" style="width:100%;height:100%;display:block">`;
+    const img = (src) => `<img src="${src}?v=tg71" alt="" style="width:100%;height:100%;display:block">`;
     if (!$('capyFace').firstChild) $('capyFace').innerHTML = img(capySrc);
     if (!solo && !$('caddieFace').firstChild) $('caddieFace').innerHTML = img(cadSrc);
   }
@@ -121,18 +125,18 @@
   }
 
   // ---------- the header ornament: a little cuckoo house whose bird pops out on a sink ----------
-  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg70" alt="">
+  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg71" alt="">
     <svg viewBox="0 0 36 40" aria-hidden="true"><g class="orn-bird"><circle cx="18" cy="14" r="5.2" fill="#c99560" stroke="${O}" stroke-width="1.6"/><path d="M16.6 14.6 18 16.8l1.4-2.2Z" fill="#ffad5c" stroke="${O}" stroke-width="1"/><ellipse cx="16" cy="12.6" rx=".9" ry="1.4" fill="${O}"/><ellipse cx="20" cy="12.6" rx=".9" ry="1.4" fill="${O}"/></g></svg>`;
   // the header's little ornament: the cuckoo house, or each world's own (train signal, chocolate, acorn...)
   const ORN_HOME = $('orn').innerHTML;
   function setOrn(W) {
     const src = W && W.header;
-    $('orn').innerHTML = src ? `<img src="${src}?v=tg70" alt="">` : ORN_HOME;
-    const home = 'img/clock/header-cuckoo-house.svg?v=tg70', card = document.querySelector('.card-house');
+    $('orn').innerHTML = src ? `<img src="${src}?v=tg71" alt="">` : ORN_HOME;
+    const home = 'img/clock/header-cuckoo-house.svg?v=tg71', card = document.querySelector('.card-house');
     const im = $('orn').querySelector('img');   // a world whose ornament isn't drawn yet keeps the cuckoo house
     if (im) im.onerror = () => { im.onerror = null; im.src = home; };
     card.onerror = () => { card.onerror = null; card.src = home; };
-    card.src = src ? src + '?v=tg70' : home;
+    card.src = src ? src + '?v=tg71' : home;
   }
   function ornPop() { const o = $('orn'); o.classList.remove('orn-pop'); void o.offsetWidth; if (!REDUCED) o.classList.add('orn-pop'); }
 
@@ -285,7 +289,7 @@
       let note = 'On its way';
       if (ready) { const w = wsave(m.id); note = w.at > 0 && w.at < 9 ? `Hole ${w.at + 1} of 9` : w.best ? `Best: ${w.best}` : '9 holes'; }
       const fresh = ready && OLD_HAND && NEW_WORLDS.includes(m.id) && !went(m.id);
-      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg70" alt="">${fresh ? '<b class="w-new">New!</b>' : ''}<span>${m.name}</span><span class="w-note">${note}</span>`;
+      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg71" alt="">${fresh ? '<b class="w-new">New!</b>' : ''}<span>${m.name}</span><span class="w-note">${note}</span>`;
       if (ready) { b.setAttribute('aria-label', `${m.name}${fresh ? ', new' : ''}, ${note}`); b.addEventListener('click', () => { SND.tap(); startWorld(m.id); }); }
       box.appendChild(b);
     });
@@ -324,13 +328,14 @@
   $('freshBtn').addEventListener('click', () => { const id = curWorld(), w = wsave(id); w.at = 0; w.scores = []; w.cur = null; persist(); startWorld(id); });
 
   function startWorld(id) {
+    S.practice = false;
     S.wid = id; S.world = window.TG_WORLDS[id]; ART.use(id); setOrn(S.world);
     SAVE.last = id; SAVE.recent = [id, ...(Array.isArray(SAVE.recent) ? SAVE.recent : []).filter((x) => x !== id && typeof x === 'string')].slice(0, 18); persist();
     document.body.className = 'w-' + id;
     // worlds 11 onward carry their own wall: { color, deep, img }
     const wl = S.world.wall, bs = document.body.style;
     bs.removeProperty('--wall'); bs.removeProperty('--wall-deep'); bs.backgroundImage = '';
-    if (wl) { bs.setProperty('--wall', wl.color); bs.setProperty('--wall-deep', wl.deep || wl.color); if (wl.img) bs.backgroundImage = `url("${wl.img}?v=tg70")`; }
+    if (wl) { bs.setProperty('--wall', wl.color); bs.setProperty('--wall-deep', wl.deep || wl.color); if (wl.img) bs.backgroundImage = `url("${wl.img}?v=tg71")`; }
     $('caddieFace').innerHTML = ''; $('capyFace').innerHTML = '';
     $('caddieFace').hidden = soloCapy();
     bakedFaces();
@@ -357,7 +362,7 @@
     S.strokes = 0; S.phase = 'ready'; S.aim = null; S.trail = []; S.fx = []; S.flagHop = 0; S.t = 0; S.from = null; S.ace = null;
     if (window.TG_TOUCH) TG_TOUCH.place(S.h, S.wid, i).forEach((o) => { o.hitT = -99; o.gone = false; o.on = false; });
     if (cur) { S.ball.x = cur.x; S.ball.y = cur.y; S.strokes = cur.strokes; }
-    $('holeCard').hidden = true;
+    $('holeCard').hidden = true; $('holeAgainBtn').hidden = true; $('holePickBtn').hidden = true;
     $('caddie').style.minHeight = '';
     say(S.h.tip, true, 'caddie'); capy(null);
     // the caddie row keeps the tip's height while you play the hole, so a shorter line never makes the board jump
@@ -366,12 +371,14 @@
     chips(); resize();
   }
   function chips() {
-    $('holeChip').textContent = `Hole ${S.hi + 1} of ${S.world.holes.length}`;
+    $('holeChip').textContent = S.practice ? `Practice: hole ${S.hi + 1}` : `Hole ${S.hi + 1} of ${S.world.holes.length}`;
+    $('mapBtn').textContent = S.practice ? (startedAt(wsave(S.wid), S.world) ? 'Back to round' : 'Full round') : 'World map';
     $('parChip').textContent = `Par ${S.h.par}`;
     $('strokeChip').textContent = `Strokes ${S.strokes}`;
-    $('skipBtn').hidden = !(S.phase === 'ready' && S.strokes >= S.h.par + SKIP_AFTER);
+    $('skipBtn').hidden = S.practice || !(S.phase === 'ready' && S.strokes >= S.h.par + SKIP_AFTER);
   }
   function saveCur() {
+    if (S.practice) return;   // a single practice hole never moves the round's place
     const w = wsave(S.wid), at = S.phase === 'roll' && S.from ? S.from : [S.ball.x, S.ball.y];   // mid-roll: where it was putted from
     w.at = S.hi; w.cur = { hole: S.hi, strokes: S.strokes, x: Math.round(at[0] * 10) / 10, y: Math.round(at[1] * 10) / 10 };
     persist();
@@ -379,7 +386,7 @@
 
   // the ball dropping in (under a second) finishes first, so the hole is counted and its card comes
   $('restartBtn').addEventListener('click', () => { if (S.phase === 'card' || S.phase === 'sinking') return; loadHole(S.hi); saveCur(); });
-  $('mapBtn').addEventListener('click', () => { if (S.phase === 'sinking') return; if (S.phase === 'roll' || S.phase === 'ready') saveCur(); buildMap(); show('map'); });
+  $('mapBtn').addEventListener('click', () => { if (S.phase === 'sinking') return; if (S.practice) { S.practice = false; startWorld(S.wid); return; } if (S.phase === 'roll' || S.phase === 'ready') saveCur(); buildMap(); show('map'); });
   $('skipBtn').addEventListener('click', () => {
     if (S.phase !== 'ready') return;
     const n = S.strokes + 1;
@@ -388,7 +395,7 @@
 
   // ---------- input: pull back from anywhere, let go to putt, tap to cancel ----------
   const maxPx = () => AIM.MAX_PX * PHY.clamp(scale, 1, 1.4);
-  const busy = () => $('play').hidden || $('help').open || $('settings').open || !$('holeCard').hidden || !$('winHost').hidden;
+  const busy = () => $('play').hidden || $('help').open || $('settings').open || $('holes').open || !$('holeCard').hidden || !$('winHost').hidden;
   function onDown(e) {
     if (busy() || e.target.closest('button, a, .card, .caddie, dialog')) return;
     if (skipAce()) return;
@@ -528,8 +535,16 @@
     return 'In it goes!';
   }
   let cardAt = 0;
+  // a sunk ball counts for the hole's own record (its best strokes; a 1 marks the hole's ace)
+  function recordHole(i, n) {
+    const w = wsave(S.wid), was = w.hb[i];
+    if (!was || n < was) w.hb[i] = n;
+    return was;
+  }
   function holeDone(score, title, sub, sunk) {
+    if (S.practice) return practiceDone(score, title);
     const w = wsave(S.wid);
+    if (sunk) recordHole(S.hi, score);
     w.scores[S.hi] = score; w.at = S.hi + 1; w.cur = null;
     // the last hole: the round counts at once (best score, world done), so closing the game on this card can't lose it.
     // The world's show is still owed (w.owed) and plays from "Finish the world", or the next time the world is opened.
@@ -556,9 +571,54 @@
     S.fx = []; S.flagHop = 0; $('holeSkip').classList.remove('on');
   });
   $('nextBtn').addEventListener('click', () => {
+    if (S.practice) return loadHole((S.hi + 1) % S.world.holes.length);
     if (S.hi + 1 >= S.world.holes.length) worldWin();
     else loadHole(S.hi + 1);
   });
+
+  // ---------- practice: play any single hole on its own (Jaime, 2026-12-27: chasing an ace on every hole) ----------
+  // Only the hole's own record changes; the round (its place, scores and best) is never touched.
+  function practiceDone(score, title) {
+    const was = recordHole(S.hi, score); persist();
+    S.phase = 'card'; cardAt = performance.now();
+    const n = S.world.holes.length;
+    $('holeTitle').textContent = title;
+    $('holeSub').textContent = score === 1 ? (was === 1 ? 'This hole is already aced.' : 'This hole is aced now!')
+      : !was ? `Your first time on this hole. Best: ${score}.` : score < was ? `A new best for this hole (it was ${was}).` : `Your best here: ${was}.`;
+    $('holeSub').hidden = false;
+    $('holeStrokes').textContent = `Strokes ${score}`; $('holePar').textContent = `Par ${S.h.par}`;
+    $('nextBtn').textContent = S.hi + 1 >= n ? 'Hole 1' : 'Next hole';
+    $('holeAgainBtn').hidden = false; $('holePickBtn').hidden = false;
+    $('holeSkip').classList.remove('on');
+    $('holeCard').hidden = false;
+    $('skipBtn').hidden = true;
+    SND.card(0.05);
+    setTimeout(() => { if (S.phase === 'card' && (S.fx.length || S.flagHop)) $('holeSkip').classList.add('on'); }, 1200);
+  }
+  function practise(i) {
+    closeWin(); $('winSkip').textContent = 'Tap to skip';
+    if ($('holes').open) $('holes').close();
+    S.practice = true; show('play'); loadHole(i);
+  }
+  const STAR = (on) => (window.HOUSE_ICONS ? HOUSE_ICONS.svg(on ? 'star' : 'star-empty') : '');
+  function openHoles() {
+    const W = S.world, w = wsave(S.wid), aces = w.hb.filter((v) => v === 1).length;
+    $('holesTitle').textContent = (MAP.find((m) => m.id === S.wid) || W).name;
+    $('holesSub').textContent = aces === W.holes.length ? `Every hole aced! Play any one again.` : `Aces: ${aces} of ${W.holes.length}. Pick a hole to play it on its own.`;
+    $('holesGrid').innerHTML = W.holes.map((h, i) => {
+      const b = w.hb[i], ace = b === 1;
+      return `<button class="hole-tile${ace ? ' ace' : ''}" data-i="${i}" aria-label="Play hole ${i + 1}, par ${h.par}, ${ace ? 'aced' : b ? 'best ' + b : 'not played yet'}">` +
+        `<span class="ht-top"><b>${i + 1}</b>${STAR(ace)}</span><span class="ht-note">${ace ? 'Ace!' : b ? 'Best ' + b : 'Par ' + h.par}</span></button>`;
+    }).join('');
+    $('holes').showModal();
+  }
+  $('holesGrid').addEventListener('click', (e) => { const t = e.target.closest('.hole-tile'); if (t) { SND.tap(); practise(+t.dataset.i); } });
+  $('holes').addEventListener('click', (e) => { if (e.target === $('holes')) $('holes').close(); });
+  $('holesMapBtn').addEventListener('click', () => { $('holes').close(); if (!S.practice && (S.phase === 'roll' || S.phase === 'ready')) saveCur(); S.practice = false; closeWin(); $('winSkip').textContent = 'Tap to skip'; buildMap(); show('map'); });
+  $('holesBtn').addEventListener('click', () => { if (S.phase !== 'ready' && S.phase !== 'roll') return; saveCur(); S.aim = null; openHoles(); });
+  $('holeAgainBtn').addEventListener('click', () => loadHole(S.hi));
+  $('holePickBtn').addEventListener('click', () => openHoles());
+  $('scorecard').addEventListener('click', (e) => { const c = e.target.closest('[data-i]'); if (c) { SND.tap(); practise(+c.dataset.i); } });
 
   // ---------- the world win ----------
   let show2 = null;
@@ -574,7 +634,8 @@
     $('worldTotal').textContent = `${total} strokes, par ${par}`;
     $('worldSub').textContent = (diff < 0 ? 'Under par! ' : diff === 0 ? 'Right on par! ' : '') +
       (prevBest && total < prevBest ? `A new best (it was ${prevBest}).` : prevBest ? `Your best: ${w.best}.` : `Your first round in the ${(MAP.find((m) => m.id === S.wid) || S.world).name}!`);
-    $('scorecard').innerHTML = scores.map((v, i) => `<div class="${v === 1 ? 'ace' : ''}" style="--i:${i}"><i>${i + 1}</i><b>${v}</b></div>`).join('');
+    // each box is a way back into that hole on its own (practice); a star on every hole that's been aced, in any round
+    $('scorecard').innerHTML = scores.map((v, i) => `<div class="${v === 1 ? 'ace' : ''}" style="--i:${i}" data-i="${i}" role="button" tabindex="0" aria-label="Hole ${i + 1}: ${v}. Play it again on its own"><i>${i + 1}</i><b>${v}</b>${w.hb[i] === 1 ? STAR(true) : ''}</div>`).join('');
     // the stamp for this round, in the world's own shape; it thunks down once, when the card first arrives
     $('worldStamp').innerHTML = window.TG_STAMP ? window.TG_STAMP.svg(S.wid, window.TG_STAMP.words(total, par, prevBest)) : '';
     $('worldCard').classList.remove('thunk'); stamped = false;
