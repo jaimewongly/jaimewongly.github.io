@@ -1,0 +1,74 @@
+/* Cozy Arcade Museum: the Bug Zoo's giant tree (js/museum-bugtree.js, js/museum-bugzoo.js). Kept apart from museum.css.
+   Everything that moves is small and moves by transform or opacity only; it all stops for reduced motion and while
+   the page is hidden. */
+.mu-room-bugzoo .mu-scene .bt-bg { display: block; width: 100%; height: auto; }
+.mu-room-bugzoo .mu-hint { margin-bottom: 92px; line-height: 1.5; }   /* the pills float over this, never over a beetle */
+.bt-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 8px; margin-top: 4px; }
+.bt-links .mu-dig { margin-top: 0; }
+/* the beetles */
+.bt-b .mu-q { min-width: 15px; height: 15px; line-height: 12px; font-size: 10px; border-radius: 8px; }
+/* no cream "sticker" rim on the beetles (round 2): each one keeps only its own house outline */
+.bt-b.bt-held { visibility: hidden; }
+.bt-b.bt-walk { z-index: 3; }
+.bt-b.bt-walk .mv { animation: bt-waddle .24s ease-in-out infinite alternate !important; }
+@keyframes bt-waddle { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+.bt-wait { position: absolute; transform: translate(-50%, -50%); opacity: .5; pointer-events: none; line-height: 0; transition: opacity .45s; }
+.bt-wait .rot { display: block; }
+.bt-wait.bye { opacity: 0; }
+/* the playthings: their own small pictures over the scene */
+.bt-toy { position: absolute; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; line-height: 0; -webkit-tap-highlight-color: transparent; }
+.bt-toy > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.bt-toy:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 10px; }
+.bt-toy g { transform-box: fill-box; }
+.bt-snail-body { transform-origin: 0% 80%; }
+.bt-toy-snail.go .bt-snail-body { animation: bt-tuck 2.3s ease-in-out; }
+@keyframes bt-tuck { 0%, 100% { transform: scale(1); } 14%, 66% { transform: scale(.08, .3); } }
+.bt-toy-snail.go .bt-snail-shell { transform-origin: 50% 100%; animation: bt-jig .5s ease-in-out; }
+.bt-shroom { transform-origin: 50% 100%; }
+.bt-toy-shrooms.go .bt-shroom { animation: bt-squash .6s ease-out; }
+.bt-toy-shrooms.go .bt-s2 { animation-delay: .06s; } .bt-toy-shrooms.go .bt-s3 { animation-delay: .12s; }
+@keyframes bt-squash { 0%, 100% { transform: scale(1, 1); } 30% { transform: scale(1.08, .84); } 60% { transform: scale(.97, 1.05); } }
+.bt-acorn { transform-origin: 50% 100%; }
+.bt-toy-acorn.go .bt-acorn { animation: bt-wob .95s ease-in-out; }
+@keyframes bt-wob { 0%, 100% { transform: rotate(0deg); } 18% { transform: rotate(-11deg); } 40% { transform: rotate(9deg); } 62% { transform: rotate(-5deg); } 82% { transform: rotate(2deg); } }
+.bt-worm { transform-origin: 50% 60%; }
+.bt-toy-worm.go .bt-worm { animation: bt-wriggle 1.4s ease-in-out; }
+@keyframes bt-wriggle { 0%, 100% { transform: translateX(0) scale(1, 1); } 15% { transform: translateX(-3px) scale(.86, 1.12); } 30% { transform: translateX(4px) scale(1.06, .9); } 45% { transform: translateX(-2px) scale(.88, 1.1); } 60% { transform: translateX(3px) scale(1.04, .94); } 80% { transform: translateX(0) scale(.97, 1.03); } }
+.bt-gleam { opacity: 0; transform-origin: 50% 50%; }
+.bt-toy-ammonite.go .bt-gleam { animation: bt-gleam 1.2s ease-out; }
+@keyframes bt-gleam { 0% { opacity: 0; transform: scale(.2) rotate(0deg); } 35% { opacity: 1; transform: scale(1.5) rotate(30deg); } 100% { opacity: 0; transform: scale(.6) rotate(60deg); } }
+.bt-toy-moon > svg { transform-origin: 50% 50%; }
+.bt-toy-moon.go > svg { animation: bt-jig .8s ease-in-out; }
+@keyframes bt-jig { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-3px); } 60% { transform: translateY(1px); } }
+/* the fireflies: light dots that slowly glow and dim */
+.bt-fly { position: absolute; transform: translate(-50%, -50%); pointer-events: none; line-height: 0; animation: bt-glow 4.2s ease-in-out infinite alternate; }
+.bt-fly svg, .bt-newfly svg, .bt-spore svg, .bt-fall svg, .bt-ring svg, .bt-star svg { display: block; width: 100%; height: auto; }
+@keyframes bt-glow { from { opacity: .45; } to { opacity: 1; } }
+.bt-fly.go { animation: bt-blink 1.2s ease-in-out; }
+@keyframes bt-blink { 0%, 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 25%, 60% { opacity: 1; transform: translate(-50%, -50%) scale(1.6); } 42% { opacity: .4; transform: translate(-50%, -50%) scale(1.2); } }
+.bt-newfly { position: absolute; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; animation: bt-rise 2.4s ease-out forwards; }
+@keyframes bt-rise { 0% { opacity: 0; transform: translate(-50%, -50%); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, calc(-50% - 60px)); } }
+.bt-spore { position: absolute; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; animation: bt-spore 2.2s ease-out forwards; }
+@keyframes bt-spore { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.5); } 15% { opacity: .95; } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% - 54px)) scale(1.1); } }
+.bt-fall { position: absolute; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; animation: bt-fall 2.8s ease-in forwards; }
+@keyframes bt-fall { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(0deg); } 10% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + 120px)) rotate(220deg); } }
+.bt-ring { position: absolute; transform: translate(-50%, -50%) scale(.3); pointer-events: none; opacity: 0; animation: bt-ring 1.4s ease-out forwards; }
+@keyframes bt-ring { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.8); } }
+.bt-star { position: absolute; transform: translate(-50%, -50%) rotate(162deg); pointer-events: none; opacity: 0; animation: bt-star 1.3s ease-in forwards; }
+@keyframes bt-star { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(162deg); } 15% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% - 170px), calc(-50% + 52px)) rotate(162deg); } }
+/* "Scroll up for more" (the room opens at the bottom), and the new beetles' skip pill */
+.mu-more.bt-up i { transform: rotate(180deg); }
+.mu-room-bugzoo .mu-tip.bt-tip { transform: translate(-50%, -100%); }
+.mu-room-bugzoo .mu-tip.bt-tip::after { top: auto; bottom: -8px; transform: rotate(45deg); }
+.bt-welcome { margin: 0; }
+.mu-still .bt-fly, .mu-still .bt-b .mv { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .bt-fly, .bt-b.bt-walk .mv, .bt-toy g, .bt-toy > svg { animation: none !important; }
+  .bt-fly { opacity: .85; }
+  .bt-fly.go { opacity: 1; }
+  .bt-toy-ammonite.go .bt-gleam { opacity: 1; }
+  .bt-toy > svg { transition: opacity .3s; } .bt-toy.go > svg { opacity: .65; }
+  .bt-toy-snail.go .bt-snail-body { opacity: .15; }
+  .bt-ring { animation: bt-fade 1.2s ease-out forwards; transform: translate(-50%, -50%); }
+  @keyframes bt-fade { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+}
