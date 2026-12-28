@@ -8,18 +8,29 @@ window.ART = (function () {
   const ST = (w = 2) => `stroke="${INK}" stroke-width="${w}" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"`;
   const U = 50;
   // the six light colours: the glass, the light band (beam), the soft spill around it
+  // Jewel glass (bold, saturated): ruby, amber, sapphire, amethyst, tangerine, emerald. glass = the pane and the
+  // chip; beam = the bright band of light; core = its pale flat centre line; spill = the deep flat halo around it
+  // (on the dark unlit glass that reads as light without any glow or blur).
   const COL = {
-    1: { name: "red", glass: "#e8694f", beam: "#f2907f", spill: "#ffd9d1" },
-    2: { name: "yellow", glass: "#f6d36b", beam: "#ffd45e", spill: "#fff1bf" },
-    4: { name: "blue", glass: "#8fc8ee", beam: "#7fbbe9", spill: "#dcefff" },
-    5: { name: "purple", glass: "#b9a3e3", beam: "#b394ea", spill: "#ece2ff" },
-    3: { name: "orange", glass: "#f6a05c", beam: "#ffa65e", spill: "#ffe3c8" },
-    6: { name: "green", glass: "#9bd583", beam: "#8fd07a", spill: "#e2f6d6" },
-    7: { name: "brown", glass: "#c39a6b", beam: "#c9a27a", spill: "#efe0cc" },
-    0: { name: "clear", glass: "#eef6f2", beam: "#ffffff", spill: "#fff6d6" },
+    1: { name: "red", glass: "#d81e3c", beam: "#ff4a68", core: "#ffd0d8", spill: "#7c1a34" },
+    2: { name: "yellow", glass: "#ffb81c", beam: "#ffd43b", core: "#fff6c4", spill: "#7a5512" },
+    4: { name: "blue", glass: "#1f62e0", beam: "#3f8fff", core: "#d2e4ff", spill: "#1c3a86" },
+    5: { name: "purple", glass: "#8a2be2", beam: "#b462ff", core: "#eedcff", spill: "#4a2385" },
+    3: { name: "orange", glass: "#ff6a13", beam: "#ff8c2e", core: "#ffe0c4", spill: "#7f3412" },
+    6: { name: "green", glass: "#10a35a", beam: "#22d47c", core: "#cff8de", spill: "#145c3a" },
+    7: { name: "brown", glass: "#8a5a2b", beam: "#b98048", core: "#ecd3b4", spill: "#4a3222" },
+    0: { name: "clear", glass: "#eaf6ff", beam: "#ffffff", core: "#ffffff", spill: "#80734f" },
   };
   const MIX = { 5: [1, 4], 3: [1, 2], 6: [2, 4] };
-  const CLEAR = "#eef6f2", LEAD = "#c9b39c";
+  // the unlit glass while you play: deep slate panes, a hand-made mix of three, with dark lead between them
+  const CLEAR = "#2c3448", LEAD = "#1f1a22";
+  const DARKS = ["#2c3448", "#313b52", "#283047"];
+  const clearAt = (x, y) => DARKS[(x * 7 + y * 13 + ((x * y) % 3)) % 3];
+  // a flat lighter sheen streak on a sparse few panes, so the dark glass still reads as glass
+  const sheenAt = (x, y) => ((x * 5 + y * 3) % 4 === 0);
+  function sheen(x0, y0, op = 0.13) {
+    return `<path d="M${f(x0 + 9)},${f(y0 + 30)} L${f(x0 + 30)},${f(y0 + 9)} L${f(x0 + 36)},${f(y0 + 9)} L${f(x0 + 9)},${f(y0 + 36)}Z" fill="#ffffff" opacity="${op}"/>`;
+  }
 
   // ---------- the colour symbols (for colour-blind players): heart, star, drop, moon, flower, leaf ----------
   function sym(c, x, y, s, fill, sw = 1.5) {
@@ -78,8 +89,9 @@ window.ART = (function () {
   }
   // a fixed coloured pane, filling its cell, with a flat sheen and its symbol
   function pane(x0, y0, c, noSym) {
-    return `<rect x="${f(x0 + 1.5)}" y="${f(y0 + 1.5)}" width="${U - 3}" height="${U - 3}" rx="3" fill="${COL[c].glass}" ${ST(2)}/>` +
-      `<path d="M${f(x0 + 6)},${f(y0 + 6)} h14 l-14,14Z" fill="#ffffff" opacity="0.55"/>` +
+    return `<rect x="${f(x0 + 1.5)}" y="${f(y0 + 1.5)}" width="${U - 3}" height="${U - 3}" rx="3" fill="${COL[c].glass}" stroke="${LEAD}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>` +
+      `<path d="M${f(x0 + 6)},${f(y0 + 6)} h15 l-15,15Z" fill="#ffffff" opacity="0.6"/>` +
+      `<path d="M${f(x0 + 25)},${f(y0 + 6)} h5 l-24,24 v-5Z" fill="#ffffff" opacity="0.32"/>` +
       (noSym ? "" : paneSym(x0, y0, c));
   }
   // the pane's symbol, in its corner (drawn over the light so a beam never hides it)
@@ -90,18 +102,20 @@ window.ART = (function () {
     if (lit) {
       for (let k = 0; k < 8; k++) {
         const a = k * Math.PI / 4 + Math.PI / 8, r0 = 16, r1 = 24;
-        s += `<polygon points="${f(x + r0 * Math.cos(a - 0.2))},${f(y + r0 * Math.sin(a - 0.2))} ${f(x + r1 * Math.cos(a))},${f(y + r1 * Math.sin(a))} ${f(x + r0 * Math.cos(a + 0.2))},${f(y + r0 * Math.sin(a + 0.2))}" fill="${COL[c].spill}" ${ST(1.5)}/>`;
+        s += `<polygon points="${f(x + r0 * Math.cos(a - 0.24))},${f(y + r0 * Math.sin(a - 0.24))} ${f(x + r1 * Math.cos(a))},${f(y + r1 * Math.sin(a))} ${f(x + r0 * Math.cos(a + 0.24))},${f(y + r0 * Math.sin(a + 0.24))}" fill="${COL[c].beam}" ${ST(1.5)}/>`;
       }
       s = `<g class="rays">${s}</g>`;
     }
-    const body = lit ? COL[c].beam : CREAM;
+    // waiting: a dark glass lantern with a big roundel of the colour it wants; lit: the whole lantern in its colour
+    const body = lit ? COL[c].beam : COL[c].spill;
     return `<g class="lantern${lit ? " lit" : ""}" style="transform-origin:${f(x)}px ${f(y - 21)}px">${s}` +
       `<path d="M${f(x)},${f(y - 22)} V${f(y - 16)}" fill="none" ${ST(2)}/>` +
       `<rect x="${f(x - 8)}" y="${f(y - 17)}" width="16" height="5" rx="2" fill="${BRASS}" ${ST(1.5)}/>` +
       `<rect x="${f(x - 12.5)}" y="${f(y - 12)}" width="25" height="25" rx="10" fill="${body}" ${ST(2)}/>` +
-      (lit ? "" : `<rect x="${f(x - 8.5)}" y="${f(y - 8)}" width="17" height="17" rx="7" fill="${COL[c].glass}" opacity="0.45"/>`) +
+      (lit ? `<path d="M${f(x - 8)},${f(y - 4)} Q${f(x - 8)},${f(y - 8.5)} ${f(x - 3.5)},${f(y - 8.5)}" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`
+        : `<circle cx="${f(x)}" cy="${f(y + 0.5)}" r="10.4" fill="${COL[c].glass}" ${ST(1.5)}/>`) +
       `<rect x="${f(x - 8)}" y="${f(y + 13)}" width="16" height="5" rx="2" fill="${BRASS}" ${ST(1.5)}/>` +
-      sym(c, x, y + 0.5, 1.05, lit ? CREAM : COL[c].glass, 1.5) + `</g>`;
+      sym(c, x, y + 0.5, 1.1, CREAM, 1.5) + `</g>`;
   }
 
   // ---------- light ----------
@@ -129,12 +143,15 @@ window.ART = (function () {
           motes += `<path d="M${f(mx)},${f(my - 4)} L${f(mx + 1.3)},${f(my - 1.3)} L${f(mx + 4)},${f(my)} L${f(mx + 1.3)},${f(my + 1.3)} L${f(mx)},${f(my + 4)} L${f(mx - 1.3)},${f(my + 1.3)} L${f(mx - 4)},${f(my)} L${f(mx - 1.3)},${f(my - 1.3)}Z" fill="#ffd45e"/>`;
         }
       }
-      return `<polyline points="${P}" fill="none" stroke="#fff1c2" stroke-width="22" stroke-linejoin="round" stroke-linecap="butt"/>` +
-        `<polyline points="${P}" fill="none" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" stroke-linecap="butt"/>` +
-        `<path d="${ticks}" stroke="#f6c84a" stroke-width="2.6" stroke-linecap="round" fill="none"/>` + motes;
+      return `<polyline points="${P}" fill="none" stroke="${COL[0].spill}" stroke-width="24" stroke-linejoin="round" stroke-linecap="butt"/>` +
+        `<polyline points="${P}" fill="none" stroke="#fff3c9" stroke-width="15" stroke-linejoin="round" stroke-linecap="butt"/>` +
+        `<polyline points="${P}" fill="none" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="butt"/>` +
+        `<path d="${ticks}" stroke="#ffd43b" stroke-width="2.8" stroke-linecap="round" fill="none"/>` + motes;
     }
-    return `<polyline points="${P}" fill="none" stroke="${COL[col].spill}" stroke-width="22" stroke-linejoin="round" stroke-linecap="butt"/>` +
-      `<polyline points="${P}" fill="none" stroke="${COL[col].beam}" stroke-width="10" stroke-linejoin="round" stroke-linecap="butt"/>`;
+    // coloured light: a deep halo, the bright saturated band and a pale centre line
+    return `<polyline points="${P}" fill="none" stroke="${COL[col].spill}" stroke-width="24" stroke-linejoin="round" stroke-linecap="butt"/>` +
+      `<polyline points="${P}" fill="none" stroke="${COL[col].beam}" stroke-width="14" stroke-linejoin="round" stroke-linecap="butt"/>` +
+      `<polyline points="${P}" fill="none" stroke="${COL[col].core}" stroke-width="4" stroke-linejoin="round" stroke-linecap="butt"/>`;
   }
 
   // ---------- the window: frame, transom and its motif ----------
@@ -147,8 +164,8 @@ window.ART = (function () {
   }
   // the motif in the transom: drawn pale while you play, in the window's own colours once it's lit
   function motif(id, x0, y0, wd, ht, tones, lit) {
-    const a = lit ? tones[0] : "#f3f1e6", b = lit ? tones[1] : "#eceee4", c = lit ? tones[2] : "#f6f0e2";
-    const leaf = lit ? "#8fcf8a" : "#dfe8d4", stem = lit ? "#5aa86a" : "#cbd8c0";
+    const a = lit ? tones[0] : "#6a7898", b = lit ? tones[1] : "#64718f", c = lit ? tones[2] : "#7180a0";
+    const leaf = lit ? "#16a85a" : "#4f6680", stem = lit ? "#0b6e3a" : "#5d7090";
     const mid = y0 + ht * 0.55, n = Math.max(3, Math.round(wd / 60));
     let s = "";
     if (id === "vine" || id === "leaves") {
@@ -189,7 +206,7 @@ window.ART = (function () {
   function flower(x, y, fill) {
     let s = "";
     for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 2 * Math.PI / 5; s += `<circle cx="${f(x + 6 * Math.cos(a))}" cy="${f(y + 6 * Math.sin(a))}" r="5" fill="${fill}" ${ST(1.5)}/>`; }
-    return s + `<circle cx="${f(x)}" cy="${f(y)}" r="3.4" fill="#f6a05c" ${ST(1.5)}/>`;
+    return s + `<circle cx="${f(x)}" cy="${f(y)}" r="3.4" fill="#ffd43b" ${ST(1.5)}/>`;
   }
   let clipN = 0;
   // the frame, transom and sill for a w x h window. d = the window's design (null while playing: plain paint)
@@ -200,7 +217,7 @@ window.ART = (function () {
     const tr = `M${GX},${g.trB} V${g.trY + 8} Q${GX + W / 2},${g.trY - 22} ${GX + W},${g.trY + 8} V${g.trB}Z`;
     return `<path d="M${x0},${yb} V${TOP + 10} Q${GX + W / 2},${TOP - 30} ${x1},${TOP + 10} V${yb}Z" fill="${paint}" ${ST(3)}/>` +
       `<clipPath id="${cid}"><path d="${tr}"/></clipPath>` +
-      `<path class="transom" d="${tr}" fill="${lit && d ? "#fffaf0" : "#eef4ea"}" ${ST(2)}/>` +
+      `<path class="transom" d="${tr}" fill="${lit && d ? "#ffe8a3" : "#2a3246"}" ${ST(2)}/>` +
       `<g clip-path="url(#${cid})">${motif(d ? d.motif : "vine", GX, g.trY, W, g.trB - g.trY, d ? d.tones : ["#eee", "#eee", "#eee"], !!(lit && d))}</g>` +
       `<path d="${tr}" fill="none" ${ST(2)}/>` +
       `<rect x="${x0}" y="${g.trB}" width="${x1 - x0}" height="10" fill="${paint}" ${ST(2)}/>` +
@@ -210,7 +227,7 @@ window.ART = (function () {
   // ---------- the shapes set into a finished window's glass ----------
   // kind 1 diamond, 2 circle, 3 corners, 4 flower, 5 leaf; (x0, y0) the cell's corner, u its size
   function glyph(kind, x0, y0, u, fill, sw) {
-    const cx = x0 + u / 2, cy = y0 + u / 2, o = `stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"`;
+    const cx = x0 + u / 2, cy = y0 + u / 2, o = `stroke="${LEAD}" stroke-width="${sw}" stroke-linejoin="round"`;
     if (kind === 1) { const r = u * 0.36; return `<path d="M${f(cx)},${f(cy - r)} L${f(cx + r)},${f(cy)} L${f(cx)},${f(cy + r)} L${f(cx - r)},${f(cy)}Z" fill="${fill}" ${o}/>`; }
     if (kind === 2) return `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(u * 0.27)}" fill="${fill}" ${o}/>`;
     if (kind === 3) { const r = u * 0.3, x1 = x0 + u, y1 = y0 + u;
@@ -238,7 +255,7 @@ window.ART = (function () {
       if (x < w - 1 && d.colours[ci + 1] !== c) s += `M${f(gx + (x + 1) * u)},${f(gy + y * u)} v${f(u)} `;
       if (y < h - 1 && d.colours[ci + w] !== c) s += `M${f(gx + x * u)},${f(gy + (y + 1) * u)} h${f(u)} `;
     }
-    return `<path d="${s}" fill="none" stroke="${INK}" stroke-width="${heavy}" stroke-linecap="round" ${light ? 'vector-effect="non-scaling-stroke"' : ""}/>`;
+    return `<path d="${s}" fill="none" stroke="${LEAD}" stroke-width="${heavy}" stroke-linecap="round" ${light ? 'vector-effect="non-scaling-stroke"' : ""}/>`;
   }
 
   // ---------- a small picture of a finished window, for the win card and the gallery ----------
@@ -253,7 +270,7 @@ window.ART = (function () {
       s += `<rect x="${gx + x * u}" y="${gy + y * u}" width="${u}" height="${u}" fill="${d.colours[ci]}"/>`;
       if (d.glyphs && d.glyphs[ci]) s += glyph(d.glyphs[ci], gx + x * u, gy + y * u, u, glyphFill(d, ci), 0.6);
     }
-    s += leads(d, gx, gy, u, 1, false) + `<rect x="${gx}" y="${gy}" width="${W}" height="${H}" fill="none" stroke="${INK}" stroke-width="1.3"/>`;
+    s += leads(d, gx, gy, u, 1.3, false) + `<rect x="${gx}" y="${gy}" width="${W}" height="${H}" fill="none" stroke="${LEAD}" stroke-width="1.6"/>`;
     return `<svg viewBox="0 0 ${vw} ${vh}"${px ? ` width="${f(px)}"` : ""} aria-hidden="true">${s}</svg>`;
   }
 
@@ -266,5 +283,5 @@ window.ART = (function () {
     return `<svg viewBox="-13 -13 26 26" aria-hidden="true"><circle r="${r}" fill="${COL[c].glass}" ${ST(1.5)}/>${sym(c, 0, 0.5, 0.85, CREAM, 1.3)}</svg>`;
   }
 
-  return { U, INK, CREAM, CLEAR, LEAD, COL, MIX, ST, f, glyph, glyphFill, leads, sym, sun, mirror, prism, pane, paneSym, lantern, beam, geometry, frame, thumb, ornament, chip, flower };
+  return { U, INK, CREAM, CLEAR, LEAD, COL, clearAt, sheenAt, sheen, MIX, ST, f, glyph, glyphFill, leads, sym, sun, mirror, prism, pane, paneSym, lantern, beam, geometry, frame, thumb, ornament, chip, flower };
 })();

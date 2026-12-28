@@ -27,6 +27,7 @@
     store.gallery = store.gallery.filter((d) => obj(d) && Number.isInteger(d.w) && Number.isInteger(d.h) && Array.isArray(d.colours) &&
       d.colours.length === d.w * d.h && Array.isArray(d.tones) && d.tones.length === 3 && typeof d.frame === "string");
     store.gallery.forEach((d) => { if (!Array.isArray(d.glyphs) || d.glyphs.length !== d.colours.length || !Array.isArray(d.gcol) || d.gcol.length !== d.colours.length) { delete d.glyphs; delete d.gcol; } });
+    store.gallery.forEach((d) => { try { Glass.upgrade(d); } catch (e) { /* keep it as it was */ } });   // old pastel windows -> jewel glass
     for (const k in store.best) if (!Number.isFinite(store.best[k])) delete store.best[k];
     const bits = (a, n) => Array.isArray(a) && a.length === n && a.every((v) => v === 0 || v === 1);
     const okPuzzle = (p) => obj(p) && Number.isInteger(p.w) && Number.isInteger(p.h) && Array.isArray(p.cells) && p.cells.length === p.w * p.h &&
@@ -130,13 +131,14 @@
     layers = {};
     ["frame", "glass", "deco", "leads", "tints", "beams", "panesyms", "prisms", "mirrors", "lanterns", "shine", "suns", "fx"].forEach((n) => { layers[n] = el("g", { class: n }, board); });
     layers.frame.innerHTML = ART.frame(p.w, p.h, null, false);
-    // the glass: clear cells with soft leading, then the coloured panes
-    let gl = "";
+    // the glass: deep unlit panes with dark leading (so the light's colours pop), then the coloured panes
+    let gl = "", sh = "";
     for (let ci = 0; ci < p.cells.length; ci++) {
       const [x, y] = cellXY(ci), x0 = g.GX + x * U, y0 = g.GY + y * U;
-      gl += `<rect class="glass" data-c="${ci}" x="${x0}" y="${y0}" width="${U}" height="${U}" fill="${ART.CLEAR}" stroke="${ART.LEAD}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
+      gl += `<rect class="glass" data-c="${ci}" x="${x0}" y="${y0}" width="${U}" height="${U}" fill="${ART.clearAt(x, y)}" stroke="${ART.LEAD}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+      if (ART.sheenAt(x, y) && p.cells[ci][0] !== "G") sh += ART.sheen(x0, y0);
     }
-    gl += `<rect x="${g.GX}" y="${g.GY}" width="${g.W}" height="${g.H}" fill="none" ${ART.ST(2.5)}/>`;
+    gl += sh + `<rect x="${g.GX}" y="${g.GY}" width="${g.W}" height="${g.H}" fill="none" ${ART.ST(2.5)}/>`;
     layers.glass.innerHTML = gl;
     let pn = "", pr = "", mi = "", ps = "";
     p.cells.forEach((c, ci) => {
@@ -154,6 +156,8 @@
     el("rect", { x: g.GX, y: g.GY, width: g.W, height: g.H }, clip);
     p.suns.forEach((s) => el("rect", { x: s.side === "L" ? g.GX - 40 : g.GX + g.W, y: g.GY + s.r * U, width: 40, height: U }, clip));
     layers.beams.setAttribute("clip-path", "url(#sg-beam-clip)");
+    const gclip = el("clipPath", { id: "sg-glass-clip" }, board);   // the finished window's leads stay inside the glass
+    el("rect", { x: g.GX, y: g.GY, width: g.W, height: g.H }, gclip);
     fitBoard();
   }
   function drawSuns(happy) {
@@ -171,7 +175,7 @@
     Glass.lanterns(p).forEach((ci) => {
       const [x, y] = cellXY(ci), c = +p.cells[ci][1], lit = sim.lit.has(ci);
       const cx = g.GX + x * U + U / 2, cy = g.GY + y * U + U / 2 + 3;
-      if (lit) tints += `<rect x="${g.GX + x * U}" y="${g.GY + y * U}" width="${U}" height="${U}" fill="${COL[c].spill}"/>`;
+      if (lit) tints += `<rect x="${g.GX + x * U + 1}" y="${g.GY + y * U + 1}" width="${U - 2}" height="${U - 2}" fill="${COL[c].glass}"/>`;
       const pop = lit && sounds && !lastLit.has(ci);
       // lit lanterns keep swaying in step across redraws (a negative delay picks up the sway where it was)
       ln += ART.lantern(cx, cy, c, lit).replace('class="lantern', `data-l="${ci}" class="lantern${pop ? " pop" : ""}`)
@@ -372,7 +376,11 @@
   // finished piece of stained glass (the lanterns stay, lit)
   function hidePieces() {
     [layers.mirrors, layers.prisms].forEach((l) => { l.style.transition = "opacity 0.6s ease"; l.style.opacity = "0"; });
-    if (!layers.leads.innerHTML) layers.leads.innerHTML = ART.leads(design, geo.GX, geo.GY, U, 3, true);
+    // the thin lead between two pieces of one colour melts away, so they read as one bigger piece, and the heavy
+    // dark leads come in where two colours meet
+    layers.glass.querySelectorAll(".glass").forEach((r) => { const c = design.colours[+r.dataset.c]; if (c) r.style.stroke = c; });
+    layers.leads.setAttribute("clip-path", "url(#sg-glass-clip)");
+    if (!layers.leads.innerHTML) layers.leads.innerHTML = ART.leads(design, geo.GX, geo.GY, U, 4.5, true);
   }
   function shimmer() {
     const p = game.puzzle;
@@ -508,7 +516,7 @@
     const p = { w: 4, h: 3, suns: [{ side: "L", r: 1 }], cells: ["L1", ".", ".", ".", "P", ".", "G4", "L6", "L4", ".", ".", "."], mirrors: [], goal: [], start: [] };
     const r = Glass.simulate(p, []), GX = 34, GY = 8, W = 4 * U, H = 3 * U;
     let s = `<rect x="${GX - 10}" y="${GY - 10}" width="${W + 20}" height="${H + 20}" rx="6" fill="#fffdf8" ${ART.ST(2.5)}/>`;
-    for (let ci = 0; ci < 12; ci++) { const x = ci % 4, y = Math.floor(ci / 4); s += `<rect x="${GX + x * U}" y="${GY + y * U}" width="${U}" height="${U}" fill="${ART.CLEAR}" stroke="${ART.LEAD}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`; }
+    for (let ci = 0; ci < 12; ci++) { const x = ci % 4, y = Math.floor(ci / 4); s += `<rect x="${GX + x * U}" y="${GY + y * U}" width="${U}" height="${U}" fill="${ART.clearAt(x, y)}" stroke="${ART.LEAD}" stroke-width="2" vector-effect="non-scaling-stroke"/>`; }
     s += ART.pane(GX + 2 * U, GY + U, 4);
     s += r.pieces.map((pc) => ART.beam(pc.pts, pc.col, GX, GY)).join("");
     s += ART.prism(GX + U / 2, GY + U * 1.5 + 2);
