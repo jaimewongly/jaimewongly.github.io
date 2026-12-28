@@ -389,13 +389,18 @@ window.BEANSTALK = (() => {
       g.beginPath(); g.moveTo(240, 300); g.bezierCurveTo(300, 40, 700, 30, C, 30); g.bezierCurveTo(1300, 30, 1700, 40, 1760, 300); g.quadraticCurveTo(1500, 420, C, 430); g.quadraticCurveTo(500, 420, 240, 300); g.closePath(); fs(g, STALK, 12);   // the stalk's foot, flaring into its roots
       g.save(); g.clip(); g.fillStyle = STALKD; g.fillRect(1300, 0, 500, 440); g.fillStyle = "#86d066"; g.fillRect(500, 0, 160, 440); g.restore();
       // the roots: thick pale tapering arms reaching down to the soil both sides
-      const root = (pts, w) => { g.beginPath(); g.moveTo(pts[0], pts[1]); g.bezierCurveTo(pts[2], pts[3], pts[4], pts[5], pts[6], pts[7]); g.strokeStyle = O; g.lineWidth = w + 20; g.stroke(); g.strokeStyle = ROOT; g.lineWidth = w; g.stroke();
-        g.beginPath(); g.moveTo(pts[0] - w * 0.2, pts[1]); g.bezierCurveTo(pts[2] - w * 0.2, pts[3], pts[4] - w * 0.2, pts[5], pts[6], pts[7]); g.strokeStyle = ROOTL; g.lineWidth = w * 0.2; g.stroke(); };
-      root([700, 380, 420, 520, 300, 900, 260, 1390], 150); root([1300, 380, 1580, 520, 1700, 900, 1740, 1390], 150);
-      root([520, 300, 260, 400, 120, 800, 80, 1390], 100); root([1480, 300, 1740, 400, 1880, 800, 1920, 1390], 100);
-      root([860, 420, 700, 640, 520, 820, 430, 1390], 70); root([1140, 420, 1300, 640, 1480, 820, 1570, 1390], 70);
-      for (const [x, y] of [[330, 760], [1660, 700], [190, 1000], [1810, 1050], [470, 1150]]) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x - 50, y + 40, x - 70, y + 110); g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = ROOTD; g.lineWidth = 6; g.stroke(); }
-      for (const x of [260, 1740]) soilMound(g, x, B, 440, 140);
+      // the roots: knobbly pale bean roots (never smooth tusks, never a tree's brown roots), lumpy along their length, splitting into rootlets
+      // and spreading into the soil at their feet
+      const bz = (p, t) => { const u = 1 - t; return [u * u * u * p[0] + 3 * u * u * t * p[2] + 3 * u * t * t * p[4] + t * t * t * p[6], u * u * u * p[1] + 3 * u * u * t * p[3] + 3 * u * t * t * p[5] + t * t * t * p[7]]; };
+      const root = (p, w, sd) => {
+        for (let pass = 0; pass < 3; pass++) for (let k = 0; k <= 48; k++) { const t = k / 48, [x, y] = bz(p, t), r = w * 0.5 * (1 - 0.25 * t + 0.35 * t * t * t) * (1 + 0.14 * Math.sin(t * 23 + sd)) ;
+          if (pass === 0) { circ(g, x, y, r + 10); g.fillStyle = O; g.fill(); } else if (pass === 1) { circ(g, x, y, r); g.fillStyle = k % 9 < 4 ? "#d9c48e" : "#e6d3a2"; g.fill(); } else if (k % 6 === 2) { ell(g, x - r * 0.35, y, r * 0.18, r * 0.5, 0.2); g.fillStyle = "#f6ecc8"; g.fill(); circ(g, x + r * 0.3, y + r * 0.3, r * 0.12); g.fillStyle = "#b39a62"; g.fill(); } }
+        for (const t of [0.45, 0.7, 0.88]) { const [x, y] = bz(p, t), dx = (p[6] - p[0] > 0 ? 1 : -1) * (60 + t * 60) * (Math.abs(p[6] - 1000) > 800 ? -0.6 : 1); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + dx, y + 30, x + dx * 1.4, y + 140); g.strokeStyle = O; g.lineWidth = 26; g.stroke(); g.strokeStyle = "#d9c48e"; g.lineWidth = 12; g.stroke(); }
+      };
+      root([700, 380, 420, 520, 300, 900, 260, 1330], 170, 0); root([1300, 380, 1580, 520, 1700, 900, 1740, 1330], 170, 2);
+      root([520, 300, 320, 420, 190, 820, 160, 1340], 110, 1); root([1480, 300, 1680, 420, 1810, 820, 1840, 1340], 110, 3);
+      root([860, 420, 760, 640, 560, 840, 470, 1350], 80, 4); root([1140, 420, 1240, 640, 1440, 840, 1530, 1350], 80, 5);
+      for (const x of [260, 1740]) soilMound(g, x, B, 470, 60);   // (a low soil skirt round their feet, not domes)
       // the name board, hung from the arch on two ropes
       for (const x of [800, 1200]) { g.beginPath(); g.moveTo(x, 420); g.lineTo(x, 560); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 5; g.stroke(); }
       rr(g, 660, 540, 680, 150, 30); fs(g, WALNUT, 10); rr(g, 684, 562, 632, 106, 22); fs(g, CREAM, 6);
@@ -416,16 +421,28 @@ window.BEANSTALK = (() => {
   // the beanstalk far ahead (leg 1), and the twin stalk across the gap (leg 2): a tall ribbed green stalk with leaf
   // joints, leaves off both sides, its top lost in a cloud
   const SMK = { w: 640, h: 2000 };
-  function stalkMark() {
+  function stalkMark() {   // a round stem: lit down its left, shaded down its right, ridges, node RINGS that curve round it (you look up at them)
     return bake(SMK.w, SMK.h, (g) => {
-      const C = 320, wAt = (y) => 120 + (y / SMK.h) * 90;
-      g.beginPath(); g.moveTo(C - wAt(SMK.h) - 60, SMK.h); g.quadraticCurveTo(C - wAt(1800), 1820, C - wAt(1700), 1700);
-      for (let y = 1700; y >= 0; y -= 50) g.lineTo(C - wAt(y) + Math.sin(y / 260) * 26, y);
-      for (let y = 0; y <= 1700; y += 50) g.lineTo(C + wAt(y) + Math.sin(y / 260) * 26, y);
-      g.quadraticCurveTo(C + wAt(1800), 1820, C + wAt(SMK.h) + 60, SMK.h); g.closePath(); fs(g, STALK, 10);
-      g.save(); g.clip(); { g.beginPath(); for (let y = 0; y <= SMK.h; y += 50) g.lineTo(C + wAt(y) * 0.45 + Math.sin(y / 260) * 26, y); for (let y = SMK.h; y >= 0; y -= 50) g.lineTo(C + wAt(y) * 1.2 + Math.sin(y / 260) * 26, y); g.closePath(); g.fillStyle = STALKD; g.fill(); }
-      for (let y = 260; y < 1700; y += 300) { g.fillStyle = "rgba(60,110,40,.2)"; g.fillRect(0, y, SMK.w, 18); } g.restore();
-      for (let k = 0; k < 6; k++) { const y = 400 + k * 260, sd = k % 2 ? 1 : -1, x = C + sd * wAt(y) * 0.9 + Math.sin(y / 260) * 26; trifol(g, x, y, 90 - k * 4, sd > 0 ? -0.5 : Math.PI + 0.5, k % 2 ? LEAF : LEAFL, 6); }
+      const C = 320, wAt = (y) => 120 + (y / SMK.h) * 90, wob = (y) => Math.sin(y / 260) * 26;
+      const body = () => { g.beginPath(); g.moveTo(C - wAt(SMK.h) - 60, SMK.h); g.quadraticCurveTo(C - wAt(1800), 1820, C - wAt(1700), 1700);
+        for (let y = 1700; y >= 0; y -= 50) g.lineTo(C - wAt(y) + wob(y), y);
+        for (let y = 0; y <= 1700; y += 50) g.lineTo(C + wAt(y) + wob(y), y);
+        g.quadraticCurveTo(C + wAt(1800), 1820, C + wAt(SMK.h) + 60, SMK.h); g.closePath(); };
+      body(); g.fillStyle = STALK; g.fill();
+      g.save(); body(); g.clip();
+      const band = (f0, f1, col) => { g.beginPath(); for (let y = 0; y <= SMK.h; y += 50) g.lineTo(C + wAt(y) * f0 + wob(y), y); for (let y = SMK.h; y >= 0; y -= 50) g.lineTo(C + wAt(y) * f1 + wob(y), y); g.closePath(); g.fillStyle = col; g.fill(); };
+      band(-0.72, -0.3, "#86d066"); band(0.35, 1.3, "#5aa646"); band(0.78, 1.3, "#4f9a40");
+      for (const f0 of [-0.5, -0.05, 0.25, 0.6]) { g.beginPath(); for (let y = 0; y <= SMK.h; y += 50) g.lineTo(C + wAt(y) * f0 + wob(y), y); g.strokeStyle = f0 < 0 ? "#9ad874" : "#4a9440"; g.lineWidth = 5; g.stroke(); }
+      for (let y = 330; y < 1760; y += 250) {   // the nodes: rings bowing up (seen from below), a dark band and its lit lip
+        const L = C - wAt(y) + wob(y) - 10, R = C + wAt(y) + wob(y) + 10, bow = 30 + wAt(y) * 0.12, th = 30;
+        g.beginPath(); g.moveTo(L, y); g.quadraticCurveTo(C + wob(y), y - bow * 2, R, y); g.lineTo(R, y + th); g.quadraticCurveTo(C + wob(y), y + th - bow * 2, L, y + th); g.closePath(); g.fillStyle = "#4f9a40"; g.fill();
+        g.beginPath(); g.moveTo(L, y); g.quadraticCurveTo(C + wob(y), y - bow * 2, R, y); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+        g.beginPath(); g.moveTo(L, y + th); g.quadraticCurveTo(C + wob(y), y + th - bow * 2, R, y + th); g.stroke();
+        g.beginPath(); g.moveTo(L + 20, y + 9); g.quadraticCurveTo(C + wob(y), y + 9 - bow * 2, R - 20, y + 9); g.strokeStyle = "#8fd46e"; g.lineWidth = 8; g.stroke();
+      }
+      g.restore();
+      body(); g.strokeStyle = O; g.lineWidth = 10; g.stroke();
+      for (let k = 0; k < 6; k++) { const y = 380 + k * 250, sd = k % 2 ? 1 : -1, x = C + sd * wAt(y) * 0.95 + wob(y); trifol(g, x, y, 96 - k * 4, sd > 0 ? -0.5 : Math.PI + 0.5, k % 2 ? LEAF : LEAFL, 6); }
       // its top lost in a cloud
       g.beginPath(); for (const [x, y, r] of [[170, 190, 110], [320, 150, 130], [470, 190, 110], [250, 250, 100], [400, 250, 100], [100, 260, 60], [540, 260, 60]]) { g.moveTo(x + r, y); g.arc(x, y, r, 0, Math.PI * 2); }
       g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.fillStyle = CREAM; g.fill();
@@ -434,19 +451,64 @@ window.BEANSTALK = (() => {
     }, 0.45);
   }
 
+  // ---------- the patch far below (leg 2): one top-down picture of the whole veggie patch, laid flat under you ----------
+  // and drawn in perspective a band at a time (drawSky's ground), so it lies FLAT far below and shrinks as you climb.
+  // It tiles edge to edge both ways (everything near an edge is drawn again one tile over). Beds of crops in chunky
+  // rows, gravel paths, hedges, the race road with its start line, the potting shed, the greenhouse, the watering can,
+  // a pond, round bushes. MAP units; baked at 0.75.
+  const MAP = 1600;
+  function patchMap() {
+    return bake(MAP, MAP, (g) => {
+      seed = 404;
+      const wrap = (fn) => { for (const ox of [-MAP, 0, MAP]) for (const oy of [-MAP, 0, MAP]) { g.save(); g.translate(ox, oy); fn(); g.restore(); } };
+      g.fillStyle = "#9fd27c"; g.fillRect(0, 0, MAP, MAP);
+      // big calm fields (a 4 x 4 quilt of them per tile), each one flat crop colour with a few soft rows of a near shade,
+      // soil-brown edges: from this high only the patchwork reads, never the single plants
+      const FIELDS = [["#8fcf68", "#84c45e"], ["#a8d97e", "#9bcf72"], ["#e8d27a", "#dcc46c"], ["#c9a06a", "#bb935f"], ["#7cc25a", "#72b852"], ["#b8de8a", "#abd47e"], ["#9fd27c", "#9fd27c"]];
+      for (let fy = 0; fy < MAP; fy += 400) for (let fx = 0; fx < MAP; fx += 400) {
+        const c = FIELDS[Math.floor(rnd() * FIELDS.length)], vert = rnd() < 0.5;
+        rr(g, fx + 14, fy + 14, 372, 372, 18); fs(g, c[0], 0);
+        if (c[0] !== c[1]) { g.strokeStyle = c[1]; g.lineWidth = 16; for (let q = 50; q < 360; q += 52) { g.beginPath(); if (vert) { g.moveTo(fx + 14 + q, fy + 30); g.lineTo(fx + 14 + q, fy + 370); } else { g.moveTo(fx + 30, fy + 14 + q); g.lineTo(fx + 370, fy + 14 + q); } g.stroke(); } }
+        rr(g, fx + 14, fy + 14, 372, 372, 18); g.strokeStyle = "#9a7a52"; g.lineWidth = 6; g.stroke();
+      }
+      // a few round trees by the field edges
+      for (let n = 0; n < 12; n++) { const x = Math.floor(rnd() * 4) * 400 + (rnd() < 0.5 ? 0 : 200), y = Math.floor(rnd() * 4) * 400 + 200 * rnd(), r = 22 + rnd() * 10; wrap(() => { circ(g, x, y, r); fs(g, "#4f9a40", 4); circ(g, x - r * 0.3, y - r * 0.3, r * 0.42); g.fillStyle = "#6fbf52"; g.fill(); }); }
+      // THE RACE ROAD: a winding loop of the veggie patch road (tan, coral kerbs), the checked start line on it
+      const RP = []; for (let k = 0; k <= 120; k++) { const a = k / 120 * Math.PI * 2; RP.push([800 + Math.cos(a) * 520 + Math.sin(a * 3) * 90, 800 + Math.sin(a) * 430 + Math.cos(a * 2) * 70]); }
+      const lane = (w, col) => { g.beginPath(); RP.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); g.strokeStyle = col; g.lineWidth = w; g.stroke(); };
+      lane(44, O); lane(38, "#e8805a"); lane(30, "#dcc59a");
+      { const [x, y] = RP[0], [x2, y2] = RP[1], a = Math.atan2(y2 - y, x2 - x); g.save(); g.translate(x, y); g.rotate(a); for (let r = 0; r < 2; r++) for (let q = 0; q < 4; q++) { g.fillStyle = (r + q) % 2 ? O : CREAM; g.fillRect(-8 + r * 8, -16 + q * 8, 8, 8); } g.restore(); }
+      // the potting shed (its walnut roof from above), the greenhouse (glass and cream bars), the teal watering can, a pond
+      const roofs = [[960, 430], [300, 1240]];
+      for (const [x, y] of roofs) wrap(() => { rr(g, x - 6, y + 40, 90, 14, 4); g.fillStyle = "rgba(60,40,20,.25)"; g.fill(); rr(g, x, y, 84, 52, 5); fs(g, WALNUTD, 4); g.beginPath(); g.moveTo(x + 4, y + 26); g.lineTo(x + 80, y + 26); g.strokeStyle = "#5a3826"; g.lineWidth = 4; g.stroke(); });
+      wrap(() => { rr(g, 560, 1000, 120, 70, 5); fs(g, "#d6eef4", 4); g.strokeStyle = CREAM; g.lineWidth = 4; for (let q = 1; q < 5; q++) { g.beginPath(); g.moveTo(560 + q * 24, 1002); g.lineTo(560 + q * 24, 1068); g.stroke(); } g.beginPath(); g.moveTo(562, 1035); g.lineTo(678, 1035); g.stroke(); });
+      wrap(() => { circ(g, 1180, 980, 30); fs(g, TEAL, 4); g.beginPath(); g.moveTo(1150, 975); g.lineTo(1095, 940); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.strokeStyle = TEAL; g.lineWidth = 5; g.stroke(); circ(g, 1180, 980, 16); g.fillStyle = TEALD; g.fill(); });
+      wrap(() => { ell(g, 380, 520, 90, 60, 0.3); fs(g, "#8fd0e8", 4); ell(g, 350, 500, 30, 14, 0.3); g.fillStyle = "#c6ecf6"; g.fill(); circ(g, 420, 540, 10); g.fillStyle = "#7cc65a"; g.fill(); });
+      // the giant pumpkins (still giant, from up here only a dot or two)
+      for (const [x, y] of [[700, 300], [1400, 640], [120, 820]]) wrap(() => { circ(g, x, y, 22); fs(g, PUMP, 4); circ(g, x - 6, y - 6, 7); g.fillStyle = PUMPL; g.fill(); });
+    }, 0.5);
+  }
+
   // ---------- the stalk and leaf kit (legs 2 and 3) ----------
   // a stalk panel: 600 wide (the wall's tile, 2400 world), ribs at the same places in every panel so they join edge to
   // edge, two leaf joints (nodes) at the same heights; each panel has its own little thing between
   const PW = 600, PH = 1400, RIB = 150, NODES = [520, 1180];
-  function ribs(g, h) {
+  // the stem's skin: one flat green, a broad lit band and a shaded one (it's round), and fibrous ridges running up it at
+  // uneven spacing, each a dark crease with a light ridge beside it, gently wavy (wavy: false for the column above, which
+  // is stretched to the top of the view, so its ridges run straight on from the panel's top)
+  const RIDGES = [[96, 7, 5], [214, 10, 6], [292, 5, 4], [428, 9, 6], [530, 6, 5]];
+  function ribs(g, h, wavy) {
     g.fillStyle = STALK; g.fillRect(0, 0, PW, h);
-    // a smooth stem: one flat colour; a soft streak or two (a vegetable's skin, not bamboo's ribs)
-    g.fillStyle = "#79c65a"; g.fillRect(60, 0, 90, h); g.fillStyle = "#66b54d"; g.fillRect(380, 0, 40, h);
+    g.fillStyle = "#7bc85c"; g.fillRect(24, 0, 160, h);
+    g.fillStyle = "#66b54d"; g.fillRect(350, 0, 130, h);
+    for (const [x0, amp, w] of RIDGES) {
+      const line = (dx, col, lw) => { g.beginPath(); for (let y = 0; y <= h; y += 20) g.lineTo(x0 + dx + (wavy ? Math.sin(y / 190) * amp + Math.sin(y / 71) * amp * 0.3 : 0), y); g.strokeStyle = col; g.lineWidth = lw; g.stroke(); };
+      line(0, "#5aa646", w * 0.8); line(w * 1.4, "#8fd46e", w * 0.8);
+    }
   }
   function stalkPanel(v) {
     return bake(PW, PH, (g) => {
-      ribs(g, PH);
-      for (const y of NODES) { for (let x = 0; x < PW; x += 300) { ell(g, x + 150, y, 130, 34); g.fillStyle = "#64b34b"; g.fill(); ell(g, x + 140, y - 10, 90, 16); g.fillStyle = "#86d066"; g.fill(); } }   // a leaf joint: a soft node bump
+      ribs(g, PH, true);
       for (let k = 0; k < 3; k++) { const x0 = 90 + k * 190, y0 = 160 + k * 380; g.beginPath(); for (let q = 0; q <= 24; q++) { const yy = y0 + q * 14; g.lineTo(x0 + Math.sin(q / 24 * Math.PI * 2.4 + k) * 46, yy); } g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = "#86cc62"; g.lineWidth = 7; g.stroke(); }   // thin vines twining up it
       g.fillStyle = "rgba(40,70,30,.28)"; g.fillRect(0, PH - 60, PW, 60);   // the foot, in the road's shade
       if (v === 0) { g.beginPath(); g.moveTo(260, NODES[0] - 20); g.quadraticCurveTo(240, NODES[0] - 120, 300, NODES[0] - 170); g.strokeStyle = O; g.lineWidth = 28; g.stroke(); g.strokeStyle = STALKD; g.lineWidth = 16; g.stroke(); leaflet(g, 300, NODES[0] - 170, 120, 50, -1.0, LEAFL, 5); leaflet(g, 300, NODES[0] - 170, 100, 40, -2.4, LEAF, 5); }
@@ -465,23 +527,33 @@ window.BEANSTALK = (() => {
       }
     }, 0.9);
   }
-  function stalkCol() { return bake(PW, 300, (g) => ribs(g, 300), 0.5); }   // the stalk on up, out of the top of the view
-  function upRoad() {   // the next turn of the spiral overhead, seen from below on the stalk: the vine road's side, rail posts, leaf tips
-    return bake(PW, 250, (g) => {
-      g.fillStyle = O; g.fillRect(0, 96, PW, 92); g.fillStyle = "#c3e08e"; g.fillRect(0, 102, PW, 26); g.fillStyle = "#5a9e44"; g.fillRect(0, 128, PW, 54);   // the vine road one turn up: its edge and underside
-    }, 0.9);
+  function stalkCol() { return bake(PW, 300, (g) => ribs(g, 300, false), 0.5); }   // the stalk on up, out of the top of the view
+  function joint() {   // a leaf stalk springing off a node: a collar round its foot, the stalk curving up and out, a big leaf
+    return bake(700, 800, (g) => {
+      g.beginPath(); g.moveTo(350, 790); g.bezierCurveTo(330, 660, 420, 540, 380, 430); g.strokeStyle = O; g.lineWidth = 64; g.stroke(); g.strokeStyle = STALKD; g.lineWidth = 46; g.stroke();
+      g.beginPath(); g.moveTo(336, 770); g.bezierCurveTo(316, 660, 404, 550, 368, 440); g.strokeStyle = "#7cc65a"; g.lineWidth = 10; g.stroke();
+      ell(g, 350, 770, 120, 30); fs(g, "#5aa646", 8);
+      trifol(g, 380, 430, 240, -1.75, LEAF, 8); tendril(g, 470, 620, 46, 0.5, 1.6, 9);
+    }, 0.7);
   }
   function vrailPic() { return bake(300, 200, (g) => { for (const x of [40, 260]) { g.fillStyle = O; g.fillRect(x - 12, 40, 24, 160); g.fillStyle = LEAFD; g.fillRect(x - 7, 44, 14, 156); } g.beginPath(); g.moveTo(40, 70); g.quadraticCurveTo(150, 100, 260, 70); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = LEAF; g.lineWidth = 8; g.stroke(); }, 1); }
-  function leafOver(side) {   // a great bean leaf on a long stalk out of the stalk, arching high over the road
-    return bake(2000, 900, (g) => {
-      if (side < 0) { g.translate(2000, 0); g.scale(-1, 1); }   // (baked the other way round for the left: a still picture, not a flip in play)
-      g.beginPath(); g.moveTo(1960, 900); g.bezierCurveTo(1900, 600, 1700, 340, 1200, 300); g.strokeStyle = O; g.lineWidth = 70; g.stroke(); g.strokeStyle = STALKD; g.lineWidth = 48; g.stroke();
-      g.beginPath(); g.moveTo(1930, 880); g.bezierCurveTo(1870, 600, 1690, 370, 1220, 330); g.strokeStyle = "rgba(255,255,220,.28)"; g.lineWidth = 12; g.stroke();
-      leaflet(g, 1200, 300, 520, 190, Math.PI + 0.3, LEAFD, 10);
-      leaflet(g, 1200, 300, 300, 120, -2.55, A.shade(LEAF, -0.04), 10);
-      leaflet(g, 1200, 300, 700, 230, Math.PI + 0.02, LEAF, 10);
-      tendril(g, 1560, 330, 70, 0, 1.7, 12);
-    }, 0.6);
+  // a GIANT bean leaf the size of a house: its stalk springs out of the beanstalk (the right edge here, at a node),
+  // arches up and right over the road, and the three great leaflets hang out over the drop on the far side
+  const LO = { w: 2400, h: 1300 };
+  function leafOver(side) {
+    return bake(LO.w, LO.h, (g) => {
+      if (side < 0) { g.translate(LO.w, 0); g.scale(-1, 1); }   // (baked the other way round for the left: a still picture, not a flip in play)
+      const st = (w, col) => { g.beginPath(); g.moveTo(2400, 780); g.bezierCurveTo(2120, 320, 1500, 200, 1080, 420); g.strokeStyle = col; g.lineWidth = w; g.stroke(); };
+      st(104, O); st(76, STALKD);
+      g.beginPath(); g.moveTo(2380, 740); g.bezierCurveTo(2110, 320, 1510, 215, 1100, 405); g.strokeStyle = "#7cc65a"; g.lineWidth = 14; g.stroke();
+      // a groove along its top
+      g.beginPath(); g.moveTo(2300, 610); g.bezierCurveTo(2050, 300, 1560, 250, 1200, 370); g.strokeStyle = STALKDD; g.lineWidth = 6; g.stroke();
+      ell(g, 2385, 790, 46, 90, -0.2); fs(g, "#5aa646", 10);   // the collar where it leaves the stalk
+      leaflet(g, 1080, 420, 560, 210, -2.75, A.shade(LEAF, -0.06), 12);   // up and back
+      leaflet(g, 1080, 420, 680, 240, 1.75, LEAFD, 12);                   // hanging down over the drop
+      leaflet(g, 1080, 420, 960, 320, Math.PI - 0.42, LEAF, 12);          // the great middle one, out and drooping
+      tendril(g, 1720, 330, 80, 0.4, 1.7, 14); tendril(g, 560, 1000, 60, 2, 1.6, 12, null, -1);
+    }, 0.5);
   }
   function podHang() {   // a long bean pod hanging off the stalk, coral flowers at its stem
     return bake(300, 700, (g) => {
@@ -546,16 +618,6 @@ window.BEANSTALK = (() => {
       g.beginPath(); g.moveTo(x, y + 40); g.quadraticCurveTo(x + 30, y - 10, x + 10, y - 50); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = c[3]; g.lineWidth = 6; g.stroke();
     }, 0.9);
   }
-  function coil() {   // THE TENDRIL CURL: one turn of the coiled tendril you drive inside, arching over the road
-    return bake(1800, 1600, (g) => {
-      const C = 900, B = 1600;
-      g.beginPath(); g.moveTo(140, B); g.lineTo(140, 900); g.ellipse(C, 900, 760, 800, 0, Math.PI, 0); g.lineTo(1660, B);
-      g.strokeStyle = O; g.lineWidth = 120; g.stroke(); g.strokeStyle = STALK; g.lineWidth = 90; g.stroke();
-      g.beginPath(); g.moveTo(120, B); g.lineTo(120, 900); g.ellipse(C, 900, 780, 820, 0, Math.PI, Math.PI * 1.6); g.strokeStyle = STALKL; g.lineWidth = 22; g.stroke();
-      g.beginPath(); g.moveTo(1680, B); g.lineTo(1680, 900); g.ellipse(C, 900, 780, 820, 0, 0, -Math.PI * 0.35, true); g.strokeStyle = STALKD; g.lineWidth = 22; g.stroke();
-      leaflet(g, 1500, 360, 220, 80, -0.6, LEAFL, 8); tendril(g, 300, 380, 60, 0, 1.6, 10, null, -1);
-    }, 0.5);
-  }
   function petal(v) {   // a fallen petal lying curled on the leaf's edge
     const c = BLC[v];
     return bake(400, 200, (g) => {
@@ -565,32 +627,80 @@ window.BEANSTALK = (() => {
       g.beginPath(); g.moveTo(110, 120); g.bezierCurveTo(170, 80, 250, 62, 320, 62); g.strokeStyle = c[2]; g.lineWidth = 10; g.stroke();
     }, 1.3);
   }
-  // THE TOP BLOSSOM: a giant bean blossom facing you, the road running into its heart: petals all round a round
-  // opening, gold stamens curling over it, the finish banner across it
-  const TB = { w: 2400, h: 1900, cx: 1200, hole: 380, holeTop: 980 };
+  // THE TOP BLOSSOM: a giant bean blossom facing you, the road running into its heart through a great round opening
+  // (wider than the leaf road, so you pass right through it): coral petals all round, a flat golden glow round the
+  // opening (rings, no gradient), a ruffled rim of pale inner petals curling in. Inside it (world pieces, see the track):
+  // a tunnel of petals curling up and over you, gold stamens arching across, the finish banner on one, a golden floor.
+  const TB = { w: 2400, h: 1900, cx: 1200, hole: 700, holeTop: 480 };
+  const PIN = "#ffd6cc", PIND = "#f6b4a6", GLOW1 = "#ffe9a6", GLOW2 = "#fff4cc";
   function topBloom() {
     return bake(TB.w, TB.h, (g) => {
-      const C = TB.cx, B = TB.h, hr = TB.hole, ht = TB.holeTop, cy = ht + hr;   // the opening: a round arch from the road up to holeTop
-      const c = BLC[0];
+      const C = TB.cx, B = TB.h, hr = TB.hole, cy = TB.holeTop + hr, c = BLC[0];
       const petal2 = (a, len, wid, col, lw) => { g.save(); g.translate(C, cy); g.rotate(a); g.beginPath(); g.moveTo(-wid * 0.5, 0); g.bezierCurveTo(-wid * 1.1, -len * 0.5, -wid * 0.7, -len, 0, -len); g.bezierCurveTo(wid * 0.7, -len, wid * 1.1, -len * 0.5, wid * 0.5, 0); g.closePath(); fs(g, col, lw);
-        g.beginPath(); g.moveTo(0, -hr * 0.9); g.quadraticCurveTo(wid * 0.15, -len * 0.6, 0, -len * 0.9); g.strokeStyle = c[1]; g.lineWidth = 14; g.stroke();
+        g.beginPath(); g.moveTo(0, -hr * 0.9); g.quadraticCurveTo(wid * 0.15, -len * 0.6, 0, -len * 0.92); g.strokeStyle = c[1]; g.lineWidth = 14; g.stroke();
         g.beginPath(); g.moveTo(-wid * 0.45, -hr); g.bezierCurveTo(-wid * 0.85, -len * 0.5, -wid * 0.55, -len * 0.9, -wid * 0.1, -len * 0.95); g.strokeStyle = c[2]; g.lineWidth = 22; g.stroke(); g.restore(); };
-      // the back petals, then the front ones, all round
-      for (let k = 0; k < 6; k++) petal2(-Math.PI * 0.75 + k * Math.PI * 0.3, 1000, 560, c[1], 14);
-      for (let k = 0; k < 5; k++) petal2(-Math.PI * 0.6 + k * Math.PI * 0.3, 900, 520, c[0], 14);
-      // the heart: a gold ring round the opening, the opening itself left clear (the road runs on through it)
-      g.beginPath(); g.moveTo(C - hr - 140, B); g.lineTo(C - hr - 140, cy); g.arc(C, cy, hr + 140, Math.PI, 0); g.lineTo(C + hr + 140, B); g.closePath(); fs(g, YEL, 14);
-      g.beginPath(); g.moveTo(C - hr - 70, B); g.lineTo(C - hr - 70, cy); g.arc(C, cy, hr + 70, Math.PI, 0); g.lineTo(C + hr + 70, B); g.closePath(); fs(g, GOLD, 10);
-      for (let k = 0; k < 14; k++) { const a = Math.PI + (k + 0.5) / 14 * Math.PI, r1 = hr + 80, r2 = hr + 130; g.beginPath(); g.moveTo(C + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.lineTo(C + Math.cos(a) * r2, cy + Math.sin(a) * r2); g.strokeStyle = GOLDD; g.lineWidth = 10; g.stroke(); }
-      g.save(); g.globalCompositeOperation = "destination-out"; g.beginPath(); g.moveTo(C - hr, B + 2); g.lineTo(C - hr, cy); g.arc(C, cy, hr, Math.PI, 0); g.lineTo(C + hr, B + 2); g.closePath(); g.fill(); g.restore();
-      g.beginPath(); g.moveTo(C - hr, B); g.lineTo(C - hr, cy); g.arc(C, cy, hr, Math.PI, 0); g.lineTo(C + hr, B); g.strokeStyle = O; g.lineWidth = 14; g.stroke();
-      // the stamens: gold curls arching out over the opening, round anthers
-      for (let k = -3; k <= 3; k++) { const x0 = C + k * 60, y0 = ht + 10, a = -Math.PI / 2 + k * 0.16, L = 230 - Math.abs(k) * 22, ex = x0 + Math.cos(a) * L, ey = y0 + Math.sin(a) * L; g.beginPath(); g.moveTo(x0, y0); g.lineTo(ex, ey); g.strokeStyle = O; g.lineWidth = 26; g.stroke(); g.strokeStyle = YEL; g.lineWidth = 14; g.stroke(); ell(g, ex, ey, 30, 20, a); fs(g, GOLDD, 8); }   // a fan of straight stamens
-      // the finish banner across the top of the opening, checks at its ends
-      const by = ht + 60; rr(g, C - hr - 30, by, (hr + 30) * 2, 130, 30); fs(g, CREAM, 12);
-      for (const ex of [C - hr - 10, C + hr - 90]) for (let r = 0; r < 2; r++) for (let q = 0; q < 2; q++) if ((r + q) % 2 === 0) { g.fillStyle = O; g.fillRect(ex + q * 50, by + 16 + r * 50, 50, 50); }
-      words(g, "Finish", C, by + 68, 440, 100, O);
+      for (let k = 0; k < 6; k++) petal2(-Math.PI * 0.64 + k * Math.PI * 0.256, 1060, 520, c[1], 14);   // the back petals (none hang below its foot)
+      for (let k = 0; k < 5; k++) petal2(-Math.PI * 0.51 + k * Math.PI * 0.256, 960, 480, c[0], 14);   // the front ones
+      // its foot: the petals' bases close round the opening's sides down to the floor (the floor widens out to meet them)
+      g.beginPath(); g.moveTo(C - 980, B); g.bezierCurveTo(C - 1010, cy + 200, C - 900, cy - 200, C - hr, cy - 200); g.lineTo(C + hr, cy - 200); g.bezierCurveTo(C + 900, cy - 200, C + 1010, cy + 200, C + 980, B); g.closePath(); fs(g, c[0], 14);
+      for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(C + sd * 900, B - 20); g.bezierCurveTo(C + sd * 930, cy + 300, C + sd * 870, cy, C + sd * (hr + 160), cy - 120); g.strokeStyle = c[2]; g.lineWidth = 22; g.stroke(); }
+      // the golden glow round the opening: flat rings, deep gold out to pale
+      const ring = (r, col) => { g.beginPath(); g.moveTo(C - r, B); g.lineTo(C - r, cy); g.arc(C, cy, r, Math.PI, 0); g.lineTo(C + r, B); g.closePath(); fs(g, col, 0); };
+      ring(hr + 190, GOLD); ring(hr + 140, GLOW1); ring(hr + 95, GLOW2);
+      g.beginPath(); g.moveTo(C - hr - 190, B); g.lineTo(C - hr - 190, cy); g.arc(C, cy, hr + 190, Math.PI, 0); g.lineTo(C + hr + 190, B); g.strokeStyle = O; g.lineWidth = 12; g.stroke();
+      for (let k = 0; k < 22; k++) { const a = Math.PI + (k + 0.5) / 22 * Math.PI, r1 = hr + 150, r2 = hr + 180; g.beginPath(); g.moveTo(C + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.lineTo(C + Math.cos(a) * r2, cy + Math.sin(a) * r2); g.strokeStyle = GOLDD; g.lineWidth = 9; g.stroke(); }   // pollen flecks
+      // the ruffled rim: pale inner petals all round the opening, curling in over its edge (down the sides too)
+      const rimPts = [];
+      for (const y of [B - 120, B - 400]) { rimPts.push([C - hr, y, Math.PI]); rimPts.push([C + hr, y, 0]); }
+      for (let k = 0; k <= 12; k++) { const a = Math.PI + k / 12 * Math.PI; rimPts.push([C + Math.cos(a) * hr, cy + Math.sin(a) * hr, a]); }
+      for (const [x, y, a] of rimPts) { g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2); ell(g, 0, -10, 84, 100); fs(g, PIN, 9); g.beginPath(); g.moveTo(-46, 30); g.quadraticCurveTo(0, -50, 46, 30); g.strokeStyle = PIND; g.lineWidth = 10; g.stroke(); g.restore(); }
+      g.save(); g.globalCompositeOperation = "destination-out"; g.beginPath(); g.moveTo(C - hr + 40, B + 2); g.lineTo(C - hr + 40, cy); g.arc(C, cy, hr - 40, Math.PI, 0); g.lineTo(C + hr - 40, B + 2); g.closePath(); g.fill(); g.restore();
+      // the rim's petals' tips curling in, over the cut (each a little lip, outlined)
+      for (const [x, y, a] of rimPts) { const ix = x - Math.cos(a) * 40, iy = y - Math.sin(a) * 40; g.save(); g.translate(ix, iy); g.rotate(a + Math.PI / 2); g.beginPath(); g.moveTo(-60, -6); g.quadraticCurveTo(0, 44, 60, -6); g.quadraticCurveTo(0, 18, -60, -6); g.closePath(); fs(g, PIND, 7); g.restore(); }
     }, 0.55);
+  }
+  // inside the blossom: a pair of great petals rising either side and curling over the road (v: their shape and colour)
+  const PA = { w: 2400, h: 1700 };
+  function petalArch(v) {
+    return bake(PA.w, PA.h, (g) => {
+      const B = PA.h, tipY = [260, 360, 200][v], inner = [PIN, "#ffe0d2", "#ffcfd8"][v], rim = [CORAL, CORALL, "#ff9aa8"][v], vein = [PIND, "#f4c0aa", "#f2a8b6"][v];
+      for (const sd of [-1, 1]) {
+        g.save(); if (sd > 0) { g.translate(PA.w, 0); g.scale(-1, 1); }   // (the right one drawn as the left one turned round: a still picture)
+        const tx = [800, 860, 740][v];
+        // the petal's back (its coral outside, seen at the rim), then its pale inside facing the road
+        g.beginPath(); g.moveTo(120, B); g.bezierCurveTo(10, 1100, 160, 380, 560, 220); g.bezierCurveTo(760, 140, tx, tipY - 60, tx + 40, tipY + 40); g.bezierCurveTo(tx - 60, tipY + 120, 760, 330, 600, 520); g.bezierCurveTo(470, 760, 560, 1200, 600, B); g.closePath(); fs(g, rim, 12);
+        g.beginPath(); g.moveTo(200, B); g.bezierCurveTo(110, 1100, 250, 470, 600, 320); g.bezierCurveTo(760, 250, tx - 40, tipY + 30, tx - 10, tipY + 70); g.bezierCurveTo(tx - 120, tipY + 130, 740, 400, 620, 580); g.bezierCurveTo(520, 800, 560, 1200, 580, B); g.closePath(); fs(g, inner, 0);
+        for (let k = 1; k < 2; k++) { g.beginPath(); g.moveTo(300 + k * 90, B); g.bezierCurveTo(240 + k * 70, 1100 - k * 30, 330 + k * 50, 620 - k * 40, 560 + k * 70, 400 - k * 20); g.strokeStyle = vein; g.lineWidth = 12; g.stroke(); }
+        ell(g, tx + 10, tipY + 60, 40, 22, 0.5); fs(g, rim, 8);   // the curled tip
+        g.restore();
+      }
+    }, 0.5);
+  }
+  // the finish: two gold stamens rising either side and arching across, anthers at their tips, the banner hung between
+  function stamenArch(banner) {
+    return bake(2400, 1800, (g) => {
+      const B = 1800, C = 1200;
+      for (const sd of [-1, 1]) { const x0 = C + sd * 900, ex = C + sd * 150, ey = 620;
+        g.beginPath(); g.moveTo(x0, B); g.bezierCurveTo(x0 + sd * 140, 1200, C + sd * 760, 560, ex, ey); g.strokeStyle = O; g.lineWidth = 64; g.stroke(); g.strokeStyle = YEL; g.lineWidth = 44; g.stroke();
+        g.beginPath(); g.moveTo(x0 - sd * 10, B - 40); g.bezierCurveTo(x0 + sd * 120, 1200, C + sd * 740, 590, ex + sd * 20, ey + 10); g.strokeStyle = "#fff2b8"; g.lineWidth = 10; g.stroke();
+        ell(g, ex, ey - 10, 110, 70, sd * 0.4); fs(g, GOLDD, 12); ell(g, ex - sd * 20, ey - 30, 40, 20, sd * 0.4); g.fillStyle = GOLD; g.fill(); }
+      if (!banner) { for (const [x, y] of [[C - 300, 820], [C + 260, 770], [C - 40, 910]]) { circ(g, x, y, 26); fs(g, GOLD, 7); } return; }   // (the plain ones: pollen falling off the anthers)
+      // the banner hung under the arch on two cords
+      for (const x of [C - 520, C + 520]) { g.beginPath(); g.moveTo(x, 760); g.lineTo(x, 900); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 6; g.stroke(); }
+      rr(g, C - 640, 890, 1280, 210, 40); fs(g, CREAM, 14);
+      for (const ex of [C - 610, C + 450]) for (let r = 0; r < 2; r++) for (let q = 0; q < 2; q++) if ((r + q) % 2 === 0) { g.fillStyle = O; g.fillRect(ex + q * 80, 920 + r * 75, 80, 75); }
+      words(g, "Finish", C, 998, 780, 150, O);
+    }, 0.5);
+  }
+  // a stamen standing on the blossom's floor: a gold filament leaning a little, a plump anther, pollen dots
+  function stamen(v) {
+    return bake(300, 1100, (g) => {
+      const lean = v ? 40 : -30;
+      ell(g, 150, 1086, 70, 14); g.fillStyle = "rgba(200,120,40,.25)"; g.fill();
+      g.beginPath(); g.moveTo(150, 1100); g.bezierCurveTo(150, 800, 150 + lean, 420, 150 + lean * 1.4, 190); g.strokeStyle = O; g.lineWidth = 36; g.stroke(); g.strokeStyle = YEL; g.lineWidth = 22; g.stroke();
+      ell(g, 150 + lean * 1.4, 150, 64, 90, lean * 0.004); fs(g, v ? GOLD : GOLDD, 9);
+      for (const [x, y] of [[-20, -30], [18, 10], [-6, 40]]) { circ(g, 150 + lean * 1.4 + x, 150 + y, 9); g.fillStyle = "#fff2b8"; g.fill(); }
+    }, 0.8);
   }
 
   // ---------- the skies (one per leg; each a screen-size bake, all three made together) ----------
@@ -616,34 +726,6 @@ window.BEANSTALK = (() => {
       c.fillStyle = "#f4ead8"; c.fillRect(0, h * 0.55, w, 2);
       for (let x = 60; x < w; x += 180 + rnd() * 140) { if (rnd() < 0.4) { c.beginPath(); c.moveTo(x - 22, h * 0.6); c.lineTo(x, h * 0.18); c.lineTo(x + 22, h * 0.6); c.closePath(); c.fillStyle = "#a8744c"; c.fill(); c.fillStyle = "#efe4cc"; c.fillRect(x - 16, h * 0.6, 32, h * 0.2); }
         else { for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(x + k * 6 - 6, h * 0.75); c.lineTo(x, h * 0.12); c.strokeStyle = "#cdb27a"; c.lineWidth = 1.5; c.stroke(); } c.beginPath(); c.arc(x, h * 0.42, 6, 0, Math.PI * 2); c.fillStyle = "#86bb78"; c.fill(); } } });
-    // LEG 2: the patch far below, four layers from far (small, hazy) to near (rich): grass, veggie beds in rows with
-    // their crops, paths, a greenhouse glinting, pumpkins, the blue watering can
-    const DOWN_H = [0.12, 0.2, 0.28, 0.36], DOWN_S = [0.12, 0.2, 0.34, 0.55];
-    const down = DOWN_H.map((dh, k) => { const th = Math.round(H * dh), s = DOWN_S[k] * H / 400;
-      return { h: th, img: tile(th, (c, h) => { seed = 50 + k * 17;
-        c.fillStyle = ["#a8d496", "#98cc84", "#8cc678", "#82c06c"][k]; c.fillRect(0, 0, w, h);
-        let y = 4 * s;
-        while (y < h) { const bh = (34 + rnd() * 18) * s; let x = -rnd() * 40 * s;
-          while (x < w) { const bw = (70 + rnd() * 80) * s, kind = rnd();
-            if (kind < 0.12) { c.fillStyle = "#efe2c4"; c.fillRect(x, y, bw, bh * 0.4); x += bw + 6 * s; continue; }   // a gravel path
-            if (kind < 0.3) { x += bw * 0.8; continue; }   // a stretch of lawn
-            const by0 = y + (rnd() - 0.5) * bh * 0.6, bh0 = bh * (0.6 + rnd() * 0.7);
-            { const y = by0, bh = bh0;
-            c.fillStyle = "#b07a4c"; c.fillRect(x, y, bw, bh);
-            const crop = kind < 0.4 ? "#6fbf52" : kind < 0.6 ? "#8fd06a" : kind < 0.7 ? "#5fae4e" : kind < 0.88 ? "#4f9e40" : "#9a6aa8";
-            c.fillStyle = crop; c.fillRect(x + 2 * s, y + 2 * s, bw - 4 * s, bh - 4 * s);   // a bed seen from high up: a patch of its crop
-            for (let n = 0; n < bw / (14 * s); n++) { c.beginPath(); c.arc(x + (7 + n * 14) * s, y + bh * (0.35 + (n % 2) * 0.3), Math.max(0.8, 2.6 * s), 0, Math.PI * 2); c.fillStyle = "rgba(40,80,30,.35)"; c.fill(); }
-            if (kind > 0.6 && kind < 0.7) for (let rx = x + 6 * s; rx < x + bw - 4 * s; rx += 12 * s) { c.beginPath(); c.arc(rx, y + bh / 2, Math.max(1, 3.5 * s), 0, Math.PI * 2); c.fillStyle = "#ff8a2a"; c.fill(); }   // pumpkins
-            c.strokeStyle = "#7a4e32"; c.lineWidth = Math.max(0.6, 1.2 * s); c.strokeRect(x, y, bw, bh); }
-            x += bw + (6 + rnd() * 8) * s;
-          }
-          y += bh + (8 + rnd() * 10) * s;
-        }
-        for (let n = 0; n < 3; n++) { const gx = rnd() * w, gy = rnd() * h * 0.7, gw = 40 * s, gh = 16 * s; c.fillStyle = "#d6eef4"; c.fillRect(gx, gy, gw, gh); c.strokeStyle = "#fffaf3"; c.lineWidth = Math.max(0.6, s * 1.2); for (let q = 1; q < 5; q++) { c.beginPath(); c.moveTo(gx + q * gw / 5, gy); c.lineTo(gx + q * gw / 5, gy + gh); c.stroke(); } c.strokeRect(gx, gy, gw, gh); }
-        if (k > 0) for (let n = 0; n < 2; n++) { const cx = rnd() * w, cy = rnd() * h; c.beginPath(); c.arc(cx, cy, 7 * s, 0, Math.PI * 2); c.fillStyle = "#6fc2c8"; c.fill(); }
-        if (k < 2) { c.fillStyle = k ? "rgba(214,236,250,.22)" : "rgba(214,236,250,.42)"; c.fillRect(0, 0, w, h); }   // the far fields fade into the air
-        for (let n = 0; n < 10; n++) { const tx = rnd() * w, ty = rnd() * h, r = 6 * s; c.beginPath(); c.arc(tx, ty, Math.max(1.2, r), 0, Math.PI * 2); c.fillStyle = "#4f9a40"; c.fill(); c.strokeStyle = "#7a4e32"; c.lineWidth = Math.max(0.5, s); c.stroke(); }   // round bushes
-      }) }; });
     // LEG 3: the sea of clouds at sunset, three layers of lumpy tops (far lilac, then pink, then near peach)
     const SEA = [["#e4b8c8", "#d0a0b8", 0.06, 10], ["#f8d2bc", "#ecb6a6", 0.1, 16], ["#fff0dc", "#f6d2bc", 0.16, 26]];
     const sea = SEA.map(([top, under, dh, r], k) => { const th = Math.round(H * dh) + 30;
@@ -662,7 +744,7 @@ window.BEANSTALK = (() => {
       c.fillStyle = gr; c.fillRect(0, 0, (W + 40) * DPR, hh * DPR); }, 1);
     const sunset = A.bake(200 * DPR, 200 * DPR, (c) => { c.scale(DPR, DPR); c.beginPath(); c.arc(100, 100, 70, 0, Math.PI * 2); c.fillStyle = "#ffcf6a"; c.fill(); c.strokeStyle = O; c.lineWidth = 2.5; c.stroke(); }, 1);
     const pinkCloud = A.bake(240 * DPR, 98 * DPR, (c) => { c.scale(DPR, DPR); c.drawImage(SC().cloudArt(0, 1), 0, 0, 240, 98); c.globalCompositeOperation = "source-atop"; c.fillStyle = "rgba(255,170,160,.45)"; c.fillRect(0, 0, 240, 98); }, 1);
-    sky = { key: W + "x" + H + "x" + DPR, w, hlh, hills, frh, farRow, down, sea, ft, hh,
+    sky = { key: W + "x" + H + "x" + DPR, w, hlh, hills, frh, farRow, sea, ft, hh,
       grad: [grad([[0, "#9fd4f4"], [0.6, "#cdeaf2"], [1, "#fbe8c8"]]), grad([[0, "#4fb0ec"], [0.6, "#9fdcf2"], [1, "#e6f6ee"]]), bands(["#7a62aa", "#d4849c", "#ffc08a"], [0.45, 0.78])],
       haze: [haze("255,244,222"), haze("226,244,252"), haze("255,206,180")],
       sun: A.bake(Math.round(H * 0.34 * DPR), Math.round(H * 0.34 * DPR), (c) => { const r = H * 0.17 * DPR; c.beginPath(); c.arc(r, r, r * 0.62, 0, Math.PI * 2); c.fillStyle = "#ffd75e"; c.fill(); c.strokeStyle = O; c.lineWidth = 2.5 * DPR; c.stroke(); c.beginPath(); c.arc(r * 0.86, r * 0.84, r * 0.2, 0, Math.PI * 2); c.fillStyle = "#ffe89a"; c.fill(); }, 1), sunset, pinkCloud,   // a flat sun disc (no halo)
@@ -702,6 +784,45 @@ window.BEANSTALK = (() => {
     if (x0 > W || x0 + wid < 0) return;
     g.drawImage(A.pick(SPR.stalkmark, wid * DPR * 1.2), px(x0, DPR), px(base - hgt, DPR), wid, hgt);
   }
+  // THE PATCH FAR BELOW (leg 2): the patch map laid flat under you, drawn in thin bands from the horizon down (each band
+  // a strip of the map at its own distance, so it lies flat and the far rows crowd together), the camera higher and
+  // higher above it as you climb (alt), so the whole patch shrinks away; flat haze over the far rows; then clouds
+  // drifting BELOW you once you're high up. (No new objects: all numbers.)
+  const HAZE1 = "#d4eeee";
+  function groundBelow(g, W, H, horizon, skyX, t, DPR) {
+    const m = SPR.bmap, f = H * 0.95, a2 = Math.pow(alt, 0.8), Hc = lerp(250, 1400, a2), S = skyX * 0.08, dyMax = H - horizon + 4;
+    g.fillStyle = HAZE1; g.fillRect(-20, horizon, W + 40, dyMax + 20);
+    const drop = (H - horizon) * 0.2 * a2;   // (a little cheat: the patch sinks below the true horizon as you climb, so there's air between it and you)
+    let dyA = Math.max(1.5, H * 0.006);
+    while (dyA < dyMax) {
+      const dyB = Math.min(dyMax, Math.max(dyA + 1.2, dyA * 1.07)), DA = Hc * f / dyA, DB = Hc * f / dyB, Dm = (DA + DB) / 2;
+      const span = W * Dm / f, y0 = horizon + drop + dyA * (1 - drop / dyMax), y1 = horizon + drop + dyB * (1 - drop / dyMax) + 0.7, hz = clamp((2 * f / (dyA + dyB) - 7) / 12, 0, 1);
+      const far = span > MAP * 1.4, TL = far ? MAP * 3 : MAP, mm = far ? SPR.bmapfar : m;   // far rows: the 3 x 3 tiled copy (fewer pieces to draw)
+      if (hz < 0.985 && span < TL * 3 && DA - DB < TL) {
+        const vh = DA - DB, ky = (y1 - y0) / vh, kx = W / span, im = A.pick(mm, TL * Math.sqrt(kx * ky) * DPR * 1.2), kk = im.width / TL;
+        const cx = S * Dm / f + t * 3, p0 = cx - span / 2, sy = mod(-DA, TL);
+        // rows: the band may run over the tile's edge (two parts); columns likewise, as many as it spans
+        for (let part = 0; part < 2; part++) {
+          const ry = part ? 0 : sy, rh = part ? sy + vh - TL : Math.min(vh, TL - sy); if (rh <= 0) continue;
+          const dy = y0 + (part ? (TL - sy) * ky : 0), dh = rh * ky;
+          let pos = 0, sx = mod(p0, TL);
+          while (pos < span - 0.01) { const len = Math.min(span - pos, TL - sx); g.drawImage(im, sx * kk, ry * kk, Math.max(0.5, len * kk), Math.max(0.5, rh * kk), pos * kx - 0.3, dy, len * kx + 0.6, dh + 0.4); pos += len; sx = 0; }
+        }
+      }
+      if (hz > 0.01) { g.globalAlpha = Math.min(1, hz); g.fillStyle = HAZE1; g.fillRect(-20, y0, W + 40, y1 - y0); g.globalAlpha = 1; }
+      dyA = dyB;
+    }
+    g.globalAlpha = 0.06 + a2 * 0.2; g.fillStyle = "#dcefff"; g.fillRect(-20, horizon, W + 40, dyMax + 20); g.globalAlpha = 1;   // the air between you and the patch: the higher, the bluer
+    // clouds passing BELOW you: they come in as you climb (a layer of them near the top), nearer ones lower and bigger
+    if (alt > 0.28) {
+      for (let n = 0; n < 9; n++) {
+        const gr = clamp((alt - 0.28 - n * 0.07) / 0.1, 0, 1); if (gr <= 0) break;   // each cloud comes in as you reach its height (grows in: never a see-through fade)
+        const q = ((n * 0.37) % 1) * 0.85 + 0.1, cl = sky.clouds[n % 2], cw = W * (0.08 + q * q * 0.42) * (0.3 + 0.7 * gr) * (1 + alt * 0.3), chh = cw * cl.img.height / cl.img.width;
+        const x = mod(n * W * 0.53 + 60 + t * (3 + q * 9) - S * (0.6 + q * 1.4), W + cw * 2) - cw, y = horizon + (H - horizon) * (0.03 + q * q * 0.55) - chh * 0.6;
+        g.drawImage(cl.img, px(x, DPR), px(y, DPR), cw, chh);
+      }
+    }
+  }
   // one leg's whole sky (into g), out to (x0, yT, x1, yB) when the world is rolling
   function legSky(g, L, W, H, horizon, skyX, t, DPR, x0, yT, x1, yB) {
     const big = x0 < -1;
@@ -720,23 +841,8 @@ window.BEANSTALK = (() => {
     if (L === 1) {   // MIDDAY up the stalk: the patch far below you, shrinking as you climb
       const sr = H * 0.15, sunX = mod(W * 0.5 - skyX * 0.05, W * 1.6) - W * 0.3;
       g.drawImage(sky.sun, px(sunX - sr, DPR), px(horizon * 0.12 - sr, DPR), sky.sun.width / DPR * 0.9, sky.sun.height / DPR * 0.9);
-      for (let k = 0; k < 3; k++) { const cl = sky.clouds[k % 2], x = mod(k * W * 0.53 + 120 - skyX * 0.05 + t * 5, W + cl.w * 2) - cl.w; g.drawImage(cl.img, px(x, DPR), px(horizon * (0.06 + k * 0.1) + alt * horizon * 0.35, DPR), cl.img.width / DPR, cl.img.height / DPR); }
-      const hA = clamp(1 - alt * 12, 0, 1); if (hA > 0.01) { g.globalAlpha = hA; strip(g, sky.hills, sky.w, sky.hlh, px(mod(-skyX * 0.03, sky.w), DPR), horizon - sky.hlh * (1 - alt * 2) + 2, W); g.globalAlpha = 1; }
-      g.fillStyle = "#a8d496"; g.fillRect(-20, horizon, W + 40, H - horizon + 20);
-      const e = Math.min(1, Math.pow(alt, 0.6) * 1.15), END = [0.0, 0.07, 0.2, 0.4], SPX = [0.04, 0.08, 0.15, 0.26];
-      for (let k = 0; k < 4; k++) {
-        const L2 = sky.down[k], y = px(horizon + lerp(-H * 0.02 * (k + 1), H * END[k], e), DPR);
-        if (y > H) continue;
-        strip(g, L2.img, sky.w, L2.h, px(mod(-skyX * SPX[k], sky.w), DPR), y, W);
-        if (k === 1 && alt > 0.2) {   // little clouds drifting BELOW you (you're that high up)
-          g.globalAlpha = clamp((alt - 0.2) * 2.2, 0, 0.95);
-          for (let n = 0; n < 4; n++) { const cl = sky.clouds[n % 2], cw = cl.w * (0.6 + n * 0.14), chh = cw * cl.img.height / cl.img.width, x = mod(n * W * 0.41 + 90 - skyX * (0.1 + n * 0.03) + t * 5, W + cw * 2) - cw;
-            g.drawImage(cl.img, px(x, DPR), px(horizon + H * (0.04 + n * 0.06), DPR), cw, chh); }
-          g.globalAlpha = 1;
-        }
-      }
-      g.fillStyle = "#dcefff"; g.globalAlpha = 0.05 + alt * 0.15; g.fillRect(-20, horizon, W + 40, H - horizon + 20);   // the air between you and the patch: the higher, the bluer
-      g.globalAlpha = 0.35; g.drawImage(sky.haze[1], -20, horizon - sky.hh * 0.6, W + 40, sky.hh * 1.4); g.globalAlpha = 1;
+      for (let k = 0; k < 3; k++) { const cl = sky.clouds[k % 2], x = mod(k * W * 0.53 + 120 - skyX * 0.05 + t * 5, W + cl.w * 2) - cl.w; g.drawImage(cl.img, px(x, DPR), px(Math.min(horizon - cl.img.height / DPR - 16, horizon * (0.06 + k * 0.1) + alt * horizon * 0.35), DPR), cl.img.width / DPR, cl.img.height / DPR); }
+      groundBelow(g, W, H, horizon, skyX, t, DPR);
       if (TR) landmark(g, W, H, horizon, t, skyX, DPR);
       return;
     }
@@ -759,6 +865,7 @@ window.BEANSTALK = (() => {
   function drawSky(g, W, H, horizon, skyX, t, DPR) {
     now = performance.now() / 1000;
     if (!sky || sky.key !== W + "x" + H + "x" + DPR) bakeSky(W, H, horizon, DPR);
+    VIEW.hh = H - horizon;
     const R = window.__racer, me = R && R.player && R.player();
     if (me && TR) { const s = TR.at(me.z); camI = s.i; zone = s.zone; legNow = s.leg; const d = s.sky - skyK; skyK = Math.abs(d) > 0.6 ? s.sky : skyK + d * 0.08; alt += (s.alt - alt) * 0.06; rollA = rollFor(me.z); }
     else { camI = 0; rollA = 0; }
@@ -786,7 +893,7 @@ window.BEANSTALK = (() => {
 
   // ---------- the road ----------
   const GRASS = ["#8ccc5e", "#84c457"], SOILB = ["#b07a4c", "#a87348"], KERB = ["#e8805a", "#fffaf3"], VERGE = "#6fb54f", PAINT = "#fffaf3",
-    ROAD = ["#dcc59a", "#d5bd91"], VROAD = ["#dcedb4", "#d4e8aa"], LROAD = ["#e2efb4", "#d9e9a8"], LMARG = ["#8ccf62", "#84c85c"], PODIN = ["#e6f3c4", "#dceeb6"], TILE = ["#c99363", "#bd8759"];
+    ROAD = ["#dcc59a", "#d5bd91"], VROAD = ["#c6e494", "#bfe08c"], VTW = ["#acd479", "#dff2bc"], LROAD = ["#e2efb4", "#d9e9a8"], LMARG = ["#8ccf62", "#84c85c"], PODIN = ["#e6f3c4", "#dceeb6"], TILE = ["#c99363", "#bd8759"];
   function poly(g, x1, y1, x2, y2, x3, y3, x4, y4, col) { g.fillStyle = col; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.lineTo(x4, y4); g.closePath(); g.fill(); }
   function pair(g, x1, y1, w1, x2, y2, w2, a, b, col) {
     g.fillStyle = col; g.beginPath();
@@ -824,17 +931,36 @@ window.BEANSTALK = (() => {
     poly(g, x1 - w1 * 0.05, y1, x1 + w1 * 0.05, y1, x2 + w2 * 0.05, y2, x2 - w2 * 0.05, y2, "#9fd479");   // its midrib down the middle
     pair(g, x1, y1, w1, x2, y2, w2, 1.0, 1.03, "#5aa646");
   }
-  function vineRoad(g, s, x1, y1, w1, x2, y2, w2, W, o) {   // the vine road round the stalk (and the tendrils): rounded green edges, pale vein marks
+  // the vine road round the stalk (and the tendrils): a broad vine for a road, its rounded dark rims, and its fibres
+  // twisting round it (three bands that slide across a little every piece, so they run on the slant like a twisted rope)
+  const TWIST = 0.05;
+  function vineRoad(g, s, x1, y1, w1, x2, y2, w2, W, o) {
     const i = s.i;
     pair(g, x1, y1, w1, x2, y2, w2, 1.1, 1.17, "#3f7a32");
     pair(g, x1, y1, w1, x2, y2, w2, 1.0, 1.1, STALKD);
     pair(g, x1, y1, w1, x2, y2, w2, 1.1, 1.1 + o, O);
     pair(g, x1, y1, w1, x2, y2, w2, 1.02, 1.05, STALKL);
     poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, VROAD[Math.floor(i / 3) % 2]);
-    if (i % 8 < 2) pair(g, x1, y1, w1, x2, y2, w2, 0.2 + (i % 8) * 0.25, 0.32 + (i % 8) * 0.25, "rgba(232,248,200,.6)");
-    pair(g, x1, y1, w1, x2, y2, w2, 0.9, 0.93, "#effada");
-    if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, "#effada");
+    for (let b = 0; b < 3; b++) {   // the twisting fibres
+      const uN = mod(i * TWIST + b * 0.7, 2.1) - 1.05, uF = uN + TWIST;
+      if (uF > 0.99 || uN < -0.99) continue;
+      poly(g, x1 + (uN - 0.11) * w1, y1, x1 + (uN + 0.11) * w1, y1, x2 + (uF + 0.11) * w2, y2, x2 + (uF - 0.11) * w2, y2, VTW[0]);
+      if (uN < 0.9) poly(g, x1 + (uN + 0.11) * w1, y1, x1 + (uN + 0.16) * w1, y1, x2 + (uF + 0.16) * w2, y2, x2 + (uF + 0.11) * w2, y2, VTW[1]);
+    }
+    if (i % 8 < 2) pair(g, x1, y1, w1, x2, y2, w2, 0.2 + (i % 8) * 0.25, 0.32 + (i % 8) * 0.25, "rgba(232,248,200,.5)");
+    pair(g, x1, y1, w1, x2, y2, w2, 0.93, 1.0, "#9fd06e");   // the vine's rounded shoulder
   }
+  // the side of a road in the air, dropping away under its open edge (side: -1 the left only, 1 the right, 0 both)
+  function skirt(g, x1, y1, w1, x2, y2, w2, W, E, side) {
+    const k = VIEW.hh / (1300 * W / 2), t1 = 420 * w1 * k, t2 = 420 * w2 * k;
+    if (t1 < 0.6) return;
+    for (const sd of SIDES) { if (side && sd !== side) continue;
+      const a1 = x1 + sd * w1 * E, a2 = x2 + sd * w2 * E, b1 = a1 + sd * w1 * 0.2, b2 = a2 + sd * w2 * 0.2, c1 = y1 + t1 * 0.55, c2 = y2 + t2 * 0.55, o1 = Math.max(0.7, w1 * 0.025), o2 = Math.max(0.7, w2 * 0.025);
+      poly(g, a1, y1, a2, y2, b2 + sd * o2, c2 + o2, b1 + sd * o1, c1 + o1, O);   // the vine's round side, bulging out and under (its outline outside it)
+      poly(g, a1, y1, a2, y2, b2, c2, b1, c1, "#3f7a32");
+    }
+  }
+  const SIDES = [-1, 1];
   let seg0 = -1;
   function segment(g, s, p1, p2, W, START) {
     if (seg0 < 0 && TR) seg0 = TR.stretch.leaf2;
@@ -865,19 +991,31 @@ window.BEANSTALK = (() => {
       return;
     }
     if (z === "leaf1" || z === "leaf2") {
+      skirt(g, x1, y1, w1, x2, y2, w2, W, 1.67, 0);
       leafDeck(g, s, x1, y1, w1, x2, y2, w2, 1.6, o);
       const lip = TR ? TR.LIP : -9, e1 = z === "leaf1" && i >= lip - 1 && i <= lip, e2 = z === "leaf2" && seg0 === i;
       if (e1 || e2) { const yy = e1 ? y2 : y1, ww2 = e1 ? w2 : w1, xx = e1 ? x2 : x1, t2 = Math.max(2, Math.abs(y1 - y2) * 0.9);   // the leaf's edge, its underside showing over the drop
         g.fillStyle = O; g.fillRect(xx - ww2 * 1.62, yy - (e1 ? 0 : t2), ww2 * 3.24, t2 + 1); g.fillStyle = "#4f9a40"; g.fillRect(xx - ww2 * 1.6, yy - (e1 ? 0 : t2) + 1, ww2 * 3.2, Math.max(1, t2 - 2)); }
       return; }
+    if (s.leg === 2 && TR && i >= TR.FINISH - 26) {   // IN THE BLOSSOM'S HEART: its pale petal floor, golden rings of pollen round the heart
+      pair(g, x1, y1, w1, x2, y2, w2, 3.9, 3.9 + o * 2, O);
+      pair(g, x1, y1, w1, x2, y2, w2, 1.0, 3.9, Math.floor(i / 5) % 2 ? PIN : "#ffdcd2");
+      pair(g, x1, y1, w1, x2, y2, w2, 2.6, 2.66, PIND);
+      pair(g, x1, y1, w1, x2, y2, w2, 1.0, 1.05, PIND);
+      const r = Math.floor((i - TR.FINISH + 400) / 4) % 3;
+      poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, r === 0 ? GOLD : r === 1 ? GLOW1 : GLOW2);
+      if (w1 > 3 && i % 2 === 0) { g.fillStyle = GOLDD; g.beginPath(); for (let k2 = 0; k2 < 4; k2++) { const u = hsh(i * 3.1 + k2) * 1.8 - 0.9, xx = lerp(x1, x2, 0.5) + u * lerp(w1, w2, 0.5), yy = lerp(y1, y2, 0.5), rr2 = Math.max(0.7, w1 * 0.018); if (xx < -5 || xx > W + 5) continue; g.moveTo(xx + rr2, yy); g.ellipse(xx, yy, rr2, rr2 * 0.5, 0, 0, Math.PI * 2); } g.fill(); }   // pollen
+      if (fin) { poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, PAINT); window.SCENE.checker(g, i - TR.FINISH, x1, y1, w1, x2, y2, w2); }
+      return;
+    }
     if (s.leg === 2 && z !== "curl" && z !== "roll" && z !== "rollEnd") {   // BLOSSOM TOP: broad leaves all the way
       leafDeck(g, s, x1, y1, w1, x2, y2, w2, 1.75, o);
-      if (fin) { poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, PAINT); window.SCENE.checker(g, i - TR.FINISH, x1, y1, w1, x2, y2, w2); }
       return;
     }
     // up the stalk: on the patch for the first few pieces, then nothing but air outside; the stalk's dark foot inside
     if (s.alt < 0.02 && s.leg === 1) { g.fillStyle = GRASS[Math.floor(i / 5) % 2]; g.fillRect(0, y2, W, y1 - y2); }
     if (s.side) { const sd = s.side; if (sd > 0) poly(g, x1 + w1 * 1.12, y1, W + 20, y1, W + 20, y2, x2 + w2 * 1.12, y2, "#4a8a3c"); else poly(g, -20, y1, x1 - w1 * 1.12, y1, x2 - w2 * 1.12, y2, -20, y2, "#4a8a3c"); }
+    if (s.alt > 0.02) skirt(g, x1, y1, w1, x2, y2, w2, W, 1.17, s.side ? -s.side : 0);
     vineRoad(g, s, x1, y1, w1, x2, y2, w2, W, o);
   }
 
@@ -890,38 +1028,65 @@ window.BEANSTALK = (() => {
       if (sp._seg % 3 === 0 && h1 > 10) { a = P(0.5, 200); const r = 120 * u1; g.beginPath(); g.ellipse(a[0], a[1], r * 1.2, r, 0, 0, Math.PI * 2); g.fillStyle = "#86c95e"; g.fill(); g.beginPath(); g.ellipse(a[0] - r * 0.3, a[1] - r * 0.3, r * 0.4, r * 0.25, 0, 0, Math.PI * 2); g.fillStyle = "#a8de7e"; g.fill(); }
       a = P(0, 60); b = P(1 + st._e, 60); c = P(1 + st._e, 110); d = P(0, 110); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath(); g.fillStyle = dark; g.fill(); } };
   const STALKW = [{ kinds: ["stalk0", "stalk1", "stalk2", "stalk3"], W: 2400, gap: 7, inset: 0, crop: [0.0, 1.0], up: () => SPR.stalkcol }];
-  const UP_H = 0.42, TURN = 0.95;   // the next turn of the spiral, overhead on the stalk (in panel widths up)
-  const FADE = { peaarch: 1, glass: 1, rootarch: 1, coil: 1, leafover: 1 };
+  // THE STALK'S RINGS, drawn on the wall at their TRUE heights (not a set height over the road): the nodes are rings
+  // round the stalk at fixed heights, so as the road climbs they slope down to meet it ahead. Each wall point draws
+  // its own stretch to the next point, far to near with everything else.
+  const RING = 1700;   // world height between nodes
+  const VIEW = { hh: 220 };
+  function quadY(g, x1, y1, x2, y2, a1, a2, b1, b2, col) { g.beginPath(); g.moveTo(x1, y1 - a1); g.lineTo(x2, y2 - a2); g.lineTo(x2, y2 - b2); g.lineTo(x1, y1 - b1); g.closePath(); g.fillStyle = col; g.fill(); }
+  function lineY(g, x1, y1, x2, y2, a1, a2, lw, col) { g.beginPath(); g.moveTo(x1, y1 - a1); g.lineTo(x2, y2 - a2); g.strokeStyle = col; g.lineWidth = lw; g.stroke(); }
+  function stalkBands(g, sp, ww, clip, draw, SP) {
+    const R = window.__racer, T = R && R.T, q = sp._nx; if (!T || !q || sp._dup || sp._seg == null) return;
+    const s = T.segs[sp._seg], n = T.segs[q._seg], P = s.p1.screen, Q = n.p1.screen;
+    if (!P.scale || !Q.scale || s.p1.camera.z <= 0 || n.p1.camera.z <= s.p1.camera.z) return;
+    const rw = R.K.roadW, u1 = ww / 2400, u2 = u1 * Q.scale / P.scale, x1 = P.x + u1 * sp.x * rw, x2 = Q.x + u2 * q.x * rw, y1 = P.y, y2 = Q.y;
+    if (Math.abs(x2 - x1) > 4000 || y1 < -50) return;
+    const k1 = P.scale * VIEW.hh, k2 = Q.scale * VIEW.hh, w1 = s.p1.world.y, w2 = n.p1.world.y, lw = Math.max(0.8, 6 * u1), side = sp.x < 0 ? -1 : 1;
+    const cl = clip != null && clip < y1 + 2; if (cl) { g.save(); g.beginPath(); g.rect(-4000, -9000, 12000, clip + 9000); g.clip(); }
+    // (the turn of road overhead is left out: drawn wall point by wall point it read as stacked slabs off the stalk)
+    // the nodes: swollen rings round the stalk, a leaf stalk springing off one now and then
+    const top = w1 + y1 / k1 + 300;
+    for (let r = Math.ceil((w1 - 200) / RING); r * RING < top; r++) {
+      const Y = r * RING, a1 = Math.max(0, (Y - 380 - w1) * k1), a2 = Math.max(0, (Y - 380 - w2) * k2), b1 = Math.max(0, (Y + 460 - w1) * k1), b2 = Math.max(0, (Y + 460 - w2) * k2);
+      if (b1 <= 0 && b2 <= 0) continue;
+      quadY(g, x1, y1, x2, y2, a1, a2, b1, b2, "#4f9a40");   // the swollen node: a dark band, its lit upper lip
+      const c1 = Math.max(0, (Y + 230 - w1) * k1), c2 = Math.max(0, (Y + 230 - w2) * k2); quadY(g, x1, y1, x2, y2, c1, c2, b1, b2, "#8fd46e");
+      const e1 = Math.max(0, (Y + 60 - w1) * k1), e2 = Math.max(0, (Y + 60 - w2) * k2); quadY(g, x1, y1, x2, y2, e1, e2, c1, c2, "#6fbf52");
+      const lw2 = Math.max(1, 9 * u1);
+      if (a1 > 0 || a2 > 0) lineY(g, x1, y1, x2, y2, a1, a2, lw2, O);
+      lineY(g, x1, y1, x2, y2, b1, b2, lw2, O);
+      if (mod(sp._seg + r * 29, 30) === 0 && a1 > 0 && u1 * 1400 > 4) draw(SP.joint, x1 - side * 40 * u1, y1 - (a1 + b1) / 2 + 160 * u1, 1600 * u1, null);
+    }
+    if (cl) g.restore();
+  }
+  const FADE = { peaarch: 1, glass: 1, rootarch: 1, leafover: 1 };
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind;
     if (FENCES[k]) return window.SCENE.kit.fence(g, sp, sx, sy, ww, clip, FENCES[k]);
     if (k === "podwall") { if (window.SCENE.kit.wall(g, sp, sx, sy, ww, clip, PODW) !== false) return true; draw(SP.podwall, sx, sy, ww, clip); return true; }
     if (k.length === 6 && k.startsWith("stalk")) {
       if (ww < 3) return true;
-      if (window.SCENE.kit.picWalls(g, sp, sx, sy, ww, clip, SP, DPR, STALKW)) {
-        const by = sy + ww * 0.02;
-        if (sp.up && !sp._mid) for (let n = 0; n < 1; n++) {   // the turns of the spiral above you, one over another, up and up
-          if (sp.climb > 0.86 - n * 0.16) break;
-          const uy = by - ww * (UP_H + n * TURN); if (uy < -ww * 0.1) break;
-          draw(SP.uproad, sx, uy, ww, clip);
-        }
-
-      }
+      if (window.SCENE.kit.picWalls(g, sp, sx, sy, ww, clip, SP, DPR, STALKW)) stalkBands(g, sp, ww, clip, draw, SP);
       return true;
     }
     if (FADE[k]) {   // the big things you drive under ease away just as they'd sweep past the camera (no popping)
-      const Wv = g.canvas.width / DPR, f = clamp((Wv * 3.4 - ww) / (Wv * 1.2), 0, 1);
+      const Wv = g.canvas.width / DPR, f = k === "leafover" ? clamp((Wv * 5 - ww) / (Wv * 1.2), 0, 1) : clamp((Wv * 3.4 - ww) / (Wv * 1.2), 0, 1);
       if (f <= 0.01) return true;
       g.globalAlpha = f;
       draw(k === "leafover" ? (sp.side > 0 ? SP.leafoverR : SP.leafoverL) : SP[k], sx, sy, ww, clip);
       g.globalAlpha = 1;
       return true;
     }
-    if (k === "topbloom") {   // eases in out of the haze, then grows; you finish in its heart
+    if (k === "topbloom") {   // eases in out of the haze, then grows until you drive in through its heart (its rim sweeps off the screen's edges: never see-through)
       const f = window.SCENE.kit.fade(sp); if (f <= 0.01) return true;
-      const Wv = g.canvas.width / DPR, f2 = f * clamp((Wv * 3 - ww) / (Wv * 1.2), 0, 1); if (f2 <= 0.01) return true;
-      g.globalAlpha = f2; draw(SP.topbloom, sx, sy, ww, clip); g.globalAlpha = 1; return true;
+      const Wv = g.canvas.width / DPR; if (ww > Wv * 9) return true;
+      if (f < 0.99) g.globalAlpha = f; draw(SP.topbloom, sx, sy, ww, clip); g.globalAlpha = 1; return true;
     }
+    if (k === "parch" || k === "starch") {   // inside the blossom: they pass over and off the screen's edges as you go under
+      const Wv = g.canvas.width / DPR; if (ww > Wv * 8) return true;
+      draw(k === "parch" ? SP["parch" + (sp.v || 0)] : sp.v ? SP.starch1 : SP.starch, sx, sy, ww, clip); return true;
+    }
+    if (k === "coil") { coilBits(g, sp, ww, DPR, t); return true; }
     if (k === "gantry") return false;
     if (k === "can") {   // the watering can, its spout over the road: drops falling from the rose, a rainbow in the spray
       draw(SP.can, sx, sy, ww, clip);
@@ -967,12 +1132,48 @@ window.BEANSTALK = (() => {
     if (k === "curlie" || k === "canes" || k === "peavine" || k === "carrot0" || k === "carrot1") { window.SCENE.kit.sway(g, SP[k], sx, sy, ww, clip, t, sp.x * 3 + (sp.ph || 0), k[0] === "c" && k[1] === "a" && k[2] === "r" ? 0.05 : 0.035, draw); return true; }
     return false;
   }
+  // THE TENDRIL CURL as one twisting tube: a coiled tendril winding round the road (one turn every CPITCH pieces), its
+  // loops a little uneven (radius, height and thickness all wander), drawn as overlapping round sections far to near,
+  // each with its lit side, so the tube twists on round you; under the road it's hidden (the road runs through the coil)
+  const CPITCH = 30;
+  const COILF = { t: -1 };
+  function coilBits(g, sp, ww, DPR, t) {   // the first bit drawn each frame draws the whole coil in view as one tube (outline, body, light: no joins)
+    const R = window.__racer, T = R && R.T; if (!T || sp.seg == null || t === COILF.t) return;
+    const sA = T.segs[sp.seg], PA = sA.p1.screen; if (!PA.scale || sA.p1.camera.z <= 0) return;
+    COILF.t = t;
+    let i0 = sp.seg; while (i0 > 0 && T.segs[i0 - 1].p1.camera.z >= 700 && T.segs[i0 - 1].p1.screen.scale && /^(curl|roll|rollEnd)$/.test(T.segs[i0 - 1].zone)) i0--;   // back to the nearest piece in view
+    const u0 = ww / 1000 / PA.scale, Wv = g.canvas.width / DPR;
+    let n = 0;
+    for (let a = 0; a < 150 && n < 300; a++) {
+      const s = T.segs[i0 + a], m = T.segs[i0 + a + 1]; if (!s || !m || !(s.zone === "curl" || s.zone === "roll" || s.zone === "rollEnd")) break;
+      const P = s.p1.screen, Q = m.p1.screen; if (!P.scale || !Q.scale) break;
+      for (let h = 0; h < 2; h++) {
+        const q = h * 0.5, sc = lerp(P.scale, Q.scale, q), u = u0 * sc, jj = i0 + a + q;
+        const th = (jj - TR.stretch.curl) / CPITCH * Math.PI * 2 + 0.8, rx = 2050 * (1 + 0.08 * Math.sin(jj * 0.21)), ry = 1750 * (1 + 0.06 * Math.sin(jj * 0.17 + 1)), hc = 1350 + 160 * Math.sin(jj * 0.13);
+        const X = Math.cos(th) * rx, Y = hc + Math.sin(th) * ry;
+        CP[n * 3] = lerp(P.x, Q.x, q) + X * u; CP[n * 3 + 1] = lerp(P.y, Q.y, q) - Y * u; CP[n * 3 + 2] = Y < 140 ? -1 : 200 * (1 + 0.25 * Math.sin(jj * 0.37)) * u; n++;
+      }
+    }
+    if (n < 2) return;
+    g.lineCap = "round"; g.lineJoin = "round";
+    for (let pass = 0; pass < 3; pass++) {
+      for (let k0 = n - 1; k0 > 0; k0 -= 4) {   // far to near, a short run at a time (each run its own thickness)
+        const k1 = Math.max(0, k0 - 4); let rs = 0, on = false; g.beginPath();
+        for (let k = k0; k >= k1; k--) { const r = CP[k * 3 + 2]; if (r < 0) { on = false; continue; } if (r > rs) rs = r; const x = CP[k * 3] - (pass === 2 ? r * 0.3 : 0), y = CP[k * 3 + 1] - (pass === 2 ? r * 0.35 : 0); if (on) g.lineTo(x, y); else { g.moveTo(x, y); on = true; } }
+        if (rs < 0.3 || rs > Wv * 0.35) continue;
+        g.strokeStyle = pass === 0 ? O : pass === 1 ? STALK : STALKL; g.lineWidth = pass === 0 ? rs * 2 + Math.max(1.4, rs * 0.32) : pass === 1 ? rs * 2 : rs * 0.55; g.stroke();
+      }
+    }
+    g.lineCap = "butt"; g.lineJoin = "miter";
+  }
+  const CP = new Float32Array(900);
   const RAINBOW = ["#ff8a80", "#ffb26a", "#ffe07a", "#9fdc7a", "#7cc8f0", "#a99af0"];
   function obstacle() {}
 
   // ---------- atmosphere over the view ----------
   let fxSeed = 13; const rand = () => { fxSeed = (fxSeed * 16807) % 2147483647; return fxSeed / 2147483647; };
   const flies = [], motes = [], drift = [], wisps = [];
+  const BURST = { t: -1, p: Array.from({ length: 60 }, () => ({ x: 0, y: 0, vx: 0, vy: 0, rot: 0, vr: 0, k: 0 })) };
   let last = 0;
   function fx(g, o) {
     const tnow = performance.now(); let dt = last ? (tnow - last) / 1000 : 0; last = tnow; dt = Math.min(0.05, Math.max(0, dt));
@@ -1007,12 +1208,29 @@ window.BEANSTALK = (() => {
       g.globalAlpha = 0.85; g.fillStyle = "#5b4b4f"; g.beginPath(); g.arc(p.x - p.s * 0.3, p.y - p.s * 0.25, p.s * 0.2, 0, Math.PI * 2); g.fill();
     }
     g.globalAlpha = 1;
+    // THE PAYOFF: the moment you cross the line in the blossom's heart, pollen and petals burst out all round you and
+    // flat rings of golden light spread from the heart (flat colours fading, no glow), about 3 s
+    const R0 = window.__racer;
+    if (TR && R0 && R0.state === "finish" && camI >= TR.FINISH && BURST.t < 0) { BURST.t = 0; for (const p of BURST.p) { const a = rand() * Math.PI * 2, v = 0.25 + rand() * 0.9; p.x = 0; p.y = 0; p.vx = Math.cos(a) * v; p.vy = Math.sin(a) * v * 0.7 - 0.15; p.rot = rand() * 6; p.vr = (rand() - 0.5) * 8; p.k = rand(); } }
+    if (TR && R0 && R0.state !== "finish" && R0.state !== "results") BURST.t = -1;
+    if (BURST.t >= 0 && BURST.t < 3.2) {
+      if (o.live) BURST.t += dt;
+      const e = BURST.t, cx = W / 2, cy = hz + (H - hz) * 0.12, n = RM ? 18 : BURST.p.length;
+      if (!RM && e < 0.75) {   // (rising only above the heart: never over the karts)
+        const gr = Math.min(1, e / 0.12), L0 = H * (0.06 + e * 1.3), L = L0 + H * 0.3 * gr;   // the rays fly out from the heart and off the screen (never shrink back)   // a flat burst of gold rays out of the heart, outlined
+        if (gr > 0.02) { g.beginPath(); for (let r = 0; r < 9; r++) { const a = -Math.PI + (r + 0.5) / 9 * Math.PI, a1 = a - 0.07, a2 = a + 0.07; g.moveTo(cx + Math.cos(a) * L0, cy + Math.sin(a) * L0 * 0.7); g.lineTo(cx + Math.cos(a1) * L, cy + Math.sin(a1) * L * 0.7); g.quadraticCurveTo(cx + Math.cos(a) * L * 1.12, cy + Math.sin(a) * L * 0.78, cx + Math.cos(a2) * L, cy + Math.sin(a2) * L * 0.7); g.closePath(); } g.fillStyle = GOLD; g.fill(); g.strokeStyle = O; g.lineWidth = 1.5; g.stroke(); } }
+      for (let k = 0; k < n; k++) { const p = BURST.p[k], q = e * (0.9 + p.k * 0.5), x = cx + p.vx * W * 0.55 * q, y = cy + (p.vy * H * 0.9 + q * H * 0.12) * q, a = clamp(2.8 - e, 0, 1); if (a <= 0) continue;
+        if (k % 3 === 0) { const s2 = H * 0.05 * (0.6 + p.k) * a; g.save(); g.translate(x, y); g.rotate(p.rot + p.vr * e); g.drawImage(PETP[k % 2], -s2 / 2, -s2 * 0.35, s2, s2 * 0.7); g.restore(); }
+        else { const r = H * (0.007 + p.k * 0.008) * a; g.fillStyle = k % 2 ? GOLD : "#fff2b8"; g.beginPath(); g.moveTo(x, y - r * 2); g.lineTo(x + r * 0.6, y - r * 0.6); g.lineTo(x + r * 2, y); g.lineTo(x + r * 0.6, y + r * 0.6); g.lineTo(x, y + r * 2); g.lineTo(x - r * 0.6, y + r * 0.6); g.lineTo(x - r * 2, y); g.lineTo(x - r * 0.6, y - r * 0.6); g.closePath(); g.fill(); }
+      }
+      g.globalAlpha = 1;
+    }
     // THE CLOUD VEIL: a soft white veil while you climb through the cloud layer (never a white-out), wisps at the edges
     if (TR && camI >= TR.stretch.clouds - 20 && camI < TR.stretch.top + 30) {
       const st = TR.stretch, q = clamp((camI - (st.clouds - 20)) / (st.top + 30 - (st.clouds - 20)), 0, 1), v = Math.sin(q * Math.PI);
       g.globalAlpha = v * 0.14; g.fillStyle = "#fbfcff"; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
-      for (const p of wisps) { const e = p.t, x = p.sd < 0 ? lerp(W * 0.25, -W * 0.5, e) : lerp(W * 0.75, W * 1.5, e), y = H * (0.15 + p.y * 0.6) + e * H * 0.25 * (p.y - 0.5), w = W * (0.35 + e * 0.6) * p.s;
-        g.globalAlpha = Math.min(1, v * 1.6) * Math.min(1, Math.sin(e * Math.PI) * 2); g.drawImage(PUFF, x - w / 2, y - w * 0.44, w, w * 0.875); }
+      for (const p of wisps) { const e = p.t, x = p.sd < 0 ? lerp(W * 0.12, -W * 0.6, e) : lerp(W * 0.88, W * 1.6, e), y = H * (0.15 + p.y * 0.6) + e * H * 0.25 * (p.y - 0.5), w = W * (0.05 + e * 0.9) * p.s * Math.min(1, v * 2);
+        if (w > 4) g.drawImage(PUFF, x - w / 2, y - w * 0.44, w, w * 0.875); }   // (opaque: a fading outlined puff read as a ghost ring)
       g.globalAlpha = 1;
     }
   }
@@ -1029,7 +1247,7 @@ window.BEANSTALK = (() => {
   }
 
   let MOTE = null, LEAFP = null;
-  function setTrack(T) { TR = T && T.theme === "beanstalk" ? T : null; seg0 = -1; skyK = 0; alt = 0; rollA = 0; zone = "start"; camI = 0; legNow = 0; LM.x = null; drift.length = 0; flies.length = 0; wisps.length = 0; }
+  function setTrack(T) { TR = T && T.theme === "beanstalk" ? T : null; seg0 = -1; skyK = 0; alt = 0; rollA = 0; zone = "start"; camI = 0; legNow = 0; LM.x = null; drift.length = 0; flies.length = 0; wisps.length = 0; BURST.t = -1; }
   async function warm(breathe) {   // the three skies, made under the warm-up card (the first frame remakes them if the size changed)
     const cv = document.getElementById("road"); if (!cv || !cv.clientWidth) return;
     const W = cv.clientWidth, H = cv.clientHeight, DPR = cv.width / W;
@@ -1048,19 +1266,20 @@ window.BEANSTALK = (() => {
     SP.sunflower0 = M(sunflower(0)); SP.sunflower1 = M(sunflower(1)); SP.packet = M(seedPacket()); SP.fork = M(fork()); SP.tomato = M(tomato());
     // the stalk and leaf kit (legs 2 and 3)
     for (let v = 0; v < 4; v++) SP["stalk" + v] = M(stalkPanel(v));
-    SP.stalkcol = M(stalkCol()); SP.uproad = M(upRoad()); SP.vrail = M(vrailPic()); SP.leafoverR = M(leafOver(1)); SP.leafoverL = M(leafOver(-1));
+    SP.bmap = M(patchMap()); { const b0 = SP.bmap[1]; SP.bmapfar = M(bake(1200, 1200, (g) => { for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) g.drawImage(b0, a * 400, b * 400, 400, 400); }, 0.5)); }
+    SP.stalkcol = M(stalkCol()); SP.vrail = M(vrailPic()); SP.joint = M(joint()); SP.leafoverR = M(leafOver(1)); SP.leafoverL = M(leafOver(-1));
     SP.podhang = M(podHang()); SP.bud = M(bud()); SP.leaf0 = M(bigLeaf(0)); SP.leaf1 = M(bigLeaf(1));
     SP.cloud0 = M(cloudPic(0, CLOUD_W)); SP.cloud1 = M(cloudPic(1, CLOUD_W)); SP.curlie = M(curlie()); SP.podwall = M(podWallPic());
     // leg 3
     SP.pcloud0 = M(cloudPic(0, CLOUD_P)); SP.pcloud1 = M(cloudPic(1, CLOUD_P));
     SP.bloomplant = M(bloomPlant()); for (let v = 0; v < 2; v++) { SP["bud" + v] = M(bloomHead(v, false)); SP["head" + v] = M(bloomHead(v, true)); }
-    SP.coil = M(coil()); SP.petal0 = M(petal(0)); SP.petal1 = M(petal(1)); SP.topbloom = M(topBloom());
+    SP.petal0 = M(petal(0)); SP.petal1 = M(petal(1)); SP.topbloom = M(topBloom()); for (let v = 0; v < 2; v++) SP["parch" + v] = M(petalArch(v)); SP.starch = M(stamenArch(true)); SP.starch1 = M(stamenArch(false)); SP.stamen0 = M(stamen(0)); SP.stamen1 = M(stamen(1));
     Object.assign(WORLD_W, { pumpkin0: 1700, pumpkin1: 2100, pumpkin2: 1550, bigpump: 4400, peaarch: 5800, peavine: 1000, cabbage0: 2300, cabbage1: 2300, carrot0: 1300, carrot1: 1300,
       can: 6800, snail: 2800, shed: 3300, pots: 1500, glass: 5800, trays: 1200, squash0: 2000, squash1: 2000, canes: 1400, radish: 760, lettuce: 760,
       sunflower0: 2200, sunflower1: 2000, packet: 1500, fork: 1100, tomato: 1500,
       rootarch: 6800, sign0: 900, sign1: 900, sign2: 900, sign3: 900,
-      stalk0: 2400, stalk1: 2400, stalk2: 2400, stalk3: 2400, uproad: 2400, vrail: 1150, leafover: 6200, podhang: 700, bud: 700, leaf0: 3200, leaf1: 3200,
-      cloud0: 4200, cloud1: 4200, curlie: 900, podwall: 1150, pcloud0: 4200, pcloud1: 4200, bloom: 2200, coil: 5200, petal0: 820, petal1: 820, topbloom: 9600 });
+      stalk0: 2400, stalk1: 2400, stalk2: 2400, stalk3: 2400, vrail: 1150, leafover: 8400, podhang: 700, bud: 700, leaf0: 3200, leaf1: 3200,
+      cloud0: 4200, cloud1: 4200, curlie: 900, podwall: 1150, pcloud0: 4200, pcloud1: 4200, bloom: 2200, coil: 1000, petal0: 820, petal1: 820, topbloom: 13000, parch: 7600, starch: 7600, stamen0: 900, stamen1: 900 });
     const radial = (size, stops) => A.bake(size, size, (g) => { const gr = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2); for (const [p, c] of stops) gr.addColorStop(p, c); g.fillStyle = gr; g.fillRect(0, 0, size, size); }, 1);
     GLOWF = radial(64, [[0, "rgba(255,255,200,1)"], [0.25, "rgba(255,240,140,.85)"], [0.6, "rgba(255,220,120,.25)"], [1, "rgba(255,220,120,0)"]]);
     MOTE = radial(24, [[0, "rgba(255,252,220,.95)"], [0.5, "rgba(255,248,200,.5)"], [1, "rgba(255,248,200,0)"]]);
