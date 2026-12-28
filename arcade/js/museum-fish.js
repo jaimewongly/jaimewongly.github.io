@@ -5,7 +5,7 @@
  * House style: flat fills, one warm-brown outline (#7a4e32), pink cheeks (#ffb0c0); no gradients, gloss or glow.
  * Every drawing sits in a 120 x 90 box (shown with a small margin: viewBox -4 -3 128 96), nose to the left.
  * Ids are unique per call.
- * Exposes window.MUSEUM_FISH = { draw(id, opts), inner(id), ids }. */
+ * Exposes window.MUSEUM_FISH = { draw(id, opts), inner(id), ids, kit }. */
 (function () {
   "use strict";
   const INK = "#7a4e32", CH = "#ffb0c0", CREAM = "#fffdf8", SW = 3;
@@ -218,5 +218,8 @@
   }
   // the bare drawing, for placing inside another svg
   const inner = (id) => (ART[id] ? ART[id]() : "");
-  window.MUSEUM_FISH = { draw, inner, ids };
+  // the drawing kit, so a scenery fish elsewhere (the aquarium's lanternfish) is drawn in exactly the same hand:
+  // the same eye, cheeks, smile, ribbed fins and outline
+  const kit = { INK, CREAM, SW, P, D, Ln, C, eye, cheek, smile, clip, body, fan, pec, gill, scales };
+  window.MUSEUM_FISH = { draw, inner, ids, kit };
 })();

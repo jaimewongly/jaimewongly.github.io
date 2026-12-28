@@ -8,7 +8,8 @@
  * Reads (never writes) fins-frosting-v1 and beetlematch.v1 through museum-data.js, which also holds the
  * secret-tier rule. Of its own it stores only which playthings have been tried (cozy.museum.found) and which rooms
  * have shown their one-time tip (cozy.museum.tips). The café's guest, the friend serving, the drink and the treat are a
- * new draw on every visit. In the aquarium one small loop swims the sea friends; tapping the water feeds them. */
+ * new draw on every visit. The aquarium (the dive, update 2) is drawn by js/museum-aqua.js and lives in
+ * js/museum-aqua-life.js: here it only opens and closes, and hands over its taps. */
 (function () {
   "use strict";
   const G = window.COZY_MUSEUM || { on: false, q: "" };
@@ -252,11 +253,8 @@
     sc.setAttribute("role", "group"); sc.setAttribute("aria-label", "The " + R.name);
     if (id === "dinohall") { drawDinoHall(sc, c); return; }
     if (id === "bugzoo" && BZ) { BZ.draw(sc, { list, failed: beetlesFailed, api: { isTried, tried, ICON: A.ICON, openCard: (i) => openCard({ type: "item", i }) } }); return; }
-    if (id === "aquarium") {
-      const T = A.TANK; sc.style.setProperty("--ar", T.w / T.h);
-      sc.innerHTML = A.tankRoom({ raft: list.some((it) => it.id === "betta" && it.found) }) + list.map((it, i) => { const d = T.fish[it.id]; if (!d) return "";
-        return item(it, i, 0, 0, d[0] * [.8, 1, 1.1][d[2]], T.w, T.h, { art: it.found ? F.draw(it.id) : shape("fish", it, SHADE.fish), cls: "sim " + d[1] }); }).join("") + `<div class="mu-fx" aria-hidden="true"></div>` + A.tankFront({ done: full });
-      fillGems(); startTank(sc);
+    if (id === "aquarium") {   // the dive (js/museum-aqua-life.js)
+      tank = AQL ? AQL.start(sc, { list, calm, tried, isTried, store, isCard: () => !!card, fillGems, ICON: A.ICON }) : null;
     } else if (id === "cafe") {
       const C = A.CAFE, box = C.caseFor(list.length), [x, y, w, h, cols, rows] = box; sc.style.setProperty("--ar", C.w / C.h);
       const cells = list.map((it, i) => `<button type="button" class="mu-it${it.found ? "" : " locked"}" data-i="${i}" aria-label="${esc(it.found ? it.name : "Not found yet")}"><span class="mv" data-tier="${it.tier - 1}" style="${cupStyle(it.tier - 1)}">${it.found ? artOf("cupcake", it) : shape("cupcake", it, SHADE.cupcake)}</span></button>`).join("");
@@ -431,13 +429,13 @@
   const HINT = { wiggle: 8000, twinkle: 11000, offset: 4500, tip: 6000, tipAfter: 1400, say: "Psst... try tapping around!" };
   // every plaything: [name, x, y of its sparkle in scene units, has a wiggle of its own]
   const TOYS = {
-    aquarium: [["feed", 196, 96, 0], ["hold", 120, 300, 0], ["chest", 316, 540, 1], ["crab", 190, 578, 1], ["stone", 286, 566, 1]],
+    aquarium: (window.MUSEUM_AQUA && window.MUSEUM_AQUA.TOYS) || [],
     cafe: [["menus", 146, 64, 1], ["bell", 196, 384, 1], ["cup", 300, 606, 1], ["food", 238, 612, 1], ["jar", 252, 352, 1], ["window", 300, 176, 0]],
     bugzoo: [["fruit", 300, 962, 0], ["rock", 196, 818, 1], ["log", 300, 838, 1], ["hold", 300, 470, 0], ["flower", 128, 786, 1], ["trunk", 196, 620, 0], ["canopy", 250, 112, 0]],
   };
   // who gives the tip, and where the bubble sits (scene units: its foot, or in the bug zoo its top): Rosie behind the
   // café counter, the aquarium's hermit crab, and in the bug zoo the tree itself (the tail points up into its crown)
-  const TIP_AT = { aquarium: [196, 566], cafe: [326, 318], bugzoo: [196, 392] };
+  const TIP_AT = { aquarium: (window.MUSEUM_AQUA && window.MUSEUM_AQUA.TIP) || [90, 410], cafe: [326, 318], bugzoo: [196, 392] };
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode: hints just repeat */ } return null; };
   const found = (() => { const v = store("cozy.museum.found"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; })();
   const isTried = (room, toy) => Array.isArray(found[room]) && found[room].indexOf(toy) >= 0;
@@ -446,7 +444,7 @@
   function stopHints() { if (hints) { hints.t.forEach(clearTimeout); hints.i.forEach(clearInterval); hints = null; } }
   function startHints(room, sc) {
     stopHints();
-    const toys = TOYS[room], W = { aquarium: A.TANK, cafe: A.CAFE, bugzoo: A.ZOO }[room], still = calm(); let n = 0;
+    const toys = TOYS[room], W = { aquarium: AQD, cafe: A.CAFE, bugzoo: A.ZOO }[room], still = calm(); let n = 0;
     const left = (own) => toys.filter((t) => !isTried(room, t[0]) && (!own || t[3]));
     const quiet = () => card || document.hidden || !document.contains(sc);
     const wiggle = () => { if (quiet() || still) return; const l = left(true); if (!l.length) return; flash(sc, "hint-" + l[n++ % l.length][0], 1300); };
@@ -686,134 +684,11 @@
     }
   }
 
-  // ---------- the aquarium's life: one small loop swims every friend (found or still a silhouette) ----------
-  // Lane swimmers cross the tank and back: a pause at the glass, a quick turn, big fish slow and small fish quicker,
-  // rising and falling a little. The koi circle each other once a minute; the whale blows bubbles; the clownfish
-  // pops out of its anemone; the jellyfish drifts up and down. Tapping the water drops flakes and the nearest swim up.
+  // ---------- the aquarium: js/museum-aqua-life.js runs it; tank is its handle ({ stop, click, hold, drop, puff }) ----------
   const calm = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
+  const AQ = window.MUSEUM_AQUA, AQL = window.MUSEUM_AQUA_LIFE, AQD = AQ ? { w: AQ.W, h: AQ.H } : { w: 390, h: 2280 };
   let tank = null;
-  function stopTank() { if (tank) { cancelAnimationFrame(tank.raf); removeEventListener("resize", tank.draw); tank = null; } }
-  function startTank(sc) {
-    stopTank();
-    const T = A.TANK, fx = sc.querySelector(".mu-fx"), still = calm();
-    const lanes = T.lanes.filter((id) => list.some((it) => it.id === id));
-    const fish = [], by = {}, bits = [];
-    list.forEach((it, i) => {
-      const d = T.fish[it.id], el = sc.querySelector(`.mu-it[data-i="${i}"]`); if (!d || !el) return;
-      const w = d[0] * [.8, 1, 1.1][d[2]], f = { id: it.id, el, mv: el.querySelector(".mv"), w, kind: d[1], found: it.found, dir: i % 2 ? 1 : -1, face: 0, t: i * 3.7, wait: 0, turned: true, mode: "swim" };
-      if (f.kind === "lane" || f.kind === "low") {
-        const k = lanes.indexOf(it.id), n = Math.max(1, lanes.length);
-        f.hy = f.kind === "low" ? T.home[it.id][1] : T.top + (k + .5) * (T.bottom - T.top) / n;
-        f.x0 = T.left + w * .42; f.x1 = T.right - w * .42; f.speed = (f.x1 - f.x0) / (w >= 120 ? 85 : w < 80 ? 34 : 52);
-        f.x = f.x0 + (f.x1 - f.x0) * ((i * .37 + .21) % 1); f.y = f.hy;
-      } else { f.x = f.hx = T.home[it.id][0]; f.y = f.hy = T.home[it.id][1]; if (f.kind === "surface") f.dir = 1; }
-      el.style.zIndex = d[1] === "glass" ? 4 : d[2] + 1; fish.push(f); by[it.id] = f;
-    });
-    const sign = (v) => v < 0 ? -1 : 1, lim = (v, m) => Math.max(-m, Math.min(m, v));
-    // swim towards a point at speed v; turns to face the way it is going. Returns how far is left.
-    const seek = (f, tx, ty, v, dt) => { const dx = tx - f.x, dy = ty - f.y, far = Math.hypot(dx, dy); if (far > .01) { const s = Math.min(1, v * dt / far); f.x += dx * s; f.y += dy * s; } if (Math.abs(dx) > 5) f.dir = sign(dx); return far; };
-    const bit = (cls, x, y, vx, vy, life, wait = 0) => { const el = document.createElement("i"); el.className = cls; el.style.opacity = "0"; fx.appendChild(el); bits.push({ el, x, y, vx, vy, life, age: -wait, food: cls.indexOf("mu-flake") === 0, ph: Math.random() * 6 }); };
-    const food = () => bits.filter((b) => b.food && !b.gone);
-    let clock = 0, nextDance = 18, nextSpout = 7;
-    function step(dt) {
-      clock += dt;
-      const flakes = food();
-      if (grab) swimmers().forEach((f) => { if (Math.hypot(f.x - grab.x, f.y - grab.y) > 240) return;   // those near enough come over, and more join as the finger moves
-        const n = grab.n++, a = n * 2.4, r = 26 + 13 * Math.sqrt(n) + f.w * .22; f.mode = "gather"; f.gx = Math.cos(a) * r; f.gy = Math.sin(a) * r * .75; f.hungry = 0; f.wait = 0; f.turned = true; });
-      // the koi's circling dance, once a minute
-      const k1 = by.koi, k2 = by.goldenkoi;
-      if (k1 && k2 && clock > nextDance) { nextDance = clock + 60; if (k1.mode === "swim" && k2.mode === "swim") { k1.mode = k2.mode = "dance"; k1.dt = k2.dt = 0; k1.ph = 0; k2.ph = Math.PI; } }
-      // the whale's bubble spout
-      const wh = by.whale;
-      if (wh && wh.found && clock > nextSpout) { nextSpout = clock + 20; for (let j = 0; j < 5; j++) bit("mu-pbub", wh.x + wh.dir * wh.w * .13 + (j % 2 ? 3 : -3), wh.y - wh.w * .2, (j - 2) * 1.6, -20 - j * 2, 2.6, j * .22); }
-      fish.forEach((f) => {
-        f.t += dt;
-        if (f.hungry && clock > f.hungry) { f.hungry = 0; if (f.mode === "swim" && flakes.length) { f.mode = "feed"; f.dt = 0; f.eat = 0; f.nap = 0; f.wait = 0; f.turned = true; } }
-        if (f.mode === "feed") {
-          // its own flake (never one another feeder is after), two bites at most, and never longer than a few seconds
-          f.dt += dt; let best = null, bd = 1e9; flakes.forEach((b) => { if (b.gone || (b.by && b.by !== f && b.by.mode === "feed")) return; const d = Math.hypot(b.x - f.x, b.y - f.y); if (d < bd) { bd = d; best = b; } });
-          if (f.nap > 0) { f.nap -= dt; return; }   // a moment to munch
-          if (!best || f.dt > 9 || f.eat >= 2) { f.mode = "swim"; return; }
-          best.by = f;
-          let side = Math.abs(best.x - f.x) > 5 ? sign(best.x - f.x) : f.dir; if (best.x - side * f.w * .36 < T.left + f.w * .3) side = -1; else if (best.x - side * f.w * .36 > T.right - f.w * .3) side = 1;
-          const far = seek(f, best.x - side * f.w * .36, best.y, f.w >= 120 ? 34 : 52, dt); if (far < 12) f.dir = side;
-          if (far < 4) { f.eat++; f.nap = .8; best.gone = true; best.life = Math.min(best.life, best.age + .15); const a = f.mv.firstElementChild; if (a) { a.classList.remove("nib"); void a.offsetWidth; a.classList.add("nib"); } blip("nib"); }
-        } else if (f.mode === "dart") {   // away from the tap, quick; then back for a curious look; then on with the day
-          f.dt += dt;
-          if (f.dt < 1.1) seek(f, f.ax, f.ay, f.flee ? 130 : 95, dt); else if (f.flee) { f.flee = false; f.mode = "swim"; } else if (f.dt < 4) { const far = seek(f, f.px, f.py, 26, dt); if (far < 2 && f.dt < 3) f.dt = 3; } else f.mode = "swim";
-        } else if (f.mode === "gather") {   // round the held finger, each at its own place in the ring
-          if (!grab) { f.mode = "swim"; return; }
-          seek(f, Math.max(T.left + f.w * .4, Math.min(T.right - f.w * .4, grab.x + f.gx)), Math.max(T.surface + 16, Math.min(T.sand - 10, grab.y + f.gy)), 84, dt);
-          if (Math.abs(grab.x - f.x) > 8) f.dir = sign(grab.x - f.x);
-        } else if (f.mode === "chase") {
-          if (!f.big || bits.indexOf(f.big) < 0) { f.mode = "swim"; return; }
-          seek(f, f.big.x + f.off, f.big.y + 30 + Math.abs(f.off) * .5, 40, dt);
-        } else if (f.mode === "dance") {
-          f.dt += dt; const a = f.dt * 2 * Math.PI / 6.5 + f.ph, r = Math.min(1, f.dt / 2), cy = (k1.hy + k2.hy) / 2;
-          seek(f, 195 + 52 * r * Math.cos(a), cy + 26 * r * Math.sin(a), 44, dt);
-          if (f.dt > 13) f.mode = "swim";
-        } else if (f.kind === "lane" || f.kind === "low") {
-          if (f.x < f.x0 - 1) f.dir = 1; else if (f.x > f.x1 + 1) f.dir = -1;
-          if (f.wait > 0) { f.wait -= dt; if (f.wait <= .2 && !f.turned) { f.dir = -f.dir; f.turned = true; } }
-          else { f.x += f.dir * f.speed * dt; if ((f.dir < 0 && f.x <= f.x0) || (f.dir > 0 && f.x >= f.x1)) { f.wait = .7; f.turned = false; } }   // at the glass: a half-second pause, then the turn
-          { const gy = f.hy + 8 * Math.sin(f.t * .42) - f.y; f.y += lim(gy, Math.max(14, Math.min(90, Math.abs(gy) * 1.1)) * dt); }
-        } else if (f.kind === "surface") { { const tx = f.hx + 9 * Math.sin(f.t * .21), ty = f.hy + 4 * Math.sin(f.t * .7); seek(f, tx, ty, Math.max(16, Math.min(90, Math.hypot(tx - f.x, ty - f.y) * 1.1)), dt); } if (Math.abs(f.x - f.hx) < 12) f.dir = 1; }
-        else if (f.kind === "drift") { f.x = f.hx + 6 * Math.sin(f.t * .2); f.y = f.hy + 60 * Math.sin(f.t * .11); }
-        else if (f.kind === "nest") { const out = f.t % 11 > 6.5 && f.t % 11 < 9.6; const far = seek(f, f.hx + (out ? 30 : 0), f.hy - (out ? 44 : 0), 24, dt); if (!out && far < 1) f.dir = 1; }
-      });
-      for (let i = bits.length - 1; i >= 0; i--) { const b = bits[i]; b.age += dt; if (b.age < 0) continue;
-        b.x += (b.vx + (b.food ? 5 * Math.sin(b.age * 2.2 + b.ph) : 0)) * dt; b.y += b.vy * dt;
-        if (b.big) { b.x += 9 * Math.sin(b.age * 2.4) * dt; if (b.y < T.surface + 8) { b.life = b.age; blip("pop"); } }
-        if (b.food && b.y > T.sand && !b.gone) { b.gone = true; b.life = Math.min(b.life, b.age + .6); b.vy = 0; }
-        if (b.age >= b.life) { b.el.remove(); bits.splice(i, 1); } }
-    }
-    function draw() {
-      const K = sc.clientWidth / T.w; if (!K) return;
-      fish.forEach((f) => { f.el.style.transform = `translate(${(f.x * K).toFixed(1)}px,${(f.y * K).toFixed(1)}px) translate(-50%,-50%)`; if (f.face !== f.dir) { f.face = f.dir; f.mv.style.transform = f.dir > 0 ? "scaleX(-1)" : ""; } });
-      bits.forEach((b) => { if (b.age < 0) return; b.el.style.transform = `translate(${(b.x * K).toFixed(1)}px,${(b.y * K).toFixed(1)}px)`; b.el.style.opacity = Math.max(0, Math.min(1, (b.life - b.age) / .5, b.age / .2 + .2)).toFixed(2); });
-    }
-    // other things to tap: the treasure chest, the hermit
-    // crab, and the bubble stone (one big wobbly bubble that a few fish chase up)
-    const swimmers = () => fish.filter((f) => (f.kind === "lane" || f.kind === "surface") && f.mode === "swim");
-    function play(x, y, e) {
-      const cr = sc.querySelector(".mu-crab"), cb = cr && cr.getBoundingClientRect();
-      if (cb && e.clientX > cb.left - 10 && e.clientX < cb.right + 10 && e.clientY > cb.top - 12 && e.clientY < cb.bottom + 8) { tried("aquarium", "crab"); if (ready("crab", 2600)) { blip("tap"); flash(sc, "duck", 1800); } return true; }
-      const [cx, cy, crr] = T.play.chest, [sx, sy, sr] = T.play.stone;
-      if (Math.hypot(x - cx, y - cy) < crr) { tried("aquarium", "chest"); if (ready("chest", 5200)) { blip("creak"); flash(sc, "chest", 4200); if (!still) for (let j = 0; j < 7; j++) bit("mu-pbub", cx + (j - 3) * 5, cy - 22, (j - 3) * 2.2, -24 - (j % 3) * 5, 2.4, .25 + j * .08); } return true; }
-      if (Math.hypot(x - sx, y - sy) < sr) { tried("aquarium", "stone"); if (ready("stone", 6000)) { blip("pop");
-        if (!still) { bit("mu-bigbub", sx, sy - 14, 0, -52, 60); const big = bits[bits.length - 1]; big.big = true; swimmers().map((f) => [Math.hypot(f.x - sx, f.y - sy), f]).sort((a, b) => a[0] - b[0]).slice(0, 3).forEach(([, f], k) => { f.mode = "chase"; f.big = big; f.off = (k - 1) * 44; f.wait = 0; f.turned = true; }); } } return true; }
-      return false;
-    }
-    // press and hold in the water: the near fish gather round the finger and follow it; let go and they scatter with a
-    // quick dart, then swim home to their own lanes. With reduced motion they only turn to face the finger.
-    let grab = null;
-    function hold(x, y) {
-      if (x < T.left + 6 || x > T.right - 6 || y < T.surface - 6 || y > T.sand + 30) return !!grab;
-      if (still) { fish.forEach((f) => { if ((f.kind === "lane" || f.kind === "surface") && Math.hypot(f.x - x, f.y - y) < 240 && Math.abs(f.x - x) > 8) f.dir = sign(x - f.x); }); draw(); tried("aquarium", "hold"); return true; }
-      if (!grab) { grab = { x, y, n: 0 }; tried("aquarium", "hold"); buzz("light"); } else { grab.x = x; grab.y = y; }
-      return true;
-    }
-    function drop() {
-      if (!grab) return; const g = grab; grab = null; let any = false;
-      fish.forEach((f, k) => { if (f.mode !== "gather") return; any = true; let dx = f.x - g.x, dy = f.y - g.y; const d = Math.hypot(dx, dy); if (d < 4) { dx = Math.cos(k * 2.4); dy = Math.sin(k * 2.4); } else { dx /= d; dy /= d; }
-        f.mode = "dart"; f.flee = true; f.dt = 0; f.ax = Math.max(T.left + 40, Math.min(T.right - 40, f.x + dx * 130)); f.ay = Math.max(T.top - 30, Math.min(T.bottom + 30, f.y + dy * 80)); });
-      if (any) blip("swish");
-    }
-    // flakes at the tap; the nearest few swimmers come up for them
-    function feed(x, y) {
-      if (still || x < 6 || x > T.w - 6 || y < 14 || y > 600 || food().length > 14) return false;   // any quick tap in the window feeds, its edges too
-      // a little shaker tips over the water above the tap, and six flakes drift down from it, spread well apart
-      const sx = Math.max(T.left + 30, Math.min(T.right - 30, x)); bit("mu-shaker", sx, T.surface - 20, 0, 0, 1.5);
-      for (let j = 0; j < 6; j++) bit("mu-flake f" + (j % 3), Math.max(T.left + 12, Math.min(T.right - 12, sx + (j - 2.5) * 15 + (Math.random() - .5) * 8)), T.surface + 2 + Math.random() * 8, 0, 13 + Math.random() * 6, 22, .35 + j * .09);
-      fish.filter((f) => (f.kind === "lane" || f.kind === "surface") && f.mode === "swim").map((f) => [Math.hypot(f.x - x, (f.y - T.surface) * .6), f]).sort((a, b) => a[0] - b[0]).slice(0, 4).forEach(([, f], k) => { f.hungry = clock + 1.3 + k * .7; });   // they notice one after another, once the flakes are drifting down
-      tried("aquarium", "feed"); blip("drop"); return true;
-    }
-    let last = 0;
-    const frame = (now) => { if (!tank) return; tank.raf = requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; if (card || document.hidden) return; step(dt); draw(); };
-    tank = { raf: 0, draw, feed, play, hold, drop, puff: (i) => { const f = fish.find((q) => q.el.dataset.i === String(i)); return !!(f && f.id === "pufferfish" && f.found && !still && f.el.classList.add("puff") === undefined); } };
-    if (still) { fish.forEach((f) => { if (f.kind === "lane" || f.kind === "low") f.x = f.dir > 0 ? f.x0 + (f.x1 - f.x0) * .3 : f.x0 + (f.x1 - f.x0) * .7; }); addEventListener("resize", draw); draw(); }
-    else { draw(); tank.raf = requestAnimationFrame(frame); }
-  }
+  function stopTank() { if (tank) { tank.stop(); tank = null; } }
   function drawList() {
     const R = ROOMS[route.room], c = D.count(R.kind);
     list = D.shown(R.kind);
@@ -895,7 +770,7 @@
   }
 
   // ---------- taps and keys ----------
-  // ---------- press and hold. In the aquarium the fish gather round the finger (startTank: hold, drop); in the bug
+  // ---------- press and hold. In the aquarium the fish gather round the finger (museum-aqua-life.js: hold, drop); in the bug
   // zoo the near beetles scuttle away from it and walk back to their own perches when it lifts. A hold is a press of
   // HOLD_MS that has not moved (a moving finger is a scroll); once it is a hold the finger can drag and the page
   // stays put. The tap that would follow a hold is swallowed.
@@ -918,7 +793,7 @@
   }
   function zooHome(el) { const p = zooHeld.get(el); zooHeld.delete(el); el.style.transform = ""; const rot = el.querySelector(".rot"); if (rot) rot.style.transform = p && p[2] ? `rotate(${p[2]}deg)` : ""; setTimeout(() => { if (!zooHeld.has(el)) el.classList.remove("scut"); }, 900); }
   let press = null, swallow = 0;
-  const pressAt = (cx, cy) => { const sc = $("mu-scene"), b = sc.getBoundingClientRect(), W = route.room === "aquarium" ? A.TANK : A.ZOO, k = W.w / b.width; return [sc, (cx - b.left) * k, (cy - b.top) * k]; };
+  const pressAt = (cx, cy) => { const sc = $("mu-scene"), b = sc.getBoundingClientRect(), W = route.room === "aquarium" ? AQD : A.ZOO, k = W.w / b.width; return [sc, (cx - b.left) * k, (cy - b.top) * k]; };
   function pressGo() {   // start, or carry on, the hold at the finger
     const [sc, x, y] = pressAt(press.x, press.y);
     if (route.room === "aquarium") return !!(tank && tank.hold(x, y));
@@ -951,6 +826,7 @@
     const st = el.closest("[data-step]"); if (st) { buzz("light"); step(+st.dataset.step); return; }
     if (el.closest("[data-close]") || el === $("mu-modal")) { closeCard(); return; }
     if (card) return;
+    if (route.room === "aquarium" && !route.all && tank && tank.click(el, e)) return;   // the aquarium's chips, playthings and water
     if (el.closest("#mu-snd") && M) { buzz("select"); const on = !M.isOn(); M.setOn(on); soundButton(); if (on) blip("tap", true); return; }
     const person = el.closest("[data-person]"); if (person) { buzz("select"); openCard({ type: "person", name: person.dataset.person }); return; }
     const room = el.closest("[data-room]"); if (room) { buzz("select"); go(room.dataset.room); return; }
@@ -969,7 +845,6 @@
       if (zs.contains(it) && zooProp(x, y)) { zooPlay(zs, x, y); return; }
     }
     const sc = !it && route.room && !route.all ? el.closest("#mu-scene") : null;
-    if (sc && route.room === "aquarium" && tank) { const b = sc.getBoundingClientRect(), k = A.TANK.w / b.width; const x = (e.clientX - b.left) * k, y = (e.clientY - b.top) * k; if (!tank.play(x, y, e)) tank.feed(x, y); return; }
     if (sc && route.room === "bugzoo") { const b = sc.getBoundingClientRect(), k = A.ZOO.w / b.width, x = (e.clientX - b.left) * k, y = (e.clientY - b.top) * k; if (zooProp(x, y)) { zooPlay(sc, x, y); return; } }   // a plaything is never a near miss
     if (sc && route.room === "bugzoo") {   // a near miss still finds its beetle: the nearest one within 26px
       let bd = 26; sc.querySelectorAll(".mu-it").forEach((b) => { const q = b.getBoundingClientRect(), d = Math.hypot(q.left + q.width / 2 - e.clientX, q.top + q.height / 2 - e.clientY); if (d < bd) { bd = d; it = b; } });
