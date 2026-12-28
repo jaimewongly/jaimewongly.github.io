@@ -289,9 +289,9 @@
     }
     else face += `<g class="ck"><ellipse cx="${CX}" cy="${CY}" rx="${pet ? 3.3 : 2.9}" ry="${pet ? 2.05 : 1.85}" fill="${BLUSH}"/></g>`;
     if (pet) face += `<path d="M${f(CX - 1.6)} ${f(CY - .6)}l-.45 .95M${CX} ${f(CY - .7)}l-.45 .95M${f(CX + 1.6)} ${f(CY - .6)}l-.45 .95" fill="none" stroke="#f08aa0" stroke-width="${f(sf * .6)}" stroke-linecap="round"/>`;
-    // whiskers (Jaime 2026-12-27/28: "on backwards", "they need to be basically flipped"): rooted on the snout, just
-    // under and behind the nose, they sweep BACK over the muzzle toward the cheek, fanning up and down a little
-    face += `<path d="M52.6 24.7C51.4 24 50.1 23.4 48.7 23.1M52.7 25.35C51.4 25.2 49.9 25.2 48.3 25.4M52.6 26C51.4 26.7 50.2 27.4 48.8 28.1" fill="none" stroke="#8a5c3e" stroke-width="${f(sf * .55)}" stroke-linecap="round"/>`;
+    // whiskers (Jaime 2026-12-27/28: "on backwards", "flipped", then "they come out of the mouth instead of the
+    // cheek"): two whiskers, rooted on the muzzle side a nose-width behind the nose, sweeping back over the cheek
+    face += `<path d="M50.2 25.2C49 25.05 47.6 25.05 46 25.25M50.2 25.9C49 26.5 47.7 27.2 46.3 27.9" fill="none" stroke="#8a5c3e" stroke-width="${f(sf * .55)}" stroke-linecap="round"/>`;
     // the nose at the very front, then ONE small mouth under it
     face += `<path d="M51.8 23.1C51.9 22.2 54.4 22.1 54.5 23C54.6 23.9 53.6 24.7 53.2 24.75C52.8 24.7 51.75 24 51.8 23.1Z" fill="${NOSE}" ${st2(sf * .6)}/><ellipse cx="52.8" cy="22.85" rx=".45" ry=".28" fill="#ffd0db"/>`;
     const nib = eat && eat.nib && eat.food;
