@@ -200,6 +200,7 @@ window.ARCADE_ORDER = [
   "noon-and-moon",
   "teeny-golf",
   "racer",   // Toot Toot Rally (on the list 2026-12-28): next to the other action games
+  "jazz-jam",   // JAZZ JAM: first at the Fairground (Jaime, 2026-12-29)
   "bonk-a-clown",
   "sock-drawer",
   "double-bubble",
