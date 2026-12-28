@@ -2,14 +2,15 @@
 
 A cozy tea counter for Jaime's Cozy Arcade. A friend's bubble shows a photo of their usual, and the player makes it in
 four steps, each a matching choice: **TEA** (find the tin's twin on a shelf of look-alikes), **TEACUP** (their cup
-from the dresser of fine china), **TOPPINGS** (their lemon and 0 to 3 sugar cubes, from little dishes on
-the counter front; honey, mint and milk are extras just for fun, tap to add or take out, and no order checks them) and **TREAT** (their chocolate, found by spinning the tiered stand). Between the teacup and the
+from the dresser of fine china), **TOPPINGS** (lemon, honey, milk, mint and up to 3 sugar cubes, from little dishes on the counter front: all
+extras just for fun since 2026-12-27, tap to add or take out; the photo leaves them out and no order checks them, so the
+game goes straight from the steep to the treat) and **TREAT** (their chocolate, found by spinning the tiered stand). Between the teacup and the
 toppings Rosie scoops, pours from her own spout and steeps it (a short show; a tap on the shop hurries it). The carved
 TEA . TEACUP . TOPPINGS . TREAT sign lights the step to do now, and that step's area gets a dashed butter panel.
 No timer, no lives, no score: a wrong pick just goes back. Rosie keeps the counter in her Strawberry patch pattern.
 
-- **The photo** ticks each step off as it is done. A wrong tin, cup or chocolate hops back; a topping a friend doesn't
-  take bounces ("No lemon for me, thanks!"). One tap of the sugar bowl drops in that friend's own number of cubes (one, two or three).
+- **The photo** ticks each step off as it is done. A wrong tin, cup or chocolate hops back; the toppings are
+  free: each tap of the sugar bowl drops in one more cube, and a fourth tap takes them back.
 - **The stand** turns as one piece, like a lazy Susan: drag or swipe it (it glides on a little after a flick), or use
   its two turn buttons. A tap picks the nearest chocolate facing the front. The wanted one usually starts round the back.
   Look-alike chocolates (the same shell colour) can be on it at any difficulty.

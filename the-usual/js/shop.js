@@ -35,8 +35,8 @@ window.SHOP = (() => {
   };
   const IDS = Object.keys(REG);
   // each regular's usual cup (a fine-china key, see ART.CHINA_CUPS) and toppings (sugar is a count of cubes, 0 to 3).
-  // Milk turns the tea milky. Honey, mint and milk are extras for fun now (2026-12-27): only lemon and sugar are
-  // checked, and they show in the order photo; the rest still dress the cup in "Just the tins" and the book.
+  // Milk turns the tea milky. Every topping is an extra for fun now (2026-12-27): none is
+  // checked and none is in the order photo; a friend's own still dress the cup in "Just the tins".
   const USUAL = {
     capy: ["ws", { lemon: 1 }], tumble: ["pg", { milk: 1, honey: 1 }], baba: ["wr", { milk: 1, sugar: 2 }],
     skunky: ["ph", { honey: 1 }], leelee: ["sh", { sugar: 1 }], jingles: ["yb", { sugar: 3 }],
