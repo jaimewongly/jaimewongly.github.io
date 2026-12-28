@@ -512,8 +512,11 @@
   });
 
   /* ---------- the win ---------- */
-  let winTimers = [], skipWin = null;
-  function noSkip() { if (!skipWin) return; window.removeEventListener('pointerdown', skipWin, true); window.removeEventListener('keydown', skipWin, true); skipWin = null; }
+  let winTimers = [], skipWin = null, skipChip = null;
+  function noSkip() {
+    if (skipChip) { skipChip.remove(); skipChip = null; }
+    if (!skipWin) return; window.removeEventListener('pointerdown', skipWin, true); window.removeEventListener('keydown', skipWin, true); skipWin = null;
+  }
   const later = (ms, f) => winTimers.push(setTimeout(f, ms));
   function win() {
     if (game.solved) return;
@@ -535,9 +538,15 @@
     // "Full Power" (starts 10 ms in): solved, the BOOM as the power comes on, the first LED popping on
     [['medium', 0.06], ['heavy', 0.95], ['light', 1.6]].forEach(([k, at]) => SND.buzz(k, at));
     if (TraceBoard.reduced) { board.powered = true; board.draw(); crew(true); later(300, card); return; }
-    // a tap or key press anywhere skips the show: the LEDs come on and the card shows
+    // after a 1.2 s grace (the drag that finished the board mustn't skip it) a "Tap to skip" chip shows, and a tap,
+    // Enter, Space or Escape skips the show: the LEDs come on and the card shows
+    const GRACE = 1200, t0 = performance.now();
+    skipChip = document.createElement('div'); skipChip.className = 'skip-chip'; skipChip.textContent = 'Tap to skip'; skipChip.hidden = true; document.body.appendChild(skipChip);
+    later(GRACE, () => { if (skipChip) skipChip.hidden = false; });
     skipWin = (e) => {
-      e.stopPropagation();
+      if (e.type === 'keydown' && !['Enter', ' ', 'Escape'].includes(e.key)) return;
+      if (performance.now() - t0 < GRACE) return;
+      e.stopPropagation(); if (e.type === 'keydown') e.preventDefault();
       winTimers.forEach(clearTimeout); winTimers = []; noSkip();
       board.power = null; board.fx = []; board.powered = true; board.draw(); crew(true);
       // the click that follows the skip tap mustn't land on the card or its backdrop

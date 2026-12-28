@@ -33,5 +33,6 @@
   "bonk-a-clown": [{"name": "end-show", "js": "new Promise((ok) => { document.getElementById(\"soloBtn\").click(); const t = setInterval(() => { if (__clown.finish && __clown.finish(500)) { clearInterval(t); ok(1); } }, 100); setTimeout(() => { clearInterval(t); ok(0); }, 15000); })", "shots": [0.5, 3, 6]}],
   "cake-stacks": [{"name": "win", "js": "new Promise((ok) => { const t = setInterval(() => { if (window.__cake && __cake.puz) { clearInterval(t); __cake.solveIt(); ok(1); } }, 100); setTimeout(() => { clearInterval(t); ok(0); }, 15000); })", "shots": [0.5, 2, 5]}],
   "carrot-patch": [{"name": "win", "js": "__carrot.demoWin()", "shots": [0.5, 2, 5]}],
-  "chess-pals": [{"name": "checkmate", "js": "__cp.demoWin()", "shots": [0.5, 2, 5]}]
+  "chess-pals": [{"name": "checkmate", "js": "__cp.demoWin()", "shots": [0.5, 2, 5]}],
+  "circuit-trace": [{"name": "win", "js": "new Promise((ok) => setTimeout(() => { __ctWin(); ok(1); }, 400))", "shots": [0.5, 2, 5]}]
 }
