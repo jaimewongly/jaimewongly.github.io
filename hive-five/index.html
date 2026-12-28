@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" data-house-scroll="own">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf0d6">
+  <title>Hive Five</title>
+  <meta name="description" content="Hive Five: a guess-the-word puzzle. Find the hidden word in six tries, with a little bee to help fill the honeycomb.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hive Five">
+  <meta property="og:description" content="A guess-the-word puzzle. Find the hidden word in six tries, with a little bee to help fill the honeycomb.">
+  <meta property="og:url" content="https://jaimewongly.github.io/hive-five/">
+  <meta property="og:image" content="https://jaimewongly.github.io/hive-five/og-image.jpg?v=20261227a">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2.5L27.7 9.25V22.75L16 29.5L4.3 22.75V9.25Z' fill='%23ee8a3c' stroke='%237a4e32' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M16 9L21.6 12.25V18.75L16 22L10.4 18.75V12.25Z' fill='%23ffd45e' stroke='%237a4e32' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
+  <style>
+    /* Hive Five: honey-orange title; the little bee on the plate's corner bobs and flaps */
+    .hf { --hf-title: #c9731f; --hf-shadow: #ead3ac; --hf-tag: #8a7463; }
+    .hf .hf-orn { left: -20px; top: -24px; width: 36px; height: 44px; }
+    .hf .hf-orn .bee { width: 36px; height: 46px; display: block; overflow: visible; animation: hf-bob 3.2s ease-in-out infinite; }
+  </style>
+  <link rel="stylesheet" href="css/style.css?v=20261227a">
+</head>
+<body>
+  <header class="hf">
+    <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="helpBtn" aria-label="How to play" title="How to play">?</button></div>
+    <h1 class="hf-plate" id="logo"><span class="hf-name">Hive Five</span><span class="hf-tag">a guess-the-word puzzle</span><span class="hf-orn" id="orn" aria-hidden="true"></span></h1>
+    <div class="hf-side hf-r"><button class="hf-btn" id="setBtn" aria-label="Settings" title="Settings"></button></div>
+  </header>
+
+  <!-- ===== the menu: word length and difficulty, then play ===== -->
+  <main id="menu" class="screen">
+    <div class="hero" aria-hidden="true">
+      <div class="hero-skep" id="heroSkep"></div>
+      <div class="hero-bee" id="heroBee"></div>
+    </div>
+    <p class="lead">Find the hidden word in six tries.</p>
+    <section class="opts">
+      <div class="opt-label" id="lenLabel">Word length</div>
+      <div class="chips" id="lenChips" role="radiogroup" aria-labelledby="lenLabel">
+        <button class="chip" role="radio" data-len="4">4 letters</button>
+        <button class="chip" role="radio" data-len="5">5 letters</button>
+        <button class="chip" role="radio" data-len="6">6 letters</button>
+      </div>
+      <div class="opt-label" id="modeLabel">How tricky</div>
+      <div class="chips" id="modeChips" role="radiogroup" aria-labelledby="modeLabel">
+        <button class="chip" role="radio" data-mode="gentle">Gentle</button>
+        <button class="chip" role="radio" data-mode="hard">Hard</button>
+      </div>
+      <p class="note" id="modeNote"></p>
+    </section>
+    <div class="menu-btns">
+      <button class="btn primary big" id="playBtn">Play</button>
+      <button class="btn" id="newBtn" hidden>New word</button>
+    </div>
+    <p class="found" id="foundLine"></p>
+  </main>
+
+  <!-- ===== playing ===== -->
+  <main id="game" class="screen" hidden>
+    <div class="strip">
+      <div class="pills">
+        <button class="pill" id="modePill" aria-label="Change word length or difficulty"></button>
+        <div class="pill readout" id="tryPill" aria-live="polite"></div>
+      </div>
+      <div class="home" id="home" aria-hidden="true"><div class="home-skep" id="homeSkep"></div><div class="home-bee" id="homeBee"></div></div>
+    </div>
+    <div class="board-wrap" id="boardWrap"><svg id="board" role="img" aria-label="Your guesses"></svg></div>
+    <div class="msg-slot"><div class="msg" id="msg" role="status" aria-live="polite"></div></div>
+    <div class="kb" id="kb" aria-label="Letter keys"></div>
+    <div class="legend" id="legend" aria-hidden="true"></div>
+    <div class="after" id="after" hidden><button class="btn primary big" id="afterNext">Next word</button></div>
+  </main>
+
+  <!-- the bee's flight during the win, and the honey sparkles -->
+  <div class="fx" id="fx" aria-hidden="true"><svg class="trail" id="trail"></svg><div class="fly-bee" id="flyBee"></div></div>
+  <div class="skip" id="skip" hidden>Tap to skip</div>
+
+  <!-- ===== the end card ===== -->
+  <div class="card-back" id="endBack" hidden>
+    <div class="card end" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+      <div class="end-art" id="endArt" aria-hidden="true"></div>
+      <h2 id="endTitle"></h2>
+      <div class="end-word" id="endWord" aria-hidden="true"></div>
+      <p class="end-text" id="endText"></p>
+      <div class="card-btns">
+        <button class="btn" id="admireBtn">Admire it</button>
+        <button class="btn primary" id="nextBtn">Next word</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== how to play ===== -->
+  <div class="card-back" id="helpBack" hidden>
+    <div class="card help" role="dialog" aria-modal="true" aria-labelledby="helpTitle" tabindex="-1">
+      <h2 id="helpTitle">How to play</h2>
+      <p>Guess the hidden word in <b>six tries</b>. Type a real word and press <b>Guess</b>.</p>
+      <div class="demo" id="demo" aria-hidden="true"></div>
+      <ul>
+        <li><span class="sw hit"></span><span><b>Orange:</b> the right letter in the right spot.</span></li>
+        <li><span class="sw near"></span><span><b>Blue:</b> the letter is in the word, but in another spot.</span></li>
+        <li><span class="sw miss"></span><span><b>Grey:</b> the letter isn't in the word.</span></li>
+      </ul>
+      <p class="small">A letter can be in the word more than once. The keys show what you've found so far.</p>
+      <p class="small"><b>Gentle</b> lets you guess any word. In <b>Hard</b>, the letters you've found must be used: orange ones stay put and blue ones go somewhere in your next guess.</p>
+      <p class="small">Colour-blind marks (a tick and arrows) are in Settings.</p>
+      <div class="card-btns"><button class="btn primary" id="helpOk">Let's play</button></div>
+    </div>
+  </div>
+
+  <!-- ===== settings ===== -->
+  <div class="card-back" id="setBack" hidden>
+    <div class="card settings" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+      <h2 id="setTitle">Settings</h2>
+      <div class="set-list">
+        <button class="set-row" id="optSound" role="switch" aria-checked="true"><span class="set-ic" data-hi="sound"></span><span class="set-label">Sound</span><span class="switch" aria-hidden="true"><span></span></span></button>
+        <button class="set-row" id="optMusic" role="switch" aria-checked="true"><span class="set-ic" data-hi="music"></span><span class="set-label">Music</span><span class="switch" aria-hidden="true"><span></span></span></button>
+        <button class="set-row" id="optMarks" role="switch" aria-checked="false"><span class="set-ic" id="marksIc"></span><span class="set-label">Colour-blind marks<small>a tick for the right spot, arrows for the wrong spot</small></span><span class="switch" aria-hidden="true"><span></span></span></button>
+        <button class="set-row" id="optHelp"><span class="set-ic q">?</span><span class="set-label">How to play</span></button>
+      </div>
+      <div class="card-btns"><button class="btn primary" id="setOk">Done</button></div>
+    </div>
+  </div>
+
+  <div class="ask" id="askBack" hidden>
+    <div class="card" role="dialog" aria-modal="true" aria-labelledby="askText">
+      <p id="askText">Start a new word? This one will be put away.</p>
+      <div class="card-btns"><button class="btn" id="askNo">Keep playing</button><button class="btn primary" id="askYes">New word</button></div>
+    </div>
+  </div>
+
+  <script src="../house/js/house-kit.js?v=20261227care"></script>
+  <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/winfx.js?v=20261224"></script>
+  <script src="js/art.js?v=20261227a"></script>
+  <script src="js/answers.js?v=20261227a"></script>
+  <script src="js/winsound.js?v=20261227a"></script>
+  <script src="js/sound.js?v=20261227a"></script>
+  <script src="js/music.js?v=20261227a"></script>
+  <script src="js/game.js?v=20261227a"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+/* Hive Five. Flat fills, the one house outline (#7a4e32), Fredoka, a subtle honeycomb wallpaper. Phone first (390x844),
+   grows for iPad; a phone held sideways may scroll, nothing is cut off. */
+:root {
+  --O: #7a4e32; --ink: #5a4030; --soft: #8a7463; --paper: #fffaf3; --ledge: #e3cdb4;
+  --hit: #ee8a3c;    /* right letter, right spot: honey orange */
+  --near: #8cbde6;   /* right letter, wrong spot: sky blue */
+  --miss: #d8cfc4;   /* not in the word: pebble grey (its letter is a darker soft grey) */
+  --gold: #ffc94a;   /* the win: each tile the bee taps turns honey gold */
+  --empty: #f6e9cc; --cur: #fdf6e8; --caret: #dd8a4a; --guess: #ffd45e; --guess-ledge: #e0b13a;
+}
+html { overflow-x: hidden; overscroll-behavior: none; height: 100%; }
+body {
+  margin: 0; min-height: 100%; min-height: 100dvh; overflow-x: clip; display: flex; flex-direction: column;
+  font-family: Fredoka, "Trebuchet MS", system-ui, sans-serif; color: var(--ink);
+  background: url("../img/comb.svg?v=1") 0 0 / 124.708px 108px repeat, #fbf0d6;
+  -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
+}
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+.hf { padding-top: max(14px, var(--house-top, 0px)); flex: none; }
+.hf-btn svg { width: 23px; height: 23px; }
+.hf .hf-orn { pointer-events: none; }
+
+/* ---------- buttons (the house look) ---------- */
+.btn { border: 2.5px solid var(--O); border-radius: 999px; background: var(--paper); box-shadow: 0 3px 0 var(--ledge); padding: 10px 20px;
+  font-weight: 500; font-size: 17px; color: #5a4636; cursor: pointer; transition: transform .08s, box-shadow .08s; }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
+.btn.primary { background: #9bd583; box-shadow: 0 3px 0 #7cc46a; color: #2f5527; font-weight: 600; }
+.btn.primary:active { box-shadow: 0 1px 0 #7cc46a; }
+.btn.big { font-size: 19px; padding: 12px 34px; }
+.btn:focus-visible, .chip:focus-visible, .k:focus-visible, .pill:focus-visible, .set-row:focus-visible { outline: 3px solid var(--caret); outline-offset: 2px; }
+
+/* ---------- menu ---------- */
+#menu { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 4px 16px max(18px, env(safe-area-inset-bottom)); box-sizing: border-box; width: 100%; max-width: 560px; margin: 0 auto; }
+.hero { position: relative; width: 250px; height: 168px; margin-top: 4px; }
+.hero-skep { position: absolute; right: 0; bottom: 0; width: 170px; }
+.hero-skep svg { width: 100%; display: block; }
+.hero-bee { position: absolute; left: 6px; top: 6px; width: 74px; animation: hover 3.6s ease-in-out infinite; }
+.bee { display: block; width: 100%; overflow: visible; }
+.lead { margin: 0; font-size: 19px; font-weight: 500; text-align: center; background: #fbf0d6; border-radius: 12px; padding: 2px 10px; }
+.opts { width: 100%; background: var(--paper); border: 3px solid var(--O); border-radius: 18px; box-shadow: 0 4px 0 var(--ledge); padding: 12px 14px 14px; box-sizing: border-box; }
+.opt-label { font-weight: 600; font-size: 15px; color: var(--soft); margin: 4px 2px 6px; }
+.chips { display: flex; gap: 8px; margin-bottom: 8px; }
+.chip { flex: 1 1 0; min-height: 46px; border: 2.5px solid var(--O); border-radius: 999px; background: var(--paper); box-shadow: 0 3px 0 var(--ledge);
+  font-weight: 500; font-size: 17px; color: #5a4636; cursor: pointer; padding: 0 6px; white-space: nowrap; }
+.chip[aria-checked="true"] { background: var(--hit); color: #3b2414; font-weight: 600; box-shadow: 0 3px 0 #c46d27; }
+.chip:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
+.note { margin: 4px 2px 0; font-size: 14.5px; color: var(--soft); line-height: 1.35; min-height: 2.7em; }
+.menu-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+.found { margin: 0 0 6vh; font-size: 15px; color: var(--soft); background: #fbf0d6; border-radius: 10px; padding: 1px 8px; min-height: 1.2em; }
+
+/* ---------- playing ---------- */
+#game { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 640px; margin: 0 auto; min-height: 0;
+  padding: 0 0 max(8px, env(safe-area-inset-bottom)); box-sizing: border-box; }
+.strip { position: relative; flex: none; height: 82px; margin: 0 12px; }
+.pills { position: absolute; left: 0; top: 6px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; z-index: 1; }
+.pill { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; background: var(--paper); border: 2.5px solid var(--O);
+  border-radius: 16px; box-shadow: 0 3px 0 var(--ledge); font-weight: 600; font-size: 15px; width: max-content; box-sizing: border-box; cursor: pointer; }
+.pill:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
+.pill.readout { box-shadow: none; border-width: 2px; border-color: #e3cdb4; cursor: default; font-weight: 500; }
+.pill.readout b { font-weight: 700; }
+.home { position: absolute; right: 0; top: -2px; width: 150px; height: 84px; }
+.home-skep { position: absolute; right: 0; bottom: 0; width: 100px; }
+.home-skep svg { width: 100%; display: block; }
+.home-bee { position: absolute; left: 6px; top: 4px; width: 38px; animation: hover 3.2s ease-in-out infinite; }
+.home-bee.away { visibility: hidden; }
+
+.board-wrap { position: relative; flex: 1 1 auto; min-height: 200px; margin: 2px 8px 0; }
+#board { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.t .pop { transform-box: fill-box; transform-origin: 50% 50%; }
+.t .hx { fill: var(--empty); stroke: var(--O); stroke-width: 2.8; stroke-linejoin: round; transition: fill .12s; }
+.t text { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 27px; fill: #4a3426; text-anchor: middle; dominant-baseline: central; transition: transform .15s; }
+.t.cur .hx { fill: var(--cur); }
+.t.filled .hx { fill: var(--paper); }
+.t.caret .hx { stroke: var(--caret); stroke-width: 3.8; }
+.t.hit .hx { fill: var(--hit); }
+.t.near .hx { fill: var(--near); }
+.t.miss .hx { fill: var(--miss); }
+.t.miss text { fill: #7f7263; }
+.t.gold .hx { fill: var(--gold); }
+.t .mk { display: none; }
+.cb .t.hit .mk, .cb .t.near .mk { display: inline; }
+.cb .t.hit text, .cb .t.near text { transform: translateY(-6px); }
+.t.typed .pop { animation: typed .14s ease-out; }
+.t.show .pop { animation: show .32s ease-out; }
+.t.tapped .pop { animation: tapped .36s ease-out; }
+.row.shake { animation: shake .42s ease-in-out; }
+@keyframes typed { 0% { transform: scale(1); } 45% { transform: scale(1.09); } 100% { transform: scale(1); } }
+@keyframes show { 0% { transform: scale(1); } 35% { transform: scale(0.86); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes tapped { 0% { transform: scale(1); } 30% { transform: scale(0.9); } 65% { transform: scale(1.14); } 100% { transform: scale(1); } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
+@keyframes hover { 0%, 100% { transform: translate(0, 0) rotate(-2deg); } 25% { transform: translate(3px, -4px) rotate(1deg); } 50% { transform: translate(0, -6px) rotate(2deg); } 75% { transform: translate(-3px, -3px) rotate(0deg); } }
+/* the wings flutter (a little squash from the shoulder, never a flip) */
+.bee .wing { animation: flap .26s ease-in-out infinite alternate; }
+.bee .wr { animation-name: flapR; }
+.fly-bee .bee .wing { animation-duration: .09s; }
+@keyframes flap { 0% { transform: scale(1, 1) rotate(0deg); } 100% { transform: scale(0.94, 0.78) rotate(4deg); } }
+@keyframes flapR { 0% { transform: scale(1, 1) rotate(0deg); } 100% { transform: scale(0.94, 0.78) rotate(-4deg); } }   /* mirrored, so both wings beat together */
+
+.msg-slot { flex: none; height: 30px; display: flex; align-items: center; justify-content: center; padding: 0 10px; }
+.msg { font-size: 15.5px; font-weight: 500; color: var(--ink); background: var(--paper); border: 2px solid #e3cdb4; border-radius: 12px; padding: 2px 12px;
+  opacity: 0; transition: opacity .2s; text-align: center; max-width: 100%; box-sizing: border-box; }
+.msg.on { opacity: 1; }
+.msg.tip { background: #fbf0d6; border-color: transparent; color: var(--soft); }
+
+/* ---------- keyboard ---------- */
+.kb { flex: none; display: flex; flex-direction: column; gap: 7px; align-items: center; padding: 0 4px; --kw: min(calc((100vw - 8px - 9 * 5px) / 10), 54px); --kh: 52px; }
+.kb .row-k { display: flex; gap: 5px; }
+.k { position: relative; width: var(--kw); height: var(--kh); border: 2.5px solid var(--O); border-radius: 9px; background: var(--paper); box-shadow: 0 3px 0 var(--ledge);
+  display: grid; place-items: center; font-weight: 600; font-size: 19px; color: var(--ink); box-sizing: border-box; padding: 0; cursor: pointer; }
+.k:active, .k.down { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
+.k.hit { background: var(--hit); } .k.near { background: var(--near); } .k.miss { background: var(--miss); color: #7f7263; }
+.k .km { position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); width: 13px; height: 9px; display: none; }
+.cb .k.hit .km, .cb .k.near .km { display: block; }
+.cb .k.hit, .cb .k.near { padding-bottom: 7px; }
+.k.wide { width: calc(var(--kw) * 1.55); font-size: 15px; }
+.k.go { background: var(--guess); box-shadow: 0 3px 0 var(--guess-ledge); font-weight: 600; color: #4a3426; }
+.k.go:active { box-shadow: 0 1px 0 var(--guess-ledge); }
+.k.bk svg { width: 26px; height: 20px; }
+.legend { flex: none; display: flex; justify-content: center; gap: 14px; margin-top: 10px; font-size: 13.5px; font-weight: 500; color: #6f5a49; }
+.legend span { display: flex; align-items: center; gap: 5px; background: #fbf0d6; border-radius: 8px; padding: 0 4px; }
+.legend svg { width: 22px; height: 24px; }
+.legend .mk { display: none; } .cb .legend .mk { display: inline; }
+body:has(#skip:not([hidden])) .legend { visibility: hidden; }   /* the Tap to skip pill sits there during the win show */
+.after { flex: none; display: flex; justify-content: center; padding: 14px 0 8px; }
+
+/* ---------- the win show ---------- */
+.fx { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+.trail { position: absolute; inset: 0; width: 100%; height: 100%; }
+.trail circle { fill: #c9a86a; animation: fade 1.4s ease-in forwards; }
+@keyframes fade { 0%, 40% { opacity: .9; } 100% { opacity: 0; } }
+.fly-bee { position: absolute; left: 0; top: 0; width: 50px; display: none; will-change: transform; }
+.fly-bee.on { display: block; }
+.spark { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; animation: spark .7s ease-out forwards; }
+@keyframes spark { 0% { transform: scale(.3) rotate(0); opacity: 1; } 100% { transform: scale(1.2) translateY(-18px) rotate(40deg); opacity: 0; } }
+.skip { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; pointer-events: none;
+  background: var(--paper); border: 2px solid #e3cdb4; border-radius: 999px; padding: 4px 14px; font-size: 14px; font-weight: 600; color: #6f5a49; }
+
+/* ---------- cards: the end card, how to play, settings ---------- */
+.card-back, .ask { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(91, 58, 38, .32);
+  padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); box-sizing: border-box; }
+.card { background: var(--paper); border: 3px solid var(--O); border-radius: 24px; box-shadow: 0 6px 0 var(--ledge); padding: 16px 18px; width: min(400px, 100%);
+  box-sizing: border-box; max-height: 100%; overflow: auto; animation: rise .3s ease-out; }
+@keyframes rise { 0% { transform: translateY(16px) scale(.96); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.card h2 { margin: 2px 0 8px; font-weight: 600; font-size: 24px; color: #c9731f; text-align: center; }
+.card p { margin: 6px 0; line-height: 1.38; font-size: 16px; }
+.card .small { font-size: 14.5px; color: #6f5a49; }
+.card ul { margin: 6px 0; padding: 0; list-style: none; }
+.card li { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 15.5px; }
+.sw { flex: none; width: 22px; height: 24px; background: var(--miss); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.sw.hit { background: var(--hit); } .sw.near { background: var(--near); }
+.demo { display: flex; justify-content: center; margin: 6px 0 2px; }
+.demo svg { width: min(280px, 100%); height: auto; }
+.card-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+.card.end { text-align: center; }
+.end-art { position: relative; width: 230px; height: 150px; margin: 0 auto 2px; }
+.end-art .skep { position: absolute; right: 8px; bottom: 0; width: 150px; }
+.end-art .end-bee { position: absolute; left: 6px; top: 8px; width: 64px; }
+.end-art .end-bee.sit { animation: hover 3.2s ease-in-out infinite; }
+.skep .cell { transition: fill .18s; }
+.skep .cell.full { fill: #f2a93b; }
+.skep .cell.full.l { fill: #f9c766; }
+.end-word svg { width: min(300px, 100%); height: auto; display: block; margin: 2px auto 4px; }
+.end .late { opacity: 0; transition: opacity .35s; }
+.end.ready .late { opacity: 1; }
+.card.settings h2, .card.help h2 { margin-bottom: 6px; }
+.set-list { display: flex; flex-direction: column; gap: 8px; }
+.set-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 6px 12px; border: 2.5px solid var(--O); border-radius: 14px;
+  background: var(--paper); box-shadow: 0 3px 0 var(--ledge); cursor: pointer; text-align: left; font-size: 17px; font-weight: 500; color: #5a4636; box-sizing: border-box; }
+.set-row:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
+.set-ic { width: 26px; height: 26px; display: grid; place-items: center; flex: none; font-weight: 600; font-size: 20px; }
+.set-ic svg { width: 24px; height: 24px; }
+.set-label { flex: 1; display: flex; flex-direction: column; }
+.set-label small { font-size: 13px; color: var(--soft); font-weight: 400; line-height: 1.25; }
+.switch { flex: none; width: 46px; height: 26px; border-radius: 999px; background: #e7dccb; border: 2px solid var(--O); position: relative; box-sizing: border-box; transition: background .15s; }
+.switch span { position: absolute; left: 2px; top: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--paper); border: 2px solid var(--O); box-sizing: border-box; transition: left .15s; }
+.set-row[aria-checked="true"] .switch { background: #9bd583; }
+.set-row[aria-checked="true"] .switch span { left: 22px; }
+.ask .card { text-align: center; }
+
+/* ---------- bigger screens ---------- */
+@media (min-width: 600px) {
+  .kb { --kw: 54px; --kh: 58px; }
+  .k { font-size: 21px; }
+  .strip { height: 96px; }
+  .home { width: 180px; height: 98px; } .home-skep { width: 120px; } .home-bee { width: 46px; }
+  .pill { height: 36px; font-size: 16px; }
+}
+@media (min-width: 700px) and (min-height: 900px) { #game { max-width: 760px; } .kb { --kw: 64px; --kh: 64px; } .k { font-size: 23px; } .legend { font-size: 17px; } .legend svg { width: 26px; height: 28px; } .k.go { font-size: 20px; } .pill { font-size: 19px; height: 40px; padding: 0 16px; } }
+/* short phones (320x568) and phones held sideways: tighter rows; the page may scroll sideways-held */
+@media (max-height: 700px) { .kb { --kh: 46px; gap: 6px; } .strip { height: 72px; } .home { transform: scale(.88); transform-origin: right top; } .legend { margin-top: 6px; } .msg-slot { height: 26px; } }
+@media (max-height: 600px) { .legend { display: none; } .cb .legend { display: flex; margin-top: 4px; font-size: 12.5px; } .hero { height: 130px; width: 200px; } .hero-skep { width: 130px; } .hero-bee { width: 58px; } }
+@media (max-width: 359px) { .kb { gap: 6px; } .kb .row-k { gap: 4px; } .kb { --kw: calc((100vw - 8px - 9 * 4px) / 10); } .k { font-size: 17px; } .chip { font-size: 15.5px; } .pill { font-size: 14px; padding: 0 10px; } }
+@media (orientation: landscape) and (max-height: 500px) { #game { min-height: 640px; } }
+@media (prefers-reduced-motion: reduce) {
+  .hero-bee, .home-bee, .end-art .end-bee.sit, .bee .wing, .card, .trail circle, .spark { animation: none !important; }
+  .t .pop, .row.shake { animation: none !important; }
+}
+/* the smallest phones: the whole menu fits above the fold, and the Guess key's word fits its key */
+@media (max-height: 600px) {
+  #menu { gap: 8px; padding-top: 0; }
+  .hero { height: 96px; width: 170px; } .hero-skep { width: 100px; } .hero-bee { width: 46px; }
+  .lead { font-size: 17px; } .opts { padding: 8px 12px 10px; } .chip { min-height: 40px; } .chips { margin-bottom: 4px; }
+  .note { min-height: 0; font-size: 13.5px; } .found { margin-bottom: 0; }
+}
+@media (max-width: 359px) { .k.go { font-size: 13px; } .lead { font-size: 16.5px; } }
+/* iPad: the cards grow with the big board, so they don't look lost on it */
+@media (min-width: 760px) and (min-height: 900px) { .card { zoom: 1.3; } }

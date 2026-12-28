@@ -44,6 +44,7 @@ window.ARCADE_ADDED = {
   "racer": "2026-12-25",
   "billiards": "2026-12-26",
   "hoodoo-digs": "2026-12-27",
+  "hive-five": "2026-12-27",   // HIVE-FIVE (Book Nook word game for Han); the hub may move this to its launch day
 };
 
 // UPDATED: a big update to a game players already know (Jaime, 2026-12-25: "almost as big as a new game").
@@ -97,6 +98,7 @@ window.ARCADE_KIND = {
   "snug-lunch": "Packing puzzle", "beetle-match": "Memory", "roly-poly-lanes": "Bowling", "teeny-golf": "Mini golf", "little-pinball": "Pinball", "bonk-a-clown": "Knockdown booth",
   "spot-of-tea": "Spot the difference", "the-usual": "Find the twin", "mole-pop": "Pop-up tapping", "billiards": "Billiards",
   "hoodoo-digs": "Fossil dig",
+  "hive-five": "Guess the word",   // HIVE-FIVE
 };
 
 // PLACE: where each game lives in the arcade town (town.html, Jaime approved 2026-12-23). Every game on the shelf
@@ -113,6 +115,7 @@ window.ARCADE_PLACE = {
   "billiards": "cottage",   // Pocket Parlour: a billiards table in Pepper's parlour
   "teacup-cryptics": "booknook", "plain-crossword": "booknook", "fours-company": "booknook", "sunny-stacks": "booknook",
   "patchwork-sums": "booknook", "kakuro": "booknook",
+  "hive-five": "booknook",   // HIVE-FIVE: with Comfy Clues and Four's Company, Han's favourites
   "cookie-box": "bakery", "double-bubble-frosting": "bakery", "cake-stacks": "bakery", "sweet-sleuth": "bakery", "sunny-slice": "bakery",
   "snug-lunch": "bakery",
   "spot-of-tea": "bakery", "the-usual": "bakery",   // Rosie's tea shop sits with the other sweet shops (its chocolates are Sweet Sleuth's)
@@ -164,6 +167,7 @@ window.ARCADE_ORDER = [
   "sunny-stacks",
   "mole-pop",
   "fours-company",
+  "hive-five",   // HIVE-FIVE: next to Four's Company
   "galaxies",
   "patchwork-sums",
   "little-pinball",
@@ -594,6 +598,12 @@ window.ARCADE_GAMES = [
       const going = s.keys("kakuro.save-").length > 0;
       return { stats: [n && `${n} solved`], cont: going };
     } },
+  // HIVE-FIVE-BEGIN Hive Five (built 2026-12-27, for Han): guess the hidden word in six tries; endless, 4/5/6 letters, Gentle or Hard.
+  // Saves in hivefive.v1: found = { 4, 5, 6 } words found, game = the word in progress.
+  { id: "hive-five", name: "Hive Five", url: "/hive-five/", img: "img/hive-five.jpg", blurb: "Guess the hidden word in six tries, and help a little bee fill the honeycomb.", color: "#fde3a7", tags: ["puzzle", "cozy"],
+    read: (s) => { const d = s.json("hivefive.v1"), f = d && d.found && typeof d.found === "object" ? s.vals(d.found).reduce((a, b) => a + (+b || 0), 0) : 0;
+      return { stats: [f && `${f} word${f === 1 ? "" : "s"} found`], cont: !!(d && d.game && !d.game.done && Array.isArray(d.game.guesses) && d.game.guesses.length) }; } },
+  // HIVE-FIVE-END
   { id: "plain-crossword", name: "Comfy Clues", url: "/plain-crossword/", img: "img/plain-crossword.jpg", blurb: "Cozy crosswords with everyday words. No trivia, ever.", color: "#f6e6d0", tags: ["puzzle", "cozy"],
     read(s) {
       const all = s.vals(s.json("plain-crossword-progress-v1"));

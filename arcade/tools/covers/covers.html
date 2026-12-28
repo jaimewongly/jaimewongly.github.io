@@ -417,6 +417,17 @@ if (C === "hoodoo-digs") {
     <g fill="#e2c597" ${S} stroke-width="2.5"><ellipse cx="214" cy="452" rx="9" ry="5"/><ellipse cx="300" cy="458" rx="6" ry="4"/><ellipse cx="420" cy="450" rx="11" ry="6"/></g>`);
   board("hoodoo-digs", 128, 24, 330, 2);
 }
+// HIVE-FIVE-BEGIN (Hive Five, 2026-12-27): the honeycomb board mid-game (boards/hive-five.png, from the game at 390x844,
+// three guesses and a fourth being typed), on a honey wall; the game's own hero, the bee (hive-five/js/art.js), stands on
+// the shelf at house size (0.825 px a unit), the way Sunny Stacks shows Sunny. Bees appear in this game only (Jaime, for Han).
+if (C === "hive-five") {
+  await load(CODE + "hive-five/js/art.js");
+  wall("#fde3a7");
+  board("hive-five", 150, 24, 300, 2);
+  band(440, "#f6cf7e");
+  if (FRIENDS) art(HIVE_ART.beeSvg({ pose: "stand" }), 4, 238, 165, 214.5);
+}
+// HIVE-FIVE-END
 // The cover blueprint (Jaime, 2026-12-23; the hub notes' cover-blueprint.md): every board fitted to one height (300, a wide
 // one up to 360 across, a tall one up to 330 high), centred at x 270 y 190, tilted +2deg; the buddy lower left on the
 // shelf, in front of the board, at the covers' true scale (0.825px a closet unit). ?bp=0 shows a cover's old layout.

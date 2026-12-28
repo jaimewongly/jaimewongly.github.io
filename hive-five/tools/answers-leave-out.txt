@@ -1,0 +1,38 @@
+# Words kept OUT of the answer list. They can still be typed as guesses (any real word is a fair guess); only slurs and
+# the swears in guesses-block.txt are refused as guesses.
+# plurals and -ed / -ing forms
+arms does odds news tops toys boots lions tales boards cliffs armed bored dried noted saved tried wanted hoping eating facing flying
+# grown-up, sad, scary or unkind
+babe bane beer bust cult dame debt doom dole evil fist flog gang hate jail liar mace nude riot rump stab tomb harm grim
+cigar death dummy dunce lager nasty toxic ulcer virus vodka widow wrath tipsy gland flesh rifle drown mourn scalp sewer
+casino gamble claret hatred poison prison victim weapon horror menace misery threat combat dagger wicked kidney mildew
+bible pagan piety sermon homer witch heist thief cheat
+# British or American spellings that differ (fibre/fiber, colour/color ...)
+fiber honor humor rumor tumor vapor lorry petrol harbor flavor dialog grey kerb cosy centre mould pram quay
+# rare, technical or dry
+cache cubic focal forte annex audit asset remit qualm bisect lander merger oblige pumice ream rife rote lobe node gist
+nape owed sown wove isle kiln teak tier user veto visa vane wick mite mere cola gene malt pact pelt perk hilt hind sash
+dote rave scan sulk prim gape garb gild flit lard lurk mime oath
+# Mr. Picky round 1 (2026-12-27): bugs (Jaime's no-bugs rule; the bee is the one exception)
+spider hornet insect cobweb wasp flea moth gnat tick louse roach larva
+# sad, scary, money or grown-up
+alas army clot lame ugly wine pint fail loss pain hurt rage raid feud duel weep wail moan idol scar rash pest
+grave grief wound theft cruel dread guilt shame greed panic peril havoc decay fever cough sweat swear sober wager lover elope worst wreck dwarf blind altar
+crisis danger damage defeat denial sorrow lament burden police lawyer income profit budget credit bishop ritual
+# past tense, -ing and irregular plurals
+aged used fled blew came gave grew held kept knew laid lent lost made paid rode said sang sank sent slid sold told took tore went were woke wore drew
+drank drove froze stole swore threw wrote arose began dealt slept spent stood swept stuck stung fried taken eaten woken risen sworn fallen chosen caught became doing going being
+mice dice teeth women people cattle geese
+# look like names
+china august turkey
+# dry little function words
+this thus than them they what when with from into upon these those which would could ought shall hence that then there their where while whom whose also unto onto very such
+# Jaime: no barns; plus a few more dry or ouchy ones
+barn barns been sting wring bias exceed
+# second review (2026-12-27): bug-ish, weapons and scary, money and legal, grown-up, name-like, obscure
+swarm grub slug worm buggy drone
+sword spear lance blade cannon arrow knife ghost haunt scary scare scream fear viper cobra
+bail loan lease rent rental invest wage cash dollar court judge gavel steal crook decree treaty pardon wealth luxury
+hump screw joint tramp kiss bride tavern saloon adult male
+frank polish march carol
+earl carp lute punt jive bide friar droll drawl scant guise oxide omega lichen mortar colon nasal liver lung
