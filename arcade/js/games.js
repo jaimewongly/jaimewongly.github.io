@@ -13,7 +13,7 @@
  *          { stats: ["short", "chips"], cont: true if a puzzle is in progress }.
  *          `s` is a small safe helper from arcade.js: s.json(key), s.num(key), s.keys(prefix),
  *          s.time(seconds), s.vals(obj), s.size(obj). Every key may be missing; the helpers return null/0/[].
- *   fresh: "YYYY-MM-DD" of the latest NEW levels/puzzles/courses: bump it when adding levels and returning players see a "New!" sticker (see FRESH below; not for fixes).
+ *   fresh: "YYYY-MM-DD" of the latest NEW levels/puzzles/courses: bump it when adding levels and returning players see a "New levels!" tag (see FRESH below; not for fixes).
  */
 // HIDDEN: games taken off the arcade (Jaime's pick, 2026-12-20). They keep their entries, tiles and card-kit
 // lines below; delete an id here to bring that game back. Hidden games get no tile, no chip count, no search
@@ -83,7 +83,7 @@ window.arcadeUpdateSeen = (id) => {
 
 // FRESH: a game's entry below can say `fresh: "YYYY-MM-DD"` (or a time, "2026-12-27T23:45-06:00"): the day its
 // latest new levels / puzzles / courses landed (Jaime, 2026-12-27: a happy surprise, never a to-do list). A player
-// who played it before then sees a round "New!" sticker on its cover (List and Town) until they open it again from a
+// who played it before then sees a yellow "New levels!" tag on its cover (List and Town) until they open it again from a
 // cover. Never for someone who never played it (they get the usual New! instead), never for fixes.
 // The last opening is arcade.played[id] (a timestamp, written on every tap); a save but no tap counts as before.
 window.arcadeFresh = (g, wasPlayed) => {
@@ -97,13 +97,13 @@ window.arcadeFreshPop = (g) => {
   try { const k = "arcade.freshPop", m = JSON.parse(localStorage.getItem(k) || "{}") || {}; if (m[g.id] === g.fresh) return false;
     m[g.id] = g.fresh; localStorage.setItem(k, JSON.stringify(m)); return true; } catch (e) { return false; }
 };
-// the sticker: a round scalloped seal in house yellow, outline #7a4e32, flat (no gradient, no glow)
+// the sticker: a yellow gift tag reading "New levels!", flat, outline #7a4e32 (Jaime 2026-12-27: two plain "New!"s
+// were too ambiguous next to the mint "New!" pill of a never-played game)
 window.arcadeFreshSticker = (g, pop) => {
-  let d = "";
-  for (let i = 0; i < 28; i++) { const a = (i / 28) * Math.PI * 2, r = i % 2 ? 21.2 : 23.6; d += (i ? "L" : "M") + (25 + r * Math.cos(a)).toFixed(2) + "," + (25 + r * Math.sin(a)).toFixed(2); }
-  return `<span class="fresh${pop ? " pop" : ""}" role="img" aria-label="New puzzles to play"><svg viewBox="0 0 52 52" aria-hidden="true">` +
-    `<path d="${d}Z" transform="translate(1.6,2.2)" fill="#7a4e32"/><path d="${d}Z" fill="#ffe08a" stroke="#7a4e32" stroke-width="2.4" stroke-linejoin="round"/>` +
-    `<circle cx="25" cy="25" r="16.4" fill="none" stroke="#7a4e32" stroke-width="1.3" stroke-dasharray="2.2 2.6" opacity=".55"/></svg><b>New!</b></span>`;
+  const tag = "M15,2.5 H98 Q101.5,2.5 101.5,6 V24 Q101.5,27.5 98,27.5 H15 L2.5,15 Z";
+  return `<span class="fresh${pop ? " pop" : ""}" role="img" aria-label="New levels to play"><svg viewBox="0 0 104 31" preserveAspectRatio="none" aria-hidden="true">` +
+    `<path d="${tag}" transform="translate(1.2,2.2)" fill="#7a4e32"/><path d="${tag}" fill="#ffe08a" stroke="#7a4e32" stroke-width="2.4" stroke-linejoin="round"/>` +
+    `<circle cx="13" cy="15" r="2.8" fill="#fffdf8" stroke="#7a4e32" stroke-width="1.8"/></svg><b>New levels!</b></span>`;
 };
 
 
