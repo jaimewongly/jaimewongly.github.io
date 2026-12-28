@@ -64,7 +64,8 @@ window.TRACK_CHECK = (() => {
     const T0 = load(id), world = worldOf(T0);
     const ord = order(id);   // also draws 24 spots round the lap: the world's lazy pieces get made, and we learn which kinds the kits draw
     const T = R().T, K = R().K, N = T.N, SEG = T.SEG, rw = K.roadW, kit = new Set(ord.kit), plain = new Set(ord.plain);
-    const out = { id, theme: T.theme, world, N, laps: K.laps, onRoad: {}, floating: {}, overDrop: {}, noPicture: {}, noWidth: {}, kinds: 0, kit: ord.kit, own: ord.own, order: ord };
+    const shape = R().shape ? R().shape() : { laps: K.laps, legs: null };
+    const out = { id, theme: T.theme, world, N, laps: shape.laps, legs: shape.legs, finish: shape.finish, runout: shape.legs ? N - shape.finish : null, draw: K.draw, onRoad: {}, floating: {}, overDrop: {}, noPicture: {}, noWidth: {}, kinds: 0, kit: ord.kit, own: ord.own, order: ord };
     const used = new Set();
     for (let i = 0; i < N; i++) {
       const s = T.segs[i], wall = s.wall || K.wall;
@@ -138,6 +139,8 @@ window.TRACK_CHECK = (() => {
       parcelsOff: T.parcels.filter((p) => Math.abs(p.x) > 0.85).length,
       parcelsOnGap: T.parcels.filter((p) => T.segs[p.seg % N].gap).length,
       parcelRows: [...new Set(T.parcels.map((p) => p.seg))].length,
+      // a journey: parcel rows in each leg (from its gate to the next, the last to the finish)
+      legRows: shape.legs ? shape.legs.map((l, n) => { const b = n + 1 < shape.legs.length ? shape.legs[n + 1].seg : shape.finish; return [...new Set(T.parcels.filter((p) => p.seg >= l.seg && p.seg < b).map((p) => p.seg))].length; }) : null,
       sweetsOff: T.sweets.filter((w) => Math.abs(w.x) > 0.9).length,
       sweetsOnGap: T.sweets.filter((w) => T.segs[w.seg % N].gap).length,
       sweets: T.sweets.length,
