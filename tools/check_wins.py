@@ -1,0 +1,64 @@
+"""check_wins.py: the win skip and How to play rules (wins.md, game-ui.md), by rough text matching. Read only.
+
+    python tools/check_wins.py              every game
+    python tools/check_wins.py masyu,racer  just these folders
+
+WARN only (text matching can't be sure; check the game itself before changing it):
+- no win skip found at all (fine for a short win; add the grace and skip to a show longer than about 2 s);
+- a skip with no 1.2 s grace, or a 1200 ms grace not written as `GRACE = 1200` (so a search finds it);
+- a skip with no "Tap to skip" chip;
+- the How to play box: a click handler on it that checks `e.target` (closes only outside the card), or no click
+  handler that closes it at all (it should close on a tap anywhere).
+A game whose win is a short toast or a booth score may not need the skip: note it in DRIFT.md instead.
+"""
+import os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from drift_lib import game_files, game_folders, read, report  # noqa: E402
+
+HELPISH = re.compile(r"help|how[-_]?to|how[-_A-Z]|[\"']how[\"']|tutorial|rules", re.I)
+OPENER = re.compile(r"btn|button|open|show", re.I)   # the "?" button opens the box; its handler doesn't count
+GENERIC = re.compile(r"""querySelectorAll\(\s*["'][^"']*(?:dialog|modal|sheet|overlay)[^"']*["']\s*\)[^\n]{0,160}(?:click|pointerdown)""", re.I)
+SKIP = re.compile(r"(?i)function\s+skip|skip(?:Show|Win|It|On|To|All|Anim)\b|\.skip\(|skip\s*[:=]\s*(?:\(|function)|data-skip|skip-chip|skipChip")
+ON_TAP = re.compile(r"""(?:addEventListener\(\s*["'](?:click|pointerdown|pointerup)["']|\.onclick\s*=)""")
+CLOSES = re.compile(r"\.close\(|hidden\s*=\s*true|setAttribute\(\s*[\"']hidden|classList\.(?:remove|toggle)\(|closeHelp|hideHelp|shut|\.open\s*=\s*false|display\s*=\s*[\"']none")
+TARGET = re.compile(r"\.target\s*(?:===?|!==?)|(?:===?|!==?)\s*\w+\.target\b|\.target\.closest\(|contains\(\s*\w+\.target\)")
+
+
+def check(folder):
+    warns = []
+    files = [f for f in game_files(folder, (".js", ".html")) if not f.endswith(".min.js") and os.sep + "vendor" + os.sep not in f]
+    code = "\n".join(read(f) for f in files)
+    skips = bool(SKIP.search(code)) or bool(re.search(r"(?i)tap to skip", code))
+    if not skips:
+        warns.append("no win skip found")
+    elif not re.search(r"\bGRACE(?:_MS)?\s*=\s*(?:1200|1\.2)\b", code):   # GRACE = 1.2 (seconds) counts too
+        if re.search(r"(?i)(grace|skip)[^\n]{0,80}\b1200\b|\b1200\b[^\n]{0,80}(grace|skip)|now\(\)[^\n]{0,40}<\s*1200\b", code):
+            warns.append("1.2 s grace not written as GRACE = 1200")
+        else:
+            warns.append("win skip without the 1.2 s grace")
+    if skips and not re.search(r"(?i)tap to skip", code):
+        warns.append('no "Tap to skip" chip')
+    lines = code.split("\n")
+    handlers = []
+    for i, ln in enumerate(lines):
+        m = ON_TAP.search(ln)
+        who = ln[:m.start()] if m else ""
+        if m and HELPISH.search(who) and not OPENER.search(who):
+            one = ln.rstrip().endswith((");", ")", "};")) and ln.count("(") <= ln.count(")")
+            handlers.append(ln if one else "\n".join(lines[i:i + 4]))
+    closers = [h for h in handlers if CLOSES.search(h)]
+    if any(TARGET.search(h) for h in closers):
+        warns.append("How to play may close only outside the card (an e.target check)")
+    elif not closers and not GENERIC.search(code):
+        warns.append("no tap-anywhere How to play close found")
+    return [], warns
+
+
+def run(only=None, quiet=False):
+    return report("check_wins", [(f, *check(f)) for f in game_folders() if not only or f in only], quiet)
+
+
+if __name__ == "__main__":
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    run(set(args[0].split(",")) if args else None, "--quiet" in sys.argv)
+    sys.exit(0)   # a WARN list, never a failure

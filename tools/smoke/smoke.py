@@ -8,6 +8,9 @@
     python tools/smoke/smoke.py --covers         only the cover check (no browser): every game in games.js has its
                                                  covers.html recipe, theme, card colour, cover and share picture
                                                  (it also runs by itself whenever the arcade is tested)
+    python tools/smoke/smoke.py --drift          only the drift checks (no browser): tools/check_house.py,
+                                                 check_versions.py, check_launch.py and check_wins.py
+                                                 (they also run by themselves on every run, as a report section)
 
 It uses ONE headless browser for the whole run and one small local web server, and stops both when it ends.
 Standard library only, plus Pillow for --save-baseline and --compare.
@@ -401,6 +404,11 @@ def write_report(outdir, meta, results, games, hooks, found):
     for g in todo:
         p, gl = found.get(g["path"], ([], []))
         L.append(f"| {g['name']} | {g['path']} | {', '.join('?' + x for x in p) or 'none'} | {', '.join(gl) or 'none'} |")
+    if meta.get("drift"):
+        L += ["", "## Drift checks (static, no browser)", "",
+              "The four read-only checks in `tools/` (docs/playbooks/DRIFT.md). They report; they never fail the run.", ""]
+        for title, body in meta["drift"]:
+            L += [f"### {title}", "", "```", body.rstrip(), "```", ""]
     L.append("")
     with open(os.path.join(outdir, "report.md"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(L))
@@ -558,9 +566,14 @@ def main():
     ap.add_argument("--compare", nargs="?", const="", metavar="RUN", help="diff a run (default: the newest) against the baseline")
     ap.add_argument("--threshold", type=float, default=2.0, help="percent of pixels that may change (default 2)")
     ap.add_argument("--covers", action="store_true", help="only the cover check: arcade/tools/covers/check_covers.py (no browser)")
+    ap.add_argument("--drift", action="store_true", help="only the four drift checks in tools/ (no browser); add --only to narrow")
     a = ap.parse_args()
     if a.covers:
         sys.exit(cover_check())
+    if a.drift:
+        for title, body in drift_checks(set(a.only.split(",")) if a.only else None):
+            print(f"== {title}\n{body}")
+        sys.exit(0)
 
     if a.compare is not None and not a.save_baseline and not a.only and not a.ref:
         run = os.path.join(HERE, "out", a.compare) if a.compare else newest_run()
@@ -650,6 +663,7 @@ def main():
     if any(g["path"] == "arcade" for g in games) and not (a.live or a.ref or a.self_test):
         covers_bad = cover_check()   # a static check, before the browser starts
         if covers_bad: notes.append("COVER CHECK FAILED: see arcade/tools/covers/check_covers.py")
+    drift = [] if (a.live or a.ref or a.self_test) else drift_checks({g["path"] for g in games} if a.only else None)
 
     srv = None if a.live else start_server(roots, cfg["port"])
     base = a.live.rstrip("/") if a.live else f"http://127.0.0.1:{srv.server_address[1]}"
@@ -701,7 +715,10 @@ def main():
         for e in EXPECT: print("  ", "caught" if e not in missed else "MISSED", "-", e)
         print("SELF-TEST", "FAILED: the robot missed something" if missed else "PASSED: the robot caught every planted problem")
         sys.exit(1 if missed else 0)
+    meta["drift"] = drift
     write_report(outdir, meta, results, games, hooks, found)
+    for title, body in drift:
+        print(body.strip().splitlines()[-1])   # the count line of each drift check
     print(f"done in {meta['minutes']} min: {sum(r['ok'] for r in results)}/{len(results)} passed -> {os.path.relpath(outdir, REPO)}")
     if a.save_baseline:
         save_baseline(outdir)
@@ -719,6 +736,25 @@ def cover_check():
     sys.path.insert(0, path)
     import check_covers
     return check_covers.check()
+
+
+def drift_checks(only=None):
+    """The drift checks (tools/check_*.py), run in this process with no browser: [(title, printed text)]."""
+    import contextlib
+    tools = os.path.join(REPO, "tools")
+    if not os.path.exists(os.path.join(tools, "drift_lib.py")): return []
+    sys.path.insert(0, tools)
+    out = []
+    for name, kw in (("check_house", {}), ("check_versions", {}), ("check_launch", {}), ("check_wins", {})):
+        buf = io.StringIO()
+        try:
+            mod = __import__(name)
+            with contextlib.redirect_stdout(buf):
+                mod.run(only, **kw)
+        except Exception as e:   # a broken check is a note, never a stopped smoke run
+            buf.write(f"{name} could not run: {e}\n")
+        out.append((name, buf.getvalue()))
+    return out
 
 
 if __name__ == "__main__":
