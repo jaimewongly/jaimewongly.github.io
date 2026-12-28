@@ -24,7 +24,7 @@
     L(TL(), { id: "w1", ch: 1, name: "First Bell", fixed: [SL], bells: [{ x: 80, y: 330 }], tray: { ramp: 1 },
       sol: [["ramp", 4, 3, 3]], tip: "Drag the ramp onto the board, then press Go." }),
     L(TL(), { id: "w2", ch: 1, name: "Two Bells", fixed: [SL, { k: "peg", x: 240, y: 300 }], bells: [{ x: 254, y: 199 }, { x: 146, y: 362 }], tray: { ramp: 2 },
-      sol: [["ramp", 4, 3, 0], ["ramp", 6, 3, 2]], tip: "Tap a piece, then turn it with the arrows." }),
+      sol: [["ramp", 4, 3, 0], ["ramp", 6, 3, 2]], tip: "Tap a piece, then turn it with the arrows. The green pin is a bumper the marble bounces off." }),
     L(DROP(166), { id: "w3", ch: 1, name: "Pegs and a Funnel", fixed: [{ k: "peg", x: 168, y: 110 }, { k: "peg", x: 136, y: 150 }, { k: "peg", x: 196, y: 152 }, { k: "peg", x: 166, y: 196 }],
       bells: [{ x: 140, y: 366 }], tray: { funnel: 1 }, sol: [["funnel", 3, 4, 0]], tip: "A funnel catches the marble and drops it straight down." }),
     L(DROP(60), { id: "w4", ch: 1, name: "Round the Bend", fixed: [{ k: "shelf", x1: 150, y1: 300, x2: 320, y2: 300 }], bells: [{ x: 270, y: 260 }], tray: { chute: 1 },

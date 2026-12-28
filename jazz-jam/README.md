@@ -9,7 +9,18 @@ still plays, just softer, and the song never stops. No streaks, no combo counter
   in their navy and gold band clothes). Under it, a close-up of Lion's double bass: the ebony fingerboard, four cream
   strings (E, A, D, G; each with its colour: green, blue, pink, yellow), a ring per string at the pluck line, and his
   paw, which moves to the string he plays. The stage's players sway with the beat; the lead's spotlight warms up while
-  their line plays; the five groove lamps and the spotlight cones warm with good timing.
+  their line plays.
+- **The groove** (levels 0 to 4, four lamps in the HUD; good timing fills the next lamp, a full lamp is a level, about
+  six or seven seconds of good playing each; a miss drains the lamp and an empty lamp drops ONE level, at most one
+  every 1.5 s). The stage: 0 dim and still; 1 the lights come up and the band sways; 2 the spotlights swing, the band
+  bounces on the beat and the audience pops up at the front; 3 coloured beams, Pepper's cymbal shines, the audience
+  claps, the strings take their colours, halo rings, bulbs down the sides of the bass; 4 everything full, the horns
+  lift, the marquee bulbs chase. Each level-up: a "Groove N!" plate, a crash on the next beat, a medium haptic (heavy
+  at 4). The music: the piano, horns and drums play out more, the band's lowpass opens (2.4 kHz at 0 to 14 kHz at
+  4), and layers join on the beat (songs.js grooveLayers; each event's g is the level it needs): 2 hi-hat and a soft
+  ride and the piano's pushes; 3 claps (snaps in a ballad, a clave in a bossa) and horn backing notes; 4 crashes,
+  horn shout hits and piano runs. Nothing goes over the notes. `JAZZ.groove(n, true)` pins a level for pictures;
+  `JJ_MUSIC.render(plan, { from, beats, level })` draws a stretch offline for listening checks.
 - **Songs** (`js/songs.js`): twelve, composed in code from chord charts (walking bass, two-feel, bossa, waltz in three,
   ballad holds, piano comping, brushes or ride, a sax or trumpet head from each song's own two motifs, and solo
   choruses). Every song is the same each time (seeded). 70 to 92 seconds each. Songs 1 to 3 are open; each one played
@@ -32,5 +43,6 @@ still plays, just softer, and the song never stops. No streaks, no combo counter
   take and the end of the card success, the curtain call's last chord heavy then medium.
 - **Saves:** `jazz-jam-v1` in localStorage (diff, best, perfect, played, help, offset, sound). A damaged save is ignored.
 - **Keys:** D F J K (or 1 to 4, or the arrow keys) for the strings; Space or Escape pauses.
+- **Cover:** `tools/tile.html` (serve the repo, open at 480 x 480) with `tools/tile-board.png`; Lion in his band clothes.
 - **Test hooks:** `JAZZ.demoWin(id, stars, perfect)` jumps to a song's curtain call; `JAZZ.autoplay(id, skill)` plays a
   song with a robot finger; `JAZZ.seek(seconds)`.

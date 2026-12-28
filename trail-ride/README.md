@@ -12,7 +12,8 @@ no daily and no streaks. In the Book Nook with the other word games.
   no barns, no bees or creepy-crawlies, nothing gloomy). Any word in the much bigger valid list (Sunny Stacks' common
   and rare tiers) is accepted as a step.
 - **Play:** tap a letter on the active ledge, then a key. A real word is taken at once and the pony clip-clops up to
-  it; a wrong one gets a soft shake and a wooden tok. Hint shows which letter to change next; Undo walks back down.
+  it; a wrong one gets a soft shake and a wooden tok. Hint shows which letter to change next; Undo walks back down a step; Restart (after a soft ask) puts the
+  pony back at the ranch on the same trail, steps and hints cleared, stats untouched.
   Keyboard: arrows or 1 to 5 pick a letter, letters type, Backspace undoes, `?` hints.
 - **The pony** is a placeholder name in the code only (`TrailArt.PONY_NAME`): Jaime is choosing his name.
   `tools/frames.html` shows every pose big, for checking him.

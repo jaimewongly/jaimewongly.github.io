@@ -113,7 +113,17 @@ window.MR_ART = (() => {
     return `<path d="M${f1(x1 + nx)} ${f1(y1 + ny)}L${f1(x2 + nx)} ${f1(y2 + ny)}A${w / 2} ${w / 2} 0 0 0 ${f1(x2 - nx)} ${f1(y2 - ny)}L${f1(x1 - nx)} ${f1(y1 - ny)}A${w / 2} ${w / 2} 0 0 0 ${f1(x1 + nx)} ${f1(y1 + ny)}Z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
   }
   function fixed(f) {
-    if (f.k === "peg") return `<g><circle cx="${f.x}" cy="${f.y}" r="7.5" fill="#e0b450" stroke="${O}" stroke-width="2.2"/><circle cx="${f.x}" cy="${f.y}" r="3.4" fill="${WOOD}" stroke="${O}" stroke-width="1.6"/><circle cx="${f.x - 3}" cy="${f.y - 3.4}" r="1.5" fill="#fff4cf"/></g>`;
+    if (f.k === "peg") {
+      // a bumper pin: a little wood plate screwed to the wall, a green rubber ring the marble bounces off
+      // (ring edge = the collision radius in physics.js, 7) and a brass pin cap in the middle
+      const x = f.x, y = f.y;
+      return `<g class="peg">` +
+        `<rect x="${x - 7.5}" y="${y - 7.5}" width="15" height="15" rx="3" transform="rotate(45 ${x} ${y})" fill="#8a5a3a" stroke="${O}" stroke-width="1.8"/>` +
+        `<circle cx="${x}" cy="${y - 8.6}" r="1.3" fill="#e0b450"/><circle cx="${x}" cy="${y + 8.6}" r="1.3" fill="#e0b450"/>` +
+        `<g class="peg-bump"><circle cx="${x}" cy="${y}" r="7" fill="#7cae6e" stroke="${O}" stroke-width="2"/>` +
+        `<path d="M${x - 4.6} ${y - 2.2}A5 5 0 0 1 ${x - 1.4} ${y - 4.8}" fill="none" stroke="#b9dcae" stroke-width="1.5" stroke-linecap="round"/>` +
+        `<circle cx="${x}" cy="${y}" r="3.3" fill="#e0b450" stroke="${O}" stroke-width="1.5"/><circle cx="${x - 1.1}" cy="${y - 1.2}" r="1" fill="#fff4cf"/></g></g>`;
+    }
     // the wall-side end gets a little bracket when it touches the board's edge
     const dx = f.x2 - f.x1, dy = f.y2 - f.y1, len = Math.hypot(dx, dy) || 1, n = Math.max(1, Math.floor(len / 46));
     let s = plank(f.x1, f.y1, f.x2, f.y2, 11, "#8a5a3a");

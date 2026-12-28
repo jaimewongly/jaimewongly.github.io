@@ -10,6 +10,9 @@
   <meta property="og:title" content="Jazz Jam">
   <meta property="og:description" content="Play Lion's double bass with the house band: tap the notes as they slide down the strings, from slow walks to swing, bossa and a waltz.">
   <meta property="og:url" content="https://jaimewongly.github.io/jazz-jam/">
+  <meta property="og:image" content="https://jaimewongly.github.io/jazz-jam/og-image.jpg?v=20261228paw">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%2326305c' stroke='%237a4e32' stroke-width='2'/%3E%3Cpath d='M16,27 C22,27 25,24 25,20 C25,16 22,15 22,13 C22,11 23,10 23,8 C23,5 20,4 16,4 C12,4 9,5 9,8 C9,10 10,11 10,13 C10,15 7,16 7,20 C7,24 10,27 16,27 Z' fill='%23c98548' stroke='%237a4e32' stroke-width='1.8'/%3E%3Cpath d='M15,13 V1 M17,13 V1' stroke='%23fff1dc' stroke-width='1.2'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,7 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
-  <link rel="stylesheet" href="css/style.css?v=20261228a">
+  <link rel="stylesheet" href="css/style.css?v=20261228g">
 </head>
 <body data-view="menu">
   <header class="hf">
@@ -33,7 +36,7 @@
 
   <div class="main">
     <!-- the Jazz Lounge stage, over both views -->
-    <div class="stage-wrap"><div class="stage" id="stage" aria-hidden="true"></div></div>
+    <div class="stage-wrap"><div class="stage" id="stage" aria-hidden="true"></div><p class="skip-note" id="skipNote" hidden>Tap to skip</p></div>
 
     <!-- the set list -->
     <main id="menu" class="screen">
@@ -50,13 +53,12 @@
     <main id="play" class="screen" hidden>
       <div class="hud">
         <div class="prog"><span class="prog-name" id="songName"></span><span class="prog-bar"><span class="prog-fill" id="progFill"></span></span></div>
-        <span class="groove" id="groove" data-n="2" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="groove" id="groove" data-n="0" aria-hidden="true"><svg class="gnote" viewBox="0 0 16 20"><path d="M10,15 V2 C13,3 15,5 15,8" fill="none" stroke="#ffe08a" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="6.4" cy="15.4" rx="4.6" ry="3.6" transform="rotate(-20 6.4 15.4)" fill="#ffe08a" stroke="#7a4e32" stroke-width="1.6"/></svg><i></i><i></i><i></i><i></i></span>
         <button class="round" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.2" y="5" width="4" height="14" rx="1.6" fill="#7a4e32"/><rect x="13.8" y="5" width="4" height="14" rx="1.6" fill="#7a4e32"/></svg></button>
       </div>
       <div class="neck-wrap">
         <canvas id="neck" aria-label="Lion's double bass. Tap a string as its note reaches the ring. Keys D, F, J and K."></canvas>
         <p class="tuning" id="tuning" hidden>The band is tuning up...</p>
-        <p class="skip-note" id="skipNote" hidden>Tap to skip</p>
       </div>
       <p class="hint-line" id="hintLine"></p>
       <div class="card" id="card" hidden>
@@ -87,6 +89,7 @@
         <li>Lion plays the <b>double bass</b> with the house band. The notes slide down his four strings.</li>
         <li><b>Tap the string</b> as its note reaches the ring. A note with a ribbon is a long one: <b>hold</b> until the ribbon ends.</li>
         <li>A missed note still plays, just softer. Nothing ever stops the song.</li>
+        <li>Good timing builds the <b>groove</b>: the stage lights up, the room joins in and the band plays fuller. A miss only takes it down a little.</li>
         <li>Each song gives <b>one to three stars</b> for timing. Play every note and hold every hold for a <b>Perfect take</b>: a gold record on the song.</li>
         <li><b>Easy</b> plays the strong beats, and any string counts. <b>Hard</b> plays every note on its own string.</li>
         <li>On a keyboard: D, F, J and K are the four strings. Space pauses.</li>
@@ -137,9 +140,9 @@
 
   <script src="../house/js/house-kit.js?v=20261227care"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
-  <script src="js/songs.js?v=20261228a"></script>
-  <script src="js/music.js?v=20261228a"></script>
-  <script src="js/game.js?v=20261228a"></script>
+  <script src="js/songs.js?v=20261228g"></script>
+  <script src="js/music.js?v=20261228g"></script>
+  <script src="js/game.js?v=20261228paw"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
