@@ -25,7 +25,7 @@ window.BADLANDS = (() => {
     CANVAS = "#f3ead8", CANVASD = "#ddd0b4", WOOD = "#c99560", WOODD = "#9c6c42", WOODL = "#e0b47a", GOLD = "#ffd45e", GOLDM = "#f6b93f", GOLDD = "#e39a2e",
     YEL = "#f6c94e", YELD = "#d9a630", PLASTER = "#f4f0e6", PLASTERD = "#ddd6c6", RED = "#e8735a", TEAL = "#7cc9c0", PAINT = "#fffaf3";
   const HOO = ["#efc28d", "#e3a473", "#f7dcb6", "#8f6a52"];   // Hoodoo Digs' own hoodoo colours
-  const HEAD = (() => { try { return new URLSearchParams(location.search).get("hbhead") || "D"; } catch (e) { return "D"; } })();   // review options for the head
+  const HEAD = "D";   // (the old bone-road head code below still reads this; it is no longer drawn)
   const lerp = (a, b, p) => a + (b - a) * p;
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const mod = (v, m) => ((v % m) + m) % m;
@@ -1031,7 +1031,7 @@ window.BADLANDS = (() => {
 
   // ---------- baking ----------
   const WW = { hbsage0: 520, hbsage1: 640, hbsage2: 440, hbgrass0: 340, hbgrass1: 340, hbrock0: 420, hbrock1: 420, hbcot0: 2200, hbcot1: 2450, hbcot2: 1950,
-    hbjaws: 6400, hbvert0: 3900, hbvert1: 4400, hbbrib0: 5500, hbtailx: 5600, hbclaws: 3300, hbplate0: 2200, hbplate1: 2100, hbtent0: 1700, hbtent1: 1900, hbsieve: 760, hbgrid: 1300, hbbarrow: 640, hbsign: 900, hbjsign: 640, hbgantry: 3600,
+    hbbigskull: 8000, hbvert0: 3900, hbvert1: 4400, hbbrib0: 5500, hbtailx: 5600, hbclaws: 3300, hbplate0: 2200, hbplate1: 2100, hbtent0: 1700, hbtent1: 1900, hbsieve: 760, hbgrid: 1300, hbbarrow: 640, hbsign: 900, hbjsign: 640, hbgantry: 3600,
     hbcliff0: 1500, hbcliff1: 1500, hbammo: 1500, hbinset: 1000, hbhoo0: 560, hbhoo1: 520, hbhoo2: 620, hbhoo3: 500, hbhooc0: 1500, hbhooc1: 1500,
     hbtrike: 1900, hbplates: 1900, hbdug0: 1100, hbdug1: 1100, hbflag: 200, hbjacket: 1200, hbcrane: 2600, hbstatue: 2300, hbbrachio: 24000,
     hbleg: 900, hbrib: 2400, hbchev: 360, hbcerv: 380, hbhip: 900, hbscap: 760, hbjaw: 1500, hbbrow: 600, hbcrest: 2600, hbhill0: 9000, hbhill1: 10000, hbhill2: 8000, hbbone0: 700, hbbone1: 700, hbbone2: 640, hbspine: 300, hbhead: 3900, hbhead1: 3900, hbheadside: 3900, hbnarch: 900,
@@ -1072,68 +1072,7 @@ window.BADLANDS = (() => {
       foot(g, 1190, H - 6, 120, 7);
     }, 1);
   }
-  // ---------- round 4 (Jaime 2026-12-27: "lets go inside the skeleton", "the skull looks extremely goofy") ----------
-  // THE SKULL GATEWAY: a fossil Brachiosaurus skull in profile, facing left, its mouth gaping: the upper skull tipped up
-  // on its jaw hinge (at the back, on the right, the skull's back resting on a banded rock), the long low snout reaching
-  // out over the road, the domed nasal crest arching high above, the little eye socket set back and up behind it, the
-  // see-through openings of a real skull (nostril, antorbital, temporal), spoon-shaped peg teeth along the jaw edge, the
-  // lower jaw sunk in the clay, its chin and teeth showing either side of the road. Weathered bone with cracks and chips.
-  function skullGate(tilt) {
-    const W = 2000, H = 1360, GY = H - 20, HX = 1690, HY = H - 220;
-    return bake(W, H, (g) => {
-      g.lineJoin = "round"; g.lineCap = "round";
-      const c = Math.cos(tilt), s = Math.sin(tilt), P = (x, y) => [HX + x * c - y * s, HY + x * s + y * c];
-      const M = (x, y) => g.moveTo(...P(x, y)), L = (x, y) => g.lineTo(...P(x, y)), Q = (a, b, x, y) => g.quadraticCurveTo(...P(a, b), ...P(x, y)), B = (a, b, cc, d, x, y) => g.bezierCurveTo(...P(a, b), ...P(cc, d), ...P(x, y));
-      const sil = () => { g.beginPath(); M(-1200, -40); B(-1215, -150, -1160, -230, -1060, -250); B(-960, -265, -880, -300, -820, -360);
-        B(-780, -560, -760, -900, -560, -930); B(-380, -950, -300, -760, -330, -560); Q(-320, -480, -260, -460);
-        B(-150, -440, -20, -420, 80, -380); B(170, -330, 200, -220, 190, -150); B(180, -60, 130, -10, 60, 40); Q(-40, 60, -160, 20); B(-450, 10, -800, 0, -1120, 10); Q(-1195, 10, -1200, -40); g.closePath(); };
-      // the upper skull: bone, its lower half a shade darker, sutures, cracks, chips out of its edge
-      sil(); fs(g, BONE, 0);
-      g.save(); sil(); g.clip();
-      g.beginPath(); M(-1220, -110); B(-1000, -150, -700, -190, -380, -230); B(-200, -250, 0, -240, 220, -200); L(220, 100); L(-1220, 100); g.closePath(); g.fillStyle = BONE2; g.fill();
-      g.beginPath(); M(-830, -380); B(-780, -560, -720, -760, -580, -800); B(-450, -820, -380, -680, -380, -520); g.strokeStyle = BONED; g.lineWidth = 7; g.stroke();   // the crest's suture
-      g.beginPath(); M(-330, -470); Q(-300, -300, -380, -120); g.stroke();
-      g.beginPath(); M(-1100, -70); Q(-900, -110, -700, -110); g.stroke();
-      g.strokeStyle = BONED; g.lineWidth = 6;   // weathering: cracks
-      for (const cr of [[[-1000, -240], [-970, -190], [-990, -150], [-950, -110]], [[-560, -920], [-540, -860], [-570, -810]], [[-60, -380], [-40, -330], [-70, -300], [-50, -260]], [[120, -320], [90, -270], [110, -240]]]) {
-        g.beginPath(); M(...cr[0]); for (let k = 1; k < cr.length; k++) L(...cr[k]); g.stroke(); }
-      g.restore();
-      // the openings of the skull, see-through: the big nostril high on the front of the crest, the antorbital opening,
-      // the little eye socket set back and up, the temporal openings behind it
-      const holes = () => { g.beginPath();
-        g.ellipse(...P(-640, -700), 74, 120, tilt - 0.5, 0, Math.PI * 2);   // the big nostril, high on the front of the crest
-        g.moveTo(...P(-330, -420)); g.ellipse(...P(-390, -420), 58, 64, tilt, 0, Math.PI * 2);   // the eye socket, set back under the crest
-        g.moveTo(...P(-560, -300)); g.ellipse(...P(-620, -300), 60, 30, tilt - 0.15, 0, Math.PI * 2); };   // the little antorbital opening
-      g.save(); g.globalCompositeOperation = "destination-out"; holes(); g.fill(); g.restore();
-      holes(); g.strokeStyle = BONED; g.lineWidth = 16; g.stroke(); holes(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
-      sil(); g.strokeStyle = O; g.lineWidth = 10; g.stroke();
-      // the spoon-shaped peg teeth along the edge of his upper jaw (a gap or two where one fell out)
-      for (let k = 0; k < 9; k++) { if (k === 4) continue;
-        const x = -1130 + k * 92, y = 8, len = 86 - k * 3;
-        g.save(); g.translate(...P(x, y)); g.rotate(tilt);
-        g.beginPath(); g.moveTo(-17, -6); g.bezierCurveTo(-19, len * 0.45, -20, len * 0.8, -12, len * 0.96); g.quadraticCurveTo(0, len + 10, 12, len * 0.96); g.bezierCurveTo(20, len * 0.8, 19, len * 0.45, 17, -6); g.closePath(); fs(g, PAINT, 7);
-        g.beginPath(); g.moveTo(0, len * 0.5); g.lineTo(0, len * 0.86); g.strokeStyle = BONE2; g.lineWidth = 5; g.stroke(); g.restore(); }
-      // behind: the clay his skull lies half-buried in (drawn in behind the bone, so its holes still look through to the sky)
-      const mound = () => { g.beginPath(); g.moveTo(1440, GY); g.bezierCurveTo(1480, GY - 180, 1640, GY - 300, 1800, GY - 300); g.bezierCurveTo(1930, GY - 300, 1985, GY - 160, 1985, GY); g.closePath(); };
-      g.save(); g.globalCompositeOperation = "destination-over"; mound(); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); mound(); g.fillStyle = CLAY2; g.fill(); g.restore();
-      // his lower jaw: a chunky bone hinged at the back of his skull, dropped open, its back end going down into the clay
-      // beside the road on the right; its front end, the chin, curving up out of the clay on the left (the middle lies
-      // buried under the road). Peg teeth stand along both
-      g.beginPath(); g.moveTo(HX + 110, HY - 40); g.bezierCurveTo(HX + 130, HY + 80, HX + 40, GY - 90, HX - 10, GY - 30); g.lineTo(HX - 230, GY + 4); g.lineTo(HX - 230, GY - 70); g.bezierCurveTo(HX - 120, GY - 110, HX - 60, HY + 70, HX - 30, HY - 10); g.closePath(); fs(g, BONE, 10);
-      g.beginPath(); g.moveTo(HX + 40, HY + 40); g.bezierCurveTo(HX + 40, HY + 120, HX - 40, GY - 70, HX - 210, GY - 30); g.strokeStyle = BONE2; g.lineWidth = 12; g.stroke();
-      for (let k = 0; k < 3; k++) { const x = HX - 200 + k * 62, y = GY - 76 - k * 16, len = 50;
-        g.beginPath(); g.moveTo(x - 16, y + 8); g.bezierCurveTo(x - 18, y - len * 0.45, x - 19, y - len * 0.8, x - 11, y - len * 0.96); g.quadraticCurveTo(x, y - len - 10, x + 11, y - len * 0.96); g.bezierCurveTo(x + 19, y - len * 0.8, x + 18, y - len * 0.45, x + 16, y + 8); g.closePath(); fs(g, PAINT, 6); }
-      g.beginPath(); g.ellipse(HX + 60, HY - 30, 74, 56, 0, 0, Math.PI * 2); fs(g, BONE2, 9);   // the jaw joint, a big knob
-      g.beginPath(); g.moveTo(560, GY + 4); g.lineTo(560, GY - 60); g.bezierCurveTo(400, GY - 70, 250, GY - 110, 220, GY - 190); g.bezierCurveTo(150, GY - 170, 110, GY - 60, 150, GY + 4); g.closePath(); fs(g, BONE, 10);   // the chin
-      g.beginPath(); g.moveTo(190, GY - 40); g.quadraticCurveTo(300, GY - 60, 540, GY - 30); g.strokeStyle = BONE2; g.lineWidth = 10; g.stroke();
-      for (let k = 0; k < 4; k++) { const x = 250 + k * 72, y = GY - 120 + k * 16, len = 54 - k * 3;
-        g.beginPath(); g.moveTo(x - 16, y + 8); g.bezierCurveTo(x - 18, y - len * 0.45, x - 19, y - len * 0.8, x - 11, y - len * 0.96); g.quadraticCurveTo(x, y - len - 10, x + 11, y - len * 0.96); g.bezierCurveTo(x + 19, y - len * 0.8, x + 18, y - len * 0.45, x + 16, y + 8); g.closePath(); fs(g, PAINT, 6); }
-      for (const [x, rx] of [[560, 70], [HX - 230, 80]]) { g.beginPath(); g.ellipse(x, GY + 4, rx, 40, 0, Math.PI, 0); g.closePath(); fs(g, CLAY2, 7); }
-      // clay heaped where the bone goes into the ground, and loose stones
-      for (const [x, rx] of [[1950, 40]]) { g.beginPath(); g.ellipse(x, GY + 4, rx, 46, 0, Math.PI, 0); g.closePath(); fs(g, CLAY2, 7); }
-      for (const [x, r] of [[540, 18], [1530, 22], [1600, 12]]) { g.beginPath(); g.ellipse(x, GY - r * 0.4, r * 1.4, r, 0, 0, Math.PI * 2); fs(g, GREY, 5); }
-    }, 1);
-  }
+  // ---------- round 4 (Jaime 2026-12-27: "lets go inside the skeleton") ----------
   // THE NECK TUNNEL: you drive at ground level through his neck, through one great vertebra after another: each one an
   // arch (you pass through its neural canal), the tall neural spine on top, the side processes out to either side with
   // the long cervical ribs from them down into the clay, the hollows (pleurocoels) in its sides; feet sunk in clay
@@ -1235,65 +1174,65 @@ window.BADLANDS = (() => {
       for (let i = 0; i < 9; i++) { const x = bx - 70 + i * 17 + rnd() * 6, h = 18 + rnd() * 20; g.beginPath(); g.moveTo(x - 4, H - 6); g.quadraticCurveTo(x, H - 6 - h * 0.6, x + (rnd() - 0.5) * 12, H - 6 - h); g.quadraticCurveTo(x + 3, H - 6 - h * 0.5, x + 4, H - 6); g.closePath(); fs(g, "#cfc488", 3); }
     });
   }
-  // SKULL OPTIONS (Jaime 2026-12-28: "where's the eyes? ... non-distinct"): head-on gateways, ?hbhead=A/B/C picks one to
-  // look at (only that one is baked). A: a classic front-facing fossil face; B: three-quarter, its right side showing;
-  // C: chunkier, rounder, more cartoon-fossil. Each: a domed crest, two big dark eye sockets, cheekbones, the upper jaw's
-  // teeth over the road, the lower jaw down both sides of the mouth from its hinges into the clay (its chin under the road)
-  function skullFront(o) {
-    const W = 2000, H = 1300, cx = 1000, GY = H - 20, MT = o.mt, lw = o.lw;
-    const f = (sd) => (sd < 0 ? o.L : o.R), X = (sd, x) => cx + sd * f(sd) * x;
+  // THE BIG SKULL (Jaime 2026-12-28: "a big side view fossil beside the road with the huge, jagged, sharp teeth. Like,
+  // scary and awesome. Maybe even a ridiculously big skull"): a giant meat-eater's fossil skull in profile, facing the
+  // road, half-buried in a clay mound by the meadow: long snout, jaws gaping, huge jagged teeth top and bottom, the row
+  // of openings (nostril, antorbital, eye socket, the big one behind the eye), the lower jaw hinged at the back
+  function bigSkull() {
+    const W = 2000, H = 1100, GY = H - 16;
     return bake(W, H, (g) => {
       g.lineJoin = "round"; g.lineCap = "round";
-      const sil = () => { g.beginPath(); g.moveTo(X(-1, 700), GY);
-        g.bezierCurveTo(X(-1, 760), GY - 240, X(-1, 900), 760, X(-1, 870), 620); g.bezierCurveTo(X(-1, 840), 470, X(-1, 760), 380, X(-1, 660), 340);
-        g.bezierCurveTo(X(-1, 560), 140 + o.dome, X(-1, 260), 40, cx + o.dx, 40); g.bezierCurveTo(X(1, 260), 40, X(1, 560), 140 + o.dome, X(1, 660), 340);
-        g.bezierCurveTo(X(1, 760), 380, X(1, 840), 470, X(1, 870), 620); g.bezierCurveTo(X(1, 900), 760, X(1, 760), GY - 240, X(1, 700), GY); g.closePath(); };
-      const mouth = () => { g.beginPath(); g.moveTo(X(-1, 470), H + 10); g.lineTo(X(-1, 470), MT + 200); g.bezierCurveTo(X(-1, 470), MT + 40, X(-1, 260), MT, cx + o.dx * 0.3, MT);
-        g.bezierCurveTo(X(1, 260), MT, X(1, 470), MT + 40, X(1, 470), MT + 200); g.lineTo(X(1, 470), H + 10); g.closePath(); };
-      sil(); fs(g, BONE, 0);
-      g.save(); sil(); g.clip();
-      if (o.side) { g.beginPath(); g.moveTo(X(1, 380), 0); g.bezierCurveTo(X(1, 560), 300, X(1, 620), 520, X(1, 560), H); g.lineTo(W, H); g.lineTo(W, 0); g.closePath(); g.fillStyle = BONE2; g.fill(); }   // its side, turned a little towards you
-      for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(X(sd, 760), 700, 150, 120, 0, 0, Math.PI * 2); g.fillStyle = BONE2; g.fill(); }   // under the cheekbones
-      g.strokeStyle = BONED; g.lineWidth = 7;
-      g.beginPath(); g.moveTo(X(-1, 220), 150); g.quadraticCurveTo(cx + o.dx, 110, X(1, 220), 150); g.stroke();   // the crest's suture
-      for (const cr of [[[X(-1, 90), 70], [X(-1, 60), 130], [X(-1, 100), 180]], [[X(1, 700), 400], [X(1, 640), 450], [X(1, 680), 500]]]) { g.beginPath(); g.moveTo(...cr[0]); for (const p of cr.slice(1)) g.lineTo(...p); g.stroke(); }
+      const fang = (x, y, len, w, dir, lean) => { g.beginPath(); g.moveTo(x - w, y); g.quadraticCurveTo(x - w * 0.6 + lean * 0.3, y + dir * len * 0.6, x + lean, y + dir * len); g.quadraticCurveTo(x + w * 0.5 + lean * 0.4, y + dir * len * 0.55, x + w, y); g.closePath(); fs(g, PAINT, 7);
+        g.beginPath(); g.moveTo(x + w * 0.35, y + dir * len * 0.15); g.quadraticCurveTo(x + w * 0.3 + lean * 0.3, y + dir * len * 0.5, x + lean * 0.8, y + dir * len * 0.85); g.strokeStyle = "#e8dcc6"; g.lineWidth = 5; g.stroke(); };
+      // the lower jaw first (it hangs open below and behind the upper): from the hinge forward and down to its chin
+      const jaw = () => { g.beginPath(); g.moveTo(1790, 690); g.bezierCurveTo(1500, 760, 900, 850, 360, 930); g.quadraticCurveTo(250, 950, 260, 1010);
+        g.quadraticCurveTo(300, 1050, 420, 1040); g.bezierCurveTo(900, 1010, 1400, 960, 1820, 830); g.quadraticCurveTo(1880, 760, 1790, 690); g.closePath(); };
+      // its teeth, standing up along the top of the jaw (behind the jaw's own bone, so their roots hide in it)
+      // the dark inside of his gaping mouth, behind the teeth
+      g.beginPath(); g.moveTo(240, 520); g.bezierCurveTo(700, 560, 1300, 610, 1760, 690); g.bezierCurveTo(1300, 790, 800, 870, 380, 935); g.quadraticCurveTo(250, 760, 240, 520); g.closePath(); g.fillStyle = "#4a2e20"; g.fill();
+      const low = [[420, 922, 110, 36, 4], [540, 905, 200, 54, 26], [690, 883, 120, 40, -8], [820, 865, 175, 50, 20], [980, 843, 95, 34, 2], [1110, 825, 140, 44, 16], [1270, 802, 70, 30, 6]];
+      for (const [x, y, l, w, ln] of low) fang(x, y + 18, l, w, -1, ln);
+      jaw(); fs(g, BONE, 10);
+      g.save(); jaw(); g.clip(); g.beginPath(); g.moveTo(300, 1000); g.bezierCurveTo(900, 975, 1400, 920, 1860, 790); g.lineTo(1900, 1100); g.lineTo(200, 1100); g.closePath(); g.fillStyle = BONE2; g.fill(); g.restore();
+      g.save(); g.globalCompositeOperation = "destination-out"; g.beginPath(); g.ellipse(1400, 840, 130, 36, -0.18, 0, Math.PI * 2); g.fill(); g.restore();   // the opening in his lower jaw
+      g.beginPath(); g.ellipse(1400, 840, 130, 36, -0.18, 0, Math.PI * 2); g.fillStyle = "#4a2e20"; g.fill(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      jaw(); g.strokeStyle = O; g.lineWidth = 14; g.stroke();
+      g.strokeStyle = BONED; g.lineWidth = 6; g.beginPath(); g.moveTo(700, 930); g.lineTo(740, 970); g.lineTo(720, 1000); g.stroke();
+      // the upper skull: snout tip on the left, rising to the brow and the skull roof, down the back to the hinge
+      const sk = () => { g.beginPath(); g.moveTo(170, 480); g.bezierCurveTo(170, 400, 230, 350, 320, 345); g.bezierCurveTo(600, 330, 900, 250, 1150, 205);
+        g.bezierCurveTo(1300, 180, 1450, 170, 1600, 190); g.bezierCurveTo(1760, 210, 1860, 300, 1880, 440); g.bezierCurveTo(1890, 560, 1860, 650, 1800, 700);
+        g.lineTo(1720, 690); g.bezierCurveTo(1500, 640, 1300, 620, 1100, 600); g.bezierCurveTo(800, 575, 500, 545, 250, 530); g.quadraticCurveTo(175, 525, 170, 480); g.closePath(); };
+      // the upper teeth, huge and jagged, hanging along the jaw
+      const up = [[290, 530, 120, 38, -6], [430, 540, 250, 60, -34], [590, 551, 140, 42, 4], [730, 561, 205, 54, -24], [880, 573, 110, 36, -2], [1010, 584, 230, 58, -30], [1170, 599, 120, 40, -10], [1320, 614, 150, 44, -16], [1450, 628, 70, 30, -4]];
+      for (const [x, y, l, w, ln] of up) fang(x, y - 18, l, w, 1, ln);
+      sk(); fs(g, BONE, 0);
+      g.save(); sk(); g.clip();
+      g.beginPath(); g.moveTo(160, 470); g.bezierCurveTo(600, 470, 1100, 500, 1500, 520); g.bezierCurveTo(1700, 530, 1850, 520, 1900, 500); g.lineTo(1900, 720); g.lineTo(160, 720); g.closePath(); g.fillStyle = BONE2; g.fill();   // the lower half a shade darker
+      g.strokeStyle = BONED; g.lineWidth = 7;   // sutures and cracks
+      g.beginPath(); g.moveTo(560, 350); g.quadraticCurveTo(640, 450, 600, 540); g.stroke();
+      g.beginPath(); g.moveTo(1080, 220); g.quadraticCurveTo(1060, 300, 1110, 360); g.stroke();
+      g.beginPath(); g.moveTo(1650, 200); g.lineTo(1620, 260); g.lineTo(1660, 300); g.lineTo(1630, 350); g.stroke();
+      g.beginPath(); g.moveTo(400, 360); g.lineTo(430, 410); g.lineTo(410, 450); g.stroke();
       g.restore();
-      // the lower jaw: down each side of the mouth from its hinge under the cheekbone into the clay, a dark gape line above
-      for (const sd of [-1, 1]) {
-        const ram = () => { g.beginPath(); g.moveTo(X(sd, 470), GY + 4); g.lineTo(X(sd, 470), MT + 240); g.quadraticCurveTo(X(sd, 560), MT + 160, X(sd, 700), MT + 150);
-          g.bezierCurveTo(X(sd, 790), MT + 260, X(sd, 760), GY - 200, X(sd, 700), GY + 4); g.closePath(); };
-        ram(); fs(g, BONE, lw); g.beginPath(); g.moveTo(X(sd, 520), GY - 30); g.quadraticCurveTo(X(sd, 560), MT + 300, X(sd, 650), MT + 200); g.strokeStyle = BONE2; g.lineWidth = 12; g.stroke();
-        g.beginPath(); g.ellipse(X(sd, 720), MT + 170, 54 * f(sd), 50, 0, 0, Math.PI * 2); fs(g, BONE2, lw * 0.8);   // its hinge
-        for (let k = 0; k < 3; k++) { const y = GY - 90 - k * 120, x = X(sd, 470); g.save(); g.translate(x, y); g.rotate(sd * 1.25); o.tooth(g, 52 * f(sd)); g.restore(); }   // its teeth, pointing in and up
-      }
-      // the open mouth, cut through (the neck tunnel shows beyond), a dark rim inside it for depth
-      g.save(); g.globalCompositeOperation = "destination-out"; mouth(); g.fill(); g.restore();
-      g.save(); mouth(); g.clip(); mouth(); g.strokeStyle = "#6e4a36"; g.lineWidth = 60; g.stroke();
-      if (o.side) { g.fillStyle = "#8a6248"; g.beginPath(); g.moveTo(X(1, 470), MT + 120); g.lineTo(X(1, 380), MT + 220); g.lineTo(X(1, 380), H); g.lineTo(X(1, 480), H); g.closePath(); g.fill(); }   // the inside of his far cheek
-      g.restore();
-      mouth(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
-      // the upper jaw's teeth, hanging along the top of the mouth over the road
-      for (let k = 0; k < o.nt; k++) { const q = (k + 0.5) / o.nt, a = Math.PI * (0.84 - q * 0.68), x = cx + o.dx * 0.3 + Math.cos(a) * (Math.cos(a) < 0 ? o.L : o.R) * 450, y = MT + 190 - Math.sin(a) * 186;
-        g.save(); g.translate(x, y); g.rotate(-a + Math.PI / 2 + Math.PI); o.tooth(g, (Math.cos(a) < 0 ? o.L : o.R) * o.ts); g.restore(); }
-      // his eye sockets: two big dark hollows looking at you, a bony rim round each, a heavy brow over it
-      for (const sd of [-1, 1]) { const [ex, ey, rx, ry] = sd < 0 ? o.eyeL : o.eyeR;
-        g.beginPath(); g.ellipse(ex, ey, rx + 26, ry + 24, 0, 0, Math.PI * 2); fs(g, BONE2, lw * 0.7);
-        g.beginPath(); g.ellipse(ex, ey, rx, ry, 0, 0, Math.PI * 2); fs(g, "#4a2e20", lw * 0.8);
-        if (o.glint) { g.beginPath(); g.ellipse(ex - rx * 0.3, ey - ry * 0.35, rx * 0.16, ry * 0.12, 0, 0, Math.PI * 2); g.fillStyle = "#6e4a36"; g.fill(); }
-        g.beginPath(); g.moveTo(ex - rx * 1.15, ey - ry * 0.7); g.quadraticCurveTo(ex, ey - ry * 1.75, ex + rx * 1.15, ey - ry * 0.7); g.strokeStyle = O; g.lineWidth = lw * 1.1; g.stroke(); }
-      // the nostrils: two small openings high on the dome
-      for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(cx + o.dx + sd * f(sd) * 120, 200, 34 * f(sd), 56, sd * 0.3, 0, Math.PI * 2); fs(g, "#6e4a36", lw * 0.6); }
-      sil(); g.strokeStyle = O; g.lineWidth = lw * 1.2; g.stroke();
-      for (const [x, rx] of [[X(-1, 590), 200], [X(1, 590), 200]]) { g.beginPath(); g.ellipse(x, GY + 6, rx, 44, 0, Math.PI, 0); g.closePath(); fs(g, CLAY2, 7); }   // clay heaped round its foot
+      // the openings, see-through: nostril at the snout tip, the big antorbital opening, the eye socket under its brow
+      // horn, the great opening behind the eye; a dark rim round each
+      const holes = () => { g.beginPath();
+        g.ellipse(300, 420, 60, 34, -0.2, 0, Math.PI * 2);
+        g.moveTo(1010, 380); g.bezierCurveTo(1010, 300, 880, 290, 780, 330); g.bezierCurveTo(660, 380, 640, 450, 720, 470); g.bezierCurveTo(820, 480, 1010, 460, 1010, 380);
+        g.moveTo(560, 430); g.ellipse(530, 430, 30, 22, -0.2, 0, Math.PI * 2);
+        g.moveTo(1320, 340); g.ellipse(1245, 345, 75, 110, 0.2, 0, Math.PI * 2);
+        g.moveTo(1640, 380); g.bezierCurveTo(1650, 290, 1560, 250, 1490, 280); g.bezierCurveTo(1420, 320, 1420, 440, 1480, 500); g.bezierCurveTo(1560, 560, 1640, 480, 1640, 380); };
+      holes(); g.fillStyle = "#4a2e20"; g.fill(); holes(); g.strokeStyle = BONED; g.lineWidth = 18; g.stroke(); holes(); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
+      g.beginPath(); g.moveTo(1120, 250); g.quadraticCurveTo(1200, 150, 1350, 215); g.quadraticCurveTo(1250, 205, 1150, 268); g.closePath(); fs(g, BONE2, 10);   // the heavy brow ridge over his eye
+      sk(); g.strokeStyle = O; g.lineWidth = 15; g.stroke();
+      // the jaw hinge: a big knob at the back where the jaws meet
+      g.beginPath(); g.ellipse(1790, 700, 70, 56, 0, 0, Math.PI * 2); fs(g, BONE2, 9); g.beginPath(); g.ellipse(1790, 700, 30, 22, 0, 0, Math.PI * 2); fs(g, BONED, 5);
+      // the clay mound he lies half-buried in, a few stones and a dig peg
+      g.beginPath(); g.moveTo(60, GY); g.bezierCurveTo(200, 1000, 500, 990, 900, 1000); g.bezierCurveTo(1300, 990, 1700, 900, 1990, 960); g.lineTo(1990, GY); g.closePath(); fs(g, CLAY2, 8);
+      g.beginPath(); g.moveTo(300, 1050); g.quadraticCurveTo(900, 1030, 1700, 980); g.strokeStyle = CLAYD; g.lineWidth = 8; g.stroke();
+      for (const [x, y, r] of [[240, 1040, 22], [1180, 1030, 16], [1540, 990, 20], [1880, 1000, 14]]) { g.beginPath(); g.ellipse(x, y, r * 1.4, r, 0, 0, Math.PI * 2); fs(g, GREY, 5); }
     }, 1);
   }
-  const peg = (g, s) => { g.beginPath(); g.moveTo(-18 * s / 50, 0); g.bezierCurveTo(-20 * s / 50, s * 0.9, -14 * s / 50, s * 1.5, 0, s * 1.6); g.bezierCurveTo(14 * s / 50, s * 1.5, 20 * s / 50, s * 0.9, 18 * s / 50, 0); g.closePath(); fs(g, PAINT, 7); };
-  const block = (g, s) => { rr(g, -s * 0.42, -4, s * 0.84, s * 1.2, s * 0.3); fs(g, PAINT, 9); };
-  const SKULLS = {
-    A: { L: 1, R: 1, dx: 0, mt: 760, dome: 0, lw: 10, nt: 9, ts: 50, tooth: peg, eyeL: [640, 520, 150, 130], eyeR: [1360, 520, 150, 130] },
-    B: { L: 0.8, R: 1.1, dx: -70, mt: 760, dome: 20, lw: 10, nt: 9, ts: 50, tooth: peg, side: true, eyeL: [740, 520, 112, 120], eyeR: [1330, 520, 162, 136] },
-    C: { L: 1.05, R: 1.05, dx: 0, mt: 780, dome: -60, lw: 15, nt: 7, ts: 62, tooth: block, glint: true, eyeL: [620, 500, 190, 168], eyeR: [1380, 500, 190, 168] },
-  };
   function bakeAll(SP, WORLD_W) {
     const M = A.mips;
     for (let v = 0; v < 3; v++) { SP["hbsage" + v] = M(sage(v)); SP["hbcot" + v] = M(cottonwood(v)); }
@@ -1303,7 +1242,7 @@ window.BADLANDS = (() => {
     for (let v = 0; v < 4; v++) SP["hbhoo" + v] = M(hoodoo(v, false));
     for (let v = 0; v < 2; v++) SP["hbhooc" + v] = M(hoodoo(v, true));
     SP.hbammo = M(inset("ammonite", true)); SP.hbinset = M(inset("fish")); SP.hbinset1 = M(inset("trilobite")); SP.hbinset2 = M(inset("wood"));
-    SP.hbtrike = M(trike()); SP.hbplates = M(plates()); SP.hbjaws = M(SKULLS[HEAD] ? skullFront(SKULLS[HEAD]) : skullGate(0.44)); SP.hbvert0 = M(vertArch(0)); SP.hbvert1 = M(vertArch(2)); SP.hbbrib0 = M(brachRib(0)); SP.hbtailx = M(tailCurl()); SP.hbclaws = M(clawArch()); SP.hbplate0 = M(plate1(0)); SP.hbplate1 = M(plate1(1));
+    SP.hbtrike = M(trike()); SP.hbplates = M(plates()); SP.hbbigskull = M(bigSkull()); SP.hbvert0 = M(vertArch(0)); SP.hbvert1 = M(vertArch(2)); SP.hbbrib0 = M(brachRib(0)); SP.hbtailx = M(tailCurl()); SP.hbclaws = M(clawArch()); SP.hbplate0 = M(plate1(0)); SP.hbplate1 = M(plate1(1));
     for (const s of ["trex", "stego", "trike", "para", "ankylo"]) SP["hbstatue_" + s] = M(statue(s));
     for (let v = 0; v < 3; v++) { SP["hbhill" + v] = M(hill(v)); SP["hbbone" + v] = M(buried(v)); }
     SP.hbrpelvis = M(rexPelvis()); for (let v = 0; v < 3; v++) SP["hbrrib" + v] = M(rexRib(v * 3)); SP.hbrspine = M(rexSpine());

@@ -5,7 +5,7 @@
 // The lap: out of the DIG CAMP (a gantry of two giant leg bones, canvas tents, sieve tables, string-grid dig squares),
 // an easy right down HOODOO ROW, along the RIVER FLATS (the river on your left, cottonwoods and sage), an S through
 // AMMONITE COULEE between banded cliffs (a giant ammonite and bones set in the cliff face), round BRACHIO BEND, then
-// THE JAWS (Jaime 2026-12-27): a fossil Brachiosaurus skull in profile, mouth gaping, and you drive in under his snout,
+// past THE BIG SKULL (Jaime 2026-12-28: a ridiculously big meat-eater fossil skull in profile by the road, huge jagged teeth),
 // then at ground level INSIDE him (round 4: "lets go inside the skeleton"): through his neck, one great vertebra arch
 // after another, through his deep barrel ribcage, and out under his tail, arched over the road and curled at the tip.
 // Then right round the SAGE HAIRPIN, through the FOSSIL FIELD (a
@@ -147,7 +147,7 @@
   // 5 BRACHIO BEND: the meadow, the Brachio himself standing ahead (the road you'll drive is his bones)
   S(at.meadow + 10, "hbjsign", -1.7); S(at.meadow + 10, "hbjsign", 1.7);
   // 6 THE JAWS: his skull head-on, lying on the ground, jaws wide open: the gateway (Jaime 2026-12-27)
-  S(at.head + 2, "hbjaws", 0, { wide: true, seg: at.head + 2 });
+  S(at.meadow + 26, "hbbigskull", 4.6, { seg: at.meadow + 26 });   // (round 5: no gateway; a ridiculously big meat-eater skull in profile by the road)
   // 7-9 INSIDE THE BRACHIOSAURUS (Jaime 2026-12-27: "lets go inside the skeleton"): his neck's vertebrae as arches over
   // the road one after another (bigger towards his shoulders), then his deep barrel ribs with his spine overhead, then out
   // under his tail, curled over the road. Sage, grass and cottonwoods out beyond the bones.
