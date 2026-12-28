@@ -67,10 +67,10 @@
   mark("stalk");    road(0, 50, 0, 0, 0);            // LEG 2 gate: through the root arch
   mark("spiral1");  spiral(30, 480, 30, 4.0, 8400, 4);   // THE GREAT SPIRAL: up and round the stalk, the patch shrinking below
   mark("leaf1");    road(0, 84, 0, 0, 0);            // out along a giant leaf (a platform: s.deck)
-  lin(6, 90);                                        //   its tip curls up a little...
+  lin(6, 120);                                       //   its tip curls up into a ramp...
   const LIP = segs.length - 1;                       //   ...and off it: the hop to the twin stalk's leaf
-  mark("gap");      for (let k = 0; k < 8; k++) add(0, lastY());   // the gap between the leaves (flat: the twin leaf is level)
-  mark("leaf2");    road(0, 70, 0, 0, 0);
+  mark("gap");      { const y0 = lastY(); for (let k = 1; k <= 10; k++) add(0, y0 - 150 * k / 10); }   // the gap between the leaves: you fly it and drop onto the twin leaf, a little lower
+  mark("leaf2");    road(0, 74, 0, 0, 0);   // (74: keeps the stalk kit after it on its every-6th-piece rhythm)
   mark("spiral2");  spiral(30, 440, 30, -4.0, 7600, 4);  // THE TWIN SPIRAL: the other way round
   mark("tendril");  road(40, 120, 40, 2.6, 6);       // along a tendril, still climbing
   road(40, 100, 40, -3.0, 4);
@@ -106,7 +106,8 @@
   range(at.pods + 170, at.pods + 320, (s) => { s.deck = true; s.wall = 1.15; s.pod = true; });
   range(at.spiral1, at.leaf1, (s) => { s.wall = 1.3; s.side = 1; });     // the stalk on the inside (right), the vine rail outside
   range(at.spiral2, at.tendril, (s) => { s.wall = 1.3; s.side = -1; });   // the twin stalk on the left
-  range(at.top, at.runout, (s) => { if (!s.pod) s.wall = s.zone === "curl" || s.zone === "roll" || s.zone === "rollEnd" ? 1.25 : 1.55; });   // the broad leaves up top (the coil: tighter)
+  range(at.top, at.runout, (s) => { if (!s.pod) s.wall = s.zone === "curl" || s.zone === "roll" || s.zone === "rollEnd" ? 1.25 : 1.55; });
+  range(at.finish + 20 - 26, N, (s) => { s.wall = 1.3; });   // inside the top blossom: its petals' feet either side   // the broad leaves up top (the coil: tighter)
   // how high up (0 on the patch, 1 at the top of the stalk) and which sky (blended across the gates)
   const Y0 = segs[at.stalk].p1.world.y, YT = segs[at.top].p1.world.y;
   const cl01 = (v) => Math.max(0, Math.min(1, v)), sm = (v) => { v = cl01(v); return v * v * (3 - 2 * v); };
@@ -119,7 +120,7 @@
   range(at.runout, N, (s) => { s.sky = 2; s.alt = 1; s.leg = 2; });
 
   // ---------- jumps, parcels, treasures ----------
-  const jumps = [{ seg: LIP, power: 1300, big: true }];
+  const jumps = [{ seg: LIP, power: 1500, big: true }];
   const parcels = [];
   const row = (i) => { for (const x of [-0.6, -0.2, 0.2, 0.6]) parcels.push({ seg: i, x, gone: 0 }); };
   [at.start + 70, at.carrots + 40, at.snail + 200, at.stalk + 20, at.leaf1 + 30, at.tendril + 80, at.top + 20, at.blooms + 120, at.dash + 220].forEach(row);
@@ -174,10 +175,10 @@
   const spiralKit = (a, b, side) => {
     for (let i = a; i < b; i += 3) {
       const s = seg(i), climb = (i - a) / (b - a);
-      if (i % 6 === 0) { S(i, "stalk" + PANELS[(i / 6) % PANELS.length], side * 2.05, { ph: i, up: climb < 0.9, climb }); S(i, "vrail", -side * 1.05); }
-      if (i % 45 === 21 && climb > 0.04 && climb < 0.96) S(i, "leafover", 0, { wide: true, side, ph: i });   // a leaf from the stalk over the road
-      if (i % 27 === 12) S(i, rnd() < 0.5 ? "podhang" : "bud", side * 1.6, { ph: i });   // a bean pod hanging off the stalk, a leaf bud
-      if (i % 18 === 9) S(i, rnd() < 0.5 ? "leaf0" : "leaf1", -side * (2.6 + rnd() * 2.4), { sunk: true });   // leaves below the rail, out over the drop
+      if (i % 6 === 0) { S(i, "stalk" + PANELS[(i / 6) % PANELS.length], side * 1.6, { ph: i, climb }); S(i, "vrail", -side * 1.05); }
+      if (i % 36 === 21 && climb > 0.04 && climb < 0.96) S(i, "leafover", 0, { wide: true, side, ph: i });   // a leaf from the stalk over the road
+      if (i % 27 === 12) S(i, rnd() < 0.5 ? "podhang" : "bud", side * 1.45, { ph: i });   // a bean pod hanging off the stalk, a leaf bud
+      if (i % 18 === 9) { rnd(); rnd(); }   // (was a leaf just past the rail: it read as a bush on the ground, so outside the rail is all air now; the rnd() calls stay)
       if (i % 60 === 30 && climb > 0.5) S(i, "cloud" + (i % 120 ? 0 : 1), -side * (4 + rnd() * 4), { sunk: true, low: true });   // little clouds below you near the top
     }
     S(a + Math.round((b - a) * 0.45), "sign1", -side * 1.62);   // "Halfway up!" (on the rail side)
@@ -187,7 +188,7 @@
   // the leaves: a leaf's edge either side, the stalk's other leaves below, the twin stalk's leaf ahead across the gap
   for (let i = at.leaf1; i < at.spiral2; i += 3) {
     if (seg(i).gap) continue;
-    if (i % 9 === 0) for (const sd2 of [-1, 1]) S(i, rnd() < 0.5 ? "leaf0" : "leaf1", sd2 * (3 + rnd() * 3), { sunk: true });
+    if (i % 9 === 0) for (const sd2 of [-1, 1]) { const k0 = rnd() < 0.5 ? "leaf0" : "leaf1", x0 = sd2 * (3 + rnd() * 3); if (Math.abs(i - LIP) > 60) S(i, k0, x0, { sunk: true }); }   // (none either side of the hop: over the lip they showed cut off at its crest)
     if (i % 12 === 6) S(i, "curlie", (rnd() < 0.5 ? -1 : 1) * (1.75 + rnd() * 0.3), { ph: i });
   }
   S(LIP - 26, "sign2", 1.35); S(LIP - 26, "sign2", -1.35);   // "Hop!" (on the leaf's edge)
@@ -203,9 +204,13 @@
   for (let i = at.top; i < N; i += 3) {
     const s = seg(i), z = s.zone, past = i > FINISH + 230;
     if (past) break;
+    if (i >= FINISH - 30) {   // inside the top blossom: stamens standing on its floor all round (the petals and arches are placed below)
+      if (i % 6 === 0) for (const sd2 of [-1, 1]) S(i + (sd2 > 0 ? 3 : 0), (i / 6) % 2 ? "stamen0" : "stamen1", sd2 * (1.9 + ((i * 7) % 13) / 13 * 1.7));
+      continue;
+    }
     if (s.pod) { if (i % 6 === 0) { S(i, "podwall", -1.36); S(i, "podwall", 1.36); } continue; }
     if (z === "curl" || z === "roll" || z === "rollEnd") {   // inside the coiled tendril: its turns pass over you, the world rolls round
-      if (i % 12 === 0) S(i, "coil", 0, { wide: true, ph: i });
+      S(i, "coil", 0, { wide: true, ph: i, seg: i });   // one bit of the coiled tendril every 3 pieces: it winds on round you as one twisting tube
       continue;
     }
     if (i % 9 === 0) for (const sd2 of [-1, 1]) if (rnd() < 0.6) S(i, rnd() < 0.5 ? "pcloud0" : "pcloud1", sd2 * (2.6 + rnd() * 4.5), { sunk: true });   // the cloud tops all round
@@ -215,7 +220,10 @@
     if ((z === "petals" && i % 6 === 0) || (z !== "petals" && i % 21 === 0)) S(i, rnd() < 0.5 ? "petal0" : "petal1", (i % 12 ? 1 : -1) * (1.33 + rnd() * 0.06));   // petals fallen on the leaf's edge
   }
   // the leaf decks into and out of the pod bridge, and the last climb: big leaves either side
-  S(FINISH, "topbloom", 0, { wide: true, seg: FINISH });   // THE TOP BLOSSOM: you drive into its heart to finish
+  S(FINISH - 26, "topbloom", 0, { wide: true, seg: FINISH - 26 });   // THE TOP BLOSSOM: you drive in through the opening at its heart...
+  for (let i = FINISH - 18, k = 0; i < FINISH + 50; i += 14 + (k % 2) * 4, k++) if (Math.abs(i - FINISH) > 3) S(i, "parch", 0, { wide: true, v: k % 2 });   // ...under its petals curling over you...
+  S(FINISH, "starch", 0, { wide: true });                                                    // ...to the finish banner on the stamens in its heart
+  for (const i of [FINISH + 60, FINISH + 120]) S(i, "starch", 0, { wide: true, v: 1 });
   S(at.dash + 60, "sign3", 1.33);                         // "Nearly there!" on the leaf's edge
 
   // ---------- the little map: an open route, walked at a natural scale (no bending it shut) ----------
