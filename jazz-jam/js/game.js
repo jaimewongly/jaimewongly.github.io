@@ -422,25 +422,23 @@
     const since = performance.now() - play.pawHit, dip = since < 140 && !reduced() ? Math.sin((since / 140) * Math.PI) * 7 : 0;
     if (play.state === "card") return;
     const x = play.paw, y = G.pluckY + 54 + dip, FUR = "#ffcf7a";
-    // the arm straight up from below the screen, then the back of his paw, seen straight on, with three little claws
+    // the arm straight up from below the screen, then the back of his paw, seen straight on: four round toes, four little claws
     g.lineCap = "round"; g.lineJoin = "round";
     g.fillStyle = FUR; g.strokeStyle = INK; g.lineWidth = 3.2;
     g.beginPath(); g.moveTo(x - 17, H + 4); g.lineTo(x - 17, y + 4); g.lineTo(x + 17, y + 4); g.lineTo(x + 17, H + 4); g.closePath(); g.fill(); g.stroke();
-    // the paw, seen from the back: a round palm with three round toes along its top (outlined as one shape)
-    const toes = [[-12.5, -11, 8.6], [0, -14.5, 9.2], [12.5, -11, 8.6]];
-    const shape = () => { g.beginPath(); g.ellipse(x, y + 1, 23, 15, 0, 0, Math.PI * 2); toes.forEach(([dx, dy, r]) => { g.moveTo(x + dx + r, y + dy); g.arc(x + dx, y + dy, r, 0, Math.PI * 2); }); };
+    // the paw, seen from the back: a round palm with four round toes in a gentle arc along its top, the middle two a touch
+    // higher (outlined as one shape, so there are no lines inside the paw)
+    const toes = [[-18.2, -10.5, 6.6], [-6.5, -15, 6.8], [6.5, -15, 6.8], [18.2, -10.5, 6.6]];
+    const shape = () => { g.beginPath(); g.ellipse(x, y + 1.5, 23.5, 14.5, 0, 0, Math.PI * 2); toes.forEach(([dx, dy, r]) => { g.moveTo(x + dx + r, y + dy); g.arc(x + dx, y + dy, r, 0, Math.PI * 2); }); };
     shape(); g.lineWidth = 6.4; g.strokeStyle = INK; g.stroke();
     shape(); g.fillStyle = FUR; g.fill();
-    // the little lines between the toes
-    g.lineWidth = 2.2; g.beginPath();
-    g.moveTo(x - 6.4, y - 12); g.quadraticCurveTo(x - 7.2, y - 7, x - 6, y - 3);
-    g.moveTo(x + 6.4, y - 12); g.quadraticCurveTo(x + 7.2, y - 7, x + 6, y - 3);
-    g.stroke();
-    // a little claw peeking out of the top of each toe
+    // a tiny claw peeking out of the tip of each toe, the outer two leaning out a little
     toes.forEach(([dx, dy, r]) => {
-      const cx = x + dx * 1.05, cy = y + dy - r + 2.5;
-      g.beginPath(); g.moveTo(cx - 3.4, cy); g.quadraticCurveTo(cx - 2.4, cy - 4.4, cx, cy - 6.4); g.quadraticCurveTo(cx + 2.4, cy - 4.4, cx + 3.4, cy); g.closePath();
-      g.fillStyle = CREAM; g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
+      const a = dx * 0.014, cx = x + dx + Math.sin(a) * r, cy = y + dy - Math.cos(a) * r + 2.2;
+      g.save(); g.translate(cx, cy); g.rotate(a);
+      g.beginPath(); g.moveTo(-2.7, 0); g.quadraticCurveTo(-1.9, -3.6, 0, -5.4); g.quadraticCurveTo(1.9, -3.6, 2.7, 0); g.closePath();
+      g.fillStyle = CREAM; g.fill(); g.lineWidth = 1.8; g.strokeStyle = INK; g.stroke();
+      g.restore();
     });
     g.lineCap = "butt"; g.lineJoin = "miter";
   }
