@@ -35,6 +35,7 @@ SPOTS = {
     "moon": (0.345, 0.0, 3.0), # the giant ringed planet, its rings sweeping round it under the road (camera 3x higher)
     "library": (0.620, 0.0),   # across the giant open book to the pop-up castle and its dragon
     "room": (0.615, 0.0),      # ROOM: Lion's Lookout on the quilt, the pillows and the stuffy (the default room: a card can't know yours)
+    "town": (0.512, 0.0),      # [track-town] the castle gate across the moat and its drawbridge (baked in summer daytime: ?season=summer&time=day)
 }
 VW, VH = 800, 560           # the game's view while capturing; the card is a 200:112 band of it (CROP_Y down), less bare road
 CROP_Y, CROP_H = 34, 448
