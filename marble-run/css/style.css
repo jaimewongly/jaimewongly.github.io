@@ -99,6 +99,9 @@ button { font-family: inherit; color: inherit; }
 .bell.rung .bell-tick { opacity: 1; }
 .bell.ding .bell-swing { animation: mr-ding .9s ease-out; }
 @keyframes mr-ding { 0% { transform: rotate(0); } 15% { transform: rotate(18deg); } 35% { transform: rotate(-13deg); } 55% { transform: rotate(8deg); } 75% { transform: rotate(-4deg); } 100% { transform: rotate(0); } }
+.peg-bump { transform-box: fill-box; transform-origin: center; }
+.peg.boing .peg-bump { animation: mr-boing .35s ease-out; }
+@keyframes mr-boing { 0% { transform: scale(1); } 30% { transform: scale(.84); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
 .lantern-halo { opacity: 0; transition: opacity .5s; }
 .lantern.lit .lantern-halo { opacity: .75; }
 .lantern.lit .lantern-glass { fill: #ffe58a; transition: fill .4s; }
@@ -169,6 +172,8 @@ button { font-family: inherit; color: inherit; }
 .sheet .btn { display: block; width: 100%; margin-top: 12px; }
 .help-list { margin: 8px 0 0; padding-left: 20px; font-size: 15px; line-height: 1.4; }
 .help-list li { margin: 0 0 7px; }
+.help-peg { display: inline-block; width: 30px; height: 20px; margin: 0 6px -5px 0; }
+.help-peg svg { width: 100%; height: 100%; display: block; }
 .demo { display: flex; justify-content: center; }
 .demo svg { width: 100%; max-width: 300px; height: auto; border: 2.5px solid var(--O); border-radius: 14px; }
 .new-art { display: flex; justify-content: center; }
