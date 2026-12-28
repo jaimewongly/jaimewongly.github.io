@@ -194,6 +194,10 @@ h1 { margin: 0; font-size: clamp(28px, 6vw, 42px); font-weight: 600; color: var(
 .r-text p { margin: 2px 0 0; color: var(--ink-soft); font-size: 15px; }
 .r-btns { display: flex; flex-direction: column; gap: 6px; }
 .r-btns .btn { font-size: 16px; padding: 0 16px; white-space: nowrap; }
+/* after "Admire it": a small way back to the card */
+.mini-result { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 5; display: none; }
+.mini-result.show { display: inline-flex; align-items: center; }
+.mini-result:active { transform: translate(-50%, 2px); }
 
 /* ---------- dialog ---------- */
 dialog { border: 0; border-radius: 22px; background: var(--cream); color: var(--ink); max-width: 430px; width: calc(100% - 28px);
@@ -349,3 +353,10 @@ html, body { touch-action: manipulation; }
 /* A planted "shh" sign sits on its own mustard square: never green like grass, never pale like dug soil */
 .cell.flag .t, .cell.flag.alt .t { background: #d4a843; box-shadow: inset 0 3px 0 rgba(255,255,255,.28), inset 0 -5px 0 #b38a2e; }
 .cell.flag .t svg { width: 90%; height: 90%; }
+
+/* the win's Tap to skip chip, and the overflow-clip pattern (game-ui.md) */
+.skip-chip { position: fixed; z-index: 60; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); pointer-events: none;
+  font-size: 14px; font-weight: 500; background: #fffaf3; border: 2px solid #7a4e32; border-radius: 999px; padding: 2px 12px; opacity: .92; }
+.skip-chip[hidden] { display: none; }
+html { overflow-x: hidden; overscroll-behavior: none; }   /* the overflow-clip pattern: a win never widens the page */
+body { overflow-x: clip; }
