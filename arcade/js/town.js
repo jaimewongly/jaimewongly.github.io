@@ -611,6 +611,9 @@
   // its re-read page); a player who has already opened that game doesn't get it. small: a short paper with a smaller
   // picture. A link's third item is the game it opens (it then counts as opened). Test: ?board=demo&news=1.
   const NEW_NEWS = [
+    { id: "jazz-jam", game: "jazz-jam", date: "2026-12-29", until: "2027-02-05", img: "img/jazz-jam.jpg",
+      head: "Jazz Jam is here!", note: "Lion picks up his double bass at the Fairground. Tap the notes as they slide down the strings, keep the groove going and the whole band joins in. Twelve songs, from slow walks to swing, bossa and a waltz.",
+      links: [["Play Jazz Jam", "/jazz-jam/", "jazz-jam"]] },
     { id: "stained-glass", game: "stained-glass", date: "2026-12-29", until: "2027-02-05", img: "img/stained-glass.jpg",
       head: "Stained Glass is here!", note: "Pudding found his glass-maker's spectacles. Turn the mirrors to bounce the sunbeam through jewel-coloured glass, mix the light, and light every lantern. Every window you finish is yours to keep in the gallery.",
       links: [["Play Stained Glass", "/stained-glass/", "stained-glass"]] },

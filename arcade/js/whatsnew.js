@@ -4,6 +4,7 @@
  * Plain, warm words for players: no code words, no real people's names. A new update is one more line at the top. */
 window.ARCADE_WHATSNEW = [
   { date: "2026-12-29", items: [
+    "A new music game at the Fairground: Jazz Jam! Play Lion's double bass with the house band as the notes slide down the strings. Twelve songs, a groove that brings the whole band in, and a gold record for every perfect take.",
     "A new puzzle at the Castle: Stained Glass! Turn the mirrors to bounce a sunbeam through jewel-coloured glass, mix the colours, and light every lantern. Endless windows in three sizes, and a gallery of every window you finish.",
     "Blueberry has a fuller, shaggier mane, front and back.",
   ] },
