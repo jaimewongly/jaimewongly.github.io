@@ -259,6 +259,11 @@
   const CUP_YES = ["My cup!", "That's my cup!", "Ooh, my favourite cup!"];
   const TREAT_NO = ["Not that one!", "Hmm, not that chocolate.", "Ooh, close! Not that one."];
   const TOP_NAME = { lemon: "lemon", honey: "honey", mint: "mint", milk: "milk", sugar: "sugar" };
+  // Honey, mint and milk are extras, just for fun (Jaime, 2026-12-27: they were fiddly and hard to see). They are not in
+  // the order photo and nothing checks them: tap a dish to add one, tap again to take it out. Lemon and sugar are still
+  // part of a friend's usual.
+  const EXTRAS = ["honey", "mint", "milk"];
+  const asked = (t) => Object.assign({}, t, { honey: 0, mint: 0, milk: 0 });
   const THANKS = ["Ahh, lovely!", "Just right. Thank you!", "Mmm, cozy!", "A perfect cup!", "Thank you, Rosie!", "That hits the spot!"];
   const STEP_WORDS = ["tea", "teacup", "toppings", "treat"];
   const STEP_OF = { pick: "tea", cup: "teacup", tops: "toppings", treat: "treat" };
@@ -305,7 +310,7 @@
   function renderPhoto() {
     if (!ord) return;
     const d = ord.done;
-    $("want").innerHTML = ART.photo({ tins: ord.targets, cup: ord.cup, tea: REG_CUP(0), tops: ord.tops, treat: ord.treat, done: d });
+    $("want").innerHTML = ART.photo({ tins: ord.targets, cup: ord.cup, tea: REG_CUP(0), tops: asked(ord.tops), treat: ord.treat, done: d });
   }
   function resetTray(two) {
     clearTimeout(serveTimer);
@@ -452,13 +457,14 @@
     ring.classList.add("done"); puff($("trayFx"), 26, 2, 0); puff($("trayFx"), 40, -4, 140); SND.done();
     setTimeout(() => ring.classList.remove("on"), 420);
     hurried = false;
-    phase = "tops"; setSteps("toppings");
+    phase = "tops"; setSteps("toppings"); $("cup0").classList.add("big");
+    topsCheck();
   }
   const REG_CUP = (j) => { const id = j === 0 ? ord.friend : ord.plus; return (REG[id] && REG[id].cup) || "#cfe08a"; };
   // draws what is in the cup on the tray right now (the toppings and the sugar cubes so far)
   function drawMade() {
     const c = $("cup0").querySelector("svg"); if (!c) return;
-    ["lemon", "honey", "mint"].forEach((n) => { const g = c.querySelector(".tp-" + n); if (g) g.setAttribute("display", made[n] ? "inline" : "none"); });
+    ["lemon", "honey", "mint", "milk"].forEach((n) => { const g = c.querySelector(".tp-" + n); if (g) g.setAttribute("display", made[n] ? "inline" : "none"); });
     c.querySelectorAll(".tp-sugar").forEach((g, i) => g.setAttribute("display", Math.min(made.sugar, sugarShown) > i ? "inline" : "none"));
     const l = c.querySelector(".c-liq"); if (l) l.style.fill = made.milk ? ART.mix(REG_CUP(0), "#fff3e0", 0.5) : REG_CUP(0);
   }
@@ -467,6 +473,7 @@
   $("dishes").addEventListener("click", (e) => { const b = e.target.closest(".dish"); if (b) onDish(b.dataset.top, b); });
   function onDish(name, b) {
     if (!ord) return;
+    if (EXTRAS.includes(name) && (phase === "tops" || phase === "treat")) return extra(name, b);
     if (phase !== "tops") { if (phase === "pick" || phase === "cup" || phase === "treat") nudge(); return; }
     const want = ord.tops[name] || 0;
     if (!want) { again(b, "hop"); again(pal, "tilt"); SND.hmm(); say(name === "sugar" ? "No sugar for me, thanks!" : `No ${TOP_NAME[name]} for me, thanks!`, 1500); return; }
@@ -479,6 +486,18 @@
       if (!ord || phase !== "tops") return;
       drawMade(); again(slot, "pop"); SND.seat(Object.keys(made).indexOf(name) + 2);
       topsCheck();
+    });
+  }
+  // an extra: one tap pops it in (or takes it back out), whenever the tea is steeped and still on the tray
+  function extra(name, b) {
+    const slot = $("cup0");
+    SND.tin(); again(b, "dip");
+    if (made[name]) { made[name] = 0; drawMade(); again(slot, "pop"); return; }
+    made[name] = 1;
+    const tok = token;
+    fly(ART.topBit(name), pt(b, 0.5, 0.45), pt(slot, 0.5, 0.3), { cls: "topf", hop: 40, dur: 360 }).then(() => {
+      if (tok !== token || !ord || !made[name]) return;
+      drawMade(); again(slot, "pop"); SND.seat(EXTRAS.indexOf(name) + 3);
     });
   }
   // Sugar is ONE tap: the bowl drops in the friend's own number of cubes (one, two or three), one after another, each
@@ -511,10 +530,12 @@
   }
   function topsCheck() {
     if (phase !== "tops") return;
-    const ok = ["lemon", "honey", "mint", "milk"].every((n) => !!made[n] === !!ord.tops[n]) && made.sugar === (ord.tops.sugar || 0) && sugarShown >= made.sugar;
+    const ok = !!made.lemon === !!ord.tops.lemon && made.sugar === (ord.tops.sugar || 0) && sugarShown >= made.sugar;
     if (!ok) return;
     ord.done.tops = true; renderPhoto();
-    say("Mmm, just how I like it!", 1500); again(pal, "yes"); SND.right(0);
+    // a friend who takes no lemon or sugar has nothing to wait for: straight on to the treat (the extras still work)
+    if (!ord.tops.lemon && !ord.tops.sugar) say("No lemon or sugar for me. A chocolate, please!", 1800);
+    else { say("Mmm, just how I like it!", 1500); again(pal, "yes"); SND.right(0); }
     phase = "treat"; setSteps("treat");
   }
 
@@ -661,8 +682,9 @@
     [0].forEach((j) => {
       const slot = $("cup" + j), html = slot.innerHTML, from = pt(slot);
       const rest = document.createElement("div"); rest.className = "served-cup" + (j ? " b" : ""); rest.innerHTML = html; rest.style.visibility = "hidden"; floor.appendChild(rest);
-      slot.innerHTML = "";
-      flights.push(fly(html, from, pt(rest), { cls: "cupf", s0: slot.offsetWidth / 52, s1: 44 / 52, hop: 30, dur: 460 }).then(() => { rest.style.visibility = ""; }));
+      const grown = slot.classList.contains("big") ? 1.45 : 1;   // the steeped cup sits big on the tray
+      slot.innerHTML = ""; slot.classList.remove("big");
+      flights.push(fly(html, from, pt(rest), { cls: "cupf", s0: grown * slot.offsetWidth / 52, s1: 44 / 52, hop: 30, dur: 460 }).then(() => { rest.style.visibility = ""; }));
     });
     await Promise.all(flights);
     if (tok !== token) return;
@@ -700,9 +722,8 @@
       say("Look at the cup's colour and pattern.", 2600); wig(".ph-china .ch-cup"); return;
     }
     if (phase === "tops") {
-      const miss = ["milk", "lemon", "honey", "mint"].find((n) => ord.tops[n] && !made[n]);
       const sw = ord.tops.sugar || 0;
-      if (miss) { say({ milk: "A splash of milk, please!", lemon: "A slice of lemon, please!", honey: "A drizzle of honey, please!", mint: "A mint leaf, please!" }[miss], 2600); wig(miss === "milk" ? ".ph-china .c-liq" : ".ph-china .tp-" + miss); return; }
+      if (ord.tops.lemon && !made.lemon) { say("A slice of lemon, please!", 2600); wig(".ph-china .tp-lemon"); return; }
       say(`${sw === 1 ? "One sugar cube" : sw === 2 ? "Two sugar cubes" : "Three sugar cubes"}, please! Tap the sugar bowl.`, 2600); wig(".ph-china .tp-sugar"); return;
     }
     if (phase === "treat") { say(st.spun ? "Look at the chocolate's shape." : "Spin the stand round to see them all!", 2600); wig(".ph-china .c-treat"); return; }

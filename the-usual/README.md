@@ -2,8 +2,8 @@
 
 A cozy tea counter for Jaime's Cozy Arcade. A friend's bubble shows a photo of their usual, and the player makes it in
 four steps, each a matching choice: **TEA** (find the tin's twin on a shelf of look-alikes), **TEACUP** (their cup
-from the dresser of fine china), **TOPPINGS** (lemon, honey, mint, milk and 0 to 3 sugar cubes, from little dishes on
-the counter front) and **TREAT** (their chocolate, found by spinning the tiered stand). Between the teacup and the
+from the dresser of fine china), **TOPPINGS** (their lemon and 0 to 3 sugar cubes, from little dishes on
+the counter front; honey, mint and milk are extras just for fun, tap to add or take out, and no order checks them) and **TREAT** (their chocolate, found by spinning the tiered stand). Between the teacup and the
 toppings Rosie scoops, pours from her own spout and steeps it (a short show; a tap on the shop hurries it). The carved
 TEA . TEACUP . TOPPINGS . TREAT sign lights the step to do now, and that step's area gets a dashed butter panel.
 No timer, no lives, no score: a wrong pick just goes back. Rosie keeps the counter in her Strawberry patch pattern.
