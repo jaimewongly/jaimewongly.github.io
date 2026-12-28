@@ -39,5 +39,6 @@
   "chess-pals": [{"name": "checkmate", "js": "__cp.demoWin()", "shots": [0.5, 2, 5]}],
   "circuit-trace": [{"name": "win", "js": "new Promise((ok) => setTimeout(() => { __ctWin(); ok(1); }, 400))", "shots": [0.5, 2, 5]}],
   "cookie-box": [{"name": "win", "js": "new Promise((ok) => { const t = setInterval(() => { if (__cookieBox.done) { clearInterval(t); ok(1); return; } if (__cookieBox.puz) document.getElementById(\"hint-btn\").click(); }, 60); setTimeout(() => { clearInterval(t); ok(0); }, 15000); })", "shots": [0.5, 3, 6]}],
-  "crossroads": [{"name": "new-best", "js": "__cross.demoBest()", "shots": [0.5, 2, 5]}]
+  "crossroads": [{"name": "new-best", "js": "__cross.demoBest()", "shots": [0.5, 2, 5]}],
+  "noon-and-moon": [{"name": "win", "js": "__nm.solveIt()", "shots": [0.5, 2, 5]}]
 }
