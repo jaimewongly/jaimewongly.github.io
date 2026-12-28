@@ -1,0 +1,316 @@
+/* Jazz Jam: the band's sound, made with the Web Audio API (no sound files).
+ *
+ * The voices: Lion's upright bass and Leelee's piano are drawn once into little sound buffers (additive tones, the
+ * same recipe as the idea-stage samples), Luigi's sax and Snowball's muted trumpet are live oscillators with their
+ * own tone shapes and a slow vibrato, and Pepper's brushes, ride and rim are filtered noise and metal partials.
+ * Everything goes through the house chain: one master gain, a gentle compressor, a safety limiter.
+ *
+ * The clock is the audio clock. A lookahead scheduler (every 25 ms, 0.2 s ahead) books each note at its exact
+ * audioContext time; the game reads JJ_MUSIC.heard() (the song time the ear is hearing now, output latency taken off)
+ * to draw the notes and judge the taps. Each chart note (Lion's bass) is booked soft; a hit turns it up to full, and
+ * letting go of a hold early lets it fall back. A missed note still plays, just softer: the song never stops.
+ *
+ * Every sound calls its haptic (cozyHaptic, iPhone app only) before the sound check, so a muted game still buzzes. */
+window.JJ_MUSIC = (() => {
+  "use strict";
+  let ctx = null, master = null, room = null, on = true;
+  const VOLUME = 0.16;
+  const SOFT = 0.3;          // a chart note nobody plucked
+  const AUTO = 0.78;         // a bass note that plays by itself (Easy's in-between notes, the curtain call)
+
+  function outChain(c, input) {
+    const comp = c.createDynamicsCompressor();
+    comp.threshold.value = -30; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.2;
+    const lim = c.createDynamicsCompressor();
+    lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.1;
+    input.connect(comp).connect(lim).connect(c.destination);
+  }
+  function build() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    let c; try { c = new AC({ latencyHint: "interactive" }); } catch (e) { c = new AC(); }
+    master = c.createGain(); master.gain.value = on ? VOLUME : 0;
+    const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 9000;
+    master.connect(lp); outChain(c, lp);
+    // a small warm room
+    const len = Math.floor(c.sampleRate * 1.5), ir = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = i < c.sampleRate * 0.012 ? 0 : (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4); }
+    const verb = c.createConvolver(), soft = c.createBiquadFilter(); verb.buffer = ir; soft.type = "lowpass"; soft.frequency.value = 4200;
+    room = c.createGain(); room.gain.value = 0.22; room.connect(soft).connect(verb).connect(master);
+    c.__born = performance.now();
+    return c;
+  }
+  function ensure() {
+    if (!ctx) { ctx = build(); bank = null; }
+    if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+    return ctx;
+  }
+  // Phones pause audio when you leave the page, and iPhones sometimes leave it "running" but silent. Once the page has
+  // been hidden or reshown, the next real tap builds a fresh context and plays a silent blip to unlock it. (A song is
+  // always paused when the page hides, so the clock is never swapped under a playing song.)
+  let stale = false;
+  document.addEventListener("visibilitychange", () => { stale = true; });
+  window.addEventListener("pageshow", () => { stale = true; });
+  function revive() {
+    const stuck = ctx && (stale || ctx.__houseStuck || ctx.state !== "running") && performance.now() - (ctx.__born || 0) > 1000;
+    if (ctx && !stuck) { stale = false; if (ctx.state !== "running") ctx.resume().catch(() => {}); return; }
+    if (song && song.running) { stale = false; ensure(); return; }
+    if (ctx) { try { ctx.close().catch(() => {}); } catch (e) { /* ignore */ } }
+    ctx = null; bank = null;
+    const c = ensure(); if (!c) return;
+    stale = false;
+    const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0);
+    if (onRevive) onRevive();
+  }
+  let onRevive = null;
+  ["touchend", "pointerdown", "click", "keydown"].forEach((ev) => document.addEventListener(ev, revive, { capture: true, passive: true }));
+
+  let timers = [];
+  function buzz(kind, at = 0) {
+    if (!window.cozyHaptic) return;
+    const ms = Math.round(at * 1000);
+    if (ms <= 4) window.cozyHaptic(kind); else timers.push(setTimeout(() => window.cozyHaptic(kind), ms));
+  }
+
+  // ---------- the drawn voices ----------
+  const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  let bank = null;   // { ctx, bass: {midi: AudioBuffer}, piano: {...}, noise, ride, wave }
+  function additive(c, f0, secs, parts, attack, thump) {
+    const sr = c.sampleRate, n = Math.floor(secs * sr), buf = c.createBuffer(1, n, sr), d = buf.getChannelData(0);
+    for (const [k, amp, tau, B] of parts) {
+      const f = k * f0 * Math.sqrt(1 + (B || 0) * k * k);
+      if (f > sr * 0.42 || f > 7000) continue;
+      const w = 2 * Math.PI * f / sr, dec = Math.exp(-1 / (tau * sr)), cw = Math.cos(w), sw = Math.sin(w);
+      let s = Math.sin(k * 0.3), co = Math.cos(k * 0.3), e = amp;
+      for (let i = 0; i < n; i++) { d[i] += s * e; const ns = s * cw + co * sw; co = co * cw - s * sw; s = ns; e *= dec; }
+    }
+    const a = Math.floor(attack * sr);
+    for (let i = 0; i < a && i < n; i++) d[i] *= i / a;
+    if (thump) { let lp = 0; for (let i = 0; i < Math.min(n, sr * 0.08); i++) { lp += ((Math.random() * 2 - 1) - lp) * 0.06; d[i] += lp * thump * Math.exp(-i / (sr * 0.018)); } }
+    const f = Math.floor(0.03 * sr); for (let i = 0; i < f; i++) d[n - 1 - i] *= i / f;
+    return buf;
+  }
+  function bassBuf(c, m) {
+    const amps = [1, 0.78, 0.5, 0.32, 0.2, 0.13, 0.08, 0.05, 0.03, 0.02];
+    return additive(c, mtof(m), 4.2, amps.map((a, i) => [i + 1, a, 1.6 / (1 + 0.75 * i)]), 0.004, 0.9);
+  }
+  function pianoBuf(c, m) {
+    const parts = []; for (let k = 1; k <= 11; k++) parts.push([k, (1 / Math.pow(k, 1.6)) * (k < 4 ? 1 : 0.7), 1.8 / (1 + 0.5 * k), 0.0003]);
+    const b = additive(c, mtof(m), 3.0, parts, 0.003, 0);
+    const d = b.getChannelData(0), sr = c.sampleRate; for (let i = 0; i < sr * 0.2; i++) d[i] *= 1 + 0.35 * Math.exp(-i / (sr * 0.06));
+    return b;
+  }
+  function noiseBuf(c, secs) { const n = Math.floor(c.sampleRate * secs), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return b; }
+  function rideBuf(c) {
+    const sr = c.sampleRate, n = Math.floor(sr * 1.4), b = c.createBuffer(1, n, sr), d = b.getChannelData(0);
+    [[3150, 1], [4280, 0.7], [5360, 0.55], [6900, 0.4], [2520, 0.5]].forEach(([f, a]) => { for (let i = 0; i < n; i++) d[i] += a * Math.sin(2 * Math.PI * f * i / sr + f) * Math.exp(-i / (sr * 0.45)); });
+    let hp = 0, prev = 0; for (let i = 0; i < n; i++) { const x = Math.random() * 2 - 1; hp = 0.85 * (hp + x - prev); prev = x; d[i] += hp * 1.1 * Math.exp(-i / (sr * 0.1)); }
+    for (let i = 0; i < 90; i++) d[i] *= i / 90;
+    return b;
+  }
+  function hornWave(c, kind) {
+    // the tone shape at about A4: a soft hump of overtones (the mute's for the trumpet, a reedier one for the sax)
+    const N = 24, re = new Float32Array(N), im = new Float32Array(N), f0 = 440;
+    for (let k = 1; k < N; k++) {
+      const fk = k * f0;
+      if (kind === "trumpet") { const form = Math.exp(-Math.pow(Math.log2(fk / 1250), 2) / 0.7); im[k] = (1 / Math.pow(k, 0.9)) * (0.25 + form); }
+      else { const form = Math.exp(-Math.pow(Math.log2(fk / 800), 2) / 1.2); im[k] = (1 / Math.pow(k, 1.1)) * (0.4 + form) * (k % 2 ? 1 : 0.72); }
+    }
+    return c.createPeriodicWave(re, im);
+  }
+  // draw the bank a few notes at a time, so the page never stalls
+  function prepare(done) {
+    const c = ensure(); if (!c) { if (done) done(); return; }
+    if (bank && bank.ctx === c) { if (bank.ready) { if (done) done(); } else bank.wait.push(done); return; }
+    const me = bank = { ctx: c, bass: {}, piano: {}, ready: false, wait: [done] };
+    me.noise = noiseBuf(c, 2); me.ride = rideBuf(c); me.wave = { trumpet: hornWave(c, "trumpet"), sax: hornWave(c, "sax") };
+    const todo = []; for (let m = 38; m <= 60; m++) todo.push(["bass", m]); for (let m = 52; m <= 88; m++) todo.push(["piano", m]);
+    (function step() {
+      if (bank !== me) return;
+      const t = performance.now();
+      while (todo.length && performance.now() - t < 12) { const [k, m] = todo.shift(); me[k][m] = k === "bass" ? bassBuf(c, m) : pianoBuf(c, m); }
+      if (todo.length) setTimeout(step, 0);
+      else { me.ready = true; const w = me.wait; me.wait = []; w.forEach((f) => f && f()); }
+    })();
+  }
+
+  // ---------- one sound at time t on a bus ----------
+  const pans = { bass: 0, piano: -0.32, drums: 0.3, sax: -0.18, trumpet: 0.2 };
+  function voiceOut(c, bus, pan, wet) {
+    const g = c.createGain();
+    let last = g;
+    if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); last = p; }
+    last.connect(bus);
+    if (wet) { const s = c.createGain(); s.gain.value = wet; last.connect(s).connect(bus.wet); }
+    return g;
+  }
+  function playBuf(c, bus, buf, t, dur, vol, pan, wet, rel = 0.1) {
+    if (!buf) return null;
+    const src = c.createBufferSource(), g = voiceOut(c, bus, pan, wet);
+    src.buffer = buf; src.connect(g);
+    g.gain.setValueAtTime(vol, t);
+    const end = t + Math.max(0.05, Math.min(dur, buf.duration - rel - 0.02));
+    g.gain.setValueAtTime(vol, end); g.gain.linearRampToValueAtTime(0.0001, end + rel);
+    src.start(t); src.stop(end + rel + 0.02);
+    return { g, src, end, at: t };
+  }
+  function noiseHit(c, bus, t, o) {
+    const src = c.createBufferSource(), f = c.createBiquadFilter(), g = voiceOut(c, bus, pans.drums, o.wet == null ? 0.25 : o.wet);
+    src.buffer = bank.noise; f.type = o.type || "bandpass"; f.frequency.value = o.f; f.Q.value = o.q || 0.8;
+    src.connect(f).connect(g);
+    const a = o.attack || 0.002, d = o.dur || 0.1;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(o.vol, t + a);
+    if (o.swell) g.gain.linearRampToValueAtTime(0.0001, t + Math.max(a + 0.02, d));
+    else g.gain.setTargetAtTime(0.0001, t + a, d / 3);
+    src.start(t, Math.random() * 0.6); src.stop(t + Math.max(a, d) + 0.3);
+  }
+  function tone(c, bus, t, o) {
+    const osc = c.createOscillator(), g = voiceOut(c, bus, o.pan || 0, o.wet == null ? 0.2 : o.wet);
+    osc.type = o.type || "sine"; osc.frequency.setValueAtTime(o.from || o.f, t);
+    if (o.from) osc.frequency.exponentialRampToValueAtTime(o.f, t + (o.bend || 0.04));
+    osc.connect(g);
+    const a = o.attack || 0.003;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(o.vol, t + a); g.gain.setTargetAtTime(0.0001, t + a, (o.dur || 0.1) / 3);
+    osc.start(t); osc.stop(t + (o.dur || 0.1) * 2 + 0.05);
+  }
+  function horn(c, bus, t, m, dur, inst, vol) {
+    const f = mtof(m), osc = c.createOscillator(), lp = c.createBiquadFilter(), g = voiceOut(c, bus, pans[inst] || 0, 0.32);
+    osc.setPeriodicWave(bank.wave[inst] || bank.wave.sax); osc.frequency.setValueAtTime(f * 0.985, t); osc.frequency.exponentialRampToValueAtTime(f, t + 0.05);
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = inst === "trumpet" ? 5.4 : 4.8;
+    lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(dur > 0.5 ? f * 0.006 : 0, t + Math.min(0.45, dur * 0.6) + 0.01); lfo.connect(lg).connect(osc.frequency);
+    lp.type = "lowpass"; lp.frequency.value = inst === "trumpet" ? 3000 : 2200; lp.Q.value = 0.6;
+    osc.connect(lp).connect(g);
+    const a = inst === "trumpet" ? 0.03 : 0.045, v = vol * (inst === "trumpet" ? 0.07 : 0.085), hold = Math.max(a + 0.2, dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.linearRampToValueAtTime(v * 0.82, t + a + 0.2);
+    g.gain.setValueAtTime(v * 0.82, t + hold); g.gain.linearRampToValueAtTime(0.0001, t + hold + 0.09);
+    const br = c.createBufferSource(), bf = c.createBiquadFilter(), bg = c.createGain(); br.buffer = bank.noise; bf.type = "bandpass"; bf.frequency.value = inst === "trumpet" ? 2400 : 1500; bf.Q.value = 1;
+    bg.gain.setValueAtTime(0.0001, t); bg.gain.linearRampToValueAtTime(v * 0.18, t + 0.02); bg.gain.setTargetAtTime(0.0001, t + 0.03, 0.05);
+    br.connect(bf).connect(bg).connect(g);
+    const end = t + hold + 0.15;
+    osc.start(t); lfo.start(t); br.start(t, Math.random()); osc.stop(end); lfo.stop(end); br.stop(t + 0.3);
+  }
+  function play(c, bus, e, t) {
+    const k = e.k;
+    if (k === "bass") return playBuf(c, bus, bank.bass[e.m], t, e.d * beatLen * 0.92 + 0.05, 0.5 * (e.v || 1) * AUTO, pans.bass, 0.12);
+    if (k === "piano") return playBuf(c, bus, bank.piano[e.m], t, e.d * beatLen + 0.05, 0.2 * (e.v || 1), pans.piano, 0.35, 0.25);
+    if (k === "lead") return horn(c, bus, t, e.m, e.d * beatLen, e.inst, e.v || 1);
+    if (k === "swish") return noiseHit(c, bus, t, { f: 5200, q: 0.5, vol: 0.05 * e.v, attack: (e.d || 1) * beatLen * 0.4, dur: (e.d || 1) * beatLen, swell: true });
+    if (k === "tap") { noiseHit(c, bus, t, { f: 3200, q: 0.7, vol: 0.2 * e.v, dur: 0.12 }); tone(c, bus, t, { f: 190, vol: 0.05 * e.v, dur: 0.06, pan: pans.drums }); return; }
+    if (k === "shaker") return noiseHit(c, bus, t, { f: 7000, q: 1.2, vol: 0.06 * e.v, attack: 0.012, dur: 0.07, wet: 0.1 });
+    if (k === "rim") { tone(c, bus, t, { f: 1700, vol: 0.06 * e.v, dur: 0.035, type: "triangle", pan: pans.drums }); noiseHit(c, bus, t, { f: 2400, q: 2, vol: 0.12 * e.v, dur: 0.03 }); return; }
+    if (k === "kick") return tone(c, bus, t, { f: 52, from: 95, bend: 0.03, vol: 0.32 * e.v, dur: 0.16, pan: 0, wet: 0.05 });
+    if (k === "ride") { const s = c.createBufferSource(), g = voiceOut(c, bus, 0.38, 0.3); s.buffer = bank.ride; s.connect(g); g.gain.value = 0.09 * e.v; s.start(t); s.stop(t + 1.4); return; }
+    if (k === "click") { tone(c, bus, t, { f: e.v >= 1 ? 1500 : 1150, vol: 0.07 * e.v, dur: 0.03, type: "triangle", pan: 0.25 }); noiseHit(c, bus, t, { f: 2600, q: 2, vol: 0.08 * e.v, dur: 0.025 }); }
+  }
+
+  // ---------- a song: the scheduler ----------
+  let song = null, beatLen = 0.5;
+  function newBus(c) { const b = c.createGain(); b.connect(master); b.wet = c.createGain(); b.wet.connect(room); return b; }
+  function closeBus(b) {
+    if (!b || !ctx) return;
+    try {
+      const t = ctx.currentTime;
+      [b.gain, b.wet.gain].forEach((g) => { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0.0001, t + 0.15); });
+      setTimeout(() => { try { b.disconnect(); b.wet.disconnect(); } catch (e) { /* gone */ } }, 400);
+    } catch (e) { /* ignore */ }
+  }
+  // the context time the ear is hearing at performance time perf (now by default): output latency taken off
+  function heardCtx(perf) {
+    const c = ctx; if (!c) return 0;
+    const p = perf == null ? performance.now() : perf;
+    if (c.getOutputTimestamp) {
+      const o = c.getOutputTimestamp();
+      if (o && o.contextTime > 0 && o.performanceTime > 0 && Math.abs(c.currentTime - o.contextTime) < 0.5) return o.contextTime + (p - o.performanceTime) / 1000;
+    }
+    const lat = ((c.outputLatency || 0) + (c.baseLatency || 0)) || 0.025;
+    return c.currentTime - lat - (performance.now() - p) / 1000;
+  }
+  /* start(plan, opts): plan from JJ_SONGS.build; opts: { from (s), chart (the bass notes, each with .play), lead (s),
+   * end (s) }. A chart note with play true is the player's (soft until hit); false plays by itself. */
+  function start(plan, opts = {}) {
+    stop();
+    const c = ensure(); if (!c || !bank || !bank.ready || bank.ctx !== c) return false;
+    beatLen = plan.beat;
+    const from = opts.from || 0, lead = opts.lead == null ? 0.6 : opts.lead;
+    const evs = plan.events.map((e) => Object.assign({}, e, { s: e.t * plan.beat }));
+    (opts.chart || []).forEach((n) => evs.push({ k: "note", n, s: n.t * plan.beat }));
+    evs.sort((a, b) => a.s - b.s);
+    song = { plan, evs, i: evs.findIndex((e) => e.s >= from - 0.001), t0: c.currentTime + lead - from, bus: newBus(c), running: true };
+    // a context that can't run yet (no tap so far, or a test browser): the song keeps time on the page clock instead
+    if (c.state !== "running") song.perf0 = performance.now() / 1000 + lead - from;
+    if (song.i < 0) song.i = evs.length;
+    tick(); song.timer = setInterval(tick, 25);
+    return true;
+  }
+  function tick() {
+    const s = song, c = ctx; if (!s || !s.running || !c) return;
+    if (s.perf0 != null) { if (c.state === "running") { s.t0 = c.currentTime + (s.perf0 - performance.now() / 1000); s.perf0 = null; } else return; }
+    const horizon = c.currentTime + 0.2;
+    while (s.i < s.evs.length && s.t0 + s.evs[s.i].s < horizon) {
+      const e = s.evs[s.i++], t = Math.max(c.currentTime + 0.005, s.t0 + e.s);
+      try {
+        if (e.k === "note") {
+          const n = e.n, vol = (n.play ? (n.hit ? 1 : SOFT) : AUTO) * (n.light ? 0.82 : 1);
+          n.voice = playBuf(c, s.bus, bank.bass[n.m], t, n.d * beatLen * (n.hold ? 1 : 0.92) + 0.05, 0.5 * vol, pans.bass, 0.12);
+          if (n.voice) n.voice.full = 0.5 * (n.light ? 0.82 : 1);
+          if (n.play && n.released && n.hold) fade(n);
+        } else play(c, s.bus, e, t);
+      } catch (err) { /* one bad note never stops the band */ }
+    }
+  }
+  // a hit: the note's voice up to full (from its start, if it hasn't started yet)
+  function hit(n) {
+    n.hit = true;
+    const v = n.voice, c = ctx; if (!v || !c) return;
+    const now = c.currentTime;
+    try {
+      v.g.gain.cancelScheduledValues(now);
+      if (v.at > now) { v.g.gain.setValueAtTime(v.full * SOFT, now); v.g.gain.setValueAtTime(v.full, v.at); }
+      else v.g.gain.setTargetAtTime(v.full, now, 0.008);
+      v.g.gain.setValueAtTime(v.full, v.end); v.g.gain.linearRampToValueAtTime(0.0001, v.end + 0.1);
+    } catch (e) { /* ignore */ }
+  }
+  // a hold let go early: the note falls back to soft
+  function fade(n) {
+    n.released = true;
+    const v = n.voice, c = ctx; if (!v || !c) return;
+    try { const now = c.currentTime, lo = v.full * SOFT * 0.6; v.g.gain.cancelScheduledValues(now); v.g.gain.setTargetAtTime(lo, Math.max(now, v.at), 0.06); v.g.gain.setValueAtTime(lo, v.end); v.g.gain.linearRampToValueAtTime(0.0001, v.end + 0.1); } catch (e) { /* ignore */ }
+  }
+  function stop() {
+    timers.forEach(clearTimeout); timers = [];
+    if (!song) return;
+    clearInterval(song.timer); song.running = false; closeBus(song.bus); song = null;
+  }
+  // the song time being heard now (seconds from the song's start), or null with no song
+  const heard = (perf) => (!song ? null : song.perf0 != null ? (perf == null ? performance.now() : perf) / 1000 - song.perf0 : heardCtx(perf) - song.t0);
+  // the curtain call plays on the same scheduler, with no chart
+  function curtain(plan, lead = 0.25) { return start(plan, { lead, chart: [] }); }
+
+  // ---------- little sounds: menus, calibration, the card ----------
+  function oneShot(at, secs, draw) {
+    const c = on && ensure(); if (!c || !bank || !bank.ready || bank.ctx !== c) return;
+    const b = newBus(c), t = c.currentTime + 0.01 + at; draw(c, b, t);
+    setTimeout(() => closeBus(b), (at + secs) * 1000);
+  }
+  const sfx = {
+    // a plain menu button: the house soft tick
+    tap() { buzz("select"); oneShot(0, 0.5, (c, b, t) => tone(c, b, t, { f: 1100, vol: 0.05, dur: 0.035, type: "triangle" })); },
+    // a song card picked: one soft piano note
+    pick(m = 72) { buzz("select"); oneShot(0, 1.4, (c, b, t) => playBuf(c, b, bank.piano[m], t, 0.5, 0.22, -0.2, 0.3, 0.3)); },
+    // the calibration's metronome
+    click(at, strong) { buzz("select", at); oneShot(at, 0.5, (c, b, t) => { tone(c, b, t, { f: strong ? 1500 : 1150, vol: 0.08, dur: 0.03, type: "triangle", wet: 0 }); playBuf(c, b, bank.bass[strong ? 41 : 48], t, 0.25, 0.4, 0, 0); }); },
+    // a star lands on the card
+    star(i, at = 0) { buzz(i === 2 ? "medium" : "light", at); oneShot(at, 2, (c, b, t) => playBuf(c, b, bank.piano[[76, 79, 84][i] || 84], t, 0.9, 0.22, 0, 0.45, 0.4)); },
+    // a Perfect take: the gold record lands with a warm chord
+    perfect(at = 0) { buzz("success", at); oneShot(at, 3, (c, b, t) => [72, 76, 79, 84].forEach((m, j) => playBuf(c, b, bank.piano[m], t + j * 0.07, 1.6, 0.18, 0, 0.5, 0.5))); },
+    // the card's last word (once the show is done or skipped)
+    done(at = 0) { buzz("success", at); },
+  };
+
+  return {
+    get on() { return on; }, set(v) { on = !!v; if (master) master.gain.value = on ? VOLUME : 0; },
+    get ctx() { return ctx; }, get running() { return !!(song && song.running); }, get ready() { return !!(bank && bank.ready && bank.ctx === ctx && ctx); },
+    set onRevive(f) { onRevive = f; },
+    ensure, prepare, start, stop, hit, fade, heard, heardCtx, curtain, buzz, sfx, SOFT,
+  };
+})();

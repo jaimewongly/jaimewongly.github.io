@@ -21,6 +21,7 @@
 window.ARCADE_HIDDEN = ["lets-go-fishing", "moss-and-pip", "snack-snake", "cookie-rush", "cozy-kitchen"];  // cookie-rush and cozy-kitchen retired by Jaime 2026-12-21 (cozy-kitchen: "not polished enough ... now that we have Cookie Box"); their pages stay online
 // STAINED GLASS (stained-glass branch, 2026-12-28): hidden until the hub launches it (cover buddy, share picture, portfolio card). Delete this line to reveal it.
 window.ARCADE_HIDDEN.push("stained-glass");
+window.ARCADE_HIDDEN.push("jazz-jam");   // JAZZ JAM: built 2026-12-28, waiting for the hub to launch it
 
 
 // ADDED: the day each game joined the arcade (YYYY-MM-DD), for the town's "New games!" notice board (Jaime, 2026-12-24).
@@ -400,6 +401,12 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("trailride.v1"), st = d && d.stats && typeof d.stats === "object" ? d.stats : {}, t = d && d.trail;
       const r = st.rides | 0, g = st.gold | 0;
       return { stats: [r && `${r} trail${r === 1 ? "" : "s"}`, g && `${g} gold star${g === 1 ? "" : "s"}`], cont: !!(t && typeof t === "object" && !t.won && Array.isArray(t.words) && t.words.length > 1) }; } },
+  // JAZZ JAM (2026-12-28, hidden until the hub launches it): a calm rhythm game in the museum's Jazz Lounge; Lion plays the
+  // double bass. 12 songs. Saves in jazz-jam-v1: best = { songId: { easy, hard } } stars, perfect = { songId: { easy, hard } }.
+  { id: "jazz-jam", name: "Jazz Jam", url: "/jazz-jam/", img: "img/jazz-jam.jpg", blurb: "Play Lion's double bass with the house band: tap the notes as they slide down the strings, from slow walks to swing, bossa and a waltz.", color: "#c9cbe8", tags: ["action", "cozy"],
+    read: (s) => { const d = s.json("jazz-jam-v1"), b = d && d.best && typeof d.best === "object" ? Object.values(d.best) : [], p = d && d.perfect && typeof d.perfect === "object" ? Object.values(d.perfect) : [];
+      const n = b.filter((x) => x && typeof x === "object" && (x.easy || x.hard)).length, g = p.filter((x) => x && typeof x === "object" && (x.easy || x.hard)).length;
+      return { stats: [n && `${n} of 12 songs`, g && `${g} Perfect take${g === 1 ? "" : "s"}`], cont: false }; } },
   // Teatime Sums: was Patchwork Sums (renamed with the Teatime reskin, Jaime 2026-12-23); id and address unchanged
   {
     id: "patchwork-sums", name: "Teatime Sums", url: "/patchwork-sums/", img: "img/patchwork-sums.jpg",
