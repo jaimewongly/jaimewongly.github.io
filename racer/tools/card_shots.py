@@ -40,6 +40,7 @@ SPOTS = {
     "hamster": (0.512, 0.0),   # [hamster] down the clear tube to the giant wheel and its runner (a test track)
     "hoodoo": (0.386, 0.0),    # HOODOO: up the Brachiosaurus's neck toward his head (test track)
     "splash": (0.045, 0.0),    # SPLASH: the slide tower ahead, its tangled tubes, palms and a mushroom fountain (cup 7)
+    "beanstalk": (0.07, 0.0),  # [beanstalk] through the pea-pod tunnel, the beanstalk rising behind
 }
 VW, VH = 800, 560           # the game's view while capturing; the card is a 200:112 band of it (CROP_Y down), less bare road
 CROP_Y, CROP_H = 34, 448
