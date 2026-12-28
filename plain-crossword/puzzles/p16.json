@@ -1,0 +1,57 @@
+{
+ "id": "p16",
+ "title": "Tea Time",
+ "level": "Mini",
+ "blurb": "Warm scones, a sweet treat and the smell of a fresh pot.",
+ "grid": [
+  "TASTY",
+  "R#C#E",
+  "AROMA",
+  "Y#N#S",
+  "SWEET"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "TASTY",
+   "kind": "definition",
+   "clue": "Delicious, like a jam tart fresh from the oven",
+   "nudge": "Yummy, full of flavour.",
+   "why": "*Tasty* means good to eat and full of flavour."
+  },
+  "4A": {
+   "answer": "AROMA",
+   "kind": "definition",
+   "clue": "Lovely smell drifting up from the teapot",
+   "nudge": "Fresh bread and coffee are famous for theirs.",
+   "why": "An *aroma* is a pleasant smell, like the steam curling up from a freshly made pot of tea."
+  },
+  "5A": {
+   "answer": "SWEET",
+   "kind": "blank",
+   "clue": "Home ___ home",
+   "nudge": "Sugary.",
+   "why": "'Home *sweet* home' is what people sigh happily when they get back to their own front door."
+  },
+  "1D": {
+   "answer": "TRAYS",
+   "kind": "definition",
+   "clue": "Flat things for carrying cups and plates",
+   "nudge": "You might bring breakfast in bed on one.",
+   "why": "*Trays* are flat boards with a little rim, perfect for carrying a teapot and cups without spills."
+  },
+  "2D": {
+   "answer": "SCONE",
+   "kind": "definition",
+   "clue": "Little round bake, split and served with jam and cream",
+   "nudge": "Some people say it to rhyme with 'gone', others with 'cone'.",
+   "why": "A *scone* is a small, crumbly bake. Cream first or jam first? People have been arguing about it for years!"
+  },
+  "3D": {
+   "answer": "YEAST",
+   "kind": "definition",
+   "clue": "What bakers add to make bread dough rise",
+   "nudge": "It wakes up in warm water and makes tiny bubbles.",
+   "why": "*Yeast* is a tiny living thing that gives off little bubbles of gas, which make dough puff up and rise."
+  }
+ }
+}

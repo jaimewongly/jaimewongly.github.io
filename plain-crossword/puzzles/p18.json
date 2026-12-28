@@ -1,0 +1,57 @@
+{
+ "id": "p18",
+ "title": "Autumn Walk",
+ "level": "Mini",
+ "blurb": "Brown leaves, a pocket of acorns and a blowy lane.",
+ "grid": [
+  "EXACT",
+  "L#C#A",
+  "BROWN",
+  "O#R#G",
+  "WINDY"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "EXACT",
+   "kind": "definition",
+   "clue": "Just right, down to the last detail",
+   "nudge": "Not roughly, but precisely.",
+   "why": "*Exact* means completely correct, like counting every acorn in your pocket."
+  },
+  "4A": {
+   "answer": "BROWN",
+   "kind": "definition",
+   "clue": "Colour of fallen leaves and toast",
+   "nudge": "Chocolate is this colour too.",
+   "why": "*Brown* is the colour of crunchy autumn leaves, conkers and toast."
+  },
+  "5A": {
+   "answer": "WINDY",
+   "kind": "definition",
+   "clue": "Blowy, a good day for flying a kite",
+   "nudge": "Leaves whirl about on a day like this.",
+   "why": "A *windy* day sends the leaves dancing and tugs at your scarf."
+  },
+  "1D": {
+   "answer": "ELBOW",
+   "kind": "definition",
+   "clue": "Bendy joint in the middle of your arm",
+   "nudge": "Jumpers sometimes get a patch here.",
+   "why": "Your *elbow* is the joint where your arm bends. Old jumpers often wear thin there first."
+  },
+  "2D": {
+   "answer": "ACORN",
+   "kind": "blank",
+   "clue": "Great oaks from little ___s grow",
+   "nudge": "A squirrel buries this little nut in its cup.",
+   "why": "An *acorn* is the seed of an oak tree. The saying means big things start small."
+  },
+  "3D": {
+   "answer": "TANGY",
+   "kind": "definition",
+   "clue": "Sharp and zingy, like a lemon",
+   "nudge": "A sour-sweet taste that makes your mouth tingle.",
+   "why": "*Tangy* means pleasantly sharp, like lemon, lime or a crisp apple."
+  }
+ }
+}

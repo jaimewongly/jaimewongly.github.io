@@ -1,0 +1,219 @@
+{
+ "id": "p30",
+ "title": "Pot Luck",
+ "level": "Medium+",
+ "grid": [
+  "BINGO#MURAL",
+  "L#A#R#U#E#I",
+  "ENGAGED#COG",
+  "S###A###O#H",
+  "SET#NOD#VAT",
+  "##O#I#A#E##",
+  "TEN#CRY#RUB",
+  "A#I###T###A",
+  "BAG#SLIPPER",
+  "L#H#U#M#E#G",
+  "EATEN#EAGLE"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "BINGO",
+   "clue": "Throw away, then leave the numbers game (5)",
+   "def": "numbers game",
+   "type": "charade",
+   "wp": "{Throw away=BIN} + {leave=GO}"
+  },
+  "1D": {
+   "answer": "BLESS",
+   "clue": "Some herb lessons make holy (5)",
+   "def": "make holy",
+   "type": "hidden",
+   "wp": "hid[Some](herb lessons)"
+  },
+  "2D": {
+   "answer": "NAG",
+   "clue": "Pester old horse (3)",
+   "def": "Pester",
+   "type": "double",
+   "wp": "dd",
+   "def2": "old horse"
+  },
+  "3D": {
+   "answer": "ORGANIC",
+   "clue": "Groan, upset with one cold? Naturally grown (7)",
+   "def": "Naturally grown",
+   "type": "charade",
+   "wp": "ana[upset](Groan) + {one:I} + {cold:C}",
+   "note": "Two steps: mix up GROAN to get ORGAN, then add I and C."
+  },
+  "4A": {
+   "answer": "MURAL",
+   "clue": "Wall art found in emu rally (5)",
+   "def": "Wall art",
+   "type": "hidden",
+   "wp": "hid[found in](emu rally)"
+  },
+  "4D": {
+   "answer": "MUD",
+   "clue": "Dirt found in warm udon (3)",
+   "def": "Dirt",
+   "type": "hidden",
+   "wp": "hid[found in](warm udon)",
+   "note": "Udon are thick noodles, often served in a warm broth."
+  },
+  "5D": {
+   "answer": "RECOVER",
+   "clue": "About to hide? Get better (7)",
+   "def": "Get better",
+   "type": "charade",
+   "wp": "{About:RE} + {hide=COVER}",
+   "note": "Sneaky: “About” is RE, and “to” just joins it to COVER."
+  },
+  "6D": {
+   "answer": "LIGHT",
+   "clue": "Small, losing its head? Not heavy (5)",
+   "def": "Not heavy",
+   "type": "deletion",
+   "wp": "dfirst[losing its head]({Small=SLIGHT})"
+  },
+  "7A": {
+   "answer": "ENGAGED",
+   "clue": "Hire daughter, about to wed (7)",
+   "def": "about to wed",
+   "type": "charade",
+   "wp": "{Hire=ENGAGE} + {daughter:D}",
+   "note": "“About” is part of the definition here, not RE."
+  },
+  "8A": {
+   "answer": "COG",
+   "clue": "Wheel tooth found in taco grill (3)",
+   "def": "Wheel tooth",
+   "type": "hidden",
+   "wp": "hid[found in](taco grill)"
+  },
+  "9A": {
+   "answer": "SET",
+   "clue": "Collection or ready (3)",
+   "def": "Collection",
+   "type": "double",
+   "wp": "dd",
+   "def2": "ready",
+   "note": "On your marks, get set, go! Set means ready."
+  },
+  "10D": {
+   "answer": "TONIGHT",
+   "clue": "Towards a knight, we hear, this evening (7)",
+   "def": "this evening",
+   "type": "charade",
+   "wp": "{Towards=TO} + snd[we hear]({knight=KNIGHT} > NIGHT)",
+   "note": "Two steps: TO, then a word that sounds like knight."
+  },
+  "11A": {
+   "answer": "NOD",
+   "clue": "Put on, returning, for a sign of agreement (3)",
+   "def": "sign of agreement",
+   "type": "reversal",
+   "wp": "rev[returning]({Put on=DON})",
+   "note": "To don a hat is to put it on."
+  },
+  "12D": {
+   "answer": "DAYTIME",
+   "clue": "Date with a spell for the hours of light (7)",
+   "def": "hours of light",
+   "type": "charade",
+   "wp": "{Date=DAY} + {a spell=TIME}"
+  },
+  "13A": {
+   "answer": "VAT",
+   "clue": "Big tub found in lava trail (3)",
+   "def": "Big tub",
+   "type": "hidden",
+   "wp": "hid[found in](lava trail)"
+  },
+  "14A": {
+   "answer": "TEN",
+   "clue": "Mesh back for a perfect score (3)",
+   "def": "perfect score",
+   "type": "reversal",
+   "wp": "rev[back]({Mesh=NET})"
+  },
+  "14D": {
+   "answer": "TABLE",
+   "clue": "Bleat, rearranged, for a chart (5)",
+   "def": "chart",
+   "type": "anagram",
+   "wp": "ana[rearranged](Bleat)"
+  },
+  "15A": {
+   "answer": "CRY",
+   "clue": "Shout or bird's call (3)",
+   "def": "Shout",
+   "type": "double",
+   "wp": "dd",
+   "def2": "bird's call"
+  },
+  "16A": {
+   "answer": "RUB",
+   "clue": "Massage found in guru baths (3)",
+   "def": "Massage",
+   "type": "hidden",
+   "wp": "hid[found in](guru baths)"
+  },
+  "17D": {
+   "answer": "BARGE",
+   "clue": "Canal boat, or push in (5)",
+   "def": "Canal boat",
+   "type": "double",
+   "wp": "dd",
+   "def2": "push in"
+  },
+  "18A": {
+   "answer": "BAG",
+   "clue": "Chatter returned a sack (3)",
+   "def": "sack",
+   "type": "reversal",
+   "wp": "rev[returned]({Chatter=GAB})",
+   "note": "Gab is chatter, as in the gift of the gab."
+  },
+  "19A": {
+   "answer": "SLIPPER",
+   "clue": "Ripples, all over the place? Comfy shoe (7)",
+   "def": "Comfy shoe",
+   "type": "anagram",
+   "wp": "ana[all over the place](Ripples)"
+  },
+  "19D": {
+   "answer": "SUN",
+   "clue": "Star found in this unit (3)",
+   "def": "Star",
+   "type": "hidden",
+   "wp": "hid[found in](this unit)",
+   "note": "The sun is our nearest star."
+  },
+  "20D": {
+   "answer": "PEG",
+   "clue": "Clothes pin found in a cheap egg cup (3)",
+   "def": "Clothes pin",
+   "type": "hidden",
+   "wp": "hid[found in](cheap egg cup)"
+  },
+  "21A": {
+   "answer": "EATEN",
+   "clue": "Whisked, headless, and consumed (5)",
+   "def": "consumed",
+   "type": "deletion",
+   "wp": "dfirst[headless]({Whisked=BEATEN})",
+   "note": "Whisked eggs are beaten eggs."
+  },
+  "22A": {
+   "answer": "EAGLE",
+   "clue": "Big bird, or two under par (5)",
+   "def": "Big bird",
+   "type": "double",
+   "wp": "dd",
+   "def2": "two under par",
+   "note": "In golf, an eagle is two strokes under par on a hole."
+  }
+ },
+ "blurb": "Whatever's in the pot: two-step clues, sneaky misdirection and a few turnarounds."
+}

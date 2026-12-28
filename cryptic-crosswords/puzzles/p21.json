@@ -1,0 +1,156 @@
+{
+ "id": "p21",
+ "title": "Tea for Two",
+ "level": "Gentle",
+ "grid": [
+  "DEBUT#COW",
+  "E#A#O#U#I",
+  "WOK#RIPEN",
+  "##E#N#B#D",
+  "ECHO#ROSY",
+  "Q#O#S#A##",
+  "USUAL#RED",
+  "I#S#A#D#I",
+  "PIE#BISON"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "DEBUT",
+   "clue": "First appearance found in homemade butter (5)",
+   "def": "First appearance",
+   "type": "hidden",
+   "wp": "hid[found in](homemade butter)"
+  },
+  "1D": {
+   "answer": "DEW",
+   "clue": "Morning drops owed, we hear (3)",
+   "def": "Morning drops",
+   "type": "homophone",
+   "wp": "snd[we hear]({owed=DUE} > DEW)",
+   "note": "Owed means due, and due sounds just like dew."
+  },
+  "2D": {
+   "answer": "BAKEHOUSE",
+   "clue": "Cook in the oven, then home: a bakery (9)",
+   "def": "bakery",
+   "type": "charade",
+   "wp": "{Cook in the oven=BAKE} + {home=HOUSE}"
+  },
+  "3D": {
+   "answer": "TORN",
+   "clue": "Ripped or undecided (4)",
+   "def": "Ripped",
+   "type": "double",
+   "wp": "dd",
+   "def2": "undecided",
+   "note": "If you're torn between two choices, you can't decide."
+  },
+  "4A": {
+   "answer": "COW",
+   "clue": "Dairy animal found in taco wagon (3)",
+   "def": "Dairy animal",
+   "type": "hidden",
+   "wp": "hid[found in](taco wagon)"
+  },
+  "4D": {
+   "answer": "CUPBOARDS",
+   "clue": "Kitchen units: broad cups, sorted (9)",
+   "def": "Kitchen units",
+   "type": "anagram",
+   "wp": "ana[sorted](broad cups)"
+  },
+  "5D": {
+   "answer": "WINDY",
+   "clue": "Breezy or twisty (5)",
+   "def": "Breezy",
+   "type": "double",
+   "wp": "dd",
+   "def2": "twisty",
+   "note": "A windy road twists and turns."
+  },
+  "6A": {
+   "answer": "WOK",
+   "clue": "West is all right for a stir-fry pan (3)",
+   "def": "stir-fry pan",
+   "type": "charade",
+   "wp": "{West:W} + {all right=OK}"
+  },
+  "7A": {
+   "answer": "RIPEN",
+   "clue": "Mature as some trip ends (5)",
+   "def": "Mature",
+   "type": "hidden",
+   "wp": "hid[some](trip ends)"
+  },
+  "8A": {
+   "answer": "ECHO",
+   "clue": "Repeat found in nice chocolate (4)",
+   "def": "Repeat",
+   "type": "hidden",
+   "wp": "hid[found in](nice chocolate)"
+  },
+  "8D": {
+   "answer": "EQUIP",
+   "clue": "Fit out east with a witty remark (5)",
+   "def": "Fit out",
+   "type": "charade",
+   "wp": "{east:E} + {a witty remark=QUIP}"
+  },
+  "9A": {
+   "answer": "ROSY",
+   "clue": "Pink and hopeful (4)",
+   "def": "Pink",
+   "type": "double",
+   "wp": "dd",
+   "def2": "hopeful",
+   "note": "A rosy future is a hopeful one."
+  },
+  "10D": {
+   "answer": "SLAB",
+   "clue": "Labs, wild, for a thick slice (4)",
+   "def": "thick slice",
+   "type": "anagram",
+   "wp": "ana[wild](Labs)",
+   "note": "The labs here are Labrador dogs, running wild."
+  },
+  "11A": {
+   "answer": "USUAL",
+   "clue": "Normal, or a regular drink order (5)",
+   "def": "Normal",
+   "type": "double",
+   "wp": "dd",
+   "def2": "a regular drink order",
+   "note": "“The usual, please!” is what a regular says at the café."
+  },
+  "12A": {
+   "answer": "RED",
+   "clue": "Blushing, partly from pure delight (3)",
+   "def": "Blushing",
+   "type": "hidden",
+   "wp": "hid[partly](pure delight)"
+  },
+  "13D": {
+   "answer": "DIN",
+   "clue": "Daughter at home makes a racket (3)",
+   "def": "racket",
+   "type": "charade",
+   "wp": "{Daughter:D} + {at home:IN}",
+   "note": "A din is a loud racket."
+  },
+  "14A": {
+   "answer": "PIE",
+   "clue": "Quiet, that is, for a baked treat (3)",
+   "def": "baked treat",
+   "type": "charade",
+   "wp": "{Quiet:P} + {that is:IE}"
+  },
+  "15A": {
+   "answer": "BISON",
+   "clue": "Herb is on toast, hiding a shaggy beast (5)",
+   "def": "shaggy beast",
+   "type": "hidden",
+   "wp": "hid[hiding](Herb is on toast)"
+  }
+ },
+ "blurb": "A gentle pot for two: hidden treats, double meanings and easy charades."
+}

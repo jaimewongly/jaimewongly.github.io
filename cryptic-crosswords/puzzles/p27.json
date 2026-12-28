@@ -1,0 +1,202 @@
+{
+ "id": "p27",
+ "title": "Morning Cuppa",
+ "level": "Medium",
+ "grid": [
+  "DESKTOP#FIG",
+  "I#K#R#A#E#Y",
+  "STYLE#REALM",
+  "T###A#K#T##",
+  "ADD#TEACHER",
+  "N#R#####E#E",
+  "TRACTOR#RAP",
+  "##W#R#O###L",
+  "CHINA#DELTA",
+  "A#N#I#E#A#C",
+  "TAG#TROUBLE"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "DESKTOP",
+   "clue": "Bureau lid for a computer (7)",
+   "def": "computer",
+   "type": "charade",
+   "wp": "{Bureau=DESK} + {lid=TOP}",
+   "note": "A bureau is a writing desk."
+  },
+  "1D": {
+   "answer": "DISTANT",
+   "clue": "Stand it, all over the place? Far away (7)",
+   "def": "Far away",
+   "type": "anagram",
+   "wp": "ana[all over the place](Stand it)"
+  },
+  "2D": {
+   "answer": "SKY",
+   "clue": "Heavens found in desk yoga (3)",
+   "def": "Heavens",
+   "type": "hidden",
+   "wp": "hid[found in](desk yoga)"
+  },
+  "3D": {
+   "answer": "TREAT",
+   "clue": "Delight or nurse (5)",
+   "def": "Delight",
+   "type": "double",
+   "wp": "dd",
+   "def2": "nurse",
+   "note": "A treat is a delight, and a doctor treats (nurses) the sick."
+  },
+  "4D": {
+   "answer": "PARKA",
+   "clue": "Green space with a warm coat (5)",
+   "def": "warm coat",
+   "type": "charade",
+   "wp": "{Green space=PARK} + {a=A}"
+  },
+  "5A": {
+   "answer": "FIG",
+   "clue": "Fruit found in the leaf I gathered (3)",
+   "def": "Fruit",
+   "type": "hidden",
+   "wp": "hid[found in](leaf I gathered)"
+  },
+  "5D": {
+   "answer": "FEATHER",
+   "clue": "Deed for her? A plume! (7)",
+   "def": "plume",
+   "type": "charade",
+   "wp": "{Deed=FEAT} + {her=HER}"
+  },
+  "6D": {
+   "answer": "GYM",
+   "clue": "Workout room found in foggy mornings (3)",
+   "def": "Workout room",
+   "type": "hidden",
+   "wp": "hid[found in](foggy mornings)"
+  },
+  "7A": {
+   "answer": "STYLE",
+   "clue": "Fashion: fence steps, we hear (5)",
+   "def": "Fashion",
+   "type": "homophone",
+   "wp": "snd[we hear]({fence steps=STILE} > STYLE)",
+   "note": "A stile is a set of steps for climbing over a fence."
+  },
+  "8A": {
+   "answer": "REALM",
+   "clue": "Kingdom found in pure almond milk (5)",
+   "def": "Kingdom",
+   "type": "hidden",
+   "wp": "hid[found in](pure almond milk)"
+  },
+  "9A": {
+   "answer": "ADD",
+   "clue": "Put in some bread dough (3)",
+   "def": "Put in",
+   "type": "hidden",
+   "wp": "hid[some](bread dough)"
+  },
+  "10D": {
+   "answer": "DRAWING",
+   "clue": "Sketch, or pulling (7)",
+   "def": "Sketch",
+   "type": "double",
+   "wp": "dd",
+   "def2": "pulling",
+   "note": "A horse drawing a cart is pulling it."
+  },
+  "11A": {
+   "answer": "TEACHER",
+   "clue": "The race, sorted, for an instructor (7)",
+   "def": "instructor",
+   "type": "anagram",
+   "wp": "ana[sorted](The race)"
+  },
+  "12D": {
+   "answer": "REPLACE",
+   "clue": "Put back about a spot (7)",
+   "def": "Put back",
+   "type": "charade",
+   "wp": "{about:RE} + {spot=PLACE}"
+  },
+  "13A": {
+   "answer": "TRACTOR",
+   "clue": "Land area, nothing right, gives a farm vehicle (7)",
+   "def": "farm vehicle",
+   "type": "charade",
+   "wp": "{Land area=TRACT} + {nothing:O} + {right:R}",
+   "note": "A tract is an area of land."
+  },
+  "14D": {
+   "answer": "TRAIT",
+   "clue": "Feature found in extra items (5)",
+   "def": "Feature",
+   "type": "hidden",
+   "wp": "hid[found in](extra items)",
+   "note": "A trait is a feature of someone's character."
+  },
+  "15D": {
+   "answer": "RODEO",
+   "clue": "Rode with nothing for a cowboy show (5)",
+   "def": "cowboy show",
+   "type": "charade",
+   "wp": "{Rode=RODE} + {nothing:O}"
+  },
+  "16A": {
+   "answer": "RAP",
+   "clue": "Average back for a knock (3)",
+   "def": "knock",
+   "type": "reversal",
+   "wp": "rev[back]({Average=PAR})",
+   "note": "Par means average, as in “not up to par”."
+  },
+  "17A": {
+   "answer": "CHINA",
+   "clue": "Porcelain hidden in beach in autumn (5)",
+   "def": "Porcelain",
+   "type": "hidden",
+   "wp": "hid[hidden in](beach in autumn)"
+  },
+  "17D": {
+   "answer": "CAT",
+   "clue": "Pet found in magic attic (3)",
+   "def": "Pet",
+   "type": "hidden",
+   "wp": "hid[found in](magic attic)"
+  },
+  "18A": {
+   "answer": "DELTA",
+   "clue": "Dealt, wild, at a river mouth (5)",
+   "def": "river mouth",
+   "type": "anagram",
+   "wp": "ana[wild](Dealt)",
+   "note": "A delta is the wide, fan-shaped mouth of a river."
+  },
+  "19D": {
+   "answer": "LAB",
+   "clue": "Science room or dog (3)",
+   "def": "Science room",
+   "type": "double",
+   "wp": "dd",
+   "def2": "dog",
+   "note": "Lab is short for laboratory, and for a Labrador dog."
+  },
+  "20A": {
+   "answer": "TAG",
+   "clue": "Label, or game of chase (3)",
+   "def": "Label",
+   "type": "double",
+   "wp": "dd",
+   "def2": "game of chase"
+  },
+  "21A": {
+   "answer": "TROUBLE",
+   "clue": "Our belt broken? Bother! (7)",
+   "def": "Bother",
+   "type": "anagram",
+   "wp": "ana[broken](Our belt)"
+  }
+ },
+ "blurb": "A fresh morning cup: hidden words and charades, with a sounds-like, a turnaround and some double meanings."
+}

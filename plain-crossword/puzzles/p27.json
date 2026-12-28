@@ -1,0 +1,203 @@
+{
+ "id": "p27",
+ "title": "Spring Cleaning",
+ "level": "Chewy",
+ "blurb": "Windows flung open, curtains washed and blossom outside.",
+ "grid": [
+  "SHRUB#FUDGE",
+  "T#A#L#O#U#N",
+  "IMPROVE#SAT",
+  "F###S###T#R",
+  "FIR#SON#IVY",
+  "##E#O#A#N##",
+  "WAG#MAT#GEM",
+  "I#U###U###I",
+  "PAL#CURTAIN",
+  "E#A#A#A#I#C",
+  "SCRUB#LEDGE"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "SHRUB",
+   "kind": "definition",
+   "clue": "Bush in the garden",
+   "nudge": "A hedge is made of a row of these.",
+   "why": "A *shrub* is a woody plant smaller than a tree, like a rose bush."
+  },
+  "4A": {
+   "answer": "FUDGE",
+   "kind": "definition",
+   "clue": "Soft, sugary sweet cut into squares",
+   "nudge": "Also: dodge a question with a vague answer.",
+   "why": "*Fudge* is a rich, buttery sweet. To fudge something is to blur the details, which you can't do with dust!"
+  },
+  "7A": {
+   "answer": "IMPROVE",
+   "kind": "definition",
+   "clue": "Make better",
+   "nudge": "What a good clean does to a room.",
+   "why": "To *improve* is to make something better than it was."
+  },
+  "8A": {
+   "answer": "SAT",
+   "kind": "definition",
+   "clue": "Took a seat for a well-earned rest",
+   "nudge": "Past tense of a word that means take a seat.",
+   "why": "*Sat* is the past of sit: after all that scrubbing, we sat down with a cup of tea."
+  },
+  "9A": {
+   "answer": "FIR",
+   "kind": "definition",
+   "clue": "Evergreen tree with needles",
+   "nudge": "Its cones hang from the branches.",
+   "why": "A *fir* is a tall tree with needles instead of leaves, green all year round."
+  },
+  "11A": {
+   "answer": "SON",
+   "kind": "definition",
+   "clue": "Someone's boy",
+   "nudge": "A daughter's brother.",
+   "why": "A *son* is a boy or man in relation to his parents."
+  },
+  "13A": {
+   "answer": "IVY",
+   "kind": "definition",
+   "clue": "Climbing plant that clings to old walls",
+   "nudge": "Its glossy leaves climb up walls and trees.",
+   "why": "*Ivy* is a climbing evergreen that clings to walls and trees with tiny roots."
+  },
+  "14A": {
+   "answer": "WAG",
+   "kind": "definition",
+   "clue": "What a happy dog does with its tail",
+   "nudge": "Swish, swish.",
+   "why": "To *wag* is to wave quickly from side to side, like a dog's tail."
+  },
+  "15A": {
+   "answer": "MAT",
+   "kind": "definition",
+   "clue": "Little rug by the door for wiping your feet",
+   "nudge": "Give it a good shake outside.",
+   "why": "A *mat* is a small rug, like the one by the door. Spring cleaning means a good shake."
+  },
+  "16A": {
+   "answer": "GEM",
+   "kind": "playful",
+   "clue": "Precious stone, or a real treasure of a friend?",
+   "nudge": "Two meanings: something sparkly, and someone lovely.",
+   "why": "A *gem* is a precious stone, and a person who's kind and helpful is called a gem too."
+  },
+  "18A": {
+   "answer": "PAL",
+   "kind": "definition",
+   "clue": "Good friend",
+   "nudge": "A buddy.",
+   "why": "A *pal* is a friend, handy to have around when there's lots of tidying to do."
+  },
+  "19A": {
+   "answer": "CURTAIN",
+   "kind": "definition",
+   "clue": "It's drawn at night and washed in spring",
+   "nudge": "It hangs at the window.",
+   "why": "A *curtain* is cloth that hangs at a window. You draw the curtains to close them at night."
+  },
+  "21A": {
+   "answer": "SCRUB",
+   "kind": "definition",
+   "clue": "Give the floor a good hard clean",
+   "nudge": "Use a brush and some elbow grease.",
+   "why": "To *scrub* is to clean by rubbing hard, usually with a brush."
+  },
+  "22A": {
+   "answer": "LEDGE",
+   "kind": "definition",
+   "clue": "Shelf below the window, often dusty",
+   "nudge": "A narrow shelf jutting out from a wall.",
+   "why": "A *ledge* is a narrow flat shelf, like a windowsill, and a favourite spot for dust and cats."
+  },
+  "1D": {
+   "answer": "STIFF",
+   "kind": "definition",
+   "clue": "Hard to bend, like brand-new boots",
+   "nudge": "Achy muscles after a busy day feel this way.",
+   "why": "*Stiff* means not bending easily, like new leather, or your back after a long day of scrubbing."
+  },
+  "2D": {
+   "answer": "RAP",
+   "kind": "definition",
+   "clue": "Sharp knock at the door",
+   "nudge": "Tap, tap!",
+   "why": "A *rap* is a quick knock, like a neighbour rapping on the door."
+  },
+  "3D": {
+   "answer": "BLOSSOM",
+   "kind": "definition",
+   "clue": "Spring flowers on a fruit tree",
+   "nudge": "Pink and white petals on the cherry tree.",
+   "why": "*Blossom* is the flowers on a tree in spring, before the fruit grows."
+  },
+  "4D": {
+   "answer": "FOE",
+   "kind": "definition",
+   "clue": "Enemy",
+   "nudge": "The opposite of a friend.",
+   "why": "A *foe* is an enemy. The only foe on cleaning day is the dust!"
+  },
+  "5D": {
+   "answer": "DUSTING",
+   "kind": "definition",
+   "clue": "Taking a cloth to the shelves",
+   "nudge": "A feather duster does this job.",
+   "why": "*Dusting* is wiping away the fine dirt that settles on shelves and ornaments."
+  },
+  "6D": {
+   "answer": "ENTRY",
+   "kind": "definition",
+   "clue": "Way in",
+   "nudge": "Something put into a contest is one too.",
+   "why": "An *entry* is a way in, like a door or hallway. Something sent into a competition is an entry too."
+  },
+  "10D": {
+   "answer": "REGULAR",
+   "kind": "definition",
+   "clue": "Usual and normal",
+   "nudge": "Happening at the same time every week.",
+   "why": "*Regular* means normal and usual, or happening at steady times, like a regular cleaning day."
+  },
+  "12D": {
+   "answer": "NATURAL",
+   "kind": "definition",
+   "clue": "Made by nature, not by people",
+   "nudge": "Not artificial.",
+   "why": "*Natural* means coming from nature, like sunlight, fresh air and spring breezes."
+  },
+  "14D": {
+   "answer": "WIPES",
+   "kind": "definition",
+   "clue": "Cleans with a cloth",
+   "nudge": "What you do to a smeary window.",
+   "why": "To wipe is to rub clean with a cloth: she *wipes* the window until it sparkles."
+  },
+  "17D": {
+   "answer": "MINCE",
+   "kind": "definition",
+   "clue": "Chop into tiny pieces",
+   "nudge": "A pie of dried fruit is named after it.",
+   "why": "To *mince* is to chop very finely. Mince pies are filled with chopped dried fruit and spice."
+  },
+  "19D": {
+   "answer": "CAB",
+   "kind": "definition",
+   "clue": "Taxi",
+   "nudge": "Hail one in the street.",
+   "why": "A *cab* is a taxi. The front of a lorry where the driver sits is a cab too."
+  },
+  "20D": {
+   "answer": "AID",
+   "kind": "definition",
+   "clue": "Help",
+   "nudge": "First ... is quick help for a scraped knee.",
+   "why": "*Aid* means help, as in first aid."
+  }
+ }
+}

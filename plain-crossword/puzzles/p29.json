@@ -1,0 +1,203 @@
+{
+ "id": "p29",
+ "title": "Art Class",
+ "level": "Chewy",
+ "blurb": "Pencils, a pot of ink and some very messy spots.",
+ "grid": [
+  "SPOTS#ISSUE",
+  "T#U#H#N#T#V",
+  "ARTWORK#RYE",
+  "M###P###E#R",
+  "POT#PEP#TRY",
+  "##O#E#E#C##",
+  "COW#RUN#HEM",
+  "H#A###C###U",
+  "AIR#PAINTER",
+  "R#D#A#L#O#A",
+  "MESSY#SWELL"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "SPOTS",
+   "kind": "playful",
+   "clue": "What a leopard can't change, or a painter dabs?",
+   "nudge": "Round marks.",
+   "why": "*Spots* are small round marks. A leopard can't change its spots, the saying goes, but a painter can add as many as they like."
+  },
+  "4A": {
+   "answer": "ISSUE",
+   "kind": "definition",
+   "clue": "Copy of a magazine, or a problem to sort out",
+   "nudge": "Monthly comics come out one at a time.",
+   "why": "An *issue* is one edition of a magazine or comic, and also a matter to deal with."
+  },
+  "7A": {
+   "answer": "ARTWORK",
+   "kind": "definition",
+   "clue": "Paintings, drawings and models, all together",
+   "nudge": "What goes up on the classroom wall.",
+   "why": "*Artwork* means pictures and other made things, like the paintings pinned up after class."
+  },
+  "8A": {
+   "answer": "RYE",
+   "kind": "definition",
+   "clue": "Grain used for dark, chewy bread",
+   "nudge": "Its crackers are crisp and grey-brown.",
+   "why": "*Rye* is a grain a bit like wheat, used for dark bread and crispbreads."
+  },
+  "9A": {
+   "answer": "POT",
+   "kind": "definition",
+   "clue": "Jar for rinsing brushes, or one for plants",
+   "nudge": "Clay is shaped into one on a spinning wheel.",
+   "why": "A *pot* is a round container. Water pots for brushes soon turn every colour at once."
+  },
+  "11A": {
+   "answer": "PEP",
+   "kind": "definition",
+   "clue": "Get-up-and-go",
+   "nudge": "Energy and bounce.",
+   "why": "*Pep* is lively energy. A pep talk cheers people on."
+  },
+  "13A": {
+   "answer": "TRY",
+   "kind": "definition",
+   "clue": "Have a go",
+   "nudge": "Give it your best shot.",
+   "why": "To *try* is to have a go, which is all art class asks of anyone."
+  },
+  "14A": {
+   "answer": "COW",
+   "kind": "definition",
+   "clue": "Black-and-white milk-giver often painted in a field",
+   "nudge": "It says moo.",
+   "why": "A *cow* is a farm animal kept for milk, and a favourite thing to paint in a country scene."
+  },
+  "15A": {
+   "answer": "RUN",
+   "kind": "playful",
+   "clue": "What wet paint might do when you hold it upright?",
+   "nudge": "It drips down the paper.",
+   "why": "Paint that's too watery will *run* down the page, leaving streaky drips. Runny paint can look lovely, on purpose!"
+  },
+  "16A": {
+   "answer": "HEM",
+   "kind": "definition",
+   "clue": "Folded and stitched bottom edge of a smock",
+   "nudge": "Turn up a skirt to shorten it.",
+   "why": "A *hem* is an edge folded over and sewn so it doesn't fray."
+  },
+  "18A": {
+   "answer": "AIR",
+   "kind": "definition",
+   "clue": "What you breathe, or what fills a balloon",
+   "nudge": "It's all around us, but you can't see it.",
+   "why": "*Air* is the invisible mix of gases we breathe, and blowing it into a balloon makes it swell."
+  },
+  "19A": {
+   "answer": "PAINTER",
+   "kind": "definition",
+   "clue": "Artist with a brush, or a decorator with a roller",
+   "nudge": "Someone at an easel.",
+   "why": "A *painter* paints, whether it's a portrait on canvas or the hallway wall."
+  },
+  "21A": {
+   "answer": "MESSY",
+   "kind": "definition",
+   "clue": "Covered in splodges, like a smock after art class",
+   "nudge": "Untidy.",
+   "why": "*Messy* means untidy and splattered. Sometimes the messiest art is the most fun."
+  },
+  "22A": {
+   "answer": "SWELL",
+   "kind": "definition",
+   "clue": "Grow bigger, like a wave rising out at sea",
+   "nudge": "An old word for brilliant, too.",
+   "why": "To *swell* is to grow bigger. Waves swell before they break, and 'swell!' used to mean 'great!'"
+  },
+  "1D": {
+   "answer": "STAMP",
+   "kind": "definition",
+   "clue": "Inky shape pressed onto paper, or a letter's sticker",
+   "nudge": "You can cut one from half a potato.",
+   "why": "A *stamp* makes a printed shape when you press it with ink. The little sticker on a letter is a stamp too."
+  },
+  "2D": {
+   "answer": "OUT",
+   "kind": "playful",
+   "clue": "Like a fire that's stopped burning, or the tide far from shore?",
+   "nudge": "The opposite of in.",
+   "why": "*Out* means not in: a fire that has gone out, or the tide when it is out and the beach is wide and wet."
+  },
+  "3D": {
+   "answer": "SHOPPER",
+   "kind": "definition",
+   "clue": "Someone with a basket at the market",
+   "nudge": "A customer.",
+   "why": "A *shopper* is someone buying things, maybe paints and paper from the art shop."
+  },
+  "4D": {
+   "answer": "INK",
+   "kind": "definition",
+   "clue": "Black fluid for a fountain pen",
+   "nudge": "A squid squirts it to hide.",
+   "why": "*Ink* is the coloured liquid in pens. Squids and octopuses squirt ink to escape."
+  },
+  "5D": {
+   "answer": "STRETCH",
+   "kind": "definition",
+   "clue": "Pull tight, like a canvas over a wooden frame",
+   "nudge": "Do it to your arms after sitting a long time.",
+   "why": "To *stretch* is to pull something tight or make it longer. Artists stretch canvas over a frame before painting."
+  },
+  "6D": {
+   "answer": "EVERY",
+   "kind": "definition",
+   "clue": "Each and all",
+   "nudge": "Not one left out.",
+   "why": "*Every* means each one, with none missing: every child gets a brush."
+  },
+  "10D": {
+   "answer": "TOWARDS",
+   "kind": "definition",
+   "clue": "In the direction of",
+   "nudge": "Heading for.",
+   "why": "*Towards* means in the direction of something, like walking towards the art room."
+  },
+  "12D": {
+   "answer": "PENCILS",
+   "kind": "definition",
+   "clue": "They need sharpening when they go blunt",
+   "nudge": "Colouring ones come in a big box.",
+   "why": "*Pencils* have a thin stick of graphite or colour inside a wooden case."
+  },
+  "14D": {
+   "answer": "CHARM",
+   "kind": "definition",
+   "clue": "Lucky trinket on a bracelet",
+   "nudge": "Delightful appeal, too.",
+   "why": "A *charm* is a little ornament on a bracelet, and also the quality of being delightful."
+  },
+  "17D": {
+   "answer": "MURAL",
+   "kind": "definition",
+   "clue": "Picture painted straight onto a wall",
+   "nudge": "A whole class might work on one together.",
+   "why": "A *mural* is a big painting made directly on a wall."
+  },
+  "19D": {
+   "answer": "PAY",
+   "kind": "definition",
+   "clue": "Hand over money for",
+   "nudge": "What you do at the till.",
+   "why": "To *pay* is to give money for something, like a new set of paints."
+  },
+  "20D": {
+   "answer": "TOE",
+   "kind": "definition",
+   "clue": "Little digit on your foot",
+   "nudge": "There are five on each foot.",
+   "why": "A *toe* is one of the digits on your foot."
+  }
+ }
+}

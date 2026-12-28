@@ -1,0 +1,145 @@
+{
+ "id": "p20",
+ "title": "Birthday Party",
+ "level": "Easy",
+ "blurb": "Music, sprinkles and a guest at the door.",
+ "grid": [
+  "MUSIC#CAP",
+  "A#P#O#E#E",
+  "NOR#MELON",
+  "##I#B#E#N",
+  "FIND#OBEY",
+  "U#K#F#R##",
+  "SOLAR#ASK",
+  "S#E#O#T#I",
+  "YES#GUEST"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "MUSIC",
+   "kind": "definition",
+   "clue": "Songs to dance to when the party gets going",
+   "nudge": "Pass the parcel stops when this does.",
+   "why": "*Music* gets everyone dancing, and in pass the parcel, the parcel stops when the music stops."
+  },
+  "4A": {
+   "answer": "CAP",
+   "kind": "definition",
+   "clue": "Lid on a pen, or a hat with a peak",
+   "nudge": "Bottles have one too.",
+   "why": "A *cap* is a small lid, like the one on a pen, and also a soft hat with a peak at the front."
+  },
+  "6A": {
+   "answer": "NOR",
+   "kind": "blank",
+   "clue": "Neither here ___ there",
+   "nudge": "It goes with 'neither'.",
+   "why": "'Neither here *nor* there' means it doesn't matter either way."
+  },
+  "7A": {
+   "answer": "MELON",
+   "kind": "definition",
+   "clue": "Big juicy fruit cut into party slices",
+   "nudge": "Water- is the green one that's red inside.",
+   "why": "A *melon* is a large, juicy fruit. Watermelon slices are a party favourite on a hot day."
+  },
+  "8A": {
+   "answer": "FIND",
+   "kind": "definition",
+   "clue": "Discover, like a hidden prize",
+   "nudge": "What hide-and-seek is all about.",
+   "why": "To *find* something is to discover where it is, like the hidden sweets in a treasure hunt."
+  },
+  "9A": {
+   "answer": "OBEY",
+   "kind": "definition",
+   "clue": "Do as you're told",
+   "nudge": "A good dog does this when you say sit.",
+   "why": "To *obey* is to follow instructions, like when the games leader says 'Freeze!'"
+  },
+  "11A": {
+   "answer": "SOLAR",
+   "kind": "definition",
+   "clue": "Powered by the sun",
+   "nudge": "Panels on a roof can be this kind.",
+   "why": "*Solar* means to do with the sun. Solar panels turn sunshine into electricity."
+  },
+  "12A": {
+   "answer": "ASK",
+   "kind": "blank",
+   "clue": "___ and you shall receive",
+   "nudge": "Put a question.",
+   "why": "'*Ask* and you shall receive' means you often get what you want just by asking nicely."
+  },
+  "14A": {
+   "answer": "YES",
+   "kind": "definition",
+   "clue": "Happy answer to 'Would you like some cake?'",
+   "nudge": "The opposite of no.",
+   "why": "*Yes*, please! The only answer to more birthday cake."
+  },
+  "15A": {
+   "answer": "GUEST",
+   "kind": "definition",
+   "clue": "Someone invited to the party",
+   "nudge": "The host welcomes every one of them.",
+   "why": "A *guest* is a person invited to a party or to stay in your home."
+  },
+  "1D": {
+   "answer": "MAN",
+   "kind": "blank",
+   "clue": "Snow___ with a carrot nose",
+   "nudge": "A grown-up boy.",
+   "why": "A snow*man* is built from big balls of snow, with a carrot for a nose."
+  },
+  "2D": {
+   "answer": "SPRINKLES",
+   "kind": "definition",
+   "clue": "Tiny sugary bits scattered over icing",
+   "nudge": "Rainbow-coloured, they're also called hundreds and thousands.",
+   "why": "*Sprinkles* are tiny coloured sugar strands or balls for decorating cakes and cupcakes."
+  },
+  "3D": {
+   "answer": "COMB",
+   "kind": "definition",
+   "clue": "Tidy your hair before the party",
+   "nudge": "It has teeth but never bites.",
+   "why": "To *comb* your hair is to tidy it with a comb, which has a row of thin teeth."
+  },
+  "4D": {
+   "answer": "CELEBRATE",
+   "kind": "definition",
+   "clue": "Mark a special day with a party",
+   "nudge": "Balloons, cake and cheering are all ways to do it.",
+   "why": "To *celebrate* is to do something fun to mark a happy occasion, like a birthday."
+  },
+  "5D": {
+   "answer": "PENNY",
+   "kind": "definition",
+   "clue": "Small coin",
+   "nudge": "In for a ..., in for a pound.",
+   "why": "A *penny* is a coin of very little value. 'A penny for your thoughts' means 'What are you thinking?'"
+  },
+  "8D": {
+   "answer": "FUSSY",
+   "kind": "definition",
+   "clue": "Picky about food",
+   "nudge": "Someone who won't eat the crusts is this.",
+   "why": "*Fussy* means hard to please, like a guest who only eats the icing."
+  },
+  "10D": {
+   "answer": "FROG",
+   "kind": "definition",
+   "clue": "Green pond hopper that croaks",
+   "nudge": "It says ribbit.",
+   "why": "A *frog* is a small, jumping animal that lives near water and croaks."
+  },
+  "13D": {
+   "answer": "KIT",
+   "kind": "definition",
+   "clue": "Set of things for a job, like a first-aid box",
+   "nudge": "It might hold plasters, or paints.",
+   "why": "A *kit* is a set of the things you need for something: a sewing kit, a paint kit or a first-aid kit."
+  }
+ }
+}

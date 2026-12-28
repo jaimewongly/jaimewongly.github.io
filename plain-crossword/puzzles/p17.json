@@ -1,0 +1,57 @@
+{
+ "id": "p17",
+ "title": "By the Pond",
+ "level": "Mini",
+ "blurb": "Rustling reeds, mossy stones and a place to sit.",
+ "grid": [
+  "PERCH",
+  "R#E#O",
+  "IDEAL",
+  "S#D#L",
+  "MOSSY"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "PERCH",
+   "kind": "playful",
+   "clue": "A bird's resting spot, or a fish swimming below it?",
+   "nudge": "Two meanings: a branch to sit on, and a striped pond fish.",
+   "why": "A *perch* is somewhere a bird rests, like a twig over the water. A perch is also a fish with stripes that lives in ponds and rivers."
+  },
+  "4A": {
+   "answer": "IDEAL",
+   "kind": "definition",
+   "clue": "Just perfect",
+   "nudge": "The best you could hope for.",
+   "why": "*Ideal* means exactly right, like a sunny bench by the pond."
+  },
+  "5A": {
+   "answer": "MOSSY",
+   "kind": "definition",
+   "clue": "Covered in soft green growth, like an old stone by the water",
+   "nudge": "A rolling stone gathers none.",
+   "why": "*Mossy* means covered in moss, the soft green carpet that grows on damp stones and logs."
+  },
+  "1D": {
+   "answer": "PRISM",
+   "kind": "definition",
+   "clue": "Glass shape that splits sunlight into a rainbow",
+   "nudge": "A wedge of glass with flat sides.",
+   "why": "A *prism* bends light so the colours inside it fan out into a little rainbow."
+  },
+  "2D": {
+   "answer": "REEDS",
+   "kind": "definition",
+   "clue": "Tall, grassy plants at the water's edge",
+   "nudge": "Ducks hide among them, and they rustle in the wind.",
+   "why": "*Reeds* are tall, stiff grasses that grow in the shallow water around a pond."
+  },
+  "3D": {
+   "answer": "HOLLY",
+   "kind": "definition",
+   "clue": "Prickly evergreen with bright red berries",
+   "nudge": "Its shiny leaves are hung up in winter.",
+   "why": "*Holly* keeps its glossy, prickly leaves all year, and its red berries are a treat for birds in winter."
+  }
+ }
+}

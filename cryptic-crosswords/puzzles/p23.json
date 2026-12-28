@@ -1,0 +1,152 @@
+{
+ "id": "p23",
+ "title": "Sugar Bowl",
+ "level": "Gentle",
+ "grid": [
+  "CLANG#MUG",
+  "O#T#A#E#R",
+  "DOT#PULSE",
+  "##E#E#O#E",
+  "CONE#EDIT",
+  "L#T#S#I##",
+  "AGILE#OAT",
+  "S#O#E#U#A",
+  "PAN#MASON"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "CLANG",
+   "clue": "Loud ring found in clan gathering (5)",
+   "def": "Loud ring",
+   "type": "hidden",
+   "wp": "hid[found in](clan gathering)"
+  },
+  "1D": {
+   "answer": "COD",
+   "clue": "Fish found in disco dancing (3)",
+   "def": "Fish",
+   "type": "hidden",
+   "wp": "hid[found in](disco dancing)"
+  },
+  "2D": {
+   "answer": "ATTENTION",
+   "clue": "Notice wandering into a tent (9)",
+   "def": "Notice",
+   "type": "anagram",
+   "wp": "ana[wandering](into a tent)"
+  },
+  "3D": {
+   "answer": "GAPE",
+   "clue": "Some big apes stare open-mouthed (4)",
+   "def": "stare open-mouthed",
+   "type": "hidden",
+   "wp": "hid[Some](big apes)"
+  },
+  "4A": {
+   "answer": "MUG",
+   "clue": "Gum returned for a big cup (3)",
+   "def": "big cup",
+   "type": "reversal",
+   "wp": "rev[returned]({Gum=GUM})"
+  },
+  "4D": {
+   "answer": "MELODIOUS",
+   "clue": "Tuneful mole duo is dancing (9)",
+   "def": "Tuneful",
+   "type": "anagram",
+   "wp": "ana[dancing](mole duo is)"
+  },
+  "5D": {
+   "answer": "GREET",
+   "clue": "Welcome a flustered egret (5)",
+   "def": "Welcome",
+   "type": "anagram",
+   "wp": "ana[flustered](egret)",
+   "note": "An egret is a white wading bird."
+  },
+  "6A": {
+   "answer": "DOT",
+   "clue": "Spot some wild otters (3)",
+   "def": "Spot",
+   "type": "hidden",
+   "wp": "hid[some](wild otters)",
+   "note": "Spot here is a noun: a little dot."
+  },
+  "7A": {
+   "answer": "PULSE",
+   "clue": "Heartbeat or bean (5)",
+   "def": "Heartbeat",
+   "type": "double",
+   "wp": "dd",
+   "def2": "bean",
+   "note": "Beans, peas and lentils are all pulses."
+  },
+  "8A": {
+   "answer": "CONE",
+   "clue": "Cold one for an ice cream holder (4)",
+   "def": "ice cream holder",
+   "type": "charade",
+   "wp": "{Cold:C} + {one=ONE}"
+  },
+  "8D": {
+   "answer": "CLASP",
+   "clue": "Claps, mixed up, for a fastener (5)",
+   "def": "fastener",
+   "type": "anagram",
+   "wp": "ana[mixed up](Claps)"
+  },
+  "9A": {
+   "answer": "EDIT",
+   "clue": "Tide out of order? Revise (4)",
+   "def": "Revise",
+   "type": "anagram",
+   "wp": "ana[out of order](Tide)"
+  },
+  "10D": {
+   "answer": "SEEM",
+   "clue": "Some of those emails appear (4)",
+   "def": "appear",
+   "type": "hidden",
+   "wp": "hid[Some](those emails)"
+  },
+  "11A": {
+   "answer": "AGILE",
+   "clue": "Part of the bag I left is nimble (5)",
+   "def": "nimble",
+   "type": "hidden",
+   "wp": "hid[Part of](bag I left)"
+  },
+  "12A": {
+   "answer": "OAT",
+   "clue": "Cereal found in cocoa tin (3)",
+   "def": "Cereal",
+   "type": "hidden",
+   "wp": "hid[found in](cocoa tin)"
+  },
+  "13D": {
+   "answer": "TAN",
+   "clue": "Light brown, or bronze in the sun (3)",
+   "def": "Light brown",
+   "type": "double",
+   "wp": "dd",
+   "def2": "bronze in the sun"
+  },
+  "14A": {
+   "answer": "PAN",
+   "clue": "Pot, or swing the camera (3)",
+   "def": "Pot",
+   "type": "double",
+   "wp": "dd",
+   "def2": "swing the camera",
+   "note": "To pan a camera is to swing it slowly sideways."
+  },
+  "15A": {
+   "answer": "MASON",
+   "clue": "Stone builder: mum with son (5)",
+   "def": "Stone builder",
+   "type": "charade",
+   "wp": "{mum=MA} + {son=SON}"
+  }
+ },
+ "blurb": "A sweet spoonful: hidden words and anagrams, with a turnaround and a few double meanings."
+}

@@ -1,0 +1,145 @@
+{
+ "id": "p24",
+ "title": "Music Lesson",
+ "level": "Cozy",
+ "blurb": "Scales on the piano, a solo and a singalong to finish.",
+ "grid": [
+  "PEDAL#SIT",
+  "E#R#I#I#U",
+  "AWE#LINEN",
+  "##A#Y#G#E",
+  "TAME#BASS",
+  "O#L#S#L##",
+  "PIANO#ODD",
+  "I#N#L#N#E",
+  "COD#ORGAN"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "PEDAL",
+   "kind": "definition",
+   "clue": "Foot lever under a piano, or on a bike",
+   "nudge": "Push it down with your foot.",
+   "why": "A *pedal* is a lever you press with your foot. A piano's pedals make notes ring on or go soft."
+  },
+  "4A": {
+   "answer": "SIT",
+   "kind": "definition",
+   "clue": "Take a seat on the piano stool",
+   "nudge": "A dog does it when asked nicely.",
+   "why": "To *sit* is to rest on a seat, ready to play."
+  },
+  "6A": {
+   "answer": "AWE",
+   "kind": "definition",
+   "clue": "Wonder, like hearing a huge choir for the first time",
+   "nudge": "Jaw-dropping amazement.",
+   "why": "*Awe* is a feeling of wonder and amazement at something wonderful."
+  },
+  "7A": {
+   "answer": "LINEN",
+   "kind": "definition",
+   "clue": "Crisp cloth for tablecloths and summer shirts",
+   "nudge": "It's made from the flax plant.",
+   "why": "*Linen* is a smooth, strong cloth woven from flax, cool to wear on hot days."
+  },
+  "8A": {
+   "answer": "TAME",
+   "kind": "definition",
+   "clue": "Gentle and not wild",
+   "nudge": "A wild horse can be made this way, slowly.",
+   "why": "*Tame* means gentle and used to people, like a pet bird that sits on your finger."
+  },
+  "9A": {
+   "answer": "BASS",
+   "kind": "definition",
+   "clue": "Lowest singing voice",
+   "nudge": "Deep, deep down at the bottom of the choir.",
+   "why": "*Bass* is the deepest voice or instrument part. It rhymes with face, not with grass."
+  },
+  "11A": {
+   "answer": "PIANO",
+   "kind": "definition",
+   "clue": "Instrument with black and white keys",
+   "nudge": "You might practise your scales on it.",
+   "why": "A *piano* makes its sound when its keys move little hammers that hit strings inside."
+  },
+  "12A": {
+   "answer": "ODD",
+   "kind": "definition",
+   "clue": "Strange, or not even",
+   "nudge": "Three, five and seven are all this kind of number.",
+   "why": "*Odd* means strange, and an odd number is one that can't be split into two equal whole halves."
+  },
+  "14A": {
+   "answer": "COD",
+   "kind": "definition",
+   "clue": "White fish often served with chips",
+   "nudge": "A big sea fish.",
+   "why": "*Cod* is a large sea fish with flaky white flesh."
+  },
+  "15A": {
+   "answer": "ORGAN",
+   "kind": "definition",
+   "clue": "Big instrument with pipes, often in a church",
+   "nudge": "Your heart is one, in another sense.",
+   "why": "An *organ* is a huge instrument that blows air through pipes. Your heart and lungs are organs too."
+  },
+  "1D": {
+   "answer": "PEA",
+   "kind": "definition",
+   "clue": "Little green ball in a pod",
+   "nudge": "Frozen ones are a dinner favourite.",
+   "why": "A *pea* is a small round green seed that grows in a pod."
+  },
+  "2D": {
+   "answer": "DREAMLAND",
+   "kind": "definition",
+   "clue": "Where you drift off to when you fall asleep",
+   "nudge": "The land of nod.",
+   "why": "*Dreamland* is a happy name for sleep and dreams, where a lullaby sends you."
+  },
+  "3D": {
+   "answer": "LILY",
+   "kind": "definition",
+   "clue": "Flower that, with 'water' in front, floats on a pond",
+   "nudge": "Tall and showy, often white.",
+   "why": "A *lily* is a tall, showy flower. Water lilies float on ponds on big flat pads."
+  },
+  "4D": {
+   "answer": "SINGALONG",
+   "kind": "definition",
+   "clue": "Get-together where everyone joins in the song",
+   "nudge": "Nobody minds if you're out of tune.",
+   "why": "A *singalong* is when everyone sings together, just for fun."
+  },
+  "5D": {
+   "answer": "TUNES",
+   "kind": "definition",
+   "clue": "Melodies you can hum",
+   "nudge": "Whistle a happy one!",
+   "why": "*Tunes* are melodies, the parts of a song you can hum or whistle."
+  },
+  "8D": {
+   "answer": "TOPIC",
+   "kind": "definition",
+   "clue": "Subject of a talk",
+   "nudge": "What a conversation is about.",
+   "why": "A *topic* is the subject you're talking or writing about."
+  },
+  "10D": {
+   "answer": "SOLO",
+   "kind": "definition",
+   "clue": "Piece played all by yourself",
+   "nudge": "No band, just you in the spotlight.",
+   "why": "A *solo* is a piece performed by one person alone."
+  },
+  "13D": {
+   "answer": "DEN",
+   "kind": "definition",
+   "clue": "Cosy little room, or a fox's home",
+   "nudge": "A lion's home has this name too.",
+   "why": "A *den* is a wild animal's hidden home, and also a snug little room for reading or relaxing."
+  }
+ }
+}

@@ -1,0 +1,140 @@
+{
+ "id": "p22",
+ "title": "Loose Leaf",
+ "level": "Gentle",
+ "grid": [
+  "MOW#DEPOT",
+  "I#I###A#I",
+  "LOGIC#SUM",
+  "E###H#T#E",
+  "STATEMENT",
+  "T#T#S###A",
+  "OWL#SCRUB",
+  "N#A###A#L",
+  "ESSAY#TIE"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "MOW",
+   "clue": "Some farm owners cut grass (3)",
+   "def": "cut grass",
+   "type": "hidden",
+   "wp": "hid[Some](farm owners)"
+  },
+  "1D": {
+   "answer": "MILESTONE",
+   "clue": "Limestone, broken, for a big moment (9)",
+   "def": "big moment",
+   "type": "anagram",
+   "wp": "ana[broken](Limestone)",
+   "note": "A milestone is an important moment, like a first birthday."
+  },
+  "2D": {
+   "answer": "WIG",
+   "clue": "Hairpiece hidden in snow igloo (3)",
+   "def": "Hairpiece",
+   "type": "hidden",
+   "wp": "hid[hidden in](snow igloo)"
+  },
+  "3A": {
+   "answer": "DEPOT",
+   "clue": "Opted, rearranged, for a bus station (5)",
+   "def": "bus station",
+   "type": "anagram",
+   "wp": "ana[rearranged](Opted)"
+  },
+  "4D": {
+   "answer": "PASTE",
+   "clue": "Tapes mixed up for glue (5)",
+   "def": "glue",
+   "type": "anagram",
+   "wp": "ana[mixed up](Tapes)"
+  },
+  "5D": {
+   "answer": "TIMETABLE",
+   "clue": "Schedule a spell at the dining surface (9)",
+   "def": "Schedule",
+   "type": "charade",
+   "wp": "{a spell=TIME} + {dining surface=TABLE}"
+  },
+  "6A": {
+   "answer": "LOGIC",
+   "clue": "Reasoning found in yule log icing (5)",
+   "def": "Reasoning",
+   "type": "hidden",
+   "wp": "hid[found in](yule log icing)",
+   "note": "A yule log is a chocolate log cake."
+  },
+  "7D": {
+   "answer": "CHESS",
+   "clue": "Board game found in peach essence (5)",
+   "def": "Board game",
+   "type": "hidden",
+   "wp": "hid[found in](peach essence)"
+  },
+  "8A": {
+   "answer": "SUM",
+   "clue": "Arithmetic problem or total (3)",
+   "def": "Arithmetic problem",
+   "type": "double",
+   "wp": "dd",
+   "def2": "total"
+  },
+  "9A": {
+   "answer": "STATEMENT",
+   "clue": "Say, fellows, it's time for a declaration (9)",
+   "def": "declaration",
+   "type": "charade",
+   "wp": "{Say=STATE} + {fellows=MEN} + {time:T}"
+  },
+  "10D": {
+   "answer": "ATLAS",
+   "clue": "Map book found in flat lasagna (5)",
+   "def": "Map book",
+   "type": "hidden",
+   "wp": "hid[found in](flat lasagna)"
+  },
+  "11A": {
+   "answer": "OWL",
+   "clue": "Willow leaves hiding a night bird (3)",
+   "def": "night bird",
+   "type": "hidden",
+   "wp": "hid[hiding](Willow leaves)"
+  },
+  "12A": {
+   "answer": "SCRUB",
+   "clue": "Clean hard: low bushes (5)",
+   "def": "Clean hard",
+   "type": "double",
+   "wp": "dd",
+   "def2": "low bushes",
+   "note": "Scrub is also rough land covered in low bushes."
+  },
+  "13D": {
+   "answer": "RAT",
+   "clue": "Pitch rising for a pet rodent (3)",
+   "def": "pet rodent",
+   "type": "reversal",
+   "wp": "rev[rising]({Pitch=TAR})",
+   "note": "Pitch is thick black tar. Read it upwards in this Down clue."
+  },
+  "14A": {
+   "answer": "ESSAY",
+   "clue": "Composition found in the notes, say (5)",
+   "def": "Composition",
+   "type": "hidden",
+   "wp": "hid[found in](notes say)",
+   "note": "An essay is a written composition."
+  },
+  "15A": {
+   "answer": "TIE",
+   "clue": "Draw or neckwear (3)",
+   "def": "Draw",
+   "type": "double",
+   "wp": "dd",
+   "def2": "neckwear",
+   "note": "A tie is a draw, when nobody wins."
+  }
+ },
+ "blurb": "Loose and easy: hidden words, simple anagrams and a gentle turnaround."
+}

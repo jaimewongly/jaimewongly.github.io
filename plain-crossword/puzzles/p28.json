@@ -1,0 +1,203 @@
+{
+ "id": "p28",
+ "title": "Harvest Supper",
+ "level": "Chewy",
+ "blurb": "Wheat in from the fields, custard on the table and a cottage full of friends.",
+ "grid": [
+  "SALAD#DECOR",
+  "T#I#I#O#U#O",
+  "REPLACE#SHY",
+  "A###M###T#A",
+  "WOK#OLD#ALL",
+  "##I#N#I#R##",
+  "PAN#DIG#DEW",
+  "O#G###I###H",
+  "RED#COTTAGE",
+  "C#O#A#A#R#A",
+  "HUMAN#LIMIT"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "SALAD",
+   "kind": "definition",
+   "clue": "Bowl of leaves, maybe tossed",
+   "nudge": "Lettuce, cucumber and a little dressing.",
+   "why": "A *salad* is a mix of raw vegetables, often leafy. 'Tossing' it means mixing it gently."
+  },
+  "4A": {
+   "answer": "DECOR",
+   "kind": "definition",
+   "clue": "Style of a room's furnishings",
+   "nudge": "Paint, cushions and pictures all add to it.",
+   "why": "*Decor* is the way a room is decorated: its colours, furniture and ornaments."
+  },
+  "7A": {
+   "answer": "REPLACE",
+   "kind": "definition",
+   "clue": "Put back where it belongs",
+   "nudge": "Also: swap for a new one.",
+   "why": "To *replace* is to put something back in its place, or to swap it for something new."
+  },
+  "8A": {
+   "answer": "SHY",
+   "kind": "definition",
+   "clue": "Hiding behind the grown-ups, perhaps",
+   "nudge": "Bashful.",
+   "why": "*Shy* means nervous around other people, like a little one peeking out from behind a chair."
+  },
+  "9A": {
+   "answer": "WOK",
+   "kind": "definition",
+   "clue": "Round-bottomed pan for a quick stir-fry",
+   "nudge": "It sits right in the flames.",
+   "why": "A *wok* is a deep, bowl-shaped pan for frying food fast over a high heat."
+  },
+  "11A": {
+   "answer": "OLD",
+   "kind": "definition",
+   "clue": "Like a farmhouse built long, long ago",
+   "nudge": "The opposite of new.",
+   "why": "*Old* means having been around a long time, like a farmhouse table that has seen a hundred suppers."
+  },
+  "13A": {
+   "answer": "ALL",
+   "kind": "blank",
+   "clue": "___ hands on deck!",
+   "nudge": "Every single one.",
+   "why": "'*All* hands on deck!' means everyone come and help. Very useful when the harvest's coming in."
+  },
+  "14A": {
+   "answer": "PAN",
+   "kind": "playful",
+   "clue": "Cooking vessel that critics might do to a play?",
+   "nudge": "Two meanings: something with a handle that goes on the hob, and saying something's awful.",
+   "why": "A *pan* is for cooking in. To pan a show is to give it a terrible review. This supper deserves no such thing!"
+  },
+  "15A": {
+   "answer": "DIG",
+   "kind": "definition",
+   "clue": "Turn over the soil with a spade",
+   "nudge": "What a dog does to bury a bone.",
+   "why": "To *dig* is to break up and move earth, like lifting potatoes at harvest."
+  },
+  "16A": {
+   "answer": "DEW",
+   "kind": "definition",
+   "clue": "Tiny drops on the grass at dawn",
+   "nudge": "It sparkles in early sunshine.",
+   "why": "*Dew* is the water that forms in tiny drops on cool grass overnight."
+  },
+  "18A": {
+   "answer": "RED",
+   "kind": "definition",
+   "clue": "Colour of a ripe tomato",
+   "nudge": "And of a fire engine.",
+   "why": "*Red* is the colour of ripe tomatoes, rosy apples and cheeks in the cold."
+  },
+  "19A": {
+   "answer": "COTTAGE",
+   "kind": "definition",
+   "clue": "Small country house, perhaps with roses round the door",
+   "nudge": "A cheese made from soft curds shares its name.",
+   "why": "A *cottage* is a small, cosy house in the country. Cottage cheese is a soft, lumpy white cheese."
+  },
+  "21A": {
+   "answer": "HUMAN",
+   "kind": "definition",
+   "clue": "You, me or anyone else, as a person",
+   "nudge": "Not an animal or a robot.",
+   "why": "A *human* is a person. Everyone round the supper table is one."
+  },
+  "22A": {
+   "answer": "LIMIT",
+   "kind": "definition",
+   "clue": "Furthest you can go",
+   "nudge": "The sky's the ...!",
+   "why": "A *limit* is the point you can't go past. 'The sky's the limit' means anything is possible."
+  },
+  "1D": {
+   "answer": "STRAW",
+   "kind": "definition",
+   "clue": "Dried stalks for bedding in a stable",
+   "nudge": "The last one breaks the camel's back.",
+   "why": "*Straw* is the dry stalks left after grain is harvested, used for animal bedding. It's also a tube for sipping a drink."
+  },
+  "2D": {
+   "answer": "LIP",
+   "kind": "definition",
+   "clue": "Top or bottom edge of your mouth",
+   "nudge": "Balm for chapped ones helps in autumn winds.",
+   "why": "Your *lip* is the soft edge of your mouth. A lip is also the rim of a jug."
+  },
+  "3D": {
+   "answer": "DIAMOND",
+   "kind": "definition",
+   "clue": "Very hard, sparkly gem",
+   "nudge": "It's also the shape of a kite.",
+   "why": "A *diamond* is the hardest gem of all. The pointy kite shape is called a diamond too."
+  },
+  "4D": {
+   "answer": "DOE",
+   "kind": "definition",
+   "clue": "Female deer",
+   "nudge": "A buck's partner.",
+   "why": "A *doe* is a female deer, or a female rabbit."
+  },
+  "5D": {
+   "answer": "CUSTARD",
+   "kind": "definition",
+   "clue": "Sweet yellow sauce poured over the crumble",
+   "nudge": "Made with milk, eggs and sugar.",
+   "why": "*Custard* is a smooth, sweet sauce, lovely warm over apple crumble."
+  },
+  "6D": {
+   "answer": "ROYAL",
+   "kind": "definition",
+   "clue": "Fit for a king or queen",
+   "nudge": "Grand and regal.",
+   "why": "*Royal* means to do with kings and queens, or splendid enough for them."
+  },
+  "10D": {
+   "answer": "KINGDOM",
+   "kind": "definition",
+   "clue": "Land in a fairy tale, ruled from a castle",
+   "nudge": "A realm.",
+   "why": "A *kingdom* is a country ruled by a monarch. All the animals together are sometimes called the animal kingdom."
+  },
+  "12D": {
+   "answer": "DIGITAL",
+   "kind": "definition",
+   "clue": "Showing numbers on a screen rather than with hands",
+   "nudge": "Like a clock that doesn't tick.",
+   "why": "*Digital* things use numbers and screens, like a clock that shows the time as digits."
+  },
+  "14D": {
+   "answer": "PORCH",
+   "kind": "definition",
+   "clue": "Covered step at the front door",
+   "nudge": "Somewhere to sit and watch the sunset.",
+   "why": "A *porch* is a covered area outside a front door, sometimes with a bench."
+  },
+  "17D": {
+   "answer": "WHEAT",
+   "kind": "definition",
+   "clue": "Golden grain ground into flour",
+   "nudge": "It sways in the field before harvest.",
+   "why": "*Wheat* is a cereal plant whose grains are milled into flour for bread."
+  },
+  "19D": {
+   "answer": "CAN",
+   "kind": "definition",
+   "clue": "Be able to",
+   "nudge": "Yes, you ...!",
+   "why": "*Can* means be able to. It's also a metal tin for beans."
+  },
+  "20D": {
+   "answer": "ARM",
+   "kind": "definition",
+   "clue": "Limb you link with a friend's",
+   "nudge": "Your elbow's in the middle of it.",
+   "why": "Your *arm* runs from your shoulder to your hand. Walking arm in arm is a lovely way home after supper."
+  }
+ }
+}
