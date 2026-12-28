@@ -53,7 +53,7 @@
       { name: 'Teacup Row', par: 3, tee: [180, 548], cup: [180, 104],
         tip: 'A row of teacups, and macarons behind. Find the gap!',
         course: rect(56, 56, 304, 582),
-        bumpers: [cup(100, 400), cup(180, 400), cup(260, 400), mac(140, 290, 'berry'), mac(220, 290, 'lemon'), cup(100, 180), cup(180, 180), cup(260, 180)],
+        bumpers: [cup(118, 400), cup(180, 400), cup(260, 400), mac(140, 290, 'berry'), mac(220, 290, 'lemon'), cup(100, 180), cup(180, 180), cup(260, 180)],
         decor: { props: [doily(180, 400, 0.7)] } },
 
       { name: 'Two Saucers', par: 3, tee: [180, 548], cup: [96, 104],
@@ -76,7 +76,7 @@
         tip: 'Cake stands and sugar stacks! Bank your way up the table.',
         course: rect(50, 56, 310, 582),
         sugar: [stack(120, 430), stack(240, 330), stack(120, 220)],
-        bumpers: [stand(250, 470), stand(100, 320), cup(250, 190), mac(180, 260, 'lemon'), potBody(270, 108, true)],
+        bumpers: [stand(250, 470), stand(100, 320), cup(250, 190), mac(198, 260, 'lemon'), potBody(270, 108, true)],
         decor: { props: [pot(270, 108, true)] } },
 
       { name: 'The Tea Party', par: 4, tee: [96, 550], cup: [264, 104],

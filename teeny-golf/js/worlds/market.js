@@ -189,7 +189,7 @@
         course: rect(64, 52, 296, 578),
         drops: [pond(64, 250, 296, 330)],
         bridges: [...stones(116, 250, 330, { phase: 0, down: 0.65 }), ...stones(180, 250, 330, { phase: 0.33, down: 0.65 }), ...stones(244, 250, 330, { phase: 0.66, down: 0.65 })],
-        bumpers: [lantern(130, 160), lantern(230, 160), lantern(180, 440)],
+        bumpers: [lantern(130, 160), lantern(230, 160), lantern(208, 440)],
         decor: { strings: [[64, 44, 232]] } },
 
       { name: 'Stall Row', par: 3, tee: [250, 540], cup: [100, 98],

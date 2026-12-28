@@ -50,7 +50,7 @@
       { name: 'Crater Field', par: 3, tee: [100, 545], cup: [262, 104],
         tip: 'A field of craters. Pick your path!',
         course: rect(54, 60, 306, 580),
-        blocks: [rect(120, 340, 306, 356)],
+        blocks: [rect(130, 340, 306, 356)],
         wells: [crater(110, 430, 40), crater(230, 400, 34), crater(150, 300, 44), crater(260, 260, 30), crater(110, 180, 32), crater(210, 170, 36)],
         decor: { props: twk([[30, 320], [330, 480]]) } },
 
@@ -91,7 +91,7 @@
         course: rect(40, 60, 320, 588),
         ...P9, movers: [moons(110, 420, 58, 1, 0.8), moons(250, 260, 64, 2, -0.6)],
         wells: [...P9.wells, crater(90, 160, 34)],
-        blocks: [rect(160, 170, 320, 186), rect(40, 340, 190, 356)],
+        blocks: [rect(170, 170, 320, 186), rect(40, 340, 190, 356)],
         boosts: [turn(250, 300, Math.atan2(-50, -130), 40, { mix: 0.3 }), turn(100, 112, Math.atan2(-12, 162), 40, { mix: 0.3 })],
         decor: { props: [...twk([[24, 300], [336, 460]]), { k: 'telescope', x: 26, y: 580, s: 0.5 }] } },
     ],

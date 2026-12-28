@@ -194,7 +194,7 @@
       { name: 'Two Currents', par: 2, tee: [252, 540], cup: [104, 100],
         tip: 'Two currents, flowing opposite ways. Lean into each!',
         course: rect(62, 52, 298, 578),
-        slopes: [current(62, 390, 236, 56, 240), current(62, 220, 236, 56, -240)],
+        slopes: [current(62, 390, 236, 56, 240), current(62, 220, 236, 56, -168)],
         bumpers: [coral(150, 480), rock(110, 310), rock(220, 300), coral(170, 150), rock(250, 170)],
         decor: { props: [{ k: 'starfish', x: 32, y: 300, s: 0.9 }] } },
 

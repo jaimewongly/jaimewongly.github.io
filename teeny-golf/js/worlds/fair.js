@@ -74,7 +74,7 @@
         tip: 'Past the carousel, then up past the slide.',
         course: rect(46, 60, 314, 582),
         movers: C7.movers, bumpers: [...C7.bumpers, post(90, 230)],
-        blocks: [rect(150, 260, 314, 276)],
+        blocks: [rect(160, 260, 314, 276)],
         swirls: [skelter(240, 190, -1, 44)],
         decor: { bunting: top(46, 314) } },
 

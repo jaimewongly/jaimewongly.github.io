@@ -232,7 +232,7 @@
         drops: [gap(58, 300, 302, 380)],
         movers: [cart(250, 368, 250, 312, { period: 7 }), sticks(180, 200, 84, 1.1)],
         bridges: [{ x: 108, y: 290, w: 30, h: 100, sticks: true }],
-        boosts: [pad(123, 440, -PI / 2, 200)],
+        boosts: [pad(123, 440, -PI / 2, 200, { s: 44 })],
         bumpers: [steamer(100, 250), bun(260, 150), dumpling(100, 130)],
         decor: { cartTracks: [[250, 300, 250, 380]], props: [{ k: 'teapot', x: 330, y: 500, s: 0.75, flip: true }] } },
     ],

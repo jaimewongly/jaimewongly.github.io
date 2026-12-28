@@ -18,7 +18,7 @@
   const head = (x, y) => ({ x, y, r: 11, kind: 'sprinkler', feel: 'firm' });
   // the garden hose lying across the floor: a strip that nudges the ball along it
   const hose = (x, y, w, h, ax, ay) => ({ x, y, w, h, ax, ay, belt: true, k: 'hose' });
-  const bed = (x, y, w, h) => ({ x, y, w, h, fric: 2.5, drag: 2.3 });
+  const bed = (x, y, w, h) => ({ x, y, w, h });   // soft soil: the house slow-patch friction (SLOW_FRIC), so it really slows the ball
   const pot = (x, y) => ({ x, y, r: 16, kind: 'pot', feel: 'bouncy' });
   // long wooden planters: solid walls (drawn stretched in the live layer)
   // the little windmill (Jaime, 2026-12-24): a round tower seen from above, and four sails turning about it, each a
@@ -210,14 +210,14 @@
         tip: 'Soft soil slows the ball. Find the path between the beds.',
         course: rect(60, 52, 300, 578),
         slow: [bed(60, 366, 196, 76), bed(104, 214, 196, 76)],
-        bumpers: [pot(250, 470), pot(84, 320), pot(276, 300), pot(250, 150)],
+        bumpers: [pot(250, 470), pot(94, 320), pot(276, 300), pot(250, 150)],
         decor: { props: [{ k: 'trowel', x: 330, y: 470, s: 1, rot: 0.6 }] } },
 
       { name: 'Garden Hose', par: 3, tee: [180, 540], cup: [180, 96],
         tip: 'The hose nudges the ball sideways. Aim upstream!',
         course: rect(66, 52, 294, 578),
         slopes: [hose(66, 396, 228, 32, 420, 0), hose(66, 232, 228, 32, -420, 0)],
-        bumpers: [pot(120, 320), pot(180, 320), pot(240, 320), pot(150, 160), pot(210, 160)],
+        bumpers: [pot(120, 320), pot(180, 320), pot(240, 320), pot(160, 160), pot(210, 160)],
         decor: { props: [{ k: 'watering-can', x: 34, y: 320, s: 0.85, flip: true }] } },
 
       { name: 'Beetle Parade', par: 3, tee: [180, 540], cup: [180, 96],

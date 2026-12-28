@@ -94,7 +94,7 @@
       { name: 'The Keep', par: 4, tee: [96, 550], cup: [252, 106],
         tip: 'The big one! Over the drawbridge, through the banners, across the glass, up to the keep.',
         course: rect(44, 60, 316, 584),
-        drops: [moat(44, 316, 440, 500)], bridges: [draw(96, 440, 500, { period: 6 })],
+        drops: [moat(44, 316, 440, 500)], bridges: [draw(116, 440, 500, { period: 6 })],
         blocks: [rect(44, 250, 188, 268)],
         boosts: [pad(212, 300, Math.atan2(106 - 300, 252 - 212), 200)],   // its arrow points at the keep's cup, clear of the wall (fair aces)
         movers: [banner(110, 260, 360, { period: 8 })],

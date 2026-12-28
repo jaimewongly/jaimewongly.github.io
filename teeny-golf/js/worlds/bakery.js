@@ -53,14 +53,14 @@
         tip: 'The mixer swirls the ball round and out. Aim past the bowl!',
         course: rect(54, 60, 306, 582),
         swirls: [mixer(180, 340)],
-        sugar: [baguette(180, 236, 150)],
+        sugar: [baguette(190, 236, 150)],
         bumpers: [crois(96, 170), crois(264, 170), cake(180, 150, 'choc')],
         decor: { props: [{ k: 'egg-bowl', x: 330, y: 470, s: 0.8 }] } },
 
       { name: 'Rising Dough', par: 3, tee: [100, 548], cup: [262, 104],
         tip: 'The dough slowly rises and falls. Slip through when it is small!',
         course: rect(54, 60, 306, 582),
-        sugar: [baguette(124, 330, 140)],
+        sugar: [baguette(115, 330, 122)],
         bumpers: [dough(150, 450, 4), dough(250, 430, 4, 0.5), dough(226, 330, 3.6, 0.2), dough(282, 330, 3.6, 0.7), dough(250, 200, 4.2, 0.4), dough(150, 190, 4.2, 0.9)] },
 
       { name: 'Oven Door', par: 2, tee: [96, 548], cup: [262, 104],

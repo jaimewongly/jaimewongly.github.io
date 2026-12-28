@@ -45,7 +45,7 @@
       { name: 'Truffle Tray', par: 3, tee: [180, 545], cup: [180, 96],
         tip: 'A whole tray of truffles! Find a gap and roll through.',
         course: rect(44, 50, 316, 580),
-        bumpers: [tr(100, 420, 'dark'), tr(180, 420, 'milk'), tr(260, 420, 'white'), tr(140, 320, 'milk'), tr(220, 320, 'dark'),
+        bumpers: [tr(125, 420, 'dark'), tr(180, 420, 'milk'), tr(260, 420, 'white'), tr(140, 320, 'milk'), tr(220, 320, 'dark'),
                   tr(90, 220, 'white'), tr(270, 220, 'milk'), tr(180, 200, 'dark')] },
 
       { name: 'Under the Lid', par: 3, tee: [250, 540], cup: [96, 222],
@@ -69,7 +69,7 @@
         course: rect(50, 50, 310, 576),
         slopes: [{ x: 50, y: 380, w: 260, h: 56, ax: 340, ay: 0, swish: true }, { x: 50, y: 220, w: 260, h: 56, ax: -340, ay: 0, swish: true }],
         blocks: [div(50, 120, 320), div(240, 310, 320)],
-        bumpers: [tr(180, 320, 'white'), tr(110, 150, 'milk'), tr(250, 150, 'dark')] },
+        bumpers: [tr(168, 320, 'white'), tr(110, 150, 'milk'), tr(250, 150, 'dark')] },
 
       { name: 'The Grand Box', par: 4, tee: [96, 548], cup: [252, 210],
         tip: 'The big box! Ribbon, caramel, then round the lid to the cup.',
