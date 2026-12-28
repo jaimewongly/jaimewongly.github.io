@@ -5,10 +5,12 @@
   --green: #9bd583; --green-ledge: #7cc46a; --green-text: #3d6b33;
 }
 html, body { margin: 0; height: 100%; }
+html { overflow-x: hidden; overscroll-behavior: none; }   /* the house overflow-clip pattern (body clips below) */
 body {
   background: #f3e2c6; color: var(--text);
   font-family: Fredoka, "Trebuchet MS", system-ui, sans-serif;
   overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  overflow-x: clip;
   touch-action: none;   /* no scrolling, pull-to-refresh or double-tap zoom: the whole page is the flipper buttons */
 }
 button, a { touch-action: manipulation; }
