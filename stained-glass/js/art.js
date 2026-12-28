@@ -26,11 +26,6 @@ window.ART = (function () {
   const CLEAR = "#2c3448", LEAD = "#1f1a22";
   const DARKS = ["#2c3448", "#313b52", "#283047"];
   const clearAt = (x, y) => DARKS[(x * 7 + y * 13 + ((x * y) % 3)) % 3];
-  // a flat lighter sheen streak on a sparse few panes, so the dark glass still reads as glass
-  const sheenAt = (x, y) => ((x * 5 + y * 3) % 4 === 0);
-  function sheen(x0, y0, op = 0.13) {
-    return `<path d="M${f(x0 + 9)},${f(y0 + 30)} L${f(x0 + 30)},${f(y0 + 9)} L${f(x0 + 36)},${f(y0 + 9)} L${f(x0 + 9)},${f(y0 + 36)}Z" fill="#ffffff" opacity="${op}"/>`;
-  }
 
   // ---------- the colour symbols (for colour-blind players): heart, star, drop, moon, flower, leaf ----------
   function sym(c, x, y, s, fill, sw = 1.5) {
@@ -164,8 +159,9 @@ window.ART = (function () {
   }
   // the motif in the transom: drawn pale while you play, in the window's own colours once it's lit
   function motif(id, x0, y0, wd, ht, tones, lit) {
-    const a = lit ? tones[0] : "#6a7898", b = lit ? tones[1] : "#64718f", c = lit ? tones[2] : "#7180a0";
-    const leaf = lit ? "#16a85a" : "#4f6680", stem = lit ? "#0b6e3a" : "#5d7090";
+    // while you play: the same glass, unlit (deep jewel tones); once the window is done: its own bright colours
+    const a = lit ? tones[0] : "#93304e", b = lit ? tones[1] : "#a7782a", c = lit ? tones[2] : "#3c5ea6";
+    const leaf = lit ? "#16a85a" : "#2f7a55", stem = lit ? "#0b6e3a" : "#3f6b62";
     const mid = y0 + ht * 0.55, n = Math.max(3, Math.round(wd / 60));
     let s = "";
     if (id === "vine" || id === "leaves") {
@@ -262,9 +258,9 @@ window.ART = (function () {
   function thumb(d, px) {
     const { w, h } = d, u = 10, gx = 6, gy = 20, W = w * u, H = h * u, vw = W + 12, vh = H + 30;
     let s = `<rect x="1.5" y="6" width="${vw - 3}" height="${vh - 7.5}" rx="3" fill="${d.frame}" stroke="${INK}" stroke-width="1.5"/>`;
-    s += `<path d="M${gx},${gy - 3} V${gy - 9} Q${gx + W / 2},${gy - 17} ${gx + W},${gy - 9} V${gy - 3}Z" fill="${d.tones[0]}" stroke="${INK}" stroke-width="1"/>`;
+    s += `<path d="M${gx},${gy - 3} V${gy - 9} Q${gx + W / 2},${gy - 17} ${gx + W},${gy - 9} V${gy - 3}Z" fill="#ffe8a3" stroke="${INK}" stroke-width="1"/>`;
     const n = Math.max(3, Math.round(w / 1.6));
-    for (let i = 0; i < n; i++) s += `<circle cx="${f(gx + (i + 0.5) * W / n)}" cy="${gy - 8}" r="2" fill="${d.tones[(i + 1) % 3]}" stroke="${INK}" stroke-width="0.7"/>`;
+    for (let i = 0; i < n; i++) s += `<circle cx="${f(gx + (i + 0.5) * W / n)}" cy="${gy - 8}" r="2.2" fill="${d.tones[i % 3]}" stroke="${INK}" stroke-width="0.7"/>`;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const ci = y * w + x;
       s += `<rect x="${gx + x * u}" y="${gy + y * u}" width="${u}" height="${u}" fill="${d.colours[ci]}"/>`;
@@ -283,5 +279,5 @@ window.ART = (function () {
     return `<svg viewBox="-13 -13 26 26" aria-hidden="true"><circle r="${r}" fill="${COL[c].glass}" ${ST(1.5)}/>${sym(c, 0, 0.5, 0.85, CREAM, 1.3)}</svg>`;
   }
 
-  return { U, INK, CREAM, CLEAR, LEAD, COL, clearAt, sheenAt, sheen, MIX, ST, f, glyph, glyphFill, leads, sym, sun, mirror, prism, pane, paneSym, lantern, beam, geometry, frame, thumb, ornament, chip, flower };
+  return { U, INK, CREAM, CLEAR, LEAD, COL, clearAt, MIX, ST, f, glyph, glyphFill, leads, sym, sun, mirror, prism, pane, paneSym, lantern, beam, geometry, frame, thumb, ornament, chip, flower };
 })();

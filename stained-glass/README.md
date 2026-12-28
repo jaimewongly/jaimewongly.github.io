@@ -27,7 +27,7 @@ before the rework are upgraded to the matching jewel colours when the game loads
 - `js/sound.js`, `js/winsound.js` sounds on Little Constellations' volume chain; the win's chimes follow the show
 - `js/worker.js` makes puzzles off the main thread
 - `tools/tile.html` the arcade cover (480 x 480, from `tools/tile-board.png`); `?buddy=<cast id>` swaps the friend.
-  Pudding (`snowball`) wears his glass-maker's spectacles and apron on it
+  Pudding (`snowball`) wears the usual round glasses and a glass-maker's apron on it
 - `tools/check.html` proves puzzles by brute force: open `tools/check.html?n=200` (200 per difficulty)
 
 ## Test hooks
