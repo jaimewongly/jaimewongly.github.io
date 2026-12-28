@@ -39,6 +39,7 @@ window.TREASURES = (() => {
     { id: "gem", name: "Rainbow Gems", one: "rainbow gem", world: "Crystal Gem Mine", tracks: ["mine"], pitch: 1.24 },
     { id: "moon", name: "Golden Moons", one: "golden moon", world: "Starry Moon Run", tracks: ["moon"], pitch: 1.13 },
     { id: "quill", name: "Golden Quills", one: "golden quill", world: "Giant Library", tracks: ["library"], pitch: 1.08 },
+    { id: "seed", name: "Sunflower Seeds", one: "sunflower seed", world: "Hamster Hideaway", tracks: ["hamster"], pitch: 1.18 },   // [hamster]
   ];
   const forTrack = (t) => KINDS.find((k) => k.tracks.includes(t)) || KINDS[0];
 
@@ -423,9 +424,22 @@ window.TREASURES = (() => {
     shine(g, -8, -16, 3.6, 7, 0.15);
     g.restore();
   };
+  // [hamster] a sunflower seed, Hamster Tubes' own striped seed: plump, leaning, its cream stripes, a little shine
+  ART.seed = function (g, L) {
+    g.save(); g.translate(50, 52); g.rotate(0.42);
+    const hull = () => { g.beginPath(); g.moveTo(0, -40); g.bezierCurveTo(24, -24, 24, 22, 0, 40); g.bezierCurveTo(-24, 22, -24, -24, 0, -40); g.closePath(); };
+    hull(); g.fillStyle = "#6e625c"; g.fill();
+    g.save(); hull(); g.clip(); g.fillStyle = "#5c514c"; g.fillRect(8, -44, 20, 88); g.restore();
+    g.strokeStyle = "#efe5d6"; g.lineCap = "round";
+    for (const [x, w] of [[-8, 4.6], [8, 4.6]]) { g.lineWidth = w; g.beginPath(); g.moveTo(x, -25); g.quadraticCurveTo(x * 1.25, 0, x, 26); g.stroke(); }
+    g.lineWidth = 2.6; g.globalAlpha = 0.7; g.beginPath(); g.moveTo(0, -33); g.lineTo(0, 33); g.stroke(); g.globalAlpha = 1;
+    hull(); outline(g, L);
+    shine(g, -11, -14, 3.2, 7, 0.2);
+    g.restore();
+  };
   const GOLDEN = { nugget: 1, ticket: 1, leaf: 1, star: 1, acorn: 1, bowtie: 1, macaron: 1, pumpkin: 1, pineapple: 1, doubloon: 1, sakura: 1, shell: 1, bell: 1, sparkler: 1, moon: 1, quill: 1 };
   // where the twinkle sits, per treasure (kept clear of the outline)
-  const TW = { strawberry: [84, 22], pearl: [87, 22], nugget: [86, 22], ticket: [88, 22], leaf: [88, 16], mango: [20, 30], star: [88, 16], acorn: [86, 22], bowtie: [90, 16], macaron: [88, 18], pumpkin: [88, 34], pineapple: [86, 34], doubloon: [88, 18], sakura: [86, 16], shell: [86, 16], gem: [84, 20], bell: [88, 16], sparkler: [16, 62], moon: [80, 22], quill: [22, 26] };
+  const TW = { strawberry: [84, 22], pearl: [87, 22], nugget: [86, 22], ticket: [88, 22], leaf: [88, 16], mango: [20, 30], star: [88, 16], acorn: [86, 22], bowtie: [90, 16], macaron: [88, 18], pumpkin: [88, 34], pineapple: [86, 34], doubloon: [88, 18], sakura: [86, 16], shell: [86, 16], gem: [84, 20], bell: [88, 16], sparkler: [16, 62], moon: [80, 22], quill: [22, 26], seed: [84, 22] };
 
   function draw(g, id, s, o) {
     o = o || {};
