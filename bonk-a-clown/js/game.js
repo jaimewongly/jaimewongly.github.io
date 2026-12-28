@@ -445,7 +445,10 @@
   }
 
   // ---------------- sheets ----------------
-  $('helpBtn').addEventListener('click', () => $('help').showModal());
+  // How to play: opens at the top, and a tap anywhere on it (or around it) closes it, like every house game
+  const openHelp = () => { $('help').showModal(); $('help').scrollTop = 0; };
+  $('helpBtn').addEventListener('click', openHelp);
+  $('help').addEventListener('click', () => $('help').close());
   $('setBtn').addEventListener('click', () => {
     $('optSound').checked = SND.on; $('optMusic').checked = SND.music.on;
     $('menuBtn').hidden = !G || phase === 'menu';
@@ -455,8 +458,8 @@
   $('optMusic').addEventListener('change', (e) => { SAVE.music = e.target.checked; SND.music.set(SAVE.music); persist(); });
   // back to the start card: a game in play is kept for Carry on
   $('menuBtn').addEventListener('click', () => { $('settings').close(); keep(); menu(); });
-  // sheets close on a tap outside them
-  document.querySelectorAll('dialog.sheet').forEach((dlg) => dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }));
+  // the other sheets close on a tap outside them
+  document.querySelectorAll('dialog.sheet:not(#help)').forEach((dlg) => dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }));
 
   // for the tuning runs and the capture script
   window.__clown = {
@@ -470,6 +473,6 @@
 
   menu();
   D.load(window.BAC_VER).then(() => { /* the artist's pictures take over from the stand-ins as soon as they are in */ });
-  if (!SAVE.seenHelp) { SAVE.seenHelp = true; persist(); $('help').showModal(); }
+  if (!SAVE.seenHelp) { SAVE.seenHelp = true; persist(); openHelp(); }
   requestAnimationFrame(loop);
 })();
