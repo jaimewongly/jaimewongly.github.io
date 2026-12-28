@@ -101,4 +101,12 @@ window.EVENTS = {
     ['tumble', 'big', () => SND.tumble()], ['win tune', 'big', () => SND.tune(0), 3],
   ]},
 };
+// Hive Five (2026-12-27): the letter key is the sound heard most; the win tune ("Hum and Chime") is the big one
+EVENTS['hive-five'] = { setup: () => SND.set(true), events: [
+  ['key', 'main', () => SND.key(2)], ['delete', 'main', () => SND.del()],
+  ['right spot', 'other', () => SND.reveal('hit', 2)], ['wrong spot', 'other', () => SND.reveal('near', 2)], ['not in it', 'other', () => SND.reveal('miss', 2)],
+  ['not a word', 'other', () => SND.bad()], ['tile pop', 'other', () => SND.pop(2, 5)], ['honey cell', 'other', () => SND.honey(3)], ['tap', 'other', () => SND.tap()],
+  ['out of tries', 'other', () => SND.lose()], ['win tune', 'big', () => SND.win(), 3],
+  ['music', 'music', music(() => HIVE_MUSIC.set(true), 7), 2],
+]};
 EVENTS['sunny-stacks-before'] = EVENTS['sunny-stacks'];

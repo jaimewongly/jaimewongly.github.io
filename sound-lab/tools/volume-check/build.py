@@ -20,6 +20,7 @@ G = {
  'sunny-slice': dict(repo='sunny-slice-pizzeria', files=['js/core.js']),
  'cozy-kitchen': dict(repo='cozy-kitchen', files=['js/audio.js']),
  'hoodoo-digs': dict(repo=r'cozy-arcade-home\hoodoo-digs', files=['js/sound.js']),   # the one repo (2026-12-27)
+ 'hive-five': dict(repo=r'cozy-arcade-home\hive-five', files=['../house/js/winfx.js', 'js/winsound.js', 'js/sound.js', 'js/music.js']),   # Hive Five (2026-12-27)
 }
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'games')
 shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
