@@ -12,6 +12,7 @@
   if (window.FAIRGROUND) THEMES.fair = window.FAIRGROUND;   // the Fairground (js/scenery-fair.js)
   if (window.MYROOM) THEMES.room = window.MYROOM;   // ROOM: Tiny in My Room (js/scenery-room.js), a test track for now
   if (window.TOWNRUN) THEMES.town = window.TOWNRUN;   // [track-town] Around the Town (js/scenery-town.js), update 2
+  if (window.HIDEAWAY) THEMES.hamster = window.HIDEAWAY;   // [hamster] Hamster Hideaway, a test track (js/scenery-hamster.js)
   const J = window.JUMPS || null;   // airborne jumps (js/jumps.js): only tracks with T.jumps use them
   const TH = () => THEMES[T.theme] || SCENE;
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -200,6 +201,7 @@
   const WORLD_BAKE = { harbour: "SEASIDE", west: "WEST", fair: "FAIRGROUND", mountain: "MOUNTAIN", jungle: "JUNGLE", sky: "SKYWORLD", treetop: "TREETOP", pasta: "PASTA", dessert: "DESSERT", farm: "FARM", volcano: "VOLCANO", pirate: "PIRATE", blossom: "BLOSSOM", sea: "SEA", mine: "MINE", snow: "SNOWY", city: "TWINKLE", moon: "MOON", library: "LIBRARY" };
   if (window.MYROOM) WORLD_BAKE.room = "MYROOM";   // ROOM: its world bakes only while it is raced
   if (window.TOWNRUN) WORLD_BAKE.town = "TOWNRUN";   // [track-town] Around the Town
+  WORLD_BAKE.hamster = "HIDEAWAY";   // [hamster] Hamster Hideaway's pictures (js/scenery-hamster.js)
   let baked = false, vividOn = false, loadedTheme = null, themeKeys = null;
   const VIVID = new WeakSet();
   function markVivid(v) { (Array.isArray(v) ? v : [v]).forEach((c) => { if (c && typeof c === "object") VIVID.add(c); }); }
@@ -1086,7 +1088,9 @@
   }
   // the Party Popper's confetti over your screen: big flat pieces and curly streamers fluttering down, thick round the
   // edges and the sky, thin over the road just in front of you, so the view is partly covered, never all of it
-  function makeCover() {
+  function makeCover() { cover = { t: 0, list: coverList() }; }
+  // [hamster] the layout on its own, so a world can lay its own cover the same way (Hamster Hideaway's seed splash)
+  function coverList() {
     const n = 80, list = [];
     for (let i = 0; i < n; i++) {
       let x, y, tries = 0;
@@ -1101,7 +1105,7 @@
       list.push({ x: sd < 0 ? -0.1 : 1.1, y: 0.05 + Math.random() * 0.3, s: 0.09 + Math.random() * 0.05, col: CONF_COLS[(i * 2) % CONF_COLS.length], rot: Math.random() * 6, vr: (Math.random() - 0.5) * 5,
         vy: 0.1, vx: -sd * (0.5 + Math.random() * 0.3), kind: "slip", ph: Math.random() * 6 });
     }
-    cover = { t: 0, list };
+    return list;
   }
   function leafAt() {   // the Tailwind: autumn leaves swirl past your kart
     const w = K.kartW / K.camH * W / 2, sd = Math.random() < 0.5 ? -1 : 1;
@@ -2049,6 +2053,7 @@
     jellyAhead(dd) { if (player) shots.push({ kind: "jelly", owner: karts[1], d: player.d + (dd || 2600), x: player.x, t: 2, h: 0 }); },
     give(it, spin) { if (player) { player.item = it; player.itemT = 0; if (spin) rollStart(it); else { roll = null; hud.rolling(false); hud.item(it); } } },
     blindMe() { if (player) { player.blind = null; blindKart(player); } },
+    coverList: () => coverList(),   // [hamster] the Party Popper's cover layout (js/scenery-hamster.js: the seed splash)
     botUse(i, it) { const k = karts[i]; if (k && !k.isPlayer) { k.item = it; useItem(k); } },
     place(i, dd, x) { const k = karts[i]; if (k && player) { k.d = player.d + dd; if (x != null) k.x = x; k.z = mod(T.START * SEG + k.d, T.LEN); k.lastSeg = -1; } },
     fx: () => ({ fov: fovNow, roll: roll && { t: roll.t, n: roll.n }, cover: !!cover, cream: creamT, wfx: wfx.length, nameT }),

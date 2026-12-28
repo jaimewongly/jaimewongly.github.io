@@ -50,7 +50,7 @@
     ["yawn", "other", () => SND.yawn()], ["wake", "other", () => SND.wake()], ["giggle", "other", () => SND.giggle()], ["bump", "other", () => SND.bump()], ["beep", "other", () => SND.beep()],
     ["ding", "other", () => SND.ding()], ["horn", "other", () => SND.horn()], ["lap", "big", () => SND.lap()], ["fanfare", "big", () => SND.fanfare(), 2], ["tick", "other", () => SND.tick()],
     ["rollTick", "other", () => SND.rollTick(3)], ["itemGet", "other", () => SND.itemGet()], ["whoosh", "other", () => SND.whoosh(0.7)], ["gotcha", "big", () => SND.gotcha()],
-    ["duckBlock", "other", () => SND.duckBlock()], ["confettiHit", "other", () => SND.confettiHit()],
+    ["duckBlock", "other", () => SND.duckBlock()], ["confettiHit", "other", () => SND.confettiHit()], ["seedRattle", "other", () => SND.seedRattle()],   // [hamster]
     ...["pie", "fizz", "jelly", "whistle", "tailwind", "sleepy", "popper", "duck"].map((k) => ["launch:" + k, "other", () => SND.launch(k)]),
     ...["pie", "fizz", "jelly", "weed"].map((k) => ["hit:" + k, "other", () => SND.hit(k)]),
     ["engine", "bed", () => { SND.engine(1, false); }, 1, () => SND.engineOff()],

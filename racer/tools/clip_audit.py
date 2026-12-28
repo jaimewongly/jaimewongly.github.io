@@ -19,6 +19,7 @@ KNOWN = {
              "wagon": "the wagon tongue", "archboard": "hangs on chains from above"},
     "FAIRGROUND": {"f_row*": "stall rows tile", "f_striker": "bell bracket (live puck uses its image px)", "f_helter": "flag tip, 1%", "f_carousel": "flag tip, 1%"},
     "MOUNTAIN": {"cwall*": "cliff wall tiles", "gondola": "cables run on", "liftcab*": "hangs off the cable", "glacier": "runs to the ground", "mpeak*": "runs to the ground"},
+    "HIDEAWAY": {"hhroom": "the bedroom wall strip tiles round the room (its skirting board runs on)"},   # [hamster]
     "SKYWORLD": {"fall_*": "waterfall stream", "hpar": "parapet tiles", "gate": "walls run on", "citadel": "1-2%", "tower": "bridge tower post tops"},
     "TREETOP": {"sky#*": "trunk and canopy tiles hang from the top", "trunk": "the redwood trunk", "tower": "bridge tower", "nest": "sits on a branch",
                 "branch": "branch tiles", "hall": "1-3%", "liftbasket": "hangs on its rope"},
