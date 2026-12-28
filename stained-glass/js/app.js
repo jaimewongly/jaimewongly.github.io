@@ -645,9 +645,9 @@
   // the wall for a look being tried (?look=a|b|c): quiet raised panels, carved only round their edges, with a rosette
   // where the frame pieces cross. A walnut, B mahogany with brass studs, C honey oak.
   const LOOK_WALLS = {
-    a: { wall: "#3d2416", panel: "#462a1a", groove: "#24140b", edge: "#5e3a24", skirt: "#24140b", ros: ["#5e3a24", "#24140b", "#7a4c30"] },
+    a: { wall: "#3d2416", panel: "#472b1a", groove: "#1f1109", edge: "#6e4529", skirt: "#24140b", ros: ["#c9963e", "#7a5418", "#e8c070"], studLine: "#24140b" },
     b: { wall: "#5e3a26", panel: "#68412a", groove: "#3d2414", edge: "#82583a", skirt: "#3d2414", ros: ["#e3ab3c", "#b98222", "#f8dc8a"], studLine: "#7a4e32" },
-    c: { wall: "#c4904f", panel: "#cf9d60", groove: "#9a6634", edge: "#e6bb80", skirt: "#8a5a2e", ros: ["#e6bb80", "#9a6634", "#cf9d60"] },
+    c: { wall: "#c4904f", panel: "#cf9d60", groove: "#9a6634", edge: "#e6bb80", skirt: "#8a5a2e", ros: ["#e3ab3c", "#9c6a18", "#f8dc8a"], studLine: "#7a4e32" },
   };
   function drawLookWall(look) {
     const P = LOOK_WALLS[look], w = innerWidth, h = innerHeight, svg = $("page-wall"), SK = 34, st = 16, R = (n) => n.toFixed(1);

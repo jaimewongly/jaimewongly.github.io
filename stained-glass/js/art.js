@@ -226,16 +226,16 @@ window.ART = (function () {
   // C: a honey-oak frame set deep in an arched niche built into the panelling.
   let LOOK = null;
   const LOOKS = {
-    a: { pad: 12, base: "#6b4129", line: "#24140b", light: "#93613d", groove: "#3a2214", sill: "#7a4b2e", lip: "#3a2214", tr: "#24140b",
-      ros: { fill: "#93613d", cut: "#3a2214", eye: "#b07a4f" } },
-    b: { pad: 26, gilt: true, base: "#e3ab3c", line: INK, light: "#f8dc8a", groove: "#b98222", sill: "#d49a30", lip: "#9c6a18", tr: INK, seat: "#3d2414",
+    a: { pad: 12, base: "#7f4f30", line: "#24140b", light: "#a6714a", groove: "#3a2214", sill: "#8a5735", lip: "#3a2214", tr: "#24140b",
+      rule: "#d9a440", ros: { fill: "#e3ab3c", cut: "#9c6a18", eye: "#f8dc8a" } },
+    b: { pad: 28, gilt: true, base: "#dca236", line: INK, light: "#f6d77f", groove: "#ad7a1e", sill: "#cf952c", lip: "#946414", tr: INK, seat: "#3d2414", rule: "#3a2418",
       ros: { fill: "#f8dc8a", cut: "#b98222", eye: "#e3ab3c" } },
-    c: { pad: 32, base: "#c48a4c", line: INK, light: "#e6bb80", groove: "#8a5a2e", sill: "#c9904f", lip: "#8a5a2e", tr: INK, niche: true,
-      ros: { fill: "#e6bb80", cut: "#8a5a2e", eye: "#c48a4c" } },
+    c: { pad: 32, base: "#a96f38", line: INK, light: "#d4a066", groove: "#74471f", sill: "#b27840", lip: "#74471f", tr: INK, niche: true,
+      ros: { fill: "#e3ab3c", cut: "#9c6a18", eye: "#f8dc8a" } },
   };
   function setLook(l) { LOOK = LOOKS[l] ? l : null; }
   function lookPad() { return LOOK ? LOOKS[LOOK].pad : 0; }
-  function lookPadBottom() { return LOOK ? (LOOKS[LOOK].gilt ? 20 : 8) : 0; }
+  function lookPadBottom() { return LOOK ? (LOOKS[LOOK].gilt ? 26 : 8) : 0; }
   // an arch-topped shape grown by o units all round (o < 0 shrinks it)
   function archPath(g, o, yb) {
     const x0 = g.GX - g.F - o, x1 = g.GX + g.W + g.F + o, ye = g.TOP + 10 - o * 0.5, c = g.TOP - 30 - o * 1.5;
@@ -255,24 +255,20 @@ window.ART = (function () {
     let s = "";
     const o = -4, ax0 = g.GX - g.F - o, ye = g.TOP + 10 - o * 0.5, c = g.TOP - 30 - o * 1.5, ax1 = g.GX + g.W + g.F + o;
     // beads along the arch (a quadratic) and down both sides, on the outer band of the frame
-    const bead = (x, y) => `<circle cx="${f(x)}" cy="${f(y)}" r="1.9" fill="${L.light}" ${S(L.line, 1)}/>`;
-    const n = Math.round((ax1 - ax0) / 13);
+    const bead = (x, y) => `<circle cx="${f(x)}" cy="${f(y)}" r="2.6" fill="${L.light}" ${S(L.line, 1.1)}/>`;
+    const n = Math.round((ax1 - ax0) / 19);
     for (let i = 1; i < n; i++) {
       const t = i / n, x = (1 - t) * (1 - t) * ax0 + 2 * t * (1 - t) * mid + t * t * ax1, y = (1 - t) * (1 - t) * ye + 2 * t * (1 - t) * c + t * t * ye;
       if (Math.abs(x - mid) > 14) s += bead(x, y + 0.5);
-    }
-    for (let y = ye + 16; y < yb - 16; y += 13) {
-      if (Math.abs(y - (g.trB + 5)) < 12) continue;
-      s += bead(x0 + 4, y) + bead(x1 - 4, y);
     }
     // the crest: a gilt shell-fan with a jewel, standing on the top of the arch
     const ty = g.TOP - 10 - 2;
     let fan = "";
     for (let k = -2; k <= 2; k++) {
       const a = (-90 + k * 26) * Math.PI / 180;
-      fan += `<path d="M${f(mid)},${f(ty)} L${f(mid + 20 * Math.cos(a - 0.2))},${f(ty + 20 * Math.sin(a - 0.2))} Q${f(mid + 24 * Math.cos(a))},${f(ty + 24 * Math.sin(a))} ${f(mid + 20 * Math.cos(a + 0.2))},${f(ty + 20 * Math.sin(a + 0.2))}Z" fill="${k % 2 ? L.light : L.base}" ${S(L.line, 1.6)}/>`;
+      fan += `<path d="M${f(mid)},${f(ty)} L${f(mid + 24 * Math.cos(a - 0.2))},${f(ty + 24 * Math.sin(a - 0.2))} Q${f(mid + 29 * Math.cos(a))},${f(ty + 29 * Math.sin(a))} ${f(mid + 24 * Math.cos(a + 0.2))},${f(ty + 24 * Math.sin(a + 0.2))}Z" fill="${k % 2 ? L.light : L.base}" ${S(L.line, 1.6)}/>`;
     }
-    s += fan + `<circle cx="${f(mid)}" cy="${f(ty - 1)}" r="5.2" fill="#d81e3c" ${S(L.line, 1.6)}/>` +
+    s += fan + `<circle cx="${f(mid)}" cy="${f(ty - 1)}" r="6.2" fill="#d81e3c" ${S(L.line, 1.6)}/>` +
       `<path d="M${f(mid - 2.4)},${f(ty - 3)} l2,-1.4" stroke="#ffd0d8" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
     return s;
   }
@@ -290,7 +286,7 @@ window.ART = (function () {
         `<path d="${archPath(g, N - 8, yb + 8)}" fill="#6e4322" ${S(L.line, 2)}/>` +
         `<path d="${archPath(g, 7, yb + 8)}" fill="#5a3419"/>`;
       const top = g.TOP - 10 - N;   // the niche arch's peak (archPath's peak is TOP - 10 - o)
-      s += `<path d="M${f(mid - 12)},${f(top - 8)} h24 l-4,${f(21)} h-16Z" fill="#c9904f" ${S(L.line, 2)}/>` + rosette(mid, top + 2.5, 6.5, L.ros, L.line);
+      s += `<path d="M${f(mid - 12)},${f(top - 8)} h24 l-4,${f(21)} h-16Z" fill="#b27840" ${S(L.line, 2)}/>` + rosette(mid, top + 2.5, 6.5, L.ros, L.line);
     } else if (L.seat) {
       // a dark wooden reveal the gilded casement sits in
       s += `<path d="${archPath(g, 9, yb)}" fill="${L.seat}" ${S(L.line, 2)}/>`;
@@ -303,6 +299,9 @@ window.ART = (function () {
     s += `<path d="${archPath(g, 0, yb)}" fill="${L.base}" ${S(L.line, 2.5)}/>` +
       `<path d="${archPath(g, -3.5, yb - 3.5)}" fill="none" ${S(L.light, 2)}/>` +
       `<path d="${archPath(g, -7, yb - 7)}" fill="none" ${S(L.groove, 1.6)}/>`;
+    // a fine rule where the frame meets the glass (A: brass, B: dark lead), so the glass edge stays crisp
+    if (L.rule) s += `<rect x="${GX - 2.5}" y="${GY - 2.5}" width="${W + 5}" height="${H + 5}" fill="none" ${S(L.rule, 2.6)}/>` +
+      `<path d="${tr}" fill="none" transform="translate(0 0)" ${S(L.rule, 4.5)}/>`;
     s += `<clipPath id="${cid}"><path d="${tr}"/></clipPath>` +
       `<path class="transom" d="${tr}" fill="${lit && d ? "#ffe8a3" : "#2a3246"}" ${S(L.tr, 2)}/>` +
       `<g clip-path="url(#${cid})">${motif(d ? d.motif : "vine", GX, g.trY, W, g.trB - g.trY, d ? d.tones : ["#eee", "#eee", "#eee"], !!(lit && d))}</g>` +
@@ -319,9 +318,10 @@ window.ART = (function () {
     s += `<rect x="${x0 - sx}" y="${yb}" width="${x1 - x0 + sx * 2}" height="16" rx="4" fill="${L.sill}" ${S(L.line, 2)}/>` +
       `<path d="M${x0 - sx + 6},${yb + 5} H${x1 + sx - 6}" ${S(L.light, 1.6)}/>` +
       `<rect x="${x0 - sx + 8}" y="${yb + 16}" width="${x1 - x0 + sx * 2 - 16}" height="5" fill="${L.lip}" ${S(L.line, 1.5)}/>`;
-    if (L.gilt) [x0 + 10, x1 - 10].forEach((cx) => {
-      s += `<path d="M${f(cx - 7)},${f(yb + 21)} h14 v3 q0,9 -7,12 q-7,-3 -7,-12Z" fill="${L.base}" ${S(L.line, 1.8)}/>` +
-        `<circle cx="${f(cx)}" cy="${f(yb + 28)}" r="2.2" fill="${L.light}" ${S(L.line, 1.2)}/>`;
+    if (L.gilt) [x0 - 2, x1 + 2].forEach((cx) => {
+      s += `<path d="M${f(cx - 11)},${f(yb + 16)} h22 v4 q0,11 -11,15 q-11,-4 -11,-15Z" fill="${L.base}" ${S(L.line, 1.8)}/>` +
+        `<path d="M${f(cx - 6)},${f(yb + 22)} q6,7 12,0" fill="none" ${S(L.groove, 1.4)}/>` +
+        `<circle cx="${f(cx)}" cy="${f(yb + 26)}" r="2.6" fill="${L.light}" ${S(L.line, 1.2)}/>`;
     });
     return s;
   }
