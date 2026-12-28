@@ -25,12 +25,16 @@ finger down and it rings out). There is no fail: a missed note still plays, more
   with no horns). Nothing goes over the notes. `JAZZ.groove(n, true)` pins a level for pictures;
   `JJ_MUSIC.render(plan, { from, beats, level, steps })` draws a stretch offline for listening checks (steps:
   [[beat, level], ...] climbs the groove along the way).
-- **Songs** (`js/songs.js`): twelve, composed in code from chord charts (walking bass, two-feel, bossa, waltz in three,
+- **Songs** (`js/songs.js`): fifteen, composed in code from chord charts (walking bass, two-feel, bossa, waltz in three,
   ballad holds, piano comping, brushes or ride, a sax or trumpet head from each song's own two motifs, and solo
   choruses). Every song is the same each time (seeded). about 67 to 87 seconds each. Songs 1 to 3 are open; each one played
   opens the next.
   1 Walking Home, 2 Lamplight Stroll, 3 Honey Toast, 4 Velvet Chairs, 5 Marble Floor Shuffle, 6 Little Bossa,
-  7 Teacup Waltz, 8 Brass Rail Blues, 9 Midnight Navy, 10 Spotlight Swing, 11 Rainy Window, 12 Last Call.
+  7 Teacup Waltz, 8 Brass Rail Blues, 9 Midnight Navy, 10 Spotlight Swing, 11 Rainy Window, 12 Last Call, and three a little outside jazz: 13 Pompadour Bop (rockabilly at 168: Lion's slap ticks on the
+  off-beats, the boogie walk, a twang lead, snare backbeat), 14 Heavy Velvet (metal at 132 in E minor: palm-muted
+  eighth-note riffs on a warm overdriven bass, a soft clip then a 1.5 kHz lowpass, toms, a double-time section, a
+  red stage, the cymbals still dark), 15 Boots and Bluebells (a country two-step at 124: boom-chick root and fifth,
+  walk-ups, a sweet fiddle lead, train-beat brushes). Each has a song.voice map for its lead's tone (twang, fiddle).
 - **Chart rules** (for a phone's narrow strings): nothing overlaps in time. A hold ends at least 0.75 beat (and 0.4 s)
   before the next note; a hold too short for that becomes a tap; no two holds back to back on neighbouring strings.
 - **Easy and Hard:** the chart is the bass part, kept lively: swung eighth pickups on the and-of-four, little runs and
@@ -46,7 +50,9 @@ finger down and it rings out). There is no fail: a missed note still plays, more
   the ring wobbles, a soft low thunk and a light haptic. One to three stars per song (72% and 92%). A Perfect take (no
   notes missed) puts a gold record on the song's sleeve. The card says "Timing N%. Missed N notes." in plain words. Best stars and Perfect takes are kept per song and per difficulty.
 - **The curtain call** after every song (about 11 to 17 s, tap to skip after 1.2 s; it goes on to the card by itself 0.8 s after the last chord): Pepper, Leelee, Luigi, Snowball
-  and Lion each take a one-bar spotlight, then a big last chord with everyone; Last Call goes round twice. Then the card:
+  and Lion each take a one-bar spotlight, then a big last chord with everyone; Last Call and Heavy Velvet go round twice. It is a show to watch: a "Curtain call!" plate, no notes fall and
+  the lane rests dimmed; the song before it ends a short ring (one bar, at least 2.4 s) into its last chord. Then
+  the card:
   Next song, Play again, Set list, and the close button to admire the stage.
 - **Sound** (`js/music.js`): Web Audio only. The bass and piano are additive tones drawn once into buffers, the horns
   are oscillators with their own tone shapes and vibrato, the drums are filtered noise. A lookahead scheduler books each
