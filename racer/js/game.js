@@ -10,6 +10,7 @@
   const A = ART, SEG = T.SEG;
   const THEMES = { garden: window.SCENE, harbour: window.SEASIDE || window.SCENE, west: window.WEST || window.SCENE, mountain: window.MOUNTAIN || window.SCENE, sky: window.SKYWORLD || window.SCENE, jungle: window.JUNGLE || window.SCENE, treetop: window.TREETOP || window.SCENE, pasta: window.PASTA || window.SCENE, dessert: window.DESSERT || window.SCENE, farm: window.FARM || window.SCENE, volcano: window.VOLCANO || window.SCENE, pirate: window.PIRATE || window.SCENE, blossom: window.BLOSSOM || window.SCENE, sea: window.SEA || window.SCENE, mine: window.MINE || window.SCENE, snow: window.SNOWY || window.SCENE, city: window.TWINKLE || window.SCENE, moon: window.MOON || window.SCENE, library: window.LIBRARY || window.SCENE };
   if (window.FAIRGROUND) THEMES.fair = window.FAIRGROUND;   // the Fairground (js/scenery-fair.js)
+  if (window.BADLANDS) THEMES.hoodoo = window.BADLANDS;   // HOODOO: Hoodoo Badlands (js/scenery-hoodoo.js), a test track for now
   const J = window.JUMPS || null;   // airborne jumps (js/jumps.js): only tracks with T.jumps use them
   const TH = () => THEMES[T.theme] || SCENE;
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -196,6 +197,7 @@
   }
   // ---------- one world's pictures at a time ----------
   const WORLD_BAKE = { harbour: "SEASIDE", west: "WEST", fair: "FAIRGROUND", mountain: "MOUNTAIN", jungle: "JUNGLE", sky: "SKYWORLD", treetop: "TREETOP", pasta: "PASTA", dessert: "DESSERT", farm: "FARM", volcano: "VOLCANO", pirate: "PIRATE", blossom: "BLOSSOM", sea: "SEA", mine: "MINE", snow: "SNOWY", city: "TWINKLE", moon: "MOON", library: "LIBRARY" };
+  if (window.BADLANDS) WORLD_BAKE.hoodoo = "BADLANDS";   // HOODOO: its world bakes only while it is raced
   let baked = false, vividOn = false, loadedTheme = null, themeKeys = null;
   const VIVID = new WeakSet();
   function markVivid(v) { (Array.isArray(v) ? v : [v]).forEach((c) => { if (c && typeof c === "object") VIVID.add(c); }); }
@@ -1942,7 +1944,8 @@
   // the track picker (Single Race): a card for each track with its little picture, its name and your best time
   function openTracks() {
     show("tracks");
-    $("trackList").innerHTML = TRACKS.map((tr) => `<button class="trk" data-id="${tr.id}" aria-pressed="${tr.id === T.id}">` +
+    $("trackList").innerHTML = TRACKS.filter((tr) => !tr.test || Q.get("track") === tr.id).map((tr) =>   // HOODOO: a test track (tr.test) shows only when asked for by ?track=
+      `<button class="trk" data-id="${tr.id}" aria-pressed="${tr.id === T.id}">` +
       `<span class="pic">${CARD[tr.id] ? `<img alt="" src="${CARD[tr.id]}" width="500" height="280" decoding="async">` : ""}</span><span class="tn">${tr.name}</span>` +
       `<span class="tb">${tr.blurb || ""}</span><span class="tt">${best[tr.id] ? "Best " + fmtTime(best[tr.id]) : "No time yet"}</span></button>`).join("");
     $("trackList").querySelectorAll(".trk").forEach((b) => b.addEventListener("click", () => { opts.track = b.dataset.id; save(); startRace(); }));
