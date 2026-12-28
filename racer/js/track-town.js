@@ -119,7 +119,7 @@
 
   // ---------- the town's streets: rows of its cottages and shops, picket fences and gardens, mailboxes ----------
   // (the town's own drawings, every version it has: js/scenery-town.js twh0...; the trees give way to them here)
-  const HOUSES = 12, near = (i, sd) => LM.some(([j, d]) => d === sd && i > j - 34 && i < j + 14);
+  const HOUSES = 21, near = (i, sd) => LM.some(([j, d]) => d === sd && i > j - 34 && i < j + 14);
   const STREETS = [[at.light + 10, at.cross - 8, 1], [at.cross + 54, at.book - 6, 1], [at.cross + 54, at.fair - 10, -1], [at.book + 4, at.fair, 1],
     [at.square - 6, at.avenue - 6, 1, 1], [at.square - 6, at.avenue - 6, -1, 1], [at.down + 10, at.rail - 20, -1], [at.down + 20, at.rail - 10, 1],
     [at.prom + 4, at.home + 20, 1], [at.fair - 4, at.square - 10, -1], [at.ridge + 70, at.ridge + 146, -1], [at.rail + 34, at.beach - 4, -1], [at.rail + 44, at.beach + 30, 1], [at.avenue + 4, CC - 32, 1], [at.avenue + 4, CC - 32, -1], [at.start + 66, at.light + 8, 1], [at.home + 18, at.home + 40, 1]];

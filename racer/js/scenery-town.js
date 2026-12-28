@@ -160,6 +160,40 @@ window.TOWNRUN = (() => {
     return "";
   }
 
+  // ---------- the street houses: ordinary neighbours, so the special buildings stand out ----------
+  const HW = ["#fffdf8", "#f6e3b4", "#bfe7e4", "#f08a7a", "#e7d2a8", "#ffd3de", "#d9efae", "#ebc690", "#efe6d8", "#c9a27a"];
+  const HR = ["#e8574a", "#7cc9c0", "#9a6e50", "#4fa86a", "#cc6648", "#e8904a", "#a9784e"];
+  const HD = ["#e8574a", "#7cc9c0", "#9a6e50", "#f2c14e", "#4fa86a", "#cc6648"];
+  const HA = ["#e8574a", "#7cc9c0", "#f2c14e", "#ffd3de", "#4fa86a"];
+  function plainHouse(sh, cw) {
+    const wall = HW[(sh * 3 + cw * 4) % HW.length], wall2 = HW[(sh * 3 + cw * 4 + 5) % HW.length], roof = HR[(sh * 2 + cw * 3) % HR.length],
+      door = HD[(sh + cw * 2 + 1) % HD.length], door2 = HD[(sh + cw * 2 + 3) % HD.length], awn = HA[(sh + cw * 2) % HA.length], GL = "#a8dcf0";
+    const R = (x, y, w, h, f, rx = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${S15}/>`;
+    const Pth = (d, f) => `<path d="${d}" fill="${f}" ${S15}/>`;
+    const win = (x, y, w, h, o = {}) => (o.shut ? R(x - 4, y, 3.4, h, roof, 0.8) + R(x + w + 0.6, y, 3.4, h, roof, 0.8) : "") + R(x, y, w, h, GL, 1) +
+      `<path d="M${x + w / 2},${y} V${y + h} M${x},${y + h / 2} H${x + w}" stroke="${INK}" stroke-width="1.1"/>` +
+      (o.box ? R(x - 1.5, y + h, w + 3, 3.6, "#9a6e50", 0.8) + [0.2, 0.5, 0.8].map((t, n) => `<circle cx="${x + w * t}" cy="${y + h - 0.4}" r="1.8" fill="${n % 2 ? "#ffd3de" : "#e8574a"}" ${S15}/>`).join("") : "");
+    const dr = (x, w, h, c) => `<path d="M${x},0 V${-h + w / 2} A${w / 2},${w / 2} 0 0 1 ${x + w},${-h + w / 2} V0Z" fill="${c}" ${S15}/><circle cx="${x + w * 0.75}" cy="${-h * 0.42}" r="0.9" fill="${INK}"/>`;
+    const chim = (x, y) => R(x, y, 6, 12, "#c99560", 0.6) + R(x - 1, y - 2, 8, 3, "#a9784e", 0.6);
+    const scal = (x0, x1, y, n) => { let d = `M${x0},${y - 7} H${x1} V${y}`; const st = (x1 - x0) / n; for (let k = 0; k < n; k++) { const a = x1 - k * st; d += ` Q${a - st / 2},${y + 4} ${a - st},${y}`; } return Pth(d + "Z", awn); };
+    switch (sh) {
+      case 0: return chim(9, -82) + Pth("M-23,-60 L0,-86 L23,-60Z", roof) + R(-20, -62, 40, 62, wall) + win(-13, -54, 10, 12) + win(3, -54, 10, 12) + win(4, -32, 11, 12, { box: 1 }) + dr(-14, 12, 24, door);
+      case 1: return chim(20, -70) + Pth("M-45,-34 L-30,-62 L30,-62 L45,-34Z", roof) + R(-38, -36, 76, 36, wall) + win(-30, -29, 14, 13, { box: 1 }) + win(16, -29, 14, 13, { box: 1 }) + dr(-6, 12, 25, door);
+      case 2: return R(-30, -52, 60, 52, wall) + R(-32, -57, 64, 6, roof, 1) + win(-22, -46, 12, 11, { box: 1 }) + win(10, -46, 12, 11, { box: 1 }) + scal(-32, 32, -26, 8) +
+        R(-25, -21, 30, 17, GL, 1) + `<path d="M-15,-21 V-4 M-5,-21 V-4" stroke="${INK}" stroke-width="1.1"/>` + dr(12, 12, 24, door);
+      case 3: return chim(-20, -84) + Pth("M-33,-62 L0,-88 L33,-62Z", roof) + R(-29, -64, 58, 64, wall) + win(-7, -58, 14, 17, { shut: 1 }) +
+        R(-17, -41, 34, 3, "#9a6e50", 0.6) + `<path d="M-17,-48 H17 M-13,-48 V-41 M-6,-48 V-41 M1,-48 V-41 M8,-48 V-41 M15,-48 V-41" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/>` +
+        win(-22, -28, 11, 12, { shut: 1 }) + win(11, -28, 11, 12, { shut: 1 }) + dr(-6, 12, 22, door);
+      case 4: return chim(-16, -54) + Pth("M-33,-26 L-20,-46 L20,-46 L33,-26Z", roof) + R(-27, -28, 54, 28, wall) + Pth("M-11,-24 L0,-31 L11,-24Z", roof) +
+        win(-23, -21, 11, 11, { box: 1 }) + win(12, -21, 11, 11, { box: 1 }) + dr(-6, 12, 21, door);
+      case 5: return Pth("M-31,-44 L0,-70 L31,-44Z", roof) + R(-28, -46, 56, 46, wall) + `<circle cx="0" cy="-55" r="5" fill="${GL}" ${S15}/>` +
+        R(-19, -42, 38, 9, "#c99560", 1.5) + `<path d="M-13,-37.5 H-6 M-3,-37.5 H5 M8,-37.5 H13" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>` +
+        R(-23, -28, 22, 20, GL, 1) + `<path d="M-12,-28 V-8 M-23,-18 H-1" stroke="${INK}" stroke-width="1.1"/>` + R(-24, -8, 24, 3, awn, 0.8) + dr(6, 13, 26, door);
+      default: return chim(-30, -80) + chim(26, -80) + Pth("M-45,-52 L-21,-76 L3,-52Z", roof) + Pth("M-3,-52 L21,-76 L45,-52Z", roof) +
+        R(-42, -54, 42, 54, wall) + R(0, -54, 42, 54, wall2) + win(-27, -46, 12, 12, { shut: 1 }) + win(15, -46, 12, 12, { box: 1 }) +
+        win(-34, -26, 11, 11) + win(25, -26, 11, 11) + dr(-17, 12, 23, door) + dr(5, 12, 23, door2);
+    }
+  }
   function myTown() {
     let o = {};
     try { o = JSON.parse(localStorage.getItem("cozy.town") || "{}"); if (!o || typeof o !== "object") o = {}; } catch (e) { o = {}; }
@@ -218,13 +252,9 @@ window.TOWNRUN = (() => {
       twbirch: { svg: treeOf("birch", TW.state.season) }, twpine: { svg: treeOf("pine", TW.state.season) }, twpine1: { svg: treeOf("pine1", TW.state.season) },
       twpoplar: { svg: treeOf("poplar", TW.state.season) }, twshrub: { svg: treeOf("shrub", TW.state.season) },
     };
-    // the town's streets: every cottage and shop version the town has (its own drawings), twh0... (the landmarks' own looks left out)
-    // (picked for a street: houses and shops that stand on the ground; the snowy cottage only in winter)
-    const PICKS = [["cottage", "mushroom-house"], ["bakery", "cupcake-shop"], ["cottage", "teapot-cottage"], ["bakery", "donut"], ["cottage", "cuckoo-chalet"], ["booknook", "library"],
-      ["cottage", "flowerpot-house"], ["bakery", "tea"], ["cottage", TW.state.winter ? "snowy-cottage" : "cottage-white"], ["bakery", "chocolate-shop"], ["cottage", "log-cabin"],
-      ["bakery", "icecream"], ["cottage", "cottage-stone"], ["cottage", "cottage-fairytale"]];
-    const got = PICKS.map(([p, id]) => [p, (T.BUILDINGS[p] || []).find((e) => e.id === id)]).filter(([, e]) => e);
-    got.slice(0, 12).forEach(([p, e], k) => { L["twh" + k] = { svg: e.draw({}), b: p, v: e.id }; });
+    // the town's streets: plain neighbours of the town's own style (never one of the landmark looks, which stand only
+    // as their own landmark, in the player's pick): 7 shapes x 3 colourways, twh0... (shape = k % 7)
+    for (let k = 0; k < 21; k++) L["twh" + k] = { svg: plainHouse(k % 7, Math.floor(k / 7)), b: "cottage", v: "street-" + k };
     L.twmail = { svg: mailSvg() }; L.twwell = { svg: wellSvg() };
     for (let k = 0; k < 3; k++) { L["twstall" + k] = { svg: stallSvg(k) }; L["twblanket" + k] = { svg: blanketSvg(k) }; }
     // the season's own little things by the road (the town's props: house/js/props.js), as on the town map
