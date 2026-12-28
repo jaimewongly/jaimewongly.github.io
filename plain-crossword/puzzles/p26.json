@@ -1,0 +1,189 @@
+{
+ "id": "p26",
+ "title": "The Train Ride",
+ "level": "Chewy",
+ "blurb": "Tunnels, a whistle and fine scenery all the way.",
+ "grid": [
+  "RESPECT#END",
+  "A#E#V#R#X#R",
+  "IMAGE#APPLY",
+  "N###N#I#R##",
+  "BIT#TUNNELS",
+  "O#H#####S#C",
+  "WHISTLE#SEE",
+  "##S#O#M###N",
+  "MOTTO#AISLE",
+  "E#L#T#I#E#R",
+  "TIE#HALFWAY"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "RESPECT",
+   "kind": "definition",
+   "clue": "Look up to someone",
+   "nudge": "What you show to people you admire.",
+   "why": "To *respect* someone is to think highly of them and treat them well."
+  },
+  "5A": {
+   "answer": "END",
+   "kind": "definition",
+   "clue": "Last stop of the line",
+   "nudge": "The finish.",
+   "why": "The *end* of the line is the final station, where everybody gets off."
+  },
+  "7A": {
+   "answer": "IMAGE",
+   "kind": "definition",
+   "clue": "Picture, or the way something looks",
+   "nudge": "A mirror shows you one.",
+   "why": "An *image* is a picture, or how something appears, like your face in the window glass."
+  },
+  "8A": {
+   "answer": "APPLY",
+   "kind": "definition",
+   "clue": "Put on, like sun cream",
+   "nudge": "Also: ask for a job in writing.",
+   "why": "To *apply* is to put something on a surface, and also to ask formally for a job or a place."
+  },
+  "9A": {
+   "answer": "BIT",
+   "kind": "blank",
+   "clue": "Wait a ___ (hold on a moment)",
+   "nudge": "A small piece.",
+   "why": "'Wait a *bit*' means wait a little while. A bit is a small piece of something."
+  },
+  "11A": {
+   "answer": "TUNNELS",
+   "kind": "definition",
+   "clue": "Dark passages through the hills for the track",
+   "nudge": "Everything goes black, then light again.",
+   "why": "*Tunnels* are passages dug through hills or under rivers, so trains can go straight through."
+  },
+  "13A": {
+   "answer": "WHISTLE",
+   "kind": "playful",
+   "clue": "The guard blows it, and so does the kettle?",
+   "nudge": "A shrill toot.",
+   "why": "A *whistle* is blown by the guard to send the train off, and a kettle whistles when it boils. Both make that high, piercing sound."
+  },
+  "16A": {
+   "answer": "SEE",
+   "kind": "definition",
+   "clue": "Spot from the window",
+   "nudge": "Look and notice.",
+   "why": "To *see* is to notice with your eyes, like spotting cows in a field as you whizz past."
+  },
+  "17A": {
+   "answer": "MOTTO",
+   "kind": "definition",
+   "clue": "Short saying to live by",
+   "nudge": "Many schools have one on their badge.",
+   "why": "A *motto* is a short phrase that sums up what someone believes in, like 'Waste not, want not'."
+  },
+  "18A": {
+   "answer": "AISLE",
+   "kind": "definition",
+   "clue": "Gap between the rows of seats",
+   "nudge": "The snack trolley rolls down it.",
+   "why": "The *aisle* is the walkway between seats on a train, bus or plane."
+  },
+  "20A": {
+   "answer": "TIE",
+   "kind": "definition",
+   "clue": "Finish level, with no winner",
+   "nudge": "Also a knot of silk worn with a smart shirt.",
+   "why": "A *tie* is a result where both sides finish equal. It's also the strip of cloth knotted under a shirt collar."
+  },
+  "21A": {
+   "answer": "HALFWAY",
+   "kind": "definition",
+   "clue": "In the middle of the journey",
+   "nudge": "Not there yet, but not just starting either.",
+   "why": "*Halfway* means at the midpoint, with as far to go as you've already come."
+  },
+  "1D": {
+   "answer": "RAINBOW",
+   "kind": "definition",
+   "clue": "Seven-coloured arc after a shower",
+   "nudge": "Red, orange, yellow, green, blue, indigo, violet.",
+   "why": "A *rainbow* appears when sunlight shines through raindrops, splitting into colours."
+  },
+  "2D": {
+   "answer": "SEA",
+   "kind": "definition",
+   "clue": "Blue view at the end of the coastal line",
+   "nudge": "Boats and waves.",
+   "why": "The *sea* is the great salty water that covers most of the earth. The best train rides end at it!"
+  },
+  "3D": {
+   "answer": "EVENT",
+   "kind": "definition",
+   "clue": "Something that happens, like a fair or a parade",
+   "nudge": "An occasion.",
+   "why": "An *event* is something that takes place, especially something special."
+  },
+  "4D": {
+   "answer": "TRAIN",
+   "kind": "playful",
+   "clue": "It runs on time, or teaches a puppy to sit?",
+   "nudge": "Two meanings: something on rails, and to coach.",
+   "why": "A *train* runs on tracks, and to train a puppy is to teach it good habits. Same word, two very different things."
+  },
+  "5D": {
+   "answer": "EXPRESS",
+   "kind": "definition",
+   "clue": "Fast service that skips the little stations",
+   "nudge": "Also: put your feelings into words.",
+   "why": "An *express* train makes only a few stops. To express yourself means to say how you feel."
+  },
+  "6D": {
+   "answer": "DRY",
+   "kind": "definition",
+   "clue": "Not wet",
+   "nudge": "Like a towel fresh off the line.",
+   "why": "*Dry* means not wet. A dry day is a good day for a train trip."
+  },
+  "10D": {
+   "answer": "THISTLE",
+   "kind": "definition",
+   "clue": "Prickly purple wildflower beside the track",
+   "nudge": "Its fluffy seeds float off on the wind.",
+   "why": "A *thistle* is a spiky plant with a purple pompom flower, often found along railway banks."
+  },
+  "12D": {
+   "answer": "SCENERY",
+   "kind": "definition",
+   "clue": "Hills and fields rolling past the window",
+   "nudge": "A stage set is called this too.",
+   "why": "*Scenery* is the view of the countryside, and also the painted backdrops in a play."
+  },
+  "14D": {
+   "answer": "TOOTH",
+   "kind": "definition",
+   "clue": "One of the points on a comb",
+   "nudge": "Brush them twice a day.",
+   "why": "A *tooth* is one of the hard white things you chew with, and each point of a comb is a tooth too."
+  },
+  "15D": {
+   "answer": "EMAIL",
+   "kind": "definition",
+   "clue": "Message sent by computer",
+   "nudge": "It lands in your inbox.",
+   "why": "An *email* is a letter sent electronically, with no stamp needed."
+  },
+  "17D": {
+   "answer": "MET",
+   "kind": "definition",
+   "clue": "Came face to face with",
+   "nudge": "How you might describe a friend you bumped into on the platform.",
+   "why": "*Met* is the past of meet: we met on the train."
+  },
+  "19D": {
+   "answer": "SEW",
+   "kind": "definition",
+   "clue": "Stitch, like a button back on",
+   "nudge": "Needle and thread work.",
+   "why": "To *sew* is to join things with a needle and thread."
+  }
+ }
+}

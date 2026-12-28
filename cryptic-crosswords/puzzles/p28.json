@@ -1,0 +1,224 @@
+{
+ "id": "p28",
+ "title": "Shortbread",
+ "level": "Medium",
+ "grid": [
+  "PANDA#CADET",
+  "O#I#N#U#I#R",
+  "SUPPORT#SEE",
+  "E###T###P#N",
+  "RUT#HID#LAD",
+  "##E#E#E#A##",
+  "MIX#RUN#YAM",
+  "A#T###T###I",
+  "GNU#CHICKEN",
+  "I#R#U#S#I#C",
+  "CHEAP#TITLE"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "PANDA",
+   "clue": "Page, and a black-and-white bear (5)",
+   "def": "black-and-white bear",
+   "type": "charade",
+   "wp": "{Page:P} + {and=AND} + {a=A}",
+   "note": "A sneaky one: the little words “and” and “a” are pieces too, used just as they are: P + AND + A."
+  },
+  "1D": {
+   "answer": "POSER",
+   "clue": "Ropes tangled? A tricky question (5)",
+   "def": "tricky question",
+   "type": "anagram",
+   "wp": "ana[tangled](Ropes)",
+   "note": "A poser is a puzzling question."
+  },
+  "2D": {
+   "answer": "NIP",
+   "clue": "Pin up a little bite (3)",
+   "def": "little bite",
+   "type": "reversal",
+   "wp": "rev[up]({Pin=PIN})",
+   "note": "Read “pin” upwards in this Down clue. A nip is a little bite."
+  },
+  "3D": {
+   "answer": "ANOTHER",
+   "clue": "One more article, different (7)",
+   "def": "One more",
+   "type": "charade",
+   "wp": "{article:AN} + {different=OTHER}"
+  },
+  "4A": {
+   "answer": "CADET",
+   "clue": "Acted, in a spin, as a trainee (5)",
+   "def": "trainee",
+   "type": "anagram",
+   "wp": "ana[in a spin](Acted)",
+   "note": "A cadet is a young trainee, as in the police or the army."
+  },
+  "4D": {
+   "answer": "CUT",
+   "clue": "Snip, or share of the money (3)",
+   "def": "Snip",
+   "type": "double",
+   "wp": "dd",
+   "def2": "share of the money"
+  },
+  "5D": {
+   "answer": "DISPLAY",
+   "clue": "Show a lady sip in a spin (7)",
+   "def": "Show",
+   "type": "anagram",
+   "wp": "ana[in a spin](lady sip)"
+  },
+  "6D": {
+   "answer": "TREND",
+   "clue": "Nurse holding right for a craze (5)",
+   "def": "craze",
+   "type": "container",
+   "wp": "out[holding]({Nurse=TEND}, {right:R})",
+   "note": "To tend someone is to nurse them. A trend is a passing craze."
+  },
+  "7A": {
+   "answer": "SUPPORT",
+   "clue": "Hold up, or cheer for (7)",
+   "def": "Hold up",
+   "type": "double",
+   "wp": "dd",
+   "def2": "cheer for"
+  },
+  "8A": {
+   "answer": "SEE",
+   "clue": "Spot ocean, we hear (3)",
+   "def": "Spot",
+   "type": "homophone",
+   "wp": "snd[we hear]({ocean=SEA} > SEE)"
+  },
+  "9A": {
+   "answer": "RUT",
+   "clue": "Groove found in our utensils (3)",
+   "def": "Groove",
+   "type": "hidden",
+   "wp": "hid[found in](our utensils)"
+  },
+  "10D": {
+   "answer": "TEXTURE",
+   "clue": "Message university about the feel (7)",
+   "def": "feel",
+   "type": "charade",
+   "wp": "{message=TEXT} + {university:U} + {about:RE}",
+   "note": "Texture is how something feels, like soft or bumpy."
+  },
+  "11A": {
+   "answer": "HID",
+   "clue": "Concealed: some fish idle (3)",
+   "def": "Concealed",
+   "type": "hidden",
+   "wp": "hid[some](fish idle)"
+  },
+  "12D": {
+   "answer": "DENTIST",
+   "clue": "Hollow is time for the tooth doctor (7)",
+   "def": "tooth doctor",
+   "type": "charade",
+   "wp": "{Hollow=DENT} + {is=IS} + {time:T}",
+   "note": "A dent is a little hollow. Sneaky: “is” is a piece too, used just as it is: DENT + IS + T."
+  },
+  "13A": {
+   "answer": "LAD",
+   "clue": "Boy found in gala day (3)",
+   "def": "Boy",
+   "type": "hidden",
+   "wp": "hid[found in](gala day)"
+  },
+  "14A": {
+   "answer": "MIX",
+   "clue": "A thousand and one ten? Stir together! (3)",
+   "def": "Stir together",
+   "type": "charade",
+   "wp": "{thousand:M} + {one:I} + {ten:X}",
+   "note": "All Roman numerals: M, I and X."
+  },
+  "14D": {
+   "answer": "MAGIC",
+   "clue": "Magazine, one cold, for wizardry (5)",
+   "def": "wizardry",
+   "type": "charade",
+   "wp": "{Magazine=MAG} + {one:I} + {cold:C}",
+   "note": "Mag is short for magazine."
+  },
+  "15A": {
+   "answer": "RUN",
+   "clue": "Jog or manage (3)",
+   "def": "Jog",
+   "type": "double",
+   "wp": "dd",
+   "def2": "manage",
+   "note": "To run a shop is to manage it."
+  },
+  "16A": {
+   "answer": "YAM",
+   "clue": "Might, returned, is a sweet potato (3)",
+   "def": "sweet potato",
+   "type": "reversal",
+   "wp": "rev[returned]({Might=MAY})",
+   "note": "In North America a yam is a kind of sweet potato."
+  },
+  "17D": {
+   "answer": "MINCE",
+   "clue": "Chop finely, or walk daintily (5)",
+   "def": "Chop finely",
+   "type": "double",
+   "wp": "dd",
+   "def2": "walk daintily"
+  },
+  "18A": {
+   "answer": "GNU",
+   "clue": "Some dog nuzzles a wildebeest (3)",
+   "def": "wildebeest",
+   "type": "hidden",
+   "wp": "hid[Some](dog nuzzles)",
+   "note": "A gnu is another name for a wildebeest."
+  },
+  "19A": {
+   "answer": "CHICKEN",
+   "clue": "Check in, flustered, for a hen (7)",
+   "def": "hen",
+   "type": "anagram",
+   "wp": "ana[flustered](Check in)"
+  },
+  "19D": {
+   "answer": "CUP",
+   "clue": "Mug or trophy (3)",
+   "def": "Mug",
+   "type": "double",
+   "wp": "dd",
+   "def2": "trophy"
+  },
+  "20D": {
+   "answer": "KIT",
+   "clue": "Gear or fox cub (3)",
+   "def": "Gear",
+   "type": "double",
+   "wp": "dd",
+   "def2": "fox cub",
+   "note": "A baby fox is called a kit."
+  },
+  "21A": {
+   "answer": "CHEAP",
+   "clue": "Peach, muddled, is inexpensive (5)",
+   "def": "inexpensive",
+   "type": "anagram",
+   "wp": "ana[muddled](Peach)"
+  },
+  "22A": {
+   "answer": "TITLE",
+   "clue": "Name or championship (5)",
+   "def": "Name",
+   "type": "double",
+   "wp": "dd",
+   "def2": "championship",
+   "note": "A book's name is its title, and a champion holds the title."
+  }
+ },
+ "blurb": "Crisp and buttery: Roman numerals, sounds-alikes, turnarounds and a container."
+}

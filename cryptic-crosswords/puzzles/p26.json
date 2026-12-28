@@ -1,0 +1,218 @@
+{
+ "id": "p26",
+ "title": "Crumpets",
+ "level": "Medium",
+ "grid": [
+  "SPLAT#PRESS",
+  "H#I#R#A#N#U",
+  "RETREAT#CAR",
+  "U###L###H#G",
+  "BOW#LAP#ACE",
+  "##E#I#I#N##",
+  "CUE#SON#TRY",
+  "L#K###B###E",
+  "AWE#GRANDMA",
+  "I#N#U#L#I#R",
+  "MADAM#LEMON"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "SPLAT",
+   "clue": "Wet thud: tiff around fifty (5)",
+   "def": "Wet thud",
+   "type": "container",
+   "wp": "out[around]({tiff=SPAT}, {fifty:L})",
+   "note": "A tiff or spat is a small quarrel. Splat is the sound of something soft landing."
+  },
+  "1D": {
+   "answer": "SHRUB",
+   "clue": "Bush found in fresh rubble (5)",
+   "def": "Bush",
+   "type": "hidden",
+   "wp": "hid[found in](fresh rubble)"
+  },
+  "2D": {
+   "answer": "LIT",
+   "clue": "Some small items alight (3)",
+   "def": "alight",
+   "type": "hidden",
+   "wp": "hid[Some](small items)",
+   "note": "Alight here means burning, like a lit candle."
+  },
+  "3D": {
+   "answer": "TRELLIS",
+   "clue": "Tiller's upset for a garden frame (7)",
+   "def": "garden frame",
+   "type": "anagram",
+   "wp": "ana[upset](Tiller's)",
+   "note": "A tiller is someone who tills the soil. A trellis is a frame for climbing plants."
+  },
+  "4A": {
+   "answer": "PRESS",
+   "clue": "Iron newspapers (5)",
+   "def": "Iron",
+   "type": "double",
+   "wp": "dd",
+   "def2": "newspapers",
+   "note": "To press clothes is to iron them, and the press means the newspapers."
+  },
+  "4D": {
+   "answer": "PAT",
+   "clue": "Gentle tap found in spa time (3)",
+   "def": "Gentle tap",
+   "type": "hidden",
+   "wp": "hid[found in](spa time)"
+  },
+  "5D": {
+   "answer": "ENCHANT",
+   "clue": "East and north sing to delight (7)",
+   "def": "delight",
+   "type": "charade",
+   "wp": "{East:E} + {north:N} + {sing=CHANT}"
+  },
+  "6D": {
+   "answer": "SURGE",
+   "clue": "Rush urges, all over the place (5)",
+   "def": "Rush",
+   "type": "anagram",
+   "wp": "ana[all over the place](urges)"
+  },
+  "7A": {
+   "answer": "RETREAT",
+   "clue": "Quiet getaway concerning a delight (7)",
+   "def": "Quiet getaway",
+   "type": "charade",
+   "wp": "{concerning:RE} + {delight=TREAT}"
+  },
+  "8A": {
+   "answer": "CAR",
+   "clue": "Motor found in music arcade (3)",
+   "def": "Motor",
+   "type": "hidden",
+   "wp": "hid[found in](music arcade)"
+  },
+  "9A": {
+   "answer": "BOW",
+   "clue": "Front of a ship, or ribbon knot (3)",
+   "def": "Front of a ship",
+   "type": "double",
+   "wp": "dd",
+   "def2": "ribbon knot"
+  },
+  "10D": {
+   "answer": "WEEKEND",
+   "clue": "Seven days finish for Saturday and Sunday (7)",
+   "def": "Saturday and Sunday",
+   "type": "charade",
+   "wp": "{Seven days=WEEK} + {finish=END}"
+  },
+  "11A": {
+   "answer": "LAP",
+   "clue": "Friend returning for a circuit (3)",
+   "def": "circuit",
+   "type": "reversal",
+   "wp": "rev[returning]({Friend=PAL})",
+   "note": "A lap is one circuit of a track."
+  },
+  "12D": {
+   "answer": "PINBALL",
+   "clue": "Brooch at a dance? An arcade game! (7)",
+   "def": "arcade game",
+   "type": "charade",
+   "wp": "{Brooch=PIN} + {dance=BALL}"
+  },
+  "13A": {
+   "answer": "ACE",
+   "clue": "Top card or expert (3)",
+   "def": "Top card",
+   "type": "double",
+   "wp": "dd",
+   "def2": "expert"
+  },
+  "14A": {
+   "answer": "CUE",
+   "clue": "Prompt line, we hear (3)",
+   "def": "Prompt",
+   "type": "homophone",
+   "wp": "snd[we hear]({line=QUEUE} > CUE)",
+   "note": "An actor's cue is the prompt to speak. A queue is a line of people."
+  },
+  "14D": {
+   "answer": "CLAIM",
+   "clue": "Cold, left with a goal to assert (5)",
+   "def": "assert",
+   "type": "charade",
+   "wp": "{Cold:C} + {left:L} + {a goal=AIM}",
+   "note": "To claim something is to say firmly that it's true."
+  },
+  "15A": {
+   "answer": "SON",
+   "clue": "Boy found in this one (3)",
+   "def": "Boy",
+   "type": "hidden",
+   "wp": "hid[found in](this one)"
+  },
+  "16A": {
+   "answer": "TRY",
+   "clue": "Attempt to sample (3)",
+   "def": "Attempt",
+   "type": "double",
+   "wp": "dd",
+   "def2": "sample"
+  },
+  "17D": {
+   "answer": "YEARN",
+   "clue": "Twelve months north, and long (5)",
+   "def": "long",
+   "type": "charade",
+   "wp": "{Twelve months=YEAR} + {north:N}",
+   "note": "To yearn is to long for something."
+  },
+  "18A": {
+   "answer": "AWE",
+   "clue": "Wonder found in a wedding (3)",
+   "def": "Wonder",
+   "type": "hidden",
+   "wp": "hid[found in](a wedding)"
+  },
+  "19A": {
+   "answer": "GRANDMA",
+   "clue": "Splendid mum is Granny (7)",
+   "def": "Granny",
+   "type": "charade",
+   "wp": "{Splendid=GRAND} + {mum=MA}"
+  },
+  "19D": {
+   "answer": "GUM",
+   "clue": "Glue or chewy sweet (3)",
+   "def": "Glue",
+   "type": "double",
+   "wp": "dd",
+   "def2": "chewy sweet"
+  },
+  "20D": {
+   "answer": "DIM",
+   "clue": "Middle rising, faint (3)",
+   "def": "faint",
+   "type": "reversal",
+   "wp": "rev[rising]({Middle=MID})",
+   "note": "Mid means middle. Read it upwards in this Down clue."
+  },
+  "21A": {
+   "answer": "MADAM",
+   "clue": "Crazy morning for a lady (5)",
+   "def": "lady",
+   "type": "charade",
+   "wp": "{Crazy=MAD} + {morning:AM}",
+   "note": "Madam is a polite way to address a lady."
+  },
+  "22A": {
+   "answer": "LEMON",
+   "clue": "Melon, muddled, for a sour fruit (5)",
+   "def": "sour fruit",
+   "type": "anagram",
+   "wp": "ana[muddled](Melon)"
+  }
+ },
+ "blurb": "Warm and buttery: containers, turnarounds, a sounds-like and a few three-piece charades."
+}

@@ -1,0 +1,145 @@
+{
+ "id": "p21",
+ "title": "The Library",
+ "level": "Easy",
+ "blurb": "Paperbacks, rhymes and a quiet crossword in the corner.",
+ "grid": [
+  "PUPIL#CAR",
+  "A#A#I#R#H",
+  "TAP#STORY",
+  "##E#T#S#M",
+  "HERO#ISLE",
+  "E#B#K#W##",
+  "LEARN#OPT",
+  "L#C#I#R#O",
+  "OAK#TODAY"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "PUPIL",
+   "kind": "playful",
+   "clue": "School learner who's also in your eye?",
+   "nudge": "Two meanings: someone in a class, and the dark centre of the eye.",
+   "why": "A *pupil* is a student at school, and also the round black middle of your eye that lets the light in."
+  },
+  "4A": {
+   "answer": "CAR",
+   "kind": "definition",
+   "clue": "Family vehicle with four wheels",
+   "nudge": "Drive it to the library.",
+   "why": "A *car* is a motor vehicle. Lots of families pop to the library in one at the weekend."
+  },
+  "6A": {
+   "answer": "TAP",
+   "kind": "definition",
+   "clue": "Gentle knock on the shoulder",
+   "nudge": "Water runs out of one in the kitchen.",
+   "why": "A *tap* is a light knock, and also what you turn to get water at the sink."
+  },
+  "7A": {
+   "answer": "STORY",
+   "kind": "definition",
+   "clue": "Tale told at bedtime",
+   "nudge": "It's also one floor of a tall building.",
+   "why": "A *story* is a tale of things that happened, made up or real. A floor of a building is called a storey or story too."
+  },
+  "8A": {
+   "answer": "HERO",
+   "kind": "definition",
+   "clue": "Brave main character of an adventure",
+   "nudge": "Every quest needs one.",
+   "why": "A *hero* is a brave person, often the main character who saves the day in a book."
+  },
+  "9A": {
+   "answer": "ISLE",
+   "kind": "definition",
+   "clue": "Small island",
+   "nudge": "It sounds just like the gap between shelves.",
+   "why": "An *isle* is a small island. It sounds exactly like aisle, the walkway between rows of shelves."
+  },
+  "11A": {
+   "answer": "LEARN",
+   "kind": "definition",
+   "clue": "Find out something new",
+   "nudge": "What a library helps you do.",
+   "why": "To *learn* is to gain new knowledge, and a library is full of things to learn."
+  },
+  "12A": {
+   "answer": "OPT",
+   "kind": "blank",
+   "clue": "___ out (choose not to)",
+   "nudge": "Choose.",
+   "why": "To *opt* is to choose. If you opt out, you choose not to join in."
+  },
+  "14A": {
+   "answer": "OAK",
+   "kind": "definition",
+   "clue": "Tall tree that grows from an acorn",
+   "nudge": "Its wood is strong enough for old library tables.",
+   "why": "An *oak* is a big, long-lived tree with tough wood and wiggly-edged leaves."
+  },
+  "15A": {
+   "answer": "TODAY",
+   "kind": "definition",
+   "clue": "This very day",
+   "nudge": "Not yesterday, not tomorrow.",
+   "why": "*Today* is the day it is now, a good day for a new book."
+  },
+  "1D": {
+   "answer": "PAT",
+   "kind": "definition",
+   "clue": "Friendly touch on a good dog's head",
+   "nudge": "Done with a flat hand.",
+   "why": "A *pat* is a light, friendly touch with a flat hand."
+  },
+  "2D": {
+   "answer": "PAPERBACK",
+   "kind": "definition",
+   "clue": "Book with a soft, bendy cover",
+   "nudge": "Lighter to carry than a hardback.",
+   "why": "A *paperback* has a flexible paper cover rather than a stiff board one."
+  },
+  "3D": {
+   "answer": "LIST",
+   "kind": "definition",
+   "clue": "Things written one under another, like books to borrow",
+   "nudge": "A to-do one helps you remember.",
+   "why": "A *list* is a set of things written down in order, like a reading list."
+  },
+  "4D": {
+   "answer": "CROSSWORD",
+   "kind": "definition",
+   "clue": "Puzzle of clues and crossing words, like this one",
+   "nudge": "You're solving one right now!",
+   "why": "A *crossword* is a grid where across and down answers share letters. Just like this one!"
+  },
+  "5D": {
+   "answer": "RHYME",
+   "kind": "definition",
+   "clue": "What cat and hat do",
+   "nudge": "Poems often have words that do it at the ends of lines.",
+   "why": "Words *rhyme* when they end with the same sound, like cat, hat and mat."
+  },
+  "8D": {
+   "answer": "HELLO",
+   "kind": "definition",
+   "clue": "Friendly greeting",
+   "nudge": "What many people say when they pick up the phone.",
+   "why": "*Hello* is how we greet someone, though in a library you might whisper it."
+  },
+  "10D": {
+   "answer": "KNIT",
+   "kind": "definition",
+   "clue": "Make a scarf with two needles and some wool",
+   "nudge": "Click-clack go the needles.",
+   "why": "To *knit* is to make cloth by looping yarn together with long needles."
+  },
+  "13D": {
+   "answer": "TOY",
+   "kind": "definition",
+   "clue": "Teddy or spinning top",
+   "nudge": "Something to play with.",
+   "why": "A *toy* is something to play with, like a teddy bear or a wooden train."
+  }
+ }
+}

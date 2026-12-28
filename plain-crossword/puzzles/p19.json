@@ -1,0 +1,145 @@
+{
+ "id": "p19",
+ "title": "Market Day",
+ "level": "Easy",
+ "blurb": "A wagon of fruit, a stall of vegetables and a bargain or two.",
+ "grid": [
+  "RAPID#VET",
+  "I#I#O#E#E",
+  "PIN#WAGON",
+  "##E#N#E#O",
+  "PEAK#STAR",
+  "A#P#S#A##",
+  "RIPEN#BUY",
+  "K#L#U#L#A",
+  "ATE#GLEAM"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "RAPID",
+   "kind": "definition",
+   "clue": "Very quick",
+   "nudge": "A fast, splashy stretch of river has this name, in the plural.",
+   "why": "*Rapid* means very fast. The rushing, bubbly parts of a river are called rapids."
+  },
+  "4A": {
+   "answer": "VET",
+   "kind": "definition",
+   "clue": "Animal doctor",
+   "nudge": "Where you'd take a poorly puppy.",
+   "why": "A *vet* is a doctor for animals, from hamsters to horses."
+  },
+  "6A": {
+   "answer": "PIN",
+   "kind": "definition",
+   "clue": "Little sharp fastener for a badge",
+   "nudge": "A sewing box keeps a cushion full of them.",
+   "why": "A *pin* is a thin, pointed bit of metal for holding things in place, like a badge on a coat."
+  },
+  "7A": {
+   "answer": "WAGON",
+   "kind": "definition",
+   "clue": "Cart piled high with fruit, pulled to market",
+   "nudge": "Four wheels and a long handle.",
+   "why": "A *wagon* is a cart with four wheels for carrying heavy loads, like crates of apples."
+  },
+  "8A": {
+   "answer": "PEAK",
+   "kind": "definition",
+   "clue": "Pointy top of a mountain",
+   "nudge": "The front of a cap has this name too.",
+   "why": "A *peak* is the very top of a mountain. The stiff front of a cap is its peak too."
+  },
+  "9A": {
+   "answer": "STAR",
+   "kind": "definition",
+   "clue": "Gold sticker for great work",
+   "nudge": "It twinkles in the night sky as well.",
+   "why": "A *star* is a shining point in the night sky, and also a gold sticker for doing well."
+  },
+  "11A": {
+   "answer": "RIPEN",
+   "kind": "definition",
+   "clue": "Grow ready to eat, like a green banana going yellow",
+   "nudge": "What fruit does in the sun.",
+   "why": "To *ripen* is to become ready to eat. Bananas, tomatoes and pears all ripen on a sunny windowsill."
+  },
+  "12A": {
+   "answer": "BUY",
+   "kind": "definition",
+   "clue": "Pay for at a stall",
+   "nudge": "The opposite of sell.",
+   "why": "To *buy* is to get something by paying for it, like a bag of plums at the market."
+  },
+  "14A": {
+   "answer": "ATE",
+   "kind": "definition",
+   "clue": "Had for lunch",
+   "nudge": "The past tense of eat.",
+   "why": "*Ate* is what you did to your lunch: you ate it!"
+  },
+  "15A": {
+   "answer": "GLEAM",
+   "kind": "definition",
+   "clue": "Shine softly, like a polished apple",
+   "nudge": "A bright little glint.",
+   "why": "To *gleam* is to shine, like apples rubbed on a sleeve to make them glossy."
+  },
+  "1D": {
+   "answer": "RIP",
+   "kind": "definition",
+   "clue": "Tear, like a paper bag that's too full",
+   "nudge": "A small split in your jeans.",
+   "why": "A *rip* is a tear. Too many oranges in a paper bag, and rip!"
+  },
+  "2D": {
+   "answer": "PINEAPPLE",
+   "kind": "definition",
+   "clue": "Spiky-topped tropical fruit",
+   "nudge": "It isn't a cone or an apple, whatever its name says.",
+   "why": "A *pineapple* has tough, scaly skin and a spiky crown of leaves, with sweet yellow fruit inside."
+  },
+  "3D": {
+   "answer": "DOWN",
+   "kind": "definition",
+   "clue": "Soft, fluffy feathers that fill a duvet",
+   "nudge": "It's also the opposite of up.",
+   "why": "*Down* is the fine, soft feathers of a bird, used to fill cosy pillows and duvets."
+  },
+  "4D": {
+   "answer": "VEGETABLE",
+   "kind": "definition",
+   "clue": "Carrot or cabbage, for example",
+   "nudge": "Eat your greens: they're all these.",
+   "why": "A *vegetable* is a plant or part of a plant we eat, like carrots, peas and cabbages."
+  },
+  "5D": {
+   "answer": "TENOR",
+   "kind": "definition",
+   "clue": "High singing voice for a man",
+   "nudge": "In a choir it sits just above the bass.",
+   "why": "A *tenor* sings the highest of the usual men's parts."
+  },
+  "8D": {
+   "answer": "PARKA",
+   "kind": "definition",
+   "clue": "Warm hooded coat for a chilly market morning",
+   "nudge": "Its hood often has a furry trim.",
+   "why": "A *parka* is a long, warm jacket with a hood, made for cold weather."
+  },
+  "10D": {
+   "answer": "SNUG",
+   "kind": "definition",
+   "clue": "Cosy, warm and tucked in tight",
+   "nudge": "A comfortable fit, not too loose.",
+   "why": "*Snug* means warm and cosy, or fitting closely, like a hat pulled down over your ears."
+  },
+  "13D": {
+   "answer": "YAM",
+   "kind": "definition",
+   "clue": "Root vegetable a lot like a sweet potato",
+   "nudge": "Lovely roasted.",
+   "why": "A *yam* is a starchy root vegetable. The orange sweet potato is often called a yam too."
+  }
+ }
+}

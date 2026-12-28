@@ -1,0 +1,204 @@
+{
+ "id": "p25",
+ "title": "Tea Trolley",
+ "level": "Medium",
+ "grid": [
+  "PYRAMID#LID",
+  "A#I#I#I#E#I",
+  "CABIN#STOOP",
+  "K###U#C#P##",
+  "APE#STOMACH",
+  "G#X#####R#I",
+  "EXPRESS#DIG",
+  "##L#R#W###H",
+  "CHAIR#ALLOW",
+  "A#I#O#M#E#A",
+  "PEN#RAPIDLY"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "PYRAMID",
+   "clue": "Prim day, all over the place, for a pointed tomb (7)",
+   "def": "pointed tomb",
+   "type": "anagram",
+   "wp": "ana[all over the place](Prim day)"
+  },
+  "1D": {
+   "answer": "PACKAGE",
+   "clue": "Wolf group with an era: a parcel (7)",
+   "def": "parcel",
+   "type": "charade",
+   "wp": "{Wolf group=PACK} + {era=AGE}"
+  },
+  "2D": {
+   "answer": "RIB",
+   "clue": "Tease or chest bone (3)",
+   "def": "Tease",
+   "type": "double",
+   "wp": "dd",
+   "def2": "chest bone",
+   "note": "To rib someone is to tease them kindly."
+  },
+  "3D": {
+   "answer": "MINUS",
+   "clue": "Less, or a drawback (5)",
+   "def": "Less",
+   "type": "double",
+   "wp": "dd",
+   "def2": "a drawback",
+   "note": "Five minus two is five less two. A minus is also a downside."
+  },
+  "4D": {
+   "answer": "DISCO",
+   "clue": "Record nothing for a dance party (5)",
+   "def": "dance party",
+   "type": "charade",
+   "wp": "{Record=DISC} + {nothing:O}"
+  },
+  "5A": {
+   "answer": "LID",
+   "clue": "Top found in deli dish (3)",
+   "def": "Top",
+   "type": "hidden",
+   "wp": "hid[found in](deli dish)"
+  },
+  "5D": {
+   "answer": "LEOPARD",
+   "clue": "Old pear, wild, makes a spotted cat (7)",
+   "def": "spotted cat",
+   "type": "anagram",
+   "wp": "ana[wild](Old pear)"
+  },
+  "6D": {
+   "answer": "DIP",
+   "clue": "Quick swim, or sauce for chips (3)",
+   "def": "Quick swim",
+   "type": "double",
+   "wp": "dd",
+   "def2": "sauce for chips"
+  },
+  "7A": {
+   "answer": "CABIN",
+   "clue": "Taxi at home? It's a little hut (5)",
+   "def": "little hut",
+   "type": "charade",
+   "wp": "{Taxi=CAB} + {at home:IN}"
+  },
+  "8A": {
+   "answer": "STOOP",
+   "clue": "Small, also quiet: bend down (5)",
+   "def": "bend down",
+   "type": "charade",
+   "wp": "{Small:S} + {also=TOO} + {quiet:P}"
+  },
+  "9A": {
+   "answer": "APE",
+   "clue": "Copy found in a peach (3)",
+   "def": "Copy",
+   "type": "hidden",
+   "wp": "hid[found in](a peach)",
+   "note": "To ape someone is to copy them."
+  },
+  "10D": {
+   "answer": "EXPLAIN",
+   "clue": "Old flame and simple? Make clear (7)",
+   "def": "Make clear",
+   "type": "charade",
+   "wp": "{Old flame=EX} + {simple=PLAIN}",
+   "note": "An old flame is an ex, a former sweetheart."
+  },
+  "11A": {
+   "answer": "STOMACH",
+   "clue": "Belly, or put up with (7)",
+   "def": "Belly",
+   "type": "double",
+   "wp": "dd",
+   "def2": "put up with",
+   "note": "If you can't stomach something, you can't stand it."
+  },
+  "12D": {
+   "answer": "HIGHWAY",
+   "clue": "Lofty path for a main road (7)",
+   "def": "main road",
+   "type": "charade",
+   "wp": "{Lofty=HIGH} + {path=WAY}"
+  },
+  "13A": {
+   "answer": "EXPRESS",
+   "clue": "Former reporters, say (7)",
+   "def": "say",
+   "type": "charade",
+   "wp": "{Former:EX} + {reporters=PRESS}",
+   "note": "The press means reporters. To express a thought is to say it."
+  },
+  "14D": {
+   "answer": "ERROR",
+   "clue": "Go wrong, nothing right: a mistake (5)",
+   "def": "mistake",
+   "type": "charade",
+   "wp": "{Go wrong=ERR} + {nothing:O} + {right:R}",
+   "note": "To err is to go wrong."
+  },
+  "15D": {
+   "answer": "SWAMP",
+   "clue": "Marsh: trade around a thousand (5)",
+   "def": "Marsh",
+   "type": "container",
+   "wp": "out[around]({trade=SWAP}, {thousand:M})"
+  },
+  "16A": {
+   "answer": "DIG",
+   "clue": "Excavate, or nudge (3)",
+   "def": "Excavate",
+   "type": "double",
+   "wp": "dd",
+   "def2": "nudge",
+   "note": "A dig in the ribs is a little nudge."
+  },
+  "17A": {
+   "answer": "CHAIR",
+   "clue": "Scorch around one seat (5)",
+   "def": "seat",
+   "type": "container",
+   "wp": "out[around]({Scorch=CHAR}, {one:I})",
+   "note": "To char something is to scorch it black."
+  },
+  "17D": {
+   "answer": "CAP",
+   "clue": "Cloak cut short for a hat (3)",
+   "def": "hat",
+   "type": "deletion",
+   "wp": "dlast[cut short]({Cloak=CAPE})"
+  },
+  "18A": {
+   "answer": "ALLOW",
+   "clue": "Permit some small owls (5)",
+   "def": "Permit",
+   "type": "hidden",
+   "wp": "hid[some](small owls)"
+  },
+  "19D": {
+   "answer": "LED",
+   "clue": "Heavy metal, we hear, guided (3)",
+   "def": "guided",
+   "type": "homophone",
+   "wp": "snd[we hear]({Heavy metal=LEAD} > LED)",
+   "note": "Lead, the heavy metal, is said just like led."
+  },
+  "20A": {
+   "answer": "PEN",
+   "clue": "Writing tool found in the deep end (3)",
+   "def": "Writing tool",
+   "type": "hidden",
+   "wp": "hid[found in](deep end)"
+  },
+  "21A": {
+   "answer": "RAPIDLY",
+   "clue": "Dry pail upset? Quickly! (7)",
+   "def": "Quickly",
+   "type": "anagram",
+   "wp": "ana[upset](Dry pail)"
+  }
+ },
+ "blurb": "A bigger trolley: containers, a sounds-like and a cut-short cloak join the charades."
+}

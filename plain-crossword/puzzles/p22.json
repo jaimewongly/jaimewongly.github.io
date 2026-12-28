@@ -1,0 +1,145 @@
+{
+ "id": "p22",
+ "title": "Knitting Night",
+ "level": "Cozy",
+ "blurb": "Needles clicking, a new scarf and a crackling fire.",
+ "grid": [
+  "MAPLE#FIT",
+  "U#O#C#I#O",
+  "DOT#HERON",
+  "##H#O#E#I",
+  "SHOP#EPIC",
+  "C#L#R#L##",
+  "AUDIO#AIM",
+  "R#E#W#C#E",
+  "FUR#SKEIN"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "MAPLE",
+   "kind": "definition",
+   "clue": "Tree whose sap is boiled into a sweet syrup",
+   "nudge": "Its leaf has pointed lobes, like a hand.",
+   "why": "A *maple* tree's sap is boiled down to make maple syrup, lovely on pancakes."
+  },
+  "4A": {
+   "answer": "FIT",
+   "kind": "blank",
+   "clue": "As ___ as a fiddle",
+   "nudge": "Healthy and strong.",
+   "why": "'As *fit* as a fiddle' means very healthy. Fit also means the right size, like a jumper that fits."
+  },
+  "6A": {
+   "answer": "DOT",
+   "kind": "definition",
+   "clue": "Tiny round spot",
+   "nudge": "The mark over a little i.",
+   "why": "A *dot* is a small round mark. Polka-dot wool makes a spotty pattern."
+  },
+  "7A": {
+   "answer": "HERON",
+   "kind": "definition",
+   "clue": "Long-legged grey bird fishing in shallow water",
+   "nudge": "It stands very still, then strikes.",
+   "why": "A *heron* is a tall wading bird that waits patiently at the water's edge to catch fish."
+  },
+  "8A": {
+   "answer": "SHOP",
+   "kind": "definition",
+   "clue": "Where you buy more wool",
+   "nudge": "A store.",
+   "why": "A *shop* is a place where things are sold. A wool shop is a knitter's favourite."
+  },
+  "9A": {
+   "answer": "EPIC",
+   "kind": "definition",
+   "clue": "Grand and heroic, like a very long adventure",
+   "nudge": "Some people say it about anything amazing.",
+   "why": "*Epic* describes something huge and heroic, like a long poem about a great journey, or a scarf that's taken all winter."
+  },
+  "11A": {
+   "answer": "AUDIO",
+   "kind": "definition",
+   "clue": "Sound, as in a recording",
+   "nudge": "A book you listen to is an ... book.",
+   "why": "*Audio* means to do with sound. An audio book is read aloud so you can listen while you knit."
+  },
+  "12A": {
+   "answer": "AIM",
+   "kind": "definition",
+   "clue": "Point at a target",
+   "nudge": "A goal you're working towards.",
+   "why": "To *aim* is to point at something you want to hit. An aim is also a goal."
+  },
+  "14A": {
+   "answer": "FUR",
+   "kind": "definition",
+   "clue": "A cat's soft coat",
+   "nudge": "What a kitten is covered in.",
+   "why": "*Fur* is the thick, soft hair of an animal."
+  },
+  "15A": {
+   "answer": "SKEIN",
+   "kind": "definition",
+   "clue": "Loose coil of yarn, ready to wind into a ball",
+   "nudge": "It rhymes with 'rain'.",
+   "why": "A *skein* is a length of yarn wound into a loose loop. Knitters wind skeins into balls before they start."
+  },
+  "1D": {
+   "answer": "MUD",
+   "kind": "definition",
+   "clue": "Wet, squelchy soil",
+   "nudge": "Pigs love rolling in it.",
+   "why": "*Mud* is wet, soft earth. Muddy boots stay by the door on knitting night!"
+  },
+  "2D": {
+   "answer": "POTHOLDER",
+   "kind": "definition",
+   "clue": "Padded square for grabbing a hot pan, often knitted",
+   "nudge": "An oven glove does the same job.",
+   "why": "A *potholder* is a thick pad that protects your hand from a hot pot handle. They make a good first knitting project."
+  },
+  "3D": {
+   "answer": "ECHO",
+   "kind": "definition",
+   "clue": "Sound bouncing back off a cave wall",
+   "nudge": "Hello ... hello ... hello.",
+   "why": "An *echo* is a sound that bounces back to you, so you hear it again."
+  },
+  "4D": {
+   "answer": "FIREPLACE",
+   "kind": "definition",
+   "clue": "Cosy spot where the logs crackle",
+   "nudge": "Stockings hang over it in winter.",
+   "why": "A *fireplace* is the opening in a wall where a fire is lit to warm the room."
+  },
+  "5D": {
+   "answer": "TONIC",
+   "kind": "definition",
+   "clue": "Something that does you good, like a pick-me-up",
+   "nudge": "A day at the seaside can be a real one.",
+   "why": "A *tonic* is anything that makes you feel better and brighter."
+  },
+  "8D": {
+   "answer": "SCARF",
+   "kind": "definition",
+   "clue": "Long knitted thing to wrap round your neck",
+   "nudge": "Often a beginner's very first project.",
+   "why": "A *scarf* is a long strip of cloth or knitting worn round the neck to keep warm."
+  },
+  "10D": {
+   "answer": "ROWS",
+   "kind": "definition",
+   "clue": "Lines of stitches knitted one after another",
+   "nudge": "Cinema seats are set out in them too.",
+   "why": "Knitting grows in *rows*, one line of stitches on top of the last."
+  },
+  "13D": {
+   "answer": "MEN",
+   "kind": "definition",
+   "clue": "Gentlemen",
+   "nudge": "The plural of man.",
+   "why": "*Men* is the word for more than one man."
+  }
+ }
+}

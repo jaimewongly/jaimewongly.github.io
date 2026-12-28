@@ -1,0 +1,143 @@
+{
+ "id": "p24",
+ "title": "Elevenses",
+ "level": "Gentle",
+ "grid": [
+  "PIG#GLASS",
+  "O#A###U#I",
+  "TIGHT#DEN",
+  "H###E#I#G",
+  "ORCHESTRA",
+  "L#R#T###L",
+  "DOE#HIPPO",
+  "E#E###E#N",
+  "REPLY#WAG"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "PIG",
+   "clue": "Page one: good farm animal (3)",
+   "def": "farm animal",
+   "type": "charade",
+   "wp": "{Page:P} + {one:I} + {good:G}"
+  },
+  "1D": {
+   "answer": "POTHOLDER",
+   "clue": "The old pro, flustered, for an oven mitt (9)",
+   "def": "oven mitt",
+   "type": "anagram",
+   "wp": "ana[flustered](The old pro)",
+   "note": "A potholder is a thick pad or mitt for holding hot pans."
+  },
+  "2D": {
+   "answer": "GAG",
+   "clue": "Joke found in yoga group (3)",
+   "def": "Joke",
+   "type": "hidden",
+   "wp": "hid[found in](yoga group)"
+  },
+  "3A": {
+   "answer": "GLASS",
+   "clue": "Good girl gets a tumbler (5)",
+   "def": "tumbler",
+   "type": "charade",
+   "wp": "{Good:G} + {girl=LASS}",
+   "note": "A tumbler is a drinking glass."
+  },
+  "4D": {
+   "answer": "AUDIT",
+   "clue": "Some applaud it: a check of the books (5)",
+   "def": "check of the books",
+   "type": "hidden",
+   "wp": "hid[Some](applaud it)",
+   "note": "An audit is a careful check of the money books."
+  },
+  "5D": {
+   "answer": "SINGALONG",
+   "clue": "Warble a lengthy group song (9)",
+   "def": "group song",
+   "type": "charade",
+   "wp": "{Warble=SING} + {a=A} + {lengthy=LONG}"
+  },
+  "6A": {
+   "answer": "TIGHT",
+   "clue": "Snug or stingy (5)",
+   "def": "Snug",
+   "type": "double",
+   "wp": "dd",
+   "def2": "stingy",
+   "note": "Someone tight with money doesn't like to spend it."
+  },
+  "7D": {
+   "answer": "TEETH",
+   "clue": "Pearly whites hidden in settee throws (5)",
+   "def": "Pearly whites",
+   "type": "hidden",
+   "wp": "hid[hidden in](settee throws)",
+   "note": "Pearly whites are teeth. A throw is a blanket for the sofa."
+  },
+  "8A": {
+   "answer": "DEN",
+   "clue": "Lair or study (3)",
+   "def": "Lair",
+   "type": "double",
+   "wp": "dd",
+   "def2": "study",
+   "note": "A den is also a cozy room for reading or working."
+  },
+  "9A": {
+   "answer": "ORCHESTRA",
+   "clue": "Carthorse dancing for a group of musicians (9)",
+   "def": "group of musicians",
+   "type": "anagram",
+   "wp": "ana[dancing](Carthorse)"
+  },
+  "10D": {
+   "answer": "CREEP",
+   "clue": "Crepe, tossed, to tiptoe (5)",
+   "def": "tiptoe",
+   "type": "anagram",
+   "wp": "ana[tossed](Crepe)",
+   "note": "A crepe is a thin pancake, so tossing it fits!"
+  },
+  "11A": {
+   "answer": "DOE",
+   "clue": "Bread mix, we hear, for a female deer (3)",
+   "def": "female deer",
+   "type": "homophone",
+   "wp": "snd[we hear]({Bread mix=DOUGH} > DOE)"
+  },
+  "12A": {
+   "answer": "HIPPO",
+   "clue": "Whip potatoes, hiding a big river animal (5)",
+   "def": "big river animal",
+   "type": "hidden",
+   "wp": "hid[hiding](Whip potatoes)"
+  },
+  "13D": {
+   "answer": "PEW",
+   "clue": "Church bench found in ripe wheat (3)",
+   "def": "Church bench",
+   "type": "hidden",
+   "wp": "hid[found in](ripe wheat)"
+  },
+  "14A": {
+   "answer": "REPLY",
+   "clue": "Answer about a layer (5)",
+   "def": "Answer",
+   "type": "charade",
+   "wp": "{about:RE} + {layer=PLY}",
+   "note": "Ply is a layer, as in two-ply tissue."
+  },
+  "15A": {
+   "answer": "WAG",
+   "clue": "Joker to shake a tail (3)",
+   "def": "Joker",
+   "type": "double",
+   "wp": "dd",
+   "def2": "shake a tail",
+   "note": "A wag is a joker, someone full of jokes."
+  }
+ },
+ "blurb": "A mid-morning cup: hidden words, simple charades and a few easy anagrams."
+}

@@ -1,0 +1,145 @@
+{
+ "id": "p23",
+ "title": "Fruit Picking",
+ "level": "Cozy",
+ "blurb": "A long reach, a crisp bite and a pot of marmalade.",
+ "grid": [
+  "CRISP#MAP",
+  "A#M#I#A#U",
+  "TIP#CORAL",
+  "##O#K#M#S",
+  "CORE#GATE",
+  "A#T#C#L##",
+  "REACH#AGO",
+  "R#N#A#D#U",
+  "YET#THEIR"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "CRISP",
+   "kind": "definition",
+   "clue": "Crunchy and fresh, like a just-picked apple",
+   "nudge": "Fresh lettuce is this too.",
+   "why": "*Crisp* means firm and crunchy. The first bite of a crisp apple goes snap!"
+  },
+  "4A": {
+   "answer": "MAP",
+   "kind": "definition",
+   "clue": "Drawing that shows the way to the orchard",
+   "nudge": "Unfold it to find the path.",
+   "why": "A *map* is a drawing of an area that shows where things are and how to get there."
+  },
+  "6A": {
+   "answer": "TIP",
+   "kind": "definition",
+   "clue": "Pointy end, like the top of a branch",
+   "nudge": "It's also a handy bit of advice.",
+   "why": "A *tip* is the pointed end of something, and also a useful hint, like 'pick the ones that come off easily'."
+  },
+  "7A": {
+   "answer": "CORAL",
+   "kind": "definition",
+   "clue": "Pinky-orange colour, named after something under the sea",
+   "nudge": "Reefs of it grow in warm oceans.",
+   "why": "*Coral* is a hard, branching thing that grows in warm seas, and the pinky-orange colour it gives its name to."
+  },
+  "8A": {
+   "answer": "CORE",
+   "kind": "definition",
+   "clue": "Middle of an apple, where the pips are",
+   "nudge": "Also the most important part of anything.",
+   "why": "The *core* is the tough centre of an apple. You eat all round it and leave it for last."
+  },
+  "9A": {
+   "answer": "GATE",
+   "kind": "definition",
+   "clue": "Swinging way into the orchard field",
+   "nudge": "Close it behind you!",
+   "why": "A *gate* is a door in a fence or wall. Always close the gate behind you in the countryside."
+  },
+  "11A": {
+   "answer": "REACH",
+   "kind": "definition",
+   "clue": "Stretch up for the highest fruit",
+   "nudge": "Arrive at, or get your hand to.",
+   "why": "To *reach* is to stretch out to touch something. The best plums are always just out of reach!"
+  },
+  "12A": {
+   "answer": "AGO",
+   "kind": "blank",
+   "clue": "Long, long ___ (how many old stories begin)",
+   "nudge": "In the past.",
+   "why": "*Ago* means in the past. 'Long, long ago' is how many fairy tales start."
+  },
+  "14A": {
+   "answer": "YET",
+   "kind": "blank",
+   "clue": "Not ripe ___ (still green)",
+   "nudge": "Up to now.",
+   "why": "*Yet* means up to now: the pears aren't ripe yet, but they will be soon."
+  },
+  "15A": {
+   "answer": "THEIR",
+   "kind": "definition",
+   "clue": "Belonging to them",
+   "nudge": "It sounds just like 'there'.",
+   "why": "*Their* means belonging to them, as in 'their baskets were full'. It sounds like there and they're."
+  },
+  "1D": {
+   "answer": "CAT",
+   "kind": "definition",
+   "clue": "Purring pet that naps in the sun",
+   "nudge": "It might chase a mouse, or a piece of string.",
+   "why": "A *cat* loves a sunny spot for a nap, even in the orchard."
+  },
+  "2D": {
+   "answer": "IMPORTANT",
+   "kind": "definition",
+   "clue": "Mattering a lot",
+   "nudge": "Worth paying close attention to.",
+   "why": "*Important* means of great value or meaning, like remembering the picnic."
+  },
+  "3D": {
+   "answer": "PICK",
+   "kind": "definition",
+   "clue": "Pluck fruit from the tree",
+   "nudge": "Choose, too.",
+   "why": "To *pick* is to pull fruit off a plant, and also to choose."
+  },
+  "4D": {
+   "answer": "MARMALADE",
+   "kind": "definition",
+   "clue": "Orange jam for your toast",
+   "nudge": "Made with the peel and all.",
+   "why": "*Marmalade* is a jam made from oranges, with little strips of peel in it."
+  },
+  "5D": {
+   "answer": "PULSE",
+   "kind": "definition",
+   "clue": "Steady throb you can feel in your wrist",
+   "nudge": "A doctor counts it.",
+   "why": "Your *pulse* is the beat of your heart, which you can feel in your wrist or neck."
+  },
+  "8D": {
+   "answer": "CARRY",
+   "kind": "definition",
+   "clue": "Take the full basket home",
+   "nudge": "Hold and bring along.",
+   "why": "To *carry* is to hold something and take it with you."
+  },
+  "10D": {
+   "answer": "CHAT",
+   "kind": "definition",
+   "clue": "Friendly natter while you pick",
+   "nudge": "A good long talk.",
+   "why": "A *chat* is a relaxed, friendly talk."
+  },
+  "13D": {
+   "answer": "OUR",
+   "kind": "definition",
+   "clue": "Belonging to us",
+   "nudge": "Not their, but ...",
+   "why": "*Our* means belonging to us, as in 'our favourite tree'."
+  }
+ }
+}

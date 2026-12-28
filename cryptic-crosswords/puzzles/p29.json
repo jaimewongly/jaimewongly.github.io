@@ -1,0 +1,200 @@
+{
+ "id": "p29",
+ "title": "Builder's Tea",
+ "level": "Medium+",
+ "grid": [
+  "EXHIBIT#BAN",
+  "M#A#O#A#L#A",
+  "BATON#STAMP",
+  "R###U#T#N##",
+  "AIM#SPEAKER",
+  "C#E#####E#E",
+  "EVENING#TUG",
+  "##T#N#U###U",
+  "ONION#STOOL",
+  "R#N#E#T#P#A",
+  "BIG#ROOSTER"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "EXHIBIT",
+   "clue": "Show former greeting, then a bit (7)",
+   "def": "Show",
+   "type": "charade",
+   "wp": "{former:EX} + {greeting=HI} + {a bit=BIT}"
+  },
+  "1D": {
+   "answer": "EMBRACE",
+   "clue": "Became wild, holding right to hug (7)",
+   "def": "hug",
+   "type": "container",
+   "wp": "out[holding](ana[wild](Became), {right:R})",
+   "note": "Two steps: mix up BECAME to get EMBACE, then hold R inside."
+  },
+  "2D": {
+   "answer": "HAT",
+   "clue": "Cap found in each attic (3)",
+   "def": "Cap",
+   "type": "hidden",
+   "wp": "hid[found in](each attic)"
+  },
+  "3D": {
+   "answer": "BONUS",
+   "clue": "Extra found in ribbon used (5)",
+   "def": "Extra",
+   "type": "hidden",
+   "wp": "hid[found in](ribbon used)"
+  },
+  "4D": {
+   "answer": "TASTE",
+   "clue": "Sample time with the wild east (5)",
+   "def": "Sample",
+   "type": "charade",
+   "wp": "{time:T} + ana[wild](east)",
+   "note": "Two steps: T, then the letters of EAST mixed up."
+  },
+  "5A": {
+   "answer": "BAN",
+   "clue": "Bar found in herb and spice (3)",
+   "def": "Bar",
+   "type": "hidden",
+   "wp": "hid[found in](herb and spice)",
+   "note": "Bar here is a verb: to bar something is to ban it."
+  },
+  "5D": {
+   "answer": "BLANKET",
+   "clue": "Empty energy and time for a bed cover (7)",
+   "def": "bed cover",
+   "type": "charade",
+   "wp": "{Empty=BLANK} + {energy:E} + {time:T}"
+  },
+  "6D": {
+   "answer": "NAP",
+   "clue": "Pan up for a snooze (3)",
+   "def": "snooze",
+   "type": "reversal",
+   "wp": "rev[up]({Pan=PAN})",
+   "note": "Read “pan” upwards in this Down clue."
+  },
+  "7A": {
+   "answer": "BATON",
+   "clue": "Club on a conductor's stick (5)",
+   "def": "conductor's stick",
+   "type": "charade",
+   "wp": "{Club=BAT} + {on=ON}"
+  },
+  "8A": {
+   "answer": "STAMP",
+   "clue": "Stomp or postage sticker (5)",
+   "def": "Stomp",
+   "type": "double",
+   "wp": "dd",
+   "def2": "postage sticker"
+  },
+  "9A": {
+   "answer": "AIM",
+   "clue": "Goal found in Thai meal (3)",
+   "def": "Goal",
+   "type": "hidden",
+   "wp": "hid[found in](Thai meal)"
+  },
+  "10D": {
+   "answer": "MEETING",
+   "clue": "Gathering, or coming across (7)",
+   "def": "Gathering",
+   "type": "double",
+   "wp": "dd",
+   "def2": "coming across"
+  },
+  "11A": {
+   "answer": "SPEAKER",
+   "clue": "Talker or sound box (7)",
+   "def": "Talker",
+   "type": "double",
+   "wp": "dd",
+   "def2": "sound box"
+  },
+  "12D": {
+   "answer": "REGULAR",
+   "clue": "Real rug, rearranged, for a usual customer (7)",
+   "def": "usual customer",
+   "type": "anagram",
+   "wp": "ana[rearranged](Real rug)"
+  },
+  "13A": {
+   "answer": "EVENING",
+   "clue": "Level at home, good end of the day (7)",
+   "def": "end of the day",
+   "type": "charade",
+   "wp": "{Level=EVEN} + {at home:IN} + {good:G}"
+  },
+  "14D": {
+   "answer": "INNER",
+   "clue": "Dinner, headless? On the inside (5)",
+   "def": "On the inside",
+   "type": "deletion",
+   "wp": "dfirst[headless]({Dinner=DINNER})"
+  },
+  "15D": {
+   "answer": "GUSTO",
+   "clue": "Blast of wind with nothing for relish (5)",
+   "def": "relish",
+   "type": "charade",
+   "wp": "{Blast of wind=GUST} + {nothing:O}",
+   "note": "Relish here means enjoyment, not a pickle! To do something with gusto is to do it with relish."
+  },
+  "16A": {
+   "answer": "TUG",
+   "clue": "Belly turned to pull (3)",
+   "def": "pull",
+   "type": "reversal",
+   "wp": "rev[turned]({Belly=GUT})"
+  },
+  "17A": {
+   "answer": "ONION",
+   "clue": "Working, one working, for a layered vegetable (5)",
+   "def": "layered vegetable",
+   "type": "charade",
+   "wp": "{Working=ON} + {one:I} + {working=ON}",
+   "note": "On means working, as in “the oven is on”."
+  },
+  "17D": {
+   "answer": "ORB",
+   "clue": "Ball found in door bell (3)",
+   "def": "Ball",
+   "type": "hidden",
+   "wp": "hid[found in](door bell)",
+   "note": "An orb is a ball or sphere."
+  },
+  "18A": {
+   "answer": "STOOL",
+   "clue": "Tools, sorted, for a seat (5)",
+   "def": "seat",
+   "type": "anagram",
+   "wp": "ana[sorted](Tools)"
+  },
+  "19D": {
+   "answer": "OPT",
+   "clue": "Choose some top tea (3)",
+   "def": "Choose",
+   "type": "hidden",
+   "wp": "hid[some](top tea)"
+  },
+  "20A": {
+   "answer": "BIG",
+   "clue": "Large, part of the crumb I got (3)",
+   "def": "Large",
+   "type": "hidden",
+   "wp": "hid[part of](crumb I got)"
+  },
+  "21A": {
+   "answer": "ROOSTER",
+   "clue": "Rota holding love for a farm bird (7)",
+   "def": "farm bird",
+   "type": "container",
+   "wp": "out[holding]({Rota=ROSTER}, {love:O})",
+   "note": "A roster is a rota, a list of who does what and when."
+  }
+ },
+ "blurb": "A strong mug: a few two-step clues and some sneaky misdirection."
+}

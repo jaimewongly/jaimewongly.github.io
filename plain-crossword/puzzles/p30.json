@@ -1,0 +1,203 @@
+{
+ "id": "p30",
+ "title": "Stargazing",
+ "level": "Chewy",
+ "blurb": "A moonlit hilltop, a clearing sky and the stars coming out.",
+ "grid": [
+  "CLAIM#FIRST",
+  "L#P#O#A#H#U",
+  "OUTDOOR#URN",
+  "U###N###B#I",
+  "DUG#LAP#ARC",
+  "##L#I#U#R##",
+  "SKI#TAB#BUS",
+  "T#T###L###C",
+  "ART#TWINKLE",
+  "R#E#A#S#I#N",
+  "SPRIG#HEDGE"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "CLAIM",
+   "kind": "definition",
+   "clue": "Say it's yours, like a prize",
+   "nudge": "What you do at the lost property desk.",
+   "why": "To *claim* is to say something belongs to you, or that something is true."
+  },
+  "4A": {
+   "answer": "FIRST",
+   "kind": "blank",
+   "clue": "Star light, star bright, ___ star I see tonight",
+   "nudge": "Before all the others.",
+   "why": "*First* means before all the others. The old wishing rhyme is said to the first star that comes out in the evening."
+  },
+  "7A": {
+   "answer": "OUTDOOR",
+   "kind": "definition",
+   "clue": "Done in the open air, like a night-time picnic",
+   "nudge": "Not indoor.",
+   "why": "*Outdoor* means outside, like a night of outdoor stargazing."
+  },
+  "8A": {
+   "answer": "URN",
+   "kind": "definition",
+   "clue": "Big pot for serving tea to a crowd",
+   "nudge": "Its tap is at the bottom.",
+   "why": "An *urn* is a large container. A tea urn keeps lots of water hot at a village gathering."
+  },
+  "9A": {
+   "answer": "DUG",
+   "kind": "definition",
+   "clue": "Made a hole with a spade",
+   "nudge": "Past tense of a word for burrowing.",
+   "why": "*Dug* is the past of dig: we dug a little hollow to lie in and watch the sky."
+  },
+  "11A": {
+   "answer": "LAP",
+   "kind": "playful",
+   "clue": "It disappears when you stand, but a cat loves it?",
+   "nudge": "The top of your legs when you sit.",
+   "why": "Your *lap* is the flat part of your legs when you sit down. Stand up and it's gone, and a cat will always find it."
+  },
+  "13A": {
+   "answer": "ARC",
+   "kind": "definition",
+   "clue": "Curve across the sky, like a rainbow's",
+   "nudge": "Part of a circle.",
+   "why": "An *arc* is a curved line, like part of a circle. The moon and stars travel across the sky in arcs."
+  },
+  "14A": {
+   "answer": "SKI",
+   "kind": "definition",
+   "clue": "Glide down a snowy slope",
+   "nudge": "Long thin boards strapped to your boots.",
+   "why": "To *ski* is to slide over snow on long, thin boards. A snowy hill under the stars is a magical sight."
+  },
+  "15A": {
+   "answer": "TAB",
+   "kind": "definition",
+   "clue": "Little label sticking up from a folder",
+   "nudge": "Pull the little ... to open a can of juice.",
+   "why": "A *tab* is a small flap or label you can grab, like the ring-pull on a can."
+  },
+  "16A": {
+   "answer": "BUS",
+   "kind": "definition",
+   "clue": "Big vehicle that stops at the top of the road",
+   "nudge": "Wait for it at the stop.",
+   "why": "A *bus* carries lots of passengers. The last one home after stargazing is always a quiet ride."
+  },
+  "18A": {
+   "answer": "ART",
+   "kind": "definition",
+   "clue": "Painting, drawing and sculpture",
+   "nudge": "What hangs in a gallery.",
+   "why": "*Art* is the making of beautiful things, from paintings to pottery."
+  },
+  "19A": {
+   "answer": "TWINKLE",
+   "kind": "definition",
+   "clue": "Shine with little flickers, like a night sky",
+   "nudge": "A nursery rhyme asks a little one to do it.",
+   "why": "To *twinkle* is to shine with a flickering light. The air moving high above makes starlight seem to twinkle."
+  },
+  "21A": {
+   "answer": "SPRIG",
+   "kind": "definition",
+   "clue": "Small leafy stem, like parsley on the potatoes",
+   "nudge": "A little snip of a herb.",
+   "why": "A *sprig* is a small stem with leaves, like a sprig of mint or holly."
+  },
+  "22A": {
+   "answer": "HEDGE",
+   "kind": "definition",
+   "clue": "Row of bushes where a prickly little visitor might snooze",
+   "nudge": "A leafy garden border.",
+   "why": "A *hedge* is a row of bushes planted close together. Hedgehogs love to curl up and sleep underneath one."
+  },
+  "1D": {
+   "answer": "CLOUD",
+   "kind": "playful",
+   "clue": "Grey blanket that spoils the view at night?",
+   "nudge": "It floats overhead and might bring rain.",
+   "why": "A *cloud* is a mass of tiny water drops floating in the sky. One big cloud can hide every star."
+  },
+  "2D": {
+   "answer": "APT",
+   "kind": "definition",
+   "clue": "Just right for the moment",
+   "nudge": "Suitable.",
+   "why": "*Apt* means fitting or suitable, like a cosy blanket for a chilly night outside."
+  },
+  "3D": {
+   "answer": "MOONLIT",
+   "kind": "definition",
+   "clue": "Lit up by the night's big silver light",
+   "nudge": "Under a full one, you can see your shadow.",
+   "why": "*Moonlit* means lit by the moon. On a clear, moonlit night you can see a long way."
+  },
+  "4D": {
+   "answer": "FAR",
+   "kind": "definition",
+   "clue": "A long way off",
+   "nudge": "Not near.",
+   "why": "*Far* means a long distance away. The stars are so far that their light takes years to reach us."
+  },
+  "5D": {
+   "answer": "RHUBARB",
+   "kind": "playful",
+   "clue": "Tart pink stalks: a vegetable that acts like a fruit?",
+   "nudge": "Stewed with sugar, it makes a lovely crumble.",
+   "why": "*Rhubarb* is really a vegetable, but its sour pink stalks are cooked with sugar and eaten like fruit, in crumbles, pies and jam."
+  },
+  "6D": {
+   "answer": "TUNIC",
+   "kind": "definition",
+   "clue": "Long, loose top, perhaps belted",
+   "nudge": "A simple garment from olden days, still worn today.",
+   "why": "A *tunic* is a simple, loose garment that hangs down over the hips."
+  },
+  "10D": {
+   "answer": "GLITTER",
+   "kind": "definition",
+   "clue": "Sparkle, like frost in the moonlight",
+   "nudge": "All that ...s is not gold.",
+   "why": "To *glitter* is to sparkle with lots of tiny flashes of light. 'All that glitters is not gold' means looks can be deceiving."
+  },
+  "12D": {
+   "answer": "PUBLISH",
+   "kind": "definition",
+   "clue": "Print a book and send it out into the world",
+   "nudge": "What happens to a story before it reaches the shelves.",
+   "why": "To *publish* is to print and share something, like a book, for people to read."
+  },
+  "14D": {
+   "answer": "STARS",
+   "kind": "playful",
+   "clue": "Twinklers with leading roles in a show?",
+   "nudge": "Shining points in the night sky, or the famous names in a film.",
+   "why": "*Stars* shine in the night sky, and the main actors in a show are its stars too."
+  },
+  "17D": {
+   "answer": "SCENE",
+   "kind": "definition",
+   "clue": "View, or a part of a play",
+   "nudge": "Picture-perfect, like the sky tonight.",
+   "why": "A *scene* is a view, and also one section of a play or film."
+  },
+  "19D": {
+   "answer": "TAG",
+   "kind": "definition",
+   "clue": "Playground chasing game",
+   "nudge": "You're it!",
+   "why": "*Tag* is a chasing game where whoever is it tries to touch someone else. A tag is also a little label."
+  },
+  "20D": {
+   "answer": "KID",
+   "kind": "definition",
+   "clue": "Child",
+   "nudge": "Young goat, too.",
+   "why": "A *kid* is a child, and also a baby goat."
+  }
+ }
+}

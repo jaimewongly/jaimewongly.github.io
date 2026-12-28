@@ -1,0 +1,145 @@
+{
+ "id": "p25",
+ "title": "Our Pets",
+ "level": "Cozy",
+ "blurb": "A puppy, a bunny and a very proud companion.",
+ "grid": [
+  "POLKA#CUT",
+  "U#I#R#O#A",
+  "PIG#CAMEL",
+  "##H#H#P#E",
+  "PETS#PAWS",
+  "R#N#K#N##",
+  "ONION#IRK",
+  "U#N#O#O#E",
+  "DOG#BUNNY"
+ ],
+ "clues": {
+  "1A": {
+   "answer": "POLKA",
+   "kind": "blank",
+   "clue": "___ dots",
+   "nudge": "A bouncy dance shares the name.",
+   "why": "*Polka* dots are round spots in a pattern. A polka is a lively dance too."
+  },
+  "4A": {
+   "answer": "CUT",
+   "kind": "definition",
+   "clue": "Trim, like a fringe that's too long",
+   "nudge": "What scissors do.",
+   "why": "To *cut* is to snip with scissors, like trimming a shaggy dog's fringe so it can see."
+  },
+  "6A": {
+   "answer": "PIG",
+   "kind": "definition",
+   "clue": "Pink farm animal that oinks",
+   "nudge": "It loves a muddy puddle.",
+   "why": "A *pig* is a farm animal with a curly tail and a flat snout. Some people keep little ones as pets."
+  },
+  "7A": {
+   "answer": "CAMEL",
+   "kind": "definition",
+   "clue": "Desert animal with a hump or two",
+   "nudge": "It can go a long time without a drink.",
+   "why": "A *camel* stores fat in its hump and can cross the desert for days without water."
+  },
+  "8A": {
+   "answer": "PETS",
+   "kind": "definition",
+   "clue": "Animals that live with us at home",
+   "nudge": "Cats, dogs and goldfish, for example.",
+   "why": "*Pets* are animals kept at home for company and love."
+  },
+  "9A": {
+   "answer": "PAWS",
+   "kind": "definition",
+   "clue": "A kitten's soft feet",
+   "nudge": "They leave little prints in the snow.",
+   "why": "*Paws* are the soft, padded feet of animals like cats and dogs."
+  },
+  "11A": {
+   "answer": "ONION",
+   "kind": "definition",
+   "clue": "Vegetable that can make your eyes water when you chop it",
+   "nudge": "It has papery skin and many layers.",
+   "why": "An *onion* has layers inside, and chopping it releases a gas that makes your eyes sting. Never give one to a pet!"
+  },
+  "12A": {
+   "answer": "IRK",
+   "kind": "definition",
+   "clue": "Annoy, like a dripping tap does",
+   "nudge": "Bother, or get on your nerves.",
+   "why": "To *irk* is to annoy, like a squeaky toy squeaked at six in the morning."
+  },
+  "14A": {
+   "answer": "DOG",
+   "kind": "definition",
+   "clue": "Best friend who wags and fetches",
+   "nudge": "It barks.",
+   "why": "A *dog* is often called our best friend, always happy to see us."
+  },
+  "15A": {
+   "answer": "BUNNY",
+   "kind": "definition",
+   "clue": "Cute name for a rabbit",
+   "nudge": "It has long ears and a fluffy tail.",
+   "why": "*Bunny* is a friendly word for a rabbit, especially a small, fluffy one."
+  },
+  "1D": {
+   "answer": "PUP",
+   "kind": "definition",
+   "clue": "Young dog",
+   "nudge": "Seals have these babies too.",
+   "why": "A *pup* is a young dog. Baby seals are called pups as well."
+  },
+  "2D": {
+   "answer": "LIGHTNING",
+   "kind": "definition",
+   "clue": "Bright flash in a storm",
+   "nudge": "The thunder follows it.",
+   "why": "*Lightning* is a giant spark in the sky. Count between it and the thunder to tell how far away the storm is."
+  },
+  "3D": {
+   "answer": "ARCH",
+   "kind": "definition",
+   "clue": "Curved doorway or bridge",
+   "nudge": "A cat does it with its back when it stretches.",
+   "why": "An *arch* is a curved shape, like a bridge, or a cat's back in a big stretch."
+  },
+  "4D": {
+   "answer": "COMPANION",
+   "kind": "definition",
+   "clue": "Friend who keeps you company",
+   "nudge": "A pet can be a wonderful one.",
+   "why": "A *companion* is someone who spends time with you, and pets are some of the best."
+  },
+  "5D": {
+   "answer": "TALES",
+   "kind": "playful",
+   "clue": "Stories that sound like what dogs wag?",
+   "nudge": "Say it out loud.",
+   "why": "*Tales* are stories, and they sound exactly like tails, which happy dogs wag."
+  },
+  "8D": {
+   "answer": "PROUD",
+   "kind": "definition",
+   "clue": "Very pleased with what you've done",
+   "nudge": "How you feel when your puppy finally sits.",
+   "why": "*Proud* means pleased and happy about something you or someone close to you has done."
+  },
+  "10D": {
+   "answer": "KNOB",
+   "kind": "definition",
+   "clue": "Round handle on a door",
+   "nudge": "Turn it to open the door.",
+   "why": "A *knob* is a round handle, like the one on a door or a drawer."
+  },
+  "13D": {
+   "answer": "KEY",
+   "kind": "definition",
+   "clue": "It opens a lock",
+   "nudge": "Pianos have lots of them too.",
+   "why": "A *key* opens a lock. Pianos and keyboards have keys too."
+  }
+ }
+}

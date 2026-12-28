@@ -1,7 +1,7 @@
 # Four's Company
 
 A cozy word-grouping puzzle game for the browser. Sixteen words hide four secret groups of
-four: find them all before you run out of hearts. Over thirty puzzles to play, with new ones added now and then.
+four: find them all before you run out of hearts. Over sixty puzzles to play, with new ones added now and then.
 
 **Play it:** https://jaimewongly.github.io/fours-company/
 
