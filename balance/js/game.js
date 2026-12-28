@@ -582,7 +582,9 @@
   // names a screen reader says for the tray pieces
   const SAY = { bighalf: "big half circle", half: "half circle", small: "small square", long: "long plank", tall: "tall post",
     ell: "L-shaped", tee: "T-shaped", tri: "triangle", trap: "trapezium", lop: "lopsided", grav: "gravity", plus: "plus-shaped", rect: "brick",
-    circle: "coconut", big: "big coconut", zee: "Z-shaped", arch: "arch", moon: "crescent", hub: "star", cluster: "coconut cluster", totem: "totem", saddle: "notched", slot: "slotted" };
+    circle: "coconut", big: "big coconut", zee: "Z-shaped", arch: "arch", moon: "crescent", hub: "star", cluster: "coconut cluster", totem: "totem", saddle: "notched", slot: "slotted",
+    boulder: "lumpy boulder", pebble: "flat pebble", crook: "long L-shaped", tbar: "lopsided T", beam: "long stone slab", taper: "tapered slab",
+    chock: "wedge", sickle: "lopsided crescent", bean: "bean-shaped pebble" };
   function hideRibbon() { $("ribbon").classList.remove("show", "oops"); $("back-btn").classList.remove("show"); $("mascot").classList.remove("cheer"); }
   function next() {
     hideRibbon();

@@ -48,6 +48,15 @@ window.ART = (() => {
     totem: { pts: [[0, 0], [70, 0], [70, 40], [60, 40], [60, 54], [66, 54], [66, 96], [76, 96], [76, 116], [-6, 116], [-6, 96], [4, 96], [4, 54], [10, 54], [10, 40], [0, 40]],
       parts: [box(0, 0, 70, 40), box(10, 40, 60, 54), box(4, 54, 66, 96), box(-6, 96, 76, 116)], carved: true },   // a little carved stone totem on a wide foot
     cluster: { balls: [[-25, 12, 22], [25, 12, 22], [0, -24, 22]] },     // three coconuts grown together: lumpy, it won't sit just anywhere
+    // tricky stones (chapter three, after Baba found the rest too easy): every one is heavier on one side, slanted,
+    // or only sits one way round
+    boulder: { pts: [[20, 70], [3, 53], [0, 31], [11, 11], [30, 0], [72, 0], [96, 9], [113, 27], [120, 50], [106, 70]] },   // a lumpy boulder: flat underneath, a small flat top off to one side
+    pebble: { pts: [[8, 6], [64, 0], [84, 10], [90, 30], [76, 44], [16, 44], [0, 30]] },                  // a pebble with flat faces, its top a little aslant
+    crook: { pts: [[0, 0], [34, 0], [34, 50], [150, 50], [150, 82], [0, 82]], parts: [box(0, 0, 34, 82), box(34, 50, 150, 82)] },   // a long, low L
+    tbar: { pts: [[0, 0], [180, 0], [180, 28], [76, 28], [76, 98], [40, 98], [40, 28], [0, 28]], parts: [box(0, 0, 180, 28), box(40, 28, 76, 98)] },   // a T with its stem off to one side: alone, it tips over
+    beam: { pts: box(0, 0, 380, 24) },                                    // the longest stone slab
+    taper: { pts: [[0, 0], [320, 12], [320, 26], [0, 40]] },              // a long slab, thick at one end: its middle is not its balance point
+    chock: { pts: [[0, 52], [86, 0], [96, 0], [96, 52]] },                // a wedge: one straight side, one sloped; two of them can cradle a coconut
   };
   // the shapes worked out from curves
   (() => {
@@ -69,6 +78,17 @@ window.ART = (() => {
     for (let i = 0; i < 16; i++) ring.push([R * Math.cos(i * Math.PI / 8), R * Math.sin(i * Math.PI / 8)]);
     const arm = k => { const a = k * Math.PI / 2, c = Math.cos(a), sn = Math.sin(a); return [[0, -hw], [R2 - 9, -hw], [R2, 0], [R2 - 9, hw], [0, hw]].map(([m, w]) => [c * m - sn * w, sn * m + c * w]); };
     SHAPES.hub = { pts: hub, parts: [ring, arm(0), arm(1), arm(2), arm(3)] };
+    // a lopsided crescent, horns up: one horn thick and heavy, the other thin, so it rests tipped to one side
+    const so = [], si = [], m = 8;   // an even count: a corner at the bottom, so it rocks
+    for (let i = 0; i <= m; i++) {
+      const u = i / m, t = (16 + 148 * u) * Math.PI / 180, th = 6 + 8 * u + 32 * Math.sin(Math.PI * Math.pow(u, 0.55));   // thick towards one horn, the tips uneven too
+      so.push([82 * Math.cos(t), 82 * Math.sin(t)]); si.push([(82 - th) * Math.cos(t), (82 - th) * Math.sin(t)]);
+    }
+    SHAPES.sickle = { pts: [...so, ...si.slice().reverse()], parts: so.slice(0, m).map((o, i) => [o, so[i + 1], si[i + 1], si[i]]) };
+    // a kidney-bean pebble: two lobes, one bigger, with a dip between them on top
+    const lobeL = [[10, 8], [26, 0], [36, 2], [52, 22], [52, 52], [20, 52], [4, 42], [0, 24]];
+    const lobeR = [[52, 22], [68, 2], [80, 0], [98, 10], [106, 28], [100, 46], [84, 52], [52, 52]];
+    SHAPES.bean = { pts: [[10, 8], [26, 0], [36, 2], [52, 22], [68, 2], [80, 0], [98, 10], [106, 28], [100, 46], [84, 52], [20, 52], [4, 42], [0, 24]], parts: [lobeL, lobeR] };   // the dip is wide enough to cradle a coconut
   })();
   function centroid(pts) {
     let a = 0, cx = 0, cy = 0;
