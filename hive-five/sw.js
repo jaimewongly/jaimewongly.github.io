@@ -2,7 +2,7 @@
  * It only looks after this game's own folder (plus its font and the shared house files). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "hive-five-v";
-const CACHE = PREFIX + "1";
+const CACHE = PREFIX + "2";
 const SHELL = [ "./", "index.html", "css/style.css", "img/comb.svg", "js/art.js", "js/answers.js", "js/winsound.js", "js/sound.js", "js/music.js", "js/game.js",
   "words/valid-4.txt", "words/valid-5.txt", "words/valid-6.txt",
   "../house/css/house-base.css", "../house/css/house-frame.css", "../house/js/house-kit.js", "../house/js/house-icons.js", "../house/js/winfx.js" ];
