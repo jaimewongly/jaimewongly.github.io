@@ -346,7 +346,7 @@ window.ARCADE_GAMES = [
   },
   // TRAIL RIDE (2026-12-28): a word ladder up a Western cliff, endless trails. Saves in trailride.v1: stats.rides = trails
   // finished, stats.gold = gold stars (finished at par), trail = the one being ridden (won: true once at the top).
-  { id: "trail-ride", name: "Trail Ride", url: "/trail-ride/", img: "img/trail-ride.jpg", blurb: "Change one letter at a time, every step a real word, and ride the pony up the cliff to the sunset lookout.", color: "#f8c9a4", tags: ["puzzle"],
+  { id: "trail-ride", name: "Trail Ride", url: "/trail-ride/", img: "img/trail-ride.jpg", blurb: "Change one letter at a time, every step a real word, and ride Blueberry the pony up the cliff to the sunset lookout.", color: "#f8c9a4", tags: ["puzzle"],
     read: (s) => { const d = s.json("trailride.v1"), st = d && d.stats && typeof d.stats === "object" ? d.stats : {}, t = d && d.trail;
       const r = st.rides | 0, g = st.gold | 0;
       return { stats: [r && `${r} trail${r === 1 ? "" : "s"}`, g && `${g} gold star${g === 1 ? "" : "s"}`], cont: !!(t && typeof t === "object" && !t.won && Array.isArray(t.words) && t.words.length > 1) }; } },
