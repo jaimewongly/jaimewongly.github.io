@@ -6,6 +6,7 @@
   const cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage'), table = $('table');
 
   // ---- rules (all in one place) ----
+  const GRACE = 1200;   // the house win grace (ms): taps are ignored this long, then a tap skips
   const RULES = {
     BALLS: 3,              // balls per game
     BUMPER: 50, SLING: 10, LANE: 100, TARGET: 100, ORBIT: 100, SPIN: 10, DISH: 250, STAR: 50, BOTH_STARS: 250,
@@ -15,7 +16,7 @@
     PULL_PX: 90,           // drag length for a full plunger pull (grows a little on iPad)
     DISH_HOLD: 0.9, SHOW_LEN: 8.6, BEST_LEN: 9.8,
     // the ball frenzy in each show: how many balls the plunger fires, how fast, and the most on the table at once
-    FRENZY_BEST: 44, FRENZY_SHOW: 10, FRENZY_CALM: 5, FRENZY_MAX: 28, SKIP_AFTER: 1.2, HINT_FLIPS: 4,
+    FRENZY_BEST: 44, FRENZY_SHOW: 10, FRENZY_CALM: 5, FRENZY_MAX: 28, SKIP_AFTER: GRACE / 1000, HINT_FLIPS: 4,
   };
   const SAVE_KEY = 'little-pinball.v1';
   const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
