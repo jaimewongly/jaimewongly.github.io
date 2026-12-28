@@ -2495,9 +2495,11 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
   // tiny looping track with red and white kerbs (purposeful stripes) and a kart lapping it, and a start arch saying
   // "Toot Toot Rally". Six looks in Edit town, each with its own touches, not just new paint (round 2, Jaime: "I think
   // we can do better"; no friend in a kart here: they'd be drawn far smaller than the town's other friends).
-  // Website only for now: the App Store app gets it in its first update, so speedwayOn() is false there (the app's
-  // build marks <html> with "app"; Capacitor says so too).
+  // Website only at first: the App Store app gets it in its first update, so speedwayOn() is false there (the app's
+  // build marks <html> with "app"; Capacitor says so too). Since 2026-12-28 the racer is on the games list, and every
+  // game on the list is bundled into the app, so the Speedway is open everywhere once it is listed (and not hidden).
   function speedwayOn() {
+    try { const G = window.ARCADE_GAMES || [], H = window.ARCADE_HIDDEN || []; if (G.some((g) => g.id === "racer" && !g.soon) && !H.includes("racer")) return true; } catch (e) { /* no list */ }
     try { if (document.documentElement.classList.contains("app")) return false; } catch (e) { /* no page */ }
     try { if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) return false; } catch (e) { /* the website */ }
     return true;

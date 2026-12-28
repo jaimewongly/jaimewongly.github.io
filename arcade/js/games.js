@@ -40,8 +40,8 @@ window.ARCADE_ADDED = {
   "slitherlink": "2026-12-21", "crossroads": "2026-12-21", "galaxies": "2026-12-21", "balance": "2026-12-21",
   "toy-box": "2026-12-21",
   "spot-of-tea": "2026-12-25", "the-usual": "2026-12-25", "mole-pop": "2026-12-25",
-  // Toot Toot Rally: not in ARCADE_GAMES yet (website town only, at the Speedway; the app gets it in its first update).
-  // The town's notice board announces it from this date (town.js SPEED).
+  // Toot Toot Rally: at the town's Speedway since this date (town.js SPEED); on the games list too since 2026-12-28.
+  // Its date stays, so the notice board doesn't announce it a second time.
   "racer": "2026-12-25",
   "billiards": "2026-12-26",
   "hoodoo-digs": "2026-12-27",
@@ -123,7 +123,7 @@ window.ARCADE_KIND = {
   "bath-time": "Hide and seek boats", "stuffy-sort": "Sorting logic",
   "snug-lunch": "Packing puzzle", "beetle-match": "Memory", "roly-poly-lanes": "Bowling", "teeny-golf": "Mini golf", "little-pinball": "Pinball", "bonk-a-clown": "Knockdown booth",
   "spot-of-tea": "Spot the difference", "the-usual": "Find the twin", "mole-pop": "Pop-up tapping", "billiards": "Billiards",
-  "hoodoo-digs": "Fossil dig",
+  "hoodoo-digs": "Fossil dig", "racer": "Kart racing",
   "hive-five": "Guess the word",   // HIVE-FIVE
   "trail-ride": "Word ladder",   // TRAIL RIDE
 };
@@ -189,6 +189,7 @@ window.ARCADE_ORDER = [
   "snowfall-stars",
   "noon-and-moon",
   "teeny-golf",
+  "racer",   // Toot Toot Rally (on the list 2026-12-28): next to the other action games
   "bonk-a-clown",
   "sock-drawer",
   "double-bubble",
@@ -715,6 +716,15 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("billiards.v1"), st = d && d.stars && typeof d.stars === "object" ? s.vals(d.stars).filter((v) => v === 1 || v === 2 || v === 3).length : 0;
       const b = d && d.best && typeof d.best === "object" ? d.best.r15 : 0;
       return { stats: [typeof b === "number" && b > 0 && `Best ${b} shots`, st && `${st} trick shot${st === 1 ? "" : "s"}`], cont: !!(d && d.cur && typeof d.cur === "object") }; } },
+  // Toot Toot Rally (kart racing; at the town's Speedway since 2026-12-25, on the games list since 2026-12-28 so nobody
+  // browsing the List misses it). No ARCADE_PLACE: its home in the town is the Speedway (town.js SPEED), not a place.
+  // Cover buddy: Skunky, who drives the Cookie Tin, waving a chequered flag. Saves: cozy.racer.best = { track id: best
+  // seconds }, cozy.racer.cups = { racer id: { cup id: { gold, silver, bronze } } }, cozy.tootle-rally = settings.
+  { id: "racer", name: "Toot Toot Rally", url: "/racer/", img: "img/racer.jpg", blurb: "Race karts against the whole gang, from a dessert mountain to the moon. Drift round the bends, grab items and win a Grand Prix cup.", color: "#fde3d3", tags: ["action"],
+    read: (s) => { const b = s.json("cozy.racer.best"), c = s.json("cozy.racer.cups"); s.json("cozy.tootle-rally");
+      const n = b && typeof b === "object" ? s.vals(b).filter((v) => typeof v === "number" && v > 0).length : 0, gold = new Set();
+      if (c && typeof c === "object") s.vals(c).forEach((r) => { if (r && typeof r === "object") Object.keys(r).forEach((k) => { if (r[k] && typeof r[k] === "object" && +r[k].gold > 0) gold.add(k); }); });
+      return { stats: [n && `${n} track${n === 1 ? "" : "s"} raced`, gold.size && `${gold.size} gold cup${gold.size === 1 ? "" : "s"}`] }; } },
   { id: "cake-stacks", name: "Cake Stacks", url: "/cake-stacks/", img: "img/cake-stacks.jpg", blurb: "Stack the cakes so every customer sees just the right number.", color: "#ffcfb8", tags: ["puzzle"],
     read(s) {   // endless only since 2026-12-27: puzzles served are counted in wins (an older save not yet opened: its orders and endless ones)
       const d = s.json("cakestacks:v1") || {};
