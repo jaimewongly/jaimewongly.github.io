@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Ducks Ahoy!'s square arcade tile (arcade/img/bath-time.jpg, 480 x 480): serve the repo, open this at 480 x 480 and take
+     a screenshot. Follows the cover blueprint (arcade/tools/covers/covers.html), like Marble Run's and Trail Ride's tiles:
+     the real board, drawn live with the game's own css/style.css, js/art.js and js/rules.js (your harbour mid-game: the
+     whole fleet hidden, a few of the friend's looks that found nothing, and one that found the ferry), fitted 318 square,
+     centred at x 287 (its lower-left corner tucks behind Pip), tilted +2deg, its own dock frame with the dark outline under it. The cover buddy Pip (her cast drawing
+     from dress-up/js/cast.js, the closet's bare look) lower left on the shelf at the covers' true scale (0.825 px a closet
+     unit), with her rubber ducky on her head (the same drawing the game gives her).
+     The wall (cover system B, 2026-12-28): the Harbour's sky, a clear periwinkle bath blue (kept off the water's teal), with little
+     clusters of solid soap bubbles one shade deeper (solid, so they never read as the board's ripple rings). -->
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+/* the wall: one flat bath blue, sparse solid soap bubbles in one tone a shade deeper (no gradients, stripes or tiles) */
+html,body{margin:0;width:480px;height:480px;overflow:hidden;min-height:0;
+  background:#cfdcf3 url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22150%22%20height%3D%22150%22%20viewBox%3D%220%200%20150%20150%22%3E%3Crect%20width%3D%22150%22%20height%3D%22150%22%20fill%3D%22%23cfdcf3%22%2F%3E%3Cg%20transform%3D%22translate%2836%2038%29%20rotate%280%29%20scale%281%29%22%3E%3Cg%20fill%3D%22%23b9cbed%22%3E%3Ccircle%20cx%3D%22-6%22%20cy%3D%224%22%20r%3D%228%22%2F%3E%3Ccircle%20cx%3D%228%22%20cy%3D%22-5%22%20r%3D%225.5%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%229%22%20r%3D%223.2%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28112%2030%29%20rotate%280%29%20scale%281%29%22%3E%3Ccircle%20r%3D%225%22%20fill%3D%22%23b9cbed%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28108%20106%29%20rotate%2830%29%20scale%280.85%29%22%3E%3Cg%20fill%3D%22%23b9cbed%22%3E%3Ccircle%20cx%3D%22-6%22%20cy%3D%224%22%20r%3D%228%22%2F%3E%3Ccircle%20cx%3D%228%22%20cy%3D%22-5%22%20r%3D%225.5%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%229%22%20r%3D%223.2%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2876%2078%29%20rotate%280%29%20scale%280.7%29%22%3E%3Ccircle%20r%3D%225%22%20fill%3D%22%23b9cbed%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2838%20114%29%20rotate%28-40%29%20scale%280.7%29%22%3E%3Cg%20fill%3D%22%23b9cbed%22%3E%3Ccircle%20cx%3D%22-6%22%20cy%3D%224%22%20r%3D%228%22%2F%3E%3Ccircle%20cx%3D%228%22%20cy%3D%22-5%22%20r%3D%225.5%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%229%22%20r%3D%223.2%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 150px 150px repeat !important}
+.layer{position:absolute;left:0;top:0;width:480px;height:480px;overflow:visible}
+#board{position:absolute;left:128px;top:40px;--cs:37px;transform:rotate(2deg);box-shadow:0 5px 0 #7a4e32}
+#board *{animation:none !important;transition:none !important}
+#pip{position:absolute;left:2px;top:236px;width:165px;height:239.25px}
+#pip svg{display:block;width:100%;height:100%;overflow:visible}
+</style></head><body>
+<svg class="layer" viewBox="0 0 480 480"><rect x="-10" y="440" width="500" height="50" fill="#e4c39a" stroke="#7a4e32" stroke-width="3"/></svg>
+<div class="board" id="board"></div>
+<div id="pip"></div>
+<script src="../js/art.js"></script>
+<script src="../js/rules.js"></script>
+<script>
+const Q = new URLSearchParams(location.search);
+const load = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+(async () => {
+  // the board, built the way game.js builds it (boardSkeleton, toyHtml, marksHtml, calm)
+  const N = RULES.N;
+  const fleet = [
+    { id: "b4", len: 4, look: 0, r: 1, c: 3 }, { id: "b3a", len: 3, look: 1, r: 3, c: 7, v: true },
+    { id: "b3b", len: 3, look: 2, r: 5, c: 1 }, { id: "b2", len: 2, look: 3, r: 7, c: 4 },
+    { id: "d1", len: 1, look: 0, r: 2, c: 1 }, { id: "d2", len: 1, look: 0, r: 4, c: 4 },
+  ];
+  const looks = { 1: false, 6: false, 20: false, 26: false, 32: false, 46: false, 50: false, 58: false, 12: true };
+  let cells = "";
+  for (let i = 0; i < N * N; i++) {
+    const r = Math.floor(i / N), c = i % N, calm = i in looks;
+    cells += `<button class="cell${(r + c) % 2 ? " alt" : ""}${calm ? " calm" : ""}">` + ((r * 3 + c * 5) % 9 === 0 ? `<i class="wave">${ART.wave()}</i>` : "") + `</button>`;
+  }
+  const toys = fleet.map((t) => `<div class="toy${RULES.isDuck(t) ? " is-duck" : ""}${t.v ? " vert" : ""}" style="--r:${t.r};--c:${t.c};--len:${t.len}">${RULES.isDuck(t) ? ART.duck() : ART.boat(t.len, t.look)}</div>`).join("");
+  const marks = Object.keys(looks).map((k) => { const i = +k; return `<div class="mk mk-${looks[i] ? "bonk" : "miss"}" style="--r:${Math.floor(i / N)};--c:${i % N}">${ART[looks[i] ? "bonk" : "miss"]()}</div>`; }).join("");
+  document.getElementById("board").innerHTML = `<div class="water">${cells}</div><div class="toys">${toys}</div><div class="marks">${marks}</div>`;
+
+  // Pip: her real cast drawing, bare, with the rubber ducky the game puts on her head
+  await load(Q.get("cast") || "../../dress-up/js/cast.js");
+  const ducky = `<g transform="translate(100 37)"><path d="M-21,2 L-27,-6 L-16,-3 Z" fill="#ffd23f" stroke="#7a4e32" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="9" cy="-9" r="11.5" fill="#ffd23f" stroke="#7a4e32" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-1" cy="7" rx="21" ry="12.5" fill="#ffd23f" stroke="#7a4e32" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="6" cy="0" rx="9" ry="7" fill="#ffd23f"/><path d="M19,-11 L29,-8 L19,-4 Z" fill="#ff9a3c" stroke="#7a4e32" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="-12" r="2" fill="#7a4e32"/><path d="M-10,6 q7,7 14,0" fill="none" stroke="#f0b21e" stroke-width="3" stroke-linecap="round"/></g>`;
+  let s = CAST.pip.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "");
+  document.getElementById("pip").innerHTML = s.replace(/<\/svg>\s*$/, ducky + "</svg>");
+  await document.fonts.ready;
+  document.title = "ready";
+})();
+</script>
+</body></html>
