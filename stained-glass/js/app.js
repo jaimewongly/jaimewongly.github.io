@@ -15,6 +15,10 @@
   function loadStore() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
   const store = Object.assign({ size: "medium", diff: "easy", sound: true, games: {}, best: {}, gallery: [] }, loadStore());
   const DEMO = new URLSearchParams(location.search).get("demo");   // test pages never save
+  // frame looks being tried out (?look=a|b|c, 2026-12-28); none is the default yet
+  const LOOK = ({ a: "a", b: "b", c: "c" })[new URLSearchParams(location.search).get("look")] || null;
+  ART.setLook(LOOK);
+  if (LOOK) document.documentElement.dataset.look = LOOK;
   function saveStore() { if (DEMO) return; try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) { /* full or blocked */ } }
   // a damaged save never stops the game: unknown settings go back to the defaults, broken boards are dropped
   {
@@ -126,7 +130,8 @@
   let layers = {};
   function buildBoard() {
     const p = game.puzzle, g = (geo = ART.geometry(p.w, p.h));
-    board.setAttribute("viewBox", `-14 -4 ${g.vw + 28} ${g.vh + 6}`);
+    const lp = ART.lookPad();
+    board.setAttribute("viewBox", `-14 ${-4 - lp} ${g.vw + 28} ${g.vh + 6 + lp + ART.lookPadBottom()}`);
     board.innerHTML = "";
     layers = {};
     ["frame", "glass", "deco", "leads", "tints", "beams", "panesyms", "prisms", "mirrors", "lanterns", "shine", "suns", "fx"].forEach((n) => { layers[n] = el("g", { class: n }, board); });
@@ -203,9 +208,11 @@
     const pad = parseFloat(getComputedStyle($("app")).paddingBottom) || 12;
     // a phone held sideways puts the board in its own column beside the controls (css), so it can use the full height
     const side = matchMedia("(orientation: landscape) and (max-height: 520px)").matches;
-    const h = side ? Math.max(200, innerHeight - top - pad - 4) : Math.max(200, innerHeight - top - below - pad - 4);
-    const w = h * (geo.vw + 28) / (geo.vh + 6);
-    wrap.style.setProperty("--fit-w", Math.floor(Math.max(180, w)) + "px");
+    // (a look's frame is taller, so its floor is lower: on a 320x568 phone New window still fits)
+    const floor = LOOK ? 150 : 200;
+    const h = side ? Math.max(floor, innerHeight - top - pad - 4) : Math.max(floor, innerHeight - top - below - pad - 4);
+    const lp = ART.lookPad(), w = h * (geo.vw + 28) / (geo.vh + 6 + lp + ART.lookPadBottom());
+    wrap.style.setProperty("--fit-w", Math.floor(Math.max(LOOK ? 150 : 180, w)) + "px");
   }
   addEventListener("resize", () => { fitBoard(); drawWall(); });
 
@@ -611,6 +618,7 @@
     return p + `<circle cx="${x}" cy="${y}" r="${(r * 0.3).toFixed(1)}" fill="${WOOD.edge}" stroke="${WOOD.deep}" stroke-width="1.2"/>`;
   }
   function drawWall() {
+    if (LOOK) return drawLookWall(LOOK);
     const w = innerWidth, h = innerHeight, svg = $("page-wall"), SK = 34, st = 16;
     const cols = Math.max(2, Math.round(w / 230)), rows = Math.max(2, Math.round((h - SK) / 270));
     const pw = (w - st * (cols + 1)) / cols, ph = (h - SK - st * (rows + 1)) / rows;
@@ -631,6 +639,39 @@
       `<rect y="${h - SK + 7}" width="${w}" height="2" fill="${WOOD.groove}"/>`;
     const jw = ["#ff4a68", "#ffd43b", "#3f8fff", "#22d47c", "#b462ff"], pc = Math.min(5, Math.max(3, Math.floor(w / 90))), x0 = w / 2 - pc * 21;
     for (let i = 0; i < pc; i++) { const x = x0 + i * 42; s += `<path d="M${x + 6},${h - SK + 12} h30 l-8,${SK - 14} h-30Z" fill="${jw[i % 5]}" opacity="0.5"/>`; }
+    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    svg.innerHTML = s;
+  }
+  // the wall for a look being tried (?look=a|b|c): quiet raised panels, carved only round their edges, with a rosette
+  // where the frame pieces cross. A walnut, B mahogany with brass studs, C honey oak.
+  const LOOK_WALLS = {
+    a: { wall: "#3d2416", panel: "#462a1a", groove: "#24140b", edge: "#5e3a24", skirt: "#24140b", ros: ["#5e3a24", "#24140b", "#7a4c30"] },
+    b: { wall: "#5e3a26", panel: "#68412a", groove: "#3d2414", edge: "#82583a", skirt: "#3d2414", ros: ["#e3ab3c", "#b98222", "#f8dc8a"], studLine: "#7a4e32" },
+    c: { wall: "#c4904f", panel: "#cf9d60", groove: "#9a6634", edge: "#e6bb80", skirt: "#8a5a2e", ros: ["#e6bb80", "#9a6634", "#cf9d60"] },
+  };
+  function drawLookWall(look) {
+    const P = LOOK_WALLS[look], w = innerWidth, h = innerHeight, svg = $("page-wall"), SK = 34, st = 16, R = (n) => n.toFixed(1);
+    const cols = Math.max(2, Math.round(w / 230)), rows = Math.max(2, Math.round((h - SK) / 270));
+    const pw = (w - st * (cols + 1)) / cols, ph = (h - SK - st * (rows + 1)) / rows;
+    let s = `<rect width="${w}" height="${h}" fill="${P.wall}"/>`;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const x = st + c * (pw + st), y = st + r * (ph + st);
+      s += `<rect x="${R(x)}" y="${R(y)}" width="${R(pw)}" height="${R(ph)}" rx="8" fill="${P.panel}" stroke="${P.groove}" stroke-width="3"/>` +
+        `<rect x="${R(x + 3)}" y="${R(y + 3)}" width="${R(pw - 6)}" height="${R(ph - 6)}" rx="6" fill="none" stroke="${P.edge}" stroke-width="1.5"/>` +
+        `<rect x="${R(x + 14)}" y="${R(y + 14)}" width="${R(pw - 28)}" height="${R(ph - 28)}" rx="5" fill="none" stroke="${P.groove}" stroke-width="2"/>` +
+        `<rect x="${R(x + 16)}" y="${R(y + 16)}" width="${R(pw - 32)}" height="${R(ph - 32)}" rx="4" fill="none" stroke="${P.edge}" stroke-width="1"/>`;
+    }
+    const [rf, rc, re] = P.ros, line = P.studLine || P.groove;
+    for (let r = 0; r <= rows; r++) for (let c = 0; c <= cols; c++) {
+      const x = st / 2 + c * (pw + st), y = st / 2 + r * (ph + st), rr = 6.5;
+      s += `<circle cx="${R(x)}" cy="${R(y)}" r="${rr}" fill="${rf}" stroke="${line}" stroke-width="1.6"/>`;
+      for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; s += `<path d="M${R(x)},${R(y)} L${R(x + rr * 0.82 * Math.cos(a - 0.24))},${R(y + rr * 0.82 * Math.sin(a - 0.24))} L${R(x + rr * 0.82 * Math.cos(a + 0.24))},${R(y + rr * 0.82 * Math.sin(a + 0.24))}Z" fill="${rc}"/>`; }
+      s += `<circle cx="${R(x)}" cy="${R(y)}" r="2.2" fill="${re}" stroke="${line}" stroke-width="1"/>`;
+    }
+    s += `<rect y="${h - SK}" width="${w}" height="${SK}" fill="${P.skirt}"/><rect y="${h - SK}" width="${w}" height="3" fill="${P.edge}"/>` +
+      `<rect y="${h - SK + 7}" width="${w}" height="2" fill="${P.groove}"/>`;
+    const jw = ["#ff4a68", "#ffd43b", "#3f8fff", "#22d47c", "#b462ff"], pc = Math.min(5, Math.max(3, Math.floor(w / 90))), x0 = w / 2 - pc * 21;
+    for (let i = 0; i < pc; i++) { const x = x0 + i * 42; s += `<path d="M${x + 6},${h - SK + 12} h30 l-8,${SK - 14} h-30Z" fill="${jw[i % 5]}" opacity="0.45"/>`; }
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
     svg.innerHTML = s;
   }
