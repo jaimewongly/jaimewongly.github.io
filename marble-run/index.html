@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" data-house-scroll="own">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e4f0ef">
+  <title>Marble Run</title>
+  <meta name="description" content="Build a little track from ramps, chutes, springs and funnels, press Go, and watch the marble ring every bell. A game by Jaime.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Marble Run">
+  <meta property="og:description" content="Build a little track from ramps, chutes, springs and funnels, press Go, and watch the marble ring every bell.">
+  <meta property="og:url" content="https://jaimewongly.github.io/marble-run/">
+  <meta property="og:image" content="https://jaimewongly.github.io/marble-run/og-image.jpg?v=20261228a">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%23f7ecdb' stroke='%237a4e32' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='%23e0574b' stroke='%237a4e32' stroke-width='2'/%3E%3Ccircle cx='13' cy='12.6' r='2.3' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
+  <link rel="stylesheet" href="css/style.css?v=20261228a">
+</head>
+<body>
+  <header class="hf">
+    <div class="hf-side hf-l">
+      <a class="hf-btn" id="arcadeBtn" data-arcade></a>
+      <button class="hf-btn" id="backBtn" aria-label="Back to the levels" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="hf-btn" id="helpBtn" aria-label="How to play">?</button>
+    </div>
+    <h1 class="hf-plate"><span class="hf-name">Marble Run</span><span class="hf-tag" id="plateTag">a build-and-watch puzzle</span><span class="hf-orn" id="plateOrn" aria-hidden="true"></span></h1>
+    <div class="hf-side hf-r">
+      <button class="hf-btn" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.6h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9-2.6-.5v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8Z" fill="#cfd8e3" stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="#fffaf3" stroke="#7a4e32" stroke-width="1.6"/></svg></button>
+    </div>
+  </header>
+
+  <!-- the levels -->
+  <main id="menu" class="screen">
+    <div class="menu-top">
+      <button class="btn btn-main" id="goOnBtn">Play</button>
+      <button class="jar-btn" id="jarBtn" aria-label="The marble jar"><svg viewBox="-26 -28 52 54" id="jarArt" aria-hidden="true"></svg><span><b>Marble jar</b><small id="jarCount"></small></span></button>
+    </div>
+    <div id="chapters"></div>
+    <p class="menu-note">Stars are only for fun. Every level you finish counts toward the next room.</p>
+  </main>
+
+  <!-- a level -->
+  <main id="play" class="screen" hidden>
+    <div class="info">
+      <div class="pill" id="bellPill"></div>
+      <div class="pill pill-bonus" id="bonusPill"></div>
+    </div>
+    <div class="board-wrap" id="boardWrap">
+      <div class="board-frame" id="boardFrame">
+        <svg id="board" viewBox="0 0 320 440" role="img" aria-label="The board">
+          <g id="room"></g><g id="trail"></g><g id="fixed"></g><g id="pieces"></g><g id="snap"></g><g id="balls"></g><g id="fx"></g>
+        </svg>
+      </div>
+      <p class="skip-note" id="skipNote" hidden>Tap to skip</p>
+    </div>
+    <p class="hint-line" id="hintLine"></p>
+    <div class="dock" id="dock">
+      <div class="tray" id="tray" aria-label="Your pieces"></div>
+      <div class="controls">
+        <button class="turn" id="turnL" aria-label="Turn left" disabled><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M27 31A12 12 0 1 0 12 19" fill="none" stroke="#7a4e32" stroke-width="3.2" stroke-linecap="round"/><path d="M6 15l6 6l5 -7" fill="none" stroke="#7a4e32" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="16" y="17" width="12" height="5" rx="2" fill="#4f8fb0" stroke="#7a4e32" stroke-width="1.6" transform="rotate(-45 22 19.5)"/></svg></button>
+        <button class="turn" id="turnR" aria-label="Turn right" disabled><svg viewBox="0 0 40 40" aria-hidden="true"><g transform="translate(40 0) scale(-1 1)"><path d="M27 31A12 12 0 1 0 12 19" fill="none" stroke="#7a4e32" stroke-width="3.2" stroke-linecap="round"/><path d="M6 15l6 6l5 -7" fill="none" stroke="#7a4e32" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="16" y="17" width="12" height="5" rx="2" fill="#4f8fb0" stroke="#7a4e32" stroke-width="1.6" transform="rotate(-45 22 19.5)"/></g></svg></button>
+        <button class="go" id="goBtn"><span class="go-ico" id="goIco" aria-hidden="true"></span><span id="goLabel">Go</span></button>
+      </div>
+    </div>
+    <div class="done" id="done" hidden>
+      <button class="done-x" id="doneX" aria-label="Close and look at the board"><i data-hi="close"></i></button>
+      <h2 id="doneTitle"></h2>
+      <div class="done-stars" id="doneStars"></div>
+      <p id="doneLine"></p>
+      <div class="done-new" id="doneNew" hidden></div>
+      <div class="done-btns">
+        <button class="btn btn-main" id="nextBtn">Next level</button>
+        <button class="btn" id="replayBtn">Replay run</button>
+        <button class="btn" id="tweakBtn">Keep building</button>
+        <button class="btn" id="levelsBtn">Levels</button>
+      </div>
+    </div>
+    <button class="admire-back" id="admireBack" hidden>Show the card</button>
+  </main>
+
+  <div class="ghost" id="ghost" hidden><svg viewBox="-60 -60 120 120" id="ghostSvg"></svg></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- how to play -->
+  <div class="sheet-back" id="helpBack" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <button class="sheet-x" id="helpX" aria-label="Close"><i data-hi="close"></i></button>
+      <h2 id="helpTitle">How to play</h2>
+      <div class="demo" id="demo" aria-hidden="true"></div>
+      <ul class="help-list">
+        <li><b>Ring every bell</b> in one run of the marble.</li>
+        <li><b>Drag a piece</b> from your pieces onto the board. It snaps into place. Drag it back to put it away.</li>
+        <li><b>Tap a piece</b> to pick it, then <b>turn</b> it with the two turn buttons.</li>
+        <li>Press <b>Go</b> and watch. The marble's dotted trail stays until you move a piece, so you can see what to nudge.</li>
+        <li>Dark wood parts are fixed. Only the cream pieces with screws are yours to move.</li>
+        <li>The <b>bonus star</b> is for using few pieces. It's only for fun and never locks anything.</li>
+        <li>On a keyboard: Space is Go, arrows move a picked piece, Q and E turn it, Delete puts it away.</li>
+      </ul>
+      <button class="btn btn-main" id="helpOk">Let's build</button>
+    </div>
+  </div>
+
+  <!-- a new piece -->
+  <div class="sheet-back" id="newBack" hidden>
+    <div class="sheet sheet-small" role="dialog" aria-modal="true" aria-labelledby="newTitle">
+      <h2 id="newTitle">A new piece</h2>
+      <div class="new-art" id="newArt" aria-hidden="true"></div>
+      <p class="new-text" id="newText"></p>
+      <button class="btn btn-main" id="newOk">Got it</button>
+    </div>
+  </div>
+
+  <!-- the marble jar -->
+  <div class="sheet-back" id="jarBack" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="jarTitle">
+      <button class="sheet-x" id="jarX" aria-label="Close"><i data-hi="close"></i></button>
+      <h2 id="jarTitle">The marble jar</h2>
+      <p class="jar-lead">Pick the marble that rolls. A new one joins the jar every three levels you finish.</p>
+      <div class="jar-grid" id="jarGrid"></div>
+      <button class="btn btn-main" id="jarOk">Done</button>
+    </div>
+  </div>
+
+  <!-- settings -->
+  <div class="sheet-back" id="setBack" hidden>
+    <div class="sheet sheet-small" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+      <button class="sheet-x" id="setX" aria-label="Close"><i data-hi="close"></i></button>
+      <h2 id="setTitle">Settings</h2>
+      <div class="set-list">
+        <button class="set-row" id="soundRow" role="switch" aria-checked="true"><span class="ico-slot"><i data-hi="sound"></i></span><span class="set-label">Sound</span><span class="switch" aria-hidden="true"><span></span></span></button>
+        <button class="set-row" id="musicRow" role="switch" aria-checked="true"><span class="ico-slot"><i data-hi="music"></i></span><span class="set-label">Music</span><span class="switch" aria-hidden="true"><span></span></span></button>
+        <button class="set-row" id="clearRow"><span class="ico-slot"><i data-hi="undo"></i></span><span class="set-label">Clear this board</span></button>
+        <button class="set-row" id="setHelp"><span class="ico-slot">?</span><span class="set-label">How to play</span></button>
+      </div>
+      <button class="btn btn-main" id="setOk">Done</button>
+    </div>
+  </div>
+
+  <script src="../house/js/house-kit.js?v=20261227care"></script>
+  <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="js/physics.js?v=20261228a"></script>
+  <script src="js/levels.js?v=20261228a"></script>
+  <script src="js/art.js?v=20261228a"></script>
+  <script src="js/sound.js?v=20261228a"></script>
+  <script src="js/music.js?v=20261228a"></script>
+  <script src="js/game.js?v=20261228a"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Marble Run's square arcade tile (arcade/img/marble-run.jpg, 480 x 480): open at 480 x 480 and take a screenshot.
+     Follows the cover blueprint (arcade/tools/covers/covers.html): the real board mid-run (tile-board.png: The Clock Tower,
+     level 4, part way through the run, from MARBLE.demoMid('c4', 1.6)) fitted 330 high, centred at x 270, tilted +2deg, with
+     the dark outline; the cover buddy Blueberry (look bplus_final) lower left on the shelf at the covers' true scale
+     (0.825 px a closet unit), holding a marble in his paw. Blueberry is on the cover only, never inside the game.
+     ?bb=<url of blueberry.js> and ?mascots=<url of a game's js/mascots.js> if they live somewhere else. -->
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=block" rel="stylesheet">
+<style>
+html,body{margin:0;width:480px;height:480px;overflow:hidden;background:#f3e3cc;
+  background-image:radial-gradient(rgba(255,255,255,.55) 3px,transparent 3.6px);background-size:40px 40px}
+.layer{position:absolute;left:0;top:0;width:480px;height:480px;overflow:visible}
+img.board{position:absolute;display:block;border:3px solid #7a4e32;border-radius:14px;box-shadow:0 5px 0 #7a4e32;background:#fff}
+#bb{position:absolute;left:2px;top:236px;width:165px;height:239.25px}
+#bb svg{display:block;width:100%;height:100%;overflow:visible}
+</style></head><body>
+<svg class="layer" viewBox="0 0 480 480"><rect x="-10" y="440" width="500" height="50" fill="#e4c39a" stroke="#7a4e32" stroke-width="3"/></svg>
+<img class="board" src="tile-board.png" style="left:149px;top:25px;width:242px;height:330px;transform:rotate(2deg)">
+<div id="bb"></div>
+<script>
+const Q = new URLSearchParams(location.search);
+const BB = Q.get("bb") || "file:///C:/Users/justi/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/side-session-notes/local_a9783307-bfba-4d99-bfd4-01ed7acd2702/blueberry-cast/blueberry.js";
+const MK = Q.get("mascots") || "../../kakuro/js/mascots.js";
+const load = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+(async () => {
+  await load(MK); await load("../js/art.js"); await load(BB);
+  // the marble in his right paw (where the house body holds its item), at the game's own marble drawing
+  const marble = `<g transform="translate(160 189) scale(1.7)">${MR_ART.marble("sunset", 0, 9)}</g>` +
+    // the front of his paw over the marble's lower half, so it sits in his hoof
+    `<path d="M145,199 C152,194 168,194 175,199 C177,209 169,216 160,216 C151,216 143,209 145,199 Z" fill="#93b6ea" stroke="#7a4e32" stroke-width="4.5" stroke-linejoin="round"/>` +
+    `<path d="M147.5,207 C153,211 167,211 172.5,207 C170,212.5 165,214 160,214 C155,214 150,212.5 147.5,207 Z" fill="#5d4a3a"/>`;
+  let s = BLUEBERRY.svg("bplus_final", "idle", { mood: "happy" });
+  s = s.replace(/<\/svg>\s*$/, marble + "</svg>");
+  document.getElementById("bb").innerHTML = s;
+  document.title = "ready";
+})();
+</script>
+</body></html>
