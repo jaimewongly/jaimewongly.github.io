@@ -376,6 +376,10 @@ body.board-open { overflow: hidden; }
 .bn.bn-pal img { flex: none; width: 34%; max-width: 120px; aspect-ratio: 157 / 220; object-fit: contain; border: 0; border-radius: 0; background: none; }
 .bn.bn-upd img { width: 32%; max-width: 116px; aspect-ratio: 1; object-fit: cover; border: 2.5px solid var(--ink); border-radius: 8px; background: #fff; }   /* a big update: the game's cover */
 .bn-pal b { margin-top: 0; font-size: 16px; color: #d95a46; }
+.bn.bn-upd.bn-sm { padding: 9px 10px 8px; }
+.bn.bn-upd.bn-sm img { width: 22%; max-width: 76px; }   /* a short news paper: a smaller picture */
+.bn-sm b { font-size: 14.5px; }
+.bn-sm .bn-go { margin-top: 7px; }
 .bn-pal small, .nb-cork.small .bn-pal small { margin-top: 4px; font-size: 12.5px; line-height: 1.3; color: var(--ink); }
 .bn-go { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
 .bn-go a { min-height: 36px; padding: 0 11px; display: inline-flex; align-items: center; border: 2.5px solid var(--ink); border-radius: 999px; background: #ffe08a; box-shadow: 0 2px 0 var(--ink);

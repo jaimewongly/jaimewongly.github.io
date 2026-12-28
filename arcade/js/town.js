@@ -605,6 +605,43 @@
     return NEW_PALS.filter((p) => !seen.includes(p.id) && now <= p.until);
   }
   function palsSeen() { put("arcade.pals", NEW_PALS.map((p) => p.id)); }
+  // News papers (Jaime, 2026-12-28): a proper paper for big news, on the friends' rules (never on a first visit, until
+  // its last day, seen once the board is closed; arcade.news: the ids seen). They go first, before friends and updates.
+  // A paper with game: is that game's announcement, so the auto "New games!" tile for it stays off the board (and off
+  // its re-read page); a player who has already opened that game doesn't get it. small: a short paper with a smaller
+  // picture. A link's third item is the game it opens (it then counts as opened). Test: ?board=demo&news=1.
+  const NEW_NEWS = [
+    { id: "marble-run", game: "marble-run", date: "2026-12-28", until: "2027-02-04", img: "img/marble-run.jpg",
+      head: "Marble Run is here!", note: "Three rooms to play in: the Workshop, the Clock Tower and the Saloon. Set ramps, springs, fans and seesaws to ring every bell, and fill your marble jar.",
+      links: [["Play Marble Run", "/marble-run/", "marble-run"]] },
+    { id: "monsters-glow", date: "2026-12-28", until: "2027-02-04", img: "img/galaxies.jpg",
+      head: "The monsters got a glow-up!", note: "Many Monsters has grinning ember imps now, and the monster under the bed finds lost treasures from the other games.",
+      links: [["Play Many Monsters", "/galaxies/", "galaxies"]] },
+    { id: "favs-10", small: true, date: "2026-12-28", until: "2027-02-04", img: "img/dress-up.jpg",
+      head: "Up to 10 favourites", note: "Pick up to ten favourite friends in the Dress-Up Closet, and they take turns around town.",
+      links: [["Pick favourites", "/dress-up/"]] },
+    { id: "rally-list", small: true, date: "2026-12-28", until: "2027-02-04", img: "img/racer.jpg",
+      head: "Toot Toot Rally is on the games list", note: "Find it in the games list now, and at the Speedway as always.",
+      links: [["Play Toot Toot Rally", "/racer/", "racer"]] },
+  ];
+  const newsGame = (n) => (n.game ? BY.get(n.game) : null);
+  function newsList() {
+    if (q.get("board") === "demo") return q.get("news") ? NEW_NEWS.slice() : [];
+    if (q.get("board") === "show") return NEW_NEWS.slice();
+    const back = raw("arcade.board") || raw("arcade.lastVisit") || raw("arcade.towntip") || raw("arcade.townseen") || Object.keys(tapped).length;
+    if (!back) { newsSeen(); return []; }   // a first visit: nothing
+    const now = dayStr(new Date()), seen = newsSeenIds();
+    return NEW_NEWS.filter((n) => { const g = newsGame(n); return !seen.includes(n.id) && now <= n.until && !(g && played(g)); });
+  }
+  function newsSeenIds() { let seen = []; try { const v = json("arcade.news"); if (Array.isArray(v)) seen = v; } catch (e) { /* none */ } return seen; }
+  function newsSeen() { put("arcade.news", NEW_NEWS.map((n) => n.id)); }
+  // the games whose own paper covers them: off the auto tiles while that paper is up or has been seen
+  function newsCovers(showing) {
+    const now = dayStr(new Date()), seen = newsSeenIds();
+    return NEW_NEWS.filter((n) => n.game && (showing.includes(n) || seen.includes(n.id) || now <= n.until)).map((n) => n.game);
+  }
+  const newsPaper = (n, k) => `<div class="bn bn-pal bn-upd bn-news${n.small ? " bn-sm" : ""}" style="--tilt:${k % 2 ? 1.5 : -1.5}deg;--paper:${n.small ? "#dff1fb" : "#fff1c4"};--pin:${n.small ? "#8fd0f2" : "#f0745c"};--k:${k}"><i class="pin"></i><img src="${n.img}" alt="" width="480" height="480" decoding="async">
+      <div><b>${esc(n.head)}</b><small>${esc(n.note)}</small><span class="bn-go">${n.links.map(([t, u, gid]) => `<a href="${u}" data-news="${n.id}"${gid ? ` data-ngame="${gid}"` : ""}>${esc(t)}</a>`).join("")}</span></div></div>`;
   // "New in town: 9 new worlds in Teeny Golf!" (Jaime, 2026-12-25): a big update to a game this player already knows
   // (games.js ARCADE_UPDATED) pins one paper, on the friends' rules: never on a first visit, only to someone whose save
   // shows they haven't tried the new part, until its last day, and once the board is closed it is seen
@@ -628,7 +665,7 @@
   const palPaper = (p, k) => `<div class="bn bn-pal" style="--tilt:${k % 2 ? 1.5 : -1.5}deg;--paper:#fffaf3;--pin:#ffd166;--k:${k}"><i class="pin"></i><img src="${p.img}" alt="" width="157" height="220" decoding="async">
       <div><b>Say hello to ${esc(p.name)}!</b><small>${esc(p.hello)}</small><span class="bn-go">${p.links.map(([t, u]) => `<a href="${u}" data-pal="${p.id}">${esc(t)}</a>`).join("")}</span></div></div>`;
   function boardList() {
-    if (q.get("board") === "demo") return BASE.slice().sort((a, b) => (ADDED[b.id] > ADDED[a.id] ? 1 : ADDED[b.id] < ADDED[a.id] ? -1 : 0)).slice(0, +(q.get("n") || (q.get("upd") ? 0 : 4)));   // ?board=demo&upd=1: the update's page alone
+    if (q.get("board") === "demo") return BASE.slice().sort((a, b) => (ADDED[b.id] > ADDED[a.id] ? 1 : ADDED[b.id] < ADDED[a.id] ? -1 : 0)).slice(0, +(q.get("n") || (q.get("upd") || q.get("news") ? 0 : 4)));   // ?board=demo&upd=1: the update's page alone
     const seen = raw("arcade.board"), last = raw("arcade.lastVisit");
     const back = seen || last || raw("arcade.towntip") || raw("arcade.townseen") || Object.keys(tapped).length;
     if (!back || !newest) { if (newest) boardDay(); return []; }   // a first visit: nothing
@@ -656,6 +693,7 @@
     const st = `--tilt:${TILT[k % TILT.length]}deg;--paper:${PAPER[k % PAPER.length]};--pin:${PIN[k % PIN.length]};--k:${k}`;
     if (n.more != null) return `<button type="button" class="bn bn-more" data-bpage="next" style="${st}"><i class="pin"></i><b>...and ${n.more} more new game${n.more === 1 ? "" : "s"}!</b>
       <svg viewBox="0 0 46 22" width="46" height="22" aria-hidden="true"><path d="M3 11 H35 M27 3 L37 11 L27 19" fill="none" stroke="#7a4e32" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><small>tap to turn the page</small></button>`;
+    if (n.news) return newsPaper(n.news, k);
     if (n.pal) return palPaper(n.pal, k);
     if (n.upd) return updPaper(n.upd, k);
     if (n.lots) return `<div class="bn bn-more bn-lots" style="${st}"><i class="pin"></i><b>and lots more!</b><small>Search the town to find them all</small></div>`;
@@ -663,8 +701,8 @@
     return `<a class="bn" href="${g.url}${g.q || ""}" data-bid="${g.id}" style="${st}" aria-label="Play ${esc(g.name)}, ${esc(where(g))}"><i class="pin"></i>${g.speedway ? `<span class="bn-art">${T.icon("speedway", pick.speedway, 150, 116)}</span>` : `<img src="${g.img}" alt="" width="480" height="480" decoding="async">`}<b>${esc(g.name)}</b><small>${esc(where(g))}</small></a>`;
   }
   function drawBoard() {
-    const pg = bPages[bAt], big = (bRe ? pg.length <= 4 : bPages.length === 1 && pg.length <= 4) || pg.every((n) => n.pal || n.upd), many = bPages.length > 1;
-    const pals = pg.filter((n) => n.pal).length, wide = pg.filter((n) => n.pal || n.upd).length;   // friends and updates: the long papers
+    const pg = bPages[bAt], big = (bRe ? pg.length <= 4 : bPages.length === 1 && pg.length <= 4) || pg.every((n) => n.pal || n.upd || n.news), many = bPages.length > 1;
+    const pals = pg.filter((n) => n.pal).length, wide = pg.filter((n) => n.pal || n.upd || n.news).length;   // friends, updates and news: the long papers
     board.querySelector(".nb-sign").classList.toggle("long", wide === pg.length);
     board.querySelector(".nb-foot").hidden = !many && wide === pg.length;   // the letter is about the games
     board.querySelector(".nb-sign b").textContent = !wide ? "New games!" : pals === pg.length ? (pals > 1 ? "New friends in town!" : "New friend in town!") : "New in town!";
@@ -678,7 +716,7 @@
     board.classList.remove("turn"); void board.offsetWidth; board.classList.add("turn");
   }
   function boardDay() { put("arcade.board", newest); put("arcade.boardIds", BASE.filter((g) => ADDED[g.id] === newest).map((g) => g.id)); }
-  function boardSeen() { if (newest) boardDay(); palsSeen(); updsSeen(); }
+  function boardSeen() { if (newest) boardDay(); palsSeen(); updsSeen(); newsSeen(); }
   function closeBoard() {
     if (!board) return;
     if (!bRe) boardSeen();   // re-reading never counts as seeing: a pop-up still to come still pops up
@@ -691,7 +729,8 @@
     bRe = null; bBack = null;
     if (re) { if (!re.length) return false; bPages = re.map((n) => n.pg); bRe = re.map((n) => n.date); bAt = 0; bBack = document.activeElement; }
     else {
-    const pals = palList().map((pal) => ({ pal })).concat(updList().map((upd) => ({ upd }))), list = boardList(); if (!list.length && !pals.length) return false;
+    const news = newsList(), cov = newsCovers(news), list = boardList().filter((g) => !cov.includes(g.id));
+    const pals = news.map((n) => ({ news: n })).concat(palList().map((pal) => ({ pal })), updList().map((upd) => ({ upd }))); if (!list.length && !pals.length) return false;
     bPages = !list.length ? [pals] : pals.length && list.length <= 2 ? [pals.concat(list.map((g) => ({ g })))] : boardPages(list).concat(pals.length ? [pals] : []); bAt = 0;
     }
     board = document.createElement("div");
@@ -712,6 +751,8 @@
       if (t.closest("[data-bclose]") || !t.closest(".nb")) { e.preventDefault(); buzz("light"); snd("boardClose"); closeBoard(); return; }
       const pgb = t.closest("[data-bpage]");
       if (pgb) { e.preventDefault(); buzz("light"); snd("page"); const n = bAt + (pgb.dataset.bpage === "prev" ? -1 : 1); if (n >= 0 && n < bPages.length) { bAt = n; drawBoard(); } return; }
+      const na = t.closest("a[data-news]");
+      if (na) { buzz("select"); snd("game"); if (na.dataset.ngame) { tapped[na.dataset.ngame] = Date.now(); put("arcade.played", tapped); } if (!bRe) boardSeen(); return; }   // on to the game
       if (t.closest("a[data-pal]")) { buzz("select"); snd("game"); if (!bRe) boardSeen(); return; }   // the link goes on
       const ua = t.closest("a[data-upd]");
       if (ua) { buzz("select"); snd("game"); tapped[ua.dataset.upd] = Date.now(); put("arcade.played", tapped); if (window.arcadeUpdateSeen) window.arcadeUpdateSeen(ua.dataset.upd); if (!bRe) boardSeen(); return; }   // on to the game
@@ -741,12 +782,16 @@
   function longDay(d) { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d || ""); return m ? `${+m[3]} ${MONTHS[+m[2] - 1]}` : ""; }
   function rereadNotes() {
     const notes = [];
+    const nDays = {};
+    NEW_NEWS.forEach((n) => (nDays[n.date] = nDays[n.date] || []).push({ news: n }));
+    Object.keys(nDays).forEach((d) => notes.push({ date: d, pg: nDays[d] }));
+    const cov = NEW_NEWS.filter((n) => n.game).map((n) => n.game);
     NEW_PALS.forEach((p) => notes.push({ date: p.date || "", pg: [{ pal: p }] }));
     Object.keys(UPD).forEach((id) => { const g = BY.get(id); if (g && !HIDDEN.includes(id)) notes.push({ date: UPD[id].date, pg: [{ upd: g }] }); });
     const days = {};
-    BASE.forEach((g) => { const d = ADDED[g.id]; if (d > BOARD_FROM) (days[d] = days[d] || []).push(g); });
+    BASE.forEach((g) => { const d = ADDED[g.id]; if (d > BOARD_FROM && !cov.includes(g.id)) (days[d] = days[d] || []).push(g); });
     Object.keys(days).forEach((d) => boardPages(days[d]).forEach((pg) => notes.push({ date: d, pg })));
-    notes.sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : 0));   // a stable sort: on one day, the friend, then the update, then the games
+    notes.sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : 0));   // a stable sort: on one day, the news, the friend, then the update, then the games
     return notes.slice(0, 6);
   }
   window.townReread = () => { buzz("select"); snd("board"); return openBoard(rereadNotes()); };

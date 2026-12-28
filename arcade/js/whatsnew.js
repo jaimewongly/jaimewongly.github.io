@@ -3,6 +3,25 @@
  * { t: "sentence", app: true } for something only the App Store app has, which the website never shows.
  * Plain, warm words for players: no code words, no real people's names. A new update is one more line at the top. */
 window.ARCADE_WHATSNEW = [
+  { date: "2026-12-28", items: [
+    "A new game at the Cozy Cottage: Marble Run! Set ramps, springs, fans and seesaws, press Go, and watch one marble ring every bell. Three rooms: the Workshop, the Clock Tower and the Saloon, and a marble jar to fill.",
+    "Many Monsters got a glow-up: the monsters are grinning ember imps now, and the monster under the bed finds lost treasures from the other games.",
+    "Toot Toot Rally is on the games list now, as well as at the Speedway.",
+    "Pick up to 10 favourite friends in the Dress-Up Closet (it was 5), and they take turns around town.",
+    "31 new Pixel Pals puzzles, in three new sets of smaller pictures.",
+    "Wobble Rock has a third chapter, Tricky stones: 8 harder levels and 9 new stones.",
+    "A yellow New levels! tag shows on a game you've played when it gets new levels, until you open it again.",
+  ] },
+  { date: "2026-12-27", items: [
+    "Two new games in the Book Nook: Trail Ride, a word ladder up a Western cliff, and Hive Five, a guess-the-word game with a little bee.",
+    "Blueberry the pony moved into town! He carries you up the cliff in Trail Ride, and now he stands up tall with everyone.",
+    "A new game at the Windmill Garden: Hoodoo Digs! Dig dinosaur bones, fossils and lost treasures out of the badlands rock and brush them clean.",
+    "The museum has a Dinosaur Hall for your Hoodoo Digs finds. Tap a finished skeleton and it does its happy dance.",
+    "The museum aquarium is a tall dive now, from the sunlit reef down to the deep, and the Bug Zoo lives in a giant tree.",
+    "More word puzzles: 15 new Comfy Clues (30 in all), 10 new Teacup Cryptics (30 in all) and 30 new Four's Company puzzles (63 in all).",
+    "The clock tower chimes on the hour while the town is showing, and its bell swings. Tap the tower to hear the chime.",
+    "The snowman has a little coal-dot smile everywhere he appears.",
+  ] },
   { date: "2026-12-25", items: [
     "A new game in the Windmill Garden: Mole Pop! Tap the moles before they duck, knock off their flowerpot hats, and leave Daisy be.",
     "Two new games in Rosie's tea shop: Spot of Tea, a spot-the-difference, and The Usual, Please, a cozy tea counter.",
