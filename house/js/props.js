@@ -1229,7 +1229,9 @@
     s += `<ellipse cx="-2.3" cy="-31.3" rx="0.78" ry="1" fill="${COAL}"/><ellipse cx="2.1" cy="-31.3" rx="0.78" ry="1" fill="${COAL}"/>` +
       `<ellipse cx="-4.2" cy="-27.5" rx="1.1" ry="0.68" fill="${CHEEK}"/><ellipse cx="4.2" cy="-27.5" rx="1.1" ry="0.68" fill="${CHEEK}"/>` +
       `<path d="M-0.4,-30.4 C1.6,-30.2 4.2,-29.9 6.6,-29.5 C4.2,-29.1 1.6,-28.8 -0.4,-28.6 C-0.9,-29.2 -0.9,-29.8 -0.4,-30.4Z" fill="${CARROT[0]}" ${k.ol(w * 0.5)}/>` +
-      `<path d="M1.7,-30.1 l.15,.75 M3.5,-29.8 l.12,.5" ${k.ink(CARROT[1], .35)}/>`;
+      `<path d="M1.7,-30.1 l.15,.75 M3.5,-29.8 l.12,.5" ${k.ink(CARROT[1], .35)}/>` +
+      // a coal-dot smile under the carrot (Jaime's track review, 2026-12-27: he had no mouth)
+      [[-2.5, -27.0], [-1.3, -26.45], [0.05, -26.25], [1.4, -26.45], [2.6, -27.0]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".42" fill="${COAL}"/>`).join("");
     // the scarf round his neck, its tail hanging down his front with a little fringe
     s += `<path d="M2,-24.8 L5.4,-17.8 L2.9,-16.9 L0.3,-24Z" fill="${sc}" ${k.ol(w * 0.7)}/>` +
       `<path d="M1.4,-21.5 l1.6,-.6" ${k.ink(sd, .45)}/><path d="M3.1,-17 l-.2,1.1 M4.2,-17.4 l0,1.1 M5.2,-17.8 l.15,1" ${k.ink(sd, .5)}/>` +
