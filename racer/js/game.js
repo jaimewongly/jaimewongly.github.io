@@ -219,6 +219,7 @@
   WORLD_BAKE.hamster = "HIDEAWAY";   // [hamster] Hamster Hideaway's pictures (js/scenery-hamster.js)
   if (window.BADLANDS) WORLD_BAKE.hoodoo = "BADLANDS";   // HOODOO: its world bakes only while it is raced
   if (window.BREAKFAST) { THEMES.pancake = window.BREAKFAST; WORLD_BAKE.pancake = "BREAKFAST"; }   // PANCAKE: Pancake Peaks (js/scenery-pancake.js), cup 7
+  if (window.SPLASH) { WORLD_BAKE.splash = "SPLASH"; THEMES.splash = window.SPLASH; }   // SPLASH: Splash Slide Park (js/scenery-splash.js), bakes only while raced
   let baked = false, vividOn = false, loadedTheme = null, themeKeys = null;
   const VIVID = new WeakSet();
   function markVivid(v) { (Array.isArray(v) ? v : [v]).forEach((c) => { if (c && typeof c === "object") VIVID.add(c); }); }
