@@ -261,42 +261,89 @@
     if (o.crack) s += line(`M${r1(pts[5][0] + rx * .05)},${r1(pts[5][1] + ry * .1)} l${r1(rx * .22)},${r1(ry * .3)} l${r1(-rx * .08)},${r1(ry * .25)} l${r1(rx * .2)},${r1(ry * .22)}`, o.line || INK, 1.3);
     return s + `<path d="${poly(pts)}" fill="none" stroke="${o.line || INK}" stroke-width="${o.lw || 2.2}" stroke-linejoin="round"/>`;
   }
-  // the shady wood behind the tree: far trunks with bark, hanging leaves, a back hedge of ferns and bushes, light dapples.
-  // Everything here is quiet (pale, no outline) so the beetles and the tree stay in front.
+  // the wood behind the tree (round 3): three layers of trees stepping back into the shade. The farthest are pale and
+  // blue-green with no outline; each nearer layer is a step deeper green with a clearer (tinted) outline. Bark marks and
+  // leaf marks are flat patterns; hanging vines, a back row of bushes and ferns, a mossy stump, a far mushroom ring and
+  // flat light dapples. All of it stays softer than the big trunk and the beetles (no INK outlines back here).
+  const WOOD = [
+    // far ............................................................................. near
+    { f: "#bcd7cd", d: "#aecbc1", leaf: "#b2d0c4", mark: "#a4c3b7", bark: "#a8c6bb", o: null, lw: 0 },
+    { f: "#a3c6ad", d: "#93ba9f", leaf: "#9fc3a8", mark: "#87b195", bark: "#7ca78a", o: "#86ad92", lw: 1.4 },
+    { f: "#89b48c", d: "#79a87e", leaf: "#8ab389", mark: "#6c9c71", bark: "#5f8e65", o: "#638f68", lw: 2 },
+  ];
   function backWood() {
-    const FAR = "#bad8ac", FARL = "#accb9d", MID = "#b2d1a3", MIDL = "#9fc28f", HANG = "#a6c995";
-    let s = `<rect x="0" y="720" width="${W}" height="1080" fill="#c6dfba"/>`;
-    // the farthest trunks, thin and pale, each with a few bark lines
-    [[86, 12], [120, 9], [276, 12], [306, 8], [334, 10]].forEach(([x, w], k) => {
-      s += path(`M${x - w / 2},900 C${x - w / 2 - 2},1300 ${x - w / 2 - 4},1600 ${x - w / 2 - 5},1790 H${x + w / 2 + 5} C${x + w / 2 + 4},1600 ${x + w / 2 + 2},1300 ${x + w / 2},900Z`, FAR);
-      const r = rnd(300 + k); for (let y = 960 + r() * 60; y < 1740; y += 50 + r() * 60) s += line(`M${r1(x - w * .2 + r() * w * .3)},${r1(y)} q1.5,${r1(12 + r() * 10)} 0,${r1(24 + r() * 16)}`, FARL, 1.4); });
-    // the far crowns hanging down under the big tree's leaves, and leaf sprays on thin twigs
-    [[0, 952, 34], [44, 968, 26], [92, 960, 30], [300, 962, 30], [346, 970, 28], [390, 954, 34], [70, 990, 20], [324, 996, 20]].forEach(([x, y, rr]) => { s += circ(x, y, rr, "#b9d7aa"); });
-    { const r = rnd(310); [[30, 1000, 1110], [106, 996, 1090], [292, 1000, 1120], [360, 1004, 1080], [66, 1010, 1180], [326, 1016, 1200]].forEach(([x, y0, y1]) => {
-      s += line(`M${x},${y0} q6,${(y1 - y0) / 2} 2,${y1 - y0}`, HANG, 1.6);
-      for (let y = y0 + 14; y < y1; y += 14 + r() * 8) { s += leafSil(x + 2, y, 11 + r() * 5, (r() > .5 ? 1 : -1) * (1.9 + r() * .6), HANG); } }); }
-    { const r = rnd(315); [[86, 1180], [120, 1420], [276, 1300], [306, 1560], [334, 1120], [86, 1600], [334, 1680], [276, 1080]].forEach(([x, y], k) => { const dir = k % 2 ? 1 : -1;
-      s += line(`M${x},${y} q${dir * 10},-6 ${dir * 22},-14`, FARL, 2);
-      for (let i = 0; i < 6; i++) { const t = (i + 1) / 6; s += leafSil(x + dir * 22 * t, y - 14 * t + (i % 2 ? 2 : -2), 9 + r() * 4, dir * (.6 + r() * 1.4) + (i % 2 ? .5 : -.5), i % 2 ? "#b0cfa1" : "#a9ca99"); } }); }
-    // leafy masses at middle distance: soft clumps with leaf edges, on the far trees and rising behind the hedge
-    { const r = rnd(318); [[24, 1290, 1], [110, 1530, .8], [70, 1420, .9], [16, 1520, .8], [100, 1180, .6], [40, 1110, .7], [300, 1380, .9], [370, 1580, 1], [60, 1660, 1.1], [330, 1650, 1.2], [250, 1600, .7], [130, 1240, .7]].forEach(([x, y, k]) => {
-      const cs = []; for (let i = 0; i < 5; i++) cs.push([x + (r() - .5) * 40 * k, y + (r() - .5) * 22 * k, (11 + r() * 8) * k]);
-      cs.forEach(([a, b, rr]) => { s += circ(a, b, rr, "#b5d4a6"); });
-      cs.forEach(([a, b, rr]) => { for (let i = 0; i < 4; i++) { const t = r() * 6.283; s += leafSil(a + Math.cos(t) * rr * .9, b + Math.sin(t) * rr * .9, 8 + r() * 4, t + 1.57, "#b5d4a6"); }
-        s += leafSil(a - rr * .2, b + rr * .2, 8, r() * 6.28, "#a8c998") + leafSil(a + rr * .3, b - rr * .1, 7, r() * 6.28, "#c1dcb3"); }); }); }
-    // the nearer pale trees (one each side, as before), now with bark lines and a leafy tuft at each branch end
-    s += path("M14,800 C20,1100 6,1400 2,1800 H58 C50,1400 44,1100 44,800Z", MID) + path("M40,1180 C70,1150 90,1120 104,1080 L112,1086 C100,1130 80,1166 44,1200Z", MID);
-    s += path("M344,800 C348,1100 356,1400 352,1800 H384 C380,1400 372,1100 368,800Z", MID) + path("M350,1300 C320,1280 300,1250 290,1214 L282,1220 C290,1262 314,1296 350,1320Z", MID);
-    { const r = rnd(320); [[16, 52, 0], [348, 378, 1]].forEach(([a, b]) => { for (let y = 1040; y < 1760; y += 26 + r() * 34) { const x = a + 6 + r() * (b - a - 14); s += line(`M${r1(x)},${r1(y)} q${r1(-1 + r() * 2)},${r1(9 + r() * 8)} ${r1(-.5 + r())},${r1(18 + r() * 14)}`, MIDL, 1.6); }
-      for (let i = 0; i < 3; i++) { const x = a + 6 + r() * (b - a - 12), y = 1100 + r() * 600; s += ell(x, y, 3.2, 4.6, MIDL) + ell(x, y, 1.4, 2.2, MID); } }); }
-    [[104, 1076], [286, 1212]].forEach(([x, y]) => { s += ell(x, y, 22, 14, "#bdd9ae"); for (let i = 0; i < 7; i++) s += leafSil(x + Math.cos(i * .9) * 14, y + Math.sin(i * .9) * 8, 13, i * .9 + 1.57, i % 2 ? MIDL : HANG); });
-    // flat light dapples on the far trees and the air
-    { const r = rnd(330); for (let i = 0, n = 0; i < 60 && n < 12; i++) { const tr = [[30, 18], [366, 12], [86, 4], [276, 4], [334, 3]][i % 5], x = tr[0] + (r() - .5) * tr[1] * 2, y = 1040 + r() * 680; n++;
-      const h = 10 + r() * 14; s += ell(x, y, 1.8 + r() * 1.2, h, "#cfe6c3") + ell(x + 3.6, y + h * .5, 1.3, h * .55, "#cfe6c3") + ell(x - 3, y - h * .4, 1.1, h * .4, "#cfe6c3"); } }
-    // the back hedge, with far ferns and bush tops along it
-    s += path("M-10,1800 V1730 C20,1700 50,1712 70,1730 C90,1700 130,1706 140,1740 L260,1740 C270,1706 310,1700 330,1726 C350,1704 380,1708 400,1730 V1800Z", "#a9cb98");
-    [[8, 1712, 14], [40, 1702, 16], [104, 1708, 15], [130, 1720, 11], [272, 1714, 13], [302, 1702, 16], [342, 1708, 14], [384, 1712, 15]].forEach(([x, y, rr]) => { s += circ(x, y + 12, rr, "#a2c590") + leafSil(x - 4, y + 10, 9, -.6, "#94ba82") + leafSil(x + 5, y + 14, 8, .7, "#94ba82"); });
-    [[24, 1760, 46, -.3], [70, 1756, 40, .25], [46, 1764, 56, .05], [96, 1762, 30, -.35], [118, 1762, 34, -.15], [282, 1760, 38, .2], [326, 1758, 44, -.25], [372, 1762, 40, .3]].forEach(([x, y, l, a]) => { s += silFern(x, y, l, a, "#98bf86"); });
+    const AIR = "#d6e9de", DAPPLE = "#e0edc6";
+    // patterns: bark ticks and leaf marks for each layer (one tile each, so the node count stays small)
+    let pd = "";
+    WOOD.forEach((L, k) => { const r = rnd(400 + k); let bk = "", lf = "";
+      for (let i = 0; i < (k ? 9 : 5); i++) { const x = r() * 40, y = r() * 90, l = 4 + r() * 14; bk += `M${r1(x)},${r1(y)} q${r1(1 + r() * 2)},${r1(l / 2)} 0,${r1(l)} `; }
+      for (let i = 0; i < 3; i++) { const x = r() * 40, y = r() * 90; bk += `M${r1(x - 3)},${r1(y)} q3,2.4 6,0 `; }
+      for (let i = 0; i < 7; i++) lf += leafSil(r() * 60, r() * 54, 7 + r() * 4 + k, r() * 6.28, L.mark, .4);
+      pd += `<pattern id="btpWB${k}" width="40" height="90" patternUnits="userSpaceOnUse"><path d="${bk}" fill="none" stroke="${L.bark}" stroke-width="${1.3 + k * .4}" stroke-linecap="round"/></pattern>`
+        + `<pattern id="btpWL${k}" width="60" height="54" patternUnits="userSpaceOnUse">${lf}</pattern>`; });
+    // a light dapple: three flat pale blobs
+    pd += `<g id="btWDap">${ell(0, 0, 7, 3.2, DAPPLE)}${ell(9, 4, 4, 2, DAPPLE)}${ell(-6, 6, 3, 1.6, DAPPLE)}</g>`;
+    let s = `<defs>${pd}</defs><rect x="0" y="720" width="${W}" height="1080" fill="${AIR}"/>`;
+    // a tree trunk: x its middle at the top, w its width, lean how far its foot sits from there; br: branches [y, x2, y2]
+    const tree = (k, x, w, lean, y0, y1, br = []) => { const L = WOOD[k], st = L.o ? ` stroke="${L.o}" stroke-width="${L.lw}" stroke-linejoin="round"` : "";
+      const a = x - w / 2, b = x + w / 2, fa = a + lean - w * .18, fb = b + lean + w * .18;
+      let d = `M${r1(a)},${y0} C${r1(a + lean * .2)},${r1(y0 + (y1 - y0) * .4)} ${r1(a + lean * .8)},${r1(y0 + (y1 - y0) * .7)} ${r1(fa)},${y1} H${r1(fb)} C${r1(b + lean * .8)},${r1(y0 + (y1 - y0) * .7)} ${r1(b + lean * .2)},${r1(y0 + (y1 - y0) * .4)} ${r1(b)},${y0}Z`;
+      let t = "";
+      br.forEach(([by, x2, y2]) => { const t0 = (by - y0) / (y1 - y0), cx = x + lean * t0 * t0, dir = Math.sign(x2 - cx), bw = Math.max(3, w * .28);
+        t += `<path d="M${r1(cx)},${r1(by - bw)} Q${r1((cx + x2) / 2)},${r1((by + y2) / 2 - bw * 1.6)} ${r1(x2)},${r1(y2)} Q${r1((cx + x2) / 2 + dir * 2)},${r1((by + y2) / 2 + bw * .4)} ${r1(cx)},${r1(by + bw)}Z" fill="${L.f}"${st}/>`; });
+      return t + `<path d="${d}" fill="${L.f}"${st}/><path d="${d}" fill="url(#btpWB${k})"/>` + (k ? `<path d="M${r1(b - w * .3)},${y0} C${r1(b - w * .3 + lean * .2)},${r1(y0 + (y1 - y0) * .4)} ${r1(b - w * .3 + lean * .8)},${r1(y0 + (y1 - y0) * .7)} ${r1(fb - w * .4)},${y1} H${r1(fb)} C${r1(b + lean * .8)},${r1(y0 + (y1 - y0) * .7)} ${r1(b + lean * .2)},${r1(y0 + (y1 - y0) * .4)} ${r1(b)},${y0}Z" fill="${L.d}" opacity=".55"/>` : ""); };
+    // a leaf mass: circles under one (tinted) outline, leaf marks inside, a few leaves breaking the edge
+    const mass = (k, cs, seed) => { const L = WOOD[k], r = rnd(seed);
+      let t = L.o ? cs.map(([x, y, rr]) => circ(x, y, rr + L.lw, L.o)).join("") : "";
+      t += cs.map(([x, y, rr]) => circ(x, y, rr, L.leaf)).join("");
+      cs.forEach(([x, y, rr]) => { for (let i = 0; i < 3; i++) { const a = r() * 6.283; t += leafSil(x + Math.cos(a) * rr * .8, y + Math.sin(a) * rr * .8, 8 + k * 2 + r() * 4, a + 1.57, L.leaf); } });
+      t += cs.map(([x, y, rr]) => circ(x, y, rr * .86, `url(#btpWL${k})`)).join("");
+      if (k) cs.forEach(([x, y, rr]) => { t += ell(x - rr * .1, y + rr * .45, rr * .62, rr * .26, L.d); });
+      return t; };
+    // a hanging vine: a wavy stem with pairs of leaves, nearest-layer colours
+    const vine = (k, x, y0, y1, seed) => { const L = WOOD[k], r = rnd(seed); let t = line(`M${x},${y0} q7,${r1((y1 - y0) * .3)} 1,${r1((y1 - y0) * .6)} t2,${r1((y1 - y0) * .4)}`, L.o || L.d, 1.6 + k * .3);
+      for (let y = y0 + 12; y < y1 - 4; y += 13 + r() * 9) { const side = r() > .5 ? 1 : -1, xx = x + Math.sin((y - y0) / 26) * 3; t += leafSil(xx, y, 9 + r() * 4 + k, side * (2 + r() * .5), k === 2 ? L.leaf : L.mark); }
+      return t; };
+
+    // ---- layer 1, the farthest: thin pale trees and soft crowns
+    [[12, 10, -3], [60, 7, 4], [128, 9, 2], [262, 8, 3], [314, 13, -4], [382, 9, -2]].forEach(([x, w, l]) => { s += tree(0, x, w, l, 900, 1730); });
+    s += mass(0, [[0, 980, 40], [50, 996, 32], [104, 984, 36], [290, 988, 38], [340, 1000, 30], [392, 978, 40]], 410);
+    [[[12, 1330, 18], [30, 1322, 13]], [[128, 1420, 15], [114, 1430, 11]], [[262, 1360, 15], [278, 1352, 13]], [[382, 1250, 16], [366, 1262, 12]], [[60, 1560, 15], [76, 1552, 11]], [[314, 1580, 16], [330, 1570, 12]]]
+      .forEach((cs, i) => { s += mass(0, cs, 420 + i); });
+    s += vine(0, 76, 1004, 1130, 430) + vine(0, 316, 1010, 1100, 431);
+    { const r = rnd(435); [12, 128, 314, 382, 60, 262].forEach((x, i) => { s += `<use href="#btWDap" transform="translate(${r1(x + (r() - .5) * 4)} ${r1(1120 + i * 90 + r() * 60)}) scale(.55)"/>`; }); }
+
+    // ---- layer 2, the middle trees: deeper, thinly outlined, with branches, crowns and vines
+    s += tree(1, 34, 20, 6, 900, 1740, [[1330, 112, 1262], [1150, 0, 1110]]) + tree(1, 362, 22, -5, 900, 1740, [[1230, 280, 1170], [1520, 392, 1488]]);
+    s += mass(1, [[-4, 1010, 30], [30, 1024, 24], [68, 1012, 22]], 440) + mass(1, [[330, 1016, 24], [366, 1028, 28], [396, 1010, 26]], 441);
+    s += mass(1, [[108, 1250, 18], [126, 1262, 13], [92, 1262, 12]], 442) + mass(1, [[278, 1160, 17], [262, 1172, 12], [294, 1174, 12]], 443);
+    s += vine(1, 18, 1030, 1220, 444) + vine(1, 112, 1268, 1360, 445) + vine(1, 378, 1040, 1250, 446) + vine(1, 270, 1180, 1290, 447);
+    { const r = rnd(448); [[30, 1300], [38, 1460], [356, 1340], [366, 1620], [32, 1640]].forEach(([x, y]) => { s += `<use href="#btWDap" transform="translate(${r1(x + (r() - .5) * 6)} ${y}) scale(.8)"/>`; }); }
+
+    // ---- layer 3, the nearest back trees: deeper again, a clearer outline, big leafy crowns low on the sides
+    s += tree(2, 66, 26, -8, 1250, 1750, [[1470, 8, 1424]]) + tree(2, 300, 30, 8, 1280, 1750, [[1380, 388, 1340]]);
+    s += mass(2, [[52, 1262, 24], [80, 1254, 20], [100, 1270, 14], [64, 1284, 16]], 450);
+    s += mass(2, [[282, 1270, 24], [312, 1262, 26], [338, 1280, 18], [298, 1292, 16]], 451);
+    s += mass(2, [[2, 1416, 18], [22, 1410, 14]], 452) + mass(2, [[388, 1334, 20], [370, 1326, 14]], 453);
+    s += vine(2, 38, 1280, 1400, 454) + vine(2, 100, 1280, 1360, 455) + vine(2, 326, 1286, 1420, 456) + vine(2, 24, 1420, 1520, 457);
+    [[62, 1340], [70, 1560], [304, 1450], [296, 1640], [110, 1690]].forEach(([x, y]) => { s += `<use href="#btWDap" transform="translate(${x} ${y})"/>`; });
+
+    // ---- the back of the floor: a far bush row, a mossy stump, the mushroom ring, then nearer bushes and ferns
+    const F = WOOD[1], N = WOOD[2];
+    s += path("M-10,1800 V1716 C20,1690 60,1700 80,1712 C110,1692 150,1700 170,1716 L230,1716 C250,1696 290,1694 310,1710 C340,1690 380,1696 400,1712 V1800Z", F.leaf) + `<path d="M-10,1800 V1716 C20,1690 60,1700 80,1712 C110,1692 150,1700 170,1716 L230,1716 C250,1696 290,1694 310,1710 C340,1690 380,1696 400,1712 V1800Z" fill="url(#btpWL1)"/>`;
+    // the mossy stump (left, behind the bushes)
+    s += path("M92,1760 L95,1722 C96,1716 100,1714 106,1716 L112,1712 L118,1718 C124,1716 128,1718 128,1724 L131,1760Z", N.f, 0).replace("/>", ` stroke="${N.o}" stroke-width="2" stroke-linejoin="round"/>`);
+    s += ell(111.5, 1719, 16, 5, "#c6d9b4").replace("/>", ` stroke="${N.o}" stroke-width="1.6"/>`) + ell(111.5, 1719, 9, 2.6, "none").replace('fill="none"', `fill="none" stroke="#a9c294" stroke-width="1.2"`);
+    s += path("M95,1730 C102,1724 110,1732 118,1726 C122,1724 126,1728 128,1730 L129,1742 C120,1738 108,1744 95,1740Z", "#9cc08a");
+    s += line("M104,1746 q1,6 0,12 M120,1744 q1.5,7 0,14", N.mark, 1.6);
+    // the far mushroom ring (right): small, soft-coloured caps in a little arc
+    [[262, 1748, .7], [276, 1742, .8], [292, 1740, .9], [308, 1743, .8], [322, 1749, .7]].forEach(([x, y, k]) => {
+      s += path(`M${x - 2 * k},${y} L${x - 1.6 * k},${y - 8 * k} H${x + 1.6 * k} L${x + 2 * k},${y}Z`, "#e4dccb") + path(`M${x - 8 * k},${y - 7 * k} C${x - 7 * k},${y - 15 * k} ${x + 7 * k},${y - 15 * k} ${x + 8 * k},${y - 7 * k}Z`, "#d9a99a").replace("/>", ` stroke="${N.o}" stroke-width="1.3" stroke-linejoin="round"/>`)
+        + circ(x - 2.5 * k, y - 10 * k, 1.3 * k, "#efe3d6") + circ(x + 3 * k, y - 9.2 * k, 1 * k, "#efe3d6"); });
+    // nearer bushes along the back, outlined in the near tint, with leaf marks
+    s += mass(2, [[66, 1742, 16], [90, 1752, 12], [44, 1750, 12]], 460) + mass(2, [[146, 1748, 13], [130, 1756, 10]], 461) + mass(2, [[252, 1752, 12], [236, 1758, 9]], 462) + mass(2, [[338, 1746, 15], [316, 1756, 11]], 463);
+    [[24, 1766, 46, -.3], [112, 1766, 36, .2], [76, 1768, 30, -.1], [268, 1768, 30, .25], [356, 1764, 42, -.25], [300, 1770, 26, .1]].forEach(([x, y, l, a], i) => { s += silFern(x, y, l, a, i % 2 ? N.mark : "#76a876"); });
+    [[60, 1738], [246, 1744], [340, 1732]].forEach(([x, y]) => { s += `<use href="#btWDap" transform="translate(${x} ${y}) scale(.7)"/>`; });
     return s;
   }
   // a knot in the bark: a lens of darker wood with a ring, the grain bending round it
