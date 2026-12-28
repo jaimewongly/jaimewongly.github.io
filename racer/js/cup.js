@@ -223,8 +223,33 @@ window.CUP = (() => {
       star5(60, 129.6, 3.4, "#ffd45e", "tb-twinkle") + gemD(34, 138, 4, "#7f8cf0") + gemD(86, 138, 4, "#ff9fd0") + snowflake(25, 138.2, 3.4, "#eaf8ff") + snowflake(95, 138.2, 3.4, "#eaf8ff"),
   };
 
+  // the Hometown Cup: a little cottage with a smoking chimney on the lid, a red heart over the green in the medallion,
+  // rooftops along the bowl, a golden key on each handle, a seed, an ammonite and a tiny house on the plinth, and the
+  // warm glow of lit windows behind on the podium (around the town, the hamster tubes, the badlands and your own room)
+  const HOMETOWN = {
+    gems: ["#ff6b5e", "#ffb21a", "#45b85a"],
+    back: () => `<circle cx="60" cy="60" r="66" fill="#fff0c8" opacity=".5"/>` + Array.from({ length: 12 }, (_, k) => { const a = k * Math.PI / 6 + 0.26, x = (60 + Math.cos(a) * 62).toFixed(1), y = (60 + Math.sin(a) * 62).toFixed(1);
+      return `<rect class="tb-blink" style="animation-delay:${(k % 3) * 0.4}s" x="${(+x - 4.5).toFixed(1)}" y="${(+y - 5).toFixed(1)}" width="9" height="10" rx="1.6" fill="${k % 2 ? "#ffe08a" : "#ffc06a"}" stroke="${O}" stroke-width="1.4"/><path d="M${x} ${(+y - 5).toFixed(1)}V${(+y + 5).toFixed(1)}M${(+x - 4.5).toFixed(1)} ${y}H${(+x + 4.5).toFixed(1)}" stroke="${O}" stroke-width="1"/>`; }).join(""),
+    crest: (c) => `<path d="M64.5 6V-1H68.5V6Z" fill="#c9675d" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>` +
+      `<circle class="tb-twinkle" cx="68" cy="-5" r="2.2" fill="#fffaf3" stroke="${O}" stroke-width="1"/>` +
+      `<path d="M51 21V11H69V21Z" fill="${c.lt}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>` +
+      `<path d="M48 12L60 1.5L72 12Z" fill="#ff6b5e" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>` +
+      `<path d="M57.6 21V16.2C57.6 14 62.4 14 62.4 16.2V21Z" fill="${O}"/><rect x="63.6" y="13.4" width="3.6" height="3.4" rx="0.6" fill="#ffe08a" stroke="${O}" stroke-width="1"/>`,
+    medal: () => `<circle cx="60" cy="61" r="12.6" fill="#cfeaff"/><path d="M47.6 68C52 65 56 66.5 60 66S68 64.5 72.4 68V74H47.6Z" fill="#8fdc6a"/>` +
+      `<path d="M60 66.5C54 62.4 52.6 59.2 53.4 56.8C54.4 54 58 54 60 56.8C62 54 65.6 54 66.6 56.8C67.4 59.2 66 62.4 60 66.5Z" fill="#ff6b5e" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>` +
+      `<circle cx="56.2" cy="57.6" r="1.1" fill="#fff" opacity=".85"/>`,
+    band: () => `<path d="M20 55V47H25L28 43.5L31 47H36V50L40 46L44 50V47H50L53.5 43L57 47H63L66 44L69 47H74V50L78 46L82 50V47H88L91.5 43.5L95 47H100V55Z" fill="#f6c58f" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>` +
+      [27, 46, 65, 84].map((x) => `<rect x="${x}" y="49.6" width="3" height="3" rx="0.6" fill="#ffe08a" stroke="${O}" stroke-width="0.9"/>`).join(""),
+    handle: (c) => `<g class="tb-swing" style="transform-origin:15px 70px"><path d="M15 70V74.6" stroke="${O}" stroke-width="1.4"/>` +
+      `<circle cx="15" cy="78" r="3.2" fill="none" stroke="${O}" stroke-width="3.4"/><circle cx="15" cy="78" r="3.2" fill="none" stroke="#ffd45e" stroke-width="1.6"/>` +
+      `<path d="M15 81.2V88.4M15 85.6H17.8M15 88H17.4" stroke="${O}" stroke-width="3" stroke-linecap="round"/><path d="M15 81.2V88.4M15 85.6H17.8M15 88H17.4" stroke="#ffd45e" stroke-width="1.3" stroke-linecap="round"/></g>`,
+    plinth: () => `<path d="M33 141.5C30 138.5 31 134.5 34.5 133.5C38 134.5 39 138.5 36 141.5Z" fill="#f6d9a0" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/><path d="M34.5 135.5V139.6" stroke="#b07a4a" stroke-width="1.1" stroke-linecap="round"/>` +
+      `<rect x="51" y="136.2" width="18" height="6.4" fill="#fffaf3" stroke="${O}" stroke-width="1.4"/><path d="M49 136.6L60 131.4L71 136.6Z" fill="#ff6b5e" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/><rect x="58.2" y="138.4" width="3.6" height="4.2" fill="${O}"/>` +
+      `<circle cx="85.5" cy="137.7" r="4.6" fill="#e9c27a" stroke="${O}" stroke-width="1.4"/><path d="M85.5 137.7m0 -2.6a2.6 2.6 0 1 1 -2.4 1.6a1.4 1.4 0 1 1 1.4 1" fill="none" stroke="${O}" stroke-width="1.1" stroke-linecap="round"/>`,
+  };
+
   // Every cup: id (saved trophies use it), name, n (a track joins with track.cup = n), bg (its card colour) and trophy.
-  // Cups 3 to 5 are planned ("Yummy and Cozy", "Treasure and Tides", "Magic Nights"): give each its own entry here with
+  // A new cup: give it its own entry here with
   // a trophy object like SUNNY's (only the parts that differ; see "each cup's own trophy" above) and point its tracks at n.
   const CUPS = [
     { id: "sunny", name: "Sunny Cup", n: 1, trophy: SUNNY },
@@ -233,6 +258,7 @@ window.CUP = (() => {
     { id: "yummy", name: "Yummy Cup", n: 3, bg: "#ffd9a8", trophy: YUMMY, full: true },
     { id: "tides", name: "Tides Cup", n: 4, bg: "#b4ece6", trophy: TIDES, full: true },
     { id: "magic", name: "Magic Nights", n: 5, bg: "#d4cdf6", trophy: MAGIC, full: true },   // Snowy Holiday Village, Giant Library, Twinkle City Rooftops, Starry Moon Run
+    { id: "home", name: "Hometown Cup", n: 6, bg: "#cdeab0", trophy: HOMETOWN, full: true },   // Around the Town, Hamster Hideaway, Hoodoo Badlands, Tiny in My Room (update 2, 2026-12-28)
   ];
 
   // ---------- the friends' drawings ----------
@@ -511,7 +537,7 @@ window.CUP = (() => {
       q(".mw").innerHTML = shut ? "<span>The Grand Prix opens with 4 tracks</span>" : got.length ? `<span class="tw">${got.map((m) => `<span class="tr">${trophy(def, m)}${w[m] > 1 ? `<i>x${w[m]}</i>` : ""}</span>`).join("")}</span><span>${name}'s trophies</span>`
         : `<span>Win a trophy for ${name}</span>`;
     });
-    document.querySelector(".mode-list").classList.toggle("cups3", live.length > 1); document.querySelector(".mode-list").classList.toggle("cups4", live.length > 2); document.querySelector(".mode-list").classList.toggle("cups5", live.length > 3); document.querySelector(".mode-list").classList.toggle("cups6", live.length > 4);
+    document.querySelector(".mode-list").classList.toggle("cups3", live.length > 1); document.querySelector(".mode-list").classList.toggle("cups4", live.length > 2); document.querySelector(".mode-list").classList.toggle("cups5", live.length > 3); document.querySelector(".mode-list").classList.toggle("cups6", live.length > 4); document.querySelector(".mode-list").classList.toggle("cups7", live.length > 5);
     r.show("modes");
     if (!matchMedia("(pointer: coarse)").matches) $("mdCup").focus();
   }

@@ -19,6 +19,7 @@ KNOWN = {
              "wagon": "the wagon tongue", "archboard": "hangs on chains from above"},
     "FAIRGROUND": {"f_row*": "stall rows tile", "f_striker": "bell bracket (live puck uses its image px)", "f_helter": "flag tip, 1%", "f_carousel": "flag tip, 1%"},
     "MOUNTAIN": {"cwall*": "cliff wall tiles", "gondola": "cables run on", "liftcab*": "hangs off the cable", "glacier": "runs to the ground", "mpeak*": "runs to the ground"},
+    "HIDEAWAY": {"hhroom": "the bedroom wall strip tiles round the room (its skirting board runs on)"},   # [hamster]
     "SKYWORLD": {"fall_*": "waterfall stream", "hpar": "parapet tiles", "gate": "walls run on", "citadel": "1-2%", "tower": "bridge tower post tops"},
     "TREETOP": {"sky#*": "trunk and canopy tiles hang from the top", "trunk": "the redwood trunk", "tower": "bridge tower", "nest": "sits on a branch",
                 "branch": "branch tiles", "hall": "1-3%", "liftbasket": "hangs on its rope"},
@@ -33,11 +34,13 @@ KNOWN = {
                 "cyrail": "spiral rail tiles", "cyviad": "viaduct arches tile", "cyrib*": "the glass tube's ribs reach the floor", "cybldg*": "the ground band under each building",
                 "cyrailx": "its piers stand on the ground", "cygate": "its piers stand on the ground", "cypergola": "its posts stand on the ground"},
     "MOON": {},
+    "BADLANDS": {"hbcliff*": "cliff wall tiles", "hbrneck": "the clay mound runs to the ground", "hbrleg": "the clay mound runs to the ground", "hbhill*": "the hill stands on the ground (its foot is the bottom edge)"},   # HOODOO
     "VOLCANO": {"wave*": "the sea runs on under the breaker", "wfall": "the cliff runs on either side", "lhouse": "the islet's rocks spread to the edges",
                 "vwall*": "the flank's rock panels tile side by side", "vo_pface": "the tunnel face tile (solid on purpose)"},
     "BLOSSOM": {"bwall*": "the temple wall runs on past the frame, 5%"},
     "PIRATE": {"pxrib*": "cave rib tiles", "pxhull": "the hull under the stern joins it at its top edge", "pxbulk*": "ship bulwark tiles", "pxfalls": "the cliff runs on", "pxsails": "the yards run past the sails",
                "pxlight": "the islet edge, 3-6%", "pxgang": "gangway rope rails run on", "pxwreck": "the wreck's bowsprit, 6%"},
+    "MYROOM": {"sky#0": "the room's far wall runs up past the top of the screen (sized so its top never shows, even sunk)"},   # ROOM: Tiny in My Room
     "SEA": {"sky#6": "the surface shimmer runs off the top of the sea", "sky#7": "a sunbeam falls from the surface", "wreck": "its sand mound spreads to the edges, 0.5%"},
 }
 def known(world, k):

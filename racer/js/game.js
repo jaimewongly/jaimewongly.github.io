@@ -10,6 +10,10 @@
   const A = ART, SEG = T.SEG;
   const THEMES = { garden: window.SCENE, harbour: window.SEASIDE || window.SCENE, west: window.WEST || window.SCENE, mountain: window.MOUNTAIN || window.SCENE, sky: window.SKYWORLD || window.SCENE, jungle: window.JUNGLE || window.SCENE, treetop: window.TREETOP || window.SCENE, pasta: window.PASTA || window.SCENE, dessert: window.DESSERT || window.SCENE, farm: window.FARM || window.SCENE, volcano: window.VOLCANO || window.SCENE, pirate: window.PIRATE || window.SCENE, blossom: window.BLOSSOM || window.SCENE, sea: window.SEA || window.SCENE, mine: window.MINE || window.SCENE, snow: window.SNOWY || window.SCENE, city: window.TWINKLE || window.SCENE, moon: window.MOON || window.SCENE, library: window.LIBRARY || window.SCENE };
   if (window.FAIRGROUND) THEMES.fair = window.FAIRGROUND;   // the Fairground (js/scenery-fair.js)
+  if (window.MYROOM) THEMES.room = window.MYROOM;   // ROOM: Tiny in My Room (js/scenery-room.js), a test track for now
+  if (window.TOWNRUN) THEMES.town = window.TOWNRUN;   // [track-town] Around the Town (js/scenery-town.js), update 2
+  if (window.HIDEAWAY) THEMES.hamster = window.HIDEAWAY;   // [hamster] Hamster Hideaway, a test track (js/scenery-hamster.js)
+  if (window.BADLANDS) THEMES.hoodoo = window.BADLANDS;   // HOODOO: Hoodoo Badlands (js/scenery-hoodoo.js), a test track for now
   const J = window.JUMPS || null;   // airborne jumps (js/jumps.js): only tracks with T.jumps use them
   const TH = () => THEMES[T.theme] || SCENE;
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -196,6 +200,10 @@
   }
   // ---------- one world's pictures at a time ----------
   const WORLD_BAKE = { harbour: "SEASIDE", west: "WEST", fair: "FAIRGROUND", mountain: "MOUNTAIN", jungle: "JUNGLE", sky: "SKYWORLD", treetop: "TREETOP", pasta: "PASTA", dessert: "DESSERT", farm: "FARM", volcano: "VOLCANO", pirate: "PIRATE", blossom: "BLOSSOM", sea: "SEA", mine: "MINE", snow: "SNOWY", city: "TWINKLE", moon: "MOON", library: "LIBRARY" };
+  if (window.MYROOM) WORLD_BAKE.room = "MYROOM";   // ROOM: its world bakes only while it is raced
+  if (window.TOWNRUN) WORLD_BAKE.town = "TOWNRUN";   // [track-town] Around the Town
+  WORLD_BAKE.hamster = "HIDEAWAY";   // [hamster] Hamster Hideaway's pictures (js/scenery-hamster.js)
+  if (window.BADLANDS) WORLD_BAKE.hoodoo = "BADLANDS";   // HOODOO: its world bakes only while it is raced
   let baked = false, vividOn = false, loadedTheme = null, themeKeys = null;
   const VIVID = new WeakSet();
   function markVivid(v) { (Array.isArray(v) ? v : [v]).forEach((c) => { if (c && typeof c === "object") VIVID.add(c); }); }
@@ -1082,7 +1090,9 @@
   }
   // the Party Popper's confetti over your screen: big flat pieces and curly streamers fluttering down, thick round the
   // edges and the sky, thin over the road just in front of you, so the view is partly covered, never all of it
-  function makeCover() {
+  function makeCover() { cover = { t: 0, list: coverList() }; }
+  // [hamster] the layout on its own, so a world can lay its own cover the same way (Hamster Hideaway's seed splash)
+  function coverList() {
     const n = 80, list = [];
     for (let i = 0; i < n; i++) {
       let x, y, tries = 0;
@@ -1097,7 +1107,7 @@
       list.push({ x: sd < 0 ? -0.1 : 1.1, y: 0.05 + Math.random() * 0.3, s: 0.09 + Math.random() * 0.05, col: CONF_COLS[(i * 2) % CONF_COLS.length], rot: Math.random() * 6, vr: (Math.random() - 0.5) * 5,
         vy: 0.1, vx: -sd * (0.5 + Math.random() * 0.3), kind: "slip", ph: Math.random() * 6 });
     }
-    cover = { t: 0, list };
+    return list;
   }
   function leafAt() {   // the Tailwind: autumn leaves swirl past your kart
     const w = K.kartW / K.camH * W / 2, sd = Math.random() < 0.5 ? -1 : 1;
@@ -1644,7 +1654,8 @@
     // speed lines while boosting (and soaring off the big jump): flat cream streaks rushing out past the screen's sides,
     // never over the road in the middle
     const sl = player.boostT > 0 && !blimp ? clamp((player.boostM - 1) / 0.36, 0.5, 1) : player.air && player.air.big ? 0.6 : 0;
-    speedLines.a += ((sl > 0 ? 1 : 0) - speedLines.a) * (sl > 0 ? 0.35 : 0.12);
+    const slOn = sl > 0 && !(T.calmLines && player.boostM < 1.3 && !(player.air && player.air.big));   // HOODOO: a track may keep them for the big boosts only
+    speedLines.a += ((slOn ? 1 : 0) - speedLines.a) * (slOn ? 0.35 : 0.12);
     if (speedLines.a > 0.02) drawSpeedLines(Math.max(sl, 0.5), speedLines.a, t);
     // particles (screen space)
     for (const p of parts) {
@@ -1942,7 +1953,8 @@
   // the track picker (Single Race): a card for each track with its little picture, its name and your best time
   function openTracks() {
     show("tracks");
-    $("trackList").innerHTML = TRACKS.map((tr) => `<button class="trk" data-id="${tr.id}" aria-pressed="${tr.id === T.id}">` +
+    $("trackList").innerHTML = TRACKS.filter((tr) => !(tr.test || tr.preview) || Q.get("track") === tr.id).map((tr) =>   // a test track (tr.test or tr.preview) shows only when asked for by ?track=
+      `<button class="trk" data-id="${tr.id}" aria-pressed="${tr.id === T.id}">` +
       `<span class="pic">${CARD[tr.id] ? `<img alt="" src="${CARD[tr.id]}" width="500" height="280" decoding="async">` : ""}</span><span class="tn">${tr.name}</span>` +
       `<span class="tb">${tr.blurb || ""}</span><span class="tt">${best[tr.id] ? "Best " + fmtTime(best[tr.id]) : "No time yet"}</span></button>`).join("");
     $("trackList").querySelectorAll(".trk").forEach((b) => b.addEventListener("click", () => { opts.track = b.dataset.id; save(); startRace(); }));
@@ -2044,6 +2056,7 @@
     jellyAhead(dd) { if (player) shots.push({ kind: "jelly", owner: karts[1], d: player.d + (dd || 2600), x: player.x, t: 2, h: 0 }); },
     give(it, spin) { if (player) { player.item = it; player.itemT = 0; if (spin) rollStart(it); else { roll = null; hud.rolling(false); hud.item(it); } } },
     blindMe() { if (player) { player.blind = null; blindKart(player); } },
+    coverList: () => coverList(),   // [hamster] the Party Popper's cover layout (js/scenery-hamster.js: the seed splash)
     botUse(i, it) { const k = karts[i]; if (k && !k.isPlayer) { k.item = it; useItem(k); } },
     place(i, dd, x) { const k = karts[i]; if (k && player) { k.d = player.d + dd; if (x != null) k.x = x; k.z = mod(T.START * SEG + k.d, T.LEN); k.lastSeg = -1; } },
     fx: () => ({ fov: fovNow, roll: roll && { t: roll.t, n: roll.n }, cover: !!cover, cream: creamT, wfx: wfx.length, nameT }),

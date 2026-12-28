@@ -76,7 +76,7 @@ window.ART = (() => {
     });
   }
   function bush() {
-    return bake(220, 120, (g) => {
+    return bake(220, 114, (g) => {   // 114 tall: the bush's base on the bottom row (it floated 6 rows up)
       g.beginPath(); g.moveTo(14, 110); g.arc(50, 82, 38, Math.PI * 0.9, Math.PI * 1.75); g.arc(110, 58, 46, Math.PI * 1.15, Math.PI * 1.85);
       g.arc(170, 80, 40, Math.PI * 1.3, Math.PI * 2.1); g.lineTo(206, 110); g.closePath();
       fs(g, "#86cc85", 6);

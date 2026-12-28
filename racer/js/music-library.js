@@ -31,10 +31,11 @@
     lead: tune([].concat(A1, A2, B1, A3)),
   };
   const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  const LG = 1.75;   // tune-up: the whole tune up 4.9 dB (gain only: every note's level times LG) to sit with the other race tunes
   // a harpsichord: two plucked strings a hair apart through a filter that closes as the note rings, a quiet octave stop
   // above, and the little click of the quill plucking
   function harpsi(B, m, t, v, dur) {
-    const ctx = B.ctx, f = hz(m), dec = Math.min(1.1, 0.35 + dur * 0.6), end = t + dec;
+    v *= LG; const ctx = B.ctx, f = hz(m), dec = Math.min(1.1, 0.35 + dur * 0.6), end = t + dec;
     const g = ctx.createGain(), lp = ctx.createBiquadFilter(), hp = ctx.createBiquadFilter();
     hp.type = "highpass"; hp.frequency.value = f * 0.7; lp.type = "lowpass"; lp.Q.value = 0.8;
     lp.frequency.setValueAtTime(Math.min(9000, f * 9), t); lp.frequency.exponentialRampToValueAtTime(Math.max(900, f * 2.6), t + 0.3);
@@ -47,7 +48,7 @@
   }
   // pizzicato strings: a soft round pluck that drops a touch in pitch
   function pizz(B, m, t, v, dec) {
-    const ctx = B.ctx, f = hz(m), g = ctx.createGain(), lp = ctx.createBiquadFilter(), end = t + (dec || 0.22);
+    v *= LG; const ctx = B.ctx, f = hz(m), g = ctx.createGain(), lp = ctx.createBiquadFilter(), end = t + (dec || 0.22);
     lp.type = "lowpass"; lp.frequency.value = Math.min(3200, f * 5); lp.connect(B.mix);
     B.pluckEnv(g, t, v, dec || 0.22); g.connect(lp);
     const o = B.osc("triangle", f * 1.01, t, end, g); o.frequency.exponentialRampToValueAtTime(f, t + 0.03);
@@ -71,20 +72,20 @@
     // the pizzicato strings on the beats (off the beat in the middle part, where they have the tune)
     if (!mid && (s === 4 || s === 12)) { const up = triad(ch, 62); pizz(B, up[1], t, 0.04); pizz(B, up[2], t + 0.008, 0.035); }
     // THE CLOCK: TICK on 1 and 3, tock on 2 and 4; a soft tick-tick fill at the end of each phrase
-    if (s === 0 || s === 8) B.drum.clop(t, 0.06, true);
-    if (s === 4 || s === 12) B.drum.clop(t, 0.05, false);
-    if (fill && (s === 14 || s === 15)) B.drum.clop(t, 0.03, true);
-    if (s % 4 === 2) B.drum.shaker(t, lift ? 0.016 : 0.01);
-    if (lift && (s === 4 || s === 12)) B.drum.rim(t, 0.03);
-    if (crash && s === 0) B.drum.crash(t, 0.07);
-    if (s === 0 && b % 8 === 0) { B.glock(low(ch.pc) + 24, t, 0.05); B.glock(low(ch.pc) + 31, t + sx * 4, 0.035); }   // the grandfather clock's chime
+    if (s === 0 || s === 8) B.drum.clop(t, LG * (0.06), true);
+    if (s === 4 || s === 12) B.drum.clop(t, LG * (0.05), false);
+    if (fill && (s === 14 || s === 15)) B.drum.clop(t, LG * (0.03), true);
+    if (s % 4 === 2) B.drum.shaker(t, LG * (lift ? 0.016 : 0.01));
+    if (lift && (s === 4 || s === 12)) B.drum.rim(t, LG * (0.03));
+    if (crash && s === 0) B.drum.crash(t, LG * (0.07));
+    if (s === 0 && b % 8 === 0) { B.glock(low(ch.pc) + 24, t, LG * 0.05); B.glock(low(ch.pc) + 31, t + sx * 4, LG * 0.035); }   // the grandfather clock's chime
     // the tune: the harpsichord (the pizzicato strings in the middle part); the glockenspiel joins it on the final lap
     if (s % 2 === 0) {
       const n = SONG.lead[b][s / 2]; if (!n) return;
       const m = n.m + k, dur = n.len * sx * 2 * 0.9;
       if (mid) { pizz(B, m, t, 0.075, Math.min(0.5, 0.2 + dur * 0.4)); if (n.len >= 3) harpsi(B, m - 12, t, 0.012, dur); }
       else harpsi(B, m, t, 0.034, dur);
-      if (lift) B.glock(m + 12, t, 0.028);
+      if (lift) B.glock(m + 12, t, LG * 0.028);
     }
   };
   MUSIC.add("library", SONG);

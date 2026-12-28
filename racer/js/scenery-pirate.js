@@ -523,8 +523,8 @@ window.PIRATE = (() => {
       for (let q = 0; q < 3; q++) { const gx = (v ? 260 : 150) + q * 20; g.beginPath(); g.moveTo(gx - 10, 70 + (v ? 0 : 80)); g.quadraticCurveTo(gx, 30 + (v ? 0 : 80), gx + 10, 70 + (v ? 0 : 80)); g.closePath(); fs(g, LEAFL, 3); }
     }, 1.3);
   }
-  function shells() {   // shells and a sea star on the sand
-    return bake(260, 120, (g) => {
+  function shells() {   // shells and a sea star on the sand (107 tall: they lie on the bottom row, not 14 above it)
+    return bake(260, 107, (g) => {
       g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 14 : 34; g.lineTo(70 + Math.cos(a) * r, 70 + Math.sin(a) * r * 0.7); } g.closePath(); fs(g, CORAL, 4);
       g.beginPath(); g.moveTo(150, 100); g.bezierCurveTo(130, 40, 200, 30, 210, 100); g.closePath(); fs(g, ROSE, 4); for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(180, 98); g.lineTo(150 + k * 18, 56); g.strokeStyle = O; g.lineWidth = 2.5; g.stroke(); }
       g.beginPath(); g.moveTo(220, 104); g.bezierCurveTo(222, 80, 252, 80, 252, 104); g.closePath(); fs(g, CREAM, 4);

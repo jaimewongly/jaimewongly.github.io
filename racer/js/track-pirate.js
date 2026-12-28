@@ -217,8 +217,8 @@
   for (const [k, v] of [[34, 0], [78, 1], [122, 2]]) S(at.ship + k, "pxmast", 0, { wide: true, v, seg: at.ship + k, ph: k * 0.07 });
   S(at.ship + 12, "pxhelm", -1.0, { ph: 0 });
   S(at.ship + 56, "pxbell", 1.05, { ph: 0 });
-  S(at.ship + 100, "pxchest", -1.08, { ph: 2 }); S(at.ship + 104, "pxbarrels", 1.08);
-  S(at.ship + 140, "pxjsign", -1.05); S(at.ship + 140, "pxjsign", 1.05);
+  S(at.ship + 100, "pxchest", -1.08, { ph: 2 }); S(at.ship + 104, "pxbarrels", 1.3);
+  S(at.ship + 140, "pxjsign", -1.3); S(at.ship + 140, "pxjsign", 1.3);
   S(at.bow + 4, "pxfig", 0, { wide: true, seg: at.bow + 4 });
   // signs: bend chevrons on every proper bend (not on the bridge or the spiral, whose rail says it all)
   for (let i = 0; i < N; i++) {

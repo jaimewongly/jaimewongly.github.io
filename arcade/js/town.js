@@ -614,15 +614,16 @@
     { id: "marble-run", game: "marble-run", date: "2026-12-28", until: "2027-02-04", img: "img/marble-run.jpg",
       head: "Marble Run is here!", note: "Three rooms to play in: the Workshop, the Clock Tower and the Saloon. Set ramps, springs, fans and seesaws to ring every bell, and fill your marble jar.",
       links: [["Play Marble Run", "/marble-run/", "marble-run"]] },
+    // the racer's new cup (update 2), one big paper; it took over the short "on the games list" one (id rally-list)
+    { id: "rally-cup", date: "2026-12-28", until: "2027-02-04", img: "img/news-hometown-cup.jpg",
+      head: "A new cup at the Speedway!", note: "The Hometown Cup is four new races: Around the Town, Hamster Hideaway, Hoodoo Badlands and Tiny in My Room, which races through your own decorated bedroom. Toot Toot Rally is on the games list now too.",
+      links: [["Play Toot Toot Rally", "/racer/", "racer"]] },
     { id: "monsters-glow", date: "2026-12-28", until: "2027-02-04", img: "img/galaxies.jpg",
       head: "The monsters got a glow-up!", note: "Many Monsters has grinning ember imps now, and the monster under the bed finds lost treasures from the other games.",
       links: [["Play Many Monsters", "/galaxies/", "galaxies"]] },
     { id: "favs-10", small: true, date: "2026-12-28", until: "2027-02-04", img: "img/dress-up.jpg",
       head: "Up to 10 favourites", note: "Pick up to ten favourite friends in the Dress-Up Closet, and they take turns around town.",
       links: [["Pick favourites", "/dress-up/"]] },
-    { id: "rally-list", small: true, date: "2026-12-28", until: "2027-02-04", img: "img/racer.jpg",
-      head: "Toot Toot Rally is on the games list", note: "Find it in the games list now, and at the Speedway as always.",
-      links: [["Play Toot Toot Rally", "/racer/", "racer"]] },
   ];
   const newsGame = (n) => (n.game ? BY.get(n.game) : null);
   function newsList() {

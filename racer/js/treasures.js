@@ -39,6 +39,8 @@ window.TREASURES = (() => {
     { id: "gem", name: "Rainbow Gems", one: "rainbow gem", world: "Crystal Gem Mine", tracks: ["mine"], pitch: 1.24 },
     { id: "moon", name: "Golden Moons", one: "golden moon", world: "Starry Moon Run", tracks: ["moon"], pitch: 1.13 },
     { id: "quill", name: "Golden Quills", one: "golden quill", world: "Giant Library", tracks: ["library"], pitch: 1.08 },
+    { id: "seed", name: "Sunflower Seeds", one: "sunflower seed", world: "Hamster Hideaway", tracks: ["hamster"], pitch: 1.18 },   // [hamster]
+    { id: "ammonite", name: "Golden Ammonites", one: "golden ammonite", world: "Hoodoo Badlands", tracks: ["hoodoo"], pitch: 0.96 },   // HOODOO
   ];
   const forTrack = (t) => KINDS.find((k) => k.tracks.includes(t)) || KINDS[0];
 
@@ -423,9 +425,34 @@ window.TREASURES = (() => {
     shine(g, -8, -16, 3.6, 7, 0.15);
     g.restore();
   };
-  const GOLDEN = { nugget: 1, ticket: 1, leaf: 1, star: 1, acorn: 1, bowtie: 1, macaron: 1, pumpkin: 1, pineapple: 1, doubloon: 1, sakura: 1, shell: 1, bell: 1, sparkler: 1, moon: 1, quill: 1 };
+  // [hamster] a sunflower seed, Hamster Tubes' own striped seed: plump, leaning, its cream stripes, a little shine
+  ART.seed = function (g, L) {
+    g.save(); g.translate(50, 52); g.rotate(0.42);
+    const hull = () => { g.beginPath(); g.moveTo(0, -40); g.bezierCurveTo(24, -24, 24, 22, 0, 40); g.bezierCurveTo(-24, 22, -24, -24, 0, -40); g.closePath(); };
+    hull(); g.fillStyle = "#6e625c"; g.fill();
+    g.save(); hull(); g.clip(); g.fillStyle = "#5c514c"; g.fillRect(8, -44, 20, 88); g.restore();
+    g.strokeStyle = "#efe5d6"; g.lineCap = "round";
+    for (const [x, w] of [[-8, 4.6], [8, 4.6]]) { g.lineWidth = w; g.beginPath(); g.moveTo(x, -25); g.quadraticCurveTo(x * 1.25, 0, x, 26); g.stroke(); }
+    g.lineWidth = 2.6; g.globalAlpha = 0.7; g.beginPath(); g.moveTo(0, -33); g.lineTo(0, 33); g.stroke(); g.globalAlpha = 1;
+    hull(); outline(g, L);
+    shine(g, -11, -14, 3.2, 7, 0.2);
+    g.restore();
+  };
+  ART.ammonite = function (g, L) {   // HOODOO: a golden ammonite, Hoodoo Digs' fossil: a fat coiled shell, its ribs curving round the coil
+    const R = 38, cx = 50, cy = 52;
+    const shell = () => circ(g, cx, cy, R);
+    shell(); g.fillStyle = GOLD; g.fill(); shadeIn(g, shell, GOLD_M, 0, 0, 66, 68, 32, 30); shell(); outline(g, L);
+    // the coil: a spiral line in to the middle, ribs across each whorl
+    g.beginPath(); for (let a = 0; a <= Math.PI * 4.2; a += 0.12) { const r = R * Math.pow(0.78, a / (Math.PI / 2)) * 0.96; const x = cx + Math.cos(-a - 0.6) * r, y = cy + Math.sin(-a - 0.6) * r; a ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.strokeStyle = O; g.lineWidth = L * 0.8; g.lineCap = "round"; g.stroke();
+    g.strokeStyle = GOLD_D; g.lineWidth = 2.4;
+    for (let a = 0.3; a <= Math.PI * 3.4; a += 0.42) { const r1 = R * Math.pow(0.78, a / (Math.PI / 2)) * 0.96, r0 = r1 * 0.62; const ang = -a - 0.6; g.beginPath(); g.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0); g.quadraticCurveTo(cx + Math.cos(ang - 0.18) * (r0 + r1) / 2, cy + Math.sin(ang - 0.18) * (r0 + r1) / 2, cx + Math.cos(ang) * (r1 - 2.5), cy + Math.sin(ang) * (r1 - 2.5)); g.stroke(); }
+    circ(g, cx + 2, cy - 1, 4.4); g.fillStyle = GOLD_D; g.fill(); outline(g, L * 0.5);
+    shine(g, 32, 34, 7, 3.6, -0.6); shine(g, 70, 74, 3, 1.6, -0.6);
+  };
+  const GOLDEN = { nugget: 1, ticket: 1, leaf: 1, star: 1, acorn: 1, bowtie: 1, macaron: 1, pumpkin: 1, pineapple: 1, doubloon: 1, sakura: 1, shell: 1, bell: 1, sparkler: 1, moon: 1, quill: 1, ammonite: 1 };   // HOODOO: ammonite
   // where the twinkle sits, per treasure (kept clear of the outline)
-  const TW = { strawberry: [84, 22], pearl: [87, 22], nugget: [86, 22], ticket: [88, 22], leaf: [88, 16], mango: [20, 30], star: [88, 16], acorn: [86, 22], bowtie: [90, 16], macaron: [88, 18], pumpkin: [88, 34], pineapple: [86, 34], doubloon: [88, 18], sakura: [86, 16], shell: [86, 16], gem: [84, 20], bell: [88, 16], sparkler: [16, 62], moon: [80, 22], quill: [22, 26] };
+  const TW = { strawberry: [84, 22], pearl: [87, 22], nugget: [86, 22], ticket: [88, 22], leaf: [88, 16], mango: [20, 30], star: [88, 16], acorn: [86, 22], bowtie: [90, 16], macaron: [88, 18], pumpkin: [88, 34], pineapple: [86, 34], doubloon: [88, 18], sakura: [86, 16], shell: [86, 16], gem: [84, 20], bell: [88, 16], sparkler: [16, 62], moon: [80, 22], quill: [22, 26], seed: [84, 22], ammonite: [86, 20] };   // HOODOO: ammonite
 
   function draw(g, id, s, o) {
     o = o || {};

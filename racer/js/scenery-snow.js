@@ -1340,31 +1340,33 @@ window.SNOWY = (() => {
       g.beginPath(); g.moveTo(x1, y1 - h1); g.lineTo(x2, y2 - h2); g.lineTo(x2, y2 - h2 + c2 * (0.7 + 0.5 * ih(sp._seg + 1))); g.lineTo(x1, y1 - h1 + c1 * (0.7 + 0.5 * ih(sp._seg))); g.closePath(); g.fillStyle = SNOW; g.fill();
       g.beginPath(); g.moveTo(x1, y1 - h1); g.lineTo(x2, y2 - h2); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
     },
+    // (tune-up: the same drawing with nothing new made per stretch but the gradient: the tone's colour strings kept by
+    // value, the strata bands' wobble and the facets' corners worked out with plain functions and numbers, no little
+    // arrays or closures each frame: the snow's garbage)
     tex(g, st, sp, P, u1, u2, h1, face, dark, h2) {
       const n = sp._seg, e = st._e || 0, H = st.h * 1.5, f1 = st.hf(sp), f2 = st.hf(sp._nx || sp), lw = Math.max(0.8, 4 * u1);
       // the ice's tone drifts smoothly along the road (big soft facets in light and shade, never stripes): a gradient
       // across each piece from its tone at one end to the next's
-      const tone = (x) => 0.5 + 0.3 * Math.sin(x * 0.29) + 0.2 * Math.sin(x * 0.71 + 1.3), mix = (v) => { const A2 = [222, 242, 250], B2 = [160, 196, 230]; return "rgb(" + A2.map((c, i) => Math.round(lerp(B2[i], c, v))).join(",") + ")"; };
+      const tone = iceTone, mix = iceMix;
       const a = P(-e, 0), b = P(1 + e, 0), tA = P(-e, H), tB = P(1 + e, H), gr = g.createLinearGradient(a[0], 0, b[0] + 0.01, 0);
       gr.addColorStop(0, mix(tone(n - e))); gr.addColorStop(1, mix(tone(n + 1 + e)));
       g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(tB[0], tB[1]); g.lineTo(tA[0], tA[1]); g.closePath(); g.fillStyle = gr; g.fill();
       const sl = 0.5, mA = P(0.55, 0), mB = P(0.2, H);
       // (r3-d3) strata: soft bands running ALONG the cliff (they read well even edge-on), their heights drifting
       // smoothly from piece to piece so they join; pale frost, lavender shade, a teal vein
-      const SB = [[220, 130, "rgba(150,140,210,.34)"], [560, 90, "rgba(255,255,255,.55)"], [860, 120, "rgba(70,150,190,.26)"], [1110, 80, "rgba(255,255,255,.45)"]];
-      for (const [hb, th, col] of SB) { const hy = (x) => hb + 120 * Math.sin(x * 0.37 + hb) + 60 * Math.sin(x * 0.91 + hb * 0.01), ty = (x) => th * (0.7 + 0.5 * (0.5 + 0.5 * Math.sin(x * 0.53 + hb)));
-        const pa = P(-e, hy(n - e)), pb = P(1 + e, hy(n + 1 + e)), pc = P(1 + e, hy(n + 1 + e) + ty(n + 1 + e)), pd = P(-e, hy(n - e) + ty(n - e));
+      for (let b = 0; b < ICE_SB.length; b++) { const B = ICE_SB[b], hb = B[0], th = B[1], col = B[2];
+        const hA = sbY(hb, n - e), hB = sbY(hb, n + 1 + e), pa = P(-e, hA), pb = P(1 + e, hB), pc = P(1 + e, hB + sbT(hb, th, n + 1 + e)), pd = P(-e, hA + sbT(hb, th, n - e));
         g.beginPath(); g.moveTo(pa[0], pa[1]); g.lineTo(pb[0], pb[1]); g.lineTo(pc[0], pc[1]); g.lineTo(pd[0], pd[1]); g.closePath(); g.fillStyle = col; g.fill(); }
-      const fp = (pts, col, ol) => { g.beginPath(); pts.forEach(([t, h], i) => { const p = P(t, h); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.closePath(); g.fillStyle = col; g.fill(); if (ol) { g.strokeStyle = ol; g.lineWidth = lw * 0.7; g.stroke(); } };
+      const fp = (ta, ha, tb, hb, tc, hc, td, hd, col, ol) => { g.beginPath(); let p = P(ta, ha); g.moveTo(p[0], p[1]); p = P(tb, hb); g.lineTo(p[0], p[1]); p = P(tc, hc); g.lineTo(p[0], p[1]); p = P(td, hd); g.lineTo(p[0], p[1]); g.closePath(); g.fillStyle = col; g.fill(); if (ol) { g.strokeStyle = ol; g.lineWidth = lw * 0.7; g.stroke(); } };
       if (h1 > 30) {
         // (r3-d3) facets: slanted ice planes inside the piece (never a whole-piece band), some lit pale, some shaded
         // lavender or deep teal, so the face isn't one flat blue
-        const FC = ["rgba(255,255,255,.6)", "rgba(140,128,210,.42)", "rgba(60,140,190,.34)", "rgba(255,255,255,.45)"];
+        const FC = ICE_FC;
         for (let k = 0; k < 3; k++) { const t0 = 0.05 + 0.6 * ih(n * 3 + k), w = 0.18 + 0.2 * ih(n * 5 + k), hb = 120 + ih(n * 13 + k) * 700, ht = hb + 300 + ih(n * 17 + k) * 500, sk = (ih(n + k * 7) - 0.5) * 0.3;
-          fp([[t0, hb], [t0 + w, hb + 120], [t0 + w + sk, ht], [t0 + w * 0.4 + sk, ht + 200]], FC[(n + k) % 4], "rgba(70,110,160,.35)"); }
+          fp(t0, hb, t0 + w, hb + 120, t0 + w + sk, ht, t0 + w * 0.4 + sk, ht + 200, FC[(n + k) % 4], "rgba(70,110,160,.35)"); }
         // snow ledges: little white shelves where snow caught on the face
         for (let k = 0; k < 2; k++) { if (ih(n * 19 + k) > 0.6) continue; const t0 = 0.1 + 0.55 * ih(n * 23 + k), w = 0.2 + 0.15 * ih(n * 29 + k), h0 = 350 + ih(n * 31 + k) * 700;
-          fp([[t0, h0], [t0 + w, h0 + 30], [t0 + w * 0.8, h0 + 110], [t0 + w * 0.2, h0 + 120]], SNOW, "rgba(90,110,150,.5)"); }
+          fp(t0, h0, t0 + w, h0 + 30, t0 + w * 0.8, h0 + 110, t0 + w * 0.2, h0 + 120, SNOW, "rgba(90,110,150,.5)"); }
         // a second, branching crack
         if (ih(n * 37) < 0.3) { const t = 0.15 + 0.6 * ih(n * 41), h0 = 200 + ih(n * 43) * 500, p = P(t, h0), q = P(t - 0.06, h0 + 300), r = P(t + 0.03, h0 + 560), s2 = P(t + 0.1, h0 + 380);
           g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.lineTo(r[0], r[1]); g.moveTo(q[0], q[1]); g.lineTo(s2[0], s2[1]); g.strokeStyle = ICED; g.lineWidth = lw * 0.9; g.stroke(); }
@@ -1377,6 +1379,18 @@ window.SNOWY = (() => {
       }
       { const p = P(-e, 0), q = P(1 + e, 0), r = P(1 + e, 140), s2 = P(-e, 140); g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.lineTo(r[0], r[1]); g.lineTo(s2[0], s2[1]); g.closePath(); g.fillStyle = SNOW; g.fill(); }   // a snowdrift along its foot
     } };
+  // the ice wall's helpers (tune-up: module-level, made once; see its tex)
+  const ICE_SB = [[220, 130, "rgba(150,140,210,.34)"], [560, 90, "rgba(255,255,255,.55)"], [860, 120, "rgba(70,150,190,.26)"], [1110, 80, "rgba(255,255,255,.45)"]];
+  const ICE_FC = ["rgba(255,255,255,.6)", "rgba(140,128,210,.42)", "rgba(60,140,190,.34)", "rgba(255,255,255,.45)"];
+  const sbY = (hb, x) => hb + 120 * Math.sin(x * 0.37 + hb) + 60 * Math.sin(x * 0.91 + hb * 0.01);
+  const sbT = (hb, th, x) => th * (0.7 + 0.5 * (0.5 + 0.5 * Math.sin(x * 0.53 + hb)));
+  const iceTone = (x) => 0.5 + 0.3 * Math.sin(x * 0.29) + 0.2 * Math.sin(x * 0.71 + 1.3);
+  const ICE_MIX = new Map();
+  function iceMix(v) {   // the same "rgb(r,g,b)" as before (from 160,196,230 to 222,242,250), each one made once
+    const r = Math.round(lerp(160, 222, v)), gg = Math.round(lerp(196, 242, v)), b = Math.round(lerp(230, 250, v)), key = (r << 16) | (gg << 8) | b;
+    let c = ICE_MIX.get(key); if (c === undefined) { c = "rgb(" + r + "," + gg + "," + b + ")"; if (ICE_MIX.size < 4096) ICE_MIX.set(key, c); }
+    return c;
+  }
   function special(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
     const k = sp.kind, W = g.canvas.width / DPR;
     if (FENCES[sp.kind]) return window.SCENE.kit.fence(g, sp, sx, sy, ww, clip, FENCES[sp.kind]);

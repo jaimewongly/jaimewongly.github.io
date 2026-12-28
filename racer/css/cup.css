@@ -19,6 +19,19 @@
 .mode-list.cups6 .mode .mt { font-size: 17px; line-height: 1.1; }
 .mode-list.cups6 .mode .mb { font-size: 11.5px; line-height: 1.2; }
 @media (max-width: 720px) { .mode-list.cups6 .mode .mt { font-size: 15.5px; } .mode-list.cups6 .mode .mb { font-size: 11px; } }
+.mode-list.cups7 { grid-template-columns: repeat(4, 1fr); }   /* six cups and Single Race: two rows of four, Single Race two wide */
+.modes-card:has(.cups7) { width: min(860px, 100%); }
+@media (min-width: 561px) { .mode-list.cups7 .mode.one { grid-column: span 2; } }   /* (one column on a phone held upright) */
+@media (max-height: 430px) {   /* phones held sideways: all seven in one row, like six were */
+  .modes-card:has(.cups7) { width: min(1000px, 100%); }
+  .mode-list.cups7 { grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .mode-list.cups7 .mode.one { grid-column: auto; }
+  .mode-list.cups7 .mode { padding: 6px 3px; }
+  .mode-list.cups7 .mode .mpic { width: 50px; height: 50px; } .mode-list.cups7 .mode .mpic svg { width: 40px; height: 50px; }
+  .mode-list.cups7 .mode .mt { font-size: 14.5px; }
+  .mode-list.cups7 .mode .mb { font-size: 10.5px; }
+  .mode-list.cups7 .mode .mw { font-size: 11px; }
+}
 .mode:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--o); }
 .mode .mpic { width: 74px; height: 74px; display: grid; place-items: center; background: var(--cream); border: 2.5px solid var(--o); border-radius: 50%; }
 .mode .mpic svg { width: 58px; height: 72px; margin-top: -4px; overflow: visible; }
