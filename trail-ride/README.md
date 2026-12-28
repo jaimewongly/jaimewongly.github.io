@@ -10,7 +10,9 @@ no daily and no streaks. In the Book Nook with the other word games.
 - **Words** (`js/words.js`, made by `tools/build_words.py` from lists already in this repo): starts, goals and par
   paths use friendly everyday words only (Comfy Clues' fill words in Sunny Stacks' common tier, minus a block list:
   no barns, no bees or creepy-crawlies, nothing gloomy). Any word in the much bigger valid list (Sunny Stacks' common
-  and rare tiers) is accepted as a step.
+  and rare tiers, the other word games' lists, and the hand-picked `tools/extra-valid.txt`: everyday words like
+  ade, zen, yay, boba and bento, all run through the slur and swear lists) is accepted as a step. If a word
+  you'd expect is refused, add it to `tools/extra-valid.txt` and run the tool again.
 - **Play:** tap a letter on the active ledge, then a key. A real word is taken at once and the pony clip-clops up to
   it; a wrong one gets a soft shake and a wooden tok. Hint shows which letter to change next; Undo walks back down a step; Restart (after a soft ask) puts the
   pony back at the ranch on the same trail, steps and hints cleared, stats untouched.
