@@ -259,7 +259,7 @@
       el.hidden = false; document.body.classList.add("cleaning");
       const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
       cv.width = Math.max(10, Math.round(r.width * dpr)); cv.height = Math.max(10, Math.round(r.height * dpr));
-      C = { o, cells: new Array(DG * DG).fill(1), live: DG * DG, done: false, resolve, geo, last: null, lastSound: 0, moved: 0, start: null };
+      C = { o, cells: new Array(DG * DG).fill(1), live: DG * DG, done: false, resolve, geo, last: null, lastSound: 0, moved: 0, start: null, opened: performance.now() };
       drawDust();
     });
   }
@@ -316,12 +316,13 @@
     if (!C || !C.start) return;
     const tap = C.moved < 10;
     C.start = null; cleanHold.clear(); $("brushIc").hidden = true;
-    if (tap && !C.done && e.type === "pointerup") cleaned();   // a tap skips the brushing
+    if (tap && !C.done && e.type === "pointerup" && performance.now() - C.opened > 450) cleaned();   // a tap skips the brushing
   }
   $("cleanStage").addEventListener("pointerup", liftBrush);
   $("cleanStage").addEventListener("pointercancel", (e) => { cleanHold.cancel(); liftBrush(e); });
   $("clean").addEventListener("pointerdown", (e) => {   // a tap outside the tray also skips (or goes on once it's clean)
-    if (!C || e.target.closest("#cleanStage, #cleanNext")) return;
+    if (!C || e.target.closest(".clean-card")) return;   // only a tap on the dimmed backdrop skips: never a brush stroke that strays off the tray
+    if (performance.now() - C.opened < 450) return;      // a tap still landing from the dig doesn't skip the fresh find
     if (C.done) nextClean(); else cleaned();
   });
   $("cleanNext").addEventListener("click", () => nextClean());
