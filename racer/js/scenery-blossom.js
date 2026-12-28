@@ -315,7 +315,7 @@ window.BLOSSOM = (() => {
     });
   }
   function rocksArt() { return bake(420, 210, (g) => { shadow(g, 210, 202, 190, 8); rock(g, 130, 204, 190, 150, 5, true); rock(g, 290, 204, 160, 110, 5, false); rock(g, 220, 204, 90, 60, 4, true); for (let k = 0; k < 5; k++) { ell(g, 60 + k * 70, 198, 22, 10); fs(g, LEAF, 3); } }); }
-  function stonesArt() { return bake(600, 150, (g) => { for (const [x, w] of [[90, 120], [250, 140], [420, 110], [550, 80]]) { ell(g, x, 112, w / 2 + 8, 24); g.fillStyle = "rgba(255,255,255,.35)"; g.fill(); rock(g, x, 110, w, 46, 4, x === 250); } }); }
+  function stonesArt() { return bake(600, 137, (g) => { for (const [x, w] of [[90, 120], [250, 140], [420, 110], [550, 80]]) { ell(g, x, 112, w / 2 + 8, 24); g.fillStyle = "rgba(255,255,255,.35)"; g.fill(); rock(g, x, 110, w, 46, 4, x === 250); } }); }
 
   // ---------- the stone lantern (toro): its fire box window glows and flickers live ----------
   const TL = { w: 240, h: 520, win: [120, 236, 56, 60] };
@@ -1634,13 +1634,23 @@ window.BLOSSOM = (() => {
   // an arch drawn in three pieces (the canopy band over the top, the two trunks), skipping its empty middle, so a big
   // near arch doesn't push a screenful of see-through pixels
   const ARCH_PARTS = [[0, 0, 1800, 600], [0, 600, 380, 700], [1420, 600, 380, 700]];
-  function archDraw(g, m, sx, sy, w, clip) {
+  function archDraw(g, m, sx, sy, w, clip, parts) {
     const h = w * ARCH.h / ARCH.w, x0 = sx - w / 2, y0 = sy - h, CW = g.canvas.width / DPRn;
     if (w < 1.5 || x0 > CW || x0 + w < 0 || y0 > clip) return;
     const img = A.pick(m, w * DPRn);
     const cl = clip < sy ? KIT().clipTo(g, clip) : false;
     if (w < 160) g.drawImage(img, x0, y0, w, h);
-    else { const kx = img.width / ARCH.w, ky = img.height / ARCH.h, u = w / ARCH.w; for (const [ax, ay, aw, ah] of ARCH_PARTS) g.drawImage(img, ax * kx, ay * ky, aw * kx, ah * ky, x0 + ax * u, y0 + ay * u, aw * u, ah * u); }
+    else {   // (tune-up: each piece cut to the part that's on the screen first, so a near arch many screens wide only
+      // pushes the pixels you see: the tunnel was the blossom's slowest stretch by far)
+      const kx = img.width / ARCH.w, ky = img.height / ARCH.h, u = w / ARCH.w, CH = g.canvas.height / DPRn, cut = img === m[0] ? parts : null;
+      for (let n = 0; n < ARCH_PARTS.length; n++) {
+        const pt = ARCH_PARTS[n], dx = x0 + pt[0] * u, dy = y0 + pt[1] * u, dw = pt[2] * u, dh = pt[3] * u;
+        const X0 = Math.max(dx, 0), X1 = Math.min(dx + dw, CW), Y0 = Math.max(dy, 0), Y1 = Math.min(dy + dh, CH);
+        if (X1 <= X0 || Y1 <= Y0) continue;
+        if (cut) g.drawImage(cut[n], (X0 - dx) / u, (Y0 - dy) / u, (X1 - X0) / u, (Y1 - Y0) / u, X0, Y0, X1 - X0, Y1 - Y0);   // (the full-size pieces are at 1 px a unit)
+        else g.drawImage(img, (pt[0] + (X0 - dx) / u) * kx, (pt[1] + (Y0 - dy) / u) * ky, (X1 - X0) / u * kx, (Y1 - Y0) / u * ky, X0, Y0, X1 - X0, Y1 - Y0);
+      }
+    }
     if (cl) g.restore();
   }
   // (fence sweep) roadside fences run ALONG the road's edge, post to post (js/scenery.js KIT.fence), not as pictures facing you
@@ -1652,7 +1662,7 @@ window.BLOSSOM = (() => {
     if (k === "arch0" || k === "arch1") {   // THE BLOSSOM TUNNEL: each arch eases out as you pass under it
       const d = ahead(sp); if (d > 84 && sp.n % 2) return true;   // far down the tunnel every other arch is plenty
       const a = nearFade(sp, -3, 0.5); if (a <= 0) return true;
-      g.globalAlpha = a; archDraw(g, SP[k], sx, sy, ww, clip);
+      g.globalAlpha = a; archDraw(g, SP[k], sx, sy, ww, clip, SP[k + "p"]);
       if (sp.n % 4 === 1 && ww > 30) {   // two lanterns hanging from the boughs, swaying
         const h = ww * ARCH.h / ARCH.w, u = ww / ARCH.w, top = sy - h;
         const cl = KIT().clipTo(g, clip);
@@ -1960,6 +1970,10 @@ window.BLOSSOM = (() => {
     const M = A.mips, K = KIT();
     borrowTea();
     SP.arch0 = M(archArt(0)); SP.arch1 = M(archArt(1));
+    // (tune-up) the full-size arch also kept as its three pieces, each its own canvas: drawing pieces of the one
+    // 1800 x 1300 canvas cost about 2 ms a draw on the test browser (the tunnel ran 19 ms a frame, the rest of the
+    // course 4); its own smaller canvases draw in a blink. The same pixels, so it looks just the same.
+    for (const k of ["arch0", "arch1"]) { const src = SP[k][0]; SP[k + "p"] = ARCH_PARTS.map((pt) => A.bake(pt[2], pt[3], (q) => q.drawImage(src, pt[0], pt[1], pt[2], pt[3], 0, 0, pt[2], pt[3]), 1)); }
     for (let v = 0; v < 3; v++) SP["btree" + v] = M(treeArt(v));
     for (let v = 0; v < 2; v++) { SP["azalea" + v] = M(azalea(v)); SP["lily" + v] = M(lily(v)); SP["machi" + v] = M(machiya(v)); SP["terr" + v] = M(terraces(v)); SP["spring" + v] = M(spring(v)); }
     for (let f = 0; f < 3; f++) SP["bkoi" + f] = M(koinobori(f));

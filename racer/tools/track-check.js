@@ -143,8 +143,8 @@ window.TRACK_CHECK = (() => {
       sweets: T.sweets.length,
     };
     // baked memory: this world's fresh pictures (all their mip levels), and the biggest canvas side
-    const wk = worldOf(T); let bytes = 0, maxSide = 0, maxName = "";
-    for (const k of (wk && C.fresh[wk]) || []) { const v = C.SP[k]; for (const c of (Array.isArray(v) ? v : [v])) if (c && c.width) { bytes += c.width * c.height * 4; const m = Math.max(c.width, c.height); if (m > maxSide) { maxSide = m; maxName = k; } } }
+    const wk = worldOf(T); let bytes = 0, maxSide = 0, maxName = ""; const seen = new Set();   // each canvas once: a name that's another's alias (SP.librib = SP.librib0) costs no memory
+    for (const k of (wk && C.fresh[wk]) || []) { const v = C.SP[k]; for (const c of (Array.isArray(v) ? v : [v])) if (c && c.width && !seen.has(c)) { seen.add(c); bytes += c.width * c.height * 4; const m = Math.max(c.width, c.height); if (m > maxSide) { maxSide = m; maxName = k; } } }
     out.mem = { worldMB: Math.round(bytes / 1048576), maxSide, maxName, bakeMs: wk ? C.bakeMs[wk] : null };
     return out;
   }
@@ -173,10 +173,14 @@ window.TRACK_CHECK = (() => {
     p.z = z; p.d = d; p.x = x; p.boostT = 0; p.drift.on = false; p.hit = null; p.word = null;
   }
   const gameCanvas = () => [...document.querySelectorAll("canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+  // (drawImage is watched on the prototype, never by adding and deleting it on the game's own context: that turned the
+  // context into a slow "dictionary" object for the rest of the page's life, so every later perf check measured the
+  // game far slower and with far more garbage than it really runs: the garden 650 KB a frame instead of about 300)
+  const C2D = CanvasRenderingContext2D.prototype;
   function drawLogged(r) {   // one frame, every drawImage noted
-    const cv = gameCanvas(), g = cv.getContext("2d"), log = [], orig = g.drawImage;
-    g.drawImage = function (img) { log.push(Array.prototype.slice.call(arguments)); return orig.apply(this, arguments); };
-    try { r.steps(0); } finally { delete g.drawImage; }
+    const cv = gameCanvas(), g = cv.getContext("2d"), log = [], orig = C2D.drawImage;
+    C2D.drawImage = function (img) { if (this === g) log.push(Array.prototype.slice.call(arguments)); return orig.apply(this, arguments); };
+    try { r.steps(0); } finally { C2D.drawImage = orig; }
     return log;
   }
   function pixels() { const cv = gameCanvas(); return cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data; }
@@ -203,16 +207,17 @@ window.TRACK_CHECK = (() => {
     try {
       for (let q = 0; q < spots; q++) {
         const seg = Math.floor((q + 0.5) / spots * N); park(r, seg, 0, 20);
-        const list = [], orig = g.drawImage; cur = null;
-        g.drawImage = function (img) {
+        const list = [], orig = C2D.drawImage; cur = null;
+        C2D.drawImage = function (img) {
           const a = arguments; let dx, dy, dw, dh;
+          if (this !== g) return orig.apply(this, a);
           if (a.length === 5) { dx = a[1]; dy = a[2]; dw = a[3]; dh = a[4]; } else if (a.length === 9) { dx = a[5]; dy = a[6]; dw = a[7]; dh = a[8]; }
           let who = cur;
           if (!who && !hasSpecial) { const k = kindOf.get(img), ww = k && C.WW && C.WW[k]; if (ww && dw) who = { k, d: dw / ww }; }
           if (who && dw > 6 && dh > 6) list.push({ k: who.k, d: who.d, x0: dx, y0: dy, x1: dx + dw, y1: dy + dh, area: Math.abs(dw * dh) });
           return orig.apply(this, a);
         };
-        try { r.steps(0); } finally { delete g.drawImage; }
+        try { r.steps(0); } finally { C2D.drawImage = orig; }
         draws += list.length;
         for (let j = 1; j < list.length; j++) {
           const b = list[j];

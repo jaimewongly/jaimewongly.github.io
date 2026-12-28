@@ -161,7 +161,7 @@
   S(at.puff1, "pwall", 0, { wide: true }); S(at.puff2, "pwall", 0, { wide: true });
   // a rainbow arching over the road on the rainbow isle, and a stream under the hump bridge
   S(at.isle4 + 12, "rainbow", 0, { wide: true });
-  for (const k of [0, 6, 12, 18]) { S(at.hump + k + 1, "hpar", -1.34); S(at.hump + k + 1, "hpar", 1.34); }
+  for (const k of [0, 6, 12, 18]) { S(at.hump + k + 1, "hpar", -1.39); S(at.hump + k + 1, "hpar", 1.39); }
   // pennant poles along the castle approach and on the meadow
   for (let k = 0; k < 6; k++) S(at.home + 20 + k * 20, "pennant", (k % 2 ? 1 : -1) * 1.75, { ph: k * 1.3 });
   for (let k = 0; k < 4; k++) S(at.meadow + 6 + k * 30, "pennant", (k % 2 ? -1 : 1) * 1.75, { ph: k * 0.9 });

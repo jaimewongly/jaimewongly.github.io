@@ -192,7 +192,7 @@ window.MOON = (() => {
     }, 1.4);
   }
   function crater(v) {   // a crater lying in the dust: a raised rim lit on its far side, a shaded bowl, a soft shadow
-    return bake(900, 280, (g) => {
+    return bake(900, [280, 265, 280][v], (g) => {   // v1 cut to 265 so its rim reaches the bottom row (it floated)
       const cx = 450, cy = 150, rx = [370, 320, 380][v], ry = [96, 84, 104][v];
       ell(g, cx, cy + 6, rx + 26, ry + 24); g.fillStyle = MOONL; g.fill();
       ell(g, cx, cy, rx + 26, ry + 22); g.strokeStyle = "rgba(122,78,50,.55)"; g.lineWidth = 4; g.stroke();
@@ -224,8 +224,8 @@ window.MOON = (() => {
       for (const [dx, h, a] of [[0, 120, 0], [-30, 80, -0.4], [32, 70, 0.4]]) { g.save(); g.translate(cx + dx, cy); g.rotate(a); g.beginPath(); g.moveTo(-16, 0); g.lineTo(-16, -h * 0.75); g.lineTo(0, -h); g.lineTo(16, -h * 0.75); g.lineTo(16, 0); g.closePath(); fs(g, cc, 5); g.beginPath(); g.moveTo(-6, -8); g.lineTo(-6, -h * 0.7); g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 5; g.stroke(); g.restore(); }
     }, 1.1);
   }
-  function rockl(v) {   // little rocks and pebbles by the kerb
-    return bake(320, 170, (g) => {
+  function rockl(v) {   // little rocks and pebbles by the kerb (each cut to its rocks' feet so they sit on the dust)
+    return bake(320, [157, 156, 161][v], (g) => {
       for (const [x, y, r] of [[[90, 120, 60], [190, 130, 40], [250, 140, 26]], [[80, 130, 40], [170, 116, 64], [260, 140, 24]], [[110, 126, 56], [220, 140, 34], [40, 144, 20]]][v]) {
         shadow(g, x, y + r * 0.4, r * 1.05, r * 0.2);
         bumpy(g, x, y, r, r * 0.7, 4, 0.12, x, true); fs(g, [MOON1, "#c4b6d6", MOOND][(x / 10 | 0) % 3], 5);
