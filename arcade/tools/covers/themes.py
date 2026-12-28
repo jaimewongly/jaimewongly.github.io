@@ -1,0 +1,175 @@
+"""The cover-system table (B "bolder"): writes CTHEME into covers.html and every game's card colour into games.js.
+usage: python arcade/tools/covers/themes.py [--check]   (--check only prints the shelf's colours and neighbour clashes)
+A wall and card colour comes from the game's own board and cover as it reads at a glance (Jaime, 2026-12-29).
+Each row: id: (hue, motif JS or None, wall overrides, card overrides).
+  wall: S,L of the light wall (default 52, 85); dark walls give an explicit hex (and ink).
+  card: hsl(hue, S, L): muted family, L 80 to 85, S 35 to 55, yellows up to 85.
+"""
+import colorsys, re, sys
+import os
+WT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))   # the repo
+
+def hsl(h, s, l):
+    r, g, b = colorsys.hls_to_rgb((h % 360) / 360, l / 100, s / 100)
+    return "#%02x%02x%02x" % tuple(round(v * 255) for v in (r, g, b))
+
+def hue_of(hexc):
+    r, g, b = (int(hexc[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    h, l, s = colorsys.rgb_to_hls(r, g, b)
+    return h * 360, s * 100, l * 100
+
+# id: hue, motif, wall (S, L) or dict, card (S, L)
+T = {
+  "snug-lunch":      (22,  'lay("onigiri", "cherry")', (70, 86), None),
+  "spot-of-tea":     (78,  'lay("cup", "leaf")', (36, 82), (40, 80)),
+  "the-usual":       (44,  'lay("tin", "leaf")', (70, 82), (75, 80)),
+  "hamster-tubes":   (198, 'lay("seed", "flower")', (60, 85), None),
+  "little-lagoons":  (172, 'lay("lily", "bubble")', (44, 82), (42, 80)),
+  "toy-box":         (104, 'lay("leaf", "flower")', (24, 80), (32, 80)),
+  "cookie-box":      (345, 'lay("cookie", "heart")', (70, 89), (62, 86)),
+  "circuit-trace": (168, 'lay("chip", "pad")', (36, 84), (40, 80)),
+  "fish-tanks":      (196, 'lay("fish", "bubble")', (58, 84), None),
+  "hive-five":       (46,  '[["flower", 36, 38, 0, .9], ["spark", 110, 34, 0, .8], ["dot", 74, 76], ["flower", 108, 108, 20, .8], ["spark", 38, 114, 0, .7]]', {"w": "#f7e3a8", "i": "#efd087", "T": 150}, (85, 80)),
+  "teacup-cryptics": (338, 'lay("cup", "tile")', (64, 89), (58, 86)),
+  "sweet-sleuth": (24,  'lay("bonbon", "star")', (52, 85), (50, 82)),
+  "little-constellations": (262, '[["spark", 32, 34, 0, 1], ["dot", 98, 26, 0, 1, "g"], ["star", 104, 96, 12, .8], ["dot", 30, 108], ["spark", 70, 70, 0, .55, "g"], ["dot", 120, 58, 0, .7]]', {"w": "#7a6caa", "i": "#887bb6", "g": "#a397cc", "T": 140, "dark": 1}, (45, 85)),
+  "sparkle-swap":    (226, 'lay("gem", "spark")', (62, 88), (50, 84)),
+  "yarn-paws":       (325, 'lay("yarn", "paw")', (58, 88), (50, 85)),
+  "plain-crossword": (30,  'lay("pencil", "tile")', (52, 84), (52, 81)),   # Comfy Clues: its warm brown and cream grid
+  "snowfall-stars":  (210, 'lay("flake", "star")', (62, 88), None),
+  "noon-and-moon":   (50,  'lay("sun", "moon")', (84, 82), (85, 80)),
+  "teeny-golf":      (104, 'lay("flag", "golfball")', (42, 82), (40, 80)),
+  "racer":           (12,  'lay("trophy", "pennant")', (70, 88), (60, 85)),
+  "bonk-a-clown":    (174, 'lay("star", "marble")', (42, 82), (42, 80)),
+  "sock-drawer":     (282, 'lay("sock", "button")', (48, 88), (45, 85)),
+  "double-bubble":   (194, 'lay("shell", "bubble")', (58, 83), None),
+  "sunny-stacks":    (142, 'lay("sun", "tile")', (38, 84), (40, 81)),
+  "mole-pop":        (92,  'lay("clover", "sprout", "flower")', {"w": "#c9e1ab", "i": "#b4d391"}, (45, 80)),
+  "fours-company":   (30,  'lay("four", "heart")', (82, 85), (75, 82)),   # Four's Company: its orange category banner and gold tiles
+  "galaxies":        (356, 'lay("imp", "swirl")', (64, 88), (58, 85)),
+  "patchwork-sums": (92,  'lay("button", "stitch")', (34, 84), (34, 81)),   # Teatime Sums: tea-tin sage
+  "little-pinball": (8,   'lay("star", "marble")', (70, 88), (60, 85)),   # its red-and-cream cabinet
+  "parcel-post": (28,  'lay("stamp", "bow")', (58, 81), (56, 80)),   # kraft-paper caramel
+  "cake-stacks": (51,  'lay("cake", "cherry")', (80, 85), (78, 81)),   # butter-cream, the game's own yellow (clear of Little Pinball's cherry)
+  "masyu":           (228, 'lay("cloud", "blimp")', (60, 88), (52, 85)),
+  "stuffy-sort": (192, '[["sstar", 36, 40, -8, 1.1, "g"], ["cross", 100, 30, 0, .8], ["smoon", 104, 100, 0, 1.05, "g"], ["cross", 36, 106, 0, .8], ["sstar", 68, 72, 14, .7, "g"]]', {"w": "#356a78", "i": "#5d8d9a", "g": "#cdbf8f", "T": 136, "dark": 1}, (46, 82)),
+  "balance": (164, 'lay("stones", "shell")', (42, 85), (40, 82)),   # Wobble Rock: its sea
+  "beetle-match":    (100, 'lay("beetle", "leaf")', (42, 83), (40, 80)),
+  "hoodoo-digs":     (192, 'lay("hoodoo", "ammonite", "bone")', {"w": "#d4ecf1", "i": "#b5dce6"}, (48, 82)),   # the badlands sky, hoodoos and fossils
+  "picross":         (36,  'lay("pixheart", "pencil")', {"w": "#f2e4cf", "i": "#e6d0b0"}, (62, 82)),   # the game's paper, pixel hearts and pencils
+  "slitherlink":     (158, 'lay("engine", "puff")', (40, 84), (40, 80)),
+  "sunny-slice": (12,  'lay("pizza", "leaf")', (80, 86), (72, 83)),   # tomato coral
+  "crossroads": (68,  'lay("car", "tree")', (56, 83), (52, 80)),   # Beep Beep Crossing: road-sign yellow-green, its green town
+  "roly-poly-lanes": (215, '[["bolt", 34, 36, -14, 1.05], ["ring", 100, 30, 0, .9], ["squig", 98, 98, 20, 1], ["tri", 34, 104, -10, .9], ["star", 66, 68, 18, .7]]', {"w": "#3a4a98", "i": "#5262ae", "T": 136, "dark": 1}, (55, 82)),
+  "spider-solitaire": (112, 'lay("spade", "heart", "club")', (30, 83), (32, 80)),   # the green card table
+  "chess-pals": (32,  'lay("pawn", "crown")', (50, 84), (50, 81)),   # its wooden board
+  "dress-up": (250, 'lay("hanger", "bow")', (48, 88), (44, 85)),   # the closet's lilac and blue outfit cards
+  "billiards": (174, 'lay("pool", "star")', (40, 82), (40, 80)),   # the teal felt
+  "lantern-festival": (26, 'lay("lantern", "spark")', (82, 86), (72, 83)),   # lantern glow
+  "big-top-meadow":  (48,  'lay("tent", "tree")', (80, 84), (82, 80)),
+  "tile-garden":     (96,  'lay("flower", "leaf")', (40, 84), (40, 80)),
+  "carousel": (222, 'lay("star", "bulb")', (56, 88), (50, 85)),   # Merry Rounds: its periwinkle sky (kept 20+ deg from Lofty's)
+  "balloon-heights": (196, 'lay("balloon", "cloud")', (58, 87), (52, 84)),   # Lofty: the open sky its balloons fly in
+  "carrot-patch":    (100, 'lay("carrot", "clover")', (44, 82), (42, 80)),
+  "kakuro": (150, 'lay("dumpling", "leaf")', (32, 84), (32, 81)),   # Dim Sums: jade, the teahouse's tea
+  "double-bubble-frosting": (338, 'lay("cupcake", "heart")', (66, 89), (60, 86)),
+  # the five newer games (folded in from their own tile pages 2026-12-29)
+  "marble-run": (285, 'lay("gear", "marble", "bell")', (40, 87), (38, 85)),   # the clock tower's lavender paper (pinker, clear of Stained Glass's blue)
+  "stained-glass": (228, 'lay("pane", "gem")', (46, 87), (44, 85)),   # the window's navy glass, washed light (the gold frame and jewels pop on it)
+  "jazz-jam":        (228, '[["notes", 34, 38, -8, 1.05], ["note", 104, 30, 10, .95], ["notes", 100, 100, 12, .9], ["note", 36, 104, -6, .9], ["dot", 70, 70]]', {"w": "#2a345e", "i": "#3b467a", "T": 136, "dark": 1}, (38, 84)),   # the lounge's navy stage
+  "trail-ride":      (25,  'lay("shoe", "cactus", "spark")', {"w": "#f6d2b6"}, (60, 82)),   # the desert trail
+  "bath-time":       (219, 'lay("duck", "bubble")', {"w": "#cfdcf3"}, (50, 84)),   # the harbour's bath blue
+}
+# games drawn by their own tools/tile.html: none since 2026-12-29 (all 57 are recipes in covers.html)
+OWN = {}
+OWN_WALL = {}
+
+def card(id):
+    if id in OWN: return hsl(*OWN[id])
+    h, m, w, c = T[id]
+    s, l = c or (46, 83)
+    return hsl(h, s, l)
+
+def walls(id):
+    h, m, w, c = T[id]
+    if isinstance(w, dict):
+        d = dict(w)
+        if "i" not in d:
+            hh, ss, ll = hue_of(d["w"]); d["i"] = hsl(hh, ss, ll + (9 if d.get("dark") else -6))
+        return d
+    s, l, dl = (list(w) + [9])[:3]
+    return {"w": hsl(h, s, l), "i": hsl(h, min(100, s + 8), l - dl)}
+
+def write():
+    rows = []
+    for id in T:
+        d = walls(id); m = T[id][1]
+        parts = [f'w: "{d["w"]}"', f'i: "{d["i"]}"'] + ([f'g: "{d["g"]}"'] if "g" in d else []) + ([f'T: {d["T"]}'] if "T" in d else [])
+        if "own" in d: parts.append("own: " + "{" + ", ".join(f'"{a}": "{b}"' for a, b in d["own"].items()) + "}")
+        if m: parts.append("m: " + m)
+        rows.append(f'  "{id}": {{ {", ".join(parts)} }},   // card {card(id)}{"  DARK" if d.get("dark") else ""}')
+    js = "const CTHEME = {\n" + "\n".join(rows) + "\n};\n"
+    p = WT + "/arcade/tools/covers/covers.html"; s = open(p, encoding="utf-8").read()
+    s = re.sub(r"(// THEME-TABLE-BEGIN[^\n]*\n)[\s\S]*?(// THEME-TABLE-END)", lambda mm: mm[1] + js + mm[2], s)
+    open(p, "w", encoding="utf-8", newline="\n").write(s)
+    g = WT + "/arcade/js/games.js"; s = open(g, encoding="utf-8").read()
+    n = 0
+    for id in list(T) + list(OWN):
+        pat = re.compile(r'(id: "' + re.escape(id) + r'"[\s\S]*?color: ")(#[0-9a-fA-F]{6})(")')
+        s, k = pat.subn(lambda mm: mm[1] + card(id) + mm[3], s, count=1); n += k
+        if not k: print("NO COLOR FOR", id)
+    open(g, "w", encoding="utf-8", newline="\n").write(s)
+    print("wrote", len(T), "themes,", n, "card colours")
+
+def check():
+    s = open(WT + "/arcade/js/games.js", encoding="utf-8").read()
+    order = [l.split('"')[1] for l in re.search(r"ARCADE_ORDER = \[(.*?)\];", s, re.S)[1].splitlines() if l.strip().startswith('"')]
+    hidden = re.findall(r'"([^"]+)"', re.search(r"ARCADE_HIDDEN = \[(.*?)\]", s)[1])
+    vis = [o for o in order if o not in hidden]
+    prev = None; bad = 0; darks = []
+    for i, id in enumerate(vis):
+        c = card(id); h, sat, l = hue_of(c)
+        wall = OWN_WALL.get(id) or walls(id)["w"]; wl = hue_of(wall)[2]
+        dark = wl < 60
+        if dark: darks.append((i, id, wall))
+        flag = ""
+        if prev:
+            dh = abs(h - prev[1]); dh = min(dh, 360 - dh)
+            if dh < 20: flag = f"  <-- only {dh:.0f} deg from {prev[0]}"; bad += 1
+        if not dark and not (78 <= wl <= 89.5): flag += f"  wall L {wl:.0f}"
+        print(f"{i:2} {id:22} card {c} h{h:5.0f} s{sat:3.0f} l{l:3.0f}  wall {wall} L{wl:3.0f}{' DARK' if dark else ''}{flag}")
+        prev = (id, h)
+    print("neighbour clashes:", bad, " darks:", darks)
+    for a, b in zip(darks, darks[1:]):
+        if b[0] - a[0] == 1: print("DARK NEIGHBOURS", a, b)
+
+if __name__ == "__main__":
+    if "--check" not in sys.argv: write()
+    check()
+
+def lum(hexc):
+    v = [int(hexc[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    v = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in v]
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
+def mix(a, b, t):   # t of a into b
+    pa = [int(a[i:i + 2], 16) for i in (1, 3, 5)]; pb = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#%02x%02x%02x" % tuple(round(x * t + y * (1 - t)) for x, y in zip(pa, pb))
+def cr(a, b):
+    la, lb = sorted((lum(a), lum(b)), reverse=True); return (la + 0.05) / (lb + 0.05)
+
+def check2(tint=0.30, kind_op=0.8):
+    s = open(WT + "/arcade/js/games.js", encoding="utf-8").read()
+    order = [l.split('"')[1] for l in re.search(r"ARCADE_ORDER = \[(.*?)\];", s, re.S)[1].splitlines() if l.strip().startswith('"')]
+    hidden = re.findall(r'"([^"]+)"', re.search(r"ARCADE_HIDDEN = \[(.*?)\]", s)[1])
+    vis = [o for o in order if o not in hidden]
+    hs = [hue_of(card(i))[0] for i in vis]
+    d = lambda a, b: min(abs(a - b), 360 - abs(a - b))
+    for i in range(len(vis)):
+        if i + 2 < len(vis) and d(hs[i], hs[i + 2]) < 20: print(f"STACKED {i} {vis[i]} / {i+2} {vis[i+2]}: {d(hs[i], hs[i+2]):.0f}")
+    worst = []
+    for i, id in enumerate(vis):
+        body = mix(card(id), "#fffdf8", tint)
+        kind = mix("#9a6e50", body, kind_op)
+        worst.append((cr("#9a6e50", body), cr(kind, body), cr("#7a4e32", body), id))
+    worst.sort()
+    print("lowest blurb/kind/title contrasts:", [(round(a, 2), round(b, 2), round(c, 2), i) for a, b, c, i in worst[:6]])

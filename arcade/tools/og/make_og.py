@@ -4,6 +4,8 @@ Left: cream name plate (game name, the arcade blurb, a small Cozy Arcade tag).
 Right: the game's square arcade tile. Background = the tile's own colour.
 Renders each card with headless Edge from a tiny HTML page.
 Usage: python make_og.py <out_dir> [id ...]
+       python make_og.py --install [id ...]   writes each picture where its game's page points (og:image), the
+                                              hidden games left alone; check with arcade/tools/covers/check_covers.py
 """
 import os, re, sys, subprocess, html, base64
 from PIL import Image
@@ -13,9 +15,15 @@ ARCADE = os.environ.get("COZY_ARCADE") or os.path.abspath(os.path.join(os.path.d
 EDGE = r"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
 
 src = open(os.path.join(ARCADE, "js/games.js"), encoding="utf-8").read()
+# every game in games.js, one entry at a time (so a "fresh:" flag or a comment between the fields never hides a game,
+# as it once hid Teacup Cryptics, Comfy Clues, Four's Company, Wobble Rock and Pixel Pals); theme variants share their game's picture
 games = []
-for m in re.finditer(r'id: "([^"]+)", name: "([^"]+)", url: "[^"]+", img: "([^"]+)",\s*blurb: "([^"]+)"', src):
-    games.append(dict(id=m[1], name=m[2], img=m[3], blurb=m[4]))
+_starts = list(re.finditer(r'\{\s*id:\s*"', src))
+for _n, _m in enumerate(_starts):
+    _b = src[_m.start(): _starts[_n + 1].start() if _n + 1 < len(_starts) else len(src)]
+    _f = lambda k: (re.search(r"\b" + k + r':\s*"((?:[^"\\]|\\.)*)"', _b) or [None, None])[1]
+    if _f("id") and _f("img") and _f("blurb") and not any(g["id"] == _f("id") for g in games):
+        games.append(dict(id=_f("id"), name=_f("name"), url=_f("url"), img=_f("img"), blurb=_f("blurb").replace('\\"', '"')))
 
 def b64(path):
     return base64.b64encode(open(path, "rb").read()).decode()
@@ -64,6 +72,21 @@ def render(g, out_dir):
     return im
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--install"]:
+        import tempfile
+        sys.path.insert(0, os.path.join(ARCADE, "tools", "covers"))
+        from check_covers import games as listed, og_path
+        want = sys.argv[2:]; out = tempfile.mkdtemp(prefix="cozy-og-")
+        for g in listed():
+            if g["hidden"] or g["of"] or (want and g["id"] not in want): continue
+            mine = next((x for x in games if x["id"] == g["id"]), None)
+            dest = og_path(g)
+            if not mine or not dest: print("SKIPPED (no blurb or og:image)", g["id"]); continue
+            im = render(mine, out)
+            if dest.lower().endswith(".png"): im.save(dest)
+            else: im.save(dest, quality=88)
+            print("ok", g["id"], "->", os.path.relpath(dest, os.path.join(ARCADE, "..")).replace("\\", "/"))
+        sys.exit(0)
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     want = sys.argv[2:]
     for g in games:

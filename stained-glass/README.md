@@ -37,7 +37,7 @@ the start, and at least 2 / 3 / 4 mirrors to turn. `tools/check.html` proves all
 - `js/app.js` the board, taps, timer, saves (`stained-glass-v1`), hints, the win show and the gallery
 - `js/sound.js`, `js/winsound.js` sounds on Little Constellations' volume chain; the win's chimes follow the show
 - `js/worker.js` makes puzzles off the main thread
-- `tools/tile.html` the arcade cover (480 x 480, from `tools/tile-board.png`); `?buddy=<cast id>` swaps the friend.
+- the arcade cover is made by `arcade/tools/covers/covers.html?c=stained-glass` like every game's (board `arcade/tools/covers/boards/stained-glass.png`); `&buddy=<cast id>` swaps the friend.
   Pudding (`snowball`) wears the usual round glasses and a glass-maker's apron on it
 - `tools/check.html` proves puzzles by brute force (one answer, no decoy panes, a cold start): `tools/check.html?n=200`
 

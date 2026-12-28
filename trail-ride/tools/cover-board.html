@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Trail Ride's cover board, board only (2026-12-29): the real cliff mid-climb (TrailArt.scene, 3 ledges: COLD at the
+     ranch, CORD and CARD on the ledges, ?ARD being picked, WARM at the lookout), the board's own little pony left off.
+     The cover itself (wall, shelf, Blueberry, tilt and outline) is arcade/tools/covers/covers.html?c=trail-ride; this page
+     only draws the board flat on a see-through background for arcade/tools/covers/boards/trail-ride.png
+     (python arcade/tools/covers/capture_boards.py). -->
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=block" rel="stylesheet">
+<style>
+html,body{margin:0;background:transparent}
+.board{position:absolute;left:0;top:0;display:block;overflow:hidden}
+.board svg{display:block;width:100%;height:100%}
+</style></head><body>
+<div class="board" id="board"><svg id="t" xmlns="http://www.w3.org/2000/svg"></svg></div>
+<script src="../js/art.js"></script>
+<script>
+const Q = new URLSearchParams(location.search);
+const load = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+(async () => {
+  // the board: the game's own cliff for a 4-letter, 3-ledge climb
+  const L = TrailArt.layout(4, 3, 470); L.menu = true;
+  const A = TrailArt, row = (w, lv, o) => A.word(w, 195, (lv < 0 ? L.FL : L.floors[lv]) - 6 - A.tileSize(4).T / 2, o);
+  const BH = 330, BW = Math.round(BH * 390 / L.H);
+  const b = document.getElementById("board");
+  Object.assign(b.style, { width: BW + "px", height: BH + "px" });
+  await document.fonts.ready;
+  const t = document.getElementById("t");
+  t.setAttribute("viewBox", `0 0 390 ${L.H}`);
+  t.setAttribute("preserveAspectRatio", "xMidYMid slice");
+  t.innerHTML = A.scene(L) + row("cold", 0, {}) + row("cord", 1, { changed: 2 }) + row("card", 2, { changed: 1 }) +
+    row("card", 3, { kind: "active", sel: 0 }) + row("warm", -1, { kind: "goal" }) + A.flag(L.flagX, L.FL - 7, 1, true);
+
+  document.title = "ready";
+})();
+</script>
+</body></html>

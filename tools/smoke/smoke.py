@@ -5,6 +5,9 @@
     python tools/smoke/smoke.py --ref origin/main   test each game as it is on origin/main (a snapshot; folders untouched)
     python tools/smoke/smoke.py --save-baseline  also copy small screenshots into tools/smoke/baseline/
     python tools/smoke/smoke.py --compare        diff the newest run against the baseline
+    python tools/smoke/smoke.py --covers         only the cover check (no browser): every game in games.js has its
+                                                 covers.html recipe, theme, card colour, cover and share picture
+                                                 (it also runs by itself whenever the arcade is tested)
 
 It uses ONE headless browser for the whole run and one small local web server, and stops both when it ends.
 Standard library only, plus Pillow for --save-baseline and --compare.
@@ -554,7 +557,10 @@ def main():
     ap.add_argument("--save-baseline", action="store_true")
     ap.add_argument("--compare", nargs="?", const="", metavar="RUN", help="diff a run (default: the newest) against the baseline")
     ap.add_argument("--threshold", type=float, default=2.0, help="percent of pixels that may change (default 2)")
+    ap.add_argument("--covers", action="store_true", help="only the cover check: arcade/tools/covers/check_covers.py (no browser)")
     a = ap.parse_args()
+    if a.covers:
+        sys.exit(cover_check())
 
     if a.compare is not None and not a.save_baseline and not a.only and not a.ref:
         run = os.path.join(HERE, "out", a.compare) if a.compare else newest_run()
@@ -640,6 +646,10 @@ def main():
             f.write(BREAK)
         roots[g["path"]] = dst
     found = {g["path"]: scan_hooks(roots[g["path"]]) for g in games}
+    covers_bad = 0
+    if any(g["path"] == "arcade" for g in games) and not (a.live or a.ref or a.self_test):
+        covers_bad = cover_check()   # a static check, before the browser starts
+        if covers_bad: notes.append("COVER CHECK FAILED: see arcade/tools/covers/check_covers.py")
 
     srv = None if a.live else start_server(roots, cfg["port"])
     base = a.live.rstrip("/") if a.live else f"http://127.0.0.1:{srv.server_address[1]}"
@@ -697,6 +707,18 @@ def main():
         save_baseline(outdir)
     if a.compare is not None:
         compare(outdir, a.threshold)
+    if covers_bad:
+        print("COVER CHECK FAILED (above): a game is missing its cover, theme, colour or share picture")
+        sys.exit(1)
+
+
+def cover_check():
+    """The house rule that no game's cover is forgotten (arcade/tools/covers/check_covers.py): 0 when it passes."""
+    path = os.path.join(REPO, "arcade", "tools", "covers")
+    if not os.path.exists(os.path.join(path, "check_covers.py")): return 0
+    sys.path.insert(0, path)
+    import check_covers
+    return check_covers.check()
 
 
 if __name__ == "__main__":

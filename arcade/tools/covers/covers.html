@@ -27,7 +27,7 @@ img.board.shaped{border:0;border-radius:0;box-shadow:none;background:none;filter
 <div id="scene"></div>
 <script>
 const Q = new URLSearchParams(location.search), C = Q.get("c"), FRIENDS = Q.get("friends") !== "0";
-const FR = "file:///C:/Users/justi/code/arcade/tools/covers/friends/";   // the covers' own poster copies: the arcade's img/friends are the bare visiting looks since 2026-12-23
+const FR = "friends/";   // the covers' own poster copies: the arcade's img/friends are the bare visiting looks since 2026-12-23
 const O = "#7a4e32", S = `stroke="${O}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
 const scene = document.getElementById("scene");
 if (Q.get("sx")) scene.style.setProperty("--sx", Q.get("sx") + "px");
@@ -36,8 +36,171 @@ const svg = (inner) => add(`<svg class="layer" viewBox="0 0 480 480">${inner}</s
 const friend = (id, x, y, w, extra = "") => FRIENDS && add(`<img class="fr" src="${FR}${id}.png" style="left:${x}px;top:${y}px;width:${w}px;${extra}">`);
 // a friend shown only above a line (cut off where they sit in water or in a cab); h = visible height
 const friendCut = (id, x, y, w, h, extra = "") => FRIENDS && add(`<div class="clip" style="left:${x - 40}px;top:${y - 40}px;width:${w + 80}px;height:${h + 40}px"><img src="${FR}${id}.png" style="left:40px;top:40px;width:${w}px;${extra}"></div>`);
-// the soft wall: the page's colour lightened, with white polka dots (as Cookie Box)
+// COVER SYSTEM (B "bolder", Jaime's pick, 2026-12-28; the hub notes' cover-system.md). Every cover keeps the board blueprint,
+// the +2deg tilt, the outline, the buddy on the shelf line and ONE flat wooden shelf (#e4c39a, no tablecloth stripes).
+// The wall is one flat colour from the game's own world (light walls 78 to 88% lightness; a few true night/party worlds
+// dark, lifted above a dark board, each its own hue, never two side by side on the list) with a sparse one-tone motif
+// from its world, a shade from the wall. The motif is drawn last, and skips anything that would touch the board or the
+// shelf, so no shape ever runs into the board's edge. No gradients, stripes, gingham or full tessellations.
+// CTHEME[id] = { w: wall, i: motif ink, g: second ink (optional), T: tile px, m: [[shape, x, y, rot, scale, "g"?], ...] }.
+// The card colours (games.js color) come from the same table: cvs/themes.py in the hub's notes writes both.
+const SH = {   // the shape kit: each about 30px across, centred on 0,0, in one colour c (w = the wall, for holes)
+  gear: (c, w) => `<g fill="${c}">${Array.from({ length: 8 }, (_, i) => `<rect x="-4" y="-19" width="8" height="9" rx="2" transform="rotate(${i * 45})"/>`).join("")}<circle r="13"/></g><circle r="5" fill="${w}"/>`,
+  marble: (c, w) => `<circle r="8" fill="${c}"/><circle cx="-2.6" cy="-2.6" r="2.4" fill="${w}"/>`,
+  spark: (c) => `<path d="M0 -10 Q1.6 -1.6 10 0 Q1.6 1.6 0 10 Q-1.6 1.6 -10 0 Q-1.6 -1.6 0 -10 Z" fill="${c}"/>`,
+  star: (c) => `<path d="M0 -12 L3.5 -4 L12 -3.5 L5.5 2 L7.5 10.5 L0 6 L-7.5 10.5 L-5.5 2 L-12 -3.5 L-3.5 -4 Z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`,
+  dot: (c) => `<circle r="3.4" fill="${c}"/>`,
+  clover: (c) => `<g fill="${c}"><circle cx="0" cy="-6" r="5.5"/><circle cx="-6" cy="1" r="5.5"/><circle cx="6" cy="1" r="5.5"/></g><path d="M0 2 Q1 9 5 13" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`,
+  flower: (c, w) => `<g fill="${c}">${Array.from({ length: 5 }, (_, i) => `<circle cx="0" cy="-7" r="4.6" transform="rotate(${i * 72})"/>`).join("")}</g><circle r="3.4" fill="${w}"/>`,
+  sprout: (c) => `<path d="M0 12 V-2" stroke="${c}" stroke-width="3" stroke-linecap="round"/><path d="M0 -1 Q-3 -12 -13 -11 Q-11 -2 0 -1 Z M0 -3 Q3 -14 13 -13 Q11 -4 0 -3 Z" fill="${c}"/>`,
+  gem: (c, w) => `<path d="M-9 -4 L-5 -10 H5 L9 -4 L0 11 Z" fill="${c}"/><path d="M-9 -4 H9 M-3 -10 L-2 -4 L0 11 M3 -10 L2 -4" fill="none" stroke="${w}" stroke-width="1.6" stroke-linejoin="round"/>`,
+  heart: (c) => `<path d="M0 11 C-14 2 -13 -10 -6 -10 C-2.5 -10 -0.5 -7 0 -5 C0.5 -7 2.5 -10 6 -10 C13 -10 14 2 0 11 Z" fill="${c}"/>`,
+  cup: (c) => `<path d="M-12 -6 H9 V1 Q9 11 -1.5 11 Q-12 11 -12 1 Z" fill="${c}"/><path d="M9 -3 Q16 -3 16 2 Q16 7 8 7" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/><rect x="-16" y="12" width="28" height="3.6" rx="1.8" fill="${c}"/>`,
+  leaf: (c, w) => `<path d="M-11 10 Q-12 -9 11 -12 Q10 9 -11 10 Z" fill="${c}"/><path d="M-8 7 L7 -8" stroke="${w}" stroke-width="1.8" stroke-linecap="round"/>`,
+  tin: (c, w) => `<rect x="-9" y="-7" width="18" height="20" rx="3" fill="${c}"/><rect x="-11" y="-13" width="22" height="6" rx="2" fill="${c}"/><rect x="-5" y="-1" width="10" height="8" rx="2" fill="${w}"/>`,
+  onigiri: (c, w) => `<path d="M0 -12 Q4 -12 12 3 Q15 11 8 11 H-8 Q-15 11 -12 3 Q-4 -12 0 -12 Z" fill="${c}"/><rect x="-5.5" y="3" width="11" height="8" fill="${w}"/>`,
+  cherry: (c) => `<circle cx="-6" cy="7" r="5.6" fill="${c}"/><circle cx="7" cy="5" r="5.6" fill="${c}"/><path d="M-6 2 Q-3 -7 4 -12 M7 0 Q6 -6 4 -12" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`,
+  seed: (c, w) => `<path d="M0 -12 Q8 -3 6.5 5 Q5 11 0 11 Q-5 11 -6.5 5 Q-8 -3 0 -12 Z" fill="${c}"/><path d="M0 -6 V7" stroke="${w}" stroke-width="1.8" stroke-linecap="round"/>`,
+  lily: (c, w) => `<circle r="12" fill="${c}"/><path d="M0 0 L13 -5 L10 -11 Z" fill="${w}"/>`,
+  bubble: (c) => `<circle r="7.5" fill="none" stroke="${c}" stroke-width="3"/><circle cx="-2.6" cy="-2.6" r="1.8" fill="${c}"/>`,
+  fish: (c, w) => `<path d="M-12 0 Q-4 -9 5 -4 L13 -9 L11 0 L13 9 L5 4 Q-4 9 -12 0 Z" fill="${c}"/><circle cx="-6" cy="-1.5" r="1.8" fill="${w}"/>`,
+  cookie: (c, w) => `<circle r="12" fill="${c}"/><g fill="${w}"><circle cx="-4" cy="-4" r="2.1"/><circle cx="5" cy="-3" r="2"/><circle cx="-1" cy="5" r="2"/><circle cx="6" cy="6" r="1.5"/></g>`,
+  pad: (c) => `<circle r="7.5" fill="none" stroke="${c}" stroke-width="3.6"/><circle r="2.4" fill="${c}"/><path d="M7.5 0 H15" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`,
+  chip: (c) => `<rect x="-9" y="-7" width="18" height="14" rx="2.5" fill="${c}"/><path d="M-5 -7 V-12 M0 -7 V-12 M5 -7 V-12 M-5 7 V12 M0 7 V12 M5 7 V12" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`,
+  bonbon: (c) => `<circle r="8" fill="${c}"/><path d="M-7 0 L-15 -6 L-15 6 Z M7 0 L15 -6 L15 6 Z" fill="${c}" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/>`,
+  yarn: (c, w) => `<circle r="11" fill="${c}"/><path d="M-8 -5 Q0 -2 6 8 M-3 -10 Q5 -4 10 3 M-10 3 Q-4 3 0 10" stroke="${w}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+  paw: (c) => `<g fill="${c}"><ellipse cx="0" cy="4" rx="7.5" ry="6.5"/><circle cx="-8.5" cy="-4" r="3.2"/><circle cx="-3" cy="-9.5" r="3.2"/><circle cx="3" cy="-9.5" r="3.2"/><circle cx="8.5" cy="-4" r="3.2"/></g>`,
+  pencil: (c, w) => `<g transform="rotate(35)"><rect x="-4" y="-13" width="8" height="19" rx="1.6" fill="${c}"/><path d="M-4 6 L0 13 L4 6 Z" fill="${c}"/><path d="M-4 -8 H4" stroke="${w}" stroke-width="1.8"/></g>`,
+  tile: (c, w) => `<rect x="-10" y="-10" width="20" height="20" rx="4" fill="${c}"/><rect x="-4.5" y="-4.5" width="9" height="9" rx="2" fill="${w}"/>`,
+  flake: (c) => `<g stroke="${c}" stroke-width="2.8" stroke-linecap="round">${[0, 60, 120].map((a) => `<path d="M0 -12 V12 M-4 -9 L0 -6 L4 -9 M-4 9 L0 6 L4 9" transform="rotate(${a})"/>`).join("")}</g>`,
+  sun: (c) => `<circle r="7" fill="${c}"/>${Array.from({ length: 8 }, (_, i) => `<rect x="-1.7" y="-14" width="3.4" height="5" rx="1.7" fill="${c}" transform="rotate(${i * 45})"/>`).join("")}`,
+  moon: (c) => `<path d="M3 -11 A11 11 0 1 0 3 11 A8.5 8.5 0 1 1 3 -11 Z" fill="${c}"/>`,
+  flag: (c) => `<path d="M-4 12 V-12" stroke="${c}" stroke-width="3" stroke-linecap="round"/><path d="M-4 -12 L10 -7 L-4 -2 Z" fill="${c}" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="-3" cy="13" rx="7" ry="2.4" fill="${c}"/>`,
+  golfball: (c, w) => `<circle r="7.5" fill="${c}"/><g fill="${w}"><circle cx="-2.5" cy="-2.5" r="1.1"/><circle cx="2" cy="0.5" r="1.1"/><circle cx="-1.5" cy="3.2" r="1.1"/><circle cx="3" cy="-3.5" r="1.1"/></g>`,
+  trophy: (c) => `<path d="M-8 -11 H8 V-4 Q8 4 0 4 Q-8 4 -8 -4 Z" fill="${c}"/><path d="M-8 -8 Q-13 -8 -12 -3 Q-11 1 -6 1 M8 -8 Q13 -8 12 -3 Q11 1 6 1" fill="none" stroke="${c}" stroke-width="2.4"/><rect x="-2" y="3" width="4" height="6" fill="${c}"/><rect x="-7" y="8.5" width="14" height="4.5" rx="1.5" fill="${c}"/>`,
+  pennant: (c) => `<path d="M-10 -8 H10 L0 10 Z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`,
+  sock: (c, w) => `<path d="M-5 -12 H6 V3 Q6 10 0 11 L-9 11 Q-13 11 -13 7 Q-13 4 -9 3 L-5 2 Z" fill="${c}"/><path d="M-5 -8 H6" stroke="${w}" stroke-width="2.2"/>`,
+  button: (c, w) => `<circle r="8.5" fill="${c}"/><g fill="${w}"><circle cx="-2.6" cy="-2.6" r="1.5"/><circle cx="2.6" cy="-2.6" r="1.5"/><circle cx="-2.6" cy="2.6" r="1.5"/><circle cx="2.6" cy="2.6" r="1.5"/></g>`,
+  shell: (c, w) => `<path d="M0 10 L-11 -2 Q-8 -11 0 -11 Q8 -11 11 -2 Z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><path d="M0 8 L-5 -9 M0 8 V-10 M0 8 L5 -9" stroke="${w}" stroke-width="1.6" stroke-linecap="round"/>`,
+  swirl: (c) => `<path d="M1 1 A2.5 2.5 0 1 1 3 -2 A6 6 0 1 1 -5 -6 A9.5 9.5 0 1 1 -11 5" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`,
+  stitch: (c) => `<path d="M-6 -6 L6 6 M6 -6 L-6 6" stroke="${c}" stroke-width="3.4" stroke-linecap="round"/>`,
+  stamp: (c, w) => `<rect x="-10" y="-12" width="20" height="24" rx="1" fill="${c}"/><g fill="${w}">${[-8, -2.7, 2.7, 8].map((y) => `<circle cx="-10" cy="${y}" r="1.6"/><circle cx="10" cy="${y}" r="1.6"/>`).join("")}</g><rect x="-5.5" y="-7.5" width="11" height="12" fill="none" stroke="${w}" stroke-width="1.6"/>`,
+  bow: (c) => `<path d="M0 0 L-12 -7 Q-14.5 0 -12 7 Z M0 0 L12 -7 Q14.5 0 12 7 Z" fill="${c}" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><circle r="3.6" fill="${c}"/><path d="M-2 2 L-6 11 M2 2 L6 11" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`,
+  cake: (c, w) => `<rect x="-11" y="-3" width="22" height="13" rx="2" fill="${c}"/><path d="M-11 3 H11" stroke="${w}" stroke-width="1.8"/><circle cy="-8" r="3.6" fill="${c}"/>`,
+  cloud: (c) => `<path d="M-13 6 H13 A6 6 0 0 0 11 -5 A8 8 0 0 0 -4 -7 A6 6 0 0 0 -13 6 Z" fill="${c}"/>`,
+  blimp: (c, w) => `<ellipse cx="-2" cy="-2" rx="12" ry="7" fill="${c}"/><path d="M8 -2 L15 -9 L15 5 Z" fill="${c}"/><rect x="-6" y="5" width="8" height="4" rx="1.5" fill="${c}"/><path d="M-12 -2 H8" stroke="${w}" stroke-width="1.6"/>`,
+  stones: (c) => `<g fill="${c}"><ellipse cy="8" rx="11" ry="4.2"/><ellipse cy="0" rx="8" ry="3.6"/><ellipse cy="-7" rx="5.5" ry="3"/></g>`,
+  beetle: (c, w) => `<path d="M-8 0 L-13 -3 M-8 5 L-13 6 M-7 10 L-11 13 M8 0 L13 -3 M8 5 L13 6 M7 10 L11 13 M-2 -12 L-5 -16 M2 -12 L5 -16" stroke="${c}" stroke-width="2" stroke-linecap="round"/><circle cy="-9" r="4.5" fill="${c}"/><ellipse cy="3" rx="8" ry="9.5" fill="${c}"/><path d="M0 -5 V12" stroke="${w}" stroke-width="1.6"/>`,
+  spade: (c) => `<path d="M0 -12 C-4 -6 -12 -2 -12 4 C-12 9 -5 10 -2 6 L-4 12 H4 L2 6 C5 10 12 9 12 4 C12 -2 4 -6 0 -12 Z" fill="${c}"/>`,
+  club: (c) => `<g fill="${c}"><circle cy="-6" r="5"/><circle cx="-6" cy="2" r="5"/><circle cx="6" cy="2" r="5"/><path d="M-1.6 0 L-4 12 H4 L1.6 0 Z"/></g>`,
+  pawn: (c) => `<g fill="${c}"><circle cy="-8" r="4.6"/><path d="M-4 -3 H4 L6 7 H-6 Z"/><rect x="-9" y="7" width="18" height="5" rx="2"/></g>`,
+  crown: (c) => `<path d="M-12 8 L-12 -6 L-6 0 L0 -10 L6 0 L12 -6 L12 8 Z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`,
+  hanger: (c) => `<path d="M0 -5 V-8 A3.6 3.6 0 1 1 3.6 -11.6 M0 -5 L-14 6 H14 Z" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`,
+  pool: (c, w) => `<circle r="10" fill="${c}"/><circle r="4.4" fill="${w}"/>`,
+  lantern: (c, w) => `<rect x="-3.5" y="-14" width="7" height="4" rx="1" fill="${c}"/><ellipse rx="10" ry="10.5" fill="${c}"/><rect x="-3.5" y="10" width="7" height="4" rx="1" fill="${c}"/><path d="M0 -10 V10 M-5 -9 Q-8.5 0 -5 9 M5 -9 Q8.5 0 5 9" stroke="${w}" stroke-width="1.5" fill="none"/>`,
+  tent: (c, w) => `<path d="M-13 10 L0 -11 L13 10 Z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><path d="M0 -11 V-16 L6 -14 Z" fill="${c}"/><path d="M-4 10 L0 2 L4 10 Z" fill="${w}"/>`,
+  tree: (c) => `<circle cy="-4" r="9" fill="${c}"/><rect x="-2" y="3" width="4" height="10" rx="1.5" fill="${c}"/>`,
+  bulb: (c, w) => `<circle cy="-2" r="7.5" fill="${c}"/><rect x="-3.5" y="4.5" width="7" height="5" rx="1.5" fill="${c}"/><circle cx="-2.5" cy="-4.5" r="1.8" fill="${w}"/>`,
+  balloon: (c, w) => `<circle cy="-4" r="10" fill="${c}"/><path d="M0 -14 Q-5 -4 0 6 M0 -14 Q5 -4 0 6" stroke="${w}" stroke-width="1.5" fill="none"/><path d="M-4 5 L-3 9 M4 5 L3 9" stroke="${c}" stroke-width="1.8"/><rect x="-4" y="9" width="8" height="5.5" rx="1.5" fill="${c}"/>`,
+  carrot: (c, w) => `<path d="M-5 -6 Q0 -9 5 -6 L1 13 Q0 14 -1 13 Z" fill="${c}"/><path d="M0 -7 Q-7 -15 -9 -12 Q-5 -9 0 -7 Z M0 -7 Q1 -16 4 -15 Q3 -10 0 -7 Z M0 -7 Q7 -13 8 -10 Q4 -8 0 -7 Z" fill="${c}"/><path d="M-3 -1 H0 M-2 5 H1" stroke="${w}" stroke-width="1.4" stroke-linecap="round"/>`,
+  dumpling: (c, w) => `<path d="M-13 6 Q-13 -9 0 -9 Q13 -9 13 6 Z" fill="${c}"/><path d="M-5 -7 Q-3 -2 -4 3 M0 -9 V2 M5 -7 Q3 -2 4 3" stroke="${w}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,
+  car: (c, w) => `<path d="M-13 5 V-1 Q-13 -3 -10 -3 L-6 -9 H5 L10 -3 Q13 -3 13 0 V5 Z" fill="${c}"/><circle cx="-7" cy="6" r="3.8" fill="${c}"/><circle cx="7" cy="6" r="3.8" fill="${c}"/><path d="M-4.5 -6.5 H-0.5 V-3.5 H-7 Z M1.5 -6.5 H4.5 L7 -3.5 H1.5 Z" fill="${w}"/>`,
+  pizza: (c, w) => `<path d="M0 13 L-11 -8 Q0 -14 11 -8 Z" fill="${c}"/><g fill="${w}"><circle cx="-3" cy="-5" r="2"/><circle cx="3.5" cy="-3" r="2"/><circle cx="0" cy="4" r="1.8"/></g>`,
+  engine: (c, w) => `<g fill="${c}"><rect x="-13" y="-4" width="17" height="10" rx="3"/><rect x="3" y="-10" width="10" height="16" rx="2"/><rect x="-11" y="-11" width="5" height="8" rx="1.5"/><circle cx="-8" cy="8" r="3.6"/><circle cx="0" cy="8" r="3.6"/><circle cx="8" cy="8" r="3.6"/></g><rect x="5.5" y="-7.5" width="5" height="4.5" rx="1" fill="${w}"/>`,
+  puff: (c) => `<g fill="${c}"><circle cx="-5" cy="2" r="5"/><circle cx="2" cy="-2" r="6"/><circle cx="7" cy="4" r="4"/></g>`,
+  cupcake: (c, w) => `<path d="M-8 2 H8 L6 12 H-6 Z" fill="${c}"/><path d="M-10 2 Q-10 -6 -4 -6 Q-3 -12 3 -11 Q8 -10 7 -6 Q11 -5 10 2 Z" fill="${c}"/><path d="M-8 2.5 H8 M-3 4 L-2 11 M3 4 L2 11" stroke="${w}" stroke-width="1.5"/>`,
+  four: (c) => `<g fill="${c}"><circle cx="-5" cy="-5" r="4"/><circle cx="5" cy="-5" r="4"/><circle cx="-5" cy="5" r="4"/><circle cx="5" cy="5" r="4"/></g>`,
+  // Stuffy Sort's stitched bedtime shapes (its own wallpaper, now one motif set) and Roly Poly's party-carpet confetti, one tone
+  sstar: (c) => `<path d="M0 -12 L3.5 -4 L12 -3.5 L5.5 2 L7.5 10.5 L0 6 L-7.5 10.5 L-5.5 2 L-12 -3.5 L-3.5 -4 Z" fill="none" stroke="${c}" stroke-width="2.6" stroke-dasharray="5 3.5" stroke-linejoin="round"/>`,
+  smoon: (c) => `<path d="M3 -12 A12 12 0 1 0 3 12 A9.5 9.5 0 1 1 3 -12 Z" fill="none" stroke="${c}" stroke-width="2.6" stroke-dasharray="5 3.5" stroke-linejoin="round"/>`,
+  cross: (c) => `<path d="M-4.5 -4.5 L4.5 4.5 M4.5 -4.5 L-4.5 4.5" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`,
+  bolt: (c) => `<path d="M3 -14 L-10 2 H-1 L-4 14 L10 -3 H1 Z" fill="${c}" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/>`,
+  ring: (c) => `<circle r="8" fill="none" stroke="${c}" stroke-width="4"/>`,
+  squig: (c) => `<path d="M-14 3 C-8 -12 -3 -12 0 2 C3 15 8 15 14 -2" fill="none" stroke="${c}" stroke-width="4.5" stroke-linecap="round"/>`,
+  tri: (c) => `<path d="M0 -12 L12 10 H-12 Z" fill="none" stroke="${c}" stroke-width="3.6" stroke-linejoin="round"/>`,
+  imp: (c, w) => `<path d="M-11 -5 L-12 -14 L-5 -9 Z M11 -5 L12 -14 L5 -9 Z" fill="${c}"/><circle cy="1" r="11" fill="${c}"/><circle cx="-4" cy="-1" r="2" fill="${w}"/><circle cx="4" cy="-1" r="2" fill="${w}"/><path d="M-4 5 Q0 8 4 5" fill="none" stroke="${w}" stroke-width="1.8" stroke-linecap="round"/>`,
+  // the five games folded in from their own tile pages (2026-12-29)
+  bell: (c, w) => `<path d="M-10 6 Q-10 -12 0 -12 Q10 -12 10 6 L13 9 H-13 Z" fill="${c}"/><circle cy="12" r="3" fill="${c}"/>`,
+  pane: (c, w) => `<path d="M-9 12 V-3 Q-9 -13 0 -13 Q9 -13 9 -3 V12 Z" fill="${c}"/><path d="M0 -10 V9 M-6 1 H6" stroke="${w}" stroke-width="2.2" fill="none"/>`,
+  note: (c) => `<ellipse cx="-4" cy="8" rx="6" ry="4.6" transform="rotate(-20 -4 8)" fill="${c}"/><path d="M1.5 7 V-13 Q8 -9 10 -3" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`,
+  notes: (c) => `<ellipse cx="-8" cy="9" rx="5" ry="4" transform="rotate(-20 -8 9)" fill="${c}"/><ellipse cx="8" cy="5" rx="5" ry="4" transform="rotate(-20 8 5)" fill="${c}"/><path d="M-3.5 8 V-10 L12.5 -14 V4" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/><path d="M-3.5 -5 L12.5 -9" stroke="${c}" stroke-width="3"/>`,
+  shoe: (c) => `<path d="M-10 10 V-1 A10 10 0 0 1 10 -1 V10" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`,
+  cactus: (c) => `<path d="M0 13 V-11" stroke="${c}" stroke-width="7.5" stroke-linecap="round"/><path d="M0 4 H-7 V-4 M0 0 H7 V-7" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  duck: (c, w) => `<circle cx="5" cy="-6" r="6.5" fill="${c}"/><path d="M-12 1 Q-11 11 0 11 Q11 11 11 1 Q4 3 -1 -1 Q-7 -4 -12 1 Z" fill="${c}"/><path d="M11 -7 L16 -5 L11 -3 Z" fill="${c}"/><circle cx="6.5" cy="-7" r="1.4" fill="${w}"/>`,
+  // Hoodoo Digs and Pixel Pals get real wallpaper like everyone (2026-12-29)
+  hoodoo: (c) => `<g fill="${c}"><path d="M-6 15 L-4 2 L-6.5 -3 L-3.5 -6 L-4.5 -10 H4.5 L3.5 -6 L6.5 -3 L4 2 L6 15 Z"/><rect x="-9.5" y="-15" width="19" height="6" rx="2.5"/></g>`,
+  ammonite: (c, w) => `<circle r="11" fill="${c}"/><path d="M1 0 A2.5 2.5 0 1 0 -1.5 2.5 A5 5 0 1 0 4 -4.5 A7.8 7.8 0 1 0 -8.5 2" fill="none" stroke="${w}" stroke-width="1.8" stroke-linecap="round"/>`,
+  bone: (c) => `<g fill="${c}"><rect x="-9" y="-2.6" width="18" height="5.2" rx="2"/><circle cx="-9.5" cy="-3" r="3.4"/><circle cx="-9.5" cy="3" r="3.4"/><circle cx="9.5" cy="-3" r="3.4"/><circle cx="9.5" cy="3" r="3.4"/></g>`,
+  pixheart: (c) => `<g fill="${c}"><rect x="-7.5" y="-9" width="3.1" height="3.1"/><rect x="-4.5" y="-9" width="3.1" height="3.1"/><rect x="1.5" y="-9" width="3.1" height="3.1"/><rect x="4.5" y="-9" width="3.1" height="3.1"/><rect x="-10.5" y="-6" width="3.1" height="3.1"/><rect x="-7.5" y="-6" width="3.1" height="3.1"/><rect x="-4.5" y="-6" width="3.1" height="3.1"/><rect x="-1.5" y="-6" width="3.1" height="3.1"/><rect x="1.5" y="-6" width="3.1" height="3.1"/><rect x="4.5" y="-6" width="3.1" height="3.1"/><rect x="7.5" y="-6" width="3.1" height="3.1"/><rect x="-10.5" y="-3" width="3.1" height="3.1"/><rect x="-7.5" y="-3" width="3.1" height="3.1"/><rect x="-4.5" y="-3" width="3.1" height="3.1"/><rect x="-1.5" y="-3" width="3.1" height="3.1"/><rect x="1.5" y="-3" width="3.1" height="3.1"/><rect x="4.5" y="-3" width="3.1" height="3.1"/><rect x="7.5" y="-3" width="3.1" height="3.1"/><rect x="-7.5" y="0" width="3.1" height="3.1"/><rect x="-4.5" y="0" width="3.1" height="3.1"/><rect x="-1.5" y="0" width="3.1" height="3.1"/><rect x="1.5" y="0" width="3.1" height="3.1"/><rect x="4.5" y="0" width="3.1" height="3.1"/><rect x="-4.5" y="3" width="3.1" height="3.1"/><rect x="-1.5" y="3" width="3.1" height="3.1"/><rect x="1.5" y="3" width="3.1" height="3.1"/><rect x="-1.5" y="6" width="3.1" height="3.1"/></g>`,
+};
+const atS = (x, y, r, k, s) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})">${s}</g>`;
+// the usual sparse layout on a 132px tile (T: 132): two shapes from the game's world in turn, and a small accent between
+const lay = (a, b, acc = "dot", k = 1.15) => [[a, 32, 34, -10, k], [b, 99, 31, 10, k * .95], [a, 97, 97, 14, k * .92], [b, 34, 99, -8, k * .92], [acc, 66, 66, 0, acc === "dot" ? 1.1 : .7]];
+// THEME-TABLE-BEGIN (written by themes.py)
+const CTHEME = {
+  "snug-lunch": { w: "#f4d5c2", i: "#f2b897", m: lay("onigiri", "cherry") },   // card #e8cec0
+  "spot-of-tea": { w: "#d8e2c1", i: "#c6d89c", m: lay("cup", "leaf") },   // card #d4e0b8
+  "the-usual": { w: "#f1e0b1", i: "#f0d384", m: lay("tin", "leaf") },   // card #f2dea6
+  "hamster-tubes": { w: "#c2e2f0", i: "#98d2eb", m: lay("seed", "flower") },   // card #c0dce8
+  "little-lagoons": { w: "#bde5e0", i: "#96ded4", m: lay("lily", "bubble") },   // card #b7e1dc
+  "toy-box": { w: "#c6d8c0", i: "#aacd9d", m: lay("leaf", "flower") },   // card #c4dcbc
+  "cookie-box": { w: "#f7cfd9", i: "#f4a4b8", m: lay("cookie", "heart") },   // card #f1c5d0
+  "circuit-trace": { w: "#c8e5df", i: "#a3dbd0", m: lay("chip", "pad") },   // card #b8e0d8
+  "fish-tanks": { w: "#bfe1ee", i: "#95d3e9", m: lay("fish", "bubble") },   // card #c0dde8
+  "hive-five": { w: "#f7e3a8", i: "#efd087", T: 150, m: [["flower", 36, 38, 0, .9], ["spark", 110, 34, 0, .8], ["dot", 74, 76], ["flower", 108, 108, 20, .8], ["spark", 38, 114, 0, .7]] },   // card #f7e3a1
+  "teacup-cryptics": { w: "#f5d1de", i: "#f1a7c2", m: lay("cup", "tile") },   // card #f0c7d6
+  "sweet-sleuth": { w: "#edd5c5", i: "#e7ba9d", m: lay("bonbon", "star") },   // card #e8cdba
+  "little-constellations": { w: "#7a6caa", i: "#887bb6", g: "#a397cc", T: 140, m: [["spark", 32, 34, 0, 1], ["dot", 98, 26, 0, 1, "g"], ["star", 104, 96, 12, .8], ["dot", 30, 108], ["spark", 70, 70, 0, .55, "g"], ["dot", 120, 58, 0, .7]] },   // card #d4c8ea  DARK
+  "sparkle-swap": { w: "#cdd6f3", i: "#a4b5ef", m: lay("gem", "spark") },   // card #c2cbeb
+  "yarn-paws": { w: "#f2cfe3", i: "#eda6cf", m: lay("yarn", "paw") },   // card #ecc6dc
+  "plain-crossword": { w: "#ebd6c1", i: "#e6bf99", m: lay("pencil", "tile") },   // card #e8cfb5
+  "snowfall-stars": { w: "#cde0f3", i: "#a4c9ef", m: lay("flake", "star") },   // card #c0d4e8
+  "noon-and-moon": { w: "#f8ebab", i: "#f9e47b", m: lay("sun", "moon") },   // card #f7e9a1
+  "teeny-golf": { w: "#c8e4be", i: "#aadd98", m: lay("flag", "golfball") },   // card #c2e0b8
+  "racer": { w: "#f6d4cb", i: "#f3b0a0", m: lay("trophy", "pennant") },   // card #f0cbc2
+  "bonk-a-clown": { w: "#bee4e1", i: "#98ddd6", m: lay("star", "marble") },   // card #b7e1dd
+  "sock-drawer": { w: "#e6d2ef", i: "#d5abe7", m: lay("sock", "button") },   // card #e0c8ea
+  "double-bubble": { w: "#bbe1ed", i: "#91d4e8", m: lay("shell", "bubble") },   // card #c0dee8
+  "sunny-stacks": { w: "#c7e6d2", i: "#a2ddb7", m: lay("sun", "tile") },   // card #bbe2c9
+  "mole-pop": { w: "#c9e1ab", i: "#b4d391", m: lay("clover", "sprout", "flower") },   // card #cae3b5
+  "fours-company": { w: "#f8d9b9", i: "#f9c28b", m: lay("four", "heart") },   // card #f4d1af
+  "galaxies": { w: "#f4cdcf", i: "#f0a3a8", m: lay("imp", "swirl") },   // card #efc3c6
+  "patchwork-sums": { w: "#d5e4c8", i: "#bddaa4", m: lay("button", "stitch") },   // card #cddfbe
+  "little-pinball": { w: "#f6d1cb", i: "#f3aba0", m: lay("star", "marble") },   // card #f0c8c2
+  "parcel-post": { w: "#ebcdb2", i: "#e7b488", m: lay("stamp", "bow") },   // card #e9caaf
+  "cake-stacks": { w: "#f7eeba", i: "#f8e78c", m: lay("cake", "cherry") },   // card #f4e9a9
+  "masyu": { w: "#ced5f3", i: "#a5b4ee", m: lay("cloud", "blimp") },   // card #c5cded
+  "stuffy-sort": { w: "#356a78", i: "#5d8d9a", g: "#cdbf8f", T: 136, m: [["sstar", 36, 40, -8, 1.1, "g"], ["cross", 100, 30, 0, .8], ["smoon", 104, 100, 0, 1.05, "g"], ["cross", 36, 106, 0, .8], ["sstar", 68, 72, 14, .7, "g"]] },   // card #bcdee6  DARK
+  "balance": { w: "#c9e9e0", i: "#a3e0d0", m: lay("stones", "shell") },   // card #bfe3da
+  "beetle-match": { w: "#cee6c1", i: "#b2de9c", m: lay("beetle", "leaf") },   // card #c5e0b8
+  "hoodoo-digs": { w: "#d4ecf1", i: "#b5dce6", m: lay("hoodoo", "ammonite", "bone") },   // card #bbdee7
+  "picross": { w: "#f2e4cf", i: "#e6d0b0", m: lay("pixheart", "pencil") },   // card #eed7b5
+  "slitherlink": { w: "#c6e7db", i: "#a1dec7", m: lay("engine", "puff") },   // card #b8e0d1
+  "sunny-slice": { w: "#f8cabf", i: "#f8a591", m: lay("pizza", "leaf") },   // card #f3c1b4
+  "crossroads": { w: "#e5ecbb", i: "#dce792", m: lay("car", "tree") },   // card #dfe7b1
+  "roly-poly-lanes": { w: "#3a4a98", i: "#5262ae", T: 136, m: [["bolt", 34, 36, -14, 1.05], ["ring", 100, 30, 0, .9], ["squig", 98, 98, 20, 1], ["tri", 34, 104, -10, .9], ["star", 66, 68, 18, .7]] },   // card #b8cdea  DARK
+  "spider-solitaire": { w: "#cae1c7", i: "#aad6a4", m: lay("spade", "heart", "club") },   // card #c0dcbc
+  "chess-pals": { w: "#ebd8c2", i: "#e4c29a", m: lay("pawn", "crown") },   // card #e7d0b6
+  "dress-up": { w: "#d7d2ef", i: "#b5abe7", m: lay("hanger", "bow") },   // card #cec8ea
+  "billiards": { w: "#bfe3e0", i: "#99dbd5", m: lay("pool", "star") },   // card #b8e0dc
+  "lantern-festival": { w: "#f9d7be", i: "#f9bd90", m: lay("lantern", "spark") },   // card #f3cfb4
+  "big-top-meadow": { w: "#f7eab6", i: "#f7e187", m: lay("tent", "tree") },   // card #f6e5a2
+  "tile-garden": { w: "#d3e7c6", i: "#b9dea1", m: lay("flower", "leaf") },   // card #c8e0b8
+  "carousel": { w: "#cfdaf2", i: "#a7bcec", m: lay("star", "bulb") },   // card #c6d1ec
+  "balloon-heights": { w: "#cbe7f1", i: "#a2d8ec", m: lay("balloon", "cloud") },   // card #c1e0eb
+  "carrot-patch": { w: "#cae5bd", i: "#aede96", m: lay("carrot", "clover") },   // card #c5e1b7
+  "kakuro": { w: "#c9e3d6", i: "#a6d9bf", m: lay("dumpling", "leaf") },   // card #bfdecf
+  "double-bubble-frosting": { w: "#f5d0de", i: "#f2a6c2", m: lay("cupcake", "heart") },   // card #f1c6d6
+  "marble-run": { w: "#e4d1eb", i: "#d4ace2", m: lay("gear", "marble", "bell") },   // card #e0cae7
+  "stained-glass": { w: "#cfd5ed", i: "#a9b5e5", m: lay("pane", "gem") },   // card #c8cfea
+  "jazz-jam": { w: "#2a345e", i: "#3b467a", T: 136, m: [["notes", 34, 38, -8, 1.05], ["note", 104, 30, 10, .95], ["notes", 100, 100, 12, .9], ["note", 36, 104, -6, .9], ["dot", 70, 70]] },   // card #c7cde6  DARK
+  "trail-ride": { w: "#f6d2b6", i: "#f3c19b", m: lay("shoe", "cactus", "spark") },   // card #edcdb6
+  "bath-time": { w: "#cfdcf3", i: "#b7caed", m: lay("duck", "bubble") },   // card #c2d0eb
+};
+// THEME-TABLE-END
+// the soft wall (before the cover system): the page's colour lightened, with white polka dots (as Cookie Box)
 function wall(c, dots = "rgba(255,255,255,.55)") {
+  if (CTHEME[C]) { window.WALL = CTHEME[C].w; document.body.style.background = CTHEME[C].w; return; }   // the cover system (above)
   window.WALL = c;
   document.body.style.background = c;
   document.body.style.backgroundImage = `radial-gradient(${dots} 3px, transparent 3.6px)`;
@@ -147,14 +310,16 @@ const art = (svgStr, x, y, w, h, extra = "") => add(`<div class="art" style="lef
 // the shelf every friend stands on (Jaime, 2026-12-21: as Teacup Cryptics, so nobody floats): the wall colour a shade
 // deeper, with soft white stripes like a tablecloth. Drawn before the board, so the board sits in front of it.
 const shade = (hex, k = 0.9) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
-const shelf = (y = 440, fill) => band(y, fill || shade(window.WALL || "#f1e6f8"), `<g stroke="#ffffff" stroke-width="5" opacity=".55">${Array.from({ length: 34 }, (_, i) => `<path d="M${-400 + i * 40} ${y} V490"/>`).join("")}</g>`);
+// The cover system (2026-12-28): one flat wooden shelf for every cover, as the tile.html games (#e4c39a, the outline on top)
+const WOOD = "#e4c39a";
+const shelf = (y = 440) => band(y, WOOD);
 const band = (y, fill, extra = "") => svg(`<rect x="-400" y="${y}" width="1280" height="${480 - y + 10}" fill="${fill}"/><path d="M-400 ${y} H880" ${S}/>${extra}`);
 
 if (C === "teacup-cryptics") {
   await load(CODE + "cryptic-crosswords/js/art.js");
   wall("#ffe3cc");
   board("teacup-cryptics", 156, 22, 304, 2);   // a nearly finished 9x9 (Jaime: never an empty board)
-  band(440, "#ffd3dd", `<g stroke="#ffffff" stroke-width="5" opacity=".55">${Array.from({ length: 34 }, (_, i) => `<path d="M${-400 + i * 40} 440 V490"/>`).join("")}</g>`);
+  shelf();
   // the matching teacups (from the game), and Rosie sitting nicely beside them
   const cups = FRIENDS ? [[236, 381, 64], [312, 381, 64]] : [[176, 381, 64], [252, 381, 64]];   // native size: the same scale as Rosie, so every line weight matches
   for (const [x, y, w] of cups) art(`<svg viewBox="-30 -30 60 60">${ART.cupInner(true)}</svg>`, x, y, w, w);
@@ -182,7 +347,7 @@ if (C === "slitherlink-v1") {   // the first cover, with a train drawn just for 
 if (C === "slitherlink") {   // the game's own wooden toy engine (round 3), big, with Baba in the cab (Jaime, 2026-12-21)
   wall("#c9ecdf");
   board("slitherlink", 150, 8, 316, 2);
-  band(452, "#e9f7ef", `<g>${Array.from({ length: 34 }, (_, i) => `<rect x="${-400 + i * 40}" y="452" width="14" height="22" fill="#b98b62" ${S} stroke-width="2.5"/>`).join("")}</g><path d="M-400 458 H880 M-400 468 H880" stroke="${O}" stroke-width="3"/>`);
+  band(452, WOOD, `<g>${Array.from({ length: 34 }, (_, i) => `<rect x="${-400 + i * 40}" y="452" width="14" height="22" fill="#b98b62" ${S} stroke-width="2.5"/>`).join("")}</g><path d="M-400 458 H880 M-400 468 H880" stroke="${O}" stroke-width="3"/>`);   // the track laid on the wooden shelf
   delete window.MASCOTS; await load(CODE + "slitherlink/js/mascot-kit.js"); await load(CODE + "slitherlink/js/art.js");
   const K = +(Q.get("k") || 8.4);
   // Baba himself grows to the house size (Jaime, 2026-12-23): his drawing scales about the bottom-middle of the cab
@@ -263,13 +428,21 @@ const B6 = {   // the approved friends sheet (Jaime, 2026-12-21): [wall, board x
   "dress-up": ["#f8efdc", 128, 24, 330, 4, 266, 145],
   "sunny-slice": ["#ffe8d2", 128, 24, 330, 4, 266, 150],       // Sunny Slice Pizzeria: the live kitchen mid-rush (ovens, Lion at the peel, the topping trays), with Lion the chef in his whites from the game's own PIZZA_CAST.chef("happy") (hub launch, 2026-12-23)          // Dress-Up Closet: Tumble's hat tiles with "No hat" picked, and Tumble beside them in his usual look, from the closet's own drawFriend (Jaime: the buddy matches the board)
 };
+// (the redrawn friends' sizes; used by the blueprint further down)
+const FR2 = {   // closet units [width, height] of boards/fr2-<id>.png
+  "little-lagoons": [151.3, 223.7], "little-constellations": [184.5, 219.75], "toy-box": [156.0, 223.7], "fish-tanks": [151.3, 248.3],
+  "noon-and-moon": [160.7, 244.0], "big-top-meadow": [166.0, 273.7], "sparkle-swap": [221.7, 266.7], "spider-solitaire": [184.3, 210.0],
+  "cake-stacks": [182.7, 239.3], "patchwork-sums": [166.0, 210.0], "carousel": [189.3, 232.3], "dress-up": [182.3, 221.0], "fours-company": [183.7, 207.0], "sunny-slice": [189.3, 253.0],
+  "parcel-post": [151.0, 229.8], "double-bubble": [179.2, 216.0], "snug-lunch": [184.0, 243.0, -6.4], "beetle-match": [177.25, 241.75], "roly-poly-lanes": [241.0, 242.25], "teeny-golf": [173.5, 224.0], "little-pinball": [314.5, 226.0], "bonk-a-clown": [179.75, 249.0], "spot-of-tea": [183.5, 218.0], "the-usual": [201.0, 201.25], "mole-pop": [245.0, 245.0], "billiards": [169.67, 233.67], "hoodoo-digs": [187.75, 258.5], "racer": [280.67, 243.33], "masyu": [192.0, 227.0],   // Two by Two: Pickle, bare (Jaime, 2026-12-23), friends2.html   // Camel, the delivery camel, takes over from Mabel (Jaime, 2026-12-23): ART.camel("idle") from parcel-post/js/art.js, postal cap and satchel
+};
 const PEEK = { "tile-garden": 1, "little-lagoons": 1 };   // friends drawn from their arcade peeker
 if (B6[C]) {
   const [w, bx, by, bw, fx, fy, fw] = B6[C];
   wall(Q.get("wall") ? "#" + Q.get("wall") : w);
   shelf();
   board(Q.get("board") || C, bx + (+(Q.get("bx") || 0)), by, bw, 2);
-  if (FRIENDS) PEEK[C] ? friend(C, fx, fy, fw) : add(`<img class="fr" src="boards/fr-${C}.png" style="left:${fx}px;top:${fy}px;width:${fw}px">`);
+  // (a game redrawn in friends2.html gets its friend in the blueprint below instead, so no old picture is asked for)
+  if (FRIENDS && !(FR2[C] && Q.get("bp") !== "0" && !Q.get("bare"))) PEEK[C] ? friend(C, fx, fy, fw) : add(`<img class="fr" src="boards/fr-${C}.png" style="left:${fx}px;top:${fy}px;width:${fw}px">`);
 }
 
 // Comfy Clues (plain-crossword): a nearly finished 9x9, Leelee with her pencil (Jaime, 2026-12-22), same scale as on Dim Sums
@@ -351,11 +524,8 @@ if (C === "carousel") {
   if (FRIENDS) art(Art.pal("lion", "idle"), 6, 247, 161, 233);   // the same size as on Chess Pals
 }
 if (C === "picross") {
-  // graph paper (the game's default background)
-  document.body.style.background = "#f2e4cf";
-  document.body.style.backgroundImage = "linear-gradient(#dcc3a2 1.5px, transparent 1.5px), linear-gradient(90deg, #dcc3a2 1.5px, transparent 1.5px), linear-gradient(#e6d3b9 1px, transparent 1px), linear-gradient(90deg, #e6d3b9 1px, transparent 1px)";
-  document.body.style.backgroundSize = "90px 90px, 90px 90px, 18px 18px, 18px 18px";
-  window.WALL = "#f2e4cf"; shelf();
+  // the game's paper colour with the cover system's wallpaper (pixel hearts and pencils), like every cover (2026-12-29; it was graph paper)
+  wall("#f2e4cf"); shelf();
   add(`<img class="board" src="boards/picross.png" style="left:110px;top:22px;width:330px;transform:rotate(2deg);background:#fffaf3;box-shadow:0 5px 0 #e3cdb4;border-width:2.5px">`);
   // the friend: Luigi again (Jaime, 2026-12-24: Mochi retired), the tuxedo cat with his paw up, at his true size.
   // He faces the board, so the pencil sits in his raised paw (Jaime, 2026-12-23)
@@ -399,23 +569,12 @@ if (C === "sunny-stacks-v1") {
   if (FRIENDS) art(SUNNY.sunny("read"), 0, 278, 180, 180);
 }
 // Hoodoo Digs (2026-12-27): the big Hoodoo Hills wall mid-dig (a Triceratops skull half out of the rock, a gold nugget and
-// an ammolite already free), out in the badlands: the game's own sky, a striped ridge and its sandstone hoodoos (the game's
-// FOSSIL_ART.hoodooOne) standing behind the board, sandy ground for Pickle, the fossil hunter, from friends2.html
+// an ammolite already free); Pickle, the fossil hunter, from friends2.html
 if (C === "hoodoo-digs") {
-  delete window.FOSSIL_ART; await load(CODE + "hoodoo-digs/js/finds.js"); await load(CODE + "hoodoo-digs/js/art.js");
-  const A = FOSSIL_ART, P = A.SITE.hoodoo, HC = [P.cliff, P.cliffD, P.cliffL, "#8f6a52"];
-  window.WALL = P.sky; document.body.style.background = P.sky;
-  const cluster = (x, base, h, w, flip) => A.hoodooCluster(x, base, h, w, HC, 3, flip);   // the game's own group: tall, middling, a stubby worn one
-  const cloud = (x, y, k) => `<path transform="translate(${x} ${y}) scale(${k})" d="M-25 7h50a7 7 0 0 0 0-14h-8c-3-8-16-9-20-1c-3-3-9-2-10 1h-12a7 7 0 0 0 0 14Z" fill="#fffaf3" ${S}/>`;
-  const ridge = "M-10 318 L30 300 L62 306 L96 288 L140 296 L176 282 L222 292 L262 280 L306 290 L344 278 L386 290 L420 282 L456 294 L490 286 V440 H-10 Z";
-  svg(`${cloud(60, 52, 1.1)}
-    <clipPath id="hdR"><path d="${ridge}"/></clipPath><path d="${ridge}" fill="${P.cliffL}"/>
-    <g clip-path="url(#hdR)">${[[318, P.cliff, 14], [356, P.cliffD, 10], [396, P.cliff, 18]].map(([y, c, h]) => `<path d="M-10 ${y + 3} C110 ${y - 5} 250 ${y + 7} 490 ${y - 2} V${y + h - 2} C300 ${y + h + 6} 140 ${y + h - 6} -10 ${y + h + 3} Z" fill="${c}"/>`).join("")}
-      <g fill="none" stroke="${P.cliffD}" stroke-width="2.5" stroke-linecap="round"><path d="M40 392 l8 10 l-3 9"/><path d="M196 330 l6 8"/></g></g>
-    <path d="${ridge}" fill="none" ${S}/>
-    ${cluster(+(Q.get("hx1") || 54), 318, +(Q.get("hh1") || 180), 28, false)}${cluster(+(Q.get("hx2") || 450), 300, +(Q.get("hh2") || 220), 30, true)}`);
-  band(440, "#f5dfb6", `<path d="M-400 462 C-100 456 200 468 880 460 V490 H-400 Z" fill="#e5bd93"/>
-    <g fill="#e2c597" ${S} stroke-width="2.5"><ellipse cx="214" cy="452" rx="9" ry="5"/><ellipse cx="300" cy="458" rx="6" ry="4"/><ellipse cx="420" cy="450" rx="11" ry="6"/></g>`);
+  // the game's badlands sky with the cover system's wallpaper (hoodoos, ammonites and bones), like every cover (2026-12-29;
+  // it was a hoodoo scene with a sandy ground); the board and Pickle as before
+  wall("#d4ecf1");
+  shelf();
   board("hoodoo-digs", 128, 24, 330, 2);
 }
 // HIVE-FIVE-BEGIN (Hive Five, 2026-12-27): the honeycomb board mid-game (boards/hive-five.png, from the game at 390x844,
@@ -425,32 +584,137 @@ if (C === "hive-five") {
   await load(CODE + "hive-five/js/art.js");
   wall("#fde3a7");
   board("hive-five", 150, 24, 300, 2);
-  band(440, "#f6cf7e");
+  shelf();
   if (FRIENDS) art(HIVE_ART.beeSvg({ pose: "stand" }), 4, 238, 165, 214.5);
 }
 // HIVE-FIVE-END
+// NEWER-FIVE-BEGIN (2026-12-29): Marble Run, Stained Glass, Jazz Jam, Trail Ride and Ducks Ahoy! used to have their own
+// tools/tile.html pages; they are recipes here now, so every cover comes from the one theme table, wall, shelf and buddy
+// code. Their boards keep the sizes and places Jaime approved (data-keep: the blueprint leaves them be).
+//   marble-run     boards/marble-run.png: The Clock Tower, level 4, part way through the run (MARBLE.demoMid('c4', 1.6)), 330 high at x 270
+//   stained-glass  boards/stained-glass.png: a 7x8 Hard window (seed 23) from ?demo=mid in its gold frame, 3 of 4 lanterns lit, 330 high
+//   jazz-jam       boards/jazz-jam.png: Spotlight Swing on Hard at groove 4 (JAZZ.autoplay + JAZZ.groove(4, true)), 392 high at x 318
+//   trail-ride     boards/trail-ride.png: from trail-ride/tools/cover-board.html (the game's own cliff, COLD to WARM), 330 high at x 290
+//   bath-time      boards/bath-time.png: from bath-time/tools/cover-board.html (the harbour mid-game), 318 square at x 287
+const NEWER = { "marble-run": [330, 270, 25], "stained-glass": [330, 270, 30, "shaped"], "jazz-jam": [392, 318, 26],
+  "trail-ride": [330, 290, 25], "bath-time": [318, 287, 40, "shaped"] };
+const INK = O, LEAD = "#1f1a22";
+// a little four-colour pane of stained glass, held up in the friend's right paw (closet units)
+function pane() {
+  const x = 146, y = 150, w = 40, h = 48;
+  return `<g transform="rotate(8 166 200)">` +
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#d81e3c"/>` +
+    `<path d="M${x + w / 2},${y} H${x + w - 4} Q${x + w},${y} ${x + w},${y + 4} V${y + h / 2} H${x + w / 2}Z" fill="#ffb81c"/>` +
+    `<path d="M${x},${y + h / 2} H${x + w / 2} V${y + h} H${x + 4} Q${x},${y + h} ${x},${y + h - 4}Z" fill="#1f62e0"/>` +
+    `<path d="M${x + w / 2},${y + h / 2} H${x + w} V${y + h - 4} Q${x + w},${y + h} ${x + w - 4},${y + h} H${x + w / 2}Z" fill="#10a35a"/>` +
+    `<path d="M${x + 4},${y + 5} h9 l-9,9Z M${x + w / 2 + 4},${y + 5} h9 l-9,9Z M${x + 4},${y + h / 2 + 5} h9 l-9,9Z M${x + w / 2 + 4},${y + h / 2 + 5} h9 l-9,9Z" fill="#ffffff" opacity="0.6"/>` +
+    `<path d="M${x + w / 2},${y} V${y + h} M${x},${y + h / 2} H${x + w}" stroke="${LEAD}" stroke-width="3.5"/>` +
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/></g>` +
+    // the front of the paw over the pane's lower edge
+    `<path d="M150,199 C156,193 170,193 176,199 C178,208 171,214 163,214 C155,214 148,208 150,199 Z" fill="#eef3f6" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>`;
+}
+// Pudding's glass-maker's apron (it goes in the closet's outfit slot: over the body, under the head)
+function apron(bodyClip) {
+  return `<g clip-path="url(#${bodyClip})">` +
+    `<path d="M70,172 Q100,166 130,172 L134,244 H66 Z" fill="#c98a55"/>` +
+    `<path d="M70,172 Q100,166 130,172" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>` +
+    `<path d="M70,172 L66,244 M130,172 L134,244" stroke="${INK}" stroke-width="4"/>` +
+    // the pocket, with a lead knife and a little brush peeking out
+    `<path d="M93,188 L98,174 L102,175 L98,190Z" fill="#c9d3dc" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>` +
+    `<rect x="104" y="178" width="6" height="14" rx="2" fill="#e7bd55" stroke="${INK}" stroke-width="2.4"/>` +
+    `<path d="M103,178 l1,-7 h6 l1,7Z" fill="#8a2be2" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>` +
+    `<path d="M84,188 H116 V206 Q116,212 110,212 H90 Q84,212 84,206 Z" fill="#b07440" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
+    `<path d="M90,195 H110" stroke="#e7bd55" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3 3"/></g>` +
+    // the neck strap
+    `<path d="M74,170 Q72,158 80,152 M126,170 Q128,158 120,152" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
+}
+// the arcade's usual round glasses: the closet's "Round glasses" (dress-up/js/closet.js glasses(f, "round")), with
+// Pudding's own fit from there: eyes [100, 112, 24], lifted 3, nudged 3 and measured 4.1 lower; 1.15x lenses
+function specs() {
+  const x = 100, y = 112 - 3 + 3 + 4.1, dx = 24 * 1.08, L = x - dx, R = x + dx, r = 16 * 1.15;
+  return `<g fill="none" stroke="${INK}" stroke-width="4"><circle cx="${L}" cy="${y}" r="${r}"/><circle cx="${R}" cy="${y}" r="${r}"/>` +
+    `<path d="M${(L + r).toFixed(1)} ${y - 2} Q${x} ${y - 8} ${(R - r).toFixed(1)} ${y - 2}" stroke-linecap="round"/></g>`;
+}
+// Blueberry's blue bow tie (the closet's shared NECKS.bowtie, with the fold line on each wing closet.js adds), set lower for his muzzle
+const bbBow = (s) => {
+  if (window.NECKS && NECKS.bowtie) {
+    let bt = NECKS.bowtie.split("@n1@").join(Q.get("bow") || "#4a72c8");
+    if (!bt.includes("M92,170 H83")) bt = bt.replace(/(<path d="M100,170 L78,157 L78,183 Z M100,170 L122,157 L122,183 Z"[^>]*\/>)/,
+      `$1<path d="M92,170 H83 M108,170 H117" fill="none" stroke="#7a4e32" stroke-width="2.2" stroke-linecap="round"/>`);
+    s = s.split("@NECK@").join(`<g transform="translate(0,${+(Q.get("bowy") || 12)})">${bt}</g>`);
+  }
+  return s.split("@NECK@").join("");
+};
+const castArt = (s) => art(s, 2, 236, 165, 239.25, "z-index:3");   // a cast drawing lower left on the shelf at 0.825 px a closet unit
+if (NEWER[C]) {
+  const [h, cx, top, cls] = NEWER[C];
+  wall(CTHEME[C].w);
+  shelf();
+  add(`<img class="board${cls ? " " + cls : ""}" data-keep="1" src="boards/${C}.png" style="top:${top}px;height:${h}px;transform:rotate(2deg)">`);
+  const b = scene.querySelector("img.board"); await b.decode().catch(() => {});
+  const w = h * b.naturalWidth / b.naturalHeight; Object.assign(b.style, { width: w.toFixed(1) + "px", left: (cx - w / 2).toFixed(1) + "px" });
+  if (FRIENDS) {
+    await load(CODE + "dress-up/js/cast.js");
+    if (C === "marble-run") {
+      // Blueberry holding one of the game's own marbles in his paw
+      await load(CODE + "marble-run/js/art.js");
+      const marble = `<g transform="translate(160 189) scale(1.7)">${MR_ART.marble("sunset", 0, 9)}</g>` +
+        `<path d="M145,199 C152,194 168,194 175,199 C177,209 169,216 160,216 C151,216 143,209 145,199 Z" fill="#93b6ea" stroke="#7a4e32" stroke-width="4.5" stroke-linejoin="round"/>` +
+        `<path d="M147.5,207 C153,211 167,211 172.5,207 C170,212.5 165,214 160,214 C155,214 150,212.5 147.5,207 Z" fill="#5d4a3a"/>`;
+      castArt(bbBow(CAST.blueberry.svg).replace(/<\/svg>\s*$/, marble + "</svg>"));
+    } else if (C === "trail-ride") {
+      castArt(bbBow(CAST.blueberry.svg));   // the same Blueberry as on Marble Run (the board's own pony is left off)
+    } else if (C === "stained-glass") {
+      // Pudding in round glasses and a glass-maker's apron, holding up a little pane; the window's light on the shelf
+      const BUDDY = Q.get("buddy") || "snowball", pud = BUDDY === "snowball";
+      let s = CAST[BUDDY].svg; const ids = [...s.matchAll(/<clipPath id="([^"]+)"/g)].map((m) => m[1]);
+      s = s.replace("@OUTFIT@", pud ? apron(ids[0]) : "").replace("@NECK@", "").replace("@HAT@", "").replace("@FACE@", pud ? specs() : "");
+      svg(`<!-- the window's light on the shelf: the panes cast as flat jewel patches, slanting left (two rows of four) -->
+  <g opacity="0.9">
+    <polygon points="150.0,443 174.0,443 162.8,458 138.8,458" fill="#ff4a68"/>
+    <polygon points="177.0,443 201.0,443 189.8,458 165.8,458" fill="#ffd43b"/>
+    <polygon points="204.0,443 228.0,443 216.8,458 192.8,458" fill="#3f8fff"/>
+    <polygon points="231.0,443 255.0,443 243.8,458 219.8,458" fill="#22d47c"/>
+    <polygon points="136.5,461 160.5,461 148.5,477 124.5,477" fill="#b462ff"/>
+    <polygon points="163.5,461 187.5,461 175.5,477 151.5,477" fill="#ff8c2e"/>
+    <polygon points="190.5,461 214.5,461 202.5,477 178.5,477" fill="#ff4a68"/>
+    <polygon points="217.5,461 241.5,461 229.5,477 205.5,477" fill="#ffd43b"/>
+  </g>`);
+      castArt(s.replace(/<\/svg>\s*$/, pane() + "</svg>"));
+    } else if (C === "bath-time") {
+      // Pip, bare, with the rubber ducky the game puts on her head
+      const ducky = `<g transform="translate(100 37)"><path d="M-21,2 L-27,-6 L-16,-3 Z" fill="#ffd23f" stroke="#7a4e32" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="9" cy="-9" r="11.5" fill="#ffd23f" stroke="#7a4e32" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-1" cy="7" rx="21" ry="12.5" fill="#ffd23f" stroke="#7a4e32" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="6" cy="0" rx="9" ry="7" fill="#ffd23f"/><path d="M19,-11 L29,-8 L19,-4 Z" fill="#ff9a3c" stroke="#7a4e32" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="-12" r="2" fill="#7a4e32"/><path d="M-10,6 q7,7 14,0" fill="none" stroke="#f0b21e" stroke-width="3" stroke-linecap="round"/></g>`;
+      castArt(CAST.pip.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace(/<\/svg>\s*$/, ducky + "</svg>"));
+    } else if (C === "jazz-jam") {
+      // Lion and his double bass, lifted out of the game's stage drawing (img/stage.svg, baked from the museum Jazz Lounge)
+      const t = await (await fetch(CODE + "jazz-jam/img/stage.svg")).text();
+      const g = new DOMParser().parseFromString(t, "image/svg+xml").querySelector('.jz-p[data-who="lion"]');
+      add(`<svg class="lion" xmlns="http://www.w3.org/2000/svg" style="position:absolute;overflow:visible;z-index:3;width:390px;height:630px" viewBox="0 0 390 630"></svg>`);
+      const sv = scene.querySelector("svg.lion"); sv.appendChild(document.importNode(g, true));
+      const bb = sv.firstChild.getBBox(), K = 0.825 * 290 / 112, fx = 112, fy = 383, X = 150, Y = 442;   // the stage's 112 = 290 closet units; feet on the shelf line
+      sv.setAttribute("viewBox", `${bb.x} ${bb.y} ${bb.width} ${bb.height}`);
+      Object.assign(sv.style, { width: bb.width * K + "px", height: bb.height * K + "px", left: X - (fx - bb.x) * K + "px", top: Y - (fy - bb.y) * K + "px" });
+    }
+  }
+}
+// NEWER-FIVE-END
 // The cover blueprint (Jaime, 2026-12-23; the hub notes' cover-blueprint.md): every board fitted to one height (300, a wide
 // one up to 360 across, a tall one up to 330 high), centred at x 270 y 190, tilted +2deg; the buddy lower left on the
 // shelf, in front of the board, at the covers' true scale (0.825px a closet unit). ?bp=0 shows a cover's old layout.
 // Friends redrawn for Jaime's cover review come from friends2.html (boards/fr2-<id>.png); &bare=<closet id> previews
 // a friend's bare closet look instead.
-const FR2 = {   // closet units [width, height] of boards/fr2-<id>.png
-  "little-lagoons": [151.3, 223.7], "little-constellations": [184.5, 219.75], "toy-box": [156.0, 223.7], "fish-tanks": [151.3, 248.3],
-  "noon-and-moon": [160.7, 244.0], "big-top-meadow": [166.0, 273.7], "sparkle-swap": [221.7, 266.7], "spider-solitaire": [184.3, 210.0],
-  "cake-stacks": [182.7, 239.3], "patchwork-sums": [166.0, 210.0], "carousel": [189.3, 232.3], "dress-up": [182.3, 221.0], "fours-company": [183.7, 207.0], "sunny-slice": [189.3, 253.0],
-  "parcel-post": [151.0, 229.8], "double-bubble": [179.2, 216.0], "snug-lunch": [184.0, 243.0, -6.4], "beetle-match": [177.25, 241.75], "roly-poly-lanes": [241.0, 242.25], "teeny-golf": [173.5, 224.0], "little-pinball": [314.5, 226.0], "bonk-a-clown": [179.75, 249.0], "spot-of-tea": [183.5, 218.0], "the-usual": [201.0, 201.25], "mole-pop": [245.0, 245.0], "billiards": [169.67, 233.67], "hoodoo-digs": [187.75, 258.5], "racer": [280.67, 243.33], "masyu": [192.0, 227.0],   // Two by Two: Pickle, bare (Jaime, 2026-12-23), friends2.html   // Camel, the delivery camel, takes over from Mabel (Jaime, 2026-12-23): ART.camel("idle") from parcel-post/js/art.js, postal cap and satchel
-};
 if (C === "stuffy-sort" || C === "snug-lunch") document.querySelectorAll("img.board").forEach((e) => e.classList.add("shaped"));
-if (C === "stuffy-sort") { document.body.style.backgroundImage = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='190'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M48.0,32.0 L53.1,43.0 L65.1,44.4 L56.2,52.7 L58.6,64.6 L48.0,58.6 L37.4,64.6 L39.8,52.7 L30.9,44.4 L42.9,43.0Z' stroke='%23f5d98a' stroke-width='2.6' stroke-dasharray='5 3.5'/%3E%3Cpath d='M143.4,127.4 L144.8,136.1 L153.0,139.3 L145.2,143.4 L144.7,152.1 L138.4,146.0 L129.9,148.2 L133.8,140.3 L129.1,132.9 L137.8,134.2Z' stroke='%23f5d98a' stroke-width='2.6' stroke-dasharray='5 3.5'/%3E%3Cpath d='M150.5,32.1 A18,18 0 1 0 150.5,63.9 A15.5,15.5 0 0 1 150.5,32.1Z' stroke='%23fff3d6' stroke-width='2.6' stroke-dasharray='5 3.5'/%3E%3Cpath d='M52.1,134.5 A13,13 0 1 0 52.1,157.5 A11.2,11.2 0 0 1 52.1,134.5Z' stroke='%23fff3d6' stroke-width='2.4' stroke-dasharray='4.5 3.2'/%3E%3Cpath d='M92,16 L100,24 M100,16 L92,24' stroke='%23c6cdea' stroke-width='2'/%3E%3Cpath d='M96,96 L104,104 M104,96 L96,104' stroke='%23c6cdea' stroke-width='2'/%3E%3Cpath d='M16,94 L24,102 M24,94 L16,102' stroke='%23c6cdea' stroke-width='2'/%3E%3Cpath d='M172,94 L180,102 M180,94 L172,102' stroke='%23c6cdea' stroke-width='2'/%3E%3Cpath d='M96,172 L104,180 M104,172 L96,180' stroke='%23c6cdea' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E")`; document.body.style.backgroundSize = "190px 190px"; }
-if (C === "roly-poly-lanes") { document.body.style.backgroundImage = 'url("boards/rpl-carpet.svg")'; document.body.style.backgroundSize = "240px 240px"; }
+// Stuffy Sort's stitched stars and moons and Roly Poly's confetti are the motif layer now (CTHEME), a full wallpaper repeat
 if (Q.get("bp") !== "0") {
-  const BOX = +(Q.get("bs") || 300), CX = +(Q.get("bcx") || (C === "balloon-heights" ? 296 : C === "little-pinball" ? 318 : 270))   /* Lofty: her balloon leans left, clear of the board (Jaime) */, CY = +(Q.get("bcy") || 190);
+  // a tall board shown big, like Jazz Jam's (Pocket Parlour's whole upright table, Jaime 2026-12-29): [height, centre x, top]
+  const TALL = { "billiards": [392, 318, 26] };
+  const BOX = +(Q.get("bs") || 300), CX = +(Q.get("bcx") || (C === "balloon-heights" ? 296 : C === "little-pinball" ? 318 : TALL[C] ? TALL[C][1] : 270))   /* Lofty: her balloon leans left, clear of the board (Jaime) */, CY = +(Q.get("bcy") || 190);
   const b = document.querySelector("img.board");
-  if (b && !Q.get("keepboard")) {
+  if (b && !Q.get("keepboard") && !b.dataset.keep) {
     await b.decode().catch(() => {});
     // one height for every board (300); a wide board may run to 360 across, a tall one to 330 high
-    const ar = b.naturalWidth / b.naturalHeight, w = ar >= 1 ? Math.min(BOX * ar, +(Q.get("wmax") || 360)) : Math.min(BOX / ar, +(Q.get("hmax") || 330)) * ar, h = w / ar;
-    Object.assign(b.style, { left: CX - w / 2 + "px", top: CY - h / 2 + "px", width: w + "px" });
+    const ar = b.naturalWidth / b.naturalHeight, w = TALL[C] ? TALL[C][0] * ar : ar >= 1 ? Math.min(BOX * ar, +(Q.get("wmax") || 360)) : Math.min(BOX / ar, +(Q.get("hmax") || 330)) * ar, h = w / ar;
+    Object.assign(b.style, { left: CX - w / 2 + "px", top: (TALL[C] ? TALL[C][2] : CY - h / 2) + "px", width: w + "px" });
   }
   if (FR2[C] && FRIENDS && !Q.get("bare")) {
     scene.querySelectorAll("img.fr, .clip, .art").forEach((e) => e.remove());
@@ -489,8 +753,7 @@ if (Q.get("bp") !== "0") {
   // Cheese, a yarn ball on Luigi, a sock on Tumble, heart glasses on Lenteja and so on. Each is drawn in the house kit's
   // head coordinates and laid over the friend: [cover x, y of the kit's head-top point (100, 52), item, scale (0.825 px a unit unless given)].
   // The same drawings are in each game. ?ex= &ey= &er= nudge one; ?extra=0 leaves it off.
-  // ?tile=1 starts from the cover as it is in img/ (for a cover with no recipe here, Ducks Ahoy!).
-  const EXTRA = {"bath-time": [64, 287, "<g transform=\"translate(100 37)\"><path d=\"M-21,2 L-27,-6 L-16,-3 Z\" fill=\"#ffd23f\" stroke=\"#7a4e32\" stroke-width=\"3.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"9\" cy=\"-9\" r=\"11.5\" fill=\"#ffd23f\" stroke=\"#7a4e32\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"-1\" cy=\"7\" rx=\"21\" ry=\"12.5\" fill=\"#ffd23f\" stroke=\"#7a4e32\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"6\" cy=\"0\" rx=\"9\" ry=\"7\" fill=\"#ffd23f\"/><path d=\"M19,-11 L29,-8 L19,-4 Z\" fill=\"#ff9a3c\" stroke=\"#7a4e32\" stroke-width=\"3.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"12\" cy=\"-12\" r=\"2\" fill=\"#7a4e32\"/><path d=\"M-10,6 q7,7 14,0\" fill=\"none\" stroke=\"#f0b21e\" stroke-width=\"3\" stroke-linecap=\"round\"/></g>"], "double-bubble": [70, 284, "<defs><clipPath id=\"r2pb\"><path d=\"M100,12 L121,58 C108,62 92,62 79,58 Z\"/></clipPath></defs><g transform=\"rotate(8 100 56)\"><path d=\"M100,12 L121,58 C108,62 92,62 79,58 Z\" fill=\"#8fc6f0\"/><g clip-path=\"url(#r2pb)\" fill=\"#ffd166\"><circle cx=\"96\" cy=\"30\" r=\"3.4\"/><circle cx=\"106\" cy=\"42\" r=\"3.4\"/><circle cx=\"90\" cy=\"50\" r=\"3.4\"/><circle cx=\"112\" cy=\"56\" r=\"3.4\"/><circle cx=\"101\" cy=\"20\" r=\"2.6\"/></g><path d=\"M100,12 L121,58 C108,62 92,62 79,58 Z\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"4\" stroke-linejoin=\"round\"/><circle cx=\"100\" cy=\"10\" r=\"6.5\" fill=\"#ff8466\" stroke=\"#7a4e32\" stroke-width=\"3.6\"/></g>"], "roly-poly-lanes": [90, 290, "<defs><clipPath id=\"r2pm\"><path d=\"M100,12 L121,58 C108,62 92,62 79,58 Z\"/></clipPath></defs><g transform=\"rotate(8 100 56)\"><path d=\"M100,12 L121,58 C108,62 92,62 79,58 Z\" fill=\"#8fd3bd\"/><g clip-path=\"url(#r2pm)\" fill=\"#fff4dc\"><circle cx=\"96\" cy=\"30\" r=\"3.4\"/><circle cx=\"106\" cy=\"42\" r=\"3.4\"/><circle cx=\"90\" cy=\"50\" r=\"3.4\"/><circle cx=\"112\" cy=\"56\" r=\"3.4\"/><circle cx=\"101\" cy=\"20\" r=\"2.6\"/></g><path d=\"M100,12 L121,58 C108,62 92,62 79,58 Z\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"4\" stroke-linejoin=\"round\"/><circle cx=\"100\" cy=\"10\" r=\"6.5\" fill=\"#ffd166\" stroke=\"#7a4e32\" stroke-width=\"3.6\"/></g>"], "hamster-tubes": [72, 288, "<g transform=\"rotate(10 100 52)\"><g><ellipse cx=\"104\" cy=\"24.25\" rx=\"6.30\" ry=\"9.30\" transform=\"rotate(0 104 40)\" fill=\"#ffd23f\" stroke=\"#7a4e32\" stroke-width=\"3.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"104\" cy=\"24.25\" rx=\"6.30\" ry=\"9.30\" transform=\"rotate(36 104 40)\" fill=\"#ffd23f\" stroke=\"#7a4e32\" stroke-width=\"3.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"104\" cy=\"24.25\" rx=\"6.30\" ry=\"9.30\" transform=\"rotate(72 104 40)\" fill=\"#ffd23f\" stroke=\"#7a4e32\" stroke-width=\"3.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"104\" cy=\"24.25\" rx=\"6.30\" ry=\"9.30\" transform=\"rotate(108 104 40)\" fill=\"#ffd23f\" stroke=\"#7a4e32\" stroke-width=\"3.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"104\" cy=\"24.25\" rx=\"6.30\" ry=\"9.30\" transform=\"rotate(144 104 40)\" fill=\"#ffd23f\" stroke=\"#7a4e32\" stroke-width=\"3.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"104\" cy=\"24.25\" rx=\"6.30\" ry=\"9.30\" transform=\"rotate(180 104 40)\" fill=\"#ffd23f\" stroke=\"#7a4e32\" stroke-width=\"3.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"104\" cy=\"24.25\" rx=\"6.30\" ry=\"9.30\" transform=\"rotate(216 104 40)\" fill=\"#ffd23f\" stroke=\"#7a4e32\" stroke-width=\"3.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"104\" cy=\"24.25\" rx=\"6.30\" ry=\"9.30\" transform=\"rotate(252 104 40)\" fill=\"#ffd23f\" stroke=\"#7a4e32\" stroke-width=\"3.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"104\" cy=\"24.25\" rx=\"6.30\" ry=\"9.30\" transform=\"rotate(288 104 40)\" fill=\"#ffd23f\" stroke=\"#7a4e32\" stroke-width=\"3.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"104\" cy=\"24.25\" rx=\"6.30\" ry=\"9.30\" transform=\"rotate(324 104 40)\" fill=\"#ffd23f\" stroke=\"#7a4e32\" stroke-width=\"3.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"104\" cy=\"40\" r=\"9.30\" fill=\"#8a5a3a\" stroke=\"#7a4e32\" stroke-width=\"3.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"101.30\" cy=\"37.30\" r=\"2.40\" fill=\"#b98050\"/></g></g>"], "yarn-paws": [72, 300, "<g transform=\"translate(100,37) scale(1.25)\"><path d=\"M11,9 C20,14 14,24 24,26\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M11,9 C20,14 14,24 24,26\" fill=\"none\" stroke=\"#ff9f8a\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle r=\"15\" fill=\"#ff9f8a\" stroke=\"#7a4e32\" stroke-width=\"3.6\"/><path d=\"M-12,-6 C-4,-2 4,8 6,14 M-6,-13 C2,-6 10,2 13,7 M-14,4 C-8,2 -2,6 2,13 M3,-14 C7,-8 13,-5 14,-2\" fill=\"none\" stroke=\"#e8806c\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></g>"], "sock-drawer": [75, 292, "<g transform=\"translate(96,44) rotate(74) scale(1.3)\"><path d=\"M-8,-20 L8,-20 L8,6 C8,14 2,18 -6,18 L-14,18 C-20,18 -22,10 -16,6 L-8,2 Z\" fill=\"#8fc6f0\" stroke=\"#7a4e32\" stroke-width=\"3.2\" stroke-linejoin=\"round\"/><path d=\"M-8,-12 H8 M-8,-4 H8\" stroke=\"#fffaf0\" stroke-width=\"3.4\"/></g>"], "fours-company": [76, 290, "<g fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"4.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><g transform=\"translate(72.16 115) scale(1.3) translate(-72.16 -115)\"><path d=\"M72.16,130 C62.16,123 53.16,116 53.16,108 C53.16,101 59.16,97 64.16,97 C68.16,97 71.16,100 72.16,103 C73.16,100 76.16,97 80.16,97 C85.16,97 91.16,101 91.16,108 C91.16,116 82.16,123 72.16,130 Z\" stroke-width=\"3.38\"/></g><g transform=\"translate(127.84 115) scale(1.3) translate(-127.84 -115)\"><path d=\"M127.84,130 C117.84,123 108.84,116 108.84,108 C108.84,101 114.84,97 119.84,97 C123.84,97 126.84,100 127.84,103 C128.84,100 131.84,97 135.84,97 C140.84,97 146.84,101 146.84,108 C146.84,116 137.84,123 127.84,130 Z\" stroke-width=\"3.38\"/></g><path d=\"M96.9 107 Q100 103 103.1 107\"/></g>"], "snowfall-stars": [72, 288, "<g transform=\"translate(146 66) rotate(20) scale(1.2)\"><g transform=\"scale(1.35) translate(-122 -59)\"><circle cx=\"128.0\" cy=\"59.0\" r=\"4.2\" fill=\"#fffaf2\" stroke=\"#7a4e32\" stroke-width=\"1.8\"/><circle cx=\"123.9\" cy=\"64.7\" r=\"4.2\" fill=\"#fffaf2\" stroke=\"#7a4e32\" stroke-width=\"1.8\"/><circle cx=\"117.1\" cy=\"62.5\" r=\"4.2\" fill=\"#fffaf2\" stroke=\"#7a4e32\" stroke-width=\"1.8\"/><circle cx=\"117.1\" cy=\"55.5\" r=\"4.2\" fill=\"#fffaf2\" stroke=\"#7a4e32\" stroke-width=\"1.8\"/><circle cx=\"123.9\" cy=\"53.3\" r=\"4.2\" fill=\"#fffaf2\" stroke=\"#7a4e32\" stroke-width=\"1.8\"/><circle cx=\"122\" cy=\"59\" r=\"3\" fill=\"#ffd45a\" stroke=\"#7a4e32\" stroke-width=\"1.6\"/></g></g>"], "spider-solitaire": [72, 290, "<g fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"4.4\"><rect x=\"54.1\" y=\"88\" width=\"39.0\" height=\"34\" rx=\"7\"/><rect x=\"106.9\" y=\"88\" width=\"39.0\" height=\"34\" rx=\"7\"/><path d=\"M93.1 101 H106.9\" stroke-linecap=\"round\"/></g>"], "carrot-patch": [81.5, 287, "<defs><clipPath id=\"r2dlhc\"><path d=\"M-80,-80 H280 V114 H190 C180,88 142,60 100,54 C58,60 20,88 10,114 H-80 Z\"/></clipPath><clipPath id=\"r2dlhn\"><path d=\"M66,66 C58,40 56,6 62,-16 C66,-30 82,-30 86,-16 C90,6 90,40 86,62 Z M134,66 C142,40 144,6 138,-16 C134,-30 118,-30 114,-16 C110,6 110,40 114,62 Z\"/></clipPath><clipPath id=\"r2dlho\"><path d=\"M-80,-80 H280 V340 H-80 Z M100,52 C146,52 172,74 172,112 C172,150 142,168 100,168 C58,168 28,150 28,112 C28,74 54,52 100,52 Z\" clip-rule=\"evenodd\"/></clipPath><mask id=\"r2dlhm\" maskUnits=\"userSpaceOnUse\" x=\"-80\" y=\"-80\" width=\"360\" height=\"420\"><rect x=\"-80\" y=\"-80\" width=\"360\" height=\"420\" fill=\"#fff\"/><path d=\"M-80,-80 H280 V114 H190 C180,88 142,60 100,54 C58,60 20,88 10,114 H-80 Z\" fill=\"#000\" clip-path=\"url(#r2dlhn)\"/></mask></defs><g mask=\"url(#r2dlhm)\"><path d=\"M100,40 C98,26 104,16 112,12\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M100,40 C98,26 104,16 112,12\" fill=\"none\" stroke=\"#7cc46a\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><defs><clipPath id=\"r2dlhb\"><path d=\"M10,102 C18,76 56,46 100,40 C144,46 182,76 190,102 Q175.0,101.0 160.0,91.0 Q145.0,91.5 130.0,82.9 Q115.0,86.0 100.0,80.0 Q85.0,86.0 70.0,82.9 Q55.0,91.5 40.0,91.0 Q25.0,101.0 10.0,102.0 Z\"/></clipPath></defs><path d=\"M10,102 C18,76 56,46 100,40 C144,46 182,76 190,102 Q175.0,101.0 160.0,91.0 Q145.0,91.5 130.0,82.9 Q115.0,86.0 100.0,80.0 Q85.0,86.0 70.0,82.9 Q55.0,91.5 40.0,91.0 Q25.0,101.0 10.0,102.0 Z\" fill=\"#8fcf7a\"/><g clip-path=\"url(#r2dlhb)\" fill=\"none\" stroke=\"#6fb35f\" stroke-width=\"2.6\" stroke-linecap=\"round\"><path d=\"M100,42 C72,52 42,74 24,98 M100,42 C128,52 158,74 176,98 M100,42 C86,56 72,70 62,84 M100,42 C114,56 128,70 138,84 M100,42 V78\"/></g><path d=\"M10,102 C18,76 56,46 100,40 C144,46 182,76 190,102 Q175.0,101.0 160.0,91.0 Q145.0,91.5 130.0,82.9 Q115.0,86.0 100.0,80.0 Q85.0,86.0 70.0,82.9 Q55.0,91.5 40.0,91.0 Q25.0,101.0 10.0,102.0 Z\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"4\" stroke-linejoin=\"round\"/></g><clipPath id=\"r2dlhx\"><path d=\"M-80,-80 H280 V340 H-80 Z M66,66 C58,40 56,6 62,-16 C66,-30 82,-30 86,-16 C90,6 90,40 86,62 Z M134,66 C142,40 144,6 138,-16 C134,-30 118,-30 114,-16 C110,6 110,40 114,62 Z\" clip-rule=\"evenodd\"/></clipPath><g clip-path=\"url(#r2dlhc)\"><g clip-path=\"url(#r2dlho)\"><g clip-path=\"url(#r2dlhx)\"><path d=\"M66,66 C58,40 56,6 62,-16 C66,-30 82,-30 86,-16 C90,6 90,40 86,62 Z M134,66 C142,40 144,6 138,-16 C134,-30 118,-30 114,-16 C110,6 110,40 114,62 Z\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"10\" stroke-linejoin=\"round\"/></g></g></g><g clip-path=\"url(#r2dlhn)\"><path d=\"M10,114 C20,88 58,60 100,54 C142,60 180,88 190,114\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"4\" stroke-linecap=\"round\"/></g>", 0.813], "double-bubble-frosting": [88, 279, "<defs><clipPath id=\"r2chp\"><path d=\"M65,56 C46,55 43,30 64,27 C63,9 86,2 100,13 C114,2 137,9 136,27 C157,30 154,55 135,56 Z\"/></clipPath><clipPath id=\"r2chb\"><path d=\"M65,54 H135 V71 C112,67.6 88,67.6 65,71 Z\"/></clipPath></defs><path d=\"M65,56 C46,55 43,30 64,27 C63,9 86,2 100,13 C114,2 137,9 136,27 C157,30 154,55 135,56 Z\" fill=\"#fffdf8\"/><path d=\"M82,55 C79,46 79,37 83,29 M100,55 V24 M118,55 C121,46 121,37 117,29\" fill=\"none\" stroke=\"#ebe4da\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M65,56 C46,55 43,30 64,27 C63,9 86,2 100,13 C114,2 137,9 136,27 C157,30 154,55 135,56 Z\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M65,54 H135 V71 C112,67.6 88,67.6 65,71 Z\" fill=\"#fffdf8\"/><path d=\"M65,54 H135 V71 C112,67.6 88,67.6 65,71 Z\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"4\" stroke-linejoin=\"round\"/>", 0.9], "cookie-box": [112, 278, "<defs><clipPath id=\"r2chp\"><path d=\"M65,56 C46,55 43,30 64,27 C63,9 86,2 100,13 C114,2 137,9 136,27 C157,30 154,55 135,56 Z\"/></clipPath><clipPath id=\"r2chb\"><path d=\"M65,54 H135 V71 C112,67.6 88,67.6 65,71 Z\"/></clipPath></defs><path d=\"M65,56 C46,55 43,30 64,27 C63,9 86,2 100,13 C114,2 137,9 136,27 C157,30 154,55 135,56 Z\" fill=\"#fffdf8\"/><path d=\"M82,55 C79,46 79,37 83,29 M100,55 V24 M118,55 C121,46 121,37 117,29\" fill=\"none\" stroke=\"#ebe4da\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M65,56 C46,55 43,30 64,27 C63,9 86,2 100,13 C114,2 137,9 136,27 C157,30 154,55 135,56 Z\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M65,54 H135 V71 C112,67.6 88,67.6 65,71 Z\" fill=\"#fffdf8\"/><path d=\"M65,54 H135 V71 C112,67.6 88,67.6 65,71 Z\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"4\" stroke-linejoin=\"round\"/>", 0.9]};
+    const EXTRA = {"double-bubble": [70, 284, "<defs><clipPath id=\"r2pb\"><path d=\"M100,12 L121,58 C108,62 92,62 79,58 Z\"/></clipPath></defs><g transform=\"rotate(8 100 56)\"><path d=\"M100,12 L121,58 C108,62 92,62 79,58 Z\" fill=\"#8fc6f0\"/><g clip-path=\"url(#r2pb)\" fill=\"#ffd166\"><circle cx=\"96\" cy=\"30\" r=\"3.4\"/><circle cx=\"106\" cy=\"42\" r=\"3.4\"/><circle cx=\"90\" cy=\"50\" r=\"3.4\"/><circle cx=\"112\" cy=\"56\" r=\"3.4\"/><circle cx=\"101\" cy=\"20\" r=\"2.6\"/></g><path d=\"M100,12 L121,58 C108,62 92,62 79,58 Z\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"4\" stroke-linejoin=\"round\"/><circle cx=\"100\" cy=\"10\" r=\"6.5\" fill=\"#ff8466\" stroke=\"#7a4e32\" stroke-width=\"3.6\"/></g>"], "roly-poly-lanes": [90, 290, "<defs><clipPath id=\"r2pm\"><path d=\"M100,12 L121,58 C108,62 92,62 79,58 Z\"/></clipPath></defs><g transform=\"rotate(8 100 56)\"><path d=\"M100,12 L121,58 C108,62 92,62 79,58 Z\" fill=\"#8fd3bd\"/><g clip-path=\"url(#r2pm)\" fill=\"#fff4dc\"><circle cx=\"96\" cy=\"30\" r=\"3.4\"/><circle cx=\"106\" cy=\"42\" r=\"3.4\"/><circle cx=\"90\" cy=\"50\" r=\"3.4\"/><circle cx=\"112\" cy=\"56\" r=\"3.4\"/><circle cx=\"101\" cy=\"20\" r=\"2.6\"/></g><path d=\"M100,12 L121,58 C108,62 92,62 79,58 Z\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"4\" stroke-linejoin=\"round\"/><circle cx=\"100\" cy=\"10\" r=\"6.5\" fill=\"#ffd166\" stroke=\"#7a4e32\" stroke-width=\"3.6\"/></g>"], "hamster-tubes": [72, 288, "<g transform=\"rotate(10 100 52)\"><g><ellipse cx=\"104\" cy=\"24.25\" rx=\"6.30\" ry=\"9.30\" transform=\"rotate(0 104 40)\" fill=\"#ffd23f\" stroke=\"#7a4e32\" stroke-width=\"3.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"104\" cy=\"24.25\" rx=\"6.30\" ry=\"9.30\" transform=\"rotate(36 104 40)\" fill=\"#ffd23f\" stroke=\"#7a4e32\" stroke-width=\"3.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"104\" cy=\"24.25\" rx=\"6.30\" ry=\"9.30\" transform=\"rotate(72 104 40)\" fill=\"#ffd23f\" stroke=\"#7a4e32\" stroke-width=\"3.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"104\" cy=\"24.25\" rx=\"6.30\" ry=\"9.30\" transform=\"rotate(108 104 40)\" fill=\"#ffd23f\" stroke=\"#7a4e32\" stroke-width=\"3.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"104\" cy=\"24.25\" rx=\"6.30\" ry=\"9.30\" transform=\"rotate(144 104 40)\" fill=\"#ffd23f\" stroke=\"#7a4e32\" stroke-width=\"3.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"104\" cy=\"24.25\" rx=\"6.30\" ry=\"9.30\" transform=\"rotate(180 104 40)\" fill=\"#ffd23f\" stroke=\"#7a4e32\" stroke-width=\"3.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"104\" cy=\"24.25\" rx=\"6.30\" ry=\"9.30\" transform=\"rotate(216 104 40)\" fill=\"#ffd23f\" stroke=\"#7a4e32\" stroke-width=\"3.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"104\" cy=\"24.25\" rx=\"6.30\" ry=\"9.30\" transform=\"rotate(252 104 40)\" fill=\"#ffd23f\" stroke=\"#7a4e32\" stroke-width=\"3.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"104\" cy=\"24.25\" rx=\"6.30\" ry=\"9.30\" transform=\"rotate(288 104 40)\" fill=\"#ffd23f\" stroke=\"#7a4e32\" stroke-width=\"3.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"104\" cy=\"24.25\" rx=\"6.30\" ry=\"9.30\" transform=\"rotate(324 104 40)\" fill=\"#ffd23f\" stroke=\"#7a4e32\" stroke-width=\"3.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"104\" cy=\"40\" r=\"9.30\" fill=\"#8a5a3a\" stroke=\"#7a4e32\" stroke-width=\"3.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"101.30\" cy=\"37.30\" r=\"2.40\" fill=\"#b98050\"/></g></g>"], "yarn-paws": [72, 300, "<g transform=\"translate(100,37) scale(1.25)\"><path d=\"M11,9 C20,14 14,24 24,26\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M11,9 C20,14 14,24 24,26\" fill=\"none\" stroke=\"#ff9f8a\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle r=\"15\" fill=\"#ff9f8a\" stroke=\"#7a4e32\" stroke-width=\"3.6\"/><path d=\"M-12,-6 C-4,-2 4,8 6,14 M-6,-13 C2,-6 10,2 13,7 M-14,4 C-8,2 -2,6 2,13 M3,-14 C7,-8 13,-5 14,-2\" fill=\"none\" stroke=\"#e8806c\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></g>"], "sock-drawer": [75, 292, "<g transform=\"translate(96,44) rotate(74) scale(1.3)\"><path d=\"M-8,-20 L8,-20 L8,6 C8,14 2,18 -6,18 L-14,18 C-20,18 -22,10 -16,6 L-8,2 Z\" fill=\"#8fc6f0\" stroke=\"#7a4e32\" stroke-width=\"3.2\" stroke-linejoin=\"round\"/><path d=\"M-8,-12 H8 M-8,-4 H8\" stroke=\"#fffaf0\" stroke-width=\"3.4\"/></g>"], "fours-company": [76, 290, "<g fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"4.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><g transform=\"translate(72.16 115) scale(1.3) translate(-72.16 -115)\"><path d=\"M72.16,130 C62.16,123 53.16,116 53.16,108 C53.16,101 59.16,97 64.16,97 C68.16,97 71.16,100 72.16,103 C73.16,100 76.16,97 80.16,97 C85.16,97 91.16,101 91.16,108 C91.16,116 82.16,123 72.16,130 Z\" stroke-width=\"3.38\"/></g><g transform=\"translate(127.84 115) scale(1.3) translate(-127.84 -115)\"><path d=\"M127.84,130 C117.84,123 108.84,116 108.84,108 C108.84,101 114.84,97 119.84,97 C123.84,97 126.84,100 127.84,103 C128.84,100 131.84,97 135.84,97 C140.84,97 146.84,101 146.84,108 C146.84,116 137.84,123 127.84,130 Z\" stroke-width=\"3.38\"/></g><path d=\"M96.9 107 Q100 103 103.1 107\"/></g>"], "snowfall-stars": [72, 288, "<g transform=\"translate(146 66) rotate(20) scale(1.2)\"><g transform=\"scale(1.35) translate(-122 -59)\"><circle cx=\"128.0\" cy=\"59.0\" r=\"4.2\" fill=\"#fffaf2\" stroke=\"#7a4e32\" stroke-width=\"1.8\"/><circle cx=\"123.9\" cy=\"64.7\" r=\"4.2\" fill=\"#fffaf2\" stroke=\"#7a4e32\" stroke-width=\"1.8\"/><circle cx=\"117.1\" cy=\"62.5\" r=\"4.2\" fill=\"#fffaf2\" stroke=\"#7a4e32\" stroke-width=\"1.8\"/><circle cx=\"117.1\" cy=\"55.5\" r=\"4.2\" fill=\"#fffaf2\" stroke=\"#7a4e32\" stroke-width=\"1.8\"/><circle cx=\"123.9\" cy=\"53.3\" r=\"4.2\" fill=\"#fffaf2\" stroke=\"#7a4e32\" stroke-width=\"1.8\"/><circle cx=\"122\" cy=\"59\" r=\"3\" fill=\"#ffd45a\" stroke=\"#7a4e32\" stroke-width=\"1.6\"/></g></g>"], "spider-solitaire": [72, 290, "<g fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"4.4\"><rect x=\"54.1\" y=\"88\" width=\"39.0\" height=\"34\" rx=\"7\"/><rect x=\"106.9\" y=\"88\" width=\"39.0\" height=\"34\" rx=\"7\"/><path d=\"M93.1 101 H106.9\" stroke-linecap=\"round\"/></g>"], "carrot-patch": [81.5, 287, "<defs><clipPath id=\"r2dlhc\"><path d=\"M-80,-80 H280 V114 H190 C180,88 142,60 100,54 C58,60 20,88 10,114 H-80 Z\"/></clipPath><clipPath id=\"r2dlhn\"><path d=\"M66,66 C58,40 56,6 62,-16 C66,-30 82,-30 86,-16 C90,6 90,40 86,62 Z M134,66 C142,40 144,6 138,-16 C134,-30 118,-30 114,-16 C110,6 110,40 114,62 Z\"/></clipPath><clipPath id=\"r2dlho\"><path d=\"M-80,-80 H280 V340 H-80 Z M100,52 C146,52 172,74 172,112 C172,150 142,168 100,168 C58,168 28,150 28,112 C28,74 54,52 100,52 Z\" clip-rule=\"evenodd\"/></clipPath><mask id=\"r2dlhm\" maskUnits=\"userSpaceOnUse\" x=\"-80\" y=\"-80\" width=\"360\" height=\"420\"><rect x=\"-80\" y=\"-80\" width=\"360\" height=\"420\" fill=\"#fff\"/><path d=\"M-80,-80 H280 V114 H190 C180,88 142,60 100,54 C58,60 20,88 10,114 H-80 Z\" fill=\"#000\" clip-path=\"url(#r2dlhn)\"/></mask></defs><g mask=\"url(#r2dlhm)\"><path d=\"M100,40 C98,26 104,16 112,12\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M100,40 C98,26 104,16 112,12\" fill=\"none\" stroke=\"#7cc46a\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><defs><clipPath id=\"r2dlhb\"><path d=\"M10,102 C18,76 56,46 100,40 C144,46 182,76 190,102 Q175.0,101.0 160.0,91.0 Q145.0,91.5 130.0,82.9 Q115.0,86.0 100.0,80.0 Q85.0,86.0 70.0,82.9 Q55.0,91.5 40.0,91.0 Q25.0,101.0 10.0,102.0 Z\"/></clipPath></defs><path d=\"M10,102 C18,76 56,46 100,40 C144,46 182,76 190,102 Q175.0,101.0 160.0,91.0 Q145.0,91.5 130.0,82.9 Q115.0,86.0 100.0,80.0 Q85.0,86.0 70.0,82.9 Q55.0,91.5 40.0,91.0 Q25.0,101.0 10.0,102.0 Z\" fill=\"#8fcf7a\"/><g clip-path=\"url(#r2dlhb)\" fill=\"none\" stroke=\"#6fb35f\" stroke-width=\"2.6\" stroke-linecap=\"round\"><path d=\"M100,42 C72,52 42,74 24,98 M100,42 C128,52 158,74 176,98 M100,42 C86,56 72,70 62,84 M100,42 C114,56 128,70 138,84 M100,42 V78\"/></g><path d=\"M10,102 C18,76 56,46 100,40 C144,46 182,76 190,102 Q175.0,101.0 160.0,91.0 Q145.0,91.5 130.0,82.9 Q115.0,86.0 100.0,80.0 Q85.0,86.0 70.0,82.9 Q55.0,91.5 40.0,91.0 Q25.0,101.0 10.0,102.0 Z\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"4\" stroke-linejoin=\"round\"/></g><clipPath id=\"r2dlhx\"><path d=\"M-80,-80 H280 V340 H-80 Z M66,66 C58,40 56,6 62,-16 C66,-30 82,-30 86,-16 C90,6 90,40 86,62 Z M134,66 C142,40 144,6 138,-16 C134,-30 118,-30 114,-16 C110,6 110,40 114,62 Z\" clip-rule=\"evenodd\"/></clipPath><g clip-path=\"url(#r2dlhc)\"><g clip-path=\"url(#r2dlho)\"><g clip-path=\"url(#r2dlhx)\"><path d=\"M66,66 C58,40 56,6 62,-16 C66,-30 82,-30 86,-16 C90,6 90,40 86,62 Z M134,66 C142,40 144,6 138,-16 C134,-30 118,-30 114,-16 C110,6 110,40 114,62 Z\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"10\" stroke-linejoin=\"round\"/></g></g></g><g clip-path=\"url(#r2dlhn)\"><path d=\"M10,114 C20,88 58,60 100,54 C142,60 180,88 190,114\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"4\" stroke-linecap=\"round\"/></g>", 0.813], "double-bubble-frosting": [88, 279, "<defs><clipPath id=\"r2chp\"><path d=\"M65,56 C46,55 43,30 64,27 C63,9 86,2 100,13 C114,2 137,9 136,27 C157,30 154,55 135,56 Z\"/></clipPath><clipPath id=\"r2chb\"><path d=\"M65,54 H135 V71 C112,67.6 88,67.6 65,71 Z\"/></clipPath></defs><path d=\"M65,56 C46,55 43,30 64,27 C63,9 86,2 100,13 C114,2 137,9 136,27 C157,30 154,55 135,56 Z\" fill=\"#fffdf8\"/><path d=\"M82,55 C79,46 79,37 83,29 M100,55 V24 M118,55 C121,46 121,37 117,29\" fill=\"none\" stroke=\"#ebe4da\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M65,56 C46,55 43,30 64,27 C63,9 86,2 100,13 C114,2 137,9 136,27 C157,30 154,55 135,56 Z\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M65,54 H135 V71 C112,67.6 88,67.6 65,71 Z\" fill=\"#fffdf8\"/><path d=\"M65,54 H135 V71 C112,67.6 88,67.6 65,71 Z\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"4\" stroke-linejoin=\"round\"/>", 0.9], "cookie-box": [112, 278, "<defs><clipPath id=\"r2chp\"><path d=\"M65,56 C46,55 43,30 64,27 C63,9 86,2 100,13 C114,2 137,9 136,27 C157,30 154,55 135,56 Z\"/></clipPath><clipPath id=\"r2chb\"><path d=\"M65,54 H135 V71 C112,67.6 88,67.6 65,71 Z\"/></clipPath></defs><path d=\"M65,56 C46,55 43,30 64,27 C63,9 86,2 100,13 C114,2 137,9 136,27 C157,30 154,55 135,56 Z\" fill=\"#fffdf8\"/><path d=\"M82,55 C79,46 79,37 83,29 M100,55 V24 M118,55 C121,46 121,37 117,29\" fill=\"none\" stroke=\"#ebe4da\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M65,56 C46,55 43,30 64,27 C63,9 86,2 100,13 C114,2 137,9 136,27 C157,30 154,55 135,56 Z\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M65,54 H135 V71 C112,67.6 88,67.6 65,71 Z\" fill=\"#fffdf8\"/><path d=\"M65,54 H135 V71 C112,67.6 88,67.6 65,71 Z\" fill=\"none\" stroke=\"#7a4e32\" stroke-width=\"4\" stroke-linejoin=\"round\"/>", 0.9]};
   if (Q.get("tile")) add(`<img src="../../img/${C}.jpg" style="position:absolute;left:0;top:0;width:480px;height:480px;z-index:4">`);
   if (EXTRA[C] && FRIENDS && Q.get("extra") !== "0") {
     const [hx, hy, item, k = 0.825] = EXTRA[C], x = +(Q.get("ex") || hx), y = +(Q.get("ey") || hy), r = +(Q.get("er") || 0);
@@ -512,6 +775,19 @@ if (Q.get("bp") !== "0") {
     d.style.top = (+(Q.get("fb") || 452) - (bb.y + bb.height + 40) * k) + "px";
   }
   scene.querySelectorAll("img.fr, .clip, .art").forEach((e) => { if (!e.style.zIndex) e.style.zIndex = 3; });
+}
+// THE WALL MOTIF (the cover system): real wallpaper, one even repeat edge to edge (Jaime, 2026-12-29: "a full pattern in
+// the back", not shapes dodging the board). Each tile is laid in columns, every other column dropped half a tile (a
+// half-drop repeat), and the board, buddy and shelf simply sit on top of it.
+if (CTHEME[C] && CTHEME[C].m) {
+  const t = CTHEME[C], T = t.T || 132, W = Math.max(innerWidth, 480);
+  let g = "";
+  for (let col = -1; col * T < W + T; col++) for (let ty = -T; ty < 480 + T; ty += T) for (const [s, x, y, rot = 0, k = 1, cc] of t.m) {
+    const X = col * T + x, Y = ty + y + (col % 2 ? T / 2 : 0);
+    if (Y - 20 > 445 || Y < -20 || X < -20 || X > W + 20) continue;
+    g += atS(X, Y, rot, k, SH[s](cc ? t[cc] : t.i, t.w));
+  }
+  document.body.insertAdjacentHTML("afterbegin", `<svg id="motif" style="position:fixed;left:0;top:0;width:${W}px;height:480px" viewBox="0 0 ${W} 480">${g}</svg>`);
 }
 document.title = "ready";
 })();

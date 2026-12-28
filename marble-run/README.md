@@ -44,6 +44,6 @@ each room with its own calm colours and its own music voices. No timers, no live
 - **Test handles:** `MARBLE.demoWin(id)` places a level's recorded build and runs it to the full win (the smoke robot's
   hook); `MARBLE.demoMid(id, secs)` freezes a run part way; `MARBLE.demoBuild(id, n)` places part of a build;
   `MARBLE.fakeDone(n)` marks levels done for pictures of the menu and the jar. `?level=c3` opens a level.
-- **Pictures:** the arcade tile is `tools/tile.html` at 480 x 480 (the board picture is `tools/tile-board.png`; the
+- **Pictures:** the arcade cover is made by `arcade/tools/covers/covers.html` like every game's (see `arcade/tools/covers/README.md`) (the board picture is `arcade/tools/covers/boards/marble-run.png`; the
   cover buddy Blueberry is his cast drawing from `dress-up/js/cast.js`, on the cover only); the share picture comes from
   `arcade/tools/og/make_og.py`.

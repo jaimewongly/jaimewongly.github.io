@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Ducks Ahoy!'s cover board, board only (2026-12-29): the real board, drawn live with the game's own css/style.css,
+     js/art.js and js/rules.js (your harbour mid-game: the whole fleet hidden, a few of the friend's looks that found
+     nothing, and one that found the ferry), in its own dock frame. The cover itself (wall, shelf, Pip with her ducky,
+     tilt) is arcade/tools/covers/covers.html?c=bath-time; this page only draws the board flat on a see-through background
+     for arcade/tools/covers/boards/bath-time.png (python arcade/tools/covers/capture_boards.py). -->
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+html,body{margin:0;min-height:0;background:transparent !important}
+#board{position:absolute;left:0;top:0;--cs:37px}
+#board *{animation:none !important;transition:none !important}
+</style></head><body>
+<div class="board" id="board"></div>
+<script src="../js/art.js"></script>
+<script src="../js/rules.js"></script>
+<script>
+const Q = new URLSearchParams(location.search);
+const load = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+(async () => {
+  // the board, built the way game.js builds it (boardSkeleton, toyHtml, marksHtml, calm)
+  const N = RULES.N;
+  const fleet = [
+    { id: "b4", len: 4, look: 0, r: 1, c: 3 }, { id: "b3a", len: 3, look: 1, r: 3, c: 7, v: true },
+    { id: "b3b", len: 3, look: 2, r: 5, c: 1 }, { id: "b2", len: 2, look: 3, r: 7, c: 4 },
+    { id: "d1", len: 1, look: 0, r: 2, c: 1 }, { id: "d2", len: 1, look: 0, r: 4, c: 4 },
+  ];
+  const looks = { 1: false, 6: false, 20: false, 26: false, 32: false, 46: false, 50: false, 58: false, 12: true };
+  let cells = "";
+  for (let i = 0; i < N * N; i++) {
+    const r = Math.floor(i / N), c = i % N, calm = i in looks;
+    cells += `<button class="cell${(r + c) % 2 ? " alt" : ""}${calm ? " calm" : ""}">` + ((r * 3 + c * 5) % 9 === 0 ? `<i class="wave">${ART.wave()}</i>` : "") + `</button>`;
+  }
+  const toys = fleet.map((t) => `<div class="toy${RULES.isDuck(t) ? " is-duck" : ""}${t.v ? " vert" : ""}" style="--r:${t.r};--c:${t.c};--len:${t.len}">${RULES.isDuck(t) ? ART.duck() : ART.boat(t.len, t.look)}</div>`).join("");
+  const marks = Object.keys(looks).map((k) => { const i = +k; return `<div class="mk mk-${looks[i] ? "bonk" : "miss"}" style="--r:${Math.floor(i / N)};--c:${i % N}">${ART[looks[i] ? "bonk" : "miss"]()}</div>`; }).join("");
+  document.getElementById("board").innerHTML = `<div class="water">${cells}</div><div class="toys">${toys}</div><div class="marks">${marks}</div>`;
+
+  await document.fonts.ready;
+  document.title = "ready";
+})();
+</script>
+</body></html>

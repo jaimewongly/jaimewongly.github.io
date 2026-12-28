@@ -26,5 +26,5 @@ no daily and no streaks. In the Book Nook with the other word games.
   `trailride.music`.
 - **Test handles:** `TRAIL.demoWin(len, diff, over)` plays a whole win (the smoke robot's hook);
   `TRAIL.demoClimb(len, diff, made)` stops part way up.
-- **Pictures:** the arcade tile is `tools/tile.html` at 480 x 480; the share picture comes from
+- **Pictures:** the arcade cover is made by `arcade/tools/covers/covers.html` like every game's (see `arcade/tools/covers/README.md`); its board is drawn by `tools/cover-board.html`; the share picture comes from
   `arcade/tools/og/make_og.py`.
