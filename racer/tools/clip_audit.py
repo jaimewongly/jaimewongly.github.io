@@ -34,6 +34,7 @@ KNOWN = {
                 "cyrail": "spiral rail tiles", "cyviad": "viaduct arches tile", "cyrib*": "the glass tube's ribs reach the floor", "cybldg*": "the ground band under each building",
                 "cyrailx": "its piers stand on the ground", "cygate": "its piers stand on the ground", "cypergola": "its posts stand on the ground"},
     "MOON": {},
+    "BADLANDS": {"hbcliff*": "cliff wall tiles", "hbrneck": "the clay mound runs to the ground", "hbrleg": "the clay mound runs to the ground", "hbhill*": "the hill stands on the ground (its foot is the bottom edge)"},   # HOODOO
     "VOLCANO": {"wave*": "the sea runs on under the breaker", "wfall": "the cliff runs on either side", "lhouse": "the islet's rocks spread to the edges",
                 "vwall*": "the flank's rock panels tile side by side", "vo_pface": "the tunnel face tile (solid on purpose)"},
     "BLOSSOM": {"bwall*": "the temple wall runs on past the frame, 5%"},

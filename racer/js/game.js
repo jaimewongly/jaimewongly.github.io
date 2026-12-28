@@ -13,6 +13,7 @@
   if (window.MYROOM) THEMES.room = window.MYROOM;   // ROOM: Tiny in My Room (js/scenery-room.js), a test track for now
   if (window.TOWNRUN) THEMES.town = window.TOWNRUN;   // [track-town] Around the Town (js/scenery-town.js), update 2
   if (window.HIDEAWAY) THEMES.hamster = window.HIDEAWAY;   // [hamster] Hamster Hideaway, a test track (js/scenery-hamster.js)
+  if (window.BADLANDS) THEMES.hoodoo = window.BADLANDS;   // HOODOO: Hoodoo Badlands (js/scenery-hoodoo.js), a test track for now
   const J = window.JUMPS || null;   // airborne jumps (js/jumps.js): only tracks with T.jumps use them
   const TH = () => THEMES[T.theme] || SCENE;
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -202,6 +203,7 @@
   if (window.MYROOM) WORLD_BAKE.room = "MYROOM";   // ROOM: its world bakes only while it is raced
   if (window.TOWNRUN) WORLD_BAKE.town = "TOWNRUN";   // [track-town] Around the Town
   WORLD_BAKE.hamster = "HIDEAWAY";   // [hamster] Hamster Hideaway's pictures (js/scenery-hamster.js)
+  if (window.BADLANDS) WORLD_BAKE.hoodoo = "BADLANDS";   // HOODOO: its world bakes only while it is raced
   let baked = false, vividOn = false, loadedTheme = null, themeKeys = null;
   const VIVID = new WeakSet();
   function markVivid(v) { (Array.isArray(v) ? v : [v]).forEach((c) => { if (c && typeof c === "object") VIVID.add(c); }); }
@@ -1652,7 +1654,8 @@
     // speed lines while boosting (and soaring off the big jump): flat cream streaks rushing out past the screen's sides,
     // never over the road in the middle
     const sl = player.boostT > 0 && !blimp ? clamp((player.boostM - 1) / 0.36, 0.5, 1) : player.air && player.air.big ? 0.6 : 0;
-    speedLines.a += ((sl > 0 ? 1 : 0) - speedLines.a) * (sl > 0 ? 0.35 : 0.12);
+    const slOn = sl > 0 && !(T.calmLines && player.boostM < 1.3 && !(player.air && player.air.big));   // HOODOO: a track may keep them for the big boosts only
+    speedLines.a += ((slOn ? 1 : 0) - speedLines.a) * (slOn ? 0.35 : 0.12);
     if (speedLines.a > 0.02) drawSpeedLines(Math.max(sl, 0.5), speedLines.a, t);
     // particles (screen space)
     for (const p of parts) {
