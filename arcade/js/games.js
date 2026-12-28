@@ -403,7 +403,7 @@ window.ARCADE_GAMES = [
     },
   },
   {
-    id: "picross", name: "Pixel Pals", url: "/pixel-pals-picross/", img: "img/picross.jpg",
+    id: "picross", name: "Pixel Pals", url: "/pixel-pals-picross/", img: "img/picross.jpg", fresh: "2026-12-28T02:00-06:00",   // 31 new smaller puzzles (picross-more)
     blurb: "Fill the grid to reveal a cute picture.", color: "#ffe3a8", tags: ["puzzle", "cozy"],
     read(s) {
       const n = s.size(s.json("pixelpals.solved"));
@@ -733,7 +733,7 @@ window.ARCADE_GAMES = [
     // endless only since 2026-12-27: wins counts every puzzle solved (an old save's numbered ones were folded in)
     read: (s) => { const d = s.json("galaxies:v1") || {}, n = +d.wins || (d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0);
       return { stats: [n && `${n} puzzle${n === 1 ? "" : "s"} solved`] }; } },
-  { id: "balance", name: "Wobble Rock", url: "/balance/", img: "img/balance.jpg", blurb: "Stack the stones on the stone heads in the sea and hold steady.", color: "#a9dedb", tags: ["action"],
+  { id: "balance", name: "Wobble Rock", url: "/balance/", img: "img/balance.jpg", fresh: "2026-12-28T01:30-06:00",   /* Tricky stones chapter (wobble-hard) */ blurb: "Stack the stones on the stone heads in the sea and hold steady.", color: "#a9dedb", tags: ["action"],
     read: (s) => (s.json("balance:v1"), { stats: [] }) },
   { id: "toy-box", name: "Tiki Getaway", url: "/toy-box/", img: "img/toy-box.jpg", blurb: "Slide the carved blocks so the fierce little tiki mask can make its getaway.", color: "#8fa883", tags: ["puzzle"],
     read: (s) => (s.json("toy-box-v1"), { stats: [] }) },
