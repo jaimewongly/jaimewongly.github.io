@@ -271,6 +271,11 @@ window.SND = (() => {
     duckBlock(q) { q = q == null ? 1 : q;   // the duck takes the hit: a big squeak and a rubbery bounce
       tone(1300, 0.09, { to: 2100, vol: 0.18 * q, type: "square" }); tone(1900, 0.1, { to: 1100, vol: 0.15 * q, type: "square", at: 0.09 });
       tone(300, 0.3, { to: 700, vol: 0.18 * q, type: "sine", at: 0.05 }); },
+    // [hamster] the seed splash (Hamster Hideaway): a dry, soft rattle of sunflower seeds landing, thinning out
+    seedRattle() {
+      noise(0.32, { f: 1500, fto: 800, q: 0.6, vol: 0.045, att: 0.012 });
+      for (let i = 0; i < 24; i++) { const a = Math.pow(i / 24, 1.7) * 0.6; noise(0.022, { f: 2300 + Math.random() * 2400, q: 3.2, vol: 0.075 * (1 - a) + 0.012, att: 0.002, at: a + Math.random() * 0.02 }); }
+    },
     confettiHit() { noise(0.6, { f: 3800, fto: 2000, q: 0.8, vol: 0.09, att: 0.02 }); for (let i = 0; i < 8; i++) noise(0.03, { f: 3500 + Math.random() * 2500, q: 2, vol: 0.05, att: 0.003, at: Math.random() * 0.6 }); },
   };
   // a friend's (q under 1) launch, hit or duck sound: whole or not at all, and not at all while many are playing

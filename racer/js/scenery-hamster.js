@@ -385,7 +385,7 @@ window.HIDEAWAY = (() => {
     for (let i = at.cork + 20, n = 0; i < at.deck; i += 30, n++) { if (n % 2) home(i, (n % 4 < 2 ? 1 : -1) * (7 + (n % 3) * 2), n % 5); else put(i, "mound", (n % 4 < 2 ? -1 : 1) * (8 + n % 4), 3400, n % 3); }
     put(at.cork + 150, "arch", -12, 10000, 2, { span: 6 });
     // THE CROSSOVER: a tube crossing over yours on the top deck (drawn on its own), homes far below
-    home(at.deck + 30, -9, 2); home(at.deck + 56, 10, 0); put(at.deck + 44, "bowl", 7.5, BOWL_W * 0.9);
+    home(at.deck + 30, -9, 2); home(at.deck + 20, 10, 0); put(at.deck + 44, "bowl", 7.5, BOWL_W * 0.9);
     // the Cross Junction: the four-way hub (drawn on its own), legs
     for (let i = at.junc + 4; i < T.LIP - 8; i += 22) { put(i, "leg", -1.9, 0, 0); put(i + 11, "leg", 1.9, 0, 0); }
     home(at.junc + 40, 9, 1); put(at.junc + 70, "mound", -9, 3200, 2);
@@ -452,6 +452,7 @@ window.HIDEAWAY = (() => {
     // ---------- YOUR TUBE, then its floor (the road) ----------
     tube(g, W, H, i0, camSeg);
     roadAll(g, W, H, now);
+    crossTube(g, W, H, i0, now, true);   // the Crossover's tube in front of the far end of yours
   }
 
   // the bedroom: the wall (the seed wallpaper), its furniture strip along the floor, the bedding floor
@@ -669,28 +670,36 @@ window.HIDEAWAY = (() => {
     g.globalAlpha = 1;
   }
 
-  // ---------- THE CROSSOVER: a clear tube crossing over yours, a hamster trotting through it, left to right ----------
-  let crossX = -9, crossStep = 0;
-  function crossTube(g, W, H, i0, now) {
-    const N = TR.N, ci = at.deck + 26, d = mod(ci - i0, N); if (d > 190) return;
+  // ---------- THE CROSSOVER: another tube crosses yours at eye level, a hamster trotting through it, left to right ----------
+  // (a four-way crossing: the lilac tube runs across your view at the height of your own tube; you see it, and its
+  // hamster, through your clear plastic as you come up to it. The hamster's walk goes with your approach, always
+  // forwards: it trots across in front of you while you're still far off and is over to the right long before you pass.)
+  let crossX = -10, crossStep = 0, crossLap = -1, crossL = -7, crossR = 3.5;
+  function crossTube(g, W, H, i0, now, inner) {   // inner: again after your tube and road, in the crossing's opening
+    const N = TR.N, ci = at.deck + 56, d = mod(ci - i0, N); if (d > 196 || d < 3) return;
     const s = TR.segs[ci % N]; if (!okSeg(s)) return;
-    const u = u1(s), yb = s.p1.screen.y - (H0 + R + 40) * u, th = 2 * R * 0.75 * u, yt = yb - th, cy = (yb + yt) / 2, x0 = -W, x1 = W * 2;
-    if (yb < -40) return;
-    const dt = Math.min(0.1, Math.max(0, now - (crossTube.t || now))); crossTube.t = now;
-    crossX += dt * 3.2; crossStep += dt * 3.2 * RW / 190; if (crossX > 9) crossX = -9;
-    const cx = s.p1.screen.x;
-    // its posts down to your tube's sides
-    for (const sx of [-1, 1]) { const px = cx + sx * 2.3 * RW * u, pw = 280 * u, pt = s.p1.screen.y - (H0 + R * 0.5) * u; g.fillStyle = "rgba(207,227,255,.85)"; g.fillRect(px - pw / 2, yb, pw, pt - yb); g.strokeStyle = O; g.lineWidth = clamp(pw * 0.05, 0.8, 2.4); g.strokeRect(px - pw / 2, yb, pw, pt - yb); }
-    // the plastic: one flat tint, two highlight streaks, its coupler rings side-on, its edges
-    g.fillStyle = "rgba(205,186,242,.72)"; g.fillRect(x0, yt, x1 - x0, th);
-    g.fillStyle = "rgba(255,255,255,.62)"; g.fillRect(x0, yt + th * 0.12, x1 - x0, th * 0.07);
-    g.fillStyle = "rgba(255,255,255,.4)"; g.fillRect(x0, yt + th * 0.24, x1 - x0, th * 0.03);
-    g.strokeStyle = O; g.lineWidth = clamp(th * 0.012, 0.8, 2);
-    for (let X = -13.5; X <= 14; X += 3) { const x = cx + X * RW * u; ell(g, x, cy, th * 0.06, th * 0.53); g.fillStyle = "#b9a6e6"; g.fill(); g.stroke(); }
-    g.lineWidth = clamp(th * 0.02, 1, 2.6); g.beginPath(); g.moveTo(x0, yt); g.lineTo(x1, yt); g.moveTo(x0, yb); g.lineTo(x1, yb); g.stroke();
-    // the hamster, trotting along its floor (drawn over the plastic so it reads)
-    if (IMG.side.length) { const fr = Math.floor(crossStep) % 4, hx = cx + crossX * RW * u; img(g, IMG.side[fr], hx, yb - 80 * u, 3700 * u, 41.7 / 46); }
+    const me = window.__racer && __racer.player && __racer.player(), lap = me ? Math.floor(me.d / TR.LEN) : 0;
+    const u = u1(s), cx = s.p1.screen.x, cy = s.p1.screen.y - H0 * u, r = R * 0.8 * u, yt = cy - r, yb = cy + r, x0 = -W, x1 = W * 2;
+    // the hamster: from the left (when it first shows) to the right (by the time you're 50 pieces off), never back
+    // (it sets off as you come round onto the straight and is across by the time you're 30 pieces off)
+    if (!inner && (lap !== crossLap || d > 160)) { crossLap = lap; crossX = crossL; }
+    const want = crossL + (crossR - crossL) * clamp((150 - d) / 115, 0, 1);
+    if (inner) { g.save(); g.beginPath(); g.arc(cx, cy, R * u, 0, Math.PI * 2); g.clip(); g.beginPath(); g.rect(-W, -H, W * 3, s.p1.screen.y + H); g.clip(); }
+    else if (want > crossX) { crossStep += (want - crossX) * RW / 900; crossX = want; }
+    const fa = d > 166 ? clamp((196 - d) / 30, 0, 1) : 1; if (fa < 1) g.globalAlpha = fa;
+    // the plastic: one flat tint, its floor, coupler rings side-on (every 3 road widths), its edges
+    g.fillStyle = "rgba(205,186,242,.74)"; g.fillRect(x0, yt, x1 - x0, yb - yt);
+    const fl = cy + r * 0.62; g.fillStyle = "#e7defa"; g.fillRect(x0, fl, x1 - x0, yb - fl);
+    g.strokeStyle = O; g.lineWidth = clamp(r * 0.02, 0.8, 2.4);
+    for (let X = -15; X <= 15; X += 3) { const x = cx + X * RW * u; if (Math.abs(X) < 2) continue; rr(g, x - r * 0.07, yt - r * 0.06, r * 0.14, (yb - yt) + r * 0.12, r * 0.05); g.fillStyle = "#b9a6e6"; g.fill(); g.stroke(); }
+    g.lineWidth = clamp(r * 0.025, 1, 2.8); g.beginPath(); g.moveTo(x0, yt); g.lineTo(x1, yt); g.moveTo(x0, yb); g.lineTo(x1, yb); g.stroke();
+    g.fillStyle = "rgba(255,255,255,.55)"; g.fillRect(x0, yt + r * 0.18, x1 - x0, r * 0.1);
+    if (inner) { ringAt(g, cx, cy, R * u, CROSS_RING, 0.07); g.restore(); }   // the crossing's collar round your tube
+    // the hamster, solid, trotting on its floor (drawn over the plastic, and over the far end of your tube, so it reads)
+    if (IMG.side.length) { const fr = Math.floor(crossStep) % 4, hx = cx + crossX * RW * u; img(g, IMG.side[fr], hx, fl + r * 0.06, 3700 * u, 41.7 / 46); }
+    if (fa < 1) g.globalAlpha = 1;
   }
+  const CROSS_RING = [0, "#b9a6e6"];
   // ---------- the Cross Junction's four-way hub: a fat lemon coupler, its side arms capped ----------
   function junctionHub(g, i0) {
     const N = TR.N, hi = at.junc + 46, d = mod(hi - i0, N); if (d > 190 || d < 2) return;
@@ -884,7 +893,7 @@ window.HIDEAWAY = (() => {
     list.forEach((c, n) => { c.k = n % 7 === 0 ? 1 : n % 11 === 0 ? 2 : 0; if (RM) { c.vr *= 0.3; c.vx *= 0.3; } });
     list.sort((p, q) => p.s - q.s);
     splash = { t: 0, last: performance.now() / 1000, list };
-    try { if (window.SND && SND.confettiHit) SND.confettiHit(); } catch (e) { /* no matter */ }
+    try { if (window.SND && SND.seedRattle) SND.seedRattle(); } catch (e) { /* no matter */ }
     try { if (window.cozyHaptic) window.cozyHaptic("light"); else if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(20); } catch (e) { /* no matter */ }
   }
 
