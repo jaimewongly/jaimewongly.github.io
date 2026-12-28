@@ -39,9 +39,13 @@ window.MYROOM = (() => {
     let src; try { src = await Promise.all(urls.map((u) => fetch(u).then((r) => (r.ok ? r.text() : null)).catch(() => null))); } catch (e) { src = []; }
     const win = {}; win.window = win;
     const noop = () => {}, doc = { addEventListener: noop, removeEventListener: noop, hidden: false, createElement: (t) => document.createElement(t), querySelector: () => null, getElementById: () => null };
+    // each file runs with the stand-in window as its globals (a file may use window.X or the bare name X, as the house
+    // props do), the page's own globals behind it (Math, Image...); document and its listeners are stubs
+    Object.assign(win, { document: doc, addEventListener: noop, removeEventListener: noop, localStorage: null, matchMedia: () => ({ matches: true, addEventListener: noop }) });
+    const scope = new Proxy(win, { has: (t, k) => k in t, get: (t, k) => t[k], set: (t, k, v) => { t[k] = v; return true; } });
     for (let k = 0; k < urls.length; k++) {
       if (!src[k]) continue;
-      try { new Function("window", "document", "addEventListener", "localStorage", "matchMedia", src[k])(win, doc, noop, null, () => ({ matches: true, addEventListener: noop })); } catch (e) { /* that drawing just isn't there */ }
+      try { new Function("__scope", "with (__scope) {\n" + src[k] + "\n}")(scope); } catch (e) { /* that drawing just isn't there */ }
     }
     PK.win = win;
     const R = win.COZY_ROOMS, room = R && R.get && R.get("cottage2");
@@ -79,7 +83,7 @@ window.MYROOM = (() => {
     // the things: the room's own picker drawings (each an 80 x 80 tile), drawn big and cropped to the thing itself
     const VB = "-14 -14 108 108", big = (n) => Math.round(n * 108 / 80);   // room round each tile, so nothing is cut by its own edge
     want("hat", box(tile("hat"), VB), big(640), big(640));
-    want("stuffy", box(tile("stuffy"), VB), big(720), big(720));
+    want("stuffy", box(tile("stuffy"), "-14 -14 108 120"), big(720), Math.round(big(720) * 120 / 108));   // room below too: the tile's feet run to its edge
     want("corner", box(tile("corner"), VB), big(720), big(720));
     // the cowboy boots are a pair drawn overlapping: each boot on its own (the other one's group taken out), one each side
     if (PK.opt.corner && PK.opt.corner.id === "boots") {
@@ -92,9 +96,13 @@ window.MYROOM = (() => {
       if (a >= 0 && b > a) { want("cornerA", box(cut(t, b), VB), big(720), big(720)); want("cornerB", box(cut(t, a), VB), big(720), big(720)); }
     }
     want("snack", box(tile("snack"), VB), big(640), big(640));
-    { const o = PK.opt.bedsnack; const sl = room.slots.find((q) => q.id === "bedsnack"); let s = ""; try { s = sl.tile(o && o.id === "none" ? sl.options[0] : o, PK.api); } catch (e) { s = ""; } want("bowl", box(s, VB), big(640), big(640)); }
+    { const o = PK.opt.bedsnack; const sl = room.slots.find((q) => q.id === "bedsnack"); let s = ""; try { if (o && o.id === "none") {   // no bed snack: a stack of books there instead (the room's own corner books), not a snack they didn't pick
+        const cs = room.slots.find((q) => q.id === "corner"), bk = cs && cs.options.find((q) => q.id === "books"); s = bk ? cs.tile(bk, PK.api) : sl.tile(sl.options[0], PK.api);
+      } else s = sl.tile(o, PK.api); } catch (e) { s = ""; } want("bowl", box(s, VB), big(640), big(640)); }
     want("sock", box(tile("sock"), VB), big(480), big(480));
-    want("hamster", box(tile("hamster"), VB), big(480), big(480));
+    // the hamster: Hamster Tubes' own drawing of their pick, on its own (the tile's nested svg has no size of its own here)
+    { const HA = win.ART, o = PK.opt.hamster; let s = ""; try { s = HA && HA.hamster ? HA.hamster(62, false, o ? o.k : undefined) : ""; } catch (e) { s = ""; }
+      if (s) want("hamster", s.replace(/<svg class="ham" viewBox="-1 -2 62 46"[^>]*>/, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 78 58">'), 520, 387); else want("hamster", box(tile("hamster"), VB), big(480), big(480)); }
     { const HA = win.ART; if (HA && HA.house) { let s = ""; try { s = HA.house("#dcbca0", true, 400).replace(/<g class="hm">[\s\S]*?<\/g>/, ""); } catch (e) { s = ""; } if (s) want("house", s, 800, 800); } }
     await Promise.all(jobs);
   }
@@ -215,62 +223,69 @@ window.MYROOM = (() => {
   // the chunks narrow enough that the bend of true perspective inside one can't be seen).
   const HWP = 6.5;   // road pieces in a half-width
   const RD = 1.13;   // the road with its binding, in half-widths (drawn over the ground, so no ground is laid under it)
-  function triFill(g, pat, k, ox, oy, sx0, sy0, px0, py0, sx1, sy1, px1, py1, sx2, sy2, px2, py2) {
+  // (numbers handed between these drawing helpers go through typed arrays, not arguments: a fraction passed as an
+  // argument is boxed, a new bit of garbage each call, and these run thousands of times a frame)
+  const TF = new Float64Array(17), SA = new Float64Array(4);
+  function triFill(g, pat) {
+    const k = TF[0], ox = TF[1], oy = TF[2], sx0 = TF[3], sy0 = TF[4], px0 = TF[5], py0 = TF[6], sx1 = TF[7], sy1 = TF[8], px1 = TF[9], py1 = TF[10], sx2 = TF[11], sy2 = TF[12], px2 = TF[13], py2 = TF[14];
     // the plan triangle (p) to the screen triangle (s): M = S * P^-1
     const ux = px1 - px0, uy = py1 - py0, vx = px2 - px0, vy = py2 - py0, det = ux * vy - vx * uy; if (Math.abs(det) < 1e-9) return;
     const Ux = sx1 - sx0, Uy = sy1 - sy0, Vx = sx2 - sx0, Vy = sy2 - sy0;
     let a = (Ux * vy - Vx * uy) / det, c = (Vx * ux - Ux * vx) / det, b = (Uy * vy - Vy * uy) / det, d = (Vy * ux - Uy * vx) / det;
     let e = sx0 - (a * (px0 - ox) + c * (py0 - oy)), f = sy0 - (b * (px0 - ox) + d * (py0 - oy));
     a *= k; b *= k; c *= k; d *= k;
-    // the triangle, grown a hair outward so neighbours overlap (no hairline seams)
-    g.setTransform(BASE[0], 0, 0, BASE[0], BASE[1], BASE[2]);   // the path on screen (a path takes the transform it's made in)
-    const mx = (sx0 + sx1 + sx2) / 3, my = (sy0 + sy1 + sy2) / 3;
-    g.beginPath(); g.moveTo(sx0 + (sx0 > mx ? 0.35 : -0.35), sy0 + (sy0 > my ? 0.35 : -0.35)); g.lineTo(sx1 + (sx1 > mx ? 0.35 : -0.35), sy1 + (sy1 > my ? 0.35 : -0.35));
-    g.lineTo(sx2 + (sx2 > mx ? 0.35 : -0.35), sy2 + (sy2 > my ? 0.35 : -0.35)); g.closePath();
+    // the triangle in whole device pixels, rounded outward so neighbours overlap (no hairline seams). Whole numbers on
+    // purpose: a fraction handed to the canvas is a new boxed number each call (garbage, thousands of times a frame)
+    const S0 = BASE[0], o1 = BASE[1], o2 = BASE[2];
+    const X0 = sx0 * S0 + o1, Y0 = sy0 * S0 + o2, X1 = sx1 * S0 + o1, Y1 = sy1 * S0 + o2, X2 = sx2 * S0 + o1, Y2 = sy2 * S0 + o2;
+    const mx = (X0 + X1 + X2) / 3, my = (Y0 + Y1 + Y2) / 3;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.beginPath(); g.moveTo(X0 > mx ? Math.ceil(X0) | 0 : Math.floor(X0) | 0, Y0 > my ? Math.ceil(Y0) | 0 : Math.floor(Y0) | 0);
+    g.lineTo(X1 > mx ? Math.ceil(X1) | 0 : Math.floor(X1) | 0, Y1 > my ? Math.ceil(Y1) | 0 : Math.floor(Y1) | 0);
+    g.lineTo(X2 > mx ? Math.ceil(X2) | 0 : Math.floor(X2) | 0, Y2 > my ? Math.ceil(Y2) | 0 : Math.floor(Y2) | 0); g.closePath();
     const S = BASE[0]; g.setTransform(a * S, b * S, c * S, d * S, e * S + BASE[1], f * S + BASE[2]); g.fillStyle = pat; g.fill();
   }
   // one strip, one texture, from ua to ub across (half-widths)
   // zoom < 1: the floor far below, seen from up high (it looks smaller, and slides by slower: scaled round the camera)
-  let ZOOM = 1, ZX = 0, ZY = 0, CAMY = 1000;
-  function stripTex(g, t, x1, y1, w1, c1x, c1y, x2, y2, w2, c2x, c2y, nx, ny, ua, ub) {
+  let ZX = 0, ZY = 0, CAMY = 1000; const ZM = new Float64Array(1); ZM[0] = 1;   // ZM[0]: the zoom (a typed slot: set thousands of times a frame, never boxed)
+  function stripTex(g, t) {
+    const x1 = SG[0], y1 = SG[1], w1 = SG[2], c1x = SG[3], c1y = SG[4], x2 = SG[5], y2 = SG[6], w2 = SG[7], c2x = SG[8], c2y = SG[9], nx = SG[10], ny = SG[11], ua = SA[0], ub = SA[1];
     if (ub - ua < 0.01 || y1 - y2 < 0.05) return;
     const along = Math.hypot(c2x - c1x, c2y - c1y) || 0.01;
-    const sh = w1 / HWP * DPRn, sv = (y1 - y2) * DPRn / along, spp = Math.min(sh, sv * 2.2) / ZOOM;   // device px per piece (the squeezed way: soft, not shimmering)
+    const sh = w1 / HWP * DPRn, sv = (y1 - y2) * DPRn / along, spp = Math.min(sh, sv * 2.2) / ZM[0];   // device px per piece (the squeezed way: soft, not shimmering)
     let lv = 0; while (lv < t.mips.length - 1 && t.ppp / (1 << (lv + 1)) >= spp * 0.85) lv++;
     const rep = t.rep === "repeat";
     if (rep && t.ppp / (1 << lv) > spp * 5) {   // very far: just its colour
       g.fillStyle = t.avg; g.beginPath(); g.moveTo(x1 + ua * w1, y1 + 0.4); g.lineTo(x1 + ub * w1, y1 + 0.4); g.lineTo(x2 + ub * w2, y2 - 0.3); g.lineTo(x2 + ua * w2, y2 - 0.3); g.closePath(); g.fill(); return;
     }
-    const pat = patOf(g, t, lv), k = (1 << lv) / t.ppp / ZOOM, H = HWP, ox = ZOOM === 1 ? t.ox : ZX - (ZX - t.ox) / ZOOM, oy = ZOOM === 1 ? t.oy : ZY - (ZY - t.oy) / ZOOM;
+    const pat = patOf(g, t, lv), Z = ZM[0], k = (1 << lv) / t.ppp / Z, H = HWP, ox = Z === 1 ? t.ox : ZX - (ZX - t.ox) / Z, oy = Z === 1 ? t.oy : ZY - (ZY - t.oy) / Z;
     // chunks across: narrow where the near and far widths differ most
-    const n = clamp(Math.ceil((ub - ua) * (w1 - w2) / 10), 1, 24), du = (ub - ua) / n;
+    const n = clamp(Math.ceil((ub - ua) * (w1 - w2) / 12), 1, 16), du = (ub - ua) / n;
     g.save();
     for (let j = 0; j < n; j++) {
       const u0 = ua + j * du, u1 = u0 + du;
       const A0x = x1 + u0 * w1, B0x = x1 + u1 * w1, C0x = x2 + u1 * w2, D0x = x2 + u0 * w2;
       const pAx = c1x + u0 * H * nx, pAy = c1y + u0 * H * ny, pBx = c1x + u1 * H * nx, pBy = c1y + u1 * H * ny;
       const pCx = c2x + u1 * H * nx, pCy = c2y + u1 * H * ny, pDx = c2x + u0 * H * nx, pDy = c2y + u0 * H * ny;
-      triFill(g, pat, k, ox, oy, A0x, y1, pAx, pAy, B0x, y1, pBx, pBy, C0x, y2, pCx, pCy);
-      triFill(g, pat, k, ox, oy, A0x, y1, pAx, pAy, C0x, y2, pCx, pCy, D0x, y2, pDx, pDy);
+      TF[0] = k; TF[1] = ox; TF[2] = oy;
+      TF[3] = A0x; TF[4] = y1; TF[5] = pAx; TF[6] = pAy; TF[7] = B0x; TF[8] = y1; TF[9] = pBx; TF[10] = pBy; TF[11] = C0x; TF[12] = y2; TF[13] = pCx; TF[14] = pCy; triFill(g, pat);
+      TF[7] = C0x; TF[8] = y2; TF[9] = pCx; TF[10] = pCy; TF[11] = D0x; TF[12] = y2; TF[13] = pDx; TF[14] = pDy; triFill(g, pat);
     }
     g.restore();
   }
   // a whole road piece's ground, cut into thinner strips near you (so the print stays true in perspective). L0: the
   // ground all across (the floor), L2: a no-repeat layer over it (the rug), L1: the surface you're on, from -a1 to b1
-  const RANGES = [];
-  function ranges(lo, hi, cutA, cutB) {   // [lo, hi] without [cutA, cutB]
-    RANGES.length = 0;
-    if (hi <= cutA || lo >= cutB) { RANGES.push(lo, hi); return RANGES; }
-    if (lo < cutA) RANGES.push(lo, cutA);
-    if (hi > cutB) RANGES.push(cutB, hi);
-    return RANGES;
-  }
+  const RANGES = new Float64Array(4); let NR = 0;
   const SG = new Float64Array(14);   // the strip being laid (near x, y, w, plan x, y; far the same; the normal; the screen's edges)
-  function strip(g, t, lo, hi, cA, cB, z) {
-    if (!t) return; ZOOM = z || 1;
-    const r = ranges(Math.max(lo, SG[12]), Math.min(hi, SG[13]), cA, cB);
-    for (let m = 0; m < r.length; m += 2) stripTex(g, t, SG[0], SG[1], SG[2], SG[3], SG[4], SG[5], SG[6], SG[7], SG[8], SG[9], SG[10], SG[11], r[m], r[m + 1]);
-    ZOOM = 1;
+  const STP = new Float64Array(5);   // strip's lo, hi, cut from, cut to, zoom
+  function strip(g, t) {
+    if (!t) return; ZM[0] = STP[4] || 1;
+    { const lo = Math.max(STP[0], SG[12]), hi = Math.min(STP[1], SG[13]), cutA = STP[2], cutB = STP[3];   // [lo, hi] without [cutA, cutB]
+      NR = 0;
+      if (hi <= cutA || lo >= cutB) { RANGES[0] = lo; RANGES[1] = hi; NR = 2; }
+      else { if (lo < cutA) { RANGES[NR++] = lo; RANGES[NR++] = cutA; } if (hi > cutB) { RANGES[NR++] = cutB; RANGES[NR++] = hi; } } }
+    for (let m = 0; m < NR; m += 2) { SA[0] = RANGES[m]; SA[1] = RANGES[m + 1]; stripTex(g, t); }
+    ZM[0] = 1;
   }
   function groundPiece(g, s, p1, p2, W, L0, L1, a1, b1, L2, below) {
     const n2 = TR.segs[(s.i + 1) % TR.N], nx = -s.hy, ny = s.hx;
@@ -284,9 +299,9 @@ window.MYROOM = (() => {
       const qx = lerp(x1, x2, lam), qy = lerp(y1, y2, lam), qw = lerp(w1, w2, lam), qcx = lerp(s.px, n2.px, f), qcy = lerp(s.py, n2.py, f);
       SG[0] = px; SG[1] = py; SG[2] = pw; SG[3] = pcx; SG[4] = pcy; SG[5] = qx; SG[6] = qy; SG[7] = qw; SG[8] = qcx; SG[9] = qcy; SG[10] = nx; SG[11] = ny; SG[12] = uL; SG[13] = uR;
       if (L1) {   // up on something: the floor far below beyond its edges, its own top between them (not under the road)
-        strip(g, L0, uL, uR, -a1, b1, below); strip(g, L2, uL, uR, -a1, b1, below);
-        strip(g, L1, -a1, b1, -RD, RD, 1);
-      } else { strip(g, L0, uL, uR, -RD, RD, below); strip(g, L2, uL, uR, -RD, RD, below); }
+        STP[0] = uL; STP[1] = uR; STP[2] = -a1; STP[3] = b1; STP[4] = below || 1; strip(g, L0); strip(g, L2);
+        STP[0] = -a1; STP[1] = b1; STP[2] = -RD; STP[3] = RD; STP[4] = 1; strip(g, L1);
+      } else { STP[0] = uL; STP[1] = uR; STP[2] = -RD; STP[3] = RD; STP[4] = below || 1; strip(g, L0); strip(g, L2); }
       px = qx; py = qy; pw = qw; pcx = qcx; pcy = qcy;
     }
   }
@@ -400,7 +415,9 @@ window.MYROOM = (() => {
       for (const sd of [-1, 1]) {
         const cx0 = wx + sd * (ww / 2 + 4), cwid = ww * 0.42;
         c.beginPath(); c.moveTo(cx0 - sd * 6, wtop - 12); c.lineTo(cx0 + sd * cwid, wtop - 12); c.quadraticCurveTo(cx0 + sd * cwid * 0.7, wtop + ch * 0.55, cx0 + sd * cwid * 0.95, wtop + ch); c.lineTo(cx0 + sd * cwid * 0.3, wtop + ch); c.quadraticCurveTo(cx0 + sd * cwid * 0.25, wtop + ch * 0.62, cx0 - sd * 6, wtop + ch * 0.4); c.closePath();
-        if (cpat) { c.save(); c.clip(); c.save(); c.scale(0.55, 0.55); c.fillStyle = cpat; c.fillRect(0, 0, w / 0.55, h / 0.55); c.restore(); c.restore(); } else { c.fillStyle = copt.base || LINEN; c.fill(); }
+        // (the cloth's own colour under the print, so a soft print stays a flat colour; a big repeat drawn small enough
+        // that a few of its motifs fit on each curtain)
+        if (cpat) { const ks = Math.min(0.55, cwid * 0.55 / curt.width); c.save(); c.clip(); c.fillStyle = copt.base || LINEN; c.fillRect(0, 0, w, h); c.scale(ks, ks); c.fillStyle = cpat; c.fillRect(0, 0, w / ks, h / ks); c.restore(); } else { c.fillStyle = copt.base || LINEN; c.fill(); }
         if (copt.kind === "plain") { c.save(); c.clip(); weave(c, w, h, "rgba(122,78,50,.08)", 6); c.restore(); }
         c.strokeStyle = O; c.lineWidth = 1.6; c.stroke();
         c.strokeStyle = "rgba(90,60,40,.28)"; c.lineWidth = 2; for (let f = 1; f < 4; f++) { const fx = cx0 + sd * cwid * f / 4; c.beginPath(); c.moveTo(fx, wtop - 8); c.quadraticCurveTo(fx - sd * 4, wtop + ch * 0.5, fx + sd * cwid * 0.18 * f / 4, wtop + ch - 2); c.stroke(); }
@@ -670,13 +687,13 @@ window.MYROOM = (() => {
   // a bedpost: a turned walnut post with a ball finial (the hat pick hangs on it: bakePicks adds it)
   function postArt(withHat) {
     const im = withHat ? PK.img.hat && cropped(PK.img.hat, 4) : null;
-    const W0 = 420, H0 = 1300, hw = im ? 400 : 0, hh = im ? hw * im.height / im.width : 0, top = 60 + hh * 0.7;
+    const W0 = 420, H0 = 820, hw = im ? 400 : 0, hh = im ? hw * im.height / im.width : 0, top = 60 + hh * 0.7;
     const k = 0.6;
     return bake(Math.round(W0 * k), Math.round((H0 + top) * k), (g) => {
       g.scale(k, k); g.translate(0, top);
       ell(g, 210, H0 - 8, 120, 14); g.fillStyle = "rgba(90,60,40,.16)"; g.fill();
       rr(g, 150, 240, 120, H0 - 250, 18); fs(g, WALNUT[0], 7); g.fillStyle = WALNUT[2]; g.fillRect(170, 250, 22, H0 - 270);
-      for (const y of [240, 520, 820, H0 - 120]) { rr(g, 130, y - 20, 160, 44, 20); fs(g, WALNUT[2], 6); }
+      for (const y of [240, 500, H0 - 110]) { rr(g, 130, y - 20, 160, 44, 20); fs(g, WALNUT[2], 6); }
       ell(g, 210, 170, 92, 96); fs(g, WALNUT[0], 7); ell(g, 182, 140, 22, 32, 0.3); g.fillStyle = "rgba(255,255,255,.25)"; g.fill();
       rr(g, 160, 240, 100, 30, 12); fs(g, WALNUT[1], 6);
       if (im) g.drawImage(im, 210 - hw / 2, 120 - hh * 0.62, hw, hh);
@@ -696,7 +713,13 @@ window.MYROOM = (() => {
       g.save(); g.globalCompositeOperation = "destination-out"; g.fill(); g.restore();
       g.beginPath(); g.moveTo(330, 1000); g.lineTo(330, 640); g.arc(600, 640, 270, Math.PI, 0); g.lineTo(870, 1000); g.strokeStyle = O; g.lineWidth = 14; g.stroke();
       g.beginPath(); g.arc(600, 640, 282, Math.PI, 0); g.strokeStyle = "#f5ecd6"; g.lineWidth = 12; g.stroke();
-      { const nm = (PK.opt.hamster && PK.opt.hamster.name) || "Crumbs"; words(g, nm + (nm.endsWith("s") ? "'" : "'s"), 600, 300, 380, 70, O); }
+      // the name on a little plank sign hung beside the door, low enough to read under the race's top bar
+      { const nm = (PK.opt.hamster && PK.opt.hamster.name) || "Crumbs";
+        // (hung from a little bracket on the house wall, clear of the doorway's trim)
+        rr(g, 915, 440, 265, 26, 10); fs(g, WALNUT[2], 7); rr(g, 1150, 420, 26, 70, 8); fs(g, WALNUT[0], 6);
+        g.strokeStyle = O; g.lineWidth = 7; g.beginPath(); g.moveTo(950, 466); g.lineTo(950, 525); g.moveTo(1120, 466); g.lineTo(1120, 525); g.stroke();
+        rr(g, 905, 520, 270, 150, 26); fs(g, "#f5ecd6", 10); rr(g, 922, 537, 236, 116, 16); g.strokeStyle = "rgba(122,78,50,.35)"; g.lineWidth = 5; g.stroke();
+        words(g, nm + (nm.endsWith("s") ? "'" : "'s"), 1040, 595, 215, 84, O); }
     }, 1.6);
   }
   function tubeMouth() {   // where the tube leaves the back of the house: a round hole in the wooden back wall
@@ -765,7 +788,10 @@ window.MYROOM = (() => {
   function stretch(g, sp, s, n, kind, clip) {
     const P = s.p1.screen, Q = n.p1.screen; if (!P.scale || !Q.scale || s.p1.camera.z <= 1 || n.p1.camera.z <= 1) return;
     const xa = P.x + sp.x * P.w, xb = Q.x + n.__wx * Q.w; if ((xa < -60 && xb < -60) || (xa > CW + 60 && xb > CW + 60) || Q.y > P.y + 400) return;
-    const cols = clamp(Math.ceil(Math.abs(xb - xa) / 22), 1, 10), a0 = s.i, a1 = s.i + mod(n.i - s.i, TR.N);
+    // along the wall: where the piece's ray met the wall (sp.al, plan units = pieces), so the print keeps its own
+    // scale however the road runs to the wall; a corner between them (or no al) falls back to road pieces
+    const di = mod(n.i - s.i, TR.N), useAl = sp.al != null && n.__al != null && Math.abs(n.__al - sp.al) <= di * 2.5 + 2;
+    const cols = clamp(Math.ceil(Math.abs(xb - xa) / 22), 1, 10), a0 = useAl ? sp.al : s.i, a1 = useAl ? n.__al : s.i + di;
     const cl = clip != null && clip < CH; if (cl) { g.save(); g.beginPath(); g.rect(-20, -20, CW + 40, clip + 20); g.clip(); }
     CA[0] = xa; CA[1] = P.y; CA[2] = P.scale; CA[3] = s.p1.world.y; CA[4] = a0;
     for (let k = 1; k <= cols; k++) {
@@ -820,8 +846,8 @@ window.MYROOM = (() => {
     }
     if (kind === "rmdrape") {   // the slipped quilt hanging over its sides, down toward the floor below
       const hA = A0[3] / 200, hB = B0[3] / 200; if (hA < 1.5 && hB < 1.5) return;
-      const ya = A0[1], yb = B0[1], ba = colY(A0, Math.max(0, hA - 18)), bb = colY(B0, Math.max(0, hB - 18));
-      wallFill(g, TEX.quilt, xa, ba, ya, xb, bb, yb, aa, ab, 0, Math.min(18, hA) * VFc);
+      const ya = A0[1], yb = B0[1], ba = colY(A0, 0), bb = colY(B0, 0);   // right down to the rug
+      wallFill(g, TEX.quilt, xa, ba, ya, xb, bb, yb, aa, ab, 0, hA * VFc);
       quad(g, xa, ba, xb, bb, xb, bb - (bb - yb) * 0.12, xa, ba - (ba - ya) * 0.12, KERB[1]);
       line(g, xa, ba, xb, bb, lwA * 0.08);
     }
@@ -844,7 +870,7 @@ window.MYROOM = (() => {
     DPRn = DPR;
     if (k === "rmwall" || k === "rmbedside" || k === "rmnightside" || k === "rmhousewall" || k === "rmdrape") {
       const s = TR.segs[sp.seg], nx = sp._nx; if (!nx) return true;
-      const n = TR.segs[nx.seg]; n.__wx = nx.x; stretch(g, sp, s, n, k, clip); n.__wx = null;
+      const n = TR.segs[nx.seg]; n.__wx = nx.x; n.__al = nx.al; stretch(g, sp, s, n, k, clip); n.__wx = null; n.__al = null;
       return true;
     }
     if (k === "rmring") { ring(g, sp, sx, sy, ww, clip); return true; }
@@ -855,6 +881,7 @@ window.MYROOM = (() => {
       const m = SP[k]; if (!m) return true; const q = k === "rmstuffy" ? 1 + Math.sin(t * 1.6) * 0.012 : 1 + Math.max(0, Math.sin(t * 5 + sp.seg)) * 0.03;
       g.save(); g.translate(sx, sy); g.scale(1, q); draw(m, 0, 0, ww, clip == null ? null : (clip - sy) / q); g.restore(); return true;
     }
+    if (k === "rmpop" && PK.opt.bedsnack && PK.opt.bedsnack.id === "none") return true;   // no bed snack picked: no crumbs of one either
     if (sp._key === undefined) sp._key = k === "rmpop" || k === "rmroll" || k === "rmpillow" || k === "rmsign" ? k + (sp.v || 0) : k;   // once, not every frame
     const m = SP[sp._key];
     if (m) draw(m, sx, sy, ww, clip);
@@ -911,7 +938,7 @@ window.MYROOM = (() => {
     CLKF = window.SCENE.kit.clockFace(110, BRASS);
     Object.assign(WORLD_W, { rmstart: 3600, rmreel0: 900, rmreel1: 760, rmreel2: 820, rmmarble0: 520, rmmarble1: 460, rmblock0: 1100, rmblock1: 980, rmcrayon0: 1500, rmcrayon1: 1400,
       rmthimble: 560, rmwool: 1000, rmminibook: 1300, rmsock: 900, rmsign0: 900, rmsign1: 900, rmgate: 6000, rmhouse: 4800, rmhamster: 1500, rmtubemouth: 4800,
-      rmring: 3900, rmtubeend: 3900, rmsnack: 4400, rmlamp: 5200, rmclock: 2000, rmcoaster: 1700, rmbowl: 7200, rmpillow: 13000, rmstuffy: 9500, rmhatpost: 4400,
+      rmring: 3900, rmtubeend: 3900, rmsnack: 3300, rmlamp: 5200, rmclock: 2000, rmcoaster: 1700, rmbowl: 4600, rmpillow: 10800, rmstuffy: 6800, rmhatpost: 4600,
       rmroll: 4200, rmpop: 900, rmopenbook: 5200, rmwall: 400, rmbedside: 400, rmnightside: 400, rmhousewall: 400, rmdrape: 400 });
     if (PK.done) bakePicks(SP);
   }

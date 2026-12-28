@@ -139,7 +139,10 @@
         if (x0 === x1 && Math.abs(nx) > 0.5) { const q = (x0 - s.px) / nx, yy = s.py + ny * q; if (q > 0 && yy >= y0 && yy <= y1) t = Math.min(t, q); }
         if (y0 === y1 && Math.abs(ny) > 0.5) { const q = (y0 - s.py) / ny, xx = s.px + nx * q; if (q > 0 && xx >= x0 && xx <= x1) t = Math.min(t, q); }
       }
-      if (t / HW < 46 && (!best || t / HW < best[1])) best = [kind, t / HW];
+      if (t / HW < 46 && (!best || t / HW < best[1])) {   // and where along that wall (its own plan coordinate: the print runs along the wall, not the road)
+        const hx = s.px + nx * t, hy = s.py + ny * t, vert = Math.min(Math.abs(hx - r[0]), Math.abs(hx - r[2])) < Math.min(Math.abs(hy - r[1]), Math.abs(hy - r[3]));
+        best = [kind, t / HW, vert ? hy : hx];
+      }
     };
     tryRect([ROOM.wallL, ROOM.wallT, ROOM.wallR, ROOM.wallB], "rmwall", true);
     tryRect(ROOM.bed, "rmbedside", false);
@@ -151,8 +154,8 @@
     for (const side of [-1, 1]) { const w = nearWall(s, side); if (w && w[1] > 1.6) { if (side < 0) s.wallL = w; else s.wallR = w; } }
   }
   for (let i = 0; i < N; i += 3) { const s = segs[i];
-    if (s.wallL) S(i, s.wallL[0], -s.wallL[1], { wk: s.wallL[0] });
-    if (s.wallR) S(i, s.wallR[0], s.wallR[1], { wk: s.wallR[0] });
+    if (s.wallL) S(i, s.wallL[0], -s.wallL[1], { wk: s.wallL[0], al: s.wallL[2] });
+    if (s.wallR) S(i, s.wallR[0], s.wallR[1], { wk: s.wallR[0], al: s.wallR[2] });
   }
   // 1 RUG START: the start arch (two cotton reels, a tape-measure banner), the rug's own fringe and weave on the ground
   S(START, "rmstart", 0, { wide: true });
@@ -161,7 +164,7 @@
   const FLOORBITS = ["rmreel0", "rmreel1", "rmreel2", "rmmarble0", "rmmarble1", "rmblock0", "rmblock1", "rmcrayon0", "rmcrayon1", "rmthimble", "rmwool", "rmminibook", "rmsock"];
   const floorish = (s) => s.surf === "floor";
   for (let i = 30; i < N; i += 7 + Math.floor(rnd() * 7)) {
-    const s = seg(i); if (!floorish(s) || Math.abs(i - START) < 30 || (i > at.boots + 6 && i < at.boots + 32)) { rnd(); rnd(); rnd(); continue; }
+    const s = seg(i); if (!floorish(s) || Math.abs(i - START) < 30 || (i > at.boots - 14 && i < at.boots + 40)) { rnd(); rnd(); rnd(); continue; }
     const sd = rnd() < 0.5 ? -1 : 1, k = FLOORBITS[Math.floor(rnd() * FLOORBITS.length)], wl = sd < 0 ? s.wallL : s.wallR, lim = wl ? wl[1] - 1.2 : 9;
     const x = 1.5 + rnd() * 2.6; if (x > lim) continue;
     S(i, k, sd * x, { ph: rnd() * 6 });
@@ -172,6 +175,8 @@
   // 3 CRUMBS' HOUSE: the hamster's own house, its front door over the road; the hamster sits out on the step
   S(at.house + 2, "rmhouse", 0, { wide: true });
   S(at.house - 4, "rmhamster", 1.55, {});
+  // the slipped quilt hangs from the slide's edges right down to the rug, so from across the room it isn't a ribbon in the air
+  for (let i = at.slide; i <= at.home; i += 3) if (seg(i).p1.world.y > 300) for (const sd of [-1, 1]) S(i, "rmdrape", sd * 3.4, {});
   for (let i = at.house + 2; i <= at.tube + 2; i += 2) for (const sd of [-1, 1]) S(i, "rmhousewall", sd * 1.5, {});   // inside: its wooden walls
   // 4 CRUMBS' TUBE: the clear tube's ring joints, every so often (rmring: wide, drawn round you)
   for (let i = at.tube + 10, k = 0; i < at.night - 2; i += 12, k++) S(i, "rmring", 0, { wide: true, n: k });
@@ -181,14 +186,14 @@
   { const p = nearest(ROOM.night[0] + 70, ROOM.night[1] + 60, at.night, at.leap); S(p.i, "rmsnack", Math.max(1.7, p.u), {}); }
   S(at.night + 6, "rmlamp", -2.7, {});
   S(at.night + 46, "rmclock", 1.85, {});
-  S(at.night + 24, "rmcoaster", 1.6, {});
+  S(LIP - 22, "rmcoaster", -1.7, {});   // the little jade, on the far side from the snack
   S(LIP - 10, "rmsign", 1.5, { v: 1 });
   // 6-9 THE BED: the snack bowl in the middle of the hairpin, the pillows and the stuffy on them, the bedposts (the hat
   // pick on the head-left one), the quilt's soft rolls and the odd thing left on the bed
   { const p = nearest(ROOM.bowl[0], ROOM.bowl[1], at.hair, at.north); S(p.i, "rmbowl", Math.max(1.9, Math.min(2.4, p.u)) * Math.sign(p.u || -1), {}); }
   for (let k = 0; k < 2; k++) { const r = ROOM.pil[k], p = nearest((r[0] + r[2]) / 2, r[3] - 4, at.north, at.south2 + 40); S(p.i, "rmpillow", Math.sign(p.u || 1) * Math.max(2.2, Math.abs(p.u)), { v: k }); }
   { const p = nearest(ROOM.stuffy[0], ROOM.stuffy[1] + 14, at.lion, at.south2); S(p.i, "rmstuffy", Math.sign(p.u || -1) * Math.max(2.1, Math.abs(p.u)), {}); }
-  { const p = nearest(ROOM.hatPost[0], ROOM.hatPost[1], at.north, at.south2 + 60); S(p.i, "rmhatpost", Math.sign(p.u || -1) * Math.max(2.3, Math.abs(p.u)), {}); }
+  { const p = nearest(ROOM.hatPost[0], ROOM.hatPost[1], at.north, at.south2 + 60); S(p.i, "rmhatpost", Math.sign(p.u || -1) * Math.max(2.0, Math.min(2.3, Math.abs(p.u))), {}); }
   for (let i = at.quilt + 30; i < at.slide - 10; i += 9 + Math.floor(rnd() * 8)) {
     const s = seg(i), sd = rnd() < 0.5 ? -1 : 1, ed = sd < 0 ? s.edL : s.edR, r = rnd();
     if (ed < 2.6 || (i > at.lion - 30 && i < at.south2 + 10)) continue;
