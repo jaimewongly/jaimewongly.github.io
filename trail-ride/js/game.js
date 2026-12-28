@@ -1,0 +1,555 @@
+/* Trail Ride: the game. A word ladder up a Western cliff (see README.md).
+ *
+ * The cliff is one SVG, 390 units wide, as tall as the trail needs (it scrolls inside .scene-wrap when taller than
+ * the screen). Bottom to top: the ranch (level 0, the start word), one ledge per word made (levels 1..), the active
+ * ledge (the next word, where you pick a letter), empty ledges for the rest of par, and the lookout (the goal).
+ * The ramps zigzag: up from level i on the right when i is even, on the left when odd. The pony rests on the ledge
+ * of the last word made, at the foot of its ramp up, and walks the trail as a polyline (rest, ramp foot, ramp top,
+ * next rest, ...), always facing the way he is going.
+ *
+ * Saves in localStorage "trailride.v1": { len, diff, sound, trail, stats: { rides, gold }, seenHelp, recent }.
+ * No levels, no daily, no streaks: every trail is made fresh (TrailLadder.make).
+ */
+(function () {
+  "use strict";
+  const SAVE = "trailride.v1";
+  const W = 390, PS = 0.62;   // the cliff is 390 units wide; the pony is drawn at 0.62 of his 100-unit box
+  const $ = (id) => document.getElementById(id);
+  const svg = $("scene"), wrap = $("sceneWrap");
+  const calm = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------------------------------------------------------------- saving
+  function load() {
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(SAVE)); } catch (e) { /* unreadable: start fresh */ }
+    if (!s || typeof s !== "object") s = {};
+    if (![3, 4, 5].includes(s.len)) s.len = 4;
+    if (!["easy", "medium", "hard"].includes(s.diff)) s.diff = "medium";
+    if (typeof s.sound !== "boolean") s.sound = true;
+    if (!s.stats || typeof s.stats !== "object") s.stats = {};
+    s.stats.rides = s.stats.rides | 0; s.stats.gold = s.stats.gold | 0;
+    if (!Array.isArray(s.recent)) s.recent = [];
+    const t = s.trail;
+    const ok = t && typeof t === "object" && typeof t.start === "string" && typeof t.goal === "string" && Array.isArray(t.words) && Array.isArray(t.changed) &&
+      t.words.length >= 1 && t.words[0] === t.start && t.words.length === t.changed.length && typeof t.par === "number" &&
+      t.words.every((w) => typeof w === "string" && w.length === t.start.length && TrailLadder.isWord(w.length, w));
+    if (!ok) s.trail = null;
+    return s;
+  }
+  const S = load();
+  function save() { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) { /* private mode */ } }
+
+  // ---------------------------------------------------------------- state
+  let sel = -1, hintAt = -1, L = null, bgKey = "", popRow = -1, showing = false;
+  const pony = { k: 0, target: 0, phase: 0, walking: false, face: 1, hop: 0, blink: 0, last: 0, onArrive: null };
+  const T = () => S.trail;
+  const steps = () => T().words.length - 1;
+  const cur = () => T().words[T().words.length - 1];
+
+  SND.set(S.sound);
+  if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tap());
+
+  // ---------------------------------------------------------------- layout
+  const makeLayout = TrailArt.layout;
+  function viewSize() {
+    const pw = wrap.clientWidth || 390, ph = wrap.clientHeight || 470;
+    return { pw, ph, viewH: ph * W / pw };
+  }
+  function relayout(keepScroll) {
+    const t = T(), n = steps();
+    const M = Math.max(t.par, t.won ? n : n + 1);
+    const { pw, viewH } = viewSize();
+    const oldH = L ? L.H : 0;
+    L = makeLayout(t.start.length, M, viewH);
+    const key = [L.len, L.M, Math.round(L.H)].join("|");
+    if (key !== bgKey) {
+      $("bg").innerHTML = TrailArt.scene(L);
+      bgKey = key;
+    }
+    svg.setAttribute("viewBox", `0 0 ${W} ${f1(L.H)}`);
+    svg.style.height = f1(L.H * pw / W) + "px";
+    if (keepScroll && oldH && L.H !== oldH) wrap.scrollTop += (L.H - oldH) * pw / W;
+  }
+  const f1 = (n) => Math.round(n * 10) / 10;
+
+  // ---------------------------------------------------------------- drawing the words
+  const rowY = (floor, n) => floor - 6 - TrailArt.tileSize(n).T / 2;
+  function renderWords(extra = {}) {
+    const t = T(), n = t.start.length, out = [];
+    t.words.forEach((w, i) => {
+      const goalRow = t.won && i === t.words.length - 1;
+      const cls = i === popRow ? "row row-new" : "row";
+      out.push(`<g class="${cls}" data-level="${i}">${TrailArt.word(w, W / 2, rowY(L.floors[i], n), { kind: goalRow ? "goal" : "word", changed: i ? t.changed[i] : -1 })}</g>`);
+    });
+    if (!t.won) {
+      const lv = steps() + 1, y = rowY(L.floors[lv], n);
+      let w = cur();
+      if (extra.wrong) w = w.slice(0, sel) + extra.wrong + w.slice(sel + 1);
+      out.push(`<g class="row row-active" id="activeRow">${TrailArt.word(w, W / 2, y, { kind: "active", sel: extra.wrong ? -1 : sel })}</g>`);
+      if (hintAt >= 0) {
+        const { T: ts, G } = TrailArt.tileSize(n);
+        out.push(TrailArt.hintArrow(L.wordL + hintAt * (ts + G) + ts / 2, y - ts / 2 - 12));
+      }
+    }
+    // the goal on the lookout
+    out.push(`<g class="row">${TrailArt.word(t.goal, W / 2, rowY(L.FL, n), { kind: "goal" })}</g>`);
+    $("words").innerHTML = out.join("");
+    if (popRow >= 0) {
+      const tile = $("words").querySelector(`[data-level="${popRow}"] .tile[data-i="${t.changed[popRow]}"]`);
+      if (tile && !calm()) tile.classList.add("tile-pop");
+      popRow = -1;
+    }
+    if (extra.wrong && !calm()) { const r = $("activeRow"); if (r) r.classList.add("row-shake"); }
+    if (extra.nudge && !calm()) { const r = $("activeRow"); if (r) r.classList.add("row-nudge"); }
+  }
+  function renderPills() {
+    const t = T(), n = steps(), over = n > t.par;
+    $("trailPill").textContent = `${t.start.length} letters · ${({ easy: "Easy", medium: "Medium", hard: "Hard" })[t.diff]}`;
+    $("parPill").innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${TrailArt.sheriff(12, 12.5, 9.6)}</svg>Par <b>${t.par}</b>`;
+    $("stepPill").innerHTML = `Steps <b>${n}</b>`;
+    $("stepPill").classList.toggle("over", over);
+    $("undoBtn").disabled = !n || t.won || showing;
+    $("hintBtn").disabled = t.won || showing;
+    $("kb").classList.toggle("idle", sel < 0);
+  }
+  let flagNow = [0, false];
+  function renderFlag(f, star) {
+    flagNow = [f, star];
+    $("flagG").innerHTML = TrailArt.flag(L.flagX, L.FL - 7, f, star);
+  }
+
+  // ---------------------------------------------------------------- the pony
+  function ponyPos() {
+    const P = L.P, k = Math.max(0, Math.min(P.length - 1, pony.k)), j = Math.min(P.length - 2, Math.floor(k)), f = k - j;
+    const a = P[j], b = P[j + 1];
+    return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, j, dx: b.x - a.x };
+  }
+  function drawPony() {
+    if (!L) return;
+    const p = ponyPos();
+    if (pony.walking) {
+      const dir = pony.target > pony.k ? 1 : -1;
+      if (Math.abs(p.dx) > 0.5) pony.face = Math.sign(p.dx) * dir;
+    }
+    const s = PS, x = p.x, y = p.y - 83 * s - 1 - pony.hop;
+    const tr = pony.face > 0 ? `translate(${f1(x - 50 * s)} ${f1(y)}) scale(${s})` : `translate(${f1(x + 50 * s)} ${f1(y)}) scale(${-s} ${s})`;
+    const html = `<g transform="${tr}">${TrailArt.pony(pony.walking ? pony.phase : null, { blink: pony.blink > 0 })}</g>`;
+    if (html !== drawPony.last) { $("ponyG").innerHTML = html; drawPony.last = html; }
+  }
+  // which way he faces when he stands still at trail point k: toward his next ramp, or toward the flag at the top
+  function restFace(k) {
+    const lv = Math.round(k / 3);
+    return lv > L.M ? -1 : L.side(lv);
+  }
+  function walkTo(level, onArrive) {
+    pony.target = level * 3;
+    pony.onArrive = onArrive || null;
+    if (calm()) { pony.k = pony.target; arrive(); return; }
+    if (Math.abs(pony.target - pony.k) < 1e-3) { arrive(); return; }
+    if (!pony.walking) { pony.walking = true; pony.last = 0; }
+  }
+  function arrive() {
+    pony.walking = false; pony.k = pony.target; pony.face = restFace(pony.k);
+    drawPony();
+    const f = pony.onArrive; pony.onArrive = null;
+    if (f) f();
+  }
+  let lastT = 0;
+  function frame(now) {
+    const dt = Math.min(0.05, lastT ? (now - lastT) / 1000 : 0);
+    lastT = now;
+    if (pony.walking && L) {
+      const P = L.P, dir = pony.target > pony.k ? 1 : -1;
+      let left = dt;
+      while (left > 0 && pony.walking) {
+        const j = dir > 0 ? Math.floor(pony.k + 1e-6) : Math.ceil(pony.k - 1e-6) - 1;
+        const a = P[Math.max(0, Math.min(P.length - 2, j))], b = P[Math.max(1, Math.min(P.length - 1, j + 1))];
+        const len = Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)), speed = a.ramp ? 92 : 150;
+        const segEnd = dir > 0 ? Math.min(j + 1, pony.target) : Math.max(j, pony.target);
+        const need = Math.abs(segEnd - pony.k) * len / speed;
+        const use = Math.min(left, need), moved = use * speed;
+        pony.k += dir * moved / len;
+        const ph = pony.phase + moved / 38;
+        // a hoof lands at each half stride: clip ... clop
+        if (Math.floor(ph * 2) !== Math.floor(pony.phase * 2)) SND.clop(Math.floor(ph * 2) % 2 === 1);
+        pony.phase = ph % 1;
+        left -= use;
+        if (use >= need - 1e-9) { pony.k = segEnd; if (Math.abs(pony.k - pony.target) < 1e-6) { arrive(); break; } }
+      }
+      follow();
+    }
+    if (pony.blink > 0) pony.blink -= dt; else if (!pony.walking && Math.random() < dt * 0.25) pony.blink = 0.14;
+    if (L && !$("play").hidden) drawPony();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // ---------------------------------------------------------------- scrolling: keep the active ledge (and the pony) in view
+  let userScrolled = 0;
+  wrap.addEventListener("wheel", () => { userScrolled = performance.now(); }, { passive: true });
+  wrap.addEventListener("touchmove", () => { userScrolled = performance.now(); }, { passive: true });
+  function scrollTarget() {
+    const { pw, ph } = viewSize(), u = pw / W;
+    const t = T();
+    let y;
+    if (t.won) y = 0;
+    else {
+      const top = rowY(L.floors[steps() + 1], t.start.length) - 60;
+      y = top * u - ph * 0.12;
+      const ponyY = L.floors[steps()] * u;
+      if (ponyY - y > ph - 20) y = ponyY - ph + 20;
+    }
+    return Math.max(0, Math.min(L.H * u - ph, y));
+  }
+  // the goal stays in sight: a small pinned copy shows whenever the lookout's word is scrolled out of view
+  function peek() {
+    const g = $("goalPeek");
+    if (!L || !S.trail || $("play").hidden) { g.hidden = true; return; }
+    const u = wrap.clientWidth / W, rowBottom = (L.FL - 4) * u;
+    const hide = showing || wrap.scrollTop < rowBottom - 8;
+    if (!hide) {
+      const w = T().goal.toUpperCase();
+      if (g.dataset.w !== w) { g.innerHTML = `<span>goal</span>${[...w].map((c) => `<b>${c}</b>`).join("")}`; g.dataset.w = w; }
+      g.style.top = (wrap.offsetTop + 8) + "px";
+    }
+    g.hidden = hide;
+  }
+  wrap.addEventListener("scroll", peek, { passive: true });
+  $("goalPeek").addEventListener("click", () => {
+    userScrolled = performance.now();
+    wrap.scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" });
+  });
+  function follow(smooth = true) {
+    if (performance.now() - userScrolled < 1500) return;
+    const y = scrollTarget();
+    if (Math.abs(wrap.scrollTop - y) < 2) return;
+    if (!smooth || calm()) { wrap.scrollTop = y; return; }
+    wrap.scrollTop += (y - wrap.scrollTop) * 0.12;
+  }
+  let scrollRaf = 0;
+  function glideScroll() {
+    cancelAnimationFrame(scrollRaf);
+    const step = () => { follow(); if (Math.abs(wrap.scrollTop - scrollTarget()) > 2 && performance.now() - userScrolled > 1500) scrollRaf = requestAnimationFrame(step); };
+    scrollRaf = requestAnimationFrame(step);
+  }
+
+  // ---------------------------------------------------------------- playing
+  function newTrail() {
+    const t = TrailLadder.make(S.len, S.diff, Math.random, S.recent);
+    S.trail = { start: t.start, goal: t.goal, par: t.par, diff: S.diff, words: [t.start], changed: [-1], won: false, hints: 0 };
+    S.recent = [t.start, t.goal].concat(S.recent).slice(0, 40);
+    save();
+  }
+  function openPlay() {
+    $("menu").hidden = true; $("play").hidden = false;
+    $("arcadeBtn").hidden = true; $("backBtn").hidden = false;
+    endWinView();
+    sel = -1; hintAt = -1; bgKey = "";
+    relayout();
+    pony.walking = false; pony.k = steps() * 3; pony.face = restFace(pony.k); pony.onArrive = null;
+    if (T().won) { pony.k = (L.M + 1) * 3; pony.face = -1; }
+    renderAll();
+    renderFlag(T().won ? 1 : 0, T().won && steps() <= T().par);
+    svg.classList.toggle("dusk", T().won);
+    if (T().won) showDone(true);
+    userScrolled = 0;
+    requestAnimationFrame(() => { wrap.scrollTop = scrollTarget(); });
+    if (!S.seenHelp) { S.seenHelp = true; save(); setTimeout(openHelp, 250); }
+  }
+  function renderAll(extra) { renderWords(extra); renderPills(); drawPony(); peek(); }
+
+  function pick(i) {
+    if (T().won || showing) return;
+    if (sel === i) { sel = -1; SND.unpick(); } else { sel = i; SND.pick(); }
+    renderWords(); renderPills();
+  }
+  function tryLetter(ch) {
+    const t = T();
+    if (t.won || showing) return;
+    if (sel < 0) { SND.nudge(); renderWords({ nudge: true }); toast("Tap a letter on the trail first"); return; }
+    const c = cur();
+    if (c[sel] === ch) { sel = -1; SND.unpick(); renderWords(); renderPills(); return; }
+    const w = c.slice(0, sel) + ch + c.slice(sel + 1);
+    if (!TrailLadder.isWord(t.start.length, w)) {
+      SND.tok();
+      renderWords({ wrong: ch });
+      clearTimeout(tryLetter.t);
+      tryLetter.t = setTimeout(() => { if (!T().won) renderWords(); }, 440);
+      return;
+    }
+    accept(w, sel);
+  }
+  function accept(w, at) {
+    const t = T();
+    t.words.push(w); t.changed.push(at);
+    sel = -1; hintAt = -1; popRow = t.words.length - 1;
+    if (w === t.goal) t.won = true;
+    save();
+    SND.place();
+    if (window.TR_MUSIC) TR_MUSIC.duck();
+    relayout(true);
+    renderAll();
+    if (t.won) startWin();
+    else { walkTo(steps()); glideScroll(); }
+  }
+  function undo() {
+    const t = T();
+    if (t.won || showing || steps() < 1) return;
+    t.words.pop(); t.changed.pop();
+    sel = -1; hintAt = -1;
+    save();
+    SND.undo();
+    relayout(true);
+    renderAll();
+    walkTo(steps());
+    glideScroll();
+  }
+  function hint() {
+    const t = T();
+    if (t.won || showing) return;
+    const h = TrailLadder.hint(t.start.length, cur(), t.goal);
+    if (h < 0) return;
+    hintAt = h; t.hints = (t.hints | 0) + 1; save();
+    SND.hint();
+    renderWords();
+  }
+
+  // ---------------------------------------------------------------- the win: up to the lookout, the flag, the star
+  let winTimers = [], flagRaf = 0;
+  function later(ms, f) { winTimers.push(setTimeout(f, ms)); }
+  function startWin() {
+    const t = T(), gold = steps() <= t.par;
+    if (!t.counted) countRide(gold);
+    showing = true; renderPills(); peek();
+    $("skipNote").hidden = false;
+    // the pony rides up through the last ledge and on up to the lookout
+    walkTo(L.M + 1, () => winShow(gold));
+    glideScroll();
+  }
+  function countRide(gold) {
+    const t = T();
+    t.counted = true;
+    S.stats.rides++; if (gold) S.stats.gold++;
+    save();
+  }
+  function winShow(gold) {
+    if (!showing) return;
+    // the flag runs up and unrolls, the sun sinks a little and the sky warms
+    svg.classList.add("dusk");
+    SND.flag();
+    if (window.TR_MUSIC) TR_MUSIC.win();
+    const t0 = performance.now();
+    const rise = (now) => {
+      const f = Math.min(1, (now - t0) / 1200);
+      renderFlag(f, gold && f >= 1);
+      if (f < 1 && showing) flagRaf = requestAnimationFrame(rise);
+    };
+    flagRaf = requestAnimationFrame(rise);
+    // a happy little hop
+    later(1250, () => hop());
+    later(1400, () => {
+      if (gold) { stampStar(); SND.stamp(); SND.sparkle(0.25); } else SND.sparkle();
+      SND.winTune(gold, 0.3);
+    });
+    later(gold ? 4600 : 4200, () => finishWin());
+  }
+  function hop() {
+    if (calm()) return;
+    const t0 = performance.now();
+    const step = (now) => {
+      const f = (now - t0) / 700;
+      pony.hop = f < 1 ? Math.abs(Math.sin(f * Math.PI * 2)) * 7 : 0;
+      if (f < 1 && showing) requestAnimationFrame(step); else pony.hop = 0;
+    };
+    requestAnimationFrame(step);
+  }
+  function stampStar() {
+    const x = W / 2, y = L.FL - 72;
+    let g = `<g class="stamp-in"><g transform="translate(${x} ${y})">${TrailArt.sheriff(0, 0, 22)}</g></g>`;
+    [[-40, -8], [38, -14], [-26, 22], [30, 20], [0, -34]].forEach(([dx, dy], i) => {
+      g += `<g class="spark" style="animation-delay:${0.25 + i * 0.07}s"><path transform="translate(${x + dx} ${y + dy})" d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6 Z" fill="#fff3b0" stroke="#7a4e32" stroke-width="1.4" stroke-linejoin="round"/></g>`;
+    });
+    $("fx").innerHTML = g;
+  }
+  function finishWin(skipped) {
+    if (!showing) return;
+    winTimers.forEach(clearTimeout); winTimers = []; cancelAnimationFrame(flagRaf);
+    const gold = steps() <= T().par;
+    if (skipped) {
+      SND.hush();
+      if (window.TR_MUSIC) TR_MUSIC.back();
+      pony.walking = false; pony.k = (L.M + 1) * 3; pony.face = -1; pony.onArrive = null; pony.hop = 0;
+      svg.classList.add("dusk");
+      renderFlag(1, gold);
+      if (gold && !$("fx").innerHTML) stampStar();
+      drawPony();
+    }
+    showing = false;
+    $("skipNote").hidden = true;
+    showDone(false);
+  }
+  function showDone(quiet) {
+    const t = T(), n = steps(), gold = n <= t.par;
+    $("dock").hidden = true; $("done").hidden = false;
+    $("doneStar").innerHTML = gold ? `<svg viewBox="-26 -26 52 52">${TrailArt.sheriff(0, 0, 21)}</svg>` : `<svg viewBox="-26 -26 52 52"><path d="M-3 22 V-22" stroke="#7a4e32" stroke-width="5" stroke-linecap="round"/><path d="M-1 -20 h20 l-5 7 l5 7 h-20 Z" fill="#e0574b" stroke="#7a4e32" stroke-width="2.6" stroke-linejoin="round"/></svg>`;
+    $("doneTitle").textContent = gold ? "Right on par!" : "Made it to the top!";
+    $("doneLine").innerHTML = (gold ? `A gold sheriff's star, in ${n} step${n === 1 ? "" : "s"}.` : `${n} steps. This trail's par was ${t.par}.`) +
+      `<span class="done-path">${t.words.map((w) => w.toUpperCase()).join(" · ")}</span>`;
+    renderPills();
+    if (!quiet) setTimeout(() => $("nextBtn").focus({ preventScroll: true }), 50);
+  }
+  function endWinView() {
+    winTimers.forEach(clearTimeout); winTimers = []; cancelAnimationFrame(flagRaf);
+    showing = false; SND.hush();
+    $("skipNote").hidden = true; $("done").hidden = true; $("dock").hidden = false;
+    $("fx").innerHTML = ""; svg.classList.remove("dusk");
+  }
+  // a tap anywhere on the cliff during the show skips to the end
+  $("play").addEventListener("click", (e) => { if (showing) { e.stopPropagation(); e.preventDefault(); finishWin(true); } }, true);
+  wrap.addEventListener("click", (e) => {
+    if (showing) return;
+    const tile = e.target.closest && e.target.closest(".tile.tap");
+    if (tile) pick(+tile.dataset.i);
+  });
+
+  // ---------------------------------------------------------------- the trail picker
+  function seg(id, attr, val) { $(id).querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset[attr] === String(val)))); }
+  function openMenu() {
+    endWinView();
+    $("play").hidden = true; $("menu").hidden = false;
+    $("arcadeBtn").hidden = false; $("backBtn").hidden = true;
+    seg("lenSeg", "len", S.len); seg("diffSeg", "diff", S.diff);
+    const t = S.trail, going = !!(t && !t.won && t.words.length > 1);
+    $("resumeBtn").hidden = !going;
+    $("goBtn").textContent = going ? "New trail" : "Ride out";
+    const r = S.stats.rides, g = S.stats.gold;
+    $("menuStats").textContent = r ? `Trails ridden: ${r}  ·  Gold stars: ${g}` : "";
+    drawMenuArt();
+  }
+  function drawMenuArt() {
+    const ML = makeLayout(4, 2, 360); ML.menu = true;
+    const p = ML.P[0], s = PS;
+    $("menuArt").innerHTML = `<svg viewBox="0 30 390 ${f1(ML.H - 30)}">${TrailArt.scene(ML)}` +
+      `${TrailArt.flag(ML.flagX, ML.FL - 7, 1, true)}<g transform="translate(${f1(p.x - 50 * s)} ${f1(p.y - 83 * s - 1)}) scale(${s})">${TrailArt.pony(null)}</g></svg>`;
+  }
+  $("lenSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.len = +b.dataset.len; save(); seg("lenSeg", "len", S.len); });
+  $("diffSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.diff = b.dataset.diff; save(); seg("diffSeg", "diff", S.diff); });
+  $("goBtn").addEventListener("click", () => { newTrail(); openPlay(); });
+  $("resumeBtn").addEventListener("click", () => {
+    const t = S.trail;
+    if (t && (t.start.length !== S.len || t.diff !== S.diff)) { S.len = t.start.length; S.diff = t.diff; save(); }
+    openPlay();
+  });
+  $("backBtn").addEventListener("click", openMenu);
+  $("trailPill").addEventListener("click", openMenu);
+  $("pickBtn").addEventListener("click", openMenu);
+  $("nextBtn").addEventListener("click", () => { newTrail(); openPlay(); });
+  $("undoBtn").addEventListener("click", undo);
+  $("hintBtn").addEventListener("click", hint);
+
+  // ---------------------------------------------------------------- the keyboard
+  $("kb").innerHTML = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"].map((r) => `<div class="row">${[...r].map((c) => `<button class="k" data-k="${c.toLowerCase()}" data-no-tap aria-label="${c}">${c}</button>`).join("")}</div>`).join("");
+  $("kb").addEventListener("click", (e) => { const b = e.target.closest(".k"); if (b) tryLetter(b.dataset.k); });
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !$("play").hidden) { e.preventDefault(); undo(); } return; }
+    const open = [...document.querySelectorAll(".sheet-back")].find((s) => !s.hidden);
+    if (open) { if (e.key === "Escape") closeSheet(open); return; }
+    if ($("play").hidden) return;
+    if (showing) { if (e.key === " " || e.key === "Enter" || e.key === "Escape") { e.preventDefault(); finishWin(true); } return; }
+    if (T().won) { if (e.key === "Enter" && document.activeElement === document.body) { newTrail(); openPlay(); } return; }
+    const n = T().start.length, k = e.key;
+    if (/^[a-zA-Z]$/.test(k)) {
+      e.preventDefault();
+      const b = $("kb").querySelector(`[data-k="${k.toLowerCase()}"]`);
+      if (b) { b.classList.add("down"); setTimeout(() => b.classList.remove("down"), 120); }
+      tryLetter(k.toLowerCase());
+    } else if (/^[1-5]$/.test(k) && +k <= n) { e.preventDefault(); pick(+k - 1); }
+    else if (k === "ArrowLeft" || k === "ArrowRight") { e.preventDefault(); const d = k === "ArrowLeft" ? -1 : 1; pick(sel < 0 ? (d > 0 ? 0 : n - 1) : (sel + d + n) % n); }
+    else if (k === "Backspace") { e.preventDefault(); if (sel >= 0) pick(sel); else undo(); }
+    else if (k === "Escape") { if (sel >= 0) pick(sel); }
+    else if (k === "?") { e.preventDefault(); hint(); }
+  });
+
+  // ---------------------------------------------------------------- sheets, toast, settings
+  function openSheet(id) { $(id).hidden = false; const b = $(id).querySelector(".btn-main"); if (b) b.focus({ preventScroll: true }); }
+  function closeSheet(el) { el.hidden = true; }
+  function openHelp() { drawDemo(); openSheet("helpBack"); }
+  function drawDemo() {
+    const r1 = TrailArt.word("cold", 195, 70, {}), r2 = TrailArt.word("cord", 195, 22, { changed: 2 });
+    $("demo").innerHTML = `<svg viewBox="60 0 270 96">${r2}${r1}<path d="M300 66 C312 56 312 36 300 26" fill="none" stroke="#7a4e32" stroke-width="2.6" stroke-linecap="round"/><path d="M294 30 L301 24 L303 33" fill="none" stroke="#7a4e32" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+  $("helpBtn").addEventListener("click", openHelp);
+  ["helpX", "helpOk"].forEach((id) => $(id).addEventListener("click", () => closeSheet($("helpBack"))));
+  $("setBtn").addEventListener("click", () => { drawSettings(); openSheet("setBack"); });
+  ["setX", "setOk"].forEach((id) => $(id).addEventListener("click", () => closeSheet($("setBack"))));
+  document.querySelectorAll(".sheet-back").forEach((b) => b.addEventListener("click", (e) => { if (e.target === b) closeSheet(b); }));
+  $("setHelp").addEventListener("click", () => { closeSheet($("setBack")); openHelp(); });
+  $("newRow").addEventListener("click", () => { closeSheet($("setBack")); newTrail(); openPlay(); });
+  function drawSettings() {
+    $("soundRow").setAttribute("aria-checked", String(S.sound));
+    $("musicRow").setAttribute("aria-checked", String(S.sound && TR_MUSIC.isOn()));
+  }
+  $("soundRow").addEventListener("click", () => {
+    S.sound = !S.sound; save(); SND.set(S.sound); TR_MUSIC.soundChanged(S.sound);
+    if (S.sound) SND.pick();
+    drawSettings();
+  });
+  $("musicRow").addEventListener("click", () => {
+    if (!S.sound) { S.sound = true; save(); SND.set(true); TR_MUSIC.setOn(true); }
+    else TR_MUSIC.setOn(!TR_MUSIC.isOn());
+    SND.pick();
+    drawSettings();
+  });
+  let toastT = 0;
+  function toast(msg) {
+    const t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 1600);
+  }
+
+  $("plateOrn").innerHTML = `<svg viewBox="0 0 24 24">${TrailArt.sheriff(12, 12, 10)}</svg>`;
+  // the cliff refits whenever its box changes size (a turned phone, the end panel taking the keyboard's place)
+  let fitW = 0, fitH = 0;
+  function refit() {
+    if ($("play").hidden || !S.trail) return;
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    if (w === fitW && h === fitH) return;
+    fitW = w; fitH = h;
+    bgKey = ""; relayout(); renderAll();
+    renderFlag(flagNow[0], flagNow[1]);
+    wrap.scrollTop = scrollTarget();
+  }
+  if (window.ResizeObserver) new ResizeObserver(refit).observe(wrap); else addEventListener("resize", refit);
+
+  // ---------------------------------------------------------------- start
+  if (S.trail && !S.trail.won && S.trail.words.length > 1 && /[?&]play/.test(location.search)) openPlay();
+  else openMenu();
+
+  // a few handles for the smoke robot and the checks (tools/)
+  window.TRAIL = {
+    state: () => JSON.parse(JSON.stringify(S)),
+    make: (len, diff) => TrailLadder.make(len, diff),
+    // a trail ridden right up to its last step, then that step made, so the whole win plays
+    demoWin(len = 4, diff = "medium", over = false) {
+      S.len = len; S.diff = diff; S.seenHelp = true; newTrail(); const t = S.trail;
+      const p = TrailLadder.path(len, t.start, t.goal);
+      if (over) {   // wander off and back first: two steps over par
+        const L0 = TrailLadder.lists(len), x = L0.friendly.find((w) => TrailLadder.oneApart(w, p[0]) && w !== p[1]);
+        if (x) p.splice(1, 0, x, p[0]);
+      }
+      t.words = p.slice(0, -1); t.changed = [-1];
+      for (let i = 1; i < t.words.length; i++) t.changed.push([...t.words[i]].findIndex((c, k) => c !== t.words[i - 1][k]));
+      save(); openPlay(); closeSheet($("helpBack"));
+      const last = p[p.length - 1], at = [...last].findIndex((c, k) => c !== cur()[k]);
+      setTimeout(() => accept(last, at), 300);
+    },
+    // a trail part way up (for pictures)
+    demoClimb(len = 4, diff = "medium", made = 2) {
+      S.len = len; S.diff = diff; S.seenHelp = true; newTrail(); const t = S.trail;
+      const p = TrailLadder.path(len, t.start, t.goal);
+      t.words = p.slice(0, Math.min(made + 1, p.length - 1)); t.changed = [-1];
+      for (let i = 1; i < t.words.length; i++) t.changed.push([...t.words[i]].findIndex((c, k) => c !== t.words[i - 1][k]));
+      save(); openPlay(); closeSheet($("helpBack"));
+      pick(TrailLadder.hint(len, cur(), t.goal));
+    },
+  };
+})();

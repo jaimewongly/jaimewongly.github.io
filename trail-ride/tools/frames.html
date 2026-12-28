@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Every pose of the pony, big, for checking his anatomy: standing, blinking, the eight steps of the trot, facing both ways. -->
+<style>body{margin:0;background:#f8e6cc;font:600 14px Fredoka,sans-serif;color:#5a4030}.g{display:grid;grid-template-columns:repeat(4,240px);gap:8px;padding:10px}.c{background:#f3d3a2;border:2px solid #7a4e32;border-radius:12px;text-align:center}svg{width:220px;height:200px;display:block;margin:auto}</style>
+</head><body><div class="g" id="g"></div>
+<script src="../js/art.js"></script>
+<script>
+  const poses = [["standing", null, {}], ["blink", null, { blink: true }]];
+  for (let i = 0; i < 8; i++) poses.push([`trot ${i}/8`, i / 8, {}]);
+  poses.push(["trot 2/8, facing left", 0.25, {}, true], ["standing, facing left", null, {}, true]);
+  document.getElementById("g").innerHTML = poses.map(([n, p, o, left]) => `<div class="c"><svg viewBox="-6 -8 112 98"><g ${left ? 'transform="translate(100 0) scale(-1 1)"' : ""}>${TrailArt.pony(p, o)}</g><path d="M-6 83.5 H106" stroke="#7a4e32" stroke-width="1" stroke-dasharray="3 3"/></svg>${n}</div>`).join("");
+</script></body></html>
