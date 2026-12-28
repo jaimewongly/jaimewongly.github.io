@@ -302,6 +302,54 @@
     }
   }
 
+  // ---------- the groove layers ----------
+  // Extra parts that join the band as the player's groove rises; g is the groove level each one needs (1 to 4).
+  // The scheduler books an event only when the groove is at its level as its moment comes, so a layer joins (or
+  // drops out) on the beat. Built without the song's dice, so the songs themselves stay exactly as they were.
+  //   groove 2: the hi-hat's foot on the backbeat, a soft ride for the brushes songs, the piano pushing into each chord
+  //   groove 3: the room claps along (snaps in a ballad, claps and a clave in a bossa), the horns hold soft backing notes
+  //   groove 4: a crash at each phrase, the horns' shout hits into every other bar, a run up the keys at each phrase end
+  function grooveLayers(song, bar, t0, ch, next, bpb, ride, add, swing, soloist, leadLine) {
+    const horns = [song.band.includes("luigi") && "sax", song.band.includes("snowpig") && "trumpet"].filter(Boolean);
+    const drums = song.band.includes("pepper"), keys = song.band.includes("leelee") && !(bar.si === 0 && song.id === "lamplight-stroll");
+    const back = bpb === 3 ? [1, 2] : [1, 3], ballad = song.feel === "ballad", bossa = song.feel === "bossa", push = t0 + swing(bpb - 0.5);
+    // groove 2
+    if (drums) {
+      back.forEach((b) => add(t0 + b, "hat", { v: 0.8, g: 2 }));
+      if (bossa) [0.5, 1.5, 2.5, 3.5].forEach((b) => add(t0 + b, "hat", { v: 0.4, g: 2 }));
+      else if (!ride) for (let b = 0; b < bpb; b++) { add(t0 + b, "ride", { v: b % 2 ? 0.55 : 0.42, g: 2 }); if (bpb === 4 && b % 2) add(t0 + swing(b + 0.5), "ride", { v: 0.3, g: 2 }); }
+    }
+    if (keys && bar.i % 2 === 1 && !ballad) voicing(next).forEach((m, j) => add(push + j * 0.01, "piano", { m, d: 0.45, v: 0.6, g: 2 }));
+    // groove 3
+    if (ballad) back.forEach((b) => add(t0 + b, "snap", { v: 1, g: 3 }));
+    else back.forEach((b) => add(t0 + b, "clap", { v: bossa ? 0.6 : 1, g: 3 }));
+    if (bossa) (bar.i % 2 ? [1, 2] : [0, 1.5, 3]).forEach((b) => add(t0 + b, "clave", { v: 0.8, g: 3 }));
+    const c0 = ch[0];
+    if (horns.length) {
+      const padInst = horns.find((h) => h !== soloist) || horns[0];
+      if (bar.part !== "head") {
+        const pool = leadTones(c0, 60, 72), third = pool.find((m) => m % 12 === (c0.root + c0.q.tones[1]) % 12) || pool[1];
+        add(t0, "lead", { m: third, d: bpb * 0.9, inst: padInst, v: 0.5, g: 3 });
+      } else if (horns.length > 1 && leadLine && !(song.lead2 && bar.si >= song.sections.length - 1)) {
+        leadLine.forEach(([a, d, m]) => {
+          const c = ch[Math.min(bpb - 1, Math.floor(a))], under = leadTones(c, 55, 80).filter((x) => x < m - 2).pop();
+          if (under) add(t0 + swing(a), "lead", { m: under, d: d * 0.94, inst: padInst, v: 0.58, g: 3 });
+        });
+      }
+    } else if (keys && bar.i % 2 === 0) {
+      const v = voicing(c0); add(t0 + 0.02, "piano", { m: v[v.length - 1] + 12, d: bpb * 0.8, v: 0.42, g: 3 });
+    }
+    // groove 4
+    if (drums && bar.i % 4 === 0) { add(t0, "crash", { v: ballad ? 0.7 : 1, g: 4 }); add(t0, "kick", { v: 0.7, g: 4 }); }
+    if (bar.i % 2 === 1 && !ballad) {
+      const nv = voicing(next), hi = (m) => { while (m < 64) m += 12; while (m > 81) m -= 12; return m; };
+      if (horns.length) horns.forEach((h) => add(push, "lead", { m: hi(h === "trumpet" ? nv[3] + 12 : nv[1] + 12), d: 0.42, inst: h, v: bar.part === "head" ? 0.7 : 1, g: 4 }));
+      else if (keys) nv.forEach((m, j) => add(push + j * 0.008, "piano", { m: m + 12, d: 0.32, v: 0.55, g: 4 }));
+      else if (drums) { add(push, "rim", { v: 1.1, g: 4 }); add(push, "kick", { v: 0.6, g: 4 }); }
+    }
+    if (keys && bar.i % 4 === 3) { const v = voicing(c0), step = bpb === 3 ? 1 / 6 : 1 / 3; for (let j = 0; j < 6; j++) add(t0 + bpb - 2 + j * step, "piano", { m: v[j % 4] + 12 * (1 + Math.floor(j / 4)), d: 0.3, v: 0.48, g: 4 }); }
+  }
+
   // ---------- the whole song ----------
   function build(song) {
     const bpb = song.bpb || 4, beat = 60 / song.bpm, sw = straight(song.feel) ? 0.5 : SWING(song.bpm);
@@ -345,10 +393,12 @@
         else compBar(song.feel, ch, r, bpb, slow).forEach((c) => c.notes.forEach((m, j) => add(t0 + swing(c.a) + (c.roll ? j * 0.09 : j * 0.012), "piano", { m, d: c.d, v: c.a === 0 ? 0.85 : 0.72 })));
       }
       // the lead
+      let leadLine = null;
       const who = (part) => (part === "solo2" ? (bar.i % 8 < 4 ? song.lead : song.lead2 || song.lead) : song.lead);
       if (bar.part && song.lead && bar.style !== "end") {
         const inst = who(bar.part);
         const line = bar.part === "head" ? headBar(song, ch, bar.i, r, bpb) : soloBar(ch, r, bpb, solo);
+        leadLine = line;
         line.forEach(([a, d, m]) => add(t0 + swing(a), "lead", { m, d: d * 0.94, inst, v: 1 }));
         // in the last head with two horns, the second one plays a harmony a third or so under
         if (bar.part === "head" && song.lead2 && bar.si >= song.sections.length - 1) line.forEach(([a, d, m]) => {
@@ -356,6 +406,7 @@
           if (under) add(t0 + swing(a), "lead", { m: under, d: d * 0.94, inst: song.lead2, v: 0.7 });
         });
       }
+      if (bar.style !== "end") grooveLayers(song, bar, t0, ch, next, bpb, ride, add, swing, bar.part && song.lead ? who(bar.part) : null, leadLine);
       if (bar.style === "end" && song.lead) add(t0, "lead", { m: leadTones(ch[0], 64, 78).filter((m) => m % 12 === (ch[0].root + 7) % 12)[0] || 72, d: bpb * 1.7, inst: song.lead, v: 1 });
     });
     events.sort((a, b) => a.t - b.t);

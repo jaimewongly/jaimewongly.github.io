@@ -52,9 +52,9 @@
     if (!/^\s*<svg/.test(t)) return;
     stageBox.innerHTML = t;
     const svg = stageBox.querySelector("svg");
-    svg.setAttribute("viewBox", "0 48 390 340"); svg.setAttribute("preserveAspectRatio", "xMidYMax slice");
+    svg.setAttribute("viewBox", "0 48 390 356"); svg.setAttribute("preserveAspectRatio", "xMidYMax slice");
     svg.setAttribute("aria-hidden", "true");
-    stageReady = true; lightStage();
+    stageReady = true; grooveStage(svg); lightStage();
   }).catch(() => {});
   function lightStage() {
     if (!stageReady) return;
@@ -62,6 +62,125 @@
     stageBox.querySelectorAll(".jz-p").forEach((g) => g.classList.toggle("on", band.includes(g.dataset.who)));
     stageBox.querySelectorAll(".jz-cone").forEach((g) => g.classList.toggle("rest", !band.includes(g.dataset.c)));
     const name = stageBox.querySelector("#muJzName"); if (name) name.textContent = play ? play.song.name : "Jazz Jam";
+  }
+  // ---------- the groove on the stage ----------
+  // Five levels (0 to 4). Each one lights the stage more and gets the room moving: 0 dim and still; 1 the lights come
+  // up and the band sways; 2 the spotlights swing, the band bounces and the audience pops up at the front; 3 coloured
+  // beams, Pepper's cymbal shines, the audience claps; 4 everything at full, the horns lift and the marquee bulbs chase.
+  // All of it is on the stage and the edges of the bass: nothing ever goes over the notes.
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const BEAMS = [["#ff9fb2", 14, 30, 1], ["#ffd45e", 376, 30, -1]];   // one rose and one gold, each sweeping its own side
+  let GS = null;
+  const CROWD_Y = 410;   // the audience's head line, just under the stage's front edge (the drawing shows down to 388)   // the stage's groove parts, once the drawing is in
+  function grooveStage(svg) {
+    const mk = (tag, at, html) => { const e = document.createElementNS(SVGNS, tag); Object.keys(at || {}).forEach((k) => e.setAttribute(k, at[k])); if (html) e.innerHTML = html; return e; };
+    const cones = svg.querySelector(".jz-cones");
+    const beams = BEAMS.map(([c, x, y, dir], i) => { const e = mk("path", { class: "jg-beam", d: `M${x - 7},${y} L${x + dir * 120 - 40},404 L${x + dir * 120 + 40},404 L${x + 7},${y} Z`, fill: c }); e.dataset.x = x; e.dataset.y = y; e.dataset.i = i; return e; });
+    if (cones) beams.slice().reverse().forEach((b) => cones.insertBefore(b, cones.firstChild));
+    const dim = mk("rect", { class: "jg-dim", x: -20, y: 0, width: 430, height: 700, fill: "#141a38" });
+    const riser = svg.querySelector('rect[x="92"][y="301"]') || svg.querySelector(".jz-p");
+    if (riser) riser.parentNode.insertBefore(dim, riser); else svg.appendChild(dim);
+    // Pepper's ride cymbal: a little shine on the beat
+    const cym = mk("g", { class: "jg-cym", transform: "translate(304 244)" }, `<path d="M0,-12 Q1.6,-1.6 12,0 Q1.6,1.6 0,12 Q-1.6,1.6 -12,0 Q-1.6,-1.6 0,-12 Z" fill="#fff4c8" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`);
+    svg.appendChild(cym);
+    // the audience: a row of heads in silhouette at the front (cat, bunny and round ears), clapping paws over them
+    const ears = (k, x) => k === 0 ? `<path d="M${x - 17},-10 L${x - 15},-27 L${x - 5},-18 Z M${x + 17},-10 L${x + 15},-27 L${x + 5},-18 Z"/>`
+      : `<circle cx="${x - 16}" cy="-15" r="7.5"/><circle cx="${x + 16}" cy="-15" r="7.5"/>`;
+    const crowd = mk("g", { class: "jg-crowd", transform: `translate(0 ${CROWD_Y + 44})` });
+    const rows = [0, 1].map((par) => {
+      const row = mk("g", { class: "jg-row" }), lp = mk("g", { class: "jg-paws" }), rp = mk("g", { class: "jg-paws" });
+      let heads = "", pl = "", pr = "";
+      for (let i = par; i < 6; i += 2) {
+        const x = 42 + i * 61, k = i % 2, dy = i % 3 === 1 ? 3 : 0;
+        heads += `<g transform="translate(0 ${dy})" fill="${["#3a4680", "#5a4a7e", "#6b4636"][i % 3]}">${ears(k, x)}<ellipse cx="${x}" cy="0" rx="24" ry="20"/></g>`;
+        pl += `<ellipse cx="${x - 19}" cy="${dy - 22}" rx="6" ry="7"/>`; pr += `<ellipse cx="${x + 19}" cy="${dy - 22}" rx="6" ry="7"/>`;
+      }
+      lp.innerHTML = pl; rp.innerHTML = pr;
+      row.appendChild(lp); row.appendChild(rp); row.appendChild(mk("g", {}, heads));
+      crowd.appendChild(row); return { row, lp, rp };
+    });
+    crowd.setAttribute("fill", "#5a4a7e"); crowd.setAttribute("stroke", INK); crowd.setAttribute("stroke-width", "2.6");
+    crowd.setAttribute("stroke-linejoin", "round");
+    svg.appendChild(crowd);
+    // the marquee bulbs along the top of the stage
+    const bulbs = document.createElement("div"); bulbs.className = "jg-bulbs"; bulbs.setAttribute("aria-hidden", "true");
+    const up = document.createElement("div"); up.className = "jg-up"; up.setAttribute("aria-hidden", "true"); up.hidden = true;
+    stageBox.appendChild(bulbs); stageBox.appendChild(up);
+    const players = {};
+    svg.querySelectorAll(".jz-p").forEach((g) => { players[g.dataset.who] = g; });
+    GS = { svg, beams, cym, crowd, rows, bulbs, up, players, cones: [...svg.querySelectorAll(".jz-cone, .jz-hot")].map((e) => ({ e, x: (+e.getAttribute("d").split(/[ ,LMZ]+/)[1] || 0) + 9 })), crowdY: 40, n: 0 };
+    fitBulbs();
+  }
+  function fitBulbs() {
+    if (!GS) return;
+    const w = stageBox.clientWidth || 360, n = Math.max(8, Math.round((w - 16) / 26));
+    if (GS.n === n) return;
+    GS.n = n; let h = "";
+    for (let i = 0; i < n; i++) h += `<i data-k="${i}"></i>`;
+    GS.bulbs.innerHTML = h; GS.bulbAt = -1;
+  }
+  // the visual level (the song's groove, or 4 for the curtain call) onto the stage; motion on the beat
+  function grooveLevel(lv) {
+    if (stageBox.dataset.g !== String(lv)) { stageBox.dataset.g = lv; if (GS) GS.bulbAt = -1; }
+    stageBox.style.setProperty("--groove", (lv / 4).toFixed(2));
+  }
+  const SWAY = [0, 1.6, 2, 2.4, 3], HOP = [0, 0, 3, 5, 7], SPIN = [0, 0, 5, 8, 11];
+  function stageFrame(now, beat, lv, moving) {
+    if (!GS) return;
+    const still = reduced() || !moving, b = now / beat, ph = b - Math.floor(b), hop = Math.sin(Math.PI * ph);
+    // the band: sway at 1, bounce on every beat from 2, the horns lift at 4 (the curtain call has its own hop)
+    if (stageBox.classList.contains("live")) {
+      Object.keys(GS.players).forEach((who, i) => {
+        const g = GS.players[who];
+        if (!g.classList.contains("on") || still || lv === 0) { if (g.style.transform) g.style.transform = ""; return; }
+        const a = SWAY[lv] * Math.sin(Math.PI * b * 0.5 + i * 0.9), y = -HOP[lv] * hop * (who === "lion" || who === "pepper" ? 0.8 : 1);
+        const lift = lv >= 4 && (who === "luigi" || who === "snowpig") ? (who === "luigi" ? -5 : 5) : 0;
+        g.style.transform = `translate(0px, ${y.toFixed(1)}px) rotate(${(a + lift).toFixed(2)}deg)`;
+      });
+    }
+    // the spotlights swing from their lamps, the coloured beams sweep
+    const sw = still ? 0 : SPIN[lv];
+    GS.cones.forEach((c, i) => { const a = sw * Math.sin(Math.PI * b * 0.25 + i * 0.55); c.e.setAttribute("transform", a ? `rotate(${a.toFixed(2)} ${c.x} 67)` : ""); });
+    GS.beams.forEach((e) => { const i = +e.dataset.i, a = still ? 0 : (e.dataset.i === "0" ? -1 : 1) * (6 + lv * 2) * (1 + Math.sin(Math.PI * b * 0.25 + i * 1.7)) * 0.5; e.setAttribute("transform", `rotate(${a.toFixed(2)} ${e.dataset.x} ${e.dataset.y})`); });
+    // the cymbal shines on each beat
+    if (lv >= 3) { const k = still ? 0.7 : Math.max(0, 1 - ph * 2.6); GS.cym.setAttribute("opacity", k.toFixed(2)); GS.cym.setAttribute("transform", `translate(304 244) scale(${(0.7 + k * 0.45).toFixed(2)})`); }
+    // the audience rises in at 2, bobs on the beat, claps on the backbeat at 3 and 4
+    const target = lv >= 2 ? 0 : 44;
+    GS.crowdY += (target - GS.crowdY) * (still ? 1 : 0.12); if (Math.abs(GS.crowdY - target) < 0.3) GS.crowdY = target;
+    GS.crowd.setAttribute("transform", `translate(0 ${(CROWD_Y + GS.crowdY).toFixed(1)})`);
+    const bpb = play && play.state === "curtain" ? 4 : play ? play.plan.bpb : 4, beatN = Math.floor(b) % bpb, back = bpb === 3 ? beatN > 0 : beatN % 2 === 1;
+    GS.rows.forEach((r, par) => {
+      const bob = still || lv < 2 ? 0 : -3.5 * Math.sin(Math.PI * ph + par * Math.PI / 2) ** 2;
+      r.row.setAttribute("transform", `translate(0 ${bob.toFixed(1)})`);
+      const clap = lv >= 3 ? (still ? 0.5 : back ? Math.max(0, 1 - ph * 3) : 0) : -1;
+      const dx = clap < 0 ? 0 : 6 * clap, show = clap < 0 ? 0 : 1;
+      r.lp.setAttribute("opacity", show); r.rp.setAttribute("opacity", show);
+      r.lp.setAttribute("transform", `translate(${dx.toFixed(1)} 0)`); r.rp.setAttribute("transform", `translate(${(-dx).toFixed(1)} 0)`);
+    });
+    // the bulbs: more lit at each level; at 4 they chase on the beat
+    const key = lv * 100 + (lv >= 4 && !still ? Math.floor(b) % 2 : 0);
+    if (key !== GS.bulbAt) {
+      GS.bulbAt = key;
+      const lit = Math.round(GS.n * [0, 0.25, 0.5, 0.75, 1][lv]), from = Math.floor((GS.n - lit) / 2);
+      [...GS.bulbs.children].forEach((e, i) => { e.className = i >= from && i < from + lit ? (lv >= 4 ? ((i + key) % 2 ? "on" : "on hot") : "on") : ""; });
+    }
+  }
+  function grooveRest() {
+    stageBox.classList.remove("live"); delete stageBox.dataset.g; stageBox.style.removeProperty("--groove");
+    if (!GS) return;
+    Object.values(GS.players).forEach((g) => { g.style.transform = ""; });
+    GS.crowdY = 44; GS.crowd.setAttribute("transform", `translate(0 ${CROWD_Y + 44})`); GS.up.hidden = true;
+  }
+  // the level-up moment: a "Groove 3!" plate pops over the stage, in time with the crash on the next beat
+  let upT = 0;
+  function grooveUp(n, delay) {
+    if (!GS) return;
+    clearTimeout(upT);
+    upT = setTimeout(() => {
+      const el = GS.up; el.hidden = false; el.className = "jg-up" + (n >= 4 ? " top" : "");
+      el.innerHTML = `<b>Groove ${n}!</b>`; void el.offsetWidth; el.classList.add("go");
+      upT = setTimeout(() => { el.hidden = true; }, 1500);
+    }, Math.max(0, delay * 1000 - 30));
   }
   function soloLight(who) { if (stageBox.dataset.solo !== (who || "")) { if (who) stageBox.dataset.solo = who; else delete stageBox.dataset.solo; } }
   function pluckStage() { const g = stageBox.querySelector('.jz-p[data-who="lion"]'); if (!g) return; g.classList.remove("pl"); void g.getBBox; requestAnimationFrame(() => g.classList.add("pl")); }
@@ -85,7 +204,7 @@
       const secs = Math.round(S.build(s).total);
       h += `<button class="song${open ? "" : " locked"}" data-i="${i}" ${open ? "" : 'aria-disabled="true"'} aria-label="${s.name}${open ? `, ${b} of 3 stars${p ? ", a Perfect take" : ""}` : ", locked"}">
         <span class="rec">${open ? record(SONG_COL[i], p) : `<span class="rec-lock">${LOCK}</span>`}</span>
-        <span class="t"><b>${i + 1}. ${s.name}</b><small>${open ? s.blurb : "Play the song before to open it"}</small></span>
+        <span class="t"><b>${i + 1}. ${s.name}</b><small>${open ? s.blurb : i === S.SONGS.findIndex((x, k) => !unlocked(k)) ? `Play ${S.SONGS[i - 1].name} to open it` : "Locked"}</small></span>
         <span class="r">${open ? `<span class="stars">${[0, 1, 2].map((k) => star(k < b)).join("")}</span><small>${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}</small>` : ""}</span></button>`;
     });
     list.innerHTML = h;
@@ -95,7 +214,7 @@
   $("songs").addEventListener("click", (e) => {
     const b = e.target.closest(".song"); if (!b) return;
     const i = +b.dataset.i;
-    if (!unlocked(i)) { M.sfx.tap(); toast("Play the song before this one to open it."); return; }
+    if (!unlocked(i)) { M.sfx.tap(); toast(`Play ${S.SONGS[i - 1].name} to open this one.`); return; }
     M.sfx.pick(60 + (i % 7) * 2);
     begin(i);
   });
@@ -109,11 +228,14 @@
   function begin(i, again) {
     const song = S.SONGS[i], plan = S.build(song), diff = save.diff;
     const notes = plan.bass.map((n) => Object.assign({}, n, { ts: n.t * plan.beat, te: (n.t + n.d) * plan.beat, play: diff === "hard" || n.easy, judged: null }));
-    play = { i, song, plan, notes, diff, groove: 0.35, lastLane: 1, paw: 1, pawHit: -9, fx: [], state: "load", travel: Math.max(1.3, Math.min(2.2, 3.4 * plan.beat)), sections: plan.sections };
+    // the groove: a level (0 to 4) and how full the next lamp is; a level takes about six or seven seconds of good playing
+    const np = notes.filter((n) => n.play).length, per = Math.max(4, Math.min(14, Math.round((np / plan.total) * 6.5)));
+    M.groove(0);
+    play = { i, song, plan, notes, diff, gl: 0, gf: 0, per, dropAt: -9, lastLane: 1, paw: 1, pawHit: -9, fx: [], state: "load", travel: Math.max(1.3, Math.min(2.2, 3.4 * plan.beat)), sections: plan.sections };
     hideCard(); show("play");
     $("songName").textContent = song.name;
     $("hintLine").textContent = i === 0 && !again ? "Tap a string as its note reaches the ring." : song.blurb[0].toUpperCase() + song.blurb.slice(1) + ".";
-    lightStage(); soloLight(null);
+    lightStage(); soloLight(null); grooveRest(); stageBox.classList.add("live"); grooveLevel(0); drawLamps();
     stageBox.style.setProperty("--beat", (plan.beat * (plan.bpb === 3 ? 1.5 : 2)).toFixed(3) + "s");
     $("tuning").hidden = false;
     const me = play;
@@ -129,7 +251,7 @@
     });
   }
   function leave() {
-    M.stop(); releaseAll(true); play = null; hideCard(); hideSkip(); soloLight(null); stageBox.classList.remove("show");
+    M.stop(); releaseAll(true); play = null; hideCard(); hideSkip(); soloLight(null); stageBox.classList.remove("show"); grooveRest();
     show("menu"); drawMenu();
   }
 
@@ -173,7 +295,7 @@
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     if (view === "play") draw();
   }
-  window.addEventListener("resize", fit);
+  window.addEventListener("resize", () => { fit(); fitBulbs(); });
   const geo = () => {
     const pluckY = H - Math.min(78, Math.max(58, H * 0.17)), top = 4, bw = Math.min(W * 0.94, 560), tw = bw * 0.46;
     return { pluckY, top, bw, tw, cx: W / 2 };
@@ -183,13 +305,29 @@
   const K = 1.25;
   const yAt = (G, p) => (p >= 0 ? G.pluckY - (G.pluckY - G.top) * (p * (1 + K)) / (1 + K * p) : G.pluckY - (G.pluckY - G.top) * p * (1 + K));
   function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  // the groove on the bass: the wood warms, the purfling turns gold, bulbs light along it, the strings take their colours
+  const mix = (a, b, k) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.substr(i, 2), 16) * (1 - k) + parseInt(b.substr(i, 2), 16) * k).toString(16).padStart(2, "0")).join("");
+  const WOOD = ["#b47645", "#c07e47", "#c98548", "#d08c4c", "#d6914f"], PURF = ["#d49a64", "#e8ad74", "#f0c070", "#ffd45e", "#ffe08a"];
+  const STR = [0, 1, 2, 3, 4].map((lv) => LANE_COL.map((c) => lv === 0 ? "#d9c6a4" : lv === 1 ? "#f3e2c4" : lv === 2 ? mix("#f3e2c4", c, 0.45) : lv === 3 ? mix("#f3e2c4", c, 0.8) : c));
+  const neckLv = () => (!play ? 0 : play.state === "song" || play.state === "load" ? play.gl : 4);
   function draw() {
     g.setTransform(DPR, 0, 0, DPR, 0, 0);
-    const G = geo(), now = play ? M.heard() : null;
+    const G = geo(), now = play ? M.heard() : null, lv = neckLv();
+    const bt = play && now != null ? now / (play.state === "curtain" && play.cur ? play.cur.beat : play.plan.beat) : 0, still = reduced();
     // the bass's body around the fingerboard: honey wood, one purfling line
-    g.fillStyle = "#c98548"; g.fillRect(0, 0, W, H);
-    g.strokeStyle = "#e8ad74"; g.lineWidth = 3;
+    g.fillStyle = WOOD[lv]; g.fillRect(0, 0, W, H);
+    g.strokeStyle = PURF[lv]; g.lineWidth = 3 + Math.max(0, lv - 2);
     g.beginPath(); g.moveTo(G.cx - G.tw / 2 - 18, 0); g.lineTo(G.cx - G.bw / 2 - 18, H); g.moveTo(G.cx + G.tw / 2 + 18, 0); g.lineTo(G.cx + G.bw / 2 + 18, H); g.stroke();
+    // from groove 3: a row of bulbs down each side of the bass, out on the wood; at 4 they chase on the beat
+    if (lv >= 3) {
+      for (const side of [-1, 1]) for (let k = 0; ; k++) {
+        const y = 22 + k * 40; if (y > G.pluckY - 10) break;
+        const u = y / H, x = G.cx + side * ((G.tw + (G.bw - G.tw) * u) / 2 + 34);
+        if (x < 9 || x > W - 9) break;
+        const on = lv < 4 || still || (k + Math.floor(bt)) % 2 === 0;
+        g.beginPath(); g.arc(x, y, 5.2, 0, Math.PI * 2); g.fillStyle = on ? "#ffe08a" : "#9a6438"; g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
+      }
+    }
     // the fingerboard: ebony, outlined, its rounded end just below the rings
     const endY = G.pluckY + 30, bl = G.cx - G.bw / 2 - 6, br = G.cx + G.bw / 2 + 6;
     g.beginPath(); g.moveTo(G.cx - G.tw / 2, -4); g.lineTo(G.cx + G.tw / 2, -4); g.lineTo(br, endY - 22);
@@ -209,8 +347,9 @@
     for (let l = 0; l < 4; l++) {
       const w = 4.2 - l * 0.7, x0 = laneX(G, l, -4), x1 = laneX(G, l, endY);
       const ring = play && play.ringOn && play.ringOn[l] > performance.now();
-      g.strokeStyle = INK; g.lineWidth = w + 2.2; g.beginPath(); g.moveTo(x0, -4); g.lineTo(x1, endY); g.stroke();
-      g.strokeStyle = ring ? "#fff4c8" : "#f3e2c4"; g.lineWidth = w; g.beginPath(); g.moveTo(x0, -4);
+      const ww = w + (lv >= 4 ? 0.8 : 0);
+      g.strokeStyle = INK; g.lineWidth = ww + 2.2; g.beginPath(); g.moveTo(x0, -4); g.lineTo(x1, endY); g.stroke();
+      g.strokeStyle = ring ? "#fff4c8" : STR[lv][l]; g.lineWidth = ww; g.beginPath(); g.moveTo(x0, -4);
       if (ring && !reduced()) { const n = 18; for (let i = 1; i <= n; i++) { const t = i / n, y = -4 + (endY + 4) * t; g.lineTo(x0 + (x1 - x0) * t + Math.sin(t * Math.PI) * Math.sin(performance.now() / 18 + t * 9) * 2.2, y); } }
       else g.lineTo(x1, endY);
       g.stroke();
@@ -218,6 +357,10 @@
     // the rings at the pluck line
     for (let l = 0; l < 4; l++) {
       const x = laneX(G, l, G.pluckY), pressed = lanesDown[l], r = Math.min(24, spacing(G, G.pluckY) * 0.36);
+      if (lv >= 3) {   // a halo ring in the string's colour (it breathes on the beat at 4)
+        const hr = Math.min(r + 8, spacing(G, G.pluckY) / 2 - 5) + (lv >= 4 && !still ? 2.2 * Math.max(0, 1 - (bt - Math.floor(bt)) * 2.5) : 0);
+        g.beginPath(); g.arc(x, G.pluckY, hr, 0, Math.PI * 2); g.lineWidth = 3; g.strokeStyle = LANE_COL[l]; g.stroke();
+      }
       g.beginPath(); g.arc(x, G.pluckY, r, 0, Math.PI * 2); g.fillStyle = pressed ? LANE_COL[l] : "#2b1f1c"; g.fill();
       g.lineWidth = 4.5; g.strokeStyle = LANE_COL[l]; g.stroke();
       g.beginPath(); g.arc(x, G.pluckY, r + 2.6, 0, Math.PI * 2); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
@@ -263,7 +406,7 @@
         }
         if (holding || (n.judged && n.judged !== "miss")) { g.globalAlpha = 1; continue; }
       }
-      const y = yAt(G, pH); if (y < G.top - 10) { g.globalAlpha = 1; continue; }
+      const y = yAt(G, pH); if (y < G.top - 10 || y > G.pluckY + 24) { g.globalAlpha = 1; continue; }
       const x = laneX(G, l, y), r = noteR(G, y) * (n.light ? 0.86 : 1);
       g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = CREAM; g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke();
       g.beginPath(); g.arc(x, y, r * 0.52, 0, Math.PI * 2); g.fillStyle = LANE_COL[l]; g.fill(); g.lineWidth = 1.8; g.stroke();
@@ -277,15 +420,29 @@
     play.paw += (target - play.paw) * 0.3;
     if (Math.abs(play.paw - target) < 0.5) play.paw = target;
     const since = performance.now() - play.pawHit, dip = since < 140 && !reduced() ? Math.sin((since / 140) * Math.PI) * 7 : 0;
-    const x = play.paw, y = G.pluckY + 44 + dip;
-    // the arm from below the screen, then the paw
-    g.lineCap = "round";
-    g.strokeStyle = INK; g.lineWidth = 34; g.beginPath(); g.moveTo(x + 44, H + 30); g.lineTo(x + 6, y + 6); g.stroke();
-    g.strokeStyle = "#ffcf7a"; g.lineWidth = 27; g.beginPath(); g.moveTo(x + 44, H + 30); g.lineTo(x + 6, y + 6); g.stroke();
-    g.beginPath(); g.ellipse(x, y, 25, 19, -0.2, 0, Math.PI * 2); g.fillStyle = "#ffcf7a"; g.fill(); g.lineWidth = 3.2; g.strokeStyle = INK; g.stroke();
-    g.lineWidth = 2.4; g.beginPath(); g.moveTo(x - 11, y - 15); g.quadraticCurveTo(x - 7, y - 9, x - 10, y - 3); g.moveTo(x - 1, y - 18); g.quadraticCurveTo(x + 3, y - 12, x, y - 6); g.moveTo(x + 9, y - 16); g.quadraticCurveTo(x + 13, y - 10, x + 10, y - 4); g.stroke();
-    g.beginPath(); g.ellipse(x - 2, y + 5, 7, 5, 0, 0, Math.PI * 2); g.fillStyle = "#ff9fb2"; g.fill(); g.lineWidth = 1.8; g.stroke();
-    g.lineCap = "butt";
+    if (play.state === "card") return;
+    const x = play.paw, y = G.pluckY + 54 + dip, FUR = "#ffcf7a";
+    // the arm straight up from below the screen, then the back of his paw, seen straight on, with three little claws
+    g.lineCap = "round"; g.lineJoin = "round";
+    g.fillStyle = FUR; g.strokeStyle = INK; g.lineWidth = 3.2;
+    g.beginPath(); g.moveTo(x - 17, H + 4); g.lineTo(x - 17, y + 4); g.lineTo(x + 17, y + 4); g.lineTo(x + 17, H + 4); g.closePath(); g.fill(); g.stroke();
+    // the paw, seen from the back: a round palm with three round toes along its top (outlined as one shape)
+    const toes = [[-12.5, -11, 8.6], [0, -14.5, 9.2], [12.5, -11, 8.6]];
+    const shape = () => { g.beginPath(); g.ellipse(x, y + 1, 23, 15, 0, 0, Math.PI * 2); toes.forEach(([dx, dy, r]) => { g.moveTo(x + dx + r, y + dy); g.arc(x + dx, y + dy, r, 0, Math.PI * 2); }); };
+    shape(); g.lineWidth = 6.4; g.strokeStyle = INK; g.stroke();
+    shape(); g.fillStyle = FUR; g.fill();
+    // the little lines between the toes
+    g.lineWidth = 2.2; g.beginPath();
+    g.moveTo(x - 6.4, y - 12); g.quadraticCurveTo(x - 7.2, y - 7, x - 6, y - 3);
+    g.moveTo(x + 6.4, y - 12); g.quadraticCurveTo(x + 7.2, y - 7, x + 6, y - 3);
+    g.stroke();
+    // a little claw peeking out of the top of each toe
+    toes.forEach(([dx, dy, r]) => {
+      const cx = x + dx * 1.05, cy = y + dy - r + 2.5;
+      g.beginPath(); g.moveTo(cx - 3.4, cy); g.quadraticCurveTo(cx - 2.4, cy - 4.4, cx, cy - 6.4); g.quadraticCurveTo(cx + 2.4, cy - 4.4, cx + 3.4, cy); g.closePath();
+      g.fillStyle = CREAM; g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
+    });
+    g.lineCap = "butt"; g.lineJoin = "miter";
   }
   const WORD = { perfect: "perfect", nice: "nice", good: "good", held: "held" };
   function drawFx(G) {
@@ -304,8 +461,9 @@
         g.globalAlpha = 1;
       }
       if (f.kind === "word") {
-        const yy = G.pluckY - r0 - 26 - (reduced() ? 0 : k * 10), w = f.text.length * 8.4 + 22;
-        const cx = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, x));
+        // below the rings, to the paw's inner side, so it never sits on the strings where the notes come
+        const w = f.text.length * 8.4 + 22, yy = Math.min(H - 15, G.pluckY + r0 + 26) - (reduced() ? 0 : k * 4);
+        const cx = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, x + (f.lane < 2 ? 1 : -1) * (w / 2 + 28)));
         g.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1;
         rr(cx - w / 2, yy - 12, w, 24, 12); g.fillStyle = INK; g.fill();
         rr(cx - w / 2, yy - 14, w, 24, 12); g.fillStyle = f.text === "perfect" ? "#ffe08a" : CREAM; g.fill(); g.lineWidth = 2.2; g.strokeStyle = INK; g.stroke();
@@ -320,6 +478,36 @@
   const pointers = new Map();   // pointerId -> lane
   const offset = () => save.offset / 1000;
   function laneFromX(x) { const G = geo(); let best = 0, d = 1e9; for (let l = 0; l < 4; l++) { const dd = Math.abs(laneX(G, l, G.pluckY) - x); if (dd < d) { d = dd; best = l; } } return best; }
+  // ---------- the groove: good timing fills the next lamp; a full lamp is a new level ----------
+  function grooveAdd(w) {
+    if (!play || play.state !== "song" || play.pin != null) return;
+    play.gf += w / (play.per * (play.gl === 0 ? 0.5 : 1));
+    if (play.gf >= 1 && play.gl < 4) {
+      play.gl++; play.gf = play.gl >= 4 ? 1 : 0.15;
+      const d = M.groove(play.gl, true);
+      M.buzz(play.gl >= 4 ? "heavy" : "medium", d);
+      grooveUp(play.gl, d);
+    }
+    play.gf = Math.min(1, play.gf);
+    drawLamps();
+  }
+  // a missed note drains the lamp; an empty one drops a single level, at most one every 1.5 s (never a punishment)
+  function grooveMiss() {
+    if (play.pin != null) return;
+    play.gf -= 0.5;
+    if (play.gf < 0) {
+      const t = performance.now();
+      if (play.gl > 0 && t - play.dropAt > 1500) { play.gl--; play.gf = 0.5; play.dropAt = t; M.groove(play.gl); }
+      else play.gf = 0;
+    }
+    drawLamps();
+  }
+  function drawLamps() {
+    const el = $("groove"); if (!play) return;
+    const n = play.state === "song" || play.state === "load" ? play.gl : 4;
+    el.dataset.n = n;
+    [...el.children].forEach((e, i) => e.style.setProperty("--f", i < n ? 1 : i === n ? (Math.round(play.gf * 10) / 10) : 0));
+  }
   function press(lane, perf) {
     lanesDown[lane] = true;
     if (!play || play.state !== "song" || pausedAt != null) return;
@@ -338,7 +526,7 @@
     M.hit(best);
     M.buzz("light");
     if (best.hold) { best.holding = lane; }
-    play.groove = Math.min(1, play.groove + (grade === "perfect" ? 0.05 : grade === "nice" ? 0.03 : 0.012));
+    grooveAdd(grade === "perfect" ? 1 : grade === "nice" ? 0.8 : 0.5);
     play.lastLane = best.lane; play.pawHit = performance.now();
     play.ringOn = play.ringOn || [0, 0, 0, 0]; play.ringOn[best.lane] = performance.now() + 260;
     play.fx.push({ kind: "burst", lane: best.lane, at: performance.now(), life: 320, col: grade === "perfect" ? "#ffe08a" : LANE_COL[best.lane] });
@@ -359,7 +547,7 @@
       }
     });
   }
-  function holdDone(n) { n.done = true; n.holding = false; play.groove = Math.min(1, play.groove + 0.03); play.fx.push({ kind: "burst", lane: n.lane, at: performance.now(), life: 300, col: "#ffe08a" }); }
+  function holdDone(n) { n.done = true; n.holding = false; grooveAdd(0.5); play.fx.push({ kind: "burst", lane: n.lane, at: performance.now(), life: 300, col: "#ffe08a" }); }
   function releaseAll(kind) {
     pointers.clear(); keysDown.clear();
     for (let l = 0; l < 4; l++) lanesDown[l] = false;
@@ -404,14 +592,13 @@
       const t = now - offset(), win = WIN[play.diff];
       for (const n of play.notes) {
         if (n.ts - t > 0.5) break;
-        if (n.play && !n.judged && t > n.ts + win[2]) { n.judged = "miss"; play.groove = Math.max(0, play.groove - 0.07); }
+        if (n.play && !n.judged && t > n.ts + win[2]) { n.judged = "miss"; grooveMiss(); }
         if (n.hold && n.holding !== false && n.holding != null && !n.done && !n.broke && t >= n.te - 0.16) holdDone(n);
       }
       // the lead's spotlight, the groove's warm lights, the progress
       let sec = null; for (const s of play.sections) { if (s.t * play.plan.beat <= now) sec = s; else break; }
       soloLight(sec && sec.lead ? (sec.lead === "sax" ? "luigi" : "snowpig") : null);
-      stageBox.style.setProperty("--groove", play.groove.toFixed(3));
-      $("groove").dataset.n = Math.round(play.groove * 5);
+      grooveLevel(play.gl); stageFrame(now, play.plan.beat, play.gl, true);
       $("progFill").style.width = Math.max(0, Math.min(100, (now / play.plan.total) * 100)).toFixed(1) + "%";
       if (now > play.plan.total - 0.1 + Math.max(0, offset())) { finish(); return; }
     }
@@ -452,7 +639,7 @@
   let show_ = null;
   function startShow() {
     const cur = S.curtain(play.song);
-    play.state = "curtain"; play.cur = cur;
+    play.state = "curtain"; play.cur = cur; stageBox.classList.remove("live"); Object.values(GS ? GS.players : {}).forEach((g) => { g.style.transform = ""; }); drawLamps();
     const notes = [];   // Lion's notes in the curtain call slide down the strings and pluck themselves
     cur.events.filter((e) => e.k === "bass").forEach((e) => notes.push(Object.assign({ t: e.t, d: e.d, m: e.m, lane: S.laneOf(Math.min(55, e.m)), ts: e.t * cur.beat, te: (e.t + e.d) * cur.beat, play: false, auto: true, judged: null, hold: false })));
     play.showNotes = notes;
@@ -476,7 +663,7 @@
     // Lion's notes pluck themselves as they reach the rings
     play.showNotes.forEach((n) => { if (!n.judged && now >= n.ts) { n.judged = "auto"; play.lastLane = n.lane; play.pawHit = performance.now(); play.ringOn = play.ringOn || [0, 0, 0, 0]; play.ringOn[n.lane] = performance.now() + 200; play.fx.push({ kind: "burst", lane: n.lane, at: performance.now(), life: 300, col: LANE_COL[n.lane] }); if (cur.spots[show_.spot] && cur.spots[show_.spot].who === "lion") pluckStage(); } });
     $("progFill").style.width = "100%";
-    stageBox.style.setProperty("--groove", "1");
+    grooveLevel(4); stageFrame(now, cur.beat, 4, true);
     if (b >= cur.end) endShow();
   }
   function endShow() {
@@ -550,7 +737,7 @@
   document.addEventListener("keydown", (e) => { if (!$("pauseBack").hidden && (e.key === " " || e.key === "Enter") && e.target === document.body) { e.preventDefault(); resume(); return; } if (e.key !== "Escape") return; for (const id of sheets) if (!$(id).hidden) { if (id === "pauseBack") resume(); else closeSheet(id); e.preventDefault(); return; } });
   function drawSettings() {
     $("soundRow").setAttribute("aria-checked", save.sound);
-    $("timingVal").textContent = save.offset === 0 ? "as it is" : `${Math.abs(save.offset)} ms ${save.offset > 0 ? "later" : "earlier"}`;
+    $("timingVal").textContent = save.offset === 0 ? "no change" : `${Math.abs(save.offset)} ms ${save.offset > 0 ? "later" : "earlier"}`;
   }
 
   // the timing check: eight clicks; tap along with each; the average lag becomes the offset
@@ -601,7 +788,7 @@
   // ---------- the help demo: a note slides down a string into its ring ----------
   function demoArt() {
     let s = `<svg viewBox="0 0 300 170" aria-hidden="true"><rect width="300" height="170" fill="#c98548"/><path d="M95,-4 H205 L262,150 Q262,166 246,166 H54 Q38,166 38,150 Z" fill="#3a2a26" stroke="${INK}" stroke-width="3"/>`;
-    for (let l = 0; l < 4; l++) { const xt = 108 + l * 28, xb = 66 + l * 56; s += `<path d="M${xt},-4 L${xb},166" stroke="${INK}" stroke-width="${6 - l * 0.7}"/><path d="M${xt},-4 L${xb},166" stroke="#f3e2c4" stroke-width="${4 - l * 0.7}"/>`; }
+    for (let l = 0; l < 4; l++) { const xt = 108 + l * 28, xb = 66 + l * 56; s += `<path d="M${xt},-4 L${xb},166" stroke="${INK}" stroke-width="${6 - l * 0.7}"/><path d="M${xt},-4 L${xb},166" stroke="${LANE_COL[l]}" stroke-width="${4 - l * 0.7}"/>`; }
     for (let l = 0; l < 4; l++) { const x = 66 + l * 56 - (66 + l * 56 - (108 + l * 28)) * (24 / 170); s += `<circle cx="${x}" cy="142" r="16" fill="#2b1f1c" stroke="${LANE_COL[l]}" stroke-width="4"/><circle cx="${x}" cy="142" r="18.4" fill="none" stroke="${INK}" stroke-width="1.6"/>`; }
     s += `<g class="demo-note"><circle r="14" fill="${CREAM}" stroke="${INK}" stroke-width="3"/><circle r="7" fill="${LANE_COL[1]}" stroke="${INK}" stroke-width="1.6"/></g>`;
     s += `<g class="demo-hold"><path d="M-6,0 L-4,-60 A4,4 0 0 1 4,-60 L6,0 Z" fill="${LANE_COL[3]}" stroke="${INK}" stroke-width="2.2"/><circle r="12" fill="${CREAM}" stroke="${INK}" stroke-width="3"/><circle r="6" fill="${LANE_COL[3]}" stroke="${INK}" stroke-width="1.6"/></g>`;
@@ -615,8 +802,16 @@
   if (HI) { HI.hydrate && HI.hydrate(); }
   if (window.HOUSE_KIT && HOUSE_KIT.tapSound) HOUSE_KIT.tapSound(() => M.sfx.tap());
   M.onRevive = () => { /* a fresh sound context after the app was away: the bank is drawn again on the next song */ };
-  // the plate's ornament: a little double bass
-  $("plateOrn").innerHTML = `<svg viewBox="-20 -44 40 48" aria-hidden="true"><path d="M0,-2 C9,-2 14,-6 14,-13 C14,-19 9,-21 9,-25 C9,-28 12,-30 12,-34 C12,-38 7,-40 0,-40 C-7,-40 -12,-38 -12,-34 C-12,-30 -9,-28 -9,-25 C-9,-21 -14,-19 -14,-13 C-14,-6 -9,-2 0,-2 Z" fill="#c98548" stroke="${INK}" stroke-width="2.2"/><path d="M-2,-22 L-1.6,-44 H1.6 L2,-22 Z" fill="#5a3a2a" stroke="${INK}" stroke-width="1.6"/><path d="M-5,-19 H5" stroke="${INK}" stroke-width="2"/><path d="M0,-2 V3" stroke="${INK}" stroke-width="2.2"/></svg>`;
+  // the plate's ornament: a little upright bass, standing on its end pin, with its scroll, pegs and f-holes
+  $("plateOrn").innerHTML = `<svg viewBox="-36 -178 72 192" aria-hidden="true"><g stroke="${INK}" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M0,12 V-8" stroke-width="6"/>
+    <path d="M0,-8 C20,-8 33,-16 33,-32 C33,-46 22,-52 21,-62 C21,-70 27,-74 27,-84 C27,-96 16,-102 0,-102 C-16,-102 -27,-96 -27,-84 C-27,-74 -21,-70 -21,-62 C-22,-52 -33,-46 -33,-32 C-33,-16 -20,-8 0,-8 Z" fill="#c98548" stroke-width="5"/>
+    <path d="M-13,-58 c-5,4 5,10 0,16 M13,-58 c5,4 -5,10 0,16" fill="none" stroke-width="3.6"/>
+    <path d="M-7,-14 L-4.5,-32 H4.5 L7,-14 Z" fill="#5a3a2a" stroke-width="3.4"/><path d="M-12,-46 H12 L10,-53 H-10 Z" fill="#fffaf3" stroke-width="3.2"/>
+    <path d="M-5.5,-50 L-5,-150 H5 L5.5,-50 Z" fill="#5a3a2a" stroke-width="3.6"/>
+    <path d="M-5,-150 C-13,-154 -14,-176 1,-176 C13,-176 14,-160 5,-157 L5,-150 Z" fill="#c98548" stroke-width="4"/>
+    <path d="M2,-164 C-3,-164 -3,-170 2,-170 C6,-170 6,-166 3,-166" fill="none" stroke-width="3"/>
+    <path d="M-6,-146 h-7 M-6,-136 h-7 M6,-146 h7 M6,-136 h7" stroke-width="4.4"/></g></svg>`;
 
   // ---------- test hooks (the smoke robot and the play sheet) ----------
   window.JAZZ = {
@@ -642,7 +837,10 @@
       return 1;
     },
     seek(sec) { if (!play) return; M.start(play.plan, { chart: play.notes, from: sec, lead: 0.1 }); },
-    state: () => play && { state: play.state, now: M.heard(), groove: play.groove, word: play.fx.some((f) => f.kind === "word" && performance.now() - f.at < 250), solo: stageBox.dataset.solo || null },
+    // set the groove level by hand (for pictures): JAZZ.groove(4)
+    // (pin: true holds it there, whatever the timing)
+    groove(n, pin) { if (!play) return; const up = n > play.gl; play.gl = Math.max(0, Math.min(4, n)); play.gf = 0.5; play.pin = pin ? play.gl : null; const d = M.groove(play.gl, up); if (up) grooveUp(play.gl, d); drawLamps(); return play.gl; },
+    state: () => play && { state: play.state, now: M.heard(), groove: play.gl, fill: play.gf, word: play.fx.some((f) => f.kind === "word" && performance.now() - f.at < 250), solo: stageBox.dataset.solo || null },
   };
 
   // ---------- start ----------

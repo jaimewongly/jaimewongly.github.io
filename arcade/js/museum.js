@@ -243,6 +243,8 @@
   function drawRoom() {
     const id = route.room, R = ROOMS[id], sc = $("mu-scene");
     $("mu-room").className = "mu-view mu-room-" + id; $("mu-all").hidden = id === "lounge"; $("mu-jz").hidden = id !== "lounge";
+    $("mu-jzplay").hidden = id !== "lounge" || (window.ARCADE_HIDDEN || []).includes("jazz-jam");
+    if (!$("mu-jzgo").children.length) $("mu-jzgo").insertAdjacentHTML("beforeend", A.ICON.next);
     $("mu-chips").hidden = id !== "dinohall" && !(id === "bugzoo" && BZ); $("mu-more").hidden = true;
     if (id === "lounge") { list = []; $("mu-hint").textContent = R.hint; sc.setAttribute("role", "group"); drawLounge(sc); return; }
     list = D.shown(R.kind);
@@ -937,6 +939,7 @@
     if (el.closest("#mu-more")) { buzz("select"); dinoJump(1); return; }
     const dz = route.room === "dinohall" && !route.all ? el.closest("[data-dance]") : null; if (dz) { dinoDance($("mu-scene"), dz.dataset.dance); return; }
     const dn = el.closest("[data-dino]"); if (dn) { buzz("select"); openCard({ type: "dino", set: dn.dataset.dino }); return; }
+    if (el.closest("#mu-jzplay")) { buzz("select"); return; }   // the link opens Jazz Jam
     if (el.closest("#mu-all")) { buzz("select"); go(route.room + "/all"); return; }
     const toy = route.room === "cafe" && !route.all ? el.closest("[data-play]") : null; if (toy) { cafePlay($("mu-scene"), toy.getAttribute("data-play")); return; }
     if (el.closest("#mu-mark") && route.room) { buzz("select"); go(""); return; }

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Jazz Jam's square arcade tile (arcade/img/jazz-jam.jpg, 480 x 480): serve the repo, open this at 480 x 480, take a
+     screenshot. Follows the cover blueprint (arcade/tools/covers/covers.html): the real game mid-song (tile-board.png:
+     Spotlight Swing on Hard at groove 4, the stage and Lion's bass from JAZZ.autoplay + JAZZ.groove(4, true)) fitted
+     392 high, its centre at x 318, tilted +2deg, with the dark outline; the cover buddy Lion lower left on the shelf at
+     the covers' true scale (0.825 px a closet unit), in his band clothes (navy vest, gold bowtie) with his double bass:
+     the very drawing from the game's stage (img/stage.svg, baked from the museum Jazz Lounge). -->
+<style>
+html,body{margin:0;width:480px;height:480px;overflow:hidden;background:#c9cbe8;
+  background-image:radial-gradient(rgba(255,255,255,.55) 3px,transparent 3.6px);background-size:40px 40px}
+.layer{position:absolute;left:0;top:0;width:480px;height:480px;overflow:visible}
+img.board{position:absolute;display:block;border:3px solid #7a4e32;border-radius:14px;box-shadow:0 5px 0 #7a4e32;background:#fff}
+#lion{position:absolute;overflow:visible}
+</style></head><body>
+<svg class="layer" viewBox="0 0 480 480"><rect x="-10" y="440" width="500" height="50" fill="#b5b7d1"/><path d="M-10 440 H490" stroke="#7a4e32" stroke-width="3"/>
+  <g stroke="#ffffff" stroke-width="5" opacity=".55"><path d="M0 440 V490 M40 440 V490 M80 440 V490 M120 440 V490 M160 440 V490 M200 440 V490 M240 440 V490 M280 440 V490 M320 440 V490 M360 440 V490 M400 440 V490 M440 440 V490 M480 440 V490"/></g></svg>
+<img class="board" id="board" src="tile-board.png">
+<svg id="lion" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+(async () => {
+  const b = document.getElementById("board");
+  await new Promise((ok) => (b.complete ? ok() : (b.onload = ok)));
+  const h = 392, w = Math.round(h * b.naturalWidth / b.naturalHeight);
+  Object.assign(b.style, { height: h + "px", width: w + "px", left: (318 - w / 2) + "px", top: "26px", transform: "rotate(2deg)" });
+  // Lion and his bass, lifted out of the stage drawing
+  const t = await (await fetch("../img/stage.svg?v=20261228a")).text();
+  const doc = new DOMParser().parseFromString(t, "image/svg+xml");
+  const g = doc.querySelector('.jz-p[data-who="lion"]'), s = document.getElementById("lion");
+  s.appendChild(document.importNode(g, true));
+  s.setAttribute("viewBox", "0 0 390 630"); s.style.width = "390px"; s.style.height = "630px";
+  const bb = s.firstChild.getBBox(), K = 0.825 * 290 / 112;   // px per stage unit (the stage's 112 = 290 closet units)
+  const fx = 112, fy = 379 + 4, X = 150, Y = 442;            // his feet (and the bass's end pin) onto the shelf line
+  s.setAttribute("viewBox", `${bb.x} ${bb.y} ${bb.width} ${bb.height}`);
+  Object.assign(s.style, { width: bb.width * K + "px", height: bb.height * K + "px", left: X - (fx - bb.x) * K + "px", top: Y - (fy - bb.y) * K + "px" });
+  document.title = "ready";
+})();
+</script></body></html>
