@@ -423,7 +423,8 @@
       h += `<figure class="set${st.complete ? " complete" : ""}"><span class="set-art">${A.skeleton(st.id, got.map((p) => p.id))}</span>` +
         `<figcaption><b>${esc(st.name)}</b><span class="pcs">${got.length} of ${st.pieces.length} pieces${st.complete ? ": complete!" : ""}</span>` +
         `<span class="plist">${st.pieces.map((p) => `<i class="${p.found ? "got" : ""}${fresh.includes(p.id) ? " fresh" : ""}">${p.found ? esc(p.name.replace(st.name + " ", "")) : "?"}</i>`).join("")}</span>` +
-        `<span class="line">${got.length ? esc(st.line) : "Look for its bones at " + esc(siteFor(st.pieces[0].id).name) + "."}</span></figcaption>` +
+        `<span class="line">${got.length ? esc(st.line) : "Look for its bones at " + esc(siteFor(st.pieces[0].id).name) + "."}</span>` +
+        (got.length && !st.complete ? `<span class="line hint">Its other bones turn up most at ${esc(siteFor(st.pieces[0].id).name)}.</span>` : "") + `</figcaption>` +
         (st.pieces.some((p) => fresh.includes(p.id)) ? '<i class="new-dot">New!</i>' : "") + `</figure>`;
     });
     h += `</div>`;
