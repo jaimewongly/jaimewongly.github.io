@@ -25,6 +25,8 @@ button { font-family: inherit; color: inherit; }
 .stage { --sh: clamp(170px, 29dvh, 300px); position: relative; height: var(--sh); width: min(100%, calc(var(--sh) * 1.6)); margin: 0 auto; border: 3px solid var(--O); border-radius: 18px; overflow: hidden; background: #5b3b30; }
 body[data-view="menu"] .stage { --sh: clamp(150px, 24dvh, 260px); }
 .stage svg { display: block; width: 100%; height: 100%; }
+/* the metal song: the stage lights go red (a flat wash over the stage drawing; the plates sit above it) */
+.stage[data-mood="metal"]::after { content: ""; position: absolute; inset: 0; z-index: 2; background: #d0263c; opacity: .24; pointer-events: none; }
 .stage .jz-solo, .stage .jz-lead, .stage .jz-tag { display: none; }
 .stage .jz-cone { opacity: calc(.12 + var(--groove, .35) * .3); transition: opacity .6s ease; }
 .stage .jz-cone.rest { opacity: .06; }
@@ -63,6 +65,9 @@ body[data-view="menu"] .stage { --sh: clamp(150px, 24dvh, 260px); }
 /* the level-up: a plate pops in over the stage with a little swing, then goes */
 .jg-up { position: absolute; left: 50%; top: 21%; z-index: 3; pointer-events: none; padding: 5px 18px 6px; border: 3px solid var(--O); border-radius: 18px; background: var(--honey); box-shadow: 0 4px 0 var(--O); transform: translate(-50%, -50%); white-space: nowrap; }
 .jg-up[hidden] { display: none; }
+/* the curtain call: the lane rests while the band takes its bows */
+#neck { transition: opacity .45s ease; }
+#neck.rest { opacity: .38; }
 .jg-up b { font-size: 24px; font-weight: 600; color: var(--navy); letter-spacing: .3px; }
 .jg-up.top { background: #ff9fb2; }
 .jg-up.go { animation: jg-up 1.5s cubic-bezier(.3, 1.5, .5, 1) both; }

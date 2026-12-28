@@ -115,13 +115,15 @@ window.JJ_MUSIC = (() => {
     const N = 24, re = new Float32Array(N), im = new Float32Array(N), f0 = 440;
     for (let k = 1; k < N; k++) {
       const fk = k * f0;
-      if (kind === "trumpet") { const form = Math.exp(-Math.pow(Math.log2(fk / 1250), 2) / 0.7); im[k] = (1 / Math.pow(k, 0.9)) * (0.25 + form); }
+      if (kind === "twang") { const form = Math.exp(-Math.pow(Math.log2(fk / 2000), 2) / 1.0); im[k] = (1 / Math.pow(k, 0.85)) * (0.3 + form) * (k % 2 ? 1 : 0.65); }
+      else if (kind === "fiddle") { const form = Math.exp(-Math.pow(Math.log2(fk / 1300), 2) / 0.9) + 0.5 * Math.exp(-Math.pow(Math.log2(fk / 2700), 2) / 0.5); im[k] = (1 / k) * (0.2 + form); }
+      else if (kind === "trumpet") { const form = Math.exp(-Math.pow(Math.log2(fk / 1250), 2) / 0.7); im[k] = (1 / Math.pow(k, 0.9)) * (0.25 + form); }
       else { const form = Math.exp(-Math.pow(Math.log2(fk / 800), 2) / 1.2); im[k] = (1 / Math.pow(k, 1.1)) * (0.4 + form) * (k % 2 ? 1 : 0.72); }
     }
     return c.createPeriodicWave(re, im);
   }
   const bankTodo = () => { const todo = []; for (let m = 38; m <= 60; m++) todo.push(["bass", m]); for (let m = 52; m <= 88; m++) todo.push(["piano", m]); return todo; };
-  function bankBase(c) { const b = { ctx: c, bass: {}, piano: {}, ready: false, wait: [] }; b.noise = noiseBuf(c, 2); b.ride = rideBuf(c); b.wave = { trumpet: hornWave(c, "trumpet"), sax: hornWave(c, "sax") }; return b; }
+  function bankBase(c) { const b = { ctx: c, bass: {}, piano: {}, ready: false, wait: [] }; b.noise = noiseBuf(c, 2); b.ride = rideBuf(c); b.wave = { trumpet: hornWave(c, "trumpet"), sax: hornWave(c, "sax"), twang: hornWave(c, "twang"), fiddle: hornWave(c, "fiddle") }; return b; }
   // draw the bank a few notes at a time, so the page never stalls
   function prepare(done) {
     const c = ensure(); if (!c) { if (done) done(); return; }
@@ -138,7 +140,7 @@ window.JJ_MUSIC = (() => {
   }
 
   // ---------- one sound at time t on a bus ----------
-  const pans = { bass: 0, piano: -0.32, drums: 0.3, sax: -0.18, trumpet: 0.2 };
+  const pans = { bass: 0, piano: -0.32, drums: 0.3, sax: -0.18, trumpet: 0.2, twang: 0.2, fiddle: -0.18 };
   function voiceOut(c, bus, pan, wet) {
     const g = c.createGain();
     let last = g;
@@ -176,21 +178,39 @@ window.JJ_MUSIC = (() => {
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(o.vol, t + a); g.gain.setTargetAtTime(0.0001, t + a, (o.dur || 0.1) / 3);
     osc.start(t); osc.stop(t + (o.dur || 0.1) * 2 + 0.05);
   }
+  // each voice's shape: vibrato speed and depth, tone, attack, level, breath, the scoop into the note, and pluck (a
+  // plucked twang dies away instead of holding)
+  const HP = {
+    trumpet: { lfo: 5.4, vib: 0.006, lp: 3000, a: 0.03, v: 0.07, br: 2400, scoop: 0.985, st: 0.05 },
+    sax: { lfo: 4.8, vib: 0.006, lp: 2200, a: 0.045, v: 0.085, br: 1500, scoop: 0.985, st: 0.05 },
+    twang: { lfo: 6, vib: 0.003, lp: 3400, a: 0.004, v: 0.08, br: 3000, scoop: 0.99, st: 0.02, pluck: true },
+    fiddle: { lfo: 5.8, vib: 0.008, lp: 2600, a: 0.08, v: 0.07, br: 1800, scoop: 0.965, st: 0.09 },
+  };
   function horn(c, bus, t, m, dur, inst, vol) {
+    const P = HP[inst] || HP.sax;
     const f = mtof(m), osc = c.createOscillator(), lp = c.createBiquadFilter(), g = voiceOut(c, bus, pans[inst] || 0, 0.32);
-    osc.setPeriodicWave(bank.wave[inst] || bank.wave.sax); osc.frequency.setValueAtTime(f * 0.985, t); osc.frequency.exponentialRampToValueAtTime(f, t + 0.05);
-    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = inst === "trumpet" ? 5.4 : 4.8;
-    lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(dur > 0.5 ? f * 0.006 : 0, t + Math.min(0.45, dur * 0.6) + 0.01); lfo.connect(lg).connect(osc.frequency);
-    lp.type = "lowpass"; lp.frequency.value = inst === "trumpet" ? 3000 : 2200; lp.Q.value = 0.6;
+    osc.setPeriodicWave(bank.wave[inst] || bank.wave.sax); osc.frequency.setValueAtTime(f * P.scoop, t); osc.frequency.exponentialRampToValueAtTime(f, t + P.st);
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = P.lfo;
+    lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(dur > 0.5 ? f * P.vib : 0, t + Math.min(0.45, dur * 0.6) + 0.01); lfo.connect(lg).connect(osc.frequency);
+    lp.type = "lowpass"; lp.frequency.value = P.lp; lp.Q.value = 0.6;
     osc.connect(lp).connect(g);
-    const a = inst === "trumpet" ? 0.03 : 0.045, v = vol * (inst === "trumpet" ? 0.07 : 0.085), hold = Math.max(a + 0.2, dur);
-    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.linearRampToValueAtTime(v * 0.82, t + a + 0.2);
-    g.gain.setValueAtTime(v * 0.82, t + hold); g.gain.linearRampToValueAtTime(0.0001, t + hold + 0.09);
-    const br = c.createBufferSource(), bf = c.createBiquadFilter(), bg = c.createGain(); br.buffer = bank.noise; bf.type = "bandpass"; bf.frequency.value = inst === "trumpet" ? 2400 : 1500; bf.Q.value = 1;
+    const a = P.a, v = vol * P.v, hold = Math.max(a + 0.2, dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a);
+    if (P.pluck) g.gain.setTargetAtTime(v * 0.3, t + a, 0.12); else g.gain.linearRampToValueAtTime(v * 0.82, t + a + 0.2);
+    if (P.pluck) g.gain.setTargetAtTime(0.0001, t + hold, 0.03); else { g.gain.setValueAtTime(v * 0.82, t + hold); g.gain.linearRampToValueAtTime(0.0001, t + hold + 0.09); }
+    const br = c.createBufferSource(), bf = c.createBiquadFilter(), bg = c.createGain(); br.buffer = bank.noise; bf.type = "bandpass"; bf.frequency.value = P.br; bf.Q.value = 1;
     bg.gain.setValueAtTime(0.0001, t); bg.gain.linearRampToValueAtTime(v * 0.18, t + 0.02); bg.gain.setTargetAtTime(0.0001, t + 0.03, 0.05);
     br.connect(bf).connect(bg).connect(g);
     const end = t + hold + 0.15;
     osc.start(t); lfo.start(t); br.start(t, Math.random()); osc.stop(end); lfo.stop(end); br.stop(t + 0.3);
+  }
+  // the metal song's bass: warm overdrive (a soft clip, then a lowpass so it never fizzes), on its own little bus
+  function heavyBus(c, bus) {
+    const pre = c.createGain(), sh = c.createWaveShaper(), lp = c.createBiquadFilter(), out = c.createGain(), n = 1024, curve = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; curve[i] = Math.tanh(2.4 * x) / Math.tanh(2.4); }
+    sh.curve = curve; pre.gain.value = 1.8; lp.type = "lowpass"; lp.frequency.value = 1500; lp.Q.value = 0.7; out.gain.value = 0.55;
+    pre.connect(sh).connect(lp).connect(out).connect(bus); pre.wet = bus.wet;
+    return pre;
   }
   // the groove: as it rises the band plays out (the piano, the horns and the drums come up), and the groove layers join
   let level = 0;
@@ -230,6 +250,10 @@ window.JJ_MUSIC = (() => {
     if (k === "snap") { [[-0.34, 0], [0.34, 0.009]].forEach(([pan, dt]) => { noiseHit(c, bus, t + dt, { f: 2900, q: 3.5, vol: 0.1 * V, dur: 0.025, attack: 0.001, pan, wet: 0.3 }); tone(c, bus, t + dt, { f: 2150, vol: 0.022 * V, dur: 0.02, pan }); }); return; }
     if (k === "clave") { tone(c, bus, t, { f: 2350, vol: 0.06 * V, dur: 0.05, type: "triangle", pan: -0.25, wet: 0.25 }); tone(c, bus, t, { f: 1180, vol: 0.025 * V, dur: 0.04, pan: -0.25 }); return; }
     if (k === "crash") return crash(c, bus, t, V);
+    // the songs outside jazz: a dark snare, toms down the kit, Lion's slap
+    if (k === "snare") { noiseHit(c, bus, t, { f: 1700, q: 0.7, vol: 0.15 * V, dur: 0.14, attack: 0.002, wet: 0.3 }); tone(c, bus, t, { f: 185, from: 240, bend: 0.02, vol: 0.06 * V, dur: 0.07, pan: pans.drums }); return; }
+    if (k === "tom") { const f = [196, 175, 156, 139, 123, 110, 98, 87][e.p || 0]; tone(c, bus, t, { f, from: f * 1.45, bend: 0.06, vol: 0.2 * V, dur: 0.28, pan: 0.3 - (e.p || 0) * 0.08, wet: 0.3 }); noiseHit(c, bus, t, { f: 900, q: 1, vol: 0.04 * V, dur: 0.05 }); return; }
+    if (k === "slap") { noiseHit(c, bus, t, { f: 2400, q: 1.6, vol: 0.09 * V, dur: 0.022, attack: 0.001, pan: 0, wet: 0.08 }); tone(c, bus, t, { f: 130, vol: 0.05 * V, dur: 0.035, pan: 0 }); return; }
   }
 
   // ---------- a song: the scheduler ----------
@@ -247,6 +271,9 @@ window.JJ_MUSIC = (() => {
   function heardCtx(perf) {
     const c = ctx; if (!c) return 0;
     const p = perf == null ? performance.now() : perf;
+    // a stalled or interrupted context (iOS can suspend the sound): the music has stopped, so the song's clock stops
+    // with it (no notes fall in silence) and picks up where it was when the sound comes back
+    if (c.state !== "running") return c.currentTime - (((c.outputLatency || 0) + (c.baseLatency || 0)) || 0.025);
     if (c.getOutputTimestamp) {
       const o = c.getOutputTimestamp();
       if (o && o.contextTime > 0 && o.performanceTime > 0 && Math.abs(c.currentTime - o.contextTime) < 0.5) return o.contextTime + (p - o.performanceTime) / 1000;
@@ -265,6 +292,7 @@ window.JJ_MUSIC = (() => {
     (opts.chart || []).forEach((n) => evs.push({ k: "note", n, s: n.t * plan.beat }));
     evs.sort((a, b) => a.s - b.s);
     song = { plan, evs, i: evs.findIndex((e) => e.s >= from - 0.001), t0: c.currentTime + lead - from, bus: newBus(c), running: true };
+    if (plan.heavy) song.heavy = heavyBus(c, song.bus);
     openTo(level, 0);
     // a context that can't run yet (no tap so far, or a test browser): the song keeps time on the page clock instead
     if (c.state !== "running") song.perf0 = performance.now() / 1000 + lead - from;
@@ -282,7 +310,7 @@ window.JJ_MUSIC = (() => {
       try {
         if (e.k === "note") {
           const n = e.n, vol = (n.play ? (n.hit ? 1 : SOFT) : AUTO) * (n.light ? 0.82 : 1);
-          n.voice = playBuf(c, s.bus, bank.bass[n.m], t, n.d * beatLen * (n.hold ? 1 : 0.92) + 0.05, 0.5 * vol, pans.bass, 0.12);
+          n.voice = playBuf(c, s.heavy || s.bus, bank.bass[n.m], t, n.d * beatLen * (n.hold ? 1 : 0.92) + 0.05, 0.5 * vol, pans.bass, 0.12);
           if (n.voice) n.voice.full = 0.5 * (n.light ? 0.82 : 1);
           if (n.play && n.released && n.hold) fade(n);
         } else play(c, s.bus, e, t);
@@ -345,14 +373,14 @@ window.JJ_MUSIC = (() => {
       ctx = build(oc); bank = bankBase(oc); bankTodo().forEach(([k, m]) => { bank[k][m] = k === "bass" ? bassBuf(oc, m) : pianoBuf(oc, m); });
       master.gain.value = VOLUME; beatLen = plan.beat;
       steps.forEach(([b, l], i) => toneAt(l, b + 0.1, i === 0));
-      const bus = newBus(oc);
+      const bus = newBus(oc), heavy = plan.heavy ? heavyBus(oc, bus) : null;
       const evs = plan.events.map((e) => Object.assign({}, e, { s: e.t * plan.beat }));
       plan.bass.forEach((n) => evs.push({ k: "note", n, s: n.t * plan.beat }));
       evs.forEach((e) => {
         if (e.s < from - 0.001 || e.s >= to) return;
         level = lvAt(e.s - from); if (e.g && level < e.g) return;
         const t = e.s - from + 0.1, n = e.n;
-        if (e.k === "note") playBuf(oc, bus, bank.bass[n.m], t, n.d * beatLen * (n.hold ? 1 : 0.92) + 0.05, 0.5 * (n.light ? 0.82 : 1), pans.bass, 0.12);
+        if (e.k === "note") playBuf(oc, heavy || bus, bank.bass[n.m], t, n.d * beatLen * (n.hold ? 1 : 0.92) + 0.05, 0.5 * (n.light ? 0.82 : 1), pans.bass, 0.12);
         else play(oc, bus, e, t);
       });
     } finally { ({ ctx, master, room, tone_, warm_, bank, beatLen, level } = keep); }
@@ -388,5 +416,6 @@ window.JJ_MUSIC = (() => {
     set onRevive(f) { onRevive = f; },
     ensure, prepare, start, stop, hit, fade, heard, heardCtx, curtain, groove, render, buzz, sfx, SOFT,
     get level() { return level; },
+    get ctx() { return ctx; },   // (for the stall test)
   };
 })();

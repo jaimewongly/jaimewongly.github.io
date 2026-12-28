@@ -43,7 +43,7 @@
       <path d="M-12,-8 A14.5,14.5 0 0 1 -4,-13.8" fill="none" stroke="${gold ? "#fff3c4" : "#8a6c62"}" stroke-width="2" stroke-linecap="round"/>
       <circle r="7" fill="${lab}" stroke="${INK}" stroke-width="1.8"/><circle r="1.6" fill="${INK}"/></svg>`;
   }
-  const SONG_COL = ["#ffd45e", "#ff9fb2", "#ffad5c", "#c7a6f0", "#8fc6f0", "#8fdc9a", "#ffd45e", "#ff7a6b", "#8fc6f0", "#ffad5c", "#7fd3c8", "#ff9fb2"];
+  const SONG_COL = ["#ffd45e", "#ff9fb2", "#ffad5c", "#c7a6f0", "#8fc6f0", "#8fdc9a", "#ffd45e", "#ff7a6b", "#8fc6f0", "#ffad5c", "#7fd3c8", "#ff9fb2", "#8fc6f0", "#ff7a6b", "#ffd45e"];
   const LOCK = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${HI ? HI.svg("lock").replace(/^<svg[^>]*>|<\/svg>$/g, "") : ""}</svg>`;
 
   // ---------- the stage (the museum lounge's own drawing, baked) ----------
@@ -62,6 +62,7 @@
     const band = play ? play.song.band : view === "menu" ? ["lion", "pepper", "leelee", "luigi", "snowpig"] : [];
     stageBox.querySelectorAll(".jz-p").forEach((g) => g.classList.toggle("on", band.includes(g.dataset.who)));
     stageBox.querySelectorAll(".jz-cone").forEach((g) => g.classList.toggle("rest", !band.includes(g.dataset.c)));
+    stageBox.dataset.mood = play ? play.song.feel : "";   // (the metal song's stage glows red)
     const name = stageBox.querySelector("#muJzName"); if (name) name.textContent = play ? play.song.name : "Jazz Jam";
   }
   // ---------- the groove on the stage ----------
@@ -174,6 +175,13 @@
   }
   // the level-up moment: a "Groove 3!" plate pops over the stage, in time with the crash on the next beat
   let upT = 0;
+  // the curtain call's own plate over the stage, so it reads as the show after the song
+  function curtainPlate() {
+    if (!GS) return;
+    clearTimeout(upT);
+    const el = GS.up; el.hidden = false; el.className = "jg-up top curtain"; el.innerHTML = "<b>Curtain call!</b>"; void el.offsetWidth; el.classList.add("go");
+    upT = setTimeout(() => { el.hidden = true; }, 1500);
+  }
   function grooveUp(n, delay) {
     if (!GS) return;
     clearTimeout(upT);
@@ -198,7 +206,7 @@
   // ---------- the set list ----------
   function drawMenu() {
     $("diffEasy").setAttribute("aria-pressed", save.diff === "easy"); $("diffHard").setAttribute("aria-pressed", save.diff === "hard");
-    $("diffNote").textContent = save.diff === "easy" ? "Easy: the strong beats. Any string counts." : "Hard: every note, on its own string.";
+    $("diffNote").textContent = save.diff === "easy" ? "Easy: the beats. Any string counts." : "Hard: every note, on its own string.";
     const list = $("songs"); let h = "";
     S.SONGS.forEach((s, i) => {
       const open = unlocked(i), b = bestOf(s.id), p = perfectOf(s.id);
@@ -256,7 +264,7 @@
     });
   }
   function leave() {
-    M.stop(); releaseAll(true); play = null; hideCard(); hideSkip(); soloLight(null); stageBox.classList.remove("show"); grooveRest();
+    M.stop(); releaseAll(true); play = null; hideCard(); hideSkip(); soloLight(null); stageBox.classList.remove("show"); cv.classList.remove("rest"); grooveRest();
     show("menu"); drawMenu();
   }
 
@@ -374,7 +382,8 @@
       g.beginPath(); g.arc(x, G.pluckY, r + 2.6, 0, Math.PI * 2); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
       g.beginPath(); g.arc(x, G.pluckY, r - 2.6, 0, Math.PI * 2); g.lineWidth = 1.5; g.stroke();
     }
-    if (play && now != null && play.state !== "card") drawNotes(G, now, play.state === "curtain" ? play.showNotes || [] : play.notes);
+    // (the curtain call is a show to watch: no beads fall, the lane rests dimmed, Lion's rings just light as he plays)
+    if (play && now != null && play.state === "song") drawNotes(G, now, play.notes);
     drawPaw(G);
     drawFx(G);
   }
@@ -688,7 +697,8 @@
     // (endBy: the page clock's safety net, should the sound never start or stall: the card always comes)
     show_ = { at: performance.now(), skipOk: performance.now() + 1200, spot: -1, done: false, buzzed: {}, endBy: performance.now() + (cur.end * cur.beat + 0.8 + 3) * 1000 };
     M.prepare(function go() { if (play && play.state === "curtain" && show_ && !show_.done && !M.curtain(cur, 0.35)) M.prepare(go); });
-    stageBox.classList.add("show");
+    stageBox.classList.add("show"); cv.classList.add("rest");
+    curtainPlate();
     $("hintLine").textContent = "";
     setTimeout(() => { if (show_ && !show_.done) showSkip(); }, 1200);
   }
@@ -711,7 +721,7 @@
   }
   function endShow() {
     if (!show_ || show_.done) return;
-    show_.done = true; hideSkip(); stageBox.classList.remove("show"); soloLight(null);
+    show_.done = true; hideSkip(); stageBox.classList.remove("show"); cv.classList.remove("rest"); soloLight(null);
     play.state = "card"; showCard();
   }
   let cardAt = 0;
@@ -884,7 +894,8 @@
     // set the groove level by hand (for pictures): JAZZ.groove(4)
     // (pin: true holds it there, whatever the timing)
     groove(n, pin) { if (!play) return; const up = n > play.gl; play.gl = Math.max(0, Math.min(4, n)); play.gf = 0.5; play.pin = pin ? play.gl : null; const d = M.groove(play.gl, up); if (up) grooveUp(play.gl, d); drawLamps(); return play.gl; },
-    state: () => play && { state: play.state, now: M.heard(), groove: play.gl, fill: play.gf, word: play.fx.some((f) => f.kind === "word" && performance.now() - f.at < 250), solo: stageBox.dataset.solo || null },
+    // (falling: beads on the strings now; total: the song's length; for the end-of-song timeline test)
+    state: () => play && { state: play.state, now: M.heard(), total: play.plan.total, falling: (() => { const now = M.heard(); if (now == null) return 0; const list = play.state === "song" ? play.notes : []; return list.filter((n) => (n.play || n.auto) && !n.judged && n.ts - now < play.travel && n.ts - now > -0.3).length; })(), groove: play.gl, fill: play.gf, word: play.fx.some((f) => f.kind === "word" && performance.now() - f.at < 250), solo: stageBox.dataset.solo || null },
   };
 
   // ---------- start ----------
