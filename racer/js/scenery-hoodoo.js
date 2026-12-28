@@ -1235,6 +1235,65 @@ window.BADLANDS = (() => {
       for (let i = 0; i < 9; i++) { const x = bx - 70 + i * 17 + rnd() * 6, h = 18 + rnd() * 20; g.beginPath(); g.moveTo(x - 4, H - 6); g.quadraticCurveTo(x, H - 6 - h * 0.6, x + (rnd() - 0.5) * 12, H - 6 - h); g.quadraticCurveTo(x + 3, H - 6 - h * 0.5, x + 4, H - 6); g.closePath(); fs(g, "#cfc488", 3); }
     });
   }
+  // SKULL OPTIONS (Jaime 2026-12-28: "where's the eyes? ... non-distinct"): head-on gateways, ?hbhead=A/B/C picks one to
+  // look at (only that one is baked). A: a classic front-facing fossil face; B: three-quarter, its right side showing;
+  // C: chunkier, rounder, more cartoon-fossil. Each: a domed crest, two big dark eye sockets, cheekbones, the upper jaw's
+  // teeth over the road, the lower jaw down both sides of the mouth from its hinges into the clay (its chin under the road)
+  function skullFront(o) {
+    const W = 2000, H = 1300, cx = 1000, GY = H - 20, MT = o.mt, lw = o.lw;
+    const f = (sd) => (sd < 0 ? o.L : o.R), X = (sd, x) => cx + sd * f(sd) * x;
+    return bake(W, H, (g) => {
+      g.lineJoin = "round"; g.lineCap = "round";
+      const sil = () => { g.beginPath(); g.moveTo(X(-1, 700), GY);
+        g.bezierCurveTo(X(-1, 760), GY - 240, X(-1, 900), 760, X(-1, 870), 620); g.bezierCurveTo(X(-1, 840), 470, X(-1, 760), 380, X(-1, 660), 340);
+        g.bezierCurveTo(X(-1, 560), 140 + o.dome, X(-1, 260), 40, cx + o.dx, 40); g.bezierCurveTo(X(1, 260), 40, X(1, 560), 140 + o.dome, X(1, 660), 340);
+        g.bezierCurveTo(X(1, 760), 380, X(1, 840), 470, X(1, 870), 620); g.bezierCurveTo(X(1, 900), 760, X(1, 760), GY - 240, X(1, 700), GY); g.closePath(); };
+      const mouth = () => { g.beginPath(); g.moveTo(X(-1, 470), H + 10); g.lineTo(X(-1, 470), MT + 200); g.bezierCurveTo(X(-1, 470), MT + 40, X(-1, 260), MT, cx + o.dx * 0.3, MT);
+        g.bezierCurveTo(X(1, 260), MT, X(1, 470), MT + 40, X(1, 470), MT + 200); g.lineTo(X(1, 470), H + 10); g.closePath(); };
+      sil(); fs(g, BONE, 0);
+      g.save(); sil(); g.clip();
+      if (o.side) { g.beginPath(); g.moveTo(X(1, 380), 0); g.bezierCurveTo(X(1, 560), 300, X(1, 620), 520, X(1, 560), H); g.lineTo(W, H); g.lineTo(W, 0); g.closePath(); g.fillStyle = BONE2; g.fill(); }   // its side, turned a little towards you
+      for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(X(sd, 760), 700, 150, 120, 0, 0, Math.PI * 2); g.fillStyle = BONE2; g.fill(); }   // under the cheekbones
+      g.strokeStyle = BONED; g.lineWidth = 7;
+      g.beginPath(); g.moveTo(X(-1, 220), 150); g.quadraticCurveTo(cx + o.dx, 110, X(1, 220), 150); g.stroke();   // the crest's suture
+      for (const cr of [[[X(-1, 90), 70], [X(-1, 60), 130], [X(-1, 100), 180]], [[X(1, 700), 400], [X(1, 640), 450], [X(1, 680), 500]]]) { g.beginPath(); g.moveTo(...cr[0]); for (const p of cr.slice(1)) g.lineTo(...p); g.stroke(); }
+      g.restore();
+      // the lower jaw: down each side of the mouth from its hinge under the cheekbone into the clay, a dark gape line above
+      for (const sd of [-1, 1]) {
+        const ram = () => { g.beginPath(); g.moveTo(X(sd, 470), GY + 4); g.lineTo(X(sd, 470), MT + 240); g.quadraticCurveTo(X(sd, 560), MT + 160, X(sd, 700), MT + 150);
+          g.bezierCurveTo(X(sd, 790), MT + 260, X(sd, 760), GY - 200, X(sd, 700), GY + 4); g.closePath(); };
+        ram(); fs(g, BONE, lw); g.beginPath(); g.moveTo(X(sd, 520), GY - 30); g.quadraticCurveTo(X(sd, 560), MT + 300, X(sd, 650), MT + 200); g.strokeStyle = BONE2; g.lineWidth = 12; g.stroke();
+        g.beginPath(); g.ellipse(X(sd, 720), MT + 170, 54 * f(sd), 50, 0, 0, Math.PI * 2); fs(g, BONE2, lw * 0.8);   // its hinge
+        for (let k = 0; k < 3; k++) { const y = GY - 90 - k * 120, x = X(sd, 470); g.save(); g.translate(x, y); g.rotate(sd * 1.25); o.tooth(g, 52 * f(sd)); g.restore(); }   // its teeth, pointing in and up
+      }
+      // the open mouth, cut through (the neck tunnel shows beyond), a dark rim inside it for depth
+      g.save(); g.globalCompositeOperation = "destination-out"; mouth(); g.fill(); g.restore();
+      g.save(); mouth(); g.clip(); mouth(); g.strokeStyle = "#6e4a36"; g.lineWidth = 60; g.stroke();
+      if (o.side) { g.fillStyle = "#8a6248"; g.beginPath(); g.moveTo(X(1, 470), MT + 120); g.lineTo(X(1, 380), MT + 220); g.lineTo(X(1, 380), H); g.lineTo(X(1, 480), H); g.closePath(); g.fill(); }   // the inside of his far cheek
+      g.restore();
+      mouth(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+      // the upper jaw's teeth, hanging along the top of the mouth over the road
+      for (let k = 0; k < o.nt; k++) { const q = (k + 0.5) / o.nt, a = Math.PI * (0.84 - q * 0.68), x = cx + o.dx * 0.3 + Math.cos(a) * (Math.cos(a) < 0 ? o.L : o.R) * 450, y = MT + 190 - Math.sin(a) * 186;
+        g.save(); g.translate(x, y); g.rotate(-a + Math.PI / 2 + Math.PI); o.tooth(g, (Math.cos(a) < 0 ? o.L : o.R) * o.ts); g.restore(); }
+      // his eye sockets: two big dark hollows looking at you, a bony rim round each, a heavy brow over it
+      for (const sd of [-1, 1]) { const [ex, ey, rx, ry] = sd < 0 ? o.eyeL : o.eyeR;
+        g.beginPath(); g.ellipse(ex, ey, rx + 26, ry + 24, 0, 0, Math.PI * 2); fs(g, BONE2, lw * 0.7);
+        g.beginPath(); g.ellipse(ex, ey, rx, ry, 0, 0, Math.PI * 2); fs(g, "#4a2e20", lw * 0.8);
+        if (o.glint) { g.beginPath(); g.ellipse(ex - rx * 0.3, ey - ry * 0.35, rx * 0.16, ry * 0.12, 0, 0, Math.PI * 2); g.fillStyle = "#6e4a36"; g.fill(); }
+        g.beginPath(); g.moveTo(ex - rx * 1.15, ey - ry * 0.7); g.quadraticCurveTo(ex, ey - ry * 1.75, ex + rx * 1.15, ey - ry * 0.7); g.strokeStyle = O; g.lineWidth = lw * 1.1; g.stroke(); }
+      // the nostrils: two small openings high on the dome
+      for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(cx + o.dx + sd * f(sd) * 120, 200, 34 * f(sd), 56, sd * 0.3, 0, Math.PI * 2); fs(g, "#6e4a36", lw * 0.6); }
+      sil(); g.strokeStyle = O; g.lineWidth = lw * 1.2; g.stroke();
+      for (const [x, rx] of [[X(-1, 590), 200], [X(1, 590), 200]]) { g.beginPath(); g.ellipse(x, GY + 6, rx, 44, 0, Math.PI, 0); g.closePath(); fs(g, CLAY2, 7); }   // clay heaped round its foot
+    }, 1);
+  }
+  const peg = (g, s) => { g.beginPath(); g.moveTo(-18 * s / 50, 0); g.bezierCurveTo(-20 * s / 50, s * 0.9, -14 * s / 50, s * 1.5, 0, s * 1.6); g.bezierCurveTo(14 * s / 50, s * 1.5, 20 * s / 50, s * 0.9, 18 * s / 50, 0); g.closePath(); fs(g, PAINT, 7); };
+  const block = (g, s) => { rr(g, -s * 0.42, -4, s * 0.84, s * 1.2, s * 0.3); fs(g, PAINT, 9); };
+  const SKULLS = {
+    A: { L: 1, R: 1, dx: 0, mt: 760, dome: 0, lw: 10, nt: 9, ts: 50, tooth: peg, eyeL: [640, 520, 150, 130], eyeR: [1360, 520, 150, 130] },
+    B: { L: 0.8, R: 1.1, dx: -70, mt: 760, dome: 20, lw: 10, nt: 9, ts: 50, tooth: peg, side: true, eyeL: [740, 520, 112, 120], eyeR: [1330, 520, 162, 136] },
+    C: { L: 1.05, R: 1.05, dx: 0, mt: 780, dome: -60, lw: 15, nt: 7, ts: 62, tooth: block, glint: true, eyeL: [620, 500, 190, 168], eyeR: [1380, 500, 190, 168] },
+  };
   function bakeAll(SP, WORLD_W) {
     const M = A.mips;
     for (let v = 0; v < 3; v++) { SP["hbsage" + v] = M(sage(v)); SP["hbcot" + v] = M(cottonwood(v)); }
@@ -1244,7 +1303,7 @@ window.BADLANDS = (() => {
     for (let v = 0; v < 4; v++) SP["hbhoo" + v] = M(hoodoo(v, false));
     for (let v = 0; v < 2; v++) SP["hbhooc" + v] = M(hoodoo(v, true));
     SP.hbammo = M(inset("ammonite", true)); SP.hbinset = M(inset("fish")); SP.hbinset1 = M(inset("trilobite")); SP.hbinset2 = M(inset("wood"));
-    SP.hbtrike = M(trike()); SP.hbplates = M(plates()); SP.hbjaws = M(skullGate(0.44)); SP.hbvert0 = M(vertArch(0)); SP.hbvert1 = M(vertArch(2)); SP.hbbrib0 = M(brachRib(0)); SP.hbtailx = M(tailCurl()); SP.hbclaws = M(clawArch()); SP.hbplate0 = M(plate1(0)); SP.hbplate1 = M(plate1(1));
+    SP.hbtrike = M(trike()); SP.hbplates = M(plates()); SP.hbjaws = M(SKULLS[HEAD] ? skullFront(SKULLS[HEAD]) : skullGate(0.44)); SP.hbvert0 = M(vertArch(0)); SP.hbvert1 = M(vertArch(2)); SP.hbbrib0 = M(brachRib(0)); SP.hbtailx = M(tailCurl()); SP.hbclaws = M(clawArch()); SP.hbplate0 = M(plate1(0)); SP.hbplate1 = M(plate1(1));
     for (const s of ["trex", "stego", "trike", "para", "ankylo"]) SP["hbstatue_" + s] = M(statue(s));
     for (let v = 0; v < 3; v++) { SP["hbhill" + v] = M(hill(v)); SP["hbbone" + v] = M(buried(v)); }
     SP.hbrpelvis = M(rexPelvis()); for (let v = 0; v < 3; v++) SP["hbrrib" + v] = M(rexRib(v * 3)); SP.hbrspine = M(rexSpine());
