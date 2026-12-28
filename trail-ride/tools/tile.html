@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8">
 <!-- Trail Ride's square arcade tile (arcade/img/trail-ride.jpg, 480 x 480): open at 480 x 480 and take a screenshot.
-     The cliff mid-climb: COLD at the ranch, CORD and CARD on the ledges, the pony on the ramp, the flag and star up top. -->
+     The cliff mid-climb: COLD at the ranch, CORD and CARD on the ledges, WARD at the lookout, the pony on the ramp, the flag and star up top. -->
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=block" rel="stylesheet">
 <style>html,body{margin:0;width:480px;height:480px;overflow:hidden;background:#f8c9a4}svg{display:block;width:480px;height:480px}</style>
 </head><body>
@@ -17,7 +17,7 @@
   document.fonts.ready.then(() => {
     const t = document.getElementById("t");
     t.setAttribute("viewBox", `0 ${L.H - 390} 390 390`);
-    t.innerHTML = A.scene(L) + row("cold", 0, {}) + row("cord", 1, { changed: 2 }) + row("card", 2, { changed: 1 }) + row("warm", -1, { kind: "goal" }) +
+    t.innerHTML = A.scene(L) + row("cold", 0, {}) + row("cord", 1, { changed: 2 }) + row("card", 2, { changed: 1 }) + row("ward", -1, { kind: "goal" }) +
       A.flag(L.flagX, L.FL - 7, 1, true) + `<g transform="${pony}">${A.pony(0.3)}</g>`;
   });
 </script>

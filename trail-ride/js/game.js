@@ -57,7 +57,7 @@
   }
   function relayout(keepScroll) {
     const t = T(), n = steps();
-    const M = Math.max(t.par, t.won ? n : n + 1);
+    const M = Math.max(t.par - 1, t.won ? n - 1 : n);   // the last word lands on the lookout (level M + 1)
     const { pw, viewH } = viewSize();
     const oldH = L ? L.H : 0;
     L = makeLayout(t.start.length, M, viewH);
@@ -79,10 +79,10 @@
     t.words.forEach((w, i) => {
       const goalRow = t.won && i === t.words.length - 1;
       const cls = i === popRow ? "row row-new" : "row";
-      out.push(`<g class="${cls}" data-level="${i}">${TrailArt.word(w, W / 2, rowY(L.floors[i], n), { kind: goalRow ? "goal" : "word", changed: i ? t.changed[i] : -1 })}</g>`);
+      out.push(`<g class="${cls}" data-level="${i}">${TrailArt.word(w, W / 2, rowY(L.at(i), n), { kind: goalRow ? "goal" : "word", changed: i ? t.changed[i] : -1 })}</g>`);
     });
     if (!t.won) {
-      const lv = steps() + 1, y = rowY(L.floors[lv], n);
+      const lv = steps() + 1, y = rowY(L.at(lv), n);
       let w = cur();
       if (extra.wrong) w = w.slice(0, sel) + extra.wrong + w.slice(sel + 1);
       out.push(`<g class="row row-active" id="activeRow">${TrailArt.word(w, W / 2, y, { kind: "active", sel: extra.wrong ? -1 : sel })}</g>`);
@@ -91,8 +91,14 @@
         out.push(TrailArt.hintArrow(L.wordL + hintAt * (ts + G) + ts / 2, y - ts / 2 - 12));
       }
     }
-    // the goal on the lookout
-    out.push(`<g class="row">${TrailArt.word(t.goal, W / 2, rowY(L.FL, n), { kind: "goal" })}</g>`);
+    // the goal on the lookout; on the last step the active row is up there, so the goal floats just above it, smaller
+    if (!t.won) {
+      if (steps() + 1 <= L.M) out.push(`<g class="row">${TrailArt.word(t.goal, W / 2, rowY(L.FL, n), { kind: "goal" })}</g>`);
+      else {
+        const ts = TrailArt.tileSize(n).T, cy = rowY(L.FL, n) - ts / 2 - 8 - ts * 0.34;
+        out.push(`<g class="row" transform="translate(${W / 2} ${f1(cy)}) scale(0.68) translate(${-W / 2} ${f1(-cy)})">${TrailArt.word(t.goal, W / 2, cy, { kind: "goal" })}</g>`);
+      }
+    }
     $("words").innerHTML = out.join("");
     if (popRow >= 0) {
       const tile = $("words").querySelector(`[data-level="${popRow}"] .tile[data-i="${t.changed[popRow]}"]`);
@@ -194,9 +200,9 @@
     let y;
     if (t.won) y = 0;
     else {
-      const top = rowY(L.floors[steps() + 1], t.start.length) - 60;
+      const top = rowY(L.at(steps() + 1), t.start.length) - 60;
       y = top * u - ph * 0.12;
-      const ponyY = L.floors[steps()] * u;
+      const ponyY = L.at(steps()) * u;
       if (ponyY - y > ph - 20) y = ponyY - ph + 20;
     }
     return Math.max(0, Math.min(L.H * u - ph, y));
@@ -403,6 +409,7 @@
     showing = false; SND.hush();
     $("skipNote").hidden = true; $("done").hidden = true; $("dock").hidden = false;
     $("fx").innerHTML = ""; svg.classList.remove("dusk");
+    if (window.TR_MUSIC) TR_MUSIC.back();
   }
   // a tap anywhere on the cliff during the show skips to the end
   $("play").addEventListener("click", (e) => { if (showing) { e.stopPropagation(); e.preventDefault(); finishWin(true); } }, true);
@@ -422,6 +429,10 @@
     const t = S.trail, going = !!(t && !t.won && t.words.length > 1);
     $("resumeBtn").hidden = !going;
     $("goBtn").textContent = going ? "New trail" : "Ride out";
+    // a trail in progress: Keep riding is the big button, so one tap never throws the climb away
+    $("goBtn").classList.toggle("btn-main", !going); $("resumeBtn").classList.toggle("btn-main", going);
+    if (going) $("resumeBtn").after($("goBtn")); else $("goBtn").after($("resumeBtn"));
+    pony.walking = false; pony.k = pony.target; pony.onArrive = null;   // no hoofbeats in the menu
     const r = S.stats.rides, g = S.stats.gold;
     $("menuStats").textContent = r ? `Trails ridden: ${r}  ·  Gold stars: ${g}` : "";
     drawMenuArt();

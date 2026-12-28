@@ -154,3 +154,15 @@ button { font-family: inherit; color: inherit; }
   .pill { font-size: 13.5px; padding: 0 9px; gap: 4px; height: 32px; }
   .pill svg { width: 19px; height: 19px; }
 }
+/* a phone turned sideways: the cliff on the left, the pills and keys beside it */
+@media (max-height: 500px) and (orientation: landscape) {
+  .hf { padding-top: 4px; }
+  .screen { max-width: 900px; }
+  #play:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 8px; padding: 0 8px 6px; }
+  #play .scene-wrap { grid-column: 1; grid-row: 1 / 3; }
+  #play .info { grid-column: 2; grid-row: 1; }
+  #play .dock, #play .done { grid-column: 2; grid-row: 2; align-self: end; }
+  .k { height: 38px; } .act { height: 36px; }
+  .goal-peek { left: calc(8px + (100% - 24px) * 0.4651 / 2); }   /* over the cliff column */
+  .skip-note { left: 16px; }
+}

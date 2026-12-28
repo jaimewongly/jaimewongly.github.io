@@ -22,7 +22,7 @@ def decode(path):
             out.append(prev)
     return out
 
-EXTRA = "axe emu soy orb aloe cafe tram vole gecko donut macaw scone rover adder"
+EXTRA = "axe emu soy orb aloe cafe tram vole gecko donut macaw scone rover"
 UNFRIENDLY = """
 gun war rum gin ale pub ill nun mob woe gut hob lea nib yen ion ode oaf ire ego ply rue roe sty wee fen sow lag
 die dud pus sin vat tar imp sly
@@ -35,6 +35,8 @@ cruel drunk idiot dunce miser poach grief guilt virus crone madam sober tipsy el
 sauna stink blame bleak bully cheat curse demon devil dread enemy fraud gross knife sword spite sneer taunt tease
 wrath weird wound wreck worse worst snare scowl scald scare scary gloom grime greed feign faint panic peril
 plead prone havoc decay grave flesh fiery lyric lorry mould plait poser piper ninja kebab dingo inbox teary
+tick hive sting swarm buzz grub pest drone adder cobra viper boa brew pint cider stout spear blade raid
+forte dote irk wry hew gild alas folly
 gag keg rat rob fat sob rot fly slap army pray ugly fool whip lash grim fear fail ache sore worm cage trap
 drown scalp fight punch thief steal crook cough sweat drool strip tramp slime crash snake
 barn barns bee bees ant ants wasp flea moth gnat bug bugs mite lice louse hornet spider midge roach slug leech

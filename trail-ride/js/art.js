@@ -38,13 +38,13 @@ window.TrailArt = (function () {
     return `<g class="pony">` +
       // far legs first (darker), hanging from the body
       `<g transform="translate(0 ${f2(bob * 0.4)})">${leg(34, FAR, fb)}${leg(62, FAR, ff)}</g>` +
+      // near legs, tucked under the body so their tops never cut across the belly
+      `<g transform="translate(0 ${f2(bob * 0.4)})">${leg(21, COAT, nb)}${leg(52, COAT, nf)}</g>` +
       `<g transform="translate(0 ${f2(bob)})">` +
       // the tail, behind the body
       `<g transform="rotate(${f2(swish)} 20 50)"><path d="M20 48 C8 46 2 56 4 70 C6 76 13 76 13 70 C13 62 17 56 23 54 Z" fill="${MANE}" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/></g>` +
       `<ellipse cx="42" cy="54" rx="25" ry="14" fill="${COAT}" stroke="${O}" stroke-width="3"/>` +
       `</g>` +
-      // near legs
-      `<g transform="translate(0 ${f2(bob * 0.4)})">${leg(21, COAT, nb)}${leg(52, COAT, nf)}</g>` +
       `<g transform="translate(0 ${f2(bob)})">` +
       // the saddle blanket and a little saddle
       `<path d="M28 41 h22 v15 a3 3 0 0 1 -3 3 h-16 a3 3 0 0 1 -3 -3 Z" fill="#5fa59b" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` +
@@ -164,10 +164,10 @@ window.TrailArt = (function () {
     const SKY = FL + 40;
     s.push(`<rect class="sky" width="${W}" height="${SKY}" fill="#f8c9a4"/>`);
     s.push(`<path class="sky-low" d="M0 ${FL - 58} C40 ${FL - 66} 70 ${FL - 52} 110 ${FL - 60} C150 ${FL - 68} 190 ${FL - 54} 230 ${FL - 62} C270 ${FL - 70} 320 ${FL - 56} ${W} ${FL - 64} V${SKY} H0 Z" fill="#fde0a6"/>`);
-    s.push(`<g class="sun"><circle cx="300" cy="${FL - 46}" r="31" fill="#ffc35c" stroke="${O}" stroke-width="2.6"/><path d="M282 ${FL - 52} a20 20 0 0 1 14 -14" fill="none" stroke="#ffe08a" stroke-width="3" stroke-linecap="round"/></g>`);
+    s.push(`<g class="sun"><circle cx="356" cy="${FL - 70}" r="23" fill="#ffc35c" stroke="${O}" stroke-width="2.6"/><path d="M342 ${FL - 74} a15 15 0 0 1 10 -11" fill="none" stroke="#ffe08a" stroke-width="3" stroke-linecap="round"/></g>`);
     // long flat clouds, pink and lilac, outlined
     const cloud = (x, y, w, c) => `<path d="M${x} ${y} h${w} a6 6 0 0 0 0 -12 h-${f2(w * 0.25)} a8 8 0 0 0 -15 -4 a7 7 0 0 0 -12 3 h-${f2(w * 0.75 - 27)} a6.5 6.5 0 0 0 0 13 Z" fill="${c}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`;
-    s.push(cloud(222, FL - 74, 70, "#f4b3b0"), cloud(318, FL - 88, 54, "#e9bfd6"), cloud(150, FL - 92, 46, "#f6c2b6"));
+    s.push(cloud(222, FL - 74, 70, "#f4b3b0"), cloud(36, FL - 98, 54, "#e9bfd6"), cloud(150, FL - 92, 46, "#f6c2b6"));
     // far hills (mauve), then flat-topped mesas (the Western ones), all behind the lookout
     s.push(`<path d="M150 ${FL - 4} L176 ${FL - 30} L204 ${FL - 18} L238 ${FL - 40} L272 ${FL - 16} L306 ${FL - 34} L340 ${FL - 14} L370 ${FL - 30} L${W} ${FL - 20} V${SKY} H150 Z" fill="#d9a3b4" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`);
     s.push(`<path d="M196 ${FL + 2} V${FL - 16} L204 ${FL - 22} H236 L244 ${FL - 16} V${FL + 2} Z M318 ${FL + 2} V${FL - 10} L326 ${FL - 18} H350 L356 ${FL - 10} V${FL + 2} Z" fill="#e6a786" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`);
@@ -181,12 +181,12 @@ window.TrailArt = (function () {
     s.push(`<path d="${cliff}" fill="#e3a577" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`);
     s.push(`<clipPath id="trRock"><path d="${cliff}"/></clipPath><g clip-path="url(#trRock)">`);
     // the strata: wavy bands of sandstone in a few tones, a thin darker line on each top edge
-    const TONES = ["#e9b384", "#dc9a6c", "#e6ab7c", "#d8946a", "#ebb98c"];
+    const TONES = ["#ebb687", "#d8935f", "#e7ad7d", "#d28c5e", "#eebd90"];
     for (let y = top + 28, k = 0; y < H + 40; y += 34 + Math.round(R() * 20), k++) {
       const a = 4 + R() * 6, ph = R() * 6, path = [];
       for (let x = 0; x <= W; x += 30) path.push(`${x} ${f2(y + a * Math.sin(x / 70 + ph))}`);
       s.push(`<path d="M${path.join(" L")} L${W} ${H + 60} L0 ${H + 60} Z" fill="${TONES[k % TONES.length]}"/>`);
-      s.push(`<path d="M${path.join(" L")}" fill="none" stroke="#c98a5c" stroke-width="1.8" stroke-linejoin="round" opacity=".9"/>`);
+      s.push(`<path d="M${path.join(" L")}" fill="none" stroke="#bd7c4f" stroke-width="2" stroke-linejoin="round"/>`);
     }
     // cracks, little holes and embedded stones on the wall, kept to the sides and between the ledges
     const wall = (y0, y1) => {
@@ -278,6 +278,8 @@ window.TrailArt = (function () {
       spots.forEach((x, k) => { if (freeX[1] - freeX[0] > 18) s.push(things[Math.floor(r() * things.length)](f2(x))); });
       // a tuft at the outer edge on the pony's side too
       s.push(tuft(restSide > 0 ? x2 - 6 : x1 + 6, y - 7, 0.7, "#7fae74"));
+      // now and then a sparrow resting by the word on the quiet side
+      if (i % 3 === 2 && freeX[1] - freeX[0] > 30) s.push(sparrow(f2(restSide > 0 ? freeX[1] - 8 : freeX[0] + 8), y - 11.5, restSide > 0 ? 1 : -1, "perch"));
     }
 
     // ---- the lookout at the top: a broad flat rock, two pines, sagebrush, and the flag post (its flag comes in the win)
@@ -294,8 +296,8 @@ window.TrailArt = (function () {
 
   // the flag post on the lookout; `t` 0 = furled at the foot of the post, 1 = flying at the top
   function flag(x, y, t, star) {
-    const top = y - 66, h = 22, w = f2(34 * Math.min(1, t * 1.2)), up = f2((1 - Math.min(1, t)) * 40);
-    let g = `<rect x="${x - 2.5}" y="${top}" width="5" height="66" rx="2" fill="#a8743f" stroke="${O}" stroke-width="2"/><circle cx="${x}" cy="${top - 2}" r="4" fill="#ffd45e" stroke="${O}" stroke-width="2"/>`;
+    const top = y - 80, h = 22, w = f2(34 * Math.min(1, t * 1.2)), up = f2((1 - Math.min(1, t)) * 40);
+    let g = `<rect x="${x - 2.5}" y="${top}" width="5" height="80" rx="2" fill="#a8743f" stroke="${O}" stroke-width="2"/><circle cx="${x}" cy="${top - 2}" r="4" fill="#ffd45e" stroke="${O}" stroke-width="2"/>`;
     if (t <= 0) {
       // folded at the post's foot, waiting
       g += `<path d="M${x + 4} ${y - 2} h14 a3 3 0 0 0 0 -6 h-14 Z" fill="#e0574b" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><path d="M${x + 8} ${y - 5} h7" stroke="#f5a08a" stroke-width="1.6" stroke-linecap="round"/>`;
@@ -312,7 +314,7 @@ window.TrailArt = (function () {
   // 390 units wide. FLMIN: the lookout's floor at least this far down (room for the sunset sky); ledges SMIN..SMAX apart;
   // BOT: the ranch ground under the start word.
   const W = 390, FLMIN = 124, SMIN = 80, SMAX = 104, BOT = 34;
-  // M ledges between the ranch and the lookout: enough for par, and always one free ledge above the last word made
+  // M ledges between the ranch and the lookout: par - 1 of them (the par-th word is the goal, on the lookout), more if needed
   function layout(len, M, viewH) {
     let s = (viewH - BOT - FLMIN) / (M + 1);
     s = Math.min(SMAX, Math.max(SMIN, s));
@@ -323,9 +325,11 @@ window.TrailArt = (function () {
       W, H, FL, F0, floors, M, len, S: s, wordL, wordR,
       side: (i) => (i % 2 === 0 ? 1 : -1),
       rampLow: { r: 334, l: 56 }, rampTop: { r: 360, l: 30 }, rest: { r: 322, l: 68 }, edgeIn: { l: 50, r: 340 },
-      flagX: wordR + 20, sparrowX: 286,
+      flagX: wordR + 20, sparrowX: Math.max(286, wordR + 14),
     };
     Lx.lookEnd = Lx.flagX + 40;
+    // the floor of level i: 0 = the ranch, 1..M the ledges, M + 1 the lookout (the last step lands there)
+    Lx.at = (i) => (i <= M ? floors[i] : FL);
     // the trail the pony walks: rest i, ramp foot i, ramp top (on level i+1), ... then the spot by the flag
     const P = [];
     for (let i = 0; i <= M; i++) {
