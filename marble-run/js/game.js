@@ -71,7 +71,7 @@
   }
   // each room's wallpaper (body class), and the little ornament capping the board's frame
   const CAPS = {
-    workshop: `<svg viewBox="-52 -13 104 26"><rect x="-48" y="-10" width="96" height="20" rx="5" fill="#f3d56a" stroke="#7a4e32" stroke-width="2.2"/><path d="M-38 -10v6M-28 -10v4M-18 -10v6M-8 -10v4M2 -10v6M12 -10v4M22 -10v6M32 -10v4" stroke="#7a4e32" stroke-width="1.6"/>${A.screw(-41, 3)}${A.screw(41, 3)}<g transform="translate(0 3) scale(.6)">${A.marble("ruby", 0)}</g></svg>`,
+    // (the workshop had a little ruler here; it sat over the board edge and only cluttered it, so it has none)
     clock: `<svg viewBox="-52 -13 104 26"><path d="M-40 6h80" stroke="#7a4e32" stroke-width="6" stroke-linecap="round"/><path d="M-40 6h80" stroke="#e7c870" stroke-width="3" stroke-linecap="round"/><circle r="13" fill="#e7c870" stroke="#7a4e32" stroke-width="2.2"/><circle r="9" fill="#fffaf0" stroke="#7a4e32" stroke-width="1.4"/><path d="M0 0V-6M0 0L4 2" stroke="#5f4a7a" stroke-width="2" stroke-linecap="round"/></svg>`,
     saloon: `<svg viewBox="-52 -13 104 26"><rect x="-46" y="-9" width="92" height="18" rx="4" fill="#c98e5c" stroke="#7a4e32" stroke-width="2.2"/><path d="M-40 4h80" stroke="#b0703f" stroke-width="2"/><path transform="scale(1.2)" d="M0 -8L2.4 -2.6L8 -2.4L3.6 1.2L5 7L0 3.8L-5 7L-3.6 1.2L-8 -2.4L-2.4 -2.6Z" fill="#f0c55a" stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round"/><circle cx="-38" cy="0" r="2.2" fill="#f0c55a"/><circle cx="38" cy="0" r="2.2" fill="#f0c55a"/></svg>`,
   };
@@ -129,7 +129,7 @@
   // ---------------------------------------------------------------- drawing the board
   function drawStatic() {
     $("room").innerHTML = A.room(roomOf(lv.ch));
-    let s = (lv.fixed || []).map(A.fixed).join("");
+    let s = (lv.fixed || []).map((f, i) => A.fixed(f).replace('<g class="peg">', `<g class="peg" data-i="${i}">`)).join("");
     s += A.garland(roomOf(lv.ch)) + lv.lanterns.map((l, i) => A.lantern(l, i, roomOf(lv.ch))).join("");
     s += A.dispenser(lv.disp);
     s += lv.bells.map((b, i) => A.bell(b, i)).join("");
@@ -373,7 +373,11 @@
       e.preventDefault();
       const i = +g.dataset.i, p = placed[i];
       startDrag(e, p.k, i, p.rot);
-    } else if (sel >= 0) { sel = -1; drawPieces(); renderControls(); }
+    } else {
+      const pg = e.target.closest && e.target.closest(".peg");
+      if (pg) { toast("The green pin is a bumper: the marble bounces off it."); boing(pg); SND.peg(); }
+      if (sel >= 0) { sel = -1; drawPieces(); renderControls(); }
+    }
   });
   $("tray").addEventListener("pointerdown", (e) => {
     const b = e.target.closest("button"); if (!b) return;
@@ -427,10 +431,18 @@
       case "tip": SND.tip(); break;
       case "lantern": lightLantern(e.i); SND.lantern(); break;
       case "bench": SND.bench(); break;
-      case "hit": if (world.t - lastKnock > 0.07) { lastKnock = world.t; if (e.peg) SND.peg(); else SND.knock(e.v / 420); } break;
+      case "hit": if (e.peg) boingNear(world.balls[e.ball]); if (world.t - lastKnock > 0.07) { lastKnock = world.t; if (e.peg) SND.peg(); else SND.knock(e.v / 420); } break;
       case "win": won(); break;
       case "end": ended(e.reason); break;
     }
+  }
+  // a peg the marble hits (or a tap) gives a tiny squash-and-settle wobble
+  function boing(g) { if (!g || calm()) return; g.classList.remove("boing"); void g.getBBox(); g.classList.add("boing"); }
+  function boingNear(b) {
+    if (!b) return;
+    let best = -1, bd = 1e9;
+    (lv.fixed || []).forEach((f, i) => { if (f.k !== "peg") return; const d = Math.hypot(f.x - b.x, f.y - b.y); if (d < bd) { bd = d; best = i; } });
+    if (best >= 0) boing($("fixed").querySelector(`.peg[data-i="${best}"]`));
   }
   function frame(now) {
     const dt = Math.min(0.05, lastT ? (now - lastT) / 1000 : 0);
@@ -674,6 +686,7 @@
       `<g transform="translate(146 84)">${A.piece("ramp", { rot: 1 }).replace(/<g transform="rotate\(45\)">/, '<g transform="rotate(38)">')}</g>` +
       `<g transform="translate(246 82)">${A.bellShape()}</g><g transform="translate(232 92)">${A.marble("ruby", 0)}</g>` +
       `<g transform="translate(120 128)"><g transform="scale(.55)">${A.fixed({ k: "shelf", x1: -60, y1: 0, x2: 60, y2: 0 })}</g></g><text x="200" y="140" font-size="11" fill="#8a7463" font-family="Fredoka">fixed</text></svg>`;
+    $("helpPeg").innerHTML = `<svg viewBox="-15 -11 30 22">${A.fixed({ k: "peg", x: 0, y: 0 })}</svg>`;
     openSheet("helpBack");
   }
   const newQueue = [];
