@@ -63,6 +63,11 @@ body {
 @keyframes ubbob { 50% { transform: translateY(1.6px); } }
 .ub-sock { transform: translateX(64px); transition: transform .55s cubic-bezier(.3, 1.2, .5, 1); }
 .bed.sock .ub-sock { transform: none; }
+/* Lost and found (the win): while he is out, the gap shows his own drawing (.ub-lf) and the buttons and tip fade */
+.bed.lf-hide .ub-mon, .bed.lf-hide .ub-paws { visibility: hidden; }
+.lf-ov { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; overflow: visible; }
+.controls, .hint { transition: opacity .3s; }
+.lf-on .controls, .lf-on .hint { opacity: 0; pointer-events: none; }
 /* the wall art: a window with the moon (beside the size and difficulty rows) and, where there's room, the family portrait */
 .optrow { position: relative; }
 .wallart { display: none; pointer-events: none; gap: 12px; align-items: flex-start; }

@@ -172,6 +172,11 @@ window.SND = (() => {
     moon() { lab(LAB_LEVEL.moon, (v) => v.bell({ f: LN.E5, vol: 0.14, parts: LINST.celesta, len: 0.6, wet: 0.35 })); },
     // clearing a square, undo: "Puff" from the Sound Lab's house sounds, a little puff of air
     tick() { lab(LAB_LEVEL.clear, (v) => v.noise({ filter: "lowpass", f: 2400, to: 900, dur: 0.1, vol: 0.12, attack: 0.02 })); },
+    // the monster under the bed rummaging for something lost: four soft, papery little scuffles (house Puff family)
+    rustle() {
+      lab(LAB_LEVEL.clear, (v) => [0, 0.07, 0.15, 0.22].forEach((at, i) =>
+        v.noise({ at, filter: "bandpass", f: 1500 + (i % 2) * 700, q: 0.9, dur: 0.06, vol: 0.075 - i * 0.008, attack: 0.012 })));
+    },
     // a button with no sound of its own: the house Soft Tick, a tiny wooden tick
     tap() { lab(LAB_LEVEL.tap, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: "triangle", lp: 3200, attack: 0.002 })); },
     // a rule break just appeared: "Sleepy Yawn" from the Sound Lab, a little wobbly yawn from the moon
