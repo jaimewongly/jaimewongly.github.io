@@ -222,6 +222,7 @@
   if (window.BREAKFAST) { THEMES.pancake = window.BREAKFAST; WORLD_BAKE.pancake = "BREAKFAST"; }   // PANCAKE: Pancake Peaks (js/scenery-pancake.js), cup 7
   if (window.SPLASH) { WORLD_BAKE.splash = "SPLASH"; THEMES.splash = window.SPLASH; }   // SPLASH: Splash Slide Park (js/scenery-splash.js), bakes only while raced
   if (window.TICKTOCK) WORLD_BAKE.clock = "TICKTOCK";   // CLOCK: Tick Tock Speedway's pictures, only while it is raced
+  if (window.BEANSTALK) { THEMES.beanstalk = window.BEANSTALK; WORLD_BAKE.beanstalk = "BEANSTALK"; }   // [beanstalk] Up the Beanstalk (js/scenery-beanstalk.js): its world bakes only while it is raced
   let baked = false, vividOn = false, loadedTheme = null, themeKeys = null;
   const VIVID = new WeakSet();
   function markVivid(v) { (Array.isArray(v) ? v : [v]).forEach((c) => { if (c && typeof c === "object") VIVID.add(c); }); }

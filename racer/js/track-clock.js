@@ -108,7 +108,7 @@
   const mapAspect = (mxx - mnx) / (mxy - mny);
 
   // cup: 7, the Daydream Cup (js/cup.js, once it has 4 tracks)
-  const T = { id: "clock", theme: "clock", song: "clock", cup: 7, laps: 7, name: "Tick Tock Speedway", blurb: "Seven flat-out laps round a giant pocket watch",
+  const T = { id: "clock", theme: "clock", song: "clock", cup: 7, preview: true, laps: 7, name: "Tick Tock Speedway", blurb: "Seven flat-out laps round a giant pocket watch",
     SEG, segs, N, LEN, START, parcels, sweets, pads: [], map, mapAspect, stretch: at, dial, lid: T_LID,
     at: (z) => segs[Math.floor((((z % LEN) + LEN) % LEN) / SEG) % N] };
   (window.TRACKS = window.TRACKS || []).push(T);
