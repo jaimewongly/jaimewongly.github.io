@@ -427,9 +427,10 @@
   addEventListener("resize", winOverBoard);
 
   // tap-to-skip while the mated king topples: the card at once, and the click after the tap is swallowed
-  let cardT = 0, skipOn = null;
+  let cardT = 0, skipOn = null, skipChip = null;
   function disarm() {
     clearTimeout(cardT);
+    if (skipChip) { skipChip.remove(); skipChip = null; }
     if (skipOn) { window.removeEventListener('pointerdown', skipOn, true); window.removeEventListener('keydown', skipOn, true); skipOn = null; }
   }
   function finish(st) {
@@ -469,9 +470,16 @@
       ], { duration: D, delay: DELAY, fill: 'backwards' });
       const thunk = setTimeout(() => { SND.thunk(); SND.buzz('heavy'); }, DELAY + D * 0.72);   // the mated king hits the board
       cardT = setTimeout(showCard, 1500);
+      // taps and keys wait out a 1.2 s grace (the tap that played the mate mustn't skip it); then a "Tap to skip" chip
+      const GRACE = 1200, t0 = performance.now();
+      const chip = document.createElement('div'); chip.className = 'skip-chip'; chip.textContent = 'Tap to skip'; chip.hidden = true; document.body.appendChild(chip);
+      skipChip = chip; const chipT = setTimeout(() => { chip.hidden = false; }, GRACE);
       setTimeout(() => {
-        if (G.over !== st || $('endCard').hidden === false) return;
+        if (G.over !== st || $('endCard').hidden === false) { clearTimeout(chipT); chip.remove(); return; }
         skipOn = (e) => {
+          if (e.type === 'keydown' && !['Enter', ' ', 'Escape'].includes(e.key)) return;
+          if (performance.now() - t0 < GRACE) return;
+          if (e.type === 'keydown') e.preventDefault();
           try { fall.finish(); } catch (err) { /* already done */ }
           clearTimeout(thunk);
           if (e.type === 'pointerdown') {
@@ -599,7 +607,7 @@
   $('contBtn').addEventListener('click', () => { const g = S.game; if (g) startGame(g.pal, g.you ? 'b' : 'w', g.moves); });
 
   // ---------------- how to play, settings ----------------
-  $('helpBtn').addEventListener('click', () => { $('how').hidden = false; $('howOk').focus(); });
+  $('helpBtn').addEventListener('click', () => { $('how').hidden = false; $('how').scrollTop = 0; $('howOk').focus(); });
   $('howOk').addEventListener('click', () => { $('how').hidden = true; S.seenHow = true; save(); });
   $('howPal').innerHTML = Art.palHead('bunny');
   $('howPiece').innerHTML = Art.piece('n', 'w', look());
@@ -660,5 +668,8 @@
   $('favicon').href = 'data:image/svg+xml,' + encodeURIComponent(Art.piece('n', 'w'));
   drawMenu();
   if (!S.seenHow) $('how').hidden = false;
-  window.__cp = { get G() { return G; }, S, startGame, play, PALS };   // for testing
+  window.__cp = { get G() { return G; }, S, startGame, play, PALS,   // for testing
+    // for the smoke robot: you play black against Daisy, two quick pawn moves from White, and your queen mates (the topple and the rain)
+    demoWin() { const q = (a, b) => [C.sqOf(a), C.sqOf(b)]; startGame('bunny', 'b', [q('f2', 'f3'), q('e7', 'e5'), q('g2', 'g4')]); const m = G.pos.find(C.sqOf('d8'), C.sqOf('h4')); if (!m) return 0; play(m); return 1; } };
 })();
+if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.pick());   // the soft tap on any button that made no sound of its own
