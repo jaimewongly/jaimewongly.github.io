@@ -25,7 +25,7 @@ finger down and it rings out). There is no fail: a missed note still plays, more
   with no horns). Nothing goes over the notes. `JAZZ.groove(n, true)` pins a level for pictures;
   `JJ_MUSIC.render(plan, { from, beats, level, steps })` draws a stretch offline for listening checks (steps:
   [[beat, level], ...] climbs the groove along the way).
-- **Songs** (`js/songs.js`): fifteen, composed in code from chord charts (walking bass, two-feel, bossa, waltz in three,
+- **Songs** (`js/songs.js`): sixteen, composed in code from chord charts (walking bass, two-feel, bossa, waltz in three,
   ballad holds, piano comping, brushes or ride, a sax or trumpet head from each song's own two motifs, and solo
   choruses). Every song is the same each time (seeded). about 67 to 87 seconds each. Songs 1 to 3 are open; each one played
   opens the next.
@@ -34,7 +34,13 @@ finger down and it rings out). There is no fail: a missed note still plays, more
   off-beats, the boogie walk, a twang lead, snare backbeat), 14 Heavy Velvet (metal at 132 in E minor: palm-muted
   eighth-note riffs on a warm overdriven bass, a soft clip then a 1.5 kHz lowpass, toms, a double-time section, a
   red stage, the cymbals still dark), 15 Boots and Bluebells (a country two-step at 124: boom-chick root and fifth,
-  walk-ups, a sweet fiddle lead, train-beat brushes). Each has a song.voice map for its lead's tone (twang, fiddle).
+  walk-ups, a sweet fiddle lead, train-beat brushes). Each has a song.voice map for its lead's tone (twang, fiddle). 16 Thunder Paws (full metal at 184, the one song allowed real bite:
+  a lead guitar of sawtooth + square through an asymmetric hard clip and a cab filter with bends, wide vibrato,
+  pinch squeals, sixteenth-note shred runs and dive bombs; double-tracked palm-muted power-chord rhythm guitars locked
+  to Lion's harder-driven bass and the kick; double-kick sixteenths, a bright crash, a half-time breakdown, a key
+  change up a step for the last chorus, a huge last hit with a feedback howl; the band opens brighter (plan.bright);
+  a red stage with a slow gentle pulse, no flashing; its own groove layers: crashes at 2, double kick under the
+  verses at 3, a harmony lead at 4).
 - **Chart rules** (for a phone's narrow strings): nothing overlaps in time. A hold ends at least 0.75 beat (and 0.4 s)
   before the next note; a hold too short for that becomes a tap; no two holds back to back on neighbouring strings.
 - **Easy and Hard:** the chart is the bass part, kept lively: swung eighth pickups on the and-of-four, little runs and
