@@ -146,6 +146,13 @@ The order to build a track in is in [NEW-TRACK-RECIPE.md](NEW-TRACK-RECIPE.md).
 | Every track has a `SPOTS` entry in card_shots.py, a picture in `img/cards/<id>.webp` and both in sw.js `SHELL`. Re-bake the card after every art pass, then bump `CACHE`. | The cards showed the old sideways fences. `0c18d5ed` | Auto `static` "card" (WARN when the card is older than the track's last change) |
 | Pick the spot from `card_shots.py --survey`; a showpiece in view, not bare road; a raised camera only when the landmark needs it (the moon). | `0c18d5ed` | Tool `card_shots.py --survey out/` |
 
+## 14½. Prop sheet
+
+| Rule | Why | Check |
+|---|---|---|
+| Every track renders its prop sheet, and Mr. Picky scores every picture on it, alongside the race shots. Redraw anything under 7, then a fresh reviewer scores the after sheet. | Small side items hid in wide race shots: plain jars, a flat brown mantel clock, pill-shaped hinges, scratchy lettering and saw-blade gears on Tick Tock Speedway, and about 400 more across the tracks (the prop audit, 2026-12-28). | Tool `prop_sheet.py --tracks <id> --views ...` |
+| Common items reuse the house drawing from `house/js/props.js` (lantern, teacup, teapot, pumpkin, sunflower, cupcake, cake slice); never a new quick one. | The quick versions were the weakest props on every track. | Eye (the sheet's reference row) |
+
 ## 15. Everything else
 
 | Rule | Why | Check |

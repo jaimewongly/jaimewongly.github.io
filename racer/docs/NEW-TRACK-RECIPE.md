@@ -67,10 +67,30 @@ farm or pirate; a night world: city or snow), not the oldest.
 - `python racer/tools/card_shots.py --survey out/` and pick the spot with the showpiece in view; add it to `SPOTS`.
 - `python racer/tools/card_shots.py --only x`, then bump the racer `CACHE` and `?v=` tags.
 
+## 7½. Prop sheet
+
+Small roadside things hide in wide race shots, so a track can look fine at speed and still be full of weak little
+drawings. Every track renders its prop sheet, and Mr. Picky scores it alongside the race shots.
+
+- `python racer/tools/prop_sheet.py --tracks x --out sheets/ --views 0.2,0.5,0.8` draws every picture the world
+  bakes, LARGE on labelled sheets: how many times each is placed, every animation frame, the backdrop layers on their
+  own page, and a row of the house's best props (`house/js/props.js`) to compare against. `--views` adds race views at
+  those lap spots, frozen like the card shots.
+- Before drawing a common item (lantern, teacup, pumpkin, sunflower, cupcake, cake slice, book, gem, fern pot), copy
+  the props.js drawing onto the canvas instead of drawing a new one. Clocks follow the cuckoo in
+  `patchwork-sums/js/cuckoo.js` and the town's grandfather and cuckoo tower in `arcade/js/town-art.js`.
+- Mr. Picky scores every picture (reads at a glance, house quality, charm, 1 to 10). Redraw everything under 7,
+  starting with the ones placed most often, then render the sheet again and have a fresh reviewer score the after
+  sheet. House rules still apply: one #7a4e32 outline, flat colour (no gradients, gloss or glow halos), cream
+  #fffaf3 never white, no faces on objects, no teeth or claws, no circle-blob foliage.
+- Keep key names, `WORLD_W`, canvas shapes and the placement `rnd()` calls, so nothing on the road moves, then
+  run track_check again.
+
 ## 8. Mr. Picky
 
 - Mr. Picky (the house artist agent) reviews with the visual checklist: the "Eye" rows of NEW-TRACK-CHECKLIST.md,
-  section by section, at 8 to 16 spots round the lap (`card_shots.py --survey` sheets) plus a drive at full speed.
+  section by section, at 8 to 16 spots round the lap (`card_shots.py --survey` sheets) plus a drive at full speed,
+  and the prop sheet from step 7½.
 - The anatomy check for every character or creature on the track (the Yeti, whales, the dragon, town friends): the
   house style sheet, house body size, one #7a4e32 outline, faces upright, no teeth or claws or scary faces unless
   Jaime asked (she did for the Yeti), side by side with the nearest existing cast drawing.

@@ -36,6 +36,9 @@ gambling look, emojis, teeth and claws, wild big animals as scenery, furniture a
 
 Reviewers see only the brief, the approved list and their sheets. Run at most about six at once.
 
+Small side items need their own sheet. Wide scene shots hide them, so render every prop LARGE beside the
+house's best (`racer/tools/prop_sheet.py` for racer tracks) and score each one.
+
 ## Showing Jaime
 
 - One phone-size mock-up, at most three options labelled A, B, C, with your pick. No extra sizes unless asked.
