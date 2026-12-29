@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Rain Garden: puzzle check</title>
+<style>body { font: 14px/1.4 system-ui, sans-serif; margin: 20px; } pre { white-space: pre-wrap; }</style></head>
+<body>
+<h1>Rain Garden: puzzle check</h1>
+<p>Makes gardens at every difficulty and size and proves each one with a second, separate solver. The game reasons
+from the top of the hill down (each bed's own catchment needs its number minus the beds just above it). This checker
+knows none of that: it follows the arrows itself from every grass cell and tries <b>every</b> way to set down the
+cans (a depth-first search that only stops early when a bed already has too much water, or can no longer get
+enough). It counts every winning layout and checks that they all water the beds the same way: the same multiset of
+"which beds this can waters" for every win, so the bed-count answer is unique. The number of winning layouts must
+also match the game's own count from its catchments, the game's stored answer must win, and the game's step-by-step
+deduction must solve it with no guessing. Add <code>?n=60</code> to choose how many per difficulty and size.</p>
+<pre id="out">running...</pre>
+<script src="../js/garden.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), N = +q.get("n") || 30;
+  const out = document.getElementById("out"), lines = [];
+  // the independent solver: its own arrow-follower, then every layout of the cans
+  function brute(p) {
+    const n = p.R * p.C, need = new Map(p.beds.map(([i, k]) => [i, k]));
+    const step = (i) => { const r = Math.floor(i / p.C), c = i % p.C, a = p.g[i];
+      if (a === "D") return r === p.R - 1 ? -1 : i + p.C; if (a === "L") return c === 0 ? -1 : i - 1; return c === p.C - 1 ? -1 : i + 1; };
+    const cells = [], hits = [];
+    for (let i = 0; i < n; i++) {
+      if (need.has(i)) continue;
+      const h = []; let k = i, guard = 0;
+      while (k >= 0) { if (need.has(k)) h.push(k); k = step(k); if (++guard > n) throw new Error("water goes round in a loop"); }
+      cells.push(i); hits.push(h);
+    }
+    const bedIds = p.beds.map(([i]) => i), bi = new Map(bedIds.map((b, j) => [b, j]));
+    const H = hits.map((h) => h.map((b) => bi.get(b)));
+    const want = p.beds.map(([, k]) => k), got = want.map(() => 0);
+    // left[j][b]: how many of cells j.. reach bed b (a bed that can no longer fill stops the search)
+    const left = [];
+    for (let j = cells.length; j >= 0; j--) {
+      const row = j === cells.length ? want.map(() => 0) : left[0].slice();
+      if (j < cells.length) H[j].forEach((b) => row[b]++);
+      left.unshift(row);
+    }
+    let wins = 0, sig = null, sameSig = true, nodes = 0;
+    const pick = [];
+    (function rec(j, cansLeft) {
+      nodes++;
+      if (nodes > 4e7) throw new Error("too big to search");
+      if (cansLeft === 0) {
+        if (got.every((g, b) => g === want[b])) {
+          wins++;
+          const s = pick.map((c) => hits[c].join(".")).sort().join("|");
+          if (sig === null) sig = s; else if (s !== sig) sameSig = false;
+        }
+        return;
+      }
+      if (cells.length - j < cansLeft) return;
+      for (let b = 0; b < want.length; b++) if (want[b] - got[b] > left[j][b] || want[b] - got[b] > cansLeft) return;
+      // with the can
+      let over = false;
+      H[j].forEach((b) => { got[b]++; if (got[b] > want[b]) over = true; });
+      if (!over) { pick.push(j); rec(j + 1, cansLeft - 1); pick.pop(); }
+      H[j].forEach((b) => { got[b]--; });
+      // without it
+      rec(j + 1, cansLeft);
+    })(0, p.cans);
+    return { wins, sameSig, nodes };
+  }
+  const choose = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = (r * (n - i)) / (i + 1); return Math.round(r); };
+  let bad = 0;
+  for (const diff of ["easy", "medium", "tricky"]) for (const size of ["small", "medium", "large"]) {
+    const t0 = performance.now(), S = Garden.SIZES[size];
+    let fails = 0, worst = 0, nodes = 0, winsAll = [], hist = {};
+    for (let i = 0; i < N; i++) {
+      const seed = (i * 2654435761 + diff.length * 977 + S.C * 31) >>> 0, t1 = performance.now();
+      let p;
+      try { p = Garden.generate(size, diff, seed); } catch (e) { fails++; bad++; lines.push(`FAIL ${diff} ${size} seed ${seed}: ${e.message}`); continue; }
+      worst = Math.max(worst, performance.now() - t1);
+      const why = [];
+      let b;
+      try { b = brute(p); } catch (e) { why.push(e.message); b = { wins: 0, sameSig: false, nodes: 0 }; }
+      nodes += b.nodes;
+      const A = Garden.analyse(p);
+      let expect = 1; p.beds.forEach(([bd]) => { expect *= choose(A.region.get(bd).length, A.own.get(bd)); });
+      if (!b.wins) why.push("no winning layout");
+      if (!b.sameSig) why.push("two winning layouts water the beds differently");
+      if (b.wins !== expect) why.push(`brute force finds ${b.wins} winning layouts, the game's catchments say ${expect}`);
+      if (!Garden.solved(p, p.sol)) why.push("the stored answer doesn't win");
+      if (!Garden.valid(p)) why.push("rejected by the save check");
+      if (p.sol.length !== p.cans || new Set(p.sol).size !== p.cans) why.push("answer has the wrong number of cans");
+      if (p.beds.some(([, k]) => k < 1)) why.push("a bed needs nothing");
+      // the step-by-step deduction: settle beds from the top of the hill down; each one's share is forced
+      const done = new Set(); let guard = 0;
+      while (done.size < p.beds.length && guard++ < 100) {
+        p.beds.forEach(([bd]) => { if (!done.has(bd) && A.kids.get(bd).every((k) => done.has(k))) done.add(bd); });
+      }
+      if (done.size < p.beds.length) why.push("the deduction gets stuck");
+      if (why.length) { bad++; lines.push(`BAD ${diff} ${size} seed ${seed}: ${why.join("; ")}`); }
+      winsAll.push(b.wins);
+      p.beds.forEach(([, k]) => { hist[k] = (hist[k] || 0) + 1; });
+    }
+    const avg = (a) => (a.reduce((x, y) => x + y, 0) / Math.max(1, a.length)).toFixed(1);
+    lines.unshift(`${diff} ${size} (${S.C}x${S.R}, ${Garden.DIFFS[diff].cans[["small", "medium", "large"].indexOf(size)]} cans): ${N} gardens, ${fails} failed to make, ` +
+      `bed numbers ${JSON.stringify(hist)}, winning layouts ${Math.min(...winsAll)}-${Math.max(...winsAll)} (avg ${avg(winsAll)}), ` +
+      `avg ${((performance.now() - t0) / N).toFixed(1)} ms each, slowest make ${worst.toFixed(1)} ms, search nodes avg ${(nodes / N).toFixed(0)}`);
+  }
+  lines.unshift(bad ? `${bad} PROBLEMS` : "ALL GOOD: every garden solvable, every win waters the beds the same way, proved by brute force");
+  out.textContent = lines.join("\n");
+  document.title = bad ? "Rain Garden check: PROBLEMS" : "Rain Garden check: ALL GOOD";
+})();
+</script>
+</body>
+</html>

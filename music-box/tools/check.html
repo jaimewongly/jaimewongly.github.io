@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Music Box: puzzle check</title>
+<style>body { font: 14px/1.4 system-ui, sans-serif; margin: 20px; } pre { white-space: pre-wrap; }</style></head>
+<body>
+<h1>Music Box: puzzle check</h1>
+<p>Makes tunes at every difficulty and size and proves each one with a second, separate solver. The game's own solver
+counts answers with dynamic programming over the beats; this checker instead walks every way of filling the drum
+beat by beat (plain depth-first search, no memory), checking each arrow and note count directly, and lists every
+answer it finds. There must be exactly one, and it must be the tune the game stored. Also checked: the shown clues
+are true of that tune, the pins in the box are part of it, the game's own count agrees, the harder settings leave
+some arrows blank, Hard has its chords, the tune ends on a home note, and the saved-game check accepts it. Add
+<code>?n=200</code> to choose how many per difficulty and size.</p>
+<pre id="out">running...</pre>
+<script src="../js/tune.js?v=2"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), N = +q.get("n") || 100;
+  const out = document.getElementById("out"), lines = [];
+  // the separate solver: every filling of the drum, beat by beat
+  function ok(code, a, b) {
+    if (code == null) return true;
+    if (code === "s") return b === a;
+    if (code === "u") return b === a + 1;
+    if (code === "d") return b === a - 1;
+    if (code === "U") return b >= a + 2;
+    if (code === "D") return b <= a - 2;
+    throw new Error("unknown arrow " + code);
+  }
+  function brute(p, limit) {
+    const found = [], used = new Array(p.K).fill(0), pins = [];
+    function fill(c) {
+      if (found.length >= limit) return;
+      if (c === p.B) {
+        for (let r = 0; r < p.K; r++) if (p.counts[r] != null && used[r] !== p.counts[r]) return;
+        found.push(pins.map((x) => x.slice()));
+        return;
+      }
+      const choices = [];
+      if (p.ch[c] === 1) for (let r = 0; r < p.K; r++) choices.push([r]);
+      else for (let a = 0; a < p.K; a++) for (let b = a + 1; b < p.K; b++) choices.push([a, b]);
+      for (const rows of choices) {
+        if (p.givens.some(([gc, gr]) => gc === c && !rows.includes(gr))) continue;
+        if (c > 0 && !ok(p.arrows[c - 1], Math.max(...pins[c - 1]), Math.max(...rows))) continue;
+        if (rows.some((r) => p.counts[r] != null && used[r] + 1 > p.counts[r])) continue;
+        rows.forEach((r) => used[r]++); pins.push(rows);
+        fill(c + 1);
+        pins.pop(); rows.forEach((r) => used[r]--);
+      }
+    }
+    fill(0);
+    return found;
+  }
+  let bad = 0;
+  const homes = (K) => (K >= 6 ? [0, 5] : [0]);
+  for (const diff of ["easy", "medium", "hard"]) for (const size of Tune.SIZES) {
+    const t0 = performance.now(), D = Tune.DIFFS[diff];
+    let fails = 0, worst = 0, givens = 0, blanks = 0, checkMs = 0;
+    for (let i = 0; i < N; i++) {
+      const seed = (i * 2654435761 + diff.length * 977 + size.length * 31) >>> 0, t1 = performance.now();
+      let p;
+      try { p = Tune.generate(size, diff, seed); } catch (e) { fails++; bad++; lines.push(`FAIL ${diff} ${size} seed ${seed}: ${e.message}`); continue; }
+      worst = Math.max(worst, performance.now() - t1);
+      const t2 = performance.now(), all = brute(p, 3); checkMs += performance.now() - t2;
+      const why = [];
+      if (all.length !== 1) why.push(`${all.length} answers by brute force`);
+      else if (JSON.stringify(all[0]) !== JSON.stringify(p.sol)) why.push("brute force found a different tune");
+      if (Tune.count(p, 3) !== all.length) why.push(`the game counts ${Tune.count(p, 3)}`);
+      p.arrows.forEach((a, k) => { if (a && !ok(a, Math.max(...p.sol[k]), Math.max(...p.sol[k + 1]))) why.push(`arrow ${k} is wrong`); });
+      p.counts.forEach((n, r) => { const u = p.sol.filter((rows) => rows.includes(r)).length; if (n != null && n !== u) why.push(`count ${r} is wrong`); });
+      if (p.givens.some(([c, r]) => !p.sol[c].includes(r))) why.push("a pin in the box isn't in the tune");
+      if (p.B !== D.beats[size] || p.K !== D.notes[size]) why.push("wrong size");
+      if (p.ch.filter((x) => x === 2).length !== D.chords[size]) why.push("wrong number of chords");
+      if (diff !== "easy" && !p.arrows.some((a) => !a)) why.push("no blank arrows");
+      if (!homes(p.K).includes(Math.max(...p.sol[p.B - 1]))) why.push("doesn't end at home");
+      if (!Tune.valid(p)) why.push("rejected by the save check");
+      if (why.length) { bad++; lines.push(`BAD ${diff} ${size} seed ${seed}: ${why.join("; ")}`); }
+      givens += p.givens.length; blanks += p.arrows.filter((a) => !a).length;
+    }
+    lines.unshift(`${diff} ${size} (${D.beats[size]} beats, ${D.notes[size]} notes): ${N} tunes, ${fails} failed to make, ` +
+      `avg ${(givens / N).toFixed(2)} pins in the box, ${(blanks / N).toFixed(2)} blank arrows, avg make ${((performance.now() - t0 - checkMs) / N).toFixed(1)} ms, slowest ${worst.toFixed(1)} ms`);
+  }
+  lines.unshift(bad ? `${bad} PROBLEMS` : "ALL GOOD: every tune has exactly one answer, proved by brute force");
+  out.textContent = lines.join("\n");
+  document.title = bad ? "Music Box check: PROBLEMS" : "Music Box check: ALL GOOD";
+})();
+</script>
+</body>
+</html>

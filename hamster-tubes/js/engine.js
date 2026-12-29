@@ -1,5 +1,6 @@
 // Hamster Tubes engine: makes "Net" puzzles and solves them.
-// A board is n x n tiles. Each tile is a 4-bit mask of the sides its tube opens on:
+// A board is w x h tiles: `n` is a number for a square board (n x n), or { w, h } for a rectangle (Hard on a
+// phone is 7 wide by 8 tall, 2026-12-29). Tiles are numbered row by row, i = row * w + col. Each tile is a 4-bit mask of the sides its tube opens on:
 // 1 = up, 2 = right, 4 = down, 8 = left. Turning a tile a quarter clockwise moves every bit one side on.
 // A finished board is one tree, with no loops, that joins every tile to the snack bowl.
 // Puzzles are only kept when the solver finds exactly one answer, and when no other turning joins every house
@@ -18,15 +19,18 @@
     let a = seed >>> 0;
     return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   }
+  const W = (n) => (typeof n === "number" ? n : n.w), H = (n) => (typeof n === "number" ? n : n.h);
+  const area = (n) => W(n) * H(n);
   function nb(n, i, d) {
-    const r = Math.floor(i / n) + DR[d], c = (i % n) + DC[d];
-    return r < 0 || c < 0 || r >= n || c >= n ? -1 : r * n + c;
+    const w = typeof n === "number" ? n : n.w, h = typeof n === "number" ? n : n.h;
+    const r = Math.floor(i / w) + DR[d], c = (i % w) + DC[d];
+    return r < 0 || c < 0 || r >= h || c >= w ? -1 : r * w + c;
   }
 
   // ---------- solver ----------
   // Counts answers (stopping at `limit`). Returns { count, sols: [masks...] }.
   function solve(n, tiles, limit = 2, budget = 200000) {
-    const N = n * n;
+    const N = area(n);
     const dom0 = tiles.map(turns);
     const sols = [];
     let steps = 0, gaveUp = false;
@@ -106,7 +110,7 @@
   // a puzzle is only kept when it is the only one, so "all homes joined" can only ever mean "solved".
   // Returns { count, sols, gaveUp, steps }.
   function solveHomes(n, tiles, bowl, limit = 2, budget = 200000) {
-    const N = n * n;
+    const N = area(n);
     const house = tiles.map((m, i) => i !== bowl && bits(m) === 1);
     const dirOf = (m) => (m & 1 ? 0 : m & 2 ? 1 : m & 4 ? 2 : 3);
     const has = (dom, i, d) => dom[i].some((m) => m & (1 << d));
@@ -192,7 +196,7 @@
   // ---------- generator ----------
   // a random spanning tree grown out from the bowl, with no tile joined on all four sides
   function growTree(n, R, bowl) {
-    const N = n * n, deg = new Int8Array(N), inT = new Uint8Array(N), edges = [];
+    const N = area(n), deg = new Int8Array(N), inT = new Uint8Array(N), edges = [];
     inT[bowl] = 1;
     const front = [];
     const addFront = (i) => { for (let d = 0; d < 4; d++) { const j = nb(n, i, d); if (j >= 0 && !inT[j]) front.push([i, d, j]); } };
@@ -210,13 +214,13 @@
     return edges;
   }
   function masksOf(n, edges) {
-    const m = new Array(n * n).fill(0);
+    const m = new Array(area(n)).fill(0);
     for (const [i, d, j] of edges) { m[i] |= 1 << d; m[j] |= 1 << OPP[d]; }
     return m;
   }
   function edgeList(n, masks) {
     const out = [];
-    for (let i = 0; i < n * n; i++) for (const d of [1, 2]) if (masks[i] & (1 << d)) out.push([i, d, nb(n, i, d)]);
+    for (let i = 0; i < area(n); i++) for (const d of [1, 2]) if (masks[i] & (1 << d)) out.push([i, d, nb(n, i, d)]);
     return out;
   }
   // tubes that meet on both sides, between tiles joined to the bowl
@@ -236,13 +240,54 @@
     return path;
   }
 
-  // Make one puzzle: { n, bowl, sol, start, houses }. Same seed, same puzzle.
+  // Make one puzzle: { n, w, h, bowl, sol, start, houses }. Same seed, same puzzle.
   // Measured 2026-12-27 on 150 boards a size (desktop): Hard 9x9 averages ~11 ms, slowest ~70 ms; Easy and Medium a few ms.
   let HOME_MENDS = 2, HOME_BUDGET = 1500;
-  function generate(n, seed) {
+  // pick > 1: make that many boards and keep the one with the longest chain of deductions (chain() below). Hard on a
+  // phone (7x8, 56 tiles) uses 4, which brings its chain back to the 9x9's: measured 2026-12-29 on 50 boards a size
+  // (a fuller person-like bench), 9x9 averages 13.4 rounds, one 7x8 10.2, 7x8 best of 4 13.7; about 9 ms a board,
+  // the same as a 9x9. All 50 had exactly one answer.
+  function generate(n, seed, pick) {
+    if (!(pick > 1)) return make(n, seed);
+    let best = null, bestChain = -1;
+    for (let c = 0; c < pick; c++) {
+      const p = make(n, (seed + c * 0x9e3779b1) >>> 0);
+      if (!p) continue;
+      const k = chain(n, p.sol);
+      if (k > bestChain) { best = p; bestChain = k; }
+    }
+    return best;
+  }
+  // How many rounds of simple edge-and-neighbour deductions a board takes, each round using only what the last one
+  // settled: a longer chain means a trickier board, tile for tile. (Rounds stop when the simple rules stall.)
+  function chain(n, tiles) {
+    const N = area(n), leaf = tiles.map((m) => bits(m) === 1);
+    let dom = tiles.map(turns), rounds = 0;
+    for (let guard = 0; guard < 400; guard++) {
+      const prev = dom;
+      const all = (i, d) => prev[i].every((m) => m & (1 << d)), none = (i, d) => prev[i].every((m) => !(m & (1 << d)));
+      let changed = false;
+      dom = prev.map((D, i) => {
+        const nd = D.filter((m) => {
+          for (let d = 0; d < 4; d++) {
+            const j = nb(n, i, d), b = m & (1 << d);
+            if (j < 0) { if (b) return false; continue; }
+            if ((leaf[i] && leaf[j] && N > 2 && b) || (all(j, OPP[d]) && !b) || (none(j, OPP[d]) && b)) return false;
+          }
+          return true;
+        });
+        if (nd.length !== D.length) changed = true;
+        return nd.length ? nd : D;
+      });
+      if (!changed) break;
+      rounds++;
+    }
+    return rounds;
+  }
+  function make(n, seed) {
     const R = rng(seed);
     let spare = null;   // a board with one full answer, kept in case no fully-checked board turns up
-    const bowl = Math.floor(n / 2) * n + Math.floor(n / 2);
+    const bowl = Math.floor(H(n) / 2) * W(n) + Math.floor(W(n) / 2);
     for (let attempt = 0; attempt < 400; attempt++) {
       const edges = growTree(n, R, bowl);
       if (!edges) continue;
@@ -293,16 +338,16 @@
       start = sol.map((m) => rot(m, Math.floor(R() * 4)));
       start[bowl] = sol[bowl];          // the bowl's own tubes always start the right way: tapping it pours snacks instead
       const right = start.filter((m, i) => m === sol[i]).length;
-      if (right <= Math.ceil(n * n * 0.25)) break;
+      if (right <= Math.ceil(area(n) * 0.25)) break;
     }
     const houses = [];
-    for (let i = 0; i < n * n; i++) if (i !== bowl && bits(sol[i]) === 1) houses.push(i);
-    return { n, bowl, sol, start, houses };
+    for (let i = 0; i < area(n); i++) if (i !== bowl && bits(sol[i]) === 1) houses.push(i);
+    return { n, w: W(n), h: H(n), bowl, sol, start, houses };
   }
 
   // Tiles joined to the bowl through tubes that meet on both sides.
   function lit(n, masks, bowl) {
-    const on = new Uint8Array(n * n); on[bowl] = 1; const q = [bowl];
+    const on = new Uint8Array(area(n)); on[bowl] = 1; const q = [bowl];
     while (q.length) {
       const i = q.pop();
       for (let d = 0; d < 4; d++) {
@@ -322,7 +367,7 @@
     return cells;
   }
 
-  const api = { rot, bits, turns, nb, solve, solveHomes, generate, lit, routeHome: pathCells, DR, DC, OPP };
+  const api = { rot, bits, turns, nb, W, H, area, chain, solve, solveHomes, generate, lit, routeHome: pathCells, DR, DC, OPP };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.Tubes = api;
 })(typeof self !== "undefined" ? self : this);

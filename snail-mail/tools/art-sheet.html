@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Snail Mail: art sheet</title>
+<style>body{margin:12px;font:13px system-ui,sans-serif;background:#cfe5c0;color:#5a4636}h2{margin:14px 0 4px;font-size:15px}.row{display:flex;flex-wrap:wrap;gap:10px}.c{text-align:center}.c svg{width:var(--s,150px);height:var(--s,150px);background:#a9d68f;border:2px solid #7a4e32;border-radius:8px}</style></head>
+<body>
+<h1>Snail Mail: every piece</h1>
+<div id="out"></div>
+<script src="../../house/js/props.js"></script>
+<script src="../../house/js/house-icons.js"></script>
+<script src="../js/garden.js"></script>
+<script src="../js/art.js"></script>
+<script>
+  const cell = (inner, label, vb = "-50 -50 100 100") => `<div class="c"><svg viewBox="${vb}">${inner}</svg><div>${label}</div></div>`;
+  let h = "";
+  h += "<h2>Snails: usual, bump, happy (home)</h2><div class='row'>";
+  ART.SNAILS.forEach((S, i) => ["", "bump", "happy"].forEach((l) => { h += cell(ART.snail(i, l), `${S.name} ${S.mark} ${l || "usual"}`); }));
+  h += "</div><h2>Homes: empty mat, snail at home with flag up, with a letter</h2><div class='row'>";
+  ART.SNAILS.forEach((S, i) => { h += cell(ART.mat(i) + ART.mailbox(i, 0), `${S.name} home`) + cell(ART.mat(i) + ART.mailbox(i, 1) + ART.snail(i, "happy"), "home, flag up") + cell(ART.mat(i) + ART.mailbox(i, 1, true) + ART.snail(i, "happy"), "with letter"); });
+  h += "</div><h2>Things that stop a snail, and the ground</h2><div class='row'>";
+  for (let v = 0; v < 3; v++) h += cell(ART.block("o", v), "stone " + v);
+  for (let v = 0; v < 2; v++) h += cell(ART.block("p", v), "pot " + v);
+  for (let v = 0; v < 2; v++) h += cell(ART.block("l", v), "log " + v);
+  const one = (c) => ART.ground({ w: 1, h: 1, cells: c, seed: 3 });
+  h += cell(`<g transform="translate(-50 -50)">${one("~")}</g>`, "puddle") + cell(`<g transform="translate(-50 -50)">${one("m")}</g>`, "moss") + cell(`<g transform="translate(-50 -50)">${one("m")}</g>${ART.snail(0, "bump")}`, "snail on moss");
+  h += "</div><h2>Win show pieces</h2><div class='row'>";
+  ART.SNAILS.forEach((S, i) => { h += cell(`<g transform="scale(2)">${ART.envelope(i)}</g>`, `letter ${S.name}`); });
+  h += cell(ART.sun(0, 0), "sun", "-60 -60 120 120") + cell(ART.sparkle(0, 0, 30), "sparkle") + cell(ART.heart(0, 0, 30), "heart");
+  h += cell(`<g transform="translate(-100 -40)">${ART.rainbowBands({ w: 2, h: 1 }).map((b) => `<path d="${b.d}" fill="none" stroke="#7a4e32" stroke-width="15" stroke-linecap="round"/><path d="${b.d}" fill="none" stroke="${b.c}" stroke-width="11" stroke-linecap="round"/>`).join("")}</g>`, "rainbow", "-130 -110 260 150");
+  h += cell(window.CAMEL_ART ? "" : "", "");
+  h += "</div><h2>Small: in-game size (52px cells)</h2><div class='row' style='--s:52px'>";
+  ART.SNAILS.forEach((S, i) => { h += cell(ART.snail(i), "") + cell(ART.mat(i) + ART.mailbox(i, 0), ""); });
+  h += "</div>";
+  document.getElementById("out").innerHTML = h;
+  document.title = "ready";
+</script>
+</body>
+</html>

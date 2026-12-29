@@ -5,6 +5,14 @@
   const TB = window.Tubes, ART = window.ART, HI = window.HOUSE_ICONS;
   const DIFFS = ["easy", "medium", "hard"];
   const SIZE = { easy: 5, medium: 7, hard: 9 };
+  // Hard on a phone is 7 wide by 8 tall: a 9x9 was hard to press (Jaime, 2026-12-29). A phone is a screen whose
+  // shorter side is under 600 CSS px (every phone, either way up); iPads and computers keep the 9x9. Each phone Hard
+  // board is the trickiest of 4 (engine.js generate), so it asks for about as long a chain of thinking as a 9x9.
+  const phone = () => Math.min(innerWidth, innerHeight) < 600;
+  const shapeFor = d => d === "hard" && phone() ? { w: 7, h: 8 } : { w: SIZE[d], h: SIZE[d] };
+  const pickFor = (w, h) => w === 7 && h === 8 ? 4 : 1;
+  // a board's own size: older saves have only n (square)
+  const dimsOf = p => [p.w || p.n, p.h || p.n];
   const DIFF_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
   const KEY = "hamstertubes:v1";
   const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -44,37 +52,48 @@
   // ---------- making puzzles (in a worker when the browser has one) ----------
   let worker = null, jobId = 0;
   const waiting = {};
-  try { worker = new Worker("js/worker.js?v=20261227one"); worker.onmessage = e => { const f = waiting[e.data.id]; delete waiting[e.data.id]; if (f) f(e.data.puz); }; worker.onerror = () => { worker = null; }; } catch { worker = null; }
-  function make(nn, sd) {
+  try { worker = new Worker("js/worker.js?v=20261229rect"); worker.onmessage = e => { const f = waiting[e.data.id]; delete waiting[e.data.id]; if (f) f(e.data.puz); }; worker.onerror = () => { worker = null; }; } catch { worker = null; }
+  function make(nn, sd, pick) {
     return new Promise(res => {
-      const local = () => setTimeout(() => res(TB.generate(nn, sd) || TB.generate(nn, sd + 1)), 30);
+      const local = () => setTimeout(() => res(TB.generate(nn, sd, pick) || TB.generate(nn, sd + 1)), 30);
       if (!worker) return local();
       const id = ++jobId; waiting[id] = p => res(p || TB.generate(nn, sd + 1));
-      worker.postMessage({ id, n: nn, seed: sd });
+      worker.postMessage({ id, n: nn, seed: sd, pick });
     });
   }
 
   // ---------- the current game ----------
-  let diff = "easy", n = 5, idx = 0, seed = 0, puz = null, cur = [], pins = [], hist = [], hints = 0, done = false;
+  // BW x BH: the board's width and height in tiles; n is the same size the way engine.js takes it (a number when square)
+  let diff = "easy", BW = 5, BH = 5, n = 5, idx = 0, seed = 0, puz = null, cur = [], pins = [], hist = [], hints = 0, done = false;
   // loading: a new puzzle is being made; the old board stays on show but takes no moves (its size is already the new one's)
   let loading = false;
   let focusI = -1, celebrating = false, loadTicket = 0, litNow = null, houseNo = {};
   let cells = [], px = 44;
 
   async function loadGame(dd, fresh) {
-    diff = dd; n = SIZE[diff]; S.diff = diff;
+    diff = dd; S.diff = diff;
+    const setDims = (w, h) => { BW = w; BH = h; n = w === h ? w : { w, h }; };
     const ticket = ++loadTicket;
     const saved = S.games[gk()];
     hideRibbon();
     endShow();
     clearRunners();
-    const whole = g => g && g.puz && g.puz.n === n && [g.cur, g.pins, g.puz.sol, g.puz.start, g.puz.houses].every(Array.isArray);
+    // a board in progress carries on at its own size (a 9x9 Hard saved on a phone before 2026-12-29 still plays);
+    // the next new one is the size for this screen. Anything odd in a save just means a fresh board.
+    const okDim = v => Number.isInteger(v) && v >= 2 && v <= 12;
+    const whole = g => {
+      if (!g || !isObj(g.puz) || ![g.cur, g.pins, g.puz.sol, g.puz.start, g.puz.houses].every(Array.isArray)) return false;
+      const [w, h] = dimsOf(g.puz), N = w * h;
+      return okDim(w) && okDim(h) && [g.cur, g.pins, g.puz.sol, g.puz.start].every(a => a.length === N) && Number.isInteger(g.puz.bowl) && g.puz.bowl >= 0 && g.puz.bowl < N;
+    };
     if (!fresh && whole(saved) && !saved.done) {
+      setDims(...dimsOf(saved.puz));
       ({ idx, seed, puz } = saved); cur = saved.cur.slice(); pins = saved.pins.slice(); hist = saved.hist || []; hints = saved.hints || 0; done = false;
     } else {
       idx = 0; seed = (Math.random() * 4294967296) >>> 0;
+      const sh = shapeFor(diff); setDims(sh.w, sh.h);
       $("board-wrap").classList.add("busy"); loading = true;
-      const p = await make(n, seed);
+      const p = await make(n, seed, pickFor(sh.w, sh.h));
       if (ticket !== loadTicket) return;           // they picked something else meanwhile
       $("board-wrap").classList.remove("busy");
       puz = p; cur = puz.start.slice(); pins = cur.map(() => 0); hist = []; hints = 0; done = false;
@@ -102,10 +121,10 @@
   function buildBoard() {
     const b = $("board");
     b.className = "board";
-    b.style.gridTemplateColumns = `repeat(${n}, var(--cell))`;
+    b.style.gridTemplateColumns = `repeat(${BW}, var(--cell))`;
     b.innerHTML = "";
     cells = [];
-    for (let i = 0; i < n * n; i++) {
+    for (let i = 0; i < BW * BH; i++) {
       const el = document.createElement("button");
       el.className = "cell" + (i === puz.bowl ? " bowl" : "");
       el.dataset.i = i; el.tabIndex = -1;
@@ -113,7 +132,7 @@
       cells[i] = el; b.appendChild(el);
     }
     const r = document.createElement("div"); r.className = "runners"; r.id = "runners"; b.appendChild(r);
-    cells[focusI >= 0 && focusI < n * n ? focusI : 0].tabIndex = 0;
+    cells[focusI >= 0 && focusI < BW * BH ? focusI : 0].tabIndex = 0;
     fitBoard();
   }
 
@@ -121,9 +140,10 @@
     if (!cells.length) return;
     const wrap = $("board-wrap"), cs = getComputedStyle($("board"));
     const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--gap")) || 2;
-    const chrome = 2 * (parseFloat(cs.paddingLeft) + 3) + (n - 1) * gap;
+    const frame = 2 * (parseFloat(cs.paddingLeft) + 3);
     const w = wrap.clientWidth - 6, h = wrap.clientHeight - 18;
-    const cell = Math.floor(Math.max(20, Math.min(matchMedia("(min-width: 700px) and (min-height: 700px)").matches ? 150 : 80, (Math.min(w, h) - chrome) / n)));   // 20: a 9×9 still fits a small phone without covering the buttons
+    const fit = Math.min((w - frame - (BW - 1) * gap) / BW, (h - frame - (BH - 1) * gap) / BH);
+    const cell = Math.floor(Math.max(20, Math.min(matchMedia("(min-width: 700px) and (min-height: 700px)").matches ? 150 : 80, fit)));   // 20: a 9×9 still fits a small phone without covering the buttons
     document.documentElement.style.setProperty("--cell", cell + "px");
     // turned mid-show: the running paths were drawn for the old size, so seat everyone now
     if (cell !== px) { px = cell; if (puz && !loading) { renderAll(true); if (done && celebrating) settleShow(); else if (done) settleHamsters(); } }
@@ -135,7 +155,7 @@
   function renderAll(quiet) {
     const lit = TB.lit(n, cur, puz.bowl);
     const before = litNow;
-    for (let i = 0; i < n * n; i++) {
+    for (let i = 0; i < BW * BH; i++) {
       const c = cells[i], on = !!lit[i];
       const sig = cur[i] + ":" + (on ? 1 : 0) + ":" + px;
       if (c.dataset.sig !== sig) {
@@ -146,20 +166,20 @@
         c.classList.remove("spin", "spin-l", "wake");
       }
       c.classList.toggle("pin", !!pins[i] && !done);
-      const r = Math.floor(i / n) + 1, col = (i % n) + 1;
+      const r = Math.floor(i / BW) + 1, col = (i % BW) + 1;
       const what = i === puz.bowl ? "the snack bowl" : houseNo[i] ? (on ? "a hamster house, joined" : "a hamster house, not joined yet") : on ? "tube, joined" : "tube";
       c.setAttribute("aria-label", `Row ${r}, column ${col}: ${what}${pins[i] ? ", pinned" : ""}`);
     }
     // little cheers as more of the board joins up
     if (!quiet && before) {
       let newly = 0, woke = 0;
-      for (let i = 0; i < n * n; i++) if (lit[i] && !before[i]) {
+      for (let i = 0; i < BW * BH; i++) if (lit[i] && !before[i]) {
         newly++;
         if (houseNo[i]) { woke++; if (!reduced()) { const c = cells[i]; c.classList.remove("wake"); void c.offsetWidth; c.classList.add("wake"); } }
       }
       const count = lit.reduce((a, v) => a + v, 0);
       if (woke) { SND.squeak(woke); SND.buzz("light", 0.05); }   // a hamster's house joins up
-      else if (newly) SND.join(Math.floor(count / (n * n) * 7));
+      else if (newly) SND.join(Math.floor(count / (BW * BH) * 7));
     }
     litNow = lit;
     const homes = puz.houses.filter(h => lit[h]).length;
@@ -218,7 +238,7 @@
       return;
     }
     const lit = TB.lit(n, cur, puz.bowl);
-    const wrong = []; for (let i = 0; i < n * n; i++) if (cur[i] !== puz.sol[i]) wrong.push(i);
+    const wrong = []; for (let i = 0; i < BW * BH; i++) if (cur[i] !== puz.sol[i]) wrong.push(i);
     if (!wrong.length) return;
     const near = wrong.filter(i => [0, 1, 2, 3].some(d => { const j = TB.nb(n, i, d); return j >= 0 && lit[j]; }));
     const pool = near.length ? near : wrong;
@@ -276,9 +296,9 @@
     const at = focusI < 0 ? 0 : focusI;
     if (arrows[k]) {
       e.preventDefault();
-      const r = Math.floor(at / n), c = at % n;
-      const nr = Math.min(n - 1, Math.max(0, r + arrows[k][0])), nc = Math.min(n - 1, Math.max(0, c + arrows[k][1]));
-      focus(focusI < 0 ? 0 : nr * n + nc); cells[focusI].focus({ preventScroll: true });
+      const r = Math.floor(at / BW), c = at % BW;
+      const nr = Math.min(BH - 1, Math.max(0, r + arrows[k][0])), nc = Math.min(BW - 1, Math.max(0, c + arrows[k][1]));
+      focus(focusI < 0 ? 0 : nr * BW + nc); cells[focusI].focus({ preventScroll: true });
       return;
     }
     if (!e.target.closest || !e.target.closest(".cell")) return;   // Space on a button keeps pressing that button
@@ -309,7 +329,7 @@
   // the rule is every tube used, and the maker rules that state out.
   function closedNetwork() {
     const on = TB.lit(n, cur, puz.bowl);
-    for (let i = 0; i < n * n; i++) {
+    for (let i = 0; i < BW * BH; i++) {
       if (!on[i]) return false;
       for (let d = 0; d < 4; d++) if (cur[i] & (1 << d)) { const j = TB.nb(n, i, d); if (j < 0 || !(cur[j] & (1 << TB.OPP[d]))) return false; }
     }
@@ -591,7 +611,7 @@
     SND.buzz("success");   // the very end of the win: the card comes up
     $("r-art").innerHTML = ART.hamster(72, true, ART.HERO, true);
     const H = puz.houses.length;
-    $("r-sub").innerHTML = `${DIFF_NAME[diff]} ${n}×${n} · ${S.endless[diff]} solved<br>All ${H} hamsters made it to the bowl${hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : ""}.`;
+    $("r-sub").innerHTML = `${DIFF_NAME[diff]} ${BW}×${BH} · ${S.endless[diff]} solved<br>All ${H} hamsters made it to the bowl${hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : ""}.`;
     renderChrome();
 
     $("ribbon").classList.add("show");
@@ -606,8 +626,10 @@
   }
 
   // ---------- chrome ----------
+  // the board on show for the chosen difficulty, otherwise the size a new one would be on this screen
+  const tabSize = d => { const s = d === diff && puz ? { w: BW, h: BH } : shapeFor(d); return `${s.w}×${s.h}`; };
   function renderChrome() {
-    $("diffs").innerHTML = DIFFS.map(d => `<button class="tab ${d === diff ? "active" : ""}" data-d="${d}" aria-pressed="${d === diff}">${DIFF_NAME[d]}<small>${SIZE[d]}×${SIZE[d]}</small></button>`).join("");
+    $("diffs").innerHTML = DIFFS.map(d => `<button class="tab ${d === diff ? "active" : ""}" data-d="${d}" aria-pressed="${d === diff}">${DIFF_NAME[d]}<small>${tabSize(d)}</small></button>`).join("");
     $("num").innerHTML = `${HI.svg("endless")} ${(S.endless[diff] || 0) + (done ? 0 : 1)}`;
   }
 

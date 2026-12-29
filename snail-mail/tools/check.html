@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Snail Mail: puzzle check</title>
+<style>body { font: 14px/1.4 system-ui, sans-serif; margin: 20px; } pre { white-space: pre-wrap; }</style></head>
+<body>
+<h1>Snail Mail: puzzle check</h1>
+<p>Makes gardens at every difficulty and size and proves each one with a second, separate solver. This checker has its
+own tilt: every snail tries to step one cell at a time, over and over, until none of them can move (a snail that steps
+onto moss stops there), so it never uses the game's front-snail-first slide. With that tilt it searches every position
+the snails can reach, breadth first, and finds the fewest tilts to bring every snail to its own mailbox. That number
+must equal the game's par, and following the game's Hint from the start must get every snail home in exactly that many
+tilts. Also checked: every snail starts away from home, the par is inside the difficulty's range, no position the snails
+can reach is a dead end (from anywhere, home can still be reached), moss is needed when there is moss, the saved-game
+check accepts it, and the walkable cells are all joined up. Add <code>?n=200</code> to choose how many per difficulty and size.</p>
+<pre id="out">running...</pre>
+<script src="../js/garden.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), N = +q.get("n") || 100;
+  const out = document.getElementById("out"), lines = [];
+  const STEP = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  // the independent tilt: one step at a time for every snail, until nobody moves
+  function tilt2(p, pos, [dx, dy]) {
+    const cur = pos.slice(), stuck = pos.map(() => false);
+    for (let moved = true; moved;) {
+      moved = false;
+      for (let i = 0; i < cur.length; i++) {
+        if (stuck[i]) continue;
+        const x = cur[i] % p.w + dx, y = Math.floor(cur[i] / p.w) + dy;
+        if (x < 0 || y < 0 || x >= p.w || y >= p.h) continue;
+        const n = y * p.w + x, c = p.cells[n];
+        if (c === "o" || c === "p" || c === "l" || cur.includes(n)) continue;
+        cur[i] = n; moved = true;
+        if (c === "m") stuck[i] = true;
+      }
+    }
+    return cur;
+  }
+  const key = (pos) => pos.join(",");
+  // breadth first over every reachable position with the checker's own tilt
+  function search(p, cells) {
+    const P = cells ? Object.assign({}, p, { cells }) : p;
+    const goal = key(p.homes), seen = new Map([[key(p.start), 0]]), list = [p.start], edges = new Map();
+    let best = -1;
+    for (let i = 0; i < list.length; i++) {
+      const cur = list[i], k = key(cur), d = seen.get(k);
+      if (k === goal && best < 0) best = d;
+      const outs = STEP.map((s) => tilt2(P, cur, s));
+      edges.set(k, outs.map(key));
+      outs.forEach((nx) => { const nk = key(nx); if (!seen.has(nk)) { seen.set(nk, d + 1); list.push(nx); } });
+    }
+    return { best, seen, edges, goal };
+  }
+  // every reachable position can still reach home
+  function noDeadEnds(r) {
+    const back = new Map();
+    r.edges.forEach((outs, s) => outs.forEach((t) => { if (!back.has(t)) back.set(t, []); back.get(t).push(s); }));
+    const ok = new Set([r.goal]), qq = [r.goal];
+    for (let i = 0; i < qq.length; i++) (back.get(qq[i]) || []).forEach((s) => { if (!ok.has(s)) { ok.add(s); qq.push(s); } });
+    return ok.size === r.seen.size;
+  }
+  let bad = 0;
+  for (const diff of ["easy", "medium", "hard"]) for (const size of Object.keys(Garden.SIZES)) {
+    const t0 = performance.now(), D = Garden.DIFFS[diff], hist = {};
+    let fails = 0, worst = 0, states = 0;
+    for (let i = 0; i < N; i++) {
+      const seed = (i * 2654435761 + diff.length * 977 + size.length * 31) >>> 0, t1 = performance.now();
+      let p;
+      try { p = Garden.generate(size, diff, seed); } catch (e) { fails++; bad++; lines.push(`FAIL ${diff} ${size} seed ${seed}: ${e.message}`); continue; }
+      worst = Math.max(worst, performance.now() - t1);
+      const r = search(p), why = [];
+      states = Math.max(states, r.seen.size);
+      if (r.best !== p.best) why.push(`the checker says ${r.best}, the game says ${p.best}`);
+      const sol = Garden.solver(p), way = sol.way(p.start);
+      let pos = p.start.slice(); way.forEach((d) => { pos = Garden.tilt(p, pos, d); });
+      if (way.length !== p.best || !Garden.solved(p, pos)) why.push(`hints take ${way.length} tilts and ${Garden.solved(p, pos) ? "get" : "don't get"} home`);
+      if (p.start.some((c, k) => c === p.homes[k])) why.push("a snail starts at home");
+      if (p.best < D.moves[0] || p.best > D.moves[1]) why.push(`par ${p.best} is outside ${D.moves.join("-")}`);
+      if (!noDeadEnds(r)) why.push("a dead end");
+      if (!Garden.valid(p)) why.push("rejected by the save check");
+      if (!Garden.joined(p)) why.push("cells sealed off");
+      if (p.start.length !== D.snails[size]) why.push(`${p.start.length} snails`);
+      if (D.moss) {
+        if (!/m/.test(p.cells)) why.push("no moss");
+        const plain = search(p, p.cells.replace(/m/g, "."));
+        if (plain.best >= 0 && plain.best <= p.best) why.push(`the moss isn't needed (${plain.best} without it)`);
+      }
+      if (why.length) { bad++; lines.push(`BAD ${diff} ${size} seed ${seed}: ${why.join("; ")}`); }
+      hist[p.best] = (hist[p.best] || 0) + 1;
+    }
+    lines.unshift(`${diff} ${size} (${Garden.SIZES[size].w}x${Garden.SIZES[size].h}, ${D.snails[size]} snails): ${N} gardens, ${fails} failed to make, par ${JSON.stringify(hist)}, most positions ${states}, avg ${((performance.now() - t0) / N).toFixed(1)} ms each (with the check), slowest make ${worst.toFixed(1)} ms`);
+  }
+  lines.unshift(bad ? `${bad} PROBLEMS` : "ALL GOOD: every garden solvable from anywhere, every par proved by a second solver");
+  out.textContent = lines.join("\n");
+  document.title = bad ? "Snail Mail check: PROBLEMS" : "Snail Mail check: ALL GOOD";
+})();
+</script>
+</body>
+</html>
