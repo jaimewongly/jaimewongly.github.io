@@ -106,11 +106,14 @@ window.TICKTOCK = (() => {
     }, 2);
   }
 
-  // ---------- the open lid: the inside of a hunter case's cover, engraved (1000 x 1000, 1 px = 18 world units) ----------
-  // only its top half shows, laid along the road in thin columns and seen small, so everything on it is bold: broad
-  // rays, big leaves, big embossed letters on a cartouche, a ribbon banner and a chunky engraved train
-  function lidArt() {
-    return bake(1000, 1000, (g) => {
+  // ---------- the open lid: the inside of a hunter case's cover, engraved (drawn 1000 x 1000, 1 px = 18 world units) ----------
+  // only its top half shows, laid along the road in thin columns, so everything on it is bold: broad rays, big leaves,
+  // big embossed letters on a cartouche, a ribbon banner with rolled ends and a chunky engraved train. Baked as two
+  // quarters (the top half's left and right, 500 x 500 each at nearly 4x, a 2 px clear margin either side so no cut edge
+  // touches the canvas's side) so it stays crisp when you race right by it
+  function lidArt(side) {
+    return bake(504, 500, (g) => {
+      g.beginPath(); g.rect(2, 0, 500, 500); g.clip(); g.translate(2 - 500 * side, 0);
       const c = 500; g.translate(500, 500); g.scale(0.985, 0.985); g.translate(-500, -500);
       circ(g, c, c, 496); fs(g, GOLDD, 8);
       for (let k = 0; k < 64; k++) { const a = k / 64 * Math.PI * 2; circ(g, c + Math.cos(a) * 472, c + Math.sin(a) * 472, 14); g.fillStyle = k % 2 ? GOLDL : GOLD; g.fill(); g.strokeStyle = GOLDDD; g.lineWidth = 4; g.stroke(); }
@@ -137,17 +140,17 @@ window.TICKTOCK = (() => {
       };
       cart(240, 96); fs(g, GOLDL, 9);
       cart(216, 76); fs(g, GOLDD, 0); g.strokeStyle = GOLDDD; g.lineWidth = 6; g.stroke();
-      for (const s of [-1, 1]) { circ(g, c + s * 244, 236, 16); fs(g, GOLD, 7); circ(g, c + s * 244, 236, 6); g.fillStyle = RUBY; g.fill(); }
+      for (const s of [-1, 1]) { circ(g, c + s * 246, 236, 15); fs(g, GOLDL, 7); }   // plain gold bosses either side
       // TICK TOCK in big embossed letters: a dark gold side, the brown outline, a light gold face
       g.font = `700 124px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
       let sz = 124; const tw = g.measureText("Tick Tock").width; if (tw > 400) { sz *= 400 / tw; g.font = `700 ${sz}px ${FONT}`; }
       g.fillStyle = GOLDDD; g.strokeStyle = GOLDDD; g.lineWidth = 16; g.strokeText("Tick Tock", c + 6, 228 + 8); g.fillText("Tick Tock", c + 6, 228 + 8);
       g.strokeStyle = O; g.lineWidth = 15; g.strokeText("Tick Tock", c, 228);
       g.fillStyle = GOLDH; g.fillText("Tick Tock", c, 228);
-      // SPEEDWAY on a cream ribbon over the cartouche's foot, its tails folded back
+      // SPEEDWAY on a cream ribbon over the cartouche's foot, its ends tucked softly behind with round tips
       for (const s of [-1, 1]) {
-        g.beginPath(); g.moveTo(c + s * 200, 316); g.lineTo(c + s * 300, 316); g.lineTo(c + s * 274, 350); g.lineTo(c + s * 300, 384); g.lineTo(c + s * 200, 384); g.closePath(); fs(g, DIALD, 8);
-        g.beginPath(); g.moveTo(c + s * 222, 364); g.lineTo(c + s * 242, 384); g.lineTo(c + s * 222, 384); g.closePath(); g.fillStyle = "#d9c49c"; g.fill(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+        rr(g, s < 0 ? c - 292 : c + 192, 318, 100, 58, 29); fs(g, DIALD, 8);   // the end, a shade behind the banner, round-tipped
+        g.beginPath(); g.moveTo(c + s * 222, 364); g.lineTo(c + s * 196, 364); g.lineTo(c + s * 222, 380); g.closePath(); g.fillStyle = "#d9c49c"; g.fill(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();   // the little fold
       }
       rr(g, c - 222, 292, 444, 72, 12); fs(g, CREAM, 8);
       g.font = `700 54px ${FONT}`; try { g.letterSpacing = "8px"; } catch (e) { /* older canvas */ }
@@ -168,7 +171,7 @@ window.TICKTOCK = (() => {
       g.fillStyle = GOLDL; g.fillRect(8, 458, 984, 10);
       g.fillStyle = GOLDDD; for (let x = 16; x < 988; x += 22) g.fillRect(x, 472, 9, 28);
       rr(g, 3, 452, 994, 52, 6); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
-    }, 2);
+    }, 3.96);
   }
   function hinge() {   // the lid's barrel hinge on the case edge: a screwed leaf plate, five knuckles on a pin (300 x 150)
     return bake(300, 150, (g) => {
@@ -220,29 +223,68 @@ window.TICKTOCK = (() => {
       }
     }, 2);
   }
-  function crown() {   // the winding crown: a fat fluted knob on its neck (440 x 460)
+  function crown() {   // the winding crown: a knurled knob, wider than tall, on a short neck and a tapered pendant collar (440 x 460)
     return bake(440, 460, (g) => {
-      shadow(g, 220, 450, 200, 10);
-      rr(g, 150, 330, 140, 124, 20); fs(g, GOLDD, 7);
-      rr(g, 40, 70, 360, 280, 70); fs(g, GOLD, 8);
-      g.save(); rr(g, 40, 70, 360, 280, 70); g.clip();
-      for (let k = 0; k < 12; k++) { const x = 52 + k * 30; rr(g, x, 60, 14, 300, 7); g.fillStyle = k > 8 ? GOLDDD : GOLDD; g.fill(); }
-      g.fillStyle = "rgba(255,241,192,.55)"; g.fillRect(70, 70, 36, 280);
-      g.restore(); rr(g, 40, 70, 360, 280, 70); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
-      ell(g, 220, 70, 150, 34); fs(g, GOLDL, 7); circ(g, 220, 64, 18); fs(g, RUBY, 4);
+      const cx = 220;
+      shadow(g, cx, 450, 150, 10);
+      // the pendant collar: tapering down into the case, two turned rings
+      const collar = () => { g.beginPath(); g.moveTo(cx - 64, 330); g.lineTo(cx + 64, 330); g.lineTo(cx + 104, 446); g.lineTo(cx - 104, 446); g.closePath(); };
+      collar(); fs(g, GOLD, 0);
+      g.save(); collar(); g.clip(); g.fillStyle = GOLDD; g.fillRect(cx + 34, 320, 90, 140); g.fillStyle = GOLDL; g.fillRect(cx - 62, 320, 30, 140); g.restore();
+      collar(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      for (const [y, hw] of [[352, 78], [420, 100]]) { rr(g, cx - hw - 8, y - 13, (hw + 8) * 2, 26, 11); fs(g, GOLDL, 6); g.fillStyle = GOLDD; g.fillRect(cx + hw * 0.5, y - 9, hw * 0.45, 18); }
+      // the neck between collar and knob
+      rr(g, cx - 46, 290, 92, 48, 10); fs(g, GOLDD, 6); g.fillStyle = GOLDDD; g.fillRect(cx + 16, 294, 24, 40);
+      // the knob: a short fat drum with a knurled band of ribs, its edge scalloped by them, a domed lit top
+      const top = 84, bot = 296, kx0 = 30, kx1 = 410;
+      const knob = () => {
+        g.beginPath(); g.moveTo(kx0 + 40, top);
+        g.lineTo(kx1 - 40, top); g.quadraticCurveTo(kx1, top, kx1, top + 40);
+        for (let k = 0; k < 9; k++) { const y0 = top + 56 + k * 16; g.quadraticCurveTo(kx1 + 9, y0 + 8, kx1, y0 + 16); }   // the ribs bumping the side
+        g.lineTo(kx1, bot - 30); g.quadraticCurveTo(kx1, bot, kx1 - 30, bot);
+        g.lineTo(kx0 + 30, bot); g.quadraticCurveTo(kx0, bot, kx0, bot - 30);
+        g.lineTo(kx0, top + 200);
+        for (let k = 8; k >= 0; k--) { const y0 = top + 56 + k * 16; g.quadraticCurveTo(kx0 - 9, y0 + 8, kx0, y0); }
+        g.lineTo(kx0, top + 40); g.quadraticCurveTo(kx0, top, kx0 + 40, top); g.closePath();
+      };
+      knob(); fs(g, GOLD, 0);
+      g.save(); knob(); g.clip();
+      g.fillStyle = GOLDD; g.fillRect(0, top + 52, 440, 152);
+      for (let k = 0; k <= 24; k++) {   // ribs round a cylinder: crowded at its sides
+        const t = -1 + 2 * k / 24, x = cx + Math.sin(t * Math.PI / 2) * 186, wr = Math.max(5, Math.cos(t * Math.PI / 2) * 10);
+        g.fillStyle = k % 2 ? GOLDDD : GOLDL; g.fillRect(x - wr / 2, top + 52, wr, 152);
+      }
+      g.fillStyle = GOLDDD; g.fillRect(0, top + 204, 440, 30); g.fillRect(360, top, 80, 240);
+      g.restore();
+      knob(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      for (const y of [top + 52, top + 204]) { g.beginPath(); g.moveTo(kx0 + 4, y); g.lineTo(kx1 - 4, y); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); }
+      ell(g, cx, top + 4, 176, 32); fs(g, GOLDL, 7);
+      rr(g, cx - 76, top - 20, 152, 26, 12); fs(g, GOLDD, 6); ell(g, cx, top - 20, 76, 14); fs(g, GOLDL, 6);   // a raised button on top
     }, 2);
   }
-  function link(stand) {   // a chain link, lying flat (a squat ring) or standing on its edge
+  function link(stand) {   // a chunky chain link, lying flat (a squat ring) or standing on its edge: lit gold, a shaded inner rim, a rivet at its joint
     return stand ? bake(130, 270, (g) => {
-      shadow(g, 65, 262, 40, 7);
-      ell(g, 65, 135, 48, 125); fs(g, GOLD, 6); ell(g, 65, 135, 20, 92); g.fillStyle = "rgba(0,0,0,0)"; g.save(); g.globalCompositeOperation = "destination-out"; g.fill(); g.restore(); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
-      g.beginPath(); g.ellipse(65, 135, 36, 112, 0, Math.PI * 1.1, Math.PI * 1.45); g.strokeStyle = GOLDH; g.lineWidth = 6; g.stroke();
+      shadow(g, 65, 262, 44, 7);
+      const ring = () => { g.beginPath(); g.ellipse(65, 135, 52, 124, 0, 0, Math.PI * 2); g.ellipse(65, 135, 18, 80, 0, 0, Math.PI * 2, true); };
+      ring(); g.fillStyle = GOLD; g.fill();
+      g.save(); ring(); g.clip();
+      g.fillStyle = GOLDD; g.fillRect(82, 0, 60, 270);                                     // the shaded right side
+      g.beginPath(); g.ellipse(65, 135, 18, 80, 0, 0, Math.PI * 2); g.strokeStyle = GOLDDD; g.lineWidth = 16; g.stroke();   // the inner rim, in shade
+      g.beginPath(); g.ellipse(65, 135, 38, 104, 0, Math.PI * 0.95, Math.PI * 1.5); g.strokeStyle = GOLDL; g.lineWidth = 14; g.stroke();  // the lit upper left
+      g.restore();
+      ring(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      circ(g, 65, 24, 11); fs(g, GOLDL, 5); circ(g, 65, 24, 4); g.fillStyle = GOLDDD; g.fill();   // the rivet at its joint
     }, 2) : bake(300, 120, (g) => {
-      shadow(g, 150, 102, 148, 14);
-      ell(g, 150, 62, 142, 46); fs(g, GOLD, 6);
-      ell(g, 150, 58, 96, 22); g.save(); g.globalCompositeOperation = "destination-out"; g.fill(); g.restore(); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
-      g.beginPath(); g.ellipse(150, 62, 120, 32, 0, Math.PI * 0.05, Math.PI * 0.95); g.strokeStyle = GOLDD; g.lineWidth = 8; g.stroke();
-      g.beginPath(); g.ellipse(150, 60, 128, 38, 0, Math.PI * 1.15, Math.PI * 1.5); g.strokeStyle = GOLDH; g.lineWidth = 5; g.stroke();
+      shadow(g, 150, 104, 146, 13);
+      const ring = () => { g.beginPath(); g.ellipse(150, 60, 140, 48, 0, 0, Math.PI * 2); g.ellipse(150, 56, 82, 17, 0, 0, Math.PI * 2, true); };
+      ring(); g.fillStyle = GOLD; g.fill();
+      g.save(); ring(); g.clip();
+      g.fillStyle = GOLDD; g.beginPath(); g.ellipse(150, 76, 140, 36, 0, 0, Math.PI); g.fill();          // the near side in shade
+      g.beginPath(); g.ellipse(150, 56, 82, 17, 0, Math.PI, Math.PI * 2); g.strokeStyle = GOLDDD; g.lineWidth = 14; g.stroke();   // the inner rim, in shade
+      g.beginPath(); g.ellipse(150, 52, 112, 32, 0, Math.PI * 1.08, Math.PI * 1.55); g.strokeStyle = GOLDL; g.lineWidth = 14; g.stroke();  // the lit upper left
+      g.restore();
+      ring(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      circ(g, 270, 62, 11); fs(g, GOLDL, 5); circ(g, 270, 62, 4); g.fillStyle = GOLDDD; g.fill();   // the rivet at its joint
     }, 2);
   }
   function fob() {   // the chain's fob: a round medallion standing on its edge, a train engraved on it (400 x 470)
@@ -352,36 +394,59 @@ window.TICKTOCK = (() => {
   }
 
   // ---------- the bench's tools and parts ----------
-  function lamp() {   // the giant desk lamp: a weighted base, a jointed brass arm, a teal shade over the track (800 x 2000, low res)
+  function lamp() {   // the giant desk lamp: a weighted base, thick jointed brass arm tubes, a big teal shade over the track (800 x 2000, low res)
     return bake(800, 2000, (g) => {
       shadow(g, 260, 1984, 250, 16);
       ell(g, 260, 1930, 230, 60); fs(g, TEALD, 8); rr(g, 60, 1870, 400, 70, 34); fs(g, TEAL, 8); ell(g, 260, 1872, 196, 36); fs(g, TEALL, 6);
-      rr(g, 230, 1760, 60, 130, 14); fs(g, BRASS, 6);
+      rr(g, 60, 1904, 400, 14, 6); g.fillStyle = CREAM; g.fill();
+      rr(g, 214, 1740, 92, 150, 20); fs(g, BRASS, 7); g.fillStyle = BRASSD; g.fillRect(270, 1748, 26, 136); g.fillStyle = BRASSL; g.fillRect(228, 1752, 14, 128);
       const J1 = [260, 1760], J2 = [560, 1050], J3 = [300, 420];
-      for (const [a, b] of [[J1, J2], [J2, J3]]) for (const off of [-22, 22]) { g.beginPath(); g.moveTo(a[0] + off, a[1]); g.lineTo(b[0] + off, b[1]); g.strokeStyle = O; g.lineWidth = 22; g.stroke(); g.strokeStyle = BRASS; g.lineWidth = 13; g.stroke(); }
-      for (const [a, b] of [[J1, J2], [J2, J3]]) {   // the springs along the arm
-        const n = 12; g.beginPath(); for (let k = 0; k <= n; k++) { const p = 0.25 + k / n * 0.4, x = lerp(a[0], b[0], p) + (k % 2 ? 30 : -30), y = lerp(a[1], b[1], p); g.lineTo(x, y); } g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = STEEL; g.lineWidth = 4; g.stroke();
+      for (const [a, b] of [[J1, J2], [J2, J3]]) {   // a fat brass tube: the outline, the brass, a shaded edge, a lit stripe
+        const nx = -(b[1] - a[1]), ny = b[0] - a[0], nl = Math.hypot(nx, ny), ox = nx / nl, oy = ny / nl;
+        g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.strokeStyle = O; g.lineWidth = 84; g.stroke(); g.strokeStyle = BRASS; g.lineWidth = 70; g.stroke();
+        g.beginPath(); g.moveTo(a[0] + ox * 14, a[1] + oy * 14); g.lineTo(b[0] + ox * 18, b[1] + oy * 18); g.strokeStyle = BRASSD; g.lineWidth = 28; g.stroke();
+        g.beginPath(); g.moveTo(a[0] - ox * 13, a[1] - oy * 13); g.lineTo(b[0] - ox * 17, b[1] - oy * 17); g.strokeStyle = BRASSL; g.lineWidth = 12; g.stroke();
+        for (const p of [0.3, 0.7]) { const x = lerp(a[0], b[0], p), y = lerp(a[1], b[1], p); g.save(); g.translate(x, y); g.rotate(Math.atan2(b[1] - a[1], b[0] - a[0])); rr(g, -20, -50, 40, 100, 12); fs(g, GOLDD, 7); g.restore(); }   // collar bands
       }
-      for (const j of [J1, J2, J3]) { circ(g, j[0], j[1], 44); fs(g, GOLD, 7); circ(g, j[0], j[1], 16); fs(g, GOLDD, 4); }
-      // the shade: a deep teal cone tipped toward the track, its gold rim, the bulb a flat warm disc
-      g.save(); g.translate(300, 330); g.rotate(-0.42);
-      g.beginPath(); g.moveTo(-60, -170); g.lineTo(60, -170); g.lineTo(250, 150); g.lineTo(-250, 150); g.closePath(); fs(g, TEAL, 9);
+      for (const j of [J1, J2, J3]) { circ(g, j[0], j[1], 70); fs(g, GOLD, 8); circ(g, j[0] - 14, j[1] - 14, 24); g.fillStyle = GOLDL; g.fill(); circ(g, j[0], j[1], 22); fs(g, GOLDD, 6); circ(g, j[0], j[1], 9); g.fillStyle = BLUE; g.fill(); }
+      // the shade: a big deep teal cone tipped toward the track, a cream rim band, the bulb a flat warm disc
+      g.save(); g.translate(318, 370); g.rotate(-0.42); g.scale(1.24, 1.24);
+      const cone = () => { g.beginPath(); g.moveTo(-60, -170); g.lineTo(60, -170); g.lineTo(250, 150); g.lineTo(-250, 150); g.closePath(); };
+      cone(); fs(g, TEAL, 0);
+      g.save(); cone(); g.clip();
       g.fillStyle = TEALD; g.beginPath(); g.moveTo(20, -170); g.lineTo(60, -170); g.lineTo(250, 150); g.lineTo(130, 150); g.closePath(); g.fill();
       g.fillStyle = TEALL; g.beginPath(); g.moveTo(-50, -160); g.lineTo(-20, -160); g.lineTo(-150, 140); g.lineTo(-200, 140); g.closePath(); g.fill();
-      g.beginPath(); g.moveTo(-60, -170); g.lineTo(60, -170); g.lineTo(250, 150); g.lineTo(-250, 150); g.closePath(); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
-      ell(g, 0, 150, 252, 46); fs(g, GOLD, 8); ell(g, 0, 156, 210, 30); fs(g, "#fff3c8", 5); circ(g, 0, 170, 54); fs(g, GOLDH, 5);
-      rr(g, -50, -210, 100, 50, 18); fs(g, BRASS, 7);
+      g.fillStyle = CREAM; g.fillRect(-260, 64, 520, 34);
+      g.beginPath(); g.moveTo(-260, 64); g.lineTo(260, 64); g.moveTo(-260, 98); g.lineTo(260, 98); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      g.restore();
+      cone(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      ell(g, 0, 150, 252, 46); fs(g, CREAM, 8); ell(g, 0, 156, 214, 32); fs(g, GOLDL, 5); circ(g, 0, 170, 56); fs(g, GOLDH, 5);
+      rr(g, -54, -214, 108, 54, 20); fs(g, BRASS, 7); rr(g, -40, -232, 80, 24, 10); fs(g, GOLDD, 6);
       g.restore();
     }, 1);
   }
   function caddy(v) {   // the screwdriver caddy: a round brass cup of colour-capped screwdrivers and a pair of tweezers (700 x 900)
     return bake(700, 900, (g) => {
       shadow(g, 350, 888, 250, 12);
-      const tools = v ? [[250, 120, 0.1, 2], [330, 60, -0.03, 4], [400, 150, 0.08, 1], [470, 220, -0.12, 3]] : [[220, 160, -0.16, 0], [300, 70, -0.04, 1], [380, 110, 0.05, 2], [450, 40, 0.1, 3], [520, 190, 0.2, 4]];
-      // the tweezers, leaning behind
-      g.save(); g.translate(v ? 470 : 260, 720); g.rotate(v ? 0.22 : -0.26);
-      for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0, 0); g.lineTo(s * 14, -260); g.lineTo(s * 4, -620); g.lineTo(s * 26, -620); g.lineTo(s * 40, -260); g.lineTo(s * 26, 0); g.closePath(); fs(g, STEEL, 6); g.fillStyle = STEELD; g.fillRect(s > 0 ? 28 : -36, -250, 8, 220); }
+      const tools = v ? [[214, 150, -0.15, 2], [292, 66, -0.05, 4], [366, 126, 0.03, 1]] : [[220, 160, -0.16, 0], [300, 70, -0.04, 1], [380, 110, 0.05, 2], [450, 40, 0.1, 3], [520, 190, 0.2, 4]];
+      // the tweezers, leaning behind: two broad steel legs joined at a rounded head, a ridged grip on each
+      g.save(); g.translate(v ? 430 : 260, 720); g.rotate(v ? 0.04 : -0.26);
+      for (const s of [-1, 1]) {
+        g.beginPath(); g.moveTo(s * 6, -600); g.lineTo(s * 44, -600); g.lineTo(s * 62, -300); g.lineTo(s * 36, 0); g.lineTo(s * 12, 0); g.lineTo(s * 24, -300); g.closePath(); fs(g, STEEL, 7);
+        g.fillStyle = s > 0 ? STEELD : STEELL; g.beginPath(); g.moveTo(s * 30, -590); g.lineTo(s * 42, -590); g.lineTo(s * 58, -300); g.lineTo(s * 46, -300); g.closePath(); g.fill();
+        for (let k = 0; k < 5; k++) { g.save(); g.translate(s * 42, -440 + k * 26); g.rotate(-s * 0.06); rr(g, -18, -5, 36, 10, 4); g.fillStyle = STEELD; g.fill(); g.restore(); }
+      }
+      rr(g, -50, -650, 100, 64, 28); fs(g, STEEL, 7); rr(g, -34, -638, 30, 14, 6); g.fillStyle = STEELL; g.fill();
       g.restore();
+      if (v) {   // a little cleaning brush, bristles up: a wooden handle with a red band, a brass ferrule, a cream tuft
+        g.save(); g.translate(500, 720); g.rotate(0.14);
+        rr(g, -24, -440, 48, 440, 18); fs(g, WOOD, 7); g.fillStyle = WOODD; g.fillRect(6, -430, 14, 420);
+        rr(g, -24, -300, 48, 34, 6); fs(g, RUBY, 5);
+        rr(g, -34, -520, 68, 90, 12); fs(g, BRASS, 7); g.fillStyle = BRASSD; g.fillRect(-30, -470, 60, 12);
+        g.beginPath(); g.moveTo(-32, -516); g.lineTo(-62, -650); g.quadraticCurveTo(0, -682, 62, -650); g.lineTo(32, -516); g.closePath(); fs(g, "#f1d9a6", 7);
+        g.strokeStyle = "#d9bb80"; g.lineWidth = 8; for (const x of [-26, 0, 26]) { g.beginPath(); g.moveTo(x * 0.6, -528); g.lineTo(x * 1.3, -640); g.stroke(); }
+        g.restore();
+      }
       for (const [x, top, a, ci] of tools) {   // each screwdriver: a steel blade, a knurled body, a swivel cap in its colour
         g.save(); g.translate(x, 720); g.rotate(a);
         rr(g, -9, -(720 - top) + 300, 18, 420, 6); fs(g, STEELL, 5);
@@ -406,8 +471,12 @@ window.TICKTOCK = (() => {
       for (const [a, b] of [[[150, 500], [110, 330]], [[110, 330], [250, 220]]]) { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.strokeStyle = O; g.lineWidth = 22; g.stroke(); g.strokeStyle = BRASS; g.lineWidth = 12; g.stroke(); }
       for (const [x, y] of [[150, 500], [110, 330]]) { circ(g, x, y, 20); fs(g, GOLD, 6); }
       circ(g, 270, 190, 140); fs(g, GOLD, 9); circ(g, 270, 190, 112); fs(g, "#dcf0f5", 6);
-      g.beginPath(); g.arc(270, 190, 86, Math.PI * 1.05, Math.PI * 1.5); g.strokeStyle = CREAM; g.lineWidth = 16; g.stroke();
-      g.beginPath(); g.arc(270, 190, 86, Math.PI * 0.1, Math.PI * 0.3); g.strokeStyle = CREAM; g.lineWidth = 9; g.stroke();
+      // through the glass: a wheel's teeth, seen big (no shine streaks: flat glass, a pale blue ring at its edge)
+      g.save(); circ(g, 270, 190, 109); g.clip();
+      gearPath(g, 330, 262, 120, 14, 26); fs(g, "#efd690", 6); circ(g, 330, 262, 40); fs(g, "#e2c47c", 5); circ(g, 330, 262, 16); g.fillStyle = "#e9a4ae"; g.fill();
+      circ(g, 270, 190, 109); g.strokeStyle = "#bfdde6"; g.lineWidth = 14; g.stroke();
+      g.restore(); circ(g, 270, 190, 112); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      g.beginPath(); g.arc(270, 190, 126, Math.PI * 1.1, Math.PI * 1.45); g.strokeStyle = GOLDL; g.lineWidth = 12; g.stroke();
       rr(g, 236, 316, 40, 34, 10); fs(g, GOLDD, 5);
     }, 2);
   }
@@ -765,28 +834,36 @@ window.TICKTOCK = (() => {
     face(c, x, Y(10.4), 2.6 * u, GOLDL, GOLDD);
     CL.mid.push({ x, y: Y(10.4), r: 2.6 * u });
   }
-  function toolRack(c, x0, x1, y, u) {   // a brass rail under the shelf, each tool on its hook
-    for (const x of [x0 + 1.4 * u, x1 - 1.4 * u]) { rr(c, x - 0.6 * u, y - 6 * u, 1.2 * u, 6.4 * u, 0.3 * u); fo(c, BRASSD, LW * 0.7); }
-    rr(c, x0, y - 0.6 * u, x1 - x0, 1.2 * u, 0.6 * u); fo(c, BRASS);
+  function toolRack(c, x0, x1, y, u) {   // a brass rail under the shelf, each tool on its hook: chunky handles, each with a cream or colour band
+    const L = LW;
+    for (const x of [x0 + 1.4 * u, x1 - 1.4 * u]) { rr(c, x - 0.8 * u, y - 6 * u, 1.6 * u, 6.6 * u, 0.4 * u); fo(c, BRASSD, L); }
+    rr(c, x0, y - 0.9 * u, x1 - x0, 1.8 * u, 0.9 * u); fo(c, BRASS, L);
     const n = 7, st = (x1 - x0 - 6 * u) / (n - 1);
     for (let k = 0; k < n; k++) {
-      const x = x0 + 3 * u + k * st, t = y + 0.6 * u;
-      c.beginPath(); c.arc(x, t + 0.6 * u, 0.7 * u, Math.PI * 1.1, Math.PI * 2.4); c.strokeStyle = GOLDDD; c.lineWidth = Math.max(1, 0.4 * u); c.stroke();
-      const top = t + 1.2 * u;
-      if (k === 0 || k === 3 || k === 6) {   // a screwdriver: a coloured handle, a steel shaft
+      const x = x0 + 3 * u + k * st, t = y + 0.9 * u;
+      c.beginPath(); c.arc(x, t + 0.7 * u, 0.8 * u, Math.PI * 1.1, Math.PI * 2.4); c.strokeStyle = O; c.lineWidth = Math.max(2, 0.75 * u); c.stroke(); c.strokeStyle = GOLDD; c.lineWidth = Math.max(1, 0.4 * u); c.stroke();
+      const top = t + 1.4 * u;
+      if (k === 0 || k === 3 || k === 6) {   // a screwdriver: a fat coloured handle with a cream band, a steel shaft
         const col = CAPS[k === 0 ? 0 : k === 3 ? 1 : 4];
-        rr(c, x - 0.35 * u, top + 4.6 * u, 0.7 * u, 5.4 * u, 0.2 * u); fo(c, STEELL, LW * 0.6);
-        rr(c, x - 1 * u, top, 2 * u, 5 * u, 0.7 * u); fo(c, col, LW * 0.7); c.fillStyle = "rgba(0,0,0,.14)"; c.fillRect(x + 0.35 * u, top + 0.4 * u, 0.5 * u, 4.2 * u);
-      } else if (k === 1) {   // tweezers
-        for (const s of [-1, 1]) { c.beginPath(); c.moveTo(x, top); c.lineTo(x + s * 0.9 * u, top + 8.6 * u); c.lineTo(x + s * 0.3 * u, top + 9 * u); c.closePath(); fo(c, STEEL, LW * 0.6); }
-      } else if (k === 2) {   // a file: a wooden handle, a steel blade with its teeth
-        rr(c, x - 0.8 * u, top, 1.6 * u, 3.6 * u, 0.6 * u); fo(c, WOODL, LW * 0.7);
-        c.beginPath(); c.moveTo(x - 0.7 * u, top + 3.6 * u); c.lineTo(x + 0.7 * u, top + 3.6 * u); c.lineTo(x + 0.25 * u, top + 10.4 * u); c.lineTo(x - 0.25 * u, top + 10.4 * u); c.closePath(); fo(c, STEELD, LW * 0.6);
-      } else if (k === 4) {   // a little brush
-        rr(c, x - 0.5 * u, top, 1 * u, 6 * u, 0.4 * u); fo(c, WOOD, LW * 0.6); rr(c, x - 0.8 * u, top + 5.6 * u, 1.6 * u, 1 * u, 0.2 * u); fo(c, BRASS, LW * 0.5);
-        c.beginPath(); c.moveTo(x - 0.8 * u, top + 6.6 * u); c.lineTo(x + 0.8 * u, top + 6.6 * u); c.lineTo(x + 1.3 * u, top + 9.4 * u); c.lineTo(x - 1.3 * u, top + 9.4 * u); c.closePath(); fo(c, "#f1d9a6", LW * 0.6);
+        rr(c, x - 0.55 * u, top + 5.4 * u, 1.1 * u, 5.4 * u, 0.3 * u); fo(c, STEELL, L);
+        rr(c, x - 1.5 * u, top, 3 * u, 5.8 * u, 1 * u); fo(c, col, L);
+        c.fillStyle = CREAM; c.fillRect(x - 1.5 * u + L / 2, top + 3.6 * u, 3 * u - L, 0.9 * u);
+        c.fillStyle = "rgba(0,0,0,.14)"; c.fillRect(x + 0.6 * u, top + 0.5 * u, 0.6 * u, 3 * u);
+      } else if (k === 1) {   // tweezers: two broad steel legs from a round head
+        for (const s of [-1, 1]) { c.beginPath(); c.moveTo(x + s * 0.2 * u, top + 0.6 * u); c.lineTo(x + s * 1.2 * u, top + 0.6 * u); c.lineTo(x + s * 1.5 * u, top + 6 * u); c.lineTo(x + s * 0.5 * u, top + 9.6 * u); c.lineTo(x + s * 0.2 * u, top + 9.4 * u); c.lineTo(x + s * 0.5 * u, top + 6 * u); c.closePath(); fo(c, STEEL, L); }
+        rr(c, x - 1.4 * u, top - 0.2 * u, 2.8 * u, 1.6 * u, 0.7 * u); fo(c, STEEL, L);
+        c.fillStyle = TEAL; c.fillRect(x - 1.4 * u, top + 3.2 * u, 0.9 * u, 1.4 * u); c.fillRect(x + 0.5 * u, top + 3.2 * u, 0.9 * u, 1.4 * u);
+      } else if (k === 2) {   // a file: a fat wooden handle with a red band, a steel blade
+        rr(c, x - 1.2 * u, top, 2.4 * u, 4.2 * u, 0.9 * u); fo(c, WOODL, L);
+        c.fillStyle = RUBY; c.fillRect(x - 1.2 * u + L / 2, top + 2.8 * u, 2.4 * u - L, 0.8 * u);
+        c.beginPath(); c.moveTo(x - 1 * u, top + 4.2 * u); c.lineTo(x + 1 * u, top + 4.2 * u); c.lineTo(x + 0.45 * u, top + 10.8 * u); c.lineTo(x - 0.45 * u, top + 10.8 * u); c.closePath(); fo(c, STEELD, L);
+      } else if (k === 4) {   // a little brush: a handle, a brass ferrule, a cream tuft
+        rr(c, x - 0.8 * u, top, 1.6 * u, 6 * u, 0.6 * u); fo(c, WOOD, L); c.fillStyle = TEAL; c.fillRect(x - 0.8 * u + L / 2, top + 1.2 * u, 1.6 * u - L, 0.8 * u);
+        rr(c, x - 1.1 * u, top + 5.6 * u, 2.2 * u, 1.3 * u, 0.3 * u); fo(c, BRASS, L);
+        c.beginPath(); c.moveTo(x - 1.1 * u, top + 6.9 * u); c.lineTo(x + 1.1 * u, top + 6.9 * u); c.lineTo(x + 1.8 * u, top + 10 * u); c.quadraticCurveTo(x, top + 10.8 * u, x - 1.8 * u, top + 10 * u); c.closePath(); fo(c, "#f1d9a6", L);
       } else {   // a little hammer, hung by its handle, the head at the bottom
-        rr(c, x - 0.45 * u, top, 0.9 * u, 7.6 * u, 0.4 * u); fo(c, WOOD, LW * 0.6); rr(c, x - 2 * u, top + 7.2 * u, 4 * u, 1.8 * u, 0.5 * u); fo(c, STEEL, LW * 0.7);
+        rr(c, x - 0.7 * u, top, 1.4 * u, 7.4 * u, 0.6 * u); fo(c, WOOD, L); c.fillStyle = CREAM; c.fillRect(x - 0.7 * u + L / 2, top + 1 * u, 1.4 * u - L, 0.8 * u);
+        rr(c, x - 2.6 * u, top + 7 * u, 5.2 * u, 2.4 * u, 0.6 * u); fo(c, STEEL, L); c.fillStyle = STEELD; c.fillRect(x + 1.2 * u, top + 7.4 * u, 1.2 * u, 1.6 * u);
       }
     }
   }
@@ -843,12 +920,17 @@ window.TICKTOCK = (() => {
       rr(c, x, bt - s * 0.16, w, s * 0.16, s * 0.05); fo(c, WOOD);
       return w;
     },
-    function loupe(c, x, bt, s) {   // a watchmaker's eye loupe lying on its side, its big lens towards you
-      c.beginPath(); c.moveTo(x + s * 0.12, bt - s * 0.42); c.lineTo(x + s * 0.5, bt - s * 0.6); c.lineTo(x + s * 0.5, bt - s * 0.02); c.lineTo(x + s * 0.12, bt - s * 0.14); c.closePath(); fo(c, SLATE);
-      c.fillStyle = SLATEL; c.fillRect(x + s * 0.24, bt - s * 0.47, s * 0.06, s * 0.4); c.fillRect(x + s * 0.36, bt - s * 0.53, s * 0.06, s * 0.48);
-      ell(c, x + s * 0.12, bt - s * 0.28, s * 0.06, s * 0.14); fo(c, SLATEL);
-      ell(c, x + s * 0.52, bt - s * 0.31, s * 0.13, s * 0.29); fo(c, GOLD); ell(c, x + s * 0.53, bt - s * 0.31, s * 0.085, s * 0.22); c.fillStyle = "#cfe9f0"; c.fill();
-      return s * 0.66;
+    function loupe(c, x, bt, s) {   // a jeweller's eye loupe on a little brass stand: a short black barrel seen three-quarter, its glass lens towards you
+      const w = s * 0.66, cy = bt - s * 0.5, R = w * 0.33, fx = x + w * 0.36, bx = x + w * 0.68;
+      rr(c, x + w * 0.1, bt - s * 0.1, w * 0.8, s * 0.1, s * 0.04); fo(c, WOOD);                  // the foot
+      rr(c, x + w * 0.5 - s * 0.04, cy + R * 0.6, s * 0.08, bt - s * 0.1 - cy - R * 0.6, 1); fo(c, BRASS, LW * 0.8);   // the post
+      ell(c, bx, cy, R * 0.5, R * 0.86); fo(c, "#2f2c36");                                        // the barrel's back end
+      c.beginPath(); c.moveTo(fx, cy - R); c.lineTo(bx, cy - R * 0.86); c.lineTo(bx, cy + R * 0.86); c.lineTo(fx, cy + R); c.closePath(); fo(c, "#46434f");   // its short side
+      c.fillStyle = "#2f2c36"; for (let k = 1; k < 4; k++) { const xx = lerp(fx, bx, k / 4); c.fillRect(xx - s * 0.012, cy - R * 0.9, s * 0.024, R * 1.8); }   // ridges round it
+      ell(c, fx, cy, R * 0.62, R); fo(c, "#46434f");                                                // the front ring
+      ell(c, fx, cy, R * 0.48, R * 0.8); fo(c, GOLD, LW * 0.8);                                    // a brass rim
+      ell(c, fx, cy, R * 0.36, R * 0.64); c.fillStyle = "#cfe9f0"; c.fill();                      // the glass
+      return w;
     },
     function drivers(c, x, bt, s, v) {
       const w = s * 0.96;
@@ -1126,14 +1208,16 @@ window.TICKTOCK = (() => {
     const L = TR.lid, R = 45 * 200, half = g.canvas.width / DPRn / 2;
     if (d1 < -R || d0 > R) return;
     const x1 = P.x + L.x * P.w, x2 = Q.x + L.x * Q.w, u1 = P.scale * half, u2 = Q.scale * half, y1 = P.y, y2 = Q.y;
-    const m = SPR.tt_lidart, im = A.pick(m, 2 * R * Math.max(u1, u2) * DPRn), iw = im.width, ih = im.height;
-    const cols = clamp(Math.ceil(Math.abs(x2 - x1) / 5), 1, 20);
+    const pw = R * Math.max(u1, u2) * DPRn, imL = A.pick(SPR.tt_lidart, pw), imR = A.pick(SPR.tt_lidart2, pw), ih = imL.height;
+    const pad = imL.width * 2 / 504, iw = imL.width * 500 / 504, fw = iw * 2;   // each quarter's drawn part, inside its clear margins
+    const cols = clamp(Math.ceil(Math.abs(x2 - x1) / 4), 1, 56);   // thin enough up close that its edges don't step
     for (let c = 0; c < cols; c++) {
       const ta = c / cols, tb = (c + 1) / cols, da = lerp(d0, d1, ta), db = lerp(d0, d1, tb);
       if (db < -R || da > R) continue;
       const us = lerp(u1, u2, (ta + tb) / 2), yb = lerp(y1, y2, (ta + tb) / 2), hp = R * 0.52 * us;   // the top half only, leaning back (so lower): it stands on its cut edge
-      const xa = lerp(x1, x2, ta), xb = lerp(x1, x2, tb), sx0 = clamp((da + R) / (2 * R), 0, 1) * iw, sw = Math.max(0.5, ((db - da) / (2 * R)) * iw);
-      g.drawImage(im, Math.min(iw - 0.5, sx0), 0, Math.max(0.5, Math.min(sw, iw - sx0)), ih / 2, Math.min(xa, xb), yb - hp, Math.abs(xb - xa) + 0.7, hp);
+      const xa = lerp(x1, x2, ta), xb = lerp(x1, x2, tb), fx = clamp((da + R) / (2 * R), 0, 1) * fw, sw = Math.max(0.5, ((db - da) / (2 * R)) * fw);
+      const right = fx + sw / 2 >= iw, sx0 = Math.min(iw - 0.5, right ? Math.max(0, fx - iw) : fx);   // which quarter this column comes from
+      g.drawImage(right ? imR : imL, pad + sx0, 0, Math.max(0.5, Math.min(sw, iw - sx0)), ih, Math.min(xa, xb), yb - hp, Math.abs(xb - xa) + 0.7, hp);
     }
   }
 
@@ -1217,7 +1301,7 @@ window.TICKTOCK = (() => {
   function bakeAll(SP, WORLD_W) {
     const M = A.mips;
     let n = 0; for (const k of HKEYS) { const H = HANDS[k]; H.k = n; SP["tt_h" + n] = M(handPlan(H, k, false)); SP["tt_hf" + n] = M(handPlan(H, k, true)); n++; }
-    SP.tt_lidart = M(lidArt()); SP.tt_hinge = M(hinge());
+    SP.tt_lidart = M(lidArt(0)); SP.tt_lidart2 = M(lidArt(1)); SP.tt_hinge = M(hinge());
     SP.tt_bow = M(bow()); SP.tt_crown = M(crown()); SP.tt_linkA = M(link(false)); SP.tt_linkB = M(link(true)); SP.tt_fob = M(fob()); SP.tt_chev = M(chev());
     for (let f = 0; f < 3; f++) { SP["tt_pen0_" + f] = M(window.SCENE.kit.pennant(RUBY, f)); SP["tt_pen1_" + f] = M(window.SCENE.kit.pennant(TEAL, f)); }
     for (let h = 0; h < 12; h++) { const q = numeral(h); SP["tt_num" + h] = M(q.c); WORLD_W["tt_num" + h] = q.ww; }
