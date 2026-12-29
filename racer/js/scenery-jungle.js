@@ -39,22 +39,84 @@ window.JUNGLE = (() => {
     for (let k = 0; k < n; k++) { const a = (ph || 0) + k / n * Math.PI * 2; g.arc(x + Math.cos(a) * rc, y + Math.sin(a) * rc, rb, a - Math.PI / 2 - 0.25, a + Math.PI / 2 + 0.25); }
     g.closePath();
   }
-  // a crown of leaf clumps, colour-blocked for depth: each clump (back to front, top to bottom) gets a dark underside, a
-  // mid body and a light top, all scalloped, then a few leafy flicks and bright bumps. pal: [dark, mid, light, bright]
-  function crown(g, blobs, pal, lw, flicks, lc) {
-    const bump = (r) => Math.max(7, Math.round(r / 11));
-    const list = blobs.slice().sort((a, b) => a[1] - b[1]);
-    if (lw) { for (const [x, y, r] of list) { scallop(g, x, y, r, bump(r), x * 0.013); g.strokeStyle = lc || O; g.lineWidth = lw; g.stroke(); } }
-    for (const [x, y, r] of list) {
-      scallop(g, x, y, r, bump(r), x * 0.013); g.fillStyle = pal[0]; g.fill();
-      scallop(g, x - r * 0.05, y - r * 0.13, r * 0.84, bump(r * 0.84), x * 0.017 + 0.6); g.fillStyle = pal[1]; g.fill();
-      scallop(g, x - r * 0.16, y - r * 0.36, r * 0.52, bump(r * 0.52), x * 0.021 + 1.3); g.fillStyle = pal[2]; g.fill();
-      if (flicks !== false && r > 26) {   // leafy flicks: little crescents in the dark green across the body
-        g.strokeStyle = pal[0]; g.lineWidth = Math.max(1.2, r * 0.035);
-        for (const [dx, dy] of [[0.32, 0.18], [-0.38, 0.3], [0.05, 0.46], [0.5, -0.12]]) { const cx = x + dx * r, cy = y + dy * r, q = r * 0.13; g.beginPath(); g.arc(cx, cy - q * 0.5, q, 0.25 * Math.PI, 0.75 * Math.PI); g.stroke(); }
-      }
-      if (pal[3]) for (const [dx, dy, q] of [[-0.3, -0.52, 0.1], [-0.05, -0.6, 0.07], [-0.48, -0.32, 0.06]]) { circ(g, x + dx * r, y + dy * r, r * q); g.fillStyle = pal[3]; g.fill(); }
+  // (prop audit 2026-12-28: "circle-blob foliage") a leafy clump: a ring of pointed leaf tips round (x, y), each tip a
+  // leaf's curved back and a pointed end, swirled a little the same way, so the edge reads as leaves, not bumps
+  function leafEdge(g, x, y, r, n, ph) {
+    n = Math.max(7, n | 0); const st = Math.PI * 2 / n, P = (a, q) => [x + Math.cos(a) * r * q, y + Math.sin(a) * r * q];
+    g.beginPath();
+    for (let k = 0; k < n; k++) {
+      const a = (ph || 0) + k * st, v = P(a - st / 2, 0.8), c1 = P(a - st * 0.18, 1.02), t = P(a + st * 0.16, 1.05), c2 = P(a + st * 0.34, 0.88), v2 = P(a + st / 2, 0.8);
+      if (k === 0) g.moveTo(v[0], v[1]);
+      g.quadraticCurveTo(c1[0], c1[1], t[0], t[1]); g.quadraticCurveTo(c2[0], c2[1], v2[0], v2[1]);
     }
+    g.closePath();
+  }
+  // a leaf inside a clump: a pointed oval drawn in the clump's own tones (inner detail: a darker edge and rib, no outline)
+  function leafIn(g, x, y, len, wid, ang, fill, rib, lw) {
+    g.save(); g.translate(x, y); g.rotate(ang);
+    g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(len * 0.25, -wid, len * 0.75, -wid * 0.9, len, 0); g.bezierCurveTo(len * 0.75, wid * 0.9, len * 0.25, wid, 0, 0); g.closePath();
+    if (fill) { g.fillStyle = fill; g.fill(); }
+    g.strokeStyle = rib; g.lineWidth = lw; g.stroke();
+    g.beginPath(); g.moveTo(len * 0.06, 0); g.quadraticCurveTo(len * 0.5, -wid * 0.1, len * 0.88, 0); g.stroke();
+    g.restore();
+  }
+  // a crown of leaf clumps, colour-blocked for depth: each clump (back to front, top to bottom) gets a dark underside, a
+  // mid body and a light top, all leaf-edged, then a few big overlapping leaves with ribs and bright leaf tips. pal: [dark, mid, light, bright]
+  function crown(g, blobs, pal, lw, flicks, lc) {
+    const tips = (r) => Math.max(7, Math.round(r / 15));
+    const list = blobs.slice().sort((a, b) => a[1] - b[1]);
+    g.lineJoin = "round"; g.lineCap = "round";
+    if (lw) { for (const [x, y, r] of list) { leafEdge(g, x, y, r, tips(r), x * 0.013); g.strokeStyle = lc || O; g.lineWidth = lw; g.stroke(); } }
+    for (const [x, y, r] of list) {
+      leafEdge(g, x, y, r, tips(r), x * 0.013); g.fillStyle = pal[0]; g.fill();
+      leafEdge(g, x - r * 0.05, y - r * 0.13, r * 0.84, tips(r * 0.84), x * 0.017 + 0.6); g.fillStyle = pal[1]; g.fill();
+      leafEdge(g, x - r * 0.16, y - r * 0.36, r * 0.52, tips(r * 0.52) - 1, x * 0.021 + 1.3); g.fillStyle = pal[2]; g.fill();
+      if (flicks !== false && r > 26) {   // big tropical leaves overlapping across the body: darker edges and midribs
+        const lw2 = Math.max(1.6, r * 0.04);
+        for (const [dx, dy, a] of [[-0.3, 0.14, 2.3], [0.28, 0.1, 0.75], [0.02, 0.28, 1.62]]) leafIn(g, x + dx * r, y + dy * r, r * 0.42, r * 0.15, a, pal[1], pal[0], lw2);
+        leafIn(g, x - r * 0.12, y - r * 0.34, r * 0.3, r * 0.1, -2.3, null, pal[1], lw2);
+      }
+      if (pal[3]) for (const [dx, dy, q, a] of [[-0.24, -0.5, 0.2, -2.1], [-0.02, -0.58, 0.15, -1.4], [-0.44, -0.3, 0.14, -2.7]]) leafIn(g, x + dx * r, y + dy * r, r * q, r * q * 0.34, a, pal[3], pal[2], Math.max(1, r * 0.015));
+    }
+  }
+  // a five-petal flower (props.js flower5): notched petals shaded by which way they face, a gold centre
+  function flower5(g, x, y, r, c, rot, lw) {
+    const lt = tint(c, 0.16), dk = tint(c, -0.12);
+    for (let i = 0; i < 5; i++) {
+      const a = (rot || 0) + i * Math.PI * 2 / 5, dot = Math.sin(a) * -0.6 + -Math.cos(a) * -0.8;
+      g.save(); g.translate(x, y); g.rotate(a);
+      g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-r * 0.62, -r * 0.2, -r * 0.72, -r * 0.98, -r * 0.22, -r); g.quadraticCurveTo(0, -r * 0.82, r * 0.22, -r); g.bezierCurveTo(r * 0.72, -r * 0.98, r * 0.62, -r * 0.2, 0, 0); g.closePath();
+      fs(g, dot > 0.45 ? lt : dot < -0.35 ? dk : c, lw);
+      g.restore();
+    }
+    circ(g, x, y, r * 0.36); fs(g, c === YEL ? "#f2a24a" : "#ffd86a", lw * 0.8);
+  }
+  // a little beetle sitting on something (top view, head up the slope by ang): a shell split down the middle, round nubs for legs
+  function beetle(g, x, y, s, ang, col) {
+    g.save(); g.translate(x, y); g.rotate(ang || 0); g.lineCap = "round";
+    for (const sd of [-1, 1]) for (const yy of [-4, 4, 11]) { g.beginPath(); g.moveTo(0, yy * s); g.lineTo(sd * 15 * s, (yy + 3) * s); g.strokeStyle = O; g.lineWidth = 3.2 * s; g.stroke(); }
+    for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(sd * 3 * s, -16 * s); g.quadraticCurveTo(sd * 6 * s, -23 * s, sd * 9 * s, -24 * s); g.strokeStyle = O; g.lineWidth = 2.4 * s; g.stroke(); }
+    ell(g, 0, -14 * s, 7 * s, 5.5 * s); fs(g, "#5b4b4f", 2.6 * s);
+    ell(g, 0, 3 * s, 11 * s, 14 * s); fs(g, col, 3 * s);
+    ell(g, -4.5 * s, -2 * s, 3 * s, 5.5 * s, 0.2); g.fillStyle = tint(col, 0.3); g.fill();
+    g.beginPath(); g.moveTo(0, -10 * s); g.lineTo(0, 16 * s); g.strokeStyle = tint(col, -0.35); g.lineWidth = 2.2 * s; g.stroke();
+    for (const [dx, dy] of [[-5, 6], [5, 3], [5, 10]]) { circ(g, dx * s, dy * s, 2 * s); g.fillStyle = tint(col, -0.3); g.fill(); }
+    g.restore();
+  }
+  // a little snail gliding along (facing right): a soft body, a spiral shell, eye stalks with round tips
+  function snail(g, x, y, s) {
+    g.lineCap = "round";
+    for (const dx of [16, 21]) { g.beginPath(); g.moveTo(x + 14 * s, y - 7 * s); g.lineTo(x + dx * s, y - 19 * s); g.strokeStyle = O; g.lineWidth = 2.6 * s; g.stroke(); circ(g, x + dx * s, y - 19 * s, 2.2 * s); g.fillStyle = O; g.fill(); }
+    g.beginPath(); g.moveTo(x - 18 * s, y); g.quadraticCurveTo(x - 4 * s, y - 4 * s, x + 10 * s, y - 6 * s); g.quadraticCurveTo(x + 20 * s, y - 10 * s, x + 20 * s, y - 3 * s); g.quadraticCurveTo(x + 20 * s, y, x + 12 * s, y); g.closePath(); fs(g, "#e6c49a", 2.6 * s);
+    circ(g, x - 2 * s, y - 11 * s, 10 * s); fs(g, "#e08a5e", 2.8 * s);
+    g.beginPath(); for (let k = 0; k <= 24; k++) { const a = k * 0.5, rr0 = 7.5 * s * (1 - k / 28); g.lineTo(x - 2 * s + Math.cos(a) * rr0, y - 11 * s + Math.sin(a) * rr0); } g.strokeStyle = "#b8643e"; g.lineWidth = 2 * s; g.stroke();
+  }
+  // a tuft of pointed grass blades from (x, y): n blades fanned out
+  function tuft(g, x, y, h, n, col) {
+    g.beginPath();
+    for (let k = 0; k < n; k++) { const a = -Math.PI / 2 + (k - (n - 1) / 2) * 0.32, bx = x + (k - (n - 1) / 2) * h * 0.14, hh = h * (k % 2 ? 0.75 : 1);
+      g.moveTo(bx - h * 0.13, y); g.quadraticCurveTo(bx + Math.cos(a) * hh * 0.35 - h * 0.12, y + Math.sin(a) * hh * 0.5, bx + Math.cos(a) * hh, y + Math.sin(a) * hh); g.quadraticCurveTo(bx + Math.cos(a) * hh * 0.35 + h * 0.13, y + Math.sin(a) * hh * 0.5, bx + h * 0.13, y); }
+    g.lineJoin = "round"; g.strokeStyle = O; g.lineWidth = Math.max(2.5, h * 0.07); g.stroke(); g.fillStyle = col || LEAF; g.fill();
   }
   const palOf = (mid, k) => [tint(mid, -0.2 * (k || 1)), mid, tint(mid, 0.24 * (k || 1)), tint(mid, 0.45 * (k || 1))];
   // a bark-textured trunk, filled into the current path: grooves, a shaded side, a lit edge, knots and moss
@@ -86,10 +148,22 @@ window.JUNGLE = (() => {
     g.bezierCurveTo(len * 0.25, -wid, len * 0.75, -wid * 0.9, len, 0);
     g.bezierCurveTo(len * 0.75, wid * 0.9, len * 0.25, wid, 0, 0); g.closePath();
     fs(g, fill, Math.max(3, wid * 0.12));
-    g.beginPath(); g.moveTo(len * 0.05, 0); g.quadraticCurveTo(len * 0.5, -wid * 0.08, len * 0.92, 0); g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = Math.max(2, wid * 0.07); g.stroke();
-    if (k) { g.fillStyle = "rgba(0,0,0,0)"; g.globalCompositeOperation = "destination-out";
-      for (const p of [0.3, 0.5, 0.7]) for (const sd of [-1, 1]) { ell(g, len * p, sd * wid * 0.62, len * 0.05, wid * 0.16, sd * 0.5); g.fillStyle = "#000"; g.fill(); }
-      g.globalCompositeOperation = "source-over"; }
+    // (prop audit) two flat tones: the upper half a little lighter; the midrib and splits in a darker green
+    g.beginPath(); g.moveTo(len * 0.05, -wid * 0.04); g.bezierCurveTo(len * 0.26, -wid * 0.86, len * 0.74, -wid * 0.78, len * 0.95, -wid * 0.02); g.quadraticCurveTo(len * 0.5, -wid * 0.12, len * 0.05, -wid * 0.04); g.fillStyle = tint(fill, 0.16); g.fill();
+    const dk = tint(fill, -0.3);
+    if (k) {   // monstera splits: slim dark wedges cut in from the edge towards the rib
+      g.save(); g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(len * 0.25, -wid, len * 0.75, -wid * 0.9, len, 0); g.bezierCurveTo(len * 0.75, wid * 0.9, len * 0.25, wid, 0, 0); g.closePath(); g.clip();
+      g.fillStyle = tint(fill, -0.42); g.strokeStyle = O; g.lineWidth = Math.max(2, wid * 0.07);
+      for (const p of [0.3, 0.48, 0.66]) for (const sd of [-1, 1]) { const e = wid * 0.95;
+        g.beginPath(); g.moveTo(len * (p - 0.045), sd * e); g.lineTo(len * (p - 0.09), sd * wid * 0.26); g.lineTo(len * (p + 0.05), sd * e); g.closePath(); g.fill(); g.stroke(); }
+      g.restore();
+      g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(len * 0.25, -wid, len * 0.75, -wid * 0.9, len, 0); g.bezierCurveTo(len * 0.75, wid * 0.9, len * 0.25, wid, 0, 0); g.closePath(); fs(g, null, Math.max(3, wid * 0.12));
+    }
+    g.beginPath(); g.moveTo(len * 0.05, 0); g.quadraticCurveTo(len * 0.5, -wid * 0.08, len * 0.92, 0); g.strokeStyle = dk; g.lineWidth = Math.max(2, wid * 0.08); g.stroke();
+    if (wid > 14 && !k) {   // side veins (on split leaves the splits stand in for them)
+      g.lineWidth = Math.max(1.5, wid * 0.05);
+      for (const p of [0.3, 0.5, 0.7]) for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(len * (p - 0.08), 0); g.quadraticCurveTo(len * (p + 0.02), sd * wid * 0.3, len * (p + 0.1), sd * wid * 0.5); g.stroke(); }
+    }
     g.restore();
   }
   function stem(g, x0, y0, x1, y1, bend, col) {
@@ -120,57 +194,111 @@ window.JUNGLE = (() => {
       }
     });
   }
-  function fern() {
-    return bake(280, 190, (g) => {
+  function fern() {   // (prop audit) a sword fern: fronds of broad alternating leaflets in two greens, one outline round
+    return bake(280, 190, (g) => {   // the whole frond (none on the inner leaflets), a darker rib, and a fiddlehead uncurling
       shadow(g, 140, 184, 120, 6);
-      for (const [a, l] of [[-2.7, 130], [-2.2, 150], [-1.57, 140], [-0.95, 150], [-0.45, 130]]) {
-        const x1 = 140 + Math.cos(a) * l, y1 = 182 + Math.sin(a) * l * 0.95;
-        g.beginPath(); g.moveTo(140, 182); g.quadraticCurveTo((140 + x1) / 2, (182 + y1) / 2 - 30, x1, y1); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = LEAF; g.lineWidth = 4; g.stroke();
-        for (let k = 1; k < 7; k++) { const p = k / 7, x = lerp(140, x1, p), y = lerp(182, y1, p) - Math.sin(p * Math.PI) * 18, r = 15 * (1 - p * 0.6);
-          for (const sd of [-1, 1]) { ell(g, x + sd * r * 0.7, y - r * 0.3, r, r * 0.45, a + sd * 1.2); fs(g, k % 2 ? LEAFL : LEAF, 3); } }
-      }
+      g.lineJoin = "round"; g.lineCap = "round";
+      const frond = (a, l) => { const x2 = 140 + Math.cos(a) * l, y2 = 182 + Math.sin(a) * l * 0.95, x1 = (140 + x2) / 2, y1 = (182 + y2) / 2 - 30, out = [];
+        const bz = (t) => [(1 - t) * (1 - t) * 140 + 2 * (1 - t) * t * x1 + t * t * x2, (1 - t) * (1 - t) * 182 + 2 * (1 - t) * t * y1 + t * t * y2];
+        const tn = (t) => Math.atan2(2 * (1 - t) * (y1 - 182) + 2 * t * (y2 - y1), 2 * (1 - t) * (x1 - 140) + 2 * t * (x2 - x1));
+        for (let i = 0; i < 9; i++) { const t = (i + 1.3) / 10, p = bz(t), L = 30 * (t > 0.5 ? 1 - (t - 0.5) * 1.1 : 0.85 + t * 0.3), sd = i % 2 ? 1 : -1; out.push([p[0], p[1], L, L * 0.32, tn(t) + sd * 0.95, sd]); }
+        const e = bz(1); out.push([e[0], e[1], 16, 5, tn(1), 0]);
+        return { rib: [x1, y1, x2, y2], ls: out }; };
+      const lf = (x, y, len, wid, ang) => { g.save(); g.translate(x, y); g.rotate(ang); g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(len * 0.25, -wid, len * 0.75, -wid * 0.9, len, 0); g.bezierCurveTo(len * 0.75, wid * 0.9, len * 0.25, wid, 0, 0); g.closePath(); g.restore(); };
+      const group = (list, cols) => {
+        const fr = list.map(([a, l]) => frond(a, l));
+        for (const f of fr) { g.beginPath(); g.moveTo(140, 182); g.quadraticCurveTo(f.rib[0], f.rib[1], f.rib[2], f.rib[3]); g.strokeStyle = O; g.lineWidth = 11; g.stroke();
+          for (const [x, y, L, w, a] of f.ls) { lf(x, y, L, w, a); g.lineWidth = 7; g.stroke(); } }
+        for (const f of fr) { g.beginPath(); g.moveTo(140, 182); g.quadraticCurveTo(f.rib[0], f.rib[1], f.rib[2], f.rib[3]); g.strokeStyle = cols[0]; g.lineWidth = 4.5; g.stroke();
+          for (const [x, y, L, w, a, sd] of f.ls) { lf(x, y, L, w, a); g.fillStyle = sd > 0 ? cols[1] : cols[2]; g.fill(); } }
+        for (const f of fr) { g.beginPath(); g.moveTo(140, 182); g.quadraticCurveTo(f.rib[0], f.rib[1], f.rib[2], f.rib[3]); g.strokeStyle = cols[0]; g.lineWidth = 4; g.stroke(); }
+      };
+      group([[-2.35, 125], [-0.8, 125]], ["#2f7a44", "#3f9a52", "#4aa65a"]);
+      group([[-2.75, 105], [-1.95, 140], [-1.25, 140], [-0.4, 105]], ["#3a8a4a", LEAF, LEAFL]);
+      // a fiddlehead, just uncurling in the middle
+      g.beginPath(); g.moveTo(146, 182); g.quadraticCurveTo(138, 140, 152, 118);
+      for (let k = 0; k <= 26; k++) { const a = Math.PI + k * 0.36, r = 13 * (1 - k / 32); g.lineTo(160 + Math.cos(a) * r, 112 + Math.sin(a) * r); }
+      g.strokeStyle = O; g.lineWidth = 11; g.stroke(); g.strokeStyle = LEAFY; g.lineWidth = 5.5; g.stroke();
     });
   }
-  function mushrooms(v) {   // 0: red caps with cream spots, 1: a tall orange pair
+  function mushrooms(v) {   // 0: red caps with cream spots, 1: a tall orange pair; (prop audit) gills, skirt rings, grass tufts
     return bake(240, 200, (g) => {
       shadow(g, 120, 194, 100, 6);
       const list = v ? [[90, 70, 34, "#ff9a4d"], [160, 110, 26, "#ffb86b"]] : [[80, 100, 36, RED], [150, 80, 46, RED], [200, 130, 22, CORAL]];
       for (const [x, h, r, c] of list) {
-        rr(g, x - r * 0.32, 194 - h, r * 0.64, h, r * 0.3); fs(g, CREAM, 5);
-        g.beginPath(); g.moveTo(x - r * 1.2, 194 - h + 6); g.quadraticCurveTo(x - r * 1.1, 194 - h - r * 1.1, x, 194 - h - r * 1.05); g.quadraticCurveTo(x + r * 1.1, 194 - h - r * 1.1, x + r * 1.2, 194 - h + 6); g.closePath(); fs(g, c, 5);
-        for (const [dx, dy, rs] of [[-0.5, -0.5, 0.2], [0.3, -0.7, 0.16], [0.6, -0.2, 0.13]]) { circ(g, x + dx * r, 194 - h + dy * r, rs * r); g.fillStyle = CREAM; g.fill(); }
+        const top = 194 - h;
+        rr(g, x - r * 0.32, top, r * 0.64, h, r * 0.3); fs(g, CREAM, 5);
+        rr(g, x + r * 0.06, top + 8, r * 0.2, h - 14, r * 0.1); g.fillStyle = "#f0e0c8"; g.fill();
+        ell(g, x, top + r * 0.62, r * 0.46, r * 0.14); fs(g, "#fff3dc", 3.5);   // the skirt ring
+        g.beginPath(); g.moveTo(x - r * 1.15, top + 6); g.quadraticCurveTo(x, top + 6 + r * 0.5, x + r * 1.15, top + 6); g.closePath(); fs(g, "#f0d6b4", 4);   // the gills underneath
+        g.strokeStyle = "#c9a27a"; g.lineWidth = Math.max(2, r * 0.06);
+        for (let i = -3; i <= 3; i++) { if (!i) continue; const u = i / 3.4; g.beginPath(); g.moveTo(x + u * r * 0.45, top + 8); g.lineTo(x + u * r * 1.0, top + 6 + r * 0.22 * (1 - u * u)); g.stroke(); }
+        g.beginPath(); g.moveTo(x - r * 1.2, top + 6); g.quadraticCurveTo(x - r * 1.1, top - r * 1.1, x, top - r * 1.05); g.quadraticCurveTo(x + r * 1.1, top - r * 1.1, x + r * 1.2, top + 6); g.closePath(); fs(g, c, 5);
+        ell(g, x - r * 0.5, top - r * 0.5, r * 0.32, r * 0.15, -0.6); g.fillStyle = tint(c, 0.2); g.fill();
+        for (const [dx, dy, rs] of [[-0.45, -0.38, 0.2], [0.3, -0.7, 0.17], [0.65, -0.18, 0.14], [-0.05, -0.2, 0.11]]) { ell(g, x + dx * r, top + dy * r, rs * r, rs * r * 0.8); fs(g, CREAM, 2.5); }
       }
+      for (const [x, hh] of v ? [[58, 30], [128, 24], [196, 30]] : [[40, 28], [116, 22], [206, 20]]) tuft(g, x, 194, hh, 5, LEAF);
     });
   }
-  function glowMush() {   // teal mushrooms that glow (a soft halo baked in)
+  function glowMush() {   // (prop audit: no halo) teal mushrooms whose glow is flat pale spots, a pale disc of light on the ground, two fireflies
     return bake(240, 220, (g) => {
-      const gr = g.createRadialGradient(120, 120, 10, 120, 120, 120); gr.addColorStop(0, "rgba(168,255,240,.55)"); gr.addColorStop(1, "rgba(168,255,240,0)");
-      g.fillStyle = gr; g.fillRect(0, 0, 240, 220);
+      ell(g, 124, 212, 106, 9); g.fillStyle = "#c4f2e4"; g.fill();
       for (const [x, h, r] of [[80, 70, 30], [140, 100, 38], [190, 50, 20]]) {
-        rr(g, x - r * 0.3, 214 - h, r * 0.6, h, r * 0.3); fs(g, "#e8fff8", 5);
-        g.beginPath(); g.moveTo(x - r * 1.15, 214 - h + 4); g.quadraticCurveTo(x, 214 - h - r * 1.5, x + r * 1.15, 214 - h + 4); g.closePath(); fs(g, TEALL, 5);
-        g.beginPath(); g.moveTo(x - r * 0.7, 214 - h - 2); g.quadraticCurveTo(x, 214 - h - r * 0.9, x + r * 0.4, 214 - h - r * 0.55); g.strokeStyle = GLOW; g.lineWidth = 5; g.stroke();
+        const top = 214 - h;
+        rr(g, x - r * 0.3, top, r * 0.6, h, r * 0.3); fs(g, "#dff6ee", 5);
+        rr(g, x + r * 0.04, top + 8, r * 0.18, h - 14, r * 0.09); g.fillStyle = "#c2e8dc"; g.fill();
+        g.beginPath(); g.moveTo(x - r * 1.1, top + 4); g.quadraticCurveTo(x, top + 4 + r * 0.46, x + r * 1.1, top + 4); g.closePath(); fs(g, "#4fb8a4", 4);
+        g.strokeStyle = "#2f9482"; g.lineWidth = Math.max(2, r * 0.06);
+        for (let i = -3; i <= 3; i++) { if (!i) continue; const u = i / 3.4; g.beginPath(); g.moveTo(x + u * r * 0.4, top + 6); g.lineTo(x + u * r * 0.95, top + 4 + r * 0.2 * (1 - u * u)); g.stroke(); }
+        g.beginPath(); g.moveTo(x - r * 1.15, top + 4); g.quadraticCurveTo(x, top - r * 1.5, x + r * 1.15, top + 4); g.closePath(); fs(g, TEALL, 5);
+        g.beginPath(); g.moveTo(x - r * 0.95, top + 2); g.quadraticCurveTo(x - r * 0.7, top - r * 0.55, x - r * 0.1, top - r * 0.66); g.quadraticCurveTo(x - r * 0.5, top - r * 0.2, x - r * 0.95, top + 2); g.closePath(); g.fillStyle = "#b4f4e8"; g.fill();
+        for (const [dx, dy, q] of [[-0.35, -0.3, 0.17], [0.25, -0.5, 0.15], [0.62, -0.1, 0.11], [0.05, -0.08, 0.09]]) { ell(g, x + dx * r, top + dy * r, q * r, q * r * 0.8); fs(g, GLOW, 2.5); }
+      }
+      for (const [x, y, a] of [[40, 66, -0.4], [212, 104, 0.5]]) {   // fireflies (beetles): a flat pale disc of light, a glowing tail
+        circ(g, x + 4, y + 6, 15); g.fillStyle = "#f2fbc8"; g.fill();
+        g.save(); g.translate(x, y); g.rotate(a);
+        for (const sd of [-1, 1]) { ell(g, sd * 6, -2, 6, 3.5, sd * 0.5); fs(g, "#f4f0e4", 2); }
+        ell(g, 0, 7, 5, 6); fs(g, "#e8f070", 2.5); ell(g, 0, -2, 4.5, 6); fs(g, "#5b4b4f", 2.5);
+        g.restore();
       }
     });
   }
-  function glowFlower() {   // tall glowing flowers: pink and yellow bulbs on curly stems
+  function glowFlower() {   // (prop audit: no glow) tall flowers on sturdy stems: five-petal heads with gold centres, leaves, a bud
     return bake(220, 260, (g) => {
-      for (const [x, h, c] of [[60, 160, PINK], [120, 210, YEL], [175, 140, LILAC]]) {
-        const gr = g.createRadialGradient(x, 256 - h, 4, x, 256 - h, 50); gr.addColorStop(0, "rgba(255,250,220,.7)"); gr.addColorStop(1, "rgba(255,250,220,0)"); g.fillStyle = gr; g.fillRect(x - 50, 206 - h, 100, 100);
-        g.beginPath(); g.moveTo(x, 256); g.bezierCurveTo(x - 20, 256 - h * 0.4, x + 20, 256 - h * 0.7, x, 256 - h); g.strokeStyle = O; g.lineWidth = 8; g.stroke(); g.strokeStyle = LEAFD; g.lineWidth = 4; g.stroke();
-        leafShape(g, x, 256 - h * 0.35, 40, 12, -0.6, LEAF, 0);
-        for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; ell(g, x + Math.cos(a) * 15, 256 - h + Math.sin(a) * 15, 13, 9, a); fs(g, c, 3.5); }
-        circ(g, x, 256 - h, 9); fs(g, CREAM, 3);
+      shadow(g, 112, 254, 92, 5);
+      for (const [x, h, c, b] of [[60, 160, PINK, 0], [120, 210, YEL, 1], [175, 140, LILAC, 0]]) {
+        g.beginPath(); g.moveTo(x, 256); g.bezierCurveTo(x - 18, 256 - h * 0.4, x + 18, 256 - h * 0.7, x, 256 - h); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = LEAFD; g.lineWidth = 6; g.stroke();
+        leafShape(g, x - 2, 256 - h * 0.3, 46, 15, -0.55, LEAF, 0); leafShape(g, x + 2, 256 - h * 0.55, 40, 13, -2.6, LEAFL, 0);
+        if (b) { g.beginPath(); g.moveTo(x + 4, 256 - h * 0.72); g.quadraticCurveTo(x + 24, 256 - h * 0.78, x + 30, 256 - h * 0.9); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = LEAFD; g.lineWidth = 4; g.stroke();
+          g.save(); g.translate(x + 30, 256 - h * 0.9); g.rotate(0.4); g.beginPath(); g.moveTo(0, 2); g.bezierCurveTo(-10, -2, -10, -16, 0, -24); g.bezierCurveTo(10, -16, 10, -2, 0, 2); g.closePath(); fs(g, PINK, 3.5);
+          g.beginPath(); g.moveTo(0, 3); g.quadraticCurveTo(-9, 0, -8, -10); g.quadraticCurveTo(-3, -4, 0, 3); g.quadraticCurveTo(3, -4, 8, -10); g.quadraticCurveTo(9, 0, 0, 3); g.closePath(); fs(g, LEAF, 2.5); g.restore(); }
+        flower5(g, x, 256 - h, 24, c, x * 0.01, 3.5);
       }
+      tuft(g, 92, 256, 34, 5, LEAF); tuft(g, 150, 256, 28, 4, LEAFD);
     });
   }
-  function rootArt() {   // a big arching root poking out of the ground
+  function rootArt() {   // a big arching root poking out of the ground: (prop audit) bark ridges, rootlets, moss, mushrooms, a snail
     return bake(460, 200, (g) => {
       shadow(g, 230, 194, 210, 7);
-      g.beginPath(); g.moveTo(10, 196); g.bezierCurveTo(60, 40, 220, 30, 300, 110); g.bezierCurveTo(350, 160, 410, 150, 450, 196); g.lineTo(400, 196);
-      g.bezierCurveTo(370, 180, 330, 190, 290, 150); g.bezierCurveTo(220, 80, 110, 90, 80, 196); g.closePath(); fs(g, BARK, 7);
+      const body = () => { g.beginPath(); g.moveTo(10, 196); g.bezierCurveTo(60, 40, 220, 30, 300, 110); g.bezierCurveTo(350, 160, 410, 150, 450, 196); g.lineTo(400, 196);
+        g.bezierCurveTo(370, 180, 330, 190, 290, 150); g.bezierCurveTo(220, 80, 110, 90, 80, 196); g.closePath(); };
+      g.lineCap = "round";
+      for (const [x0, x1] of [[34, 48], [66, 74], [416, 404], [438, 452]]) { g.beginPath(); g.moveTo((x0 + x1) / 2 + (x0 - x1) * 0.2, 186); g.quadraticCurveTo(x0, 192, x1, 199); g.strokeStyle = O; g.lineWidth = 8; g.stroke(); g.strokeStyle = BARKD; g.lineWidth = 3.5; g.stroke(); }   // rootlets
+      body(); fs(g, BARK, 0);
+      g.save(); body(); g.clip();
+      for (const [dx, dy, c, w] of [[10, 22, BARKD, 5], [16, 36, BARKD, 4], [-6, 48, "rgba(70,36,16,.25)", 26]]) { g.beginPath(); g.moveTo(10 + dx, 196 + dy); g.bezierCurveTo(60 + dx, 40 + dy, 220 + dx, 30 + dy, 300 + dx, 110 + dy); g.bezierCurveTo(350 + dx, 160 + dy, 410 + dx, 150 + dy, 450 + dx, 196 + dy); g.strokeStyle = c; g.lineWidth = w; g.stroke(); }
+      for (const [x, y, a] of [[120, 88, 0.2], [250, 92, 0.7], [370, 160, 0.6]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 22, y + Math.sin(a) * 22); g.strokeStyle = BARKD; g.lineWidth = 4; g.stroke(); }
+      g.restore();
+      body(); fs(g, null, 7);
       g.beginPath(); g.moveTo(40, 170); g.bezierCurveTo(80, 70, 200, 60, 260, 100); g.strokeStyle = BARKL; g.lineWidth = 6; g.stroke();
-      ell(g, 170, 66, 50, 14, -0.1); fs(g, MOSS, 4);
+      mossCap(g, 150, 62, 120, 24); mossCap(g, 330, 132, 56, 16);
+      for (const [x, h, r, c] of [[316, 26, 13, RED], [338, 18, 10, CORAL], [356, 13, 7, RED]]) {
+        rr(g, x - r * 0.32, 196 - h, r * 0.64, h, r * 0.3); fs(g, CREAM, 3);
+        g.beginPath(); g.moveTo(x - r * 1.2, 196 - h + 4); g.quadraticCurveTo(x, 196 - h - r * 1.4, x + r * 1.2, 196 - h + 4); g.closePath(); fs(g, c, 3.5);
+        circ(g, x - r * 0.35, 196 - h - r * 0.35, r * 0.24); g.fillStyle = CREAM; g.fill();
+      }
+      leafShape(g, 22, 196, 54, 16, -1.2, LEAF, 0); leafShape(g, 450, 196, 50, 15, -2.0, LEAFL, 0); tuft(g, 96, 196, 26, 4, LEAF);
+      snail(g, 236, 66, 1.1);
     });
   }
   // ---------- Mr. Picky round 2: a fuller forest-floor midground (low, so the great tree still towers up ahead) ----------
@@ -232,11 +360,17 @@ window.JUNGLE = (() => {
   function jlant() {   // a bamboo lantern post: a jointed pole, a crook, a paper lantern swinging gently (the glow is live)
     return padBake("jlant", 0, 20, 200, 520, (g) => {
       shadow(g, 70, 514, 46, 5);
-      rr(g, 58, 60, 24, 456, 8); fs(g, "#c8b46a", 5);
-      for (const y of [150, 260, 370, 470]) { rr(g, 54, y, 32, 10, 4); fs(g, "#a8944e", 3.5); }   // the bamboo's joints
-      g.beginPath(); g.moveTo(70, 66); g.quadraticCurveTo(80, 20, 130, 26); g.quadraticCurveTo(150, 30, 150, 50); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = "#c8b46a"; g.lineWidth = 6; g.stroke();
-      leafShape(g, 70, 200, 46, 13, -2.7, LEAF, 0); leafShape(g, 74, 330, 50, 14, -0.4, LEAFL, 0);
-      g.beginPath(); g.moveTo(70, 150); g.quadraticCurveTo(50, 260, 76, 380); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); g.strokeStyle = LEAFL; g.lineWidth = 3; g.stroke();   // a vine winding up it
+      // (prop audit) a thicker cane in two tones, ringed nodes with a lit lip, bamboo leaf sprays and a tuft at the crook
+      // (the paper lantern itself is drawn live on the crook's end, always, swinging: js special())
+      g.lineCap = "round"; g.lineJoin = "round";
+      g.beginPath(); g.moveTo(70, 70); g.quadraticCurveTo(78, 18, 130, 24); g.quadraticCurveTo(152, 28, 150, 50); g.strokeStyle = O; g.lineWidth = 18; g.stroke(); g.strokeStyle = "#c8b46a"; g.lineWidth = 10; g.stroke();
+      g.beginPath(); g.moveTo(68, 62); g.quadraticCurveTo(76, 22, 126, 28); g.strokeStyle = "#e2d48e"; g.lineWidth = 3.5; g.stroke();
+      rr(g, 54, 60, 32, 456, 10); fs(g, "#c8b46a", 5.5);
+      rr(g, 60, 66, 7, 444, 3.5); g.fillStyle = "#e2d48e"; g.fill(); rr(g, 74, 66, 7, 444, 3.5); g.fillStyle = "#ad9a54"; g.fill();
+      for (const y of [150, 260, 370, 470]) { rr(g, 49, y, 42, 13, 6); fs(g, "#a8944e", 4); rr(g, 53, y + 2, 34, 3.5, 2); g.fillStyle = "#e2d48e"; g.fill(); }   // the bamboo's nodes
+      g.beginPath(); g.moveTo(70, 150); g.quadraticCurveTo(46, 260, 76, 380); g.strokeStyle = O; g.lineWidth = 8; g.stroke(); g.strokeStyle = LEAFL; g.lineWidth = 4; g.stroke();   // a vine winding up it
+      for (const [x, y, sd] of [[88, 262, 1], [52, 372, -1], [88, 152, 1]]) for (const [a, l] of [[-0.5, 70], [-0.05, 62], [0.4, 50]]) leafShape(g, x, y, sd > 0 ? l : l * 0.6, 11, sd > 0 ? a : Math.PI - a, a > 0 ? LEAFD : LEAF, 0);
+      for (const [a, l] of [[-2.0, 52], [-2.5, 60], [-2.95, 46]]) leafShape(g, 66, 66, l, 10, a, a < -2.6 ? LEAFD : LEAF, 0);
     }, 1.5);
   }
   const JLANT = { x: 150, y: 50, n: 0 };   // where the lantern hangs (image px, in the padded picture: +20 down)
@@ -262,7 +396,9 @@ window.JUNGLE = (() => {
       // the crown: a fluffy colour-blocked cloud of leaf clumps
       const blobs = [[210, 150, 140], [100, 210, 96], [320, 210, 96], [150, 90, 96], [280, 90, 96], [210, 236, 104]];
       crown(g, blobs, v === 2 ? ["#2c8a80", TEAL, TEALL, "#c6f6ec"] : [LEAFD, LEAF, LEAFL, "#c8f0a8"], 8);
-      if (v === 0) for (const [x, y] of [[130, 180], [260, 120], [300, 230]]) { circ(g, x, y, 12); fs(g, PINK, 4); circ(g, x, y, 4); g.fillStyle = YEL; g.fill(); }   // flowers in the crown
+      if (v === 0) for (const [x, y] of [[130, 180], [260, 120], [300, 230]]) flower5(g, x, y, 17, PINK, x * 0.02, 3.5);   // flowers in the crown
+      if (v === 1) beetle(g, 210 - tw * 0.3, top + (tall - top) * 0.3, 1.5, -0.2, "#4fb7a3");   // a beetle climbing the trunk
+      if (v === 2) { flower5(g, 150, 150, 15, YEL, 0.3, 3.5); flower5(g, 300, 200, 14, YEL, 1, 3.5); }
     }, 1.9);   // (1.9x: padded, the tallest one stays under 2000 px)
   }
 
@@ -276,7 +412,7 @@ window.JUNGLE = (() => {
     rr(g, x - 10 * s, y - 26 * s, 20 * s, 8 * s, 3 * s); fs(g, WOODD, 3 * s);
     ell(g, x, y, 22 * s, 20 * s); fs(g, c, 5 * s);
     for (const dx of [-9, 0, 9]) { g.beginPath(); g.moveTo(x + dx * s, y - 18 * s); g.quadraticCurveTo(x + dx * 1.5 * s, y, x + dx * s, y + 18 * s); g.strokeStyle = "rgba(122,78,50,.45)"; g.lineWidth = 2.5 * s; g.stroke(); }
-    ell(g, x - 7 * s, y - 6 * s, 6 * s, 8 * s); g.fillStyle = "rgba(255,255,255,.55)"; g.fill();
+    ell(g, x - 8 * s, y - 5 * s, 5 * s, 9 * s, 0.25); g.fillStyle = tint(c, 0.3); g.fill();   // (prop audit: a flat lit panel, not a gloss)
     rr(g, x - 8 * s, y + 18 * s, 16 * s, 7 * s, 3 * s); fs(g, WOODD, 3 * s);
   }
   // one tall panel of the great trunk's bark (a row of them makes the wall round the spiral): deep grooves, a shaded side,
@@ -373,19 +509,45 @@ window.JUNGLE = (() => {
       // vines hanging
       for (let i = 0; i < 9; i++) { const x = 120 + i * 160 + (k * 50), y0 = 250 + (x / 1600) * 40, len = 120 + ((i * 53 + k * 30) % 130);
         g.beginPath(); g.moveTo(x, y0); g.quadraticCurveTo(x + 10, y0 + len * 0.6, x - 6, y0 + len); g.strokeStyle = O; g.lineWidth = 8; g.stroke(); g.strokeStyle = i % 2 ? LEAF : LEAFL; g.lineWidth = 4; g.stroke();
-        leafShape(g, x - 6, y0 + len, 30, 10, 1.8, LEAF, 0); if (i % 3 === 1) { circ(g, x - 6, y0 + len + 14, 10); fs(g, [PINK, YEL, LILAC][i % 3], 4); } }
+        leafShape(g, x - 6, y0 + len * 0.55, 30, 10, 0.5, LEAFL, 0); leafShape(g, x - 6, y0 + len, 30, 10, 1.8, LEAF, 0); if (i % 3 === 1) flower5(g, x - 6, y0 + len + 12, 13, [PINK, YEL, LILAC][(i + k) % 3], i, 3); }
       for (const [lx, ly] of GLOWS["tbranch" + k]) { g.beginPath(); g.moveTo(lx, 250); g.lineTo(lx, ly - 40); g.strokeStyle = O; g.lineWidth = 5; g.stroke(); lantern(g, lx, ly, 1.7, LAMPC[(lx / 100 | 0) % 4]); }
       // leaf clumps along it and a big one at its tip
       crown(g, [[300, 110, 100], [470, 150, 110], [640, 120, 100], [800, 200, 110], [960, 140, 120], [1130, 210, 110], [1260, 130, 110], [1440, 200, 130], [1380, 80, 100], [560, 250, 80], [1040, 290, 80]], [LEAFD, LEAF, LEAFL, "#c8f0a8"], 8);
       for (const [x, y, a] of [[300, 300, 1.2], [880, 330, 1.9], [1500, 280, 1.4]]) leafShape(g, x, y, 90, 26, a, LEAFD, 1);
+      for (const [x, y, c] of [[560, 120, PINK], [1060, 170, YEL], [1360, 100, PINK], [800, 160, LILAC]]) flower5(g, x + k * 40, y, 18, c, x * 0.01, 3.5);
+      beetle(g, 700 - k * 220, 214 + k * 34, 1.8, 1.5, k ? "#ef6a5e" : "#e8b84a");   // a beetle trundling along the branch
     }, 1);
   }
-  function shelf() {   // bracket fungi growing out of the trunk
-    return bake(260, 200, (g) => {
-      for (const [x, y, r, c] of [[100, 150, 80, "#ffcf7a"], [170, 90, 60, "#ffb86b"], [80, 60, 44, "#ffe0a0"]]) {
-        g.beginPath(); g.moveTo(x - r, y); g.quadraticCurveTo(x - r * 0.9, y - r * 0.6, x, y - r * 0.62); g.quadraticCurveTo(x + r * 0.9, y - r * 0.6, x + r, y); g.quadraticCurveTo(x, y + r * 0.2, x - r, y); g.closePath(); fs(g, c, 5);
-        g.beginPath(); g.moveTo(x - r * 0.7, y - r * 0.2); g.quadraticCurveTo(x, y - r * 0.4, x + r * 0.7, y - r * 0.2); g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = 4; g.stroke();
-      }
+  function shelf() {   // (prop audit: "bread buns") bracket fungi on a patch of bark: fan-shaped shelves with growth-ring
+    return bake(260, 200, (g) => {   // bands in two tones, a frilly cream lip and gill lines underneath
+      g.lineJoin = "round"; g.lineCap = "round";
+      const patch = () => { g.beginPath(); for (let k = 0; k <= 72; k++) { const a = k / 72 * Math.PI * 2, w = 1 + Math.sin(a * 5 + 1) * 0.04 + Math.sin(a * 3) * 0.03; const x = 130 + Math.cos(a) * 116 * w, y = 102 + Math.sin(a) * 88 * w; k ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); };
+      patch(); g.fillStyle = BARK; g.fill();
+      g.save(); patch(); g.clip();
+      for (let k = 0; k < 7; k++) { const x = 30 + k * 34; g.beginPath(); for (let y = 0; y <= 200; y += 20) g.lineTo(x + Math.sin(y / 40 + k) * 6, y); g.strokeStyle = BARKD; g.lineWidth = 8; g.stroke();
+        g.beginPath(); for (let y = 0; y <= 200; y += 20) g.lineTo(x + 10 + Math.sin(y / 40 + k) * 6, y); g.strokeStyle = BARKL; g.lineWidth = 3; g.stroke(); }
+      g.restore();
+      patch(); g.strokeStyle = BARKD; g.lineWidth = 5; g.stroke();   // (its rim in the bark's own dark: it blends into the trunk)
+      mossCap(g, 66, 44, 50, 16);
+      const fan = (x, y, r, c) => {   // y: the line where it grows out of the bark (its back edge), r: how far it reaches
+        const lip = (q, dy) => { for (let k = 0; k <= 10; k++) { const a = k / 10 * Math.PI, px = x + Math.cos(a) * r * q, py = y + dy + Math.sin(a) * r * 0.62 * q;
+          if (k === 0) g.lineTo(px, py); else g.quadraticCurveTo(x + Math.cos(a - Math.PI / 20) * r * q * 1.06, y + dy + Math.sin(a - Math.PI / 20) * r * 0.66 * q, px, py); } };
+        // the underside first, peeking out below the lip: a pale band with gill lines
+        g.beginPath(); g.moveTo(x + r * 0.9, y); lip(0.97, r * 0.14); g.closePath(); fs(g, "#f1dcb4", 4);
+        g.strokeStyle = "#c9a072"; g.lineWidth = Math.max(2, r * 0.035);
+        for (let k = 1; k < 10; k++) { const a = k / 10 * Math.PI; g.beginPath(); g.moveTo(x + Math.cos(a) * r * 0.9, y + Math.sin(a) * r * 0.6); g.lineTo(x + Math.cos(a) * r * 0.95, y + r * 0.12 + Math.sin(a) * r * 0.6); g.stroke(); }
+        // the top: a half-round fan out from the bark, banded like growth rings (bands nest towards where it grows)
+        const top = () => { g.beginPath(); g.moveTo(x - r, y); g.quadraticCurveTo(x, y - r * 0.12, x + r, y); lip(1, 0); g.closePath(); };
+        top(); g.fillStyle = c[1]; g.fill();
+        for (const [q, col] of [[0.8, c[0]], [0.6, c[1]], [0.4, c[0]], [0.22, c[2]]]) { g.beginPath(); g.moveTo(x + r * q, y); g.quadraticCurveTo(x, y - r * 0.1 * q, x - r * q, y);
+          for (let k = 10; k >= 0; k--) { const a = k / 10 * Math.PI; g.lineTo(x + Math.cos(a) * r * q, y + Math.sin(a) * r * 0.62 * q); } g.closePath(); g.fillStyle = col; g.fill(); }
+        g.beginPath(); g.moveTo(x + r, y); lip(1, 0); g.strokeStyle = "#fff3dc"; g.lineWidth = Math.max(3, r * 0.11); g.stroke();   // the frilly cream lip
+        top(); fs(g, null, 4.5);
+      };
+      fan(172, 52, 52, ["#e8a858", "#c98446", "#f6cf8a"]);
+      fan(84, 88, 60, ["#f2b866", "#d48f4a", "#ffdc98"]);
+      fan(156, 126, 72, ["#f0a65a", "#cc7e42", "#fbd08e"]);
+      tuft(g, 46, 178, 22, 3, MOSS);
     });
   }
   function jrail() {   // the spiral's railing on the outside: low, so the view down over the treetops stays open
@@ -416,7 +578,8 @@ window.JUNGLE = (() => {
       }
       for (const [lx, ly] of GLOWS.crowngate.slice(0, 2)) { g.beginPath(); g.moveTo(lx, 400); g.lineTo(lx, ly - 40); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); }
       crown(g, [[900, 170, 170], [640, 230, 140], [1160, 230, 140], [420, 330, 120], [1380, 330, 120], [260, 450, 100], [1540, 450, 100], [780, 120, 110], [1020, 120, 110]], [LEAFD, LEAF, LEAFL, "#c8f0a8"], 10);
-      for (const [x, y, c] of [[560, 200, PINK], [1240, 200, YEL], [900, 80, LILAC], [360, 380, YEL], [1440, 380, PINK]]) { for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; ell(g, x + Math.cos(a) * 16, y + Math.sin(a) * 16, 14, 9, a); fs(g, c, 3.5); } circ(g, x, y, 9); fs(g, CREAM, 3); }
+      for (const [x, y, c] of [[560, 200, PINK], [1240, 200, YEL], [900, 80, LILAC], [360, 380, YEL], [1440, 380, PINK], [700, 130, YEL], [1100, 110, PINK]]) flower5(g, x, y, 26, c, x * 0.01, 4);
+      beetle(g, 1300, 300, 2.2, 0.6, "#ef6a5e");
       for (const x of [760, 1040]) { g.beginPath(); g.moveTo(x, 200); g.lineTo(x, 300); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); }
       rr(g, 600, 290, 600, 130, 26); fs(g, WOOD, 9); rr(g, 622, 308, 556, 94, 18); fs(g, "#f3d9a6", 0);
       words(g, "Top of the Great Tree!", 900, 356, 520, 52);
@@ -435,72 +598,143 @@ window.JUNGLE = (() => {
     return padBake("canopy" + v, 30, 16, 560, 320, (g) => {
       const blobs = v ? [[100, 230, 90], [220, 180, 120], [360, 200, 110], [470, 240, 80], [280, 260, 90]] : [[120, 220, 110], [260, 170, 130], [400, 220, 110], [200, 270, 80], [330, 270, 80]];
       crown(g, blobs, v ? [LEAFD, LEAF, LEAFL, "#c8f0a8"] : ["#2f8a50", "#4fae66", "#86d08a", "#c0ecb4"], 8);
-      if (v) for (const [x, y] of [[180, 150], [400, 180]]) { circ(g, x, y, 11); fs(g, PINK, 4); }
+      if (v) for (const [x, y] of [[180, 150], [400, 180]]) flower5(g, x, y, 16, PINK, x * 0.02, 3.5);
+      else { flower5(g, 330, 170, 15, YEL, 0.4, 3.5); beetle(g, 170, 200, 1.6, -0.5, "#4fb7a3"); }
     });
   }
-  function twig() {
+  function twig() {   // (prop audit) a sapling on a little soil mound: pebbles, six leaves in two greens, a bud, a snail
     return padBake("twig", 0, 24, 220, 200, (g) => {
-      g.beginPath(); g.moveTo(110, 200); g.quadraticCurveTo(100, 120, 140, 60); g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = BARK; g.lineWidth = 7; g.stroke();
-      for (const [x, y, a] of [[118, 130, -2.4], [128, 100, -0.7], [140, 62, -1.8], [138, 64, -0.5]]) leafShape(g, x, y, 70, 22, a, LEAF, 0);
+      g.lineCap = "round"; g.lineJoin = "round";
+      g.beginPath(); g.moveTo(22, 200); g.quadraticCurveTo(40, 168, 110, 166); g.quadraticCurveTo(180, 168, 198, 200); g.closePath(); fs(g, "#a8774a", 5);
+      g.beginPath(); g.moveTo(46, 180); g.quadraticCurveTo(80, 170, 120, 171); g.quadraticCurveTo(90, 176, 46, 180); g.closePath(); g.fillStyle = "#c4925e"; g.fill();
+      for (const [x, y, rx, c] of [[60, 192, 9, "#cfd6cc"], [148, 190, 7, "#b8c2b6"], [92, 196, 6, "#b8c2b6"], [176, 196, 5, "#cfd6cc"]]) { ell(g, x, y, rx, rx * 0.7); fs(g, c, 3); }
+      g.beginPath(); g.moveTo(110, 178); g.quadraticCurveTo(100, 120, 140, 50); g.strokeStyle = O; g.lineWidth = 15; g.stroke(); g.strokeStyle = BARK; g.lineWidth = 8; g.stroke();
+      g.beginPath(); g.moveTo(106, 140); g.quadraticCurveTo(84, 120, 70, 116); g.strokeStyle = O; g.lineWidth = 11; g.stroke(); g.strokeStyle = BARK; g.lineWidth = 5; g.stroke();
+      for (const [x, y, a, c] of [[106, 142, -2.0, LEAFD], [72, 116, -2.7, LEAF], [72, 116, -1.9, LEAFL], [116, 100, -0.5, LEAF], [128, 76, -0.2, LEAFL], [134, 64, -2.2, LEAF]]) leafShape(g, x, y, 62, 20, a, c, 0);
+      g.save(); g.translate(141, 48); g.rotate(0.35); g.beginPath(); g.moveTo(0, 2); g.bezierCurveTo(-11, -2, -11, -18, 0, -27); g.bezierCurveTo(11, -18, 11, -2, 0, 2); g.closePath(); fs(g, PINK, 4);
+      g.beginPath(); g.moveTo(2, -4); g.quadraticCurveTo(5, -12, 0, -20); g.strokeStyle = tint(PINK, -0.2); g.lineWidth = 3; g.stroke();
+      g.beginPath(); g.moveTo(0, 3); g.quadraticCurveTo(-10, 0, -9, -11); g.quadraticCurveTo(-3, -4, 0, 3); g.quadraticCurveTo(3, -4, 9, -11); g.quadraticCurveTo(10, 0, 0, 3); g.closePath(); fs(g, LEAF, 3); g.restore();
+      tuft(g, 40, 194, 20, 3, LEAF); snail(g, 156, 178, 1.35);
     });
   }
   function vines(k, f) {   // vines hanging over the road from a branch between two thin trees; three frames so they sway
     return bake(1300, 900, (g) => {   // (baked at 1x: three frames of two kinds at 2x were 150 MB on their own)
-      for (const x of [40, 1260]) { shadow(g, x, 894, 30, 5); rr(g, x - 18, 30, 36, 866, 10); fs(g, BARKD, 6); }
+      g.lineCap = "round"; g.lineJoin = "round";
+      for (const x of [40, 1260]) { shadow(g, x, 894, 30, 5); rr(g, x - 18, 30, 36, 866, 10); fs(g, BARKD, 6); rr(g, x - 12, 36, 8, 852, 4); g.fillStyle = BARK; g.fill(); mossCap(g, x, 520 + (x > 600 ? 80 : 0), 40, 14); }
       g.beginPath(); g.moveTo(20, 64); g.quadraticCurveTo(650, 120, 1280, 60); g.strokeStyle = O; g.lineWidth = 30; g.stroke(); g.strokeStyle = BARK; g.lineWidth = 20; g.stroke();
+      g.beginPath(); g.moveTo(30, 58); g.quadraticCurveTo(650, 112, 1270, 54); g.strokeStyle = BARKL; g.lineWidth = 5; g.stroke();
+      for (const x of [260, 820]) mossCap(g, x, 70 + Math.sin(x / 1300 * Math.PI) * 44, 120, 20);
+      // (prop audit: "thin and scratchy") thicker vines with leaf PAIRS in two greens and a few flowers
       for (let i = 0; i < 13; i++) {
         const x0 = 90 + i * 93, y0 = 64 + Math.sin(x0 / 1300 * Math.PI) * 50, len = 180 + ((i * 37 + k * 50) % 160), sw = [0, 14, -12][(f + i) % 3];
-        g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x0 + sw, y0 + len * 0.6, x0 + sw * 1.6, y0 + len); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = i % 2 ? LEAF : LEAFL; g.lineWidth = 4; g.stroke();
-        for (let n = 1; n < 4; n++) { const p = n / 4; leafShape(g, x0 + sw * 1.6 * p * p, y0 + len * p, 30, 11, (n % 2 ? 0.6 : 2.5), n % 2 ? LEAF : LEAFL, 0); }
-        if ((i + k) % 4 === 0) { circ(g, x0 + sw * 1.6, y0 + len + 8, 12); fs(g, [PINK, YEL, LILAC][i % 3], 4); }
+        g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x0 + sw, y0 + len * 0.6, x0 + sw * 1.6, y0 + len); g.strokeStyle = O; g.lineWidth = 13; g.stroke(); g.strokeStyle = i % 2 ? LEAFD : LEAF; g.lineWidth = 7; g.stroke();
+        for (let n = 1; n < 4; n++) { const p = n / 4, vx = x0 + sw * 1.6 * p * p, vy = y0 + len * p;
+          leafShape(g, vx, vy, 36, 13, 0.55, n % 2 ? LEAF : LEAFL, 0); leafShape(g, vx, vy, 36, 13, Math.PI - 0.55, n % 2 ? LEAFL : LEAF, 0); }
+        leafShape(g, x0 + sw * 1.6, y0 + len, 30, 11, 1.57, LEAF, 0);
+        if ((i + k) % 3 === 0) flower5(g, x0 + sw * 1.6, y0 + len + 26, 15, [PINK, YEL, LILAC][i % 3], i, 3.5);
       }
       for (const [x, a] of [[300, -0.4], [700, 2.8], [1000, -0.8]]) leafShape(g, x, 80, 80, 24, a, LEAFD, 1);
     }, 1);
   }
   function falls(f) {   // a jungle waterfall off a mossy rock, ferns at its feet; three frames of moving water
-    return bake(560, 760, (g) => {
+    return bake(560, 760, (g) => {   // (prop audit) rock ledges in two greys, moss on them, cream foam and splash drops at the foot
+      g.lineJoin = "round"; g.lineCap = "round";
       const shape = () => { g.beginPath(); g.moveTo(10, 700); g.lineTo(26, 220); g.lineTo(100, 120); g.lineTo(200, 100); g.lineTo(260, 40); g.lineTo(360, 50); g.lineTo(430, 100); g.lineTo(520, 170); g.lineTo(550, 700); g.closePath(); };
       shape(); fs(g, ROCK, 8);
       g.save(); shape(); g.clip();
-      for (let k = 0; k < 5; k++) { const x = 40 + k * 110; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 30, 700); g.lineTo(x + 56, 700); g.lineTo(x + 20, 0); g.closePath(); g.fillStyle = "rgba(255,255,255,.16)"; g.fill(); }
+      const RD = tint(ROCK, -0.16);
+      g.fillStyle = RD; g.fillRect(400, 0, 160, 700);   // the shaded right side
+      for (const [y, x0, x1] of [[250, 0, 230], [380, 0, 220], [520, 0, 215], [300, 340, 560], [440, 345, 560], [590, 350, 560]]) {   // ledges: a lit top, a shaded face, cracks
+        const w = x1 - x0;
+        g.beginPath(); g.moveTo(x0, y); g.lineTo(x0 + w * 0.3, y - 14); g.lineTo(x0 + w * 0.75, y - 10); g.lineTo(x1, y - 18); g.lineTo(x1, y + 4); g.lineTo(x0, y + 8); g.closePath(); g.fillStyle = ROCKL; g.fill();
+        g.beginPath(); g.moveTo(x0, y + 8); g.lineTo(x1, y + 4); g.lineTo(x1, y + 40); g.lineTo(x0 + w * 0.5, y + 46); g.lineTo(x0, y + 36); g.closePath(); g.fillStyle = RD; g.fill();
+        g.beginPath(); g.moveTo(x0, y + 7); g.lineTo(x1, y + 3); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+        g.beginPath(); g.moveTo(x0 + w * 0.4, y + 10); g.lineTo(x0 + w * 0.46, y + 34); g.moveTo(x0 + w * 0.8, y + 8); g.lineTo(x0 + w * 0.74, y + 28); g.strokeStyle = tint(ROCK, -0.32); g.lineWidth = 4; g.stroke();
+      }
       g.beginPath(); g.moveTo(10, 230); g.lineTo(100, 140); g.lineTo(200, 120); g.lineTo(260, 60); g.lineTo(360, 70); g.lineTo(430, 120); g.lineTo(550, 190); g.lineTo(550, 0); g.lineTo(10, 0); g.closePath(); g.fillStyle = MOSS; g.fill();
+      for (let x = 10; x < 560; x += 34) { const y = x < 100 ? 230 - (x - 10) : x < 200 ? 140 - (x - 100) * 0.2 : x < 260 ? 120 - (x - 200) : x < 360 ? 60 + (x - 260) * 0.1 : x < 430 ? 70 + (x - 360) * 0.7 : 120 + (x - 430) * 0.58;
+        g.beginPath(); g.moveTo(x - 14, y - 2); g.quadraticCurveTo(x, y + 22, x + 14, y - 2); g.closePath(); g.fillStyle = MOSS; g.fill(); }   // moss drips over the edge
       g.restore();
+      shape(); fs(g, null, 8);
+      for (const [x, y, w] of [[110, 244, 80], [70, 374, 60], [150, 514, 56], [450, 292, 70], [500, 432, 50], [420, 584, 60]]) mossCap(g, x, y, w, 16);
       for (const [x, y, a] of [[60, 200, -2.2], [120, 130, -1.2], [480, 170, -0.6], [420, 110, -1.9]]) leafShape(g, x, y, 90, 26, a, LEAF, 1);
       const wx0 = 240, wx1 = 330;
       g.beginPath(); g.moveTo(wx0, 60); g.quadraticCurveTo(226, 380, 200, 660); g.lineTo(366, 660); g.quadraticCurveTo(342, 380, wx1, 60); g.closePath(); fs(g, WATER, 6);
       g.save(); g.clip();
+      g.fillStyle = tint(WATER, -0.12); g.fillRect(310, 0, 80, 700);   // the water's shaded side
       for (let k = 0; k < 14; k++) { const y = 30 + ((k * 50 + f * 17) % 700), x = 204 + (k * 37) % 150; rr(g, x, y, 10, 44 + (k % 3) * 16, 5); g.fillStyle = k % 2 ? CREAM : WATERL; g.fill(); }
       g.restore();
       ell(g, 284, 690, 210, 46); fs(g, WATER, 6);
-      ell(g, 284, 668, 120 + f * 6, 26); fs(g, CREAM, 4);
-      for (const [x, r] of [[190, 18], [380, 16], [284, 22]]) { circ(g, x, 650 - f * 4, r); fs(g, CREAM, 3.5); }
+      ell(g, 284, 700, 150, 26); g.fillStyle = WATERL; g.fill();
+      for (const [x, r] of [[80, 0.6], [470, 0.55]]) { g.beginPath(); g.ellipse(x, 700, 40 * r + 10, 8, 0, Math.PI * 1.1, Math.PI * 1.9); g.strokeStyle = WATERL; g.lineWidth = 5; g.stroke(); }   // ripples
+      // the foam where it lands: a lumpy cream heap (one outline round it), and drops flung out
+      const foam = [[200, 662, 26], [236, 650, 32], [284, 644 - f * 3, 38], [332, 650, 32], [368, 662, 26], [284, 672, 50]];
+      for (const [x, y, r] of foam) { circ(g, x, y, r + f); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); }
+      for (const [x, y, r] of foam) { circ(g, x, y, r + f); g.fillStyle = "#fff6e6"; g.fill(); }
+      for (const [x, y, r] of [[250, 652, 14], [300, 640 - f * 3, 16]]) { circ(g, x - 4, y - 6, r); g.fillStyle = CREAM; g.fill(); }
+      for (const [x, y, r] of [[168 - f * 6, 618 - f * 8, 9], [404 + f * 6, 612 - f * 6, 8], [196, 590 + f * 10, 6], [376, 596 + f * 8, 7], [140 - f * 4, 650, 6], [430 + f * 4, 648, 6]]) {
+        g.beginPath(); g.moveTo(x, y - r * 1.8); g.quadraticCurveTo(x + r, y - r * 0.2, x, y + r); g.quadraticCurveTo(x - r, y - r * 0.2, x, y - r * 1.8); g.closePath(); fs(g, "#e6f8fb", 3.5); }
       for (const [x, a] of [[60, -1.9], [100, -1.2], [470, -1.5], [520, -2.2]]) leafShape(g, x, 720, 110, 30, a, LEAFD, 0);
     }, 1.7);   // (Mr. Picky round 2: a little lighter, to make room for the new props)
   }
   function rootRamp() {   // the mossy root across the road that makes the little hop (seen from behind as you drive at it)
     return bake(1400, 220, (g) => {
-      g.beginPath(); g.moveTo(0, 214); g.bezierCurveTo(10, 120, 120, 90, 300, 96); g.lineTo(1100, 96); g.bezierCurveTo(1280, 90, 1390, 120, 1400, 214); g.closePath(); fs(g, BARK, 8);
-      for (const y of [130, 168]) { g.beginPath(); g.moveTo(60, y + 20); g.quadraticCurveTo(700, y - 12, 1340, y + 20); g.strokeStyle = BARKL; g.lineWidth = 6; g.stroke(); }
-      g.beginPath(); g.moveTo(200, 104); for (let x = 200; x <= 1200; x += 50) g.quadraticCurveTo(x + 25, 76 + (x / 50 % 2) * 10, x + 50, 102); g.lineTo(1200, 112); g.lineTo(200, 112); g.closePath(); fs(g, MOSS, 5);
+      // (prop audit) real bark: wavy grooves with lit ridges, a shaded underside, knots; moss with leafy tips along the top
+      const body = () => { g.beginPath(); g.moveTo(0, 214); g.bezierCurveTo(10, 120, 120, 90, 300, 96); g.lineTo(1100, 96); g.bezierCurveTo(1280, 90, 1390, 120, 1400, 214); g.closePath(); };
+      g.lineCap = "round"; g.lineJoin = "round";
+      body(); g.fillStyle = BARK; g.fill();
+      g.save(); body(); g.clip();
+      g.fillStyle = "rgba(70,36,16,.22)"; g.fillRect(0, 178, 1400, 40);
+      seed = 41;
+      for (let k = 0; k < 6; k++) { const y = 118 + k * 15, x0 = 40 + rnd() * 160, x1 = 1200 + rnd() * 160, ph = rnd() * 6;
+        g.beginPath(); for (let x = x0; x <= x1; x += 20) g.lineTo(x, y + Math.sin(x / 70 + ph) * 4 + Math.abs(x - 700) * 0.012); g.strokeStyle = BARKD; g.lineWidth = 5; g.stroke();
+        g.beginPath(); for (let x = x0 + 20; x <= x1 - 20; x += 20) g.lineTo(x, y + 5 + Math.sin(x / 70 + ph) * 4 + Math.abs(x - 700) * 0.012); g.strokeStyle = BARKL; g.lineWidth = 2.5; g.stroke(); }
+      g.restore();
+      body(); fs(g, null, 8);
+      for (const x of [330, 1080]) knot(g, x, 150, 12);
+      g.beginPath(); g.moveTo(200, 104); for (let x = 200; x < 1200; x += 50) g.quadraticCurveTo(x + 25, 76 + (x / 50 % 2) * 10, x + 50, 102); g.lineTo(1200, 112);
+      for (let x = 1200; x > 200; x -= 40) g.quadraticCurveTo(x - 20, 128 + (x / 40 % 2) * 6, x - 40, 112); g.closePath(); fs(g, MOSS, 5);   // moss, with little drips over the edge
+      for (let x = 230; x < 1180; x += 90) { g.beginPath(); g.moveTo(x - 18, 96); g.quadraticCurveTo(x, 86, x + 18, 96); g.quadraticCurveTo(x, 92, x - 18, 96); g.closePath(); g.fillStyle = LEAFY; g.fill(); }
+      for (const [x, y, a] of [[220, 100, -2.4], [1180, 100, -0.7], [600, 92, -1.9]]) leafShape(g, x, y, 54, 16, a, a < -1.5 ? LEAF : LEAFL, 0);
+      for (const [x, h, r, c] of [[1240, 22, 11, RED], [1262, 14, 8, CORAL], [160, 18, 9, RED]]) { const b = 104;
+        rr(g, x - r * 0.3, b - h, r * 0.6, h, r * 0.3); fs(g, CREAM, 3); g.beginPath(); g.moveTo(x - r * 1.2, b - h + 4); g.quadraticCurveTo(x, b - h - r * 1.4, x + r * 1.2, b - h + 4); g.closePath(); fs(g, c, 3.5); circ(g, x - r * 0.35, b - h - r * 0.35, r * 0.24); g.fillStyle = CREAM; g.fill(); }
       for (const x of [520, 700, 880]) { g.beginPath(); g.moveTo(x - 40, 190); g.lineTo(x, 140); g.lineTo(x + 40, 190); g.strokeStyle = O; g.lineWidth = 22; g.stroke(); g.strokeStyle = YEL; g.lineWidth = 12; g.stroke(); }   // up arrows
     }, 1);
   }
   function rootGate() {   // the root arch at the foot of the great tree, with its name board
-    return padBake("rootgate", 0, 64, 1700, 1100, (g) => {
+    return padBake("rootgate", 0, 64, 1700, 1100, (g) => {   // (prop audit) twisting double roots, bark ridges, moss, flowers, lanterns
+      g.lineCap = "round"; g.lineJoin = "round";
       for (const sd of [-1, 1]) {
         const cx = 850 + sd * 760;
-        g.beginPath(); g.moveTo(cx - 120 * sd, 1096); g.bezierCurveTo(cx - 40 * sd, 800, cx, 500, 850 + sd * 300, 160); g.lineTo(850 + sd * 160, 150);
-        g.bezierCurveTo(cx - 140 * sd, 520, cx - 200 * sd, 820, cx - 280 * sd, 1096); g.closePath(); fs(g, BARK, 10);
-        g.beginPath(); g.moveTo(cx - 170 * sd, 1060); g.bezierCurveTo(cx - 100 * sd, 800, cx - 70 * sd, 520, 850 + sd * 240, 200); g.strokeStyle = BARKL; g.lineWidth = 9; g.stroke();
-        ell(g, cx - 110 * sd, 760, 70, 26, sd * 0.6); fs(g, MOSS, 5);
+        const leg = () => { g.beginPath(); g.moveTo(cx - 120 * sd, 1096); g.bezierCurveTo(cx - 40 * sd, 800, cx, 500, 850 + sd * 300, 160); g.lineTo(850 + sd * 160, 150);
+          g.bezierCurveTo(cx - 140 * sd, 520, cx - 200 * sd, 820, cx - 280 * sd, 1096); g.closePath(); };
+        leg(); g.fillStyle = BARK; g.fill();
+        // the leg's centre line, and a second root twisting round it
+        const C = (t) => { const u = 1 - t, P = [[cx - 200 * sd, 1096], [cx - 120 * sd, 810], [cx - 70 * sd, 510], [850 + sd * 230, 155]];
+          return [u * u * u * P[0][0] + 3 * u * u * t * P[1][0] + 3 * u * t * t * P[2][0] + t * t * t * P[3][0], u * u * u * P[0][1] + 3 * u * u * t * P[1][1] + 3 * u * t * t * P[2][1] + t * t * t * P[3][1]]; };
+        g.save(); leg(); g.clip();
+        for (const [off, c, w] of [[-34, BARKD, 7], [26, BARKD, 6], [52, "rgba(70,36,16,.25)", 40]]) { g.beginPath(); for (let t = 0; t <= 1.001; t += 0.05) { const p = C(t); g.lineTo(p[0] + off * sd, p[1]); } g.strokeStyle = c; g.lineWidth = w; g.stroke(); }
+        g.restore();
+        leg(); fs(g, null, 10);
+        const tw = (ph, col, w) => { g.beginPath(); for (let t = 0.04; t <= 0.97; t += 0.02) { const p = C(t), q = C(t + 0.01), nx = -(q[1] - p[1]), ny = q[0] - p[0], l = Math.hypot(nx, ny) || 1, o = Math.sin(t * Math.PI * 4.5 + ph) * 34;
+          g.lineTo(p[0] + nx / l * o, p[1] + ny / l * o); } g.strokeStyle = O; g.lineWidth = w + 10; g.stroke(); g.strokeStyle = col; g.lineWidth = w; g.stroke(); };
+        tw(0, "#9c6a44", 26);
+        g.beginPath(); for (let t = 0.05; t <= 0.96; t += 0.02) { const p = C(t), q = C(t + 0.01), nx = -(q[1] - p[1]), ny = q[0] - p[0], l = Math.hypot(nx, ny) || 1, o = Math.sin(t * Math.PI * 4.5) * 34 - 6; g.lineTo(p[0] + nx / l * o, p[1] + ny / l * o); } g.strokeStyle = BARKL; g.lineWidth = 6; g.stroke();
+        for (const [t, w] of [[0.22, 120], [0.5, 96], [0.78, 80]]) { const p = C(t); mossCap(g, p[0] + 20 * sd, p[1], w, 26); }
+        for (const [t, c] of [[0.26, PINK], [0.54, YEL], [0.8, LILAC]]) { const p = C(t); flower5(g, p[0] + 34 * sd, p[1] - 8, 22, c, t * 9, 4); }
+        for (const t of [0.12, 0.4, 0.66]) { const p = C(t); leafShape(g, p[0] - 40 * sd, p[1], 70, 20, sd < 0 ? -2.7 : -0.45, LEAF, 0); }
       }
       g.beginPath(); g.moveTo(560, 200); g.quadraticCurveTo(850, 40, 1140, 200); g.lineTo(1100, 240); g.quadraticCurveTo(850, 110, 600, 240); g.closePath(); fs(g, BARKD, 10);
+      g.beginPath(); g.moveTo(590, 204); g.quadraticCurveTo(850, 62, 1110, 204); g.strokeStyle = BARK; g.lineWidth = 8; g.stroke();
       for (const [x, y, a] of [[620, 170, -2.4], [760, 100, -1.4], [940, 100, -1.7], [1080, 170, -0.7], [850, 80, -1.57]]) leafShape(g, x, y, 130, 38, a, LEAF, 1);
-      for (let i = 0; i < 9; i++) { const x = 640 + i * 52, l = 70 + (i * 29) % 70; g.beginPath(); g.moveTo(x, 200 - Math.sin(i / 8 * Math.PI) * 60); g.lineTo(x + 4, 200 - Math.sin(i / 8 * Math.PI) * 60 + l); g.strokeStyle = O; g.lineWidth = 8; g.stroke(); g.strokeStyle = LEAFL; g.lineWidth = 3.5; g.stroke(); }
+      for (let i = 0; i < 9; i++) { const x = 640 + i * 52, l = 70 + (i * 29) % 70, y0 = 200 - Math.sin(i / 8 * Math.PI) * 60; g.beginPath(); g.moveTo(x, y0); g.lineTo(x + 4, y0 + l); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.strokeStyle = LEAFL; g.lineWidth = 5; g.stroke();
+        leafShape(g, x + 4, y0 + l * 0.5, 26, 9, i % 2 ? 0.5 : 2.6, LEAF, 0); }
+      for (const [x, c] of [[700, 1], [1000, 2]]) { g.beginPath(); g.moveTo(x, 360); g.lineTo(x, 392); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); lantern(g, x, 432, 1.5, LAMPC[c]); }   // lanterns hung under the board
       rr(g, 600, 250, 500, 110, 22); fs(g, WOOD, 8);
       rr(g, 622, 268, 456, 74, 16); fs(g, "#f3d9a6", 0);
       words(g, "THE GREAT TREE", 850, 306, 420, 50);
       for (const x of [650, 1050]) { circ(g, x, 306, 9); g.fillStyle = WOODD; g.fill(); }
+      flower5(g, 610, 262, 24, PINK, 0.3, 4); flower5(g, 1090, 262, 24, YEL, 0.9, 4);
     }, 1);
   }
   function jsign() {   // the welcome sign on the floor
@@ -612,7 +846,7 @@ window.JUNGLE = (() => {
         [-90, 520, 180], [1490, 520, 180], [-160, 620, 110], [1560, 620, 110], [40, 450, 150], [1360, 450, 150]];
       crown(g, blobs, ["#2f8f4e", "#4fc06a", "#8edc84", "#d0f4b0"], 12);
       // glowing flowers and gold beetle charms hanging in the crown
-      for (const [x, y, c] of [[300, 520, "#ff9fc0"], [560, 380, LEAFY], [860, 330, "#ff9fc0"], [1120, 520, LEAFY], [700, 160, "#ffd86a"], [460, 620, "#ffd86a"], [960, 620, "#ff9fc0"]]) { circ(g, x, y, 26); g.fillStyle = "rgba(255,255,220,.45)"; g.fill(); circ(g, x, y, 15); fs(g, c, 5); }
+      for (const [x, y, c] of [[300, 520, "#ff9fc0"], [560, 380, LILAC], [860, 330, "#ff9fc0"], [1120, 520, LILAC], [700, 160, YEL], [460, 620, YEL], [960, 620, "#ff9fc0"]]) flower5(g, x, y, 34, c, x * 0.01, 6);   // (prop audit: flowers, no glow halos)
     }, 0.56);   // (seen far off, never more than ~800 px tall: a lighter bake keeps Jungle under its memory budget)
   }
   let SPR = null;
@@ -689,9 +923,10 @@ window.JUNGLE = (() => {
       // the understory: a scalloped hedge of bushes along the bottom, darker underneath
       const by = h * base;
       c.fillStyle = fill; c.fillRect(0, by + 6, w, h - by);
-      for (let x = 0; x <= w; x += 22) { circ(c, x, by + 6, 15); c.fillStyle = pal[0]; c.fill(); }
-      for (let x = 11; x <= w + 11; x += 22) { circ(c, x, by + 3, 13); c.fillStyle = fill; c.fill(); }
-      for (let x = 0; x <= w; x += 44) { circ(c, x + 6, by - 2, 6); c.fillStyle = pal[2]; c.fill(); }
+      // (prop audit: no circle hedges) rows of pointed leaf tips, dark behind, mid in front, a few light ones
+      const tipsRow = (y0, step, hh, ph, col) => { c.beginPath(); c.moveTo(-step, y0 + hh); for (let x = -step + ph; x <= w + step; x += step) { c.quadraticCurveTo(x + step * 0.1, y0 - hh * 0.2, x + step * 0.55, y0 - hh); c.quadraticCurveTo(x + step * 0.62, y0 - hh * 0.1, x + step, y0 + hh * 0.3); } c.lineTo(w + step, h + 2); c.lineTo(-step, h + 2); c.closePath(); c.fillStyle = col; c.fill(); };
+      tipsRow(by + 6, 22, 14, 0, pal[0]); tipsRow(by + 9, 22, 11, 11, fill);
+      for (let x = 6; x <= w; x += 44) { c.beginPath(); c.moveTo(x - 5, by + 6); c.quadraticCurveTo(x - 3, by - 2, x + 3, by - 6); c.quadraticCurveTo(x + 2, by + 2, x + 6, by + 6); c.closePath(); c.fillStyle = pal[2]; c.fill(); }
     }, 1);
     // THE VIEW DOWN (art round 2): from up the great tree, rows of treetops far below, seen from above. Four layers, far
     // (hazy, small) to near (rich, big); they sink away as you climb and sweep past as you circle the trunk.
@@ -707,7 +942,8 @@ window.JUNGLE = (() => {
         // a river winding through the jungle far below (the far two layers), with a light glint along it
         const river = (x) => th * (0.45 + 0.22 * Math.sin(x / w * Math.PI * 4 + k)), rw = th * 0.07;
         if (k < 2) { c.beginPath(); for (let x = 0; x <= w; x += 8) c.lineTo(x, river(x) - rw); for (let x = w; x >= 0; x -= 8) c.lineTo(x, river(x) + rw); c.closePath(); c.fillStyle = "#7fd0e6"; c.fill();
-          c.beginPath(); for (let x = 0; x <= w; x += 8) c.lineTo(x, river(x) - rw * 0.3); c.strokeStyle = "rgba(255,255,255,.7)"; c.lineWidth = Math.max(1, rw * 0.3); c.stroke(); }
+          c.strokeStyle = tint(mid, -0.3); c.lineWidth = Math.max(1, rw * 0.22); c.stroke();   // (prop audit: a calm river, banks in a darker green, a flat pale band)
+          c.beginPath(); for (let x = 0; x <= w; x += 8) c.lineTo(x, river(x) - rw * 0.35); for (let x = w; x >= 0; x -= 8) c.lineTo(x, river(x) - rw * 0.05); c.closePath(); c.fillStyle = "#b4e6f0"; c.fill(); }
         let row = 0;
         for (let y = r0 * 1.5; y < th + r0; row++) {   // (the first row starts low enough that its tops aren't cut)
           const f = y / th, r = r0 * (0.8 + f * 0.7);
@@ -719,7 +955,8 @@ window.JUNGLE = (() => {
           }
           y += r * 0.95;
         }
-        if (k < 3) { const gr = c.createLinearGradient(0, th * 0.45, 0, th); gr.addColorStop(0, "rgba(214,238,222,0)"); gr.addColorStop(1, "rgba(214,238,222,.4)"); c.fillStyle = gr; c.fillRect(0, th * 0.45, w, th * 0.55); }   // a little mist between the layers
+        if (k < 3) for (const [q, al] of [[0.62, 0.16], [0.82, 0.18]]) {   // a little mist between the layers: two flat wavy bands (no gradient)
+          c.beginPath(); c.moveTo(0, th); for (let x = 0; x <= w; x += 10) c.lineTo(x, th * q + Math.sin(x / w * Math.PI * 10 + k + q * 7) * th * 0.03); c.lineTo(w, th); c.closePath(); c.fillStyle = `rgba(214,238,222,${al})`; c.fill(); }
       }, 1) }; });
     // the canopy roof: a fringe of leaves hanging down from the top, with a few light gaps
     const fh = Math.round(H * 0.3), fringe = A.bake(w * DPR, fh * DPR, (c) => {
