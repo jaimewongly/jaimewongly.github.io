@@ -53,7 +53,15 @@ button { cursor: pointer; }
   box-shadow: inset 0 0 0 2px #f8e2a0, 0 3px 0 #9c6a18; }
 .status b { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1.08rem; }
 .fewest { font-weight: 500; }
-.tally { margin-left: auto; font-weight: 500; }
+.chart-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; padding: 0 2px; border: 0; background: transparent; color: inherit; font: 500 1em Fredoka, sans-serif; cursor: pointer; touch-action: manipulation; }
+.status > * { white-space: nowrap; }
+@media (max-width: 360px) { .chart-btn .ct-word { display: none; } }
+.chart-btn b { font-weight: 700; } .chart-btn svg { width: 1.15em; height: 1.15em; }
+.chart-card { max-width: 440px; }
+.chart-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 6px; }
+.chart-cell { padding: 0; border: 0; background: transparent; font: 600 0.82rem Fredoka, sans-serif; color: #5a3a22; touch-action: manipulation; }
+.chart-cell:disabled { color: #a08a72; } .chart-cell svg { display: block; width: 100%; height: auto; border-radius: 10px; border: 2px solid #7a4e32; }
+.chart-tip { font-size: 0.82rem; }
 .status::before, .status::after { content: ""; position: absolute; top: 50%; width: 6px; height: 6px; margin-top: -4px; border-radius: 50%;
   background: #b98222; border: 1.5px solid #7a4e32; }
 .status::before { left: 7px; } .status::after { right: 7px; }
@@ -219,4 +227,4 @@ button { cursor: pointer; }
 
 /* the win card's star chart line: a little constellation and its name */
 .win-sky { display: flex; align-items: center; gap: 10px; justify-content: center; margin: 6px 0 2px; font-weight: 600; color: #5a3a22; font-size: 0.95rem; text-align: left; }
-.win-sky svg { width: 64px; height: 44px; flex: none; }
+.win-sky svg { width: 96px; height: 66px; flex: none; }

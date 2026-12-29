@@ -58,7 +58,7 @@
         <div class="status">
           <span class="presses">Presses <b id="presses">0</b></span>
           <span class="fewest" id="fewest"></span>
-          <span id="tally" class="tally"></span>
+          <button id="chart-btn" class="chart-btn" aria-label="Star chart"></button>
         </div>
       </header>
 
@@ -89,6 +89,15 @@
         <button class="tool" id="admire-btn">Admire it</button>
         <button class="tool primary" id="win-new-btn">New puzzle</button>
       </div>
+    </div>
+  </div>
+
+  <div class="modal" id="chart-modal" hidden>
+    <div class="card chart-card" role="dialog" aria-labelledby="chart-title">
+      <h2 id="chart-title">Star chart</h2>
+      <p class="muted" id="chart-sub"></p>
+      <div class="chart-grid" id="chart-grid"></div>
+      <p class="muted chart-tip">Tap a found constellation to watch it drawn again. Tap outside to close.</p>
     </div>
   </div>
 

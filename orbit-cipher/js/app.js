@@ -310,7 +310,7 @@
       if (t) { t.textContent = k ? `\u00d7${k}` : ""; t.hidden = !k; }
     });
     $("fewest").textContent = `Fewest ${p.best}`;
-    $("tally").textContent = s && s.perfect ? `Perfect solves ${s.perfect}` : "";
+    $("chart-btn").innerHTML = `<svg viewBox="-8 -8 16 16" aria-hidden="true">${ART.star4(0, 0, 6.6, ART.COL.star, `stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round"`)}</svg><span class="ct-word">Star chart </span><b>${store.chart.length}</b>/${ART.CONSTS.length}`;
     $("undo-btn").disabled = game.solved || !game.presses.length;
     $("restart-btn").disabled = game.solved || !game.presses.length;
     $("hint-btn").disabled = game.solved;
@@ -612,9 +612,38 @@
     if (ev.target !== $("win-modal") || performance.now() - cardAt < 400) return;
     $("admire-btn").click();
   });
+  /* ---------- the star chart: every constellation, found ones drawn, the rest as faint dotted outlines ---------- */
+  function chartSvg(c, found, draw) {
+    const pts = c.pts, xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+    const d = "M" + pts.map((q) => q.join(" ")).join("L");
+    const len = pts.slice(1).reduce((n, [x, y], i) => n + Math.hypot(x - pts[i][0], y - pts[i][1]), 0).toFixed(1);
+    const line = found ? `<path d="${d}" fill="none" stroke="#f2dfa8" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"${draw ? ` class="chart-draw" style="stroke-dasharray:${len};stroke-dashoffset:${len}"` : ""}/>` +
+      pts.map(([x, y]) => ART.star4(x, y, 6, ART.COL.star, `stroke="#7a4e32" stroke-width="1.5"`)).join("")
+      : `<path d="${d}" fill="none" stroke="#5d6596" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round"/>` + pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.4" fill="#5d6596"/>`).join("");
+    return `<svg viewBox="${cx - 80} ${cy - 52} 160 104" aria-hidden="true"><rect x="${cx - 80}" y="${cy - 52}" width="160" height="104" rx="12" fill="#1e2348"/>${line}</svg>`;
+  }
+  function openChart() {
+    const all = ART.CONSTS, found = all.filter((c) => store.chart.includes(c.id));
+    let perfect = 0, solved = 0; for (const k in store.stats) { perfect += store.stats[k].perfect | 0; solved += store.stats[k].solved | 0; }
+    $("chart-sub").textContent = `${found.length} of ${all.length} found` + (solved ? ` · ${solved} solved, ${perfect} perfect` : "");
+    $("chart-grid").innerHTML = all.map((c) => { const f = store.chart.includes(c.id);
+      return `<button class="chart-cell${f ? " found" : ""}" data-id="${c.id}" ${f ? "" : "disabled"} aria-label="${f ? c.name : "Not found yet"}">${chartSvg(c, f)}<span>${f ? c.name : "?"}</span></button>`; }).join("");
+    $("chart-modal").hidden = false; Sfx.tap();
+  }
+  $("chart-btn").onclick = openChart;
+  $("chart-modal").addEventListener("click", (ev) => {
+    const b = ev.target.closest(".chart-cell.found");
+    if (!b) { $("chart-modal").hidden = true; return; }
+    const c = ART.CONSTS.find((k) => k.id === b.dataset.id);
+    b.querySelector("svg").outerHTML = chartSvg(c, true, true);
+    const p = b.querySelector(".chart-draw"); void p.getBoundingClientRect(); p.style.transition = "stroke-dashoffset 1.4s ease-in-out"; p.style.strokeDashoffset = "0";
+    Sfx.chime();
+  });
   document.addEventListener("keydown", (ev) => {
     if (ev.key === "Escape") {
-      if (!$("confirm-modal").hidden) $("confirm-no").click();
+      if (!$("chart-modal").hidden) $("chart-modal").hidden = true;
+      else if (!$("confirm-modal").hidden) $("confirm-no").click();
       else if (!$("win-modal").hidden) $("admire-btn").click();
       else if (!$("how-modal").hidden) closeHow();
       return;
