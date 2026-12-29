@@ -53,6 +53,7 @@ window.ARCADE_ADDED = {
   "marble-run": "2026-12-28",
   "stained-glass": "2026-12-29",
   "jazz-jam": "2026-12-29",
+  "orbit-cipher": "2026-12-29",   // ORBIT CIPHER
   "trail-ride": "2026-12-28",
 };
 
@@ -63,12 +64,12 @@ window.ARCADE_ADDED = {
 // the "id@date"s closed), both until the until day. fresh(s) uses the same safe helper as read() below.
 // A future big update is one more line here.
 window.ARCADE_UPDATED = {
-  "teeny-golf": { date: "2026-12-24", until: "2027-01-31", label: "New worlds!", head: "9 new worlds in Teeny Golf!",
-    worlds: ["bakery", "dimsum", "toys", "sky", "ski", "sea", "garden", "market", "music"],   // worlds 10 to 18, added 2026-12-24 (teeny-golf/js/game.js has the same list)
-    note: "A bakery, dim sum, a ski lodge, an aquarium and more: 81 new holes, each with its own caddie.",
+  "teeny-golf": { date: "2026-12-29", until: "2027-02-28", label: "New worlds!", head: "Two new worlds in Teeny Golf!",
+    worlds: ["west", "fossil"],   // the newest worlds, added 2026-12-29 (teeny-golf/js/game.js NEW_WAVES has the same list; worlds 10 to 18 came on 2026-12-24)
+    note: "Tumbleweed Town, with Pepper in her cowboy hat, and Fossil Hall, the museum's dinosaur hall after closing, with Camel in an explorer's hat.",
     fresh: (s) => {   // played a world from before the update, and none of the new ones yet
       const d = s.json("teeny-golf.v1"), ws = d && d.worlds && typeof d.worlds === "object" ? d.worlds : null;
-      if (!ws || d.knew18) return false;   // knew18: first came after the update (teeny-golf/js/game.js)
+      if (!ws || d.knew20) return false;   // knew20: first came after the update (teeny-golf/js/game.js)
       const NEW = window.ARCADE_UPDATED["teeny-golf"].worlds, recent = Array.isArray(d.recent) ? d.recent : [];
       const went = (id) => { const w = ws[id]; return recent.includes(id) || !!(w && typeof w === "object" && (w.best || w.at > 0 || w.cur || (Array.isArray(w.scores) && w.scores.some((x) => x)))); };
       return !NEW.some(went) && Object.keys(ws).some((id) => !NEW.includes(id) && went(id));
@@ -144,6 +145,7 @@ window.ARCADE_KIND = {
   "trail-ride": "Word ladder",   // TRAIL RIDE
   "marble-run": "Contraption puzzle",   // MARBLE RUN
   "stained-glass": "Light and colour",   // STAINED GLASS
+  "orbit-cipher": "Ring rotation",   // ORBIT CIPHER
 };
 
 // PLACE: where each game lives in the arcade town (town.html, Jaime approved 2026-12-23). Every game on the shelf
@@ -164,6 +166,7 @@ window.ARCADE_PLACE = {
   "trail-ride": "booknook",   // TRAIL RIDE: the word ladder joins the other word games
   "marble-run": "cottage",   // MARBLE RUN: a toy-shelf contraption puzzle, with the other cottage toys
   "stained-glass": "castle",   // STAINED GLASS: the castle windows (Jaime, 2026-12-29)
+  "orbit-cipher": "observatory",   // ORBIT CIPHER: the observatory's own painted ceiling
   "jazz-jam": "fair",   // JAZZ JAM: the band plays at the Fairground (Jaime, 2026-12-29)
   "cookie-box": "bakery", "double-bubble-frosting": "bakery", "cake-stacks": "bakery", "sweet-sleuth": "bakery", "sunny-slice": "bakery",
   "snug-lunch": "bakery",
@@ -211,6 +214,7 @@ window.ARCADE_ORDER = [
   "plain-crossword",
   "snowfall-stars",
   "noon-and-moon",
+  "orbit-cipher",   // ORBIT CIPHER: with the other observatory puzzles
   "teeny-golf",
   "racer",   // Toot Toot Rally (on the list 2026-12-28): next to the other action games
   "jazz-jam",   // JAZZ JAM: first at the Fairground (Jaime, 2026-12-29)
@@ -403,6 +407,13 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("marblerun.v1"), done = d && d.done && typeof d.done === "object" ? Object.values(d.done) : [];
       const n = done.length, b = done.filter((x) => x && x.bonus).length;
       return { stats: [n && `${n} of 24 levels`, b && `${b} bonus star${b === 1 ? "" : "s"}`], cont: false }; } },
+  // ORBIT CIPHER (2026-12-29): pull brass levers to turn the painted rings of the observatory ceiling until every planet
+  // sits in its silhouette (Jaime's idea, like an orrery puzzle). Endless. Saves in orbit-cipher-v1: stats = { "<size>-<diff>":
+  // { solved, perfect } } (perfect = in the fewest presses), games = the orrery in play for each size and difficulty.
+  { id: "orbit-cipher", name: "Orbit Cipher", url: "/orbit-cipher/", img: "img/orbit-cipher.jpg", saves: ["orbit-cipher-"], blurb: "Pull the brass levers to turn the painted rings, and line every planet up with its silhouette.", color: "#c9d5e8", tags: ["puzzle"],
+    read: (s) => { const d = s.json("orbit-cipher-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
+      const n = st.reduce((a, x) => a + (x.solved | 0), 0), p = st.reduce((a, x) => a + (x.perfect | 0), 0);
+      return { stats: [n && `${n} solved`, p && `${p} perfect`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.presses) && g.presses.length > 0) }; } },
   // STAINED GLASS (2026-12-28): turn mirrors to send sunlight through coloured panes and light every lantern. Endless.
   // Saves in stained-glass-v1: gallery = finished windows, games = the board in play for each size and difficulty.
   { id: "stained-glass", name: "Stained Glass", url: "/stained-glass/", img: "img/stained-glass.jpg", saves: ["stained-glass-"], blurb: "Turn the mirrors, mix the light, and light every lantern in a garden window.", color: "#c8cfea", tags: ["puzzle"],
@@ -725,7 +736,7 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("roly-poly-lanes.v1"), b = d && typeof d.best === "number" ? d.best : null;
       return { stats: [b !== null && `Best ${b}`], cont: !!(d && d.game && typeof d.game === "object") }; } },
   // Teeny Golf (launched 2026-12-24). Cover buddy: Capy in his golf-ball hat with a putter. Saves in teeny-golf.v1: worlds[id] = { at: next hole, best: lowest total, cur: the ball mid-hole }, nine holes a world.
-  { id: "teeny-golf", name: "Teeny Golf", url: "/teeny-golf/", img: "img/teeny-golf.jpg", saves: ["teeny-golf."], blurb: "Pull back to aim and let go to putt, round eighteen cozy worlds with a friend to hold the flag.", color: "#c2e0b8", tags: ["cozy", "action"],
+  { id: "teeny-golf", name: "Teeny Golf", url: "/teeny-golf/", img: "img/teeny-golf.jpg", saves: ["teeny-golf."], blurb: "Pull back to aim and let go to putt, round twenty cozy worlds with a friend to hold the flag.", color: "#c2e0b8", tags: ["cozy", "action"],
     read: (s) => { const d = s.json("teeny-golf.v1"), ws = d && d.worlds && typeof d.worlds === "object" ? s.vals(d.worlds).filter((w) => w && typeof w === "object") : [];
       const n = ws.filter((w) => typeof w.best === "number").length;
       return { stats: [n && `${n} world${n === 1 ? "" : "s"} done`], cont: ws.some((w) => (w.at > 0 && w.at < 9) || !!w.cur) }; } },

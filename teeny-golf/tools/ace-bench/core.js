@@ -24,16 +24,17 @@
     for (const f of h.puffs) { if (f.period) ps.push(f.period); if (f.spin) ps.push(TAU / Math.abs(f.spin)); }
     for (const c of h.bumpers) { if (c.period) ps.push(c.period); if (c.pulse) ps.push(c.pulse); }
     for (const s of h.bridges) if (s.period) ps.push(s.period);
+    for (const w of h.devils || []) if (w.period) ps.push(w.period);
     if (!ps.length) return 0;
     return Math.min(12, Math.max(...ps));
   }
 
-  function reset(h) { for (const k of ['ramps', 'slopes', 'boosts', 'tiles']) for (const o of h[k]) o.on = false; }
+  function reset(h) { for (const k of ['ramps', 'slopes', 'boosts', 'tiles']) for (const o of h[k]) o.on = false; if (PHY.reset) PHY.reset(h); }
 
   // one putt from the tee, as the game plays it. rec: keep the path and the events.
   function run(h, deg, p, t0, rec) {
     reset(h);
-    const a = (deg * Math.PI) / 180, v = PHY.launch(Math.min(1, Math.max(0.03, p)));
+    const a = (deg * Math.PI) / 180, v = PHY.launch(Math.min(PH.PMAX || 1, Math.max(0.03, p)));
     const b = { x: h.tee[0], y: h.tee[1], vx: Math.cos(a) * v, vy: Math.sin(a) * v, nudges: 0, board: null };
     for (const m of h.movers) if (m.type === 'platform') { const q = PHY.platAt(m, t0); if (m.r ? Math.hypot(b.x - q.x, b.y - q.y) < m.r - 2 : Math.abs(b.x - q.x) < m.w / 2 && Math.abs(b.y - q.y) < m.h / 2) { b.board = m; b.caught = true; } }
     const ev = [], cx = h.cup[0], cy = h.cup[1];
@@ -80,13 +81,13 @@
     const bad = (deg) => o.fwd && Math.abs(((deg - dirC + 540) % 360) - 180) > o.fwd;
     for (const t0 of phases) {
       const cells = [];
-      for (let deg = 0; deg < 360; deg += CA) for (let p = 0.04; p <= 1.0001; p += CP) { if (bad(deg)) continue; const r = run(h, deg, p, t0); sims++; cells.push([r.minD, deg, p]); }
+      for (let deg = 0; deg < 360; deg += CA) for (let p = 0.04; p <= (o.pmax || PH.PMAX || 1) + 0.0001; p += CP) { if (bad(deg)) continue; const r = run(h, deg, p, t0); sims++; cells.push([r.minD, deg, p]); }
       const fine = new Map();
       const refine = (list, ra, rp) => {
         for (const [, d0, p0] of list) {
           for (let da = -ra; da <= ra + 1e-9; da += FA) for (let dp = -rp; dp <= rp + 1e-9; dp += FP) {
             const ia = Math.round((((d0 + da) % 360) + 360) % 360 / FA), ip = Math.round((p0 + dp) / FP);
-            if (ip < 8 || ip > 250 || bad(ia * FA)) continue;
+            if (ip < 8 || ip > Math.round((o.pmax || PH.PMAX || 1) / FP) || bad(ia * FA)) continue;
             const key = ia * 1000 + ip; if (fine.has(key)) continue;
             const r = run(h, ia * FA, ip * FP, t0); sims++; fine.set(key, r.minD);
           }
@@ -132,5 +133,105 @@
       rec, nearest: perPhase.map((q) => +q.best[0].toFixed(1)), sims, ms: Date.now() - T0, patched: !!job.patch,
     };
   }
-  self.BENCH = { getHole, timing, run, human, measure };
+  // ---- the par bench: a careful ordinary player. Each stroke it tries a sweep of putts, keeps the few that end
+  // nearest the cup (by the walking distance round walls and water), plays the steadiest of them with human noise,
+  // and carries on from where the ball stops, until it sinks (at most 10 strokes). trials rounds per hole.
+  function field(h) {
+    const S = 4, NX = 90, NY = 150, D = new Float32Array(NX * NY).fill(1e9), ok = new Uint8Array(NX * NY);
+    const inP = PHY.inPoly;
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+      const x = i * S + 2, y = j * S + 2;
+      let f = inP(h.course, x, y);
+      if (f) for (const d of h.drops) if (inP(d, x, y) && !h.bridges.some((q) => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h)) { f = false; break; }
+      if (f) for (const e of h.edges) { if (e.open) continue; const [qx, qy] = PHY.segClosest(x, y, e[0], e[1], e[2], e[3]); if (Math.hypot(x - qx, y - qy) < 3) { f = false; break; } }
+      ok[j * NX + i] = f ? 1 : 0;
+    }
+    const ci = Math.max(0, Math.min(NX - 1, Math.floor(h.cup[0] / S))), cj = Math.max(0, Math.min(NY - 1, Math.floor(h.cup[1] / S)));
+    // Dijkstra-lite: a bucket queue on 8 neighbours
+    const q = [[ci, cj]]; D[cj * NX + ci] = 0; let head = 0;
+    const N8 = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
+    while (head < q.length) {
+      const [i, j] = q[head++], d0 = D[j * NX + i];
+      for (const [di, dj, c] of N8) { const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= NX || b >= NY || !ok[b * NX + a]) continue; const nd = d0 + c * S; if (nd < D[b * NX + a] - 0.01) { D[b * NX + a] = nd; q.push([a, b]); } }
+    }
+    return (x, y) => { const i = Math.max(0, Math.min(NX - 1, Math.floor(x / S))), j = Math.max(0, Math.min(NY - 1, Math.floor(y / S))); const v = D[j * NX + i]; return v < 1e8 ? v : 2000; };
+  }
+  function putt(h, x, y, deg, p, t0) {   // one putt from (x, y), the hole's state carried on (bales, gates)
+    for (const k of ['ramps', 'slopes', 'boosts', 'tiles']) for (const o of h[k]) o.on = false;
+    const a = (deg * Math.PI) / 180, v = PHY.launch(p), b = { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, nudges: 0, board: null }, ev = [];
+    let t = t0, moved = false;
+    for (let i = 0, n = PH.MAX_ROLL / PH.DT; i < n; i++) {
+      ev.length = 0; const r = PHY.step(b, h, t, PH.DT, ev); t += PH.DT;
+      if (r === 'sink') return { sink: 1, x: h.cup[0], y: h.cup[1], t };
+      if (r === 'out') return { out: 1, x, y, t };
+      if (b.vx === 0 && b.vy === 0 && !b.air) {
+        const rm = b.ride && !b.ride.r ? Math.abs(PHY.glide(b.ride, t).vx) + Math.abs(PHY.glide(b.ride, t).vy) > 0.5 : false;
+        if (rm) moved = true;
+        if (!(b.ride && !b.ride.r && (rm || !moved))) return { x: b.x, y: b.y, t };
+      }
+    }
+    return { x: b.x, y: b.y, t };
+  }
+  // a player reads the tip: stepping on a footprint that opens the way counts as getting closer
+  const pressed = (h) => (h.buttons || []).filter((q) => q.down).length;
+  function parBot(job) {
+    const T0 = Date.now(), o = job.opts || {}, h = getHole(job.wid, job.hi, job.patch), dist = field(h), P = timing(h);
+    const trials = o.trials || 10, r = rng(777 + job.hi * 31), gauss = () => { const u = r() || 1e-9, v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * v); };
+    const scores = [], firsts = [];
+    for (let k = 0; k < trials; k++) {
+      PHY.reset(h); reset(h);
+      let x = h.tee[0], y = h.tee[1], t = P ? P * r() : 0, n = 0;
+      while (n < 10) {
+        n++;
+        const kept = PHY.keep(h), cand = [];
+        for (let deg = 0; deg < 360; deg += o.da || 4) for (let p = 0.08; p <= PH.PMAX + 1e-6; p += o.dp || 0.07) {
+          const q = putt(h, x, y, deg, p, t), pr = pressed(h); PHY.restore(h, kept);
+          cand.push([(q.sink ? -50 : q.out ? dist(x, y) + 60 : dist(q.x, q.y)) - 150 * (pr - pressed(h)), deg, p]);
+        }
+        cand.sort((a, b) => a[0] - b[0]);
+        let best = null;
+        for (const [, deg, p] of cand.slice(0, 6)) {   // the steadiest of the best few, under a little noise
+          let sum = 0;
+          for (let i = 0; i < 6; i++) { const z = NOISE[(i * 7 + n) % 400]; const q = putt(h, x, y, deg + z[0] * 1.5, p * (1 + z[1] * 0.04), t + (P ? z[2] * 0.1 : 0)); const pr = pressed(h); PHY.restore(h, kept); sum += (q.sink ? -50 : q.out ? dist(x, y) + 60 : dist(q.x, q.y)) - 150 * (pr - pressed(h)); }
+          if (!best || sum < best[0]) best = [sum, deg, p];
+        }
+        const q = putt(h, x, y, best[1] + gauss() * 1.5, best[2] * (1 + gauss() * 0.04), t + (P ? gauss() * 0.1 : 0));
+        if (n === 1) firsts.push(+best[2].toFixed(2));
+        if (q.sink) break;
+        x = q.x; y = q.y; t = q.t + 1 + r() * (P || 1);
+      }
+      scores.push(n);
+    }
+    const mean = scores.reduce((a, b) => a + b, 0) / scores.length;
+    return { wid: job.wid, hi: job.hi, name: h.name, par: h.par, scores, mean: +mean.toFixed(2), parRate: scores.filter((v) => v <= h.par).length / scores.length,
+      aces: scores.filter((v) => v === 1).length, worst: Math.max(...scores), firstPower: firsts, ms: Date.now() - T0 };
+  }
+
+  // ---- the tunnel check: hard putts in every direction; does the ball's middle ever cross a rail or a wall?
+  function cross(ax, ay, bx, by, cx, cy, dx, dy) {
+    const d = (bx - ax) * (dy - cy) - (by - ay) * (dx - cx); if (Math.abs(d) < 1e-9) return false;
+    const u = ((cx - ax) * (dy - cy) - (cy - ay) * (dx - cx)) / d, v = ((cx - ax) * (by - ay) - (cy - ay) * (bx - ax)) / d;
+    return u > 0 && u < 1 && v > 0 && v < 1;
+  }
+  function tunnel(job) {
+    const T0 = Date.now(), o = job.opts || {}, h = getHole(job.wid, job.hi, job.patch), P = timing(h), bad = [], powers = o.powers || [0.8, 1, 1.15, 1.3];
+    let sims = 0, outs = 0;
+    for (const t0 of P ? [0.37, P * 0.33 + 0.37, P * 0.66 + 0.37] : [0]) for (let deg = 0; deg < 360; deg += o.da || 2) for (const p of powers) {
+      reset(h);
+      const a = (deg * Math.PI) / 180, v = PHY.launch(p), b = { x: h.tee[0], y: h.tee[1], vx: Math.cos(a) * v, vy: Math.sin(a) * v, nudges: 0, board: null }, ev = [];
+      let t = t0; sims++;
+      for (let i = 0, n = PH.MAX_ROLL / PH.DT; i < n; i++) {
+        const x0 = b.x, y0 = b.y; ev.length = 0;
+        const r = PHY.step(b, h, t, PH.DT, ev); t += PH.DT;
+        if (r === 'sink') break;
+        if (r === 'out') { if (!h.drops.some((d) => PHY.inPoly(d, b.x, b.y))) { outs++; if (bad.length < 6) bad.push({ deg, p, kind: 'left the course', at: [Math.round(b.x), Math.round(b.y)] }); } break; }
+        if (ev.some((e) => e[0] === 'tunnel')) continue;
+        for (const e of h.edges) if (!e.open && cross(x0, y0, b.x, b.y, e[0], e[1], e[2], e[3])) { if (bad.length < 6) bad.push({ deg, p, kind: 'crossed a wall', at: [Math.round(b.x), Math.round(b.y)], ev: ev.map((q) => q[0]) }); outs++; break; }
+        for (const g of h.gates || []) if (!g.open && cross(x0, y0, b.x, b.y, g.ax, g.ay, g.bx, g.by)) { outs++; if (bad.length < 6) bad.push({ deg, p, kind: 'crossed a gate', at: [Math.round(b.x), Math.round(b.y)] }); break; }
+        if (b.vx === 0 && b.vy === 0 && !b.air && !b.ride) break;
+      }
+    }
+    return { wid: job.wid, hi: job.hi, name: h.name, sims, fails: outs, bad, ms: Date.now() - T0 };
+  }
+  self.BENCH = { getHole, timing, run, human, measure, parBot, tunnel, field };
 })();

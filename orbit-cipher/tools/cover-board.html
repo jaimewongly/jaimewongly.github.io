@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Orbit Cipher: cover board</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>html, body { margin: 0; background: transparent; } #board { display: block; width: 600px; height: 600px; }</style></head>
+<body>
+<!-- The arcade cover's board picture (arcade/tools/covers/render_covers.py LIVE_BOARDS): a 4-ring Medium ceiling two
+     presses from solved, two planets already home in their gold-edged silhouettes. ?seed= picks another orrery. -->
+<svg id="board" viewBox="-2 -2 404 404"></svg>
+<script src="../js/orrery.js"></script>
+<script src="../js/art.js"></script>
+<script>
+(function () {
+  // the first orrery from ?seed= on that has exactly two planets home two presses from the end, spread round the ceiling
+  const q = new URLSearchParams(location.search);
+  let p, pos;
+  for (let seed = +(q.get("seed") || 31); ; seed++) {
+    p = Orrery.generate(q.get("size") || "large", q.get("diff") || "medium", seed);
+    const way = Orrery.solution(p, p.start);
+    pos = p.start.slice(); way.slice(0, -2).forEach((i) => { pos = Orrery.press(pos, p.levers[i], p.n); });
+    const home = pos.filter((k, i) => k === p.goal[i]).length;
+    const quad = new Set(pos.map((k, i) => Math.floor(((ART.angleOf(k, p.n[i]) + 90 + 360) % 360) / 90)));
+    if (home === 2 && quad.size >= 3) break;
+  }
+  const g = ART.geometry(p.n.length);
+  let s = ART.fresco(p);
+  p.goal.forEach((k, i) => { const [x, y] = ART.at(g.radii[i], ART.angleOf(k, p.n[i])); s += ART.silhouette(p.planets[i], x, y, g.pr, pos[i] === k); });
+  pos.forEach((k, i) => { const [x, y] = ART.at(g.radii[i], ART.angleOf(k, p.n[i])); s += ART.planet(p.planets[i], x, y, g.pr); });
+  s += ART.rim();
+  document.getElementById("board").innerHTML = s;
+  document.title = "ready";
+})();
+</script>
+</body>
+</html>

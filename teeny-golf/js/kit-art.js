@@ -52,7 +52,7 @@ window.KIT_ART = (() => {
       const im = new Image(), done = () => { busy--; landed(w); pump(); };
       im.onload = () => { (SP[w] = SP[w] || {})[k] = { im, ax, ay, w: im.naturalWidth || im.width, h: im.naturalHeight || im.height }; done(); };
       im.onerror = done;
-      im.src = 'img/' + src + '?v=tg73';
+      im.src = 'img/' + src + '?v=tg74';
     }
   }
   function loadSet(w, first) {
@@ -591,20 +591,22 @@ window.KIT_ART = (() => {
     const hop = S.flagHop ? Math.abs(Math.sin((1 - S.flagHop) * Math.PI * 6)) * 7 * S.flagHop : 0;
     ctx.globalAlpha = near ? 0.35 : 1;
     // the world's caddie stands by the cup (the flag flies away from them)
-    const side = T.caddieSide || 1, cheer = S.phase === 'sinking' || S.phase === 'card';
+    const side = h.cadSide || T.caddieSide || 1, cheer = S.phase === 'sinking' || S.phase === 'card';
     const fs = 1, held = has(T, 'cad-flag');   // a caddie in the art holds the flag themselves
     const fx = h.cup[0] + 2 * fs, fy = h.cup[1] - 2 - hop;
-    if (!held) {
+    if (!held || h.cadAt) {   // (a caddie standing off at cadAt leaves the flag planted in the cup)
     ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy - 36); ctx.strokeStyle = OUT; ctx.lineWidth = px(3.4); ctx.stroke();
     ctx.strokeStyle = '#fff8e8'; ctx.lineWidth = px(1.2); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(fx + fs, fy - 36); ctx.lineTo(fx + 22 * fs, fy - 29); ctx.lineTo(fx + fs, fy - 22); ctx.closePath();
     ctx.fillStyle = T.flag; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();
-    } else {
+    }
+    if (held) {
       const bob = cheer && !reduced ? Math.abs(Math.sin(t * 7)) * 3 : 0;
       // stand on the roomier side of the cup (mirrored if it has to swap sides)
       const xs = h.course.map((p) => p[0]), room = (sd) => Math.min(...xs.filter(() => true).map(() => 1e9), sd > 0 ? Math.max(...xs) - h.cup[0] : h.cup[0] - Math.min(...xs));
-      const sd = room(side) < 52 ? -side : side; cadSd = sd;
-      sp(ctx, T, cheer ? 'cad-cheer' : 'cad-flag', h.cup[0] + sd * 30, h.cup[1] + 13 - bob - hop, 0.22 * (sd === side ? 1 : -1), 0, 0.22);
+      const sd = h.cadSide || room(side) >= 52 ? side : -side; cadSd = sd;   // (a hole may pin the side: cadSide)
+      const at = h.cadAt || [h.cup[0] + sd * 30, h.cup[1] + 13];   // (a hole may stand the caddie at its own spot, feet at cadAt, off a narrow lane)
+      sp(ctx, T, h.cadAt && has(T, 'cad-stand') ? 'cad-stand' : cheer || h.cadAt ? 'cad-cheer' : 'cad-flag', at[0], at[1] - bob - hop, 0.22 * (sd === side ? 1 : -1), 0, 0.22);
     }
     ctx.globalAlpha = 1;
     for (const m of h.movers) if (m.type !== 'platform') mover(ctx, m, t, T, px, reduced);

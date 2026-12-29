@@ -199,10 +199,12 @@ window.SND = (() => {
     cancel() { lab(LAB_LEVEL.cancel, (v) => v.tone({ f: 520, to: 420, dur: 0.09, vol: 0.06, type: 'triangle', lp: 1800 })); },
     // the putt: a wooden "tock", fuller for a big putt
     putt(p) {
-      buzz(p > 0.7 ? 'medium' : 'light');
+      buzz(p > 1 ? 'heavy' : p > 0.7 ? 'medium' : 'light');
+      const q = Math.min(1, p);   // the extra-hard putt is no louder, just a firmer knock and a little whoosh
       lab(LAB_LEVEL.putt, (v) => {
-        v.tone({ f: 760 + 260 * p, to: 420, glide: 0.05, dur: 0.08, vol: 0.09 + 0.05 * p, type: 'triangle', lp: 2600 });
-        v.noise({ filter: 'bandpass', f: 1800, dur: 0.03, vol: 0.04 + 0.03 * p, q: 1.5 });
+        v.tone({ f: 760 + 260 * q, to: 420, glide: 0.05, dur: 0.08, vol: 0.09 + 0.05 * q, type: 'triangle', lp: 2600 });
+        v.noise({ filter: 'bandpass', f: 1800, dur: 0.03, vol: 0.04 + 0.03 * q, q: 1.5 });
+        if (p > 1) v.noise({ at: 0.02, filter: 'bandpass', f: 900, to: 2400, dur: 0.16, vol: 0.025, q: 1.2 });
       });
     },
     // the ball knocks a rail: soft, quieter for a gentle touch. Each world's rail has its own material.
