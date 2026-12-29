@@ -16,6 +16,7 @@
   "cryptic-crosswords": [{"name": "win", "js": "document.querySelector('.pz-card').click(); __cryptic.solveIt()", "shots": [0.5, 3, 5.6]}],
   "patchwork-sums": [{"name": "win", "js": "document.getElementById('endlessBtn').click(); new Promise((ok) => { const t = setInterval(() => { if (!document.getElementById('play').classList.contains('hidden')) { clearInterval(t); ok(__patch.solveIt()); } }, 100); setTimeout(() => { clearInterval(t); ok(0); }, 15000); })", "shots": [0.5, 2, 5]}],
   "lantern-festival": [{"name": "win", "js": "__lanterns.solveIt()", "shots": [0.5, 2, 5]}],
+  "teeny-golf": [{"name": "world-show", "js": "new Promise((ok) => { const t = setInterval(() => { if (window.__tg && __tg.demoWin()) { clearInterval(t); ok(1); } }, 100); setTimeout(() => { clearInterval(t); ok(0); }, 15000); })", "shots": [1, 4, 9.5]}],
   "toy-box": [{"name": "win", "js": "TOYBOX_APP.openLevel(0); __toybox.win()", "shots": [0.5, 2, 5]}],
   "balance": [{"name": "win", "js": "__balance.win()", "shots": [0.5, 2, 5]}],
   "snug-lunch": [{"name": "win", "js": "BENTO.startGame({pack:'breakfast',band:'medium',i:0}); BENTO.fill(99)", "shots": [2, 5, 8]}],
