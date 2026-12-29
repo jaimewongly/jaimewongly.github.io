@@ -157,6 +157,10 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .rtab.on { background: var(--accent); color: #fff; }
 .combos { display: flex; flex-wrap: wrap; gap: 5px; }
 .combo { background: var(--accent-soft); border-radius: 8px; padding: 2px 8px; font-weight: 600; letter-spacing: 0.5px; font-variant-numeric: tabular-nums; }
+.combo .pl { font-size: 0.78em; font-weight: 500; margin: 0 0.14em; opacity: 0.6; }
+.combo.long { padding: 2px 6px; letter-spacing: 0; }
+.combo.long .pl { margin: 0 0.05em; }
+.combo.xl { font-size: 0.86em; padding: 2px 5px; }   /* 7 to 9 squares (not made today: runs stop at 6) */
 .combo.no { background: #efe8e1; color: #b8a597; text-decoration: line-through; }
 .combo .got { font-style: normal; display: inline-block; min-width: 1.35em; padding: 0 0.2em; border-radius: 999px; background: var(--accent); color: #fff; text-align: center; }
 .combo.more { background: none; color: var(--ink-soft); font-weight: 400; letter-spacing: 0; }
@@ -190,6 +194,14 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
   .pad { grid-template-columns: repeat(9, 1fr); gap: 4px; }
   .pad button { aspect-ratio: 0.8; font-size: 1.4rem; border-radius: 10px; border-width: 2.5px; box-shadow: 0 3px 0 var(--ink); }
   .tool { flex-direction: column; font-size: 0.78rem; padding: 4px 2px; }
+}
+@media (max-width: 360px) {   /* small phones: the run tabs and the count share one line, the sets sit tighter */
+  .helper-head { gap: 4px; margin-bottom: 4px; }
+  .rtab { padding: 1px 7px; font-size: 0.82rem; min-height: 28px; }
+  .helper-head .ways { font-size: 0.74rem; }
+  .combos { gap: 4px; }
+  .combo { font-size: 0.86rem; }
+  .combo.xl { font-size: 0.78rem; }
 }
 
 /* ---------------- iPad and other tablets (2026-12-23) ---------------- */

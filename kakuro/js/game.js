@@ -387,11 +387,12 @@
     const ok = (cb) => !dup && (cb & pm) === pm;
     const live = all.filter(ok);
     const sorted = live.concat(all.filter((cb) => !ok(cb)));
-    const join = run.cells.length > 4 ? "" : " + ";
-    const max = run.cells.length > 5 ? 10 : 14;
+    // one format for every length (2026-12-29): the numbers with small plus signs, "2+6+7", tight enough for long sets
+    const join = `<span class="pl">+</span>`;
+    const max = run.cells.length > 4 ? 8 : 14;
     // in a set that still fits, the numbers already in the run are marked as placed
     const digitsHtml = (cb) => K.digitsOf(cb).map((d) => ok(cb) && pm & (1 << d) ? `<i class="got" title="already placed">${d}</i>` : d).join(join);
-    let chips = sorted.slice(0, max).map((cb) => `<span class="combo${ok(cb) ? "" : " no"}">${digitsHtml(cb)}</span>`).join("");
+    let chips = sorted.slice(0, max).map((cb) => `<span class="combo${ok(cb) ? "" : " no"}${run.cells.length > 4 ? " long" : ""}${run.cells.length > 6 ? " xl" : ""}">${digitsHtml(cb)}</span>`).join("");
     if (sorted.length > max) chips += `<span class="combo more">+${sorted.length - max} more</span>`;
     let must = "";
     if (live.length > 1) {
@@ -641,6 +642,8 @@
   }
   init();
   // the smoke robot's win hook (tools/smoke/hooks.json): fills in the open puzzle's answer, which wins it
-  window.__kakuro = { solveIt() { if (!P || won || $("play").classList.contains("hidden")) return 0; for (const i of P.white) vals[i] = P.sol[i]; render(); checkWin(); return 1; } };
+  window.__kakuro = { solveIt() { if (!P || won || $("play").classList.contains("hidden")) return 0; for (const i of P.white) vals[i] = P.sol[i]; render(); checkWin(); return 1; },
+    // for checks: select a run with this many squares (the longest if none), so the number-set panel shows it
+    pickRun(len) { if (!P) return 0; let k = P.runs.findIndex((r) => r.cells.length === len); if (k < 0) return 0; const r = P.runs[k], c = r.cells[0]; sel = c; dir = P.ra[c] === k ? "a" : "d"; render(); return P.runs[k].sum; } };
   if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => Sound.play("tap"));
 })();
