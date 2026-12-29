@@ -79,6 +79,7 @@ T = {
   "jazz-jam":        (228, '[["notes", 34, 38, -8, 1.05], ["note", 104, 30, 10, .95], ["notes", 100, 100, 12, .9], ["note", 36, 104, -6, .9], ["dot", 70, 70]]', {"w": "#2a345e", "i": "#3b467a", "T": 136, "dark": 1}, (38, 84)),   # the lounge's navy stage
   "trail-ride":      (25,  'lay("shoe", "cactus", "spark")', {"w": "#f6d2b6"}, (60, 82)),   # the desert trail
   "bath-time":       (219, 'lay("duck", "bubble")', {"w": "#cfdcf3"}, (50, 84)),   # the harbour's bath blue
+  "orbit-cipher":    (218, 'lay("planet", "spark")', (50, 86), (40, 85)),   # the painted ceiling's lapis, washed light (the gold rim pops on it)
 }
 # games drawn by their own tools/tile.html: none since 2026-12-29 (all 57 are recipes in covers.html)
 OWN = {}
