@@ -830,12 +830,15 @@
   // Each page has a back button that comes back to the café when it is opened with ?from=museum.
   const MENUS = [["cake-stacks", "Cake Stacks", "every cake in the caf\u00e9"], ["sweet-sleuth", "Sweet Sleuth", "every chocolate in the shop"], ["snug-lunch", "Snug Lunch", "every food in the kitchen"],
     ["cookie-box", "Cookie Box", "every cookie in the bakery"], ["kakuro", "Dim Sums", "every dish on the cart"]];
+  // each game's name comes from games.js (the master list), the one written here only if it can't be found; a hidden game's menu is left out
+  const MENU_GAME = (dir) => (window.ARCADE_GAMES || []).find((g) => typeof g.url === "string" && g.url.startsWith(`/${dir}/`));   // the app build adds index.html
+  const menus = () => MENUS.filter(([dir]) => !(window.ARCADE_HIDDEN || []).includes((MENU_GAME(dir) || {}).id)).map(([dir, name, what]) => [dir, (MENU_GAME(dir) || {}).name || name, what]);
   function cardHtml() {
     const nav = (n, of, what) => `<div class="nav"><button type="button" data-step="-1" aria-label="Previous ${what}">${A.ICON.back}</button><span>${n} of ${of}</span><button type="button" data-step="1" aria-label="Next ${what}">${A.ICON.next}</button></div>`;
     const close = `<button type="button" class="close" data-close>Close</button>`;
     if (card.type === "menus") return `<p class="eyebrow">From the other games</p><h2 id="mu-card-h">Menus</h2><span class="flo">${A.ICON.flourish}</span>
       <p class="fact">Every treat you have met in each game. Tap a menu to open it.</p>
-      <div class="mu-menu-list">${MENUS.map(([id, name, what]) => `<a class="mu-menu-row" href="../${id}/menu.html?from=museum${G.q ? "&museum=1" : ""}"><img src="img/${id}.jpg" alt="" loading="lazy"><span><b>${esc(name)}</b><small>${esc(what)}</small></span>${A.ICON.next}</a>`).join("")}</div>${close}`;
+      <div class="mu-menu-list">${menus().map(([id, name, what]) => `<a class="mu-menu-row" href="../${id}/menu.html?from=museum${G.q ? "&museum=1" : ""}"><img src="img/${id}.jpg" alt="" loading="lazy"><span><b>${esc(name)}</b><small>${esc(what)}</small></span>${A.ICON.next}</a>`).join("")}</div>${close}`;
     if (card.type === "person") {
       const p = A.PEOPLE[card.name];
       return `<div class="art person"><svg viewBox="-16 -26 132 164" aria-hidden="true">${A.framed(card.name)}</svg></div>
