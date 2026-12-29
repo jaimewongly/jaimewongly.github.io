@@ -29,7 +29,7 @@
     .hf-plate { overflow: visible; }
     .hf .sound-btn svg { stroke: #5a4636; } .hf .sound-btn .spk { fill: #fffaf3; } .hf .sound-btn .mute { stroke: #e0574b; }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=20261228drift">
+  <link rel="stylesheet" href="css/style.css?v=20261228fix">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='3' y='3' width='34' height='34' rx='8' fill='%23fffdf8' stroke='%237a4e32' stroke-width='2.5'/%3E%3Crect x='8' y='8' width='12' height='12' fill='%23e8694f' stroke='%237a4e32' stroke-width='1.6'/%3E%3Crect x='20' y='8' width='12' height='12' fill='%23f6d36b' stroke='%237a4e32' stroke-width='1.6'/%3E%3Crect x='8' y='20' width='12' height='12' fill='%238fc8ee' stroke='%237a4e32' stroke-width='1.6'/%3E%3Crect x='20' y='20' width='12' height='12' fill='%23b9a3e3' stroke='%237a4e32' stroke-width='1.6'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -54,6 +54,7 @@
             <button data-diff="easy" role="radio">Easy</button>
             <button data-diff="medium" role="radio">Medium</button>
             <button data-diff="hard" role="radio">Hard</button>
+            <button data-diff="master" role="radio">Master</button>
           </div>
         </div>
         <div class="status">
@@ -68,6 +69,7 @@
         <div id="loading" class="loading" hidden>Cutting new glass…</div>
       </main>
       <div class="hint-slot"><div id="hint-toast" class="hint-toast" role="status" aria-live="polite" hidden></div></div>
+      <div class="tray" id="tray" role="group" aria-label="Your pieces" hidden></div>
       <div class="key" id="key" aria-label="How colours mix"></div>
 
       <nav class="tools">
@@ -118,13 +120,22 @@
         <li>A <b>lantern</b> stops the light, and lights only when its own colour reaches it. Its middle shows the colour it wants.</li>
         <li>Beams cross each other without mixing.</li>
       </ul>
+      <h3>Master</h3>
+      <p>A Master window starts with only the suns, the prisms and the lanterns. Your pieces wait in the <b>tray</b> under the window: a few mirrors and coloured panes.</p>
+      <ul>
+        <li><b>Tap a piece</b> in the tray, then <b>tap an empty cell</b> to put it there. Or drag it there.</li>
+        <li><b>Tap a mirror</b> on the window to turn it. <b>Tap a pane</b> to take it back to the tray.</li>
+        <li><b>Drag a piece</b> to move it, or drag it back to the tray.</li>
+        <li>A pane colours every beam that passes through it, even two beams crossing there at once.</li>
+        <li>The panes keep their colours. Every piece in the tray is needed, and there is exactly one answer.</li>
+      </ul>
       <h3>How colours mix</h3>
       <div class="palette" id="palette"></div>
       <p class="muted small">All three colours together make brown, and no lantern wants brown.</p>
       <h3>Help</h3>
       <ul>
-        <li>Tap a lantern, pane or prism to see what it does.</li>
-        <li><b>Hint</b> turns one mirror the right way.</li>
+        <li>Tap a lantern, pane or prism to see what it does. (In Master, a tap on a pane you put down takes it back.)</li>
+        <li><b>Hint</b> turns one mirror the right way. In Master, Hint first takes back a piece in the wrong place, then turns a wrong mirror, then puts one piece where it belongs.</li>
         <li>Every window you finish keeps its own design in the <b>Gallery</b>.</li>
       </ul>
       <div class="shapes-row">
@@ -147,12 +158,12 @@
 
   <script src="../house/js/house-kit.js?v=20261227care"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
-  <script src="js/glass.js?v=20261228gold"></script>
+  <script src="js/glass.js?v=20261228fixd"></script>
   <script src="js/art.js?v=20261228fixb"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
   <script src="js/winsound.js?v=1"></script>
   <script src="js/sound.js?v=1"></script>
-  <script src="js/app.js?v=20261228driftb"></script>
+  <script src="js/app.js?v=20261228fixc"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

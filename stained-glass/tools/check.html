@@ -6,7 +6,10 @@
 <h1>Stained Glass: puzzle check</h1>
 <p>Makes puzzles at every difficulty and size and proves each one by brute force: every mirror setting is tried, and
 exactly one must light every lantern. The start setting must not be solved. Add <code>?n=200</code> to choose how many per
-difficulty (spread over the three sizes).</p>
+difficulty (spread over the three sizes).
+Master windows are proved by a second, separate solver (it follows the light with the ordinary simulator and decides cells
+in a different order): exactly one way to put down the tray pieces lights every lantern. <code>&nm=12</code> sets how many
+Master windows per size, <code>&master=0</code> skips them.</p>
 <pre id="out">running...</pre>
 <script src="../js/glass.js"></script>
 <script>
@@ -54,6 +57,61 @@ difficulty (spread over the three sizes).</p>
     lines.unshift(`${diff}: ${N} puzzles, ${fails} failed to make, mirrors ${rng(mir)} (avg ${avg(mir)}), lanterns ${rng(lan)} (avg ${avg(lan)}), panes ${rng(panes)} (avg ${avg(panes)}), decoy panes ${decoys}, lit at start ${rng(litStart)} (avg ${avg(litStart)}), turns ${rng(turns)} (avg ${avg(turns)}), bad starts ${fewTurns}, colour mixes avg ${avg(mixes)}, ` +
       `avg ${((performance.now() - t0) / N).toFixed(0)} ms each, slowest ${worst.toFixed(0)} ms, tries avg ${avg(tries)}, relaxed ${tries.filter((n) => n > 40000).length}`);
   }
+  // ---------- Master: an independent second solver ----------
+  // It never uses the game's own solver (masterCount/traceM): it follows the light with the ordinary simulate() on the
+  // board with pieces put down, and branches on the undecided cell with the LOWEST index the light crosses (a
+  // different order from the game's solver). A leaf counts when every lantern lights and every piece put down is
+  // touched by the light. Exactly one leaf must be found, and it must be the puzzle's answer, with every tray piece.
+  function solverB(p, cap) {
+    const decided = new Map(), left = {}, L = Glass.lanterns(p);
+    p.tray.forEach((t) => { left[t] = (left[t] || 0) + 1; });
+    const types = Object.keys(left);
+    let found = [], nodes = 0;
+    const board = () => { const cells = p.cells.slice(), mirrors = [], states = []; decided.forEach((v, ci) => { if (v === "x") return; cells[ci] = v[0] === "M" ? "M" : v; }); cells.forEach((c, ci) => { if (c === "M") { mirrors.push(ci); states.push(+decided.get(ci)[1]); } }); return { pz: { w: p.w, h: p.h, suns: p.suns, cells, mirrors }, states }; };
+    (function go() {
+      if (found.length > 1 || ++nodes > cap) return;
+      const { pz, states } = board(), r = Glass.simulate(pz, states);
+      const piecesLeft = types.some((t) => left[t] > 0);
+      const crossed = [...r.passed.keys()].filter((ci) => p.cells[ci] === "." && !decided.has(ci)).sort((a, b) => a - b);
+      if (piecesLeft && crossed.length) {
+        const ci = crossed[0];
+        decided.set(ci, "x"); go();
+        for (const t of types) { if (!left[t]) continue; left[t]--; for (const o of t === "M" ? ["M0", "M1"] : [t]) { decided.set(ci, o); go(); } left[t]++; }
+        decided.delete(ci);
+        return;
+      }
+      if (!L.every((ci) => r.lit.has(ci))) return;
+      const touchedAll = [...decided].every(([ci, v]) => v === "x" || (v[0] === "M" ? r.hit.has(pz.mirrors.indexOf(ci)) : r.passed.has(ci)));
+      if (!touchedAll) return;
+      found.push([...decided].filter(([, v]) => v !== "x").map(([ci, v]) => ci + ":" + v).sort().join(" "));
+    })();
+    return { found, nodes, over: nodes > cap };
+  }
+  let unproved = 0;
+  if (q.get("master") !== "0") {
+    const NM = +q.get("nm") || Math.max(6, Math.round(N / 4)), cap = +q.get("cap") || 4e6;
+    for (const size of sizes) {
+      const t0 = performance.now(); let made = 0, mbad = 0, nodesA = [], nodesB = [], over = 0;
+      for (let i = 0; i < NM; i++) {
+        const seed = (i * 2654435761 + 31 + size.length * 101) >>> 0;
+        let p;
+        try { p = Glass.generate(size, "master", seed); } catch (e) { mbad++; lines.push(`FAIL master ${size} seed ${seed}: ${e.message}`); continue; }
+        made++; nodesA.push(p.nodes);
+        const want = p.answer.map((a) => a.ci + ":" + (a.t === "M" ? "M" + a.s : a.t)).sort().join(" ");
+        const B = solverB(p, cap); nodesB.push(B.nodes);
+        if (B.over) { over++; unproved++; lines.push(`MASTER ${size} seed ${seed}: second solver ran out of room (not proved)`); continue; }
+        const ok = B.found.length === 1 && B.found[0] === want && p.answer.length === p.tray.length;
+        // the empty board lights nothing, the answer lights everything, and every piece is needed
+        const ap = Glass.answerPlaced(p), lit0 = Glass.traceM(p.w, p.h, p.suns, p.cells, false).lit.size;
+        const allOn = Glass.masterSolved(p, ap), needed = p.tray.every((_, k) => !Glass.masterSolved(p, ap.map((pl, j) => (j === k ? null : pl))));
+        if (!ok || lit0 || !allOn || !needed) { mbad++; lines.push(`BAD master ${size} seed ${seed}: second solver found ${B.found.length} (${B.found.join(" | ")}), want ${want}; lit at start ${lit0}, answer works ${allOn}, every piece needed ${needed}`); }
+      }
+      bad += mbad;
+      const avg = (a) => (a.reduce((x, y) => x + y, 0) / Math.max(1, a.length)).toFixed(0);
+      lines.push(`master ${size}: ${made} made, ${mbad} bad, ${over} not proved; game solver nodes avg ${avg(nodesA)} (${Math.min(...nodesA)}-${Math.max(...nodesA)}), second solver nodes avg ${avg(nodesB)}, ${((performance.now() - t0) / NM).toFixed(0)} ms each`);
+    }
+  }
+  if (unproved) lines.unshift(`${unproved} Master windows too big for the second solver at cap ${q.get("cap") || 4e6} (raise &cap= to prove them)`);
   lines.unshift(bad ? `${bad} BAD PUZZLES (not exactly one answer, or a start with lanterns lit / too few turns)` : "ALL GOOD: every puzzle has exactly one answer, no lantern lit at the start, enough mirrors to turn");
   out.textContent = lines.join("\n");
   document.title = bad ? "check: BAD" : "check: OK";
