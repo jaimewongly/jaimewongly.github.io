@@ -110,6 +110,12 @@ window.JJ_MUSIC = (() => {
   //   cut: [hold (s), fade (s)] to damp it early (optional)
   const RIDES = {
     now: { metal: [[3150, 1], [4280, 0.7], [5360, 0.55], [6900, 0.4], [2520, 0.5]], ring: 0.45, hiss: 1.1, hissFade: 0.1, secs: 1.4, lp: 6000, q: 0.4, vol: 0.085, pan: 0.38, wet: 0.3 },
+    // B: a soft brushed ride: darker metal, a short brushy wash, damped early
+    brushed: { metal: [[2650, 0.5], [3500, 0.35], [4300, 0.22], [2100, 0.3]], ring: 0.22, hiss: 0.9, hissFade: 0.07, secs: 0.9, lp: 3400, q: 0.3, vol: 0.19, pan: 0.38, wet: 0.3, cut: [0.08, 0.16] },
+    // C: a warm, low ting: lower metal with a small bell that rings a little longer, hardly any hiss
+    ting: { metal: [[1760, 0.8], [2350, 0.55], [2940, 0.5, 0.6], [3700, 0.22], [1180, 0.25]], ring: 0.3, hiss: 0.25, hissFade: 0.04, secs: 1, lp: 4200, q: 0.5, vol: 0.105, pan: 0.38, wet: 0.3, cut: [0.12, 0.22] },
+    // D: a gentle closed hi-hat tick in place of the cymbal's wash
+    tick: { metal: [[3400, 0.25, 0.03], [4700, 0.15, 0.025]], ring: 0.03, hiss: 1, hissFade: 0.02, secs: 0.25, lp: 3400, q: 0.6, vol: 0.7, pan: 0.38, wet: 0.15, cut: [0.03, 0.02] },
   };
   const RIDE = RIDES.now;   // the ride every song plays (the crashes keep RIDES.now's metal whichever is picked)
   function rideBuf(c, r) {
