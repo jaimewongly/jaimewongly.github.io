@@ -11,14 +11,16 @@ html, body, button, a, input, select, textarea, label { touch-action: manipulati
   --cream: #fffaf3;
   --accent: #35a596;          /* teal: picked things, primary buttons */
   --accent-deep: #25796e;
-  --page: #e2f4ee;            /* the mint sky */
-  --frame: #fffaf3;           /* the board's frame */
-  --frame-shadow: #c3dfd4;
-  --cell-bg: #f6fcfa;
-  --cell-edge: #d3ece4;
-  --cell-given: #e1f3ed;      /* balloons already up at the start */
-  --cell-line: #ecf8f4;       /* the picked square's row and column */
-  --cell-pick: #d4f1ea;
+  --page: #d6efe9;            /* the mint sky (glow-up 2026-12-29: a touch deeper, so the cream clouds show) */
+  --frame: #c2e4e3;           /* the sky inside the basket rim, behind the squares and wind gusts */
+  --frame-shadow: #b98a52;
+  --cell-bg: #f1faf8;
+  --cell-edge: #8fc6c4;
+  --cell-given: #ffe9b5;      /* balloons already up at the start: warm sunny butter */
+  --given-edge: #d7a960;
+  --cell-line: #ddf2f0;       /* the picked square's row and column */
+  --cell-pick: #cdeee6;
+  --bshadow: #cfe5e3;         /* the little flat shadow under a balloon */
   --pick-ring: #35a596;
   --same: #8fcfc3;            /* a ring round other balloons at the picked height */
   --oops: #ffe1dc;
@@ -43,8 +45,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* the sky: a few flat clouds drifting very slowly */
 .sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.sky .cl { position: absolute; opacity: .9; animation: drift linear infinite; }
-@keyframes drift { from { transform: translateX(-30vw); } to { transform: translateX(130vw); } }
+.sky .cl { position: absolute; animation: drift ease-in-out infinite alternate; }
+.sky .cl svg { display: block; overflow: visible; }
+@keyframes drift { from { transform: translateX(-12px); } to { transform: translateX(12px); } }   /* clouds sway in their own patch of open sky */
 
 #app {
   position: relative; z-index: 1;
@@ -74,17 +77,25 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ---------- board: squares with arrow strips between them ---------- */
 .board-wrap { flex: 1; min-height: 0; display: flex; padding: 4px 0; position: relative; }
 .board { margin: auto; display: grid; position: relative; touch-action: manipulation; }
-.frame { grid-area: 1 / 1 / -1 / -1; margin: -7px; background: var(--frame);
-  border: 3px solid var(--outline); border-radius: 18px; box-shadow: 0 4px 0 var(--frame-shadow); }
+/* the board: a patch of sky inside a wicker rim, like a balloon basket's, with a pennant flying at each top corner */
+.frame { grid-area: 1 / 1 / -1 / -1; margin: -16px; position: relative; z-index: 0; border-radius: 24px;
+  border: 3px solid var(--outline); box-shadow: 0 4px 0 var(--frame-shadow);
+  background: #d9a46a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='M2 2H6M9 6H13' stroke='%239c6b3a' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.frame::before { content: ""; position: absolute; inset: 5px; border-radius: 16px; background: var(--frame); border: 2.5px solid var(--outline); }
+.frame .flag { position: absolute; top: -27px; width: 30px; height: 25px; }
+.frame .flag svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.frame .fl { left: 4px; }
+.frame .fr { right: 4px; }
 
 .cell { width: var(--cell); height: var(--cell); border: 0; padding: 0; position: relative; z-index: 1;
   border-radius: calc(var(--cell) * .18); background: var(--cell-bg);
   display: grid; place-items: center; outline: none;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
-  box-shadow: inset 0 0 0 1.5px var(--cell-edge); transition: background-color .15s; }
+  box-shadow: inset 0 0 0 1.5px var(--cell-edge); transition: background-color .15s; --bshadow: #cfe5e3; }
 .cell svg.pc { width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.cell.given { background: var(--cell-given); cursor: default; box-shadow: none; }
+.cell.given { background: var(--cell-given); cursor: default; box-shadow: inset 0 0 0 2px var(--given-edge); --bshadow: #f0d39a; }
 .cell.line { background: var(--cell-line); }
+.cell.given.line { background: #ffe2a2; }   /* a given in the picked row or column stays butter, just a shade deeper */
 .cell.same { box-shadow: inset 0 0 0 2.5px var(--same); }
 .cell.pick { background: var(--cell-pick); box-shadow: inset 0 0 0 3px var(--pick-ring); }
 .cell.err { background: var(--oops); box-shadow: inset 0 0 0 2px var(--oops-line); }
@@ -111,7 +122,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* the win: every balloon lifts in a wave */
 .board.won .cell { cursor: default; background: var(--cell-bg); box-shadow: none; }
-.board.won .cell.given { background: var(--cell-given); }
+.board.won .cell.given { background: var(--cell-given); box-shadow: inset 0 0 0 2px var(--given-edge); }
 .cell.lift svg.pc .bl { animation: lift .9s ease-in-out; transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes lift { 0%,100% { transform: translateY(0); } 45% { transform: translateY(-22%); } 75% { transform: translateY(-6%); } }
 
@@ -126,7 +137,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   box-shadow: 0 3px 0 #e3c4a8; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px 0 3px; position: relative; }
 .key svg.pc { width: 22px; height: 28px; pointer-events: none; margin-bottom: -1px; }
 .key .k { font-size: 19px; font-weight: 600; line-height: 1; color: var(--outline); }
-.key.done { opacity: .5; }
+.key.done { background: #f1f1ea; }
+.key.done > * { opacity: .45; }   /* faded, but the key itself stays solid so the meadow never shows through */
 .key.done::after { content: ""; position: absolute; top: -6px; right: -6px; width: 14px; height: 14px; border-radius: 50%; background: #c9ecd2; border: 2px solid var(--outline); }
 .key.cur { background: var(--cell-pick); }
 .key.tool { background: #fff; color: var(--ink-soft); }
@@ -151,11 +163,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: var(--cream); color: var(--ink); box-shadow: 0 3px 0 #e3c4a8; display: inline-flex; align-items: center; gap: 5px; }
 .btn svg { width: 20px; height: 20px; }
 .btn.primary { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
-.btn:disabled { opacity: .45; cursor: default; }
+.btn:disabled { cursor: default; background: #f1f1ea; color: #a9a29a; border-color: #cbb9a6; box-shadow: 0 3px 0 #ece0d2; }   /* faded but solid: no sky through it */
+.btn:disabled svg { opacity: .45; }
 .btn[hidden] { display: none; }
 /* the host and his speech bubble: hints and tips */
 .foot { display: flex; align-items: center; gap: 8px; width: min(100%, 440px); margin: 6px auto 0; position: relative; z-index: 2; }
-.host { flex: none; width: 88px; height: 152px; margin: -12px -4px -6px -2px; }   /* room for his big balloon */
+.host { flex: none; width: 78px; height: 135px; margin: 0 -2px 2px 0; }   /* room for his big balloon, clear of the buttons above */
 .host .d-happy, .r-art .d-happy { display: none; }
 .host.cheer .d-happy, .r-art .d-happy { display: inline; }
 .host.cheer .d-eyes, .r-art .d-eyes { display: none; }
@@ -171,9 +184,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hint.kind { color: var(--accent-deep); }
 
 /* the meadow and the far-off balloons */
-.meadow { position: fixed; left: 0; right: 0; bottom: 0; height: 46px; z-index: 0; pointer-events: none; }
+.meadow { position: fixed; left: 0; right: 0; bottom: 0; height: 118px; z-index: 0; pointer-events: none; overflow: hidden; }
 .meadow svg { width: 100%; height: 100%; display: block; }
-.sky .far { position: absolute; opacity: .9; animation: far-bob 9s ease-in-out infinite; }
+.sky .far { position: absolute; animation: far-bob 9s ease-in-out infinite; }
 .sky .far svg { width: 100%; display: block; }
 @keyframes far-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
 
@@ -237,8 +250,9 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
 @media (max-height: 700px) {
   .hf-tag { display: none; }
 }
-@media (max-height: 780px) { .host { width: 66px; height: 114px; margin: -8px -3px -8px -2px; } }
+@media (max-height: 780px) { .host { width: 62px; height: 107px; margin: 0 -2px 2px 0; } .meadow { height: 96px; } }
 @media (max-height: 620px) { .foot { display: none; } }
+@media (max-height: 620px) and (orientation: portrait) { .meadow { display: none; } }   /* a small phone upright: the buttons reach the bottom */
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
@@ -275,6 +289,7 @@ body { overflow-x: clip; }
   body { overflow-y: auto; }
   #app { height: auto; min-height: 100dvh; }
   .board-wrap { flex: none; height: calc(100dvh - 118px); min-height: 190px; }
+  .meadow { height: 64px; }
 }
 
 /* ---------- iPad (2026-12-23): the sky grows to fill the screen, and the buttons grow with it ---------- */
@@ -296,6 +311,7 @@ body { overflow-x: clip; }
   .foot { width: min(100%, 560px); }
   .hint { font-size: 17px; padding: 9px 14px; }
   .ribbon { width: min(520px, calc(100% - 24px)); padding: 14px 16px; }
+  .meadow { height: 170px; }
   .r-title { font-size: 28px; }
   .r-sub { font-size: 17px; }
   .r-art svg { width: 100px; height: 81px; }
@@ -314,7 +330,7 @@ body { overflow-x: clip; }
   .controls { margin-top: 8px; }
   .btn { min-height: 48px; }
   .foot { margin-top: 4px; }
-  .host { width: 66px; height: 114px; margin: -8px -3px -8px -2px; }
+  .host { width: 66px; height: 114px; margin: 0 -2px -6px 0; }
 }
 /* iPad on its side: the sky on the left, everything you press in a column on the right */
 @media (min-width: 1000px) and (min-height: 700px) and (orientation: landscape) {

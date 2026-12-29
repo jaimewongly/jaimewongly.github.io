@@ -27,7 +27,7 @@ window.ART = (() => {
       <path d="${d}" fill="${ENV[h]}"/>
       <g clip-path="url(#${id})"><rect x="${cx - R - 2}" y="${bb}" width="${2 * R + 4}" height="${R * 2}" fill="${ENV2[h]}"/>
         <rect x="${cx - R - 2}" y="${bt}" width="${2 * R + 4}" height="${bb - bt}" fill="${CREAM}"/>
-        <path d="${seams}" fill="none" stroke="${O}" stroke-width="${(sw * 0.5).toFixed(2)}" opacity=".35"/></g>
+        <path d="${seams}" fill="none" stroke="${ENV2[h]}" stroke-width="${(sw * 0.6).toFixed(2)}" stroke-linecap="round"/></g>
       <path d="${d}" fill="none" stroke="${O}" stroke-width="${sw}" stroke-linejoin="round"/>`;
     return { svg, cy, my, mx };
   }
@@ -38,7 +38,7 @@ window.ART = (() => {
     return `${e.svg}
       <path d="M${cx - e.mx} ${e.my} L${cx - 2.8} ${e.my + 3.2} M${cx + e.mx} ${e.my} L${cx + 2.8} ${e.my + 3.2}" stroke="${O}" stroke-width="${(sw * 0.8).toFixed(2)}" stroke-linecap="round"/>
       <rect x="${cx - 3.2}" y="${e.my + 3}" width="6.4" height="4.6" rx="1.3" fill="${BASKET}" stroke="${O}" stroke-width="${sw}" stroke-linejoin="round"/>
-      ${label ? `<text x="${cx}" y="${e.cy + 0.5}" text-anchor="middle" dominant-baseline="central" font-family="Fredoka, Trebuchet MS, sans-serif" font-weight="600" font-size="10" fill="${O}">${label}</text>` : ""}`;
+      ${label ? `<text x="${cx}" y="${e.cy + 0.5}" text-anchor="middle" dominant-baseline="central" font-family="Fredoka, Trebuchet MS, sans-serif" font-weight="600" font-size="11" fill="${O}">${label}</text>` : ""}`;
   }
 
   // A balloon at height h out of n: higher heights fly higher in the square, and their shadow shrinks.
@@ -46,7 +46,7 @@ window.ART = (() => {
     const low = 3.6, high = 0.2;
     const ty = n > 1 ? low - (h - 1) * (low - high) / (n - 1) : high;
     const rx = n > 1 ? 6.5 - (h - 1) * 4 / (n - 1) : 4;
-    return `<svg class="pc" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="38.5" rx="${rx.toFixed(2)}" ry="1.2" fill="#000" opacity=".08"/><g class="bl">${balloonShape(ty, h, h)}</g></svg>`;
+    return `<svg class="pc" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="38.5" rx="${rx.toFixed(2)}" ry="1.2" fill="var(--bshadow)"/><g class="bl">${balloonShape(ty, h, h)}</g></svg>`;
   }
 
   // a small balloon for the number keys (the digit sits underneath)
@@ -58,7 +58,7 @@ window.ART = (() => {
   // state: "" | "bad" (the two balloons there break it)
   function arrow(dir, state) {
     const rot = { up: 0, right: 90, down: 180, left: 270 }[dir];
-    const core = state === "bad" ? "#ffc4bc" : "#ffffff";
+    const core = state === "bad" ? "#ffc4bc" : CREAM;
     const d = "M13.8 16.6 C14 19.6 10 19.9 10 16.8 L10 4.6 M6.1 8.4 L10 4.6 L13.9 8.4";
     return `<svg viewBox="0 0 20 20" aria-hidden="true"><g transform="rotate(${rot} 10 10)">
       <path d="${d}" fill="none" stroke="${O}" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -77,7 +77,7 @@ window.ART = (() => {
     const EAR = "M35,90 C17,76 11,56 22,41 C29,32 42,27 54,30 C51,35 51,40 55,44 C66,51 76,61 78,72 Z";
     const HEAD = "M100,52 C150,52 177,78 177,115 C177,153 147,171 100,171 C53,171 23,153 23,115 C23,78 50,52 100,52 Z";
     const ears = [EAR, mirror(EAR)].map(d => `<path d="${d}"/>`).join(""), head = `<path d="${HEAD}"/>`;
-    const eye = x => `<ellipse cx="${x}" cy="107" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${x}" cy="107" rx="5.33" ry="10.4" fill="${O}"/><circle cx="${x + 1.82}" cy="102.3" r="1.71" fill="#fff"/>`;
+    const eye = x => `<ellipse cx="${x}" cy="107" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${x}" cy="107" rx="5.33" ry="10.4" fill="${O}"/><circle cx="${x + 1.82}" cy="102.3" r="1.71" fill="#fffaf2"/>`;
     return `<g stroke="${O}" stroke-width="10" stroke-linejoin="round" fill="${O}">${ears}${head}</g><g fill="${PIG.fur}">${ears}</g>
       <g fill="${PIG.peach}"><path d="${EAR}" transform="translate(45 64) scale(.56) translate(-45 -64)"/><path d="${mirror(EAR)}" transform="translate(155 64) scale(.56) translate(-155 -64)"/></g>
       <g fill="${PIG.fur}">${head}</g>
@@ -143,19 +143,79 @@ window.ART = (() => {
       `<g transform="translate(32 13)">${balloonShape(2, 4, "")}</g><g transform="translate(16 0)">${balloonShape(2, HOST.h, "")}</g></svg>`;
   }
 
-  // a flat cloud for the sky behind
+  // a flat cloud for the sky behind: Wobble Rock's house cloud (one bumpy shape, a flat bottom), cream with the one outline
   function cloud(w) {
-    return `<svg viewBox="0 0 60 26" width="${w}" aria-hidden="true"><path d="M8 22a7 7 0 0 1 2-13.6A10 10 0 0 1 28 5a9 9 0 0 1 15 4 7 7 0 0 1 9 13Z" fill="#ffffff" stroke="${O}" stroke-opacity=".18" stroke-width="2" stroke-linejoin="round"/></svg>`;
+    return `<svg viewBox="-33 -30 66 32" width="${w}" aria-hidden="true"><path d="M-30 0Q-30 -14 -14 -13Q-6 -28 10 -20Q30 -20 30 0Z" fill="${CREAM}" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/><path d="M-22 -4.5H18" stroke="#e3f1ee" stroke-width="3" stroke-linecap="round"/></svg>`;
   }
-  // a far-away balloon drifting in the sky
-  function far(h) { return `<svg viewBox="6 0 28 38" aria-hidden="true">${balloonShape(1, h, "", 2, true)}</svg>`; }
-  // the meadow along the bottom of the screen: two rolling hills
-  function meadow() {
-    return `<svg viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 40 C75 8 140 16 205 40 C270 64 330 26 400 20 V90 H0Z" fill="#c4e6c2" stroke="${O}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
-      <path d="M0 74 C95 54 180 62 255 80 C320 94 362 76 400 68 V90 H0Z" fill="#a9d9a8" stroke="${O}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+  // a far-away festival balloon drifting in the sky: one of the storm's patterned balloons (drawn by fancy, untouched)
+  function far(seed) { return fancy(seed); }
+
+  // a little festival pennant on a pole, for the board's top corners (side: -1 flies left, 1 flies right)
+  function pennant(side, c) {
+    const f = side < 0 ? "M10 3 L-6 7.5 L10 12 Z" : "M10 3 L26 7.5 L10 12 Z";
+    return `<svg viewBox="-8 0 36 30" aria-hidden="true"><path d="M10 2 V29" stroke="${O}" stroke-width="3.6" stroke-linecap="round"/><path d="M10 2 V29" stroke="#c99a66" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="${f}" fill="${c}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><circle cx="10" cy="2.2" r="2.4" fill="#f4c94e" stroke="${O}" stroke-width="1.6"/></svg>`;
+  }
+
+  // The countryside along the bottom of the screen, drawn to the real size (w x h px) so nothing stretches:
+  // far hills with patchwork fields and hedgerows, little trees (house trees.js), a near hill with a string of
+  // festival pennants between two posts, and a balloon resting on the launch field, tied to its peg.
+  function meadow(w, h) {
+    w = Math.max(200, Math.round(w)); h = Math.max(30, Math.round(h));
+    const id = "lfm" + (uid++), T = window.HOUSE_TREES;
+    const wave = (base, amp, len, ph) => { let d = `M-4 ${h + 4} L-4 ${(base + Math.sin(ph) * amp).toFixed(1)}`;
+      for (let x = 0; x <= w + 8; x += 8) d += ` L${x} ${(base + Math.sin(x / len + ph) * amp + Math.sin(x / (len * 0.43) + ph * 2) * amp * 0.3).toFixed(1)}`;
+      return d + ` L${w + 4} ${h + 4} Z`; };
+    const yAt = (base, amp, len, ph, x) => base + Math.sin(x / len + ph) * amp + Math.sin(x / (len * 0.43) + ph * 2) * amp * 0.3;
+    const B = [h * 0.3, h * 0.1, 70, 0.6], F = [h * 0.66, h * 0.08, 95, 2.2];
+    const back = wave(...B), front = wave(...F);
+    // patchwork fields on the far hills: slanted strips between hedgerows, in four flat field colours
+    const FIELDS = ["#cfe7a6", "#e8dea0", "#b8ddaa", "#d9ecb5"];
+    let fields = "", hedges = "";
+    const step = Math.max(46, w / 9);
+    for (let i = 0, x = -20; x < w + 40; i++, x += step) {
+      const x2 = x + step, sl = 18;
+      fields += `<path d="M${x.toFixed(1)} 0 L${x2.toFixed(1)} 0 L${(x2 + sl).toFixed(1)} ${h} L${(x + sl).toFixed(1)} ${h} Z" fill="${FIELDS[i % 4]}"/>`;
+      hedges += `<path d="M${x2.toFixed(1)} 0 L${(x2 + sl).toFixed(1)} ${h}" stroke="#8cc47f" stroke-width="3.2" stroke-linecap="round"/>`;
+    }
+    const mid = h * 0.47;   // a hedgerow running across the fields
+    hedges += `<path d="M-4 ${mid.toFixed(1)} ${Array.from({ length: Math.ceil(w / 20) + 2 }, (_, k) => `L${k * 20} ${(mid + Math.sin(k * 0.9) * 2).toFixed(1)}`).join(" ")}" fill="none" stroke="#8cc47f" stroke-width="3.2" stroke-linecap="round"/>`;
+    const tree = (kind, x, base, s, look, simple) => T ? T.svg(kind, x, (yAt(...base, x) + 2).toFixed(1), s, look, simple ? { simple: true, line: 2.4 } : undefined) : "";
+    let farTrees = "", nearTrees = "";
+    const kinds = ["oak", "poplar", "pine", "apple", "oak", "birch", "blossom"];
+    const fs = h / 150;
+    for (let i = 0, x = w * 0.06; x < w; i++, x += Math.max(70, w / 6.5)) farTrees += tree(kinds[i % kinds.length], Math.min(w - 22, x + (i % 2) * 14), B, 0.5 * Math.max(0.8, fs * 1.3), (i * 0.37) % 1, true);
+    // where things stand, by layout: a phone; an upright iPad (the sky in the middle); an iPad on its side (the sky on
+    // the left, so the pennants and the resting balloon go right, where the meadow shows)
+    const L = w < 600 ? { t: [0.86], p: [0.42, 0.72], g: 0.6 } : w < 1000 ? { t: [0.05, 0.3, 0.7, 0.95], p: [0.38, 0.6], g: 0.84 }
+      : { t: [0.03, 0.57, 0.83, 0.97], p: [0.62, 0.78], g: 0.9 };
+    const nt = L.t;
+    nt.forEach((f, i) => { nearTrees += tree(["apple", "oak", "pine", "blossom"][i % 4], w * f, F, Math.max(0.75, fs * 1.25), (i * 0.61) % 1); });
+    // the pennant string between two posts on the near hill
+    const px1 = w * L.p[0], px2 = w * L.p[1], py1 = yAt(...F, px1), py2 = yAt(...F, px2), pole = Math.min(30, h * 0.24);
+    const ax = px1, ay = py1 - pole, bx = px2, by = py2 - pole, sag = 9;
+    let flags = "";
+    const nf = Math.max(5, Math.round((bx - ax) / 16)), cols = ENV.slice(1);
+    for (let k = 1; k < nf; k++) {
+      const t = k / nf, x = ax + (bx - ax) * t, y = ay + (by - ay) * t + sag * 4 * t * (1 - t);
+      flags += `<path d="M${(x - 4.5).toFixed(1)} ${(y - 0.6).toFixed(1)} L${(x + 4.5).toFixed(1)} ${(y + 0.6).toFixed(1)} L${x.toFixed(1)} ${(y + 9).toFixed(1)} Z" fill="${cols[k % cols.length]}" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    }
+    const post = (x, y) => `<path d="M${x} ${(y + 2).toFixed(1)} V${(y - pole).toFixed(1)}" stroke="${O}" stroke-width="4" stroke-linecap="round"/><path d="M${x} ${(y + 1).toFixed(1)} V${(y - pole + 1).toFixed(1)}" stroke="#c99a66" stroke-width="1.6" stroke-linecap="round"/>`;
+    const string = `<path d="M${ax} ${ay.toFixed(1)} Q${((ax + bx) / 2).toFixed(1)} ${((ay + by) / 2 + sag * 2).toFixed(1)} ${bx} ${by.toFixed(1)}" fill="none" stroke="${O}" stroke-width="1.6"/>`;
+    // a balloon resting on the launch field, tied to a peg
+    const gx = w * L.g, gy = yAt(...F, gx), gs = Math.min(1.5, h / 90);
+    const ground = `<g transform="translate(${(gx - 20 * gs).toFixed(1)} ${(gy - 37 * gs).toFixed(1)}) scale(${gs.toFixed(2)})">${balloonShape(1, 6, "", 1.7)}</g>` +
+      `<path d="M${(gx + 2 * gs).toFixed(1)} ${(gy - 3 * gs).toFixed(1)} Q${(gx + 10 * gs).toFixed(1)} ${(gy - 1).toFixed(1)} ${(gx + 14 * gs).toFixed(1)} ${(gy + 1).toFixed(1)}" fill="none" stroke="${O}" stroke-width="1.4"/>` +
+      `<rect x="${(gx + 12.5 * gs).toFixed(1)}" y="${(gy - 2).toFixed(1)}" width="3" height="6" rx="1" fill="#c99a66" stroke="${O}" stroke-width="1.3"/>`;
+    return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">
+      <clipPath id="${id}"><path d="${back}"/></clipPath>
+      <path d="${back}" fill="${FIELDS[0]}"/><g clip-path="url(#${id})">${fields}${hedges}</g>
+      <path d="${back}" fill="none" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>
+      ${h >= 60 ? farTrees : ""}
+      <path d="${front}" fill="#a6d79c" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>
+      ${h >= 60 ? post(ax, py1) + post(bx, py2) + string + flags + ground + nearTrees : ""}
     </svg>`;
   }
 
-  return { NAME, TAG, ENV, balloon, key, arrow, host, mascot, win, fancy, cloud, far, meadow };
+  return { NAME, TAG, ENV, balloon, key, arrow, host, mascot, win, fancy, cloud, far, meadow, pennant };
 })();
