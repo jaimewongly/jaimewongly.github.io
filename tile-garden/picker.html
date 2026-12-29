@@ -93,7 +93,11 @@
   document.getElementById("out").addEventListener("keydown", e => { const c = e.target.closest(".card"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggle(c); } });
   document.getElementById("filter").addEventListener("click", e => { const on = document.body.classList.toggle("only-loved"); e.target.classList.toggle("on", on); e.target.textContent = on ? "Show all tiles" : "Show only my hearts"; });
   document.getElementById("clear").addEventListener("click", () => {
-    if (!loved.size || !confirm("Clear all " + loved.size + " hearts?")) return;
+    // no browser confirm(): the first tap asks on the button itself, a second tap within 4 s clears
+    const btn = document.getElementById("clear");
+    if (!loved.size) return;
+    if (!btn.dataset.ask) { btn.dataset.ask = "1"; btn.textContent = "Tap again to clear " + loved.size; setTimeout(() => { delete btn.dataset.ask; btn.textContent = "Clear hearts"; }, 4000); return; }
+    delete btn.dataset.ask; btn.textContent = "Clear hearts";
     loved.clear(); save();
     document.querySelectorAll(".card.loved").forEach(c => { c.classList.remove("loved"); c.querySelector(".heart").innerHTML = ART.icon("heartOff"); });
   });

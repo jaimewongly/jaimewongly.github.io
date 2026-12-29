@@ -8,6 +8,8 @@ html, body, button, a, input, select, textarea, label { touch-action: manipulati
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
+html { overflow-x: hidden; overscroll-behavior: none; }
+body { overflow-x: clip; }
 body {
   font-family: "Fredoka", "Trebuchet MS", "Segoe UI", sans-serif; color: var(--ink);
   background-color: #f3f7e6;
@@ -265,3 +267,6 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+/* the win's "Tap to skip" chip (after the 1.2 s grace) */
+.skip-chip { position: fixed; z-index: 60; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); pointer-events: none;
+  font-size: 14px; font-weight: 500; color: var(--ink); background: #fffaf3; border: 2px solid var(--o); border-radius: 999px; padding: 2px 12px; opacity: .92; }

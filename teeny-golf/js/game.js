@@ -9,6 +9,7 @@
   const MANUAL = params.has('rec');             // test hook: frames are stepped by hand
   const AIM = { MAX_PX: 150, DEAD_PX: 14 };
   const SKIP_AFTER = 3;                          // an optional Skip hole shows from par + 3 (never forced)
+  const GRACE = 1200;   // ms: taps and keys are ignored this long, so the finishing putt never skips the show
 
   // ---------- the worlds on the map (Clock world first; the Bakery is world 10) ----------
   // sign art and spots come from the artist's manifest (img/manifest.json: worldOrder + mapPositions)
@@ -113,7 +114,7 @@
     const solo = soloCapy(), cad = S.world.caddie || 'mabel', P = (window.KIT_PIECES || {})[S.wid];
     const capySrc = solo ? 'img/space/capy-space-face.svg' : 'img/cast/capy-face.svg';
     const cadSrc = P && P['cad-face'] ? 'img/' + P['cad-face'][0] : 'img/cast/' + cad + '-face.svg';
-    const img = (src) => `<img src="${src}?v=tg72" alt="" style="width:100%;height:100%;display:block">`;
+    const img = (src) => `<img src="${src}?v=tg73" alt="" style="width:100%;height:100%;display:block">`;
     if (!$('capyFace').firstChild) $('capyFace').innerHTML = img(capySrc);
     if (!solo && !$('caddieFace').firstChild) $('caddieFace').innerHTML = img(cadSrc);
   }
@@ -125,18 +126,18 @@
   }
 
   // ---------- the header ornament: a little cuckoo house whose bird pops out on a sink ----------
-  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg72" alt="">
+  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg73" alt="">
     <svg viewBox="0 0 36 40" aria-hidden="true"><g class="orn-bird"><circle cx="18" cy="14" r="5.2" fill="#c99560" stroke="${O}" stroke-width="1.6"/><path d="M16.6 14.6 18 16.8l1.4-2.2Z" fill="#ffad5c" stroke="${O}" stroke-width="1"/><ellipse cx="16" cy="12.6" rx=".9" ry="1.4" fill="${O}"/><ellipse cx="20" cy="12.6" rx=".9" ry="1.4" fill="${O}"/></g></svg>`;
   // the header's little ornament: the cuckoo house, or each world's own (train signal, chocolate, acorn...)
   const ORN_HOME = $('orn').innerHTML;
   function setOrn(W) {
     const src = W && W.header;
-    $('orn').innerHTML = src ? `<img src="${src}?v=tg72" alt="">` : ORN_HOME;
-    const home = 'img/clock/header-cuckoo-house.svg?v=tg72', card = document.querySelector('.card-house');
+    $('orn').innerHTML = src ? `<img src="${src}?v=tg73" alt="">` : ORN_HOME;
+    const home = 'img/clock/header-cuckoo-house.svg?v=tg73', card = document.querySelector('.card-house');
     const im = $('orn').querySelector('img');   // a world whose ornament isn't drawn yet keeps the cuckoo house
     if (im) im.onerror = () => { im.onerror = null; im.src = home; };
     card.onerror = () => { card.onerror = null; card.src = home; };
-    card.src = src ? src + '?v=tg72' : home;
+    card.src = src ? src + '?v=tg73' : home;
   }
   function ornPop() { const o = $('orn'); o.classList.remove('orn-pop'); void o.offsetWidth; if (!REDUCED) o.classList.add('orn-pop'); }
 
@@ -289,7 +290,7 @@
       let note = 'On its way';
       if (ready) { const w = wsave(m.id); note = w.at > 0 && w.at < 9 ? `Hole ${w.at + 1} of 9` : w.best ? `Best: ${w.best}` : '9 holes'; }
       const fresh = ready && OLD_HAND && NEW_WORLDS.includes(m.id) && !went(m.id);
-      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg72" alt="">${fresh ? '<b class="w-new">New!</b>' : ''}<span>${m.name}</span><span class="w-note">${note}</span>`;
+      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg73" alt="">${fresh ? '<b class="w-new">New!</b>' : ''}<span>${m.name}</span><span class="w-note">${note}</span>`;
       if (ready) { b.setAttribute('aria-label', `${m.name}${fresh ? ', new' : ''}, ${note}`); b.addEventListener('click', () => { SND.tap(); startWorld(m.id); }); }
       box.appendChild(b);
     });
@@ -335,7 +336,7 @@
     // worlds 11 onward carry their own wall: { color, deep, img }
     const wl = S.world.wall, bs = document.body.style;
     bs.removeProperty('--wall'); bs.removeProperty('--wall-deep'); bs.backgroundImage = '';
-    if (wl) { bs.setProperty('--wall', wl.color); bs.setProperty('--wall-deep', wl.deep || wl.color); if (wl.img) bs.backgroundImage = `url("${wl.img}?v=tg72")`; }
+    if (wl) { bs.setProperty('--wall', wl.color); bs.setProperty('--wall-deep', wl.deep || wl.color); if (wl.img) bs.backgroundImage = `url("${wl.img}?v=tg73")`; }
     $('caddieFace').innerHTML = ''; $('capyFace').innerHTML = '';
     $('caddieFace').hidden = soloCapy();
     bakedFaces();
@@ -563,11 +564,11 @@
     $('holeCard').hidden = false;
     $('skipBtn').hidden = true;
     if (sunk) SND.card(0.05);
-    setTimeout(() => { if (S.phase === 'card' && (S.fx.length || S.flagHop)) $('holeSkip').classList.add('on'); }, 1200);
+    setTimeout(() => { if (S.phase === 'card' && (S.fx.length || S.flagHop)) $('holeSkip').classList.add('on'); }, GRACE);
   }
   $('holeCard').addEventListener('pointerdown', (e) => {
     if (e.target.closest('button')) return;
-    if (performance.now() - cardAt < 1200) return;          // the finishing taps never skip the show
+    if (performance.now() - cardAt < GRACE) return;          // the finishing taps never skip the show
     S.fx = []; S.flagHop = 0; $('holeSkip').classList.remove('on');
   });
   $('nextBtn').addEventListener('click', () => {
@@ -593,7 +594,7 @@
     $('holeCard').hidden = false;
     $('skipBtn').hidden = true;
     SND.card(0.05);
-    setTimeout(() => { if (S.phase === 'card' && (S.fx.length || S.flagHop)) $('holeSkip').classList.add('on'); }, 1200);
+    setTimeout(() => { if (S.phase === 'card' && (S.fx.length || S.flagHop)) $('holeSkip').classList.add('on'); }, GRACE);
   }
   function practise(i) {
     closeWin(); $('winSkip').textContent = 'Tap to skip';
@@ -668,7 +669,7 @@
     if (nextW && window.TG_WORLDS[nextW.id]) startWorld(nextW.id); else { buildMap(); show('map'); }
   });
   window.addEventListener('keydown', (e) => {
-    if (!$('holeCard').hidden && ['Enter', ' ', 'Escape'].includes(e.key) && performance.now() - cardAt >= 1200) { S.fx = []; S.flagHop = 0; $('holeSkip').classList.remove('on'); }
+    if (!$('holeCard').hidden && ['Enter', ' ', 'Escape'].includes(e.key) && performance.now() - cardAt >= GRACE) { S.fx = []; S.flagHop = 0; $('holeSkip').classList.remove('on'); }
   });
 
   // ---------- update loop ----------
@@ -766,6 +767,15 @@
     S, PH, SAVE, hole, startWorld, loadHole, putt, maxPx, scale: () => scale, view: () => VIEW,
     frames(n = 1) { for (let i = 0; i < n; i++) update(1 / 60); draw(); return S.phase; },
     win: () => show2,
+    // the smoke robot's forced win: a finished round at par in one world, straight to its world show
+    demoWin(id = 'clock') {
+      if (!window.TG_WORLDS[id]) return 0;
+      startWorld(id);
+      if ($('help').open) $('help').close();   // (the first visit opens How to play as the world starts)
+      const w = wsave(id); w.scores = S.world.holes.map((h) => h.par); persist();
+      show('play'); loadHole(S.world.holes.length - 1); S.phase = 'card'; worldWin();
+      return 1;
+    },
     findShot(opts = {}) {
       const out = [];
       for (let deg = 0; deg < 360; deg += opts.da || 1) for (let p = 0.1; p <= 1.001; p += opts.dp || 0.03) {

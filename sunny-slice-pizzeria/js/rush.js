@@ -139,6 +139,7 @@ class RushScene extends Phaser.Scene {
     this.dayN = (data && data.day) || run.day;
     this.mode = (data && data.mode) || 'play';
     this.decorData = (data && data.decor) || null;   // the decor shop is open (between days): { cat, preview }
+    this.demoDay = !!(data && data.demo);              // the smoke robot's forced win: a finished day with a new best, nothing saved
     this.day = dayPlan((data && data.level) || (this.dayN === run.day ? run.level : this.dayN), this.dayN);
   }
 
@@ -265,7 +266,9 @@ class RushScene extends Phaser.Scene {
     });
     if (this.decorData) this.showDecor();
     else {
-      if (this.mode === 'upgrade') this.buildUpgradeTags(); else this.showDayIntro();
+      if (this.mode === 'upgrade') this.buildUpgradeTags();
+      else if (this.demoDay) this.time.delayedCall(300, () => { this.earned = Math.max(1, this.day.goal) + 12; this.served = 6; this.endDay(); });
+      else this.showDayIntro();
       if (Save.data.news) this.showNews();
     }
   }
@@ -1529,10 +1532,11 @@ class RushScene extends Phaser.Scene {
     this.ended = true;
     const d = this.day;
     const stars = this.earned >= d.goal ? 3 : this.earned >= d.goal * 0.6 ? 2 : 1;
-    Save.addCoins(this.earned);
+    const demo = this.demoDay;
+    if (!demo) Save.addCoins(this.earned);
     // the run moves on to tomorrow (saved now, so closing the game here carries on from the next day)
-    const best0 = Save.run().best || 0, record = this.earned > best0 && this.earned > 0 && this.dayN === Save.run().day;
-    if (this.dayN === Save.run().day) Save.endDay(stars >= 2, this.earned);
+    const best0 = Save.run().best || 0, record = demo || (this.earned > best0 && this.earned > 0 && this.dayN === Save.run().day);
+    if (!demo && this.dayN === Save.run().day) Save.endDay(stars >= 2, this.earned);
     const o = this.overlay(800, 480);
     const chef = addChef(this, 392, 556, 1.0, stars >= 2 ? 'happy' : 'wait', stars === 3 ? [4, ['pepperoni', 'basil', 'mushroom']] : null);
     o.add(chef);
@@ -1606,7 +1610,8 @@ class RushScene extends Phaser.Scene {
     g.lineStyle(LINE, OLN).lineBetween(v.x - 10 - ox, 560, v.x + v.w + 10 - ox, 560);
     const zone = this.add.zone(640, 360, v.w + 40, v.h + 40).setInteractive();
     zone.on('pointerdown', (p, lx, ly, ev) => ev.stopPropagation());
-    zone.on('pointerup', () => { Sfx.click(); close(); });
+    const GRACE = 1200, t0 = this.time.now;   // the house win skip: taps do nothing for the first 1.2 s
+    zone.on('pointerup', () => { if (this.time.now - t0 < GRACE) return; Sfx.click(); close(); });
     o.add([g, zone]);
 
     // the big menu board, where the record gets chalked up
@@ -1699,7 +1704,8 @@ class RushScene extends Phaser.Scene {
       Sfx.yay();
     });
     // (a tap skips it at any time; left alone, it closes by itself)
-    const hint = addText(this, v.x + v.w - ox - 24, v.y + v.h - oy - 22, 'tap to skip', 20, THEME.inkSoft).setOrigin(1, 0.5); o.add(hint);
+    const hint = addText(this, v.x + v.w - ox - 24, v.y + v.h - oy - 22, 'Tap to skip', 20, THEME.inkSoft).setOrigin(1, 0.5).setVisible(false); o.add(hint);
+    at(GRACE, () => hint.setVisible(true));
     at(4000, () => hint.setText('tap to carry on'));
     at(7500, close);
   }
@@ -2112,3 +2118,13 @@ class RushScene extends Phaser.Scene {
     if (this.oldStamps) { this.oldStamps.forEach(k => { if (k && this.textures.exists(k)) this.textures.remove(k); }); this.oldStamps = null; }
   }
 }
+
+// tests and the smoke robot: a finished day with a new best day (the pizza toss), on the current day; nothing is saved
+window.__pizza = {
+  demoWin() {
+    const s = window.game && game.scene && game.scene.getScenes(true)[0];
+    if (!s) return 0;
+    s.scene.start('Kitchen', { demo: true });
+    return 1;
+  },
+};
