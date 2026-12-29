@@ -81,6 +81,7 @@ T = {
   "bath-time":       (219, 'lay("duck", "bubble")', {"w": "#cfdcf3"}, (50, 84)),   # the harbour's bath blue
   "snail-mail":      (96,  'lay("snail", "leaf")', (40, 84), (36, 81)),   # the damp garden lawn after the rain
   "orbit-cipher":    (218, 'lay("planet", "spark")', (50, 86), (40, 85)),   # the painted ceiling's lapis, washed light (the gold rim pops on it)
+  "shunting-yard":   (84,  'lay("wagon", "dot")', (42, 84), (38, 80)),   # the yard's meadow green (its freight cars on the wallpaper)
   "rain-garden":     (204, 'lay("raindrop", "flower")', (56, 86), (46, 83)),   # the rain-washed sky over the garden (the green plot pops on it)
   "music-box":       (182, 'lay("note", "dot")', (40, 84), (38, 82)),   # the teal velvet wall, washed light (the walnut box and brass drum pop on it)
 }

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#6f8f6a">
+  <title>Shunting Yard</title>
+  <meta name="description" content="Shunting Yard: help Baba sort the freight cars in the rail yard and send the train off to town in the order on the station board.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Shunting Yard">
+  <meta property="og:description" content="Fetch cars from the sidings, leave others behind, and send Baba's train off to town in the right order.">
+  <meta property="og:url" content="https://jaimewongly.github.io/shunting-yard/">
+  <meta property="og:image" content="https://jaimewongly.github.io/shunting-yard/og-image.jpg?v=20261229a">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Shunting Yard">
+  <meta name="twitter:description" content="Fetch cars from the sidings, leave others behind, and send Baba's train off to town in the right order.">
+  <meta name="twitter:image" content="https://jaimewongly.github.io/shunting-yard/og-image.jpg?v=20261229a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
+  <style>
+    /* Shunting Yard: a railway-red title on the cream plate; a little engine puffs on the plate's corner */
+    .hf { --hf-title: #b8473f; --hf-shadow: #e8b443; --hf-tag: #6a7a52; }
+    .hf .hf-orn { left: 6px; top: -27px; width: 40px; height: 34px; }
+    .hf-plate { overflow: visible; }
+    .hf .sound-btn svg { stroke: #5a4636; } .hf .sound-btn .spk { fill: #fffaf3; } .hf .sound-btn .mute { stroke: #e0574b; }
+  </style>
+  <link rel="stylesheet" href="css/style.css?v=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='2' y='2' width='36' height='36' rx='9' fill='%23cfe3a6' stroke='%237a4e32' stroke-width='2.5'/%3E%3Crect x='5' y='16' width='14' height='10' rx='2' fill='%23ff7a6b' stroke='%237a4e32' stroke-width='1.6'/%3E%3Crect x='21' y='16' width='14' height='10' rx='2' fill='%235f92d8' stroke='%237a4e32' stroke-width='1.6'/%3E%3Ccircle cx='10' cy='21' r='2.6' fill='%234f4466'/%3E%3C/svg%3E">
+</head>
+<body>
+  <svg class="page-wall" id="page-wall" aria-hidden="true"></svg>
+  <div id="app">
+    <section id="play-screen" class="screen">
+      <header class="top">
+        <div class="hf">
+          <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="icon-btn hf-btn" id="how-btn" aria-label="How to play">?</button></div>
+          <h1 class="hf-plate"><span class="hf-name">Shunting Yard</span><span class="hf-tag">sort the train for town</span><span class="hf-orn" aria-hidden="true" id="orn"></span></h1>
+          <div class="hf-side hf-r"><button class="icon-btn sound-btn hf-btn" id="sound-btn" aria-pressed="true" aria-label="Sound on">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+          </button></div>
+        </div>
+        <div class="pickers">
+          <div class="seg" id="size-seg" role="radiogroup" aria-label="How many cars">
+            <button data-size="small" role="radio">4 cars</button>
+            <button data-size="large" role="radio">5 cars</button>
+          </div>
+          <div class="seg" id="diff-seg" role="radiogroup" aria-label="Difficulty">
+            <button data-diff="easy" role="radio">Easy</button>
+            <button data-diff="medium" role="radio">Medium</button>
+            <button data-diff="hard" role="radio">Hard</button>
+          </div>
+        </div>
+        <div class="sign">
+          <div class="sign-head"><span class="sign-to">To town</span><span class="sign-moves">Moves <b id="moves">0</b> <span class="par" id="par"></span></span></div>
+          <div class="order" id="order" role="img"></div>
+        </div>
+      </header>
+
+      <main id="board-wrap">
+        <svg id="board" viewBox="0 0 400 350" role="img" aria-label="The rail yard"></svg>
+      </main>
+      <div class="hint-slot"><div id="hint-toast" class="hint-toast" role="status" aria-live="polite" hidden></div></div>
+
+      <nav class="tools">
+        <button class="tool" id="undo-btn"><i data-hi="undo"></i> Undo</button>
+        <button class="tool" id="restart-btn">Restart</button>
+        <button class="tool" id="hint-btn"><i data-hi="hint"></i> Hint</button>
+        <button class="tool primary" id="new-btn">New puzzle</button>
+      </nav>
+    </section>
+  </div>
+
+  <!-- ============ pop-ups ============ -->
+  <div class="modal" id="win-modal" hidden>
+    <div class="card win-card" role="dialog" aria-labelledby="win-title">
+      <div class="win-thumb" id="win-thumb"></div>
+      <h2 id="win-title">Right on time!</h2>
+      <p id="win-info"></p>
+      <p id="win-best" class="muted"></p>
+      <div class="stamps" id="win-stamps" aria-label="Ticket stamps: one for each yard solved on par"></div>
+      <div class="card-btns">
+        <button class="tool" id="admire-btn">Admire it</button>
+        <button class="tool primary" id="win-new-btn">New puzzle</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="confirm-modal" hidden>
+    <div class="card" role="dialog" aria-labelledby="confirm-text">
+      <p id="confirm-text"></p>
+      <div class="card-btns">
+        <button class="tool" id="confirm-no">Keep playing</button>
+        <button class="tool primary" id="confirm-yes">Yes</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="how-modal" hidden>
+    <div class="card how" role="dialog" aria-labelledby="how-title">
+      <h2 id="how-title">How to play</h2>
+      <p class="how-intro">Baba's train is leaving for town. The <b>station board</b> shows the order its cars must be in, from the engine back. The cars are scattered in the <b>sidings</b>: short dead-end tracks, each with room for a few cars.</p>
+      <ul>
+        <li><b>Fetch:</b> tap a car in a siding. Baba drives in, couples on and pulls it out, with any cars in front of it.</li>
+      </ul>
+      <div class="how-pic" id="how-pic1"></div>
+      <ul>
+        <li><b>Leave cars behind:</b> tap a car on the train (it and the cars behind it lift), then tap a siding with room.</li>
+      </ul>
+      <div class="how-pic" id="how-pic2"></div>
+      <ul>
+        <li>Cars in a siding come out <b>front first</b>: the car nearest the open end comes out first.</li>
+        <li>When the whole train matches the board, it's off to town.</li>
+        <li>Every puzzle can be done. <b>Par</b> is the fewest moves it can take: try to match it.</li>
+      </ul>
+      <h3>Help</h3>
+      <ul>
+        <li><b>Hint</b> shows the next move on a shortest way.</li>
+        <li><b>Undo</b> takes back a move, so trying things out is free.</li>
+      </ul>
+      <h3>Sizes</h3>
+      <p>Easy has two sidings. Medium has three. Hard has shorter sidings, and a <b>turntable</b>: leave two cars on it and tap its brass button to turn them round, so they swap places.</p>
+      <div class="card-btns"><button class="tool primary" id="how-close">Got it</button></div>
+    </div>
+  </div>
+
+  <script src="../house/js/house-kit.js?v=20261227care"></script>
+  <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/trees.js?v=20261225c"></script>
+  <script src="js/yard.js?v=1"></script>
+  <script src="js/mascot-kit.js?v=1"></script>
+  <script src="js/art.js?v=1"></script>
+  <script src="../house/js/winfx.js?v=20261224"></script>
+  <script src="js/winsound.js?v=1"></script>
+  <script src="js/sound.js?v=1"></script>
+  <script src="js/app.js?v=1"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>
