@@ -35,6 +35,11 @@ Pieces the physics understands (`js/physics.js` `prep`): `course` (the outline; 
 `period`), `boosts` (`pad`, `turn`), `ramps` and `drops` (jumps over gaps or water), `slopes`, `slow` patches (use
 the house slow-patch friction, `SLOW_FRIC`), `swirls`, `tunnels`, `bridges`, `puffs`, `tiles`. `decor` is art only.
 
+**A timed part in a gap between walls** (a clam that shuts, a door that slides shut) must not shove a ball sideways
+into the wall beside the gap: give it `squeeze` (a timed bumper: `squeeze: 'y'` or `'x'`, the gap's way through; a
+`door` mover: `squeeze: true`). The sea's clams and the Cuckoo Door leaked through the reef and the wall until they had
+it (2026-12-29). Check with the ace bench's `--mode tunnel` on the new holes.
+
 ## 1. Layout (holes only, stand-in art)
 
 - Nine holes, pars 2 to 4, from easy to the world's showpiece in hole 9 (it uses every idea in the world once).
