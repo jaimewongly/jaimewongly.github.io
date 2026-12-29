@@ -595,11 +595,14 @@
     });
     // the chart's rules for a phone's narrow strings: nothing overlaps in time. A hold ends (hd, its held beats) a
     // clear breath before the next note starts, a hold too short for that becomes a tap, and two holds never come
-    // back to back on neighbouring strings. The bass still sounds each note for its full length (d).
+    // back to back on neighbouring strings. A hold sounds for exactly its held beats (the sound ends as its tail
+    // reaches the ring); every other note sounds for its full length (d). The song's last hold ends with the song's
+    // own ring (one bar, at least 2.4 s), so it always plays out before the curtain call.
     const breath = Math.max(0.75, 0.4 / beat);
     bass.forEach((n, i) => {
       const nx = bass[i + 1], pv = bass[i - 1];
       n.hd = n.d;
+      if (n.hold && !nx) n.hd = Math.min(n.d, Math.max(bpb, 2.4 / beat));
       if (!n.hold || !nx) return;
       n.hd = Math.min(n.d, 2.5, nx.t - n.t - breath);
       if (n.hd < 1 || (pv && pv.hold && Math.abs(pv.lane - n.lane) <= 1)) { n.hold = false; n.hd = n.d; }

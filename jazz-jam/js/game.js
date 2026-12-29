@@ -241,11 +241,11 @@
   function begin(i, again) {
     const song = S.SONGS[i], plan = S.build(song), diff = save.diff;
     const notes = plan.bass.map((n) => Object.assign({}, n, { ts: n.t * plan.beat, te: (n.t + (n.hd || n.d)) * plan.beat, play: diff === "hard" || n.easy, judged: null }));
-    const lastTs = notes.filter((n) => n.play).reduce((a, n) => Math.max(a, n.ts), 0);
+    const lastTs = notes.filter((n) => n.play).reduce((a, n) => Math.max(a, n.ts), 0), lastTe = notes.filter((n) => n.play && n.hold).reduce((a, n) => Math.max(a, n.te), 0);
     // the groove: a level (0 to 4) and how full the next lamp is; a level takes about six or seven seconds of good playing
     const np = notes.filter((n) => n.play).length, per = Math.max(4, Math.min(14, Math.round((np / plan.total) * 6.5)));
     M.groove(0);
-    play = { i, song, plan, notes, diff, gl: 0, gf: 0, per, dropAt: -9, lastLane: 1, paw: 1, pawHit: -9, fx: [], state: "load", travel: Math.max(1.3, Math.min(2.2, 3.4 * plan.beat)), sections: plan.sections, lastTs };
+    play = { i, song, plan, notes, diff, gl: 0, gf: 0, per, dropAt: -9, lastLane: 1, paw: 1, pawHit: -9, fx: [], state: "load", travel: Math.max(1.3, Math.min(2.2, 3.4 * plan.beat)), sections: plan.sections, lastTs, lastTe };
     hideCard(); show("play");
     $("songName").textContent = song.name;
     $("hintLine").textContent = i === 0 && !again && !save.played[song.id] ? "Tap a string as its note reaches the ring." : "";
@@ -421,7 +421,7 @@
       const alpha = n.judged === "miss" ? 0.4 : 1;
       g.globalAlpha = alpha;
       if (n.hold) {
-        const holding = n.holding && !n.broke, headP = holding || (n.judged && n.judged !== "miss" && !n.broke) ? Math.max(0, pH) : pH;
+        const holding = held(n), headP = holding || (n.judged && n.judged !== "miss" && !n.broke) ? Math.max(0, pH) : pH;
         const pT = Math.min(1.02, (n.te - now) / T), tNow = performance.now();
         // the ribbon: thick and bold up the string, the string's deep colour round its bright middle; while held the
         // middle fills cream and the edges ring like a plucked string
@@ -593,20 +593,22 @@
       if (n.hold && n.holding === lane && !n.done) {
         n.holding = false;
         if (t < n.te - liftEarly(n)) { n.broke = true; M.fade(n); }
-        else holdDone(n);
+        else n.coast = true;   // near enough the end: it rings out and its tail runs on into the ring
       }
     });
   }
   // lifting off a little before a hold's end counts as held all the way (sound and picture), so a finger can leave
   // early and be ready for the next note
   const liftEarly = (n) => Math.max(0.2, Math.min(0.45, (n.te - n.ts) * 0.3));
+  // a hold still going: a finger on it (its lane, 0 counts), or let go near the end and ringing out
+  const held = (n) => n.hold && !n.done && !n.broke && ((n.holding != null && n.holding !== false) || !!n.coast);
   function holdDone(n) { n.done = true; n.holding = false; grooveAdd(0.5); play.fx.push({ kind: "burst", lane: n.lane, at: performance.now(), life: 300, col: "#ffe08a" }); }
   function releaseAll(kind) {
     pointers.clear(); keysDown.clear();
     for (let l = 0; l < 4; l++) lanesDown[l] = false;
     if (!play) return;
     // leaving the page (or a lost finger) never spoils a hold: it counts as held
-    play.notes.forEach((n) => { if (n.hold && n.holding !== false && n.holding != null && !n.done) holdDone(n); });
+    play.notes.forEach((n) => { if (held(n)) holdDone(n); });
   }
   cv.addEventListener("pointerdown", (e) => {
     e.preventDefault();
@@ -646,14 +648,16 @@
       for (const n of play.notes) {
         if (n.ts - t > 0.5) break;
         if (n.play && !n.judged && t > n.ts + win[2] + MISS_GRACE) missNote(n);
-        if (n.hold && n.holding !== false && n.holding != null && !n.done && !n.broke && t >= n.te - liftEarly(n)) holdDone(n);
+        // a hold completes the moment its tail's end reaches the ring, just as its sound ends
+        if (held(n) && t >= n.te) holdDone(n);
       }
       // the lead's spotlight, the groove's warm lights, the progress
       let sec = null; for (const s of play.sections) { if (s.t * play.plan.beat <= now) sec = s; else break; }
       soloLight(sec && sec.lead ? (sec.lead === "sax" ? "luigi" : "snowpig") : null);
       grooveLevel(play.gl); stageFrame(now, play.plan.beat, play.gl, true);
       $("progFill").style.width = Math.max(0, Math.min(100, (now / play.plan.total) * 100)).toFixed(1) + "%";
-      if (now > Math.max(play.plan.total - 0.1, play.lastTs + win[2] + MISS_GRACE + 0.05) + Math.max(0, offset())) finish();   // (the loop runs on: it drives the curtain call)
+      // (and never before the last hold has played out)
+      if (now > Math.max(play.plan.total - 0.1, play.lastTs + win[2] + MISS_GRACE + 0.05, play.lastTe + 0.15) + Math.max(0, offset())) finish();   // (the loop runs on: it drives the curtain call)
     }
     if (play.state === "curtain") { showFrame(); if (play && play.state === "curtain" && show_ && !show_.done && performance.now() > show_.endBy) endShow(); }
     draw();
@@ -673,7 +677,7 @@
     return { pct, stars: pct >= 0.92 ? 3 : pct >= 0.72 ? 2 : 1, perfect: missed === 0 && ns.length > 0, missed, broke, lag };
   }
   function finish(forced) {
-    play.notes.forEach((n) => { if (n.hold && n.holding !== false && n.holding != null && !n.done && !n.broke) holdDone(n); });
+    play.notes.forEach((n) => { if (held(n)) holdDone(n); });
     const res = forced || result(), s = play.song, d = play.diff;
     play.res = res;
     const b = save.best[s.id] && typeof save.best[s.id] === "object" ? save.best[s.id] : {};

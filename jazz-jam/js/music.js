@@ -96,6 +96,12 @@ window.JJ_MUSIC = (() => {
     const amps = [1, 0.78, 0.5, 0.32, 0.2, 0.13, 0.08, 0.05, 0.03, 0.02];
     return additive(c, mtof(m), 4.2, amps.map((a, i) => [i + 1, a, 1.6 / (1 + 0.75 * i)]), 0.004, 0.9);
   }
+  // a held note: the same pluck, but it rings on (its overtones fade slowly), so a hold still sounds right up to the
+  // moment its tail reaches the ring (the longest hold, a ballad's last note, is about 3.5 s)
+  function heldBuf(c, m) {
+    const amps = [1, 0.78, 0.5, 0.32, 0.2, 0.13, 0.08, 0.05, 0.03, 0.02];
+    return additive(c, mtof(m), 3.8, amps.map((a, i) => [i + 1, a * (i ? 0.85 : 1), 7 / (1 + 0.35 * i)]), 0.004, 0.9);
+  }
   function pianoBuf(c, m) {
     const parts = []; for (let k = 1; k <= 11; k++) parts.push([k, (1 / Math.pow(k, 1.6)) * (k < 4 ? 1 : 0.7), 1.8 / (1 + 0.5 * k), 0.0003]);
     const b = additive(c, mtof(m), 3.0, parts, 0.003, 0);
@@ -141,8 +147,8 @@ window.JJ_MUSIC = (() => {
     }
     return c.createPeriodicWave(re, im);
   }
-  const bankTodo = () => { const todo = []; for (let m = 38; m <= 60; m++) todo.push(["bass", m]); for (let m = 52; m <= 88; m++) todo.push(["piano", m]); return todo; };
-  function bankBase(c) { const b = { ctx: c, bass: {}, piano: {}, ready: false, wait: [] }; b.noise = noiseBuf(c, 2); b.ride = rideBuf(c, RIDES.now); b.rideV = RIDE === RIDES.now ? b.ride : rideBuf(c, RIDE); b.wave = { trumpet: hornWave(c, "trumpet"), sax: hornWave(c, "sax"), twang: hornWave(c, "twang"), fiddle: hornWave(c, "fiddle") }; return b; }
+  const bankTodo = () => { const todo = []; for (let m = 38; m <= 60; m++) todo.push(["bass", m]); for (let m = 38; m <= 60; m++) todo.push(["held", m]); for (let m = 52; m <= 88; m++) todo.push(["piano", m]); return todo; };
+  function bankBase(c) { const b = { ctx: c, bass: {}, held: {}, piano: {}, ready: false, wait: [] }; b.noise = noiseBuf(c, 2); b.ride = rideBuf(c, RIDES.now); b.rideV = RIDE === RIDES.now ? b.ride : rideBuf(c, RIDE); b.wave = { trumpet: hornWave(c, "trumpet"), sax: hornWave(c, "sax"), twang: hornWave(c, "twang"), fiddle: hornWave(c, "fiddle") }; return b; }
   // draw the bank a few notes at a time, so the page never stalls
   function prepare(done) {
     const c = ensure(); if (!c) { if (done) done(); return; }
@@ -152,7 +158,7 @@ window.JJ_MUSIC = (() => {
     (function step() {
       if (bank !== me) return;
       const t = performance.now();
-      while (todo.length && performance.now() - t < 12) { const [k, m] = todo.shift(); me[k][m] = k === "bass" ? bassBuf(c, m) : pianoBuf(c, m); }
+      while (todo.length && performance.now() - t < 12) { const [k, m] = todo.shift(); me[k][m] = k === "bass" ? bassBuf(c, m) : k === "held" ? heldBuf(c, m) : pianoBuf(c, m); }
       if (todo.length) setTimeout(step, 0);
       else { me.ready = true; const w = me.wait; me.wait = []; w.forEach((f) => f && f()); }
     })();
@@ -403,7 +409,7 @@ window.JJ_MUSIC = (() => {
       try {
         if (e.k === "note") {
           const n = e.n, vol = (n.play ? (n.hit ? 1 : SOFT) : AUTO) * (n.light ? 0.82 : 1);
-          n.voice = playBuf(c, s.heavy || s.bus, bank.bass[n.m], t, n.d * beatLen * (n.hold ? 1 : 0.92) + 0.05, 0.5 * vol, pans.bass, 0.12);
+          n.voice = n.hold ? playBuf(c, s.heavy || s.bus, bank.held[n.m] || bank.bass[n.m], t, (n.hd || n.d) * beatLen, 0.5 * vol, pans.bass, 0.12, 0.08) : playBuf(c, s.heavy || s.bus, bank.bass[n.m], t, n.d * beatLen * 0.92 + 0.05, 0.5 * vol, pans.bass, 0.12);
           if (n.voice) n.voice.full = 0.5 * (n.light ? 0.82 : 1);
           if (n.play && n.released && n.hold) fade(n);
         } else play(c, s.bus, e, t);
@@ -463,7 +469,7 @@ window.JJ_MUSIC = (() => {
     const steps = (o.steps || [[0, o.level || 0]]).map(([b, l]) => [b * plan.beat, l]);
     const lvAt = (sec) => { let l = steps[0][1]; steps.forEach(([b, x]) => { if (sec >= b - 0.001) l = x; }); return l; };
     try {
-      ctx = build(oc); bank = bankBase(oc); bankTodo().forEach(([k, m]) => { bank[k][m] = k === "bass" ? bassBuf(oc, m) : pianoBuf(oc, m); });
+      ctx = build(oc); bank = bankBase(oc); bankTodo().forEach(([k, m]) => { bank[k][m] = k === "bass" ? bassBuf(oc, m) : k === "held" ? heldBuf(oc, m) : pianoBuf(oc, m); });
       master.gain.value = VOLUME; beatLen = plan.beat; bright = !!plan.bright;
       steps.forEach(([b, l], i) => toneAt(l, b + 0.1, i === 0));
       const bus = newBus(oc), heavy = plan.heavy ? heavyBus(oc, bus, plan.heavy === 2) : null;
@@ -473,7 +479,7 @@ window.JJ_MUSIC = (() => {
         if (e.s < from - 0.001 || e.s >= to) return;
         level = lvAt(e.s - from); if (e.g && level < e.g) return;
         const t = e.s - from + 0.1, n = e.n;
-        if (e.k === "note") playBuf(oc, heavy || bus, bank.bass[n.m], t, n.d * beatLen * (n.hold ? 1 : 0.92) + 0.05, 0.5 * (n.light ? 0.82 : 1), pans.bass, 0.12);
+        if (e.k === "note") { if (n.hold) playBuf(oc, heavy || bus, bank.held[n.m], t, (n.hd || n.d) * beatLen, 0.5 * (n.light ? 0.82 : 1), pans.bass, 0.12, 0.08); else playBuf(oc, heavy || bus, bank.bass[n.m], t, n.d * beatLen * 0.92 + 0.05, 0.5 * (n.light ? 0.82 : 1), pans.bass, 0.12); }
         else play(oc, bus, e, t);
       });
     } finally { ({ ctx, master, room, tone_, warm_, bank, beatLen, level, bright } = keep); }
