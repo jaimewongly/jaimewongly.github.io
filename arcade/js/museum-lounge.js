@@ -56,13 +56,13 @@
 
   // ---------- the instruments (in the friend's own scale: k = H / 128; origin at the player's feet) ----------
   // the double bass, standing on its end pin, tipped a little
-  function bass(x, fy, k, tilt) {
+  function bass(x, fy, k, tilt, wood = "#c98548", purf = "#e8ad74", board = "#5a3a2a") {
     const body = "M0,-8 C20,-8 33,-16 33,-32 C33,-46 22,-52 21,-62 C21,-70 27,-74 27,-84 C27,-96 16,-102 0,-102 C-16,-102 -27,-96 -27,-84 C-27,-74 -21,-70 -21,-62 C-22,-52 -33,-46 -33,-32 C-33,-16 -20,-8 0,-8 Z";
     return G(`translate(${x} ${fy}) scale(${k.toFixed(3)}) rotate(${tilt})`, `
-      <path d="M0,0 V-10" ${S(3)}/>${P(body, "#c98548", 2.8)}
-      <path d="M-20,-30 C-20,-20 -10,-13 0,-13 C10,-13 20,-20 20,-30" fill="none" stroke="#e8ad74" stroke-width="3" stroke-linecap="round"/>
+      <path d="M0,0 V-10" ${S(3)}/>${P(body, wood, 2.8)}
+      <path d="M-20,-30 C-20,-20 -10,-13 0,-13 C10,-13 20,-20 20,-30" fill="none" stroke="${purf}" stroke-width="3" stroke-linecap="round"/>
       ${Ln("M-13,-58 c-5,4 5,10 0,16 M13,-58 c5,4 -5,10 0,16", INK, 2.2)}${P("M-6,-14 L-4,-30 H4 L6,-14 Z", "#5a3a2a", 2)}${P("M-11,-46 H11 L9,-52 H-9 Z", CREAM, 2)}
-      ${P("M-4.5,-50 L-4,-156 H4 L4.5,-50 Z", "#5a3a2a", 2.2)}${P("M-3.5,-156 C-9,-160 -9,-172 0,-172 C8,-172 9,-164 3,-160 L3.5,-156 Z", "#c98548", 2.4)}
+      ${P("M-4.5,-50 L-4,-156 H4 L4.5,-50 Z", board, 2.2)}${P("M-3.5,-156 C-9,-160 -9,-172 0,-172 C8,-172 9,-164 3,-160 L3.5,-156 Z", wood, 2.4)}
       <circle cx="0" cy="-166" r="2.4" fill="${INK}"/>${Ln("M-6,-150 h-4 M-6,-142 h-4 M6,-150 h4 M6,-142 h4", INK, 2.6)}
       <g class="jz-strings">${Ln("M-1.6,-30 V-154 M1.6,-30 V-154", "#fff1dc", .9)}</g>`);
   }
@@ -93,15 +93,15 @@
     ${P("M-18,-4 L-24,2 M18,-4 L24,2", "none", 3)}`);
   const stick = (x, y, r, k) => G(`translate(${x} ${y}) rotate(${r}) scale(${k.toFixed(3)})`, `<path d="M0,0 V-30" stroke="${INK}" stroke-width="4.6" stroke-linecap="round"/><path d="M0,0 V-30" stroke="#e8ad74" stroke-width="2" stroke-linecap="round"/><circle cx="0" cy="-31" r="2.6" fill="#fff1dc" ${S(1.4)}/>`);
   // a tidy stage piano on a stand: the keys' top tilted toward Leelee, a dark case in front, brass feet
-  const piano = (x, y) => { let keys = ""; for (let i = 1; i < 14; i++) { const nx = -40 + i * 80 / 14, fx = -35 + i * 70 / 14; keys += `M${nx.toFixed(1)},-28 L${fx.toFixed(1)},-36 `; }
+  const piano = (x, y, cs = "#3a2a26", tr = GOLD) => { let keys = ""; for (let i = 1; i < 14; i++) { const nx = -40 + i * 80 / 14, fx = -35 + i * 70 / 14; keys += `M${nx.toFixed(1)},-28 L${fx.toFixed(1)},-36 `; }
     let blacks = ""; [1, 2, 4, 5, 6, 8, 9, 11, 12].forEach((i) => { const fx = -35 + i * 70 / 14; blacks += `<path d="M${(fx - 1.6).toFixed(1)},-36 h3.2 l-.4,4 h-3.4 Z" fill="${INK}"/>`; });
     return G(`translate(${x} ${y})`, `
       <path d="M-34,0 V-14 M34,0 V-14" stroke="${INK}" stroke-width="5.4" stroke-linecap="round"/><path d="M-34,0 V-14 M34,0 V-14" stroke="#4a3a36" stroke-width="2.6" stroke-linecap="round"/>
       <rect x="-40" y="-2.5" width="12" height="4" rx="2" fill="${BRASS}" ${S(1.4)}/><rect x="28" y="-2.5" width="12" height="4" rx="2" fill="${BRASS}" ${S(1.4)}/>
       <path d="M-34,-6 H34" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M-34,-6 H34" stroke="#4a3a36" stroke-width="1.8" stroke-linecap="round"/>
-      <rect x="-44" y="-28" width="88" height="15" rx="2.5" fill="#3a2a26" ${S(2.4)}/><path d="M-40,-20 H40" stroke="${GOLD}" stroke-width="1.6"/>
+      <rect x="-44" y="-28" width="88" height="15" rx="2.5" fill="${cs}" ${S(2.4)}/><path d="M-40,-20 H40" stroke="${tr}" stroke-width="1.6"/>
       <path d="M-40,-28 L-35,-36 H35 L40,-28 Z" fill="#fffdf8" ${S(2)}/>${Ln(keys, INK, .9)}${blacks}
-      <path d="M-44,-28 L-39,-38 H-33 L-38,-28 Z M44,-28 L39,-38 H33 L38,-28 Z" fill="#3a2a26" ${S(1.8)}/>`); };
+      <path d="M-44,-28 L-39,-38 H-33 L-38,-28 Z M44,-28 L39,-38 H33 L38,-28 Z" fill="${cs}" ${S(1.8)}/>`); };
   // a little paw resting on something
   const paw = (x, y, c, rx = 6, ry = 4.6, rot = 0) => `<g transform="rotate(${rot} ${x.toFixed(1)} ${y.toFixed(1)})"><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx}" ry="${ry}" fill="${c}" ${S(2)}/><path d="M${(x - 1.8).toFixed(1)},${(y + ry - 3.4).toFixed(1)} v2.8 M${(x + 1.8).toFixed(1)},${(y + ry - 3.4).toFixed(1)} v2.8" stroke="${INK}" stroke-width="1.1" stroke-linecap="round"/></g>`;
   const bench = (x, y) => G(`translate(${x} ${y})`, `<path d="M-20,0 V-12 M20,0 V-12" stroke="${INK}" stroke-width="4.4" stroke-linecap="round"/><rect x="-26" y="-16" width="52" height="7" rx="3" fill="#3a2a26" ${S(2)}/><rect x="-24" y="-20" width="48" height="6" rx="3" fill="#8e2b27" ${S(1.8)}/>`);
@@ -109,17 +109,19 @@
   // ---------- re-posed arms, in the closet's own units (feet at 100,238) ----------
   const ARM_L = "M84,159 C66,157 50,167 40,181 C34,190 28,196 30,204 C32,212 42,214 46,208 C50,203 54,196 60,190 Z";
   const ARM_R = "M116,159 C134,157 150,167 160,181 C166,190 172,196 170,204 C168,212 158,214 154,208 C150,203 146,196 140,190 Z";
+  // Leelee's two forearms, from her shoulders (the sides of her body) up over the piano case to the keys
+  const keyArms = (x, y, fur) => `<g class="jz-keys">${armTo(x, y, "M60,196 C60,188 64,182 72,178", [74, 177], fur, fur)}${armTo(x, y, "M140,196 C140,188 136,182 128,178", [126, 177], fur, fur)}</g>`;
   const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   // Lion plays with his own two arms: the left up behind his head to the bass's neck, the right across his belly to pluck
   function lionPlaying(svg) {
-    const fur = "#ffcf7a", up = "M86,156 L8,54", across = "M122,180 C118,202 86,210 52,196";
+    const fur = "#ffcf7a", up = "M70,198 C50,196 28,184 12,168", across = "M134,184 C140,206 94,216 52,198";
     svg = svg.split(`<path d="${ARM_L}"/>`).join("").split(`<path d="${ARM_R}"/>`).join("").split(`<path d="${ARM_L}" />`).join("");
     const raised = `<path d="${up}" fill="none" stroke="${INK}" stroke-width="34" stroke-linecap="round"/><path d="${up}" fill="none" stroke="${fur}" stroke-width="24" stroke-linecap="round"/>
-      <ellipse cx="8" cy="54" rx="14" ry="13" fill="${fur}" stroke="${INK}" stroke-width="4"/><path d="M2,46 q6,4 0,9 M9,44 q6,4 0,9" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`;
+      <ellipse cx="10" cy="166" rx="14" ry="13" fill="${fur}" stroke="${INK}" stroke-width="4"/><path d="M16,158 q-6,4 0,9 M18,165 q-6,4 0,9" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`;
     const headG = `<g stroke="#7a4e32" stroke-width="10" stroke-linejoin="round" fill="#7a4e32">`;
     svg = svg.replace(headG, raised + headG);
     const pluck = `<g class="jz-pluck"><path d="${across}" fill="none" stroke="${INK}" stroke-width="34" stroke-linecap="round"/><path d="${across}" fill="none" stroke="${fur}" stroke-width="24" stroke-linecap="round"/>
-      <ellipse cx="50" cy="196" rx="14" ry="12" fill="${fur}" stroke="${INK}" stroke-width="4"/><path d="M42,192 q-2,5 2,9" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/></g>`;
+      <ellipse cx="50" cy="198" rx="14" ry="12" fill="${fur}" stroke="${INK}" stroke-width="4"/><path d="M42,194 q-2,5 2,9" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/></g>`;
     return svg.replace(/<\/svg>\s*$/, `${pluck}</svg>`);
   }
   // a friend's own two arms taken out (they get re-posed arms drawn over their instrument instead)
@@ -148,13 +150,15 @@
         <path d="M56,52 C56,46 144,46 144,52 C144,58 56,58 56,52 Z" fill="${NAVY2}" stroke="${INK}" stroke-width="3.4"/>`, hatY: -10 },
     lion: { body: vest(NAVY, GOLD) + bowtie(GOLD, NAVY) },
     pepper: { body: vest(GOLD, null, CREAM) + sparkle([[60, 166], [72, 186], [64, 204], [136, 166], [128, 186], [138, 204], [84, 210], [118, 212]], "#fff6d8") + bowtie(NAVY, GOLD), sleeve: GOLD, sleeveDots: (l) => l ? [[62, 170], [52, 176]] : [[138, 170], [148, 176]] },
-    snowpig: { body: `<path d="M40,204 H160 V232 L150,232 C142,222 108,222 100,234 C92,222 58,222 50,232 H40 Z" fill="${NAVY}" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"/><path d="M100,214 V232" stroke="${INK}" stroke-width="2" opacity=".5"/>` + vest(NAVY2, GOLD) + bowtie(NAVY, GOLD) },
+    snowpig: { body: `<path d="M40,200 H160 V240 H40 Z" fill="${NAVY}" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"/><path d="M100,210 V220" stroke="${INK}" stroke-width="2" opacity=".5"/>` + vest(NAVY2, GOLD) + bowtie(NAVY, GOLD) },
     leelee: { body: `<path d="M40,170 C70,160 130,160 160,170 V240 H40 Z" fill="${NAVY}" stroke="${INK}" stroke-width="3.4"/>` + sparkle([[62, 184], [80, 196], [100, 184], [120, 196], [138, 184], [70, 214], [100, 208], [130, 214]], GOLD),
       neck: `<path d="M74,166 C86,178 114,178 126,166" fill="none" stroke="${INK}" stroke-width="1.4" opacity=".4"/>` + [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => { const t = i / 8, x = 78 + 44 * t, y = 164 + 9 * Math.sin(Math.PI * t); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="#fffdf8" stroke="${INK}" stroke-width="1.6"/>`; }).join("") },
   };
+  // the hem: clothes stop here, so the feet (the two round lobes at the bottom of the body) always show
+  const HEM = 220;
   let dressN = 0;
-  function dress(id, svg) {
-    const fit = FITS[id]; if (!fit) return svg;
+  function dress(id, svg, fitIn) {
+    const fit = fitIn || FITS[id]; if (!fit) return svg;
     const cm = /<clipPath id="[^"]*bc[^"]*">\s*<path d="([^"]+)"/.exec(svg), at = svg.search(/id="v[0-9a-z]+_chin"/), ins = at > 0 ? svg.lastIndexOf("<defs>", at) : -1;
     // (each drawing's ids carry a per-call counter in base 36, v6_ or va_ or v1c_: Snowball once lost his clothes to "vc")
     if (!cm || ins < 0) return svg;   // a drawing we do not know: the friend plays in their own clothes
@@ -162,7 +166,9 @@
     const CUFF_L = "M32,174 Q48,190 68,200", CUFF_R = "M168,174 Q152,190 132,200", sc = fit.sleeve || GOLD;
     const sleeve = (arm, cuff, region, cid) => `<defs><clipPath id="${cid}"><path d="${arm}"/></clipPath></defs><g clip-path="url(#${cid})"><path d="${cuff} ${region}" fill="${sc}"/><path d="${cuff}" fill="none" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>${fit.sleeveDots ? sparkle(fit.sleeveDots(arm === ARM_L), "#fff6d8") : ""}</g>`;
     const sl = (hasL ? sleeve(ARM_L, CUFF_L, "L130,200 L130,120 L10,120 Z", `jzaL${n}`) : "") + (hasR ? sleeve(ARM_R, CUFF_R, "L70,200 L70,120 L190,120 Z", `jzaR${n}`) : "");
-    svg = svg.slice(0, ins) + `<defs><clipPath id="jzb${n}"><path d="${cm[1]}"/></clipPath></defs><g clip-path="url(#jzb${n})">${fit.body}</g>${sl}${fit.neck || ""}` + svg.slice(ins);
+    svg = svg.slice(0, ins) + `<defs><clipPath id="jzb${n}"><path d="${cm[1]}"/></clipPath><clipPath id="jzf${n}"><rect x="-60" y="-60" width="320" height="${HEM + 60}"/></clipPath></defs><g clip-path="url(#jzf${n})"><g clip-path="url(#jzb${n})">${fit.body}<path d="M20,${HEM - 1.4} H180" stroke="${INK}" stroke-width="3"/></g></g>${sl}${fit.neck || ""}` + svg.slice(ins);
+    if (fit.paint) svg = svg.replace(/<\/svg>\s*$/, `${fit.paint(n)}</svg>`);
+    if (fit.boots) svg = svg.replace(/<\/svg>\s*$/, `${fit.boots}</svg>`);
     if (fit.hat) svg = svg.replace(/<\/svg>\s*$/, `<g transform="translate(0 ${fit.hatY || 0})">${fit.hat}</g></svg>`);
     return svg;
   }
@@ -172,19 +178,20 @@
   const FRONT = F + 5, BACK = FRONT - RISE;
   const BAND = [
     { id: "leelee", name: "Leelee", plays: "the piano", x: 140, fy: BACK, lamp: 146, back: (x, y) => bench(x, y), tweak: noArms,
-      front: (x, y) => piano(x, y + 9) + `<g class="jz-keys">${paw(x - 17, y - 23, "#5e5359")}${paw(x + 17, y - 23, "#5e5359")}</g>` },
+      front: (x, y) => piano(x, y + 9) },   // her arms are hidden under the piano: none drawn
     { id: "pepper", name: "Pepper", plays: "the drums", x: 252, fy: BACK, lamp: 244,
       front: (x, y) => `<g class="jz-sticks">${stick(x - 24, y - 12, -20, K * .8)}${stick(x + 24, y - 12, 42, K * .8)}</g>` + kit(x, y, K * .7) },
     { id: "lion", name: "Lion", plays: "the double bass", x: 112, fy: FRONT, lamp: 92, back: (x, y) => bass(x - 38, y + 2, K * .75, 2), tweak: lionPlaying },
     { id: "luigi", name: "Luigi", plays: "the saxophone", x: 195, fy: FRONT, lamp: 195, tweak: noArms,
-      front: (x, y) => sax(x, y, K) + armTo(x, y, "M70,180 C62,176 62,170 66,166", null, "#7d7a8f") + paw(x - 11.5, y - 28.5, "#fffaf2", 5.4, 4.6, -90) + armTo(x, y, "M116,162 C124,192 104,210 82,209", [80, 209], "#7d7a8f", "#fffaf2") },
+      front: (x, y) => sax(x, y, K) + armTo(x, y, "M64,198 C58,194 60,188 68,184", null, "#7d7a8f") + paw(x - 12, y - 21, "#fffaf2", 5.4, 4.6, -90) + armTo(x, y, "M134,184 C144,206 108,214 82,209", [80, 209], "#7d7a8f", "#fffaf2") },
     { id: "snowpig", name: "Snowball", plays: "the trumpet", x: 292, fy: FRONT, lamp: 298, tweak: noArms,
-      front: (x, y) => armTo(x, y, "M118,166 C132,182 146,194 152,190", null, "#fcf5e9") + trumpet(x - 2, y, K, 5) + paw(x + 20, y - 18, "#fcf5e9", 5.4, 4.6, 40) + armTo(x, y, "M80,184 C92,198 116,192 132,174", [134, 171], "#fcf5e9", "#fcf5e9") },
+      front: (x, y) => armTo(x, y, "M132,180 C140,188 146,194 152,190", null, "#fcf5e9") + trumpet(x - 2, y, K, 5) + paw(x + 20, y - 18, "#fcf5e9", 5.4, 4.6, 40) + armTo(x, y, "M68,186 C86,202 116,192 132,174", [134, 171], "#fcf5e9", "#fcf5e9") },
   ];
   const LAMP_Y = 67;
   // a player's tap area, in scene units: [x0, y0, x1, y1]
   const HIT = { leelee: [96, 176, 188, 300], pepper: [204, 176, 300, 300], lion: [58, 258, 158, 392], luigi: [158, 266, 240, 392], snowpig: [244, 266, 338, 392] };
-  function band(cast) {
+  function band(cast, genre) {
+    const GV = (window.JJ_GENRE_ART && window.JJ_GENRE_ART[genre]) || {};
     let cones = "", players = "", lamps = "", tags = "", hits = "";
     // the riser behind the front row
     players += `<rect x="92" y="${BACK}" width="206" height="${FRONT - BACK + 6}" rx="4" fill="${WOOD}" ${S(2.4)}/><path d="M92,${BACK + 8} H298" stroke="${BRASS}" stroke-width="2.4"/>`;
@@ -197,10 +204,11 @@
     });
     BAND.forEach((m) => { players += `<ellipse class="jz-glow" data-c="${m.id}" cx="${m.x}" cy="${m.fy + 2}" rx="${(52 * K).toFixed(1)}" ry="${(9 * K).toFixed(1)}" fill="#ffe08a"/><ellipse cx="${m.x}" cy="${m.fy + 2}" rx="${(30 * K).toFixed(1)}" ry="${(5 * K).toFixed(1)}" fill="${INK}" opacity=".14"/>`; });
     BAND.forEach((m, i) => {
+      const v = GV[m.id] || {}, back = "back" in v ? v.back : m.back, front = "front" in v ? v.front : m.front, tweak = "tweak" in v ? v.tweak : m.tweak;
       let f = cast ? friend(m.id, m.x, m.fy) : "";
-      if (f) { if (m.tweak) f = m.tweak(f); f = dress(m.id, f); }
+      if (f) { if (tweak) f = tweak(f); if (v.fit !== false) f = dress(m.id, f, v.fit); }
       // the player and their instrument sway together about their feet; the soloist bounces
-      players += `<g class="jz-p" data-who="${m.id}" style="transform-origin:${m.x}px ${m.fy}px;--i:${i}">${m.back ? m.back(m.x, m.fy) : ""}${f}${m.front ? m.front(m.x, m.fy) : ""}</g>`;
+      players += `<g class="jz-p" data-who="${m.id}" style="transform-origin:${m.x}px ${m.fy}px;--i:${i}">${back ? back(m.x, m.fy) : ""}${f}${front ? front(m.x, m.fy) : ""}</g>`;
       // the solo's notes and its tag, over the player
       // (the back row's tag over their heads; the front row's on the stage front below their feet, clear of every face)
       const top = m.fy - H * .86, nm = `${m.name}'s solo!`, w = nm.length * 6.9 + 18, ty = m.fy === BACK ? top - 30 * K : STAGE + 6;
@@ -259,14 +267,15 @@
   function room(o = {}) {
     const folds = (x0, x1, y0, y1, n, c) => { let d = ""; for (let i = 1; i < n; i++) { const x = x0 + (x1 - x0) * i / n; d += `M${x},${y0} C${x - 3},${y0 + (y1 - y0) * .35} ${x + 3},${y0 + (y1 - y0) * .65} ${x},${y1} `; } return Ln(d, c, 2); };
     // the back wall: dark wood with raised panels, a brass dado rail and two wall lamps
-    let back = `<rect width="${W}" height="${STAGE}" fill="#5b3b30"/>`;
-    [30, 120, 210, 300].forEach((x) => { back += `<rect x="${x}" y="60" width="62" height="130" rx="6" fill="#6b4636" ${S(1.8)}/><rect x="${x}" y="210" width="62" height="150" rx="6" fill="#6b4636" ${S(1.8)}/>`; });
+    const RC = Object.assign({ wall: "#5b3b30", panel: "#6b4636", drape: "#26305c", fold: "#1c2448" }, ((window.JJ_GENRE_ART || {})[o.genre] || {}).room || {});
+    let back = `<rect width="${W}" height="${STAGE}" fill="${RC.wall}"/>`;
+    [30, 120, 210, 300].forEach((x) => { back += `<rect x="${x}" y="60" width="62" height="130" rx="6" fill="${RC.panel}" ${S(1.8)}/><rect x="${x}" y="210" width="62" height="150" rx="6" fill="${RC.panel}" ${S(1.8)}/>`; });
     back += `<path d="M0,204 H390" stroke="#4a2f26" stroke-width="6"/><path d="M0,204 H390" stroke="${BRASS}" stroke-width="2"/>`;
     [60, 330].forEach((x) => { back += `<path class="jz-wash" d="M${x - 12},122 L${x + 12},122 L${x + 30},190 H${x - 30} Z" fill="#fff1c9"/>
       <rect x="${x - 7}" y="86" width="14" height="8" rx="3" fill="${BRASS}" ${S(1.8)}/><path d="M${x},94 V104" ${S(2.6)}/><path d="M${x},94 V104" stroke="${BRASS}" stroke-width="1.2"/>
       <path d="M${x - 5},104 C${x - 5},100 ${x + 5},100 ${x + 5},104 L${x + 13},120 H${x - 13} Z" fill="${BRASS}" ${S(2)}/><ellipse cx="${x}" cy="120.5" rx="13" ry="3.6" fill="#ffe08a" ${S(1.8)}/>`; });
     // the drapes at the sides, tied back with gold rope and a tassel
-    const drapeL = `<path d="M-6,16 H30 C26,110 12,230 18,${STAGE} H-6 Z" fill="#26305c" ${S(2.6)}/>${folds(-6, 26, 30, STAGE - 6, 3, "#1c2448")}
+    const drapeL = `<path d="M-6,16 H30 C26,110 12,230 18,${STAGE} H-6 Z" fill="${RC.drape}" ${S(2.6)}/>${folds(-6, 26, 30, STAGE - 6, 3, RC.fold)}
       <path d="M-6,212 C2,222 12,224 18,214" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M-6,212 C2,222 12,224 18,214" fill="none" stroke="${GOLD}" stroke-width="4.4" stroke-linecap="round"/>
       <path d="M-6,212 C2,222 12,224 18,214" fill="none" stroke="${GOLD2}" stroke-width="4.4" stroke-dasharray="1.6 3.2"/>
       <path d="M18,214 C22,208 14,204 12,210" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M18,214 C22,208 14,204 12,210" fill="none" stroke="${GOLD}" stroke-width="3" stroke-linecap="round"/>
@@ -274,7 +283,7 @@
       <path d="M0,236 v10 M3,236 v11 M6,236 v10" stroke="${GOLD2}" stroke-width="1.2" stroke-linecap="round"/><rect x="-2" y="231" width="10" height="3.4" rx="1.6" fill="${BRASS}" ${S(1.2)}/></g>`;
     const drapeR = G("translate(390 0) scale(-1 1)", drapeL);
     let val = "M-6,16 H396 V40"; for (let i = 0; i < 9; i++) val += " q-22.4,15 -44.8,0";
-    const valance = `<path d="${val} Z" fill="#26305c" ${S(2.4)}/><path d="M-6,26 H396" stroke="${GOLD}" stroke-width="2.6"/>`;
+    const valance = `<path d="${val} Z" fill="${RC.drape}" ${S(2.4)}/><path d="M-6,26 H396" stroke="${GOLD}" stroke-width="2.6"/>`;
     // the "Now playing" board on the back wall
     const board = G("translate(195 112)", `<rect x="-74" y="-25" width="148" height="52" rx="8" fill="${INK}"/><rect x="-74" y="-28" width="148" height="52" rx="8" fill="${GOLD}" ${S(2.4)}/>
       <rect x="-66" y="-21" width="132" height="38" rx="5" fill="#26305c" ${S(1.8)}/>${txt(0, -8, "NOW PLAYING", 8.5, { fill: "#f6cf8a", ls: "1.8" })}${txt(0, 9, esc(o.tune || ""), 14, { fill: "#fff1dc", id: "muJzName" })}`);
@@ -293,7 +302,7 @@
     const tables = `${sideChair(36, 528, .9, 1)}${sideChair(130, 528, .9, -1)}${table(82, 510, 1, 0)}${fans(["capy", "daisy"])}
       ${sideChair(270, 540, .9, 1)}${sideChair(362, 540, .9, -1)}${table(316, 522, 1, 2)}${fans(["tumble"])}
       ${sideChair(152, 574, .85, 1)}${sideChair(240, 574, .85, -1)}${table(196, 556, .85, 1)}${fans(["hazel"])}`;
-    const bd = band(!!o.cast);
+    const bd = band(!!o.cast, o.genre);
     return `<svg class="mu-bg" viewBox="0 0 ${W} ${HH}" font-family='${FONT}'>
       ${silDefs}<g aria-hidden="true">${back}<g class="jz-cones">${bd.cones}</g>${board}${drapeL}${drapeR}
       ${bd.players}
@@ -306,5 +315,5 @@
   // the little saxophone for the hall's Lounge card (when the big cards are on)
   const thumb = () => `<svg viewBox="-24 -60 48 64" aria-hidden="true">${sax(0, 0, 1)}${note(14, -36, .7, 10)}</svg>`;
 
-  window.MUSEUM_LOUNGE = { room, thumb, BAND, w: W, h: HH };
+  window.MUSEUM_LOUNGE = { room, thumb, BAND, w: W, h: HH, dress, friend, kit: { HEM, keyArms, bass, sax, trumpet, kit, stick, piano, paw, bench, armTo, noArms, lionPlaying, vest, bowtie, sparkle, ARM_L, ARM_R, H, K, INK, GOLD, GOLD2, BRASS, BRASS2, CREAM, FRONT, BACK } };
 })();

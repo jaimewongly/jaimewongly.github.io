@@ -18,6 +18,13 @@ unless she asks; an art pass never changes how a win behaves.
   one info line, a best line, buttons ("Play again" or "Next", "Admire it"). **No friends on the card** and no
   praise from friends. The booth games (golf, Mole Pop, pinball, bowling, the clown game) keep their banded card
   with no picture.
+- **A tap around the win card closes it** (added 2026-12-28, Jaime). After the show, a tap anywhere on the dimmed
+  backdrop outside the card does what "Admire it" does: the card goes and the finished board stays in view. A tap on
+  the card itself (its picture or words) does nothing, and its buttons work as usual. The tap that skipped the show
+  never closes the card it brought (eat that click). `tools/check_wins.py` warns when it finds no such handler.
+
+      // Lantern Festival, js/game.js: the backdrop is the #win overlay; the card is a child of it
+      $('win').addEventListener('click', (e) => { if (e.target.id === 'win') closeWin(); });
 - A loss is soft: a gentle sound and a kind line. Never "game over".
 
 ## Reference code (Hoodoo Digs, `hoodoo-digs/js/game.js`, `winShow`)

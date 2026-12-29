@@ -26,7 +26,7 @@
     cafe: { kind: "cupcake", name: "Café", things: "cupcakes", plaque: "The cupcake menu", game: "Two by Two", hint: "Tap a cupcake for its plaque. Try the bell, the jar, the cup, the plate and the window." },
     bugzoo: { kind: "beetle", name: "Bug Zoo", things: "beetles", plaque: "The beetle book", game: "Beetle Match", hint: "Tap a beetle for its plaque. Tap or hold anywhere else and see what happens." },
   };
-  ROOMS.lounge = { kind: null, name: "Jazz Lounge", sub: "the house band, live", hint: "Tap a friend for a solo. Tap Next for another song: every song you've played in Jazz Jam can be requested too." };
+  ROOMS.lounge = { kind: null, name: "Jazz Lounge", sub: "the house band, live", hint: "During the house tunes, tap a friend for a solo. Tap Next for another song: every song you've played in Jazz Jam can be requested too." };
   // the Dinosaur Hall (2026-12-27): Hoodoo Digs' dinosaurs, fossils and gems, in a tall gallery (js/museum-dino.js)
   ROOMS.dinohall = { kind: "fossil", name: "Dinosaur Hall", things: "finds", plaque: "The fossil book", game: "Hoodoo Digs", hint: "Tap a plate or a find for its plaque, and a finished skeleton to see it dance." };
   const ORDER = ["aquarium", "cafe", "bugzoo"];   // the collections (the Jazz Lounge's card comes after them)
@@ -947,7 +947,7 @@
     const toy = route.room === "cafe" && !route.all ? el.closest("[data-play]") : null; if (toy) { cafePlay($("mu-scene"), toy.getAttribute("data-play")); return; }
     if (el.closest("#mu-mark") && route.room) { buzz("select"); go(""); return; }
     if (route.room === "lounge") { const jz = el.closest("[data-jz]"); if (jz) { buzz("select"); pickTune(jz.dataset.jz === "prev" ? -1 : 1); return; }
-      const who = el.closest("[data-who]"); if (who) { buzz("light"); soloFor(who.dataset.who); return; } }
+      const who = el.closest("[data-who]"); if (who) { if (!requesting()) { buzz("light"); soloFor(who.dataset.who); } return; } }
     let it = el.closest("[data-i]");
     if (it && e.detail && route.room === "bugzoo" && !route.all) {   // (a pointer tap, not a key) a beetle on (or over) the log, the rock or the flower: the plaything wins
       const zs = $("mu-scene"), b = zs.getBoundingClientRect(), k = A.ZOO.w / b.width, x = (e.clientX - b.left) * k, y = (e.clientY - b.top) * k;
@@ -992,7 +992,8 @@
   // which is remembered. With the sound off a solo still shows, for a few seconds.
   // After the four house tunes, the picker steps on through the Jazz Jam songs you've played (requests, with their
   // stars and gold record from the game): the band plays the real Jazz Jam song, then goes back to its own tune.
-  // During a request a tapped friend's spotlight and bounce still show, but the music stays the song's own.
+  // During a request a tap on a friend does nothing at all (Jaime, 2026-12-28: a spotlight with no solo was confusing);
+  // solos are the house tunes' own.
   let castReady = false, soloT = [];
   // the picker's list: the house tunes, then the requests
   const songs = () => (M && M.tunes ? M.tunes.map((name, i) => ({ name, i })) : [{ name: "Teacup Swing", i: 0 }]).concat(M && M.requests ? M.requests() : []);
@@ -1033,7 +1034,9 @@
   }
   if (M && M.onChange) M.onChange(() => { if (route.room === "lounge" && !route.all) { stopSolo(); retune(true); } });
   function stopSolo() { soloT.forEach(clearTimeout); soloT = []; const sc = $("mu-scene"); if (sc) sc.removeAttribute("data-solo"); }
+  const requesting = () => !!(M && M.requested && M.requested());
   function soloFor(who) {
+    if (requesting()) return;
     const sc = $("mu-scene"); if (!sc || sc.getAttribute("data-solo") === who) return;
     stopSolo();
     const s = M && M.solo ? M.solo(who) : null, dur = s ? (s.wait + s.dur) * 1000 : 6000;

@@ -698,6 +698,15 @@ def main():
                              ok=False, why=[f"the robot could not check this page: {str(e)[:160]}"])
             results.append(r)
             print(f"[{i + 1}/{len(jobs)}] {g['path']} {s[0]} {r['hook'] or 'start'}: {'pass' if r['ok'] else 'FAIL ' + '; '.join(r['why'])}", flush=True)
+        if any(g["path"] == "arcade" for g in games) and not a.self_test:   # the museum rooms must not go still (2026-12-28)
+            try:
+                if b is None: b = cdp.Browser(exe, cfg["cdp_port"] or free_port())
+                r = museum_motion(b, base)
+            except Exception as e:
+                r = dict(path="arcade", size="iphone", hook="museum-motion", shots=[], nodes=[], frames=None, overflow=0, errors=[], failed=[],
+                         ok=False, why=[f"the robot could not check the museum's motion: {str(e)[:160]}"])
+            results.append(r)
+            print(f"[museum] arcade museum-motion: {'pass' if r['ok'] else 'FAIL ' + '; '.join(r['why'])}", flush=True)
     finally:
         if b: b.close()
         if srv: srv.shutdown(); srv.server_close()
@@ -727,6 +736,41 @@ def main():
     if covers_bad:
         print("COVER CHECK FAILED (above): a game is missing its cover, theme, colour or share picture")
         sys.exit(1)
+
+
+# ---------------------------------------------------------------- the museum rooms keep moving
+# The Bug Zoo's beetles once went still without anyone noticing (2026-12-28). With every beetle found, at a phone size,
+# each room below must have things moving on screen by themselves: the beetles in view of the Bug Zoo (at least half
+# of them), and at least one thing in the Aquarium, the Cafe and the Jazz Lounge. (The Dinosaur Hall moves on a tap.)
+MUSEUM_MOVING = """(async (sel) => { const els = [...document.querySelectorAll(sel)].filter((e) => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; });
+  const s = () => els.map((e) => { const c = getComputedStyle(e); return c.transform + "|" + c.opacity; }); const a = s(); await new Promise((r) => setTimeout(r, 1200)); const b = s();
+  return [els.length, a.filter((t, i) => t !== b[i]).length]; })"""
+
+
+def museum_motion(b, base):
+    res = dict(path="arcade", size="iphone", hook="museum-motion", shots=[], nodes=[], frames=None, overflow=0, errors=[], failed=[], why=[])
+    b.cmd("Emulation.setDeviceMetricsOverride", width=390, height=844, deviceScaleFactor=1, mobile=True)
+    b.cmd("Page.navigate", url=f"{base}/__smoke_blank__"); time.sleep(1)
+    b.js("""(async () => { const ids = (await fetch('/beetle-match/img/beetles.json').then((r) => r.json())).map((x) => x.id); localStorage.clear();
+      localStorage.setItem('beetlematch.v1', JSON.stringify({ found: ids })); localStorage.setItem('cozy.museum.bugs', JSON.stringify({ shown: ids })); return ids.length; })()""")
+    b.take_events()
+    for room, sel, need in (("bugzoo", ".bt-b:not(.locked) .mv", "half"), ("aquarium", "#mu-scene *", 1), ("cafe", "#mu-scene *", 1), ("lounge", "#mu-scene *", 1)):
+        b.cmd("Page.navigate", url=f"{base}/arcade/museum.html?smoke={room}#{room}"); time.sleep(3.5)
+        n, moving = b.js(f"({MUSEUM_MOVING})({json.dumps(sel)})") or [0, 0]
+        want = max(1, n // 2) if need == "half" else need
+        if moving < want:
+            res["why"].append(f"museum {room} has gone still: {moving} of {n} things on screen moved (want {want})")
+        if not b.js("!!window.MUSEUM_MUSIC"):
+            res["why"].append(f"museum {room}: js/museum-music.js stopped part way (no window.MUSEUM_MUSIC)")
+        for e in b.take_events():
+            if e.get("method") == "Runtime.exceptionThrown":
+                x = e["params"]["exceptionDetails"]
+                res["why"].append(f"museum {room}: uncaught " + ((x.get("exception") or {}).get("description") or x.get("text", "?")).split(chr(10))[0][:160])
+    b.cmd("Page.navigate", url=f"{base}/__smoke_blank__"); time.sleep(0.3)
+    b.js("(() => { try { localStorage.clear(); } catch (e) {} return 1; })()")
+    b.take_events()
+    res["ok"] = not res["why"]
+    return res
 
 
 def cover_check():

@@ -77,10 +77,35 @@
   const stageBox = $("stage");
   let stageReady = false;
   // ---------- the band's look, per genre (the look hook) ----------
-  // Each genre names a look (S.GENRES[].look). A look's stage is its own baked drawing (img/stage-<look>.svg from
-  // tools/bake_stage.py, added here and to SHELL). Only the jazz look is drawn so far, so every genre wears it.
-  const STAGES = { jazz: "img/stage.svg?v=20261228a" };
-  const lookOf = (genre) => { const g = genreOf(genre); return g && STAGES[g.look] ? g.look : "jazz"; };
+  // Each genre has a look: the band's clothes and instruments (tools/genre-art.js), baked to one stage drawing per look
+  // by tools/bake_stage.py (img/stage.svg is jazz, img/stage-<look>.svg the rest, all in SHELL). A genre's look is its
+  // own id when there is a stage for it, else S.GENRES[].look, else jazz. Only one stage is fetched and kept at a time,
+  // when a song starts or a crate opens.
+  const STV = "20261229band";
+  const STAGES = { jazz: "img/stage.svg?v=" + STV };
+  ["ballad", "latin", "rockabilly", "country", "metal", "emo", "metalcore", "pop", "idol", "poppunk", "ska", "funk", "lofi", "chiptune", "adventure"]
+    .forEach((k) => { STAGES[k] = `img/stage-${k}.svg?v=${STV}`; });
+  const lookOf = (genre) => { const g = genreOf(genre); return STAGES[genre] ? genre : g && STAGES[g.look] ? g.look : "jazz"; };
+  // Lion's bass on the play screen per look: upright for jazz, ballads, Latin and rockabilly, acoustic for country,
+  // electric for the rest. Only the wood, the edge line (purfling), the board, side dots and the strings change:
+  // nothing static goes across the board, so the scrolling beat lines stay readable.
+  const NECK_UP = { wood: "#c98548", purf: "#e8ad74", board: "#3a2a26" };
+  const NECKS = {
+    jazz: NECK_UP, ballad: NECK_UP, latin: NECK_UP,
+    rockabilly: { wood: "#ecc98a", purf: "#fffaf3", board: "#3a2a26" },
+    country: { wood: "#ecc57e", purf: "#8a5c40", board: "#5a3a2a", dots: "#fff1dc", rosette: true },
+    metal: { wood: "#2e2628", purf: "#d8323f", board: "#3a2a26", dots: "#d9dde3", steel: true },
+    emo: { wood: "#8fc6f0", purf: "#fffaf3", board: "#3a2a26", dots: "#fff1dc", steel: true },
+    metalcore: { wood: "#c8323e", purf: "#2e2628", board: "#2e2628", dots: "#d9dde3", steel: true },
+    pop: { wood: "#fff1dc", purf: "#8fdcc8", board: "#3a2a26", dots: "#fff1dc", steel: true },
+    idol: { wood: "#fff1dc", purf: "#ff7a6b", board: "#3a2a26", dots: "#ffd45e", steel: true },
+    poppunk: { wood: "#8fdc9a", purf: "#fffaf3", board: "#3a2a26", dots: "#fff1dc", steel: true },
+    ska: { wood: "#2e2628", purf: "#fffaf3", board: "#3a2a26", dots: "#fff1dc", steel: true },
+    funk: { wood: "#6a2e7a", purf: "#ffd45e", board: "#3a2a26", dots: "#fff1dc", steel: true },
+    lofi: { wood: "#b8865a", purf: "#f3e2c4", board: "#3a2a26", dots: "#f3e2c4", steel: true },
+    chiptune: { wood: "#8fdc9a", purf: "#2e2628", board: "#2e2628", dots: "#ffd45e", steel: true },
+    adventure: { wood: "#3a8f86", purf: "#fffaf3", board: "#3a2a26", dots: "#fff1dc", steel: true },
+  };
   let stageLook = null;
   function drawBand(genre) {
     const look = lookOf(genre);
@@ -396,15 +421,30 @@
   const mix = (a, b, k) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.substr(i, 2), 16) * (1 - k) + parseInt(b.substr(i, 2), 16) * k).toString(16).padStart(2, "0")).join("");
   const WOOD = ["#b47645", "#c07e47", "#c98548", "#d08c4c", "#d6914f"], PURF = ["#d49a64", "#e8ad74", "#f0c070", "#ffd45e", "#ffe08a"];
   const STR = [0, 1, 2, 3, 4].map((lv) => LANE_COL.map((c) => lv === 0 ? "#d9c6a4" : lv === 1 ? "#f3e2c4" : lv === 2 ? mix("#f3e2c4", c, 0.45) : lv === 3 ? mix("#f3e2c4", c, 0.8) : c));
+  const STEEL = [0, 1, 2, 3, 4].map((lv) => LANE_COL.map((c) => lv === 0 ? "#c9ccd2" : lv === 1 ? "#e6e8ec" : lv === 2 ? mix("#e6e8ec", c, 0.45) : lv === 3 ? mix("#e6e8ec", c, 0.8) : c));
   const neckLv = () => (!play ? 0 : play.state === "song" || play.state === "load" ? play.gl : 4);
+  // the neck's colours for the band's look: the jazz upright keeps its own five groove steps; any other bass warms its
+  // own wood a touch with the groove, and its edge line turns gold at 3 and 4
+  let neckKey = null, NK = null;
+  function neckTheme() {
+    const look = lookOf(play ? play.song.genre : crate || save.genre);
+    if (look === neckKey) return NK;
+    const T = NECKS[look] || NECK_UP; neckKey = look;
+    NK = T === NECK_UP ? { wood: WOOD, purf: PURF, board: "#3a2a26", str: STR }
+      : { wood: [0.16, 0.08, 0, -0.05, -0.1].map((k) => k > 0 ? mix(T.wood, "#2a1a14", k) : mix(T.wood, "#fff6e0", -k)), purf: [T.purf, T.purf, T.purf, "#ffd45e", "#ffe08a"], board: T.board, dots: T.dots, rosette: T.rosette, str: T.steel ? STEEL : STR };
+    return NK;
+  }
   function draw() {
     g.setTransform(DPR, 0, 0, DPR, 0, 0);
-    const G = geo(), now = play ? M.heard() : null, lv = neckLv();
+    const G = geo(), now = play ? M.heard() : null, lv = neckLv(), T = neckTheme();
     const bt = play && now != null ? now / (play.state === "curtain" && play.cur ? play.cur.beat : play.plan.beat) : 0, still = reduced();
-    // the bass's body around the fingerboard: honey wood, one purfling line
-    g.fillStyle = WOOD[lv]; g.fillRect(0, 0, W, H);
-    g.strokeStyle = PURF[lv]; g.lineWidth = 3 + Math.max(0, lv - 2);
+    // the bass's body around the fingerboard: its wood, one purfling line
+    g.fillStyle = T.wood[lv]; g.fillRect(0, 0, W, H);
+    g.strokeStyle = T.purf[lv]; g.lineWidth = 3 + Math.max(0, lv - 2);
     g.beginPath(); g.moveTo(G.cx - G.tw / 2 - 18, 0); g.lineTo(G.cx - G.bw / 2 - 18, H); g.moveTo(G.cx + G.tw / 2 + 18, 0); g.lineTo(G.cx + G.bw / 2 + 18, H); g.stroke();
+    if (T.rosette) {   // the acoustic's sound-hole rosette, just peeking in at the bottom corners, under the paw
+      for (const r of [64, 54]) { g.beginPath(); g.arc(G.cx, H + 40, r + G.bw / 2 - 40, Math.PI * 1.08, Math.PI * 1.92); g.lineWidth = r === 64 ? 4 : 2; g.strokeStyle = "#8a5c40"; g.stroke(); }
+    }
     // from groove 3: a row of bulbs down each side of the bass, out on the wood; at 4 they chase on the beat
     if (lv >= 3) {
       for (const side of [-1, 1]) for (let k = 0; ; k++) {
@@ -419,7 +459,12 @@
     const endY = G.pluckY + 30, bl = G.cx - G.bw / 2 - 6, br = G.cx + G.bw / 2 + 6;
     g.beginPath(); g.moveTo(G.cx - G.tw / 2, -4); g.lineTo(G.cx + G.tw / 2, -4); g.lineTo(br, endY - 22);
     g.quadraticCurveTo(br, endY, br - 24, endY); g.lineTo(bl + 24, endY); g.quadraticCurveTo(bl, endY, bl, endY - 22); g.closePath();
-    g.fillStyle = "#3a2a26"; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
+    g.fillStyle = T.board; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
+    if (T.dots) for (let k = 0; k < 4; k++) {   // side-dot inlays along the board's two edges (they sit still; nothing crosses the board)
+      const y = 40 + k * 72; if (y > G.pluckY - 30) break;
+      const u = (y - G.top) / (G.pluckY - G.top), half = (G.tw + (G.bw - G.tw) * u) / 2 - 5;
+      for (const sd of [-1, 1]) { g.beginPath(); g.arc(G.cx + sd * half, y, 2.8, 0, Math.PI * 2); g.fillStyle = T.dots; g.fill(); }
+    }
     // the beat lines: thin across the board, a brass line at each bar
     if (play && now != null) {
       const cu = play.state === "curtain" && play.cur, b = cu ? cu.beat : play.plan.beat, bpb = cu ? 4 : play.plan.bpb, first = Math.ceil((now - 0.3) / b), last = Math.floor((now + play.travel) / b);
@@ -437,7 +482,7 @@
       const ring = play && play.ringOn && play.ringOn[l] > performance.now();
       const ww = w + (lv >= 4 ? 0.8 : 0);
       g.strokeStyle = INK; g.lineWidth = ww + 2.2; g.beginPath(); g.moveTo(x0, -4); g.lineTo(x1, yEnd); g.stroke();
-      g.strokeStyle = ring ? "#fff4c8" : STR[lv][l]; g.lineWidth = ww; g.beginPath(); g.moveTo(x0, -4);
+      g.strokeStyle = ring ? "#fff4c8" : T.str[lv][l]; g.lineWidth = ww; g.beginPath(); g.moveTo(x0, -4);
       if (ring && !reduced()) { const n = 18; for (let i = 1; i <= n; i++) { const t = i / n, y = -4 + (yEnd + 4) * t; g.lineTo(x0 + (x1 - x0) * t + Math.sin(t * Math.PI) * Math.sin(performance.now() / 18 + t * 9) * 2.2, y); } }
       else g.lineTo(x1, yEnd);
       g.stroke();
