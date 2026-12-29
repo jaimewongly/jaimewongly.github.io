@@ -58,9 +58,11 @@ button { cursor: pointer; }
 @media (max-width: 360px) { .chart-btn .ct-word { display: none; } }
 .chart-btn b { font-weight: 700; } .chart-btn svg { width: 1.15em; height: 1.15em; }
 .chart-card { max-width: 440px; }
+/* on phones the chart sits at the top, over the header and the status plaque, so its edge never cuts through a line of text */
+@media (max-width: 520px) and (orientation: portrait) { #chart-modal { align-items: start; padding-top: max(10px, calc(env(safe-area-inset-top) + 6px)); } }
 .chart-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 6px; }
 .chart-cell { padding: 0; border: 0; background: transparent; font: 600 0.82rem Fredoka, sans-serif; color: #5a3a22; touch-action: manipulation; }
-.chart-cell:disabled { color: #a08a72; } .chart-cell svg { display: block; width: 100%; height: auto; border-radius: 10px; border: 2px solid #7a4e32; }
+.chart-cell:disabled { color: #a08a72; } .chart-cell svg { display: block; width: 100%; height: auto; border-radius: 10px; border: 2px solid #7a4e32; overflow: hidden; }
 .chart-tip { font-size: 0.82rem; }
 .status::before, .status::after { content: ""; position: absolute; top: 50%; width: 6px; height: 6px; margin-top: -4px; border-radius: 50%;
   background: #b98222; border: 1.5px solid #7a4e32; }
@@ -138,12 +140,12 @@ button { cursor: pointer; }
 .tool .hi { width: 20px; height: 20px; }
 
 /* ---------- pop-ups ---------- */
-.modal { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(20, 16, 40, 0.5); z-index: 10; }
+.modal { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(15, 19, 49, 0.4); z-index: 10; }   /* a night-blue veil */
 .card {
   background: var(--paper); border: 3px solid var(--ink); border-radius: 22px; padding: 18px 20px;
   width: min(100%, 390px); box-shadow: inset 0 0 0 3px #fffaf3, inset 0 0 0 5px #e3ab3c, 0 5px 0 #b98222; text-align: center; color: var(--text);
 }
-.card h2 { margin: 0 0 6px; font-weight: 600; color: #3d5b94; }
+.card h2 { margin: 0 0 6px; font-weight: 600; color: #2a3679; }
 .card p { margin: 5px 0; }
 .muted { color: var(--muted); }
 .small { font-size: 0.88rem; }
@@ -216,13 +218,22 @@ button { cursor: pointer; }
   .lever { max-width: 84px; }
   #board-wrap { margin-block: 0; }
 }
+/* a phone held sideways: a little tighter, so the buttons clear the bottom of the screen without scrolling */
+@media (orientation: landscape) and (max-height: 520px) {
+  .screen { gap: 6px; } .top { gap: 6px; }
+  .hf .hf-tag { display: none; }
+  .hint-slot { min-height: 26px; }
+  .console { padding-top: 6px; padding-bottom: 4px; }
+}
 @media (min-width: 1000px) and (min-aspect-ratio: 5/4) {
-  #play-screen { max-width: 1200px; margin: 0 auto; column-gap: 28px; align-content: center; grid-template-columns: 460px auto; grid-template-rows: auto auto auto auto; row-gap: 12px; }
-  #play-screen > #board-wrap { align-self: center; }
-  #play-screen > .top { max-width: 520px; }
-  #play-screen > .console { max-width: 520px; }
-  #play-screen > .tools { max-width: 520px; }
-  .lever { max-width: 120px; }
+  /* the controls as one stack, centred top to bottom beside the dome (the spare height goes above and below it) */
+  #play-screen { max-width: 1200px; margin: 0 auto; column-gap: 28px; align-content: center; grid-template-columns: 470px auto; grid-template-rows: 1fr auto auto auto auto 1fr; row-gap: 14px; }
+  #play-screen > .top { grid-row: 2; } #play-screen > .hint-slot { grid-row: 3; } #play-screen > .console { grid-row: 4; } #play-screen > .tools { grid-row: 5; }
+  #play-screen > #board-wrap { grid-row: 1 / span 6; align-self: center; }
+  #play-screen > .top { max-width: 560px; }
+  #play-screen > .console { max-width: 560px; padding: 12px 14px 10px; }
+  #play-screen > .tools { max-width: 560px; }
+  .lever { max-width: 124px; }
   #play-screen > .tools { flex-wrap: nowrap; }
   #play-screen > .tools .tool { flex: 1 1 auto; padding: 0 14px; white-space: nowrap; }   /* "New puzzle" stays on one line */
 }
@@ -234,4 +245,4 @@ button { cursor: pointer; }
 
 /* the win card's star chart line: a little constellation and its name */
 .win-sky { display: flex; align-items: center; gap: 10px; justify-content: center; margin: 6px 0 2px; font-weight: 600; color: #5a3a22; font-size: 0.95rem; text-align: left; }
-.win-sky svg { width: 96px; height: 66px; flex: none; }
+.win-sky svg { width: 96px; height: 66px; flex: none; border: 2px solid #7a4e32; border-radius: 10px; overflow: hidden; background: #0f1331; }
