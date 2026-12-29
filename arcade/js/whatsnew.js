@@ -4,6 +4,7 @@
  * Plain, warm words for players: no code words, no real people's names. A new update is one more line at the top. */
 window.ARCADE_WHATSNEW = [
   { date: "2026-12-29", items: [
+    "A new puzzle in the Cottage: Music Box! Pin a tune back onto a music box drum from little arrows (up a note, a leap, the same note) and a count for each note. When it fits, the drum turns and the box plays your tune, and it goes in your tune book. Easy, Medium and Hard; Hard has chords.",
     "A new puzzle at the Observatory: Orbit Cipher! Pull the brass levers to turn the rings of the painted ceiling and line every planet up with its silhouette. When they all line up, the dome slides open on the real night sky. Easy, Medium and Hard, with 2 to 4 rings.",
     "A new world in Teeny Golf: Tumbleweed Town! Saloon doors that only swing one way, hay bales to knock flying, tumbleweeds, a dust devil, a rodeo barrel race and a hole shaped like a cowboy boot, with Pepper in her cowboy hat.",
     "Another new world in Teeny Golf: Fossil Hall, the museum's dinosaur hall after closing. Velvet ropes that drop when you step on a footprint, a giant ammonite to curl round, a swinging stegosaurus tail and the big T. rex, with Camel in an explorer's hat.",
