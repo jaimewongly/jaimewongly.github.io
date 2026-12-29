@@ -127,7 +127,7 @@
     const tracks = `repeat(${n - 1}, var(--cell) var(--sg)) var(--cell)`;
     b.style.gridTemplateColumns = tracks;
     b.style.gridTemplateRows = tracks;
-    b.innerHTML = `<div class="frame" aria-hidden="true"></div>`;
+    b.innerHTML = `<div class="frame" aria-hidden="true"><span class="flag fl">${ART.pennant(-1, ART.ENV[6])}</span><span class="flag fr">${ART.pennant(1, ART.ENV[5])}</span></div>`;
     cells = []; hEls = []; vEls = []; sigCache.clear();
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
       const i = r * n + c, el = document.createElement("button");
@@ -151,12 +151,13 @@
     cells[0].tabIndex = 0;
     buildPad();
     fitBoard();
+    if (window.__loftySky) window.__loftySky();
   }
 
   function fitBoard() {
     if (!cells.length) return;
     const wrap = $("board-wrap");
-    const w = wrap.clientWidth - 20, h = wrap.clientHeight - 20;
+    const w = wrap.clientWidth - 32, h = wrap.clientHeight - 34;   // room for the wicker rim (and its pennants on top)
     const SG = n >= 6 ? 0.3 : 0.36;                                   // an arrow strip is about a third of a square
     const cap = matchMedia("(min-width: 700px) and (min-height: 700px)").matches ? 180 : 70;   // iPad: the sky fills the screen
     const cell = Math.floor(Math.max(22, Math.min(cap, Math.min(w, h) / (n + (n - 1) * SG))));
@@ -751,16 +752,52 @@
   $("opt-sound").addEventListener("change", e => setSound(e.target.checked));
   $("opt-mistakes").addEventListener("change", e => { S.opts.mistakes = e.target.checked; save(); sigCache.clear(); if (puz) renderAll(); });
 
-  // the sky behind: a few slow clouds
+  // the sky behind: cream clouds and far-off festival balloons, placed only in open sky (never peeking out from behind
+  // a button, a pill or the board), and the countryside along the bottom
   (function clouds() {
-    const sky = $("sky");
-    const spots = [[8, 70, 95], [22, 54, 130], [46, 84, 110], [68, 60, 150], [86, 76, 120]];
-    // two far-off balloons drifting up and down very slowly, and the meadow along the bottom
-    const fars = [[3, 29, 34, 1], [88, 55, 28, 6], [82, 12, 22, 3]];
-    sky.innerHTML = spots.map(([top, w, dur], j) => `<span class="cl" style="top:${top}%;animation-duration:${dur}s;animation-delay:-${(j * 37) % dur}s">${ART.cloud(w)}</span>`).join("") +
-      fars.map(([left, top, w, h], j) => `<span class="far" style="left:${left}%;top:${top}%;width:${w}px;animation-delay:-${j * 4}s">${ART.far(h)}</span>`).join("");
-    $("meadow").innerHTML = ART.meadow();
-    $("host").innerHTML = ART.host();
+    const sky = $("sky"), md = $("meadow");
+    const BAL = [[26, 3], [30, 11], [22, 5], [24, 8], [26, 2], [20, 14], [18, 7], [16, 9], [22, 4], [28, 12]];   // [width px, pattern seed]
+    const CLD = [74, 56, 88, 62, 80];
+    const UI = "header .hf-btn, .hf-plate, .hf-orn, .tab, .pill, .board .frame, .pad .key, .controls .btn, .host, .hint, .ribbon.show";
+    // a tiny repeatable random, so the same screen size always gets the same sky
+    let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    function place() {
+      const W = innerWidth, H = innerHeight, phone = W < 700, big = W >= 700 && H >= 700 ? 1.7 : phone ? 0.8 : 1, gap = phone ? 10 : 28;
+      const meadowTop = H - md.clientHeight + 10;
+      const busy = [...document.querySelectorAll(UI)].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height)
+        .map(r => ({ l: r.left - 8, t: r.top - 8, r: r.right + 8, b: r.bottom + 8 }));
+      const frame = document.querySelector(".board .frame");
+      const tip = $("hint").getBoundingClientRect(); if (tip.width) busy.push({ l: 0, t: tip.top - 34, r: W, b: tip.bottom });   // keep the tip bubble its own space
+      if (frame) { const r = frame.getBoundingClientRect(); busy.push({ l: r.left - 12, t: r.top - 44, r: r.right + 12, b: r.bottom + 12 }); }   // the rim and its pennants
+      const fits = (x, y, w, h) => x >= 4 && y >= 4 && x + w <= W - 4 && y + h <= meadowTop && !busy.some(o => x < o.r && x + w > o.l && y < o.b && y + h > o.t);
+      seed = 7 + Math.round(W) * 31 + Math.round(H);
+      const spot = (w, h, tries) => { for (let k = 0; k < tries; k++) { const x = rnd() * (W - w), y = rnd() * (meadowTop - h); if (fits(x, y, w, h)) return [x, y]; } return null; };
+      let html = ""; const clouds = [];
+      const nC = W >= 700 ? 4 : 2, nB = W >= 700 && H >= 700 ? 9 : W >= 700 ? 7 : 5;
+      for (let i = 0, n = 0; i < BAL.length && n < nB; i++) {
+        const w = Math.round(BAL[i][0] * big), h = w * 38 / 28, at = spot(w, h + 16, 1500);   // + room for its bob
+        if (!at) continue; n++;
+        busy.push({ l: at[0] - gap, t: at[1] - gap * 0.7, r: at[0] + w + gap, b: at[1] + h + 16 + gap * 0.7 });
+        html += `<span class="far" style="left:${at[0].toFixed(0)}px;top:${(at[1] + 16).toFixed(0)}px;width:${w}px;animation-delay:-${i * 3}s">${ART.far(BAL[i][1])}</span>`;
+      }
+      for (let i = 0, n = 0; i < CLD.length && n < nC; i++) {
+        const w = CLD[i] * (big > 1 ? 1.3 : phone ? 0.75 : 1), h = w * 32 / 66;
+        let at = null;
+        for (let k = 0; k < 30 && !at; k++) { const c = spot(w + 24, h + 4, 100); if (c && !clouds.some(([l, r]) => c[0] < r && c[0] + w + 24 > l)) at = c; }   // clouds spread across, never stacked in a column
+        if (!at) continue; n++;
+        busy.push({ l: at[0] - gap - 10, t: at[1] - gap, r: at[0] + w + 24 + gap, b: at[1] + h + gap });
+        clouds.push([at[0] - 30, at[0] + w + 54]);
+        html += `<span class="cl" style="left:${(at[0] + 12).toFixed(0)}px;top:${at[1].toFixed(0)}px;animation-duration:${14 + i * 3}s;animation-delay:-${i * 4}s">${ART.cloud(Math.round(w))}</span>`;
+      }
+      sky.innerHTML = html;
+    }
+    let mw = 0, mh = 0, t = 0;
+    const paint = () => { const w = md.clientWidth, h = md.clientHeight; if (w && h && (w !== mw || h !== mh)) { mw = w; mh = h; md.innerHTML = ART.meadow(w, h); } };
+    const all = () => { clearTimeout(t); t = setTimeout(() => { paint(); place(); }, 120); };
+    paint(); $("host").innerHTML = ART.host();
+    window.addEventListener("resize", all); window.addEventListener("load", all);
+    if (document.fonts) document.fonts.ready.then(all);
+    window.__loftySky = all;   // the board is drawn after this: loadGame calls it once the squares are in
   })();
 
   // ---------- go ----------

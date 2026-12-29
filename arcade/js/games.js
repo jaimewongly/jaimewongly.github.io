@@ -58,6 +58,7 @@ window.ARCADE_ADDED = {
   "rain-garden": "2026-12-29",   // RAIN GARDEN
   "snail-mail": "2026-12-29",   // SNAIL MAIL
   "music-box": "2026-12-29",   // MUSIC BOX
+  "raindrop-run": "2026-12-29",   // RAINDROP RUN
   "trail-ride": "2026-12-28",
 };
 
@@ -154,6 +155,7 @@ window.ARCADE_KIND = {
   "rain-garden": "Water flow counting",   // RAIN GARDEN
   "snail-mail": "Tilt maze",   // SNAIL MAIL
   "music-box": "Melody logic",   // MUSIC BOX
+  "raindrop-run": "Water routing",   // RAINDROP RUN
 };
 
 // PLACE: where each game lives in the arcade town (town.html, Jaime approved 2026-12-23). Every game on the shelf
@@ -178,6 +180,7 @@ window.ARCADE_PLACE = {
   "rain-garden": "windmill",   // RAIN GARDEN: a hillside flower garden, with the other garden games by the windmill
   "snail-mail": "windmill",   // SNAIL MAIL: the snails live in the garden by the windmill
   "music-box": "cottage",   // MUSIC BOX: a wind-up music box on the cottage shelf, with the other toys
+  "raindrop-run": "windmill",   // RAINDROP RUN: the rain garden by the windmill
   "jazz-jam": "fair",   // JAZZ JAM: the band plays at the Fairground (Jaime, 2026-12-29)
   "cookie-box": "bakery", "double-bubble-frosting": "bakery", "cake-stacks": "bakery", "sweet-sleuth": "bakery", "sunny-slice": "bakery",
   "snug-lunch": "bakery",
@@ -243,6 +246,7 @@ window.ARCADE_ORDER = [
   "stained-glass",   // STAINED GLASS
   "snail-mail",   // SNAIL MAIL: between two blues on the shelf (Teeny Golf's green is too close)
   "little-pinball",
+  "raindrop-run",   // RAINDROP RUN: a rainy blue between Little Pinball's red and Parcel Post's caramel
   "parcel-post",
   "cake-stacks",
   "masyu",
@@ -437,6 +441,14 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("rain-garden-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0), c = st.reduce((a, x) => a + (x.clean | 0), 0);
       return { stats: [n && `${n} garden${n === 1 ? "" : "s"} grown`, c && `${c} without hints`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.cans) && g.cans.length > 0) }; } },
+  // RAINDROP RUN (2026-12-29): set leaves, gutters, splitters and buckets from the tray into the garden (they never turn),
+  // then let it rain: every flower wants exactly one stream, and the lanterns and caterpillars must stay dry. Endless.
+  // Saves in raindrop-run-v1: stats = { "<size>-<diff>": { solved, perfect } } (perfect = on the first rain), games = the
+  // garden in play for each size and difficulty (pl = the pieces placed).
+  { id: "raindrop-run", name: "Raindrop Run", url: "/raindrop-run/", img: "img/raindrop-run.jpg", saves: ["raindrop-run-"], blurb: "Set the leaves and gutters, then let it rain. Every flower wants exactly one stream.", color: "#c0dae8", tags: ["puzzle"],
+    read: (s) => { const d = s.json("raindrop-run-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
+      const n = st.reduce((a, x) => a + (x.solved | 0), 0), p = st.reduce((a, x) => a + (x.perfect | 0), 0);
+      return { stats: [n && `${n} solved`, p && `${p} on the first rain`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.pl) && g.pl.some(Boolean)) }; } },
   // SNAIL MAIL (2026-12-29): tilt the garden after the rain and every snail slides at once, until it bumps into something;
   // get each one onto its own mailbox, and Camel the postman brings the letters. Endless. Saves in snail-mail-v1: stats =
   // { "<size>-<diff>": { solved, perfect } } (perfect = on par), games = the garden in play for each size and difficulty.

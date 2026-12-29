@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Raindrop Run: puzzle check</title>
+<style>body { font: 14px/1.4 system-ui, sans-serif; margin: 20px; } pre { white-space: pre-wrap; }</style></head>
+<body>
+<h1>Raindrop Run: puzzle check</h1>
+<p>Makes puzzles at every difficulty and size and proves each one with a second, separate solver. This checker has its
+own water: it follows every stream from its cloud one cell at a time (a splitter sends a copy each way), adding up what
+reaches each cell, so it never uses the game's row-by-row sweep. With that water it tries every way of filling the
+garden's open cells with the tray's pieces, cell by cell in reading order, and keeps a filling only while each finished
+row is right (every piece in it gets wet, every flower in it gets exactly one stream, no lantern or caterpillar in it
+gets any). A dry piece does nothing, so every win with a dry piece is a smaller win too, and is found that way. The
+puzzle passes if exactly one win uses the whole tray, it is the game's answer, and no win leaves pieces over (so every
+piece is needed). Also checked: the game's own water agrees, the garden doesn't win with no pieces, the saved-game
+check accepts it, and the tray, clouds and sizes are in range. Add <code>?n=60</code> to choose how many per difficulty
+and size.</p>
+<pre id="out">running...</pre>
+<script src="../js/rain.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), N = +q.get("n") || 40;
+  const out = document.getElementById("out"), lines = [];
+  // the independent water: follow each stream from its cloud, cell by cell, up to row maxRow
+  function trace(p, pl, maxRow) {
+    const w = p.w, h = p.h, into = new Array(w * h).fill(0);
+    function go(r, c, dir, n) {
+      if (r > maxRow || r >= h || c < 0 || c >= w) return;
+      const i = r * w + c, t = pl[i] || p.cells[i];
+      into[i] += n;
+      if (t === ".") go(r + 1, c, "D", n);
+      else if (t === "G") { if (dir === "R") go(r, c + 1, "R", n); else if (dir === "L") go(r, c - 1, "L", n); }
+      else if (t === "L") { if (dir === "D") go(r, c - 1, "L", n); }
+      else if (t === "R") { if (dir === "D") go(r, c + 1, "R", n); }
+      else if (t === "S") { if (dir === "D") { go(r, c - 1, "L", n); go(r, c + 1, "R", n); } }
+      // rocks, buckets, flowers, lanterns and caterpillars keep what reaches them
+    }
+    p.clouds.forEach((c) => go(0, c, "D", 1));
+    return into;
+  }
+  const winsAlone = (p, pl) => { const into = trace(p, pl, p.h); return [...p.cells].every((c, i) => c === "F" ? into[i] === 1 : (c === "X" || c === "C") ? into[i] === 0 : true); };
+  // every win with every piece wet, cell by cell in reading order, checked a row at a time
+  function wins(p) {
+    const w = p.w, h = p.h, n = w * h, pl = new Array(n).fill(""), left = Object.assign({}, p.tray), found = [];
+    const total = Object.values(p.tray).reduce((a, b) => a + b, 0);
+    let steps = 0;
+    function rowOk(r) {
+      const into = trace(p, pl, r);
+      for (let c = 0; c < w; c++) {
+        const i = r * w + c, t = p.cells[i];
+        if (pl[i] && !into[i]) return false;
+        if (t === "F" && into[i] !== 1) return false;
+        if ((t === "X" || t === "C") && into[i]) return false;
+      }
+      return true;
+    }
+    function fill(i, used) {
+      if (++steps > 3e6 || found.length > 3) return;
+      if (i > 0 && i % w === 0 && !rowOk(i / w - 1)) return;
+      if (i === n) { found.push({ used, pl: pl.slice() }); return; }
+      fill(i + 1, used);
+      if (p.cells[i] !== ".") return;
+      for (const t in left) {
+        if (!left[t]) continue;
+        left[t]--; pl[i] = t;
+        fill(i + 1, used + 1);
+        left[t]++; pl[i] = "";
+      }
+    }
+    fill(0, 0);
+    return { found, total, steps };
+  }
+  let bad = 0;
+  for (const diff of ["easy", "medium", "hard"]) for (const size of Object.keys(Rain.SIZES)) {
+    const t0 = performance.now(), D = Rain.DIFFS[diff], hist = {};
+    let fails = 0, worst = 0, steps = 0;
+    for (let k = 0; k < N; k++) {
+      const seed = (k * 2654435761 + diff.length * 977 + size.length * 31) >>> 0, t1 = performance.now();
+      let p;
+      try { p = Rain.generate(size, diff, seed); } catch (e) { fails++; bad++; lines.push(`FAIL ${diff} ${size} seed ${seed}: ${e.message}`); continue; }
+      worst = Math.max(worst, performance.now() - t1);
+      const why = [], r = wins(p);
+      steps = Math.max(steps, r.steps);
+      const full = r.found.filter((f) => f.used === r.total), fewer = r.found.filter((f) => f.used < r.total);
+      if (full.length !== 1) why.push(`${full.length} wins with the whole tray`);
+      if (fewer.length) why.push(`a win with ${fewer[0].used} of ${r.total} pieces`);
+      const solPl = new Array(p.w * p.h).fill(""); p.sol.forEach(([i, t]) => { solPl[i] = t; });
+      if (full.length === 1 && full[0].pl.some((t, i) => t !== solPl[i])) why.push("the checker's win isn't the game's answer");
+      if (!winsAlone(p, solPl)) why.push("the game's answer doesn't win with the checker's water");
+      const sim = Rain.sim(p, solPl);
+      if (!sim.win) why.push("the game's own water says its answer doesn't win");
+      if (winsAlone(p, new Array(p.w * p.h).fill(""))) why.push("it wins with no pieces");
+      if (!Rain.valid(p)) why.push("rejected by the save check");
+      if (p.clouds.length < D.clouds[size][0] || p.clouds.length > D.clouds[size][1]) why.push(`${p.clouds.length} clouds`);
+      if (r.total < D.pieces[size][0] || r.total > D.pieces[size][1]) why.push(`${r.total} pieces in the tray`);
+      if (Object.keys(p.tray).length > 4) why.push("more than four kinds of piece");
+      if (why.length) { bad++; lines.push(`BAD ${diff} ${size} seed ${seed}: ${why.join("; ")}`); }
+      hist[r.total] = (hist[r.total] || 0) + 1;
+    }
+    lines.unshift(`${diff} ${size} (${Rain.SIZES[size].w}x${Rain.SIZES[size].h}): ${N} puzzles, ${fails} failed to make, tray sizes ${JSON.stringify(hist)}, most checker steps ${steps}, avg ${((performance.now() - t0) / N).toFixed(1)} ms each (with the check), slowest make ${worst.toFixed(1)} ms`);
+  }
+  lines.unshift(bad ? `${bad} PROBLEMS` : "ALL GOOD: every puzzle has one answer, it uses every piece, and a second solver agrees");
+  out.textContent = lines.join("\n");
+  document.title = bad ? "Raindrop Run check: PROBLEMS" : "Raindrop Run check: ALL GOOD";
+})();
+</script>
+</body>
+</html>

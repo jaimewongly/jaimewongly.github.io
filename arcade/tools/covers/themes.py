@@ -79,6 +79,7 @@ T = {
   "jazz-jam":        (228, '[["notes", 34, 38, -8, 1.05], ["note", 104, 30, 10, .95], ["notes", 100, 100, 12, .9], ["note", 36, 104, -6, .9], ["dot", 70, 70]]', {"w": "#2a345e", "i": "#3b467a", "T": 136, "dark": 1}, (38, 84)),   # the lounge's navy stage
   "trail-ride":      (25,  'lay("shoe", "cactus", "spark")', {"w": "#f6d2b6"}, (60, 82)),   # the desert trail
   "bath-time":       (219, 'lay("duck", "bubble")', {"w": "#cfdcf3"}, (50, 84)),   # the harbour's bath blue
+  "raindrop-run":    (200, 'lay("raindrop", "cloud")', (50, 87), (46, 83)),   # the rainy-day sky over the garden
   "snail-mail":      (96,  'lay("snail", "leaf")', (40, 84), (36, 81)),   # the damp garden lawn after the rain
   "orbit-cipher":    (218, 'lay("planet", "spark")', (50, 86), (40, 85)),   # the painted ceiling's lapis, washed light (the gold rim pops on it)
   "shunting-yard":   (84,  'lay("wagon", "dot")', (42, 84), (38, 80)),   # the yard's meadow green (its freight cars on the wallpaper)

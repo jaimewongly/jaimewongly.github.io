@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Raindrop Run: art sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>body { margin: 0; padding: 16px; background: #d4e8f0; font: 14px Fredoka, sans-serif; color: #5a4636; width: 1160px; }
+h2 { margin: 14px 0 6px; font-weight: 600; } .row { display: flex; flex-wrap: wrap; gap: 10px; }
+.it { width: 132px; text-align: center; } .it svg { width: 132px; height: 132px; background: #cfe6ad; border: 2px solid #7a4e32; border-radius: 10px; }
+.it.big svg { width: 264px; height: 200px; background: #d9e7f2; } .it.big { width: 264px; }</style></head>
+<body>
+<!-- Every drawing the game uses, in every state, at a big size, for the art review (art-review.md). -->
+<div id="out"></div>
+<script src="../js/rain.js"></script>
+<script src="../js/art.js"></script>
+<script>
+(function () {
+  const out = document.getElementById("out");
+  const item = (label, inner, vb = "-58 -58 116 116", big) => `<div class="it${big ? " big" : ""}"><svg viewBox="${vb}">${inner}</svg><div>${label}</div></div>`;
+  const sec = (title, items) => `<h2>${title}</h2><div class="row">${items.join("")}</div>`;
+  let h = "";
+  const P = ["L", "R", "G", "S", "B"];
+  h += sec("Pieces: dry, wet, fixed (screwed down), fixed and wet", P.flatMap((t) => [item(t + " dry", ART.piece(t, "dry")), item(t + " wet", ART.piece(t, "wet", false, t === "B")), item(t + " fixed", ART.piece(t, "dry", true)), item(t + " fixed wet", ART.piece(t, "wet", true))]));
+  h += sec("Tray pictures", P.map((t) => item(t, ART.trayPiece(t).replace(/^<svg[^>]*>|<\/svg>$/g, ""), "-54 -58 108 108")));
+  // a piece with its water running through it, as the rain draws it
+  const water = (d) => `<path d="${d}" fill="none" stroke="#7a4e32" stroke-width="12" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${ART.WATER}" stroke-width="7.5" stroke-linecap="round"/>`;
+  const runs = [["L", { from: "N", to: "W" }], ["R", { from: "N", to: "E" }], ["G", { from: "W", to: "E" }], ["S", { from: "N", to: "WE" }], ["B", { from: "N", to: "catch" }], ["G", { from: "N", to: "stop" }], ["L", { from: "E", to: "stop" }], [".", { from: "W", to: "S" }]];
+  h += sec("Water running through (and stopping on) pieces", runs.map(([t, sg]) => {
+    let s = t === "." ? ART.tile() : ART.piece(t, "wet", false, t === "B");
+    s += water(ART.streamPath(sg, t)); if (sg.to === "WE") ART.splitBranches().forEach((b) => { s += water(b); });
+    if (sg.to === "stop") { const [x, y] = ART.stopSpot(sg, t); s += ART.puddle(x, y, 0.8); }
+    return item(`${t} ${sg.from} to ${sg.to}`, s);
+  }));
+  h += sec("Rocks", [0, 1, 2].map((v) => item("rock " + v, ART.rock(v))));
+  h += sec("Flower beds: bud, watered, full bloom (win), dry, flooded; four colours", [0, 1, 2, 3].flatMap((v) => [item(`${v} bud`, ART.flowerBed(v, 0)), item(`${v} open`, ART.flowerBed(v, 1)), item(`${v} bloom`, ART.flowerBed(v, 2))]).concat([item("dry", ART.flowerBed(0, 0, "dry")), item("flooded", ART.flowerBed(1, 1, "flood"))]));
+  h += sec("Don't splash: lantern and caterpillar", [item("lantern", ART.lantern()), item("lantern splashed", ART.lantern("splash")), item("caterpillar asleep", ART.caterpillar()), item("caterpillar splashed", ART.caterpillar("splash")), item("caterpillar awake (win)", ART.caterpillar("awake"))]);
+  h += sec("Sky, clouds, sun, blooms, sparkles, drops, puddle", [item("clouds", ART.cloud(-50, -20) + ART.cloud(50, 26, "rain"), "-110 -60 220 120", true), item("happy cloud and the sun", ART.cloud(-50, 10, "happy") + ART.sun(55, -6), "-110 -60 220 120", true),
+    item("garden blooms", [0, 1, 2, 3].map((v) => ART.bloom(-60 + v * 40, 10, v, 1.6)).join(""), "-100 -50 200 100", true), item("sparkles, drops, puddle", ART.sparkle(-70, -10, 14) + ART.sparkle(-40, 14, 9) + ART.drop(0, 0, 1.4) + ART.drop(28, 10, 1) + ART.puddle(70, 10, 1.2), "-100 -50 200 100", true)]);
+  h += sec("Win card picture and title ornament", [item("win card", ART.thumb().replace(/^<svg[^>]*>|<\/svg>$/g, ""), "-80 -86 160 150", true), item("ornament", ART.ornament().replace(/^<svg[^>]*>|<\/svg>$/g, ""), "-56 -34 112 92")]);
+  out.innerHTML = h;
+  document.title = "ready";
+})();
+</script>
+</body>
+</html>
