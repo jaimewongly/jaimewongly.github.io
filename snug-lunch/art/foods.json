@@ -1061,7 +1061,7 @@
   "theme": "viet",
   "footprint": "1",
   "svg": "viet/nuoc-cham.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "iced-coffee",
@@ -1069,7 +1069,7 @@
   "theme": "viet",
   "footprint": "1",
   "svg": "viet/iced-coffee.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "che-ba-mau",
@@ -1077,7 +1077,7 @@
   "theme": "viet",
   "footprint": "1",
   "svg": "viet/che-ba-mau.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "banh-flan",
@@ -1085,7 +1085,7 @@
   "theme": "viet",
   "footprint": "1",
   "svg": "viet/banh-flan.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "do-chua",
@@ -1093,7 +1093,7 @@
   "theme": "viet",
   "footprint": "1",
   "svg": "viet/do-chua.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "coconut",
@@ -1101,7 +1101,7 @@
   "theme": "viet",
   "footprint": "1",
   "svg": "viet/coconut.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "salad-rolls",
@@ -1109,7 +1109,7 @@
   "theme": "viet",
   "footprint": "2",
   "svg": "viet/salad-rolls.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "thit-nuong",
@@ -1117,7 +1117,7 @@
   "theme": "viet",
   "footprint": "2",
   "svg": "viet/thit-nuong.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "wontons",
@@ -1125,7 +1125,7 @@
   "theme": "viet",
   "footprint": "2",
   "svg": "viet/wontons.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "banh-mi",
@@ -1133,7 +1133,7 @@
   "theme": "viet",
   "footprint": "3I",
   "svg": "viet/banh-mi.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "herb-plate",
@@ -1141,7 +1141,7 @@
   "theme": "viet",
   "footprint": "3L",
   "svg": "viet/herb-plate.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "cha-gio",
@@ -1149,7 +1149,7 @@
   "theme": "viet",
   "footprint": "4I",
   "svg": "viet/cha-gio.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "com-tam",
@@ -1157,7 +1157,7 @@
   "theme": "viet",
   "footprint": "4L",
   "svg": "viet/com-tam.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "pho",
@@ -1165,7 +1165,7 @@
   "theme": "viet",
   "footprint": "4O",
   "svg": "viet/pho.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "banh-xeo",
@@ -1173,7 +1173,7 @@
   "theme": "viet",
   "footprint": "4T",
   "svg": "viet/banh-xeo.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "bun-cha",
@@ -1181,7 +1181,7 @@
   "theme": "viet",
   "footprint": "5P",
   "svg": "viet/bun-cha.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "bun-bowl",
@@ -1189,7 +1189,7 @@
   "theme": "viet",
   "footprint": "6R",
   "svg": "viet/bun-bowl.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "biscotti",
@@ -1197,7 +1197,7 @@
   "theme": "italian",
   "footprint": "1",
   "svg": "italian/biscotti.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "cannoli",
@@ -1205,7 +1205,7 @@
   "theme": "italian",
   "footprint": "1",
   "svg": "italian/cannoli.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "panna-cotta",
@@ -1213,7 +1213,7 @@
   "theme": "italian",
   "footprint": "1",
   "svg": "italian/panna-cotta.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "espresso",
@@ -1221,7 +1221,7 @@
   "theme": "italian",
   "footprint": "1",
   "svg": "italian/espresso.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "arancini",
@@ -1229,7 +1229,7 @@
   "theme": "italian",
   "footprint": "1",
   "svg": "italian/arancini.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "caprese",
@@ -1237,7 +1237,7 @@
   "theme": "italian",
   "footprint": "1",
   "svg": "italian/caprese.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "bruschetta",
@@ -1245,7 +1245,7 @@
   "theme": "italian",
   "footprint": "2",
   "svg": "italian/bruschetta.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "gelato",
@@ -1253,7 +1253,7 @@
   "theme": "italian",
   "footprint": "2",
   "svg": "italian/gelato.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "focaccia",
@@ -1261,7 +1261,7 @@
   "theme": "italian",
   "footprint": "3I",
   "svg": "italian/focaccia.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "antipasto",
@@ -1269,7 +1269,7 @@
   "theme": "italian",
   "footprint": "3L",
   "svg": "italian/antipasto.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "ravioli",
@@ -1277,7 +1277,7 @@
   "theme": "italian",
   "footprint": "4I",
   "svg": "italian/ravioli.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "farfalle",
@@ -1285,7 +1285,7 @@
   "theme": "italian",
   "footprint": "4L",
   "svg": "italian/farfalle.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "spaghetti-pomodoro",
@@ -1293,7 +1293,7 @@
   "theme": "italian",
   "footprint": "4O",
   "svg": "italian/spaghetti-pomodoro.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "wedding-soup",
@@ -1301,7 +1301,7 @@
   "theme": "italian",
   "footprint": "4T",
   "svg": "italian/wedding-soup.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "pizza-margherita",
@@ -1309,7 +1309,7 @@
   "theme": "italian",
   "footprint": "5P",
   "svg": "italian/pizza-margherita.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "tiramisu",
@@ -1317,7 +1317,7 @@
   "theme": "italian",
   "footprint": "6R",
   "svg": "italian/tiramisu.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "shortcake",
@@ -1325,7 +1325,7 @@
   "theme": "dessert",
   "footprint": "1",
   "svg": "dessert/shortcake.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "chocolate-cake",
@@ -1333,7 +1333,7 @@
   "theme": "dessert",
   "footprint": "1",
   "svg": "dessert/chocolate-cake.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "cheesecake",
@@ -1341,7 +1341,7 @@
   "theme": "dessert",
   "footprint": "1",
   "svg": "dessert/cheesecake.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "carrot-cake",
@@ -1349,7 +1349,7 @@
   "theme": "dessert",
   "footprint": "1",
   "svg": "dessert/carrot-cake.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "red-velvet",
@@ -1357,7 +1357,7 @@
   "theme": "dessert",
   "footprint": "1",
   "svg": "dessert/red-velvet.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "matcha-roll",
@@ -1365,7 +1365,7 @@
   "theme": "dessert",
   "footprint": "1",
   "svg": "dessert/matcha-roll.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "eclairs",
@@ -1373,7 +1373,7 @@
   "theme": "dessert",
   "footprint": "2",
   "svg": "dessert/eclairs.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "brownies",
@@ -1381,7 +1381,7 @@
   "theme": "dessert",
   "footprint": "2",
   "svg": "dessert/brownies.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "mille-feuille",
@@ -1389,7 +1389,7 @@
   "theme": "dessert",
   "footprint": "3I",
   "svg": "dessert/mille-feuille.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "petit-fours",
@@ -1397,7 +1397,7 @@
   "theme": "dessert",
   "footprint": "3L",
   "svg": "dessert/petit-fours.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "tartlets",
@@ -1405,7 +1405,7 @@
   "theme": "dessert",
   "footprint": "4I",
   "svg": "dessert/tartlets.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "doughnuts",
@@ -1413,7 +1413,7 @@
   "theme": "dessert",
   "footprint": "4L",
   "svg": "dessert/doughnuts.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "layer-cake",
@@ -1421,7 +1421,7 @@
   "theme": "dessert",
   "footprint": "4O",
   "svg": "dessert/layer-cake.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "cookie-board",
@@ -1429,7 +1429,7 @@
   "theme": "dessert",
   "footprint": "4T",
   "svg": "dessert/cookie-board.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "fruit-tart",
@@ -1437,7 +1437,7 @@
   "theme": "dessert",
   "footprint": "5P",
   "svg": "dessert/fruit-tart.svg",
-  "face": false
+  "face": true
  },
  {
   "id": "cake-sampler",
@@ -1445,6 +1445,6 @@
   "theme": "dessert",
   "footprint": "6R",
   "svg": "dessert/cake-sampler.svg",
-  "face": false
+  "face": true
  }
 ]

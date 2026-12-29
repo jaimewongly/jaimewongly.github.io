@@ -708,7 +708,7 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("ducksahoy.v1"), r = d && d.rec && typeof d.rec === "object" ? s.vals(d.rec) : [], w = r.reduce((a, v) => a + (v && +v.w || 0), 0);
       return { stats: [w && `${w} win${w === 1 ? "" : "s"}`], cont: !!(d && d.game && d.game.phase && d.game.phase !== "over") }; } },
   // Snug Lunch (launched 2026-12-23; the repo is bento-box locally, the address is /snug-lunch/). Cover buddy: Leelee with an onigiri.
-  { id: "snug-lunch", name: "Snug Lunch", url: "/snug-lunch/", img: "img/snug-lunch.jpg", saves: ["bentobox."], fresh: "2026-12-28T23:30-06:00", freshKind: "foods",   /* Vietnamese, Italian and Dessert box lunches (bento-foods) */ blurb: "Fit every food into a friend's lunch box, with no gaps and nothing left over.", color: "#e8cec0", tags: ["puzzle", "cozy"],
+  { id: "snug-lunch", name: "Snug Lunch", url: "/snug-lunch/", img: "img/snug-lunch.jpg", saves: ["bentobox."], fresh: "2026-12-29T08:00-07:00", freshKind: "foods",   /* Vietnamese, Italian and Dessert box lunches (bento-foods) */ blurb: "Fit every food into a friend's lunch box, with no gaps and nothing left over.", color: "#e8cec0", tags: ["puzzle", "cozy"],
     read: (s) => { const d = s.json("bentobox.v1"), n = d && d.done && typeof d.done === "object" ? s.vals(d.done).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0;
       return { stats: [n && `${n} lunch${n === 1 ? "" : "es"} packed`], cont: !!(d && d.game && Array.isArray(d.game.pieces)) }; } },
   // Beetle Match (launched 2026-12-23). Cover buddy: Mabel with a magnifying glass. Saves in beetlematch.v1: found = beetle ids, game = the patch in progress.

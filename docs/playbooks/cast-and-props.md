@@ -71,6 +71,9 @@ closet, visits, the four Polaroid strips, Stuffy Sort, arcade roster, notice pap
 - Shapes props.js doesn't have yet: star, sparkle, heart and flower come from `house/js/house-icons.js`; clouds are
   Wobble Rock's (one bumpy shape, flat bottom); sun and moon are Noon & Moon's; the mole is Carrot Patch's;
   cookies are Cookie Box's; fruit is Tile Garden's.
+- **Snug Lunch foods are always seen top-down** (Jaime, 2026-12-28): a cake slice shows its top as a wedge, a drink
+  the top of its cup, rolls, eclairs and cannoli lie flat. A side-view prop in props.js stays a prop; it is never
+  copied into the lunch box. Each Snug Lunch food wears one house face, the old foods' exact face.
 
 ## Every art report
 
