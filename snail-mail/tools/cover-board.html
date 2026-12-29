@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Snail Mail: cover board</title>
+<style>html, body { margin: 0; background: transparent; } #board { display: block; width: 600px; height: 600px; overflow: visible; }</style></head>
+<body>
+<!-- The arcade cover's board picture (arcade/tools/covers/render_covers.py LIVE_BOARDS): a small Medium garden two tilts
+     from the end, one snail already home with its flag up, the snails on three different rows. ?seed= picks another garden. -->
+<svg id="board"></svg>
+<script src="../../house/js/props.js"></script>
+<script src="../js/garden.js"></script>
+<script src="../js/art.js"></script>
+<script>
+(function () {
+  // the first garden from ?seed= on that has exactly one snail home two tilts from the end, with a pot and a log in it
+  const q = new URLSearchParams(location.search);
+  let p, pos;
+  for (let seed = +(q.get("seed") || 12); ; seed++) {
+    p = Garden.generate(q.get("size") || "small", q.get("diff") || "medium", seed);
+    const way = Garden.solver(p).way(p.start);
+    pos = p.start.slice(); way.slice(0, -2).forEach((d) => { pos = Garden.tilt(p, pos, d); });
+    const home = pos.filter((c, i) => c === p.homes[i]).length;
+    if (home === 1 && new Set(pos.map((c) => Math.floor(c / p.w))).size >= 3 && /p/.test(p.cells) && /l/.test(p.cells) && /~/.test(p.cells)) break;
+  }
+  const geo = ART.geometry(p), tr = (c, s) => { const [x, y] = geo.at(c); return `<g transform="translate(${x} ${y})">${s}</g>`; };
+  let s = ART.ground(p), v = 0;
+  p.homes.forEach((c, i) => { s += tr(c, ART.mat(i)); });
+  [...p.cells].forEach((c, i) => { if ("opl".includes(c)) s += tr(i, ART.block(c, (v++ * 7 + i) % 6)); });
+  p.homes.forEach((c, i) => { s += tr(c, ART.mailbox(i, pos[i] === c ? 1 : 0)); });
+  pos.forEach((c, i) => { s += tr(c, ART.snail(i, c === p.homes[i] ? "happy" : "")); });
+  s += ART.frame(p);
+  const b = document.getElementById("board");
+  b.setAttribute("viewBox", geo.vb);
+  b.innerHTML = s;
+  document.title = "ready";
+})();
+</script>
+</body>
+</html>
