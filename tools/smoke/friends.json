@@ -17,6 +17,7 @@
     "sound-lab/js/levels.js": "Sound names only, for the games whose sounds name a friend; not a cast list.",
     "spot-of-tea/js/friends.js": "Rosie runs the tea shop, so she is never the friend in the photo frame; everyone else is here.",
     "the-usual/js/shop.js": "Rosie keeps the counter, so she is never a customer; everyone else is a regular.",
+    "jazz-jam/js/songs.js": "The house band's parts (Lion's bass, Leelee's piano, Pepper's drums, Luigi's sax, Snowball's trumpet...): who plays what, not a cast list.",
     "the-usual/js/baked.js": "Stand-ins for a first visit with no internet: Rosie and eight friends. The whole cast comes from the closet's own list when the game runs."
   }
 }

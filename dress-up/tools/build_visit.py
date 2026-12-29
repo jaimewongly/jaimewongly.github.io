@@ -22,7 +22,7 @@ ARCADE = {
     "tumble": "sock-drawer", "capy": "little-lagoons", "baba": "slitherlink", "skunky": "cookie-box", "leelee": "kakuro",
     "jingles": "big-top-meadow", "pip": "big-top-meadow", "daisy": "carrot-patch",
     "snowball": "snowfall-stars",   # the polar bear, shown as Pudding (he was Snowball until 2026-12-24; the id stays snowball so saved outfits and progress are kept)
-    "hazel": "tile-garden", "lion": "chess-pals", "gator": "chess-pals", "camel": "parcel-post", "pepper": "cozy-kitchen",
+    "hazel": "tile-garden", "lion": "chess-pals", "gator": "chess-pals", "camel": "parcel-post", "pepper": "billiards",
     "luigi": "yarn-paws", "lenteja": "spot-of-tea", "mabel": "beetle-match", "cheese": "hamster-tubes",
     "snowpig": "balloon-heights",   # Snowball, the white pig (2026-12-24): Lofty's host. Never "snowball": that id is the polar bear's
     "blueberry": "trail-ride",   # Blueberry, the horse (2026-12-27): Trail Ride's pony, standing up

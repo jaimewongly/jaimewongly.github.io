@@ -246,7 +246,7 @@
     const i = +c.dataset.i;
     if (i === puz.bowl) { if (loading) return; press = { i, x: e.clientX, y: e.clientY, bowl: true }; return; }   // the bowl pours snacks, even after the win
     if (done || celebrating || loading) return;
-    press = { i, x: e.clientX, y: e.clientY, held: false, t: setTimeout(() => { if (press && press.i === i) { press.held = true; pin(i); if (navigator.vibrate) try { navigator.vibrate(12); } catch { /* fine */ } } }, 450) };
+    press = { i, x: e.clientX, y: e.clientY, held: false, t: setTimeout(() => { if (press && press.i === i) { press.held = true; pin(i); } }, 450) };
   });
   board.addEventListener("pointermove", e => { if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 14) { clearTimeout(press.t); press = null; } });
   const endPress = (e, cancel) => {
@@ -540,10 +540,13 @@
   }
 
   // tap-to-skip: a tap or key during the show seats everyone at the bowl and shows the card at once
-  let winTimers = [], winRuns = [], winRunsLeft = [], skipArmed = false;
+  // The house 1.2 s grace first (the tube that finished the puzzle never skips it), then the "Tap to skip" chip.
+  const GRACE = 1200;
+  let winTimers = [], winRuns = [], winRunsLeft = [], skipArmed = false, skipT0 = 0, skipChip = null;
   const later = (t, f) => winTimers.push(setTimeout(f, t));
   function onSkip(e) {
     if (!done || $("ribbon").classList.contains("show")) { disarmSkip(); return; }
+    if (performance.now() - skipT0 < GRACE) return;
     e.preventDefault(); e.stopPropagation();
     winTimers.forEach(clearTimeout); winTimers = [];
     // everyone still on the way gets to the bowl now, to the very spot they were running to
@@ -558,13 +561,19 @@
   }
   function armSkip() {
     disarmSkip();
-    skipArmed = true;
+    skipArmed = true; skipT0 = performance.now();
+    if (!reduced()) {
+      skipChip = document.createElement("div"); skipChip.className = "skip-chip"; skipChip.textContent = "Tap to skip"; skipChip.hidden = true;
+      document.body.appendChild(skipChip);
+      later(GRACE, () => { if (skipChip) skipChip.hidden = false; });
+    }
     window.addEventListener("pointerdown", onSkip, true);
     window.addEventListener("keydown", onSkip, true);
   }
   function disarmSkip() {
     if (skipArmed) { window.removeEventListener("pointerdown", onSkip, true); window.removeEventListener("keydown", onSkip, true); }
     skipArmed = false; winRuns = []; winRunsLeft = [];
+    if (skipChip) { skipChip.remove(); skipChip = null; }
   }
   function endShow() { winRuns.forEach(a => { a.onfinish = null; }); disarmSkip(); winTimers.forEach(clearTimeout); winTimers = []; }
   // the board changed size during the show (a phone turned sideways): everyone sits at the bowl, the card comes up

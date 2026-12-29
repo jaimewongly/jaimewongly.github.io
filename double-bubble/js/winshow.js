@@ -10,7 +10,7 @@
 window.TBT_WIN = (() => {
   "use strict";
   const O = "#7a4e32";
-  let layer = null, anims = [], cues = [], timers = [], onCue = null, skipper = null;
+  let layer = null, anims = [], cues = [], timers = [], onCue = null, skipper = null, chip = null;
   // sound cues: the game plays a note as each friend lands and the win tune at the big moment
   // ("hop" n: friend n lands or arrives; "open": the chest flies open; "pop": the crown's bubble pops; "finale")
   const cue = (at, name, n) => cues.push([at, name, n]);
@@ -250,11 +250,15 @@ window.TBT_WIN = (() => {
     cues.forEach((c) => timers.push(setTimeout(() => { c.done = true; fire(c); }, c[0])));
     // tap anywhere (or press a key) to skip to the end; the card's own buttons still work as buttons
     skipper = (e) => { if (e.target && e.target.closest && e.target.closest(".tbt-card")) return; if (e.type === "keydown" && !/^(Enter| |Escape)$/.test(e.key)) return; finish(); };
-    timers.push(setTimeout(() => { if (skipper) { addEventListener("pointerdown", skipper, true); addEventListener("keydown", skipper, true); } }, 350));
+    // the house 1.2 s grace: the swipe that made the tile never skips the show; then the "Tap to skip" chip shows
+    const GRACE = 1200;
+    if (chip) chip.remove();
+    chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip"; chip.hidden = true; document.body.appendChild(chip);
+    timers.push(setTimeout(() => { if (skipper) { addEventListener("pointerdown", skipper, true); addEventListener("keydown", skipper, true); if (chip) chip.hidden = false; } }, Math.min(GRACE, len)));
     timers.push(setTimeout(stopCues, len));
     return len;
   }
-  function stopCues() { timers.forEach(clearTimeout); timers = []; if (skipper) { removeEventListener("pointerdown", skipper, true); removeEventListener("keydown", skipper, true); skipper = null; } }
+  function stopCues() { timers.forEach(clearTimeout); timers = []; if (chip) { chip.remove(); chip = null; } if (skipper) { removeEventListener("pointerdown", skipper, true); removeEventListener("keydown", skipper, true); skipper = null; } }
   function clear() { stopCues(); if (layer) { layer.remove(); layer = null; } anims = []; document.querySelectorAll(".mini > *").forEach((m) => m.getAnimations().forEach((a) => a.cancel())); }
   // for recording: freeze the show at a moment
   function seek(ms) { anims.forEach((a) => { a.pause(); a.currentTime = ms; }); }

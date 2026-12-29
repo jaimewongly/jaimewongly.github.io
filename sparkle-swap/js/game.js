@@ -549,18 +549,25 @@
     const timers = [];
     let done;
     const ended = new Promise((res) => { done = res; });
+    // tap to skip after a 1.2 s grace (the swap that cleared the level never skips it), with the house chip
+    const GRACE = 1200, t0 = performance.now();
+    const chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip";
+    chip.hidden = true; document.body.appendChild(chip);
+    timers.push(setTimeout(() => { chip.hidden = false; }, GRACE));
     const chainMs = glintChain();
     let rainMs = 0;
     timers.push(setTimeout(() => { rainMs = gemRain(); timers.push(setTimeout(finish, rainMs)); }, chainMs * 0.35));
     function finish() {
       if (!done) return;
-      timers.forEach(clearTimeout);
+      timers.forEach(clearTimeout); chip.remove();
       removeEventListener("pointerdown", skip, true); removeEventListener("keydown", skip, true);
       const d = done; done = null; celebrating = null;
       d();
     }
     function skip(e) { // a tap or key anywhere: straight to the card; eat the click that follows
+      if (e.type === "keydown" && !["Enter", " ", "Escape"].includes(e.key)) return;
       e.preventDefault(); e.stopPropagation();
+      if (performance.now() - t0 < GRACE) return;
       if (e.type === "pointerdown") {
         const eat = (ev) => { ev.preventDefault(); ev.stopPropagation(); removeEventListener("click", eat, true); };
         addEventListener("click", eat, true);
@@ -901,5 +908,7 @@
   fit();
   if (!S.seenHelp) openHelp();
   // for checks: window.__ss
-  window.__ss = { mock(look, fx) { if (look) SP_LOOK.rainbow = look; if (fx) RB_FX = fx; renderAll(); }, S, get game() { return game; }, get busy() { return busy; }, openMode, showHint, fit, swap: doSwap, els, idx };
+  window.__ss = { mock(look, fx) { if (look) SP_LOOK.rainbow = look; if (fx) RB_FX = fx; renderAll(); }, S, get game() { return game; }, get busy() { return busy; }, openMode,
+    // for the smoke robot (tools/smoke/hooks.json): open Levels and clear the level, so its show plays
+    demoWin() { if (busy || celebrating) return 0; openMode("levels"); return new Promise((ok) => setTimeout(() => { S.levels.score = lvTarget(S.levels.level); levelDone(); ok(1); }, 600)); }, showHint, fit, swap: doSwap, els, idx };
 })();

@@ -598,18 +598,23 @@
   const later = (fn, ms) => winTimers.push(setTimeout(fn, ms));
   // While the win plays, a tap or key anywhere (tabs and pickers too) finishes it and shows the card,
   // so a stray tap can't switch the game away. The click that follows that tap is eaten too.
-  let showEnd = null, ateTap = false;
+  // It skips only after a 1.2 s grace (so the tap that finished the sheet never skips it), with the house chip.
+  const GRACE = 1200;
+  let showEnd = null, ateTap = false, showT0 = 0, skipChip = null;
+  function chipOff() { if (skipChip) { skipChip.remove(); skipChip = null; } }
   function guardShow(e) {
     if (e.type === "click") { if (showEnd || ateTap) { e.preventDefault(); e.stopPropagation(); } ateTap = false; return; }
     if (e.type === "pointerdown") ateTap = false;
     if (!showEnd) return;
+    if (e.type === "keydown" && !["Enter", " ", "Escape"].includes(e.key)) return;
     e.preventDefault(); e.stopPropagation();
     if (e.type === "pointerdown") ateTap = true;
+    if (performance.now() - showT0 < GRACE) return;
     showEnd();
   }
   ["pointerdown", "click", "keydown"].forEach(t => document.addEventListener(t, guardShow, true));
   function clearFx() {
-    showEnd = null;
+    showEnd = null; chipOff();
     winTimers.forEach(clearTimeout); winTimers = [];
     bowSet = new Set();
     $("sky").innerHTML = "";
@@ -643,7 +648,7 @@
     m.innerHTML = ART.camel("cheer", { happy: true }); m.classList.add("cheer");
     // bows pop on in a ripple from the top-left corner
     const order = parcels.map((p, i) => [p.r + p.h / 2 + p.c + p.w / 2, i]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-    const card = () => { showEnd = null; SND.buzz("success"); showCard(t, isBest && !!prev, !prev); };   // the very end
+    const card = () => { showEnd = null; chipOff(); SND.buzz("success"); showCard(t, isBest && !!prev, !prev); };   // the very end
     showEnd = () => {
       winTimers.forEach(clearTimeout); winTimers = [];
       $("sky").innerHTML = "";
@@ -652,6 +657,10 @@
       m.classList.remove("cheer"); m.innerHTML = ART.camel("wave"); m.classList.add("waving");
       card();
     };
+    showT0 = performance.now(); chipOff();
+    skipChip = document.createElement("div"); skipChip.className = "skip-chip"; skipChip.textContent = "Tap to skip";
+    skipChip.hidden = true; document.body.appendChild(skipChip);
+    later(() => { if (skipChip) skipChip.hidden = false; }, GRACE);
     if (reduced()) {
       bowsAll();
       $("postmark").innerHTML = ART.postmark(); $("postmark").classList.add("on");

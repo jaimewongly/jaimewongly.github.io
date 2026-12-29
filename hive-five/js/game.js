@@ -14,6 +14,7 @@
 (function () {
   "use strict";
   const A = window.HIVE_ART, $ = (id) => document.getElementById(id);
+  const GRACE = 1200;   // the house win grace (ms): taps are ignored this long, then "Tap to skip"
   const KEY = "hivefive.v1", TRIES = 6, LENS = [4, 5, 6];
   const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -371,7 +372,7 @@
     if (window.HIVE_MUSIC) HIVE_MUSIC.win();
     SND.win();
     say(["Bee-autiful!", "You found it!", "Sweet as honey!"][Math.floor(Math.random() * 3)], true);
-    later(1200, () => { if (showOn) $("skip").hidden = false; });
+    later(GRACE, () => { if (showOn) $("skip").hidden = false; });
     if (reduced()) {   // no flying: the tiles turn gold one by one, then the card
       for (let c = 0; c < n; c++) later(c * 200, () => { setTile(r, c, g.answer[c], "gold"); SND.pop(c, n); });
       later(n * 200 + 300, () => finishWin(false));
@@ -418,7 +419,7 @@
   function endShow() { if (showOn) { showOn.timers.forEach(clearTimeout); showOn = null; } $("skip").hidden = true; SND.done(); drawTry(); }
   // a tap (after the 1.2 s grace), Enter, Space or Escape jumps to the final picture and the card
   function skipShow() {
-    if (!showOn || performance.now() - showOn.started < 1200) return false;
+    if (!showOn || performance.now() - showOn.started < GRACE) return false;
     const r = showOn.r; stopShow(); SND.stopWin();
     const g = S.game; for (let c = 0; c < g.len; c++) setTile(r, c, g.answer[c], "gold");
     finishWin(false);

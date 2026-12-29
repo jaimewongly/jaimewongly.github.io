@@ -6,6 +6,7 @@
   const cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage'), table = $('table');
 
   // ---- rules (all in one place) ----
+  const GRACE = 1200;   // the house win grace (ms): taps are ignored this long, then a tap skips
   const RULES = {
     BALLS: 3,              // balls per game
     BUMPER: 50, SLING: 10, LANE: 100, TARGET: 100, ORBIT: 100, SPIN: 10, DISH: 250, STAR: 50, BOTH_STARS: 250,
@@ -15,7 +16,7 @@
     PULL_PX: 90,           // drag length for a full plunger pull (grows a little on iPad)
     DISH_HOLD: 0.9, SHOW_LEN: 8.6, BEST_LEN: 9.8,
     // the ball frenzy in each show: how many balls the plunger fires, how fast, and the most on the table at once
-    FRENZY_BEST: 44, FRENZY_SHOW: 10, FRENZY_CALM: 5, FRENZY_MAX: 28, SKIP_AFTER: 1.2, HINT_FLIPS: 4,
+    FRENZY_BEST: 44, FRENZY_SHOW: 10, FRENZY_CALM: 5, FRENZY_MAX: 28, SKIP_AFTER: GRACE / 1000, HINT_FLIPS: 4,
   };
   const SAVE_KEY = 'little-pinball.v1';
   const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -405,13 +406,14 @@
 
   // ---- buttons, How to play, settings ----
   $('againBtn').addEventListener('click', () => { SND.unlock(); SND.tap(); newGame(); });
-  // a tap on the dim area around a sheet closes it, like the other games
-  for (const d of [$('help'), $('settings')]) d.addEventListener('click', (e) => {
+  // How to play closes on a tap anywhere (the house rule); Settings on a tap on the dim area around it
+  $('help').addEventListener('click', () => $('help').close());
+  for (const d of [$('settings')]) d.addEventListener('click', (e) => {
     if (e.target !== d) return;
     const r = d.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
   });
-  $('helpBtn').addEventListener('click', () => { SND.tap(); $('help').showModal(); });
+  $('helpBtn').addEventListener('click', () => { SND.tap(); $('help').showModal(); $('help').scrollTop = 0; });
   $('help').addEventListener('close', () => { if (!save.help) { save.help = true; keep(); } });
   $('setBtn').addEventListener('click', () => {
     SND.tap();
@@ -459,6 +461,9 @@
   if (!save.help && TEST == null && !/[?&]nohelp/.test(location.search)) { try { $('help').showModal(); } catch (e) { /* older browsers: the ? button still works */ } }
   if (TEST === 'sound') setInterval(() => { const el = document.querySelector('.house-wake'); if (el) el.classList.add('on'); else if (window.HOUSE_KIT) window.HOUSE_KIT.showHint(); }, 500);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+  // the house soft tap for buttons that made no sound of their own
+  if (window.HOUSE_KIT && HOUSE_KIT.tapSound) HOUSE_KIT.tapSound(() => SND.tap());
 
   // test hooks (used by the headless checks and the GIF capture)
   window.__pb = {

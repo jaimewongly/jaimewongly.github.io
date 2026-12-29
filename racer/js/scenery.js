@@ -618,6 +618,7 @@ window.SCENE = (() => {
             const t1 = Math.max(0.6, c[1] * u), t2 = Math.max(0.6, c[1] * u2), o1 = Math.max(0.5, t1 * 0.3), o2 = Math.max(0.5, t2 * 0.3);
             g.beginPath(); g.moveTo(x1, a1 - t1 / 2 - o1); g.lineTo(x2, a2 - t2 / 2 - o2); g.lineTo(x2, a2 + t2 / 2 + o2); g.lineTo(x1, a1 + t1 / 2 + o1); g.closePath(); g.fillStyle = O; g.fill();
             g.beginPath(); g.moveTo(x1, a1 - t1 / 2); g.lineTo(x2, a2 - t2 / 2); g.lineTo(x2, a2 + t2 / 2); g.lineTo(x1, a1 + t1 / 2); g.closePath(); g.fillStyle = c[2]; g.fill();
+            if (t1 > 2) { g.beginPath(); g.moveTo(x1, a1); g.lineTo(x2, a2); g.strokeStyle = c[2]; g.lineWidth = Math.min(t1, t2) * 0.9; g.stroke(); }   // (one line along the rail under the joins: no light seam where two bits meet)
             if (t1 > 3) { g.beginPath(); g.moveTo(x1, a1 - t1 * 0.25); g.lineTo(x2, a2 - t2 * 0.25); g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = Math.max(1, t1 * 0.18); g.stroke(); }
           }
         }
@@ -681,7 +682,9 @@ window.SCENE = (() => {
         if (Math.abs(x0 - x1) < 20000) (st.pic ? KIT.wallPic : KIT.wallStrip)(g, st, pp, x0, y0, u0, x1, y1, u1, side, face, top, dark, O);
       }
       // where a run stops nearest you: its end, seen face-on (a rounded hedge end, a squared stone end)
-      if (!sp._pv && hi1 > 1.5 && !st.pic) {
+      // (st.end(g, x1, xo, y1, hi1, u1, sp, side): a world's own finished end instead, e.g. a stack's round edge)
+      if (!sp._pv && hi1 > 1.5 && !st.pic && st.end) st.end(g, x1, x1 + side * st.d * u1, y1, hi1, u1, sp, side);
+      else if (!sp._pv && hi1 > 1.5 && !st.pic) {
         const dd = st.d * u1, xo = x1 + side * dd, w = Math.abs(xo - x1);
         g.beginPath();
         if (st.style === "hedge") { g.moveTo(x1, y1); g.lineTo(x1, y1 - hi1 * 0.8); g.quadraticCurveTo(x1, y1 - hi1 * 1.06, (x1 + xo) / 2, y1 - hi1 * 1.06); g.quadraticCurveTo(xo, y1 - hi1 * 1.06, xo, y1 - hi1 * 0.8); g.lineTo(xo, y1); }

@@ -451,12 +451,14 @@
     at(plan.transom, () => { layers.frame.innerHTML = ART.frame(game.puzzle.w, game.puzzle.h, design, true); drawSuns(true); layers.beams.style.opacity = "0"; hidePieces(); });
     at(plan.shimmer, shimmer);
     at(plan.shimmer + 0.4, () => { for (let k = 0; k < 6; k++) spark(Math.floor(Math.random() * game.puzzle.cells.length)); });
-    at(1.2, () => { if (show) tip("Tap to skip"); });
+    const GRACE = 1200;   // ms: taps and keys are ignored this long, then the "Tap to skip" chip shows
+    at(GRACE / 1000, () => { if (show) tip("Tap to skip"); });
     at(plan.end + 0.7, () => { layers.shine.innerHTML = ""; toCard(); });
     const t0 = performance.now();
     const finish = () => { Sfx.stopWin(); finishedLook(); toCard(); };
     const skip = (ev) => {
-      if (performance.now() - t0 < 1200) {   // the last tap never skips the show, and it never reaches a button either
+      if (ev.type === "keydown" && !["Enter", " ", "Escape"].includes(ev.key)) return;
+      if (performance.now() - t0 < GRACE) {   // the last tap never skips the show, and it never reaches a button either
         if (ev.type === "pointerdown") { ev.preventDefault(); swallowNextClick(); }
         return;
       }

@@ -32,7 +32,7 @@ Four read-only scripts in `tools/`, each printing PASS / WARN / FAIL per game ([
 
     python tools/check_house.py [folders]      # ../house/ files (no own copies), overflow clip, ?v= on every tag, no emoji, no vibrate/confirm
     python tools/check_versions.py [folders]   # since origin/main: CACHE moved, changed files' ?v= moved, tagged files in SHELL, games.js in 5 pages
-    python tools/check_launch.py <id> | --all  # a launched game has cover recipe, cover, og, games.js entries, SAVES prefix, hook, paper, What's new
+    python tools/check_launch.py <id> | --all  # a launched game has cover recipe, cover, og, games.js entries, saves: prefixes, hook, paper, What's new
     python tools/check_wins.py [folders]       # GRACE = 1200, "Tap to skip" chip, How to play closes on any tap (WARN only)
 
 Every smoke run adds them to its report ("Drift checks"), for the games in that run; they report and never fail

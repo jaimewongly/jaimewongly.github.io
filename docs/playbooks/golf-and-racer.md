@@ -18,6 +18,9 @@
 5. **Shared feel numbers live in one place** (`K` in game.js) and a track may never change them.
 6. **Start from the newest track of the same kind**, not the oldest.
 7. **The "Eye" rows are Mr. Picky's checklist**, with survey sheets, so the review is the same every time.
+8. **Known drawing techniques are written down once** ("Drawing smooth surfaces" in the recipe: tunnels as rings,
+   walls laid along the road, no raw edges, reuse the best drawing of a thing). Read it before drawing any tunnel,
+   arch, wall or bridge, so no helper reinvents a worse way. A golf world's walls and bridges should follow it too.
 
 ## Teeny Golf
 

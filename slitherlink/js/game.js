@@ -112,7 +112,7 @@
   const PL = 0.8, PEG = 1.05;   // art: half the width of a wooden plank, and a peg's radius (board units)
   let gen = 0;   // goes up with every new board, so timers from an old win leave the new board alone
   function buildBoard() {
-    gen++;
+    gen++; skipOff();
     const W = n * U + 2 * M, svg = $("svg");
     svg.setAttribute("viewBox", `${-M} ${-M} ${W} ${W}`);
     let cellsS = "", cluesS = "", crosses = "", dots = "", flashes = "", lines = "", decor = "";
@@ -381,7 +381,7 @@
     ptr = { id: ev.pointerId, p0: p, edge: e, dot: nearestDot(p), drag: false, long: false, path: [], mode: null, first: new Map(), before: mistakeCount() };
     ptr.lp = setTimeout(() => {
       if (!ptr || ptr.drag) return;
-      ptr.long = true; if (navigator.vibrate) navigator.vibrate(12);
+      ptr.long = true;
       setOne(ptr.edge, P[ptr.edge] === 2 ? 0 : 2);
     }, 450);
   });
@@ -527,10 +527,40 @@
     const cardAt = reduced() ? 0 : rideAt + 1000 * Math.min(lapSecs(edgesInOrder.length), 3);
     setTimeout(() => {
       if (gen !== myGen) return;
+      skipOff();
       $("ribbon").classList.add("show");
       // reduced motion: no drive-off, the big engine is simply parked on the card (and the small one gone)
       if (reduced()) { stopRunner(); bigTrain(myGen, true); SND.buzz("success"); }
     }, cardAt);
+    // tap to skip after a 1.2 s grace (the line that closed the loop never skips it), with the house chip: the
+    // track all laid, the inside filled, the card up with the big engine parked on it
+    if (!quick) armSkip(myGen, () => {
+      gen++; stopRunner();
+      cells.forEach(k => el.cell[k] && el.cell[k].classList.add("in"));
+      edgesInOrder.forEach(e => { if (!el.sl[e]) return; laid[e] = 1; [el.lo[e], el.lf[e], el.sl[e]].forEach(x => { x.classList.remove("drop"); x.classList.add("on"); }); el.bl[e].classList.remove("on"); });
+      $("ribbon").classList.add("show");
+      bigTrain(gen, true); SND.buzz("success");
+    });
+  }
+  let skipOff = () => {};
+  function armSkip(myGen, onSkip) {
+    skipOff();
+    const GRACE = 1200, t0 = performance.now();
+    const chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip";
+    chip.hidden = true; document.body.appendChild(chip);
+    const chipT = setTimeout(() => { chip.hidden = false; }, GRACE);
+    const eat = ev => { ev.stopPropagation(); ev.preventDefault(); };
+    const go = e => {
+      if (gen !== myGen) { skipOff(); return; }   // a new board meanwhile
+      if (e.type === "keydown" && !["Enter", " ", "Escape"].includes(e.key)) return;
+      if (performance.now() - t0 < GRACE) return;
+      skipOff(); e.preventDefault();
+      // swallow the click that follows the tap, so it can't land on the card
+      if (e.type === "pointerdown") { addEventListener("click", eat, { capture: true, once: true }); setTimeout(() => removeEventListener("click", eat, true), 600); }
+      onSkip();
+    };
+    addEventListener("pointerdown", go, true); addEventListener("keydown", go, true);
+    skipOff = () => { clearTimeout(chipT); chip.remove(); removeEventListener("pointerdown", go, true); removeEventListener("keydown", go, true); skipOff = () => {}; };
   }
   function hideRibbon() { $("ribbon").classList.remove("show"); removeBig(); }
 
@@ -894,8 +924,8 @@
   $("opt-fade").addEventListener("change", e => { S.opts.fade = e.target.checked; save(); renderAll(); });
 
   // ---------- go ----------
-  // for testing on a local server only
-  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__choo = { get clues() { return G && G.clues; }, get done() { return done; }, solveIt() { for (let e = 0; e < T.E; e++) P[e] = sol[e] === "1" ? 1 : 0; renderAll(); checkWin(); } };
+  // for the smoke robot (tools/smoke/hooks.json) and testing
+  window.__choo = { get clues() { return G && G.clues; }, get done() { return done; }, solveIt() { if (done) return 0; for (let e = 0; e < T.E; e++) P[e] = sol[e] === "1" ? 1 : 0; renderAll(); checkWin(); return 1; } };
   loadGame(S.cur.n, S.cur.diff);
   if (!S.seenHelp) openHelp();
 })();

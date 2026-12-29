@@ -143,3 +143,7 @@ dialog.sheet form { text-align: center; margin-top: 14px; }
 body .house-wake { max-width: calc(100vw - 20px); box-sizing: border-box; }
 @media (min-width: 700px) { :root { --house-wake-top: calc(env(safe-area-inset-top) + 112px); } }
 @media (max-width: 340px) { :root { --house-wake-top: calc(env(safe-area-inset-top) + 86px); } body .house-wake { font-size: 14px; padding-left: 10px; padding-right: 10px; } }
+
+/* the overflow-clip pattern (game-ui.md): a show never widens the page */
+html { overflow-x: hidden; overscroll-behavior: none; }
+body { overflow-x: clip; }

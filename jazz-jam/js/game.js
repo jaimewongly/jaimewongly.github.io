@@ -9,6 +9,7 @@
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
+  const GRACE = 1200;   // the house win grace (ms): taps are ignored this long, then "Tap to skip"
   const S = window.JJ_SONGS, M = window.JJ_MUSIC, HI = window.HOUSE_ICONS;
   const INK = "#7a4e32", CREAM = "#fffaf3";
   const LANE_COL = ["#8fdc9a", "#8fc6f0", "#ff9fb2", "#ffd45e"];
@@ -695,12 +696,12 @@
     cur.events.filter((e) => e.k === "bass").forEach((e) => notes.push(Object.assign({ t: e.t, d: e.d, m: e.m, lane: S.laneOf(Math.min(55, e.m)), ts: e.t * cur.beat, te: (e.t + e.d) * cur.beat, play: false, auto: true, judged: null, hold: false })));
     play.showNotes = notes;
     // (endBy: the page clock's safety net, should the sound never start or stall: the card always comes)
-    show_ = { at: performance.now(), skipOk: performance.now() + 1200, spot: -1, done: false, buzzed: {}, endBy: performance.now() + (cur.end * cur.beat + 0.8 + 3) * 1000 };
+    show_ = { at: performance.now(), skipOk: performance.now() + GRACE, spot: -1, done: false, buzzed: {}, endBy: performance.now() + (cur.end * cur.beat + 0.8 + 3) * 1000 };
     M.prepare(function go() { if (play && play.state === "curtain" && show_ && !show_.done && !M.curtain(cur, 0.35)) M.prepare(go); });
     stageBox.classList.add("show"); cv.classList.add("rest");
     curtainPlate();
     $("hintLine").textContent = "";
-    setTimeout(() => { if (show_ && !show_.done) showSkip(); }, 1200);
+    setTimeout(() => { if (show_ && !show_.done) showSkip(); }, GRACE);
   }
   function showFrame() {
     const cur = play.cur, now = M.heard();

@@ -318,8 +318,7 @@
       press.long = true;
       if (board.lamps[press.i]) { press.cancelled = true; return; }   // long-press on a lantern does nothing
       press.mode = board.dots[press.i] ? 0 : 2;
-      dotPaint(press.i);
-      if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) { /* fine */ }
+      dotPaint(press.i);   // (its tick carries the select buzz: the website itself never buzzes)
     }, LONG_MS);
   });
   function dotPaint(i) {
@@ -506,10 +505,17 @@
   }
 
   /* tap-to-skip: the first pointerdown or key during the show finishes it; the click that follows is swallowed */
+  // The house 1.2 s grace first (the lantern that finished it never skips the show), then the "Tap to skip" chip.
   let skipOff = null;
   function armSkip(finish) {
     disarmSkip();
+    const GRACE = 1200, t0 = performance.now();
+    const chip = document.createElement('div'); chip.className = 'skip-chip'; chip.textContent = 'Tap to skip'; chip.hidden = true;
+    document.body.appendChild(chip);
+    const chipT = setTimeout(() => { chip.hidden = false; }, GRACE);
     const onSkip = (e) => {
+      if (e.type === 'keydown' && !['Enter', ' ', 'Escape'].includes(e.key)) return;
+      if (performance.now() - t0 < GRACE) return;
       disarmSkip();
       if (e.type === 'keydown') e.preventDefault();
       const eat = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
@@ -518,7 +524,7 @@
       finish();
     };
     addEventListener('pointerdown', onSkip, true); addEventListener('keydown', onSkip, true);
-    skipOff = () => { removeEventListener('pointerdown', onSkip, true); removeEventListener('keydown', onSkip, true); };
+    skipOff = () => { removeEventListener('pointerdown', onSkip, true); removeEventListener('keydown', onSkip, true); clearTimeout(chipT); chip.remove(); };
   }
   function disarmSkip() { if (skipOff) { skipOff(); skipOff = null; } }
 

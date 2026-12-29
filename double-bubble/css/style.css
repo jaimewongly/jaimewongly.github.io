@@ -1,6 +1,13 @@
 /* iPhone: quick taps stay taps, never a double-tap zoom (pinch zoom still works). Rules further down that set
    their own touch-action (boards, drag areas) still win. */
 html, body, button, a, input, select, textarea, label { touch-action: manipulation; }
+/* the house overflow-clip pattern: a win never widens the page */
+html { overflow-x: hidden; overscroll-behavior: none; }
+body { overflow-x: clip; }
+/* the win show's "Tap to skip" chip (after the 1.2 s grace) */
+.skip-chip { position: fixed; z-index: 200; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); pointer-events: none;
+  font: 600 14px "Fredoka", system-ui, sans-serif; color: var(--ink); background: #fffaf3; border: 2px solid #7a4e32; border-radius: 999px; padding: 3px 12px; opacity: .92; }
+.skip-chip[hidden] { display: none; }
 /* Double Bubble */
 :root {
   --board: max(260px, min(92vw, 470px, calc(100svh - 250px)));

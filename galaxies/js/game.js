@@ -676,8 +676,14 @@
     }
     // the card waits about 2 s so the dressed-up monsters and their cheer are seen (the same on every size)
     else winShow.timers.push(setTimeout(() => { if (find) finder(false); else toCard(); }, 2110));
-    // a tap or key during the show skips to the card: everyone dressed at once, and the click after it is swallowed
+    // a tap or key during the show skips to the card: everyone dressed at once, and the click after it is swallowed.
+    // The house 1.2 s grace first (the move that finished the face never skips it), then the "Tap to skip" chip.
+    const GRACE = 1200, t0 = performance.now();
+    const chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip"; chip.hidden = true;
+    document.body.appendChild(chip); winShow.chip = chip;
+    winShow.timers.push(setTimeout(() => { chip.hidden = false; }, GRACE));
     winShow.skip = ev => {
+      if (performance.now() - t0 < GRACE) return;
       ev.preventDefault(); ev.stopPropagation();
       winShow.timers.forEach(clearTimeout);
       renderAll();   // done is set, so every square gets its finished texture
@@ -947,6 +953,7 @@
     lfStop(false);
     if (!winShow) return;
     winShow.timers.forEach(clearTimeout);
+    if (winShow.chip) winShow.chip.remove();
     if (winShow.skip) { document.removeEventListener("pointerdown", winShow.skip, true); document.removeEventListener("keydown", winShow.skip, true); }
     winShow = null;
   }
@@ -1230,4 +1237,5 @@
   if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__monsters = { get dots() { return G && G.dots; }, get done() { return done; }, get n() { return n; }, get sol() { return Array.from(sol); }, get own() { return Array.from(own); }, solveIt() { for (let i = 0; i < n * n; i++) own[i] = sol[i]; renderAll(); checkWin(); }, nextFind(id) { const i = LF.FINDS.findIndex(f => f.id === id); if (i >= 0) { if (!isObj(S.lf)) S.lf = { n: 0, found: {} }; S.lf.n = i; } return i; }, get lf() { return S.lf; } };
   loadGame(S.cur.n, S.cur.diff);
   if (!S.seenHelp) openHelp();
+  if (window.HOUSE_KIT && HOUSE_KIT.tapSound) HOUSE_KIT.tapSound(() => SND.tap());   // the soft tap on buttons that made no sound
 })();

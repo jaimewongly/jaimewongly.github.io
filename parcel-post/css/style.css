@@ -294,3 +294,8 @@ body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height
 .mabel-btn.peek > svg { animation: peek .5s ease-out; }
 .mabel-btn::after { content: ""; position: absolute; z-index: 0; left: -14%; width: 128%; bottom: -15%; height: 24%; pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 22' stroke='%237a4e32' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M14 10 V19 L22 10 Z M66 10 V19 L58 10 Z' fill='%23a56f45' stroke-width='1.6'/%3E%3Crect x='2' y='4.5' width='76' height='6' rx='2' fill='%23c98d5e' stroke-width='1.8'/%3E%3Cpath d='M6 6.6 H40' stroke='%23dcab7e' stroke-width='1.3'/%3E%3Cellipse cx='40' cy='4.6' rx='19' ry='2.2' fill='%237a4e32' opacity='.22' stroke='none'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+
+/* the win show's Tap to skip chip (wins.md) */
+.skip-chip { position: fixed; z-index: 60; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); pointer-events: none;
+  font-size: 14px; font-weight: 500; color: #5a4636; background: #fffaf3; border: 2px solid #7a4e32; border-radius: 999px; padding: 2px 12px; opacity: .92; }
+.skip-chip[hidden] { display: none; }

@@ -668,9 +668,10 @@
   // The reveal: a soft lit wave runs down the four solved bars (a gentle fade to a lighter tint of their own
   // colour, no flash) three times, with chimes, and at the end of the last pass the hidden puzzle title stamps in and the disco ball drops. Then the
   // end panel, as the bars fade back softly. A tap or key skips to it.
-  let showT = [], skipOn = null;
+  let showT = [], skipOn = null, skipChip = null;
   function endShow() {
     showT.forEach(clearTimeout); showT = [];
+    if (skipChip) { skipChip.remove(); skipChip = null; }
     if (skipOn) { window.removeEventListener("pointerdown", skipOn, true); window.removeEventListener("keydown", skipOn, true); skipOn = null; }
   }
   function reveal() {
@@ -695,7 +696,13 @@
     // the win sound plays as the end panel comes in (after the chimes, or at once on a skip)
     const done = () => { endShow(); bars.forEach((b) => b.classList.remove("lit")); showEnd(true); sfx.win(); disco(); };
     later(done, LAST + 1000);
+    // the house 1.2 s grace: the Submit tap that solved it never skips the show; then the "Tap to skip" chip
+    const GRACE = 1200, t0 = performance.now();
+    skipChip = document.createElement("div"); skipChip.className = "skip-chip"; skipChip.textContent = "Tap to skip"; skipChip.hidden = true;
+    document.body.appendChild(skipChip);
+    later(() => { if (skipChip) skipChip.hidden = false; }, GRACE);
     skipOn = (e) => {
+      if (performance.now() - t0 < GRACE) return;
       if (!els.title.classList.contains("stamp")) stampTitle(true);
       // swallow the click that follows the tap, so it can't land on the end panel
       if (e.type === "pointerdown") {
@@ -891,6 +898,19 @@
     if (problems.length) console.warn(`Puzzle #${i + 1} skipped: ${problems.join(", ")}`);
     return !problems.length;
   }
+
+  // the smoke robot's forced win (tools/smoke/hooks.json): solve the open puzzle (or the first) and play the reveal
+  window.__fours = {
+    solveIt() {
+      if (!puzzles.length) return 0;
+      if (!els.help.hidden) closeHelp();
+      if (!current) openPuzzle(0, true);
+      const st = current.state;
+      st.solved = [0, 1, 2, 3]; st.result = "won";
+      writeSaves(); selected = []; renderBoard(null); finish(true);
+      return 1;
+    },
+  };
 
   fetch("puzzles.json", { cache: "no-cache" })
     .then((r) => r.json())

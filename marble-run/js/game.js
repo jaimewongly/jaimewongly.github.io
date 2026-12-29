@@ -476,6 +476,9 @@
 
   // ---------------------------------------------------------------- the win show (the same length every level)
   function later(ms, f) { winTimers.push(setTimeout(f, ms)); }
+  const GRACE = 1200;
+  let showT0 = 0;
+  const pastGrace = () => performance.now() - showT0 >= GRACE;
   function won() {
     const all = Object.values(lv.tray).reduce((a, b) => a + b, 0), bonusN = lv.bonus || all;
     const earned = placed.length <= bonusN;
@@ -487,7 +490,9 @@
     const newMarble = !replaying && !wasDone ? A.MARBLES.find((m) => m.at > before && m.at <= doneCount()) : null;
     const newRoom = !replaying ? CHS.find((c, i) => !chBefore[i] && chOpen(c.id)) : null;
     mode = "show"; showing = true; renderControls();
-    $("skipNote").hidden = false;
+    // the house 1.2 s grace: taps and keys in the show's first 1.2 s are ignored, then "Tap to skip" shows
+    showT0 = performance.now();
+    later(GRACE, () => { if (showing) $("skipNote").hidden = false; });
     if (window.MR_MUSIC) MR_MUSIC.win();
     const res = { earned, bonusN, newMarble, newRoom };
     winShow.res = res;
@@ -591,7 +596,7 @@
     $("skipNote").hidden = true; $("fx").innerHTML = "";
   }
   // a tap anywhere during the show skips to the end
-  $("play").addEventListener("click", (e) => { if (showing) { e.stopPropagation(); e.preventDefault(); finishShow(true); } }, true);
+  $("play").addEventListener("click", (e) => { if (showing) { e.stopPropagation(); e.preventDefault(); if (pastGrace()) finishShow(true); } }, true);
   $("play").addEventListener("pointerdown", (e) => { if (showing) { e.stopPropagation(); e.preventDefault(); } }, true);
   $("goBtn").addEventListener("click", go);
   $("nextBtn").addEventListener("click", () => { const nx = nextIndex(); if (nx >= 0) openLevel(nx); });
@@ -688,6 +693,7 @@
       `<g transform="translate(120 128)"><g transform="scale(.55)">${A.fixed({ k: "shelf", x1: -60, y1: 0, x2: 60, y2: 0 })}</g></g><text x="200" y="140" font-size="11" fill="#8a7463" font-family="Fredoka">fixed</text></svg>`;
     $("helpPeg").innerHTML = `<svg viewBox="-15 -11 30 22">${A.fixed({ k: "peg", x: 0, y: 0 })}</svg>`;
     openSheet("helpBack");
+    const hs = $("helpBack").querySelector(".sheet"); if (hs) hs.scrollTop = 0;
   }
   const newQueue = [];
   function introPieces() {
@@ -705,7 +711,8 @@
   }
   $("newOk").addEventListener("click", () => closeSheet($("newBack")));
   $("helpBtn").addEventListener("click", () => openHelp());
-  ["helpX", "helpOk"].forEach((id) => $(id).addEventListener("click", () => closeSheet($("helpBack"))));
+  // How to play closes on a tap anywhere, on the card or around it (the house rule)
+  $("helpBack").addEventListener("click", () => closeSheet($("helpBack")));
   $("setBtn").addEventListener("click", () => { drawSettings(); openSheet("setBack"); });
   ["setX", "setOk"].forEach((id) => $(id).addEventListener("click", () => closeSheet($("setBack"))));
   document.querySelectorAll(".sheet-back").forEach((b) => b.addEventListener("click", (e) => { if (e.target === b) closeSheet(b); }));
@@ -746,7 +753,7 @@
     const open = [...document.querySelectorAll(".sheet-back")].find((s) => !s.hidden);
     if (open) { if (e.key === "Escape") closeSheet(open); return; }
     if ($("play").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (showing) { if (e.key === " " || e.key === "Enter" || e.key === "Escape") { e.preventDefault(); finishShow(true); } return; }
+    if (showing) { if (e.key === " " || e.key === "Enter" || e.key === "Escape") { e.preventDefault(); if (pastGrace()) finishShow(true); } return; }
     const k = e.key;
     const onBtn = document.activeElement && document.activeElement.tagName === "BUTTON" && document.activeElement !== $("goBtn");
     if ((k === " " && !onBtn) || (k === "Enter" && document.activeElement === document.body)) { e.preventDefault(); if (mode === "won") backToBuild(); go(); return; }

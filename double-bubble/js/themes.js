@@ -83,7 +83,7 @@
     const list = theme.tiles;
     if (level <= list.length) return { ...list[level - 1], hue: 0 };
     const extra = level - list.length;
-    const last = list[list.length - 1], stars = Math.min(extra, 3), name = last.name + " " + "★".repeat(stars);
+    const last = list[list.length - 1], stars = Math.min(extra, 3), name = ["Shiny ", "Extra Shiny ", "Superstar "][stars - 1] + last.name;   // words, not star symbols (no emoji-like text)
     if (theme.starBgs) return { ...last, name, bg: theme.starBgs[stars - 1], hue: 0 };
     return { ...last, name, hue: extra * 50 };
   }
