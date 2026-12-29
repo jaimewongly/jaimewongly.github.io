@@ -57,6 +57,42 @@ window.HIDEAWAY = (() => {
     SEEDS = [0, 1, 2].map((k) => [0, 1, 2, 3, 4, 5, 6, 7].map((a) => bake(36, 36, (g) => { g.translate(18, 18); g.rotate(a * Math.PI / 8); seedShape(g, k, 30); })));
   }
 
+  // ---------- bake-time helpers for the playset props (the prop audit redraw, 2026-12-28) ----------
+  const tone = (hex, k) => {   // k < 0 darker, k > 0 lighter (bake time only)
+    const n = parseInt(hex.slice(1), 16), f = (v) => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k);
+    return "#" + ((1 << 24) | (f(n >> 16) << 16) | (f((n >> 8) & 255) << 8) | f(n & 255)).toString(16).slice(1);
+  };
+  const lrng = (s) => () => ((s = (s * 9301 + 49297) % 233280) / 233280);   // a local seed (never the placement one)
+  // props.js sunflower-seeds' striped seed: pointed tip up (local -y), 20 long and 9 wide at k = 1, centred; lw in px
+  function houseSeed(g, x, y, rot, k, lw) {
+    g.save(); g.translate(x, y); g.rotate(rot); g.scale(k, k); g.lineJoin = "round"; g.lineCap = "round";
+    g.beginPath(); g.moveTo(0, -10); g.bezierCurveTo(3.2, -7, 4.8, -0.6, 4.6, 4.4); g.bezierCurveTo(4.4, 8.2, 2.4, 10, 0, 10);
+    g.bezierCurveTo(-2.4, 10, -4.4, 8.2, -4.6, 4.4); g.bezierCurveTo(-4.8, -0.6, -3.2, -7, 0, -10); g.closePath(); g.fillStyle = "#5f5650"; g.fill();
+    g.beginPath(); g.moveTo(0.8, -8.6); g.bezierCurveTo(3.2, -5.4, 4.2, 0, 3.8, 5); g.bezierCurveTo(3.6, 7.6, 2.2, 9, 0.4, 9.2); g.bezierCurveTo(2, 7, 2.6, 1, 0.8, -8.6); g.fillStyle = "#463f3b"; g.fill();
+    g.strokeStyle = "#e6dac2"; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-2.1, -5.6); g.bezierCurveTo(-2.8, -1, -2.8, 4, -2.1, 8); g.moveTo(2.1, -5.6); g.bezierCurveTo(2.6, -1, 2.6, 4, 2, 7.8); g.stroke();
+    g.strokeStyle = "#b8ab96"; g.lineWidth = 0.95; g.beginPath(); g.moveTo(0, -7.4); g.bezierCurveTo(-0.3, -2, -0.3, 3, 0, 8.6); g.stroke();
+    g.beginPath(); g.moveTo(0, -10); g.bezierCurveTo(3.2, -7, 4.8, -0.6, 4.6, 4.4); g.bezierCurveTo(4.4, 8.2, 2.4, 10, 0, 10);
+    g.bezierCurveTo(-2.4, 10, -4.4, 8.2, -4.6, 4.4); g.bezierCurveTo(-4.8, -0.6, -3.2, -7, 0, -10); g.closePath(); g.strokeStyle = O; g.lineWidth = lw / k; g.stroke();
+    g.restore();
+  }
+  function pumpkinSeed(g, x, y, rot, k, lw) {   // a flat cream-green pumpkin seed with its raised rim, the size of houseSeed
+    g.save(); g.translate(x, y); g.rotate(rot); g.scale(k, k); g.lineJoin = "round";
+    g.beginPath(); g.moveTo(0, -9.5); g.bezierCurveTo(3.4, -8.6, 5.6, -2, 5.4, 3.2); g.bezierCurveTo(5.2, 7.6, 2.6, 9.6, 0, 9.6); g.bezierCurveTo(-2.6, 9.6, -5.2, 7.6, -5.4, 3.2); g.bezierCurveTo(-5.6, -2, -3.4, -8.6, 0, -9.5); g.closePath();
+    g.fillStyle = "#e9dfb2"; g.fill(); g.strokeStyle = O; g.lineWidth = lw / k; g.stroke();
+    g.beginPath(); g.moveTo(0, -6.6); g.bezierCurveTo(2.4, -5.6, 3.6, -1, 3.5, 2.8); g.bezierCurveTo(3.4, 5.8, 1.7, 7, 0, 7); g.bezierCurveTo(-1.7, 7, -3.4, 5.8, -3.5, 2.8); g.bezierCurveTo(-3.6, -1, -2.4, -5.6, 0, -6.6); g.closePath();
+    g.fillStyle = "#d3cc93"; g.fill();
+    ell(g, -1.2, -0.6, 1, 3.4, 0.12); g.fillStyle = "#f4edcc"; g.fill();
+    g.restore();
+  }
+  // props.js sunflower's head: ten golden petals round a brown seed head with seed dots (s: px per props unit)
+  function sunHead(g, x, y, s, lw) {
+    g.save(); g.translate(x, y); g.scale(s, s);
+    for (let i = 0; i < 10; i++) { g.save(); g.rotate(i * Math.PI / 5); ell(g, 0, -4.4, 1.6, 2.8); g.fillStyle = "#e8b33a"; g.fill(); g.strokeStyle = O; g.lineWidth = lw / s; g.stroke(); g.restore(); }
+    circ(g, 0, 0, 2.9); g.fillStyle = "#8a5a3a"; g.fill(); g.strokeStyle = O; g.lineWidth = lw * 1.1 / s; g.stroke();
+    g.fillStyle = "#6a4430"; for (const [a, b] of [[-1, -0.8], [1, 0.6], [0.6, -1.6], [-1.2, 1], [0.1, 0.1], [1.5, -0.6]]) { circ(g, a, b, 0.42); g.fill(); }
+    g.restore();
+  }
+
   // ---------- paper bedding scraps (soft pastel paper, lying flat on the floor) ----------
   const SCRAP = ["#ffe0e6", "#e2f3e8", "#fffaf0", "#efd3ae", "#e9e1f8", "#fff1c9"];
   let SCRAPS = null;
@@ -78,64 +114,104 @@ window.HIDEAWAY = (() => {
   const ROOM_W = 1400, ROOM_H = 300;
   let ROOM = null, PAPER = null, PAPERPAT = null, CLOCK = null;
   function bakeRoom() {
-    PAPER = bake(160, 160, (g) => {   // the seed wallpaper: Hamster Tubes' own pattern of scattered seeds (not a stripe)
-      g.fillStyle = "#fde3cf"; g.fillRect(0, 0, 160, 160); g.globalAlpha = 0.5;
+    PAPER = bake(160, 160, (g) => {   // the seed wallpaper: Hamster Tubes' own scattered seeds, with little five-petal flowers and dots between (no stripes)
+      g.fillStyle = "#fde3cf"; g.fillRect(0, 0, 160, 160);
+      for (const [fx, fy] of [[90, 60], [60, 108], [152, 18], [-8, 18], [152, 178], [-8, 178], [152, -142]]) {
+        g.fillStyle = "#f8c8b6"; for (let k = 0; k < 5; k++) { const a = k * Math.PI * 2 / 5 - Math.PI / 2; circ(g, fx + Math.cos(a) * 4.6, fy + Math.sin(a) * 4.6, 3.6); g.fill(); }
+        circ(g, fx, fy, 2.4); g.fillStyle = "#f2ab8c"; g.fill();
+      }
+      g.fillStyle = "#f6cbb3"; for (const [dx, dy] of [[40, 50], [112, 124], [6, 60], [98, 8], [146, 92], [34, 160], [34, 0]]) { circ(g, dx, dy, 2.2); g.fill(); }
+      g.globalAlpha = 0.5;
       for (const [x, y, a, k, s] of [[22, 24, 0.5, 0, 22], [76, 18, -0.7, 1, 18], [118, 30, 0, 2, 8], [124, 36, 0, 2, 8], [140, 70, -0.35, 0, 21], [56, 70, 0.4, 1, 17],
         [18, 88, 0, 2, 8], [98, 104, 1.2, 0, 22], [30, 136, 0.26, 1, 18], [130, 140, 2.4, 0, 20], [70, 140, 0, 2, 8], [150, 112, 0, 2, 8]]) { g.save(); g.translate(x, y); g.rotate(a); seedShape(g, k, s); g.restore(); }
     }, 1);
     CLOCK = A.mips(window.SCENE.kit.clockFace(80, "#f4ad62"));
     ROOM = bake(ROOM_W, ROOM_H, (g) => {
-      g.drawImage(PAPER, 0, 0, 160, 160);   // (overdrawn below; the pattern is laid per frame)
-      g.clearRect(0, 0, ROOM_W, ROOM_H);
       const B = ROOM_H;   // the skirting board's top
-      // THE WINDOW: sky, two clouds, a green hill, cream frame and bars, soft curtains with scalloped hems
+      // THE WINDOW: sky, two clouds, a two-tone hill, cream frame and bars, a sill, curtains with folds on a rod
       const wx = 520, wy = B - 250, ww = 200, wh = 180;
-      rr(g, wx - 12, wy - 12, ww + 24, wh + 24, 8); fs(g, CREAM, 3);
-      g.fillStyle = "#c9e8f2"; g.fillRect(wx, wy, ww, wh);
-      for (const [cx, cy, s] of [[wx + 56, wy + 52, 1.3], [wx + 150, wy + 104, 1]]) { g.beginPath(); g.arc(cx - 15 * s, cy, 12 * s, Math.PI * 0.5, Math.PI * 1.5); g.arc(cx, cy - 7 * s, 16 * s, Math.PI, 0); g.arc(cx + 17 * s, cy, 11 * s, Math.PI * 1.5, Math.PI * 0.5); g.closePath(); fs(g, CREAM, 2); }
+      rr(g, wx - 13, wy - 13, ww + 26, wh + 26, 8); fs(g, CREAM, 5);
+      g.fillStyle = "#c9e8f2"; g.fillRect(wx, wy, ww, wh); g.fillStyle = "#dcf0f6"; g.fillRect(wx, wy, ww, wh * 0.4);
+      for (const [cx, cy, s] of [[wx + 56, wy + 52, 1.3], [wx + 150, wy + 104, 1]]) { g.beginPath(); g.arc(cx - 15 * s, cy, 12 * s, Math.PI * 0.5, Math.PI * 1.5); g.arc(cx, cy - 7 * s, 16 * s, Math.PI, 0); g.arc(cx + 17 * s, cy, 11 * s, Math.PI * 1.5, Math.PI * 0.5); g.closePath(); fs(g, CREAM, 3.4); }
       g.beginPath(); g.moveTo(wx, wy + wh); g.quadraticCurveTo(wx + 60, wy + wh - 42, wx + 120, wy + wh - 18); g.quadraticCurveTo(wx + 165, wy + wh - 44, wx + ww, wy + wh - 24); g.lineTo(wx + ww, wy + wh); g.closePath(); g.fillStyle = "#8fd18a"; g.fill();
-      g.fillStyle = CREAM; g.fillRect(wx + ww / 2 - 4, wy, 8, wh); g.fillRect(wx, wy + wh / 2 - 4, ww, 8);
-      g.strokeStyle = O; g.lineWidth = 2.4; g.strokeRect(wx, wy, ww, wh);
+      g.beginPath(); g.moveTo(wx, wy + wh); g.quadraticCurveTo(wx + 90, wy + wh - 22, wx + ww, wy + wh - 6); g.lineTo(wx + ww, wy + wh); g.closePath(); g.fillStyle = "#74bd72"; g.fill();
+      g.fillStyle = CREAM; g.fillRect(wx + ww / 2 - 5, wy, 10, wh); g.fillRect(wx, wy + wh / 2 - 5, ww, 10);
+      g.strokeStyle = O; g.lineWidth = 4; g.strokeRect(wx, wy, ww, wh);
+      rr(g, wx - 26, wy + wh + 10, ww + 52, 16, 5); fs(g, "#e8c08a", 4.4); g.fillStyle = "#f4d8ae"; g.fillRect(wx - 20, wy + wh + 14, ww + 40, 4);
       for (const sd of [-1, 1]) {
-        const cx = sd < 0 ? wx - 8 : wx + ww + 8, sw = 46, x0 = cx - sw / 2;
+        const cx = sd < 0 ? wx - 8 : wx + ww + 8, sw = 48, x0 = cx - sw / 2;
         g.beginPath(); g.moveTo(x0, wy - 22); g.lineTo(x0 + sw, wy - 22); g.lineTo(x0 + sw, wy + wh + 8);
         for (let k = 3; k >= 0; k--) g.arc(x0 + sw * (k + 0.5) / 4, wy + wh + 8, sw / 8, 0, Math.PI, false);
-        g.closePath(); fs(g, "#ffc9d4", 2.4);
-        g.strokeStyle = "#f2a3b4"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0 + sw * 0.35, wy - 16); g.lineTo(x0 + sw * 0.35, wy + wh); g.moveTo(x0 + sw * 0.7, wy - 16); g.lineTo(x0 + sw * 0.7, wy + wh); g.stroke();
+        g.closePath(); g.fillStyle = "#ffc9d4"; g.fill();
+        g.save(); g.clip(); g.fillStyle = "#f4abbd"; g.fillRect(x0 + sw * 0.3, wy - 22, 8, wh + 40); g.fillRect(x0 + sw * 0.68, wy - 22, 7, wh + 40); g.fillStyle = "#ffe1e8"; g.fillRect(x0 + 4, wy - 22, 6, wh + 40); g.restore();
+        g.strokeStyle = O; g.lineWidth = 4; g.stroke();
       }
-      rr(g, wx - 60, wy - 34, ww + 120, 11, 5); fs(g, "#d9a77a", 2.4);
-      // a shelf: books, a little plant, a toy beetle
+      rr(g, wx - 66, wy - 34, ww + 132, 12, 6); fs(g, "#d9a77a", 4); circ(g, wx - 70, wy - 28, 9); fs(g, "#f4ad62", 3.6); circ(g, wx + ww + 70, wy - 28, 9); fs(g, "#f4ad62", 3.6);
+      // a shelf on two brackets: books, a potted plant, a toy beetle
       const sx = 120, sy = B - 150;
-      rr(g, sx - 8, sy, 250, 12, 4); fs(g, "#d9a77a", 2.4);
+      for (const bx0 of [sx + 20, sx + 206]) { g.beginPath(); g.moveTo(bx0, sy + 10); g.lineTo(bx0 + 18, sy + 10); g.lineTo(bx0 + 18, sy + 34); g.closePath(); fs(g, "#c98d62", 3.4); }
+      rr(g, sx - 8, sy, 250, 13, 4); fs(g, "#d9a77a", 4); g.fillStyle = "#e8c08a"; g.fillRect(sx - 3, sy + 3, 240, 3);
       let bx = sx;
       for (const [bw, bh, col] of [[20, 66, "#ffc9d4"], [16, 76, "#c8ecd7"], [23, 58, "#ddd0f7"], [17, 70, "#ffe6a3"], [22, 80, "#cfe3ff"], [15, 64, "#f6b46a"]]) {
-        rr(g, bx, sy - bh, bw, bh, 3); fs(g, col, 2); g.fillStyle = CREAM; g.fillRect(bx + 3, sy - bh + 11, bw - 6, 4); bx += bw + 3;
+        rr(g, bx, sy - bh, bw, bh, 3); g.fillStyle = col; g.fill(); g.fillStyle = tone(col, -0.14); g.fillRect(bx + bw - 5, sy - bh + 2, 4, bh - 3);
+        g.fillStyle = tone(col, -0.22); g.fillRect(bx + 2, sy - bh + 10, bw - 4, 5); g.fillRect(bx + 2, sy - 16, bw - 4, 5);
+        rr(g, bx, sy - bh, bw, bh, 3); g.strokeStyle = O; g.lineWidth = 3.2; g.stroke(); bx += bw + 3;
       }
-      rr(g, bx + 14, sy - 36, 36, 36, 5); fs(g, "#f29a7a", 2);
-      for (const a of [-0.6, 0, 0.6]) { ell(g, bx + 32 + a * 22, sy - 50 + Math.abs(a) * 6, 10, 17, a); fs(g, "#8fd18a", 1.8); }
-      ell(g, bx + 86, sy - 12, 18, 12); fs(g, "#8fd0c8", 2); g.beginPath(); g.moveTo(bx + 86, sy - 24); g.lineTo(bx + 86, sy); g.strokeStyle = O; g.lineWidth = 1.6; g.stroke();
-      circ(g, bx + 104, sy - 14, 6); fs(g, "#8fd0c8", 1.8);
-      // a framed picture of a hamster (a plain golden loaf, its face to the right)
-      rr(g, 30, B - 270, 96, 112, 6); fs(g, "#f4ad62", 3); rr(g, 41, B - 259, 74, 90, 4); fs(g, "#fff4e4", 1.6);
-      ell(g, 78, B - 196, 28, 18); fs(g, FUR, 2); circ(g, 92, B - 205, 2.4); g.fillStyle = O; g.fill(); circ(g, 104, B - 199, 2); g.fillStyle = "#ff8fa6"; g.fill();
-      circ(g, 82, B - 216, 5); fs(g, FUR, 1.6);
-      // the round clock (its hands are drawn live, the real time)
-      // a sunflower poster
-      rr(g, 800, B - 262, 150, 190, 8); fs(g, "#c8ecd7", 3); rr(g, 814, B - 248, 122, 162, 4); fs(g, CREAM, 1.6);
-      g.save(); g.translate(875, B - 178); for (let k = 0; k < 12; k++) { g.rotate(Math.PI / 6); ell(g, 0, -28, 10, 19); fs(g, "#ffd23f", 1.8); } circ(g, 0, 0, 20); fs(g, "#8a5a3a", 2); g.restore();
-      g.strokeStyle = "#8fc77d"; g.lineWidth = 4; g.beginPath(); g.moveTo(875, B - 148); g.lineTo(875, B - 92); g.stroke();
-      // the dresser, a pair of cowboy boots on it (Jaime's boots), a little lamp
-      rr(g, 1020, B - 120, 250, 120, 6); fs(g, "#e8c08a", 3);
-      for (const [y, h] of [[B - 108, 48], [B - 54, 48]]) { rr(g, 1034, y, 222, h, 5); fs(g, "#f0cd98", 2); circ(g, 1100, y + h / 2, 5); fs(g, "#c98d62", 1.6); circ(g, 1190, y + h / 2, 5); fs(g, "#c98d62", 1.6); }
-      for (const bxx of [1060, 1100]) {   // a cowboy boot: shaft, heel, pointed toe, a stitched swirl
-        g.beginPath(); g.moveTo(bxx, B - 196); g.lineTo(bxx + 30, B - 196); g.lineTo(bxx + 31, B - 140); g.quadraticCurveTo(bxx + 58, B - 138, bxx + 66, B - 124); g.lineTo(bxx + 8, B - 122); g.lineTo(bxx + 6, B - 128); g.lineTo(bxx - 2, B - 128); g.closePath(); fs(g, "#c9764f", 2.4);
-        rr(g, bxx - 3, B - 129, 12, 8, 2); fs(g, "#8a5a3a", 1.8);
-        g.strokeStyle = "#ffd89a"; g.lineWidth = 2; g.beginPath(); g.moveTo(bxx + 15, B - 186); g.quadraticCurveTo(bxx + 26, B - 172, bxx + 14, B - 160); g.quadraticCurveTo(bxx + 4, B - 150, bxx + 16, B - 144); g.stroke();
-        rr(g, bxx - 2, B - 200, 34, 8, 3); fs(g, "#a85a3a", 2);
+      // the pot (a lip, a lit side) and its pointed leaves
+      for (const [a, l] of [[-0.75, 30], [-0.25, 38], [0.3, 36], [0.8, 28]]) {
+        g.save(); g.translate(bx + 32, sy - 34); g.rotate(a);
+        g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-12, -l * 0.4, -8, -l * 0.85, 0, -l); g.bezierCurveTo(8, -l * 0.85, 12, -l * 0.4, 0, 0); fs(g, a < 0 ? "#9bd583" : "#7cc46a", 3);
+        g.strokeStyle = "#5e9a4c"; g.lineWidth = 2.6; g.beginPath(); g.moveTo(0, -3); g.lineTo(0, -l * 0.7); g.stroke(); g.restore();
       }
-      rr(g, 1196, B - 160, 14, 40, 3); fs(g, "#d9a77a", 2); g.beginPath(); g.moveTo(1180, B - 160); g.lineTo(1226, B - 160); g.lineTo(1214, B - 196); g.lineTo(1192, B - 196); g.closePath(); fs(g, "#ffe6a3", 2.4);
-      // the skirting board and the playpen's low clear wall in front of it
-      g.fillStyle = "#fff3e2"; g.fillRect(0, B - 22, ROOM_W, 22); g.strokeStyle = O; g.lineWidth = 2; g.beginPath(); g.moveTo(0, B - 22); g.lineTo(ROOM_W, B - 22); g.stroke();
+      g.beginPath(); g.moveTo(bx + 16, sy - 30); g.lineTo(bx + 48, sy - 30); g.lineTo(bx + 44, sy); g.lineTo(bx + 20, sy); g.closePath(); fs(g, "#f29a7a", 3.4);
+      g.fillStyle = "#f8b89e"; g.fillRect(bx + 22, sy - 26, 6, 22);
+      rr(g, bx + 12, sy - 38, 40, 10, 3); fs(g, "#e88466", 3.4);
+      // the toy beetle: a round shell split down the middle, spots, a head, little round leg nubs
+      const tx = bx + 88, ty = sy - 14;
+      g.fillStyle = "#5e9a8e"; for (const [lx, ly] of [[-14, 10], [-2, 12], [11, 10]]) { circ(g, tx + lx, ty + ly, 3.6); g.fill(); }
+      circ(g, tx + 21, ty - 1, 8); fs(g, "#5e8a80", 3.2);
+      ell(g, tx, ty, 19, 13); fs(g, "#8fd0c8", 3.4);
+      ell(g, tx - 5, ty - 5, 8, 4, -0.3); g.fillStyle = "#bfe7e1"; g.fill();
+      g.strokeStyle = O; g.lineWidth = 2.6; g.beginPath(); g.moveTo(tx + 17, ty - 4); g.quadraticCurveTo(tx, ty - 1, tx - 18, ty + 1); g.stroke();
+      g.fillStyle = "#5e9a8e"; for (const [px, py] of [[-8, 5], [4, 6], [-1, -7]]) { circ(g, tx + px, ty + py, 2.8); g.fill(); }
+      // a framed picture of a hamster (a golden loaf, its face to the right)
+      rr(g, 30, B - 270, 96, 112, 6); fs(g, "#f4ad62", 5); g.fillStyle = "#ffc98a"; g.fillRect(36, B - 265, 84, 5);
+      rr(g, 42, B - 258, 72, 88, 4); fs(g, "#fff4e4", 3);
+      ell(g, 78, B - 176, 32, 5); g.fillStyle = "#f1dcbf"; g.fill();
+      circ(g, 82, B - 214, 6); fs(g, FUR, 3);
+      ell(g, 78, B - 194, 28, 18); fs(g, FUR, 3.4);
+      g.beginPath(); g.moveTo(56, B - 186); g.quadraticCurveTo(78, B - 172, 100, B - 186); g.quadraticCurveTo(78, B - 178, 56, B - 186); g.fillStyle = "#ffe9cf"; g.fill();
+      circ(g, 93, B - 201, 2.8); g.fillStyle = O; g.fill(); circ(g, 104, B - 196, 2.4); g.fillStyle = "#ff8fa6"; g.fill(); ell(g, 94, B - 192, 4, 2.4); g.fillStyle = "#ffb0c0"; g.fill();
+      // (the round clock goes here: its hands are drawn live, the real time)
+      // a sunflower poster (props.js's sunflower: ten petals, a seeded head, a stem with two leaves)
+      rr(g, 800, B - 262, 150, 190, 8); fs(g, "#c8ecd7", 5); g.fillStyle = "#e2f5e9"; g.fillRect(806, B - 257, 138, 5);
+      rr(g, 814, B - 248, 122, 162, 4); fs(g, CREAM, 3);
+      g.strokeStyle = O; g.lineWidth = 9; g.beginPath(); g.moveTo(875, B - 160); g.lineTo(875, B - 96); g.stroke(); g.strokeStyle = "#5d8a50"; g.lineWidth = 4.4; g.stroke();
+      for (const sd of [-1, 1]) { const ly = B - (sd < 0 ? 118 : 134); g.beginPath(); g.moveTo(875, ly); g.bezierCurveTo(875 + sd * 12, ly - 14, 875 + sd * 28, ly - 12, 875 + sd * 32, ly - 8); g.bezierCurveTo(875 + sd * 22, ly + 2, 875 + sd * 10, ly + 3, 875, ly); fs(g, "#6e9a52", 3); }
+      sunHead(g, 875, B - 190, 6.4, 3);
+      // the dresser (a lit top board, two-tone drawers, knobs, little feet), cowboy boots on it (Jaime's boots), a little lamp
+      for (const fx of [1032, 1246]) { rr(g, fx, B - 40, 14, 22, 3); fs(g, "#c98d62", 3.4); }
+      rr(g, 1022, B - 124, 246, 92, 5); fs(g, "#e8c08a", 4.6);
+      g.fillStyle = "#d9ab70"; g.fillRect(1250, B - 120, 14, 84);
+      for (const [y, h] of [[B - 112, 36], [B - 72, 34]]) { rr(g, 1034, y, 212, h, 5); fs(g, "#f0cd98", 3.4); g.fillStyle = "#f8e0b8"; g.fillRect(1040, y + 4, 200, 4); for (const kx of [1100, 1180]) { circ(g, kx, y + h / 2, 6); fs(g, "#c98d62", 3); } }
+      rr(g, 1012, B - 134, 266, 14, 5); fs(g, "#f0cd98", 4.6); g.fillStyle = "#f8e0b8"; g.fillRect(1018, B - 131, 254, 3);
+      for (const bxx of [1060, 1100]) {   // a cowboy boot: shaft, heel, pointed toe, a darker sole, a stitched swirl, a pull strap
+        const by = B - 134;
+        g.beginPath(); g.moveTo(bxx + 22, by - 76); g.quadraticCurveTo(bxx + 34, by - 90, bxx + 30, by - 74); g.strokeStyle = O; g.lineWidth = 3; g.stroke();
+        g.beginPath(); g.moveTo(bxx, by - 72); g.lineTo(bxx + 30, by - 72); g.lineTo(bxx + 31, by - 18); g.quadraticCurveTo(bxx + 58, by - 16, bxx + 66, by - 4); g.lineTo(bxx + 8, by - 2); g.lineTo(bxx + 6, by - 6); g.lineTo(bxx - 2, by - 6); g.closePath(); fs(g, "#c9764f", 3.6);
+        g.fillStyle = "#b5623f"; g.fillRect(bxx + 22, by - 68, 6, 50);
+        g.beginPath(); g.moveTo(bxx + 8, by - 4); g.lineTo(bxx + 64, by - 6); g.lineTo(bxx + 66, by - 2); g.lineTo(bxx + 8, by); g.closePath(); g.fillStyle = "#7a4e32"; g.fill();
+        rr(g, bxx - 3, by - 8, 12, 8, 2); fs(g, "#8a5a3a", 3);
+        g.strokeStyle = "#ffd89a"; g.lineWidth = 3; g.beginPath(); g.moveTo(bxx + 15, by - 62); g.quadraticCurveTo(bxx + 26, by - 48, bxx + 14, by - 36); g.quadraticCurveTo(bxx + 4, by - 26, bxx + 16, by - 20); g.stroke();
+        rr(g, bxx - 2, by - 78, 34, 9, 3); fs(g, "#a85a3a", 3.4);
+      }
+      rr(g, 1196, B - 168, 12, 34, 3); fs(g, "#d9a77a", 3.4); ell(g, 1202, B - 136, 18, 5); fs(g, "#c98d62", 3.4);
+      g.beginPath(); g.moveTo(1176, B - 166); g.lineTo(1228, B - 166); g.lineTo(1214, B - 206); g.lineTo(1190, B - 206); g.closePath(); g.fillStyle = "#ffe6a3"; g.fill();
+      g.save(); g.clip(); g.fillStyle = "#f6cf7a"; g.fillRect(1206, B - 210, 30, 50); g.fillStyle = "#fff1c9"; g.fillRect(1176, B - 172, 60, 6); g.restore();
+      g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+      // the skirting board: a lit moulding on top, a groove, the board
+      g.fillStyle = "#f3dcc0"; g.fillRect(0, B - 24, ROOM_W, 24); g.fillStyle = "#fff0dd"; g.fillRect(0, B - 24, ROOM_W, 8); g.fillStyle = "#e2c6a2"; g.fillRect(0, B - 14, ROOM_W, 3);
+      g.strokeStyle = O; g.lineWidth = 3.4; g.beginPath(); g.moveTo(0, B - 24); g.lineTo(ROOM_W, B - 24); g.stroke();
     }, 1.4);
   }
   const CLOCK_X = 380, CLOCK_Y = 190, CLOCK_R = 40;   // the clock's place on the strip (design px)
@@ -145,116 +221,295 @@ window.HIDEAWAY = (() => {
   // the homes and the bowl (Hamster Tubes' own drawings): viewBox picked so the house's floor line is the bottom
   const HOME_VB = [6, 9.5, 28, 24.2], HOME_W = 6330;   // dome 23 units = 5200 world
   const BOWL_VB = [6, 13, 28, 20], BOWL_W = 6030;
-  function blocks(v) {   // two painted chew blocks, one on the other (local 200 x 220, floor at the bottom)
-    const cols = [["#ffe6a3", "#f6cf7a", "#ffd9e0", "#ffb8c8"], ["#c8ecd7", "#9fd8b8", "#ddd0f7", "#c4b2ee"], ["#cfe3ff", "#a9c6f0", "#ffe6a3", "#f6cf7a"]][v];
+  function blocks(v) {   // two painted wooden chew blocks, one on the other, nibbled (local 220 x 230, floor at the bottom)
+    const cols = [["#f9d77e", "#ffc4d0"], ["#9fdcbc", "#cdbdf2"], ["#b4d0f6", "#f9d77e"]][v], LW = 5;
     return bake(220, 230, (g) => {
-      const cube = (cx, by, e, top, side, dark) => {
-        g.beginPath(); g.rect(cx - e / 2, by - e, e, e); fs(g, side, 3);
-        g.beginPath(); g.moveTo(cx - e / 2, by - e); g.lineTo(cx - e / 2 + e * 0.25, by - e * 1.2); g.lineTo(cx + e / 2 + e * 0.25, by - e * 1.2); g.lineTo(cx + e / 2, by - e); g.closePath(); fs(g, top, 3);
-        g.beginPath(); g.moveTo(cx + e / 2, by); g.lineTo(cx + e / 2 + e * 0.25, by - e * 0.2); g.lineTo(cx + e / 2 + e * 0.25, by - e * 1.2); g.lineTo(cx + e / 2, by - e); g.closePath(); fs(g, dark, 3);
-        g.fillStyle = "rgba(122,78,50,.22)"; circ(g, cx - e * 0.12, by - e * 0.55, e * 0.09); g.fill(); circ(g, cx + e * 0.2, by - e * 0.3, e * 0.06); g.fill();
+      const cube = (cx, by, e, c, bites, flip) => {
+        const L = cx - e / 2, R = cx + e / 2, T = by - e, d = e * 0.25, gr = tone(c, -0.2);
+        const front = () => {   // the front face, nibbled down its left edge (bites: [share down, radius share], bottom first)
+          g.beginPath(); g.moveTo(L, T); g.lineTo(R, T); g.lineTo(R, by); g.lineTo(L, by);
+          for (const [f, r] of bites) { const yc = T + e * f, rn = e * r; g.lineTo(L, yc + rn); g.arc(L, yc, rn, Math.PI / 2, -Math.PI / 2, true); }
+          g.closePath();
+        };
+        // the top (lightest) and the right side (darkest), then the front with its wood grain and a knot
+        g.beginPath(); g.moveTo(L, T); g.lineTo(L + d, T - e * 0.2); g.lineTo(R + d, T - e * 0.2); g.lineTo(R, T); g.closePath(); fs(g, tone(c, 0.42), LW);
+        const side = () => { g.beginPath(); g.moveTo(R, by); g.lineTo(R + d, by - e * 0.2); g.lineTo(R + d, T - e * 0.2); g.lineTo(R, T); g.closePath(); };
+        side(); g.fillStyle = tone(c, -0.13); g.fill();
+        g.save(); g.clip(); g.strokeStyle = tone(c, -0.26); g.lineWidth = e * 0.024;
+        for (const f of [0.3, 0.62]) { g.beginPath(); g.moveTo(R, by - e * f); g.lineTo(R + d, by - e * f - e * 0.2); g.stroke(); }
+        g.restore(); side(); g.strokeStyle = O; g.lineWidth = LW; g.stroke();
+        front(); g.fillStyle = c; g.fill();
+        g.save(); g.clip(); g.strokeStyle = gr; g.lineWidth = e * 0.026;
+        for (const [f, w] of [[0.2, 0.05], [0.46, -0.06], [0.78, 0.04]]) { g.beginPath(); g.moveTo(L + e * 0.06, T + e * f); g.bezierCurveTo(L + e * 0.35, T + e * (f + w), L + e * 0.6, T + e * (f - w), R - e * 0.06, T + e * f + e * w * 0.5); g.stroke(); }
+        const kx = flip ? L + e * 0.68 : L + e * 0.4, ky = T + e * 0.62; ell(g, kx, ky, e * 0.1, e * 0.065); g.stroke(); ell(g, kx, ky, e * 0.035, e * 0.022); g.fillStyle = gr; g.fill();
+        g.strokeStyle = tone(c, 0.35); g.lineWidth = e * 0.035; g.beginPath(); g.moveTo(L + e * 0.1, T + e * 0.07); g.lineTo(R - e * 0.14, T + e * 0.07); g.stroke();   // the lit top edge
+        g.restore(); front(); g.strokeStyle = O; g.lineWidth = LW; g.stroke();
       };
-      cube(92, 226, 120, cols[0], cols[1], cols[1]); cube(102, 108, 80, cols[2], cols[3], cols[3]);
+      cube(90, 225, 116, cols[0], [[0.7, 0.085], [0.47, 0.065]]); cube(100, 110, 78, cols[1], [[0.36, 0.1]], true);
+      // wood crumbs from the nibbling, on the floor by the bites
+      for (const [x, y, a, s] of [[20, 223, 0.4, 1], [12, 214, -0.5, 0.8], [28, 215, 1.2, 0.7]]) { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(-6 * s, -3 * s); g.lineTo(5 * s, -4 * s); g.lineTo(6 * s, 3 * s); g.lineTo(-5 * s, 4 * s); g.closePath(); g.restore(); fs(g, tone(cols[0], -0.08), 2.6); }
     });
   }
   function mound(v) {   // a heap of paper bedding (local 400 x 170, floor at the bottom)
+    // a lumpy heap with a torn-paper edge: a light top-left, a darker foot, big bold scraps with their own outline
+    const base = ["#f6e2c2", "#ffd9e3", "#d9eed9"][v], lite = ["#fff4e2", "#ffecf1", "#eef8ec"][v], dark = ["#eed6b2", "#f8c9d5", "#c8e4cb"][v];
+    const SC = [["#ffc9d4", "#c8ecd7", "#ddd0f7", "#ffe6a3", "#cfe3ff"], ["#fff4e2", "#c8ecd7", "#ffe6a3", "#ddd0f7", "#cfe3ff"], ["#ffc9d4", "#fff4e2", "#ffe6a3", "#ddd0f7", "#cfe3ff"]][v];
     return bake(420, 180, (g) => {
-      const x = 210, y = 178, a = 200, h = [0.62, 0.78, 0.5][v];
-      g.beginPath(); g.moveTo(x - a, y); g.bezierCurveTo(x - a * 0.9, y - a * h * 0.8, x - a * 0.4, y - a * h, x - a * 0.1, y - a * h * 0.9); g.bezierCurveTo(x + a * 0.2, y - a * h * 1.1, x + a * 0.8, y - a * h * 0.8, x + a, y); g.closePath();
-      fs(g, ["#fff4e4", "#ffe9ef", "#eef6ee"][v], 3);
-      seed = 11 + v * 5;
-      for (let k = 0; k < 22; k++) {
-        const px = x + (rnd() * 1.6 - 0.8) * a, py = y - 6 - rnd() * a * h * 0.6, ss = a * (0.05 + rnd() * 0.05);
-        if (Math.abs(px - x) / a + (y - py) / (a * h) > 0.95) continue;
-        g.save(); g.translate(px, py); g.rotate(rnd() * 3); g.beginPath(); g.rect(-ss, -ss * 0.45, ss * 2, ss * 0.9); g.restore(); fs(g, SCRAP[k % SCRAP.length], 1.4);
+      const x = 210, y = 178, a = 196, h = [0.56, 0.64, 0.46][v], rn = lrng(11 + v * 5), P = [], n = 46;
+      const hgt = (t) => Math.pow(Math.max(0, 1 - t * t), 0.6) * a * h * (1 + 0.1 * Math.sin(t * 6.1 + v * 2.2) + 0.05 * Math.sin(t * 13 + v));
+      for (let k = 0; k <= n; k++) { const t = -1 + 2 * k / n, j = k % 2 && k < n ? 4.5 : 0; P.push(x + t * a + (k % 2 ? 2.5 : 0), y - hgt(t) - j); }
+      const path = (dx, dy) => { g.beginPath(); g.moveTo(P[0] + dx, y + 4); for (let k = 0; k < P.length; k += 2) g.lineTo(P[k] + dx, P[k + 1] + dy); g.lineTo(P[P.length - 2] + dx, y + 4); g.closePath(); };
+      path(0, 0); g.fillStyle = lite; g.fill();
+      g.save(); g.clip(); path(14, 20); g.fillStyle = base; g.fill(); path(34, 76); g.fillStyle = dark; g.fill();
+      // a few torn layers inside the heap, a darker tone
+      g.strokeStyle = dark; g.lineWidth = 3.4;
+      for (const [t0, t1, f] of [[-0.62, -0.18, 0.55], [0.1, 0.55, 0.42], [-0.3, 0.22, 0.2]]) { g.beginPath(); for (let k = 0; k <= 8; k++) { const t = t0 + (t1 - t0) * k / 8; g.lineTo(x + t * a, y - hgt(t) * f - (k % 2 ? 3 : 0)); } g.stroke(); }
+      g.restore();
+      g.beginPath(); g.moveTo(P[0], y); for (let k = 0; k < P.length; k += 2) g.lineTo(P[k], P[k + 1]); g.strokeStyle = O; g.lineWidth = 4.6; g.stroke();
+      g.beginPath(); g.moveTo(P[0] - 4, y); g.lineTo(P[P.length - 2] + 4, y); g.lineWidth = 3; g.stroke();
+      // big paper scraps lying on it (each a torn quad with its own outline, some folded over)
+      for (let k = 0; k < 13; k++) {
+        const t = rn() * 1.6 - 0.8, hh = hgt(t), py = y - 10 - rn() * hh * 0.8, px = x + t * a, ss = 14 + rn() * 12, ang = rn() * 3 - 1.5, col = SC[k % SC.length];
+        if (y - py > hh - 14) continue;
+        g.save(); g.translate(px, py); g.rotate(ang);
+        g.beginPath(); g.moveTo(-ss, -ss * 0.32 + rn() * 3); g.lineTo(ss * 0.2, -ss * 0.4); g.lineTo(ss, -ss * 0.3 + rn() * 3); g.lineTo(ss * 0.94, ss * 0.36); g.lineTo(-ss * 0.1, ss * 0.42); g.lineTo(-ss * 0.96, ss * 0.3); g.closePath(); fs(g, col, 2.8);
+        if (k % 3 === 0) { g.beginPath(); g.moveTo(ss * 0.5, -ss * 0.36); g.lineTo(ss, -ss * 0.3); g.lineTo(ss * 0.94, ss * 0.36); g.lineTo(ss * 0.62, ss * 0.39); g.closePath(); g.fillStyle = tone(col, -0.14); g.fill(); g.strokeStyle = O; g.lineWidth = 2.2; g.beginPath(); g.moveTo(ss * 0.5, -ss * 0.36); g.lineTo(ss * 0.62, ss * 0.39); g.stroke(); }
+        else { g.strokeStyle = tone(col, -0.16); g.lineWidth = 2.4; g.beginPath(); g.moveTo(-ss * 0.6, 0); g.lineTo(ss * 0.6, -ss * 0.04); g.stroke(); }
+        g.restore();
       }
     });
   }
   function seedHeap() {   // a heap of sunflower seeds (local 400 x 210)
+    // a heap made of seeds: props.js's striped sunflower seeds piled back to front (the top row is its silhouette),
+    // a few pumpkin seeds, warm brown gaps between them, a flat shadow on the bedding
     return bake(420, 220, (g) => {
-      const x = 210, y = 218, a = 200;
-      g.beginPath(); g.moveTo(x - a, y); g.quadraticCurveTo(x, y - a * 1.05, x + a, y); g.closePath(); fs(g, "#a3958c", 3);
-      seed = 17;
-      for (let k = 0; k < 30; k++) { const t = rnd() * 2 - 1, hy = (1 - t * t) * a * 0.46; g.save(); g.translate(x + t * a * 0.8, y - rnd() * hy - 10); g.rotate(rnd() * 6); seedShape(g, k % 6 === 0 ? 1 : 0, 34); g.restore(); }
+      const x = 210, y = 214, a = 172, Hh = 142, rn = lrng(17);
+      const hw = (dy) => a * Math.sqrt(Math.max(0, 1 - dy / Hh));
+      ell(g, x, y + 1, a + 26, 9); g.fillStyle = "#e6cfa6"; g.fill();
+      g.beginPath(); for (let k = 0; k <= 24; k++) { const dy = Hh - 14 - (Hh - 14) * Math.abs(k - 12) / 12, sd = k < 12 ? -1 : 1; g.lineTo(x + sd * (hw(dy) - 10), y - dy); } g.closePath(); g.fillStyle = "#7a5a44"; g.fill();
+      let n = 0;
+      for (let dy = Hh; dy >= 12; dy -= 19) {
+        const w = hw(dy), cnt = Math.max(1, Math.round(w * 2 / 25));
+        for (let q = 0; q < cnt; q++) {
+          const px = x - w + (q + 0.5) * (w * 2 / cnt) + (rn() - 0.5) * 8, py = y - dy + (rn() - 0.5) * 6;
+          const low = dy < 30, rot = low ? (rn() < 0.5 ? -1 : 1) * (Math.PI / 2 + (rn() - 0.5) * 0.7) : (rn() - 0.5) * 2.6;
+          if (n++ % 9 === 4) pumpkinSeed(g, px, py, rot, 1.95, 3.2); else houseSeed(g, px, py, rot, 2.05, 3.2);
+        }
+      }
+      // two strays rolled off onto the floor
+      houseSeed(g, x - a - 8, y - 6, 1.75, 1.8, 3); pumpkinSeed(g, x + a + 10, y - 7, -1.4, 1.7, 3);
     });
   }
-  function wheelDrum() {   // the giant wheel's drum: the rim, its rungs, six spokes (local 600 x 600, centred; it turns)
+  function wheelDrum() {   // the giant wheel's drum: a thick rim, its rungs, six spokes, a hub cap (local 600 x 600, centred; it turns)
     return bake(620, 620, (g) => {
-      const x = 310, y = 310, r = 290;
-      g.beginPath(); g.arc(x, y, r, 0, 7); g.arc(x, y, r * 0.86, 0, 7, true); fs(g, "#ffd89a", 4);
-      g.beginPath(); g.arc(x, y, r * 0.86, 0, 7); g.fillStyle = "rgba(255,244,228,.35)"; g.fill();
-      g.strokeStyle = "#e0954c"; g.lineWidth = 5;
-      for (let k = 0; k < 36; k++) { const a = k * Math.PI / 18; g.beginPath(); g.moveTo(x + Math.cos(a) * r * 0.88, y + Math.sin(a) * r * 0.88); g.lineTo(x + Math.cos(a) * r * 0.98, y + Math.sin(a) * r * 0.98); g.stroke(); }
-      for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; g.beginPath(); g.moveTo(x + Math.cos(a - 0.05) * r * 0.1, y + Math.sin(a - 0.05) * r * 0.1); g.lineTo(x + Math.cos(a - 0.025) * r * 0.86, y + Math.sin(a - 0.025) * r * 0.86); g.lineTo(x + Math.cos(a + 0.025) * r * 0.86, y + Math.sin(a + 0.025) * r * 0.86); g.lineTo(x + Math.cos(a + 0.05) * r * 0.1, y + Math.sin(a + 0.05) * r * 0.1); g.closePath(); fs(g, "#fff4e4", 3); }
-      circ(g, x, y, r * 0.12); fs(g, "#f4ad62", 4); circ(g, x, y, r * 0.05); fs(g, CREAM, 3);
+      const x = 310, y = 310, r = 290, ri = r * 0.84, ring = (r1, r2) => { g.beginPath(); g.arc(x, y, r1, 0, Math.PI * 2); g.moveTo(x + r2, y); g.arc(x, y, r2, Math.PI * 2, 0, true); };
+      circ(g, x, y, ri); g.fillStyle = "rgba(255,244,228,.35)"; g.fill();
+      // six spokes: tapered bars with a shaded edge
+      for (let k = 0; k < 6; k++) {
+        g.save(); g.translate(x, y); g.rotate(k * Math.PI / 3);
+        const sp = (a0, a1, b0, b1) => { g.beginPath(); g.moveTo(r * 0.1, a0); g.lineTo(ri + 4, b0); g.lineTo(ri + 4, b1); g.lineTo(r * 0.1, a1); g.closePath(); };
+        sp(-15, 15, -10, 10); g.fillStyle = "#fff4e4"; g.fill();
+        sp(4, 15, 3, 10); g.fillStyle = "#f2d9b8"; g.fill();
+        sp(-15, 15, -10, 10); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+        g.restore();
+      }
+      // the rim: its body, a darker inner band, a lighter outer lip
+      ring(r, ri); g.fillStyle = "#ffd89a"; g.fill();
+      ring(ri + r * 0.045, ri); g.fillStyle = "#e9a55c"; g.fill();
+      ring(r - r * 0.012, r - r * 0.05); g.fillStyle = "#ffeccc"; g.fill();
+      // the rungs across it, each with a light edge
+      for (let k = 0; k < 30; k++) {
+        g.save(); g.translate(x, y); g.rotate(k * Math.PI / 15);
+        rr(g, ri + r * 0.05, -7, r * 0.1, 14, 6); fs(g, "#ef9f55", 3.6);
+        g.fillStyle = "#ffe0b0"; g.fillRect(ri + r * 0.062, -4.5, r * 0.076, 3.6);
+        g.restore();
+      }
+      g.strokeStyle = O; g.lineWidth = 9; circ(g, x, y, r - 2); g.stroke(); g.lineWidth = 7; circ(g, x, y, ri); g.stroke();
+      // the hub cap: two tones, six bolts
+      circ(g, x, y, r * 0.135); fs(g, "#f4ad62", 7); circ(g, x, y, r * 0.09); fs(g, "#ffd89a", 4);
+      g.fillStyle = "#d98a44"; for (let k = 0; k < 6; k++) { circ(g, x + Math.cos(k * Math.PI / 3 + 0.5) * r * 0.112, y + Math.sin(k * Math.PI / 3 + 0.5) * r * 0.112, 4.6); g.fill(); }
+      circ(g, x, y, r * 0.04); fs(g, CREAM, 3.6);
     });
   }
-  function wheelStand() {   // the wheel's stand, and the clear loop tube wrapped round outside the rim (local 760 x 820)
+  function wheelStand() {   // the wheel's stand (thick A-frame legs, a hub plate, a base), and the clear loop tube round the rim (local 760 x 830)
     return bake(760, 830, (g) => {
-      const x = 380, cy = 380, r = 290, y = 826;
-      g.beginPath(); g.moveTo(x - r * 0.95, y); g.lineTo(x - 18, cy + 10); g.lineTo(x + 18, cy + 10); g.lineTo(x + r * 0.95, y); g.lineTo(x + r * 0.95 - 46, y); g.lineTo(x, cy + 80); g.lineTo(x - r * 0.95 + 46, y); g.closePath(); fs(g, "#c8ecd7", 4);
-      rr(g, x - r * 1.05, y - 22, r * 2.1, 22, 10); fs(g, "#8fd3b6", 4);
-      // the loop tube round the rim: clear plastic, its couplers
-      g.beginPath(); g.arc(x, cy, r * 1.24, 0, 7); g.arc(x, cy, r * 1.04, 0, 7, true); g.fillStyle = "rgba(201,215,236,.55)"; g.fill();
-      g.strokeStyle = O; g.lineWidth = 3.4; g.beginPath(); g.arc(x, cy, r * 1.24, 0, 7); g.stroke(); g.beginPath(); g.arc(x, cy, r * 1.04, 0, 7); g.stroke();
-      for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8; g.save(); g.translate(x + Math.cos(a) * r * 1.14, cy + Math.sin(a) * r * 1.14); g.rotate(a); rr(g, -r * 0.11, -9, r * 0.22, 18, 6); fs(g, "#c9d7ec", 2.6); g.restore(); }
-      g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 9; g.beginPath(); g.arc(x, cy, r * 1.16, Math.PI * 1.1, Math.PI * 1.45); g.stroke();
+      const x = 380, cy = 380, r = 290, y = 826, ring = (r1, r2) => { g.beginPath(); g.arc(x, cy, r1, 0, Math.PI * 2); g.moveTo(x + r2, cy); g.arc(x, cy, r2, Math.PI * 2, 0, true); };
+      // the legs: from the axle to the base, a lit face and a shaded edge, a cross brace
+      const leg = (sd) => {
+        const fx = x + sd * r * 0.88, fy = y - 24, dx = fx - x, dy = fy - cy, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+        const line = (o, w, col) => { g.beginPath(); g.moveTo(x + nx * o, cy + ny * o); g.lineTo(fx + nx * o, fy + ny * o); g.strokeStyle = col; g.lineWidth = w; g.stroke(); };
+        g.lineCap = "butt"; line(0, 74, O); line(0, 60, "#b5e3cc"); const lit = sd < 0 ? 1 : -1;
+        line(lit * 17, 16, "#ddf4e6"); line(-lit * 21, 16, "#8fd3b6"); g.lineCap = "round";
+      };
+      leg(-1); leg(1);
+      const by = cy + (y - cy) * 0.64, bw = (by - cy) / (y - 24 - cy) * r * 0.88;
+      rr(g, x - bw, by - 15, bw * 2, 30, 10); fs(g, "#b5e3cc", 6); g.fillStyle = "#ddf4e6"; g.fillRect(x - bw + 10, by - 9, bw * 2 - 20, 6);
+      // the base: a slab with a lit top
+      rr(g, x - r * 1.06, y - 34, r * 2.12, 34, 13); fs(g, "#8fd3b6", 7); rr(g, x - r * 1.0, y - 28, r * 2.0, 9, 4); g.fillStyle = "#b5e3cc"; g.fill();
+      // the hub plate at the axle (its edge shows round the drum's hub)
+      circ(g, x, cy, 58); fs(g, "#8fd3b6", 7); circ(g, x, cy, 47); g.fillStyle = "#b5e3cc"; g.fill();
+      // the loop tube round the rim: pale blue plastic in flat tones, a light stripe along it, darker couplers
+      ring(r * 1.24, r * 1.04); g.fillStyle = "rgba(214,228,246,.9)"; g.fill();
+      ring(r * 1.075, r * 1.04); g.fillStyle = "#b8cce9"; g.fill();
+      ring(r * 1.205, r * 1.165); g.fillStyle = "#f1f6fd"; g.fill();
+      g.strokeStyle = O; g.lineWidth = 6; circ(g, x, cy, r * 1.24); g.stroke(); circ(g, x, cy, r * 1.04); g.stroke();
+      for (let k = 0; k < 16; k++) {
+        const a = k * Math.PI / 8 + Math.PI / 16; g.save(); g.translate(x + Math.cos(a) * r * 1.14, cy + Math.sin(a) * r * 1.14); g.rotate(a);
+        rr(g, -r * 0.125, -12, r * 0.25, 24, 8); fs(g, "#9fb6dc", 5); g.fillStyle = "#c9d8ef"; g.fillRect(-r * 0.1, -7, r * 0.2, 5);
+        g.restore();
+      }
     });
   }
-  function bottle() {   // the water bottle on its stand, the spout leaning out (local 300 x 820, floor at the bottom)
+  function bottle() {   // the water bottle on its stand, the spout leaning out (local 320 x 830, floor at the bottom)
     return bake(320, 830, (g) => {
-      const x = 120, y = 826, a = 270;
-      rr(g, x - 10, y - a * 2.2, 20, a * 2.2, 6); fs(g, "#cfe3ff", 3.4);
-      rr(g, x - a * 0.4, y - 20, a * 0.8, 20, 10); fs(g, "#cfe3ff", 3.4);
-      rr(g, x - a * 0.3, y - a * 2.7, a * 0.6, a * 1.15, a * 0.22); fs(g, "#e2eefb", 4);
-      g.fillStyle = "#9fd3f0"; g.beginPath(); g.roundRect(x - a * 0.26, y - a * 2.3, a * 0.52, a * 0.74, [0, 0, a * 0.18, a * 0.18]); g.fill();
-      g.fillStyle = "#ffffff"; g.fillRect(x - a * 0.2, y - a * 2.58, a * 0.07, a * 0.82);
-      rr(g, x - a * 0.14, y - a * 1.58, a * 0.28, a * 0.14, 6); fs(g, "#ff9fb3", 3);
-      g.beginPath(); g.moveTo(x - a * 0.05, y - a * 1.44); g.lineTo(x + a * 0.55, y - a * 1.0); g.lineTo(x + a * 0.6, y - a * 1.08); g.lineTo(x + a * 0.05, y - a * 1.44); g.closePath(); fs(g, "#d9dde6", 3);
-      circ(g, x + a * 0.58, y - a * 1.02, a * 0.05); fs(g, "#d9dde6", 3);
-      rr(g, x - a * 0.36, y - a * 2.86, a * 0.72, a * 0.2, 8); fs(g, "#ffc9d4", 3.4);
+      const x = 120, y = 826, a = 270, bx = x - 92, bt = y - a * 2.7, bw = 184, bh = a * 1.15, wl = y - a * 2.3;
+      // the base plate and the pole (a lit face, a shaded edge)
+      rr(g, x - 98, y - 36, 196, 36, 15); fs(g, "#a9c6f0", 7); rr(g, x - 88, y - 31, 176, 9, 4); g.fillStyle = "#cfe3ff"; g.fill();
+      rr(g, x - 18, y - a * 2.25, 36, a * 2.25 - 32, 9); fs(g, "#cfe3ff", 6);
+      g.fillStyle = "#a9c6f0"; g.fillRect(x + 5, y - a * 2.25 + 10, 9, a * 2.25 - 52); g.fillStyle = "#eaf2ff"; g.fillRect(x - 11, y - a * 2.25 + 10, 7, a * 2.25 - 52);
+      // the bottle: clear plastic, the water low in it (it hangs upside down), a lit band, measure marks
+      const body = () => rr(g, bx, bt, bw, bh, 46);
+      body(); g.fillStyle = "#e9f2fc"; g.fill();
+      g.save(); body(); g.clip();
+      g.fillStyle = "#9fd3f0"; g.fillRect(bx, wl, bw, bh);
+      g.fillStyle = "#c8e9f9"; g.fillRect(bx + 20, wl + 14, 24, bh); g.fillStyle = "#f5f9fe"; g.fillRect(bx + 20, bt + 30, 24, wl - bt - 44);
+      g.fillStyle = "#7dbde3"; g.fillRect(bx, wl, bw, 7);
+      g.fillStyle = "#86aedb"; for (let k = 0; k < 6; k++) { const my = bt + 56 + k * 40; g.fillRect(bx + bw - 62, my, k % 2 ? 22 : 38, 6); }
+      g.restore(); body(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      // the clips that hold it to the pole
+      for (const cy2 of [bt + 64, bt + bh - 62]) { rr(g, bx - 6, cy2 - 11, bw + 12, 22, 8); fs(g, "#a9c6f0", 5); g.fillStyle = "#cfe3ff"; g.fillRect(bx + 4, cy2 - 6, bw - 8, 5); }
+      // its end cap (at the top: it hangs upside down) and the spout's ribbed collar
+      rr(g, x - a * 0.37, y - a * 2.88, a * 0.74, a * 0.21, 14); fs(g, "#ffc9d4", 7); rr(g, x - a * 0.32, y - a * 2.85, a * 0.64, 10, 5); g.fillStyle = "#ffe3ea"; g.fill();
+      rr(g, x - 48, y - a * 1.62, 96, a * 0.17, 11); fs(g, "#ff9fb3", 6);
+      g.strokeStyle = "#e8819a"; g.lineWidth = 5; g.beginPath(); for (const rx of [-26, -8, 10, 28]) { g.moveTo(x + rx, y - a * 1.62 + 10); g.lineTo(x + rx, y - a * 1.45 - 10); } g.stroke();
+      // the metal spout: a lit top edge, a shaded underside, a ball at its tip
+      const sx0 = x, sy0 = y - a * 1.46, sx1 = x + a * 0.55, sy1 = y - a * 1.04, dl = Math.hypot(sx1 - sx0, sy1 - sy0), nx = (sy1 - sy0) / dl, ny = -(sx1 - sx0) / dl;
+      const sl = (o, w, col) => { g.beginPath(); g.moveTo(sx0 + nx * o, sy0 + ny * o); g.lineTo(sx1 + nx * o, sy1 + ny * o); g.strokeStyle = col; g.lineWidth = w; g.stroke(); };
+      g.lineCap = "round"; sl(0, 36, O); sl(0, 24, "#d3d8e2"); sl(6.5, 6, "#f0f2f6"); sl(-6.5, 6, "#aab2c2");
+      circ(g, x + a * 0.58, y - a * 1.02, a * 0.06); fs(g, "#c3c9d6", 6); circ(g, x + a * 0.58 - 5, y - a * 1.02 - 5, 4.5); g.fillStyle = "#f0f2f6"; g.fill();
     });
   }
   const SPOUT = [0.58 * 270 + 120, 826 - 270 * 0.97];   // where the drips fall from (bottle local px)
-  function archTube(kind, wide) {   // another of the playset's tubes, arching over the bedding, flat to the view (local 900 x 520)
-    const T = TUBES[kind];
+  function archTube(kind, wide) {   // another of the playset's tubes, arching over the bedding, flat to the view (local 940 x 560)
+    const T = TUBES[kind], LT = tone(T[0], 0.55), DK = T[1], DD = T[2], CL = tone(T[1], 0.4);
     return bake(940, 560, (g) => {
-      const x1 = 120, x2 = 120 + wide, y = 556, top = 120, th = 92;
-      const path = () => { g.beginPath(); g.moveTo(x1, y); g.lineTo(x1, top + (x2 - x1) / 2); g.arc((x1 + x2) / 2, top + (x2 - x1) / 2, (x2 - x1) / 2, Math.PI, 0); g.lineTo(x2, y); };
+      const x1 = 120, x2 = 120 + wide, y = 556, top = 120, th = 92, L0 = (x2 - x1) / 2, cx = (x1 + x2) / 2, cy = top + L0;
+      const path = (o) => { const L = L0 - o; g.beginPath(); g.moveTo(cx - L, y); g.lineTo(cx - L, cy); g.arc(cx, cy, L, Math.PI, 0); g.lineTo(cx + L, y); };
       g.lineCap = "butt"; g.lineJoin = "round";
-      path(); g.strokeStyle = O; g.lineWidth = th + 7; g.stroke(); path(); g.strokeStyle = T[0]; g.lineWidth = th; g.stroke();
-      path(); g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = th * 0.14; g.setLineDash([th * 2.2, th * 0.7]); g.stroke(); g.setLineDash([]);
-      const L = (x2 - x1) / 2, cx = (x1 + x2) / 2, cy = top + L;
-      const ring = (px, py, a) => { g.save(); g.translate(px, py); g.rotate(a); rr(g, -th * 0.62, -th * 0.16, th * 1.24, th * 0.32, th * 0.1); fs(g, T[1], 3); g.restore(); };
-      for (let t = 70; t < y - cy; t += 150) { ring(x1, y - t, 0); ring(x2, y - t, 0); }
-      for (let k = 1; k < 4; k++) { const a = Math.PI * k / 4; ring(cx - Math.cos(a) * L, cy - Math.sin(a) * L, -(Math.PI / 2 - a)); }
-      ell(g, x1, y - 4, th * 0.75, 12); fs(g, T[1], 3); ell(g, x2, y - 4, th * 0.75, 12); fs(g, T[1], 3);   // its feet, a coupler on the floor
+      path(0); g.strokeStyle = O; g.lineWidth = th + 16; g.stroke();
+      path(0); g.strokeStyle = T[0]; g.lineWidth = th; g.stroke();
+      path(-th * 0.29); g.strokeStyle = LT; g.lineWidth = th * 0.24; g.stroke();   // the lit outer band
+      path(th * 0.32); g.strokeStyle = DK; g.lineWidth = th * 0.26; g.stroke();    // the darker inner band
+      // vent holes in threes along the top
+      g.fillStyle = DD;
+      for (const a0 of [Math.PI * 0.375, Math.PI * 0.625]) for (const q of [-1, 0, 1]) { const a = a0 + q * 0.05; ell(g, cx - Math.cos(a) * L0, cy - Math.sin(a) * L0, th * 0.075, th * 0.11, -(Math.PI / 2 - a)); g.fill(); }
+      // chunky coupler collars with two screws each
+      const ring = (px, py, a) => {
+        g.save(); g.translate(px, py); g.rotate(a);
+        rr(g, -th * 0.7, -th * 0.21, th * 1.4, th * 0.42, th * 0.13); fs(g, DK, 7);
+        rr(g, -th * 0.6, -th * 0.15, th * 1.2, th * 0.1, th * 0.05); g.fillStyle = CL; g.fill();
+        for (const sx of [-0.42, 0.42]) { circ(g, th * sx, th * 0.05, th * 0.075); fs(g, "#f3ece0", 3.4); g.strokeStyle = DD; g.lineWidth = 3.4; g.beginPath(); g.moveTo(th * (sx - 0.04), th * 0.05); g.lineTo(th * (sx + 0.04), th * 0.05); g.stroke(); }
+        g.restore();
+      };
+      for (let t = 90; t < y - cy; t += 150) { ring(x1, y - t, 0); ring(x2, y - t, 0); }
+      for (let k = 1; k < 4; k++) { const a = Math.PI * k / 4; ring(cx - Math.cos(a) * L0, cy - Math.sin(a) * L0, -(Math.PI / 2 - a)); }
+      // its feet: a flared coupler on the floor
+      for (const fx of [x1, x2]) { rr(g, fx - th * 0.74, y - 30, th * 1.48, 30, 10); fs(g, DK, 7); g.fillStyle = CL; g.fillRect(fx - th * 0.64, y - 25, th * 1.28, 7); }
     });
   }
-  // the big nest home's front, the tube going in at its door (local 1000 x 900, floor at the bottom; its door hole is cut
-  // out where the tube goes in: the door circle is at (500, 900 - DOOR_Y), radius DOOR_R)
+  // the big nest home's front: a wooden playhouse (shingled roof, plank walls, a door frame round the tube's hole, two
+  // curtained windows, a seed plaque, bedding heaped at its foot) (local 1000 x 900, floor at the bottom; its door hole
+  // is cut out where the tube goes in: the door circle is at (500, 900 - DOOR_Y), radius DOOR_R)
   const NEST_W = 15000, DOOR_Y = 360, DOOR_R = 300;
   function nestFront() {
     return bake(1000, 900, (g) => {
-      g.beginPath(); g.moveTo(40, 896); g.lineTo(40, 470); g.arc(500, 470, 460, Math.PI, 0); g.lineTo(960, 896); g.closePath(); fs(g, "#ddd0f7", 6);
-      circ(g, 500, 140, 46); fs(g, CREAM, 5);   // the round window up top
-      g.globalCompositeOperation = "destination-out"; circ(g, 500, 900 - DOOR_Y, DOOR_R * 1.12); g.fill(); g.globalCompositeOperation = "source-over";
-      circ(g, 500, 900 - DOOR_Y, DOOR_R * 1.12); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
-      g.strokeStyle = O; g.lineWidth = 6; g.beginPath(); g.moveTo(30, 896); g.lineTo(970, 896); g.stroke();
-      // a little sign over the door: a seed
-      rr(g, 420, 900 - DOOR_Y - DOOR_R * 1.12 - 96, 160, 72, 14); fs(g, "#fff4e4", 4); g.save(); g.translate(500, 900 - DOOR_Y - DOOR_R * 1.12 - 60); g.rotate(1.2); seedShape(g, 0, 56); g.restore();
+      const dcx = 500, dcy = 900 - DOOR_Y, dr = DOOR_R * 1.12, fr = dr + 40, rn = lrng(23);
+      const WOOD = "#e8c290", WOODL = "#f4d8ae", WOODD = "#cf9f68";
+      // the walls: wide planks, a lit edge under each seam, a shade under the eaves
+      const wall = () => { g.beginPath(); g.moveTo(64, 896); g.lineTo(64, 366); g.lineTo(500, 70); g.lineTo(936, 366); g.lineTo(936, 896); g.closePath(); };
+      wall(); g.fillStyle = WOOD; g.fill();
+      g.save(); wall(); g.clip();
+      for (let py = 140, row = 0; py < 900; py += 62, row++) {
+        g.fillStyle = WOODD; g.fillRect(0, py, 1000, 6); g.fillStyle = WOODL; g.fillRect(0, py + 6, 1000, 7);
+        for (let jx = (row % 2 ? 150 : 330); jx < 1000; jx += 360) g.fillRect(jx, py + 6, 6, 56), g.fillStyle = WOODD, g.fillRect(jx - 6, py + 6, 6, 56), g.fillStyle = WOODL;
+      }
+      g.beginPath(); g.moveTo(0, 420); g.lineTo(500, 100); g.lineTo(1000, 420); g.lineTo(1000, 0); g.lineTo(0, 0); g.closePath(); g.fillStyle = WOODD; g.fill();
+      g.restore(); wall(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      // two windows low on the walls, each with a pink curtain tied back
+      for (const wx of [92, 830]) {
+        const wy = 744, ww = 78, wh = 82;
+        rr(g, wx - 10, wy - 10, ww + 20, wh + 20, 8); fs(g, "#fff4e4", 6);
+        g.fillStyle = "#a9d8ea"; g.fillRect(wx, wy, ww, wh); g.fillStyle = "#c9e8f2"; g.fillRect(wx, wy, ww * 0.45, wh);
+        g.fillStyle = "#fff4e4"; g.fillRect(wx + ww / 2 - 4, wy, 8, wh); g.fillRect(wx, wy + wh / 2 - 4, ww, 8);
+        g.beginPath(); g.moveTo(wx, wy); g.lineTo(wx + ww, wy); g.lineTo(wx + ww, wy + 16); g.quadraticCurveTo(wx + ww * 0.62, wy + 30, wx + ww * 0.6, wy + wh - 4); g.lineTo(wx + ww * 0.4, wy + wh - 4); g.quadraticCurveTo(wx + ww * 0.38, wy + 30, wx, wy + 16); g.closePath(); fs(g, "#ffc4d0", 4.5);
+        g.fillStyle = "#f29ab0"; g.fillRect(wx + ww * 0.42, wy + wh * 0.56, ww * 0.16, 8);
+        g.strokeStyle = O; g.lineWidth = 5; g.strokeRect(wx, wy, ww, wh);
+        rr(g, wx - 16, wy + wh + 8, ww + 32, 13, 5); fs(g, WOODD, 5);
+      }
+      // the door frame round the tube's hole: a cream ring, a darker inner lip, rivets, a keystone
+      circ(g, dcx, dcy, fr); fs(g, "#fff1dc", 8);
+      circ(g, dcx, dcy, dr + 12); g.fillStyle = "#ead7b8"; g.fill();
+      g.fillStyle = "#d9c09a"; for (let k = 0; k < 12; k++) { const a = Math.PI * (k + 0.5) / 6; circ(g, dcx + Math.cos(a) * (dr + 27), dcy + Math.sin(a) * (dr + 27), 5.5); g.fill(); }
+      rr(g, dcx - 28, dcy - fr - 6, 56, 44, 9); fs(g, "#f6e2c2", 6);
+      // the roof: a lilac shingled chevron (the lit left slope lighter), scalloped rows, cream trim
+      const roof = () => { g.beginPath(); g.moveTo(14, 332); g.lineTo(500, 20); g.lineTo(986, 332); g.lineTo(956, 382); g.lineTo(500, 82); g.lineTo(44, 382); g.closePath(); };
+      roof(); g.fillStyle = "#b9a6e6"; g.fill();
+      g.save(); roof(); g.clip();
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(500, 0); g.lineTo(500, 400); g.lineTo(0, 400); g.closePath(); g.fillStyle = "#cbbcf0"; g.fill();
+      g.strokeStyle = "#9c86d6"; g.lineWidth = 5;
+      for (let ry = 60, row = 0; ry < 400; ry += 34, row++) { g.beginPath(); for (let sx = (row % 2 ? 0 : 22); sx < 1000; sx += 44) { g.moveTo(sx + 22, ry); g.arc(sx, ry, 22, 0, Math.PI); } g.stroke(); }
+      g.restore();
+      g.beginPath(); g.moveTo(44, 382); g.lineTo(500, 82); g.lineTo(956, 382); g.strokeStyle = "#fff1dc"; g.lineWidth = 12; g.stroke();
+      roof(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      // the plaque in the gable: a round cream sign with a seed on it, hung on two nails
+      circ(g, 500, 128, 32); fs(g, "#fff4e4", 6); houseSeed(g, 500, 128, 0.7, 2.3, 3.6);
+      // bedding heaped along its foot (cut by the door hole below)
+      g.beginPath(); g.moveTo(24, 900);
+      for (let k = 0; k <= 40; k++) { const t = k / 40, bx = 24 + t * 952, hh = 34 + 16 * Math.sin(t * 19) + 10 * Math.sin(t * 7.3 + 1); g.lineTo(bx, 896 - hh - (k % 2 ? 6 : 0)); }
+      g.lineTo(976, 900); g.closePath(); fs(g, "#fff1dc", 5.5);
+      for (let k = 0; k < 16; k++) {
+        const px = 50 + rn() * 900, py = 872 + rn() * 14, ss = 12 + rn() * 9, col = ["#ffc9d4", "#c8ecd7", "#ddd0f7", "#ffe6a3", "#cfe3ff"][k % 5];
+        g.save(); g.translate(px, py); g.rotate(rn() * 2 - 1); g.beginPath(); g.moveTo(-ss, -ss * 0.36); g.lineTo(ss, -ss * 0.44); g.lineTo(ss * 0.92, ss * 0.36); g.lineTo(-ss * 0.9, ss * 0.42); g.closePath(); g.restore(); fs(g, col, 3);
+      }
+      // the hole the tube goes in by
+      g.globalCompositeOperation = "destination-out"; circ(g, dcx, dcy, dr); g.fill(); g.globalCompositeOperation = "source-over";
+      circ(g, dcx, dcy, dr); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      g.strokeStyle = O; g.lineWidth = 7; g.beginPath(); g.moveTo(24, 896); g.lineTo(976, 896); g.stroke();
     });
   }
-  // the pantry box, its side walls and its back wall (flat, from the front; a hole where the next tube goes through)
+  // the pantry box, its side walls and its back wall (flat, from the front; a hole where the next tube goes through,
+  // cut per frame round the tube, so nothing is drawn low in the middle: cardboard, a taped flap, a torn corner, a label)
   function boxBack() {
     return bake(1200, 820, (g) => {
-      g.beginPath(); g.rect(4, 4, 1192, 812); fs(g, "#e8c08a", 6);
-      g.fillStyle = "rgba(122,78,50,.12)"; g.fillRect(4, 4, 1192, 40);
-      // the printed label: a big sunflower and SEEDS
-      rr(g, 120, 150, 520, 230, 30); fs(g, "#fffaf3", 5);
-      g.save(); g.translate(250, 265); for (let k = 0; k < 12; k++) { g.rotate(Math.PI / 6); ell(g, 0, -62, 19, 36); fs(g, "#ffd23f", 3.4); } circ(g, 0, 0, 40); fs(g, "#8a5a3a", 3.4); g.restore();
-      g.fillStyle = O; g.font = "600 92px Fredoka, Nunito, system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("SEEDS", 470, 270);
-      g.save(); g.translate(880, 250); g.rotate(0.6); seedShape(g, 0, 190); g.restore();
+      const K1 = "#e0b377", KL = "#eecb93", KD = "#c99a5e", FL = "#b8884f";
+      const box = () => rr(g, 6, 6, 1188, 808, 12);
+      box(); g.fillStyle = K1; g.fill();
+      g.save(); box(); g.clip();
+      // the top flap (lighter) folded over, its fold, the corrugated cut edges down both sides
+      g.fillStyle = KL; g.fillRect(0, 0, 1200, 118); g.fillStyle = KD; g.fillRect(0, 118, 1200, 10);
+      for (const ex of [6, 1166]) { g.fillStyle = KD; g.fillRect(ex, 128, 28, 700); g.strokeStyle = FL; g.lineWidth = 5; g.beginPath(); for (let py = 140; py < 820; py += 22) { g.moveTo(ex + 4, py); g.quadraticCurveTo(ex + 14, py - 10, ex + 24, py); } g.stroke(); }
+      // the parcel tape along the flap's seam, a short strip down from it
+      g.fillStyle = "#f2dfae"; g.fillRect(0, 92, 1200, 54); g.fillRect(920, 146, 56, 120);
+      g.fillStyle = "#d9bd85"; g.fillRect(0, 92, 1200, 6); g.fillRect(0, 140, 1200, 6);
+      g.beginPath(); g.moveTo(920, 266); for (let k = 0; k <= 8; k++) g.lineTo(920 + k * 7, 266 + (k % 2 ? 9 : 0)); g.lineTo(976, 146); g.lineTo(920, 146); g.closePath(); g.fillStyle = "#f2dfae"; g.fill();
+      // a torn top corner showing the corrugation inside
+      g.beginPath(); g.moveTo(1040, 0);
+      for (let k = 0; k <= 10; k++) { const t = k / 10; g.lineTo(1040 + t * 160 + (k % 2 ? -10 : 8), t * 230 + (k % 2 ? 12 : -6)); }
+      g.lineTo(1200, 0); g.closePath(); g.fillStyle = "#f3dcb0"; g.fill();
+      g.save(); g.clip(); g.strokeStyle = "#d4aa70"; g.lineWidth = 7; g.beginPath(); for (let fx = 1050; fx < 1220; fx += 24) { g.moveTo(fx, 0); g.lineTo(fx + 60, 260); } g.stroke(); g.restore();
+      g.beginPath(); g.moveTo(1040, 0); for (let k = 0; k <= 10; k++) { const t = k / 10; g.lineTo(1040 + t * 160 + (k % 2 ? -10 : 8), t * 230 + (k % 2 ? 12 : -6)); } g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      g.restore();
+      box(); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
+      // the printed label: a sunflower (props.js's) with its stem and leaves, and SEEDS
+      rr(g, 110, 196, 560, 246, 30); fs(g, "#fff4e4", 7);
+      g.strokeStyle = O; g.lineWidth = 16; g.beginPath(); g.moveTo(232, 330); g.lineTo(232, 426); g.stroke(); g.strokeStyle = "#6e9a52"; g.lineWidth = 8; g.stroke();
+      for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(232, 400 - sd * 8); g.bezierCurveTo(232 + sd * 24, 380 - sd * 8, 232 + sd * 52, 386 - sd * 8, 232 + sd * 58, 396 - sd * 8); g.bezierCurveTo(232 + sd * 40, 410 - sd * 8, 232 + sd * 18, 412 - sd * 8, 232, 400 - sd * 8); fs(g, "#7fae5e", 4.5); }
+      sunHead(g, 232, 300, 12.5, 4);
+      g.fillStyle = O; g.font = "600 104px Fredoka, Nunito, system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("SEEDS", 488, 322);
+      g.fillStyle = "#e8b33a"; for (const dx of [-60, 0, 60]) { circ(g, 488 + dx, 392, 9); g.fill(); }
+      // a big printed seed, and a few real ones spilled at its foot
+      houseSeed(g, 870, 330, 0.6, 9.5, 9);
+      for (const [sx, sy, a, k] of [[150, 756, 1.4, 2.6], [206, 764, -0.5, 2.4], [252, 760, 2.2, 2.2], [966, 760, 0.9, 2.5], [1030, 754, 2.1, 2.6]]) houseSeed(g, sx, sy, a, k, 4);
     }, 1.5);
   }
   function boxSide(sd) {   // a side wall, seen at a slant (drawn as a flat panel per frame: just its colours here)
