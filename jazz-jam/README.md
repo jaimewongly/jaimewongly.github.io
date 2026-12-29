@@ -10,12 +10,12 @@ finger down and it rings out). There is no fail: a missed note still plays, more
   strings (E, A, D, G; each with its colour: green, blue, pink, yellow), a ring per string at the pluck line, and his
   paw, which moves to the string he plays. The stage's players sway with the beat; the lead's spotlight warms up while
   their line plays.
-- **The groove** (levels 0 to 4, four lamps in the HUD; good timing fills the next lamp, a full lamp is a level, about
+- **The groove** (levels 0 to 4, four lamps in the HUD; every hit fills the next lamp (all hits equal), a full lamp is a level, about
   six or seven seconds of good playing each; a miss drains the lamp and an empty lamp drops ONE level, at most one
   every 1.5 s). The stage: 0 dim and still; 1 the lights come up and the band sways; 2 the spotlights swing, the band
   bounces on the beat and the audience pops up at the front; 3 coloured beams, Pepper's cymbal shines, the audience
   claps, the strings take their colours, halo rings, bulbs down the sides of the bass; 4 everything full, the horns
-  lift, the marquee bulbs chase. Each level-up: a "Groove N!" plate, a soft dark cymbal swell (the only crash), a
+  lift, the marquee bulbs chase. Each level-up (no plate or words: the stage says it): a soft dark cymbal swell (the only crash), a
   medium haptic (heavy at 4). The music gets richer, not fizzier: the piano, horns and drums play out more, the band's
   lowpass opens (2.6 kHz at 0 to 7.8 kHz at 4, never higher), a low shelf warms the bass (0 to +3.6 dB) and the room
   reverb opens, and layers join on the beat (songs.js grooveLayers; each event's g is the level it needs): 2 a soft
@@ -49,12 +49,13 @@ finger down and it rings out). There is no fail: a missed note still plays, more
   a fast song the two and four every other bar; a waltz plays one and three) plus eighth pairs at swing phrase ends,
   and any string counts; the notes in between play by themselves. About 32 to 134 notes a minute on Easy and 39 to
   200 on Hard (ballads gentlest, Last Call busiest).
-- **Scoring:** perfect, nice or good by timing on each note's first tap (windows: Easy 80/150/230 ms, Hard
-  60/115/190 ms either side, and a 120 ms grace before a note is called missed). A hold scores on its tap only:
-  letting go early never costs anything (it just fades the note), lifting off in the last 0.2 to 0.45 s counts as
-  held, and holding through gives a small groove boost. A miss shows at once: the bead greys and drops off the string,
-  the ring wobbles, a soft low thunk and a light haptic. One to three stars per song (72% and 92%). A Perfect take (no
-  notes missed) puts a gold record on the song's sleeve. The card says "Timing N%. Missed N notes." in plain words. Best stars and Perfect takes are kept per song and per difficulty.
+- **Scoring:** stars are for notes hit, not timing (Jaime, 2026-12-28): any tap within the window counts (Easy 230 ms,
+  Hard 190 ms either side, and a 120 ms grace before a note is called missed), with no timing grade and no pop words.
+  A hold counts on its tap only: letting go early never costs anything (it just fades the note), lifting off in the
+  last 0.2 to 0.45 s counts as held (the tail still runs into the ring), and holding through gives a small groove
+  boost. A hold completes, with its sound, exactly as its tail's end reaches the ring. A miss shows at once: the bead greys and drops off the string,
+  the ring wobbles, a soft low thunk and a light haptic. One to three stars per song (85% and 97% of notes hit). A Perfect
+  take (every note hit, always three stars) puts a gold record on the song's sleeve. The card says "N of M notes hit." (or "All M notes hit."), and a line under it says if the taps ran early or late. Best stars and Perfect takes are kept per song and per difficulty.
 - **The curtain call** after every song (about 11 to 17 s, tap to skip after 1.2 s; it goes on to the card by itself 0.8 s after the last chord): Pepper, Leelee, Luigi, Snowball
   and Lion each take a one-bar spotlight, then a big last chord with everyone; Last Call and Heavy Velvet go round twice. It is a show to watch: a "Curtain call!" plate, no notes fall and
   the lane rests dimmed; the song before it ends a short ring (one bar, at least 2.4 s) into its last chord. Then

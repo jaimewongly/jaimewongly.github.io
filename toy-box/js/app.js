@@ -245,7 +245,10 @@
       showTimers.push(setTimeout(() => { if (done) { heroOut(); sparks(); } }, 450));
       blocks.forEach((b, k) => { if (k) { const e = el(k); e.style.setProperty("--d", (0.25 + Math.random() * 0.25).toFixed(2) + "s"); e.classList.add("hop"); } });
       showTimers.push(setTimeout(() => { confetti(); SND.buzz("medium"); SND.burst(); }, 750));   // the leaves and flowers burst out of the gap
-      // a tap or a key press anywhere skips straight to the card
+      // after the house's 1.2 s grace (the last move never skips the show), a tap or Enter, Space or Escape skips
+      // straight to the card, and a "Tap to skip" chip says so
+      showT0 = performance.now();
+      showTimers.push(setTimeout(() => { if (done) { skipChip = document.createElement("div"); skipChip.className = "skip-chip"; skipChip.textContent = "Tap to skip"; document.body.appendChild(skipChip); } }, GRACE));
       window.addEventListener("pointerdown", skipShow, true); window.addEventListener("keydown", skipShow, true);
     }
     $("win-art").innerHTML = A.winArt();
@@ -261,10 +264,15 @@
   function endShow() {
     showTimers.forEach(clearTimeout); showTimers = [];
     window.removeEventListener("pointerdown", skipShow, true); window.removeEventListener("keydown", skipShow, true);
+    if (skipChip) { skipChip.remove(); skipChip = null; }
   }
   function showCard() { endShow(); SND.win(0.05); $("win").hidden = false; }
+  const GRACE = 1200;
+  let showT0 = 0, skipChip = null;
   function skipShow(e) {
     if (!done) { endShow(); return; }
+    if (e.type === "keydown" && !["Enter", " ", "Escape"].includes(e.key)) return;
+    if (performance.now() - showT0 < GRACE) return;
     e.preventDefault(); e.stopPropagation();
     heroOut(); fxStop();
     showCard();

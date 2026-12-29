@@ -9,6 +9,7 @@
     "snug-lunch/js/game.js": "The whole cast comes from the closet's own list when the game runs (checked 2026-12-24: all 20 show); this file only names stand-ins and face frames.",
     "cookie-box/js/friends.js": "The whole cast comes from the closet's own list when the game runs (checked 2026-12-24: all 20 show); this file only names stand-ins and face frames.",
     "sweet-sleuth/js/game.js": "The whole cast comes from the closet's own list when the game runs (checked 2026-12-24: all 20 show); this file only names stand-ins and face frames.",
+    "sweet-sleuth/js/visitors.js": "Names friends only in comments; the customers are the closet's whole cast, read when the game runs (sweet-sleuth/js/game.js castIn).",
     "stuffy-sort/js/engine.js": "No Rosie plushie: she is a teapot, not a stuffy (Jaime's choice).",
     "stuffy-sort/js/packs.js": "No Rosie plushie: she is a teapot, not a stuffy (Jaime's choice).",
     "stuffy-sort/js/plushies.js": "No Rosie plushie: she is a teapot, not a stuffy (Jaime's choice).",

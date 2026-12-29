@@ -66,14 +66,13 @@ body[data-view="menu"] .stage { --sh: clamp(150px, 24dvh, 260px); }
 .jg-bulbs i { width: 11px; height: 11px; border-radius: 50%; background: #5b3b30; border: 2px solid var(--O); transition: background .25s; }
 .jg-bulbs i.on { background: var(--honey); }
 .jg-bulbs i.on.hot { background: #ff9fb2; }
-/* the level-up: a plate pops in over the stage with a little swing, then goes */
-.jg-up { position: absolute; left: 50%; top: 21%; z-index: 3; pointer-events: none; padding: 5px 18px 6px; border: 3px solid var(--O); border-radius: 18px; background: var(--honey); box-shadow: 0 4px 0 var(--O); transform: translate(-50%, -50%); white-space: nowrap; }
+/* the curtain call's plate: it pops in over the stage with a little swing, then goes */
+.jg-up { position: absolute; left: 50%; top: 21%; z-index: 3; pointer-events: none; padding: 5px 18px 6px; border: 3px solid var(--O); border-radius: 18px; background: #ff9fb2; box-shadow: 0 4px 0 var(--O); transform: translate(-50%, -50%); white-space: nowrap; }
 .jg-up[hidden] { display: none; }
 /* the curtain call: the lane rests while the band takes its bows */
 #neck { transition: opacity .45s ease; }
 #neck.rest { opacity: .38; }
 .jg-up b { font-size: 24px; font-weight: 600; color: var(--navy); letter-spacing: .3px; }
-.jg-up.top { background: #ff9fb2; }
 .jg-up.go { animation: jg-up 1.5s cubic-bezier(.3, 1.5, .5, 1) both; }
 @keyframes jg-up { 0% { transform: translate(-50%, -50%) scale(.3) rotate(-10deg); opacity: 0; } 14% { transform: translate(-50%, -50%) scale(1.08) rotate(3deg); opacity: 1; }
   24% { transform: translate(-50%, -50%) scale(1) rotate(-1.5deg); } 34%, 78% { transform: translate(-50%, -50%) scale(1) rotate(0); opacity: 1; } 100% { transform: translate(-50%, -64%) scale(.96); opacity: 0; } }

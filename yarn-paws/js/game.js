@@ -550,8 +550,29 @@
       later((YarnWin.T_WRAP + 0.45) * 1000, () => sound(() => SND.balls()));   // the little balls that bounce out land (0.45 s after the pop) and hop once more
     });
     order.forEach((c, k) => later(150 + k * step, () => board.hearts(p.kit[c], 2)));
-    later(cardAt, card);
+    later(cardAt, () => { endSkip(); card(); });
+    // the house win skip: taps and keys do nothing for the first 1.2 s, then a "Tap to skip" chip shows and a tap
+    // (or Enter, Space, Escape) jumps to the finished picture, Luigi already a yarn burrito, and the card
+    const GRACE = 1200, t0 = performance.now();
+    const onTap = (e) => {
+      if (e.type === 'keydown' && !['Enter', ' ', 'Escape'].includes(e.key)) return;
+      if (e.type === 'pointerdown' && e.target.closest && e.target.closest('button')) return;   // New, Settings...: they act at once
+      if (performance.now() - t0 < GRACE) return;
+      e.preventDefault(); e.stopPropagation();
+      if (e.type === 'pointerdown') {   // swallow the click that follows this tap, so it can't land on the card
+        const eat = (c) => { c.preventDefault(); c.stopPropagation(); };
+        addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => removeEventListener('click', eat, true), 700);
+      }
+      endSkip(); winTimers.forEach(clearTimeout); winTimers = [];
+      SND.stopWin(); if (board) { board.cheer = null; board.draw(); }
+      YarnWin.start({ calm: true });   // the burrito, settled
+      card();
+    };
+    later(GRACE, () => { const c = document.createElement('div'); c.className = 'skip-chip'; c.textContent = 'Tap to skip'; c.id = 'skipChip'; document.body.appendChild(c); });
+    addEventListener('pointerdown', onTap, true); addEventListener('keydown', onTap, true);
+    endSkip = () => { removeEventListener('pointerdown', onTap, true); removeEventListener('keydown', onTap, true); const c = $('skipChip'); if (c) c.remove(); endSkip = () => {}; };
   }
+  let endSkip = () => {};
   function showWin(ms, isBest, prevBest) {
     // How to play or Settings opened during the cheer: the card waits for it to close
     if (!$('how').hidden || !$('settings').hidden) { later(300, () => showWin(ms, isBest, prevBest)); return; }
@@ -567,7 +588,7 @@
     SND.buzz('success');   // the end of the win: the card settles
     $('winNext').focus();
   }
-  function closeWin() { winTimers.forEach(clearTimeout); winTimers = []; YarnWin.stop(); $('win').hidden = true; if (board) board.cheer = null; }
+  function closeWin() { endSkip(); winTimers.forEach(clearTimeout); winTimers = []; YarnWin.stop(); $('win').hidden = true; if (board) board.cheer = null; }
   $('winAdmire').addEventListener('click', closeWin);
   $('winNext').addEventListener('click', () => {
     closeWin();
@@ -596,7 +617,7 @@
   if (!S.settings.seenHow) openHow();
   // for testing on a local server only
   if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__ypWin = win;
-  window.yarnPaws = { get p() { return p; }, get board() { return board; }, get game() { return game; }, start, S };
+  window.yarnPaws = { get p() { return p; }, get board() { return board; }, get game() { return game; }, start, S, demoWin: () => { if (!p || !game || game.solved) return 0; win(); return 1; } };   // demoWin: the smoke robot's forced win
 })();
 // the house soft tap for buttons that make no sound of their own (house-kit.js)
 if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tap());

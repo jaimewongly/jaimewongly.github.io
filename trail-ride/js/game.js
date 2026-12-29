@@ -663,13 +663,13 @@
   // ---------------------------------------------------------------- sheets, toast, settings
   function openSheet(id) { $(id).hidden = false; const b = $(id).querySelector(".btn-main"); if (b) b.focus({ preventScroll: true }); }
   function closeSheet(el) { el.hidden = true; }
-  function openHelp() { drawDemo(); openSheet("helpBack"); }
+  function openHelp() { drawDemo(); openSheet("helpBack"); $("helpBack").scrollTop = 0; $("helpBack").querySelector(".sheet").scrollTop = 0; }   // opens at the top
   function drawDemo() {
     const r1 = TrailArt.word("cold", 195, 70, {}), r2 = TrailArt.word("cord", 195, 22, { changed: 2 });
     $("demo").innerHTML = `<svg viewBox="60 0 270 96">${r2}${r1}<path d="M300 66 C312 56 312 36 300 26" fill="none" stroke="#7a4e32" stroke-width="2.6" stroke-linecap="round"/><path d="M294 30 L301 24 L303 33" fill="none" stroke="#7a4e32" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   }
   $("helpBtn").addEventListener("click", openHelp);
-  ["helpX", "helpOk"].forEach((id) => $(id).addEventListener("click", () => closeSheet($("helpBack"))));
+  $("helpBack").addEventListener("click", () => closeSheet($("helpBack")));   // a tap anywhere closes How to play, the card or around it (the house way)
   $("setBtn").addEventListener("click", () => { drawSettings(); openSheet("setBack"); });
   ["setX", "setOk"].forEach((id) => $(id).addEventListener("click", () => closeSheet($("setBack"))));
   document.querySelectorAll(".sheet-back").forEach((b) => b.addEventListener("click", (e) => { if (e.target === b) closeSheet(b); }));

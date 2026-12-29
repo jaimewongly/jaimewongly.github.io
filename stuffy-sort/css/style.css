@@ -4,6 +4,8 @@
   --wall: #f7ebdc; --wall2: #f3e3cf; --pink: #ffe4ea; --pink-ring: #ffc4d2; --mint: #e6f6dc; --mint-ring: #bfe6a8;
 }
 html, body { margin: 0; height: 100%; touch-action: manipulation; }
+html { overflow-x: hidden; overscroll-behavior: none; }
+body { overflow-x: clip; }
 body {
   background: repeating-linear-gradient(90deg, var(--wall) 0 22px, var(--wall2) 22px 44px);
   color: var(--ink); font-family: Fredoka, "Trebuchet MS", system-ui, sans-serif;
@@ -243,3 +245,7 @@ body.bg-felt #msg, body.bg-blocks #msg, body.bg-stitched #msg { color: #fff3d6; 
 /* the bookcase can never slide up inside its own frame (2026-12-24): on small phones, tapping a plushie made the
    browser scroll the hidden part of the frame, cutting the top shelf off; a clipped frame has nothing to scroll */
 #wrap { overflow: clip; }
+/* the win's "Tap to skip" chip (shown after the 1.2 s grace) */
+.skip-chip { position: fixed; z-index: 60; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); pointer-events: none;
+  font-size: 14px; font-weight: 500; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 2px 12px; opacity: .92; }
+.skip-chip[hidden] { display: none; }

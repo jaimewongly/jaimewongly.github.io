@@ -308,7 +308,7 @@
     const el = document.createElement("span");
     el.className = "fly" + (length >= 6 ? " fly-big" : "");
     el.textContent = "+" + pts;
-    if (combo >= 1) { const s = document.createElement("small"); s.textContent = `${combo + 1} in a row`; el.appendChild(s); }
+    // (no "N in a row" label: the house has no streak counters; a combo still climbs in pitch)
     el.style.fontSize = (1.5 + Math.min(Math.max(length - 4, 0), 4) * 0.35) + "rem";
     ui.board.appendChild(el);
     const b = ui.board.getBoundingClientRect(), s = ui.score.getBoundingClientRect();
@@ -414,19 +414,26 @@
     currentWord.textContent = "";
     return new Promise((resolve) => {
       let done = false;
-      const finish = () => {
+      // the house win skip: taps and keys do nothing for the first 1.2 s, then a "Tap to skip" chip shows
+      const GRACE = 1200;
+      const chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip"; chip.hidden = true; document.body.appendChild(chip);
+      const finish = (e) => {
         if (done) return;
+        if (e && e.type === "keydown" && !["Enter", " ", "Escape"].includes(e.key)) return;
+        if (e && e.type === "keydown") e.preventDefault();
         done = true;
+        clearTimeout(graceT); chip.remove();
         document.removeEventListener("click", finish, true);
         document.removeEventListener("keydown", finish, true);
         ui.game.classList.remove("reveal");
         resolve();
       };
-      // a tap or key skips ahead to the card
-      setTimeout(() => {
+      // after the grace, a tap or key skips ahead to the card
+      const graceT = setTimeout(() => {
+        chip.hidden = false;
         document.addEventListener("click", finish, true);
         document.addEventListener("keydown", finish, true);
-      }, 250);
+      }, GRACE);
       // the word spells itself out in the same 1.2 s however long it is (a short word no slower than 300 ms a letter)
       const step = Math.min(300, 1200 / Math.max(1, path.length - 1));
       trace(ui.board, path, step, (n) => {
@@ -435,7 +442,7 @@
       }).then((whole) => {
         if (!whole) return;
         Sound.twinkle();
-        setTimeout(finish, 1700);
+        setTimeout(() => finish(), 1700);
       });
     });
   }
