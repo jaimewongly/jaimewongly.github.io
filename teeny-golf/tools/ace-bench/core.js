@@ -172,6 +172,8 @@
     }
     return { x: b.x, y: b.y, t };
   }
+  // a player reads the tip: stepping on a footprint that opens the way counts as getting closer
+  const pressed = (h) => (h.buttons || []).filter((q) => q.down).length;
   function parBot(job) {
     const T0 = Date.now(), o = job.opts || {}, h = getHole(job.wid, job.hi, job.patch), dist = field(h), P = timing(h);
     const trials = o.trials || 10, r = rng(777 + job.hi * 31), gauss = () => { const u = r() || 1e-9, v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * v); };
@@ -183,14 +185,14 @@
         n++;
         const kept = PHY.keep(h), cand = [];
         for (let deg = 0; deg < 360; deg += o.da || 4) for (let p = 0.08; p <= PH.PMAX + 1e-6; p += o.dp || 0.07) {
-          const q = putt(h, x, y, deg, p, t); PHY.restore(h, kept);
-          cand.push([q.sink ? -50 : q.out ? dist(x, y) + 60 : dist(q.x, q.y), deg, p]);
+          const q = putt(h, x, y, deg, p, t), pr = pressed(h); PHY.restore(h, kept);
+          cand.push([(q.sink ? -50 : q.out ? dist(x, y) + 60 : dist(q.x, q.y)) - 150 * (pr - pressed(h)), deg, p]);
         }
         cand.sort((a, b) => a[0] - b[0]);
         let best = null;
         for (const [, deg, p] of cand.slice(0, 6)) {   // the steadiest of the best few, under a little noise
           let sum = 0;
-          for (let i = 0; i < 6; i++) { const z = NOISE[(i * 7 + n) % 400]; const q = putt(h, x, y, deg + z[0] * 1.5, p * (1 + z[1] * 0.04), t + (P ? z[2] * 0.1 : 0)); PHY.restore(h, kept); sum += q.sink ? -50 : q.out ? dist(x, y) + 60 : dist(q.x, q.y); }
+          for (let i = 0; i < 6; i++) { const z = NOISE[(i * 7 + n) % 400]; const q = putt(h, x, y, deg + z[0] * 1.5, p * (1 + z[1] * 0.04), t + (P ? z[2] * 0.1 : 0)); const pr = pressed(h); PHY.restore(h, kept); sum += (q.sink ? -50 : q.out ? dist(x, y) + 60 : dist(q.x, q.y)) - 150 * (pr - pressed(h)); }
           if (!best || sum < best[0]) best = [sum, deg, p];
         }
         const q = putt(h, x, y, best[1] + gauss() * 1.5, best[2] * (1 + gauss() * 0.04), t + (P ? gauss() * 0.1 : 0));

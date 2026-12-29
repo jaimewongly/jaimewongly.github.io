@@ -24,8 +24,8 @@
   ];
   // the first ten spots match the map art; past ten, provisional spots carry on the zigzag until the 18-spot map lands
   const MAP_POS = [[92, 96], [214, 150], [116, 232], [250, 290], [104, 356], [236, 428], [96, 494], [226, 560], [130, 632], [240, 706],
-    [112, 776], [246, 846], [104, 918], [236, 990], [110, 1062], [244, 1132], [108, 1204], [226, 1276], [112, 1348]];   // the 19-spot map art
-  const MAP_H = 1432;   // img/ui/world-map.svg is 360 x 1432
+    [112, 776], [246, 846], [104, 918], [236, 990], [110, 1062], [244, 1132], [108, 1204], [226, 1276], [112, 1348], [236, 1420]];   // the 20-spot map art
+  const MAP_H = 1504;   // img/ui/world-map.svg is 360 x 1504
   const O = '#7a4e32';
 
   // ---------- saves (a damaged save never stops the game loading) ----------
@@ -276,7 +276,7 @@
   // (The arcade's games.js ARCADE_UPDATED has the newest wave's list, for the tile's "New worlds!" ribbon.)
   const NEW_WAVES = [
     { ids: ['bakery', 'dimsum', 'toys', 'sky', 'ski', 'sea', 'garden', 'market', 'music'], flag: 'knew18', until: new Date(2027, 0, 31, 23, 59) },
-    { ids: ['west'], flag: 'knew20', until: new Date(2027, 1, 28, 23, 59) },
+    { ids: ['west', 'fossil'], flag: 'knew20', until: new Date(2027, 1, 28, 23, 59) },
   ];
   const went = (id) => { const w = SAVE.worlds[id]; return (Array.isArray(SAVE.recent) && SAVE.recent.includes(id)) || !!(w && typeof w === 'object' && (w.best || w.at > 0 || w.cur || (Array.isArray(w.scores) && w.scores.some((x) => x)))); };
   for (const wv of NEW_WAVES) {   // checked once, before this visit adds anything

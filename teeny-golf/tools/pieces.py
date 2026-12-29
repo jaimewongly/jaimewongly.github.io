@@ -3,7 +3,7 @@ The caddie's poses become cad-flag / cad-cheer / cad-roll (and cad-stand: standi
 import json, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 m = json.load(open(os.path.join(ROOT, "img", "manifest.json"), encoding="utf-8"))
-G = {"train": "train", "chocolate": "choc", "treetop": "tree", "carousel": "fair", "space": "space", "harbour": "harbour", "castle": "castle", "tea": "tea", "bakery": "bakery", "dimsum": "dimsum", "toys": "toys", "sky": "sky", "ski": "ski", "sea": "sea", "garden": "garden", "market": "market", "music": "music", "west": "west"}
+G = {"train": "train", "chocolate": "choc", "treetop": "tree", "carousel": "fair", "space": "space", "harbour": "harbour", "castle": "castle", "tea": "tea", "bakery": "bakery", "dimsum": "dimsum", "toys": "toys", "sky": "sky", "ski": "ski", "sea": "sea", "garden": "garden", "market": "market", "music": "music", "west": "west", "fossil": "fossil"}
 out = {}
 for p in m["items"]:
     g = p.get("group")
