@@ -80,6 +80,7 @@
     { id: "funk", name: "Funk & Disco", file: "funk-disco", c: ["#ffad5c", "#c7a6f0"], look: "jazz" },
     { id: "lofi", name: "Lo-Fi", file: "lofi", c: ["#7fd3c8", "#c7a6f0"], look: "jazz" },
     { id: "chiptune", name: "Chiptune", file: "chiptune", c: ["#2e3a8a", "#8fdc9a"], look: "jazz" },
+    { id: "adventure", name: "Adventure", file: "adventure", c: ["#3a8f86", "#ffd45e"], look: "jazz" },
   ];
   const SONGS = [];
   const genreAt = (id) => GENRES.findIndex((g) => g.id === id);
@@ -926,7 +927,7 @@
   function writer(name, fn) { if (WRITERS[name]) console.warn("Jazz Jam: a bar writer named " + name + " already"); else WRITERS[name] = fn; }
   // a written-out song: its bars from the sections, then the same chart rules as build
   function composed(song) {
-    const bpb = 4, beat = 60 / song.bpm, COUNT = bpb, write = WRITERS[song.compose] || emoBar;
+    const bpb = song.bpb || 4, beat = 60 / song.bpm, COUNT = bpb, write = WRITERS[song.compose] || emoBar;   // (bpb: a written-out waltz in 3)
     const bars = [];
     song.sections.forEach(([chs, style, part, o], si) => chs.forEach((s, i) => bars.push({ ch: barChords(s, bpb), style, part: part || null, si, i, o })));
     bars.push({ ch: Array(bpb).fill(chord(song.end)), style: "end", part: null, si: song.sections.length, i: 0 });

@@ -786,7 +786,7 @@
       }
       // the lead's spotlight, the groove's warm lights, the progress
       let sec = null; for (const s of play.sections) { if (s.t * play.plan.beat <= now) sec = s; else break; }
-      soloLight(sec && sec.lead ? (sec.lead === "sax" ? "luigi" : "snowpig") : null);
+      soloLight(sec && sec.lead ? (sec.lead === "sax" ? "luigi" : sec.lead === "piano" ? "leelee" : "snowpig") : null);   // (a "piano" lead: the trio)
       grooveLevel(play.gl); stageFrame(now, play.plan.beat, play.gl, true);
       $("progFill").style.width = Math.max(0, Math.min(100, (now / play.plan.total) * 100)).toFixed(1) + "%";
       // (and never before the last hold has played out)
