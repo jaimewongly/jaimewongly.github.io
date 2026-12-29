@@ -34,6 +34,48 @@ window.MOUNTAIN = (() => {
   const rgb = (c) => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
   const mix = (a, b, p) => [lerp(a[0], b[0], p), lerp(a[1], b[1], p), lerp(a[2], b[2], p)];
 
+  // ---------- (prop audit 2026-12-28) little shapes the redrawn props share (bake time only) ----------
+  const MOSS = "#7cbf6a", MOSSL = "#a2d68a", MOSSD = "#5f9f58", PINEM = "#66bb80", IRON = "#5e5a6a", IRONL = "#7d7a8c";
+  // a lobed moss pad sitting on a shelf: a flat base from x0 to x1 at y, round lobes up to h tall, two drips over the lip,
+  // a lighter run of lobes on its upper left
+  function mossPad(g, x0, x1, y, h, lw) {
+    const n = Math.max(2, Math.round((x1 - x0) / 20));
+    const top = (a0, a1, yy, hh) => { g.moveTo(a0, yy); for (let i = 0; i < n; i++) { const a = lerp(a0, a1, i / n), b = lerp(a0, a1, (i + 1) / n), q = hh * (0.8 + 0.2 * Math.sin(i * 2.3 + a0 * 0.1)); g.quadraticCurveTo((a + b) / 2, yy - q * 1.7, b, yy - (i === n - 1 ? 0 : q * 0.3)); } };
+    g.beginPath(); top(x0, x1, y, h); g.lineTo(x1 - 2, y + 6);
+    for (const [dx, dl] of [[lerp(x0, x1, 0.72), h * 0.9], [lerp(x0, x1, 0.3), h * 0.6]]) { g.lineTo(dx + 7, y + 6); g.quadraticCurveTo(dx, y + 6 + dl * 2, dx - 7, y + 6); }
+    g.lineTo(x0 + 2, y + 6); g.closePath(); fs(g, MOSS, lw);
+    g.beginPath(); top(x0 + 6, lerp(x0, x1, 0.62), y - 4, h * 0.55); g.closePath(); g.fillStyle = MOSSL; g.fill();
+  }
+  // a little sword fern (after props.js sword-fern): five saw-edged fronds fanning up from (x, y), the back ones darker
+  function fern(g, x, y, s, lw) {
+    for (const [a, l, col] of [[-1.1, 44, MOSSD], [1.05, 42, MOSSD], [-0.52, 58, "#6aae5e"], [0.48, 56, "#6aae5e"], [0.02, 66, MOSS]]) {
+      const L = l * s, sn = Math.sin(a), cs = Math.cos(a), pt = (t, w) => [x + sn * t + cs * w, y - cs * t + sn * w], N = 6;
+      g.beginPath(); g.moveTo(x, y);
+      for (let i = 0; i < N; i++) { const w0 = 9 * s * (1 - i / N * 0.75), p = pt(L * (i + 0.6) / N, -w0), q = pt(L * (i + 1) / N, -w0 * 0.3); g.lineTo(p[0], p[1]); g.lineTo(q[0], q[1]); }
+      const tip = pt(L * 1.06, 0); g.lineTo(tip[0], tip[1]);
+      for (let i = N - 1; i >= 0; i--) { const w0 = 9 * s * (1 - i / N * 0.75), q = pt(L * (i + 1) / N, w0 * 0.3), p = pt(L * (i + 0.6) / N, w0); g.lineTo(q[0], q[1]); g.lineTo(p[0], p[1]); }
+      g.closePath(); fs(g, col, lw);
+      const m = pt(L * 0.9, 0); g.beginPath(); g.moveTo(x, y); g.lineTo(m[0], m[1]); g.strokeStyle = "#4f8a4e"; g.lineWidth = Math.max(2.5, 2.6 * s); g.stroke();
+    }
+  }
+  // a two-tone pine standing at (x, by), h tall: three tiers, each lit on its left half, a stub of trunk
+  function pineAt(g, x, by, h, lw) {
+    const w = h * 0.36;
+    rr(g, x - w * 0.13, by - h * 0.16, w * 0.26, h * 0.16, 2); fs(g, LOGD, lw);
+    for (let t = 0; t < 3; t++) {
+      const ty = by - h * 0.12 - t * h * 0.27, tw = w * (1 - t * 0.22), th = h * 0.44;
+      const tier = () => { g.beginPath(); g.moveTo(x, ty - th); g.lineTo(x - tw, ty); g.quadraticCurveTo(x, ty + h * 0.06, x + tw, ty); g.closePath(); };
+      tier(); g.fillStyle = PINED; g.fill(); g.save(); tier(); g.clip();
+      g.beginPath(); g.moveTo(x, ty - th - 2); g.lineTo(x + tw * 0.12, ty + h * 0.08); g.lineTo(x - tw - 4, ty + h * 0.08); g.lineTo(x - tw - 4, ty - th - 2); g.closePath(); g.fillStyle = PINE; g.fill();
+      g.restore(); tier(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+    }
+  }
+  // grass blades: pointed blades from the base line y (each [x, height, lean]); outlined round the clump, not each blade
+  function blades(g, y, list, col, lw) {
+    g.beginPath(); for (const [x, h, lean] of list) { g.moveTo(x - 6, y); g.quadraticCurveTo(x - 4 + lean * 0.3, y - h * 0.6, x + lean, y - h); g.quadraticCurveTo(x + 3 + lean * 0.5, y - h * 0.5, x + 6, y); g.closePath(); }
+    g.strokeStyle = O; g.lineWidth = lw * 2; g.stroke(); g.fillStyle = col; g.fill();
+  }
+
   // ---------- the forest ----------
   function pine(v) {   // 0: tall, 1: wide, 2: snowy-tipped; tiers of round-edged boughs on a little trunk
     return bake(260, 560, (g) => {
@@ -44,149 +86,197 @@ window.MOUNTAIN = (() => {
         const y0 = top + (bot - top) * k / tiers, y1 = top + (bot - top) * (k + 1.25) / tiers, hw = wMax * (0.42 + 0.58 * (k + 1) / tiers);
         g.beginPath(); g.moveTo(130, y0 - 10); g.quadraticCurveTo(130 - hw * 0.4, y0 + (y1 - y0) * 0.5, 130 - hw, y1);
         g.quadraticCurveTo(130, y1 + 22, 130 + hw, y1); g.quadraticCurveTo(130 + hw * 0.4, y0 + (y1 - y0) * 0.5, 130, y0 - 10); g.closePath();
-        fs(g, k % 2 ? PINED : PINE, 6);
-        g.beginPath(); g.moveTo(130 - hw * 0.15, y0 + 12); g.quadraticCurveTo(130 - hw * 0.5, y0 + (y1 - y0) * 0.6, 130 - hw * 0.72, y1 - 6); g.strokeStyle = PINEL; g.lineWidth = 5; g.stroke();
-        if (v === 2) { g.beginPath(); g.moveTo(130 - hw * 0.8, y1 - 2); g.quadraticCurveTo(130, y1 + 10, 130 + hw * 0.8, y1 - 2); g.quadraticCurveTo(130, y1 - 14, 130 - hw * 0.8, y1 - 2); g.closePath(); fs(g, SNOW, 3); }
+        const tier = () => { g.beginPath(); g.moveTo(130, y0 - 10); g.quadraticCurveTo(130 - hw * 0.4, y0 + (y1 - y0) * 0.5, 130 - hw, y1);
+          g.quadraticCurveTo(130, y1 + 22, 130 + hw, y1); g.quadraticCurveTo(130 + hw * 0.4, y0 + (y1 - y0) * 0.5, 130, y0 - 10); g.closePath(); };
+        g.fillStyle = k % 2 ? PINED : PINE; g.fill();
+        g.save(); tier(); g.clip();   // (prop audit) the lit left half of each tier, a flat lighter tone
+        g.beginPath(); g.moveTo(130, y0 - 14); g.lineTo(130 + hw * 0.12, y1 + 26); g.lineTo(0, y1 + 26); g.lineTo(0, y0 - 14); g.closePath(); g.fillStyle = k % 2 ? PINE : PINEM; g.fill();
+        g.restore(); tier(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+        if (v !== 1) { const sw = v === 2 ? 0.8 : 0.62; g.beginPath(); g.moveTo(130 - hw * sw, y1 - 2); g.quadraticCurveTo(130, y1 + 10, 130 + hw * sw, y1 - 2); g.quadraticCurveTo(130, y1 - 14, 130 - hw * sw, y1 - 2); g.closePath(); fs(g, SNOW, 3.5); }
       }
       if (v === 2) { g.beginPath(); g.moveTo(130, 8); g.lineTo(112, 52); g.quadraticCurveTo(130, 60, 148, 52); g.closePath(); fs(g, SNOW, 4); }
+      if (v !== 2) {   // a pinecone lying at the foot
+        ell(g, 166, 545, 13, 8, -0.15); fs(g, "#a96a3e", 3.5);
+        g.strokeStyle = "#86522f"; g.lineWidth = 3; for (const dx of [-5, 3]) { g.beginPath(); g.moveTo(166 + dx, 539); g.quadraticCurveTo(170 + dx, 545, 166 + dx, 551); g.stroke(); }
+        ell(g, 152, 548, 5, 3.5); fs(g, "#86522f", 2.5);
+      }
     });
   }
-  function boulder() {
+  function boulder() {   // (prop audit) a faceted granite boulder: three grey facets, a crack, a moss cap, a snow dusting, a pebble
     return bake(260, 170, (g) => {
-      shadow(g, 130, 162, 120, 7);
-      g.beginPath(); g.moveTo(14, 160); g.quadraticCurveTo(8, 90, 60, 70); g.quadraticCurveTo(96, 24, 150, 36); g.quadraticCurveTo(214, 34, 230, 92); g.quadraticCurveTo(252, 110, 248, 160); g.closePath(); fs(g, ROCK, 7);
-      ell(g, 116, 62, 30, 10, -0.2); g.fillStyle = "rgba(255,255,255,.4)"; g.fill();
-      g.beginPath(); g.moveTo(70, 120); g.quadraticCurveTo(130, 108, 214, 126); g.strokeStyle = "rgba(122,78,50,.25)"; g.lineWidth = 4; g.stroke();
-      ell(g, 70, 150, 26, 10); fs(g, PINEL, 4);
+      shadow(g, 132, 162, 122, 7);
+      const S = [[14, 162], [20, 108], [52, 66], [104, 40], [160, 34], [210, 54], [238, 96], [246, 162]];
+      const shape = () => { g.beginPath(); g.moveTo(S[0][0], S[0][1]); for (const [x, y] of S) g.lineTo(x, y); g.closePath(); };
+      shape(); g.fillStyle = ROCK; g.fill(); g.save(); shape(); g.clip();
+      g.beginPath(); g.moveTo(10, 110); g.lineTo(50, 60); g.lineTo(104, 34); g.lineTo(162, 28); g.lineTo(148, 82); g.lineTo(92, 98); g.lineTo(36, 128); g.lineTo(10, 140); g.closePath(); g.fillStyle = ROCKL; g.fill();
+      g.beginPath(); g.moveTo(162, 28); g.lineTo(220, 48); g.lineTo(252, 96); g.lineTo(252, 170); g.lineTo(190, 170); g.lineTo(184, 104); g.lineTo(148, 82); g.closePath(); g.fillStyle = ROCKD; g.fill();
+      g.beginPath(); g.moveTo(118, 96); g.lineTo(130, 118); g.lineTo(121, 138); g.lineTo(133, 162); g.moveTo(130, 118); g.lineTo(150, 128); g.strokeStyle = "#7f8392"; g.lineWidth = 6; g.stroke();
+      g.beginPath(); g.moveTo(56, 128); g.lineTo(70, 140); g.strokeStyle = "#9396a4"; g.lineWidth = 5; g.stroke();
+      g.restore(); shape(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      // the moss cap on the left shoulder, the snow dusting on the crown
+      g.beginPath(); g.moveTo(18, 112); g.lineTo(52, 64); g.lineTo(96, 42);
+      for (const [x, y, cx, cy] of [[84, 58, 94, 56], [66, 70, 76, 70], [50, 88, 56, 80], [34, 104, 44, 102], [20, 124, 24, 112]]) g.quadraticCurveTo(cx, cy + 8, x, y);
+      g.closePath(); fs(g, MOSS, 4);
+      g.beginPath(); g.moveTo(34, 92); g.lineTo(54, 68); g.lineTo(80, 54); g.quadraticCurveTo(70, 66, 56, 72); g.quadraticCurveTo(46, 84, 34, 92); g.closePath(); g.fillStyle = MOSSL; g.fill();
+      g.beginPath(); g.moveTo(98, 42); g.lineTo(160, 34); g.lineTo(208, 54);
+      for (const [x, y, cy] of [[194, 62, 70], [176, 56, 64], [158, 64, 72], [138, 54, 62], [118, 56, 64], [98, 48, 56]]) g.quadraticCurveTo(x + 9, cy, x, y);
+      g.closePath(); fs(g, SNOW, 4);
+      g.beginPath(); g.moveTo(162, 36); g.lineTo(204, 54); g.quadraticCurveTo(196, 62, 186, 58); g.quadraticCurveTo(176, 50, 162, 46); g.closePath(); g.fillStyle = SNOWS; g.fill();
+      // a pebble and a tuft by its foot
+      ell(g, 236, 158, 15, 9); fs(g, ROCKD, 4); ell(g, 232, 155, 8, 4); g.fillStyle = ROCK; g.fill();
+      blades(g, 164, [[20, 20, -6], [30, 26, 2], [40, 16, 8]], "#7cbf6a", 2.5);
     });
   }
-  function aflowers() {   // alpine flowers: lilac, yellow and pink by the kerb
+  function aflowers() {   // (prop audit) an alpine tuft: edelweiss, blue gentian bells and pink moss campion on pointed grass
     return bake(160, 90, (g) => {
-      for (let i = 0; i < 6; i++) { const x = 22 + i * 23, h = 30 + (i % 3) * 13; g.beginPath(); g.moveTo(x, 86); g.quadraticCurveTo(x + 4, 86 - h / 2, x, 86 - h); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); g.strokeStyle = "#8fcf7a"; g.lineWidth = 3; g.stroke(); circ(g, x, 86 - h, 9); fs(g, [LILAC, YEL, PINK, CREAM][i % 4], 3.5); }
+      g.beginPath(); g.moveTo(8, 88); g.quadraticCurveTo(80, 52, 152, 88); g.closePath(); fs(g, "#6fae5e", 3.5);
+      blades(g, 86, [[20, 30, -8], [44, 40, -4], [70, 34, 6], [98, 42, 4], [122, 30, 8], [140, 24, 10]], "#5f9a52", 2);
+      // two edelweiss on stems: felted cream star petals, a gold centre
+      const edel = (x, y, r, sx) => {
+        g.beginPath(); g.moveTo(sx, 84); g.quadraticCurveTo(sx + (x - sx) * 0.2, (84 + y) / 2, x, y); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); g.strokeStyle = "#8fcf7a"; g.lineWidth = 3.5; g.stroke();
+        g.beginPath(); for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + i * Math.PI * 2 / 7, b = a + 0.32, c = a - 0.32;
+          g.moveTo(x + Math.cos(c) * r * 0.3, y + Math.sin(c) * r * 0.3); g.quadraticCurveTo(x + Math.cos(c) * r * 0.85, y + Math.sin(c) * r * 0.85, x + Math.cos(a) * r, y + Math.sin(a) * r);
+          g.quadraticCurveTo(x + Math.cos(b) * r * 0.85, y + Math.sin(b) * r * 0.85, x + Math.cos(b) * r * 0.3, y + Math.sin(b) * r * 0.3); g.closePath(); }
+        g.strokeStyle = O; g.lineWidth = 6; g.stroke(); g.fillStyle = CREAM; g.fill();
+        g.beginPath(); for (let i = 2; i < 5; i++) { const a = -Math.PI / 2 + i * Math.PI * 2 / 7; g.moveTo(x + Math.cos(a) * r * 0.4, y + Math.sin(a) * r * 0.4); g.lineTo(x + Math.cos(a) * r * 0.8, y + Math.sin(a) * r * 0.8); }
+        g.strokeStyle = "#e6dcc6"; g.lineWidth = 3; g.stroke();
+        for (const [dx, dy] of [[-0.18, -0.1], [0.18, -0.06], [0, 0.18]]) { circ(g, x + dx * r, y + dy * r, r * 0.2); fs(g, "#f0bd4a", 2); }
+      };
+      // gentian bells: deep blue trumpets with pointed lobes, a lit left side and a green calyx
+      const bell = (x, y, s) => {
+        const sh = () => { g.beginPath(); g.moveTo(x - 3 * s, y + 10 * s); g.quadraticCurveTo(x - 4 * s, y, x - 9 * s, y - 8 * s); g.lineTo(x - 5 * s, y - 5 * s); g.lineTo(x - 3 * s, y - 10 * s); g.lineTo(x, y - 6 * s); g.lineTo(x + 3 * s, y - 10 * s); g.lineTo(x + 5 * s, y - 5 * s); g.lineTo(x + 9 * s, y - 8 * s); g.quadraticCurveTo(x + 4 * s, y, x + 3 * s, y + 10 * s); g.closePath(); };
+        sh(); g.fillStyle = "#4f78d0"; g.fill(); g.save(); sh(); g.clip(); g.fillStyle = "#7aa0ea"; g.fillRect(x - 10 * s, y - 12 * s, 9 * s, 24 * s); g.restore(); sh(); g.strokeStyle = O; g.lineWidth = 3; g.stroke();
+        g.beginPath(); g.moveTo(x - 4 * s, y + 8 * s); g.lineTo(x, y + 14 * s); g.lineTo(x + 4 * s, y + 8 * s); g.closePath(); fs(g, "#6aae5e", 2.5);
+      };
+      // pink moss campion: a low cushion dotted with little five-petal flowers
+      const cushion = (x0, x1, y) => {
+        mossPad(g, x0, x1, y, 9, 3.5);
+        const nf = x1 - x0 > 40 ? 3 : 2;
+        for (let i = 0; i < nf; i++) { const fx = lerp(x0 + 10, x1 - 10, i / (nf - 1)), fy = y - 9 - (i % 2) * 5; g.beginPath(); for (let p = 0; p < 5; p++) { const a = -Math.PI / 2 + p * Math.PI * 2 / 5, px2 = fx + Math.cos(a) * 3.6, py2 = fy + Math.sin(a) * 3.6; g.moveTo(px2 + 3.4, py2); g.arc(px2, py2, 3.4, 0, Math.PI * 2); }
+          g.strokeStyle = O; g.lineWidth = 3; g.stroke(); g.fillStyle = "#ffa6c8"; g.fill(); circ(g, fx, fy, 2); g.fillStyle = "#e0709a"; g.fill(); }
+      };
+      edel(84, 26, 15, 78); edel(58, 44, 11, 62);
+      bell(30, 60, 1.25); bell(44, 66, 1.05);
+      cushion(102, 150, 80); cushion(12, 44, 82);
+      blades(g, 88, [[34, 16, -4], [70, 18, 4], [96, 14, -2]], "#8fcf7a", 2);
     });
   }
   // ---------- the mountain walls: a cliff face right beside the road on the switchbacks ----------
   // Tall granite faces, baked at 520 x 1000 and set every 2 road pieces on the mountain side, so they read as one long
   // wall towering over you (no outline down the sides, so the overlapping faces join up). v 3 is the overhang: the same
   // face with a great lip of rock leaning out over the road (900 wide, the face on the left; flipped for the right side).
-  // ART ROUND 2 (Jaime: "real Rockies cliffs: jutting, craggy, jaggedy, grassy"): a cliff face of tilted rock bands
-  // (buff, slate and rust layers, each with a lit top and a shaded lip), split by fractures into jutting buttresses (a lit
-  // facet and a shaded facet each), jagged crags along a top edge that rises and falls a lot (so the walls stand at
-  // different heights), grassy ledges with shrubs, little pines growing out of the cracks, a snow cap on the highest
-  // crags only, scree and grass at the foot
-  const WALLC = [["#b3a596", "#cbbcab", "#8f7f72", "#a89a9a"], ["#a3a2b0", "#bdbccb", "#83819a", "#b0a090"], ["#b8a48c", "#d0bea5", "#93806c", "#a7a2ad"]];
+  // (prop audit 2026-12-28: the old faces were busy grey-brown streaks, scratchy hairlines and sticker moss) each tile is
+  // three clean rock columns, each a lit facet (upper left) beside a mid facet, split by dark crevices. A crevice sits on
+  // each edge of the tile and the top edge dips to the same notch at both edges, so a change of tile hides in a crevice
+  // and the crags join. Two strata ledges carry neat two-tone moss pads, a little sword fern (props.js) or a small pine;
+  // snow only on the high crags; scree and grass at the foot.
+  const WALLC = [["#aeaab9", "#cac7d6", "#86829a"], ["#a6aaba", "#c4c8d6", "#7f859c"], ["#b2aba9", "#ccc6c2", "#8c8486"]];
   function cliffWall(v) {
-    const ov = v === 3, W0 = ov ? 900 : 520, c = WALLC[ov ? 1 : v];
+    const ov = v === 3, W0 = ov ? 900 : 520, c = WALLC[ov ? 1 : v], YN = 210;
     seed = 31 + v * 7;
     return bake(W0, 1000, (g) => {
-      // the top edge: big jagged crags, a tall spire or two, low notches between
+      // the top edge: big jagged crags, a tall spire or two, low notches between; both edges come down to YN
       const tops = [], base = [150, 260, 90, 130][v], spire = 60 + rnd() * 400;
       for (let x = -10; x <= 530; x += 22 + rnd() * 30) {
         const d = Math.abs(x - spire), up = d < 70 ? (70 - d) * 1.6 : 0;
-        tops.push([x, clamp(base + (rnd() - 0.4) * 150 + Math.sin(x * 0.02 + v) * 50 - up, 24, 520)]);
+        const y = clamp(base + (rnd() - 0.4) * 150 + Math.sin(x * 0.02 + v) * 50 - up, 24, 520), e = clamp(Math.min(x, ov ? 999 : 520 - x) / 80, 0, 1);
+        tops.push([x, lerp(YN, y, e)]);
       }
-      tops.push([532, base + rnd() * 120]);
+      tops.push([532, ov ? base + rnd() * 120 : YN]);
+      const lip = () => { g.lineTo(640, 40); g.lineTo(700, 30); g.lineTo(760, 62); g.lineTo(820, 74); g.lineTo(880, 120); g.lineTo(898, 176); g.quadraticCurveTo(860, 236, 770, 252);
+        g.quadraticCurveTo(640, 268, 560, 330); g.quadraticCurveTo(522, 380, 520, 470); };
       const face = () => {
         g.beginPath(); g.moveTo(-2, 1000); g.lineTo(-2, tops[0][1]);
         for (const [x, y] of tops) g.lineTo(x, y);
-        if (ov) {   // the overhang: the lip leans out to the right, its underside curving back into the face
-          g.lineTo(640, 40); g.lineTo(700, 30); g.lineTo(760, 62); g.lineTo(820, 74); g.lineTo(880, 120); g.lineTo(898, 176); g.quadraticCurveTo(860, 236, 770, 252);
-          g.quadraticCurveTo(640, 268, 560, 330); g.quadraticCurveTo(522, 380, 520, 470);
-        }
+        if (ov) lip();   // the overhang: the lip leans out to the right, its underside curving back into the face
         g.lineTo(ov ? 520 : 522, 1000); g.closePath();
       };
-      const tilt = (v % 2 ? -1 : 1) * (0.1 + v * 0.03);
       face(); g.fillStyle = c[0]; g.fill();
       g.save(); face(); g.clip();
-      // the rock bands: tilted layers in turn, a lit top edge, a shaded lip under each
-      const hash = (a, b) => { const q = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return q - Math.floor(q); };
-      const bandY = (k, x) => { const xs = Math.round(x / 20) * 20; return 40 + k * 92 + (x - 260) * tilt + Math.sin(x * 0.03 + k * 1.7) * 8 + (hash(xs, k) - 0.5) * 16; };   // jagged, not smooth
-      for (let k = 0; k < 12; k++) {
-        const col = [c[0], c[1], c[3], c[0], c[1]][k % 5];
-        g.beginPath(); for (let x = -10; x <= W0 + 10; x += 20) g.lineTo(x, bandY(k, x)); for (let x = W0 + 10; x >= -10; x -= 20) g.lineTo(x, bandY(k + 1, x)); g.closePath(); g.fillStyle = col; g.fill();
-        g.beginPath(); for (let x = -10; x <= W0 + 10; x += 20) g.lineTo(x, bandY(k, x) + 4); g.strokeStyle = "rgba(255,255,255,.3)"; g.lineWidth = 5; g.stroke();
-        g.beginPath(); for (let x = -10; x <= W0 + 10; x += 20) g.lineTo(x, bandY(k + 1, x) - 3); g.strokeStyle = c[2]; g.lineWidth = 4; g.stroke();
+      // the columns: crevice lines leaning a little (straight up at the tile's own edges), a lit facet left of each ridge
+      const xs = ov ? [0, 240 + rnd() * 60, 520, 720, 900] : [0, 230 + rnd() * 60, 520];
+      const edge = (i) => i === 0 || (!ov && i === xs.length - 1);
+      const lean = xs.map((x, i) => edge(i) ? 0 : (rnd() - 0.5) * 50);
+      const cx = (i, y) => xs[i] + lean[i] * y / 1000 + (edge(i) ? 0 : Math.sin(y * 0.004 + i) * 10);
+      for (let i = 0; i < xs.length - 1; i++) {
+        const rx = (y) => lerp(cx(i, y), cx(i + 1, y), 0.5 - 0.08 * Math.sin(y * 0.003 + i));
+        g.beginPath(); for (let y = -10; y <= 1010; y += 100) g.lineTo(cx(i, y), y); for (let y = 1010; y >= -10; y -= 100) g.lineTo(rx(y), y); g.closePath();
+        g.fillStyle = c[1]; g.fill();
+        // one bold crack down the mid facet
+        const kx = lerp(rx(500), cx(i + 1, 500), 0.45), ky = 260 + rnd() * 400;
+        g.beginPath(); g.moveTo(kx, ky); g.lineTo(kx + 16, ky + 44); g.lineTo(kx + 4, ky + 86); g.lineTo(kx + 20, ky + 140); g.strokeStyle = c[2]; g.lineWidth = 7; g.stroke();
       }
-      // fractures: jutting buttresses, each with a shaded facet on its right and a lit edge on its left
-      for (let x = 30 + rnd() * 60; x < W0 - 20; x += 90 + rnd() * 90) {
-        const lean = (rnd() - 0.5) * 60, w = 30 + rnd() * 40;
-        g.beginPath(); g.moveTo(x, 0); g.lineTo(x + lean * 0.5, 500); g.lineTo(x + lean, 1000); g.lineTo(x + lean + w, 1000); g.lineTo(x + lean * 0.5 + w * 0.7, 500); g.lineTo(x + w * 0.4, 0); g.closePath();
-        g.fillStyle = "rgba(60,45,70,.24)"; g.fill();
-        g.beginPath(); g.moveTo(x - 34, 0); g.lineTo(x - 34 + lean * 0.5, 500); g.lineTo(x - 30 + lean, 1000); g.lineTo(x + lean, 1000); g.lineTo(x + lean * 0.5, 500); g.lineTo(x, 0); g.closePath();
-        g.fillStyle = "rgba(255,250,240,.12)"; g.fill();   // the lit facet of the buttress
-        g.beginPath(); g.moveTo(x, 0); g.lineTo(x + lean * 0.5, 500); g.lineTo(x + lean, 1000); g.strokeStyle = c[2]; g.lineWidth = 5; g.stroke();
-        g.beginPath(); g.moveTo(x - 5, 10); g.lineTo(x + lean * 0.5 - 5, 500); g.lineTo(x + lean - 5, 990); g.strokeStyle = "rgba(255,255,255,.22)"; g.lineWidth = 4; g.stroke();
+      for (let i = 0; i < xs.length; i++) {   // the crevices, the same on both sides of their line
+        const hw = (y, k) => 12 + 9 * Math.sin(Math.PI * clamp(y / 1000, 0, 1)) + (k % 2 ? 7 : 0) + (k % 5 === 2 ? 6 : 0);
+        g.beginPath(); for (let y = -10, k = 0; y <= 1010; y += 60, k++) g.lineTo(cx(i, y) - hw(y, k), y);
+        for (let y = 1010, k = 17; y >= -10; y -= 60, k--) g.lineTo(cx(i, y) + hw(y, k), y);
+        g.closePath(); g.fillStyle = c[2]; g.fill();
       }
-      // jagged chips and cracks all over the face
-      for (let k = 0; k < 16; k++) {
-        const x = rnd() * W0, y = 120 + rnd() * 760, s = 14 + rnd() * 22;
-        g.beginPath(); g.moveTo(x, y); g.lineTo(x + s, y + s * 0.4); g.lineTo(x + s * 0.4, y + s * 1.1); g.closePath(); g.fillStyle = rnd() < 0.5 ? c[2] : "rgba(255,255,255,.3)"; g.fill();
+      // a little pine growing out of a crack, on a dark nub of rock
+      { const px2 = 80 + rnd() * (Math.min(W0, 520) - 160), py2 = 250 + rnd() * 120; rr(g, px2 - 16, py2 - 5, 32, 10, 5); g.fillStyle = c[2]; g.fill(); pineAt(g, px2, py2, 66 + rnd() * 26, 4); }
+      // two strata ledges: a shadow under, a lit shelf on top, moss pads, a fern
+      const LY = [[400, 660], [440, 700], [360, 630], [420, 690]][v], SHELF = A.shade(c[1], 0.28);
+      for (let k = 0; k < 2; k++) {
+        const y0 = LY[k] + (rnd() - 0.5) * 40, x0 = 24 + rnd() * 90, x1 = Math.min(ov ? 500 : W0 - 24, x0 + 250 + rnd() * 140), tl = (rnd() - 0.5) * 0.08, Y = (x) => y0 + (x - x0) * tl;
+        g.beginPath(); g.moveTo(x0 + 6, Y(x0)); g.lineTo(x1 - 6, Y(x1)); g.lineTo(x1 - 26, Y(x1) + 40); g.lineTo(x0 + 22, Y(x0) + 38); g.closePath(); g.fillStyle = c[2]; g.fill();
+        g.beginPath(); g.moveTo(x0, Y(x0) + 2); g.lineTo(x0 + 14, Y(x0) - 20); g.lineTo(x1 - 14, Y(x1) - 20); g.lineTo(x1, Y(x1) + 2); g.closePath(); g.fillStyle = SHELF; g.fill();
+        const fx = lerp(x0 + 30, x1 - 30, rnd());
+        for (let j = 0; j < 2; j++) { const w = 70 + rnd() * 40, a = j ? Math.max(fx + 40, x1 - w - 10) : Math.min(fx - 40 - w, x0 + 14); if (a < x0 + 4 || a + w > x1 - 4) continue; mossPad(g, a, a + w, Y(a) - 18, 18 + rnd() * 6, 4.5); }
+        if (k === v % 2) fern(g, fx, Y(fx) - 18, 1.7, 4); else mossPad(g, fx - 44, fx + 44, Y(fx) - 18, 22, 4.5);
       }
-      for (let k = 0; k < 3; k++) { const x = 60 + rnd() * (W0 - 120), y = 200 + rnd() * 500; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 24, y + 50); g.lineTo(x + 8, y + 100); g.lineTo(x + 36, y + 170); g.strokeStyle = c[2]; g.lineWidth = 6; g.stroke(); }
-      // the snow cap: only on the high crags
-      g.beginPath(); let on = false;
-      for (let i = 0; i < tops.length; i++) { const [x, y] = tops[i]; if (y < base - 20) { if (!on) { g.moveTo(x, y); on = true; } g.lineTo(x, y); } }
-      for (let i = tops.length - 1; i >= 0; i--) { const [x, y] = tops[i]; if (y < base - 20) g.lineTo(x + (i % 2 ? 6 : -5), y + 22 + (i % 3) * 10); }
-      g.closePath(); g.fillStyle = SNOW; g.fill();
-      if (ov) {   // the underside of the lip in deep shade, a few icicles hanging off it
+      // the snow: only on the high crags, a cream-blue lip under a snow cap
+      const SL = Math.min(base - 20, YN - 30), runs = [];
+      for (let i = 0, cur = null; i < tops.length; i++) { if (tops[i][1] < SL) { if (!cur) runs.push(cur = [i, i]); else cur[1] = i; } else cur = null; }
+      for (const [a, b] of runs) for (const [col, dd] of [[SNOWS, 14], [SNOW, 0]]) {
+        const A0 = tops[Math.max(0, a - 1)], A1 = tops[a], B0 = tops[b], B1 = tops[Math.min(tops.length - 1, b + 1)];
+        g.beginPath(); g.moveTo(lerp(A0[0], A1[0], 0.55), lerp(A0[1], A1[1], 0.55));
+        for (let i = a; i <= b; i++) g.lineTo(tops[i][0], tops[i][1]);
+        g.lineTo(lerp(B1[0], B0[0], 0.55), lerp(B1[1], B0[1], 0.55));
+        for (let i = b; i >= a; i--) g.lineTo(tops[i][0] + (i % 2 ? 5 : -4), tops[i][1] + 24 + dd + (i % 3) * 9);
+        g.closePath(); g.fillStyle = col; g.fill();
+      }
+      if (ov) {   // the underside of the lip in deep shade, icicles hanging off it, moss along the lip's top
         g.beginPath(); g.moveTo(898, 176); g.quadraticCurveTo(860, 236, 770, 252); g.quadraticCurveTo(640, 268, 560, 330); g.quadraticCurveTo(522, 380, 520, 470);
         g.lineTo(470, 470); g.quadraticCurveTo(500, 300, 640, 220); g.quadraticCurveTo(780, 170, 898, 150); g.closePath(); g.fillStyle = c[2]; g.fill();
-        for (const [x, y] of [[860, 214], [800, 240], [720, 256], [620, 284]]) { g.beginPath(); g.moveTo(x - 8, y - 4); g.lineTo(x, y + 34); g.lineTo(x + 8, y - 4); g.closePath(); g.fillStyle = SNOWS; g.fill(); }
-        g.beginPath(); g.moveTo(640, 40); g.lineTo(700, 30); g.lineTo(760, 62); g.lineTo(820, 74); g.lineTo(880, 120); g.lineTo(870, 150); g.lineTo(760, 96); g.lineTo(630, 80); g.closePath(); g.fillStyle = "#7cbf6a"; g.fill();
-      }
-      // grassy ledges: a green shelf on a band line, its shadow under it, tufts, shrubs and now and then a little pine
-      const ledges = 3 + (v % 2);
-      for (let k = 0; k < ledges; k++) {
-        const kk = 3 + k * 2 + (rnd() < 0.5 ? 0 : 1), x0 = rnd() * (W0 * 0.55), x1 = x0 + W0 * (0.2 + rnd() * 0.3), Y = (x) => bandY(kk, x) - 2;
-        g.beginPath(); for (let x = x0; x <= x1; x += 12) g.lineTo(x, Y(x) + 10); for (let x = x1; x >= x0; x -= 12) g.lineTo(x, Y(x) + 34); g.closePath(); g.fillStyle = "rgba(50,40,60,.22)"; g.fill();
-        g.beginPath(); g.moveTo(x0, Y(x0) + 6);
-        for (let x = x0; x <= x1; x += 16) g.lineTo(x, Y(x) - 8 - ((x / 16) % 2 ? 6 : 0));
-        g.lineTo(x1, Y(x1) + 8); for (let x = x1; x >= x0; x -= 12) g.lineTo(x, Y(x) + 14); g.closePath();
-        g.fillStyle = "#7cbf6a"; g.fill(); g.strokeStyle = O; g.lineWidth = 3.5; g.stroke();
-        for (let x = x0 + 14; x < x1 - 10; x += 22 + (x % 3) * 6) { g.beginPath(); g.moveTo(x - 7, Y(x) + 12); g.lineTo(x, Y(x) + 30 + (x % 5) * 3); g.lineTo(x + 7, Y(x) + 12); g.closePath(); g.fillStyle = "#6aae5e"; g.fill(); }   // grass hanging over the lip
-        g.beginPath(); for (let x = x0 + 8; x <= x1 - 8; x += 16) g.lineTo(x, Y(x) - 2); g.strokeStyle = "#a8dc8a"; g.lineWidth = 3; g.stroke();
-        for (let n = 0; n < 3; n++) {
-          const sx2 = lerp(x0 + 20, x1 - 20, rnd()), sy2 = Y(sx2) - 6;
-          if (rnd() < 0.45) { for (let j = 0; j < 3; j++) { g.beginPath(); g.moveTo(sx2, sy2 - 46 + j * 14); g.lineTo(sx2 - 16 + j * 3, sy2 - 18 + j * 14); g.lineTo(sx2 + 16 - j * 3, sy2 - 18 + j * 14); g.closePath(); fs(g, j % 2 ? PINED : PINE, 3); } }
-          else { for (const [dx, dy, r] of [[-10, -6, 11], [8, -8, 13], [0, -16, 11]]) { circ(g, sx2 + dx, sy2 + dy, r); fs(g, n % 2 ? "#5fa25e" : "#6fb46a", 3); } }
-        }
-      }
-      // little pines and shrubs growing out of the cracks
-      for (let k = 0; k < 3; k++) {
-        const x = 40 + rnd() * (W0 - 80), y = 280 + rnd() * 460, s2 = 0.6 + rnd() * 0.5;
-        g.beginPath(); g.moveTo(x - 10 * s2, y + 6); g.quadraticCurveTo(x, y - 4, x + 10 * s2, y + 6); g.strokeStyle = O; g.lineWidth = 3; g.stroke();
-        if (k % 2) for (let j = 0; j < 3; j++) { g.beginPath(); g.moveTo(x, y - 52 * s2 + j * 15 * s2); g.lineTo(x - 17 * s2 + j * 3, y - 22 * s2 + j * 15 * s2); g.lineTo(x + 17 * s2 - j * 3, y - 22 * s2 + j * 15 * s2); g.closePath(); fs(g, j % 2 ? PINED : PINE, 3); }
-        else for (const [dx, dy, r] of [[-9, -4, 10], [8, -6, 11], [0, -14, 9]]) { circ(g, x + dx * s2, y + dy * s2, r * s2); fs(g, "#6fb46a", 3); }
+        g.beginPath(); g.moveTo(640, 40); g.lineTo(700, 30); g.lineTo(760, 62); g.lineTo(820, 74); g.lineTo(880, 120); g.lineTo(870, 150); g.quadraticCurveTo(820, 120, 760, 100); g.quadraticCurveTo(700, 80, 630, 84); g.closePath(); g.fillStyle = MOSS; g.fill();
+        g.beginPath(); g.moveTo(646, 46); g.lineTo(700, 36); g.lineTo(756, 66); g.quadraticCurveTo(700, 62, 646, 62); g.closePath(); g.fillStyle = MOSSL; g.fill();
       }
       // scree and grass at the foot
-      for (let k = 0; k < 10; k++) { const x = rnd() * W0, y = 900 + rnd() * 40, s3 = 10 + rnd() * 16; g.beginPath(); g.moveTo(x - s3, y + s3 * 0.6); g.lineTo(x - s3 * 0.3, y - s3 * 0.5); g.lineTo(x + s3, y + s3 * 0.6); g.closePath(); g.fillStyle = k % 2 ? c[1] : c[2]; g.fill(); }
-      g.beginPath(); g.moveTo(-2, 1000); for (let x = 0; x <= W0 + 20; x += 24) g.lineTo(x, 948 - Math.abs(Math.sin(x * 0.05 + v)) * 36); g.lineTo(W0 + 20, 1000); g.closePath(); g.fillStyle = "#6fae6c"; g.fill();
-      g.beginPath(); for (let x = 0; x <= W0 + 20; x += 24) g.lineTo(x, 948 - Math.abs(Math.sin(x * 0.05 + v)) * 36); g.strokeStyle = "#8fcb7a"; g.lineWidth = 4; g.stroke();
+      for (let k = 0; k < 8; k++) { const x = rnd() * W0, y = 922 + rnd() * 18, s3 = 14 + rnd() * 14; g.beginPath(); g.moveTo(x - s3, y + s3 * 0.6); g.lineTo(x - s3 * 0.3, y - s3 * 0.5); g.lineTo(x + s3, y + s3 * 0.6); g.closePath(); fs(g, k % 2 ? c[1] : c[0], 3); }
+      const gy = (x) => 950 - Math.abs(Math.sin(x * 0.05 + v)) * 30;
+      g.beginPath(); g.moveTo(-2, 1000); for (let x = 0; x <= W0 + 20; x += 24) g.lineTo(x, gy(x)); g.lineTo(W0 + 20, 1000); g.closePath(); g.fillStyle = "#6fae6c"; g.fill();
+      g.beginPath(); for (let x = 0; x <= W0 + 20; x += 24) g.lineTo(x, gy(x) + 2); g.strokeStyle = "#8fcb7a"; g.lineWidth = 7; g.stroke();
+      for (let k = 0; k < 3; k++) { const x = 60 + k * (W0 - 120) / 2 + rnd() * 40; blades(g, 1000, [[x, 40, -8], [x + 13, 54, 2], [x + 26, 36, 9]], "#7cbf6a", 3); }
       g.restore();
       // the outline: only along the top (and the overhang's lip), so the faces join into one wall
       g.beginPath(); g.moveTo(-2, tops[0][1]); for (const [x, y] of tops) g.lineTo(x, y);
-      if (ov) { g.lineTo(640, 40); g.lineTo(700, 30); g.lineTo(760, 62); g.lineTo(820, 74); g.lineTo(880, 120); g.lineTo(898, 176); g.quadraticCurveTo(860, 236, 770, 252); g.quadraticCurveTo(640, 268, 560, 330); g.quadraticCurveTo(522, 380, 520, 470); }
+      if (ov) lip();
       g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      if (ov) for (const [x, y] of [[860, 214], [800, 240], [720, 256], [620, 284]]) { g.beginPath(); g.moveTo(x - 9, y - 4); g.lineTo(x, y + 36); g.lineTo(x + 9, y - 4); g.closePath(); fs(g, SNOWS, 3); }
     }, 1.5);
   }
   // the great peaks: towering snowy mountains close by (set well off the road, they loom up and swing past on the
-  // switchbacks). A sunlit face and a shaded face, snowfields, a forest skirt. 1200 x 900.
-  function slopes(g, W0, sd) {   // rocky bands, snow patches and trees climbing the lower slopes of a big mountain
-    // rocky bands and scree lower down, and trees climbing the gullies
-    seed = sd;
-    for (let k = 0; k < 4; k++) {
-      const y = 520 + k * 70; g.beginPath(); g.moveTo(-10, y + rnd() * 30);
-      for (let x = 40; x <= W0 + 20; x += 60) g.lineTo(x, y + Math.sin(x * 0.02 + k) * 22 + rnd() * 18);
-      g.strokeStyle = k % 2 ? "rgba(70,80,130,.3)" : "rgba(255,255,255,.25)"; g.lineWidth = 7; g.stroke();
-    }
-    for (let k = 0; k < 9; k++) {   // snow patches lower down
-      const x = 80 + rnd() * (W0 - 160), y = 470 + rnd() * 160; ell(g, x, y, 30 + rnd() * 40, 8 + rnd() * 8, (rnd() - 0.5) * 0.6); g.fillStyle = SNOW; g.fill();
-    }
-    for (let k = 0; k < 70; k++) {
-      const x = rnd() * W0, y = 600 + rnd() * 240, h = 26 + rnd() * 26;
-      g.beginPath(); g.moveTo(x, y - h); g.lineTo(x - h * 0.4, y); g.lineTo(x + h * 0.4, y); g.closePath(); g.fillStyle = rnd() < 0.5 ? "#3f8a62" : "#4f9c6e"; g.fill(); g.strokeStyle = "rgba(122,78,50,.45)"; g.lineWidth = 2.5; g.stroke();
-    }
+  // switchbacks). (prop audit 2026-12-28: the old ones were scratchy, with hairline cracks, speck trees and ragged snow
+  // spots) three big flat facets (a lit lavender-blue left face, a mid face, a shaded right face), a clean two-tone snow
+  // cap with a few big teeth, and one neat band of two-tone pines along a green foot. 1200 x 900.
+  const outlineY = (P, x) => { for (let i = 1; i < P.length; i++) if (x >= P[i - 1][0] && x <= P[i][0]) return lerp(P[i - 1][1], P[i][1], (x - P[i - 1][0]) / Math.max(1, P[i][0] - P[i - 1][0])); return 900; };
+  function snowCap(g, P, W0, deep, maxY) {   // everything above a line a little under the outline, in big clean teeth
+    g.beginPath(); g.moveTo(-10, -10);
+    for (let x = -10, k = 0; x <= W0 + 70; x += 60, k++) g.lineTo(x, Math.min(outlineY(P, x) + deep + (k % 2 ? 50 : 0), maxY + (k % 2 ? 44 : 0)));
+    g.lineTo(W0 + 70, -10); g.closePath();
   }
+  function footBand(g, W0) { g.beginPath(); g.moveTo(-10, 910); for (let x = -10; x <= W0 + 40; x += 40) g.lineTo(x, 826 + Math.sin(x * 0.011) * 16); g.lineTo(W0 + 40, 910); g.closePath(); g.fillStyle = "#5f9f78"; g.fill(); }
+  function footPines(g, W0, n, skip) {
+    const L = [];   // varied in size, spacing and depth (no stamped row), drawn far to near
+    for (let i = 0; i < n; i++) {
+      const h = 112 + ((i * 53) % 88), hw = h * 0.38 + 8, x = clamp(W0 * (i + 0.5) / n + ((i * 37) % 70) - 35, hw, W0 - hw), by = 897 - ((i * 2) % 3) * 16;
+      if (skip && x > skip[0] && x < skip[1]) continue;
+      L.push([x, by, h]);
+    }
+    L.sort((p, q) => p[1] - q[1]);
+    for (const [x, by, h] of L) pineAt(g, x, by, h * (by < 897 ? 0.9 : 1), 5);
+  }
+  const PEAKC = ["#aebde9", "#8798d2", "#6b7cbf"];
   function bigPeak(v) {
     const P = [[[0, 900], [140, 600], [260, 520], [420, 300], [560, 70], [640, 150], [720, 120], [860, 360], [980, 430], [1200, 900]],
       [[0, 900], [180, 520], [300, 420], [380, 250], [470, 300], [620, 40], [780, 280], [900, 230], [1060, 520], [1200, 900]],
@@ -194,48 +284,44 @@ window.MOUNTAIN = (() => {
     return bake(1200, 900, (g) => {
       const shape = () => { g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (const [x, y] of P) g.lineTo(x, y); g.closePath(); };
       let top = P[0]; for (const p of P) if (p[1] < top[1]) top = p;
-      shape(); g.fillStyle = ["#7287c6", "#7b8ecb", "#6f83c0"][v]; g.fill();
+      const [tx, ty] = top;
+      const darkFace = () => { g.beginPath(); g.moveTo(tx, ty - 10); g.lineTo(tx + 150, 430); g.lineTo(tx + 260, 910); g.lineTo(1210, 910); g.lineTo(1210, -10); g.lineTo(tx, -10); g.closePath(); };
+      shape(); g.fillStyle = PEAKC[1]; g.fill();
       g.save(); shape(); g.clip();
-      // the sunlit face: from the summit down to the left
-      g.beginPath(); g.moveTo(top[0], top[1]); g.lineTo(top[0] - 60, 520); g.lineTo(top[0] + 40, 900); g.lineTo(-10, 900); g.lineTo(-10, 0); g.closePath(); g.fillStyle = "#a2b6ec"; g.fill();
-      // gullies
-      for (let k = 0; k < 6; k++) { const x = 120 + k * 180; g.beginPath(); g.moveTo(x + 60, 260 + (k % 3) * 60); g.lineTo(x, 760); g.strokeStyle = "rgba(70,80,120,.25)"; g.lineWidth = 8; g.stroke(); }
-      // snowfields: a jagged snow line below the tops
-      g.beginPath(); g.moveTo(-10, 0);
-      for (let x = -10; x <= 1210; x += 30) { let y = 900; for (let i = 1; i < P.length; i++) if (x >= P[i - 1][0] && x <= P[i][0]) { const f = (x - P[i - 1][0]) / Math.max(1, P[i][0] - P[i - 1][0]); y = lerp(P[i - 1][1], P[i][1], f); } g.lineTo(x, Math.min(y + 70 + ((x / 30) % 2) * 50 + Math.sin(x * 0.02) * 30, 470 + Math.sin(x * 0.013) * 40)); }
-      g.lineTo(1210, 0); g.closePath(); g.fillStyle = SNOW; g.fill();
-      // the snow's shaded side
-      g.beginPath(); g.moveTo(top[0], top[1]); g.lineTo(top[0] + 30, 300); g.lineTo(top[0] + 140, 420); g.lineTo(1210, 420); g.lineTo(1210, 0); g.closePath(); g.fillStyle = "rgba(150,175,225,.45)"; g.fill();
-      slopes(g, 1200, 50 + v * 11);
-      // the forest skirt
-      for (let x = -20; x < 1220; x += 34) { const y = 830 + Math.sin(x * 0.03) * 24, h = 70 + ((x * 7) % 40); g.beginPath(); g.moveTo(x, y - h); g.lineTo(x - 26, y + 70); g.lineTo(x + 26, y + 70); g.closePath(); g.fillStyle = (x / 34) % 2 ? "#3f8a62" : "#4a9a6c"; g.fill(); g.strokeStyle = "rgba(122,78,50,.5)"; g.lineWidth = 3; g.stroke(); }
+      g.beginPath(); g.moveTo(tx, ty - 10); g.lineTo(tx - 70, 470); g.lineTo(tx - 10, 910); g.lineTo(-10, 910); g.lineTo(-10, -10); g.lineTo(tx, -10); g.closePath(); g.fillStyle = PEAKC[0]; g.fill();
+      darkFace(); g.fillStyle = PEAKC[2]; g.fill();
+      snowCap(g, P, 1200, 90, 420); g.fillStyle = SNOW; g.fill();
+      g.save(); darkFace(); g.clip(); snowCap(g, P, 1200, 90, 420); g.fillStyle = SNOWS; g.fill(); g.restore();
+      footBand(g, 1200);
       g.restore();
       shape(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
-      // the ridge line down from the summit
-      g.beginPath(); g.moveTo(top[0], top[1]); g.lineTo(top[0] - 60, 520); g.lineTo(top[0] + 40, 860); g.strokeStyle = "rgba(122,78,50,.35)"; g.lineWidth = 4; g.stroke();
+      footPines(g, 1200, 9 + (v % 2), null);
     }, 1);
   }
   // across the glacier lake: a wide massif with a glacier pouring down a valley to the water's edge. 1400 x 900.
+  // (prop audit) the same flat faces and clean snow as the peaks; the ice a pale aqua tongue with a shaded side and a few
+  // crisp crevasse marks
   function glacier() {
     return bake(1400, 900, (g) => {
       const P = [[0, 900], [90, 520], [240, 330], [360, 180], [470, 260], [600, 60], [720, 210], [840, 130], [980, 300], [1120, 190], [1260, 420], [1400, 900]];
       const shape = () => { g.beginPath(); g.moveTo(0, 900); for (const [x, y] of P) g.lineTo(x, y); g.closePath(); };
-      shape(); g.fillStyle = "#8492bb"; g.fill();
+      shape(); g.fillStyle = PEAKC[1]; g.fill();
       g.save(); shape(); g.clip();
-      for (const [x, y] of [[360, 180], [600, 60], [840, 130], [1120, 190]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x - 140, 900); g.lineTo(x - 420, 900); g.closePath(); g.fillStyle = "#a6b3d8"; g.fill(); }
-      g.beginPath(); g.moveTo(-10, 0);
-      for (let x = -10; x <= 1410; x += 28) g.lineTo(x, 330 + Math.sin(x * 0.021) * 70 + ((x / 28) % 2) * 34);
-      g.lineTo(1410, 0); g.closePath(); g.fillStyle = SNOW; g.fill();
-      slopes(g, 1400, 91);
-      // the glacier: a tongue of blue-white ice flowing down between the peaks to the lake
-      g.beginPath(); g.moveTo(600, 140); g.quadraticCurveTo(700, 400, 640, 560); g.quadraticCurveTo(600, 720, 520, 900); g.lineTo(880, 900); g.quadraticCurveTo(800, 700, 780, 540); g.quadraticCurveTo(760, 380, 720, 220); g.closePath();
-      g.fillStyle = "#dff4fb"; g.fill(); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
-      g.strokeStyle = "#9fd6ea"; g.lineWidth = 6;
-      for (let k = 0; k < 7; k++) { const y = 300 + k * 85, x0 = 660 - k * 12, x1 = 760 + k * 6; g.beginPath(); g.moveTo(x0, y); g.quadraticCurveTo((x0 + x1) / 2, y + 26, x1, y); g.stroke(); }
+      for (const [x, y] of [[360, 180], [600, 60], [840, 130], [1120, 190]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x - 140, 900); g.lineTo(x - 420, 900); g.closePath(); g.fillStyle = PEAKC[0]; g.fill(); }
+      for (const [x, y] of [[360, 180], [840, 130], [1120, 190]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 120, 900); g.lineTo(x + 230, 900); g.closePath(); g.fillStyle = PEAKC[2]; g.fill(); }
+      snowCap(g, P, 1400, 80, 380); g.fillStyle = SNOW; g.fill();
+      footBand(g, 1400);
+      // the glacier: a tongue of pale aqua ice flowing down between the peaks to the lake
+      const tongue = () => { g.beginPath(); g.moveTo(600, 140); g.quadraticCurveTo(700, 400, 640, 560); g.quadraticCurveTo(600, 720, 520, 900); g.lineTo(880, 900); g.quadraticCurveTo(800, 700, 780, 540); g.quadraticCurveTo(760, 380, 720, 220); g.closePath(); };
+      tongue(); g.fillStyle = "#cdeff2"; g.fill();
+      g.save(); tongue(); g.clip(); g.beginPath(); g.moveTo(700, 150); g.quadraticCurveTo(740, 380, 730, 560); g.quadraticCurveTo(740, 740, 790, 910); g.lineTo(910, 910); g.lineTo(910, 100); g.closePath(); g.fillStyle = "#a6dde6"; g.fill(); g.restore();
+      g.strokeStyle = "#86c6d6"; g.lineWidth = 9;
+      for (let k = 0; k < 5; k++) { const y = 330 + k * 105, f = (y - 140) / 760, cx = lerp(660, 700, f), hw = lerp(40, 150, f) * 0.45; g.beginPath(); g.moveTo(cx - hw, y); g.quadraticCurveTo(cx, y + 22, cx + hw, y); g.stroke(); }
+      tongue(); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
       g.fillStyle = "#7fd0e6"; g.beginPath(); g.moveTo(560, 860); g.quadraticCurveTo(690, 820, 840, 860); g.lineTo(870, 900); g.lineTo(530, 900); g.closePath(); g.fill();
-      for (let x = -20; x < 1420; x += 30) { if (x > 500 && x < 900) continue; const y = 850 + Math.sin(x * 0.04) * 20, h = 60 + ((x * 7) % 34); g.beginPath(); g.moveTo(x, y - h); g.lineTo(x - 22, y + 60); g.lineTo(x + 22, y + 60); g.closePath(); g.fillStyle = (x / 30) % 2 ? "#3f8a62" : "#4a9a6c"; g.fill(); g.strokeStyle = "rgba(122,78,50,.5)"; g.lineWidth = 3; g.stroke(); }
       g.restore();
       shape(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      footPines(g, 1400, 11, [470, 930]);
     }, 1);
   }
   // the gondola lift up the mountain by the village: a forested slope, a log station at the foot, a summit station with
@@ -280,63 +366,135 @@ window.MOUNTAIN = (() => {
       // pines: grounded, each with a little shadow, sized by how near the foot of the hill they stand
       seed = 77;
       const T = [];
-      for (let k = 0; k < 260 && T.length < 85; k++) {
-        const x = rnd() * 1400, y = 420 + rnd() * 600, near = (y - 420) / 600, h = (26 + near * 70) * (0.75 + rnd() * 0.5);
-        if (y < 1000 - x * 0.62 - 20 || Math.abs(y - (LIFT.y0 + (x - LIFT.x0) * (LIFT.y1 - LIFT.y0) / (LIFT.x1 - LIFT.x0))) < 50 + near * 30) continue;
-        if (runs.some((r) => Math.abs(y - runY(r, x)) < 40 + near * 45)) continue;
-        if (x > 120 && x < 360 && y > 690) continue;   // the bottom station's yard
+      // (prop audit 2026-12-28: a busy speck forest) fewer, bigger pines, outlined, each tier lit on its left half
+      for (let k = 0; k < 260 && T.length < 36; k++) {
+        const x = rnd() * 1400, y = 420 + rnd() * 600, near = (y - 420) / 600, h = (40 + near * 100) * (0.75 + rnd() * 0.5);
+        if (y < 1000 - x * 0.62 - 20 || Math.abs(y - (LIFT.y0 + (x - LIFT.x0) * (LIFT.y1 - LIFT.y0) / (LIFT.x1 - LIFT.x0))) < 60 + near * 40) continue;
+        if (runs.some((r) => Math.abs(y - runY(r, x)) < 46 + near * 55)) continue;
+        if (x > 110 && x < 370 && y > 680) continue;   // the bottom station's yard
+        if (T.some((p) => Math.abs(p[0] - x) < (p[2] + h) * 0.3 && Math.abs(p[1] - y) < (p[2] + h) * 0.25)) continue;   // no clumps of overlapping trees
         T.push([x, y, h, rnd()]);
       }
       T.sort((p, q) => p[1] - q[1]);
-      for (const [x, y, h, c] of T) {
-        const w = h * 0.42, d = c < 0.5 ? PINE : PINED, snowy = y < 560;
+      for (const [x, y, h] of T) {
+        const w = h * 0.42, snowy = y < 560, lw = 2.5 + h * 0.02;
         g.beginPath(); g.ellipse(x + w * 0.5, y + h * 0.04, w * 0.95, h * 0.07, 0, 0, Math.PI * 2); g.fillStyle = "rgba(30,60,45,.28)"; g.fill();
-        rr(g, x - w * 0.12, y - h * 0.12, w * 0.24, h * 0.18, 2); g.fillStyle = "#8a5a3a"; g.fill();
+        rr(g, x - w * 0.13, y - h * 0.14, w * 0.26, h * 0.18, 2); fs(g, "#8a5a3a", lw);
         for (let t2 = 0; t2 < 3; t2++) { const ty = y - h * 0.1 - t2 * h * 0.3, tw = w * (1 - t2 * 0.24);
-          g.beginPath(); g.moveTo(x, ty - h * 0.42); g.lineTo(x - tw, ty); g.quadraticCurveTo(x, ty + h * 0.06, x + tw, ty); g.closePath(); g.fillStyle = d; g.fill(); g.strokeStyle = "rgba(60,40,30,.6)"; g.lineWidth = 2.5; g.stroke();
-          g.beginPath(); g.moveTo(x, ty - h * 0.42); g.lineTo(x + tw * 0.6, ty - h * 0.04); g.lineTo(x + tw * 0.05, ty - h * 0.02); g.closePath(); g.fillStyle = "rgba(20,50,40,.22)"; g.fill();
-          if (snowy || t2 === 2) { g.beginPath(); g.moveTo(x, ty - h * 0.42); g.lineTo(x - tw * 0.4, ty - h * 0.24); g.quadraticCurveTo(x, ty - h * 0.2, x + tw * 0.4, ty - h * 0.24); g.closePath(); g.fillStyle = "rgba(255,255,255,.85)"; g.fill(); }
+          const tier = () => { g.beginPath(); g.moveTo(x, ty - h * 0.42); g.lineTo(x - tw, ty); g.quadraticCurveTo(x, ty + h * 0.06, x + tw, ty); g.closePath(); };
+          tier(); g.fillStyle = PINED; g.fill(); g.save(); tier(); g.clip();
+          g.beginPath(); g.moveTo(x, ty - h * 0.44); g.lineTo(x + tw * 0.1, ty + h * 0.08); g.lineTo(x - tw - 2, ty + h * 0.08); g.lineTo(x - tw - 2, ty - h * 0.44); g.closePath(); g.fillStyle = PINE; g.fill();
+          if (snowy || t2 === 2) { g.beginPath(); g.moveTo(x, ty - h * 0.42); g.lineTo(x - tw * 0.4, ty - h * 0.24); g.quadraticCurveTo(x, ty - h * 0.2, x + tw * 0.4, ty - h * 0.24); g.closePath(); g.fillStyle = SNOW; g.fill(); }
+          g.restore(); tier(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
         }
       }
       g.restore();
       hill(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
-      // pylons along the cable
-      for (const f of [0.3, 0.62]) { const x = lerp(LIFT.x0, LIFT.x1, f), y = lerp(LIFT.y0, LIFT.y1, f); rr(g, x - 9, y, 18, 150, 4); fs(g, "#d5d8e0", 4); rr(g, x - 34, y - 6, 68, 14, 5); fs(g, RED, 4); }
-      // the cable
-      g.beginPath(); g.moveTo(LIFT.x0, LIFT.y0); g.lineTo(LIFT.x1, LIFT.y1); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
-      g.beginPath(); g.moveTo(LIFT.x0, LIFT.y0 + 26); g.lineTo(LIFT.x1, LIFT.y1 + 26); g.stroke();
-      // the stations
-      rr(g, 140, 750, 190, 130, 8); fs(g, LOG, 6); g.beginPath(); g.moveTo(120, 760); g.lineTo(235, 690); g.lineTo(350, 760); g.closePath(); fs(g, RED, 6);
-      rr(g, 200, 790, 70, 60, 6); fs(g, "#ffe9a8", 4);
-      rr(g, 1110, 140, 150, 100, 8); fs(g, LOG, 6); g.beginPath(); g.moveTo(1094, 150); g.lineTo(1185, 92); g.lineTo(1276, 150); g.closePath(); fs(g, RED, 6);
-      rr(g, 1160, 170, 50, 44, 5); fs(g, "#ffe9a8", 4);
-      g.beginPath(); g.moveTo(1185, 92); g.lineTo(1185, 30); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      // pylons along the cable: a steel tower, lit on its left, a red crossarm
+      for (const f of [0.3, 0.62]) { const x = lerp(LIFT.x0, LIFT.x1, f), y = lerp(LIFT.y0, LIFT.y1, f);
+        rr(g, x - 13, y, 26, 160, 5); g.fillStyle = "#c3c7d1"; g.fill(); g.fillStyle = "#e1e4ea"; g.fillRect(x - 11, y + 4, 8, 152); rr(g, x - 13, y, 26, 160, 5); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+        rr(g, x - 40, y - 8, 80, 18, 6); fs(g, RED, 5); g.fillStyle = "#c24f44"; g.fillRect(x - 36, y + 3, 72, 4); }
+      // the cables: thick, a dark outline round a steel-grey core
+      for (const dy of [0, 26]) { g.beginPath(); g.moveTo(LIFT.x0, LIFT.y0 + dy); g.lineTo(LIFT.x1, LIFT.y1 + dy); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = "#9aa0ad"; g.lineWidth = 3.5; g.stroke(); }
+      // the stations: log walls, a two-tone roof with a snow lip, a lit window
+      const station = (x, y, w, h, rx, ry, rw) => {
+        rr(g, x, y, w, h, 8); g.fillStyle = LOG; g.fill(); g.save(); rr(g, x, y, w, h, 8); g.clip();
+        g.fillStyle = "#d39560"; for (let yy = y + 14; yy < y + h; yy += 26) g.fillRect(x, yy, w, 12);
+        g.fillStyle = LOGD; g.fillRect(x + w * 0.8, y, w * 0.2, h); g.restore(); rr(g, x, y, w, h, 8); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+        const roof = () => { g.beginPath(); g.moveTo(rx - rw, y + 10); g.lineTo(rx, ry); g.lineTo(rx + rw, y + 10); g.closePath(); };
+        roof(); g.fillStyle = RED; g.fill(); g.save(); roof(); g.clip(); g.beginPath(); g.moveTo(rx, ry - 4); g.lineTo(rx + rw + 4, y + 14); g.lineTo(rx + 6, y + 14); g.closePath(); g.fillStyle = "#c24f44"; g.fill();
+        g.beginPath(); g.moveTo(rx, ry - 4); g.lineTo(rx - rw - 4, y + 12); g.lineTo(rx - rw + 18, y + 12); g.lineTo(rx, ry + 16); g.lineTo(rx + rw - 18, y + 12); g.lineTo(rx + rw + 4, y + 12); g.closePath(); g.fillStyle = SNOW; g.fill();
+        g.restore(); roof(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      };
+      station(140, 750, 190, 130, 235, 690, 115); rr(g, 196, 786, 78, 64, 6); fs(g, WOODL, 4); rr(g, 204, 794, 62, 48, 4); fs(g, "#ffe9a8", 3.5);
+      station(1110, 140, 150, 100, 1185, 92, 91); rr(g, 1156, 166, 58, 52, 5); fs(g, WOODL, 4); rr(g, 1163, 173, 44, 38, 4); fs(g, "#ffe9a8", 3.5);
+      g.beginPath(); g.moveTo(1185, 92); g.lineTo(1185, 30); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); g.strokeStyle = "#c3c7d1"; g.lineWidth = 3; g.stroke();
+      circ(g, 1185, 28, 6); fs(g, GOLDC, 3);
     }, 1);
   }
-  function liftCabin(col) {
+  function liftCabin(col) {   // (prop audit) a gondola cabin: a two-tone hanger and grip, a window with two seat backs, a door seam, a ski rack
+    const colD = A.shade(col, -0.2);
     return bake(90, 120, (g) => {
-      g.beginPath(); g.moveTo(45, 2); g.lineTo(45, 34); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
-      rr(g, 30, 28, 30, 10, 4); fs(g, "#d5d8e0", 3.5);
-      rr(g, 8, 38, 74, 74, 16); fs(g, col, 5);
-      rr(g, 16, 48, 58, 30, 9); fs(g, "#cdeefa", 3.5);
-      rr(g, 8, 90, 74, 10, 4); fs(g, CREAM, 3);
+      g.beginPath(); g.moveTo(45, 4); g.lineTo(45, 34); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); g.strokeStyle = "#8d919e"; g.lineWidth = 3; g.stroke();
+      const grip = () => rr(g, 30, 26, 30, 12, 4);
+      grip(); g.fillStyle = "#d5d8e0"; g.fill(); g.save(); grip(); g.clip(); g.fillStyle = "#aeb3bf"; g.fillRect(30, 32, 30, 8); g.restore(); grip(); g.strokeStyle = O; g.lineWidth = 3.5; g.stroke();
+      // the ski rack on the left side: two skis on two bars
+      for (const [x, c] of [[7, CORAL], [12.5, TEAL]]) { rr(g, x - 2.6, 44, 5.2, 60, 2.6); fs(g, c, 2.5); }
+      for (const y of [56, 90]) { rr(g, 3, y, 16, 5, 2); fs(g, "#8d919e", 2); }
+      const body = () => rr(g, 15, 38, 68, 72, 16);
+      body(); g.fillStyle = col; g.fill(); g.save(); body(); g.clip(); g.fillStyle = colD; g.fillRect(68, 30, 20, 90); g.restore(); body(); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      const win = () => rr(g, 23, 48, 52, 30, 9);
+      win(); g.fillStyle = "#cdeefa"; g.fill(); g.save(); win(); g.clip(); g.fillStyle = "#e6f7fc"; g.fillRect(20, 46, 60, 8);
+      rr(g, 27, 64, 19, 18, 5); g.fillStyle = colD; g.fill(); rr(g, 52, 64, 19, 18, 5); g.fill(); g.restore(); win(); g.strokeStyle = O; g.lineWidth = 3.5; g.stroke();
+      rr(g, 15, 90, 68, 10, 4); fs(g, CREAM, 3);
+      g.beginPath(); g.moveTo(49, 80); g.lineTo(49, 89); g.moveTo(49, 101); g.lineTo(49, 108); g.strokeStyle = colD; g.lineWidth = 3.5; g.stroke();
+      circ(g, 54, 84, 2.4); g.fillStyle = O; g.fill();
     });
   }
-  function liftFlag(f) {   // the summit station's pennant: three frames
-    return bake(90, 50, (g) => { const w = [-5, 4, 9][f]; g.beginPath(); g.moveTo(4, 6); g.quadraticCurveTo(40, 4 + w, 86, 20 + w * 0.4); g.quadraticCurveTo(40, 30 + w, 4, 40); g.closePath(); fs(g, RED, 4); });
+  function liftFlag(f) {   // the summit station's pennant: three frames. (prop audit) a darker underside fold, a sewn hem at the
+    // hoist and a little cream mountain emblem, the same in every frame
+    return bake(90, 50, (g) => {
+      const w = [-5, 4, 9][f], mid = (x) => lerp(23 + w * 0.15, 22 + w * 0.6, x / 86);
+      const flag = () => { g.beginPath(); g.moveTo(5, 6); g.quadraticCurveTo(40, 4 + w, 85, 20 + w * 0.4); g.quadraticCurveTo(40, 30 + w, 5, 41); g.closePath(); };
+      flag(); g.fillStyle = RED; g.fill();
+      g.save(); flag(); g.clip();
+      g.beginPath(); g.moveTo(0, 30); g.quadraticCurveTo(40, 22 + w, 88, 21 + w * 0.4); g.lineTo(88, 50); g.lineTo(0, 50); g.closePath(); g.fillStyle = "#c24f44"; g.fill();
+      g.fillStyle = "#c24f44"; g.fillRect(0, 0, 13, 50);
+      g.strokeStyle = CREAM; g.lineWidth = 2; for (let y = 9; y < 40; y += 7) { g.beginPath(); g.moveTo(10, y); g.lineTo(10, y + 3.5); g.stroke(); }
+      g.restore();
+      const m = mid(44);
+      g.beginPath(); g.moveTo(30, m + 8); g.lineTo(41, m - 7); g.lineTo(47, m + 1); g.lineTo(51, m - 3); g.lineTo(58, m + 8); g.closePath(); fs(g, CREAM, 2.2);
+      flag(); g.strokeStyle = O; g.lineWidth = 3.5; g.stroke();
+    });
   }
-  function snowbank() {
+  function snowbank() {   // (prop audit) a cream-white snowbank: three soft lumps, a pale blue underside, a pine sprig and a twig
     return bake(260, 110, (g) => {
-      g.beginPath(); g.moveTo(8, 104); g.quadraticCurveTo(20, 50, 80, 50); g.quadraticCurveTo(120, 16, 170, 38); g.quadraticCurveTo(240, 40, 252, 104); g.closePath(); fs(g, SNOW, 6);
-      g.beginPath(); g.moveTo(40, 92); g.quadraticCurveTo(130, 76, 230, 94); g.strokeStyle = SNOWS; g.lineWidth = 8; g.stroke();
+      // the twig and the sprig behind (the snow hides where they go in)
+      g.beginPath(); g.moveTo(66, 74); g.lineTo(46, 24); g.moveTo(54, 44); g.lineTo(70, 22); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = WOODD; g.lineWidth = 4; g.stroke();
+      g.beginPath(); g.moveTo(178, 70); g.quadraticCurveTo(196, 40, 214, 14); g.strokeStyle = O; g.lineWidth = 8; g.stroke(); g.strokeStyle = WOODD; g.lineWidth = 3.5; g.stroke();
+      g.beginPath();
+      for (let k = 0; k < 6; k++) { const t = 0.35 + k * 0.12, x = lerp(178, 214, t), y = lerp(70, 14, t) + Math.sin(t * 3) * 4; for (const s of [-1, 1]) { g.moveTo(x, y); g.lineTo(x + s * 13 + 4, y - 7 + s * 3); } }
+      g.moveTo(214, 14); g.lineTo(218, 4);
+      g.strokeStyle = O; g.lineWidth = 7; g.stroke(); g.strokeStyle = PINE; g.lineWidth = 3.5; g.stroke();
+      const sh = () => { g.beginPath(); g.moveTo(8, 106); g.quadraticCurveTo(12, 64, 56, 60); g.quadraticCurveTo(76, 30, 120, 36); g.quadraticCurveTo(160, 18, 196, 42); g.quadraticCurveTo(244, 46, 252, 106); g.closePath(); };
+      sh(); g.fillStyle = "#fbf8f1"; g.fill(); g.save(); sh(); g.clip();
+      g.beginPath(); g.moveTo(0, 112); g.lineTo(0, 88); g.quadraticCurveTo(70, 76, 130, 88); g.quadraticCurveTo(200, 100, 262, 82); g.lineTo(262, 112); g.closePath(); g.fillStyle = "#d6e2f0"; g.fill();
+      g.strokeStyle = "#dfe6ef"; g.lineWidth = 5; g.beginPath(); g.moveTo(112, 40); g.quadraticCurveTo(104, 56, 112, 74); g.moveTo(188, 44); g.quadraticCurveTo(178, 60, 186, 78); g.moveTo(58, 62); g.quadraticCurveTo(52, 72, 58, 84); g.stroke();
+      g.restore(); sh(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
     });
   }
-  function pole() {   // a telegraph pole beside the railway
+  function pole() {   // (prop audit) a timber telegraph pole: a thick two-tone pole with grain and a tin cap, a braced crossarm
+    // with three green glass insulators, wire stubs sagging off, a little number plate, a footing of stones
     return bake(120, 520, (g) => {
-      shadow(g, 60, 514, 30, 4);
-      rr(g, 50, 40, 20, 476, 6); fs(g, LOGD, 5);
-      rr(g, 12, 60, 96, 14, 5); fs(g, LOG, 4.5);
-      for (const x of [22, 60, 98]) { rr(g, x - 6, 46, 12, 16, 5); fs(g, TEAL, 3.5); }
+      shadow(g, 60, 512, 50, 6);
+      const body = () => { g.beginPath(); g.moveTo(47, 50); g.lineTo(73, 50); g.lineTo(77, 504); g.lineTo(43, 504); g.closePath(); };
+      body(); g.fillStyle = LOG; g.fill(); g.save(); body(); g.clip();
+      g.fillStyle = LOGD; g.fillRect(64, 40, 20, 470); g.fillStyle = "#d89a62"; g.fillRect(38, 40, 13, 470);
+      g.strokeStyle = LOGD; g.lineWidth = 4; for (const [x, y0, y1] of [[55, 130, 210], [58, 260, 350], [53, 400, 470], [69, 180, 250]]) { g.beginPath(); g.moveTo(x, y0); g.quadraticCurveTo(x + 4, (y0 + y1) / 2, x - 1, y1); g.stroke(); }
+      g.strokeStyle = "#8e5a34"; g.beginPath(); g.moveTo(70, 320); g.quadraticCurveTo(73, 360, 70, 400); g.stroke();
+      g.restore(); body(); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      rr(g, 44, 40, 32, 14, 6); fs(g, "#9aa3ab", 4);
+      // the number plate
+      rr(g, 51, 290, 18, 22, 3); fs(g, CREAM, 3); g.fillStyle = "#a96a3e"; g.fillRect(55, 296, 10, 4); g.fillRect(55, 303, 7, 4);
+      // braces and crossarm
+      for (const [a, b] of [[[24, 90], [52, 124]], [[96, 90], [68, 124]]]) { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = WOODD; g.lineWidth = 4; g.stroke(); }
+      const arm = () => rr(g, 10, 72, 100, 17, 5);
+      arm(); g.fillStyle = WOOD; g.fill(); g.save(); arm(); g.clip(); g.fillStyle = WOODD; g.fillRect(10, 83, 100, 8); g.restore(); arm(); g.strokeStyle = O; g.lineWidth = 4.5; g.stroke();
+      // wire stubs sagging off the outer insulators
+      g.beginPath(); g.moveTo(22, 54); g.quadraticCurveTo(12, 60, 6, 70); g.moveTo(98, 54); g.quadraticCurveTo(108, 60, 114, 70); g.moveTo(40, 54); g.quadraticCurveTo(28, 66, 20, 64);
+      g.strokeStyle = O; g.lineWidth = 6; g.stroke(); g.strokeStyle = "#6d6a7a"; g.lineWidth = 2.5; g.stroke();
+      for (const x of [22, 40, 98]) {   // green glass insulators on wooden pegs
+        rr(g, x - 3, 62, 6, 12, 2); fs(g, WOODD, 2.5);
+        const bellI = () => { g.beginPath(); g.moveTo(x - 9, 64); g.lineTo(x - 7, 50); g.quadraticCurveTo(x, 42, x + 7, 50); g.lineTo(x + 9, 64); g.closePath(); };
+        bellI(); g.fillStyle = "#6cc298"; g.fill(); g.save(); bellI(); g.clip(); g.fillStyle = "#a8e2c2"; g.fillRect(x - 10, 40, 7, 26); g.fillStyle = "#4fa47a"; g.fillRect(x + 3, 40, 8, 26); g.restore();
+        bellI(); g.strokeStyle = O; g.lineWidth = 3.5; g.stroke();
+        g.beginPath(); g.moveTo(x - 7, 55); g.lineTo(x + 7, 55); g.strokeStyle = "#4fa47a"; g.lineWidth = 2.5; g.stroke();
+      }
+      // the footing of stones and a tuft
+      for (const [x, y, rx, ry] of [[44, 500, 11, 8], [74, 500, 12, 8], [30, 508, 14, 9], [58, 510, 16, 9], [88, 508, 14, 9]]) {
+        ell(g, x, y, rx, ry); g.fillStyle = ROCKD; g.fill(); ell(g, x - 1.5, y - 2, rx * 0.78, ry * 0.68); g.fillStyle = ROCK; g.fill(); ell(g, x, y, rx, ry); g.strokeStyle = O; g.lineWidth = 3.5; g.stroke();
+      }
+      blades(g, 516, [[14, 20, -6], [22, 26, 0], [98, 22, 4], [104, 16, 5]], "#7cbf6a", 2.5);
     });
   }
 
@@ -392,25 +550,52 @@ window.MOUNTAIN = (() => {
       for (let r = 0; r < 3; r++) for (let c = 0; c < 4 - r; c++) { const x = 40 + c * 46 + r * 23, y = 110 - r * 40; circ(g, x, y, 22); fs(g, WOODL, 5); circ(g, x, y, 9); g.strokeStyle = LOGD; g.lineWidth = 3; g.stroke(); }
     });
   }
-  function lampPost() {
+  function lampPost() {   // (prop audit) an iron lamp post: a flared plinth and collars, and a lantern head after props.js's
+    // brass candle lantern: a gold finial and pyramid cap, cream glass panes with a candle flame, a base tray (no glow)
     return bake(120, 420, (g) => {
-      shadow(g, 60, 414, 34, 5);
-      rr(g, 52, 100, 16, 316, 5); fs(g, "#6d6a7a", 5);
-      rr(g, 30, 40, 60, 70, 12); fs(g, "#ffe7a8", 6); rr(g, 24, 28, 72, 18, 8); fs(g, "#6d6a7a", 5);
-      circ(g, 60, 76, 12); g.fillStyle = YEL; g.fill();
+      shadow(g, 60, 414, 40, 5);
+      const post = () => rr(g, 50, 112, 20, 280, 4);
+      post(); g.fillStyle = IRON; g.fill(); g.save(); post(); g.clip(); g.fillStyle = IRONL; g.fillRect(46, 100, 10, 300); g.restore(); post(); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      const plinth = () => { g.beginPath(); g.moveTo(32, 414); g.lineTo(42, 384); g.quadraticCurveTo(60, 372, 78, 384); g.lineTo(88, 414); g.closePath(); };
+      plinth(); g.fillStyle = IRON; g.fill(); g.save(); plinth(); g.clip(); g.fillStyle = IRONL; g.fillRect(20, 370, 30, 50); g.restore(); plinth(); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      for (const [y, h] of [[362, 12], [236, 11]]) { rr(g, 43, y, 34, h, 5); fs(g, IRON, 4); g.fillStyle = IRONL; g.fillRect(46, y + 3, 8, h - 6); }
+      rr(g, 42, 108, 36, 10, 4); fs(g, IRON, 4);
+      // the lantern: base tray, glass and candle, frame posts, cap, finial
+      g.beginPath(); g.moveTo(28, 98); g.lineTo(92, 98); g.lineTo(82, 112); g.lineTo(38, 112); g.closePath(); fs(g, IRON, 4.5);
+      const glass = () => rr(g, 34, 50, 52, 50, 3);
+      glass(); g.fillStyle = "#ffe9b0"; g.fill(); g.save(); glass(); g.clip(); g.fillStyle = "#f2d28c"; g.fillRect(66, 46, 24, 58);
+      rr(g, 54, 76, 12, 24, 2); fs(g, CREAM, 3); g.fillStyle = "#e6dcc6"; g.fillRect(61, 79, 3, 20);
+      g.beginPath(); g.moveTo(60, 56); g.quadraticCurveTo(51, 68, 56, 73); g.quadraticCurveTo(60, 76, 64, 73); g.quadraticCurveTo(69, 68, 60, 56); g.closePath(); fs(g, "#f0a83a", 2.5);
+      g.beginPath(); g.moveTo(60, 63); g.quadraticCurveTo(56, 69, 60, 72); g.quadraticCurveTo(64, 69, 60, 63); g.closePath(); g.fillStyle = "#ffe08a"; g.fill();
+      g.restore(); glass(); g.strokeStyle = O; g.lineWidth = 4.5; g.stroke();
+      for (const x of [31, 82]) { rr(g, x, 48, 7, 54, 2); fs(g, IRON, 3); }
+      g.beginPath(); g.moveTo(24, 52); g.lineTo(60, 22); g.lineTo(96, 52); g.closePath(); g.fillStyle = IRON; g.fill();
+      g.beginPath(); g.moveTo(26, 51); g.lineTo(60, 23); g.lineTo(54, 51); g.closePath(); g.fillStyle = IRONL; g.fill();
+      g.beginPath(); g.moveTo(24, 52); g.lineTo(60, 22); g.lineTo(96, 52); g.closePath(); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      circ(g, 60, 17, 7); fs(g, GOLDC, 4);
     });
   }
   function bunting(k, f) {   // pennants on a rope across the village street, between two log poles; three frames so it flaps
+    // (prop audit) ten big pennants in a coral, teal and butter repeat, each with a darker inner fold, on a thick two-tone
+    // rope; thick poles with a round knob finial and a little cream base block
     return bake(1200, 560, (g) => {
-      for (const x of [30, 1170]) { ell(g, x, 554, 26, 5); g.fillStyle = "rgba(60,50,60,.14)"; g.fill(); rr(g, x - 12, 40, 24, 518, 7); fs(g, LOGD, 6); circ(g, x, 38, 14); fs(g, YEL, 4); }
-      const sag = [70, 78, 74][f];
-      const yAt = (x) => 54 + Math.sin((x - 30) / 1140 * Math.PI) * sag;
-      g.beginPath(); for (let x = 30; x <= 1170; x += 20) g.lineTo(x, yAt(x)); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
-      const cols = k ? [RED, YEL, TEAL, PINK, LILAC] : [TEAL, CORAL, YEL, LILAC, PINK];
-      for (let i = 0; i < 16; i++) {
-        const x = 70 + i * 68, y = yAt(x), sw = [0, 7, -6][(f + i) % 3];
-        g.beginPath(); g.moveTo(x - 24, y); g.lineTo(x + 24, yAt(x + 24)); g.lineTo(x + sw, y + 56); g.closePath(); fs(g, cols[i % 5], 4.5);
+      for (const x of [34, 1166]) {
+        ell(g, x, 553, 40, 5); g.fillStyle = "rgba(60,50,60,.14)"; g.fill();
+        const p = () => rr(g, x - 18, 40, 36, 486, 9);
+        p(); g.fillStyle = LOGD; g.fill(); g.save(); p(); g.clip(); g.fillStyle = LOG; g.fillRect(x - 19, 30, 14, 510); g.restore(); p(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+        rr(g, x - 26, 514, 52, 38, 6); fs(g, CREAM, 5); g.fillStyle = "#e9dcc6"; g.fillRect(x + 7, 519, 14, 29);
+        circ(g, x, 30, 20); fs(g, YEL, 5);
+        g.beginPath(); g.arc(x, 30, 17.5, -0.2, Math.PI * 0.85); g.arc(x - 5, 25, 17.5, Math.PI * 0.85, -0.2, true); g.closePath(); g.fillStyle = "#f0c860"; g.fill();
       }
+      const sag = [70, 78, 74][f], yAt = (x) => 58 + Math.sin((x - 34) / 1132 * Math.PI) * sag;
+      const cols = k ? [TEAL, YEL, CORAL] : [CORAL, TEAL, YEL];
+      for (let i = 0; i < 10; i++) {
+        const x = 132 + i * 104, y = yAt(x), sw = [0, 9, -8][(f + i) % 3], col = cols[i % 3], yl = yAt(x - 44), yr = yAt(x + 44);
+        g.beginPath(); g.moveTo(x - 44, yl); g.lineTo(x + 44, yr); g.lineTo(x + sw * 1.2, y + 124); g.closePath(); fs(g, col, 6);
+        g.beginPath(); g.moveTo(x + 2 + sw * 0.1, y + 5); g.lineTo(x + 39, yr + 4); g.lineTo(x + sw * 1.2 + 1, y + 114); g.closePath(); g.fillStyle = A.shade(col, -0.16); g.fill();
+      }
+      g.beginPath(); for (let x = 34; x <= 1166; x += 20) g.lineTo(x, yAt(x)); g.strokeStyle = O; g.lineWidth = 19; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 10; g.stroke();
+      g.beginPath(); for (let x = 60; x < 1150; x += 34) { g.moveTo(x - 4, yAt(x) - 3); g.lineTo(x + 4, yAt(x) + 3); } g.strokeStyle = "#c9a06a"; g.lineWidth = 4; g.stroke();
     }, 1);
   }
   function sign() {   // the welcome sign: "Rocky Mountain Trek", a little peak on top
@@ -475,11 +660,25 @@ window.MOUNTAIN = (() => {
       for (const x of xs) { rr(g, x - 12, 30, 24, 96, 7); fs(g, LOGD, 5); circ(g, x, 30, 13); fs(g, WOODL, 5); }
     });
   }
-  function bPost() {
+  function bPost() {   // (prop audit) the bridge post: a log with bark grain, a rope wrap, its cut end ringed, a snow cap
     return bake(110, 300, (g) => {
       shadow(g, 55, 292, 44, 6);
-      rr(g, 28, 40, 54, 256, 10); fs(g, LOG, 6); circ(g, 55, 40, 30); fs(g, WOODL, 6);
-      circ(g, 55, 40, 12); g.strokeStyle = LOGD; g.lineWidth = 3; g.stroke();
+      const log = () => rr(g, 28, 40, 54, 254, 10);
+      log(); g.fillStyle = LOG; g.fill(); g.save(); log(); g.clip();
+      g.fillStyle = LOGD; g.fillRect(64, 30, 24, 280); g.fillStyle = "#d89a62"; g.fillRect(24, 30, 12, 280);
+      g.strokeStyle = LOGD; g.lineWidth = 4; for (const [x, y0, y1] of [[46, 82, 116], [50, 180, 250], [41, 214, 282], [56, 252, 290]]) { g.beginPath(); g.moveTo(x, y0); g.quadraticCurveTo(x + 4, (y0 + y1) / 2, x - 1, y1); g.stroke(); }
+      g.strokeStyle = "#8e5a34"; for (const [x, y0, y1] of [[72, 80, 118], [73, 190, 260]]) { g.beginPath(); g.moveTo(x, y0); g.quadraticCurveTo(x + 3, (y0 + y1) / 2, x, y1); g.stroke(); }
+      g.restore(); log(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      // the rope wrap: three turns and a hanging end
+      g.beginPath(); g.moveTo(82, 156); g.quadraticCurveTo(92, 170, 88, 194); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 5; g.stroke();
+      for (let k = 0; k < 3; k++) { const y = 124 + k * 14; g.beginPath(); g.moveTo(26, y); g.quadraticCurveTo(55, y + 10, 84, y + 4); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 6.5; g.stroke(); g.strokeStyle = "#c9a06a"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(50, y + 4); g.lineTo(56, y + 10); g.stroke(); }
+      // the cut end, ringed, with a cap of snow on it
+      circ(g, 55, 42, 28); fs(g, WOODL, 6);
+      circ(g, 55, 42, 17); g.strokeStyle = "#d2a878"; g.lineWidth = 4; g.stroke(); circ(g, 55, 42, 7); g.stroke();
+      g.beginPath(); g.moveTo(24, 36); g.quadraticCurveTo(26, 8, 55, 8); g.quadraticCurveTo(84, 8, 86, 36);
+      g.quadraticCurveTo(78, 30, 72, 34); g.quadraticCurveTo(66, 42, 60, 30); g.quadraticCurveTo(50, 24, 42, 34); g.quadraticCurveTo(34, 42, 30, 32); g.quadraticCurveTo(26, 30, 24, 36); g.closePath();
+      g.fillStyle = SNOW; g.fill(); g.save(); g.clip(); g.fillStyle = SNOWS; g.fillRect(66, 0, 30, 50); g.restore();
+      g.strokeStyle = O; g.lineWidth = 4; g.stroke();
     });
   }
 
@@ -498,13 +697,39 @@ window.MOUNTAIN = (() => {
       g.strokeStyle = O; g.lineWidth = 4; for (const x of [80, 120, 160]) { g.beginPath(); g.moveTo(x, 262); g.lineTo(x + (x - 120) * 0.15, 294); g.stroke(); }
     });
   }
-  function carFront(v) {
+  function carFront(v) {   // (prop audit) a carriage seen end-on: a roof overhang with a darker underside, framed windows with
+    // cream curtains, a rivet band, an end door with its own window, a coupling, two-tone spoked wheels
+    const body = v ? "#f6d27e" : TEAL, bodyD = A.shade(body, -0.16), roof = v ? CORAL : RED, roofD = A.shade(roof, -0.18);
     return bake(240, 300, (g) => {
-      rr(g, 20, 30, 200, 30, 12); fs(g, v ? CORAL : RED, 6);
-      rr(g, 30, 50, 180, 210, 12); fs(g, v ? "#f6d27e" : TEAL, 7);
-      rr(g, 90, 110, 60, 140, [10, 10, 0, 0]); fs(g, "#a8dcf0", 5);
-      rr(g, 44, 84, 34, 40, 6); fs(g, "#a8dcf0", 4); rr(g, 162, 84, 34, 40, 6); fs(g, "#a8dcf0", 4);
-      for (const x of [56, 184]) { circ(g, x, 280, 18); fs(g, "#5b4b4f", 5); }
+      for (const x of [56, 184]) {   // the wheels, behind the frame
+        circ(g, x, 278, 19); fs(g, "#5b4b4f", 5); circ(g, x, 278, 12); g.fillStyle = "#7d6c72"; g.fill();
+        g.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; g.moveTo(x, 278); g.lineTo(x + Math.cos(a) * 12, 278 + Math.sin(a) * 12); } g.strokeStyle = "#a8979c"; g.lineWidth = 3.5; g.stroke();
+        circ(g, x, 278, 5); fs(g, GOLDC, 2.5);
+      }
+      const box = () => rr(g, 30, 50, 180, 212, 12);
+      box(); g.fillStyle = body; g.fill(); g.save(); box(); g.clip();
+      g.fillStyle = bodyD; g.fillRect(178, 40, 40, 230); g.fillRect(20, 198, 200, 24);
+      g.fillStyle = A.shade(body, 0.35); for (let x = 42; x < 200; x += 18) { circ(g, x, 210, 3.5); g.fill(); }
+      g.restore(); box(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      // the roof overhang, its darker underside
+      rr(g, 14, 26, 212, 32, 14); fs(g, roof, 6);
+      g.beginPath(); g.moveTo(32, 58); g.lineTo(208, 58); g.lineTo(204, 68); g.lineTo(36, 68); g.closePath(); g.fillStyle = A.shade(body, -0.3); g.fill();
+      g.fillStyle = roofD; g.fillRect(20, 46, 200, 8);
+      // the side windows and the door window: a wood frame, glass, cream curtains drawn back
+      const win = (x, y, w, h) => {
+        rr(g, x - 4, y - 4, w + 8, h + 8, 8); fs(g, WOODL, 4);
+        rr(g, x, y, w, h, 5); g.fillStyle = "#a8dcf0"; g.fill(); g.save(); rr(g, x, y, w, h, 5); g.clip();
+        g.fillStyle = "#c8ecf8"; g.fillRect(x, y, w, h * 0.22);
+        for (const s of [0, 1]) { const cx = s ? x + w : x; g.beginPath(); g.moveTo(cx, y); g.lineTo(cx + (s ? -w * 0.42 : w * 0.42), y); g.quadraticCurveTo(cx + (s ? -w * 0.1 : w * 0.1), y + h * 0.4, cx, y + h * 0.75); g.closePath(); g.fillStyle = CREAM; g.fill(); }
+        g.restore(); rr(g, x, y, w, h, 5); g.strokeStyle = O; g.lineWidth = 3.5; g.stroke();
+      };
+      win(46, 88, 32, 38); win(162, 88, 32, 38);
+      rr(g, 90, 108, 60, 146, [10, 10, 0, 0]); fs(g, bodyD, 5);
+      win(102, 122, 36, 40);
+      circ(g, 140, 196, 5); fs(g, GOLDC, 3);
+      // the frame and the coupling
+      rr(g, 22, 252, 196, 16, 5); fs(g, "#5b4b4f", 4.5);
+      rr(g, 106, 262, 28, 14, 4); fs(g, "#7d6c72", 3.5); circ(g, 120, 280, 6); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
     });
   }
   function eagle(g) {   // a tiny soaring eagle, wings wide (only ever drawn small, far up)
@@ -553,12 +778,14 @@ window.MOUNTAIN = (() => {
     });
     const nearTop = (x) => h * 0.9 + Math.sin(x / w * Math.PI * 6 + 1) * h * 0.03;
     const near = layer(nearTop, "#4f9a6a", O, null);
-    const nc = near.getContext("2d"); nc.setTransform(DPR, 0, 0, DPR, 0, 0); nc.lineJoin = "round"; nc.strokeStyle = O; nc.lineWidth = 1.6;
+    const nc = near.getContext("2d"); nc.setTransform(DPR, 0, 0, DPR, 0, 0); nc.lineJoin = "round"; nc.strokeStyle = O; nc.lineWidth = 2;
     seed = 17; let nearMin = h;
-    for (let x = 6; x < w - 6; x += 9 + rnd() * 16) {   // a dense line of little pines
-      const y = nearTop(x) + 3, r = h * (0.05 + rnd() * 0.05);
+    for (let x = 6; x < w - 6; x += 9 + rnd() * 16) {   // a dense line of pines ((prop audit) a little bigger, two-tone: lit on the left)
+      const y = nearTop(x) + 3, r = h * (0.05 + rnd() * 0.05) * 1.3, dk = rnd() < 0.5;
       nearMin = Math.min(nearMin, y - r * 2.2);
-      nc.beginPath(); nc.moveTo(x, y - r * 2.1); nc.lineTo(x - r * 0.62, y); nc.lineTo(x + r * 0.62, y); nc.closePath(); nc.fillStyle = rnd() < 0.5 ? PINE : PINED; nc.fill(); nc.stroke();
+      nc.beginPath(); nc.moveTo(x, y - r * 2.1); nc.lineTo(x - r * 0.62, y); nc.lineTo(x + r * 0.62, y); nc.closePath(); nc.fillStyle = dk ? PINED : PINE; nc.fill();
+      nc.beginPath(); nc.moveTo(x, y - r * 2.1); nc.lineTo(x - r * 0.62, y); nc.lineTo(x + r * 0.06, y); nc.closePath(); nc.fillStyle = dk ? PINE : PINEM; nc.fill();
+      nc.beginPath(); nc.moveTo(x, y - r * 2.1); nc.lineTo(x - r * 0.62, y); nc.lineTo(x + r * 0.62, y); nc.closePath(); nc.stroke();
     }
     const hh = Math.round(H * 0.12), haze = A.bake((W + 40) * DPR, hh * DPR, (c) => {
       const gr = c.createLinearGradient(0, 0, 0, hh * DPR);
