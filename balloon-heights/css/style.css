@@ -257,6 +257,11 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
 @keyframes storm-rise { from { transform: translateY(110%); } to { transform: translateY(calc(-100vh - 120%)); } }
 @keyframes storm-sway { from { transform: translateX(calc(var(--s) * -1)) rotate(-5deg); } to { transform: translateX(var(--s)) rotate(5deg); } }
 .storm.go { transition: opacity .3s; opacity: 0; }
+.skip-chip { position: fixed; z-index: 60; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); pointer-events: none;
+  font-size: 14px; font-weight: 500; background: var(--cream); border: 2px solid var(--outline); border-radius: 999px; padding: 2px 12px; opacity: .92; }
+.skip-chip[hidden] { display: none; }
+html { overflow-x: hidden; overscroll-behavior: none; }   /* the overflow-clip pattern: a win never widens the page */
+body { overflow-x: clip; }
 
 /* ---------- very narrow phones (320px): the button row fits without spilling off the sides ---------- */
 @media (max-width: 360px) {

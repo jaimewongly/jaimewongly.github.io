@@ -229,3 +229,10 @@ html body {
 .seg button, .tools button { position: relative; }
 .seg button::after { content: ""; position: absolute; inset: -7px -1px; }
 .tools button::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }
+
+/* the win's Tap to skip chip, and the overflow-clip pattern (game-ui.md) */
+.skip-chip { position: fixed; z-index: 60; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); pointer-events: none;
+  font-size: 14px; font-weight: 500; background: #fffaf3; border: 2px solid #7a4e32; border-radius: 999px; padding: 2px 12px; opacity: .92; }
+.skip-chip[hidden] { display: none; }
+html { overflow-x: hidden; overscroll-behavior: none; }   /* the overflow-clip pattern: a win never widens the page */
+body { overflow-x: clip; }

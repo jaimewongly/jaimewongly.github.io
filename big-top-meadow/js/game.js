@@ -436,7 +436,7 @@
       ptr = { id: e.pointerId, start: i, last: i, painting: false, lp: 0, lpFired: false, x: e.clientX, y: e.clientY, axis: null };
       if (e.button === 2) { if (!tree[i]) startPaint(i); else ptr.tree = true; return; }
       ptr.lp = setTimeout(() => {
-        if (ptr && !ptr.painting && !ptr.tree) { ptr.lpFired = true; startPaint(ptr.start); if (navigator.vibrate) navigator.vibrate(8); }
+        if (ptr && !ptr.painting && !ptr.tree) { ptr.lpFired = true; startPaint(ptr.start); SND.buzz("select"); }
       }, 380);
     });
     board.addEventListener("pointermove", e => {
@@ -549,7 +549,14 @@
     skipOn();
   }
   // a tap or key press during the show skips to the end: train parked, tents happy, card up
+  // Taps and keys do nothing for the first 1.2 s (the tap that placed the last tent mustn't skip it), then a small
+  // "Tap to skip" chip shows and a tap, Enter, Space or Escape skips (wins.md)
+  const GRACE = 1200;
+  let skipT0 = 0, skipChip = null, skipChipT = 0;
   function skipShow(e) {
+    if (e.type === "keydown" && !["Enter", " ", "Escape"].includes(e.key)) return;
+    if (performance.now() - skipT0 < GRACE) return;
+    if (e.type === "keydown") e.preventDefault();
     skipOff();
     if (!done || !$("win").hidden) return;
     winTimers.forEach(clearTimeout); winTimers = [];
@@ -568,8 +575,16 @@
     document.addEventListener("click", eat, true);
     setTimeout(() => document.addEventListener(e.type, off, true));
   }
-  function skipOn() { document.addEventListener("pointerdown", skipShow, true); document.addEventListener("keydown", skipShow, true); }
-  function skipOff() { document.removeEventListener("pointerdown", skipShow, true); document.removeEventListener("keydown", skipShow, true); }
+  function skipOn() {
+    skipT0 = performance.now();
+    skipChip = document.createElement("div"); skipChip.className = "skip-chip"; skipChip.textContent = "Tap to skip"; skipChip.hidden = true; document.body.appendChild(skipChip);
+    skipChipT = setTimeout(() => { if (skipChip) skipChip.hidden = false; }, GRACE);
+    document.addEventListener("pointerdown", skipShow, true); document.addEventListener("keydown", skipShow, true);
+  }
+  function skipOff() {
+    clearTimeout(skipChipT); if (skipChip) { skipChip.remove(); skipChip = null; }
+    document.removeEventListener("pointerdown", skipShow, true); document.removeEventListener("keydown", skipShow, true);
+  }
   // the win card sits in the middle of the board, kept on screen
   function cardOverBoard(card, board) {
     if (!card || !board) return;
@@ -792,16 +807,16 @@
       else m += `<div class="cell"></div>`;
     });
     m += `</div>`;
-    if (badge) m += `<div class="badge ${badge === "✓" ? "yes" : "no"}" aria-label="${badge === "✓" ? "allowed" : "not allowed"}">${HOUSE_ICONS.svg(badge === "✓" ? "check" : "no")}</div>`;
+    if (badge) m += `<div class="badge ${badge === "yes" ? "yes" : "no"}" aria-label="${badge === "yes" ? "allowed" : "not allowed"}">${HOUSE_ICONS.svg(badge === "yes" ? "check" : "no")}</div>`;
     return m + `</div>`;
   }
   const pic = (inner, lab) => `<div class="pic">${inner}<div>${lab}</div></div>`;
   const rule = (num, text, pics) => `<div class="rule"><div class="rt"><span class="rnum">${num}</span><span>${text}</span></div><div class="pics">${pics}</div></div>`;
   $("rules").innerHTML =
     rule(1, "Every tree gets <b>its own tent</b>, right next to it: up, down, left or right. One tree, one tent.",
-      pic(mini(["TA"], "✓"), "next to its tree") + pic(mini(["T.", ".A"], "✗"), "corners don't count")) +
+      pic(mini(["TA"], "yes"), "next to its tree") + pic(mini(["T.", ".A"], "no"), "corners don't count")) +
     rule(2, "<b>Tents never touch each other.</b> Not side by side, and <b>not even corner to corner</b>, even when each tent has its own tree.",
-      pic(mini(["TT", "XX"], "✗"), "side by side") + pic(mini(["TX", "XT"], "✗"), "corner to corner") + pic(mini(["T.T", "A.B"], "✓"), "a gap between")) +
+      pic(mini(["TT", "XX"], "no"), "side by side") + pic(mini(["TX", "XT"], "no"), "corner to corner") + pic(mini(["T.T", "A.B"], "yes"), "a gap between")) +
     rule(3, "The <b>tickets</b> say how many tents are in each row and column.",
       pic(`<div style="display:flex;gap:4px;align-items:center">${ART.ticket(2, 30, 26)}${mini(["A.B"], "")}</div>`, "2 tents in this row")) +
     rule(4, "<b>Tap</b> to pitch or take down a tent. <b>Long-press</b> or <b>right-click</b> for grass, a note that says \"no tent here\". <b>Drag</b> to paint grass across many squares: a drag goes straight along one row or column.",

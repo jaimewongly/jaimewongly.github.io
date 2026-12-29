@@ -772,7 +772,11 @@
   // and the horses hop. A tap on the board skips to the card.
   let showTimers = [], showRaf = 0;
   const later = (ms, f) => showTimers.push(setTimeout(f, ms));
+  // tap to skip (wins.md): nothing skips for the first 1.2 s, then a small "Tap to skip" chip shows
+  const GRACE = 1200;
+  let showT0 = 0, skipChip = null;
   function stopShow() {
+    if (skipChip) { skipChip.remove(); skipChip = null; }
     showTimers.forEach(clearTimeout); showTimers = [];
     cancelAnimationFrame(showRaf); showRaf = 0;
     FX.stop();
@@ -784,6 +788,9 @@
     const b = B, all = b.allBulbs(), awn = b.awnBulbs, board = $("board");
     if (reduced()) { all.forEach((g) => b.lightBulb(g, true)); SND.win(0.2); later(700, showRibbon); return; }
     board.classList.add("showing");
+    showT0 = performance.now();
+    skipChip = document.createElement("div"); skipChip.className = "skip-chip"; skipChip.textContent = "Tap to skip"; skipChip.hidden = true; document.body.appendChild(skipChip);
+    later(GRACE, () => { if (skipChip) skipChip.hidden = false; });
     const box = () => board.getBoundingClientRect();
     // 1. lights down, drumroll, spotlights, the bulbs race round the arch (faster and faster)
     const ROLL = 1100;
@@ -832,13 +839,15 @@
       b.horseAt.forEach((h, id) => { h.g.style.setProperty("--d", `${(id % b.C) * 0.07 + Math.floor(id / b.C) * 0.05}s`); h.g.classList.add("cheer"); });
     });
     later(T0 + SPIN + 1700, () => { b.horseAt.forEach((h) => h.g.classList.remove("cheer")); board.classList.remove("showing", "thump"); });
-    later(T0 + SPIN + 1300, showRibbon);
+    later(T0 + SPIN + 1300, () => { if (skipChip) { skipChip.remove(); skipChip = null; } showRibbon(); });
   }
-  // a tap during the show skips to the end
-  $("board").addEventListener("pointerdown", () => {
-    if (!$("board").classList.contains("showing") || !B) return;
-    stopShow(); B.setLive(null); B.allBulbs().forEach((g) => B.lightBulb(g, true)); showRibbon();
-  });
+  // a tap during the show skips to the end (after the grace); so do Enter, Space and Escape
+  function skipShow() {
+    if (!$("board").classList.contains("showing") || !B || performance.now() - showT0 < GRACE) return false;
+    stopShow(); B.setLive(null); B.allBulbs().forEach((g) => B.lightBulb(g, true)); showRibbon(); return true;
+  }
+  $("board").addEventListener("pointerdown", skipShow);
+  document.addEventListener("keydown", (e) => { if (["Enter", " ", "Escape"].includes(e.key) && skipShow()) e.preventDefault(); });
   function showRibbon() {
     SND.buzz("success");   // the very end of the show
     const r = $("board").getBoundingClientRect(), rb = $("ribbon");

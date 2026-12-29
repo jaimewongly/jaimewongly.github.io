@@ -25,9 +25,11 @@ list is the handbook's new-game checklist; the parts helpers most often get wron
    - an `ARCADE_PLACE` line (one of castle, observatory, windmill, booknook, bakery, cottage, fair, station,
      harbour; the hub may move it);
    - its id in `ARCADE_ORDER` (shelf order; its position inside a town place follows this order too);
-   - its `ARCADE_GAMES` entry: `id, name, url, img: "img/<id>.jpg", blurb, color, tags` and a `read(s)` that turns
-     its save into stat chips, read only, every key may be missing.
-5. **Save prefix** in `arcade/js/move.js` `SAVES` (the Move my progress code only copies listed prefixes).
+   - its `ARCADE_GAMES` entry: `id, name, url, img: "img/<id>.jpg", saves, blurb, color, tags` and a `read(s)` that
+     turns its save into stat chips, read only, every key may be missing.
+5. **Save prefixes**: `saves: ["<prefix>"]` in that entry, right after `img`, covering every localStorage key the
+   game writes (old names too). Move my progress builds its list from these; `python tools/check_launch.py <id>`
+   fails if a key in the game's code isn't covered.
 6. **Smoke hook** in `tools/smoke/hooks.json`: a way to force the win (`"js": "__x.demoWin()"`, with shot times).
    Build the test switch in from the start.
 7. **Cover placeholder is not yours to invent:** don't make a `tools/tile.html`. The hub makes the cover with
@@ -56,6 +58,40 @@ Do all of these. Missing one has happened before (no notice paper, no portfolio 
 | 13 | **Portfolio card**, first in its kind group, counts bumped | [covers-og-portfolio.md](covers-og-portfolio.md) |
 | 14 | Handbook: add the game to `games.md` (and `cast.md` if a buddy changed) | `arcade-handbook` |
 | 15 | Tell Jaime it's live in one short message with the link; say once if something needs her own ears or eyes | |
+
+## games.js is the master list
+
+`arcade/js/games.js` is the one list of games. Everything that needs "every game" reads it, or is checked
+against it. Adding, hiding, renaming or retiring a game is a games.js change first; never start a new hand-kept list.
+
+Read straight from games.js (nothing else to edit):
+
+| What | How |
+|---|---|
+| The shelf, the List, search, chip counts | `arcade/js/arcade.js` (`ARCADE_GAMES`, `ARCADE_HIDDEN`, `ARCADE_ORDER`, `ARCADE_KIND`) |
+| The town: which building each game is in, the "New games!" board, ribbons | `town.js` / `town-art.js` (`ARCADE_PLACE`, `ARCADE_ADDED`, `ARCADE_UPDATED`, `ARCADE_TOWN_TWINS`) |
+| Move my progress: which saves move | `move.js` builds its list from every entry's `saves:` (hidden and retired games too) plus `OTHER_SAVES` (`arcade.`, `cozy.`, `sound-lab-`) |
+| The museum café's Menus card: names, hidden games left out | `museum.js` `menus()` |
+| Offline pre-load in the installed web app | `arcade.js` `preloadGames()` |
+| The smoke robot's game list | `tools/smoke/smoke.py` `read_games()` |
+| Cover check, share pictures, card colours | `arcade/tools/covers/check_covers.py`, `arcade/tools/og/make_og.py` |
+| The iPhone app's games | the app repo's `build.py` `live_games()` reads games.js at the ref (every entry not hidden, minus `config.json` `exclude_games`) |
+
+Can't be derived (hand-picked content or another repo), so `python tools/check_launch.py --all` checks them:
+
+| What | Check |
+|---|---|
+| `saves:` prefixes vs the game's own localStorage keys | FAIL if a key in its code is uncovered, or an entry has no `saves:` |
+| `ARCADE_ADDED`, `ARCADE_PLACE`, `ARCADE_KIND`, `ARCADE_ORDER` | FAIL if the game is missing |
+| Notice-board papers (`town.js` `NEW_NEWS`), What's new (`whatsnew.js`) | for a fresh game: no paper WARN, no line FAIL |
+| `tools/smoke/hooks.json` win hooks | FAIL if missing |
+| Cover recipe (`covers.html` CTHEME) and `arcade/tools/covers/themes.py` row | FAIL if missing |
+| Cast homes (`dress-up/tools/build_visit.py` `ARCADE`) | FAIL if a home isn't a games.js id, WARN if it's hidden |
+| Portfolio cards and chip counts (portfolio repo) | WARN if a live game has no card, or a count doesn't match the cards |
+
+Fine as they are: `arcade/sw.js` `SHELL` (the arcade's own files plus a few shared scripts, no game list);
+`peek.js` `FRIENDS` and `outfits.js` `BANK` (art for the games that have it; no entry just means no peeker);
+museum halls and signs (each tied to one game's data, written by hand); the retired `arcade/tools/cards/`.
 
 Rules that came from mistakes:
 

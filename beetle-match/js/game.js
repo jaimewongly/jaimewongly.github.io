@@ -669,5 +669,7 @@
   window.BEETLE = { get G() { return G; }, get S() { return S; }, startGame, toMenu, openCase, scuttle, fit,
     flipAt(slot) { const k = G.slots[slot]; const el = cardEl(k); if (el) el.click(); },
     // solve n pairs straight away (for pictures)
-    solve(n, who = 1) { let c = 0; for (const k of G.slots) { if (c >= n) break; const card = G.cards[k]; if (card.by) continue; const j = G.cards.findIndex((x, i) => i !== k && !x.by && x.b === card.b); card.by = G.cards[j].by = who; card.seen = G.cards[j].seen = true; if (!S.found.includes(card.b)) S.found.push(card.b); c++; } persist(); render(); } };
+    solve(n, who = 1) { let c = 0; for (const k of G.slots) { if (c >= n) break; const card = G.cards[k]; if (card.by) continue; const j = G.cards.findIndex((x, i) => i !== k && !x.by && x.b === card.b); card.by = G.cards[j].by = who; card.seen = G.cards[j].seen = true; if (!S.found.includes(card.b)) S.found.push(card.b); c++; } persist(); render(); },
+    // for the smoke robot: every pair found, then the win show as it really plays
+    demoWin() { if (!G || G.won) return 0; this.solve(99); win(); return 1; } };
 })();

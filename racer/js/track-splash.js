@@ -6,7 +6,7 @@
 // on your left until the pools are little blue dots far below. At the top, the launch deck, and THE BIG DROP: a long
 // steep open slide straight down, water running down it with you. At its foot THE WHIRLPOOL: round and down a giant
 // funnel (the swirling water on your left, floats circling the plughole), and out of the bottom through THE SPLASH
-// TUNNEL (a tube slide) and off its lip, flying over the splash pool. Then the LAZY RIVER S under mushroom fountains,
+// TUNNEL (a tube slide) and off its lip, flying over the splash pool. Then the LAZY RIVER S past water cannons and bucket trees,
 // through THE SPLASH FORT under the giant tipping bucket (it fills, tips and pours a huge splash down either side of
 // the road), round the WAVE POOL on the boardwalk (the waves rolling in under the deck, the slide tower coming round
 // into view across the water), and home past the giant floats on the floaties lagoon.
@@ -86,12 +86,34 @@
   const r2 = () => (rnd() < 0.5 ? 0 : 1), r3 = () => (rnd() * 3) | 0;
   const nearWater = (s, sd) => { const r = sd > 0 ? s.rivR : s.rivL; return r && r[0] < 12 ? r : null; };
 
+  // the busy park (glow-up): pools with swimmers on the lawn, lifeguard chairs and towel racks by them, snack shacks;
+  // the scatter below leaves room round them (it still draws its numbers, so nothing else moves)
+  const busy = new Set(), keep = (i, sd, n) => { for (let k = -n; k <= n; k++) busy.add(((i + k + N) % N) * 2 + (sd > 0 ? 1 : 0)); };
+  const POOLS = [[at.pad + 22, -4.3, 0], [at.pad + 72, 4.5, 1], [at.start + 64, -4.6, 1], [at.lazy + 172, -4.4, 0], [at.beach + 22, 4.2, 1], [at.home + 120, 4.4, 0]];
+  POOLS.forEach(([i, x, v], n) => {
+    const sd = x < 0 ? -1 : 1;
+    S(i, "wppool" + v, x, { ph: n * 1.7, n: n * 3 }); keep(i, sd, 12);
+    S(i + 9, "wpchair", sd * (Math.abs(x) - 1.55), { seg: i + 9, dry: true });
+    S(i - 10, "wptowel" + (n % 2), sd * (Math.abs(x) - 1.75));
+  });
+  for (const [i, x] of [[at.pad + 46, 3.3], [at.lazy + 66, -3.5], [at.beach + 44, -3.2]]) { S(i, "wpsnack", x); keep(i, x < 0 ? -1 : 1, 6); }
+  // friends floating down the lazy river and round the lagoon in rubber rings
+  [[at.lazy + 34, "rivL"], [at.lazy + 150, "rivR"], [at.lazy + 214, "rivR"], [at.lazy + 286, "rivR"], [at.home + 50, "rivL"], [at.home + 170, "rivL"]].forEach(([i, key], n) => {
+    const rv = seg(i)[key]; if (rv) S(i, "wpswim", (key === "rivL" ? -1 : 1) * (rv[0] + 1.3 + (n % 3) * 0.5), { ph: n * 2.3, n: 20 + n, f: true });
+  });
+  // spray arches over the road: you drive through the shower (and get splashed, js/scenery-splash.js fx)
+  const sprays = [at.pad + 36, at.lazy + 250, at.beach + 34, at.home + 150];
+  sprays.forEach((i, n) => S(i, "wpspray" + (n % 2), 0, { wide: true, seg: i }));
+  // more slide tubes looping over the road on the ground, and bunting across it
+  for (const [i, v] of [[at.pad + 60, 1], [at.lazy + 20, 2], [at.home + 30, 0]]) S(i, "wparc" + v, 0, { wide: true, seg: i, ph: v });
+  for (const i of [at.start + 40, at.pad + 96, at.beach + 10, at.home + 210]) S(i, "bunting" + (i % 2), 0, { wide: true });
   // a scatter of the park's things, a little random so it never looks tiled (sizes and kinds vary, some face the other way)
   for (let i = 0; i < N; i += 3) {
     const s = seg(i), z = s.zone;
     if (s.deck || s.flume || s.gap || z === "tower" || z === "top" || z === "fort" || (i > START - 8 && i < START + 8)) continue;
     for (const sd of [-1, 1]) {
       const rv = nearWater(s, sd), r = rnd();
+      if (busy.has(i * 2 + (sd > 0 ? 1 : 0))) { rnd(); rnd(); continue; }
       if (rv) {   // the riverbank: rocks and flowers on the bank, floats drifting on the water
         if (r < 0.16) S(i, "wpfloat" + ((rnd() * 4) | 0), sd * (rv[0] + 1.4 + rnd() * 3.2), { ph: rnd() * 6, f: true });
         else if (r < 0.26 && rv[0] > 1.6) S(i, "wprock" + r2(), sd * (rv[0] - 0.05 - rnd() * 0.12), { ph: rnd() * 6 });
@@ -111,19 +133,21 @@
   S(at.court + 12, "wpkiosk", -2.7, { ph: 2 });
   for (let k = 0; k < 4; k++) { S(at.start + 6 + k * 18, "wpflag", -1.7, { ph: k * 1.3 }); S(at.start + 15 + k * 18, "wpflag", 1.7, { ph: k * 1.3 + 0.6 }); }
   S(at.court + 30, "wpsign0", -2.0);
-  // the splash pad: little fountain jets popping up out of the ground, mushroom fountains, the tower sign
+  // the splash pad: little fountain jets popping up out of the ground, the water toys (bucket trees, water cannons), the tower sign
   for (const [k, x] of [[16, -2.4], [32, 2.6], [50, -2.8], [66, 2.3], [84, -2.5]]) S(at.pad + k, "wpjet", x, { ph: k * 0.7 });
-  for (const [k, x] of [[24, 3.4], [58, -3.6], [92, 3.2]]) S(at.pad + k, "wpshroom", x, { ph: k * 0.3, v: k % 2 });
+  for (const [k, x] of [[24, 3.4], [58, -3.6], [92, 3.2]]) S(at.pad + k, "wpshroom", x, { ph: k * 0.3, v: k % 2 ? (x < 0 ? 2 : 1) : 0 });
   S(at.tower - 14, "wpsign1", -1.75);
   // THE SLIDE TOWER: the tower's wall on your right all the way up (one wall laid along the road, js/scenery.js
   // kit.wall), the white railing on your left (kit.fence), the steel legs under the ramp's edge going down to the park,
   // and the tangled slide tubes looping out of the tower, over the road and away down to the pools
-  range(at.tower - 2, at.top + 6, (s, i) => { if ((i - at.tower) % 2 === 0) S(i, "wpcore", 1.42); });
-  range(at.tower, at.drop + 2, (s, i) => { if ((i - at.tower) % 3 === 0) S(i, "wprail", -1.3); });
-  range(at.tower + 6, at.top, (s, i) => { if ((i - at.tower) % 14 === 6) S(i, "wpleg", -1.34, { seg: i }); });
-  for (let k = 0, i = at.tower + 30; i < at.top - 12; k++, i += 38) S(i, "wparc" + (k % 3), 0, { wide: true, seg: i, ph: k });
+  range(at.tower, at.top + 6, (s, i) => { if ((i - at.tower) % 2 === 0) S(i, "wpcore", 1.42, { tw: i }); });
+  // the tower's entrance: a big arched doorway over the foot of the ramp (it hides where the tower wall starts)
+  S(at.tower - 1, "wpentry", 0, { wide: true, seg: at.tower - 1 });
+  range(at.tower, at.drop + 2, (s, i) => { if ((i - at.tower) % 3 === 0) S(i, "wprail", -1.3, { tw: i }); });
+  range(at.tower + 6, at.top, (s, i) => { if ((i - at.tower) % 14 === 6) S(i, "wpleg", -1.34, { seg: i, tw: i }); });
+  for (let k = 0, i = at.tower + 30; i < at.top - 12; k++, i += 38) S(i, "wparc" + (k % 3), 0, { wide: true, seg: i, ph: k, tw: i });
   let lastLevel = 0;
-  range(at.tower, at.top, (s, i) => { const lv = Math.floor(s.alt * 4); if (lv > lastLevel && lv < 4) { lastLevel = lv; S(i, "wplevel" + (lv - 1), -1.55); } });
+  range(at.tower, at.top, (s, i) => { const lv = Math.floor(s.alt * 4); if (lv > lastLevel && lv < 4) { lastLevel = lv; S(i, "wplevel" + (lv - 1), -1.55, { tw: i }); } });
   // the launch deck: flags, the slide's start gate ("Big Drop!") over the road where the drop begins
   for (const [k, x] of [[4, -1.62], [14, -1.62], [24, -1.62]]) S(at.top + k, "wpflag", x, { ph: k * 0.4 });
   range(at.top, at.drop, (s, i) => { if ((i - at.top) % 3 === 1) S(i, "wprail", 1.42); });
@@ -143,8 +167,8 @@
   S(at.tube - 12, "wpsign2", 1.75);
   // the splash pool under the flight: fountain jets either side and the landing bank
   for (const [k, x] of [[2, -2.4], [8, 2.5], [14, -2.6], [20, 2.4]]) S(LIP + k, "wpjet", x, { ph: k * 0.6, big: true });
-  // the lazy river: mushroom fountains raining on the water's edge, palms and loungers, and a looping slide on stilts
-  for (const [k, sd] of [[40, -1], [96, -1], [150, 1], [210, 1], [270, 1]]) { const s = seg(at.lazy + k), rv = sd > 0 ? s.rivR : s.rivL; S(at.lazy + k, "wpshroom", sd * ((rv ? rv[0] : 2) + 0.9), { ph: k * 0.3, v: k % 2, wet: true }); }
+  // the lazy river: water toys at the water's edge (kind wpshroom: v0 a bucket tree, v1/v2 a cannon aimed right/left), palms and loungers, and a looping slide on stilts
+  for (const [k, sd] of [[40, -1], [96, -1], [150, 1], [210, 1], [270, 1]]) { const s = seg(at.lazy + k), rv = sd > 0 ? s.rivR : s.rivL; S(at.lazy + k, "wpshroom", sd * ((rv ? rv[0] : 2) + 0.9), { ph: k * 0.3, v: k % 2 ? (sd < 0 ? 2 : 1) : 0, wet: true }); }
   S(at.lazy + 60, "wploop", 6.4, { seg: at.lazy + 60, ph: 0 });
   S(at.lazy + 230, "wploop", -6.8, { seg: at.lazy + 230, ph: 2 });
   S(at.lazy + 180, "wpkiosk", -2.7, { ph: 3 });
@@ -206,7 +230,7 @@
 
   // cup: 7, the Daydream Cup (js/cup.js): Pancake Peaks, Tick Tock Speedway, Splash Slide Park, Up the Beanstalk (the finale)
   const T = { id: "splash", theme: "splash", song: "splash", cup: 7, name: "Splash Slide Park", blurb: "Up the slide tower, down the big drop",
-    SEG, segs, N, LEN, START, parcels, sweets, pads, map, mapAspect, stretch: Object.assign({ lip: LIP }, at), jumps, TOP,
+    SEG, segs, N, LEN, START, parcels, sweets, pads, map, mapAspect, stretch: Object.assign({ lip: LIP }, at), jumps, TOP, sprays,
     at: (z) => segs[Math.floor((((z % LEN) + LEN) % LEN) / SEG) % N] };
   (window.TRACKS = window.TRACKS || []).push(T);
 })();
