@@ -57,7 +57,7 @@
         <button class="round" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.2" y="5" width="4" height="14" rx="1.6" fill="#7a4e32"/><rect x="13.8" y="5" width="4" height="14" rx="1.6" fill="#7a4e32"/></svg></button>
       </div>
       <div class="neck-wrap">
-        <canvas id="neck" aria-label="Lion's double bass. Tap a string as its note reaches the ring. Keys D, F, J and K."></canvas>
+        <canvas id="neck" aria-label="Lion's double bass. Tap a string as its note reaches the ring (on Easy, tap anywhere as it reaches the bar). Keys D, F, J and K."></canvas>
         <p class="tuning" id="tuning" hidden>The band is tuning up...</p>
       </div>
       <p class="hint-line" id="hintLine"></p>
@@ -91,7 +91,7 @@
         <li>A missed note still plays, just more quietly. Nothing ever stops the song.</li>
         <li>Good timing builds the <b>groove</b>: the stage lights up, the room joins in and the band plays fuller. A miss only takes it down a little.</li>
         <li>Each song gives <b>one to three stars</b> for timing. Miss no notes for a <b>Perfect take</b>: a gold record on the song.</li>
-        <li><b>Easy</b> plays the beats, and any string counts. <b>Hard</b> plays every note on its own string.</li>
+        <li><b>Easy</b> plays the beats: every note falls on one <b>wide bar</b>, and you can tap anywhere. <b>Hard</b> plays every note on its own string.</li>
         <li>On a keyboard: D, F, J and K are the four strings. Space pauses.</li>
         <li>Taps feel early or late? Settings has a <b>Timing</b> check.</li>
       </ul>
@@ -141,8 +141,8 @@
   <script src="../house/js/house-kit.js?v=20261227care"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
   <script src="js/songs.js?v=20261228fixe"></script>
-  <script src="js/music.js?v=20261228fixc"></script>
-  <script src="js/game.js?v=20261228fixb"></script>
+  <script src="js/music.js?v=20261229req"></script>
+  <script src="js/game.js?v=20261228fix"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

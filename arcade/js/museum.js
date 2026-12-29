@@ -26,7 +26,7 @@
     cafe: { kind: "cupcake", name: "Café", things: "cupcakes", plaque: "The cupcake menu", game: "Two by Two", hint: "Tap a cupcake for its plaque. Try the bell, the jar, the cup, the plate and the window." },
     bugzoo: { kind: "beetle", name: "Bug Zoo", things: "beetles", plaque: "The beetle book", game: "Beetle Match", hint: "Tap a beetle for its plaque. Tap or hold anywhere else and see what happens." },
   };
-  ROOMS.lounge = { kind: null, name: "Jazz Lounge", sub: "the house band, live", hint: "Tap a friend for a solo." };
+  ROOMS.lounge = { kind: null, name: "Jazz Lounge", sub: "the house band, live", hint: "Tap a friend for a solo. Tap Next for another song: every song you've played in Jazz Jam can be requested too." };
   // the Dinosaur Hall (2026-12-27): Hoodoo Digs' dinosaurs, fossils and gems, in a tall gallery (js/museum-dino.js)
   ROOMS.dinohall = { kind: "fossil", name: "Dinosaur Hall", things: "finds", plaque: "The fossil book", game: "Hoodoo Digs", hint: "Tap a plate or a find for its plaque, and a finished skeleton to see it dance." };
   const ORDER = ["aquarium", "cafe", "bugzoo"];   // the collections (the Jazz Lounge's card comes after them)
@@ -990,30 +990,48 @@
   // over them with a few notes, they bounce, and the music brings their instrument forward for a few bars from the
   // next beat (js/museum-music.js). The gold bar is the song picker: back, the title, and Next all change the tune,
   // which is remembered. With the sound off a solo still shows, for a few seconds.
+  // After the four house tunes, the picker steps on through the Jazz Jam songs you've played (requests, with their
+  // stars and gold record from the game): the band plays the real Jazz Jam song, then goes back to its own tune.
+  // During a request a tapped friend's spotlight and bounce still show, but the music stays the song's own.
   let castReady = false, soloT = [];
-  const tuneName = () => (M && M.tunes ? M.tunes[M.tune()] : "Teacup Swing");
+  // the picker's list: the house tunes, then the requests
+  const songs = () => (M && M.tunes ? M.tunes.map((name, i) => ({ name, i })) : [{ name: "Teacup Swing", i: 0 }]).concat(M && M.requests ? M.requests() : []);
+  function songAt(list) { const r = M && M.requested ? M.requested() : null; if (r) { const k = list.findIndex((s) => s.id === r.id); if (k >= 0) return k; } return M && M.tune ? M.tune() : 0; }
+  const tuneName = () => { const l = songs(); return (l[songAt(l)] || l[0]).name; };
+  const STAR = (on) => `<svg class="jz-st${on ? "" : " off"}" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0,-9.5 L2.8,-3.2 L9.6,-2.8 L4.4,1.6 L6,8.4 L0,4.8 L-6,8.4 L-4.4,1.6 L-9.6,-2.8 L-2.8,-3.2 Z" fill="${on ? "#ff9f1c" : "none"}" stroke="#7a4e32" stroke-width="2.2" stroke-linejoin="round"${on ? "" : ' opacity=".5"'}/></svg>`;
+  const RECORD = `<svg class="jz-st" viewBox="-12 -12 24 24" aria-hidden="true"><circle r="9.5" fill="#e0b04a" stroke="#7a4e32" stroke-width="2.2"/><circle r="6" fill="none" stroke="#f6d784" stroke-width="1.4"/><circle r="3.4" fill="#ffd45e" stroke="#7a4e32" stroke-width="1.6"/></svg>`;
   function jzBar() {
-    const n = M && M.tunes ? M.tunes.length : 1, i = M && M.tunes ? M.tune() : 0;
+    const l = songs(), i = songAt(l), s = l[i] || l[0], n = l.length;
+    const sub = s.id ? `<small class="jz-req">${s.genre ? `${esc(s.genre)}, ` : ""}from Jazz Jam <b>${[0, 1, 2].map((k) => STAR(k < s.stars)).join("")}${s.gold ? RECORD : ""}</b></small>` : `<small>tap to change the song</small>`;
+    const said = s.id ? `, a Jazz Jam song${s.genre ? ", " + s.genre : ""}, ${s.stars} of 3 stars${s.gold ? ", a gold record" : ""}` : "";
     $("mu-jz").innerHTML = `<button type="button" class="go jz-arw" data-jz="prev" aria-label="The song before">${A.ICON.back}</button>
-      <button type="button" class="t" data-jz="next" aria-label="Now playing: ${esc(tuneName())}, song ${i + 1} of ${n}. Tap to change the song."><span><i>Now playing: </i>${esc(tuneName())}</span><small>tap to change the song</small></button>
+      <button type="button" class="t" data-jz="next" aria-label="Now playing: ${esc(s.name)}${esc(said)}, song ${i + 1} of ${n}. Tap to change the song."><span><i>Now playing: </i>${esc(s.name)}</span>${sub}</button>
       <button type="button" class="go" data-jz="next" aria-label="The next song">Next${A.ICON.next}</button>`;
   }
+  // the "Now playing" board: a long name gets smaller letters, so it stays on the board
+  function boardName(name) { const nm = $("muJzName"); if (!nm) return; nm.textContent = name; nm.setAttribute("font-size", name.length > 19 ? 10.5 : name.length > 16 ? 12 : 14); }
   function drawLounge(sc) {
     sc.style.setProperty("--ar", L.w / L.h);
     sc.innerHTML = L.room({ cast: castReady, tune: tuneName() });
     sc.setAttribute("aria-label", "The Jazz Lounge. The house band is on stage: Lion, Luigi, Snowball, Leelee and Pepper.");
-    jzBar(); keepTime(sc); tried("lounge", "visit");
+    jzBar(); keepTime(sc); boardName(tuneName()); tried("lounge", "visit");
   }
   // the sway's length follows the tune's beat
   function keepTime(sc) { const b = M && M.beatLen ? M.beatLen() : .45; sc.style.setProperty("--beat", (b * 2).toFixed(3) + "s"); }
   function pickTune(d) {
     if (!M || !M.setTune) return;
-    const i = M.setTune(M.tune() + d); stopSolo();
-    const sc = $("mu-scene"), nm = $("muJzName"); if (nm) nm.textContent = M.tunes[i];
-    jzBar(); if (sc) { keepTime(sc); flash(sc, "jz-new", 900); }
+    const l = songs(), k = ((songAt(l) + d) % l.length + l.length) % l.length, s = l[k];
+    if (!s.id || !M.request || !M.request(s.id)) M.setTune(s.id ? 0 : s.i);
+    stopSolo(); retune(true);
     const b = $("mu-jz").querySelector(`[data-jz="${d < 0 ? "prev" : "next"}"]`); if (b) b.focus({ preventScroll: true });
     if (M.isOn() && !M.playing()) M.setOn(true);
   }
+  // the bar, the board and the sway follow the song (also when a request ends by itself)
+  function retune(fl) {
+    const sc = $("mu-scene"); jzBar(); boardName(tuneName());
+    if (sc) { keepTime(sc); if (fl) flash(sc, "jz-new", 900); }
+  }
+  if (M && M.onChange) M.onChange(() => { if (route.room === "lounge" && !route.all) { stopSolo(); retune(true); } });
   function stopSolo() { soloT.forEach(clearTimeout); soloT = []; const sc = $("mu-scene"); if (sc) sc.removeAttribute("data-solo"); }
   function soloFor(who) {
     const sc = $("mu-scene"); if (!sc || sc.getAttribute("data-solo") === who) return;
