@@ -76,7 +76,7 @@ window.JJ_MUSIC = (() => {
 
   // ---------- the drawn voices ----------
   const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
-  let bank = null;   // { ctx, bass: {midi: AudioBuffer}, piano: {...}, noise, ride, wave }
+  let bank = null;   // { ctx, bass: {midi: AudioBuffer}, piano: {...}, noise, ride (the crashes' metal), rideV (the ride's), wave }
   function additive(c, f0, secs, parts, attack, thump) {
     const sr = c.sampleRate, n = Math.floor(secs * sr), buf = c.createBuffer(1, n, sr), d = buf.getChannelData(0);
     for (const [k, amp, tau, B] of parts) {
@@ -103,10 +103,19 @@ window.JJ_MUSIC = (() => {
     return b;
   }
   function noiseBuf(c, secs) { const n = Math.floor(c.sampleRate * secs), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return b; }
-  function rideBuf(c) {
-    const sr = c.sampleRate, n = Math.floor(sr * 1.4), b = c.createBuffer(1, n, sr), d = b.getChannelData(0);
-    [[3150, 1], [4280, 0.7], [5360, 0.55], [6900, 0.4], [2520, 0.5]].forEach(([f, a]) => { for (let i = 0; i < n; i++) d[i] += a * Math.sin(2 * Math.PI * f * i / sr + f) * Math.exp(-i / (sr * 0.45)); });
-    let hp = 0, prev = 0; for (let i = 0; i < n; i++) { const x = Math.random() * 2 - 1; hp = 0.85 * (hp + x - prev); prev = x; d[i] += hp * 1.1 * Math.exp(-i / (sr * 0.1)); }
+  // Pepper's ride cymbal: the steady "tss" of the swing songs, the soft ride the brushes, waltz and rock songs get at
+  // groove 2, and the hits at the end. Every song plays this one voice. To hear another sound, point RIDE at it.
+  //   metal: the ringing partials [Hz, level, ring (s, optional)]; ring: how long they ring; hiss: the stick's noise
+  //   and hissFade (s); secs: the sound's length; lp, q: its lowpass; vol, pan, wet: its level, place and room;
+  //   cut: [hold (s), fade (s)] to damp it early (optional)
+  const RIDES = {
+    now: { metal: [[3150, 1], [4280, 0.7], [5360, 0.55], [6900, 0.4], [2520, 0.5]], ring: 0.45, hiss: 1.1, hissFade: 0.1, secs: 1.4, lp: 6000, q: 0.4, vol: 0.085, pan: 0.38, wet: 0.3 },
+  };
+  const RIDE = RIDES.now;   // the ride every song plays (the crashes keep RIDES.now's metal whichever is picked)
+  function rideBuf(c, r) {
+    const sr = c.sampleRate, n = Math.floor(sr * r.secs), b = c.createBuffer(1, n, sr), d = b.getChannelData(0);
+    r.metal.forEach(([f, a, ring]) => { const k = sr * (ring || r.ring); for (let i = 0; i < n; i++) d[i] += a * Math.sin(2 * Math.PI * f * i / sr + f) * Math.exp(-i / k); });
+    let hp = 0, prev = 0; for (let i = 0; i < n; i++) { const x = Math.random() * 2 - 1; hp = 0.85 * (hp + x - prev); prev = x; d[i] += hp * r.hiss * Math.exp(-i / (sr * r.hissFade)); }
     for (let i = 0; i < 90; i++) d[i] *= i / 90;
     return b;
   }
@@ -123,7 +132,7 @@ window.JJ_MUSIC = (() => {
     return c.createPeriodicWave(re, im);
   }
   const bankTodo = () => { const todo = []; for (let m = 38; m <= 60; m++) todo.push(["bass", m]); for (let m = 52; m <= 88; m++) todo.push(["piano", m]); return todo; };
-  function bankBase(c) { const b = { ctx: c, bass: {}, piano: {}, ready: false, wait: [] }; b.noise = noiseBuf(c, 2); b.ride = rideBuf(c); b.wave = { trumpet: hornWave(c, "trumpet"), sax: hornWave(c, "sax"), twang: hornWave(c, "twang"), fiddle: hornWave(c, "fiddle") }; return b; }
+  function bankBase(c) { const b = { ctx: c, bass: {}, piano: {}, ready: false, wait: [] }; b.noise = noiseBuf(c, 2); b.ride = rideBuf(c, RIDES.now); b.rideV = RIDE === RIDES.now ? b.ride : rideBuf(c, RIDE); b.wave = { trumpet: hornWave(c, "trumpet"), sax: hornWave(c, "sax"), twang: hornWave(c, "twang"), fiddle: hornWave(c, "fiddle") }; return b; }
   // draw the bank a few notes at a time, so the page never stalls
   function prepare(done) {
     const c = ensure(); if (!c) { if (done) done(); return; }
@@ -294,6 +303,13 @@ window.JJ_MUSIC = (() => {
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05 * v, t + 0.03); g.gain.setTargetAtTime(0.0001, t + 0.1, 0.7); s.start(t); s.stop(t + 2);
     noiseHit(c, bus, t, { f: 3000, q: 0.5, vol: 0.025 * v, attack: 0.04, dur: 1.1, swell: true, pan: 0.3, wet: 0.4 });
   }
+  // the ride (RIDE, above): its metal through a lowpass
+  function ride(c, bus, t, V) {
+    const r = RIDE;
+    const s = c.createBufferSource(), lp = c.createBiquadFilter(), g = voiceOut(c, bus, r.pan, r.wet); lp.type = "lowpass"; lp.frequency.value = r.lp; lp.Q.value = r.q; s.buffer = bank.rideV; s.connect(lp).connect(g);
+    if (r.cut) { g.gain.setValueAtTime(r.vol * V, t); g.gain.setTargetAtTime(0.0001, t + r.cut[0], r.cut[1]); } else g.gain.value = r.vol * V;
+    s.start(t); s.stop(t + r.secs);
+  }
   function play(c, bus, e, t) {
     const k = e.k, lift = e.g ? null : liftOf(k), V = (e.v == null ? 1 : e.v) * (lift ? lift[level] : 1);
     if (k === "bass") return playBuf(c, bus, bank.bass[e.m], t, e.d * beatLen * 0.92 + 0.05, 0.5 * V * AUTO, pans.bass, 0.12);
@@ -304,7 +320,7 @@ window.JJ_MUSIC = (() => {
     if (k === "shaker") return noiseHit(c, bus, t, { f: 7000, q: 1.2, vol: 0.06 * V, attack: 0.012, dur: 0.07, wet: 0.1 });
     if (k === "rim") { tone(c, bus, t, { f: 1700, vol: 0.06 * V, dur: 0.035, type: "triangle", pan: pans.drums }); noiseHit(c, bus, t, { f: 2400, q: 2, vol: 0.12 * V, dur: 0.03 }); return; }
     if (k === "kick") return tone(c, bus, t, { f: 52, from: 95, bend: 0.03, vol: 0.32 * V, dur: 0.16, pan: 0, wet: 0.05 });
-    if (k === "ride") { const s = c.createBufferSource(), lp = c.createBiquadFilter(), g = voiceOut(c, bus, 0.38, 0.3); lp.type = "lowpass"; lp.frequency.value = 6000; lp.Q.value = 0.4; s.buffer = bank.ride; s.connect(lp).connect(g); g.gain.value = 0.085 * V; s.start(t); s.stop(t + 1.4); return; }
+    if (k === "ride") return ride(c, bus, t, V);
     if (k === "click") { tone(c, bus, t, { f: V >= 1 ? 1500 : 1150, vol: 0.07 * V, dur: 0.03, type: "triangle", pan: 0.25 }); noiseHit(c, bus, t, { f: 2600, q: 2, vol: 0.08 * V, dur: 0.025 }); return; }
     // the groove layers' own sounds
     if (k === "hat") return noiseHit(c, bus, t, { f: 4800, q: 0.9, vol: 0.05 * V, dur: 0.03, attack: 0.003, wet: 0.1, pan: 0.22 });
