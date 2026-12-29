@@ -762,6 +762,43 @@ window.JJ_MUSIC = (() => {
     const n = c.createBufferSource(), ng = c.createGain(); n.buffer = bank.noise; ng.gain.value = 0.25; n.connect(ng).connect(src); n.start(t, Math.random()); n.stop(t + secs + 0.2);
   }
   const HV_VOICES = { hvChoir, hvSynth, hvGlitch, hvClang, hvScratch, hvGang };
+  // ---------- the Ska crate's own voices (every kind starts with "sk") ----------
+  // New names only, played by the Ska songs alone, so nothing else changes. No dice: only the noise is read at a
+  // random place, like the drums do.
+  // the skank: a clean guitar upstroke on the off-beat, the chord brushed from the top string down, choked at once
+  function skSkank(c, bus, t, e, V) {
+    const notes = e.notes || [], dur = e.long ? 0.26 : 0.1, g = voiceOut(c, bus, e.pan == null ? 0.36 : e.pan, 0.26), hp = c.createBiquadFilter(), lp = c.createBiquadFilter(), v = 0.05 * V / Math.sqrt(Math.max(1, notes.length / 3));
+    hp.type = "highpass"; hp.frequency.value = 420; hp.Q.value = 0.5; lp.type = "lowpass"; lp.Q.value = 0.6;
+    lp.frequency.setValueAtTime(6000, t); lp.frequency.setTargetAtTime(2200, t + 0.004, 0.04); hp.connect(lp).connect(g);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.003); g.gain.setTargetAtTime(v * 0.55, t + 0.008, 0.03);
+    g.gain.setValueAtTime(v * 0.5, t + dur); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.035);
+    notes.forEach((m, j) => { const at = t + (notes.length - 1 - j) * 0.005, o = c.createOscillator(); o.setPeriodicWave(ecWave(c)); o.frequency.value = mtof(m); o.connect(hp); o.start(at); o.stop(t + dur + 0.08); });
+    noiseHit(c, bus, t, { f: 3800, q: 1, vol: 0.022 * V, dur: 0.018, attack: 0.001, pan: e.pan == null ? 0.36 : e.pan, wet: 0.1 });   // the pick on the strings
+  }
+  // the organ: drawbar sines (the sub, the note, two octaves and the twelfth) with a small key click and a slow
+  // wobble; a short chop on the off-beat, a bubble note, or a held chord
+  const SK_BARS = [[0.5, 0.35], [1, 1], [2, 0.7], [3, 0.4], [4, 0.28]];
+  function skOrgan(c, bus, t, e, V) {
+    const notes = e.notes || [e.m], dur = Math.max(0.05, e.d * beatLen), end = t + dur, g = voiceOut(c, bus, e.pan == null ? -0.32 : e.pan, 0.3), v = 0.022 * V / Math.sqrt(notes.length);
+    const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3600; lp.Q.value = 0.4; lp.connect(g);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.setValueAtTime(v, end); g.gain.linearRampToValueAtTime(0.0001, end + 0.045);
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 6.4; lg.gain.value = 4; lfo.connect(lg); lfo.start(t); lfo.stop(end + 0.08);
+    notes.forEach((m) => SK_BARS.forEach(([h, a]) => { const o = c.createOscillator(), og = c.createGain(); o.frequency.value = mtof(m) * h; og.gain.value = a; lg.connect(o.detune); o.connect(og).connect(lp); o.start(t); o.stop(end + 0.08); }));
+    noiseHit(c, bus, t, { f: 2600, q: 1.5, vol: 0.012 * V, dur: 0.012, attack: 0.001, pan: e.pan == null ? -0.32 : e.pan, wet: 0.05 });
+  }
+  // the horn section's stab: each note two brassy saws a hair apart, scooped in, the brass opening fast and closing
+  // (a short "bap", or a held fall-off with fall: 1)
+  function skStab(c, bus, t, e, V) {
+    const notes = e.notes || [e.m], dur = Math.max(0.07, e.d * beatLen), end = t + dur, v = 0.045 * V / Math.sqrt(notes.length);
+    notes.forEach((m, j) => {
+      const f = mtof(m), g = voiceOut(c, bus, notes.length > 1 ? (j / (notes.length - 1) - 0.5) * 0.5 : 0.1, 0.32), lp = c.createBiquadFilter();
+      lp.type = "lowpass"; lp.Q.value = 1.1; lp.frequency.setValueAtTime(f * 1.6, t); lp.frequency.linearRampToValueAtTime(Math.min(f * 7, 5200), t + 0.025); lp.frequency.setTargetAtTime(f * 3, t + 0.04, 0.1); lp.connect(g);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.016); g.gain.setTargetAtTime(v * 0.7, t + 0.03, 0.07);
+      g.gain.setValueAtTime(v * 0.7, end); g.gain.linearRampToValueAtTime(0.0001, end + 0.06);
+      [0.997, 1.003].forEach((k) => { const o = c.createOscillator(); o.type = "sawtooth"; o.frequency.setValueAtTime(f * k * 0.97, t); o.frequency.exponentialRampToValueAtTime(f * k, t + 0.03); if (e.fall) o.frequency.exponentialRampToValueAtTime(f * k * 0.8, end + 0.06); o.connect(lp); o.start(t); o.stop(end + 0.1); });
+    });
+  }
+  const SK_VOICES = { skSkank, skOrgan, skStab };
 
   // ---------- the Funk & Disco and Lo-Fi crates' own voices (js/songs/funk-disco.js, lofi.js; kinds start "fk", "lf") ----------
   // New names only, played by those songs alone, so nothing else changes. No dice: only the noise is read at random.
@@ -895,6 +932,8 @@ window.JJ_MUSIC = (() => {
   function play(c, bus, e, t) {
     const k = e.k, lift = e.g ? null : liftOf(k), V = (e.v == null ? 1 : e.v) * (lift ? lift[level] : 1);
     if (CH_VOICES[k]) return CH_VOICES[k](c, bus, t, e, V);   // (the Chiptune crate's own voices)
+    if (JZ_VOICES[k]) return JZ_VOICES[k](c, bus, t, e, V);   // (the Jazz Club's written-out songs' own voices)
+    if (AV_VOICES[k]) return AV_VOICES[k](c, bus, t, e, V);   // (the Adventure crate's own voices)
     if (k === "bass") return playBuf(c, bus, bank.bass[e.m], t, e.d * beatLen * 0.92 + 0.05, 0.5 * V * AUTO, pans.bass, 0.12);
     if (k === "piano") return playBuf(c, bus, bank.piano[e.m], t, e.d * beatLen + 0.05, 0.2 * V, pans.piano, 0.35, 0.25);
     if (k === "lead") return e.inst === "shred" ? shredLead(c, bus, t, e, V) : e.inst === "synth" ? synthLead(c, bus, t, e, V) : horn(c, bus, t, e.m, e.d * beatLen, e.inst, V);
@@ -931,6 +970,8 @@ window.JJ_MUSIC = (() => {
     if (IP_VOICES[k]) return IP_VOICES[k](c, bus, t, e, V);
     // the Funk & Disco and Lo-Fi crates' own voices
     if (FL_VOICES[k]) return FL_VOICES[k](c, bus, t, e, V);
+    // the Ska crate's own voices
+    if (SK_VOICES[k]) return SK_VOICES[k](c, bus, t, e, V);
   }
 
   // ---------- chiptune (the Chiptune crate): a little game console's voices; every kind starts with "ch" ----------
@@ -1013,6 +1054,185 @@ window.JJ_MUSIC = (() => {
   function chCrash(c, bus, t, e, V) { chBurst(c, bus, t, { type: "highpass", f: 4000, q: 0.5, vol: 0.075 * V, dur: 1.1, pan: -0.3, wet: 0.35 }); }
   const CH_VOICES = { chLead, chArp, chTri, chKick, chSnare, chHat, chOhat, chCrash };
   // ---------- (end of the chiptune voices) ----------
+
+  // ---------- the Jazz Club's written-out songs (songs/jazz-club.js, compose: "jz"; every kind starts with "jz") ----------
+  // New names only, played by those songs alone, so nothing else changes (the flugelhorn's tone shape is made the
+  // first time it plays, not in bankBase).
+  //   jzFlug   a soft, warm open horn for the cool ballad: m, d, a slow late vibrato, a breathy start
+  //   jzPiano  Leelee's piano in the middle of the stage (the trio's tune): m, d, pan (the bank's own piano notes)
+  function jzWave(c) {
+    if (bank.jzWave) return bank.jzWave;
+    const N = 24, re = new Float32Array(N), im = new Float32Array(N);
+    for (let k = 1; k < N; k++) { const fk = k * 440, form = Math.exp(-Math.pow(Math.log2(fk / 900), 2) / 0.8); im[k] = (1 / Math.pow(k, 1.25)) * (0.3 + form); }
+    return (bank.jzWave = c.createPeriodicWave(re, im));
+  }
+  function jzFlug(c, bus, t, e, V) {
+    const f = mtof(e.m), dur = Math.max(0.12, e.d * beatLen), g = voiceOut(c, bus, e.pan == null ? 0.16 : e.pan, 0.42), lp = c.createBiquadFilter(), o = c.createOscillator();
+    o.setPeriodicWave(jzWave(c)); o.frequency.setValueAtTime(f * 0.982, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.07);
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 4.6;
+    lg.gain.setValueAtTime(0, t); lg.gain.setValueAtTime(0, t + Math.min(0.35, dur * 0.5)); lg.gain.linearRampToValueAtTime(dur > 0.6 ? f * 0.0055 : 0, t + Math.min(dur, 0.9)); lfo.connect(lg).connect(o.frequency);
+    lp.type = "lowpass"; lp.Q.value = 0.5; lp.frequency.setValueAtTime(1100, t); lp.frequency.linearRampToValueAtTime(e.lp || 2300, t + 0.12); o.connect(lp).connect(g);
+    const v = 0.075 * V, hold = Math.max(0.2, dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.06); g.gain.linearRampToValueAtTime(v * 0.8, t + 0.3);
+    g.gain.setValueAtTime(v * 0.8, t + hold); g.gain.linearRampToValueAtTime(0.0001, t + hold + 0.16);
+    const br = c.createBufferSource(), bf = c.createBiquadFilter(), bg = c.createGain(); br.buffer = bank.noise; bf.type = "bandpass"; bf.frequency.value = 1600; bf.Q.value = 0.9;
+    bg.gain.setValueAtTime(0.0001, t); bg.gain.linearRampToValueAtTime(v * 0.3, t + 0.03); bg.gain.setTargetAtTime(v * 0.05, t + 0.05, 0.08); bg.gain.setTargetAtTime(0.0001, t + hold, 0.05);
+    br.connect(bf).connect(bg).connect(g);
+    const end = t + hold + 0.25;
+    o.start(t); lfo.start(t); br.start(t, (t * 3.7) % 1); o.stop(end); lfo.stop(end); br.stop(end);
+  }
+  function jzPiano(c, bus, t, e, V) {
+    let m = e.m; while (m > 88) m -= 12; while (m < 52) m += 12;
+    return playBuf(c, bus, bank.piano[m], t, e.d * beatLen + 0.05, 0.2 * V, e.pan == null ? -0.08 : e.pan, 0.4, 0.3);
+  }
+  const JZ_VOICES = { jzFlug, jzPiano };
+  // ---------- (end of the Jazz Club's voices) ----------
+
+  // ---------- the Adventure crate's voices (songs/adventure.js, compose: "av"; every kind starts with "av") ----------
+  // A little film-and-game orchestra: new names only, played by the Adventure songs alone, so nothing else changes
+  // (their tone shapes are made the first time one plays, not in bankBase). No dice: only the noise is read at a place
+  // set by the time, as the chiptune drums do.
+  //   avFlute  a breathy flute: m, d, from (a slide up into the note), vib
+  //   avAcc    an accordion: two reeds a hair apart (the musette's shimmer): m, d
+  //   avBrass  a brass section: notes (or m), d, a swell that opens up the tone ("bwah"), stab for a short hit
+  //   avStr    the strings: notes (or m), d, a (attack in beats), short ones for an ostinato
+  //   avPizz   plucked strings: m;  avHarp  a harp or music box pluck: m, d;  avGlock  a glockenspiel: m
+  //   avEp     an electric piano (a tine and a soft bell): notes (or m), d
+  //   avTimp   a timpani: m (low), roll (beats of soft strokes swelling up);  avSnare  a field snare: roll (beats)
+  //   avCym    a suspended cymbal: a crash, or swell (beats) for a roll up into a hit;  avTing  an orchestra triangle
+  const avWaves = {
+    flute: (k, fk) => (k === 1 ? 1 : k === 2 ? 0.22 : k === 3 ? 0.08 : 0.02 / k),
+    reed: (k, fk) => (1 / Math.pow(k, 0.9)) * (0.25 + Math.exp(-Math.pow(Math.log2(fk / 1500), 2) / 0.6)) * (k % 2 ? 1 : 0.55),
+    brass: (k, fk) => (1 / Math.pow(k, 0.7)) * (0.2 + Math.exp(-Math.pow(Math.log2(fk / 1100), 2) / 1.1)),
+  };
+  function avWave(c, name) {
+    const w = bank.avWave || (bank.avWave = {});
+    if (w[name]) return w[name];
+    const N = 28, re = new Float32Array(N), im = new Float32Array(N);
+    for (let k = 1; k < N; k++) im[k] = avWaves[name](k, k * 440);
+    return (w[name] = c.createPeriodicWave(re, im));
+  }
+  const avNotes = (e) => (e.notes && e.notes.length ? e.notes : [e.m]);
+  const avVib = (c, t, f, dur, rate, depth, osc) => {
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = rate;
+    lg.gain.setValueAtTime(0, t); lg.gain.setValueAtTime(0, t + Math.min(0.25, dur * 0.4)); lg.gain.linearRampToValueAtTime(dur > 0.4 ? f * depth : 0, t + Math.min(dur, 0.7));
+    lfo.connect(lg); osc.forEach((o) => lg.connect(o.frequency)); lfo.start(t); lfo.stop(t + dur + 0.4);
+  };
+  function avBreath(c, g, t, dur, f, v) {
+    const br = c.createBufferSource(), bf = c.createBiquadFilter(), bg = c.createGain(); br.buffer = bank.noise; bf.type = "bandpass"; bf.frequency.value = f; bf.Q.value = 1.2;
+    bg.gain.setValueAtTime(0.0001, t); bg.gain.linearRampToValueAtTime(v, t + 0.025); bg.gain.setTargetAtTime(v * 0.25, t + 0.04, 0.08); bg.gain.setTargetAtTime(0.0001, t + dur, 0.04);
+    br.connect(bf).connect(bg).connect(g); br.start(t, (t * 5.3) % 1.2); br.stop(t + dur + 0.3);
+  }
+  function avFlute(c, bus, t, e, V) {
+    const f = mtof(e.m), dur = Math.max(0.08, e.d * beatLen), g = voiceOut(c, bus, e.pan == null ? -0.12 : e.pan, e.wet == null ? 0.45 : e.wet), lp = c.createBiquadFilter(), o = c.createOscillator();
+    o.setPeriodicWave(avWave(c, "flute"));
+    if (e.from) { o.frequency.setValueAtTime(mtof(e.from), t); o.frequency.exponentialRampToValueAtTime(f, t + Math.min(0.09, dur * 0.4)); } else { o.frequency.setValueAtTime(f * 0.992, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.03); }
+    avVib(c, t, f, dur, 5.2, e.vib == null ? 0.007 : e.vib, [o]);
+    lp.type = "lowpass"; lp.frequency.value = 5200; o.connect(lp).connect(g);
+    const v = 0.075 * V;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.035); g.gain.linearRampToValueAtTime(v * 0.86, t + Math.max(0.05, dur)); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.08);
+    avBreath(c, g, t, dur, 2600, v * 0.22);
+    o.start(t); o.stop(t + dur + 0.15);
+  }
+  function avAcc(c, bus, t, e, V) {
+    const f = mtof(e.m), dur = Math.max(0.08, e.d * beatLen), g = voiceOut(c, bus, e.pan == null ? 0.18 : e.pan, 0.35), lp = c.createBiquadFilter();
+    lp.type = "lowpass"; lp.frequency.value = 3600; lp.Q.value = 0.5; lp.connect(g);
+    const v = 0.05 * V, os = [0.9965, 1.0035].map((k) => { const o = c.createOscillator(); o.setPeriodicWave(avWave(c, "reed")); o.frequency.value = f * k; o.connect(lp); return o; });
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.025); g.gain.linearRampToValueAtTime(v * 0.85, t + 0.15);
+    g.gain.setValueAtTime(v * 0.85, t + dur); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.06);
+    os.forEach((o) => { o.start(t); o.stop(t + dur + 0.1); });
+  }
+  function avBrass(c, bus, t, e, V) {
+    const ns = avNotes(e), dur = Math.max(0.08, e.d * beatLen), g = voiceOut(c, bus, e.pan == null ? 0.22 : e.pan, 0.4), lp = c.createBiquadFilter();
+    const top = e.lp || 2600, stab = !!e.stab;
+    lp.type = "lowpass"; lp.Q.value = 1.2; lp.frequency.setValueAtTime(500, t); lp.frequency.linearRampToValueAtTime(top, t + (stab ? 0.03 : 0.09)); lp.frequency.setTargetAtTime(top * 0.6, t + 0.12, stab ? 0.06 : 0.3); lp.connect(g);
+    const v = (0.07 * V) / Math.sqrt(ns.length);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + (stab ? 0.012 : 0.05));
+    if (stab) g.gain.setTargetAtTime(v * 0.35, t + 0.03, 0.06); else g.gain.linearRampToValueAtTime(v * 0.8, t + 0.25);
+    g.gain.setValueAtTime(stab ? v * 0.35 : v * 0.8, t + dur); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.09);
+    const os = [];
+    ns.forEach((m) => [0.997, 1.003].forEach((k) => { const o = c.createOscillator(), f = mtof(m) * k; o.setPeriodicWave(avWave(c, "brass")); o.frequency.setValueAtTime(f * 0.985, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.05); o.connect(lp); os.push(o); }));
+    if (!stab) avVib(c, t, mtof(ns[0]), dur, 5, 0.004, os);
+    os.forEach((o) => { o.start(t); o.stop(t + dur + 0.14); });
+  }
+  function avStr(c, bus, t, e, V) {
+    const ns = avNotes(e), dur = Math.max(0.06, e.d * beatLen), g = voiceOut(c, bus, e.pan == null ? -0.2 : e.pan, e.wet == null ? 0.55 : e.wet), lp = c.createBiquadFilter();
+    lp.type = "lowpass"; lp.frequency.value = e.lp || 2400; lp.Q.value = 0.4; lp.connect(g);
+    const short = dur < 0.3, a = e.a ? e.a * beatLen : short ? 0.012 : 0.12, rel = short ? 0.07 : e.rel || 0.3;
+    const v = ((short ? 0.04 : 0.03) * V) / Math.sqrt(ns.length);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a);
+    if (short) g.gain.setTargetAtTime(v * 0.5, t + a, 0.05);
+    g.gain.setValueAtTime(short ? v * 0.5 : v, t + Math.max(a, dur)); g.gain.linearRampToValueAtTime(0.0001, t + Math.max(a, dur) + rel);
+    const os = [];
+    ns.forEach((m) => [0.995, 1, 1.005].forEach((k) => { const o = c.createOscillator(); o.type = "sawtooth"; o.frequency.value = mtof(m) * k; o.connect(lp); os.push(o); }));
+    if (!short) avVib(c, t, mtof(ns[0]), dur, 5.4, 0.003, os);
+    os.forEach((o) => { o.start(t); o.stop(t + Math.max(a, dur) + rel + 0.05); });
+  }
+  function avPizz(c, bus, t, e, V) {
+    const f = mtof(e.m), g = voiceOut(c, bus, e.pan == null ? -0.3 : e.pan, 0.4), lp = c.createBiquadFilter(), o = c.createOscillator();
+    o.type = "sawtooth"; o.frequency.value = f; lp.type = "lowpass"; lp.Q.value = 1; lp.frequency.setValueAtTime(Math.min(6000, f * 6), t); lp.frequency.setTargetAtTime(f * 1.5, t + 0.005, 0.05);
+    o.connect(lp).connect(g);
+    const v = 0.06 * V;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.003); g.gain.setTargetAtTime(0.0001, t + 0.005, 0.09);
+    o.start(t); o.stop(t + 0.6);
+  }
+  function avHarp(c, bus, t, e, V) {
+    const f = mtof(e.m), g = voiceOut(c, bus, e.pan == null ? -0.35 : e.pan, 0.5), ring = 0.4 + Math.min(1.4, (e.d || 1) * beatLen);
+    [[1, 1, 1], [2, 0.35, 0.5], [3, 0.12, 0.3], [4, 0.05, 0.2]].forEach(([k, a, dk]) => {
+      const o = c.createOscillator(), og = c.createGain(); o.frequency.value = f * k;
+      og.gain.setValueAtTime(0.0001, t); og.gain.linearRampToValueAtTime(0.045 * V * a, t + 0.003); og.gain.setTargetAtTime(0.0001, t + 0.004, (ring * dk) / 2.5);
+      o.connect(og).connect(g); o.start(t); o.stop(t + ring * dk + 0.1);
+    });
+  }
+  function avGlock(c, bus, t, e, V) {
+    const f = mtof(e.m), g = voiceOut(c, bus, e.pan == null ? 0.3 : e.pan, 0.5);
+    [[1, 1, 0.5], [2.76, 0.3, 0.12], [5.4, 0.12, 0.05]].forEach(([k, a, dk]) => {
+      const o = c.createOscillator(), og = c.createGain(); o.frequency.value = f * k;
+      og.gain.setValueAtTime(0.0001, t); og.gain.linearRampToValueAtTime(0.035 * V * a, t + 0.002); og.gain.setTargetAtTime(0.0001, t + 0.003, dk);
+      o.connect(og).connect(g); o.start(t); o.stop(t + dk * 6 + 0.05);
+    });
+  }
+  function avEp(c, bus, t, e, V) {
+    const ns = avNotes(e), dur = Math.max(0.1, e.d * beatLen), g = voiceOut(c, bus, e.pan == null ? -0.28 : e.pan, 0.35), v = (0.05 * V) / Math.sqrt(ns.length);
+    ns.forEach((m) => {
+      const f = mtof(m), car = c.createOscillator(), mod = c.createOscillator(), mg = c.createGain(), og = c.createGain();
+      car.frequency.value = f; mod.frequency.value = f; mg.gain.setValueAtTime(f * 1.4, t); mg.gain.setTargetAtTime(f * 0.2, t, 0.15);
+      mod.connect(mg).connect(car.frequency); car.connect(og).connect(g);
+      og.gain.setValueAtTime(0.0001, t); og.gain.linearRampToValueAtTime(v, t + 0.004); og.gain.setTargetAtTime(v * 0.45, t + 0.01, 0.35);
+      og.gain.setValueAtTime(v * 0.45, t + dur); og.gain.linearRampToValueAtTime(0.0001, t + dur + 0.12);
+      const tine = c.createOscillator(), tg = c.createGain(); tine.frequency.value = f * 7; tg.gain.setValueAtTime(0.0001, t); tg.gain.linearRampToValueAtTime(v * 0.12, t + 0.002); tg.gain.setTargetAtTime(0.0001, t + 0.003, 0.03);
+      tine.connect(tg).connect(g);
+      [car, mod].forEach((o) => { o.start(t); o.stop(t + dur + 0.2); }); tine.start(t); tine.stop(t + 0.3);
+    });
+  }
+  function avTimp(c, bus, t, e, V) {
+    const f = mtof(e.m || 38), hits = e.roll ? Math.max(2, Math.round((e.roll * beatLen) / 0.06)) : 1;
+    for (let j = 0; j < hits; j++) {
+      const at = t + j * 0.06, last = j === hits - 1, vv = (hits > 1 ? 0.25 + 0.75 * (j / (hits - 1)) * (last ? 1.2 : 0.7) : 1) * V;
+      tone(c, bus, at, { f, from: f * 1.06, bend: 0.12, vol: 0.22 * vv, dur: last ? 0.9 : 0.2, pan: -0.15, wet: 0.35 });
+      noiseHit(c, bus, at, { type: "lowpass", f: 600, q: 0.6, vol: 0.06 * vv, dur: 0.08, attack: 0.002, pan: -0.15, wet: 0.3 });
+    }
+  }
+  function avSnare(c, bus, t, e, V) {
+    const hits = e.roll ? Math.max(2, Math.round((e.roll * beatLen) / 0.045)) : 1;
+    for (let j = 0; j < hits; j++) {
+      const at = t + j * 0.045, vv = (hits > 1 ? 0.3 + 0.7 * (j / (hits - 1)) : 1) * V;
+      noiseHit(c, bus, at, { f: 3400, q: 0.8, vol: 0.12 * vv, dur: hits > 1 ? 0.05 : 0.11, attack: 0.001, pan: 0.2, wet: 0.35 });
+      if (hits === 1 || j % 3 === 0) tone(c, bus, at, { f: 230, from: 300, bend: 0.02, vol: 0.04 * vv, dur: 0.05, pan: 0.2 });
+    }
+  }
+  function avCym(c, bus, t, e, V) {
+    const s = c.createBufferSource(), lp = c.createBiquadFilter(), g = voiceOut(c, bus, e.pan == null ? -0.3 : e.pan, 0.45), sw = e.swell ? e.swell * beatLen : 0;
+    s.buffer = bank.ride; s.playbackRate.value = 0.8; lp.type = "lowpass"; lp.frequency.value = 6000; s.connect(lp).connect(g);
+    if (sw) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.06 * V, t + sw); g.gain.linearRampToValueAtTime(0.0001, t + sw + 0.05); noiseHit(c, bus, t, { f: 5000, q: 0.5, vol: 0.05 * V, attack: sw, dur: sw, swell: true, pan: -0.3, wet: 0.4 }); s.start(t); s.stop(t + sw + 0.1); return; }
+    g.gain.setValueAtTime(0.1 * V, t); g.gain.setTargetAtTime(0.0001, t + 0.05, 0.8); s.start(t); s.stop(t + 2.4);
+    noiseHit(c, bus, t, { type: "highpass", f: 4500, q: 0.5, vol: 0.07 * V, dur: 1.4, pan: -0.3, wet: 0.4 });
+  }
+  function avTing(c, bus, t, e, V) {
+    [[5200, 1], [7300, 0.5], [9100, 0.25]].forEach(([f, a]) => tone(c, bus, t, { f, vol: 0.012 * V * a, dur: 1.2, pan: 0.42, wet: 0.5 }));
+  }
+  const AV_VOICES = { avFlute, avAcc, avBrass, avStr, avPizz, avHarp, avGlock, avEp, avTimp, avSnare, avCym, avTing };
+  // ---------- (end of the Adventure crate's voices) ----------
 
   // ---------- a song: the scheduler ----------
   let song = null, beatLen = 0.5;
