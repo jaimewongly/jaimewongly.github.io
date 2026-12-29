@@ -588,8 +588,6 @@
     if (wanted && isOn()) play();   // if the phone wants a tap first, the next tap brings it back
   });
 
-  // and straight away, as the museum opens: where sound may start by itself (the app) the band plays at once
-  if (isOn()) { wanted = true; play(); }
   // back by the Back button (the browser's page cache): a fresh context at once, and the band with it (2026-12-27)
   addEventListener("pageshow", (e) => { if (e.persisted && isOn()) { stale = true; renew(e); wanted = true; play(); } });
 
@@ -750,4 +748,9 @@
     },
     BEAT, CYCLE,
   };
+
+  // and straight away, as the museum opens: where sound may start by itself (the app) the band plays at once.
+  // Last of all (2026-12-28): with audio already running, play() reaches the Requests code, whose consts must exist
+  // by then, or the whole file stopped here and the museum had no music and no MUSEUM_MUSIC.
+  if (isOn()) { wanted = true; play(); }
 })();
