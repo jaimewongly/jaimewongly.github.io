@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#d7ecf4">
+  <title>Rain Garden</title>
+  <meta name="description" content="Rain Garden: set down watering cans on a hillside garden. The water runs downhill along the arrows, and every flower bed needs exactly its number of drops.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Rain Garden">
+  <meta property="og:description" content="Set down the watering cans, follow the water downhill, and give every flower bed exactly the drops it needs. Then the rain comes and the whole garden blooms.">
+  <meta property="og:url" content="https://jaimewongly.github.io/rain-garden/">
+  <meta property="og:image" content="https://jaimewongly.github.io/rain-garden/og-image.jpg?v=20261229a">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Rain Garden">
+  <meta name="twitter:description" content="Set down the watering cans, follow the water downhill, and give every flower bed exactly the drops it needs. Then the rain comes and the whole garden blooms.">
+  <meta name="twitter:image" content="https://jaimewongly.github.io/rain-garden/og-image.jpg?v=20261229a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
+  <style>
+    /* Rain Garden: a rain-blue title on the cream plate; a raindrop bobs on the plate's corner */
+    .hf { --hf-title: #3f8fcf; --hf-shadow: #2f6f9f; --hf-tag: #7f8a6a; }
+    .hf .hf-orn { left: -13px; top: -18px; width: 28px; height: 32px; }
+    .hf-plate { overflow: visible; }
+    .hf .sound-btn svg { stroke: #5a4636; } .hf .sound-btn .spk { fill: #fffaf3; } .hf .sound-btn .mute { stroke: #e0574b; }
+  </style>
+  <link rel="stylesheet" href="css/style.css?v=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='3' y='3' width='34' height='34' rx='9' fill='%23b9dc8c' stroke='%237a4e32' stroke-width='2.5'/%3E%3Cpath d='M20 7c5 7 8 11 8 15a8 8 0 0 1-16 0c0-4 3-8 8-15z' fill='%238fc6f0' stroke='%237a4e32' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+  <svg class="page-wall" id="page-wall" aria-hidden="true"></svg>
+  <div id="app">
+    <section id="play-screen" class="screen">
+      <header class="top">
+        <div class="hf">
+          <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="icon-btn hf-btn" id="how-btn" aria-label="How to play">?</button></div>
+          <h1 class="hf-plate"><span class="hf-name">Rain Garden</span><span class="hf-tag">a watering puzzle</span><span class="hf-orn" aria-hidden="true" id="orn"></span></h1>
+          <div class="hf-side hf-r"><button class="icon-btn sound-btn hf-btn" id="sound-btn" aria-pressed="true" aria-label="Sound on">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+          </button></div>
+        </div>
+        <div class="pickers">
+          <div class="seg" id="diff-seg" role="radiogroup" aria-label="Difficulty">
+            <button data-diff="easy" role="radio">Easy</button>
+            <button data-diff="medium" role="radio">Medium</button>
+            <button data-diff="tricky" role="radio">Tricky</button>
+          </div>
+          <div class="seg" id="size-seg" role="radiogroup" aria-label="Garden size">
+            <button data-size="small" role="radio" aria-label="5 by 6">5&#215;6</button>
+            <button data-size="medium" role="radio" aria-label="6 by 7">6&#215;7</button>
+            <button data-size="large" role="radio" aria-label="7 by 8">7&#215;8</button>
+          </div>
+        </div>
+        <div class="status" id="status" aria-live="polite"><span class="beds"><b id="beds-ok">0 of 0</b> beds just right</span><span class="tray"><span class="tray-can" id="tray-can"></span><b id="cans-left">0 cans left</b></span></div>
+      </header>
+
+      <main id="board-wrap">
+        <svg id="board" role="img" aria-label="The hillside garden"></svg>
+      </main>
+      <div class="hint-slot"><div id="hint-toast" class="hint-toast" role="status" aria-live="polite" hidden></div></div>
+
+      <nav class="tools">
+        <button class="tool" id="undo-btn"><i data-hi="undo"></i> Undo</button>
+        <button class="tool" id="restart-btn">Restart</button>
+        <button class="tool" id="hint-btn"><i data-hi="hint"></i> Hint</button>
+        <button class="tool primary" id="new-btn"><i data-hi="endless"></i> New</button>
+      </nav>
+    </section>
+  </div>
+
+  <!-- ============ pop-ups ============ -->
+  <div class="modal" id="win-modal" hidden>
+    <div class="card win-card" role="dialog" aria-labelledby="win-title">
+      <div class="win-thumb" id="win-thumb"></div>
+      <h2 id="win-title">The garden is in bloom!</h2>
+      <p id="win-info"></p>
+      <p id="win-best" class="muted"></p>
+      <div class="card-btns">
+        <button class="tool" id="admire-btn">Admire it</button>
+        <button class="tool primary" id="win-new-btn">New garden</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="confirm-modal" hidden>
+    <div class="card" role="dialog" aria-labelledby="confirm-text">
+      <p id="confirm-text"></p>
+      <div class="card-btns">
+        <button class="tool" id="confirm-no">Keep playing</button>
+        <button class="tool primary" id="confirm-yes">Yes</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="how-modal" hidden>
+    <div class="card how" role="dialog" aria-labelledby="how-title">
+      <h2 id="how-title">How to play</h2>
+      <p class="how-intro">The <b>arrows</b> show which way water runs down the hill. Each <b>flower bed</b> shows the drops it needs.</p>
+      <div class="how-pic" id="how-pic"></div>
+      <ul>
+        <li><b>Tap the grass</b> to set down a watering can. Its water runs along the arrows to the brook and gives one drop to <b>every bed it passes</b>.</li>
+        <li>Streams that meet <b>add up</b>. Every bed needs <b>exactly</b> its number: too many and it droops.</li>
+        <li>Use all your cans. Tap a can to pick it up again.</li>
+      </ul>
+      <h3>A good way to start</h3>
+      <ul>
+        <li>Work from the top of the hill. A bed's own cans are its number <b>minus the beds that drain into it</b>: a 2 fed by a 1 needs one can of its own.</li>
+        <li><b>Hint</b> spots a can that waters too much, then a good place for the next one.</li>
+      </ul>
+      <div class="card-btns"><button class="tool primary" id="how-close">Got it</button></div>
+    </div>
+  </div>
+
+  <script src="../house/js/house-kit.js?v=20261227care"></script>
+  <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="js/garden.js?v=1"></script>
+  <script src="js/art.js?v=1"></script>
+  <script src="../house/js/winfx.js?v=20261224"></script>
+  <script src="js/winsound.js?v=1"></script>
+  <script src="js/sound.js?v=1"></script>
+  <script src="js/app.js?v=1"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

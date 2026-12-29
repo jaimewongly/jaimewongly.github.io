@@ -141,6 +141,16 @@
   let cur = null, P = null, N = 0;
   let vals, notes, undo = [], sel = -1, dir = "a", pencil = false, seconds = 0, timerId = 0, won = false;
   let flags = new Set(), flagTimer = 0, hinted = -1, hints = 0;
+  // Auto notes (on by default, Jaime 2026-12-29): every empty square shows the digits its two sums still allow.
+  // xout = the auto notes the player crossed out by hand. A crossed-out digit stays hidden until the square's auto
+  // notes lose it and gain it back (say a number in its run is erased), then it shows again.
+  let autoOn = store.get("autoNotes", true) !== false;
+  let xout = new Uint16Array(0), cand = new Uint16Array(0), lastCand = new Uint16Array(0);
+  function syncCands(fresh) {
+    cand = K.autoNotes(P, vals);
+    if (fresh && lastCand.length === cand.length) for (const i of P.white) xout[i] &= ~(cand[i] & ~lastCand[i]);
+    lastCand = cand;
+  }
   const cellEls = [];
   let clueOf = {};   // clue square -> { a: run, d: run }
 
@@ -151,6 +161,8 @@
     const ok = saved && saved.id === c.text && Array.isArray(saved.v) && saved.v.length === N * N && Array.isArray(saved.nt) && saved.nt.length === N * N;
     vals = ok ? Int8Array.from(saved.v) : new Int8Array(N * N);
     notes = ok ? Uint16Array.from(saved.nt) : new Uint16Array(N * N);
+    xout = ok && Array.isArray(saved.xo) && saved.xo.length === N * N ? Uint16Array.from(saved.xo) : new Uint16Array(N * N);
+    syncCands(false);
     seconds = ok && Number.isFinite(saved.t) ? saved.t : 0;
     hints = ok ? saved.h || 0 : 0;
     undo = []; won = false; flags.clear(); hinted = -1;
@@ -170,7 +182,7 @@
 
   function save() {
     if (!cur || won) return;
-    store.set("save-" + cur.key, { id: cur.text, v: Array.from(vals), nt: Array.from(notes), t: seconds, s: sel, h: hints });
+    store.set("save-" + cur.key, { id: cur.text, v: Array.from(vals), nt: Array.from(notes), xo: Array.from(xout), t: seconds, s: sel, h: hints });
   }
   function startTimer() {
     clearInterval(timerId);
@@ -252,7 +264,7 @@
   }
 
   // ---------- entering ----------
-  function pushUndo() { undo.push({ v: vals.slice(), nt: notes.slice(), s: sel }); if (undo.length > 500) undo.shift(); }
+  function pushUndo() { undo.push({ v: vals.slice(), nt: notes.slice(), xo: xout.slice(), s: sel }); if (undo.length > 500) undo.shift(); }
   const runDone = (k) => { const run = P.runs[k]; let s = 0, m = 0; for (const c of run.cells) { if (!vals[c] || m >> vals[c] & 1) return false; m |= 1 << vals[c]; s += vals[c]; } return s === run.sum; };
   function enter(d, asNote) {
     if (won || sel < 0) return;
@@ -260,8 +272,15 @@
     hinted = -1;
     if (asNote) {
       if (vals[i]) return;
-      pushUndo();
-      notes[i] ^= 1 << d;
+      if (autoOn) {
+        // with auto notes on, a note crosses that digit out of this square's auto notes (again brings it back)
+        if (!(cand[i] >> d & 1)) { setTip(`${d} can't go here: its two sums already rule it out.`); Sound.play("tap"); return; }
+        pushUndo();
+        xout[i] ^= 1 << d;
+      } else {
+        pushUndo();
+        notes[i] ^= 1 << d;
+      }
       Sound.play("note");
     } else if (vals[i] === d) {
       pushUndo(); vals[i] = 0; Sound.play("erase"); Sound.buzz("select");
@@ -284,15 +303,16 @@
     if (el) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
   }
   function erase() {
-    if (won || sel < 0 || (!vals[sel] && !notes[sel])) return;
+    if (won || sel < 0 || (!vals[sel] && !(autoOn ? xout[sel] : notes[sel]))) return;
     pushUndo();
-    if (vals[sel]) vals[sel] = 0; else notes[sel] = 0;
+    if (vals[sel]) vals[sel] = 0; else if (autoOn) xout[sel] = 0; else notes[sel] = 0;
     Sound.play("erase"); Sound.buzz("select"); render(); save();
   }
   function doUndo() {
     if (won || !undo.length) return;
     const u = undo.pop();
-    vals = u.v; notes = u.nt; sel = u.s;
+    vals = u.v; notes = u.nt; xout = u.xo; sel = u.s;
+    syncCands(false);
     Sound.play("erase"); Sound.buzz("light"); render(); save();
   }
   // Start over asks first, in a house sheet (not the browser's own confirm())
@@ -305,7 +325,7 @@
     closeAsk();
     if (won) return;
     pushUndo();
-    vals.fill(0); notes.fill(0); flags.clear();
+    vals.fill(0); notes.fill(0); xout.fill(0); flags.clear();
     Sound.buzz("light");
     render(); save();
     setTip("A fresh start. Undo brings your numbers back.");
@@ -315,6 +335,18 @@
     $("pencilBtn").setAttribute("aria-pressed", on);
     $("pencilState").textContent = on ? "on" : "off";
     $("play").classList.toggle("pencil-on", on);
+    if (on && autoOn) setTip("Auto notes are on: a number now crosses it out of this square's notes (again brings it back). Holding a number does it too.");
+  }
+  function setAuto(on) {
+    autoOn = on;
+    store.set("autoNotes", on);
+    $("autoBtn").setAttribute("aria-pressed", on);
+    $("autoState").textContent = on ? "on" : "off";
+    // with auto notes on, Notes mode crosses digits out; its pressed colour shows when it's on
+    $("pencilName").textContent = on ? "Cross out" : "Notes";
+    $("pencilState").hidden = on;
+    $("play").classList.toggle("auto-on", on);
+    if (P && cur) { render(); setTip(on ? "Auto notes on: every empty square shows the numbers its sums allow." : "Auto notes off: your own notes are back."); }
   }
 
   // numbers used twice in one run
@@ -407,6 +439,7 @@
 
   // ---------- drawing ----------
   function render() {
+    syncCands(true);
     const bad = clashes();
     const fk = focusRun(), ok2 = sel >= 0 ? (dir === "a" ? P.rd[sel] : P.ra[sel]) : -1;
     const fset = new Set(fk >= 0 ? P.runs[fk].cells : []), cset = new Set(ok2 >= 0 ? P.runs[ok2].cells : []);
@@ -421,9 +454,12 @@
       el.classList.toggle("flag", flags.has(i));
       el.classList.toggle("hinted", i === hinted);
       el.firstChild.textContent = vals[i] || "";
-      const ns = el.lastChild;
+      const ns = el.lastChild, nm = autoOn ? cand[i] & ~xout[i] : notes[i];
       ns.style.display = vals[i] ? "none" : "";
-      for (let d = 1; d <= 9; d++) ns.children[d - 1].textContent = notes[i] >> d & 1 ? d : "";
+      ns.classList.toggle("auto", autoOn);
+      ns.classList.toggle("many", autoOn && K.POP[nm] >= 7);
+      ns.classList.toggle("few", autoOn && K.POP[nm] <= 3);
+      for (let d = 1; d <= 9; d++) ns.children[d - 1].textContent = nm >> d & 1 ? d : "";
     }
     P.runs.forEach((run, k) => {
       const el = document.querySelector(`#board [data-r="${k}"]`);
@@ -611,9 +647,18 @@
       const b = document.createElement("button");
       b.textContent = d; b.dataset.d = d;
       b.setAttribute("aria-label", "Number " + d);
-      b.addEventListener("click", () => enter(d, pencil));
+      // a tap enters (or notes, in Notes mode); holding a number notes it either way: with auto notes on, that
+      // crosses it out of the square's notes, or brings it back
+      let holdT = 0, held = false;
+      const unhold = () => clearTimeout(holdT);
+      b.addEventListener("pointerdown", () => { held = false; unhold(); holdT = setTimeout(() => { held = true; enter(d, true); Sound.buzz("select"); }, 450); });
+      ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => b.addEventListener(ev, unhold));
+      b.addEventListener("click", () => { if (held) { held = false; return; } enter(d, pencil); });
       pad.appendChild(b);
     }
+    pad.addEventListener("contextmenu", (e) => e.preventDefault());
+    $("autoBtn").onclick = () => setAuto(!autoOn);
+    setAuto(autoOn);
     $("board").addEventListener("pointerdown", onBoard);
     $("pencilBtn").onclick = () => setPencil(!pencil);
     $("eraseBtn").onclick = erase;
@@ -648,6 +693,12 @@
   // the smoke robot's win hook (tools/smoke/hooks.json): fills in the open puzzle's answer, which wins it
   window.__kakuro = { solveIt() { if (!P || won || $("play").classList.contains("hidden")) return 0; for (const i of P.white) vals[i] = P.sol[i]; render(); checkWin(); return 1; },
     // for checks: select a run with this many squares (the longest if none), so the number-set panel shows it
+    autoNotes() { return P ? Array.from(K.autoNotes(P, vals)) : null; },
+    shown(i) { return cellEls[i] ? Array.from(cellEls[i].lastChild.children).map((s) => s.textContent).join("") : ""; },
+    setAuto(on) { setAuto(!!on); return autoOn; },
+    // enter one digit in the open puzzle, as a player would (asNote = a note)
+    put(i, d, asNote) { if (!P || won) return 0; sel = i; enter(d, !!asNote); return 1; },
+    info() { return P ? { n: N, white: P.white.slice(), sol: Array.from(P.sol), won } : null; },
     pickRun(len) { if (!P) return 0; let k = P.runs.findIndex((r) => r.cells.length === len); if (k < 0) return 0; const r = P.runs[k], c = r.cells[0]; sel = c; dir = P.ra[c] === k ? "a" : "d"; render(); return P.runs[k].sum; } };
   if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => Sound.play("tap"));
 })();

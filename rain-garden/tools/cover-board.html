@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Rain Garden: cover board</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>html, body { margin: 0; background: transparent; font-family: Fredoka, sans-serif; } #board { display: block; width: 520px; height: auto; }</style></head>
+<body>
+<!-- The arcade cover's board picture (arcade/tools/covers/render_covers.py LIVE_BOARDS): a Medium 6x7 garden one can
+     from solved, most beds already blooming. ?seed= picks another garden. -->
+<svg id="board"></svg>
+<script src="../js/garden.js"></script>
+<script src="../js/art.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), CELL = ART.CELL, PAD = ART.PAD;
+  let p;
+  // the first garden from ?seed= on whose last can waters at least two beds (so a bed is still waiting for it)
+  for (let seed = +(q.get("seed") || 12); ; seed++) {
+    p = Garden.generate(q.get("size") || "medium", q.get("diff") || "medium", seed);
+    const last = p.sol[p.sol.length - 1], hits = Garden.path(p, last).filter((k) => p.beds.some((b) => b[0] === k)).length;
+    if (hits >= 2) break;
+  }
+  const cans = p.sol.slice(0, -1), W = p.C * CELL, H = p.R * CELL;
+  const svg = document.getElementById("board");
+  svg.setAttribute("viewBox", `${-PAD - 4} ${-PAD - 4} ${W + 2 * PAD + 8} ${H + 2 * PAD + 44}`);
+  svg.innerHTML = ART.picture(p, cans, { seed: 5 });
+  document.fonts.ready.then(() => { document.title = "ready"; });
+})();
+</script>
+</body>
+</html>

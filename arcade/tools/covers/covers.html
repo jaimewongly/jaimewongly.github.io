@@ -84,6 +84,7 @@ const SH = {   // the shape kit: each about 30px across, centred on 0,0, in one 
   shell: (c, w) => `<path d="M0 10 L-11 -2 Q-8 -11 0 -11 Q8 -11 11 -2 Z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><path d="M0 8 L-5 -9 M0 8 V-10 M0 8 L5 -9" stroke="${w}" stroke-width="1.6" stroke-linecap="round"/>`,
   swirl: (c) => `<path d="M1 1 A2.5 2.5 0 1 1 3 -2 A6 6 0 1 1 -5 -6 A9.5 9.5 0 1 1 -11 5" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`,
   stitch: (c) => `<path d="M-6 -6 L6 6 M6 -6 L-6 6" stroke="${c}" stroke-width="3.4" stroke-linecap="round"/>`,
+  wagon: (c, w) => `<rect x="-12" y="-9" width="24" height="14" rx="2.5" fill="${c}"/><rect x="-4" y="-6" width="8" height="8" rx="1.5" fill="${w}"/><circle cx="-6.5" cy="8.5" r="3.4" fill="${c}"/><circle cx="6.5" cy="8.5" r="3.4" fill="${c}"/>`,
   stamp: (c, w) => `<rect x="-10" y="-12" width="20" height="24" rx="1" fill="${c}"/><g fill="${w}">${[-8, -2.7, 2.7, 8].map((y) => `<circle cx="-10" cy="${y}" r="1.6"/><circle cx="10" cy="${y}" r="1.6"/>`).join("")}</g><rect x="-5.5" y="-7.5" width="11" height="12" fill="none" stroke="${w}" stroke-width="1.6"/>`,
   bow: (c) => `<path d="M0 0 L-12 -7 Q-14.5 0 -12 7 Z M0 0 L12 -7 Q14.5 0 12 7 Z" fill="${c}" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><circle r="3.6" fill="${c}"/><path d="M-2 2 L-6 11 M2 2 L6 11" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`,
   cake: (c, w) => `<rect x="-11" y="-3" width="22" height="13" rx="2" fill="${c}"/><path d="M-11 3 H11" stroke="${w}" stroke-width="1.8"/><circle cy="-8" r="3.6" fill="${c}"/>`,
@@ -116,6 +117,8 @@ const SH = {   // the shape kit: each about 30px across, centred on 0,0, in one 
   cross: (c) => `<path d="M-4.5 -4.5 L4.5 4.5 M4.5 -4.5 L-4.5 4.5" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`,
   bolt: (c) => `<path d="M3 -14 L-10 2 H-1 L-4 14 L10 -3 H1 Z" fill="${c}" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/>`,
   ring: (c) => `<circle r="8" fill="none" stroke="${c}" stroke-width="4"/>`,
+  // Rain Garden: a raindrop
+  raindrop: (c) => `<path d="M0 -13 C5 -6 8.5 -1 8.5 3.5 A8.5 8.5 0 0 1 -8.5 3.5 C-8.5 -1 -5 -6 0 -13 Z" fill="${c}"/>`,
   // Orbit Cipher: a ringed planet, the ring tilted, its front half crossing the body (a wall-coloured gap keeps it clear)
   planet: (c, w) => `<g transform="rotate(-16)"><ellipse rx="15" ry="4.6" fill="none" stroke="${c}" stroke-width="2.8"/><circle r="8.2" fill="${c}"/>` +
     `<path d="M-15 0 A15 4.6 0 0 0 15 0" fill="none" stroke="${w}" stroke-width="5.4"/><path d="M-15 0 A15 4.6 0 0 0 15 0" fill="none" stroke="${c}" stroke-width="2.8"/></g>`,
@@ -207,6 +210,9 @@ const CTHEME = {
   "raindrop-run": { w: "#cde3ee", i: "#a6d2e7", m: lay("raindrop", "cloud") },   // card #c0dae8
   "snail-mail": { w: "#d3e7c6", i: "#b9dea1", m: lay("snail", "leaf") },   // card #cbe0bd
   "orbit-cipher": { w: "#c9d7ed", i: "#a2bbe6", m: lay("planet", "spark") },   // card #c9d5e8
+  "shunting-yard": { w: "#dae7c5", i: "#c6df9f", m: lay("wagon", "dot") },   // card #d0dfb9
+  "rain-garden": { w: "#c7dfef", i: "#9fccea", m: lay("raindrop", "flower") },   // card #c0d8e8
+  "music-box": { w: "#c6e5e7", i: "#a1dcde", m: lay("note", "dot") },   // card #c0e1e3
 };
 // THEME-TABLE-END
 // the soft wall (before the cover system): the page's colour lightened, with white polka dots (as Cookie Box)
@@ -610,8 +616,14 @@ if (C === "hive-five") {
 //   raindrop-run   boards/raindrop-run.png: from raindrop-run/tools/cover-board.html (a small Medium garden one piece from done, the rain running), 330 high at x 292
 //   snail-mail     boards/snail-mail.png: from snail-mail/tools/cover-board.html (a small Medium garden two tilts from home), 318 square at x 287
 //   orbit-cipher   boards/orbit-cipher.png: from orbit-cipher/tools/cover-board.html (a 4-ring Medium ceiling two presses from solved), 318 round at x 280
+//   shunting-yard  boards/shunting-yard.png: from shunting-yard/tools/cover-board.html (a Medium 6-car yard part way), 330 high at x 292
+//   music-box      boards/music-box.png: from music-box/tools/cover-board.html (an 8-beat Medium tune two thirds pinned, lid open), 330 high at x 292
+//   rain-garden    boards/rain-garden.png: from rain-garden/tools/cover-board.html (a Medium 6x7 garden one can from solved), 330 high at x 285
 const NEWER = { "marble-run": [330, 270, 25], "stained-glass": [330, 270, 30, "shaped"], "jazz-jam": [392, 318, 26],
   "trail-ride": [330, 290, 25], "bath-time": [318, 287, 40, "shaped"], "orbit-cipher": [318, 280, 34, "shaped"], "snail-mail": [318, 287, 40, "shaped"],
+  "music-box": [330, 292, 24, "shaped"],
+  "rain-garden": [330, 285, 28],
+  "shunting-yard": [330, 292, 26],
   "raindrop-run": [330, 292, 26] };
 const INK = O, LEAD = "#1f1a22";
 // a little four-colour pane of stained glass, held up in the friend's right paw (closet units)
@@ -724,11 +736,35 @@ if (NEWER[C]) {
       await load(CODE + "orbit-cipher/js/orrery.js"); await load(CODE + "orbit-cipher/js/art.js");
       const held = `<g transform="translate(166 182)">${ART.planet("ringed", 0, 0, 17, 4)}</g>`;
       castArt(CAST.capy.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
+    } else if (C === "shunting-yard") {
+      // Baba in his Choo-Choo Circuit conductor's cap and red neckerchief (his own railway, so the costume is on), built by
+      // the game's house mascot kit like the yard's own Baba, holding up one of its little freight cars in his paw
+      delete window.MASCOTS; await load(CODE + "shunting-yard/js/mascot-kit.js");
+      await load(CODE + "shunting-yard/js/yard.js"); await load(CODE + "shunting-yard/js/art.js");
+      const held = `<g transform="translate(164 206) rotate(-6) scale(1.6)">${ART.sideCar(0)}</g>`;
+      castArt(MASCOTS.build(MASCOTS.A.conductor, "idle", { mood: "happy", noItem: true }).replace(/<\/svg>\s*$/, held + "</svg>"));
+    } else if (C === "rain-garden") {
+      // Hazel holding one of the garden's watering cans in her right paw, its spout tipped to pour
+      await load(CODE + "rain-garden/js/garden.js"); await load(CODE + "rain-garden/js/art.js");
+      const held = `<g transform="translate(160 186) scale(1.45)">${ART.can(0, 0, "R")}</g>`;
+      castArt(CAST.hazel.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "snail-mail") {
       // Daisy, bare, holding up a letter for the snails (Snail Mail's own envelope, with the coral snail's heart) in her right paw
       await load(CODE + "snail-mail/js/art.js");
       const held = `<g transform="translate(164 186) rotate(-8) scale(1.45)">${ART.envelope(0)}</g>`;
       castArt(CAST.daisy.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
+    } else if (C === "music-box") {
+      // Luigi holding a little music box of his own in the right paw: walnut, lid open, the brass drum and its key
+      const W = "#9a6440", D = "#7d4f33", B = "#d6a64e", Lt = "#f0cf7c";
+      const held = `<g transform="translate(170 172) rotate(-6) scale(1.45)" stroke="#7a4e32" stroke-linejoin="round" stroke-linecap="round">` +
+        `<rect x="-17" y="-27" width="34" height="18" rx="4" fill="${D}" stroke-width="2.6"/><rect x="-12" y="-23" width="24" height="11" rx="2" fill="#fff4e0" stroke-width="1.6"/>` +
+        `<ellipse cx="-3" cy="-15" rx="2.6" ry="2" fill="#f39a48" stroke-width="1"/><path d="M-0.6 -15.5 V-21 Q2 -20 3 -18" fill="none" stroke-width="1.3"/><ellipse cx="6" cy="-17" rx="2.6" ry="2" fill="#5d93dd" stroke-width="1"/><path d="M8.4 -17.5 V-22.5 Q11 -21.5 12 -19.5" fill="none" stroke-width="1.3"/>` +
+        `<rect x="-19" y="-11" width="38" height="25" rx="5" fill="${W}" stroke-width="2.8"/>` +
+        `<rect x="-13" y="-7" width="26" height="9" rx="3" fill="${B}" stroke-width="1.8"/>` +
+        `<circle cx="-6" cy="-2.5" r="2" fill="#e8685a" stroke-width="1.2"/><circle cx="1" cy="-4" r="2" fill="#5d93dd" stroke-width="1.2"/><circle cx="7" cy="-1.5" r="2" fill="#86c96f" stroke-width="1.2"/>` +
+        `<rect x="-9" y="5" width="18" height="5" rx="2" fill="${Lt}" stroke-width="1.8"/>` +
+        `<path d="M19 1 H23" stroke-width="2.4"/><circle cx="26" cy="1" r="3.4" fill="${Lt}" stroke-width="1.8"/></g>`;
+      castArt(CAST.luigi.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "raindrop-run") {
       // Pickle, bare, keeping dry under a big leaf held up like an umbrella (its stem in his right paw, drawn behind him)
       const L = "#7cc46a", LD = "#5ea94f";

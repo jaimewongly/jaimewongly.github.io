@@ -54,7 +54,10 @@ window.ARCADE_ADDED = {
   "stained-glass": "2026-12-29",
   "jazz-jam": "2026-12-29",
   "orbit-cipher": "2026-12-29",   // ORBIT CIPHER
+  "shunting-yard": "2026-12-29",   // SHUNTING YARD
+  "rain-garden": "2026-12-29",   // RAIN GARDEN
   "snail-mail": "2026-12-29",   // SNAIL MAIL
+  "music-box": "2026-12-29",   // MUSIC BOX
   "raindrop-run": "2026-12-29",   // RAINDROP RUN
   "trail-ride": "2026-12-28",
 };
@@ -148,7 +151,10 @@ window.ARCADE_KIND = {
   "marble-run": "Contraption puzzle",   // MARBLE RUN
   "stained-glass": "Light and colour",   // STAINED GLASS
   "orbit-cipher": "Ring rotation",   // ORBIT CIPHER
+  "shunting-yard": "Train shunting",   // SHUNTING YARD
+  "rain-garden": "Water flow counting",   // RAIN GARDEN
   "snail-mail": "Tilt maze",   // SNAIL MAIL
+  "music-box": "Melody logic",   // MUSIC BOX
   "raindrop-run": "Water routing",   // RAINDROP RUN
 };
 
@@ -171,7 +177,9 @@ window.ARCADE_PLACE = {
   "marble-run": "cottage",   // MARBLE RUN: a toy-shelf contraption puzzle, with the other cottage toys
   "stained-glass": "castle",   // STAINED GLASS: the castle windows (Jaime, 2026-12-29)
   "orbit-cipher": "observatory",   // ORBIT CIPHER: the observatory's own painted ceiling
+  "rain-garden": "windmill",   // RAIN GARDEN: a hillside flower garden, with the other garden games by the windmill
   "snail-mail": "windmill",   // SNAIL MAIL: the snails live in the garden by the windmill
+  "music-box": "cottage",   // MUSIC BOX: a wind-up music box on the cottage shelf, with the other toys
   "raindrop-run": "windmill",   // RAINDROP RUN: the rain garden by the windmill
   "jazz-jam": "fair",   // JAZZ JAM: the band plays at the Fairground (Jaime, 2026-12-29)
   "cookie-box": "bakery", "double-bubble-frosting": "bakery", "cake-stacks": "bakery", "sweet-sleuth": "bakery", "sunny-slice": "bakery",
@@ -184,6 +192,7 @@ window.ARCADE_PLACE = {
   "little-pinball": "fair",   // a classic pinball table at the fair
   "bonk-a-clown": "fair",   // a knockdown booth is a fairground stall
   "slitherlink": "station", "masyu": "station", "crossroads": "station", "parcel-post": "station", "circuit-trace": "station",
+  "shunting-yard": "station",   // SHUNTING YARD: the railway station's own goods yard, with Baba (Choo-Choo Circuit) driving
   "little-lagoons": "harbour", "double-bubble": "harbour", "fish-tanks": "harbour", "toy-box": "harbour", "balance": "harbour",
   "bath-time": "harbour",   // Ducks Ahoy!
 };
@@ -233,6 +242,7 @@ window.ARCADE_ORDER = [
   "galaxies",
   "patchwork-sums",
   "marble-run",   // MARBLE RUN
+  "music-box",   // MUSIC BOX: beside Marble Run on the cottage shelf
   "stained-glass",   // STAINED GLASS
   "snail-mail",   // SNAIL MAIL: between two blues on the shelf (Teeny Golf's green is too close)
   "little-pinball",
@@ -242,10 +252,12 @@ window.ARCADE_ORDER = [
   "masyu",
   "stuffy-sort",
   "balance",
+  "rain-garden",   // RAIN GARDEN: first among the windmill gardens, beside Beetle Match
   "beetle-match",
   "hoodoo-digs",
   "picross",
   "slitherlink",
+  "shunting-yard",   // SHUNTING YARD: beside Choo-Choo Circuit, Baba's other train game
   "sunny-slice",
   "crossroads",
   "roly-poly-lanes",
@@ -415,6 +427,20 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("marblerun.v1"), done = d && d.done && typeof d.done === "object" ? Object.values(d.done) : [];
       const n = done.length, b = done.filter((x) => x && x.bonus).length;
       return { stats: [n && `${n} of 24 levels`, b && `${b} bonus star${b === 1 ? "" : "s"}`], cont: false }; } },
+  // SHUNTING YARD (2026-12-29): fetch freight cars from dead-end sidings and leave others behind until Baba's train
+  // matches the station board, then it leaves for town. Endless. Saves in shunting-yard-v1: stats = { "<size>-<diff>":
+  // { solved, perfect } } (perfect = on par, the fewest moves), games = the yard in play for each size and difficulty.
+  { id: "shunting-yard", name: "Baba's Rail Yard", url: "/shunting-yard/", img: "img/shunting-yard.jpg", saves: ["shunting-yard-"], blurb: "Fetch the freight cars from the sidings and send Baba's train off to town in the right order.", color: "#d0dfb9", tags: ["puzzle"],
+    read: (s) => { const d = s.json("shunting-yard-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
+      const n = st.reduce((a, x) => a + (x.solved | 0), 0), p = st.reduce((a, x) => a + (x.perfect | 0), 0);
+      return { stats: [n && `${n} trains sent`, p && `${p} on par`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.moves) && g.moves.length > 0) }; } },
+  // RAIN GARDEN (2026-12-29): set down watering cans on a hillside garden; the water runs along the arrows and every
+  // flower bed needs exactly its number of drops (Jaime's pick, version A "counting"). Endless. Saves in rain-garden-v1:
+  // stats = { "<size>-<diff>": { solved, clean } } (clean = no hints), games = the garden in play for each size and difficulty.
+  { id: "rain-garden", name: "Rain Garden", url: "/rain-garden/", img: "img/rain-garden.jpg", saves: ["rain-garden-"], blurb: "Set down the watering cans, follow the water downhill, and give every flower bed exactly the drops it needs.", color: "#c0d8e8", tags: ["puzzle"],
+    read: (s) => { const d = s.json("rain-garden-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
+      const n = st.reduce((a, x) => a + (x.solved | 0), 0), c = st.reduce((a, x) => a + (x.clean | 0), 0);
+      return { stats: [n && `${n} garden${n === 1 ? "" : "s"} grown`, c && `${c} without hints`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.cans) && g.cans.length > 0) }; } },
   // RAINDROP RUN (2026-12-29): set leaves, gutters, splitters and buckets from the tray into the garden (they never turn),
   // then let it rain: every flower wants exactly one stream, and the lanterns and caterpillars must stay dry. Endless.
   // Saves in raindrop-run-v1: stats = { "<size>-<diff>": { solved, perfect } } (perfect = on the first rain), games = the
@@ -430,6 +456,13 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("snail-mail-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0), p = st.reduce((a, x) => a + (x.perfect | 0), 0);
       return { stats: [n && `${n} solved`, p && `${p} on par`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.moves) && g.moves.length > 0) }; } },
+  // MUSIC BOX (2026-12-29): pin a tune to a music-box drum from arrow tags (up or down a step, a leap, the same note)
+  // and note counts; then the box plays it. Endless. Saves in music-box-v1: stats = { "<size>-<diff>": { solved } },
+  // book = the finished tunes (newest first), games = the drum in play for each size and difficulty.
+  { id: "music-box", name: "Music Box", url: "/music-box/", img: "img/music-box.jpg", saves: ["music-box-"], blurb: "Pin a tune to the drum from the arrows and the note counts, then wind the key and hear it play.", color: "#c0e1e3", tags: ["puzzle"],
+    read: (s) => { const d = s.json("music-box-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
+      const n = st.reduce((a, x) => a + (x.solved | 0), 0), b = Array.isArray(d.book) ? d.book.length : 0;
+      return { stats: [n && `${n} solved`, b && `${b} in the tune book`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.hist) && g.hist.length > 0) }; } },
   // ORBIT CIPHER (2026-12-29): pull brass levers to turn the painted rings of the observatory ceiling until every planet
   // sits in its silhouette (Jaime's idea, like an orrery puzzle). Endless. Saves in orbit-cipher-v1: stats = { "<size>-<diff>":
   // { solved, perfect } } (perfect = in the fewest presses), games = the orrery in play for each size and difficulty.

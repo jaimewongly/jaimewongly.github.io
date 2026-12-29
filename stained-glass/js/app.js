@@ -100,22 +100,39 @@
   }
 
   /* ---------- making puzzles (in a worker, so the page never freezes) ---------- */
-  let worker = null, reqId = 0;
-  try { if (location.protocol.startsWith("http")) worker = new Worker("js/worker.js?v=20261228master"); } catch (e) { worker = null; }
+  // Workers run on the web (http/https) and in the iPhone app (capacitor://). If one can't start (file://, or a
+  // WebView that refuses it), it throws, fires "error", or never says "ready": then that job is done on the page
+  // instead, a little slower but never stuck. No protocol check, so the app gets its workers too.
+  const WORKER_URL = "js/worker.js?v=20261229app";
+  function startWorker(onDead) {
+    let w;
+    try { w = new Worker(WORKER_URL); } catch (e) { return null; }
+    let ready = false, dead = false;
+    const die = () => { if (dead) return; dead = true; clearTimeout(t); try { w.terminate(); } catch (e) {} onDead(); };
+    const t = setTimeout(() => { if (!ready) die(); }, 10000);
+    w.addEventListener("message", (e) => { if (e.data && e.data.ready) { ready = true; clearTimeout(t); } });
+    w.addEventListener("error", die);
+    return w;
+  }
+  let reqId = 0;
+  const waiting = new Map();   // id -> make it on the page instead, if the worker dies first
+  let worker = startWorker(() => { worker = null; const jobs = [...waiting.values()]; waiting.clear(); jobs.forEach((f) => f()); });
   function makePuzzle(size, diff, seed) {
     return new Promise((resolve) => {
       const local = () => setTimeout(() => { try { resolve(Glass.generate(size, diff, seed)); } catch (e) { resolve(null); } }, 30);
       if (!worker) return local();
-      const id = ++reqId;
-      const onMsg = (e) => { if (e.data.id !== id) return; worker.removeEventListener("message", onMsg); e.data.puzzle ? resolve(e.data.puzzle) : local(); };
-      worker.addEventListener("message", onMsg);
-      worker.postMessage({ id, size, diff, seed });
+      const id = ++reqId, w = worker;
+      const onMsg = (e) => { if (e.data.id !== id) return; w.removeEventListener("message", onMsg); waiting.delete(id); e.data.puzzle ? resolve(e.data.puzzle) : local(); };
+      waiting.set(id, () => { w.removeEventListener("message", onMsg); local(); });
+      w.addEventListener("message", onMsg);
+      w.postMessage({ id, size, diff, seed });
     });
   }
-  // Master windows take a few seconds to cut (the solver proves the one answer), so the next one for each size is
-  // made ahead in a second worker and kept in the save: New window is then instant.
-  let ahead = null; const aheadBusy = {};
-  try { if (location.protocol.startsWith("http")) ahead = new Worker("js/worker.js?v=20261228master"); } catch (e) { ahead = null; }
+  // Master windows take a moment to cut (the solver proves the one answer), so the next one for each size is made
+  // ahead in a second worker and kept in the save: New window is then instant. This starts with the first window of
+  // any difficulty, so switching to Master is instant too.
+  const aheadBusy = {};
+  let ahead = startWorker(() => { ahead = null; Object.keys(aheadBusy).forEach((k) => { aheadBusy[k] = false; }); });   // no making ahead without a worker
   function prefetch(size) {
     if (!ahead || DEMO || store.next[size] || aheadBusy[size]) return;
     aheadBusy[size] = true;
@@ -138,7 +155,7 @@
       return;
     }
     loadingFor = key;
-    $("loading").textContent = diff === "master" ? "Cutting new glass… a Master window takes a few seconds" : "Cutting new glass…";
+    $("loading").textContent = "Cutting new glass…";
     $("loading").hidden = false;
     const p = await makePuzzle(size, diff, seed);
     if (loadingFor !== key || keyOf() !== key || !p) return;
@@ -156,12 +173,12 @@
       angles = game.placed.map((pl) => (pl && pl.s ? 45 : -45));
       const a = Glass.compose(game.puzzle, Glass.answerPlaced(game.puzzle));
       design = Glass.design(a.pz, a.states);
-      // the next window for this size first, then the other sizes, so switching size is quick too
-      [game.puzzle.size || store.size, "small", "medium", "large"].forEach(prefetch);
     } else {
       angles = game.states.map((s) => (s ? 45 : -45));
       design = Glass.design(game.puzzle, game.puzzle.goal);
     }
+    // the next Master window for this size first, then the other sizes, so New window and switching are instant
+    [game.puzzle.size || store.size, "small", "medium", "large"].forEach(prefetch);
     buildBoard();
     render(false);
     if (game.solved) finishedLook();
