@@ -35,6 +35,8 @@ go to `out/` (not committed).
   walking distance round walls) and plays it with the same noise; scores per round, the mean and the share at or under par.
 - **Tunnel check** (`--mode tunnel`): hard putts at powers 0.8 to PMAX in every direction; counts any that cross a
   wall or a shut gate, or leave the course.
+  Treetop and Harbour holes report hundreds of "left the course": those are the rail-less branch and jetty sides (`open`
+  edges), where rolling off is the design; only "crossed a wall" counts there.
 - `--quick` uses the lighter settings the fix search used (4 phases, 20 candidates, 100 samples).
 
 ## The other pages
