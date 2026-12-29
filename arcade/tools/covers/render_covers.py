@@ -19,7 +19,7 @@ import cdp
 from check_covers import games
 
 # boards a game draws live with its own code: the page, and the element to capture
-LIVE_BOARDS = {"trail-ride": ("trail-ride/tools/cover-board.html", "#board"), "bath-time": ("bath-time/tools/cover-board.html", "#board"), "orbit-cipher": ("orbit-cipher/tools/cover-board.html", "#board"), "music-box": ("music-box/tools/cover-board.html", "#board")}
+LIVE_BOARDS = {"trail-ride": ("trail-ride/tools/cover-board.html", "#board"), "bath-time": ("bath-time/tools/cover-board.html", "#board"), "orbit-cipher": ("orbit-cipher/tools/cover-board.html", "#board"), "snail-mail": ("snail-mail/tools/cover-board.html", "#board"), "music-box": ("music-box/tools/cover-board.html", "#board")}
 # boards taken from the game itself on a phone (390 x 844, 3x) through its own picture-capture switches (localhost only):
 # the page, the set-up script, and a script returning the board's [x, y, w, h] on the page
 GAME_BOARDS = {
