@@ -10,7 +10,7 @@ window.ART = (function () {
   // the six light colours: the glass, the light band (beam), the soft spill around it
   // Jewel glass (bold, saturated): ruby, lemon, sapphire, amethyst, tangerine, emerald. Tuned 2026-12-28 so no two
   // can be mixed up at phone size: orange is a bright tangerine (not red-orange), yellow a lemon, purple a lighter violet. glass = the pane and the
-  // chip; beam = the bright band of light; core = its pale flat centre line; spill = the deep flat halo around it
+  // chip; beam = the bright band of light; core = its pale tint (beams no longer draw it); spill = the thin deep outline round it
   // (on the dark unlit glass that reads as light without any glow or blur).
   const COL = {
     1: { name: "red", glass: "#c8162f", beam: "#ff3d5a", core: "#ffd0d8", spill: "#7c1a34" },
@@ -124,20 +124,14 @@ window.ART = (function () {
   }
 
   // ---------- light ----------
-  // one beam piece: a soft flat spill and a bright flat band, square ends (light, not a tube). Clear sunlight is a
-  // clean white band on a pale-gold one, so it reads as different from the saturated yellow light (no ray ticks or
-  // sparkles any more: Jaime, 2026-12-28, "too much").
+  // one beam piece: one flat band of light with a thin deep outline in its own colour, square ends (light, not a
+  // tube). Clear sunlight is the same band in white. No pale centre line, no ray ticks or sparkles (Jaime,
+  // 2026-12-28: "too much"; narrower and simpler, 2026-12-29). The outline keeps a beam clear over a pane or a lit
+  // lantern of its own colour.
   function beam(pts, col, ox, oy) {
     const P = pts.map(([x, y]) => `${f(ox + x * U)},${f(oy + y * U)}`).join(" ");
-    if (col === 0) {
-      return `<polyline points="${P}" fill="none" stroke="${COL[0].spill}" stroke-width="15" stroke-linejoin="round" stroke-linecap="butt"/>` +
-        `<polyline points="${P}" fill="none" stroke="#fff0c2" stroke-width="9" stroke-linejoin="round" stroke-linecap="butt"/>` +
-        `<polyline points="${P}" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="butt"/>`;
-    }
-    // coloured light: a deep halo, the bright saturated band and a pale centre line
-    return `<polyline points="${P}" fill="none" stroke="${COL[col].spill}" stroke-width="15" stroke-linejoin="round" stroke-linecap="butt"/>` +
-      `<polyline points="${P}" fill="none" stroke="${COL[col].beam}" stroke-width="9" stroke-linejoin="round" stroke-linecap="butt"/>` +
-      `<polyline points="${P}" fill="none" stroke="${COL[col].core}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="butt"/>`;
+    const line = (c, w) => `<polyline points="${P}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="butt"/>`;
+    return line(COL[col].spill, 9) + line(col === 0 ? "#ffffff" : COL[col].beam, 6);
   }
 
   // ---------- the window: frame, transom and its motif ----------
