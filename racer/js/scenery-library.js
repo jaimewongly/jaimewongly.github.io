@@ -1126,7 +1126,7 @@ window.LIBRARY = (() => {
   // 2700 world; DG.nose / DG.throat are where the live smoke and glow go.
   const DG = { w: 900, h: 840, nose: [150, 250], throat: [360, 430] };
   const DRG = { body: "#3f8a64", dark: "#2f6a4e", deep: "#24543e", light: "#5fae7c", belly: "#f2c14e", bellyD: "#d9a03a", horn: "#f3e6c4", hornD: "#d8c49a",
-    wing: "#9a3f56", wingD: "#7a2e44", wingL: "#c25a6e", bone: "#5a2a34", claw: "#fff4df" };
+    wing: "#9a3f56", wingD: "#7a2e44", wingL: "#c25a6e", bone: "#5a2a34", claw: "#e8d6b0" };
   function realDragon(f) {
     return bake(DG.w, DG.h, (g) => {
       const C = DRG, L = f ? 70 : 0, lw = 7;
@@ -1153,7 +1153,7 @@ window.LIBRARY = (() => {
           g.beginPath(); g.moveTo(a0, a1); g.lineTo(b0, b1); g.strokeStyle = O; g.lineWidth = w + 8; g.stroke(); g.strokeStyle = C.bone; g.lineWidth = w; g.stroke();
         }
         circ(g, wx, wy, 18); fs(g, C.bone, 6);
-        g.beginPath(); g.moveTo(wx - 10, wy - 8); g.quadraticCurveTo(wx - 6, wy - 46, wx + 14, wy - 56); g.quadraticCurveTo(wx + 6, wy - 30, wx + 12, wy - 8); g.closePath(); fs(g, C.claw, 5);   // the thumb claw
+        ell(g, wx + 2, wy - 26, 13, 17); fs(g, C.claw, 5);   // the thumb: a round knuckle nub (no claw)
       };
       // the far wing (behind everything, up to the right)
       wing(560, 400, 690, 190 + L, [[860, 40 + L * 1.3], [886, 200 + L * 1.1], [858, 340 + L * 0.7], [770, 440 + L * 0.3]], 640, 470, C.wingD, C.wing);
@@ -1176,7 +1176,7 @@ window.LIBRARY = (() => {
       g.save(); thigh(); g.clip(); g.beginPath(); g.arc(600, 600, 90, Math.PI * 1.05, Math.PI * 1.7); g.strokeStyle = C.light; g.lineWidth = 14; g.stroke(); g.restore();
       thigh(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
       shape([[560, 760], [540, 800], [700, 806], [712, 770], [660, 748]], C.dark, 6);
-      for (const x of [560, 610, 660]) shape([[x, 800], [x - 26, 818], [x + 6, 812]], C.claw, 4);
+      for (const x of [556, 606, 656]) { ell(g, x - 6, 810, 21, 15); fs(g, C.dark, 5); ell(g, x - 10, 805, 9, 5); g.fillStyle = C.body; g.fill(); }   // round toes (soft pads, no claws)
       // the gold chest plates, a row of curved scutes down the front
       const chest = () => { g.beginPath(); g.moveTo(378, 420); g.quadraticCurveTo(318, 560, 372, 700); g.quadraticCurveTo(404, 770, 470, 782); g.quadraticCurveTo(430, 640, 450, 450); g.closePath(); };
       chest(); g.fillStyle = C.belly; g.fill();
@@ -1192,7 +1192,7 @@ window.LIBRARY = (() => {
         g.beginPath(); g.moveTo(410 + dx, 784); g.lineTo(552 + dx, 784); g.strokeStyle = "rgba(0,0,0,.14)"; g.lineWidth = 10; g.stroke(); g.restore();
         leg(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
         g.beginPath(); g.moveTo(436 + dx, 690); g.quadraticCurveTo(470 + dx, 700, 500 + dx, 690); g.strokeStyle = "rgba(0,0,0,.25)"; g.lineWidth = 4; g.stroke();   // the elbow crease
-        for (const k of [418, 462, 506]) shape([[k + dx, 804], [k + dx - 24, 826], [k + dx + 14, 818]], C.claw, 4);
+        for (const k of [416, 460, 504]) { ell(g, k + dx - 4, 814, 20, 14); fs(g, col, 5); ell(g, k + dx - 8, 809, 8, 4.5); g.fillStyle = dx < 0 ? C.body : C.light; g.fill(); }   // round toes (soft pads, no claws)
       }
       // the near wing: up and back behind the neck
       wing(480, 400, 430, 130 + L, [[270, 14 + L * 1.3], [150, 100 + L * 1.1], [96, 210 + L * 0.8], [150, 330 + L * 0.4]], 400, 440, C.wing, C.wingL);
@@ -1222,13 +1222,13 @@ window.LIBRARY = (() => {
       g.beginPath(); g.moveTo(150, 230); g.quadraticCurveTo(220, 206, 300, 206); g.strokeStyle = C.light; g.lineWidth = 9; g.stroke();
       g.restore();
       head(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
-      g.beginPath(); g.moveTo(132, 276); g.quadraticCurveTo(200, 292, 262, 288); g.strokeStyle = O; g.lineWidth = 5; g.stroke();   // the mouth line
-      g.beginPath(); g.moveTo(176, 284); g.lineTo(184, 304); g.lineTo(194, 286); g.closePath(); fs(g, C.claw, 3.5);   // a fang
-      g.beginPath(); g.moveTo(226, 289); g.lineTo(232, 304); g.lineTo(240, 289); g.closePath(); fs(g, C.claw, 3.5);
+      g.lineCap = "round";   // the mouth: closed, a calm smile line that turns up at the corner (no teeth)
+      g.beginPath(); g.moveTo(134, 278); g.quadraticCurveTo(200, 296, 256, 288); g.quadraticCurveTo(270, 285, 276, 274); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      g.beginPath(); g.moveTo(268, 290); g.quadraticCurveTo(278, 286, 282, 278); g.strokeStyle = C.dark; g.lineWidth = 4; g.stroke();   // the cheek crease
       ell(g, 150, 250, 10, 7); g.fillStyle = C.deep; g.fill();   // the nostril
       // the eye: almond, a gold iris, a slit pupil, under a heavy frowning brow ridge
       g.beginPath(); g.moveTo(222, 238); g.quadraticCurveTo(250, 220, 282, 232); g.quadraticCurveTo(254, 252, 222, 238); g.closePath(); fs(g, "#ffd86a", 4.5);
-      ell(g, 254, 236, 4.5, 10); g.fillStyle = O; g.fill(); circ(g, 262, 231, 3); g.fillStyle = "#ffffff"; g.fill();
+      ell(g, 254, 236, 4.5, 10); g.fillStyle = O; g.fill(); circ(g, 262, 231, 3); g.fillStyle = CREAM; g.fill();
       shape([[206, 232], [240, 206], [298, 214], [292, 226], [246, 222]], C.deep, 5);
       for (const [x, y] of [[176, 226], [196, 218]]) { g.beginPath(); g.moveTo(x - 9, y + 4); g.lineTo(x, y - 14); g.lineTo(x + 9, y + 2); g.closePath(); fs(g, C.belly, 3.5); }   // nose horns
       for (const [x, y] of [[214, 310], [250, 314], [286, 312]]) { g.beginPath(); g.moveTo(x - 9, y - 4); g.lineTo(x - 2, y + 22); g.lineTo(x + 9, y - 2); g.closePath(); fs(g, C.dark, 3.5); }   // chin spikes
@@ -1579,14 +1579,22 @@ window.LIBRARY = (() => {
   }
 
   // ---------- the obstacles' pictures ----------
-  function pencilEnd(c) {   // a pencil seen end-on as it rolls: six painted facets, the gold ferrule, the pink eraser
+  function pencilEnd(c) {   // a pencil seen end-on as it rolls (its cut end): a painted hexagon rim in two facet tones,
+    // the pale wood inside with its growth rings, the dark graphite lead in the middle
     return bake(200, 200, (g) => {
-      const col = [["#ffd45e", "#f0b83a"], [BURG, BURGD], ["#5a78b8", "#435f99"], [GREENL, GREEN]][c];
-      g.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6; g.lineTo(100 + Math.cos(a) * 92, 100 + Math.sin(a) * 92); } g.closePath(); g.fillStyle = col[0]; g.fill();
-      for (let k = 0; k < 6; k += 2) { const a0 = k * Math.PI / 3 + Math.PI / 6, a1 = a0 + Math.PI / 3; g.beginPath(); g.moveTo(100, 100); g.lineTo(100 + Math.cos(a0) * 92, 100 + Math.sin(a0) * 92); g.lineTo(100 + Math.cos(a1) * 92, 100 + Math.sin(a1) * 92); g.closePath(); g.fillStyle = col[1]; g.fill(); }
-      g.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6; g.lineTo(100 + Math.cos(a) * 92, 100 + Math.sin(a) * 92); } g.closePath(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
-      circ(g, 100, 100, 62); fs(g, GOLD, 7); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; g.beginPath(); g.moveTo(100 + Math.cos(a) * 48, 100 + Math.sin(a) * 48); g.lineTo(100 + Math.cos(a) * 62, 100 + Math.sin(a) * 62); g.strokeStyle = GOLDD; g.lineWidth = 4; g.stroke(); }
-      circ(g, 100, 100, 44); fs(g, "#ff9fb2", 6); g.beginPath(); g.arc(100, 100, 36, Math.PI * 0.95, Math.PI * 1.6); g.arc(108, 108, 36, Math.PI * 1.6, Math.PI * 0.95, true); g.fillStyle = "#ffc4cf"; g.fill(); circ(g, 100, 100, 6); g.fillStyle = "#e88a9c"; g.fill();
+      const col = [["#ffd45e", "#f0b83a", "#d99a2a"], [BURG, BURGD, "#6e2632"], ["#5a78b8", "#435f99", "#33497a"], [GREENL, GREEN, "#2f5a3e"]][c];
+      const hex = (r) => { g.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6; g.lineTo(100 + Math.cos(a) * r, 100 + Math.sin(a) * r); } g.closePath(); };
+      hex(92); g.fillStyle = col[0]; g.fill();
+      for (let k = 0; k < 6; k++) { if (k === 3 || k === 4) continue; const a0 = k * Math.PI / 3 + Math.PI / 6, a1 = a0 + Math.PI / 3;   // the facets: lit upper-left, darker lower-right
+        g.beginPath(); g.moveTo(100, 100); g.lineTo(100 + Math.cos(a0) * 92, 100 + Math.sin(a0) * 92); g.lineTo(100 + Math.cos(a1) * 92, 100 + Math.sin(a1) * 92); g.closePath(); g.fillStyle = col[1]; g.fill(); }
+      g.strokeStyle = col[2]; g.lineWidth = 4; for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6; g.beginPath(); g.moveTo(100 + Math.cos(a) * 66, 100 + Math.sin(a) * 66); g.lineTo(100 + Math.cos(a) * 90, 100 + Math.sin(a) * 90); g.stroke(); }   // the facet edges
+      hex(92); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      // the wood: a pale hexagon a little inside the paint, a darker ring, a lit upper-left
+      hex(66); g.fillStyle = "#f0dcb8"; g.fill(); g.strokeStyle = col[2]; g.lineWidth = 5; g.stroke();
+      g.save(); hex(64); g.clip(); g.beginPath(); g.moveTo(180, 20); g.lineTo(20, 180); g.lineTo(200, 200); g.closePath(); g.fillStyle = "#dcbc8c"; g.fill(); g.restore();   // the wood's shaded lower-right half
+      hex(42); g.strokeStyle = "#c9a06a"; g.lineWidth = 4; g.stroke();   // a growth ring, following the hexagon
+      // the graphite lead: small and dark, a flat lighter top-left
+      circ(g, 100, 100, 17); fs(g, "#3e3e48", 5); g.beginPath(); g.arc(100, 100, 12.5, Math.PI * 0.75, Math.PI * 1.75); g.closePath(); g.fillStyle = "#62626e"; g.fill();
     });
   }
   // a standing domino (200 x 380): ivory, navy or burgundy, its side thickness showing on the right, a raised rim round
@@ -1640,6 +1648,18 @@ window.LIBRARY = (() => {
       if (extra) { c.save(); c.clip(); extra(c); c.restore(); }
       c.beginPath(); for (let x = -4; x <= w + 4; x += 4) c.lineTo(x, top(x)); c.strokeStyle = line; c.lineWidth = 2; c.stroke();
     }, res || 1);
+    // a little lamp on a bookcase top (standing at base y): a brass foot and stem, a pale-yellow outlined shade, its bulb
+    const deskLamp = (c, x, y) => {
+      c.fillStyle = "#c98f2e"; c.beginPath(); c.ellipse(x, y - 1.5, 6, 2.2, 0, 0, Math.PI * 2); c.fill(); c.fillRect(x - 1.2, y - 9, 2.4, 8);
+      c.beginPath(); c.moveTo(x - 5, y - 18); c.lineTo(x + 5, y - 18); c.lineTo(x + 9, y - 9); c.lineTo(x - 9, y - 9); c.closePath(); c.fillStyle = "#ffe9a0"; c.fill(); c.strokeStyle = "#7a4e32"; c.lineWidth = 1.6; c.stroke();
+      c.fillStyle = "#f2c14e"; c.fillRect(x - 8.2, y - 11.4, 16.4, 2.2); c.fillStyle = "#ffd86a"; c.beginPath(); c.arc(x, y - 8.6, 2, 0, Math.PI); c.fill();
+    };
+    // a wall sconce under a cornice (hung from y): a brass bracket, a pale-yellow outlined tulip shade
+    const sconce = (c, x, y) => {
+      c.fillStyle = "#c98f2e"; c.fillRect(x - 1.5, y, 3, 6); c.beginPath(); c.arc(x, y + 6, 3, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.moveTo(x - 6, y + 8); c.lineTo(x + 6, y + 8); c.lineTo(x + 9, y + 18); c.quadraticCurveTo(x, y + 21, x - 9, y + 18); c.closePath(); c.fillStyle = "#ffe9a0"; c.fill(); c.strokeStyle = "#7a4e32"; c.lineWidth = 1.6; c.stroke();
+      c.fillStyle = "#f2c14e"; c.fillRect(x - 6.5, y + 9, 13, 2);
+    };
     const glowDot = (c, x, y, r, col) => { c.fillStyle = col; c.globalAlpha = 0.45; c.beginPath(); c.arc(x, y, r * 0.62, 0, Math.PI * 2); c.fill(); c.beginPath(); c.arc(x, y, r * 0.36, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1; };   // flat pale discs, no halo
     // far: the far wall, deep blue, its tall arched windows full of stars (the moon in one), bookcases between them
     // with their lamps lit, a carved cornice along the top
@@ -1669,8 +1689,7 @@ window.LIBRARY = (() => {
           c.fillStyle = "#4a3030"; c.fillRect(bx, base, bw, 3);
         }
         c.strokeStyle = "rgba(122,78,50,.8)"; c.lineWidth = 2; c.strokeRect(bx, by, bw, h - by);
-        lamps[0].push([bx + bw / 2, by - 6]); c.fillStyle = AMBER; c.beginPath(); c.arc(bx + bw / 2, by - 6, 4, 0, Math.PI * 2); c.fill();
-        glowDot(c, bx + bw / 2, by - 6, 30, "rgba(255,200,120,.5)");
+        lamps[0].push([bx + bw / 2, by - 6]); deskLamp(c, bx + bw / 2, by);
       }
     });
     // mid: the gallery's bookcases, cornices at different heights, ladders, a lamp here and there
@@ -1688,7 +1707,7 @@ window.LIBRARY = (() => {
           while (x < x0 + cw - 10) { const bw = 4 + rnd() * 6, bh = rh * (0.6 + rnd() * 0.32); const [cc] = CLOTH[(rnd() * 12) | 0]; c.fillStyle = cc; c.globalAlpha = 0.62; c.fillRect(x, base - bh, bw, bh); c.globalAlpha = 1; if (bw > 7) { c.fillStyle = "rgba(242,193,78,.5)"; c.fillRect(x + 1, base - bh * 0.7, bw - 2, 1.4); } x += bw + 1; }
           c.fillStyle = "#3a2420"; c.fillRect(x0, base, cw, 4);
         }
-        if (rnd() < 0.4) { lamps[1].push([x0 + cw / 2, top - 8]); glowDot(c, x0 + cw / 2, top + 8, 50, "rgba(255,200,120,.35)"); }
+        if (rnd() < 0.4) { lamps[1].push([x0 + cw / 2, top - 8]); sconce(c, x0 + cw / 2, top + 9); }
         if (rnd() < 0.25) { const lx = x0 + cw * (0.25 + rnd() * 0.5); c.strokeStyle = "#a8743e"; c.lineWidth = 3; c.beginPath(); c.moveTo(lx - 10, top + 12); c.lineTo(lx - 18, h); c.moveTo(lx + 10, top + 12); c.lineTo(lx + 2, h); c.stroke(); c.lineWidth = 2; for (let y = top + 24; y < h; y += 12) { c.beginPath(); c.moveTo(lx - 10 - (y - top) * 0.06, y); c.lineTo(lx + 10 - (y - top) * 0.06, y); c.stroke(); } }
       }
     });
