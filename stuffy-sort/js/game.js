@@ -602,12 +602,12 @@
     const wait = F.run() || 700;
     say("");
     $("r-msg").textContent = "Every plushie has the right seat.";
-    const run = RUN, card = () => { if (won && run === RUN) { endSkip(); $("ribbon").hidden = false; buzz("success"); } };
+    const run = RUN, card = () => { if (won && run === RUN) { endSkip(); $("ribbon").hidden = false; cardAt = performance.now(); buzz("success"); } };
     setTimeout(card, wait);
     if (wait > 1200) skipFor(() => {   // a tap after the grace jumps to the finished bookcase and the card
       RUN++; $("confetti").innerHTML = ""; stage.querySelectorAll(".fx:not(.garland)").forEach((e) => e.remove());
       plEls.forEach((el) => el.classList.remove("pop1", "hop", "hopall", "sway", "twirl", "squish"));
-      if (won) { $("ribbon").hidden = false; buzz("success"); }
+      if (won) { $("ribbon").hidden = false; cardAt = performance.now(); buzz("success"); }
     });
   }
   // the house win skip: taps and keys do nothing for the first 1.2 s, then a "Tap to skip" chip shows
@@ -735,6 +735,14 @@
   $("admire").addEventListener("click", () => {
     $("ribbon").hidden = true;
     say(`Everyone's tucked in. <span class="say-btns"><button class="btn sm" data-a="card">Show card</button><button class="btn sm primary" data-a="next">Next puzzle</button></span>`);
+  });
+  // a tap around the win card closes it, the same as Admire it (wins.md); a tap on the card or a button does what it did.
+  // A tap in the card's first moment is ignored, so the tap that skipped the show never closes the card it brought.
+  let cardAt = 0;
+  document.addEventListener("click", (e) => {
+    if ($("ribbon").hidden || performance.now() - cardAt < 400) return;
+    if (e.target.closest("#ribbon, button, a, input, select, label, dialog")) return;
+    $("admire").click();
   });
   $("msg").addEventListener("click", (e) => {
     const b = e.target.closest("[data-a]"); if (!b || !won) return;

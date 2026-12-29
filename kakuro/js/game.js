@@ -461,9 +461,10 @@
     winT.push(setTimeout(() => { if (won) { Sound.play("win"); rain(); } }, 900));
     winT.push(setTimeout(showWinCard, matchMedia("(prefers-reduced-motion: reduce)").matches ? 1700 : 2600));
   }
+  let cardAt = 0;
   function showWinCard() {
     stopSkip();
-    if (won && !$("play").classList.contains("hidden")) { $("winOverlay").classList.remove("hidden"); $("nextBtn").focus(); Sound.buzz("success"); }
+    if (won && !$("play").classList.contains("hidden")) { $("winOverlay").classList.remove("hidden"); cardAt = performance.now(); $("nextBtn").focus(); Sound.buzz("success"); }
   }
   // The win show skips with a tap (or Enter, Space, Escape) once the 1.2 s grace is over, so the number that
   // finished the puzzle never skips it; a "Tap to skip" chip shows then. The skip jumps to the card.
@@ -626,6 +627,9 @@
     $("backBtn").onclick = toMenu;
     $("winMenuBtn").onclick = toMenu;
     $("admireBtn").onclick = () => $("winOverlay").classList.add("hidden");
+    // a tap around the card (on the dimmed backdrop) closes it, the same as Admire it (wins.md); a tap on the card does
+    // nothing, and a tap in the card's first moment is ignored, so the tap that skipped the show never closes it
+    $("winOverlay").addEventListener("click", (e) => { if (e.target.id === "winOverlay" && performance.now() - cardAt >= 400) $("admireBtn").click(); });
     $("nextBtn").onclick = next;
     $("endlessBtn").onclick = () => { if (waitingFor !== eKey(eSize, eDiff)) openEndless(eKey(eSize, eDiff), true); };
     $("carryBtn").onclick = () => openEndless(eKey(eSize, eDiff), false);

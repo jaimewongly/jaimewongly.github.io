@@ -817,8 +817,17 @@
       b.onclick = () => { SND.tap(); closeModal($("result")); fn(); };
       box.appendChild(b);
     }
-    openModal($("result")); winOverBoard();
+    openModal($("result")); cardAt = performance.now(); winOverBoard();
   }
+  // a tap around a win card (on the dimmed backdrop) does what its "Admire the board" does (wins.md); a tap on the card
+  // does nothing, a card with no Admire button (So close!) stays as before, and a tap in the card's first moment is
+  // ignored, so the tap that skipped the show never closes the card it brought
+  let cardAt = 0;
+  $("result").addEventListener("click", (e) => {
+    if (e.target !== $("result") || performance.now() - cardAt < 400) return;
+    const admire = [...$("res-btns").children].find((b) => b.textContent.startsWith("Admire"));
+    if (admire) admire.click();
+  });
 
   // how to play
   $("demo").innerHTML = ["red", "red", "blue", "red", "yellow"].map((k, n) => `<img class="d${n}" alt="" src="${GEMS.url(S.opts.set, k)}">`).join("") + `<span class="hand">${GEMS.icon("tap")}</span>`;

@@ -14,7 +14,7 @@
     lapis: "#3d5b94", lapisLight: "#4767a1", lapisDark: "#35508a", gore: "#334c80", hole: "#2f4679",
     gold: "#e8c36a", goldDeep: "#c99a3a", track: "#d9b46c", trackLine: O, border: "#ecd6a8", borderDot: "#c4673d",
     rim: "#e3ab3c", rimLight: "#f8dc8a", rimDeep: "#b98222", cream: "#fff4e0", dash: "#fff1cf",
-    night: "#1d2146", nightLight: "#262b57", star: "#fff2cf", wood: "#6b4630",
+    night: "#1d2146", nightLight: "#262b57", star: "#fff2cf", farStar: "#a8a9d8", wood: "#6b4630",
   };
   // ?style= (test pages only: the alternate-look mock-ups for Jaime): b = a night-blue dome with gold-leaf rings,
   // c = a parchment star chart. The game itself always uses the fresco.
@@ -209,6 +209,16 @@
       const rr = 30 + t * 30;
       s += `<path d="M${R2(x - rr)} ${R2(y)}C${R2(x - rr)} ${R2(y - rr * 0.7)} ${R2(x + rr * 0.6)} ${R2(y - rr)} ${R2(x + rr)} ${R2(y - rr * 0.1)}C${R2(x + rr * 1.1)} ${R2(y + rr * 0.6)} ${R2(x - rr * 0.3)} ${R2(y + rr)} ${R2(x - rr)} ${R2(y)}Z" fill="${COL.nightLight}"/>`;
     });
+    // faint far-off stars, there from the start, so the dome's opening seam shows a starry sky (the bright ones still
+    // come out one by one at the win); a few more down the middle, where the shutters part first
+    const r = Orrery.rng(717);
+    const far = scatter(34, 515, 8, 182).map(([[x, y], t]) => [x, y, t]);
+    for (let i = 0; i < 8; i++) { const y = C - 160 + i * 42 + r() * 18, x = C + (r() - 0.5) * 34; if (Math.hypot(x - C, y - C) < DOME - 8) far.push([x, y, r()]); }
+    far.forEach(([x, y, t], i) => {
+      s += i % 5 === 3 ? star4(x, y, 4.4, COL.farStar) : `<circle cx="${R2(x)}" cy="${R2(y)}" r="${R2(1.2 + t * 1.1)}" fill="${COL.farStar}"/>`;
+    });
+    // and a little bright three-star cluster just off the middle, the first thing the opening seam shows
+    [[C - 9, C - 64, 5.5], [C + 8, C - 50, 4], [C - 4, C - 34, 3.4]].forEach(([x, y, k]) => { s += star4(x, y, k, COL.star); });
     return s;
   }
   // the stars that come out one by one in the real sky (each is { x, y, r, big })
@@ -238,10 +248,10 @@
   const ROMAN = ["1", "2", "3", "4", "5"];   // lever numbers (plain digits read better than Roman numerals when small)
   // how a lever turns one ring, as a little pill under the planet: +1 (one notch onwards), +2 (two notches), and a red
   // pill for -1 (one notch backwards). Numbers read faster than arrows when they're small.
-  function turnMark(x, y, s) {
-    const back = s < 0, txt = back ? "\u22121" : "+" + s;
-    return `<rect x="${R2(x - 10.5)}" y="${R2(y - 6.6)}" width="21" height="13.2" rx="6.6" fill="${back ? "#c4473d" : "#fff4e0"}" ${ST(1.5)}/>` +
-      `<text x="${R2(x)}" y="${R2(y + 3.7)}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="10.5" fill="${back ? "#fff4e0" : "#5a3a22"}">${txt}</text>`;
+  function turnMark(x, y, s, big, room = 32) {
+    const back = s < 0, txt = back ? "\u22121" : "+" + s, w = big ? Math.min(26.5, room - 4.5) : 21, h = big ? 16 : 13.2, fs = big ? 14 : 10.5;
+    return `<rect x="${R2(x - w / 2)}" y="${R2(y - h / 2)}" width="${w}" height="${h}" rx="${h / 2}" fill="${back ? "#c4473d" : "#fff4e0"}" ${ST(1.5)}/>` +
+      `<text x="${R2(x)}" y="${R2(y + fs * 0.35)}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="${fs}" fill="${back ? "#fff4e0" : "#5a3a22"}">${txt}</text>`;
   }
   // one lever: a brass handle on a pivot in a brass housing (its number on a round tag beside it), over a brass plate that shows
   // the planets it turns, with a +1 / +2 / -1 pill under each. 96 x 92. At rest it leans back; a pull tips it forward.
@@ -256,14 +266,16 @@
       `<circle cx="13" cy="25" r="10" fill="#f8dc8a" ${ST(2)}/>` +
       `<text x="13" y="29.6" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="13" fill="#5a3a22">${ROMAN[i]}</text>`;
     const k = L.length, span = W - 10, step = Math.min(32, span / k), x0 = 5 + (span - step * k) / 2 + step / 2;
-    let icons = "";
+    let icons = "", marks = "";
     L.forEach((t, j) => {
       const x = x0 + j * step;
-      icons += planet(planets[t.r], x, 60.5, 8.6, 1.6) + turnMark(x, 79.5, t.s);
+      icons += planet(planets[t.r], x, 60.5, 8.6, 1.6);
+      // two sizes of pill: the big one shows on narrow phones, where the levers are drawn smallest (style.css)
+      marks += `<g class="tm-n">${turnMark(x, 79.5, t.s)}</g><g class="tm-b">${turnMark(x, 79.4, t.s, true, step)}</g>`;
     });
     const plate = `<rect x="2" y="47" width="92" height="44" rx="8" fill="${COL.rim}" ${ST(2.2)}/>` +
       `<rect x="5.5" y="50.5" width="85" height="37" rx="5.5" fill="none" stroke="${COL.rimLight}" stroke-width="1.6"/>`;
-    return `<svg viewBox="0 0 ${W} 92" aria-hidden="true">${housing}${arm}${plate}${icons}</svg>`;
+    return `<svg viewBox="0 0 ${W} 92" aria-hidden="true">${housing}${arm}${plate}${icons}${marks}</svg>`;
   }
   // the header's little ornament: a ringed planet that bobs gently
   function ornament() { return `<svg viewBox="-20 -20 40 40" aria-hidden="true"><g class="orn-bob">${planet("ringed", 0, 0, 9, 1.8)}</g></svg>`; }

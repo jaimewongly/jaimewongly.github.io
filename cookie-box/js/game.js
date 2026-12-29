@@ -894,7 +894,7 @@
     const r = $("box").getBoundingClientRect();
     $("ribbon").style.setProperty("--rx", Math.round(r.left + r.width / 2) + "px");
     $("ribbon").style.setProperty("--ry", Math.round(Math.min(innerHeight - 90, Math.max(90, r.top + r.height / 2))) + "px");
-    $("ribbon").classList.add("show");
+    $("ribbon").classList.add("show"); cardAt = performance.now();
     $("next-btn").focus({ preventScroll: true });
     $("friend").className = "friend bob";
   }
@@ -902,6 +902,14 @@
   function showAdmire() { $("back-btn").classList.add("show"); }
   // Admire it: the lid opens again so you can look at your box
   $("admire-btn").addEventListener("click", () => { $("ribbon").classList.remove("show"); winTok++; unbite(); $("box").classList.remove("closed", "open"); showAdmire(); setHint("Take a look! Every clue is ticked.", false); });
+  // a tap around the win card closes it, the same as Admire it (wins.md); a tap on the card or a button does what it did.
+  // A tap in the card's first moment is ignored, so the tap that skipped the show never closes the card it brought.
+  let cardAt = 0;
+  document.addEventListener("click", (e) => {
+    if (!$("ribbon").classList.contains("show") || $("admire-btn").hidden || performance.now() - cardAt < 400) return;
+    if (e.target.closest("#ribbon, button, a, input, select, label, dialog")) return;
+    $("admire-btn").click();
+  });
   function next() {
     hideRibbon();
     if (S.mode === "orders") S.order[S.diff]++;

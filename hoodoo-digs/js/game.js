@@ -395,12 +395,20 @@
     }
     if (again.length) sub += ` ${again.length === 1 ? cap(the(nameOf(again[0].id))) + " was" : again.length + " finds were"} already in your collection.`;
     $("endTitle").textContent = title; $("endSub").textContent = sub;
-    $("endCard").hidden = false; $("miniNext").hidden = true;
+    $("endCard").hidden = false; cardAt = performance.now(); $("miniNext").hidden = true;
     if (r.sets.length) SND.chime(); else SND.done();
     $("nextBtn").focus({ preventScroll: true });
   }
   function closeEnd() { $("endCard").hidden = true; $("miniNext").hidden = true; }
   $("admireBtn").addEventListener("click", () => { closeEnd(); $("miniNext").hidden = false; });
+  // a tap around the win card closes it, the same as Admire it (wins.md); a tap on the card or a button does what it did.
+  // A tap in the card's first moment is ignored, so the tap that skipped the show never closes the card it brought.
+  let cardAt = 0;
+  document.addEventListener("click", (e) => {
+    if ($("endCard").hidden || performance.now() - cardAt < 400) return;
+    if (e.target.closest("#endCard, button, a, input, select, label, dialog")) return;
+    $("admireBtn").click();
+  });
   const again = () => { closeEnd(); hideWin(); startDig(); };
   $("nextBtn").addEventListener("click", again);
   $("miniNext").addEventListener("click", again);

@@ -200,11 +200,17 @@ def che_ba_mau(rng):
 
 
 def do_chua(rng):
-    # a dish of brine with a heap of chunky pickled carrot and daikon batons off to one side; the face on the clear brine
-    o = C(50, 50, 42, "#cfe3ef", 4.5) + C(50, 50, 33, "#f8dca8", 3)
-    for (x, y, a, c) in ((54, 64, -20, 1), (64, 56, 50, 0), (60, 68, 15, 1), (70, 46, 80, 1), (48, 72, -60, 0), (66, 62, 110, 1), (58, 58, -40, 1)):
-        o += R(x - 9, y - 3.4, 18, 6.8, 2.6, "#ff8a3a" if c else "#fffaf0", 2, a)
-    return o + face(40, 42, .46)
+    # pickled carrot and daikon in a bowl of pale brine: two loose bundles of chunky carrot and daikon sticks and a
+    # carrot flower slice (the carrot cut into a five-petal coin), which wears the face
+    o = C(50, 50, 42, "#cfe3ef", 4.5) + C(50, 50, 33, "#f2e6c0", 3)
+    inner = ""
+    for (bx, by, a, ks) in ((48, 30, -20, (-1.5, -.5, .5, 1.5)), (74, 58, 75, (-1.5, -.5, .5, 1.5))):
+        px, py = math.cos(math.radians(a + 90)), math.sin(math.radians(a + 90))
+        for k in ks:
+            inner += G(R(-14, -2.5, 28, 5, 2.2, ("#ff8a3a", "#fbf6e2")[(int(k + 1.5) + (a > 0)) % 2], 1.8), bx + px * k * 6, by + py * k * 6, a + k * 5)
+    o += clip("dch", C(50, 50, 32, "#fff"), inner) + C(50, 50, 33, "none", 3)
+    o += P(_flower_d(43, 61, 18), "#ff8a3a", 3) + C(43, 61, 6, "#ffa04e")
+    return o + face(43, 60, .44)
 
 
 def banh_flan(rng):
@@ -457,22 +463,23 @@ def bruschetta(rng):
 
 
 def gelato(rng):
+    # two paper gelato cups from above: a plain round cup rim with one colour band, a scoop in each with curved
+    # paddle ridges (pistachio with the face, chopped pistachios and a flat gelato paddle; berry with raspberry bits,
+    # a raspberry and a rolled wafer)
     o = ""
-    for (cx, col, kind) in ((50, "#a8cf72", "pist"), (150, "#f6a8b4", "berry")):
-        o += C(cx, 50, 42, "#f6dca8", 3.5) + C(cx, 50, 35, "#efd09a", 2.6)
-        d = ""
-        for i in range(41):
-            t = i / 40 * math.pi * 2; rr = 28 + 2.2 * math.cos(t * 7)
-            d += ("M" if i == 0 else "L") + f"{f(cx - 1 + math.cos(t) * rr)} {f(49 + math.sin(t) * rr)}"
-        o += P(d + "Z", col, 3.4)
-        sp = "#d8a8e0" if kind == "berry" else "#8fd3bd"
-        o += G(R(-3, -4, 6, 30, 3, sp, 2.2) + P("M-8 -4Q0 -20 8 -4Z", sp, 2.2), cx + 26, 70, -40)
+    for (cx, col, rid, band, kind) in ((50, "#b2d47a", "#8fb85a", "#8fd3bd", "pist"), (150, "#f6b0bc", "#e48c9c", "#f6a8b4", "berry")):
+        o += C(cx, 50, 43, "#fbf0dc", 3.5) + C(cx, 50, 38.5, "none", 0, f' stroke="{band}" stroke-width="4"')
+        o += P(blob_d(cx, 50, 31, 30, .05, 3 if kind == "pist" else 8), col, 3.4)
+        o += ink(f"M{cx - 22} 40Q{cx - 6} 31 {cx + 12} 35", rid, 3) + ink(f"M{cx - 24} 63Q{cx - 4} 72 {cx + 16} 66", rid, 3) + ink(f"M{cx - 26} 52Q{cx - 24} 46 {cx - 20} 44", rid, 2.6)
         if kind == "pist":
-            o += away(rng, 6, (cx - 22, 28, cx + 18, 70), (cx - 2, 52, 13), 0, ["#5e8a42", "#c8a870"], (1.4, 2))
-            o += face(cx - 3, 50, .58)
+            for (x, y, a) in ((cx + 14, 35, 20), (cx - 17, 36, 60), (cx + 19, 58, -30), (cx - 14, 66, 10)):
+                o += E(x, y, 3.2, 2, "#d2e6a0", 1.3, a) + E(x, y, 1.5, .9, "#7fa848", 0, a)
+            o += G(R(-3, 0, 6, 16, 3, "#8fd3bd", 2.2) + R(-7, -14, 14, 16, 5, "#8fd3bd", 2.2), cx + 24, 68, -45)
+            o += face(cx - 3, 48, .6)
         else:
-            o += raspberry(cx - 12, 36, 1.2) + leaf(cx - 4, 30, 9, 3, -30, "#6fb35a", "#4f8f42", 1.6)
-            o += away(rng, 9, (cx - 20, 44, cx + 16, 70), (0, 0, 0), 0, ["#d9465a"], (1.4, 2))
+            o += raspberry(cx - 10, 30, 1.2) + leaf(cx - 2, 25, 10, 3.4, -30, "#6fb35a", "#4f8f42", 1.6)
+            w = R(-4.5, -22, 9, 44, 4.5, "#ecbc6a", 2.4) + ink("M-4 -14L4 -10M-4 -4L4 0M-4 6L4 10M-4 16L4 18", "#c98a48", 1.6)
+            o += G(w, cx + 20, 56, 35)
     return o
 
 
@@ -520,13 +527,23 @@ def ravioli(rng):
 
 
 def farfalle(rng):
-    o = shaped_dish([(0, 0), (0, 1), (1, 1), (2, 1)], "#f2d488", "#f6efe0", 8, 10, 26)
-    o += P(blob_d(150, 150, 118, 28, .08, 4, 60), "#b4d470") + P(blob_d(50, 96, 28, 68, .08, 6, 60), "#b4d470")
-    for (x, y, a) in ((52, 46, 20), (52, 104, -10), (160, 150, 10), (212, 146, -16), (260, 152, 14)): o += bow(x, y, a, 1.15)
-    for (x, y) in ((186, 132), (236, 170), (30, 76), (72, 76)): o += C(x, y, 8, "#e8503c", 2.6) + C(x - 2, y - 2, 2, "#f6a08a")
-    d = "M-4 -5L-26 -16L-28 -11L-25 -6L-28 -1L-25 4L-28 9L-26 16L-4 5L4 5L26 16L28 9L25 4L28 -1L25 -6L28 -11L26 -16L4 -5Z"
-    o += G(P(d, "#f6e09a", 3), 92, 152, 0, 1.5)
-    return o + face(68, 152, .4)
+    # a pasta dish of farfalle tossed in pesto: the dish floor one even coat of pesto, a few big bows not touching,
+    # cherry tomato halves, a couple of pine nuts and basil; one big bow in the corner wears the face across its middle
+    o = shaped_dish([(0, 0), (0, 1), (1, 1), (2, 1)], "#f5ecd6", "#a8c868", 8, 10, 26)
+    o += away(rng, 14, (26, 26, 74, 118), (0, 0, 0), 0, ["#8cb04e", "#c0d888"], (1.2, 2.2))
+    o += away(rng, 22, (100, 126, 274, 174), (0, 0, 0), 0, ["#8cb04e", "#c0d888"], (1.2, 2.2))
+    for (x, y, a, s) in ((50, 44, 8, .98), (50, 94, -8, .98), (160, 150, 6, 1.1), (240, 150, -6, 1.1)):
+        o += bow(x, y, a, s)
+    def tom(x, y):
+        return C(x, y, 8, "#e8503c", 2.4) + C(x, y, 5, "#f68a6c") + C(x - 2, y - 1, 1.1, "#fbe0b0") + C(x + 2, y + 1.4, 1.1, "#fbe0b0") + C(x + .5, y - 2.4, 1.1, "#fbe0b0")
+    for (x, y) in ((70, 74), (30, 62), (200, 132), (200, 168), (118, 132)): o += tom(x, y)
+    for (x, y, a) in ((272, 132, 20), (120, 170, -60)): o += E(x, y, 3.6, 2, "#f6e6b8", 1.4, a)
+    o += leaf(30, 116, 14, 5, -60, "#4f9a4a", "#3a7a38", 2.2) + leaf(272, 172, 13, 4.6, -160, "#4f9a4a", "#3a7a38", 2.2)
+    hd = "M-8 -9Q-16 -16 -27 -15L-25 -10L-28 -5L-25 0L-28 5L-25 10L-27 15Q-16 16 -8 9Q0 6 8 9Q16 16 27 15L25 10L28 5L25 0L28 -5L25 -10L27 -15Q16 -16 8 -9Q0 -6 -8 -9Z"
+    h = P(hd, "#f6dc8c", 2.4) + ink("M-20 -10Q-22 0 -20 10M20 -10Q22 0 20 10", "#e6c46a", 1.4)
+    h += P(blob_d(-22, 6, 2.4, 1.8, .25, 3), "#7aa848") + P(blob_d(22, -6, 2.2, 1.7, .25, 5), "#7aa848")
+    o += G(h, 66, 150, 0, 1.42)
+    return o + face(66, 149, .62)
 
 
 def spaghetti_pomodoro(rng):
@@ -583,11 +600,17 @@ def pizza_margherita(rng):
 
 
 def tiramisu(rng):
+    # a dish of tiramisu cut into six squares: a mascarpone edge, a cocoa-dusted top, a dollop of cream and a coffee
+    # bean on each square; the face (cream eyes, it is a cocoa food) on the bottom-middle square
     o = R(6, 8, 288, 184, 28, "#e8eef2", 4.5) + R(13, 15, 274, 170, 23, "none", 0, ' stroke="#fbfdfe" stroke-width="3"')
-    o += R(20, 22, 260, 156, 18, "#f4e6cf", 3) + R(30, 32, 240, 136, 12, "#c4966a", 2.4)   # a mascarpone edge round the cocoa top
-    for (x, y) in ((58, 58), (242, 58), (58, 142), (242, 142), (150, 48), (150, 152)):
-        o += swirl(x, y, 14, "#f8eed6")
-    return o + face(150, 100, 1.0)
+    o += R(20, 22, 260, 156, 18, "#f4e6cf", 3) + R(30, 32, 240, 136, 12, "#a87850", 2.4)
+    o += away(rng, 170, (34, 36, 266, 164), (150, 136, 24), 0, ["#8e603e", "#bc8c62", "#9a6a46"], (.9, 1.7))
+    o += ink("M110 33V167M190 33V167M31 100H269", "#86583a", 2)
+    def bean(x, y, a):
+        return G(E(0, 0, 4.6, 6.2, "#5a3826", 1.8) + ink("M0 -4.4Q-1.8 0 0 4.4", "#a8784e", 1.4), x, y, a)
+    for (x, y, k) in ((70, 66, 0), (150, 66, 1), (230, 66, 2), (70, 134, 3), (230, 134, 4)):
+        o += dollop(x - 3, y + 2, 14) + bean(x + 18, y - 15, (30, -20, 60, -40, 10)[k])
+    return o + face(150, 134, .8, True)
 
 
 def slice_(v):
@@ -618,33 +641,54 @@ def eclairs(rng):
 
 
 def brownies(rng):
+    # two brownie squares from above: a thin darker baked edge, the crackly top (paler flat crust plates with crack
+    # lines round them) and square chocolate chunks; on the face square everything keeps to the corners
     o = ""
     for i, cx in enumerate((50, 150)):
-        b = R(-38, -38, 76, 76, 9, "#9a6242", 4)
-        b += ink("M-28 -26L-18 -24M6 -28L14 -26L20 -28M-26 28L-16 26M14 27L24 25M27 -8L29 2", "#7a4e32", 1.8)
-        for (x, y) in ((-22, -16), (24, 22)) if i == 0 else ((-20, 0), (22, 4), (0, -14), (2, 18)):
-            b += R(x - 4.4, y - 3.6, 8.8, 7.2, 2.4, "#6e4630", 1.6, (x * 7) % 40 - 20)   # chocolate chunks
-        if i == 0: b += face(0, 4, .6, True)
-        o += G(b, cx, 50, (-5, 6)[i])
+        b = R(-40, -40, 80, 80, 9, "#865438", 4) + R(-37.5, -37.5, 75, 75, 7.5, "#9a6242")
+        fl = ((-20, -22, 11, 10), (12, -24, 9, 25), (24, 4, 8, 40), (-24, 12, 9, 55), (-2, 26, 9, 70), (22, 24, 7, 85), (2, 0, 9, 99)) if i == 1 else \
+             ((-23, -23, 10, 10), (23, -24, 9, 25), (-24, 24, 9, 55), (24, 24, 10, 85))
+        for (x, y, r, sd) in fl:
+            rg = random.Random(sd + i); pts = []
+            for k in range(6):
+                t = k / 6 * math.pi * 2 + rg.uniform(-.3, .3); rr = r * rg.uniform(.75, 1.1)
+                pts.append(f"{f(x + math.cos(t) * rr)} {f(y + math.sin(t) * rr)}")
+            b += P(blob_d(x, y, r * .95, r * .8, .12, sd), "#b27c56", 1.5, "").replace(f'stroke="{O}"', 'stroke="#7a4a30"')
+        for (x, y, a) in ((-2, -27, 20), (3, 28, -15), (-28, -6, 40), (28, 10, -30)) if i == 0 else ((-12, 0, 15), (12, 14, -25), (-2, -12, 40), (16, -8, 0)):
+            b += R(x - 4.6, y - 4.2, 9.2, 8.4, 2, "#4e3020", 1.6, a)
+        if i == 0: b += face(0, 2, .66, True)
+        o += G(b, cx, 50, (-2, 3)[i])
     return o
+
 
 
 def mille_feuille(rng):
-    # three slices from above: golden pastry rim with flaky layers, white fondant, four chocolate lines feathered to points
-    o = ""
-    for i, x0 in enumerate((12, 108, 204)):
-        s = R(x0, 12, 84, 76, 7, "#e8a85a", 4) + R(x0 + 3.5, 15.5, 77, 69, 5, "none", 0, ' stroke="#f6c47a" stroke-width="1.8"') + R(x0 + 8, 20, 68, 60, 4, "#fbf6ea", 2.4)
-        ys = (30, 70) if i == 1 else (30, 43, 57, 70)
-        for y in ys:
-            d = f"M{x0 + 13} {y}"
-            for j, cx in enumerate((x0 + 28, x0 + 42, x0 + 56)):
-                dy = 5 if j % 2 == 0 else -5
-                d += f"L{cx - 4} {y}L{cx} {y + dy}L{cx + 4} {y}"
-            d += f"L{x0 + 71} {y}"
-            s += ink(d, "#6e4630", 2.2)
-        if i == 1: s += face(x0 + 42, 50, .56)
-        o += s
-    return o
+    # one long mille-feuille bar from above, cut into three: a chunky golden pastry rim with flaky layer marks, white
+    # fondant on top with five thin chocolate lines along the whole length feathered into chevrons (a knife dragged
+    # across every 22 units, alternate ways); in the middle of the bar the lines run straight round a small plain
+    # patch of fondant for the face
+    o = R(4, 8, 292, 84, 12, "#e8a85a", 3.5) + R(9, 13, 282, 74, 9, "#f2be72")
+    for x in range(18, 272, 16):
+        o += ink(f"M{x} 11L{x + 8} 11M{x + 4} 89L{x + 12} 89", "#f8d494", 1.8) + ink(f"M{x + 3} 15.6L{x + 9} 15.6M{x + 1} 84.4L{x + 7} 84.4", "#c98040", 1.5)
+    for y in (24, 46):
+        o += ink(f"M6.8 {y}L6.8 {y + 10}M293.2 {y + 8}L293.2 {y + 18}", "#f8d494", 1.8)
+    o += R(16, 20, 268, 60, 6, "#fcf2dc", 2.2)
+    lines = ""
+    for j, y in enumerate((27, 38.5, 50, 61.5, 73)):
+        d = f"M10 {y}"; pen = True
+        for k in range(13):
+            x = 18 + 22 * k; dr = 1 if k % 2 == 0 else -1
+            mid = 118 < x < 182
+            if j == 2 and mid:
+                if pen: d += f"L{x - 14} {y}"; pen = False
+                continue
+            if not pen: d += f"M{x - 8} {y}"; pen = True
+            if j in (1, 3) and mid: d += f"L{x + 8} {y}"
+            else: d += f"L{x - 8} {y}Q{x - .6} {y} {x} {y + dr * 5}Q{x + .6} {y} {x + 8} {y}"
+        d += f"L290 {y}" if pen else ""
+        lines += ink(d, "#8a5a3a", 1.7)
+    o += clip("mfb", R(17, 21, 266, 58, 5.4, "#fff"), lines)
+    return o + face(150, 49, .56)
 
 
 # ---------------- faces for the foods kept from round 4 ----------------
@@ -907,12 +951,45 @@ def roll_top(v, cx=50, cy=50, s=1, show_face=True):
 
 
 def bow(x, y, a, s, plain=False):
-    # farfalle: one flat pasta square pinched in the middle, frilly cut ends
-    d = "M-4 -5L-26 -16L-28 -11L-25 -6L-28 -1L-25 4L-28 9L-26 16L-4 5L4 5L26 16L28 9L25 4L28 -1L25 -6L28 -11L26 -16L4 -5Z"
-    b = P(d, "#f6e09a", 3) + ink("M-20 -11L-20 11M20 -11L20 11", "#e3c46a", 2)
-    if not plain: b += P(blob_d(-12, 2, 5, 3.6, .2, x), "#8cb850") + P(blob_d(14, -3, 4.4, 3.2, .2, y), "#8cb850")
-    b += ink("M-4 -5Q-1 0 -4 5M4 -5Q1 0 4 5", "#e3c46a", 1.8)
+    # farfalle: a pasta square pinched into a bow, round wings with pinked (zigzag) ends, flecked with pesto
+    top = "M-5 -6Q-14 -15 -27 -15"; bot = "Q-14 15 -5 6"
+    end = "L-25 -10L-28 -5L-25 0L-28 5L-25 10L-27 15"
+    d = f"{top}{end}{bot}Q0 4 5 6Q14 15 27 15L25 10L28 5L25 0L28 -5L25 -10L27 -15Q14 -15 5 -6Q0 -4 -5 -6Z"
+    b = P(d, "#f6dc8c", 3) + ink("M-19 -10Q-21 0 -19 10M19 -10Q21 0 19 10", "#e6c46a", 1.8)
+    if not plain:
+        b += P(blob_d(-13, 3, 5.2, 3.6, .25, x), "#7aa848") + P(blob_d(14, -4, 4.6, 3.4, .25, y), "#7aa848") + C(-14, -6, 1.6, "#5e8a3a") + C(12, 7, 1.6, "#5e8a3a")
+    b += ink("M-5 -6Q-2 0 -5 6M5 -6Q2 0 5 6", "#e0bc62", 1.8)
     return G(b, x, y, a, s)
+
+
+def sq_blob(cx, cy, a, b, amp, seed=1, n=64, p=6):
+    """a rounded-rectangle shape (a superellipse) with a small flaky, uneven edge, for baked pastry"""
+    rng = random.Random(seed); pts = []
+    for i in range(n):
+        t = i / n * math.pi * 2; c, s = math.cos(t), math.sin(t)
+        x = a * math.copysign(abs(c) ** (2 / p), c); y = b * math.copysign(abs(s) ** (2 / p), s)
+        k = 1 + (amp * rng.uniform(.4, 1) if i % 2 == 0 else -amp * .3) / max(a, b)
+        pts.append((cx + x * k, cy + y * k))
+    mid = lambda u, v: ((u[0] + v[0]) / 2, (u[1] + v[1]) / 2)
+    m = mid(pts[-1], pts[0]); d = f"M{f(m[0])} {f(m[1])}"
+    for i in range(n):
+        q = mid(pts[i], pts[(i + 1) % n]); d += f"Q{f(pts[i][0])} {f(pts[i][1])} {f(q[0])} {f(q[1])}"
+    return d + "Z"
+
+
+def _flower_d(cx, cy, r, n=5):
+    """a carrot coin cut into a flower: five round petals"""
+    d = ""
+    for i in range(n * 12 + 1):
+        t = i / (n * 12) * math.pi * 2; rr = r * (.86 + .14 * abs(math.cos(t * n / 2)))
+        d += ("M" if i == 0 else "L") + f"{f(cx + math.cos(t - math.pi / 2) * rr)} {f(cy + math.sin(t - math.pi / 2) * rr)}"
+    return d + "Z"
+
+
+
+def dollop(x, y, r, fill="#f8eed6", line="#e0cfae"):
+    """a soft round dollop of cream from above, one curl in it"""
+    return P(blob_d(x, y, r, r * .94, .05, int(x + y)), fill, 2.2) + ink(f"M{f(x - r * .45)} {f(y + r * .1)}Q{f(x - r * .3)} {f(y - r * .5)} {f(x + r * .2)} {f(y - r * .4)}Q{f(x + r * .5)} {f(y - r * .1)} {f(x + r * .25)} {f(y + r * .3)}", line, 1.8)
 
 
 FOODS = [

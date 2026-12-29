@@ -596,7 +596,7 @@
       (isBest ? `<br><span class="nb">${first ? "First one served!" : "New best time!"}</span>` : `<br>Best ${fmt(S.best[bestKey()])}`);
     renderChrome();
     $("best-pill").classList.toggle("new-best", isBest);
-    $("ribbon").classList.add("show");
+    $("ribbon").classList.add("show"); cardAt = performance.now();
     SND.buzz("success");   // the very end of the win show
     $("back-btn").classList.remove("show");
     setHint("Every customer is happy. Lovely baking!");
@@ -638,6 +638,14 @@
   $("next-btn").addEventListener("click", next);
   $("back-btn").addEventListener("click", next);
   $("admire-btn").addEventListener("click", () => { $("ribbon").classList.remove("show"); $("back-btn").classList.add("show"); });
+  // a tap around the win card closes it, the same as Admire it (wins.md); a tap on the card or a button does what it did.
+  // A tap in the card's first moment is ignored, so the tap that skipped the show never closes the card it brought.
+  let cardAt = 0;
+  document.addEventListener("click", (e) => {
+    if (!$("ribbon").classList.contains("show") || performance.now() - cardAt < 400) return;
+    if (e.target.closest("#ribbon, button, a, input, select, label, dialog")) return;
+    $("admire-btn").click();
+  });
 
   // How to play, with little pictures: a row of cakes seen from the left
   $("rule-1").innerHTML = ART.ruleRow([2, 4, 1, 3], 4);
