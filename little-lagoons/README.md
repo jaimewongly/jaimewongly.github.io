@@ -42,8 +42,8 @@ They are all original, made by `js/gen.js`, run in Web Workers (`js/worker.js`):
   Medium ones need you to think about keeping the sea connected, and Hard ones need you to think about
   how two neighbouring islands can (and can't) fit together.
 
-Easy and Medium take a moment; a big Hard can take a while (about 12 s on a desktop for 10 x 10, islands up to
-7 squares there), so the game keeps one Easy, one Medium and two Hard puzzles made ahead and saved for each size
+Every lagoon takes well under a second on a desktop, a big Hard included (10 x 10 Hard: about 0.3 s typical,
+about 1.5 s at worst; it was about 45 s before the 2026-12-29 speed-up). The game still keeps one Easy, one Medium and two Hard puzzles made ahead and saved for each size
 you play, and only the very first one has to wait (three workers race for it). `tools/check_gen.html?n=200`
 (served over http) makes `n` lagoons per size and difficulty in Web Workers, times them and proves each one.
 
