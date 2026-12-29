@@ -79,6 +79,7 @@
     { id: "ska", name: "Ska", file: "ska", c: ["#fffaf3", "#3a2a26"], look: "jazz" },
     { id: "funk", name: "Funk & Disco", file: "funk-disco", c: ["#ffad5c", "#c7a6f0"], look: "jazz" },
     { id: "lofi", name: "Lo-Fi", file: "lofi", c: ["#7fd3c8", "#c7a6f0"], look: "jazz" },
+    { id: "chiptune", name: "Chiptune", file: "chiptune", c: ["#2e3a8a", "#8fdc9a"], look: "jazz" },
   ];
   const SONGS = [];
   const genreAt = (id) => GENRES.findIndex((g) => g.id === id);

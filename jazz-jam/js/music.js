@@ -686,6 +686,7 @@ window.JJ_MUSIC = (() => {
   }
   function play(c, bus, e, t) {
     const k = e.k, lift = e.g ? null : liftOf(k), V = (e.v == null ? 1 : e.v) * (lift ? lift[level] : 1);
+    if (CH_VOICES[k]) return CH_VOICES[k](c, bus, t, e, V);   // (the Chiptune crate's own voices)
     if (k === "bass") return playBuf(c, bus, bank.bass[e.m], t, e.d * beatLen * 0.92 + 0.05, 0.5 * V * AUTO, pans.bass, 0.12);
     if (k === "piano") return playBuf(c, bus, bank.piano[e.m], t, e.d * beatLen + 0.05, 0.2 * V, pans.piano, 0.35, 0.25);
     if (k === "lead") return e.inst === "shred" ? shredLead(c, bus, t, e, V) : e.inst === "synth" ? synthLead(c, bus, t, e, V) : horn(c, bus, t, e.m, e.d * beatLen, e.inst, V);
@@ -719,6 +720,87 @@ window.JJ_MUSIC = (() => {
     if (EC_VOICES[k]) return EC_VOICES[k](c, bus, t, e, V);
     if (HV_VOICES[k]) return HV_VOICES[k](c, bus, t, e, V);
   }
+
+  // ---------- chiptune (the Chiptune crate): a little game console's voices; every kind starts with "ch" ----------
+  // New names only, played by the Chiptune songs alone, so nothing else changes (their waves and noise are made the
+  // first time a Chiptune song plays, not in bankBase). The pulse waves are band-limited (a few dozen harmonics,
+  // gently rolled off) and every voice goes through its own soft lowpass: bright, never shrill.
+  //   chLead  a pulse lead: m, d, duty (0.125, 0.25 or 0.5), a late vibrato, and an optional glide in from `from`
+  //   chArp   a chord as an arpeggio on one pulse: notes (in order), d, step (beats a note), dec (a pluck's fall)
+  //   chTri   the triangle bass: m, d (an on-off tone, like the old consoles)
+  //   chKick, chSnare, chHat, chOhat, chCrash   the noise drums, from stepped (sample-and-hold) noise
+  const CH_LEVEL = { 0.125: 1.3, 0.25: 1.1, 0.5: 1 };   // (a thin pulse is quieter at the same peak)
+  function chWave(c, duty) {
+    const w = bank.chWave || (bank.chWave = {});
+    if (w[duty]) return w[duty];
+    const N = 48, re = new Float32Array(N), im = new Float32Array(N);
+    for (let n = 1; n < N; n++) re[n] = (2 / (n * Math.PI)) * Math.sin(n * Math.PI * duty) * Math.exp(-n / 16);
+    return (w[duty] = c.createPeriodicWave(re, im));
+  }
+  function chNoiseBuf(c) {
+    if (bank.chNoise) return bank.chNoise;
+    const n = Math.floor(c.sampleRate * 2.5), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+    let v = 0; for (let i = 0; i < n; i++) { if (i % 3 === 0) v = Math.random() * 2 - 1; d[i] = v; }
+    return (bank.chNoise = b);
+  }
+  function chBurst(c, bus, t, o) {
+    const src = c.createBufferSource(), f = c.createBiquadFilter(), g = voiceOut(c, bus, o.pan == null ? pans.drums : o.pan, o.wet == null ? 0.2 : o.wet);
+    src.buffer = chNoiseBuf(c); f.type = o.type || "bandpass"; f.frequency.value = o.f; f.Q.value = o.q || 0.7;
+    src.connect(f).connect(g);
+    const a = o.attack || 0.001, d = o.dur || 0.08;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(o.vol, t + a); g.gain.setTargetAtTime(0.0001, t + a, d / 3);
+    src.start(t, (t * 7.31) % 0.8); src.stop(t + a + d + 0.3);
+  }
+  function chLp(c, g, f) { const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = f; lp.Q.value = 0.4; lp.connect(g); return lp; }
+  function chLead(c, bus, t, e, V) {
+    const f = mtof(e.m), dur = Math.max(0.06, e.d * beatLen), duty = e.duty || 0.25, end = t + dur;
+    const g = voiceOut(c, bus, e.pan == null ? (e.side ? -0.32 : 0.1) : e.pan, e.wet == null ? 0.3 : e.wet), lp = chLp(c, g, e.lp || 4200);
+    const v = 0.065 * V * (CH_LEVEL[duty] || 1);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.006);
+    g.gain.setTargetAtTime(v * (e.sus == null ? 0.7 : e.sus), t + 0.012, 0.09); g.gain.setTargetAtTime(0.0001, end, 0.035);
+    const o = c.createOscillator(); o.setPeriodicWave(chWave(c, duty));
+    if (e.from && e.from !== e.m) { o.frequency.setValueAtTime(mtof(e.from), t); o.frequency.exponentialRampToValueAtTime(f, t + Math.min(0.07, dur * 0.4)); }
+    else o.frequency.setValueAtTime(f, t);
+    if (dur > 0.32 && e.vib !== 0) {
+      const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 5.8;
+      lg.gain.setValueAtTime(0, t); lg.gain.setValueAtTime(0, t + 0.16); lg.gain.linearRampToValueAtTime(f * (e.vib || 0.007), t + Math.min(dur, 0.42));
+      lfo.connect(lg).connect(o.frequency); lfo.start(t); lfo.stop(end + 0.25);
+    }
+    o.connect(lp); o.start(t); o.stop(end + 0.25);
+  }
+  function chArp(c, bus, t, e, V) {
+    const notes = e.notes || [], step = Math.max(0.02, (e.step || 0.0625) * beatLen), dur = Math.max(step, e.d * beatLen), duty = e.duty || 0.25, end = t + dur;
+    if (!notes.length) return;
+    const g = voiceOut(c, bus, e.pan == null ? -0.25 : e.pan, e.wet == null ? 0.3 : e.wet), lp = chLp(c, g, e.lp || 3600);
+    const v = 0.03 * V * (CH_LEVEL[duty] || 1);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.004);
+    if (e.dec) g.gain.setTargetAtTime(0.0001, t + 0.006, e.dec * beatLen); else g.gain.setTargetAtTime(v * 0.75, t + 0.006, 0.12);
+    g.gain.setTargetAtTime(0.0001, end, 0.03);
+    const o = c.createOscillator(); o.setPeriodicWave(chWave(c, duty));
+    for (let j = 0, s = t; s < end; j++, s += step) o.frequency.setValueAtTime(mtof(notes[j % notes.length]), s);
+    o.connect(lp); o.start(t); o.stop(end + 0.2);
+  }
+  function chTri(c, bus, t, e, V) {
+    const f = mtof(e.m), dur = Math.max(0.05, e.d * beatLen), end = t + dur, g = voiceOut(c, bus, 0, 0.08), lp = chLp(c, g, 2400);
+    const v = 0.12 * V;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.004); g.gain.setValueAtTime(v, end); g.gain.linearRampToValueAtTime(0.0001, end + 0.03);
+    const o = c.createOscillator(); o.type = "triangle";
+    if (e.from) { o.frequency.setValueAtTime(mtof(e.from), t); o.frequency.exponentialRampToValueAtTime(f, t + 0.05); } else o.frequency.setValueAtTime(f, t);
+    o.connect(lp); o.start(t); o.stop(end + 0.06);
+  }
+  function chKick(c, bus, t, e, V) {
+    tone(c, bus, t, { f: 52, from: 190, bend: 0.05, vol: 0.28 * V, dur: 0.13, type: "triangle", pan: 0, wet: 0.03 });
+    chBurst(c, bus, t, { type: "lowpass", f: 1400, vol: 0.05 * V, dur: 0.02, pan: 0, wet: 0 });
+  }
+  function chSnare(c, bus, t, e, V) {
+    chBurst(c, bus, t, { f: 2300, q: 0.6, vol: 0.2 * V, dur: 0.13, wet: 0.25 });
+    tone(c, bus, t, { f: 175, from: 260, bend: 0.03, vol: 0.06 * V, dur: 0.06, type: "triangle", pan: pans.drums });
+  }
+  function chHat(c, bus, t, e, V) { chBurst(c, bus, t, { type: "highpass", f: 6000, vol: 0.05 * V, dur: 0.025, pan: 0.24, wet: 0.08 }); }
+  function chOhat(c, bus, t, e, V) { chBurst(c, bus, t, { type: "highpass", f: 5800, vol: 0.04 * V, dur: 0.15, pan: 0.26, wet: 0.15 }); }
+  function chCrash(c, bus, t, e, V) { chBurst(c, bus, t, { type: "highpass", f: 4000, q: 0.5, vol: 0.075 * V, dur: 1.1, pan: -0.3, wet: 0.35 }); }
+  const CH_VOICES = { chLead, chArp, chTri, chKick, chSnare, chHat, chOhat, chCrash };
+  // ---------- (end of the chiptune voices) ----------
 
   // ---------- a song: the scheduler ----------
   let song = null, beatLen = 0.5;

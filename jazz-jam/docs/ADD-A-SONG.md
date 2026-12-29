@@ -22,6 +22,7 @@ without touching each other's files.
 | Ska | `ska` | `js/songs/ska.js` |
 | Funk & Disco | `funk` | `js/songs/funk-disco.js` |
 | Lo-Fi | `lofi` | `js/songs/lofi.js` |
+| Chiptune | `chiptune` | `js/songs/chiptune.js` (its own writer, `compose: "chip"`; sounds: the `ch...` kinds in music.js `CH_VOICES`) |
 
 - Add your song to the end of the genre's list in its file: `JJ_SONGS.add("emo", [ {...}, {...} ]);`.
 - Order matters: the first song in a file is open from the start, and each song played opens the next one.
