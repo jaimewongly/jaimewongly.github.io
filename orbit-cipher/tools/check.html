@@ -52,6 +52,9 @@ and the saved-game check accepts it. Add <code>?n=200</code> to choose how many 
       if (p.start.some((x, k) => x === p.goal[k])) why.push("a planet starts at home");
       if (p.best < D.minD(R)) why.push(`too easy (${p.best})`);
       if (!Orrery.valid(p)) why.push("rejected by the save check");
+      // a backwards lever must be needed: without it the way home is longer, or there is none
+      const back = p.levers.findIndex((L) => L.some((t) => t.s < 0));
+      if (back >= 0) { const d2 = Orrery.fewest({ n: p.n, goal: p.goal, levers: p.levers.filter((L, i) => i !== back) }, p.start); if (d2 >= 0 && d2 <= p.best) why.push("the backwards lever isn't needed"); }
       if (why.length) { bad++; lines.push(`BAD ${diff} ${size} seed ${seed}: ${why.join("; ")}`); }
       hist[p.best] = (hist[p.best] || 0) + 1;
     }

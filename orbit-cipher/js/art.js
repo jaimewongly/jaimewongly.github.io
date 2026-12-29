@@ -214,7 +214,23 @@
   // the stars that come out one by one in the real sky (each is { x, y, r, big })
   function skyStars() { return scatter(44, 909, 10, 178).map(([[x, y], t], i) => ({ x, y, r: t < 0.18 ? 5 + t * 14 : 1.2 + t * 1.6, big: t < 0.18, i })); }
   // a constellation for the show (a little ladle, drawn star to star)
-  const CONST = [[118, 112], [146, 98], [176, 108], [196, 132], [232, 128], [252, 104], [236, 82]];
+  // the star chart: one new constellation is drawn in the open sky after each solve (all in the upper sky, as one line
+  // each). The first is the one the game always had.
+  const CONSTS = [
+    { id: "dipper", name: "The Ladle", pts: [[118, 112], [146, 98], [176, 108], [196, 132], [232, 128], [252, 104], [236, 82]] },
+    { id: "boot", name: "The Little Boot", pts: [[170, 70], [176, 104], [178, 130], [206, 140], [240, 142], [242, 124], [214, 116], [204, 72]] },
+    { id: "teapot", name: "The Teapot", pts: [[126, 108], [150, 98], [172, 96], [186, 78], [200, 96], [222, 98], [250, 84], [226, 118], [218, 136], [156, 136], [150, 98]] },
+    { id: "kite", name: "The Kite", pts: [[200, 62], [234, 98], [200, 140], [166, 98], [200, 62], [200, 140], [214, 160]] },
+    { id: "crown", name: "The Crown", pts: [[132, 120], [150, 96], [176, 86], [204, 84], [232, 90], [258, 104], [272, 126]] },
+    { id: "lantern", name: "The Lantern", pts: [[200, 66], [200, 84], [176, 96], [184, 136], [216, 136], [224, 96], [200, 84]] },
+    { id: "fish", name: "The Fish", pts: [[214, 112], [188, 96], [150, 92], [126, 112], [150, 132], [188, 128], [214, 112], [240, 94], [240, 130], [214, 112]] },
+    { id: "lion", name: "The Lion", pts: [[128, 132], [152, 100], [176, 90], [196, 104], [236, 110], [262, 132], [236, 140], [196, 138], [176, 90]] },
+    { id: "wagon", name: "The Wagon", pts: [[124, 96], [150, 116], [250, 116], [262, 96], [250, 116], [244, 138], [156, 138], [150, 116]] },
+    { id: "bell", name: "The Bell", pts: [[200, 70], [184, 84], [176, 120], [160, 138], [240, 138], [224, 120], [216, 84], [200, 70]] },
+    { id: "cup", name: "The Teacup", pts: [[228, 96], [150, 96], [160, 132], [218, 132], [228, 96], [248, 102], [244, 122], [222, 122]] },
+    { id: "pinwheel", name: "The Pinwheel", pts: [[200, 104], [200, 72], [226, 86], [200, 104], [232, 116], [216, 142], [200, 104], [168, 120], [170, 88]] },
+  ];
+  const CONST = CONSTS[0].pts;
   // the crescent moon in the real sky
   function skyMoon(x, y, r) { return `<path d="${crescentPath(x, y, r)}" fill="#f6e7b8" ${ST(2)}/>`; }
 
@@ -260,5 +276,5 @@
     return `<svg viewBox="-202 -202 404 404" aria-hidden="true">${s}</svg>`;
   }
 
-  window.ART = { O, C, DOME, RIM, COL, PL, ROMAN, geometry, angleOf, at, planet, silhouette, outlinePath, fresco, rim, nightSky, skyStars, skyMoon, CONST, star4, star8, lever, turnMark, ornament, thumb, crescentPath };
+  window.ART = { O, C, DOME, RIM, COL, PL, ROMAN, geometry, angleOf, at, planet, silhouette, outlinePath, fresco, rim, nightSky, skyStars, skyMoon, CONST, CONSTS, star4, star8, lever, turnMark, ornament, thumb, crescentPath };
 })();

@@ -10,6 +10,7 @@ h2 { margin: 14px 0 6px; font-size: 18px; } .row { display: flex; gap: 14px; fle
      dotted and home, every lever mark, levers with one to three planets, the night sky pieces and the cover buddy's prop. -->
 <h2>Planets (large, then at phone play size) with their silhouettes: dotted, and home (gold)</h2><div class="row" id="planets"></div>
 <h2>Lever plates: one, two and three planets; forward one, forward two, backwards</h2><div class="row" id="levers"></div>
+<h2>The star chart: every constellation</h2><div class="row" id="consts"></div>
 <h2>Night sky pieces (the win)</h2><div class="row" id="sky"></div>
 <script src="../js/orrery.js"></script>
 <script src="../js/art.js"></script>
@@ -27,6 +28,7 @@ document.getElementById("levers").innerHTML = sets.map((L, i) => `<div class="ce
 const st = ART.skyStars().slice(0, 12).map((s) => s.big ? ART.star4(s.x, s.y, s.r, ART.COL.star, 'stroke="#7a4e32" stroke-width="1.4"') : `<circle cx="${s.x}" cy="${s.y}" r="${s.r}" fill="${ART.COL.star}"/>`).join("");
 document.getElementById("sky").innerHTML = box(400, 400, "0 0 400 400", ART.nightSky() + st + ART.skyMoon(300, 104, 22) + P.map((k, i) => ART.planet(k, 112 + i * 44, 262 - Math.sin(i / 4 * Math.PI) * 22, 13, 1.8)).join("") + ART.rim()) +
   box(220, 220, "-110 -110 220 220", ART.planet("ringed", 0, 0, 60, 4), "#c9d7ed");
+document.getElementById("consts").innerHTML = ART.CONSTS.map((c) => `<div class="cell">${box(180, 110, "100 52 200 120", ART.nightSky() + `<path d="M${c.pts.map((q) => q.join(" ")).join("L")}" fill="none" stroke="#f2dfa8" stroke-width="2" stroke-linejoin="round"/>` + c.pts.map(([x, y]) => ART.star4(x, y, 5.5, ART.COL.star, 'stroke="#7a4e32" stroke-width="1.4"')).join(""))}<div>${c.name}</div></div>`).join("");
 document.title = "ready";
 </script>
 </body>

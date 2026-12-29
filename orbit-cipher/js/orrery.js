@@ -137,6 +137,9 @@
       // the hardest position these levers allow must reach this difficulty's smallest count
       let far = 0; for (const d of dist.values()) if (d > far) far = d;
       if (far < D.minD(R)) continue;
+      // with a backwards lever (Hard), the puzzle must need it: without that lever the way home is longer, or gone
+      const back = levers.findIndex((L) => L.some((t) => t.s < 0));
+      const noBack = back < 0 ? null : distances({ n, goal, levers: levers.filter((L, i) => i !== back) });
       for (let s = 0; s < 40; s++) {
         // scramble: random lever presses from the solved orrery
         const [lo, hi] = D.scramble, depth = lo + Math.floor(r() * (hi - lo + 1));
@@ -145,6 +148,7 @@
         const d = dist.get(encode(pos, n));
         if (d === undefined || d < D.minD(R) || d > D.maxD(R)) continue;
         if (pos.some((x, i) => x === goal[i])) continue;   // no planet starts at home
+        if (noBack) { const d2 = noBack.get(encode(pos, n)); if (d2 !== undefined && d2 <= d) continue; }
         p.start = pos; p.best = d; p.attempts = attempt + 1;
         return p;
       }

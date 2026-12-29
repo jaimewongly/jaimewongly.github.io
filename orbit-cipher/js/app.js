@@ -35,6 +35,8 @@
       let cur = p.start.slice(); g.presses.forEach((i) => { cur = Orrery.press(cur, p.levers[i], p.n); });
       if (!cur.every((x, i) => x === g.pos[i])) { g.pos = p.start.slice(); g.presses = []; g.solved = false; }
     }
+    // the star chart: which constellations have been found (ids from ART.CONSTS), in the order found
+    store.chart = Array.isArray(store.chart) ? [...new Set(store.chart.filter((c) => ART.CONSTS.some((k) => k.id === c)))] : [];
     for (const k in store.stats) { const s = store.stats[k]; if (!obj(s)) { delete store.stats[k]; continue; } s.solved = s.solved | 0; s.perfect = s.perfect | 0; }
   }
   const keyOf = () => `${MOCK ? "mock" : store.size}-${store.diff}`;
@@ -165,7 +167,7 @@
     const p = game.puzzle, box = $("console");
     box.innerHTML = p.levers.map((L, i) => {
       const what = L.map((t) => `${PL[p.planets[t.r]].name}${t.s === 2 ? " two notches" : t.s < 0 ? " backwards" : ""}`).join(", ");
-      return `<button class="lever" data-i="${i}" aria-label="Lever ${ROMAN[i]}: turns the ${what}">${ART.lever(i, L, p.planets)}<span class="lv-ptr" aria-hidden="true"><svg viewBox="0 0 20 16"><path d="M3 2h14L10 14Z" fill="#f2cf72" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/></svg></span></button>`;
+      return `<button class="lever" data-i="${i}" aria-label="Lever ${ROMAN[i]}: turns the ${what}">${ART.lever(i, L, p.planets)}<span class="lv-count" aria-hidden="true"></span><span class="lv-ptr" aria-hidden="true"><svg viewBox="0 0 20 16"><path d="M3 2h14L10 14Z" fill="#f2cf72" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/></svg></span></button>`;
     }).join("");
     box.classList.toggle("done", !!game.solved);
     fitBoard();
@@ -302,6 +304,11 @@
   function updateStatus() {
     const p = game.puzzle, s = store.stats[game.key];
     $("presses").textContent = game.presses.length;
+    // how many times each lever has been pulled, on a little tag by its handle (the plan made visible)
+    $("console").querySelectorAll(".lever").forEach((b) => {
+      const k = game.presses.filter((i) => i === +b.dataset.i).length, t = b.querySelector(".lv-count");
+      if (t) { t.textContent = k ? `\u00d7${k}` : ""; t.hidden = !k; }
+    });
     $("fewest").textContent = `Fewest ${p.best}`;
     $("tally").textContent = s && s.perfect ? `Perfect solves ${s.perfect}` : "";
     $("undo-btn").disabled = game.solved || !game.presses.length;
@@ -340,8 +347,14 @@
     const n = game.presses.length, perfect = n <= game.puzzle.best;
     s.solved++; if (perfect) s.perfect++;
     store.made = (store.made | 0) + 1;
+    // a new constellation for the star chart, until every one is found; then the sky picks one it has shown before
+    const left = ART.CONSTS.filter((c) => !store.chart.includes(c.id));
+    const c = left.length ? left[0] : ART.CONSTS[(store.made | 0) % ART.CONSTS.length];
+    const fresh = left.length > 0;
+    if (fresh) store.chart.push(c.id);
+    game.sky = c.id;
     persist();
-    pending = { n, perfect };
+    pending = { n, perfect, sky: c, fresh };
     $("console").classList.add("done");
     updateStatus();
   }
@@ -398,7 +411,7 @@
     });
   }
   function constellation(animate) {
-    const pts = ART.CONST, d = "M" + pts.map(([x, y]) => `${x} ${y}`).join("L");
+    const pts = (ART.CONSTS.find((c) => c.id === (game && game.sky)) || ART.CONSTS[0]).pts, d = "M" + pts.map(([x, y]) => `${x} ${y}`).join("L");
     const g = el("g", { class: "constellation" }, layers.stars);
     const len = pts.slice(1).reduce((n, [x, y], i) => n + Math.hypot(x - pts[i][0], y - pts[i][1]), 0);
     const path = el("path", { d, fill: "none", stroke: "#f2dfa8", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-dasharray": `${len.toFixed(1)}`, "stroke-dashoffset": animate ? len.toFixed(1) : 0 }, g);
@@ -451,9 +464,9 @@
 
   function win() {
     if (!game || !pending) return;
-    const { n, perfect } = pending; pending = null;
+    const { n, perfect, sky, fresh } = pending; pending = null;
     stopShow(); Sfx.stopWin(); point([]); tip("");
-    fillWinCard(n, perfect);
+    fillWinCard(n, perfect, sky, fresh);
     const toCard = () => { stopShow(); if (game && game.solved) { if (!opened) finishedLook(); showWinCard(); Sfx.chime(); Sfx.buzz("success"); } };
     if (reduceMotion()) { finishedLook(); setTimeout(toCard, 900); return; }
 
@@ -512,11 +525,25 @@
     document.addEventListener("pointerdown", skip, true);
     document.addEventListener("keydown", skip, true);
   }
-  function fillWinCard(n, perfect) {
+  function fillWinCard(n, perfect, c, fresh) {
     const p = game.puzzle, hints = game.hints | 0;
     $("win-thumb").innerHTML = ART.thumb(p);
     $("win-info").textContent = `Solved in ${n} ${n === 1 ? "press" : "presses"}` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : "");
     $("win-best").textContent = perfect ? "Perfect: that's the fewest it can take!" : `The fewest it can take is ${p.best}.`;
+    const all = ART.CONSTS.length;
+    $("win-sky").innerHTML = "";
+    if (c) $("win-sky").append(skyLine(c, fresh ? `New in your star chart: ${c.name} (${store.chart.length} of ${all})` : `Tonight's sky: ${c.name}. Your star chart is full!`));
+  }
+  // a little drawing of a constellation with its name, for the win card and the star chart
+  function skyLine(c, text) {
+    const p = document.createElement("p"); p.className = "win-sky";
+    const pts = c.pts, xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
+    const x0 = Math.min(...xs) - 8, y0 = Math.min(...ys) - 8, w = Math.max(...xs) - x0 + 8, h = Math.max(...ys) - y0 + 8;
+    p.innerHTML = `<svg viewBox="${x0} ${y0} ${w} ${h}" aria-hidden="true"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="10" fill="${ART.COL.sky || "#1e2348"}"/>` +
+      `<path d="M${pts.map((q) => q.join(" ")).join("L")}" fill="none" stroke="#f2dfa8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>` +
+      pts.map(([x, y]) => ART.star4(x, y, 7, ART.COL.star, `stroke="#7a4e32" stroke-width="1.6"`)).join("") + `</svg><span></span>`;
+    p.querySelector("span").textContent = text;
+    return p;
   }
   // the win card sits over the middle of the board
   function cardOverBoard() {

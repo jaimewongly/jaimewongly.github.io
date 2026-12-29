@@ -96,6 +96,7 @@ button { cursor: pointer; }
 .console { display: flex; justify-content: center; gap: 6px; width: 100%; max-width: 560px; padding: 8px 10px 6px;
   background: #6b4630; border: 3px solid var(--ink); border-radius: 18px; box-shadow: inset 0 0 0 3px #82583a, 0 4px 0 #3d2414; }
 .lever { flex: 1 1 0; max-width: 112px; min-width: 0; padding: 0; border: 0; background: transparent; position: relative; touch-action: manipulation; }
+.lever .lv-count { position: absolute; right: 2%; top: 8%; min-width: 1.9em; padding: 0 0.3em; border-radius: 99px; background: #fff4e0; border: 2px solid #7a4e32; color: #5a3a22; font: 700 0.72rem/1.35 Fredoka, sans-serif; pointer-events: none; }
 .lever svg { display: block; width: 100%; height: auto; overflow: visible; }
 .lever .lv-arm { transform-origin: 48px 40px; transform: rotate(-16deg); transition: transform 0.16s ease-out; }
 .lever.pull .lv-arm { transform: rotate(26deg); transition: transform 0.12s ease-in; }
@@ -144,7 +145,7 @@ button { cursor: pointer; }
 .how-mark svg { width: 22px; height: 18px; vertical-align: -4px; display: inline-block; }
 
 /* the "Tap to skip" chip during the win show */
-.skip-chip { position: fixed; left: 50%; bottom: max(18px, calc(env(safe-area-inset-bottom) + 10px)); transform: translateX(-50%); z-index: 9;
+.skip-chip { position: fixed; left: 50%; bottom: max(72px, calc(env(safe-area-inset-bottom) + 64px)); transform: translateX(-50%); z-index: 9;
   padding: 6px 16px; border-radius: 999px; background: var(--paper); border: 2.5px solid var(--ink); font-weight: 600; color: var(--text);
   box-shadow: 0 3px 0 #b98222; pointer-events: none; animation: toast-in 0.3s ease-out; }
 
@@ -215,3 +216,7 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* the win card's star chart line: a little constellation and its name */
+.win-sky { display: flex; align-items: center; gap: 10px; justify-content: center; margin: 6px 0 2px; font-weight: 600; color: #5a3a22; font-size: 0.95rem; text-align: left; }
+.win-sky svg { width: 64px; height: 44px; flex: none; }
