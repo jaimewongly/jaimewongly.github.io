@@ -549,14 +549,14 @@
     $("win-best").textContent = perfect ? "Perfect: that's the fewest it can take!" : `The fewest it can take is ${p.best}.`;
     const all = ART.CONSTS.length;
     $("win-sky").innerHTML = "";
-    if (c) $("win-sky").append(skyLine(c, fresh ? `New in your star chart: ${c.name} (${store.chart.length} of ${all})` : `Tonight's sky: ${c.name}. Your star chart is full!`));
+    if (c) $("win-sky").append(skyLine(c, fresh ? `New in your star chart: ${c.name.replace(" ", "\u00a0")} (${store.chart.length} of ${all})` : `Tonight's sky: ${c.name}. Your star chart is full!`));
   }
   // a little drawing of a constellation with its name, for the win card and the star chart
   function skyLine(c, text) {
     const p = document.createElement("p"); p.className = "win-sky";
     const pts = c.pts, xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
     const x0 = Math.min(...xs) - 8, y0 = Math.min(...ys) - 8, w = Math.max(...xs) - x0 + 8, h = Math.max(...ys) - y0 + 8;
-    p.innerHTML = `<svg viewBox="${x0} ${y0} ${w} ${h}" aria-hidden="true"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="10" fill="${ART.COL.sky || "#1e2348"}"/>` +
+    p.innerHTML = `<svg viewBox="${x0} ${y0} ${w} ${h}" aria-hidden="true"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="10" fill="${ART.COL.sky}"/>` +
       `<path d="M${pts.map((q) => q.join(" ")).join("L")}" fill="none" stroke="#f2dfa8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>` +
       pts.map(([x, y]) => ART.star4(x, y, 7, ART.COL.star, `stroke="#7a4e32" stroke-width="1.6"`)).join("") + `</svg><span></span>`;
     p.querySelector("span").textContent = text;
@@ -630,6 +630,7 @@
     $("admire-btn").click();
   });
   /* ---------- the star chart: every constellation, found ones drawn, the rest as faint dotted outlines ---------- */
+  const R1 = (n) => Math.round(n * 10) / 10;
   function chartSvg(c, found, draw) {
     const pts = c.pts, xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
     const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
@@ -638,7 +639,9 @@
     const line = found ? `<path d="${d}" fill="none" stroke="#f2dfa8" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"${draw ? ` class="chart-draw" style="stroke-dasharray:${len};stroke-dashoffset:${len}"` : ""}/>` +
       pts.map(([x, y]) => ART.star4(x, y, 6, ART.COL.star, `stroke="#7a4e32" stroke-width="1.5"`)).join("")
       : `<path d="${d}" fill="none" stroke="#5d6596" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round"/>` + pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.4" fill="#5d6596"/>`).join("");
-    return `<svg viewBox="${cx - 80} ${cy - 52} 160 104" aria-hidden="true"><rect x="${cx - 80}" y="${cy - 52}" width="160" height="104" rx="12" fill="#1e2348"/>${line}</svg>`;
+    // fitted to the drawing with room all round, so no star touches the tile's edge (always the tile's 160:104 shape)
+    const w = Math.max(160, Math.max(...xs) - Math.min(...xs) + 44, (Math.max(...ys) - Math.min(...ys) + 40) * 160 / 104), h = w * 104 / 160;
+    return `<svg viewBox="${R1(cx - w / 2)} ${R1(cy - h / 2)} ${R1(w)} ${R1(h)}" aria-hidden="true"><rect x="${R1(cx - w / 2)}" y="${R1(cy - h / 2)}" width="${R1(w)}" height="${R1(h)}" fill="${ART.COL.night}"/>${line}</svg>`;
   }
   function openChart() {
     const all = ART.CONSTS, found = all.filter((c) => store.chart.includes(c.id));

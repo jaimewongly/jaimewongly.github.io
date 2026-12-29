@@ -1,6 +1,6 @@
 /* Orbit Cipher: every drawing, as SVG strings. Flat fills, the one house outline (#7a4e32), no gradients or glows.
- * The board is a painted ceiling seen from below: a lapis-blue fresco with gold stars inside a gilded dome rim,
- * painted ring tracks with notches, a painted planet riding each track and a dotted silhouette where it belongs.
+ * The board is a painted ceiling seen from below: a royal night-blue dome with gold-leaf stars inside a gilded rim,
+ * gold-leaf ring tracks with notches, a painted planet riding each track and a dotted silhouette where it belongs.
  * Under it all is the real night sky, which shows when the dome slides open at the win. */
 (function () {
   "use strict";
@@ -10,19 +10,15 @@
 
   // the board's world: 400 x 400, the dome's middle at (200, 200)
   const C = 200, DOME = 186, RIM = 199;
+  // the night-blue dome (Jaime's pick, 2026-12-29: "the beautiful high contrast between the gold and the sort of
+  // almost royal blue"): a deep royal-blue ceiling with gold-leaf ring tracks, a navy border band with gold dots,
+  // inside a gilded rim. The real sky behind it is a darker ink blue, so the dome's opening reads at the win.
   const COL = {
-    lapis: "#3d5b94", lapisLight: "#4767a1", lapisDark: "#35508a", gore: "#334c80", hole: "#2f4679",
-    gold: "#e8c36a", goldDeep: "#c99a3a", track: "#d9b46c", trackLine: O, border: "#ecd6a8", borderDot: "#c4673d",
+    lapis: "#1f2a66", lapisLight: "#24306f", lapisDark: "#1b255d", gore: "#2e3b80", hole: "#131942",
+    gold: "#f0c75a", goldDeep: "#e0a83e", track: "#e8b443", trackLine: O, border: "#2a3679", borderDot: "#f0c75a",
     rim: "#e3ab3c", rimLight: "#f8dc8a", rimDeep: "#b98222", cream: "#fff4e0", dash: "#fff1cf",
-    night: "#1d2146", nightLight: "#262b57", star: "#fff2cf", farStar: "#a8a9d8", wood: "#6b4630",
+    night: "#0f1331", nightLight: "#161b40", star: "#fff2cf", farStar: "#8f93c6", wood: "#6b4630", sky: "#0f1331",
   };
-  // ?style= (test pages only: the alternate-look mock-ups for Jaime): b = a night-blue dome with gold-leaf rings,
-  // c = a parchment star chart. The game itself always uses the fresco.
-  const STY = typeof location !== "undefined" && new URLSearchParams(location.search).get("demo") ? new URLSearchParams(location.search).get("style") : null;
-  if (STY === "b") Object.assign(COL, { lapis: "#1e2550", lapisLight: "#232b5a", lapisDark: "#1a2048", gore: "#2c3566", hole: "#151a3a",
-    gold: "#f0c75a", track: "#e3ab3c", border: "#2c3566", borderDot: "#f0c75a" });
-  if (STY === "c") Object.assign(COL, { lapis: "#f1e0b8", lapisLight: "#f5e7c6", lapisDark: "#ead5a6", gore: "#d9c08c", hole: "#e3cc98",
-    gold: "#b98a4a", track: "#c99a5a", border: "#e3cfa0", borderDot: "#a0603a", dash: "#7a4e32" });
   // the planets: each has its own shape and markings, so they can be told apart without colour
   const PL = {
     ringed: { name: "ringed planet", body: "#e8b04a", mark: "#c4673d" },
@@ -170,24 +166,26 @@
     // the dome's eight gores (its painted panels)
     for (let i = 0; i < 8; i++) { const a = i * 45 + 22.5, [x1, y1] = at(g.hub + 8, a), [x2, y2] = at(170, a); s += `<path d="M${R2(x1)} ${R2(y1)}L${R2(x2)} ${R2(y2)}" stroke="${COL.gore}" stroke-width="2"/>`; }
     // gold painted stars between the tracks
-    const between = (d) => g.radii.every((rr) => Math.abs(d - rr) > g.pr + 3);
+    // (big stars keep clear of the planets' paths; the tiny gold-leaf dots only keep off the tracks themselves)
+    const between = (d, k) => g.radii.every((rr) => Math.abs(d - rr) > k);
     scatter(60, 11, g.hub + 10, 166).forEach(([[x, y], t]) => {
       const d = Math.hypot(x - C, y - C);
-      if (!between(d)) return;
+      if (!between(d, t < 0.3 ? g.pr + 3 : 6.5)) return;
       s += t < 0.3 ? star8(x, y, 4.5 + t * 6, COL.gold) : `<circle cx="${R2(x)}" cy="${R2(y)}" r="${R2(1.2 + t * 1.2)}" fill="${COL.gold}"/>`;
     });
-    // the painted border band just inside the rim: cream with terracotta dots
+    // the painted border band just inside the rim: navy with gold-leaf dots
     s += `<circle cx="${C}" cy="${C}" r="${DOME - 7}" fill="none" stroke="${O}" stroke-width="15"/>` +
       `<circle cx="${C}" cy="${C}" r="${DOME - 7}" fill="none" stroke="${COL.border}" stroke-width="11"/>`;
     for (let i = 0; i < 48; i++) { const [x, y] = at(DOME - 7, i * 7.5); s += `<circle cx="${R2(x)}" cy="${R2(y)}" r="${i % 2 ? 1.6 : 2.4}" fill="${COL.borderDot}"/>`; }
-    // the ring tracks: a painted gold band edged in brown, with a dot at every notch
+    // the ring tracks: a gold-leaf band edged in brown, a fine light sheen line along it, a dot at every notch
     g.radii.forEach((rr, i) => {
       s += `<g class="track" data-r="${i}"><circle cx="${C}" cy="${C}" r="${R2(rr)}" fill="none" stroke="${O}" stroke-width="9"/>` +
-        `<circle class="track-band" cx="${C}" cy="${C}" r="${R2(rr)}" fill="none" stroke="${COL.track}" stroke-width="5.6"/>`;
+        `<circle class="track-band" cx="${C}" cy="${C}" r="${R2(rr)}" fill="none" stroke="${COL.track}" stroke-width="5.6"/>` +
+        `<circle cx="${C}" cy="${C}" r="${R2(rr - 1.3)}" fill="none" stroke="${COL.rimLight}" stroke-width="1.3"/>`;   // a fine gold-leaf sheen line
       for (let k = 0; k < p.n[i]; k++) { const [x, y] = at(rr, angleOf(k, p.n[i])); s += `<circle cx="${R2(x)}" cy="${R2(y)}" r="2.7" fill="${O}"/>`; }
       s += `</g>`;
     });
-    // the hub: a painted gold eight-point star on a cream medallion
+    // the hub: a gold-leaf eight-point star on a navy medallion
     s += `<circle cx="${C}" cy="${C}" r="${R2(g.hub)}" fill="${COL.border}" ${ST(2.4)}/>` +
       `<circle cx="${C}" cy="${C}" r="${R2(g.hub - 5)}" fill="none" stroke="${COL.borderDot}" stroke-width="1.6" stroke-dasharray="2 3.2"/>` +
       star8(C, C, g.hub * 0.78, COL.goldDeep).replace("/>", ` ${ST(1.6)}/>`) + `<circle cx="${C}" cy="${C}" r="${R2(g.hub * 0.16)}" fill="${COL.cream}" ${ST(1.4)}/>`;
@@ -215,6 +213,7 @@
     const far = scatter(34, 515, 8, 182).map(([[x, y], t]) => [x, y, t]);
     for (let i = 0; i < 8; i++) { const y = C - 160 + i * 42 + r() * 18, x = C + (r() - 0.5) * 34; if (Math.hypot(x - C, y - C) < DOME - 8) far.push([x, y, r()]); }
     far.forEach(([x, y, t], i) => {
+      if (inPlanetBand(x, y)) return;
       s += i % 5 === 3 ? star4(x, y, 4.4, COL.farStar) : `<circle cx="${R2(x)}" cy="${R2(y)}" r="${R2(1.2 + t * 1.1)}" fill="${COL.farStar}"/>`;
     });
     // and a little bright three-star cluster just off the middle, the first thing the opening seam shows
@@ -222,7 +221,10 @@
     return s;
   }
   // the stars that come out one by one in the real sky (each is { x, y, r, big })
-  function skyStars() { return scatter(44, 909, 10, 178).map(([[x, y], t], i) => ({ x, y, r: t < 0.18 ? 5 + t * 14 : 1.2 + t * 1.6, big: t < 0.18, i })); }
+  // (none in the band where the real planets line up at the end, so no star sits on a planet)
+  function skyStars() { return scatter(44, 909, 10, 178).map(([[x, y], t], i) => ({ x, y, r: t < 0.18 ? 5 + t * 14 : 1.2 + t * 1.6, big: t < 0.18, i })).filter((s) => !inPlanetBand(s.x, s.y)); }
+  // the band across the lower sky where the real planets line up at the end of the win: kept free of stars
+  function inPlanetBand(x, y) { return Math.abs(y - (C + 28)) < 40 && Math.abs(x - C) < 140; }
   // a constellation for the show (a little ladle, drawn star to star)
   // the star chart: one new constellation is drawn in the open sky after each solve (all in the upper sky, as one line
   // each). The first is the one the game always had.

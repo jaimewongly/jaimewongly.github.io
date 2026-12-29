@@ -206,6 +206,16 @@ window.TG_PHYS = (() => {
       if (c.gone) continue;                        // a hay bale knocked out of the way
       const dx = b.x - c.x, dy = b.y - c.y, d = Math.hypot(dx, dy), m = PH.R + c.r;
       if (d < m && d > 1e-6) {
+        // squeeze 'x' or 'y' (opt-in, the sea's clams): a timed bumper sitting in a gap between two walls that pops up on
+        // the ball squirts it out along the gap (to the side it's on), never sideways into a wall beside the gap
+        if (c.squeeze && c.period && !bumperUp(c, t - PH.DT)) {
+          const ax = c.squeeze === 'x', off = ax ? dx : dy, v = ax ? b.vx : b.vy, sg = off > 0.5 ? 1 : off < -0.5 ? -1 : v > 0 ? -1 : 1;
+          if (ax) b.x = c.x + sg * m; else b.y = c.y + sg * m;
+          const vn = sg * v;
+          if (vn < 0) { if (ax) b.vx -= (1 + PH.WALL_E) * vn * sg; else b.vy -= (1 + PH.WALL_E) * vn * sg; }
+          ev.push([c.kind, Math.max(45, -vn), c]); c.hitT = t;
+          continue;
+        }
         const nx = dx / d, ny = dy / d;
         // a breakable bumper (brk: the knock it takes): a hard enough hit knocks it away, and the ball rolls on, slower
         const vin = -(b.vx * nx + b.vy * ny);
@@ -384,7 +394,21 @@ window.TG_PHYS = (() => {
           for (const o of orbitAt(m, t)) hitMoving(b, o.x, o.y, PH.R + m.r, o.vx, o.vy, m.e != null ? m.e : PH.CONE_E, ev, m.kind || 'orbit');
         } else if (m.type === 'door') {
           const p = doorAt(m, t);
-          if (p.k > 0.02) { const [qx, qy] = segClosest(b.x, b.y, m.ax, m.ay, p.ex, p.ey); hitMoving(b, qx, qy, PH.R + m.w, p.vx * 0.3, p.vy * 0.3, PH.WALL_E, ev, 'door'); }
+          if (p.k > 0.02) {
+            const [qx, qy] = segClosest(b.x, b.y, m.ax, m.ay, p.ex, p.ey);
+            // squeeze (opt-in, the clock's cuckoo door): when the closing door's tip would shove the ball along into the
+            // wall it shuts against, the ball squirts out of the doorway sideways instead (to the side it's on)
+            const L = Math.hypot(m.bx - m.ax, m.by - m.ay), ux = (m.bx - m.ax) / L, uy = (m.by - m.ay) / L, M = PH.R + m.w;
+            const al = (b.x - m.ax) * ux + (b.y - m.ay) * uy, pp = (b.x - m.ax) * -uy + (b.y - m.ay) * ux;
+            if (m.squeeze && al > p.k * L && (al - p.k * L) ** 2 + pp * pp < M * M && p.k * L + Math.sqrt(M * M - pp * pp) > L - PH.R) {
+              const vp = b.vx * -uy + b.vy * ux, sg = pp > 0.5 ? 1 : pp < -0.5 ? -1 : vp > 0 ? -1 : 1;
+              b.x = m.ax + ux * al - uy * sg * M; b.y = m.ay + uy * al + ux * sg * M;
+              const vn = sg * vp;
+              if (vn < 0) { b.vx -= (1 + PH.WALL_E) * vn * sg * -uy; b.vy -= (1 + PH.WALL_E) * vn * sg * ux; }
+              else if (b.vx === 0 && b.vy === 0) { b.vx = -uy * sg * 30; b.vy = ux * sg * 30; b.nudges = (b.nudges || 0) + 1; }
+              ev.push(['door', 45, null, 'nudge']);
+            } else hitMoving(b, qx, qy, M, p.vx * 0.3, p.vy * 0.3, PH.WALL_E, ev, 'door');
+          }
         }
       }
     }

@@ -13,8 +13,9 @@
   const bubbles = (x, y, w, h, f = 260) => ({ x, y, w, h, ax: 0, ay: -f, bubbles: true });
   // a current: a band of flowing water pushing the ball along (scrolling arrows)
   const current = (x, y, w, h, ax) => ({ x, y, w, h, ax, ay: 0, belt: true, k: 'current' });
-  // a giant clam: shut (solid) for half its time, open (roll through) for the other half
-  const clam = (x, y, period = 4, phase = 0) => ({ x, y, r: 21, kind: 'clam', feel: 'firm', period, up: 0.5, phase });
+  // a giant clam: shut (solid) for half its time, open (roll through) for the other half. squeeze: shutting on a ball in
+  // its gap squirts the ball up or down out of the gap, never sideways into the reef (it used to leak into the rock)
+  const clam = (x, y, period = 4, phase = 0) => ({ x, y, r: 21, kind: 'clam', feel: 'firm', period, up: 0.5, phase, squeeze: 'y' });
   // a fish swimming to and fro across a lane
   const fish = (ax, bx, y, o = {}) => ({ type: 'shuttle', kind: 'fish', color: o.color || 'a', ax, ay: y, bx, by: y, ang: 0, r: 14, len: 12, period: o.period || 5, hold: 0.1, phase: o.phase || 0, e: 0.6 });
   const coral = (x, y) => ({ x, y, r: 17, kind: 'coral', feel: 'bouncy' });
