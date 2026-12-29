@@ -1055,3 +1055,6 @@ body { font-weight: 400; }
 
 /* wide screens (iPad on its side): the board leaves room for Clear and Enter above the home bar */
 @media (min-width: 701px) and (orientation: landscape) { .board { width: min(100%, 520px, calc(100dvh - 284px - env(safe-area-inset-top) - env(safe-area-inset-bottom))); } }
+/* the "Tap to skip" chip on the best-missed-word moment (shown after the 1.2 s grace) */
+.skip-chip { position: fixed; z-index: 60; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); pointer-events: none; font-family: Fredoka, Nunito, system-ui, sans-serif; font-size: 14px; font-weight: 500; color: #7a4e32; background: #fffaf3; border: 2px solid #7a4e32; border-radius: 999px; padding: 2px 12px; opacity: .92; }
+.skip-chip[hidden] { display: none; }
