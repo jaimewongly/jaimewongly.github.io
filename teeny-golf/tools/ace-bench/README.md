@@ -13,8 +13,11 @@ From `teeny-golf/`:
     python tools/ace-bench/run_bench.py                                   # every hole, full settings (slow, ~30 min)
     python tools/ace-bench/run_bench.py --fwd 100                         # the "forward rate": aim within 100 deg of the cup
     cd tools/ace-bench && python analyze.py                               # rank out/base.json -> out/rows.json
+    python tools/ace-bench/run_bench.py --pmax 1                         # only the old full-ring putts (no extra-hard putt)
+    python tools/ace-bench/run_bench.py --holes music --mode par          # the par bench: a careful ordinary player's scores
+    python tools/ace-bench/run_bench.py --mode tunnel                     # hard putts at every power never pass through a wall
 
-Hole numbers in `--holes` count from 0 (`space:3` is Space hole 4). `run_bench.py` starts `serve.py` and one
+Hole numbers in `--holes` count from 0 (`space:3` is Space hole 4; a bare world id, `--holes music`, is all nine of its holes). `run_bench.py` starts `serve.py` and one
 headless browser on 127.0.0.1 (`--port`, default 8765; the browser uses the next port) and stops both. Results
 go to `out/` (not committed).
 
@@ -27,6 +30,11 @@ go to `out/` (not committed).
 - **Ace window**: the area of the ace region on the fine grid (degrees x power-percent; bigger is easier).
 - **Human ace rate**: the share of putts that drop when aiming at the most forgiving ace with normal noise
   (1.5 deg aim, 4% power, 0.1 s timing). A rate is a floor: the search can miss a route.
+- Power runs up to the game's `PH.PMAX` (the extra-hard putt past the full ring); `--pmax 1` tries only the old range.
+- **Par bench** (`--mode par`): a careful player who each stroke picks the steadiest of its best putts (nearest the cup by
+  walking distance round walls) and plays it with the same noise; scores per round, the mean and the share at or under par.
+- **Tunnel check** (`--mode tunnel`): hard putts at powers 0.8 to PMAX in every direction; counts any that cross a
+  wall or a shut gate, or leave the course.
 - `--quick` uses the lighter settings the fix search used (4 phases, 20 candidates, 100 samples).
 
 ## The other pages

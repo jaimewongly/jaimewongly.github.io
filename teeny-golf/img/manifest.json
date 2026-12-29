@@ -1,5 +1,5 @@
 {
- "about": "Teeny Golf art, batch 1. Course pieces are in course units (course box 360 x 600, 2-unit outline). anchor is the point to place or turn a piece by, in its own viewBox. Cast drawings use the closet kit body (200 units wide) in a wider viewBox. Batch 2 adds the groups train, chocolate and treetop (each with its caddie); worlds lists each world's caddie, flag-cloth colour, floor and background. Batch 4 adds the groups carousel (caddie Daisy) and space (caddie Capy, ids capy-space-*, wearing space-planet-hat). Batch 3 adds the groups harbour, castle and tea (each with its caddie), made by _src/batch3.py. World 10 adds the group bakery (caddie Cheese in the chef's hat), ui/sign-bakery and a taller world map with a 10th spot, made by _src/bakery.py. Worlds 17 and 18 add the groups market (Lantern Night Market, caddie Jingles, ids jingles-market-*) and music (Music Room, caddie Lion, ids lion-music-*), with ui/sign-market and ui/sign-music, made by _src/world17_18.py; their notes say which drawings come from the other arcade games. Worlds 14 to 16 add the groups ski (caddie Pudding, ids snowball-ski-*), sea (caddie Lenteja, ids lenteja-sea-*; she took over from Mochi, who retired on 2026-12-24) and garden (caddie Luigi, ids luigi-garden-*) and their ui/sign-* pieces, made by _src/world14_16.py; they reuse drawings from Snowfall Stars, Fish Tanks, Two by Two and Beetle Match (each note says which). World 11 adds the group dimsum (caddie Leelee, ids leelee-dimsum-*) and ui/sign-dimsum, made by _src/dimsum.py; its dim sum are copied from Bento Box. World 12 adds the group toys (caddie Tumble, ids tumble-toys-*) and ui/sign-toys, made by _src/toys.py; its plushies are copied from Stuffy Sort. World 13 adds the group sky (caddie Pepper, ids pepper-sky-*) and ui/sign-sky, made by _src/sky.py; its blimp is Breezy Blimp's and its balloons are Balloon Heights'. 2026-12-24: Snowball, the white pig, is Greenhouse Garden's caddie (ids snowpig-garden-*, with a toy windmill) and Luigi moves to Blimp Skyport in its flying goggles (ids luigi-sky-*), both made by tools/caddies_snowpig.py; the Greenhouse windmill hole's tower and sails are drawn in js/worlds/garden.js.",
+ "about": "Teeny Golf art, batch 1. Course pieces are in course units (course box 360 x 600, 2-unit outline). anchor is the point to place or turn a piece by, in its own viewBox. Cast drawings use the closet kit body (200 units wide) in a wider viewBox. Batch 2 adds the groups train, chocolate and treetop (each with its caddie); worlds lists each world's caddie, flag-cloth colour, floor and background. Batch 4 adds the groups carousel (caddie Daisy) and space (caddie Capy, ids capy-space-*, wearing space-planet-hat). Batch 3 adds the groups harbour, castle and tea (each with its caddie), made by _src/batch3.py. World 10 adds the group bakery (caddie Cheese in the chef's hat), ui/sign-bakery and a taller world map with a 10th spot, made by _src/bakery.py. Worlds 17 and 18 add the groups market (Lantern Night Market, caddie Jingles, ids jingles-market-*) and music (Music Room, caddie Lion, ids lion-music-*), with ui/sign-market and ui/sign-music, made by _src/world17_18.py; their notes say which drawings come from the other arcade games. Worlds 14 to 16 add the groups ski (caddie Pudding, ids snowball-ski-*), sea (caddie Lenteja, ids lenteja-sea-*; she took over from Mochi, who retired on 2026-12-24) and garden (caddie Luigi, ids luigi-garden-*) and their ui/sign-* pieces, made by _src/world14_16.py; they reuse drawings from Snowfall Stars, Fish Tanks, Two by Two and Beetle Match (each note says which). World 11 adds the group dimsum (caddie Leelee, ids leelee-dimsum-*) and ui/sign-dimsum, made by _src/dimsum.py; its dim sum are copied from Bento Box. World 12 adds the group toys (caddie Tumble, ids tumble-toys-*) and ui/sign-toys, made by _src/toys.py; its plushies are copied from Stuffy Sort. World 13 adds the group sky (caddie Pepper, ids pepper-sky-*) and ui/sign-sky, made by _src/sky.py; its blimp is Breezy Blimp's and its balloons are Balloon Heights'. 2026-12-24: Snowball, the white pig, is Greenhouse Garden's caddie (ids snowpig-garden-*, with a toy windmill) and Luigi moves to Blimp Skyport in its flying goggles (ids luigi-sky-*), both made by tools/caddies_snowpig.py; the Greenhouse windmill hole's tower and sails are drawn in js/worlds/garden.js. World 19 adds the group west (Tumbleweed Town, caddie Pepper in a cowboy hat, ids pepper-west-*) and ui/sign-west, made by west_art.py; its course pieces are drawn in js/worlds/west.js. World 20 adds the group fossil (Fossil Hall, caddie Camel in an explorer's hat, ids camel-fossil-*) and ui/sign-fossil, made by fossil_art.py; its course pieces are drawn in js/worlds/fossil.js.",
  "mapPositions": [
   [
    92,
@@ -72,6 +72,14 @@
   [
    226,
    1276
+  ],
+  [
+   112,
+   1348
+  ],
+  [
+   236,
+   1420
   ]
  ],
  "worldOrder": [
@@ -92,7 +100,9 @@
   "sea",
   "garden",
   "market",
-  "music"
+  "music",
+  "west",
+  "fossil"
  ],
  "items": [
   {
@@ -10552,6 +10562,516 @@
     0
    ],
    "note": "eighteen spots (it was 360 x 720 with nine): place the signs with their anchors on the mapPositions points in the manifest; the page scrolls, or scale it to fit"
+  },
+  {
+   "id": "sign-west",
+   "group": "ui",
+   "name": "World sign: Tumbleweed Town",
+   "svg": "ui/sign-west.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open. The emblem is a cowboy boot"
+  },
+  {
+   "id": "west-floor",
+   "group": "west",
+   "name": "Main-street sand (tile)",
+   "svg": "west/west-floor.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways; soft patches, pebbles and one boot print, all clear of the edges"
+  },
+  {
+   "id": "west-rail-straight",
+   "group": "west",
+   "name": "Weathered hitching-rail fence, straight",
+   "svg": "west/west-rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "butt pieces end to end"
+  },
+  {
+   "id": "west-rail-corner",
+   "group": "west",
+   "name": "Weathered hitching-rail fence, rounded corner",
+   "svg": "west/west-rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the centre line"
+  },
+  {
+   "id": "west-rail-end",
+   "group": "west",
+   "name": "Weathered hitching-rail fence, end cap",
+   "svg": "west/west-rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "west-header",
+   "group": "west",
+   "name": "Header ornament: a cowboy boot",
+   "svg": "west/west-header.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": ""
+  },
+  {
+   "id": "west-wall",
+   "group": "west",
+   "name": "Turquoise sky (background)",
+   "svg": "west/west-wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course and repeats up it; flat motifs, nothing glows"
+  },
+  {
+   "id": "pepper-west-flag",
+   "group": "west",
+   "name": "Pepper, Tumbleweed Town caddie: holding the flag",
+   "svg": "west/pepper-west-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "pepper-west-cheer",
+   "group": "west",
+   "name": "Pepper, Tumbleweed Town caddie: cheer with the cowboy boot",
+   "svg": "west/pepper-west-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "pepper-west-roll",
+   "group": "west",
+   "name": "Pepper, Tumbleweed Town caddie: rolling the ball back",
+   "svg": "west/pepper-west-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "pepper-west-stand",
+   "group": "west",
+   "name": "Pepper, Tumbleweed Town caddie: standing off the lane with her boot",
+   "svg": "west/pepper-west-stand.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up, the boot in one paw, no flag: for holes where she stands away from the cup (the flag stays in the cup). The body is house size: feet at the anchor."
+  },
+  {
+   "id": "pepper-west-face",
+   "group": "west",
+   "name": "Pepper: face circle",
+   "svg": "west/pepper-west-face.svg",
+   "viewBox": [
+    0,
+    0,
+    234,
+    234
+   ],
+   "anchor": [
+    117.0,
+    117.0
+   ],
+   "note": "Tumbleweed Town only: Pepper in her cowboy hat, for the tip bubble; framed like COZY_VISIT.portrait"
+  },
+  {
+   "id": "sign-fossil",
+   "group": "ui",
+   "name": "World sign: Fossil Hall",
+   "svg": "ui/sign-fossil.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open. The emblem is an ammonite"
+  },
+  {
+   "id": "fossil-floor",
+   "group": "fossil",
+   "name": "Sandstone hall floor (tile)",
+   "svg": "fossil/fossil-floor.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways; terrazzo chips and one bone chip, all clear of the edges"
+  },
+  {
+   "id": "fossil-rail-straight",
+   "group": "fossil",
+   "name": "Polished sandstone museum rail, straight",
+   "svg": "fossil/fossil-rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "butt pieces end to end"
+  },
+  {
+   "id": "fossil-rail-corner",
+   "group": "fossil",
+   "name": "Polished sandstone museum rail, rounded corner",
+   "svg": "fossil/fossil-rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the centre line"
+  },
+  {
+   "id": "fossil-rail-end",
+   "group": "fossil",
+   "name": "Polished sandstone museum rail, end cap",
+   "svg": "fossil/fossil-rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "fossil-header",
+   "group": "fossil",
+   "name": "Header ornament: an ammonite",
+   "svg": "fossil/fossil-header.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": ""
+  },
+  {
+   "id": "fossil-wall",
+   "group": "fossil",
+   "name": "Plum gallery wall (background)",
+   "svg": "fossil/fossil-wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course and repeats up it; flat motifs, nothing glows"
+  },
+  {
+   "id": "camel-fossil-flag",
+   "group": "fossil",
+   "name": "Camel, Fossil Hall caddie: holding the flag",
+   "svg": "fossil/camel-fossil-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "camel-fossil-cheer",
+   "group": "fossil",
+   "name": "Camel, Fossil Hall caddie: cheer with the dinosaur bone",
+   "svg": "fossil/camel-fossil-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "camel-fossil-roll",
+   "group": "fossil",
+   "name": "Camel, Fossil Hall caddie: rolling the ball back",
+   "svg": "fossil/camel-fossil-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "camel-fossil-stand",
+   "group": "fossil",
+   "name": "Camel, Fossil Hall caddie: standing off the lane with a bone",
+   "svg": "fossil/camel-fossil-stand.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up, the bone in one paw, no flag: for holes where Camel stands away from the cup (the flag stays in the cup). The body is house size: feet at the anchor."
+  },
+  {
+   "id": "camel-fossil-face",
+   "group": "fossil",
+   "name": "Camel: face circle",
+   "svg": "fossil/camel-fossil-face.svg",
+   "viewBox": [
+    0,
+    0,
+    234,
+    234
+   ],
+   "anchor": [
+    117.0,
+    117.0
+   ],
+   "note": "Fossil Hall only: Camel in an explorer hat, for the tip bubble; framed like COZY_VISIT.portrait"
+  },
+  {
+   "id": "fossil-skel-trex",
+   "group": "fossil",
+   "name": "Skeleton on show: trex",
+   "svg": "fossil/fossil-skel-trex.svg",
+   "viewBox": [
+    0.0,
+    0.0,
+    240.0,
+    130.0
+   ],
+   "anchor": [
+    120.0,
+    130.0
+   ],
+   "note": "from Hoodoo Digs' skeleton drawings (every piece found); feet on the anchor line"
+  },
+  {
+   "id": "fossil-skel-stego",
+   "group": "fossil",
+   "name": "Skeleton on show: stego",
+   "svg": "fossil/fossil-skel-stego.svg",
+   "viewBox": [
+    0.0,
+    0.0,
+    240.0,
+    130.0
+   ],
+   "anchor": [
+    120.0,
+    130.0
+   ],
+   "note": "from Hoodoo Digs' skeleton drawings (every piece found); feet on the anchor line"
+  },
+  {
+   "id": "fossil-skel-trike",
+   "group": "fossil",
+   "name": "Skeleton on show: trike",
+   "svg": "fossil/fossil-skel-trike.svg",
+   "viewBox": [
+    0.0,
+    0.0,
+    240.0,
+    130.0
+   ],
+   "anchor": [
+    120.0,
+    130.0
+   ],
+   "note": "from Hoodoo Digs' skeleton drawings (every piece found); feet on the anchor line"
+  },
+  {
+   "id": "fossil-skel-para",
+   "group": "fossil",
+   "name": "Skeleton on show: para",
+   "svg": "fossil/fossil-skel-para.svg",
+   "viewBox": [
+    0.0,
+    0.0,
+    240.0,
+    130.0
+   ],
+   "anchor": [
+    120.0,
+    130.0
+   ],
+   "note": "from Hoodoo Digs' skeleton drawings (every piece found); feet on the anchor line"
+  },
+  {
+   "id": "fossil-skel-ankylo",
+   "group": "fossil",
+   "name": "Skeleton on show: ankylo",
+   "svg": "fossil/fossil-skel-ankylo.svg",
+   "viewBox": [
+    0.0,
+    0.0,
+    240.0,
+    130.0
+   ],
+   "anchor": [
+    120.0,
+    130.0
+   ],
+   "note": "from Hoodoo Digs' skeleton drawings (every piece found); feet on the anchor line"
+  },
+  {
+   "id": "fossil-skel-brachio",
+   "group": "fossil",
+   "name": "Skeleton on show: brachio",
+   "svg": "fossil/fossil-skel-brachio.svg",
+   "viewBox": [
+    0.0,
+    -106.0,
+    240.0,
+    236.0
+   ],
+   "anchor": [
+    120.0,
+    130.0
+   ],
+   "note": "from Hoodoo Digs' skeleton drawings (every piece found); feet on the anchor line"
   }
  ],
  "worlds": {
@@ -10718,6 +11238,26 @@
    "wall": "sky-wall",
    "prop": "toy balloon",
    "reused": "masyu/js/art.js blimp(); balloon-heights/js/art.js envelope()"
+  },
+  "west": {
+   "name": "Tumbleweed Town",
+   "caddie": "pepper",
+   "caddiePrefix": "pepper-west",
+   "flagCloth": "#e8694f",
+   "floor": "west-floor",
+   "wall": "west-wall",
+   "prop": "cowboy boot",
+   "outfit": "cowboy hat"
+  },
+  "fossil": {
+   "name": "Fossil Hall",
+   "caddie": "camel",
+   "caddiePrefix": "camel-fossil",
+   "flagCloth": "#5fb3a6",
+   "floor": "fossil-floor",
+   "wall": "fossil-wall",
+   "prop": "dinosaur bone",
+   "outfit": "explorer's hat"
   }
  }
 }
