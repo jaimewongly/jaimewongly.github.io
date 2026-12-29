@@ -119,16 +119,97 @@ window.LIBRARY = (() => {
     g.beginPath(); g.moveTo(bx, by - s * 0.14); g.lineTo(bx, by + s * 0.14); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
     ell(g, bx - s * 0.05, by - s * 0.06, s * 0.025, s * 0.045, -0.3); g.fillStyle = "rgba(255,255,255,.7)"; g.fill();
   }
-  // a firefly jar (x, base, s tall): a glass jar with a cloth lid tied with string (its fireflies glow live)
+  // a firefly jar (x, base, s tall): sea-glass in flat tones (its far side in shade, a lit band on the left), a few
+  // fireflies resting inside (flat cream-yellow lights, more blink live), a paper label, a cloth lid tied with string
+  const JARFLY = [[-0.2, 0.78], [0.14, 0.86], [0.24, 0.66], [-0.04, 0.6], [-0.22, 0.52]];
   function jarArt(g, x, base, s, lid) {
-    const w = s * 0.62;
-    rr(g, x - w / 2, base - s * 0.86, w, s * 0.86, w * 0.22); g.fillStyle = "rgba(220,240,245,.55)"; g.fill(); g.strokeStyle = O; g.lineWidth = Math.max(2, s * 0.03); g.stroke();
-    rr(g, x - w * 0.36, base - s * 0.78, w * 0.12, s * 0.6, w * 0.06); g.fillStyle = "rgba(255,255,255,.55)"; g.fill();
-    rr(g, x - w * 0.42, base - s * 0.98, w * 0.84, s * 0.14, w * 0.1); fs(g, "#cfd8dc", Math.max(2, s * 0.025));
+    const w = s * 0.62, lw = Math.max(2, s * 0.03), X = x - w / 2, H = s * 0.86, Y = base - H, R = w * 0.22;
+    rr(g, X, Y, w, H, R); g.fillStyle = "#d3e6e6"; g.fill();
+    g.save(); rr(g, X, Y, w, H, R); g.clip();
+    g.fillStyle = "#b9d3d6"; g.beginPath(); g.moveTo(x + w * 0.2, Y); g.quadraticCurveTo(x + w * 0.34, base - H * 0.5, x + w * 0.2, base); g.lineTo(x + w, base); g.lineTo(x + w, Y); g.closePath(); g.fill();
+    g.fillStyle = "#e8f2ee"; g.beginPath(); g.moveTo(X + w * 0.12, Y + H * 0.14); g.quadraticCurveTo(X + w * 0.05, base - H * 0.5, X + w * 0.13, base - H * 0.14); g.lineTo(X + w * 0.27, base - H * 0.14); g.quadraticCurveTo(X + w * 0.19, base - H * 0.5, X + w * 0.26, Y + H * 0.14); g.closePath(); g.fill();
+    g.fillStyle = "#a9c6ca"; g.fillRect(X, base - H * 0.07, w, H * 0.07);
+    // the fireflies: a pale flat disc round each, the light, a little dark head
+    for (const [a, b] of JARFLY) { const fx = x + a * w, fy = base - b * H, r = s * 0.034;
+      circ(g, fx, fy, r * 1.9); g.fillStyle = "#f1f0cc"; g.fill(); circ(g, fx, fy, r); g.fillStyle = "#ffdf6e"; g.fill(); circ(g, fx - r * 0.55, fy - r * 0.75, r * 0.5); g.fillStyle = "#6a4a30"; g.fill(); }
+    // the paper label: cream, a gold rule, a little ink star
+    rr(g, x - w * 0.27, base - H * 0.4, w * 0.54, H * 0.24, w * 0.05); fs(g, "#f4e6cf", lw * 0.8);
+    rr(g, x - w * 0.21, base - H * 0.365, w * 0.42, H * 0.17, w * 0.03); g.strokeStyle = GOLDD; g.lineWidth = Math.max(1.5, s * 0.012); g.stroke();
+    A.star(g, x, base - H * 0.28, w * 0.075, w * 0.032); g.fillStyle = lid || BURG; g.fill();
+    g.restore();
+    rr(g, X, Y, w, H, R); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+    // the neck, the cloth lid
+    rr(g, x - w * 0.42, base - s * 0.98, w * 0.84, s * 0.14, w * 0.1); fs(g, "#c4d6d8", Math.max(2, s * 0.025));
     g.beginPath(); g.moveTo(x - w * 0.6, base - s * 0.9); g.quadraticCurveTo(x, base - s * 1.18, x + w * 0.6, base - s * 0.9); g.quadraticCurveTo(x + w * 0.4, base - s * 0.8, x + w * 0.3, base - s * 0.86);
     g.lineTo(x - w * 0.3, base - s * 0.86); g.quadraticCurveTo(x - w * 0.4, base - s * 0.8, x - w * 0.6, base - s * 0.9); g.closePath(); fs(g, lid || BURG, Math.max(2, s * 0.025));
-    g.beginPath(); g.moveTo(x - w * 0.46, base - s * 0.86); g.lineTo(x + w * 0.46, base - s * 0.86); g.strokeStyle = "#e7c48a"; g.lineWidth = Math.max(2, s * 0.025); g.stroke();
-    for (const d of [-1, 1]) { g.beginPath(); g.moveTo(x + d * w * 0.05, base - s * 0.86); g.quadraticCurveTo(x + d * w * 0.2, base - s * 0.75, x + d * w * 0.12, base - s * 0.68); g.stroke(); }
+    g.beginPath(); g.moveTo(x - w * 0.36, base - s * 0.95); g.quadraticCurveTo(x - w * 0.1, base - s * 1.06, x + w * 0.2, base - s * 1.02); g.strokeStyle = "rgba(255,250,240,.3)"; g.lineWidth = Math.max(2, s * 0.03); g.stroke();
+    // the string round the neck and its bow
+    const sy = base - s * 0.875, sl = Math.max(2.5, s * 0.03);
+    g.beginPath(); g.moveTo(x - w * 0.47, sy); g.lineTo(x + w * 0.47, sy); g.strokeStyle = O; g.lineWidth = sl + lw; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = sl; g.stroke();
+    const bx = x + w * 0.16;
+    for (const d of [-1, 1]) {
+      g.beginPath(); g.moveTo(bx, sy); g.quadraticCurveTo(bx + d * w * 0.2, sy - s * 0.09, bx + d * w * 0.17, sy); g.quadraticCurveTo(bx + d * w * 0.12, sy + s * 0.03, bx, sy); g.closePath(); fs(g, "#e7c48a", lw * 0.7);
+      g.beginPath(); g.moveTo(bx, sy); g.quadraticCurveTo(bx + d * w * 0.06, sy + s * 0.06, bx + d * w * 0.1, sy + s * 0.11); g.strokeStyle = O; g.lineWidth = sl + lw * 0.8; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = sl; g.stroke();
+    }
+    circ(g, bx, sy, sl * 0.9); fs(g, "#d4ad6e", lw * 0.6);
+  }
+  // ---------- the house china (house/js/props.js teacup and teapot, variant 0: rose sprays, a gold rim) ----------
+  // drawn here in canvas from the very same paths, in props.js's 40-unit box (base point 0,0): the caller scales
+  const hp = (g, d, fill, lw) => { const p = new Path2D(d); if (fill) { g.fillStyle = fill; g.fill(p); } if (lw) { g.strokeStyle = O; g.lineWidth = lw; g.stroke(p); } };
+  const hk = (g, d, col, lw) => { g.strokeStyle = col; g.lineWidth = lw; g.stroke(new Path2D(d)); };
+  const CH = { b: "#f5ecd6", s: "#e2d3b4", l: "#fffaf0", trim: "#c9a050" };
+  function hRose(g, x, y, r) {   // a little cabbage rose: a scalloped madder bloom, a darker swirl, two pointed leaves
+    for (const [dx, rot] of [[r * 0.2, 200], [-r * 0.2, -20]]) {
+      g.save(); g.translate(x + dx, y + r * 0.55); g.rotate(rot * Math.PI / 180);
+      g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(r * 0.5, -r * 0.55, r * 1.4, -r * 0.5, r * 1.9, 0); g.bezierCurveTo(r * 1.4, r * 0.45, r * 0.5, r * 0.45, 0, 0); g.closePath(); g.fillStyle = "#6e9a52"; g.fill(); g.restore();
+    }
+    g.beginPath();
+    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 - Math.PI / 2, a2 = (i + 1) / 6 * Math.PI * 2 - Math.PI / 2, am = (a + a2) / 2;
+      if (!i) g.moveTo(x + Math.cos(a) * r * 0.86, y + Math.sin(a) * r * 0.86); g.quadraticCurveTo(x + Math.cos(am) * r * 1.22, y + Math.sin(am) * r * 1.22, x + Math.cos(a2) * r * 0.86, y + Math.sin(a2) * r * 0.86); }
+    g.closePath(); fs(g, "#c98478", 0.7);
+    g.beginPath(); g.moveTo(x - r * 0.1, y + r * 0.05); g.bezierCurveTo(x - r * 0.55, y - r * 0.45, x + r * 0.5, y - r * 0.6, x + r * 0.45, y + r * 0.05); g.bezierCurveTo(x + r * 0.4, y + r * 0.55, x - r * 0.55, y + r * 0.6, x - r * 0.62, y - r * 0.05);
+    g.strokeStyle = "#9a5a50"; g.lineWidth = Math.max(0.6, r * 0.2); g.stroke();
+  }
+  function houseCup(g) {
+    const c = CH, body = "M-15,-27 C-15,-17 -10,-9.6 -5,-8.6 H1 C6,-9.6 11,-17 11,-27 Z", handle = "M10.4,-23.6 C19.4,-25.4 19.6,-12.6 7.6,-13.6";
+    ell(g, 0, -3.2, 19, 3.6); fs(g, c.s, 1.4); ell(g, 0, -4, 19, 3.9); fs(g, c.b, 1.4);
+    hk(g, "M-16.6,-4.6 C-10,-1.6 10,-1.6 16.6,-4.6", c.trim, 1);
+    ell(g, -1, -4.8, 9.5, 2); g.fillStyle = c.s; g.fill();
+    hp(g, "M-6.4,-9 L-7.2,-5.4 H3.2 L2.4,-9 Z", c.s, 1.2);
+    hk(g, handle, O, 4.8); hk(g, handle, c.b, 2);
+    hp(g, body, c.b);
+    hp(g, "M11,-27 C11,-17 6,-9.6 1,-8.6 H-.6 C3.6,-10.4 7.4,-17 7.6,-25.6 Z", c.s);
+    hRose(g, -2.6, -17.4, 3.4); hRose(g, 6.2, -19.4, 1.9);
+    hk(g, "M-14.6,-24.6 C-8,-22.2 4,-22.2 10.6,-24.6", c.trim, 1.2);
+    hk(g, "M-12.6,-22.4 C-12.2,-18 -10.4,-14.2 -7.8,-11.8", c.l, 1.5);
+    hp(g, body, null, 1.6);
+    ell(g, -2, -27, 13, 3.2); fs(g, c.l, 1.4);
+    ell(g, -2, -26.5, 10.8, 2.3); g.fillStyle = "#a8642e"; g.fill(); hk(g, "M-8.6,-27.2 C-6,-28 -3,-28.1 -.6,-27.8", "#c98a52", 1);
+  }
+  function housePot(g) {
+    const c = CH, body = "M-11,-24 C-16.4,-21 -16.4,-8.4 -10.4,-4.4 H12.4 C18.4,-8.4 18.4,-21 13,-24 Z", handle = "M14.2,-21.4 C21.4,-22.4 21.2,-9.2 12.8,-9.8";
+    hk(g, handle, O, 5); hk(g, handle, c.b, 2.2);
+    hp(g, "M-13,-6.2 C-17.8,-7.6 -18,-13 -18.4,-18.4 C-18.6,-21.4 -19.4,-23.8 -20.2,-25.8 L-16.8,-26.8 C-16.4,-24.4 -15.8,-22.2 -15.2,-20.4 C-14.4,-18 -13.6,-17.2 -12.6,-17 Z", c.b, 1.4);
+    hk(g, "M-16.4,-12 C-16.2,-15 -16.4,-18 -17.2,-21.4", c.l, 1.1);
+    ell(g, -18.5, -26.3, 1.8, 0.9, -16 * Math.PI / 180); fs(g, c.s, 1);
+    hp(g, "M-7.2,-4.8 L-8.2,0 H10.2 L9.2,-4.8 Z", c.s, 1.3);
+    hp(g, body, c.b);
+    hp(g, "M13,-24 C18.4,-21 18.4,-8.4 12.4,-4.4 H9.4 C14.2,-8.6 14.6,-19.6 10.6,-23.4 Z", c.s);
+    hRose(g, 0.4, -14, 4); hRose(g, 9.4, -16.4, 2.1); hRose(g, -8.6, -16, 2.1);
+    hk(g, "M-14.6,-20.6 C-7,-18.4 9,-18.4 16.6,-20.6", c.trim, 1.2); hk(g, "M-11.2,-6 C-4,-4.8 6,-4.8 13.2,-6", c.trim, 1.1);
+    hk(g, "M-13,-19.6 C-14,-15 -13.2,-10.4 -11,-7.6", c.l, 1.6);
+    hp(g, body, null, 1.6);
+    ell(g, 1, -24, 12, 2.6); fs(g, c.s, 1.4);
+    hp(g, "M-7.4,-24.4 C-7.4,-30.6 9.4,-30.6 9.4,-24.4 Z", c.b, 1.4);
+    hk(g, "M-5.6,-26.4 C-4.4,-28.4 -2,-29.2 .4,-29.4", c.l, 1.2); hk(g, "M-7,-25.2 C-2,-24 4,-24 9,-25.2", c.trim, 1);
+    hp(g, "M-.8,-29.4 C-2.4,-31.6 -1.4,-34.2 1,-34.2 C3.4,-34.2 4.4,-31.6 2.8,-29.4 Z", c.trim, 1.2);
+  }
+  // the tea table's teapot (520 x 440): the house teapot, no face (Spot of Tea's kettle has one, so it isn't borrowed)
+  function teapotArt() {
+    return bake(520, 440, (g) => {
+      shadow(g, 262, 432, 150, 7);
+      g.save(); g.translate(256, 432); g.scale(11.6, 11.6); housePot(g); g.restore();
+    }, 1.0);
   }
   // a candle flame (live): flickering, with a warm glow
   function flame(g, x, y, s, t, ph) {
@@ -138,18 +219,37 @@ window.LIBRARY = (() => {
     g.fillStyle = "#ffcf5a"; g.fill(); g.strokeStyle = "rgba(122,78,50,.7)"; g.lineWidth = Math.max(1, s * 0.06); g.stroke();
     g.beginPath(); g.moveTo(x, y - s * 0.05); g.quadraticCurveTo(x - s * 0.14, y - s * 0.3, x + lean * 0.6, y - s * 0.6 * f); g.quadraticCurveTo(x + s * 0.14, y - s * 0.3, x, y - s * 0.05); g.fillStyle = "#fff6d0"; g.fill();
   }
-  // a little card sign on a brass stand: cream card, gold border, a burgundy headline and a little line under
+  // a little card sign on a brass stand: a cream card in a burgundy book-cloth border with brass corner bolts, a gold
+  // rule, a burgundy headline and a little line under; a brass medallion hangs under it with the sign's picture
   function signCard(a, b, w, h, deco) {
     return bake(w, h, (g) => {
-      const pw = 16; for (const x of [w * 0.3, w * 0.7]) { rr(g, x - pw / 2, h * 0.5, pw, h * 0.5 - 6, 6); fs(g, GOLD, 4); }
+      const pw = 16; for (const x of [w * 0.3, w * 0.7]) { rr(g, x - pw / 2, h * 0.5, pw, h * 0.5 - 6, 6); fs(g, GOLD, 4); g.fillStyle = GOLDL; g.fillRect(x - pw / 2 + 3, h * 0.6, 4, h * 0.34); }
       rr(g, w * 0.2, h - 18, w * 0.6, 14, 6); fs(g, GOLDD, 4);
-      rr(g, 8, 8, w - 16, h * 0.6, 22); fs(g, CREAM, 6);
-      rr(g, 22, 22, w - 44, h * 0.6 - 28, 14); g.strokeStyle = GOLD; g.lineWidth = 5; g.stroke();
-      for (const [x, y] of [[22, 22], [w - 22, 22], [22, h * 0.6 - 6], [w - 22, h * 0.6 - 6]]) { circ(g, x, y, 7); fs(g, GOLDL, 3); }
-      words(g, a, w / 2, h * 0.24, w - 70, h * 0.15, BURGD);
-      words(g, b, w / 2, h * 0.43, w - 90, h * 0.1, NAVY, 500);
+      rr(g, 8, 8, w - 16, h * 0.6, 22); fs(g, BURG, 6);
+      g.strokeStyle = BURGD; g.lineWidth = 3; for (let x = 30; x < w - 20; x += 14) { g.beginPath(); g.moveTo(x, 12); g.lineTo(x - 6, 20); g.moveTo(x, h * 0.6 + 4); g.lineTo(x - 6, h * 0.6 - 4); g.stroke(); }
+      rr(g, 24, 24, w - 48, h * 0.6 - 32, 14); fs(g, CREAM, 5);
+      rr(g, 34, 34, w - 68, h * 0.6 - 52, 10); g.strokeStyle = GOLD; g.lineWidth = 4; g.stroke();
+      for (const [x, y] of [[16, 16], [w - 16, 16], [16, h * 0.6], [w - 16, h * 0.6]]) { circ(g, x, y, 9); fs(g, GOLDL, 3); g.beginPath(); g.moveTo(x - 5, y + 3); g.lineTo(x + 5, y - 3); g.strokeStyle = GOLDD; g.lineWidth = 3; g.stroke(); }
+      words(g, a, w / 2, h * 0.24, w - 90, h * 0.14, BURGD);
+      words(g, b, w / 2, h * 0.43, w - 100, h * 0.095, NAVY, 500);
       if (deco) deco(g, w, h);
     }, 1.2);
+  }
+  // the medallion under a sign: two brass links, a brass disc, a cream face with a little picture
+  function medal(g, x, y, ic) {
+    for (const d of [-1, 1]) { g.beginPath(); g.moveTo(x + d * 22, y - 54); g.lineTo(x + d * 18, y - 36); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 4; g.stroke(); }
+    circ(g, x, y, 40); fs(g, GOLD, 5); circ(g, x, y, 31); fs(g, CREAM, 3);
+    g.save(); g.translate(x, y); const lw = 3;
+    if (ic === "book") { rr(g, -20, -16, 40, 30, 4); fs(g, BURG, lw); g.fillStyle = PAGE; g.fillRect(-16, 10, 34, 5); rr(g, -8, -9, 16, 10, 2); fs(g, GOLDL, 2); }
+    if (ic === "clock") { circ(g, 0, 0, 20); fs(g, "#fbf1d8", lw); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -13); g.moveTo(0, 0); g.lineTo(9, 4); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); circ(g, 0, 0, 3); g.fillStyle = BURG; g.fill(); }
+    if (ic === "domino") { rr(g, -12, -22, 24, 44, 5); fs(g, NAVY, lw); g.fillStyle = GOLD; g.fillRect(-9, -1.5, 18, 3); for (const [px, py] of [[-5, -15], [5, -7], [0, 11], [-5, 16], [5, 6]]) { circ(g, px, py, 2.6); g.fillStyle = CREAM; g.fill(); } }
+    if (ic === "eraser") { g.rotate(-0.3); rr(g, -22, -11, 44, 22, 6); fs(g, "#ff9fb2", lw); g.fillStyle = "#5a78b8"; g.fillRect(-6, -11, 16, 22); rr(g, -22, -11, 44, 22, 6); g.strokeStyle = O; g.lineWidth = lw; g.stroke(); }
+    if (ic === "pencil") { g.rotate(-0.75); rr(g, -18, -6, 30, 12, 2); fs(g, "#ffd45e", lw); g.beginPath(); g.moveTo(12, -6); g.lineTo(24, 0); g.lineTo(12, 6); g.closePath(); fs(g, "#f3d9b0", lw); circ(g, 21, 0, 2.4); g.fillStyle = O; g.fill(); rr(g, -24, -6, 7, 12, 2); fs(g, "#ff9fb2", lw); }
+    if (ic === "ruler") { g.rotate(-0.6); rr(g, -24, -7, 48, 14, 2); fs(g, "#ffe08a", lw); g.beginPath(); for (let k = -18; k <= 18; k += 6) { g.moveTo(k, -7); g.lineTo(k, k % 12 ? -2 : 1); } g.strokeStyle = O; g.lineWidth = 2; g.stroke(); }
+    if (ic === "stairs") { g.beginPath(); g.moveTo(-20, 18); for (let k = 0; k < 4; k++) { g.lineTo(-20 + k * 10, 18 - (k + 1) * 9); g.lineTo(-10 + k * 10, 18 - (k + 1) * 9); } g.lineTo(20, 18); g.closePath(); fs(g, WAL, lw); }
+    if (ic === "cup") { g.translate(0, 14); g.scale(1.05, 1.05); houseCup(g); }
+    if (ic === "moon") { g.beginPath(); g.arc(0, 0, 19, 0, Math.PI * 2); g.moveTo(16, -6); g.arc(8, -6, 16, 0, Math.PI * 2, true); g.fillStyle = "#e8b84a"; g.fill("evenodd"); A.star(g, 12, 10, 6, 2.6); g.fillStyle = NAVY; g.fill(); }
+    g.restore();
   }
   // ---------- THE TOWERING BOOKSHELVES ----------
   // a panel of bookcase (600 x 1160, for 2700 world: about 5200 tall), four designs that line up side by side: a carved
@@ -268,11 +368,25 @@ window.LIBRARY = (() => {
     }, 0.72);
   }
   // THE BOOKWORM: a book standing up with a round hole in its spine (the caterpillar peeks out live)
-  function wormBook() {
+  function wormBook() {   // the bookworm's book (360 x 560): a solid green cloth cover, the spine and page edges, a title
+    // plate with a little apple, the round hole the worm bit through (scalloped bite marks) and crumbs at its foot
     return bake(360, 560, (g) => {
       shadow(g, 180, 552, 150, 9);
-      spine(g, 70, 550, 220, 520, 2, 91, { title: "Apples", label: true });
-      circ(g, 180, 200, 46); fs(g, "#3a2420", 6);
+      rr(g, 262, 30, 52, 516, 10); fs(g, PAGE, 6); g.strokeStyle = "#d8c49a"; g.lineWidth = 4; for (let y = 60; y < 530; y += 26) { g.beginPath(); g.moveTo(270, y); g.lineTo(306, y); g.stroke(); }
+      rr(g, 44, 20, 238, 530, 18); fs(g, GREEN, 7);
+      g.fillStyle = GREEND; g.fillRect(48, 24, 40, 522); g.fillStyle = GREENL; g.fillRect(96, 30, 12, 510);
+      g.beginPath(); g.moveTo(88, 24); g.lineTo(88, 546); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      rr(g, 44, 20, 238, 530, 18); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      rr(g, 108, 44, 158, 494, 10); g.strokeStyle = GOLD; g.lineWidth = 5; g.stroke();
+      // the title plate
+      rr(g, 116, 318, 142, 120, 14); fs(g, CREAM, 6); rr(g, 126, 328, 122, 100, 10); g.strokeStyle = GOLDD; g.lineWidth = 4; g.stroke();
+      words(g, "Apples", 187, 404, 104, 30, GREEND, 700);
+      circ(g, 187, 362, 18); fs(g, "#d9574a", 4); g.beginPath(); g.moveTo(187, 345); g.lineTo(190, 334); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); leafAt(g, 190, 338, 18, -0.3, "#6e9a52", "#4f7a45");
+      // the bitten hole
+      g.beginPath(); for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, a2 = (k + 1) / 12 * Math.PI * 2, am = (a + a2) / 2; const p = (q, f) => [180 + Math.cos(q) * 52 * f, 200 + Math.sin(q) * 52 * f]; const p0 = p(a, 1), pm = p(am, 0.86), p1 = p(a2, 1); if (!k) g.moveTo(p0[0], p0[1]); g.quadraticCurveTo(pm[0], pm[1], p1[0], p1[1]); } g.closePath(); fs(g, PAGED, 6);
+      circ(g, 180, 200, 44); fs(g, "#3a2420", 5);
+      // crumbs at its foot
+      for (const [x, y, r] of [[150, 540, 7], [170, 544, 5], [212, 541, 8], [236, 545, 5], [128, 545, 4]]) { circ(g, x, y, r); fs(g, PAGED, 3); }
     }, 1.1);
   }
   function wormArt() {   // a little green caterpillar in round glasses and a tiny cap (no other bugs: caterpillars are friends)
@@ -317,18 +431,29 @@ window.LIBRARY = (() => {
       g.beginPath(); g.moveTo(668, 210); g.quadraticCurveTo(690, 160, 718, 130); g.quadraticCurveTo(700, 170, 672, 212); g.closePath(); fs(g, CREAM, 4);
     }, 1);
   }
-  // a floor lamp (320 x 900, for 1400 world): a brass pole on a round foot, a fringed amber shade (its glow live)
+  // a floor lamp (320 x 900, for 1400 world): a weighted round base, a thick turned brass pole (knops and collars), an
+  // amber shade with a painted band of little leaves and a bobbled fringe, a finial on top (its glow live)
   function floorLamp() {
     return bake(320, 900, (g) => {
-      shadow(g, 160, 892, 110, 8);
-      ell(g, 160, 880, 92, 20); fs(g, GOLDD, 6); ell(g, 160, 872, 70, 14); fs(g, GOLD, 5);
-      rr(g, 150, 230, 20, 646, 8); fs(g, GOLD, 5); for (const y of [420, 640]) { ell(g, 160, y, 22, 12); fs(g, GOLDL, 4); }
-      g.beginPath(); g.moveTo(70, 220); g.lineTo(110, 60); g.lineTo(210, 60); g.lineTo(250, 220); g.closePath(); fs(g, AMBER, 7);
-      g.save(); g.beginPath(); g.moveTo(70, 220); g.lineTo(110, 60); g.lineTo(210, 60); g.lineTo(250, 220); g.closePath(); g.clip(); g.fillStyle = "rgba(255,255,255,.3)"; g.fillRect(118, 50, 26, 180); g.fillStyle = "rgba(200,110,40,.25)"; g.fillRect(200, 50, 70, 180); g.restore();
-      rr(g, 96, 52, 128, 16, 8); fs(g, GOLD, 5);
-      for (let x = 74; x <= 246; x += 14) { g.beginPath(); g.moveTo(x, 220); g.lineTo(x, 244); g.strokeStyle = GOLDD; g.lineWidth = 4; g.stroke(); circ(g, x, 248, 5); fs(g, GOLDL, 2); }
-      g.beginPath(); g.moveTo(66, 220); g.lineTo(254, 220); g.strokeStyle = O; g.lineWidth = 8; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 4; g.stroke();
-      circ(g, 160, 40, 12); fs(g, GOLD, 4);
+      shadow(g, 160, 892, 120, 8);
+      ell(g, 160, 878, 104, 22); fs(g, GOLDD, 7); ell(g, 160, 866, 96, 20); fs(g, GOLD, 6); ell(g, 160, 860, 60, 11); fs(g, GOLDL, 4);
+      g.beginPath(); g.moveTo(136, 858); g.quadraticCurveTo(160, 800, 184, 858); g.closePath(); fs(g, GOLD, 5);
+      rr(g, 146, 236, 28, 600, 10); fs(g, GOLD, 6); g.fillStyle = GOLDL; g.fillRect(151, 244, 7, 584); g.fillStyle = GOLDD; g.fillRect(164, 244, 6, 584);
+      for (const [y, rx, ry] of [[300, 24, 12], [470, 30, 20], [640, 26, 14], [790, 30, 18]]) { ell(g, 160, y, rx, ry); fs(g, GOLD, 5); ell(g, 154, y - ry * 0.3, rx * 0.5, ry * 0.35); g.fillStyle = GOLDL; g.fill(); }
+      const shade = () => { g.beginPath(); g.moveTo(58, 222); g.quadraticCurveTo(160, 236, 262, 222); g.lineTo(214, 62); g.quadraticCurveTo(160, 54, 106, 62); g.closePath(); };
+      shade(); g.fillStyle = AMBER; g.fill();
+      g.save(); shade(); g.clip();
+      g.fillStyle = "#ffd18a"; g.beginPath(); g.moveTo(106, 50); g.lineTo(140, 50); g.lineTo(120, 240); g.lineTo(60, 240); g.closePath(); g.fill();
+      g.fillStyle = "#e9a24a"; g.beginPath(); g.moveTo(196, 50); g.lineTo(230, 50); g.lineTo(270, 240); g.lineTo(220, 240); g.closePath(); g.fill();
+      g.fillStyle = BURG; g.beginPath(); g.moveTo(60, 168); g.quadraticCurveTo(160, 180, 260, 168); g.lineTo(264, 198); g.quadraticCurveTo(160, 210, 56, 198); g.closePath(); g.fill();
+      for (let k = 0; k < 8; k++) { const x = 76 + k * 24, y = 184 + Math.sin(k / 7 * Math.PI) * 6; g.beginPath(); g.ellipse(x, y, 9, 4, k % 2 ? 0.6 : -0.6, 0, Math.PI * 2); g.fillStyle = k % 2 ? GOLDL : "#9fd473"; g.fill(); }
+      g.restore();
+      shade(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      rr(g, 100, 52, 120, 16, 8); fs(g, GOLD, 5);
+      // the bobbled fringe
+      for (let k = 0; k < 14; k++) { const x = 66 + k * 14.2, y = 224 + Math.sin((x - 58) / 204 * Math.PI) * 9; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 22); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); g.strokeStyle = GOLDD; g.lineWidth = 3.5; g.stroke(); circ(g, x, y + 26, 6); fs(g, GOLDL, 3); }
+      g.beginPath(); g.moveTo(58, 222); g.quadraticCurveTo(160, 236, 262, 222); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 6; g.stroke();
+      rr(g, 154, 24, 12, 30, 5); fs(g, GOLDD, 4); circ(g, 160, 22, 13); fs(g, GOLD, 4);
     }, 1.2);
   }
   // a firefly jar on two little books (220 x 360, for 560 world): three lid colours
@@ -520,28 +645,49 @@ window.LIBRARY = (() => {
   // a globe's stand (500 x 800, for 1600 world on the desk, 2600 on the floor): a tripod of turned legs, a ring, a brass
   // meridian half-ring (the globe itself spins live in it)
   const GLB = { w: 500, h: 800, cx: 250, cy: 300, r: 190 };
-  function globeStand() {
+  function globeStand() {   // the globe baked in too (it reads even standing still; the spinning one is drawn over it)
+    const map = globeMap();
     return bake(GLB.w, GLB.h, (g) => {
       shadow(g, 250, 792, 200, 9);
-      for (const [x0, x1] of [[200, 70], [300, 430], [250, 250]]) { g.beginPath(); g.moveTo(x0 - 12, 560); g.quadraticCurveTo((x0 + x1) / 2 - 30, 680, x1 - 14, 784); g.lineTo(x1 + 14, 784); g.quadraticCurveTo((x0 + x1) / 2 + 30, 680, x0 + 12, 560); g.closePath(); fs(g, WAL, 6); }
-      ell(g, 250, 650, 150, 26); g.strokeStyle = O; g.lineWidth = 20; g.stroke(); g.strokeStyle = WALL2; g.lineWidth = 11; g.stroke();
-      rr(g, 228, 490, 44, 90, 14); fs(g, WALD, 6); ell(g, 250, 500, 60, 18); fs(g, GOLD, 5);
-      g.beginPath(); g.arc(GLB.cx, GLB.cy, GLB.r + 26, Math.PI * 0.62, Math.PI * 1.62); g.strokeStyle = O; g.lineWidth = 30; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 18; g.stroke();
-      for (let k = 0; k < 9; k++) { const a = Math.PI * (0.66 + k * 0.11); circ(g, GLB.cx + Math.cos(a) * (GLB.r + 26), GLB.cy + Math.sin(a) * (GLB.r + 26), 4); g.fillStyle = GOLDD; g.fill(); }
-      circ(g, GLB.cx, GLB.cy - GLB.r - 24, 14); fs(g, GOLDL, 5); circ(g, GLB.cx, GLB.cy + GLB.r + 24, 14); fs(g, GOLDL, 5);
+      for (const [x0, x1] of [[200, 70], [300, 430], [250, 250]]) { g.beginPath(); g.moveTo(x0 - 14, 560); g.quadraticCurveTo((x0 + x1) / 2 - 32, 680, x1 - 16, 784); g.lineTo(x1 + 16, 784); g.quadraticCurveTo((x0 + x1) / 2 + 32, 680, x0 + 14, 560); g.closePath(); fs(g, WAL, 6);
+        g.beginPath(); g.moveTo(x0 - 4, 580); g.quadraticCurveTo((x0 + x1) / 2 - 20, 680, x1 - 6, 770); g.strokeStyle = WALL2; g.lineWidth = 6; g.stroke(); ell(g, x1, 784, 20, 7); fs(g, GOLD, 4); }
+      ell(g, 250, 650, 150, 26); g.strokeStyle = O; g.lineWidth = 22; g.stroke(); g.strokeStyle = WALL2; g.lineWidth = 12; g.stroke();
+      rr(g, 226, 490, 48, 90, 14); fs(g, WALD, 6); g.fillStyle = WAL; g.fillRect(234, 498, 10, 74); ell(g, 250, 500, 62, 18); fs(g, GOLD, 5); ell(g, 250, 580, 40, 10); fs(g, GOLD, 4);
+      const r = GLB.r, cx = GLB.cx, cy = GLB.cy;
+      g.save(); g.translate(cx, cy); g.rotate(0.41);
+      circ(g, 0, 0, r); g.save(); g.clip();
+      const k = 2 * r / 200; g.drawImage(map, -r - 120 * k, -r, 800 * k, 2 * r);
+      g.fillStyle = "rgba(20,30,70,.28)"; g.beginPath(); g.arc(0, 0, r, -Math.PI / 2, Math.PI / 2); g.ellipse(0, 0, r * 0.46, r, 0, Math.PI / 2, -Math.PI / 2); g.fill();
+      g.restore(); circ(g, 0, 0, r); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
+      g.restore();
+      // the brass meridian, thick, with its degree marks, and the knobs at its poles
+      g.beginPath(); g.arc(cx, cy, r + 26, Math.PI * 0.62, Math.PI * 1.62); g.strokeStyle = O; g.lineWidth = 34; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 22; g.stroke();
+      g.beginPath(); g.arc(cx, cy, r + 20, Math.PI * 0.75, Math.PI * 1.25); g.strokeStyle = GOLDL; g.lineWidth = 6; g.stroke();
+      for (let k = 0; k < 9; k++) { const a = Math.PI * (0.66 + k * 0.11); circ(g, cx + Math.cos(a) * (r + 26), cy + Math.sin(a) * (r + 26), 5); g.fillStyle = GOLDD; g.fill(); }
+      for (const d of [-1, 1]) { circ(g, cx, cy + d * (r + 26), 20); fs(g, GOLD, 6); circ(g, cx - 5, cy + d * (r + 26) - 5, 7); g.fillStyle = GOLDL; g.fill(); }
     }, 1.0);
   }
-  function globeMap() {   // the globe's map as a strip that wraps (two copies wide): teal seas, cream and green lands, gold dots
+  function globeMap() {   // the globe's map as a strip that wraps (two copies wide): flat seas with wave ticks, green and
+    // tan lands with ragged coasts, little mountains and trees, a dotted gold route, a compass rose, the latitude lines
     return bake(800, 200, (g) => {
       g.fillStyle = "#3f8fb0"; g.fillRect(0, 0, 800, 200);
-      seed = 23;
-      const lands = [[60, 70, 70, 50], [150, 120, 50, 60], [250, 60, 90, 44], [290, 130, 40, 40], [360, 90, 30, 26]];
-      for (let c = 0; c < 2; c++) for (const [x, y, rx, ry] of lands) {
-        g.beginPath(); for (let k = 0; k <= 18; k++) { const a = k / 18 * Math.PI * 2, r = 1 + Math.sin(a * 3 + x) * 0.18 + Math.sin(a * 5 + y) * 0.1; g.lineTo(x + c * 400 + Math.cos(a) * rx * r, y + Math.sin(a) * ry * r); }
-        g.closePath(); g.fillStyle = (x + y) % 3 ? "#9fd473" : "#f2dfae"; g.fill(); g.strokeStyle = "rgba(122,78,50,.7)"; g.lineWidth = 3; g.stroke();
+      g.strokeStyle = "#5aa3c0"; g.lineWidth = 3; for (const y of [50, 100, 150]) { g.beginPath(); g.moveTo(0, y); g.lineTo(800, y); g.stroke(); }
+      const lands = [[60, 70, 62, 46, 0], [150, 128, 44, 40, 1], [262, 62, 82, 40, 0], [300, 140, 38, 34, 1], [370, 96, 24, 22, 0]];
+      for (let c = 0; c < 2; c++) {
+        const o = c * 400;
+        for (const [x, y] of [[20, 150], [200, 30], [340, 30], [110, 180]]) { g.beginPath(); g.moveTo(o + x, y); g.quadraticCurveTo(o + x + 6, y - 5, o + x + 12, y); g.quadraticCurveTo(o + x + 18, y + 5, o + x + 24, y); g.strokeStyle = "#7cbcd4"; g.lineWidth = 3; g.stroke(); }
+        for (const [x, y, rx, ry, t] of lands) {
+          g.beginPath(); for (let k = 0; k <= 28; k++) { const a = k / 28 * Math.PI * 2, q = 1 + Math.sin(a * 3 + x) * 0.18 + Math.sin(a * 7 + y) * 0.08 + (k % 2 ? 0.05 : -0.04); g.lineTo(o + x + Math.cos(a) * rx * q, y + Math.sin(a) * ry * q); }
+          g.closePath(); g.fillStyle = t ? "#e6cf98" : "#9fd473"; g.fill(); g.strokeStyle = O; g.lineWidth = 3; g.stroke();
+          g.beginPath(); g.ellipse(o + x + rx * 0.2, y + ry * 0.2, rx * 0.45, ry * 0.4, 0.3, 0, Math.PI * 2); g.fillStyle = t ? "#d4b87a" : "#7cbc5c"; g.fill();
+        }
+        // little mountains and trees
+        for (const [x, y] of [[50, 66], [272, 58], [300, 138]]) { g.beginPath(); g.moveTo(o + x - 14, y + 8); g.lineTo(o + x, y - 12); g.lineTo(o + x + 14, y + 8); g.closePath(); g.fillStyle = "#a8875c"; g.fill(); g.strokeStyle = O; g.lineWidth = 2.5; g.stroke(); g.beginPath(); g.moveTo(o + x - 5, y - 5); g.lineTo(o + x, y - 12); g.lineTo(o + x + 5, y - 5); g.closePath(); g.fillStyle = "#f4e6cf"; g.fill(); }
+        for (const [x, y] of [[80, 80], [240, 70], [154, 126], [374, 98]]) { g.beginPath(); g.moveTo(o + x, y - 12); g.lineTo(o + x + 8, y + 4); g.lineTo(o + x - 8, y + 4); g.closePath(); g.fillStyle = "#4f7a45"; g.fill(); g.fillStyle = WALD; g.fillRect(o + x - 1.5, y + 4, 3, 5); }
+        // a dotted route from land to land, and a compass rose out at sea
+        g.setLineDash([6, 7]); g.beginPath(); g.moveTo(o + 92, 86); g.quadraticCurveTo(o + 120, 120, o + 140, 118); g.quadraticCurveTo(o + 200, 100, o + 236, 72); g.strokeStyle = GOLDL; g.lineWidth = 4; g.stroke(); g.setLineDash([]);
+        const rx = o + 215, ry = 150; g.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 - Math.PI / 2, q = k % 2 ? 6 : 18; g.lineTo(rx + Math.cos(a) * q, ry + Math.sin(a) * q); } g.closePath(); g.fillStyle = "#f4e6cf"; g.fill(); g.strokeStyle = O; g.lineWidth = 2.5; g.stroke(); circ(g, rx, ry, 4); g.fillStyle = BURG; g.fill();
       }
-      for (let k = 0; k < 14; k++) { const x = (k * 57) % 800, y = 30 + (k * 37) % 140; circ(g, x, y, 4); g.fillStyle = GOLDL; g.fill(); }
-      g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 2; for (const y of [50, 100, 150]) { g.beginPath(); g.moveTo(0, y); g.lineTo(800, y); g.stroke(); }
     }, 1);
   }
   // ---------- THE SPIRAL STAIRCASE ----------
@@ -557,15 +703,29 @@ window.LIBRARY = (() => {
       for (const y of [250, 380, 540]) { rr(g, x - 30, y - 7, 60, 14, 6); fs(g, GOLD, 4); }
     }, 1.1);
   }
-  // a brass wall sconce with a candle (200 x 320, for 520 world): its flame live at SC.wick
+  // a brass wall sconce with a candle (200 x 320, for 520 world): a shaped wall plate with a rosette, a curled arm, a drip
+  // tray and its cup, a cream candle with wax run down it (its flame live at SCN.wick, flat two-tone)
   const SCN = { w: 200, h: 320, wick: [100, 92] };
   function sconce() {
     return bake(SCN.w, SCN.h, (g) => {
-      ell(g, 100, 250, 50, 66); fs(g, GOLD, 6); ell(g, 100, 250, 28, 40); fs(g, GOLDD, 4);
-      g.beginPath(); g.moveTo(100, 280); g.quadraticCurveTo(150, 260, 100, 196); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 9; g.stroke();
-      ell(g, 100, 196, 46, 12); fs(g, GOLD, 5);
-      rr(g, 82, 96, 36, 100, 8); fs(g, CREAM, 5); g.beginPath(); g.moveTo(88, 110); g.quadraticCurveTo(86, 130, 90, 140); g.strokeStyle = "#f3e6cf"; g.lineWidth = 7; g.stroke();
-      g.beginPath(); g.moveTo(100, 96); g.lineTo(100, SCN.wick[1]); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+      const plate = () => { g.beginPath(); g.moveTo(100, 150); g.quadraticCurveTo(134, 158, 134, 200); g.quadraticCurveTo(134, 250, 116, 284); g.quadraticCurveTo(108, 304, 100, 316); g.quadraticCurveTo(92, 304, 84, 284); g.quadraticCurveTo(66, 250, 66, 200); g.quadraticCurveTo(66, 158, 100, 150); g.closePath(); };
+      plate(); fs(g, GOLDD, 5);
+      g.save(); plate(); g.clip(); g.fillStyle = GOLD; g.beginPath(); g.moveTo(100, 156); g.quadraticCurveTo(76, 164, 76, 200); g.quadraticCurveTo(76, 248, 98, 300); g.lineTo(100, 156); g.fill(); g.restore();
+      circ(g, 100, 262, 12); fs(g, GOLDL, 4); circ(g, 100, 262, 4); g.fillStyle = GOLDD; g.fill();
+      // the curled arm: out of the plate, swinging out to the right and up under the tray, a curl at its foot
+      g.beginPath(); g.moveTo(100, 250); g.bezierCurveTo(150, 250, 166, 222, 140, 206); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 8; g.stroke();
+      g.beginPath(); g.moveTo(100, 250); g.bezierCurveTo(56, 252, 40, 226, 62, 208); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 8; g.stroke();
+      for (const [x, y] of [[140, 206], [62, 208]]) { circ(g, x, y, 8); fs(g, GOLDL, 4); }
+      // the cup and the drip tray
+      g.beginPath(); g.moveTo(80, 214); g.lineTo(120, 214); g.lineTo(112, 236); g.lineTo(88, 236); g.closePath(); fs(g, GOLD, 5);
+      ell(g, 100, 204, 52, 13); fs(g, GOLD, 5); ell(g, 100, 201, 38, 7); g.fillStyle = GOLDD; g.fill();
+      // the candle: cream wax, its far side in shade, the melted pool on top and the runs of wax down it
+      rr(g, 80, 98, 40, 106, 8); g.fillStyle = "#f4e6cf"; g.fill();
+      g.fillStyle = "#e2cfa8"; g.fillRect(106, 104, 13, 98);
+      g.beginPath(); g.moveTo(80, 104); g.lineTo(120, 104); g.lineTo(120, 118); g.quadraticCurveTo(116, 128, 112, 118); g.lineTo(112, 112); g.lineTo(92, 112); g.lineTo(92, 140); g.quadraticCurveTo(86, 150, 82, 140); g.lineTo(80, 118); g.closePath(); g.fillStyle = "#fbf1df"; g.fill();
+      rr(g, 80, 98, 40, 106, 8); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      g.beginPath(); g.moveTo(92, 200); g.quadraticCurveTo(88, 210, 96, 214); g.quadraticCurveTo(104, 212, 100, 200); g.fillStyle = "#f4e6cf"; g.fill(); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+      g.beginPath(); g.moveTo(100, 98); g.lineTo(100, SCN.wick[1]); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
     }, 1.6);
   }
   // THE SPIRAL STAIRCASE seen ahead (1100 x 1900, for 7600 world): a round column of books with the stair winding up it
@@ -617,16 +777,22 @@ window.LIBRARY = (() => {
   }
   // THE INKWELL (900 x 1500, for 5600 world): a squat cut-glass pot of deep blue ink with a brass collar, its hinged lid
   // thrown back, a little drip down its side, a gold label; THE QUILL stands in it (baked apart, swaying live)
-  const INK = { w: 900, h: 1500, quill: [480, 1060] };
+  const INK = { w: 900, h: 1500, quill: [481, 1048] };
   function inkwell() {
     return bake(INK.w, INK.h, (g) => {
-      shadow(g, 450, 1488, 380, 16);
+      // the blotter it stands on: a green leather card, its cream blotting paper (an ink blot or two), brass corners
+      g.beginPath(); g.moveTo(96, 1420); g.lineTo(804, 1420); g.lineTo(852, 1494); g.lineTo(48, 1494); g.closePath(); fs(g, GREEN, 9);
+      g.beginPath(); g.moveTo(132, 1428); g.lineTo(768, 1428); g.lineTo(806, 1484); g.lineTo(94, 1484); g.closePath(); g.fillStyle = "#f4e6cf"; g.fill();
+      for (const [x, y, r] of [[160, 1468, 14], [190, 1458, 7], [760, 1450, 10]]) { ell(g, x, y, r * 1.6, r * 0.7); g.fillStyle = "#3a56a0"; g.fill(); }
+      for (const d of [-1, 1]) { g.beginPath(); g.moveTo(450 + d * 402, 1494); g.lineTo(450 + d * 354, 1420); g.lineTo(450 + d * 308, 1420); g.lineTo(450 + d * 350, 1494); g.closePath(); fs(g, GOLD, 6); }
+      ell(g, 450, 1474, 360, 22); g.fillStyle = "rgba(40,24,40,.22)"; g.fill();
+      g.save(); g.translate(450, 1470); g.scale(1.03, 1.03); g.translate(-450, -1470);
       const pot = () => { g.beginPath(); g.moveTo(170, 1470); g.lineTo(130, 1220); g.quadraticCurveTo(140, 1120, 300, 1090); g.lineTo(600, 1090); g.quadraticCurveTo(760, 1120, 770, 1220); g.lineTo(730, 1470); g.closePath(); };
       pot(); g.fillStyle = "#2a3f7a"; g.fill();
       g.save(); pot(); g.clip();
       for (const [x, c] of [[130, "#3a56a0"], [300, "#2f4a8c"], [450, "#2a3f7a"], [600, "#22346a"], [700, "#1c2c5c"]]) { g.fillStyle = c; g.beginPath(); g.moveTo(x - 60, 1080); g.lineTo(x + 80, 1080); g.lineTo(x + 70, 1480); g.lineTo(x - 50, 1480); g.closePath(); g.fill(); }
-      g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 6; for (const x of [240, 380, 520, 660]) { g.beginPath(); g.moveTo(x, 1100); g.lineTo(x - 10, 1470); g.stroke(); }
-      g.fillStyle = "rgba(255,255,255,.4)"; g.beginPath(); g.ellipse(220, 1250, 26, 110, 0.08, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "#4a66b0"; g.lineWidth = 6; for (const x of [240, 380, 520, 660]) { g.beginPath(); g.moveTo(x, 1100); g.lineTo(x - 10, 1470); g.stroke(); }
+      g.fillStyle = "#4a66b0"; g.beginPath(); g.moveTo(150, 1230); g.quadraticCurveTo(170, 1140, 250, 1112); g.lineTo(262, 1130); g.quadraticCurveTo(196, 1160, 182, 1240); g.closePath(); g.fill();
       g.restore(); pot(); g.strokeStyle = O; g.lineWidth = 12; g.stroke();
       // the label
       rr(g, 330, 1250, 240, 110, 20); fs(g, CREAM, 7); rr(g, 344, 1264, 212, 82, 14); g.strokeStyle = GOLD; g.lineWidth = 5; g.stroke(); words(g, "Ink", 450, 1306, 160, 64, NAVY);
@@ -638,37 +804,56 @@ window.LIBRARY = (() => {
       ell(g, 450, 1020, 170, 30); fs(g, "#1c2c5c", 8);
       g.save(); g.translate(640, 1000); g.rotate(-0.7); ell(g, 120, 0, 150, 34); fs(g, GOLD, 8); ell(g, 120, -12, 110, 20); fs(g, GOLDL, 5); circ(g, 120, -36, 22); fs(g, GOLDD, 5); g.restore();
       circ(g, 650, 1010, 18); fs(g, GOLDD, 5);
+      g.restore();
+      // the drip has run down onto the blotter
+      ell(g, 702, 1452, 30, 10); fs(g, "#1c2c5c", 5);
     }, 0.95);
   }
-  // the quill (300 x 1100): a long cream feather, soft gold and blue bands near its tip, barbs combed along it, a gold nib
+  // the quill (300 x 1100): a broad feather, its near half lit cream and its far half a deeper tone, a navy bar near the
+  // tip, barbs combed along it, two notches where the vane has split, the shaft, a gold nib with its slit
   const QL = { w: 300, h: 1100, base: [150, 1080] };
   function quillArt() {
     return bake(QL.w, QL.h, (g) => {
-      const vane = () => { g.beginPath(); g.moveTo(150, 900); g.bezierCurveTo(20, 700, 40, 200, 170, 30); g.bezierCurveTo(250, 220, 260, 640, 150, 900); g.closePath(); };
-      vane(); g.fillStyle = CREAM; g.fill();
+      const vane = () => { g.beginPath(); g.moveTo(152, 900); g.bezierCurveTo(30, 760, 20, 300, 166, 26);
+        g.bezierCurveTo(206, 120, 250, 220, 262, 360); g.lineTo(220, 392); g.lineTo(266, 410); g.bezierCurveTo(272, 560, 236, 700, 222, 760); g.lineTo(186, 772); g.lineTo(214, 800); g.bezierCurveTo(196, 850, 176, 880, 152, 900); g.closePath(); };
+      vane(); g.fillStyle = "#f4e6cf"; g.fill();
       g.save(); vane(); g.clip();
-      g.fillStyle = "#cfe0f0"; g.beginPath(); g.ellipse(170, 150, 120, 60, 0.3, 0, Math.PI * 2); g.fill();
-      g.fillStyle = "#ffe7a8"; g.beginPath(); g.ellipse(160, 300, 130, 40, 0.25, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = "rgba(160,120,80,.4)"; g.lineWidth = 3;
-      for (let y = 60; y < 900; y += 22) { const cx = 150 + Math.sin(y / 900 * Math.PI) * 18; g.beginPath(); g.moveTo(cx, y); g.lineTo(cx - 110, y + 40); g.moveTo(cx, y); g.lineTo(cx + 110, y + 34); g.stroke(); }
-      for (const [y, d] of [[420, -1], [600, 1], [260, 1]]) { g.beginPath(); g.moveTo(150, y); g.lineTo(150 + d * 140, y + 60); g.lineWidth = 8; g.strokeStyle = "rgba(255,250,240,.9)"; g.stroke(); }   // little splits in the vane
+      g.fillStyle = "#ddc9a4"; g.beginPath(); g.moveTo(166, 0); g.bezierCurveTo(150, 300, 160, 700, 152, 920); g.lineTo(300, 920); g.lineTo(300, 0); g.closePath(); g.fill();
+      g.fillStyle = NAVY; g.beginPath(); g.moveTo(0, 150); g.quadraticCurveTo(150, 120, 300, 170); g.lineTo(300, 230); g.quadraticCurveTo(150, 186, 0, 214); g.closePath(); g.fill();
+      g.fillStyle = "#5a78b8"; g.beginPath(); g.moveTo(0, 214); g.quadraticCurveTo(150, 186, 300, 230); g.lineTo(300, 246); g.quadraticCurveTo(150, 204, 0, 230); g.closePath(); g.fill();
+      for (let y = 70; y < 900; y += 30) { const cx = 158 + Math.sin(y / 900 * Math.PI) * 6; g.beginPath(); g.moveTo(cx, y); g.lineTo(cx - 120, y + 46); g.strokeStyle = y > 140 && y < 250 ? "#2a3d6e" : "#d4bd92"; g.lineWidth = 5; g.stroke();
+        g.beginPath(); g.moveTo(cx, y); g.lineTo(cx + 120, y + 40); g.strokeStyle = y > 140 && y < 250 ? "#2a3d6e" : "#c4ad82"; g.stroke(); }
       g.restore(); vane(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
-      g.beginPath(); g.moveTo(170, 40); g.bezierCurveTo(150, 300, 160, 700, 150, 1060); g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = "#f3e6cf"; g.lineWidth = 7; g.stroke();
-      g.beginPath(); g.moveTo(136, 1040); g.lineTo(164, 1040); g.lineTo(150, 1096); g.closePath(); fs(g, GOLD, 4);
+      // the shaft and the gold nib
+      g.beginPath(); g.moveTo(166, 40); g.bezierCurveTo(150, 300, 160, 700, 150, 1040); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = "#f4e6cf"; g.lineWidth = 8; g.stroke();
+      g.beginPath(); g.moveTo(132, 1020); g.lineTo(168, 1020); g.lineTo(150, 1096); g.closePath(); fs(g, GOLD, 5);
+      g.beginPath(); g.moveTo(150, 1040); g.lineTo(150, 1084); g.strokeStyle = GOLDD; g.lineWidth = 4; g.stroke(); circ(g, 150, 1040, 4); g.fillStyle = O; g.fill();
+      rr(g, 134, 1008, 32, 16, 6); fs(g, GOLDD, 4);
     }, 1.0);
   }
-  // a brass chamberstick with a tall cream candle (260 x 700, for 1100 world): its flame live at CND.wick
+  // a brass chamberstick with a tall cream candle (260 x 700, for 1100 world): cream wax with its far side in shade, a
+  // melted pool and runs of wax, a deep drip pan with a finger loop, the socket (its flame live at CND.wick)
   const CND = { w: 260, h: 700, wick: [130, 96] };
   function candle() {
     return bake(CND.w, CND.h, (g) => {
-      shadow(g, 130, 694, 110, 7);
-      ell(g, 130, 670, 112, 24); fs(g, GOLDD, 6); ell(g, 130, 660, 100, 20); fs(g, GOLD, 6);
-      g.beginPath(); g.arc(220, 640, 24, -1.2, 2.6); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 9; g.stroke();
-      rr(g, 100, 600, 60, 60, 10); fs(g, GOLD, 5);
-      rr(g, 92, 110, 76, 500, 14); fs(g, CREAM, 6);
-      g.fillStyle = "#f3e6cf"; g.fillRect(140, 116, 22, 490);
-      for (const [x, l] of [[100, 90], [126, 150], [156, 60]]) { g.beginPath(); g.moveTo(x - 10, 112); g.lineTo(x - 10, 112 + l); g.arc(x, 112 + l, 10, Math.PI, 0, true); g.lineTo(x + 10, 112); g.fillStyle = CREAM; g.fill(); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); }
-      g.beginPath(); g.moveTo(130, 112); g.lineTo(130, CND.wick[1]); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      shadow(g, 130, 694, 112, 7);
+      // the finger loop, then the pan: its rim, its well
+      g.beginPath(); g.arc(214, 648, 26, -1.4, 2.4); g.strokeStyle = O; g.lineWidth = 20; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 10; g.stroke();
+      ell(g, 130, 672, 112, 22); fs(g, GOLDD, 6); ell(g, 130, 660, 108, 22); fs(g, GOLD, 6); ell(g, 130, 656, 84, 14); g.fillStyle = GOLDD; g.fill();
+      g.beginPath(); g.moveTo(52, 664); g.quadraticCurveTo(90, 676, 128, 676); g.strokeStyle = GOLDL; g.lineWidth = 5; g.stroke();
+      rr(g, 96, 592, 68, 62, 12); fs(g, GOLD, 5); g.fillStyle = GOLDL; g.fillRect(104, 600, 12, 46); ell(g, 130, 594, 40, 9); fs(g, GOLDL, 4);
+      // the candle
+      const W0 = 94, W1 = 166;
+      rr(g, W0, 112, W1 - W0, 486, 14); g.fillStyle = "#f4e6cf"; g.fill();
+      g.fillStyle = "#e2cfa8"; g.fillRect(144, 120, 21, 474);
+      // the melted top and the runs of wax down the side (one lit drip, longer ones down the shaded side)
+      g.beginPath(); g.moveTo(W0, 112); g.lineTo(W1, 112); g.lineTo(W1, 196); g.quadraticCurveTo(W1 - 10, 214, W1 - 18, 196); g.lineTo(W1 - 18, 140); g.lineTo(130, 140); g.lineTo(130, 264);
+      g.quadraticCurveTo(122, 282, 114, 264); g.lineTo(114, 140); g.lineTo(104, 140); g.lineTo(104, 176); g.quadraticCurveTo(99, 188, W0, 176); g.closePath(); g.fillStyle = "#fbf1df"; g.fill();
+      rr(g, W0, 112, W1 - W0, 486, 14); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      ell(g, 130, 116, 34, 8); g.fillStyle = "#efe0c2"; g.fill();
+      g.beginPath(); g.moveTo(130, 112); g.lineTo(130, CND.wick[1]); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      // a run of wax pooled on the pan
+      ell(g, 168, 652, 22, 6); g.fillStyle = "#f4e6cf"; g.fill(); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
     }, 1.1);
   }
   // a pencil pot (360 x 520, for 1000 world): a navy mug with gold stars, pencils, a paintbrush and a little ruler in it
@@ -689,26 +874,60 @@ window.LIBRARY = (() => {
   // an hourglass (300 x 480, for 900 world): turned walnut ends and posts, two glass bulbs (the sand runs live)
   const HG = { w: 300, h: 480, mid: [150, 240], top: 70, bot: 410, bw: 92 };
   const bulbPath = (g) => { g.beginPath(); g.moveTo(150 - HG.bw, HG.top); g.bezierCurveTo(150 - HG.bw, 180, 160 - 14, 220, 150 - 10, 240); g.bezierCurveTo(160 - 14, 260, 150 - HG.bw, 300, 150 - HG.bw, HG.bot); g.lineTo(150 + HG.bw, HG.bot); g.bezierCurveTo(150 + HG.bw, 300, 140 + 14, 260, 150 + 10, 240); g.bezierCurveTo(140 + 14, 220, 150 + HG.bw, 180, 150 + HG.bw, HG.top); g.closePath(); };
-  function hourglass() {
+  function hourGlass(sand) {
     return bake(HG.w, HG.h, (g) => {
       shadow(g, 150, 472, 130, 7);
-      bulbPath(g); g.fillStyle = "rgba(225,240,245,.5)"; g.fill();
-      for (const x of [40, 260]) { rr(g, x - 13, 60, 26, 360, 10); fs(g, WAL, 5); for (const y of [140, 340]) { ell(g, x, y, 18, 10); fs(g, WALL2, 4); } }
+      bulbPath(g); g.fillStyle = "#dbe9ea"; g.fill();
+      if (sand) { g.save(); bulbPath(g); g.clip(); g.fillStyle = "#f0c27a"; g.fillRect(0, 168, 300, 72);
+        g.beginPath(); g.moveTo(50, 412); g.quadraticCurveTo(150, 280, 250, 412); g.closePath(); g.fill();
+        g.fillStyle = "#d9a55c"; g.beginPath(); g.moveTo(150, 330); g.quadraticCurveTo(200, 360, 250, 412); g.lineTo(150, 412); g.closePath(); g.fill(); g.fillRect(170, 168, 130, 72);
+        g.fillRect(148, 236, 4, 110); g.restore(); }
+      // turned walnut posts: a bead, a swell, a bead
+      for (const x of [40, 260]) {
+        g.beginPath(); g.moveTo(x - 9, 72); g.lineTo(x + 9, 72); g.quadraticCurveTo(x + 22, 160, x + 9, 240); g.quadraticCurveTo(x + 22, 320, x + 9, 408); g.lineTo(x - 9, 408); g.quadraticCurveTo(x - 22, 320, x - 9, 240); g.quadraticCurveTo(x - 22, 160, x - 9, 72); g.closePath(); fs(g, WAL, 5);
+        g.fillStyle = WALL2; g.fillRect(x - 6, 100, 5, 110); g.fillRect(x - 6, 270, 5, 110);
+        for (const y of [96, 240, 384]) { ell(g, x, y, 15, 8); fs(g, WALL2, 4); }
+      }
       rr(g, 20, 30, 260, 44, 14); fs(g, WALD, 6); rr(g, 20, 408, 260, 44, 14); fs(g, WALD, 6);
-      for (const y of [52, 430]) { g.beginPath(); g.moveTo(40, y); g.lineTo(260, y); g.strokeStyle = GOLD; g.lineWidth = 5; g.stroke(); }
+      g.fillStyle = WAL; g.fillRect(30, 38, 240, 10); g.fillRect(30, 416, 240, 10);
+      for (const y of [60, 438]) { g.beginPath(); g.moveTo(40, y); g.lineTo(260, y); g.strokeStyle = GOLD; g.lineWidth = 5; g.stroke(); }
+      if (sand) { bulbPath(g); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); }
     }, 1.1);
   }
-  function hourGlassOver() { return bake(HG.w, HG.h, (g) => { bulbPath(g); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); g.beginPath(); g.moveTo(92, 90); g.quadraticCurveTo(84, 160, 116, 210); g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 8; g.stroke(); }, 1.1); }
-  // a reading magnifier on its stand (400 x 560, for 1300 world): a brass rim, the glass, a little gimbal and a foot
+  function hourGlassOver() { return bake(HG.w, HG.h, (g) => { bulbPath(g); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); g.beginPath(); g.moveTo(92, 90); g.quadraticCurveTo(84, 160, 116, 210); g.strokeStyle = "#f2f8f6"; g.lineWidth = 8; g.stroke(); }, 1.1); }
+  // a reading glass resting on an open book (400 x 560, for 1300 world): the book open on the floor (a burgundy cover,
+  // printed pages), the glass propped tilted on it, a fat turned wooden handle with a brass ferrule, a brass rim, and one
+  // big letter of the page showing through the lens (a flat lighter crescent on the glass, no gloss)
   function magnifier() {
     return bake(400, 560, (g) => {
-      shadow(g, 200, 552, 150, 8);
-      ell(g, 200, 536, 130, 22); fs(g, WALD, 6); rr(g, 186, 330, 28, 210, 10); fs(g, GOLD, 5);
-      g.beginPath(); g.moveTo(80, 220); g.quadraticCurveTo(80, 340, 200, 350); g.quadraticCurveTo(320, 340, 320, 220); g.strokeStyle = O; g.lineWidth = 20; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 11; g.stroke();
-      circ(g, 200, 200, 140); g.fillStyle = "rgba(200,230,245,.55)"; g.fill();
-      g.beginPath(); g.ellipse(150, 150, 34, 70, 0.7, 0, Math.PI * 2); g.fillStyle = "rgba(255,255,255,.55)"; g.fill();
-      circ(g, 200, 200, 140); g.strokeStyle = O; g.lineWidth = 28; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 17; g.stroke();
-      for (const x of [76, 324]) { circ(g, x, 220, 16); fs(g, GOLDL, 4); }
+      shadow(g, 200, 552, 175, 8);
+      // the open book: its cover, the two page blocks, the gutter, lines of print
+      g.beginPath(); g.moveTo(14, 520); g.quadraticCurveTo(200, 500, 386, 520); g.lineTo(386, 546); g.quadraticCurveTo(200, 528, 14, 546); g.closePath(); fs(g, BURG, 6);
+      for (const d of [-1, 1]) {
+        const X = (x) => 200 + d * x;
+        g.beginPath(); g.moveTo(X(0), 520); g.quadraticCurveTo(X(80), 476, X(178), 494); g.lineTo(X(180), 526); g.quadraticCurveTo(X(90), 506, X(0), 534); g.closePath(); fs(g, d < 0 ? PAGE : PAGED, 5);
+        g.strokeStyle = "#cdb48a"; g.lineWidth = 5; for (const q of [0.3, 0.55, 0.8]) { g.beginPath(); g.moveTo(X(30), 512 - q * 14); g.quadraticCurveTo(X(90), 490 - q * 4, X(160), 500 - q * 2); g.stroke(); }
+      }
+      g.beginPath(); g.moveTo(200, 520); g.lineTo(200, 534); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      // the handle: up to the right, the glass leaning on its rim on the page
+      g.save(); g.translate(252, 262); g.rotate(-0.72);
+      rr(g, 30, -26, 100, 52, 26); fs(g, WAL, 7); g.fillStyle = WALL2; g.fillRect(44, -18, 76, 10); g.fillStyle = WALD; g.fillRect(44, 10, 78, 8);
+      for (const x of [74, 102]) { g.beginPath(); g.moveTo(x, -25); g.lineTo(x, 25); g.strokeStyle = WALK; g.lineWidth = 6; g.stroke(); }
+      circ(g, 136, 0, 13); fs(g, GOLD, 5);
+      rr(g, 2, -22, 36, 44, 8); fs(g, GOLD, 6); g.fillStyle = GOLDL; g.fillRect(8, -16, 24, 7);
+      g.restore();
+      // the lens: the glass, the page showing through it (lines and one big letter), a flat lighter crescent
+      const cx = 160, cy = 348, r = 130;
+      circ(g, cx, cy, r); g.fillStyle = "#e6eee6"; g.fill();
+      g.save(); circ(g, cx, cy, r); g.clip();
+      g.strokeStyle = "#c2c7b4"; g.lineWidth = 12; for (const y of [262, 440]) { g.beginPath(); g.moveTo(cx - r, y); g.lineTo(cx + r, y); g.stroke(); }
+      words(g, "A", cx + 6, cy + 10, 190, 180, BURG, 700);
+      g.beginPath(); g.arc(cx, cy, r - 14, Math.PI * 0.95, Math.PI * 1.55); g.arc(cx + 26, cy + 26, r - 4, Math.PI * 1.5, Math.PI * 1.0, true); g.closePath(); g.fillStyle = "#f6f8f0"; g.fill();
+      g.fillStyle = "rgba(90,120,130,.16)"; g.beginPath(); g.arc(cx, cy, r, -0.3, Math.PI * 0.75); g.arc(cx - 22, cy - 22, r, Math.PI * 0.75, -0.3, true); g.fill();
+      g.restore();
+      circ(g, cx, cy, r); g.strokeStyle = O; g.lineWidth = 34; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 22; g.stroke();
+      g.beginPath(); g.arc(cx, cy, r, Math.PI * 0.9, Math.PI * 1.6); g.strokeStyle = GOLDL; g.lineWidth = 7; g.stroke();
+      g.beginPath(); g.arc(cx, cy, r, Math.PI * 1.9, Math.PI * 2.6); g.strokeStyle = GOLDD; g.lineWidth = 7; g.stroke();
     }, 1.0);
   }
 
@@ -779,16 +998,23 @@ window.LIBRARY = (() => {
       cut(() => { g.beginPath(); g.moveTo(176, 590); g.quadraticCurveTo(184, 470, 180, 400); g.quadraticCurveTo(140, 360, 104, 330); g.lineTo(120, 316); g.quadraticCurveTo(160, 340, 190, 368);
         g.lineTo(196, 300); g.lineTo(212, 300); g.lineTo(214, 360); g.quadraticCurveTo(250, 330, 286, 312); g.lineTo(296, 328); g.quadraticCurveTo(256, 360, 222, 404); g.quadraticCurveTo(218, 480, 226, 590); g.closePath(); }, PAP.brn, 5);
       g.strokeStyle = "rgba(90,50,30,.35)"; g.lineWidth = 3; for (const y of [440, 480, 520, 560]) { g.beginPath(); g.moveTo(186, y); g.quadraticCurveTo(200, y - 8, 214, y); g.stroke(); }   // bark rings
+      // a crown cut with pointed leaf-tips (the apple tree), and its card's score lines (paper folds)
+      const crownPt = (cx, cy, rx, ry, n) => () => { g.beginPath(); for (let k = 0; k < n; k++) { const a0 = k / n * Math.PI * 2, a1 = (k + 1) / n * Math.PI * 2, am = (a0 + a1) / 2; const P = (a, f) => [cx + Math.cos(a) * rx * f, cy + Math.sin(a) * ry * f];
+        const p0 = P(a0, 1), c1 = P(a0 + (am - a0) * 0.3, 1.1), pm = P(am, 1.16), c2 = P(a1 - (a1 - am) * 0.3, 1.1), p1 = P(a1, 1); if (!k) g.moveTo(p0[0], p0[1]); g.quadraticCurveTo(c1[0], c1[1], pm[0], pm[1]); g.quadraticCurveTo(c2[0], c2[1], p1[0], p1[1]); } g.closePath(); };
+      const score = (cx, cy, rx, ry) => { g.save(); g.setLineDash([10, 9]); g.strokeStyle = "rgba(40,80,40,.4)"; g.lineWidth = 4; g.beginPath(); g.ellipse(cx, cy + ry * 0.2, rx * 0.72, ry * 0.62, 0, Math.PI * 0.15, Math.PI * 0.85); g.stroke(); g.restore(); };
       const crown = (cx, cy, rx, ry, n) => () => { g.beginPath(); for (let k = 0; k < n; k++) { const a0 = k / n * Math.PI * 2, a1 = (k + 1) / n * Math.PI * 2, am = (a0 + a1) / 2; const P = (a, f) => [cx + Math.cos(a) * rx * f, cy + Math.sin(a) * ry * f]; const p0 = P(a0, 1), pm = P(am, 1.22), p1 = P(a1, 1); if (!k) g.moveTo(p0[0], p0[1]); g.quadraticCurveTo(pm[0], pm[1], p1[0], p1[1]); } g.closePath(); };
       if (v === 1) {   // the pine: three tiers, the widest at the bottom, each tier's jagged hem
         for (let k = 0; k < 3; k++) { const y = 470 - k * 120, w = 175 - k * 42; cut(() => { g.beginPath(); g.moveTo(200 - w, y); g.lineTo(200, y - 200); g.lineTo(200 + w, y); for (let j = 6; j >= 0; j--) g.lineTo(200 - w + (2 * w) * j / 6 + (j % 2 ? 0 : 0), y + (j % 2 ? 22 : 0)); g.closePath(); }, [PAP.grnd, PAP.grn, "#94d87a"][k], 6); }
         circ(g, 200, 72, 16); fs(g, PAP.yel, 4);
       } else {
         const c1 = v ? PAP.pink : PAP.grn, c2 = v ? PAP.rose : PAP.grnd, c3 = v ? "#ffc4d0" : "#a6dc8e";
-        cut(crown(200, 250, 170, 140, 11), c2, 6);   // the back layer
-        cut(crown(200, 200, 135, 110, 9), c1, 6);    // the middle
-        cut(crown(196, 150, 86, 70, 7), c3, 5);      // the top tuft
-        if (v === 0) for (const [x, y] of [[120, 270], [270, 250], [210, 300], [160, 190], [250, 170], [320, 300]]) { circ(g, x, y, 17); fs(g, PAP.red, 4); g.beginPath(); g.moveTo(x, y - 17); g.lineTo(x + 6, y - 28); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); circ(g, x - 5, y - 5, 5); g.fillStyle = "rgba(255,255,255,.7)"; g.fill(); }
+        const lay = v ? crown : crownPt;
+        cut(lay(200, 250, v ? 170 : 150, 140, 11), c2, 6);   // the back layer
+        if (!v) score(200, 250, 150, 140);
+        cut(lay(200, 200, 135, 110, 9), c1, 6);    // the middle
+        if (!v) score(200, 200, 135, 110);
+        cut(lay(196, 150, 86, 70, 7), c3, 5);      // the top tuft
+        if (v === 0) for (const [x, y] of [[120, 280], [276, 262], [210, 310], [156, 196], [252, 176], [322, 316]]) cherryAt(g, x, y, 13);
         else for (const [x, y, r] of [[120, 260, 20], [272, 236, 20], [204, 300, 18], [164, 176, 17], [246, 150, 16], [318, 300, 16], [90, 330, 14], [200, 220, 15]]) {   // five-petal blossoms
           for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2 - Math.PI / 2; circ(g, x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62, r * 0.5); fs(g, CREAM, 3); }
           circ(g, x, y, r * 0.3); fs(g, PAP.yel, 2.5);
@@ -900,7 +1126,7 @@ window.LIBRARY = (() => {
   // 2700 world; DG.nose / DG.throat are where the live smoke and glow go.
   const DG = { w: 900, h: 840, nose: [150, 250], throat: [360, 430] };
   const DRG = { body: "#3f8a64", dark: "#2f6a4e", deep: "#24543e", light: "#5fae7c", belly: "#f2c14e", bellyD: "#d9a03a", horn: "#f3e6c4", hornD: "#d8c49a",
-    wing: "#9a3f56", wingD: "#7a2e44", wingL: "#c25a6e", bone: "#5a2a34", claw: "#fff4df" };
+    wing: "#9a3f56", wingD: "#7a2e44", wingL: "#c25a6e", bone: "#5a2a34", claw: "#e8d6b0" };
   function realDragon(f) {
     return bake(DG.w, DG.h, (g) => {
       const C = DRG, L = f ? 70 : 0, lw = 7;
@@ -927,7 +1153,7 @@ window.LIBRARY = (() => {
           g.beginPath(); g.moveTo(a0, a1); g.lineTo(b0, b1); g.strokeStyle = O; g.lineWidth = w + 8; g.stroke(); g.strokeStyle = C.bone; g.lineWidth = w; g.stroke();
         }
         circ(g, wx, wy, 18); fs(g, C.bone, 6);
-        g.beginPath(); g.moveTo(wx - 10, wy - 8); g.quadraticCurveTo(wx - 6, wy - 46, wx + 14, wy - 56); g.quadraticCurveTo(wx + 6, wy - 30, wx + 12, wy - 8); g.closePath(); fs(g, C.claw, 5);   // the thumb claw
+        ell(g, wx + 2, wy - 26, 13, 17); fs(g, C.claw, 5);   // the thumb: a round knuckle nub (no claw)
       };
       // the far wing (behind everything, up to the right)
       wing(560, 400, 690, 190 + L, [[860, 40 + L * 1.3], [886, 200 + L * 1.1], [858, 340 + L * 0.7], [770, 440 + L * 0.3]], 640, 470, C.wingD, C.wing);
@@ -950,7 +1176,7 @@ window.LIBRARY = (() => {
       g.save(); thigh(); g.clip(); g.beginPath(); g.arc(600, 600, 90, Math.PI * 1.05, Math.PI * 1.7); g.strokeStyle = C.light; g.lineWidth = 14; g.stroke(); g.restore();
       thigh(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
       shape([[560, 760], [540, 800], [700, 806], [712, 770], [660, 748]], C.dark, 6);
-      for (const x of [560, 610, 660]) shape([[x, 800], [x - 26, 818], [x + 6, 812]], C.claw, 4);
+      for (const x of [556, 606, 656]) { ell(g, x - 6, 810, 21, 15); fs(g, C.dark, 5); ell(g, x - 10, 805, 9, 5); g.fillStyle = C.body; g.fill(); }   // round toes (soft pads, no claws)
       // the gold chest plates, a row of curved scutes down the front
       const chest = () => { g.beginPath(); g.moveTo(378, 420); g.quadraticCurveTo(318, 560, 372, 700); g.quadraticCurveTo(404, 770, 470, 782); g.quadraticCurveTo(430, 640, 450, 450); g.closePath(); };
       chest(); g.fillStyle = C.belly; g.fill();
@@ -966,7 +1192,7 @@ window.LIBRARY = (() => {
         g.beginPath(); g.moveTo(410 + dx, 784); g.lineTo(552 + dx, 784); g.strokeStyle = "rgba(0,0,0,.14)"; g.lineWidth = 10; g.stroke(); g.restore();
         leg(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
         g.beginPath(); g.moveTo(436 + dx, 690); g.quadraticCurveTo(470 + dx, 700, 500 + dx, 690); g.strokeStyle = "rgba(0,0,0,.25)"; g.lineWidth = 4; g.stroke();   // the elbow crease
-        for (const k of [418, 462, 506]) shape([[k + dx, 804], [k + dx - 24, 826], [k + dx + 14, 818]], C.claw, 4);
+        for (const k of [416, 460, 504]) { ell(g, k + dx - 4, 814, 20, 14); fs(g, col, 5); ell(g, k + dx - 8, 809, 8, 4.5); g.fillStyle = dx < 0 ? C.body : C.light; g.fill(); }   // round toes (soft pads, no claws)
       }
       // the near wing: up and back behind the neck
       wing(480, 400, 430, 130 + L, [[270, 14 + L * 1.3], [150, 100 + L * 1.1], [96, 210 + L * 0.8], [150, 330 + L * 0.4]], 400, 440, C.wing, C.wingL);
@@ -996,13 +1222,13 @@ window.LIBRARY = (() => {
       g.beginPath(); g.moveTo(150, 230); g.quadraticCurveTo(220, 206, 300, 206); g.strokeStyle = C.light; g.lineWidth = 9; g.stroke();
       g.restore();
       head(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
-      g.beginPath(); g.moveTo(132, 276); g.quadraticCurveTo(200, 292, 262, 288); g.strokeStyle = O; g.lineWidth = 5; g.stroke();   // the mouth line
-      g.beginPath(); g.moveTo(176, 284); g.lineTo(184, 304); g.lineTo(194, 286); g.closePath(); fs(g, C.claw, 3.5);   // a fang
-      g.beginPath(); g.moveTo(226, 289); g.lineTo(232, 304); g.lineTo(240, 289); g.closePath(); fs(g, C.claw, 3.5);
+      g.lineCap = "round";   // the mouth: closed, a calm smile line that turns up at the corner (no teeth)
+      g.beginPath(); g.moveTo(134, 278); g.quadraticCurveTo(200, 296, 256, 288); g.quadraticCurveTo(270, 285, 276, 274); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      g.beginPath(); g.moveTo(268, 290); g.quadraticCurveTo(278, 286, 282, 278); g.strokeStyle = C.dark; g.lineWidth = 4; g.stroke();   // the cheek crease
       ell(g, 150, 250, 10, 7); g.fillStyle = C.deep; g.fill();   // the nostril
       // the eye: almond, a gold iris, a slit pupil, under a heavy frowning brow ridge
       g.beginPath(); g.moveTo(222, 238); g.quadraticCurveTo(250, 220, 282, 232); g.quadraticCurveTo(254, 252, 222, 238); g.closePath(); fs(g, "#ffd86a", 4.5);
-      ell(g, 254, 236, 4.5, 10); g.fillStyle = O; g.fill(); circ(g, 262, 231, 3); g.fillStyle = "#ffffff"; g.fill();
+      ell(g, 254, 236, 4.5, 10); g.fillStyle = O; g.fill(); circ(g, 262, 231, 3); g.fillStyle = CREAM; g.fill();
       shape([[206, 232], [240, 206], [298, 214], [292, 226], [246, 222]], C.deep, 5);
       for (const [x, y] of [[176, 226], [196, 218]]) { g.beginPath(); g.moveTo(x - 9, y + 4); g.lineTo(x, y - 14); g.lineTo(x + 9, y + 2); g.closePath(); fs(g, C.belly, 3.5); }   // nose horns
       for (const [x, y] of [[214, 310], [250, 314], [286, 312]]) { g.beginPath(); g.moveTo(x - 9, y - 4); g.lineTo(x - 2, y + 22); g.lineTo(x + 9, y - 2); g.closePath(); fs(g, C.dark, 3.5); }   // chin spikes
@@ -1012,28 +1238,72 @@ window.LIBRARY = (() => {
   }
   // a pop-up cottage (600 x 560, for 2000 world): a paper cottage, a round window, a door, a chimney (smoke live)
   const PH = { w: 600, h: 560, chim: [430, 120] };
-  function popHouse() {
+  function popHouse() {   // the cottage: a scalloped paper-shingle roof, a chimney with a paper wisp, an attic window,
+    // two windows with flower boxes, a door with its knob and a step, the folded tab glued to the page (its smoke live)
     return bake(PH.w, PH.h, (g) => {
-      tab(g, 300, 552, 360, 5);
+      tab(g, 300, 552, 400, 5);
+      g.beginPath(); g.moveTo(110, 548); g.lineTo(490, 548); g.strokeStyle = "rgba(122,78,50,.22)"; g.lineWidth = 8; g.stroke();
       paper(g, () => { rr(g, PH.chim[0] - 30, PH.chim[1], 60, 140, 6); }, PAP.rose, 5);
+      paper(g, () => { rr(g, PH.chim[0] - 38, PH.chim[1] - 10, 76, 24, 6); }, "#c95a6a", 5);
+      paper(g, () => { g.beginPath(); g.moveTo(PH.chim[0] + 6, PH.chim[1] - 14); g.bezierCurveTo(PH.chim[0] - 30, PH.chim[1] - 40, PH.chim[0] + 40, PH.chim[1] - 64, PH.chim[0] + 10, PH.chim[1] - 96); g.bezierCurveTo(PH.chim[0] + 60, PH.chim[1] - 70, PH.chim[0] + 10, PH.chim[1] - 40, PH.chim[0] + 26, PH.chim[1] - 14); g.closePath(); }, PAP.cream, 4);
       paper(g, () => { rr(g, 120, 280, 360, 268, 8); }, PAP.cream, 6);
+      g.fillStyle = "#f1e2c4"; g.fillRect(400, 286, 76, 258);
       paper(g, () => { g.beginPath(); g.moveTo(80, 300); g.lineTo(300, 120); g.lineTo(520, 300); g.closePath(); }, PAP.red, 7);
-      g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = 4; for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(300 - k * 55, 120 + k * 45); g.lineTo(300 + k * 55, 120 + k * 45); g.stroke(); }
-      paper(g, () => { g.beginPath(); g.moveTo(260, 548); g.lineTo(260, 430); g.arc(300, 430, 40, Math.PI, 0); g.lineTo(340, 548); g.closePath(); }, PAP.blue, 5);
-      for (const x of [180, 420]) { circ(g, x, 380, 38); fs(g, PAP.yel, 5); g.beginPath(); g.moveTo(x - 38, 380); g.lineTo(x + 38, 380); g.moveTo(x, 342); g.lineTo(x, 418); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); }
-      circ(g, 300, 230, 26); fs(g, PAP.yel, 4);
+      // the shingles: rows of paper scallops
+      g.save(); g.beginPath(); g.moveTo(80, 300); g.lineTo(300, 120); g.lineTo(520, 300); g.closePath(); g.clip();
+      g.strokeStyle = "#c2443a"; g.lineWidth = 5;
+      for (let r = 0; r < 4; r++) { const y = 176 + r * 34; g.beginPath(); for (let x = 70 + (r % 2) * 20; x < 540; x += 40) { g.moveTo(x, y); g.arc(x + 20, y, 20, Math.PI, 0, true); } g.stroke(); }
+      g.restore();
+      paper(g, () => { g.beginPath(); g.moveTo(80, 300); g.lineTo(300, 120); g.lineTo(520, 300); g.closePath(); }, "rgba(0,0,0,0)", 7);
+      circ(g, 300, 236, 26); fs(g, PAP.yel, 5); g.beginPath(); g.moveTo(274, 236); g.lineTo(326, 236); g.moveTo(300, 210); g.lineTo(300, 262); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+      // the door, its knob and the step
+      paper(g, () => { g.beginPath(); g.moveTo(262, 530); g.lineTo(262, 430); g.arc(300, 430, 38, Math.PI, 0); g.lineTo(338, 530); g.closePath(); }, PAP.blue, 5);
+      g.strokeStyle = "#47629e"; g.lineWidth = 4; g.beginPath(); g.moveTo(300, 396); g.lineTo(300, 528); g.stroke();
+      circ(g, 322, 480, 7); fs(g, GOLD, 3);
+      paper(g, () => { rr(g, 246, 528, 108, 20, 5); }, PAP.stone, 5);
+      // the windows and their flower boxes
+      for (const x of [184, 416]) {
+        paper(g, () => { rr(g, x - 42, 340, 84, 76, 10); }, PAP.yel, 5);
+        g.beginPath(); g.moveTo(x - 42, 378); g.lineTo(x + 42, 378); g.moveTo(x, 340); g.lineTo(x, 416); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+        for (let k = 0; k < 5; k++) { const fx = x - 36 + k * 18, fy = 418 + (k % 2) * 4; leafAt(g, fx, fy + 6, 16, -2.2 + k * 0.3, PAP.grn, PAP.grnd); }
+        for (let k = 0; k < 4; k++) { const fx = x - 30 + k * 20, fy = 414 - (k % 2) * 6; circ(g, fx, fy, 8); fs(g, [PAP.pink, PAP.yel, PAP.lilac, PAP.pink][k], 3); circ(g, fx, fy, 2.6); g.fillStyle = GOLDD; g.fill(); }
+        paper(g, () => { rr(g, x - 48, 420, 96, 24, 5); }, PAP.brn, 5);
+      }
     }, 1.25);
   }
-  // a page fluttering up off the book's edge (360 x 480, for 1500 world): three frames of the curl
+  // a page fluttering up off the book's edge (360 x 480, for 1100 world): three frames of it rocking (the same page each
+  // time, leaning one way then the other). A torn, stitched binding edge at its foot, a drop cap, lines of print, a tiny
+  // ink moon and star, its page number; its top corner curled over (the back of the page showing) and the fold in shade
   function flutter(f) {
     return bake(360, 480, (g) => {
-      const tip = [[180, 40], [124, 70], [250, 60]][f], bend = [[200, 220], [120, 240], [250, 230]][f];
-      const page = () => { g.beginPath(); g.moveTo(40, 470); g.quadraticCurveTo(bend[0] - 120, bend[1], tip[0] - 110, tip[1]); g.lineTo(tip[0] + 90, tip[1] + 20); g.quadraticCurveTo(bend[0] + 120, bend[1] + 20, 320, 470); g.closePath(); };
+      const kx = [0, -0.11, 0.1][f], lw = 6;
+      g.save(); g.translate(0, 470); g.transform(1, 0, kx, 1, 0, 0); g.translate(0, -470);
+      const page = () => { g.beginPath(); g.moveTo(74, 466); g.quadraticCurveTo(62, 300, 78, 82); g.quadraticCurveTo(80, 64, 98, 64); g.lineTo(214, 60); g.quadraticCurveTo(252, 96, 290, 132); g.quadraticCurveTo(300, 300, 288, 466); g.closePath(); };
       page(); g.fillStyle = PAGE; g.fill();
-      g.save(); page(); g.clip(); g.strokeStyle = "rgba(122,78,50,.3)"; g.lineWidth = 6;
-      for (let y = 110; y < 450; y += 34) { const x0 = 60 + (470 - y) * 0.05; for (let x = x0 + (y % 3) * 10; x < 300; x += 50 + (y * x) % 30) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 34, y); g.stroke(); } }
-      g.fillStyle = "rgba(200,160,110,.25)"; g.fillRect(0, 0, 60, 480);
-      g.restore(); page(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      g.save(); page(); g.clip();
+      // the bend: the right side of the page turned a little from the light
+      g.fillStyle = PAGED; g.beginPath(); g.moveTo(246, 60); g.quadraticCurveTo(232, 280, 250, 480); g.lineTo(320, 480); g.lineTo(320, 60); g.closePath(); g.fill();
+      // the drop cap and the lines of print
+      rr(g, 98, 96, 64, 64, 10); fs(g, BURG, 4); words(g, "O", 130, 129, 48, 48, GOLDL, 700);
+      g.strokeStyle = "#cdb48a"; g.lineWidth = 7;
+      for (const [y, x0, x1] of [[106, 176, 222], [126, 176, 240], [148, 176, 232], [176, 98, 262], [198, 98, 250], [220, 98, 266], [242, 98, 210],
+        [330, 98, 262], [352, 98, 256], [374, 98, 240]]) { g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); }
+      // a tiny ink drawing: a crescent moon, a star and a little hill
+      g.beginPath(); g.moveTo(104, 312); g.quadraticCurveTo(160, 268, 216, 300); g.quadraticCurveTo(246, 290, 262, 312); g.closePath(); g.fillStyle = "#b9c8a6"; g.fill();
+      g.beginPath(); g.arc(150, 266, 17, 0, Math.PI * 2); g.moveTo(172, 261); g.arc(158, 261, 14, 0, Math.PI * 2, true); g.fillStyle = NAVY; g.fill("evenodd");
+      A.star(g, 214, 272, 11, 5); g.fillStyle = GOLDD; g.fill();
+      // the page number
+      words(g, "12", 182, 418, 40, 26, "#a8875c", 700);
+      g.restore();
+      page(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+      // the curled corner: the back of the page turned over, the shadow it casts
+      g.beginPath(); g.moveTo(214, 60); g.quadraticCurveTo(206, 112, 222, 136); g.quadraticCurveTo(258, 140, 290, 132); g.lineTo(214, 60); g.closePath(); g.fillStyle = "rgba(122,78,50,.18)"; g.fill();
+      g.beginPath(); g.moveTo(214, 60); g.quadraticCurveTo(214, 108, 228, 124); g.quadraticCurveTo(262, 128, 290, 132); g.quadraticCurveTo(250, 104, 214, 60); g.closePath(); fs(g, PAGEE, 5);
+      g.beginPath(); g.moveTo(222, 82); g.quadraticCurveTo(226, 108, 238, 116); g.strokeStyle = "#fbf1d8"; g.lineWidth = 4; g.stroke();
+      // the binding edge: a torn strip with its stitches
+      g.beginPath(); g.moveTo(70, 466); g.lineTo(70, 444); for (let k = 0; k <= 12; k++) g.lineTo(70 + k * 18.3, 444 + (k % 2 ? 6 : -2)); g.lineTo(292, 466); g.closePath(); fs(g, PAGEE, 5);
+      for (let x = 92; x < 280; x += 36) { g.beginPath(); g.moveTo(x, 452); g.lineTo(x + 14, 456); g.strokeStyle = BURGD; g.lineWidth = 5; g.stroke(); }
+      g.restore();
     }, 1.0);
   }
   // A PAGE ARCH (1700 x 1300, for 8000 world): two great pages curling up off the book either side and meeting over the
@@ -1048,21 +1318,47 @@ window.LIBRARY = (() => {
         page(); g.fillStyle = d < 0 ? PAGE : "#f8ebcd"; g.fill();
         g.save(); page(); g.clip();
         g.strokeStyle = "rgba(122,78,50,.28)"; g.lineWidth = 9;
-        for (let y = 150; y < PA.h; y += 46) for (let x = 40 + (y % 4) * 12; x < 900; x += 70 + (y * 7 + x) % 40) { g.beginPath(); g.moveTo(X(x), y); g.lineTo(X(x + 44), y - 8 * d * 0); g.stroke(); }
+        for (let y = 150; y < PA.h - 150; y += 52) for (let x = 40 + (y % 4) * 12; x < 900; x += 80 + (y * 7 + x) % 40) { if (y > 560 && y < 820) continue; g.beginPath(); g.moveTo(X(x), y); g.lineTo(X(x + 44), y); g.stroke(); }
         if (d < 0) { rr(g, 120, 380, 150, 150, 14); g.fillStyle = BURG; g.fill(); words(g, "O", 195, 456, 120, 120, GOLDL); }
+        // ink doodles in the margin band: a crescent moon, stars, a little tree on a hill, a curl of wave
+        const ink = "#5a6a9a";
+        g.beginPath(); g.arc(X(150), 680, 40, 0, Math.PI * 2); g.moveTo(X(150) + d * 18 + 34, 668); g.arc(X(150) + d * 18, 668, 34, 0, Math.PI * 2, true); g.fillStyle = ink; g.fill("evenodd");
+        for (const [x, y, r] of [[250, 620, 22], [300, 740, 15], [90, 780, 13]]) { A.star(g, X(x), y, r, r * 0.45); g.fillStyle = GOLDD; g.fill(); }
+        g.beginPath(); g.moveTo(X(40), 1010); g.quadraticCurveTo(X(140), 930, X(250), 1000); g.strokeStyle = ink; g.lineWidth = 10; g.stroke();
+        g.beginPath(); g.moveTo(X(150), 960); g.lineTo(X(150), 880); g.stroke(); g.beginPath(); g.moveTo(X(150), 840); g.lineTo(X(150) + 34, 900); g.lineTo(X(150) - 34, 900); g.closePath(); g.fillStyle = "#6e9a52"; g.fill();
+        g.beginPath(); for (let k = 0; k < 4; k++) { g.moveTo(X(60 + k * 70), 1080); g.quadraticCurveTo(X(95 + k * 70), 1050, X(130 + k * 70), 1080); } g.strokeStyle = ink; g.lineWidth = 9; g.stroke();
         g.fillStyle = "rgba(190,150,100,.22)"; g.fillRect(X(d < 0 ? 0 : 1700), 0, 1, 1);
         g.restore(); page(); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
         g.beginPath(); g.moveTo(X(90), PA.h - 4); g.bezierCurveTo(X(110), 640, X(330), 170 + th, X(820 + tw), 100 + th); g.strokeStyle = "rgba(190,150,100,.5)"; g.lineWidth = 7; g.stroke();
+        // the scroll's rolled foot: the paper rolled round a wooden rod, its spiral end, the rod's turned cap
+        const ry = PA.h - 78, x0 = Math.min(X(56), X(470)), x1 = Math.max(X(56), X(470));
+        rr(g, x0, ry, x1 - x0, 72, 36); fs(g, PAGED, 9); g.fillStyle = PAGE; g.fillRect(x0 + 30, ry + 10, x1 - x0 - 60, 16);
+        g.beginPath(); g.moveTo(x0 + 36, ry + 56); g.lineTo(x1 - 36, ry + 56); g.strokeStyle = PAGEE; g.lineWidth = 9; g.stroke();
+        const ex = X(70); ell(g, ex, ry + 36, 30, 36); fs(g, PAGE, 8); g.beginPath(); for (let k = 0; k < 26; k++) { const a = k * 0.5, q = 4 + k * 1.0; g.lineTo(ex + Math.cos(a) * q * 0.8, ry + 36 + Math.sin(a) * q); } g.strokeStyle = PAGEE; g.lineWidth = 7; g.stroke();
+        const kx = X(34); rr(g, kx - 20, ry + 10, 40, 52, 14); fs(g, WAL, 8); ell(g, kx, ry + 36, 12, 30); g.fillStyle = WALL2; g.fill();
       }
-      g.beginPath(); g.moveTo(850, 70 + th); g.quadraticCurveTo(870 + tw, 200, 840, 320); g.strokeStyle = O; g.lineWidth = 26; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 15; g.stroke();
+      // the wax seal where the pages meet, and its two ribbon tails
+      for (const d of [-1, 1]) { g.beginPath(); g.moveTo(850, 170 + th); g.lineTo(850 + d * 70, 330 + th); g.lineTo(850 + d * 40, 316 + th); g.lineTo(850 + d * 30, 350 + th); g.lineTo(850 + d * 4, 190 + th); g.closePath(); fs(g, NAVY, 8); }
+      g.beginPath(); for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, q = k % 2 ? 60 : 70; g.lineTo(850 + Math.cos(a) * q, 150 + th + Math.sin(a) * q); } g.closePath(); fs(g, BURG, 9);
+      circ(g, 850, 150 + th, 40); g.fillStyle = BURGD; g.fill(); A.star(g, 850, 150 + th, 28, 12); g.fillStyle = "#c96470"; g.fill();
     }, 0.5);
   }
-  // the satin ribbon bookmark hanging over the book's edge (300 x 600, for 1000 world), a gold tassel on its end
+  // a satin ribbon bookmark (300 x 600, for 1000 world) rising out of the giant book's gutter and curling in the air:
+  // a flat ribbon with a fold where it twists (its back in the darker tone), a forked V-cut end; the page edges at its foot
   function ribbon() {
     return bake(300, 600, (g) => {
-      g.beginPath(); g.moveTo(60, 10); g.quadraticCurveTo(220, 160, 150, 330); g.quadraticCurveTo(100, 450, 160, 520); g.lineTo(200, 500); g.quadraticCurveTo(150, 440, 196, 336); g.quadraticCurveTo(270, 150, 110, 10); g.closePath(); fs(g, BURG, 6);
-      g.beginPath(); g.moveTo(84, 20); g.quadraticCurveTo(220, 160, 170, 330); g.strokeStyle = "rgba(255,255,255,.3)"; g.lineWidth = 7; g.stroke();
-      circ(g, 180, 524, 22); fs(g, GOLD, 5); for (let k = -3; k <= 3; k++) { g.beginPath(); g.moveTo(180 + k * 6, 540); g.lineTo(180 + k * 9, 590); g.strokeStyle = GOLDD; g.lineWidth = 6; g.stroke(); }
+      const RB = BURG, RD = BURGD, RL = "#c96470";
+      // the lower run: up from the gutter, leaning right
+      g.beginPath(); g.moveTo(128, 566); g.bezierCurveTo(120, 480, 196, 420, 190, 330); g.lineTo(240, 322); g.bezierCurveTo(248, 430, 172, 480, 178, 566); g.closePath(); fs(g, RB, 6);
+      g.beginPath(); g.moveTo(150, 560); g.bezierCurveTo(146, 486, 214, 432, 214, 340); g.strokeStyle = RL; g.lineWidth = 8; g.stroke();
+      // the twist: the back of the ribbon showing
+      g.beginPath(); g.moveTo(190, 330); g.bezierCurveTo(184, 290, 120, 280, 92, 244); g.lineTo(140, 224); g.bezierCurveTo(170, 262, 236, 270, 240, 322); g.closePath(); fs(g, RD, 6);
+      // the upper run and its forked end
+      g.beginPath(); g.moveTo(92, 244); g.bezierCurveTo(70, 200, 96, 130, 128, 70); g.lineTo(146, 108); g.lineTo(176, 58); g.bezierCurveTo(152, 120, 124, 190, 140, 224); g.closePath(); fs(g, RB, 6);
+      g.beginPath(); g.moveTo(106, 230); g.bezierCurveTo(92, 190, 108, 140, 132, 92); g.strokeStyle = RL; g.lineWidth = 8; g.stroke();
+      // the gutter: the pages it comes out of, either side
+      for (const d of [-1, 1]) { g.beginPath(); g.moveTo(152, 600); g.quadraticCurveTo(152 + d * 60, 552, 152 + d * 138, 566); g.lineTo(152 + d * 138, 600); g.closePath(); fs(g, d < 0 ? PAGE : PAGED, 5);
+        g.strokeStyle = "#cdb48a"; g.lineWidth = 4; g.beginPath(); g.moveTo(152 + d * 40, 588); g.quadraticCurveTo(152 + d * 80, 572, 152 + d * 128, 580); g.stroke(); }
     }, 1.3);
   }
 
@@ -1080,19 +1376,22 @@ window.LIBRARY = (() => {
       rr(g, 0, 30, PN.w, 30, 8); fs(g, WALD, 6);
       // the window
       const win = () => { g.beginPath(); g.moveTo(PN.x0, PN.bot); g.lineTo(PN.x0, PN.top + 276); g.arc(300, PN.top + 276, 276, Math.PI, 0); g.lineTo(PN.x1, PN.bot); g.closePath(); };
-      win(); const gr = g.createLinearGradient(0, PN.top, 0, PN.bot); gr.addColorStop(0, "#141d3d"); gr.addColorStop(0.55, "#25336a"); gr.addColorStop(1, "#4a5c9c"); g.fillStyle = gr; g.fill();
+      win(); g.fillStyle = "#141d3d"; g.fill();
       g.save(); win(); g.clip();
+      g.fillStyle = "#1c2850"; g.fillRect(0, PN.top + 420, PN.w, PN.h); g.fillStyle = "#25336a"; g.fillRect(0, PN.top + 720, PN.w, PN.h); g.fillStyle = "#33447c"; g.fillRect(0, PN.top + 980, PN.w, PN.h);
       seed = 210 + v * 3;
-      for (let k = 0; k < 60; k++) { const x = PN.x0 + rnd() * 552, y = PN.top + rnd() * 1100; circ(g, x, y, 1.6 + rnd() * 2.2); g.fillStyle = rnd() < 0.3 ? "#ffe9a8" : "#ffffff"; g.fill(); if (k % 7 === 0) tw.push([x, y]); }
-      if (v === 1) {   // the moon: full and round, its seas, a soft halo
-        g.fillStyle = "rgba(255,240,190,.18)"; circ(g, 300, 720, 190); g.fill(); circ(g, 300, 720, 150); g.fill();
-        circ(g, 300, 720, 118); fs(g, "#fff1c4", 6);
-        for (const [x, y, r] of [[262, 690, 26], [330, 750, 20], [318, 672, 12], [280, 772, 14]]) { circ(g, x, y, r); g.fillStyle = "rgba(220,190,120,.5)"; g.fill(); }
+      for (let k = 0; k < 60; k++) { const x = PN.x0 + rnd() * 552, y = PN.top + rnd() * 1100; circ(g, x, y, 1.6 + rnd() * 2.2); g.fillStyle = rnd() < 0.3 ? "#ffe9a8" : "#fffaf3"; g.fill(); if (k % 7 === 0) tw.push([x, y]); }
+      if (v === 1) {   // the moon: full and round, flat, its far side a shade deeper, craters with lit rims, pale rings round it
+        for (const [r, c] of [[178, "#2b3a70"], [150, "#34477e"]]) { circ(g, 300, 720, r); g.strokeStyle = c; g.lineWidth = 14; g.stroke(); }
+        circ(g, 300, 720, 118); g.fillStyle = "#fff1c4"; g.fill();
+        g.beginPath(); g.arc(300, 720, 118, -1.1, 2.0); g.arc(276, 698, 112, 2.0, -1.1, true); g.fillStyle = "#f0dca0"; g.fill();
+        for (const [x, y, r] of [[262, 690, 24], [334, 752, 19], [320, 668, 12], [276, 770, 14], [352, 708, 9]]) { circ(g, x, y, r); g.fillStyle = "#e4cc8a"; g.fill(); g.beginPath(); g.arc(x, y, r, 0.2, 1.9); g.strokeStyle = "#fff6d8"; g.lineWidth = 4; g.stroke(); }
+        circ(g, 300, 720, 118); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
       }
       if (v === 2) {   // far rooftops and a shooting star
         g.beginPath(); g.moveTo(PN.x0, PN.bot); for (const [x, y] of [[80, 960], [140, 960], [140, 900], [200, 900], [200, 940], [260, 940], [290, 880], [320, 940], [380, 940], [380, 900], [440, 900], [440, 970], [520, 970]]) g.lineTo(x, y); g.lineTo(PN.x1, PN.bot); g.closePath(); g.fillStyle = "#1c2750"; g.fill();
         for (const [x, y] of [[160, 920], [410, 920], [220, 958]]) { rr(g, x, y, 16, 18, 3); g.fillStyle = AMBER; g.fill(); }
-        g.beginPath(); g.moveTo(400, 260); g.lineTo(220, 360); g.strokeStyle = "rgba(255,240,200,.7)"; g.lineWidth = 7; g.stroke(); A.star(g, 400, 260, 20, 8); g.fillStyle = "#fff6c9"; g.fill();
+        g.beginPath(); g.moveTo(400, 260); g.lineTo(220, 360); g.strokeStyle = "#c9c2a8"; g.lineWidth = 7; g.stroke(); A.star(g, 400, 260, 20, 8); g.fillStyle = "#fff6c9"; g.fill();
       }
       // the leading: a gold lattice of panes
       g.strokeStyle = "rgba(201,143,46,.95)"; g.lineWidth = 7;
@@ -1121,15 +1420,58 @@ window.LIBRARY = (() => {
       for (let x = 378; x <= 422; x += 11) { g.beginPath(); g.moveTo(x, 860); g.lineTo(x, 900); g.strokeStyle = GOLDD; g.lineWidth = 4; g.stroke(); }
     }, 0.8);
   }
-  // potted plants for the sill (400 x 600, for 1400 world): v 0 a fern in a terracotta pot, v 1 a little lemon tree
+  // potted plants for the sill (400 x 600, for 1400 world): v 0 a trailing vine, v 1 a little orange tree (props.js
+  // orange: a dimpled peel, a stem star and a leaf), its crown built of pointed leaves on lobed clumps; both in a
+  // terracotta pot (props.js fern-pot) with a rolled rim, a painted band of cream flowers, on a saucer
+  function leafAt(g, x, y, l, a, c, cd) {   // one pointed leaf with its midrib
+    g.save(); g.translate(x, y); g.rotate(a);
+    g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(l * 0.45, -l * 0.34, l, 0); g.quadraticCurveTo(l * 0.45, l * 0.34, 0, 0); g.closePath(); fs(g, c, Math.max(2, l * 0.07));
+    g.beginPath(); g.moveTo(l * 0.1, 0); g.lineTo(l * 0.8, 0); g.strokeStyle = cd; g.lineWidth = Math.max(1.5, l * 0.05); g.stroke(); g.restore();
+  }
+  function orangeAt(g, x, y, r) {
+    circ(g, x, y, r); g.fillStyle = "#e0893a"; g.fill();
+    g.beginPath(); g.arc(x, y, r, -0.7, 2.4); g.arc(x - r * 0.28, y - r * 0.24, r * 0.92, 2.4, -0.7, true); g.fillStyle = "#c26f2b"; g.fill();
+    g.beginPath(); g.ellipse(x - r * 0.38, y - r * 0.3, r * 0.34, r * 0.22, -0.7, 0, Math.PI * 2); g.fillStyle = "#eeab5e"; g.fill();
+    for (const [dx, dy] of [[-0.3, 0.3], [0.2, 0.1], [0.4, 0.45], [-0.05, 0.55]]) { circ(g, x + dx * r, y + dy * r, r * 0.06); g.fillStyle = "#b8662a"; g.fill(); }
+    circ(g, x, y, r); g.strokeStyle = O; g.lineWidth = Math.max(2, r * 0.13); g.stroke();
+    A.star(g, x + r * 0.1, y - r * 0.86, r * 0.22, r * 0.1); g.fillStyle = "#5d8a50"; g.fill();
+    leafAt(g, x + r * 0.12, y - r * 0.9, r * 0.9, -0.5, "#6e9a52", "#4f7a45");
+  }
+  function cherryAt(g, x, y, r) {   // a pair of cherries on stems joined at the top, with a leaf (props.js cherry)
+    const lw = Math.max(2, r * 0.16);
+    g.beginPath(); g.moveTo(x - r * 0.95, y - r * 0.3); g.quadraticCurveTo(x - r * 0.7, y - r * 1.6, x + r * 0.1, y - r * 2.2); g.moveTo(x + r * 0.95, y - r * 0.2); g.quadraticCurveTo(x + r * 0.6, y - r * 1.4, x + r * 0.1, y - r * 2.2); g.strokeStyle = O; g.lineWidth = lw * 2.4; g.stroke(); g.strokeStyle = "#7a8a3a"; g.lineWidth = lw; g.stroke();
+    leafAt(g, x + r * 0.1, y - r * 2.2, r * 1.5, -0.4, "#6e9a52", "#4f7a45");
+    for (const d of [-1, 1]) { const cx = x + d * r * 0.95, cy = y + (d > 0 ? r * 0.1 : 0);
+      circ(g, cx, cy, r); g.fillStyle = "#c8313c"; g.fill(); g.beginPath(); g.arc(cx, cy, r, -0.6, 2.4); g.arc(cx - r * 0.25, cy - r * 0.2, r * 0.9, 2.4, -0.6, true); g.fillStyle = "#9e2230"; g.fill();
+      g.beginPath(); g.ellipse(cx - r * 0.38, cy - r * 0.36, r * 0.26, r * 0.15, -0.7, 0, Math.PI * 2); g.fillStyle = "#e06470"; g.fill(); circ(g, cx, cy, r); g.strokeStyle = O; g.lineWidth = lw; g.stroke(); }
+  }
+  function sillPot(g) {
+    ell(g, 200, 588, 128, 12); fs(g, "#a95f3c", 6); ell(g, 200, 582, 116, 9); g.fillStyle = "#c9774f"; g.fill();
+    const pot = () => { g.beginPath(); g.moveTo(118, 430); g.lineTo(282, 430); g.lineTo(262, 578); g.quadraticCurveTo(200, 586, 138, 578); g.closePath(); };
+    pot(); g.fillStyle = "#c9774f"; g.fill();
+    g.save(); pot(); g.clip(); g.fillStyle = "#a95f3c"; g.beginPath(); g.moveTo(236, 430); g.lineTo(290, 430); g.lineTo(270, 590); g.lineTo(222, 590); g.closePath(); g.fill();
+    g.fillStyle = "#dd9670"; g.fillRect(134, 440, 16, 130);
+    for (let k = 0; k < 5; k++) { const x = 146 + k * 27, y = 504; for (let q = 0; q < 5; q++) { const a = q / 5 * Math.PI * 2 - Math.PI / 2; circ(g, x + Math.cos(a) * 6, y + Math.sin(a) * 6, 4.6); g.fillStyle = "#f4e6cf"; g.fill(); } circ(g, x, y, 3.4); g.fillStyle = "#e8a33a"; g.fill(); }
+    g.restore(); pot(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+    rr(g, 104, 402, 192, 40, 12); fs(g, "#c9774f", 6); g.fillStyle = "#dd9670"; g.fillRect(114, 408, 172, 9); g.fillStyle = "#a95f3c"; g.fillRect(114, 428, 172, 8);
+    rr(g, 104, 402, 192, 40, 12); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+  }
   function plant(v) {
     return bake(400, 600, (g) => {
-      shadow(g, 200, 592, 150, 8);
+      shadow(g, 200, 594, 150, 6);
       if (v === 0) { for (let k = 0; k < 9; k++) { const a = -Math.PI * (0.1 + k * 0.1); g.beginPath(); g.moveTo(200, 400); g.quadraticCurveTo(200 + Math.cos(a) * 120, 400 + Math.sin(a) * 260, 200 + Math.cos(a) * 190, 420 + Math.sin(a) * 200); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = k % 2 ? LEAF : LEAFD; g.lineWidth = 5; g.stroke();
           for (let q = 1; q < 6; q++) { const t = q / 6, px = 200 + Math.cos(a) * 190 * t, py = 400 + Math.sin(a) * 230 * t; ell(g, px, py, 24 * (1 - t * 0.5), 9, a + 1); fs(g, k % 2 ? LEAF : "#86cf6e", 3); } } }
-      else { rr(g, 190, 260, 20, 160, 6); fs(g, WAL, 4); for (const [x, y, r] of [[200, 200, 110], [130, 250, 70], [270, 250, 70]]) { circ(g, x, y, r); fs(g, LEAFD, 6); } for (const [x, y] of [[150, 200], [240, 170], [210, 260], [120, 270], [280, 240]]) { ell(g, x, y, 22, 18); fs(g, "#ffe066", 4); } }
-      g.beginPath(); g.moveTo(110, 410); g.lineTo(290, 410); g.lineTo(270, 590); g.lineTo(130, 590); g.closePath(); fs(g, TERRA, 7);
-      rr(g, 96, 396, 208, 40, 10); fs(g, "#d98a60", 6);
+      else {
+        g.beginPath(); g.moveTo(190, 420); g.quadraticCurveTo(186, 330, 196, 250); g.lineTo(208, 250); g.quadraticCurveTo(204, 330, 212, 420); g.closePath(); fs(g, WAL, 5);
+        g.beginPath(); g.moveTo(200, 300); g.quadraticCurveTo(160, 280, 140, 250); g.moveTo(203, 290); g.quadraticCurveTo(240, 270, 262, 240); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = WAL; g.lineWidth = 6; g.stroke();
+        // three lobed clumps of deep leaf behind, then pointed leaves all over them, then the oranges
+        for (const [cx, cy, r] of [[200, 170, 96], [124, 236, 70], [276, 228, 72]]) { g.beginPath(); for (let k = 0; k <= 10; k++) { const a = k / 10 * Math.PI * 2, a2 = (k + 0.5) / 10 * Math.PI * 2; const p = [cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.86]; if (!k) g.moveTo(p[0], p[1]); else g.quadraticCurveTo(cx + Math.cos(a2 - Math.PI / 10) * r * 1.2, cy + Math.sin(a2 - Math.PI / 10) * r * 1.03, p[0], p[1]); } g.closePath(); fs(g, "#4f7a45", 6); }
+        seed = 31;
+        for (let k = 0; k < 34; k++) { const q = rnd(), cl = [[200, 170, 90], [124, 236, 62], [276, 228, 64]][k % 3], a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * cl[2] * 0.85;
+          leafAt(g, cl[0] + Math.cos(a) * d, cl[1] + Math.sin(a) * d * 0.86, 34 + q * 14, a + 0.4, q < 0.5 ? "#6e9a52" : "#97b872", "#4f7a45"); }
+        for (const [x, y, r] of [[156, 176, 24], [246, 150, 24], [214, 236, 22], [112, 262, 21], [292, 246, 22], [190, 112, 19]]) orangeAt(g, x, y, r);
+      }
+      sillPot(g);
     }, 1.0);
   }
   // a brass telescope on a wooden tripod, looking out at the stars (500 x 700, for 1700 world)
@@ -1237,23 +1579,40 @@ window.LIBRARY = (() => {
   }
 
   // ---------- the obstacles' pictures ----------
-  function pencilEnd(c) {   // a pencil seen end-on as it rolls: six painted facets, the gold ferrule, the pink eraser
+  function pencilEnd(c) {   // a pencil seen end-on as it rolls (its cut end): a painted hexagon rim in two facet tones,
+    // the pale wood inside with its growth rings, the dark graphite lead in the middle
     return bake(200, 200, (g) => {
-      const col = [["#ffd45e", "#f0b83a"], [BURG, BURGD], ["#5a78b8", "#435f99"], [GREENL, GREEN]][c];
-      g.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6; g.lineTo(100 + Math.cos(a) * 92, 100 + Math.sin(a) * 92); } g.closePath(); g.fillStyle = col[0]; g.fill();
-      for (let k = 0; k < 6; k += 2) { const a0 = k * Math.PI / 3 + Math.PI / 6, a1 = a0 + Math.PI / 3; g.beginPath(); g.moveTo(100, 100); g.lineTo(100 + Math.cos(a0) * 92, 100 + Math.sin(a0) * 92); g.lineTo(100 + Math.cos(a1) * 92, 100 + Math.sin(a1) * 92); g.closePath(); g.fillStyle = col[1]; g.fill(); }
-      g.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6; g.lineTo(100 + Math.cos(a) * 92, 100 + Math.sin(a) * 92); } g.closePath(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
-      circ(g, 100, 100, 62); fs(g, GOLD, 7); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; g.beginPath(); g.moveTo(100 + Math.cos(a) * 48, 100 + Math.sin(a) * 48); g.lineTo(100 + Math.cos(a) * 62, 100 + Math.sin(a) * 62); g.strokeStyle = GOLDD; g.lineWidth = 4; g.stroke(); }
-      circ(g, 100, 100, 44); fs(g, "#ff9fb2", 6); circ(g, 86, 86, 10); g.fillStyle = "rgba(255,255,255,.6)"; g.fill();
+      const col = [["#ffd45e", "#f0b83a", "#d99a2a"], [BURG, BURGD, "#6e2632"], ["#5a78b8", "#435f99", "#33497a"], [GREENL, GREEN, "#2f5a3e"]][c];
+      const hex = (r) => { g.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6; g.lineTo(100 + Math.cos(a) * r, 100 + Math.sin(a) * r); } g.closePath(); };
+      hex(92); g.fillStyle = col[0]; g.fill();
+      for (let k = 0; k < 6; k++) { if (k === 3 || k === 4) continue; const a0 = k * Math.PI / 3 + Math.PI / 6, a1 = a0 + Math.PI / 3;   // the facets: lit upper-left, darker lower-right
+        g.beginPath(); g.moveTo(100, 100); g.lineTo(100 + Math.cos(a0) * 92, 100 + Math.sin(a0) * 92); g.lineTo(100 + Math.cos(a1) * 92, 100 + Math.sin(a1) * 92); g.closePath(); g.fillStyle = col[1]; g.fill(); }
+      g.strokeStyle = col[2]; g.lineWidth = 4; for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6; g.beginPath(); g.moveTo(100 + Math.cos(a) * 66, 100 + Math.sin(a) * 66); g.lineTo(100 + Math.cos(a) * 90, 100 + Math.sin(a) * 90); g.stroke(); }   // the facet edges
+      hex(92); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      // the wood: a pale hexagon a little inside the paint, a darker ring, a lit upper-left
+      hex(66); g.fillStyle = "#f0dcb8"; g.fill(); g.strokeStyle = col[2]; g.lineWidth = 5; g.stroke();
+      g.save(); hex(64); g.clip(); g.beginPath(); g.moveTo(180, 20); g.lineTo(20, 180); g.lineTo(200, 200); g.closePath(); g.fillStyle = "#dcbc8c"; g.fill(); g.restore();   // the wood's shaded lower-right half
+      hex(42); g.strokeStyle = "#c9a06a"; g.lineWidth = 4; g.stroke();   // a growth ring, following the hexagon
+      // the graphite lead: small and dark, a flat lighter top-left
+      circ(g, 100, 100, 17); fs(g, "#3e3e48", 5); g.beginPath(); g.arc(100, 100, 12.5, Math.PI * 0.75, Math.PI * 1.75); g.closePath(); g.fillStyle = "#62626e"; g.fill();
     });
   }
-  function dominoArt(c) {   // a standing domino: ivory, navy or burgundy, a gold bar across with a pin (its pips drawn live)
+  // a standing domino (200 x 380): ivory, navy or burgundy, its side thickness showing on the right, a raised rim round
+  // a lighter face, a brass divider with a pin, its drilled pips (ivory 3|5 in ink, navy 6|2 in cream, burgundy 4|1 in gold)
+  const PIPS = { 1: [[0.5, 0.5]], 2: [[0.25, 0.25], [0.75, 0.75]], 3: [[0.25, 0.25], [0.5, 0.5], [0.75, 0.75]], 4: [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]],
+    5: [[0.25, 0.25], [0.75, 0.25], [0.5, 0.5], [0.25, 0.75], [0.75, 0.75]], 6: [[0.25, 0.2], [0.75, 0.2], [0.25, 0.5], [0.75, 0.5], [0.25, 0.8], [0.75, 0.8]] };
+  function dominoArt(c) {
     return bake(200, 380, (g) => {
-      const col = [CREAM, NAVY, BURG][c];
-      rr(g, 30, 10, 160, 360, 26); fs(g, [PAGED, NAVYD, BURGD][c], 8);
-      rr(g, 14, 10, 160, 360, 26); fs(g, col, 8);
-      rr(g, 34, 184, 120, 12, 6); fs(g, GOLD, 4); circ(g, 94, 190, 12); fs(g, GOLDL, 4);
-      g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(28, 30, 14, 320);
+      const [side, rim, face, pip, pipd] = [[PAGEE, "#efe2c4", "#fbf3e0", "#4a3428", "#2e2018"], [NAVYD, "#2a3d6e", INDIGO, "#f4e6cf", "#cdbb98"], [BURGD, "#9c3c47", "#bd5560", GOLDL, GOLDD]][c];
+      const pair = [[3, 5], [6, 2], [4, 1]][c];
+      rr(g, 30, 12, 158, 362, 26); fs(g, side, 8);
+      for (let y = 60; y < 340; y += 56) { g.beginPath(); g.moveTo(178, y); g.lineTo(178, y + 26); g.strokeStyle = "rgba(40,20,20,.16)"; g.lineWidth = 5; g.stroke(); }
+      rr(g, 12, 10, 160, 362, 26); fs(g, rim, 8);
+      rr(g, 26, 24, 132, 334, 18); g.fillStyle = face; g.fill();
+      g.beginPath(); g.moveTo(26, 340); g.lineTo(26, 44); g.quadraticCurveTo(26, 24, 46, 24); g.lineTo(140, 24); g.lineTo(140, 36); g.lineTo(52, 36); g.quadraticCurveTo(38, 36, 38, 50); g.lineTo(38, 340); g.closePath(); g.fillStyle = "rgba(255,250,240,.22)"; g.fill();
+      rr(g, 22, 182, 140, 16, 8); fs(g, GOLD, 4); g.fillStyle = GOLDL; g.fillRect(30, 185, 124, 4); circ(g, 92, 190, 12); fs(g, GOLDL, 4); circ(g, 92, 190, 4); g.fillStyle = GOLDD; g.fill();
+      pair.forEach((n, half) => { for (const [a, b] of PIPS[n]) { const x = 36 + 112 * a, y = 34 + 162 * half + 140 * b;
+        circ(g, x, y, 15); g.fillStyle = pip; g.fill(); g.beginPath(); g.arc(x, y, 15, Math.PI * 0.95, Math.PI * 1.75); g.arc(x + 2, y + 3, 12, Math.PI * 1.75, Math.PI * 0.95, true); g.closePath(); g.fillStyle = pipd; g.fill(); } });
     }, 1.4);
   }
   function eraserArt() {   // a big pink eraser with a blue paper sleeve round its middle
@@ -1265,14 +1624,10 @@ window.LIBRARY = (() => {
       words(g, "Oops!", 230, 142, 170, 56, CREAM);
     }, 1.4);
   }
-  function cupArt() {   // a plain teacup (only if Spot of Tea's own can't be read): cream china, a gold rim, a rose
-    return bake(300, 220, (g) => {
-      ell(g, 150, 200, 130, 22); fs(g, CREAM, 6);
-      g.beginPath(); g.arc(236, 110, 36, -1.2, 1.3); g.strokeStyle = O; g.lineWidth = 18; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 9; g.stroke();
-      g.beginPath(); g.moveTo(54, 60); g.lineTo(246, 60); g.lineTo(234, 130); g.quadraticCurveTo(150, 220, 66, 130); g.closePath(); fs(g, CREAM, 7);
-      g.beginPath(); g.moveTo(62, 80); g.lineTo(238, 80); g.strokeStyle = GOLD; g.lineWidth = 6; g.stroke();
-      circ(g, 150, 124, 22); fs(g, BURG, 4); circ(g, 150, 124, 9); g.fillStyle = ROSE; g.fill();
-      ell(g, 150, 62, 96, 12); g.fillStyle = "#a8643a"; g.fill(); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+  function cupArt() {   // the giant teacup on the floor: the house teacup (props.js), on its saucer
+    return bake(300, 240, (g) => {
+      shadow(g, 146, 234, 128, 6);
+      g.save(); g.translate(142, 228); g.scale(6.5, 6.5); houseCup(g); g.restore();
     }, 1.4);
   }
 
@@ -1293,7 +1648,19 @@ window.LIBRARY = (() => {
       if (extra) { c.save(); c.clip(); extra(c); c.restore(); }
       c.beginPath(); for (let x = -4; x <= w + 4; x += 4) c.lineTo(x, top(x)); c.strokeStyle = line; c.lineWidth = 2; c.stroke();
     }, res || 1);
-    const glowDot = (c, x, y, r, col) => { const gr = c.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, "rgba(255,190,100,0)"); c.fillStyle = gr; c.fillRect(x - r, y - r, r * 2, r * 2); };
+    // a little lamp on a bookcase top (standing at base y): a brass foot and stem, a pale-yellow outlined shade, its bulb
+    const deskLamp = (c, x, y) => {
+      c.fillStyle = "#c98f2e"; c.beginPath(); c.ellipse(x, y - 1.5, 6, 2.2, 0, 0, Math.PI * 2); c.fill(); c.fillRect(x - 1.2, y - 9, 2.4, 8);
+      c.beginPath(); c.moveTo(x - 5, y - 18); c.lineTo(x + 5, y - 18); c.lineTo(x + 9, y - 9); c.lineTo(x - 9, y - 9); c.closePath(); c.fillStyle = "#ffe9a0"; c.fill(); c.strokeStyle = "#7a4e32"; c.lineWidth = 1.6; c.stroke();
+      c.fillStyle = "#f2c14e"; c.fillRect(x - 8.2, y - 11.4, 16.4, 2.2); c.fillStyle = "#ffd86a"; c.beginPath(); c.arc(x, y - 8.6, 2, 0, Math.PI); c.fill();
+    };
+    // a wall sconce under a cornice (hung from y): a brass bracket, a pale-yellow outlined tulip shade
+    const sconce = (c, x, y) => {
+      c.fillStyle = "#c98f2e"; c.fillRect(x - 1.5, y, 3, 6); c.beginPath(); c.arc(x, y + 6, 3, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.moveTo(x - 6, y + 8); c.lineTo(x + 6, y + 8); c.lineTo(x + 9, y + 18); c.quadraticCurveTo(x, y + 21, x - 9, y + 18); c.closePath(); c.fillStyle = "#ffe9a0"; c.fill(); c.strokeStyle = "#7a4e32"; c.lineWidth = 1.6; c.stroke();
+      c.fillStyle = "#f2c14e"; c.fillRect(x - 6.5, y + 9, 13, 2);
+    };
+    const glowDot = (c, x, y, r, col) => { c.fillStyle = col; c.globalAlpha = 0.45; c.beginPath(); c.arc(x, y, r * 0.62, 0, Math.PI * 2); c.fill(); c.beginPath(); c.arc(x, y, r * 0.36, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1; };   // flat pale discs, no halo
     // far: the far wall, deep blue, its tall arched windows full of stars (the moon in one), bookcases between them
     // with their lamps lit, a carved cornice along the top
     const nWin = 5, bay = w / nWin;
@@ -1306,10 +1673,10 @@ window.LIBRARY = (() => {
         const cx = bay * (k + 0.5), ww2 = bay * 0.34, y0 = h * 0.3, y1 = h * 0.84;
         // the window
         c.beginPath(); c.moveTo(cx - ww2 / 2, y1); c.lineTo(cx - ww2 / 2, y0 + ww2 / 2); c.arc(cx, y0 + ww2 / 2, ww2 / 2, Math.PI, 0); c.lineTo(cx + ww2 / 2, y1); c.closePath();
-        const gr = c.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, "#0c1230"); gr.addColorStop(1, "#22306a"); c.fillStyle = gr; c.fill();
-        c.save(); c.clip();
-        for (let j = 0; j < 16; j++) { const sx = cx - ww2 / 2 + rnd() * ww2, sy = y0 + rnd() * (y1 - y0) * 0.85; c.fillStyle = rnd() < 0.3 ? "#ffe9a8" : "#ffffff"; c.fillRect(sx, sy, 1.6, 1.6); if (j % 4 === 0) stars.push([sx, sy]); }
-        if (k === 2) { c.fillStyle = "rgba(255,240,190,.2)"; c.beginPath(); c.arc(cx, y0 + ww2 * 0.7, ww2 * 0.34, 0, Math.PI * 2); c.fill(); c.fillStyle = "#fff1c4"; c.beginPath(); c.arc(cx, y0 + ww2 * 0.7, ww2 * 0.2, 0, Math.PI * 2); c.fill(); c.fillStyle = "rgba(220,190,120,.5)"; c.beginPath(); c.arc(cx - ww2 * 0.05, y0 + ww2 * 0.66, ww2 * 0.05, 0, Math.PI * 2); c.fill(); }
+        c.fillStyle = "#0c1230"; c.fill();
+        c.save(); c.clip(); c.fillStyle = "#16204a"; c.fillRect(cx - ww2, y0 + (y1 - y0) * 0.45, ww2 * 2, y1); c.fillStyle = "#22306a"; c.fillRect(cx - ww2, y0 + (y1 - y0) * 0.75, ww2 * 2, y1);
+        for (let j = 0; j < 16; j++) { const sx = cx - ww2 / 2 + rnd() * ww2, sy = y0 + rnd() * (y1 - y0) * 0.85; c.fillStyle = rnd() < 0.3 ? "#ffe9a8" : "#fffaf3"; c.fillRect(sx, sy, 1.6, 1.6); if (j % 4 === 0) stars.push([sx, sy]); }
+        if (k === 2) { c.strokeStyle = "#2b3a70"; c.lineWidth = ww2 * 0.05; c.beginPath(); c.arc(cx, y0 + ww2 * 0.7, ww2 * 0.29, 0, Math.PI * 2); c.stroke(); c.fillStyle = "#fff1c4"; c.beginPath(); c.arc(cx, y0 + ww2 * 0.7, ww2 * 0.2, 0, Math.PI * 2); c.fill(); c.fillStyle = "rgba(220,190,120,.5)"; c.beginPath(); c.arc(cx - ww2 * 0.05, y0 + ww2 * 0.66, ww2 * 0.05, 0, Math.PI * 2); c.fill(); }
         c.strokeStyle = "rgba(201,143,46,.8)"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(cx, y0); c.lineTo(cx, y1); for (let y = y0 + ww2 / 2; y < y1; y += (y1 - y0) / 5) { c.moveTo(cx - ww2 / 2, y); c.lineTo(cx + ww2 / 2, y); } c.stroke();
         c.restore();
         c.beginPath(); c.moveTo(cx - ww2 / 2, y1); c.lineTo(cx - ww2 / 2, y0 + ww2 / 2); c.arc(cx, y0 + ww2 / 2, ww2 / 2, Math.PI, 0); c.lineTo(cx + ww2 / 2, y1); c.strokeStyle = "#8a6a4a"; c.lineWidth = 3; c.stroke();
@@ -1322,8 +1689,7 @@ window.LIBRARY = (() => {
           c.fillStyle = "#4a3030"; c.fillRect(bx, base, bw, 3);
         }
         c.strokeStyle = "rgba(122,78,50,.8)"; c.lineWidth = 2; c.strokeRect(bx, by, bw, h - by);
-        lamps[0].push([bx + bw / 2, by - 6]); c.fillStyle = AMBER; c.beginPath(); c.arc(bx + bw / 2, by - 6, 4, 0, Math.PI * 2); c.fill();
-        glowDot(c, bx + bw / 2, by - 6, 30, "rgba(255,200,120,.5)");
+        lamps[0].push([bx + bw / 2, by - 6]); deskLamp(c, bx + bw / 2, by);
       }
     });
     // mid: the gallery's bookcases, cornices at different heights, ladders, a lamp here and there
@@ -1341,7 +1707,7 @@ window.LIBRARY = (() => {
           while (x < x0 + cw - 10) { const bw = 4 + rnd() * 6, bh = rh * (0.6 + rnd() * 0.32); const [cc] = CLOTH[(rnd() * 12) | 0]; c.fillStyle = cc; c.globalAlpha = 0.62; c.fillRect(x, base - bh, bw, bh); c.globalAlpha = 1; if (bw > 7) { c.fillStyle = "rgba(242,193,78,.5)"; c.fillRect(x + 1, base - bh * 0.7, bw - 2, 1.4); } x += bw + 1; }
           c.fillStyle = "#3a2420"; c.fillRect(x0, base, cw, 4);
         }
-        if (rnd() < 0.4) { lamps[1].push([x0 + cw / 2, top - 8]); glowDot(c, x0 + cw / 2, top + 8, 50, "rgba(255,200,120,.35)"); }
+        if (rnd() < 0.4) { lamps[1].push([x0 + cw / 2, top - 8]); sconce(c, x0 + cw / 2, top + 9); }
         if (rnd() < 0.25) { const lx = x0 + cw * (0.25 + rnd() * 0.5); c.strokeStyle = "#a8743e"; c.lineWidth = 3; c.beginPath(); c.moveTo(lx - 10, top + 12); c.lineTo(lx - 18, h); c.moveTo(lx + 10, top + 12); c.lineTo(lx + 2, h); c.stroke(); c.lineWidth = 2; for (let y = top + 24; y < h; y += 12) { c.beginPath(); c.moveTo(lx - 10 - (y - top) * 0.06, y); c.lineTo(lx + 10 - (y - top) * 0.06, y); c.stroke(); } }
       }
     });
@@ -1362,9 +1728,12 @@ window.LIBRARY = (() => {
     };
     const near = layer(nearTop, "#6a4030", "rgba(255,210,140,.55)", (c) => {
       for (const [x0, iw, kind] of items) {
-        if (kind === 0) { lamps[2].push([x0 + iw * 0.3, h * 0.76]); c.fillStyle = GREEN; c.beginPath(); c.ellipse(x0 + iw * 0.3, h * 0.78, 14, 7, 0, Math.PI, 0); c.fill(); glowDot(c, x0 + iw * 0.3, h * 0.8, 46, "rgba(255,214,140,.55)"); c.fillStyle = "#5a3424"; c.fillRect(x0 + 6, h * 0.8, 8, h); c.fillRect(x0 + iw - 14, h * 0.8, 8, h); }
-        if (kind === 1) { c.fillStyle = "#3b4c8c"; c.fillRect(x0, h * 0.7, iw, h); }
-        if (kind === 2) { c.fillStyle = "#3f8fb0"; c.fillRect(x0, h * 0.6, iw, h * 0.2); }
+        if (kind === 0) { lamps[2].push([x0 + iw * 0.3, h * 0.76]); c.fillStyle = GREEN; c.beginPath(); c.ellipse(x0 + iw * 0.3, h * 0.78, 14, 7, 0, Math.PI, 0); c.fill(); glowDot(c, x0 + iw * 0.3, h * 0.8, 46, "rgba(255,214,140,.55)"); c.fillStyle = "#5a3424"; c.fillRect(x0 + 6, h * 0.8, 8, h); c.fillRect(x0 + iw - 14, h * 0.8, 8, h); c.fillStyle = "#8a5638"; c.fillRect(x0 - 4, h * 0.78, iw + 8, 4); c.fillStyle = "#4a2a1c"; c.fillRect(x0, h * 0.8, iw, 3); c.fillStyle = PAGE; c.fillRect(x0 + iw * 0.55, h * 0.775, iw * 0.2, 3); }
+        if (kind === 1) { c.fillStyle = "#3b4c8c"; c.fillRect(x0, h * 0.6, iw, h); c.fillStyle = "#2f3d74"; c.fillRect(x0 + iw * 0.62, h * 0.6, iw, h);
+          c.fillStyle = "#4e62a6"; c.fillRect(x0 + iw * 0.12, h * 0.6, iw * 0.14, h); c.fillStyle = "#2a3566"; c.fillRect(x0 - 2, h * 0.8, 12, h); c.fillRect(x0 + iw - 10, h * 0.8, 12, h);
+          c.fillStyle = GOLD; for (const q of [0.3, 0.5, 0.7]) { c.beginPath(); c.arc(x0 + iw * q, h * 0.77, 2.2, 0, Math.PI * 2); c.fill(); } }
+        if (kind === 2) { c.fillStyle = "#3f8fb0"; c.fillRect(x0, h * 0.6, iw, h * 0.2); c.fillStyle = "#9fd473"; c.beginPath(); c.ellipse(x0 + iw * 0.4, h * 0.7, iw * 0.2, h * 0.04, 0.4, 0, Math.PI * 2); c.fill(); c.fillStyle = "#e6cf98"; c.beginPath(); c.ellipse(x0 + iw * 0.68, h * 0.74, iw * 0.12, h * 0.03, -0.3, 0, Math.PI * 2); c.fill();
+          c.fillStyle = "#2e5f80"; c.fillRect(x0 + iw * 0.72, h * 0.6, iw, h * 0.2); c.fillStyle = GOLD; c.fillRect(x0 + iw * 0.47, h * 0.8, iw * 0.06, h); }
       }
       c.fillStyle = "#5a3424"; c.fillRect(0, nearBase, w, h);
     }, 1.5);
@@ -1788,13 +2157,13 @@ window.LIBRARY = (() => {
         const m = SP["libt" + name] || (name === "cup" ? SP.libcupf : null); if (!m) return;
         const w = size * G.u, h = w * m[0].height / m[0].width;
         g.drawImage(A.pick(m, w * DPR), G.X(x) - w / 2, G.Y(y) - h, w, h);
-        if (name === "cup" || name === "kettle") KIT().smoke(g, G.X(x + (name === "kettle" ? -60 : 0)), G.Y(y) - h * (name === "kettle" ? 0.7 : 0.9), w * (name === "kettle" ? 0.09 : 0.16), t * 1.4, n * 0.37);
+        if (name === "cup" || name === "kettle") KIT().smoke(g, G.X(x + (name === "kettle" ? -88 : 0)), G.Y(y) - h * (name === "kettle" ? 0.74 : 0.9), w * (name === "kettle" ? 0.09 : 0.16), t * 1.4, n * 0.37);
       });
       if (cl) g.restore();
       return true;
     }
     if (k === "libcup") {
-      const m = SP.libtcup || SP.libcupf; draw(m, sx, sy, ww, clip);
+      const m = SP.libcupf; draw(m, sx, sy, ww, clip);
       const h = ww * m[0].height / m[0].width; if (sy - h < clip) KIT().smoke(g, sx, sy - h * 0.9, ww * 0.16, t * 1.4, ph);
       return true;
     }
@@ -1864,10 +2233,11 @@ window.LIBRARY = (() => {
       const cl = KIT().clipTo(g, clip);
       g.save(); g.translate(G.X(0), G.Y(0)); g.scale(G.u, G.u);
       if (rot) { g.translate(150, 240); g.rotate(rot); g.translate(-150, -240); }
-      g.drawImage(A.pick(SP.libhour, ww * DPR), 0, 0, HG.w, HG.h);
+      g.drawImage(A.pick(SP.libhourg, ww * DPR), 0, 0, HG.w, HG.h);
       g.save(); bulbPath(g); g.clip(); g.fillStyle = "#f0c27a";
       if (f < 1) g.fillRect(0, 96 + 140 * f, 300, 240 - 96 - 140 * f);
       g.beginPath(); g.moveTo(50, 412); g.quadraticCurveTo(150, 410 - 260 * f, 250, 412); g.closePath(); g.fill();
+      g.fillStyle = "#d9a55c"; if (f < 1) g.fillRect(170, 96 + 140 * f, 130, 240 - 96 - 140 * f);
       if (f < 1 && !rot) { g.fillRect(148, 236, 4, 410 - 130 * f - 236); }
       g.restore();
       g.drawImage(A.pick(SP.libhourov, ww * DPR), 0, 0, HG.w, HG.h);
@@ -1973,19 +2343,13 @@ window.LIBRARY = (() => {
       if (clipIt) g.restore();
       return;
     }
-    if (o.kind === "domino") {   // standing tall, or tipping over away from you onto its face-up back (pips and all)
+    if (o.kind === "domino") {   // standing tall, or tipping over away from you onto its face-up back (its pips baked in)
       const w = 360 * sc, h = w * 1.9, f = clamp(o.fall, 0, 1), sy = Math.max(0.1, Math.cos(f * Math.PI / 2));
       if (w < 1 || oy - h * sy > clip + 2) return;
       if (clipIt) { g.save(); g.beginPath(); g.rect(-20, -20, cw + 40, clip + 20); g.clip(); }
       g.fillStyle = "rgba(40,24,20,.24)"; g.beginPath(); g.ellipse(ox, oy, w * 0.5, w * 0.12, 0, 0, Math.PI * 2); g.fill();
       g.save(); g.translate(ox, oy); g.scale(1, sy);
       g.drawImage(A.pick(SP["libdom" + o.c], w * DPR), -w / 2, -h, w, h);
-      if (w > 10) {   // the pips: one number in each half
-        const pc = o.c === 0 ? "#3a2a2a" : CREAM, pr = w * 0.055, X0 = -w / 2 + w * 0.07, BW = w * 0.8;
-        const spots = { 1: [[0.5, 0.5]], 2: [[0.25, 0.25], [0.75, 0.75]], 3: [[0.25, 0.25], [0.5, 0.5], [0.75, 0.75]], 4: [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]], 5: [[0.25, 0.25], [0.75, 0.25], [0.5, 0.5], [0.25, 0.75], [0.75, 0.75]], 6: [[0.25, 0.2], [0.75, 0.2], [0.25, 0.5], [0.75, 0.5], [0.25, 0.8], [0.75, 0.8]] };
-        g.fillStyle = pc;
-        o.pips.forEach((n, half) => { for (const [a, b] of spots[n]) { g.beginPath(); g.arc(X0 + BW * a, -h + h * 0.03 + h * 0.47 * half + h * 0.44 * b, pr, 0, Math.PI * 2); g.fill(); } });
-      }
       g.restore();
       if (clipIt) g.restore();
       return;
@@ -2061,7 +2425,7 @@ window.LIBRARY = (() => {
   }
   // Spot of Tea's own china (js/tieins.js reads it): baked into this world's canvases while it's the world being raced
   function teaChina(SP, imgs) {
-    for (const name of ["kettle", "dragon", "cup"]) { const im = imgs[name]; if (!im || !im.width) continue; SP["libt" + name] = A.mips(A.toCanvas(im, 260, 260 * im.height / im.width)); }
+    for (const name of ["dragon", "cup"]) { const im = imgs[name]; if (!im || !im.width) continue; SP["libt" + name] = A.mips(A.toCanvas(im, 260, 260 * im.height / im.width)); }
   }
   let GLOW = null, TWK = null, FLY = null, SHADE = null, VIGN = null;
   function bakeAll(SP, WORLD_W) {
@@ -2078,17 +2442,17 @@ window.LIBRARY = (() => {
     SP.libtable = M(readingTable()); SP.libflamp = M(floorLamp()); SP.libbanker = M(banker()); SP.libchair = M(chair()); SP.libtea = M(teaTable()); SP.libfoot = M(footstool());
     SP.libgstand = M(globeStand()); SP.libgmap = M(globeMap()); SP.libglobe = SP.libgstand; SP.libbglobe = SP.libgstand;
     SP.librail = M(baluster()); SP.libsconce = M(sconce()); SP.libstair = M(staircase());
-    SP.libink = M(inkwell()); SP.libquill = M(quillArt()); SP.libcandle = M(candle()); SP.libpot = M(pencilPot()); SP.libhour = M(hourglass()); SP.libhourov = M(hourGlassOver()); SP.libmag = M(magnifier()); SP.libcupf = M(cupArt()); SP.libcup = SP.libcupf;
+    SP.libink = M(inkwell()); SP.libquill = M(quillArt()); SP.libcandle = M(candle()); SP.libpot = M(pencilPot()); SP.libhour = M(hourGlass(true)); SP.libhourg = M(hourGlass(false)); SP.libhourov = M(hourGlassOver()); SP.libmag = M(magnifier()); SP.libcupf = M(cupArt()); SP.libtkettle = M(teapotArt()); SP.libcup = SP.libcupf;
     SP.libmouth = M(mouth());
     SP.libpcastle = M(popCastle()); SP.libphouse = M(popHouse()); SP.libribbon = M(ribbon());
     SP.libcurtain = M(curtain()); SP.libscope = M(telescope()); SP.libplane = M(plane());
     SP.libclock = M(clock()); SP.libclk = M(window.SCENE.kit.clockFace(120, GOLD)); SP.liberaser = M(eraserArt());
-    const sign = (a, b) => M(signCard(a, b, 420, 320, null));
-    SP.libnsign = sign("The Reading Nook", "tea is served"); SP.libdsign = sign("Dominoes!", "find the gap");
-    SP.libssign = sign("Spiral Stairs", "up and round"); SP.libpsign = sign("Rolling pencils!", "steer round them");
-    SP.libesign = sign("Sliding eraser!", "watch it go"); SP.libbsign = sign("Book Tunnel", "then the big book");
-    SP.libwsign = sign("The Window Sill", "look at the moon"); SP.librsign = sign("Down the Ruler", "hold on tight");
-    SP.libcsign = sign("The Clock", "drive right through");
+    const sign = (a, b, ic) => M(signCard(a, b, 420, 320, (g, w, h) => medal(g, w / 2, h * 0.6 + 52, ic)));
+    SP.libnsign = sign("The Reading Nook", "tea is served", "cup"); SP.libdsign = sign("Dominoes!", "find the gap", "domino");
+    SP.libssign = sign("Spiral Stairs", "up and round", "stairs"); SP.libpsign = sign("Rolling pencils!", "steer round them", "pencil");
+    SP.libesign = sign("Sliding eraser!", "watch it go", "eraser"); SP.libbsign = sign("Book Tunnel", "then the big book", "book");
+    SP.libwsign = sign("The Window Sill", "look at the moon", "moon"); SP.librsign = sign("Down the Ruler", "hold on tight", "ruler");
+    SP.libcsign = sign("The Clock", "drive right through", "clock");
     Object.assign(WORLD_W, { libshelf0: 2700, libshelf1: 2700, libshelf2: 2700, libshelf3: 2700, libcol0: 2400, libcol1: 2400, libcol2: 2400,
       libpile0: 1150, libpile1: 1150, libpile2: 1150, libcush0: 1700, libcush1: 1700, libpens: 1500, libtable: 4200, libflamp: 1400, libjar: 560, libglobe: 1600, libbglobe: 2600, libbanker: 3000, libchair: 3600, libtea: 3000, libfoot: 1300,
       libstack0: 2400, libstack1: 2400, libstack2: 2400, libarch: 7550, libladder: 1700, libworm: 1100, libstair: 7600, librail: 900, libsconce: 520,
@@ -2097,8 +2461,8 @@ window.LIBRARY = (() => {
       libpane0: 2100, libpane1: 2100, libpane2: 2100, libcurtain: 1300, libplant0: 1400, libplant1: 1400, libscope: 1700, libplane: 900, libclock: 6000,
       libnsign: 1100, libdsign: 1100, libssign: 1100, libpsign: 1100, libesign: 1100, libbsign: 1100, libwsign: 1100, librsign: 1100, libcsign: 1100 });
     WW = WORLD_W; SPR = SP;
-    GLOW = A.bake(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,226,140,.95)"); gr.addColorStop(0.4, "rgba(255,200,110,.45)"); gr.addColorStop(1, "rgba(255,190,100,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }, 1);
-    FLY = A.bake(32, 32, (g) => { const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, "rgba(255,252,210,1)"); gr.addColorStop(0.25, "rgba(255,232,120,.95)"); gr.addColorStop(0.6, "rgba(255,210,90,.3)"); gr.addColorStop(1, "rgba(255,200,80,0)"); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); }, 1);
+    GLOW = A.bake(64, 64, (g) => { g.fillStyle = "rgba(255,220,150,.26)"; circ(g, 32, 32, 26); g.fill(); circ(g, 32, 32, 15); g.fill(); }, 1);   // flat pale discs (no soft halo)
+    FLY = A.bake(32, 32, (g) => { circ(g, 16, 16, 13); g.fillStyle = "rgba(255,240,170,.4)"; g.fill(); circ(g, 16, 16, 7); g.fillStyle = "#ffdf6e"; g.fill(); circ(g, 16, 16, 3.5); g.fillStyle = "#fff6c8"; g.fill(); }, 1);
     TWK = A.bake(40, 40, (g) => { window.SCENE.parts.twinkle(g, 20, 20, 17); fs(g, "#fffbe6", 3); });
     SHADE = A.bake(200, 200, (g) => { g.beginPath(); g.arc(100, 100, 100, 0, Math.PI * 2); g.clip(); g.fillStyle = "rgba(20,30,70,.32)"; g.beginPath(); g.arc(100, 100, 100, -Math.PI / 2, Math.PI / 2); g.ellipse(100, 100, 46, 100, 0, Math.PI / 2, -Math.PI / 2); g.fill(); ell(g, 62, 58, 30, 18); g.fillStyle = "rgba(255,255,255,.35)"; g.fill(); }, 1);
     VIGN = A.bake(160, 100, (g) => { const gr = g.createRadialGradient(80, 46, 20, 80, 50, 96); gr.addColorStop(0, "rgba(40,20,30,0)"); gr.addColorStop(0.55, "rgba(40,20,30,.25)"); gr.addColorStop(1, "rgba(30,14,22,.85)"); g.fillStyle = gr; g.fillRect(0, 0, 160, 100); }, 1);

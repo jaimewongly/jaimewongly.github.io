@@ -460,12 +460,26 @@
   });
 
   // ======================= cake slice =======================
+  // Each slice: sp = sponge [base, shade, light], bands = the filling stripes across the cut face [from, to, colour]
+  // (0 = the top of the face, 1 = the plate), fr = the frosting [top, back in shade, gleam], crumb = the crumb ticks,
+  // crumbAt = the heights of the crumb rows, back = the round back's colour (default fr[1]), drips = frosting drips over
+  // the front edge, top = what sits on the dollop of cream at the back.
   const SL = [
-    { sp: ["#e8c98a", "#d0ad6a", "#f0d8a4"], fill: ["#f4e6cf", "#c8453c"], fr: ["#f4e6cf", "#ddcba8", GLEAM], berry: "strawberry", crumb: "#c99f5e" },
-    { sp: ["#8a5a3a", "#6e4630", "#9e6c48"], fill: ["#f4e6cf", "#8e2630"], fr: ["#f4e6cf", "#ddcba8", GLEAM], berry: "cherry", crumb: "#6a4430" },
+    { sp: ["#e8c98a", "#d0ad6a", "#f0d8a4"], bands: [[.30, .40, "#f4e6cf"], [.40, .45, "#c8453c"], [.64, .74, "#f4e6cf"], [.74, .79, "#c8453c"]], fr: ["#f4e6cf", "#ddcba8", GLEAM], top: "strawberry", crumb: "#c99f5e" },
+    { sp: ["#8a5a3a", "#6e4630", "#9e6c48"], bands: [[.30, .40, "#f4e6cf"], [.40, .45, "#8e2630"], [.64, .74, "#f4e6cf"], [.74, .79, "#8e2630"]], fr: ["#f4e6cf", "#ddcba8", GLEAM], top: "cherry", crumb: "#6a4430" },
+    // 2 chocolate layer: dark sponge, fudge filling, chocolate frosting, a chocolate curl and a raspberry
+    { sp: ["#8a5a3a", "#6e4630", "#9e6c48"], bands: [[.34, .44, "#5e3a26"], [.66, .76, "#5e3a26"]], fr: ["#6e4630", "#5a3824", "#9e6c48"], dollop: "#6e4630", dollopInk: "#5a3824", top: "raspberry", crumb: "#5e3a26" },
+    // 3 carrot cake: spiced sponge with carrot flecks and walnuts, cream cheese frosting, a little piped carrot on top
+    { sp: ["#d39a5e", "#b98048", "#e2b27a"], bands: [[.32, .42, "#f4e6cf"], [.66, .76, "#f4e6cf"]], fr: ["#f4e6cf", "#ddcba8", GLEAM], top: "carrot", crumb: "#e07a38", nuts: true },
+    // 4 cheesecake: creamy, no layers, a biscuit base, a berry glaze on top running over the edge
+    { sp: ["#f3dca6", "#dfc48a", "#f9e8c2"], bands: [[.82, 1, "#c48e58"]], crumbAt: [.91], fr: ["#c8453c", "#a3342f", "#dd6253"], frost: .1, back: "#dfc48a", backInk: "#cbb078", top: "strawberry", crumb: "#a8743f" },
+    // 5 red velvet: red sponge, cream cheese layers and frosting, red crumbs on the cream
+    { sp: ["#b8434a", "#94363c", "#cc5c60"], bands: [[.32, .42, "#f4e6cf"], [.66, .76, "#f4e6cf"]], fr: ["#f4e6cf", "#ddcba8", GLEAM], top: "crumbs", crumb: "#8a2c32" },
+    // 6 lemon: pale sponge, lemon curd and cream, lemon frosting and half a slice of lemon
+    { sp: ["#f0d890", "#d8bc6a", "#f6e6ae"], bands: [[.30, .38, "#f4e6cf"], [.38, .44, "#e8b52e"], [.64, .72, "#f4e6cf"], [.72, .78, "#e8b52e"]], fr: ["#f6e8a6", "#e0cc80", GLEAM], top: "lemon", crumb: "#c9a650" },
   ];
   function cakeSlice(v, k) {
-    const c = SL[v];
+    const c = SL[v], FR = c.frost || .13;
     // the wedge: tip on the left, the round back on the right. Top face A-N-F, front (cut) face A-N-N'-A', back crust N-F-F'-N'
     const A = [-19, -15.6], N = [12.4, -19], F = [17.6, -26.6], A2 = [-19, -1.4], N2 = [12.4, 0];
     const at = (t) => [[A[0], A[1] + (A2[1] - A[1]) * t], [N[0], N[1] + (N2[1] - N[1]) * t]];
@@ -473,35 +487,91 @@
     const FRONT = `M${A[0]},${A[1]} L${N[0]},${N[1]} L${N2[0]},${N2[1]} L${A2[0]},${A2[1]}Z`;
     const CRUST = `M${N[0]},${N[1]} C15.6,-20.6 17.8,-23.2 ${F[0]},${F[1]} L17.6,-10.4 C17.4,-6 15.4,-2 ${N2[0]},${N2[1]}Z`;
     const TOP = `M${A[0]},${A[1]} L${N[0]},${N[1]} C15.6,-20.6 17.8,-23.2 ${F[0]},${F[1]}Z`;
-    let s = `<path d="${FRONT}" fill="${c.sp[0]}"/>` +
-      band(.30, .40, c.fill[0]) + band(.40, .45, c.fill[1]) + band(.64, .74, c.fill[0]) + band(.74, .79, c.fill[1]);
+    let s = `<path d="${FRONT}" fill="${c.sp[0]}"/>` + c.bands.map(([t0, t1, col]) => band(t0, t1, col)).join("");
     // crumb: little ticks in the sponge layers
-    for (const [x, t] of [[-12, .2], [-4, .24], [5, .2], [-8, .55], [1, .58], [8, .52], [-14, .88], [-5, .9], [4, .87]]) {
+    const CR = c.crumbAt ? c.crumbAt.flatMap((t) => [[-12, t], [-4, t + .02], [5, t]]) : [[-12, .2], [-4, .24], [5, .2], [-8, .55], [1, .58], [8, .52], [-14, .88], [-5, .9], [4, .87]];
+    for (const [x, t] of CR) {
       const [a, n] = at(t), u = (x - A[0]) / (N[0] - A[0]), y = a[1] + (n[1] - a[1]) * u;
       s += `<path d="M${x - .6},${f2(y)} l1.2,.3" ${k.ink(c.crumb, .9)}/>`;
     }
-    s += band(0, .13, c.fr[0]);
+    if (c.nuts) for (const [x, t] of [[-9, .56], [3, .22], [7, .88]]) {   // walnut bits in the carrot cake
+      const [a, n] = at(t), y = a[1] + (n[1] - a[1]) * ((x - A[0]) / (N[0] - A[0]));
+      s += `<path d="M${x - 1.4},${f2(y + .6)} q.4,-1.8 1.6,-1.4 q1.2,-.6 1.4,.8 q-1.4,1.2 -3,.6Z" fill="#9e6c48"/>`;
+    }
+    s += band(0, FR, c.fr[0]);
     // frosting drips over the front edge
-    { const [a, n] = at(.13); const yAt = (x) => a[1] + (n[1] - a[1]) * ((x - A[0]) / (N[0] - A[0]));
+    { const [a, n] = at(FR); const yAt = (x) => a[1] + (n[1] - a[1]) * ((x - A[0]) / (N[0] - A[0]));
       for (const [x, h] of [[-10, 2.4], [-1, 3.4], [7, 2]]) s += `<path d="M${x - 2},${f2(yAt(x - 2) - .4)} L${x - 2},${f2(yAt(x - 2) + h - 1.2)} Q${x},${f2(yAt(x) + h + 1)} ${x + 2},${f2(yAt(x + 2) + h - 1.2)} L${x + 2},${f2(yAt(x + 2) - .4)}Z" fill="${c.fr[0]}"/>`; }
     s += `<path d="${FRONT}" fill="none" ${k.ol(1.6)}/>` +
-      // the round back, frosted all over, in shade
-      `<path d="${CRUST}" fill="${c.fr[1]}" ${k.ol(1.6)}/>` +
-      `<path d="M14.6,-18 C16.4,-19.6 17,-21 17.2,-22.4 M15.6,-12.6 C16.6,-13.6 17,-15 17.2,-16.4" ${k.ink("#c9b690", 1)}/>` +
+      // the round back, frosted all over (or bare cheesecake), in shade
+      `<path d="${CRUST}" fill="${c.back || c.fr[1]}" ${k.ol(1.6)}/>` +
+      `<path d="M14.6,-18 C16.4,-19.6 17,-21 17.2,-22.4 M15.6,-12.6 C16.6,-13.6 17,-15 17.2,-16.4" ${k.ink(c.backInk || (c.fr[0] === "#f4e6cf" ? "#c9b690" : c.fr[1]), 1)}/>` +
+      (c.back ? `<path d="M12.4,-2.6 C15,-3.8 16.8,-6 17.5,-8.4 L17.5,-10.2 C17.4,-6 15.4,-2 12.4,0Z" fill="${c.bands[0][2]}"/><path d="${CRUST}" fill="none" ${k.ol(1.6)}/>` : "") +
       `<path d="${TOP}" fill="${c.fr[0]}" ${k.ol(1.6)}/>` +
       `<path d="M-14,-16.6 L6,-19 M2,-21.4 C6,-22.4 10,-23.8 13.4,-25.4" ${k.ink(c.fr[2], 1.2)} opacity=".9"/>`;
-    // a dollop of cream and the berry on top, near the back
-    s += `<path d="M5.6,-20.6 C4.6,-23.6 7,-26 9.6,-25.2 C11,-28 15.4,-27 15,-23.6 C16.6,-22.6 15.6,-20 13.6,-20.2 C11,-19.2 8,-19.4 5.6,-20.6Z" fill="${c.fr[0]}" ${k.ol(1.2)}/>` +
-      `<path d="M7,-22.4 C8.6,-21.4 11.6,-21.4 14,-22" ${k.ink(c.fr[1], 1)}/>`;
-    if (c.berry === "strawberry") s += `<g transform="translate(10.4 -22.6) rotate(8) scale(.42)">${strawberryArt(k, 1 / .42 * .72)}</g>`;
-    else s += stem("M10.2,-29.4 C10.6,-33 12.6,-35.4 15.6,-36.6", .85) + cherryBall(k, 10.2, -26.4, 4.2, .8);
+    // a dollop of cream and the topping, near the back
+    const dol = c.dollop || "#f4e6cf";
+    s += `<path d="M5.6,-20.6 C4.6,-23.6 7,-26 9.6,-25.2 C11,-28 15.4,-27 15,-23.6 C16.6,-22.6 15.6,-20 13.6,-20.2 C11,-19.2 8,-19.4 5.6,-20.6Z" fill="${dol}" ${k.ol(1.2)}/>` +
+      `<path d="M7,-22.4 C8.6,-21.4 11.6,-21.4 14,-22" ${k.ink(c.dollopInk || "#ddcba8", 1)}/>`;
+    if (c.top === "strawberry") s += `<g transform="translate(10.4 -22.6) rotate(8) scale(.42)">${strawberryArt(k, 1 / .42 * .72)}</g>`;
+    else if (c.top === "cherry") s += stem("M10.2,-29.4 C10.6,-33 12.6,-35.4 15.6,-36.6", .85) + cherryBall(k, 10.2, -26.4, 4.2, .8);
+    else if (c.top === "raspberry") {   // a chocolate curl leaning back and a raspberry of little round drupelets
+      s += `<path d="M12.6,-24.4 C11.4,-29.6 13.6,-33.6 17.4,-34.2 C15.4,-31.4 15.2,-28 16.2,-24.6Z" fill="#5a3824" ${k.ol(1.1)}/><path d="M14.4,-26 C13.8,-28.6 14.6,-31 16,-32.4" ${k.ink("#8a5a3a", .8)}/>`;
+      for (const [x, y] of [[7.4, -26.6], [10.2, -26.8], [8.8, -29.2], [6.2, -28.8], [11.4, -29], [8.8, -24.8]]) s += `<circle cx="${x}" cy="${y}" r="1.7" fill="#d9465a" ${k.ol(.8)}/>`;
+      s += `<circle cx="8.4" cy="-27.4" r=".6" fill="#ec8a94"/>`;
+    } else if (c.top === "carrot") {   // a piped orange carrot lying on the cream, with two green leaves
+      s += `<path d="M16.4,-30.6 L18.2,-34.2 M16.4,-30.6 L19.8,-31.6" fill="none" stroke="${O}" stroke-width="2.8" stroke-linecap="round"/><path d="M16.4,-30.6 L18.2,-34.2 M16.4,-30.6 L19.8,-31.6" fill="none" stroke="${G.mid}" stroke-width="1.3" stroke-linecap="round"/>` +
+        `<path d="M6.4,-25.4 C9.6,-28.6 14,-32 16.8,-31.6 C17.6,-29.2 13.4,-26.2 7.2,-24.2 C6.4,-24.2 6,-24.8 6.4,-25.4Z" fill="#e8823c" ${k.ol(1.1)}/>` +
+        `<path d="M10,-26.6 l1.2,1.1 M13,-28.6 l1,1" ${k.ink("#c4622a", .8)}/>`;
+    } else if (c.top === "crumbs") {   // red velvet crumbs scattered on the cream
+      for (const [x, y, r] of [[8, -25.6, 1.3], [11.4, -27.2, 1.1], [13.6, -24.6, 1.2], [9.8, -23.2, .9], [-6, -19, 1], [-1, -20.4, .9], [-10.6, -17.6, .8]]) s += `<circle cx="${x}" cy="${y}" r="${r}" fill="#b8434a" ${k.ol(.6)}/>`;
+    } else if (c.top === "lemon") {   // half a lemon slice standing in the cream
+      s += `<g transform="translate(10.6 -24.2) rotate(-8)"><path d="M-5,0 A5,5 0 0 1 5,0Z" fill="#e8b52e" ${k.ol(1.1)}/><path d="M-3.6,-.3 A3.6,3.6 0 0 1 3.6,-.3Z" fill="#f8eaa0"/>` +
+        `<path d="M0,-.3 V-3.2 M0,-.3 L-2.4,-2.3 M0,-.3 L2.4,-2.3" ${k.ink("#e8b52e", .7)}/></g>`;
+    }
     return s;
   }
   H.add("cake-slice", {
-    variants: 2, line: 1.6,
-    about: "a slice of layer cake on its side: sponge, cream and jam layers, frosting with drips, a berry on top (2: vanilla strawberry, chocolate black forest)",
-    source: "arcade/js/museum-art.js (the cafe slice) + teeny-golf/js/glow/tea.js (cakeSlice), redrawn with real layers",
+    variants: 7, line: 1.6,
+    about: "a slice of layer cake on its side: sponge, cream and jam layers, frosting with drips, a topping at the back (7: vanilla strawberry, chocolate black forest, chocolate layer, carrot cake, cheesecake, red velvet, lemon)",
+    source: "arcade/js/museum-art.js (the cafe slice) + teeny-golf/js/glow/tea.js (cakeSlice), redrawn with real layers; variants 2 to 6 for Snug Lunch's dessert box",
     draw(v, k) { return cakeSlice(v, k); },
+  });
+
+  // ======================= cake roll =======================
+  // a slice of Swiss roll standing on its edge: the sponge rolled round a spiral of cream, a thin baked skin, a swirl of
+  // cream and a topping on top (3: matcha with a red bean, strawberry cream with a strawberry, chocolate with a cherry)
+  const ROLL = [
+    { sp: ["#a8c46c", "#8eab55", "#bdd486"], skin: "#7d9a48", cream: "#f4e6cf", top: "bean" },
+    { sp: ["#e8c98a", "#d0ad6a", "#f0d8a4"], skin: "#c99560", cream: "#f4e6cf", bits: "#d9574a", top: "strawberry" },
+    { sp: ["#8a5a3a", "#6e4630", "#9e6c48"], skin: "#5e3a26", cream: "#f4e6cf", top: "cherry" },
+  ];
+  function cakeRoll(v, k) {
+    const c = ROLL[v], cx = 0, cy = -16, R = 15.4;
+    // the spiral of cream: an Archimedean spiral out from the middle, drawn as one thick cream line
+    let sp = "";
+    for (let i = 0; i <= 64; i++) { const t = i / 64 * Math.PI * 4.2, r = 1.2 + t * 1.02; sp += (i ? " L" : "M") + f2(cx + Math.cos(t + 2) * r) + "," + f2(cy + Math.sin(t + 2) * r * .96); }
+    let s = `<ellipse cx="0" cy="-1.2" rx="18.6" ry="2.6" fill="#ddcba8" ${k.ol(1.3)}/>` +   // a little paper doily under it
+      `<ellipse cx="${cx}" cy="${cy}" rx="${R}" ry="${R * .96}" fill="${c.skin}" ${k.ol(1.6)}/>` +
+      `<ellipse cx="${cx}" cy="${cy}" rx="${R - 1.6}" ry="${(R - 1.6) * .96}" fill="${c.sp[0]}"/>` +
+      `<path d="${crescent(cx, cy, R - 1.6, (R - 1.6) * .96, 10, 150, 1.25)}" fill="${c.sp[1]}"/>` +
+      `<path d="${sp}" fill="none" stroke="${c.cream}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+    for (const [x, y] of [[-8, -22], [6, -24], [9, -11], [-5, -8], [-10, -14]]) s += `<path d="M${x - .6},${y} l1.2,.3" ${k.ink(c.sp[1], .9)}/>`;
+    if (c.bits) for (const [x, y] of [[-3.4, -19.6], [4.6, -14], [-1, -9.4], [-7.4, -12.6], [6.2, -21]]) s += `<ellipse cx="${x}" cy="${y}" rx="1.1" ry=".8" fill="${c.bits}"/>`;   // strawberry bits in the cream
+    // a swirl of cream on top and the topping
+    s += `<path d="M-6.6,-30.6 C-7.6,-33.6 -4.6,-35.6 -2.4,-34.6 C-1.4,-37.6 3.6,-37.6 3.6,-34.4 C6.6,-35 7.8,-31.6 6,-30.4 C2,-29 -2.6,-29 -6.6,-30.6Z" fill="${c.cream}" ${k.ol(1.2)}/>` +
+      `<path d="M-4.6,-31.8 C-1.6,-31 1.6,-31 4.4,-31.8" ${k.ink("#ddcba8", 1)}/>`;
+    if (c.top === "bean") s += `<ellipse cx="1" cy="-35.4" rx="2.6" ry="2" fill="#8e3a3a" ${k.ol(1)}/><path d="M.2,-36.2 l1.4,.2" ${k.ink("#b05a5a", .7)}/>` +
+      `<path d="M3,-35.6 C5.4,-38.6 8.6,-38.6 9.6,-37.4 C7.6,-35.4 5.4,-35 3,-35.6Z" fill="${G.mid}" ${k.ol(1)}/>`;
+    else if (c.top === "strawberry") s += `<g transform="translate(.6 -33.4) rotate(6) scale(.3)">${strawberryArt(k, 1 / .3 * .72)}</g>`;
+    else s += stem("M1,-38.6 C1.4,-41 3,-42.6 5.2,-43.2", .8) + cherryBall(k, 1, -36, 3.4, .75);
+    return s;
+  }
+  H.add("cake-roll", {
+    variants: 3, line: 1.6,
+    about: "a slice of Swiss roll standing on its edge on a doily: a spiral of cream, a thin baked skin, cream and a topping (3: matcha with a red bean, strawberry cream, chocolate with a cherry)",
+    source: "new for Snug Lunch's dessert box (2026-12-28), in the cake-slice's layers and outline",
+    draw(v, k) { return cakeRoll(v, k); },
   });
 })();
 

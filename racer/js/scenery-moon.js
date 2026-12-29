@@ -73,6 +73,51 @@ window.MOON = (() => {
       for (const x of [34, w - 34]) { circ(g, x, 34 + h * 0.25, 7); g.fillStyle = PINKL; g.fill(); }
     });
   }
+  // (prop audit) small drawing helpers: a shape filled, its inner detail drawn clipped inside it, then outlined once
+  function shape(g, P, fill, lw, inside) {
+    P(); g.fillStyle = fill; g.fill();
+    if (inside) { g.save(); P(); g.clip(); inside(); g.restore(); }
+    if (lw) { P(); g.strokeStyle = O; g.lineWidth = lw; g.lineJoin = "round"; g.stroke(); }
+  }
+  const pts = (g, list) => { g.beginPath(); list.forEach(([x, y], n) => (n ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); };
+  function rockFoot(g, x, yb, rx, ry, sd) {   // a little moon-rock footing: flat on the dust, a lit top plane, a tiny crater
+    const P = () => bumpy(g, x, yb, rx, ry, 4, 0.12, sd, true);
+    shape(g, P, MOOND, Math.max(4, ry * 0.2), () => {
+      ell(g, x - rx * 0.18, yb - ry * 1.02, rx * 0.95, ry * 0.6); g.fillStyle = MOON1; g.fill();
+      ell(g, x + rx * 0.42, yb - ry * 0.34, rx * 0.17, ry * 0.17); g.fillStyle = MOONDD; g.fill();
+    });
+  }
+  function flatCrater(g, x, y, r, l, d) {   // a little crater on a rock face: a lit lower lip, a dark bowl
+    ell(g, x + r * 0.04, y + r * 0.1, r * 1.1, r * 0.6); g.fillStyle = l; g.fill();
+    ell(g, x, y, r, r * 0.5); g.fillStyle = d; g.fill();
+  }
+  function shard(g, x, yb, w, h, a, c, l, lw) {   // one crystal shard standing at (x, yb): a lit left face, outlined
+    g.save(); g.translate(x, yb); g.rotate(a);
+    shape(g, () => pts(g, [[-w, 0], [-w, -h * 0.74], [0, -h], [w, -h * 0.74], [w, 0]]), c, lw, () => { pts(g, [[-w, 0], [-w, -h * 0.74], [0, -h], [0, 0]]); g.fillStyle = l; g.fill(); });
+    g.restore();
+  }
+  function facetRock(g, x, yb, r, h, cols, k) {   // a small faceted moon rock: a lit top plane, a darker side plane, the front face
+    const [c, l, d] = cols, q = (k * 0.37) % 1;
+    const P = [[x - r, yb], [x - r * 0.9, yb - h * (0.45 + q * 0.15)], [x - r * (0.5 - q * 0.2), yb - h], [x + r * (0.3 + q * 0.15), yb - h * (0.86 + q * 0.1)], [x + r * 0.86, yb - h * 0.48], [x + r, yb]];
+    const R0 = [x + r * 0.42, yb - h * 0.5], R1 = [x - r * 0.3, yb - h * 0.44];
+    shape(g, () => pts(g, P), c, Math.max(3, r * 0.09), () => {
+      pts(g, [P[1], P[2], P[3], R0, R1]); g.fillStyle = l; g.fill();
+      pts(g, [P[3], P[4], P[5], [x + r * 0.5, yb], R0]); g.fillStyle = d; g.fill();
+    });
+  }
+  function gem(g, cx, cy, s, t) {   // a cut gem (props.js "gem": the classic diamond, a lit crown, a shaded pavilion, a pale table)
+    const p = (list) => list.map(([u, v]) => [cx + (u - 20) * s / 40, cy + (v - 20) * s / 40]);
+    shape(g, () => pts(g, p([[11, 6], [29, 6], [37.5, 15], [20, 36.5], [2.5, 15]])), t[1], Math.max(2.5, s * 0.08), () => {
+      pts(g, p([[11, 6], [29, 6], [37.5, 15], [2.5, 15]])); g.fillStyle = t[0]; g.fill();
+      pts(g, p([[20, 15], [37.5, 15], [20, 36.5]])); g.fillStyle = t[2]; g.fill();
+      pts(g, p([[17, 8.5], [23, 8.5], [24.6, 13.4], [15.4, 13.4]])); g.fillStyle = t[3]; g.fill();
+    });
+  }
+  function flatWin(g, x, y, r, lit) {   // a round window: a metal rim, warm or blue glass, a small cream glint
+    circ(g, x, y, r); fs(g, METD, Math.max(3, r * 0.16));
+    circ(g, x, y, r * 0.7); g.fillStyle = lit ? "#ffe9a8" : "#7fd0f0"; g.fill();
+    ell(g, x - r * 0.24, y - r * 0.24, r * 0.2, r * 0.13, -0.6); g.fillStyle = CREAM; g.fill();
+  }
 
   // ---------- the moon base ----------
   const DOMEC = [[TEALL, TEAL, "#e9f2ff"], [PINKL, PINK, "#fff2f8"], [LILACL, LILAC, "#f4eeff"]];
@@ -145,92 +190,149 @@ window.MOON = (() => {
       rr(g, 40, 300, 920, 22, 10); fs(g, METD, 5);
     }, 1.2);
   }
-  function dishBase() {   // the radar dish's foot: a little turret on legs (the dish itself turns live)
+  function dishBase() {   // the radar dish's foot (prop audit): thick tripod legs on foot pads, a turret with a window, a two-tone
+    // mast up to the dish's pivot (the dish itself turns live, at y 30) and a gold yoke collar under it
     return bake(600, 720, (g) => {
-      shadow(g, 300, 700, 240, 12);
-      for (const [x0, x1] of [[150, 250], [450, 350]]) { g.beginPath(); g.moveTo(x0, 700); g.lineTo(x1, 440); g.strokeStyle = O; g.lineWidth = 26; g.stroke(); g.strokeStyle = METD; g.lineWidth = 14; g.stroke(); }
-      rr(g, 200, 380, 200, 120, 30); fs(g, HULL, 7); porthole(g, 300, 440, 30, true);
-      rr(g, 270, 300, 60, 100, 14); fs(g, METD, 6);
+      shadow(g, 300, 702, 250, 12);
+      for (const [x0, x1] of [[140, 248], [460, 352]]) {
+        g.beginPath(); g.moveTo(x0, 690); g.lineTo(x1, 470); g.strokeStyle = O; g.lineWidth = 40; g.stroke(); g.strokeStyle = METD; g.lineWidth = 26; g.stroke();
+        g.beginPath(); g.moveTo(x0 - 5, 686); g.lineTo(x1 - 5, 474); g.strokeStyle = MET; g.lineWidth = 8; g.stroke();
+        shape(g, () => rr(g, x0 - 50, 672, 100, 30, 10), METDD, 6, () => { g.fillStyle = METD; g.fillRect(x0 - 50, 672, 100, 10); });
+      }
+      shape(g, () => rr(g, 276, 44, 48, 360, 14), METD, 6, () => { g.fillStyle = MET; g.fillRect(276, 44, 15, 360); g.fillStyle = METDD; g.fillRect(310, 44, 16, 360); });
+      for (const y of [150, 270]) shape(g, () => rr(g, 266, y, 68, 22, 9), GOLD, 5, () => { g.fillStyle = GOLDD; g.fillRect(266, y + 12, 68, 12); });
+      shape(g, () => rr(g, 186, 380, 228, 136, 36), HULL, 7, () => { g.fillStyle = METD; g.fillRect(186, 470, 228, 50); g.fillStyle = MET; g.fillRect(186, 380, 228, 18); });
+      flatWin(g, 300, 440, 32, true);
+      rivets(g, 214, 386, 492, 5, 5);
+      shape(g, () => rr(g, 252, 26, 96, 34, 14), GOLD, 6, () => { g.fillStyle = GOLDD; g.fillRect(252, 44, 96, 18); });
     }, 1.2);
   }
-  function dishHead() {   // the dish: a cream bowl with rings, a feed horn on struts, seen side on (drawn turning live)
+  function dishHead() {   // the dish (prop audit): a cream-lilac bowl with ribs, its darker mouth, a gold feed horn on thick
+    // struts and a chunky yoke, seen side on (drawn turning live)
     return bake(520, 420, (g) => {
-      g.beginPath(); g.moveTo(40, 100); g.quadraticCurveTo(260, 470, 480, 100); g.quadraticCurveTo(260, 180, 40, 100); g.closePath(); fs(g, CREAM, 7);
-      g.save(); g.clip(); for (const k of [0.3, 0.55, 0.8]) { g.beginPath(); g.moveTo(40 + 220 * (1 - k), 100 + 230 * (1 - k) * 0.4); g.quadraticCurveTo(260, 100 + 370 * k * 0.55 + 60, 480 - 220 * (1 - k), 100 + 230 * (1 - k) * 0.4); g.strokeStyle = METD; g.lineWidth = 5; g.stroke(); } g.restore();
-      for (const x of [120, 400]) { g.beginPath(); g.moveTo(x, 150); g.lineTo(260, 30); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.strokeStyle = METD; g.lineWidth = 5; g.stroke(); }
-      circ(g, 260, 30, 20); fs(g, CORAL, 5);
-      rr(g, 236, 230, 48, 80, 12); fs(g, METD, 5);
+      shape(g, () => rr(g, 228, 236, 64, 96, 16), METD, 6, () => { g.fillStyle = MET; g.fillRect(228, 236, 20, 96); g.fillStyle = METDD; g.fillRect(274, 236, 20, 96); });
+      const bowl = () => { g.beginPath(); g.moveTo(40, 100); g.quadraticCurveTo(260, 470, 480, 100); g.closePath(); };
+      shape(g, bowl, "#ece4fb", 8, () => {
+        g.fillStyle = "#d9cdf3"; g.beginPath(); g.moveTo(330, 100); g.quadraticCurveTo(340, 300, 260, 290); g.quadraticCurveTo(420, 260, 480, 100); g.closePath(); g.fill();   // the shaded side of the bowl
+        g.strokeStyle = "#c7b9ea"; g.lineWidth = 8;
+        for (const k of [0.32, 0.62]) { g.beginPath(); g.moveTo(40 + 220 * k, 100); g.quadraticCurveTo(260, 100 + 370 * (1 - k) * 0.95, 480 - 220 * k, 100); g.stroke(); }
+        for (const x of [150, 260, 370]) { g.beginPath(); g.moveTo(x, 100); g.lineTo(x + (260 - x) * 0.3, 280); g.stroke(); }
+      });
+      shape(g, () => ell(g, 260, 100, 222, 34), "#cbbdf0", 8, () => { ell(g, 240, 92, 160, 20); g.fillStyle = "#b9a8e6"; g.fill(); });   // the mouth, seen into
+      for (const x of [118, 402]) { g.beginPath(); g.moveTo(x, 104); g.lineTo(260, 44); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = METD; g.lineWidth = 8; g.stroke(); }
+      shape(g, () => pts(g, [[236, 64], [284, 64], [274, 22], [246, 22]]), GOLD, 6, () => { g.fillStyle = GOLDD; g.fillRect(264, 18, 30, 50); });
+      shape(g, () => rr(g, 238, 14, 44, 16, 6), GOLDD, 5);
     }, 1.6);
   }
-  function mast() {   // an antenna mast: a lattice tower with a blinking light on top (the light is drawn live)
+  function mast() {   // an antenna mast (prop audit): a bold lattice of two-tone legs and X braces on a guy-wire anchor block,
+    // a little dish halfway up, a gold platform and a red cap on top (its light blinks live)
     return bake(260, 1040, (g) => {
-      shadow(g, 130, 1022, 100, 10);
-      g.beginPath(); g.moveTo(60, 1020); g.lineTo(115, 120); g.lineTo(145, 120); g.lineTo(200, 1020); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = METD; g.lineWidth = 8; g.stroke();
-      g.beginPath(); for (let k = 0; k < 9; k++) { const y0 = 1020 - k * 100, y1 = y0 - 100, w0 = lerp(70, 15, k / 9), w1 = lerp(70, 15, (k + 1) / 9); g.moveTo(130 - w0, y0); g.lineTo(130 + w1, y1); g.moveTo(130 + w0, y0); g.lineTo(130 - w1, y1); }
-      g.strokeStyle = METD; g.lineWidth = 5; g.stroke();
-      for (const y of [300, 560]) { rr(g, 40, y, 180, 18, 8); fs(g, GOLD, 4); }
-      rr(g, 122, 40, 16, 90, 6); fs(g, METD, 4);
+      shadow(g, 130, 1028, 124, 10);
+      const B = 984, T = 150, xl = (y) => lerp(36, 106, (B - y) / (B - T)), xr = (y) => 260 - xl(y);
+      for (const [x0, x1] of [[34, 112], [226, 148]]) { g.beginPath(); g.moveTo(x0, 986); g.lineTo(x1, 560); g.strokeStyle = O; g.lineWidth = 8; g.stroke(); g.strokeStyle = "#dcd6ec"; g.lineWidth = 3.5; g.stroke(); }   // guy wires
+      g.beginPath();
+      for (let k = 0; k < 8; k++) { const y0 = B - k * (B - T) / 8, y1 = y0 - (B - T) / 8; g.moveTo(xl(y0), y0); g.lineTo(xr(y1), y1); g.moveTo(xr(y0), y0); g.lineTo(xl(y1), y1); }
+      g.strokeStyle = O; g.lineWidth = 18; g.stroke(); g.strokeStyle = METD; g.lineWidth = 9; g.stroke();
+      g.beginPath(); for (let k = 1; k < 8; k++) { const y = B - k * (B - T) / 8; g.moveTo(xl(y), y); g.lineTo(xr(y), y); }
+      g.strokeStyle = O; g.lineWidth = 15; g.stroke(); g.strokeStyle = METDD; g.lineWidth = 7; g.stroke();
+      for (const sd of [-1, 1]) {
+        const xa = sd < 0 ? xl(B) : xr(B), xb = sd < 0 ? xl(T) : xr(T);
+        g.beginPath(); g.moveTo(xa, B); g.lineTo(xb, T); g.strokeStyle = O; g.lineWidth = 28; g.stroke(); g.strokeStyle = METD; g.lineWidth = 17; g.stroke();
+        g.beginPath(); g.moveTo(xa - 3, B); g.lineTo(xb - 3, T); g.strokeStyle = MET; g.lineWidth = 5; g.stroke();
+      }
+      // the little dish on its arm, halfway up
+      shape(g, () => rr(g, 56, 462, 36, 14, 5), METD, 4);
+      shape(g, () => { g.beginPath(); g.ellipse(58, 469, 22, 46, 0, Math.PI * 0.5, Math.PI * 1.5); g.closePath(); }, "#ece4fb", 5, () => { g.fillStyle = "#d9cdf3"; g.fillRect(36, 469, 30, 50); });
+      shape(g, () => circ(g, 30, 469, 9), GOLD, 4);
+      // the anchor block, with the guy wires' eyes
+      shape(g, () => rr(g, 20, 980, 220, 52, 12), METD, 6, () => { g.fillStyle = MET; g.fillRect(20, 980, 220, 15); g.fillStyle = METDD; g.fillRect(198, 980, 44, 60); });
+      for (const x of [34, 226]) shape(g, () => circ(g, x, 986, 9), GOLD, 4);
+      rivets(g, 70, 190, 1014, 4, 6);
+      // the top: a gold platform, a pole, a gold ring, the red cap
+      shape(g, () => rr(g, 94, T - 10, 72, 20, 7), GOLD, 5, () => { g.fillStyle = GOLDD; g.fillRect(94, T, 72, 12); });
+      shape(g, () => rr(g, 121, 60, 18, 84, 6), METD, 5);
+      shape(g, () => rr(g, 108, 90, 44, 16, 7), GOLD, 4);
+      shape(g, () => circ(g, 130, 44, 22), CORAL, 5, () => { circ(g, 123, 37, 10); g.fillStyle = "#ffb3a8"; g.fill(); g.fillStyle = CORALD; g.fillRect(108, 54, 44, 14); });
     }, 1.2);
   }
-  function lamp() {   // a moon lamp: a slim post, a crescent bracket and a glowing orb
+  function lamp() {   // a moon lamp (prop audit): a moon-rock footing, a two-tone column with gold collars, a domed lantern
+    // head with a gold rim and a star finial (its glow is live, round y 86)
     return bake(160, 560, (g) => {
-      rr(g, 66, 130, 28, 420, 10); fs(g, METD, 5);
-      rr(g, 46, 520, 68, 30, 10); fs(g, METDD, 5);
-      g.beginPath(); g.arc(80, 90, 52, Math.PI * 0.62, Math.PI * 2.38); g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 7; g.stroke();
-      circ(g, 80, 86, 34); fs(g, "#fff3c4", 6);
-      ell(g, 70, 76, 10, 7, -0.5); g.fillStyle = "#fff"; g.fill();
+      rockFoot(g, 80, 556, 60, 42, 1);
+      shape(g, () => rr(g, 46, 490, 68, 30, 10), METDD, 5, () => { g.fillStyle = METD; g.fillRect(46, 490, 68, 10); });
+      shape(g, () => rr(g, 61, 140, 38, 360, 13), METD, 5, () => { g.fillStyle = MET; g.fillRect(61, 140, 13, 360); g.fillStyle = METDD; g.fillRect(86, 140, 14, 360); });
+      for (const y of [300, 460]) shape(g, () => rr(g, 52, y, 56, 22, 10), GOLD, 4, () => { g.fillStyle = GOLDD; g.fillRect(52, y + 12, 56, 11); });
+      shape(g, () => rr(g, 66, 132, 28, 16, 5), METDD, 4);
+      shape(g, () => rr(g, 34, 62, 92, 62, 22), "#ffe9a8", 6, () => { g.fillStyle = "#fff6d0"; g.fillRect(34, 62, 34, 62); g.fillStyle = GOLDD; g.fillRect(77, 62, 7, 62); circ(g, 54, 86, 8); g.fillStyle = CREAM; g.fill(); });
+      shape(g, () => rr(g, 26, 114, 108, 24, 11), GOLD, 5, () => { g.fillStyle = GOLDD; g.fillRect(26, 127, 108, 12); });
+      shape(g, () => { g.beginPath(); g.arc(80, 70, 46, Math.PI, 0); g.closePath(); }, GOLD, 5, () => { ell(g, 62, 48, 15, 8, -0.5); g.fillStyle = GOLDL; g.fill(); g.fillStyle = GOLDD; g.fillRect(100, 20, 30, 52); });
+      star5(g, 80, 22, 14, 6.5); fs(g, GOLD, 4);
     }, 2);
   }
-  const FLAGC = [[CORAL, GOLD], [TEAL, CREAM], [LILAC, GOLD]];
-  function flag(v) {   // a moon flag on a stiff rod (no wind up here): a star on it
-    const [c, s] = FLAGC[v];
+  const FLAGC = [[CORAL, CORALD, GOLD], [TEAL, TEALD, CREAM], [LILAC, LILACD, GOLD]];
+  function flag(v) {   // a moon flag (prop audit): a waving two-tone flag with a star, a two-tone pole, a gold finial, a little
+    // base plate on a moon rock
+    const [c, cd, s] = FLAGC[v];
     return bake(240, 580, (g) => {
-      rr(g, 30, 30, 16, 540, 6); fs(g, METD, 5); circ(g, 38, 26, 14); fs(g, GOLD, 5);
-      rr(g, 46, 54, 180, 14, 6); fs(g, METD, 4);
-      g.beginPath(); g.moveTo(46, 66); g.lineTo(226, 66); g.quadraticCurveTo(214, 130, 226, 196); g.lineTo(46, 196); g.closePath(); fs(g, c, 6);
-      star5(g, 136, 130, 40, 17); fs(g, s, 5);
+      rockFoot(g, 42, 576, 30, 22, v + 1);
+      shape(g, () => rr(g, 18, 530, 44, 22, 7), METDD, 5, () => { g.fillStyle = METD; g.fillRect(18, 530, 44, 8); });
+      shape(g, () => rr(g, 31, 40, 16, 494, 6), METD, 5, () => { g.fillStyle = MET; g.fillRect(31, 40, 6, 494); });
+      const F = () => { g.beginPath(); g.moveTo(46, 60); g.bezierCurveTo(100, 38, 160, 86, 226, 62); g.lineTo(222, 192); g.bezierCurveTo(160, 216, 100, 168, 46, 190); g.closePath(); };
+      shape(g, F, c, 6, () => { g.beginPath(); g.moveTo(128, 0); g.bezierCurveTo(146, 70, 146, 140, 126, 240); g.lineTo(184, 240); g.bezierCurveTo(202, 140, 202, 70, 184, 0); g.closePath(); g.fillStyle = cd; g.fill(); });
+      star5(g, 92, 122, 34, 15); fs(g, s, 4);
+      shape(g, () => circ(g, 39, 30, 15), GOLD, 5, () => { circ(g, 34, 25, 6); g.fillStyle = GOLDL; g.fill(); });
     }, 1.4);
   }
-  function crater(v) {   // a crater lying in the dust: a raised rim lit on its far side, a shaded bowl, a soft shadow
+  function crater(v) {   // a crater lying in the dust (prop audit): a flat apron, a raised rim lit at the back, a shaded back
+    // wall, a darker floor at the front with a little crater in it, pebbles on the rim
     return bake(900, [280, 265, 280][v], (g) => {   // v1 cut to 265 so its rim reaches the bottom row (it floated)
       const cx = 450, cy = 150, rx = [370, 320, 380][v], ry = [96, 84, 104][v];
-      ell(g, cx, cy + 6, rx + 26, ry + 24); g.fillStyle = MOONL; g.fill();
-      ell(g, cx, cy, rx + 26, ry + 22); g.strokeStyle = "rgba(122,78,50,.55)"; g.lineWidth = 4; g.stroke();
-      ell(g, cx, cy, rx, ry); fs(g, MOOND, 6);
-      g.save(); ell(g, cx, cy, rx, ry); g.clip(); ell(g, cx - rx * 0.14, cy - ry * 0.4, rx * 0.95, ry * 0.95); g.fillStyle = MOONDD; g.fill();
-      ell(g, cx + rx * 0.3, cy + ry * 0.36, rx * 0.4, ry * 0.3); g.fillStyle = MOON1; g.fill(); g.restore();
-      if (v !== 1) { ell(g, cx + rx * 0.5, cy - ry * 0.05, rx * 0.12, ry * 0.12); fs(g, MOONDD, 4); }
-      for (let k = 0; k < 6; k++) { const a = k * 1.05 + v; ell(g, cx + Math.cos(a) * (rx + 46), cy + Math.sin(a) * (ry + 34), 14, 6); g.fillStyle = MOON1; g.fill(); }
+      ell(g, cx, cy + 6, rx + 26, ry + 24); fs(g, MOON0, 5);
+      ell(g, cx, cy - 4, rx + 16, ry + 14); g.fillStyle = MOONL; g.fill();
+      shape(g, () => ell(g, cx, cy + 4, rx, ry), MOON1, 6, () => {
+        ell(g, cx + rx * 0.04, cy + ry * 0.36, rx * 0.97, ry * 0.86); g.fillStyle = MOOND; g.fill();
+        ell(g, cx + rx * 0.08, cy + ry * 0.56, rx * 0.86, ry * 0.7); g.fillStyle = MOONDD; g.fill();
+        ell(g, cx - rx * 0.3, cy + ry * 0.66, rx * 0.36, ry * 0.22); g.fillStyle = "#998eb8"; g.fill();
+        const sx = cx + rx * (v === 1 ? -0.42 : 0.38), sy = cy + ry * 0.5, sr = rx * 0.1;
+        ell(g, sx + sr * 0.05, sy + sr * 0.12, sr * 1.15, sr * 0.5); g.fillStyle = MOOND; g.fill();
+        ell(g, sx, sy, sr, sr * 0.38); g.fillStyle = "#766a96"; g.fill();
+      });
+      for (const a of [-2.5 + v * 0.3, -0.9 - v * 0.2, 2.75]) pebble(g, cx + Math.cos(a) * (rx + 8), cy - 4 + Math.sin(a) * (ry + 6), 20, [MOON1, MOONL, MOOND], 5);
     }, 1.2);
   }
-  const BOULC = [[MOON1, MOONL, MOOND], ["#c4b6d6", "#ded2ec", "#a696c0"], ["#cbc3d8", "#e4dcef", "#a9a0bf"]];
-  function boulder(v) {   // a moon boulder: layered ledges, little craters, a sparkly crystal tucked in
-    const [c, l, d] = BOULC[v];
+  const BOULC = [[MOON1, MOONL, "#a196c0", "#857aa6"], ["#c4b6d6", "#e2d8f0", "#9f8fbb", "#806f9e"], ["#c0b8d2", "#e4dcef", "#9f96b8", "#827a9e"]];
+  function boulder(v) {   // a long moon boulder (prop audit): a chunky faceted slab, a lit top plane, a darker end and foot,
+    // two craters on its face, a crystal sprout tucked against it
+    const [c, l, d, dd] = BOULC[v], k = [1, 0.86, 1.12][v], Y = (y) => 440 - (440 - y) * k;
     return bake(620, 460, (g) => {
-      shadow(g, 310, 440, 270, 16);
-      seed = 70 + v * 9;
-      bumpy(g, 310, 300, 260, 150, 5, 0.1, v * 2, true); fs(g, c, 7);
-      g.save(); bumpy(g, 310, 300, 260, 150, 5, 0.1, v * 2, true); g.clip();
-      for (let k = 0; k < 3; k++) {   // ledges: a lighter lip, a shadow under it
-        const y = 210 + k * 70;
-        g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= 620; x += 60) g.quadraticCurveTo(x + 30, y - 16 - rnd() * 12, x + 60, y + (rnd() - 0.5) * 12); g.lineTo(620, y + 30); g.lineTo(0, y + 30); g.closePath(); g.fillStyle = d; g.fill();
-        g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= 620; x += 60) g.quadraticCurveTo(x + 30, y - 16 - rnd() * 12, x + 60, y + (rnd() - 0.5) * 12); g.strokeStyle = l; g.lineWidth = 7; g.stroke();
-      }
-      for (let k = 0; k < 5; k++) { const x = 120 + rnd() * 380, y = 200 + rnd() * 190, r = 10 + rnd() * 16; ell(g, x, y, r, r * 0.7); fs(g, d, 3); ell(g, x - r * 0.2, y - r * 0.2, r * 0.6, r * 0.4); g.fillStyle = l; g.fill(); }
-      g.restore();
-      bumpy(g, 310, 300, 260, 150, 5, 0.1, v * 2, true); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
-      // a crystal tucked against it
-      const cx = [470, 160, 420][v], cy = 440, cc = [PINK, TEAL, LILAC][v];
-      for (const [dx, h, a] of [[0, 120, 0], [-30, 80, -0.4], [32, 70, 0.4]]) { g.save(); g.translate(cx + dx, cy); g.rotate(a); g.beginPath(); g.moveTo(-16, 0); g.lineTo(-16, -h * 0.75); g.lineTo(0, -h); g.lineTo(16, -h * 0.75); g.lineTo(16, 0); g.closePath(); fs(g, cc, 5); g.beginPath(); g.moveTo(-6, -8); g.lineTo(-6, -h * 0.7); g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 5; g.stroke(); g.restore(); }
+      shadow(g, 310, 440, 280, 16);
+      const S = [[36, 440], [50, Y(344)], [112, Y(270)], [232, Y(228)], [372, Y(238)], [484, Y(272)], [566, Y(340)], [590, 440]];
+      const R = [[60, Y(350)], [184, Y(318)], [330, Y(326)], [466, Y(338)], [552, Y(362)]];   // the ridge where the top plane meets the face
+      shape(g, () => pts(g, S), c, 7, () => {
+        pts(g, [S[1], S[2], S[3], S[4], S[5], S[6], R[4], R[3], R[2], R[1], R[0]]); g.fillStyle = l; g.fill();
+        pts(g, [R[3], R[4], S[6], S[7], [470, 440]]); g.fillStyle = d; g.fill();
+        pts(g, [[0, 440], [620, 440], [620, 416], [300, 420], [0, 412]]); g.fillStyle = d; g.fill();
+        flatCrater(g, [180, 290, 180][v], Y(384), 34, l, dd); flatCrater(g, [356, 420, 300][v], Y(398), 21, l, dd);
+      });
+      const cx = [470, 160, 420][v], cc = [PINK, TEAL, LILAC][v], cl = [PINKL, TEALL, LILACL][v];
+      for (const [dx, h, a] of [[-30, 80, -0.4], [32, 70, 0.4], [0, 120, 0]]) shard(g, cx + dx, 444, 16, h, a, cc, cl, 5);
+      for (const [px, py, pr] of [[[56, 446, 14], [600, 448, 10]], [[40, 448, 11], [560, 446, 15]], [[60, 446, 15], [596, 449, 10]]][v]) pebble(g, px, py, pr, [c, l, d], 4);
     }, 1.1);
   }
-  function rockl(v) {   // little rocks and pebbles by the kerb (each cut to its rocks' feet so they sit on the dust)
+  const ROCKLC = [[MOON1, MOONL, MOOND], ["#c4b6d6", "#ded2ec", "#a696c0"], [MOOND, MOON1, MOONDD]];
+  function rockl(v) {   // little rocks by the kerb (prop audit): faceted, each with a lit top and a dark side, a tiny crater on
+    // one and a crystal sprout by another (each cut to its rocks' feet so they sit on the dust)
     return bake(320, [157, 156, 161][v], (g) => {
-      for (const [x, y, r] of [[[90, 120, 60], [190, 130, 40], [250, 140, 26]], [[80, 130, 40], [170, 116, 64], [260, 140, 24]], [[110, 126, 56], [220, 140, 34], [40, 144, 20]]][v]) {
-        shadow(g, x, y + r * 0.4, r * 1.05, r * 0.2);
-        bumpy(g, x, y, r, r * 0.7, 4, 0.12, x, true); fs(g, [MOON1, "#c4b6d6", MOOND][(x / 10 | 0) % 3], 5);
-        ell(g, x - r * 0.3, y - r * 0.32, r * 0.3, r * 0.14); g.fillStyle = MOONL; g.fill();
-      }
+      const list = [[[90, 120, 60], [190, 130, 40], [250, 140, 26]], [[80, 130, 40], [170, 116, 64], [260, 140, 24]], [[110, 126, 56], [220, 140, 34], [40, 144, 20]]][v];
+      list.forEach(([x, y, r], n) => { const yb = y + r * 0.38; shadow(g, x + r * 0.1, yb, r * 1.12, r * 0.16); });
+      list.forEach(([x, y, r], n) => {
+        const yb = y + r * 0.38, cols = ROCKLC[(n + v) % 3];
+        facetRock(g, x, yb, r, r * 0.82, cols, n + v * 2);
+        if (n === 0) flatCrater(g, x - r * 0.2, yb - r * 0.22, r * 0.16, cols[1], cols[2] === MOONDD ? "#7f749e" : MOONDD);
+      });
+      const [x1, y1, r1] = list[1], yb1 = y1 + r1 * 0.38;
+      shard(g, x1 + r1 * 0.82, yb1 + 1, 6, 26, 0.35, [TEAL, PINK, LILAC][v], [TEALL, PINKL, LILACL][v], 3);
+      shard(g, x1 + r1 * 0.68, yb1 + 1, 7, 36, 0.05, [TEAL, PINK, LILAC][v], [TEALL, PINKL, LILACL][v], 3);
     }, 2);
   }
   function rover() {   // a little moon buggy: six mesh wheels, a cream body, a dish and a little light (nobody in it)
@@ -245,37 +347,73 @@ window.MOON = (() => {
       circ(g, 452, 210, 18); fs(g, "#fff3c4", 5);
     }, 1.6);
   }
-  function crates() {   // supply crates, a star stencilled on each
+  function crates() {   // supply crates (prop audit): cargo boxes with metal corner brackets, latches and a stencil band, a
+    // shaded foot; the top one open, its lid tipped back, gems and a moon rock showing
     return bake(520, 420, (g) => {
-      shadow(g, 260, 404, 230, 12);
-      for (const [x, y, w, c] of [[40, 220, 200, CORAL], [250, 230, 190, TEAL], [130, 40, 190, GOLD]]) {
-        rr(g, x, y, w, w * 0.9, 18); fs(g, c, 7); rr(g, x + 16, y + 16, w - 32, w * 0.9 - 32, 10); g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 6; g.stroke();
-        star5(g, x + w / 2, y + w * 0.45, w * 0.2, w * 0.09); fs(g, CREAM, 4);
-      }
+      shadow(g, 260, 404, 236, 12);
+      const box = (x, y, w, h, c, cd, open) => {
+        shape(g, () => rr(g, x, y, w, h, 14), c, 7, () => {
+          g.fillStyle = cd; g.fillRect(x, y + h * 0.8, w, h * 0.3);
+          rr(g, x + 12, y + h * 0.36, w - 24, h * 0.26, 6); g.fill();
+          star5(g, x + w / 2, y + h * 0.49, h * 0.1, h * 0.045); g.fillStyle = CREAM; g.fill();
+          for (const [bx, by] of [[x, y], [x + w - 32, y], [x, y + h - 32], [x + w - 32, y + h - 32]]) {
+            rr(g, bx, by, 32, 32, 4); g.fillStyle = METD; g.fill();
+            circ(g, bx + 16, by + 16, 5); g.fillStyle = METDD; g.fill();
+          }
+        });
+        if (!open) shape(g, () => rr(g, x + w / 2 - 16, y - 8, 32, 30, 6), METD, 5, () => { g.fillStyle = METDD; g.fillRect(x + w / 2 - 16, y + 8, 32, 16); });
+      };
+      box(40, 220, 200, 180, CORAL, CORALD);
+      box(252, 232, 190, 170, TEAL, TEALD);
+      // the open crate on top: its lid tipped back, what's in it, then its front
+      const x = 150, y = 92, w = 184, h = 128;
+      shape(g, () => pts(g, [[x + 4, y + 6], [x + w - 4, y + 6], [x + w - 26, y - 42], [x + 22, y - 52]]), GOLDD, 6, () => { g.fillStyle = "#c98a20"; g.fillRect(x, y - 20, w, 30); });
+      shape(g, () => rr(g, x + 8, y - 8, w - 16, 22, 6), "#8a5a3a", 5);
+      pebble(g, x + 48, y - 2, 22, [MOON1, MOONL, MOOND], 5);
+      gem(g, x + 132, y - 4, 40, [TEALL, TEAL, TEALD, "#e6fbf8"]);
+      gem(g, x + 92, y - 10, 50, ["#ffd1e0", "#ff8fb0", "#d9557e", "#ffe8ef"]);
+      box(x, y, w, h, GOLD, GOLDD, true);
     }, 1.6);
   }
-  function pad() {   // a landing pad: a round platform with a big gold star (its lights blink live)
+  function pad() {   // a landing pad (prop audit): a darker edge, a bevelled deck, a gold ring and two-tone star, gold landing
+    // lights round the rim (they blink live) and a ramp down its front
     return bake(920, 280, (g) => {
       ell(g, 460, 170, 440, 96); fs(g, METDD, 7);
-      ell(g, 460, 150, 440, 96); fs(g, HULL, 7);
-      ell(g, 460, 150, 330, 70); g.strokeStyle = GOLD; g.lineWidth = 10; g.stroke();
+      shape(g, () => ell(g, 460, 150, 440, 96), HULL, 7, () => { ell(g, 456, 144, 410, 82); g.fillStyle = MET; g.fill(); });
+      ell(g, 460, 150, 330, 70); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 9; g.stroke();
       g.save(); g.translate(460, 150); g.scale(1, 0.22); star5(g, 0, 0, 260, 110); g.restore(); fs(g, GOLD, 5);
+      g.save(); g.translate(452, 146); g.scale(1, 0.22); star5(g, 0, 0, 170, 70); g.restore(); g.fillStyle = GOLDL; g.fill();
+      for (let n = 0; n < 8; n++) { const a = n * TAU / 8, lx = 460 + Math.cos(a) * 405, ly = 150 + Math.sin(a) * 95; circ(g, lx, ly, 15); fs(g, GOLD, 4); circ(g, lx - 4, ly - 4, 5); g.fillStyle = GOLDL; g.fill(); }
+      shape(g, () => pts(g, [[600, 232], [716, 224], [772, 274], [574, 276]]), METD, 6, () => { g.fillStyle = MET; g.fillRect(560, 224, 230, 12); g.fillStyle = METDD; for (const yy of [248, 262]) g.fillRect(560, yy, 230, 5); });
     }, 1.4);
   }
   // the rocket and its launch tower (the rocket is drawn live: it sits, then launches)
   const RK = { w: 760, h: 1560, padY: 1480, rx: 300 };
-  function rocketTower() {
+  function rocketTower() {   // (prop audit) a concrete pad with a flame trench; a chunky red gantry: two two-tone girder legs,
+    // bold cream X braces, swing-arm platforms with gold railings reaching to the rocket, a top deck and a gold beacon
     return bake(RK.w, RK.h, (g) => {
-      shadow(g, 380, 1540, 340, 16);
-      rr(g, 60, 1460, 640, 80, 24); fs(g, METD, 7); rivets(g, 100, 660, 1500, 12, 6);
-      // the tower: a lattice on the right with arms reaching to the rocket
-      const tx = 560;
-      g.beginPath(); g.moveTo(tx - 60, 1460); g.lineTo(tx - 40, 200); g.moveTo(tx + 60, 1460); g.lineTo(tx + 40, 200); g.strokeStyle = O; g.lineWidth = 22; g.stroke(); g.strokeStyle = CORAL; g.lineWidth = 12; g.stroke();
-      g.beginPath(); for (let k = 0; k < 12; k++) { const y0 = 1460 - k * 105, y1 = y0 - 105, w0 = lerp(60, 40, k / 12), w1 = lerp(60, 40, (k + 1) / 12); g.moveTo(tx - w0, y0); g.lineTo(tx + w1, y1); g.moveTo(tx + w0, y0); g.lineTo(tx - w1, y1); }
-      g.strokeStyle = CREAM; g.lineWidth = 6; g.stroke();
-      for (const y of [500, 900, 1250]) { rr(g, RK.rx + 70, y, tx - RK.rx - 90, 22, 10); fs(g, GOLD, 5); }
-      rr(g, tx - 50, 170, 100, 50, 14); fs(g, CREAM, 6);
-      circ(g, tx, 150, 22); fs(g, PINK, 5);
+      shadow(g, 380, 1542, 350, 14);
+      shape(g, () => rr(g, 40, 1452, 680, 90, 24), METD, 8, () => { g.fillStyle = MET; g.fillRect(40, 1452, 680, 26); g.fillStyle = METDD; g.fillRect(40, 1514, 680, 30); });
+      shape(g, () => rr(g, RK.rx - 96, 1486, 192, 50, 14), "#5b4f6e", 6, () => { g.fillStyle = "#463c5a"; g.fillRect(RK.rx - 96, 1486, 192, 18); });   // the flame trench
+      rivets(g, 470, 690, 1500, 6, 6);
+      const tx = 560, L0 = tx - 100, L1 = tx - 60, R0 = tx + 60, R1 = tx + 100, top = 230, bot = 1460, n = 10, st = (bot - top) / n;
+      g.beginPath(); for (let k = 0; k < n; k++) { const y0 = bot - k * st, y1 = y0 - st; g.moveTo(L1, y0); g.lineTo(R0, y1); g.moveTo(R0, y0); g.lineTo(L1, y1); }
+      g.strokeStyle = O; g.lineWidth = 22; g.stroke(); g.strokeStyle = CREAM; g.lineWidth = 12; g.stroke();
+      for (let k = 1; k < n; k++) { const y = bot - k * st; shape(g, () => rr(g, L1 - 4, y - 9, R0 - L1 + 8, 18, 6), CORALD, 5); }
+      for (const [a, b] of [[L0, L1], [R0, R1]]) shape(g, () => rr(g, a, top, b - a, bot - top, 8), CORAL, 7, () => { g.fillStyle = CORALD; g.fillRect(a + 24, top, 20, bot - top); g.fillStyle = "#ffb3a8"; g.fillRect(a, top, 9, bot - top); });
+      for (const y of [520, 900, 1250]) {   // the swing arms, a truss under each, a gold railing along it
+        g.beginPath(); g.moveTo(L0, y + 96); g.lineTo(440, y + 28); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = METDD; g.lineWidth = 8; g.stroke();
+        for (const x of [412, 436]) shape(g, () => rr(g, x, y - 46, 12, 50, 4), GOLD, 4);
+        shape(g, () => rr(g, 404, y - 54, L0 - 404, 14, 6), GOLD, 4);
+        shape(g, () => rr(g, 392, y, L0 - 392 + 6, 30, 8), METD, 6, () => { g.fillStyle = MET; g.fillRect(392, y, L0 - 386, 10); });
+      }
+      // the top deck, its railing, the beacon
+      for (const x of [tx - 112, tx - 56, tx + 44, tx + 100]) shape(g, () => rr(g, x, top - 76, 12, 50, 4), GOLD, 4);
+      shape(g, () => rr(g, tx - 120, top - 84, 240, 14, 6), GOLD, 4);
+      shape(g, () => rr(g, tx - 126, top - 30, 252, 38, 10), GOLD, 6, () => { g.fillStyle = GOLDD; g.fillRect(tx - 126, top - 10, 252, 20); });
+      shape(g, () => rr(g, tx - 9, top - 128, 18, 100, 6), METD, 5);
+      shape(g, () => circ(g, tx, top - 140, 28), GOLD, 6, () => { circ(g, tx - 9, top - 150, 11); g.fillStyle = GOLDL; g.fill(); g.fillStyle = GOLDD; g.fillRect(tx + 8, top - 170, 30, 60); });
+      shape(g, () => rr(g, tx - 20, top - 178, 40, 16, 7), METD, 5);
     }, 1);
   }
   function rocket() {   // a friendly rocket: a cream body, coral fins and nose, round windows, a gold band
@@ -291,12 +429,24 @@ window.MOON = (() => {
       g.beginPath(); g.moveTo(cx - 60, 90); g.quadraticCurveTo(cx - 78, 300, cx - 70, 520); g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 14; g.lineCap = "round"; g.stroke();
     }, 1);
   }
-  function plinth() {   // a beetle statue's plinth: a round stone drum, a gold band, a little star plaque
+  function plinth() {   // a beetle statue's plinth (prop audit): a stone drum with a darker side and block joints, a cap with a
+    // lit top, a base step, and a gold plaque with a beetle on it (the golden beetle itself is Beetle Match's own art, live)
     return bake(320, 300, (g) => {
-      shadow(g, 160, 286, 140, 10);
-      rr(g, 40, 120, 240, 160, 30); fs(g, MOONL, 7);
-      rr(g, 24, 100, 272, 40, 16); fs(g, METD, 6); rr(g, 40, 220, 240, 18, 8); fs(g, GOLD, 4);
-      star5(g, 160, 180, 26, 11); fs(g, GOLD, 4);
+      shadow(g, 160, 290, 146, 9);
+      shape(g, () => rr(g, 28, 258, 264, 30, 10), METD, 6, () => { g.fillStyle = MET; g.fillRect(28, 258, 264, 9); g.fillStyle = METDD; g.fillRect(250, 258, 44, 32); });
+      shape(g, () => rr(g, 42, 124, 236, 140, 26), MOONL, 7, () => {
+        g.fillStyle = MOON1; g.fillRect(214, 120, 70, 150);
+        g.fillStyle = MOOND; g.fillRect(40, 190, 240, 5); for (const [x, y0] of [[110, 124], [200, 124], [80, 195], [160, 195], [240, 195]]) g.fillRect(x, y0, 5, 66);
+      });
+      shape(g, () => rr(g, 24, 100, 272, 40, 16), METD, 6, () => { g.fillStyle = MET; g.fillRect(24, 100, 272, 13); g.fillStyle = METDD; g.fillRect(250, 100, 50, 42); });
+      shape(g, () => rr(g, 112, 158, 96, 78, 12), GOLD, 5, () => {
+        g.fillStyle = GOLDD; g.fillRect(112, 222, 96, 16);
+        g.strokeStyle = GOLDD; g.lineWidth = 6; g.lineCap = "round"; g.beginPath();
+        for (const sd of [-1, 1]) for (const [y, dx, dy] of [[186, 18, -6], [198, 20, 2], [210, 17, 9]]) { g.moveTo(160 + sd * 8, y); g.lineTo(160 + sd * dx, y + dy); }
+        g.stroke();
+        ell(g, 160, 199, 13, 17); g.fillStyle = GOLDD; g.fill(); circ(g, 160, 177, 8); g.fill();
+        g.fillStyle = GOLD; g.fillRect(157.5, 186, 5, 30);
+      });
     }, 2);
   }
   // THE CLOCK GATE: the moon base's great domed gate over the road. 1900 x 1500 (1 px = ~3.9 world)
@@ -352,11 +502,19 @@ window.MOON = (() => {
       rr(g, 690, 690, 520, 90, 30); fs(g, NAVY, 8); words(g, "Moon Base", 950, 735, 480, 66, GOLDL);
     }, 1);
   }
-  function pylon() {   // a light pylon by the launch ramp: a slim tower with a glowing gold orb (its glow is live)
+  function pylon() {   // a light pylon by the launch ramp (prop audit): a tapered two-tone tower on coral fins, gold bands, a
+    // gold collar and a gold star light on top (its glow is live, round y 86)
     return bake(180, 760, (g) => {
-      g.beginPath(); g.moveTo(50, 750); g.lineTo(78, 120); g.lineTo(102, 120); g.lineTo(130, 750); g.closePath(); fs(g, HULL, 6);
-      for (const y of [260, 420, 580]) { rr(g, 56, y, 68, 16, 7); fs(g, GOLD, 4); }
-      circ(g, 90, 86, 46); fs(g, GOLDL, 6); circ(g, 90, 86, 26); g.fillStyle = "#fff"; g.fill();
+      const hw = (y) => lerp(36, 10, (748 - y) / 618);
+      for (const sd of [-1, 1]) shape(g, () => { g.beginPath(); g.moveTo(90 + sd * 26, 590); g.quadraticCurveTo(90 + sd * 68, 670, 90 + sd * 78, 744); g.lineTo(90 + sd * 30, 744); g.closePath(); }, CORAL, 5, () => { g.fillStyle = CORALD; g.fillRect(sd < 0 ? 0 : 90, 708, 90, 50); });
+      shape(g, () => pts(g, [[54, 748], [80, 130], [100, 130], [126, 748]]), HULL, 6, () => {
+        pts(g, [[54, 748], [80, 130], [87, 130], [70, 748]]); g.fillStyle = MET; g.fill();
+        pts(g, [[108, 748], [94, 130], [100, 130], [126, 748]]); g.fillStyle = METD; g.fill();
+      });
+      for (const y of [260, 420, 580]) { const w = hw(y) + 7; shape(g, () => rr(g, 90 - w, y, w * 2, 20, 8), GOLD, 4, () => { g.fillStyle = GOLDD; g.fillRect(90 - w, y + 11, w * 2, 10); }); }
+      shape(g, () => rr(g, 34, 736, 112, 20, 8), METDD, 5, () => { g.fillStyle = METD; g.fillRect(34, 736, 112, 7); });
+      shape(g, () => rr(g, 70, 116, 40, 20, 8), GOLD, 4, () => { g.fillStyle = GOLDD; g.fillRect(70, 127, 40, 10); });
+      shape(g, () => star5(g, 90, 80, 50, 24), GOLD, 6, () => { star5(g, 85, 74, 32, 15); g.fillStyle = GOLDL; g.fill(); circ(g, 82, 72, 7); g.fillStyle = CREAM; g.fill(); });
     }, 1.4);
   }
 
@@ -457,60 +615,62 @@ window.MOON = (() => {
       g.fillStyle = "rgba(255,246,255,.55)"; for (let k = 0; k < 8; k++) { const a = rnd() * TAU; g.beginPath(); g.arc(210 + Math.cos(a) * (178 + rnd() * 12), 190 + Math.sin(a) * (165 + rnd() * 8), 2.2, 0, TAU); g.fill(); }
     }, 1.4);
   }
-  function iceChunk(v) {   // a chunk of ring ice (round 6): many facets in four blues by where they face, inner cracks, a
-    // frosty rim light on the lit edges, a bright glint
+  function iceChunk(v) {   // a chunk of ring ice (prop audit): facets in flat blues by where they face (a pale blue top, never
+    // white, no gloss streaks), a paler table facet across the middle, a small drawn cream sparkle on one facet
     return bake(300, 300, (g) => {
-      const pts = v ? [[60, 120], [100, 66], [140, 40], [205, 52], [250, 90], [272, 150], [260, 200], [215, 248], [160, 270], [96, 256], [50, 220], [40, 170]]
+      const P = v ? [[60, 120], [100, 66], [140, 40], [205, 52], [250, 90], [272, 150], [260, 200], [215, 248], [160, 270], [96, 256], [50, 220], [40, 170]]
         : [[40, 160], [62, 104], [100, 60], [156, 38], [210, 40], [248, 90], [270, 150], [246, 214], [200, 260], [140, 268], [90, 250], [52, 210]];
-      const n = pts.length, ox = 150, oy = 145, path = () => { g.beginPath(); pts.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); };
-      const face = (k) => { const [ax, ay] = pts[k], [bx, by] = pts[(k + 1) % n]; return Math.cos(Math.atan2((ay + by) / 2 - oy, (ax + bx) / 2 - ox) + 2.36); };
-      path(); g.fillStyle = "#d9f2ff"; g.fill();
-      g.save(); path(); g.clip();
-      for (let k = 0; k < n; k++) { const [ax, ay] = pts[k], [bx, by] = pts[(k + 1) % n], f = face(k);
-        g.beginPath(); g.moveTo(ox, oy); g.lineTo(ax, ay); g.lineTo(bx, by); g.closePath(); g.fillStyle = f > 0.5 ? "#f4fcff" : f > 0 ? "#d2eefc" : f > -0.5 ? "#a9d8f2" : "#86bfe4"; g.fill(); }
-      g.beginPath(); g.moveTo(ox - 30, oy - 20); g.lineTo(ox + 24, oy - 34); g.lineTo(ox + 40, oy + 10); g.lineTo(ox - 6, oy + 30); g.closePath(); g.fillStyle = "rgba(255,255,255,.55)"; g.fill();
-      g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 3; g.beginPath(); g.moveTo(90, 190); g.lineTo(130, 170); g.lineTo(150, 196); g.moveTo(190, 110); g.lineTo(214, 140); g.stroke();
-      g.strokeStyle = "rgba(90,130,190,.35)"; g.lineWidth = 2.5; g.beginPath(); for (const p of pts) { g.moveTo(ox, oy); g.lineTo(p[0], p[1]); } g.stroke();
-      g.restore();
-      path(); g.strokeStyle = O; g.lineWidth = 7; g.lineJoin = "round"; g.stroke();
-      g.strokeStyle = "rgba(255,255,255,.95)"; g.lineWidth = 4; g.lineCap = "round";
-      for (let k = 0; k < n; k++) { if (face(k) < 0.4) continue; const [ax, ay] = pts[k], [bx, by] = pts[(k + 1) % n]; g.beginPath(); g.moveTo(ax + (ox - ax) * 0.05, ay + (oy - ay) * 0.05); g.lineTo(bx + (ox - bx) * 0.05, by + (oy - by) * 0.05); g.stroke(); }
-      twinkle(g, pts[2][0] + 10, pts[2][1] + 34, 22); g.fillStyle = "#fff"; g.fill();
+      const n = P.length, ox = 150, oy = 145;
+      const face = (k) => { const [ax, ay] = P[k], [bx, by] = P[(k + 1) % n]; return Math.cos(Math.atan2((ay + by) / 2 - oy, (ax + bx) / 2 - ox) + 2.36); };
+      shape(g, () => pts(g, P), "#9fd6f4", 7, () => {
+        for (let k = 0; k < n; k++) { const f = face(k); pts(g, [[ox, oy], P[k], P[(k + 1) % n]]); g.fillStyle = f > 0.5 ? "#c4e8fb" : f > 0 ? "#9fd6f4" : f > -0.5 ? "#78bde8" : "#5c9fd6"; g.fill(); }
+        pts(g, [[ox - 36, oy - 22], [ox + 20, oy - 40], [ox + 46, oy + 6], [ox - 4, oy + 34]]); g.fillStyle = "#b2e0f8"; g.fill();
+        pts(g, [[ox + 20, oy - 40], [ox + 46, oy + 6], [P[5][0], P[5][1]], [P[4][0], P[4][1]]]); g.fillStyle = "#8ccbef"; g.fill();
+      });
+      twinkle(g, P[2][0] + 16, P[2][1] + 40, 19); fs(g, CREAM, 3);
     }, 1.4);
   }
   // THE RAINBOW NEBULA ARCH: a great arch of rainbow cloud puffs, stars in it (twinkles and shimmer live).
   // 1900 x 1100 (1 px = ~4.7 world); the road runs under the middle
   const NB = { w: 1900, h: 1100, cx: 950, cy: 1100, R: 760, stars: [] };
-  function nebula(feet) {   // feet: it stands on the moon's ground (solid feet with a shadow, no melt)
+  function nebula(feet) {   // (prop audit) six continuous rainbow bands with scalloped cloud edges (no separate puffs), each
+    // with a flat lighter lip along its top edge, drawn four-point stars set in it, and solid feet: moon-rock mounds where it
+    // stands on the ground (feet), cream-lilac cloud banks out in space
     NB.stars.length = 0;   // (baked again each time the world is loaded)
     return bake(NB.w, NB.h, (g) => {
       const bands = [[PINK, PINKL], [ORANGE, "#ffd0a0"], [YEL, "#fff4c0"], [MINT, "#d8fff0"], [SKYB, "#d6f0ff"], [LILAC, LILACL]];
-      seed = 5;
+      const { cx, cy } = NB, HW = 38, AMP = 16, rb = (b) => NB.R + 120 - b * 56;
+      const edge = (r, sgn, ph, close) => {   // a scalloped arc, left foot to right foot
+        const n = Math.round(r / 40); g.beginPath();
+        for (let k = 0; k <= 480; k++) { const t = k / 480, a = Math.PI + t * Math.PI, q = r + sgn * AMP * Math.sqrt(Math.abs(Math.sin(t * n * Math.PI + ph))); const x = cx + Math.cos(a) * q, y = cy + Math.sin(a) * q; k ? g.lineTo(x, y) : g.moveTo(x, y); }
+        if (close) g.closePath();
+      };
       bands.forEach(([c, l], b) => {
-        const r = NB.R + 120 - b * 56;
-        for (let k = 0; k <= 22; k++) {   // puffs along the band, outlined softly
-          const a = Math.PI + k / 22 * Math.PI, pr = 48 + rnd() * 14 - b * 2, x = NB.cx + Math.cos(a) * r, y = NB.cy + Math.sin(a) * r;
-          if (y > NB.h + 30) continue;
-          circ(g, x, y, pr + 6); g.fillStyle = "rgba(122,78,140,.5)"; g.fill();
-        }
-        for (let k = 0; k <= 22; k++) {
-          const a = Math.PI + k / 22 * Math.PI, pr = 48 + rnd() * 14 - b * 2, x = NB.cx + Math.cos(a) * r, y = NB.cy + Math.sin(a) * r;
-          if (y > NB.h + 30) continue;
-          circ(g, x, y, pr); g.fillStyle = c; g.fill();
-          circ(g, x - pr * 0.28, y - pr * 0.3, pr * 0.45); g.fillStyle = l; g.fill();
-        }
+        const r = rb(b) + HW, ph = b * 0.9;
+        edge(r, 1, ph, true); g.fillStyle = l; g.fill();
+        g.save(); g.translate(0, 9); edge(r - 12, 1, ph, true); g.fillStyle = c; g.fill(); g.restore();
+        edge(r, 1, ph, false); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
       });
-      for (let k = 0; k < 60; k++) { const a = Math.PI + rnd() * Math.PI, r = NB.R - 200 + rnd() * 460, x = NB.cx + Math.cos(a) * r, y = NB.cy + Math.sin(a) * r; if (y < 40 || y > NB.h - 20) continue; NB.stars.push([x, y, 6 + rnd() * 12, rnd() * 6]); circ(g, x, y, 3 + rnd() * 3); g.fillStyle = "#fffbe6"; g.fill(); }
-      if (feet) {   // on the ground: a soft shadow round each foot, the arch solid right down to it
-        g.globalCompositeOperation = "destination-over";
-        for (const d of [-1, 1]) { g.beginPath(); g.ellipse(NB.cx + d * (NB.R - 20), NB.h - 6, 230, 26, 0, 0, Math.PI * 2); g.fillStyle = "rgba(70,40,120,.28)"; g.fill(); }
-        g.globalCompositeOperation = "source-over";
-        return;
+      const ri = rb(5) - 18;
+      g.globalCompositeOperation = "destination-out"; edge(ri, -1, 0.4, true); g.fill(); g.globalCompositeOperation = "source-over";
+      edge(ri, -1, 0.4, false); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      seed = 5;
+      for (let k = 0; k < 60; k++) {
+        const a = Math.PI + 0.08 + rnd() * (Math.PI - 0.16), r = ri + 30 + rnd() * (rb(0) + HW - ri - 60), x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+        const s = 6 + rnd() * 12, ph = rnd() * 6; if (y > NB.h - 120) continue;
+        NB.stars.push([x, y, s, ph]);
+        if (k % 4 === 0) { twinkle(g, x, y, 13 + s * 0.6); fs(g, CREAM, 3); } else { circ(g, x, y, 4.5); g.fillStyle = CREAM; g.fill(); }
       }
-      // the arch's feet melt away into stardust (it floats in space: no flat cut where it would meet the ground)
-      g.globalCompositeOperation = "destination-out";
-      const fd = g.createLinearGradient(0, NB.h * 0.8, 0, NB.h); fd.addColorStop(0, "rgba(0,0,0,0)"); fd.addColorStop(1, "rgba(0,0,0,1)");
-      g.fillStyle = fd; g.fillRect(0, NB.h * 0.8, NB.w, NB.h * 0.2); g.globalCompositeOperation = "source-over";
+      for (const d of [-1, 1]) {   // the feet
+        const fx = cx + d * 750, P = () => bumpy(g, fx, NB.h, 170, 128, 5, 0.08, d + 2, true);
+        if (feet) shape(g, P, MOON1, 8, () => { ell(g, fx - 36, NB.h - 118, 150, 44); g.fillStyle = MOONL; g.fill(); ell(g, fx + 56, NB.h - 40, 28, 11); g.fillStyle = MOOND; g.fill(); });
+        else shape(g, P, "#efe6ff", 8, () => { ell(g, fx - 30, NB.h - 122, 150, 46); g.fillStyle = CREAM; g.fill(); });
+      }
+      if (feet) {   // on the ground: a shadow round each foot
+        g.globalCompositeOperation = "destination-over";
+        for (const d of [-1, 1]) { g.beginPath(); g.ellipse(NB.cx + d * 750, NB.h - 6, 200, 22, 0, 0, Math.PI * 2); g.fillStyle = "rgba(70,40,120,.28)"; g.fill(); }
+        g.globalCompositeOperation = "source-over";
+      }
     }, 1);
   }
   function moonlet() {   // a little moon with craters (its gravity well swirls live round it)
@@ -526,8 +686,16 @@ window.MOON = (() => {
     }, 1.4);
   }
   const HULLC = [[HULL, METD, "#ffe9a8"], ["#e4dcf2", "#c8bede", "#bfefff"], ["#dcd6ee", "#bdb6d6", "#ffd1e6"]];   // the wall's plate tints (drawn live, hullWall)
-  function railPost() {   // the spiral ramp's rail post: a short post with a glowing bulb (the glow is live)
-    return bake(130, 420, (g) => { rr(g, 50, 90, 30, 320, 10); fs(g, METD, 5); rr(g, 30, 380, 70, 30, 10); fs(g, METDD, 5); circ(g, 65, 70, 34); fs(g, PINKL, 6); circ(g, 58, 62, 10); g.fillStyle = "#fff"; g.fill(); }, 2);
+  function railPost() {   // the spiral ramp's rail post (prop audit): a bollard on a rock footing, a two-tone column with
+    // coral reflector bands, a gold socket and a pink star cap (its glow is live, round y 70)
+    return bake(130, 420, (g) => {
+      rockFoot(g, 65, 416, 50, 24, 2);
+      shape(g, () => rr(g, 34, 382, 62, 26, 9), METDD, 5, () => { g.fillStyle = METD; g.fillRect(34, 382, 62, 8); });
+      shape(g, () => rr(g, 48, 100, 34, 290, 12), METD, 5, () => { g.fillStyle = MET; g.fillRect(48, 100, 11, 290); g.fillStyle = METDD; g.fillRect(72, 100, 12, 290); });
+      for (const y of [150, 196]) shape(g, () => rr(g, 42, y, 46, 26, 8), CORAL, 4, () => { g.fillStyle = PINKL; g.fillRect(42, y + 7, 46, 8); });
+      shape(g, () => rr(g, 42, 94, 46, 20, 8), GOLD, 4, () => { g.fillStyle = GOLDD; g.fillRect(42, 105, 46, 10); });
+      shape(g, () => star5(g, 65, 64, 44, 21), PINK, 5, () => { star5(g, 60, 58, 30, 14); g.fillStyle = PINKL; g.fill(); });
+    }, 2);
   }
   function wingModule() {   // a station module floating with two long solar wings
     return bake(1100, 520, (g) => {
@@ -565,12 +733,12 @@ window.MOON = (() => {
   // THE STARLIGHT BRIDGE: its towers are pillars of crystal joined by arches of light. 760 x 1250 for 4940 world: the
   // cable saddles sit at x 108 and 652, y 450 (the cable top, 5200 up)
   const BT = { w: 760, h: 1250, sx: [108, 652], sy: 450 };
-  function bridgeTower() {
+  function bridgeTower() {   // (prop audit) crystal pillars in flat tones (a pale lit face, a lilac shaded face), gold bands,
+    // joined by arches of light
     return bake(BT.w, BT.h, (g) => {
       for (const x of BT.sx) {
-        g.beginPath(); g.moveTo(x - 46, 1250); g.lineTo(x - 34, 470); g.lineTo(x, 400); g.lineTo(x + 34, 470); g.lineTo(x + 46, 1250); g.closePath(); fs(g, LILACL, 8);
-        g.save(); g.clip(); g.fillStyle = "rgba(255,255,255,.55)"; g.fillRect(x - 40, 400, 22, 850); g.fillStyle = "rgba(150,110,220,.25)"; g.fillRect(x + 14, 400, 40, 850); g.restore();
-        for (const y of [640, 880, 1120]) { rr(g, x - 52, y, 104, 30, 12); fs(g, GOLD, 5); }
+        shape(g, () => pts(g, [[x - 46, 1250], [x - 34, 470], [x, 400], [x + 34, 470], [x + 46, 1250]]), LILACL, 8, () => { g.fillStyle = "#f3edff"; g.fillRect(x - 40, 400, 20, 850); g.fillStyle = LILAC; g.fillRect(x + 14, 400, 40, 850); });
+        for (const y of [640, 880, 1120]) shape(g, () => rr(g, x - 52, y, 104, 30, 12), GOLD, 5, () => { g.fillStyle = GOLDD; g.fillRect(x - 52, y + 16, 104, 16); });
         circ(g, x, BT.sy, 30); fs(g, GOLD, 6);
         star5(g, x, 360, 40, 18); fs(g, GOLDL, 5);
       }
@@ -580,12 +748,20 @@ window.MOON = (() => {
       }
     }, 1);
   }
-  function bridgeAnchor() {   // where the cables are tied: a glowing crystal on a block of asteroid rock
+  function bridgeAnchor() {   // the cables' anchor pier (prop audit): a rocket-shaped stone pier with a shaded side, stone
+    // courses and little fins, a riveted gold cable saddle on top, a base plate on a cratered moon rock
     return bake(300, 320, (g) => {
-      bumpy(g, 150, 270, 112, 46, 4, 0.12, 2, true); fs(g, ROCK, 6);
-      g.beginPath(); g.moveTo(110, 250); g.lineTo(110, 110); g.lineTo(150, 40); g.lineTo(190, 110); g.lineTo(190, 250); g.closePath(); fs(g, PINKL, 6);
-      g.beginPath(); g.moveTo(128, 236); g.lineTo(128, 110); g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 8; g.stroke();
-      circ(g, 150, 120, 16); fs(g, GOLD, 4);
+      shape(g, () => bumpy(g, 150, 316, 132, 52, 5, 0.1, 2, true), ROCK, 6, () => {
+        ell(g, 128, 266, 124, 28); g.fillStyle = ROCKL; g.fill();
+        for (const [x, y, r] of [[56, 296, 12], [236, 300, 10], [196, 306, 7]]) flatCrater(g, x, y, r, ROCKL, ROCKD);
+      });
+      shape(g, () => rr(g, 84, 252, 132, 26, 8), METDD, 5, () => { g.fillStyle = METD; g.fillRect(84, 252, 132, 9); });
+      for (const sd of [-1, 1]) shape(g, () => pts(g, [[150 + sd * 40, 254], [150 + sd * 70, 254], [150 + sd * 40, 192]]), LILACD, 5);
+      const P = () => { g.beginPath(); g.moveTo(106, 254); g.lineTo(106, 120); g.quadraticCurveTo(110, 70, 150, 34); g.quadraticCurveTo(190, 70, 194, 120); g.lineTo(194, 254); g.closePath(); };
+      shape(g, P, LILACL, 6, () => { g.fillStyle = LILAC; g.fillRect(162, 0, 60, 260); g.fillStyle = LILACD; g.fillRect(100, 176, 100, 6); g.fillRect(100, 216, 100, 6); g.fillRect(132, 182, 6, 34); g.fillRect(170, 222, 6, 32); });
+      shape(g, () => rr(g, 112, 100, 76, 36, 12), GOLD, 5, () => { g.fillStyle = GOLDD; g.fillRect(112, 122, 76, 14); });
+      shape(g, () => rr(g, 130, 92, 40, 12, 6), GOLDD, 4);
+      for (const x of [124, 150, 176]) { circ(g, x, 113, 4.5); g.fillStyle = GOLDD; g.fill(); }
     }, 2);
   }
   const ASTC = [[ROCK, ROCKL, ROCKD], ["#a08cae", "#c4b2d0", "#806c90"], ["#b0a0c0", "#d0c4dc", "#8e7ea4"]];
@@ -707,11 +883,10 @@ window.MOON = (() => {
     const tw = A.bake(40, 40, (c) => { twinkle(c, 20, 20, 17); c.fillStyle = "#fffbe6"; c.fill(); }, 1);
     sky = { key: W + "x" + H + "x" + DPR, back, near, sw, sh, hills, hw, hh, hTop, haze, hzh, earth, er, planet, pr, pd: PD, pinkP, pk, wheel, wr, tw };
   }
-  function drawEarth(c, x, y, r) {   // EARTH (Mr. Picky pass: the moon run's hero in the sky): a wide soft blue halo, blue
-    // seas with lighter shallows round the coasts, green and cream lands with mountains, swirls of white cloud, the ice
-    // caps, the night side with little warm town lights, a bright rim of air
-    const rg = c.createRadialGradient(x, y, r * 0.92, x, y, r * 1.3); rg.addColorStop(0, "rgba(150,210,255,.55)"); rg.addColorStop(0.4, "rgba(150,210,255,.2)"); rg.addColorStop(1, "rgba(150,210,255,0)");
-    c.fillStyle = rg; c.beginPath(); c.arc(x, y, r * 1.3, 0, TAU); c.fill();
+  function drawEarth(c, x, y, r) {   // EARTH (prop audit: flat, no glow halo or gloss): a flat pale ring of air, blue seas with
+    // flat lighter shallows round the coasts, green and cream lands with mountains, cream cloud swirls, the ice caps, a flat
+    // lighter crescent on the lit upper left, the night side with little warm town lights
+    c.beginPath(); c.arc(x, y, r * 1.07, 0, TAU); c.fillStyle = "rgba(150,210,255,.3)"; c.fill();
     c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = "#4fa8e8"; c.fill();
     c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip();
     c.fillStyle = "#3f94dc"; c.beginPath(); c.arc(x + r * 0.2, y + r * 0.25, r * 0.95, 0, TAU); c.fill();
@@ -720,41 +895,40 @@ window.MOON = (() => {
       [[[-0.78, -0.48], [-0.42, -0.74], [-0.02, -0.52], [0.04, -0.2], [-0.12, -0.04], [-0.42, 0.12], [-0.64, -0.08], [-0.8, -0.3]], "#8fd39a"],
       [[[0.18, -0.24], [0.5, -0.42], [0.8, -0.12], [0.74, 0.18], [0.5, 0.56], [0.24, 0.42], [0.16, 0.1]], "#a6dc8e"],
       [[[-0.46, 0.42], [-0.14, 0.36], [0.02, 0.62], [-0.2, 0.84], [-0.44, 0.74]], "#e8d8a0"]];
-    for (const [pts] of lands) blob(pts, "rgba(140,220,240,.55)", "rgba(140,220,240,.55)");   // the shallows round each coast
+    for (const [pts] of lands) blob(pts, "#7cc6ee", "#7cc6ee");   // the shallows round each coast
     for (const [pts, col] of lands) blob(pts, col);
-    for (const [u, v, w] of [[-0.42, -0.4, 0.16], [0.52, 0.0, 0.14], [-0.6, -0.16, 0.1]]) { c.beginPath(); c.moveTo(x + (u - w) * r, y + (v + w * 0.5) * r); c.lineTo(x + u * r, y + (v - w * 0.4) * r); c.lineTo(x + (u + w) * r, y + (v + w * 0.5) * r); c.closePath(); c.fillStyle = "#6fb87e"; c.fill(); c.beginPath(); c.moveTo(x + (u - w * 0.3) * r, y + (v - w * 0.1) * r); c.lineTo(x + u * r, y + (v - w * 0.4) * r); c.lineTo(x + (u + w * 0.3) * r, y + (v - w * 0.1) * r); c.closePath(); c.fillStyle = "#ffffff"; c.fill(); }
+    for (const [u, v, w] of [[-0.42, -0.4, 0.16], [0.52, 0.0, 0.14], [-0.6, -0.16, 0.1]]) { c.beginPath(); c.moveTo(x + (u - w) * r, y + (v + w * 0.5) * r); c.lineTo(x + u * r, y + (v - w * 0.4) * r); c.lineTo(x + (u + w) * r, y + (v + w * 0.5) * r); c.closePath(); c.fillStyle = "#6fb87e"; c.fill(); c.beginPath(); c.moveTo(x + (u - w * 0.3) * r, y + (v - w * 0.1) * r); c.lineTo(x + u * r, y + (v - w * 0.4) * r); c.lineTo(x + (u + w * 0.3) * r, y + (v - w * 0.1) * r); c.closePath(); c.fillStyle = CREAM; c.fill(); }
     for (const [u, v, w] of [[0.36, 0.12, 0.12], [-0.3, 0.6, 0.08]]) { c.beginPath(); c.ellipse(x + u * r, y + v * r, w * r, w * r * 0.6, 0.4, 0, TAU); c.fillStyle = "#c9e89a"; c.fill(); }
-    c.fillStyle = "#f4fbff"; c.beginPath(); c.ellipse(x, y - r * 0.98, r * 0.5, r * 0.16, 0, 0, TAU); c.fill(); c.beginPath(); c.ellipse(x + r * 0.1, y + r * 0.99, r * 0.42, r * 0.12, 0, 0, TAU); c.fill();   // the ice caps
-    c.strokeStyle = "rgba(255,255,255,.92)"; c.lineCap = "round";
+    c.fillStyle = "#eef8ff"; c.beginPath(); c.ellipse(x, y - r * 0.98, r * 0.5, r * 0.16, 0, 0, TAU); c.fill(); c.beginPath(); c.ellipse(x + r * 0.1, y + r * 0.99, r * 0.42, r * 0.12, 0, 0, TAU); c.fill();   // the ice caps
+    c.strokeStyle = CREAM; c.lineCap = "round";
     for (const [u, v, w, lw] of [[-0.5, -0.25, 0.5, 0.08], [0.1, 0.15, 0.6, 0.08], [-0.2, 0.6, 0.4, 0.07], [0.3, -0.6, 0.35, 0.06], [0.55, 0.42, 0.3, 0.05], [-0.7, 0.3, 0.26, 0.05]]) { c.lineWidth = r * lw; c.beginPath(); c.moveTo(x + (u - w / 2) * r, y + v * r); c.quadraticCurveTo(x + u * r, y + (v - 0.08) * r, x + (u + w / 2) * r, y + v * r); c.stroke(); }
     for (const [u, v, rr0] of [[0.62, -0.3, 0.13], [-0.05, 0.38, 0.1]]) { c.lineWidth = r * 0.045; c.beginPath(); c.arc(x + u * r, y + v * r, rr0 * r, 0.3, 5.2); c.stroke(); c.beginPath(); c.arc(x + u * r, y + v * r, rr0 * r * 0.5, 2, 6.8); c.stroke(); }   // swirls of storm cloud
+    c.beginPath(); c.arc(x, y, r, 0, TAU); c.arc(x + r * 0.2, y + r * 0.2, r, 0, TAU, true); c.fillStyle = "rgba(255,250,243,.2)"; c.fill("evenodd");   // the lit crescent
     c.beginPath(); c.arc(x + r * 0.55, y + r * 0.4, r * 1.05, 0, TAU); c.fillStyle = "rgba(20,20,70,.34)"; c.fill();   // night side
-    for (const [u, v] of [[0.5, 0.45], [0.3, 0.62], [0.62, 0.2], [0.12, 0.74], [0.44, 0.3]]) { c.beginPath(); c.arc(x + u * r, y + v * r, r * 0.022, 0, TAU); c.fillStyle = "rgba(255,226,140,.9)"; c.fill(); }   // town lights
+    for (const [u, v] of [[0.5, 0.45], [0.3, 0.62], [0.62, 0.2], [0.12, 0.74], [0.44, 0.3]]) { c.beginPath(); c.arc(x + u * r, y + v * r, r * 0.022, 0, TAU); c.fillStyle = "#ffe28c"; c.fill(); }   // town lights
     c.restore();
-    c.beginPath(); c.arc(x, y, r * 0.985, Math.PI * 0.9, Math.PI * 1.75); c.strokeStyle = "rgba(200,240,255,.85)"; c.lineWidth = r * 0.045; c.stroke();   // the rim of air on the lit side
     c.beginPath(); c.arc(x, y, r, 0, TAU); c.strokeStyle = O; c.lineWidth = Math.max(2, r * 0.03); c.stroke();
-    c.beginPath(); c.arc(x, y, r * 0.8, Math.PI * 1.1, Math.PI * 1.4); c.strokeStyle = "rgba(255,255,255,.7)"; c.lineWidth = r * 0.08; c.stroke();
   }
-  function drawPlanet(c, x, y, r, RK, T, near) {   // THE RINGED PLANET (Mr. Picky pass: a glorious hero): peach and gold bands with wavy
-    // edges and little swirls, two storm spots, a glowing pole; many fine tilted rings with gaps (back half behind, front
-    // half over), their edges lit, sparkles of ice in them. RK: how open the rings look (0.26 from afar; near, from on
-    // the rings themselves, 0.07: almost edge-on), T their tilt; near: the rings run on wider, out to the edges
+  function drawPlanet(c, x, y, r, RK, T, near) {   // THE RINGED PLANET (prop audit: flat, no glow halo or gloss): peach and gold
+    // bands with wavy edges and little swirls, storm spots, a flat lighter crescent on the lit upper left; solid tilted rings
+    // with gaps, crisply outlined (back half behind, front half over), cream specks of ice in them. RK: how open the rings
+    // look (0.26 from afar; near, from on the rings themselves, 0.07: almost edge-on), T their tilt; near: wider rings
     RK = RK || 0.26; T = T == null ? -0.18 : T;
     const ringPath = (k0, k1, front) => { c.beginPath(); c.ellipse(x, y, r * k1, r * k1 * RK, T, front ? 0 : Math.PI, front ? Math.PI : TAU); c.ellipse(x, y, r * k0, r * k0 * RK, T, front ? Math.PI : TAU, front ? 0 : Math.PI, true); c.closePath(); };
-    const rings = [[1.18, 1.26, "rgba(255,240,210,.5)"], [1.26, 1.42, "rgba(255,226,170,.92)"], [1.42, 1.47, "rgba(230,180,130,.75)"], [1.47, 1.6, "rgba(246,200,150,.88)"],
-      [1.64, 1.7, "rgba(255,240,215,.7)"], [1.7, 1.74, "rgba(220,170,130,.6)"], [1.76, 1.8, "rgba(255,236,200,.45)"]].concat(near ? [[1.84, 2.0, "rgba(246,206,160,.6)"], [2.04, 2.18, "rgba(255,226,190,.4)"]] : []);
+    const rings = [[1.18, 1.26, "#f6e2c4"], [1.26, 1.42, "#ffe2aa"], [1.42, 1.47, "#e0b080"], [1.47, 1.6, "#f6c896"],
+      [1.64, 1.7, "#fbe6c8"], [1.7, 1.74, "#d8a880"], [1.76, 1.8, "#f4dcb8"]].concat(near ? [[1.84, 2.0, "#f0cfa4"], [2.04, 2.18, "#f6dcbc"]] : []);
+    const edges = near ? [1.18, 1.6, 1.64, 1.8, 1.84, 2.18] : [1.18, 1.6, 1.64, 1.8];
     const ringsDraw = (front) => {
       for (const [a, b, col] of rings) { ringPath(a, b, front); c.fillStyle = col; c.fill(); }
-      for (const k of [1.26, 1.47, 1.64]) { c.beginPath(); c.ellipse(x, y, r * k, r * k * RK, T, front ? 0 : Math.PI, front ? Math.PI : TAU); c.strokeStyle = "rgba(255,250,235,.7)"; c.lineWidth = Math.max(1, r * 0.008); c.stroke(); }
-      for (let n = 0; n < 26; n++) {   // ice sparkles in the rings
+      for (let n = 0; n < 26; n++) {   // specks of ice in the rings
         const th = (front ? 0.15 : Math.PI + 0.15) + (n * 0.618 % 1) * (Math.PI - 0.3), k = 1.24 + ((n * 0.37) % 1) * (near ? 0.9 : 0.5);
         const px = x + Math.cos(th) * r * k * Math.cos(T) - Math.sin(th) * r * k * RK * Math.sin(T), py = y + Math.cos(th) * r * k * Math.sin(T) + Math.sin(th) * r * k * RK * Math.cos(T);
-        c.fillStyle = n % 3 ? "rgba(255,255,255,.85)" : "rgba(200,240,255,.9)"; c.beginPath(); c.arc(px, py, Math.max(0.8, r * (n % 4 ? 0.006 : 0.011)), 0, TAU); c.fill();
+        c.fillStyle = n % 3 ? CREAM : "#d6f0ff"; c.beginPath(); c.arc(px, py, Math.max(0.8, r * (n % 4 ? 0.007 : 0.012)), 0, TAU); c.fill();
       }
+      c.strokeStyle = O; c.lineWidth = Math.max(1.4, r * 0.014);
+      for (const k of edges) { c.beginPath(); c.ellipse(x, y, r * k, r * k * RK, T, front ? 0 : Math.PI, front ? Math.PI : TAU); c.stroke(); }
     };
     ringsDraw(false);
-    const hr = near ? 1.28 : 1.16, rg = c.createRadialGradient(x, y, r * 0.95, x, y, r * hr); rg.addColorStop(0, near ? "rgba(255,214,170,.62)" : "rgba(255,200,160,.42)"); rg.addColorStop(1, "rgba(255,200,160,0)");
-    c.fillStyle = rg; c.beginPath(); c.arc(x, y, r * hr, 0, TAU); c.fill();
     c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = "#ffcf9a"; c.fill();
     c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip(); c.translate(x, y); c.rotate(T);
     const BANDS = near   // near (round 3): bolder bands, so the globe reads against the pale gold ring road
@@ -768,26 +942,28 @@ window.MOON = (() => {
     }
     for (const [u, v, a, b, col] of [[0.3, 0.12, 0.16, 0.08, "#f08a72"], [-0.42, -0.36, 0.1, 0.05, "#fff0d4"], [0.55, 0.52, 0.07, 0.035, "#f7a072"]]) {   // storm spots, each with a swirl
       c.beginPath(); c.ellipse(u * r, v * r, a * r, b * r, 0, 0, TAU); c.fillStyle = col; c.fill();
-      c.beginPath(); c.ellipse(u * r, v * r, a * r * 0.6, b * r * 0.55, 0, 0.4, 5); c.strokeStyle = "rgba(255,250,240,.6)"; c.lineWidth = Math.max(1, r * 0.01); c.stroke();
+      c.beginPath(); c.ellipse(u * r, v * r, a * r * 0.6, b * r * 0.55, 0, 0.4, 5); c.strokeStyle = "#fff0d4"; c.lineWidth = Math.max(1, r * 0.014); c.stroke();
     }
     c.rotate(-T); c.translate(-x, -y);
-    const pg = c.createRadialGradient(x - r * 0.3, y - r * 0.9, 0, x - r * 0.3, y - r * 0.9, r * 0.5); pg.addColorStop(0, "rgba(255,250,230,.5)"); pg.addColorStop(1, "rgba(255,250,230,0)"); c.fillStyle = pg; c.fillRect(x - r, y - r, r * 2, r);   // the glowing pole
+    c.beginPath(); c.arc(x, y, r, 0, TAU); c.arc(x + r * 0.2, y + r * 0.2, r, 0, TAU, true); c.fillStyle = "rgba(255,250,243,.24)"; c.fill("evenodd");   // the lit crescent
     c.beginPath(); c.ellipse(x - r * 0.05, y + r * 0.18 * RK / 0.26, r * 1.6, r * 1.15 * RK, T, 0, Math.PI); c.fillStyle = "rgba(120,60,90,.16)"; c.fill();   // the rings' shadow across it
     c.beginPath(); c.arc(x + r * 0.45, y + r * 0.3, r * 1.05, 0, TAU); c.fillStyle = near ? "rgba(50,24,80,.36)" : "rgba(60,30,90,.25)"; c.fill();
     c.restore();
-    if (near) { c.beginPath(); c.arc(x, y, r * 0.975, Math.PI * 0.75, Math.PI * 1.85); c.strokeStyle = "rgba(255,246,222,.95)"; c.lineWidth = r * 0.035; c.lineCap = "round"; c.stroke(); }   // the bright lit limb
     c.beginPath(); c.arc(x, y, r, 0, TAU); c.strokeStyle = O; c.lineWidth = Math.max(2, r * 0.02); c.stroke();
-    c.beginPath(); c.arc(x, y, r * 0.86, Math.PI * 1.08, Math.PI * 1.34); c.strokeStyle = "rgba(255,255,255,.65)"; c.lineWidth = r * 0.06; c.lineCap = "round"; c.stroke();
     ringsDraw(true);
-    c.beginPath(); c.ellipse(x, y, r * 1.8, r * 1.8 * RK, T, 0, Math.PI); c.strokeStyle = "rgba(122,78,50,.55)"; c.lineWidth = Math.max(1.5, r * 0.012); c.stroke();
   }
-  function drawPinkPlanet(c, x, y, r) {   // (round 6) the far pink planet: an atmosphere glow, wavy bands in rose and coral with
-    // a storm, the night side's terminator, a lit limb, a thin tilted ring (back half behind, front half over), and a
-    // little cratered lilac moon with its own shadow side
-    const T = -0.32, ringE = (k, front) => { c.beginPath(); c.ellipse(x, y, r * k, r * k * 0.24, T, front ? 0 : Math.PI, front ? Math.PI : TAU); };
-    const ringDraw = (front) => { for (const [k, w, col] of [[1.45, 0.16, "rgba(255,214,236,.85)"], [1.7, 0.08, "rgba(255,190,220,.6)"]]) { ringE(k, front); c.strokeStyle = col; c.lineWidth = r * w; c.stroke(); } };
+  function drawPinkPlanet(c, x, y, r) {   // the far pink planet (prop audit: flat, no glow): wavy bands in rose and coral with a
+    // storm, a flat lighter crescent on the lit upper left, the night side, two solid tilted rings crisply outlined (back half
+    // behind, front half over), and a little cratered lilac moon with its own shadow side
+    const T = -0.32, RINGS = [[1.36, 1.56, "#ffd6ea"], [1.64, 1.76, "#ffbedb"]];
+    const half = (k, front) => { c.beginPath(); c.ellipse(x, y, r * k, r * k * 0.24, T, front ? 0 : Math.PI, front ? Math.PI : TAU); };
+    const ringDraw = (front) => {
+      for (const [k0, k1, col] of RINGS) {
+        c.beginPath(); c.ellipse(x, y, r * k1, r * k1 * 0.24, T, front ? 0 : Math.PI, front ? Math.PI : TAU); c.ellipse(x, y, r * k0, r * k0 * 0.24, T, front ? Math.PI : TAU, front ? 0 : Math.PI, true); c.closePath(); c.fillStyle = col; c.fill();
+        c.strokeStyle = O; c.lineWidth = Math.max(1.2, r * 0.035); half(k0, front); c.stroke(); half(k1, front); c.stroke();
+      }
+    };
     ringDraw(false);
-    const rg = c.createRadialGradient(x, y, r * 0.9, x, y, r * 1.35); rg.addColorStop(0, "rgba(255,170,210,.55)"); rg.addColorStop(1, "rgba(255,170,210,0)"); c.fillStyle = rg; c.beginPath(); c.arc(x, y, r * 1.35, 0, TAU); c.fill();
     c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = "#ff9fc4"; c.fill();
     c.save(); c.clip(); c.translate(x, y); c.rotate(T);
     for (const [v, h, col] of [[-0.85, 0.2, "#ffc8dc"], [-0.55, 0.14, "#f07aa8"], [-0.3, 0.2, "#ffd6e6"], [-0.02, 0.12, "#e86a9a"], [0.16, 0.24, "#ffb3cf"], [0.46, 0.14, "#f07aa8"], [0.66, 0.24, "#ffc8dc"]]) {
@@ -795,9 +971,9 @@ window.MOON = (() => {
     }
     c.beginPath(); c.ellipse(r * 0.28, r * 0.24, r * 0.2, r * 0.1, 0, 0, TAU); c.fillStyle = "#fff0f6"; c.fill(); c.beginPath(); c.ellipse(r * 0.28, r * 0.24, r * 0.11, r * 0.05, 0, 0.5, 5.2); c.strokeStyle = "#e86a9a"; c.lineWidth = Math.max(1, r * 0.04); c.stroke();
     c.rotate(-T); c.translate(-x, -y);
-    for (let k = 0; k < 4; k++) { c.beginPath(); c.arc(x + r * (0.5 + k * 0.05), y + r * (0.4 + k * 0.04), r * (1.02 - k * 0.04), 0, TAU); c.fillStyle = "rgba(90,30,90,.12)"; c.fill(); }
+    c.beginPath(); c.arc(x, y, r, 0, TAU); c.arc(x + r * 0.2, y + r * 0.2, r, 0, TAU, true); c.fillStyle = "rgba(255,250,243,.26)"; c.fill("evenodd");   // the lit crescent
+    c.beginPath(); c.arc(x + r * 0.55, y + r * 0.45, r * 1.02, 0, TAU); c.fillStyle = "rgba(90,30,90,.24)"; c.fill();   // the night side
     c.restore();
-    c.beginPath(); c.arc(x, y, r * 0.93, Math.PI * 0.95, Math.PI * 1.55); c.strokeStyle = "rgba(255,240,248,.85)"; c.lineWidth = r * 0.1; c.lineCap = "round"; c.stroke();
     c.beginPath(); c.arc(x, y, r, 0, TAU); c.strokeStyle = O; c.lineWidth = Math.max(1.6, r * 0.05); c.stroke();
     ringDraw(true);
     const mx = x + r * 1.75, my = y - r * 0.95, mr = r * 0.32;
@@ -808,12 +984,22 @@ window.MOON = (() => {
     c.restore();
     c.beginPath(); c.arc(mx, my, mr, 0, TAU); c.strokeStyle = O; c.lineWidth = Math.max(1.2, r * 0.035); c.stroke();
   }
-  function drawWheel(c, x, y, r) {   // the far wheel station: a ring on spokes round a hub (it turns live)
+  function drawWheel(c, x, y, r) {   // the far wheel station (prop audit): a two-tone ring on spokes round a gold hub, flat gold
+    // windows all round it, three coral docking pods on the rim (it turns live)
     c.lineCap = "round";
     for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * r * 0.86, y + Math.sin(a) * r * 0.86); c.strokeStyle = O; c.lineWidth = r * 0.09; c.stroke(); c.strokeStyle = METD; c.lineWidth = r * 0.05; c.stroke(); }
     c.beginPath(); c.arc(x, y, r * 0.9, 0, TAU); c.strokeStyle = O; c.lineWidth = r * 0.2; c.stroke(); c.strokeStyle = HULL; c.lineWidth = r * 0.15; c.stroke();
-    for (let k = 0; k < 18; k++) { const a = k * TAU / 18; c.beginPath(); c.arc(x + Math.cos(a) * r * 0.9, y + Math.sin(a) * r * 0.9, r * 0.025, 0, TAU); c.fillStyle = k % 3 ? "#ffe9a8" : "#8fe0ff"; c.fill(); }
+    c.beginPath(); c.arc(x, y, r * 0.855, 0, TAU); c.strokeStyle = METD; c.lineWidth = r * 0.05; c.stroke();
+    for (let k = 0; k < 18; k++) { const a = k * TAU / 18 + 0.17; c.beginPath(); c.arc(x + Math.cos(a) * r * 0.915, y + Math.sin(a) * r * 0.915, r * 0.034, 0, TAU); c.fillStyle = k % 3 ? GOLD : "#8fe0ff"; c.fill(); }
+    for (const a of [0.35, 0.35 + TAU / 3, 0.35 + TAU * 2 / 3]) {
+      c.save(); c.translate(x + Math.cos(a) * r * 0.9, y + Math.sin(a) * r * 0.9); c.rotate(a);
+      rr(c, -r * 0.075, -r * 0.13, r * 0.15, r * 0.26, r * 0.05); c.fillStyle = CORAL; c.fill(); c.strokeStyle = O; c.lineWidth = r * 0.025; c.stroke();
+      c.fillStyle = CORALD; c.fillRect(-r * 0.01, -r * 0.1, r * 0.06, r * 0.2);
+      c.beginPath(); c.arc(-r * 0.02, 0, r * 0.035, 0, TAU); c.fillStyle = GOLDL; c.fill();
+      c.restore();
+    }
     c.beginPath(); c.arc(x, y, r * 0.18, 0, TAU); c.fillStyle = GOLD; c.fill(); c.strokeStyle = O; c.lineWidth = r * 0.03; c.stroke();
+    c.beginPath(); c.arc(x + r * 0.04, y + r * 0.04, r * 0.1, 0, TAU); c.fillStyle = GOLDD; c.fill();
   }
   // the beetle constellation's stars (in its own 0..1 box) and the lines between them, in drawing order
   const CON = { s: [[0.5, 0.1], [0.36, -0.04], [0.64, -0.04], [0.32, 0.28], [0.68, 0.28], [0.5, 0.24], [0.22, 0.56], [0.78, 0.56], [0.33, 0.84], [0.67, 0.84], [0.5, 0.94], [0.08, 0.34], [0.92, 0.34], [0.04, 0.66], [0.96, 0.66], [0.16, 0.98], [0.84, 0.98], [0.5, 0.6]],
@@ -1623,9 +1809,9 @@ window.MOON = (() => {
     SP.m_sign4 = M(signBoard("Starlight Bridge", "mind the gap", 380, 300, "#5a3a9a"));
     SP.m_sign5 = M(signBoard("Home to the Moon", "look up!", 380, 300, NAVY));
     SP.m_tw = A.bake(40, 40, (g) => { twinkle(g, 20, 20, 17); fs(g, "#fffbe6", 3); });
-    SP.m_tws = [GOLDL, PINKL, TEALL].map((c) => A.bake(40, 40, (g) => { twinkle(g, 20, 20, 17); g.fillStyle = c; g.fill(); }, 1));
-    SP.m_dot = A.bake(24, 24, (g) => { circ(g, 12, 12, 9); g.fillStyle = "rgba(255,250,240,.85)"; g.fill(); }, 1);
-    SP.m_smoke = A.bake(60, 60, (c) => { circ(c, 30, 30, 24); c.fillStyle = "rgba(255,253,248,.95)"; c.fill(); c.strokeStyle = "rgba(122,78,50,.35)"; c.lineWidth = 3; c.stroke(); });
+    SP.m_tws = [GOLDL, PINKL, TEALL].map((c) => A.bake(40, 40, (g) => { twinkle(g, 20, 20, 17); g.fillStyle = c; g.fill(); twinkle(g, 18.5, 18.5, 7); g.fillStyle = CREAM; g.fill(); }, 2));   // (prop audit) crisp flat stars, a flat cream centre
+    SP.m_dot = A.bake(24, 24, (g) => { circ(g, 12, 12, 9); g.fillStyle = "#fff3c4"; g.fill(); circ(g, 10.5, 10.5, 4.5); g.fillStyle = CREAM; g.fill(); }, 2);
+    SP.m_smoke = A.bake(60, 60, (c) => { const L = [[30, 34, 15], [17, 35, 10], [43, 35, 10], [22, 24, 10], [37, 23, 11]], all = () => { c.beginPath(); for (const [x, y, r] of L) { c.moveTo(x + r, y); c.arc(x, y, r, 0, TAU); } }; all(); c.strokeStyle = O; c.lineWidth = 6; c.stroke(); all(); c.fillStyle = "#f1ebf7"; c.fill(); for (const [x, y, r] of L) { circ(c, x - r * 0.15, y - r * 0.18, r * 0.72); c.fillStyle = CREAM; c.fill(); } });   // (prop audit) a solid lobed puff, no fading rim
     const B = borrow(); for (let v = 0; v < TOWN.length; v++) if (B.town[v]) SP["m_town" + v] = B.town[v];
     Object.assign(WORLD_W, { m_pw: 1300, m_dome0: 2700, m_dome1: 2000, m_dome2: 3300, m_hab: 3200, m_solar: 2500, m_dish: 1500, m_mast: 760, m_lamp: 360,
       m_flag0: 560, m_flag1: 560, m_flag2: 560, m_cratS0: 800, m_cratS1: 640, m_cratS2: 1000, m_crater0: 2400, m_crater1: 2000, m_crater2: 2600, m_boulder0: 1500, m_boulder1: 1300, m_boulder2: 1700,

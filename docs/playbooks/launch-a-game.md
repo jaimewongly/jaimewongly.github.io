@@ -100,3 +100,5 @@ Rules that came from mistakes:
 - A game that changes a friend's look needs the friend's pictures redone everywhere ([cast-and-props.md](cast-and-props.md)).
 - A big update to a known game (new worlds, new levels) uses `ARCADE_UPDATED` or the `fresh:` date in games.js
   and gets its own notice paper; small fixes don't.
+- The `fresh:` tag reads "New levels!"; add `freshKind: "foods"` for "New foods!" (Snug Lunch's new lunches). Other
+  wordings are one more line in `FRESH_KINDS` in games.js.

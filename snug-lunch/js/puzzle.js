@@ -251,6 +251,27 @@ window.PZ = (() => {
       d: ["aaaaaaa", "aaaaaaa", "bbbcccc", "bbbcccc", "bbbcccc"],
       e: [" ..... ", ".......", ".......", ".......", ".......", " ..... "],
     },
+    viet: {      // a lacquer tray: a big bowl's well and side-dish wells
+      a: ["aaab", "aaab", "aaab", "cccc", "cccc"],
+      b: ["aaaabb", "aaaabb", "aaaabb", "aaaabb"],
+      c: ["aaaaaa", "aaaaaa", "bbbccc", "bbbccc", "bbbccc"],
+      d: [" ..... ", ".......", ".......", ".......", ".......", " ..... "],
+      e: ["aaaabbb", "aaaabbb", "aaaabbb", "ccccddd", "ccccddd", "ccccddd"],
+    },
+    italian: {   // a lemon platter: pasta on one side, little plates on the other
+      a: ["aaaa", "aaaa", "bbbb", "bbbb", "bbbb"],
+      b: [" .... ", "......", "......", " .... "],
+      c: ["aaabbb", "aaabbb", "aaabbb", "cccccc", "cccccc"],
+      d: ["aaaaaaa", "aaaaaaa", "aaaaaaa", "bbbbccc", "bbbbccc", "bbbbccc"],
+      e: [" ..... ", ".......", ".......", ".......", ".......", " ..... "],
+    },
+    dessert: {   // a bakery box: a round cake box, then boxes with dividers
+      a: [" ... ", ".....", ".....", ".....", " ... "],
+      b: ["aaabb", "aaabb", "aaabb", "ccccc", "ccccc"],
+      c: ["......", "......", "......", "......", " .... "],
+      d: ["aaabbbb", "aaabbbb", "aaabbbb", "ccccccc", "ccccccc", "ccccccc"],
+      e: [" ..... ", ".......", "... ...", ".......", ".......", " ..... "],
+    },
   };
   // the ramp: [shape, pieces min, max, pool]
   const RAMP = [
@@ -259,7 +280,7 @@ window.PZ = (() => {
     ["r65", 7, 7, MID], ["c", 7, 8, MID], ["r65", 7, 7, BIG], ["r66", 8, 8, BIG], ["d", 9, 10, BIG],
     ["r75", 8, 8, BIG], ["r66", 9, 9, BIG], ["r76", 9, 10, BIG], ["e", 9, 10, BIG], ["r77", 10, 11, BIG],
   ];
-  const PACKS = ["bento", "comfort", "fair", "breakfast", "picnic", "kbbq", "dimsum", "taco"];
+  const PACKS = ["bento", "comfort", "fair", "breakfast", "picnic", "kbbq", "dimsum", "taco", "viet", "italian", "dessert"];
   // the footprints each pack's foods are drawn on (art/foods.json), so every piece in a level is a real food of that pack
   const PACK_FOOT = {
     bento: ["1", "2", "3I", "3L", "4I", "4L", "4O", "4T", "5U", "6R"],
@@ -270,6 +291,9 @@ window.PZ = (() => {
     kbbq: ["1", "2", "3I", "3L", "4I", "4L", "4O", "4T", "5P", "5V", "6R"],
     dimsum: ["1", "2", "3I", "3L", "4I", "4L", "4O", "4T", "5P", "6R"],
     taco: ["1", "2", "3I", "3L", "4I", "4L", "4O", "4T", "5P", "6R"],
+    viet: ["1", "2", "3I", "3L", "4I", "4L", "4O", "4T", "5P", "6R"],
+    italian: ["1", "2", "3I", "3L", "4I", "4L", "4O", "4T", "5P", "6R"],
+    dessert: ["1", "2", "3I", "3L", "4I", "4L", "4O", "4T", "5P", "6R"],
   };
   // a tier's pool, kept to the pack's footprints. Singles get a fair weight: several packs have lots of little foods
   function poolFor(pack, tier) {

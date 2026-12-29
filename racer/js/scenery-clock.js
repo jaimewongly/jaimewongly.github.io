@@ -15,7 +15,8 @@
 // pillars either side, the escape wheel ticks and the balance wheel swings.
 // Round the outside of the bends: the bench and its giant tools (a desk lamp, the screwdriver caddy, a loupe, oil cup,
 // parts tins, a mainspring, spare crystals), screws and jewels dropped on the mat. Behind: the workshop wall, an arched
-// window on the sunset town, a regulator clock and shelves of clocks, every one telling the real time.
+// window on the sunset town, a grandfather clock, a pocket-watch sign and a banjo clock; a cuckoo clock, a sunburst
+// clock and a shelf of clocks over a tool rack; the bench back's jars and spools. Every clock tells the real time.
 window.TICKTOCK = (() => {
   "use strict";
   const A = window.ART, O = A.O, bake = A.bake, rr = A.rr, fs = A.fs, circ = A.circ, ell = A.ell;
@@ -105,50 +106,93 @@ window.TICKTOCK = (() => {
     }, 2);
   }
 
-  // ---------- the open lid: the inside of a hunter case's cover, engraved (1000 x 1000, 1 px = 18 world units) ----------
-  function lidArt() {
-    return bake(1000, 1000, (g) => {
+  // ---------- the open lid: the inside of a hunter case's cover, engraved (drawn 1000 x 1000, 1 px = 18 world units) ----------
+  // only its top half shows, laid along the road in thin columns, so everything on it is bold: broad rays, big leaves,
+  // big embossed letters on a cartouche, a ribbon banner with rolled ends and a chunky engraved train. Baked as two
+  // quarters (the top half's left and right, 500 x 500 each at 3.2x (4x cost 21 MB more), a 2 px clear margin either side so no cut edge
+  // touches the canvas's side) so it stays crisp when you race right by it
+  function lidArt(side) {
+    return bake(504, 500, (g) => {
+      g.beginPath(); g.rect(2, 0, 500, 500); g.clip(); g.translate(2 - 500 * side, 0);
       const c = 500; g.translate(500, 500); g.scale(0.985, 0.985); g.translate(-500, -500);
       circ(g, c, c, 496); fs(g, GOLDD, 8);
-      for (let k = 0; k < 120; k++) { const a = k / 120 * Math.PI * 2; circ(g, c + Math.cos(a) * 474, c + Math.sin(a) * 474, 9); g.fillStyle = k % 2 ? GOLDL : GOLD; g.fill(); }
-      circ(g, c, c, 452); fs(g, GOLD, 6);
-      // a sunburst of engraved rays from the middle (two golds, finely), then rings of leaves round the plaque
-      g.save(); circ(g, c, c, 448); g.clip();
-      for (let k = 0; k < 72; k += 2) { const a0 = k / 72 * Math.PI * 2, a1 = (k + 1) / 72 * Math.PI * 2; g.beginPath(); g.moveTo(c, c); g.arc(c, c, 460, a0, a1); g.closePath(); g.fillStyle = "#f9cf62"; g.fill(); }
+      for (let k = 0; k < 64; k++) { const a = k / 64 * Math.PI * 2; circ(g, c + Math.cos(a) * 472, c + Math.sin(a) * 472, 14); g.fillStyle = k % 2 ? GOLDL : GOLD; g.fill(); g.strokeStyle = GOLDDD; g.lineWidth = 4; g.stroke(); }
+      circ(g, c, c, 448); fs(g, GOLD, 8);
+      // the sunburst: sixteen broad engraved rays
+      g.save(); circ(g, c, c, 444); g.clip();
+      for (let k = 0; k < 32; k += 2) { const a0 = (k - 0.5) / 32 * Math.PI * 2, a1 = (k + 0.5) / 32 * Math.PI * 2; g.beginPath(); g.moveTo(c, c); g.arc(c, c, 460, a0, a1); g.closePath(); g.fillStyle = "#f9cf62"; g.fill(); }
       g.restore();
-      circ(g, c, c, 330); g.strokeStyle = GOLDD; g.lineWidth = 6; g.stroke();
-      for (let k = 0; k < 36; k++) {   // the laurel: little leaves along the ring, pointing round it
-        const a = k / 36 * Math.PI * 2, x = c + Math.cos(a) * 360, y = c + Math.sin(a) * 360;
-        g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2 + (k % 2 ? 0.5 : -0.5));
-        g.beginPath(); g.moveTo(0, -22); g.quadraticCurveTo(12, 0, 0, 22); g.quadraticCurveTo(-12, 0, 0, -22); g.closePath(); g.fillStyle = GOLDL; g.fill(); g.strokeStyle = GOLDDD; g.lineWidth = 3; g.stroke();
+      // a laurel of big leaves between two engraved rings
+      circ(g, c, c, 432); g.strokeStyle = GOLDDD; g.lineWidth = 8; g.stroke();
+      circ(g, c, c, 372); g.strokeStyle = GOLDDD; g.lineWidth = 10; g.stroke();
+      for (let k = 0; k < 26; k++) {
+        const a = k / 26 * Math.PI * 2, x = c + Math.cos(a) * 402, y = c + Math.sin(a) * 402;
+        g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2 + 0.55);
+        g.beginPath(); g.moveTo(0, -30); g.quadraticCurveTo(19, 0, 0, 30); g.quadraticCurveTo(-19, 0, 0, -30); g.closePath(); g.fillStyle = GOLDL; g.fill(); g.strokeStyle = GOLDDD; g.lineWidth = 6; g.stroke();
+        g.beginPath(); g.moveTo(0, -18); g.lineTo(0, 18); g.strokeStyle = GOLDD; g.lineWidth = 5; g.stroke();
         g.restore();
       }
-      // only the top half shows (the lid stands on its cut edge along the road), so it's all up there: the plaque, the
-      // words, a little engraved train puffing along under them
-      ell(g, c, c - 205, 250, 140); fs(g, GOLDL, 7);
-      ell(g, c, c - 205, 228, 120); g.strokeStyle = GOLDD; g.lineWidth = 4; g.stroke();
-      words(g, "Tick Tock", c, c - 238, 380, 88, GOLDDD, 700);
-      words(g, "SPEEDWAY", c, c - 160, 300, 44, GOLDDD, 600);
-      g.save(); g.translate(c - 95, c - 26); g.scale(0.8, 0.8);
-      g.lineWidth = 6; g.strokeStyle = GOLDDD; g.fillStyle = GOLDD;
-      rr(g, 0, -40, 120, 50, 10); g.fill(); g.stroke();
-      rr(g, 120, -78, 70, 88, 10); g.fill(); g.stroke();
-      rr(g, 20, -78, 26, 40, 6); g.fill(); g.stroke();
-      rr(g, 112, -92, 86, 18, 8); g.fill(); g.stroke();
-      for (const x of [30, 90, 160]) { circ(g, x, 18, 20); g.fillStyle = GOLDL; g.fill(); g.stroke(); }
-      for (const [x, y, r] of [[30, -100, 18], [60, -124, 22], [100, -138, 16]]) { circ(g, x, y, r); g.fillStyle = GOLDH; g.fill(); g.stroke(); }
+      // the cartouche: a lobed plaque, sunk a shade darker, with a bright raised rim
+      const cart = (rx, ry) => {
+        g.beginPath();
+        for (let k = 0; k <= 96; k++) { const a = k / 96 * Math.PI * 2, w = 1 + 0.05 * Math.cos(a * 4); g.lineTo(c + Math.cos(a) * rx * w, 236 + Math.sin(a) * ry * w); }
+        g.closePath();
+      };
+      cart(240, 96); fs(g, GOLDL, 9);
+      cart(216, 76); fs(g, GOLDD, 0); g.strokeStyle = GOLDDD; g.lineWidth = 6; g.stroke();
+      for (const s of [-1, 1]) { circ(g, c + s * 246, 236, 15); fs(g, GOLDL, 7); }   // plain gold bosses either side
+      // TICK TOCK in big embossed letters: a dark gold side, the brown outline, a light gold face
+      g.font = `700 124px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
+      let sz = 124; const tw = g.measureText("Tick Tock").width; if (tw > 400) { sz *= 400 / tw; g.font = `700 ${sz}px ${FONT}`; }
+      g.fillStyle = GOLDDD; g.strokeStyle = GOLDDD; g.lineWidth = 16; g.strokeText("Tick Tock", c + 6, 228 + 8); g.fillText("Tick Tock", c + 6, 228 + 8);
+      g.strokeStyle = O; g.lineWidth = 15; g.strokeText("Tick Tock", c, 228);
+      g.fillStyle = GOLDH; g.fillText("Tick Tock", c, 228);
+      // SPEEDWAY on a cream ribbon over the cartouche's foot, its ends tucked softly behind with round tips
+      for (const s of [-1, 1]) {
+        rr(g, s < 0 ? c - 292 : c + 192, 318, 100, 58, 29); fs(g, DIALD, 8);   // the end, a shade behind the banner, round-tipped
+        g.beginPath(); g.moveTo(c + s * 222, 364); g.lineTo(c + s * 196, 364); g.lineTo(c + s * 222, 380); g.closePath(); g.fillStyle = "#d9c49c"; g.fill(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();   // the little fold
+      }
+      rr(g, c - 222, 292, 444, 72, 12); fs(g, CREAM, 8);
+      g.font = `700 54px ${FONT}`; try { g.letterSpacing = "8px"; } catch (e) { /* older canvas */ }
+      g.fillStyle = O; g.fillText("SPEEDWAY", c + 4, 330); try { g.letterSpacing = "0px"; } catch (e) { /* older canvas */ }
+      // the engraved train puffing along under it: chunky raised shapes
+      g.save(); g.translate(c - 100, 424); g.scale(0.8, 0.8); g.lineWidth = 9; g.strokeStyle = GOLDDD;
+      for (const [x, y, r] of [[-26, -34, 12], [-50, -48, 15]]) { circ(g, x, y, r); g.fillStyle = GOLDH; g.fill(); g.stroke(); }
+      rr(g, -6, -46, 26, 26, 5); g.fillStyle = GOLDD; g.fill(); g.stroke();
+      rr(g, -16, -24, 150, 38, 14); g.fill(); g.stroke();
+      rr(g, 136, -58, 82, 72, 10); g.fill(); g.stroke();
+      rr(g, 126, -72, 102, 20, 8); g.fillStyle = GOLDL; g.fill(); g.stroke();
+      rr(g, 154, -46, 44, 28, 6); g.fillStyle = GOLDH; g.fill(); g.stroke();
+      for (const x of [20, 76, 176]) { circ(g, x, 22, 20); g.fillStyle = GOLDL; g.fill(); g.stroke(); circ(g, x, 22, 6); g.fillStyle = GOLDDD; g.fill(); }
       g.restore();
       circ(g, c, c, 496); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
-      rr(g, 2, 458, 996, 46, 14); fs(g, GOLDD, 7); rr(g, 14, 468, 972, 10, 5); g.fillStyle = GOLDL; g.fill();   // the cut edge it stands on: the lid's thick rim
-    }, 2);
+      // the cut edge it stands on: a squared, knurled case edge
+      rr(g, 3, 452, 994, 52, 6); fs(g, GOLDD, 0);
+      g.fillStyle = GOLDL; g.fillRect(8, 458, 984, 10);
+      g.fillStyle = GOLDDD; for (let x = 16; x < 988; x += 22) g.fillRect(x, 472, 9, 28);
+      rr(g, 3, 452, 994, 52, 6); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+    }, 3.2);
   }
-  function hinge() {   // the lid's hinge knuckle on the case edge (300 x 150)
+  function hinge() {   // the lid's barrel hinge on the case edge: a screwed leaf plate, five knuckles on a pin (300 x 150)
     return bake(300, 150, (g) => {
       shadow(g, 150, 140, 140, 10);
-      rr(g, 12, 50, 276, 90, 44); fs(g, GOLD, 6);
-      for (const x of [100, 200]) { g.beginPath(); g.moveTo(x, 52); g.lineTo(x, 138); g.strokeStyle = GOLDDD; g.lineWidth = 5; g.stroke(); }
-      rr(g, 30, 66, 240, 16, 8); g.fillStyle = GOLDL; g.fill();
-      circ(g, 22, 95, 18); fs(g, GOLDD, 5);
+      rr(g, 30, 82, 240, 58, 10); fs(g, GOLDD, 6);
+      g.save(); rr(g, 30, 82, 240, 58, 10); g.clip(); g.fillStyle = GOLDDD; g.fillRect(30, 126, 240, 14); g.restore();
+      rr(g, 30, 82, 240, 58, 10); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      for (const x of [76, 150, 224]) {   // blued screws, slotted
+        circ(g, x, 112, 13); fs(g, BLUE, 5);
+        g.beginPath(); g.moveTo(x - 8, 117); g.lineTo(x + 8, 107); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      }
+      rr(g, 18, 54, 264, 24, 8); fs(g, GOLDDD, 5);   // the pin, seen in the thin gaps
+      for (let k = 0; k < 5; k++) {   // five knuckles, one round barrel: a lit top, a shaded underside, a groove ring at each end
+        const x = 24 + k * 51.2, kw = 47;
+        rr(g, x, 32, kw, 68, 8); fs(g, GOLD, 6);
+        g.save(); rr(g, x, 32, kw, 68, 8); g.clip();
+        g.fillStyle = GOLDD; g.fillRect(x, 80, kw, 22); g.fillStyle = GOLDDD; g.fillRect(x + 6, 32, 5, 70); g.fillRect(x + kw - 11, 32, 5, 70);
+        g.fillStyle = GOLDL; g.fillRect(x + 12, 40, kw - 24, 12);
+        g.restore(); rr(g, x, 32, kw, 68, 8); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      }
+      for (const s of [-1, 1]) { const x = 150 + s * 129; g.beginPath(); g.ellipse(x, 66, 12, 22, 0, s < 0 ? Math.PI * 0.5 : -Math.PI * 0.5, s < 0 ? Math.PI * 1.5 : Math.PI * 0.5); g.closePath(); fs(g, GOLDL, 5); circ(g, x + s * 3, 60, 4); g.fillStyle = GOLDH; g.fill(); }   // the domed pin caps
     }, 2);
   }
 
@@ -179,29 +223,68 @@ window.TICKTOCK = (() => {
       }
     }, 2);
   }
-  function crown() {   // the winding crown: a fat fluted knob on its neck (440 x 460)
+  function crown() {   // the winding crown: a knurled knob, wider than tall, on a short neck and a tapered pendant collar (440 x 460)
     return bake(440, 460, (g) => {
-      shadow(g, 220, 450, 200, 10);
-      rr(g, 150, 330, 140, 124, 20); fs(g, GOLDD, 7);
-      rr(g, 40, 70, 360, 280, 70); fs(g, GOLD, 8);
-      g.save(); rr(g, 40, 70, 360, 280, 70); g.clip();
-      for (let k = 0; k < 12; k++) { const x = 52 + k * 30; rr(g, x, 60, 14, 300, 7); g.fillStyle = k > 8 ? GOLDDD : GOLDD; g.fill(); }
-      g.fillStyle = "rgba(255,241,192,.55)"; g.fillRect(70, 70, 36, 280);
-      g.restore(); rr(g, 40, 70, 360, 280, 70); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
-      ell(g, 220, 70, 150, 34); fs(g, GOLDL, 7); circ(g, 220, 64, 18); fs(g, RUBY, 4);
+      const cx = 220;
+      shadow(g, cx, 450, 150, 10);
+      // the pendant collar: tapering down into the case, two turned rings
+      const collar = () => { g.beginPath(); g.moveTo(cx - 64, 330); g.lineTo(cx + 64, 330); g.lineTo(cx + 104, 446); g.lineTo(cx - 104, 446); g.closePath(); };
+      collar(); fs(g, GOLD, 0);
+      g.save(); collar(); g.clip(); g.fillStyle = GOLDD; g.fillRect(cx + 34, 320, 90, 140); g.fillStyle = GOLDL; g.fillRect(cx - 62, 320, 30, 140); g.restore();
+      collar(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      for (const [y, hw] of [[352, 78], [420, 100]]) { rr(g, cx - hw - 8, y - 13, (hw + 8) * 2, 26, 11); fs(g, GOLDL, 6); g.fillStyle = GOLDD; g.fillRect(cx + hw * 0.5, y - 9, hw * 0.45, 18); }
+      // the neck between collar and knob
+      rr(g, cx - 46, 290, 92, 48, 10); fs(g, GOLDD, 6); g.fillStyle = GOLDDD; g.fillRect(cx + 16, 294, 24, 40);
+      // the knob: a short fat drum with a knurled band of ribs, its edge scalloped by them, a domed lit top
+      const top = 84, bot = 296, kx0 = 30, kx1 = 410;
+      const knob = () => {
+        g.beginPath(); g.moveTo(kx0 + 40, top);
+        g.lineTo(kx1 - 40, top); g.quadraticCurveTo(kx1, top, kx1, top + 40);
+        for (let k = 0; k < 9; k++) { const y0 = top + 56 + k * 16; g.quadraticCurveTo(kx1 + 9, y0 + 8, kx1, y0 + 16); }   // the ribs bumping the side
+        g.lineTo(kx1, bot - 30); g.quadraticCurveTo(kx1, bot, kx1 - 30, bot);
+        g.lineTo(kx0 + 30, bot); g.quadraticCurveTo(kx0, bot, kx0, bot - 30);
+        g.lineTo(kx0, top + 200);
+        for (let k = 8; k >= 0; k--) { const y0 = top + 56 + k * 16; g.quadraticCurveTo(kx0 - 9, y0 + 8, kx0, y0); }
+        g.lineTo(kx0, top + 40); g.quadraticCurveTo(kx0, top, kx0 + 40, top); g.closePath();
+      };
+      knob(); fs(g, GOLD, 0);
+      g.save(); knob(); g.clip();
+      g.fillStyle = GOLDD; g.fillRect(0, top + 52, 440, 152);
+      for (let k = 0; k <= 24; k++) {   // ribs round a cylinder: crowded at its sides
+        const t = -1 + 2 * k / 24, x = cx + Math.sin(t * Math.PI / 2) * 186, wr = Math.max(5, Math.cos(t * Math.PI / 2) * 10);
+        g.fillStyle = k % 2 ? GOLDDD : GOLDL; g.fillRect(x - wr / 2, top + 52, wr, 152);
+      }
+      g.fillStyle = GOLDDD; g.fillRect(0, top + 204, 440, 30); g.fillRect(360, top, 80, 240);
+      g.restore();
+      knob(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      for (const y of [top + 52, top + 204]) { g.beginPath(); g.moveTo(kx0 + 4, y); g.lineTo(kx1 - 4, y); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); }
+      ell(g, cx, top + 4, 176, 32); fs(g, GOLDL, 7);
+      rr(g, cx - 76, top - 20, 152, 26, 12); fs(g, GOLDD, 6); ell(g, cx, top - 20, 76, 14); fs(g, GOLDL, 6);   // a raised button on top
     }, 2);
   }
-  function link(stand) {   // a chain link, lying flat (a squat ring) or standing on its edge
+  function link(stand) {   // a chunky chain link, lying flat (a squat ring) or standing on its edge: lit gold, a shaded inner rim, a rivet at its joint
     return stand ? bake(130, 270, (g) => {
-      shadow(g, 65, 262, 40, 7);
-      ell(g, 65, 135, 48, 125); fs(g, GOLD, 6); ell(g, 65, 135, 20, 92); g.fillStyle = "rgba(0,0,0,0)"; g.save(); g.globalCompositeOperation = "destination-out"; g.fill(); g.restore(); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
-      g.beginPath(); g.ellipse(65, 135, 36, 112, 0, Math.PI * 1.1, Math.PI * 1.45); g.strokeStyle = GOLDH; g.lineWidth = 6; g.stroke();
+      shadow(g, 65, 262, 44, 7);
+      const ring = () => { g.beginPath(); g.ellipse(65, 135, 52, 124, 0, 0, Math.PI * 2); g.ellipse(65, 135, 18, 80, 0, 0, Math.PI * 2, true); };
+      ring(); g.fillStyle = GOLD; g.fill();
+      g.save(); ring(); g.clip();
+      g.fillStyle = GOLDD; g.fillRect(82, 0, 60, 270);                                     // the shaded right side
+      g.beginPath(); g.ellipse(65, 135, 18, 80, 0, 0, Math.PI * 2); g.strokeStyle = GOLDDD; g.lineWidth = 16; g.stroke();   // the inner rim, in shade
+      g.beginPath(); g.ellipse(65, 135, 38, 104, 0, Math.PI * 0.95, Math.PI * 1.5); g.strokeStyle = GOLDL; g.lineWidth = 14; g.stroke();  // the lit upper left
+      g.restore();
+      ring(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      circ(g, 65, 24, 11); fs(g, GOLDL, 5); circ(g, 65, 24, 4); g.fillStyle = GOLDDD; g.fill();   // the rivet at its joint
     }, 2) : bake(300, 120, (g) => {
-      shadow(g, 150, 102, 148, 14);
-      ell(g, 150, 62, 142, 46); fs(g, GOLD, 6);
-      ell(g, 150, 58, 96, 22); g.save(); g.globalCompositeOperation = "destination-out"; g.fill(); g.restore(); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
-      g.beginPath(); g.ellipse(150, 62, 120, 32, 0, Math.PI * 0.05, Math.PI * 0.95); g.strokeStyle = GOLDD; g.lineWidth = 8; g.stroke();
-      g.beginPath(); g.ellipse(150, 60, 128, 38, 0, Math.PI * 1.15, Math.PI * 1.5); g.strokeStyle = GOLDH; g.lineWidth = 5; g.stroke();
+      shadow(g, 150, 104, 146, 13);
+      const ring = () => { g.beginPath(); g.ellipse(150, 60, 140, 48, 0, 0, Math.PI * 2); g.ellipse(150, 56, 82, 17, 0, 0, Math.PI * 2, true); };
+      ring(); g.fillStyle = GOLD; g.fill();
+      g.save(); ring(); g.clip();
+      g.fillStyle = GOLDD; g.beginPath(); g.ellipse(150, 76, 140, 36, 0, 0, Math.PI); g.fill();          // the near side in shade
+      g.beginPath(); g.ellipse(150, 56, 82, 17, 0, Math.PI, Math.PI * 2); g.strokeStyle = GOLDDD; g.lineWidth = 14; g.stroke();   // the inner rim, in shade
+      g.beginPath(); g.ellipse(150, 52, 112, 32, 0, Math.PI * 1.08, Math.PI * 1.55); g.strokeStyle = GOLDL; g.lineWidth = 14; g.stroke();  // the lit upper left
+      g.restore();
+      ring(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      circ(g, 270, 62, 11); fs(g, GOLDL, 5); circ(g, 270, 62, 4); g.fillStyle = GOLDDD; g.fill();   // the rivet at its joint
     }, 2);
   }
   function fob() {   // the chain's fob: a round medallion standing on its edge, a train engraved on it (400 x 470)
@@ -311,36 +394,59 @@ window.TICKTOCK = (() => {
   }
 
   // ---------- the bench's tools and parts ----------
-  function lamp() {   // the giant desk lamp: a weighted base, a jointed brass arm, a teal shade over the track (800 x 2000, low res)
+  function lamp() {   // the giant desk lamp: a weighted base, thick jointed brass arm tubes, a big teal shade over the track (800 x 2000, low res)
     return bake(800, 2000, (g) => {
       shadow(g, 260, 1984, 250, 16);
       ell(g, 260, 1930, 230, 60); fs(g, TEALD, 8); rr(g, 60, 1870, 400, 70, 34); fs(g, TEAL, 8); ell(g, 260, 1872, 196, 36); fs(g, TEALL, 6);
-      rr(g, 230, 1760, 60, 130, 14); fs(g, BRASS, 6);
+      rr(g, 60, 1904, 400, 14, 6); g.fillStyle = CREAM; g.fill();
+      rr(g, 214, 1740, 92, 150, 20); fs(g, BRASS, 7); g.fillStyle = BRASSD; g.fillRect(270, 1748, 26, 136); g.fillStyle = BRASSL; g.fillRect(228, 1752, 14, 128);
       const J1 = [260, 1760], J2 = [560, 1050], J3 = [300, 420];
-      for (const [a, b] of [[J1, J2], [J2, J3]]) for (const off of [-22, 22]) { g.beginPath(); g.moveTo(a[0] + off, a[1]); g.lineTo(b[0] + off, b[1]); g.strokeStyle = O; g.lineWidth = 22; g.stroke(); g.strokeStyle = BRASS; g.lineWidth = 13; g.stroke(); }
-      for (const [a, b] of [[J1, J2], [J2, J3]]) {   // the springs along the arm
-        const n = 12; g.beginPath(); for (let k = 0; k <= n; k++) { const p = 0.25 + k / n * 0.4, x = lerp(a[0], b[0], p) + (k % 2 ? 30 : -30), y = lerp(a[1], b[1], p); g.lineTo(x, y); } g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = STEEL; g.lineWidth = 4; g.stroke();
+      for (const [a, b] of [[J1, J2], [J2, J3]]) {   // a fat brass tube: the outline, the brass, a shaded edge, a lit stripe
+        const nx = -(b[1] - a[1]), ny = b[0] - a[0], nl = Math.hypot(nx, ny), ox = nx / nl, oy = ny / nl;
+        g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.strokeStyle = O; g.lineWidth = 84; g.stroke(); g.strokeStyle = BRASS; g.lineWidth = 70; g.stroke();
+        g.beginPath(); g.moveTo(a[0] + ox * 14, a[1] + oy * 14); g.lineTo(b[0] + ox * 18, b[1] + oy * 18); g.strokeStyle = BRASSD; g.lineWidth = 28; g.stroke();
+        g.beginPath(); g.moveTo(a[0] - ox * 13, a[1] - oy * 13); g.lineTo(b[0] - ox * 17, b[1] - oy * 17); g.strokeStyle = BRASSL; g.lineWidth = 12; g.stroke();
+        for (const p of [0.3, 0.7]) { const x = lerp(a[0], b[0], p), y = lerp(a[1], b[1], p); g.save(); g.translate(x, y); g.rotate(Math.atan2(b[1] - a[1], b[0] - a[0])); rr(g, -20, -50, 40, 100, 12); fs(g, GOLDD, 7); g.restore(); }   // collar bands
       }
-      for (const j of [J1, J2, J3]) { circ(g, j[0], j[1], 44); fs(g, GOLD, 7); circ(g, j[0], j[1], 16); fs(g, GOLDD, 4); }
-      // the shade: a deep teal cone tipped toward the track, its gold rim, the bulb a flat warm disc
-      g.save(); g.translate(300, 330); g.rotate(-0.42);
-      g.beginPath(); g.moveTo(-60, -170); g.lineTo(60, -170); g.lineTo(250, 150); g.lineTo(-250, 150); g.closePath(); fs(g, TEAL, 9);
+      for (const j of [J1, J2, J3]) { circ(g, j[0], j[1], 70); fs(g, GOLD, 8); circ(g, j[0] - 14, j[1] - 14, 24); g.fillStyle = GOLDL; g.fill(); circ(g, j[0], j[1], 22); fs(g, GOLDD, 6); circ(g, j[0], j[1], 9); g.fillStyle = BLUE; g.fill(); }
+      // the shade: a big deep teal cone tipped toward the track, a cream rim band, the bulb a flat warm disc
+      g.save(); g.translate(318, 370); g.rotate(-0.42); g.scale(1.24, 1.24);
+      const cone = () => { g.beginPath(); g.moveTo(-60, -170); g.lineTo(60, -170); g.lineTo(250, 150); g.lineTo(-250, 150); g.closePath(); };
+      cone(); fs(g, TEAL, 0);
+      g.save(); cone(); g.clip();
       g.fillStyle = TEALD; g.beginPath(); g.moveTo(20, -170); g.lineTo(60, -170); g.lineTo(250, 150); g.lineTo(130, 150); g.closePath(); g.fill();
       g.fillStyle = TEALL; g.beginPath(); g.moveTo(-50, -160); g.lineTo(-20, -160); g.lineTo(-150, 140); g.lineTo(-200, 140); g.closePath(); g.fill();
-      g.beginPath(); g.moveTo(-60, -170); g.lineTo(60, -170); g.lineTo(250, 150); g.lineTo(-250, 150); g.closePath(); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
-      ell(g, 0, 150, 252, 46); fs(g, GOLD, 8); ell(g, 0, 156, 210, 30); fs(g, "#fff3c8", 5); circ(g, 0, 170, 54); fs(g, GOLDH, 5);
-      rr(g, -50, -210, 100, 50, 18); fs(g, BRASS, 7);
+      g.fillStyle = CREAM; g.fillRect(-260, 64, 520, 34);
+      g.beginPath(); g.moveTo(-260, 64); g.lineTo(260, 64); g.moveTo(-260, 98); g.lineTo(260, 98); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      g.restore();
+      cone(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      ell(g, 0, 150, 252, 46); fs(g, CREAM, 8); ell(g, 0, 156, 214, 32); fs(g, GOLDL, 5); circ(g, 0, 170, 56); fs(g, GOLDH, 5);
+      rr(g, -54, -214, 108, 54, 20); fs(g, BRASS, 7); rr(g, -40, -232, 80, 24, 10); fs(g, GOLDD, 6);
       g.restore();
     }, 1);
   }
   function caddy(v) {   // the screwdriver caddy: a round brass cup of colour-capped screwdrivers and a pair of tweezers (700 x 900)
     return bake(700, 900, (g) => {
       shadow(g, 350, 888, 250, 12);
-      const tools = v ? [[250, 120, 0.1, 2], [330, 60, -0.03, 4], [400, 150, 0.08, 1], [470, 220, -0.12, 3]] : [[220, 160, -0.16, 0], [300, 70, -0.04, 1], [380, 110, 0.05, 2], [450, 40, 0.1, 3], [520, 190, 0.2, 4]];
-      // the tweezers, leaning behind
-      g.save(); g.translate(v ? 470 : 260, 720); g.rotate(v ? 0.22 : -0.26);
-      for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0, 0); g.lineTo(s * 14, -260); g.lineTo(s * 4, -620); g.lineTo(s * 26, -620); g.lineTo(s * 40, -260); g.lineTo(s * 26, 0); g.closePath(); fs(g, STEEL, 6); g.fillStyle = STEELD; g.fillRect(s > 0 ? 28 : -36, -250, 8, 220); }
+      const tools = v ? [[214, 150, -0.15, 2], [292, 66, -0.05, 4], [366, 126, 0.03, 1]] : [[220, 160, -0.16, 0], [300, 70, -0.04, 1], [380, 110, 0.05, 2], [450, 40, 0.1, 3], [520, 190, 0.2, 4]];
+      // the tweezers, leaning behind: two broad steel legs joined at a rounded head, a ridged grip on each
+      g.save(); g.translate(v ? 430 : 260, 720); g.rotate(v ? 0.04 : -0.26);
+      for (const s of [-1, 1]) {
+        g.beginPath(); g.moveTo(s * 6, -600); g.lineTo(s * 44, -600); g.lineTo(s * 62, -300); g.lineTo(s * 36, 0); g.lineTo(s * 12, 0); g.lineTo(s * 24, -300); g.closePath(); fs(g, STEEL, 7);
+        g.fillStyle = s > 0 ? STEELD : STEELL; g.beginPath(); g.moveTo(s * 30, -590); g.lineTo(s * 42, -590); g.lineTo(s * 58, -300); g.lineTo(s * 46, -300); g.closePath(); g.fill();
+        for (let k = 0; k < 5; k++) { g.save(); g.translate(s * 42, -440 + k * 26); g.rotate(-s * 0.06); rr(g, -18, -5, 36, 10, 4); g.fillStyle = STEELD; g.fill(); g.restore(); }
+      }
+      rr(g, -50, -650, 100, 64, 28); fs(g, STEEL, 7); rr(g, -34, -638, 30, 14, 6); g.fillStyle = STEELL; g.fill();
       g.restore();
+      if (v) {   // a little cleaning brush, bristles up: a wooden handle with a red band, a brass ferrule, a cream tuft
+        g.save(); g.translate(500, 720); g.rotate(0.14);
+        rr(g, -24, -440, 48, 440, 18); fs(g, WOOD, 7); g.fillStyle = WOODD; g.fillRect(6, -430, 14, 420);
+        rr(g, -24, -300, 48, 34, 6); fs(g, RUBY, 5);
+        rr(g, -34, -520, 68, 90, 12); fs(g, BRASS, 7); g.fillStyle = BRASSD; g.fillRect(-30, -470, 60, 12);
+        g.beginPath(); g.moveTo(-32, -516); g.lineTo(-62, -650); g.quadraticCurveTo(0, -682, 62, -650); g.lineTo(32, -516); g.closePath(); fs(g, "#f1d9a6", 7);
+        g.strokeStyle = "#d9bb80"; g.lineWidth = 8; for (const x of [-26, 0, 26]) { g.beginPath(); g.moveTo(x * 0.6, -528); g.lineTo(x * 1.3, -640); g.stroke(); }
+        g.restore();
+      }
       for (const [x, top, a, ci] of tools) {   // each screwdriver: a steel blade, a knurled body, a swivel cap in its colour
         g.save(); g.translate(x, 720); g.rotate(a);
         rr(g, -9, -(720 - top) + 300, 18, 420, 6); fs(g, STEELL, 5);
@@ -365,32 +471,132 @@ window.TICKTOCK = (() => {
       for (const [a, b] of [[[150, 500], [110, 330]], [[110, 330], [250, 220]]]) { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.strokeStyle = O; g.lineWidth = 22; g.stroke(); g.strokeStyle = BRASS; g.lineWidth = 12; g.stroke(); }
       for (const [x, y] of [[150, 500], [110, 330]]) { circ(g, x, y, 20); fs(g, GOLD, 6); }
       circ(g, 270, 190, 140); fs(g, GOLD, 9); circ(g, 270, 190, 112); fs(g, "#dcf0f5", 6);
-      g.beginPath(); g.arc(270, 190, 86, Math.PI * 1.05, Math.PI * 1.5); g.strokeStyle = CREAM; g.lineWidth = 16; g.stroke();
-      g.beginPath(); g.arc(270, 190, 86, Math.PI * 0.1, Math.PI * 0.3); g.strokeStyle = CREAM; g.lineWidth = 9; g.stroke();
+      // through the glass: a wheel's teeth, seen big (no shine streaks: flat glass, a pale blue ring at its edge)
+      g.save(); circ(g, 270, 190, 109); g.clip();
+      gearPath(g, 330, 262, 120, 14, 26); fs(g, "#efd690", 6); circ(g, 330, 262, 40); fs(g, "#e2c47c", 5); circ(g, 330, 262, 16); g.fillStyle = "#e9a4ae"; g.fill();
+      circ(g, 270, 190, 109); g.strokeStyle = "#bfdde6"; g.lineWidth = 14; g.stroke();
+      g.restore(); circ(g, 270, 190, 112); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      g.beginPath(); g.arc(270, 190, 126, Math.PI * 1.1, Math.PI * 1.45); g.strokeStyle = GOLDL; g.lineWidth = 12; g.stroke();
       rr(g, 236, 316, 40, 34, 10); fs(g, GOLDD, 5);
     }, 2);
   }
-  function oiler() {   // a brass oil cup, amber oil in it, the fine oiler pin leaning in (340 x 350)
+  function oiler() {   // a pump oil can: a round brass body with a teal band, the long thin spout, a thumb pump, a drop of oil (340 x 350)
     return bake(340, 350, (g) => {
-      g.translate(0, 50);
-      shadow(g, 170, 290, 150, 9);
-      g.save(); g.translate(230, 160); g.rotate(0.5); rr(g, -8, -150, 16, 200, 6); fs(g, STEEL, 5); rr(g, -20, -190, 40, 70, 14); fs(g, RUBY, 6); g.restore();
-      rr(g, 120, 220, 100, 70, 14); fs(g, BRASSD, 6);
-      ell(g, 170, 200, 150, 40); fs(g, BRASS, 7); ell(g, 170, 192, 118, 26); fs(g, AMBER, 5); ell(g, 140, 186, 30, 7); g.fillStyle = "rgba(255,255,255,.5)"; g.fill();
+      shadow(g, 160, 338, 132, 10);
+      // the spout, up and out to the right, a drop of amber oil at its tip
+      g.beginPath(); g.moveTo(150, 168); g.lineTo(296, 52); g.lineTo(306, 62); g.lineTo(186, 178); g.closePath(); fs(g, BRASS, 6);
+      g.beginPath(); g.moveTo(160, 160); g.lineTo(292, 58); g.strokeStyle = BRASSL; g.lineWidth = 5; g.stroke();
+      g.save(); g.translate(300, 51); g.rotate(0.9); g.translate(-300, -51); rr(g, 290, 38, 20, 28, 8); fs(g, GOLDD, 5); g.restore();
+      g.beginPath(); g.moveTo(318, 70); g.quadraticCurveTo(330, 90, 318, 96); g.quadraticCurveTo(306, 90, 318, 70); g.closePath(); fs(g, AMBER, 4);
+      // the thumb pump on its stalk at the shoulder
+      g.beginPath(); g.moveTo(96, 214); g.lineTo(60, 184); g.strokeStyle = O; g.lineWidth = 20; g.stroke(); g.strokeStyle = BRASSD; g.lineWidth = 10; g.stroke();
+      ell(g, 54, 178, 26, 15, -0.7); fs(g, TEAL, 6); ell(g, 50, 173, 12, 6, -0.7); g.fillStyle = TEALL; g.fill();
+      // the body: a flat-bottomed dome, a neck and collar
+      const body = () => { g.beginPath(); g.moveTo(52, 332); g.lineTo(52, 262); g.bezierCurveTo(52, 196, 126, 172, 160, 172); g.bezierCurveTo(194, 172, 268, 196, 268, 262); g.lineTo(268, 332); g.closePath(); };
+      body(); fs(g, BRASS, 7);
+      g.save(); body(); g.clip();
+      g.fillStyle = BRASSD; g.beginPath(); g.moveTo(214, 160); g.bezierCurveTo(252, 190, 268, 226, 268, 262); g.lineTo(268, 340); g.lineTo(226, 340); g.lineTo(226, 240); g.closePath(); g.fill();
+      g.fillStyle = BRASSL; g.fillRect(74, 254, 22, 76);
+      g.fillStyle = TEAL; g.fillRect(40, 272, 240, 38); g.fillStyle = TEALD; g.fillRect(226, 272, 60, 38); g.fillStyle = TEALL; g.fillRect(74, 272, 22, 38);
+      g.restore();
+      body(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      for (const y of [272, 310]) { g.beginPath(); g.moveTo(52, y); g.lineTo(268, y); g.strokeStyle = O; g.lineWidth = 5; g.stroke(); }
+      rr(g, 132, 146, 56, 30, 10); fs(g, GOLDD, 6); rr(g, 140, 132, 40, 18, 7); fs(g, GOLD, 5);
+      rr(g, 40, 322, 240, 16, 7); fs(g, BRASSD, 6);
     }, 2);
   }
-  function tin(v) {   // an open tin of parts, its lid leaning on it (480 x 300)
+  // little parts for the tins: a blued screw head (its slot), a gold wheel, a cut ruby
+  function screwHead(g, x, y, r, a) { circ(g, x, y, r); fs(g, BLUE, 4); g.beginPath(); g.moveTo(x - Math.cos(a) * r * 0.7, y - Math.sin(a) * r * 0.7); g.lineTo(x + Math.cos(a) * r * 0.7, y + Math.sin(a) * r * 0.7); g.strokeStyle = O; g.lineWidth = Math.max(3, r * 0.3); g.stroke(); }
+  function littleWheel(g, x, y, r, col) { gearPath(g, x, y, r, 8, r * 0.28); fs(g, col, 4); circ(g, x, y, r * 0.3); g.fillStyle = O; g.fill(); }
+  function cutGem(g, x, y, r) {   // a ruby seen from above at a tilt: an octagon, its table, a light facet
+    g.beginPath(); for (let k = 0; k < 8; k++) { const a = (k + 0.5) / 8 * Math.PI * 2; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.8); } g.closePath(); fs(g, RUBY, 4);
+    g.beginPath(); for (let k = 0; k < 8; k++) { const a = (k + 0.5) / 8 * Math.PI * 2; g.lineTo(x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r * 0.4); } g.closePath(); g.fillStyle = RUBYD; g.fill();
+    g.beginPath(); g.moveTo(x - r * 0.75, y - r * 0.2); g.lineTo(x - r * 0.3, y - r * 0.7); g.lineTo(x - r * 0.05, y - r * 0.32); g.lineTo(x - r * 0.42, y - r * 0.05); g.closePath(); g.fillStyle = RUBYL; g.fill();
+  }
+  function tin(v) {   // an open tin of parts, its lid leaning behind with a picture of what's in it (480 x 300)
     return bake(480, 300, (g) => {
       shadow(g, 230, 290, 220, 10);
-      circ(g, 360, 170, 110); fs(g, v ? STEEL : GOLD, 7); circ(g, 360, 170, 84); fs(g, v ? CREAM : BRASSL, 4);
-      words(g, v ? "Jewels" : "Screws", 372, 112, 110, 30, O, 700);
+      circ(g, 362, 166, 110); fs(g, v ? STEEL : GOLD, 7); circ(g, 362, 166, 86); fs(g, v ? STEELL : BRASSL, 5);
+      if (v) cutGem(g, 372, 150, 46); else { screwHead(g, 372, 150, 40, -0.6); }
       rr(g, 30, 170, 300, 120, 22); fs(g, v ? STEEL : GOLD, 7);
-      g.save(); rr(g, 30, 170, 300, 120, 22); g.clip(); g.fillStyle = v ? STEELD : GOLDD; g.fillRect(270, 170, 60, 120); g.restore(); rr(g, 30, 170, 300, 120, 22); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      g.save(); rr(g, 30, 170, 300, 120, 22); g.clip(); g.fillStyle = v ? STEELD : GOLDD; g.fillRect(266, 170, 64, 120); g.fillStyle = v ? STEELL : GOLDL; g.fillRect(54, 196, 22, 80); g.restore();
+      rr(g, 30, 170, 300, 120, 22); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
       ell(g, 180, 172, 150, 40); fs(g, v ? STEELD : GOLDD, 7); ell(g, 180, 170, 132, 30); g.fillStyle = v ? "#e9c7cf" : "#8a6a4e"; g.fill();
-      for (let k = 0; k < 14; k++) {   // what's in it: little wheels, screws, jewels
-        const x = 70 + (k * 53) % 220, y = 158 + (k * 7) % 22;
-        if (v) { circ(g, x, y, 8); fs(g, RUBY, 3); } else if (k % 3) { circ(g, x, y, 7); fs(g, BLUE, 3); } else { gearPath(g, x, y, 14, 10, 4); fs(g, GOLD, 3); }
-      }
+      // what's in it, heaped up over the rim: big slotted screws and little wheels, or cut rubies and a wheel or two
+      const heap = v ? [[84, 168, 0, 15], [126, 156, 0, 17], [168, 164, 1, 16], [212, 152, 0, 18], [252, 166, 0, 15], [108, 176, 0, 14], [190, 178, 0, 15], [234, 180, 1, 13], [148, 182, 0, 14], [276, 176, 0, 13]]
+        : [[84, 166, 1, 18], [128, 154, 0, 15], [170, 162, 1, 22], [218, 150, 0, 16], [256, 166, 1, 17], [110, 178, 0, 14], [194, 180, 0, 15], [238, 182, 0, 14], [150, 180, 1, 14], [280, 180, 0, 12]];
+      heap.forEach(([x, y, k, r], j) => {
+        if (v) { if (k) littleWheel(g, x, y, r, GOLD); else cutGem(g, x, y, r); }
+        else if (k) littleWheel(g, x, y, r, j % 2 ? ROSE : GOLD); else screwHead(g, x, y, r, j * 0.9);
+      });
+    }, 2);
+  }
+  function crystals() {   // a glass bell jar on a wooden plinth, a pocket watch shown inside on a teal cushion (360 x 440)
+    return bake(360, 440, (g) => {
+      shadow(g, 180, 430, 162, 10);
+      const dome = () => { g.beginPath(); g.moveTo(64, 372); g.lineTo(64, 172); g.arc(180, 172, 116, Math.PI, 0); g.lineTo(296, 372); g.closePath(); };
+      dome(); g.fillStyle = "#e2eff2"; g.fill();
+      // inside: the cushion, the watch on it (its bow, crown, case and dial)
+      circ(g, 180, 150, 18); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 8; g.stroke();
+      rr(g, 164, 160, 32, 22, 6); fs(g, GOLDD, 5);
+      circ(g, 180, 252, 78); fs(g, GOLD, 7); circ(g, 180, 252, 68); fs(g, GOLDD, 0);
+      circ(g, 180, 252, 62); fs(g, CREAM, 5);
+      g.save(); g.translate(180, 252);
+      for (let k = 0; k < 12; k++) { const big = k % 3 === 0; g.fillStyle = O; g.fillRect(-(big ? 4.5 : 2.5), -56, big ? 9 : 5, big ? 16 : 10); g.rotate(Math.PI / 6); }
+      g.restore();
+      g.lineCap = "round"; g.strokeStyle = O;
+      g.beginPath(); g.moveTo(180, 252); g.lineTo(180 - 26, 252 - 18); g.lineWidth = 9; g.stroke();
+      g.beginPath(); g.moveTo(180, 252); g.lineTo(180 + 14, 252 - 40); g.lineWidth = 6; g.stroke();
+      circ(g, 180, 252, 7); fs(g, RUBY, 3);
+      rr(g, 100, 318, 160, 50, 22); fs(g, TEAL, 6); rr(g, 114, 326, 72, 12, 6); g.fillStyle = TEALL; g.fill();
+      // the glass: its outline, a thin inner edge down one side, the knob on top
+      dome(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      g.beginPath(); g.moveTo(84, 352); g.lineTo(84, 176); g.arc(180, 172, 96, Math.PI, Math.PI * 1.32); g.strokeStyle = "#bcd7de"; g.lineWidth = 7; g.stroke();
+      ell(g, 180, 50, 22, 14); fs(g, "#cfe4ea", 6);
+      // the plinth: a turned top, a moulded front
+      rr(g, 40, 364, 280, 22, 9); fs(g, WOODL, 6);
+      rr(g, 52, 384, 256, 44, 10); fs(g, WOOD, 6);
+      g.save(); rr(g, 52, 384, 256, 44, 10); g.clip(); g.fillStyle = WOODD; g.fillRect(52, 414, 256, 14); g.fillRect(262, 384, 46, 44); g.restore();
+      rr(g, 52, 384, 256, 44, 10); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+    }, 2);
+  }
+  function jewel() {   // a faceted ruby in a gold prong setting, lying on the mat (160 x 100)
+    return bake(160, 100, (g) => {
+      shadow(g, 80, 92, 70, 7);
+      g.beginPath(); g.moveTo(28, 56); g.lineTo(132, 56); g.lineTo(80, 84); g.closePath(); fs(g, RUBYD, 5);   // the pavilion, down in the setting
+      g.beginPath(); g.moveTo(42, 60); g.lineTo(118, 60); g.lineTo(100, 86); g.lineTo(60, 86); g.closePath(); fs(g, GOLD, 5);
+      ell(g, 80, 88, 30, 6); fs(g, GOLDD, 4);
+      // the crown: the table, the bezel facets, a light one at the upper left
+      g.beginPath(); g.moveTo(26, 56); g.lineTo(50, 26); g.lineTo(110, 26); g.lineTo(134, 56); g.closePath(); fs(g, RUBY, 5);
+      g.beginPath(); g.moveTo(62, 26); g.lineTo(98, 26); g.lineTo(106, 40); g.lineTo(54, 40); g.closePath(); g.fillStyle = RUBYL; g.fill();
+      g.beginPath(); g.moveTo(26, 56); g.lineTo(50, 26); g.lineTo(54, 40); g.closePath(); g.fillStyle = "#f07d8e"; g.fill();
+      g.beginPath(); g.moveTo(134, 56); g.lineTo(110, 26); g.lineTo(106, 40); g.closePath(); g.fillStyle = RUBYD; g.fill();
+      g.beginPath(); g.moveTo(54, 40); g.lineTo(80, 56); g.lineTo(106, 40); g.strokeStyle = RUBYD; g.lineWidth = 4; g.stroke();
+      g.beginPath(); g.moveTo(26, 56); g.lineTo(50, 26); g.lineTo(110, 26); g.lineTo(134, 56); g.closePath(); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      for (const x of [34, 126]) { circ(g, x, 57, 9); fs(g, GOLDL, 4); }   // the setting's prongs: little gold beads holding the girdle
+      for (const x of [62, 98]) { circ(g, x, 59, 7); fs(g, GOLDL, 4); }
+    }, 2);
+  }
+  // an upright gear wheel standing on its teeth: spoke holes cut through, a ruby jewel at the hub
+  function gearUp(g, x, y, r, n, sp, col, dk, lt) {
+    const d = r * 0.2;
+    gearPath(g, x, y, r, n, d); fs(g, col, 5);
+    g.save(); gearPath(g, x, y, r, n, d); g.clip();
+    for (let k = 0; k < sp; k++) {
+      const a0 = k / sp * Math.PI * 2 + 0.32 - Math.PI / 2, a1 = (k + 1) / sp * Math.PI * 2 - 0.32 - Math.PI / 2;
+      g.beginPath(); g.arc(x, y, r - d - r * 0.16, a0, a1); g.arc(x, y, r * 0.36, a1 - 0.12, a0 + 0.12, true); g.closePath();
+      g.save(); g.globalCompositeOperation = "destination-out"; g.fill(); g.restore(); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+    }
+    g.beginPath(); g.arc(x, y, r - d - r * 0.08, Math.PI * 1.08, Math.PI * 1.42); g.strokeStyle = lt; g.lineWidth = Math.max(3, r * 0.08); g.stroke();
+    g.restore();
+    gearPath(g, x, y, r, n, d); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+    circ(g, x, y, r * 0.3); fs(g, dk, 4); circ(g, x, y, r * 0.16); fs(g, RUBY, 3);
+  }
+  function cog() {   // two little wheels standing on the mat, meshed: a brass one with a ruby hub, a rose one behind (220 x 110)
+    return bake(220, 110, (g) => {
+      shadow(g, 112, 101, 100, 8);
+      gearUp(g, 156, 70, 31, 10, 4, ROSE, ROSED, ROSEL);
+      gearUp(g, 80, 54, 47, 12, 5, GOLD, GOLDD, GOLDH);
     }, 2);
   }
   function spring() {   // a coiled mainspring standing in a little brass cradle (360 x 380)
@@ -402,16 +608,6 @@ window.TICKTOCK = (() => {
       rr(g, 60, 300, 240, 74, 20); fs(g, BRASS, 7); g.beginPath(); g.arc(180, 250, 126, Math.PI * 0.2, Math.PI * 0.8); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
     }, 2);
   }
-  function crystals() {   // a stack of spare watch crystals (glass discs), a little apart (360 x 300)
-    return bake(360, 300, (g) => {
-      shadow(g, 180, 290, 160, 9);
-      for (let k = 0; k < 5; k++) {
-        const y = 262 - k * 42, x = 180 + (k % 2 ? 10 : -8);
-        rr(g, x - 150, y - 24, 300, 30, 14); fs(g, "#cfe4ee", 5);
-        ell(g, x, y - 24, 150, 30); fs(g, "#e8f4f9", 5); ell(g, x - 50, y - 30, 40, 8, -0.1); g.fillStyle = CREAM; g.fill();
-      }
-    }, 2);
-  }
   function screw() {   // a screw lying on its side: a blued slotted head, a gold thread (220 x 100)
     return bake(220, 100, (g) => {
       shadow(g, 110, 92, 100, 7);
@@ -420,36 +616,342 @@ window.TICKTOCK = (() => {
       rr(g, 14, 14, 56, 80, 18); fs(g, BLUE, 5); g.beginPath(); g.moveTo(42, 18); g.lineTo(42, 90); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
     }, 2);
   }
-  function jewel() {   // a ruby jewel in its gold setting, lying (160 x 90)
-    return bake(160, 90, (g) => {
-      shadow(g, 80, 82, 72, 6);
-      ell(g, 80, 56, 70, 26); fs(g, GOLD, 5); ell(g, 80, 50, 44, 16); fs(g, RUBY, 4); ell(g, 70, 45, 14, 5); g.fillStyle = RUBYL; g.fill();
-    }, 2);
-  }
-  function cog() {   // a little wheel lying flat on the mat (220 x 90)
-    return bake(220, 90, (g) => {
-      shadow(g, 110, 80, 100, 8);
-      g.save(); g.translate(110, 48); g.scale(1, 0.3); gearPath(g, 0, 0, 96, 20, 12); g.restore(); fs(g, ROSE, 5);
-      ell(g, 110, 46, 26, 9); fs(g, ROSED, 4);
-    }, 2);
-  }
 
   // ================= the workshop behind (baked to the screen size) =================
-  let sky = null, TR = null, SPR = null, WW = null, DPRn = 1, now = 0;
-  const CL = { far: [], mid: [] };   // the live clocks on each layer: { x, y, r }
-  function face(g, x, y, r, rim) {   // a clock face (its hands are drawn live)
-    circ(g, x, y, r * 1.14); fs(g, rim || GOLD, Math.max(1.5, r * 0.08));
-    circ(g, x, y, r); fs(g, CREAM, Math.max(1, r * 0.05));
-    for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; circ(g, x + Math.cos(a) * r * 0.78, y + Math.sin(a) * r * 0.78, r * (k % 3 ? 0.04 : 0.075)); g.fillStyle = O; g.fill(); }
+  let sky = null, TR = null, SPR = null, WW = null, DPRn = 1, now = 0, LW = 2;
+  const CL = { far: [], mid: [] };   // the live clocks on each layer: { x, y, r } (a pendulum: pend { y, len, bob } under the face)
+  const WOODDD = "#8f5f38", MAHO = "#a4623e", MAHOD = "#874d31", MAHOL = "#c27f55", NAVY = "#45558f", GLASS = "#e3eef0", GLASSD = "#bcd7de";
+  function face(g, x, y, r, rim, rimD) {   // a clock face (its hands are drawn live): a two-tone bezel, the cream dial, bold hour bars
+    const lw = Math.max(1, Math.min(LW, r * 0.13));
+    circ(g, x, y, r * 1.17); fs(g, rim || GOLD, lw);
+    circ(g, x, y, r * 1.07); g.fillStyle = rimD || GOLDD; g.fill();
+    circ(g, x, y, r); fs(g, CREAM, lw * 0.8);
+    g.save(); g.translate(x, y); g.fillStyle = O;
+    for (let k = 0; k < 12; k++) { const big = k % 3 === 0, bw = r * (big ? 0.15 : 0.08), bl = r * (big ? 0.24 : 0.15); g.fillRect(-bw / 2, -r * 0.9, bw, bl); g.rotate(Math.PI / 6); }
+    g.restore();
   }
+  const outl = (c, w) => { c.strokeStyle = O; c.lineWidth = w || LW; c.stroke(); };
+  const fo = (c, col, w) => { c.fillStyle = col; c.fill(); outl(c, w); };
+  function rod(c, pts, w, col) {   // a thick outlined stroke through points
+    c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+    c.strokeStyle = O; c.lineWidth = w + LW * 1.6; c.stroke(); c.strokeStyle = col; c.lineWidth = w; c.stroke();
+  }
+  function chain(c, x0, y0, x1, y1, r) {   // a hanging chain: little links one after another
+    const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / (r * 2.2))), a = Math.atan2(y1 - y0, x1 - x0);
+    for (let k = 0; k <= n; k++) { const p = k / n; ell(c, lerp(x0, x1, p), lerp(y0, y1, p), r * 1.25, r * (k % 2 ? 0.55 : 0.8), a + (k % 2 ? 0 : Math.PI / 2)); c.fillStyle = k % 2 ? GOLDD : GOLD; c.fill(); outl(c, LW * 0.6); }
+  }
+  // ---------- the far wall: a grandfather clock, the watchmaker's hanging sign, a banjo clock ----------
+  function grandfather(c, X, B, q) {   // standing on the floor at B, about 112 q tall
+    const Y = (v) => B - v * q, box = (x0, x1, y0, y1, r) => rr(c, X + x0 * q, Y(y1), (x1 - x0) * q, (y1 - y0) * q, (r == null ? 0.5 : r) * q);
+    const shade = (x0, x1, y0, y1, r, col) => { c.save(); box(x0, x1, y0, y1, r); c.clip(); c.fillStyle = col; c.fillRect(X + (x1 - 2.6) * q, Y(y1), 2.6 * q, (y1 - y0) * q); c.restore(); box(x0, x1, y0, y1, r); outl(c); };
+    for (const s of [-1, 1]) {   // ogee bracket feet
+      c.beginPath(); c.moveTo(X + s * 15 * q, Y(0)); c.lineTo(X + s * 15 * q, Y(3.6)); c.lineTo(X + s * 7 * q, Y(3.6)); c.quadraticCurveTo(X + s * 8.6 * q, Y(1), X + s * 11.4 * q, Y(1)); c.lineTo(X + s * 11.4 * q, Y(0)); c.closePath(); fo(c, MAHOD);
+    }
+    box(-14, 14, 3.4, 22); fo(c, MAHO); shade(-14, 14, 3.4, 22, 0.5, MAHOD);
+    box(-9.6, 9.6, 6.4, 18.8, 1); c.fillStyle = MAHOD; c.fill(); box(-7.6, 7.6, 8.4, 16.8, 0.8); c.fillStyle = MAHOL; c.fill();   // the inset plinth panel
+    circ(c, X, Y(12.6), 2 * q); c.fillStyle = GOLD; c.fill(); outl(c, LW * 0.7);
+    box(-15.6, 15.6, 22, 24.8); fo(c, MAHOL);
+    // the trunk and its arched glazed door: dark wood inside, two brass weights on their chains (the pendulum swings live)
+    box(-11.6, 11.6, 24.8, 64.2, 0); fo(c, MAHO); shade(-11.6, 11.6, 24.8, 64.2, 0, MAHOD);
+    const door = (i) => { c.beginPath(); c.moveTo(X - (8.4 - i) * q, Y(27.4 + i)); c.lineTo(X - (8.4 - i) * q, Y(53.6)); c.arc(X, Y(53.6), (8.4 - i) * q, Math.PI, 0); c.lineTo(X + (8.4 - i) * q, Y(27.4 + i)); c.closePath(); };
+    door(0); fo(c, MAHOL); door(1.5); fo(c, "#6f4a33", LW * 0.8);
+    for (const s of [-1, 1]) {
+      c.beginPath(); c.moveTo(X + s * 4.4 * q, Y(60)); c.lineTo(X + s * 4.4 * q, Y(51)); c.strokeStyle = GOLDD; c.lineWidth = Math.max(1, q * 0.5); c.setLineDash([q * 0.6, q * 0.7]); c.stroke(); c.setLineDash([]);
+      box(s * 4.4 - 1.5, s * 4.4 + 1.5, 43.4, 51, 0.7); fo(c, BRASS, LW * 0.7); box(s * 4.4 - 1.5, s * 4.4 + 1.5, 46.4, 47.6, 0); c.fillStyle = BRASSD; c.fill();
+    }
+    box(-13, 13, 64.2, 67); fo(c, MAHOL);
+    // the hood: brass columns, the arch-top dial with a moon-phase arch and corner curls
+    box(-14.2, 14.2, 67, 98.2, 0); fo(c, MAHO); shade(-14.2, 14.2, 67, 98.2, 0, MAHOD);
+    for (const s of [-1, 1]) { box(s * 12.2 - 1.1, s * 12.2 + 1.1, 68.4, 96.6, 0.4); fo(c, GOLD, LW * 0.8); box(s * 12.2 - 1.6, s * 12.2 + 1.6, 95.4, 97, 0.3); fo(c, GOLDD, LW * 0.7); box(s * 12.2 - 1.6, s * 12.2 + 1.6, 68, 69.6, 0.3); fo(c, GOLDD, LW * 0.7); }
+    const plate = () => { c.beginPath(); c.moveTo(X - 9.6 * q, Y(69.4)); c.lineTo(X - 9.6 * q, Y(86.4)); c.arc(X, Y(86.4), 9.6 * q, Math.PI, 0); c.lineTo(X + 9.6 * q, Y(69.4)); c.closePath(); };
+    plate(); fo(c, GOLD);
+    c.save(); c.beginPath(); c.arc(X, Y(86.4), 7.8 * q, Math.PI, 0); c.closePath(); c.clip();
+    c.fillStyle = NAVY; c.fillRect(X - 8 * q, Y(95), 16 * q, 9 * q);
+    circ(c, X, Y(90.6), 3 * q); c.fillStyle = CREAM; c.fill();
+    for (const [sx, sy, sr] of [[-5.2, 90.8, 1.1], [-2.6, 93.6, 0.8], [5.4, 91.4, 1], [3, 94, 0.7]]) { A.star(c, X + sx * q, Y(sy), sr * q, sr * q * 0.45); c.fillStyle = GOLDL; c.fill(); }
+    for (const s of [-1, 1]) { circ(c, X + s * 5.2 * q, Y(86.4), 3.4 * q); c.fillStyle = GOLDD; c.fill(); }
+    c.restore();
+    c.beginPath(); c.arc(X, Y(86.4), 7.8 * q, Math.PI, 0); c.closePath(); outl(c, LW * 0.8);
+    for (const [sx, sy] of [[-1, 69.4], [1, 69.4], [-1, 86.4], [1, 86.4]]) {   // the spandrel fans in the dial's corners
+      const cx = X + sx * 9.6 * q, cy = Y(sy), a0 = sx < 0 ? (sy < 80 ? Math.PI * 1.5 : 0) : (sy < 80 ? Math.PI : Math.PI * 0.5);
+      c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, 2.8 * q, a0, a0 + Math.PI / 2); c.closePath(); c.fillStyle = GOLDD; c.fill();
+      circ(c, cx - sx * 1.1 * q, cy + (sy < 80 ? -1.1 : 1.1) * q, 0.6 * q); c.fillStyle = GOLDL; c.fill();
+    }
+    face(c, X, Y(78), 6.4 * q, GOLDL, GOLDD);
+    CL.far.push({ x: X, y: Y(78), r: 6.4 * q, pend: { y: Y(60.4), len: 27.6 * q, bob: 2.7 * q } });
+    // the cornice, the swan-neck pediment with its rosettes, three brass ball finials
+    box(-16, 16, 98.2, 100.8, 0.4); fo(c, MAHOL); box(-15, 15, 100.8, 102.6, 0.4); fo(c, MAHO);
+    for (const s of [-1, 1]) {
+      c.beginPath(); c.moveTo(X + s * 13 * q, Y(102.4)); c.bezierCurveTo(X + s * 12 * q, Y(106.8), X + s * 7 * q, Y(109.6), X + s * 4.4 * q, Y(107.8));
+      c.strokeStyle = O; c.lineWidth = 2.8 * q + LW * 1.6; c.stroke(); c.strokeStyle = MAHO; c.lineWidth = 2.8 * q; c.stroke();
+      circ(c, X + s * 4.6 * q, Y(107.6), 1.7 * q); fo(c, GOLD, LW * 0.8); circ(c, X + s * 4.6 * q, Y(107.6), 0.6 * q); c.fillStyle = GOLDDD; c.fill();
+      box(s * 14.6 - 1.4, s * 14.6 + 1.4, 102.6, 104.4, 0.3); fo(c, MAHOL, LW * 0.8); circ(c, X + s * 14.6 * q, Y(106.2), 1.7 * q); fo(c, GOLD, LW * 0.8);
+    }
+    box(-1.5, 1.5, 102.6, 106.4, 0.3); fo(c, MAHOL, LW * 0.8); circ(c, X, Y(108.6), 2.2 * q); fo(c, GOLD, LW * 0.8); circ(c, X, Y(111.2), 0.8 * q); fo(c, GOLD, LW * 0.6);
+  }
+  function watchSign(c, X, top, R) {   // the watchmaker's sign: a giant pocket watch hanging on two chains from the beam
+    const by = top + R * 1.25, cy = by + R * 1.42;
+    for (const s of [-1, 1]) chain(c, X + s * R * 0.75, top, X + s * R * 0.12, by - R * 0.26, R * 0.075);
+    c.beginPath(); c.arc(X, by, R * 0.3, 0, Math.PI * 2); c.strokeStyle = O; c.lineWidth = R * 0.16 + LW * 1.6; c.stroke(); c.strokeStyle = GOLD; c.lineWidth = R * 0.16; c.stroke();
+    rr(c, X - R * 0.13, by + R * 0.22, R * 0.26, R * 0.24, R * 0.05); fo(c, GOLDD);
+    rr(c, X - R * 0.24, by + R * 0.3, R * 0.48, R * 0.16, R * 0.07); fo(c, GOLD);   // the knurled crown
+    for (let k = -2; k <= 2; k++) { c.fillStyle = GOLDDD; c.fillRect(X + k * R * 0.08 - R * 0.015, by + R * 0.33, R * 0.03, R * 0.1); }
+    circ(c, X, cy, R); fo(c, GOLD); circ(c, X, cy, R * 0.9); c.fillStyle = GOLDD; c.fill();
+    c.beginPath(); c.arc(X, cy, R * 0.95, Math.PI * 1.1, Math.PI * 1.45); c.strokeStyle = GOLDL; c.lineWidth = R * 0.07; c.stroke();
+    face(c, X, cy, R * 0.72, GOLDL, GOLD);
+    CL.far.push({ x: X, y: cy, r: R * 0.72 });
+  }
+  function banjo(c, X, top, u) {   // a banjo clock: a ball finial, the round head, a tapering glass throat between brass arms, a box, a drop
+    const Y = (v) => top + v * u;
+    rr(c, X - 2 * u, Y(3.4), 4 * u, 1.6 * u, 0.4 * u); fo(c, GOLDD, LW * 0.8); circ(c, X, Y(2), 1.8 * u); fo(c, GOLD, LW * 0.8);
+    for (const s of [-1, 1]) { c.beginPath(); c.moveTo(X + s * 5 * u, Y(14)); c.bezierCurveTo(X + s * 8.4 * u, Y(20), X + s * 3 * u, Y(26), X + s * 5.6 * u, Y(33)); c.strokeStyle = O; c.lineWidth = 1.1 * u + LW * 1.6; c.stroke(); c.strokeStyle = GOLD; c.lineWidth = 1.1 * u; c.stroke(); circ(c, X + s * 5.6 * u, Y(33.4), 0.9 * u); fo(c, GOLD, LW * 0.7); }
+    c.beginPath(); c.moveTo(X - 2.4 * u, Y(14)); c.lineTo(X + 2.4 * u, Y(14)); c.lineTo(X + 4 * u, Y(35)); c.lineTo(X - 4 * u, Y(35)); c.closePath(); fo(c, MAHO);
+    c.beginPath(); c.moveTo(X - 1.5 * u, Y(16)); c.lineTo(X + 1.5 * u, Y(16)); c.lineTo(X + 2.8 * u, Y(33.4)); c.lineTo(X - 2.8 * u, Y(33.4)); c.closePath(); fo(c, TEAL, LW * 0.7);
+    c.beginPath(); c.moveTo(X, Y(19)); c.lineTo(X + 1.4 * u, Y(25)); c.lineTo(X, Y(31)); c.lineTo(X - 1.4 * u, Y(25)); c.closePath(); c.fillStyle = GOLDL; c.fill();
+    rr(c, X - 6 * u, Y(35), 12 * u, 10 * u, 0.8 * u); fo(c, MAHO); rr(c, X - 4.4 * u, Y(36.6), 8.8 * u, 6.8 * u, 0.6 * u); fo(c, TEAL, LW * 0.7);
+    ell(c, X, Y(40), 2.6 * u, 2 * u); c.strokeStyle = GOLDL; c.lineWidth = Math.max(1, 0.6 * u); c.stroke();
+    c.beginPath(); c.moveTo(X - 3 * u, Y(45)); c.lineTo(X + 3 * u, Y(45)); c.quadraticCurveTo(X + 1 * u, Y(48), X, Y(50)); c.quadraticCurveTo(X - 1 * u, Y(48), X - 3 * u, Y(45)); c.closePath(); fo(c, MAHOL);
+    circ(c, X, Y(50.4), 1 * u); fo(c, GOLD, LW * 0.7);
+    circ(c, X, Y(9), 7.6 * u); fo(c, MAHOL); face(c, X, Y(9), 5.6 * u, GOLD, GOLDD);
+    CL.far.push({ x: X, y: Y(9), r: 5.6 * u });
+  }
+  // ---------- the wall and shelf of clocks (a layer nearer) ----------
+  // the cuckoo clock, as Patchwork Sums draws it (its own SVG paths and colours): k scales its units, the top of its crest at y
+  const CK = { wood: "#e2ad6a", roof: "#ef7f6b", trim: "#8fd0c4", leaf: "#a9dd9a", cone: "#c98a4e", hole: "#6b4630", bird: "#f6cf62", beak: "#ef9f7a", gold: "#e2bf5a", carve: "#a06c3c", wing: "#e8b440" };
+  function cuckoo(c, X, top, k) {
+    const lw = LW / k;
+    c.save(); c.translate(X, top); c.scale(k, k);
+    const P = (d, fill, w) => { const p = new Path2D(d); if (fill) { c.fillStyle = fill; c.fill(p); } if (w !== 0) { c.strokeStyle = O; c.lineWidth = w || lw; c.stroke(p); } };
+    const leaf = (x, y, rot, len, w) => { c.save(); c.translate(x, y); c.rotate(rot * Math.PI / 180); P(`M0 0 C${len * 0.25} ${-w} ${len * 0.8} ${-w * 0.75} ${len} 0 C${len * 0.8} ${w * 0.75} ${len * 0.25} ${w} 0 0Z`, CK.leaf); c.beginPath(); c.moveTo(len * 0.18, 0); c.lineTo(len * 0.72, 0); c.strokeStyle = "#7fbf72"; c.lineWidth = lw * 0.6; c.stroke(); c.restore(); };
+    const both = (fn) => { fn(1); c.save(); c.scale(-1, 1); fn(-1); c.restore(); };
+    // the pine-cone weights on their dotted chains (the gold pendulum swings live between them)
+    for (const [x, y] of [[-28, 226], [28, 208]]) {
+      c.beginPath(); c.moveTo(x, 172); c.lineTo(x, y); c.strokeStyle = O; c.lineWidth = 3.4; c.setLineDash([0.1, 4.6]); c.stroke(); c.setLineDash([]);
+      c.save(); c.translate(x, y); P("M-7.5 8 C-8 -1 8 -1 7.5 8 C8.5 18 3.5 27 0 30 C-3.5 27 -8.5 18 -7.5 8Z", CK.cone); P("M-7 9 L0 14 L7 9 M-6.4 17 L0 22 L6.4 17", null, lw * 0.7); circ(c, 0, 0, 2.6); fo(c, CREAM, lw * 0.7); c.restore();
+    }
+    // the leaf vine up each side of the case
+    both(() => { P("M36 172 C54 160 54 136 48 122 C44 112 46 104 52 96", null, 5.2); const v = new Path2D("M36 172 C54 160 54 136 48 122 C44 112 46 104 52 96"); c.strokeStyle = CK.cone; c.lineWidth = 2; c.stroke(v); leaf(50, 99, -52, 25, 8.5); leaf(49, 124, -8, 25, 8.5); leaf(50, 148, 30, 24, 8); });
+    P("M-42 72 V174 q7 8 14 0 q7 8 14 2 q14 12 28 0 q7 6 14 -2 q7 8 14 0 V72 L0 30Z", CK.wood);
+    // the carved apron: a leafy scroll each side, a dot between
+    both(() => { c.save(); c.translate(21, 167); c.scale(-0.7, 0.7); const d = "M-17 1 c4 -1 3 -6.5 -1 -6 c-4 0.6 -3.6 7 2 8.2 c7 1.3 11 -8 19 -8 c5 0 8 2.6 12 5.8"; const p = new Path2D(d); c.strokeStyle = CK.carve; c.lineWidth = 3; c.stroke(p); P("M2 -3.6 q3.6 -6.4 9 -5.2 q-1.6 5 -9 5.2Z", "#c98d55", 0); c.restore(); });
+    circ(c, 0, 170, 2.2); c.fillStyle = CK.carve; c.fill();
+    // the chalet roof with its cream scalloped eaves, the crest
+    P("M-67 73 L0 9 L67 73 L59 83 L0 27 L-59 83Z", CK.roof);
+    both(() => { const n = 6, x0 = 57, y0 = 81, x1 = 3, y1 = 30, r = Math.hypot(x1 - x0, y1 - y0) / n / 2; let d = `M${x0} ${y0}`; for (let i = 1; i <= n; i++) d += `A${r} ${r} 0 0 1 ${lerp(x0, x1, i / n)} ${lerp(y0, y1, i / n)}`; P(d + "Z", CREAM, lw * 0.8); });
+    both(() => leaf(4, 10, -38, 19, 6.5)); circ(c, 0, 9, 5.2); fo(c, CK.wood, lw);
+    // the door ajar, the little yellow bird peeking out, the sill
+    P("M-12 87 V65 a12 12 0 0 1 24 0 V87Z", CK.hole);
+    c.save(); c.translate(2, 72); circ(c, 0, 0, 9.5); fo(c, CK.bird, lw * 0.8); P("M8 -3 L15 -0.5 L8 2.5Z", CK.beak, lw * 0.6); ell(c, 3, -2.4, 1.6, 2.3); c.fillStyle = O; c.fill(); ell(c, 1.2, 3, 2.4, 1.5); c.fillStyle = "#ffb0c0"; c.fill(); c.restore();
+    P("M-12 87 V65 a12 12 0 0 1 4.5 -9.4 V87Z", CREAM, lw * 0.8); P("M12 87 V65 a12 12 0 0 0 -4.5 -9.4 V87Z", CREAM, lw * 0.8);
+    P("M-19 87 H19 l-3 6 H-16Z", CREAM, lw * 0.8);
+    // the teal face ring and the dial (its hands are live)
+    circ(c, 0, 127, 25); fo(c, CK.trim, lw);
+    c.restore();
+    face(c, X, top + 127 * k, 19 * k, CK.trim, "#76bcb0");
+    CL.mid.push({ x: X, y: top + 127 * k, r: 19 * k, pend: { y: top + 178 * k, len: 42 * k, bob: 9 * k } });
+  }
+  function sunburst(c, X, Y, R) {   // a gilded sunburst wall clock: long rays with ball tips between short ones
+    for (const lng of [false, true]) for (let k = 0; k < 12; k++) {
+      const a = (k + (lng ? 0 : 0.5)) / 12 * Math.PI * 2 - Math.PI / 2, r1 = R * (lng ? 0.94 : 0.76), wa = lng ? 0.2 : 0.17;
+      c.beginPath(); c.moveTo(X + Math.cos(a - wa) * R * 0.44, Y + Math.sin(a - wa) * R * 0.44); c.lineTo(X + Math.cos(a) * r1, Y + Math.sin(a) * r1); c.lineTo(X + Math.cos(a + wa) * R * 0.44, Y + Math.sin(a + wa) * R * 0.44); c.closePath(); fo(c, lng ? GOLD : GOLDD, LW * 0.7);
+      if (lng) { circ(c, X + Math.cos(a) * R, Y + Math.sin(a) * R, R * 0.075); fo(c, GOLDL, LW * 0.7); }
+    }
+    circ(c, X, Y, R * 0.5); fo(c, GOLDD); circ(c, X, Y, R * 0.44); c.fillStyle = GOLD; c.fill();
+    face(c, X, Y, R * 0.34, GOLDL, GOLDD);
+    CL.mid.push({ x: X, y: Y, r: R * 0.34 });
+  }
+  // the things on the shelf (each standing on y = b, u its size unit)
+  function mantel(c, x, b, u) {   // a Napoleon-hat mantel clock: a stepped plinth on ball feet, the humped case, its inlay and fan, an urn finial
+    const Y = (v) => b - v * u;
+    for (const s of [-1, 1]) { circ(c, x + s * 12 * u, Y(0.9), 1 * u); fo(c, GOLD, LW * 0.7); }
+    rr(c, x - 16 * u, Y(3.4), 32 * u, 2.2 * u, 0.6 * u); fo(c, MAHOD); rr(c, x - 14.4 * u, Y(4.8), 28.8 * u, 1.6 * u, 0.5 * u); fo(c, MAHOL);
+    const hat = (k) => { c.beginPath(); c.moveTo(x - 13.6 * k * u, Y(4.8)); c.lineTo(x - 13.6 * k * u, Y(4.8 + 2.6 * k)); c.bezierCurveTo(x - 13.6 * k * u, Y(4.8 + 4.8 * k), x - 9.6 * k * u, Y(4.8 + 4.6 * k), x - 8 * k * u, Y(4.8 + 5.6 * k));
+      c.bezierCurveTo(x - 7 * k * u, Y(4.8 + 15 * k), x - 3.6 * k * u, Y(4.8 + 17 * k), x, Y(4.8 + 17 * k)); c.bezierCurveTo(x + 3.6 * k * u, Y(4.8 + 17 * k), x + 7 * k * u, Y(4.8 + 15 * k), x + 8 * k * u, Y(4.8 + 5.6 * k));
+      c.bezierCurveTo(x + 9.6 * k * u, Y(4.8 + 4.6 * k), x + 13.6 * k * u, Y(4.8 + 4.8 * k), x + 13.6 * k * u, Y(4.8 + 2.6 * k)); c.lineTo(x + 13.6 * k * u, Y(4.8)); };
+    hat(1); c.closePath(); fo(c, MAHO);
+    hat(0.86); c.strokeStyle = MAHOL; c.lineWidth = Math.max(1, 0.55 * u); c.stroke();
+    for (let k = 0; k < 7; k++) { const a = Math.PI + (k + 0.5) / 7 * Math.PI; c.beginPath(); c.moveTo(x, Y(5)); c.arc(x, Y(5), 3.4 * u, a - 0.17, a + 0.17); c.closePath(); c.fillStyle = k % 2 ? MAHOL : GOLDL; c.fill(); }
+    for (const s of [-1, 1]) { circ(c, x + s * 11 * u, Y(7), 0.8 * u); c.fillStyle = GOLDL; c.fill(); }
+    rr(c, x - 1.4 * u, Y(22.6), 2.8 * u, 1 * u, 0.3 * u); fo(c, GOLDD, LW * 0.7);
+    c.beginPath(); c.moveTo(x - 1.8 * u, Y(23.4)); c.quadraticCurveTo(x - 2 * u, Y(25.6), x - 0.7 * u, Y(26)); c.lineTo(x + 0.7 * u, Y(26)); c.quadraticCurveTo(x + 2 * u, Y(25.6), x + 1.8 * u, Y(23.4)); c.closePath(); fo(c, GOLD, LW * 0.7);
+    circ(c, x, Y(26.8), 0.8 * u); fo(c, GOLD, LW * 0.6);
+    face(c, x, Y(14), 5.2 * u, GOLD, GOLDD);
+    CL.mid.push({ x, y: Y(14), r: 5.2 * u });
+  }
+  function alarm(c, x, b, u) {   // a twin-bell alarm clock: bells, a hammer between, a carry handle, splayed legs, a wind key
+    const r = 6 * u, cy = b - 7.8 * u;
+    for (const s of [-1, 1]) rod(c, [[x + s * r * 0.5, cy + r * 0.7], [x + s * r * 0.95, b - 0.4 * u]], 0.9 * u, GOLDD);
+    rod(c, [[x + r * 0.7, cy - r * 0.1], [x + r * 1.28, cy - r * 0.1]], 0.8 * u, GOLDD);
+    for (const s of [-1, 1]) { ell(c, x + r * 1.32, cy - r * 0.1 + s * r * 0.24, r * 0.12, r * 0.26); fo(c, GOLD, LW * 0.7); }
+    rod(c, [[x - r * 0.62, cy - r * 0.9], [x - r * 0.5, cy - r * 1.62], [x + r * 0.5, cy - r * 1.62], [x + r * 0.62, cy - r * 0.9]], 0.7 * u, GOLD);
+    for (const s of [-1, 1]) {
+      c.save(); c.translate(x + s * r * 0.68, cy - r * 0.9); c.rotate(s * 0.55);
+      c.beginPath(); c.arc(0, 0, r * 0.46, Math.PI, 0); c.closePath(); fo(c, GOLD, LW * 0.8); rr(c, -r * 0.08, -r * 0.62, r * 0.16, r * 0.18, r * 0.05); fo(c, GOLDD, LW * 0.6); c.restore();
+    }
+    rod(c, [[x, cy - r * 0.9], [x, cy - r * 1.24]], 0.4 * u, STEELD); circ(c, x, cy - r * 1.28, r * 0.13); fo(c, GOLDD, LW * 0.6);
+    circ(c, x, cy, r); fo(c, RUBY);
+    circ(c, x, cy, r * 0.84); c.fillStyle = RUBYD; c.fill();
+    face(c, x, cy, r * 0.62, GOLD, GOLDD);
+    CL.mid.push({ x, y: cy, r: r * 0.62 });
+  }
+  function watchStand(c, x, b, u) {   // a little watch stand: a turned post on a round foot, its brass arm, a pocket watch hanging on the hook
+    const px = x - 2.6 * u, hx = x + 1.4 * u;
+    rr(c, x - 4.8 * u, b - 1.8 * u, 9.6 * u, 1.8 * u, 0.8 * u); fo(c, WOODD); rr(c, px - 1.3 * u, b - 3 * u, 2.6 * u, 1.4 * u, 0.5 * u); fo(c, WOOD);
+    rod(c, [[px, b - 3 * u], [px, b - 15.4 * u]], 1 * u, WOOD);
+    c.beginPath(); c.moveTo(px, b - 15.6 * u); c.quadraticCurveTo(px + 0.4 * u, b - 17 * u, hx - 0.6 * u, b - 16.6 * u); c.quadraticCurveTo(hx + 0.4 * u, b - 16.4 * u, hx, b - 15.2 * u);
+    c.strokeStyle = O; c.lineWidth = 0.6 * u + LW * 1.6; c.stroke(); c.strokeStyle = GOLD; c.lineWidth = 0.6 * u; c.stroke();
+    circ(c, px, b - 15.8 * u, 0.9 * u); fo(c, GOLD, LW * 0.7);
+    const wy = b - 9.4 * u, R = 3.8 * u;
+    c.beginPath(); c.arc(hx, wy - R - 1.1 * u, 0.9 * u, 0, Math.PI * 2); c.strokeStyle = O; c.lineWidth = 0.5 * u + LW * 1.4; c.stroke(); c.strokeStyle = GOLD; c.lineWidth = 0.5 * u; c.stroke();
+    rr(c, hx - 0.8 * u, wy - R - 0.5 * u, 1.6 * u, 0.9 * u, 0.3 * u); fo(c, GOLDD, LW * 0.6);
+    circ(c, hx, wy, R); fo(c, GOLD); face(c, hx, wy, R * 0.74, GOLDL, GOLDD);
+    CL.mid.push({ x: hx, y: wy, r: R * 0.74 });
+  }
+  function hourglass(c, x, b, u) {   // an hourglass: turned wooden caps, three posts, the glass, sand above and below, its thin stream
+    const Y = (v) => b - v * u;
+    rr(c, x + 0.6 * u, Y(14.2), 0.9 * u, 12.6 * u, 0.3 * u); c.fillStyle = WOODDD; c.fill();
+    const glass = () => { c.beginPath(); c.moveTo(x - 2.9 * u, Y(1.8)); c.bezierCurveTo(x - 3.5 * u, Y(5.4), x - 0.7 * u, Y(6.6), x - 0.5 * u, Y(7.9)); c.bezierCurveTo(x - 0.7 * u, Y(9.2), x - 3.5 * u, Y(10.4), x - 2.9 * u, Y(14));
+      c.lineTo(x + 2.9 * u, Y(14)); c.bezierCurveTo(x + 3.5 * u, Y(10.4), x + 0.7 * u, Y(9.2), x + 0.5 * u, Y(7.9)); c.bezierCurveTo(x + 0.7 * u, Y(6.6), x + 3.5 * u, Y(5.4), x + 2.9 * u, Y(1.8)); c.closePath(); };
+    glass(); c.fillStyle = GLASS; c.fill();
+    c.save(); glass(); c.clip(); c.fillStyle = "#f2c66e"; c.fillRect(x - 4 * u, Y(10.6), 8 * u, 2.8 * u);
+    c.beginPath(); c.moveTo(x - 3.6 * u, Y(1.7)); c.quadraticCurveTo(x, Y(6.4), x + 3.6 * u, Y(1.7)); c.closePath(); c.fill();
+    c.fillRect(x - 0.22 * u, Y(7.9), 0.44 * u, 3.6 * u); c.restore();
+    glass(); outl(c, LW * 0.8);
+    for (const s of [-1, 1]) { rr(c, x + s * 3.9 * u - 0.5 * u, Y(14.2), 1 * u, 12.6 * u, 0.3 * u); fo(c, WOODD, LW * 0.7); }
+    for (const yy of [0, 14]) { rr(c, x - 5 * u, Y(yy + 1.8), 10 * u, 1.8 * u, 0.7 * u); fo(c, WOOD, LW * 0.8); rr(c, x - 4 * u, Y(yy + 1.8) + (yy ? -0.7 * u : 1.8 * u), 8 * u, 0.7 * u, 0.3 * u); fo(c, WOODL, LW * 0.6); }
+  }
+  function carriage(c, x, b, u) {   // a brass carriage clock: a cornice, a carry handle, corner columns, a glass panel showing a wheel, bun feet
+    const Y = (v) => b - v * u;
+    for (const s of [-1, 1]) { circ(c, x + s * 4.2 * u, Y(0.8), 0.9 * u); fo(c, GOLDD, LW * 0.7); }
+    rr(c, x - 5.8 * u, Y(2.6), 11.6 * u, 1.6 * u, 0.4 * u); fo(c, GOLDD);
+    c.beginPath(); c.moveTo(x - 3.4 * u, Y(16)); c.bezierCurveTo(x - 3.4 * u, Y(19.6), x + 3.4 * u, Y(19.6), x + 3.4 * u, Y(16)); c.strokeStyle = O; c.lineWidth = 0.8 * u + LW * 1.6; c.stroke(); c.strokeStyle = GOLD; c.lineWidth = 0.8 * u; c.stroke();
+    rr(c, x - 4.8 * u, Y(14), 9.6 * u, 11.4 * u, 0.3 * u); fo(c, BRASS);
+    rr(c, x - 3.2 * u, Y(6.6), 6.4 * u, 3.4 * u, 0.3 * u); fo(c, GLASS, LW * 0.7);
+    gearPath(c, x - 0.6 * u, Y(4.9), 1.4 * u, 8, 0.4 * u); fo(c, GOLD, LW * 0.5); circ(c, x - 0.6 * u, Y(4.9), 0.4 * u); c.fillStyle = RUBY; c.fill();
+    gearPath(c, x + 1.6 * u, Y(5.6), 0.9 * u, 6, 0.3 * u); fo(c, STEEL, LW * 0.5);
+    for (const s of [-1, 1]) { rr(c, x + s * 4.2 * u - 0.7 * u, Y(14), 1.4 * u, 11.4 * u, 0.4 * u); fo(c, GOLD, LW * 0.7); }
+    rr(c, x - 5.8 * u, Y(15.6), 11.6 * u, 1.8 * u, 0.4 * u); fo(c, GOLDD);
+    face(c, x, Y(10.4), 2.6 * u, GOLDL, GOLDD);
+    CL.mid.push({ x, y: Y(10.4), r: 2.6 * u });
+  }
+  function toolRack(c, x0, x1, y, u) {   // a brass rail under the shelf, each tool on its hook: chunky handles, each with a cream or colour band
+    const L = LW;
+    for (const x of [x0 + 1.4 * u, x1 - 1.4 * u]) { rr(c, x - 0.8 * u, y - 6 * u, 1.6 * u, 6.6 * u, 0.4 * u); fo(c, BRASSD, L); }
+    rr(c, x0, y - 0.9 * u, x1 - x0, 1.8 * u, 0.9 * u); fo(c, BRASS, L);
+    const n = 7, st = (x1 - x0 - 6 * u) / (n - 1);
+    for (let k = 0; k < n; k++) {
+      const x = x0 + 3 * u + k * st, t = y + 0.9 * u;
+      c.beginPath(); c.arc(x, t + 0.7 * u, 0.8 * u, Math.PI * 1.1, Math.PI * 2.4); c.strokeStyle = O; c.lineWidth = Math.max(2, 0.75 * u); c.stroke(); c.strokeStyle = GOLDD; c.lineWidth = Math.max(1, 0.4 * u); c.stroke();
+      const top = t + 1.4 * u;
+      if (k === 0 || k === 3 || k === 6) {   // a screwdriver: a fat coloured handle with a cream band, a steel shaft
+        const col = CAPS[k === 0 ? 0 : k === 3 ? 1 : 4];
+        rr(c, x - 0.55 * u, top + 5.4 * u, 1.1 * u, 5.4 * u, 0.3 * u); fo(c, STEELL, L);
+        rr(c, x - 1.5 * u, top, 3 * u, 5.8 * u, 1 * u); fo(c, col, L);
+        c.fillStyle = CREAM; c.fillRect(x - 1.5 * u + L / 2, top + 3.6 * u, 3 * u - L, 0.9 * u);
+        c.fillStyle = "rgba(0,0,0,.14)"; c.fillRect(x + 0.6 * u, top + 0.5 * u, 0.6 * u, 3 * u);
+      } else if (k === 1) {   // tweezers: two broad steel legs from a round head
+        for (const s of [-1, 1]) { c.beginPath(); c.moveTo(x + s * 0.2 * u, top + 0.6 * u); c.lineTo(x + s * 1.2 * u, top + 0.6 * u); c.lineTo(x + s * 1.5 * u, top + 6 * u); c.lineTo(x + s * 0.5 * u, top + 9.6 * u); c.lineTo(x + s * 0.2 * u, top + 9.4 * u); c.lineTo(x + s * 0.5 * u, top + 6 * u); c.closePath(); fo(c, STEEL, L); }
+        rr(c, x - 1.4 * u, top - 0.2 * u, 2.8 * u, 1.6 * u, 0.7 * u); fo(c, STEEL, L);
+        c.fillStyle = TEAL; c.fillRect(x - 1.4 * u, top + 3.2 * u, 0.9 * u, 1.4 * u); c.fillRect(x + 0.5 * u, top + 3.2 * u, 0.9 * u, 1.4 * u);
+      } else if (k === 2) {   // a file: a fat wooden handle with a red band, a steel blade
+        rr(c, x - 1.2 * u, top, 2.4 * u, 4.2 * u, 0.9 * u); fo(c, WOODL, L);
+        c.fillStyle = RUBY; c.fillRect(x - 1.2 * u + L / 2, top + 2.8 * u, 2.4 * u - L, 0.8 * u);
+        c.beginPath(); c.moveTo(x - 1 * u, top + 4.2 * u); c.lineTo(x + 1 * u, top + 4.2 * u); c.lineTo(x + 0.45 * u, top + 10.8 * u); c.lineTo(x - 0.45 * u, top + 10.8 * u); c.closePath(); fo(c, STEELD, L);
+      } else if (k === 4) {   // a little brush: a handle, a brass ferrule, a cream tuft
+        rr(c, x - 0.8 * u, top, 1.6 * u, 6 * u, 0.6 * u); fo(c, WOOD, L); c.fillStyle = TEAL; c.fillRect(x - 0.8 * u + L / 2, top + 1.2 * u, 1.6 * u - L, 0.8 * u);
+        rr(c, x - 1.1 * u, top + 5.6 * u, 2.2 * u, 1.3 * u, 0.3 * u); fo(c, BRASS, L);
+        c.beginPath(); c.moveTo(x - 1.1 * u, top + 6.9 * u); c.lineTo(x + 1.1 * u, top + 6.9 * u); c.lineTo(x + 1.8 * u, top + 10 * u); c.quadraticCurveTo(x, top + 10.8 * u, x - 1.8 * u, top + 10 * u); c.closePath(); fo(c, "#f1d9a6", L);
+      } else {   // a little hammer, hung by its handle, the head at the bottom
+        rr(c, x - 0.7 * u, top, 1.4 * u, 7.4 * u, 0.6 * u); fo(c, WOOD, L); c.fillStyle = CREAM; c.fillRect(x - 0.7 * u + L / 2, top + 1 * u, 1.4 * u - L, 0.8 * u);
+        rr(c, x - 2.6 * u, top + 7 * u, 5.2 * u, 2.4 * u, 0.6 * u); fo(c, STEEL, L); c.fillStyle = STEELD; c.fillRect(x + 1.2 * u, top + 7.4 * u, 1.2 * u, 1.6 * u);
+      }
+    }
+  }
+  // ---------- the bench back: bold little things standing along its edge (each returns its width) ----------
+  const SPOOL = [[RUBY, RUBYD], [TEAL, TEALD], [BLUE, BLUED], ["#8fd18a", "#6fb06a"], ["#c79ae6", "#a77cc6"], [AMBER, "#d48a2a"]];
+  const BITS = [
+    function gearJar(c, x, bt, s) {
+      const w = s * 0.84, jar = () => rr(c, x, bt - s * 0.9, w, s * 0.9, s * 0.14);
+      jar(); c.fillStyle = GLASS; c.fill();
+      c.save(); jar(); c.clip();
+      for (const [gx, gy, gr, col, n] of [[0.3, 0.24, 0.24, GOLD, 7], [0.62, 0.3, 0.19, ROSE, 6], [0.4, 0.56, 0.15, STEEL, 6]]) { gearPath(c, x + gx * w, bt - gy * s, gr * s, n, gr * s * 0.32); fo(c, col, LW * 0.7); circ(c, x + gx * w, bt - gy * s, gr * s * 0.28); c.fillStyle = O; c.fill(); }
+      c.restore(); jar(); outl(c);
+      rr(c, x - s * 0.04, bt - s * 1.06, w + s * 0.08, s * 0.18, s * 0.05); fo(c, BRASS);
+      c.save(); rr(c, x - s * 0.04, bt - s * 1.06, w + s * 0.08, s * 0.18, s * 0.05); c.clip(); c.fillStyle = BRASSD; for (let k = 1; k < 7; k++) c.fillRect(x - s * 0.04 + k * (w + s * 0.08) / 7 - s * 0.02, bt - s * 1.06, s * 0.04, s * 0.18); c.restore();
+      rr(c, x - s * 0.04, bt - s * 1.06, w + s * 0.08, s * 0.18, s * 0.05); outl(c);
+      return w;
+    },
+    function spool(c, x, bt, s, v) {
+      const [col, dk] = SPOOL[v % SPOOL.length], w = s * 0.6;
+      rr(c, x + w * 0.12, bt - s * 0.8, w * 0.76, s * 0.66, 2); fo(c, col);
+      c.fillStyle = dk; for (let k = 1; k < 5; k++) c.fillRect(x + w * 0.16, bt - s * 0.8 + k * s * 0.13, w * 0.68, Math.max(1, s * 0.035));
+      c.beginPath(); c.moveTo(x + w * 0.86, bt - s * 0.42); c.quadraticCurveTo(x + w * 1.25, bt - s * 0.3, x + w * 1.1, bt - s * 0.02); c.strokeStyle = O; c.lineWidth = s * 0.06 + LW; c.stroke(); c.strokeStyle = col; c.lineWidth = s * 0.06; c.stroke();
+      for (const y of [bt - s * 0.92, bt - s * 0.14]) { rr(c, x, y, w, s * 0.14, s * 0.04); fo(c, WOODL); }
+      return w * 1.2;
+    },
+    function oilBottle(c, x, bt, s) {
+      const w = s * 0.52;
+      rr(c, x, bt - s * 0.72, w, s * 0.72, s * 0.12); fo(c, "#d6893a");
+      rr(c, x + w * 0.12, bt - s * 0.52, w * 0.76, s * 0.28, s * 0.04); c.fillStyle = CREAM; c.fill();
+      c.beginPath(); c.moveTo(x + w * 0.5, bt - s * 0.48); c.quadraticCurveTo(x + w * 0.68, bt - s * 0.34, x + w * 0.5, bt - s * 0.29); c.quadraticCurveTo(x + w * 0.32, bt - s * 0.34, x + w * 0.5, bt - s * 0.48); c.fillStyle = AMBER; c.fill();
+      rr(c, x + w * 0.26, bt - s * 0.86, w * 0.48, s * 0.16, s * 0.03); fo(c, SLATE);
+      ell(c, x + w * 0.5, bt - s * 0.98, w * 0.24, s * 0.13); fo(c, RUBY);
+      return w;
+    },
+    function drawers(c, x, bt, s) {
+      const w = s * 1.04, h = s * 0.8;
+      rr(c, x, bt - h, w, h, s * 0.05); fo(c, WOODD);
+      for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+        const dx = x + s * 0.07 + i * (w - s * 0.07) / 2, dy = bt - h + s * 0.07 + j * (h - s * 0.07) / 2, dw = (w - s * 0.07) / 2 - s * 0.07, dh = (h - s * 0.07) / 2 - s * 0.07;
+        rr(c, dx, dy, dw, dh, s * 0.03); c.fillStyle = WOODL; c.fill();
+        rr(c, dx + dw * 0.24, dy + dh * 0.16, dw * 0.52, dh * 0.3, 1); c.fillStyle = CREAM; c.fill();
+        circ(c, dx + dw / 2, dy + dh * 0.68, Math.max(1.2, s * 0.045)); c.fillStyle = GOLDDD; c.fill();
+      }
+      rr(c, x - s * 0.05, bt - h - s * 0.08, w + s * 0.1, s * 0.1, s * 0.03); fo(c, WOOD);
+      return w;
+    },
+    function bellJar(c, x, bt, s) {
+      const w = s * 0.8, cx = x + w / 2, R = w * 0.38;
+      const dome = () => { c.beginPath(); c.moveTo(cx - R, bt - s * 0.14); c.lineTo(cx - R, bt - s * 0.6); c.arc(cx, bt - s * 0.6, R, Math.PI, 0); c.lineTo(cx + R, bt - s * 0.14); c.closePath(); };
+      dome(); c.fillStyle = GLASS; c.fill();
+      circ(c, cx, bt - s * 0.44, R * 0.66); fo(c, GOLD, LW * 0.8); circ(c, cx, bt - s * 0.44, R * 0.44); c.fillStyle = CREAM; c.fill();
+      c.beginPath(); c.moveTo(cx, bt - s * 0.44); c.lineTo(cx, bt - s * 0.44 - R * 0.34); c.moveTo(cx, bt - s * 0.44); c.lineTo(cx + R * 0.26, bt - s * 0.44); c.strokeStyle = O; c.lineWidth = Math.max(1, s * 0.04); c.stroke();
+      dome(); outl(c); circ(c, cx, bt - s * 0.6 - R - s * 0.04, s * 0.06); fo(c, GLASSD, LW * 0.8);
+      rr(c, x, bt - s * 0.16, w, s * 0.16, s * 0.05); fo(c, WOOD);
+      return w;
+    },
+    function loupe(c, x, bt, s) {   // a jeweller's eye loupe on a little brass stand: a short black barrel seen three-quarter, its glass lens towards you
+      const w = s * 0.66, cy = bt - s * 0.5, R = w * 0.33, fx = x + w * 0.36, bx = x + w * 0.68;
+      rr(c, x + w * 0.1, bt - s * 0.1, w * 0.8, s * 0.1, s * 0.04); fo(c, WOOD);                  // the foot
+      rr(c, x + w * 0.5 - s * 0.04, cy + R * 0.6, s * 0.08, bt - s * 0.1 - cy - R * 0.6, 1); fo(c, BRASS, LW * 0.8);   // the post
+      ell(c, bx, cy, R * 0.5, R * 0.86); fo(c, "#2f2c36");                                        // the barrel's back end
+      c.beginPath(); c.moveTo(fx, cy - R); c.lineTo(bx, cy - R * 0.86); c.lineTo(bx, cy + R * 0.86); c.lineTo(fx, cy + R); c.closePath(); fo(c, "#46434f");   // its short side
+      c.fillStyle = "#2f2c36"; for (let k = 1; k < 4; k++) { const xx = lerp(fx, bx, k / 4); c.fillRect(xx - s * 0.012, cy - R * 0.9, s * 0.024, R * 1.8); }   // ridges round it
+      ell(c, fx, cy, R * 0.62, R); fo(c, "#46434f");                                                // the front ring
+      ell(c, fx, cy, R * 0.48, R * 0.8); fo(c, GOLD, LW * 0.8);                                    // a brass rim
+      ell(c, fx, cy, R * 0.36, R * 0.64); c.fillStyle = "#cfe9f0"; c.fill();                      // the glass
+      return w;
+    },
+    function drivers(c, x, bt, s, v) {
+      const w = s * 0.96;
+      for (let k = 0; k < 4; k++) {
+        const dx = x + w * (0.16 + k * 0.23), ht = s * (0.62 + ((k + v) % 3) * 0.12);
+        rr(c, dx - s * 0.035, bt - ht + s * 0.3, s * 0.07, ht - s * 0.3, 1); fo(c, STEELL, LW * 0.7);
+        rr(c, dx - s * 0.08, bt - ht, s * 0.16, s * 0.34, s * 0.06); fo(c, CAPS[(k + v) % CAPS.length], LW * 0.8);
+      }
+      rr(c, x, bt - s * 0.28, w, s * 0.28, s * 0.05); fo(c, WOOD); c.fillStyle = WOODL; c.fillRect(x + s * 0.05, bt - s * 0.24, w - s * 0.1, s * 0.06);
+      return w;
+    },
+  ];
   function bakeSky(W, H, hz, DPR) {
     const L = (w, h, fn) => A.bake(w * DPR, h * DPR, (c) => { c.scale(DPR, DPR); c.lineJoin = "round"; c.lineCap = "round"; fn(c, w, h); }, 1);
-    const lw = Math.max(1.5, H * 0.005);
-    // the far wall: plaster, a ceiling beam, the arched window on the sunset town, its light on the wall, the regulator
+    const lw = Math.max(1.5, H * 0.005); LW = lw;
+    // the far wall: plaster, a ceiling beam, the arched window on the sunset town, its light on the wall, a grandfather
+    // clock, the watchmaker's pocket-watch sign hanging from the beam, a banjo clock
     const w1 = Math.max(1000, Math.round(W * 1.4));
     CL.far.length = 0; CL.mid.length = 0;
     const far = L(w1, hz, (c, w, h) => {
-      c.fillStyle = WALL; c.fillRect(0, 0, w, h);
+      LW = lw * 0.75; c.fillStyle = WALL; c.fillRect(0, 0, w, h);
       const wx = w * 0.1, wwid = Math.min(w * 0.3, h * 0.8), wt = h * 0.1 + wwid / 2, wb = h * 0.84, cx = wx + wwid / 2;
       // the sunlight thrown on the wall: flat paler patches slanting down from the window
       c.fillStyle = WALLL; c.beginPath(); c.moveTo(wx + wwid, wt); c.lineTo(wx + wwid + h * 0.5, wt + h * 0.12); c.lineTo(wx + wwid + h * 0.62, h); c.lineTo(wx + wwid * 0.98, h); c.closePath(); c.fill();
@@ -475,60 +977,49 @@ window.TICKTOCK = (() => {
       c.beginPath(); c.moveTo(cx, top); c.lineTo(cx, wb); c.moveTo(wx, wt); c.lineTo(wx + wwid, wt); c.moveTo(wx, lerp(wt, wb, 0.5)); c.lineTo(wx + wwid, lerp(wt, wb, 0.5));
       c.strokeStyle = O; c.lineWidth = wwid * 0.026; c.stroke(); c.strokeStyle = WOOD; c.lineWidth = wwid * 0.014; c.stroke();
       rr(c, wx - wwid * 0.06, wb - h * 0.01, wwid * 1.12, h * 0.045, h * 0.01); c.fillStyle = WOODL; c.fill(); c.strokeStyle = O; c.lineWidth = lw; c.stroke();
-      // the regulator clock: a tall honey-wood case, a round face, a window for the pendulum
-      const rx = w * 0.68, rwid = h * 0.24, rtop = h * 0.12, rbot = h * 0.92;
-      rr(c, rx, rtop, rwid, rbot - rtop, rwid * 0.18); c.fillStyle = WOOD; c.fill(); c.strokeStyle = O; c.lineWidth = lw * 1.4; c.stroke();
-      c.beginPath(); c.moveTo(rx - rwid * 0.08, rtop + rwid * 0.1); c.lineTo(rx + rwid / 2, rtop - rwid * 0.22); c.lineTo(rx + rwid * 1.08, rtop + rwid * 0.1); c.closePath(); c.fillStyle = WOODD; c.fill(); c.stroke();
-      rr(c, rx + rwid * 0.18, rtop + rwid * 1.05, rwid * 0.64, (rbot - rtop) - rwid * 1.25, rwid * 0.1); c.fillStyle = "#f3dfc0"; c.fill(); c.stroke();
-      face(c, rx + rwid / 2, rtop + rwid * 0.52, rwid * 0.34, GOLD);
-      CL.far.push({ x: rx + rwid / 2, y: rtop + rwid * 0.52, r: rwid * 0.34, pend: { x: rx + rwid / 2, y: rtop + rwid * 1.08, len: (rbot - rtop) - rwid * 1.5, bob: rwid * 0.12 } });
+      watchSign(c, w * 0.47, h * 0.05, h * 0.085);
+      grandfather(c, w * 0.7, h * 0.99, h * 0.0078);
+      banjo(c, w * 0.9, h * 0.16, h * 0.0115);
       // the ceiling beam along the top
-      c.fillStyle = WOODD; c.fillRect(0, 0, w, h * 0.05); c.beginPath(); c.moveTo(0, h * 0.05); c.lineTo(w, h * 0.05); c.strokeStyle = O; c.lineWidth = lw; c.stroke();
+      c.fillStyle = WOODD; c.fillRect(0, 0, w, h * 0.05); c.fillStyle = WOOD; c.fillRect(0, h * 0.032, w, h * 0.018);
+      c.beginPath(); c.moveTo(0, h * 0.05); c.lineTo(w, h * 0.05); c.strokeStyle = O; c.lineWidth = lw; c.stroke();
     });
-    // the shelves of clocks (nearer, so they move a little more)
+    // the wall of clocks and the shelf (nearer, so they move a little more)
     const w2 = Math.max(1000, Math.round(W * 1.15));
     const mid = L(w2, hz, (c, w, h) => {
-      const sy = h * 0.5, s0 = w * 0.4, s1 = w * 0.98;
-      // a round wall clock and a small one, hanging on the wall
-      for (const [x, y, r] of [[w * 0.12, h * 0.28, h * 0.1], [w * 0.27, h * 0.42, h * 0.065]]) { c.beginPath(); c.moveTo(x, y - r * 1.15); c.lineTo(x, y - r * 1.6); c.strokeStyle = O; c.lineWidth = lw; c.stroke(); face(c, x, y, r, x < w * 0.2 ? WOODD : GOLDD); CL.mid.push({ x, y, r }); }
-      // the shelf and its brackets
-      rr(c, s0, sy, s1 - s0, h * 0.035, h * 0.008); c.fillStyle = WOOD; c.fill(); c.strokeStyle = O; c.lineWidth = lw; c.stroke();
-      for (const x of [s0 + (s1 - s0) * 0.12, s0 + (s1 - s0) * 0.88]) { c.beginPath(); c.moveTo(x, sy + h * 0.035); c.lineTo(x, sy + h * 0.12); c.lineTo(x + h * 0.06, sy + h * 0.035); c.closePath(); c.fillStyle = WOODD; c.fill(); c.stroke(); }
-      // on it: a mantel clock (a dome), an alarm clock with its bells, an hourglass, a carriage clock
-      const base = sy, u = h * 0.01;
-      { const x = s0 + (s1 - s0) * 0.14, r = 9 * u; c.beginPath(); c.moveTo(x - r * 1.9, base); c.lineTo(x - r * 1.9, base - r * 1.2); c.quadraticCurveTo(x - r * 1.9, base - r * 3.1, x, base - r * 3.1); c.quadraticCurveTo(x + r * 1.9, base - r * 3.1, x + r * 1.9, base - r * 1.2); c.lineTo(x + r * 1.9, base); c.closePath(); c.fillStyle = WOODD; c.fill(); c.stroke(); face(c, x, base - r * 1.75, r * 0.95, GOLD); CL.mid.push({ x, y: base - r * 1.75, r: r * 0.95 }); }
-      { const x = s0 + (s1 - s0) * 0.38, r = 6 * u; for (const s of [-1, 1]) { circ(c, x + s * r * 0.75, base - r * 2.2, r * 0.5); c.fillStyle = GOLD; c.fill(); c.stroke(); }
-        for (const s of [-1, 1]) { c.beginPath(); c.moveTo(x + s * r * 0.6, base - r * 0.4); c.lineTo(x + s * r * 0.9, base); c.stroke(); }
-        circ(c, x, base - r * 1.15, r); c.fillStyle = RUBY; c.fill(); c.stroke(); face(c, x, base - r * 1.15, r * 0.72, RUBY); CL.mid.push({ x, y: base - r * 1.15, r: r * 0.72 }); }
-      { const x = s0 + (s1 - s0) * 0.58, hh = 8 * u, ww = 3 * u; c.fillStyle = WOODD; c.fillRect(x - ww, base - hh, ww * 2, u * 0.9); c.fillRect(x - ww, base - u * 0.9, ww * 2, u * 0.9);
-        c.beginPath(); c.moveTo(x - ww * 0.8, base - hh + u); c.lineTo(x + ww * 0.8, base - hh + u); c.lineTo(x, base - hh / 2); c.lineTo(x + ww * 0.8, base - u); c.lineTo(x - ww * 0.8, base - u); c.lineTo(x, base - hh / 2); c.closePath(); c.fillStyle = "#e6f2f8"; c.fill(); c.stroke();
-        c.beginPath(); c.moveTo(x - ww * 0.55, base - u); c.lineTo(x + ww * 0.55, base - u); c.lineTo(x, base - hh * 0.36); c.closePath(); c.fillStyle = "#f4cf8a"; c.fill(); }
-      { const x = s0 + (s1 - s0) * 0.8, bw = 11 * u, bh = 13 * u; rr(c, x - bw / 2, base - bh, bw, bh, u); c.fillStyle = GOLDD; c.fill(); c.stroke(); rr(c, x - bw * 0.36, base - bh * 0.86, bw * 0.72, bh * 0.66, u * 0.6); c.fillStyle = "#f3dfc0"; c.fill(); c.stroke();
-        c.beginPath(); c.arc(x, base - bh, bw * 0.24, Math.PI, 0); c.lineWidth = lw * 1.4; c.stroke(); c.lineWidth = lw; face(c, x, base - bh * 0.56, bw * 0.24, GOLD); CL.mid.push({ x, y: base - bh * 0.56, r: bw * 0.24 }); }
+      const sy = h * 0.5, s0 = w * 0.38, s1 = w * 0.98, S = s1 - s0, u = h * 0.01; LW = lw * 0.72;
+      cuckoo(c, w * 0.1, h * 0.07, h * 0.0029);
+      sunburst(c, w * 0.27, h * 0.3, h * 0.13);
+      // the shelf: a top board, its moulded front lip, two scroll brackets; the tool rack under it
+      for (const x of [s0 + S * 0.05, s1 - S * 0.05]) {
+        c.beginPath(); c.moveTo(x, sy + 4 * u); c.lineTo(x + 5.4 * u, sy + 4 * u); c.bezierCurveTo(x + 5.4 * u, sy + 7.6 * u, x + 1.4 * u, sy + 7 * u, x + 1.4 * u, sy + 10.4 * u);
+        c.quadraticCurveTo(x + 1.4 * u, sy + 12.6 * u, x, sy + 12.6 * u); c.closePath(); fo(c, WOODD);
+        circ(c, x + 1.6 * u, sy + 11 * u, 1 * u); fo(c, WOODL, lw * 0.7); circ(c, x + 4.2 * u, sy + 5.4 * u, 0.7 * u); c.fillStyle = WOODL; c.fill();
+      }
+      toolRack(c, s0 + S * 0.2, s0 + S * 0.62, sy + 7.4 * u, u);
+      rr(c, s0, sy, S, 1.4 * u, 0.4 * u); fo(c, WOODL);
+      rr(c, s0, sy + 1.4 * u, S, 2.4 * u, 0.4 * u); fo(c, WOOD);
+      c.fillStyle = WOODD; c.fillRect(s0 + 0.5 * u, sy + 2.9 * u, S - u, 0.5 * u);
+      rr(c, s0 + 0.8 * u, sy + 3.8 * u, S - 1.6 * u, 1.1 * u, 0.5 * u); fo(c, WOODD, lw * 0.8);
+      // on it: a Napoleon-hat mantel clock, a twin-bell alarm clock, a pocket watch on its stand, an hourglass, a carriage clock
+      mantel(c, s0 + S * 0.13, sy, u);
+      alarm(c, s0 + S * 0.34, sy, u);
+      watchStand(c, s0 + S * 0.5, sy, u);
+      hourglass(c, s0 + S * 0.64, sy, u);
+      carriage(c, s0 + S * 0.82, sy, u);
     });
-    // the back of the bench: its edge board, jars of little parts, spools, a bottle of oil
+    // the back of the bench: its edge board, and along it jars of wheels, spools, oil bottles, a drawer cabinet, a bell jar, a loupe, screwdrivers
     const w3 = Math.max(1000, Math.round(W * 1.0)), h3 = Math.round(hz * 0.3);
     const near = L(w3, h3, (c, w, h) => {
-      const bt = h * 0.62;
-      seed = 9; let x = 10;
-      while (x < w - 40) {
-        const k = rnd(), s = h * (0.3 + rnd() * 0.2);
-        if (k < 0.4) {   // a glass jar of parts
-          rr(c, x, bt - s, s * 0.8, s, s * 0.14); c.fillStyle = "#e3eef0"; c.fill(); c.strokeStyle = O; c.lineWidth = lw; c.stroke();
-          rr(c, x + s * 0.06, bt - s * 0.5, s * 0.68, s * 0.46, s * 0.1); c.fillStyle = [GOLD, RUBY, BLUE, ROSE][(rnd() * 4) | 0]; c.fill();
-          rr(c, x - s * 0.04, bt - s * 1.08, s * 0.88, s * 0.16, s * 0.05); c.fillStyle = BRASS; c.fill(); c.stroke();
-          x += s * 0.95;
-        } else if (k < 0.7) {   // a spool of thread
-          rr(c, x, bt - s * 0.9, s * 0.62, s * 0.12, 2); c.fillStyle = WOODL; c.fill(); c.stroke(); rr(c, x, bt - s * 0.12, s * 0.62, s * 0.12, 2); c.fill(); c.stroke();
-          c.fillStyle = CAPS[(rnd() * 5) | 0]; c.fillRect(x + s * 0.08, bt - s * 0.78, s * 0.46, s * 0.66); c.strokeRect(x + s * 0.08, bt - s * 0.78, s * 0.46, s * 0.66);
-          x += s * 0.75;
-        } else {          // a little bottle of oil
-          rr(c, x, bt - s * 0.8, s * 0.5, s * 0.8, s * 0.12); c.fillStyle = AMBER; c.fill(); c.stroke(); rr(c, x + s * 0.15, bt - s * 1.05, s * 0.2, s * 0.28, 2); c.fillStyle = SLATE; c.fill(); c.stroke();
-          x += s * 0.62;
-        }
-        x += h * (0.06 + rnd() * 0.3);
+      const bt = h * 0.62; LW = lw * 0.8;
+      seed = 9; let x = h * 0.2, last = -1, n = 0;
+      while (x < w - h * 0.75) {
+        let k = (rnd() * BITS.length) | 0; if (k === last) k = (k + 1 + ((rnd() * 3) | 0)) % BITS.length;
+        const s = h * (0.34 + rnd() * 0.16) * (k === 3 ? 1.1 : k === 0 || k === 4 ? 1.05 : 1);
+        x += BITS[k](c, x, bt, s, n++) + h * (0.12 + rnd() * 0.3); last = k;
       }
       c.fillStyle = WOODD; c.fillRect(0, bt, w, h - bt); c.beginPath(); c.moveTo(0, bt); c.lineTo(w, bt); c.strokeStyle = O; c.lineWidth = lw; c.stroke();
+      c.fillStyle = WOODL; c.fillRect(0, bt + lw * 0.5, w, (h - bt) * 0.12);
       c.fillStyle = WOOD; c.fillRect(0, bt + (h - bt) * 0.35, w, (h - bt) * 0.65);
     });
     sky = { key: W + "x" + H + "x" + DPR, far, w1, mid, w2, near, w3, h3 };
@@ -560,7 +1051,7 @@ window.TICKTOCK = (() => {
         g.drawImage(img, ox, 0, w, horizon);
         for (const c of clocks) {
           const cx = ox + c.x; if (cx < -c.r * 2 || cx > W + c.r * 2) continue;
-          if (c.pend) {   // the regulator's pendulum swinging in its window
+          if (c.pend) {   // a pendulum swinging under its clock (the grandfather clock, the cuckoo)
             const a = Math.sin(now * Math.PI * (RM ? 0.5 : 1)) * 0.12, ex = cx + Math.sin(a) * c.pend.len, ey = c.pend.y + Math.cos(a) * c.pend.len;
             g.beginPath(); g.moveTo(cx, c.pend.y); g.lineTo(ex, ey); g.strokeStyle = O; g.lineWidth = Math.max(1.5, c.r * 0.12); g.stroke(); g.strokeStyle = GOLDD; g.lineWidth = Math.max(0.8, c.r * 0.06); g.stroke();
             circ(g, ex, ey, c.pend.bob); g.fillStyle = GOLD; g.fill(); g.strokeStyle = O; g.lineWidth = Math.max(1.2, c.r * 0.06); g.stroke();
@@ -717,14 +1208,16 @@ window.TICKTOCK = (() => {
     const L = TR.lid, R = 45 * 200, half = g.canvas.width / DPRn / 2;
     if (d1 < -R || d0 > R) return;
     const x1 = P.x + L.x * P.w, x2 = Q.x + L.x * Q.w, u1 = P.scale * half, u2 = Q.scale * half, y1 = P.y, y2 = Q.y;
-    const m = SPR.tt_lidart, im = A.pick(m, 2 * R * Math.max(u1, u2) * DPRn), iw = im.width, ih = im.height;
-    const cols = clamp(Math.ceil(Math.abs(x2 - x1) / 5), 1, 20);
+    const pw = R * Math.max(u1, u2) * DPRn, imL = A.pick(SPR.tt_lidart, pw), imR = A.pick(SPR.tt_lidart2, pw), ih = imL.height;
+    const pad = imL.width * 2 / 504, iw = imL.width * 500 / 504, fw = iw * 2;   // each quarter's drawn part, inside its clear margins
+    const cols = clamp(Math.ceil(Math.abs(x2 - x1) / 4), 1, 56);   // thin enough up close that its edges don't step
     for (let c = 0; c < cols; c++) {
       const ta = c / cols, tb = (c + 1) / cols, da = lerp(d0, d1, ta), db = lerp(d0, d1, tb);
       if (db < -R || da > R) continue;
       const us = lerp(u1, u2, (ta + tb) / 2), yb = lerp(y1, y2, (ta + tb) / 2), hp = R * 0.52 * us;   // the top half only, leaning back (so lower): it stands on its cut edge
-      const xa = lerp(x1, x2, ta), xb = lerp(x1, x2, tb), sx0 = clamp((da + R) / (2 * R), 0, 1) * iw, sw = Math.max(0.5, ((db - da) / (2 * R)) * iw);
-      g.drawImage(im, Math.min(iw - 0.5, sx0), 0, Math.max(0.5, Math.min(sw, iw - sx0)), ih / 2, Math.min(xa, xb), yb - hp, Math.abs(xb - xa) + 0.7, hp);
+      const xa = lerp(x1, x2, ta), xb = lerp(x1, x2, tb), fx = clamp((da + R) / (2 * R), 0, 1) * fw, sw = Math.max(0.5, ((db - da) / (2 * R)) * fw);
+      const right = fx + sw / 2 >= iw, sx0 = Math.min(iw - 0.5, right ? Math.max(0, fx - iw) : fx);   // which quarter this column comes from
+      g.drawImage(right ? imR : imL, pad + sx0, 0, Math.max(0.5, Math.min(sw, iw - sx0)), ih, Math.min(xa, xb), yb - hp, Math.abs(xb - xa) + 0.7, hp);
     }
   }
 
@@ -808,7 +1301,7 @@ window.TICKTOCK = (() => {
   function bakeAll(SP, WORLD_W) {
     const M = A.mips;
     let n = 0; for (const k of HKEYS) { const H = HANDS[k]; H.k = n; SP["tt_h" + n] = M(handPlan(H, k, false)); SP["tt_hf" + n] = M(handPlan(H, k, true)); n++; }
-    SP.tt_lidart = M(lidArt()); SP.tt_hinge = M(hinge());
+    SP.tt_lidart = M(lidArt(0)); SP.tt_lidart2 = M(lidArt(1)); SP.tt_hinge = M(hinge());
     SP.tt_bow = M(bow()); SP.tt_crown = M(crown()); SP.tt_linkA = M(link(false)); SP.tt_linkB = M(link(true)); SP.tt_fob = M(fob()); SP.tt_chev = M(chev());
     for (let f = 0; f < 3; f++) { SP["tt_pen0_" + f] = M(window.SCENE.kit.pennant(RUBY, f)); SP["tt_pen1_" + f] = M(window.SCENE.kit.pennant(TEAL, f)); }
     for (let h = 0; h < 12; h++) { const q = numeral(h); SP["tt_num" + h] = M(q.c); WORLD_W["tt_num" + h] = q.ww; }

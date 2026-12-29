@@ -79,6 +79,7 @@
     { id: "ska", name: "Ska", file: "ska", c: ["#fffaf3", "#3a2a26"], look: "jazz" },
     { id: "funk", name: "Funk & Disco", file: "funk-disco", c: ["#ffad5c", "#c7a6f0"], look: "jazz" },
     { id: "lofi", name: "Lo-Fi", file: "lofi", c: ["#7fd3c8", "#c7a6f0"], look: "jazz" },
+    { id: "chiptune", name: "Chiptune", file: "chiptune", c: ["#2e3a8a", "#8fdc9a"], look: "jazz" },
   ];
   const SONGS = [];
   const genreAt = (id) => GENRES.findIndex((g) => g.id === id);
@@ -174,6 +175,28 @@
       const r2 = two ? near(ch[half].root, root) : fit(root + 7 > HI ? root - 5 : root + 7);
       out.push([0, 1.5, root], [2, barIdx % 4 !== 3 ? 0.9 : 1.5, r2]);
       if (barIdx % 4 !== 3) out.push([3, 0.45, fit(nextRoot - 3)], [3.5, 0.45, fit(nextRoot - 1)]);
+    } else if (style === "twgrass" || style === "twsurf" || style === "twdoo") {
+      // the Country and Rockabilly crates' own lines (no dice): bluegrass root-fifth on every beat with walk-ups,
+      // surf's driving root-fifth-octave with eighth pickups, doo-wop's slow 1-3-5-6 climb and fall
+      const T = first.q.tones, up = (iv) => (root + iv <= HI ? root + iv : root + iv - 12), r2 = two ? near(ch[half].root, root) : null;
+      const step = (from) => fit(nextRoot + (nextRoot > from ? -1 : 1)), six = T[1] === 3 ? 10 : 9;
+      if (style === "twgrass") {
+        const low5 = fit(root + 7 > HI ? root - 5 : root + 7);
+        if (two) out.push([0, 1, root], [1, 1, low5], [2, 1, r2], [3, 1, fit(r2 + 7 > HI ? r2 - 5 : r2 + 7)]);
+        else if (barIdx % 4 === 3) out.push([0, 3, root], [3, 1, fit(nextRoot - 1)]);
+        else if (barIdx % 2) out.push([0, 1, root], [1, 1, low5], [2, 1, root], [3, 0.5, fit(nextRoot - 3)], [3.5, 0.5, fit(nextRoot - 1)]);
+        else out.push([0, 1, root], [1, 1, low5], [2, 1, up(T[1])], [3, 1, low5]);
+      } else if (style === "twsurf") {
+        if (two) out.push([0, 1, root], [1, 1, up(7)], [2, 1, r2], [3, 0.5, fit(r2 + 7)], [3.5, 0.5, step(r2)]);
+        else if (barIdx % 4 === 3) out.push([0, 2.5, root], [2.5, 0.5, up(7)], [3, 0.5, up(T[1])], [3.5, 0.5, step(root)]);
+        else if (barIdx % 2) out.push([0, 1, root], [1, 0.5, root], [1.5, 0.5, up(T[1])], [2, 1, up(7)], [3, 1, step(up(7))]);
+        else out.push([0, 1, root], [1, 1, up(7)], [2, 1, up(12)], [3, 0.5, up(7)], [3.5, 0.5, up(T[1])]);
+      } else {
+        if (two) out.push([0, 1, root], [1, 1, up(7)], [2, 1, r2], [3, 1, fit(r2 + 7 > HI ? r2 - 5 : r2 + 7)]);
+        else if (barIdx % 4 === 3) out.push([0, 2, root], [2, 1, up(7)], [3, 0.5, up(7)], [3.5, 0.5, step(up(7))]);
+        else if (barIdx % 2) out.push([0, 1, up(six)], [1, 0.5, up(7)], [1.5, 0.5, up(7)], [2, 1, up(T[1])], [3, 0.5, root], [3.5, 0.5, step(root)]);
+        else out.push([0, 1, root], [1, 0.5, up(T[1])], [1.5, 0.5, up(T[1])], [2, 1, up(7)], [3, 1, up(six)]);
+      }
     } else {   // walk
       if (two) {
         const r2 = near(ch[half].root, root);
@@ -245,6 +268,7 @@
     else if (feel === "metal") pat = [[0, 3.7]];
     else if (feel === "shred") pat = [];   // (the guitars have it)   // one big chord a bar, held
     else if (feel === "country") pat = [[1, 0.35], [3, 0.35]];
+    else if (feel === "twshuffle") pat = [[1, 0.3], [1.5, 0.25], [3, 0.3], [3.5, 0.25]];   // honky-tonk: the shuffle's "chick-a"
     else if (feel === "pop") pat = [];   // (Leelee is on the synths: see popBar)   // the "chick" of boom-chick
     else if (slow) pat = r.pick([[[0, 1.6], [2, 1.6]], [[0, 3.5]], [[1.5, 1], [3.5, 0.4]]]);
     else pat = r.pick([[[0, 0.6], [1.5, 0.4]], [[1.5, 0.4], [3.5, 0.4]], [[0, 0.4], [2, 0.4]], [[0.5, 0.4], [2.5, 0.6]], [[0, 0.6], [1.5, 0.4], [3, 0.4]]]);
@@ -264,6 +288,10 @@
         if (two || b % 2) add(b, "snare", b % 2 ? 1 : 0.7);
         add(b, "hat", 0.55); add(b + 0.5, "hat", 0.35);
       }
+      return;
+    }
+    if (feel === "twshuffle") {   // a honky-tonk shuffle: kick on one and three, the snare's tap on two and four, a swung hat
+      for (let b = 0; b < 4; b++) { if (b % 2) { add(b, "tap", 0.9); add(b, "snare", 0.32); } else add(b, "kick", 0.5); add(b, "hat", 0.65); add(b + 0.5, "hat", 0.4); }
       return;
     }
     if (feel === "country") {   // a train beat on the brushes: swishes every beat, the snare's tap on two and four
@@ -363,6 +391,46 @@
     if (keys && !horns.length && bar.i % 8 === 5) { const v = voicing(c0), step = bpb === 3 ? 1 / 6 : 1 / 3; for (let j = 0; j < 6; j++) add(t0 + bpb - 2 + j * step, "piano", { m: v[j % 4] + 12 * (1 + Math.floor(j / 4)), d: 0.3, v: 0.45, g: 4 }); }
   }
 
+  // ---------- the Country and Rockabilly crates' extras (song.tw), with their own tw... voices in music.js ----------
+  // Written without the song's dice, and only for a song that asks:
+  //   roll: a banjo rolling sixteenths over the chord (it stops while the banjo takes its own solo)
+  //   steel: a pedal steel's long swells (from groove 2) and a sliding answer when the tune holds its last note
+  //   riff: the horn section's jump-blues shout under the solos
+  //   surf: a surf guitar's drip down the neck into each section, tom rolls at the phrase ends
+  //   doo: doo-wop oohs on every chord, the piano's triplets, a soft backbeat
+  function twBar(song, bar, bi, bars, t0, ch, next, bpb, add, swing) {
+    const tw = song.tw, c = ch[0], i = bar.i, tri = [0, c.q.tones[1], 7];
+    const inRange = (lo, hi, ivs, cc = c) => { const out = []; for (let m = lo; m <= hi; m++) if (ivs.some((iv) => (cc.root + iv) % 12 === m % 12)) out.push(m); return out; };
+    if (tw.roll && !(bar.part === "solo2" && i % 8 >= 4)) {
+      const ROLL = [[0, 1, 3, 0, 1, 3, 0, 3], [0, 2, 4, 2, 0, 4, 2, 4]];
+      for (let h = 0; h < bpb / 2; h++) {
+        const cc = ch[Math.min(bpb - 1, h * 2)], p = inRange(55, 81, [0, cc.q.tones[1], 7], cc), b = Math.max(0, p.findIndex((m) => m >= 59));
+        ROLL[(i + h) % 2].forEach((k, j) => add(t0 + h * 2 + j * 0.25, "lead", { m: p[Math.min(p.length - 1, b + k)], d: 0.5, inst: "twBanjo", v: j % 3 === 0 ? 0.62 : 0.46 }));
+      }
+    }
+    if (tw.steel) {
+      if (i % 2 === 0) inRange(62, 76, [c.q.tones[1], 7]).slice(-2).forEach((m, j) => add(t0 + j * 0.03, "lead", { m, d: bpb * 1.9, inst: "twSteel", v: 0.3, g: 2 }));
+      if (i % 4 === 3 && bar.part === "head") {
+        const p = inRange(64, 81, tri).reverse();
+        [[1, 0.5, p[0]], [1.5, 0.5, p[1]], [2, 1.4, p[2]]].forEach(([a, d, m]) => add(t0 + swing(a), "lead", { m, d, inst: "twSteel", v: 0.55 }));
+      }
+    }
+    if (tw.riff && (bar.part === "solo" || bar.part === "solo2")) {
+      const p = inRange(60, 74, [c.q.tones[1], c.q.tones[3]]);
+      [[0.5, 0.4], [1, 0.9], [2.5, 0.4]].forEach(([a, d]) => p.slice(0, 2).forEach((m, j) => add(t0 + swing(a), "lead", { m, d, inst: j ? "trumpet" : "sax", v: 0.4, g: 1 })));
+    }
+    if (tw.surf) {
+      if (i === 0 && bar.si > 0) { const p = inRange(52, 79, c.q.scale).reverse(); for (let j = 0; j < 10; j++) add(t0 - 1.25 + j * 0.125, "lead", { m: p[j * 2] || p[p.length - 1], d: 0.25, inst: "twSurf", v: 0.5 - j * 0.02 }); }
+      if (i % 4 === 3) [2, 2.5, 3, 3.5].forEach((b, j) => add(t0 + swing(b), "tom", { v: 0.7 + j * 0.05, p: 1 + j * 2 }));
+    }
+    if (tw.doo) {
+      inRange(60, 72, tri).slice(0, 3).forEach((m, j) => add(t0 + j * 0.02, "lead", { m, d: bpb * 0.96, inst: "twOoh", v: 0.42 }));
+      const v = voicing(c).slice(1);
+      for (let j = 0; j < bpb * 3; j++) v.forEach((m, k) => add(t0 + j / 3 + k * 0.01, "piano", { m, d: 0.3, v: j % 3 ? 0.26 : 0.36 }));
+      [1, 3].forEach((b) => add(t0 + b, "snare", { v: 0.35 }));
+    }
+  }
+
   // ---------- full metal (Thunder Paws): the guitars, the kit, the shred ----------
   // A solo bar of shredding: sixteenth runs up and down the chord's scale, a pedal-tone lick, and every fourth bar a
   // run into a long note that dive-bombs. Returns [beat, beats, midi, extras].
@@ -455,6 +523,196 @@
     if (top && bar.si > 3) add(t0, "crash", { v: 0.8, g: 4 });
   }
 
+  // ---------- pop and idol pop, written out bar by bar (compose: "idol") ----------
+  // The newer Pop songs and the Idol Pop crate don't use popBar: each bar here is set down from its section's
+  // arrangement (the style) by its own little figures. A section's optional fourth field holds its options:
+  //   up: the tune moves up this many semitones (the key change near the end; the chords are written in the new key)
+  //   v: the tune's voice ("synth" Glitter Paws' lead, "chop" a chopped vocal-ish synth, "whistle", "bell", "mallet")
+  //   lead: "trumpet" puts Snowball in the spotlight for the section (Luigi has it otherwise)
+  // song.tune: the tune by part, bars of [beat, beats, degree], degrees of the song's key counted from its tonic
+  // between C4 and B4 (minor keys use the natural minor; x.5 is a half step up); null repeats the bar four back.
+  // song.spark: the sparkle voice ("pluck", "bell", "mallet"); song.kit: "disco" (strings, guitar) or "synth".
+  // Arrangements: intro, verse, pre, build (an EDM build that stops dead for a beat and a half: the pause before the
+  // drop), drop, future (a half-time drop), hook (the chorus), disco, anthem, half, brk (a two-bar bass break),
+  // rap (the rhythmic bridge: trap drums, the chopped synth), trap (a trap verse), tropic, ballad.
+  // Its own sounds all start with "ip" (music.js IP_VOICES); pad, pluck, the synth lead, clap, hat, ohat, shaker,
+  // snap, riser, crash2, tom and piano are Glitter Paws' and the band's own. The chart rules are composed()'s.
+  const IP_MIN = [0, 2, 3, 5, 7, 8, 10];
+  function ipDeg(song, g, up) {
+    const minor = /m$/.test(song.key), key = PC[song.key.replace(/m$/, "")], sc = minor ? IP_MIN : MAJ, w = Math.floor(g);
+    return 60 + key + (up || 0) + sc[((w % 7) + 7) % 7] + 12 * Math.floor(w / 7) + (g - w > 0.25 ? 1 : 0);
+  }
+  function ipTune(song, bar, o) {
+    const set = song.tune && song.tune[bar.part];
+    if (!set) return [];
+    let i = bar.i;
+    while (i >= 0 && (i >= set.length || !set[i])) i -= 4;
+    return i < 0 ? [] : set[i].map(([a, d, g]) => [a, d, ipDeg(song, g, o.up), g]);
+  }
+  const IP_SPARK = { bell: "ipBell", mallet: "ipMallet" };
+  function ipBar(x) {
+    const { bar, ch, next, add, note, st, song } = x, s = bar.style, i = bar.i, o = bar.o || {};
+    const len = song.sections[bar.si] ? song.sections[bar.si][0].length : 1, last = i === len - 1;
+    const R = near(ch.root, st.prev == null ? 43 : st.prev, 40, 50);
+    st.prev = R;
+    const up = (iv) => { let m = R + iv; while (m > 55) m -= 12; return m; };
+    const oct = R + 12 <= 55 ? R + 12 : R + 7 <= 55 ? R + 7 : R - 5;
+    const nR = near(next.root, R, 40, 50), appr = nR === R ? up(7) : fit(nR + (nR > R ? -2 : 2));
+    // the bass: [beat, beats, semitones over the root ("o" the octave or fifth up, "a" a step into the next chord), 1 a hold]
+    const B = (pat) => pat.forEach(([a, d, iv, h]) => note(a, d, iv === "a" ? appr : iv === "o" ? oct : up(iv), h ? { hold: true } : {}));
+    const tri = triad(ch), hiTri = tri.map((m) => m + 12), arp = leadTones(ch, 64, 81), spark = IP_SPARK[song.spark] || "pluck";
+    const disco = song.kit === "disco", synth = song.kit === "synth";
+    const G = (g, obj) => (g ? Object.assign(obj, { g }) : obj);
+    // the kit
+    const K = (b, v = 0.85) => add(b, "ipKick", { v });
+    const SN = (b, v = 0.9, g) => { add(b, "ipSnare", G(g, { v })); add(b + 0.005, "clap", G(g, { v: v * 0.8 })); };
+    const hats = (n, v, g, from = 0, to = 4) => { for (let j = 0; j < n; j++) { const b = (j * 4) / n; if (b >= from && b < to) add(b, "hat", G(g, { v: j % 2 ? v * 0.65 : v })); } };
+    const offOpen = (v, g) => [0.5, 1.5, 2.5, 3.5].forEach((b) => add(b, "ohat", G(g, { v })));
+    const shaker = (v, g) => { for (let j = 0; j < 16; j++) if (j % 4) add(j * 0.25, "shaker", G(g, { v })); };
+    const roll = (from, to, step, v0, v1, kind = "ipSnare") => { const n = Math.round((to - from) / step); for (let j = 0; j < n; j++) add(from + j * step, kind, { v: v0 + ((v1 - v0) * j) / Math.max(1, n - 1) }); };
+    const toms = (from) => [0, 0.25, 0.5, 0.75].forEach((b, j) => add(from + b, "tom", { v: 0.8, p: 1 + j * 2 }));
+    // Leelee's synths
+    const pad = (d, v, g) => tri.forEach((m, j) => add(j * 0.01, "pad", G(g, { m, d, v, pan: (j - 1) * 0.3 })));
+    const sparkle = (step, v, g, order = [0, 1, 2, 3, 2, 1, 2, 3], to = 4) => { for (let j = 0; j * step < to - 1e-6; j++) add(j * step, spark, G(g, { m: arp[Math.min(arp.length - 1, order[j % order.length])], d: step, v: j % 2 ? v * 0.75 : v, pan: spark === "pluck" ? -0.28 : 0.25 })); };
+    const saw = (b, d, v, o2) => add(b, "ipSaw", Object.assign({ notes: hiTri.concat([hiTri[0] + 12]), d, v }, o2 || {}));
+    const strings = (b, d, v, o2) => add(b, "ipStr", Object.assign({ notes: hiTri, d, v }, o2 || {}));
+    const gtr = (g) => { for (let j = 0; j < 16; j++) add(j * 0.25, "ipGtr", G(g, { notes: [hiTri[1], hiTri[2]], mute: j % 4 !== 2, v: j % 4 === 2 ? 1 : 0.55 })); };
+
+    if (s === "end") {   // everyone on one: the big hit, the pad and the strings held, the sparkle up the chord
+      note(0, 8, R, { hold: true, easy: true, last: true });
+      K(0, 1.1); SN(0, 1); add(0, "crash2", { v: 1 }); add(0, "ipBoom", { v: 0.8 });
+      tri.concat([tri[0] + 12]).forEach((m, j) => add(j * 0.02, "pad", { m, d: 7, v: 1.1, pan: (j - 1.5) * 0.25 }));
+      saw(0, 3.5, 0.7); if (disco) strings(0, 5, 1, { swoop: 1 });
+      arp.slice(0, 5).forEach((m, j) => add(0.25 + j * 0.25, spark, { m, d: 2, v: 0.8, pan: 0.3 - j * 0.15 }));
+      const top = leadTones(ch, 69, 82).find((m) => m % 12 === ch.root) || 72;
+      add(0, "lead", { m: top, d: 6, inst: "synth", v: 0.9 });
+      return;
+    }
+    // ----- the bass, Lion's chart -----
+    if (s === "intro") B(last ? [[0, 1, 0], [1, 1, 7], [2, 1, "o"], [3, 0.5, 7], [3.5, 0.5, "a"]] : [[0, 2.5, 0, 1], [3, 1, "o"]]);
+    else if (s === "verse" || s === "trap") B(i % 4 === 3 ? [[0, 2, 0, 1], [2.5, 0.5, 7], [3, 0.5, "o"], [3.5, 0.5, "a"]]
+      : s === "trap" ? [[0, 1.5, 0], [1.5, 0.5, 0], [2.5, 1, 7], [3.5, 0.5, 0]]
+      : synth ? [[0, 1, 0], [1, 0.5, 0], [1.5, 0.5, 0], [2, 1, 0], [3, 0.5, 0], [3.5, 0.5, "a"]]
+      : i % 2 ? [[0, 1.5, 0], [1.5, 0.5, 0], [2, 1.5, 7], [3.5, 0.5, 0]] : [[0, 1.5, 0], [1.5, 0.5, 0], [2, 1, 0], [3, 0.5, 0], [3.5, 0.5, "a"]]);
+    else if (s === "pre") B(last ? [[0, 1, 0], [1, 1, 0], [2, 2, 0, 1]] : [0, 1, 2, 3, 4, 5, 6, 7].map((j) => [j * 0.5, 0.5, j === 7 && i % 2 ? 7 : j === 6 ? "o" : 0]));
+    else if (s === "build") B(last ? [[0, 1, 0], [1, 1, 0]] : i >= len - 2 ? [0, 1, 2, 3, 4, 5, 6, 7].map((j) => [j * 0.5, 0.5, j < 4 ? 0 : j < 6 ? 7 : "o"]) : [[0, 1, 0], [1, 1, 0], [2, 1, 7], [3, 1, "o"]]);
+    else if (s === "drop") B(i % 2 === 0 ? [[0, 1, 0], [1, 0.5, "o"], [1.5, 0.5, 0], [2, 0.5, 0], [2.5, 0.5, "o"], [3, 0.5, 0], [3.5, 0.5, "a"]]
+      : last ? [[0, 1, 0], [1, 1, "o"], [2, 2, 0, x.bars[x.bi + 1].style === "end" ? 0 : 1]] : [[0, 1.5, 0], [1.5, 0.5, "o"], [2.5, 0.5, 0], [3, 1, 7]]);
+    else if (s === "future") B(i % 2 === 0 ? [[0, 1, 0], [1, 0.5, "o"], [1.5, 1, 0], [2.5, 0.5, 7], [3, 0.5, "o"], [3.5, 0.5, "a"]] : [[0, 1.5, 0], [1.5, 0.5, "o"], [2, 1, 0], [3, 0.5, 7], [3.5, 0.5, "a"]]);
+    else if (s === "hook") B(i % 4 === 3 ? [[0, 1, 0], [1, 0.5, "o"], [1.5, 0.5, 0], [2, 0.5, 0], [2.5, 0.5, 7], [3, 0.5, "o"], [3.5, 0.5, "a"]]
+      : [[0, 1, 0], [1, 0.5, "o"], [1.5, 0.5, 0], [2, 1, 0], [3, 0.5, "o"], [3.5, 0.5, 0]]);
+    else if (s === "disco") B(i % 2 === 0 ? [[0, 0.5, 0], [0.5, 0.5, "o"], [1, 0.5, 0], [1.5, 0.5, "o"], [2, 1, 0], [3, 0.5, "o"], [3.5, 0.5, 0]]
+      : [[0, 1, 0], [1, 0.5, "o"], [1.5, 0.5, 0], [2.5, 0.5, "o"], [3, 1, "a"]]);
+    else if (s === "anthem") B(i % 4 === 3 ? [[0, 0.5, 0], [0.5, 0.5, 0], [1, 0.5, "o"], [1.5, 0.5, 0], [2, 1, 0], [3, 0.5, 7], [3.5, 0.5, "a"]]
+      : [[0, 0.5, 0], [0.5, 0.5, 0], [1, 1, "o"], [2, 0.5, 0], [2.5, 0.5, 0], [3, 1, "o"]]);
+    else if (s === "half") B(i % 2 === 0 ? [[0, 2, 0, 1], [2.5, 1.5, 7]] : [[0, 1, 0], [1, 1, "o"], [2, 2, 0, 1]]);
+    else if (s === "brk") B(i === 0 ? [[0, 0.5, 0], [0.5, 0.5, "o"], [1, 0.5, 7], [1.5, 0.5, "o"], [2, 0.5, 0], [2.5, 0.5, 3], [3, 0.5, 5], [3.5, 0.5, 7]] : [[0, 1, "o"], [1, 1, 7], [2, 1, 5], [3, 1, 0]]);
+    else if (s === "rap") B(i % 2 === 0 ? [[0, 1.5, 0], [1.5, 1, 0], [2.5, 0.5, 7], [3, 0.5, 0], [3.5, 0.5, "o"]] : [[0, 2.5, 0, 1], [3, 0.5, "o"], [3.5, 0.5, "a"]]);
+    else if (s === "tropic") B(i % 4 === 3 ? [[0, 1.5, 0], [1.5, 1.5, 0], [3, 0.5, 7], [3.5, 0.5, "a"]] : [[0, 1.5, 0], [1.5, 1.5, 7], [3, 1, "o"]]);
+    else if (s === "ballad") B(i % 4 === 3 ? [[0, 1, 0], [1, 0.5, 7], [1.5, 0.5, "o"], [2, 1, 7], [3, 1, "a"]] : i % 2 === 0 ? [[0, 1.5, 0], [1.5, 0.5, 7], [2, 1, "o"], [3, 0.5, 7], [3.5, 0.5, "a"]] : [[0, 2, 0, 1], [2.5, 0.5, 7], [3, 1, "a"]]);
+
+    // ----- the drums and the synths -----
+    const afterBuild = x.bi > 0 && x.bars[x.bi - 1].style === "build";
+    if (afterBuild && s !== "drop" && s !== "future") { add(0, "crash2", { v: 1.05 }); add(0, "ipBoom", { v: 1 }); }
+    if (s === "intro") {
+      pad(3.9, 0.8); sparkle(0.5, 0.8, 0);
+      if (disco) { if (i === 0) strings(0, 3.5, 1, { swoop: 1 }); K(0, 0.7); K(1, 0.6); K(2, 0.7); K(3, 0.6); offOpen(0.7); }
+      else if (i >= len - 2 || len <= 2) { K(0, 0.6); K(2, 0.6); hats(8, 0.5); }
+      if (last) roll(2, 4, 0.25, 0.3, 0.75);
+    } else if (s === "verse") {
+      pad(3.9, 0.7);
+      if (disco) { [0, 1, 2, 3].forEach((b) => K(b, 0.75)); SN(1, 0.7); SN(3, 0.7); offOpen(0.65); hats(8, 0.45); gtr(2); if (i % 4 === 3) strings(2, 2, 0.8, { a: 0.3 }); }
+      else if (synth) { K(0, 0.85); K(2, 0.8); SN(1, 0.75); SN(3, 0.75); hats(8, 0.5); sparkle(0.25, 0.55, 0, [0, 1, 2, 3]); offOpen(0.5, 2); }
+      else { K(0, 0.75); K(1.5, 0.45); K(2, 0.7); add(1, "clap", { v: 0.75 }); add(3, "clap", { v: 0.75 }); add(1, "snap", { v: 0.6, g: 2 }); add(3, "snap", { v: 0.6, g: 2 }); hats(8, 0.5); sparkle(0.5, 0.75, 2); offOpen(0.55, 2); }
+      if (i % 8 === 7) roll(3, 4, 0.25, 0.35, 0.6);
+    } else if (s === "trap") {
+      pad(3.9, 0.55); add(0, "ip808", { m: R - 12, d: 1.4, v: 0.9 }); add(1.5, "ip808", { m: R - 12, d: 1, v: 0.7 });
+      SN(2, 0.9); hats(8, 0.5); if (i % 2) roll(3, 4, 1 / 6, 0.35, 0.55, "hat"); else hats(16, 0.3, 2);
+      if (i % 2 === 0) saw(0, 0.4, 0.6); sparkle(0.5, 0.45, 2, [3, 2, 1, 2]);
+    } else if (s === "pre") {
+      pad(last ? 2.9 : 3.9, 0.85); add(0, "pad", { m: tri[2] + 12, d: 3.8, v: 0.6, g: 3 });
+      if (i === 0) add(0, "riser", { d: len * 4, v: 0.9 });
+      if (!last) { [0, 1, 2, 3].forEach((b) => K(b, 0.75)); SN(1, 0.7); SN(3, 0.7); hats(8, 0.55); sparkle(0.5, 0.7, 0); }
+      else { K(0, 0.9); K(1, 0.85); K(2, 0.9); SN(1, 0.8); roll(2, 4, 0.25, 0.4, 0.85); saw(2, 1.8, 0.5, { pump: 1 }); }
+      if (i === len - 2) roll(0, 4, 0.5, 0.3, 0.5);
+    } else if (s === "build") {   // the build: the kick and snare double up bar by bar, the sweep opens, then the pause
+      const rem = len - 1 - i, step = rem >= 3 ? 1 : rem === 2 ? 0.5 : rem === 1 ? 0.25 : 0.125, stop = last ? 2 : 4;
+      if (i === 0) { add(0, "riser", { d: len * 4 - 2, v: 1.1 }); add(0, "ipSweep", { notes: tri.concat([tri[0] + 12]), d: len * 4 - 2, v: 1 }); }
+      for (let b = 0; b < stop; b += step >= 0.5 ? step : 0.5) K(b, 0.6 + (i / len) * 0.3);
+      roll(0, stop, step, 0.3 + (i / len) * 0.4, 0.45 + ((i + 1) / len) * 0.5);
+      if (!last) { pad(3.9, 0.6); sparkle(0.25, 0.4 + i * 0.1, 2, [0, 1, 2, 3]); hats(8, 0.4); }
+      else { add(0, "crash2", { v: 0.5 }); pad(1.9, 0.7); }
+    } else if (s === "drop" || s === "future") {   // the drop: the boom and the crash on its first beat, then everyone
+      if (i === 0) { add(0, "crash2", { v: 1.05 }); add(0, "ipBoom", { v: 1 }); } else if (i % 4 === 0) add(0, "crash2", { v: 0.7 });
+      if (s === "drop") {
+        [0, 1, 2, 3].forEach((b) => K(b, 1)); SN(1, 1); SN(3, 1); offOpen(0.8); hats(16, 0.35, 2);
+        [0.5, 1.5, 2.5, 3.5].forEach((b) => saw(b, 0.45, 0.9, { pump: 1 })); pad(3.9, 0.6);
+        sparkle(0.25, 0.45, 3, [0, 2, 1, 3, 2, 4, 3, 2]);
+        if (i % 4 === 3) toms(3);
+      } else {
+        K(0, 1.05); K(1.5, 0.8); add(2.75, "ipKick", { v: 0.55, g: 2 }); SN(2, 1.1); hats(8, 0.5); if (i % 2) roll(3, 4, 1 / 6, 0.35, 0.6, "hat"); else hats(16, 0.3, 2);
+        [[0, 0.7], [0.75, 0.7], [1.5, 0.9], [2.5, 0.45], [3, 0.9]].forEach(([b, d]) => saw(b, d, 0.95, { pump: 1, lp: 3800 }));
+        pad(3.9, 0.8); sparkle(0.25, 0.45, 3, [3, 2, 1, 0]);
+      }
+    } else if (s === "hook") {
+      pad(3.9, 1); add(0, "pad", { m: tri[2] + 12, d: 3.8, v: 0.7, g: 3 });
+      [0, 1, 2, 3].forEach((b) => K(b, 0.9)); SN(1, 0.85); SN(3, 0.85); offOpen(0.8); hats(8, 0.55); shaker(0.35, 2);
+      if (i % 4 === 0) add(0, "crash2", { v: i === 0 ? 0.95 : 0.6 });
+      sparkle(0.5, 0.85, 0); if (i % 2) sparkle(0.25, 0.4, 4, [3, 2, 1, 0], 4);
+      [1.5, 3.5].forEach((b) => voicing(ch).forEach((m, j) => add(b + j * 0.01, "piano", { m, d: 0.35, v: 0.55, g: 3 })));
+      if (i % 8 === 7 && !last) roll(3, 4, 0.25, 0.5, 0.8); else if (i % 8 === 7) toms(3);
+    } else if (s === "disco") {
+      pad(3.9, 0.85); [0, 1, 2, 3].forEach((b) => K(b, 0.9)); SN(1, 0.85); SN(3, 0.85); offOpen(0.9); shaker(0.4); hats(8, 0.45, 2);
+      if (i % 4 === 0) add(0, "crash2", { v: i === 0 ? 0.9 : 0.6 });
+      if (i % 2 === 0) strings(0, 1.4, 1, { swoop: 1 }); [1.5, 2.5, 3.5].forEach((b) => strings(b, 0.4, 0.8));
+      gtr(2); [1.5, 3.5].forEach((b) => voicing(ch).forEach((m, j) => add(b + j * 0.01, "piano", { m, d: 0.35, v: 0.55, g: 3 })));
+      if (bar.part) sparkle(0.5, 0.5, 4, [3, 2, 1, 0]);
+      if (i % 8 === 7) toms(3);
+    } else if (s === "anthem") {
+      pad(3.9, 1); saw(0, 3.8, 0.55, { lp: 4200 }); sparkle(0.25, 0.5, 2, [0, 1, 2, 3, 1, 2, 3, 4]);
+      [0, 1, 2, 3].forEach((b) => K(b, 0.95)); SN(1, 1.05); SN(3, 1.05); hats(8, 0.6); offOpen(0.5, 3);
+      if (i % 4 === 0) add(0, "crash2", { v: i === 0 ? 1 : 0.65 });
+      if (i % 8 === 7) toms(3);
+    } else if (s === "half") {
+      pad(3.9, 0.9); saw(0, 3.6, 0.5, { lp: 3000 }); K(0, 1); K(2.5, 0.7); SN(2, 1.15); hats(4, 0.5);
+      add(3, "tom", { v: 0.7, p: 2 }); add(3.5, "tom", { v: 0.75, p: 5 }); if (i === 0) add(0, "crash2", { v: 0.8 });
+      if (last) { roll(2, 4, 0.25, 0.4, 0.9); add(0, "riser", { d: 4, v: 0.8 }); }
+    } else if (s === "brk") {   // the bass break: Lion alone with the claps, then the strings swell back in
+      add(1, "clap", { v: 0.8 }); add(3, "clap", { v: 0.8 }); hats(8, 0.4);
+      if (i === 0) add(0, "riser", { d: 8, v: 0.8 }); else { strings(0, 3.8, 0.9, { a: 1.6 }); roll(2, 4, 0.25, 0.35, 0.8); }
+    } else if (s === "rap") {   // the rhythmic bridge: trap drums, the 808 under Lion, the chopped synth on top
+      pad(3.9, 0.55); add(0, "ip808", { m: R - 12, d: 1.4, v: 0.9 }); add(2.5, "ip808", { m: R - 12, d: 1.2, v: 0.75 });
+      SN(2, 1); hats(8, 0.55); if (i % 2) roll(3, 4, 1 / 8, 0.3, 0.6, "hat"); else roll(1, 2, 1 / 6, 0.3, 0.5, "hat");
+      if (i === 0) add(0, "crash2", { v: 0.6 }); if (last) roll(3, 4, 0.25, 0.5, 0.9);
+    } else if (s === "tropic") {
+      pad(3.9, 0.6); [0, 1, 2, 3].forEach((b) => K(b, 0.65)); add(1, "snap", { v: 0.9 }); add(3, "snap", { v: 0.9 }); add(3.005, "clap", { v: 0.45, g: 2 });
+      shaker(0.4); offOpen(0.45, 2);
+      [0.5, 1.5, 2.5, 3.5].forEach((b) => hiTri.forEach((m, j) => add(b + j * 0.012, "ipMallet", { m, d: 0.5, v: 0.75, pan: -0.2 + j * 0.2 })));
+      if (i % 8 === 7) roll(3, 4, 0.25, 0.35, 0.6);
+    } else if (s === "ballad") {   // Leelee's piano, the pad, a soft kick and a rim on three (a full kit from groove 2)
+      voicing(ch).concat([voicing(ch)[0] + 12]).forEach((m, j) => add(j * 0.08, "piano", { m, d: i % 2 ? 1.9 : 3.8, v: 0.8 }));
+      if (i % 2) voicing(ch).forEach((m, j) => add(2 + j * 0.06, "piano", { m, d: 1.9, v: 0.65 }));
+      pad(3.9, 0.75); if (bar.si > 0) { K(0, 0.55); add(2, "rim", { v: 0.8 }); hats(4, 0.35, 2); add(2.5, "ipKick", { v: 0.4, g: 2 }); }
+      if (bar.si > 1) { add(2, "ipSnare", { v: 0.5, g: 3 }); [0.5, 1.5, 2.5, 3.5].forEach((b) => add(b, "ipBell", { m: arp[arp.length - 1 - (b | 0) % 2], d: 1, v: 0.35, g: 3 })); }
+      if (last && i > 0) roll(3, 4, 0.25, 0.3, 0.6);
+    }
+
+    // ----- the tune -----
+    const tune = bar.part ? ipTune(song, bar, o) : [];
+    const v = o.v || "synth";
+    const voiceOf = (vv) => (vv === "synth" ? null : vv === "bell" ? "ipBell" : vv === "mallet" ? "ipMallet" : vv === "whistle" ? "ipWhistle" : "ipChop");
+    const sing = (a, d, m, vol, ex) => {
+      const k = voiceOf(v);
+      if (!k) add(a, "lead", Object.assign({ m, d: d * 0.94, inst: "synth", v: vol }, ex));
+      else add(a, k, Object.assign({ m, d: k === "ipChop" ? d * 0.82 : d * 0.94, v: vol }, ex));
+    };
+    tune.forEach(([a, d, m], j) => sing(a, d, m, 1, v === "chop" ? { vw: (i * 3 + j) % 4 } : {}));
+    // the harmony a third under (groove 4; in the big parts from groove 3), and the tune an octave up on the sparkle
+    const big = s === "hook" || s === "drop" || s === "disco" || s === "anthem" || s === "future";
+    tune.forEach(([a, d, , g]) => sing(a, d, ipDeg(song, g - 2, o.up), 0.5, Object.assign({ g: big && o.up ? 3 : 4, side: 1 }, v === "chop" ? { vw: 1 } : {})));
+    if (big && o.up) tune.forEach(([a, d, m]) => add(a, spark, { m: m + 12 <= 96 ? m + 12 : m, d: Math.min(d, 1), v: 0.4, pan: 0.3, g: 4 }));
+  }
+
   // ---------- emo and metalcore (songs 17 and 18): written out bar by bar ----------
   // These two don't use the jazz writer above: each bar's guitars, drums, lead and bass are set down here from small
   // hand-written figures, and every event kind starts with "ec" (their own voices in music.js: ecTwinkle, ecStrum,
@@ -540,9 +798,9 @@
       ecLine(add, EMO_CHORUS[i].map(([a, d, m]) => [a, d, ecUnder(ch, m)]), "crunch", 0.62, Object.assign({ side: 1 }, bar.si === 2 ? { g: 3 } : {}));
     }
     // the little shouts: a couple of accents in each chorus, one in the bridge
-    if ((s === "chorus" || s === "big") && i === 3) add(3, "ecScream", { cry: "yeah", v: 1 });
-    if (s === "big" && i === 7) add(3.5, "ecScream", { cry: "rawr", v: 1 });
-    if (s === "odd" && i === 0) add(0, "ecScream", { cry: "rah", v: 0.9 });
+    if ((s === "chorus" || s === "big") && i === 3) add(3, "ecScream", { scream: "shout", v: 1 });
+    if (s === "big" && i === 7) add(3.5, "ecScream", { scream: "long", v: 1 });
+    if (s === "odd" && i === 0) add(0, "ecScream", { scream: "yell", v: 0.9 });
     // ----- the drums -----
     if (s === "intro") {
       if (i >= 2) { for (let b = 0; b < 4; b++) { add(b, "chh", { v: 0.5 }); add(b + 0.5, "chh", { v: 0.3 }); } add(0, "ecKick", { v: 0.6 }); add(1, "rim", { v: 0.7 }); add(3, "rim", { v: 0.7 }); }
@@ -570,28 +828,29 @@
   }
 
   // Claws and Halos (metalcore, D minor, drop D, 172). The riffs: g, the guitars' [beat, beats, semitones over low
-  // D, open?] (muted chugs unless open); b, Lion's notes locked to them [beat, beats, semitones]; cry, the screams
+  // D, open?] (muted chugs unless open); b, Lion's notes locked to them [beat, beats, semitones]; cry, the screams [beat, kind, groove]
+  // (the kinds: yell, shout, low, high, short, long; the sound is music.js SCREAM)
   const CORE_RIFF = {
     r1: { g: [[0, 0.25, 0], [0.25, 0.25, 0], [0.75, 0.25, 0], [1, 0.25, 0], [1.5, 0.25, 0], [1.75, 0.25, 0], [2, 0.5, 3, 1], [2.5, 0.25, 0], [2.75, 0.25, 0], [3, 0.5, 8, 1], [3.5, 0.25, 6, 1], [3.75, 0.25, 5, 1]],
           b: [[0, 0.75, 0], [0.75, 1.25, 0], [2, 1, 3], [3, 0.5, 8], [3.5, 0.5, 6]] },
     r2: { g: [[0, 0.25, 0], [0.25, 0.25, 0], [0.75, 0.25, 0], [1, 0.25, 0], [1.5, 0.25, 0], [1.75, 0.25, 0], [2.25, 0.25, 0], [2.5, 0.25, 0], [3, 0.5, 10, 1], [3.5, 0.5, 7, 1]],
-          b: [[0, 0.75, 0], [0.75, 0.75, 0], [1.5, 0.75, 0], [2.25, 0.75, 0], [3, 0.5, 10], [3.5, 0.5, 7]], cry: [[3, "hah"]] },
+          b: [[0, 0.75, 0], [0.75, 0.75, 0], [1.5, 0.75, 0], [2.25, 0.75, 0], [3, 0.5, 10], [3.5, 0.5, 7]], cry: [[3, "short"]] },
     r3: { g: [[0, 0.25, 0], [0.25, 0.25, 0], [0.75, 0.25, 0], [1, 0.25, 0], [1.5, 0.25, 0], [1.75, 0.25, 0], [2, 0.5, 12, 1], [2.5, 0.25, 0], [2.75, 0.25, 0], [3, 0.5, 1, 1], [3.5, 0.25, 0], [3.75, 0.25, 0]],
-          b: [[0, 0.75, 0], [0.75, 0.75, 0], [1.5, 0.5, 0], [2, 1, 12], [3, 1, 1]], cry: [[3, "grr", 3]] },
+          b: [[0, 0.75, 0], [0.75, 0.75, 0], [1.5, 0.5, 0], [2, 1, 12], [3, 1, 1]], cry: [[3, "low", 3]] },
     r4: { g: [[0, 0.75, 0, 1], [0.75, 0.25, 0], [1, 0.25, 0], [1.5, 0.5, 6, 1], [2, 0.25, 0], [2.25, 0.25, 0], [2.5, 0.5, 5, 1], [3, 0.25, 0], [3.25, 0.25, 0], [3.5, 0.5, 1, 1]],
-          b: [[0, 0.75, 0], [0.75, 0.75, 0], [1.5, 1, 6], [2.5, 1, 5], [3.5, 0.5, 1]], cry: [[0, "rah"]] },
+          b: [[0, 0.75, 0], [0.75, 0.75, 0], [1.5, 1, 6], [2.5, 1, 5], [3.5, 0.5, 1]], cry: [[0, "yell"]] },
   };
   // the breakdown: half time, big open hits with silences between, a scream on the hits
   const BD_A = { g: [[0, 0.75, 0, 1], [0.75, 0.75, 0, 1], [1.5, 1, 0, 1], [2.5, 0.25, 0], [2.75, 0.25, 0], [3, 1, 1, 1]], b: [[0, 0.75, 0], [0.75, 0.75, 0], [1.5, 1, 0], [2.5, 0.5, 0], [3, 1, 1]] };
   const BD_B = { g: [[0, 1.5, 0, 1], [1.5, 0.25, 0], [1.75, 0.25, 0], [2, 0.75, 0, 1], [2.75, 0.75, 0, 1], [3.5, 0.5, 6, 1]], b: [[0, 1.5, 0], [1.5, 0.5, 0], [2, 0.75, 12], [2.75, 0.75, 0], [3.5, 0.5, 6]] };
   const CORE_BREAK = [
-    Object.assign({ cry: [[0, "rah"]] }, BD_A), BD_B,
-    { g: BD_A.g.slice(0, 5).concat([[3, 1, 12, 1]]), b: BD_A.b.slice(0, 4).concat([[3, 1, 12]]), cry: [[0, "grr"]] },
+    Object.assign({ cry: [[0, "yell"]] }, BD_A), BD_B,
+    { g: BD_A.g.slice(0, 5).concat([[3, 1, 12, 1]]), b: BD_A.b.slice(0, 4).concat([[3, 1, 12]]), cry: [[0, "low"]] },
     { g: [[0, 0.75, 0, 1], [0.75, 0.75, 0, 1], [1.5, 0.5, 0, 1], [2, 0.5, 6, 1], [2.5, 0.5, 5, 1], [3, 0.25, 0], [3.25, 0.25, 0], [3.5, 0.5, 1, 1]],
-      b: [[0, 0.75, 0], [0.75, 0.75, 0], [1.5, 0.5, 0], [2, 0.5, 6], [2.5, 1, 5], [3.5, 0.5, 1]], cry: [[3.5, "hah"]] },
-    Object.assign({ cry: [[0, "rawr"]] }, BD_A), BD_B,
-    { g: [[0, 1.5, 0, 1], [1.5, 1.5, 0, 1], [3, 1, 12, 1]], b: [[0, 1.5, 0], [1.5, 1.5, 0], [3, 1, 12]], cry: [[0, "yeah"]] },
-    { g: [[0, 2.5, 0, 1], [3.5, 0.5, 0, 1]], b: [[0, 2.5, 0, 1], [3.5, 0.5, 12]], cry: [[3, "eek"]], fill: true },
+      b: [[0, 0.75, 0], [0.75, 0.75, 0], [1.5, 0.5, 0], [2, 0.5, 6], [2.5, 1, 5], [3.5, 0.5, 1]], cry: [[3.5, "short"]] },
+    Object.assign({ cry: [[0, "long"]] }, BD_A), BD_B,
+    { g: [[0, 1.5, 0, 1], [1.5, 1.5, 0, 1], [3, 1, 12, 1]], b: [[0, 1.5, 0], [1.5, 1.5, 0], [3, 1, 12]], cry: [[0, "shout"]] },
+    { g: [[0, 2.5, 0, 1], [3.5, 0.5, 0, 1]], b: [[0, 2.5, 0, 1], [3.5, 0.5, 12]], cry: [[3, "high"]], fill: true },
   ];
   const CORE_INTRO = [
     [[0, 1, 74], [1, 1, 77], [2, 1.5, 81], [3.5, 0.5, 79]],
@@ -616,13 +875,13 @@
     if (s === "end") {
       note(0, 8, R, { hold: true, easy: true, last: true });
       add(0, "ecChug", { m: R, d: 6, open: 1, v: 1.15 }); add(0, "ecKick", { v: 1 }); add(0, "crash2", { v: 1 }); add(0, "ecSnare", { v: 1 }); add(0, "tom", { v: 0.9, p: 7 });
-      add(0.5, "squeal", { m: 81, d: 5, v: 0.8 }); add(0.25, "ecScream", { cry: "rawr", long: 1.7, v: 1 });
+      add(0.5, "squeal", { m: 81, d: 5, v: 0.8 }); add(0.25, "ecScream", { scream: "long", hold: 1.7, v: 1 });
       return;
     }
     const lock = (pat) => {   // the guitars, the kick and Lion all on the same hits
       pat.g.forEach(([a, d, iv, open]) => { add(a, "ecChug", { m: R + iv, d, open: open || 0, v: open ? 1 : 0.85 }); add(a, "ecKick", { v: open ? 0.75 : 0.55 }); });
       pat.b.forEach(([a, d, iv, hold]) => note(a, d, R + iv, hold ? { hold: true } : {}));
-      (pat.cry || []).forEach(([a, cry, g]) => add(a, "ecScream", Object.assign({ cry, v: 1 }, g ? { g } : {})));
+      (pat.cry || []).forEach(([a, scream, g]) => add(a, "ecScream", Object.assign({ scream, v: 1 }, g ? { g } : {})));
     };
     if (s === "riff") {
       const pat = CORE_RIFF[(bar.si === 4 ? ["r1", "r2", "r3", "r4"] : ["r1", "r2", "r1", "r4"])[i % 4]];
@@ -632,7 +891,7 @@
       if (i % 4 === 0) add(0, "crash2", { v: 0.9 }); else add(0, "crash2", { v: 0.55, g: 2 });
       if (bar.si === 0) { ecLine(add, CORE_INTRO[i], "harm", 0.95); ecLine(add, CORE_INTRO[i].map(([a, d, m]) => [a, d, ecUnder(ch, m)]), "harm", 0.7, { side: 1 }); }
     } else if (s === "pre") {
-      lock({ g: [[0, 1.5, 0, 1], [1.5, 1, 0, 1], [2.5, 0.5, 0, 1], [3, 1, 0, 1]], b: [[0, 1.5, 0], [1.5, 1, 0], [2.5, 0.5, 0], [3, 1, 0]], cry: i === 3 ? [[3, "yeah"]] : [] });
+      lock({ g: [[0, 1.5, 0, 1], [1.5, 1, 0, 1], [2.5, 0.5, 0, 1], [3, 1, 0, 1]], b: [[0, 1.5, 0], [1.5, 1, 0], [2.5, 0.5, 0], [3, 1, 0]], cry: i === 3 ? [[3, "shout"]] : [] });
       [1, 3].forEach((b) => add(b, "ecSnare", { v: 1 })); add(0, "crash2", { v: 0.8 });
       for (let b = 0; b < 4; b++) add(b + 0.5, "chh", { v: 0.5 });
       if (i === 3) for (let j = 0; j < 8; j++) add(2 + j * 0.25, "tom", { v: 0.8 + j * 0.02, p: j });
@@ -661,11 +920,15 @@
     }
   }
 
+  // the bar writers by name: emo and core here, and any a genre file adds with JJ_SONGS.writer(name, fn) (that file's
+  // own songs then say compose: name). A writer gets the same x as emoBar; JJ_SONGS.ec has the helpers it can use.
+  const WRITERS = { emo: emoBar, core: coreBar, idol: ipBar };
+  function writer(name, fn) { if (WRITERS[name]) console.warn("Jazz Jam: a bar writer named " + name + " already"); else WRITERS[name] = fn; }
   // a written-out song: its bars from the sections, then the same chart rules as build
   function composed(song) {
-    const bpb = 4, beat = 60 / song.bpm, COUNT = bpb, write = song.compose === "core" ? coreBar : emoBar;
+    const bpb = 4, beat = 60 / song.bpm, COUNT = bpb, write = WRITERS[song.compose] || emoBar;
     const bars = [];
-    song.sections.forEach(([chs, style, part], si) => chs.forEach((s, i) => bars.push({ ch: barChords(s, bpb), style, part: part || null, si, i })));
+    song.sections.forEach(([chs, style, part, o], si) => chs.forEach((s, i) => bars.push({ ch: barChords(s, bpb), style, part: part || null, si, i, o })));
     bars.push({ ch: Array(bpb).fill(chord(song.end)), style: "end", part: null, si: song.sections.length, i: 0 });
     const bass = [], events = [], add = (t, k, o) => events.push(Object.assign({ t, k }, o)), st = { prev: null };
     for (let b = 0; b < COUNT; b++) add(b, "click", { v: b === 0 ? 1 : 0.7 });
@@ -687,9 +950,9 @@
       if (n.hd < 1 || (pv && pv.hold && Math.abs(pv.lane - n.lane) <= 1)) { n.hold = false; n.hd = n.d; }
     });
     events.sort((a, b) => a.t - b.t);
-    const sections = bars.map((bar, bi) => ({ t: COUNT + bi * bpb, part: bar.part, lead: bar.part ? song.lead : null }));
+    const sections = bars.map((bar, bi) => ({ t: COUNT + bi * bpb, part: bar.part, lead: bar.part ? (bar.o && bar.o.lead) || song.lead : null }));
     const total = (COUNT + (bars.length - 1) * bpb) * beat + Math.max(bpb * beat, 2.4) + 0.3;
-    return { song, beat, bpb, count: COUNT, total, bass, events, sections, swing: (b) => b, heavy: song.heavy || 0, bright: !!song.bright };
+    return { song, beat, bpb, count: COUNT, total, bass, events, sections, swing: (b) => b, heavy: song.heavy || 0, bright: !!song.bright, punch: !!song.punch };
   }
 
   // ---------- the whole song ----------
@@ -751,7 +1014,7 @@
       if (song.band.includes("pepper")) {
         if (bar.style === "end" && (song.feel === "shred" || song.feel === "pop")) { /* the big hit is in shredBar / popBar */ }
         else if (bar.style === "end") { add(t0, "ride", { v: 1.3 }); add(t0, "kick", { v: 0.7 }); add(t0, "swish", { v: 1, d: bpb * 1.6 }); }
-        else if (song.feel !== "shred" && song.feel !== "pop") drumBar(bar.style === "chug2" ? "metal2" : song.feel, bpb, r, ride, (b, k, v, d) => add(t0 + (k === "ride" || k === "tap" || song.feel === "rockabilly" ? swing(b) : b), k, { v, d: d || 1 }));
+        else if (song.feel !== "shred" && song.feel !== "pop") drumBar(bar.style === "chug2" ? "metal2" : song.feel, bpb, r, ride, (b, k, v, d) => add(t0 + (k === "ride" || k === "tap" || song.feel === "rockabilly" || song.feel === "twshuffle" ? swing(b) : b), k, { v, d: d || 1 }));
         // metal: a tom fill down the kit at the end of each eight, and a big roll into the last chord
         if (song.feel === "metal" && bar.style !== "end" && (bar.i % 8 === 7 || bi === bars.length - 2)) for (let j = 0; j < 8; j++) add(t0 + 2 + j * 0.25, "tom", { v: 0.75 + j * 0.03, p: j });
         if (song.feel === "metal" && bar.style === "end") [0, 0.5, 1, 1.5].forEach((b) => { add(t0 + b, "kick", { v: 0.8 }); add(t0 + b, "tom", { v: 0.8, p: 7 }); });
@@ -779,6 +1042,7 @@
         });
       }
       if (bar.style !== "end" && song.feel !== "shred" && song.feel !== "pop") grooveLayers(song, bar, t0, ch, next, bpb, ride, add, swing, bar.part && song.lead ? who(bar.part) : null, leadLine);
+      if (song.tw && bar.style !== "end") twBar(song, bar, bi, bars, t0, ch, next, bpb, add, swing);
       if (song.feel === "shred") shredBar(song, bar, bi, bars, t0, ch, bass, add, leadLine);
       if (song.feel === "pop") popBar(song, bar, bi, bars, t0, ch, next, add, leadLine);
       if (bar.style === "end" && song.lead) add(t0, "lead", { m: leadTones(ch[0], 64, 78).filter((m) => m % 12 === (ch[0].root + 7) % 12)[0] || 72, d: bpb * 1.7, inst: song.lead, v: 1 });
@@ -862,5 +1126,7 @@
   }
 
   const SPEED = { easy: 1, hard: 1 };
-  window.JJ_SONGS = { SONGS, GENRES, add, inGenre, build, curtain, chord, laneOf, SPEED };
+  // (for the genre files' own bar writers: the emo and core helpers, and the bass's range helpers)
+  const ec = { pool: ecPool, under: ecUnder, twinkle: ecTwinkle, line: ecLine, near, fit, dice };
+  window.JJ_SONGS = { SONGS, GENRES, add, inGenre, build, curtain, chord, laneOf, SPEED, writer, ec };
 })();

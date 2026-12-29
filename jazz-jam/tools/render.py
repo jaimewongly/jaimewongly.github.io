@@ -3,6 +3,8 @@
     python jazz-jam/tools/render.py --out OUT --songs walking-home,heavy-velvet [--level 4] [--from 32 --beats 16]
     python jazz-jam/tools/render.py --out OUT --all            # every song in the set list
     python jazz-jam/tools/render.py --compare BEFORE AFTER     # are two render folders the same, file for file?
+    python jazz-jam/tools/render.py --out OUT --songs claws-and-halos --scream fry --from 144 --beats 32 --level 4
+    python jazz-jam/tools/render.py --out OUT --scream fry --alone   # the scream alone, its six kinds in turn
 
 Each song gives OUT/<id>.wav (listen to it) and OUT/<id>.chart.txt (every bass note and band event). Renders use a
 seeded Math.random, so an unchanged song renders the same chart, and the same audio to within the renderer's own run-to-run
@@ -72,6 +74,9 @@ def main():
     ap.add_argument("--level", type=int, default=0); ap.add_argument("--from", dest="frm", type=float, default=0)
     ap.add_argument("--beats", type=float, default=0); ap.add_argument("--root", default=REPO)
     ap.add_argument("--port", type=int, default=24480); ap.add_argument("--compare", nargs=2)
+    ap.add_argument("--scream", default="", help="play this music.js SCREAMS entry instead of the pick line ('none': no screams)")
+    ap.add_argument("--alone", action="store_true", help="render the scream alone (its six kinds) instead of songs")
+    ap.add_argument("--name", default="", help="the output file name (one song, or --alone)")
     a = ap.parse_args()
     if a.compare: sys.exit(1 if compare(*a.compare) else 0)
     if not a.out: ap.error("--out is needed")
@@ -89,10 +94,14 @@ def main():
             except Exception: pass
             time.sleep(0.2)
         else: raise SystemExit("the renderer did not load: " + str(b.js("window.bootError || '(no error caught)'")))
-        ids = b.js("JJ_SONGS.SONGS.map((s) => s.id)") if a.all else [s for s in a.songs.split(",") if s]
+        if a.scream and a.scream != "none" and a.scream not in b.js("JJ_MUSIC.screams"):
+            raise SystemExit("no scream " + a.scream + "; music.js SCREAMS has " + ", ".join(b.js("JJ_MUSIC.screams")))
+        ids = [None] if a.alone else b.js("JJ_SONGS.SONGS.map((s) => s.id)") if a.all else [s for s in a.songs.split(",") if s]
         for sid in ids:
-            job = {"song": sid, "level": a.level, "from": a.frm}
+            job = {"song": sid, "level": a.level, "from": a.frm, "alone": a.alone}
             if a.beats: job["beats"] = a.beats
+            if a.scream: job["scream"] = a.scream
+            if a.name: job["name"] = a.name
             print(json.dumps(b.js("go(" + json.dumps(job) + ")", timeout=900)), flush=True)
     finally:
         if b: b.close()

@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"></head><body>
-<!-- Jazz Jam: bakes the Jazz Lounge stage (the museum's own drawing, the band in their band clothes) into img/stage.svg.
-     Run tools/bake_stage.py; it opens this page in headless Edge and saves what it prints. -->
-<pre id="out"></pre>
+<!-- Jazz Jam: bakes the Jazz Lounge stage (the museum's own drawing, the band in their band clothes) once per look:
+     img/stage.svg (jazz) and img/stage-<look>.svg (tools/genre-art.js). Run tools/bake_stage.py; it opens this page in
+     headless Edge and saves what it prints. Each look is printed in its own <pre data-look="...">. -->
+<div id="outs"></div>
 <script src="../../double-bubble/js/stickers.js"></script>
 <script src="../../hoodoo-digs/js/finds.js"></script>
 <script src="../../hoodoo-digs/js/art.js"></script>
@@ -14,11 +15,40 @@
 <script src="../../arcade/js/museum-backs.js"></script>
 <script src="../../arcade/js/museum-lounge.js"></script>
 <script src="../../dress-up/js/visit.js"></script>
+<script src="genre-art.js"></script>
 <script>
+// each friend's face anchors, measured from their own drawing (closet units): the eye-ring centres, the ring size and
+// the head clip's box. genre-art.js places hats and face paint from these.
+function measure(id) {
+  const s = COZY_VISIT.drawFriend(id, { viewBox: "-50 -40 300 290" }) || "";
+  const box = document.createElement("div"); box.style.cssText = "position:absolute;left:0;top:0;width:300px;height:290px;visibility:hidden";
+  box.innerHTML = s.replace(/^<svg/, '<svg width="300" height="290"'); document.body.appendChild(box);
+  const svg = box.querySelector("svg"), R = svg.getBoundingClientRect(), u = (r) => [r.left - R.left - 50, r.top - R.top - 40, r.width, r.height];
+  const eyes = [...svg.querySelectorAll("ellipse")].filter((e) => /fffaf2/i.test(e.getAttribute("fill") || "")).map((e) => u(e.getBoundingClientRect())).filter((b) => b[2] > 12 && b[2] < 24 && b[3] > 20 && b[3] < 36).sort((a, b) => a[0] - b[0]);
+  const hc = [...svg.querySelectorAll("clipPath")].find((c) => /hc\d/.test(c.id));
+  let head = null;
+  if (hc) { const p = hc.querySelector("path").cloneNode(); svg.appendChild(p); head = u(p.getBoundingClientRect()); p.remove(); }
+  box.remove();
+  const e = eyes.length >= 2 ? [[eyes[0][0] + eyes[0][2] / 2, eyes[0][1] + eyes[0][3] / 2], [eyes[eyes.length - 1][0] + eyes[eyes.length - 1][2] / 2, eyes[eyes.length - 1][1] + eyes[eyes.length - 1][3] / 2]] : [[76, 104], [124, 104]];
+  const ring = eyes.length ? [eyes[0][2], eyes[0][3]] : [16, 26];
+  if (!head) { const k = (e[1][0] - e[0][0]) / 48, my = (e[0][1] + e[1][1]) / 2; head = [100 - 72 * k, my - 58 * ring[1] / 26, 144 * k, 116 * ring[1] / 26]; }
+  return { eyes: e, ring, head };
+}
+const LOOKS = ["jazz"].concat(Object.keys(window.JJ_GENRE_ART).filter((g) => g !== "jazz"));
+window.BAKE = (only) => {
+  const outs = document.getElementById("outs"); outs.innerHTML = "";
+  LOOKS.filter((g) => !only || only.includes(g)).forEach((g) => {
+    let s = MUSEUM_LOUNGE.room({ cast: true, tune: "Walking Home", genre: g });
+    s = s.replace(/<rect class="mu-tap[^>]*\/>/g, "");   // the museum's tap areas are not needed in the game
+    const pre = document.createElement("pre"); pre.dataset.look = g; pre.textContent = s; outs.appendChild(pre);
+  });
+};
 Promise.resolve(window.COZY_VISIT && COZY_VISIT.ready).then(() => {
-  let s = MUSEUM_LOUNGE.room({ cast: true, tune: "Walking Home" });
-  // the museum's tap areas and solo tags are not needed in the game
-  s = s.replace(/<rect class="mu-tap[^>]*\/>/g, "");
-  document.getElementById("out").textContent = s;
+  window.JJ_ANCHORS = {};
+  ["lion", "luigi", "snowpig", "leelee", "pepper"].forEach((id) => { JJ_ANCHORS[id] = measure(id); });
+  // the arm and paw colours for re-posed arms (Luigi's paws are cream, Leelee's arms her dark patch colour)
+  window.JJ_FUR = { lion: ["#ffcf7a", "#ffcf7a"], luigi: ["#7d7a8f", "#fffaf2"], snowpig: ["#fcf5e9", "#fcf5e9"], leelee: ["#5e5359", "#5e5359"], pepper: ["#f39a5b", "#f39a5b"] };
+  window.BAKE(/[?&]look=([^&]+)/.test(location.search) ? RegExp.$1.split(",") : null);
+  window.BAKED = true;
 });
 </script></body></html>
