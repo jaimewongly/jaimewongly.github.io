@@ -853,10 +853,18 @@
     const r = $("board").getBoundingClientRect(), rb = $("ribbon");
     rb.style.setProperty("--rx", `${r.left + r.width / 2}px`);
     rb.style.setProperty("--ry", `${Math.max(170, r.top + r.height / 2)}px`);
-    rb.classList.add("show");
+    rb.classList.add("show"); cardAt = performance.now();
   }
   function hideRibbon() { $("ribbon").classList.remove("show"); }
   $("admire-btn").addEventListener("click", () => { hideRibbon(); say("A rainbow of horses! Tap <b>Next</b> for another."); showNext(true); });
+  // a tap around the win card closes it, the same as Admire it (wins.md); a tap on the card or a button does what it did.
+  // A tap in the card's first moment is ignored, so the tap that skipped the show never closes the card it brought.
+  let cardAt = 0;
+  document.addEventListener("click", (e) => {
+    if (!$("ribbon").classList.contains("show") || performance.now() - cardAt < 400) return;
+    if (e.target.closest("#ribbon, button, a, input, select, label, dialog")) return;
+    $("admire-btn").click();
+  });
   function showNext(on) { $("new-btn").classList.toggle("primary", on); }
   function next() {
     hideRibbon(); showNext(false);
