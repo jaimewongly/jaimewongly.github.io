@@ -3,12 +3,13 @@
 window.WINS_KIT = (() => {
   'use strict';
   const TAU = Math.PI * 2, OUT = '#7a4e32';
+  const GRACE = 1200;   // ms: taps and keys are ignored this long, so the finishing putt never skips the show
   const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
   const easeIO = (x) => { x = Math.min(1, Math.max(0, x)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
   const pop = (p) => (p <= 0 ? 0 : p >= 1 ? 1 : 0.4 + (0.75 * Math.sin(p * Math.PI * 0.6)) / Math.sin(Math.PI * 0.6));
   const K = () => window.KIT_ART, SND = () => window.SND;
   const signs = {};
-  const signImg = (name) => { if (!signs[name]) { signs[name] = new Image(); signs[name].src = `img/ui/sign-${name}.svg?v=tg72`; } return signs[name]; };
+  const signImg = (name) => { if (!signs[name]) { signs[name] = new Image(); signs[name].src = `img/ui/sign-${name}.svg?v=tg73`; } return signs[name]; };
 
   // The shared stage: sizing, the schedule of cues, confetti, tap to skip, the card at the end.
   function stage(o, spec) {
@@ -73,12 +74,12 @@ window.WINS_KIT = (() => {
     }
     function onTap(e) {
       if (e.target.closest('button')) return;
-      if (performance.now() - startAt < 1200) return;
+      if (performance.now() - startAt < GRACE) return;
       if (!done) { st.fx = []; finish(); return; }
       if (o.card.hidden) { o.card.hidden = false; o.skip.classList.remove('on'); }
     }
     o.host.addEventListener('pointerdown', onTap);
-    function key(e) { if (['Enter', ' ', 'Escape'].includes(e.key) && !done && performance.now() - startAt >= 1200) { e.preventDefault(); st.fx = []; finish(); } }
+    function key(e) { if (['Enter', ' ', 'Escape'].includes(e.key) && !done && performance.now() - startAt >= GRACE) { e.preventDefault(); st.fx = []; finish(); } }
     window.addEventListener('keydown', key);
     last = performance.now();
     if (o.reduced) finish();

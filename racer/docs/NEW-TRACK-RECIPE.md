@@ -74,6 +74,26 @@ Three rules that go with it:
   layers that bulge, golden-brown crust with the lighter cooked rim, round syrup drips, a butter pat): every stack on
   the track, near or far, uses that one drawing.
 
+### Memory (the world bake)
+
+The checker's `layout` prints "world bake N MB" (every fresh canvas and its mips, 4 bytes a pixel). Aim for about
+150 MB, not the 200 MB cap: the garden and the shared art (about 110 MB) stay baked under every world, so a phone holds
+both. The worlds run 100 to 197 MB (2026-12-28). What saves the most without a visible loss (Splash: 192 to 131 MB):
+- **Draw big simple shapes live.** A stroked tube arch over the road, a hoop, a ring: a few strokes and fills a frame
+  in the picture's own frame (`translate`, `scale`, the hill clip through `SCENE.kit.clipTo`), instead of a big mostly
+  empty canvas. Splash's three slide arcs (1700 x 1000) and two spray hoops were 44 MB baked; live they cost nothing and
+  are crisper overhead. Keep it to a handful of paths, no new arrays (flat number lists, indexed loops).
+- **One picture, the changing part live.** The fort bucket was four bakes (one per water level); now one empty bucket
+  and two ellipses of water drawn live in its frame.
+- **Mirror instead of a second bake** for props that are exact mirror images (a cannon aimed left or right), the way
+  the umbrellas are drawn the other way round. Static only: never a flip that fakes a turn.
+- **Don't bake what isn't placed.** Grep the track file for each kind and its variants (Splash baked cannons no road
+  piece used).
+- Share one picture across repeats (the giant floats are the small floats drawn big), and alias names
+  (`SP.a = SP.b`): an alias costs nothing.
+- Bake far-only or flat-lying pictures at 1x (pools, the far tower); RES 2 is for things right beside the road.
+- To see where the MB go, list each fresh key's canvases (width x height x 4, all mips), biggest first.
+
 ## 4. Audit
 
 - `python racer/tools/track_check.py --tracks x` (everything, about 3 minutes a track; `--quick` while iterating).
