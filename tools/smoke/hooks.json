@@ -7,6 +7,7 @@
   "stuffy-sort": [{"name": "win", "js": "__STUFFY.demoWin()", "shots": [0.5, 2, 5]}],
   "big-top-meadow": [{"name": "win", "js": "__tents.solveIt()", "shots": [0.5, 2, 5]}],
   "parcel-post": [{"name": "win", "js": "__pp.solveIt()", "shots": [0.5, 2, 5]}],
+  "sweet-sleuth": [{"name": "win", "js": "__sleuth.demoWin()", "shots": [0.5, 2, 5]}],
   "sunny-stacks": [{"name": "round-end", "js": "__wordgrid.startGame(); __wordgrid.endGame(true)", "shots": [0.5, 2, 5]}],
   "carousel": [{"name": "light-show", "js": "__merry.show()", "shots": [0.5, 2, 5]}],
   "little-pinball": [{"name": "big-show", "query": "?test=goals&nohelp", "js": "__pb.goal('arrows')", "shots": [0.5, 2, 5]}],
