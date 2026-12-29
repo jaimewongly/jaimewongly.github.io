@@ -78,7 +78,7 @@
       while (busy[lv] < racing && stash(lv).length + busy[lv] < WANT[lv] + (racing - 1)) {
         let w = pool[lv].find((x) => !x.busy);
         if (!w) {
-          try { w = new Worker("js/worker.js?v=20261227endless"); w.onmessage = (e) => { if (!e.data.extra) w.busy = false; made(e.data); }; }
+          try { w = new Worker("js/worker.js?v=20261229cap"); w.onmessage = (e) => { if (!e.data.extra) w.busy = false; made(e.data); }; }
           catch (e) { w = null; }
           if (w) pool[lv].push(w);
         }

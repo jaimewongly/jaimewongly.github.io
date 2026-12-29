@@ -344,10 +344,13 @@
   }
 
   // Backtracking with only tier-1 propagation between guesses (independent of the graded solver).
-  function countSolutionsFast(cages, limit = 2) {
-    let found = 0;
+  // `until` (a Date.now() time) gives up on a search that runs too long and returns -1: very rarely a Master
+  // layout made this search run for over twenty minutes (check 2026-12-29), so the maker just skips those.
+  function countSolutionsFast(cages, limit = 2, until = Infinity) {
+    let found = 0, steps = 0;
     function rec(cand) {
       if (found >= limit) return;
+      if ((++steps & 63) === 0 && Date.now() > until) throw new TooLong();
       const s = new LogicSolver(cages, false);
       s.cand = cand.slice();
       try { while (s.t1Pass()); } catch (e) { if (e instanceof Contradiction) return; throw e; }
@@ -365,9 +368,10 @@
         if (found >= limit) return;
       }
     }
-    rec(new Array(81).fill(ALL));
+    try { rec(new Array(81).fill(ALL)); } catch (e) { if (e instanceof TooLong) return -1; throw e; }
     return found;
   }
+  class TooLong extends Error {}
 
   // ---------- making and grading ----------
   const PROFILES = {
@@ -455,7 +459,7 @@
       const singles = r.cages.filter((cg) => cg.cells.length === 1).length;
       const lvl = classify(r.s.uses, r.cages.length, singles);
       if (lvl === null) continue;
-      if (countSolutionsFast(r.cages) !== 1) continue; // independent double check
+      if (countSolutionsFast(r.cages, 2, Date.now() + 20000) !== 1) continue; // independent double check (a search over 20 s is skipped)
       const p = { cages: r.cages.map((cg) => [cg.sum, ...cg.cells]), solution: r.grid.join(""), score: r.s.uses[1] + 4 * r.s.uses[2] + 12 * r.s.uses[3] };
       if (lvl === level) return p;
       if (also) also(lvl, p);
