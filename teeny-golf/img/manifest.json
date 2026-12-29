@@ -1,5 +1,5 @@
 {
- "about": "Teeny Golf art, batch 1. Course pieces are in course units (course box 360 x 600, 2-unit outline). anchor is the point to place or turn a piece by, in its own viewBox. Cast drawings use the closet kit body (200 units wide) in a wider viewBox. Batch 2 adds the groups train, chocolate and treetop (each with its caddie); worlds lists each world's caddie, flag-cloth colour, floor and background. Batch 4 adds the groups carousel (caddie Daisy) and space (caddie Capy, ids capy-space-*, wearing space-planet-hat). Batch 3 adds the groups harbour, castle and tea (each with its caddie), made by _src/batch3.py. World 10 adds the group bakery (caddie Cheese in the chef's hat), ui/sign-bakery and a taller world map with a 10th spot, made by _src/bakery.py. Worlds 17 and 18 add the groups market (Lantern Night Market, caddie Jingles, ids jingles-market-*) and music (Music Room, caddie Lion, ids lion-music-*), with ui/sign-market and ui/sign-music, made by _src/world17_18.py; their notes say which drawings come from the other arcade games. Worlds 14 to 16 add the groups ski (caddie Pudding, ids snowball-ski-*), sea (caddie Lenteja, ids lenteja-sea-*; she took over from Mochi, who retired on 2026-12-24) and garden (caddie Luigi, ids luigi-garden-*) and their ui/sign-* pieces, made by _src/world14_16.py; they reuse drawings from Snowfall Stars, Fish Tanks, Two by Two and Beetle Match (each note says which). World 11 adds the group dimsum (caddie Leelee, ids leelee-dimsum-*) and ui/sign-dimsum, made by _src/dimsum.py; its dim sum are copied from Bento Box. World 12 adds the group toys (caddie Tumble, ids tumble-toys-*) and ui/sign-toys, made by _src/toys.py; its plushies are copied from Stuffy Sort. World 13 adds the group sky (caddie Pepper, ids pepper-sky-*) and ui/sign-sky, made by _src/sky.py; its blimp is Breezy Blimp's and its balloons are Balloon Heights'. 2026-12-24: Snowball, the white pig, is Greenhouse Garden's caddie (ids snowpig-garden-*, with a toy windmill) and Luigi moves to Blimp Skyport in its flying goggles (ids luigi-sky-*), both made by tools/caddies_snowpig.py; the Greenhouse windmill hole's tower and sails are drawn in js/worlds/garden.js. World 19 adds the group west (Tumbleweed Town, caddie Pepper in a cowboy hat, ids pepper-west-*) and ui/sign-west, made by west_art.py; its course pieces are drawn in js/worlds/west.js. World 20 adds the group fossil (Fossil Hall, caddie Camel in an explorer's hat, ids camel-fossil-*) and ui/sign-fossil, made by fossil_art.py; its course pieces are drawn in js/worlds/fossil.js.",
+ "about": "Teeny Golf art, batch 1. Course pieces are in course units (course box 360 x 600, 2-unit outline). anchor is the point to place or turn a piece by, in its own viewBox. Cast drawings use the closet kit body (200 units wide) in a wider viewBox. Batch 2 adds the groups train, chocolate and treetop (each with its caddie); worlds lists each world's caddie, flag-cloth colour, floor and background. Batch 4 adds the groups carousel (caddie Daisy) and space (caddie Capy, ids capy-space-*, wearing space-planet-hat). Batch 3 adds the groups harbour, castle and tea (each with its caddie), made by _src/batch3.py. World 10 adds the group bakery (caddie Cheese in the chef's hat), ui/sign-bakery and a taller world map with a 10th spot, made by _src/bakery.py. Worlds 17 and 18 add the groups market (Lantern Night Market, caddie Jingles, ids jingles-market-*) and music (Music Room, caddie Lion, ids lion-music-*), with ui/sign-market and ui/sign-music, made by _src/world17_18.py; their notes say which drawings come from the other arcade games. Worlds 14 to 16 add the groups ski (caddie Pudding, ids snowball-ski-*), sea (caddie Lenteja, ids lenteja-sea-*; she took over from Mochi, who retired on 2026-12-24) and garden (caddie Luigi, ids luigi-garden-*) and their ui/sign-* pieces, made by _src/world14_16.py; they reuse drawings from Snowfall Stars, Fish Tanks, Two by Two and Beetle Match (each note says which). World 11 adds the group dimsum (caddie Leelee, ids leelee-dimsum-*) and ui/sign-dimsum, made by _src/dimsum.py; its dim sum are copied from Bento Box. World 12 adds the group toys (caddie Tumble, ids tumble-toys-*) and ui/sign-toys, made by _src/toys.py; its plushies are copied from Stuffy Sort. World 13 adds the group sky (caddie Pepper, ids pepper-sky-*) and ui/sign-sky, made by _src/sky.py; its blimp is Breezy Blimp's and its balloons are Balloon Heights'. 2026-12-24: Snowball, the white pig, is Greenhouse Garden's caddie (ids snowpig-garden-*, with a toy windmill) and Luigi moves to Blimp Skyport in its flying goggles (ids luigi-sky-*), both made by tools/caddies_snowpig.py; the Greenhouse windmill hole's tower and sails are drawn in js/worlds/garden.js. World 19 adds the group west (Tumbleweed Town, caddie Pepper in a cowboy hat, ids pepper-west-*) and ui/sign-west, made by west_art.py; its course pieces are drawn in js/worlds/west.js. World 20 adds the group fossil (Fossil Hall, caddie Camel in an explorer's hat, ids camel-fossil-*) and ui/sign-fossil, made by fossil_art.py; its course pieces are drawn in js/worlds/fossil.js. World 21 adds the group library (Storybook Library, caddie Pickle in a red bow tie, ids gator-library-*) and ui/sign-library, made by library_art.py; its course pieces are drawn in js/worlds/library.js.",
  "mapPositions": [
   [
    92,
@@ -80,6 +80,10 @@
   [
    236,
    1420
+  ],
+  [
+   112,
+   1492
   ]
  ],
  "worldOrder": [
@@ -102,7 +106,8 @@
   "market",
   "music",
   "west",
-  "fossil"
+  "fossil",
+  "library"
  ],
  "items": [
   {
@@ -11072,6 +11077,380 @@
     130.0
    ],
    "note": "from Hoodoo Digs' skeleton drawings (every piece found); feet on the anchor line"
+  },
+  {
+   "id": "sign-library",
+   "group": "ui",
+   "name": "World sign: Storybook Library",
+   "svg": "ui/sign-library.svg",
+   "viewBox": [
+    0,
+    0,
+    72,
+    88
+   ],
+   "anchor": [
+    36,
+    84
+   ],
+   "note": "no locks, no stars; every world is open. The emblem is an open book"
+  },
+  {
+   "id": "library-floor",
+   "group": "library",
+   "name": "Reading-room carpet (tile)",
+   "svg": "library/library-floor.svg",
+   "viewBox": [
+    0,
+    0,
+    120,
+    96
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "tiles both ways; sage carpet with tiny lozenges and dots, all clear of the edges"
+  },
+  {
+   "id": "library-rail-straight",
+   "group": "library",
+   "name": "Walnut bookshelf rail, straight",
+   "svg": "library/library-rail-straight.svg",
+   "viewBox": [
+    0,
+    0,
+    96,
+    18
+   ],
+   "anchor": [
+    0,
+    9
+   ],
+   "note": "butt pieces end to end"
+  },
+  {
+   "id": "library-rail-corner",
+   "group": "library",
+   "name": "Walnut bookshelf rail, rounded corner",
+   "svg": "library/library-rail-corner.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "a quarter turn of radius 28 to the centre line"
+  },
+  {
+   "id": "library-rail-end",
+   "group": "library",
+   "name": "Walnut bookshelf rail, end cap",
+   "svg": "library/library-rail-end.svg",
+   "viewBox": [
+    0,
+    0,
+    22,
+    22
+   ],
+   "anchor": [
+    11.0,
+    11.0
+   ],
+   "note": ""
+  },
+  {
+   "id": "library-header",
+   "group": "library",
+   "name": "Header ornament: an open book",
+   "svg": "library/library-header.svg",
+   "viewBox": [
+    0,
+    0,
+    44,
+    44
+   ],
+   "anchor": [
+    22,
+    40
+   ],
+   "note": ""
+  },
+  {
+   "id": "library-wall",
+   "group": "library",
+   "name": "Library green (background)",
+   "svg": "library/library-wall.svg",
+   "viewBox": [
+    0,
+    0,
+    360,
+    780
+   ],
+   "anchor": [
+    0,
+    0
+   ],
+   "note": "fills the screen behind the course and repeats up it; flat motifs, nothing glows"
+  },
+  {
+   "id": "gator-library-flag",
+   "group": "library",
+   "name": "Gator, Storybook Library caddie: holding the flag",
+   "svg": "library/gator-library-flag.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Stands by the cup with the flag out of the way. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "gator-library-cheer",
+   "group": "library",
+   "name": "Gator, Storybook Library caddie: cheer with the red book",
+   "svg": "library/gator-library-cheer.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up: the flag in one paw, the cheer prop in the other. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "gator-library-roll",
+   "group": "library",
+   "name": "Gator, Storybook Library caddie: rolling the ball back",
+   "svg": "library/gator-library-roll.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Leaning forward, the ball rolling away to the player. The body is house size: feet at the anchor."
+  },
+  {
+   "id": "gator-library-stand",
+   "group": "library",
+   "name": "Pickle, Storybook Library caddie: standing off the lane with his book",
+   "svg": "library/gator-library-stand.svg",
+   "viewBox": [
+    -50,
+    -50,
+    300,
+    300
+   ],
+   "anchor": [
+    100,
+    236
+   ],
+   "note": "Both arms up, the book in one paw, no flag: for holes where he stands away from the cup (the flag stays in the cup). The body is house size: feet at the anchor."
+  },
+  {
+   "id": "gator-library-face",
+   "group": "library",
+   "name": "Gator: face circle",
+   "svg": "library/gator-library-face.svg",
+   "viewBox": [
+    0,
+    0,
+    234,
+    234
+   ],
+   "anchor": [
+    117.0,
+    117.0
+   ],
+   "note": "Storybook Library only: Pickle in his red bow tie, for the tip bubble; framed like COZY_VISIT.portrait"
+  },
+  {
+   "id": "library-book-0",
+   "group": "library",
+   "name": "A standing book (props.js book, variant 0)",
+   "svg": "library/library-book-0.svg",
+   "viewBox": [
+    -20.0,
+    -40.0,
+    40.0,
+    40.0
+   ],
+   "anchor": [
+    0.0,
+    0.0
+   ],
+   "note": "copied whole from house/js/props.js; base on the anchor line"
+  },
+  {
+   "id": "library-book-1",
+   "group": "library",
+   "name": "A book lying on its side (props.js book, variant 1)",
+   "svg": "library/library-book-1.svg",
+   "viewBox": [
+    -20.0,
+    -40.0,
+    40.0,
+    40.0
+   ],
+   "anchor": [
+    0.0,
+    0.0
+   ],
+   "note": "copied whole from house/js/props.js; base on the anchor line"
+  },
+  {
+   "id": "library-book-2",
+   "group": "library",
+   "name": "A stack of three books (props.js book, variant 2)",
+   "svg": "library/library-book-2.svg",
+   "viewBox": [
+    -20.0,
+    -40.0,
+    40.0,
+    40.0
+   ],
+   "anchor": [
+    0.0,
+    0.0
+   ],
+   "note": "copied whole from house/js/props.js; base on the anchor line"
+  },
+  {
+   "id": "library-teacup-0",
+   "group": "library",
+   "name": "A teacup (props.js teacup)",
+   "svg": "library/library-teacup-0.svg",
+   "viewBox": [
+    -20.0,
+    -40.0,
+    40.0,
+    40.0
+   ],
+   "anchor": [
+    0.0,
+    0.0
+   ],
+   "note": "copied whole from house/js/props.js; base on the anchor line"
+  },
+  {
+   "id": "library-teapot-0",
+   "group": "library",
+   "name": "A teapot (props.js teapot)",
+   "svg": "library/library-teapot-0.svg",
+   "viewBox": [
+    -20.0,
+    -40.0,
+    40.0,
+    40.0
+   ],
+   "anchor": [
+    0.0,
+    0.0
+   ],
+   "note": "copied whole from house/js/props.js; base on the anchor line"
+  },
+  {
+   "id": "library-fern-pot-0",
+   "group": "library",
+   "name": "A potted fern (props.js fern-pot)",
+   "svg": "library/library-fern-pot-0.svg",
+   "viewBox": [
+    -20.0,
+    -40.0,
+    40.0,
+    40.0
+   ],
+   "anchor": [
+    0.0,
+    0.0
+   ],
+   "note": "copied whole from house/js/props.js; base on the anchor line"
+  },
+  {
+   "id": "library-pawn-w",
+   "group": "library",
+   "name": "A cream chess pawn (Chess Pals)",
+   "svg": "library/library-pawn-w.svg",
+   "viewBox": [
+    0.0,
+    0.0,
+    100.0,
+    100.0
+   ],
+   "anchor": [
+    50.0,
+    100.0
+   ],
+   "note": "copied whole from Chess Pals js/art.js piece(); base on the anchor line"
+  },
+  {
+   "id": "library-pawn-b",
+   "group": "library",
+   "name": "A cocoa chess pawn (Chess Pals)",
+   "svg": "library/library-pawn-b.svg",
+   "viewBox": [
+    0.0,
+    0.0,
+    100.0,
+    100.0
+   ],
+   "anchor": [
+    50.0,
+    100.0
+   ],
+   "note": "copied whole from Chess Pals js/art.js piece(); base on the anchor line"
+  },
+  {
+   "id": "library-knight-w",
+   "group": "library",
+   "name": "A cream chess knight (Chess Pals)",
+   "svg": "library/library-knight-w.svg",
+   "viewBox": [
+    0.0,
+    0.0,
+    100.0,
+    100.0
+   ],
+   "anchor": [
+    50.0,
+    100.0
+   ],
+   "note": "copied whole from Chess Pals js/art.js piece(); base on the anchor line"
+  },
+  {
+   "id": "library-king-b",
+   "group": "library",
+   "name": "A cocoa chess king (Chess Pals)",
+   "svg": "library/library-king-b.svg",
+   "viewBox": [
+    0.0,
+    0.0,
+    100.0,
+    100.0
+   ],
+   "anchor": [
+    50.0,
+    100.0
+   ],
+   "note": "copied whole from Chess Pals js/art.js piece(); base on the anchor line"
   }
  ],
  "worlds": {
@@ -11258,6 +11637,16 @@
    "wall": "fossil-wall",
    "prop": "dinosaur bone",
    "outfit": "explorer's hat"
+  },
+  "library": {
+   "name": "Storybook Library",
+   "caddie": "gator",
+   "caddiePrefix": "gator-library",
+   "flagCloth": "#c8504a",
+   "floor": "library-floor",
+   "wall": "library-wall",
+   "prop": "red book",
+   "outfit": "bow tie"
   }
  }
 }
