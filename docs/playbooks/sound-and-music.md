@@ -46,6 +46,11 @@ Note: `build.py` still copies from the old per-game repos; point it at this repo
 "Tap anywhere to bring the sound back" when it can't, kicks a stuck context and keeps iPhone audio "ambient"
 (`?sounddebug=1` shows a label). The game's own `sound.js` must still: rebuild a context that is closed or stuck
 on the next real tap (with the full chain), catch `resume()` errors quietly, and respect the Sound switch.
+**A real tap means a tap, not a swipe** (Two by Two, 2026-12-29): an iPhone won't start sound from a swipe's
+`touchend`, so a swipe only resumes; rebuild on `click`, `keydown`, or a `touchend`/`pointerup` that moved less
+than about 12 px. A rebuild spent on a swipe leaves a silent fresh context and nothing left for the tap. The kit's
+silent `<audio>` poke likewise counts only once it really plays, and every real tap pokes again while a context is
+not running (`interrupted` included). `?sounddebug=1` shows `pokes N/M refused`.
 
 ## Taste
 

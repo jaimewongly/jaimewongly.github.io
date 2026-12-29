@@ -37,7 +37,7 @@
 
   // ---------- 2. tap to wake sound ----------
   const ctxs = [];
-  const care = { made: 0, kicks: 0, pokes: 0, backAt: 0 };   // counts for the ?sounddebug=1 label (section 6)
+  const care = { made: 0, kicks: 0, pokes: 0, pokeFails: 0, backAt: 0 };   // counts for the ?sounddebug=1 label (section 6)
   const AC = window.AudioContext || window.webkitAudioContext;
   if (AC) {
     const House = class extends AC {
@@ -89,7 +89,7 @@
   }
   function onGesture(e) {
     wake();
-    if (e.type === "touchend" || e.type === "pointerup" || e.type === "click" || e.type === "keydown") { watchClock(); if (away) { away = false; poke(); } }
+    if (e.type === "touchend" || e.type === "pointerup" || e.type === "click" || e.type === "keydown") { watchClock(); if (away || stuckNow()) poke(); }
     if (e.type === "touchend" || e.type === "pointerup" || e.type === "keydown") {
       clearTimeout(check);
       check = setTimeout(() => { if (asleep()) showHint(); else hideHint(); }, 450);
@@ -123,7 +123,12 @@
   // c) The first real tap after coming back also plays a tiny silent <audio>: the reported workaround that
   //    gets an iPhone's audio going again when Web Audio alone stays silent. It is a 50 ms clip, too short
   //    for the lock-screen player, and ambient (a) keeps it from stopping her music.
-  let pokeEl = null;
+  // Fixed 2026-12-29 (Jaime: "the sound didn't come back even when I tapped"): the poke used to be spent on the
+  // first touch after coming back even when the phone refused to play it (a swipe is not a tap), so the real tap
+  // after it got none. Now `away` is only cleared once a poke really plays, and every real tap pokes again while
+  // a context is still not running, is "interrupted" (iOS: a call, Siri, another app's sound) or was marked stuck.
+  let pokeEl = null, pokeBusy = false;
+  const stuckNow = () => live().some((c) => !c.__houseHeld && !c.__houseClosing && performance.now() - c.__houseBorn > 1000 && (c.state !== "running" || c.__houseStuck));
   function silentWav() {
     const n = 400, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, s) => { for (let i = 0; i < s.length; i++) b[o + i] = s.charCodeAt(i); };
     w(0, "RIFF"); v.setUint32(4, 36 + n, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
@@ -136,8 +141,10 @@
     if (!window.Audio || !live().length) return;   // only pages that make sound
     try {
       if (!pokeEl) { pokeEl = new Audio(silentWav()); pokeEl.setAttribute("x-webkit-airplay", "deny"); pokeEl.disableRemotePlayback = true; pokeEl.volume = 0; }
-      pokeEl.currentTime = 0; const p = pokeEl.play(); if (p && p.catch) p.catch(() => {});
-      care.pokes++;
+      if (pokeBusy) return;   // one tap fires touchend, pointerup and click: one poke at a time
+      pokeEl.currentTime = 0; const p = pokeEl.play();
+      if (p && p.then) { pokeBusy = true; p.then(() => { pokeBusy = false; away = false; care.pokes++; }, () => { pokeBusy = false; care.pokeFails++; }); }
+      else { away = false; care.pokes++; }
     } catch (e) { /* no matter */ }
   }
   // d) The kick: a context the watch marked stuck (and its game didn't rebuild in this same tap) gets a
@@ -161,7 +168,7 @@
   function soundInfo() {
     const l = live(), c = l[l.length - 1], as = navigator.audioSession;
     return { state: c ? c.state : "none", time: c ? c.currentTime : 0, live: l.length, made: care.made, kicks: care.kicks,
-      pokes: care.pokes, session: as ? as.type : "n/a", backAt: care.backAt, stuck: !!(c && c.__houseStuck) };
+      pokes: care.pokes, pokeFails: care.pokeFails, session: as ? as.type : "n/a", backAt: care.backAt, stuck: !!(c && c.__houseStuck) };
   }
   function soundDebug() {
     let on = false;
@@ -182,7 +189,7 @@
       const tick = i.state === "none" ? "-" : (lastT < 0 || c !== lastC) ? "new" : (i.time - lastT > wall * 0.5 ? "ticking" : "STOPPED");
       lastT = i.time; lastW = w; lastC = c;
       const back = i.backAt ? Math.round((w - i.backAt) / 1000) + "s ago" : "-";
-      el.textContent = `sound ${i.state}  clock ${i.time.toFixed(1)} ${tick}\nmade ${i.made}  live ${i.live}  kicks ${i.kicks}  pokes ${i.pokes}${i.stuck ? "  STUCK" : ""}\n` +
+      el.textContent = `sound ${i.state}  clock ${i.time.toFixed(1)} ${tick}\nmade ${i.made}  live ${i.live}  kicks ${i.kicks}  pokes ${i.pokes}${i.pokeFails ? "/" + i.pokeFails + " refused" : ""}${i.stuck ? "  STUCK" : ""}\n` +
         `session ${i.session}  ${navigator.standalone ? "home-screen app" : "browser"}  back ${back}`;
     }, 500);
   }

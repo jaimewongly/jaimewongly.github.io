@@ -420,7 +420,19 @@
   }
   document.addEventListener("visibilitychange", () => { audioStale = true; });
   window.addEventListener("pageshow", () => { audioStale = true; });
-  const unlock = () => { if (settings.sound) { try { wakeAudio(true); } catch (e) { /* ignore */ } } };
+  // Only a real tap or key press rebuilds the sound (2026-12-29, Jaime: "the sound didn't come back even when I
+  // tapped"). This is a swipe game, so the first touch after coming back is nearly always a swipe; its touchend
+  // used to build the fresh context and use up audioStale, but an iPhone won't start sound from a swipe, so the
+  // fresh context sat silent and the tap that followed found nothing left to rebuild. A swipe now only resumes.
+  let downAt = null;
+  const down = (e) => { const p = e.touches ? e.touches[0] : e; downAt = p ? [p.clientX, p.clientY] : null; };
+  const lift = (e) => { const p = e.changedTouches ? e.changedTouches[0] : e; return p && downAt ? Math.hypot(p.clientX - downAt[0], p.clientY - downAt[1]) : 0; };
+  const unlock = (e) => {
+    if (!settings.sound) return;
+    const tap = e.type === "click" || e.type === "keydown" || lift(e) < 12;
+    try { wakeAudio(tap); } catch (err) { /* ignore */ }
+  };
+  ["touchstart", "pointerdown"].forEach((ev) => document.addEventListener(ev, down, { capture: true, passive: true }));
   // these count as a real "tap" for the browser; pointerdown and swipes don't
   ["touchend", "pointerup", "click", "keydown"].forEach((ev) => document.addEventListener(ev, unlock, { capture: true, passive: true }));
   // phones won't restart sound from a swipe, so if a swipe finds the sound asleep, say how to wake it
