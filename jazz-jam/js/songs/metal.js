@@ -35,6 +35,7 @@ JJ_SONGS.add("metal", [
 (function () {
   "use strict";
   const S = JJ_SONGS, E = S.ec;
+  if (!S.writer || !E) return;   // (an older songs.js still in a cache: these songs wait for the new one)
   // every scream in this file goes through here, asked for by kind (rah, yeah, grr, eek, hah, rawr): the one place to
   // re-point when the new scream voice lands
   const scream = (add, a, kind, o) => add(a, "ecScream", Object.assign({ cry: kind, v: 1 }, o || {}));
@@ -79,7 +80,7 @@ JJ_SONGS.add("metal", [
       add(0, "crash2", { v: i % 4 === 0 ? 0.9 : 0.5 });
       // the percussion on top: the kegs on the off-beats, toms answering at the end of the phrase
       [0.5, 1.5, 2.5, 3.5].forEach((b, j) => (j % 2 ? keg2 : keg)(b, 0.55, s === "stomp" ? 0 : 2));
-      if (i % 4 === 3) { [3, 3.25, 3.5, 3.75].forEach((b, j) => add(b, "tom", { v: 0.85, p: 2 + j * 2 })); add(2, "hvScratch", { d: 1, v: 0.9, g: 3 }); }
+      if (i % 4 === 3) { [3, 3.25, 3.5, 3.75].forEach((b, j) => add(b, "tom", { v: 0.85, p: 1 + j * 2 })); add(2, "hvScratch", { d: 1, v: 0.9, g: 3 }); }
       if (i % 4 === 1) add(3.5, "hvGlitch", { n: 6, f: 2200, v: 0.8, g: 4 });
     } else if (s === "blast") {
       // the blast: the kick and the snare racing in sixteenths, the guitars tremolo-picking the chords

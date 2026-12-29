@@ -22,6 +22,7 @@ JJ_SONGS.add("emo", [
 (function () {
   "use strict";
   const S = JJ_SONGS, E = S.ec;
+  if (!S.writer || !E) return;   // (an older songs.js still in a cache: these songs wait for the new one)
   // every scream in this file goes through here, asked for by kind (rah, yeah, grr, eek, hah, rawr): the one place to
   // re-point when the new scream voice lands
   const scream = (add, a, kind, o) => add(a, "ecScream", Object.assign({ cry: kind, v: 1 }, o || {}));
