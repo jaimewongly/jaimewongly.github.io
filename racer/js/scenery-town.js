@@ -26,6 +26,20 @@ window.TOWNRUN = (() => {
   const NS = "http://www.w3.org/2000/svg";
   const INK = "#7a4e32", S2 = `stroke="${INK}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"`,
     S15 = `stroke="${INK}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"`;
+  const S1 = `stroke="${INK}" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"`;
+  // a colour part way to another (bake time only: the second tones of the hills, clouds, awnings and sails)
+  const mixHex = (a, b, t) => {
+    const p = (h) => { h = String(h || "").trim(); if (h[0] !== "#") return null; if (h.length === 4) h = "#" + h[1] + h[1] + h[2] + h[2] + h[3] + h[3]; const n = parseInt(h.slice(1, 7), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+    const x = p(a), y = p(b); if (!x || !y) return a;
+    return "#" + x.map((v, i) => Math.max(0, Math.min(255, Math.round(v + (y[i] - v) * t))).toString(16).padStart(2, "0")).join("");
+  };
+  // a lobed clump of pointed leaves round (x, y) (the house rule: crowns of leaf shapes, never plain circles)
+  const lobeD = (x, y, r, ph = 0, n = Math.max(6, Math.round(r * 1.1))) => {
+    const s = Math.PI * 2 / n, pt = (a, rr) => `${(x + Math.cos(a) * rr).toFixed(2)},${(y + Math.sin(a) * rr).toFixed(2)}`;
+    let d = "";
+    for (let k = 0; k < n; k++) { const a0 = ph + k * s; if (!k) d += `M${pt(a0, r * 0.84)}`; d += ` Q${pt(a0 + s * 0.22, r * 0.99)} ${pt(a0 + s / 2, r * 1.05)} Q${pt(a0 + s * 0.78, r * 0.99)} ${pt(a0 + s, r * 0.84)}`; }
+    return d + "Z";
+  };
 
   // ---------- the town's own drawings and seasons, read from the arcade's files ----------
   const FILES = ["../house/js/trees.js", "../house/js/props.js", "../arcade/js/town-art.js", "../arcade/js/town-season.js"];
@@ -60,17 +74,63 @@ window.TOWNRUN = (() => {
   }
   // the railway bridge over the road by the station: a stone span with the town's rails on top (the train runs live)
   function railBridgeSvg() {
-    const W2 = 54;
-    return `<path d="M-80,0 V-40 H80 V0 H${W2 / 2} V-22 A${W2 / 2},12 0 0 0 ${-W2 / 2},-22 V0Z" fill="${STONE}" ${S2}/>
-      <path d="M-70,-30 h8 M-60,-14 h8 M54,-26 h8 M62,-10 h8 M-12,-34 h7 M8,-31 h7" stroke="${BRICK}" stroke-width="2" stroke-linecap="round"/>
-      <rect x="-82" y="-46" width="164" height="7" fill="${WOOD}" ${S2}/>
-      ${Array.from({ length: 16 }, (_, i) => `<path d="M${-76 + i * 10},-46 v7" stroke="${INK}" stroke-width="1.2"/>`).join("")}
-      <path d="M-82,-46 H82" ${S2}/>`;
+    // stone block coursing in two tones, a ring of arch stones with a keystone, a coping, then the line's ballast,
+    // sleepers and rail on top (the train runs on y = -46)
+    const AW = 27, AY = -22, AR = 12;   // the arch: half width, where it springs, how high it rises
+    const open = (y) => (y <= AY - AR ? 0 : y >= AY ? AW : AW * Math.sqrt(1 - ((y - AY) / AR) ** 2));   // the arch's half width at y
+    let blocks = "", joints = "";
+    const rows = [-38, -32, -26, -20, -14, -8, -2];
+    rows.forEach((y0, ri) => {
+      const y1 = Math.min(0, y0 + 6), gap = Math.max(open(y0), open(y1)) + 4.6, off = ri % 2 ? 6 : 0, o1 = open(y1);
+      if (ri < rows.length - 1) joints += o1 ? `M-79,${y1} H${(-o1 - 4.6).toFixed(2)} M${(o1 + 4.6).toFixed(2)},${y1} H79 ` : `M-79,${y1} H79 `;
+      for (let x = -80 + off; x < 80; x += 12) {
+        const xa = Math.max(-80, x), xb = Math.min(80, x + 12);
+        if (xa > -80 && Math.abs(xa) > gap) joints += `M${xa},${y0 + 0.9} V${y1 - 0.9} `;
+        if (xb <= -gap || xa >= gap) { if ((ri * 5 + Math.round(x / 12) * 3) % 4 === 0) blocks += `<rect x="${xa + 0.8}" y="${y0 + 0.8}" width="${Math.max(0, xb - xa - 1.6)}" height="${Math.max(0, y1 - y0 - 1.6)}" fill="#ddd1bd"/>`; }
+      }
+    });
+    const vous = Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (i + 1) / 10; return `M${(-Math.cos(a) * AW).toFixed(2)},${(AY - Math.sin(a) * AR).toFixed(2)} L${(-Math.cos(a) * (AW + 4.6)).toFixed(2)},${(AY - Math.sin(a) * (AR + 4.6)).toFixed(2)}`; }).join(" ");
+    const sleepers = Array.from({ length: 21 }, (_, i) => `<rect x="${-80 + i * 8}" y="-44.8" width="3.6" height="2.6" rx=".5" fill="${WOOD}" ${S1}/>`).join("");
+    return `<path d="M-80,0 V-38 H80 V0 H${AW} V${AY} A${AW},${AR} 0 0 0 ${-AW},${AY} V0Z" fill="${STONE}" ${S2}/>
+      <g>${blocks}</g><path d="${joints}" fill="none" stroke="#cbbda5" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M${-AW},${AY} A${AW},${AR} 0 0 1 ${AW},${AY} H${AW + 4.6} A${AW + 4.6},${AR + 4.6} 0 0 0 ${-AW - 4.6},${AY}Z" fill="${TOWER}"/>
+      <path d="${vous} M${AW + 4.6},${AY} A${AW + 4.6},${AR + 4.6} 0 0 0 ${-AW - 4.6},${AY}" fill="none" stroke="${BRICK}" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M${-AW},0 V${AY} A${AW},${AR} 0 0 1 ${AW},${AY} V0" fill="none" ${S2}/>
+      <path d="M-3.6,${AY - AR - 6.6} H3.6 L2.6,${AY - AR + 0.4} H-2.6Z" fill="${TOWER}" ${S15}/>
+      <rect x="-83" y="-41.6" width="166" height="3.8" rx="1" fill="${TOWER}" ${S15}/>
+      <rect x="-82" y="-43.4" width="164" height="1.9" fill="#b9a48a"/>
+      ${sleepers}
+      <path d="M-82,-45.8 H82" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><path d="M-81,-46 H81" stroke="#b9c3cc" stroke-width="0.9" stroke-linecap="round"/>`;
   }
   // a building up on its own grassy hill (the town's hill green, one brown outline)
   const onHill = (inner, w) => { const H = 30, hw = w / 2 + 18; return `<path d="M${-hw + 1},${H} Q${-hw * 0.6},0 0,-2 Q${hw * 0.6},0 ${hw - 1},${H}Z" fill="#b4dfa0" ${S2}/>${inner}`; };
+  // the windmill's turning sails (2026-12-28 prop audit), the same size and colours as the town's own: a wooden stock and
+  // frame on each sail, the sail-cloth in its colour with a darker fold along the stock and the frame's bars showing
+  // through, tie dots at the tip, a hub cap with a bolt
+  const sailsSvg = (cloth, hub) => { const fold = mixHex(cloth, "#a9784e", 0.3), bar = mixHex(cloth, "#a9784e", 0.5), hubD = mixHex(hub, INK, 0.25);
+    const blade = (a) => `<g transform="rotate(${a})"><path d="M0,-2 V-39" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M0,-2 V-39" stroke="${WOOD}" stroke-width="2" stroke-linecap="round"/>` +
+      `<rect x="1.2" y="-38.6" width="10.8" height="25.6" rx=".8" fill="${WOOD}" ${S15}/><path d="M2.5,-37.3 H10.7 Q11.4,-25.8 10.7,-14.3 H2.5Z" fill="${cloth}"/>` +
+      `<path d="M2.5,-37.3 H5 Q5.5,-25.8 5,-14.3 H2.5Z" fill="${fold}"/><path d="M2.6,-29.6 H10.9 M2.6,-21.8 H11" stroke="${bar}" stroke-width="1.1"/>` +
+      `<circle cx="4" cy="-36" r=".7" fill="${INK}"/><circle cx="9.4" cy="-36" r=".7" fill="${INK}"/></g>`;
+    return blade(0) + blade(90) + blade(180) + blade(270) + `<circle r="5" fill="${hub}" ${S2}/><circle r="2.6" fill="${hubD}"/><circle r="1" fill="${INK}"/>`; };
   // the town lamp post: a green post, a little lantern with glass panes (the town's season lights the panes at night)
-  const lampSvg = () => `<rect x="-1.2" y="-30" width="2.4" height="30" fill="#6e9a52" ${S15}/><rect x="-3.2" y="-2.6" width="6.4" height="2.6" rx="1" fill="#6e9a52" ${S15}/><path d="M-4.6,-30 h9.2 l-1.6,-9 h-6Z" fill="#cfeaf7" ${S15}/><path d="M0,-30 v-9" stroke="${INK}" stroke-width="1"/><path d="M-5.6,-39 h11.2 l-5.6,-4.4Z" fill="#6e9a52" ${S15}/><circle cx="0" cy="-45" r="1.4" fill="#6e9a52" ${S15}/>`;
+  // (2026-12-28 prop audit: a stout iron post on a plinth, a collar, scroll brackets, a four-pane lantern with its cap
+  // and finial; a holly wreath with a red bow in winter. The lantern's middle stays at y -34.5, where the night halo goes.)
+  const lampSvg = (win) => { const G = "#6e9a52", GD = "#557d40";
+    return `<rect x="-3.8" y="-3" width="7.6" height="3" rx="1" fill="${G}" ${S15}/><rect x="-2.8" y="-5.4" width="5.6" height="2.6" rx=".8" fill="${G}" ${S15}/>` +
+      `<path d="M-1.9,-5.2 L-1.35,-29.6 H1.35 L1.9,-5.2Z" fill="${G}" ${S15}/><path d="M0.55,-6.2 L0.6,-28.6" stroke="${GD}" stroke-width="1"/>` +
+      `<rect x="-2.5" y="-14.6" width="5" height="2.2" rx=".8" fill="${G}" ${S15}/>` +
+      `<path d="M-1.3,-27.4 C-4.8,-27.4 -5.8,-29.4 -4.8,-30.9 C-4,-32 -2.6,-31.2 -3.1,-30.2 M1.3,-27.4 C4.8,-27.4 5.8,-29.4 4.8,-30.9 C4,-32 2.6,-31.2 3.1,-30.2" fill="none" stroke="${INK}" stroke-width="1.3" stroke-linecap="round"/>` +
+      `<path d="M-2.4,-29.4 H2.4 L3.9,-31 H-3.9Z" fill="${G}" ${S15}/>` +
+      `<path d="M-3.9,-31 L-4.8,-38.4 H4.8 L3.9,-31Z" fill="#cfeaf7" ${S15}/><path d="M0,-31.2 V-38.2 M-2.1,-31.2 L-2.5,-38.2 M2.1,-31.2 L2.5,-38.2" stroke="${GD}" stroke-width="1"/>` +
+      `<path d="M-6,-38.4 H6 L1.7,-42.8 H-1.7Z" fill="${G}" ${S15}/><path d="M-1.7,-42.8 H1.7 L0.9,-44.2 H-0.9Z" fill="${G}" ${S15}/><circle cx="0" cy="-45.4" r="1.3" fill="${G}" ${S15}/>` +
+      (win ? `<path d="M-6.2,-38.5 L-1.8,-43 H1.8 L6.2,-38.5 Q4.8,-39.6 3.4,-39 Q1.8,-40.4 0,-39.4 Q-1.8,-40.4 -3.4,-39 Q-4.8,-39.6 -6.2,-38.5Z" fill="${SNOW}" ${S1}/>` +
+        `<path d="${lobeD(0, -19.6, 4, 0.3)} M1.5,-19.6 A1.5,1.5 0 1 0 -1.5,-19.6 A1.5,1.5 0 1 0 1.5,-19.6Z" fill="#4fa86a" fill-rule="evenodd" ${S1}/>` +
+        `<path d="M-2.6,-21.6 q.8,-.9 1.8,-.6 M2.4,-17.4 q.6,-.9 1.4,-.9 M-3,-18 q.4,.8 1.2,1" fill="none" stroke="#7cc98e" stroke-width="0.9" stroke-linecap="round"/>` +
+        `<circle cx="-1.4" cy="-16.4" r=".85" fill="#e8574a"/><circle cx="0.3" cy="-16" r=".85" fill="#e8574a"/><circle cx="1.7" cy="-16.6" r=".85" fill="#e8574a"/>` +
+        `<path d="M0,-23.2 L-1.3,-19.8 M0,-23.2 L1.3,-19.8" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><path d="M0,-23.2 L-1.3,-19.8 M0,-23.2 L1.3,-19.8" stroke="#e8574a" stroke-width="1" stroke-linecap="round"/>` +
+        `<path d="M0,-23.4 C-1.4,-25.6 -3.6,-25 -3,-23.4 C-2.6,-22.4 -1.2,-22.8 0,-23.4 C1.2,-22.8 2.6,-22.4 3,-23.4 C3.6,-25 1.4,-25.6 0,-23.4Z" fill="#e8574a" ${S1}/><circle cx="0" cy="-23.4" r=".9" fill="#c9443a" ${S1}/>` : "");
+  };
   // the level crossing's signal: a crossbuck, two lamps on a bar (lit in special()), a little bell
   const xsigSvg = () => `<rect x="-1.4" y="-44" width="2.8" height="44" fill="#fffaf3" ${S15}/>` +
     `<g transform="translate(0 -40)"><rect x="-12" y="-2" width="24" height="4" rx="1" transform="rotate(32)" fill="#fffaf3" ${S15}/><rect x="-12" y="-2" width="24" height="4" rx="1" transform="rotate(-32)" fill="#fffaf3" ${S15}/>` +
@@ -78,20 +138,57 @@ window.TOWNRUN = (() => {
     `<rect x="-11" y="-30" width="22" height="3" fill="#4a4a48" ${S15}/><circle cx="-7.5" cy="-24" r="3.6" fill="#8a3b34" ${S15}/><circle cx="7.5" cy="-24" r="3.6" fill="#8a3b34" ${S15}/>` +
     `<path d="M-2.2,-13 q2.2,-4.4 4.4,0Z" fill="#f2c14e" ${S15}/>`;
   // the promenade's railing post and the pier's posts are drawn in code (fence kit); a bench by the sea
-  const benchSvg = () => `<rect x="-11" y="-8" width="22" height="2.6" rx="1" fill="${WOOD}" ${S15}/><rect x="-11" y="-14" width="22" height="2.6" rx="1" fill="${WOOD}" ${S15}/><path d="M-8.5,-5.4 V0 M8.5,-5.4 V0 M-8.5,-11.4 V-8 M8.5,-11.4 V-8" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;
+  // (2026-12-28 prop audit: slatted back and seat with wood grain, curled iron ends, a mug of cocoa on the seat
+  // (house props.js mug); in winter snow along the top and a red knitted scarf over the back)
+  const benchSvg = (prop, win) => { const WD = "#a9784e", IR = "#6b4a35";
+    const end = (sd) => `M${sd * 9.6},0 V-12.6 q0,-2 ${sd * 2},-2 q${sd * 1.4},0 ${sd * 1.4},1.2 q0,.9 ${-sd * 1},.9 M${sd * 9.4},-12.8 L${sd * 9},-24.2`;
+    const ends = end(-1) + " " + end(1);
+    return `<rect x="-11" y="-24.4" width="22" height="2.6" rx=".9" fill="${WOOD}" ${S1}/><rect x="-11" y="-20.2" width="22" height="2.6" rx=".9" fill="${WOOD}" ${S1}/>` +
+      `<rect x="-11.6" y="-13" width="23.2" height="2" rx=".8" fill="#ebc690" ${S1}/><rect x="-11.6" y="-10.6" width="23.2" height="2.4" rx=".9" fill="${WOOD}" ${S1}/>` +
+      `<path d="M-8.4,-23.1 h5 M2,-23.1 h6 M-6.4,-18.9 h7 M4,-18.9 h4.4 M-9,-9.4 h6 M1.4,-9.4 h7" stroke="${WD}" stroke-width="0.8" stroke-linecap="round"/>` +
+      `<path d="${ends}" fill="none" stroke="${INK}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="${ends}" fill="none" stroke="${IR}" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>` +
+      (win ? `<path d="M-11.3,-24 Q-11.4,-25.8 -9,-25.6 Q-6,-26.3 -3,-25.7 Q0,-26.2 3,-25.6 Q6.4,-26.2 9,-25.6 Q11.4,-25.8 11.3,-24 Q8,-24.6 5,-24.2 Q1,-24.7 -2,-24.2 Q-6,-24.7 -11.3,-24Z" fill="${SNOW}" ${S1}/>` +
+        `<path d="M-11.3,-12.8 Q-11.3,-14.2 -9,-14 Q-6,-14.6 -3.4,-13.8 Q-2.2,-13.4 -1.8,-12.8Z" fill="${SNOW}" ${S1}/>` : "") +
+      prop("mug", 7.6, win ? 0 : 1, 5.4, -12.7, 4.6);
+  };
 
-  // a mailbox on its post (the town's blue, a little red flag up)
-  const mailSvg = () => `<rect x="-1" y="-16" width="2" height="16" fill="${WOOD}" ${S15}/><path d="M-5,-15 V-21 A5,5 0 0 1 5,-21 V-15Z" fill="#8fc8ec" ${S15}/><path d="M5,-21 v-4 h3 v2 h-3" fill="#e8574a" ${S15}/><path d="M-3,-18.5 h4" stroke="#fffdf8" stroke-width="1.2" stroke-linecap="round"/>`;
-  // a market stall: a wooden counter, crates of fruit, an awning with a scalloped edge (one flat colour each, no stripes)
-  const stallSvg = (v) => { const aw = [CORAL, TEAL, "#f2c14e"][v], fr = [["#e8574a", "#62c07c"], ["#f2a14a", "#ffe08a"], ["#e8574a", "#f2a14a"]][v];
-    const fruit = (x, c) => [0, 1, 2].map((k) => `<circle cx="${x - 3 + k * 3}" cy="${-13.6 - (k % 2) * 1.2}" r="1.9" fill="${c}" ${S15}/>`).join("");
-    return `<path d="M-15,0 V-28 M15,0 V-28" ${S2}/><rect x="-14" y="-12" width="28" height="12" rx="1" fill="${WOOD}" ${S15}/><path d="M-14,-6 h28" stroke="#a9784e" stroke-width="1.2"/>` +
-      `${fruit(-7, fr[0])}${fruit(7, fr[1])}<path d="M-18,-26 L-14,-36 H14 L18,-26Z" fill="${aw}" ${S15}/>` +
-      `<path d="M-18,-26 ${[0, 1, 2, 3, 4, 5].map(() => "a3,3 0 0 0 6,0").join(" ")}" fill="${aw}" ${S15}/>`; };
-  // a picnic blanket on the sand (a plain colour with a cream border, seen low across), a basket on it
-  const blanketSvg = (v) => { const c = [TEAL, CORAL, "#f2c14e"][v];
-    return `<path d="M-20,0 L-15,-6 H15 L20,0Z" fill="#fffdf8" ${S15}/><path d="M-16.5,-1 L-13.5,-5 H13.5 L16.5,-1Z" fill="${c}"/>` +
-      `<path d="M3,-4 h10 l-1,-6 h-8Z" fill="${WOOD}" ${S15}/><path d="M5,-10 A3,3.4 0 0 1 11,-10" fill="none" ${S15}/>`; };
+  // a mailbox on its post (2026-12-28 prop audit: the town's blue with a darker side tone, the red flag raised, a house
+  // number, a letter poking out of the front, a snow cap in winter)
+  const mailSvg = (win) => `<path d="M-1.7,0 V-14.4 H1.7 V0Z" fill="${WOOD}" ${S15}/><path d="M0.5,-0.8 V-13.8 H1 V-0.8Z" fill="#a9784e"/>` +
+    `<path d="M-10.4,-19.6 L-6,-20.6 L-5.4,-17.2 L-9.8,-16.2Z" fill="#fffaf3" ${S1}/><path d="M-10,-19.2 L-7.6,-17.7 L-6.2,-20.1" fill="none" stroke="#d2c6b2" stroke-width="0.8" stroke-linecap="round"/>` +
+    `<path d="M-7,-14 V-20.4 Q-7,-25 -2.6,-25 H1.8 Q6.2,-25 6.2,-20.4 V-14Z" fill="#8fc8ec" ${S15}/><path d="M-6.3,-14.7 V-16.6 H5.5 V-14.7Z" fill="#6fa9d2"/>` +
+    `<path d="M-5.3,-21 Q-5,-23.5 -2.4,-23.6 H0" fill="none" stroke="#c4e4f6" stroke-width="1.2" stroke-linecap="round"/>` +
+    `<text x="-0.4" y="-17.4" font-size="4.4" font-weight="700" text-anchor="middle" fill="#fffaf3">12</text>` +
+    (win ? `<path d="M-7.6,-20.4 Q-7.8,-25.8 -2.6,-25.9 H1.8 Q6.8,-25.9 6.8,-20.6 Q5.6,-21.8 4.6,-21 Q3.6,-23 2,-22.2 Q0.4,-23.4 -1.2,-22.4 Q-3,-23.4 -4.4,-22 Q-6,-22.6 -7.6,-20.4Z" fill="${SNOW}" ${S1}/>` : "") +
+    `<rect x="4" y="-30.6" width="1.6" height="13.2" rx=".7" fill="#e8574a" ${S1}/><path d="M5.4,-30.6 h4.2 v3.6 h-4.2Z" fill="#e8574a" ${S1}/><circle cx="4.8" cy="-18.4" r=".7" fill="#9a6e50"/>`;
+  // a market stall (2026-12-28 prop audit): plank posts, a counter with plank lines and nail heads, two crates of the
+  // house's own fruit (props.js: strawberry, cherry, orange, pumpkin), a price card, an awning with a lighter top tone
+  // and a darker scalloped trim (one flat colour each, no stripes)
+  const stallSvg = (v, prop) => { const aw = [CORAL, TEAL, "#f2c14e"][v], awD = mixHex(aw, INK, 0.2), awL = mixHex(aw, "#fffaf3", 0.3), WD = "#a9784e";
+    const kinds = [["strawberry", "cherry"], ["orange", "pumpkin"], ["cherry", "orange"]][v];
+    const pile = (x, n) => { const sz = n === "pumpkin" ? 8.4 : n === "cherry" ? 7 : 7.4, vv = n === "orange" || n === "strawberry" ? 0 : 0;
+      return prop(n, sz, vv, x - 3.6, -14.2, 4.6) + prop(n, sz, vv, x + 3.4, -14.4, 4.6) + prop(n, sz, vv, x - 0.2, -13.2, 4.6); };
+    const crate = (x) => `<rect x="${x - 6.4}" y="-15.4" width="12.8" height="3.6" rx=".6" fill="${WOOD}" ${S15}/><path d="M${x - 5.2},-13.6 h10.4" stroke="${WD}" stroke-width="0.9"/>`;
+    return `<rect x="-16.2" y="-28" width="2.4" height="28" rx=".6" fill="${WOOD}" ${S15}/><rect x="13.8" y="-28" width="2.4" height="28" rx=".6" fill="${WOOD}" ${S15}/>` +
+      `<rect x="-14" y="-12" width="28" height="12" rx="1" fill="${WOOD}" ${S15}/><path d="M-12.6,-8 h25.2 M-12.6,-4 h25.2" stroke="${WD}" stroke-width="1"/>` +
+      `<path d="M-14,-11 h3 v10 h-3Z M11,-11 h3 v10 h-3Z" fill="${WD}"/><circle cx="-12.5" cy="-10" r=".6" fill="${INK}"/><circle cx="12.5" cy="-10" r=".6" fill="${INK}"/><circle cx="-12.5" cy="-2" r=".6" fill="${INK}"/><circle cx="12.5" cy="-2" r=".6" fill="${INK}"/>` +
+      pile(-7, kinds[0]) + pile(7, kinds[1]) + crate(-7) + crate(7) +
+      `<path d="M-1.4,-6 V-9.4" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/><rect x="-4.6" y="-12.6" width="6.6" height="4.4" rx=".8" fill="#fffaf3" ${S1}/><path d="M-3.4,-11.2 h4 M-3.4,-9.6 h2.6" stroke="#e8574a" stroke-width="0.9" stroke-linecap="round"/>` +
+      `<path d="M-18,-26 L-14,-36 H14 L18,-26Z" fill="${aw}" ${S15}/><path d="M-13.2,-34.6 H13.2 L13.8,-33 H-13.8Z" fill="${awL}"/>` +
+      `<path d="M-18,-26 H18 V-24.6 ${[0, 1, 2, 3, 4, 5].map(() => "a3,3 0 0 1 -6,0").join(" ")} Z" fill="${awD}" ${S15}/>` +
+      `<path d="M-18,-26 H18" ${S15}/>`; };
+  // a picnic blanket (2026-12-28 prop audit): a cream border band with dots, tassels at the front, a folded-back corner,
+  // a woven basket and a little tea (props.js teacup, cake slice, cookie; a mug of cocoa and a cupcake in winter)
+  const blanketSvg = (v, prop, win) => { const c = [TEAL, CORAL, "#f2c14e"][v], cD = mixHex(c, INK, 0.22), WD = "#a9784e";
+    const dots = Array.from({ length: 9 }, (_, i) => `<circle cx="${-16 + i * 4}" cy="-2.2" r=".75" fill="${c}"/>`).join("");
+    const tassels = Array.from({ length: 10 }, (_, i) => `M${-19.4 + i * 4.3},-0.9 v0.9`).join(" ");
+    return `<path d="M-21,-1.4 L-16,-7.4 H16 L21,-1.4Z" fill="#fffdf8" ${S15}/><path d="M-17.6,-3 L-14.4,-6.2 H14.4 L17.6,-3Z" fill="${c}"/>${dots}` +
+      `<path d="${tassels}" stroke="${cD}" stroke-width="1.1" stroke-linecap="round"/>` +
+      `<path d="M13.2,-1.4 H21 L17.8,-5.2Z" fill="${cD}" ${S1}/>` +
+      `<path d="M4.4,-4.6 h10 l-1.1,-6.4 h-7.8Z" fill="${WOOD}" ${S15}/><path d="M5.3,-6.8 h8.2 M5,-8.9 h8.6" stroke="${WD}" stroke-width="0.9"/><path d="M7,-10.8 v1.8 M9.4,-10.8 v1.8 M11.8,-10.8 v1.8 M8.2,-8.8 v2 M10.6,-8.8 v2 M6.6,-6.6 v1.8 M9.4,-6.6 v1.8 M12.2,-6.6 v1.8" stroke="${WD}" stroke-width="0.8"/>` +
+      `<path d="M6.4,-11 Q9.4,-12.6 12.4,-11 L12,-10.4 Q9.4,-11.4 6.8,-10.4Z" fill="${c}" ${S1}/><path d="M6.4,-11 A3,3.6 0 0 1 12.4,-11" fill="none" ${S15}/>` +
+      (win ? prop("mug", 6.4, v, -11.4, -3.6, 4.6) + prop("cupcake", 6.4, v, -4, -4.2, 4.6) + prop("cookie", 4.8, v, 1.4, -2.8, 4.6)
+        : prop("teacup", 7, v, -11.4, -3.6, 4.6) + prop("cake-slice", 6.6, v % 2, -4, -4.2, 4.6) + prop("cookie", 4.8, v, 1.4, -2.8, 4.6)); };
   // the courtyard well: a round stone wall, two posts, a little roof, a bucket on its rope
   const wellSvg = () => `<path d="M-11,-8 V0 A11,3 0 0 0 11,0 V-8" fill="${STONE}" ${S15}/><ellipse cx="0" cy="-8" rx="11" ry="3" fill="${TOWER}" ${S15}/><ellipse cx="0" cy="-8" rx="7.5" ry="1.8" fill="#4f6688"/>` +
     `<path d="M-6,-6 h3 M3,-3 h3 M-2,-2 h3" stroke="${BRICK}" stroke-width="1.4" stroke-linecap="round"/>` +
@@ -99,10 +196,60 @@ window.TOWNRUN = (() => {
 
   // ---------- the track's own trees (Jaime, 2026-12-27: the town's trees, with a bit more detail): leaf clumps with a
   // darker inner leaf shape and light tops, bark, branches, apples or blossom by season, bare snowy boughs in winter ----------
-  const TRUNK = "#a9784e", BARK = "#8a5a3a", SNOW = "#fbfaf4";
+  const TRUNK = "#a9784e", BARK = "#8a5a3a", SNOW = "#fffaf3", SNOWS = "#d6e2ee";
   const TREEC = { spring: [["#7fd08a", "#62c07c", "#b5e8b0"], ["#ffc4d6", "#f2a0bc", "#ffe4ec"]], summer: [["#62c07c", "#4fa86a", "#93dca0"], ["#4fb873", "#3f9a5f", "#86d39a"]],
     autumn: [["#f2a14a", "#e0804a", "#ffd08a"], ["#e2b646", "#c99a30", "#f6dc8a"]], winter: [["#62c07c", "#4fa86a", "#93dca0"], ["#62c07c", "#4fa86a", "#93dca0"]] };
-  const blob = (cs, col) => cs.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r + 1}" fill="${INK}"/>`).join("") + cs.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/>`).join("");
+  // a crown of lobed leaf clumps (pointed leaf tips, never plain circles): every clump's outline first, then their fills
+  const blob = (cs, col) => cs.map(([x, y, r]) => `<path d="${lobeD(x, y, r + 1, x * 0.37 + y * 0.11, Math.max(6, Math.round(r * 1.1)))}" fill="${INK}"/>`).join("") + cs.map(([x, y, r]) => `<path d="${lobeD(x, y, r, x * 0.37 + y * 0.11)}" fill="${col}"/>`).join("");
+  // the bare winter trees (2026-12-28 prop audit): outlined limbs (all their outlines under all their bark, so joins
+  // stay clean), thin inner twigs with no outline, cream snow pads along the tops of the gentler limbs, a snow mound
+  const limbs = (list, col = TRUNK) => list.map(([d, w]) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 1.7}" stroke-linecap="round" stroke-linejoin="round"/>`).join("") +
+    list.map(([d, w]) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
+  const twigs = (d, w = 1.1, col = BARK) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const pad = (x0, y0, x1, y1, t = 0.5, l = 4, lift = 1.3) => {   // a snow pad lying on top of the limb (x0,y0)-(x1,y1)
+    if (x1 < x0) [x0, y0, x1, y1] = [x1, y1, x0, y0];
+    const dx = x1 - x0, dy = y1 - y0, n = Math.hypot(dx, dy) || 1, a = Math.atan2(dy, dx) * 180 / Math.PI, x = lerp(x0, x1, t) + dy / n * lift, y = lerp(y0, y1, t) - dx / n * lift;
+    return `<path transform="rotate(${a.toFixed(1)} ${x.toFixed(2)} ${y.toFixed(2)})" d="M${(x - l / 2).toFixed(2)},${(y + 0.7).toFixed(2)} Q${(x - l * 0.34).toFixed(2)},${(y - 1.9).toFixed(2)} ${x.toFixed(2)},${(y - 1.6).toFixed(2)} Q${(x + l * 0.34).toFixed(2)},${(y - 2).toFixed(2)} ${(x + l / 2).toFixed(2)},${(y + 0.7).toFixed(2)} Q${x.toFixed(2)},${(y + 0.2).toFixed(2)} ${(x - l / 2).toFixed(2)},${(y + 0.7).toFixed(2)}Z" fill="${SNOW}" ${S1}/>`;
+  };
+  const mound = (w = 8.6) => `<path d="M${-w},0 Q${-w + 0.6},-2.6 ${-w * 0.5},-2.8 Q${-w * 0.2},-4 ${w * 0.12},-3.3 Q${w * 0.5},-3.9 ${w * 0.76},-2.4 Q${w},-1.8 ${w + 0.2},0Z" fill="${SNOW}" ${S15}/>` +
+    `<path d="M${-w + 1.8},-0.8 Q0,-1.9 ${w - 1.4},-0.8" fill="none" stroke="${SNOWS}" stroke-width="1.2" stroke-linecap="round"/>`;
+  function bareTree(kind) {
+    if (kind === "apple") {   // low and wide, a few red apples still hanging on
+      const tr = "M-3.2,0 C-2.4,-3 -2.2,-8 -1.8,-11.6 L1.8,-11.6 C2.2,-8 2.4,-3 3.2,0Z";
+      const apple = (x, y) => `<path d="M${x},${y - 1.9} V${y - 3.2}" stroke="${BARK}" stroke-width="0.9" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="2" fill="#e8574a" ${S1}/><path d="M${x + 1.4},${y - 0.4} A1.5,1.5 0 0 1 ${x - 0.2},${y + 1.5}" fill="none" stroke="#c9443a" stroke-width="0.9" stroke-linecap="round"/>`;
+      return `<path d="${tr}" fill="${TRUNK}" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>` +
+        limbs([["M-0.6,-10.6 L-5,-14.6 L-9.4,-16.6 L-11,-19.6", 2.2], ["M0.6,-10.6 L4.6,-14 L9.2,-15.2 L10.8,-18.4", 2.2], ["M-0.4,-11 L-2.6,-18 L-5.6,-22.4", 1.8], ["M0.4,-11 L2.6,-17.6 L6,-21.6", 1.8], ["M0,-11 V-19.4", 1.5]]) +
+        `<path d="${tr}" fill="${TRUNK}"/><path d="M-0.9,-3 v-3.4 M0.9,-7.4 v-2.4" stroke="${BARK}" stroke-width="1" stroke-linecap="round"/>` +
+        twigs("M-11,-19.6 L-11.2,-22 M-11,-19.6 L-12.4,-20.2 M10.8,-18.4 L11,-21 M10.8,-18.4 L12.2,-19 M-7.2,-15.6 L-7.8,-18.6 M9.2,-15.2 L10,-18 M6.8,-14.6 L7.4,-17.6 M-5.6,-22.4 L-7.4,-24.4 M-5.6,-22.4 L-4.8,-25.4 M6,-21.6 L7.8,-23.6 M6,-21.6 L5.4,-24.6 M0,-19.4 L-1.2,-22.4 M0,-19.4 L1.4,-21.8 M-2.6,-18 L-0.9,-20.4") +
+        pad(-5, -14.6, -9.4, -16.6, 0.5, 4.4, 1.9) + pad(4.6, -14, 9.2, -15.2, 0.5, 4.4, 1.9) + pad(-0.6, -10.6, -5, -14.6, 0.55, 3.2, 1.9) + pad(0.6, -10.6, 4.6, -14, 0.55, 3.2, 1.9) +
+        apple(-7.2, -12.6) + apple(7.4, -11.8) + apple(3.6, -16.6) + mound(8.4);
+    }
+    if (kind === "birch") {   // slender and white with dark eye marks, thin dark twigs
+      const tr = "M-1.9,0 C-1.6,-10 -1.4,-24 -1.1,-34 L1.1,-34 C1.4,-24 1.6,-10 1.9,0Z", BIRCH = "#f2ece2", BB = "#6e5c50";
+      const eye = (x, y, w) => `<path d="M${x - w},${y} Q${x},${y - 0.9} ${x + w},${y} Q${x},${y + 0.9} ${x - w},${y}Z" fill="#4f4440"/>`;
+      return `<path d="${tr}" fill="${BIRCH}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
+        limbs([["M-0.6,-20 L-4.6,-27 L-6,-31.6", 1.3], ["M0.6,-24 L4.4,-30 L5.2,-34.6", 1.3], ["M-0.4,-29 L-2.8,-35.4", 1.1], ["M0.3,-31 L2.4,-37", 1.1], ["M0,-33.6 V-40", 1.1]], BB) +
+        `<path d="${tr}" fill="${BIRCH}"/>` + eye(-0.5, -4, 1.1) + eye(0.6, -9.4, 0.9) + eye(-0.4, -14.6, 1) + eye(0.5, -19.8, 0.8) + eye(-0.3, -25, 0.7) + eye(0.3, -29.6, 0.6) +
+        twigs("M-4.6,-27 L-7.4,-28.6 M-6,-31.6 L-7.8,-33.6 M-6,-31.6 L-5.6,-35 M4.4,-30 L7.2,-31 M5.2,-34.6 L6.8,-36.6 M5.2,-34.6 L4.4,-37.6 M-2.8,-35.4 L-4.2,-38 M2.4,-37 L3.6,-39.6 M0,-40 L-1,-42.4 M0,-40 L1,-42.2 M-2.4,-23.4 L-3.6,-22.4", 0.9, BB) +
+        pad(-4.6, -27, -7.4, -28.6, 0.5, 2.8, 1.4) + pad(4.4, -30, 7.2, -31, 0.5, 2.8, 1.4) + mound(6);
+    }
+    // the oaks: broad and gnarled, a thick flared trunk with a knot, crooked limbs fanning out (two different trees)
+    const alt = kind === "oak1";
+    const tr = alt ? "M-3.8,0 C-2.4,-1 -2,-4 -1.4,-7 C-0.8,-10 0,-12 0.4,-15.2 L4.6,-15.2 C4,-12 3.6,-9 3.4,-6 C3.2,-3 3.8,-1 5.2,0Z"
+      : "M-4.4,0 C-3,-1 -2.6,-3 -2.8,-6 C-3.2,-9 -2.2,-12 -2.4,-14.6 L2.6,-14.8 C2.2,-12 3.4,-9 2.9,-6 C2.7,-3 3.2,-1 4.6,0Z";
+    const L = alt ? [["M1,-13 L-3.6,-15.6 L-8,-16.6 L-11.4,-20", 2.4], ["M3.8,-14.6 L7,-19 L10.6,-21.4 L12,-25", 2.2], ["M2.4,-14.8 L2.6,-22 L0.8,-27.6 L1.8,-33.4", 2],
+      ["M-8,-16.6 L-8.6,-22.4 L-7,-26", 1.3], ["M-3.6,-15.6 L-4.4,-22 L-3.2,-27", 1.3], ["M2.6,-22 L6.4,-26.6 L7.2,-30", 1.3], ["M0.8,-27.6 L-2.6,-30.6", 1.1], ["M7,-19 L6.8,-24", 1.1]]
+      : [["M-1,-13 L-5,-17 L-9,-20 L-11.6,-24", 2.4], ["M1.2,-13.4 L5.4,-17.6 L9.4,-20.4 L11.4,-24.6", 2.4], ["M-0.4,-14 L-2.4,-21 L-4.4,-27 L-4,-31", 2], ["M0.4,-14 L2.4,-22 L4.6,-27.6 L5.4,-31.6", 2],
+        ["M-9,-20 L-8,-26 L-9.4,-29", 1.4], ["M9.4,-20.4 L8.4,-26 L9.6,-29.6", 1.4], ["M-2.4,-21 L0,-25 L-0.4,-30", 1.3], ["M-5,-17 L-7,-23", 1.2]];
+    const tw = alt ? "M-11.4,-20 L-12.2,-23 M-11.4,-20 L-12.6,-19.2 M-7,-26 L-8.2,-28.6 M-7,-26 L-5.6,-28.4 M-3.2,-27 L-4.2,-29.8 M-3.2,-27 L-1.8,-29.4 M12,-25 L11.4,-28 M12,-25 L12.8,-27.4 M7.2,-30 L6.2,-32.6 M7.2,-30 L8.6,-32 M1.8,-33.4 L0.8,-35.8 M1.8,-33.4 L3,-35.4 M-2.6,-30.6 L-4,-32.6 M6.8,-24 L8.2,-26 M10.6,-21.4 L12.2,-21.6"
+      : "M-11.6,-24 L-12.4,-27 M-11.6,-24 L-12.8,-23 M11.4,-24.6 L12.2,-27.4 M11.4,-24.6 L12.6,-23.8 M-9.4,-29 L-10.6,-31.4 M-9.4,-29 L-8.4,-31.8 M9.6,-29.6 L10.8,-32 M9.6,-29.6 L8.6,-32.2 M-4,-31 L-5.2,-33.6 M-4,-31 L-2.8,-33.6 M5.4,-31.6 L4.4,-34.2 M5.4,-31.6 L6.8,-33.8 M-0.4,-30 L-1.4,-32.6 M-0.4,-30 L0.8,-32.4 M-7,-23 L-8.6,-24.6 M4.6,-27.6 L6.6,-28.6";
+    const pads = alt ? pad(-3.6, -15.6, -8, -16.6, 0.5, 4.2, 2.1) + pad(-8, -16.6, -11.4, -20, 0.5, 3.4, 2.1) + pad(7, -19, 10.6, -21.4, 0.5, 3.4, 2) + pad(2.6, -22, 6.4, -26.6, 0.45, 2.8, 1.6)
+      : pad(-5, -17, -9, -20, 0.5, 4.2, 2.1) + pad(5.4, -17.6, 9.4, -20.4, 0.5, 4.2, 2.1) ;
+    const kx = alt ? 2 : 0.2;
+    return `<path d="${tr}" fill="${TRUNK}" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>` + limbs(L) + `<path d="${tr}" fill="${TRUNK}"/>` +
+      `<ellipse cx="${kx}" cy="-8" rx="0.9" ry="1.4" fill="${BARK}"/><path d="M${kx - 1.6},-3.2 v-3 M${kx + 1.2},-11.6 v-2.6 M${kx + 1.4},-3.6 q.6,-1.4 .2,-2.6" fill="none" stroke="${BARK}" stroke-width="1" stroke-linecap="round"/>` +
+      twigs(tw, 0.95) + pads + mound(alt ? 9 : 9.4);
+  }
   const trunkD = (h, w) => `<path d="M${-w * 1.5},0 C${-w},-4 ${-w},${-h * 0.6} ${-w * 0.8},${-h} H${w * 0.8} C${w},${-h * 0.6} ${w},-4 ${w * 1.5},0Z" fill="${TRUNK}" ${S15}/><path d="M${w * 0.2},-3 v-5 M${-w * 0.35},${-h * 0.5} v-4" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/><circle cx="${-w * 0.2}" cy="${-h * 0.3}" r="0.8" fill="${INK}"/>`;
   const boughs = (h, snow) => `<path d="M0,${-h} L-7,${-h - 9} M-4,${-h - 5} L-9,${-h - 6} M0,${-h} L6,${-h - 11} M3.5,${-h - 6} L9,${-h - 8} M0,${-h} V${-h - 13}" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>` +
     `<path d="M0,${-h} L-7,${-h - 9} M-4,${-h - 5} L-9,${-h - 6} M0,${-h} L6,${-h - 11} M3.5,${-h - 6} L9,${-h - 8} M0,${-h} V${-h - 13}" stroke="${TRUNK}" stroke-width="1.8" stroke-linecap="round"/>` +
@@ -116,13 +263,13 @@ window.TOWNRUN = (() => {
     const win = S === "winter", c = TREEC[S][0], c2 = TREEC[S][1];
     if (kind === "oak0" || kind === "oak1") {
       const alt = kind === "oak1", cc = alt && S !== "summer" ? c2 : c;
-      if (win) return trunkD(22, 2.6) + boughs(22, true) + `<path d="M-3,-14 l-5,-4 M3,-16 l5,-3" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/><path d="M-3,-14 l-5,-4 M3,-16 l5,-3" stroke="${TRUNK}" stroke-width="1.2" stroke-linecap="round"/>`;
+      if (win) return bareTree(kind);
       const cs = alt ? [[0, -33, 12], [-10, -26, 9], [10, -27, 9.5], [-4, -42, 8], [7, -41, 7.5], [1, -22, 9]] : [[0, -30, 11], [-10, -24, 9], [10, -24, 9], [-5, -36, 8.5], [6, -37, 8], [0, -21, 9]];
       return trunkD(20, 2.6) + `<path d="M0,-16 l-5,-6 M0,-18 l5,-5" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>` +
         leafy(cs, cc, [[3, -22, 10, 5], [-8, -21, 5, 3.4], [9, -24, 4, 3]], [[-6, -38, 4, 2.2, -20], [4, -40, 3.4, 1.8, -20], [-12, -27, 3, 1.6, -30], [8, -30, 3, 1.6, -20]], [[-3, -28], [5, -33], [-8, -31], [10, -20], [-1, -36]]);
     }
     if (kind === "apple") {
-      if (win) return trunkD(17, 2.4) + boughs(17, true);
+      if (win) return bareTree("apple");
       const cs = [[0, -27, 12], [-9, -22, 9], [9, -22, 9], [-4, -33, 9], [6, -33, 8.5]];
       const fruit = S === "spring" ? [[-6, -29], [4, -34], [9, -25], [-1, -23], [-10, -23], [2, -29]].map(([x, y]) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map((a) => `<circle cx="${(Math.cos(a * Math.PI / 180) * 1.4).toFixed(2)}" cy="${(Math.sin(a * Math.PI / 180) * 1.4).toFixed(2)}" r="1.2" fill="#fffdf8"/>`).join("")}<circle r="0.8" fill="#f2c14e"/></g>`).join("")
         : [[-6, -27], [5, -32], [9, -23], [-2, -21], [-9, -20]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.3" fill="${S === "autumn" ? "#e8574a" : "#e8574a"}" ${S15}/><path d="M${x + 0.6},${y - 2.2} q.8,-1 1.8,-.6" fill="none" stroke="${INK}" stroke-width=".9"/>`).join("");
@@ -131,7 +278,7 @@ window.TOWNRUN = (() => {
     }
     if (kind === "birch") {
       const bt = `<path d="M-2.2,0 C-1.8,-8 -1.8,-18 -1.5,-26 H1.5 C1.8,-18 1.8,-8 2.2,0Z" fill="#fffdf8" ${S15}/><path d="M-1.6,-5 h1.6 M0.2,-11 h1.4 M-1.5,-17 h1.4 M0,-22 h1.2" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/>`;
-      if (win) return bt + boughs(26, true);
+      if (win) return bareTree("birch");
       const bc = S === "autumn" ? ["#f2d34a", "#e2b646", "#fff0a0"] : S === "spring" ? ["#a6dc8f", "#7fd08a", "#d0f0c0"] : ["#86cf7c", "#62c07c", "#b8e8a8"];
       return bt + leafy([[0, -35, 9], [-6, -30, 7], [6, -30, 7], [0, -43, 7], [-3, -26, 6], [4, -25, 6]], bc, [[2, -27, 6, 3.4]], [[-3, -42, 3, 1.6, -20], [-7, -32, 2.4, 1.3, -30], [4, -36, 2.4, 1.3, -20]], [[-2, -33], [3, -40]]);
     }
@@ -146,16 +293,37 @@ window.TOWNRUN = (() => {
       return `<rect x="-2.2" y="-8" width="4.4" height="8" fill="${TRUNK}" ${S15}/>` + tier(-7, 15, 18) + tier(-19, 12, 17) + tier(-31, 9, 16) + (tall ? tier(-42, 6, 11) : "");
     }
     if (kind === "poplar") {
-      if (win) return treeOf("pine1", S);   // (in winter the tall evergreens stand in for the bare poplars)
+      if (win) {   // a bare poplar (2026-12-28 prop audit): a tall narrow brush of upswept twigs, leaning a little, snow on a few sprigs
+        const fl = (x, y, l) => `<path d="M${x - l / 2},${y + 0.5} Q${x},${y - 1.5} ${x + l / 2},${y + 0.5} Q${x},${y} ${x - l / 2},${y + 0.5}Z" fill="${SNOW}" ${S1}/>`;
+        const wv = (y) => { const t = Math.min(1, Math.max(0, (y + 8) / -52)); return 0.6 + 6 * Math.pow(Math.sin(Math.PI * (0.07 + t * 0.93)), 0.7); };
+        let L = [], R = [];   // the brush's ragged edge: little upswept twig tips all the way up both sides
+        for (let y = -8.4, k = 0; y > -57.5; y -= 2.4, k++) { const w = wv(y), w2 = wv(y - 1.2); const jl = 0.5 + ((k * 7) % 5) * 0.4, jr = 0.5 + ((k * 3 + 2) % 5) * 0.4, il = ((k * 5) % 3) * 0.5, ir = ((k * 2 + 1) % 3) * 0.5;
+          L.push(`${(-w + 0.4 + il).toFixed(2)},${y.toFixed(2)} ${(-w2 - jl).toFixed(2)},${(y - 2 - jl * 0.5).toFixed(2)}`); R.push(`${(w2 + jr).toFixed(2)},${(y - 1.8 - jr * 0.5).toFixed(2)} ${(w - 0.4 - ir).toFixed(2)},${y.toFixed(2)}`); }
+        const brush = `M0,-7 L${L.join(" L")} L0.3,-60.4 L${R.reverse().join(" L")} Z`;
+        let D = []; for (let y = -10; y > -53; y -= 3) D.push(`${(wv(y) * 0.78).toFixed(2)},${y}`);
+        const shade = `M1.6,-9.4 L${D.join(" L")} L1.6,-53 Z`;
+        const strands = "M0,-8.6 L-1.2,-20 L-3.2,-34 L-3.4,-46 M-1.2,-20 L-0.6,-38 L-1.2,-52 M0,-8.6 L1,-22 L3,-36 L3,-47 M1,-22 L0.8,-40 L0.6,-55 M-3.2,-34 L-4.6,-40 M3,-36 L4.6,-42 M-1.6,-14 L-3.8,-22 M1.4,-15 L3.8,-24 M-0.8,-44 L-2.4,-50 M0.8,-46 L2.2,-52";
+        return `<g transform="skewX(-5)"><path d="M-2,0 L-1.5,-9 H1.5 L2,0Z" fill="${TRUNK}" ${S15}/>` +
+          `<path d="${brush}" fill="#bfa58e" ${S15}/><path d="${shade}" fill="#a68a74"/>` + twigs(strands, 0.9) +
+          fl(-6.4, -24, 2.8) + fl(6.6, -31.4, 2.6) + fl(-5.6, -41.6, 2.4) + fl(3.8, -50, 2.2) + `</g>` + mound(5.8);
+      }
       const pc = S === "autumn" ? ["#f2c14e", "#e2a030", "#fff0a0"] : c;
       if (!pc) return `<path d="M-1.6,0 V-40 M1.6,0 V-40" stroke="${INK}" stroke-width="3"/>` + `<rect x="-1.6" y="-40" width="3.2" height="40" fill="${TRUNK}"/>` + `<path d="M0,-12 l-4,-8 M0,-20 l4,-9 M0,-28 l-3,-8 M0,-34 l2,-8" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><path d="M0,-12 l-4,-8 M0,-20 l4,-9 M0,-28 l-3,-8 M0,-34 l2,-8" stroke="${TRUNK}" stroke-width="1" stroke-linecap="round"/><path d="M-4.4,-20.6 l1.6,1 M4.4,-29.6 l-1.6,1" stroke="${SNOW}" stroke-width="1.4" stroke-linecap="round"/>`;
       return `<rect x="-1.6" y="-9" width="3.2" height="9" fill="${TRUNK}" ${S15}/><path d="M0,-52 C8,-44 9,-20 5,-10 Q0,-6 -5,-10 C-9,-20 -8,-44 0,-52Z" fill="${pc[0]}" ${S15}/>` +
         `<path d="M2,-44 C6,-34 6,-20 3,-12 Q1,-11 0,-13 C2,-22 2,-34 2,-44Z" fill="${pc[1]}"/><path d="M-3,-40 C-4.6,-34 -4.6,-28 -3.8,-24" fill="none" stroke="${pc[2]}" stroke-width="1.8" stroke-linecap="round"/>`;
     }
-    if (kind === "shrub") {
-      const sc = win ? ["#62c07c", "#4fa86a", "#93dca0"] : c;
-      return leafy([[0, -9, 8], [-9, -6, 6.5], [9, -6, 6.5], [-4, -13, 5.5], [5, -13, 5]], sc, [[3, -5, 7, 3.4]], [[-4, -14, 2.6, 1.4, -20], [-10, -8, 2.2, 1.2, -30]], [[0, -9]]) +
-        (win ? `<path d="M-14.5,-6 Q-15,-12 -9.5,-12.5 Q-8,-18 -2,-17.5 Q2,-21 6.5,-17 Q12,-16.5 14.5,-7 Q11,-9.5 7.5,-10 Q4,-13 0,-11.5 Q-4.5,-12.5 -7.5,-9.5 Q-11.5,-9 -14.5,-6Z" fill="${SNOW}" ${S15}/>` : S === "autumn" ? "" : [[-7, -7], [2, -12], [8, -5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="${S === "spring" ? "#ffd3de" : "#e8574a"}" ${S15}/>`).join(""));
+    if (kind === "shrub") {   // (2026-12-28 prop audit) a round bush of small pointed-leaf clusters in two greens, berries;
+      // in winter a deep evergreen with a scalloped cream snow cap and red holly berries
+      const sc = win ? ["#4fa86a", "#3f8f58", "#7cc98e"] : c;
+      const cs = [[0, -11, 7.4], [-8.4, -7.6, 6.4], [8.4, -7.6, 6.4], [-4.6, -14, 5.4], [5, -14, 5.2], [-12.2, -4.2, 4.2], [12.2, -4.2, 4.2], [0, -4.6, 6.4], [-6, -3.4, 4.4], [6, -3.4, 4.4]];
+      const inner = [[4.4, -5.4, 3.8], [-5.6, -6, 3.2], [9.6, -6.6, 2.6], [-10.6, -3.4, 2.4], [1, -9.2, 2.6]].map(([x, y, r]) => `<path d="${lobeD(x, y, r, 0.6)}" fill="${sc[1]}"/>`).join("");
+      const leaf = (x, y, a, l) => `<path transform="rotate(${a} ${x} ${y})" d="M${x - l / 2},${y} Q${x},${y - 1.3} ${x + l / 2},${y} Q${x},${y + 1.3} ${x - l / 2},${y}Z" fill="${sc[2]}"/>`;
+      const lights = leaf(-5.6, -15.6, -25, 3.4) + leaf(-1.2, -14.6, -10, 3) + leaf(-10.6, -9.6, -35, 3) + leaf(4, -16.4, -15, 2.8) + leaf(-13.4, -5.6, -45, 2.4);
+      const berries = (pts, col) => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.25" fill="${col}" ${S1}/>`).join("");
+      const ber = win || S === "summer" ? berries([[-6.4, -6.6], [-5, -5.4], [-7.4, -5.2], [6, -8.6], [7.4, -7.6], [5.4, -7.2], [0.8, -4.2], [2, -3.2]], "#e8574a") : S === "spring" ? berries([[-6.4, -6.6], [6, -8.6], [0.8, -4.2], [-10, -9.4]], "#ffd3de") : "";
+      const cap = win ? `<path d="M-15.6,-6.2 Q-15.8,-10.6 -11.4,-10.8 Q-10,-15.6 -5.4,-16 Q-3,-20.4 1,-19.4 Q5.4,-20.4 7.6,-16 Q11.6,-15.2 12.6,-11 Q16.2,-10.2 15.8,-6.2 Q14,-8.2 12,-7.6 Q10.4,-9.8 8.2,-9.4 Q6.4,-11.8 4,-11 Q1.6,-13 -1,-11.6 Q-3.4,-12.8 -5.6,-10.8 Q-8,-11.4 -9.4,-9 Q-11.8,-9.4 -12.8,-7.4 Q-14.4,-7.8 -15.6,-6.2Z" fill="${SNOW}" ${S15}/>` +
+        `<path d="M-13,-8.6 Q-11.6,-10.4 -9.6,-10.4 M-5.4,-12.2 Q-3.2,-14 -1,-13 M4,-12.6 Q6.6,-13.2 8.2,-11 M11.6,-9.2 Q13.4,-9.4 14.4,-8" fill="none" stroke="${SNOWS}" stroke-width="1.1" stroke-linecap="round"/>` : "";
+      return blob(cs, sc[0]) + inner + lights + ber + cap;
     }
     return "";
   }
@@ -226,7 +394,7 @@ window.TOWNRUN = (() => {
     const MY = myTown();
     const v = (p) => (p !== "castle" && typeof MY[p] === "string" ? T.version(p, MY[p]) : T.version(p)), tr = TW.win.HOUSE_TREES, hk = TW.win.TOWN_SEASON && TW.win.TOWN_SEASON.hooks, P = TW.win.HOUSE_PROPS;
     const treeSvg = (kind, look) => (hk && hk.tree ? hk.tree(kind, 0, 0, 1, look, { simple: true }) : "") || (tr ? tr.svg(kind, 0, 0, 1, look, { simple: true }) : "");
-    const prop = (name, size, variant) => (P && P.info && P.info(name) ? P.svg(name, { x: 0, y: 0, size, variant }) : "");
+    const prop = (name, size, variant, x = 0, y = 0, line) => (P && P.info && P.info(name) ? P.svg(name, { x, y, size, variant, line }) : "");
     const L = {
       twgate: { svg: gateSvg(), b: "castle", v: "castle" },
       twback: { svg: backGateSvg(), b: "castle", v: "castle" },
@@ -244,9 +412,9 @@ window.TOWNRUN = (() => {
       twmuseum: { svg: v("museum").draw({}), b: "museum", v: v("museum").id },
       twspeed: { svg: v("speedway").draw({ move: false }), b: "speedway", v: v("speedway").id, full: true },
       twlight: { svg: v("harbour").draw({}), b: "harbour", v: v("harbour").id, full: true },
-      twlamp: { svg: lampSvg(), b: "lamp", v: "lamp" },
+      twlamp: { svg: lampSvg(TW.state.season === "winter"), b: "lamp", v: "lamp" },
       twxsig: { svg: xsigSvg() },
-      twbench: { svg: benchSvg() },
+      twbench: { svg: benchSvg(prop, TW.state.season === "winter") },
       // the town's own trees (house/js/trees.js, the map's plain style), each season's look from the town's season code
       twoak0: { svg: treeOf("oak0", TW.state.season) }, twoak1: { svg: treeOf("oak1", TW.state.season) }, twapple: { svg: treeOf("apple", TW.state.season) },
       twbirch: { svg: treeOf("birch", TW.state.season) }, twpine: { svg: treeOf("pine", TW.state.season) }, twpine1: { svg: treeOf("pine1", TW.state.season) },
@@ -255,8 +423,8 @@ window.TOWNRUN = (() => {
     // the town's streets: plain neighbours of the town's own style (never one of the landmark looks, which stand only
     // as their own landmark, in the player's pick): 7 shapes x 3 colourways, twh0... (shape = k % 7)
     for (let k = 0; k < 21; k++) L["twh" + k] = { svg: plainHouse(k % 7, Math.floor(k / 7)), b: "cottage", v: "street-" + k };
-    L.twmail = { svg: mailSvg() }; L.twwell = { svg: wellSvg() };
-    for (let k = 0; k < 3; k++) { L["twstall" + k] = { svg: stallSvg(k) }; L["twblanket" + k] = { svg: blanketSvg(k) }; }
+    L.twmail = { svg: mailSvg(TW.state.season === "winter") }; L.twwell = { svg: wellSvg() };
+    for (let k = 0; k < 3; k++) { L["twstall" + k] = { svg: stallSvg(k, prop) }; L["twblanket" + k] = { svg: blanketSvg(k, prop, TW.state.season === "winter") }; }
     // the season's own little things by the road (the town's props: house/js/props.js), as on the town map
     const S = TW.state.season;
     const flowers = S === "spring" ? [["tulips", 22, 0], ["tulips", 19, 1], ["tulips", 20, 2]]
@@ -323,7 +491,7 @@ window.TOWNRUN = (() => {
     try {
       // the windmill's sails turn live: lift them out before dressing (and keep where their hub is)
       const mill = svg.querySelector('[data-k="twmill"] [data-b]');
-      if (mill) { const sl = [...mill.querySelectorAll("g[transform]")].find((g) => /rotate\(/.test(g.getAttribute("transform")) && g.querySelectorAll("rect").length >= 4); if (sl) { TW.sailsSvg = sl.outerHTML; TW.sailsAt = (sl.getAttribute("transform").match(/translate\(([-\d.]+)[ ,]+([-\d.]+)\)/) || [0, 0, -54]).slice(1).map(Number); sl.remove(); } }
+      if (mill) { const sl = [...mill.querySelectorAll("g[transform]")].find((g) => /rotate\(/.test(g.getAttribute("transform")) && g.querySelectorAll("rect").length >= 4); if (sl) { const rc = sl.querySelector("rect"), hc = sl.querySelector("circle"); sl.innerHTML = sailsSvg(rc ? rc.getAttribute("fill") : CREAM, hc ? hc.getAttribute("fill") : YEL); TW.sailsSvg = sl.outerHTML; TW.sailsAt = (sl.getAttribute("transform").match(/translate\(([-\d.]+)[ ,]+([-\d.]+)\)/) || [0, 0, -54]).slice(1).map(Number); sl.remove(); } }
       // the clock tower's hands run live: hide the drawn hands (the face stays)
       const clk = svg.querySelector('[data-k="twclock"] [data-b]');
       if (clk && clk.getAttribute("data-v") === "clock-tower") { const face = [...clk.querySelectorAll("circle")].find((c) => +c.getAttribute("r") > 8); if (face) TW.faceAt = [+face.getAttribute("cx"), +face.getAttribute("cy"), +face.getAttribute("r")];
@@ -485,13 +653,24 @@ window.TOWNRUN = (() => {
       const n = bands.length, step = horizon * 0.1;
       bands.forEach((col, i) => {
         const y0 = horizon - (n - i) * step - horizon * 0.04;
-        c.beginPath(); c.moveTo(0, y0); for (let x = 0; x <= W + 40; x += 40) { c.quadraticCurveTo(x + 10, y0 - step * 0.12, x + 20, y0); c.quadraticCurveTo(x + 30, y0 + step * 0.12, x + 40, y0); }
-        c.lineTo(W + 40, horizon + 40); c.lineTo(0, horizon + 40); c.closePath(); c.fillStyle = col; c.fill();
+        c.beginPath(); c.moveTo(-20, y0); for (let x = -20; x <= W + 40; x += 40) { c.quadraticCurveTo(x + 10, y0 - step * 0.12, x + 20, y0); c.quadraticCurveTo(x + 30, y0 + step * 0.12, x + 40, y0); }
+        c.lineTo(W + 40, horizon + 40); c.lineTo(-20, horizon + 40); c.closePath(); c.fillStyle = col; c.fill();
       });
     }, DPR);
     // the hills: three rows (far soft, near bold), the town's round trees (bare pines' snowy tips in winter) on the middle row
-    const layer = (topF, fill, line, extra) => A.bake(w, h, (c) => {
+    // (2026-12-28 prop audit) each row has a lighter band along its ridge and a few flat hollows in a darker tone (pale
+    // blue snow shadows in winter); the patches use their own seed, so the trees' places stay as they were
+    const layer = (topF, fill, line, extra, k = 0) => A.bake(w, h, (c) => {
       c.beginPath(); c.moveTo(0, h + 2); for (let x = 0; x <= w; x += 4) c.lineTo(x, topF(x)); c.lineTo(w, h + 2); c.closePath(); c.fillStyle = fill; c.fill();
+      const lite = mixHex(fill, "#fffaf3", P.night ? 0.1 : 0.32), dark = mixHex(fill, P.winter ? "#8fa3bd" : "#4f7a45", P.night ? 0.1 : 0.17);
+      const bw = (x) => h * 0.028 * (0.65 + 0.35 * Math.sin(x / w * TAU * 9 + k * 2.1));
+      c.beginPath(); c.moveTo(0, topF(0)); for (let x = 0; x <= w; x += 4) c.lineTo(x, topF(x)); for (let x = w; x >= 0; x -= 4) c.lineTo(x, topF(x) + bw(x)); c.closePath(); c.fillStyle = lite; c.fill();
+      let ps = 31 + k * 977; const pr = () => ((ps = (ps * 9301 + 49297) % 233280) / 233280);
+      c.fillStyle = dark;
+      for (let x = 40 + pr() * 90; x < w - 40; x += 120 + pr() * 170) {
+        const y = topF(x) + h * (0.06 + pr() * 0.07), L = h * (0.07 + pr() * 0.06), T = Math.max(1.5, L * 0.2);
+        c.beginPath(); c.moveTo(x - L, y); c.quadraticCurveTo(x, y - T * 1.8, x + L, y); c.quadraticCurveTo(x, y + T * 0.5, x - L, y); c.fill();
+      }
       if (extra) extra(c);
       c.beginPath(); for (let x = -4; x <= w + 4; x += 4) c.lineTo(x, topF(x)); c.strokeStyle = line; c.lineWidth = 2; c.stroke();
     }, DPR);
@@ -500,24 +679,36 @@ window.TOWNRUN = (() => {
     const midTop = (x) => h * 0.68 - h * 0.12 * (Math.sin(x / w * TAU * 3 + 1.9) * 0.5 + 0.5) - h * 0.05 * (Math.sin(x / w * TAU * 7) * 0.5 + 0.5);
     const nearTop = (x) => h * 0.84 - h * 0.07 * (Math.sin(x / w * TAU * 4 + 0.3) * 0.5 + 0.5);
     let sd = 17; const r = () => ((sd = (sd * 9301 + 49297) % 233280) / 233280);
-    const far = layer(farTop, P.hillF, "rgba(122,78,50,.28)");
+    const far = layer(farTop, P.hillF, "rgba(122,78,50,.28)", null, 0);
     const mid = layer(midTop, P.hillM, "rgba(122,78,50,.5)", (c) => {
       c.lineJoin = "round"; c.lineWidth = 1.4; c.strokeStyle = P.ink;
       for (let x = 20; x < w - 20; x += 34 + r() * 70) {
         const y = midTop(x) + 4, s = h * (0.035 + r() * 0.02);
-        if (P.winter || r() < 0.3) {   // a little pine (snow on its tip in winter)
-          c.beginPath(); c.moveTo(x, y - s * 2.6); c.lineTo(x + s * 0.9, y); c.lineTo(x - s * 0.9, y); c.closePath(); c.fillStyle = P.winter ? C("#4fa86a") : P.leafD; c.fill(); c.stroke();
-          if (P.winter) { c.beginPath(); c.moveTo(x, y - s * 2.6); c.lineTo(x + s * 0.36, y - s * 1.6); c.quadraticCurveTo(x, y - s * 1.8, x - s * 0.36, y - s * 1.6); c.closePath(); c.fillStyle = P.cream; c.fill(); c.stroke(); }
-        } else { c.beginPath(); c.arc(x, y - s * 1.2, s, 0, TAU); c.fillStyle = r() < 0.5 ? P.leaf : P.leafD; c.fill(); c.stroke(); }
+        c.beginPath(); c.rect(x - s * 0.2, y - s * 0.7, s * 0.4, s * 0.7 + 2); c.fillStyle = P.woodD; c.fill(); c.stroke();   // its trunk
+        if (P.winter || r() < 0.3) {   // a little two-tier pine (snow on its tips in winter)
+          const pg = P.winter ? C("#4fa86a") : P.leafD;
+          const tier = (yb, hw, ht) => { c.beginPath(); c.moveTo(x, yb - ht); c.lineTo(x + hw, yb); c.quadraticCurveTo(x, yb + hw * 0.3, x - hw, yb); c.closePath(); c.fillStyle = pg; c.fill(); c.stroke(); };
+          const tip = (yt, hw, ht) => { c.beginPath(); c.moveTo(x, yt); c.lineTo(x + hw * 0.42, yt + ht * 0.42); c.quadraticCurveTo(x, yt + ht * 0.3, x - hw * 0.42, yt + ht * 0.42); c.closePath(); c.fillStyle = P.cream; c.fill(); c.stroke(); };
+          tier(y - s * 0.5, s * 1.0, s * 1.3); tier(y - s * 1.3, s * 0.72, s * 1.3);
+          if (P.winter) { tip(y - s * 2.6, s * 0.72, s * 1.3); }
+        } else {   // a little round tree: a lobed clump of pointed leaves on its trunk
+          const cx = x, cy = y - s * 1.45, rr = s * 1.05, n = 7, st = TAU / n, pt = (a, q) => [cx + Math.cos(a) * rr * q, cy + Math.sin(a) * rr * q];
+          c.beginPath(); let p0 = pt(-1.2, 0.84); c.moveTo(p0[0], p0[1]);
+          for (let q = 0; q < n; q++) { const a0 = -1.2 + q * st, m = pt(a0 + st / 2, 1.05), c1 = pt(a0 + st * 0.22, 0.99), c2 = pt(a0 + st * 0.78, 0.99), e = pt(a0 + st, 0.84); c.quadraticCurveTo(c1[0], c1[1], m[0], m[1]); c.quadraticCurveTo(c2[0], c2[1], e[0], e[1]); }
+          c.closePath(); c.fillStyle = r() < 0.5 ? P.leaf : P.leafD; c.fill(); c.stroke();
+        }
       }
-    });
-    const near = layer(nearTop, P.hillN, P.ink);
+    }, 1);
+    const near = layer(nearTop, P.hillN, P.ink, null, 2);
     const span = (f, k) => { let v = k > 0 ? -1e9 : 1e9; for (let x = 0; x <= w; x += 3) v = k > 0 ? Math.max(v, f(x)) : Math.min(v, f(x)); return v; };
     const crop = (c, y0, y1) => { y0 = Math.max(0, Math.floor(y0 - 12)); y1 = Math.min(h, Math.ceil(y1 + 3)); const out = A.mk(c.width, (y1 - y0) * DPR); out.getContext("2d").drawImage(c, 0, -y0 * DPR); return { img: out, y: y0, h: y1 - y0 }; };
     const layers = [crop(far, span(farTop, -1), span(midTop, 1)), crop(mid, span(midTop, -1) - h * 0.15, span(nearTop, 1)), crop(near, span(nearTop, -1), h)];
     // the clouds: the town's cloud, tinted for the time of day (the rain's grey bank instead, on a rainy day or night)
     const cfill = P.sky.cloud ? P.sky.cloud[0] : P.cream, cline = P.sky.cloud ? P.sky.cloud[1] : P.ink;
-    const clouds = [0, 1, 2, 3].map((k) => { const cw = W * [0.1, 0.13, 0.16, 0.21][k] * (P.sky.cloud ? 1.5 : 1); return { w: cw, img: A.bake(cw, cw * 0.42, (c) => { c.translate(cw / 2, cw * 0.25); c.scale(cw / 60, cw / 60); cloudPath(c, k % 2); c.fillStyle = cfill; c.fill(); c.strokeStyle = cline; c.lineWidth = 1.5 * 60 / cw * 2; c.stroke(); }, DPR) }; });
+    const clouds = [0, 1, 2, 3].map((k) => { const cw = W * [0.1, 0.13, 0.16, 0.21][k] * (P.sky.cloud ? 1.5 : 1); return { w: cw, img: A.bake(cw, cw * 0.42, (c) => { c.translate(cw / 2, cw * 0.25); c.scale(cw / 60, cw / 60); cloudPath(c, k % 2); c.fillStyle = cfill; c.fill();
+      // (2026-12-28 prop audit) a soft lower tone along its flat base, and the house's line weight (it was twice as heavy)
+      c.save(); c.clip(); c.fillStyle = mixHex(cfill, "#9aa6c0", 0.2); c.beginPath(); c.moveTo(-30, 2.6); c.quadraticCurveTo(-10, 0.8, 0, 2); c.quadraticCurveTo(12, 0.6, 30, 2.4); c.lineTo(30, 8); c.lineTo(-30, 8); c.closePath(); c.fill(); c.restore();
+      cloudPath(c, k % 2); c.strokeStyle = cline; c.lineWidth = Math.max(1.4, cw * 0.011) * 60 / cw; c.lineJoin = "round"; c.stroke(); }, DPR) }; });
     // the moon (the town's crescent), its flat halo; the stars (the town's four-point sparkles)
     const moon = P.sky.moon ? A.bake(80, 80, (c) => { c.translate(40, 40); c.scale(2, 2); c.beginPath(); c.arc(0, 0, 17, 0, TAU); c.fillStyle = "rgba(255,243,214,.16)"; c.fill();
       c.beginPath(); c.moveTo(4, -12); c.arc(0, 0, 12, -1.249, 0.5404, true); c.arc(5.2, -3.6, 9.5, 0.97, -1.95, false); c.closePath(); c.fillStyle = "#fff0c4"; c.fill(); c.strokeStyle = "#c9b98a"; c.lineWidth = 1.4; c.stroke(); }, DPR) : null;
