@@ -800,6 +800,105 @@ window.JJ_MUSIC = (() => {
   }
   const SK_VOICES = { skSkank, skOrgan, skStab };
 
+  // ---------- the Funk & Disco and Lo-Fi crates' own voices (js/songs/funk-disco.js, lofi.js; kinds start "fk", "lf") ----------
+  // New names only, played by those songs alone, so nothing else changes. No dice: only the noise is read at random.
+  //   fkGtr     the chicken-scratch guitar: notes, d; mute (a dead scratch); wah (0 to 1: where the wah's band sits)
+  //   fkHorn    the horn section's hit: notes, d; fall (the pitch drops off the end)
+  //   fkSlap    the slap on Lion's note: the thumb, pop (a popped string) or dead (a muted dead note, no pitch)
+  //   fkKick, fkSnare, fkHat (open)   a tight funk kit
+  //   lfRhodes  an electric piano: notes (or m), d; roll (s between notes), lp, trem; a slow tape wobble
+  //   lfVibe    a soft vibraphone: m, d
+  //   lfKick, lfSnare (rim), lfHat    a dusty, rounded kit
+  //   lfCrackle a few faint vinyl pops across d beats (no hiss)
+  function fkGtr(c, bus, t, e, V) {
+    const notes = e.notes || [], mute = !!e.mute, dur = mute ? 0.03 : Math.max(0.06, Math.min(0.4, (e.d || 0.25) * beatLen)), pan = e.pan == null ? 0.36 : e.pan;
+    const g = voiceOut(c, bus, pan, 0.16), hp = c.createBiquadFilter(), f = c.createBiquadFilter();
+    hp.type = "highpass"; hp.frequency.value = 320; hp.connect(f); f.connect(g);
+    if (e.wah != null) { const lo = 420 + 1500 * e.wah; f.type = "bandpass"; f.Q.value = 3; f.frequency.setValueAtTime(lo, t); f.frequency.exponentialRampToValueAtTime(lo * 1.5, t + dur); }
+    else { f.type = "lowpass"; f.Q.value = 0.9; f.frequency.value = mute ? 1800 : 3400; }
+    const v = ((mute ? 0.022 : 0.032) * (e.wah != null ? 2 : 1) * V) / Math.sqrt(Math.max(1, notes.length));
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.002); g.gain.setTargetAtTime(0.0001, t + (mute ? 0.008 : dur * 0.4), mute ? 0.008 : dur * 0.35);
+    notes.forEach((m, j) => { const o = c.createOscillator(); o.type = "sawtooth"; o.frequency.value = mtof(m); o.connect(hp); o.start(t + j * 0.004); o.stop(t + dur + 0.15); });
+    if (mute) noiseHit(c, bus, t, { f: 2200, q: 1.2, vol: 0.025 * V, dur: 0.02, attack: 0.001, pan, wet: 0.05 });
+  }
+  function fkHorn(c, bus, t, e, V) {
+    const notes = e.notes || [], dur = Math.max(0.08, (e.d || 0.5) * beatLen), end = t + dur, out = e.fall ? 0.22 : 0.06;
+    const g = voiceOut(c, bus, e.pan == null ? -0.12 : e.pan, 0.35), lp = c.createBiquadFilter();
+    lp.type = "lowpass"; lp.Q.value = 1.1; lp.frequency.setValueAtTime(700, t); lp.frequency.exponentialRampToValueAtTime(3600, t + 0.035); lp.frequency.setTargetAtTime(2200, t + 0.06, 0.12); lp.connect(g);
+    const v = (0.03 * V) / Math.sqrt(Math.max(1, notes.length));
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.012); g.gain.setTargetAtTime(v * 0.75, t + 0.03, 0.08);
+    g.gain.setValueAtTime(v * 0.75, end); g.gain.linearRampToValueAtTime(0.0001, end + out);
+    notes.forEach((m) => [0.995, 1.005].forEach((k) => {
+      const o = c.createOscillator(), f = mtof(m) * k; o.type = "sawtooth";
+      o.frequency.setValueAtTime(f * 0.985, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.03);
+      if (e.fall) { o.frequency.setValueAtTime(f, end); o.frequency.exponentialRampToValueAtTime(f * 0.8, end + out); }
+      o.connect(lp); o.start(t); o.stop(end + out + 0.05);
+    }));
+  }
+  function fkSlap(c, bus, t, e, V) {
+    if (e.dead) { noiseHit(c, bus, t, { f: 900, q: 1.1, vol: 0.05 * V, dur: 0.025, attack: 0.001, pan: 0, wet: 0.04 }); tone(c, bus, t, { f: 110, vol: 0.04 * V, dur: 0.03, pan: 0, wet: 0 }); return; }
+    if (e.pop) { noiseHit(c, bus, t, { type: "highpass", f: 2600, q: 0.8, vol: 0.05 * V, dur: 0.018, attack: 0.0008, pan: 0, wet: 0.06 }); tone(c, bus, t, { f: 1300, vol: 0.015 * V, dur: 0.02, type: "triangle", pan: 0, wet: 0 }); return; }
+    noiseHit(c, bus, t, { f: 1500, q: 0.9, vol: 0.06 * V, dur: 0.02, attack: 0.0008, pan: 0, wet: 0.04 }); tone(c, bus, t, { f: 95, from: 140, bend: 0.02, vol: 0.06 * V, dur: 0.05, pan: 0, wet: 0 });
+  }
+  function fkKick(c, bus, t, e, V) {
+    tone(c, bus, t, { f: 52, from: 140, bend: 0.03, vol: 0.32 * V, dur: 0.15, pan: 0, wet: 0.03 });
+    noiseHit(c, bus, t, { f: 3000, q: 1, vol: 0.03 * V, dur: 0.01, attack: 0.001, pan: 0, wet: 0 });
+  }
+  function fkSnare(c, bus, t, e, V) {
+    noiseHit(c, bus, t, { f: 2400, q: 0.7, vol: 0.16 * V, dur: 0.12, attack: 0.001, wet: 0.22 });
+    noiseHit(c, bus, t, { type: "highpass", f: 6000, q: 0.5, vol: 0.045 * V, dur: 0.06, attack: 0.001, wet: 0.15 });
+    tone(c, bus, t, { f: 230, from: 330, bend: 0.015, vol: 0.06 * V, dur: 0.06, pan: pans.drums });
+  }
+  function fkHat(c, bus, t, e, V) {
+    if (e.open) noiseHit(c, bus, t, { type: "highpass", f: 7500, q: 0.6, vol: 0.032 * V, dur: 0.16, attack: 0.002, wet: 0.12, pan: 0.28 });
+    else noiseHit(c, bus, t, { type: "highpass", f: 8500, q: 0.6, vol: 0.042 * V, dur: 0.022, attack: 0.001, wet: 0.05, pan: 0.28 });
+  }
+  function lfRhodes(c, bus, t, e, V) {
+    const notes = e.notes || [e.m], dur = Math.max(0.15, (e.d || 1) * beatLen), end = t + dur, rel = 0.35;
+    const g = voiceOut(c, bus, e.pan == null ? -0.22 : e.pan, 0.4), lp = c.createBiquadFilter();
+    lp.type = "lowpass"; lp.frequency.value = e.lp || 2400; lp.Q.value = 0.5; lp.connect(g);
+    let into = lp;
+    if (e.trem) { const tg = c.createGain(), tl = c.createOscillator(), td = c.createGain(); tl.frequency.value = 4.2; tg.gain.value = 0.82; td.gain.value = 0.18; tl.connect(td).connect(tg.gain); tg.connect(lp); into = tg; tl.start(t); tl.stop(end + rel + 0.2); }
+    const wow = c.createOscillator(), wg = c.createGain(); wow.frequency.value = 0.55; wg.gain.value = 7; wow.connect(wg); wow.start(t); wow.stop(end + rel + 0.2);   // the tape's slow wobble, in cents
+    const v = (0.075 * V) / Math.sqrt(Math.max(1, notes.length));
+    notes.forEach((m, j) => {
+      const f = mtof(m), s0 = t + j * (e.roll || 0), car = c.createOscillator(), mod = c.createOscillator(), mg = c.createGain(), ng = c.createGain(), tine = c.createOscillator(), tg2 = c.createGain();
+      car.frequency.value = f; mod.frequency.value = f; mg.gain.setValueAtTime(f * 1.4, s0); mg.gain.setTargetAtTime(f * 0.15, s0, 0.25);
+      mod.connect(mg).connect(car.frequency); wg.connect(car.detune); car.connect(ng).connect(into);
+      ng.gain.setValueAtTime(0.0001, s0); ng.gain.linearRampToValueAtTime(v, s0 + 0.004); ng.gain.setTargetAtTime(v * 0.45, s0 + 0.005, 0.6); ng.gain.setTargetAtTime(0.0001, Math.max(s0 + 0.01, end), rel / 3);
+      tine.frequency.value = f * 4; tg2.gain.setValueAtTime(0.0001, s0); tg2.gain.linearRampToValueAtTime(v * 0.16, s0 + 0.002); tg2.gain.setTargetAtTime(0.0001, s0 + 0.003, 0.05); tine.connect(tg2).connect(into);
+      [car, mod, tine].forEach((o) => { o.start(s0); o.stop(Math.max(s0, end) + rel + 0.1); });
+    });
+  }
+  function lfVibe(c, bus, t, e, V) {
+    const f = mtof(e.m), dur = Math.max(0.2, (e.d || 1) * beatLen), end = t + dur, g = voiceOut(c, bus, e.pan == null ? 0.26 : e.pan, 0.45);
+    const tg = c.createGain(), tl = c.createOscillator(), td = c.createGain(); tl.frequency.value = 5.5; tg.gain.value = 0.78; td.gain.value = 0.22; tl.connect(td).connect(tg.gain); tg.connect(g);
+    const v = 0.055 * V;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.003); g.gain.setTargetAtTime(v * 0.3, t + 0.004, 0.7); g.gain.setTargetAtTime(0.0001, end, 0.12);
+    [[1, 1, 0], [4, 0.22, 0.06], [10, 0.05, 0.015]].forEach(([k, a, dk]) => {
+      const o = c.createOscillator(), og = c.createGain(); o.frequency.value = f * k; og.gain.value = a;
+      if (dk) { og.gain.setValueAtTime(a, t); og.gain.setTargetAtTime(0.0001, t + 0.002, dk); }
+      o.connect(og).connect(tg); o.start(t); o.stop(end + 0.5);
+    });
+    tl.start(t); tl.stop(end + 0.5);
+  }
+  function lfKick(c, bus, t, e, V) {
+    tone(c, bus, t, { f: 48, from: 100, bend: 0.05, vol: 0.3 * V, dur: 0.22, pan: 0, wet: 0.04 });
+    noiseHit(c, bus, t, { type: "lowpass", f: 500, q: 0.7, vol: 0.05 * V, dur: 0.02, attack: 0.001, pan: 0, wet: 0 });
+  }
+  function lfSnare(c, bus, t, e, V) {
+    if (e.rim) { tone(c, bus, t, { f: 1500, vol: 0.035 * V, dur: 0.03, type: "triangle", pan: pans.drums, wet: 0.2 }); noiseHit(c, bus, t, { f: 1900, q: 2, vol: 0.05 * V, dur: 0.025 }); return; }
+    noiseHit(c, bus, t, { f: 1400, q: 0.55, vol: 0.11 * V, dur: 0.18, attack: 0.003, wet: 0.3 });
+    tone(c, bus, t, { f: 175, from: 220, bend: 0.02, vol: 0.045 * V, dur: 0.07, pan: pans.drums });
+  }
+  function lfHat(c, bus, t, e, V) { noiseHit(c, bus, t, { f: 5200, q: 1.1, vol: 0.03 * V, dur: 0.035, attack: 0.002, wet: 0.08, pan: 0.24 }); }
+  function lfCrackle(c, bus, t, e, V) {
+    const secs = (e.d || 4) * beatLen, n = Math.max(1, Math.round(secs * 1.6));
+    for (let j = 0; j < n; j++) noiseHit(c, bus, t + Math.random() * secs, { type: "highpass", f: 2500 + Math.random() * 2500, q: 0.7, vol: (0.008 + Math.random() * 0.012) * V, dur: 0.004, attack: 0.0005, pan: Math.random() * 1.2 - 0.6, wet: 0 });
+  }
+  const FL_VOICES = { fkGtr, fkHorn, fkSlap, fkKick, fkSnare, fkHat, lfRhodes, lfVibe, lfKick, lfSnare, lfHat, lfCrackle };
+  // ---------- (end of the Funk & Disco and Lo-Fi voices) ----------
+
   // the groove: as it rises the band plays out (the piano, the horns and the drums come up), and the groove layers join
   let level = 0;
   const LIFT = { piano: [0.4, 0.68, 0.88, 1, 1.06], lead: [0.55, 0.78, 0.92, 1, 1.06], drums: [0.5, 0.75, 0.92, 1, 1.08] };
@@ -869,6 +968,8 @@ window.JJ_MUSIC = (() => {
     if (HV_VOICES[k]) return HV_VOICES[k](c, bus, t, e, V);
     // pop and idol pop's own voices
     if (IP_VOICES[k]) return IP_VOICES[k](c, bus, t, e, V);
+    // the Funk & Disco and Lo-Fi crates' own voices
+    if (FL_VOICES[k]) return FL_VOICES[k](c, bus, t, e, V);
     // the Ska crate's own voices
     if (SK_VOICES[k]) return SK_VOICES[k](c, bus, t, e, V);
   }
