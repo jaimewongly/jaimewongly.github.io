@@ -731,21 +731,30 @@ window.SEA = (() => {
       circ(g, px, py, pr); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
     }, 1);
   }
-  function clamLid() {
+  function clamLid() {   // (second pass) the top half of a scallop shell: a straight hinge bar with two ears, a round
+    // fan of ribs in two blues with dark grooves radiating from the hinge, growth arcs across them, a pearly inner lip
     return bake(CL.w, 520, (g) => {
+      g.lineJoin = "round";
+      const HX = 500, HY = 46;
       const rim = (dy) => { for (let k = 0; k < 6; k++) g.quadraticCurveTo((CLX[k] + CLX[k + 1]) / 2, 548 + dy, CLX[k + 1], 478 + dy); };
-      const lid = () => { g.beginPath(); g.moveTo(30, 478); rim(0); g.quadraticCurveTo(900, 250, 690, 80); g.quadraticCurveTo(500, 44, 310, 80); g.quadraticCurveTo(100, 250, 30, 478); g.closePath(); };
+      // the ears either side of the hinge
+      for (const d of [-1, 1]) { g.beginPath(); g.moveTo(HX, 34); g.lineTo(HX + d * 200, 34); g.quadraticCurveTo(HX + d * 210, 100, HX + d * 150, 140); g.lineTo(HX, 140); g.closePath(); fs(g, "#5cbcd4", 8);
+        for (const q of [0.35, 0.7]) { g.beginPath(); g.moveTo(HX + d * 20, 46); g.lineTo(HX + d * 190 * q + d * 10, 112); g.strokeStyle = "#3f9cb8"; g.lineWidth = 7; g.stroke(); } }
+      const lid = () => { g.beginPath(); g.moveTo(30, 478); rim(0); g.bezierCurveTo(1010, 300, 780, 160, 566, 64); g.quadraticCurveTo(HX, 44, 434, 64); g.bezierCurveTo(220, 160, -10, 300, 30, 478); g.closePath(); };
       lid(); g.fillStyle = "#8fdcec"; g.fill();
       g.save(); lid(); g.clip();
-      for (let k = 1; k < 6; k += 2) { g.beginPath(); g.moveTo(500, 40); g.lineTo(CLX[k] - 4, 480); g.quadraticCurveTo((CLX[k] + CLX[k + 1]) / 2, 560, CLX[k + 1] + 4, 480); g.closePath(); g.fillStyle = "#5cbcd4"; g.fill(); }
-      for (const [y, a] of [[190, 0.75], [300, 0.9], [400, 1]]) {   // growth ridges: little flutes across every rib
-        for (let k = 0; k < 6; k++) { const xm = lerp(500, (CLX[k] + CLX[k + 1]) / 2, a), hw = (CLX[1] - CLX[0]) * a * 0.42; g.beginPath(); g.moveTo(xm - hw, y + 10); g.quadraticCurveTo(xm, y + 40, xm + hw, y + 10); g.strokeStyle = k % 2 ? "#3f9cb8" : "#5cbcd4"; g.lineWidth = 7; g.stroke(); }
-      }
-      g.beginPath(); g.moveTo(30, 478); rim(0); for (let k = 5; k >= 0; k--) g.quadraticCurveTo((CLX[k] + CLX[k + 1]) / 2, 532, CLX[k], 470); g.closePath(); g.fillStyle = PINK; g.fill();
-      g.restore(); lid(); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
-      rr(g, 440, 26, 120, 46, 20); fs(g, "#5cbcd4", 7);   // the hinge
-      seaStar(g, 690, 250, 44, 0.3, ORANGE, ORANGED, 6);
-      for (const [x, y] of [[300, 210], [328, 236], [272, 240]]) { circ(g, x, y, 12); fs(g, CREAM, 4); circ(g, x, y, 4.5); g.fillStyle = "#9fb8c0"; g.fill(); }
+      for (let k = 1; k < 6; k += 2) { g.beginPath(); g.moveTo(HX, HY); g.lineTo(CLX[k] - 4, 480); g.quadraticCurveTo((CLX[k] + CLX[k + 1]) / 2, 560, CLX[k + 1] + 4, 480); g.closePath(); g.fillStyle = "#5cbcd4"; g.fill(); }
+      for (let k = 0; k < 6; k++) { const xm = (CLX[k] + CLX[k + 1]) / 2; g.beginPath(); g.moveTo(HX, HY); g.lineTo(lerp(HX, xm, 1.02), 500); g.strokeStyle = k % 2 ? "#b4ecf4" : "#8fdcec"; g.lineWidth = 10; g.stroke(); }   // each rib's raised crest
+      for (let k = 1; k < 6; k++) { g.beginPath(); g.moveTo(HX, HY); g.lineTo(CLX[k], 482); g.strokeStyle = "#3f9cb8"; g.lineWidth = 9; g.stroke(); }   // the grooves
+      for (const r of [150, 270, 370]) { g.beginPath(); g.ellipse(HX, HY, r * 1.3, r, 0, 0.08 * Math.PI, 0.92 * Math.PI); g.strokeStyle = "rgba(47,120,150,.45)"; g.lineWidth = 6; g.stroke(); }   // growth arcs
+      // the pearly inner lip along the rim
+      g.beginPath(); g.moveTo(30, 478); rim(0); for (let k = 5; k >= 0; k--) g.quadraticCurveTo((CLX[k] + CLX[k + 1]) / 2, 512, CLX[k], 446); g.closePath(); g.fillStyle = "#fde6ee"; g.fill();
+      g.beginPath(); g.moveTo(30, 448); for (let k = 0; k < 6; k++) g.quadraticCurveTo((CLX[k] + CLX[k + 1]) / 2, 512, CLX[k + 1], 448); g.strokeStyle = "#e6c4ef"; g.lineWidth = 7; g.stroke();
+      g.restore(); lid(); g.strokeStyle = O; g.lineWidth = 10; g.stroke();
+      // the hinge: a straight bar across the top
+      rr(g, HX - 200, 20, 400, 30, 14); fs(g, "#3f9cb8", 8); rr(g, HX - 190, 26, 380, 8, 4); g.fillStyle = "#5cbcd4"; g.fill();
+      seaStar(g, 700, 260, 44, 0.3, ORANGE, ORANGED, 6);
+      for (const [x, y] of [[300, 230], [328, 256], [272, 260]]) { circ(g, x, y, 13); fs(g, CREAM, 5); circ(g, x, y, 5); g.fillStyle = "#9fb8c0"; g.fill(); }
     }, 1);
   }
   function chest() {   // a little treasure chest, lid open, gold spilling out
@@ -805,18 +814,42 @@ window.SEA = (() => {
       for (const [x, y] of [[300, 1250], [900, 1230], [1600, 1240]]) scallop(g, x, y, 30, CORALL, "rgba(122,78,50,.4)", null, 4, 6);
     }, 1);
   }
-  function anchor() {
-    return bake(320, 440, (g) => { g.translate(0, 26);
-      shadow(g, 160, 432, 130, 8);
-      g.beginPath(); g.moveTo(160, 60); for (let k = 0; k < 6; k++) g.lineTo(160 + (k % 2 ? 14 : -14), 60 - k * 12);
-      g.strokeStyle = O; g.lineWidth = 9; g.stroke();
-      circ(g, 160, 76, 26); g.strokeStyle = O; g.lineWidth = 20; g.stroke(); g.strokeStyle = "#8fa0b0"; g.lineWidth = 10; g.stroke();
-      rr(g, 146, 96, 28, 290, 10); fs(g, "#8fa0b0", 7);
-      rr(g, 90, 140, 140, 26, 10); fs(g, "#8fa0b0", 6);
-      g.beginPath(); g.moveTo(40, 300); g.quadraticCurveTo(70, 420, 160, 420); g.quadraticCurveTo(250, 420, 280, 300); g.strokeStyle = O; g.lineWidth = 34; g.stroke(); g.strokeStyle = "#8fa0b0"; g.lineWidth = 22; g.stroke();
-      for (const x of [40, 280]) { g.beginPath(); g.moveTo(x, 270); g.lineTo(x - 20 * Math.sign(x - 160), 320); g.lineTo(x + 20 * Math.sign(x - 160) * -1 + 0, 330); g.closePath(); fs(g, "#8fa0b0", 6); }
-      for (const [x, y, c] of [[110, 400, PINK], [210, 410, YEL]]) { circ(g, x, y, 16); fs(g, c, 4); }
-      g.beginPath(); g.moveTo(150, 150); g.quadraticCurveTo(110, 240, 140, 330); g.strokeStyle = KELP; g.lineWidth = 6; g.stroke();
+  function anchor() {   // (second pass) a heavy iron anchor in two iron tones: a thick ring, a stock with ball ends,
+    // a broad shank, round arms with spade flukes, a rope wrapped round the shank and hanging off, barnacles, corals
+    return bake(320, 440, (g) => {
+      const IR = "#7a8696", IRD = "#5d6878", IRL = "#a3afbd", RP = "#d9b070", RPD = "#b58a4e";
+      g.lineJoin = "round"; g.lineCap = "round";
+      shadow(g, 160, 428, 136, 9);
+      const barn = (x, y, r) => { g.beginPath(); g.moveTo(x - r, y); g.lineTo(x - r * 0.45, y - r * 0.9); g.lineTo(x + r * 0.45, y - r * 0.9); g.lineTo(x + r, y); g.closePath(); fs(g, "#efe4cc", 4); ell(g, x, y - r * 0.9, r * 0.38, r * 0.16); g.fillStyle = "#8a7a6a"; g.fill(); };
+      // the ring
+      circ(g, 160, 66, 32); g.strokeStyle = O; g.lineWidth = 30; g.stroke(); g.strokeStyle = IR; g.lineWidth = 18; g.stroke();
+      g.beginPath(); g.arc(160, 66, 32, Math.PI * 0.15, Math.PI * 0.85); g.strokeStyle = IRD; g.lineWidth = 8; g.stroke();
+      // the arms: a round crown sweeping up to the flukes
+      const arm = () => { g.beginPath(); g.moveTo(52, 300); g.quadraticCurveTo(70, 408, 160, 408); g.quadraticCurveTo(250, 408, 268, 300); };
+      arm(); g.strokeStyle = O; g.lineWidth = 48; g.stroke(); arm(); g.strokeStyle = IR; g.lineWidth = 34; g.stroke();
+      g.save(); g.translate(0, 9); arm(); g.restore(); g.strokeStyle = IRD; g.lineWidth = 14; g.stroke();
+      for (const d of [-1, 1]) {   // the flukes: broad spades pointing up and out
+        const X = (x) => 160 + d * (x - 160);
+        g.beginPath(); g.moveTo(X(26), 318); g.lineTo(X(30), 236); g.lineTo(X(96), 300); g.quadraticCurveTo(X(60), 300, X(26), 318); g.closePath(); fs(g, IR, 8);
+        g.beginPath(); g.moveTo(X(36), 300); g.lineTo(X(36), 262); g.lineTo(X(70), 296); g.closePath(); g.fillStyle = IRL; g.fill();
+      }
+      // the shank: light on its left, darker on its right
+      rr(g, 136, 92, 48, 310, 16); g.fillStyle = IR; g.fill();
+      g.save(); rr(g, 136, 92, 48, 310, 16); g.clip(); g.fillStyle = IRL; g.fillRect(136, 92, 12, 310); g.fillStyle = IRD; g.fillRect(166, 92, 20, 310); g.restore();
+      rr(g, 136, 92, 48, 310, 16); fs(g, null, 8);
+      circ(g, 160, 404, 30); fs(g, IR, 8); circ(g, 152, 396, 10); g.fillStyle = IRL; g.fill();
+      // the stock across, ball ends
+      rr(g, 72, 134, 176, 34, 16); g.fillStyle = IR; g.fill(); g.save(); rr(g, 72, 134, 176, 34, 16); g.clip(); g.fillStyle = IRD; g.fillRect(72, 156, 176, 14); g.restore(); rr(g, 72, 134, 176, 34, 16); fs(g, null, 8);
+      for (const x of [66, 254]) { circ(g, x, 151, 20); fs(g, IR, 7); circ(g, x - 5, 145, 7); g.fillStyle = IRL; g.fill(); }
+      // the rope: from the ring, looping down the left, wrapped three times round the shank, its end hanging off right
+      const rope = (draw, w) => { draw(); g.strokeStyle = O; g.lineWidth = w + 9; g.stroke(); draw(); g.strokeStyle = RP; g.lineWidth = w; g.stroke(); draw(); g.setLineDash([9, 11]); g.strokeStyle = RPD; g.lineWidth = w * 0.4; g.stroke(); g.setLineDash([]); };
+      rope(() => { g.beginPath(); g.moveTo(140, 88); g.bezierCurveTo(90, 120, 84, 200, 138, 214); }, 14);
+      for (const y of [214, 250, 286]) rope(() => { g.beginPath(); g.moveTo(130, y + 10); g.quadraticCurveTo(160, y + 4, 190, y - 12); }, 15);
+      rope(() => { g.beginPath(); g.moveTo(190, 274); g.bezierCurveTo(232, 300, 214, 340, 222, 366); }, 14);
+      for (const dx of [-7, 0, 7]) { g.beginPath(); g.moveTo(222, 366); g.lineTo(222 + dx * 1.4, 382); g.strokeStyle = RPD; g.lineWidth = 5; g.stroke(); }
+      // barnacles on the crown and arms, little corals at its foot
+      for (const [x, y, r] of [[96, 392, 13], [118, 404, 9], [224, 398, 12], [246, 384, 8], [172, 420, 9], [236, 142, 9]]) barn(x, y, r);
+      for (const [x, y, c, cd] of [[44, 424, PINK, PINKD], [282, 426, YEL, GOLDD]]) { for (const [dx, dy, r] of [[0, 0, 14], [-12, -10, 10], [12, -12, 10]]) { circ(g, x + dx, y + dy, r); fs(g, c, 4); } circ(g, x, y - 6, 4); g.fillStyle = cd; g.fill(); }
     });
   }
   function octopus() {   // a friendly octopus: a round head, cheeks, curly arms (one arm waves, live)
@@ -1056,19 +1089,23 @@ window.SEA = (() => {
   // a stingray gliding low over the sand, seen from just above: a wide rounded diamond, freckles, eyes on top, a long
   // whip of a tail with a little curl. 0 sandy and freckled, 1 blue-spotted
   const RAYC = [["#d8c49a", "#efe0bc", "#b89c6e", "#a98a5a"], ["#7fa8d8", "#b4d0f0", "#5a86bf", "#3fd0ff"]];
-  function ray(v) {
+  function ray(v) {   // (second pass) a manta-style ray seen from above: wide pointed wings, two small head fins, a
+    // lighter rim along the wing edges, a darker ridge down its back, a long thin tail with a little fin
     const [c, l, d, sp] = RAYC[v];
     return bake(460, 280, (g) => {
-      g.beginPath(); g.moveTo(330, 150); g.quadraticCurveTo(400, 150, 452, 120); g.quadraticCurveTo(440, 140, 452, 160); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = d; g.lineWidth = 4; g.stroke();
-      const body = () => { g.beginPath(); g.moveTo(40, 150); g.quadraticCurveTo(70, 70, 170, 40); g.quadraticCurveTo(250, 18, 300, 70); g.quadraticCurveTo(360, 120, 344, 150); g.quadraticCurveTo(360, 184, 300, 230); g.quadraticCurveTo(250, 282, 170, 260); g.quadraticCurveTo(70, 230, 40, 150); g.closePath(); };
-      body(); fs(g, c, 7);
+      g.lineJoin = "round"; g.lineCap = "round";
+      const tail = () => { g.beginPath(); g.moveTo(330, 140); g.quadraticCurveTo(392, 140, 450, 124); };
+      tail(); g.strokeStyle = O; g.lineWidth = 14; g.stroke(); tail(); g.strokeStyle = d; g.lineWidth = 7; g.stroke();
+      g.beginPath(); g.moveTo(352, 138); g.quadraticCurveTo(366, 116, 384, 134); g.closePath(); fs(g, d, 5);
+      for (const s2 of [-1, 1]) { ell(g, 60, 140 + s2 * 17, 26, 10, s2 * 0.4); fs(g, d, 6); }   // the head fins
+      const body = () => { g.beginPath(); g.moveTo(66, 140); g.quadraticCurveTo(116, 54, 224, 14); g.quadraticCurveTo(244, 92, 344, 132); g.quadraticCurveTo(352, 140, 344, 148); g.quadraticCurveTo(244, 188, 224, 266); g.quadraticCurveTo(116, 226, 66, 140); g.closePath(); };
+      body(); g.fillStyle = c; g.fill();
       g.save(); body(); g.clip();
-      ell(g, 200, 150, 120, 70); g.fillStyle = l; g.fill();
-      for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(120 + k * 34, 70 + Math.abs(k - 2.5) * 10); g.quadraticCurveTo(110 + k * 34, 150, 120 + k * 34, 230 - Math.abs(k - 2.5) * 10); g.strokeStyle = "rgba(122,78,50,.14)"; g.lineWidth = 4; g.stroke(); }
-      seed = 71 + v; for (let k = 0; k < 22; k++) { const a = rnd() * TAU, r = rnd(); circ(g, 200 + Math.cos(a) * r * 140, 150 + Math.sin(a) * r * 90, 5 + rnd() * 6); g.fillStyle = sp; g.fill(); }
-      g.restore(); body(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
-      for (const y of [124, 176]) { ell(g, 126, y, 16, 12); fs(g, l, 4); ell(g, 122, y, 6, 8); g.fillStyle = O; g.fill(); circ(g, 120, y - 3, 2.2); g.fillStyle = "#fff"; g.fill(); }
-      ell(g, 96, 150, 10, 6); g.fillStyle = "#ffb0c0"; g.fill();
+      body(); g.strokeStyle = l; g.lineWidth = 30; g.stroke();   // the paler rim round the wings
+      ell(g, 196, 140, 112, 32); g.fillStyle = d; g.fill(); ell(g, 186, 134, 84, 16); g.fillStyle = c; g.fill();
+      seed = 71 + v; for (let k = 0; k < 22; k++) { const a = rnd() * TAU, r = rnd(); circ(g, 200 + Math.cos(a) * r * 110, 140 + Math.sin(a) * r * 90, 4 + rnd() * 5); g.fillStyle = sp; g.fill(); }
+      g.restore(); body(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      for (const y of [120, 160]) { ell(g, 104, y, 11, 9); fs(g, l, 4); circ(g, 103, y, 4.5); g.fillStyle = O; g.fill(); }
     }, 1);
   }
   // a coral tower: a tall knobbly column of reef rock grown all over with plate corals, brain corals, tube sponges and
@@ -1114,31 +1151,34 @@ window.SEA = (() => {
   function statue() {
     return bake(700, 1300, (g) => {
       shadow(g, 350, 1290, 300, 10);
-      const ST = "#c6dcd2", STD = "#98b8ac", STL = "#e2f0ea";
+      const ST = "#b9b3a8", STD = "#8c867c", STL = "#d8d2c6", PL = "#a8a296", PLD = "#7d776d";   // (second pass) solid warm stone, not pale
       // the plinth: three stepped blocks, a carved wave band, cracks and moss
-      for (const [y, w, hh] of [[1200, 600, 90], [1110, 500, 100], [1030, 420, 86]]) { rr(g, 350 - w / 2, y, w, hh, 10); fs(g, ST, 7); g.beginPath(); g.moveTo(350 - w / 2 + 14, y + 12); g.lineTo(350 + w / 2 - 14, y + 12); g.strokeStyle = STL; g.lineWidth = 5; g.stroke(); }
-      g.save(); rr(g, 100, 1110, 500, 100, 10); g.clip(); g.beginPath(); g.moveTo(100, 1170); for (let k = 0; k < 10; k++) { const x = 100 + k * 50; g.quadraticCurveTo(x + 12, 1130, x + 25, 1150); g.quadraticCurveTo(x + 38, 1172, x + 50, 1150); } g.strokeStyle = STD; g.lineWidth = 7; g.stroke(); g.restore();
-      g.beginPath(); g.moveTo(180, 1200); g.lineTo(200, 1232); g.lineTo(190, 1260); g.lineTo(214, 1290); g.strokeStyle = STD; g.lineWidth = 5; g.stroke();
-      for (const [x, y] of [[90, 1200], [130, 1206], [560, 1204], [610, 1200], [400, 1032], [440, 1030]]) { ell(g, x, y, 22, 9); g.fillStyle = KELP; g.fill(); }
+      for (const [y, w, hh] of [[1200, 600, 90], [1110, 500, 100], [1030, 420, 86]]) { rr(g, 350 - w / 2, y, w, hh, 10); g.fillStyle = PL; g.fill(); g.save(); rr(g, 350 - w / 2, y, w, hh, 10); g.clip(); g.fillStyle = STL; g.fillRect(0, y, 700, 16); g.fillStyle = PLD; g.fillRect(0, y + hh - 22, 700, 22); g.restore(); rr(g, 350 - w / 2, y, w, hh, 10); fs(g, null, 10); }
+      g.save(); rr(g, 100, 1110, 500, 100, 10); g.clip(); g.beginPath(); g.moveTo(100, 1170); for (let k = 0; k < 10; k++) { const x = 100 + k * 50; g.quadraticCurveTo(x + 12, 1130, x + 25, 1150); g.quadraticCurveTo(x + 38, 1172, x + 50, 1150); } g.strokeStyle = PLD; g.lineWidth = 9; g.stroke(); g.restore();
+      g.beginPath(); g.moveTo(180, 1200); g.lineTo(200, 1232); g.lineTo(190, 1260); g.lineTo(214, 1290); g.strokeStyle = PLD; g.lineWidth = 7; g.stroke();
+      for (const [x, y, w] of [[96, 1200, 40], [560, 1200, 56], [150, 1110, 30], [420, 1030, 44], [520, 1110, 26]]) {   // moss along the ledges, dripping a little
+        g.beginPath(); g.moveTo(x - w, y + 2); g.quadraticCurveTo(x - w * 0.5, y - 12, x, y - 4); g.quadraticCurveTo(x + w * 0.5, y - 14, x + w, y + 2); g.quadraticCurveTo(x + w * 0.6, y + 24, x + w * 0.3, y + 12); g.quadraticCurveTo(x, y + 30, x - w * 0.3, y + 12); g.quadraticCurveTo(x - w * 0.7, y + 20, x - w, y + 2); g.closePath(); fs(g, KELP, 5); ell(g, x - w * 0.3, y - 2, w * 0.3, 4); g.fillStyle = KELPL; g.fill(); }
       // the seahorse: curled tail on the plinth, his belly ridges carved, a proud snout
       g.lineJoin = "round"; g.lineCap = "round";
-      g.beginPath(); g.moveTo(380, 1030); g.quadraticCurveTo(470, 1020, 470, 950); g.quadraticCurveTo(470, 890, 410, 900); g.quadraticCurveTo(372, 910, 386, 950); g.strokeStyle = O; g.lineWidth = 56; g.stroke(); g.strokeStyle = ST; g.lineWidth = 42; g.stroke();
+      g.beginPath(); g.moveTo(380, 1030); g.quadraticCurveTo(470, 1020, 470, 950); g.quadraticCurveTo(470, 890, 410, 900); g.quadraticCurveTo(372, 910, 386, 950); g.strokeStyle = O; g.lineWidth = 60; g.stroke(); g.strokeStyle = ST; g.lineWidth = 42; g.stroke();
       const bodyP = () => { g.beginPath(); g.moveTo(330, 260); g.quadraticCurveTo(470, 300, 450, 520); g.quadraticCurveTo(440, 760, 390, 960); g.quadraticCurveTo(330, 850, 300, 700); g.quadraticCurveTo(270, 560, 290, 430); g.quadraticCurveTo(240, 360, 330, 260); g.closePath(); };
-      bodyP(); fs(g, ST, 9);
+      bodyP(); fs(g, ST, 11);
       g.save(); bodyP(); g.clip();
-      for (let k = 0; k < 11; k++) { const y = 380 + k * 52; g.beginPath(); g.moveTo(280, y); g.quadraticCurveTo(380, y + 22, 470, y - 6); g.strokeStyle = STD; g.lineWidth = 6; g.stroke(); }
-      ell(g, 330, 500, 26, 200); g.fillStyle = "rgba(255,255,255,.22)"; g.fill();
-      g.beginPath(); g.moveTo(420, 560); g.lineTo(400, 610); g.lineTo(420, 650); g.lineTo(402, 700); g.strokeStyle = "#7f9f94"; g.lineWidth = 5; g.stroke();
+      g.beginPath(); g.moveTo(370, 260); g.quadraticCurveTo(430, 340, 404, 520); g.quadraticCurveTo(392, 760, 364, 980); g.lineTo(500, 980); g.lineTo(500, 250); g.closePath(); g.fillStyle = STD; g.fill();   // the shaded side
+      for (let k = 0; k < 11; k++) { const y = 380 + k * 52; g.beginPath(); g.moveTo(280, y); g.quadraticCurveTo(380, y + 22, 470, y - 6); g.strokeStyle = STD; g.lineWidth = 9; g.stroke(); }
+      g.beginPath(); g.moveTo(300, 330); g.quadraticCurveTo(276, 520, 318, 720); g.strokeStyle = STL; g.lineWidth = 16; g.stroke();   // the lit edge
+      g.beginPath(); g.moveTo(420, 560); g.lineTo(400, 610); g.lineTo(420, 650); g.lineTo(402, 700); g.strokeStyle = "#66605a"; g.lineWidth = 7; g.stroke();
       g.restore();
       // the back fin, a frill
-      g.beginPath(); g.moveTo(448, 430); g.quadraticCurveTo(540, 460, 520, 560); g.quadraticCurveTo(480, 540, 446, 560); g.closePath(); fs(g, STL, 6);
-      for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(452, 450 + k * 26); g.lineTo(510 - k * 4, 480 + k * 22); g.strokeStyle = STD; g.lineWidth = 4; g.stroke(); }
+      g.beginPath(); g.moveTo(448, 430); g.quadraticCurveTo(540, 460, 520, 560); g.quadraticCurveTo(480, 540, 446, 560); g.closePath(); fs(g, STL, 8);
+      for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(452, 450 + k * 26); g.lineTo(510 - k * 4, 480 + k * 22); g.strokeStyle = STD; g.lineWidth = 7; g.stroke(); }
       // the head and snout
-      circ(g, 330, 220, 92); fs(g, ST, 9);
-      g.beginPath(); g.moveTo(250, 190); g.lineTo(120, 214); g.quadraticCurveTo(104, 236, 122, 254); g.lineTo(256, 252); g.closePath(); fs(g, ST, 8);
-      rr(g, 104, 206, 30, 54, 12); fs(g, STD, 6);
-      ell(g, 322, 206, 16, 20); fs(g, STL, 5); ell(g, 318, 208, 7, 11); g.fillStyle = "#5f7f76"; g.fill();
-      g.beginPath(); g.arc(330, 210, 40, 1.9, 2.7); g.strokeStyle = STD; g.lineWidth = 5; g.stroke();
+      circ(g, 330, 220, 92); fs(g, ST, 11); g.save(); circ(g, 330, 220, 92); g.clip(); circ(g, 380, 260, 80); g.fillStyle = STD; g.fill(); g.restore(); circ(g, 330, 220, 92); fs(g, null, 11);
+      g.beginPath(); g.moveTo(250, 190); g.lineTo(120, 214); g.quadraticCurveTo(104, 236, 122, 254); g.lineTo(256, 252); g.closePath(); fs(g, ST, 10);
+      g.beginPath(); g.moveTo(250, 232); g.lineTo(122, 240); g.strokeStyle = STD; g.lineWidth = 12; g.stroke();
+      rr(g, 104, 206, 30, 54, 12); fs(g, STD, 8);
+      ell(g, 322, 206, 16, 20); fs(g, STL, 6); ell(g, 318, 208, 7, 11); g.fillStyle = "#57514a"; g.fill();
+      g.beginPath(); g.arc(330, 210, 40, 1.9, 2.7); g.strokeStyle = STD; g.lineWidth = 8; g.stroke();
       // his gold crown, still shining
       g.beginPath(); g.moveTo(262, 140); g.lineTo(270, 70); g.lineTo(300, 110); g.lineTo(330, 52); g.lineTo(360, 110); g.lineTo(390, 70); g.lineTo(398, 140); g.closePath(); fs(g, GOLD, 7);
       rr(g, 256, 128, 148, 26, 8); fs(g, GOLDD, 5);
