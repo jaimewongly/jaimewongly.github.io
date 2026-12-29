@@ -238,19 +238,36 @@ window.SPLASH = (() => {
   // a slide tube arc over the tower ramp: out of the tower wall on the right, up over the road, and away down past the
   // railing on the left (three colours), with a ring band now and then and a shine along it
   const ARCC = [[YEL, YELD], [LILAC, LILACD], [GREEN, "#5dbb52"]];
-  function slideArc(v) {
-    const [c, d] = ARCC[v];
-    return bake(1700, 1000, (g) => {
-      const path = () => { g.beginPath(); g.moveTo(1590, 1000); g.quadraticCurveTo(1590, 800, 1540, 600); g.bezierCurveTo(1270, 40, 400, 20, 160, 600); g.quadraticCurveTo(110, 800, 110, 1000); };   // (both ends run down to the ground: no tube end hanging in the air)
-      path(); g.strokeStyle = O; g.lineWidth = 130; g.stroke();
-      path(); g.strokeStyle = c; g.lineWidth = 112; g.stroke();
+  // the live shapes get the same colour lift the baked pictures get (js/scenery.js vivid, worked out once per colour
+  // at bake time; off with ?soft, when the baked ones aren't lifted either)
+  const LIFT = new Map();
+  function liftHex(hex) {
+    const n = parseInt(hex.slice(1), 16), r = n >> 16, gg = (n >> 8) & 255, b = n & 255;
+    const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), ch = mx - mn, l = (mx + mn) >> 1;
+    if (ch < 16 || l < 110) return hex;
+    const w = l > 170 ? 1 : (l - 110) / 60, s2 = 1 + 0.52 * w, dk = 1 - 0.07 * w * (ch > 60 ? 1 : ch / 60), y = (r * 77 + gg * 150 + b * 29) >> 8;
+    const f = (v) => Math.max(0, Math.min(255, Math.round((y + (v - y) * s2) * dk)));
+    return "#" + ((1 << 24) | (f(r) << 16) | (f(gg) << 8) | f(b)).toString(16).slice(1);
+  }
+  const lc = (hex) => (SPR && SPR.wpumb0 && SPR.wpumb0[0]._vivid ? LIFT.get(hex) || hex : hex);
+  // (memory trim 2026-12-28: drawn live in its 1700 x 1000 frame, not baked: the three baked arcs and their mips were
+  // 27 MB of the world, for a handful of strokes; live it is also crisper right overhead)
+  const ARCF = { w: 1700, h: 1000 }, ARCB = [1460, 280, -1.0, 1120, 116, -0.35, 700, 110, 0.3, 330, 330, 0.95];
+  function arcLive(g, v, sx, sy, ww, clip) {
+    const u = ww / ARCF.w, x0 = sx - ww / 2, y0 = sy - ARCF.h * u;
+    if (ww < 1.5 || x0 > g.canvas.width / DPRn || x0 + ww < 0 || (clip != null && clip <= y0)) return;
+    const c = lc(ARCC[v][0]), d = lc(ARCC[v][1]), cl = KIT().clipTo(g, clip);
+    g.save(); g.translate(x0, y0); g.scale(u, u); g.lineJoin = "round"; g.lineCap = "butt";
+    g.beginPath(); g.moveTo(1590, 1000); g.quadraticCurveTo(1590, 800, 1540, 600); g.bezierCurveTo(1270, 40, 400, 20, 160, 600); g.quadraticCurveTo(110, 800, 110, 1000);   // (both ends run down to the ground: no tube end hanging in the air)
+    g.strokeStyle = O; g.lineWidth = 130; g.stroke(); g.strokeStyle = c; g.lineWidth = 112; g.stroke();
+    if (ww > 60) {   // (the shine, the shade and the ring bands are under a pixel or two on a far arc: skipped)
+      g.lineCap = "round";
       g.beginPath(); g.moveTo(1550, 520); g.bezierCurveTo(1260, 20, 420, 4, 190, 560); g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = 18; g.stroke();
       g.beginPath(); g.moveTo(1600, 610); g.bezierCurveTo(1290, 110, 420, 80, 140, 650); g.strokeStyle = d; g.lineWidth = 20; g.stroke();
-      // the ring bands round the tube
-      for (const [x, y, a] of [[1460, 280, -1.0], [1120, 116, -0.35], [700, 110, 0.3], [330, 330, 0.95]]) { g.save(); g.translate(x, y); g.rotate(a); rr(g, -14, -64, 28, 128, 10); fs(g, CREAM, 7); g.restore(); }
-      // its feet: a steel collar where each end meets the ground
-      for (const x of [110, 1590]) { rr(g, x - 72, 930, 144, 56, 16); fs(g, STEEL, 8); }
-    }, 1);
+      for (let n = 0; n < 12; n += 3) { g.save(); g.translate(ARCB[n], ARCB[n + 1]); g.rotate(ARCB[n + 2]); rr(g, -14, -64, 28, 128, 10); fs(g, lc(CREAM), 7); g.restore(); }   // the ring bands round the tube
+    }
+    const st = lc(STEEL); rr(g, 110 - 72, 930, 144, 56, 16); fs(g, st, 8); rr(g, 1590 - 72, 930, 144, 56, 16); fs(g, st, 8);   // its feet: a steel collar where each end meets the ground
+    g.restore(); if (cl) g.restore();
   }
   function loopSlide() {   // a looping slide on stilts beside the lazy river: a tall frame, a loop, a run-out into a pool
     return bake(1400, 1200, (g) => {
@@ -297,7 +314,9 @@ window.SPLASH = (() => {
       g.beginPath(); g.moveTo(420, 500); g.quadraticCurveTo(800, 400, 1180, 500); g.lineTo(1180, 520); g.quadraticCurveTo(800, 440, 420, 520); g.closePath(); fs(g, YEL, 8);
     }, 1);
   }
-  function bucket(level) {   // the giant bucket (its water level baked in 4 steps), handle at the top, hung by the pivot
+  // the giant bucket, handle at the top, hung by the pivot; baked once, empty (memory trim 2026-12-28: the water in it is
+  // drawn live, bucketWater, instead of four baked buckets, one per level)
+  function bucket() {
     return bake(440, 400, (g) => {
       g.beginPath(); g.moveTo(40, 80); g.lineTo(400, 80); g.lineTo(350, 380); g.lineTo(90, 380); g.closePath(); fs(g, ORANGE, 10);
       g.save(); g.beginPath(); g.moveTo(40, 80); g.lineTo(400, 80); g.lineTo(350, 380); g.lineTo(90, 380); g.closePath(); g.clip();
@@ -307,9 +326,16 @@ window.SPLASH = (() => {
       g.beginPath(); g.moveTo(40, 80); g.lineTo(400, 80); g.lineTo(350, 380); g.lineTo(90, 380); g.closePath(); fs(g, null, 10);
       ell(g, 220, 80, 182, 34); fs(g, "#ffc08a", 8);
       ell(g, 220, 82, 160, 24); fs(g, "#e9a26a", 5);
-      if (level > 0) { const k = 0.45 + level * 0.18; ell(g, 220, 82 + (1 - k) * 18, 160 * k, 24 * k); fs(g, POOL, 4); ell(g, 200, 80 + (1 - k) * 18, 56 * k, 7 * k); g.fillStyle = "rgba(255,255,255,.7)"; g.fill(); }
       g.beginPath(); g.moveTo(52, 80); g.quadraticCurveTo(220, -30, 388, 80); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = STEEL; g.lineWidth = 8; g.stroke();
     });
+  }
+  // the water in a bucket drawn at (x, y, bw wide) in the bucket's own frame (as baked: 440 x 400), level 1..3
+  function bucketWater(g, level, x, y, bw) {
+    if (level <= 0 || bw < 6) return;
+    const s = bw / 440, k = 0.45 + level * 0.18;
+    g.save(); g.translate(x, y); g.scale(s, s);
+    ell(g, 220, 82 + (1 - k) * 18, 160 * k, 24 * k); fs(g, lc(POOL), 4); ell(g, 200, 80 + (1 - k) * 18, 56 * k, 7 * k); g.fillStyle = "rgba(255,255,255,.7)"; g.fill();
+    g.restore();
   }
   function waveHouse() {   // the wave machine house at the far end of the wave pool: a long low building, a wave sign, vents
     return bake(1300, 720, (g) => {
@@ -473,16 +499,23 @@ window.SPLASH = (() => {
   // a spray arch over the road (1600 x 1000, for 4600 world): a teal tube hoop on two splash pads, yellow nozzle
   // bands along its underside; the water showering down from the nozzles is live (you drive through it)
   const SPRAY = { w: 1600, h: 1000, cx: 800, cy: 960, r: 690, noz: 9 };
-  function sprayArch(v) {
-    return bake(SPRAY.w, SPRAY.h, (g) => {
-      const { cx, cy, r } = SPRAY, c = v ? LILAC : TEAL, d = v ? LILACD : TEALD;
-      for (const x of [cx - r, cx + r]) { ell(g, x, 968, 84, 24); fs(g, "#bfe6f0", 6); }
-      g.beginPath(); g.arc(cx, cy, r, Math.PI, 0); g.strokeStyle = O; g.lineWidth = 98; g.stroke(); g.strokeStyle = c; g.lineWidth = 82; g.stroke();
+  // (memory trim 2026-12-28: the hoop is drawn live in its 1600 x 1000 frame, not baked: the two baked arches and
+  // their mips were 17 MB, for a few arcs and nine nozzles)
+  function sprayLive(g, v, sx, sy, ww, clip) {
+    const u = ww / SPRAY.w, x0 = sx - ww / 2, y0 = sy - SPRAY.h * u;
+    if (ww < 1.5 || x0 > g.canvas.width / DPRn || x0 + ww < 0 || (clip != null && clip <= y0)) return;
+    const cx = SPRAY.cx, cy = SPRAY.cy, r = SPRAY.r, c = lc(v ? LILAC : TEAL), d = lc(v ? LILACD : TEALD), pad = lc("#bfe6f0"), noz = lc(YEL), cl = KIT().clipTo(g, clip);
+    g.save(); g.translate(x0, y0); g.scale(u, u); g.lineJoin = "round"; g.lineCap = "butt";
+    ell(g, cx - r, 968, 84, 24); fs(g, pad, 6); ell(g, cx + r, 968, 84, 24); fs(g, pad, 6);
+    g.beginPath(); g.arc(cx, cy, r, Math.PI, 0); g.strokeStyle = O; g.lineWidth = 98; g.stroke(); g.strokeStyle = c; g.lineWidth = 82; g.stroke();
+    if (ww > 50) {   // (the shine, the shade and the nozzles are under a pixel or two on a far hoop: skipped)
+      g.lineCap = "round";
       g.beginPath(); g.arc(cx, cy, r + 18, Math.PI + 0.05, -0.05); g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = 14; g.stroke();
       g.beginPath(); g.arc(cx, cy, r - 28, Math.PI, 0); g.strokeStyle = d; g.lineWidth = 16; g.stroke();
-      for (let n = 0; n < SPRAY.noz; n++) { const a = Math.PI + Math.PI * (n + 0.5) / SPRAY.noz; g.save(); g.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r); g.rotate(a + Math.PI / 2); rr(g, -26, -50, 52, 66, 12); fs(g, YEL, 6); g.restore(); }
-      for (const x of [cx - r, cx + r]) { rr(g, x - 60, 900, 120, 70, 18); fs(g, c, 7); }
-    }, 1);
+      for (let n = 0; n < SPRAY.noz; n++) { const an = Math.PI + Math.PI * (n + 0.5) / SPRAY.noz; g.save(); g.translate(cx + Math.cos(an) * r, cy + Math.sin(an) * r); g.rotate(an + Math.PI / 2); rr(g, -26, -50, 52, 66, 12); fs(g, noz, 6); g.restore(); }
+    }
+    rr(g, cx - r - 60, 900, 120, 70, 18); fs(g, c, 7); rr(g, cx + r - 60, 900, 120, 70, 18); fs(g, c, 7);
+    g.restore(); if (cl) g.restore();
   }
   // the swimmers: friends not in this race, bobbing in rubber rings (their own closet faces, Dress-Up Closet)
   const SWIM = { imgs: {}, ids: [], key: null, list: [], ring: null };
@@ -694,7 +727,7 @@ window.SPLASH = (() => {
     let a, rise = 0;
     if (i >= st.tower && i < st.wave) a = 0;
     else if (i >= st.wave && i < st.wave + 120) a = clamp((i - st.wave - 30) / 70, 0, 1), rise = 1 - a, a = a > 0 ? 1 : 0;
-    else a = clamp(dA / 4, 0, 1);   // (solid right up to the entrance, which then fills the view)
+    else a = 1;   // (solid right up to the entrance; it swings off to the right as you go in, below: never see-through)
     if (a <= 0.01) { FT.x = null; return; }
     const farX = mod(W * 0.4 - skyX * 0.05, W * 1.6) - W * 0.3;
     const th = dA > 240 ? horizon * (0.75 + 0.3 * clamp(1 - (dA - 240) / 900, 0, 1)) : horizon * lerp(2.3, 1.05, Math.pow(dA / 240, 1.2));   // (the whole tower, cap and all, in view from the gates)
@@ -709,7 +742,10 @@ window.SPLASH = (() => {
     const dt = clamp(t - FT.t, 0, 0.2); FT.t = t;
     if (FT.x == null || dt === 0 || (w === 0 && Math.abs(tx - FT.x) > W * 0.9)) { FT.x = tx; FT.h = th; FT.b = tb; }
     else { const lim = W * (w > 0 ? 0.22 : 0.5) * dt, k = Math.min(1, dt * 3); FT.x += clamp((tx - FT.x) * Math.min(1, dt * (w > 0 ? 2 : 6)), -lim, lim); FT.h += (th - FT.h) * k; FT.b += (tb - FT.b) * k; }
-    const hgt = FT.h, wid = hgt * TWR.w / TWR.h, x0 = (w > 0 ? FT.x : clamp(FT.x, W * 0.12 + wid / 2, W * 0.88 - wid / 2)) - wid / 2, y0 = FT.b - hgt + rise * rise * hgt * 0.9;
+    // going in at the entrance (the last 6 pieces): it swings off the right of the view, where the real wall is, growing a
+    // little (it used to fade out over the last 4, and showed see-through over the road; Jaime's tower check 2026-12-28)
+    const dAf = i < st.tower ? st.tower - me.z / TR.SEG : 99, sw = dAf < 6 ? clamp(1 - dAf / 6, 0, 1) : 0, swing = sw * sw * (3 - 2 * sw);
+    const hgt = FT.h * (1 + swing * 0.5), wid = hgt * TWR.w / TWR.h, x0 = (w > 0 ? FT.x : clamp(FT.x, W * 0.12 + wid / 2, W * 0.88 - wid / 2)) - wid / 2 + swing * (W * 0.75 + wid), y0 = FT.b - hgt + rise * rise * hgt * 0.9;
     if (x0 > W || x0 + wid < 0) return;
     const cut = rise > 0.001;
     if (cut) { g.save(); g.beginPath(); g.rect(-10, -10, W + 20, FT.b + 10); g.clip(); }
@@ -875,7 +911,7 @@ window.SPLASH = (() => {
     if (lw) { g.strokeStyle = O; g.lineWidth = lw; g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.moveTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.stroke(); }
   }
   const CORE = { kinds: ["wpcore"], W: 1300, h: 9000, d: 260, style: "stone", face: CREAM, top: CREAM, dark: "#efe0c8", every: 0, gap: 6,
-    // the tower's wall: teal bands on cream (as it looks from far off), and two slide tubes climbing round it
+    // the tower's wall: teal bands on cream (as it looks from far off), portholes
     tex(g, st, sp, P, u1, u2, h1) {
       const e = st._e || 0, um = (u1 + u2) / 2, lw = Math.max(0.8, 5 * um);
       wband(g, P, e, 0, 300, 0, 300, TEAL, 0);
@@ -883,16 +919,16 @@ window.SPLASH = (() => {
       wband(g, P, e, 3000, 3120, 3000, 3120, CORAL, 0);
       if (h1 < 14) return;
       const n = sp._seg | 0;
-      if (n % 4 === 0) for (const hy of [1050, 2450]) {   // portholes: a cream rim, the glass, a shine
-        const p = P(0.5, hy), r = 230 * um; if (p[1] + r < 0 || r < 1.5) continue;
+      // (Jaime 2026-12-28 circled "a weird red thing" here: two slide tubes were painted climbing round this wall as
+      // bands, and each began as a raw coral or yellow stub floating at porthole height (700 up), the nearer pieces'
+      // portholes painted over it, its see-through shine doubled into stripes where the pieces overlap. Seen this close
+      // they only ever read as stray stripes, so the wall is plain now: bands and portholes. The tower's tubes are the
+      // slide arcs over the ramp and the far picture's loops)
+      if (n % 4 === 0) for (let j = 0; j < 2; j++) {   // portholes: a cream rim, the glass, a shine
+        const p = P(0.5, j ? 2450 : 1050), r = 230 * um; if (p[1] + r < 0 || r < 1.5) continue;
         g.beginPath(); g.ellipse(p[0], p[1], r * 0.8, r, 0, 0, Math.PI * 2); g.fillStyle = TEAL; g.fill(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
         g.beginPath(); g.ellipse(p[0], p[1], r * 0.52, r * 0.66, 0, 0, Math.PI * 2); g.fillStyle = AQUAL; g.fill(); g.stroke();
         g.beginPath(); g.ellipse(p[0] - r * 0.15, p[1] - r * 0.2, r * 0.14, r * 0.2, 0, 0, Math.PI * 2); g.fillStyle = WHITE; g.fill();
-      }
-      for (let k = 0; k < 2; k++) {   // a tube: rises 26 world units a road piece along the wall, into the wall at the top of each turn
-        const per = 120, q = mod(n + k * 60, per), y0 = 700 + q * 40, y1 = y0 + 40; if (q === per - 1) continue;
-        wband(g, P, e, y0, y0 + 420, y1, y1 + 420, k ? CORAL : YEL, lw);
-        wband(g, P, e, y0 + 260, y0 + 320, y1 + 260, y1 + 320, "rgba(255,255,255,.5)", 0);
       }
     } };
   const LIPW = { kinds: ["wplip"], W: 1300, h: 340, d: 120, style: "stone", face: YEL, top: "#fff2b0", dark: YELD, every: 0, gap: 6 };
@@ -1007,7 +1043,7 @@ window.SPLASH = (() => {
     }
     if (k.startsWith("wparc")) {   // a slide tube looping over the road: solid all the way as you pass under it
       const a = KIT().fade(sp); if (a <= 0) return true;
-      g.globalAlpha = a; draw(SP[k], sx, sy, ww, clip); g.globalAlpha = 1;
+      g.globalAlpha = a; arcLive(g, k.charCodeAt(5) - 48, sx, sy, ww, clip); g.globalAlpha = 1;
       return true;
     }
     if (k === "wpgate" || k === "wpentry" || k === "wpstart" || k === "wploop" || k === "wpwavehouse" || k === "wpchair") {
@@ -1032,7 +1068,7 @@ window.SPLASH = (() => {
     }
     if (k === "wpspray0" || k === "wpspray1") {   // a spray arch over the road, the water showering down off its nozzles
       const a = KIT().fade(sp); if (a <= 0) return true;
-      g.globalAlpha = a; draw(SP[k], sx, sy, ww, clip);
+      g.globalAlpha = a; sprayLive(g, k === "wpspray1" ? 1 : 0, sx, sy, ww, clip);
       const u = ww / SPRAY.w, top = sy - SPRAY.h * u, cl = KIT().clipTo(g, clip);
       if (ww > 20 && ww < g.canvas.width / DPRn * 2.2) {   // (right overhead it's the splash on the camera instead)
         // a curtain of water from every nozzle, fanning a little as it falls; bright streaks running down it
@@ -1073,16 +1109,17 @@ window.SPLASH = (() => {
       return true;
     }
     if (k === "wpshroom") {   // the water toys: buckets tipping and pouring, or a cannon's jet arcing onto the pad
-      const v = sp.v || 0; draw(SP["wpshroom" + v], sx, sy, ww, clip);
+      const v = SP.wpshroom1 ? sp.v || 0 : 0;
+      if (v === 2) { g.save(); g.translate(sx, 0); g.scale(-1, 1); draw(SP.wpshroom1, 0, sy, ww, clip); g.restore(); } else draw(v ? SP.wpshroom1 : SP.wpshroom0, sx, sy, ww, clip);
       if (ww < 10) return true;
       const u = ww / SHR.w, top = sy - SHR.h * u, cl = KIT().clipTo(g, clip), ph = sp.ph || 0;
       g.lineCap = "round"; g.lineJoin = "round";
       if (!v) {   // a big bucket on top fills and tips, pouring a thick sheet onto the pad; three cups swing on the arms
         const bw = 92 * u, bh = bw * 400 / 440;
-        for (let n = 0; n < 3; n++) { const bx = sx + (SHR.buckets[n] - SHR.w / 2) * u, by = top + (SHR.bar + 30) * u; g.save(); g.translate(bx, by); g.rotate(Math.sin(t * 1.8 + n * 1.3 + ph) * 0.12); g.drawImage(A.pick(SP.wpbucket2, bw * DPRn), -bw / 2, 0, bw, bh); g.restore(); }
+        for (let n = 0; n < 3; n++) { const bx = sx + (SHR.buckets[n] - SHR.w / 2) * u, by = top + (SHR.bar + 30) * u; g.save(); g.translate(bx, by); g.rotate(Math.sin(t * 1.8 + n * 1.3 + ph) * 0.12); g.drawImage(A.pick(SP.wpbucket, bw * DPRn), -bw / 2, 0, bw, bh); bucketWater(g, 2, -bw / 2, 0, bw); g.restore(); }
         const cyc = mod(t * 0.2 + ph * 0.1, 1), tip = cyc < 0.6 ? 0 : cyc < 0.7 ? (cyc - 0.6) / 0.1 : cyc < 0.85 ? 1 : 1 - (cyc - 0.85) / 0.15, e = tip * tip * (3 - 2 * tip);
         const BW = 230 * u, BH = BW * 400 / 440, pvx = sx, pvy = top + 46 * u, lvl = cyc < 0.6 ? Math.min(3, Math.floor(cyc / 0.6 * 4)) : 0;
-        g.save(); g.translate(pvx, pvy); g.rotate(-1.9 * e); g.drawImage(A.pick(SP["wpbucket" + lvl], BW * DPRn), -BW / 2, -BH * 0.86, BW, BH); g.restore();
+        g.save(); g.translate(pvx, pvy); g.rotate(-1.9 * e); g.drawImage(A.pick(SP.wpbucket, BW * DPRn), -BW / 2, -BH * 0.86, BW, BH); bucketWater(g, lvl, -BW / 2, -BH * 0.86, BW); g.restore();
         if (tip > 0.5) {   // the pour off its lip (it tips to the left), a thick sheet down to the pad
           const f = Math.min(1, (tip - 0.5) * 4), lx = pvx - 150 * u, ly = pvy - 30 * u, gy = sy - 14 * u;
           g.beginPath(); g.moveTo(lx, ly - 30 * u); g.quadraticCurveTo(lx - 90 * u, ly + 60 * u, lx - 80 * u - 40 * u * f, gy); g.lineTo(lx + 10 * u + 40 * u * f, gy); g.quadraticCurveTo(lx - 10 * u, ly + 100 * u, lx + 30 * u, ly + 10 * u); g.closePath();
@@ -1169,7 +1206,7 @@ window.SPLASH = (() => {
     const lvl = q < BK.tip ? Math.min(3, Math.floor(q / BK.tip * 4)) : 0;
     const bw = FORT.bucket * u, bh = bw * 400 / 440, pvx = sx + (FORT.piv[0] - FORT.w / 2) * u, pvy = top + FORT.piv[1] * u;
     if (bw > 2) {
-      g.save(); g.translate(pvx, pvy); g.rotate(ang); g.drawImage(A.pick(SP["wpbucket" + Math.min(3, lvl)], bw * DPRn), -bw / 2, -bh * 0.02, bw, bh); g.restore();
+      g.save(); g.translate(pvx, pvy); g.rotate(ang); g.drawImage(A.pick(SP.wpbucket, bw * DPRn), -bw / 2, -bh * 0.02, bw, bh); bucketWater(g, Math.min(3, lvl), -bw / 2, -bh * 0.02, bw); g.restore();
       if (q < BK.tip) { const tw = 22 * u, th2 = 120 * u; g.fillStyle = "#cdf3fa"; g.fillRect(pvx - tw / 2 + 60 * u, top + 60 * u, tw, th2); }   // the filling pipe's trickle
     }
     // the pour: a great tongue of water out of the tipped bucket onto the roof, then down both chutes and off their feet
@@ -1287,16 +1324,19 @@ window.SPLASH = (() => {
   function bakeAll(SP, WORLD_W) {
     const M = A.mips;
     for (let v = 0; v < 2; v++) { SP["wppalm" + v] = M(palm(v)); SP["wpflower" + v] = M(flowers(v)); SP["wprock" + v] = M(rock(v)); }
-    for (let v = 0; v < 3; v++) SP["wpshroom" + v] = M(shroom(v));
-    for (let v = 0; v < 3; v++) { SP["wpumb" + v] = M(umbrella(v)); SP["wparc" + v] = M(slideArc(v)); SP["wplevel" + v] = M(levelSign(v)); }
+    // (memory trim 2026-12-28: track-splash.js places only bucket trees (every water toy gets v0), so the cannon is not
+    // baked; give a toy v1/v2 and bake it here again: SP.wpshroom1 = M(shroom(1)), and v2 is that one drawn the other
+    // way round, special())
+    SP.wpshroom0 = M(shroom(0));
+    for (let v = 0; v < 3; v++) { SP["wpumb" + v] = M(umbrella(v)); SP["wplevel" + v] = M(levelSign(v)); }
     for (let v = 0; v < 5; v++) SP["wpfloat" + v] = M(floatArt(v));
     for (let v = 0; v < 5; v++) SP["wpgiant" + v] = SP["wpfloat" + v];   // the same floats, drawn giant on the lagoon
-    for (let v = 0; v < 4; v++) SP["wpbucket" + v] = M(bucket(v));
+    SP.wpbucket = M(bucket());
     SP.wpshroom = SP.wpshroom0;
     SP.wplounge = M(lounger()); SP.wpbooth = M(booth()); SP.wpkiosk = M(kiosk()); SP.wpjet = M(jetBase());
     SP.wpgate = M(parkGate()); SP.wpstart = M(startGate()); SP.wploop = M(loopSlide()); SP.wpfort = M(fort());
     SP.wpwavehouse = M(waveHouse()); SP.wpchair = M(chair()); SP.wpvortex = M(vortexIsle()); SP.wptowerfar = M(towerFar()); SP.wpentry = M(entry());
-    for (let v = 0; v < 2; v++) { SP["wppool" + v] = M(poolArt(v)); SP["wpspray" + v] = M(sprayArch(v)); SP["wptowel" + v] = M(towelRack(v)); }
+    for (let v = 0; v < 2; v++) { SP["wppool" + v] = M(poolArt(v)); SP["wptowel" + v] = M(towelRack(v)); }
     SP.wpsnack = M(snackHut()); loadSwimmers();
     SP.wpsign0 = M(signBoard("Splash Slide Park", "come back soon!", CORAL));
     SP.wpsign1 = M(signBoard("Slide Tower", "up you go!", TEAL));
@@ -1311,6 +1351,7 @@ window.SPLASH = (() => {
       wpvortex: 3600, wptowerfar: 4000, wppool0: 3000, wppool1: 3000, wpspray0: 4600, wpspray1: 4600, wptowel0: 700, wptowel1: 700, wpsnack: 1500, wpswim: 640, wpentry: 4800, wpsign0: 1400, wpsign1: 1300, wpsign2: 1300, wpsign3: 1300, wpflag: 700,
       wpcore: CORE.W, wplip: LIPW.W, wpfunnel: FUN.W, wprail: RAIL.W, wpdrail: DRAIL.W, wptube: 1300, wpmouth: 1300, wpleg: 1300 });
     WW = WORLD_W; SPR = SP;
+    for (const h of [YEL, YELD, LILAC, LILACD, GREEN, "#5dbb52", CREAM, STEEL, TEAL, TEALD, "#bfe6f0", POOL]) LIFT.set(h, liftHex(h));
     const radial = (size, stops) => A.bake(size, size, (g) => { const gr = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2); stops.forEach(([p, c]) => gr.addColorStop(p, c)); g.fillStyle = gr; g.fillRect(0, 0, size, size); }, 1);
     BLOOM = radial(128, [[0, "rgba(255,252,236,.95)"], [0.45, "rgba(255,248,225,.45)"], [1, "rgba(255,246,220,0)"]]);
     VIGN = A.bake(256, 180, (g) => { const gr = g.createRadialGradient(128, 90, 40, 128, 90, 160); gr.addColorStop(0, "rgba(90,40,10,0)"); gr.addColorStop(0.6, "rgba(90,40,10,.25)"); gr.addColorStop(1, "rgba(70,30,10,.7)"); g.fillStyle = gr; g.fillRect(0, 0, 256, 180); }, 1);
