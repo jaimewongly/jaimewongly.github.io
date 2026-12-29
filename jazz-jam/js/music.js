@@ -10,10 +10,15 @@
  * to draw the notes and judge the taps. Each chart note (Lion's bass) is booked soft; a hit turns it up to full, and
  * letting go of a hold early lets it fall back. A missed note still plays, just softer: the song never stops.
  *
- * Every sound calls its haptic (cozyHaptic, iPhone app only) before the sound check, so a muted game still buzzes. */
+ * Every sound calls its haptic (cozyHaptic, iPhone app only) before the sound check, so a muted game still buzzes.
+ *
+ * A guest page (the museum's Jazz Lounge, which plays the songs on request) calls host(ctx, out) once as it loads:
+ * from then on this file makes no audio of its own and never wakes on a tap; it plays on the page's own context, into
+ * the page's own node `out` (instead of the house chain), and the page owns the sound switch, the level and pausing.
+ * host(null) at load just marks the page a guest until it has a context to lend. */
 window.JJ_MUSIC = (() => {
   "use strict";
-  let ctx = null, master = null, room = null, tone_ = null, warm_ = null, on = true;
+  let ctx = null, master = null, room = null, tone_ = null, warm_ = null, on = true, guest = null;
   const VOLUME = 0.16;
   const SOFT = 0.3;          // a chart note nobody plucked
   const AUTO = 0.78;         // a bass note that plays by itself (Easy's in-between notes, the curtain call)
@@ -33,7 +38,7 @@ window.JJ_MUSIC = (() => {
     const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 9000;
     // a low shelf that warms the bottom end as the groove rises (0 dB at rest)
     const sh = c.createBiquadFilter(); sh.type = "lowshelf"; sh.frequency.value = 220; sh.gain.value = 0;
-    master.connect(sh).connect(lp); outChain(c, lp); tone_ = lp; warm_ = sh;
+    master.connect(sh).connect(lp); if (guest && guest.ctx === c) lp.connect(guest.out); else outChain(c, lp); tone_ = lp; warm_ = sh;
     // a small warm room
     const len = Math.floor(c.sampleRate * 1.5), ir = c.createBuffer(2, len, c.sampleRate);
     for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = i < c.sampleRate * 0.012 ? 0 : (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4); }
@@ -43,6 +48,7 @@ window.JJ_MUSIC = (() => {
     return c;
   }
   function ensure() {
+    if (guest) { if (!guest.ctx) return null; if (ctx !== guest.ctx) { ctx = build(guest.ctx); bank = null; } return ctx; }
     if (!ctx) { ctx = build(); bank = null; }
     if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
     return ctx;
@@ -54,6 +60,7 @@ window.JJ_MUSIC = (() => {
   document.addEventListener("visibilitychange", () => { stale = true; });
   window.addEventListener("pageshow", () => { stale = true; });
   function revive() {
+    if (guest) return;   // a guest page wakes its own audio
     const stuck = ctx && (stale || ctx.__houseStuck || ctx.state !== "running") && performance.now() - (ctx.__born || 0) > 1000;
     if (ctx && !stuck) { stale = false; if (ctx.state !== "running") ctx.resume().catch(() => {}); return; }
     if (song && song.running) { stale = false; ensure(); return; }
@@ -572,6 +579,8 @@ window.JJ_MUSIC = (() => {
     get ctx() { return ctx; }, get running() { return !!(song && song.running); }, get ready() { return !!(bank && bank.ready && bank.ctx === ctx && ctx); },
     set onRevive(f) { onRevive = f; },
     ensure, prepare, start, stop, hit, fade, heard, heardCtx, curtain, groove, render, buzz, sfx, SOFT,
+    // a guest page's audio (see the top): its context and the node to play into; a new context starts afresh
+    host(c, out) { if (guest && guest.ctx === c && guest.out === out) return; stop(); guest = { ctx: c || null, out: out || null }; ctx = null; bank = null; },
     get level() { return level; },
     get ctx() { return ctx; },   // (for the stall test)
   };

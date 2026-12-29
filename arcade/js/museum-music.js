@@ -11,6 +11,8 @@
  * shimmer and more echo; the café the electric piano takes the tune; the bug zoo a wooden marimba; the Dinosaur Hall
  * keeps the hall's vibraphone and adds a skull snapping its jaw in time (the Hoodoo Digs win's clack, DINO_LAYER below).
  * The Jazz Lounge has its own house band instead (Lounge, below): four tunes to pick from and a solo for each player.
+ * After its own four tunes, the Lounge's song picker lists every Jazz Jam song you have played at least once (Requests,
+ * below): the band plays the game's real arrangement, through Jazz Jam's own songs.js and music.js.
  *
  * One switch, the museum's sound (localStorage "cozy.museum.sound", "0" = off), turns the music and the museum's
  * little sounds off together. Buzzes have their own switch in the app and are not touched here.
@@ -495,6 +497,7 @@
 
   // ---------- live playback ----------
   let ac = null, band = null, lounge = null, gain = null, timer = null, n = 0, next = 0, roomId = "hall", wanted = false;
+  let req = null, reqOut = null, onChange = null;   // the Jazz Jam song playing on request (Requests, below)
   const LEVEL_LOUNGE = 0.05;   // the lounge is the band's own room: fuller and a little louder (still under the house music level)
   const level = () => roomId === "lounge" ? LEVEL_LOUNGE : LEVEL;
   const isOn = () => { try { return localStorage.getItem(KEY) !== "0"; } catch (e) { return true; } };
@@ -510,6 +513,7 @@
     if (!ac || !band) return;
     const now = ac.currentTime;
     if (next < now) next = now + 0.05;   // after a stall, carry on from now rather than rush to catch up
+    if (req && roomId === "lounge") { reqTick(now); return; }   // a request is playing: the house band rests
     while (next < now + 0.35) {
       if (roomId === "lounge") next += lounge.play(next);
       else { band.beat(n, next); next += BEAT; n = (n + 1) % CYCLE; }
@@ -525,6 +529,7 @@
     const t = ac.currentTime;
     gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(level(), t + 0.25);
     next = t + 0.03; tick(); timer = setInterval(tick, 80);
+    reqGo();
   }
   function play(tap) {
     if (!isOn() || document.hidden) return;
@@ -541,6 +546,7 @@
     if (ac && gain) { const t = ac.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.linearRampToValueAtTime(0, t + 0.3); }
     // the band rests where it is, and picks up from the start of that bar next time
     n = n - (n % 4); if (lounge) lounge.rest();
+    reqPause();   // a request rests too, and picks up a moment before where it was
   }
   // the first tap or key starts it where the browser needs one; later taps wake it after a phone has put the audio
   // to sleep. Older iPhones also want a sound begun inside the tap itself, so a silent one is.
@@ -565,7 +571,8 @@
     if (!stuck || performance.now() - (ac.__born || 0) < 1000) return false;
     const old = ac;
     if (timer) { clearInterval(timer); timer = null; }
-    ac = null; band = null; gain = null; lounge = null; unlocked = false;
+    reqPause();
+    ac = null; band = null; gain = null; lounge = null; unlocked = false; reqOut = null;
     stale = false;
     try { old.onstatechange = null; old.close().catch(() => {}); } catch (x) { /* ignore */ }
     return true;
@@ -585,6 +592,77 @@
   if (isOn()) { wanted = true; play(); }
   // back by the Back button (the browser's page cache): a fresh context at once, and the band with it (2026-12-27)
   addEventListener("pageshow", (e) => { if (e.persisted && isOn()) { stale = true; renew(e); wanted = true; play(); } });
+
+  // ---------- Requests: the Jazz Jam songs, in the Jazz Lounge (2026-12-29) ----------
+  // Every Jazz Jam song you have played at least once (its save, jazz-jam-v1: played { songId: true }, best { songId:
+  // { easy, hard } } stars, perfect { songId: { easy, hard } } gold records; read, never written) can be picked after
+  // the Lounge's own four tunes. The band plays the game's real arrangement: JJ_SONGS.build(song) and JJ_MUSIC (loaded
+  // by museum.html from ../jazz-jam/js/), lent this page's audio context (JJ_MUSIC.host) and played into the Lounge's
+  // own level, at the full groove like the curtain call, with no count-in. New songs in Jazz Jam show up here by
+  // themselves. Songs with a `genre` are grouped by it (in the order genres first appear), the rest keep the game's order.
+  // At a song's end the band goes back to its own tune, from the top. Leaving the Lounge ends the request; the sound
+  // switch, a hidden page or a new audio context pause it, and it picks up a moment before where it was.
+  const REQ_LEVEL = 1.3;   // Jazz Jam's band into the Lounge's level: measured (loudest 100 ms, at the full groove), the songs land between -34 and -30, the Lounge's own tunes at about -32 (2026-12-29)
+  const JJ = () => (window.JJ_SONGS && window.JJ_MUSIC && !(window.ARCADE_HIDDEN || []).includes("jazz-jam") ? { S: window.JJ_SONGS, M: window.JJ_MUSIC } : null);
+  if (window.JJ_MUSIC && window.JJ_MUSIC.host) window.JJ_MUSIC.host(null);   // this page is Jazz Jam's guest: it makes no audio of its own
+  function jjSave() { try { const d = JSON.parse(localStorage.getItem("jazz-jam-v1") || "null"); return d && typeof d === "object" && !Array.isArray(d) ? d : {}; } catch (e) { return {}; } }
+  const field = (d, k, id) => { const o = d[k] && typeof d[k] === "object" ? d[k][id] : null; return o && typeof o === "object" ? o : {}; };
+  // the songs you can request: [{ id, name, stars (0-3, the best of Easy and Hard), gold, genre }]
+  function requests() {
+    const J = JJ(); if (!J || !Array.isArray(J.S.SONGS)) return [];
+    const d = jjSave(), played = d.played && typeof d.played === "object" ? d.played : {};
+    const list = J.S.SONGS.filter((s) => s && s.id && played[s.id]).map((s) => {
+      const b = field(d, "best", s.id), p = field(d, "perfect", s.id);
+      return { id: s.id, name: String(s.name || s.id), stars: Math.max(0, Math.min(3, Math.max(b.easy | 0, b.hard | 0))), gold: !!(p.easy || p.hard), genre: s.genre ? String(s.genre) : "" };
+    });
+    if (!list.some((r) => r.genre)) return list;
+    const order = []; list.forEach((r) => { if (order.indexOf(r.genre) < 0) order.push(r.genre); });
+    return list.map((r, i) => [r, i]).sort((a, b) => order.indexOf(a[0].genre) - order.indexOf(b[0].genre) || a[1] - b[1]).map((x) => x[0]);
+  }
+  function request(id) {
+    const J = JJ(); if (!J) return false;
+    const song = J.S.SONGS.find((s) => s.id === id); if (!song) return false;
+    let plan; try { plan = J.S.build(song); } catch (e) { return false; }
+    reqEnd(true);
+    // no count-in: the clicks are left out, and the song starts a breath before its first bar
+    const listen = Object.assign({}, plan, { events: plan.events.filter((e) => e.k !== "click") });
+    req = { id, name: String(song.name || id), plan: listen, from: Math.max(0, plan.count * plan.beat - 0.15), live: false, tries: 0 };
+    reqGo();
+    return true;
+  }
+  // start (or carry on) the request on the band's context, once the band is playing in the Lounge
+  function reqGo() {
+    const J = JJ(), me = req;
+    if (!J || !me || me.live || !ac || !gain || !timer || roomId !== "lounge") return;
+    if (!reqOut || reqOut.context !== ac) { reqOut = ac.createGain(); reqOut.gain.value = REQ_LEVEL; reqOut.connect(gain); }
+    J.M.host(ac, reqOut); J.M.groove(4);
+    me.live = true; me.waiting = true;
+    J.M.prepare(function go() {
+      if (req !== me || !me.live || !timer || roomId !== "lounge") return;
+      if (!J.M.start(me.plan, { chart: me.plan.bass, from: me.from, lead: 0.12 })) { if (++me.tries < 4) J.M.prepare(go); else reqEnd(); return; }
+      me.waiting = false;
+    });
+  }
+  function reqTick(now) {
+    next = Math.max(next, now + 0.05);
+    const J = JJ(), me = req; if (!J || !me.live || me.waiting) return;
+    const h = J.M.heard(); if (h == null) return;
+    me.from = Math.max(me.from, h);
+    if (h > me.plan.total) { reqEnd(); next = now + 0.6; }   // a breath, then the band's own tune from the top
+  }
+  function reqPause() {
+    const J = JJ(); if (!req || !req.live) return;
+    if (!req.waiting && J) { const h = J.M.heard(); if (h != null) req.from = Math.max(req.from, h); }
+    req.from = Math.max(0, req.from - 0.6); req.live = false; req.waiting = false;
+    if (J) J.M.stop();
+  }
+  // the request is over (or replaced): the band goes back to its own tune, from the top
+  function reqEnd(quiet) {
+    if (!req) return;
+    const J = JJ(); req = null; if (J) J.M.stop();
+    if (lounge) lounge.reset();
+    if (!quiet && onChange) { try { onChange(); } catch (e) { /* the page redraws next time */ } }
+  }
 
   // ---------- the Dinosaur Hall's dance clacks (2026-12-27) ----------
   // A finished skeleton's dance (js/museum.js) snaps its jaw with the very clack of the Hoodoo Digs win (its Sound Lab
@@ -622,6 +700,7 @@
     room(id) {
       const was = roomId; roomId = ROOM[id] || id === "lounge" ? id : "hall";
       if (roomId === "lounge" && was !== "lounge" && lounge) lounge.reset();   // walking in, the band starts the tune from the top
+      if (roomId !== "lounge" && req) reqEnd(true);   // walking out ends a request
       if (band && ac && roomId !== "lounge") band.setRoom(roomId, ac.currentTime);
       if (gain && ac && timer && was !== roomId) gain.gain.setTargetAtTime(level(), ac.currentTime, 0.3);
     },
@@ -629,16 +708,21 @@
     tunes: TUNES.map((t) => t.name),
     tune: () => lounge ? lounge.tune() : savedTune(),
     setTune(i) {
+      reqEnd(true);
       const k = ((i % TUNES.length) + TUNES.length) % TUNES.length;
       try { localStorage.setItem(TKEY, String(k)); } catch (e) { /* private mode: just for now */ }
       if (lounge) lounge.setTune(k);
       return k;
     },
-    beatLen: () => lounge ? lounge.beatLen() : 60 / TUNES[savedTune()].bpm,
+    beatLen: () => req ? req.plan.beat : lounge ? lounge.beatLen() : 60 / TUNES[savedTune()].bpm,
+    // the Jazz Jam songs you can request (Requests, above); request(id) plays one (false if it can't); requested() is
+    // the one playing ({ id, name, bpm } or null); onChange(f): f() when a request ends by itself
+    requests, request: (id) => request(id), requested: () => req ? { id: req.id, name: req.name, bpm: 60 / req.plan.beat } : null,
+    onChange(f) { onChange = f; },
     // a solo for `who` (lion, luigi, snowpig, leelee, pepper): null if the band is not playing, else how long until it
     // starts and how long it lasts, in seconds
     solo(who) {
-      if (!lounge || !timer || roomId !== "lounge" || !ac) return null;
+      if (!lounge || !timer || roomId !== "lounge" || !ac || req) return null;   // (during a request a solo is only seen)
       const beats = lounge.solo(who), B = lounge.beatLen();
       return { wait: Math.max(0, next - ac.currentTime), dur: beats * B };
     },
