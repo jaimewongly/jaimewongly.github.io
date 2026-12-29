@@ -322,7 +322,7 @@
   // 2. it taps each tile in turn and the tile pops honey gold (the same 2 s for 4, 5 or 6 letters)
   // 3. it flies back up to the skep, and the honeycomb inside fills cell by cell with honey
   // 4. then the card: the word, and Next word / Admire it
-  let showOn = null;
+  let showOn = null, cardAt = 0;   // cardAt: when the end card last came up or its show ended
   const fx = $("fx"), fly = $("flyBee"), trail = $("trail");
   const later = (ms, fn) => { if (showOn) showOn.timers.push(setTimeout(fn, ms)); };
   function stopShow() {
@@ -416,7 +416,7 @@
     cells.forEach((c, i) => later(i * each, () => { c.classList.add("full"); if (i % 5 === 2) c.classList.add("l"); if (i % 4 === 0) SND.honey(i / 4); }));
     later(cells.length * each + 250, () => { $("endBack").querySelector(".card").classList.add("ready"); $("endBee").classList.add("sit"); endShow(); });
   }
-  function endShow() { if (showOn) { showOn.timers.forEach(clearTimeout); showOn = null; } $("skip").hidden = true; SND.done(); drawTry(); }
+  function endShow() { cardAt = performance.now(); if (showOn) { showOn.timers.forEach(clearTimeout); showOn = null; } $("skip").hidden = true; SND.done(); drawTry(); }
   // a tap (after the 1.2 s grace), Enter, Space or Escape jumps to the final picture and the card
   function skipShow() {
     if (!showOn || performance.now() - showOn.started < GRACE) return false;
@@ -439,7 +439,7 @@
     const card = $("endBack").querySelector(".card");
     card.classList.toggle("ready", !won);
     [$("endText"), card.querySelector(".card-btns")].forEach((el) => el.classList.add("late"));
-    $("endBack").hidden = false; $("after").hidden = true;
+    $("endBack").hidden = false; $("after").hidden = true; cardAt = performance.now();
     clearTimeout(msgT); $("msg").className = "msg";
   }
   function closeEnd() { $("endBack").hidden = true; }
@@ -493,6 +493,10 @@
   $("nextBtn").addEventListener("click", () => { closeEnd(); startNew(); });
   $("afterNext").addEventListener("click", startNew);
   $("admireBtn").addEventListener("click", admire);
+  // a tap around the card (on the dimmed backdrop) closes it, the same as Admire it (wins.md); a tap on the card does
+  // nothing. Taps while the honeycomb fills skip the fill, and a tap in the first moment after is ignored, so the tap
+  // that skipped the show never closes the card it brought.
+  $("endBack").addEventListener("click", (e) => { if (e.target === $("endBack") && !showOn && performance.now() - cardAt >= 400) $("admireBtn").click(); });
   $("logo").addEventListener("click", () => { if (!$("game").hidden && !busy) openMenu(); });
 
   document.addEventListener("keydown", (e) => {
