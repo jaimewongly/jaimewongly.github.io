@@ -15,6 +15,7 @@
   const INK = "#7a4e32", CREAM = "#fffaf3";
   const LANE_COL = ["#8fdc9a", "#8fc6f0", "#ff9fb2", "#ffd45e"];
   const LANE_DEEP = ["#5aa86a", "#4f8fb0", "#d0607a", "#d9a72a"];
+  const EZ_COL = "#ffd45e", EZ_DEEP = "#d9a72a";   // Easy's one colour: the bar and every note
   const KEY_LANE = { d: 0, f: 1, j: 2, k: 3, 1: 0, 2: 1, 3: 2, 4: 3, ArrowLeft: 0, ArrowDown: 1, ArrowUp: 2, ArrowRight: 3 };
   const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -199,7 +200,7 @@
   // ---------- the set list ----------
   function drawMenu() {
     $("diffEasy").setAttribute("aria-pressed", save.diff === "easy"); $("diffHard").setAttribute("aria-pressed", save.diff === "hard");
-    $("diffNote").textContent = save.diff === "easy" ? "Easy: the beats. Any string counts." : "Hard: every note, on its own string.";
+    $("diffNote").textContent = save.diff === "easy" ? "Easy: the beats, on one wide bar. Tap anywhere." : "Hard: every note, on its own string.";
     const list = $("songs"); let h = "";
     S.SONGS.forEach((s, i) => {
       const open = unlocked(i), b = bestOf(s.id), p = perfectOf(s.id);
@@ -241,7 +242,7 @@
     play = { i, song, plan, notes, diff, gl: 0, gf: 0, per, dropAt: -9, lastLane: 1, paw: 1, pawHit: -9, fx: [], state: "load", travel: Math.max(1.3, Math.min(2.2, 3.4 * plan.beat)), sections: plan.sections, lastTs, lastTe };
     hideCard(); show("play");
     $("songName").textContent = song.name;
-    $("hintLine").textContent = i === 0 && !again && !save.played[song.id] ? "Tap a string as its note reaches the ring." : "";
+    $("hintLine").textContent = i === 0 && !again && !save.played[song.id] ? "Tap " + (diff === "easy" ? "anywhere as each note reaches the bar." : "a string as its note reaches the ring.") : "";
     lightStage(); soloLight(null); grooveRest(); stageBox.classList.add("live"); grooveLevel(0); drawLamps();
     stageBox.style.setProperty("--beat", (plan.beat * (plan.bpb === 3 ? 1.5 : 2)).toFixed(3) + "s");
     $("tuning").hidden = false;
@@ -309,6 +310,12 @@
   };
   const spacing = (G, y) => { const u = Math.max(0, Math.min(1.2, (y - G.top) / (G.pluckY - G.top))); return (G.tw + (G.bw - G.tw) * u) / 3.95; };
   const ringR = (G) => Math.min(28, spacing(G, G.pluckY) * 0.36);
+  // Easy: any string counts, so every note falls down the middle onto one wide bar across all four strings
+  const easyOn = () => !!(play && play.diff === "easy");
+  const barHalf = (G) => [1.5 * spacing(G, G.pluckY) + ringR(G), ringR(G) * 0.86];
+  // (a note: a wide pill across the four strings, never thinner than 7 px either side, so it reads from the top)
+  const ezHalf = (G, y) => { const r = noteR(G, y); return [1.5 * spacing(G, y) + r * 0.9, Math.max(7, r * 0.82)]; };
+  const ezRib = (G, y) => noteR(G, y) * 1.7;
   const laneX = (G, lane, y) => G.cx + (lane - 1.5) * spacing(G, y);
   const K = 1.25;
   const yAt = (G, p) => (p >= 0 ? G.pluckY - (G.pluckY - G.top) * (p * (1 + K)) / (1 + K * p) : G.pluckY - (G.pluckY - G.top) * p * (1 + K));
@@ -353,17 +360,19 @@
     }
     // the strings: thick low E to thin G, cream with a soft outline; the plucked one shimmers a moment
     for (let l = 0; l < 4; l++) {
-      const w = 4.2 - l * 0.7, x0 = laneX(G, l, -4), x1 = laneX(G, l, endY);
+      const ez = easyOn(), yEnd = ez ? G.pluckY : endY;   // (Easy: the strings end inside the bar, no stubs below it)
+      const w = 4.2 - l * 0.7, x0 = laneX(G, l, -4), x1 = laneX(G, l, yEnd);
       const ring = play && play.ringOn && play.ringOn[l] > performance.now();
       const ww = w + (lv >= 4 ? 0.8 : 0);
-      g.strokeStyle = INK; g.lineWidth = ww + 2.2; g.beginPath(); g.moveTo(x0, -4); g.lineTo(x1, endY); g.stroke();
+      g.strokeStyle = INK; g.lineWidth = ww + 2.2; g.beginPath(); g.moveTo(x0, -4); g.lineTo(x1, yEnd); g.stroke();
       g.strokeStyle = ring ? "#fff4c8" : STR[lv][l]; g.lineWidth = ww; g.beginPath(); g.moveTo(x0, -4);
-      if (ring && !reduced()) { const n = 18; for (let i = 1; i <= n; i++) { const t = i / n, y = -4 + (endY + 4) * t; g.lineTo(x0 + (x1 - x0) * t + Math.sin(t * Math.PI) * Math.sin(performance.now() / 18 + t * 9) * 2.2, y); } }
-      else g.lineTo(x1, endY);
+      if (ring && !reduced()) { const n = 18; for (let i = 1; i <= n; i++) { const t = i / n, y = -4 + (yEnd + 4) * t; g.lineTo(x0 + (x1 - x0) * t + Math.sin(t * Math.PI) * Math.sin(performance.now() / 18 + t * 9) * 2.2, y); } }
+      else g.lineTo(x1, yEnd);
       g.stroke();
     }
-    // the rings at the pluck line
-    for (let l = 0; l < 4; l++) {
+    // the rings at the pluck line (Easy: one wide bar)
+    if (easyOn()) drawBar(G, lv, bt, still);
+    else for (let l = 0; l < 4; l++) {
       // a missed note gives its ring a small soft wobble
       const sh = play && play.ringMiss ? Math.max(0, 1 - (performance.now() - play.ringMiss[l]) / 260) : 0;
       const x = laneX(G, l, G.pluckY) + (sh && !reduced() ? Math.sin(sh * 22) * 3.2 * sh : 0), pressed = lanesDown[l], r = ringR(G);
@@ -381,6 +390,21 @@
     drawPaw(G);
     drawFx(G);
   }
+  // Easy's hit bar: a long ring across all four strings; a miss wobbles it, any finger down lights it
+  function drawBar(G, lv, bt, still) {
+    const sh = play.ringMiss ? Math.max(0, 1 - (performance.now() - Math.max(...play.ringMiss)) / 260) : 0;
+    const [hw, hh] = barHalf(G), x = G.cx + (sh && !reduced() ? Math.sin(sh * 22) * 3.2 * sh : 0), y = G.pluckY;
+    const pressed = lanesDown.some(Boolean), pill = (e) => rr(x - hw - e, y - hh - e, 2 * (hw + e), 2 * (hh + e), hh + e);
+    if (lv >= 3) { pill(7 + (lv >= 4 && !still ? 2.2 * Math.max(0, 1 - (bt - Math.floor(bt)) * 2.5) : 0)); g.lineWidth = 3; g.strokeStyle = EZ_COL; g.stroke(); }
+    pill(0); g.fillStyle = pressed ? EZ_COL : "#2b1f1c"; g.fill(); g.lineWidth = 4.5; g.strokeStyle = EZ_COL; g.stroke();
+    pill(2.6); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
+    pill(-2.6); g.lineWidth = 1.5; g.stroke();
+  }
+  // an Easy note: a wide pill, an outer colour round an inner one
+  function ezNote(x, y, hw, hh, out, inn) {
+    rr(x - hw, y - hh, hw * 2, hh * 2, hh); g.fillStyle = out; g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke();
+    const ih = hh * 0.52, iw = hw - hh * 0.48; rr(x - iw, y - ih, iw * 2, ih * 2, ih); g.fillStyle = inn; g.fill(); g.lineWidth = 1.8; g.stroke();
+  }
   function noteR(G, y) { return Math.max(7, Math.min(23, spacing(G, y) * 0.3)); }
   // a hold's head: a long bead in the string's colour, so it never looks like a tap's round cream bead
   function holdHead(x, y, r, l) {
@@ -389,7 +413,7 @@
     rr(x - w * 0.46, y - h * 0.62, w * 0.92, h * 1.24, w * 0.46); g.fillStyle = CREAM; g.fill(); g.lineWidth = 1.8; g.stroke();
   }
   function drawNotes(G, now, list) {
-    const T = play.travel;
+    const T = play.travel, ez = easyOn(), X = (l, y) => (ez ? G.cx : laneX(G, l, y));
     // back to front: the far ones first
     for (let i = list.length - 1; i >= 0; i--) {
       const n = list[i];
@@ -399,15 +423,16 @@
       const pH = (n.ts - now) / T, l = n.lane, playable = n.play || n.auto;
       if (!playable) {   // Easy: the in-between notes play by themselves; a small dot shows them go by
         const y = yAt(G, pH); if (y > G.pluckY + 6 || y < G.top) continue;
-        g.beginPath(); g.arc(laneX(G, l, y), y, noteR(G, y) * 0.28, 0, Math.PI * 2); g.fillStyle = "#6a5048"; g.fill();
+        g.beginPath(); g.arc(X(l, y), y, noteR(G, y) * 0.28, 0, Math.PI * 2); g.fillStyle = "#6a5048"; g.fill();
         continue;
       }
       if (n.judged === "miss" && n.missAt) {   // greyed, tipping off the string and fading
         const k = Math.min(1, (performance.now() - n.missAt) / 520); if (k >= 1) continue;
-        const y0 = G.pluckY + 4, drop = reduced() ? 0 : k * k * 70, side = reduced() ? 0 : (n.lane < 2 ? -1 : 1) * k * 26;
-        const x = laneX(G, l, y0) + side, y = y0 + drop, r = noteR(G, y0) * (1 - k * 0.25);
+        const y0 = G.pluckY + 4, drop = reduced() ? 0 : k * k * 70, side = reduced() || ez ? 0 : (n.lane < 2 ? -1 : 1) * k * 26;
+        const x = X(l, y0) + side, y = y0 + drop, r = noteR(G, y0) * (1 - k * 0.25);
         g.globalAlpha = 1 - k;
-        if (n.hold) { const w = r * 0.92, h = r * 1.5; rr(x - w, y - h, w * 2, h * 2, w); } else { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); }
+        if (ez) { const [hw, hh] = ezHalf(G, y0); rr(x - hw * (1 - k * 0.25), y - hh * (1 - k * 0.25), hw * 2 * (1 - k * 0.25), hh * 2 * (1 - k * 0.25), hh * (1 - k * 0.25)); }
+        else if (n.hold) { const w = r * 0.92, h = r * 1.5; rr(x - w, y - h, w * 2, h * 2, w); } else { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); }
         g.fillStyle = "#9a8a84"; g.fill(); g.lineWidth = 2.4; g.strokeStyle = INK; g.stroke();
         g.globalAlpha = 1; continue;
       }
@@ -422,8 +447,8 @@
           const y0 = Math.min(G.pluckY + 30, yAt(G, holding ? 0 : headP)), y1 = Math.max(G.top, yAt(G, pT));
           if (y0 > y1) {
             const N = 14, ring = holding && !reduced(), side = (k, sc) => {
-              const y = y0 + (y1 - y0) * k, w = noteR(G, y) * sc, wob = ring ? Math.sin(tNow / 30 + k * 14) * 1.6 * (1 - k * 0.6) : 0;
-              return [laneX(G, l, y), y, w + wob];
+              const y = y0 + (y1 - y0) * k, w = (ez ? ezRib(G, y) : noteR(G, y)) * sc, wob = ring ? Math.sin(tNow / 30 + k * 14) * 1.6 * (1 - k * 0.6) : 0;
+              return [X(l, y), y, w + wob];
             };
             const ribbon = (sc) => {
               g.beginPath();
@@ -432,21 +457,24 @@
               for (let q = N; q >= 0; q--) { const [x, y, w] = side(q / N, sc); g.lineTo(x + w, y); }
               g.closePath();
             };
-            ribbon(0.86); g.fillStyle = n.broke ? "#8a6c62" : LANE_DEEP[l]; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
-            ribbon(0.44); g.fillStyle = n.broke ? "#a8948a" : holding ? "#fff4c8" : LANE_COL[l]; g.fill();
+            ribbon(0.86); g.fillStyle = n.broke ? "#8a6c62" : ez ? EZ_DEEP : LANE_DEEP[l]; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
+            ribbon(0.44); g.fillStyle = n.broke ? "#a8948a" : holding ? "#fff4c8" : ez ? EZ_COL : LANE_COL[l]; g.fill();
           }
         }
         if (holding) {   // the head sits in its ring while held, a ring of light breathing round it
-          const x = laneX(G, l, G.pluckY), r = noteR(G, G.pluckY), pulse = reduced() ? 0 : Math.sin(tNow / 90) * 1.6;
-          g.beginPath(); g.arc(x, G.pluckY, ringR(G) + 5 + pulse, 0, Math.PI * 2); g.lineWidth = 3.4; g.strokeStyle = "#fff4c8"; g.stroke();
-          holdHead(x, G.pluckY, r, l);
+          const x = X(l, G.pluckY), r = noteR(G, G.pluckY), pulse = reduced() ? 0 : Math.sin(tNow / 90) * 1.6;
+          if (ez) { const [bw, bh] = barHalf(G), e = 5 + pulse; rr(G.cx - bw - e, G.pluckY - bh - e, 2 * (bw + e), 2 * (bh + e), bh + e); }
+          else { g.beginPath(); g.arc(x, G.pluckY, ringR(G) + 5 + pulse, 0, Math.PI * 2); }
+          g.lineWidth = 3.4; g.strokeStyle = "#fff4c8"; g.stroke();
+          if (ez) { const [hw, hh] = ezHalf(G, G.pluckY); ezNote(x, G.pluckY, hw, hh, EZ_COL, CREAM); } else holdHead(x, G.pluckY, r, l);
         }
         if (holding || (n.judged && n.judged !== "miss")) { g.globalAlpha = 1; continue; }
         const y = yAt(G, pH); if (y < G.top - 10 || y > G.pluckY + 24) { g.globalAlpha = 1; continue; }
-        holdHead(laneX(G, l, y), y, noteR(G, y), l);
+        if (ez) { const [hw, hh] = ezHalf(G, y); ezNote(G.cx, y, hw, hh, EZ_COL, CREAM); } else holdHead(laneX(G, l, y), y, noteR(G, y), l);
         g.globalAlpha = 1; continue;
       }
       const y = yAt(G, pH); if (y < G.top - 10 || y > G.pluckY + 24) { g.globalAlpha = 1; continue; }
+      if (ez) { const [hw, hh] = ezHalf(G, y), k = n.light ? 0.86 : 1; ezNote(G.cx, y, hw, hh * k, CREAM, EZ_COL); g.globalAlpha = 1; continue; }
       const x = laneX(G, l, y), r = noteR(G, y) * (n.light ? 0.86 : 1);
       g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = CREAM; g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke();
       g.beginPath(); g.arc(x, y, r * 0.52, 0, Math.PI * 2); g.fillStyle = LANE_COL[l]; g.fill(); g.lineWidth = 1.8; g.stroke();
@@ -487,7 +515,14 @@
     if (!play) return;
     play.fx.forEach((f) => {
       const k = (t - f.at) / f.life, x = laneX(G, f.lane, G.pluckY), r0 = ringR(G);
-      if (f.kind === "burst" && !reduced()) {
+      if (f.kind === "burst" && f.wide && !reduced()) {   // Easy: little rays all round the bar
+        const [hw, hh] = barHalf(G), d0 = 6 + k * 8, d1 = d0 + 7 - k * 4, y = G.pluckY, rays = [];
+        for (let i = 0; i < 4; i++) { const xi = G.cx + (i - 1.5) * hw * 0.5; rays.push([xi, y - hh - d0, xi, y - hh - d1], [xi, y + hh + d0, xi, y + hh + d1]); }
+        rays.push([G.cx - hw - d0, y, G.cx - hw - d1, y], [G.cx + hw + d0, y, G.cx + hw + d1, y]);
+        g.lineCap = "round"; g.globalAlpha = 1 - k;
+        rays.forEach(([a, b, c, d]) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.strokeStyle = INK; g.lineWidth = 6; g.stroke(); g.strokeStyle = f.col; g.lineWidth = 2.8; g.stroke(); });
+        g.lineCap = "butt"; g.globalAlpha = 1;
+      } else if (f.kind === "burst" && !reduced()) {
         for (let i = 0; i < 8; i++) {
           const a = i * Math.PI / 4 + 0.39, d0 = r0 + 6 + k * 8, d1 = d0 + 7 - k * 4;
           g.strokeStyle = INK; g.lineWidth = 6; g.lineCap = "round"; g.globalAlpha = 1 - k;
@@ -558,9 +593,11 @@
     M.buzz("light");
     if (best.hold) { best.holding = lane; }
     grooveAdd(0.9);
-    play.lastLane = best.lane; play.pawHit = performance.now();
-    play.ringOn = play.ringOn || [0, 0, 0, 0]; play.ringOn[best.lane] = performance.now() + 260;
-    play.fx.push({ kind: "burst", lane: best.lane, at: performance.now(), life: 320, col: "#ffe08a" });
+    // (Easy: the paw and the string that rings are the ones tapped, wherever that was)
+    const pl = easy ? lane : best.lane;
+    play.lastLane = pl; play.pawHit = performance.now();
+    play.ringOn = play.ringOn || [0, 0, 0, 0]; play.ringOn[pl] = performance.now() + 260;
+    play.fx.push({ kind: "burst", lane: pl, at: performance.now(), life: 320, col: "#ffe08a", wide: easy });
     pluckStage();
   }
   function release(lane, perf) {
@@ -581,7 +618,7 @@
   const liftEarly = (n) => Math.max(0.2, Math.min(0.45, (n.te - n.ts) * 0.3));
   // a hold still going: a finger on it (its lane, 0 counts), or let go near the end and ringing out
   const held = (n) => n.hold && !n.done && !n.broke && ((n.holding != null && n.holding !== false) || !!n.coast);
-  function holdDone(n) { n.done = true; n.holding = false; grooveAdd(0.5); play.fx.push({ kind: "burst", lane: n.lane, at: performance.now(), life: 300, col: "#ffe08a" }); }
+  function holdDone(n) { n.done = true; n.holding = false; grooveAdd(0.5); play.fx.push({ kind: "burst", lane: n.lane, at: performance.now(), life: 300, col: "#ffe08a", wide: easyOn() }); }
   function releaseAll(kind) {
     pointers.clear(); keysDown.clear();
     for (let l = 0; l < 4; l++) lanesDown[l] = false;
@@ -699,7 +736,7 @@
       else if (k % 2 === 0) M.buzz("light");
     }
     // Lion's notes pluck themselves as they reach the rings
-    play.showNotes.forEach((n) => { if (!n.judged && now >= n.ts) { n.judged = "auto"; play.lastLane = n.lane; play.pawHit = performance.now(); play.ringOn = play.ringOn || [0, 0, 0, 0]; play.ringOn[n.lane] = performance.now() + 200; play.fx.push({ kind: "burst", lane: n.lane, at: performance.now(), life: 300, col: LANE_COL[n.lane] }); if (cur.spots[show_.spot] && cur.spots[show_.spot].who === "lion") pluckStage(); } });
+    play.showNotes.forEach((n) => { if (!n.judged && now >= n.ts) { n.judged = "auto"; play.lastLane = n.lane; play.pawHit = performance.now(); play.ringOn = play.ringOn || [0, 0, 0, 0]; play.ringOn[n.lane] = performance.now() + 200; play.fx.push({ kind: "burst", lane: n.lane, at: performance.now(), life: 300, col: LANE_COL[n.lane], wide: easyOn() }); if (cur.spots[show_.spot] && cur.spots[show_.spot].who === "lion") pluckStage(); } });
     $("progFill").style.width = "100%";
     grooveLevel(4); stageFrame(now, cur.beat, 4, true);
     if (b >= cur.end + 0.8 / cur.beat) endShow();
