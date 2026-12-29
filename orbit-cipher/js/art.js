@@ -13,9 +13,16 @@
   const COL = {
     lapis: "#3d5b94", lapisLight: "#4767a1", lapisDark: "#35508a", gore: "#334c80", hole: "#2f4679",
     gold: "#e8c36a", goldDeep: "#c99a3a", track: "#d9b46c", trackLine: O, border: "#ecd6a8", borderDot: "#c4673d",
-    rim: "#e3ab3c", rimLight: "#f8dc8a", rimDeep: "#b98222", cream: "#fff4e0", dash: "#f6e6bf",
+    rim: "#e3ab3c", rimLight: "#f8dc8a", rimDeep: "#b98222", cream: "#fff4e0", dash: "#fff1cf",
     night: "#1d2146", nightLight: "#262b57", star: "#fff2cf", wood: "#6b4630",
   };
+  // ?style= (test pages only: the alternate-look mock-ups for Jaime): b = a night-blue dome with gold-leaf rings,
+  // c = a parchment star chart. The game itself always uses the fresco.
+  const STY = typeof location !== "undefined" && new URLSearchParams(location.search).get("demo") ? new URLSearchParams(location.search).get("style") : null;
+  if (STY === "b") Object.assign(COL, { lapis: "#1e2550", lapisLight: "#232b5a", lapisDark: "#1a2048", gore: "#2c3566", hole: "#151a3a",
+    gold: "#f0c75a", track: "#e3ab3c", border: "#2c3566", borderDot: "#f0c75a" });
+  if (STY === "c") Object.assign(COL, { lapis: "#f1e0b8", lapisLight: "#f5e7c6", lapisDark: "#ead5a6", gore: "#d9c08c", hole: "#e3cc98",
+    gold: "#b98a4a", track: "#c99a5a", border: "#e3cfa0", borderDot: "#a0603a", dash: "#7a4e32" });
   // the planets: each has its own shape and markings, so they can be told apart without colour
   const PL = {
     ringed: { name: "ringed planet", body: "#e8b04a", mark: "#c4673d" },
@@ -123,15 +130,15 @@
   // dotted inside (bands, craters, the ring), so even the outlines tell the planets apart. Home: solid gold edges.
   function silhouette(kind, x, y, r, home) {
     const rr = r * 1.08, col = home ? COL.gold : COL.dash;
-    const edge = home ? `stroke="${col}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"` : `stroke="${col}" stroke-width="2.6" stroke-dasharray="3.4 3.2" stroke-linecap="round" stroke-linejoin="round"`;
-    const inner = home ? `stroke="${col}" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.9"` : `stroke="${col}" stroke-width="1.7" stroke-dasharray="2.2 3" stroke-linecap="round" fill="none" opacity="0.85"`;
+    const edge = home ? `stroke="${col}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"` : `stroke="${col}" stroke-width="3" stroke-dasharray="3.8 3" stroke-linecap="round" stroke-linejoin="round"`;
+    const inner = home ? `stroke="${col}" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.9"` : `stroke="${col}" stroke-width="2.4" stroke-dasharray="2.6 2.6" stroke-linecap="round" fill="none"`;
     const circ = `<circle cx="${R2(x)}" cy="${R2(y)}" r="${R2(rr)}" fill="${COL.hole}" ${edge}/>`;
     if (kind === "ringed") {
-      const rx = rr * 1.45, ry = rr * 0.42;
+      const rx = rr * 1.55, ry = rr * 0.48;
       return `<ellipse cx="${R2(x)}" cy="${R2(y)}" rx="${R2(rx)}" ry="${R2(ry)}" fill="none" ${edge}/>` + circ;
     }
     if (kind === "striped") return circ + `<path d="M${R2(x - rr * 0.82)} ${R2(y - rr * 0.36)}h${R2(rr * 1.64)}M${R2(x - rr * 0.86)} ${R2(y + rr * 0.3)}h${R2(rr * 1.72)}" ${inner}/>`;
-    if (kind === "crater") return circ + [[-0.35, -0.3, 0.24], [0.38, -0.05, 0.19], [-0.05, 0.42, 0.2]].map(([dx, dy, q]) => `<circle cx="${R2(x + dx * rr)}" cy="${R2(y + dy * rr)}" r="${R2(q * rr)}" ${inner}/>`).join("");
+    if (kind === "crater") return circ + [[-0.33, -0.28, 0.28], [0.4, -0.02, 0.22], [-0.04, 0.44, 0.22]].map(([dx, dy, q]) => `<circle cx="${R2(x + dx * rr)}" cy="${R2(y + dy * rr)}" r="${R2(q * rr)}" ${inner}/>`).join("");
     return `<path d="${outlinePath(kind, x, y, rr)}" fill="${COL.hole}" ${edge}/>`;
   }
 
@@ -163,8 +170,8 @@
     // the dome's eight gores (its painted panels)
     for (let i = 0; i < 8; i++) { const a = i * 45 + 22.5, [x1, y1] = at(g.hub + 8, a), [x2, y2] = at(170, a); s += `<path d="M${R2(x1)} ${R2(y1)}L${R2(x2)} ${R2(y2)}" stroke="${COL.gore}" stroke-width="2"/>`; }
     // gold painted stars between the tracks
-    const between = (d) => g.radii.every((rr) => Math.abs(d - rr) > 7);
-    scatter(90, 11, g.hub + 10, 166).forEach(([[x, y], t]) => {
+    const between = (d) => g.radii.every((rr) => Math.abs(d - rr) > g.pr + 3);
+    scatter(60, 11, g.hub + 10, 166).forEach(([[x, y], t]) => {
       const d = Math.hypot(x - C, y - C);
       if (!between(d)) return;
       s += t < 0.3 ? star8(x, y, 4.5 + t * 6, COL.gold) : `<circle cx="${R2(x)}" cy="${R2(y)}" r="${R2(1.2 + t * 1.2)}" fill="${COL.gold}"/>`;
@@ -213,38 +220,34 @@
 
   // ---------- the levers ----------
   const ROMAN = ["1", "2", "3", "4", "5"];   // lever numbers (plain digits read better than Roman numerals when small)
-  // a little turn arrow under a planet: one clockwise arc for one notch, two arcs for two notches, and a red arc the
-  // other way for backwards (so backwards stands out by colour and by direction)
+  // how a lever turns one ring, as a little pill under the planet: +1 (one notch onwards), +2 (two notches), and a red
+  // pill for -1 (one notch backwards). Numbers read faster than arrows when they're small.
   function turnMark(x, y, s) {
-    const one = (dx, cw, col) => {
-      const cx = x + dx;
-      const arc = cw ? `M${R2(cx + 3.2)} ${R2(y + 3)}A4.3 4.3 0 1 1 ${R2(cx + 3.6)} ${R2(y - 2.6)}` : `M${R2(cx - 3.2)} ${R2(y + 3)}A4.3 4.3 0 1 0 ${R2(cx - 3.6)} ${R2(y - 2.6)}`;
-      const head = cw ? `M${R2(cx + 1.2)} ${R2(y - 4.8)}L${R2(cx + 4.6)} ${R2(y - 3.4)}L${R2(cx + 2.6)} ${R2(y - 0.2)}` : `M${R2(cx - 1.2)} ${R2(y - 4.8)}L${R2(cx - 4.6)} ${R2(y - 3.4)}L${R2(cx - 2.6)} ${R2(y - 0.2)}`;
-      return `<path d="${arc}" fill="none" stroke="${col}" stroke-width="2.1" stroke-linecap="round"/><path d="${head}" fill="none" stroke="${col}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`;
-    };
-    if (s === 2) return one(-4.6, true, O) + one(4.6, true, O);
-    if (s < 0) return one(0, false, "#c4473d");
-    return one(0, true, O);
+    const back = s < 0, txt = back ? "\u22121" : "+" + s;
+    return `<rect x="${R2(x - 10.5)}" y="${R2(y - 6.6)}" width="21" height="13.2" rx="6.6" fill="${back ? "#c4473d" : "#fff4e0"}" ${ST(1.5)}/>` +
+      `<text x="${R2(x)}" y="${R2(y + 3.7)}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="10.5" fill="${back ? "#fff4e0" : "#5a3a22"}">${txt}</text>`;
   }
-  // one lever: a brass handle in a slot, its number on the knob, over a brass plate that shows the planets it turns,
-  // each with a little arrow under it for how. 96 x 92.
+  // one lever: a brass handle on a pivot in a brass housing (its number on a round tag beside it), over a brass plate that shows
+  // the planets it turns, with a +1 / +2 / -1 pill under each. 96 x 92. At rest it leans back; a pull tips it forward.
   function lever(i, L, planets) {
-    const W = 96, slot = `<rect x="41" y="3" width="14" height="36" rx="7" fill="#4a2f1c" ${ST(2)}/>` +
-      `<rect x="45.5" y="7" width="5" height="28" rx="2.5" fill="#2f1d12"/>`;
-    const arm = `<g class="lv-arm"><path d="M48 36L48 14" stroke="${O}" stroke-width="8" stroke-linecap="round"/>` +
-      `<path d="M48 36L48 14" stroke="${COL.goldDeep}" stroke-width="4.4" stroke-linecap="round"/>` +
-      `<circle cx="48" cy="12" r="11" fill="#c4473d" ${ST(2.2)}/>` +
-      `<text x="48" y="16.4" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="13" fill="#fff4e0">${ROMAN[i]}</text></g>` +
-      `<circle cx="48" cy="37" r="5" fill="${COL.rim}" ${ST(2)}/><circle cx="48" cy="37" r="1.6" fill="${O}"/>`;
-    const k = L.length, span = W - 12, step = Math.min(32, span / k), x0 = 6 + (span - step * k) / 2 + step / 2;
+    const W = 96;
+    const housing = `<path d="M24 42A24 24 0 0 1 72 42Z" fill="${COL.rim}" ${ST(2.2)}/>` +
+      `<path d="M31 42A17 17 0 0 1 65 42" fill="none" stroke="#4a2f1c" stroke-width="5" stroke-linecap="round"/>`;
+    const arm = `<g class="lv-arm"><path d="M48 40L48 12" stroke="${O}" stroke-width="7.6" stroke-linecap="round"/>` +
+      `<path d="M48 40L48 12" stroke="${COL.goldDeep}" stroke-width="4" stroke-linecap="round"/>` +
+      `<rect x="43.5" y="2" width="9" height="15" rx="4.5" fill="#c4473d" ${ST(2)}/><path d="M46 5.5v6" stroke="#e98471" stroke-width="1.8" stroke-linecap="round"/></g>` +
+      `<circle cx="48" cy="40" r="4.6" fill="#5a3a22" ${ST(1.8)}/>` +
+      `<circle cx="13" cy="25" r="10" fill="#f8dc8a" ${ST(2)}/>` +
+      `<text x="13" y="29.6" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="13" fill="#5a3a22">${ROMAN[i]}</text>`;
+    const k = L.length, span = W - 10, step = Math.min(32, span / k), x0 = 5 + (span - step * k) / 2 + step / 2;
     let icons = "";
     L.forEach((t, j) => {
       const x = x0 + j * step;
-      icons += planet(planets[t.r], x, 59.5, 8.4, 1.6) + `<g transform="translate(${R2(x)} 79.5) scale(1.12)">${turnMark(0, 0, t.s)}</g>`;
+      icons += planet(planets[t.r], x, 60.5, 8.6, 1.6) + turnMark(x, 79.5, t.s);
     });
-    const plate = `<rect x="2" y="44" width="92" height="46" rx="8" fill="${COL.rim}" ${ST(2.2)}/>` +
-      `<rect x="5.5" y="47.5" width="85" height="39" rx="5.5" fill="none" stroke="${COL.rimLight}" stroke-width="1.6"/>`;
-    return `<svg viewBox="0 0 ${W} 92" aria-hidden="true">${slot}${arm}${plate}${icons}</svg>`;
+    const plate = `<rect x="2" y="47" width="92" height="44" rx="8" fill="${COL.rim}" ${ST(2.2)}/>` +
+      `<rect x="5.5" y="50.5" width="85" height="37" rx="5.5" fill="none" stroke="${COL.rimLight}" stroke-width="1.6"/>`;
+    return `<svg viewBox="0 0 ${W} 92" aria-hidden="true">${housing}${arm}${plate}${icons}</svg>`;
   }
   // the header's little ornament: a ringed planet that bobs gently
   function ornament() { return `<svg viewBox="-20 -20 40 40" aria-hidden="true"><g class="orn-bob">${planet("ringed", 0, 0, 9, 1.8)}</g></svg>`; }

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Orbit Cipher: art sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>body { margin: 0; padding: 16px; background: #f7ecd9; font: 600 14px Fredoka, sans-serif; color: #5a3a22; width: 1180px; }
+h2 { margin: 14px 0 6px; font-size: 18px; } .row { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; }
+.cell { text-align: center; } svg { display: block; }</style></head>
+<body>
+<!-- Every drawing in the game for the art review (art-review.md): each planet large and at play size, its silhouette
+     dotted and home, every lever mark, levers with one to three planets, the night sky pieces and the cover buddy's prop. -->
+<h2>Planets (large, then at phone play size) with their silhouettes: dotted, and home (gold)</h2><div class="row" id="planets"></div>
+<h2>Lever plates: one, two and three planets; forward one, forward two, backwards</h2><div class="row" id="levers"></div>
+<h2>Night sky pieces (the win)</h2><div class="row" id="sky"></div>
+<script src="../js/orrery.js"></script>
+<script src="../js/art.js"></script>
+<script>
+const LAP = ART.COL.lapis;
+const box = (w, h, vb, inner, bg) => `<svg width="${w}" height="${h}" viewBox="${vb}">${bg ? `<rect x="-999" y="-999" width="3000" height="3000" fill="${bg}"/>` : ""}${inner}</svg>`;
+document.getElementById("planets").innerHTML = Orrery.PLANETS.map((k) =>
+  `<div class="cell">${box(160, 120, "-40 -30 80 60", ART.planet(k, -14, 0, 14), LAP).replace("</svg>", ART.silhouette(k, 22, -12, 9, false) + ART.silhouette(k, 22, 14, 9, true) + "</svg>")}` +
+  `<div>${ART.PL[k].name}</div>${box(160, 40, "-80 -10 160 20", ART.planet(k, -40, 0, 7) + ART.silhouette(k, 0, 0, 7, false) + ART.silhouette(k, 40, 0, 7, true), LAP)}</div>`).join("");
+const P = Orrery.PLANETS;
+const sets = [[[0, 1]], [[1, 2], [3, 1]], [[0, 1], [2, 2], [4, -1]], [[4, -1], [0, -1]], [[2, 2], [3, 2], [1, 1]]];
+document.getElementById("levers").innerHTML = sets.map((L, i) => `<div class="cell" style="background:#6b4630;padding:8px;border-radius:12px">` +
+  ART.lever(i, L.map(([r, s]) => ({ r, s })), P).replace('<svg ', '<svg width="192" height="184" ') + `</div>`).join("") +
+  sets.slice(0, 3).map((L, i) => `<div class="cell" style="background:#6b4630;padding:4px;border-radius:8px">` + ART.lever(i, L.map(([r, s]) => ({ r, s })), P).replace('<svg ', '<svg width="70" height="67" ') + `<div style="color:#f8dc8a">70 px</div></div>`).join("");
+const st = ART.skyStars().slice(0, 12).map((s) => s.big ? ART.star4(s.x, s.y, s.r, ART.COL.star, 'stroke="#7a4e32" stroke-width="1.4"') : `<circle cx="${s.x}" cy="${s.y}" r="${s.r}" fill="${ART.COL.star}"/>`).join("");
+document.getElementById("sky").innerHTML = box(400, 400, "0 0 400 400", ART.nightSky() + st + ART.skyMoon(300, 104, 22) + P.map((k, i) => ART.planet(k, 112 + i * 44, 262 - Math.sin(i / 4 * Math.PI) * 22, 13, 1.8)).join("") + ART.rim()) +
+  box(220, 220, "-110 -110 220 220", ART.planet("ringed", 0, 0, 60, 4), "#c9d7ed");
+document.title = "ready";
+</script>
+</body>
+</html>

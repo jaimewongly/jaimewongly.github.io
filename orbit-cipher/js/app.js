@@ -293,7 +293,7 @@
     const p = game.puzzle, s = store.stats[game.key];
     $("presses").textContent = game.presses.length;
     $("fewest").textContent = `Fewest ${p.best}`;
-    $("tally").textContent = s && s.perfect ? `Perfect ${s.perfect}` : "";
+    $("tally").textContent = s && s.perfect ? `Perfect solves ${s.perfect}` : "";
     $("undo-btn").disabled = game.solved || !game.presses.length;
     $("restart-btn").disabled = game.solved || !game.presses.length;
     $("hint-btn").disabled = game.solved;
@@ -311,7 +311,7 @@
   // fit the dome so the header, tip line, levers and buttons all stay in view
   function fitBoard() {
     const wrap = $("board-wrap"), top = wrap.getBoundingClientRect().top + scrollY;
-    const side = matchMedia("(orientation: landscape) and (max-height: 520px)").matches;
+    const side = matchMedia("(orientation: landscape) and (max-height: 520px), (min-width: 1000px) and (min-aspect-ratio: 5/4)").matches;
     const below = side ? 0 : [".hint-slot", "#console", ".tools"].reduce((n, s) => { const e = document.querySelector(s); const r = e ? e.getBoundingClientRect().height : 0; return n + (r > 0 ? r + 8 : 0); }, 0);
     const pad = parseFloat(getComputedStyle($("app")).paddingBottom) || 12;
     const h = Math.max(180, innerHeight - top - below - pad - 6);
@@ -395,12 +395,12 @@
     if (animate) { path.style.transition = "stroke-dashoffset 1.6s ease-in-out"; requestAnimationFrame(() => requestAnimationFrame(() => { path.setAttribute("stroke-dashoffset", "0"); path.style.strokeDashoffset = "0"; })); }
     pts.forEach(([x, y]) => { el("g", { class: "sky-star" + (animate ? " in" : "") }, g).innerHTML = ART.star4(x, y, 5.5, ART.COL.star, `stroke="#7a4e32" stroke-width="1.4" stroke-linejoin="round"`); });
   }
-  function moon(animate) { const g = el("g", { class: "real-planet" + (animate ? " in" : "") }, layers.real); g.innerHTML = ART.skyMoon(300, 104, 22); }
+  function moon() {}   // (the crescent moon is one of the planets now; no second moon in the sky)
   // the real planets in a line across the lower sky, smaller than their paintings
   function realPlanets(animate, stepS) {
-    const p = game.puzzle, R = p.n.length, r = Math.min(15, geo.pr * 0.85);
+    const p = game.puzzle, R = p.n.length, r = R <= 2 ? 22 : R === 3 ? 20 : 18;
     p.planets.forEach((kind, i) => {
-      const t = R === 1 ? 0.5 : i / (R - 1), x = 112 + t * 176, y = 262 + Math.sin(t * Math.PI) * -22;
+      const t = R === 1 ? 0.5 : i / (R - 1), span = R <= 2 ? 120 : 200, x = C - span / 2 + t * span, y = C + 28;
       const g = el("g", { class: "real-planet" + (animate ? " in" : "") }, layers.real);
       if (animate) g.style.animationDelay = `${(i * stepS).toFixed(2)}s`;
       g.innerHTML = ART.planet(kind, x, y, r, 1.8);
