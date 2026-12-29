@@ -763,6 +763,104 @@ window.JJ_MUSIC = (() => {
   }
   const HV_VOICES = { hvChoir, hvSynth, hvGlitch, hvClang, hvScratch, hvGang };
 
+  // ---------- the Latin crate's second wave (Mango Mambo, Rose Petal Cha-Cha): every kind starts with "la" ----------
+  // New names only, played by those songs alone, so nothing else changes. No dice: only the noise is read at a random
+  // place, like the drums do.
+  // the congas: the conga and (lo) the lower tumba. hit: open (the ringing tone), slap (the crack), mute, and the soft
+  // heel and tip strokes between them
+  function laConga(c, bus, t, e, V) {
+    const f = e.lo ? 172 : 232, pan = e.lo ? 0.46 : 0.32, h = e.hit || "open";
+    if (h === "open") {
+      tone(c, bus, t, { f, from: f * 1.18, bend: 0.025, vol: 0.2 * V, dur: 0.32, pan, wet: 0.22 });
+      tone(c, bus, t, { f: f * 1.52, vol: 0.05 * V, dur: 0.12, pan, wet: 0.2 });
+      noiseHit(c, bus, t, { f: 1400, q: 1.1, vol: 0.05 * V, dur: 0.025, attack: 0.001, pan, wet: 0.15 });
+      return;
+    }
+    if (h === "slap") { noiseHit(c, bus, t, { f: 2300, q: 1.3, vol: 0.2 * V, dur: 0.05, attack: 0.001, pan, wet: 0.25 }); tone(c, bus, t, { f: f * 1.7, vol: 0.06 * V, dur: 0.05, type: "triangle", pan, wet: 0.2 }); return; }
+    if (h === "mute") { tone(c, bus, t, { f: f * 1.1, vol: 0.09 * V, dur: 0.05, pan, wet: 0.1 }); noiseHit(c, bus, t, { f: 1800, q: 1, vol: 0.04 * V, dur: 0.02, attack: 0.001, pan, wet: 0.1 }); return; }
+    tone(c, bus, t, { f: h === "heel" ? f * 0.62 : f * 0.9, vol: (h === "heel" ? 0.1 : 0.05) * V, dur: 0.05, pan, wet: 0.08 });
+    noiseHit(c, bus, t, { f: h === "heel" ? 700 : 1900, q: 0.9, vol: 0.025 * V, dur: 0.018, attack: 0.001, pan, wet: 0.08 });
+  }
+  // the bongos: the small high drum and (lo) the bigger one; hit: open, or tip (a light finger)
+  function laBongo(c, bus, t, e, V) {
+    const f = e.lo ? 300 : 415, pan = e.lo ? -0.42 : -0.3;
+    if (e.hit === "tip") { tone(c, bus, t, { f: f * 1.05, vol: 0.06 * V, dur: 0.04, pan, wet: 0.1 }); return; }
+    tone(c, bus, t, { f, from: f * 1.12, bend: 0.02, vol: 0.13 * V, dur: 0.14, pan, wet: 0.2 });
+    noiseHit(c, bus, t, { f: 3000, q: 1.2, vol: 0.06 * V, dur: 0.02, attack: 0.001, pan, wet: 0.15 });
+  }
+  // the timbales: hit shell (the cascara, sticks on the drum's metal side), or a head (lo: the bigger drum), ringing
+  function laTimbale(c, bus, t, e, V) {
+    const pan = e.lo ? -0.05 : -0.18;
+    if (e.hit === "shell") { noiseHit(c, bus, t, { f: 3300, q: 3, vol: 0.07 * V, dur: 0.025, attack: 0.001, pan, wet: 0.12 }); tone(c, bus, t, { f: 1250, vol: 0.03 * V, dur: 0.02, type: "triangle", pan, wet: 0.1 }); return; }
+    const f = e.lo ? 330 : 440;
+    [[1, 0.13], [1.59, 0.06], [2.31, 0.035], [3.07, 0.02]].forEach(([k, a]) => tone(c, bus, t, { f: f * k, vol: a * V, dur: 0.35, pan, wet: 0.3 }));
+    noiseHit(c, bus, t, { f: 3600, q: 0.8, vol: 0.12 * V, dur: 0.08, attack: 0.001, pan, wet: 0.3 });
+  }
+  // the mambo bell: open (struck at the mouth) or heel (near the handle: higher and short)
+  function laCowbell(c, bus, t, e, V) {
+    const k = e.hit === "heel" ? 1.06 : 1, d = e.hit === "heel" ? 0.07 : 0.16;
+    [[562, 1], [838, 0.7]].forEach(([f, a]) => tone(c, bus, t, { f: f * k, vol: 0.03 * a * V, dur: d, type: "square", pan: 0.12, wet: 0.2 }));
+    noiseHit(c, bus, t, { f: 2600, q: 2, vol: 0.04 * V, dur: 0.02, attack: 0.001, pan: 0.12, wet: 0.15 });
+  }
+  // the guiro: a scrape d beats long (the noise chopped by the gourd's ridges)
+  function laGuiro(c, bus, t, e, V) {
+    const dur = Math.max(0.04, (e.d || 0.25) * beatLen), src = c.createBufferSource(), bp = c.createBiquadFilter(), g = voiceOut(c, bus, 0.42, 0.18);
+    const am = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+    src.buffer = bank.noise; bp.type = "bandpass"; bp.frequency.value = 4200; bp.Q.value = 2.5;
+    lfo.type = "square"; lfo.frequency.value = e.rate || 48; lg.gain.value = 0.5; am.gain.value = 0.5; lfo.connect(lg).connect(am.gain);
+    src.connect(bp).connect(am).connect(g);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.09 * V, t + Math.min(0.02, dur * 0.3)); g.gain.setValueAtTime(0.09 * V, t + dur * 0.7); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    src.start(t, Math.random()); src.stop(t + dur + 0.05); lfo.start(t); lfo.stop(t + dur + 0.05);
+  }
+  // the flute (Luigi's, for the cha-cha): a round sine with a little breath, a late vibrato and a soft chiff
+  function laFlute(c, bus, t, e, V) {
+    const f = mtof(e.m), dur = Math.max(0.08, e.d * beatLen), hold = Math.max(dur, 0.22), end = t + hold + 0.1;
+    const g = voiceOut(c, bus, e.pan == null ? -0.12 : e.pan, 0.4), lp = c.createBiquadFilter(), v = 0.085 * V * (e.side ? 0.6 : 1);
+    lp.type = "lowpass"; lp.frequency.value = 3800; lp.Q.value = 0.5; lp.connect(g);
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 5.2;
+    lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(dur > 0.35 ? f * 0.005 : 0, t + Math.min(0.4, dur * 0.7) + 0.01); lfo.connect(lg);
+    [[1, "sine", 1], [2, "sine", 0.2], [3, "triangle", 0.05]].forEach(([k, type, a]) => {
+      const o = c.createOscillator(), og = c.createGain(), kg = c.createGain(); o.type = type; o.frequency.setValueAtTime(f * k * 0.994, t); o.frequency.exponentialRampToValueAtTime(f * k, t + 0.04);
+      kg.gain.value = k; lg.connect(kg).connect(o.frequency); og.gain.value = a; o.connect(og).connect(lp); o.start(t); o.stop(end);
+    });
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.035); g.gain.linearRampToValueAtTime(v * 0.86, t + 0.2); g.gain.setValueAtTime(v * 0.86, t + hold); g.gain.linearRampToValueAtTime(0.0001, end);
+    const br = c.createBufferSource(), bf = c.createBiquadFilter(), bg = c.createGain(); br.buffer = bank.noise; bf.type = "bandpass"; bf.frequency.value = Math.min(9000, f * 2); bf.Q.value = 1.5;
+    bg.gain.setValueAtTime(0.0001, t); bg.gain.linearRampToValueAtTime(0.35, t + 0.015); bg.gain.setTargetAtTime(0.08, t + 0.03, 0.05);
+    br.connect(bf).connect(bg).connect(lp); br.start(t, Math.random()); br.stop(end);
+    lfo.start(t); lfo.stop(end);
+  }
+  // the violins (the cha-cha's string section): three bowed saws a hair apart, a gentle swell and vibrato
+  function laViolin(c, bus, t, e, V) {
+    const f = mtof(e.m), dur = Math.max(0.15, e.d * beatLen), a = Math.min(e.a || 0.09, dur * 0.5), end = t + dur + 0.25;
+    const g = voiceOut(c, bus, e.pan == null ? 0.28 : e.pan, 0.45), lp = c.createBiquadFilter(), v = 0.03 * V;
+    lp.type = "lowpass"; lp.frequency.value = e.lp || 2600; lp.Q.value = 0.7; lp.connect(g);
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 5.6; lg.gain.value = f * 0.004; lfo.connect(lg);
+    [0.996, 1, 1.004].forEach((k) => { const o = c.createOscillator(); o.type = "sawtooth"; o.frequency.value = f * k; lg.connect(o.frequency); o.connect(lp); o.start(t); o.stop(end); });
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setValueAtTime(v, t + Math.max(a, dur)); g.gain.linearRampToValueAtTime(0.0001, end);
+    lfo.start(t); lfo.stop(end);
+  }
+  const LA_VOICES = { laConga, laBongo, laTimbale, laCowbell, laGuiro, laFlute, laViolin };
+
+  // ---------- the Ballads crate's lullaby (Night-Light Lullaby): every kind starts with "bl" ----------
+  // New names only, played by that song alone, so nothing else changes.
+  // the celesta: little struck bars with a bell's ring (ring: seconds), like a music box
+  function blCelesta(c, bus, t, e, V) {
+    const f = mtof(e.m), pan = e.pan == null ? -0.2 : e.pan, ring = e.ring || 1.4;
+    [[1, 0.09, ring], [2, 0.016, ring * 0.4], [4.01, 0.012, ring * 0.18], [6.9, 0.005, 0.08]].forEach(([k, a, d]) => tone(c, bus, t, { f: f * k, vol: a * V, dur: d, pan, wet: 0.45, attack: 0.002 }));
+    noiseHit(c, bus, t, { type: "highpass", f: 6000, q: 0.7, vol: 0.012 * V, dur: 0.015, attack: 0.001, pan, wet: 0.3 });
+  }
+  // the strings: a soft, dark bowed pad that swells in slowly
+  function blStrings(c, bus, t, e, V) {
+    const f = mtof(e.m), dur = Math.max(0.3, e.d * beatLen), a = Math.min(0.45, dur * 0.4), end = t + dur + 0.6;
+    const g = voiceOut(c, bus, e.pan == null ? 0.25 : e.pan, 0.55), lp = c.createBiquadFilter(), v = 0.022 * V;
+    lp.type = "lowpass"; lp.frequency.value = 1500; lp.Q.value = 0.5; lp.connect(g);
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 5; lg.gain.value = f * 0.0035; lfo.connect(lg);
+    [0.995, 1.003].forEach((k) => { const o = c.createOscillator(); o.type = "sawtooth"; o.frequency.value = f * k; lg.connect(o.frequency); o.connect(lp); o.start(t); o.stop(end); });
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setValueAtTime(v, t + Math.max(a, dur)); g.gain.linearRampToValueAtTime(0.0001, end);
+    lfo.start(t); lfo.stop(end);
+  }
+  const BL_VOICES = { blCelesta, blStrings };
+
   // the groove: as it rises the band plays out (the piano, the horns and the drums come up), and the groove layers join
   let level = 0;
   const LIFT = { piano: [0.4, 0.68, 0.88, 1, 1.06], lead: [0.55, 0.78, 0.92, 1, 1.06], drums: [0.5, 0.75, 0.92, 1, 1.08] };
@@ -830,6 +928,9 @@ window.JJ_MUSIC = (() => {
     if (HV_VOICES[k]) return HV_VOICES[k](c, bus, t, e, V);
     // pop and idol pop's own voices
     if (IP_VOICES[k]) return IP_VOICES[k](c, bus, t, e, V);
+    // the second Latin songs' and the lullaby's own voices
+    if (LA_VOICES[k]) return LA_VOICES[k](c, bus, t, e, V);
+    if (BL_VOICES[k]) return BL_VOICES[k](c, bus, t, e, V);
   }
 
   // ---------- chiptune (the Chiptune crate): a little game console's voices; every kind starts with "ch" ----------
