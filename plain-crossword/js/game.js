@@ -109,9 +109,10 @@
 
   /* ---------------- toast ---------------- */
   let toastT = null;
-  function toast(msg, ms, withHost) {
+  function toast(msg, ms, withHost, icon) {
     const t = $("toast");
     t.textContent = msg;
+    if (icon && window.HOUSE_ICONS) t.insertAdjacentHTML("beforeend", " " + HOUSE_ICONS.svg(icon));   // a drawn house icon, never ✓ as text
     if (withHost) t.insertAdjacentHTML("afterbegin", `<span class="hint-host" aria-hidden="true">${window.ART.badge()}</span>`);
     t.classList.toggle("with-host", !!withHost); t.classList.add("show");
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), ms || 1900);
@@ -462,7 +463,7 @@
     S.w = [...new Set([...S.w, ...bad])];
     if (!filled.length) toast("Nothing to check yet. Type a letter first!");
     else if (bad.length) { sfx.wrong(); buzz("select"); toast(bad.length === 1 ? "One letter needs another look." : `${bad.length} letters need another look.`); }
-    else { sfx.good(); buzz("light"); toast(filled.length === cells.length ? "All correct ✓" : "All good so far ✓"); }
+    else { sfx.good(); buzz("light"); toast(filled.length === cells.length ? "All correct" : "All good so far", 0, false, "check"); }
     render(); persist();
   });
   function doReveal(what) {
@@ -701,10 +702,16 @@
   }
   // Tap-to-skip: a tap or key anywhere during the show calls onSkip, and the click that follows the tap
   // is swallowed so it can't land on the card. Stops listening when the card shows or a puzzle opens.
+  // Taps count only after a 1.2 s grace (the last letter's tap never skips it), with the house "Tap to skip" chip.
   function armSkip(onSkip) {
+    const GRACE = 1200, t0 = performance.now();
+    const chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip";
+    chip.hidden = true; document.body.appendChild(chip);
+    const chipT = setTimeout(() => { chip.hidden = false; }, GRACE);
     const eat = (e) => { e.stopPropagation(); e.preventDefault(); };
     const go = (e) => {
-      if (e.type === "keydown" && ["Shift", "Control", "Alt", "Meta"].includes(e.key)) return;
+      if (e.type === "keydown" && !["Enter", " ", "Escape"].includes(e.key)) return;
+      if (performance.now() - t0 < GRACE) { if (e.type === "keydown") { e.preventDefault(); e.stopPropagation(); } return; }
       off(); e.preventDefault(); e.stopPropagation();
       if (e.type === "pointerdown") {
         addEventListener("click", eat, { capture: true, once: true });
@@ -712,7 +719,7 @@
       }
       onSkip();
     };
-    const off = () => { removeEventListener("pointerdown", go, true); removeEventListener("keydown", go, true); winSkipOff = null; };
+    const off = () => { clearTimeout(chipT); chip.remove(); removeEventListener("pointerdown", go, true); removeEventListener("keydown", go, true); winSkipOff = null; };
     addEventListener("pointerdown", go, true); addEventListener("keydown", go, true);
     winSkipOff = off;
   }
@@ -821,4 +828,13 @@
   layout();
   showPicker();
   if (!localStorage.getItem(HELP_KEY)) openHelp();
+  // for the smoke robot (tools/smoke/hooks.json): open the first puzzle if need be, fill in every answer, then the win
+  window.__crossword = {
+    solveIt() {
+      if (!M || S.done) { openPuzzle(0); if (S.done) return 0; }
+      if (!$("helpBack").hidden) closeHelp();
+      M.whites.forEach((i) => { S.L[i] = M.sol[i]; });
+      S.w = []; render(); win(); return 1;
+    },
+  };
 })();

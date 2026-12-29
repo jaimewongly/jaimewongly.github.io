@@ -86,7 +86,8 @@
     if (reduced()) { S.winTune(0); at(500, () => { S.done(0); finish(false); }); return; }
 
     // tap to skip, after a 1.2 s grace so the last tap of the puzzle can never skip the show
-    at(1200, () => {
+    const GRACE = 1200;
+    at(GRACE, () => {
       o.host.classList.add("catch"); o.chip.hidden = false;
       // on the click, not the press: the card lands under the finger, and the same tap must never press one of its buttons
       o.host.addEventListener("click", (e) => { e.preventDefault(); S.hush(); finish(true); }, { once: true });

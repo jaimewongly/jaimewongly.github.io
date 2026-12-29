@@ -724,11 +724,17 @@ class PlayScene extends Phaser.Scene {
   }
 
   // Listens for a tap or key anywhere on the page until the card shows (or the scene ends), then calls onSkip
-  // and swallows the click that follows the tap, so it can't land on the card.
+  // and swallows the click that follows the tap, so it can't land on the card. Taps count only after a 1.2 s
+  // grace (so the square that finished the picture never skips it), with the house "Tap to skip" chip.
   armSkip(onSkip) {
+    const GRACE = 1200, t0 = performance.now();
+    const chip = document.createElement('div'); chip.className = 'skip-chip'; chip.textContent = 'Tap to skip';
+    chip.hidden = true; document.body.appendChild(chip);
+    const chipT = setTimeout(() => { chip.hidden = false; }, GRACE);
     const eat = (e) => { e.stopPropagation(); e.preventDefault(); };
     const go = (e) => {
-      if (e.type === 'keydown' && ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+      if (e.type === 'keydown' && !['Enter', ' ', 'Escape'].includes(e.key)) return;
+      if (performance.now() - t0 < GRACE) return;
       off();
       e.preventDefault();
       if (e.type === 'pointerdown') {
@@ -738,6 +744,7 @@ class PlayScene extends Phaser.Scene {
       onSkip();
     };
     const off = () => {
+      clearTimeout(chipT); chip.remove();
       window.removeEventListener('pointerdown', go, true);
       window.removeEventListener('keydown', go, true);
       this.winSkipOff = null;
@@ -936,3 +943,18 @@ class PlayScene extends Phaser.Scene {
     return (this.index + 1) % n;   // every one solved: simply the next in order, so they can be played again
   }
 }
+
+// for the smoke robot (tools/smoke/hooks.json): open the first puzzle if need be, then fill in its picture
+window.__picross = {
+  solveIt() {
+    const play = () => window.game && window.game.scene.getScene('Play');
+    const solve = () => {
+      const s = play(); if (!s || !s.scene.isActive() || s.locked || !s.sol) return 0;
+      for (let r = 0; r < s.R; r++) for (let c = 0; c < s.C; c++) s.cells[r][c] = s.sol[r][c] ? FILLED : MARKED;
+      s.afterChange(); return 1;
+    };
+    if (play() && play().scene.isActive()) return solve();
+    window.game.scene.getScenes(true).forEach((x) => x.scene.stop()); window.game.scene.start('Play', { index: 0 });
+    return new Promise((ok) => setTimeout(() => ok(solve()), 700));
+  },
+};

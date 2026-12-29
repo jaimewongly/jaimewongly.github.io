@@ -513,8 +513,11 @@
   }, 400), { passive: true });
 
   /* ---------- the win: the eight kings bounce, little suits rain down and Lacey pops up ---------- */
-  let winTimers = [], winSkip = null;
+  let winTimers = [], winSkip = null, skipT0 = 0, skipChip = null;
   const later = (t, f) => winTimers.push(setTimeout(f, t));
+  // tap to skip after a 1.2 s grace (the move that finished the game never skips it), with the house chip
+  const GRACE = 1200;
+  const chipOff = () => { if (skipChip) { skipChip.remove(); skipChip = null; } };
   function win() {
     locked = true; clearHint(); tipMsg = null;
     const st = stat(), score = g.score, t = Math.round(ms);
@@ -524,13 +527,22 @@
     // a Daily is filed under the day it was dealt for (gkey), even when it's finished after midnight
     if (isDaily()) { const dk = gkey.startsWith('daily-') ? gkey.slice(6) : today(), prev = S.dailyDone[dk]; S.dailyDone[dk] = { score: Math.max(score, prev ? prev.score : 0), ms: Math.min(t, prev ? prev.ms : Infinity) }; }
     persist(); renderPickers(); refresh();
-    const card = () => { winSkip = null; showWin(score, t, isBest); };
+    const card = () => { winSkip = null; chipOff(); showWin(score, t, isBest); };
     if (reduced) { later(500, card); return; }
+    skipT0 = performance.now(); chipOff();
+    skipChip = document.createElement('div'); skipChip.className = 'skip-chip'; skipChip.textContent = 'Tap to skip';
+    skipChip.hidden = true; document.body.appendChild(skipChip);
+    later(GRACE, () => { if (skipChip) skipChip.hidden = false; });
     const cardAt = danceWin(); winCardAt = cardAt / 1000;
     later(cardAt, card);
     winSkip = () => { winTimers.forEach(clearTimeout); winTimers = []; stopBounce(); card(); };
   }
-  const skip = (e) => { if (winSkip && $('win').hidden) { e.preventDefault(); e.stopPropagation(); winSkip(); } };
+  const skip = (e) => {
+    if (!winSkip || !$('win').hidden) return;
+    if (e.type === 'keydown' && !['Enter', ' ', 'Escape'].includes(e.key)) return;
+    e.preventDefault(); e.stopPropagation();
+    if (performance.now() - skipT0 >= GRACE) winSkip();
+  };
   document.addEventListener('pointerdown', skip, true);
   document.addEventListener('keydown', skip, true);
   // the win card sits in the middle of the board, kept on screen
@@ -559,7 +571,7 @@
     $('win').hidden = false; winOverBoard(); $('winNext').focus(); SND.buzz('success');
   }
   function closeWin(quiet) {
-    winTimers.forEach(clearTimeout); winTimers = []; winSkip = null; stopBounce();
+    winTimers.forEach(clearTimeout); winTimers = []; winSkip = null; stopBounce(); chipOff();
     $('win').hidden = true;
     if (!quiet) $('fx').querySelectorAll('.lacey-pop, .lacey-dance').forEach((p) => p.remove());
   }

@@ -1,3 +1,4 @@
+# retired: use arcade/tools/og/make_og.py or arcade/tools/covers
 """Builds the square arcade tile (img/tile.jpg, 480x480) from tools/tile.html, then the standard
 1200x630 share picture (og-image.jpg) with the arcade's own make_og.py (not edited; imported).
 Usage: python tools/make_share.py"""

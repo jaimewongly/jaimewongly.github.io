@@ -195,7 +195,7 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3cdb4; borde
 .toggle small { display: block; font-size: 14px; color: var(--ink-soft); }
 
 /* a short screen with too little height for the board (fitBoard() in game.js): the page scrolls instead */
-html.nm-tall body { overflow: auto; height: auto; }
+html.nm-tall body { overflow: auto; overflow-x: clip; height: auto; }
 html.nm-tall #app { height: auto; min-height: 100dvh; }
 
 /* ---------- small screens ---------- */
@@ -335,3 +335,10 @@ body::before, body::after { content: none; }
 .cell.nt::after { opacity: .35; }
 /* the how-to line sits on the hills now: a soft cream halo keeps it readable */
 .hint { color: var(--ink); text-shadow: 0 0 3px #fffaf3, 0 0 6px #fffaf3; }
+
+/* the win show's Tap to skip chip, and the overflow-clip pattern (game-ui.md) */
+.skip-chip { position: fixed; z-index: 6; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); pointer-events: none;
+  font-size: 14px; font-weight: 500; color: var(--ink); background: #fffaf3; border: 2px solid #7a4e32; border-radius: 999px; padding: 2px 12px; opacity: .92; }
+.skip-chip[hidden] { display: none; }
+html { overflow-x: hidden; overscroll-behavior: none; }   /* the overflow-clip pattern: a win never widens the page */
+body { overflow-x: clip; }
