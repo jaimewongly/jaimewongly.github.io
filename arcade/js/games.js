@@ -54,6 +54,7 @@ window.ARCADE_ADDED = {
   "stained-glass": "2026-12-29",
   "jazz-jam": "2026-12-29",
   "orbit-cipher": "2026-12-29",   // ORBIT CIPHER
+  "snail-mail": "2026-12-29",   // SNAIL MAIL
   "trail-ride": "2026-12-28",
 };
 
@@ -146,6 +147,7 @@ window.ARCADE_KIND = {
   "marble-run": "Contraption puzzle",   // MARBLE RUN
   "stained-glass": "Light and colour",   // STAINED GLASS
   "orbit-cipher": "Ring rotation",   // ORBIT CIPHER
+  "snail-mail": "Tilt maze",   // SNAIL MAIL
 };
 
 // PLACE: where each game lives in the arcade town (town.html, Jaime approved 2026-12-23). Every game on the shelf
@@ -167,6 +169,7 @@ window.ARCADE_PLACE = {
   "marble-run": "cottage",   // MARBLE RUN: a toy-shelf contraption puzzle, with the other cottage toys
   "stained-glass": "castle",   // STAINED GLASS: the castle windows (Jaime, 2026-12-29)
   "orbit-cipher": "observatory",   // ORBIT CIPHER: the observatory's own painted ceiling
+  "snail-mail": "windmill",   // SNAIL MAIL: the snails live in the garden by the windmill
   "jazz-jam": "fair",   // JAZZ JAM: the band plays at the Fairground (Jaime, 2026-12-29)
   "cookie-box": "bakery", "double-bubble-frosting": "bakery", "cake-stacks": "bakery", "sweet-sleuth": "bakery", "sunny-slice": "bakery",
   "snug-lunch": "bakery",
@@ -228,6 +231,7 @@ window.ARCADE_ORDER = [
   "patchwork-sums",
   "marble-run",   // MARBLE RUN
   "stained-glass",   // STAINED GLASS
+  "snail-mail",   // SNAIL MAIL: between two blues on the shelf (Teeny Golf's green is too close)
   "little-pinball",
   "parcel-post",
   "cake-stacks",
@@ -407,6 +411,13 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("marblerun.v1"), done = d && d.done && typeof d.done === "object" ? Object.values(d.done) : [];
       const n = done.length, b = done.filter((x) => x && x.bonus).length;
       return { stats: [n && `${n} of 24 levels`, b && `${b} bonus star${b === 1 ? "" : "s"}`], cont: false }; } },
+  // SNAIL MAIL (2026-12-29): tilt the garden after the rain and every snail slides at once, until it bumps into something;
+  // get each one onto its own mailbox, and Camel the postman brings the letters. Endless. Saves in snail-mail-v1: stats =
+  // { "<size>-<diff>": { solved, perfect } } (perfect = on par), games = the garden in play for each size and difficulty.
+  { id: "snail-mail", name: "Snail Mail", url: "/snail-mail/", img: "img/snail-mail.jpg", saves: ["snail-mail-"], blurb: "Tilt the garden and every snail slides at once. Get each one home to its own mailbox.", color: "#cbe0bd", tags: ["puzzle"],
+    read: (s) => { const d = s.json("snail-mail-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
+      const n = st.reduce((a, x) => a + (x.solved | 0), 0), p = st.reduce((a, x) => a + (x.perfect | 0), 0);
+      return { stats: [n && `${n} solved`, p && `${p} on par`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.moves) && g.moves.length > 0) }; } },
   // ORBIT CIPHER (2026-12-29): pull brass levers to turn the painted rings of the observatory ceiling until every planet
   // sits in its silhouette (Jaime's idea, like an orrery puzzle). Endless. Saves in orbit-cipher-v1: stats = { "<size>-<diff>":
   // { solved, perfect } } (perfect = in the fewest presses), games = the orrery in play for each size and difficulty.

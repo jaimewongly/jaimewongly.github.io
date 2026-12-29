@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Snail Mail · bake Camel</title>
+<style>body{font-family:system-ui,sans-serif;margin:16px;color:#5a4636;background:#fffaf3}textarea{width:100%;height:240px;font:12px monospace}#look svg{width:160px}</style>
+</head>
+<body>
+<h1>Bake Camel, the postman</h1>
+<p>Draws Camel the way the Dress-Up Closet draws him in his postman's look (the closet's sky postal cap and yellow satchel), so the game doesn't have to
+load the whole closet for the win show's delivery. Serve the repo, open this page, then copy the text below over <code>js/camel.js</code>. Re-bake after a closet redraw. (Bath Time's bake-friends.html is
+the model.)</p>
+<div id="look"></div>
+<textarea id="out" readonly>Loading the closet...</textarea>
+<script>
+  const s = document.createElement("script"); s.src = "../../dress-up/js/visit.js";
+  s.onload = () => COZY_VISIT.ready.then(() => {
+    const raw = localStorage.getItem("cozy.wardrobe");
+    // his postman's look from the closet (Parcel Post's postal cap and satchel), whatever this browser has saved
+    localStorage.setItem("cozy.wardrobe", JSON.stringify({ v: 2, camel: { head: "own", cap: "sky", bag: "yellow" } }));
+    const art = COZY_VISIT.drawFriend("camel");
+    if (raw === null) localStorage.removeItem("cozy.wardrobe"); else localStorage.setItem("cozy.wardrobe", raw);
+    document.getElementById("look").innerHTML = art;
+    document.getElementById("out").value =
+      "// Camel, the postman, as the Dress-Up Closet draws him in his postman's look (the closet's sky postal cap and yellow satchel), baked from\n" +
+      "// ../dress-up/js/visit.js by tools/bake-camel.html for the win show's delivery. Re-bake after a closet redraw.\n" +
+      "window.CAMEL_ART = " + JSON.stringify(art) + ";\n";
+    document.title = "baked";
+  });
+  s.onerror = () => { document.getElementById("out").value = "Couldn't find ../../dress-up/js/visit.js: serve the repo folder."; };
+  document.head.appendChild(s);
+</script>
+</body>
+</html>
