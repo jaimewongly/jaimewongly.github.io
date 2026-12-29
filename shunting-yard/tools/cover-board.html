@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Shunting Yard: cover board</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>html, body { margin: 0; background: transparent; } #board { display: block; width: 600px; height: 660px; }</style></head>
+<body>
+<!-- The arcade cover's board picture (arcade/tools/covers/render_covers.py LIVE_BOARDS): a Medium 6-car yard part way
+     through, Baba's engine on the lead with a few cars already coupled, the rest waiting in the sidings.
+     ?seed= picks another yard. -->
+<svg id="board" viewBox="0 0 400 440"></svg>
+<script src="../../house/js/trees.js"></script>
+<script src="../js/yard.js"></script>
+<script src="../js/mascot-kit.js"></script>
+<script src="../js/art.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search);
+  let p, st;
+  // the first yard from ?seed= on where, part way along a shortest way, the train has 2 or 3 cars and every siding has one
+  for (let seed = +(q.get("seed") || 12); ; seed++) {
+    p = Yard.generate(q.get("size") || "large", q.get("diff") || "medium", seed);
+    const way = Yard.solution(p, p.start);
+    st = p.start; let ok = false;
+    for (const m of way) {
+      st = Yard.apply(st, m);
+      if (st[0].length >= 2 && st[0].length <= 3 && st.slice(1).every((s) => s.length) && Yard.fewest(p, st) >= 3) { ok = true; break; }
+    }
+    if (ok) break;
+  }
+  const geo = ART.geometry(Yard.LAYOUTS[p.lay]), f1 = ART.f1, O = ART.O;
+  let s = `<defs><clipPath id="cb-clip"><rect x="0" y="0" width="400" height="${geo.H}" rx="14"/></clipPath></defs><g clip-path="url(#cb-clip)">`;
+  s += ART.yardGround(geo, p.seed % 97 + 3);
+  const at = (k, route, d, top, body) => {
+    const pt = route.at(d), a = (pt.a * 180) / Math.PI;
+    return `<g transform="translate(${f1(pt.x)} ${f1(pt.y)}) rotate(${f1(a)})">${body}<g transform="${k === "eng" ? `translate(${ART.CAB_X} 0) ` : ""}rotate(${f1(-a)})">${top}</g></g>`;
+  };
+  const r0 = geo.sidings[0].route, n = st[0].length;
+  const e = geo.sClear - (n ? ART.carOffset(n - 1) + ART.CAR / 2 : ART.ENG / 2);
+  s += at("eng", r0, e, ART.babaHead(), ART.engine());
+  st[0].forEach((c, k) => { s += at(c, r0, e + ART.carOffset(k), ART.carMark(p.cars[c]), ART.car(p.cars[c])); });
+  st.slice(1).forEach((cars, i) => { const sd = geo.sidings[i]; cars.forEach((c, k) => { s += at(c, sd.route, sd.slot(cars.length - 1 - k), ART.carMark(p.cars[c]), ART.car(p.cars[c])); }); });
+  s += ART.tunnel(true) + ART.signal(false) + `</g>`;
+  s += `<rect x="1.5" y="1.5" width="397" height="${geo.H - 3}" rx="14" fill="none" stroke="${O}" stroke-width="3"/>`;
+  const b = document.getElementById("board");
+  b.setAttribute("viewBox", `0 0 400 ${geo.H}`); b.style.height = (600 * geo.H / 400) + "px";
+  b.innerHTML = s;
+  document.title = "ready";
+})();
+</script>
+</body>
+</html>

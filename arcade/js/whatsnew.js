@@ -4,6 +4,7 @@
  * Plain, warm words for players: no code words, no real people's names. A new update is one more line at the top. */
 window.ARCADE_WHATSNEW = [
   { date: "2026-12-29", items: [
+    "A new puzzle at the Station: Shunting Yard! Baba drives the yard engine. Fetch freight cars out of the dead-end sidings and leave others behind until the train matches the station board, then wave it off to town. Easy, Medium and Hard, a turntable on the hardest yard, and a ticket stamp for every yard you solve on par.",
     "A new puzzle by the Windmill: Rain Garden! Set down watering cans on a hillside garden, follow the water downhill along the arrows, and give every flower bed exactly the drops it needs. Then the rain clouds roll in and the whole garden blooms. Easy, Medium and Tricky, in three garden sizes.",
     "A new puzzle in the garden by the Windmill: Snail Mail! Tilt the whole garden and every snail slides at once, until it bumps into a stone, a flower pot, a log or another snail. Get each snail onto its own mailbox, and Camel the postman comes round with the letters. Easy, Medium and Hard, in a small or a big garden, with sticky moss on Hard.",
     "A new puzzle in the Cottage: Music Box! Pin a tune back onto a music box drum from little arrows (up a note, a leap, the same note) and a count for each note. When it fits, the drum turns and the box plays your tune, and it goes in your tune book. Easy, Medium and Hard; Hard has chords.",
