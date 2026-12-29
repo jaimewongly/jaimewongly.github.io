@@ -154,6 +154,14 @@
       dp.style.left = x0 + 'px'; dp.style.top = y + 'px';
       st.style.left = 'auto'; st.style.right = (m.width - x0 - 10 * cw - 9 * gap) + 'px'; st.style.top = y + 'px';
     }
+    // glow-up 1: on a wide table the free felt between the last spot and the stock holds Lacey's nook, out of the columns' reach
+    const sc = $('scene').style, free = homeRow && !side ? (10 * cw + 9 * gap - pw() - 40) - (8 * pw() + 7 * homeGap()) : 0;
+    $('scene').classList.toggle('nook-wide', free >= 230);
+    if (free >= 230) {
+      sc.setProperty('--nx', Math.round(x0 + 8 * pw() + 7 * homeGap() + free / 2) + 'px');
+      sc.setProperty('--nw', Math.round(Math.min(free - 36, 420, (pw() * 1.4 + 8) / 0.42)) + 'px');   // no taller than the spots, so the columns never reach it
+      sc.setProperty('--nb', (pad + 3) + 'px');
+    } else ['--nx', '--nw', '--nb'].forEach((k) => sc.removeProperty(k));
     document.documentElement.style.setProperty('--cw', cw + 'px');
     slots.forEach((s, c) => { s.style.left = colX(c) + 'px'; s.style.top = top0 + 'px'; s.style.width = cw + 'px'; s.style.height = cw * 1.4 + 'px'; });
   }
@@ -203,6 +211,16 @@
     if (!anim) { board.offsetWidth; els.forEach((el) => (el.style.transition = '')); }
     slots.forEach((s, c) => s.classList.remove('ok', 'hint'));
     renderPiles();
+    tuckScene();
+  }
+  // glow-up 1 (2026-12-29): the felt crest, Lacey, her teacup and her book step away once a column reaches down over them,
+  // so no scraps of them peek out under the cards (on an iPad the columns cover the middle of the table)
+  function tuckScene() {
+    const reach = g.cols.map((col, c) => [colX(c), colX(c) + cw, col.length ? els.get(col[col.length - 1].id)._y + cw * 1.4 : 0]);
+    document.querySelectorAll('#scene .ss-it').forEach((it) => {
+      const bb = board.getBoundingClientRect(), ib = it.getBoundingClientRect(), l = ib.left - bb.left, r = ib.right - bb.left, t = ib.top - bb.top + 4;
+      it.classList.toggle('tucked', reach.some(([a, b, low]) => b > l && a < r && low > t));
+    });
   }
   const pw = () => (homeRow ? Math.max(22, Math.round(cw * pk)) : Math.min(cw, 56));
   // along the bottom the spots line up under the columns; beside them (sideways) they keep their own small gap
