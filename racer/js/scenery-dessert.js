@@ -436,21 +436,33 @@ window.DESSERT = (() => {
 
   // ---------- the chocolate river and the waterfall ----------
   function mallow(c) {   // a marshmallow bobbing in the chocolate (pink, cream or lilac)
-    // (prop audit) one soft pillowy shape with a closed domed top (no open rim: it read as a pot): a lit top, a shaded
-    // right side, a toasted golden foot where it sits in the chocolate, and a dusting of sugar
-    const [col, lt, dk] = [["#ffc6dc", "#ffe2ed", "#f4a8c5"], ["#fbefe2", CREAM, "#ecd9c4"], ["#e0d0ff", "#f1e9ff", "#c4adf0"]][c];
-    return bake(200, 150, (g) => {
-      ell(g, 100, 130, 90, 16); g.fillStyle = "rgba(60,30,20,.3)"; g.fill();
-      const body = () => { g.beginPath(); g.moveTo(36, 120); g.bezierCurveTo(26, 98, 26, 62, 38, 46); g.bezierCurveTo(56, 22, 144, 22, 162, 46); g.bezierCurveTo(174, 62, 174, 98, 164, 120); g.bezierCurveTo(138, 138, 62, 138, 36, 120); g.closePath(); };
+    // (prop audit, second pass: plain domes with a grey shadow) a little stack of two: a tall marshmallow cylinder with a
+    // flat lit top, a shaded right side, a sugar dusting and a toasted golden foot where it sits in the chocolate, and a
+    // smaller one in the next colour leaning on top with a toasted top; a warm chocolate-brown shadow
+    const PAL = [["#ffc6dc", "#ffe2ed", "#f4a8c5"], ["#fbefe2", CREAM, "#ecd9c4"], ["#e0d0ff", "#f1e9ff", "#c4adf0"]];
+    const cyl = (g, x, yt, w, h, ry, [col, lt, dk], foot, topToast) => {
+      const cxm = x + w / 2, yb = yt + h;
+      const body = () => { g.beginPath(); g.moveTo(x, yt); g.quadraticCurveTo(x - w * 0.05, (yt + yb) / 2, x, yb); g.ellipse(cxm, yb, w / 2, ry, 0, Math.PI, 0, true); g.quadraticCurveTo(x + w * 1.05, (yt + yb) / 2, x + w, yt); g.ellipse(cxm, yt, w / 2, ry, 0, 0, Math.PI, true); g.closePath(); };
       body(); g.fillStyle = col; g.fill();
       g.save(); body(); g.clip();
-      ell(g, 166, 92, 34, 70); g.fillStyle = dk; g.fill();
-      ell(g, 96, 42, 64, 20); g.fillStyle = lt; g.fill();
-      g.beginPath(); g.moveTo(20, 108); g.quadraticCurveTo(100, 128, 180, 108); g.lineTo(180, 150); g.lineTo(20, 150); g.closePath(); g.fillStyle = TOAST; g.fill();
-      g.beginPath(); g.moveTo(20, 122); g.quadraticCurveTo(100, 140, 180, 122); g.lineTo(180, 150); g.lineTo(20, 150); g.closePath(); g.fillStyle = TOASTD; g.fill();
-      for (const [x, y] of [[62, 70], [86, 88], [120, 72], [104, 100], [140, 92], [70, 98], [132, 52], [72, 44]]) { circ(g, x, y, 4); g.fillStyle = c === 1 ? (y < 60 ? "#f6e6d2" : dk) : y < 60 ? CREAM : lt; g.fill(); }
+      g.beginPath(); g.rect(x + w * 0.72, yt - ry, w * 0.3, h + ry * 2.2); g.fillStyle = dk; g.fill();
+      if (foot) { g.beginPath(); g.ellipse(cxm, yb - 13, w / 2 + 2, ry, 0, Math.PI, 0, true); g.lineTo(x + w + 4, yb + ry + 4); g.lineTo(x - 4, yb + ry + 4); g.closePath(); g.fillStyle = TOAST; g.fill();
+        g.beginPath(); g.ellipse(cxm, yb - 3, w / 2 + 2, ry, 0, Math.PI, 0, true); g.lineTo(x + w + 4, yb + ry + 4); g.lineTo(x - 4, yb + ry + 4); g.closePath(); g.fillStyle = TOASTD; g.fill(); }
+      for (const [u, v] of [[0.2, 0.3], [0.42, 0.55], [0.3, 0.75], [0.6, 0.35], [0.82, 0.6], [0.55, 0.8]]) { if (foot && v > 0.7) continue; circ(g, x + w * u, yt + h * v, w * 0.035); g.fillStyle = u > 0.7 ? col : lt; g.fill(); }
       g.restore();
-      body(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      body(); g.lineJoin = "round"; g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      // the soft top: a lighter face with no rim line of its own (a rim line made it read as a tin), toasted on the
+      // top one: golden with a paler crown, browner at the front edge
+      g.save(); body(); g.clip();
+      ell(g, cxm, yt, w / 2 - 3, ry - 2); g.fillStyle = topToast ? TOASTD : lt; g.fill();
+      if (topToast) { ell(g, cxm - w * 0.04, yt - ry * 0.3, w * 0.42, ry * 0.72); g.fillStyle = TOAST; g.fill(); ell(g, cxm - w * 0.2, yt - ry * 0.4, w * 0.14, ry * 0.28); g.fillStyle = "#f8dcae"; g.fill(); }
+      else { for (const [u, v] of [[-0.25, -0.2], [0.05, 0.25], [0.28, -0.25], [-0.05, -0.45]]) { circ(g, cxm + w * u, yt + ry * v * 2 * 0.8, w * 0.03); g.fillStyle = c === 1 ? "#f3e2cc" : CREAM; g.fill(); } }
+      g.restore();
+    };
+    return bake(200, 150, (g) => {
+      ell(g, 98, 138, 90, 11); g.fillStyle = "rgba(120,62,30,.38)"; g.fill();
+      cyl(g, 26, 76, 116, 50, 17, PAL[c], true, false);
+      g.save(); g.translate(122, 74); g.rotate(-0.2); cyl(g, -38, -40, 76, 32, 11, PAL[(c + 1) % 3], false, true); g.restore();
     });
   }
   function cocoa() {   // a giant mug of hot cocoa with marshmallows on top (the steam drawn live)
@@ -940,10 +952,11 @@ window.DESSERT = (() => {
       g.restore();
     }, 1.25);
   }
-  // (prop audit: the old one read as a jelly mould or a hat with a brim) a piped star-nozzle swirl on a lace doily: three
-  // stacked turns tapering to a peak that tips over, the nozzle's ridges twisting round each turn in a darker tone,
-  // a lit upper-left, chunky sprinkles; a cherry on the pink and the blue ones only
-  const ROSE = [["#ffbcd5", "#ffe0ec", "#f08fb3"], ["#cdeedb", "#ecfaf1", "#8fcfad"], ["#c8e6fb", "#eaf6ff", "#86bfe6"], ["#ddcbff", "#f1e9ff", "#b094e6"]];
+  // (prop audit, second pass: the tall star-piped swirl read as a poop swirl) a piped buttercream ROSE seen a little from
+  // above, low and wide on a lace doily: three rings of cupped petals stepping up to a tight curled bud, each ring a
+  // scalloped edge with a petal lip in the darker tone, a lit upper-left; two piped leaves poking out at the sides.
+  // Pink, mint, butter and lilac
+  const ROSE = [["#ffbcd5", "#ffe0ec", "#f08fb3"], ["#cdeedb", "#ecfaf1", "#8fcfad"], ["#ffe6a0", "#fff4cf", "#f2cd76"], ["#ddcbff", "#f1e9ff", "#b094e6"]];
   function rosette(v) {
     const [c, l, d] = ROSE[v], cx = 150;
     return bake(300, 300, (g) => {
@@ -951,29 +964,46 @@ window.DESSERT = (() => {
       // the doily: a scalloped lace round lying flat, a ring of little holes
       g.beginPath(); for (let k = 0; k <= 96; k++) { const a = k / 96 * Math.PI * 2, r = 1 + Math.max(0, Math.cos(a * 16)) * 0.07; g.lineTo(cx + Math.cos(a) * 124 * r, 270 + Math.sin(a) * 22 * r); } g.closePath(); fs(g, CREAM, 5);
       for (let k = 0; k < 18; k++) { const a = k / 18 * Math.PI * 2; ell(g, cx + Math.cos(a) * 106, 270 + Math.sin(a) * 17, 5, 2.4); g.fillStyle = "#ead8c2"; g.fill(); }
-      // the three turns, bottom first
-      const T = [[210, 70, 264], [158, 60, 216], [108, 52, 174]];
-      T.forEach(([w, th, yb], k) => {
-        const lx = cx - w / 2 + (k === 1 ? 6 : 0), rx = lx + w, mx = (lx + rx) / 2;
-        const pill = () => { g.beginPath(); g.moveTo(lx + th * 0.35, yb); g.bezierCurveTo(lx - th * 0.25, yb, lx - th * 0.25, yb - th, lx + th * 0.45, yb - th); g.lineTo(rx - th * 0.45, yb - th); g.bezierCurveTo(rx + th * 0.25, yb - th, rx + th * 0.25, yb, rx - th * 0.35, yb); g.quadraticCurveTo(mx, yb + th * 0.16, lx + th * 0.35, yb); g.closePath(); };
-        pill(); g.fillStyle = c; g.fill();
-        g.save(); pill(); g.clip();
-        ell(g, mx + w * 0.22, yb + th * 0.12, w * 0.5, th * 0.42); g.fillStyle = d; g.fill();
-        ell(g, lx + w * 0.3, yb - th * 0.74, w * 0.3, th * 0.24); g.fillStyle = l; g.fill();
-        g.lineCap = "round"; g.strokeStyle = d; g.lineWidth = 6;
-        const n = Math.round(w / 34);
-        for (let j = 0; j <= n; j++) { const x = lx + w * (j + 0.2) / n; g.beginPath(); g.moveTo(x - th * 0.42, yb + 2); g.quadraticCurveTo(x - th * 0.12, yb - th * 0.5, x + th * 0.28, yb - th - 2); g.stroke(); }
-        g.restore(); pill(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
-      });
-      // the peak: a star-piped point straight up
-      const yb = 132, tip = () => { g.beginPath(); g.moveTo(cx - 38, yb); g.bezierCurveTo(cx - 40, yb - 30, cx - 12, yb - 52, cx, yb - 78); g.bezierCurveTo(cx + 12, yb - 52, cx + 40, yb - 30, cx + 38, yb); g.quadraticCurveTo(cx, yb + 8, cx - 38, yb); g.closePath(); };
-      tip(); g.fillStyle = c; g.fill();
-      g.save(); tip(); g.clip(); ell(g, cx + 30, yb - 4, 26, 40); g.fillStyle = d; g.fill(); ell(g, cx - 16, yb - 22, 10, 14, 0.3); g.fillStyle = l; g.fill();
-      g.strokeStyle = d; g.lineWidth = 6; for (const o of [-20, 2]) { g.beginPath(); g.moveTo(cx + o, yb + 4); g.quadraticCurveTo(cx + o * 0.4 + 2, yb - 36, cx + 2, yb - 72); g.stroke(); } g.restore();
-      tip(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
-      // chunky sprinkles, then the cherry
-      for (const [x, y, a, k] of [[104, 236, 0.5, 0], [196, 246, -0.6, 1], [150, 252, 1.4, 2], [122, 196, -0.3, 3], [182, 200, 0.9, 4], [132, 160, 0.2, 1], [172, 146, -0.8, 0]]) { g.save(); g.translate(x, y); g.rotate(a); rr(g, -11, -4.5, 22, 9, 4.5); fs(g, ["#ff6f91", "#ffd45e", "#6fc3ff", "#b78cff", "#ff9a3c"][(k + v) % 5], 3); g.restore(); }
-      if (v === 0 || v === 2) cherry(g, cx + 4, 64, 24, 4.5);
+      // two piped leaves tucked under the rose, pointing out left and right
+      const leaf = (x, y, dir, a) => {
+        g.save(); g.translate(x, y); g.rotate(a); g.scale(dir, 1);
+        const p = () => { g.beginPath(); g.moveTo(0, -20); g.bezierCurveTo(30, -34, 62, -20, 82, 2); g.bezierCurveTo(58, 18, 26, 22, 0, 16); g.closePath(); };
+        p(); g.fillStyle = "#9fd88a"; g.fill();
+        g.save(); p(); g.clip(); g.beginPath(); g.moveTo(-4, 2); g.bezierCurveTo(26, 10, 56, 16, 90, 4); g.lineTo(90, 40); g.lineTo(-4, 40); g.closePath(); g.fillStyle = "#6fb86a"; g.fill();
+        ell(g, 30, -14, 18, 6, 0.1); g.fillStyle = "#cdeeb8"; g.fill(); g.restore();
+        g.beginPath(); g.moveTo(6, 0); g.quadraticCurveTo(40, -4, 70, 2); g.lineCap = "round"; g.strokeStyle = "#5a9e58"; g.lineWidth = 5; g.stroke();
+        p(); g.lineJoin = "round"; g.strokeStyle = O; g.lineWidth = 5; g.stroke(); g.restore();
+      };
+      leaf(96, 238, -1, 0.1); leaf(204, 236, 1, -0.1);
+      // a ring of petals round the centre: the hollow between them in the shaded tone, then each cupped petal (a
+      // crescent with a rounded outer edge and a rolled lip that catches the light), the back ones first
+      const ring = (cy, rx, ry, n, rot) => {
+        ell(g, cx, cy, rx * 0.92, ry * 0.92); g.fillStyle = d; g.fill();
+        const P = (ang, rad) => [cx + Math.cos(ang) * rx * rad, cy + Math.sin(ang) * ry * rad];
+        const order = []; for (let i = 0; i < n; i++) order.push(rot + i / n * Math.PI * 2);
+        order.sort((p, q) => Math.sin(p) - Math.sin(q));
+        const h = Math.PI / n * 1.22;
+        for (const a of order) {
+          const edge = (k0, k1) => { g.beginPath();
+            for (let t = 0; t <= 16; t++) { const [x, y] = P(a - h + 2 * h * t / 16, k0 + 0.2 * Math.sin(Math.PI * t / 16)); if (t) g.lineTo(x, y); else g.moveTo(x, y); }
+            for (let t = 16; t >= 0; t--) { const [x, y] = P(a - h + 2 * h * t / 16, k1 + 0.16 * Math.sin(Math.PI * t / 16)); g.lineTo(x, y); }
+            g.closePath(); };
+          edge(1, 0.5); g.fillStyle = c; g.fill();
+          g.save(); edge(1, 0.5); g.clip();
+          edge(1, 0.86); g.fillStyle = Math.sin(a) < 0.35 ? l : c; g.fill();
+          edge(0.68, 0.4); g.fillStyle = d; g.fill();
+          g.restore();
+          edge(1, 0.5); g.lineJoin = "round"; g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+        }
+      };
+      ring(216, 100, 54, 7, 0.25);
+      ring(200, 68, 38, 6, -0.3);
+      ring(187, 42, 24, 5, 0.6);
+      // the tight bud in the middle: a closed swirl of piping
+      ell(g, cx, 181, 21, 13); g.fillStyle = c; g.fill(); g.lineWidth = 5; g.strokeStyle = O; g.stroke();
+      ell(g, cx - 7, 176, 8, 4, -0.2); g.fillStyle = l; g.fill();
+      g.beginPath(); for (let k = 0; k <= 40; k++) { const a = Math.PI * 0.6 + k / 40 * Math.PI * 3, r = 2 + k / 40 * 14; g.lineTo(cx + Math.cos(a) * r, 181 + Math.sin(a) * r * 0.62); }
+      g.lineCap = "round"; g.strokeStyle = d; g.lineWidth = 5; g.stroke();
     }, 1.25);
   }
   // sweet bits lying on the frosting by the road (300 x 130, at 1.25). (prop audit: scattered specks read as litter) Each
