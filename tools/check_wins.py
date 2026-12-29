@@ -8,7 +8,9 @@ WARN only (text matching can't be sure; check the game itself before changing it
 - a skip with no 1.2 s grace, or a 1200 ms grace not written as `GRACE = 1200` (so a search finds it);
 - a skip with no "Tap to skip" chip;
 - the How to play box: a click handler on it that checks `e.target` (closes only outside the card), or no click
-  handler that closes it at all (it should close on a tap anywhere).
+  handler that closes it at all (it should close on a tap anywhere);
+- the win card: no click handler on the win card's backdrop that closes it (a tap around the card should close
+  it like "Admire it", wins.md). Games with no win card (a toast, a booth score) can ignore this one.
 A game whose win is a short toast or a booth score may not need the skip: note it in DRIFT.md instead.
 """
 import os, re, sys
@@ -21,6 +23,9 @@ GENERIC = re.compile(r"""querySelectorAll\(\s*["'][^"']*(?:dialog|modal|sheet|ov
 SKIP = re.compile(r"(?i)function\s+skip|skip(?:Show|Win|It|On|To|All|Anim)\b|\.skip\(|skip\s*[:=]\s*(?:\(|function)|data-skip|skip-chip|skipChip")
 ON_TAP = re.compile(r"""(?:addEventListener\(\s*["'](?:click|pointerdown|pointerup)["']|\.onclick\s*=)""")
 CLOSES = re.compile(r"\.close\(|hidden\s*=\s*true|setAttribute\(\s*[\"']hidden|classList\.(?:remove|toggle)\(|closeHelp|hideHelp|shut|\.open\s*=\s*false|display\s*=\s*[\"']none")
+WINISH = re.compile(r"win|result|finish|complete|solved|end-?card|hole-?card|world-?card", re.I)
+WIN_BTN = re.compile(r"btn|button|new|again|next|admire|share|all\b|play|close-?btn|thumb|name", re.I)   # the card's own buttons
+WIN_CLOSES = re.compile(CLOSES.pattern + r"|admire|close\w*\(|dismiss\w*\(|hide\w*\(|onward|skip", re.I)
 TARGET = re.compile(r"\.target\s*(?:===?|!==?)|(?:===?|!==?)\s*\w+\.target\b|\.target\.closest\(|contains\(\s*\w+\.target\)")
 
 
@@ -51,6 +56,14 @@ def check(folder):
         warns.append("How to play may close only outside the card (an e.target check)")
     elif not closers and not GENERIC.search(code):
         warns.append("no tap-anywhere How to play close found")
+    wins = []
+    for i, ln in enumerate(lines):
+        m = ON_TAP.search(ln)
+        who = ln[:m.start()] if m else ""
+        if m and WINISH.search(who) and not WIN_BTN.search(who):
+            wins.append("\n".join(lines[i:i + 4]))
+    if not any(WIN_CLOSES.search(h) for h in wins) and not GENERIC.search(code):
+        warns.append("no tap-anywhere win card close found (a tap around the card should close it)")
     return [], warns
 
 
