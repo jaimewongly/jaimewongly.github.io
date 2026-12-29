@@ -586,11 +586,13 @@ window.JJ_MUSIC = (() => {
     const G = SCREAMS.guttural; harshScream(c, bus, t, G.p, G.kinds[kind] || G.kinds.yell, hold, V * 0.72, 0.12, 0.012);
   } };
 
-  const SCREAM = SCREAMS.cute;   // THE PICK LINE: the scream every song plays (cute, fry, guttural, highs, layered)
+  // THE PICK LINES: which scream each genre plays (cute, fry, guttural, highs, layered). Jaime's picks, 2026-12-29.
+  const SCREAM_PICK = { emo: "fry", metal: "guttural", metalcore: "layered" };
+  const SCREAM = SCREAMS.cute;   // any other genre
   let screamTry = null;          // (tools only: render.py --scream NAME; "none" for no screams)
   function ecScream(c, bus, t, e, V) {
     if (screamTry === "none") return;
-    const S = (screamTry && SCREAMS[screamTry]) || SCREAM;
+    const S = (screamTry && SCREAMS[screamTry]) || SCREAMS[SCREAM_PICK[e.set]] || SCREAM;
     S.play(c, bus, t, e.scream || "yell", e.hold, V, e.pan);
   }
   // a brighter, cracking snare and a tight, clicky kick (fast double-kick stays clear)

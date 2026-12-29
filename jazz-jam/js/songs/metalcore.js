@@ -26,7 +26,7 @@ JJ_SONGS.add("metalcore", [
   if (!S.writer || !E) return;   // (an older songs.js still in a cache: these songs wait for the new one)
   // every scream in this file goes through here, asked for by kind (rah, yeah, grr, eek, hah, rawr): the one place to
   // re-point when the new scream voice lands
-  const scream = (add, a, kind, o) => add(a, "ecScream", Object.assign({ scream: kind, v: 1 }, o || {}));   // kind: yell shout low high short long (the sound is music.js SCREAM)
+  const scream = (add, a, kind, o) => add(a, "ecScream", Object.assign({ scream: kind, set: "metalcore", v: 1 }, o || {}));   // kind: yell shout low high short long (the sound is music.js SCREAM)
   const SCALE = { M: [0, 2, 4, 5, 7, 9, 11], m: [0, 2, 3, 5, 7, 8, 10] };
   const tune = (hv, line) => (line || []).map(([a, d, g, sh]) => [a, d, hv.tonic + SCALE[hv.mode][((g % 7) + 7) % 7] + 12 * Math.floor(g / 7) + (sh || 0)]);
   const sing = (add, ch, hv, line, voice, v, o, harm) => {

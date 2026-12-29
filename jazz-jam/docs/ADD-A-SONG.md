@@ -108,13 +108,14 @@ Engine changes (songs.js, music.js) are shared by every song, so prove nothing e
 
 Every scream in every song (metal, emo, metalcore) is ONE voice, picked by one line in `js/music.js`:
 
-    const SCREAM = SCREAMS.cute;   // THE PICK LINE
+    const SCREAM_PICK = { emo: "fry", metal: "guttural", metalcore: "layered" };   // THE PICK LINES, per genre
+    const SCREAM = SCREAMS.cute;   // any other genre
 
 - A song asks for a scream by **kind** only, never by sound: `add(beat, "ecScream", { scream: "yell", v: 1 })`, with
   an optional `hold: 1.7` to stretch it. The kinds: `yell` (the main mid scream, on a hit), `shout` (an accent at a
   phrase end, into a chorus), `low` (a growl), `high` (a shriek), `short` (a bark), `long` (a held scream).
 - `SCREAMS` holds the sounds: `cute` (the little animal screams), `fry` (a metalcore fry), `guttural` (a low growl),
-  `highs` (a shrill high scream) and `layered` (fry and guttural doubled). Changing the pick line changes every
+  `highs` (a shrill high scream) and `layered` (fry and guttural doubled). Each genre's scream helper tags its screams with `set: "<genre>"`, and SCREAM_PICK maps a genre to its scream. Changing a pick line changes every
   scream in every song, and nothing else (the screams touch no other song).
 - A new sound: add an entry to `SCREAMS` that plays all six kinds (the harsh ones are `harsh({ throat }, { kinds })`;
   copy one and tune its numbers), then hear it without touching the pick line:
