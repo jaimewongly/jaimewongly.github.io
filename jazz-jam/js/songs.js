@@ -661,9 +661,13 @@
     }
   }
 
+  // the bar writers by name: emo and core here, and any a genre file adds with JJ_SONGS.writer(name, fn) (that file's
+  // own songs then say compose: name). A writer gets the same x as emoBar; JJ_SONGS.ec has the helpers it can use.
+  const WRITERS = { emo: emoBar, core: coreBar };
+  function writer(name, fn) { if (WRITERS[name]) console.warn("Jazz Jam: a bar writer named " + name + " already"); else WRITERS[name] = fn; }
   // a written-out song: its bars from the sections, then the same chart rules as build
   function composed(song) {
-    const bpb = 4, beat = 60 / song.bpm, COUNT = bpb, write = song.compose === "core" ? coreBar : emoBar;
+    const bpb = 4, beat = 60 / song.bpm, COUNT = bpb, write = WRITERS[song.compose] || emoBar;
     const bars = [];
     song.sections.forEach(([chs, style, part], si) => chs.forEach((s, i) => bars.push({ ch: barChords(s, bpb), style, part: part || null, si, i })));
     bars.push({ ch: Array(bpb).fill(chord(song.end)), style: "end", part: null, si: song.sections.length, i: 0 });
@@ -862,5 +866,7 @@
   }
 
   const SPEED = { easy: 1, hard: 1 };
-  window.JJ_SONGS = { SONGS, GENRES, add, inGenre, build, curtain, chord, laneOf, SPEED };
+  // (for the genre files' own bar writers: the emo and core helpers, and the bass's range helpers)
+  const ec = { pool: ecPool, under: ecUnder, twinkle: ecTwinkle, line: ecLine, near, fit, dice };
+  window.JJ_SONGS = { SONGS, GENRES, add, inGenre, build, curtain, chord, laneOf, SPEED, writer, ec };
 })();

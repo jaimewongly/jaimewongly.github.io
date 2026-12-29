@@ -466,6 +466,55 @@ window.JJ_MUSIC = (() => {
     noiseHit(c, bus, t, { f: 3400, q: 1, vol: 0.05 * V, dur: 0.012, attack: 0.001, pan: 0, wet: 0 });
   }
   const EC_VOICES = { ecTwinkle, ecStrum, ecSing, ecChug, ecScream, ecSnare, ecKick };
+  // ---------- the heavier songs' own voices (the second emo, metalcore and metal songs; every kind starts with "hv") ----------
+  // New names only, played by those songs alone, so nothing else changes. No dice: only the noise is read at a random
+  // place, like the drums do.
+  // the choir: a gothic "aah" (or "ooh") pad, a few voices a little apart, through three vowel bands
+  const HV_VOWEL = { a: [800, 1150, 2900], o: [450, 800, 2830], u: [325, 700, 2530] };
+  function hvChoir(c, bus, t, e, V) {
+    const f = mtof(e.m), dur = Math.max(0.3, e.d * beatLen), g = voiceOut(c, bus, e.pan || 0, 0.6), src = c.createGain(), v = 0.05 * V, a = Math.min(0.35, dur * 0.4);
+    const vw = HV_VOWEL[e.vow] || HV_VOWEL.a;
+    vw.forEach((fq, k) => { const bp = c.createBiquadFilter(), bg = c.createGain(); bp.type = "bandpass"; bp.frequency.value = fq; bp.Q.value = 6 + k * 2; bg.gain.value = [1, 0.6, 0.25][k]; src.connect(bp).connect(bg).connect(g); });
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setValueAtTime(v, t + dur); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.4);
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 4.8; lg.gain.value = f * 0.006; lfo.connect(lg); lfo.start(t); lfo.stop(t + dur + 0.45);
+    [0.992, 0.998, 1.004, 1.01].forEach((k) => { const o = c.createOscillator(); o.type = "sawtooth"; o.frequency.value = f * k; lg.connect(o.frequency); o.connect(src); o.start(t); o.stop(t + dur + 0.45); });
+  }
+  // the industrial synth: a hard square pulse through a resonant lowpass that snaps shut (a stab, or an arp note)
+  function hvSynth(c, bus, t, e, V) {
+    const f = mtof(e.m), dur = Math.max(0.05, e.d * beatLen), g = voiceOut(c, bus, e.pan || 0, 0.3), lp = c.createBiquadFilter(), v = 0.06 * V, end = t + dur + 0.08;
+    lp.type = "lowpass"; lp.Q.value = 9; lp.frequency.setValueAtTime(e.open || 4200, t); lp.frequency.setTargetAtTime(500, t + 0.005, 0.07 + dur * 0.15); lp.connect(g);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.003); g.gain.setValueAtTime(v, t + dur); g.gain.linearRampToValueAtTime(0.0001, end);
+    [[1, "square"], [0.5, "sawtooth"]].forEach(([k, type]) => { const o = c.createOscillator(); o.type = type; o.frequency.value = f * k; o.connect(lp); o.start(t); o.stop(end + 0.02); });
+  }
+  // the glitch: a stuttered burst of grit (noise chopped into little gated slices), an industrial texture
+  function hvGlitch(c, bus, t, e, V) {
+    const n = e.n || 6, step = (e.step || 0.0625) * beatLen;
+    for (let j = 0; j < n; j++) noiseHit(c, bus, t + j * step, { type: "bandpass", f: (e.f || 1800) * (1 + (j % 3) * 0.45), q: 3, vol: 0.07 * V * (1 - j / (n * 1.6)), dur: step * 0.6, attack: 0.001, pan: j % 2 ? 0.5 : -0.5, wet: 0.15 });
+  }
+  // the clang: a struck metal keg (a percussionist's extra hits): clashing partials that ring and fade, plus a clank
+  function hvClang(c, bus, t, e, V) {
+    const f = e.f || 330;
+    [1, 1.47, 2.09, 2.76, 3.52].forEach((k, j) => tone(c, bus, t, { f: f * k, vol: (0.06 / (1 + j * 0.5)) * V, dur: 0.5 - j * 0.06, type: j ? "sine" : "triangle", pan: e.pan == null ? -0.45 : e.pan, wet: 0.3 }));
+    noiseHit(c, bus, t, { f: 3800, q: 1.4, vol: 0.09 * V, dur: 0.05, attack: 0.001, pan: e.pan == null ? -0.45 : e.pan, wet: 0.25 });
+  }
+  // the scratch: a turntable rub (noise through a band that swoops down and back up), the chaotic sample texture
+  function hvScratch(c, bus, t, e, V) {
+    const dur = (e.d || 0.5) * beatLen, src = c.createBufferSource(), bp = c.createBiquadFilter(), g = voiceOut(c, bus, e.pan || 0.35, 0.15);
+    src.buffer = bank.noise; src.loop = true; bp.type = "bandpass"; bp.Q.value = 5;
+    bp.frequency.setValueAtTime(2600, t); bp.frequency.exponentialRampToValueAtTime(500, t + dur * 0.45); bp.frequency.exponentialRampToValueAtTime(3200, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.13 * V, t + 0.01); g.gain.setValueAtTime(0.13 * V, t + dur * 0.42); g.gain.linearRampToValueAtTime(0.02 * V, t + dur * 0.5); g.gain.linearRampToValueAtTime(0.12 * V, t + dur * 0.6); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    src.connect(bp).connect(g); src.start(t, Math.random()); src.stop(t + dur + 0.05);
+  }
+  // the gang shout: the whole band shouting one word together (a few voices on one vowel, a hard edge), for a chant
+  function hvGang(c, bus, t, e, V) {
+    const secs = e.secs || 0.22, g = voiceOut(c, bus, 0, 0.45), src = c.createGain(), sh = c.createWaveShaper(); sh.curve = clipCurve(6);
+    src.connect(sh);
+    [[700, 5, 1], [1200, 7, 0.7], [2500, 8, 0.3]].forEach(([fq, q, a]) => { const bp = c.createBiquadFilter(), bg = c.createGain(); bp.type = "bandpass"; bp.frequency.value = fq; bp.Q.value = q; bg.gain.value = a; sh.connect(bp).connect(bg).connect(g); });
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.32 * V, t + 0.012); g.gain.setTargetAtTime(0.0001, t + secs * 0.6, secs * 0.3);
+    [[190, -0.4], [215, 0.1], [240, 0.45], [170, -0.1]].forEach(([fq, pan]) => { const o = c.createOscillator(), og = c.createGain(); o.type = "sawtooth"; o.frequency.setValueAtTime(fq * 1.08, t); o.frequency.exponentialRampToValueAtTime(fq * 0.94, t + secs); og.gain.value = 0.3; o.connect(og).connect(src); o.start(t); o.stop(t + secs + 0.2); });
+    const n = c.createBufferSource(), ng = c.createGain(); n.buffer = bank.noise; ng.gain.value = 0.25; n.connect(ng).connect(src); n.start(t, Math.random()); n.stop(t + secs + 0.2);
+  }
+  const HV_VOICES = { hvChoir, hvSynth, hvGlitch, hvClang, hvScratch, hvGang };
 
   // the groove: as it rises the band plays out (the piano, the horns and the drums come up), and the groove layers join
   let level = 0;
@@ -530,6 +579,7 @@ window.JJ_MUSIC = (() => {
     if (k === "slap") { noiseHit(c, bus, t, { f: 2400, q: 1.6, vol: 0.09 * V, dur: 0.022, attack: 0.001, pan: 0, wet: 0.08 }); tone(c, bus, t, { f: 130, vol: 0.05 * V, dur: 0.035, pan: 0 }); return; }
     // emo and metalcore's own voices
     if (EC_VOICES[k]) return EC_VOICES[k](c, bus, t, e, V);
+    if (HV_VOICES[k]) return HV_VOICES[k](c, bus, t, e, V);
   }
 
   // ---------- a song: the scheduler ----------
