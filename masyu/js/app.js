@@ -383,7 +383,7 @@
 
     // the card comes up once the rainbow has drawn, the blimp has sailed its first lap and the last cloud
     // has settled back; a tap or key during the show brings it at once, rainbow whole and the blimp parked
-    const showCard = () => { disarmSkip(); clearTimeout(cardT); if (G && G.done) { SND.win(0.1); $("win").hidden = false; } };
+    const showCard = () => { disarmSkip(); clearTimeout(cardT); if (G && G.done) { SND.win(0.1); $("win").hidden = false; cardAt = performance.now(); } };
     if (!reduced()) armSkip(() => { halosGone(); rainbowDone(); parkBlimp(); showCard(); });
     cardT = setTimeout(showCard, reduced() ? 200 : lap + 650);
   }
@@ -415,6 +415,10 @@
   }
   function disarmSkip() { if (skipOff) { skipOff(); skipOff = null; } }
   $("admire-btn").addEventListener("click", hideWin);
+  // a tap around the card (on the dimmed backdrop) closes it, the same as Admire it (wins.md); a tap on the card does
+  // nothing, and a tap in the card's first moment is ignored, so the tap that skipped the show never closes it
+  let cardAt = 0;
+  $("win").addEventListener("click", (e) => { if (e.target === $("win") && performance.now() - cardAt >= 400) $("admire-btn").click(); });
   $("win-new").addEventListener("click", () => {
     hideWin();
     openGame(true);
