@@ -121,7 +121,7 @@
       while (busy[k] < racing && stash(k).length + busy[k] < WANT[d] + (racing - 1)) {
         let w = pool[k].find((x) => !x.busy);
         if (!w) {
-          try { w = new Worker("js/worker.js?v=20261229size"); w.onmessage = (e) => { w.busy = false; made(e.data); }; }
+          try { w = new Worker("js/worker.js?v=20261229fast"); w.onmessage = (e) => { w.busy = false; made(e.data); }; }
           catch (e) { w = null; }
           if (w) pool[k].push(w);
         }
@@ -147,7 +147,7 @@
     const wait = waitingFor === k;
     btn.classList.toggle("waiting", wait);
     $("#endless-title").textContent = wait ? "Charting a new lagoon…" : "Play a new lagoon";
-    $("#endless-sub").textContent = wait ? (diff === "Hard" && size >= 8 ? "Big Hard ones can take a minute or two the first time" : "Just a moment") : "";
+    $("#endless-sub").textContent = wait ? "Just a moment" : "";
     $("#carry-btn").hidden = wait || !(goodPuzzle(e.cur, k) && save.prog["endless-" + k]);
     $("#e-found").textContent = e.n || 0; $("#e-best").textContent = e.best ? fmtTime(e.best) : "–";
   }
