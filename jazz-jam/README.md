@@ -58,6 +58,19 @@ finger down and it rings out). There is no fail: a missed note still plays, more
   Lion's bass on a light "punch" bus (plan.punch); its tune is written out in the song's own `tune` as scale degrees; verse,
   a pre-chorus that climbs with a riser and a one-beat breath, then the chorus hook; own groove layers in popBar:
   open hats and a shaker at 2, a second clap, piano stabs and a high pad at 3, the hook doubled a third under at 4).
+  verses at 3, a harmony lead at 4).
+  Two more are written out bar by bar instead (song.compose; `emoBar` and `coreBar` in songs.js, every event kind
+  starting "ec", their voices in music.js `EC_VOICES`; nothing else plays them): 17 Porch Light, Left On (emo at 156
+  in D: a clean twinkle guitar tapping sixteenths in lopsided threes, a soft clean lead, cross-stick verses; then the
+  loud chorus: strummed distorted chords double-tracked, a crunchy lead with a harmony a third under, a cracking
+  snare and busy fills; a 3+3+3+3+2+2 bridge over a steady backbeat, a hushed twinkle break, a last big chorus; a
+  dusky violet stage) and 18 Claws and Halos (metalcore at 172 in drop D minor: palm-muted chug riffs with a tight
+  clicky kick on every hit and Lion locked to them in dotted-eighth syncopation, a soaring chorus of two singing
+  leads in harmony over ringing open chords and double kick, a half-time breakdown of big open hits and silences;
+  Lion's bass overdriven like Thunder Paws; a deep red pulsing stage). Both have little animal screams as accents
+  (ecScream: a buzzy sawtooth with a fast flutter plus breath noise, hard-clipped, through three formant bands
+  sweeping the vowels, set a size up so they sound like a tiny critter: rah, yeah, grr, eek, hah, rawr): a couple in
+  each emo chorus, on the metalcore riff ends, the breakdown hits and the last hit.
 - **Chart rules** (for a phone's narrow strings): nothing overlaps in time. A hold ends at least 0.75 beat (and 0.4 s)
   before the next note; a hold too short for that becomes a tap; no two holds back to back on neighbouring strings.
 - **Easy and Hard:** the chart is the bass part, kept lively: swung eighth pickups on the and-of-four, little runs and
