@@ -680,7 +680,7 @@
       (isBest ? `<br><span class="nb">${first ? "First flight!" : "New best time!"}</span>` : `<br>Best ${fmt(S.best[bestKey()])}`);
     renderChrome();
     $("best-pill").classList.toggle("new-best", isBest);
-    $("ribbon").classList.add("show");
+    $("ribbon").classList.add("show"); cardAt = performance.now();
     SND.buzz("success");   // the very end of the win: the card comes up
     $("back-btn").classList.remove("show");
     setHint("Every balloon is flying at just the right height. Lovely!");
@@ -731,6 +731,15 @@
   $("next-btn").addEventListener("click", next);
   $("back-btn").addEventListener("click", next);
   $("admire-btn").addEventListener("click", () => { $("ribbon").classList.remove("show"); $("back-btn").classList.add("show"); });
+  // a tap around the win card closes it, the same as Admire it (wins.md); a tap on the card or a button does what it did.
+  // A tap in the card's first moment is ignored, and so is any tap while the balloon storm is still up (that tap skips
+  // the storm), so the tap that skipped the show never closes the card it brought.
+  let cardAt = 0;
+  document.addEventListener("click", (e) => {
+    if (!$("ribbon").classList.contains("show") || performance.now() - cardAt < 400 || document.querySelector(".storm")) return;
+    if (e.target.closest("#ribbon, button, a, input, select, label, dialog")) return;
+    $("admire-btn").click();
+  });
   $("sound-btn").addEventListener("click", () => setSound(!S.opts.sound));
 
   // How to play, with little pictures: a row with one of each height, and an arrow pair
