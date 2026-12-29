@@ -528,7 +528,7 @@
     setTimeout(() => {
       if (gen !== myGen) return;
       skipOff();
-      $("ribbon").classList.add("show");
+      $("ribbon").classList.add("show"); ribbonAt = performance.now();
       // reduced motion: no drive-off, the big engine is simply parked on the card (and the small one gone)
       if (reduced()) { stopRunner(); bigTrain(myGen, true); SND.buzz("success"); }
     }, cardAt);
@@ -538,7 +538,7 @@
       gen++; stopRunner();
       cells.forEach(k => el.cell[k] && el.cell[k].classList.add("in"));
       edgesInOrder.forEach(e => { if (!el.sl[e]) return; laid[e] = 1; [el.lo[e], el.lf[e], el.sl[e]].forEach(x => { x.classList.remove("drop"); x.classList.add("on"); }); el.bl[e].classList.remove("on"); });
-      $("ribbon").classList.add("show");
+      $("ribbon").classList.add("show"); ribbonAt = performance.now();
       bigTrain(gen, true); SND.buzz("success");
     });
   }
@@ -820,6 +820,14 @@
   $("next-btn").addEventListener("click", next);
   // the card (and the big engine on it) goes away; the little engine pops back on the track and ambles round
   $("admire-btn").addEventListener("click", () => { SND.tap(); hideRibbon(); if (done && !$("runner-layer").firstChild) startRunner(false, "amble"); });
+  // a tap around the win card closes it, the same as Admire it (wins.md); a tap on the card or a button does what it did.
+  // A tap in the card's first moment is ignored, so the tap that skipped the show never closes the card it brought.
+  let ribbonAt = 0;
+  document.addEventListener("click", (e) => {
+    if (!$("ribbon").classList.contains("show") || performance.now() - ribbonAt < 400) return;
+    if (e.target.closest("#ribbon, button, a, input, select, label, dialog")) return;
+    $("admire-btn").click();
+  });
   $("undo-btn").addEventListener("click", undo);
   $("restart-btn").addEventListener("click", restart);
   $("hint-btn").addEventListener("click", hint);

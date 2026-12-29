@@ -1025,7 +1025,7 @@
       if (G.lvl < LEVELS.length - 1) btn("Next shot", "primary", () => startTrick(G.lvl + 1));
       else btn("All shots", "primary", levelsCard);
     }
-    showCard("endCard");
+    showCard("endCard"); cardAt = performance.now();
     SND.card(0.05);
     draw();
   }
@@ -1113,6 +1113,14 @@
   $("yesBtn").addEventListener("click", () => { if (G.mode === "eight") startEight(G.pal); else startClear(G.rack); });
   $("admireBtn").addEventListener("click", () => { $("endCard").hidden = true; $("admireBack").hidden = false; });
   $("admireBack").addEventListener("click", () => { $("admireBack").hidden = true; showCard("endCard"); });
+  // a tap around the end card closes it, the same as Admire it (wins.md); a tap on the card or a button does what it
+  // did. A tap in the card's first moment is ignored, so the tap that skipped the show never closes the card it brought.
+  let cardAt = 0;
+  document.addEventListener("click", (e) => {
+    if ($("endCard").hidden || $("admireBtn").hidden || performance.now() - cardAt < 400) return;
+    if (e.target.closest("#endCard, button, a, input, select, label, dialog")) return;
+    $("admireBtn").click();
+  });
   $("helpBtn").addEventListener("click", () => { $("help").showModal(); $("help").scrollTop = 0; });
   $("setBtn").addEventListener("click", () => {
     $("optSound").checked = SND.on; $("optMusic").checked = SND.music.on;

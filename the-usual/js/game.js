@@ -825,6 +825,12 @@
   document.addEventListener("keydown", (e) => { if (showing && skipOK && skipper && (e.key === "Enter" || e.key === " " || e.key === "Escape")) { e.preventDefault(); skipper(); } }, true);
   const cardTap = (fn) => (e) => { if (performance.now() - cardAt < 350) return; fn(e); };   // the skipping tap never presses a card button
   $("admireBtn").addEventListener("click", cardTap(() => { $("endCard").hidden = true; $("miniNext").hidden = false; }));
+  // a tap around the card closes it, the same as Admire it (wins.md); a tap on the card or a button does what it did,
+  // and a tap in the card's first 400 ms is ignored, so the tap that skipped the show never closes the card it brought
+  document.addEventListener("click", (e) => {
+    if ($("endCard").hidden || performance.now() - cardAt < 400 || e.target.closest("#endCard, button, a, input, select, label, dialog")) return;
+    $("admireBtn").click();
+  });
   $("homeBtn").addEventListener("click", cardTap(showMenu));
   $("nextBtn").addEventListener("click", cardTap(() => start()));
   $("miniNext").addEventListener("click", () => start());

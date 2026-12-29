@@ -588,7 +588,8 @@
   const winOverBoard = () => cardOverBoard($('win-modal').querySelector('.win-card'), $('board'));
   addEventListener("resize", winOverBoard);
 
-  function showWinCard() { $('win-modal').hidden = false; winOverBoard(); $('win-new-btn').focus(); }
+  let cardAt = 0;
+  function showWinCard() { $('win-modal').hidden = false; cardAt = performance.now(); winOverBoard(); $('win-new-btn').focus(); }
   function closeWinCard() { $('win-modal').hidden = true; }
   function updateBest() {
     const b = store.best[keyOf()];
@@ -764,6 +765,9 @@
   };
   $('win-new-btn').onclick = () => { closeWinCard(); newGame(); };
   $('admire-btn').onclick = closeWinCard;
+  // a tap around the card (on the dimmed backdrop) closes it, the same as Admire it (wins.md); a tap on the card does
+  // nothing, and a tap in the card's first moment is ignored, so the tap that skipped the show never closes it
+  $('win-modal').addEventListener('click', (e) => { if (e.target === $('win-modal') && performance.now() - cardAt >= 400) $('admire-btn').click(); });
   function openHow() { pauseTimer(); $('how-modal').hidden = false; $('how-modal').querySelector('.card').scrollTop = 0; $('how-close').focus({ preventScroll: true }); }
   function closeHow() { $('how-modal').hidden = true; resumeTimer(); }
   $('how-btn').onclick = openHow;

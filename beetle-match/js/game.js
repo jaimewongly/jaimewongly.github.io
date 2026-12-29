@@ -607,7 +607,7 @@
     $("endTitle").textContent = "Every beetle found!";
     $("endSub").textContent = (G.play === "duo" ? `You found ${mine}, ${n} found ${theirs}.${mine === theirs ? " A tie!" : ""}` : `All ${z.pairs} pairs, in ${G.moves} moves.`) +
       (fresh ? ` ${fresh === 1 ? "A new beetle is" : fresh + " new beetles are"} in your beetle case.` : "");
-    c.hidden = false;
+    c.hidden = false; cardAt = performance.now();
     const r = $("board").getBoundingClientRect(); c.style.top = Math.max(110, r.top + r.height / 2 + window.scrollY) + "px";
     $("miniNext").hidden = true;
     SND.chime(); SND.buzz("success", 0.05);
@@ -615,6 +615,14 @@
   }
   function closeEnd() { $("endCard").hidden = true; $("miniNext").hidden = true; }
   $("admireBtn").addEventListener("click", () => { closeEnd(); $("miniNext").hidden = false; });
+  // a tap around the win card closes it, the same as Admire it (wins.md); a tap on the card or a button does what it did.
+  // A tap in the card's first moment is ignored, so the tap that skipped the show never closes the card it brought.
+  let cardAt = 0;
+  document.addEventListener("click", (e) => {
+    if ($("endCard").hidden || performance.now() - cardAt < 400) return;
+    if (e.target.closest("#endCard, button, a, input, select, label, dialog")) return;
+    $("admireBtn").click();
+  });
   const again = () => { closeEnd(); if (G) { S.size = G.size; S.mode = G.mode; S.play = G.play; save(); } startGame(); };
   $("nextBtn").addEventListener("click", again);
   $("miniNext").addEventListener("click", again);

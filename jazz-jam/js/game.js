@@ -904,6 +904,13 @@
   function hideCard() { $("card").hidden = true; $("admireBack").hidden = true; $("hintLine").style.visibility = ""; }
   $("cardX").addEventListener("click", () => { M.sfx.tap(); $("card").hidden = true; $("admireBack").hidden = false; $("hintLine").style.visibility = "hidden"; });
   $("admireBack").addEventListener("click", () => { M.sfx.tap(); $("card").hidden = false; $("admireBack").hidden = true; $("hintLine").style.visibility = ""; });
+  // a tap around the card closes it, the same as its close button (Admire it, wins.md); a tap on the card or a button
+  // does what it did, and a tap in the card's first moment is ignored, so the skipping tap never closes the card
+  document.addEventListener("click", (e) => {
+    if ($("card").hidden || performance.now() - cardAt < 400) return;
+    if (e.target.closest("#card, button, a, input, select, label, dialog")) return;
+    $("cardX").click();
+  });
   $("nextBtn").addEventListener("click", () => { M.sfx.tap(); const nx = nextIn(play.song); if (nx) begin(nx); });
   $("againBtn").addEventListener("click", () => { M.sfx.tap(); begin(play.song, true); });
   $("listBtn").addEventListener("click", () => { M.sfx.tap(); leave(); });
