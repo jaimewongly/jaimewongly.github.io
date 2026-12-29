@@ -5,6 +5,9 @@
 window.ARCADE_WHATSNEW = [
   { date: "2026-12-29", items: [
     "A new puzzle at the Observatory: Orbit Cipher! Pull the brass levers to turn the rings of the painted ceiling and line every planet up with its silhouette. When they all line up, the dome slides open on the real night sky. Easy, Medium and Hard, with 2 to 4 rings.",
+    "A new world in Teeny Golf: Tumbleweed Town! Saloon doors that only swing one way, hay bales to knock flying, tumbleweeds, a dust devil, a rodeo barrel race and a hole shaped like a cowboy boot, with Pepper in her cowboy hat.",
+    "Another new world in Teeny Golf: Fossil Hall, the museum's dinosaur hall after closing. Velvet ropes that drop when you step on a footprint, a giant ammonite to curl round, a swinging stegosaurus tail and the big T. rex, with Camel in an explorer's hat.",
+    "Teeny Golf putts can go harder now: pull past the full ring for an extra-strong putt that keeps its speed through more bank shots.",
     "Three new lunches in Snug Lunch: Vietnamese (pho, banh mi, salad rolls and a vermicelli bowl), Italian (spaghetti, ravioli, focaccia and tiramisu) and a Dessert box full of cake slices. 49 new foods in all.",
     "Request your Jazz Jam songs in the museum's Jazz Lounge: every song you've played joins the song picker, and the house band plays it for you, start to finish.",
     "A new music game at the Fairground: Jazz Jam! Play Lion's double bass with the house band as the notes slide down the strings. A groove that brings the whole band in, and a gold record for every perfect take.",

@@ -64,12 +64,12 @@ window.ARCADE_ADDED = {
 // the "id@date"s closed), both until the until day. fresh(s) uses the same safe helper as read() below.
 // A future big update is one more line here.
 window.ARCADE_UPDATED = {
-  "teeny-golf": { date: "2026-12-24", until: "2027-01-31", label: "New worlds!", head: "9 new worlds in Teeny Golf!",
-    worlds: ["bakery", "dimsum", "toys", "sky", "ski", "sea", "garden", "market", "music"],   // worlds 10 to 18, added 2026-12-24 (teeny-golf/js/game.js has the same list)
-    note: "A bakery, dim sum, a ski lodge, an aquarium and more: 81 new holes, each with its own caddie.",
+  "teeny-golf": { date: "2026-12-29", until: "2027-02-28", label: "New worlds!", head: "Two new worlds in Teeny Golf!",
+    worlds: ["west", "fossil"],   // the newest worlds, added 2026-12-29 (teeny-golf/js/game.js NEW_WAVES has the same list; worlds 10 to 18 came on 2026-12-24)
+    note: "Tumbleweed Town, with Pepper in her cowboy hat, and Fossil Hall, the museum's dinosaur hall after closing, with Camel in an explorer's hat.",
     fresh: (s) => {   // played a world from before the update, and none of the new ones yet
       const d = s.json("teeny-golf.v1"), ws = d && d.worlds && typeof d.worlds === "object" ? d.worlds : null;
-      if (!ws || d.knew18) return false;   // knew18: first came after the update (teeny-golf/js/game.js)
+      if (!ws || d.knew20) return false;   // knew20: first came after the update (teeny-golf/js/game.js)
       const NEW = window.ARCADE_UPDATED["teeny-golf"].worlds, recent = Array.isArray(d.recent) ? d.recent : [];
       const went = (id) => { const w = ws[id]; return recent.includes(id) || !!(w && typeof w === "object" && (w.best || w.at > 0 || w.cur || (Array.isArray(w.scores) && w.scores.some((x) => x)))); };
       return !NEW.some(went) && Object.keys(ws).some((id) => !NEW.includes(id) && went(id));
@@ -736,7 +736,7 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("roly-poly-lanes.v1"), b = d && typeof d.best === "number" ? d.best : null;
       return { stats: [b !== null && `Best ${b}`], cont: !!(d && d.game && typeof d.game === "object") }; } },
   // Teeny Golf (launched 2026-12-24). Cover buddy: Capy in his golf-ball hat with a putter. Saves in teeny-golf.v1: worlds[id] = { at: next hole, best: lowest total, cur: the ball mid-hole }, nine holes a world.
-  { id: "teeny-golf", name: "Teeny Golf", url: "/teeny-golf/", img: "img/teeny-golf.jpg", saves: ["teeny-golf."], blurb: "Pull back to aim and let go to putt, round eighteen cozy worlds with a friend to hold the flag.", color: "#c2e0b8", tags: ["cozy", "action"],
+  { id: "teeny-golf", name: "Teeny Golf", url: "/teeny-golf/", img: "img/teeny-golf.jpg", saves: ["teeny-golf."], blurb: "Pull back to aim and let go to putt, round twenty cozy worlds with a friend to hold the flag.", color: "#c2e0b8", tags: ["cozy", "action"],
     read: (s) => { const d = s.json("teeny-golf.v1"), ws = d && d.worlds && typeof d.worlds === "object" ? s.vals(d.worlds).filter((w) => w && typeof w === "object") : [];
       const n = ws.filter((w) => typeof w.best === "number").length;
       return { stats: [n && `${n} world${n === 1 ? "" : "s"} done`], cont: ws.some((w) => (w.at > 0 && w.at < 9) || !!w.cur) }; } },

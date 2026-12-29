@@ -36,6 +36,10 @@ window.DRAW = function (items, cols, name) {
       else if (m.type === 'door') { g.setLineDash([3, 3]); g.beginPath(); g.moveTo(m.ax, m.ay); g.lineTo(m.bx, m.by); g.stroke(); g.setLineDash([]); }
       else if (m.type === 'platform') { if (m.r) circ(m.x, m.y, m.r, 'rgba(48,112,192,.2)', '#3070c0'); else { const p = TG_PHYS.platAt(m, t0); g.strokeRect(p.x - m.w / 2, p.y - m.h / 2, m.w, m.h); g.setLineDash([3, 3]); g.beginPath(); g.moveTo(m.ax, m.ay); g.lineTo(m.bx, m.by); g.stroke(); g.setLineDash([]); } }
     }
+    for (const d of h.doors || []) { g.strokeStyle = '#c0392b'; g.lineWidth = 4; g.setLineDash([6, 3]); g.beginPath(); g.moveTo(d.ax, d.ay); g.lineTo(d.bx, d.by); g.stroke(); g.setLineDash([]); const mx = (d.ax + d.bx) / 2, my = (d.ay + d.by) / 2; g.beginPath(); g.moveTo(mx, my); g.lineTo(mx + d.nx * 18, my + d.ny * 18); g.lineWidth = 2; g.stroke(); }
+    for (const q of h.gates || []) { g.strokeStyle = '#8e44ad'; g.lineWidth = (q.w || 3) * 2; g.beginPath(); g.moveTo(q.ax, q.ay); g.lineTo(q.bx, q.by); g.stroke(); }
+    for (const q of h.buttons || []) { g.fillStyle = '#f1c40f'; g.fillRect(q.x, q.y, q.w, q.h); }
+    for (const w of h.devils || []) { circ(w.ax, w.ay, w.r, 'rgba(230,160,60,.18)'); circ(w.bx, w.by, w.r, 'rgba(230,160,60,.18)'); g.strokeStyle = '#d68910'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(w.ax, w.ay); g.lineTo(w.bx, w.by); g.stroke(); g.setLineDash([]); }
     circ(h.cup[0], h.cup[1], 13, '#111'); circ(h.tee[0], h.tee[1], 7, '#fff', '#000');
     const drawPath = (pth, col, w) => { if (!pth) return; g.strokeStyle = col; g.lineWidth = w; g.lineJoin = 'round'; g.beginPath(); pth.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); };
     drawPath(it.path2, 'rgba(0,150,60,.9)', 3); drawPath(it.path, 'rgba(230,30,90,.95)', 3.5);

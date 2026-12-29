@@ -32,6 +32,8 @@ window.RUN = function (jobs, nW = 4, saveAs) {
 <script src="../../js/worlds/toys.js"></script>
 <script src="../../js/worlds/train.js"></script>
 <script src="../../js/worlds/tree.js"></script>
+<script src="../../js/worlds/west.js"></script>
+<script src="../../js/worlds/fossil.js"></script>
 <script src="core.js"></script>
 <script>
 // what analyze.py needs about each hole (out/meta.json): name, par, tee, cup, and the kinds of its parts
@@ -43,10 +45,11 @@ window.META = function () {
   });
   return out;
 };
-// every hole, or "wid:i,wid:i" (i counts from 0)
+// every hole, or "wid:i,wid:i" (i counts from 0), or "wid" for a whole world
 window.JOBS = function (holes, opts) {
   const all = []; for (const [wid, w] of Object.entries(TG_WORLDS)) w.holes.forEach((h, i) => all.push([wid, i]));
-  const want = holes ? holes.split(",").map((x) => { const [w, i] = x.split(":"); return [w, +i]; }) : all;
+  // "wid:i" is one hole; a bare "wid" is all of that world's holes
+  const want = holes ? holes.split(",").flatMap((x) => { const [w, i] = x.split(":"); return i == null ? TG_WORLDS[w].holes.map((h, k) => [w, k]) : [[w, +i]]; }) : all;
   return want.map(([wid, hi]) => ({ wid, hi, opts: opts || {}, T: BENCH.timing(BENCH.getHole(wid, hi)) })).sort((a, b) => b.T - a.T);
 };
 </script>

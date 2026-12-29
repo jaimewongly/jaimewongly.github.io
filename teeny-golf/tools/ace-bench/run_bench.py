@@ -25,9 +25,13 @@ def main():
     ap.add_argument("--port", type=int, default=8765, help="the bench's web server port")
     ap.add_argument("--cdp-port", type=int, default=0, help="the browser's debugging port (default: port + 1)")
     ap.add_argument("--out", default="base.json", help="file name in out/ (default base.json)")
+    ap.add_argument("--mode", default="measure", choices=["measure", "par", "tunnel"], help="measure: the ace bench; par: the par bench (an ordinary player's scores); tunnel: hard putts never cross a wall")
+    ap.add_argument("--trials", type=int, default=10, help="par bench: rounds per hole")
+    ap.add_argument("--pmax", type=float, help="the hardest putt to try (default the game's PH.PMAX; 1 = the old full ring)")
     a = ap.parse_args()
     opts = {"phases": 4, "cand": 20, "samples": 100} if a.quick else {}
     if a.fwd: opts["fwd"] = a.fwd
+    if a.pmax: opts["pmax"] = a.pmax
     os.makedirs(os.path.join(HERE, "out"), exist_ok=True)
     srv = subprocess.Popen([sys.executable, os.path.join(HERE, "serve.py"), str(a.port)])
     b = None
@@ -43,7 +47,8 @@ def main():
         meta = b.js("JSON.stringify(META())")
         with open(os.path.join(HERE, "out", "meta.json"), "w", encoding="utf-8") as f:
             f.write(meta)
-        n = b.js(f"window.__jobs = JOBS({json.dumps(a.holes)}, {json.dumps(opts)}); window.__jobs.length")
+        if a.mode == "par": opts["trials"] = a.trials
+        n = b.js(f"window.__jobs = JOBS({json.dumps(a.holes)}, {json.dumps(opts)}).map((j) => ({{ ...j, mode: {json.dumps({'measure': 'measure', 'par': 'parBot', 'tunnel': 'tunnel'}[a.mode])} }})); window.__jobs.length")
         print(f"{n} hole(s), {a.workers} workers, settings {opts or 'full'}", flush=True)
         b.js(f"window.__done = null; RUN(window.__jobs, {a.workers}).then((r) => {{ window.__done = JSON.stringify(r); }}); 1")
         t0, last = time.time(), -1
@@ -57,8 +62,16 @@ def main():
         with open(os.path.join(HERE, "out", a.out), "w", encoding="utf-8") as f:
             json.dump(res, f)
         bad = [r for r in res if r.get("error")]
-        for r in sorted((r for r in res if not r.get("error")), key=lambda r: r["rate"])[:10]:
-            print(f"  {r['wid']:8} {r['hi'] + 1}  {r['name'][:20]:20} ace rate {r['rate']:.2f}  window {r['area']}")
+        ok = [r for r in res if not r.get("error")]
+        if a.mode == "measure":
+            for r in sorted(ok, key=lambda r: r["rate"])[:10]:
+                print(f"  {r['wid']:8} {r['hi'] + 1}  {r['name'][:20]:20} ace rate {r['rate']:.2f}  window {r['area']}")
+        elif a.mode == "par":
+            for r in sorted(ok, key=lambda r: (r["wid"], r["hi"])):
+                print(f"  {r['wid']:8} {r['hi'] + 1}  {r['name'][:20]:20} par {r['par']}  mean {r['mean']:.2f}  at or under par {r['parRate']:.0%}  aces {r['aces']}/{len(r['scores'])}  worst {r['worst']}")
+        else:
+            for r in sorted(ok, key=lambda r: -r["fails"])[:12]:
+                print(f"  {r['wid']:8} {r['hi'] + 1}  {r['name'][:20]:20} {r['sims']} putts  {r['fails']} through a wall" + (f"  e.g. {r['bad'][:2]}" if r['bad'] else ""))
         print(f"wrote out/{a.out} and out/meta.json; {len(bad)} error(s)" + (": " + bad[0]["error"][:200] if bad else ""))
         sys.exit(1 if bad else 0)
     finally:

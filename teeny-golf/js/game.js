@@ -24,8 +24,8 @@
   ];
   // the first ten spots match the map art; past ten, provisional spots carry on the zigzag until the 18-spot map lands
   const MAP_POS = [[92, 96], [214, 150], [116, 232], [250, 290], [104, 356], [236, 428], [96, 494], [226, 560], [130, 632], [240, 706],
-    [112, 776], [246, 846], [104, 918], [236, 990], [110, 1062], [244, 1132], [108, 1204], [226, 1276]];   // the 18-spot map art
-  const MAP_H = 1360;   // img/ui/world-map.svg is 360 x 1360
+    [112, 776], [246, 846], [104, 918], [236, 990], [110, 1062], [244, 1132], [108, 1204], [226, 1276], [112, 1348], [236, 1420]];   // the 20-spot map art
+  const MAP_H = 1504;   // img/ui/world-map.svg is 360 x 1504
   const O = '#7a4e32';
 
   // ---------- saves (a damaged save never stops the game loading) ----------
@@ -114,7 +114,7 @@
     const solo = soloCapy(), cad = S.world.caddie || 'mabel', P = (window.KIT_PIECES || {})[S.wid];
     const capySrc = solo ? 'img/space/capy-space-face.svg' : 'img/cast/capy-face.svg';
     const cadSrc = P && P['cad-face'] ? 'img/' + P['cad-face'][0] : 'img/cast/' + cad + '-face.svg';
-    const img = (src) => `<img src="${src}?v=tg73" alt="" style="width:100%;height:100%;display:block">`;
+    const img = (src) => `<img src="${src}?v=tg74" alt="" style="width:100%;height:100%;display:block">`;
     if (!$('capyFace').firstChild) $('capyFace').innerHTML = img(capySrc);
     if (!solo && !$('caddieFace').firstChild) $('caddieFace').innerHTML = img(cadSrc);
   }
@@ -126,18 +126,18 @@
   }
 
   // ---------- the header ornament: a little cuckoo house whose bird pops out on a sink ----------
-  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg73" alt="">
+  $('orn').innerHTML = `<img src="img/clock/header-cuckoo-house.svg?v=tg74" alt="">
     <svg viewBox="0 0 36 40" aria-hidden="true"><g class="orn-bird"><circle cx="18" cy="14" r="5.2" fill="#c99560" stroke="${O}" stroke-width="1.6"/><path d="M16.6 14.6 18 16.8l1.4-2.2Z" fill="#ffad5c" stroke="${O}" stroke-width="1"/><ellipse cx="16" cy="12.6" rx=".9" ry="1.4" fill="${O}"/><ellipse cx="20" cy="12.6" rx=".9" ry="1.4" fill="${O}"/></g></svg>`;
   // the header's little ornament: the cuckoo house, or each world's own (train signal, chocolate, acorn...)
   const ORN_HOME = $('orn').innerHTML;
   function setOrn(W) {
     const src = W && W.header;
-    $('orn').innerHTML = src ? `<img src="${src}?v=tg73" alt="">` : ORN_HOME;
-    const home = 'img/clock/header-cuckoo-house.svg?v=tg73', card = document.querySelector('.card-house');
+    $('orn').innerHTML = src ? `<img src="${src}?v=tg74" alt="">` : ORN_HOME;
+    const home = 'img/clock/header-cuckoo-house.svg?v=tg74', card = document.querySelector('.card-house');
     const im = $('orn').querySelector('img');   // a world whose ornament isn't drawn yet keeps the cuckoo house
     if (im) im.onerror = () => { im.onerror = null; im.src = home; };
     card.onerror = () => { card.onerror = null; card.src = home; };
-    card.src = src ? src + '?v=tg73' : home;
+    card.src = src ? src + '?v=tg74' : home;
   }
   function ornPop() { const o = $('orn'); o.classList.remove('orn-pop'); void o.offsetWidth; if (!REDUCED) o.classList.add('orn-pop'); }
 
@@ -268,15 +268,22 @@
     const again = () => requestAnimationFrame(() => { if (!$('map').hidden) sizeMap(); else if (S.h) resize(); });
     const ro = new ResizeObserver(again); ro.observe(probe); ro.observe($('mapWrap'));
   }
-  // "New!" on the worlds added on 2026-12-24 (Jaime, 2026-12-25), for a player who was here before them: someone who
-  // has played one of the first nine worlds. A world's tag goes once it has been opened. Until 2027-01-31.
-  // (The arcade's games.js ARCADE_UPDATED has the same list, for the tile's "New worlds!" ribbon.)
-  const NEW_WORLDS = ['bakery', 'dimsum', 'toys', 'sky', 'ski', 'sea', 'garden', 'market', 'music'];
-  const went = (id) => { const w = SAVE.worlds[id]; return (Array.isArray(SAVE.recent) && SAVE.recent.includes(id)) || !!(w && typeof w === 'object' && (w.best || w.at > 0 || w.cur || (Array.isArray(w.scores) && w.scores.some((x) => x)))); };
-  // A player who first came after the update (nothing played yet) is marked in the save (knew18), so their
+  // "New!" on newly added worlds, for a player who was here before them: someone who has played an older world.
+  // A world's tag goes once it has been opened. Each wave of new worlds keeps its own end date.
+  // Wave 1: the worlds added on 2026-12-24 (Jaime, 2026-12-25), until 2027-01-31. Wave 2: the worlds added on 2026-12-29.
+  // A player who first came after a wave (nothing older played yet) is marked in the save (knew18, knew20), so their
   // second visit doesn't call the worlds they've always had new.
-  const OLD_HAND = params.has('newtag') || (!SAVE.knew18 && new Date() <= new Date(2027, 0, 31, 23, 59) && Object.keys(SAVE.worlds).some((id) => !NEW_WORLDS.includes(id) && went(id)));   // checked once, before this visit adds anything
-  if (!OLD_HAND && !SAVE.knew18 && !params.has('rec')) { SAVE.knew18 = true; persist(); }
+  // (The arcade's games.js ARCADE_UPDATED has the newest wave's list, for the tile's "New worlds!" ribbon.)
+  const NEW_WAVES = [
+    { ids: ['bakery', 'dimsum', 'toys', 'sky', 'ski', 'sea', 'garden', 'market', 'music'], flag: 'knew18', until: new Date(2027, 0, 31, 23, 59) },
+    { ids: ['west', 'fossil'], flag: 'knew20', until: new Date(2027, 1, 28, 23, 59) },
+  ];
+  const went = (id) => { const w = SAVE.worlds[id]; return (Array.isArray(SAVE.recent) && SAVE.recent.includes(id)) || !!(w && typeof w === 'object' && (w.best || w.at > 0 || w.cur || (Array.isArray(w.scores) && w.scores.some((x) => x)))); };
+  for (const wv of NEW_WAVES) {   // checked once, before this visit adds anything
+    wv.old = params.has('newtag') || (!SAVE[wv.flag] && new Date() <= wv.until && Object.keys(SAVE.worlds).some((id) => !wv.ids.includes(id) && went(id)));
+    if (!wv.old && !SAVE[wv.flag] && !params.has('rec')) { SAVE[wv.flag] = true; persist(); }
+  }
+  const isFresh = (id) => NEW_WAVES.some((wv) => wv.old && wv.ids.includes(id)) && !went(id);
   function buildMap() {
     const box = $('worlds'); box.innerHTML = '';
     sizeMap.scrolled = false;
@@ -289,8 +296,8 @@
       b.dataset.x = x; b.dataset.y = y; b.style.left = x + 'px'; b.style.top = y - 84 + 'px';
       let note = 'On its way';
       if (ready) { const w = wsave(m.id); note = w.at > 0 && w.at < 9 ? `Hole ${w.at + 1} of 9` : w.best ? `Best: ${w.best}` : '9 holes'; }
-      const fresh = ready && OLD_HAND && NEW_WORLDS.includes(m.id) && !went(m.id);
-      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg73" alt="">${fresh ? '<b class="w-new">New!</b>' : ''}<span>${m.name}</span><span class="w-note">${note}</span>`;
+      const fresh = ready && isFresh(m.id);
+      b.innerHTML = `<img src="img/ui/sign-${m.sign}.svg?v=tg74" alt="">${fresh ? '<b class="w-new">New!</b>' : ''}<span>${m.name}</span><span class="w-note">${note}</span>`;
       if (ready) { b.setAttribute('aria-label', `${m.name}${fresh ? ', new' : ''}, ${note}`); b.addEventListener('click', () => { SND.tap(); startWorld(m.id); }); }
       box.appendChild(b);
     });
@@ -336,7 +343,7 @@
     // worlds 11 onward carry their own wall: { color, deep, img }
     const wl = S.world.wall, bs = document.body.style;
     bs.removeProperty('--wall'); bs.removeProperty('--wall-deep'); bs.backgroundImage = '';
-    if (wl) { bs.setProperty('--wall', wl.color); bs.setProperty('--wall-deep', wl.deep || wl.color); if (wl.img) bs.backgroundImage = `url("${wl.img}?v=tg73")`; }
+    if (wl) { bs.setProperty('--wall', wl.color); bs.setProperty('--wall-deep', wl.deep || wl.color); if (wl.img) bs.backgroundImage = `url("${wl.img}?v=tg74")`; }
     $('caddieFace').innerHTML = ''; $('capyFace').innerHTML = '';
     $('caddieFace').hidden = soloCapy();
     bakedFaces();
@@ -358,7 +365,7 @@
   }
 
   function loadHole(i, cur) {
-    S.hi = i; S.h = hole(S.wid, i); S.h.bumpers.forEach((c) => { c.lit = false; });
+    S.hi = i; S.h = hole(S.wid, i); S.h.bumpers.forEach((c) => { c.lit = false; }); PHY.reset(S.h);   // bales back, gates shut
     S.ball = { x: S.h.tee[0], y: S.h.tee[1], vx: 0, vy: 0, s: 1 };
     S.strokes = 0; S.phase = 'ready'; S.aim = null; S.trail = []; S.fx = []; S.flagHop = 0; S.t = 0; S.from = null; S.ace = null;
     if (window.TG_TOUCH) TG_TOUCH.place(S.h, S.wid, i).forEach((o) => { o.hitT = -99; o.gone = false; o.on = false; });
@@ -413,9 +420,10 @@
     const dx = a.sx - e.clientX, dy = a.sy - e.clientY, d = Math.hypot(dx, dy);
     if (d < AIM.DEAD_PX) { a.power = 0; a.tick = 0; if (MANUAL) draw(); return; }
     a.dirx = dx / d; a.diry = dy / d;
-    a.power = PHY.clamp((d - AIM.DEAD_PX) / (maxPx() - AIM.DEAD_PX), 0, 1);
-    const tick = Math.min(4, Math.floor(a.power * 4 + 0.001));
-    if (tick > a.tick) { SND.buzz('select'); SND.tick(tick); }
+    // past the full ring the pull keeps going, at the same rate, into the extra-hard putt (up to PH.PMAX): ticks 5 and 6
+    a.power = PHY.clamp((d - AIM.DEAD_PX) / (maxPx() - AIM.DEAD_PX), 0, PH.PMAX);
+    const tick = a.power <= 1 ? Math.min(4, Math.floor(a.power * 4 + 0.001)) : a.power < PH.PMAX - 0.001 ? 5 : 6;
+    if (tick > a.tick) { SND.buzz(tick > 4 ? 'medium' : 'select'); SND.tick(tick); }
     a.tick = tick;
     if (MANUAL) draw();
   }
@@ -778,7 +786,7 @@
     },
     findShot(opts = {}) {
       const out = [];
-      for (let deg = 0; deg < 360; deg += opts.da || 1) for (let p = 0.1; p <= 1.001; p += opts.dp || 0.03) {
+      for (let deg = 0; deg < 360; deg += opts.da || 1) for (let p = 0.1; p <= PH.PMAX + 0.001; p += opts.dp || 0.03) {
         const a = (deg * Math.PI) / 180, v = PHY.launch(p);
         const r = PHY.simulate(S.h, S.ball.x, S.ball.y, Math.cos(a) * v, Math.sin(a) * v, S.t);
         if (r.sink) out.push({ deg, power: +p.toFixed(3), walls: r.walls, bumps: r.bumps, t: +r.t.toFixed(2) });
