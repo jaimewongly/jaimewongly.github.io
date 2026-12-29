@@ -66,7 +66,7 @@
         course: rect(60, 50, 300, 570),
         blocks: [rect(60, 292, 150, 308), rect(210, 292, 300, 308)],
         bumpers: [{ x: 112, y: 190, r: 13, kind: 'cone' }, { x: 248, y: 190, r: 13, kind: 'cone' }],
-        movers: [{ type: 'door', ax: 150, ay: 300, bx: 210, by: 300, w: 6, period: 3.4, open: 0.42, cuckoo: true }] },
+        movers: [{ type: 'door', ax: 150, ay: 300, bx: 210, by: 300, w: 6, period: 3.4, open: 0.42, cuckoo: true, squeeze: true }] },   // squeeze: shutting on a ball never shoves it into the wall
 
       { name: 'Two Hands', par: 3, tee: [180, 545], cup: [180, 150],
         tip: 'The long hand is quick and the short hand is slow.',

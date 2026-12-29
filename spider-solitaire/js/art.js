@@ -715,7 +715,7 @@ window.Art = (() => {
   function dozing() {
     // Lacey asleep on a little round cushion, a drawn Z floating up
     return `<svg viewBox="-110 -120 220 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">` +
-      `<ellipse cx="0" cy="66" rx="96" ry="16" fill="#5c8a4e" opacity=".22"/>` +
+      `<ellipse cx="0" cy="66" rx="96" ry="16" fill="#adc996"/>` +
       `<path d="M-92,46 C-92,22 -60,16 0,16 C60,16 92,22 92,46 C92,70 60,76 0,76 C-60,76 -92,70 -92,46 Z" fill="#ffd0da" stroke="${O}" stroke-width="5" stroke-linejoin="round"/>` +
       `<path d="M-78,46 C-40,58 40,58 78,46" fill="none" stroke="#ff9fb4" stroke-width="4" stroke-dasharray="0.1 11" stroke-linecap="round"/>` +
       `<circle cx="0" cy="54" r="5" fill="#ff9fb4" stroke="${O}" stroke-width="3"/>` +
@@ -723,7 +723,13 @@ window.Art = (() => {
       `<g class="ss-z" fill="none" stroke="#fffaf3" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M44,-82 h16 l-16,18 h16"/><path d="M70,-108 h11 l-11,12 h11" stroke-width="5"/></g>` +
       `</svg>`;
   }
-  const tableScene = () => `<div class="ss-it ss-lacey">${dozing()}</div>`;
+  // glow-up 1 (2026-12-29): her teacup and a book on the felt beside her, from the house props (house/js/props.js)
+  const propOn = (name, variant) => {
+    const P = window.HOUSE_PROPS;
+    if (!P) return '';
+    return `<svg viewBox="-22 -42 44 44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="0" cy="-1" rx="19" ry="3.4" fill="#adc996"/>${P.svg(name, { variant })}</svg>`;
+  };
+  const tableScene = () => `<div class="ss-it ss-crest"></div><div class="ss-it ss-nook"><div class="ss-cup">${propOn('teacup', 0)}</div><div class="ss-lacey">${dozing()}</div><div class="ss-book">${propOn('book', 1)}</div></div>`;
 
   /* ---------- small drawn UI icons (no emoji anywhere): 24 units, flat fills, brown outline ---------- */
   const IL = `stroke="${O}" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"`;
