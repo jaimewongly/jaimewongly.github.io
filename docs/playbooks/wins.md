@@ -49,6 +49,14 @@ unless she asks; an art pass never changes how a win behaves.
   of opacity 0 parked where it ends up. Two by Two's `TBT_WIN.strays()` (its smoke hook) counts drawings that would
   rest at 0,0 with no animation drawn; copy it for a new show.
 
+- **A show's element count stays flat** (Yarn Paws, 2026-12-29: the smoke robot's "runaway: elements keep
+  growing"). A show that rebuilds its stage with `innerHTML` every frame adds elements as its pieces enter, and the
+  robot can't tell that from a leak; it also re-parses every drawing 60 times a second. Build every piece once when
+  the show starts (a fixed pool), then each frame only moves them and hides the ones not on stage
+  (`display="none"`). Pieces that come and go (hearts, balls) get a fixed number of slots. Yarn Paws'
+  `makePool()` in `js/burrito.js` is the pattern. To prove a rewrite looks the same, pin `performance.now` and
+  drive `requestAnimationFrame` by hand, then compare old and new screenshots at the same moments.
+
 ## Reference code (Hoodoo Digs, `hoodoo-digs/js/game.js`, `winShow`)
 
     const GRACE = 1200, t0 = performance.now();
