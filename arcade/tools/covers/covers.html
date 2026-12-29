@@ -116,6 +116,9 @@ const SH = {   // the shape kit: each about 30px across, centred on 0,0, in one 
   cross: (c) => `<path d="M-4.5 -4.5 L4.5 4.5 M4.5 -4.5 L-4.5 4.5" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`,
   bolt: (c) => `<path d="M3 -14 L-10 2 H-1 L-4 14 L10 -3 H1 Z" fill="${c}" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/>`,
   ring: (c) => `<circle r="8" fill="none" stroke="${c}" stroke-width="4"/>`,
+  // Orbit Cipher: a ringed planet, the ring tilted, its front half crossing the body (a wall-coloured gap keeps it clear)
+  planet: (c, w) => `<g transform="rotate(-16)"><ellipse rx="15" ry="4.6" fill="none" stroke="${c}" stroke-width="2.8"/><circle r="8.2" fill="${c}"/>` +
+    `<path d="M-15 0 A15 4.6 0 0 0 15 0" fill="none" stroke="${w}" stroke-width="5.4"/><path d="M-15 0 A15 4.6 0 0 0 15 0" fill="none" stroke="${c}" stroke-width="2.8"/></g>`,
   squig: (c) => `<path d="M-14 3 C-8 -12 -3 -12 0 2 C3 15 8 15 14 -2" fill="none" stroke="${c}" stroke-width="4.5" stroke-linecap="round"/>`,
   tri: (c) => `<path d="M0 -12 L12 10 H-12 Z" fill="none" stroke="${c}" stroke-width="3.6" stroke-linejoin="round"/>`,
   imp: (c, w) => `<path d="M-11 -5 L-12 -14 L-5 -9 Z M11 -5 L12 -14 L5 -9 Z" fill="${c}"/><circle cy="1" r="11" fill="${c}"/><circle cx="-4" cy="-1" r="2" fill="${w}"/><circle cx="4" cy="-1" r="2" fill="${w}"/><path d="M-4 5 Q0 8 4 5" fill="none" stroke="${w}" stroke-width="1.8" stroke-linecap="round"/>`,
@@ -196,6 +199,7 @@ const CTHEME = {
   "jazz-jam": { w: "#2a345e", i: "#3b467a", T: 136, m: [["notes", 34, 38, -8, 1.05], ["note", 104, 30, 10, .95], ["notes", 100, 100, 12, .9], ["note", 36, 104, -6, .9], ["dot", 70, 70]] },   // card #c7cde6  DARK
   "trail-ride": { w: "#f6d2b6", i: "#f3c19b", m: lay("shoe", "cactus", "spark") },   // card #edcdb6
   "bath-time": { w: "#cfdcf3", i: "#b7caed", m: lay("duck", "bubble") },   // card #c2d0eb
+  "orbit-cipher": { w: "#c9d7ed", i: "#a2bbe6", m: lay("planet", "spark") },   // card #c9d5e8
 };
 // THEME-TABLE-END
 // the soft wall (before the cover system): the page's colour lightened, with white polka dots (as Cookie Box)
@@ -596,8 +600,9 @@ if (C === "hive-five") {
 //   jazz-jam       boards/jazz-jam.png: Spotlight Swing on Hard at groove 4 (JAZZ.autoplay + JAZZ.groove(4, true)), 392 high at x 318
 //   trail-ride     boards/trail-ride.png: from trail-ride/tools/cover-board.html (the game's own cliff, COLD to WARM), 330 high at x 290
 //   bath-time      boards/bath-time.png: from bath-time/tools/cover-board.html (the harbour mid-game), 318 square at x 287
+//   orbit-cipher   boards/orbit-cipher.png: from orbit-cipher/tools/cover-board.html (a 4-ring Medium ceiling two presses from solved), 318 round at x 280
 const NEWER = { "marble-run": [330, 270, 25], "stained-glass": [330, 270, 30, "shaped"], "jazz-jam": [392, 318, 26],
-  "trail-ride": [330, 290, 25], "bath-time": [318, 287, 40, "shaped"] };
+  "trail-ride": [330, 290, 25], "bath-time": [318, 287, 40, "shaped"], "orbit-cipher": [318, 280, 34, "shaped"] };
 const INK = O, LEAD = "#1f1a22";
 // a little four-colour pane of stained glass, held up in the friend's right paw (closet units)
 function pane() {
@@ -681,6 +686,11 @@ if (NEWER[C]) {
     <polygon points="217.5,461 241.5,461 229.5,477 205.5,477" fill="#ffd43b"/>
   </g>`);
       castArt(s.replace(/<\/svg>\s*$/, pane() + "</svg>"));
+    } else if (C === "orbit-cipher") {
+      // Capy holding up one of the ceiling's painted planets (the ringed one) in the right paw
+      await load(CODE + "orbit-cipher/js/orrery.js"); await load(CODE + "orbit-cipher/js/art.js");
+      const held = `<g transform="translate(166 182)">${ART.planet("ringed", 0, 0, 17, 4)}</g>`;
+      castArt(CAST.capy.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "bath-time") {
       // Pip, bare, with the rubber ducky the game puts on her head
       const ducky = `<g transform="translate(100 37)"><path d="M-21,2 L-27,-6 L-16,-3 Z" fill="#ffd23f" stroke="#7a4e32" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="9" cy="-9" r="11.5" fill="#ffd23f" stroke="#7a4e32" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-1" cy="7" rx="21" ry="12.5" fill="#ffd23f" stroke="#7a4e32" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="6" cy="0" rx="9" ry="7" fill="#ffd23f"/><path d="M19,-11 L29,-8 L19,-4 Z" fill="#ff9a3c" stroke="#7a4e32" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="-12" r="2" fill="#7a4e32"/><path d="M-10,6 q7,7 14,0" fill="none" stroke="#f0b21e" stroke-width="3" stroke-linecap="round"/></g>`;

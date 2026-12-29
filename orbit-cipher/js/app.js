@@ -1,0 +1,671 @@
+/* Orbit Cipher: the board, the levers, saving, hints and the win show (the painted dome slides open on the real sky). */
+(function () {
+  "use strict";
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const STORE = "orbit-cipher-v1";
+  const $ = (id) => document.getElementById(id);
+  const board = $("board");
+  const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const DIFF_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
+  const { C, DOME, ROMAN, PL } = ART;
+  const Q = new URLSearchParams(location.search);
+  const DEMO = Q.get("demo");   // test pages never save
+  const MOCK = +Q.get("mock") || 0;   // the ring-count mock-up: ?demo=mid&mock=5 (never saved)
+  if (MOCK) { for (const d in Orrery.DIFFS) Orrery.DIFFS[d].rings.mock = MOCK; Orrery.SIZES.push("mock"); }
+
+  /* ---------- saved data ---------- */
+  function loadStore() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
+  const store = Object.assign({ size: "small", diff: "easy", sound: true, games: {}, next: {}, stats: {} }, loadStore());
+  function saveStore() { if (DEMO) return; try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) { /* full or blocked */ } }
+  // a damaged save never stops the game: unknown settings go back to the defaults, broken orreries are dropped
+  {
+    const obj = (v) => v && typeof v === "object" && !Array.isArray(v);
+    if (!["small", "large"].includes(store.size)) store.size = "small";
+    if (!DIFF_NAME[store.diff]) store.diff = "easy";
+    ["games", "next", "stats"].forEach((k) => { if (!obj(store[k])) store[k] = {}; });
+    store.sound = store.sound !== false;
+    for (const k in store.next) if (!Orrery.valid(store.next[k])) delete store.next[k];
+    for (const k in store.games) {
+      const g = store.games[k], p = g && g.puzzle;
+      const R = p && Array.isArray(p.n) ? p.n.length : 0;
+      if (!obj(g) || !Orrery.valid(p) || !Array.isArray(g.pos) || g.pos.length !== R || !g.pos.every((x, i) => Number.isInteger(x) && x >= 0 && x < p.n[i])) { delete store.games[k]; continue; }
+      if (!Array.isArray(g.presses) || !g.presses.every((i) => Number.isInteger(i) && i >= 0 && i < p.levers.length)) g.presses = [];
+      g.hints = g.hints | 0; g.solved = g.solved === true && Orrery.solved(g.pos, p.goal);
+      // the presses must lead from the start to where the planets are; if not, the planets go back to the start
+      let cur = p.start.slice(); g.presses.forEach((i) => { cur = Orrery.press(cur, p.levers[i], p.n); });
+      if (!cur.every((x, i) => x === g.pos[i])) { g.pos = p.start.slice(); g.presses = []; g.solved = false; }
+    }
+    for (const k in store.stats) { const s = store.stats[k]; if (!obj(s)) { delete store.stats[k]; continue; } s.solved = s.solved | 0; s.perfect = s.perfect | 0; }
+  }
+  const keyOf = () => `${MOCK ? "mock" : store.size}-${store.diff}`;
+  const sizeOf = () => (MOCK ? "mock" : store.size);
+
+  /* ---------- game state ---------- */
+  let game = null;   // { key, puzzle, pos, presses, hints, solved }
+  let dist = null, disp = [], geo = null, layers = {}, show = null, opened = false;
+  function persist() { if (game) { store.games[game.key] = game; saveStore(); } }
+
+  // the next orrery for this size and difficulty is made ahead and kept in the save, so New puzzle is instant
+  function makeAhead() {
+    const k = keyOf();
+    if (DEMO || store.next[k]) return;
+    setTimeout(() => {
+      if (store.next[k]) return;
+      try { store.next[k] = Orrery.generate(sizeOf(), store.diff, (Math.random() * 2 ** 32) >>> 0); saveStore(); } catch (e) { /* made when needed instead */ }
+    }, 400);
+  }
+  function freshGame(p) { return { key: keyOf(), puzzle: p, pos: p.start.slice(), presses: [], hints: 0, solved: false }; }
+  function newGame(seed) {
+    const k = keyOf(), wasOpen = opened;
+    stopShow(); Sfx.stopWin();
+    let p = seed == null ? store.next[k] : null;
+    delete store.next[k];
+    if (!p || !Orrery.valid(p)) p = Orrery.generate(sizeOf(), store.diff, seed != null ? seed >>> 0 : (Math.random() * 2 ** 32) >>> 0);
+    startGame(freshGame(p), wasOpen && !reduceMotion());
+  }
+  function startGame(g, closing) {
+    game = g;
+    stopShow(); Sfx.stopWin();
+    $("win-modal").hidden = true;
+    dist = Orrery.distances(game.puzzle);
+    disp = game.pos.map((k, i) => ART.angleOf(k, game.puzzle.n[i]));
+    buildBoard();
+    buildLevers();
+    opened = false;
+    if (game.solved) finishedLook();
+    else {
+      tip(game.presses.length ? "" : "Pull a lever to turn its rings. Put every planet in its silhouette.");
+      if (closing) closeDome();
+    }
+    updateStatus();
+    persist();
+    makeAhead();
+  }
+  function openCurrent() {
+    syncPickers();
+    const saved = store.games[keyOf()];
+    if (saved && saved.puzzle) startGame(saved); else newGame();
+  }
+
+  /* ---------- drawing ---------- */
+  const el = (tag, attrs, parent) => { const n = document.createElementNS(SVGNS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
+  const posXY = (i, deg) => ART.at(geo.radii[i], deg);
+  function buildBoard() {
+    const p = game.puzzle;
+    geo = ART.geometry(p.n.length);
+    board.innerHTML = `<defs><clipPath id="oc-dome"><circle cx="${C}" cy="${C}" r="${DOME}"/></clipPath>` +
+      `<clipPath id="oc-half-l"><rect x="${C - DOME - 4}" y="${C - DOME - 4}" width="${DOME + 4}" height="${2 * DOME + 8}"/></clipPath>` +
+      `<clipPath id="oc-half-r"><rect x="${C}" y="${C - DOME - 4}" width="${DOME + 4}" height="${2 * DOME + 8}"/></clipPath></defs>`;
+    layers = {};
+    layers.sky = el("g", { class: "sky", "clip-path": "url(#oc-dome)" }, board);
+    layers.dome = el("g", { class: "dome-wrap", "clip-path": "url(#oc-dome)" }, board);
+    layers.rim = el("g", { class: "rim" }, board);
+    layers.fx = el("g", { class: "fx" }, board);
+    layers.sky.innerHTML = ART.nightSky();
+    layers.stars = el("g", { class: "stars" }, layers.sky);
+    layers.real = el("g", { class: "real" }, layers.sky);
+    layers.rim.innerHTML = ART.rim();
+    drawDome();
+  }
+  // the painted ceiling: the fresco, the silhouettes, the planets (a fresh group, so the win can slide it away)
+  function drawDome() {
+    const p = game.puzzle;
+    layers.dome.innerHTML = "";
+    const d = el("g", { class: "dome" }, layers.dome);
+    layers.domeG = d;
+    d.innerHTML = ART.fresco(p);
+    layers.hi = el("g", { class: "hi-layer" }, d);
+    layers.sil = el("g", { class: "sils" }, d);
+    layers.planets = el("g", { class: "planets" }, d);
+    p.goal.forEach((k, i) => {
+      const [x, y] = posXY(i, ART.angleOf(k, p.n[i]));
+      el("g", { class: "sil", "data-r": i }, layers.sil).innerHTML = ART.silhouette(p.planets[i], x, y, geo.pr, false);
+    });
+    p.planets.forEach((kind, i) => {
+      const outer = el("g", { class: "pl-at", "data-r": i }, layers.planets);
+      const inner = el("g", { class: "planet" }, outer);
+      inner.innerHTML = ART.planet(kind, 0, 0, geo.pr, 2);
+    });
+    placePlanets();
+    homeWas = [];
+    markHomes(false);
+  }
+  function placePlanets() {
+    layers.planets.querySelectorAll(".pl-at").forEach((g) => {
+      const i = +g.dataset.r, [x, y] = posXY(i, disp[i]);
+      g.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+    });
+  }
+  // a planet sitting in its silhouette: the silhouette's dots turn into a solid gold edge
+  let homeWas = [];
+  function markHomes(sounds) {
+    const p = game.puzzle, now = game.pos.map((k, i) => k === p.goal[i]);
+    now.forEach((h, i) => {
+      if (h === homeWas[i]) return;
+      const s = layers.sil.querySelector(`.sil[data-r="${i}"]`);
+      const [x, y] = posXY(i, ART.angleOf(p.goal[i], p.n[i]));
+      if (s) s.innerHTML = ART.silhouette(p.planets[i], x, y, geo.pr, h);
+      if (h && sounds) { pop(i); Sfx.home(i); }
+    });
+    homeWas = now;
+  }
+  function pop(i, cls = "home-pop") {
+    const pl = layers.planets.querySelector(`.pl-at[data-r="${i}"] .planet`);
+    if (!pl) return;
+    pl.classList.remove("home-pop", "lock"); void pl.getBoundingClientRect(); pl.classList.add(cls);
+  }
+
+  /* ---------- the levers ---------- */
+  function buildLevers() {
+    const p = game.puzzle, box = $("console");
+    box.innerHTML = p.levers.map((L, i) => {
+      const what = L.map((t) => `${PL[p.planets[t.r]].name}${t.s === 2 ? " two notches" : t.s < 0 ? " backwards" : ""}`).join(", ");
+      return `<button class="lever" data-i="${i}" aria-label="Lever ${ROMAN[i]}: turns the ${what}">${ART.lever(i, L, p.planets)}<span class="lv-ptr" aria-hidden="true"><svg viewBox="0 0 20 16"><path d="M3 2h14L10 14Z" fill="#f2cf72" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/></svg></span></button>`;
+    }).join("");
+    box.classList.toggle("done", !!game.solved);
+    fitBoard();
+  }
+  $("console").addEventListener("click", (ev) => {
+    const b = ev.target.closest(".lever"); if (!b) return;
+    pull(+b.dataset.i);
+  });
+  function leverEl(i) { return $("console").querySelector(`.lever[data-i="${i}"]`); }
+  function point(list) {
+    $("console").querySelectorAll(".lever").forEach((b) => b.classList.remove("point"));
+    if (!list.length) return;
+    void $("console").offsetWidth;
+    list.forEach((i) => { const b = leverEl(i); if (b) b.classList.add("point"); });
+  }
+
+  /* ---------- turning ---------- */
+  let anim = null;
+  // glide each changed ring from its shown angle to its new one, with a click per notch passed
+  function glide(changes, dur) {
+    snap();
+    if (!changes.length) return;
+    if (reduceMotion()) dur = 80;
+    const t0 = performance.now(), from = changes.map((c) => disp[c.r]);
+    const ticks = [];
+    changes.forEach((c) => { const n = Math.max(1, Math.round(Math.abs(c.to - disp[c.r]) / (360 / game.puzzle.n[c.r]))); for (let k = 0; k < n; k++) ticks.push({ r: c.r, at: ((k + 0.7) / n) * dur / 1000 }); });
+    ticks.forEach((t) => Sfx.tick(t.r, t.at));
+    const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+    const step = (now) => {
+      const x = Math.min(1, (now - t0) / dur), e = ease(x);
+      changes.forEach((c, k) => { disp[c.r] = from[k] + (c.to - from[k]) * e; });
+      placePlanets();
+      if (x < 1) anim.raf = requestAnimationFrame(step); else done();
+    };
+    const done = () => { if (!anim) return; changes.forEach((c) => { disp[c.r] = c.to; }); placePlanets(); const f = anim.after; anim = null; if (f) f(); };
+    anim = { raf: requestAnimationFrame(step), done, after: null };
+  }
+  function snap() { if (anim) { cancelAnimationFrame(anim.raf); anim.done(); } }
+  function moveRings(lever, times, dur) {
+    return lever.map((t) => ({ r: t.r, to: disp[t.r] + (t.s * times * 360) / game.puzzle.n[t.r] }));
+  }
+  function pull(i) {
+    if (!game || game.solved || show) return;
+    const p = game.puzzle, L = p.levers[i];
+    snap();
+    point([]);
+    game.pos = Orrery.press(game.pos, L, p.n);
+    game.presses.push(i);
+    const b = leverEl(i);
+    if (b) { b.classList.add("pull"); setTimeout(() => b.classList.remove("pull"), 170); }
+    Sfx.pull();
+    const span = Math.max(...L.map((t) => Math.abs(t.s)));
+    glide(moveRings(L, 1), 330 + 120 * (span - 1));
+    anim && (anim.after = afterMove);
+    if (!anim) afterMove();
+    tip("");
+    updateStatus();
+    persist();
+  }
+  function afterMove() {
+    markHomes(true);
+    if (Orrery.solved(game.pos, game.puzzle.goal) && !game.solved) { record(); setTimeout(win, 380); }
+  }
+  function undo() {
+    if (!game || game.solved || show || !game.presses.length) return;
+    const p = game.puzzle, i = game.presses.pop(), L = p.levers[i];
+    snap(); point([]);
+    game.pos = Orrery.press(game.pos, L, p.n, -1);
+    Sfx.undo();
+    glide(moveRings(L, -1), 300);
+    if (anim) anim.after = () => markHomes(true); else markHomes(true);
+    tip(""); updateStatus(); persist();
+  }
+  function restart() {
+    if (!game || game.solved || show || !game.presses.length) return;
+    const p = game.puzzle;
+    snap(); point([]);
+    // each ring goes back the way it came (the presses undone, so no ring spins the long way round)
+    const back = p.n.map(() => 0);
+    game.presses.forEach((i) => p.levers[i].forEach((t) => { back[t.r] -= t.s; }));
+    game.pos = p.start.slice(); game.presses = [];
+    Sfx.undo();
+    glide(back.map((b, r) => ({ r, to: disp[r] + (b * 360) / p.n[r] })).filter((c) => c.to !== disp[c.r]), 520);
+    if (anim) anim.after = () => markHomes(true); else markHomes(true);
+    tip("Back to the start.", 2500); updateStatus(); persist();
+  }
+  function hint() {
+    if (!game || game.solved || show) return;
+    snap();
+    const best = Orrery.bestLevers(game.puzzle, game.pos, dist);
+    if (!best.length) return;
+    game.hints++;
+    point([best[0]]);
+    Sfx.hint();
+    const left = dist.get(Orrery.encode(game.pos, game.puzzle.n));
+    tip(`Hint: pull lever ${ROMAN[best[0]]}. ${left === 1 ? "That's the last press!" : `${left} presses to go from here.`}`, 5000);
+    persist();
+  }
+
+  /* ---------- tapping a planet: which levers turn its ring ---------- */
+  function svgPoint(ev) {
+    const m = board.getScreenCTM(); if (!m) return null;
+    const pt = board.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+    return pt.matrixTransform(m.inverse());
+  }
+  board.addEventListener("pointerdown", (ev) => {
+    if (!game || show || game.solved) return;
+    const q = svgPoint(ev); if (!q) return;
+    // the nearest planet or silhouette, within a generous reach
+    let best = -1, bd = Infinity;
+    game.puzzle.n.forEach((n, i) => {
+      [disp[i], ART.angleOf(game.puzzle.goal[i], n)].forEach((a) => { const [x, y] = posXY(i, a), d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = i; } });
+    });
+    if (best < 0 || bd > Math.max(geo.pr * 1.9, 24)) return;
+    peek(best);
+  });
+  function peek(r) {
+    const p = game.puzzle, ls = p.levers.map((L, i) => (L.some((t) => t.r === r) ? i : -1)).filter((i) => i >= 0);
+    Sfx.peek();
+    point(ls);
+    layers.hi.innerHTML = `<circle class="ring-hi" cx="${C}" cy="${C}" r="${geo.radii[r].toFixed(1)}"/>`;
+    setTimeout(() => { if (layers.hi) layers.hi.innerHTML = ""; }, 2800);
+    const names = ls.map((i) => ROMAN[i]);
+    const list = names.length === 1 ? `Lever ${names[0]} turns` : `Levers ${names.slice(0, -1).join(", ")} and ${names[names.length - 1]} turn`;
+    tip(`${list} the ${PL[p.planets[r]].name}.`, 4000);
+  }
+
+  /* ---------- status ---------- */
+  function updateStatus() {
+    const p = game.puzzle, s = store.stats[game.key];
+    $("presses").textContent = game.presses.length;
+    $("fewest").textContent = `Fewest ${p.best}`;
+    $("tally").textContent = s && s.perfect ? `Perfect ${s.perfect}` : "";
+    $("undo-btn").disabled = game.solved || !game.presses.length;
+    $("restart-btn").disabled = game.solved || !game.presses.length;
+    $("hint-btn").disabled = game.solved;
+  }
+  let tipTimer = 0;
+  function tip(text, ms = 0) {
+    const t = $("hint-toast");
+    clearTimeout(tipTimer);
+    if (!text) { t.hidden = true; return; }
+    t.textContent = text; t.hidden = false;
+    t.classList.remove("show"); void t.offsetWidth; t.classList.add("show");
+    if (ms) tipTimer = setTimeout(() => { t.hidden = true; }, ms);
+  }
+
+  // fit the dome so the header, tip line, levers and buttons all stay in view
+  function fitBoard() {
+    const wrap = $("board-wrap"), top = wrap.getBoundingClientRect().top + scrollY;
+    const side = matchMedia("(orientation: landscape) and (max-height: 520px)").matches;
+    const below = side ? 0 : [".hint-slot", "#console", ".tools"].reduce((n, s) => { const e = document.querySelector(s); const r = e ? e.getBoundingClientRect().height : 0; return n + (r > 0 ? r + 8 : 0); }, 0);
+    const pad = parseFloat(getComputedStyle($("app")).paddingBottom) || 12;
+    const h = Math.max(180, innerHeight - top - below - pad - 6);
+    wrap.style.setProperty("--fit-w", Math.floor(h) + "px");
+  }
+  addEventListener("resize", () => { fitBoard(); drawWall(); });
+
+  /* ---------- the win show ---------- */
+  // Each planet locks home with a click, the painted tracks brighten, a seam opens down the middle of the ceiling and
+  // the two halves slide apart onto the real night sky: the stars come out, a constellation draws itself, a shooting
+  // star crosses, and the real planets rise in a line. 1.2 s of grace, then a tap skips to the end.
+  let pending = null, cardAt = 0;
+  function record() {
+    game.solved = true;
+    const s = store.stats[game.key] || (store.stats[game.key] = { solved: 0, perfect: 0 });
+    const n = game.presses.length, perfect = n <= game.puzzle.best;
+    s.solved++; if (perfect) s.perfect++;
+    store.made = (store.made | 0) + 1;
+    persist();
+    pending = { n, perfect };
+    $("console").classList.add("done");
+    updateStatus();
+  }
+  function stopShow() {
+    if (!show) return;
+    show.timers.forEach(clearTimeout);
+    show.rafs.forEach(cancelAnimationFrame);
+    document.removeEventListener("pointerdown", show.skip, true);
+    document.removeEventListener("keydown", show.skip, true);
+    if (show.chip) show.chip.remove();
+    show = null;
+  }
+  function swallowNextClick() {
+    const eat = (ev) => { ev.preventDefault(); ev.stopPropagation(); document.removeEventListener("click", eat, true); };
+    document.addEventListener("click", eat, true);
+    setTimeout(() => document.removeEventListener("click", eat, true), 600);
+  }
+  function tween(dur, fn, rafs) {
+    return new Promise((ok) => {
+      const t0 = performance.now();
+      const f = (now) => { const x = Math.min(1, (now - t0) / dur); fn(x); if (x < 1) rafs.push(requestAnimationFrame(f)); else ok(); };
+      rafs.push(requestAnimationFrame(f));
+    });
+  }
+  const easeIO = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  // the two halves of the painted dome, cut down the middle (copies of the ceiling, each clipped to its half)
+  function splitDome() {
+    const d = layers.domeG; if (!d) return null;
+    const make = (side) => {
+      const outer = el("g", { class: "half half-" + side }, layers.dome);
+      const clip = el("g", { "clip-path": `url(#oc-half-${side})` }, outer);
+      const copy = d.cloneNode(true);
+      copy.querySelectorAll(".lock, .home-pop, .pin").forEach((e) => e.classList.remove("lock", "home-pop", "pin"));
+      clip.appendChild(copy);
+      // a brass edge where the shutter meets its partner
+      el("rect", { x: side === "l" ? C - 4 : C, y: C - DOME, width: 4, height: 2 * DOME, fill: "#e3ab3c", stroke: "#7a4e32", "stroke-width": 1.5 }, clip);
+      return outer;
+    };
+    const L = make("l"), R = make("r");
+    d.remove(); layers.domeG = null;
+    return { L, R };
+  }
+  function setOpen(h, x) {
+    const dx = (DOME + 8) * x;
+    h.L.setAttribute("transform", `translate(${(-dx).toFixed(1)} 0)`);
+    h.R.setAttribute("transform", `translate(${dx.toFixed(1)} 0)`);
+  }
+  // the real sky's pieces, added as the show reaches them
+  function addStars(list, animate) {
+    list.forEach((s) => {
+      const g = el("g", { class: "sky-star" + (animate ? " in" : "") }, layers.stars);
+      g.innerHTML = s.big ? ART.star4(s.x, s.y, s.r, ART.COL.star, `stroke="#7a4e32" stroke-width="1.4" stroke-linejoin="round"`) : `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${s.r.toFixed(2)}" fill="${ART.COL.star}"/>`;
+      if (s.big && s.i % 3 === 0) g.firstElementChild.classList.add("twinkle");
+    });
+  }
+  function constellation(animate) {
+    const pts = ART.CONST, d = "M" + pts.map(([x, y]) => `${x} ${y}`).join("L");
+    const g = el("g", { class: "constellation" }, layers.stars);
+    const len = pts.slice(1).reduce((n, [x, y], i) => n + Math.hypot(x - pts[i][0], y - pts[i][1]), 0);
+    const path = el("path", { d, fill: "none", stroke: "#f2dfa8", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-dasharray": `${len.toFixed(1)}`, "stroke-dashoffset": animate ? len.toFixed(1) : 0 }, g);
+    if (animate) { path.style.transition = "stroke-dashoffset 1.6s ease-in-out"; requestAnimationFrame(() => requestAnimationFrame(() => { path.setAttribute("stroke-dashoffset", "0"); path.style.strokeDashoffset = "0"; })); }
+    pts.forEach(([x, y]) => { el("g", { class: "sky-star" + (animate ? " in" : "") }, g).innerHTML = ART.star4(x, y, 5.5, ART.COL.star, `stroke="#7a4e32" stroke-width="1.4" stroke-linejoin="round"`); });
+  }
+  function moon(animate) { const g = el("g", { class: "real-planet" + (animate ? " in" : "") }, layers.real); g.innerHTML = ART.skyMoon(300, 104, 22); }
+  // the real planets in a line across the lower sky, smaller than their paintings
+  function realPlanets(animate, stepS) {
+    const p = game.puzzle, R = p.n.length, r = Math.min(15, geo.pr * 0.85);
+    p.planets.forEach((kind, i) => {
+      const t = R === 1 ? 0.5 : i / (R - 1), x = 112 + t * 176, y = 262 + Math.sin(t * Math.PI) * -22;
+      const g = el("g", { class: "real-planet" + (animate ? " in" : "") }, layers.real);
+      if (animate) g.style.animationDelay = `${(i * stepS).toFixed(2)}s`;
+      g.innerHTML = ART.planet(kind, x, y, r, 1.8);
+    });
+  }
+  function shootingStar(rafs) {
+    const g = el("g", { class: "shoot" }, layers.stars);
+    g.innerHTML = `<path d="M0 0L-46 -16" stroke="#f2dfa8" stroke-width="3" stroke-linecap="round"/>` + ART.star4(0, 0, 6, ART.COL.star, `stroke="#7a4e32" stroke-width="1.3"`);
+    return tween(1300, (x) => {
+      const e = x * x * (3 - 2 * x), X = 70 + e * 230, Y = 70 + e * 70;
+      g.setAttribute("transform", `translate(${X.toFixed(1)} ${Y.toFixed(1)})`);
+      g.setAttribute("opacity", (x < 0.15 ? x / 0.15 : x > 0.75 ? Math.max(0, (1 - x) / 0.25) : 1).toFixed(2));
+    }, rafs).then(() => g.remove());
+  }
+  // the finished picture: the dome open on the real sky, stars, the constellation, the moon and the planets in a line
+  function fillSky() {
+    layers.stars.innerHTML = ""; layers.real.innerHTML = "";
+    addStars(ART.skyStars(), false);
+    constellation(false); moon(false); realPlanets(false, 0);
+  }
+  function finishedLook() {
+    layers.dome.innerHTML = ""; layers.domeG = null;
+    fillSky();
+    opened = true;
+    $("console").classList.add("done");
+    updateStatus();
+  }
+  // a new puzzle after an open dome: the new painted ceiling slides shut over the sky
+  function closeDome() {
+    fillSky();
+    drawDome();
+    const h = splitDome(); if (!h) return;
+    setOpen(h, 1);
+    Sfx.close();
+    const rafs = [];
+    tween(800, (x) => setOpen(h, 1 - easeIO(x)), rafs).then(() => { if (!game || show) return; layers.stars.innerHTML = ""; layers.real.innerHTML = ""; drawDome(); });
+  }
+
+  function win() {
+    if (!game || !pending) return;
+    const { n, perfect } = pending; pending = null;
+    stopShow(); Sfx.stopWin(); point([]); tip("");
+    fillWinCard(n, perfect);
+    const toCard = () => { stopShow(); if (game && game.solved) { if (!opened) finishedLook(); showWinCard(); Sfx.chime(); Sfx.buzz("success"); } };
+    if (reduceMotion()) { finishedLook(); setTimeout(toCard, 900); return; }
+
+    const p = game.puzzle, R = p.n.length;
+    // the same length at every size: more rings lock a little faster
+    const lockStep = Math.min(0.45, 1.5 / R), locks = [...Array(R).keys()].map((i) => 0.25 + i * lockStep);
+    const lockEnd = locks[R - 1] + 0.3, tracks = 1.95 + 0.25, seam = tracks + 0.6, split = seam + 0.5, splitEnd = split + 2.6;
+    const plan = { locks, lockEnd, tracks, seam, split, splitEnd, stars: split + 0.7, shoot: splitEnd + 0.5, planets: splitEnd + 1.1, end: splitEnd + 2.9 };
+    Sfx.win(plan);
+    const timers = [], rafs = [], at = (s, fn) => timers.push(setTimeout(fn, s * 1000));
+    locks.forEach((t, i) => at(t, () => {
+      pop(i, "lock");
+      const [x, y] = posXY(i, ART.angleOf(p.goal[i], p.n[i]));
+      // a little brass pin above the planet: it's locked in
+      const g = el("g", { class: "pin" }, layers.sil);
+      g.innerHTML = ART.star8(x, y - geo.pr - 6, 5.5, "#f8dc8a").replace("/>", ` stroke="#7a4e32" stroke-width="1.3" stroke-linejoin="round"/>`);
+    }));
+    at(tracks, () => {
+      // the painted tracks brighten, outermost first
+      board.querySelectorAll(".dome .track-band").forEach((t, i) => setTimeout(() => t.setAttribute("stroke", "#f6dc93"), i * 120));
+    });
+    at(seam, () => {
+      // a dark seam opens from the top of the ceiling to the bottom
+      const line = el("path", { d: `M${C} ${C - DOME}L${C} ${C + DOME}`, stroke: "#1d2146", "stroke-width": 3, "stroke-dasharray": 2 * DOME, "stroke-dashoffset": 2 * DOME }, layers.domeG || layers.dome);
+      tween(450, (x) => line.setAttribute("stroke-dashoffset", (2 * DOME * (1 - x)).toFixed(1)), rafs);
+    });
+    let halves = null;
+    at(split, () => {
+      halves = splitDome(); if (!halves) return;
+      tween((splitEnd - split) * 1000, (x) => setOpen(halves, easeIO(x)), rafs);
+    });
+    const stars = ART.skyStars();
+    stars.forEach((s, k) => at(plan.stars + (k / stars.length) * 2.6, () => addStars([s], true)));
+    at(splitEnd - 0.4, () => constellation(true));
+    at(splitEnd - 0.1, () => moon(true));
+    at(plan.shoot, () => shootingStar(rafs));
+    at(plan.planets, () => realPlanets(true, 0.22));
+    const GRACE = 1200;   // ms: taps and keys are ignored this long, then the "Tap to skip" chip shows
+    const t0 = performance.now();
+    const chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip"; chip.hidden = true;
+    document.body.appendChild(chip);
+    at(GRACE / 1000, () => { chip.hidden = false; });
+    at(plan.end + 0.8, toCard);
+    const finish = () => { Sfx.stopWin(); finishedLook(); toCard(); };
+    const skip = (ev) => {
+      if (ev.type === "keydown" && !["Enter", " ", "Escape"].includes(ev.key)) return;
+      if (performance.now() - t0 < GRACE) {   // the last press never skips the show, and it never reaches a button either
+        if (ev.type === "pointerdown") { ev.preventDefault(); swallowNextClick(); }
+        return;
+      }
+      ev.preventDefault(); ev.stopPropagation();
+      if (ev.type === "pointerdown" || ev.key === " " || ev.key === "Enter") swallowNextClick();
+      finish();
+    };
+    show = { timers, rafs, skip, finish, chip };
+    document.addEventListener("pointerdown", skip, true);
+    document.addEventListener("keydown", skip, true);
+  }
+  function fillWinCard(n, perfect) {
+    const p = game.puzzle, hints = game.hints | 0;
+    $("win-thumb").innerHTML = ART.thumb(p);
+    $("win-info").textContent = `Solved in ${n} ${n === 1 ? "press" : "presses"}` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : "");
+    $("win-best").textContent = perfect ? "Perfect: that's the fewest it can take!" : `The fewest it can take is ${p.best}.`;
+  }
+  // the win card sits over the middle of the board
+  function cardOverBoard() {
+    const card = $("win-modal").querySelector(".win-card");
+    card.style.translate = "";
+    if (!card.offsetWidth) return;
+    const o = card.offsetParent ? card.offsetParent.getBoundingClientRect() : { left: 0, top: 0 };
+    const b = board.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
+    if (!b.height || h > innerHeight - 16) return;
+    const x = Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2));
+    const y = Math.max(8, Math.min(innerHeight - h - 8, b.top + b.height / 2 - h / 2));
+    card.style.translate = `${Math.round(x - o.left - card.offsetLeft)}px ${Math.round(y - o.top - card.offsetTop)}px`;
+  }
+  addEventListener("resize", cardOverBoard);
+  function showWinCard() { $("win-modal").hidden = false; cardAt = performance.now(); cardOverBoard(); $("win-new-btn").focus({ preventScroll: true }); }
+  function closeWinCard() { $("win-modal").hidden = true; }
+
+  /* ---------- how to play ---------- */
+  function howPicture() {
+    // a little two-ring ceiling: the striped planet one notch from home, and the lever that turns both rings
+    const p = { n: [6, 6], goal: [1, 4], start: [0, 3], planets: ["striped", "moon"], levers: [[{ r: 0, s: 1 }, { r: 1, s: 1 }]] };
+    const g = ART.geometry(2);
+    let s = `<g transform="translate(-200 -200)">${ART.fresco(p)}`;
+    p.goal.forEach((k, i) => { const [x, y] = ART.at(g.radii[i], ART.angleOf(k, 6)); s += ART.silhouette(p.planets[i], x, y, g.pr, false); });
+    p.start.forEach((k, i) => { const [x, y] = ART.at(g.radii[i], ART.angleOf(k, 6)); s += ART.planet(p.planets[i], x, y, g.pr); });
+    s += ART.rim() + `</g>`;
+    const lv = ART.lever(0, p.levers[0], p.planets).replace(`<svg viewBox="0 0 96 92" aria-hidden="true">`, "").replace("</svg>", "");
+    return `<svg viewBox="-205 -205 640 410" aria-hidden="true">${s}<g transform="translate(248 -88) scale(1.9)">${lv}</g></svg>`;
+  }
+  $("how-pic").innerHTML = howPicture();
+  const mark = (s) => `<svg viewBox="-12 -8 24 16" aria-hidden="true">${ART.turnMark(0, 0, s)}</svg>`;
+  $("mk1").innerHTML = mark(1); $("mk2").innerHTML = mark(2); $("mkr").innerHTML = mark(-1);
+  function openHow() { if (show) show.finish(); $("how-modal").hidden = false; $("how-modal").querySelector(".card").scrollTop = 0; $("how-close").focus({ preventScroll: true }); }
+  function closeHow() { $("how-modal").hidden = true; }
+  $("how-btn").onclick = openHow;
+  $("how-modal").addEventListener("click", () => { $("how-modal").hidden = true; });   // a tap anywhere closes it
+
+  /* ---------- buttons ---------- */
+  function ask(text, yes) {
+    $("confirm-text").textContent = text;
+    $("confirm-modal").hidden = false;
+    $("confirm-yes").onclick = () => { $("confirm-modal").hidden = true; yes(); };
+    $("confirm-no").onclick = () => { $("confirm-modal").hidden = true; };
+    $("confirm-no").focus();
+  }
+  $("confirm-modal").addEventListener("click", (ev) => { if (ev.target === $("confirm-modal")) $("confirm-modal").hidden = true; });
+  const inProgress = () => game && !game.solved && game.presses.length > 0;
+  $("undo-btn").onclick = undo;
+  $("restart-btn").onclick = restart;
+  $("hint-btn").onclick = hint;
+  function syncSound() {
+    Sfx.setEnabled(store.sound);
+    const b = $("sound-btn");
+    b.setAttribute("aria-pressed", String(store.sound)); b.setAttribute("aria-label", store.sound ? "Sound on" : "Sound off"); b.title = store.sound ? "Sound on" : "Sound off";
+  }
+  $("sound-btn").onclick = () => { store.sound = !store.sound; saveStore(); syncSound(); if (store.sound) Sfx.tap(); };
+  syncSound();
+  $("new-btn").onclick = () => {
+    if (inProgress()) ask("Start a new puzzle? This one will be lost.", () => { delete store.games[keyOf()]; newGame(); });
+    else { delete store.games[keyOf()]; newGame(); }
+  };
+  $("win-new-btn").onclick = () => { closeWinCard(); delete store.games[keyOf()]; newGame(); };
+  $("admire-btn").onclick = () => { closeWinCard(); tip("The dome is open. Tap New puzzle for another.", 4000); };
+  // a tap anywhere around the win card closes it, the same as Admire it (wins.md); a tap on the card does nothing
+  $("win-modal").addEventListener("click", (ev) => {
+    if (ev.target !== $("win-modal") || performance.now() - cardAt < 400) return;
+    $("admire-btn").click();
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") {
+      if (!$("confirm-modal").hidden) $("confirm-no").click();
+      else if (!$("win-modal").hidden) $("admire-btn").click();
+      else if (!$("how-modal").hidden) closeHow();
+      return;
+    }
+    if (modalOpen()) return;
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "z") { ev.preventDefault(); undo(); return; }
+    const k = +ev.key; if (k >= 1 && game && k <= game.puzzle.levers.length && !ev.ctrlKey && !ev.metaKey) pull(k - 1);
+  });
+  const modalOpen = () => [...document.querySelectorAll(".modal")].some((m) => !m.hidden);
+  function syncPickers() {
+    const R = (sz) => Orrery.ringCount(sz, store.diff);
+    document.querySelectorAll("#size-seg button").forEach((b) => { b.setAttribute("aria-checked", String(b.dataset.size === store.size)); b.textContent = `${R(b.dataset.size)} rings`; });
+    document.querySelectorAll("#diff-seg button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.diff === store.diff)));
+  }
+  function switchTo(change) { snap(); persist(); stopShow(); Sfx.stopWin(); Object.assign(store, change); saveStore(); openCurrent(); }
+  document.querySelectorAll("#size-seg button").forEach((b) => { b.onclick = () => { if (b.dataset.size !== store.size || !game) switchTo({ size: b.dataset.size }); }; });
+  document.querySelectorAll("#diff-seg button").forEach((b) => { b.onclick = () => { if (b.dataset.diff !== store.diff || !game) switchTo({ diff: b.dataset.diff }); }; });
+  window.addEventListener("pagehide", () => { snap(); persist(); });
+
+  /* ---------- the wall: the inside of the observatory dome, dusk blue with small painted gold stars ---------- */
+  function drawWall() {
+    const w = innerWidth, h = innerHeight, svg = $("page-wall"), r = Orrery.rng(4242);
+    let s = `<rect width="${w}" height="${h}" fill="#2f2a4f"/>`;
+    // big soft plaster patches, then a loose scatter of gold stars and dots (never a grid)
+    for (let i = 0; i < Math.ceil((w * h) / 90000) + 3; i++) {
+      const x = r() * w, y = r() * h, rr = 60 + r() * 90;
+      s += `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${rr.toFixed(0)}" ry="${(rr * 0.7).toFixed(0)}" fill="${i % 2 ? "#332d56" : "#2b2649"}"/>`;
+    }
+    const n = Math.ceil((w * h) / 5200);
+    for (let i = 0; i < n; i++) {
+      const x = r() * w, y = r() * h, t = r();
+      s += t < 0.22 ? ART.star4(x, y, 3.5 + t * 10, "#c9a55a") : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(0.9 + t * 1.1).toFixed(2)}" fill="#a88f5a"/>`;
+    }
+    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    svg.innerHTML = s;
+  }
+  drawWall();
+  $("orn").innerHTML = ART.ornament();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBoard);
+
+  /* ---------- start ---------- */
+  if (DEMO) {
+    store.seenHow = true; store.games = {}; store.next = {};
+    if (["small", "large"].includes(Q.get("size"))) store.size = Q.get("size");
+    if (DIFF_NAME[Q.get("diff")]) store.diff = Q.get("diff");
+    syncPickers();
+    const p = Orrery.generate(sizeOf(), store.diff, +(Q.get("seed") || 4242));
+    const g = freshGame(p);
+    if (DEMO === "mid" || DEMO === "win" || DEMO === "solved") {
+      // a few presses along a shortest way home, two presses from the end
+      const way = Orrery.solution(p, p.start), go = Math.max(0, way.length - (DEMO === "mid" ? 2 : 0));
+      way.slice(0, go).forEach((i) => { g.pos = Orrery.press(g.pos, p.levers[i], p.n); g.presses.push(i); });
+      if (DEMO !== "mid") { g.pos = p.start.slice(); g.presses = []; }
+    }
+    startGame(g);
+    if (DEMO === "solved" || DEMO === "win") setTimeout(() => window.__orbit.solveIt(DEMO === "solved"), 0);
+  } else {
+    openCurrent();
+    if (!store.seenHow) { openHow(); store.seenHow = true; saveStore(); }
+  }
+
+  // test hooks (the smoke robot, the checker and the console)
+  window.__orbit = {
+    get game() { return game; }, get dist() { return dist; }, store, pull, undo, hint, restart,
+    // play a shortest way home, one press at a time (or all at once with instant)
+    solveIt(instant) {
+      if (!game || game.solved) return 0;
+      const way = Orrery.solution(game.puzzle, game.pos, dist);
+      if (!way) return 0;
+      if (instant) {
+        way.forEach((i) => { game.pos = Orrery.press(game.pos, game.puzzle.levers[i], game.puzzle.n); game.presses.push(i); });
+        disp = game.pos.map((k, i) => ART.angleOf(k, game.puzzle.n[i])); placePlanets(); markHomes(false);
+        record(); win(); if (show) show.finish();
+        return 1;
+      }
+      way.forEach((i, k) => setTimeout(() => pull(i), k * 420));
+      return 1;
+    },
+    demoWin() {
+      if (!game || game.solved) return 0;
+      // all but the last press at once, then the last one for real, so the show plays as it does in a game
+      const way = Orrery.solution(game.puzzle, game.pos, dist);
+      way.slice(0, -1).forEach((i) => { game.pos = Orrery.press(game.pos, game.puzzle.levers[i], game.puzzle.n); game.presses.push(i); });
+      disp = game.pos.map((k, i) => ART.angleOf(k, game.puzzle.n[i])); placePlanets(); markHomes(false);
+      pull(way[way.length - 1]);
+      return 1;
+    },
+  };
+})();
+// the house soft tap for buttons that make no sound of their own (house-kit.js)
+if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => Sfx.tap());

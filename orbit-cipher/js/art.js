@@ -1,0 +1,261 @@
+/* Orbit Cipher: every drawing, as SVG strings. Flat fills, the one house outline (#7a4e32), no gradients or glows.
+ * The board is a painted ceiling seen from below: a lapis-blue fresco with gold stars inside a gilded dome rim,
+ * painted ring tracks with notches, a painted planet riding each track and a dotted silhouette where it belongs.
+ * Under it all is the real night sky, which shows when the dome slides open at the win. */
+(function () {
+  "use strict";
+  const O = "#7a4e32";
+  const R2 = (n) => Math.round(n * 100) / 100;
+  const ST = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+
+  // the board's world: 400 x 400, the dome's middle at (200, 200)
+  const C = 200, DOME = 186, RIM = 199;
+  const COL = {
+    lapis: "#3d5b94", lapisLight: "#4767a1", lapisDark: "#35508a", gore: "#334c80", hole: "#2f4679",
+    gold: "#e8c36a", goldDeep: "#c99a3a", track: "#d9b46c", trackLine: O, border: "#ecd6a8", borderDot: "#c4673d",
+    rim: "#e3ab3c", rimLight: "#f8dc8a", rimDeep: "#b98222", cream: "#fff4e0", dash: "#f6e6bf",
+    night: "#1d2146", nightLight: "#262b57", star: "#fff2cf", wood: "#6b4630",
+  };
+  // the planets: each has its own shape and markings, so they can be told apart without colour
+  const PL = {
+    ringed: { name: "ringed planet", body: "#e8b04a", mark: "#c4673d" },
+    striped: { name: "striped planet", body: "#e07f55", mark: "#f6dcae" },
+    moon: { name: "crescent moon", body: "#f4e2a6", mark: "#e3c67a" },
+    crater: { name: "cratered planet", body: "#9cc27e", mark: "#6f9c5a" },
+    sun: { name: "little sun", body: "#f7c948", mark: "#e8893a" },
+  };
+
+  // ring radii for R rings, outermost first, and the planet size that suits them
+  function geometry(R) {
+    const rOut = 158, rIn = R === 2 ? 106 : R >= 5 ? 56 : 60;
+    const gap = R > 1 ? (rOut - rIn) / (R - 1) : 0;
+    const radii = [...Array(R).keys()].map((i) => rOut - i * gap);
+    const pr = Math.min(18, gap * 0.43 || 18);
+    return { radii, pr, gap, hub: Math.min(46, Math.max(26, rIn - pr - 12)) };
+  }
+  // the angle of notch k of n: notch 0 at the top, going clockwise
+  const angleOf = (k, n) => -90 + (360 * k) / n;
+  const at = (rad, deg) => [C + rad * Math.cos((deg * Math.PI) / 180), C + rad * Math.sin((deg * Math.PI) / 180)];
+
+  // ---------- planets ----------
+  // crescent: an outer circle with a bite taken out by a second circle (a moon at rest, horns to the right)
+  function crescentPath(x, y, r) {
+    const a = 0.98 * r, ox = r * 0.5;
+    // the two circles meet where they cross: solve for the crossing points
+    const d = ox, cx2 = x + d, xr = (r * r - a * a + d * d) / (2 * d), yr = Math.sqrt(Math.max(0, r * r - xr * xr));
+    const p1 = [x + xr, y - yr], p2 = [x + xr, y + yr];
+    return `M${R2(p1[0])} ${R2(p1[1])}A${R2(r)} ${R2(r)} 0 1 0 ${R2(p2[0])} ${R2(p2[1])}A${R2(a)} ${R2(a)} 0 0 1 ${R2(p1[0])} ${R2(p1[1])}Z` + (cx2 ? "" : "");
+  }
+  function sunRays(x, y, r, n = 8) {
+    let d = "";
+    for (let i = 0; i < n; i++) {
+      const a = (i * 2 * Math.PI) / n - Math.PI / 2, b = 0.26;
+      const p = (rr, aa) => `${R2(x + rr * Math.cos(aa))} ${R2(y + rr * Math.sin(aa))}`;
+      d += `M${p(r * 0.72, a - b)}L${p(r * 1.12, a)}L${p(r * 0.72, a + b)}Z`;
+    }
+    return d;
+  }
+  // the outline of a planet, for its dotted silhouette and the lock ring (a slightly larger copy of its shape)
+  function outlinePath(kind, x, y, r) {
+    if (kind === "moon") return crescentPath(x, y, r);
+    if (kind === "sun") {
+      // the rays' tips and the disc as one star-like outline
+      let d = "";
+      const n = 8;
+      for (let i = 0; i < n * 2; i++) {
+        const a = (i * Math.PI) / n - Math.PI / 2, rr = i % 2 ? r * 0.8 : r * 1.12;
+        d += (i ? "L" : "M") + `${R2(x + rr * Math.cos(a))} ${R2(y + rr * Math.sin(a))}`;
+      }
+      return d + "Z";
+    }
+    if (kind === "ringed") {
+      // the body with the ring's ends poking out on each side
+      const rx = r * 1.45, ry = r * 0.42;
+      return `M${R2(x - rx)} ${R2(y + ry * 0.2)}A${R2(rx)} ${R2(ry)} 0 0 0 ${R2(x - r * 0.86)} ${R2(y + ry * 0.95)}` +
+        `A${R2(r)} ${R2(r)} 0 0 0 ${R2(x + r * 0.86)} ${R2(y + ry * 0.95)}A${R2(rx)} ${R2(ry)} 0 0 0 ${R2(x + rx)} ${R2(y - ry * 0.2)}` +
+        `A${R2(rx)} ${R2(ry)} 0 0 0 ${R2(x + r * 0.86)} ${R2(y - ry * 0.95)}A${R2(r)} ${R2(r)} 0 0 0 ${R2(x - r * 0.86)} ${R2(y - ry * 0.95)}` +
+        `A${R2(rx)} ${R2(ry)} 0 0 0 ${R2(x - rx)} ${R2(y + ry * 0.2)}Z`;
+    }
+    return `M${R2(x - r)} ${R2(y)}A${R2(r)} ${R2(r)} 0 1 0 ${R2(x + r)} ${R2(y)}A${R2(r)} ${R2(r)} 0 1 0 ${R2(x - r)} ${R2(y)}Z`;
+  }
+  let uid = 0;
+  function planet(kind, x, y, r, w = 2) {
+    const P = PL[kind] || PL.crater, s = ST(w);
+    if (kind === "ringed") {
+      const rx = r * 1.45, ry = r * 0.42, k = "oc-pc" + ++uid;
+      // the back of the ring, the body, then the front of the ring over it
+      return `<ellipse cx="${R2(x)}" cy="${R2(y)}" rx="${R2(rx)}" ry="${R2(ry)}" fill="none" stroke="${O}" stroke-width="${R2(r * 0.34 + w)}"/>` +
+        `<ellipse cx="${R2(x)}" cy="${R2(y)}" rx="${R2(rx)}" ry="${R2(ry)}" fill="none" stroke="${P.mark}" stroke-width="${R2(r * 0.34 - w * 0.4)}"/>` +
+        `<circle cx="${R2(x)}" cy="${R2(y)}" r="${R2(r)}" fill="${P.body}" ${s}/>` +
+        `<path d="M${R2(x - r * 0.55)} ${R2(y - r * 0.45)}a${R2(r * 0.7)} ${R2(r * 0.7)} 0 0 1 ${R2(r * 0.6)} ${R2(-r * 0.28)}" fill="none" stroke="#f6d690" stroke-width="${R2(w * 0.9)}" stroke-linecap="round"/>` +
+        `<clipPath id="${k}"><rect x="${R2(x - rx - 4)}" y="${R2(y)}" width="${R2(rx * 2 + 8)}" height="${R2(ry + 6)}"/></clipPath>` +
+        `<g clip-path="url(#${k})"><ellipse cx="${R2(x)}" cy="${R2(y)}" rx="${R2(rx)}" ry="${R2(ry)}" fill="none" stroke="${O}" stroke-width="${R2(r * 0.34 + w)}"/>` +
+        `<ellipse cx="${R2(x)}" cy="${R2(y)}" rx="${R2(rx)}" ry="${R2(ry)}" fill="none" stroke="${P.mark}" stroke-width="${R2(r * 0.34 - w * 0.4)}"/></g>`;
+    }
+    if (kind === "striped") {
+      const k = "oc-pc" + ++uid;
+      return `<clipPath id="${k}"><circle cx="${R2(x)}" cy="${R2(y)}" r="${R2(r)}"/></clipPath>` +
+        `<circle cx="${R2(x)}" cy="${R2(y)}" r="${R2(r)}" fill="${P.body}"/>` +
+        `<g clip-path="url(#${k})">` +
+        `<rect x="${R2(x - r)}" y="${R2(y - r * 0.5)}" width="${R2(2 * r)}" height="${R2(r * 0.28)}" fill="${P.mark}"/>` +
+        `<rect x="${R2(x - r)}" y="${R2(y + r * 0.12)}" width="${R2(2 * r)}" height="${R2(r * 0.36)}" fill="${P.mark}"/>` +
+        `<path d="M${R2(x - r)} ${R2(y - r * 0.22)}h${R2(2 * r)}M${R2(x - r)} ${R2(y + r * 0.12)}h${R2(2 * r)}M${R2(x - r)} ${R2(y + r * 0.48)}h${R2(2 * r)}M${R2(x - r)} ${R2(y - r * 0.5)}h${R2(2 * r)}" stroke="${O}" stroke-width="${R2(w * 0.55)}"/>` +
+        `<ellipse cx="${R2(x + r * 0.32)}" cy="${R2(y + r * 0.3)}" rx="${R2(r * 0.22)}" ry="${R2(r * 0.13)}" fill="#c4673d" stroke="${O}" stroke-width="${R2(w * 0.55)}"/></g>` +
+        `<circle cx="${R2(x)}" cy="${R2(y)}" r="${R2(r)}" fill="none" ${s}/>`;
+    }
+    if (kind === "moon") {
+      return `<path d="${crescentPath(x, y, r)}" fill="${P.body}" ${s}/>` +
+        `<circle cx="${R2(x - r * 0.62)}" cy="${R2(y + r * 0.08)}" r="${R2(r * 0.13)}" fill="${P.mark}"/>` +
+        `<circle cx="${R2(x - r * 0.4)}" cy="${R2(y - r * 0.5)}" r="${R2(r * 0.09)}" fill="${P.mark}"/>` +
+        `<circle cx="${R2(x - r * 0.38)}" cy="${R2(y + r * 0.58)}" r="${R2(r * 0.1)}" fill="${P.mark}"/>`;
+    }
+    if (kind === "crater") {
+      return `<circle cx="${R2(x)}" cy="${R2(y)}" r="${R2(r)}" fill="${P.body}" ${s}/>` +
+        [[-0.35, -0.3, 0.26], [0.38, -0.05, 0.2], [-0.05, 0.42, 0.22], [0.2, -0.55, 0.11]].map(([dx, dy, rr]) =>
+          `<circle cx="${R2(x + dx * r)}" cy="${R2(y + dy * r)}" r="${R2(rr * r)}" fill="${P.mark}" stroke="${O}" stroke-width="${R2(w * 0.5)}"/>`).join("");
+    }
+    // the little sun: a disc with eight pointed rays
+    return `<path d="${sunRays(x, y, r)}" fill="${P.mark}" ${ST(w * 0.8)}/>` +
+      `<circle cx="${R2(x)}" cy="${R2(y)}" r="${R2(r * 0.74)}" fill="${P.body}" ${s}/>` +
+      `<circle cx="${R2(x)}" cy="${R2(y)}" r="${R2(r * 0.38)}" fill="#fbe08a"/>`;
+  }
+  // the dotted silhouette on the ceiling: a dark painted hollow with a cream dotted edge and the planet's own markings
+  // dotted inside (bands, craters, the ring), so even the outlines tell the planets apart. Home: solid gold edges.
+  function silhouette(kind, x, y, r, home) {
+    const rr = r * 1.08, col = home ? COL.gold : COL.dash;
+    const edge = home ? `stroke="${col}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"` : `stroke="${col}" stroke-width="2.6" stroke-dasharray="3.4 3.2" stroke-linecap="round" stroke-linejoin="round"`;
+    const inner = home ? `stroke="${col}" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.9"` : `stroke="${col}" stroke-width="1.7" stroke-dasharray="2.2 3" stroke-linecap="round" fill="none" opacity="0.85"`;
+    const circ = `<circle cx="${R2(x)}" cy="${R2(y)}" r="${R2(rr)}" fill="${COL.hole}" ${edge}/>`;
+    if (kind === "ringed") {
+      const rx = rr * 1.45, ry = rr * 0.42;
+      return `<ellipse cx="${R2(x)}" cy="${R2(y)}" rx="${R2(rx)}" ry="${R2(ry)}" fill="none" ${edge}/>` + circ;
+    }
+    if (kind === "striped") return circ + `<path d="M${R2(x - rr * 0.82)} ${R2(y - rr * 0.36)}h${R2(rr * 1.64)}M${R2(x - rr * 0.86)} ${R2(y + rr * 0.3)}h${R2(rr * 1.72)}" ${inner}/>`;
+    if (kind === "crater") return circ + [[-0.35, -0.3, 0.24], [0.38, -0.05, 0.19], [-0.05, 0.42, 0.2]].map(([dx, dy, q]) => `<circle cx="${R2(x + dx * rr)}" cy="${R2(y + dy * rr)}" r="${R2(q * rr)}" ${inner}/>`).join("");
+    return `<path d="${outlinePath(kind, x, y, rr)}" fill="${COL.hole}" ${edge}/>`;
+  }
+
+  // ---------- the fresco ----------
+  function star8(x, y, r, fill) {
+    let d = "";
+    for (let i = 0; i < 16; i++) { const a = (i * Math.PI) / 8 - Math.PI / 2, q = i % 2 ? r * 0.42 : r * (i % 4 ? 0.7 : 1); d += (i ? "L" : "M") + `${R2(x + q * Math.cos(a))} ${R2(y + q * Math.sin(a))}`; }
+    return `<path d="${d}Z" fill="${fill}"/>`;
+  }
+  function star4(x, y, r, fill, extra = "") {
+    const q = r * 0.3;
+    return `<path d="M${R2(x)} ${R2(y - r)}Q${R2(x + q * 0.3)} ${R2(y - q * 0.3)} ${R2(x + r)} ${R2(y)}Q${R2(x + q * 0.3)} ${R2(y + q * 0.3)} ${R2(x)} ${R2(y + r)}Q${R2(x - q * 0.3)} ${R2(y + q * 0.3)} ${R2(x - r)} ${R2(y)}Q${R2(x - q * 0.3)} ${R2(y - q * 0.3)} ${R2(x)} ${R2(y - r)}Z" fill="${fill}" ${extra}/>`;
+  }
+  // a fixed scatter of points (the same every time, so the ceiling never jumps)
+  function scatter(n, seed, rMin, rMax) {
+    const r = Orrery.rng(seed), out = [];
+    for (let i = 0; i < n; i++) { const a = r() * 360, d = Math.sqrt(rMin * rMin + r() * (rMax * rMax - rMin * rMin)); out.push([at(d, a), r()]); }
+    return out;
+  }
+  // the painted ceiling (everything that stays still): plaster patches, gores, gold stars, the border, the tracks
+  function fresco(p, opts = {}) {
+    const R = p.n.length, g = geometry(R);
+    let s = `<circle cx="${C}" cy="${C}" r="${DOME}" fill="${COL.lapis}"/>`;
+    // plaster patches: a few soft-edged flat blobs a shade lighter or darker, so it reads as paint on a ceiling
+    scatter(9, 77, 30, 165).forEach(([[x, y], t], i) => {
+      const rr = 22 + t * 26, f = i % 2 ? COL.lapisLight : COL.lapisDark;
+      s += `<path d="M${R2(x - rr)} ${R2(y)}C${R2(x - rr)} ${R2(y - rr * 0.8)} ${R2(x + rr * 0.6)} ${R2(y - rr)} ${R2(x + rr)} ${R2(y - rr * 0.2)}C${R2(x + rr * 1.2)} ${R2(y + rr * 0.6)} ${R2(x - rr * 0.2)} ${R2(y + rr)} ${R2(x - rr)} ${R2(y)}Z" fill="${f}"/>`;
+    });
+    // the dome's eight gores (its painted panels)
+    for (let i = 0; i < 8; i++) { const a = i * 45 + 22.5, [x1, y1] = at(g.hub + 8, a), [x2, y2] = at(170, a); s += `<path d="M${R2(x1)} ${R2(y1)}L${R2(x2)} ${R2(y2)}" stroke="${COL.gore}" stroke-width="2"/>`; }
+    // gold painted stars between the tracks
+    const between = (d) => g.radii.every((rr) => Math.abs(d - rr) > 7);
+    scatter(90, 11, g.hub + 10, 166).forEach(([[x, y], t]) => {
+      const d = Math.hypot(x - C, y - C);
+      if (!between(d)) return;
+      s += t < 0.3 ? star8(x, y, 4.5 + t * 6, COL.gold) : `<circle cx="${R2(x)}" cy="${R2(y)}" r="${R2(1.2 + t * 1.2)}" fill="${COL.gold}"/>`;
+    });
+    // the painted border band just inside the rim: cream with terracotta dots
+    s += `<circle cx="${C}" cy="${C}" r="${DOME - 7}" fill="none" stroke="${O}" stroke-width="15"/>` +
+      `<circle cx="${C}" cy="${C}" r="${DOME - 7}" fill="none" stroke="${COL.border}" stroke-width="11"/>`;
+    for (let i = 0; i < 48; i++) { const [x, y] = at(DOME - 7, i * 7.5); s += `<circle cx="${R2(x)}" cy="${R2(y)}" r="${i % 2 ? 1.6 : 2.4}" fill="${COL.borderDot}"/>`; }
+    // the ring tracks: a painted gold band edged in brown, with a dot at every notch
+    g.radii.forEach((rr, i) => {
+      s += `<g class="track" data-r="${i}"><circle cx="${C}" cy="${C}" r="${R2(rr)}" fill="none" stroke="${O}" stroke-width="9"/>` +
+        `<circle class="track-band" cx="${C}" cy="${C}" r="${R2(rr)}" fill="none" stroke="${COL.track}" stroke-width="5.6"/>`;
+      for (let k = 0; k < p.n[i]; k++) { const [x, y] = at(rr, angleOf(k, p.n[i])); s += `<circle cx="${R2(x)}" cy="${R2(y)}" r="2" fill="${O}"/>`; }
+      s += `</g>`;
+    });
+    // the hub: a painted gold eight-point star on a cream medallion
+    s += `<circle cx="${C}" cy="${C}" r="${R2(g.hub)}" fill="${COL.border}" ${ST(2.4)}/>` +
+      `<circle cx="${C}" cy="${C}" r="${R2(g.hub - 5)}" fill="none" stroke="${COL.borderDot}" stroke-width="1.6" stroke-dasharray="2 3.2"/>` +
+      star8(C, C, g.hub * 0.78, COL.goldDeep).replace("/>", ` ${ST(1.6)}/>`) + `<circle cx="${C}" cy="${C}" r="${R2(g.hub * 0.16)}" fill="${COL.cream}" ${ST(1.4)}/>`;
+    return s;
+  }
+  // the gilded rim round the dome (stays still while the dome slides open)
+  function rim() {
+    let s = `<circle cx="${C}" cy="${C}" r="${(DOME + RIM) / 2}" fill="none" stroke="${O}" stroke-width="${RIM - DOME + 3}"/>` +
+      `<circle cx="${C}" cy="${C}" r="${(DOME + RIM) / 2}" fill="none" stroke="${COL.rim}" stroke-width="${RIM - DOME - 2}"/>` +
+      `<circle cx="${C}" cy="${C}" r="${DOME + 3.5}" fill="none" stroke="${COL.rimLight}" stroke-width="2"/>` +
+      `<circle cx="${C}" cy="${C}" r="${RIM - 3}" fill="none" stroke="${COL.rimDeep}" stroke-width="2"/>`;
+    for (let i = 0; i < 16; i++) { const [x, y] = at((DOME + RIM) / 2, i * 22.5); s += `<circle cx="${R2(x)}" cy="${R2(y)}" r="2.6" fill="${COL.rimLight}" ${ST(1.2)}/>`; }
+    return s;
+  }
+  // the real night sky above the dome: deep blue, cream stars, a crescent moon (the win's stars are added by app.js)
+  function nightSky() {
+    let s = `<circle cx="${C}" cy="${C}" r="${DOME}" fill="${COL.night}"/>`;
+    scatter(5, 303, 40, 160).forEach(([[x, y], t]) => {
+      const rr = 30 + t * 30;
+      s += `<path d="M${R2(x - rr)} ${R2(y)}C${R2(x - rr)} ${R2(y - rr * 0.7)} ${R2(x + rr * 0.6)} ${R2(y - rr)} ${R2(x + rr)} ${R2(y - rr * 0.1)}C${R2(x + rr * 1.1)} ${R2(y + rr * 0.6)} ${R2(x - rr * 0.3)} ${R2(y + rr)} ${R2(x - rr)} ${R2(y)}Z" fill="${COL.nightLight}"/>`;
+    });
+    return s;
+  }
+  // the stars that come out one by one in the real sky (each is { x, y, r, big })
+  function skyStars() { return scatter(44, 909, 10, 178).map(([[x, y], t], i) => ({ x, y, r: t < 0.18 ? 5 + t * 14 : 1.2 + t * 1.6, big: t < 0.18, i })); }
+  // a constellation for the show (a little ladle, drawn star to star)
+  const CONST = [[118, 112], [146, 98], [176, 108], [196, 132], [232, 128], [252, 104], [236, 82]];
+  // the crescent moon in the real sky
+  function skyMoon(x, y, r) { return `<path d="${crescentPath(x, y, r)}" fill="#f6e7b8" ${ST(2)}/>`; }
+
+  // ---------- the levers ----------
+  const ROMAN = ["1", "2", "3", "4", "5"];   // lever numbers (plain digits read better than Roman numerals when small)
+  // a little turn arrow under a planet: one clockwise arc for one notch, two arcs for two notches, and a red arc the
+  // other way for backwards (so backwards stands out by colour and by direction)
+  function turnMark(x, y, s) {
+    const one = (dx, cw, col) => {
+      const cx = x + dx;
+      const arc = cw ? `M${R2(cx + 3.2)} ${R2(y + 3)}A4.3 4.3 0 1 1 ${R2(cx + 3.6)} ${R2(y - 2.6)}` : `M${R2(cx - 3.2)} ${R2(y + 3)}A4.3 4.3 0 1 0 ${R2(cx - 3.6)} ${R2(y - 2.6)}`;
+      const head = cw ? `M${R2(cx + 1.2)} ${R2(y - 4.8)}L${R2(cx + 4.6)} ${R2(y - 3.4)}L${R2(cx + 2.6)} ${R2(y - 0.2)}` : `M${R2(cx - 1.2)} ${R2(y - 4.8)}L${R2(cx - 4.6)} ${R2(y - 3.4)}L${R2(cx - 2.6)} ${R2(y - 0.2)}`;
+      return `<path d="${arc}" fill="none" stroke="${col}" stroke-width="2.1" stroke-linecap="round"/><path d="${head}" fill="none" stroke="${col}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`;
+    };
+    if (s === 2) return one(-4.6, true, O) + one(4.6, true, O);
+    if (s < 0) return one(0, false, "#c4473d");
+    return one(0, true, O);
+  }
+  // one lever: a brass handle in a slot, its number on the knob, over a brass plate that shows the planets it turns,
+  // each with a little arrow under it for how. 96 x 92.
+  function lever(i, L, planets) {
+    const W = 96, slot = `<rect x="41" y="3" width="14" height="36" rx="7" fill="#4a2f1c" ${ST(2)}/>` +
+      `<rect x="45.5" y="7" width="5" height="28" rx="2.5" fill="#2f1d12"/>`;
+    const arm = `<g class="lv-arm"><path d="M48 36L48 14" stroke="${O}" stroke-width="8" stroke-linecap="round"/>` +
+      `<path d="M48 36L48 14" stroke="${COL.goldDeep}" stroke-width="4.4" stroke-linecap="round"/>` +
+      `<circle cx="48" cy="12" r="11" fill="#c4473d" ${ST(2.2)}/>` +
+      `<text x="48" y="16.4" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="13" fill="#fff4e0">${ROMAN[i]}</text></g>` +
+      `<circle cx="48" cy="37" r="5" fill="${COL.rim}" ${ST(2)}/><circle cx="48" cy="37" r="1.6" fill="${O}"/>`;
+    const k = L.length, span = W - 12, step = Math.min(32, span / k), x0 = 6 + (span - step * k) / 2 + step / 2;
+    let icons = "";
+    L.forEach((t, j) => {
+      const x = x0 + j * step;
+      icons += planet(planets[t.r], x, 59.5, 8.4, 1.6) + `<g transform="translate(${R2(x)} 79.5) scale(1.12)">${turnMark(0, 0, t.s)}</g>`;
+    });
+    const plate = `<rect x="2" y="44" width="92" height="46" rx="8" fill="${COL.rim}" ${ST(2.2)}/>` +
+      `<rect x="5.5" y="47.5" width="85" height="39" rx="5.5" fill="none" stroke="${COL.rimLight}" stroke-width="1.6"/>`;
+    return `<svg viewBox="0 0 ${W} 92" aria-hidden="true">${slot}${arm}${plate}${icons}</svg>`;
+  }
+  // the header's little ornament: a ringed planet that bobs gently
+  function ornament() { return `<svg viewBox="-20 -20 40 40" aria-hidden="true"><g class="orn-bob">${planet("ringed", 0, 0, 9, 1.8)}</g></svg>`; }
+  // a small finished orrery for the win card
+  function thumb(p) {
+    const g = geometry(p.n.length);
+    let s = `<g transform="translate(-200 -200)">${fresco(p)}`;
+    p.goal.forEach((k, i) => { const [x, y] = at(g.radii[i], angleOf(k, p.n[i])); s += silhouette(p.planets[i], x, y, g.pr, true) + planet(p.planets[i], x, y, g.pr); });
+    s += rim() + `</g>`;
+    return `<svg viewBox="-202 -202 404 404" aria-hidden="true">${s}</svg>`;
+  }
+
+  window.ART = { O, C, DOME, RIM, COL, PL, ROMAN, geometry, angleOf, at, planet, silhouette, outlinePath, fresco, rim, nightSky, skyStars, skyMoon, CONST, star4, star8, lever, turnMark, ornament, thumb, crescentPath };
+})();
