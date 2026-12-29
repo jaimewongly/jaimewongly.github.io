@@ -540,9 +540,9 @@
       ecLine(add, EMO_CHORUS[i].map(([a, d, m]) => [a, d, ecUnder(ch, m)]), "crunch", 0.62, Object.assign({ side: 1 }, bar.si === 2 ? { g: 3 } : {}));
     }
     // the little shouts: a couple of accents in each chorus, one in the bridge
-    if ((s === "chorus" || s === "big") && i === 3) add(3, "ecScream", { cry: "yeah", v: 1 });
-    if (s === "big" && i === 7) add(3.5, "ecScream", { cry: "rawr", v: 1 });
-    if (s === "odd" && i === 0) add(0, "ecScream", { cry: "rah", v: 0.9 });
+    if ((s === "chorus" || s === "big") && i === 3) add(3, "ecScream", { scream: "shout", v: 1 });
+    if (s === "big" && i === 7) add(3.5, "ecScream", { scream: "long", v: 1 });
+    if (s === "odd" && i === 0) add(0, "ecScream", { scream: "yell", v: 0.9 });
     // ----- the drums -----
     if (s === "intro") {
       if (i >= 2) { for (let b = 0; b < 4; b++) { add(b, "chh", { v: 0.5 }); add(b + 0.5, "chh", { v: 0.3 }); } add(0, "ecKick", { v: 0.6 }); add(1, "rim", { v: 0.7 }); add(3, "rim", { v: 0.7 }); }
@@ -570,28 +570,29 @@
   }
 
   // Claws and Halos (metalcore, D minor, drop D, 172). The riffs: g, the guitars' [beat, beats, semitones over low
-  // D, open?] (muted chugs unless open); b, Lion's notes locked to them [beat, beats, semitones]; cry, the screams
+  // D, open?] (muted chugs unless open); b, Lion's notes locked to them [beat, beats, semitones]; cry, the screams [beat, kind, groove]
+  // (the kinds: yell, shout, low, high, short, long; the sound is music.js SCREAM)
   const CORE_RIFF = {
     r1: { g: [[0, 0.25, 0], [0.25, 0.25, 0], [0.75, 0.25, 0], [1, 0.25, 0], [1.5, 0.25, 0], [1.75, 0.25, 0], [2, 0.5, 3, 1], [2.5, 0.25, 0], [2.75, 0.25, 0], [3, 0.5, 8, 1], [3.5, 0.25, 6, 1], [3.75, 0.25, 5, 1]],
           b: [[0, 0.75, 0], [0.75, 1.25, 0], [2, 1, 3], [3, 0.5, 8], [3.5, 0.5, 6]] },
     r2: { g: [[0, 0.25, 0], [0.25, 0.25, 0], [0.75, 0.25, 0], [1, 0.25, 0], [1.5, 0.25, 0], [1.75, 0.25, 0], [2.25, 0.25, 0], [2.5, 0.25, 0], [3, 0.5, 10, 1], [3.5, 0.5, 7, 1]],
-          b: [[0, 0.75, 0], [0.75, 0.75, 0], [1.5, 0.75, 0], [2.25, 0.75, 0], [3, 0.5, 10], [3.5, 0.5, 7]], cry: [[3, "hah"]] },
+          b: [[0, 0.75, 0], [0.75, 0.75, 0], [1.5, 0.75, 0], [2.25, 0.75, 0], [3, 0.5, 10], [3.5, 0.5, 7]], cry: [[3, "short"]] },
     r3: { g: [[0, 0.25, 0], [0.25, 0.25, 0], [0.75, 0.25, 0], [1, 0.25, 0], [1.5, 0.25, 0], [1.75, 0.25, 0], [2, 0.5, 12, 1], [2.5, 0.25, 0], [2.75, 0.25, 0], [3, 0.5, 1, 1], [3.5, 0.25, 0], [3.75, 0.25, 0]],
-          b: [[0, 0.75, 0], [0.75, 0.75, 0], [1.5, 0.5, 0], [2, 1, 12], [3, 1, 1]], cry: [[3, "grr", 3]] },
+          b: [[0, 0.75, 0], [0.75, 0.75, 0], [1.5, 0.5, 0], [2, 1, 12], [3, 1, 1]], cry: [[3, "low", 3]] },
     r4: { g: [[0, 0.75, 0, 1], [0.75, 0.25, 0], [1, 0.25, 0], [1.5, 0.5, 6, 1], [2, 0.25, 0], [2.25, 0.25, 0], [2.5, 0.5, 5, 1], [3, 0.25, 0], [3.25, 0.25, 0], [3.5, 0.5, 1, 1]],
-          b: [[0, 0.75, 0], [0.75, 0.75, 0], [1.5, 1, 6], [2.5, 1, 5], [3.5, 0.5, 1]], cry: [[0, "rah"]] },
+          b: [[0, 0.75, 0], [0.75, 0.75, 0], [1.5, 1, 6], [2.5, 1, 5], [3.5, 0.5, 1]], cry: [[0, "yell"]] },
   };
   // the breakdown: half time, big open hits with silences between, a scream on the hits
   const BD_A = { g: [[0, 0.75, 0, 1], [0.75, 0.75, 0, 1], [1.5, 1, 0, 1], [2.5, 0.25, 0], [2.75, 0.25, 0], [3, 1, 1, 1]], b: [[0, 0.75, 0], [0.75, 0.75, 0], [1.5, 1, 0], [2.5, 0.5, 0], [3, 1, 1]] };
   const BD_B = { g: [[0, 1.5, 0, 1], [1.5, 0.25, 0], [1.75, 0.25, 0], [2, 0.75, 0, 1], [2.75, 0.75, 0, 1], [3.5, 0.5, 6, 1]], b: [[0, 1.5, 0], [1.5, 0.5, 0], [2, 0.75, 12], [2.75, 0.75, 0], [3.5, 0.5, 6]] };
   const CORE_BREAK = [
-    Object.assign({ cry: [[0, "rah"]] }, BD_A), BD_B,
-    { g: BD_A.g.slice(0, 5).concat([[3, 1, 12, 1]]), b: BD_A.b.slice(0, 4).concat([[3, 1, 12]]), cry: [[0, "grr"]] },
+    Object.assign({ cry: [[0, "yell"]] }, BD_A), BD_B,
+    { g: BD_A.g.slice(0, 5).concat([[3, 1, 12, 1]]), b: BD_A.b.slice(0, 4).concat([[3, 1, 12]]), cry: [[0, "low"]] },
     { g: [[0, 0.75, 0, 1], [0.75, 0.75, 0, 1], [1.5, 0.5, 0, 1], [2, 0.5, 6, 1], [2.5, 0.5, 5, 1], [3, 0.25, 0], [3.25, 0.25, 0], [3.5, 0.5, 1, 1]],
-      b: [[0, 0.75, 0], [0.75, 0.75, 0], [1.5, 0.5, 0], [2, 0.5, 6], [2.5, 1, 5], [3.5, 0.5, 1]], cry: [[3.5, "hah"]] },
-    Object.assign({ cry: [[0, "rawr"]] }, BD_A), BD_B,
-    { g: [[0, 1.5, 0, 1], [1.5, 1.5, 0, 1], [3, 1, 12, 1]], b: [[0, 1.5, 0], [1.5, 1.5, 0], [3, 1, 12]], cry: [[0, "yeah"]] },
-    { g: [[0, 2.5, 0, 1], [3.5, 0.5, 0, 1]], b: [[0, 2.5, 0, 1], [3.5, 0.5, 12]], cry: [[3, "eek"]], fill: true },
+      b: [[0, 0.75, 0], [0.75, 0.75, 0], [1.5, 0.5, 0], [2, 0.5, 6], [2.5, 1, 5], [3.5, 0.5, 1]], cry: [[3.5, "short"]] },
+    Object.assign({ cry: [[0, "long"]] }, BD_A), BD_B,
+    { g: [[0, 1.5, 0, 1], [1.5, 1.5, 0, 1], [3, 1, 12, 1]], b: [[0, 1.5, 0], [1.5, 1.5, 0], [3, 1, 12]], cry: [[0, "shout"]] },
+    { g: [[0, 2.5, 0, 1], [3.5, 0.5, 0, 1]], b: [[0, 2.5, 0, 1], [3.5, 0.5, 12]], cry: [[3, "high"]], fill: true },
   ];
   const CORE_INTRO = [
     [[0, 1, 74], [1, 1, 77], [2, 1.5, 81], [3.5, 0.5, 79]],
@@ -616,13 +617,13 @@
     if (s === "end") {
       note(0, 8, R, { hold: true, easy: true, last: true });
       add(0, "ecChug", { m: R, d: 6, open: 1, v: 1.15 }); add(0, "ecKick", { v: 1 }); add(0, "crash2", { v: 1 }); add(0, "ecSnare", { v: 1 }); add(0, "tom", { v: 0.9, p: 7 });
-      add(0.5, "squeal", { m: 81, d: 5, v: 0.8 }); add(0.25, "ecScream", { cry: "rawr", long: 1.7, v: 1 });
+      add(0.5, "squeal", { m: 81, d: 5, v: 0.8 }); add(0.25, "ecScream", { scream: "long", hold: 1.7, v: 1 });
       return;
     }
     const lock = (pat) => {   // the guitars, the kick and Lion all on the same hits
       pat.g.forEach(([a, d, iv, open]) => { add(a, "ecChug", { m: R + iv, d, open: open || 0, v: open ? 1 : 0.85 }); add(a, "ecKick", { v: open ? 0.75 : 0.55 }); });
       pat.b.forEach(([a, d, iv, hold]) => note(a, d, R + iv, hold ? { hold: true } : {}));
-      (pat.cry || []).forEach(([a, cry, g]) => add(a, "ecScream", Object.assign({ cry, v: 1 }, g ? { g } : {})));
+      (pat.cry || []).forEach(([a, scream, g]) => add(a, "ecScream", Object.assign({ scream, v: 1 }, g ? { g } : {})));
     };
     if (s === "riff") {
       const pat = CORE_RIFF[(bar.si === 4 ? ["r1", "r2", "r3", "r4"] : ["r1", "r2", "r1", "r4"])[i % 4]];
@@ -632,7 +633,7 @@
       if (i % 4 === 0) add(0, "crash2", { v: 0.9 }); else add(0, "crash2", { v: 0.55, g: 2 });
       if (bar.si === 0) { ecLine(add, CORE_INTRO[i], "harm", 0.95); ecLine(add, CORE_INTRO[i].map(([a, d, m]) => [a, d, ecUnder(ch, m)]), "harm", 0.7, { side: 1 }); }
     } else if (s === "pre") {
-      lock({ g: [[0, 1.5, 0, 1], [1.5, 1, 0, 1], [2.5, 0.5, 0, 1], [3, 1, 0, 1]], b: [[0, 1.5, 0], [1.5, 1, 0], [2.5, 0.5, 0], [3, 1, 0]], cry: i === 3 ? [[3, "yeah"]] : [] });
+      lock({ g: [[0, 1.5, 0, 1], [1.5, 1, 0, 1], [2.5, 0.5, 0, 1], [3, 1, 0, 1]], b: [[0, 1.5, 0], [1.5, 1, 0], [2.5, 0.5, 0], [3, 1, 0]], cry: i === 3 ? [[3, "shout"]] : [] });
       [1, 3].forEach((b) => add(b, "ecSnare", { v: 1 })); add(0, "crash2", { v: 0.8 });
       for (let b = 0; b < 4; b++) add(b + 0.5, "chh", { v: 0.5 });
       if (i === 3) for (let j = 0; j < 8; j++) add(2 + j * 0.25, "tom", { v: 0.8 + j * 0.02, p: j });

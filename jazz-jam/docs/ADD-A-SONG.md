@@ -101,6 +101,29 @@ Engine changes (songs.js, music.js) are shared by every song, so prove nothing e
    (the browser's offline renderer wobbles by a few steps in 32768 from run to run, so a WAV passes when no sample
    moves more than 16 steps; the line shows the largest difference). If one differs, the change leaked.
 
+## 4b. The scream: one swappable voice
+
+Every scream in every song (emo, metalcore) is ONE voice, picked by one line in `js/music.js`:
+
+    const SCREAM = SCREAMS.cute;   // THE PICK LINE
+
+- A song asks for a scream by **kind** only, never by sound: `add(beat, "ecScream", { scream: "yell", v: 1 })`, with
+  an optional `hold: 1.7` to stretch it. The kinds: `yell` (the main mid scream, on a hit), `shout` (an accent at a
+  phrase end, into a chorus), `low` (a growl), `high` (a shriek), `short` (a bark), `long` (a held scream).
+- `SCREAMS` holds the sounds: `cute` (the little animal screams), `fry` (a metalcore fry), `guttural` (a low growl),
+  `highs` (a shrill high scream) and `layered` (fry and guttural doubled). Changing the pick line changes every
+  scream in every song, and nothing else (the screams touch no other song).
+- A new sound: add an entry to `SCREAMS` that plays all six kinds (the harsh ones are `harsh({ throat }, { kinds })`;
+  copy one and tune its numbers), then hear it without touching the pick line:
+
+      python jazz-jam/tools/render.py --out OUT --scream NAME --alone                      # the six kinds in turn
+      python jazz-jam/tools/render.py --out OUT --songs claws-and-halos --scream NAME --from 144 --beats 32 --level 4
+
+  (`--from 144 --beats 32` is the Claws and Halos breakdown; `--scream none` renders it with no screams, to measure
+  a scream's level against the band.) Keep a new scream at about the band's level: the current ones sit within
+  2 dB of the band (A-weighted) in the breakdown.
+- Swapping the pick changes the two scream songs' sound, so bump the cache (section 6); the charts don't move.
+
 ## 5. Listen: render previews
 
     python jazz-jam/tools/render.py --out OUT --songs paper-hearts            # the whole song, groove 0

@@ -25,8 +25,24 @@ function chartText(plan) {
   return ["beat " + plan.beat, "bpb " + plan.bpb, "total " + plan.total].concat(plan.bass.map((n) => "N " + norm(n)), plan.events.map((e) => "E " + norm(e))).join("\n");
 }
 async function post(name, body) { await fetch("/__out?name=" + encodeURIComponent(name), { method: "POST", body }); }
-// o: { song, from (beats, default 0), beats (default: the whole song), level (0 to 4), steps, name }
+// o: { song, from (beats, default 0), beats (default: the whole song), level (0 to 4), steps, name,
+//      scream (a music.js SCREAMS entry to play instead of the pick line, or "none"), alone (true: no song, just the
+//      scream's six kinds in turn, about a second apart, at Claws and Halos' tempo) }
 async function go(o) {
+  JJ_MUSIC.screamTry(o.scream || null);
+  try { return await go1(o); } finally { JJ_MUSIC.screamTry(null); }
+}
+const KINDS = ["yell", "shout", "low", "high", "short", "long"];
+async function go1(o) {
+  if (o.alone) {
+    const beat = 60 / 172, events = KINDS.map((k, i) => ({ t: i * 2.75, k: "ecScream", scream: k, v: 1 }));
+    const plan = { beat, bpb: 4, total: 17 * beat, bass: [], events, bright: true };
+    seed(8); const buf = await JJ_MUSIC.render(plan, { from: 0, beats: 17, level: o.level || 0 });
+    const name = o.name || (o.scream || "pick") + "-alone", secs = Math.min(buf.duration, 17 * beat + 0.6);
+    await post(name + ".wav", wav(buf, secs));
+    let peak = 0; for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i])); }
+    return { name, secs: +secs.toFixed(2), peak: +peak.toFixed(3) };
+  }
   const song = JJ_SONGS.SONGS.find((s) => s.id === o.song);
   if (!song) return { error: "no song " + o.song, songs: JJ_SONGS.SONGS.map((s) => s.id) };
   seed(1); const plan = JJ_SONGS.build(song);

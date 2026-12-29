@@ -420,10 +420,20 @@ window.JJ_MUSIC = (() => {
       [1, 1.498, 2].forEach((h) => { const o = c.createOscillator(); o.type = "sawtooth"; o.frequency.value = f * h * k; o.connect(pre); o.start(t1); o.stop(end + 0.02); });
     });
   }
-  // the little animal screams: a tiny critter doing a metalcore yell. A buzzy sawtooth (its pitch falling or rising)
-  // with a fast flutter (the rasp), plus breathy noise, hard-clipped for grit, then three formant bands sweeping
-  // through the vowels ("r-ah", "y-eah", "rawr"). The formants sit a size up from a grown-up's (a short little throat),
-  // so they come out squeaky-gritty and cute rather than scary.
+  // ---------- the screams: ONE swappable voice ----------
+  // Songs ask for a scream by KIND only, never by sound: add(beat, "ecScream", { scream: "yell", v: 1 }), with an
+  // optional hold: 1.7 to stretch it. The kinds:
+  //   yell (the main mid scream, on a hit), shout (an accent at a phrase end, into a chorus), low (a growl),
+  //   high (a shriek), short (a bark), long (a held scream)
+  // Every scream in every song plays the entry SCREAM points at (the pick line below), so changing that one line
+  // changes them all. To try a new sound: add an entry to SCREAMS with all six kinds and point SCREAM at it
+  // (tools/render.py --scream NAME renders one without touching the pick line). Each entry: play(c, bus, t, kind,
+  // hold, V, pan) and kinds.
+
+  // cute: the little animal screams (the first ones). A buzzy sawtooth (its pitch falling or rising) with a fast
+  // flutter (the rasp), plus breathy noise, hard-clipped for grit, then three formant bands sweeping through the vowels
+  // ("r-ah", "y-eah", "rawr"). The formants sit a size up from a grown-up's (a short little throat), so they come out
+  // squeaky-gritty and cute rather than scary.
   const EC_VOWELS = { a: [730, 1090, 2440], e: [530, 1840, 2480], i: [270, 2290, 3010], o: [570, 840, 2410], u: [300, 870, 2240], r: [490, 1350, 1690] };
   const EC_CRIES = {   // vowels in turn, pitch from and to (Hz), length (s), flutter (Hz), breath, grit
     rah: { path: ["r", "a", "a"], f: [540, 420], secs: 0.4, fl: 34, breath: 0.5, drive: 14 },
@@ -434,9 +444,9 @@ window.JJ_MUSIC = (() => {
     rawr: { path: ["a", "o", "u"], f: [580, 350], secs: 0.65, fl: 28, breath: 0.5, drive: 14 },
   };
   const EC_SMALL = 1.35;
-  function ecScream(c, bus, t, e, V) {
-    const S = EC_CRIES[e.cry] || EC_CRIES.rah, secs = S.secs * (e.long || 1), end = t + secs;
-    const out = voiceOut(c, bus, e.pan == null ? 0.08 : e.pan, 0.4), v = 1 * V;
+  function cuteScream(c, bus, t, kind, hold, V, pan) {
+    const S = EC_CRIES[SCREAMS.cute.kinds[kind]] || EC_CRIES.rah, secs = S.secs * (hold || 1), end = t + secs;
+    const out = voiceOut(c, bus, pan == null ? 0.08 : pan, 0.4), v = 1 * V;
     const src = c.createGain(), pre = c.createGain(), sh = c.createWaveShaper(), hp = c.createBiquadFilter();
     pre.gain.value = 1.6; sh.curve = clipCurve(S.drive); sh.oversample = "2x"; hp.type = "highpass"; hp.frequency.value = 280;
     src.connect(pre).connect(sh).connect(hp);
@@ -454,6 +464,119 @@ window.JJ_MUSIC = (() => {
     out.gain.setValueAtTime(0.0001, t); out.gain.linearRampToValueAtTime(v, t + 0.014); out.gain.setTargetAtTime(v * 0.75, t + 0.03, secs * 0.5);
     out.gain.setValueAtTime(v * 0.7, end - 0.07); out.gain.linearRampToValueAtTime(0.0001, end);
     o.start(t); fl.start(t); n.start(t, Math.random()); [o, fl, n].forEach((x) => x.stop(end + 0.05));
+  }
+
+  // the harsh voices (fry, guttural, highs, layered): a grown-up screamer's throat, no words.
+  //   the source: a sawtooth "voice" whose pitch shakes at random (jitter) and whose loudness shakes at random
+  //   (shimmer), beaten by a square an octave down (sub: every other cycle louder, the subharmonic of a growl), plus
+  //   rasp noise GATED by the voice's own cycles (the noise bursts once per cycle: what makes a fry scream sound
+  //   torn rather than hissy), plus a little ungated breath.
+  //   then: driven into a clipper, four formant bands sweeping through the vowels (adult sizes, scaled by size),
+  //   a chest resonance and a presence "edge", a steep top cut, a second, gentler clipper (the mic overloading),
+  //   and a little room.
+  //   the pitch rises into the scream (the breath pushed out) and sags at the end.
+  // p: the throat (shared by its kinds); kinds: path (vowels in turn), f [from, peak, end] Hz, secs, rise (s)
+  const HV = { a: [700, 1150, 2500, 3350], e: [560, 1700, 2450, 3300], o: [520, 880, 2400, 3250], u: [400, 800, 2300, 3200], i: [330, 2100, 2850, 3450], r: [480, 1300, 1650, 3200] };
+  const halfCurves = {};
+  function pulseCurve() {   // the gate: only the top of each sawtooth cycle lets the noise through
+    if (halfCurves.p) return halfCurves.p;
+    const n = 1024, cv = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; cv[i] = x > 0 ? x * x * x : 0; }
+    return (halfCurves.p = cv);
+  }
+  function wobble(c, t, end, fc, depth) {   // slow random wobble (noise through a lowpass), about depth deep
+    const n = c.createBufferSource(), lp = c.createBiquadFilter(), g = c.createGain();
+    n.buffer = bank.noise; n.loop = true; lp.type = "lowpass"; lp.frequency.value = fc; lp.Q.value = 0.7;
+    g.gain.value = depth / (0.577 * Math.sqrt(2 * fc / c.sampleRate));
+    n.connect(lp).connect(g); n.start(t, Math.random() * 1.5); n.stop(end + 0.05);
+    return g;
+  }
+  function harshScream(c, bus, t, p, K, hold, V, pan, lag) {
+    t += lag || 0;
+    const secs = K.secs * (hold || 1), end = t + secs, rise = K.rise || 0.06, v = p.vol * V;
+    const out = voiceOut(c, bus, pan == null ? p.pan || 0.04 : pan, p.wet);
+    // the voice and its subharmonic
+    const o = c.createOscillator(), sub = c.createOscillator(), am = c.createGain(), am2 = c.createGain(), vg = c.createGain();
+    o.type = "sawtooth"; sub.type = "square";
+    [[o, 1], [sub, 0.5]].forEach(([x, k]) => { x.frequency.setValueAtTime(K.f[0] * k, t); x.frequency.exponentialRampToValueAtTime(K.f[1] * k, t + rise); x.frequency.exponentialRampToValueAtTime(K.f[2] * k, end); });
+    const jit = wobble(c, t, end, p.jf, K.f[1] * p.jit), jh = c.createGain(); jh.gain.value = 0.5; jit.connect(o.frequency); jit.connect(jh).connect(sub.frequency);
+    am.gain.value = 1 - p.shim * 0.5; wobble(c, t, end, p.sf, p.shim * 0.5).connect(am.gain);
+    am2.gain.value = 1 - p.sub * 0.5; const sg = c.createGain(); sg.gain.value = p.sub * 0.5; sub.connect(sg).connect(am2.gain);
+    vg.gain.value = p.voiced;
+    const mix = c.createGain(), src = c.createGain(); o.connect(vg).connect(mix); mix.connect(am).connect(am2).connect(src);
+    // the rasp: noise let through once per cycle, and a little breath
+    const rn = c.createBufferSource(), rh = c.createBiquadFilter(), gate = c.createGain(), ps = c.createWaveShaper(), rg = c.createGain();
+    rn.buffer = bank.noise; rn.loop = true; rh.type = "highpass"; rh.frequency.value = p.nhp; gate.gain.value = 0; ps.curve = pulseCurve();
+    o.connect(ps).connect(gate.gain); rg.gain.value = p.noise; rn.connect(rh).connect(gate).connect(rg).connect(mix);
+    const bn = c.createBufferSource(), bh = c.createBiquadFilter(), bgn = c.createGain();
+    bn.buffer = bank.noise; bn.loop = true; bh.type = "bandpass"; bh.frequency.value = 2200; bh.Q.value = 0.5; bgn.gain.value = p.air; bn.connect(bh).connect(bgn).connect(src);
+    // the throat
+    const pre = c.createGain(), sh = c.createWaveShaper(), fs = c.createGain(), chest = c.createBiquadFilter(), edge = c.createBiquadFilter(), sh2 = c.createWaveShaper(), hp = c.createBiquadFilter(), lp = c.createBiquadFilter(), lp2 = c.createBiquadFilter();
+    pre.gain.setValueAtTime(0.5, t); pre.gain.linearRampToValueAtTime(1.4, t + rise); pre.gain.setTargetAtTime(1, t + rise, secs * 0.5);
+    sh.curve = clipCurve(p.drive1); sh.oversample = "2x"; sh2.curve = clipCurve(p.drive2); sh2.oversample = "2x";
+    src.connect(pre).connect(sh);
+    p.fg.forEach((a, k) => {
+      const bp = c.createBiquadFilter(), bg = c.createGain(); bp.type = "bandpass"; bp.Q.value = p.q[k]; bg.gain.value = a;
+      K.path.forEach((vw, j) => { const fq = HV[vw][k] * p.size; if (!j) bp.frequency.setValueAtTime(fq, t); else bp.frequency.linearRampToValueAtTime(fq, t + secs * 0.85 * j / (K.path.length - 1)); });
+      sh.connect(bp).connect(bg).connect(fs);
+    });
+    fs.gain.value = p.fgain;
+    chest.type = "peaking"; chest.frequency.value = p.chest[0]; chest.gain.value = p.chest[1]; chest.Q.value = 1.1;
+    edge.type = "peaking"; edge.frequency.value = p.edge[0]; edge.gain.value = p.edge[1]; edge.Q.value = 1.4;
+    hp.type = "highpass"; hp.frequency.value = p.hp; hp.Q.value = 0.7; [lp, lp2].forEach((x) => { x.type = "lowpass"; x.frequency.value = p.lp; x.Q.value = 0.6; });
+    fs.connect(chest).connect(edge).connect(lp).connect(sh2).connect(hp).connect(lp2).connect(out);
+    // pushed out: a fast swell, a sag, a clean stop
+    out.gain.setValueAtTime(0.0001, t); out.gain.linearRampToValueAtTime(v * 0.6, t + rise * 0.4); out.gain.linearRampToValueAtTime(v, t + rise);
+    out.gain.setTargetAtTime(v * 0.72, t + rise, secs * 0.7); out.gain.setValueAtTime(v * 0.68, end - 0.08); out.gain.linearRampToValueAtTime(0.0001, end);
+    [o, sub].forEach((x) => { x.start(t); x.stop(end + 0.05); });
+    rn.start(t, Math.random() * 1.5); bn.start(t, Math.random() * 1.5); rn.stop(end + 0.05); bn.stop(end + 0.05);
+  }
+  const harsh = (p, kinds) => ({ p, kinds, play: (c, bus, t, kind, hold, V, pan) => harshScream(c, bus, t, p, kinds[kind] || kinds.yell, hold, V, pan) });
+
+  const SCREAMS = {
+    // the first ones: little animal screams (squeaky-gritty, cute); each kind plays one of EC_CRIES
+    cute: { play: cuteScream, kinds: { yell: "rah", shout: "yeah", low: "grr", high: "eek", short: "hah", long: "rawr" } },
+    // fry: a mid-high metalcore fry scream, torn and airy ("ehh-AHH")
+    fry: harsh({ size: 1, q: [6, 7, 8, 9], fg: [1, 0.8, 0.55, 0.35], fgain: 1.6, sub: 0.35, jit: 0.06, jf: 60, shim: 0.5, sf: 70, voiced: 0.5, noise: 1.1, nhp: 500, air: 0.06,
+      drive1: 7, drive2: 2, chest: [230, 3], edge: [2900, 5], hp: 300, lp: 4800, vol: 0.75, wet: 0.3, pan: 0.04 }, {
+      yell: { path: ["e", "a", "a"], f: [190, 265, 215], secs: 0.5, rise: 0.06 },
+      shout: { path: ["i", "e", "a"], f: [215, 300, 245], secs: 0.55, rise: 0.07 },
+      low: { path: ["o", "o", "u"], f: [150, 195, 150], secs: 0.6, rise: 0.07 },
+      high: { path: ["e", "i", "e"], f: [260, 360, 320], secs: 0.4, rise: 0.05 },
+      short: { path: ["a", "a", "o"], f: [215, 255, 200], secs: 0.22, rise: 0.025 },
+      long: { path: ["e", "a", "o", "u"], f: [200, 275, 185], secs: 0.75, rise: 0.08 } }),
+    // guttural: a low growl from the chest, the subharmonic rattling under it ("ohhh-UGHH")
+    guttural: harsh({ size: 0.8, q: [5, 6, 7, 8], fg: [1, 0.7, 0.4, 0.2], fgain: 1.8, sub: 0.85, jit: 0.1, jf: 35, shim: 0.75, sf: 32, voiced: 0.6, noise: 1.2, nhp: 250, air: 0.04,
+      drive1: 10, drive2: 2.5, chest: [160, 7], edge: [1600, 3], hp: 60, lp: 3600, vol: 1.25, wet: 0.28, pan: 0 }, {
+      yell: { path: ["o", "o", "u"], f: [80, 100, 84], secs: 0.5, rise: 0.06 },
+      shout: { path: ["u", "o", "a"], f: [86, 112, 90], secs: 0.55, rise: 0.07 },
+      low: { path: ["u", "u", "u"], f: [64, 80, 60], secs: 0.65, rise: 0.08 },
+      high: { path: ["o", "a", "o"], f: [100, 130, 108], secs: 0.4, rise: 0.05 },
+      short: { path: ["o", "u"], f: [90, 102, 84], secs: 0.22, rise: 0.025 },
+      long: { path: ["u", "o", "o", "u"], f: [76, 96, 68], secs: 0.8, rise: 0.09 } }),
+    // highs: a shrill emo / post-hardcore high scream, thin and piercing ("eeee-YAHH")
+    highs: harsh({ size: 1.12, q: [7, 9, 11, 11], fg: [0.7, 1, 0.8, 0.5], fgain: 1.5, sub: 0.15, jit: 0.05, jf: 80, shim: 0.4, sf: 90, voiced: 0.45, noise: 1.0, nhp: 700, air: 0.08,
+      drive1: 6, drive2: 1.8, chest: [300, 0], edge: [3300, 6], hp: 350, lp: 6000, vol: 0.53, wet: 0.32, pan: 0.06 }, {
+      yell: { path: ["e", "i", "e"], f: [450, 600, 520], secs: 0.5, rise: 0.06 },
+      shout: { path: ["i", "e", "a"], f: [480, 650, 560], secs: 0.55, rise: 0.07 },
+      low: { path: ["e", "a", "a"], f: [360, 450, 380], secs: 0.55, rise: 0.06 },
+      high: { path: ["i", "i", "e"], f: [560, 780, 700], secs: 0.45, rise: 0.05 },
+      short: { path: ["e", "e"], f: [480, 560, 500], secs: 0.22, rise: 0.025 },
+      long: { path: ["e", "i", "i", "e"], f: [460, 640, 540], secs: 0.85, rise: 0.08 } }),
+  };
+  // layered: the classic metalcore double, a fry and a guttural on the same scream (the guttural a hair late, the two
+  // a little apart), each a little softer so the pair sits where one would
+  SCREAMS.layered = { kinds: SCREAMS.fry.kinds, play: (c, bus, t, kind, hold, V) => {
+    SCREAMS.fry.play(c, bus, t, kind, hold, V * 0.78, -0.1);
+    const G = SCREAMS.guttural; harshScream(c, bus, t, G.p, G.kinds[kind] || G.kinds.yell, hold, V * 0.72, 0.12, 0.012);
+  } };
+
+  const SCREAM = SCREAMS.cute;   // THE PICK LINE: the scream every song plays (cute, fry, guttural, highs, layered)
+  let screamTry = null;          // (tools only: render.py --scream NAME; "none" for no screams)
+  function ecScream(c, bus, t, e, V) {
+    if (screamTry === "none") return;
+    const S = (screamTry && SCREAMS[screamTry]) || SCREAM;
+    S.play(c, bus, t, e.scream || "yell", e.hold, V, e.pan);
   }
   // a brighter, cracking snare and a tight, clicky kick (fast double-kick stays clear)
   function ecSnare(c, bus, t, e, V) {
@@ -696,6 +819,8 @@ window.JJ_MUSIC = (() => {
     // a guest page's audio (see the top): its context and the node to play into; a new context starts afresh
     host(c, out) { if (guest && guest.ctx === c && guest.out === out) return; stop(); guest = { ctx: c || null, out: out || null }; ctx = null; bank = null; },
     get level() { return level; },
+    // (tools only) play this SCREAMS entry instead of the pick line, "none" for silence, null to go back
+    screamTry(name) { screamTry = name || null; }, get screams() { return Object.keys(SCREAMS); },
     get ctx() { return ctx; },   // (for the stall test)
   };
 })();
