@@ -145,7 +145,12 @@
       const s = layers.sil.querySelector(`.sil[data-r="${i}"]`);
       const [x, y] = posXY(i, ART.angleOf(p.goal[i], p.n[i]));
       if (s) s.innerHTML = ART.silhouette(p.planets[i], x, y, geo.pr, h);
-      if (h && sounds) { pop(i); Sfx.home(i); }
+      if (h && sounds) {
+        pop(i); Sfx.home(i);
+        // a gold ring spreads out from the silhouette as the planet settles
+        const b = el("circle", { class: "home-burst", cx: x.toFixed(1), cy: y.toFixed(1), r: (geo.pr + 3).toFixed(1) }, layers.hi.parentNode);
+        setTimeout(() => b.remove(), 700);
+      }
     });
     homeWas = now;
   }
@@ -281,11 +286,16 @@
     const p = game.puzzle, ls = p.levers.map((L, i) => (L.some((t) => t.r === r) ? i : -1)).filter((i) => i >= 0);
     Sfx.peek();
     point(ls);
-    layers.hi.innerHTML = `<circle class="ring-hi" cx="${C}" cy="${C}" r="${geo.radii[r].toFixed(1)}"/>`;
-    setTimeout(() => { if (layers.hi) layers.hi.innerHTML = ""; }, 2800);
+    // the ring's track glows, and gold pips mark the notches between the planet and its silhouette (counted onwards)
+    const n = p.n[r], away = (((p.goal[r] - game.pos[r]) % n) + n) % n;
+    let pips = "";
+    for (let k = 1; k < away; k++) { const [x, y] = posXY(r, ART.angleOf((game.pos[r] + k) % n, n)); pips += `<circle class="pip" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" style="animation-delay:${(k * 0.06).toFixed(2)}s"/>`; }
+    layers.hi.innerHTML = `<circle class="ring-hi" cx="${C}" cy="${C}" r="${geo.radii[r].toFixed(1)}"/>` + pips;
+    clearTimeout(peek.t); peek.t = setTimeout(() => { if (layers.hi) layers.hi.innerHTML = ""; }, 3600);
     const names = ls.map((i) => ROMAN[i]);
     const list = names.length === 1 ? `Lever ${names[0]} turns` : `Levers ${names.slice(0, -1).join(", ")} and ${names[names.length - 1]} turn`;
-    tip(`${list} the ${PL[p.planets[r]].name}.`, 4000);
+    const far = away === 0 ? "It's home." : `It's ${away} notch${away === 1 ? "" : "es"} from home, going onwards.`;
+    tip(`${list} the ${PL[p.planets[r]].name}. ${far}`, 4500);
   }
 
   /* ---------- status ---------- */

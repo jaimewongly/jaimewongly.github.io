@@ -64,10 +64,14 @@ button { cursor: pointer; }
 #board .hit { cursor: pointer; }
 #board .ring-hi { fill: none; stroke: #fff4e0; stroke-width: 4.5; stroke-dasharray: 7 6; animation: ring-hi 0.9s ease-in-out 3; }
 @keyframes ring-hi { 50% { opacity: 0.35; } }
+#board .pip { fill: #f8dc8a; stroke: #7a4e32; stroke-width: 1.6; animation: pip-in 0.25s ease-out both; transform-box: fill-box; transform-origin: center; }
+@keyframes pip-in { from { transform: scale(0); } }
 #board .tap-ring { fill: none; stroke: #fff4e0; stroke-width: 3; animation: tap-ring 0.5s ease-out forwards; }
 @keyframes tap-ring { from { opacity: 0.9; } to { opacity: 0; } }
 #board .planet.home-pop, #board .planet.lock { animation: home-pop 0.42s ease-out; transform-box: fill-box; transform-origin: center; }
-@keyframes home-pop { 0% { transform: scale(1); } 45% { transform: scale(1.22); } 100% { transform: scale(1); } }
+#board .home-burst { fill: none; stroke: #f8dc8a; stroke-width: 4; animation: home-burst 0.65s ease-out forwards; transform-box: fill-box; transform-origin: center; }
+@keyframes home-burst { from { transform: scale(0.8); opacity: 1; } to { transform: scale(1.9); opacity: 0; } }
+@keyframes home-pop { 0% { transform: scale(1); } 45% { transform: scale(1.32); } 100% { transform: scale(1); } }
 #board .pin { animation: pin-in 0.4s ease-out both; transform-box: fill-box; transform-origin: center; }
 @keyframes pin-in { from { transform: scale(0.2); opacity: 0; } }
 #board .sky-star { transform-box: fill-box; transform-origin: center; }

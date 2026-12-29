@@ -184,7 +184,7 @@
     g.radii.forEach((rr, i) => {
       s += `<g class="track" data-r="${i}"><circle cx="${C}" cy="${C}" r="${R2(rr)}" fill="none" stroke="${O}" stroke-width="9"/>` +
         `<circle class="track-band" cx="${C}" cy="${C}" r="${R2(rr)}" fill="none" stroke="${COL.track}" stroke-width="5.6"/>`;
-      for (let k = 0; k < p.n[i]; k++) { const [x, y] = at(rr, angleOf(k, p.n[i])); s += `<circle cx="${R2(x)}" cy="${R2(y)}" r="2" fill="${O}"/>`; }
+      for (let k = 0; k < p.n[i]; k++) { const [x, y] = at(rr, angleOf(k, p.n[i])); s += `<circle cx="${R2(x)}" cy="${R2(y)}" r="2.7" fill="${O}"/>`; }
       s += `</g>`;
     });
     // the hub: a painted gold eight-point star on a cream medallion
