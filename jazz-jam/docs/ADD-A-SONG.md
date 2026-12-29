@@ -23,7 +23,10 @@ without touching each other's files.
 | Funk & Disco | `funk` | `js/songs/funk-disco.js` |
 | Lo-Fi | `lofi` | `js/songs/lofi.js` |
 | Chiptune | `chiptune` | `js/songs/chiptune.js` (its own writer, `compose: "chip"`; sounds: the `ch...` kinds in music.js `CH_VOICES`) |
+| Adventure (film and game scores) | `adventure` | `js/songs/adventure.js` (its own writer, `compose: "av"`; sounds: the `av...` kinds in music.js `AV_VOICES`) |
 
+- The Jazz Club's last three songs are written out by that file's own writer (`compose: "jz"`, sounds: the `jz...`
+  kinds in music.js `JZ_VOICES`); a written-out song can be a waltz too (`bpb: 3`, as Windmill Waltz).
 - Add your song to the end of the genre's list in its file: `JJ_SONGS.add("emo", [ {...}, {...} ]);`.
 - Order matters: the first song in a file is open from the start, and each song played opens the next one.
   Put the gentlest song first.
