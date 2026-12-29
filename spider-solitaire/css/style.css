@@ -17,7 +17,7 @@ html, body, button, a, input, select, textarea, label { touch-action: manipulati
   --soft: #d6c9ec;
   --soft2: #c9b9e6;
   --mat-shadow: #b9d8c2;
-  --slot: #8fc2a0;
+  --slot: #8fc2a0; --felt-deep: #b9d9c3;
   --bg1: #e6ddf6; --bg2: #f1ecfa; --bg3: #f6f1f9;
   --font: Fredoka, "Trebuchet MS", system-ui, sans-serif;
   --cw: 60px;
@@ -26,7 +26,7 @@ html, body, button, a, input, select, textarea, label { touch-action: manipulati
 html, body { margin: 0; height: 100%; }
 body {
   font-family: var(--font); color: var(--text); overflow: hidden;
-  background: url("../img/suits.svg?v=1") 0 0 / 123px auto repeat, linear-gradient(var(--bg1), var(--bg2) 60%, var(--bg3));
+  background: url("../img/suits.svg?v=1") 0 0 / 123px auto repeat;
   background-color: var(--page);
   -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
 }
@@ -80,27 +80,61 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
 
 /* the table: a soft green quilted mat with a stitched edge */
 /* art pass (2026-12-24): a wooden rim round the felt and a big stitched star pressed into the middle */
+/* glow-up 1 (2026-12-29): a woven suit print in the felt and a stitched crest in the middle, flat felt tones (no see-through watermark) */
 .mat { position: relative; flex: 1 1 auto; min-height: 0; width: 100%; max-width: 1400px;
-  background: var(--mat) center 60% / min(56%, 320px) auto no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='%235a3a26' fill-opacity='.07'%3E%3Cpath fill-rule='evenodd' d='M201.0,100.0 200.3,103.3 198.3,106.4 195.5,109.4 192.7,112.2 190.4,114.9 189.3,117.8 189.3,120.8 190.3,124.2 191.9,127.9 193.3,131.7 193.9,135.3 193.3,138.7 191.4,141.4 188.3,143.6 184.7,145.3 181.0,146.8 177.8,148.4 175.7,150.6 174.5,153.4 174.2,156.9 174.2,160.9 174.1,164.9 173.2,168.6 171.4,171.4 168.6,173.2 164.9,174.1 160.9,174.2 156.9,174.2 153.4,174.5 150.6,175.7 148.4,177.8 146.8,181.0 145.3,184.7 143.6,188.3 141.4,191.4 138.7,193.3 135.3,193.9 131.7,193.3 127.9,191.9 124.2,190.3 120.8,189.3 117.8,189.3 114.9,190.4 112.2,192.7 109.4,195.5 106.4,198.3 103.3,200.3 100.0,201.0 96.7,200.3 93.6,198.3 90.6,195.5 87.8,192.7 85.1,190.4 82.2,189.3 79.2,189.3 75.8,190.3 72.1,191.9 68.3,193.3 64.7,193.9 61.3,193.3 58.6,191.4 56.4,188.3 54.7,184.7 53.3,181.0 51.6,177.8 49.4,175.7 46.6,174.5 43.1,174.2 39.1,174.2 35.1,174.1 31.4,173.2 28.6,171.4 26.8,168.6 25.9,164.9 25.8,160.9 25.8,156.9 25.5,153.4 24.3,150.6 22.2,148.4 19.0,146.8 15.3,145.3 11.7,143.6 8.6,141.4 6.7,138.7 6.1,135.3 6.7,131.7 8.1,127.9 9.7,124.2 10.7,120.8 10.7,117.8 9.6,114.9 7.3,112.2 4.5,109.4 1.7,106.4 -0.3,103.3 -1.0,100.0 -0.3,96.7 1.7,93.6 4.5,90.6 7.3,87.8 9.6,85.1 10.7,82.2 10.7,79.2 9.7,75.8 8.1,72.1 6.7,68.3 6.1,64.7 6.7,61.3 8.6,58.6 11.7,56.4 15.3,54.7 19.0,53.3 22.2,51.6 24.3,49.4 25.5,46.6 25.8,43.1 25.8,39.1 25.9,35.1 26.8,31.4 28.6,28.6 31.4,26.8 35.1,25.9 39.1,25.8 43.1,25.8 46.6,25.5 49.4,24.3 51.6,22.2 53.2,19.0 54.7,15.3 56.4,11.7 58.6,8.6 61.3,6.7 64.7,6.1 68.3,6.7 72.1,8.1 75.8,9.7 79.2,10.7 82.2,10.7 85.1,9.6 87.8,7.3 90.6,4.5 93.6,1.7 96.7,-0.3 100.0,-1.0 103.3,-0.3 106.4,1.7 109.4,4.5 112.2,7.3 114.9,9.6 117.8,10.7 120.8,10.7 124.2,9.7 127.9,8.1 131.7,6.7 135.3,6.1 138.7,6.7 141.4,8.6 143.6,11.7 145.3,15.3 146.8,19.0 148.4,22.2 150.6,24.3 153.4,25.5 156.9,25.8 160.9,25.8 164.9,25.9 168.6,26.8 171.4,28.6 173.2,31.4 174.1,35.1 174.2,39.1 174.2,43.1 174.5,46.6 175.7,49.4 177.8,51.6 181.0,53.2 184.7,54.7 188.3,56.4 191.4,58.6 193.3,61.3 193.9,64.7 193.3,68.3 191.9,72.1 190.3,75.8 189.3,79.2 189.3,82.2 190.4,85.1 192.7,87.8 195.5,90.6 198.3,93.6 200.3,96.7Z M100,26 a74,74 0 1 0 .01,0Z'/%3E%3Cpath d='M100.00,48.00L114.11,78.58L147.55,82.55L122.83,105.42L129.39,138.45L100.00,122.00L70.61,138.45L77.17,105.42L52.45,82.55L85.89,78.58Z'/%3E%3C/g%3E%3C/svg%3E");
+  background: url("../img/felt.svg?v=1") 0 0 / 64px 64px repeat, var(--mat);
   border: 3px solid var(--outline); border-radius: 22px; box-shadow: inset 0 0 0 3px #b98a5e, inset 0 0 0 4.5px var(--outline), 0 4px 0 var(--mat-shadow); }   /* the rim sits inside the outline so it never crowds the score line or the buttons */
-.mat::before { content: ""; position: absolute; inset: 5px; border: 2px dashed var(--mat-line); border-radius: 17px; pointer-events: none; }
+/* glow-up 1: a wooden card-table rail round the felt, drawn outward into the page margin (flat: a light lip, the oak, the outline,
+   a walnut apron under it), so the cards keep their width (it takes 16px of height); brass studs at the corners. Sideways phones keep the slim inset rim, with the same studs. */
+@media (min-height: 561px) {
+  .mat { margin: 4px 0 12px; box-shadow: inset 0 0 0 3px #b98a5e, inset 0 0 0 4.5px var(--outline),
+    0 0 0 1.5px #dcae7c, 0 0 0 5.5px #c48e58, 0 0 0 7.5px var(--outline), 0 9px 0 7.5px #8a5a3a, 0 11px 0 7.5px var(--outline); }   /* the walnut apron under the rail: the table stands on it */
+}
+@media (min-width: 700px) and (min-height: 700px) {   /* an iPad: a deeper apron to match the bigger table */
+  .mat { margin-bottom: 16px; box-shadow: inset 0 0 0 3px #b98a5e, inset 0 0 0 4.5px var(--outline),
+    0 0 0 1.5px #dcae7c, 0 0 0 5.5px #c48e58, 0 0 0 7.5px var(--outline), 0 13px 0 7.5px #8a5a3a, 0 15px 0 7.5px var(--outline); }
+}
+.mat::before { content: ""; position: absolute; inset: 5px; border: 2.5px dashed #ebf3e2; border-radius: 17px; pointer-events: none; }   /* a cream stitched seam, like the crest's */
 /* Lacey naps on her cushion under the deal, behind the cards, never in the way of a tap (2026-12-25) */
 .scene { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: 19px; --sb: 14px; }
 .home-row .scene { --sb: calc(var(--pw-js, 40px) * 1.4 + 18px); }
 .ss-it { position: absolute; }
 .ss-it svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.ss-lacey { left: 50%; bottom: calc(var(--sb) + 2px); width: clamp(76px, 22%, 160px); aspect-ratio: 220 / 200; translate: -50% 0; transition: opacity .35s ease; }
-/* a sideways phone: she naps in the free corner left of the spots (no room on a small phone) */
-.home-side .ss-lacey { left: 1.5%; translate: none; bottom: 10px; width: min(12.5vw, 120px); }
-@media (max-width: 760px) { .home-side .ss-lacey { display: none; } }
+/* glow-up 1 (2026-12-29): Lacey's nook. She naps between her teacup and her book (house props.js) on an oval felt mat,
+   just above the finished-run spots. On a wide table (iPad) the JS moves the nook into the free felt between the
+   last spot and the stock (--nx, --nb, --nw), where the columns never reach it. */
+.ss-nook { left: var(--nx, 50%); bottom: var(--nb, calc(var(--sb) - 4px)); width: var(--nw, clamp(210px, 62%, 440px)); translate: -50% 0;
+  display: flex; align-items: flex-end; justify-content: center; }   /* spacing lives on the children: their % margins follow the nook's width */
+.ss-nook::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; z-index: -1;
+  background: url("../img/nookmat.svg?v=1") center / 100% 100% no-repeat; }
+.ss-nook > div { position: relative; }
+.ss-nook .ss-lacey { flex: 0 0 36%; aspect-ratio: 220 / 200; margin: 0 2% 4%; transition: opacity .35s ease; }
+.ss-nook .ss-cup, .ss-nook .ss-book { flex: 0 0 24%; aspect-ratio: 1; margin: 0 2% 6%; }
+/* the wide-table nook is short (no taller than the spots): Lacey keeps her phone size, the cup and book give way a little */
+.nook-wide .ss-nook .ss-lacey { flex-basis: 40%; } .nook-wide .ss-nook .ss-cup, .nook-wide .ss-nook .ss-book { flex-basis: 22%; }
+.ss-nook svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.mat::after { content: ""; position: absolute; inset: -3px; pointer-events: none; z-index: 4;
+    background: url("../img/stud.svg?v=1") left top / 13px no-repeat, url("../img/stud.svg?v=1") right top / 13px no-repeat,
+      url("../img/stud.svg?v=1") left bottom / 13px no-repeat, url("../img/stud.svg?v=1") right bottom / 13px no-repeat; }   /* brass studs on every layout */
+@media (max-height: 560px) { .mat::after { inset: 0; } }   /* the slim rim: the studs sit on its corner curve */
+/* the stitched crest in the middle of the felt */
+.ss-crest { left: 50%; top: 50%; width: min(56%, 310px); aspect-ratio: 1; translate: -50% -50%; background: url("../img/crest.svg?v=1") center / contain no-repeat; }
+/* the crest and the nook step away once a column reaches down over them (game.js tuckScene) */
+#scene .ss-it { transition: opacity .35s ease; }
+#scene .ss-it.tucked { opacity: 0; }
+/* a sideways phone: she naps alone in the free corner left of the spots (no room on a small phone) */
+.home-side .ss-crest, .home-side .ss-cup, .home-side .ss-book, .home-side .ss-nook::before { display: none; }
+.home-side .ss-nook { left: 1.5%; translate: none; bottom: 10px; width: min(12.5vw, 120px); }
+.home-side .ss-nook .ss-lacey { flex-basis: 100%; margin: 0; }
+@media (max-width: 760px) { .home-side .ss-nook { display: none; } }
 .ss-z { animation: ss-z 4s ease-in-out infinite; transform-box: fill-box; }
 @keyframes ss-z { 0%, 100% { opacity: .3; translate: 0 6px; } 50% { opacity: 1; translate: 0 -4px; } }
 @media (prefers-reduced-motion: reduce) { .ss-z { animation: none; } }
 /* at the win she wakes up: the napping Lacey slips away while the dancing one drops in */
 body:has(.lacey-dance) .ss-lacey { opacity: 0; }
 .board { position: absolute; inset: 0; z-index: 1; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.slot { position: absolute; border: 2px dashed var(--slot); border-radius: calc(var(--cw) * .09); background: rgba(255, 255, 255, .25); }
-.slot.ok { border-color: var(--lav); background: rgba(255, 255, 255, .6); }
+.slot { position: absolute; border: 2px solid var(--slot); border-radius: calc(var(--cw) * .09); background: var(--felt-deep); }
+.slot.ok { border-color: var(--lav); background: #e4efdb; }
 .card { position: absolute; left: 0; top: 0; width: var(--cw); height: calc(var(--cw) * 1.4); will-change: transform;
   transition: transform .26s cubic-bezier(.25, .8, .3, 1); cursor: pointer; -webkit-touch-callout: none; }
 .card svg { width: 100%; height: 100%; display: block; overflow: visible; }
@@ -245,18 +279,18 @@ body:has(.lacey-dance) .ss-lacey { opacity: 0; }
 
 /* ---------- palettes (round 2 options; html.pal-*) ---------- */
 html.pal-felt { --page: #e9f1e4; --bg1: #dfeedd; --bg2: #edf4e8; --bg3: #f5f7ef; --title: #3f8a5c; --shadow: #cfe2cb; --soft: #cfe3cf; --soft2: #b7d6bb; --lav: #3f8a5c;
-  --mat: #c2dbae; --mat-line: #a3c490; --mat-shadow: #a2bf8d; --slot: #84a972; }   /* warm meadow, Jaime's round 7 pick */
+  --mat: #c2dbae; --mat-line: #a3c490; --mat-shadow: #a2bf8d; --slot: #9cbd86; --felt-deep: #b7d2a1; }   /* warm meadow, Jaime's round 7 pick */
 html.pal-cream { --page: #f7efe2; --bg1: #f6eadb; --bg2: #faf3e8; --bg3: #fcf8f1; --title: #c4643f; --shadow: #ecd9c2; --soft: #ecdcc6; --soft2: #dfc6a6; --lav: #c4643f;
   --mat: #f0cfa6; --mat-line: #dcae7a; --mat-shadow: #d9b48b; --slot: #c8955e; }
 html.pal-sky { --page: #e4eef8; --bg1: #dbe8f6; --bg2: #ebf2fa; --bg3: #f4f8fc; --title: #4a76b8; --shadow: #cfdcec; --soft: #d2e0f0; --soft2: #b5cbe6; --lav: #4a76b8;
   --mat: #bcd9ef; --mat-line: #97c0e0; --mat-shadow: #9cbfdc; --slot: #7aa9d2; }
-html.pal-felt body, html.pal-cream body, html.pal-sky body { background-image: url("../img/suits.svg?v=1"), linear-gradient(var(--bg1), var(--bg2) 60%, var(--bg3)); }
+html.pal-felt body, html.pal-cream body, html.pal-sky body { background-image: url("../img/suits.svg?v=1"); background-color: var(--bg2); }
 
 /* ---------- the classic home row (round 2 option): finished runs bottom-left, stock bottom-right, inside the table ---------- */
 .home-row .mat .pile { position: absolute; z-index: 3; }
-.home-row .pile .empty.spot { border: 2px dashed var(--slot); background: rgba(255, 255, 255, .35); }
-.home-row .pile .empty.spot::after { content: ""; position: absolute; inset: 22% 18%; opacity: .55;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 17 L3 7.5 L8.2 11.5 L12 5 L15.8 11.5 L21 7.5 L20 17 Z M4.5 20 H19.5' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.home-row .pile .empty.spot { border: 2px solid var(--slot); background: var(--felt-deep); }
+.home-row .pile .empty.spot::after { content: ""; position: absolute; inset: 22% 18%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 17 L3 7.5 L8.2 11.5 L12 5 L15.8 11.5 L21 7.5 L20 17 Z M4.5 20 H19.5' fill='%23e2eed8' stroke='%23e2eed8' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
 .home-row .foot { justify-content: center; }
 /* home row: JS sets --pw so the spots match the size a finished run flies in at */
 .home-row .mat .pile { --pw: var(--pw-js, 40px); }
