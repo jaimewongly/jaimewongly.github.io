@@ -99,11 +99,11 @@ window.MYROOM = (() => {
     { const o = PK.opt.bedsnack; const sl = room.slots.find((q) => q.id === "bedsnack"); let s = ""; try { if (o && o.id === "none") {   // no bed snack: a stack of books there instead (the room's own corner books), not a snack they didn't pick
         const cs = room.slots.find((q) => q.id === "corner"), bk = cs && cs.options.find((q) => q.id === "books"); s = bk ? cs.tile(bk, PK.api) : sl.tile(sl.options[0], PK.api);
       } else s = sl.tile(o, PK.api); } catch (e) { s = ""; } want("bowl", box(s, VB), big(640), big(640)); }
-    want("sock", box(tile("sock"), VB), big(480), big(480));
+    // (the sock is drawn here, in its pick's colours: the room's sock has a face, and objects by the road never do)
     // the hamster: Hamster Tubes' own drawing of their pick, on its own (the tile's nested svg has no size of its own here)
     { const HA = win.ART, o = PK.opt.hamster; let s = ""; try { s = HA && HA.hamster ? HA.hamster(62, false, o ? o.k : undefined) : ""; } catch (e) { s = ""; }
       if (s) want("hamster", s.replace(/<svg class="ham" viewBox="-1 -2 62 46"[^>]*>/, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 78 58">'), 520, 387); else want("hamster", box(tile("hamster"), VB), big(480), big(480)); }
-    { const HA = win.ART; if (HA && HA.house) { let s = ""; try { s = HA.house("#dcbca0", true, 400).replace(/<g class="hm">[\s\S]*?<\/g>/, ""); } catch (e) { s = ""; } if (s) want("house", s, 800, 800); } }
+    // (the hamster's house is drawn here, in Hamster Tubes' arched shape, in boards: see houseArt)
     // the cottage bedroom has no armchair: a little oak stool by the wall instead, with the house props' dried flowers
     // in their jug on it (house/js/props.js)
     { const HP = win.HOUSE_PROPS; let s = ""; try { s = HP && HP.svgDoc ? HP.svgDoc("dried-flowers", { size: 360, variant: 0 }) : ""; } catch (e) { s = ""; } if (s) want("dried", s, 360, 360); }
@@ -446,6 +446,16 @@ window.MYROOM = (() => {
         rr(c, sx + 64, sy - 22, 18, 22, 4); fs(c, "rgba(220,236,240,.9)", 1.2); for (let k = 0; k < 5; k++) { circ(c, sx + 68 + (k % 3) * 5, sy - 6 - Math.floor(k / 3) * 6, 2.4); c.fillStyle = ["#e6cc96", "#c98478", "#8fb8d8"][k % 3]; c.fill(); }
         rr(c, sx + 92, sy - 16, 18, 16, 3); fs(c, "#b06a4c", 1.2); for (let k = 0; k < 5; k++) { ell(c, sx + 101 + (k - 2) * 5, sy - 22 - Math.abs(k - 2) * -2, 4, 9, (k - 2) * 0.4); c.fillStyle = k % 2 ? "#6e9a52" : "#97b872"; c.fill(); } }
       // the wall clock (its hands drawn live: it tells the real time)
+      // (prop audit) its wooden case: hung on a rose ribbon with a bow, a two-tone walnut surround, a little
+      // pendulum box under it with a glass window and a brass bob (the dial and its hands are the kit's, drawn live)
+      { const cx = w * 0.9, cy = base - H * 0.58, r = Math.max(14, H * 0.045), L = Math.max(1.4, r * 0.06);
+        c.strokeStyle = O; c.lineWidth = Math.max(3, r * 0.14); c.beginPath(); c.moveTo(cx - r * 0.5, cy - r * 1.2); c.lineTo(cx, cy - r * 2); c.lineTo(cx + r * 0.5, cy - r * 1.2); c.stroke(); c.strokeStyle = "#c98478"; c.lineWidth = Math.max(1.6, r * 0.08); c.stroke();
+        for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(cx, cy - r * 2); c.quadraticCurveTo(cx + sd * r * 0.5, cy - r * 2.5, cx + sd * r * 0.5, cy - r * 2.05); c.quadraticCurveTo(cx + sd * r * 0.3, cy - r * 1.9, cx, cy - r * 2); c.closePath(); fs(c, "#c98478", L); }
+        circ(c, cx, cy - r * 2, r * 0.12); fs(c, "#a86a5c", L);
+        rr(c, cx - r * 0.55, cy + r * 0.9, r * 1.1, r * 1.6, r * 0.2); fs(c, WALNUT[0], L); rr(c, cx - r * 0.36, cy + r * 1.3, r * 0.72, r * 1.0, r * 0.12); fs(c, "#e4ecec", L * 0.8);
+        c.strokeStyle = BRASSD; c.lineWidth = Math.max(1.2, r * 0.06); c.beginPath(); c.moveTo(cx, cy + r * 1.3); c.lineTo(cx, cy + r * 1.95); c.stroke(); circ(c, cx, cy + r * 2.0, r * 0.16); fs(c, BRASS, L * 0.7);
+        circ(c, cx, cy, r * 1.3); fs(c, WALNUT[0], L); c.beginPath(); c.arc(cx, cy, r * 1.15, Math.PI * 0.95, Math.PI * 1.75); c.strokeStyle = WALNUT[2]; c.lineWidth = r * 0.22; c.stroke();
+        c.beginPath(); c.arc(cx, cy, r * 1.15, Math.PI * 0.05, Math.PI * 0.7); c.strokeStyle = WALNUT[1]; c.lineWidth = r * 0.22; c.stroke(); }
       clocks.push([w * 0.9, base - H * 0.58, Math.max(14, H * 0.045)]);
     }, 1);
     // nearer: the furniture along the far wall, a dresser with a mirror, a bookcase, a stool with dried flowers, a toy chest
@@ -543,14 +553,37 @@ window.MYROOM = (() => {
       words(g, "*", 196, 104, 30, 50, "#f7ecd4");
     });
   }
+  // a wax crayon lying on the floor: the wax showing at both ends (a lighter top, a darker underside), a paper wrapper
+  // with zigzag bands near its ends and a little star label, its end peeled back in a curl, a worn cone tip
   function crayon(v) {
-    const c = [["#e5747f", "#c95f6c"], ["#d4a843", "#b08a3a"]][v];
+    const c = [["#e5747f", "#c95f6c"], ["#d4a843", "#b08a3a"]][v], CL = A.shade(c[0], 0.3), PW = A.shade(c[0], 0.55), PWD = A.shade(c[0], 0.32);
     return bake(420, 110, (g) => {
-      ell(g, 210, 100, 190, 8); g.fillStyle = "rgba(90,60,40,.16)"; g.fill();
-      g.beginPath(); g.moveTo(30, 40); g.lineTo(330, 40); g.lineTo(330, 96); g.lineTo(30, 96); g.closePath(); fs(g, c[0], 5);
-      g.beginPath(); g.moveTo(330, 40); g.lineTo(405, 64); g.lineTo(405, 72); g.lineTo(330, 96); g.closePath(); fs(g, c[1], 5);
-      rr(g, 80, 40, 200, 56, 2); fs(g, "#f5ecd6", 4); g.fillStyle = c[0]; g.fillRect(96, 50, 20, 36); g.fillRect(244, 50, 20, 36); words(g, "crayon", 180, 68, 100, 26, c[1]);
-      g.fillStyle = "rgba(255,255,255,.4)"; g.fillRect(36, 46, 290, 8);
+      ell(g, 205, 101, 186, 8); g.fillStyle = "rgba(90,60,40,.16)"; g.fill();
+      // the cone tip, worn flat at its point (the worn bevel a lighter facet)
+      const cone = () => { g.beginPath(); g.moveTo(300, 38); g.lineTo(380, 56); g.quadraticCurveTo(392, 60, 392, 68); g.quadraticCurveTo(392, 76, 380, 80); g.lineTo(300, 96); g.closePath(); };
+      cone(); g.fillStyle = c[0]; g.fill();
+      g.save(); cone(); g.clip(); g.fillStyle = c[1]; g.beginPath(); g.moveTo(300, 72); g.lineTo(400, 68); g.lineTo(400, 100); g.lineTo(300, 100); g.fill();
+      g.fillStyle = CL; g.beginPath(); g.moveTo(300, 38); g.lineTo(380, 56); g.lineTo(376, 61); g.lineTo(300, 48); g.fill(); g.restore();
+      ell(g, 386, 68, 6, 11); g.fillStyle = CL; g.fill(); g.strokeStyle = c[1]; g.lineWidth = 2.4; g.stroke();
+      cone(); fs(g, null, 5);
+      // the wax body (the butt end a flat oval)
+      rr(g, 30, 38, 280, 58, 4); g.fillStyle = c[0]; g.fill();
+      g.fillStyle = c[1]; g.fillRect(30, 80, 280, 16); g.fillStyle = CL; g.fillRect(36, 42, 270, 9);
+      rr(g, 30, 38, 280, 58, 4); fs(g, null, 5);
+      ell(g, 34, 67, 9, 27); fs(g, c[1], 4); ell(g, 33, 60, 4, 11); g.fillStyle = CL; g.fill();
+      // the paper wrapper (a touch proud of the wax), two zigzag bands, the star label
+      rr(g, 72, 33, 210, 68, 5); g.fillStyle = PW; g.fill();
+      g.fillStyle = PWD; g.fillRect(72, 84, 210, 17); g.fillStyle = CREAM; g.fillRect(76, 38, 202, 7);
+      for (const x0 of [86, 250]) {
+        g.fillStyle = c[1]; g.fillRect(x0, 33, 20, 68);
+        g.beginPath(); for (let k = 0; k <= 8; k++) g.lineTo(x0 + (k % 2 ? 6 : 14), 33 + k * 8.5); g.strokeStyle = CREAM; g.lineWidth = 3.4; g.stroke();
+      }
+      ell(g, 178, 67, 42, 22); fs(g, CREAM, 3.4);
+      A.star(g, 178, 67, 15, 7); g.fillStyle = c[0]; g.fill(); g.strokeStyle = c[1]; g.lineWidth = 2.4; g.stroke();
+      rr(g, 72, 33, 210, 68, 5); fs(g, null, 4.6);
+      // the wrapper's end by the tip, peeled up and curling back
+      g.beginPath(); g.moveTo(268, 34); g.bezierCurveTo(270, 14, 292, 6, 302, 16); g.bezierCurveTo(310, 24, 298, 34, 290, 26); g.bezierCurveTo(286, 22, 290, 18, 294, 20); g.bezierCurveTo(286, 24, 284, 30, 282, 36); g.closePath(); fs(g, CREAM, 3.6);
+      g.beginPath(); g.moveTo(282, 33); g.bezierCurveTo(284, 26, 286, 22, 292, 21); g.strokeStyle = PWD; g.lineWidth = 3; g.stroke();
     });
   }
   function thimble() {
@@ -647,14 +680,44 @@ window.MYROOM = (() => {
   // a pillow: soft linen, a piped edge, a quilted button in the middle (v1 slightly fatter, turned)
   function pillow(v) {
     const W0 = 900, H0 = 420;
+    // (prop audit) puffed pointed corners with tassels, a print in the quilt's own colours (little flowers, or polka
+    // dots), soft creases in a second tone, a piped seam, a tufted button
+    const q = PK.opt.sheets || {}, accent = q.a || "#c98478", second = q.b || "#7d8f55", base = v ? "#f5ecd6" : "#f3e7d0", fold = "#e3d3b2", foldD = "#d4c09a";
     return bake(W0, H0, (g) => {
-      ell(g, W0 / 2, H0 - 14, W0 * 0.45, 14); g.fillStyle = "rgba(90,60,40,.16)"; g.fill();
-      const p = () => { g.beginPath(); g.moveTo(40, 300); g.bezierCurveTo(10, 140, 60, 50, 140, 60); g.bezierCurveTo(350, 30, 550, 30, 760, 60); g.bezierCurveTo(840, 50, 890, 140, 860, 300); g.bezierCurveTo(880, 380, 820, 410, 720, 400); g.bezierCurveTo(520, 392, 380, 392, 180, 400); g.bezierCurveTo(80, 410, 20, 380, 40, 300); g.closePath(); };
-      p(); fs(g, v ? "#f5ecd6" : "#f3e7d0", 7);
-      g.save(); p(); g.clip(); g.fillStyle = LINEN2; g.beginPath(); g.ellipse(W0 / 2, H0 + 40, W0 * 0.55, 140, 0, 0, Math.PI * 2); g.fill(); weave(g, W0, H0, "rgba(122,78,50,.06)", 16); g.restore();
-      g.strokeStyle = "rgba(122,78,50,.35)"; g.lineWidth = 4; for (const [a, b, c, d] of [[180, 120, 300, 200], [720, 120, 600, 200], [190, 330, 320, 260], [710, 330, 580, 260]]) { g.beginPath(); g.moveTo(a, b); g.quadraticCurveTo((a + c) / 2 + 20, (b + d) / 2, c, d); g.stroke(); }
-      circ(g, W0 / 2, 220, 20); fs(g, PK.opt.sheets && PK.opt.sheets.a ? PK.opt.sheets.a : "#c98478", 5);
+      ell(g, W0 / 2, H0 - 14, W0 * 0.43, 14); g.fillStyle = "rgba(90,60,40,.16)"; g.fill();
+      const C = [[96, 80], [804, 80], [820, 380], [80, 380]];
+      // the corner tassels, behind the pillow (each a knot and a fringed fan pointing out from its corner)
+      const AD = A.shade(accent, -0.2);
+      for (let k = 0; k < 4; k++) {
+        const [x, y] = C[k], dx = k === 0 || k === 3 ? -1 : 1, dy = k < 2 ? -0.7 : 0.2, n = Math.hypot(dx, dy), ux = dx / n, uy = dy / n, px = -uy, py = ux;
+        const kx = x + ux * 20, ky = y + uy * 20, L = k < 2 ? 46 : 36, tx = kx + ux * L, ty = ky + uy * L;
+        g.beginPath(); g.moveTo(kx + px * 8, ky + py * 8); g.lineTo(tx + px * 22, ty + py * 22); g.quadraticCurveTo(tx + ux * 12, ty + uy * 12, tx - px * 22, ty - py * 22); g.lineTo(kx - px * 8, ky - py * 8); g.closePath(); fs(g, accent, 5);
+        g.strokeStyle = AD; g.lineWidth = 3.4; for (const f of [-0.5, 0, 0.5]) { g.beginPath(); g.moveTo(kx + ux * 14 + px * f * 10, ky + uy * 14 + py * f * 10); g.lineTo(tx + px * f * 30, ty + py * f * 30); g.stroke(); }
+        circ(g, kx, ky, 14); fs(g, AD, 5);
+      }
+      const p = () => { const [a, b, c, d] = C; g.beginPath(); g.moveTo(a[0], a[1]); g.bezierCurveTo(300, 30, 600, 30, b[0], b[1]); g.bezierCurveTo(892, 170, 896, 290, c[0], c[1]); g.bezierCurveTo(600, 418, 300, 418, d[0], d[1]); g.bezierCurveTo(4, 290, 8, 170, a[0], a[1]); g.closePath(); };
+      p(); g.fillStyle = base; g.fill();
+      g.save(); p(); g.clip();
+      // the print
+      if (v) { g.fillStyle = A.shade(second, 0.35); for (let y = 70, r = 0; y < H0; y += 58, r++) for (let x = r % 2 ? 50 : 22; x < W0; x += 56) { circ(g, x, y, 11); g.fill(); } }
+      else for (let y = 74, r = 0; y < H0; y += 74, r++) for (let x = r % 2 ? 86 : 40; x < W0; x += 92) {
+        g.fillStyle = A.shade(accent, 0.3); for (let pp = 0; pp < 5; pp++) { const a = pp * 1.2566 + r; ell(g, x + Math.cos(a) * 9, y + Math.sin(a) * 9, 8, 6, a); g.fill(); }
+        circ(g, x, y, 5); g.fillStyle = "#e6b860"; g.fill();
+        g.fillStyle = A.shade(second, 0.25); ell(g, x + 18, y + 14, 9, 4, 0.6); g.fill();
+      }
+      // soft folds: the lower side in shade, and creases pulled in to the button
+      g.fillStyle = fold; g.beginPath(); g.moveTo(0, 330); g.bezierCurveTo(200, 300, 330, 350, 450, 320); g.bezierCurveTo(570, 350, 700, 300, W0, 330); g.lineTo(W0, H0); g.lineTo(0, H0); g.fill();
+      for (const [x0, y0] of [[300, 150], [600, 150], [300, 290], [600, 290], [330, 220], [570, 220]]) {
+        g.fillStyle = foldD; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + 450) / 2, (y0 + 220) / 2 - 10, 450, 220); g.quadraticCurveTo((x0 + 450) / 2, (y0 + 220) / 2 + 12, x0 + (x0 < 450 ? 10 : -10), y0 + (y0 < 220 ? 12 : y0 > 220 ? -12 : 10)); g.closePath(); g.fill();
+      }
+      g.fillStyle = fold; ell(g, W0 / 2, 220, 46, 34); g.fill();
+      // the piped seam: a cord just inside the edge (its inner side a darker line)
+      p(); g.strokeStyle = A.shade(accent, -0.2); g.lineWidth = 40; g.stroke(); p(); g.strokeStyle = accent; g.lineWidth = 30; g.stroke();
+      g.restore();
       p(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      // the tufted button: a rim, a dish, four holes
+      circ(g, W0 / 2, 220, 24); fs(g, accent, 5); circ(g, W0 / 2, 220, 15); g.fillStyle = A.shade(accent, -0.14); g.fill();
+      for (const [x, y] of [[-5, -5], [5, -5], [-5, 5], [5, 5]]) { circ(g, W0 / 2 + x, 220 + y, 3); g.fillStyle = A.shade(accent, -0.45); g.fill(); }
     });
   }
   // a quilt roll: a soft ridge of the quilt rucked up, in its own print (v1 longer and lower)
@@ -673,11 +736,47 @@ window.MYROOM = (() => {
     return bake(200, 140, (g) => {
       ell(g, 100, 132, 70, 7); g.fillStyle = "rgba(90,60,40,.16)"; g.fill();
       if (id === "berries") { const b = (x, y, r) => { g.beginPath(); g.moveTo(x, y + r); g.bezierCurveTo(x - r * 1.2, y + r * 0.2, x - r, y - r * 0.9, x, y - r * 0.6); g.bezierCurveTo(x + r, y - r * 0.9, x + r * 1.2, y + r * 0.2, x, y + r); g.closePath(); fs(g, "#c4574f", 4); ell(g, x, y - r * 0.7, r * 0.6, r * 0.25); fs(g, "#7d9a5a", 3); }; b(70 + v * 20, 90, 34); if (v) b(140, 100, 24); return; }
-      if (id === "cookies") { circ(g, 90, 90, 40); fs(g, "#d4a05e", 5); for (const [x, y] of [[76, 80], [104, 92], [88, 106]]) { circ(g, x, y, 6); g.fillStyle = "#5e3e2a"; g.fill(); } return; }
+      if (id === "cookies") {   // a thick choc chip cookie seen from 3/4 above (as the house props' cookie), crumbs by it
+        const ck = (x, y, rx, ry) => {
+          ell(g, x, y + ry * 0.32, rx, ry); fs(g, "#b57a42", 4.4); ell(g, x, y, rx, ry); fs(g, "#d9a45e", 4.4);
+          g.beginPath(); g.ellipse(x, y, rx * 0.84, ry * 0.76, 0, Math.PI * 1.05, Math.PI * 1.7); g.strokeStyle = "#e9c084"; g.lineWidth = 5; g.stroke();
+          for (const [dx, dy, s] of [[-0.42, -0.2, 1], [0.18, -0.34, 0.85], [0.4, 0.18, 1], [-0.1, 0.32, 0.9], [-0.02, -0.02, 0.7]]) {
+            const cx = x + dx * rx, cy = y + dy * ry, q = rx * 0.13 * s;
+            g.beginPath(); g.moveTo(cx - q, cy + q * 0.5); g.lineTo(cx - q * 0.4, cy - q * 0.8); g.lineTo(cx + q, cy - q * 0.3); g.lineTo(cx + q * 0.6, cy + q * 0.8); g.closePath(); g.fillStyle = "#5e3e2a"; g.fill();
+            circ(g, cx - q * 0.2, cy - q * 0.2, q * 0.32); g.fillStyle = "#86593c"; g.fill();
+          }
+        };
+        if (v === 2) { ck(62, 98, 40, 22); ck(134, 84, 36, 20); } else ck(92, 86, 50, 28);
+        for (const [x, y, r] of [[150, 118, 5], [164, 110, 3.6], [36, 120, 4], [v === 2 ? 104 : 160, v === 2 ? 122 : 124, 3]]) { ell(g, x, y, r * 1.3, r); fs(g, "#d9a45e", 2.4); }
+        return;
+      }
       if (id === "crackers") { for (let k = 0; k <= v; k++) { const x = 70 + k * 50, y = 96 - k * 8; g.beginPath(); g.ellipse(x, y, 34, 18, 0, 0, Math.PI * 2); g.moveTo(x + 30, y); g.lineTo(x + 52, y - 16); g.lineTo(x + 52, y + 16); g.closePath(); fs(g, "#e0a858", 4); circ(g, x - 16, y - 4, 3.4); g.fillStyle = O; g.fill(); } return; }
       if (id === "candy") { for (let k = 0; k <= v; k++) { const x = 80 + k * 46, y = 96 - k * 10, c = ["#e5747f", "#8fb8d8", "#97b872"][(k + v) % 3]; g.beginPath(); g.moveTo(x - 46, y - 16); g.lineTo(x - 24, y); g.lineTo(x - 46, y + 16); g.closePath(); g.moveTo(x + 46, y - 16); g.lineTo(x + 24, y); g.lineTo(x + 46, y + 16); g.closePath(); fs(g, c, 3); ell(g, x, y, 26, 18); fs(g, c, 4); g.fillStyle = "rgba(255,255,255,.5)"; ell(g, x - 8, y - 6, 8, 4); g.fill(); } return; }
-      const k = (x, y, r) => { g.beginPath(); g.moveTo(x - r, y + r * 0.3); g.bezierCurveTo(x - r * 1.4, y - r * 0.4, x - r * 0.6, y - r * 1.2, x - r * 0.1, y - r * 0.8); g.bezierCurveTo(x + r * 0.2, y - r * 1.4, x + r * 1.2, y - r * 1.1, x + r * 0.9, y - r * 0.2); g.bezierCurveTo(x + r * 1.5, y + r * 0.3, x + r * 0.8, y + r * 1.1, x, y + r * 0.8); g.bezierCurveTo(x - r * 0.6, y + r * 1.1, x - r * 1.3, y + r * 0.8, x - r, y + r * 0.3); g.closePath(); fs(g, "#fffaf0", 4); circ(g, x + r * 0.2, y - r * 0.1, r * 0.25); g.fillStyle = "#efd890"; g.fill(); };
-      k(70, 92, 30); if (v > 0) k(130, 100, 24); if (v > 1) k(104, 70, 22);
+      // popcorn: knobbly puffed kernels, each a cluster of lumpy cream lobes round a butter-yellow middle that shows in
+      // the creases between them (a lobe's own shade on its lower right), a little brown hull bit stuck on
+      // (prop audit: they read as fried eggs) a butter-yellow kernel base at the bottom, a brown hull flake on it,
+      // knobbly cream lobes puffed out above (each shaded on its lower right), butter flecks in the creases
+      const LOBES = [[-0.62, 0.02, 0.4, 0.36], [-0.4, -0.44, 0.42, 0.38], [0.06, -0.68, 0.44, 0.38], [0.52, -0.4, 0.4, 0.38], [0.64, 0.08, 0.36, 0.34], [-0.04, -0.14, 0.46, 0.42], [-0.3, 0.24, 0.36, 0.32], [0.3, 0.2, 0.38, 0.32]];
+      const kern = (x, y, r, rot, hull) => {
+        g.save(); g.translate(x, y); g.rotate(rot * 0.35);
+        const base = () => ell(g, 0, r * 0.5, r * 0.5, r * 0.32);
+        base(); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
+        for (const l of LOBES) { ell(g, l[0] * r, l[1] * r, l[2] * r, l[3] * r); g.stroke(); }
+        base(); g.fillStyle = "#f2c860"; g.fill();
+        g.save(); base(); g.clip(); ell(g, 0, r * 0.74, r * 0.5, r * 0.2); g.fillStyle = "#e0a83e"; g.fill(); g.restore();
+        for (const l of LOBES) {
+          const a = l[2] * r, b = l[3] * r;
+          g.save(); ell(g, l[0] * r, l[1] * r, a, b); g.clip(); g.fillStyle = "#e6d2a6"; g.fill();
+          ell(g, l[0] * r - a * 0.18, l[1] * r - b * 0.2, a * 0.9, b * 0.84); g.fillStyle = CREAM; g.fill(); g.restore();
+        }
+        g.fillStyle = "#f2c860"; for (const [fx, fy, fr] of [[-0.22, -0.34, 0.07], [0.32, -0.12, 0.06], [-0.46, 0.14, 0.055]]) { ell(g, fx * r, fy * r, fr * r * 1.5, fr * r); g.fill(); }
+        if (hull) { const hx = hull * r * 0.32, hy = r * 0.62; g.beginPath(); g.moveTo(hx - r * 0.22, hy); g.quadraticCurveTo(hx, hy - r * 0.3, hx + r * 0.24, hy - r * 0.04); g.quadraticCurveTo(hx, hy + r * 0.16, hx - r * 0.22, hy); g.closePath(); fs(g, "#a8743f", 3.4); }
+        g.restore();
+      };
+      const speck = (x, y, s, col) => { ell(g, x, y, s * 1.3, s); fs(g, col, 2.6); };
+      if (v === 0) { kern(96, 86, 46, 0.2, 1); speck(158, 118, 5, CREAM); speck(40, 120, 4, "#f2c860"); }
+      else if (v === 1) { kern(64, 88, 38, -0.3, -1); kern(140, 96, 30, 0.9, 1); speck(104, 124, 4.5, CREAM); }
+      else { kern(58, 96, 32, 0.5, 1); kern(140, 100, 30, -0.6, 0); kern(100, 58, 28, 1.6, -1); speck(176, 124, 4, CREAM); speck(24, 124, 3.6, "#f2c860"); }
     });
   }
   // an open picture book lying on the quilt
@@ -696,47 +795,153 @@ window.MYROOM = (() => {
   // a bedpost: a turned walnut post with a ball finial (the hat pick hangs on it: bakePicks adds it)
   function postArt(withHat) {
     const im = withHat ? PK.img.hat && cropped(PK.img.hat, 4) : null;
-    const W0 = 420, H0 = 820, hw = im ? 400 : 0, hh = im ? hw * im.height / im.width : 0, top = 60 + hh * 0.7;
-    const k = 0.6;
+    // (prop audit) a turned post (vase turnings, beads, a square plinth) in three walnut tones, a knitted scarf
+    // hung over a peg, and a bigger hat on the ball finial
+    const W0 = 460, H0 = 820, cx = 230, hw = im ? 440 : 0, hh = im ? hw * im.height / im.width : 0, top = 60 + hh * 0.7;
+    const k = 0.6, q = PK.opt.sheets || {}, SC = q.b || "#7d97b5", SCD = A.shade(SC, -0.2), SCL = A.shade(SC, 0.25);
+    // the turned profile: [y, half width]
+    const PR = [[236, 34], [250, 62], [272, 62], [286, 40], [330, 46], [390, 66], [450, 46], [482, 44], [492, 70], [514, 70], [524, 44], [H0 - 150, 48], [H0 - 132, 72], [H0 - 112, 72], [H0 - 100, 54], [H0 - 92, 54]];
+    const side = (g, a, b) => { g.beginPath(); for (const [y, w] of PR) g.lineTo(cx + w * a, y); for (let i = PR.length - 1; i >= 0; i--) g.lineTo(cx + PR[i][1] * b, PR[i][0]); g.closePath(); };
     return bake(Math.round(W0 * k), Math.round((H0 + top) * k), (g) => {
       g.scale(k, k); g.translate(0, top);
-      ell(g, 210, H0 - 8, 120, 14); g.fillStyle = "rgba(90,60,40,.16)"; g.fill();
-      rr(g, 150, 240, 120, H0 - 250, 18); fs(g, WALNUT[0], 7); g.fillStyle = WALNUT[2]; g.fillRect(170, 250, 22, H0 - 270);
-      for (const y of [240, 500, H0 - 110]) { rr(g, 130, y - 20, 160, 44, 20); fs(g, WALNUT[2], 6); }
-      ell(g, 210, 170, 92, 96); fs(g, WALNUT[0], 7); ell(g, 182, 140, 22, 32, 0.3); g.fillStyle = "rgba(255,255,255,.25)"; g.fill();
-      rr(g, 160, 240, 100, 30, 12); fs(g, WALNUT[1], 6);
-      if (im) g.drawImage(im, 210 - hw / 2, 120 - hh * 0.62, hw, hh);
+      ell(g, cx, H0 - 8, 130, 14); g.fillStyle = "rgba(90,60,40,.16)"; g.fill();
+      // the plinth
+      rr(g, cx - 82, H0 - 96, 164, 84, 10); fs(g, WALNUT[0], 7); g.fillStyle = WALNUT[2]; g.fillRect(cx - 72, H0 - 88, 26, 68); g.fillStyle = WALNUT[1]; g.fillRect(cx + 46, H0 - 88, 26, 68);
+      rr(g, cx - 82, H0 - 96, 164, 84, 10); fs(g, null, 7); rr(g, cx - 92, H0 - 30, 184, 22, 8); fs(g, WALNUT[1], 6);
+      // the turned post: its light and dark sides follow the turning
+      side(g, -1, 1); g.fillStyle = WALNUT[0]; g.fill(); side(g, -0.86, -0.4); g.fillStyle = WALNUT[2]; g.fill(); side(g, 0.52, 0.94); g.fillStyle = WALNUT[1]; g.fill();
+      g.strokeStyle = WALNUT[1]; g.lineWidth = 5; for (const y of [250, 272, 492, 514, H0 - 132, H0 - 112]) { const w = PR.find((p) => p[0] === y)[1]; g.beginPath(); g.moveTo(cx - w + 6, y); g.lineTo(cx + w - 6, y); g.stroke(); }
+      side(g, -1, 1); fs(g, null, 7);
+      // the ball finial
+      ell(g, cx, 170, 84, 84); fs(g, WALNUT[0], 7);
+      g.save(); ell(g, cx, 170, 84, 84); g.clip(); circ(g, cx + 26, 196, 82); g.fillStyle = WALNUT[1]; g.fill(); circ(g, cx - 18, 150, 70); g.fillStyle = WALNUT[0]; g.fill(); g.restore();
+      ell(g, cx - 34, 130, 18, 26, 0.5); g.fillStyle = WALNUT[2]; g.fill();
+      ell(g, cx, 170, 84, 84); fs(g, null, 7);
+      // a peg, and the scarf hung over it (both ends down, fringed, knit marks)
+      rr(g, cx + 40, 394, 72, 24, 10); fs(g, WALNUT[2], 6); circ(g, cx + 112, 406, 18); fs(g, WALNUT[0], 6);
+      const tail = (x0, x1, y1, wv) => { g.beginPath(); g.moveTo(x0 - 36, 392); g.bezierCurveTo(x0 - 40, 480, x1 - 40 + wv, y1 - 120, x1 - 34, y1); g.lineTo(x1 + 34, y1); g.bezierCurveTo(x1 + 40 + wv, y1 - 120, x0 + 40, 480, x0 + 36, 392); g.closePath(); };
+      for (const [x1, y1, wv] of [[cx + 150, 650, 10], [cx + 64, 610, -14]]) {
+        tail(cx + 96, x1, y1, wv); fs(g, SC, 6);
+        g.strokeStyle = SCD; g.lineWidth = 4.5; for (let y = 430; y < y1 - 20; y += 34) { const t = (y - 392) / (y1 - 392), x = lerp(cx + 96, x1, t * t) ; g.beginPath(); g.moveTo(x - 16, y - 8); g.lineTo(x, y + 4); g.lineTo(x + 16, y - 8); g.stroke(); }
+        g.fillStyle = SCL; g.fillRect(x1 - 30, y1 - 22, 60, 9);
+        for (let f = 0; f < 5; f++) { const x = x1 - 26 + f * 13; g.beginPath(); g.moveTo(x, y1); g.lineTo(x + (f - 2) * 2, y1 + 30); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = SC; g.lineWidth = 4.5; g.stroke(); }
+      }
+      ell(g, cx + 96, 394, 44, 20); fs(g, SC, 6); g.strokeStyle = SCD; g.lineWidth = 4; g.beginPath(); g.moveTo(cx + 64, 394); g.quadraticCurveTo(cx + 96, 406, cx + 128, 394); g.stroke();
+      if (im) g.drawImage(im, cx - hw / 2, 120 - hh * 0.62, hw, hh);
     });
   }
   // the tube's end at the nightstand: the clear tube's open end, a coloured collar
   // (rings are drawn live, round you)
   function houseArt() {
-    // Hamster Tubes' own house (its drawing, from ../hamster-tubes/js/art.js), made a big front you drive into: the
-    // doorway cut through to the inside (the bedding), so the road runs in under it
-    const im = PK.img.house;
+    // the hamster's house made a big front you drive into: the doorway cut through to the inside (the bedding), so the
+    // road runs in under it
+    // (prop audit) Hamster Tubes' house shape (an arch on straight walls, a round vent at the top), built of wooden
+    // boards in two tones with grain and a lighter top edge, a cream eave trim along the arch
     return bake(1200, 1000, (g) => {   // (res 1.6: under the 2000 px limit)
-      if (im) { const c = cropped(im, 2), w = 1200, h = w * c.height / c.width; g.drawImage(c, 0, 1000 - h, w, h); }
-      else { rr(g, 40, 200, 1120, 800, 300); fs(g, "#dcbca0", 10); }
+      const hs = () => { g.beginPath(); g.moveTo(40, 1000); g.lineTo(40, 600); g.arc(600, 600, 560, Math.PI, 0); g.lineTo(1160, 1000); g.closePath(); };
+      hs(); g.fillStyle = "#dcbca0"; g.fill();
+      g.save(); hs(); g.clip();
+      for (let k = 0; k < 11; k++) { const y = 1000 - (k + 1) * 92; g.fillStyle = k % 2 ? "#d4b090" : "#dcbca0"; g.fillRect(0, y, 1200, 92); g.fillStyle = "#e8d0b4"; g.fillRect(0, y + 4, 1200, 10); g.fillStyle = "#b8916c"; g.fillRect(0, y + 84, 1200, 8);
+        g.strokeStyle = "#c4a07c"; g.lineWidth = 5; for (let j = 0; j < 3; j++) { const x = ((k * 397 + j * 523) % 1100) + 40; g.beginPath(); g.moveTo(x, y + 36 + j * 12); g.bezierCurveTo(x + 60, y + 26 + j * 12, x + 120, y + 52 + j * 12, x + 190, y + 40 + j * 12); g.stroke(); } }
+      g.beginPath(); g.arc(600, 600, 548, Math.PI, 0); g.strokeStyle = "#f5ecd6"; g.lineWidth = 34; g.stroke(); g.beginPath(); g.arc(600, 600, 530, Math.PI, 0); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      g.restore();
+      hs(); g.strokeStyle = O; g.lineWidth = 12; g.stroke();
+      // the round vent at the top (Hamster Tubes' cream knob), a cream frame round a dark hole
+      circ(g, 600, 200, 62); fs(g, "#f5ecd6", 10); circ(g, 600, 200, 34); fs(g, "#6a4630", 6);
+      // a little round window with a cream frame and a rose curtain, on the left of the door
+      circ(g, 175, 640, 78); fs(g, "#cfe8f2", 10); g.save(); circ(g, 175, 640, 78); g.clip(); g.fillStyle = "#e5a0a0"; g.beginPath(); g.moveTo(97, 562); g.quadraticCurveTo(150, 640, 110, 720); g.lineTo(97, 720); g.fill(); g.beginPath(); g.moveTo(253, 562); g.quadraticCurveTo(200, 640, 240, 720); g.lineTo(253, 720); g.fill(); g.restore();
+      circ(g, 175, 640, 78); g.strokeStyle = O; g.lineWidth = 30; g.stroke(); g.strokeStyle = "#f5ecd6"; g.lineWidth = 18; g.stroke();
+      g.beginPath(); g.moveTo(175, 562); g.lineTo(175, 718); g.moveTo(97, 640); g.lineTo(253, 640); g.strokeStyle = "#f5ecd6"; g.lineWidth = 10; g.stroke();
       // the doorway, big enough for the road, dark inside with the bedding showing
       g.beginPath(); g.moveTo(330, 1000); g.lineTo(330, 640); g.arc(600, 640, 270, Math.PI, 0); g.lineTo(870, 1000); g.closePath();
       g.save(); g.globalCompositeOperation = "destination-out"; g.fill(); g.restore();
-      g.beginPath(); g.moveTo(330, 1000); g.lineTo(330, 640); g.arc(600, 640, 270, Math.PI, 0); g.lineTo(870, 1000); g.strokeStyle = O; g.lineWidth = 14; g.stroke();
-      g.beginPath(); g.arc(600, 640, 282, Math.PI, 0); g.strokeStyle = "#f5ecd6"; g.lineWidth = 12; g.stroke();
+      // the door's wooden frame: arch blocks in two oak tones with a keystone, the wall's thickness a dark reveal inside
+      g.beginPath(); g.moveTo(330, 1000); g.lineTo(330, 640); g.arc(600, 640, 270, Math.PI, 0); g.lineTo(870, 1000); g.strokeStyle = WALNUT[1]; g.lineWidth = 44; g.stroke();
+      g.beginPath(); g.moveTo(306, 1000); g.lineTo(306, 640); g.arc(600, 640, 294, Math.PI, 0); g.lineTo(894, 1000); g.strokeStyle = O; g.lineWidth = 72; g.stroke(); g.strokeStyle = OAK[0]; g.lineWidth = 56; g.stroke();
+      for (let k = 0; k <= 8; k++) { const a = Math.PI + k * Math.PI / 8, a2 = a + Math.PI / 16; g.beginPath(); g.arc(600, 640, 294, a, Math.min(a2, Math.PI * 2)); g.strokeStyle = k === 4 ? OAK[1] : OAK[2]; g.lineWidth = k === 4 ? 40 : 30; if (k % 2 === 0) g.stroke(); }
+      for (const x of [306, 894]) for (let y = 690; y < 1000; y += 80) { g.fillStyle = OAK[2]; g.fillRect(x - 22, y, 44, 34); }
+      g.beginPath(); g.moveTo(330, 1000); g.lineTo(330, 640); g.arc(600, 640, 270, Math.PI, 0); g.lineTo(870, 1000); g.strokeStyle = O; g.lineWidth = 10; g.stroke();
+      // a thimble flowerpot by the door: a silver thimble upside down, two tulips and pointed leaves in it
+      { const tx = 205, ty = 990;
+        for (const [sx, h, col] of [[-26, 150, "#e5747f"], [24, 120, "#f2c94e"]]) { g.strokeStyle = O; g.lineWidth = 16; g.beginPath(); g.moveTo(tx + sx * 0.4, ty - 80); g.lineTo(tx + sx, ty - 80 - h); g.stroke(); g.strokeStyle = "#6e9a52"; g.lineWidth = 8; g.stroke();
+          const fx = tx + sx, fy = ty - 80 - h; g.beginPath(); g.moveTo(fx - 26, fy - 30); g.lineTo(fx - 13, fy - 12); g.lineTo(fx, fy - 36); g.lineTo(fx + 13, fy - 12); g.lineTo(fx + 26, fy - 30); g.quadraticCurveTo(fx + 30, fy + 22, fx, fy + 22); g.quadraticCurveTo(fx - 30, fy + 22, fx - 26, fy - 30); g.closePath(); fs(g, col, 7);
+          g.fillStyle = A.shade(col, -0.18); g.beginPath(); g.moveTo(fx + 4, fy - 8); g.lineTo(fx + 13, fy - 12); g.lineTo(fx + 24, fy - 26); g.quadraticCurveTo(fx + 26, fy + 14, fx + 4, fy + 18); g.closePath(); g.fill(); }
+        for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(tx, ty - 84); g.quadraticCurveTo(tx + sd * 70, ty - 120, tx + sd * 78, ty - 170); g.quadraticCurveTo(tx + sd * 30, ty - 130, tx, ty - 84); g.closePath(); fs(g, sd < 0 ? "#7d9a5a" : "#97b872", 6); }
+        g.beginPath(); g.moveTo(tx - 74, ty - 96); g.lineTo(tx + 74, ty - 96); g.lineTo(tx + 60, ty); g.lineTo(tx - 60, ty); g.closePath(); fs(g, "#d9d4cc", 8);
+        g.save(); g.clip(); g.fillStyle = "#b9b2a8"; for (let y = ty - 66; y < ty; y += 22) for (let x = tx - 66 + ((y / 22) % 2 ? 11 : 0); x < tx + 70; x += 22) { circ(g, x, y, 5); g.fill(); } g.fillStyle = "#ebe7e0"; g.fillRect(tx - 56, ty - 92, 18, 92); g.restore();
+        rr(g, tx - 82, ty - 112, 164, 26, 10); fs(g, "#cfc8bc", 7); }
       // the name on a little plank sign hung beside the door, low enough to read under the race's top bar
       { const nm = (PK.opt.hamster && PK.opt.hamster.name) || "Crumbs";
-        // (hung from a little bracket on the house wall, clear of the doorway's trim)
-        rr(g, 915, 440, 265, 26, 10); fs(g, WALNUT[2], 7); rr(g, 1150, 420, 26, 70, 8); fs(g, WALNUT[0], 6);
-        g.strokeStyle = O; g.lineWidth = 7; g.beginPath(); g.moveTo(950, 466); g.lineTo(950, 525); g.moveTo(1120, 466); g.lineTo(1120, 525); g.stroke();
+        // (hung by two little brass chains from a bracket on the house wall, clear of the doorway's trim)
+        rr(g, 940, 440, 236, 26, 10); fs(g, WALNUT[2], 7); rr(g, 1150, 420, 26, 70, 8); fs(g, WALNUT[0], 6);
+        for (const x of [965, 1115]) for (let y = 470; y < 524; y += 16) { const on = ((y - 470) / 16) % 2 === 0; ell(g, x, y + 8, on ? 7 : 3.5, 10); g.strokeStyle = O; g.lineWidth = 8; g.stroke(); g.strokeStyle = BRASS; g.lineWidth = 3.6; g.stroke(); }
         rr(g, 905, 520, 270, 150, 26); fs(g, "#f5ecd6", 10); rr(g, 922, 537, 236, 116, 16); g.strokeStyle = "rgba(122,78,50,.35)"; g.lineWidth = 5; g.stroke();
         words(g, nm + (nm.endsWith("s") ? "'" : "'s"), 1040, 595, 215, 84, O); }
     }, 1.6);
   }
   function tubeMouth() {   // where the tube leaves the back of the house: a round hole in the wooden back wall
+    // (prop audit) wide planks in two tones with grain, knots and nail heads; the wall's thickness a dark reveal round
+    // the hole; a chunky red collar with ridges and brass screws; sunflower seeds and sawdust spilled at its foot
     return bake(1200, 1000, (g) => {
-      g.fillStyle = "#c9a07a"; g.fillRect(0, 0, 1200, 1000); weave(g, 1200, 1000, "rgba(122,78,50,.08)", 28);
+      const PL = ["#c9a07a", "#bd936c"], ph = 125;
+      for (let k = 0; k < 8; k++) {
+        const y = k * ph; g.fillStyle = PL[k % 2]; g.fillRect(0, y, 1200, ph); g.fillStyle = "#d9b690"; g.fillRect(0, y + 4, 1200, 12); g.fillStyle = "#9e7550"; g.fillRect(0, y + ph - 8, 1200, 8);
+        g.strokeStyle = "#ad8460"; g.lineWidth = 6;
+        for (let j = 0; j < 4; j++) { const x = ((k * 331 + j * 467) % 1150) - 60, yy = y + 34 + ((k + j) % 3) * 24; g.beginPath(); g.moveTo(x, yy); g.bezierCurveTo(x + 90, yy - 14, x + 180, yy + 16, x + 300, yy); g.stroke(); }
+        const kx = (k * 523 + 170) % 1100 + 50; ell(g, kx, y + 62, 22, 12); g.fillStyle = "#a07650"; g.fill(); ell(g, kx, y + 62, 9, 5); g.fillStyle = "#86603e"; g.fill();
+        for (const nx of [40, 1160]) { circ(g, nx, y + 30, 8); g.fillStyle = "#8a6a4a"; g.fill(); circ(g, nx - 2, y + 28, 3.5); g.fillStyle = "#b89a78"; g.fill(); }
+      }
       g.globalCompositeOperation = "destination-out"; circ(g, 600, 560, 420); g.fill(); g.globalCompositeOperation = "source-over";
-      circ(g, 600, 560, 420); g.strokeStyle = "#e5747f"; g.lineWidth = 46; g.stroke(); g.strokeStyle = O; g.lineWidth = 8; circ(g, 600, 560, 444); g.stroke(); circ(g, 600, 560, 397); g.stroke();
+      // the reveal: the wall's cut edge, dark, just inside the collar
+      circ(g, 600, 560, 384); g.strokeStyle = "#6a4630"; g.lineWidth = 30; g.stroke();
+      g.beginPath(); g.arc(600, 560, 384, Math.PI * 1.1, Math.PI * 1.6); g.strokeStyle = "#86603e"; g.lineWidth = 30; g.stroke();
+      // the collar: three reds (a light upper left, a shaded lower right), ridges, brass screws
+      circ(g, 600, 560, 422); g.strokeStyle = O; g.lineWidth = 70; g.stroke(); g.strokeStyle = "#e5747f"; g.lineWidth = 56; g.stroke();
+      g.beginPath(); g.arc(600, 560, 432, Math.PI * 1.05, Math.PI * 1.7); g.strokeStyle = "#f29aa2"; g.lineWidth = 18; g.stroke();
+      g.beginPath(); g.arc(600, 560, 410, Math.PI * 0.05, Math.PI * 0.75); g.strokeStyle = "#c95f6c"; g.lineWidth = 22; g.stroke();
+      g.strokeStyle = "#c95f6c"; g.lineWidth = 6; for (let k = 0; k < 36; k++) { const a = k * Math.PI / 18; if (k % 6 === 3) continue; g.beginPath(); g.moveTo(600 + Math.cos(a) * 400, 560 + Math.sin(a) * 400); g.lineTo(600 + Math.cos(a) * 444, 560 + Math.sin(a) * 444); g.stroke(); }
+      for (let k = 0; k < 6; k++) { const a = (k * 6 + 3) * Math.PI / 18, x = 600 + Math.cos(a) * 422, y = 560 + Math.sin(a) * 422; if (y > 980) continue; circ(g, x, y, 17); fs(g, BRASS, 6); g.beginPath(); g.moveTo(x - 9 * Math.cos(a + 0.8), y - 9 * Math.sin(a + 0.8)); g.lineTo(x + 9 * Math.cos(a + 0.8), y + 9 * Math.sin(a + 0.8)); g.strokeStyle = BRASSD; g.lineWidth = 5; g.stroke(); }
+      circ(g, 600, 560, 384 - 15); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      // seeds and sawdust at the foot of the wall, either side of the collar
+      const seed = (x, y, a, s) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s); g.beginPath(); g.moveTo(0, -30); g.bezierCurveTo(18, -22, 20, 12, 0, 30); g.bezierCurveTo(-20, 12, -18, -22, 0, -30); g.closePath(); fs(g, "#5e5048", 7 / s);
+        g.strokeStyle = "#efe4cc"; g.lineWidth = 4; g.beginPath(); g.moveTo(-8, -16); g.quadraticCurveTo(-11, 4, -6, 22); g.moveTo(8, -16); g.quadraticCurveTo(11, 4, 6, 22); g.stroke(); g.restore(); };
+      for (const [x, y, a, s] of [[118, 968, 1.2, 1], [176, 978, 1.9, 0.9], [146, 944, 0.4, 0.85], [1060, 970, -1.1, 1], [1112, 962, 2.6, 0.85]]) seed(x, y, a, s);
+      for (const [x, y, r] of [[80, 984, 6], [214, 986, 5], [1020, 986, 6], [1150, 988, 5], [240, 970, 4]]) { ell(g, x, y, r * 1.6, r); fs(g, "#e8cfa4", 3); }
     }, 1);
+  }
+
+  // the sock lying by the bed, in their Sock pick's colours and pattern (as My Room has it) but drawn here with no face
+  // (objects never have one): a ribbed cuff, a heel and a toe cap in the trim colour, a darned patch on the leg
+  function sockArt() {
+    const o = PK.opt.sock || { c: "#8fb8d8", t: "#efe4cc" }, C = o.c, T = o.t, CD = A.shade(C, -0.16), CL = A.shade(C, 0.24), TD = A.shade(T, -0.2), PAT = o.m === "heart" ? T : CREAM;
+    return bake(170, 200, (g) => {
+      ell(g, 98, 193, 66, 6); g.fillStyle = "rgba(90,60,40,.16)"; g.fill();
+      const body = () => { g.beginPath(); g.moveTo(36, 40); g.lineTo(36, 150); g.bezierCurveTo(36, 176, 54, 190, 78, 190); g.lineTo(132, 190); g.bezierCurveTo(156, 190, 166, 176, 164, 160); g.bezierCurveTo(162, 142, 150, 132, 130, 128); g.bezierCurveTo(112, 124, 104, 114, 104, 98); g.lineTo(104, 40); g.closePath(); };
+      body(); g.fillStyle = C; g.fill();
+      g.save(); body(); g.clip();
+      g.fillStyle = CL; g.fillRect(36, 40, 13, 118); g.fillStyle = CD; g.fillRect(36, 180, 140, 12); g.fillRect(92, 40, 12, 70);
+      // the pattern on the foot
+      const heart = (x, y, r) => { g.beginPath(); g.moveTo(x, y + r); g.bezierCurveTo(x - r * 1.6, y - r * 0.1, x - r * 0.9, y - r * 1.5, x, y - r * 0.5); g.bezierCurveTo(x + r * 0.9, y - r * 1.5, x + r * 1.6, y - r * 0.1, x, y + r); g.closePath(); g.fill(); };
+      g.fillStyle = PAT; g.strokeStyle = PAT;
+      if (o.m === "heart") { heart(74, 150, 9); heart(112, 168, 8); }
+      else if (o.m === "dots") { g.lineWidth = 6; for (const y of [138, 160]) { g.beginPath(); for (let x = 30; x < 150; x += 14) g.lineTo(x, y + ((x / 14) % 2 ? 7 : -7)); g.stroke(); } }
+      else if (o.m === "star") { for (const [x, y, r] of [[72, 146, 10], [110, 168, 9], [134, 150, 7]]) { A.star(g, x, y, r, r * 0.46); g.fill(); } }
+      // the heel and the toe cap, in the trim colour
+      g.fillStyle = T; g.beginPath(); g.moveTo(30, 146); g.bezierCurveTo(52, 146, 70, 162, 72, 196); g.lineTo(30, 196); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(140, 124); g.bezierCurveTo(128, 146, 128, 172, 138, 196); g.lineTo(172, 196); g.lineTo(172, 124); g.closePath(); g.fill();
+      g.strokeStyle = TD; g.lineWidth = 3.4; g.beginPath(); g.moveTo(30, 146); g.bezierCurveTo(52, 146, 70, 162, 72, 196); g.moveTo(140, 124); g.bezierCurveTo(128, 146, 128, 172, 138, 196); g.stroke();
+      g.restore();
+      // a darned patch on the leg: a soft square in the trim colour, criss-cross darning and a running stitch
+      rr(g, 54, 84, 32, 30, 6); g.fillStyle = T; g.fill();
+      g.strokeStyle = TD; g.lineWidth = 3; g.beginPath(); for (let k = 0; k < 4; k++) { g.moveTo(60 + k * 7, 89); g.lineTo(60 + k * 7, 109); g.moveTo(59, 90 + k * 6); g.lineTo(81, 90 + k * 6); } g.stroke();
+      g.setLineDash([5, 5]); rr(g, 50, 80, 40, 38, 8); g.strokeStyle = CD; g.lineWidth = 3; g.stroke(); g.setLineDash([]);
+      body(); fs(g, null, 5);
+      // the ribbed cuff, a touch wider than the leg, folded over
+      rr(g, 30, 14, 80, 36, 8); g.fillStyle = T; g.fill();
+      g.fillStyle = A.shade(T, 0.3); g.fillRect(34, 18, 72, 6); g.fillStyle = TD; g.fillRect(34, 40, 72, 6);
+      g.strokeStyle = TD; g.lineWidth = 3.4; for (let x = 42; x < 106; x += 10) { g.beginPath(); g.moveTo(x, 22); g.lineTo(x, 42); g.stroke(); }
+      rr(g, 30, 14, 80, 36, 8); fs(g, null, 5);
+    });
   }
 
   // ======================================================================================================
@@ -751,9 +956,9 @@ window.MYROOM = (() => {
     if (PK.opt.floor && !PICKED.floor) { floorTex(false); floorTex(true); PICKED.floor = 1; }
     if (I.dried && !PK.driedC) { PK.driedC = cropped(I.dried, 2); sky = null; }
     const one = (name, key, ww) => { if (I[name] && !PICKED[key]) { SP[key] = M(cropped(I[name], 4)); PICKED[key] = 1; if (ww) WW[key] = ww; } };
-    one("stuffy", "rmstuffy"); one("snack", "rmsnack"); one("bowl", "rmbowl"); one("sock", "rmsock"); one("hamster", "rmhamster");
+    one("stuffy", "rmstuffy"); one("snack", "rmsnack"); one("bowl", "rmbowl"); if (!PICKED.sock) { SP.rmsock = M(sockArt()); PICKED.sock = 1; } one("hamster", "rmhamster");
     if (I.hat && !PICKED.hat) { SP.rmhatpost = M(postArt(true)); PICKED.hat = 1; }
-    if (I.house && !PICKED.house) { SP.rmhouse = M(houseArt()); PICKED.house = 1; }
+    if (!PICKED.house) { SP.rmhouse = M(houseArt()); PICKED.house = 1; }   // (again, for the hamster's own name)
     if (I.corner && !PICKED.corner) {   // the gate: the corner pick either side; a pair (the boots) is split, one each side
       const c = cropped(I.corner, 4), id = PK.opt.corner && PK.opt.corner.id;
       if (id === "boots" && I.cornerA && I.cornerB) { SP.rmgateL = M(cropped(I.cornerA, 4)); SP.rmgateR = M(cropped(I.cornerB, 4)); }
@@ -944,7 +1149,7 @@ window.MYROOM = (() => {
     SP.rmthimble = M(thimble()); SP.rmwool = M(wool()); SP.rmminibook = M(minibook()); SP.rmstart = M(startArch());
     SP.rmlamp = M(lamp()); SP.rmclock = M(clockArt()); SP.rmcoaster = M(pot()); SP.rmopenbook = M(openBook());
     SP.rmsign0 = M(sign(((PK.opt.corner && PK.opt.corner.name) || "Boot") + " Gate", "drive between")); SP.rmsign1 = M(sign("Big leap!", "onto the quilt"));
-    SP.rmhatpost = M(postArt(false)); SP.rmhouse = M(houseArt()); SP.rmtubemouth = M(tubeMouth());
+    SP.rmsock = M(sockArt()); SP.rmhatpost = M(postArt(false)); SP.rmhouse = M(houseArt()); SP.rmtubemouth = M(tubeMouth());
     CLKF = window.SCENE.kit.clockFace(110, BRASS);
     Object.assign(WORLD_W, { rmstart: 3600, rmreel0: 900, rmreel1: 760, rmreel2: 820, rmmarble0: 520, rmmarble1: 460, rmblock0: 1100, rmblock1: 980, rmcrayon0: 1500, rmcrayon1: 1400,
       rmthimble: 560, rmwool: 1000, rmminibook: 1300, rmsock: 900, rmsign0: 900, rmsign1: 900, rmgate: 6000, rmhouse: 4800, rmhamster: 1500, rmtubemouth: 4800,
