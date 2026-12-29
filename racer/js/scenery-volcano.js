@@ -80,6 +80,66 @@ window.VOLCANO = (() => {
     circ(g, 0, 0, r * 0.22); g.fillStyle = YEL; g.fill();
     g.restore();
   }
+  // (prop audit) a small private random stream for the redrawn foliage, so the world's own rnd() sequence never moves
+  const mkr = (s) => { let q = (s | 0) % 233280 || 7; return () => ((q = (q * 9301 + 49297) % 233280) / 233280); };
+  const LEAFV = "#23784a";   // leaf veins: a darker green, never the outline colour
+  // a pointed leaf from (x0, y0) to its tip (x1, y1): a curved spine (bend), a gently serrated edge, a lit half on the
+  // upper-left side, a darker midrib, the one outline
+  function pleaf(g, x0, y0, x1, y1, wid, bend, c1, c2, lw, ser) {
+    const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy, ny = ux, n = 14;
+    const S = [], A1 = [], B1 = [];
+    for (let k = 0; k <= n; k++) {
+      const t = k / n, b = bend * L * Math.sin(Math.PI * t), px = x0 + dx * t + nx * b, py = y0 + dy * t + ny * b;
+      const w = wid * Math.pow(Math.sin(Math.PI * Math.min(1, t * 0.92 + 0.06)), 0.8) * (1 - 0.25 * t) * (ser && k % 2 && k < n ? 0.86 : 1);
+      S.push([px, py]); A1.push([px + nx * w, py + ny * w]); B1.push([px - nx * w, py - ny * w]);
+    }
+    const lit = nx + ny < 0 ? A1 : B1;
+    g.beginPath(); g.moveTo(x0, y0); for (const p of A1) g.lineTo(p[0], p[1]); for (let k = n; k >= 0; k--) g.lineTo(B1[k][0], B1[k][1]); g.closePath();
+    g.fillStyle = c1; g.fill();
+    g.beginPath(); g.moveTo(x0, y0); for (const p of lit) g.lineTo(p[0], p[1]); for (let k = n; k >= 0; k--) g.lineTo(S[k][0], S[k][1]); g.closePath(); g.fillStyle = c2; g.fill();
+    g.beginPath(); g.moveTo(x0, y0); for (const p of A1) g.lineTo(p[0], p[1]); for (let k = n; k >= 0; k--) g.lineTo(B1[k][0], B1[k][1]); g.closePath();
+    g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+    g.beginPath(); g.moveTo(S[0][0], S[0][1]); for (let k = 1; k < n - 2; k++) g.lineTo(S[k][0], S[k][1]); g.strokeStyle = LEAFV; g.lineWidth = Math.max(1.5, lw * 0.5); g.stroke();
+  }
+  // a clump of pointed leaves fanning out from a lobed dark heart (no circle blobs): the leaves droop at the sides,
+  // the top ones lit, the low ones in shade; spread is how far round from straight up the leaves reach (radians)
+  function leafClump(g, cx, cy, r, pal, lw, sd, spread, nLeaves) {
+    const R = mkr(sd), n = nLeaves || Math.max(9, Math.round(r / 11)), sp = spread || Math.PI * 0.8;
+    g.beginPath();
+    for (let k = 0; k < n * 2; k++) { const a = -Math.PI / 2 - sp + k / (n * 2 - 1) * sp * 2, q = r * (k % 2 ? 0.46 : 0.62); g.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q * 0.9); }
+    g.lineTo(cx, cy + r * 0.3); g.closePath(); g.fillStyle = pal[0]; g.fill(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+    const leaves = [];
+    for (let k = 0; k < n; k++) {
+      const a = -Math.PI / 2 - sp + (k + 0.5) / n * sp * 2 + (R() - 0.5) * 0.25, ca = Math.cos(a), sa = Math.sin(a), len = r * (0.86 + R() * 0.2);
+      const x0 = cx + ca * r * 0.18, y0 = cy + sa * r * 0.16, x1 = cx + ca * len, y1 = cy + sa * len * 0.9 + r * 0.2 * Math.abs(ca);
+      leaves.push([x0, y0, x1, y1, len, ca, sa]);
+    }
+    leaves.sort((p, q) => q[3] - p[3]);
+    for (const [x0, y0, x1, y1, len, ca, sa] of leaves) {
+      const tone = sa < -0.55 ? 2 : sa < 0 ? 1 : 0;
+      pleaf(g, x0, y0, x1, y1, len * 0.27, 0.1 * (ca >= 0 ? 1 : -1), pal[tone], pal[tone + 1], lw, true);
+    }
+  }
+  // a tree crown far off: a broad dome whose edge is a ring of pointed leaf tips, a lit left half
+  function treeTuft(g, x, y, s, c1, c2, lw) {
+    const P = []; for (let k = 0; k <= 10; k++) { const a = Math.PI + k / 10 * Math.PI, q = k % 2 ? 0.8 : 1.04; P.push([Math.cos(a) * 0.55 * q, -0.12 + Math.sin(a) * 0.62 * q * (k === 5 ? 1.12 : 1)]); }
+    const path = () => { g.beginPath(); P.forEach(([u, v], k) => (k ? g.lineTo(x + u * s, y + v * s) : g.moveTo(x + u * s, y + v * s))); g.lineTo(x + 0.52 * s, y); g.quadraticCurveTo(x, y + s * 0.12, x - 0.52 * s, y); g.closePath(); };
+    path(); g.fillStyle = c1; g.fill();
+    g.save(); path(); g.clip(); g.beginPath(); g.moveTo(x, y - s * 1.4); g.lineTo(x - s * 0.04, y + s * 0.2); g.lineTo(x - s, y + s * 0.2); g.lineTo(x - s, y - s * 1.4); g.closePath(); g.fillStyle = c2; g.fill(); g.restore();
+    if (lw) { path(); g.strokeStyle = O; g.lineWidth = lw; g.stroke(); }
+  }
+  // a short palm (for cliff tops and far edges): a ringed curved trunk and a crown of serrated fronds
+  function smallPalm(g, bx, by, hgt, lean, wd, lw) {
+    const tx = bx + lean, ty = by - hgt;
+    g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(bx + lean * 0.1, by - hgt * 0.55, tx, ty); g.strokeStyle = O; g.lineWidth = wd + lw * 2; g.stroke(); g.strokeStyle = "#b8874f"; g.lineWidth = wd; g.stroke();
+    for (let k = 1; k < 8; k++) { const u = k / 8, px = lerp(lerp(bx, bx + lean * 0.1, u), lerp(bx + lean * 0.1, tx, u), u), py = lerp(lerp(by, by - hgt * 0.55, u), lerp(by - hgt * 0.55, ty, u), u); g.beginPath(); g.moveTo(px - wd * 0.45, py); g.quadraticCurveTo(px, py + wd * 0.25, px + wd * 0.45, py); g.strokeStyle = "#8f6236"; g.lineWidth = Math.max(2, wd * 0.16); g.stroke(); }
+    const fl = hgt * 0.62;
+    for (const [a, c1, c2] of [[-2.9, G1, G2], [-0.25, G1, G2], [-2.3, G2, G3], [-0.85, G2, G3], [-1.6, G2, G4]]) {
+      const ex = tx + Math.cos(a) * fl, ey = ty + Math.sin(a) * fl * 0.7 + fl * 0.35;
+      leaf(g, tx, ty, tx + Math.cos(a) * fl * 0.55, ty + Math.sin(a) * fl * 0.6 - fl * 0.1, ex, ey, wd * 1.1, c1, c2, lw, 9);
+    }
+    for (const [x, y] of [[-0.3, 0.3], [0.3, 0.34]]) { circ(g, tx + x * wd, ty + y * wd, wd * 0.42); fs(g, "#8a5a32", lw * 0.8); }
+  }
   // a palm or fern leaf along a curved spine: serrated leaflets, a dark and a light half, a midrib
   function leaf(g, x0, y0, cx, cy, x1, y1, wid, c1, c2, lw, teeth) {
     const n = teeth || 12, P = (u) => [lerp(lerp(x0, cx, u), lerp(cx, x1, u), u), lerp(lerp(y0, cy, u), lerp(cy, y1, u), u)];
@@ -157,16 +217,26 @@ window.VOLCANO = (() => {
     return bake(1800, 1300, (g) => {
       for (const s of [-1, 1]) {
         const bx = 900 + s * 850, tx = 900 + s * 230, P = (u) => [lerp(lerp(bx, bx - s * 40, u), lerp(bx - s * 40, tx, u), u), lerp(lerp(1290, 700, u), lerp(700, 260, u), u)];
-        ell(g, bx, 1290, 90, 10); g.fillStyle = "rgba(60,40,50,.16)"; g.fill();
-        for (let k = 30; k >= 0; k--) { const u = k / 30, p = P(u), w = 34 - u * 12; rr(g, p[0] - w, p[1] - 18, w * 2, 34, 12); g.fillStyle = k % 2 ? "#c99a62" : "#b8874f"; g.fill(); g.strokeStyle = O; g.lineWidth = 5; g.stroke(); g.beginPath(); g.moveTo(p[0] - w * 0.8, p[1] + 9); g.quadraticCurveTo(p[0], p[1] + 15, p[0] + w * 0.8, p[1] + 9); g.strokeStyle = "#8f6236"; g.lineWidth = 4; g.stroke(); }
+        // (prop audit) thick banded trunks: overlapping rings, a lit left edge and a shaded right, a dark lip under each
+        ell(g, bx, 1290, 110, 11); g.fillStyle = "rgba(60,40,50,.16)"; g.fill();
+        for (let k = 30; k >= 0; k--) {
+          const u = k / 30, p = P(u), w = 42 - u * 14;
+          rr(g, p[0] - w, p[1] - 20, w * 2, 38, 14); g.fillStyle = k % 2 ? "#c99a62" : "#b8874f"; g.fill(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+          rr(g, p[0] + w * 0.35, p[1] - 15, w * 0.55, 28, 10); g.fillStyle = "#a0723f"; g.fill();
+          rr(g, p[0] - w * 0.75, p[1] - 14, w * 0.3, 10, 5); g.fillStyle = "#dcb27c"; g.fill();
+          g.beginPath(); g.moveTo(p[0] - w * 0.8, p[1] + 10); g.quadraticCurveTo(p[0], p[1] + 17, p[0] + w * 0.8, p[1] + 10); g.strokeStyle = "#8f6236"; g.lineWidth = 5; g.stroke();
+        }
         const [cx, cy] = P(1);
-        for (const [dx, dy, mid, c1, c2] of [[-s * 330, 90, -80, G1, G2], [s * 300, 130, -60, G1, G2], [-s * 60, -180, -170, G2, G3], [s * 160, -120, -150, G2, G4], [-s * 380, -40, -150, G2, G3], [s * 380, 10, -110, G1, G3]]) leaf(g, cx, cy, cx + dx * 0.5, cy + mid, cx + dx, cy + dy, 34, c1, c2, 6, 11);
-        for (const [x, y] of [[-16, 20], [16, 24], [0, 36]]) { circ(g, cx + x, cy + y, 22); fs(g, "#8a5a32", 5); }
+        // a fuller crown: nine fronds, back ones in shade, coconuts in the middle
+        const FR = [[-s * 330, 90, -80, G1, G2], [s * 300, 130, -60, G1, G2], [-s * 420, 60, -110, G1, G2], [s * 420, 80, -100, G1, G2], [-s * 60, -180, -170, G2, G3], [s * 160, -120, -150, G2, G4], [-s * 380, -40, -150, G2, G3], [s * 380, 10, -110, G2, G3], [-s * 220, -150, -170, G2, G4]];
+        FR.slice(0, 4).forEach(([dx, dy, mid, c1, c2]) => leaf(g, cx, cy, cx + dx * 0.5, cy + mid, cx + dx, cy + dy, 40, c1, c2, 6, 12));
+        for (const [x, y] of [[-20, 24], [20, 28], [0, 44]]) { circ(g, cx + x, cy + y, 26); fs(g, "#8a5a32", 6); circ(g, cx + x - 8, cy + y - 8, 6); g.fillStyle = "#a8743e"; g.fill(); }
+        FR.slice(4).forEach(([dx, dy, mid, c1, c2]) => leaf(g, cx, cy, cx + dx * 0.5, cy + mid, cx + dx, cy + dy, 40, c1, c2, 6, 12));
       }
-      // the garland between the trunks, sagging, flowers all along it
+      // the garland between the trunks, sagging: a thick green cord, big flowers all along it
       const yAt = (x) => 520 + Math.sin((x - 180) / 1440 * Math.PI) * 120;
-      g.beginPath(); for (let x = 180; x <= 1620; x += 20) g.lineTo(x, yAt(x)); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.strokeStyle = G2; g.lineWidth = 5; g.stroke();
-      for (let k = 0; k < 20; k++) { const x = 210 + k * 72, y = yAt(x); if (k % 2) hibiscus(g, x, y + 6, 26, k % 4 === 1 ? HIB : HIBP, k % 4 === 1 ? HIBD : "#e86a98", 4, k); else plumeria(g, x, y + 4, 24, k % 4 ? PLUM : PLUMP, 4, k * 0.7); }
+      g.beginPath(); for (let x = 180; x <= 1620; x += 20) g.lineTo(x, yAt(x)); g.strokeStyle = O; g.lineWidth = 20; g.lineCap = "round"; g.stroke(); g.strokeStyle = G2; g.lineWidth = 11; g.stroke(); g.lineCap = "butt";
+      for (let k = 0; k < 20; k++) { const x = 210 + k * 72, y = yAt(x); if (k % 2) hibiscus(g, x, y + 8, 36, k % 4 === 1 ? HIB : HIBP, k % 4 === 1 ? HIBD : "#e86a98", 5, k); else plumeria(g, x, y + 6, 34, k % 4 ? PLUM : PLUMP, 5, k * 0.7); }
     }, 1);
   }
 
@@ -218,58 +288,59 @@ window.VOLCANO = (() => {
   // coral, wings either side, a gold sun frame round the clock (its hands live), a thatched roof with a gold finial, and
   // two torch bowls on the arms (flames live at TC.flames)
   const TC = { w: 600, h: 1800, clock: [300, 470, 118], flames: [[86, 600], [514, 600]] };
-  // (Jaime round 2: the old smiley tikis read goofy; she likes a little scary) a fierce carved tiki: a deep scowling brow
-  // over round staring eyes with ember-glow irises, a broad flared nose, a huge wide-open mouth with square teeth, fangs
-  // at its corners (v0 sticks its tongue out, v1 bares its teeth, v2 roars), carved chevrons and cheek spirals
+  // (prop audit: no teeth, no angry faces) a calm, friendly carved tiki: a painted band at the brow with carved
+  // chevrons, gently arched brows, leaf-shaped eyes (v1 closes them, content), a rounded nose, carved cheek spirals on
+  // painted cheeks, a closed carved mouth (v0 a soft smile, v1 a little "o", v2 a smile line), a flower by one ear
   function tikiFace(g, cx, top, w, h, v, lw) {
-    const X = (f) => cx + f * w, Y = (f) => top + f * h, DARK = "#2e1610";
-    rr(g, cx - w / 2, top, w, h, Math.min(30, w * 0.16)); g.fillStyle = [TIKI, TIKIL, TIKI][v]; g.fill();
-    g.save(); rr(g, cx - w / 2, top, w, h, Math.min(30, w * 0.16)); g.clip();
-    g.strokeStyle = TIKID; g.lineWidth = Math.max(1.5, lw * 0.45); for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(cx - w / 2 + 12 + k * w / 6, top); g.quadraticCurveTo(cx - w / 2 + 30 + k * w / 6, top + h / 2, cx - w / 2 + 10 + k * w / 6, top + h); g.stroke(); }   // wood grain
-    g.fillStyle = "rgba(60,26,12,.2)"; g.fillRect(cx + w * 0.24, top, w, h);
-    // the carved forehead: a band of chevrons
-    g.beginPath(); for (let k = 0; k <= 8; k++) g.lineTo(X(-0.46 + k * 0.115), Y(k % 2 ? 0.05 : 0.13)); g.strokeStyle = TIKID; g.lineWidth = lw * 0.9; g.stroke();
-    g.beginPath(); for (let k = 0; k <= 8; k++) g.lineTo(X(-0.46 + k * 0.115), Y(k % 2 ? 0.09 : 0.17)); g.strokeStyle = "rgba(255,220,170,.35)"; g.lineWidth = lw * 0.5; g.stroke();
-    g.restore(); rr(g, cx - w / 2, top, w, h, Math.min(30, w * 0.16)); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
-    // the eyes: deep round sockets, cream eyeballs, an ember iris glowing, a dark pupil, a hard glint
+    const X = (f) => cx + f * w, Y = (f) => top + f * h, DEEP = "#5a301c", rad = Math.min(30, w * 0.16);
+    const body = () => rr(g, cx - w / 2, top, w, h, rad);
+    body(); g.fillStyle = [TIKI, TIKIL, TIKI][v]; g.fill();
+    g.save(); body(); g.clip();
+    g.strokeStyle = TIKID; g.lineWidth = Math.max(1.5, lw * 0.4); for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(cx - w / 2 + 12 + k * w / 6, top); g.quadraticCurveTo(cx - w / 2 + 30 + k * w / 6, top + h / 2, cx - w / 2 + 10 + k * w / 6, top + h); g.stroke(); }   // wood grain
+    g.fillStyle = "rgba(60,26,12,.18)"; g.fillRect(cx + w * 0.26, top, w, h);
+    // the painted brow band, carved chevrons along it
+    const bc = [TEAL, CORAL, GOLD][v], bd = [TEALD, "#d9493c", "#e0a830"][v];
+    g.fillStyle = bc; g.fillRect(cx - w, Y(0.05), w * 2, h * 0.13);
+    g.beginPath(); for (let k = 0; k <= 8; k++) g.lineTo(X(-0.5 + k * 0.125), Y(k % 2 ? 0.085 : 0.145)); g.strokeStyle = bd; g.lineWidth = lw * 0.8; g.stroke();
+    g.fillStyle = TIKID; g.fillRect(cx - w, Y(0.18), w * 2, Math.max(2, lw * 0.5)); g.fillRect(cx - w, Y(0.05) - Math.max(2, lw * 0.5), w * 2, Math.max(2, lw * 0.5));
+    // a carved chevron band across the chin
+    g.beginPath(); for (let k = 0; k <= 8; k++) g.lineTo(X(-0.5 + k * 0.125), Y(k % 2 ? 0.88 : 0.93)); g.strokeStyle = TIKID; g.lineWidth = lw * 0.7; g.stroke();
+    g.restore(); body(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+    // brows: soft carved arches, high in the middle (a friendly look)
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(X(s * 0.07), Y(0.3)); g.quadraticCurveTo(X(s * 0.22), Y(0.21), X(s * 0.37), Y(0.29)); g.strokeStyle = TIKID; g.lineWidth = lw * 0.8; g.lineCap = "round"; g.stroke(); }
+    // the eyes: leaf-shaped; v1 has them closed in happy carved arcs
     for (const s of [-1, 1]) {
-      const ex = X(s * 0.22), ey = Y(0.4), r = w * 0.15;
-      circ(g, ex, ey, r * 1.2); g.fillStyle = TIKID; g.fill();
-      circ(g, ex, ey, r); fs(g, CREAM, lw * 0.8);
-      circ(g, ex - s * r * 0.08, ey + r * 0.05, r * 0.55); fs(g, LAVA, lw * 0.5);
-      circ(g, ex - s * r * 0.08, ey + r * 0.05, r * 0.3); g.fillStyle = DARK; g.fill();
-      circ(g, ex - s * r * 0.08 + r * 0.18, ey - r * 0.12, r * 0.12); g.fillStyle = LAVAL; g.fill();
+      const ex = X(s * 0.22), ey = Y(0.38), ew = w * 0.13, eh = h * 0.06;
+      if (v === 1) { g.beginPath(); g.moveTo(ex - ew, ey + eh * 0.4); g.quadraticCurveTo(ex, ey - eh * 1.4, ex + ew, ey + eh * 0.4); g.strokeStyle = DEEP; g.lineWidth = lw * 1.1; g.lineCap = "round"; g.stroke(); continue; }
+      const almond = (k) => { g.beginPath(); g.moveTo(ex - ew * k, ey); g.quadraticCurveTo(ex, ey - eh * 2 * k, ex + ew * k, ey); g.quadraticCurveTo(ex, ey + eh * 2 * k, ex - ew * k, ey); g.closePath(); };
+      almond(1.25); g.fillStyle = TIKID; g.fill();
+      almond(1); fs(g, CREAM, lw * 0.6);
+      ell(g, ex, ey, w * 0.04, eh * 0.85); g.fillStyle = DEEP; g.fill();
+      circ(g, ex + w * 0.015, ey - eh * 0.35, Math.max(1.2, w * 0.014)); g.fillStyle = CREAM; g.fill();
     }
-    // the scowl: heavy brows slanting down to the nose, they cut across the tops of the eyes
+    // the nose: rounded, two small nostrils
+    g.beginPath(); g.moveTo(X(-0.04), Y(0.42)); g.lineTo(X(0.04), Y(0.42)); g.quadraticCurveTo(X(0.08), Y(0.5), X(0.13), Y(0.54)); g.quadraticCurveTo(X(0.15), Y(0.6), X(0.06), Y(0.6)); g.lineTo(X(-0.06), Y(0.6)); g.quadraticCurveTo(X(-0.15), Y(0.6), X(-0.13), Y(0.54)); g.quadraticCurveTo(X(-0.08), Y(0.5), X(-0.04), Y(0.42)); g.closePath();
+    fs(g, [TIKIL, "#dba070", TIKIL][v], lw * 0.7);
+    for (const s of [-1, 1]) { ell(g, X(s * 0.06), Y(0.575), w * 0.025, h * 0.012); g.fillStyle = TIKID; g.fill(); }
+    // painted cheeks with carved spirals
     for (const s of [-1, 1]) {
-      g.beginPath(); g.moveTo(X(s * 0.47), Y(0.2)); g.lineTo(X(s * 0.47), Y(0.29)); g.lineTo(X(s * 0.07), Y(0.42)); g.lineTo(X(s * 0.03), Y(0.33)); g.closePath();
-      fs(g, [TEAL, CORAL, YEL][v], lw * 0.8);
-      g.beginPath(); g.moveTo(X(s * 0.44), Y(0.215)); g.lineTo(X(s * 0.06), Y(0.345)); g.strokeStyle = "rgba(255,255,255,.4)"; g.lineWidth = lw * 0.5; g.stroke();
+      ell(g, X(s * 0.34), Y(0.58), w * 0.09, h * 0.05); g.fillStyle = "#e9927e"; g.fill();
+      g.beginPath(); for (let k = 0; k <= 20; k++) { const q = k / 20, a = q * Math.PI * 3 * s, r = w * 0.06 * (1 - q * 0.75); g.lineTo(X(s * 0.34) + Math.cos(a) * r, Y(0.58) + Math.sin(a) * r); } g.strokeStyle = TIKID; g.lineWidth = lw * 0.55; g.stroke();
     }
-    // the nose: broad and flared, two deep nostrils
-    g.beginPath(); g.moveTo(X(-0.05), Y(0.4)); g.lineTo(X(0.05), Y(0.4)); g.quadraticCurveTo(X(0.09), Y(0.5), X(0.17), Y(0.56)); g.quadraticCurveTo(X(0.18), Y(0.62), X(0.08), Y(0.62)); g.lineTo(X(-0.08), Y(0.62)); g.quadraticCurveTo(X(-0.18), Y(0.62), X(-0.17), Y(0.56)); g.quadraticCurveTo(X(-0.09), Y(0.5), X(-0.05), Y(0.4)); g.closePath();
-    fs(g, TIKIL, lw * 0.8);
-    for (const s of [-1, 1]) { ell(g, X(s * 0.085), Y(0.585), w * 0.04, h * 0.02); g.fillStyle = DARK; g.fill(); }
-    // cheek spirals
-    for (const s of [-1, 1]) { g.beginPath(); for (let k = 0; k <= 20; k++) { const q = k / 20, a = q * Math.PI * 3.2 * s, r = w * 0.075 * (1 - q * 0.75); g.lineTo(X(s * 0.36) + Math.cos(a) * r, Y(0.6) + Math.sin(a) * r); } g.strokeStyle = TIKID; g.lineWidth = lw * 0.6; g.stroke(); }
-    // the mouth: huge and wide open, square teeth top and bottom, fangs at the corners
-    const mt = Y(0.66), mb = Y(v === 2 ? 0.95 : 0.92), ml = X(-0.38), mr = X(0.38), mouth = () => { g.beginPath(); g.moveTo(ml, mt); g.lineTo(mr, mt); g.quadraticCurveTo(X(0.46), (mt + mb) / 2, mr - w * 0.04, mb); g.lineTo(ml + w * 0.04, mb); g.quadraticCurveTo(X(-0.46), (mt + mb) / 2, ml, mt); g.closePath(); };
-    mouth(); fs(g, DARK, lw * 0.9);
-    g.save(); mouth(); g.clip();
-    const th = (mb - mt) * (v === 1 ? 0.36 : 0.24), n = 6, tw = (mr - ml) / n;
-    for (let k = 0; k < n; k++) { rr(g, ml + k * tw + 1.5, mt - 4, tw - 3, th + 4, Math.min(5, tw * 0.2)); fs(g, CREAM, lw * 0.4); }
-    for (let k = 0; k < n - 1; k++) { rr(g, ml + (k + 0.5) * tw + 1.5, mb - th * 0.9, tw - 3, th * 0.9 + 4, Math.min(5, tw * 0.2)); fs(g, CREAM, lw * 0.4); }
-    if (v === 0) { g.beginPath(); g.ellipse(cx, mb, w * 0.13, (mb - mt) * 0.42, 0, Math.PI, 0); g.fillStyle = "#c8443c"; g.fill(); }
-    if (v === 2) { ell(g, cx, (mt + mb) / 2 + (mb - mt) * 0.12, w * 0.12, (mb - mt) * 0.14); g.fillStyle = "rgba(255,110,40,.55)"; g.fill(); }   // an ember glow deep in its throat
-    g.restore();
-    for (const s of [-1, 1]) {   // the fangs
-      const fx = s < 0 ? ml + tw * 0.55 : mr - tw * 0.55;
-      g.beginPath(); g.moveTo(fx - tw * 0.42, mt); g.lineTo(fx + tw * 0.42, mt); g.lineTo(fx, mt + (mb - mt) * 0.62); g.closePath(); fs(g, WHITE, lw * 0.6);
+    // the mouth: closed and carved, never teeth
+    g.lineCap = "round";
+    if (v === 0) {   // a soft smile: a thin crescent
+      g.beginPath(); g.moveTo(X(-0.22), Y(0.68)); g.quadraticCurveTo(cx, Y(0.76), X(0.22), Y(0.68)); g.quadraticCurveTo(cx, Y(0.84), X(-0.22), Y(0.68)); g.closePath(); fs(g, DEEP, lw * 0.7);
+    } else if (v === 1) {   // a little "o"
+      ell(g, cx, Y(0.74), w * 0.1, h * 0.065); fs(g, "#dba070", lw * 0.7); ell(g, cx, Y(0.745), w * 0.055, h * 0.035); g.fillStyle = DEEP; g.fill();
+    } else {   // a carved smile line, the corners tucked up
+      g.beginPath(); g.moveTo(X(-0.24), Y(0.7)); g.quadraticCurveTo(cx, Y(0.8), X(0.24), Y(0.7)); g.strokeStyle = DEEP; g.lineWidth = lw * 1.1; g.stroke();
+      for (const s of [-1, 1]) { g.beginPath(); g.moveTo(X(s * 0.21), Y(0.66)); g.lineTo(X(s * 0.27), Y(0.73)); g.strokeStyle = TIKID; g.lineWidth = lw * 0.7; g.stroke(); }
     }
-    if (v === 0) {   // the tongue hanging out over the chin
-      g.beginPath(); g.moveTo(cx - w * 0.11, mb - 2); g.lineTo(cx + w * 0.11, mb - 2); g.quadraticCurveTo(cx + w * 0.12, mb + h * 0.07, cx, mb + h * 0.07); g.quadraticCurveTo(cx - w * 0.12, mb + h * 0.07, cx - w * 0.11, mb - 2); g.closePath(); fs(g, "#e85a50", lw * 0.7);
-      g.beginPath(); g.moveTo(cx, mb); g.lineTo(cx, mb + h * 0.045); g.strokeStyle = "#a8302c"; g.lineWidth = lw * 0.5; g.stroke();
-    }
+    g.lineCap = "butt";
+    // a flower tucked by one ear
+    const fx = X(v === 1 ? -0.42 : 0.42), fy = Y(0.24), fr = w * 0.14;
+    if (v === 1) plumeria(g, fx, fy, fr, PLUM, lw * 0.5, 0.4); else hibiscus(g, fx, fy, fr, v ? HIBP : HIB, v ? "#e86a98" : HIBD, lw * 0.5, v ? -0.5 : 0.5);
   }
   function clockTower() {
     return bake(TC.w, TC.h, (g) => {
@@ -346,26 +417,45 @@ window.VOLCANO = (() => {
   const TORCH = { w: 90, h: 560, flame: [45, 72] };
   function torch() {   // a bamboo tiki torch (90 x 560, at 1.5); the flame and its glow are drawn live at TORCH.flame
     return bake(TORCH.w, TORCH.h, (g) => {
-      shadow(g, 45, 554, 30, 4);
-      rr(g, 34, 110, 22, 446, 9); fs(g, BAMB, 4);
-      for (let y = 170; y < 550; y += 64) { g.beginPath(); g.moveTo(34, y); g.lineTo(56, y); g.strokeStyle = BAMBD; g.lineWidth = 4; g.stroke(); }
-      g.beginPath(); g.moveTo(12, 76); g.lineTo(78, 76); g.lineTo(64, 124); g.lineTo(26, 124); g.closePath(); fs(g, THATCHD, 5);
-      g.strokeStyle = THATCH; g.lineWidth = 3; for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(18 + k * 6, 84 + k * 10); g.lineTo(72 - k * 6, 84 + k * 10); g.stroke(); }
-      g.beginPath(); g.moveTo(34, 140); g.lineTo(56, 160); g.moveTo(56, 140); g.lineTo(34, 160); g.strokeStyle = "#8f5a36"; g.lineWidth = 4; g.stroke();
+      // (prop audit) a thick bamboo pole in two tones with raised node rings, a woven fibre binding, a coconut-shell cup
+      shadow(g, 45, 554, 34, 5);
+      const pole = () => rr(g, 26, 120, 38, 436, 12);
+      pole(); g.fillStyle = BAMB; g.fill();
+      g.save(); pole(); g.clip(); g.fillStyle = BAMBD; g.fillRect(52, 100, 20, 470); g.fillStyle = "#f4dc8e"; g.fillRect(31, 100, 6, 470); g.restore();
+      pole(); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      for (let y = 214; y < 540; y += 82) { rr(g, 22, y - 6, 46, 13, 6); fs(g, BAMBD, 4); g.fillStyle = "#f4dc8e"; g.fillRect(28, y - 3, 10, 4); }
+      // the binding: woven fibre, a criss-cross in a darker tone, two tied ends hanging
+      rr(g, 20, 116, 50, 44, 10); fs(g, THATCH, 5);
+      g.save(); rr(g, 20, 116, 50, 44, 10); g.clip(); g.strokeStyle = THATCHD; g.lineWidth = 4;
+      for (let k = -2; k < 5; k++) { g.beginPath(); g.moveTo(20 + k * 14, 116); g.lineTo(48 + k * 14, 160); g.moveTo(48 + k * 14, 116); g.lineTo(20 + k * 14, 160); g.stroke(); } g.restore();
+      for (const [x, d] of [[30, -1], [40, 1]]) { g.beginPath(); g.moveTo(x, 158); g.quadraticCurveTo(x + d * 6, 176, x + d * 2, 192); g.strokeStyle = O; g.lineWidth = 9; g.lineCap = "round"; g.stroke(); g.strokeStyle = THATCH; g.lineWidth = 4.5; g.stroke(); }
+      // the coconut-shell cup, its fibres hatched, a lip round the rim (the flame is drawn live over it)
+      const cup = () => { g.beginPath(); g.moveTo(8, 80); g.quadraticCurveTo(10, 126, 45, 128); g.quadraticCurveTo(80, 126, 82, 80); g.closePath(); };
+      cup(); g.fillStyle = "#8a5a32"; g.fill();
+      g.save(); cup(); g.clip(); g.fillStyle = "#6f4426"; g.fillRect(52, 70, 40, 70); g.strokeStyle = "#5e3820"; g.lineWidth = 3.5;
+      for (const [x, y] of [[18, 92], [30, 104], [44, 96], [58, 108], [68, 92], [36, 116], [54, 120]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 9, y + 4); g.stroke(); } g.restore();
+      cup(); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      rr(g, 4, 70, 82, 16, 8); fs(g, "#a8703e", 5); g.fillStyle = "#c08a55"; g.fillRect(12, 74, 30, 4);
     }, 1.5);
   }
   // lei garlands over the road (1200 x 560, at 1, three frames): bamboo posts topped with flowers, a green rope sagging
   // between them strung with plumeria and hibiscus, and leis hanging in loops that sway
   function lei(f) {
     return bake(1200, 560, (g) => {
-      for (const x of [40, 1160]) { ell(g, x, 554, 26, 5); g.fillStyle = "rgba(60,40,30,.14)"; g.fill(); rr(g, x - 14, 40, 28, 516, 10); fs(g, BAMB, 4); for (let y = 100; y < 550; y += 70) { g.beginPath(); g.moveTo(x - 14, y); g.lineTo(x + 14, y); g.strokeStyle = BAMBD; g.lineWidth = 4; g.stroke(); } hibiscus(g, x, 36, 30, HIB, HIBD, 4, 0.4); }
-      const sag = [70, 78, 74][f], yAt = (x) => 60 + Math.sin((x - 40) / 1120 * Math.PI) * sag;
-      g.beginPath(); for (let x = 40; x <= 1160; x += 20) g.lineTo(x, yAt(x)); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.strokeStyle = G2; g.lineWidth = 5; g.stroke();
-      for (let i = 0; i < 8; i++) {   // hanging lei loops
-        const x = 110 + i * 140, y = yAt(x), sw = [0, 10, -8][(f + i) % 3], len = 70 + (i % 3) * 14;
-        for (let k = 0; k <= 8; k++) { const u = k / 8, a = Math.PI * u, px = x - 28 + u * 56 + sw * Math.sin(a), py = y + Math.sin(a) * len; plumeria(g, px, py, 11, [PLUM, PLUMP, "#ffe08a"][(i + k) % 3], 2.6, k); }
+      // (prop audit) thicker posts and cord, bigger plumeria
+      for (const x of [40, 1160]) {
+        ell(g, x, 554, 30, 5); g.fillStyle = "rgba(60,40,30,.14)"; g.fill();
+        rr(g, x - 18, 40, 36, 516, 12); g.fillStyle = BAMB; g.fill(); g.save(); rr(g, x - 18, 40, 36, 516, 12); g.clip(); g.fillStyle = BAMBD; g.fillRect(x + 6, 30, 16, 540); g.restore(); rr(g, x - 18, 40, 36, 516, 12); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+        for (let y = 110; y < 550; y += 80) { rr(g, x - 21, y - 5, 42, 11, 5); fs(g, BAMBD, 3.5); }
+        hibiscus(g, x, 46, 28, HIB, HIBD, 4.5, 0.4);
       }
-      for (let i = 0; i < 16; i++) { const x = 75 + i * 70, y = yAt(x); if (i % 2) hibiscus(g, x, y, 18, i % 4 === 1 ? HIB : YEL, i % 4 === 1 ? HIBD : "#f0a020", 3, i); else plumeria(g, x, y, 17, PLUM, 3, i); }
+      const sag = [70, 78, 74][f], yAt = (x) => 64 + Math.sin((x - 40) / 1120 * Math.PI) * sag;
+      g.beginPath(); for (let x = 40; x <= 1160; x += 20) g.lineTo(x, yAt(x)); g.strokeStyle = O; g.lineWidth = 17; g.lineCap = "round"; g.stroke(); g.strokeStyle = G2; g.lineWidth = 9; g.stroke(); g.lineCap = "butt";
+      for (let i = 0; i < 8; i++) {   // hanging lei loops
+        const x = 110 + i * 140, y = yAt(x), sw = [0, 10, -8][(f + i) % 3], len = 74 + (i % 3) * 14;
+        for (let k = 0; k <= 7; k++) { const u = k / 7, a = Math.PI * u, px = x - 32 + u * 64 + sw * Math.sin(a), py = y + Math.sin(a) * len; plumeria(g, px, py, 17, [PLUM, PLUMP, "#ffe08a"][(i + k) % 3], 3.2, k); }
+      }
+      for (let i = 0; i < 16; i++) { const x = 75 + i * 70, y = yAt(x); if (i % 2) hibiscus(g, x, y, 24, i % 4 === 1 ? HIB : YEL, i % 4 === 1 ? HIBD : "#f0a020", 3.5, i); else plumeria(g, x, y, 23, PLUM, 3.5, i); }
     }, 1);
   }
   function signBoard(a, b, w, h, deco) {   // a wooden plank sign on bamboo posts, a thatch topper, flowers at the corners
@@ -442,24 +532,64 @@ window.VOLCANO = (() => {
   }
   function monstera() {   // two big monstera leaves with their splits and holes, a hibiscus between
     return padBake(340, 320, 30, (g) => {
+      // (prop audit) real monstera leaves: heart-shaped, deep side splits running in toward the midrib, a few oval holes
+      // (true holes, cut with evenodd), a lit half and a shaded half either side of the midrib, curved stems from a clump
       shadow(g, 170, 312, 140, 8);
-      for (const [x, y, r, rot, c] of [[100, 170, 92, -0.5, G1], [240, 150, 104, 0.45, G2]]) {
+      const LEAVES = [[172, 196, 74, 0.08, G1, G2], [118, 222, 78, -0.82, G1, G2], [232, 208, 82, 0.78, G2, G3]];
+      for (const [x, y, , rot] of LEAVES) {   // the stems first, curving up from the clump
+        const ex = x, ey = y;
+        g.beginPath(); g.moveTo(170 + (x - 170) * 0.15, 306); g.quadraticCurveTo(170 + (x - 170) * 0.2, ey + 30, ex, ey); g.strokeStyle = O; g.lineWidth = 13; g.lineCap = "round"; g.stroke(); g.strokeStyle = G2; g.lineWidth = 7; g.stroke();
+      }
+      g.lineCap = "butt";
+      for (const [x, y, r, rot, cD, cL] of LEAVES) {
         g.save(); g.translate(x, y); g.rotate(rot);
-        g.beginPath(); g.moveTo(0, r * 1.5); g.lineTo(0, 0); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.strokeStyle = G2; g.lineWidth = 5; g.stroke();
-        g.beginPath(); g.ellipse(0, -r * 0.1, r * 0.85, r, 0, 0, Math.PI * 2); fs(g, c, 5);
-        g.fillStyle = "rgba(255,255,255,.12)"; g.beginPath(); g.ellipse(-r * 0.3, -r * 0.3, r * 0.4, r * 0.55, 0, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = O; g.lineWidth = 4; g.beginPath(); g.moveTo(0, r * 0.85); g.lineTo(0, -r * 1.05); g.stroke();
-        for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const yy = -r * 0.5 + k * r * 0.45; g.beginPath(); g.moveTo(s * r * 0.3, yy + 6); g.lineTo(s * r * 0.9, yy - r * 0.08); g.strokeStyle = "#7fbf8e"; g.lineWidth = 9; g.stroke(); ell(g, s * r * 0.42, yy - r * 0.15, 8, 12, 0.3 * s); g.fillStyle = "#3b7a4c"; g.fill(); }
+        const cy = -r * 0.62;   // the leaf's middle; its notch sits at the stem (0, 0)
+        const rad = (f) => r * (0.95 + 0.2 * Math.exp(-Math.pow(f / 0.3, 2))) * (1 - 0.5 * Math.exp(-Math.pow((Math.PI - Math.abs(f)) / 0.28, 2)));
+        const pt = (f, k) => [Math.sin(f) * rad(f) * k * 0.86, cy - Math.cos(f) * rad(f) * k];
+        const SPL = [0.8, 1.42, 2.06];
+        // build the outline with notches: walk round the edge; at each split dip in toward the midrib and back out
+        const outline = () => {
+          g.beginPath();
+          const walk = [];
+          for (let k = 0; k <= 60; k++) walk.push(k / 60 * Math.PI);
+          let first = true;
+          const put = (p) => { if (first) { g.moveTo(p[0], p[1]); first = false; } else g.lineTo(p[0], p[1]); };
+          for (const s of [1, -1]) {
+            const seq = s > 0 ? walk : walk.slice().reverse();
+            for (let k = 0; k < seq.length; k++) {
+              const fa = seq[k], f = fa * s;
+              put(pt(f, 1));
+              const nx = seq[k + 1]; if (nx == null) continue;
+              for (const q of SPL) if ((fa - q) * (nx - q) < 0) {   // a split between this step and the next
+                const g0 = 0.13, gi = 0.05, depth = 0.4 + 0.05 * Math.sin(q * 3), dirIn = s > 0 ? 1 : -1;
+                put(pt((q - dirIn * g0) * s, 1)); put(pt((q - dirIn * gi) * s, depth)); put(pt((q + dirIn * gi) * s, depth)); put(pt((q + dirIn * g0) * s, 1));
+              }
+            }
+          }
+          g.closePath();
+          for (const [f, k, hr] of [[1.12, 0.3, 0.075], [-1.74, 0.28, 0.07], [-1.12, 0.3, 0.06]]) { const [hx, hy] = pt(f, k); g.moveTo(hx + hr * r, hy); g.ellipse(hx, hy, hr * r, hr * r * 1.45, f > 0 ? 0.6 : -0.6, 0, Math.PI * 2); }
+        };
+        outline(); g.fillStyle = cD; g.fill("evenodd");
+        g.save(); outline(); g.clip("evenodd"); g.fillStyle = cL; g.fillRect(-r * 2, -r * 3, r * 2, r * 4);
+        g.strokeStyle = LEAFV; g.lineWidth = 3.5; for (const q of [0.4, 1.1, 1.74, 2.5]) for (const s of [-1, 1]) { const a = pt(q * s, 0.12), b = pt(q * s, 0.8); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+        g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(r * 0.04, cy, 0, cy - r * 0.9); g.strokeStyle = LEAFV; g.lineWidth = 6; g.stroke();
+        g.restore();
+        outline(); g.strokeStyle = O; g.lineWidth = 5; g.lineJoin = "round"; g.stroke();
         g.restore();
       }
-      hibiscus(g, 172, 250, 30, HIB, HIBD, 4, 0.2);
+      hibiscus(g, 172, 262, 30, HIB, HIBD, 4, 0.2);
     }, 1.5);
   }
   function hibisBush() {   // a hibiscus bush: a scalloped green crown dotted with flowers
     return padBake(360, 300, 30, (g) => {
+      // (prop audit) clumps of pointed hibiscus leaves on two or three woody stems (no circle blobs), flowers on top
       shadow(g, 180, 292, 160, 8);
-      crown(g, [[110, 200, 90], [240, 190, 96], [175, 130, 92]], GREENS, 6);
-      for (const [x, y, r, c, d] of [[90, 170, 28, HIB, HIBD], [180, 100, 30, HIBP, "#e86a98"], [270, 160, 28, HIB, HIBD], [200, 210, 26, YEL, "#f0a020"], [130, 230, 22, HIBP, "#e86a98"]]) hibiscus(g, x, y, r, c, d, 4, x * 0.01);
+      for (const [x0, x1, y1] of [[160, 110, 210], [180, 180, 150], [200, 250, 205]]) { g.beginPath(); g.moveTo(x0, 296); g.quadraticCurveTo(x0, 250, x1, y1); g.strokeStyle = O; g.lineWidth = 16; g.lineCap = "round"; g.stroke(); g.strokeStyle = "#9a6a48"; g.lineWidth = 9; g.stroke(); }
+      g.lineCap = "butt";
+      leafClump(g, 110, 206, 92, [G1, G2, G3, G4], 5, 11, Math.PI * 0.72);
+      leafClump(g, 252, 200, 96, [G1, G2, G3, G4], 5, 12, Math.PI * 0.72);
+      leafClump(g, 180, 138, 92, [G1, G2, G3, G4], 5, 13, Math.PI * 0.7);
+      for (const [x, y, r, c, d] of [[86, 170, 28, HIB, HIBD], [182, 96, 30, HIBP, "#e86a98"], [274, 158, 28, HIB, HIBD], [204, 208, 26, YEL, "#f0a020"], [128, 236, 22, HIBP, "#e86a98"]]) hibiscus(g, x, y, r, c, d, 4, x * 0.01);
     }, 1.5);
   }
   // Mr. Picky round 1: tropical grass tufts (long arching blades in three greens, a few seed heads) and low flower
@@ -481,8 +611,10 @@ window.VOLCANO = (() => {
   }
   function flowerPatch() {
     return bake(420, 220, (g) => {
+      // (prop audit) a low mound of pointed-leaf clumps (no circle blobs), short leaves at its foot
       shadow(g, 210, 212, 190, 7);
-      crown(g, [[90, 176, 56], [190, 160, 66], [300, 170, 60], [362, 186, 40], [140, 194, 40], [250, 196, 44]], GREENS, 5);
+      for (const [x, y, r, sd] of [[92, 172, 58, 21], [302, 166, 60, 22], [196, 150, 66, 23], [364, 186, 40, 24], [44, 190, 36, 25], [146, 192, 42, 26], [252, 194, 44, 27]]) leafClump(g, x, y, r, [G1, G2, G3, G4], 4, sd, Math.PI * 0.62);
+      for (let x = 30; x <= 390; x += 30) pleaf(g, x, 214, x + (x < 210 ? -16 : 16), 186, 9, 0, G1, G2, 3.5, false);
       for (const [x, y, r, c, d] of [[80, 150, 20, HIB, HIBD], [180, 118, 22, YEL, "#f0a020"], [290, 140, 20, HIBP, "#e86a98"], [360, 170, 16, HIB, HIBD], [230, 172, 16, HIB, HIBD]]) hibiscus(g, x, y, r, c, d, 3.5, x * 0.02);
       for (const [x, y] of [[130, 168], [250, 128], [330, 190], [60, 190], [200, 192]]) plumeria(g, x, y, 14, x % 3 ? PLUM : PLUMP, 3, x * 0.03);
     }, 1.5);
@@ -504,9 +636,15 @@ window.VOLCANO = (() => {
       shadow(g, 300, 890, 200, 12);
       const tr = () => { g.beginPath(); g.moveTo(200, 890); g.quadraticCurveTo(260, 800, 262, 560); g.lineTo(262, 360); g.lineTo(338, 360); g.lineTo(338, 560); g.quadraticCurveTo(340, 800, 400, 890); g.closePath(); };
       tr(); g.fillStyle = "#9a6a48"; g.fill(); g.save(); tr(); g.clip(); g.strokeStyle = "#7a4e34"; g.lineWidth = 6; for (let x = 200; x < 410; x += 22) { g.beginPath(); g.moveTo(x, 900); g.quadraticCurveTo(x + 14, 600, x - 4, 350); g.stroke(); } g.fillStyle = "rgba(60,30,20,.18)"; g.fillRect(312, 340, 100, 560); g.restore(); tr(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
-      crown(g, v ? [[150, 300, 140], [450, 290, 140], [300, 190, 170], [240, 360, 110], [380, 360, 110]] : [[180, 260, 150], [420, 250, 150], [300, 150, 160], [300, 340, 120]], GREENS, 8);
-      for (const x of v ? [170, 440] : [210, 390]) { g.beginPath(); g.moveTo(x, 340); g.quadraticCurveTo(x + 20, 480, x - 6, 620); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = "#5fae5a"; g.lineWidth = 4; g.stroke(); for (let y = 380; y < 620; y += 50) { ell(g, x + 8, y, 14, 8, 0.6); fs(g, G2, 3); } }
-      for (const [x, y] of v ? [[220, 200], [400, 250], [300, 120]] : [[240, 180], [360, 140], [420, 280]]) hibiscus(g, x, y, 20, x % 2 ? HIB : YEL, x % 2 ? HIBD : "#f0a020", 3.5, x);
+      // (prop audit) the crown is clumps of drooping pointed leaves, back clumps in shade, front and top ones lit; boughs
+      // run out to them; vines hang from the lower clumps; yellow flowers dotted in
+      for (const [x1, y1] of v ? [[150, 300], [450, 290], [300, 200]] : [[180, 260], [420, 250], [300, 160]]) { g.beginPath(); g.moveTo(300, 420); g.quadraticCurveTo((300 + x1) / 2, 360, x1, y1); g.strokeStyle = O; g.lineWidth = 30; g.lineCap = "round"; g.stroke(); g.strokeStyle = "#9a6a48"; g.lineWidth = 20; g.stroke(); }
+      g.lineCap = "butt";
+      const SH = [G1, G1, G2, G3], MD = [G1, G2, G3, G4];
+      const cl = v ? [[150, 300, 140, SH, 31], [450, 290, 140, SH, 32], [300, 190, 166, MD, 33], [236, 362, 108, MD, 34], [384, 360, 108, MD, 35]] : [[180, 260, 148, SH, 41], [420, 250, 148, SH, 42], [300, 150, 156, MD, 43], [300, 346, 116, MD, 44]];
+      for (const [x, y, r, pal, sd] of cl) leafClump(g, x, y, r, pal, 7, sd + v, Math.PI * 0.8, Math.round(r / 11));
+      for (const x of v ? [170, 440] : [210, 390]) { g.beginPath(); g.moveTo(x, 360); g.quadraticCurveTo(x + 20, 480, x - 6, 620); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.strokeStyle = "#5fae5a"; g.lineWidth = 5; g.stroke(); for (let y = 400; y < 620; y += 46) pleaf(g, x + 6, y, x + 30, y + 8, 7, 0.1, G2, G3, 3, false); }
+      for (const [x, y] of v ? [[220, 200], [400, 250], [300, 120], [150, 290]] : [[240, 180], [360, 140], [420, 280], [190, 300]]) hibiscus(g, x, y, 20, YEL, "#f0a020", 3.5, x);
     }, 1.2);
   }
   // THE WATERFALL into the jungle pool (1600 x 1300, at 1): mossy black-rock cliffs topped with jungle, the water falling
@@ -520,7 +658,13 @@ window.VOLCANO = (() => {
         for (let k = 0; k < 6; k++) { ell(g, x + 60 + k * w / 6, y + 40 + (k % 2) * h * 0.4, 50, 22); g.fillStyle = "#4f9a5a"; g.fill(); }   // moss
         g.restore(); rr(g, x, y, w, h, 40); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
       }
-      crown(g, [[160, 260, 150], [380, 210, 160], [600, 250, 120], [1000, 220, 140], [1220, 190, 160], [1450, 250, 140]], GREENS, 9);
+      // (prop audit) the cliff tops: palms and fern fans, no circle blobs
+      for (const [x, y, hgt, lean] of [[200, 392, 250, -40], [440, 252, 230, 30], [1080, 232, 240, -30], [1330, 342, 250, 40], [1500, 342, 180, -20]]) smallPalm(g, x, y, hgt, lean, 26, 7);
+      for (const [x, y, s] of [[110, 392, 0.9], [330, 252, 0.9], [590, 254, 1], [990, 232, 1], [1220, 232, 0.9], [1430, 342, 1]]) {
+        for (const [a, c1, c2] of [[-2.85, G1, G2], [-0.3, G1, G2], [-2.35, G2, G3], [-0.8, G2, G3], [-1.9, G2, G4], [-1.25, G3, G4], [-1.57, G3, G4]]) {
+          const len = 150 * s; leaf(g, x, y + 6, x + Math.cos(a) * len * 0.5, y + Math.sin(a) * len - 20 * s, x + Math.cos(a) * len, y + Math.sin(a) * len * 0.75 + 30 * s, 24 * s, c1, c2, 6, 9);
+        }
+      }
       // the water: a wide sheet from the notch, widening as it falls
       const sheet = () => { g.beginPath(); g.moveTo(WF.x0, WF.top); g.quadraticCurveTo(WF.x0 - 20, 700, WF.x0 - 60, WF.foot); g.lineTo(WF.x1 + 60, WF.foot); g.quadraticCurveTo(WF.x1 + 20, 700, WF.x1, WF.top); g.closePath(); };
       sheet(); fs(g, "#8fe3f0", 9);
@@ -600,9 +744,20 @@ window.VOLCANO = (() => {
   }
   function vent() {   // a steam vent: a cracked mound with a glowing slit (steam drawn live from its top)
     return bake(300, 170, (g) => {
-      shadow(g, 150, 162, 130, 7);
-      lumpPath(g, 150, 160, 270, 110, 91, 8); g.save(); g.clip(); rockTex(g, 10, 40, 280, 130, 92, 0); g.restore(); lumpPath(g, 150, 160, 270, 110, 91, 8); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
-      ell(g, 150, 66, 50, 14); fs(g, "#2a2028", 5); ell(g, 150, 68, 30, 6); g.fillStyle = LAVA; g.fill();
+      // (prop audit) two tones of rock (a lit left, a shaded right), cracks glowing orange down its sides, a sulphur-yellow
+      // crust round the mouth, a few pebbles at its foot
+      shadow(g, 150, 162, 136, 7);
+      lumpPath(g, 150, 160, 270, 110, 91, 8); g.save(); g.clip(); rockTex(g, 10, 40, 280, 130, 92, 0);
+      g.fillStyle = "rgba(255,255,255,.08)"; g.fillRect(0, 0, 110, 170); g.fillStyle = "rgba(20,10,20,.2)"; g.fillRect(190, 0, 120, 170);
+      for (const pts of [[[128, 74], [116, 96], [122, 116], [104, 140], [98, 162]], [[176, 76], [190, 100], [184, 122], [206, 146]], [[150, 80], [154, 104]]]) {
+        const line = (col, w) => { g.beginPath(); pts.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); g.strokeStyle = col; g.lineWidth = w; g.lineCap = "round"; g.lineJoin = "round"; g.stroke(); };
+        line(LAVAC, 10); line(LAVA, 6); line(LAVAL, 2.5);
+      }
+      g.restore(); lumpPath(g, 150, 160, 270, 110, 91, 8); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      ell(g, 150, 66, 64, 20); fs(g, "#e6cf52", 5);   // the sulphur crust
+      for (const [x, y] of [[100, 66], [118, 76], [184, 76], [200, 64], [132, 54], [170, 53]]) { circ(g, x, y, 4); g.fillStyle = "#c9ad34"; g.fill(); }
+      ell(g, 150, 66, 44, 12); fs(g, "#2a2028", 5); ell(g, 150, 68, 28, 5); g.fillStyle = LAVA; g.fill(); ell(g, 146, 68, 12, 2.5); g.fillStyle = LAVAL; g.fill();
+      for (const [x, y, r] of [[34, 160, 9], [52, 164, 6], [258, 160, 10], [276, 164, 6]]) { g.beginPath(); g.ellipse(x, y - r * 0.4, r * 1.2, r, 0, Math.PI, 0); g.closePath(); fs(g, ROCKL, 3.5); }
     }, 1.5);
   }
 
@@ -618,18 +773,44 @@ window.VOLCANO = (() => {
       }
       rr(g, 220, 420, 320, 110, 30); fs(g, CREAM, 7); words(g, "Lava Bridge", 380, 476, 280, 52, CORAL);
       for (const x of [104, 656]) {
-        rr(g, x - 52, 280, 104, 970, 30); g.save(); rr(g, x - 52, 280, 104, 970, 30); g.clip(); rockTex(g, x - 60, 270, 120, 990, 100 + x, 1); g.restore(); rr(g, x - 52, 280, 104, 970, 30); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
-        tikiFace(g, x, 600, 92, 150, x < 300 ? 0 : 1, 5); tikiFace(g, x, 900, 92, 150, 2, 5);
-        rr(g, x - 60, 280, 120, 34, 12); fs(g, GOLD, 6);
-        g.beginPath(); g.moveTo(x - 56, 246); g.lineTo(x + 56, 246); g.lineTo(x + 36, 290); g.lineTo(x - 36, 290); g.closePath(); fs(g, BAMBD, 6);
+        // (prop audit) thicker posts, the calm faces
+        rr(g, x - 68, 280, 136, 970, 30); g.save(); rr(g, x - 68, 280, 136, 970, 30); g.clip(); rockTex(g, x - 76, 270, 152, 990, 100 + x, 1); g.fillStyle = "rgba(20,10,20,.18)"; g.fillRect(x + 30, 270, 60, 990); g.restore(); rr(g, x - 68, 280, 136, 970, 30); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+        tikiFace(g, x, 580, 118, 180, x < 300 ? 0 : 1, 5); tikiFace(g, x, 880, 118, 180, 2, 5);
+        rr(g, x - 78, 280, 156, 36, 12); fs(g, GOLD, 6); g.fillStyle = "#ffe08a"; g.fillRect(x - 66, 286, 60, 6);
+        g.beginPath(); g.moveTo(x - 66, 244); g.lineTo(x + 66, 244); g.lineTo(x + 44, 290); g.lineTo(x - 44, 290); g.closePath(); fs(g, BAMBD, 6);
       }
     }, 1);
   }
   function vanchor() {   // a lava-stone bollard with the rope tied round it
     return bake(200, 190, (g) => {
-      shadow(g, 100, 184, 80, 6);
-      lumpPath(g, 100, 184, 150, 150, 111, 8); g.save(); g.clip(); rockTex(g, 20, 30, 160, 160, 112, 0); g.restore(); lumpPath(g, 100, 184, 150, 150, 111, 8); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
-      for (let k = 0; k < 3; k++) { g.beginPath(); g.ellipse(100, 92 + k * 16, 72, 12, 0, 0, Math.PI); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = "#e0b878"; g.lineWidth = 7; g.stroke(); }
+      // (prop audit) a squared basalt bollard: a lit face and a shaded side, a carved cap, the rope wrapped round three
+      // times and knotted, a frayed end hanging; a fern and a plumeria at its foot
+      shadow(g, 100, 184, 84, 6);
+      rr(g, 62, 54, 76, 132, 10); g.fillStyle = ROCK; g.fill();
+      g.save(); rr(g, 62, 54, 76, 132, 10); g.clip(); g.fillStyle = ROCKL; g.fillRect(62, 50, 16, 140); g.fillStyle = ROCKD; g.fillRect(114, 50, 30, 140);
+      for (const [x, y] of [[90, 150], [104, 166], [82, 172]]) { circ(g, x, y, 3); g.fillStyle = "rgba(25,18,30,.5)"; g.fill(); } g.restore();
+      rr(g, 62, 54, 76, 132, 10); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      // the cap: a wider block, a lit top, a carved groove
+      const capP = () => { g.beginPath(); g.moveTo(50, 62); g.lineTo(50, 42); g.quadraticCurveTo(100, 6, 150, 42); g.lineTo(150, 62); g.closePath(); };
+      capP(); g.fillStyle = ROCKL; g.fill();
+      g.save(); capP(); g.clip(); g.fillStyle = "#7a6f82"; g.fillRect(118, 0, 40, 70); g.fillStyle = ROCKE; g.beginPath(); g.moveTo(60, 40); g.quadraticCurveTo(84, 22, 104, 22); g.lineTo(104, 30); g.quadraticCurveTo(86, 30, 64, 44); g.closePath(); g.fill();
+      g.fillStyle = ROCKD; g.fillRect(44, 48, 112, 5); g.restore();
+      capP(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      // the rope: three wraps, a twist on each, then a knot at the front with two ends
+      for (let k = 2; k >= 0; k--) {
+        const y = 80 + k * 20;
+        g.beginPath(); g.ellipse(100, y, 50, 9, 0, 0, Math.PI); g.strokeStyle = O; g.lineWidth = 15; g.lineCap = "round"; g.stroke(); g.strokeStyle = ROPE; g.lineWidth = 9; g.stroke();
+        g.strokeStyle = "#b88a4e"; g.lineWidth = 3; for (let j = 0; j < 6; j++) { const a = Math.PI * (0.12 + j * 0.15), px = 100 + Math.cos(a) * 50, py = y + Math.sin(a) * 9; g.beginPath(); g.moveTo(px - 3, py - 4); g.lineTo(px + 3, py + 4); g.stroke(); }
+      }
+      circ(g, 104, 112, 12); fs(g, ROPE, 5); g.strokeStyle = "#b88a4e"; g.lineWidth = 3; g.beginPath(); g.arc(104, 112, 6, 0.5, 2.6); g.stroke();
+      for (const [ex, ey, d] of [[98, 150, -1], [116, 146, 1]]) {
+        g.beginPath(); g.moveTo(104 + d * 4, 120); g.quadraticCurveTo(104 + d * 12, 134, ex, ey); g.strokeStyle = O; g.lineWidth = 13; g.stroke(); g.strokeStyle = ROPE; g.lineWidth = 7; g.stroke();
+        for (const s of [-1, 0, 1]) { g.beginPath(); g.moveTo(ex + s * 3, ey); g.lineTo(ex + s * 6, ey + 10); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); }
+      }
+      g.lineCap = "butt";
+      // a little fern at the foot, a plumeria
+      for (const a of [-2.7, -2.2, -1.75]) leaf(g, 58, 186, 58 + Math.cos(a) * 22, 186 + Math.sin(a) * 34, 58 + Math.cos(a) * 52, 186 + Math.sin(a) * 34 + 10, 9, G2, G3, 3, 6);
+      plumeria(g, 148, 174, 15, PLUM, 3, 0.4);
     });
   }
   // a lava fall off the caldera's wall (1200 x 1300, at 1): jagged basalt blocks, the lava pouring from a notch into a
@@ -723,10 +904,16 @@ window.VOLCANO = (() => {
       // jungle climbing the gullies, a scalloped skirt round the foot
       seed = 43; const greens = [];
       for (let k = 0; k < 26; k++) { const x = 170 + rnd() * 1260, d = Math.abs(x - 800) / 800, y = H - 40 - (1 - d) * (180 + rnd() * 160) - rnd() * 60; greens.push([x, y, 50 + rnd() * 50]); }
-      crown(g, greens, GREENS, 0);
+      // (prop audit) the gully jungle: little pointed tree crowns in two greens, no circle blobs
+      greens.sort((a, b) => a[1] - b[1]);
+      for (const [x, y, r] of greens) { treeTuft(g, x - r * 0.4, y + r * 0.5, r * 0.8, G1, G2, 4); treeTuft(g, x + r * 0.42, y + r * 0.55, r * 0.7, G1, G2, 4); treeTuft(g, x, y + r * 0.62, r, G2, G3, 4); }
       g.restore();
       cone(); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
-      crown(g, [[185, 1105, 95], [320, 1080, 115], [470, 1110, 105], [1130, 1110, 105], [1280, 1080, 115], [1415, 1105, 95], [640, 1130, 90], [960, 1130, 90], [800, 1140, 80]], GREENS, 7);
+      // the jungle fringe round its foot: a back row of tall pointed crowns, palms poking up, a lighter front row
+      const MR = mkr(57);
+      for (let x = 130; x <= 1470; x += 62) { const d = Math.abs(x - 800) / 800; treeTuft(g, x, H + 30, 150 + MR() * 70 - d * 60, G1, G2, 6); }
+      for (const [x, hgt, ln] of [[250, 200, -20], [520, 230, 25], [1060, 220, -25], [1350, 200, 20]]) smallPalm(g, x, H - 60, hgt, ln, 16, 5);
+      for (let x = 100; x <= 1500; x += 54) treeTuft(g, x, H + 40, 100 + MR() * 46 - Math.abs(x - 800) / 800 * 30, G2, G3, 6);
       // the crater rim and its glow, lava rivers down the flank
       ell(g, 800, 170, 160, 32); fs(g, "#3a3140", 7); ell(g, 800, 174, 126, 19); g.fillStyle = LAVA; g.fill(); ell(g, 790, 172, 74, 9); g.fillStyle = LAVAL; g.fill();
       for (const tr of VF.trickles) { g.beginPath(); tr.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.strokeStyle = "rgba(255,120,40,.35)"; g.lineWidth = 34; g.stroke(); g.strokeStyle = O; g.lineWidth = 22; g.stroke(); g.strokeStyle = LAVAD; g.lineWidth = 14; g.stroke(); g.strokeStyle = LAVAL; g.lineWidth = 5; g.stroke(); }
@@ -789,24 +976,54 @@ window.VOLCANO = (() => {
     // far: the sea's horizon with purple islands on it, a shine on the water
     const isl = (x) => { let m = h * 0.72; for (const [cx, r, hh] of [[0.12, 0.08, 0.2], [0.33, 0.05, 0.12], [0.58, 0.1, 0.26], [0.86, 0.06, 0.16]]) { const d = (x / w - cx) / r; if (Math.abs(d) < 1) m = Math.min(m, h * 0.72 - Math.pow(1 - d * d, 0.8) * h * hh); } return m; };
     const far = layer(isl, "#b49ad6", "rgba(110,80,140,.45)", (c) => {
+      // (prop audit) a second, shaded tone low on each island
+      c.beginPath(); c.moveTo(0, h * 0.72); for (let x = 0; x <= w; x += 4) c.lineTo(x, isl(x) + (h * 0.72 - isl(x)) * 0.45); c.lineTo(w, h * 0.72); c.closePath(); c.fillStyle = "#9c82c4"; c.fill();
       c.fillStyle = "#9fdde6"; c.fillRect(0, h * 0.72, w, h);
       c.fillStyle = "rgba(255,240,200,.7)"; for (let k = 0; k < 40; k++) { const x = (k * 97) % w, y = h * (0.75 + ((k * 37) % 20) / 100); c.fillRect(x, y, 10 + (k % 4) * 8, 1.6); }
     });
+    // (prop audit) tiny palm silhouettes on the two big islands
+    let farMin = h;
+    { const fc = far.getContext("2d"); fc.setTransform(DPR, 0, 0, DPR, 0, 0); fc.lineCap = "round"; fc.lineJoin = "round";
+      for (const [u, k] of [[0.1, 1], [0.135, 0.8], [0.56, 1], [0.6, 1.1], [0.625, 0.8]]) {
+        const x = w * u, y = isl(x) + 1, s = h * 0.06 * k, tx = x + s * 0.2, ty = y - s * 1.3; farMin = Math.min(farMin, ty - s * 0.4);
+        fc.beginPath(); fc.moveTo(x, y); fc.quadraticCurveTo(x, y - s * 0.7, tx, ty); fc.strokeStyle = "#7d65a6"; fc.lineWidth = Math.max(1.6, s * 0.12); fc.stroke();
+        for (let j = 0; j < 5; j++) { const a = Math.PI * (1.05 + j * 0.225); fc.beginPath(); fc.moveTo(tx, ty); fc.quadraticCurveTo(tx + Math.cos(a) * s * 0.4, ty + Math.sin(a) * s * 0.35 - s * 0.1, tx + Math.cos(a) * s * 0.7, ty + Math.sin(a) * s * 0.2 + s * 0.2); fc.lineWidth = Math.max(1.6, s * 0.14); fc.stroke(); }
+      } }
     seed = 3;
     // mid: scalloped jungle hills, colour-blocked
     const humps = []; for (let x = -40; x < w + 80; x += 60 + rnd() * 60) humps.push([x, 44 + rnd() * 50, 0.2 + rnd() * 0.2]);
     const midTop = (x) => { let m = h * 0.84; for (const [hx, r, hh] of humps) { const d = (x - hx) / r; if (Math.abs(d) < 1) m = Math.min(m, h * 0.84 - Math.sqrt(1 - d * d) * h * hh); } return m; };
     let midMin = h;   // (round 2) the crowns' real top, so the crop below never slices them flat
+    // (prop audit: no circle blobs) a layered jungle canopy: pointed tree crowns, a palm between some of them, banana
+    // leaves at their feet, in three greens over a darker base band
     const mid = A.bake(w * DPR, h * DPR, (c) => {
-      c.scale(DPR, DPR); c.lineJoin = "round";
-      for (const [hx, r, hh] of humps) {
-        const cy = h * 0.84 - h * hh * 0.4, rr2 = Math.min(Math.max(r * 0.9, h * hh), (cy - 3) / 1.15);   // (round 2, Jaime: the crowns were cut flat along the canvas top)
-        midMin = Math.min(midMin, cy - rr2 * 1.15);
-        scallop(c, hx, cy, rr2, 14, hx * 0.01); c.fillStyle = "#3f9a62"; c.fill(); c.strokeStyle = "rgba(122,78,50,.5)"; c.lineWidth = 1.6; c.stroke();
-        scallop(c, hx - rr2 * 0.06, cy - rr2 * 0.14, rr2 * 0.8, 12, hx * 0.02); c.fillStyle = "#58b670"; c.fill();
-        scallop(c, hx - rr2 * 0.16, cy - rr2 * 0.34, rr2 * 0.46, 9, hx * 0.03); c.fillStyle = "#86d488"; c.fill();
+      c.scale(DPR, DPR); c.lineJoin = "round"; c.lineCap = "round";
+      const MR = mkr(9), lw = 1.6, crownAt = (x, y, s, c1, c2) => {   // a broad pointed crown: a jagged top of leaf tips
+        const P = []; for (let k = 0; k <= 10; k++) { const a = Math.PI + k / 10 * Math.PI, q = k % 2 ? 0.8 : 1.04; P.push([x + Math.cos(a) * s * q, y + Math.sin(a) * s * q * (k === 5 ? 1.18 : 1)]); }
+        const path = () => { c.beginPath(); c.moveTo(x - s, y + s * 0.5); P.forEach(([px, py]) => c.lineTo(px, py)); c.lineTo(x + s, y + s * 0.5); c.closePath(); };
+        path(); c.fillStyle = c1; c.fill();
+        c.save(); path(); c.clip(); c.beginPath(); c.moveTo(x - s * 1.2, y - s * 1.4); c.lineTo(x + s * 0.1, y - s * 1.4); c.lineTo(x - s * 0.3, y + s); c.lineTo(x - s * 1.2, y + s); c.closePath(); c.fillStyle = c2; c.fill(); c.restore();
+        path(); c.strokeStyle = "rgba(122,78,50,.5)"; c.lineWidth = lw; c.stroke();
+        midMin = Math.min(midMin, y - s * 1.24);
+      };
+      humps.forEach(([hx, r, hh], k) => {
+        const cy = h * 0.84 - h * hh * 0.45, s = Math.min(Math.max(r * 0.85, h * hh * 0.95), (cy - 4) / 1.24);
+        if (k % 2 === 0) {   // a palm rising behind every other crown
+          const px = hx + r * 0.7, py = h * 0.84, tx = px + r * 0.1, ty = Math.max(r * 0.5, cy - s * 1.45);
+          c.beginPath(); c.moveTo(px, py); c.quadraticCurveTo(px, (py + ty) / 2, tx, ty); c.strokeStyle = "rgba(122,78,50,.6)"; c.lineWidth = 4.4; c.stroke(); c.strokeStyle = "#a88a5e"; c.lineWidth = 2.4; c.stroke();
+          for (let j = 0; j < 5; j++) { const a = Math.PI * (1.0 + j * 0.25), fl = r * 0.45; c.beginPath(); c.moveTo(tx, ty); c.quadraticCurveTo(tx + Math.cos(a) * fl * 0.6, ty + Math.sin(a) * fl * 0.5 - fl * 0.15, tx + Math.cos(a) * fl, ty + Math.sin(a) * fl * 0.3 + fl * 0.3); c.strokeStyle = "rgba(122,78,50,.6)"; c.lineWidth = 6; c.stroke(); c.strokeStyle = j % 2 ? "#3f9a62" : "#58b670"; c.lineWidth = 3.6; c.stroke(); }
+          midMin = Math.min(midMin, ty - r * 0.2);
+        }
+        crownAt(hx, cy, s, "#3f9a62", "#58b670");
+        crownAt(hx - s * 0.12, cy + s * 0.3, s * 0.62, "#58b670", "#86d488");
+        MR();
+      });
+      c.fillStyle = "#357f52"; c.fillRect(0, h * 0.84, w, h);
+      for (let x = 10; x < w; x += 26 + MR() * 30) {   // banana leaves along the base band
+        const ln = h * (0.07 + MR() * 0.05), a = -Math.PI / 2 + (MR() - 0.5) * 1.2, y = h * 0.86;
+        c.beginPath(); c.ellipse(x + Math.cos(a) * ln * 0.5, y + Math.sin(a) * ln * 0.5, ln * 0.5, ln * 0.18, a, 0, Math.PI * 2); c.fillStyle = MR() < 0.5 ? "#4aa866" : "#5cba70"; c.fill(); c.strokeStyle = "rgba(122,78,50,.5)"; c.lineWidth = lw; c.stroke();
+        c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * ln * 0.95, y + Math.sin(a) * ln * 0.95); c.strokeStyle = "#357f52"; c.lineWidth = 1.6; c.stroke();
       }
-      c.fillStyle = "#3f9a62"; c.fillRect(0, h * 0.84, w, h);
     }, 1);
     // near: a line of bright palms and a few huts on the shore
     const nearTop = (x) => h * 0.92 + Math.sin(x / w * TAU * 5 + 2) * h * 0.02;
@@ -834,7 +1051,7 @@ window.VOLCANO = (() => {
       y0 = Math.max(0, Math.floor(y0 - 3)); y1 = Math.min(h, Math.ceil(y1 + 3));
       const out = A.mk(c.width, (y1 - y0) * DPR); out.getContext("2d").drawImage(c, 0, -y0 * DPR); return { img: out, y: y0, h: y1 - y0 };
     };
-    const layers = [crop(far, span(isl, -1), h), crop(mid, Math.min(midMin, span(midTop, -1)) - 2, h), crop(near, Math.min(nearMin, span(nearTop, -1)), h)];
+    const layers = [crop(far, Math.min(farMin, span(isl, -1)), h), crop(mid, Math.min(midMin, span(midTop, -1)) - 2, h), crop(near, Math.min(nearMin, span(nearTop, -1)), h)];
     sky = { key: W + "x" + H + "x" + DPR, grad, layers, w, h, haze, hh, sun: SC.sunArt(H * 0.36 * DPR / 200),
       clouds: [0, 1, 2, 3].map((k) => { const cw = W * [0.1, 0.13, 0.16, 0.22][k]; return { img: SC.cloudArt(k % 2, cw * DPR / 240), w: cw }; }) };
     bakeCaldera(W, H, horizon, DPR);
@@ -1585,13 +1802,14 @@ window.VOLCANO = (() => {
     g.fillStyle = "rgba(255,240,220,.5)"; g.beginPath(); g.ellipse(ox - r * 0.38, oy - hy - r * 1.42, r * 0.18, r * 0.1, -0.6, 0, Math.PI * 2); g.fill();
     if (clipIt) g.restore();
   }
-  function coconut() {   // a coconut: round and brown, hairy fibre strokes, its three eyes
+  function coconut() {   // a coconut: round and brown, fibre hatching, three small pores in a tight triangle at its top
     return bake(200, 200, (g) => {
       circ(g, 100, 100, 90); g.fillStyle = "#8a5a32"; g.fill();
-      g.save(); circ(g, 100, 100, 90); g.clip(); ell(g, 140, 140, 100, 90); g.fillStyle = "rgba(60,30,20,.2)"; g.fill();
-      g.strokeStyle = "#6a4024"; g.lineWidth = 4; for (let k = 0; k < 22; k++) { const a = k * 0.29, x = 100 + Math.cos(a * 3) * 60, y = 100 + Math.sin(a * 2) * 60; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 14, y + 6); g.stroke(); }
-      g.restore();
-      for (const [x, y] of [[80, 70], [112, 66], [96, 92]]) { circ(g, x, y, 9); g.fillStyle = "#4a2c1a"; g.fill(); }
+      g.save(); circ(g, 100, 100, 90); g.clip(); ell(g, 140, 140, 100, 90); g.fillStyle = "#74482a"; g.fill();
+      g.strokeStyle = "#5e3820"; g.lineWidth = 4; g.lineCap = "round";
+      for (let k = 0; k < 30; k++) { const a = k * 2.399, rr2 = 26 + (k * 37 % 58), x = 100 + Math.cos(a) * rr2, y = 106 + Math.sin(a) * rr2 * 0.9, d = Math.atan2(y - 20, x - 100); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(d) * 14, y + Math.sin(d) * 14); g.stroke(); }
+      g.lineCap = "butt"; g.restore();
+      for (const [x, y] of [[93, 26], [107, 26], [100, 37]]) { circ(g, x, y, 4.5); g.fillStyle = "#4a2c1a"; g.fill(); }
       circ(g, 100, 100, 90); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
     });
   }
@@ -1693,7 +1911,7 @@ window.VOLCANO = (() => {
     SP.lhouse = M(lighthouse()); SP.vfern = M(fern()); SP.monst = M(monstera()); SP.hibis = M(hibisBush()); SP.plum = M(plumTree());
     SP.wfall = M(waterfall()); SP.tgate = M(tikiGate()); SP.parch = M(palmArch()); SP.vbrail = M(bambooRail()); SP.vent = M(vent());
     SP.vtower = M(vtower()); SP.vanchor = M(vanchor()); SP.lfall = M(lavaFall()); SP.lflow = M(lavaCone()); SP.vfar = M(volcanoFar());
-    SP.vcoco = M(coconut()); SP.tikihead = M(A.bake(220, 300, (g) => tikiFace(g, 110, 10, 200, 280, 0, 6), 1));
+    SP.vcoco = M(coconut()); SP.tikihead = M(A.bake(240, 300, (g) => tikiFace(g, 120, 10, 196, 280, 0, 6), 1));
     SP.vo_pface = M(portalFace()); SP.vo_tuft0 = M(grassTuft(0)); SP.vo_tuft1 = M(grassTuft(1)); SP.vo_fpatch = M(flowerPatch());
     SP.vflower = M(A.bake(60, 60, (g) => hibiscus(g, 30, 32, 24, HIB, HIBD, 3, 0.3)));
     bakeTurtles(SP);
@@ -1712,7 +1930,8 @@ window.VOLCANO = (() => {
     GLOW = radial(128, [[0, "rgba(255,190,110,.95)"], [0.35, "rgba(255,150,70,.4)"], [1, "rgba(255,130,60,0)"]]);
     BLOOM = radial(128, [[0, "rgba(255,255,248,.95)"], [0.4, "rgba(255,252,236,.4)"], [1, "rgba(255,250,230,0)"]]);
     BLOOMC = radial(128, [[0, "rgba(255,220,150,.95)"], [0.4, "rgba(255,150,70,.45)"], [1, "rgba(255,120,50,0)"]]);
-    SP.vglow = radial(128, [[0, "rgba(255,210,110,.95)"], [0.5, "rgba(255,130,50,.4)"], [1, "rgba(255,110,40,0)"]]);
+    // (prop audit) the crater's glow: flat concentric ovals with hard edges sitting on the lava pool, no blur (pulsing, live)
+    SP.vglow = A.bake(128, 128, (g) => { ell(g, 64, 64, 48, 18); g.fillStyle = "#ffb45e"; g.fill(); ell(g, 64, 64, 34, 12); g.fillStyle = "#ffd27a"; g.fill(); ell(g, 64, 64, 18, 6); g.fillStyle = "#fff0c8"; g.fill(); }, 1);
     VIGN = A.bake(320, 160, (g) => { const gr = g.createRadialGradient(160, 92, 30, 160, 80, 190); gr.addColorStop(0, "rgba(40,16,16,0)"); gr.addColorStop(0.55, "rgba(40,16,16,.2)"); gr.addColorStop(1, "rgba(40,16,16,.62)"); g.fillStyle = gr; g.fillRect(0, 0, 320, 160); }, 1);
     PLAQUE1 = M(A.bake(360, 94, (g) => { rr(g, 6, 6, 348, 82, 16); fs(g, WOODL, 7); words(g, "VOLCANO TUNNEL", 180, 48, 310, 40); }));
     PLAQUE2 = M(A.bake(360, 94, (g) => { rr(g, 6, 6, 348, 82, 16); fs(g, WOODL, 7); words(g, "THIS WAY OUT", 180, 48, 310, 40); }));
