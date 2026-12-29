@@ -1075,7 +1075,7 @@
     $("line").querySelectorAll(".pol .nm").forEach((n) => { for (let fs = parseFloat(getComputedStyle(n).fontSize) || 12; n.scrollWidth > n.clientWidth && fs > 9; ) n.style.fontSize = (fs -= 0.5) + "px"; });
     // the whole cast, to pin from
     const left = L.filter((x) => !x).length;
-    $("castHead").textContent = left ? `Tap a friend to pin them up, or drag them to a spot (${left} ${left === 1 ? "spot" : "spots"} left)` : "The wall is full. Tap a photo to take it down, or drag a friend onto one to swap.";
+    $("castHead").textContent = left ? `Tap a friend to pin them up (${left} ${left === 1 ? "spot" : "spots"} left)` : "The wall is full. Tap a photo to take it down, or drag a friend onto one to swap.";
     $("castGrid").innerHTML = FRIENDS.map((f) => { const on = L.includes(f.id);
       return `<button class="cf${on ? " on" : ""}" data-f="${f.id}" aria-pressed="${on}" aria-label="${f.name}${on ? ", on the wall. Tap to take down" : ""}"><span class="ring">${drawFriend(f, selOf(f), f.head, 60)}</span>${on ? PIN : ""}<span class="nm">${f.name}</span></button>`; }).join("");
   }
@@ -1162,7 +1162,7 @@
       if (suppressClick) { suppressClick = false; e.preventDefault(); e.stopPropagation(); return; }   // the click a drop makes
       const c = e.target.closest(".cf"); if (c) return tapFriend(c.dataset.f);
       const p = e.target.closest(".pol"); if (!p) return;
-      if (p.dataset.id) takeDown(+p.dataset.spot); else wallHint("Tap a friend below to pin them up, or drag one here.");
+      if (p.dataset.id) takeDown(+p.dataset.spot); else wallHint("Tap a friend below to pin them up.");
     }, true);
   }
 
