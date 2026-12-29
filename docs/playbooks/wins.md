@@ -25,6 +25,19 @@ unless she asks; an art pass never changes how a win behaves.
 
       // Lantern Festival, js/game.js: the backdrop is the #win overlay; the card is a child of it
       $('win').addEventListener('click', (e) => { if (e.target.id === 'win') closeWin(); });
+
+  Most games also ignore taps in the card's first 400 ms (`cardAt = performance.now()` when the card shows), so the
+  tap that skipped the show can't close it (Stained Glass, `js/app.js`). A card with **no backdrop** of its own
+  (Wobble Rock's ribbon, the `#endCard` games) uses one page-level handler instead:
+
+      document.addEventListener("click", (e) => {
+        if (!$("ribbon").classList.contains("show") || performance.now() - cardAt < 400) return;
+        if (e.target.closest("#ribbon, button, a, input, select, label, dialog")) return;   // the card and every button
+        $("admire-btn").click();
+      });
+
+  If a part of the show still runs over the card (Lofty's balloon storm), ignore taps until it's gone. Booth cards,
+  results screens and mid-game choices (Two by Two's Keep going) don't take it: `NO_AROUND` in `tools/check_wins.py`.
 - A loss is soft: a gentle sound and a kind line. Never "game over".
 
 ## Reference code (Hoodoo Digs, `hoodoo-digs/js/game.js`, `winShow`)

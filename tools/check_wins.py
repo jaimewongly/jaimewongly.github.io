@@ -10,7 +10,8 @@ WARN only (text matching can't be sure; check the game itself before changing it
 - the How to play box: a click handler on it that checks `e.target` (closes only outside the card), or no click
   handler that closes it at all (it should close on a tap anywhere);
 - the win card: no click handler on the win card's backdrop that closes it (a tap around the card should close
-  it like "Admire it", wins.md). Games with no win card (a toast, a booth score) can ignore this one.
+  it like "Admire it", wins.md). A card with no backdrop can use one page-level click handler that clicks Admire it.
+  Games with no such card (a booth score, a results screen) are listed in NO_AROUND with the reason.
 A game whose win is a short toast or a booth score may not need the skip: note it in DRIFT.md instead.
 """
 import os, re, sys
@@ -23,7 +24,20 @@ GENERIC = re.compile(r"""querySelectorAll\(\s*["'][^"']*(?:dialog|modal|sheet|ov
 SKIP = re.compile(r"(?i)function\s+skip|skip(?:Show|Win|It|On|To|All|Anim)\b|\.skip\(|skip\s*[:=]\s*(?:\(|function)|data-skip|skip-chip|skipChip")
 ON_TAP = re.compile(r"""(?:addEventListener\(\s*["'](?:click|pointerdown|pointerup)["']|\.onclick\s*=)""")
 CLOSES = re.compile(r"\.close\(|hidden\s*=\s*true|setAttribute\(\s*[\"']hidden|classList\.(?:remove|toggle)\(|closeHelp|hideHelp|shut|\.open\s*=\s*false|display\s*=\s*[\"']none")
-WINISH = re.compile(r"win|result|finish|complete|solved|end-?card|hole-?card|world-?card", re.I)
+WINISH = re.compile(r"win|result|finish|complete|solved|end-?card|end-?back|hole-?card|world-?card", re.I)
+# a card with no backdrop of its own: one click handler on the whole page that does what Admire it does
+DOC_AROUND = re.compile(r"(?i)admire|cardX")
+# games whose win screen is not a card over the board, so a tap-around close doesn't fit (checked by hand, 2026-12-29)
+NO_AROUND = {
+    "crossroads": "a booth-style round: the score card is the start/again hub of an endless round, no board to admire",
+    "mole-pop": "a booth game: keeps its banded score card (wins.md), nothing left to admire",
+    "double-bubble": "2048-style: the card is a Keep going / New game choice mid-game, not a finished board",
+    "dress-up": "no win: a dress-up toy with no end",
+    "fish-tanks": "the card is an inline panel under the board, so nothing is covered and there is no backdrop",
+    "racer": "the race ends on a results screen (podium and list), not a card over the track",
+    "sunny-slice-pizzeria": "the day ends on a Phaser results card (Next day / Shop / Home), not a finished board",
+    "sweet-sleuth": "already closes on a tap on its backdrop (#card, e.target check), the same as Admire it",
+}
 WIN_BTN = re.compile(r"btn|button|new|again|next|admire|share|all\b|play|close-?btn|thumb|name", re.I)   # the card's own buttons
 WIN_CLOSES = re.compile(CLOSES.pattern + r"|admire|close\w*\(|dismiss\w*\(|hide\w*\(|onward|skip", re.I)
 TARGET = re.compile(r"\.target\s*(?:===?|!==?)|(?:===?|!==?)\s*\w+\.target\b|\.target\.closest\(|contains\(\s*\w+\.target\)")
@@ -62,7 +76,11 @@ def check(folder):
         who = ln[:m.start()] if m else ""
         if m and WINISH.search(who) and not WIN_BTN.search(who):
             wins.append("\n".join(lines[i:i + 4]))
-    if not any(WIN_CLOSES.search(h) for h in wins) and not GENERIC.search(code):
+        elif m and re.search(r"\bdocument\.\s*$", who) and DOC_AROUND.search("\n".join(lines[i:i + 7])):
+            wins.append("\n".join(lines[i:i + 7]))
+    if folder in NO_AROUND:
+        pass
+    elif not any(WIN_CLOSES.search(h) for h in wins) and not GENERIC.search(code):
         warns.append("no tap-anywhere win card close found (a tap around the card should close it)")
     return [], warns
 
