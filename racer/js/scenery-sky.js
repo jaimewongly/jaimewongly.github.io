@@ -292,10 +292,19 @@ window.SKYWORLD = (() => {
   }
   function spost() {   // a sky strip's low rail post: stone with a brass cap (60 x 200)
     return bake(60, 200, (g) => {
-      rr(g, 14, 40, 32, 158, 8); fs(g, STONE, 5);
-      rr(g, 32, 46, 9, 146, 4); g.fillStyle = "rgba(90,110,170,.14)"; g.fill();
-      rr(g, 8, 26, 44, 22, 8); fs(g, BRASS, 4.5);
-      circ(g, 30, 22, 9); fs(g, BRASSL, 3.5);
+      // (second pass) dressed stone in bands with a shaded side, a gold collar under the cap, a cloud tuft at the foot
+      const body = () => rr(g, 13, 40, 34, 150, 7);
+      body(); g.fillStyle = STONE; g.fill();
+      g.save(); body(); g.clip();
+      g.fillStyle = STONED; g.fillRect(34, 40, 14, 160);
+      g.fillStyle = MORTAR; for (const y of [78, 112, 146]) g.fillRect(13, y, 34, 4);
+      g.fillStyle = CARVEL; g.fillRect(17, 50, 6, 22); g.fillRect(17, 84, 6, 22);
+      g.restore();
+      body(); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      rr(g, 10, 50, 40, 12, 5); fs(g, BRASS, 4); g.fillStyle = BRASSD; g.fillRect(32, 53, 14, 6);
+      rr(g, 7, 26, 46, 22, 8); fs(g, BRASS, 4.5); rr(g, 13, 30, 14, 6, 3); g.fillStyle = BRASSL; g.fill();
+      circ(g, 30, 20, 9); fs(g, BRASSL, 3.5);
+      cloud(g, [[14, 186, 11], [30, 180, 14], [46, 187, 10]], 197, 3.5, { curves: false });
     });
   }
 
@@ -584,7 +593,17 @@ window.SKYWORLD = (() => {
   }
   const SLAMP = { x: 100, y: 102 };   // the lantern's middle (image px, unpadded)
   function ppole() {   // a pennant pole (the flag is drawn live)
-    return bake(60, 480, (g) => { shadow(g, 30, 474, 22, 4); rr(g, 22, 30, 16, 446, 6); fs(g, STONED, 4); circ(g, 30, 24, 12); fs(g, GOLD, 4); });
+    // (second pass: it was a hairline) a thick two-tone wood pole with gold collars, a stone foot and a gold finial
+    return bake(60, 480, (g) => {
+      shadow(g, 30, 474, 26, 5);
+      const pole = () => rr(g, 19, 34, 22, 410, 8);
+      pole(); g.fillStyle = WOODB; g.fill(); g.save(); pole(); g.clip(); g.fillStyle = WOODBD; g.fillRect(32, 30, 12, 420); g.fillStyle = "#b67a48"; g.fillRect(22, 30, 5, 420); g.restore();
+      pole(); g.strokeStyle = O; g.lineWidth = 4.5; g.stroke();
+      for (const y of [60, 250]) { rr(g, 15, y, 30, 12, 5); fs(g, BRASS, 4); g.fillStyle = BRASSD; g.fillRect(32, y + 3, 10, 6); }
+      rr(g, 9, 426, 42, 46, 7); fs(g, STONE, 5); g.save(); rr(g, 9, 426, 42, 46, 7); g.clip(); g.fillStyle = STONED; g.fillRect(34, 420, 20, 60); g.fillStyle = MORTAR; g.fillRect(9, 446, 42, 4); g.restore(); rr(g, 9, 426, 42, 46, 7); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      rr(g, 14, 30, 32, 12, 5); fs(g, BRASS, 4);
+      circ(g, 30, 20, 12); fs(g, GOLD, 4); circ(g, 26, 16, 4); g.fillStyle = BRASSL; g.fill();
+    });
   }
 
   // ---------- the castle ----------
@@ -978,12 +997,24 @@ window.SKYWORLD = (() => {
   function fallArt(f) {   // one waterfall strip, 100 x 520 (three frames, the streaks run down)
     return bake(100, 520, (g) => {
       const path = () => { g.beginPath(); g.moveTo(14, 0); g.quadraticCurveTo(4, 260, 10, 520); g.lineTo(90, 520); g.quadraticCurveTo(96, 260, 86, 0); g.closePath(); };
+      // (second pass) a shaded right side, flow streaks of varied length running down, a foam lip on top, a splash below
       path(); g.fillStyle = WATER; g.fill();
       g.save(); path(); g.clip();
-      for (let k = 0; k < 16; k++) { const y = ((k * 61 + f * 22) % 560) - 40, x = 18 + (k * 23) % 62; rr(g, x, y, 10, 40 + (k % 3) * 16, 5); g.fillStyle = k % 2 ? CREAM : WATERL; g.fill(); }
+      g.fillStyle = "#4fbad4"; g.beginPath(); g.moveTo(68, 0); g.quadraticCurveTo(76, 260, 70, 520); g.lineTo(100, 520); g.lineTo(100, 0); g.closePath(); g.fill();
+      g.fillStyle = WATERL; g.fillRect(16, 0, 10, 520);
+      for (let k = 0; k < 14; k++) {
+        const len = [30, 70, 46, 110, 54, 84][k % 6], y = ((k * 73 + f * 26) % 600) - 80, x = 24 + (k * 29) % 52;
+        rr(g, x, y, k % 3 ? 7 : 9, len, 4); g.fillStyle = k % 2 ? CREAM : WATERL; g.fill();
+      }
       g.restore();
       path(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
-      g.fillStyle = "rgba(255,255,255,.6)"; ell(g, 50, 6, 40, 8); g.fill();
+      g.beginPath(); for (let k = 0; k < 5; k++) { const x = 16 + k * 17; g.moveTo(x + 11, 6); g.arc(x, 6, 11, 0, Math.PI * 2); }
+      g.fillStyle = CREAM; g.fill(); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+      g.beginPath(); for (let k = 0; k < 5; k++) { const x = 16 + k * 17; g.moveTo(x + 9.5, 6); g.arc(x, 6, 9.5, 0, Math.PI * 2); } g.fillStyle = CREAM; g.fill();
+      g.beginPath(); for (let k = 0; k < 5; k++) { const x = 14 + k * 18, y = 510 - (k % 2) * 10; g.moveTo(x + 12, y); g.arc(x, y, 12, 0, Math.PI * 2); }
+      g.fillStyle = CREAM; g.fill(); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+      g.beginPath(); for (let k = 0; k < 5; k++) { const x = 14 + k * 18, y = 510 - (k % 2) * 10; g.moveTo(x + 10.5, y); g.arc(x, y, 10.5, 0, Math.PI * 2); } g.fillStyle = CREAM; g.fill();
+      for (const [x, y] of [[22, 496], [60, 488]]) { circ(g, x, y, 4); g.fillStyle = WATERL; g.fill(); }
     }, 1);
   }
   // draws the high castle with its falls running and a mist of cloud where they land; (x, base) is the grass line's middle
@@ -1015,33 +1046,35 @@ window.SKYWORLD = (() => {
       c.fillStyle = gr; c.fillRect(0, 0, (W + 40) * DPR, (horizon + 40) * DPR);
     }, 1);
     // puffy tops: the lowest point of a row of circles (they wrap, so the tiles join)
-    const bumps = (list) => (x) => {
-      let best = h + 9;
+    // (second pass) each bump is at least wide enough to meet its neighbours (an ellipse, same height), and a floor
+    // band joins them, so a range reads as one continuous scalloped bank, never loose arches with gaps
+    const bumps = (list, floor) => { const sp = w / list.length; return (x) => {
+      let best = floor * h;
       for (const [cx, r, cy] of list) {
-        const dx = Math.abs(mod(x - cx * w + w / 2, w) - w / 2), R = r * h;
-        if (dx < R) best = Math.min(best, cy * h - Math.sqrt(R * R - dx * dx));
+        const dx = Math.abs(mod(x - cx * w + w / 2, w) - w / 2), R = r * h, RX = Math.max(R, sp * 0.68);
+        if (dx < RX) best = Math.min(best, cy * h - R * Math.sqrt(1 - (dx / RX) * (dx / RX)));
       }
       return best;
-    };
+    }; };
     const layer = (top, fill, line, extra, rim) => A.bake(w * DPR, h * DPR, (c) => {
       c.scale(DPR, DPR); c.lineJoin = "round"; c.lineCap = "round";
       c.beginPath(); c.moveTo(0, h + 2); for (let x = 0; x <= w; x += 3) c.lineTo(x, top(x)); c.lineTo(w, h + 2); c.closePath(); c.fillStyle = fill; c.fill();
       if (extra) { c.save(); c.clip(); extra(c); c.restore(); }
-      if (rim) { c.beginPath(); for (let x = -3; x <= w + 3; x += 3) c.lineTo(x, top(x) + rim * 0.9); c.strokeStyle = "rgba(255,226,150,.75)"; c.lineWidth = rim; c.stroke(); }   // sunlit tops
+      if (rim) { c.beginPath(); for (let x = -3; x <= w + 3; x += 3) c.lineTo(x, top(x) + rim * 0.9); c.strokeStyle = "#fff3d2"; c.lineWidth = rim; c.stroke(); }   // sunlit tops
       c.beginPath(); for (let x = -3; x <= w + 3; x += 3) c.lineTo(x, top(x)); c.strokeStyle = line; c.lineWidth = 3; c.stroke();
     }, 1);
     seed = 41;
     const farL = []; for (let k = 0; k < 16; k++) farL.push([k / 16 + rnd() * 0.02, 0.18 + rnd() * 0.22 + (k % 4 === 1 ? 0.2 : 0), 0.92]);
-    const farTop = bumps(farL);
-    const far = layer(farTop, "#e4f0fd", "rgba(122,78,50,.25)", (c) => {
-      c.fillStyle = "rgba(120,165,230,.28)"; c.fillRect(0, h * 0.72, w, h);   // a cool blue shade low down
+    const farTop = bumps(farL, 0.78);
+    const far = layer(farTop, "#e4f0fd", O, (c) => {
+      c.fillStyle = "#c9dcf5"; c.fillRect(0, h * 0.72, w, h);   // a flat cool blue shade low down
     }, 2.5);
     const midL = []; for (let k = 0; k < 22; k++) midL.push([k / 22 + rnd() * 0.015, 0.1 + rnd() * 0.12, 0.98]);
-    const midTop = bumps(midL);
-    const mid = layer(midTop, "#f7fbff", "rgba(122,78,50,.4)", (c) => { c.fillStyle = "#e0ebf9"; c.fillRect(0, h * 0.84, w, h); }, 3);
+    const midTop = bumps(midL, 0.9);
+    const mid = layer(midTop, "#f7fbff", O, (c) => { c.fillStyle = "#e0ebf9"; c.fillRect(0, h * 0.84, w, h); }, 3);
     const nearL = []; for (let k = 0; k < 30; k++) nearL.push([k / 30 + rnd() * 0.01, 0.05 + rnd() * 0.05, 1.02]);
-    const nearTop = bumps(nearL);
-    const near = layer(nearTop, CLOUD[0], "rgba(122,78,50,.5)", (c) => { c.fillStyle = "#e3edfa"; c.fillRect(0, h * 0.9, w, h); }, 3);
+    const nearTop = bumps(nearL, 0.97);
+    const near = layer(nearTop, CLOUD[0], O, (c) => { c.fillStyle = "#e3edfa"; c.fillRect(0, h * 0.9, w, h); }, 3);
     const hh = Math.round(H * 0.12), haze = A.bake((W + 40) * DPR, hh * DPR, (c) => {
       const gr = c.createLinearGradient(0, 0, 0, hh * DPR);
       gr.addColorStop(0, "rgba(255,244,214,0)"); gr.addColorStop(0.35, "rgba(255,244,214,.5)"); gr.addColorStop(1, "rgba(255,244,214,0)");
