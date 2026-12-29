@@ -100,4 +100,43 @@ JJ_SONGS.add("idol", [
       [["Em", "DM", "CM", "B7"], "rap", "rap", { v: "chop", lead: "trumpet" }],
       [["F#m", "DM", "AM", "EM", "F#m", "DM", "AM", "EM"], "drop", "hook", { up: 2 }],
     ], end: "F#m" },
+  // Snowglobe Heart: a ballad that turns into a drop. A major, 76; piano and strings, a half-time future-bass drop on
+  // the chopped synth, then the chorus again, up a half step, with the whole band.
+  { id: "snowglobe-heart", col: "#8fc6f0", name: "Snowglobe Heart", feel: "pop", bpm: 76, key: "A", blurb: "a piano ballad, then the drop",
+    band: ["lion", "pepper", "leelee", "luigi", "snowpig"], lead: "sax", lead2: "trumpet", seed: 623, compose: "idol", punch: true, spark: "bell",
+    tune: {
+      verse: [
+        [[1, 0.5, -3], [1.5, 0.5, -2], [2, 1, 0], [3, 0.5, -1], [3.5, 0.5, 0]],
+        [[0, 1.5, 1], [1.5, 0.5, 0], [2, 2, -1]],
+        [[1, 0.5, -1], [1.5, 0.5, 0], [2, 1, 2], [3, 0.5, 1], [3.5, 0.5, 2]],
+        [[0, 1.5, 4], [1.5, 0.5, 2], [2, 2, 0]],
+      ],
+      pre: [
+        [[0, 1, 1], [1, 1, 2], [2, 1.5, 3], [3.5, 0.5, 2]],
+        [[0, 1, 2], [1, 1, 3], [2, 1.5, 4], [3.5, 0.5, 3]],
+        [[0, 1, 3], [1, 1, 4], [2, 1.5, 5], [3.5, 0.5, 4]],
+        [[0, 1, 4], [1, 1, 5], [2, 2, 6]],
+      ],
+      hook: [
+        [[0, 0.5, 5], [0.5, 1.5, 7], [2, 1, 6], [3, 1, 5]],
+        [[0, 1, 4], [1, 1, 5], [2, 1.5, 6], [3.5, 0.5, 4]],
+        [[0, 0.5, 4], [0.5, 1.5, 6], [2, 1, 5], [3, 1, 4]],
+        [[0, 1, 2], [1, 0.5, 4], [1.5, 2.5, 5]],
+      ],
+      drop: [
+        [[0, 0.5, 5], [0.5, 0.5, 4], [1, 0.5, 5], [1.5, 0.5, 7], [2, 0.75, 5], [2.75, 0.75, 4], [3.5, 0.5, 2]],
+        [[0, 0.5, 4], [0.5, 0.5, 2], [1, 0.5, 4], [1.5, 0.5, 6], [2, 0.75, 4], [2.75, 0.75, 2], [3.5, 0.5, 1]],
+        [[0, 0.5, 4], [0.5, 0.5, 2], [1, 0.5, 4], [1.5, 0.5, 6], [2, 0.75, 7], [2.75, 0.75, 6], [3.5, 0.5, 4]],
+        [[0, 0.5, 5], [0.5, 0.5, 4], [1, 1, 2], [2, 2, 0]],
+      ],
+    },
+    sections: [
+      [["Dmaj7", "EM"], "ballad"],
+      [["DM", "EM", "C#m", "F#m"], "ballad", "verse", { v: "whistle" }],
+      [["Bm7", "C#m7", "Dmaj7", "EM"], "ballad", "pre", { v: "whistle" }],
+      [["DM", "EM", "C#m", "F#m"], "ballad", "hook"],
+      [["Bm7", "EM"], "build"],
+      [["DM", "EM", "C#m", "F#m"], "future", "drop", { v: "chop", lead: "trumpet" }],
+      [["EbM", "FM", "Dm", "Gm"], "future", "hook", { up: 1 }],
+    ], end: "BbM" },
 ]);
