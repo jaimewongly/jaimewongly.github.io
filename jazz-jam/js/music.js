@@ -762,6 +762,62 @@ window.JJ_MUSIC = (() => {
     const n = c.createBufferSource(), ng = c.createGain(); n.buffer = bank.noise; ng.gain.value = 0.25; n.connect(ng).connect(src); n.start(t, Math.random()); n.stop(t + secs + 0.2);
   }
   const HV_VOICES = { hvChoir, hvSynth, hvGlitch, hvClang, hvScratch, hvGang };
+  // ---------- the electro-emo songs' own voices (the third wave of emo songs; every kind starts with "gt") ----------
+  // New names only, played by those songs alone, so nothing else changes. No dice: only the noise is read at a random
+  // place, like the drums do.
+  // the supersaw: three saws a note, detuned and spread left to right, through a lowpass that snaps shut (a stab) or stays open
+  // (hold: a held chord); pump swells it in after the kick (the sidechain)
+  function gtSuper(c, bus, t, e, V) {
+    const notes = e.notes || [], dur = Math.max(0.06, (e.d || 0.5) * beatLen), top = e.lp || 6000, rel = e.rel || 0.1, end = t + dur + rel;
+    const v = (0.04 * V) / Math.sqrt(Math.max(1, notes.length)), a = e.pump ? Math.min(0.14, dur * 0.5) : 0.004;
+    [[-0.6, [0.99]], [0, [1]], [0.6, [1.01]]].forEach(([pan, dets]) => {
+      const g = voiceOut(c, bus, pan, 0.3), lp = c.createBiquadFilter();
+      lp.type = "lowpass"; lp.Q.value = 1.2; lp.frequency.setValueAtTime(top, t); if (!e.hold) lp.frequency.setTargetAtTime(top * 0.3, t + 0.01, 0.1 + dur * 0.2); lp.connect(g);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setValueAtTime(v, t + dur); g.gain.linearRampToValueAtTime(0.0001, end);
+      notes.forEach((m) => dets.forEach((k) => { const o = c.createOscillator(); o.type = "sawtooth"; o.frequency.value = mtof(m) * k; o.connect(lp); o.start(t); o.stop(end + 0.02); }));
+    });
+  }
+  // the wobble bass: two saws and a sub through a resonant lowpass that a wobble opens and shuts (rate: wobbles a
+  // beat), lightly driven (an even clip with no offset, and silent until it plays, so a waiting voice stays quiet)
+  function gtWob(c, bus, t, e, V) {
+    const f = mtof(e.m), dur = Math.max(0.1, (e.d || 1) * beatLen), end = t + dur, g = voiceOut(c, bus, 0, 0.06), sh = c.createWaveShaper(), lp = c.createBiquadFilter(), v = 0.1 * V;
+    sh.curve = ipSoftCurve(); lp.type = "lowpass"; lp.Q.value = 8; lp.frequency.value = e.base || 900; sh.connect(lp).connect(g);
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.type = "triangle"; lfo.frequency.value = (e.rate || 2) / beatLen; lg.gain.value = e.depth || 750; lfo.connect(lg).connect(lp.frequency);
+    g.gain.value = 0; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.008); g.gain.setValueAtTime(v, end - 0.03); g.gain.linearRampToValueAtTime(0.0001, end + 0.04);
+    [[1, "sawtooth", 0.5], [1.006, "sawtooth", 0.5], [0.5, "sine", 0.7]].forEach(([k, type, a]) => { const o = c.createOscillator(), og = c.createGain(); o.type = type; o.frequency.value = f * k; og.gain.value = a; o.connect(og).connect(sh); o.start(t); o.stop(end + 0.06); });
+    lfo.start(t); lfo.stop(end + 0.06);
+  }
+  // the little ghost: a sine "wooo" that slides in from below (from) with a wide, slow wobble (a toy theremin)
+  function gtWoo(c, bus, t, e, V) {
+    const f = mtof(e.m), dur = Math.max(0.2, (e.d || 2) * beatLen), end = t + dur, g = voiceOut(c, bus, e.pan == null ? -0.2 : e.pan, 0.6), v = 0.075 * V;
+    const from = mtof(e.from != null ? e.from : e.m - 5), lfo = c.createOscillator(), lg = c.createGain();
+    lfo.frequency.value = 5.5; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * 0.022, t + Math.min(0.5, dur * 0.6)); lfo.connect(lg);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.08); g.gain.setValueAtTime(v * 0.9, end); g.gain.linearRampToValueAtTime(0.0001, end + 0.25);
+    [[1, "sine", 1], [2, "triangle", 0.18]].forEach(([k, type, a]) => {
+      const o = c.createOscillator(), og = c.createGain(); o.type = type; og.gain.value = a;
+      o.frequency.setValueAtTime(from * k, t); o.frequency.exponentialRampToValueAtTime(f * k, t + Math.min(0.3, dur * 0.4));
+      lg.connect(o.frequency); o.connect(og).connect(g); o.start(t); o.stop(end + 0.3);
+    });
+    lfo.start(t); lfo.stop(end + 0.3);
+  }
+  // the zap: a little laser "pew", a square diving two octaves through a lowpass
+  function gtZap(c, bus, t, e, V) {
+    const f = mtof(e.m || 72), g = voiceOut(c, bus, e.pan == null ? 0.4 : e.pan, 0.35), lp = c.createBiquadFilter(), o = c.createOscillator(), d = e.secs || 0.16;
+    lp.type = "lowpass"; lp.frequency.value = 3800; lp.Q.value = 2; o.type = "square";
+    o.frequency.setValueAtTime(f * 4, t); o.frequency.exponentialRampToValueAtTime(f, t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.035 * V, t + 0.003); g.gain.setTargetAtTime(0.0001, t + d * 0.6, d * 0.3);
+    o.connect(lp).connect(g); o.start(t); o.stop(t + d * 2 + 0.05);
+  }
+  // the music box: a tiny high tine (a sine and its bright, fast-dying overtones), for the carousel tunes
+  function gtBox(c, bus, t, e, V) {
+    const f = mtof(e.m), g = voiceOut(c, bus, e.pan == null ? 0.3 : e.pan, 0.5), ring = 0.4 + Math.min(1.4, (e.d || 1) * beatLen);
+    [[1, 1, ring / 3], [3.01, 0.22, 0.05], [5.42, 0.08, 0.025]].forEach(([k, a, dk]) => {
+      const o = c.createOscillator(), og = c.createGain(); o.frequency.value = f * k;
+      og.gain.setValueAtTime(0.0001, t); og.gain.linearRampToValueAtTime(0.05 * V * a, t + 0.002); og.gain.setTargetAtTime(0.0001, t + 0.003, dk);
+      o.connect(og).connect(g); o.start(t); o.stop(t + ring + 0.1);
+    });
+  }
+  const GT_VOICES = { gtSuper, gtWob, gtWoo, gtZap, gtBox };
   // ---------- the Ska crate's own voices (every kind starts with "sk") ----------
   // New names only, played by the Ska songs alone, so nothing else changes. No dice: only the noise is read at a
   // random place, like the drums do.
@@ -1064,6 +1120,7 @@ window.JJ_MUSIC = (() => {
     // emo and metalcore's own voices
     if (EC_VOICES[k]) return EC_VOICES[k](c, bus, t, e, V);
     if (HV_VOICES[k]) return HV_VOICES[k](c, bus, t, e, V);
+    if (GT_VOICES[k]) return GT_VOICES[k](c, bus, t, e, V);   // (the electro-emo songs' own voices)
     // pop and idol pop's own voices
     if (IP_VOICES[k]) return IP_VOICES[k](c, bus, t, e, V);
     // the Funk & Disco and Lo-Fi crates' own voices
