@@ -2,7 +2,7 @@
   "_readme": "Ways to force a win, big show or high-score party, keyed by the game's URL path. query: added to the address. js: run once the page has settled. shots: seconds after the trigger. A game with no entry here goes on the report's to-do list.",
   "spider-solitaire": [{"name": "win", "query": "?winmock=1", "shots": [0.5, 2, 5]}],
   "tile-garden": [{"name": "win", "js": "__tg.win()", "shots": [0.5, 2, 5]}],
-  "double-bubble": [{"name": "win", "js": "FF_debug.set([11,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]); __tbtWin()", "shots": [0.5, 2, 5]}],
+  "double-bubble": [{"name": "win", "js": "FF_debug.set([11,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]); __tbtWin(); if (TBT_WIN.strays()) throw new Error('win show: ' + TBT_WIN.strays() + ' drawings rest at the board top-left (wins.md, CSS transforms)'); 1", "shots": [0.5, 2, 5]}, {"name": "win-cupcakes", "js": "document.querySelector('.theme-btn[data-theme=cupcake]').click(); FF_debug.set([11,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]); __tbtWin(); if (TBT_WIN.strays()) throw new Error('win show: ' + TBT_WIN.strays() + ' drawings rest at the board top-left (wins.md, CSS transforms)'); 1", "shots": [0.5, 2, 5]}],
   "sunny-slice-pizzeria": [{"name": "best-day", "js": "document.getElementById(\"rotate\").style.display = \"none\"; new Promise((ok) => { const t = setInterval(() => { if (window.__pizza && __pizza.demoWin()) { clearInterval(t); ok(1); } }, 100); setTimeout(() => { clearInterval(t); ok(0); }, 15000); })", "shots": [2.5, 5, 9]}],
   "stuffy-sort": [{"name": "win", "js": "__STUFFY.demoWin()", "shots": [0.5, 2, 5]}],
   "big-top-meadow": [{"name": "win", "js": "__tents.solveIt()", "shots": [0.5, 2, 5]}],

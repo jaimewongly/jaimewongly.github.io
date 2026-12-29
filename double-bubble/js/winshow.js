@@ -33,10 +33,22 @@ window.TBT_WIN = (() => {
     }
     return out;
   }
-  function sprite(src, size, parent) {
-    const i = el("img", `position:absolute;left:0;top:0;width:${size}px;height:${size}px;margin:${-size / 2}px 0 0 ${-size / 2}px;pointer-events:none`);
+  // Every moving piece is two boxes: a wrapper that only travels (translate) and the drawing inside it, which only
+  // grows, squashes, turns and fades. One element never mixes a translate animation with a separate scale or rotate
+  // animation, and with no animation applied a piece is see-through (opacity 0) and parked where it ends up, never at
+  // the stage's 0,0. On iPhones every cupcake ALSO showed in the board's top-left corner while the show played
+  // (2026-12-29): that corner is where a piece sits when its travel isn't drawn. See docs/playbooks/wins.md.
+  function mover(node, parent, rest) {
+    const w = el("div", `position:absolute;left:0;top:0;width:0;height:0${rest ? ";translate:" + rest : ""}`);
+    w.appendChild(node); parent.appendChild(w);
+    return w;
+  }
+  // the same keyframes with only some properties (offsets and easings kept), to split one animation over two boxes
+  const only = (frames, keys) => frames.map((f) => { const o = {}; for (const k in f) if (k === "offset" || k === "easing" || keys.includes(k)) o[k] = f[k]; return o; });
+  function sprite(src, size, parent, rest) {
+    const i = el("img", `position:absolute;left:0;top:0;width:${size}px;height:${size}px;margin:${-size / 2}px 0 0 ${-size / 2}px;pointer-events:none;opacity:0`);
     i.src = src; i.alt = ""; i.draggable = false;
-    parent.appendChild(i);
+    i.mover = mover(i, parent, rest);
     return i;
   }
   // little flat bits flying out from a point and falling (sprinkles, drops)
@@ -48,12 +60,14 @@ window.TBT_WIN = (() => {
       const ang = o.thrown ? -Math.PI * (0.08 + 0.84 * h(1)) : -Math.PI * (0.12 + 0.76 * (i + 0.5) / n) + (r1 - 0.5) * 0.3;
       const sp = o.thrown ? (o.sp || 330) * (0.3 + 1.1 * h(2) ** 0.8) : (o.sp || 330) * (0.55 + r2 * 0.75), late = (o.thrown ? h(3) : r1) * (o.spread || 160);
       const g1 = o.thrown ? g * (0.8 + 0.5 * h(5)) : g;
-      const p = make(i); p.style.position = "absolute"; p.style.left = "0"; p.style.top = "0"; parent.appendChild(p);
+      const p = make(i); p.style.position = "absolute"; p.style.left = "0"; p.style.top = "0";
+      const w = mover(p, parent); w.style.opacity = "0";   // the fall and fade on the wrapper, the spin on the piece
       const fr = [];
       // no fade: each piece keeps falling until it is well past the bottom of the screen
       for (let k = 0; k <= 14; k++) { const t = k / 14 * T; fr.push({ translate: `${(x + Math.cos(ang) * sp * t).toFixed(1)}px ${(y + Math.sin(ang) * sp * t + g1 * t * t / 2).toFixed(1)}px`, opacity: 1 }); }
       fr[0].opacity = 0; fr[1].opacity = 1;
-      A(p, fr, at + late, dur);
+      w.style.translate = fr[fr.length - 1].translate;
+      A(w, fr, at + late, dur);
       A(p, [{ rotate: (o.thrown ? Math.round(h(6) * 360) : 0) + "deg" }, { rotate: (o.thrown ? Math.round((h(4) - 0.5) * 2200) : i % 2 ? 620 : -540) + "deg" }], at + late, dur);
     }
   }
@@ -99,7 +113,7 @@ window.TBT_WIN = (() => {
       ${pole(300, 326, "t1")}${plate(180, 290, 328, "t1")}${pole(208, 290, "t2")}${plate(180, 198, 232, "t2")}${pole(120, 198, "t3")}${plate(180, 110, 124, "t3")}</svg>`);
     inner.appendChild(stand);
     ["t0", "t1", "t2", "t3"].forEach((c, i) => stand.querySelectorAll("." + c).forEach((g) => {
-      g.style.transformBox = "fill-box"; g.style.transformOrigin = "50% 100%";
+      g.style.transformBox = "fill-box"; g.style.transformOrigin = "50% 100%"; g.style.opacity = "0";
       A(g, [{ transform: "translateY(70px) scale(0.2)", opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: "none", opacity: 1 }], 250 + i * 190, 420, POP);
     }));
     // where each cupcake stands: [x, plate top, size]
@@ -118,8 +132,8 @@ window.TBT_WIN = (() => {
       const g = geo[i], size = spots[i][2] / g.k, x1 = spots[i][0], py = spots[i][1], y1 = py + 1 - (g.base - 0.5) * size;
       if (i === 10) { topY = y1 + (g.tip - 0.5) * size; topSize = size; }
       const m = o.minis[i], from = m ? S.toStage(m) : [40 + i * 28, 420, 26];
-      const s = sprite(src, size, inner), at = T0 + i * STEP, s0 = from[2] / size;
-      A(s, hopFrames(from[0], from[1], x1, y1, 46 + (i === 10 ? 30 : 0)), at, HOP);
+      const s = sprite(src, size, inner, `${x1}px ${y1}px`), at = T0 + i * STEP, s0 = from[2] / size;
+      A(s.mover, hopFrames(from[0], from[1], x1, y1, 46 + (i === 10 ? 30 : 0)), at, HOP);
       A(s, [{ scale: s0, opacity: 0 }, { scale: s0, opacity: 1, offset: 0.01 }, { scale: 1, opacity: 1 }], at, HOP, "ease-out");
       s.style.transformOrigin = `50% ${(g.base * 100).toFixed(1)}%`;
       A(s, [{ scale: "1.14 0.84" }, { scale: "0.95 1.07" }, { scale: "1 1" }], at + HOP, 260, "ease-out", "forwards");
@@ -131,8 +145,9 @@ window.TBT_WIN = (() => {
     const TC = T0 + 10 * STEP + HOP + 330, FALL = 430, cx = 181.5, cy = topY - 20;   // centred on the cupcake, sitting on the tip of its swirl
     const ch = el("div", "position:absolute;left:0;top:0;width:60px;height:70px;margin:-35px 0 0 -30px;transform-origin:50% 90%", CHERRY);
     ch.firstChild.style.transform = "scale(0.82)"; ch.firstChild.style.transformOrigin = "50% 90%";
-    inner.appendChild(ch);
-    A(ch, [{ translate: `${cx + 30}px -330px`, rotate: "-40deg" }, { translate: `${cx}px ${cy}px`, rotate: "0deg" }], TC, FALL, "cubic-bezier(.5,0,.9,.5)");
+    const chw = mover(ch, inner, `${cx + 30}px -330px`), fall = [{ translate: `${cx + 30}px -330px`, rotate: "-40deg" }, { translate: `${cx}px ${cy}px`, rotate: "0deg" }];
+    A(chw, only(fall, ["translate"]), TC, FALL, "cubic-bezier(.5,0,.9,.5)");
+    A(ch, only(fall, ["rotate"]), TC, FALL, "cubic-bezier(.5,0,.9,.5)");
     A(ch, [{ scale: "1.25 0.7", rotate: "0deg" }, { scale: "0.92 1.1", rotate: "9deg" }, { scale: "1 1", rotate: "-6deg" }, { rotate: "4deg" }, { rotate: "0deg", scale: "1 1" }], TC + FALL, 700, "ease-out", "forwards");
     // the bonk: the whole stand squashes and springs back, cupcakes and all
     A(inner, [{ scale: "1 1" }, { scale: "1.05 0.9" }, { scale: "0.98 1.04" }, { scale: "1.01 0.99" }, { scale: "1 1" }], TC + FALL, 520, "ease-out");
@@ -174,7 +189,7 @@ window.TBT_WIN = (() => {
     A(lid, [{ rotate: "0deg", scale: "1 1" }, { rotate: "-5deg", scale: "1 1", offset: 0.25 }, { rotate: "4deg", scale: "1 1", offset: 0.5 }, { rotate: "0deg", scale: "1 1", offset: 0.62 }, { rotate: "0deg", scale: "1 0" }], 700, 290, "ease-in");
     A(chest, [{ scale: "1 1" }, { scale: "1.06 0.92" }, { scale: "0.97 1.05" }, { scale: "1 1" }], 1050, 300, "ease-out", "forwards");
     // bubbles puff out as it opens, then keep trickling up
-    const bub = (x, y, d, at, rise, dur, sway) => { const b = el("div", `position:absolute;left:0;top:0;margin:${-d / 2}px 0 0 ${-d / 2}px`, BUB(d)); inner.appendChild(b);
+    const bub = (x, y, d, at, rise, dur, sway) => { const b = el("div", `position:absolute;left:0;top:0;margin:${-d / 2}px 0 0 ${-d / 2}px`, BUB(d)); b.style.opacity = "0"; inner.appendChild(b);
       A(b, [{ translate: `${x}px ${y}px`, scale: 0.2, opacity: 0 }, { translate: `${x + sway}px ${y - rise * 0.3}px`, scale: 1, opacity: 1, offset: 0.2 }, { translate: `${x - sway}px ${y - rise * 0.7}px`, opacity: 1, offset: 0.75 }, { translate: `${x}px ${y - rise}px`, scale: 1.25, opacity: 0 }], at, dur); return b; };
     for (let i = 0; i < 8; i++) bub(140 + i * 11, 292, 10 + (i * 7) % 12, 1080 + i * 45, 150 + (i * 37) % 120, 1100 + (i * 90) % 500, i % 2 ? 9 : -9);
     // coins burst out as the lid flies open
@@ -203,33 +218,37 @@ window.TBT_WIN = (() => {
         const x = (MX - CX) * (1 - e) + Math.cos(a) * RX * rr, y = (MY - CY) * (1 - e) ** 1.6 + Math.sin(a) * RY * rr;
         fr.push({ translate: `${x.toFixed(1)}px ${y.toFixed(1)}px`, rotate: (Math.sin(t * 18) * 9 * (1 - t)).toFixed(1) + "deg" });
       }
-      const s = sprite(o.arts[i], size, ring);
-      A(s, fr, at, SWIM); cue(at + SWIM * 0.7, "hop", i);
+      const s = sprite(o.arts[i], size, ring, `${tx.toFixed(1)}px ${ty.toFixed(1)}px`);
+      A(s.mover, only(fr, ["translate"]), at, SWIM); A(s, only(fr, ["rotate"]), at, SWIM); cue(at + SWIM * 0.7, "hop", i);
       A(s, [{ scale: 0.15, opacity: 0 }, { scale: 0.45, opacity: 1, offset: 0.1 }, { scale: 1, opacity: 1 }], at, SWIM, "ease-out");
       // the lap of honour: round the ring once, staying upright, with a happy bob
       const lap = [];
       for (let k = 0; k <= 24; k++) { const t = k / 24, e = t * t * (3 - 2 * t), a = ang + e * Math.PI * 2; lap.push({ translate: `${(Math.cos(a) * RX).toFixed(1)}px ${(Math.sin(a) * RY - Math.abs(Math.sin(t * Math.PI * 6)) * 7).toFixed(1)}px` }); }
-      A(s, lap, LAP0, LAP, "linear", "forwards");
+      A(s.mover, lap, LAP0, LAP, "linear", "forwards");
       void tx; void ty;
     }
     // the big one
     const big = sprite(o.arts[10], 128, inner), TB = T0 + 10 * STEP;
     big.style.transformOrigin = "50% 60%";
-    A(big, [{ translate: `${MX}px ${MY}px`, rotate: "-20deg" }, { translate: `${MX - 50}px ${MY - 80}px`, rotate: "-12deg", offset: 0.4 }, { translate: `${CX + 30}px ${CY + 30}px`, rotate: "8deg", offset: 0.75 }, { translate: `${CX}px ${CY + 6}px`, rotate: "0deg" }], TB, SWIM + 200, "ease-in-out");
+    const swim = [{ translate: `${MX}px ${MY}px`, rotate: "-20deg" }, { translate: `${MX - 50}px ${MY - 80}px`, rotate: "-12deg", offset: 0.4 }, { translate: `${CX + 30}px ${CY + 30}px`, rotate: "8deg", offset: 0.75 }, { translate: `${CX}px ${CY + 6}px`, rotate: "0deg" }];
+    big.mover.style.translate = `${CX}px ${CY + 6}px`;
+    A(big.mover, only(swim, ["translate"]), TB, SWIM + 200, "ease-in-out"); A(big, only(swim, ["rotate"]), TB, SWIM + 200, "ease-in-out");
     A(big, [{ scale: 0.15, opacity: 0 }, { scale: 0.4, opacity: 1, offset: 0.1 }, { scale: 1, opacity: 1 }], TB, SWIM + 200, "ease-out");
     // the crown comes up in a bubble, the bubble pops, the crown drops on with a bonk
     const TCR = TB + SWIM + 250, RISE = 900, hx = CX + 0.17 * 128, hy = CY + 6 - 0.26 * 128 - 3;   // on the Rainbow Fish's head (he faces right, side-on), just in front of his back fin
-    const cb = el("div", "position:absolute;left:0;top:0;width:54px;height:40px;margin:-20px 0 0 -27px", CROWN); inner.appendChild(cb);
-    const bb = el("div", "position:absolute;left:0;top:0;margin:-39px 0 0 -39px", BUB(78)); inner.appendChild(bb);
+    const cb = el("div", "position:absolute;left:0;top:0;width:54px;height:40px;margin:-20px 0 0 -27px", CROWN); cb.style.opacity = "0";
+    const bb = el("div", "position:absolute;left:0;top:0;margin:-39px 0 0 -39px", BUB(78)); bb.style.opacity = "0";
     const path = [{ translate: `${MX}px ${MY - 10}px` }, { translate: `${MX + 60}px ${MY - 80}px`, offset: 0.35 }, { translate: `${hx + 40}px ${hy - 10}px`, offset: 0.7 }, { translate: `${hx}px ${hy - 34}px` }];
-    A(cb, path, TCR, RISE, "ease-in-out"); A(bb, path, TCR, RISE, "ease-in-out");
+    const cbw = mover(cb, inner, `${hx}px ${hy}px`), bbw = mover(bb, inner, `${hx}px ${hy - 34}px`);   // the travel on the wrappers
+    A(cbw, path, TCR, RISE, "ease-in-out"); A(bbw, path, TCR, RISE, "ease-in-out");
     A(cb, [{ scale: 0.2, opacity: 0 }, { scale: 1, opacity: 1 }], TCR, 300, "ease-out");
     A(bb, [{ scale: 0.2, opacity: 0 }, { scale: 1, opacity: 1 }], TCR, 300, "ease-out");
     A(bb, [{ scale: 1, opacity: 1 }, { scale: 1.35, opacity: 1, offset: 0.7 }, { scale: 1.5, opacity: 0 }], TCR + RISE + 120, 140, "ease-out", "forwards");
     const POPT = TCR + RISE + 260;
     burst(inner, hx, hy - 30, POPT - 40, 14, (i) => el("i", `width:${7 + i % 3 * 3}px;height:${7 + i % 3 * 3}px;margin:-5px;border-radius:50%;background:#eefaff;box-shadow:0 0 0 1.8px ${O}`));
     cue(POPT - 40, "pop");
-    A(cb, [{ translate: `${hx}px ${hy - 34}px`, rotate: "0deg" }, { translate: `${hx}px ${hy}px`, rotate: "-8deg" }], POPT, 200, "cubic-bezier(.5,0,.9,.5)", "forwards");
+    const drop = [{ translate: `${hx}px ${hy - 34}px`, rotate: "0deg" }, { translate: `${hx}px ${hy}px`, rotate: "-8deg" }];
+    A(cbw, only(drop, ["translate"]), POPT, 200, "cubic-bezier(.5,0,.9,.5)", "forwards"); A(cb, only(drop, ["rotate"]), POPT, 200, "cubic-bezier(.5,0,.9,.5)", "forwards");
     A(cb, [{ rotate: "-8deg" }, { rotate: "8deg" }, { rotate: "-4deg" }, { rotate: "0deg" }], POPT + 200, 500, "ease-out", "forwards");
     A(big, [{ scale: "1 1" }, { scale: "1.12 0.84" }, { scale: "0.95 1.07" }, { scale: "1 1" }], POPT + 200, 420, "ease-out", "forwards");
     // party bubbles all over while the ring laps
@@ -262,5 +281,17 @@ window.TBT_WIN = (() => {
   function clear() { stopCues(); if (layer) { layer.remove(); layer = null; } anims = []; document.querySelectorAll(".mini > *").forEach((m) => m.getAnimations().forEach((a) => a.cancel())); }
   // for recording: freeze the show at a moment
   function seek(ms) { anims.forEach((a) => { a.pause(); a.currentTime = ms; }); }
-  return { play, clear, seek };
+  // for the robot (tools/smoke/hooks.json): how many drawings would sit at the stage's top-left corner with no
+  // animation drawn. A copy of the show carries no animations, so it shows exactly that resting state. Must be 0.
+  function strays() {
+    if (!layer) return -1;
+    const copy = layer.cloneNode(true); copy.style.visibility = "hidden"; document.body.appendChild(copy);
+    const o = copy.children[1].getBoundingClientRect();
+    const seen = (n) => { let k = 1; for (; n && n !== copy; n = n.parentElement) k *= +getComputedStyle(n).opacity; return k > 0.05; };
+    const n = [...copy.querySelectorAll("img, svg, i")].filter((e) => { const r = e.getBoundingClientRect();
+      return r.width >= 6 && Math.hypot(r.left + r.width / 2 - o.left, r.top + r.height / 2 - o.top) < 30 && seen(e); }).length;
+    copy.remove();
+    return n;
+  }
+  return { play, clear, seek, strays };
 })();

@@ -40,6 +40,15 @@ unless she asks; an art pass never changes how a win behaves.
   results screens and mid-game choices (Two by Two's Keep going) don't take it: `NO_AROUND` in `tools/check_wins.py`.
 - A loss is soft: a gentle sound and a kind line. Never "game over".
 
+- **A piece's resting place is never the stage's 0,0** (Two by Two, 2026-12-29: on Jaime's iPhone every cupcake
+  also showed in the board's top-left corner during the win). A CSS or Web Animation `transform` on an SVG element
+  replaces its own `transform="translate(...)"` attribute, and a piece placed only by its animation sits at 0,0
+  whenever that animation isn't drawn (before its delay, or when the phone draws the element without it). So: wrap
+  an SVG drawing in a `<g>` that keeps the translate and animate the inner one; give HTML pieces a wrapper that only
+  travels (translate) and animate grow, squash, turn and fade on the piece inside; and give each piece a base style
+  of opacity 0 parked where it ends up. Two by Two's `TBT_WIN.strays()` (its smoke hook) counts drawings that would
+  rest at 0,0 with no animation drawn; copy it for a new show.
+
 ## Reference code (Hoodoo Digs, `hoodoo-digs/js/game.js`, `winShow`)
 
     const GRACE = 1200, t0 = performance.now();
