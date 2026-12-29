@@ -467,10 +467,41 @@ window.PIRATE = (() => {
         g.beginPath(); g.moveTo(232, 90); g.quadraticCurveTo(150, 200, 120, 300); g.lineTo(232, 300); g.closePath(); fs(g, SAILD, 6);
         g.beginPath(); g.moveTo(320, 214); g.bezierCurveTo(296, 190, 284, 214, 320, 240); g.bezierCurveTo(356, 214, 344, 190, 320, 214); g.closePath(); fs(g, GOLDL, 4);
         jollyCloth(g, 254, 26, 90, 56, 0, 3.5);
-      } else if (v === 2) {   // a cabin with a round window, a lamp
-        rr(g, 270, 200, 130, 110, 12); fs(g, CREAM, 6); circ(g, 335, 250, 22); fs(g, SKYB, 5);
-        g.beginPath(); g.moveTo(260, 204); g.lineTo(335, 160); g.lineTo(410, 204); g.closePath(); fs(g, RED, 6);
-        rr(g, 120, 150, 12, 170, 5); fs(g, WOODD, 4); lantern(g, 126, 120, 60, 3.5);
+      } else if (v === 2) {   // (second pass) a little cutter: a planked navy hull with brass portholes, a rail on posts,
+        // a planked cabin with a door, a round window and a shingled roof, a coral pennant, a rope coil, a lamp
+        const sv = seed;
+        ell(g, 250, 402, 238, 13); g.fillStyle = CREAM; g.fill();
+        const hp = () => { g.beginPath(); g.moveTo(20, 290); g.lineTo(480, 290); g.quadraticCurveTo(470, 380, 380, 395); g.lineTo(120, 395); g.quadraticCurveTo(40, 380, 20, 290); g.closePath(); };
+        hp(); g.fillStyle = NAVY; g.fill(); g.save(); hp(); g.clip();
+        planks(g, 0, 290, 500, 110, 4, NAVY, NAVYD, 6, 41);
+        g.fillStyle = CREAM; g.fillRect(0, 312, 500, 16); g.fillStyle = "#2a4870"; g.fillRect(0, 372, 500, 30);
+        g.restore(); hp(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+        for (const x of [110, 200, 290, 380]) { circ(g, x, 350, 15); fs(g, GOLD, 5); circ(g, x, 350, 8); fs(g, SKYB, 3); }
+        // the cabin: honey planks, a door, a round window, a lifebuoy on its side
+        g.save(); rr(g, 262, 196, 150, 96, 8); g.clip(); planks(g, 262, 196, 150, 96, 4, HONEY, WOOD, 5, 43); g.restore();
+        rr(g, 262, 196, 150, 96, 8); fs(g, null, 6);
+        rr(g, 282, 220, 40, 72, 8); fs(g, WOODD, 5); circ(g, 312, 258, 4); g.fillStyle = GOLDL; g.fill();
+        circ(g, 370, 236, 20); fs(g, GOLD, 5); circ(g, 370, 236, 12); fs(g, SKYB, 3.5);
+        // the shingled roof with a dark eave
+        const roof = () => { g.beginPath(); g.moveTo(248, 202); g.lineTo(337, 150); g.lineTo(426, 202); g.closePath(); };
+        roof(); g.fillStyle = RED; g.fill(); g.save(); roof(); g.clip(); g.strokeStyle = "#c4423a"; g.lineWidth = 5;
+        for (const y of [168, 184]) { g.beginPath(); g.moveTo(240, y); g.lineTo(430, y); g.stroke(); }
+        for (let x = 262; x < 420; x += 22) { g.beginPath(); g.moveTo(x, 184); g.lineTo(x, 200); g.stroke(); } g.restore();
+        roof(); g.strokeStyle = O; g.lineWidth = 6; g.lineJoin = "round"; g.stroke();
+        // the pennant on a pole from the roof's peak
+        rr(g, 333, 70, 9, 84, 4); fs(g, WOODD, 4); circ(g, 337, 68, 8); fs(g, GOLD, 4);
+        g.beginPath(); g.moveTo(342, 80); g.quadraticCurveTo(390, 88, 422, 100); g.quadraticCurveTo(390, 108, 342, 124); g.closePath(); fs(g, CORAL, 5);
+        g.beginPath(); g.moveTo(350, 93); g.quadraticCurveTo(375, 98, 392, 102); g.strokeStyle = "#ffd0c6"; g.lineWidth = 5; g.stroke();
+        // the rail along the open deck: posts and a timber top rail
+        for (const x of [36, 86, 136, 186, 236]) { rr(g, x - 5, 244, 10, 42, 4); fs(g, WOODD, 4); }
+        rr(g, 26, 238, 222, 14, 6); fs(g, WOOD, 5);
+        // a rope coil lying on deck, the lamp post
+        for (let k = 0; k < 3; k++) { ell(g, 196, 276 - k * 7, 40 - k * 9, 12 - k * 2); fs(g, "#d9b070", 5); }
+        ell(g, 196, 262, 10, 3.5); g.fillStyle = "#9c673a"; g.fill();
+        rr(g, 80, 150, 12, 136, 5); fs(g, WOODD, 4); lantern(g, 86, 120, 60, 3.5);
+        rr(g, 14, 280, 472, 20, 8); fs(g, WOODL, 5);
+        seed = sv;
+        return;
       } else { ell(g, 250, 400, 236, 12); g.fillStyle = "rgba(255,250,243,.6)"; g.fill(); dinghy(g, 250, 290, 226, 34, 392, TEAL, TEALD, "#7fd3c8"); return; }
       g.beginPath(); g.moveTo(20, 290); g.lineTo(480, 290); g.quadraticCurveTo(470, 380, 380, 395); g.lineTo(120, 395); g.quadraticCurveTo(40, 380, 20, 290); g.closePath(); fs(g, hull[0], 7);
       g.beginPath(); g.moveTo(26, 318); g.lineTo(476, 318); g.strokeStyle = hull[1]; g.lineWidth = 12; g.stroke();
@@ -1334,7 +1365,8 @@ window.PIRATE = (() => {
   function sternHull() {
     return bake(ST.w, ST.hullH, (g) => {
       const C = 750, H = ST.hullH;
-      const hull = () => { g.beginPath(); g.moveTo(232, 0); g.bezierCurveTo(270, H * 0.5, 300, H * 0.8, 340, H - 30); g.lineTo(1160, H - 30); g.bezierCurveTo(1200, H * 0.8, 1230, H * 0.5, 1268, 0); g.closePath(); };
+      // (second pass) the sides drop nearly straight to the water so each side of the gangway is a full hull end
+      const hull = () => { g.beginPath(); g.moveTo(232, 0); g.bezierCurveTo(226, H * 0.45, 236, H * 0.75, 262, H - 30); g.lineTo(1238, H - 30); g.bezierCurveTo(1264, H * 0.75, 1274, H * 0.45, 1268, 0); g.closePath(); };
       // (prop audit) the planked navy counter with a gold wale and a row of gold studs, its darker underside towards the
       // water, barnacles at the water line, a flat cream foam band with teal ripples round the hull and the rudders
       hull(); g.save(); hull(); g.clip(); planks(g, 0, 0, 1500, H, 3, NAVY, NAVYD, 8, 81);
@@ -1344,14 +1376,25 @@ window.PIRATE = (() => {
       for (let x = 260; x < 1260; x += 70) { circ(g, x, 90, 7); g.fillStyle = GOLDD; g.fill(); }
       g.restore(); hull(); g.strokeStyle = O; g.lineWidth = 12; g.stroke();
       for (const x of ST.rud) rudder(g, x, -2, H - 26, x < C ? -1 : 1, 2000);
-      barnacles(g, [[360, H - 34, 12], [392, H - 34, 8], [1110, H - 34, 11], [1140, H - 34, 8]], 4);
+      barnacles(g, [[262, H - 36, 12], [290, H - 34, 8], [1238, H - 36, 12], [1210, H - 34, 8]], 4);
       // the water line
-      for (let x = 300; x <= 1200; x += 60) { ell(g, x, H - 26, 46, 16); g.fillStyle = CREAM; g.fill(); }
-      g.beginPath(); for (let x = 300; x <= 1200; x += 60) { g.moveTo(x - 30, H - 10); g.quadraticCurveTo(x, H - 18, x + 30, H - 10); } g.strokeStyle = "#7fd3e0"; g.lineWidth = 6; g.stroke();
+      for (let x = 240; x <= 1260; x += 60) { ell(g, x, H - 26, 46, 16); g.fillStyle = CREAM; g.fill(); }
+      g.beginPath(); for (let x = 240; x <= 1260; x += 60) { g.moveTo(x - 30, H - 10); g.quadraticCurveTo(x, H - 18, x + 30, H - 10); } g.strokeStyle = "#7fd3e0"; g.lineWidth = 6; g.stroke();
       for (const x of ST.rud) { const fx = x + (x < C ? -60 : 60); ell(g, fx, H - 22, 140, 22); fs(g, CREAM, 5); ell(g, fx + 10, H - 16, 90, 9); g.fillStyle = "#e8f4f2"; g.fill(); }
-      g.globalCompositeOperation = "destination-out";
-      g.beginPath(); g.moveTo(C - ST.hw - 4, -1); g.lineTo(C + ST.hw + 4, -1); g.lineTo(C + ST.hw + 120, H + 1); g.lineTo(C - ST.hw - 120, H + 1); g.closePath(); g.fill();
-      g.globalCompositeOperation = "source-over";
+      const cut = () => { g.beginPath(); g.moveTo(C - ST.hw - 4, -1); g.lineTo(C + ST.hw + 4, -1); g.lineTo(C + ST.hw + 120, H + 1); g.lineTo(C - ST.hw - 120, H + 1); g.closePath(); };
+      g.globalCompositeOperation = "destination-out"; cut(); g.fill(); g.globalCompositeOperation = "source-over";
+      // (second pass) each side of the gangway finished as a hull end: a dark timber stem post along the cut, gold bands
+      // and a gold cap, foam where it meets the water
+      for (const d of [-1, 1]) {
+        const ex = (y) => C + d * (ST.hw + 4 + 116 * (y + 1) / (H + 2));   // the cut edge at height y
+        const post = () => { g.beginPath(); g.moveTo(ex(0), 0); g.lineTo(ex(0) + d * 40, 0); g.lineTo(ex(H - 30) + d * 40, H - 30); g.lineTo(ex(H - 30), H - 30); g.closePath(); };
+        post(); fs(g, WOODK, 10);
+        g.save(); post(); g.clip(); g.fillStyle = WOODD; g.fillRect(ex(0) + d * 28 - 8, 0, 16, H);
+        for (const y of [62, 150]) { g.beginPath(); g.moveTo(ex(y) - d * 6, y); g.lineTo(ex(y) + d * 50, y); g.strokeStyle = GOLD; g.lineWidth = 16; g.stroke(); }
+        g.restore(); post(); g.strokeStyle = O; g.lineWidth = 10; g.stroke();
+        rr(g, Math.min(ex(0), ex(0) + d * 40) - 10, -2, 60, 30, 10); fs(g, GOLD, 7);
+        ell(g, ex(H - 30) + d * 30, H - 22, 56, 16); fs(g, CREAM, 5);
+      }
     }, 0.75);
   }
   // A MAST GATE (1600 x 1800, at 1x, for 6000 world): two masts either side of the deck with their yards across, the
@@ -1365,13 +1408,13 @@ window.PIRATE = (() => {
       for (const x of MG.masts) {
         // the shrouds: four ropes from the bulwark up to the mast top, rungs (ratlines) across them
         const d = x < 800 ? -1 : 1, bx = x + d * 170, X = (k, y) => lerp(bx - d * k * 46, x + d * 30, (1780 - y) / 1540);
-        for (let y = 1700; y > 330; y -= 84) ropeLine(X(0, y), y, X(3, y), y, 7);
-        for (let k = 0; k < 4; k++) ropeLine(bx - d * k * 46, 1780, x + d * 30, 240, 10);
-        rr(g, x - 42, 120, 84, 1680, 18); g.fillStyle = WOOD; g.fill();
-        g.save(); rr(g, x - 42, 120, 84, 1680, 18); g.clip(); g.fillStyle = WOODL; g.fillRect(x - 42, 100, 20, 1720); g.fillStyle = WOODD; g.fillRect(x + 10, 100, 36, 1720); for (let y = 420; y < 1800; y += 240) { g.fillStyle = IRON[0]; g.fillRect(x - 46, y, 92, 22); } g.restore();
-        rr(g, x - 42, 120, 84, 1680, 18); fs(g, null, 9);
+        for (let y = 1700; y > 330; y -= 84) ropeLine(X(0, y), y, X(3, y), y, 11);   // (second pass) house-weight ropes
+        for (let k = 0; k < 4; k++) ropeLine(bx - d * k * 46, 1780, x + d * 30, 240, 16);
+        rr(g, x - 60, 120, 120, 1680, 24); g.fillStyle = WOOD; g.fill();   // (second pass) a thicker mast
+        g.save(); rr(g, x - 60, 120, 120, 1680, 24); g.clip(); g.fillStyle = WOODL; g.fillRect(x - 60, 100, 28, 1720); g.fillStyle = WOODD; g.fillRect(x + 14, 100, 50, 1720); for (let y = 420; y < 1800; y += 240) { g.fillStyle = IRON[0]; g.fillRect(x - 64, y, 128, 28); g.fillStyle = IRON[1] || "#4f4a52"; g.fillRect(x - 64, y + 20, 128, 8); } g.restore();
+        rr(g, x - 60, 120, 120, 1680, 24); fs(g, null, 11);
         circ(g, x, 108, 26); fs(g, GOLD, 7); circ(g, x - 8, 100, 7); g.fillStyle = GOLDL; g.fill();
-        rr(g, x - 64, 1736, 128, 64, 14); fs(g, WOODK, 7);
+        rr(g, x - 84, 1730, 168, 70, 16); fs(g, WOODK, 9);
         // the crow's nest: a barrel-sided basket on a platform, a gold rim
         const nx = x, ny = 150;
         g.beginPath(); g.moveTo(nx - 110, ny); g.lineTo(nx + 110, ny); g.lineTo(nx + 90, ny + 96); g.lineTo(nx - 90, ny + 96); g.closePath(); g.fillStyle = WOOD; g.fill();
@@ -1382,9 +1425,28 @@ window.PIRATE = (() => {
         for (const dx of [-60, 60]) { g.beginPath(); g.moveTo(nx + dx * 0.6, ny + 114); g.lineTo(nx + dx * 0.15, ny + 170); g.strokeStyle = O; g.lineWidth = 20; g.stroke(); g.strokeStyle = WOODD; g.lineWidth = 12; g.stroke(); }
       }
       // the yards across (the sails hang under them)
-      for (const y of MG.yards) { rr(g, 120, y - 18, 1360, 34, 16); fs(g, WOODD, 8); g.fillStyle = WOOD; g.fillRect(132, y - 12, 1336, 8); for (const x of [140, 1460]) { circ(g, x, y, 15); fs(g, GOLD, 5); } }
+      for (const y of MG.yards) { rr(g, 116, y - 25, 1368, 48, 22); fs(g, WOODD, 10); g.fillStyle = WOOD; g.fillRect(132, y - 16, 1336, 12); for (const x of [140, 1460]) { circ(g, x, y, 22); fs(g, GOLD, 7); } for (const x of MG.masts) { rr(g, x - 70, y - 30, 140, 58, 14); fs(g, IRON[0], 8); } }
+      // (second pass) a plank sign nailed to each mast, two crossed cutlasses painted on it
+      const sv = seed;
+      for (const x of MG.masts) {
+        const sx2 = x + (x < 800 ? -20 : 20), sy2 = 1250;
+        g.save(); rr(g, sx2 - 100, sy2 - 50, 200, 100, 14); g.clip(); planks(g, sx2 - 100, sy2 - 50, 200, 100, 2, HONEY, WOOD, 6, x); g.restore();
+        rr(g, sx2 - 100, sy2 - 50, 200, 100, 14); fs(g, null, 9);
+        for (const d of [-1, 1]) {
+          g.save(); g.translate(sx2, sy2); g.rotate(d * 0.72);
+          g.beginPath(); g.moveTo(-9, -6); g.lineTo(-9, -58); g.quadraticCurveTo(0, -78, 10, -58); g.lineTo(9, -6); g.closePath(); fs(g, "#dcd6cc", 6);
+          rr(g, -24, -8, 48, 12, 6); fs(g, GOLD, 5); rr(g, -6, 4, 12, 26, 5); fs(g, WOODD, 5); circ(g, 0, 33, 7); fs(g, GOLD, 4);
+          g.restore();
+        }
+        for (const [nx, ny] of [[-84, -34], [84, -34], [-84, 34], [84, 34]]) { circ(g, sx2 + nx, sy2 + ny, 6); g.fillStyle = IRON[1]; g.fill(); }
+      }
+      seed = sv;
+      // (second pass) a coil of rope hung on a peg on each mast
+      for (const x of MG.masts) { const cy = 1480; rr(g, x - 10, cy - 70, 20, 22, 6); fs(g, IRON[0], 5);
+        for (const [rx, ry, c] of [[56, 76, "#d9b070"], [38, 56, "#e7c48a"]]) { g.beginPath(); g.ellipse(x, cy, rx, ry, 0, 0, Math.PI * 2); g.strokeStyle = O; g.lineWidth = 24; g.stroke(); g.strokeStyle = c; g.lineWidth = 14; g.stroke(); }
+        g.beginPath(); g.moveTo(x + 20, cy + 70); g.quadraticCurveTo(x + 30, cy + 120, x + 10, cy + 160); g.strokeStyle = O; g.lineWidth = 20; g.stroke(); g.strokeStyle = "#d9b070"; g.lineWidth = 11; g.stroke(); }
       // a lantern hung from each lowest yard end
-      for (const x of [200, 1400]) { g.beginPath(); g.moveTo(x, 876); g.lineTo(x, 930); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); lantern(g, x, 926, 110, 5); }
+      for (const x of [200, 1400]) { g.beginPath(); g.moveTo(x, 876); g.lineTo(x, 930); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); lantern(g, x, 920, 140, 6); }
     }, 0.72);
   }
   function sails() {   // three sails, one under each yard, cream with gold edging; the big one has the heart
