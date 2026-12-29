@@ -215,3 +215,23 @@ button { cursor: pointer; }
 .book-tip { font-size: 0.82rem; }
 .how-mark svg { width: 26px; height: 22px; vertical-align: -6px; display: inline-block; }
 @media (max-width: 359px) { .book-list { grid-template-columns: repeat(2, 1fr); } }
+
+/* the lid's song sheet when the lid has no room to stand open (app.js placeSheet): held sideways it sits under the
+   buttons; otherwise the sheet tab on the box peeks at it, floating just above the box */
+.lid-card { width: 100%; pointer-events: none; }
+.lid-card svg { display: block; width: 100%; height: auto; overflow: visible; }
+.lid-card.pop { position: fixed; z-index: 8; pointer-events: auto; animation: lid-peek 0.22s ease-out; }
+@keyframes lid-peek { from { transform: translateY(10px); opacity: 0; } }
+#board .sheet-tab { cursor: pointer; }
+#board .sheet-tab:focus { outline: none; } #board .sheet-tab:focus-visible .tab-paper { stroke: #f8dc8a; stroke-width: 3; }
+#board .sheet-tab.on .tab-paper, #board .sheet-tab:active .tab-paper { fill: #f6d36e; }
+@media (orientation: landscape) and (max-height: 520px), (min-width: 1000px) and (min-aspect-ratio: 5/4) {
+  #play-screen.has-card { grid-template-rows: auto auto auto 1fr; }
+  #play-screen.has-card > #board-wrap { grid-row: 1 / span 4; }
+  #play-screen.has-card > .lid-card { grid-column: 1; grid-row: 4; align-self: start; justify-self: center; }
+}
+@media (min-width: 1000px) and (min-aspect-ratio: 5/4) {
+  #play-screen.has-card { grid-template-rows: 1fr auto auto auto auto 1fr; }
+  #play-screen.has-card > #board-wrap { grid-row: 1 / span 6; }
+  #play-screen.has-card > .lid-card { grid-row: 5; max-width: 560px; }
+}

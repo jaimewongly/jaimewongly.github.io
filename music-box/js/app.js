@@ -47,7 +47,7 @@
 
   /* ---------- game state ---------- */
   let game = null;   // { key, puzzle, pins, hist, hints, solved }
-  let geo = null, L = {}, show = null, playing = null, aspect = 0;
+  let geo = null, L = {}, show = null, playing = null, aspect = 0, scaleAt = 0;
   function persist() { if (game) { store.games[game.key] = game; saveStore(); } }
   const isGiven = (c, r) => game.puzzle.givens.some((q) => q[0] === c && q[1] === r);
 
@@ -96,8 +96,8 @@
   const el = (tag, attrs, parent) => { const n = document.createElementNS(SVGNS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
   function buildBoard() {
     const p = game.puzzle;
-    aspect = fitInfo().aspect;
-    const lay = ART.layers(p, game.pins, null, "mb", aspect);
+    const fi = fitInfo(); aspect = fi.aspect; scaleAt = fi.scale;
+    const lay = ART.layers(p, game.pins, null, "mb", aspect, scaleAt);
     geo = lay.g;
     board.setAttribute("viewBox", `0 0 ${geo.W} ${geo.H}`);
     board.innerHTML = `<defs>${lay.clip}</defs>`;
@@ -115,7 +115,73 @@
     L.fx = el("g", { class: "fx", "pointer-events": "none" }, board);
     drawPins();
     fitBoard();
+    placeSheet();
   }
+
+  /* ---------- the song sheet when the lid has no room to stand open ---------- */
+  // "lid": the lid stands open behind the box (its sheet is L.sheet). "card": held sideways, the lid's sheet sits under
+  // the buttons in the controls column. "tab": no room anywhere, so a little sheet tab on the box peeks at it (the
+  // same card, floating just above the box until the next tap off the drum).
+  const card = $("lid-card"), cardSvg = $("lid-svg");
+  let sheetMode = "lid", cardGeo = null, cardSheet = null;
+  function drawCard(h) {
+    cardGeo = { W: 400, lidH: h, card: true };
+    cardSvg.setAttribute("viewBox", `12 -1 376 ${h + 18}`);
+    cardSvg.innerHTML = ART.lid(cardGeo);
+    cardSheet = el("g", { class: "sheet" }, cardSvg);
+  }
+  function placeSheet() {
+    closePeek();
+    if (L.tab) { L.tab.remove(); L.tab = null; }
+    const ps = $("play-screen");
+    ps.classList.remove("has-card"); card.hidden = true; card.style.width = "";
+    if (geo.lidH) { sheetMode = "lid"; return; }
+    if (sideways()) {
+      // the height left under the buttons (on big screens the controls are one centred stack, so under the stack)
+      const tools = document.querySelector(".tools").getBoundingClientRect(), top = document.querySelector(".top").getBoundingClientRect();
+      const pad = parseFloat(getComputedStyle($("app")).paddingBottom) || 12;
+      const avail = innerWidth >= 1000 ? innerHeight - 40 - (tools.bottom - top.top) - 14 : innerHeight - pad - tools.bottom - 14;   // 6 px row gap, 8 to spare
+      const w = tools.width, hpx = Math.min(avail, w * 0.36, 170);
+      if (w && hpx >= 48) {
+        // a short strip gets a narrower card instead of a squashed one (its lid at least 60 units tall)
+        let h = Math.round((376 * hpx) / w - 18);
+        if (h < 60) { h = 60; card.style.width = Math.floor((hpx * 376) / (h + 18)) + "px"; }
+        sheetMode = "card"; drawCard(Math.min(128, h)); ps.classList.add("has-card"); card.hidden = false;
+        if (!show) writeSheet(false);
+        return;
+      }
+    }
+    sheetMode = "tab";
+    drawCard(96);
+    L.tab = document.createElementNS(SVGNS, "g"); L.tab.innerHTML = ART.sheetTab(geo);
+    board.insertBefore(L.tab, L.key);
+    if (!show) writeSheet(false);
+  }
+  const peeking = () => card.classList.contains("pop");
+  function openPeek() {
+    if (sheetMode !== "tab" || !cardGeo) return;
+    // just above the box, like the lid lifting; held sideways, at the foot of the controls column instead
+    // as wide as the header (or the controls column), so it covers the pickers cleanly instead of half of them
+    const side = sideways(), b = board.getBoundingClientRect(), c = document.querySelector(side ? ".tools" : ".top").getBoundingClientRect();
+    const w = Math.min(c.width, side ? 420 : 640), h = (w * (cardGeo.lidH + 18)) / 376;
+    card.classList.add("pop"); card.hidden = false;
+    card.style.width = w + "px"; card.style.left = c.left + (c.width - w) / 2 + "px";
+    card.style.top = (side ? Math.max(6, innerHeight - 10 - h) : Math.max(6, b.top + 8 - h)) + "px";
+    if (L.tab) L.tab.querySelector(".sheet-tab").classList.add("on");
+  }
+  function closePeek() {
+    if (!peeking()) return;
+    card.classList.remove("pop"); card.hidden = true; card.style.width = card.style.left = card.style.top = "";
+    if (L.tab) L.tab.querySelector(".sheet-tab").classList.remove("on");
+  }
+  // the peek stays open while you pin (it fills in as you go); any other tap closes it
+  document.addEventListener("pointerdown", (ev) => {
+    if (!peeking()) return;
+    const t = ev.target;
+    if (t.closest && (t.closest(".sheet-tab") || (t.closest("#board") && !t.closest(".key-btn")))) return;
+    closePeek();
+  }, true);
+  function toggleSheet() { if (show) return; Sfx.tap(); if (peeking()) closePeek(); else openPeek(); }
   let lastJudge = null;
   function drawPins(popAt) {
     const p = game.puzzle;
@@ -143,6 +209,7 @@
   }
   board.addEventListener("pointerdown", (ev) => {
     if (!game || show) return;
+    if (ev.target.closest && ev.target.closest(".sheet-tab")) { ev.preventDefault(); toggleSheet(); return; }
     const q = svgPoint(ev); if (!q) return;
     if (ev.target.closest && ev.target.closest(".key-btn")) return;   // the key has its own click
     const g = geo;
@@ -245,14 +312,16 @@
   function setShift(x) { L.roll.setAttribute("transform", `translate(${(-x).toFixed(2)} 0)`); }
   // pluck the teeth and send up a note as each beat reaches the comb
   // the tune written on the lid's sheet: all at once, or one beat at a time as the box plays it
+  // (the lid's own sheet, or the sheet card when the lid has no room: placeSheet)
   function writeSheet(animate, c) {
-    if (!L.sheet || !geo.lidH) return;
+    const T = sheetMode === "lid" ? (L.sheet && geo.lidH ? { g: geo, el: L.sheet } : null) : (cardSheet ? { g: cardGeo, el: cardSheet } : null);
+    if (!T) return;
     const p = game.puzzle;
-    if (c == null) { L.sheet.innerHTML = ""; if (!animate) game.pins.forEach((rows, k) => writeSheet(false, k)); return; }
-    const old = L.sheet.querySelector(`[data-c="${c}"]`);
+    if (c == null) { T.el.innerHTML = ""; if (!animate) game.pins.forEach((rows, k) => writeSheet(false, k)); return; }
+    const old = T.el.querySelector(`[data-c="${c}"]`);
     if (old) { if (animate && old.animate) old.animate([{ transform: "translateY(0)" }, { transform: "translateY(-6px)" }, { transform: "translateY(0)" }], { duration: 300, easing: "ease-out" }); return; }
-    const g = el("g", { "data-c": c }, L.sheet);
-    g.innerHTML = ART.sheetNote(geo, p, c, game.pins[c]);
+    const g = el("g", { "data-c": c }, T.el);
+    g.innerHTML = ART.sheetNote(T.g, p, c, game.pins[c]);
     if (animate && g.animate) g.animate([{ transform: "translateY(-10px)", opacity: 0 }, { transform: "translateY(0)", opacity: 1 }], { duration: 280, easing: "ease-out" });
   }
   function pluckFx(c, big, write) {
@@ -324,6 +393,7 @@
   }
   board.addEventListener("click", (ev) => { if (ev.target.closest && ev.target.closest(".key-btn")) { Sfx.tap(); playTune(); } });
   board.addEventListener("keydown", (ev) => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.closest && ev.target.closest(".key-btn")) { ev.preventDefault(); playTune(); } });
+  board.addEventListener("keydown", (ev) => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.closest && ev.target.closest(".sheet-tab")) { ev.preventDefault(); toggleSheet(); } });
 
   /* ---------- status ---------- */
   function updateStatus() {
@@ -356,7 +426,8 @@
     // held sideways the box shares the width with the controls column (470 px wide on big screens)
     const w = side ? (innerWidth >= 1000 ? innerWidth - 470 - 28 - 40 : innerWidth * 0.56)
       : Math.min(wrap.parentElement.clientWidth || innerWidth, innerWidth >= 700 && innerHeight >= 700 ? 680 : 560);
-    return { h, w, aspect: Math.max(0.55, Math.min(1.5, h / w)) };
+    const a = Math.max(0.55, Math.min(1.5, h / w));
+    return { h, w, aspect: a, scale: Math.min(w, h / a) / 400 };   // scale: screen px per board unit
   }
   // fit the box so the header, tip line and buttons all stay in view
   function fitBoard() {
@@ -365,7 +436,9 @@
   }
   addEventListener("resize", () => {
     // a new shape of screen: rows as tall as it has room for (never mid-show or mid-tune)
-    if (game && !show && !playing && Math.abs(fitInfo().aspect - aspect) > 0.03) buildBoard(); else fitBoard();
+    const f = fitInfo();
+    if (game && !show && !playing && (Math.abs(f.aspect - aspect) > 0.03 || Math.abs(f.scale / scaleAt - 1) > 0.06)) buildBoard();
+    else { fitBoard(); if (game && !show && !playing) placeSheet(); else closePeek(); }
     drawWall();
   });
 
@@ -421,7 +494,7 @@
   function win() {
     if (!game || !pending) return;
     const { hints } = pending; pending = null;
-    stopShow(); stopPlay(); Sfx.stopWin(); tip(""); L.hi.innerHTML = "";
+    stopShow(); stopPlay(); Sfx.stopWin(); tip(""); L.hi.innerHTML = ""; closePeek();
     writeSheet(true);   // a clean sheet: the show writes the tune onto it
     fillWinCard(hints);
     const toCard = () => { stopShow(); if (game && game.solved) { writeSheet(false); showWinCard(); Sfx.chime(); Sfx.buzz("success"); } };
@@ -445,6 +518,10 @@
     const GRACE = 1200;   // ms: taps and keys are ignored this long, then the "Tap to skip" chip shows
     const t0 = performance.now();
     const chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip"; chip.hidden = true;
+    if (sheetMode === "card") {   // held sideways with the sheet card: the chip sits in the (empty) tip line, off the card
+      const t = document.querySelector(".hint-slot").getBoundingClientRect(), col = document.querySelector(".tools").getBoundingClientRect();
+      chip.style.bottom = "auto"; chip.style.top = Math.round(t.top + t.height / 2 - 18) + "px"; chip.style.left = Math.round(col.left + col.width / 2) + "px";
+    }
     document.body.appendChild(chip);
     at(GRACE / 1000, () => { chip.hidden = false; });
     at(plan.end, toCard);
@@ -540,6 +617,7 @@
   /* ---------- the tune book: every finished tune, newest first; tap one to hear it ---------- */
   let bookPlay = null;
   function openBook() {
+    closePeek();
     stopPlay(); tip("");
     const list = store.book;
     $("book-sub").textContent = list.length ? `${list.length} ${list.length === 1 ? "tune" : "tunes"}` + (list.length >= BOOK_MAX ? ` (the newest ${BOOK_MAX} are kept)` : "") : "";

@@ -19,12 +19,19 @@ window.ART = (function () {
 
   // where everything sits for a puzzle (viewBox units; the board is 400 wide)
   // aspect: the height / width the page has room for, so a tall phone gets taller rows (bigger holes to tap)
-  function geometry(p, aspect) {
+  // scale: screen pixels per board unit (app.js knows it; the cover tools leave it out)
+  function geometry(p, aspect, scale) {
     const W = 400, x0 = 78, x1 = 382, cw = (x1 - x0) / p.B;
     const chords = p.ch.some((x) => x === 2), fixed = 62 + 16 + (chords ? 30 : 12) + 54;
     // the open lid with its song sheet stands behind the box when the page has the height for it
     const room = aspect ? aspect * W - fixed - p.K * 40 : 0;
-    const lidH = room >= 72 ? Math.min(128, Math.round(room)) : 0;
+    let lidH = room >= 72 ? Math.min(128, Math.round(room)) : 0;
+    // no room at 40-unit rows: a shorter (compact) lid still fits if the rows can stay at least 34 px tall on screen
+    // (on an iPad a board unit is over 1.5 px, so 40-unit rows are far bigger than a finger needs)
+    if (!lidH && aspect && scale) {
+      const rowMin = Math.max(30, Math.min(40, 34 / scale)), room2 = aspect * W - fixed - p.K * rowMin;
+      if (room2 >= 44) lidH = Math.min(128, Math.round(room2));
+    }
     const rh = aspect ? Math.max(30, Math.min(62, (aspect * W - fixed - lidH) / p.K)) : Math.max(30, Math.min(42, cw * 0.95));
     const top = lidH, arrowY = top + 40, drumTop = top + 62, drumBot = drumTop + 8 + p.K * rh + 8;
     const chordY = drumBot + 14, panelTop = drumBot + (chords ? 30 : 12), H = panelTop + 54;
@@ -78,24 +85,30 @@ window.ART = (function () {
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   /* ---------- the lid: open behind the box, with a song sheet that the win writes the tune onto ---------- */
-  function sheetBox(g) { return { x: 58, y: 14, w: g.W - 116, h: g.lidH - 16 }; }
+  // A short lid (under 72) is the compact one: the sheet and its staff use more of the height.
+  // g.card: the lid drawn on its own (the sheet card beside a sideways box, or the peek from the sheet tab), so its
+  // frame closes at the bottom and it has no hinges.
+  const compact = (g) => g.lidH < 72;
+  function sheetBox(g) { return compact(g) ? { x: 58, y: 12, w: g.W - 116, h: g.lidH - 14 } : { x: 58, y: 14, w: g.W - 116, h: g.lidH - 16 }; }
   function lid(g) {
     if (!g.lidH) return "";
     const { W, lidH: h } = g, S = sheetBox(g);
-    let s = `<rect x="16" y="2" width="${W - 32}" height="${h + 18}" rx="16" fill="${COL.woodD}" stroke="${O}" stroke-width="3"/>`;
-    s += `<rect x="26" y="10" width="${W - 52}" height="${h + 4}" rx="10" fill="${COL.velvet}" stroke="${O}" stroke-width="2.2"/>`;
+    let s = `<rect x="16" y="2" width="${W - 32}" height="${g.card ? h + 12 : h + 18}" rx="16" fill="${COL.woodD}" stroke="${O}" stroke-width="3"/>`;
+    s += `<rect x="26" y="10" width="${W - 52}" height="${h - (g.card ? 4 : -4)}" rx="10" fill="${COL.velvet}" stroke="${O}" stroke-width="2.2"/>`;
     // the paper sheet, pinned with two brass tacks, with a five-line staff
     s += `<rect x="${S.x}" y="${S.y}" width="${S.w}" height="${S.h}" rx="6" fill="${COL.cream}" stroke="${O}" stroke-width="2"/>`;
     const st = staff(g);
     st.lines.forEach((y) => { s += `<path d="M${S.x + 12} ${r1(y)} H${S.x + S.w - 12}" stroke="#e2c9a6" stroke-width="1.5"/>`; });
-    s += noteGlyph(S.x + 22, st.mid + 1, Math.min(26, S.h * 0.38), COL.brassL);
-    [[S.x + 8, S.y + 8], [S.x + S.w - 8, S.y + 8]].forEach(([x, y]) => { s += `<circle cx="${x}" cy="${y}" r="3.2" fill="${COL.brassL}" stroke="${O}" stroke-width="1.4"/>`; });
+    s += noteGlyph(S.x + 22, st.mid + 1, Math.min(26, S.h * 0.42), COL.brassL);
+    const tack = compact(g) ? 2.6 : 3.2;
+    [[S.x + 8, S.y + tack + 4.8], [S.x + S.w - 8, S.y + tack + 4.8]].forEach(([x, y]) => { s += `<circle cx="${x}" cy="${r1(y)}" r="${tack}" fill="${COL.brassL}" stroke="${O}" stroke-width="1.4"/>`; });
+    if (g.card) return s;
     // the hinges where the lid meets the box
     [96, W - 96].forEach((x) => { s += `<rect x="${x - 14}" y="${h - 2}" width="28" height="11" rx="3" fill="${COL.brassL}" stroke="${O}" stroke-width="1.8"/><path d="M${x} ${h - 1} V${h + 8}" stroke="${COL.brassD}" stroke-width="1.4"/>`; });
     return s;
   }
   function staff(g) {
-    const S = sheetBox(g), top = S.y + 13, bot = S.y + S.h - 11, lines = [];
+    const S = sheetBox(g), top = S.y + (compact(g) ? 7 : 13), bot = S.y + S.h - (compact(g) ? 6 : 11), lines = [];
     for (let i = 0; i < 5; i++) lines.push(top + (i * (bot - top)) / 4);
     return { lines, top, bot, mid: (top + bot) / 2, x0: S.x + 42, x1: S.x + S.w - 14 };
   }
@@ -106,6 +119,20 @@ window.ART = (function () {
     const sz = Math.min(20, ((st.x1 - st.x0) / p.B) * 0.9, (st.bot - st.top) * 0.5);
     const hi = st.top + sz * 0.45, step = (st.bot - hi) / Math.max(1, p.K - 1);   // the top note's head sits just under the top line
     return rows.map((r) => noteGlyph(x + sz * 0.05, st.bot - r * step - sz * 0.35, sz, NOTE[r])).join("");
+  }
+
+  // the sheet tab: when the lid has no room to stand open, a little folded song sheet in the box's top-left corner
+  // (above the comb, left of the first arrow tag); tapping it peeks at the lid's sheet (app.js)
+  function sheetTab(g) {
+    const x = 22, y = g.top + 21, w = 50, h = 28;
+    let s = `<g class="sheet-tab" role="button" tabindex="0" aria-label="Show the song sheet">` +
+      `<rect x="12" y="${g.top + 12}" width="80" height="${g.drumTop - g.top - 14}" fill="transparent"/>` +
+      // a scrap of paper with its top-right corner folded down (not a rounded tile like the arrow tags)
+      `<path d="M${x + 2} ${y} H${x + w - 9} L${x + w} ${y + 9} V${y + h - 2} Q${x + w} ${y + h} ${x + w - 2} ${y + h} H${x + 2} Q${x} ${y + h} ${x} ${y + h - 2} V${y + 2} Q${x} ${y} ${x + 2} ${y} Z" fill="${COL.cream}" stroke="${O}" stroke-width="2" stroke-linejoin="round" class="tab-paper"/>` +
+      `<path d="M${x + w - 9} ${y} V${y + 9} H${x + w} Z" fill="${COL.brassLL}" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    for (let i = 0; i < 3; i++) s += `<path d="M${x + 19} ${y + 8 + i * 6} H${x + w - 6}" stroke="#e2c9a6" stroke-width="1.4"/>`;
+    s += noteGlyph(x + 11, y + h / 2 + 1, 15, COL.brassL) + noteGlyph(x + 33, y + h / 2 + 2, 11, NOTE[5]);
+    return s + `</g>`;
   }
 
   /* ---------- the drum ---------- */
@@ -242,8 +269,8 @@ window.ART = (function () {
   function arrows(g, p, st) { return p.arrows.map((a, i) => `<g class="atag ${st ? st[i] : ""}" data-i="${i}">${arrowTag(g, i, a, st ? st[i] : "")}</g>`).join(""); }
   function chordTags(g, p) { return p.ch.map((x, c) => (x === 2 ? chordTag(g, c) : "")).join(""); }
   // every layer of a board, as markup; id makes the clip path's id unique on the page
-  function layers(p, pins, st, id, aspect) {
-    const g = geometry(p, aspect), isGiven = (c, r) => p.givens.some((q) => q[0] === c && q[1] === r);
+  function layers(p, pins, st, id, aspect, scale) {
+    const g = geometry(p, aspect, scale), isGiven = (c, r) => p.givens.some((q) => q[0] === c && q[1] === r);
     const clip = `<clipPath id="${id}-drum"><rect x="${g.x0 - 6}" y="${g.drumTop + 1.3}" width="${g.x1 - g.x0 + 11}" height="${g.drumBot - g.drumTop - 2.6}" rx="8"/></clipPath>`;
     return {
       g, clip,
@@ -266,5 +293,5 @@ window.ART = (function () {
     return `<svg viewBox="-20 -20 40 40" aria-hidden="true"><g class="orn-bob">${noteGlyph(0, 0, 26, COL.brassL)}</g></svg>`;
   }
 
-  return { O, COL, NOTE, chordMark, lid, staff, sheetNote, geometry, roll, counts, arrows, chordTags, layers, board, box, panel, key, drumBody, drumEnds, dimples, pin, comb, countTag, glyph, arrowTag, chordTag, noteGlyph, twoNotes, thumb, ornament, esc };
+  return { O, COL, NOTE, chordMark, lid, sheetTab, staff, sheetNote, geometry, roll, counts, arrows, chordTags, layers, board, box, panel, key, drumBody, drumEnds, dimples, pin, comb, countTag, glyph, arrowTag, chordTag, noteGlyph, twoNotes, thumb, ornament, esc };
 })();
