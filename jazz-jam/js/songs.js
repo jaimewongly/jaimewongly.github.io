@@ -214,10 +214,22 @@
         [["Em", "CM", "DM", "B7", "Em", "CM", "DM", "B7"], "shredsolo", "solo"],
         [["DM", "EM", "F#m", "F#m", "DM", "EM", "C#7", "C#7"], "blast", "head"],
       ], end: "F#m" },
+    // ---- pop ----
+    { id: "glitter-paws", name: "Glitter Paws", feel: "pop", bpm: 116, key: "C", blurb: "a bright pop song, synths and claps",
+      band: ["lion", "pepper", "leelee", "luigi", "snowpig"], lead: "sax", seed: 181, punch: true, voice: { sax: "synth", trumpet: "synth" },
+      sections: [
+        [["CM", "GM", "Am", "FM"], "popintro"],
+        [["Am", "FM", "CM", "GM", "Am", "FM", "CM", "GM"], "popverse", "verse"],
+        [["Dm", "Em", "FM", "GM"], "poplift", "pre"],
+        [["CM", "GM", "Am", "FM", "CM", "GM", "Am", "FM"], "popchorus", "hook"],
+        [["Am", "FM", "CM", "GM"], "popverse", "verse"],
+        [["Dm", "Em", "FM", "GM"], "poplift", "pre"],
+        [["CM", "GM", "Am", "FM", "CM", "GM", "Am", "FM"], "popchorus", "hook"],
+      ], end: "CM" },
   ];
 
   const SWING = (bpm) => (bpm >= 170 ? 0.6 : bpm >= 140 ? 0.63 : 0.66);
-  const straight = (feel) => feel === "bossa" || feel === "metal" || feel === "country" || feel === "shred";
+  const straight = (feel) => feel === "bossa" || feel === "metal" || feel === "country" || feel === "shred" || feel === "pop";
 
   // the chord on each beat of a bar: "Cm7 F7" splits the bar in two (in 3/4: two beats, then one)
   function barChords(s, bpb) {
@@ -273,6 +285,17 @@
                     [[0, 0.45, 0], [0.5, 0.45, 0], [1, 0.45, 3], [1.5, 0.45, 5], [2, 0.9, 7], [3, 0.9, 12]]],
       }[style];
       P[barIdx % 2].forEach(([a, d, x]) => out.push([a, d, fit(lowR + x)]));
+    } else if (style === "popintro" || style === "popverse") {   // pop verse: a pushed root, and a held note at each phrase end
+      if (barIdx % 4 === 3) out.push([0, 2, root], [2, 1, root], [3, 0.5, root], [3.5, 0.5, fit(nextRoot + (nextRoot > root ? -1 : 1))]);
+      else if (barIdx % 2) out.push([0, 1.5, root], [1.5, 0.5, root], [2, 1.5, fit(root + 7 > HI ? root - 5 : root + 7)], [3.5, 0.5, root]);
+      else out.push([0, 1.5, root], [1.5, 0.5, root], [2, 1, root], [3, 0.5, root], [3.5, 0.5, fit(nextRoot + (nextRoot > root ? -2 : 2))]);
+    } else if (style === "poplift") {   // the pre-chorus: driving eighths on the root, then three big hits and a held breath
+      if (barIdx % 4 === 3) out.push([0, 1, root], [1, 1, root], [2, 2, root]);
+      else for (let j = 0; j < 8; j++) out.push([j * 0.5, 0.45, j === 7 && barIdx % 2 ? fit(root + 7 > HI ? root - 5 : root + 7) : root]);
+    } else if (style === "popchorus") {   // the chorus: octave bounces (up on the G string), a little run every fourth bar
+      const up = root + 12 <= 60 ? root + 12 : root - 12 >= LO ? root - 12 : fit(root + 7);
+      if (barIdx % 4 === 3) { const s1 = fit(root + 2), s2 = fit(root + 4); out.push([0, 1, root], [1, 0.5, up], [1.5, 0.5, root], [2, 0.5, root], [2.5, 0.5, s1], [3, 0.5, s2], [3.5, 0.5, fit(nextRoot + (nextRoot > s2 ? -1 : 1))]); }
+      else out.push([0, 1, root], [1, 0.5, up], [1.5, 0.5, root], [2, 1, root], [3, 0.5, up], [3.5, 0.5, root]);
     } else if (style === "boom") {   // country: boom-chick, the root on one and the fifth on three, walking up every other bar
       const r2 = two ? near(ch[half].root, root) : fit(root + 7 > HI ? root - 5 : root + 7);
       out.push([0, 1.5, root], [2, barIdx % 4 !== 3 ? 0.9 : 1.5, r2]);
@@ -347,7 +370,8 @@
     else if (feel === "rockabilly") pat = [[0.5, 0.3], [1.5, 0.3], [2.5, 0.3], [3.5, 0.3]];   // boogie stabs on the off-beats
     else if (feel === "metal") pat = [[0, 3.7]];
     else if (feel === "shred") pat = [];   // (the guitars have it)   // one big chord a bar, held
-    else if (feel === "country") pat = [[1, 0.35], [3, 0.35]];   // the "chick" of boom-chick
+    else if (feel === "country") pat = [[1, 0.35], [3, 0.35]];
+    else if (feel === "pop") pat = [];   // (Leelee is on the synths: see popBar)   // the "chick" of boom-chick
     else if (slow) pat = r.pick([[[0, 1.6], [2, 1.6]], [[0, 3.5]], [[1.5, 1], [3.5, 0.4]]]);
     else pat = r.pick([[[0, 0.6], [1.5, 0.4]], [[1.5, 0.4], [3.5, 0.4]], [[0, 0.4], [2, 0.4]], [[0.5, 0.4], [2.5, 0.6]], [[0, 0.6], [1.5, 0.4], [3, 0.4]]]);
     return pat.filter(([a]) => a < bpb).map(([a, d, roll]) => ({ a, d, notes: voicing(ch[Math.min(bpb - 1, Math.floor(a))]), roll: !!roll }));
@@ -504,6 +528,87 @@
     if (bar.i % 8 === 7 || bi === bars.length - 2) for (let j = 0; j < 8; j++) add(t0 + 2 + j * 0.25, "tom", { v: 0.85 + j * 0.02, p: j });
   }
 
+  // ---------- pop (Glitter Paws): the synths, the claps, the hook ----------
+  // The tune is written out as scale degrees of the song's key (0 is the tonic at C4, 7 the octave): [beat, beats, degree].
+  // Original: a low talky verse, a pre-chorus that climbs a step each bar, and a chorus hook (the same skipping
+  // rhythm stepping down a note each bar) an octave up.
+  const POP_MEL = {
+    verse: [
+      [[0.5, 0.5, 2], [1, 0.5, 2], [1.5, 0.5, 3], [2, 1, 4], [3, 0.5, 3], [3.5, 0.5, 2]],
+      [[0, 1.5, 1], [1.5, 0.5, 0], [2, 2, -2]],
+      [[0.5, 0.5, 2], [1, 0.5, 2], [1.5, 0.5, 3], [2, 0.5, 4], [2.5, 0.5, 5], [3, 1, 4]],
+      [[0, 1, 2], [1, 1, 1], [2, 2, -1]],
+      [[0.5, 0.5, 2], [1, 0.5, 2], [1.5, 0.5, 3], [2, 1, 4], [3, 0.5, 5], [3.5, 0.5, 4]],
+      [[0, 1.5, 3], [1.5, 0.5, 2], [2, 2, 0]],
+      [[0.5, 0.5, 2], [1, 0.5, 2], [1.5, 0.5, 3], [2, 0.5, 4], [2.5, 0.5, 5], [3, 1, 4]],
+      [[0, 1, 1], [1, 0.5, 2], [1.5, 0.5, 3], [2, 2, 4]],
+    ],
+    pre: [
+      [[0, 0.5, 1], [0.5, 0.5, 3], [1, 1, 5], [2, 0.5, 3], [2.5, 1.5, 1]],
+      [[0, 0.5, 2], [0.5, 0.5, 4], [1, 1, 6], [2, 0.5, 4], [2.5, 1.5, 2]],
+      [[0, 0.5, 3], [0.5, 0.5, 5], [1, 1, 7], [2, 0.5, 5], [2.5, 1.5, 3]],
+      [[0, 0.5, 4], [0.5, 0.5, 4], [1, 0.5, 4], [1.5, 0.5, 6], [2, 2, 8]],
+    ],
+    hook: [
+      [[0, 0.5, 7], [0.5, 0.5, 7], [1, 0.5, 8], [1.5, 1, 9], [2.5, 0.5, 8], [3, 1, 7]],
+      [[0, 0.5, 6], [0.5, 0.5, 6], [1, 0.5, 7], [1.5, 1, 8], [2.5, 0.5, 7], [3, 1, 6]],
+      [[0, 0.5, 5], [0.5, 0.5, 5], [1, 0.5, 6], [1.5, 1, 7], [2.5, 0.5, 9], [3, 1, 8]],
+      [[0, 2.5, 7], [2.5, 0.5, 6], [3, 0.5, 5], [3.5, 0.5, 4]],
+      null, null, null,
+      [[0, 0.5, 3], [0.5, 0.5, 4], [1, 1, 5], [2, 2, 7]],
+    ],
+  };
+  const MAJ = [0, 2, 4, 5, 7, 9, 11];
+  const degMidi = (key, d) => 60 + key + MAJ[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7);
+  function popTune(song, bar) {
+    const len = song.sections[bar.si][0].length, set = POP_MEL[bar.part];
+    let i = bar.part === "verse" && bar.i === len - 1 ? 7 : bar.i;
+    while (!set[i]) i -= 4;   // the hook's bars 5 to 7 repeat 1 to 3
+    const key = PC[song.key];
+    return set[i].map(([a, d, g]) => [a, d, degMidi(key, g), g]);
+  }
+  // the pad's three notes (root, third, fifth) between G3 and F#4, and the pluck's arpeggio notes
+  const triad = (c) => [0, c.q.tones[1], 7].map((iv) => 55 + (((c.root + iv - 55) % 12) + 12) % 12).sort((a, b) => a - b);
+  function popBar(song, bar, bi, bars, t0, ch, next, add, leadLine) {
+    const st = bar.style, c = ch[0], tri = triad(c), key = PC[song.key];
+    if (st === "end") {   // the last chord: everyone on one, a soft dark crash, the pad held long
+      add(t0, "kick", { v: 1 }); add(t0, "clap", { v: 1 }); add(t0, "crash", { v: 1.2 }); add(t0, "snare", { v: 0.8 });
+      tri.concat([tri[0] + 12]).forEach((m, j) => add(t0 + j * 0.02, "pad", { m, d: 7, v: 1.1, pan: (j - 1.5) * 0.25 }));
+      leadTones(c, 64, 79).forEach((m, j) => add(t0 + j * 0.12, "pluck", { m, d: 1, v: 0.8, pan: 0.3 - j * 0.15 }));
+      return;
+    }
+    const intro = st === "popintro", verse = st === "popverse", lift = st === "poplift", chorus = st === "popchorus";
+    const lastLift = lift && bar.i === 3, top = chorus && bar.i === 0;
+    // the kit: four on the floor in the chorus and the pre-chorus, a lighter kick in the verse, claps on two and four
+    if (intro) { if (bar.i >= 2) [0, 2].forEach((b) => add(t0 + b, "kick", { v: 0.5 })); }
+    else if (verse) [0, 1.5, 2].forEach((b) => add(t0 + b, "kick", { v: b === 1.5 ? 0.4 : 0.6 }));
+    else for (let b = 0; b < (lastLift ? 3 : 4); b++) add(t0 + b, "kick", { v: chorus ? 0.68 : 0.58 });
+    if (!intro || bar.i === 3) [1, 3].forEach((b) => { if (lastLift && b === 3) return; add(t0 + b, "clap", { v: chorus ? 0.85 : 0.7 }); if (!verse && !intro) add(t0 + b, "snare", { v: chorus ? 0.7 : 0.5 }); });
+    if (!lastLift) for (let j = 0; j < 8; j++) add(t0 + j * 0.5, "hat", { v: j % 2 ? 0.75 : 0.5 });
+    if (chorus) [0.5, 1.5, 2.5, 3.5].forEach((b) => add(t0 + b, "ohat", { v: 0.8 }));
+    if (top) add(t0, "crash", { v: 1.1 });
+    // the lift: a riser over the whole pre-chorus, the snare doubling up, then a breath on the last beat
+    if (lift && bar.i === 0) add(t0, "riser", { d: 15, v: 1 });
+    if (lift && bar.i === 2) for (let j = 0; j < 8; j++) add(t0 + j * 0.5, "snare", { v: 0.3 + j * 0.03 });
+    if (lastLift) for (let j = 0; j < 12; j++) add(t0 + j * 0.25, "snare", { v: 0.35 + j * 0.04 });
+    // Leelee on the synths: the pad under everything, the plucky arpeggio in the intro and the chorus (verse from groove 2)
+    const padD = lastLift ? 3 : 4;
+    tri.forEach((m, j) => add(t0 + j * 0.01, "pad", { m, d: padD * 0.96, v: chorus ? 1 : verse ? 0.75 : 0.9, pan: (j - 1) * 0.3 }));
+    const arp = leadTones(c, 64, 79), order = [0, 1, 2, 3, 2, 1, 2, 3];
+    if (intro || chorus || verse) order.forEach((k, j) => { if (lastLift) return; add(t0 + j * 0.5, "pluck", Object.assign({ m: arp[Math.min(arp.length - 1, k)], d: 0.5, v: j % 2 ? 0.7 : 0.9 }, verse ? { g: 2 } : {})); });
+    // groove 2: open hats in the verse, a shaker
+    if (verse) [0.5, 1.5, 2.5, 3.5].forEach((b) => add(t0 + b, "ohat", { v: 0.6, g: 2 }));
+    if (!lastLift) for (let j = 0; j < 16; j++) if (j % 4) add(t0 + j * 0.25, "shaker", { v: 0.35, g: 2 });
+    // groove 3: the room claps along (a second, wider clap), Leelee's piano stabs in the chorus, the pad an octave up
+    if (!intro) [1, 3].forEach((b) => { if (!(lastLift && b === 3)) add(t0 + b + 0.01, "clap", { v: 0.45, g: 3 }); });
+    if (chorus) [1.5, 3.5].forEach((b) => voicing(ch[Math.floor(b)]).forEach((m, j) => add(t0 + b + j * 0.01, "piano", { m, d: 0.35, v: 0.55, g: 3 })));
+    if (chorus || lift) add(t0, "pad", { m: tri[2] + 12, d: padD * 0.96, v: 0.7, g: 3 });
+    // groove 4: the hook doubled a third under (the second synth, on the other side), a pluck sparkle an octave up
+    if (chorus && leadLine) leadLine.forEach(([a, d, m, g]) => add(t0 + a, "lead", { m: degMidi(key, g - 2), d: d * 0.94, inst: "trumpet", v: 0.55, g: 4, side: 1 }));
+    if (chorus && bar.i % 2 === 1) [2, 2.5, 3, 3.5].forEach((b, j) => add(t0 + b, "pluck", { m: arp[arp.length - 1 - j] + 12 <= 91 ? arp[arp.length - 1 - j] + 12 : arp[arp.length - 1 - j], d: 0.5, v: 0.5, pan: 0.35, g: 4 }));
+    if (top && bar.si > 3) add(t0, "crash", { v: 0.8, g: 4 });
+  }
+
   // ---------- the whole song ----------
   function build(song) {
     const bpb = song.bpb || 4, beat = 60 / song.bpm, sw = straight(song.feel) ? 0.5 : SWING(song.bpm);
@@ -560,9 +665,9 @@
       }
       // the drums
       if (song.band.includes("pepper")) {
-        if (bar.style === "end" && song.feel === "shred") { /* the big hit is in shredBar */ }
+        if (bar.style === "end" && (song.feel === "shred" || song.feel === "pop")) { /* the big hit is in shredBar / popBar */ }
         else if (bar.style === "end") { add(t0, "ride", { v: 1.3 }); add(t0, "kick", { v: 0.7 }); add(t0, "swish", { v: 1, d: bpb * 1.6 }); }
-        else if (song.feel !== "shred") drumBar(bar.style === "chug2" ? "metal2" : song.feel, bpb, r, ride, (b, k, v, d) => add(t0 + (k === "ride" || k === "tap" || song.feel === "rockabilly" ? swing(b) : b), k, { v, d: d || 1 }));
+        else if (song.feel !== "shred" && song.feel !== "pop") drumBar(bar.style === "chug2" ? "metal2" : song.feel, bpb, r, ride, (b, k, v, d) => add(t0 + (k === "ride" || k === "tap" || song.feel === "rockabilly" ? swing(b) : b), k, { v, d: d || 1 }));
         // metal: a tom fill down the kit at the end of each eight, and a big roll into the last chord
         if (song.feel === "metal" && bar.style !== "end" && (bar.i % 8 === 7 || bi === bars.length - 2)) for (let j = 0; j < 8; j++) add(t0 + 2 + j * 0.25, "tom", { v: 0.75 + j * 0.03, p: j });
         if (song.feel === "metal" && bar.style === "end") [0, 0.5, 1, 1.5].forEach((b) => { add(t0 + b, "kick", { v: 0.8 }); add(t0 + b, "tom", { v: 0.8, p: 7 }); });
@@ -579,7 +684,7 @@
       const who = (part) => (part === "solo2" ? (bar.i % 8 < 4 ? song.lead : song.lead2 || song.lead) : song.lead);
       if (bar.part && song.lead && bar.style !== "end") {
         const inst = who(bar.part);
-        const line = bar.part === "head" ? headBar(song, ch, bar.i, r, bpb) : song.feel === "shred" ? shredRun(ch[0], bar.i) : soloBar(ch, r, bpb, solo);
+        const line = song.feel === "pop" ? popTune(song, bar) : bar.part === "head" ? headBar(song, ch, bar.i, r, bpb) : song.feel === "shred" ? shredRun(ch[0], bar.i) : soloBar(ch, r, bpb, solo);
         leadLine = line;
         line.forEach(([a, d, m, x], j) => add(t0 + swing(a), "lead", Object.assign({ m, d: d * 0.94, inst, v: 1 },
           song.feel === "shred" ? { bend: d >= 1.5 && !(x && x.dive), pinch: j === 0 && bar.i % 2 === 0 } : {}, x || {})));
@@ -589,8 +694,9 @@
           if (under) add(t0 + swing(a), "lead", { m: under, d: d * 0.94, inst: song.lead2, v: 0.7 });
         });
       }
-      if (bar.style !== "end" && song.feel !== "shred") grooveLayers(song, bar, t0, ch, next, bpb, ride, add, swing, bar.part && song.lead ? who(bar.part) : null, leadLine);
+      if (bar.style !== "end" && song.feel !== "shred" && song.feel !== "pop") grooveLayers(song, bar, t0, ch, next, bpb, ride, add, swing, bar.part && song.lead ? who(bar.part) : null, leadLine);
       if (song.feel === "shred") shredBar(song, bar, bi, bars, t0, ch, bass, add, leadLine);
+      if (song.feel === "pop") popBar(song, bar, bi, bars, t0, ch, next, add, leadLine);
       if (bar.style === "end" && song.lead) add(t0, "lead", { m: leadTones(ch[0], 64, 78).filter((m) => m % 12 === (ch[0].root + 7) % 12)[0] || 72, d: bpb * 1.7, inst: song.lead, v: 1 });
     });
     // the chart's rules for a phone's narrow strings: nothing overlaps in time. A hold ends (hd, its held beats) a
@@ -615,7 +721,7 @@
     // the song ends a short ring into its last chord (one bar, at least 2.4 s), so the quiet before the curtain call
     // stays short; the curtain call's own music then takes over
     const total = (COUNT + (bars.length - 1) * bpb) * beat + Math.max(bpb * beat, 2.4) + 0.3;
-    return { song, beat, bpb, count: COUNT, total, bass, events, sections, swing, heavy: song.heavy || 0, bright: !!song.bright };
+    return { song, beat, bpb, count: COUNT, total, bass, events, sections, swing, heavy: song.heavy || 0, bright: !!song.bright, punch: !!song.punch };
   }
 
   // ---------- the curtain call: one bar each in the spotlight, then the last chord ----------

@@ -296,6 +296,58 @@ window.JJ_MUSIC = (() => {
     pre.connect(sh).connect(lp).connect(out).connect(bus); pre.wet = bus.wet;
     return pre;
   }
+  // ---------- pop (Glitter Paws): a bright synth lead, a plucky synth, a soft pad, a riser, a punchy bass ----------
+  // Only the pop song books these kinds, so every other song sounds exactly as it did.
+  // the synth lead: a square and a saw a hair apart, a quick filter blip on each note, a small scoop and a late vibrato
+  function synthLead(c, bus, t, e, V) {
+    const f = mtof(e.m), dur = Math.max(0.1, e.d * beatLen), g = voiceOut(c, bus, e.side ? -0.3 : 0.12, 0.3), lp = c.createBiquadFilter();
+    lp.type = "lowpass"; lp.Q.value = 1.1; lp.frequency.setValueAtTime(6000, t); lp.frequency.setTargetAtTime(3400, t + 0.01, 0.12); lp.connect(g);
+    const v = 0.06 * V, end = t + dur + 0.4;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.008); g.gain.setTargetAtTime(v * 0.75, t + 0.01, 0.1); g.gain.setTargetAtTime(0.0001, t + dur, 0.05);
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 5.6;
+    lg.gain.setValueAtTime(0, t); if (dur > 0.45) { lg.gain.setValueAtTime(0, t + 0.25); lg.gain.linearRampToValueAtTime(f * 0.005, t + Math.min(dur, 0.6)); }
+    lfo.connect(lg);
+    [["square", 0.9965, 0.55], ["sawtooth", 1.0035, 0.5]].forEach(([type, k, a]) => {
+      const o = c.createOscillator(), og = c.createGain(); o.type = type; og.gain.value = a;
+      o.frequency.setValueAtTime(f * k * 0.992, t); o.frequency.exponentialRampToValueAtTime(f * k, t + 0.03);
+      lg.connect(o.frequency); o.connect(og).connect(lp); o.start(t); o.stop(end);
+    });
+    lfo.start(t); lfo.stop(end);
+  }
+  // the plucky synth: two saws through a lowpass that snaps shut, a short ring
+  function pluck(c, bus, t, e, V) {
+    const f = mtof(e.m), g = voiceOut(c, bus, e.pan == null ? -0.28 : e.pan, 0.38), lp = c.createBiquadFilter();
+    lp.type = "lowpass"; lp.Q.value = 3; lp.frequency.setValueAtTime(5200, t); lp.frequency.setTargetAtTime(1100, t + 0.004, 0.09); lp.connect(g);
+    const v = 0.055 * V, ring = Math.min(0.32, Math.max(0.1, (e.d || 0.5) * beatLen * 0.6));
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.003); g.gain.setTargetAtTime(0.0001, t + 0.004, ring);
+    [0.996, 1.004].forEach((k) => { const o = c.createOscillator(); o.type = "sawtooth"; o.frequency.value = f * k; o.connect(lp); o.start(t); o.stop(t + ring * 6 + 0.05); });
+  }
+  // the pad: three saws spread a little, a slow swell, through a dark lowpass
+  function pad(c, bus, t, e, V) {
+    const f = mtof(e.m), dur = Math.max(0.3, e.d * beatLen), g = voiceOut(c, bus, e.pan || 0, 0.5), lp = c.createBiquadFilter();
+    lp.type = "lowpass"; lp.Q.value = 0.5; lp.frequency.value = 1500; lp.connect(g);
+    const v = 0.016 * V, a = Math.min(0.3, dur * 0.4);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setValueAtTime(v, t + dur); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.35);
+    [0.994, 1, 1.006].forEach((k) => { const o = c.createOscillator(); o.type = "sawtooth"; o.frequency.value = f * k; o.connect(lp); o.start(t); o.stop(t + dur + 0.4); });
+  }
+  // the lift into a chorus: noise rising through a band-pass that sweeps up
+  function riser(c, bus, t, e, V) {
+    const dur = (e.d || 8) * beatLen, src = c.createBufferSource(), bp = c.createBiquadFilter(), g = voiceOut(c, bus, 0, 0.45);
+    src.buffer = bank.noise; src.loop = true; bp.type = "bandpass"; bp.Q.value = 1.4;
+    bp.frequency.setValueAtTime(500, t); bp.frequency.exponentialRampToValueAtTime(5200, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05 * V, t + dur); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.06);
+    src.connect(bp).connect(g); src.start(t); src.stop(t + dur + 0.1);
+  }
+  // the pop bass: Lion's bass with a little more push (a light clip and a bump at the pluck's click), never fizzy
+  function punchBus(c, bus) {
+    const pre = c.createGain(), sh = c.createWaveShaper(), pk = c.createBiquadFilter(), lp = c.createBiquadFilter(), out = c.createGain(), n = 1024, curve = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; curve[i] = Math.tanh(1.6 * x) / Math.tanh(1.6); }
+    sh.curve = curve; pre.gain.value = 1.25; pk.type = "peaking"; pk.frequency.value = 950; pk.gain.value = 4; pk.Q.value = 1;
+    lp.type = "lowpass"; lp.frequency.value = 3200; lp.Q.value = 0.7; out.gain.value = 0.52;
+    pre.connect(sh).connect(pk).connect(lp).connect(out).connect(bus); pre.wet = bus.wet;
+    return pre;
+  }
+
   // the groove: as it rises the band plays out (the piano, the horns and the drums come up), and the groove layers join
   let level = 0;
   const LIFT = { piano: [0.4, 0.68, 0.88, 1, 1.06], lead: [0.55, 0.78, 0.92, 1, 1.06], drums: [0.5, 0.75, 0.92, 1, 1.08] };
@@ -311,7 +363,7 @@ window.JJ_MUSIC = (() => {
       if (!p) return; p.cancelScheduledValues(t); if (jump) p.setValueAtTime(v, t); else p.setTargetAtTime(v, t, 0.25); });
   }
   function openTo(n, at) { if (!tone_ || !ctx) return; try { toneAt(n, ctx.currentTime, at === 0); } catch (e) { /* fine */ } }
-  const liftOf = (k) => (k === "piano" ? LIFT.piano : k === "lead" ? LIFT.lead : k === "bass" || k === "click" ? null : LIFT.drums);
+  const liftOf = (k) => (k === "piano" || k === "pad" || k === "pluck" ? LIFT.piano : k === "lead" ? LIFT.lead : k === "bass" || k === "click" ? null : LIFT.drums);
   // a soft, dark cymbal swell (the level-up's only crash): the ride's metal slowed and darkened, with a brushed wash
   function crash(c, bus, t, v) {
     const s = c.createBufferSource(), lp = c.createBiquadFilter(), g = voiceOut(c, bus, 0.34, 0.4);
@@ -330,7 +382,7 @@ window.JJ_MUSIC = (() => {
     const k = e.k, lift = e.g ? null : liftOf(k), V = (e.v == null ? 1 : e.v) * (lift ? lift[level] : 1);
     if (k === "bass") return playBuf(c, bus, bank.bass[e.m], t, e.d * beatLen * 0.92 + 0.05, 0.5 * V * AUTO, pans.bass, 0.12);
     if (k === "piano") return playBuf(c, bus, bank.piano[e.m], t, e.d * beatLen + 0.05, 0.2 * V, pans.piano, 0.35, 0.25);
-    if (k === "lead") return e.inst === "shred" ? shredLead(c, bus, t, e, V) : horn(c, bus, t, e.m, e.d * beatLen, e.inst, V);
+    if (k === "lead") return e.inst === "shred" ? shredLead(c, bus, t, e, V) : e.inst === "synth" ? synthLead(c, bus, t, e, V) : horn(c, bus, t, e.m, e.d * beatLen, e.inst, V);
     if (k === "swish") return noiseHit(c, bus, t, { f: 5200, q: 0.5, vol: 0.05 * V, attack: (e.d || 1) * beatLen * 0.4, dur: (e.d || 1) * beatLen, swell: true });
     if (k === "tap") { noiseHit(c, bus, t, { f: 3200, q: 0.7, vol: 0.2 * V, dur: 0.12 }); tone(c, bus, t, { f: 190, vol: 0.05 * V, dur: 0.06, pan: pans.drums }); return; }
     if (k === "shaker") return noiseHit(c, bus, t, { f: 7000, q: 1.2, vol: 0.06 * V, attack: 0.012, dur: 0.07, wet: 0.1 });
@@ -351,6 +403,11 @@ window.JJ_MUSIC = (() => {
     if (k === "squeal") return squeal(c, bus, t, e, V);
     if (k === "chh") return noiseHit(c, bus, t, { type: "highpass", f: 7000, q: 0.7, vol: 0.05 * V, dur: 0.03, attack: 0.001, wet: 0.05, pan: 0.25 });
     if (k === "crash2") { const s = c.createBufferSource(), g = voiceOut(c, bus, -0.3, 0.35); s.buffer = bank.ride; s.playbackRate.value = 1.05; s.connect(g); g.gain.setValueAtTime(0.14 * V, t); g.gain.setTargetAtTime(0.0001, t + 0.05, 0.6); s.start(t); s.stop(t + 1.8); noiseHit(c, bus, t, { type: "highpass", f: 4500, q: 0.5, vol: 0.09 * V, dur: 1.3, pan: -0.3, wet: 0.35 }); return; }
+    // pop's own voices
+    if (k === "pluck") return pluck(c, bus, t, e, V);
+    if (k === "pad") return pad(c, bus, t, e, V);
+    if (k === "riser") return riser(c, bus, t, e, V);
+    if (k === "ohat") return noiseHit(c, bus, t, { f: 6200, q: 0.8, vol: 0.04 * V, dur: 0.16, attack: 0.002, wet: 0.15, pan: 0.26 });
     if (k === "slap") { noiseHit(c, bus, t, { f: 2400, q: 1.6, vol: 0.09 * V, dur: 0.022, attack: 0.001, pan: 0, wet: 0.08 }); tone(c, bus, t, { f: 130, vol: 0.05 * V, dur: 0.035, pan: 0 }); return; }
   }
 
@@ -392,6 +449,7 @@ window.JJ_MUSIC = (() => {
     evs.sort((a, b) => a.s - b.s);
     song = { plan, evs, i: evs.findIndex((e) => e.s >= from - 0.001), t0: c.currentTime + lead - from, bus: newBus(c), running: true };
     if (plan.heavy) song.heavy = heavyBus(c, song.bus, plan.heavy === 2);
+    else if (plan.punch) song.heavy = punchBus(c, song.bus);
     openTo(level, 0);
     // a context that can't run yet (no tap so far, or a test browser): the song keeps time on the page clock instead
     if (c.state !== "running") song.perf0 = performance.now() / 1000 + lead - from;
@@ -472,7 +530,7 @@ window.JJ_MUSIC = (() => {
       ctx = build(oc); bank = bankBase(oc); bankTodo().forEach(([k, m]) => { bank[k][m] = k === "bass" ? bassBuf(oc, m) : k === "held" ? heldBuf(oc, m) : pianoBuf(oc, m); });
       master.gain.value = VOLUME; beatLen = plan.beat; bright = !!plan.bright;
       steps.forEach(([b, l], i) => toneAt(l, b + 0.1, i === 0));
-      const bus = newBus(oc), heavy = plan.heavy ? heavyBus(oc, bus, plan.heavy === 2) : null;
+      const bus = newBus(oc), heavy = plan.heavy ? heavyBus(oc, bus, plan.heavy === 2) : plan.punch ? punchBus(oc, bus) : null;
       const evs = plan.events.map((e) => Object.assign({}, e, { s: e.t * plan.beat }));
       plan.bass.forEach((n) => evs.push({ k: "note", n, s: n.t * plan.beat }));
       evs.forEach((e) => {

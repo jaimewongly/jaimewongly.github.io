@@ -25,7 +25,7 @@ finger down and it rings out). There is no fail: a missed note still plays, more
   with no horns). Nothing goes over the notes. `JAZZ.groove(n, true)` pins a level for pictures;
   `JJ_MUSIC.render(plan, { from, beats, level, steps })` draws a stretch offline for listening checks (steps:
   [[beat, level], ...] climbs the groove along the way).
-- **Songs** (`js/songs.js`): sixteen, composed in code from chord charts (walking bass, two-feel, bossa, waltz in three,
+- **Songs** (`js/songs.js`): seventeen, composed in code from chord charts (walking bass, two-feel, bossa, waltz in three,
   ballad holds, piano comping, brushes or ride, a sax or trumpet head from each song's own two motifs, and solo
   choruses). Every song is the same each time (seeded). about 67 to 87 seconds each. Songs 1 to 3 are open; each one played
   opens the next.
@@ -40,7 +40,11 @@ finger down and it rings out). There is no fail: a missed note still plays, more
   to Lion's harder-driven bass and the kick; double-kick sixteenths, a bright crash, a half-time breakdown, a key
   change up a step for the last chorus, a huge last hit with a feedback howl; the band opens brighter (plan.bright);
   a red stage with a slow gentle pulse, no flashing; its own groove layers: crashes at 2, double kick under the
-  verses at 3, a harmony lead at 4).
+  verses at 3, a harmony lead at 4). 17 Glitter Paws (pop at 116 in C, a test on the jazz-pop branch: four-on-the-floor kick,
+  handclaps, a synth pad and a plucky synth arpeggio, a synth lead (song.voice maps the sax and trumpet to "synth"),
+  Lion's bass on a light "punch" bus (plan.punch); its tune is written out in POP_MEL as scale degrees; verse,
+  a pre-chorus that climbs with a riser and a one-beat breath, then the chorus hook; own groove layers in popBar:
+  open hats and a shaker at 2, a second clap, piano stabs and a high pad at 3, the hook doubled a third under at 4).
 - **Chart rules** (for a phone's narrow strings): nothing overlaps in time. A hold ends at least 0.75 beat (and 0.4 s)
   before the next note; a hold too short for that becomes a tap; no two holds back to back on neighbouring strings.
 - **Easy and Hard:** the chart is the bass part, kept lively: swung eighth pickups on the and-of-four, little runs and
