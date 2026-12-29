@@ -36,6 +36,29 @@ gambling look, emojis, teeth and claws, wild big animals as scenery, furniture a
 
 Reviewers see only the brief, the approved list and their sheets. Run at most about six at once.
 
+## The anatomy checklist (any art that poses, dresses or paints a cast friend)
+
+Give both reviewers this list. They score each item **pass or fail for every character, one by one**, in a table
+(one row per friend per look, try-ons included). A general "looks good" doesn't count; reviewers missed all six of
+these until they had to score them row by row.
+
+| # | Check | Pass when |
+|---|---|---|
+| A | Arm origin at the shoulder | Every arm, re-posed ones included, starts at the side of the body below the head and reaches its instrument or prop from there. Never from the chin, face or mane. |
+| B | Feet visible | Clothes stop above the feet (the two round lobes at the bottom of the body). Nothing reads as a onesie. |
+| C | Footwear under the hems | Boots sit on the feet and go under the pant or skirt hem, never higher than it. With no pants, they're just boots at feet height. |
+| D | No hair | No friend has hair (fringes, pompadours, bangs). Hats and bows are fine. Paint and patterns mustn't read as bangs, a widow's peak or a beard. |
+| E | Face paint complete, eyes readable | Paint covers the face as one designed whole, not a stray patch under the eyes. Eye rings and pupils stay on top. Nothing reads as a bug, teeth, a letter or a real band's paint. |
+| F | Clothes follow the body outline | Garments are clipped to the friend's own body, nothing floats or sticks out, and the head covers the neckline. |
+
+How to make the sheets for it:
+- Show every friend **off stage** too, without the piano, drum kit or counter in front of them, so feet and hems
+  can be seen.
+- Show faces large in their own strip.
+- In the drawing code, start re-posed arms at the shoulder anchors (house body: about (66,184) and (134,184)), not
+  at the neck. Cut garments at a hem line above the feet. Put boots in under the clothes layer.
+- Fix every fail, then re-score the whole table, not just the rows that failed.
+
 ## Showing Jaime
 
 - One phone-size mock-up, at most three options labelled A, B, C, with your pick. No extra sizes unless asked.
