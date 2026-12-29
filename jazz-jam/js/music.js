@@ -369,6 +369,113 @@ window.JJ_MUSIC = (() => {
     pre.connect(sh).connect(pk).connect(lp).connect(out).connect(bus); pre.wet = bus.wet;
     return pre;
   }
+  // ---------- pop and idol pop's own voices (songs.js ipBar; every kind starts with "ip") ----------
+  // No other song plays these, so adding them changes nothing else. No dice: only the noise is read at a random
+  // place, as the drums do.
+  // a big, punchy kick: a sine dropping fast from a click
+  function ipKick(c, bus, t, e, V) {
+    tone(c, bus, t, { f: 50, from: 165, bend: 0.045, vol: 0.4 * V, dur: 0.26, pan: 0, wet: 0.04 });
+    noiseHit(c, bus, t, { f: 3600, q: 0.8, vol: 0.045 * V, dur: 0.012, attack: 0.001, pan: 0, wet: 0 });
+  }
+  // a fat pop snare: a bright crack, a body tone and a big room
+  function ipSnare(c, bus, t, e, V) {
+    noiseHit(c, bus, t, { f: 2100, q: 0.6, vol: 0.15 * V, dur: 0.22, attack: 0.001, wet: 0.55, pan: 0.05 });
+    noiseHit(c, bus, t, { type: "highpass", f: 5200, q: 0.5, vol: 0.05 * V, dur: 0.1, attack: 0.001, wet: 0.3, pan: 0.05 });
+    tone(c, bus, t, { f: 196, from: 280, bend: 0.03, vol: 0.08 * V, dur: 0.09, pan: 0.05, wet: 0.3 });
+  }
+  // a gentle, even clip (no offset, so a waiting voice stays silent)
+  let ipCurve = null;
+  const ipSoftCurve = () => { if (!ipCurve) { ipCurve = new Float32Array(1024); for (let i = 0; i < 1024; i++) ipCurve[i] = Math.tanh(1.6 * ((i / 1023) * 2 - 1)) / Math.tanh(1.6); } return ipCurve; };
+  // the trap sub under Lion: a long low sine falling into its note, lightly driven
+  function ip808(c, bus, t, e, V) {
+    const f = mtof(e.m || 31), dur = Math.max(0.2, (e.d || 1) * beatLen), o = c.createOscillator(), sh = c.createWaveShaper(), g = voiceOut(c, bus, 0, 0.03);
+    o.frequency.setValueAtTime(f * 2.2, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.06);
+    sh.curve = ipSoftCurve(); o.connect(sh).connect(g);
+    g.gain.value = 0; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.2 * V, t + 0.005); g.gain.setTargetAtTime(0.0001, t + dur * 0.6, dur * 0.25);
+    o.start(t); o.stop(t + dur * 1.6 + 0.1);
+  }
+  // the glossy chord: two saws a note through a closing lowpass; pump swells it in (the sidechained drop chord)
+  function ipSaw(c, bus, t, e, V) {
+    const notes = e.notes || [], dur = Math.max(0.08, (e.d || 0.5) * beatLen), g = voiceOut(c, bus, e.pan || 0, 0.35), lp = c.createBiquadFilter(), top = e.lp || 5200;
+    lp.type = "lowpass"; lp.Q.value = 0.8; lp.frequency.setValueAtTime(top, t); lp.frequency.setTargetAtTime(top * 0.45, t + 0.01, 0.15); lp.connect(g);
+    const v = (0.032 * V) / Math.sqrt(Math.max(1, notes.length)), a = e.pump ? Math.min(0.12, dur * 0.5) : 0.006;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setValueAtTime(v, t + dur); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.12);
+    notes.forEach((m) => [0.993, 1.007].forEach((k) => { const o = c.createOscillator(); o.type = "sawtooth"; o.frequency.value = mtof(m) * k; o.connect(lp); o.start(t); o.stop(t + dur + 0.15); }));
+  }
+  // the build's chord: saws through a lowpass that opens all the way, cut dead at the pause
+  function ipSweep(c, bus, t, e, V) {
+    const notes = e.notes || [], dur = Math.max(0.5, (e.d || 8) * beatLen), g = voiceOut(c, bus, 0, 0.4), lp = c.createBiquadFilter();
+    lp.type = "lowpass"; lp.Q.value = 4; lp.frequency.setValueAtTime(250, t); lp.frequency.exponentialRampToValueAtTime(6000, t + dur); lp.connect(g);
+    const v = (0.03 * V) / Math.sqrt(Math.max(1, notes.length));
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + dur * 0.3); g.gain.linearRampToValueAtTime(v * 1.3, t + dur); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.03);
+    notes.forEach((m) => [0.99, 1.01].forEach((k) => { const o = c.createOscillator(); o.type = "sawtooth"; o.frequency.value = mtof(m) * k; o.connect(lp); o.start(t); o.stop(t + dur + 0.06); }));
+  }
+  // the chopped synth (the rap bridge, the drops): a saw through two vowel formants, gated short
+  const IP_VOWELS = [[730, 1090], [570, 840], [400, 2000], [520, 1190]];
+  function ipChop(c, bus, t, e, V) {
+    const f = mtof(e.m), dur = Math.max(0.06, Math.min((e.d || 0.5) * beatLen, 0.9)), g = voiceOut(c, bus, e.side ? -0.28 : 0.14, 0.32), o = c.createOscillator();
+    o.type = "sawtooth"; o.frequency.setValueAtTime(f * 1.03, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.025);
+    IP_VOWELS[(e.vw || 0) % 4].forEach((ff, j) => { const bp = c.createBiquadFilter(), bg = c.createGain(); bp.type = "bandpass"; bp.frequency.value = ff; bp.Q.value = 5; bg.gain.value = j ? 0.6 : 1; o.connect(bp).connect(bg).connect(g); });
+    const lo = c.createGain(); lo.gain.value = 0.12; o.connect(lo).connect(g);
+    const v = 0.2 * V;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.setValueAtTime(v, t + dur - 0.02); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  // a little bell: one sine bending another, the brightness dying away first
+  function ipBell(c, bus, t, e, V) {
+    const f = mtof(e.m), g = voiceOut(c, bus, e.pan == null ? 0.25 : e.pan, 0.45), car = c.createOscillator(), mod = c.createOscillator(), mg = c.createGain();
+    car.frequency.value = f; mod.frequency.value = f * 3.5; mg.gain.setValueAtTime(f * 1.8, t); mg.gain.setTargetAtTime(f * 0.15, t, 0.12);
+    mod.connect(mg).connect(car.frequency); car.connect(g);
+    const ring = 0.25 + Math.min(1.2, (e.d || 0.5) * beatLen);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.045 * V, t + 0.002); g.gain.setTargetAtTime(0.0001, t + 0.004, ring / 3);
+    car.start(t); mod.start(t); car.stop(t + ring + 0.1); mod.stop(t + ring + 0.1);
+  }
+  // a marimba-ish mallet (the summer song): a sine and two quick overtones
+  function ipMallet(c, bus, t, e, V) {
+    const f = mtof(e.m), g = voiceOut(c, bus, e.pan == null ? -0.2 : e.pan, 0.35);
+    [[1, 1, 0.12], [4, 0.3, 0.03], [9.2, 0.1, 0.012]].forEach(([k, a, dk]) => {
+      const o = c.createOscillator(), og = c.createGain(); o.frequency.value = f * k;
+      og.gain.setValueAtTime(0.0001, t); og.gain.linearRampToValueAtTime(0.05 * V * a, t + 0.002); og.gain.setTargetAtTime(0.0001, t + 0.003, dk);
+      o.connect(og).connect(g); o.start(t); o.stop(t + dk * 7 + 0.05);
+    });
+  }
+  // a whistle: a soft triangle with a scoop and a late vibrato
+  function ipWhistle(c, bus, t, e, V) {
+    const f = mtof(e.m), dur = Math.max(0.1, (e.d || 0.5) * beatLen), g = voiceOut(c, bus, e.side ? -0.3 : 0.1, 0.4), o = c.createOscillator(), lp = c.createBiquadFilter();
+    o.type = "triangle"; o.frequency.setValueAtTime(f * 0.97, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.04);
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 5.2;
+    lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(dur > 0.4 ? f * 0.007 : 0, t + Math.min(dur, 0.5) + 0.01); lfo.connect(lg).connect(o.frequency);
+    lp.type = "lowpass"; lp.frequency.value = 3800; o.connect(lp).connect(g);
+    const v = 0.09 * V;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.02); g.gain.linearRampToValueAtTime(v * 0.85, t + dur); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.08);
+    o.start(t); lfo.start(t); o.stop(t + dur + 0.12); lfo.stop(t + dur + 0.12);
+  }
+  // the disco strings: two saws a note, a soft lowpass; swoop slides up into the chord
+  function ipStr(c, bus, t, e, V) {
+    const notes = e.notes || [], dur = Math.max(0.1, (e.d || 1) * beatLen), rel = e.rel || 0.15, g = voiceOut(c, bus, e.pan == null ? -0.15 : e.pan, 0.5), lp = c.createBiquadFilter();
+    lp.type = "lowpass"; lp.frequency.value = 2800; lp.Q.value = 0.6; lp.connect(g);
+    const v = (0.03 * V) / Math.sqrt(Math.max(1, notes.length)), a = e.a ? e.a * beatLen : 0.02;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setValueAtTime(v, t + Math.max(a, dur)); g.gain.linearRampToValueAtTime(0.0001, t + Math.max(a, dur) + rel);
+    notes.forEach((m) => [0.996, 1.004].forEach((k) => {
+      const o = c.createOscillator(), f = mtof(m) * k; o.type = "sawtooth";
+      if (e.swoop) { o.frequency.setValueAtTime(f * 0.89, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.16); } else o.frequency.value = f;
+      o.connect(lp); o.start(t); o.stop(t + Math.max(a, dur) + rel + 0.05);
+    }));
+  }
+  // the funky guitar: a muted scratch, or a short chord chop
+  function ipGtr(c, bus, t, e, V) {
+    const g = voiceOut(c, bus, e.pan == null ? 0.35 : e.pan, 0.2), bp = c.createBiquadFilter(), dur = e.mute ? 0.03 : 0.12;
+    bp.type = "bandpass"; bp.frequency.value = 1700; bp.Q.value = 1.2; bp.connect(g);
+    const v = 0.03 * V;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.002); g.gain.setTargetAtTime(0.0001, t + dur * 0.5, dur * 0.3);
+    (e.notes || []).forEach((m) => { const o = c.createOscillator(); o.type = "square"; o.frequency.value = mtof(m); o.connect(bp); o.start(t); o.stop(t + dur + 0.1); });
+  }
+  // the drop's impact: a deep falling boom and a dark wash
+  function ipBoom(c, bus, t, e, V) {
+    tone(c, bus, t, { f: 38, from: 90, bend: 0.25, vol: 0.3 * V, dur: 1.1, pan: 0, wet: 0.2 });
+    noiseHit(c, bus, t, { type: "lowpass", f: 900, q: 0.5, vol: 0.1 * V, dur: 1, attack: 0.003, wet: 0.6, pan: 0 });
+  }
+  const IP_VOICES = { ipKick, ipSnare, ip808, ipSaw, ipSweep, ipChop, ipBell, ipMallet, ipWhistle, ipStr, ipGtr, ipBoom };
   // ---------- emo and metalcore's own voices (songs 17 and 18; every kind starts with "ec") ----------
   // No other song plays these, so adding them changes nothing else. They make their own little tone shapes on first
   // use (no dice), and only the scream's breath reads the noise at a random place, like the drums do.
@@ -721,6 +828,8 @@ window.JJ_MUSIC = (() => {
     // emo and metalcore's own voices
     if (EC_VOICES[k]) return EC_VOICES[k](c, bus, t, e, V);
     if (HV_VOICES[k]) return HV_VOICES[k](c, bus, t, e, V);
+    // pop and idol pop's own voices
+    if (IP_VOICES[k]) return IP_VOICES[k](c, bus, t, e, V);
   }
 
   // ---------- chiptune (the Chiptune crate): a little game console's voices; every kind starts with "ch" ----------
