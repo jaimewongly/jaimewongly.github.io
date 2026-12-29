@@ -382,7 +382,8 @@
     };
     if (still) return card(); // reduced motion: the bloomed garden stands still and the card comes at once
     showT.push(setTimeout(card, show.peak));
-    // tap-to-skip: any tap or key during the show settles the garden and brings the card now
+    // tap-to-skip: after the house's 1.2 s grace (so the last pick never skips the show), a "Tap to skip" chip shows
+    // and any tap or key settles the garden and brings the card now
     const skip = e => {
       if (e.type === "keydown" && (e.key === "Shift" || e.key === "Control" || e.key === "Alt" || e.key === "Meta")) return;
       e.preventDefault();
@@ -390,10 +391,12 @@
       if (e.type === "pointerdown") { addEventListener("click", eat, { capture: true, once: true }); setTimeout(() => removeEventListener("click", eat, true), 600); }
       settle(); card();
     };
+    const GRACE = 1200;
     showT.push(setTimeout(() => {
+      const chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip"; document.body.appendChild(chip);
       addEventListener("pointerdown", skip, true); addEventListener("keydown", skip, true);
-      skipOff = () => { removeEventListener("pointerdown", skip, true); removeEventListener("keydown", skip, true); };
-    }, 0));
+      skipOff = () => { chip.remove(); removeEventListener("pointerdown", skip, true); removeEventListener("keydown", skip, true); };
+    }, GRACE));
   }
   // skipping: every bed, stem and flower jumps to its bloomed look and the petals in the air go
   function settle() {
