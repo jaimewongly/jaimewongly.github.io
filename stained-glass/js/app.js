@@ -818,7 +818,8 @@
     card.style.translate = `${Math.round(x - o.left - card.offsetLeft)}px ${Math.round(y - o.top - card.offsetTop)}px`;
   }
   addEventListener("resize", cardOverBoard);
-  function showWinCard() { finishedLook(); $("win-modal").hidden = false; cardOverBoard(); $("win-new-btn").focus(); }
+  let cardAt = 0;
+  function showWinCard() { finishedLook(); $("win-modal").hidden = false; cardAt = performance.now(); cardOverBoard(); $("win-new-btn").focus(); }
   function closeWinCard() { $("win-modal").hidden = true; }
   function updateBest() { const b = store.best[keyOf()]; $("best").textContent = b ? `Best ${fmt(b)}` : ""; }
 
@@ -919,6 +920,12 @@
   };
   $("win-new-btn").onclick = () => { closeWinCard(); delete store.games[keyOf()]; newGame(); };
   $("admire-btn").onclick = () => { closeWinCard(); tip("Your finished window. Tap New window for another.", 4000); };
+  // like the house win cards (wins.md): a tap anywhere around the card closes it, the same as Admire it; a tap on the
+  // card itself does nothing (a tap in the card's first moment is ignored too, so a tap meant for the show never closes it)
+  $("win-modal").addEventListener("click", (ev) => {
+    if (ev.target !== $("win-modal") || performance.now() - cardAt < 400) return;
+    $("admire-btn").click();
+  });
   document.addEventListener("keydown", (ev) => {
     if (ev.key === "Escape") {
       if (!$("confirm-modal").hidden) $("confirm-no").click();
