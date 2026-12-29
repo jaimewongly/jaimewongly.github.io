@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
-  <link rel="stylesheet" href="css/style.css?v=20261229sets">
+  <link rel="stylesheet" href="css/style.css?v=20261229notes">
   <style>
     /* with the menu button the home header has four buttons: a touch smaller on phones so the plate keeps its one-line tag */
     @media (max-width: 420px) { #menu .hf .hf-btn, .hf:has(#menuBtn) .hf-btn { width: 38px; height: 38px; } .hf:has(#menuBtn) .hf-btn svg { width: 22px; height: 22px; } .hf:has(#menuBtn) .hf-side { gap: 5px; } .hf:has(#menuBtn) .hf-tag { white-space: nowrap; font-size: 10.5px; } }
@@ -69,13 +69,13 @@
         <div class="helper" id="helper" aria-live="polite"></div>
         <div class="pad" id="pad"></div>
         <div class="tools">
-          <button class="tool" id="pencilBtn" aria-pressed="false"><span class="ico"><i data-hi="pencil"></i></span><span>Notes <b id="pencilState">off</b></span></button>
+          <button class="tool" id="pencilBtn" aria-pressed="false"><span class="ico"><i data-hi="pencil"></i></span><span><span id="pencilName">Notes</span> <b id="pencilState">off</b></span></button>
           <button class="tool" id="eraseBtn"><span class="ico"><i data-hi="sponge"></i></span><span>Erase</span></button>
           <button class="tool" id="undoBtn"><span class="ico"><i data-hi="undo"></i></span><span>Undo</span></button>
           <button class="tool" id="hintBtn"><span class="ico"><i data-hi="hint"></i></span><span>Hint</span></button>
           <button class="tool" id="checkBtn"><span class="ico"><i data-hi="check"></i></span><span>Check</span></button>
         </div>
-        <div class="tools small"><button class="tool" id="restartBtn">Start over</button></div>
+        <div class="tools small"><button class="tool" id="autoBtn" aria-pressed="true" title="Auto notes: the numbers each square's sums allow"><span>Auto notes <b id="autoState">on</b></span></button><button class="tool" id="restartBtn">Start over</button></div>
       </aside>
     </div>
   </main>
@@ -103,7 +103,8 @@
         <li>Fill every white square with a number from <b>1 to 9</b>.</li>
         <li>Each row or column of white squares (a <b>run</b>) adds up to the clue beside it: the number <b>above</b> the line for a run going across, <b>below</b> the line for a run going down.</li>
         <li>No number appears <b>twice</b> in the same run.</li>
-        <li>Tap a clue, or any square, to see the sets of numbers that can make its sums. <b>Notes</b> pencil in maybe-numbers, and <b>Undo</b> is always there.</li>
+        <li>Tap a clue, or any square, to see the sets of numbers that can make its sums. <b>Undo</b> is always there.</li>
+        <li><b>Auto notes</b> show, in every empty square, the numbers its two sums still allow. Rule one out yourself with <b>Cross out</b> (or hold its number). Switch them off under the board for your own notes.</li>
       </ul>
       <p class="keys">Keys: 1–9 to fill · Shift + number or N for notes · arrows to move · Backspace to erase</p>
       <div class="btn-row"><button class="primary" id="howClose">Let's play!</button></div>
@@ -130,9 +131,9 @@
   <script src="js/dimsum.js?v=20261222d"></script>
   <script src="js/leelee.js?v=20261222brows"></script>
   <script src="js/art.js?v=20261227cards"></script>
-  <script src="js/engine.js?v=20261227endless"></script>
+  <script src="js/engine.js?v=20261229notesb"></script>
   <script src="js/sound.js?v=20261229drift"></script>
-  <script src="js/game.js?v=20261229fix"></script>
+  <script src="js/game.js?v=20261229notesc"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
