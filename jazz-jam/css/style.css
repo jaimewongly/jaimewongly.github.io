@@ -31,6 +31,10 @@ body[data-view="menu"] .stage { --sh: clamp(150px, 24dvh, 260px); }
 @keyframes jj-redpulse { from { opacity: .14; } to { opacity: .3; } }
 @media (prefers-reduced-motion: reduce) { .stage[data-mood="shred"]::after { animation: none; } }
 .stage[data-mood="metal"]::after { content: ""; position: absolute; inset: 0; z-index: 2; background: #d0263c; opacity: .24; pointer-events: none; }
+/* the emo song: a dusky violet wash; the metalcore song: deep red with the same slow pulse as Thunder Paws */
+.stage[data-mood="emo"]::after { content: ""; position: absolute; inset: 0; z-index: 2; background: #5b3d9a; opacity: .22; pointer-events: none; }
+.stage[data-mood="core"]::after { content: ""; position: absolute; inset: 0; z-index: 2; background: #b01830; opacity: .22; pointer-events: none; animation: jj-redpulse 2.6s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .stage[data-mood="core"]::after { animation: none; } }
 .stage .jz-solo, .stage .jz-lead, .stage .jz-tag { display: none; }
 .stage .jz-cone { opacity: calc(.12 + var(--groove, .35) * .3); transition: opacity .6s ease; }
 .stage .jz-cone.rest { opacity: .06; }

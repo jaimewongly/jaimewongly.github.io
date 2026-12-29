@@ -296,6 +296,119 @@ window.JJ_MUSIC = (() => {
     pre.connect(sh).connect(lp).connect(out).connect(bus); pre.wet = bus.wet;
     return pre;
   }
+  // ---------- emo and metalcore's own voices (songs 17 and 18; every kind starts with "ec") ----------
+  // No other song plays these, so adding them changes nothing else. They make their own little tone shapes on first
+  // use (no dice), and only the scream's breath reads the noise at a random place, like the drums do.
+  const ecWaves = new WeakMap();
+  function ecWave(c) {   // a clean electric guitar: bright overtones with the pickup's notches
+    if (ecWaves.has(c)) return ecWaves.get(c);
+    const N = 28, re = new Float32Array(N), im = new Float32Array(N);
+    for (let k = 1; k < N; k++) im[k] = Math.abs(Math.sin(Math.PI * k * 0.22)) / Math.pow(k, 1.05);
+    const w = c.createPeriodicWave(re, im); ecWaves.set(c, w); return w;
+  }
+  // the twinkle: a clean, tapped-sounding guitar note that rings on (a bright pluck that darkens as it fades)
+  function ecTwinkle(c, bus, t, e, V) {
+    const f = mtof(e.m), g = voiceOut(c, bus, e.pan || 0, 0.45), lp = c.createBiquadFilter(), v = 0.05 * V, end = t + Math.max(0.3, e.d * beatLen) + 1.1;
+    lp.type = "lowpass"; lp.Q.value = 0.5; lp.frequency.setValueAtTime(6500, t); lp.frequency.setTargetAtTime(1700, t + 0.005, 0.22); lp.connect(g);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.002); g.gain.setTargetAtTime(0.0001, t + 0.004, 0.38);
+    [[1, 1], [1.0035, 0.35]].forEach(([k, a]) => { const o = c.createOscillator(), og = c.createGain(); o.setPeriodicWave(ecWave(c)); o.frequency.value = f * k; og.gain.value = a; o.connect(og).connect(lp); o.start(t); o.stop(end); });
+  }
+  // a strummed distorted chord (the emo chorus): the strings one after another (down, or up on the off-beats),
+  // double-tracked left and right through the amp
+  function ecStrum(c, bus, t, e, V) {
+    const dur = Math.max(0.1, e.d * beatLen), notes = e.notes || [];
+    [[-0.55, 0, 1], [0.55, 0.008, 1.003]].forEach(([pan, dt, k]) => {
+      const g = voiceOut(c, bus, pan, 0.15), inp = amp(c, g, 5, 1200, 4300), t1 = t + dt, v = 0.13 * V, end = t1 + dur + 0.08;
+      g.gain.setValueAtTime(0.0001, t1); g.gain.linearRampToValueAtTime(v, t1 + 0.006); g.gain.setTargetAtTime(v * 0.6, t1 + 0.02, 0.15);
+      g.gain.setValueAtTime(v * 0.6, t1 + dur); g.gain.linearRampToValueAtTime(0.0001, end);
+      notes.forEach((m, j) => { const at = t1 + (e.up ? notes.length - 1 - j : j) * 0.006, o = c.createOscillator(), og = c.createGain(); o.type = "sawtooth"; o.frequency.value = mtof(m) * k;
+        og.gain.setValueAtTime(0, at); og.gain.linearRampToValueAtTime(0.45, at + 0.003); o.connect(og).connect(inp); o.start(at); o.stop(end + 0.02); });
+    });
+  }
+  // the singing leads: clean (the emo verse, soft and round), crunch (the emo chorus, a little drive) and harm (the
+  // metalcore leads, more drive, wide vibrato, sliding up into the long notes)
+  const EC_LEADS = {
+    clean: { drive: 0, lp: 2600, a: 0.012, v: 0.07, vib: 0.008, lfo: 5.4, scoop: 0.985, waves: [["triangle", 1], ["sine", 0.5, 2]] },
+    crunch: { drive: 5, mid: 1500, top: 4800, a: 0.008, v: 0.1, vib: 0.012, lfo: 5.6, scoop: 0.97, waves: [["sawtooth", 0.7], ["triangle", 0.6, 1.003]] },
+    harm: { drive: 8, mid: 1700, top: 5600, a: 0.012, v: 0.088, vib: 0.018, lfo: 6, scoop: 0.99, waves: [["sawtooth", 0.6, 0.996], ["sawtooth", 0.6, 1.004]] },
+  };
+  function ecSing(c, bus, t, e, V) {
+    const P = EC_LEADS[e.voice] || EC_LEADS.clean, f = mtof(e.m), dur = Math.max(0.08, e.d * beatLen), end = t + dur + 0.14;
+    const g = voiceOut(c, bus, e.side === 1 ? -0.34 : e.side === 2 ? 0.4 : 0.12, 0.36), v = P.v * V;
+    let inp;
+    if (P.drive) inp = amp(c, g, P.drive, P.mid, P.top); else { inp = c.createBiquadFilter(); inp.type = "lowpass"; inp.frequency.value = P.lp; inp.Q.value = 0.5; inp.connect(g); }
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + P.a); g.gain.setTargetAtTime(v * 0.8, t + P.a, 0.2);
+    g.gain.setValueAtTime(v * 0.8, t + dur); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.12);
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = P.lfo;
+    lg.gain.setValueAtTime(0, t); if (dur > 0.3) { lg.gain.setValueAtTime(0, t + 0.22); lg.gain.linearRampToValueAtTime(f * P.vib, t + Math.min(dur, 0.6)); }
+    P.waves.forEach(([type, a, k = 1]) => {
+      const o = c.createOscillator(), og = c.createGain(), ff = f * k; o.type = type; og.gain.value = a;
+      const from = e.slide && dur > 0.4 ? ff * 0.944 : ff * P.scoop; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(ff, t + (e.slide ? 0.09 : 0.04));
+      lg.connect(o.frequency); o.connect(og).connect(inp); o.start(t); o.stop(end);
+    });
+    lfo.connect(lg); lfo.start(t); lfo.stop(end);
+  }
+  // the metalcore guitars: a power chord, palm-muted (a dark thump that closes fast) or open (ringing), double-tracked
+  function ecChug(c, bus, t, e, V) {
+    const f = mtof(e.m), open = !!e.open, dur = Math.max(0.06, e.d * beatLen);
+    [[-0.65, 0, 1], [0.65, 0.007, 1.004]].forEach(([pan, dt, k]) => {
+      const g = voiceOut(c, bus, pan, open ? 0.14 : 0.06), inp = amp(c, g, 12, 900, open ? 4800 : 3600), t1 = t + dt, v = (open ? 0.13 : 0.17) * V;
+      const pre = c.createBiquadFilter(); pre.type = "lowpass"; pre.Q.value = 0.7; pre.connect(inp);
+      if (open) pre.frequency.setValueAtTime(3400, t1); else { pre.frequency.setValueAtTime(1900, t1); pre.frequency.setTargetAtTime(240, t1 + 0.004, 0.03); }
+      g.gain.setValueAtTime(0.0001, t1); g.gain.linearRampToValueAtTime(v, t1 + 0.003);
+      const end = open ? t1 + dur + 0.06 : t1 + Math.min(dur, 0.2) + 0.05;
+      if (open) { g.gain.setTargetAtTime(v * 0.7, t1 + 0.02, 0.2); g.gain.setValueAtTime(v * 0.7, t1 + dur); g.gain.linearRampToValueAtTime(0.0001, end); }
+      else { g.gain.setTargetAtTime(v * 0.35, t1 + 0.02, 0.04); g.gain.setValueAtTime(v * 0.35, t1 + Math.min(dur, 0.2)); g.gain.linearRampToValueAtTime(0.0001, end); }
+      [1, 1.498, 2].forEach((h) => { const o = c.createOscillator(); o.type = "sawtooth"; o.frequency.value = f * h * k; o.connect(pre); o.start(t1); o.stop(end + 0.02); });
+    });
+  }
+  // the little animal screams: a tiny critter doing a metalcore yell. A buzzy sawtooth (its pitch falling or rising)
+  // with a fast flutter (the rasp), plus breathy noise, hard-clipped for grit, then three formant bands sweeping
+  // through the vowels ("r-ah", "y-eah", "rawr"). The formants sit a size up from a grown-up's (a short little throat),
+  // so they come out squeaky-gritty and cute rather than scary.
+  const EC_VOWELS = { a: [730, 1090, 2440], e: [530, 1840, 2480], i: [270, 2290, 3010], o: [570, 840, 2410], u: [300, 870, 2240], r: [490, 1350, 1690] };
+  const EC_CRIES = {   // vowels in turn, pitch from and to (Hz), length (s), flutter (Hz), breath, grit
+    rah: { path: ["r", "a", "a"], f: [540, 420], secs: 0.4, fl: 34, breath: 0.5, drive: 14 },
+    yeah: { path: ["i", "e", "a"], f: [620, 470], secs: 0.48, fl: 30, breath: 0.45, drive: 12 },
+    grr: { path: ["r", "r", "o"], f: [300, 250], secs: 0.55, fl: 24, breath: 0.6, drive: 16 },
+    eek: { path: ["i", "i", "e"], f: [760, 1000], secs: 0.3, fl: 40, breath: 0.3, drive: 10 },
+    hah: { path: ["a", "a", "o"], f: [500, 400], secs: 0.2, fl: 30, breath: 0.9, drive: 12 },
+    rawr: { path: ["a", "o", "u"], f: [580, 350], secs: 0.65, fl: 28, breath: 0.5, drive: 14 },
+  };
+  const EC_SMALL = 1.35;
+  function ecScream(c, bus, t, e, V) {
+    const S = EC_CRIES[e.cry] || EC_CRIES.rah, secs = S.secs * (e.long || 1), end = t + secs;
+    const out = voiceOut(c, bus, e.pan == null ? 0.08 : e.pan, 0.4), v = 1 * V;
+    const src = c.createGain(), pre = c.createGain(), sh = c.createWaveShaper(), hp = c.createBiquadFilter();
+    pre.gain.value = 1.6; sh.curve = clipCurve(S.drive); sh.oversample = "2x"; hp.type = "highpass"; hp.frequency.value = 280;
+    src.connect(pre).connect(sh).connect(hp);
+    const o = c.createOscillator(), am = c.createGain(), fl = c.createOscillator(), fg = c.createGain(), ag = c.createGain();
+    o.type = "sawtooth"; o.frequency.setValueAtTime(S.f[0], t); o.frequency.exponentialRampToValueAtTime(S.f[1], end);
+    fl.type = "triangle"; fl.frequency.value = S.fl; fg.gain.value = S.f[0] * 0.05; ag.gain.value = 0.35; am.gain.value = 0.65;
+    fl.connect(fg).connect(o.frequency); fl.connect(ag).connect(am.gain); o.connect(am).connect(src);
+    const n = c.createBufferSource(), nh = c.createBiquadFilter(), ng = c.createGain(); n.buffer = bank.noise; nh.type = "highpass"; nh.frequency.value = 900; ng.gain.value = S.breath * 0.7;
+    n.connect(nh).connect(ng).connect(src);
+    [[5, 1], [7, 0.75], [8, 0.4]].forEach(([q, a], k) => {
+      const bp = c.createBiquadFilter(), bg = c.createGain(); bp.type = "bandpass"; bp.Q.value = q; bg.gain.value = a;
+      S.path.forEach((vw, j) => { const fq = EC_VOWELS[vw][k] * EC_SMALL; if (!j) bp.frequency.setValueAtTime(fq, t); else bp.frequency.linearRampToValueAtTime(fq, t + secs * 0.85 * j / (S.path.length - 1)); });
+      hp.connect(bp).connect(bg).connect(out);
+    });
+    out.gain.setValueAtTime(0.0001, t); out.gain.linearRampToValueAtTime(v, t + 0.014); out.gain.setTargetAtTime(v * 0.75, t + 0.03, secs * 0.5);
+    out.gain.setValueAtTime(v * 0.7, end - 0.07); out.gain.linearRampToValueAtTime(0.0001, end);
+    o.start(t); fl.start(t); n.start(t, Math.random()); [o, fl, n].forEach((x) => x.stop(end + 0.05));
+  }
+  // a brighter, cracking snare and a tight, clicky kick (fast double-kick stays clear)
+  function ecSnare(c, bus, t, e, V) {
+    noiseHit(c, bus, t, { f: 2300, q: 0.6, vol: 0.26 * V, dur: 0.15, attack: 0.001, wet: 0.3 });
+    noiseHit(c, bus, t, { type: "highpass", f: 5200, q: 0.5, vol: 0.07 * V, dur: 0.09, attack: 0.001, wet: 0.2 });
+    tone(c, bus, t, { f: 205, from: 300, bend: 0.015, vol: 0.09 * V, dur: 0.07, pan: pans.drums });
+  }
+  function ecKick(c, bus, t, e, V) {
+    tone(c, bus, t, { f: 54, from: 150, bend: 0.025, vol: 0.3 * V, dur: 0.12, pan: 0, wet: 0.03 });
+    noiseHit(c, bus, t, { f: 3400, q: 1, vol: 0.05 * V, dur: 0.012, attack: 0.001, pan: 0, wet: 0 });
+  }
+  const EC_VOICES = { ecTwinkle, ecStrum, ecSing, ecChug, ecScream, ecSnare, ecKick };
+
   // the groove: as it rises the band plays out (the piano, the horns and the drums come up), and the groove layers join
   let level = 0;
   const LIFT = { piano: [0.4, 0.68, 0.88, 1, 1.06], lead: [0.55, 0.78, 0.92, 1, 1.06], drums: [0.5, 0.75, 0.92, 1, 1.08] };
@@ -352,6 +465,8 @@ window.JJ_MUSIC = (() => {
     if (k === "chh") return noiseHit(c, bus, t, { type: "highpass", f: 7000, q: 0.7, vol: 0.05 * V, dur: 0.03, attack: 0.001, wet: 0.05, pan: 0.25 });
     if (k === "crash2") { const s = c.createBufferSource(), g = voiceOut(c, bus, -0.3, 0.35); s.buffer = bank.ride; s.playbackRate.value = 1.05; s.connect(g); g.gain.setValueAtTime(0.14 * V, t); g.gain.setTargetAtTime(0.0001, t + 0.05, 0.6); s.start(t); s.stop(t + 1.8); noiseHit(c, bus, t, { type: "highpass", f: 4500, q: 0.5, vol: 0.09 * V, dur: 1.3, pan: -0.3, wet: 0.35 }); return; }
     if (k === "slap") { noiseHit(c, bus, t, { f: 2400, q: 1.6, vol: 0.09 * V, dur: 0.022, attack: 0.001, pan: 0, wet: 0.08 }); tone(c, bus, t, { f: 130, vol: 0.05 * V, dur: 0.035, pan: 0 }); return; }
+    // emo and metalcore's own voices
+    if (EC_VOICES[k]) return EC_VOICES[k](c, bus, t, e, V);
   }
 
   // ---------- a song: the scheduler ----------
@@ -408,9 +523,9 @@ window.JJ_MUSIC = (() => {
       if (e.g && level < e.g) continue;   // a groove layer the player's groove hasn't reached (yet)
       try {
         if (e.k === "note") {
-          const n = e.n, vol = (n.play ? (n.hit ? 1 : SOFT) : AUTO) * (n.light ? 0.82 : 1);
+          const n = e.n, vol = (n.play ? (n.hit ? 1 : SOFT) : AUTO) * (n.light ? 0.82 : 1) * (n.gain || 1);   // (gain: a quieter part, the emo verses)
           n.voice = n.hold ? playBuf(c, s.heavy || s.bus, bank.held[n.m] || bank.bass[n.m], t, (n.hd || n.d) * beatLen, 0.5 * vol, pans.bass, 0.12, 0.08) : playBuf(c, s.heavy || s.bus, bank.bass[n.m], t, n.d * beatLen * 0.92 + 0.05, 0.5 * vol, pans.bass, 0.12);
-          if (n.voice) n.voice.full = 0.5 * (n.light ? 0.82 : 1);
+          if (n.voice) n.voice.full = 0.5 * (n.light ? 0.82 : 1) * (n.gain || 1);
           if (n.play && n.released && n.hold) fade(n);
         } else play(c, s.bus, e, t);
       } catch (err) { /* one bad note never stops the band */ }
@@ -479,7 +594,7 @@ window.JJ_MUSIC = (() => {
         if (e.s < from - 0.001 || e.s >= to) return;
         level = lvAt(e.s - from); if (e.g && level < e.g) return;
         const t = e.s - from + 0.1, n = e.n;
-        if (e.k === "note") { if (n.hold) playBuf(oc, heavy || bus, bank.held[n.m], t, (n.hd || n.d) * beatLen, 0.5 * (n.light ? 0.82 : 1), pans.bass, 0.12, 0.08); else playBuf(oc, heavy || bus, bank.bass[n.m], t, n.d * beatLen * 0.92 + 0.05, 0.5 * (n.light ? 0.82 : 1), pans.bass, 0.12); }
+        if (e.k === "note") { if (n.hold) playBuf(oc, heavy || bus, bank.held[n.m], t, (n.hd || n.d) * beatLen, 0.5 * (n.light ? 0.82 : 1) * (n.gain || 1), pans.bass, 0.12, 0.08); else playBuf(oc, heavy || bus, bank.bass[n.m], t, n.d * beatLen * 0.92 + 0.05, 0.5 * (n.light ? 0.82 : 1) * (n.gain || 1), pans.bass, 0.12); }
         else play(oc, bus, e, t);
       });
     } finally { ({ ctx, master, room, tone_, warm_, bank, beatLen, level, bright } = keep); }

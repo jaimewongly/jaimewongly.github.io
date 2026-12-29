@@ -25,7 +25,7 @@ finger down and it rings out). There is no fail: a missed note still plays, more
   with no horns). Nothing goes over the notes. `JAZZ.groove(n, true)` pins a level for pictures;
   `JJ_MUSIC.render(plan, { from, beats, level, steps })` draws a stretch offline for listening checks (steps:
   [[beat, level], ...] climbs the groove along the way).
-- **Songs** (`js/songs.js`): sixteen, composed in code from chord charts (walking bass, two-feel, bossa, waltz in three,
+- **Songs** (`js/songs.js`): eighteen, composed in code from chord charts (walking bass, two-feel, bossa, waltz in three,
   ballad holds, piano comping, brushes or ride, a sax or trumpet head from each song's own two motifs, and solo
   choruses). Every song is the same each time (seeded). about 67 to 87 seconds each. Songs 1 to 3 are open; each one played
   opens the next.
@@ -41,6 +41,18 @@ finger down and it rings out). There is no fail: a missed note still plays, more
   change up a step for the last chorus, a huge last hit with a feedback howl; the band opens brighter (plan.bright);
   a red stage with a slow gentle pulse, no flashing; its own groove layers: crashes at 2, double kick under the
   verses at 3, a harmony lead at 4).
+  Two more are written out bar by bar instead (song.compose; `emoBar` and `coreBar` in songs.js, every event kind
+  starting "ec", their voices in music.js `EC_VOICES`; nothing else plays them): 17 Porch Light, Left On (emo at 156
+  in D: a clean twinkle guitar tapping sixteenths in lopsided threes, a soft clean lead, cross-stick verses; then the
+  loud chorus: strummed distorted chords double-tracked, a crunchy lead with a harmony a third under, a cracking
+  snare and busy fills; a 3+3+3+3+2+2 bridge over a steady backbeat, a hushed twinkle break, a last big chorus; a
+  dusky violet stage) and 18 Claws and Halos (metalcore at 172 in drop D minor: palm-muted chug riffs with a tight
+  clicky kick on every hit and Lion locked to them in dotted-eighth syncopation, a soaring chorus of two singing
+  leads in harmony over ringing open chords and double kick, a half-time breakdown of big open hits and silences;
+  Lion's bass overdriven like Thunder Paws; a deep red pulsing stage). Both have little animal screams as accents
+  (ecScream: a buzzy sawtooth with a fast flutter plus breath noise, hard-clipped, through three formant bands
+  sweeping the vowels, set a size up so they sound like a tiny critter: rah, yeah, grr, eek, hah, rawr): a couple in
+  each emo chorus, on the metalcore riff ends, the breakdown hits and the last hit.
 - **Chart rules** (for a phone's narrow strings): nothing overlaps in time. A hold ends at least 0.75 beat (and 0.4 s)
   before the next note; a hold too short for that becomes a tap; no two holds back to back on neighbouring strings.
 - **Easy and Hard:** the chart is the bass part, kept lively: swung eighth pickups on the and-of-four, little runs and
