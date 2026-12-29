@@ -64,8 +64,20 @@ window.ART = (() => {
   };
 
   // ---------- the anchor: a round tree, a balloon bunch, or a carousel horse ----------
-  const tree = () => svg(
-    `<ellipse cx="20" cy="35.4" rx="8" ry="1.8" fill="#000" opacity=".08"/>` +
+  // the puzzle trees (glow-up 2026-12-29): the house trees (house/js/trees.js), a natural mix picked by the square, on
+  // a flat little patch of shade. Small squares get the plainer house version so they still read at a glance.
+  // Without trees.js (old tool pages) the round tree below is drawn instead.
+  const TREE_MIX = ["oak", "pine", "apple", "oak", "pine", "oak", "apple"];   // round, pointed and fruit trees: all read at the smallest size
+  const tree = (i, small) => {
+    const T = window.HOUSE_TREES;
+    if (!T || i === undefined) return oldTree();
+    const h = ((i * 2654435761) >>> 0) / 4294967296, kind = TREE_MIX[Math.floor(h * TREE_MIX.length)];
+    const look = (h * 13.7) % 1, s = kind === "poplar" || kind === "pine" ? 0.84 : 0.8;
+    return svg(`<ellipse cx="0" cy="-1.4" rx="${small ? 11 : 12}" ry="2.6" fill="#ead3ad"/>` +
+      T.svg(kind, 0, -1, s, look, small ? { simple: true, line: 2.6 } : undefined), "pc tree", "-20 -42 40 42");
+  };
+  const oldTree = () => svg(
+    `<ellipse cx="20" cy="35.4" rx="8" ry="1.8" fill="#ead3ad"/>` +
     g(`<path d="M17.6 34.6 L18.4 25 L21.6 25 L22.4 34.6 Q20 35.6 17.6 34.6Z" fill="${WOOD}"/>`) +
     g(`<path d="M20 4.6 C25 4.6 27.6 7.6 28.2 9.8 C32.4 11 34 14.8 33 18.8 C32.4 23.6 28.4 26.6 24 26 C22.6 27.4 17.4 27.4 16 26 C11.6 26.6 7.6 23.6 7 18.8 C6 14.8 7.6 11 11.8 9.8 C12.4 7.6 15 4.6 20 4.6Z" fill="${LEAF}"/>`) +
     `<ellipse cx="14.6" cy="13.6" rx="3.4" ry="2.4" fill="${LEAF2}"/><ellipse cx="25" cy="11" rx="2.4" ry="1.7" fill="${LEAF2}"/>`,
@@ -74,13 +86,13 @@ window.ART = (() => {
   const balloon = (cx, cy, r, fill) =>
     g(`<path d="M${f(cx)} ${f(cy - r * 1.12)} C${f(cx + r * 1.05)} ${f(cy - r * 1.12)} ${f(cx + r * 1.05)} ${f(cy + r * 0.55)} ${f(cx)} ${f(cy + r * 1.05)} C${f(cx - r * 1.05)} ${f(cy + r * 0.55)} ${f(cx - r * 1.05)} ${f(cy - r * 1.12)} ${f(cx)} ${f(cy - r * 1.12)}Z" fill="${fill}"/>` +
       `<path d="M${f(cx - 1.3)} ${f(cy + r * 1.05 + 1.6)} L${f(cx)} ${f(cy + r * 1.05)} L${f(cx + 1.3)} ${f(cy + r * 1.05 + 1.6)}Z" fill="${fill}"/>`, 1.7) +
-    `<ellipse cx="${f(cx - r * 0.38)}" cy="${f(cy - r * 0.42)}" rx="${f(r * 0.2)}" ry="${f(r * 0.32)}" fill="#fff" opacity=".7" transform="rotate(25 ${f(cx - r * 0.38)} ${f(cy - r * 0.42)})"/>`;
+    `<ellipse cx="${f(cx - r * 0.38)}" cy="${f(cy - r * 0.42)}" rx="${f(r * 0.2)}" ry="${f(r * 0.32)}" fill="#fff6e0" transform="rotate(25 ${f(cx - r * 0.38)} ${f(cy - r * 0.42)})"/>`;
   // one loose balloon on a wiggly string, for the balloon button
   const oneBalloon = (fill) => svg(
     g(`<path d="M20 25.6 C18 30 22.4 33 20 37 C18.4 39.6 21 41.4 20 44" fill="none"/>`, 1.2) +
     balloon(20, 13.6, 10, fill), "pc one-balloon", "0 0 40 46");
   const balloons = () => svg(
-    `<ellipse cx="20" cy="36.4" rx="6.5" ry="1.5" fill="#000" opacity=".08"/>` +
+    `<ellipse cx="20" cy="36.4" rx="6.5" ry="1.5" fill="#ead3ad"/>` +
     g(`<path d="M12.6 19.5 Q15 27 19.6 31.6 M27.4 17.5 Q25 26 20.4 31.6 M20 16.5 L20 31.6" fill="none"/>`, 1.3) +
     balloon(12.6, 11.6, 6.4, YELLOW) + balloon(27.4, 9.8, 6.4, SKY) + balloon(20, 10.4, 6.8, LILAC) +
     g(`<rect x="16.4" y="31.4" width="7.2" height="4.6" rx="1.6" fill="${WOOD}"/>`, 1.8),
@@ -190,7 +202,7 @@ window.ART = (() => {
     g(`<path d="M27 8 C31 8 33.6 10.6 33.2 13.4 C35.6 15 35 19.6 31.6 20.4 C30 22.6 24 22.6 22.4 20.4 C19 19.6 18.4 15 20.8 13.4 C20.4 10.6 23 8 27 8Z" fill="${LILAC}"/>`, 1.7) +
     g(`<path d="M15 19 L15 38" fill="none"/>`, 1.6) +
     g(`<path d="M15 3.6 C20 3.6 23 6.8 22.6 10.2 C25.4 12 24.8 17.6 20.6 18.6 C18.8 21.2 11.2 21.2 9.4 18.6 C5.2 17.6 4.6 12 7.4 10.2 C7 6.8 10 3.6 15 3.6Z" fill="#ffc2dc"/>`, 1.8) +
-    `<ellipse cx="12" cy="9.6" rx="2.4" ry="1.5" fill="#fff" opacity=".55"/>`,
+    `<ellipse cx="12" cy="9.6" rx="2.4" ry="1.5" fill="#ffe3ef"/>`,
     "pc candy");
 
   const drum = () => svg(
@@ -248,7 +260,103 @@ window.ART = (() => {
     return `<svg class="train" viewBox="-4 -22 ${W + 6} 86" aria-hidden="true">${body}</svg>`;
   };
 
-  return { tent, tree, balloons, oneBalloon, horse, bear, grass, bunting, awning, ticket, kernel, popcorn, seal, flagPath, O,
+  // ---------- the scenery (glow-up 2026-12-29): a sky with house clouds, and the meadow along the bottom ----------
+  // a flat cloud: the house cloud (Wobble Rock's, as in Lofty): one bumpy shape with a flat bottom, cream, one outline
+  const cloud = w => `<svg viewBox="-33 -30 66 32" width="${w}" aria-hidden="true"><path d="M-30 0Q-30 -14 -14 -13Q-6 -28 10 -20Q30 -20 30 0Z" fill="#fffaf3" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+
+  // the big top standing on the far hill, w px wide, its ground centre at (x, y): a striped roof (the stripes are the
+  // tent's own canvas), a scalloped valance, a cream drum with an open red doorway and a pennant on the king pole
+  const bigTop = (x, y, w, c1 = RED) => {
+    const s = w / 100, P = (px, py) => `${f(x + px * s)} ${f(y + py * s)}`;
+    const apex = [0, -86], eave = -48, n = 6, x0 = -50, x1 = 50;
+    const xs = Array.from({ length: n + 1 }, (_, k) => x0 + (k * (x1 - x0)) / n);
+    const side = (px, back) => back ? `Q${P(px * 0.5, -60)} ${P(...apex)}` : `Q${P(px * 0.5, -60)} ${P(px, eave)}`;
+    const scal = (a, b) => `Q${P((a + b) / 2, eave + 9)} ${P(b, eave)}`;
+    let roof = "", val = "";
+    for (let k = 0; k < n; k++) roof += `<path d="M${P(...apex)} ${side(xs[k])} L${P(xs[k + 1], eave)} ${side(xs[k + 1], true)}Z" fill="${k % 2 ? CREAM : c1}"/>`;
+    let outline = `M${P(...apex)} ${side(xs[0])}`;
+    for (let k = 0; k < n; k++) { val += `<path d="M${P(xs[k], eave)} ${scal(xs[k], xs[k + 1])}Z" fill="${k % 2 ? c1 : YELLOW}"/>`; outline += " " + scal(xs[k], xs[k + 1]); }
+    outline += ` ${side(xs[n], true)}Z`;
+    const drum = `M${P(-44, eave)} L${P(44, eave)} L${P(46, 0)} Q${P(0, 5)} ${P(-46, 0)}Z`;
+    const door = `M${P(-11, 1.6)} L${P(-11, -18)} Q${P(0, -30)} ${P(11, -18)} L${P(11, 1.6)} Q${P(0, 2.6)} ${P(-11, 1.6)}Z`;
+    const flaps = `M${P(-11, -18)} Q${P(-6, -8)} ${P(-13, 1.4)} M${P(11, -18)} Q${P(6, -8)} ${P(13, 1.4)}`;
+    const lw = Math.max(1.8, Math.min(2.6, 2.4 * s));
+    // the drum's canvas panels: soft red between cream, the same canvas as the roof
+    const panels = () => { let p = ""; for (let k = 0; k < n; k++) if (k % 2 === 0) { const a = xs[k] * 0.88, b = xs[k + 1] * 0.88, c = xs[k] * 0.92, d = xs[k + 1] * 0.92;
+      p += `<path d="M${P(a, eave)} L${P(b, eave)} L${P(d, 1.5)} L${P(c, 1.5)}Z" fill="#ffc9c0" stroke="none"/>`; } return p; };
+    return `<g stroke="${O}" stroke-width="${f(lw)}" stroke-linejoin="round" stroke-linecap="round">` +
+      `<path d="M${P(0, -86)} L${P(0, -104)}" fill="none"/><path d="M${P(1, -103)} Q${P(9, -105)} ${P(17, -100)} Q${P(9, -97)} ${P(1, -95)}Z" fill="${YELLOW}"/>` +
+      `<path d="${drum}" fill="${CREAM}"/>` + panels() + `<path d="${drum}" fill="none"/><path d="${door}" fill="#c2564c"/><path d="${flaps}" fill="none"/>` +
+      `<g stroke="none">${roof}${val}</g><path d="${outline}" fill="none"/>` +
+      `<circle cx="${f(x)}" cy="${f(y - 104 * s)}" r="${f(2.6 * s + 0.6)}" fill="${YELLOW}"/></g>`;
+  };
+
+  // a little ticket booth: a red-and-cream hut with a pointed roof and a round window
+  const booth = (x, y, w) => {
+    const s = w / 30, P = (px, py) => `${f(x + px * s)} ${f(y + py * s)}`;
+    return g(`<path d="M${P(-12, 0)} L${P(-12, -24)} L${P(12, -24)} L${P(12, 0)}Z" fill="${TEAL}"/>` +
+      `<path d="M${P(-6, -8)} L${P(-6, -18)} L${P(6, -18)} L${P(6, -8)}Z" fill="${CREAM}"/>` +
+      `<path d="M${P(-9, -8)} L${P(9, -8)}" fill="none"/>` +
+      `<path d="M${P(-16, -23)} L${P(0, -38)} L${P(16, -23)}Z" fill="${RED}"/>` +
+      `<circle cx="${f(x)}" cy="${f(y - 39 * s)}" r="${f(1.8 * s)}" fill="${YELLOW}"/>`, Math.max(1.6, Math.min(2.2, 2 * s)));
+  };
+
+  // The meadow along the bottom of the screen, drawn to its real size (w x h px) so nothing stretches: a far hill
+  // with the big top, its ticket booth and a few house trees; a near hill with a string of pennants between two
+  // posts and small meadow flowers. Laid out per phone, upright iPad and iPad on its side (the board's side kept low).
+  const meadow = (w, h, layout = "phone") => {
+    w = Math.max(200, Math.round(w)); h = Math.max(40, Math.round(h));
+    const T = window.HOUSE_TREES;
+    const yAt = (base, amp, len, ph, x) => base + Math.sin(x / len + ph) * amp + Math.sin(x / (len * 0.43) + ph * 2) * amp * 0.3;
+    const wave = (B) => { let d = `M-4 ${h + 4} L-4 ${f(yAt(...B, -4))}`; for (let x = 0; x <= w + 8; x += 8) d += ` L${x} ${f(yAt(...B, x))}`; return d + ` L${w + 4} ${h + 4} Z`; };
+    const B = [h * 0.5, Math.min(9, h * 0.06), 90, 0.9], F = [h * 0.8, Math.min(6, h * 0.04), 120, 2.4];
+    const fs = Math.min(1.25, h / 150);
+    const tree = (kind, x, base, sc, look) => T ? T.svg(kind, f(x), f(yAt(...base, x) + 2), sc, look) : "";
+    const L = layout === "side" ? { top: 0.8, bw: 0.13, booth: 0.66, far: [0.02, 0.6, 0.94], near: [0.18, 0.72], pen: [0.36, 0.6], cl: [] }
+      : layout === "tall" ? { top: 0.72, bw: 0.26, booth: 0.52, far: [0.06, 0.2, 0.36, 0.92], near: [0.12, 0.86], pen: [0.28, 0.48], cl: [[0.1, 0.12, 70], [0.4, 0.2, 56]] }
+      : { top: 0.7, bw: 0.46, booth: 0.36, far: [0.07, 0.95], near: [0.21], pen: [0.42, 0.88], cl: [] };
+    const tx = w * L.top, ty = yAt(...B, tx) + 3, tw = Math.min(w * L.bw, (ty - 5) / 1.08);   // the whole tent, flag and all, inside the meadow
+    let farTrees = "", nearTrees = "";
+    const kinds = ["oak", "pine", "apple", "pine", "oak", "apple"];
+    L.far.forEach((p, i) => { farTrees += tree(kinds[i % kinds.length], w * p, B, 0.62 * fs + 0.2, (i * 0.37) % 1); });
+    L.near.forEach((p, i) => { nearTrees += tree(["apple", "oak", "pine"][i % 3], w * p, F, 0.85 * fs + 0.25, (i * 0.61 + 0.2) % 1); });
+    // pennants on a string between two posts on the near hill
+    const ax = w * L.pen[0], bx = w * L.pen[1], pole = Math.min(30, h * 0.22);
+    const ay = yAt(...F, ax) - pole, by = yAt(...F, bx) - pole, sag = Math.min(10, h * 0.07);
+    const cols = [RED, YELLOW, TEAL, CREAM, PINK];
+    let flags = "";
+    const nf = Math.max(4, Math.round((bx - ax) / 17));
+    for (let k = 1; k < nf; k++) {
+      const t = k / nf, x = ax + (bx - ax) * t, y = ay + (by - ay) * t + sag * 4 * t * (1 - t);
+      flags += `<path d="M${f(x - 4.6)} ${f(y - 0.6)} L${f(x + 4.6)} ${f(y + 0.6)} L${f(x)} ${f(y + 9.5)} Z" fill="${cols[k % cols.length]}"/>`;
+    }
+    const post = x => { const y = yAt(...F, x); return `<path d="M${f(x)} ${f(y + 2)} V${f(y - pole)}" stroke="${O}" stroke-width="4" stroke-linecap="round"/><path d="M${f(x)} ${f(y + 1)} V${f(y - pole + 1)}" stroke="${WOOD}" stroke-width="1.6" stroke-linecap="round"/>`; };
+    const string = `<path d="M${f(ax)} ${f(ay)} Q${f((ax + bx) / 2)} ${f((ay + by) / 2 + sag * 2)} ${f(bx)} ${f(by)}" fill="none" stroke="${O}" stroke-width="1.6"/>`;
+    // meadow flowers on the near hill: five round petals around a butter middle (never in front of the posts)
+    let flowers = "";
+    const FL = ["#fffaf3", "#ffd0dc", "#fff3c4"];
+    let tufts = "";
+    for (let i = 0, x = 9; x < w - 6; i++, x += 22 + ((i * 37) % 41)) {
+      const y = Math.min(h - 5, yAt(...F, x) + 8 + ((i * 53) % 19) * Math.max(0, (h - yAt(...F, x) - 16) / 19));
+      tufts += `<path d="M${f(x - 4)} ${f(y)} Q${f(x - 3)} ${f(y - 4)} ${f(x - 1)} ${f(y - 5)} M${f(x)} ${f(y)} Q${f(x + 0.5)} ${f(y - 5)} ${f(x + 1.5)} ${f(y - 6.5)} M${f(x + 3.5)} ${f(y)} Q${f(x + 4)} ${f(y - 3)} ${f(x + 5.5)} ${f(y - 4)}" fill="none" stroke="#6fae63" stroke-width="1.6" stroke-linecap="round"/>`;
+    }
+    for (let i = 0, x = 16; x < w - 10; i++, x += 18 + ((i * 41) % 47)) {
+      if (Math.abs(x - ax) < 10 || Math.abs(x - bx) < 10) continue;
+      const y = Math.min(h - 8, yAt(...F, x) + 11 + ((i * 29) % 17) * Math.max(0, (h - yAt(...F, x) - 24) / 17)), r = 1.7 + ((i * 7) % 5) * 0.22;
+      let pet = "";
+      for (let k = 0; k < 5; k++) { const a = k * 1.2566 + i; pet += `<circle cx="${f(x + Math.cos(a) * r * 1.15)}" cy="${f(y + Math.sin(a) * r * 1.15)}" r="${r}"/>`; }
+      flowers += `<g fill="${FL[i % 3]}" stroke="${O}" stroke-width="1.3">${pet}</g><circle cx="${f(x)}" cy="${f(y)}" r="1.6" fill="${YELLOW}"/>`;
+    }
+    const back = wave(B), front = wave(F);
+    const sky = h >= 150 ? (L.cl || []).map(([px, py, cw]) => cloud(Math.round(cw)).replace("<svg", `<svg x="${f(w * px)}" y="${f(h * py)}" height="${f(cw * 32 / 66)}"`)).join("") : "";
+    return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">` + sky +
+      `<path d="${back}" fill="#bfe3a4" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>` +
+      farTrees + bigTop(tx, ty, tw) + booth(w * L.booth, yAt(...B, w * L.booth) + 3, Math.max(20, Math.min(30, h * 0.2))) +
+      `<path d="${front}" fill="#a6d79c" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>` +
+      (h >= 90 ? post(ax) + post(bx) + string + g(flags, 1.6) : "") + tufts + nearTrees + flowers + `</svg>`;
+  };
+
+  return { tent, tree, cloud, meadow, bigTop, balloons, oneBalloon, horse, bear, grass, bunting, awning, ticket, kernel, popcorn, seal, flagPath, O,
     cottonCandy, drum, wagon, engine, train, PARADE,
     colors: { O, CREAM, BLUSH, RED, PINK, TEAL, YELLOW, LILAC, SKY, LEAF, WOOD, SEAL } };
 })();

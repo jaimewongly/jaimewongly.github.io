@@ -121,21 +121,23 @@
     const H = window.innerHeight - (side ? 240 - 290 : big ? 480 - 290 : 0);
     let cs = big ? 100 : 56;
     for (; cs > 18; cs--) {
-      const small = cs < 30, gap = small ? 2 : 3, pad = Math.round(gap * 2.3), bw = small ? 2.5 : 3;
+      const small = cs < 30, gap = small ? 2 : 3, rim = rimFor(cs), pad = Math.round(gap * 2.3) + rim, bw = small ? 2.5 : 3;
       const clue = small ? 21 : Math.round(cs * 0.8);
       const w = clue + gap + 2 * (pad + bw) + n * cs + (n - 1) * gap;
       const h = w + 290;
       if (w <= W && (h <= H || cs <= 30)) {
-        lay = { cs, small, gap, pad, bw, clue, short: small ? cs - 3 : Math.round(cs * 0.66) };
+        lay = { cs, small, gap, pad, bw, rim, clue, short: small ? cs - 3 : Math.round(cs * 0.66) };
         return;
       }
     }
-    lay = { cs: 18, small: true, gap: 2, pad: 5, bw: 2.5, clue: 20, short: 16 };
+    lay = { cs: 18, small: true, gap: 2, pad: 5 + rimFor(18), bw: 2.5, rim: rimFor(18), clue: 20, short: 16 };
   }
+  // the wooden fence rim round the board (glow-up 2026-12-29): a little thicker on bigger squares
+  function rimFor(cs) { return cs >= 70 ? 10 : cs >= 40 ? 8 : cs >= 30 ? 6 : 5; }
 
   function buildBoard() {
     measure();
-    const { cs, small, gap, pad, bw, clue } = lay;
+    const { cs, small, gap, pad, bw, clue, rim } = lay;
     const bwrap = $("bwrap");
     bwrap.style.setProperty("--c", cs + "px");
     bwrap.style.setProperty("--gap", gap + "px");
@@ -144,7 +146,10 @@
     const edge = pad + bw;
     let h = `<div></div><div class="colclues" id="colclues" style="grid-template-columns:repeat(${n},${cs}px);padding:0 ${edge}px"></div>`;
     h += `<div class="rowclues" id="rowclues" style="grid-template-rows:repeat(${n},${cs}px);padding:${edge}px 0"></div>`;
-    h += `<div class="board ${small ? "tiny" : ""} ${done ? "won" : ""}" id="board" role="grid" aria-label="Puzzle board, ${n} by ${n}" style="grid-template-columns:repeat(${n},${cs}px)">`;
+    h += `<div class="board ${small ? "tiny" : ""} ${done ? "won" : ""}" id="board" role="grid" aria-label="Puzzle board, ${n} by ${n}" style="grid-template-columns:repeat(${n},${cs}px);--rimw:${rim}px;--capw:${rim + 6}px">`;
+    // a round gold cap on each corner post of the fence
+    const cp = Math.round(rim / 2 - (rim + 6) / 2 - bw);
+    for (const [a, b] of [["left", "top"], ["right", "top"], ["left", "bottom"], ["right", "bottom"]]) h += `<i class="post" aria-hidden="true" style="${a}:${cp}px;${b}:${cp}px"></i>`;
     for (let i = 0; i < n * n; i++) h += `<div class="cell" role="gridcell" data-i="${i}" tabindex="${i === focusIdx ? 0 : -1}"></div>`;
     bwrap.innerHTML = h + `</div>`;
     cells = Array.from(bwrap.querySelectorAll(".cell"));
@@ -152,6 +157,7 @@
     $("rowclues").innerHTML = rows.map(() => "<div></div>").join("");
     bindBoard($("board"));
     renderAll();
+    if (window.__btmScene) window.__btmScene();
   }
 
   // ---------- analysis + rendering ----------
@@ -187,7 +193,7 @@
     const v = grid[i], m = S.opts.mistakes;
     const bad = m && A.err.has(i);
     let k, html = "";
-    if (tree[i]) { k = "tree"; html = ART.tree(); }
+    if (tree[i]) { k = "tree" + (lay.small ? "s" : ""); html = ART.tree(i, lay.small); }
     else if (v === T) { const mood = done ? "happy" : bad ? "worried" : "idle"; k = "t" + mood; html = ART.tent(tentColor(i), { mood }); }
     else if (v === G) { k = "g"; html = ART.grass(); }
     else k = "u";
@@ -705,6 +711,10 @@
     // keep the whole train on screen when the lane sits low on a short window
     const over = runner.getBoundingClientRect().bottom - (window.innerHeight - 6);
     if (over > 0) runner.style.top = `${-6 - over}px`;
+    // the rails it runs on (glow-up 2026-12-29: art only, so the parade never floats in the sky); they fade in with it
+    const rails = document.createElement("div"); rails.className = "rails";
+    rails.style.top = `${Math.round((parseFloat(runner.style.top) || -6) + parseFloat(runner.style.height) * 82 / 86 - 1)}px`;
+    lane.appendChild(rails);
     const band = runner.getBoundingClientRect();
     pipAside(band.top - 6, band.bottom + 6);
     return { lane, runner, tw, vw, laneLeft: lane.getBoundingClientRect().left, parkX: Math.max(6, (vw - tw) / 2) };
@@ -798,8 +808,8 @@
   function mini(rowsArt, badge) {
     const w = rowsArt[0].length;
     let m = `<div class="mini"><div class="board" style="grid-template-columns:repeat(${w},34px)">`;
-    rowsArt.join("").split("").forEach(ch => {
-      if (ch === "T") m += `<div class="cell tree">${ART.tree()}</div>`;
+    rowsArt.join("").split("").forEach((ch, j) => {
+      if (ch === "T") m += `<div class="cell tree">${ART.tree(j * 3 + w)}</div>`;
       else if (ch === "A") m += `<div class="cell">${ART.tent("red")}</div>`;
       else if (ch === "B") m += `<div class="cell">${ART.tent("teal")}</div>`;
       else if (ch === "X") m += `<div class="cell err">${ART.tent("pink", { mood: "worried" })}</div>`;
@@ -858,6 +868,51 @@
     // a turn or resize while the card is up places it afresh (its old offsets were for the old screen)
     rz = setTimeout(() => { frame(); if (!ptr) { buildBoard(); } if (!$("win").hidden) placeCard(); }, 120);
   });
+
+  // ---------- the scenery (glow-up 2026-12-29): house clouds in open sky, and the meadow with the big top ----------
+  // Placed at runtime only where nothing is: never behind a button, tab, ticket, the board or the tip, never cut by
+  // an edge. The meadow fills the free space under the tip (and tucks behind the bottom when there is none).
+  (function scenery() {
+    const sky = $("scene-sky"), md = $("meadow");
+    const UI = "header .hf-btn, .hf-plate, .bunting, .tab, .status, #bwrap, .controls .btn, .pip, .hint";
+    let seed = 5; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    let mk = "";
+    function paint() {
+      const W = innerWidth, H = innerHeight, big = W >= 700 && H >= 700, side = big && W >= 1000 && W > H;
+      const foot = document.querySelector(".foot").getBoundingClientRect();
+      const free = H - foot.bottom + scrollY * 0;
+      let h = side ? Math.max(150, free + 24) : Math.max(0, free) + (big ? 40 : 22);
+      h = Math.round(Math.min(big ? 280 : 240, h));
+      const show = h >= 70 && !(W > H && H < 500);
+      const key = [W, H, h, show].join("x");
+      if (key !== mk) { mk = key; md.style.height = show ? h + "px" : "0"; md.innerHTML = show ? ART.meadow(W, h, side ? "side" : big ? "tall" : "phone") : ""; }
+      const meadowTop = show ? H - h + 20 : H;
+      const busy = [...document.querySelectorAll(UI)].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height)
+        .map(r => ({ l: r.left - 10, t: r.top - 10, r: r.right + 10, b: r.bottom + 10 }));
+      const fits = (x, y, w, hh) => x >= 4 && y >= 4 && x + w <= W - 4 && y + hh <= meadowTop && !busy.some(o => x < o.r && x + w > o.l && y < o.b && y + hh > o.t);
+      seed = 5 + Math.round(W) * 31 + Math.round(H);
+      const CLD = [80, 60, 92, 66, 74, 58];
+      const nC = big ? 5 : W >= 700 ? 4 : 2, sc = big ? 1.25 : W < 700 ? 0.8 : 1;
+      let html = ""; const placed = [];
+      for (let i = 0, k = 0; i < CLD.length && k < nC; i++) {
+        const w = Math.round(CLD[i] * sc), hh = Math.round(w * 32 / 66);
+        let at = null;
+        for (let t = 0; t < 1500 && !at; t++) {
+          const x = rnd() * (W - w - 24), y = rnd() * (meadowTop - hh);
+          if (fits(x - 12, y, w + 24, hh + 4) && !placed.some(([l, r]) => x - 30 < r && x + w + 30 > l)) at = [x, y];
+        }
+        if (!at) continue; k++;
+        busy.push({ l: at[0] - 30, t: at[1] - 24, r: at[0] + w + 30, b: at[1] + hh + 24 }); placed.push([at[0], at[0] + w]);
+        html += `<span class="cl" style="left:${at[0].toFixed(0)}px;top:${at[1].toFixed(0)}px;animation-duration:${13 + i * 3}s;animation-delay:-${i * 4}s">${ART.cloud(w)}</span>`;
+      }
+      sky.innerHTML = html;
+    }
+    let t = 0;
+    const all = () => { clearTimeout(t); t = setTimeout(paint, 160); };
+    window.addEventListener("resize", all); window.addEventListener("load", all);
+    if (document.fonts) document.fonts.ready.then(all);
+    window.__btmScene = all;
+  })();
 
   frame();
   $("pip").innerHTML = ART.seal({ mood: "idle" });
