@@ -21,4 +21,16 @@ JJ_SONGS.add("country", [
       [["AM", "AM", "DM", "DM", "EM", "E7", "AM", "E7"], "boom", "solo2"],
       [["AM", "AM", "DM", "DM", "EM", "E7", "AM", "AM"], "boom", "head"],
     ], end: "A6" },
+  { id: "chinook-breakdown", col: "#8fdc9a", name: "Chinook Breakdown", feel: "country", bpm: 160, key: "G", blurb: "a bluegrass breakdown, banjo rolling and fiddle flying",
+    band: ["lion", "pepper", "leelee", "luigi", "snowpig"], lead: "sax", lead2: "trumpet", seed: 3023, voice: { sax: "fiddle", trumpet: "twBanjo" }, tw: { roll: true },
+    motifs: [[[0, 0.5, 2], [0.5, 0.5, 3], [1, 0.5, 4], [1.5, 0.5, 3], [2, 0.5, 2], [2.5, 0.5, 1], [3, 1, 2]], [[0, 0.5, 4], [0.5, 0.5, 5], [1, 1, 4], [2, 0.5, 2], [2.5, 0.5, 1], [3, 1, 0]]],
+    sections: [
+      [["GM", "GM", "DM", "GM"], "twgrass"],
+      [["GM", "GM", "CM", "GM", "GM", "GM", "DM", "GM"], "twgrass", "head"],
+      [["Em", "Em", "CM", "GM", "Em", "Em", "DM", "DM"], "twgrass", "head"],
+      [["GM", "GM", "CM", "GM", "GM", "GM", "DM", "GM"], "twgrass", "solo2"],
+      [["Em", "Em", "CM", "GM", "Em", "Em", "DM", "DM"], "twgrass", "solo2"],
+      [["GM", "GM", "CM", "GM", "GM", "GM", "DM", "GM"], "twgrass", "head"],
+      [["Em", "Em", "CM", "GM", "CM", "DM", "GM", "GM"], "twgrass", "head"],
+    ], end: "GM" },
 ]);
