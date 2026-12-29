@@ -77,6 +77,118 @@ window.DESSERT = (() => {
     path(); g.strokeStyle = CREAM; g.lineWidth = r * 0.9; g.stroke();
     g.save(); path(); g.lineWidth = r * 0.9; g.setLineDash([r * 0.7, r * 0.7]); g.strokeStyle = RED; g.lineCap = "butt"; g.stroke(); g.restore();
   }
+  // (prop audit 2026-12-28) a chunky candy cane: one filled shape (stick, hook and a round end), cream with red barber
+  // stripes twisting round it and a thin mint stripe beside each, a flat shade down its right side; a bow at the crook
+  function caneArt(g, x, top, bot, r, sw, lw, bow) {
+    const cx = x - r, cy = top + r, h = sw / 2;
+    const shape = () => { g.beginPath(); g.moveTo(x + h, bot); g.lineTo(x + h, cy); g.arc(cx, cy, r + h, 0, Math.PI, true); g.arc(cx - r, cy, h, Math.PI, 0, true); g.arc(cx, cy, r - h, Math.PI, 0, false); g.lineTo(x - h, bot); g.closePath(); };
+    shape(); g.fillStyle = CREAM; g.fill();
+    g.save(); shape(); g.clip();
+    const x0 = cx - r - sw, span = bot - top + sw * 4, P = sw * 1.15;
+    g.lineCap = "butt";
+    for (let d = 0; d < span; d += P) { g.beginPath(); g.moveTo(x0, top - sw + d); g.lineTo(x0 + span, top - sw + d - span * 0.7); g.strokeStyle = RED; g.lineWidth = sw * 0.42; g.stroke();
+      g.beginPath(); g.moveTo(x0, top - sw + d + P * 0.55); g.lineTo(x0 + span, top - sw + d + P * 0.55 - span * 0.7); g.strokeStyle = "#8fdcb8"; g.lineWidth = sw * 0.14; g.stroke(); }
+    g.fillStyle = "rgba(120,50,40,.14)"; g.fillRect(x + h * 0.3, cy, h, bot - cy);
+    g.beginPath(); g.arc(cx, cy, r + h, Math.PI * 1.5, Math.PI * 2); g.arc(cx, cy, r + h * 0.3, Math.PI * 2, Math.PI * 1.5, true); g.closePath(); g.fill();
+    g.restore();
+    shape(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+    if (bow) {   // a pink ribbon bow tied at the crook, its tails hanging
+      const by = cy + sw * 0.5, s = Math.min(sw * 0.62, 20);
+      for (const k of [-1, 1]) {
+        g.beginPath(); g.moveTo(x + k * s * 0.15, by + s * 0.2); g.quadraticCurveTo(x + k * s * 0.5, by + s * 1.6, x + k * s * 0.9, by + s * 1.9); g.lineTo(x + k * s * 0.55, by + s * 2.0); g.quadraticCurveTo(x + k * s * 0.3, by + s * 1.2, x, by + s * 0.3); g.closePath(); fs(g, PINK, lw * 0.8);
+        g.beginPath(); g.moveTo(x, by); g.bezierCurveTo(x + k * s * 0.7, by - s * 1.1, x + k * s * 1.5, by - s * 0.5, x + k * s * 1.25, by + s * 0.25); g.bezierCurveTo(x + k * s * 1.05, by + s * 0.7, x + k * s * 0.5, by + s * 0.45, x, by); g.closePath(); fs(g, PINK, lw * 0.8);
+        g.beginPath(); g.moveTo(x + k * s * 0.3, by - s * 0.1); g.quadraticCurveTo(x + k * s * 0.8, by - s * 0.45, x + k * s * 1.0, by); g.strokeStyle = PINKD; g.lineWidth = lw * 0.7; g.stroke();
+      }
+      ell(g, x, by, s * 0.32, s * 0.36); fs(g, PINKD, lw * 0.8);
+    }
+  }
+  // ---- the house props (house/js/props.js), drawn here on canvas: the racer bakes synchronously, so the SVG can't be
+  // loaded. HP makes the same SVG fragments as props.js (copied from its cake-slice and cupcake); paintSvg draws such
+  // a fragment with Path2D at bake time (path / ellipse / g, fill, stroke, stroke-width, opacity, transform)
+  function paintSvg(g, svg) {
+    const re = /<(\/?)(g|path|ellipse)\b([^>]*?)(\/?)>/g, at = /([\w-]+)="([^"]*)"/g; let m;
+    while ((m = re.exec(svg))) {
+      if (m[1]) { g.restore(); continue; }
+      const a = {}; let q; at.lastIndex = 0; while ((q = at.exec(m[3]))) a[q[1]] = q[2];
+      g.save();
+      if (a.transform) a.transform.replace(/(translate|scale|rotate)\(([^)]*)\)/g, (_, f, s) => { const n = s.trim().split(/[\s,]+/).map(Number);
+        if (f === "translate") g.translate(n[0], n[1] || 0); else if (f === "scale") g.scale(n[0], n.length > 1 ? n[1] : n[0]);
+        else { const r = n[0] * Math.PI / 180; if (n.length > 2) { g.translate(n[1], n[2]); g.rotate(r); g.translate(-n[1], -n[2]); } else g.rotate(r); } return ""; });
+      if (a.opacity) g.globalAlpha *= +a.opacity;
+      if (m[2] !== "g") {
+        let p; if (m[2] === "path") p = new Path2D(a.d); else { p = new Path2D(); p.ellipse(+a.cx || 0, +a.cy || 0, +a.rx, +a.ry, 0, 0, Math.PI * 2); }
+        const f = a.fill == null ? "#000" : a.fill; if (f !== "none") { g.fillStyle = f; g.fill(p); }
+        if (a.stroke && a.stroke !== "none") { g.strokeStyle = a.stroke; g.lineWidth = +(a["stroke-width"] || 1); g.lineCap = a["stroke-linecap"] || "butt"; g.lineJoin = a["stroke-linejoin"] || "miter"; g.stroke(p); }
+        g.restore();
+      } else if (m[4]) g.restore();
+    }
+  }
+  // a house prop standing on (x, y), its 40-unit box drawn size px wide
+  function houseProp(g, svg, x, y, size) { g.save(); g.translate(x, y); g.scale(size / 40, size / 40); paintSvg(g, svg); g.restore(); g.lineJoin = "round"; g.lineCap = "round"; }
+  const HP = (() => {
+    const f2 = (n) => Math.round(n * 100) / 100, GLEAM = "#fffaf0", OLIVE = "#8a9a4a";
+    const ol = (w) => `stroke="${O}" stroke-width="${f2(w)}" stroke-linejoin="round" stroke-linecap="round"`;
+    const ink = (c, w) => `fill="none" stroke="${c}" stroke-width="${f2(w)}" stroke-linecap="round" stroke-linejoin="round"`;
+    function crescent(cx, cy, rx, ry, a1, a2, k = 1.35) {
+      const p = (a) => [cx + rx * Math.cos(a * Math.PI / 180), cy + ry * Math.sin(a * Math.PI / 180)];
+      const [x1, y1] = p(a1), [x2, y2] = p(a2), big = (a2 - a1) > 180 ? 1 : 0;
+      return `M${f2(x1)},${f2(y1)} A${f2(rx)},${f2(ry)} 0 ${big} 1 ${f2(x2)},${f2(y2)} A${f2(rx * k)},${f2(ry * k)} 0 0 0 ${f2(x1)},${f2(y1)}Z`;
+    }
+    const CH = { c: "#b8363c", d: "#8e2630", l: "#d6564e" };
+    function cherryBall(x, y, r, sw = 1) {
+      const B = `M${f2(x)},${f2(y - r * .82)} C${f2(x + r * .5)},${f2(y - r * 1.12)} ${f2(x + r * 1.06)},${f2(y - r * .7)} ${f2(x + r * 1.04)},${f2(y)} C${f2(x + r * 1.02)},${f2(y + r * .72)} ${f2(x + r * .5)},${f2(y + r)} ${f2(x)},${f2(y + r)} C${f2(x - r * .5)},${f2(y + r)} ${f2(x - r * 1.02)},${f2(y + r * .72)} ${f2(x - r * 1.04)},${f2(y)} C${f2(x - r * 1.06)},${f2(y - r * .7)} ${f2(x - r * .5)},${f2(y - r * 1.12)} ${f2(x)},${f2(y - r * .82)}Z`;
+      return `<path d="${B}" fill="${CH.c}"/>` +
+        `<path d="${crescent(x, y + r * .02, r * 1.02, r * .97, -20, 130, 1.3)}" fill="${CH.d}"/>` +
+        `<path d="${crescent(x, y, r * .8, r * .78, 195, 250, 1.6)}" fill="${CH.l}"/>` +
+        `<ellipse cx="${f2(x - r * .42)}" cy="${f2(y - r * .38)}" rx="${f2(r * .2)}" ry="${f2(r * .12)}" transform="rotate(-40 ${f2(x - r * .42)} ${f2(y - r * .38)})" fill="${GLEAM}" opacity=".8"/>` +
+        `<path d="${B}" fill="none" ${ol(1.6 * sw)}/>` +
+        `<path d="M${f2(x - r * .28)},${f2(y - r * .78)} Q${f2(x)},${f2(y - r * .6)} ${f2(x + r * .28)},${f2(y - r * .78)}" ${ink(CH.d, 1 * sw)}/>`;
+    }
+    const stem = (d, sw = 1, c = OLIVE) => `<path d="${d}" fill="none" stroke="${O}" stroke-width="${f2(3.3 * sw)}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${f2(1.5 * sw)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    // props.js cake-slice, variant 1 (chocolate black forest, a cherry on its cream)
+    function cakeSlice() {
+      const c = { sp: ["#8a5a3a", "#6e4630", "#9e6c48"], fill: ["#f4e6cf", "#8e2630"], fr: ["#f4e6cf", "#ddcba8", GLEAM], crumb: "#6a4430" };
+      const A = [-19, -15.6], N = [12.4, -19], F = [17.6, -26.6], A2 = [-19, -1.4], N2 = [12.4, 0];
+      const at = (t) => [[A[0], A[1] + (A2[1] - A[1]) * t], [N[0], N[1] + (N2[1] - N[1]) * t]];
+      const band = (t0, t1, col) => { const [a0, n0] = at(t0), [a1, n1] = at(t1); return `<path d="M${f2(a0[0])},${f2(a0[1])} L${f2(n0[0])},${f2(n0[1])} L${f2(n1[0])},${f2(n1[1])} L${f2(a1[0])},${f2(a1[1])}Z" fill="${col}"/>`; };
+      const FRONT = `M${A[0]},${A[1]} L${N[0]},${N[1]} L${N2[0]},${N2[1]} L${A2[0]},${A2[1]}Z`;
+      const CRUST = `M${N[0]},${N[1]} C15.6,-20.6 17.8,-23.2 ${F[0]},${F[1]} L17.6,-10.4 C17.4,-6 15.4,-2 ${N2[0]},${N2[1]}Z`;
+      const TOP = `M${A[0]},${A[1]} L${N[0]},${N[1]} C15.6,-20.6 17.8,-23.2 ${F[0]},${F[1]}Z`;
+      let s = `<path d="${FRONT}" fill="${c.sp[0]}"/>` + band(.30, .40, c.fill[0]) + band(.40, .45, c.fill[1]) + band(.64, .74, c.fill[0]) + band(.74, .79, c.fill[1]);
+      for (const [x, t] of [[-12, .2], [-4, .24], [5, .2], [-8, .55], [1, .58], [8, .52], [-14, .88], [-5, .9], [4, .87]]) {
+        const [a, n] = at(t), u = (x - A[0]) / (N[0] - A[0]), y = a[1] + (n[1] - a[1]) * u;
+        s += `<path d="M${x - .6},${f2(y)} l1.2,.3" ${ink(c.crumb, .9)}/>`;
+      }
+      s += band(0, .13, c.fr[0]);
+      { const [a, n] = at(.13); const yAt = (x) => a[1] + (n[1] - a[1]) * ((x - A[0]) / (N[0] - A[0]));
+        for (const [x, h] of [[-10, 2.4], [-1, 3.4], [7, 2]]) s += `<path d="M${x - 2},${f2(yAt(x - 2) - .4)} L${x - 2},${f2(yAt(x - 2) + h - 1.2)} Q${x},${f2(yAt(x) + h + 1)} ${x + 2},${f2(yAt(x + 2) + h - 1.2)} L${x + 2},${f2(yAt(x + 2) - .4)}Z" fill="${c.fr[0]}"/>`; }
+      s += `<path d="${FRONT}" fill="none" ${ol(1.6)}/>` + `<path d="${CRUST}" fill="${c.fr[1]}" ${ol(1.6)}/>` +
+        `<path d="M14.6,-18 C16.4,-19.6 17,-21 17.2,-22.4 M15.6,-12.6 C16.6,-13.6 17,-15 17.2,-16.4" ${ink("#c9b690", 1)}/>` +
+        `<path d="${TOP}" fill="${c.fr[0]}" ${ol(1.6)}/>` + `<path d="M-14,-16.6 L6,-19 M2,-21.4 C6,-22.4 10,-23.8 13.4,-25.4" ${ink(c.fr[2], 1.2)} opacity=".9"/>`;
+      s += `<path d="M5.6,-20.6 C4.6,-23.6 7,-26 9.6,-25.2 C11,-28 15.4,-27 15,-23.6 C16.6,-22.6 15.6,-20 13.6,-20.2 C11,-19.2 8,-19.4 5.6,-20.6Z" fill="${c.fr[0]}" ${ol(1.2)}/>` +
+        `<path d="M7,-22.4 C8.6,-21.4 11.6,-21.4 14,-22" ${ink(c.fr[1], 1)}/>`;
+      return s + stem("M10.2,-29.4 C10.6,-33 12.6,-35.4 15.6,-36.6", .85) + cherryBall(10.2, -26.4, 4.2, .8);
+    }
+    // props.js cupcake, variant 0 (madder liner, vanilla three-tier swirl, a cherry)
+    function cupcake() {
+      const s = .545, W = (w) => ol(w / s), l = { c: "#c98478", d: "#ad6a5f" }, f = { c: "#f2e6c8", d: "#d8c8a0" }, hiC = GLEAM;
+      let pl = "";
+      for (let i = 0; i < 6; i++) { const t0 = -23 + i * 46 / 6, t1 = t0 + 46 / 6, b0 = -19 + i * 38 / 6, b1 = b0 + 38 / 6; if (i % 2) pl += `<path d="M${f2(t0)},-23.5 L${f2(t1)},-23.5 L${f2(b1)},-.5 L${f2(b0)},-.5Z" fill="${l.d}" opacity=".55"/>`; }
+      let g = `<path d="M-19,0 L-23,-24 H23 L19,0Z" fill="${l.c}"/>${pl}` +
+        `<path d="M-14.7,-1 L-17.3,-23 M-8.3,-1 L-9.7,-23 M-2,-1 L-2.2,-23 M4.3,-1 L4.9,-23 M10.6,-1 L12.3,-23" ${ink(l.d, 1.5)} opacity=".8"/>` +
+        `<path d="M10,-23.4 H22.6 L18.8,-.6 H8.8Z" fill="#3a2a1a" opacity=".12"/>` + `<path d="M-19,0 L-23,-24 H23 L19,0Z" fill="none" ${W(1.6)}/>`;
+      const hi = `${ink(hiC, 2.2)} opacity=".7"`, sh = (d) => `<path d="${d}" fill="${f.d}" opacity=".8"/>`;
+      g += `<path d="M-26,-24 C-30,-34 -20,-38 -14,-36 C-12,-42 12,-42 14,-36 C20,-38 30,-34 26,-24Z" fill="${f.c}"/>` + sh("M-26,-24 C-27,-28 -25,-30 -22,-30 C-10,-27 10,-27 22,-30 C25,-30 27,-28 26,-24Z") +
+        sh("M26,-24 C30,-34 20,-38 16,-36.5 C22,-34 23,-29 20,-25Z") +
+        `<path d="M-21,-33 C-18,-36 -15,-36 -13,-35" ${hi}/><path d="M-26,-24 C-30,-34 -20,-38 -14,-36 C-12,-42 12,-42 14,-36 C20,-38 30,-34 26,-24Z" fill="none" ${W(1.6)}/>` +
+        `<path d="M-19,-36 C-22,-45 -12,-49 -6,-46 C-2,-51 8,-50 10,-45 C18,-47 22,-40 18,-35 C8,-37 -8,-37 -19,-36Z" fill="${f.c}"/>` + sh("M-19,-36 C-20,-39 -18,-41 -15,-40 C-5,-38 7,-38 16,-40 C19,-40 19,-37 18,-35 C8,-37 -8,-37 -19,-36Z") +
+        `<path d="M-15,-43 C-12,-46 -9,-46 -7,-45" ${hi}/><path d="M-19,-36 C-22,-45 -12,-49 -6,-46 C-2,-51 8,-50 10,-45 C18,-47 22,-40 18,-35" fill="none" ${W(1.6)}/>` +
+        `<path d="M-10,-46 C-12,-55 -2,-60 2,-56 C8,-58 12,-52 9,-46 C3,-47 -4,-47 -10,-46Z" fill="${f.c}"/>` + sh("M-10,-46 C-10,-48 -8,-50 -6,-49 C-1,-48 4,-48 7,-49 C9,-49 9,-47 9,-46 C3,-47 -4,-47 -10,-46Z") +
+        `<path d="M-6,-53 C-4,-55 -2,-55 -1,-54" ${hi}/><path d="M2,-56 C4,-60 1,-63 -1,-62" fill="none" ${W(1.4)}/><path d="M-10,-46 C-12,-55 -2,-60 2,-56 C8,-58 12,-52 9,-46" fill="none" ${W(1.6)}/>`;
+      return `<g transform="scale(${s})">${g}</g>` + stem("M0,-33.6 C.4,-36 2,-37.6 4.4,-38.4", .8) + cherryBall(0, -30.6, 3.6, .8);
+    }
+    return { cakeSlice, cupcake };
+  })();
   // a lollipop swirl disc
   function lollyDisc(g, x, y, r, c1, c2, lw) {
     circ(g, x, y, r); g.fillStyle = c1; g.fill();
@@ -166,24 +278,40 @@ window.DESSERT = (() => {
       rr(g, 170, 900, 260, 70, 18); fs(g, CREAM, 6); words(g, "Cupcake Village", 300, 936, 230, 34, O);
     }, 1);
   }
-  function caneLamp() {   // a candy-cane lamp post, a round lamp hanging from the hook
+  function caneLamp() {   // a chunky candy-cane lamp post, a brass candle lantern with a gumdrop on its cap hanging from the hook
     return bake(160, 560, (g) => {
-      g.translate(10, 0);   // (so the lamp's glow doesn't poke past the left edge)
-      shadow(g, 90, 554, 40, 5);
-      caneShape(g, 100, 40, 556, 30, 4);
-      g.beginPath(); g.moveTo(40, 70); g.lineTo(40, 100); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
-      circ(g, 40, 130, 46); g.fillStyle = "rgba(255,240,180,.35)"; g.fill();
-      circ(g, 40, 130, 30); fs(g, "#fff6d8", 5); ell(g, 30, 120, 9, 6, -0.6); g.fillStyle = "#fff"; g.fill();
-      rr(g, 22, 96, 36, 12, 6); fs(g, GOLD, 4);
+      shadow(g, 112, 554, 40, 5);
+      caneArt(g, 124, 30, 556, 38, 42, 5, true);
+      const lx = 48, ly = 122;   // the lantern's middle-top (the hook's end is at x 48)
+      g.beginPath(); g.moveTo(lx, 90); g.lineTo(lx, ly - 14); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      g.save(); g.translate(lx, ly - 18); g.scale(1.15, 1.15); g.translate(-lx, -(ly - 18));
+      circ(g, lx, ly - 18, 7); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      // the glass: warm candlelight, a darker right pane, four brass ribs, a candle and its flame
+      rr(g, lx - 28, ly + 12, 56, 70, 10); g.fillStyle = "#ffeaa8"; g.fill();
+      g.save(); rr(g, lx - 28, ly + 12, 56, 70, 10); g.clip(); g.fillStyle = "#f6cf7a"; g.fillRect(lx + 10, ly + 10, 30, 80);
+      rr(g, lx - 6, ly + 52, 12, 30, 3); g.fillStyle = CREAM; g.fill();
+      g.beginPath(); g.moveTo(lx, ly + 24); g.quadraticCurveTo(lx - 10, ly + 40, lx, ly + 50); g.quadraticCurveTo(lx + 10, ly + 40, lx, ly + 24); g.closePath(); g.fillStyle = ORANGE; g.fill();
+      g.beginPath(); g.moveTo(lx, ly + 34); g.quadraticCurveTo(lx - 5, ly + 43, lx, ly + 48); g.quadraticCurveTo(lx + 5, ly + 43, lx, ly + 34); g.closePath(); g.fillStyle = LEMON; g.fill();
+      g.restore();
+      rr(g, lx - 28, ly + 12, 56, 70, 10); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      for (const dx of [-12, 12]) { rr(g, lx + dx - 3.5, ly + 12, 7, 70, 3); fs(g, GOLD, 3); }
+      // the cap and the tray in brass, a gumdrop finial, a drop under it
+      g.beginPath(); g.moveTo(lx - 34, ly + 16); g.lineTo(lx - 20, ly - 4); g.lineTo(lx + 20, ly - 4); g.lineTo(lx + 34, ly + 16); g.closePath(); fs(g, GOLD, 5);
+      g.beginPath(); g.moveTo(lx - 24, ly + 8); g.lineTo(lx - 16, ly - 1); g.strokeStyle = "#ffe9a0"; g.lineWidth = 4; g.stroke();
+      gumdrop(g, lx, ly - 2, 30, 24, PINK, PINKD, 4);
+      rr(g, lx - 34, ly + 80, 68, 14, 6); fs(g, GOLD, 5);
+      g.beginPath(); g.moveTo(lx - 9, ly + 94); g.quadraticCurveTo(lx, ly + 116, lx + 9, ly + 94); g.closePath(); fs(g, "#e0a83a", 4);
+      g.restore();
     });
   }
   // candy bunting over the road: little scalloped pennants on a liquorice rope between candy-cane posts (3 frames)
   function bunting(f) {
     return bake(1200, 560, (g) => {
-      for (const s of [-1, 1]) { const x = s < 0 ? 40 : 1160; ell(g, x, 554, 26, 5); g.fillStyle = "rgba(90,60,40,.14)"; g.fill(); caneShape(g, x + (s < 0 ? 18 : 0), 40, 556, 18, 3); }
+      // (prop audit) chunky candy-stick poles, a fat liquorice rope
+      for (const s of [-1, 1]) { const x = s < 0 ? 56 : 1158; ell(g, x, 552, 30, 6); g.fillStyle = "rgba(90,60,40,.14)"; g.fill(); caneArt(g, x, 34, 556, 18, 26, 4, false); }
       const sag = [70, 78, 74][f];
       const yAt = (x) => 56 + Math.sin((x - 30) / 1140 * Math.PI) * sag;
-      g.beginPath(); for (let x = 30; x <= 1170; x += 20) g.lineTo(x, yAt(x)); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = "#e0405a"; g.lineWidth = 4; g.stroke();
+      g.beginPath(); for (let x = 30; x <= 1170; x += 20) g.lineTo(x, yAt(x)); g.strokeStyle = O; g.lineWidth = 15; g.stroke(); g.strokeStyle = "#e0405a"; g.lineWidth = 8; g.stroke();
       const cols = [PINK, LEMON, SKY, LILAC, ORANGE];
       for (let i = 0; i < 16; i++) {
         const x = 70 + i * 68, y = yAt(x), sw = [0, 8, -7][(f + i) % 3];
@@ -227,7 +355,7 @@ window.DESSERT = (() => {
       circ(g, 160, 292, 9); fs(g, [RED, LILAC, PINK][v], 4);
     });
   }
-  function cane() { return bake(160, 520, (g) => { shadow(g, 90, 514, 46, 6); caneShape(g, 106, 30, 516, 34, 4); }); }
+  function cane() { return bake(160, 520, (g) => { shadow(g, 108, 514, 46, 6); caneArt(g, 110, 32, 516, 38, 44, 5, true); }); }
   const CONES = [[STRAW, STRAWD], [VAN, "#f2dca0"], [CHOCL, CHOC]];
   function cone(v) {   // an ice-cream cone tree: a waffle cone trunk, two scoops, a cherry on the top one
     const h = [640, 600, 660][v];
@@ -246,10 +374,28 @@ window.DESSERT = (() => {
       cherry(g, 172, 76, 26, 4);
     });
   }
-  function mfence() {   // a marshmallow fence: marshmallow posts, pink-and-cream rope rails
+  // (prop audit) a marshmallow fence: soft cream marshmallow posts with closed, toasted domed tops and sugar dots, pink
+  // candy-twist ropes between them
+  const TOAST = "#f2c68c", TOASTD = "#dca468";
+  function mallowPost(g, x, top, bot, w, lw) {
+    const body = () => { g.beginPath(); g.moveTo(x - w / 2, bot); g.lineTo(x - w / 2, top + w * 0.3); g.quadraticCurveTo(x - w / 2, top, x, top); g.quadraticCurveTo(x + w / 2, top, x + w / 2, top + w * 0.3); g.lineTo(x + w / 2, bot); g.closePath(); };
+    body(); g.fillStyle = CREAM; g.fill();
+    g.save(); body(); g.clip();
+    g.fillStyle = "#f1e2d2"; g.fillRect(x + w * 0.2, top, w, bot - top);
+    ell(g, x, top + w * 0.08, w * 0.62, w * 0.3); g.fillStyle = TOAST; g.fill();
+    ell(g, x + w * 0.3, top + w * 0.16, w * 0.3, w * 0.2); g.fillStyle = TOASTD; g.fill();
+    for (const [dx, dy] of [[-0.22, 0.75], [0.05, 1.3], [-0.18, 1.85], [0.1, 2.3]]) { circ(g, x + dx * w, top + dy * w, w * 0.06); g.fillStyle = "#ead6c0"; g.fill(); }
+    g.restore(); body(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+  }
+  function twistRope(g, x0, y0, cx, cy, x1, y1, t) {
+    g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(cx, cy, x1, y1); g.strokeStyle = O; g.lineWidth = t + 6; g.stroke(); g.strokeStyle = PINK; g.lineWidth = t; g.stroke();
+    g.save(); g.setLineDash([t * 0.5, t * 0.7]); g.lineCap = "butt"; g.strokeStyle = CREAM; g.lineWidth = t * 0.45; g.stroke(); g.restore();
+  }
+  function mfence() {
     return bake(320, 160, (g) => {
-      for (const y of [64, 108]) { g.beginPath(); g.moveTo(10, y); g.quadraticCurveTo(160, y + 14, 310, y); g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = PINKL; g.lineWidth = 7; g.stroke(); }
-      for (const x of [20, 160, 300]) { rr(g, x - 26, 40, 52, 112, 20); fs(g, CREAM, 5); ell(g, x, 44, 24, 9); fs(g, "#fff8fb", 3); }
+      shadow(g, 160, 154, 150, 5);
+      for (const y of [70, 112]) twistRope(g, 14, y, 160, y + 14, 306, y, 11);
+      for (const x of [34, 160, 286]) mallowPost(g, x, 34, 154, 54, 5);
     });
   }
   // the lollipop windmill: a gingerbread tower (420 x 1100, at 1x) with icing trims; its sails (four lollipops on a hub)
@@ -290,12 +436,21 @@ window.DESSERT = (() => {
 
   // ---------- the chocolate river and the waterfall ----------
   function mallow(c) {   // a marshmallow bobbing in the chocolate (pink, cream or lilac)
-    const col = [PINKL, CREAM, "#e6d6ff"][c];
+    // (prop audit) one soft pillowy shape with a closed domed top (no open rim: it read as a pot): a lit top, a shaded
+    // right side, a toasted golden foot where it sits in the chocolate, and a dusting of sugar
+    const [col, lt, dk] = [["#ffc6dc", "#ffe2ed", "#f4a8c5"], ["#fbefe2", CREAM, "#ecd9c4"], ["#e0d0ff", "#f1e9ff", "#c4adf0"]][c];
     return bake(200, 150, (g) => {
-      ell(g, 100, 128, 90, 18); g.fillStyle = "rgba(60,30,20,.3)"; g.fill();
-      rr(g, 30, 34, 140, 100, 34); fs(g, col, 6);
-      ell(g, 100, 42, 66, 16); fs(g, "#fffafc", 4);
-      ell(g, 70, 70, 14, 8, -0.4); g.fillStyle = "rgba(255,255,255,.8)"; g.fill();
+      ell(g, 100, 130, 90, 16); g.fillStyle = "rgba(60,30,20,.3)"; g.fill();
+      const body = () => { g.beginPath(); g.moveTo(36, 120); g.bezierCurveTo(26, 98, 26, 62, 38, 46); g.bezierCurveTo(56, 22, 144, 22, 162, 46); g.bezierCurveTo(174, 62, 174, 98, 164, 120); g.bezierCurveTo(138, 138, 62, 138, 36, 120); g.closePath(); };
+      body(); g.fillStyle = col; g.fill();
+      g.save(); body(); g.clip();
+      ell(g, 166, 92, 34, 70); g.fillStyle = dk; g.fill();
+      ell(g, 96, 42, 64, 20); g.fillStyle = lt; g.fill();
+      g.beginPath(); g.moveTo(20, 108); g.quadraticCurveTo(100, 128, 180, 108); g.lineTo(180, 150); g.lineTo(20, 150); g.closePath(); g.fillStyle = TOAST; g.fill();
+      g.beginPath(); g.moveTo(20, 122); g.quadraticCurveTo(100, 140, 180, 122); g.lineTo(180, 150); g.lineTo(20, 150); g.closePath(); g.fillStyle = TOASTD; g.fill();
+      for (const [x, y] of [[62, 70], [86, 88], [120, 72], [104, 100], [140, 92], [70, 98], [132, 52], [72, 44]]) { circ(g, x, y, 4); g.fillStyle = c === 1 ? (y < 60 ? "#f6e6d2" : dk) : y < 60 ? CREAM : lt; g.fill(); }
+      g.restore();
+      body(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
     });
   }
   function cocoa() {   // a giant mug of hot cocoa with marshmallows on top (the steam drawn live)
@@ -434,32 +589,74 @@ window.DESSERT = (() => {
   // ---------- the biscuit bridge ----------
   // a bridge tower (760 x 1250, at 1x, for 4940 world): two giant rolled wafers with biscuit cross beams, a gumdrop on
   // each; the liquorice cables rest on gold saddles at x 104 and 656, y 296 (6200 up)
+  // (prop audit: the thin twisted sticks read as a ladder) two chunky wafer pillars (wafer-grid dimples, cream filling
+  // between the wafer layers, a flat shade down the right), a big cream sign board on a biscuit beam, a docked biscuit
+  // beam lower down, gold saddles for the cables and a gumdrop with a cherry on top of each pillar. The pillars' inner
+  // edges stay where the old ones were (the road's opening is the same)
+  function waferPillar(g, x0, x1, y0, y1) {
+    const w = x1 - x0, shape = () => rr(g, x0, y0, w, y1 - y0, 20);
+    shape(); g.fillStyle = WAFER; g.fill();
+    g.save(); shape(); g.clip();
+    for (let y = y0 + 40, k = 0; y < y1; y += 46, k++) for (let x = x0 + 14 + (k % 2) * 17; x < x1 - 14; x += 34) { rr(g, x, y, 20, 26, 6); g.fillStyle = WAFERD; g.fill(); }
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y0); g.lineTo(x1, y0 + 60); for (let k = 4; k > 0; k--) { const xa = x0 + w * k / 4, xb = x0 + w * (k - 1) / 4; g.quadraticCurveTo((xa + xb) / 2, y0 + 60 + (k % 2 ? 56 : 30), xb, y0 + 60); } g.closePath(); g.fillStyle = CREAM; g.fill();
+    g.fillStyle = "rgba(120,70,30,.15)"; g.fillRect(x0 + w * 0.7, y0, w, y1 - y0);
+    g.restore(); shape(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+  }
   function dtower() {
     return bake(760, 1250, (g) => {
-      for (const [y0, h] of [[420, 84], [760, 70]]) {   // biscuit beams with a row of docking holes
-        rr(g, 104, y0, 552, h, 16); fs(g, BISC, 7);
-        g.fillStyle = BISCL; g.fillRect(118, y0 + 8, 524, 12);
-        for (let x = 150; x < 640; x += 52) { circ(g, x, y0 + h * 0.58, 6); g.fillStyle = BISCD; g.fill(); }
-      }
-      words(g, "Biscuit Bridge", 380, 462, 460, 40, CHOC);
-      for (const x of [104, 656]) {
-        rr(g, x - 42, 280, 84, 970, 40); fs(g, WAFER, 8);
-        g.save(); rr(g, x - 42, 280, 84, 970, 40); g.clip();
-        g.strokeStyle = CHOCL; g.lineWidth = 16; for (let y = 240; y < 1300; y += 70) { g.beginPath(); g.moveTo(x - 50, y); g.lineTo(x + 50, y + 50); g.stroke(); }
-        g.fillStyle = "rgba(120,70,30,.15)"; g.fillRect(x + 14, 280, 40, 970);
-        g.restore();
-        rr(g, x - 42, 280, 84, 970, 40); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
-        rr(g, x - 50, 280, 100, 34, 12); fs(g, GOLD, 6);
-        gumdrop(g, x, 276, 96, 92, x < 300 ? RED : LILAC, x < 300 ? "#cf3e3a" : LILACD, 6);
+      // the sign board on its beam
+      rr(g, 120, 520, 520, 64, 18); fs(g, BISC, 7);
+      for (let x = 166; x < 610; x += 52) { circ(g, x, 556, 7); g.fillStyle = BISCD; g.fill(); }
+      rr(g, 160, 334, 440, 180, 30); g.fillStyle = CREAM; g.fill();
+      g.save(); rr(g, 160, 334, 440, 180, 30); g.clip();
+      g.beginPath(); g.moveTo(150, 334); for (let x = 160; x < 600; x += 44) g.quadraticCurveTo(x + 22, 392 + ((x / 44) % 2) * 14, x + 44, 368); g.lineTo(610, 324); g.closePath(); g.fillStyle = PINK; g.fill();
+      g.restore();
+      rr(g, 160, 334, 440, 180, 30); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      words(g, "Biscuit Bridge", 380, 446, 390, 68, CHOC);
+      for (const x of [214, 546]) { rr(g, x - 12, 504, 24, 22, 6); fs(g, WAFERD, 5); }
+      // the pillars (centred a little out from the cable saddles at 104 and 656)
+      for (const [x, a, b] of [[104, 16, 146], [656, 614, 744]]) {
+        const m = (a + b) / 2;
+        waferPillar(g, a, b, 300, 1250);
+        g.beginPath(); g.moveTo(a, 330); g.lineTo(b, 330); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+        rr(g, a - 8, 278, b - a + 16, 38, 14); fs(g, GOLD, 6);
+        g.fillStyle = "#ffe9a0"; g.fillRect(a + 6, 286, (b - a) * 0.5, 8);
+        gumdrop(g, m, 282, 120, 104, x < 300 ? RED : LILAC, x < 300 ? "#cf3e3a" : LILACD, 6);
+        cherry(g, m + 4, 170, 24, 5);
       }
     }, 1);
   }
-  function danchor() {   // the post a cable is tied round at each end: a big jam-filled cookie on a biscuit block
+  // (prop audit: it read as a red ball tied on a yellow block) the post a cable is tied round at each end: a jam-sandwich
+  // biscuit with a scalloped edge and a heart cut-out showing the red jam, standing in a ridged, docked biscuit block,
+  // a thick twisted liquorice rope wrapped twice round it and knotted at the front
+  function danchor() {
     return bake(200, 190, (g) => {
-      shadow(g, 100, 184, 80, 6);
-      rr(g, 46, 120, 108, 66, 16); fs(g, BISC, 6);
-      circ(g, 100, 84, 58); fs(g, BISCL, 6); circ(g, 100, 84, 26); fs(g, CHERRY, 4);
-      for (let k = 0; k < 3; k++) { g.beginPath(); g.ellipse(100, 98 + k * 12, 60, 9, 0, 0, Math.PI); g.strokeStyle = "#e0405a"; g.lineWidth = 7; g.stroke(); }
+      shadow(g, 100, 184, 86, 6);
+      // the jam biscuit: scalloped edge, sugar dots, a heart window
+      g.beginPath(); for (let k = 0; k <= 56; k++) { const a = k / 56 * Math.PI * 2, r = 52 + Math.abs(Math.sin(a * 8)) * 6; g.lineTo(100 + Math.cos(a) * r, 74 + Math.sin(a) * r); } g.closePath(); fs(g, BISCL, 6);
+      circ(g, 100, 74, 44); g.fillStyle = "#f1c47e"; g.fill();
+      circ(g, 100, 74, 40); g.fillStyle = BISCL; g.fill();
+      const heart = () => { g.beginPath(); g.moveTo(100, 96); g.bezierCurveTo(78, 82, 70, 68, 76, 58); g.bezierCurveTo(82, 48, 96, 50, 100, 60); g.bezierCurveTo(104, 50, 118, 48, 124, 58); g.bezierCurveTo(130, 68, 122, 82, 100, 96); g.closePath(); };
+      heart(); g.fillStyle = CHERRY; g.fill();
+      g.save(); heart(); g.clip(); ell(g, 116, 82, 20, 24); g.fillStyle = CHERRYD; g.fill(); ell(g, 86, 62, 6, 4, -0.6); g.fillStyle = CHERRYL; g.fill(); g.restore();
+      heart(); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2 + 0.3; circ(g, 100 + Math.cos(a) * 49, 74 + Math.sin(a) * 49, 3.2); g.fillStyle = CREAM; g.fill(); }
+      // the ridged biscuit block
+      const blk = () => rr(g, 36, 116, 128, 70, 14);
+      blk(); g.fillStyle = BISC; g.fill();
+      g.save(); blk(); g.clip();
+      g.fillStyle = BISCL; g.fillRect(36, 116, 128, 12);
+      for (let x = 52; x < 160; x += 16) { g.fillStyle = BISCD; g.fillRect(x, 116, 5, 10); }
+      for (const [x, y] of [[58, 146], [88, 176], [116, 146], [146, 174], [62, 176]]) { circ(g, x, y, 4.5); g.fillStyle = BISCD; g.fill(); }
+      g.fillStyle = "rgba(120,70,30,.14)"; g.fillRect(132, 116, 40, 70);
+      g.restore(); blk(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      // the liquorice rope, twice round, knotted
+      for (const y of [146, 166]) {
+        g.beginPath(); g.moveTo(30, y - 6); g.quadraticCurveTo(100, y + 10, 170, y - 6); g.strokeStyle = O; g.lineWidth = 19; g.stroke(); g.strokeStyle = LIQ; g.lineWidth = 12; g.stroke();
+        for (let t = 0.08; t < 0.95; t += 0.09) { const u = 1 - t, px = u * u * 30 + 2 * u * t * 100 + t * t * 170, py = u * u * (y - 6) + 2 * u * t * (y + 10) + t * t * (y - 6); g.beginPath(); g.moveTo(px - 3, py + 4); g.lineTo(px + 3, py - 4); g.strokeStyle = "#b52a42"; g.lineWidth = 4; g.stroke(); }
+      }
+      circ(g, 100, 160, 11); fs(g, LIQ, 5);
+      g.beginPath(); g.moveTo(96, 168); g.quadraticCurveTo(90, 178, 84, 184); g.moveTo(104, 168); g.quadraticCurveTo(112, 178, 116, 184); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = LIQ; g.lineWidth = 6; g.stroke();
     });
   }
 
@@ -549,14 +746,25 @@ window.DESSERT = (() => {
     }, 1);
   }
   function candle(v) {   // a birthday candle with a swirl of colour (the flame is drawn live, flickering)
-    const col = [PINK, SKY, LEMON][v];
+    // (prop audit: a thin lone stick) a chunky candle with a twisted barber spiral, wax dripping over its top, a wick
+    // (the flame is live, at y 48), standing in a piped frosting dollop
+    const col = [PINK, SKY, LEMON][v], dk = [PINKD, "#62b4e0", "#e8b830"][v], fr = [[CREAM, "#efd9c6"], [PINKL, PINK], ["#dff3ff", "#9fd2ef"]][v];
     return bake(120, 500, (g) => {
-      shadow(g, 60, 494, 40, 5);
-      ell(g, 60, 480, 46, 14); fs(g, CREAM, 5);
-      rr(g, 38, 70, 44, 410, 14); fs(g, CREAM, 6);
-      g.save(); rr(g, 38, 70, 44, 410, 14); g.clip(); g.strokeStyle = col; g.lineWidth = 16; for (let y = 40; y < 520; y += 54) { g.beginPath(); g.moveTo(30, y); g.lineTo(90, y + 40); g.stroke(); } g.restore();
-      rr(g, 38, 70, 44, 410, 14); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
-      g.beginPath(); g.moveTo(60, 70); g.lineTo(60, 48); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      shadow(g, 60, 494, 54, 5);
+      const body = () => rr(g, 32, 84, 56, 380, 10);
+      body(); g.fillStyle = CREAM; g.fill();
+      g.save(); body(); g.clip();
+      g.lineCap = "butt"; g.strokeStyle = col; g.lineWidth = 22; for (let y = 10; y < 540; y += 64) { g.beginPath(); g.moveTo(20, y); g.lineTo(100, y + 60); g.stroke(); }
+      g.fillStyle = "rgba(120,60,40,.14)"; g.fillRect(70, 80, 30, 400);
+      g.restore(); body(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      // the wick, then the wax pooled on top and dripping down
+      g.beginPath(); g.moveTo(60, 80); g.quadraticCurveTo(57, 62, 61, 50); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      g.beginPath(); g.moveTo(28, 92); g.quadraticCurveTo(28, 76, 44, 76); g.lineTo(76, 76); g.quadraticCurveTo(92, 76, 92, 92);
+      for (const [x, d] of [[82, 26], [70, 8], [58, 40], [46, 12], [36, 22]]) { g.lineTo(x + 6, 96); g.quadraticCurveTo(x, 96 + d * 1.6, x - 6, 96); }
+      g.lineTo(28, 96); g.closePath(); fs(g, col, 5);
+      ell(g, 60, 82, 22, 5); g.fillStyle = dk; g.fill();
+      // the frosting dollop it stands in
+      swirl(g, 60, 496, 112, 66, fr[0], fr[1], 5, 2);
     });
   }
   function macs(v) {   // a little tower of pastel macarons, the top one with a cherry
@@ -575,37 +783,62 @@ window.DESSERT = (() => {
       cherry(g, 124, 50, 26, 4);
     });
   }
-  function meringue() {   // meringue kisses lining the ramp
+  // (prop audit: they read as white mountains) three piped meringue kisses on a square of baking paper: a round base,
+  // ridges spiralling up to a tip that curls over, cream with a pale pink or lilac swirl, toasted a little at the foot
+  function meringue() {
     return bake(300, 220, (g) => {
-      shadow(g, 150, 212, 130, 8);
-      for (const [x, s] of [[80, 0.8], [210, 0.95], [146, 1.1]]) {
-        const w = 120 * s, h = 170 * s, b = 210;
-        g.beginPath(); g.moveTo(x - w / 2, b); g.quadraticCurveTo(x - w / 2, b - h * 0.6, x - w * 0.1, b - h * 0.85); g.quadraticCurveTo(x, b - h * 1.05, x + w * 0.05, b - h); g.quadraticCurveTo(x + w * 0.2, b - h * 0.7, x + w / 2, b - h * 0.4); g.quadraticCurveTo(x + w / 2 + 6, b - 10, x + w / 2, b); g.closePath(); fs(g, CREAM, 6);
-        g.beginPath(); g.moveTo(x - w * 0.3, b - h * 0.2); g.quadraticCurveTo(x, b - h * 0.5, x + w * 0.1, b - h * 0.85); g.strokeStyle = "#f2e2d6"; g.lineWidth = 6; g.stroke();
-      }
+      shadow(g, 150, 212, 136, 7);
+      g.beginPath(); g.moveTo(18, 200); g.lineTo(62, 150); g.lineTo(290, 156); g.lineTo(262, 214); g.closePath(); fs(g, "#f6e4c4", 5);
+      g.beginPath(); g.moveTo(40, 176); g.lineTo(276, 184); g.strokeStyle = "#e6cc9e"; g.lineWidth = 4; g.stroke();
+      const kiss = (x, b, s, sw) => {
+        const w = 108 * s, h = 120 * s;
+        const shape = () => { g.beginPath(); g.moveTo(x - w / 2, b - h * 0.06);
+          g.bezierCurveTo(x - w * 0.58, b - h * 0.42, x - w * 0.22, b - h * 0.62, x - w * 0.08, b - h * 0.86);
+          g.quadraticCurveTo(x + w * 0.02, b - h * 1.04, x + w * 0.2, b - h * 0.96);
+          g.quadraticCurveTo(x + w * 0.1, b - h * 0.9, x + w * 0.08, b - h * 0.78);
+          g.bezierCurveTo(x + w * 0.24, b - h * 0.58, x + w * 0.58, b - h * 0.42, x + w / 2, b - h * 0.06);
+          g.quadraticCurveTo(x, b + h * 0.08, x - w / 2, b - h * 0.06); g.closePath(); };
+        shape(); g.fillStyle = "#fff4e8"; g.fill();
+        g.save(); shape(); g.clip();
+        ell(g, x + w * 0.42, b - h * 0.2, w * 0.36, h * 0.6); g.fillStyle = "#f2dfd0"; g.fill();
+        g.beginPath(); g.moveTo(x - w * 0.6, b - h * 0.02); g.quadraticCurveTo(x, b + h * 0.1, x + w * 0.6, b - h * 0.02); g.lineTo(x + w * 0.6, b + 20); g.lineTo(x - w * 0.6, b + 20); g.closePath(); g.fillStyle = "#f3d3a8"; g.fill();
+        for (const [y0, y1, c, t] of [[0.16, 0.36, sw, 0.09], [0.44, 0.62, sw, 0.075], [0.7, 0.84, sw, 0.06]]) {
+          g.beginPath(); g.moveTo(x - w * 0.56, b - h * y0); g.quadraticCurveTo(x, b - h * (y0 - 0.06), x + w * 0.56, b - h * y1);
+          g.strokeStyle = "#ead3c4"; g.lineWidth = w * t + 5; g.stroke(); g.strokeStyle = c; g.lineWidth = w * t; g.stroke();
+        }
+        g.restore(); shape(); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      };
+      kiss(92, 184, 0.86, "#ffc9dc"); kiss(214, 188, 0.82, "#dccbff"); kiss(150, 206, 1.08, "#ffc9dc");
     });
   }
   // the cake mountain far off (900 x 1260, at 1x): three tiers with the spiral road wrapping round them, candles and the
   // giant cherry on top; drawn in the sky (CAKE_FAR.c / .r: the cherry; .flames: the candle tips for the live flames)
-  const CF = { w: 900, h: 1260, c: [450, 190], r: 90, flames: [[190, 330], [300, 318], [600, 318], [710, 330]] };
+  // (prop audit: the scratchy cream zig-zags are gone) flat sponge tiers with cream filling lines, a clean scalloped
+  // frosting top on each with even drips, a piped bead border round each foot, striped candles standing on the tiers
+  const CF = { w: 900, h: 1260, c: [450, 190], r: 90, flames: [[226, 494], [330, 298], [570, 298], [674, 494]] };
   function cakeFar() {
     return bake(CF.w, CF.h, (g) => {
       const tiers = [[70, 830, 760, 420, TIERS[0]], [170, 560, 560, 280, TIERS[1]], [260, 360, 380, 210, TIERS[2]]];
       for (const [x, y, w, h, T] of tiers) {
         rr(g, x, y, w, h, 30); g.fillStyle = T.s[0]; g.fill();
         g.save(); rr(g, x, y, w, h, 30); g.clip();
-        for (let yy = y + 70; yy < y + h; yy += 90) { g.fillStyle = T.c; g.fillRect(x, yy, w, 18); }
-        // the spiral road: cream bands sloping up round the tier
-        g.fillStyle = "rgba(255,250,243,.95)";
-        for (let k = -1; k < 3; k++) { g.beginPath(); g.moveTo(x - 40, y + h - k * h * 0.5 + 20); g.lineTo(x + w + 40, y + h - k * h * 0.5 - h * 0.42); g.lineTo(x + w + 40, y + h - k * h * 0.5 - h * 0.42 + 26); g.lineTo(x - 40, y + h - k * h * 0.5 + 46); g.closePath(); g.fill(); }
+        for (const f of [0.42, 0.7]) { g.fillStyle = T.c; g.fillRect(x, y + h * f, w, 24); g.fillStyle = T.s[1]; g.fillRect(x, y + h * f + 24, w, 12); }
         g.fillStyle = "rgba(90,40,30,.12)"; g.fillRect(x + w * 0.72, y, w, h);
         g.restore();
         rr(g, x, y, w, h, 30); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
-        g.beginPath(); g.moveTo(x - 6, y + 20); g.quadraticCurveTo(x + w / 2, y - 26, x + w + 6, y + 20);
-        for (let xx = x + w; xx > x; xx -= w / 8) g.quadraticCurveTo(xx - w / 16, y + 50 + ((xx / 30) % 2) * 26, xx - w / 8, y + 22);
+        // the piped bead border round its foot
+        const bc = T.c === CREAM ? CREAM : PINKL, n = Math.round(w / 38);
+        for (let k = 0; k <= n; k++) { circ(g, x + 14 + k * (w - 28) / n, y + h - 8, 19); fs(g, bc, 5); }
+        // the frosting: a soft dome over the top, even scalloped drips
+        g.beginPath(); g.moveTo(x - 8, y + 26); g.quadraticCurveTo(x + w / 2, y - 22, x + w + 8, y + 26);
+        const m = 8;
+        for (let k = 0; k < m; k++) { const xa = x + w + 8 - k * (w + 16) / m, xb = xa - (w + 16) / m, d = k % 2 ? 34 : 62; g.quadraticCurveTo(xa, y + 26 + d * 0.9, (xa + xb) / 2, y + 26 + d); g.quadraticCurveTo(xb, y + 26 + d * 0.9, xb, y + 26); }
         g.closePath(); fs(g, T.top, 7);
       }
-      for (const [x, y] of CF.flames) { rr(g, x - 12, y, 24, 46, 6); fs(g, [PINK, SKY, LEMON, PINK][(x / 100) | 0 % 4] || PINK, 4); }
+      CF.flames.forEach(([x, y], k) => { const base = k === 0 || k === 3 ? 572 : 372, c = [PINK, SKY, LEMON, LILAC][k];
+        rr(g, x - 14, y, 28, base - y, 6); g.fillStyle = CREAM; g.fill();
+        g.save(); rr(g, x - 14, y, 28, base - y, 6); g.clip(); g.strokeStyle = c; g.lineWidth = 12; for (let yy = y - 20; yy < base + 20; yy += 26) { g.beginPath(); g.moveTo(x - 20, yy); g.lineTo(x + 20, yy + 22); g.stroke(); } g.restore();
+        rr(g, x - 14, y, 28, base - y, 6); g.strokeStyle = O; g.lineWidth = 5; g.stroke(); });
       // the cream swirl and the cherry on top
       for (let k = 0; k < 5; k++) { circ(g, 360 + k * 45, 340 - (k % 2) * 10, 34); fs(g, CREAM, 5); }
       cherry(g, CF.c[0], CF.c[1] + 40, CF.r, 8);
@@ -707,29 +940,90 @@ window.DESSERT = (() => {
       g.restore();
     }, 1.25);
   }
-  // a piped frosting rosette growing out of the frosting ground, a cherry and sprinkles on top (300 x 300, at 1.5)
-  const SWIRLC = [[PINKL, PINK], [FROST, "#f3d8cc"], ["#dff3ff", SKY], ["#efe2ff", LILAC]];
+  // (prop audit: the old one read as a jelly mould or a hat with a brim) a piped star-nozzle swirl on a lace doily: three
+  // stacked turns tapering to a peak that tips over, the nozzle's ridges twisting round each turn in a darker tone,
+  // a lit upper-left, chunky sprinkles; a cherry on the pink and the blue ones only
+  const ROSE = [["#ffbcd5", "#ffe0ec", "#f08fb3"], ["#cdeedb", "#ecfaf1", "#8fcfad"], ["#c8e6fb", "#eaf6ff", "#86bfe6"], ["#ddcbff", "#f1e9ff", "#b094e6"]];
   function rosette(v) {
-    const [c, d] = SWIRLC[v];
+    const [c, l, d] = ROSE[v], cx = 150;
     return bake(300, 300, (g) => {
-      shadow(g, 150, 290, 130, 9);
-      for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI, x = 150 + Math.cos(a) * 110, y = 266 - Math.sin(a) * 18; g.beginPath(); g.moveTo(x - 30, y + 18); g.quadraticCurveTo(x - 26, y - 30, x, y - 36); g.quadraticCurveTo(x + 26, y - 30, x + 30, y + 18); g.closePath(); fs(g, c, 5); g.beginPath(); g.moveTo(x - 8, y + 8); g.lineTo(x - 4, y - 24); g.strokeStyle = d; g.lineWidth = 4; g.stroke(); }
-      swirl(g, 150, 250, 200, 170, c, d, 6, 3);
-      g.save(); g.beginPath(); g.moveTo(56, 246); g.quadraticCurveTo(48, 182, 150, 182); g.quadraticCurveTo(252, 182, 244, 246); g.closePath(); g.clip(); sprinkles(g, 60, 186, 180, 60, 10, 14, 31 + v); g.restore();
-      cherry(g, 156, 74, 22, 4);
+      shadow(g, 150, 292, 134, 7);
+      // the doily: a scalloped lace round lying flat, a ring of little holes
+      g.beginPath(); for (let k = 0; k <= 96; k++) { const a = k / 96 * Math.PI * 2, r = 1 + Math.max(0, Math.cos(a * 16)) * 0.07; g.lineTo(cx + Math.cos(a) * 124 * r, 270 + Math.sin(a) * 22 * r); } g.closePath(); fs(g, CREAM, 5);
+      for (let k = 0; k < 18; k++) { const a = k / 18 * Math.PI * 2; ell(g, cx + Math.cos(a) * 106, 270 + Math.sin(a) * 17, 5, 2.4); g.fillStyle = "#ead8c2"; g.fill(); }
+      // the three turns, bottom first
+      const T = [[210, 70, 264], [158, 60, 216], [108, 52, 174]];
+      T.forEach(([w, th, yb], k) => {
+        const lx = cx - w / 2 + (k === 1 ? 6 : 0), rx = lx + w, mx = (lx + rx) / 2;
+        const pill = () => { g.beginPath(); g.moveTo(lx + th * 0.35, yb); g.bezierCurveTo(lx - th * 0.25, yb, lx - th * 0.25, yb - th, lx + th * 0.45, yb - th); g.lineTo(rx - th * 0.45, yb - th); g.bezierCurveTo(rx + th * 0.25, yb - th, rx + th * 0.25, yb, rx - th * 0.35, yb); g.quadraticCurveTo(mx, yb + th * 0.16, lx + th * 0.35, yb); g.closePath(); };
+        pill(); g.fillStyle = c; g.fill();
+        g.save(); pill(); g.clip();
+        ell(g, mx + w * 0.22, yb + th * 0.12, w * 0.5, th * 0.42); g.fillStyle = d; g.fill();
+        ell(g, lx + w * 0.3, yb - th * 0.74, w * 0.3, th * 0.24); g.fillStyle = l; g.fill();
+        g.lineCap = "round"; g.strokeStyle = d; g.lineWidth = 6;
+        const n = Math.round(w / 34);
+        for (let j = 0; j <= n; j++) { const x = lx + w * (j + 0.2) / n; g.beginPath(); g.moveTo(x - th * 0.42, yb + 2); g.quadraticCurveTo(x - th * 0.12, yb - th * 0.5, x + th * 0.28, yb - th - 2); g.stroke(); }
+        g.restore(); pill(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      });
+      // the peak: a star-piped point straight up
+      const yb = 132, tip = () => { g.beginPath(); g.moveTo(cx - 38, yb); g.bezierCurveTo(cx - 40, yb - 30, cx - 12, yb - 52, cx, yb - 78); g.bezierCurveTo(cx + 12, yb - 52, cx + 40, yb - 30, cx + 38, yb); g.quadraticCurveTo(cx, yb + 8, cx - 38, yb); g.closePath(); };
+      tip(); g.fillStyle = c; g.fill();
+      g.save(); tip(); g.clip(); ell(g, cx + 30, yb - 4, 26, 40); g.fillStyle = d; g.fill(); ell(g, cx - 16, yb - 22, 10, 14, 0.3); g.fillStyle = l; g.fill();
+      g.strokeStyle = d; g.lineWidth = 6; for (const o of [-20, 2]) { g.beginPath(); g.moveTo(cx + o, yb + 4); g.quadraticCurveTo(cx + o * 0.4 + 2, yb - 36, cx + 2, yb - 72); g.stroke(); } g.restore();
+      tip(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      // chunky sprinkles, then the cherry
+      for (const [x, y, a, k] of [[104, 236, 0.5, 0], [196, 246, -0.6, 1], [150, 252, 1.4, 2], [122, 196, -0.3, 3], [182, 200, 0.9, 4], [132, 160, 0.2, 1], [172, 146, -0.8, 0]]) { g.save(); g.translate(x, y); g.rotate(a); rr(g, -11, -4.5, 22, 9, 4.5); fs(g, ["#ff6f91", "#ffd45e", "#6fc3ff", "#b78cff", "#ff9a3c"][(k + v) % 5], 3); g.restore(); }
+      if (v === 0 || v === 2) cherry(g, cx + 4, 64, 24, 4.5);
     }, 1.25);
   }
-  // sweet bits lying on the frosting by the road (300 x 130, at 1.5): sprinkles, cookie crumbs and a chocolate chip or two,
-  // a dropped macaron, a jelly bean, a cherry; three mixes, scattered thick so the verge is never bare
+  // sweet bits lying on the frosting by the road (300 x 130, at 1.25). (prop audit: scattered specks read as litter) Each
+  // is now a small deliberate vignette of a few big outlined pieces: 0 a fallen macaron, two chocolate chips and chunky
+  // sprinkles; 1 the house cake slice (props.js cake-slice, black forest) with a candy heart; 2 the house cupcake
+  // (props.js cupcake) beside a wrapped bonbon and a peppermint
   function dbits(v) {
     return bake(300, 130, (g) => {
-      seed = 301 + v * 11;
-      if (v === 1) { ell(g, 150, 104, 80, 16); fs(g, FROST, 3.5); for (let k = 0; k < 3; k++) { g.beginPath(); g.ellipse(150, 100 - k * 9, 64 - k * 18, 12 - k * 2, 0, Math.PI, 0); g.strokeStyle = "#f3d8cc"; g.lineWidth = 3; g.stroke(); } }
-      for (let k = 0; k < 12; k++) { const x = 16 + rnd() * 268, y = 86 + rnd() * 36; g.save(); g.translate(x, y); g.rotate(rnd() * 3); rr(g, -8, -2.6, 16, 5.2, 2.6); g.fillStyle = SPR_COLS[k % 6]; g.fill(); g.restore(); }
-      for (let k = 0; k < 6; k++) { const x = 20 + rnd() * 260, y = 96 + rnd() * 26; g.beginPath(); g.moveTo(x - 7, y + 4); g.lineTo(x - 2, y - 6); g.lineTo(x + 7, y - 2); g.lineTo(x + 5, y + 5); g.closePath(); fs(g, k % 2 ? BISC : BISCD, 2.5); }
-      if (v === 0) { for (const [x, y] of [[90, 104], [210, 112]]) { g.beginPath(); g.moveTo(x - 9, y + 6); g.quadraticCurveTo(x, y - 16, x + 9, y + 6); g.closePath(); fs(g, CHOCD, 3); } ell(g, 150, 96, 30, 12); fs(g, PINK, 4); rr(g, 122, 98, 56, 8, 4); fs(g, CREAM, 3); ell(g, 150, 108, 30, 10); fs(g, PINK, 4); }
-      if (v === 1) cherry(g, 236, 92, 16, 3);
-      if (v === 2) { for (const [x, y, c] of [[70, 106, LEMON], [120, 114, LILAC], [180, 100, SKY], [236, 112, ORANGE]]) { g.save(); g.translate(x, y); g.rotate(x * 0.03); ell(g, 0, 0, 15, 9); fs(g, c, 3); ell(g, -5, -3, 4, 2); g.fillStyle = "rgba(255,255,255,.7)"; g.fill(); g.restore(); } }
+      const chip = (x, y, s) => { g.beginPath(); g.moveTo(x - 12 * s, y); g.quadraticCurveTo(x - 7 * s, y - 10 * s, x, y - 22 * s); g.quadraticCurveTo(x + 7 * s, y - 10 * s, x + 12 * s, y); g.quadraticCurveTo(x, y + 4 * s, x - 12 * s, y); g.closePath(); fs(g, CHOCD, 4); ell(g, x - 3.5 * s, y - 8 * s, 2.6 * s, 4.4 * s, 0.35); g.fillStyle = CHOCL; g.fill(); };
+      const spr = (x, y, a, c) => { g.save(); g.translate(x, y); g.rotate(a); rr(g, -13, -5, 26, 10, 5); fs(g, c, 3.5); g.restore(); };
+      const heart = (x, y, s, c, d) => { const p = () => { g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x - 22 * s, y - 8 * s, x - 24 * s, y - 24 * s, x - 12 * s, y - 27 * s); g.bezierCurveTo(x - 5 * s, y - 29 * s, x - 1 * s, y - 25 * s, x, y - 21 * s); g.bezierCurveTo(x + 1 * s, y - 25 * s, x + 5 * s, y - 29 * s, x + 12 * s, y - 27 * s); g.bezierCurveTo(x + 24 * s, y - 24 * s, x + 22 * s, y - 8 * s, x, y); g.closePath(); };
+        p(); g.fillStyle = c; g.fill(); g.save(); p(); g.clip(); ell(g, x + 14 * s, y - 6 * s, 14 * s, 16 * s); g.fillStyle = d; g.fill(); g.restore(); p(); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+        rr(g, x - 9 * s, y - 18 * s, 18 * s, 5 * s, 2.5 * s); g.fillStyle = d; g.fill(); };
+      if (v === 0) {
+        shadow(g, 150, 124, 120, 6);
+        chip(58, 122, 1.1); chip(244, 120, 0.95);
+        // the macaron, fallen on its side a little: two shells, their frilly feet, the cream
+        const mx = 150;
+        rr(g, mx - 54, 92, 108, 30, 15); fs(g, PINK, 5);
+        rr(g, mx - 50, 84, 100, 12, 6); fs(g, PINKD, 4);
+        rr(g, mx - 48, 70, 96, 16, 8); fs(g, CREAM, 4);
+        rr(g, mx - 50, 60, 100, 12, 6); fs(g, PINKD, 4);
+        rr(g, mx - 54, 28, 108, 36, 18); fs(g, PINK, 5);
+        rr(g, mx - 40, 36, 44, 10, 5); g.fillStyle = PINKL; g.fill();
+        spr(30, 108, 0.6, LEMON); spr(272, 98, -0.5, SKY); spr(208, 124, 1.3, LILAC); spr(94, 124, -0.2, "#9be38d");
+      }
+      if (v === 1) {
+        shadow(g, 150, 124, 124, 6);
+        houseProp(g, HP.cakeSlice(), 118, 125, 122);
+        heart(232, 122, 1.25, PINK, PINKD);
+        spr(36, 116, 0.5, LEMON); spr(272, 92, -0.8, SKY); spr(196, 126, 1.2, "#9be38d");
+      }
+      if (v === 2) {
+        shadow(g, 150, 124, 124, 6);
+        // a peppermint lying flat: red and cream sectors
+        const px = 42, py = 112;
+        ell(g, px, py + 4, 28, 13); fs(g, "#d8c4b4", 4);
+        ell(g, px, py, 28, 13); g.fillStyle = CREAM; g.fill();
+        g.save(); ell(g, px, py, 28, 13); g.clip(); for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; g.beginPath(); g.moveTo(px, py); g.ellipse(px, py, 30, 15, 0, a, a + Math.PI / 6); g.closePath(); g.fillStyle = RED; g.fill(); } g.restore();
+        ell(g, px, py, 28, 13); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+        houseProp(g, HP.cupcake(), 120, 125, 116);
+        // a wrapped bonbon: a round sweet, its wrapper twisted into a frill at each end
+        const bx = 228, by = 104;
+        for (const s of [-1, 1]) { g.beginPath(); g.moveTo(bx + s * 22, by - 6); g.lineTo(bx + s * 52, by - 20); g.quadraticCurveTo(bx + s * 46, by, bx + s * 52, by + 20); g.lineTo(bx + s * 22, by + 6); g.closePath(); fs(g, LILAC, 4);
+          g.beginPath(); g.moveTo(bx + s * 30, by - 4); g.lineTo(bx + s * 46, by - 12); g.moveTo(bx + s * 30, by + 4); g.lineTo(bx + s * 46, by + 12); g.strokeStyle = LILACD; g.lineWidth = 4; g.stroke(); }
+        ell(g, bx, by, 28, 22); g.fillStyle = LEMON; g.fill();
+        g.save(); ell(g, bx, by, 28, 22); g.clip(); ell(g, bx + 12, by + 8, 24, 20); g.fillStyle = "#f0c040"; g.fill(); for (const dx of [-14, 0, 14]) { circ(g, bx + dx, by - 4 + Math.abs(dx) * 0.3, 4); g.fillStyle = PINK; g.fill(); } g.restore();
+        ell(g, bx, by, 28, 22); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+        spr(280, 124, 0.4, PINK); spr(178, 126, -0.9, SKY);
+      }
     }, 1.25);
   }
 
@@ -752,8 +1046,11 @@ window.DESSERT = (() => {
     const TAU = Math.PI * 2;
     // far: pale frosting peaks with pink-tinged snowcaps
     const farTop = (x) => h * 0.46 - Math.abs(Math.sin(x / w * TAU * 3.5 + 0.4)) * h * 0.26 - (Math.sin(x / w * TAU * 9) * 0.5 + 0.5) * h * 0.04;
+    // (prop audit: flat and washed out) a deeper pink shade low down, cream frosting caps with drips
     const far = layer(farTop, "#f5dce8", "rgba(170,110,130,.4)", (c) => {
-      c.beginPath(); for (let x = 0; x <= w; x += 4) c.lineTo(x, farTop(x)); for (let x = w; x >= 0; x -= 4) c.lineTo(x, farTop(x) + h * 0.05 + Math.sin(x * 0.07) * h * 0.012); c.closePath(); c.fillStyle = "#fffaf6"; c.fill();
+      c.beginPath(); c.moveTo(0, h + 2); for (let x = 0; x <= w; x += 4) c.lineTo(x, farTop(x) + h * 0.15 + Math.sin(x * 0.031) * h * 0.03); c.lineTo(w, h + 2); c.closePath(); c.fillStyle = "#edc8da"; c.fill();
+      c.beginPath(); for (let x = 0; x <= w; x += 4) c.lineTo(x, farTop(x)); for (let x = w; x >= 0; x -= 4) c.lineTo(x, farTop(x) + h * 0.045 + Math.sin(x * 0.07) * h * 0.01 + Math.max(0, Math.sin(x * 0.105 + 1)) ** 12 * h * 0.05); c.closePath(); c.fillStyle = CREAM; c.fill();
+      c.beginPath(); for (let x = 0; x <= w; x += 4) c.lineTo(x, farTop(x) + h * 0.045 + Math.sin(x * 0.07) * h * 0.01 + Math.max(0, Math.sin(x * 0.105 + 1)) ** 12 * h * 0.05); c.strokeStyle = "rgba(200,140,165,.55)"; c.lineWidth = 1.5; c.stroke();
     });
     seed = 3;
     // mid: round gumdrop hills in bright sugar colours, with sugar sparkles
@@ -1151,7 +1448,7 @@ window.DESSERT = (() => {
     for (let j = 0; j < (n || 3); j++) { const q = mod(t * 0.45 + j / (n || 3) + ph, 1); puffAt(g, x + Math.sin(q * 5 + j + ph) * s * 0.4, y - q * s * 3.2, s * (0.35 + q * 0.7), 0.85 * (1 - q)); }
   }
   // (fence sweep) roadside fences run ALONG the road's edge, post to post (js/scenery.js KIT.fence), not as pictures facing you
-  const FENCES = { mfence: { kinds: ["mfence"], W: 900, h: 300, pw: 130, post: CREAM, cap: "round", capC: "#fff8fb", every: 3, rails: [[245, 22, PINKL, 40], [124, 22, PINKL, 40]] },
+  const FENCES = { mfence: { kinds: ["mfence"], W: 900, h: 300, pw: 130, post: CREAM, cap: "round", capC: TOAST, every: 3, rails: [[245, 26, PINK, 40], [124, 26, PINK, 40]] },
     frail: { kinds: ["frail"], W: 900, h: 360, pw: 70, post: PINK, cap: "ball", capC: [LEMON, SKY], every: 3, rails: [[325, 36, CREAM, 40], [190, 36, CREAM, 40]] } };
   // (r3-d2, Jaime: "the cakes... it's all a bunch of like flat images kind of lined up together") the spiral's inside
   // wall of cake as ONE continuous wall round the climb (SCENE.kit.wall): sponge with cream layers and jam, a piped
@@ -1421,14 +1718,17 @@ window.DESSERT = (() => {
     const d = r * 2, im = A.pick(SP["gball" + o.c], d * DPR);
     g.save(); g.translate(ox, oy - hy - r); g.rotate(o.rot); g.drawImage(im, -r, -r, d, d); g.restore();
     // the shine stays on top as it rolls
-    g.fillStyle = "rgba(255,255,255,.75)"; g.beginPath(); g.ellipse(ox - r * 0.38, oy - hy - r * 1.4, r * 0.2, r * 0.12, -0.6, 0, Math.PI * 2); g.fill();
+    { const cy = oy - hy - r; g.fillStyle = "rgba(255,250,243,.85)"; g.beginPath(); g.arc(ox, cy, r * 0.7, Math.PI * 1.06, Math.PI * 1.44); g.arc(ox + r * 0.08, cy + r * 0.08, r * 0.6, Math.PI * 1.42, Math.PI * 1.08, true); g.closePath(); g.fill(); }
     if (clipIt) g.restore();
   }
-  function gumball(c) {   // a gumball: a round bright ball with a few sugar flecks (the shine is drawn live, on top)
+  // (prop audit) a gumball: a round bright ball, a flat darker crescent of shade, a few sugar flecks; the one crisp
+  // highlight crescent is drawn live on top, upper-left, so it stays put as it rolls
+  const GBALLD = ["#cf3e3a", "#5aaedc", "#f0c040", LILACD, "#e8862a"];
+  function gumball(c) {
     return bake(200, 200, (g) => {
       circ(g, 100, 100, 90); g.fillStyle = GBALL[c]; g.fill();
-      g.save(); circ(g, 100, 100, 90); g.clip(); ell(g, 140, 140, 100, 90); g.fillStyle = "rgba(90,30,40,.16)"; g.fill(); g.restore();
-      for (const [x, y] of [[70, 120], [120, 60], [130, 130], [60, 70], [100, 160]]) { circ(g, x, y, 9); g.fillStyle = "rgba(255,255,255,.55)"; g.fill(); }
+      g.save(); circ(g, 100, 100, 90); g.clip(); ell(g, 136, 136, 104, 96); g.fillStyle = GBALLD[c]; g.fill(); circ(g, 92, 92, 70); g.fillStyle = GBALL[c]; g.fill(); g.restore();
+      for (const [x, y, r] of [[62, 104, 7], [112, 58, 6], [138, 118, 8], [92, 146, 5.5], [100, 96, 4.5]]) { circ(g, x, y, r); g.fillStyle = "rgba(255,250,243,.7)"; g.fill(); }
       circ(g, 100, 100, 90); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
     });
   }
