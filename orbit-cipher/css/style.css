@@ -103,7 +103,7 @@ button { cursor: pointer; }
 /* ---------- the lever console: a wooden shelf with the brass levers ---------- */
 .console { display: flex; justify-content: center; gap: 6px; width: 100%; max-width: 560px; padding: 8px 10px 6px;
   background: #6b4630; border: 3px solid var(--ink); border-radius: 18px; box-shadow: inset 0 0 0 3px #82583a, 0 4px 0 #3d2414; }
-.lever { flex: 1 1 0; max-width: 112px; min-width: 0; padding: 0; border: 0; background: transparent; position: relative; touch-action: manipulation; }
+.lever { -webkit-touch-callout: none; user-select: none; flex: 1 1 0; max-width: 112px; min-width: 0; padding: 0; border: 0; background: transparent; position: relative; touch-action: manipulation; }
 .lever .lv-count { position: absolute; right: 2%; top: 8%; min-width: 1.9em; padding: 0 0.3em; border-radius: 99px; background: #fff4e0; border: 2px solid #7a4e32; color: #5a3a22; font: 700 0.72rem/1.35 Fredoka, sans-serif; pointer-events: none; }
 .lever svg { display: block; width: 100%; height: auto; overflow: visible; }
 .lever .lv-arm { transform-origin: 48px 40px; transform: rotate(-16deg); transition: transform 0.16s ease-out; }

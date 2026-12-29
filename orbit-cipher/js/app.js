@@ -172,8 +172,21 @@
     box.classList.toggle("done", !!game.solved);
     fitBoard();
   }
+  // a tap pulls once; press and hold keeps pulling (every pull still counts), so a lever that needs eight pulls
+  // isn't eight taps
+  let hold = null;
+  const endHold = () => { if (hold) { clearTimeout(hold.t); clearInterval(hold.iv); } };
+  $("console").addEventListener("pointerdown", (ev) => {
+    const b = ev.target.closest(".lever"); if (!b || b.disabled) return;
+    endHold();
+    const i = +b.dataset.i, h = hold = { i, n: 0, t: 0, iv: 0 };
+    h.t = setTimeout(() => { h.iv = setInterval(() => { if (!game || game.solved || show) return endHold(); h.n++; pull(i); }, 320); }, 420);
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach((t) => $("console").addEventListener(t, endHold));
   $("console").addEventListener("click", (ev) => {
     const b = ev.target.closest(".lever"); if (!b) return;
+    if (hold && hold.i === +b.dataset.i && hold.n) { hold = null; return; }   // the hold already pulled
+    hold = null;
     pull(+b.dataset.i);
   });
   function leverEl(i) { return $("console").querySelector(`.lever[data-i="${i}"]`); }
