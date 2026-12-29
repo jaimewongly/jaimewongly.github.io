@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Music Box: cover board</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>html, body { margin: 0; background: transparent; } #board { display: block; width: 600px; height: auto; }</style></head>
+<body>
+<!-- The arcade cover's board picture (arcade/tools/covers/render_covers.py LIVE_BOARDS): an 8-beat Medium tune about
+     two thirds pinned (all of them right, so the tags they finish are gold), with the lid open and the placed beats
+     written on its song sheet. ?seed= picks another tune; ?aspect= the box's shape. -->
+<svg id="board"></svg>
+<script src="../js/tune.js"></script>
+<script src="../js/art.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search);
+  // the first tune from ?seed= on that wanders over at least five notes (a lively-looking drum)
+  let p;
+  for (let seed = +(q.get("seed") || 12); ; seed++) { p = Tune.generate(q.get("size") || "small", q.get("diff") || "medium", seed); const open = [2, 5, p.B - 1], seen = p.sol.filter((r, c) => !open.includes(c)).map((r) => r[0]); if (new Set(seen).size >= 5 && Math.max(...seen) >= 4 && !p.givens.length) break; }
+  // every beat but three pinned: the third, the sixth and the last stay open
+  const open = [2, 5, p.B - 1];
+  const pins = p.sol.map((rows, c) => (open.includes(c) && !p.givens.some((g) => g[0] === c) ? [] : rows.slice()));
+  const j = Tune.judge(p, pins);
+  const b = ART.board(p, pins, { counts: j.counts, arrows: j.arrows }, "mbc", +(q.get("aspect") || 1.32));
+  let sheet = "";
+  pins.forEach((rows, c) => { if (rows.length) sheet += ART.sheetNote(b.g, p, c, rows); });
+  const svg = document.getElementById("board");
+  svg.setAttribute("viewBox", `-3 -3 ${b.g.W + 6} ${b.g.H + 6}`);
+  svg.style.height = (600 * (b.g.H + 6) / (b.g.W + 6)) + "px";
+  svg.innerHTML = b.svg + sheet;   // the sheet's notes sit on the lid, which nothing else covers
+  document.fonts.ready.then(() => { document.title = "ready"; });
+})();
+</script>
+</body>
+</html>

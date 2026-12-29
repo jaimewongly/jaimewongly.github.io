@@ -483,7 +483,25 @@
     return k;
   }
 
-  const api = { DBG, ALL, POP, COMBOS, digitsOf, rng, analyse, parse, pack, setSums, solve, search, generate, hint, runUse, CFG };
+  // ---------- auto notes (2026-12-29) ----------
+  // The digits a run's empty squares could still take from its sum alone: every digit in a set of the run's length and
+  // sum that holds all the numbers already in the run, minus those numbers. None if a number is in it twice.
+  function runOpen(P, vals, k) {
+    const run = P.runs[k];
+    let pm = 0;
+    for (const c of run.cells) if (vals[c]) { if (pm >> vals[c] & 1) return 0; pm |= 1 << vals[c]; }
+    let u = 0;
+    for (const cb of COMBOS[run.cells.length][run.sum]) if ((cb & pm) === pm) u |= cb;
+    return u & ~pm;
+  }
+  // each empty square's auto notes, as masks: what both its across run and its down run still allow
+  function autoNotes(P, vals) {
+    const out = new Uint16Array(P.n * P.n), open = P.runs.map((_, k) => runOpen(P, vals, k));
+    for (const i of P.white) if (!vals[i]) out[i] = open[P.ra[i]] & open[P.rd[i]];
+    return out;
+  }
+
+  const api = { DBG, ALL, POP, COMBOS, digitsOf, rng, analyse, parse, pack, setSums, solve, search, generate, hint, runUse, CFG, autoNotes };
   root.Kakuro = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof self !== "undefined" ? self : this);
