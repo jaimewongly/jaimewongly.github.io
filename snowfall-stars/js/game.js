@@ -377,7 +377,7 @@
       if (board.stars[press.i]) { press.cancelled = true; return; }   // long-press on a star does nothing
       press.mode = board.dots[press.i] ? 0 : 2;
       dotPaint(press.i);
-      if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) { /* fine */ }
+      SND.buzz('select');   // the app's buzz only (the website never buzzes)
     }, LONG_MS);
   });
   function dotPaint(i) {
@@ -476,7 +476,7 @@
     // snowballs land, a light tap as the hat lands, and success once the card is up
     SND.buzz('medium', 0.04);
     let settled = false;
-    const card = () => { winRunning = false; winSkip = null; refresh(); showWin(ms, isBest, prevBest); if (!settled) { settled = true; SND.buzz('success', 0.3); } };
+    const card = () => { winRunning = false; winSkip = null; if (chip) chip.hidden = true; refresh(); showWin(ms, isBest, prevBest); if (!settled) { settled = true; SND.buzz('success', 0.3); } };
     board.joy = true;
     let glowOn = false, pomOn = false;
     const glow = (instant) => {
@@ -539,6 +539,7 @@
     });
     later(Snowman.T_HATTED * 1000, () => { snow(true); SND.buzz('light'); SND.plop(); });   // the hat lands
     later(Snowman.T_CARD * 1000, card);
+    skipChip();
     winSkip = () => {
       winTimers.forEach(clearTimeout); winTimers = [];
       $('snow').querySelectorAll('.big').forEach((d) => d.remove());
@@ -549,8 +550,22 @@
       card();
     };
   }
-  // tap or press anywhere during the celebration to skip ahead to the card
-  const skip = (e) => { if (winSkip && $('win').hidden) { e.preventDefault(); e.stopPropagation(); winSkip(); } };
+  // tap or press anywhere during the celebration to skip ahead to the card, after the 1.2 s grace (so the star that
+  // finished the window never skips it); the "Tap to skip" chip shows then
+  const GRACE = 1200;
+  let winT0 = 0, chip = null;
+  function skipChip() {
+    winT0 = performance.now();
+    if (!chip) { chip = document.createElement('div'); chip.className = 'skip-chip'; chip.textContent = 'Tap to skip'; document.body.appendChild(chip); }
+    chip.hidden = true; later(GRACE, () => { if (winSkip) chip.hidden = false; });
+  }
+  const skip = (e) => {
+    if (!winSkip || !$('win').hidden) return;
+    if (e.type === 'keydown' && !['Enter', ' ', 'Escape'].includes(e.key)) return;
+    if (e.type === 'keydown') e.preventDefault();
+    if (performance.now() - winT0 < GRACE) return;
+    e.preventDefault(); e.stopPropagation(); winSkip();
+  };
   document.addEventListener('pointerdown', skip, true);
   document.addEventListener('keydown', skip, true);
 
@@ -652,6 +667,7 @@
   }
   function closeWin(quiet) {
     winTimers.forEach(clearTimeout); winTimers = []; winSkip = null; winRunning = false;
+    if (chip) chip.hidden = true;
     const wasOpen = !$('win').hidden;
     $('win').hidden = true;
     // on a small screen Pudding stands over the corner of the window: he hops up into the header instead
@@ -684,8 +700,19 @@
   $('setHow').addEventListener('click', () => { closeSettings(); openHow(); });
 
   /* ---------- go ---------- */
-  // for testing on a local server only
-  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__stars = { win, get game() { return game; }, get p() { return p; } };
+  // for testing (the smoke robot's win hook, tools/smoke/hooks.json: solveIt puts the window's answer on the board)
+  window.__stars = {
+    win, get game() { return game; }, get p() { return p; },
+    solveIt() {
+      if (!game || game.solved || locked) return 0;
+      const r = StarEngine.solve(p);
+      if (!r.solved) return 0;
+      const changes = [];
+      for (let i = 0; i < p.N; i++) { const v = r.st[i] === StarEngine.STAR ? 1 : 0, b = stateOf(i); if (b !== v) changes.push([i, b, v]); }
+      commit(changes);
+      return 1;
+    },
+  };
   start();
   if (!S.settings.seenHow) openHow();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (board) board.setPx(layout()); });
