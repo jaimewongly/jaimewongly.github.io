@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Raindrop Run: cover board</title>
+<style>html, body { margin: 0; background: transparent; } #board { display: block; width: 520px; height: auto; overflow: visible; }</style></head>
+<body>
+<!-- The arcade cover's board picture (arcade/tools/covers/render_covers.py LIVE_BOARDS): a small Medium garden with one
+     piece still to place and the rain running, two flowers watered and one waiting. ?seed= picks another garden. -->
+<svg id="board"></svg>
+<script src="../js/rain.js"></script>
+<script src="../js/art.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), U = ART.U;
+  // the first garden from ?seed= on with three flowers, a splitter in the answer and the last piece a gutter or leaf
+  let p, pl, res;
+  for (let seed = +(q.get("seed") || 3); ; seed++) {
+    p = Rain.generate(q.get("size") || "small", q.get("diff") || "medium", seed);
+    if ((p.cells.split("F").length - 1) !== 3 || !p.sol.some(([, t]) => t === "S")) continue;
+    const last = p.sol[p.sol.length - 1];
+    if (last[1] === "S") continue;
+    pl = new Array(p.w * p.h).fill(""); p.sol.slice(0, -1).forEach(([i, t]) => { pl[i] = t; });
+    res = Rain.sim(p, pl);
+    if (Object.values(res.drink).filter((x) => x === 1).length === 2 && !res.splash.length) break;
+  }
+  const geo = ART.geometry(p);
+  let s = ART.sky(p) + p.clouds.map((c) => ART.cloud(c * U + 50, geo.cloudY, "rain")).join("") + ART.ground(p);
+  for (let i = 0; i < p.w * p.h; i++) {
+    const [x, y] = geo.at(i), c = p.cells[i], t = pl[i], wet = res.wet[i] ? "wet" : "dry";
+    const art = c === "." ? (t ? ART.piece(t, wet) : ART.slot(i * 7)) : c === "#" ? ART.rock(i % 3) : c === "F" ? ART.flowerBed(p.cells.slice(0, i).split("F").length - 1, res.drink[i] === 1 ? 1 : 0)
+      : c === "X" ? ART.lantern() : c === "C" ? ART.caterpillar() : ART.piece(c, wet, true);
+    s += `<g transform="translate(${x} ${y})">${art}</g>`;
+  }
+  // the water, all of it run in
+  const wO = [], wI = [], add = (d, x, y, n) => { wO.push(`<path d="${d}" transform="translate(${x} ${y})" fill="none" stroke="${ART.WATER_D}" stroke-width="${n > 1 ? 15 : 10.5}" stroke-linecap="round" stroke-linejoin="round"/>`); wI.push(`<path d="${d}" transform="translate(${x} ${y})" fill="none" stroke="${ART.WATER}" stroke-width="${n > 1 ? 10.5 : 6.5}" stroke-linecap="round" stroke-linejoin="round"/>`); };
+  p.clouds.forEach((c) => add(`M0 ${geo.cloudY + 12}V0`, c * U + 50, 0, 1));
+  let pud = "";
+  res.segs.forEach((g) => {
+    const type = Rain.typeAt(p, pl, g.i), [x, y] = geo.at(g.i);
+    add(ART.streamPath(g, type), x, y, g.n);
+    if (g.to === "WE") ART.splitBranches().forEach((b) => add(b, x, y, g.n));
+    if (g.to === "stop") { const [px, py] = ART.stopSpot(g, type); pud += ART.puddle(x + px, y + py, 0.8); }
+  });
+  res.bottoms.forEach((b) => add("M0 0V24", b.c * U + 50, geo.H, b.n));
+  res.sides.forEach((g) => { const k = g.side === "L" ? -1 : 1; add(`M0 0H${k * 12}Q${k * 18} 0 ${k * 18} 14V30`, g.side === "L" ? 0 : geo.W, g.r * U + 50 + ART.SY, g.n); });
+  s += wO.join("") + wI.join("") + pud;
+  // a few raindrops still falling from the clouds
+  p.clouds.forEach((c) => [-14, 0, 14].forEach((dx, k) => { s += ART.drop(c * U + 50 + dx + 4, geo.cloudY + 30 + (k % 2) * 8, 0.5); }));
+  const b = document.getElementById("board");
+  b.setAttribute("viewBox", geo.vb);
+  b.innerHTML = s;
+  document.title = "ready";
+})();
+</script>
+</body>
+</html>
