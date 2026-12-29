@@ -52,7 +52,7 @@ window.KIT_ART = (() => {
       const im = new Image(), done = () => { busy--; landed(w); pump(); };
       im.onload = () => { (SP[w] = SP[w] || {})[k] = { im, ax, ay, w: im.naturalWidth || im.width, h: im.naturalHeight || im.height }; done(); };
       im.onerror = done;
-      im.src = 'img/' + src + '?v=tg75';
+      im.src = 'img/' + src + '?v=tg76';
     }
   }
   function loadSet(w, first) {
@@ -397,7 +397,7 @@ window.KIT_ART = (() => {
       exitArrow(ctx, tn, px);
     }
     for (const br of h.bridges || []) {   // a leaf laid across a gap
-      if (br.period) continue;   // drawbridges move: drawn live
+      if (br.period || br.run != null) continue;   // drawbridges move: drawn live (and the attic's plank bridges, by the world)
       if (br.sticks || br.cobble || br.log) { plainBridge(ctx, br, px); continue; }   // chopsticks, a stone path, a frozen log (golf rework)
       if (!sp(ctx, T, T.bridge || 'leaf-bridge', br.x + br.w / 2, br.y + br.h / 2, Math.max(br.w, br.h) / 112, br.h > br.w ? Math.PI / 2 : 0, Math.min(br.w, br.h) / 52)) {
         ctx.beginPath(); ctx.roundRect(br.x, br.y, br.w, br.h, 12); ctx.fillStyle = '#7cc46a'; ctx.fill(); ctx.lineWidth = px(2); ctx.strokeStyle = OUT; ctx.stroke();

@@ -173,7 +173,7 @@
     return { x: b.x, y: b.y, t };
   }
   // a player reads the tip: stepping on a footprint that opens the way counts as getting closer
-  const pressed = (h) => (h.buttons || []).filter((q) => q.down).length;
+  const pressed = (h) => (h.buttons || []).filter((q) => q.down).length + (h.topples || []).filter((r) => r.t0 != null).length;   // (knocking a run of toppling blocks counts too)
   function parBot(job) {
     const T0 = Date.now(), o = job.opts || {}, h = getHole(job.wid, job.hi, job.patch), dist = field(h), P = timing(h);
     const trials = o.trials || 10, r = rng(777 + job.hi * 31), gauss = () => { const u = r() || 1e-9, v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * v); };
@@ -228,6 +228,12 @@
         if (ev.some((e) => e[0] === 'tunnel')) continue;
         for (const e of h.edges) if (!e.open && cross(x0, y0, b.x, b.y, e[0], e[1], e[2], e[3])) { if (bad.length < 6) bad.push({ deg, p, kind: 'crossed a wall', at: [Math.round(b.x), Math.round(b.y)], ev: ev.map((q) => q[0]) }); outs++; break; }
         for (const g of h.gates || []) if (!g.open && cross(x0, y0, b.x, b.y, g.ax, g.ay, g.bx, g.by)) { outs++; if (bad.length < 6) bad.push({ deg, p, kind: 'crossed a gate', at: [Math.round(b.x), Math.round(b.y)] }); break; }
+        for (const r of h.topples || []) {   // a toppling-block run's standing part (the first block may be knocked through)
+          const s0 = r.t0 == null ? r.blk : r.blk + (t - r.t0) * r.v; let hit = false;
+          for (let i = 0; i < r.pts.length - 1 && !hit; i++) { if (r.cum[i + 1] <= s0) continue; const f = Math.max(0, (s0 - r.cum[i]) / (r.cum[i + 1] - r.cum[i])), [ax, ay] = r.pts[i], [bx, by] = r.pts[i + 1];
+            if (cross(x0, y0, b.x, b.y, ax + (bx - ax) * f, ay + (by - ay) * f, bx, by)) hit = true; }
+          if (hit) { outs++; if (bad.length < 6) bad.push({ deg, p, kind: 'crossed standing blocks', at: [Math.round(b.x), Math.round(b.y)] }); break; }
+        }
         if (b.vx === 0 && b.vy === 0 && !b.air && !b.ride) break;
       }
     }

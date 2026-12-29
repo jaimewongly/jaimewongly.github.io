@@ -76,6 +76,9 @@ window.TG_PHYS = (() => {
   const puffAng = (f, t) => (f.ang || 0) + (f.spin || 0) * t;
   // a timed bumper is up for the first `up` share of its period
   const bumperUp = (c, t) => ((((t / c.period + (c.phase || 0)) % 1) + 1) % 1) < (c.up || 0.5);
+  // a plank bridge (the attic): it lies across its gap once the run of blocks it waits for (run) has all fallen and
+  // knocked it down (fall: how long the plank takes to go over)
+  const plankDown = (h, s, t) => { const r = h.topples && h.topples[s.run]; return !!(r && r.done && t >= r.t0 + (r.L - r.blk) / r.v + (s.fall || 0.3)); };
   const bridgeDown = (s, t) => ((((t / s.period + (s.phase || 0)) % 1) + 1) % 1) < (s.down || 0.5);
   function glide(m, t) {   // 0..1 along A to B with eased travel and a wait at each end
     const p = (((t / m.period + (m.phase || 0)) % 1) + 1) % 1, hold = m.hold || 0, run = 0.5 - hold;
@@ -173,6 +176,30 @@ window.TG_PHYS = (() => {
       }
     }
 
+    // toppling blocks (Rainy Day Attic, world 22, and only holes that list topples): a run of toy blocks stood on end
+    // along a path (pts). Standing, they are a wall. Touch the first block and it falls away (the ball rolls on, a
+    // little slower); the rest topple after it, one by one, at v units a second, and the fallen part lies flat to roll
+    // over. A run started by another (trig: false) can't be knocked by the ball.
+    for (const r of h.topples) {
+      const s0 = r.t0 == null ? 0 : r.blk + (t - r.t0) * r.v;
+      if (s0 >= r.L) continue;
+      const m = PH.R + r.w;
+      for (let i = 0; i < r.pts.length - 1; i++) {
+        if (r.cum[i + 1] <= s0) continue;
+        const [ax, ay] = r.pts[i], [bx, by] = r.pts[i + 1], L0 = r.cum[i + 1] - r.cum[i], f = Math.max(0, (s0 - r.cum[i]) / L0);
+        const sx = ax + (bx - ax) * f, sy = ay + (by - ay) * f, [qx, qy] = segClosest(b.x, b.y, sx, sy, bx, by), dx = b.x - qx, dy = b.y - qy, d = Math.hypot(dx, dy);
+        if (!(d < m && d > 1e-6)) continue;
+        const nx = dx / d, ny = dy / d, vn = b.vx * nx + b.vy * ny;
+        if (r.t0 == null && r.trig !== false && r.cum[i] + Math.hypot(qx - ax, qy - ay) < r.blk) {   // the first block: knocked over
+          r.t0 = t - m / r.v; r.hitT = t; r.n = 1; const k = r.keep != null ? r.keep : 0.85; b.vx *= k; b.vy *= k;   // (it falls into the next, so the ball has room to roll on)
+          ev.push(['topple', Math.max(60, -vn), r]);
+          break;
+        }
+        b.x = qx + nx * m; b.y = qy + ny * m;
+        if (vn < 0) { const e = r.e != null ? r.e : 0.45; b.vx -= (1 + e) * vn * nx; b.vy -= (1 + e) * vn * ny; if (-vn > 40) ev.push([r.kind || 'blocks', -vn, r]); r.bumpT = t; }
+      }
+    }
+
     for (const c of h.bumpers) if (c.pulse) c.r = c.r0 * (0.95 + 0.2 * Math.sin((t / c.pulse + (c.phase || 0)) * TAU));   // rising dough
     for (const c of h.bumpers) {
       if (c.period && !bumperUp(c, t)) continue;   // a jack-in-the-box that's down, a lantern... rolls over
@@ -186,12 +213,13 @@ window.TG_PHYS = (() => {
           c.gone = true; c.goneT = t; c.goneA = Math.atan2(-ny, -nx);
           const k = c.keep != null ? c.keep : 0.62; b.vx *= k; b.vy *= k;
           ev.push(['break', vin, c]);
+          for (const j of c.knocks || []) { const r = h.topples[j]; if (r && r.t0 == null) { r.t0 = t; r.n = 1; } }   // (a tower of toy blocks falls onto a run's first block)
           continue;
         }
         b.x = c.x + nx * m; b.y = c.y + ny * m;
         const vn = b.vx * nx + b.vy * ny;
         if (vn < 0) {
-          const fl = feelOf(c), e = fl === 'firm' ? PH.WALL_E : fl === 'soft' ? PH.CONE_E : PH.BUMP_E;
+          const fl = feelOf(c), e = c.e != null ? c.e : fl === 'firm' ? PH.WALL_E : fl === 'soft' ? PH.CONE_E : PH.BUMP_E;   // (c.e: a bumper's own bounce, e.g. the attic's spinning tops)
           b.vx -= (1 + e) * vn * nx; b.vy -= (1 + e) * vn * ny;
           if (fl === 'bouncy' && vn < -20) { b.vx += nx * PH.BUMP_KICK; b.vy += ny * PH.BUMP_KICK; }
           if (c.spin) { const s = c.spin * c.r * 0.55; b.vx += -ny * s; b.vy += nx * s; }   // a turning cog flings you along
@@ -254,11 +282,23 @@ window.TG_PHYS = (() => {
     for (const s of h.slow) if (s.r ? Math.hypot(b.x - s.x, b.y - s.y) < s.r : inRect(s, b.x, b.y)) { fric = s.fric || PH.SLOW_FRIC; drag = s.drag || PH.SLOW_DRAG; }
     // bridges (a leaf over a gap): safe to cross, and a little slow
     let bridged = false;
-    for (const s of h.bridges) if (inRect(s, b.x, b.y) && (!s.period || bridgeDown(s, t))) { bridged = true; if (!s.period) fric = Math.max(fric, PH.FRIC * 1.6); }
+    for (const s of h.bridges) if (inRect(s, b.x, b.y) && (!s.period || bridgeDown(s, t)) && (s.run == null || plankDown(h, s, t))) { bridged = true; if (!s.period) fric = Math.max(fric, PH.FRIC * 1.6); }
     // wells pull toward their middle (planets, saucers, craters); a negative pull is a little hill
     for (const w of h.wells) {
       const dx = w.x - b.x, dy = w.y - b.y, d = Math.hypot(dx, dy);
       if (d < w.r && d > 0.5) { const f = (w.g * (1 - d / w.r) + (w.g0 || 0)) * dt / d; b.vx += dx * f; b.vy += dy * f; }
+    }
+    // toppling blocks: each one that falls clacks; a run that has all fallen starts the runs it leads into (then) and
+    // opens the gates it knocks (opens), at the moment its last block lands
+    for (const r of h.topples) {
+      if (r.t0 == null || r.done) continue;
+      const s = r.blk + (t - r.t0) * r.v, n = Math.min(r.nb, Math.floor(s / r.blk));
+      if (n > r.n) { r.n = n; ev.push(['clack', 90, r]); }
+      if (s >= r.L) {
+        r.done = true; const T = r.t0 + (r.L - r.blk) / r.v;
+        for (const j of r.then || []) { const q = h.topples[j]; if (q && q.t0 == null) { q.t0 = T; q.n = 1; } }
+        for (const j of r.opens || []) if (h.gates[j] && !h.gates[j].open) { h.gates[j].open = true; h.gates[j].openT = T; }
+      }
     }
     // floor buttons: roll over one and the gates it names open (and stay open for the hole)
     for (const q of h.buttons) {
@@ -394,6 +434,12 @@ window.TG_PHYS = (() => {
     h.blocks = h.blocks || []; h.bumpers = h.bumpers || []; h.bumpers.forEach((c) => { if (c.pulse) c.r0 = c.r; }); h.slopes = h.slopes || []; h.slow = h.slow || []; h.movers = h.movers || [];
     h.swirls = h.swirls || []; h.wells = h.wells || []; h.tunnels = h.tunnels || []; h.tiles = h.tiles || []; h.drops = h.drops || []; h.bridges = h.bridges || []; h.puffs = h.puffs || []; h.boosts = h.boosts || []; h.ramps = h.ramps || [];
     h.doors = h.doors || []; h.gates = h.gates || []; h.buttons = h.buttons || []; h.devils = h.devils || [];
+    // toppling blocks: the length of the run along its path (cum), its block size (blk) and count (nb)
+    h.topples = h.topples || [];
+    for (const r of h.topples) {
+      r.cum = [0]; for (let i = 1; i < r.pts.length; i++) r.cum.push(r.cum[i - 1] + Math.hypot(r.pts[i][0] - r.pts[i - 1][0], r.pts[i][1] - r.pts[i - 1][1]));
+      r.L = r.cum[r.cum.length - 1]; r.blk = r.blk || 12; r.v = r.v || 200; r.w = r.w != null ? r.w : 4; r.nb = Math.max(1, Math.round(r.L / r.blk));
+    }
     // swing doors: n is the way through (a unit vector; given as ang in the world file)
     for (const dr of h.doors) if (dr.nx == null) { const a = dr.ang || 0; dr.nx = Math.cos(a); dr.ny = Math.sin(a); }
     // turn wheels expect the ball from the previous wheel (or the tee); arriving off that line bends the way out a little
@@ -412,10 +458,11 @@ window.TG_PHYS = (() => {
     for (const g of h.gates || []) g.open = false;
     for (const q of h.buttons || []) q.down = false;
     for (const w of h.devils || []) w.on = false;
+    for (const r of h.topples || []) { r.t0 = null; r.done = false; r.n = 0; }
   }
   // what reset() puts back, kept, so a test putt (the shot finder) leaves the hole as it was
-  const keep = (h) => [h.bumpers.map((c) => c.gone), (h.gates || []).map((g) => g.open), (h.buttons || []).map((q) => q.down)];
-  function restore(h, k) { h.bumpers.forEach((c, i) => { c.gone = k[0][i]; }); (h.gates || []).forEach((g, i) => { g.open = k[1][i]; }); (h.buttons || []).forEach((q, i) => { q.down = k[2][i]; }); }
+  const keep = (h) => [h.bumpers.map((c) => c.gone), (h.gates || []).map((g) => g.open), (h.buttons || []).map((q) => q.down), (h.topples || []).map((r) => [r.t0, r.done, r.n])];
+  function restore(h, k) { h.bumpers.forEach((c, i) => { c.gone = k[0][i]; }); (h.gates || []).forEach((g, i) => { g.open = k[1][i]; }); (h.buttons || []).forEach((q, i) => { q.down = k[2][i]; }); (h.topples || []).forEach((r, i) => { [r.t0, r.done, r.n] = k[3][i]; }); }
 
   const launch = (power) => PH.MAXV * clamp(power, 0.03, PH.PMAX) ** PH.CURVE;
 
@@ -442,5 +489,5 @@ window.TG_PHYS = (() => {
     return done({ sink: false, t: maxT, walls, bumps, b });
   }
 
-  return { PH, reset, keep, restore, puffOn, puffAng, bumperUp, bridgeDown, step, prep, simulate, launch, handAt, pendAt, doorAt, doorShut, shuttleAt, orbitAt, platAt, glide, feelOf, inPoly, segClosest, clamp };
+  return { PH, reset, keep, restore, plankDown, puffOn, puffAng, bumperUp, bridgeDown, step, prep, simulate, launch, handAt, pendAt, doorAt, doorShut, shuttleAt, orbitAt, platAt, glide, feelOf, inPoly, segClosest, clamp };
 })();
