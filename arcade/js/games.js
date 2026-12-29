@@ -54,6 +54,7 @@ window.ARCADE_ADDED = {
   "stained-glass": "2026-12-29",
   "jazz-jam": "2026-12-29",
   "orbit-cipher": "2026-12-29",   // ORBIT CIPHER
+  "rain-garden": "2026-12-29",   // RAIN GARDEN
   "trail-ride": "2026-12-28",
 };
 
@@ -146,6 +147,7 @@ window.ARCADE_KIND = {
   "marble-run": "Contraption puzzle",   // MARBLE RUN
   "stained-glass": "Light and colour",   // STAINED GLASS
   "orbit-cipher": "Ring rotation",   // ORBIT CIPHER
+  "rain-garden": "Water flow counting",   // RAIN GARDEN
 };
 
 // PLACE: where each game lives in the arcade town (town.html, Jaime approved 2026-12-23). Every game on the shelf
@@ -167,6 +169,7 @@ window.ARCADE_PLACE = {
   "marble-run": "cottage",   // MARBLE RUN: a toy-shelf contraption puzzle, with the other cottage toys
   "stained-glass": "castle",   // STAINED GLASS: the castle windows (Jaime, 2026-12-29)
   "orbit-cipher": "observatory",   // ORBIT CIPHER: the observatory's own painted ceiling
+  "rain-garden": "windmill",   // RAIN GARDEN: a hillside flower garden, with the other garden games by the windmill
   "jazz-jam": "fair",   // JAZZ JAM: the band plays at the Fairground (Jaime, 2026-12-29)
   "cookie-box": "bakery", "double-bubble-frosting": "bakery", "cake-stacks": "bakery", "sweet-sleuth": "bakery", "sunny-slice": "bakery",
   "snug-lunch": "bakery",
@@ -234,6 +237,7 @@ window.ARCADE_ORDER = [
   "masyu",
   "stuffy-sort",
   "balance",
+  "rain-garden",   // RAIN GARDEN: first among the windmill gardens, beside Beetle Match
   "beetle-match",
   "hoodoo-digs",
   "picross",
@@ -407,6 +411,13 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("marblerun.v1"), done = d && d.done && typeof d.done === "object" ? Object.values(d.done) : [];
       const n = done.length, b = done.filter((x) => x && x.bonus).length;
       return { stats: [n && `${n} of 24 levels`, b && `${b} bonus star${b === 1 ? "" : "s"}`], cont: false }; } },
+  // RAIN GARDEN (2026-12-29): set down watering cans on a hillside garden; the water runs along the arrows and every
+  // flower bed needs exactly its number of drops (Jaime's pick, version A "counting"). Endless. Saves in rain-garden-v1:
+  // stats = { "<size>-<diff>": { solved, clean } } (clean = no hints), games = the garden in play for each size and difficulty.
+  { id: "rain-garden", name: "Rain Garden", url: "/rain-garden/", img: "img/rain-garden.jpg", saves: ["rain-garden-"], blurb: "Set down the watering cans, follow the water downhill, and give every flower bed exactly the drops it needs.", color: "#c0d8e8", tags: ["puzzle"],
+    read: (s) => { const d = s.json("rain-garden-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
+      const n = st.reduce((a, x) => a + (x.solved | 0), 0), c = st.reduce((a, x) => a + (x.clean | 0), 0);
+      return { stats: [n && `${n} garden${n === 1 ? "" : "s"} grown`, c && `${c} without hints`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.cans) && g.cans.length > 0) }; } },
   // ORBIT CIPHER (2026-12-29): pull brass levers to turn the painted rings of the observatory ceiling until every planet
   // sits in its silhouette (Jaime's idea, like an orrery puzzle). Endless. Saves in orbit-cipher-v1: stats = { "<size>-<diff>":
   // { solved, perfect } } (perfect = in the fewest presses), games = the orrery in play for each size and difficulty.
