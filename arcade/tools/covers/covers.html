@@ -655,6 +655,29 @@ if (NEWER[C]) {
   const [h, cx, top, cls] = NEWER[C];
   wall(CTHEME[C].w);
   shelf();
+  if (C === "orbit-cipher") {
+    // the ceiling stands on a brass orrery mount (Orbit Cipher review 2026-12-29) (so it reads as an orrery, not a wall clock): a cradle arc under it
+    // from pivot to pivot, a stem with a knop, and a round-shouldered foot on the shelf. Behind the board.
+    const X = 280, Y = 193, R = 176, B = "#e3ab3c", L = "#f8dc8a", D = "#b98222";
+    const arc = `M${X - R} ${Y}A${R} ${R} 0 0 0 ${X + R} ${Y}`;
+    svg(`<g stroke-linejoin="round" stroke-linecap="round">
+  <path d="${arc}" fill="none" stroke="${INK}" stroke-width="15"/><path d="${arc}" fill="none" stroke="${B}" stroke-width="9"/>
+  <path d="M${X - R + 2.5} ${Y}A${R - 2.5} ${R - 2.5} 0 0 0 ${X + R - 2.5} ${Y}" fill="none" stroke="${L}" stroke-width="2"/>
+  <rect x="${X - 9}" y="${Y + R + 2}" width="18" height="${424 - Y - R - 2}" fill="${B}" stroke="${INK}" stroke-width="3.5"/>
+  <path d="M${X - 4} ${Y + R + 6}V420" stroke="${L}" stroke-width="2.2"/>
+  <ellipse cx="${X}" cy="402" rx="17" ry="9" fill="${B}" stroke="${INK}" stroke-width="3.5"/>
+  <path d="M${X - 11} 400H${X + 6}" stroke="${L}" stroke-width="2.2"/>
+  <path d="M${X - 26} 441C${X - 26} 428 ${X - 16} 422 ${X} 422C${X + 16} 422 ${X + 26} 428 ${X + 26} 441Z" fill="${B}" stroke="${INK}" stroke-width="3.5"/>
+  <path d="M${X - 14} 433C${X - 12} 428 ${X - 6} 426 ${X} 426" fill="none" stroke="${L}" stroke-width="2.2"/>
+  <rect x="${X - 36}" y="437" width="72" height="8" rx="3" fill="#a87a52" stroke="${INK}" stroke-width="2.5"/>
+  ${[[-40, 200, 12, "#e07f55", "#b65a3a", 1], [-146, 190, 8, "#9cc47a", "#6f9a52", 0]].map(([a, d, r, f, sp, ring]) => { const c = Math.cos(a * Math.PI / 180), n = Math.sin(a * Math.PI / 180), x = X + d * c, y = Y + d * n;
+    return `<path d="M${X + 120 * c} ${Y + 120 * n}L${x} ${y}" stroke="${INK}" stroke-width="7"/><path d="M${X + 120 * c} ${Y + 120 * n}L${x} ${y}" stroke="${B}" stroke-width="3"/>` +
+      `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${INK}" stroke-width="3"/><circle cx="${x + r * 0.3}" cy="${y + r * 0.25}" r="${r * 0.28}" fill="${sp}"/>` +
+      (ring ? `<path d="M${x - r * 1.75} ${y + 2}C${x - r * 1.75} ${y + r * 0.75} ${x + r * 1.75} ${y + r * 0.75} ${x + r * 1.75} ${y + 2}" fill="none" stroke="${INK}" stroke-width="6.5" stroke-linecap="round"/><path d="M${x - r * 1.75} ${y + 2}C${x - r * 1.75} ${y + r * 0.75} ${x + r * 1.75} ${y + r * 0.75} ${x + r * 1.75} ${y + 2}" fill="none" stroke="${L}" stroke-width="2.5" stroke-linecap="round"/>` : ""); }).join("")}
+  ${[-1, 1].map((k) => `<path d="M${X + k * 150} ${Y}H${X + k * R}" stroke="${INK}" stroke-width="10"/><path d="M${X + k * 150} ${Y}H${X + k * R}" stroke="${B}" stroke-width="4.5"/>`).join("")}
+  ${[-1, 1].map((k) => `<circle cx="${X + k * R}" cy="${Y}" r="12" fill="${B}" stroke="${INK}" stroke-width="3.5"/><circle cx="${X + k * R}" cy="${Y}" r="4.5" fill="${D}" stroke="${INK}" stroke-width="2"/>`).join("")}
+</g>`);
+  }
   add(`<img class="board${cls ? " " + cls : ""}" data-keep="1" src="boards/${C}.png" style="top:${top}px;height:${h}px;transform:rotate(2deg)">`);
   const b = scene.querySelector("img.board"); await b.decode().catch(() => {});
   const w = h * b.naturalWidth / b.naturalHeight; Object.assign(b.style, { width: w.toFixed(1) + "px", left: (cx - w / 2).toFixed(1) + "px" });

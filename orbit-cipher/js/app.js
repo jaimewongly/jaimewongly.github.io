@@ -402,8 +402,11 @@
       const copy = d.cloneNode(true);
       copy.querySelectorAll(".lock, .home-pop, .pin").forEach((e) => e.classList.remove("lock", "home-pop", "pin"));
       clip.appendChild(copy);
-      // a brass edge where the shutter meets its partner
-      el("rect", { x: side === "l" ? C - 4 : C, y: C - DOME, width: 4, height: 2 * DOME, fill: "#e3ab3c", stroke: "#7a4e32", "stroke-width": 1.5 }, clip);
+      // a brass rim down the shutter's edge where it meets its partner: a gold band, a light inner line and rivets
+      const E = 7.5, x0 = side === "l" ? C - E : C, inner = side === "l" ? C - E + 2.4 : C + E - 2.4, riv = side === "l" ? C - 3.6 : C + 3.6;
+      el("rect", { x: x0, y: C - DOME - 2, width: E, height: 2 * DOME + 4, fill: "#e3ab3c", stroke: "#7a4e32", "stroke-width": 2 }, clip);
+      el("path", { d: `M${inner} ${C - DOME}L${inner} ${C + DOME}`, stroke: "#f8dc8a", "stroke-width": 1.8 }, clip);
+      for (let y = C - DOME + 30; y < C + DOME - 14; y += 48) el("circle", { cx: riv, cy: y, r: 1.9, fill: "#f8dc8a", stroke: "#7a4e32", "stroke-width": 1.1 }, clip);
       return outer;
     };
     const L = make("l"), R = make("r");
@@ -502,9 +505,10 @@
       board.querySelectorAll(".dome .track-band").forEach((t, i) => setTimeout(() => t.setAttribute("stroke", "#f6dc93"), i * 120));
     });
     at(seam, () => {
-      // a dark seam opens from the top of the ceiling to the bottom
-      const line = el("path", { d: `M${C} ${C - DOME}L${C} ${C + DOME}`, stroke: "#1d2146", "stroke-width": 3, "stroke-dasharray": 2 * DOME, "stroke-dashoffset": 2 * DOME }, layers.domeG || layers.dome);
-      tween(450, (x) => line.setAttribute("stroke-dashoffset", (2 * DOME * (1 - x)).toFixed(1)), rafs);
+      // a seam opens from the top of the ceiling to the bottom: a fine brown line with a brass lip on each side
+      const host = layers.domeG || layers.dome, dash = { "stroke-dasharray": 2 * DOME, "stroke-dashoffset": 2 * DOME };
+      const lines = [[C - 2.6, "#f8dc8a", 2], [C + 2.6, "#f8dc8a", 2], [C, "#4a2f1c", 2.4]].map(([x, c, w]) => el("path", { d: `M${x} ${C - DOME}L${x} ${C + DOME}`, stroke: c, "stroke-width": w, ...dash }, host));
+      tween(450, (x) => lines.forEach((l) => l.setAttribute("stroke-dashoffset", (2 * DOME * (1 - x)).toFixed(1))), rafs);
     });
     let halves = null;
     at(split, () => {
