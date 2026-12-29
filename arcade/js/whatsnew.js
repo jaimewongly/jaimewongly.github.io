@@ -7,7 +7,7 @@ window.ARCADE_WHATSNEW = [
     "Three new lunches in Snug Lunch: Vietnamese (pho, banh mi, salad rolls and a vermicelli bowl), Italian (spaghetti, ravioli, focaccia and tiramisu) and a Dessert box full of cake slices. 49 new foods in all.",
     "Request your Jazz Jam songs in the museum's Jazz Lounge: every song you've played joins the song picker, and the house band plays it for you, start to finish.",
     "A new music game at the Fairground: Jazz Jam! Play Lion's double bass with the house band as the notes slide down the strings. A groove that brings the whole band in, and a gold record for every perfect take.",
-    "Jazz Jam has 41 songs in 11 record crates: jazz club, ballads, latin, rockabilly, country, metal, emo, metalcore, pop, idol pop and chiptune, each with its own unlocks, and the band dresses up for every genre.",
+    "Jazz Jam has 49 songs in 13 record crates: jazz club, ballads, latin, rockabilly, country, metal, emo, metalcore, pop, idol pop, pop-punk, ska and chiptune, each with its own unlocks, and the band dresses up for every genre.",
     "A new puzzle at the Castle: Stained Glass! Turn the mirrors to bounce a sunbeam through jewel-coloured glass, mix the colours, and light every lantern. Endless windows in three sizes, and a gallery of every window you finish.",
     "Blueberry has a fuller, shaggier mane, front and back.",
     "A new cup in Toot Toot Rally: the Daydream Cup! Pancake Peaks, Tick Tock Speedway (seven quick laps round a giant pocket watch, where you lap the slowpokes), Splash Slide Park, and Up the Beanstalk, one long climb in three legs from the veggie patch to above the clouds.",

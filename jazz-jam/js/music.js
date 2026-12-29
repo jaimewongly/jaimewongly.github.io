@@ -762,6 +762,43 @@ window.JJ_MUSIC = (() => {
     const n = c.createBufferSource(), ng = c.createGain(); n.buffer = bank.noise; ng.gain.value = 0.25; n.connect(ng).connect(src); n.start(t, Math.random()); n.stop(t + secs + 0.2);
   }
   const HV_VOICES = { hvChoir, hvSynth, hvGlitch, hvClang, hvScratch, hvGang };
+  // ---------- the Ska crate's own voices (every kind starts with "sk") ----------
+  // New names only, played by the Ska songs alone, so nothing else changes. No dice: only the noise is read at a
+  // random place, like the drums do.
+  // the skank: a clean guitar upstroke on the off-beat, the chord brushed from the top string down, choked at once
+  function skSkank(c, bus, t, e, V) {
+    const notes = e.notes || [], dur = e.long ? 0.26 : 0.1, g = voiceOut(c, bus, e.pan == null ? 0.36 : e.pan, 0.26), hp = c.createBiquadFilter(), lp = c.createBiquadFilter(), v = 0.05 * V / Math.sqrt(Math.max(1, notes.length / 3));
+    hp.type = "highpass"; hp.frequency.value = 420; hp.Q.value = 0.5; lp.type = "lowpass"; lp.Q.value = 0.6;
+    lp.frequency.setValueAtTime(6000, t); lp.frequency.setTargetAtTime(2200, t + 0.004, 0.04); hp.connect(lp).connect(g);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.003); g.gain.setTargetAtTime(v * 0.55, t + 0.008, 0.03);
+    g.gain.setValueAtTime(v * 0.5, t + dur); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.035);
+    notes.forEach((m, j) => { const at = t + (notes.length - 1 - j) * 0.005, o = c.createOscillator(); o.setPeriodicWave(ecWave(c)); o.frequency.value = mtof(m); o.connect(hp); o.start(at); o.stop(t + dur + 0.08); });
+    noiseHit(c, bus, t, { f: 3800, q: 1, vol: 0.022 * V, dur: 0.018, attack: 0.001, pan: e.pan == null ? 0.36 : e.pan, wet: 0.1 });   // the pick on the strings
+  }
+  // the organ: drawbar sines (the sub, the note, two octaves and the twelfth) with a small key click and a slow
+  // wobble; a short chop on the off-beat, a bubble note, or a held chord
+  const SK_BARS = [[0.5, 0.35], [1, 1], [2, 0.7], [3, 0.4], [4, 0.28]];
+  function skOrgan(c, bus, t, e, V) {
+    const notes = e.notes || [e.m], dur = Math.max(0.05, e.d * beatLen), end = t + dur, g = voiceOut(c, bus, e.pan == null ? -0.32 : e.pan, 0.3), v = 0.022 * V / Math.sqrt(notes.length);
+    const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3600; lp.Q.value = 0.4; lp.connect(g);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.setValueAtTime(v, end); g.gain.linearRampToValueAtTime(0.0001, end + 0.045);
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 6.4; lg.gain.value = 4; lfo.connect(lg); lfo.start(t); lfo.stop(end + 0.08);
+    notes.forEach((m) => SK_BARS.forEach(([h, a]) => { const o = c.createOscillator(), og = c.createGain(); o.frequency.value = mtof(m) * h; og.gain.value = a; lg.connect(o.detune); o.connect(og).connect(lp); o.start(t); o.stop(end + 0.08); }));
+    noiseHit(c, bus, t, { f: 2600, q: 1.5, vol: 0.012 * V, dur: 0.012, attack: 0.001, pan: e.pan == null ? -0.32 : e.pan, wet: 0.05 });
+  }
+  // the horn section's stab: each note two brassy saws a hair apart, scooped in, the brass opening fast and closing
+  // (a short "bap", or a held fall-off with fall: 1)
+  function skStab(c, bus, t, e, V) {
+    const notes = e.notes || [e.m], dur = Math.max(0.07, e.d * beatLen), end = t + dur, v = 0.045 * V / Math.sqrt(notes.length);
+    notes.forEach((m, j) => {
+      const f = mtof(m), g = voiceOut(c, bus, notes.length > 1 ? (j / (notes.length - 1) - 0.5) * 0.5 : 0.1, 0.32), lp = c.createBiquadFilter();
+      lp.type = "lowpass"; lp.Q.value = 1.1; lp.frequency.setValueAtTime(f * 1.6, t); lp.frequency.linearRampToValueAtTime(Math.min(f * 7, 5200), t + 0.025); lp.frequency.setTargetAtTime(f * 3, t + 0.04, 0.1); lp.connect(g);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.016); g.gain.setTargetAtTime(v * 0.7, t + 0.03, 0.07);
+      g.gain.setValueAtTime(v * 0.7, end); g.gain.linearRampToValueAtTime(0.0001, end + 0.06);
+      [0.997, 1.003].forEach((k) => { const o = c.createOscillator(); o.type = "sawtooth"; o.frequency.setValueAtTime(f * k * 0.97, t); o.frequency.exponentialRampToValueAtTime(f * k, t + 0.03); if (e.fall) o.frequency.exponentialRampToValueAtTime(f * k * 0.8, end + 0.06); o.connect(lp); o.start(t); o.stop(end + 0.1); });
+    });
+  }
+  const SK_VOICES = { skSkank, skOrgan, skStab };
 
   // the groove: as it rises the band plays out (the piano, the horns and the drums come up), and the groove layers join
   let level = 0;
@@ -830,6 +867,8 @@ window.JJ_MUSIC = (() => {
     if (HV_VOICES[k]) return HV_VOICES[k](c, bus, t, e, V);
     // pop and idol pop's own voices
     if (IP_VOICES[k]) return IP_VOICES[k](c, bus, t, e, V);
+    // the Ska crate's own voices
+    if (SK_VOICES[k]) return SK_VOICES[k](c, bus, t, e, V);
   }
 
   // ---------- chiptune (the Chiptune crate): a little game console's voices; every kind starts with "ch" ----------
