@@ -611,6 +611,12 @@
   // its re-read page); a player who has already opened that game doesn't get it. small: a short paper with a smaller
   // picture. A link's third item is the game it opens (it then counts as opened). Test: ?board=demo&news=1.
   const NEW_NEWS = [
+    { id: "shunting-yard", game: "shunting-yard", date: "2026-12-29", until: "2027-02-05", img: "img/shunting-yard.jpg",
+      head: "Shunting Yard is here!", note: "Baba has a yard engine at the Station. Fetch the freight cars from the sidings, leave some behind, and sort the train into the order on the station board, then off it goes to town. Endless puzzles, every one can be solved, and a ticket stamp for each yard you do on par.",
+      links: [["Play Shunting Yard", "/shunting-yard/", "shunting-yard"]] },
+    { id: "rain-garden", game: "rain-garden", date: "2026-12-29", until: "2027-02-05", img: "img/rain-garden.jpg",
+      head: "Rain Garden is here!", note: "A new puzzle in the garden by the Windmill. Set down watering cans and follow the water downhill along the little arrows: every flower bed needs exactly its number of drops. Get them all just right and the rain comes, the whole garden blooms, and a rainbow comes out over the hill.",
+      links: [["Play Rain Garden", "/rain-garden/", "rain-garden"]] },
     { id: "snail-mail", game: "snail-mail", date: "2026-12-29", until: "2027-02-05", img: "img/snail-mail.jpg",
       head: "Snail Mail is here!", note: "It has just rained in the garden by the Windmill, and the snails are out. Tilt the whole garden and every snail slides at once, until it bumps into a stone, a pot or a friend. Get each one home to its own mailbox, and Camel the postman brings the letters. Endless puzzles, and every one can be solved.",
       links: [["Play Snail Mail", "/snail-mail/", "snail-mail"]] },

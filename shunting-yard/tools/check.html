@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Shunting Yard: puzzle check</title>
+<style>body { font: 14px/1.4 system-ui, sans-serif; margin: 20px; } pre { white-space: pre-wrap; }</style></head>
+<body>
+<h1>Shunting Yard: puzzle check</h1>
+<p>Makes yards at every difficulty and size and proves each one with a second, separate solver. The game's search runs
+backwards from the finished train and treats a trip as "join the train and the siding, then split them"; this checker
+searches forwards from the puzzle's start and treats a trip as moving cars one at a time between the end of the train
+and the mouth of the siding (all one way, at least one car, never past the siding's room). Its fewest trips must equal
+the game's par, and following the game's Hint from the start must finish the train in exactly that many trips. Also
+checked: the engine starts alone, cars sit in at least two sidings, par is in the layout's range, a turntable yard
+can't be done as quickly without turning, and the saved-game check accepts the puzzle. Add <code>?n=200</code> to choose
+how many per difficulty and size.</p>
+<pre id="out">running...</pre>
+<script src="../js/yard.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), N = +q.get("n") || 100;
+  const out = document.getElementById("out"), lines = [];
+  // the independent solver: states are strings "train/s1/s2/..." (each a row of car letters, train from the engine,
+  // sidings from the mouth); a trip moves k cars one by one between the train's end and the siding's mouth
+  function next(s, caps, tt, turns) {
+    const parts = s.split("/"), T = parts[0], res = [];
+    caps.forEach((cap, i) => {
+      let t = T, S = parts[i + 1];
+      // dropping: the train's last car goes in at the mouth, k times
+      for (let k = 1; k <= T.length && S.length + 1 <= cap; k++) {
+        S = t[t.length - 1] + S; t = t.slice(0, -1);
+        const p = parts.slice(); p[0] = t; p[i + 1] = S; res.push(p.join("/"));
+      }
+      t = T; S = parts[i + 1];
+      // fetching: the siding's mouth car joins the end of the train, k times
+      for (let k = 1; k <= parts[i + 1].length; k++) {
+        t = t + S[0]; S = S.slice(1);
+        const p = parts.slice(); p[0] = t; p[i + 1] = S; res.push(p.join("/"));
+      }
+      if (turns && i === tt && parts[i + 1].length > 1) { const p = parts.slice(); p[i + 1] = parts[i + 1].split("").reverse().join(""); res.push(p.join("/")); }
+    });
+    return res;
+  }
+  function bfs(start, goal, caps, tt, turns) {
+    const seen = new Set([start]); let front = [start], d = 0;
+    while (front.length) {
+      if (front.includes(goal)) return d;
+      const nx = [];
+      for (const s of front) for (const n of next(s, caps, tt, turns)) if (!seen.has(n)) { seen.add(n); nx.push(n); }
+      front = nx; d++;
+    }
+    return -1;
+  }
+  const word = (a) => a.map((c) => "abcdefgh"[c]).join("");
+  let bad = 0;
+  for (const diff of Yard.DIFFS) for (const size of Yard.SIZES) {
+    const L = Yard.layoutOf(size, diff), id = `${diff}-${size}`, hist = {};
+    const t0 = performance.now(); Yard.pool(id); const tPool = performance.now() - t0;
+    let fails = 0, worst = 0;
+    for (let i = 0; i < N; i++) {
+      const seed = (i * 2654435761 + diff.length * 977 + L.cars * 31) >>> 0, t1 = performance.now();
+      let p;
+      try { p = Yard.generate(size, diff, seed); } catch (e) { fails++; bad++; lines.push(`FAIL ${id} seed ${seed}: ${e.message}`); continue; }
+      worst = Math.max(worst, performance.now() - t1);
+      const start = p.start.map(word).join("/"), goal = [word([...Array(L.cars).keys()]), ...L.caps.map(() => "")].join("/");
+      const b = bfs(start, goal, L.caps, L.tt, true), why = [];
+      if (b !== p.best) why.push(`second solver says ${b}, game says ${p.best}`);
+      const way = Yard.solution(p, p.start);
+      let st = p.start; (way || []).forEach((m) => { st = Yard.apply(st, m); });
+      if (!way || way.length !== p.best || !Yard.solved(st)) why.push(`hints take ${way ? way.length : "no"} trips`);
+      if (p.start[0].length) why.push("cars start on the train");
+      if (p.start.slice(1).filter((s) => s.length).length < 2) why.push("cars in fewer than two sidings");
+      if (p.best < L.par[0] || p.best > L.par[1]) why.push(`par ${p.best} out of range`);
+      if (L.tt >= 0) { const b2 = bfs(start, goal, L.caps, L.tt, false); if (b2 >= 0 && b2 <= p.best) why.push("the turntable isn't needed"); }
+      if (!Yard.valid(p)) why.push("rejected by the save check");
+      if (new Set(p.cars).size !== L.cars) why.push("two cars look the same");
+      if (why.length) { bad++; lines.push(`BAD ${id} seed ${seed}: ${why.join("; ")}`); }
+      hist[p.best] = (hist[p.best] || 0) + 1;
+    }
+    lines.unshift(`${id} (${L.cars} cars, sidings ${L.caps.join("/")}${L.tt >= 0 ? `, turntable on siding ${L.tt + 1}` : ""}): ${Yard.pool(id).length} starts in the pool (made in ${tPool.toFixed(0)} ms), ${N} puzzles, ${fails} failed, par ${JSON.stringify(hist)}, slowest make ${worst.toFixed(1)} ms`);
+  }
+  lines.unshift(bad ? `${bad} PROBLEMS` : "ALL GOOD: every yard solvable, every par proved by a second solver");
+  out.textContent = lines.join("\n");
+  document.title = bad ? "Shunting Yard check: PROBLEMS" : "Shunting Yard check: ALL GOOD";
+})();
+</script>
+</body>
+</html>
