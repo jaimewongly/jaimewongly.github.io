@@ -21,4 +21,15 @@ JJ_SONGS.add("rockabilly", [
       [["Bb7", "Eb7", "Bb7", "Bb7", "Eb7", "Eb7", "Bb7", "G7", "Cm7", "F7", "Bb7", "Cm7 F7"], "walk", "solo2"],
       [["Bb7", "Eb7", "Bb7", "Bb7", "Eb7", "Eb7", "Bb7", "G7", "Cm7", "F7", "Bb7", "F7"], "walk", "head"],
     ], end: "Bb6" },
+  { id: "tidepool-twang", col: "#7fd3c8", name: "Tidepool Twang", feel: "rockabilly", bpm: 152, key: "Em", blurb: "surf rockabilly, reverb dripping off the guitar",
+    band: ["lion", "pepper", "leelee", "luigi", "snowpig"], lead: "trumpet", lead2: "sax", seed: 3049, voice: { trumpet: "twSurf", sax: "twang" }, tw: { surf: true },
+    motifs: [[[0, 1.5, 2], [1.5, 0.5, 1], [2, 0.5, 2], [2.5, 0.5, 3], [3, 1, 4]], [[0, 1, 4], [1, 1, 3], [2, 1.5, 2], [3.5, 0.5, 1]]],
+    sections: [
+      [["Em", "Em", "CM", "BM"], "twsurf"],
+      [["Em", "Em", "CM", "CM", "Am", "Am", "BM", "B7"], "twsurf", "head"],
+      [["Em", "Em", "Am", "Am", "CM", "DM", "BM", "BM"], "twsurf", "head"],
+      [["Em", "Em", "CM", "CM", "Am", "Am", "BM", "B7"], "twsurf", "solo2"],
+      [["Em", "Em", "CM", "CM", "Am", "Am", "BM", "B7"], "twsurf", "head"],
+      [["Em", "Em", "Am", "Am", "CM", "DM", "BM", "BM"], "twsurf", "head"],
+    ], end: "Em" },
 ]);
