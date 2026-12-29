@@ -58,10 +58,13 @@ without touching each other's files.
 | `motifs` | the tune's call and answer: `[start beat, beats, degree]`, degrees counting up the chord's notes |
 | `tune` | (pop) a written-out tune by part, as scale degrees of the key (see Glitter Paws in `pop.js`) |
 | `sections` | `[chords a bar, bass style, lead part]`. Chords: `"Cm7 F7"` splits a bar; `"GM"` major triad, `"Em"` minor triad, plus `maj7 6 7 7b9 m7 m6 m7b5 dim7`. Styles: `two walk bossa waltz waltz2 ballad slap chug chug2 boom gallop blast break shredsolo popintro popverse poplift popchorus`. Parts: `head`, `solo`, `solo2` (pop: `verse`, `pre`, `hook`), or none. |
-| `compose` | a song written out bar by bar by its own writer function instead of the chord-chart writer (`"emo"`: emoBar, `"core"`: coreBar in songs.js; their sounds are the `ec...` kinds in music.js `EC_VOICES`). The writer's `note()` gives the chart; an optional per-note `gain` makes a quiet part quieter. A new composer is engine work (section 4). |
+| `compose` | a song written out bar by bar by its own writer function instead of the chord-chart writer (`"emo"`: emoBar, `"core"`: coreBar in songs.js; their sounds are the `ec...` kinds in music.js `EC_VOICES`). The writer's `note()` gives the chart; an optional per-note `gain` makes a quiet part quieter. A genre file can bring its own writer without engine work: `JJ_SONGS.writer("myName", fn)` and `compose: "myName"` (helpers in `JJ_SONGS.ec`; see the second songs in `emo.js`, `metalcore.js`, `metal.js`, whose sounds add the `hv...` kinds in music.js `HV_VOICES`: choir, synth, glitch, metal keg clang, scratch, gang shout). |
 | `heavy`, `bright`, `punch`, `finale` | the heavy bass bus (1 or 2), a brighter band, pop's punch bus, a two-round curtain call |
 
 Songs run about 65 to 90 seconds. Read two songs in the same genre before writing one.
+
+**Screams.** Ask for a scream only by kind (`rah`, `yeah`, `grr`, `eek`, `hah`, `rawr`), through one small `scream()`
+helper at the top of your genre file, so the voice behind it can be swapped in one place.
 
 ## 3. Easy and Hard: the chart rules
 
@@ -103,7 +106,7 @@ Engine changes (songs.js, music.js) are shared by every song, so prove nothing e
 
 ## 4b. The scream: one swappable voice
 
-Every scream in every song (emo, metalcore) is ONE voice, picked by one line in `js/music.js`:
+Every scream in every song (metal, emo, metalcore) is ONE voice, picked by one line in `js/music.js`:
 
     const SCREAM = SCREAMS.cute;   // THE PICK LINE
 
@@ -122,7 +125,9 @@ Every scream in every song (emo, metalcore) is ONE voice, picked by one line in 
   (`--from 144 --beats 32` is the Claws and Halos breakdown; `--scream none` renders it with no screams, to measure
   a scream's level against the band.) Keep a new scream at about the band's level: the current ones sit within
   2 dB of the band (A-weighted) in the breakdown.
-- Swapping the pick changes the two scream songs' sound, so bump the cache (section 6); the charts don't move.
+- Swapping the pick changes the sound of every song with screams (and the museum Lounge's), so bump the cache
+  (section 6, plus the museum.html `?v=` tag for music.js); the charts don't move. A new song's screams go through
+  the same `ecScream` event with a kind (the heavy song files share a small `scream(add, beat, kind, opts)` helper).
 
 ## 5. Listen: render previews
 

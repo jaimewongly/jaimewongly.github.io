@@ -75,14 +75,16 @@
   // a beetle's not-found shape: its drawing as a mask, in one flat colour (the hidden <img> gives the size)
   const sil = (url, colour) => { const u = String(url).replace(/'/g, "%27").replace(/\(/g, "%28").replace(/\)/g, "%29");
     return `<span class="mu-sil" style="background-color:${colour};-webkit-mask-image:url('${esc(u)}');mask-image:url('${esc(u)}')"><img src="${esc(u)}" alt=""></span>`; };
-  // the beetles that rock a little now and then (a few, so the tree is lively, not busy)
-  const ROCK = new Set(["golden", "ladybird-pink", "ladybird-cream", "christmas", "japanese", "click", "violin", "jewel-spotted", "tortoise", "picasso", "milkweed", "scarab", "cockchafer", "ironclad", "whirligig"]);
+  // every found beetle has a little life of its own (Jaime, 2026-12-28: the tree had gone still with only a few rocking):
+  // most rock gently, the ones below scoot a step forward and back now and then. CSS only, and only while on screen
+  // (an IntersectionObserver adds .bt-on), so the long tree stays cheap.
+  const SCOOT = new Set(["golden", "ladybird-pink", "christmas", "click", "violin", "tortoise", "milkweed", "scarab", "cockchafer", "whirligig", "ironclad", "japanese"]);
   function beetle(it, i, o) {
     const q = T.spot(it.id); if (!q) return "";
     const [x, y, w, rot] = q, held = o.hold && o.hold.has(it.id);
     const art = it.found ? `<img src="${esc(it.img)}" alt="" decoding="async">` : sil(it.img, T.shadeAt(it.id));
-    const cls = `mu-it bt-b${it.found ? "" : " locked"}${ROCK.has(it.id) && it.found ? " sit" : ""}${held ? " bt-held" : ""}`;
-    const dur = 5 + (i % 4), mv = ROCK.has(it.id) ? ` style="animation-duration:${dur}s;animation-delay:${(-((i * 37) % 100) / 100 * dur).toFixed(1)}s"` : "";
+    const cls = `mu-it bt-b${it.found ? "" : " locked"}${it.found ? (SCOOT.has(it.id) || i % 5 === 2 ? " bt-scoot" : " bt-rock") : ""}${held ? " bt-held" : ""}`;
+    const dur = (SCOOT.has(it.id) || i % 5 === 2) ? 9 + (i % 5) * 1.3 : 4.5 + (i % 4) * .8, mv = it.found ? ` style="animation-duration:${dur.toFixed(1)}s;animation-delay:${(-((i * 37) % 100) / 100 * dur).toFixed(1)}s"` : "";
     return `<button type="button" class="${cls}" data-i="${i}" data-b="${esc(it.id)}" aria-label="${esc(it.found ? it.name : "Not found yet")}" style="left:${pct(x, T.W)};top:${pct(y, T.H)};width:${pct(w, T.W)}">
       <span class="rot" style="transform:rotate(${rot.toFixed(0)}deg)"><span class="mv"${mv}>${art}</span></span>${it.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</button>`;
   }
@@ -130,13 +132,22 @@
     room.onScroll = () => onScroll();
     addEventListener("scroll", room.onScroll, { passive: true }); addEventListener("resize", room.onScroll);
     room.i.push(setInterval(hint, 11000));
+    watch(sc);
     if (!queue.length) tip();
     if (queue.length) later(calm() ? 300 : 700, () => crawl(queue));
   }
   // the room opens at its bottom (museum.js calls this after its own scroll to the top)
   function home() { if (!room) return; window.scrollTo(0, document.documentElement.scrollHeight); onScroll(); }
+  // the beetles move only while they are on screen (or near it)
+  function watch(sc) {
+    const bs = sc.querySelectorAll(".bt-b.bt-rock, .bt-b.bt-scoot");
+    if (!("IntersectionObserver" in window)) { bs.forEach((el) => el.classList.add("bt-on")); return; }
+    room.io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("bt-on", e.isIntersecting)), { rootMargin: "120px 0px" });
+    bs.forEach((el) => room.io.observe(el));
+  }
   function stop() {
     if (!room) return;
+    if (room.io) room.io.disconnect();
     room.t.forEach(clearTimeout); room.i.forEach(clearInterval);
     removeEventListener("scroll", room.onScroll); removeEventListener("resize", room.onScroll);
     endShow(true); room = null;

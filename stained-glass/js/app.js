@@ -177,7 +177,7 @@
     if (saved && saved.puzzle) { $("loading").hidden = true; startGame(saved); } else newGame();
   }
   function firstTip() {
-    if (isM()) return !game.undo.length && game.placed.every((pl) => !pl) ? "Tap a piece in the tray, then an empty cell. Light each lantern." : "";
+    if (isM()) return !game.undo.length && game.placed.every((pl) => !pl) ? "Tap a piece, then a cell. Light each lantern." : "";
     return game.puzzle.mirrors.length && !game.undo.length ? "Tap a mirror to turn it. Light each lantern." : "";
   }
 
@@ -287,8 +287,8 @@
   function fitBoard() {
     if (!geo) return;
     const wrap = $("board-wrap"), top = wrap.getBoundingClientRect().top + scrollY;
-    const beside = isM() && matchMedia("(max-height: 600px) and (max-width: 520px)").matches;   // the tray stands beside the window
-    const below = ["hint-slot", ...(beside ? [] : ["tray"]), "key", "tools"].reduce((n, c) => { const e = document.querySelector("." + c) || $(c); return n + (e && !e.hidden ? e.getBoundingClientRect().height + 8 : 0); }, 0);
+    // Master: the tray takes the colour key's row (css); on short phones the tip floats over the status plaque instead of taking a row
+    const below = ["hint-slot", "tray", "key", "tools"].reduce((n, c) => { const e = document.querySelector("." + c) || $(c); const r = e && !e.hidden ? e.getBoundingClientRect().height : 0; return n + (r > 0 ? r + 8 : 0); }, 0);
     const pad = parseFloat(getComputedStyle($("app")).paddingBottom) || 12;
     // a phone held sideways puts the board in its own column beside the controls (css), so it can use the full height
     const side = matchMedia("(orientation: landscape) and (max-height: 520px)").matches;
@@ -297,8 +297,7 @@
     const fp = ART.framePad();
     $("play-screen").style.setProperty("--board-h", Math.round(h) + "px");
     let w = h * (geo.vw + 28) / (geo.vh + 6 + fp.top + fp.bottom);
-    if (beside) w = Math.min(w, innerWidth - $("tray").getBoundingClientRect().width - 32);
-    wrap.style.setProperty("--fit-w", Math.floor(Math.max(beside ? 150 : 180, w)) + "px");
+    wrap.style.setProperty("--fit-w", Math.floor(Math.max(180, w)) + "px");
   }
   addEventListener("resize", () => {
     // turning the phone can switch between the full and the slim frame: redraw the window in place
@@ -365,17 +364,19 @@
     return `<svg viewBox="0 0 50 50" aria-hidden="true">${inner}</svg>`;
   }
   const pieceName = (t) => t === "M" ? "mirror" : `${cname(+t[1])} pane`;
+  // the tray: one slim chip per kind of piece, with a little number for how many are left (a mirror x4)
+  const trayKinds = () => [...new Set(game.puzzle.tray)];
+  const freeOf = (ty) => game.puzzle.tray.map((t, k) => k).filter((k) => game.puzzle.tray[k] === ty && !game.placed[k]);
   function drawTray() {
     const t = $("tray");
     $("play-screen").classList.toggle("is-master", isM());
     if (!isM()) { if (!t.hidden) { t.hidden = true; fitBoard(); } return; }
     const was = t.hidden;
     t.hidden = false;
-    const n = game.puzzle.tray.length;
-    t.style.setProperty("--rows", n <= 3 ? n : Math.ceil(n / 2));   // beside the window: two columns when it's long
-    t.innerHTML = game.puzzle.tray.map((ty, k) => {
-      const on = !!game.placed[k];
-      return `<button class="piece${on ? " used" : ""}${sel === k ? " sel" : ""}" data-k="${k}" aria-label="${on ? `The ${pieceName(ty)} is on the window` : `A ${pieceName(ty)}`}" aria-pressed="${sel === k}">${on ? "" : pieceSvg(ty, k)}</button>`;
+    const selT = sel >= 0 ? game.puzzle.tray[sel] : null;
+    t.innerHTML = trayKinds().map((ty) => {
+      const free = freeOf(ty), n = free.length, name = pieceName(ty);
+      return `<button class="piece${n ? "" : " used"}${selT === ty ? " sel" : ""}" data-t="${ty}" data-k="${n ? free[0] : -1}" aria-label="${n ? `${n} ${name}${n > 1 ? "s" : ""} left` : `Every ${name} is on the window`}" aria-pressed="${selT === ty}">${pieceSvg(ty, ty)}${n ? `<b class="n">${n}</b>` : ""}</button>`;
     }).join("");
     if (was) fitBoard();
   }
@@ -392,14 +393,14 @@
     const k = +b.dataset.k;
     if (game.solved) return;
     if (hintTimer) return;
-    if (game.placed[k]) { Sfx.peek(); tip("That piece is on the window. Drag it back here to take it off, or tap a pane.", 4000); return; }
+    if (k < 0 || game.placed[k]) { Sfx.peek(); tip(`Every ${pieceName(b.dataset.t)} is on the window. Drag one back here to take it off, or tap a pane.`, 4000); return; }
     startDrag(ev, k, "tray");
   });
   $("tray").addEventListener("contextmenu", (ev) => ev.preventDefault());
   // keyboard: Enter or Space on a tray piece picks it (pointer taps are handled on pointerup)
   $("tray").addEventListener("click", (ev) => {
     if (ev.detail !== 0 || !game || !isM() || game.solved || show) return;
-    const b = ev.target.closest(".piece"); if (b && !game.placed[+b.dataset.k]) select(+b.dataset.k);
+    const b = ev.target.closest(".piece"); if (b && +b.dataset.k >= 0 && !game.placed[+b.dataset.k]) select(+b.dataset.k);
   });
   function masterDown(ev, ci) {
     const k = pieceAt(ci);
@@ -432,7 +433,10 @@
       if (drag.from === "board" && game.placed[drag.k] && game.placed[drag.k].s) g.querySelector(".mirror-arm") && (g.querySelector(".mirror-arm").style.transform = "rotate(45deg)");
       document.body.appendChild(g); drag.ghost = g;
       if (drag.from === "board") pieceEl(drag.k, (e) => { e.style.opacity = "0.25"; });
-      else { const tb = $("tray").querySelector(`.piece[data-k="${drag.k}"]`); if (tb) tb.classList.add("lifting"); }
+      else {   // the held piece leaves its chip: one fewer on the badge, or an empty seat when it was the last
+        const tb = $("tray").querySelector(`.piece[data-k="${drag.k}"]`), nb = tb && tb.querySelector(".n");
+        if (nb) { const left = +nb.textContent - 1; if (left > 0) nb.textContent = left; else { nb.remove(); tb.classList.add("lifting"); } }
+      }
       if (sel >= 0) { sel = -1; drawTray(); drawSpots(); }
       tip(drag.from === "board" ? "Drop it on an empty cell, or off the window to take it back." : "Drop it on an empty cell.");
     }
@@ -479,8 +483,9 @@
     if (drag.ghost) drag.ghost.remove();
     if (layers.fx) layers.fx.querySelectorAll(".drop-cell").forEach((n) => n.remove());
     if (drag.from === "board" && game) pieceEl(drag.k, (e) => { e.style.opacity = ""; });
-    $("tray").querySelectorAll(".lifting").forEach((n) => n.classList.remove("lifting"));
+    const lifted = drag.moved && drag.from === "tray";
     drag = null;
+    if (lifted && game && isM()) drawTray();   // put the badge count back (place() redraws it again if the piece went down)
   }
   function endDrag() { cleanDrag(); }
   document.addEventListener("pointermove", dragMove, { passive: false });
@@ -818,7 +823,8 @@
     card.style.translate = `${Math.round(x - o.left - card.offsetLeft)}px ${Math.round(y - o.top - card.offsetTop)}px`;
   }
   addEventListener("resize", cardOverBoard);
-  function showWinCard() { finishedLook(); $("win-modal").hidden = false; cardOverBoard(); $("win-new-btn").focus(); }
+  let cardAt = 0;
+  function showWinCard() { finishedLook(); $("win-modal").hidden = false; cardAt = performance.now(); cardOverBoard(); $("win-new-btn").focus(); }
   function closeWinCard() { $("win-modal").hidden = true; }
   function updateBest() { const b = store.best[keyOf()]; $("best").textContent = b ? `Best ${fmt(b)}` : ""; }
 
@@ -919,6 +925,12 @@
   };
   $("win-new-btn").onclick = () => { closeWinCard(); delete store.games[keyOf()]; newGame(); };
   $("admire-btn").onclick = () => { closeWinCard(); tip("Your finished window. Tap New window for another.", 4000); };
+  // like the house win cards (wins.md): a tap anywhere around the card closes it, the same as Admire it; a tap on the
+  // card itself does nothing (a tap in the card's first moment is ignored too, so a tap meant for the show never closes it)
+  $("win-modal").addEventListener("click", (ev) => {
+    if (ev.target !== $("win-modal") || performance.now() - cardAt < 400) return;
+    $("admire-btn").click();
+  });
   document.addEventListener("keydown", (ev) => {
     if (ev.key === "Escape") {
       if (!$("confirm-modal").hidden) $("confirm-no").click();

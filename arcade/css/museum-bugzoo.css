@@ -11,6 +11,17 @@
 .bt-b.bt-held { visibility: hidden; }
 .bt-b.bt-walk { z-index: 3; }
 .bt-b.bt-walk .mv { animation: bt-waddle .24s ease-in-out infinite alternate !important; }
+/* their life on the tree, only while on screen (.bt-on, js/museum-bugzoo.js): a gentle rock, or a little scoot forward
+   along its body with a waddle, and back. The walk-in's waddle (above) wins while it walks. */
+.bt-b.bt-on.bt-rock .mv { animation: bt-rock 5s ease-in-out infinite alternate; }
+.bt-b.bt-on.bt-scoot .mv { animation: bt-scoot 10s ease-in-out infinite; }
+@keyframes bt-rock { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes bt-scoot {
+  0%, 52%, 100% { transform: translateY(0) rotate(0deg); }
+  57% { transform: translateY(-6%) rotate(-7deg); } 62% { transform: translateY(-12%) rotate(7deg); } 67% { transform: translateY(-16%) rotate(-5deg); }
+  72%, 78% { transform: translateY(-16%) rotate(0deg); }
+  83% { transform: translateY(-10%) rotate(6deg); } 88% { transform: translateY(-4%) rotate(-6deg); } 93% { transform: translateY(0) rotate(0deg); }
+  20% { transform: translateY(0) rotate(-4deg); } 36% { transform: translateY(0) rotate(4deg); } }
 @keyframes bt-waddle { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
 .bt-wait { position: absolute; transform: translate(-50%, -50%); opacity: .5; pointer-events: none; line-height: 0; transition: opacity .45s; }
 .bt-wait .rot { display: block; }
