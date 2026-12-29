@@ -41,5 +41,6 @@
   "cookie-box": [{"name": "win", "js": "new Promise((ok) => { const t = setInterval(() => { if (__cookieBox.done) { clearInterval(t); ok(1); return; } if (__cookieBox.puz) document.getElementById(\"hint-btn\").click(); }, 60); setTimeout(() => { clearInterval(t); ok(0); }, 15000); })", "shots": [0.5, 3, 6]}],
   "crossroads": [{"name": "new-best", "js": "__cross.demoBest()", "shots": [0.5, 2, 5]}],
   "noon-and-moon": [{"name": "win", "js": "__nm.solveIt()", "shots": [0.5, 2, 5]}],
-  "plain-crossword": [{"name": "win", "js": "__crossword.solveIt()", "shots": [0.5, 2, 5]}]
+  "plain-crossword": [{"name": "win", "js": "__crossword.solveIt()", "shots": [0.5, 2, 5]}],
+  "roly-poly-lanes": [{"name": "strike-show", "js": "__bowl.showNow('strike')", "shots": [0.5, 2, 5]}]
 }
