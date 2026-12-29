@@ -431,6 +431,9 @@ body:not(.mu-cards-big) .mu-door-card b { font-size: 15px; }
 .mu-jz .jz-arw { width: 34px; padding: 0; justify-content: center; }
 .mu-jz .go svg { width: 14px; height: 14px; }
 .mu-jz .t i { font-style: normal; }
+/* a Jazz Jam request: its stars and gold record from the game */
+.mu-jz .jz-req b { white-space: nowrap; margin-left: 2px; }
+.mu-jz .jz-st { width: 1.05em; height: 1.05em; vertical-align: -.18em; margin-left: 1px; }
 @media (max-width: 385px) { .mu-title h1.mu-h-long { font-size: 20px; white-space: nowrap; } }
 @media (max-width: 350px) { .mu-title h1.mu-h-long { font-size: 17px; } .mu-jz .t i { display: none; } }
 @media (max-width: 350px) { .mu-jz { gap: 5px; padding: 6px 6px; } .mu-jz .t span { font-size: 13px; } .mu-jz .t small { font-size: 10px; } .mu-jz .jz-arw { width: 30px; } .mu-jz .go { padding: 0 4px 0 8px; } }
