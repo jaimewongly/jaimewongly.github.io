@@ -113,6 +113,17 @@
     const s = seg(i), z = s.zone; if (s.deck || s.gap || s.waffle || s.rim || z === "falls" || z === "ramp" || (i < START + 4 && i > START - 4)) continue;
     for (const sd of [-1, 1]) { if (wet(s, sd, 3.2) || s.stack === sd || rn() < 0.6) continue; S(i, "pkBits" + ((rn() * 3) | 0), sd * (1.34 + rn() * 1.0)); }
   }
+  // THE GIANT BREAKFAST (glow-up 12-28): building-sized strawberries, blueberries, banana slices, orange halves, jam jars
+  // and a fork standing out in the fields on both sides (its own random numbers, so nothing else moves)
+  let seed3 = 23; const rg = () => ((seed3 = (seed3 * 9301 + 49297) % 233280) / 233280);
+  const GK = { meadow: ["pkGStraw0", "pkGBlue", "pkGBanana", "pkGOrange", "pkGStraw1", "pkGFork"], home: ["pkGOrange", "pkGStraw1", "pkGBlue", "pkGBanana", "pkGStraw0", "pkGJam0"],
+    court: ["pkGStraw0", "pkGBlue", "pkGBanana"], wiggle: ["pkGStraw1", "pkGBlue", "pkGStraw0", "pkGBlue"], toast: ["pkGJam0", "pkGBanana", "pkGJam1", "pkGOrange"] };
+  for (let i = 0, sd = 1, n = 0; i < N; i += 20 + Math.floor(rg() * 12), sd = -sd) {
+    const s = seg(i), L = GK[s.zone]; if (!L || s.deck || wet(s, sd, 10) || wet(s, -sd, 10)) continue;
+    if (sd < 0 && i > at.climb1 - 34 && i < at.climb1) continue;   // (the first stack sweeps in here)
+    const k = L[(n++ + Math.floor(rg() * 2)) % L.length];
+    S(i, k, sd * (k === "pkGFork" ? 4.6 : 5.4 + rg() * 2.4), { seg: i });
+  }
   // the meadow: muffin cottages, the welcome sign, strawberry bunting over the road, syrup-bottle lamps
   for (const [k, x, v] of [[30, -3.3, 0], [58, 3.5, 1], [84, -3.6, 1], [12, 3.4, 0]]) S(at.start + k, "pkMuffin" + v, x);
   for (const [k, x, v] of [[50, 3.6, 0], [90, -3.4, 1]]) S(at.meadow + k, "pkMuffin" + v, x);
@@ -124,8 +135,14 @@
   S(at.home + 60, "pkMug", 4.2, { ph: 1.3 }); S(at.court + 40, "pkEgg", -3.2); S(at.meadow + 30, "pkEgg", 3.0); S(at.wiggle + 40, "pkEgg", -3.4);
   // THE PANCAKE SWITCHBACKS: the stack's layers on the inside (one wall laid along the road), butter pats along the
   // ledge's edge on the outside (a fence of them), syrup dribbling over the edge now and then
+  // (glow-up: each stack's wall sweeps in to the road from out in the field, so where it starts you see the stack's
+  // round side come round to meet you and its rounded end far out, never a cut edge by the road; Jaime 12-28)
+  const SWEEP = 24, sweepX = (k) => 1.5 + 4.2 * sm(k / SWEEP);   // k pieces before the wall reaches the road
+  for (let k = SWEEP; k > 0; k -= 2) S(at.climb1 - k, "pkStack0", -sweepX(k));
+  const FIELDK = new Set(["pkStraw0", "pkStraw1", "pkBlue", "pkBanana", "pkCroiss", "pkMug", "pkBits0", "pkBits1", "pkBits2"]);   // (nothing left standing inside the stack)
+  for (let k = SWEEP + 1; k > 0; k--) { const s = seg(at.climb1 - k), wx = sweepX(Math.min(SWEEP, k)); s.sprites = s.sprites.filter((sp) => !(FIELDK.has(sp.kind) && sp.x < 0 && -sp.x > wx - 0.5)); }
   range(at.climb1 - 4, at.plat + 2, (s, i) => {
-    if (s.stack && (i - at.climb1) % 2 === 0) S(i, "pkStack" + (((i - at.climb1) >> 4) % 2), s.stack * 1.5);
+    if (s.stack && (i - at.climb1) % 2 === 0) S(i, "pkStack" + (((i - at.climb1) >> 4) % 2), s.stack * (i - at.ledge >= 0 && i - at.ledge < 10 ? 1.5 + 1.8 * sm(1 - (i - at.ledge) / 10) : 1.5));
     if (s.drop && (i - at.climb1) % 3 === 0) S(i, "pkLedge", -s.stack * 1.32);
     if (s.drop && (i - at.climb1) % 26 === 13) S(i, "pkButter", -s.stack * 1.62, { ph: i });
   });
@@ -147,8 +164,10 @@
   for (const [k, x] of [[16, -1.05], [48, 1.05], [80, -1.05]]) S(at.waffle + k, "pkMelt", x, { ph: k });
   // THE SYRUP FALLS: the falls face pouring off the cliff (seen from the shore), then the overhang arches you drive
   // under, the curtain on your right; the cliff on your left
-  S(at.falls - 3, "pkFallsFace", 0, { seg: at.falls - 3, wide: true });
-  for (let i = at.falls - 2, n = 0; i < at.bowl + 2; i += 3, n++) S(i, "pkArch", 0, { wide: true, seg: i, ph: n * 0.7, n });
+  // (glow-up: the tunnel drawn as rings, js/scenery-mountain.js's way: the mouth's face at the first ring, then a ring
+  // every 2 road pieces, each filling the band to the next, so it reads as one surface wrapped along the road)
+  S(at.falls - 3, "pkRing", 0, { wide: true, seg: at.falls - 3, portal: true, n: 0 });
+  for (let i = at.falls - 1, n = 1; i <= at.bowl + 1; i += 2, n++) S(i, "pkRing", 0, { wide: true, seg: i, n, exit: i + 2 > at.bowl + 1 });
   S(at.shore + 20, "pkSign1", -1.9);
   // THE CEREAL BOWL: the loops bobbing in the milk, the giant spoon, a strawberry slice; the bowl's glazed side on the
   // right with a daisy now and then

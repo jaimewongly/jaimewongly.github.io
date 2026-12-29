@@ -1430,19 +1430,29 @@
   }
   // ---------- the items' little moments, drawn ----------
   const speedLines = { a: 0 };
+  // (12-28, Jaime and both reviewers: the old ones, a straight stroke of one width with a see-through outline, read as
+  // "broken sticks"). Each is now one smooth streak: a fine point toward the middle of the view swelling to a rounded
+  // tail at the screen's edge, cream with the house outline, solid (it grows in and thins out instead of fading, so
+  // the outline never shows through the cream)
+  function streak(x0, y0, x1, y1, w) {   // a tapered streak from its point (x0, y0) to its round tail (x1, y1), w wide there
+    const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy) || 1, nx = -dy / l * w / 2, ny = dx / l * w / 2, ux = dx / l * w / 2, uy = dy / l * w / 2;
+    g.moveTo(x0, y0);
+    g.quadraticCurveTo(x0 + dx * 0.55 + nx * 1.25, y0 + dy * 0.55 + ny * 1.25, x1 + nx, y1 + ny);
+    g.bezierCurveTo(x1 + nx + ux * 1.3, y1 + ny + uy * 1.3, x1 - nx + ux * 1.3, y1 - ny + uy * 1.3, x1 - nx, y1 - ny);
+    g.quadraticCurveTo(x0 + dx * 0.55 - nx * 1.25, y0 + dy * 0.55 - ny * 1.25, x0, y0); g.closePath();
+  }
   function drawSpeedLines(str, a, t) {
-    const cx = W / 2, cy = (horizon - pitch) * 0.92, n = 26;
-    g.save(); g.lineCap = "round";
+    const cx = W / 2, cy = (horizon - pitch) * 0.92, n = 18, ol = Math.max(1, Math.min(W, H) * 0.003);
+    g.save(); g.lineJoin = "round"; g.strokeStyle = "rgba(122,78,50,.38)"; g.fillStyle = "#fffaf3"; g.lineWidth = ol;   // (a pale outline: a dark one made them toothpicks)
     for (let i = 0; i < n; i++) {
-      const side = i % 2 ? 1 : -1, e = -0.55 + ((i * 0.618) % 1) * 1.05, dx = side * Math.cos(e), dy = Math.sin(e);
+      const side = i % 2 ? 1 : -1, e = -0.42 + ((i * 0.618) % 1) * 0.9, dx = side * Math.cos(e), dy = Math.sin(e);
       const L = Math.min((side > 0 ? W - cx : cx) / Math.abs(dx), dy < 0 ? cy / -dy : (H - cy) / Math.max(1e-3, dy));
-      const p = (t * (1.5 + str * 1.3) + i * 0.381) % 1, f0 = 0.5 + 0.5 * p, f1 = Math.min(1.1, f0 + 0.16 + 0.14 * str);
-      const al = a * (p < 0.15 ? p / 0.15 : 1), lw = Math.max(3, Math.min(W, H) * (0.007 + 0.009 * p));
-      g.globalAlpha = al;
-      g.beginPath(); g.moveTo(cx + dx * L * f0, cy + dy * L * f0); g.lineTo(cx + dx * L * f1, cy + dy * L * f1);
-      g.strokeStyle = A.O; g.lineWidth = lw + 3.5; g.stroke(); g.strokeStyle = "#fffaf3"; g.lineWidth = lw; g.stroke();
+      const p = (t * (1.5 + str * 1.3) + i * 0.381) % 1, f0 = 0.62 + 0.42 * p, f1 = Math.min(1.08, f0 + 0.15 + 0.1 * str);
+      const k = a * (p < 0.18 ? p / 0.18 : 1), w = Math.max(2, Math.min(W, H) * (0.014 + 0.014 * p)) * k;
+      if (w < 1.2) continue;
+      g.beginPath(); streak(cx + dx * L * f0, cy + dy * L * f0, cx + dx * L * f1, cy + dy * L * f1, w); g.fill(); g.stroke();
     }
-    g.restore(); g.globalAlpha = 1;
+    g.restore();
   }
   function drawWfx(o, sx, sy, scl, clip) {
     const ww = o.size * scl * W / 2; if (ww < 0.8) return;
