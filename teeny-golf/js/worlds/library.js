@@ -205,12 +205,12 @@
         if (!(window.KIT_ART && KIT_ART.sp && KIT_ART.sp(ctx, 'library', key, 0, r * 0.45, (r * 2.1) / 40, 0))) chessTop(ctx, r, !!c.dark, c.piece, px);
       } },
       pouf: { k: null, d: 30, draw(ctx, c, r, T, px, st) { poufTop(ctx, r, c.c || 0, px, st && st.hit > 0.2); } },
-      chair: { k: null, d: 28, draw(ctx, c, r, T, px) {   // a red tub chair from above: its curved back and arms round a cream cushion
+      chair: { k: null, d: 28, draw(ctx, c, r, T, px) {   // a green tub chair from above: its curved back and arms round a cream cushion
         ctx.save(); ctx.rotate(c.a || 0);
-        circ(ctx, 0, 0, r); ctx.fillStyle = C.red; ctx.fill(); ink(ctx, px(2));
+        circ(ctx, 0, 0, r); ctx.fillStyle = '#6fae6a'; ctx.fill(); ink(ctx, px(2));
         ctx.beginPath(); ctx.ellipse(0, r * 0.18, r * 0.62, r * 0.56, 0, 0, TAU); ctx.fillStyle = C.cream; ctx.fill(); ink(ctx, px(1.6));
-        ctx.beginPath(); ctx.arc(0, 0, r * 0.82, PI * 1.12, PI * 1.88); ctx.lineWidth = px(1.4); ctx.strokeStyle = C.red2; ctx.stroke();
-        circ(ctx, 0, r * 0.18, 1.6); ctx.fillStyle = C.red3; ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.82, PI * 1.12, PI * 1.88); ctx.lineWidth = px(1.4); ctx.strokeStyle = '#8ccb84'; ctx.stroke();
+        circ(ctx, 0, r * 0.18, 1.6); ctx.fillStyle = '#4f8a4c'; ctx.fill();
         ctx.restore();
       } },
       stack: { k: null, d: 26, draw(ctx, c, r, T, px) {   // a stack of books on the floor, from above: three books turned a little each
