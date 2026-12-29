@@ -1,7 +1,7 @@
 /* Jazz Jam: the Emo crate. Each song here joins the set list in this order (the first one is open from the start,
  * each one played opens the next). Song fields and chart rules: docs/ADD-A-SONG.md. */
 JJ_SONGS.add("emo", [
-  { id: "porch-light", col: "#c7a6f0", name: "Porch Light, Left On", feel: "emo", bpm: 156, key: "D", blurb: "emo: twinkly guitars, then loud",
+  { id: "porch-light", col: "#c7a6f0", name: "Porch Light, Left On", feel: "emo", bpm: 156, key: "D", blurb: "twinkly guitars, then loud",
     band: ["lion", "pepper", "leelee", "luigi", "snowpig"], lead: "sax", lead2: "trumpet", seed: 181, compose: "emo", bright: true,
     sections: [
       [["Gmaj7", "A6", "F#m7", "Bm7"], "intro"],

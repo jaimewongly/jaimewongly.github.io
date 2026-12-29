@@ -453,6 +453,8 @@
     if (chorus && leadLine) leadLine.forEach(([a, d, m, g]) => add(t0 + a, "lead", { m: degMidi(key, g - 2), d: d * 0.94, inst: "trumpet", v: 0.55, g: 4, side: 1 }));
     if (chorus && bar.i % 2 === 1) [2, 2.5, 3, 3.5].forEach((b, j) => add(t0 + b, "pluck", { m: arp[arp.length - 1 - j] + 12 <= 91 ? arp[arp.length - 1 - j] + 12 : arp[arp.length - 1 - j], d: 0.5, v: 0.5, pan: 0.35, g: 4 }));
     if (top && bar.si > 3) add(t0, "crash", { v: 0.8, g: 4 });
+  }
+
   // ---------- emo and metalcore (songs 17 and 18): written out bar by bar ----------
   // These two don't use the jazz writer above: each bar's guitars, drums, lead and bass are set down here from small
   // hand-written figures, and every event kind starts with "ec" (their own voices in music.js: ecTwinkle, ecStrum,

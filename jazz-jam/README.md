@@ -39,7 +39,8 @@ finger down and it rings out). There is no fail: a missed note still plays, more
   card stays in the crate). The crate last opened is remembered.
   Jazz Club: Walking Home, Lamplight Stroll, Honey Toast, Marble Floor Shuffle, Brass Rail Blues, Spotlight Swing,
   Last Call. Ballads: Velvet Chairs, Midnight Navy, Teacup Waltz. Latin: Little Bossa, Rainy Window. Rockabilly:
-  Pompadour Bop. Country: Boots and Bluebells. Metal: Heavy Velvet, Thunder Paws. Pop: Glitter Paws.
+  Pompadour Bop. Country: Boots and Bluebells. Metal: Heavy Velvet, Thunder Paws. Emo: Porch Light, Left On.
+  Metalcore: Claws and Halos. Pop: Glitter Paws.
 - **The band's look per genre:** each genre names a `look` (GENRES in songs.js); game.js `drawBand(genre)` loads that
   look's stage drawing (`STAGES`: only `jazz`, img/stage.svg, so far), at song start and when a crate opens.
 - **Song notes** (numbered in the order they were written): 1 Walking Home, 2 Lamplight Stroll, 3 Honey Toast, 4 Velvet Chairs, 5 Marble Floor Shuffle, 6 Little Bossa,

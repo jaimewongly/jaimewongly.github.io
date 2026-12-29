@@ -48,7 +48,7 @@ without touching each other's files.
 | `id` | lower-case-with-dashes, unique across all genres, never changed once live |
 | `name`, `blurb` | the title (original, no real song's title) and a short lower-case line |
 | `col` | the record label colour on the menu (a house colour; it defaults to the crate's colour) |
-| `feel` | the band's way of playing: `walk`, `swing`, `bossa`, `ballad`, `waltz`, `rockabilly`, `metal`, `shred`, `country`, `pop`. A new feel is engine work (section 4). |
+| `feel` | the band's way of playing: `walk`, `swing`, `bossa`, `ballad`, `waltz`, `rockabilly`, `metal`, `shred`, `country`, `pop` (and `emo`, `core` with `compose`). A new feel is engine work (section 4). |
 | `bpm`, `bpb` | tempo, and beats a bar (3 for a waltz; default 4) |
 | `key` | the key (`"F"`, `"Cm"`, `"F#m"`); `end` is the last chord |
 | `band` | who plays: `lion` (always), `pepper` drums, `leelee` piano/synths, `luigi` sax, `snowpig` trumpet |
@@ -58,6 +58,7 @@ without touching each other's files.
 | `motifs` | the tune's call and answer: `[start beat, beats, degree]`, degrees counting up the chord's notes |
 | `tune` | (pop) a written-out tune by part, as scale degrees of the key (see Glitter Paws in `pop.js`) |
 | `sections` | `[chords a bar, bass style, lead part]`. Chords: `"Cm7 F7"` splits a bar; `"GM"` major triad, `"Em"` minor triad, plus `maj7 6 7 7b9 m7 m6 m7b5 dim7`. Styles: `two walk bossa waltz waltz2 ballad slap chug chug2 boom gallop blast break shredsolo popintro popverse poplift popchorus`. Parts: `head`, `solo`, `solo2` (pop: `verse`, `pre`, `hook`), or none. |
+| `compose` | a song written out bar by bar by its own writer function instead of the chord-chart writer (`"emo"`: emoBar, `"core"`: coreBar in songs.js; their sounds are the `ec...` kinds in music.js `EC_VOICES`). The writer's `note()` gives the chart; an optional per-note `gain` makes a quiet part quieter. A new composer is engine work (section 4). |
 | `heavy`, `bright`, `punch`, `finale` | the heavy bass bus (1 or 2), a brighter band, pop's punch bus, a two-round curtain call |
 
 Songs run about 65 to 90 seconds. Read two songs in the same genre before writing one.
@@ -96,7 +97,9 @@ Engine changes (songs.js, music.js) are shared by every song, so prove nothing e
        python jazz-jam/tools/render.py --out OUT/after --songs walking-home,teacup-waltz,little-bossa,pompadour-bop,thunder-paws --level 4
        python jazz-jam/tools/render.py --compare OUT/before OUT/after
 
-   Every `.chart.txt` (each note and band event) and `.wav` must say `same`. If one differs, the change leaked.
+   Every `.chart.txt` (each note and band event) must be byte for byte the same, and every `.wav` must say `same`
+   (the browser's offline renderer wobbles by a few steps in 32768 from run to run, so a WAV passes when no sample
+   moves more than 16 steps; the line shows the largest difference). If one differs, the change leaked.
 
 ## 5. Listen: render previews
 

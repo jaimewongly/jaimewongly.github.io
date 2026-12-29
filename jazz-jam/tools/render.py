@@ -5,8 +5,8 @@
     python jazz-jam/tools/render.py --compare BEFORE AFTER     # are two render folders the same, file for file?
 
 Each song gives OUT/<id>.wav (listen to it) and OUT/<id>.chart.txt (every bass note and band event). Renders use a
-seeded Math.random, so an unchanged song renders the same bytes every time: render before a change, render after,
-then --compare. --root renders another checkout (e.g. a worktree of origin/main) for the "before".
+seeded Math.random, so an unchanged song renders the same chart, and the same audio to within the renderer's own run-to-run
+noise (a few steps in 32768): render before a change, render after, then --compare. --root renders another checkout (e.g. a worktree of origin/main) for the "before".
 Port: --port (default 24480, the browser takes the next one). Stops only the server and browser it started.
 """
 import argparse, filecmp, json, os, subprocess, sys, time
@@ -33,6 +33,18 @@ http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(H, direct
 '''
 
 
+NOISE = 16   # in 16-bit steps (-66 dB): two renders of the same code differ by up to about 6
+
+
+def wav_diff(pa, pb):
+    import array, wave
+    def rd(p):
+        with wave.open(p) as w: return array.array("h", w.readframes(w.getnframes()))
+    x, y = rd(pa), rd(pb)
+    if len(x) != len(y): return None
+    return max((abs(i - j) for i, j in zip(x, y)), default=0)
+
+
 def compare(a, b):
     names = sorted(set(os.listdir(a)) | set(os.listdir(b)))
     bad = 0
@@ -41,7 +53,14 @@ def compare(a, b):
         if not (os.path.exists(pa) and os.path.exists(pb)):
             print("only in one:", n); bad += 1; continue
         same = filecmp.cmp(pa, pb, shallow=False)
-        print(("same     " if same else "DIFFERENT"), n)
+        note = ""
+        if not same and n.endswith(".wav"):
+            # the offline renderer is not bit-exact from run to run (the same code differs by a few steps in 32768),
+            # so a WAV counts as the same when no sample moves more than NOISE
+            d = wav_diff(pa, pb)
+            same = d is not None and d <= NOISE
+            note = f"  (largest sample difference {d} of 32767{', render noise' if same else ''})"
+        print(("same     " if same else "DIFFERENT"), n + note)
         bad += not same
     print("all the same" if not bad else f"{bad} differ")
     return bad
@@ -69,7 +88,7 @@ def main():
                 if b.js("window.ready === true"): break
             except Exception: pass
             time.sleep(0.2)
-        else: raise SystemExit("the renderer did not load")
+        else: raise SystemExit("the renderer did not load: " + str(b.js("window.bootError || '(no error caught)'")))
         ids = b.js("JJ_SONGS.SONGS.map((s) => s.id)") if a.all else [s for s in a.songs.split(",") if s]
         for sid in ids:
             job = {"song": sid, "level": a.level, "from": a.frm}

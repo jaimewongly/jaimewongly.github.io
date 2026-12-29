@@ -253,13 +253,13 @@
     $("crates").hidden = !!crate; $("cratesNote").hidden = !!crate; $("shelfHead").hidden = !crate; $("songs").hidden = !crate;
     if (!crate) {
       $("crates").innerHTML = liveGenres().map((g) => {
-        const list = songsIn(g.id), stars = list.reduce((t, s) => t + bestOf(s.id), 0), golds = list.filter((s) => perfectOf(s.id)).length, on = g.id === save.genre;
+        const list = songsIn(g.id), stars = list.reduce((t, s) => t + bestOf(s.id), 0), golds = list.filter((s) => perfectOf(s.id)).length, on = g.id === (save.genre || "jazz");
         return `<button class="crate${on ? " on" : ""}" data-g="${g.id}" aria-label="${g.name}: ${list.length} song${list.length === 1 ? "" : "s"}, ${stars} of ${list.length * 3} stars, ${golds} gold record${golds === 1 ? "" : "s"}">${crateArt(g)}<span class="cr-front"><b>${g.name}</b>
           <small><i class="cr-st${stars ? "" : " none"}">${ico("star", 13)}${stars}/${list.length * 3}</i><i class="cr-gd${golds ? "" : " none"}">${record("#ffd45e", true, 13)}${golds}/${list.length}</i></small></span></button>`;
       }).join("");
       $("cratesNote").textContent = `Every crate is open. Stars are for ${diffName()}.`;
       const done = S.SONGS.filter((s) => bestOf(s.id)).length, gold = S.SONGS.filter((s) => perfectOf(s.id)).length;
-      $("menuNote").textContent = done ? `${done} of ${S.SONGS.length} songs played on ${diffName()}${gold ? `, ${gold} Perfect take${gold === 1 ? "" : "s"}` : ""}. Play a song to open the next one in its crate.` : "Pick a crate. Play a song to open the next one in that crate.";
+      $("menuNote").textContent = done ? `${done} of ${S.SONGS.length} songs played on ${diffName()}${gold ? `, ${gold} Perfect take${gold === 1 ? "" : "s"}` : ""}.` : "Each song you play opens the next one in its crate.";
       return;
     }
     const g = genreOf(crate), list = songsIn(crate);

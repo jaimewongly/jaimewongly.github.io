@@ -1,13 +1,13 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>Jazz Jam render</title></head><body>
 <!-- Jazz Jam's offline renderer (driven by tools/render.py). It loads the same song and music scripts the game page
      loads, in the same order (read from ../index.html), then renders songs to WAV with a seeded Math.random, so two
-     renders of an unchanged song match sample for sample. -->
+     renders of an unchanged song give the same chart and the same audio (to within a few steps of render noise). -->
 <script>
 function seed(s) { Math.random = function () { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 async function boot() {
   const page = await (await fetch("../index.html", { cache: "no-store" })).text();
   const srcs = [...page.matchAll(/<script src="(js\/[^"?]+)/g)].map((m) => m[1]).filter((s) => !/game\.js$/.test(s));
-  for (const s of srcs) (0, eval)(await (await fetch("../" + s, { cache: "no-store" })).text());
+  for (const s of srcs) { try { (0, eval)(await (await fetch("../" + s, { cache: "no-store" })).text()); } catch (e) { window.bootError = s + ": " + e; throw e; } }
   window.ready = true;
 }
 function wav(buf, secs) {
