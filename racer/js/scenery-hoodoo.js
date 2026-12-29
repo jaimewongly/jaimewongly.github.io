@@ -110,36 +110,143 @@ window.BADLANDS = (() => {
   }
   const FA = () => window.FOSSIL_ART;
   const wrapSvg = (vb, inner) => `<svg viewBox="${vb.join(" ")}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+  // ---------- little drawing helpers (bake-time only) ----------
+  const lrng = (s) => () => ((s = (s * 9301 + 49297) % 233280) / 233280);   // a local seeded random (leaves the world's seed alone)
+  // a long bone: a shaft with two round knobs at each end, one outline round the lot, a darker tone down one side
+  function longBone(g, x1, y1, x2, y2, w, fill, shade) {
+    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
+    const r = w * 0.42, off = w * 0.3, lw = Math.max(3, w * 0.16), knobs = [];
+    for (const [x, y, s] of [[x1, y1, -1], [x2, y2, 1]]) for (const q of [-1, 1]) knobs.push([x + nx * off * q + ux * s * r * 0.3, y + ny * off * q + uy * s * r * 0.3]);
+    g.lineCap = "round";
+    const pass = (col, grow) => {
+      g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.strokeStyle = col; g.lineWidth = w * 0.8 + grow * 2; g.stroke();
+      g.beginPath(); for (const [x, y] of knobs) { g.moveTo(x + r + grow, y); g.arc(x, y, r + grow, 0, Math.PI * 2); } g.fillStyle = col; g.fill();
+    };
+    pass(O, lw); pass(fill || BONE, 0);
+    g.beginPath(); g.moveTo(x1 + ux * r - nx * w * 0.2, y1 + uy * r - ny * w * 0.2); g.lineTo(x2 - ux * r - nx * w * 0.2, y2 - uy * r - ny * w * 0.2);
+    g.strokeStyle = shade || BONE2; g.lineWidth = w * 0.24; g.stroke();
+    for (const k of [0, 2]) { const [x, y] = knobs[k]; circ(g, x - nx * r * 0.3, y - ny * r * 0.3, r * 0.5); g.fillStyle = shade || BONE2; g.fill(); }
+  }
+  function tag(g, x, by, s, txt) {   // a little numbered find tag on a peg
+    rr(g, x - 3 * s, by - 44 * s, 6 * s, 44 * s, 3 * s); fs(g, WOODL, 2.5 * s);
+    rr(g, x + 1 * s, by - 52 * s, 34 * s, 22 * s, 5 * s); fs(g, PAINT, 3 * s);
+    words(g, txt, x + 18 * s, by - 41 * s, 26 * s, 15 * s, "#c0703f");
+  }
+  function brush(g, x, y, ang, s) {   // a dig brush lying on its side: a wooden handle, a tin band, soft bristles
+    g.save(); g.translate(x, y); g.rotate(ang); g.lineJoin = "round";
+    rr(g, -40 * s, -5 * s, 48 * s, 10 * s, 5 * s); fs(g, WOOD, 3 * s);
+    rr(g, 4 * s, -8 * s, 11 * s, 16 * s, 3 * s); fs(g, GREY, 3 * s);
+    g.beginPath(); g.moveTo(15 * s, -9 * s); g.lineTo(32 * s, -11 * s); g.quadraticCurveTo(40 * s, 0, 32 * s, 11 * s); g.lineTo(15 * s, 9 * s); g.closePath(); fs(g, "#d6a26a", 3 * s);
+    g.restore();
+  }
+  function trowel(g, x, y, ang, s) {   // a pointing trowel lying flat: a red handle, a rounded steel blade
+    g.save(); g.translate(x, y); g.rotate(ang); g.lineJoin = "round";
+    rr(g, -44 * s, -5 * s, 30 * s, 10 * s, 5 * s); fs(g, RED, 3 * s);
+    rr(g, -16 * s, -3 * s, 12 * s, 6 * s, 2 * s); fs(g, GREYD, 2.5 * s);
+    g.beginPath(); g.moveTo(-6 * s, -12 * s); g.quadraticCurveTo(26 * s, -12 * s, 36 * s, 0); g.quadraticCurveTo(26 * s, 12 * s, -6 * s, 12 * s); g.quadraticCurveTo(-10 * s, 0, -6 * s, -12 * s); g.closePath(); fs(g, GREY, 3 * s);
+    g.beginPath(); g.moveTo(0, 2 * s); g.lineTo(22 * s, 2 * s); g.strokeStyle = GREYD; g.lineWidth = 3.5 * s; g.lineCap = "round"; g.stroke();
+    g.restore();
+  }
+  function lance(g, x, y, ang, len, wid) {   // a pointed leaf from (x, y) along ang, wid wide (adds to the current path)
+    const c = Math.cos(ang), s = Math.sin(ang), nx = -s, ny = c;
+    g.moveTo(x, y);
+    g.quadraticCurveTo(x + c * len * 0.45 + nx * wid, y + s * len * 0.45 + ny * wid, x + c * len, y + s * len);
+    g.quadraticCurveTo(x + c * len * 0.45 - nx * wid, y + s * len * 0.45 - ny * wid, x, y);
+  }
+  function leafLobe(g, cx, cy, rx, ry, n, rot) {   // a leafy mass: an oval edged with pointed leaf tips (not a circle blob)
+    const st = Math.PI * 2 / n, P = (a, k) => [cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k];
+    g.beginPath(); g.moveTo(...P(rot, 1));
+    for (let i = 0; i < n; i++) { const a = rot + i * st; g.quadraticCurveTo(...P(a + st * 0.22, 1.12), ...P(a + st * 0.62, 1.15)); g.quadraticCurveTo(...P(a + st * 0.86, 1.05), ...P(a + st, 1)); }
+    g.closePath();
+  }
+  // a banded badlands rock (the hoodoos' cream, orange and tan layers) with a flat top facet and a shady right side
+  function stratRock(g, x, by, hw, h, lw) {
+    const path = () => { g.beginPath(); g.moveTo(x - hw, by); g.quadraticCurveTo(x - hw - 2, by - h * 0.7, x - hw * 0.55, by - h); g.lineTo(x + hw * 0.4, by - h + h * 0.05); g.quadraticCurveTo(x + hw + 2, by - h * 0.6, x + hw, by); g.closePath(); };
+    path(); g.fillStyle = CREAM; g.fill(); g.save(); path(); g.clip();
+    bandsOn(g, x - hw - 4, by - h, hw * 2 + 8, h, [[0.24, 0.4, OCHRE], [0.4, 0.5, CREAM], [0.5, 0.66, "#e3a473"], [0.66, 0.78, PUTTY], [0.78, 1, OCHRED]]);
+    g.beginPath(); g.moveTo(x - hw * 0.55, by - h); g.lineTo(x + hw * 0.4, by - h + h * 0.05); g.lineTo(x + hw * 0.5, by - h * 0.8); g.lineTo(x - hw * 0.72, by - h * 0.82); g.closePath(); g.fillStyle = "#fbf1dd"; g.fill();
+    g.fillStyle = "rgba(122,78,50,.12)"; g.fillRect(x + hw * 0.45, by - h, hw, h);
+    g.restore(); path(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+  }
+  // a fossil fern frond: a curving stem, paired pointed leaflets smaller toward its curled tip; on a stone slab, or a
+  // faint imprint in the rock (slab false)
+  function fernPrint(g, cx, cy, s, slab, ang) {
+    g.save(); g.translate(cx, cy); if (ang) g.rotate(ang); g.lineJoin = "round"; g.lineCap = "round";
+    const lw = Math.max(2.5, s * 0.016);
+    if (slab) {
+      const sl = () => { g.beginPath(); g.moveTo(-s * 0.3, -s * 0.42); g.quadraticCurveTo(s * 0.1, -s * 0.5, s * 0.36, -s * 0.36); g.quadraticCurveTo(s * 0.46, 0, s * 0.34, s * 0.36); g.quadraticCurveTo(0, s * 0.48, -s * 0.34, s * 0.38); g.quadraticCurveTo(-s * 0.46, 0, -s * 0.3, -s * 0.42); g.closePath(); };
+      sl(); g.fillStyle = "#d3c4a9"; g.fill(); g.save(); sl(); g.clip(); g.beginPath(); g.ellipse(s * 0.12, s * 0.3, s * 0.5, s * 0.2, -0.2, 0, Math.PI * 2); g.fillStyle = "#c3b190"; g.fill(); g.restore();
+      sl(); g.strokeStyle = O; g.lineWidth = lw * 1.4; g.stroke();
+    }
+    const A = [-s * 0.18, s * 0.34], C = [s * 0.2, s * 0.06], B = [s * 0.04, -s * 0.32];
+    const q = (t, i) => (1 - t) * (1 - t) * A[i] + 2 * (1 - t) * t * C[i] + t * t * B[i], dq = (t, i) => 2 * (1 - t) * (C[i] - A[i]) + 2 * t * (B[i] - C[i]);
+    const col = slab ? "#b8996f" : "rgba(122,78,50,.2)";
+    g.beginPath();
+    for (let i = 0; i < 9; i++) { const t = 0.08 + i * 0.1, x = q(t, 0), y = q(t, 1), a = Math.atan2(dq(t, 1), dq(t, 0)), L = s * 0.2 * (1 - t * 0.65); for (const sd of [-1, 1]) lance(g, x, y, a + sd * 1.05, L, L * 0.5); }
+    if (slab) { g.strokeStyle = O; g.lineWidth = lw; g.stroke(); }
+    g.fillStyle = col; g.fill();
+    if (slab) { g.beginPath(); for (let i = 0; i < 9; i++) { const t = 0.08 + i * 0.1, x = q(t, 0), y = q(t, 1), a = Math.atan2(dq(t, 1), dq(t, 0)), L = s * 0.2 * (1 - t * 0.65); for (const sd of [-1, 1]) { g.moveTo(x, y); g.lineTo(x + Math.cos(a + sd * 1.05) * L * 0.7, y + Math.sin(a + sd * 1.05) * L * 0.7); } } g.strokeStyle = "#9a7a55"; g.lineWidth = lw * 0.9; g.stroke(); }
+    g.beginPath(); g.moveTo(...A); g.quadraticCurveTo(...C, ...B); g.strokeStyle = slab ? O : col; g.lineWidth = s * 0.05; g.stroke();
+    if (slab) { g.strokeStyle = "#a3815a"; g.lineWidth = s * 0.026; g.stroke(); }
+    g.beginPath(); g.arc(B[0] - s * 0.035, B[1], s * 0.035, 0, Math.PI * 1.7); g.strokeStyle = slab ? "#a3815a" : col; g.lineWidth = s * 0.03; g.stroke();
+    g.restore();
+  }
+  // a Stegosaurus plate: a broad rounded pentagon, a ridge up its middle, its right face a shade darker
+  function pentPlate(g, x, b, h, w, fill, face, ridge, lw) {
+    const pts = [[x - w * 0.74, b], [x - w, b - h * 0.56], [x, b - h], [x + w, b - h * 0.6], [x + w * 0.74, b]], R = [w * 0.1, w * 0.5, w * 0.55, w * 0.5, w * 0.1];
+    const path = () => { g.beginPath(); g.moveTo(x, b); for (let i = 0; i < 5; i++) { const p = pts[i], n = pts[(i + 1) % 5]; g.arcTo(p[0], p[1], n[0], n[1], R[i]); } g.closePath(); };
+    path(); g.fillStyle = fill; g.fill();
+    g.save(); path(); g.clip(); g.fillStyle = face; g.fillRect(x + w * 0.06, b - h - 4, w * 1.3, h + 8); g.restore();
+    g.beginPath(); g.moveTo(x, b - 4); g.lineTo(x, b - h * 0.8); g.strokeStyle = ridge; g.lineWidth = Math.max(4, w * 0.1); g.lineCap = "round"; g.stroke();
+    path(); g.strokeStyle = O; g.lineWidth = lw; g.lineJoin = "round"; g.stroke();
+  }
+  const SKK = { O, bone: BONE, bone2: BONE2, far: "#e9d6ae", hole: HOLE, plate: "#e8c991", ghost: false };   // Hoodoo Digs' own bone colours
 
   // ---------- the pictures ----------
-  function sage(v) {   // a sage bush: soft grey-green lobes, lighter tips
+  function sage(v) {   // a low silvery sagebrush: short woody stems under a soft mound of grey-green leaves, a fringe of small fronds, a few pale yellow flecks
     const W = [180, 220, 150][v], H = [96, 112, 84][v];
     return bake(W, H, (g) => {
-      foot(g, W / 2, H - 6, W * 0.42, 5);
-      seed = 31 + v * 7; const lobes = [];
-      for (let i = 0; i < 6 + v; i++) lobes.push([W * (0.18 + 0.64 * rnd()), H * (0.42 + 0.32 * rnd()), H * (0.2 + 0.12 * rnd())]);
-      lobes.sort((a, b) => a[1] - b[1]);
-      g.beginPath(); for (const [x, y, r] of lobes) { g.moveTo(x + r, y); g.arc(x, y, r, 0, Math.PI * 2); } for (let i = 0; i < 5; i++) { const x = W * (0.16 + i * 0.17), r = H * 0.2; g.moveTo(x + r, H - 6 - r * 0.6); g.arc(x, H - 6 - r * 0.6, r, 0, Math.PI * 2); }
-      g.strokeStyle = O; g.lineWidth = 6; g.stroke(); g.fillStyle = v === 1 ? SAGED : SAGE; g.fill();
-      for (const [x, y, r] of lobes) { circ(g, x - r * 0.25, y - r * 0.3, r * 0.42); g.fillStyle = SAGEL; g.fill(); }
-      g.strokeStyle = BARKD; g.lineWidth = 3; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(W * (0.38 + k * 0.12), H - 6); g.lineTo(W * (0.36 + k * 0.13), H - 22); g.stroke(); }
+      g.lineJoin = "round"; g.lineCap = "round";
+      foot(g, W / 2, H - 5, W * 0.42, 5);
+      const r = lrng(31 + v * 7), base = H - 7, cx = W / 2, my = base - H * 0.42, mrx = W * 0.36, mry = H * 0.27;
+      for (let k = 0; k < 4; k++) { const o = k / 3 - 0.5, x0 = cx + o * W * 0.12; g.beginPath(); g.moveTo(x0, base + 2); g.quadraticCurveTo(x0, base - H * 0.12, cx + o * W * 0.4, my + mry * 0.4); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = BARK; g.lineWidth = 4.5; g.stroke(); }
+      const fr = [];
+      for (let j = 0; j < 26; j++) { const u = j / 25 - 0.5, sx = cx + u * mrx * 1.7 + (r() - 0.5) * 6, sy = my + mry * (0.1 + 0.5 * r()) + Math.abs(u) * mry * 0.6, ang = -Math.PI / 2 + u * 1.9 + (r() - 0.5) * 0.35, len = H * (0.2 + 0.1 * r()) * (1 - Math.abs(u) * 0.5); fr.push([sx, sy, ang, len]); }
+      // the fronds' outline first, then the mound and the fronds over it, so it reads as one soft bush
+      g.beginPath(); for (const [x, y, a, l] of fr) lance(g, x, y, a, l, l * 0.36); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+      leafLobe(g, cx, my, mrx, mry, 14, r()); g.strokeStyle = O; g.lineWidth = 4.5; g.stroke(); g.fillStyle = "#77856a"; g.fill();
+      g.beginPath(); for (const [x, y, a, l] of fr) lance(g, x, y, a, l, l * 0.36); g.fillStyle = "#9aa88a"; g.fill();
+      g.beginPath(); for (let j = 0; j < fr.length; j += 2) { const [x, y, a, l] = fr[j]; lance(g, x + Math.cos(a) * l * 0.3, y + Math.sin(a) * l * 0.3, a, l * 0.55, l * 0.16); } g.fillStyle = "#b9c5a8"; g.fill();   // pale silvery streaks
+      for (const j of [5, 12, 19]) { const [x, y, a, l] = fr[j]; circ(g, x + Math.cos(a) * l * 0.95, y + Math.sin(a) * l * 0.95, 2.6); g.fillStyle = "#f1dc84"; g.fill(); }
     });
   }
-  function grass(v) {   // pale prairie grass tufts
+  function grass(v) {   // a soft prairie grass tuft: broad wheat blades with round tips, tan inner blades, two or three seed heads
     return bake(130, 76, (g) => {
-      foot(g, 65, 70, 50, 4); seed = 51 + v;
-      for (let i = 0; i < 11; i++) {
-        const x = 22 + i * 8 + rnd() * 4, h = 34 + rnd() * 34, lean = (rnd() - 0.5) * 26;
-        g.beginPath(); g.moveTo(x - 4, 72); g.quadraticCurveTo(x + lean * 0.3, 72 - h * 0.6, x + lean, 72 - h); g.quadraticCurveTo(x + lean * 0.3 + 3, 72 - h * 0.5, x + 4, 72); g.closePath();
-        fs(g, v ? "#dccb92" : "#cfc488", 3);
+      g.lineJoin = "round"; g.lineCap = "round";
+      foot(g, 65, 71, 50, 4);
+      const r = lrng(51 + v * 5), B = 72, bl = [];
+      for (let i = 0; i < 9; i++) { const x = 26 + i * 9.6 + r() * 4, h = 24 + r() * 24 + (i > 2 && i < 6 ? 8 : 0), lean = (x - 65) * 0.35 + (r() - 0.5) * 12; bl.push([x, h, lean, 6 + r() * 2.5]); }
+      const blade = (x, h, lean, w) => { const tx = x + lean, ty = B - h; g.moveTo(x - w, B); g.quadraticCurveTo(x - w * 0.5 + lean * 0.3, B - h * 0.55, tx - w * 0.35, ty + 3); g.quadraticCurveTo(tx, ty - 3, tx + w * 0.35, ty + 3); g.quadraticCurveTo(x + w * 0.5 + lean * 0.3, B - h * 0.5, x + w, B); g.closePath(); };
+      const heads = v ? [[1, 1.25], [6, 1.2]] : [[2, 1.3], [5, 1.2], [8, 1.15]];
+      for (const [i, k] of heads) {
+        const [x, h, lean] = bl[i], tx = x + lean * k, ty = Math.max(24, B - h * k - 6);
+        g.beginPath(); g.moveTo(x, B - 8); g.quadraticCurveTo(x + lean * 0.4, B - h * 0.7, tx, ty); g.strokeStyle = O; g.lineWidth = 5; g.stroke(); g.strokeStyle = "#c9a465"; g.lineWidth = 2.4; g.stroke();
+        g.beginPath(); for (let j = 0; j < 3; j++) { const y = ty + 2 - j * 6; lance(g, tx, y, -Math.PI / 2 - 0.55, 9, 6); lance(g, tx, y, -Math.PI / 2 + 0.55, 9, 6); } lance(g, tx, ty - 12, -Math.PI / 2, 10, 6);
+        g.strokeStyle = O; g.lineWidth = 2.6; g.stroke(); g.fillStyle = "#e2c27a"; g.fill();
       }
+      g.beginPath(); for (const b of bl) blade(...b); g.strokeStyle = O; g.lineWidth = 4.5; g.stroke(); g.fillStyle = v ? "#e8cd8c" : "#e2c27a"; g.fill();
+      g.beginPath(); for (let i = 1; i < bl.length; i += 2) { const [x, h, lean, w] = bl[i]; blade(x + 1, h * 0.72, lean * 0.7, w * 0.42); } g.fillStyle = "#c9a465"; g.fill();   // the tan inner blades
     });
   }
-  function rock(v) {   // ironstone cobbles and a grey clay lump
+  function rock(v) {   // banded badlands rocks (the hoodoos' layers), a flat top, a pebble or two, a sprig of sage
     return bake(150, 80, (g) => {
-      foot(g, 75, 74, 62, 5);
-      const R = v ? [[50, 56, 34, 22, RUST], [100, 60, 26, 18, GREY], [78, 64, 18, 12, "#c98f6a"]] : [[64, 54, 40, 26, GREY], [108, 62, 22, 14, RUST]];
-      for (const [x, y, rx, ry, c] of R) { g.beginPath(); g.ellipse(x, y, rx, ry, 0, Math.PI, 0); g.lineTo(x + rx, 74); g.lineTo(x - rx, 74); g.closePath(); fs(g, c, 5); g.beginPath(); g.ellipse(x - rx * 0.25, y - ry * 0.35, rx * 0.35, ry * 0.25, 0, 0, Math.PI * 2); g.fillStyle = "rgba(255,255,255,.28)"; g.fill(); }
+      g.lineJoin = "round"; g.lineCap = "round";
+      foot(g, 75, 75, 62, 5);
+      const R = v ? [[50, 34, 46], [108, 24, 30]] : [[64, 44, 52], [120, 20, 24]];
+      for (const [x, hw, h] of R) stratRock(g, x, 75, hw, h, 4.5);
+      for (const [x, y, rx, ry, c] of [[15, 73, 7, 4.5, GREY], [139, 73, 6, 4, OCHRE]]) { ell(g, x, y, rx, ry); fs(g, c, 3); }
+      const sx = v ? 84 : 102, L = [[-1.0, 17], [-1.35, 21], [-1.75, 20], [-2.1, 16]];
+      g.beginPath(); for (const [a, l] of L) lance(g, sx, 75, a, l, l * 0.42); g.strokeStyle = O; g.lineWidth = 3.5; g.stroke(); g.fillStyle = "#9aa88a"; g.fill();
     });
   }
   function tent(v) {   // a canvas dig tent: a wall tent, one flap rolled up, guy ropes, a little pennant
@@ -179,18 +286,29 @@ window.BADLANDS = (() => {
       g.beginPath(); g.ellipse(244, 108, 22, 6, 0, Math.PI, 0); fs(g, "#b88a64", 4);
     });
   }
-  function grid() {   // a string-grid dig square: pegs, strings across, the dug pit with a bone showing
+  function grid() {   // a string-grid dig square: fat stakes with red tops, thick string, a tan floor with every other square dug, a bone showing
     const W = 400, H = 120;
     return bake(W, H, (g) => {
-      g.beginPath(); g.moveTo(20, H - 8); g.lineTo(60, 56); g.lineTo(340, 56); g.lineTo(380, H - 8); g.closePath(); fs(g, "#d8c29a", 5);
-      g.beginPath(); g.moveTo(70, H - 14); g.lineTo(92, 66); g.lineTo(308, 66); g.lineTo(330, H - 14); g.closePath(); g.fillStyle = "#c9ad82"; g.fill();
-      g.beginPath(); g.moveTo(130, 92); g.lineTo(250, 84); g.strokeStyle = O; g.lineWidth = 15; g.stroke(); g.strokeStyle = BONE; g.lineWidth = 9; g.stroke();
-      for (const [x, y] of [[130, 92], [250, 84]]) { circ(g, x, y - 5, 8); fs(g, BONE, 4); circ(g, x, y + 5, 8); fs(g, BONE, 4); }
-      g.strokeStyle = "#fffaf3"; g.lineWidth = 2.6;
-      const px = [20, 120, 200, 280, 380];
-      for (const x of px) { g.beginPath(); g.moveTo(x, H - 8); g.lineTo(lerp(60, 340, (x - 20) / 360), 56); g.stroke(); }
-      for (const t of [0, 0.5, 1]) { g.beginPath(); g.moveTo(lerp(20, 60, t), lerp(H - 8, 56, t)); g.lineTo(lerp(380, 340, t), lerp(H - 8, 56, t)); g.stroke(); }
-      for (const [x, y] of [[20, H - 8], [380, H - 8], [60, 56], [340, 56], [200, H - 8]]) { rr(g, x - 5, y - 30, 10, 32, 3); fs(g, WOODL, 3.5); }
+      g.lineJoin = "round"; g.lineCap = "round";
+      const P = (u, t) => [lerp(lerp(24, 376, u), lerp(64, 336, u), t), lerp(H - 10, 60, t)];
+      foot(g, W / 2, H - 6, 190, 5);
+      g.beginPath(); g.moveTo(...P(0, 0)); g.lineTo(...P(1, 0)); g.lineTo(...P(1, 1)); g.lineTo(...P(0, 1)); g.closePath(); fs(g, "#dcc79f", 5);
+      const cols = 4, rows = 2;
+      for (let c = 0; c < cols; c++) for (let rw = 0; rw < rows; rw++) if ((c + rw) % 2 === 0) {
+        const a = P(c / cols + 0.02, rw / rows + 0.05), b = P((c + 1) / cols - 0.02, rw / rows + 0.05), d = P((c + 1) / cols - 0.02, (rw + 1) / rows - 0.05), e = P(c / cols + 0.02, (rw + 1) / rows - 0.05);
+        g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineTo(...d); g.lineTo(...e); g.closePath(); g.fillStyle = "#c4a676"; g.fill();
+        g.beginPath(); g.moveTo(...e); g.lineTo(...d); g.lineTo(d[0], d[1] + 7); g.lineTo(e[0], e[1] + 7); g.closePath(); g.fillStyle = "#a98b62"; g.fill();   // the dug square's far wall
+      }
+      { const a = P(0.55, 0.16), b = P(0.71, 0.3); longBone(g, a[0], a[1], b[0], b[1], 13); }   // a bone showing in a dug square
+      const str = (p, q) => { g.beginPath(); g.moveTo(...p); g.lineTo(...q); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); g.strokeStyle = PAINT; g.lineWidth = 3.4; g.stroke(); };
+      for (let c = 0; c <= cols; c++) str(P(c / cols, 0), P(c / cols, 1));
+      for (let rw = 0; rw <= rows; rw++) str(P(0, rw / rows), P(1, rw / rows));
+      for (let rw = rows; rw >= 0; rw--) for (let c = 0; c <= cols; c++) {
+        if (rw === 1 && c % 2) continue;
+        const [x, y] = P(c / cols, rw / rows), s = 1 - rw * 0.16;
+        rr(g, x - 7 * s, y - 32 * s, 14 * s, 34 * s, 4 * s); fs(g, WOODL, 4);
+        rr(g, x - 8 * s, y - 40 * s, 16 * s, 12 * s, 4 * s); fs(g, RED, 4);
+      }
     });
   }
   function barrow() {   // a wheelbarrow with a pick and a shovel
@@ -216,7 +334,7 @@ window.BADLANDS = (() => {
       for (const [x, y] of [[118, 25], [118, 36], [202, 25], [202, 36]]) { circ(g, x, y, 7); fs(g, BONE, 3.5); }
     });
   }
-  function jsign(v) {   // the climb sign: a little Brachio on a diamond sign (v1: "Big jump!" with a kart flying)
+  function jsign(v) {   // the climb sign: a little Brachio on a diamond sign (v1: falling rocks, three tumbling off a ledge)
     return bake(240, 250, (g) => {
       foot(g, 120, 244, 60, 5);
       rr(g, 110, 120, 20, 126, 5); fs(g, WOODD, 5);
@@ -227,10 +345,14 @@ window.BADLANDS = (() => {
         g.beginPath(); g.moveTo(58, 132); g.quadraticCurveTo(84, 118, 104, 116); g.lineTo(132, 112); g.quadraticCurveTo(146, 92, 150, 62); g.lineWidth = 12; g.stroke();
         g.beginPath(); g.ellipse(160, 58, 16, 9, -0.15, 0, Math.PI * 2); g.fillStyle = O; g.fill();
         for (const x of [98, 110, 126, 138]) { g.beginPath(); g.moveTo(x, 116); g.lineTo(x, 146); g.lineWidth = 8; g.stroke(); }
-      } else {   // a kart flying up off a ramp, three speed lines
-        g.beginPath(); g.moveTo(48, 150); g.lineTo(112, 150); g.lineTo(112, 126); g.closePath(); g.fillStyle = O; g.fill();
-        rr(g, 120, 82, 56, 28, 8); g.fillStyle = O; g.fill(); circ(g, 130, 114, 8); g.fill(); circ(g, 166, 114, 8); g.fill();
-        g.lineWidth = 5; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(64 + k * 8, 90 + k * 14); g.lineTo(104 + k * 6, 88 + k * 12); g.stroke(); }
+      } else {
+        g.save(); g.beginPath(); g.moveTo(120, 34); g.lineTo(196, 108); g.lineTo(120, 182); g.lineTo(44, 108); g.closePath(); g.clip(); g.fillStyle = O;
+        g.beginPath(); g.moveTo(30, 84); g.lineTo(94, 84); g.quadraticCurveTo(106, 86, 103, 98); g.lineTo(96, 122); g.lineTo(102, 200); g.lineTo(30, 200); g.closePath(); g.fill();   // the ledge
+        g.fillRect(90, 168, 130, 40);   // the ground below
+        g.restore();
+        const stone = (x, y, r, a) => { g.beginPath(); for (let k = 0; k < 6; k++) { const t = a + k / 6 * Math.PI * 2, q = r * (k % 2 ? 0.84 : 1); k ? g.lineTo(x + Math.cos(t) * q, y + Math.sin(t) * q) : g.moveTo(x + Math.cos(t) * q, y + Math.sin(t) * q); } g.closePath(); g.fillStyle = O; g.fill(); g.lineWidth = 5; g.stroke(); };
+        stone(126, 86, 13, 0.3); stone(146, 118, 11.5, 1.1); stone(144, 150, 10, 0.6);
+        g.lineWidth = 4; for (const [x, y, rr0] of [[124, 86, 21], [144, 118, 19], [142, 150, 17]]) { g.beginPath(); g.arc(x, y, rr0, Math.PI * 1.05, Math.PI * 1.45); g.stroke(); }
       }
     });
   }
@@ -244,17 +366,23 @@ window.BADLANDS = (() => {
   function cliff(v) {
     const W = 600, H = 520;
     return bake(W, H, (g) => {
+      g.lineJoin = "round"; g.lineCap = "round";
       const top = (x) => 30 + 26 * Math.sin(x / W * Math.PI * 2 + v * 2) + 14 * Math.sin(x / W * Math.PI * 6 + v);
       g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 10) g.lineTo(x, top(x)); g.lineTo(W, H); g.closePath();
       g.save(); g.clip(); bandsOn(g, 0, 0, W, H, BANDS);
-      g.strokeStyle = "rgba(122,78,50,.25)"; g.lineWidth = 3;
-      for (const b of [0.2, 0.42, 0.58, 0.8]) { g.beginPath(); for (let x = 0; x <= W; x += 20) g.lineTo(x, H * b + Math.sin(x * 0.03 + v) * 5); g.stroke(); }
-      seed = 91 + v; for (let k = 0; k < 14; k++) { const x = rnd() * W, y = H * (0.3 + rnd() * 0.6); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 6, y + 30 + rnd() * 30); g.strokeStyle = "rgba(122,78,50,.18)"; g.lineWidth = 4; g.stroke(); }
+      g.fillStyle = "rgba(122,78,50,.14)";   // the ledges: a soft darker step under each harder band
+      for (const b of [0.2, 0.42, 0.58, 0.8]) { g.beginPath(); for (let x = 0; x <= W; x += 20) g.lineTo(x, H * b + Math.sin(x * 0.03 + v) * 5); for (let x = W; x >= 0; x -= 20) g.lineTo(x, H * b + 12 + Math.sin(x * 0.03 + v) * 5); g.closePath(); g.fill(); }
+      const r = lrng(91 + v);
+      g.fillStyle = "rgba(122,78,50,.2)";   // a few chunky crevices
+      for (let k = 0; k < 6; k++) { const x = 40 + r() * (W - 80), y = H * (0.26 + r() * 0.55), L = 40 + r() * 40, w = 7 + r() * 5;
+        g.beginPath(); g.moveTo(x - w, y); g.quadraticCurveTo(x - w * 0.4, y + L * 0.5, x + 2, y + L); g.quadraticCurveTo(x + w * 0.5, y + L * 0.45, x + w, y); g.quadraticCurveTo(x, y - 4, x - w, y); g.closePath(); g.fill(); }
+      { const x = 90 + r() * 140 + v * 240, y = H * 0.48; circ(g, x, y, 16); fs(g, "#efd9b0", 4); g.beginPath(); for (let a = 0; a < Math.PI * 4.6; a += 0.2) { const q = 2 + a * 0.85; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.strokeStyle = OCHRED; g.lineWidth = 3.5; g.stroke(); }   // a little ammonite
+      { const x = 400 - v * 250 + r() * 60, y = H * 0.64; longBone(g, x - 26, y + 5, x + 26, y - 5, 14); }   // a chip of bone
       g.restore();
       g.beginPath(); for (let x = 0; x <= W; x += 10) g.lineTo(x, top(x)); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
     }, 1.5);
   }
-  // a find set into a slab of cliff rock (Hoodoo Digs' own drawing): the giant ammonite, a fish, a Parasaurolophus skull
+  // a find set into a slab of cliff rock (Hoodoo Digs' own drawing): the giant ammonite, a fish, the petrified log (and our own fern frond)
   function inset(id, big) {
     const W = big ? 520 : 360, H = big ? 470 : 320;
     return bake(W, H, (g) => {
@@ -265,7 +393,9 @@ window.BADLANDS = (() => {
       // the find, in a soft dug-out hollow
       const s = big ? 340 : 230, cx = W / 2, cy = H * 0.52;
       ell(g, cx, cy, s * 0.6, s * 0.48); g.fillStyle = "#c9ad82"; g.fill(); g.strokeStyle = "rgba(122,78,50,.5)"; g.lineWidth = 4; g.stroke();
-      if (fa) { const b = fa.box(id), k = s / Math.max(b[2], b[3]); svgDraw(g, fa.find(id), cx - b[2] * k / 2, cy - b[3] * k / 2, b[2] * k, b[3] * k); }
+      if (id === "fern") fernPrint(g, cx, cy, s * 0.95, true);   // a fossil fern frond (it was a trilobite: no bugs in the house)
+      else if (fa) { const b = fa.box(id), k = s / Math.max(b[2], b[3]); svgDraw(g, fa.find(id), cx - b[2] * k / 2, cy - b[3] * k / 2, b[2] * k, b[3] * k); }
+      if (id === "wood") { fernPrint(g, cx - s * 0.3, cy - s * 0.34, s * 0.42, false, -1.35); fernPrint(g, cx + s * 0.3, cy + s * 0.34, s * 0.4, false, 1.75); }   // fern imprints in the rock beside the log
       if (big) { // little pick marks round the hollow
         g.strokeStyle = "rgba(122,78,50,.35)"; g.lineWidth = 4; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; g.beginPath(); g.moveTo(cx + Math.cos(a) * s * 0.66, cy + Math.sin(a) * s * 0.52); g.lineTo(cx + Math.cos(a) * s * 0.74, cy + Math.sin(a) * s * 0.58); g.stroke(); }
       }
@@ -277,7 +407,7 @@ window.BADLANDS = (() => {
     return bake(W, H, (g) => {
       const fa = FA(); if (!fa) return;
       foot(g, W / 2, H - 6, W * 0.42, 6);
-      const svg = group ? fa.hoodooCluster(W / 2, H - 4, 300 + v * 40, 36, HOO, 3.2, v === 1) : fa.hoodooOne(W / 2, H - 4, [360, 300, 380, 240][v], [40, 36, 46, 34][v], HOO, 3.2, { v, cap: v !== 2 });
+      const svg = group ? fa.hoodooCluster(W / 2, H - 4, 300 + v * 40, 36, HOO, 3.2, v === 1) : fa.hoodooOne(W / 2, H - 4, [360, 300, 380, 240][v], [40, 36, 46, 34][v], HOO, 3.2, { v, cap: true });
       svgDraw(g, wrapSvg([0, 0, W, H], svg), 0, 0, W, H);
     }, 2);
   }
@@ -308,46 +438,69 @@ window.BADLANDS = (() => {
       g.strokeStyle = "rgba(122,78,50,.25)"; g.lineWidth = 4; for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(60 + k * 70, H - 50 + (k % 2) * 12); g.lineTo(90 + k * 70, H - 46 + (k % 2) * 12); g.stroke(); }
     }, 1.5);
   }
-  function plates() {   // a row of Stegosaurus back plates standing out of the ground, the spine just showing
+  function plates() {   // a run of a Stegosaurus's back by the road: broad rounded plates in two staggered rows on a curved ridge of bone beads
     const W = 560, H = 260;
     return bake(W, H, (g) => {
-      foot(g, W / 2, H - 6, 250, 7);
-      const P = [[80, 90, 0.8], [170, 140, 1], [270, 170, 1.1], [370, 140, 1], [460, 96, 0.82]];
-      for (const [x, h, s] of P) {
-        g.beginPath(); g.moveTo(x - 46 * s, H - 40); g.quadraticCurveTo(x - 50 * s, H - 40 - h * 0.7, x, H - 40 - h); g.quadraticCurveTo(x + 52 * s, H - 40 - h * 0.6, x + 44 * s, H - 40); g.closePath(); fs(g, "#e8c991", 6);
-        g.beginPath(); g.moveTo(x - 24 * s, H - 46); g.quadraticCurveTo(x - 20 * s, H - 40 - h * 0.55, x + 2, H - 40 - h * 0.86); g.strokeStyle = "#d9b273"; g.lineWidth = 6; g.stroke();
-      }
-      g.beginPath(); g.moveTo(10, H - 4); g.quadraticCurveTo(120, H - 66, 280, H - 54); g.quadraticCurveTo(440, H - 70, W - 10, H - 4); g.closePath(); fs(g, CLAY2, 6);
-      for (let x = 70; x < 500; x += 44) { circ(g, x, H - 52 + Math.sin(x) * 3, 12); fs(g, BONE, 4); }
+      g.lineJoin = "round"; foot(g, W / 2, H - 6, 250, 7);
+      const sy = (x) => H - 50 - Math.sin(Math.PI * (x - 20) / 520) * 36;
+      g.beginPath(); g.moveTo(10, H - 4); g.quadraticCurveTo(110, H - 70, 280, H - 70); g.quadraticCurveTo(450, H - 70, W - 10, H - 4); g.closePath(); fs(g, CLAY2, 6);
+      for (const [x, h] of [[150, 100], [240, 124], [330, 120], [420, 96]]) pentPlate(g, x, sy(x) - 4, h, h * 0.4, BONE2, "#d8bd8c", "#cfae7a", 5);   // the far row, a shade darker
+      for (const [x, h] of [[100, 88], [195, 128], [285, 146], [375, 126], [465, 90]]) pentPlate(g, x, sy(x) + 6, h, h * 0.42, BONE, BONE2, "#e0c595", 6);
+      for (let x = 50; x <= 510; x += 30) { const y = sy(x) + 10; ell(g, x, y, 17, 13); fs(g, BONE, 4.5); ell(g, x + 3, y + 4, 9, 5); g.fillStyle = BONE2; g.fill(); }   // his spine's bone beads
     }, 1.5);
   }
-  function dug(v) {   // a half-dug bone in a little pit: a long bone (v1: a vertebra and two ribs)
+  function dug(v) {   // a half-dug bone in a little pit: a long bone (v1: a long bone, a line of vertebra beads and a brush)
     const W = 340, H = 140;
     return bake(W, H, (g) => {
+      g.lineJoin = "round";
       g.beginPath(); g.ellipse(W / 2, H - 30, 150, 34, 0, 0, Math.PI * 2); fs(g, "#c9ad82", 5);
       if (!v) {
         g.beginPath(); g.moveTo(90, H - 40); g.lineTo(250, H - 52); g.strokeStyle = O; g.lineWidth = 26; g.lineCap = "round"; g.stroke(); g.strokeStyle = BONE; g.lineWidth = 16; g.stroke();
         for (const [x, y] of [[86, H - 50], [86, H - 30], [254, H - 62], [254, H - 42]]) { circ(g, x, y, 13); fs(g, BONE, 5); }
       } else {
-        for (const [x, r] of [[110, -0.5], [230, 0.5]]) { g.beginPath(); g.moveTo(x, H - 30); g.quadraticCurveTo(x + r * 40, H - 90, x + r * 90, H - 70); g.strokeStyle = O; g.lineWidth = 16; g.lineCap = "round"; g.stroke(); g.strokeStyle = BONE; g.lineWidth = 9; g.stroke(); }
-        circ(g, 170, H - 42, 26); fs(g, BONE, 6); circ(g, 170, H - 42, 9); fs(g, BONE2, 3); rr(g, 162, H - 104, 16, 50, 8); fs(g, BONE, 5);
+        longBone(g, 62, H - 40, 192, H - 56, 22);
+        for (let k = 0; k < 4; k++) { const x = 216 + k * 21, y = H - 52 + k * 2, r = 11 - k * 1.3; rr(g, x - r * 0.4, y - r * 1.9, r * 0.8, r * 1.5, r * 0.4); fs(g, BONE, 4); ell(g, x, y, r, r * 0.82); fs(g, BONE, 4.5); ell(g, x + r * 0.2, y + r * 0.25, r * 0.5, r * 0.32); g.fillStyle = BONE2; g.fill(); }
+        brush(g, 232, H - 28, 0.04, 1.0);
       }
       g.beginPath(); g.moveTo(20, H - 22); g.quadraticCurveTo(W / 2, H - 4, W - 20, H - 22); g.lineTo(W - 20, H - 2); g.lineTo(20, H - 2); g.closePath(); fs(g, CLAY2, 4);
       rr(g, 300, H - 60, 6, 56, 3); fs(g, WOODL, 2.5); g.beginPath(); g.moveTo(306, H - 60); g.lineTo(330, H - 52); g.lineTo(306, H - 44); g.closePath(); fs(g, RED, 2.5);
     });
   }
-  function flag() {   // a little survey flag on a wire
-    return bake(80, 120, (g) => { foot(g, 30, 115, 16, 3); g.beginPath(); g.moveTo(30, 116); g.lineTo(30, 14); g.strokeStyle = O; g.lineWidth = 5; g.stroke(); g.beginPath(); g.moveTo(32, 14); g.lineTo(70, 26); g.lineTo(32, 40); g.closePath(); fs(g, "#ff9a3c", 4); });
+  function flag() {   // a survey flag: a swallowtail pennant with a fold, its wire stake in a little sand mound, a numbered tag
+    return bake(80, 120, (g) => {
+      g.lineJoin = "round"; g.lineCap = "round";
+      foot(g, 30, 115, 24, 4);
+      g.beginPath(); g.moveTo(28, 112); g.lineTo(28, 16); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); g.strokeStyle = GREYD; g.lineWidth = 3; g.stroke();
+      const fl = () => { g.beginPath(); g.moveTo(30, 15); g.lineTo(70, 19); g.lineTo(57, 29); g.lineTo(70, 39); g.lineTo(30, 42); g.closePath(); };
+      fl(); g.fillStyle = "#ff9a3c"; g.fill(); g.save(); fl(); g.clip(); g.fillStyle = "#e57d2a"; g.fillRect(30, 29, 50, 20); g.restore();
+      fl(); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+      rr(g, 31, 62, 19, 13, 3); fs(g, PAINT, 3); g.beginPath(); g.moveTo(36, 68.5); g.lineTo(45, 68.5); g.strokeStyle = "#c0703f"; g.lineWidth = 3; g.stroke();
+      g.beginPath(); g.ellipse(28, 114, 22, 9, 0, Math.PI, 0); g.closePath(); fs(g, CLAY2, 3.5);
+    });
   }
-  function jacket() {   // plaster-jacketed bones on a pallet: two white field jackets, numbers on them
+  function jacket() {   // plaster field jackets on a pallet: two lumpy casts wrapped in burlap strips, a bone end poking out of one
     const W = 360, H = 190;
     return bake(W, H, (g) => {
+      g.lineJoin = "round"; g.lineCap = "round";
       foot(g, W / 2, H - 6, 160, 6);
       rr(g, 30, H - 40, 300, 30, 6); fs(g, WOOD, 6); for (const x of [50, 170, 290]) { rr(g, x, H - 14, 24, 10, 3); fs(g, WOODD, 3); }
-      g.beginPath(); g.ellipse(120, H - 80, 92, 50, -0.05, 0, Math.PI * 2); fs(g, PLASTER, 7);
-      g.beginPath(); g.ellipse(250, H - 74, 70, 40, 0.08, 0, Math.PI * 2); fs(g, PLASTERD, 7);
-      g.strokeStyle = "rgba(122,78,50,.35)"; g.lineWidth = 4; for (const [x, y] of [[90, H - 110], [130, H - 60], [240, H - 98]]) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 20, y + 8, x + 40, y - 2); g.stroke(); }
-      words(g, "No. 12", 120, H - 82, 100, 26, "#c0703f"); words(g, "No. 13", 250, H - 76, 80, 22, "#c0703f");
+      g.beginPath(); g.moveTo(40, H - 25); g.lineTo(320, H - 25); g.strokeStyle = WOODD; g.lineWidth = 4; g.stroke();
+      const lump = (cx, cy, rx, ry, rot, ph) => { g.beginPath(); for (let k = 0; k <= 60; k++) { const a = k / 60 * Math.PI * 2, q = 1 + 0.05 * Math.sin(a * 5 + ph) + 0.03 * Math.sin(a * 3 + ph * 2), x = Math.cos(a) * rx * q, y = Math.sin(a) * ry * q;
+        const X = cx + x * Math.cos(rot) - y * Math.sin(rot), Y = cy + x * Math.sin(rot) + y * Math.cos(rot); k ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.closePath(); };
+      const cast = (cx, cy, rx, ry, rot, ph, col, col2) => {
+        lump(cx, cy, rx, ry, rot, ph); g.fillStyle = col; g.fill();
+        g.save(); lump(cx, cy, rx, ry, rot, ph); g.clip();
+        g.beginPath(); g.ellipse(cx + rx * 0.1, cy + ry * 0.9, rx * 1.1, ry * 0.55, rot, 0, Math.PI * 2); g.fillStyle = col2; g.fill();
+        for (const k of [-0.64, 0.64]) {   // the burlap strips round it
+          const x = cx + k * rx; g.beginPath(); g.moveTo(x - 8, cy - ry * 1.2); g.quadraticCurveTo(x + 10, cy, x - 4, cy + ry * 1.2); g.strokeStyle = "#e3d8c2"; g.lineWidth = 20; g.stroke();
+          g.strokeStyle = "#cfc2a6"; g.lineWidth = 3; for (let t = -0.8; t <= 0.8; t += 0.32) { const y = cy + t * ry, xx = x + 4 * (1 - t * t); g.beginPath(); g.moveTo(xx - 8, y - 2); g.lineTo(xx + 8, y + 2); g.stroke(); }
+        }
+        g.restore(); lump(cx, cy, rx, ry, rot, ph); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      };
+      longBone(g, 270, H - 74, 328, H - 86, 24);   // a bone end poking out of the far jacket
+      cast(250, H - 76, 70, 42, 0.08, 1.3, PLASTERD, "#d0c7b4");
+      cast(118, H - 82, 94, 52, -0.05, 0.4, PLASTER, PLASTERD);
+      words(g, "No. 12", 118, H - 84, 90, 26, "#c0703f"); words(g, "No. 13", 268, H - 80, 62, 22, "#c0703f");
     });
   }
   function crane() {   // the little yellow crane, its hook lowering a plaster jacket onto a pallet
@@ -492,67 +645,103 @@ window.BADLANDS = (() => {
   const RW = 1000, RH = 760;   // the rib arch's canvas (1 px = 5.2 world units: the arch spans 5200, 3950 high)
   function rexRib(n) {   // a pair of ribs arching over the road from the clay either side, meeting his spine at the top
     return bake(RW, RH, (g) => {
+      g.lineJoin = "round";
       const span = 360 - Math.abs(n - 4.5) * 6, top = 70 + Math.abs(n - 4.5) * 9, cx = RW / 2;
       for (const sd of [-1, 1]) {
         const path = () => { g.beginPath(); g.moveTo(cx + sd * 30, top + 20); g.bezierCurveTo(cx + sd * (span * 0.9), top - 10, cx + sd * (span + 70), top + 240, cx + sd * (span + 30), RH - 30); };
-        path(); g.lineCap = "round"; g.strokeStyle = O; g.lineWidth = 46; g.stroke(); path(); g.strokeStyle = BONE; g.lineWidth = 32; g.stroke();
-        g.beginPath(); g.moveTo(cx + sd * 60, top + 26); g.bezierCurveTo(cx + sd * span * 0.86, top + 8, cx + sd * (span + 50), top + 230, cx + sd * (span + 12), RH - 60); g.strokeStyle = BONE2; g.lineWidth = 8; g.stroke();
-        // its foot sunk in the clay
-        g.beginPath(); g.ellipse(cx + sd * (span + 30), RH - 18, 60, 16, 0, Math.PI, 0); fs(g, CLAY2, 5);
+        path(); g.lineCap = "round"; g.strokeStyle = O; g.lineWidth = 60; g.stroke(); path(); g.strokeStyle = BONE; g.lineWidth = 44; g.stroke();
+        g.beginPath(); g.moveTo(cx + sd * 80, top + 34); g.bezierCurveTo(cx + sd * (span * 0.88), top + 8, cx + sd * (span + 58), top + 240, cx + sd * (span + 20), RH - 60); g.strokeStyle = BONE2; g.lineWidth = 14; g.stroke();   // its inner edge, a tan tone
+        g.beginPath(); g.ellipse(cx + sd * (span + 30), RH - 18, 70, 18, 0, Math.PI, 0); g.closePath(); fs(g, CLAY2, 5);
+        circ(g, cx + sd * 66, top + 22, 30); fs(g, BONE, 7); circ(g, cx + sd * 72, top + 28, 13); g.fillStyle = BONE2; g.fill();   // the rib's knobbly head, where it meets the spine
       }
-      // the vertebra at the top: a round centrum, its spine up, the rib heads either side
-      circ(g, cx, top + 26, 46); fs(g, BONE, 8); circ(g, cx, top + 26, 18); fs(g, BONE2, 4);
-      rr(g, cx - 18, top - 70, 36, 70, 14); fs(g, BONE, 7);
+      // the vertebra at the top: its spine up, a wing either side, the round centrum
+      for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(cx + sd * 52, top + 2, 30, 15, sd * 0.4, 0, Math.PI * 2); fs(g, BONE, 6); }
+      rr(g, cx - 20, top - 62, 40, 74, 18); fs(g, BONE, 7); rr(g, cx + 2, top - 50, 10, 50, 5); g.fillStyle = BONE2; g.fill();
+      circ(g, cx, top + 26, 48); fs(g, BONE, 8); circ(g, cx, top + 26, 19); fs(g, HOLE, 4);
     }, 1);
   }
-  function rexPelvis() {   // the way in: his hips, a heavier arch, the hip blades out either side, the pubis down to the clay
+  function rexPelvis() {   // the way in: his hips, a heavier arch: broad hip blades fanning up either side, a socket in each, the pubis down to the clay
     return bake(RW, RH, (g) => {
+      g.lineJoin = "round"; g.lineCap = "round";
       const cx = RW / 2;
       for (const sd of [-1, 1]) {
-        g.beginPath(); g.moveTo(cx + sd * 40, 80); g.quadraticCurveTo(cx + sd * 300, 20, cx + sd * 440, 140); g.quadraticCurveTo(cx + sd * 470, 220, cx + sd * 400, 250); g.quadraticCurveTo(cx + sd * 220, 210, cx + sd * 40, 200); g.closePath(); fs(g, BONE, 9);
-        g.beginPath(); g.moveTo(cx + sd * 330, 230); g.bezierCurveTo(cx + sd * 420, 360, cx + sd * 430, 560, cx + sd * 400, RH - 30); g.lineCap = "round"; g.strokeStyle = O; g.lineWidth = 64; g.stroke(); g.strokeStyle = BONE; g.lineWidth = 48; g.stroke();
-        g.beginPath(); g.ellipse(cx + sd * 400, RH - 18, 78, 18, 0, Math.PI, 0); fs(g, CLAY2, 5);
-        circ(g, cx + sd * 330, 220, 36); fs(g, BONE2, 7); circ(g, cx + sd * 330, 220, 16); g.fillStyle = HOLE; g.fill();
+        g.beginPath(); g.moveTo(cx + sd * 330, 250); g.bezierCurveTo(cx + sd * 420, 380, cx + sd * 430, 560, cx + sd * 400, RH - 30); g.strokeStyle = O; g.lineWidth = 80; g.stroke(); g.strokeStyle = BONE; g.lineWidth = 64; g.stroke();
+        g.beginPath(); g.moveTo(cx + sd * 362, 310); g.bezierCurveTo(cx + sd * 440, 410, cx + sd * 446, 560, cx + sd * 420, RH - 70); g.strokeStyle = BONE2; g.lineWidth = 18; g.stroke();
+        g.beginPath(); g.ellipse(cx + sd * 400, RH - 18, 86, 20, 0, Math.PI, 0); g.closePath(); fs(g, CLAY2, 5);
+        const blade = () => { g.beginPath(); g.moveTo(cx + sd * 50, 230); g.bezierCurveTo(cx + sd * 40, 120, cx + sd * 140, 40, cx + sd * 300, 44); g.bezierCurveTo(cx + sd * 440, 48, cx + sd * 476, 140, cx + sd * 450, 220);
+          g.bezierCurveTo(cx + sd * 430, 280, cx + sd * 360, 296, cx + sd * 300, 280); g.bezierCurveTo(cx + sd * 220, 262, cx + sd * 120, 252, cx + sd * 50, 230); g.closePath(); };
+        blade(); g.fillStyle = BONE; g.fill();
+        g.save(); blade(); g.clip(); g.beginPath(); g.moveTo(cx + sd * 30, 200); g.bezierCurveTo(cx + sd * 200, 176, cx + sd * 380, 196, cx + sd * 490, 150); g.lineTo(cx + sd * 490, 320); g.lineTo(cx + sd * 30, 320); g.closePath(); g.fillStyle = BONE2; g.fill(); g.restore();
+        g.beginPath(); g.moveTo(cx + sd * 130, 112); g.quadraticCurveTo(cx + sd * 270, 72, cx + sd * 410, 116); g.strokeStyle = BONED; g.lineWidth = 10; g.stroke();   // the ridge along the blade's top
+        blade(); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
+        circ(g, cx + sd * 340, 246, 46); fs(g, BONE2, 8); circ(g, cx + sd * 340, 246, 25); fs(g, HOLE, 5);   // the hip socket
       }
-      circ(g, cx, 130, 56); fs(g, BONE, 8); rr(g, cx - 20, 30, 40, 80, 14); fs(g, BONE, 7);
+      rr(g, cx - 22, 30, 44, 90, 18); fs(g, BONE, 7);
+      circ(g, cx, 150, 60); fs(g, BONE, 8); g.save(); circ(g, cx, 150, 60); g.clip(); g.fillStyle = BONE2; g.fillRect(cx - 70, 162, 140, 60); g.restore(); circ(g, cx, 150, 60); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      circ(g, cx, 146, 22); fs(g, HOLE, 5);
     }, 1);
   }
-  function rexSpine() {   // one vertebra overhead between the ribs, seen end-on from below
-    return bake(300, 240, (g) => { rr(g, 130, 10, 40, 110, 16); fs(g, BONE, 7); circ(g, 150, 150, 70); fs(g, BONE, 8); circ(g, 150, 150, 30); fs(g, BONE2, 4); for (const sd of [-1, 1]) { ell(g, 150 + sd * 92, 142, 34, 18); fs(g, BONE, 6); } }, 1);
+  function rexSpine() {   // one vertebra overhead between the ribs, seen end-on from below: a tall spine on top, two wings angled down, a ring body
+    return bake(300, 240, (g) => {
+      g.lineJoin = "round"; g.lineCap = "round";
+      for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(150 + sd * 40, 142); g.lineTo(150 + sd * 108, 184); g.strokeStyle = O; g.lineWidth = 40; g.stroke(); g.strokeStyle = BONE; g.lineWidth = 28; g.stroke();
+        circ(g, 150 + sd * 110, 186, 21); fs(g, BONE, 6); circ(g, 150 + sd * 114, 192, 10); g.fillStyle = BONE2; g.fill(); }
+      const fin = () => { g.beginPath(); g.moveTo(116, 132); g.quadraticCurveTo(122, 62, 134, 26); g.quadraticCurveTo(150, 4, 166, 26); g.quadraticCurveTo(178, 62, 184, 132); g.closePath(); };
+      fin(); g.fillStyle = BONE; g.fill(); g.save(); fin(); g.clip(); g.fillStyle = BONE2; g.fillRect(158, 0, 40, 140); g.restore(); fin(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      const body = () => { g.beginPath(); g.arc(150, 152, 60, 0, Math.PI * 2); };
+      body(); g.fillStyle = BONE; g.fill(); g.save(); body(); g.clip(); g.fillStyle = BONE2; g.fillRect(80, 160, 140, 70); g.restore(); body(); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+      circ(g, 150, 146, 22); fs(g, HOLE, 6);   // the ring: the canal his spinal cord ran through
+    }, 1);
   }
-  function rexLeg() {   // his hind leg folded beside him in the clay: thigh, shin and the big three-toed foot
+  function rexLeg() {   // his hind leg in a dig pit: chunky thigh and shin bones with knob ends, a foot of three round-ended toes, a find tag
     return bake(560, 420, (g) => {
+      g.lineJoin = "round"; g.lineCap = "round";
       foot(g, 280, 412, 250, 9);
-      const tube = (x1, y1, x2, y2, w) => { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineCap = "round"; g.strokeStyle = O; g.lineWidth = w + 12; g.stroke(); g.strokeStyle = BONE; g.lineWidth = w; g.stroke(); };
-      tube(120, 120, 300, 300, 70); tube(300, 300, 470, 250, 56);
-      circ(g, 120, 116, 58); fs(g, BONE, 8); circ(g, 300, 304, 46); fs(g, BONE, 8);
-      for (const [dx, dy] of [[60, 120], [100, 140], [130, 100]]) tube(470, 250, 470 + dx * 0.6, 250 + dy * 0.9, 22);
-      g.beginPath(); g.moveTo(20, 412); g.quadraticCurveTo(160, 330, 300, 360); g.quadraticCurveTo(450, 340, 540, 412); g.closePath(); fs(g, CLAY2, 6);
+      g.beginPath(); g.ellipse(290, 350, 250, 56, 0, 0, Math.PI * 2); fs(g, "#c9ad82", 6);
+      longBone(g, 300, 296, 120, 140, 62);
+      longBone(g, 452, 250, 302, 300, 48);
+      for (const [x2, y2] of [[512, 316], [478, 336], [526, 280]]) longBone(g, 458, 256, x2, y2, 22);
+      g.beginPath(); g.moveTo(20, 412); g.quadraticCurveTo(160, 360, 300, 378); g.quadraticCurveTo(450, 362, 540, 412); g.closePath(); fs(g, CLAY2, 6);
+      tag(g, 64, 400, 1.3, "No. 9");
     }, 1);
   }
-  function rexArm() {   // his little arm, the two fingers
+  function rexArm() {   // his little arm in a dig pit: two chunky bones and two short round-ended fingers
     return bake(240, 220, (g) => {
-      const tube = (x1, y1, x2, y2, w) => { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineCap = "round"; g.strokeStyle = O; g.lineWidth = w + 10; g.stroke(); g.strokeStyle = BONE; g.lineWidth = w; g.stroke(); };
-      tube(40, 40, 120, 120, 34); tube(120, 120, 180, 150, 26); tube(180, 150, 220, 168, 12); tube(180, 150, 214, 190, 12);
-      circ(g, 40, 40, 30); fs(g, BONE, 6);
-      g.beginPath(); g.moveTo(10, 214); g.quadraticCurveTo(120, 180, 236, 214); g.closePath(); fs(g, CLAY2, 4);
+      g.lineJoin = "round"; g.lineCap = "round";
+      g.beginPath(); g.ellipse(124, 186, 108, 26, 0, 0, Math.PI * 2); fs(g, "#c9ad82", 4);
+      longBone(g, 122, 132, 44, 62, 32);
+      longBone(g, 178, 160, 128, 136, 24);
+      longBone(g, 186, 160, 214, 168, 13); longBone(g, 182, 166, 202, 190, 13);
+      g.beginPath(); g.moveTo(10, 216); g.quadraticCurveTo(120, 186, 232, 216); g.closePath(); fs(g, CLAY2, 4);
     }, 1);
   }
-  function rexNeck() {   // his neck: a connected chain of vertebrae curving up out of the clay toward the back of his skull
+  function rexNeck() {   // his neck: a chain of vertebrae, smaller toward his skull, each with a little spine on top and a wing below
     return bake(560, 300, (g) => {
-      const P = [[30, 250, 40], [140, 220, 38], [250, 180, 35], [350, 140, 32], [450, 110, 29], [540, 92, 26]];
-      g.beginPath(); P.forEach(([x, y], k) => (k ? g.lineTo(x, y - 14) : g.moveTo(x, y - 14))); g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = O; g.lineWidth = 46; g.stroke(); g.strokeStyle = BONE2; g.lineWidth = 32; g.stroke();
-      for (const [x, y, r] of P) { ell(g, x, y, r * 1.15, r * 0.9); fs(g, BONE, 7); ell(g, x, y, r * 0.45, r * 0.35); g.fillStyle = BONED; g.fill(); }
+      g.lineJoin = "round"; g.lineCap = "round";
+      const P = [[34, 250, 42], [138, 222, 37], [242, 186, 33], [338, 152, 29], [428, 124, 25], [510, 106, 21]];
+      for (const [x, y, r] of P) {   // the spines and wings first, so each vertebra sits over their roots
+        g.beginPath(); g.moveTo(x - r * 0.4, y - r * 0.5); g.quadraticCurveTo(x - r * 0.5, y - r * 1.5, x - r * 0.12, y - r * 1.72); g.quadraticCurveTo(x + r * 0.26, y - r * 1.6, x + r * 0.36, y - r * 0.5); g.closePath(); fs(g, BONE, 6);
+        g.beginPath(); g.ellipse(x + r * 0.25, y + r * 0.82, r * 0.72, r * 0.3, 0.5, 0, Math.PI * 2); fs(g, BONE2, 5);
+      }
+      for (let k = 0; k < P.length - 1; k++) { const [x1, y1, r1] = P[k], [x2, y2, r2] = P[k + 1]; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.strokeStyle = O; g.lineWidth = (r1 + r2) * 0.6 + 12; g.stroke(); g.strokeStyle = BONE2; g.lineWidth = (r1 + r2) * 0.6; g.stroke(); }
+      for (const [x, y, r] of P) { ell(g, x, y, r * 1.1, r * 0.86); fs(g, BONE, 7); ell(g, x + r * 0.2, y + r * 0.28, r * 0.55, r * 0.32); g.fillStyle = BONE2; g.fill(); }
       g.beginPath(); g.moveTo(0, 298); g.quadraticCurveTo(120, 230, 300, 280); g.lineTo(300, 298); g.closePath(); fs(g, CLAY2, 6);
     }, 1);
   }
-  function rexSkull() {   // his skull, half-buried by the exit: Hoodoo Digs' own T. rex skull, side-on, facing right, out of the way
+  function rexSkull() {   // his skull, half-buried by the exit: Hoodoo Digs' own T. rex skull, side-on, facing right, sunk in the clay to
+    // its jaw line (so no teeth show), a dig flag at the back of his head and a brush on the mound
     const W = 640, H = 420;
     return bake(W, H, (g) => {
+      g.lineJoin = "round"; g.lineCap = "round";
       const fa = FA(); foot(g, W / 2, H - 6, 290, 10);
-      if (fa) { const b = fa.box("trex-skull"), k = 560 / b[2]; svgDraw(g, wrapSvg(b, fa.piece("trex-skull")), 30, 6, b[2] * k, b[3] * k); }
-      g.beginPath(); g.moveTo(6, H - 4); g.quadraticCurveTo(80, H - 130, 230, H - 120); g.quadraticCurveTo(400, H - 140, 520, H - 100); g.quadraticCurveTo(600, H - 70, W - 6, H - 4); g.closePath(); fs(g, CLAY2, 7);
-      g.strokeStyle = "rgba(122,78,50,.25)"; g.lineWidth = 4; for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(60 + k * 90, H - 54 + (k % 2) * 14); g.lineTo(94 + k * 90, H - 50 + (k % 2) * 14); g.stroke(); }
+      g.beginPath(); g.moveTo(34, 390); g.lineTo(34, 108); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = WOOD; g.lineWidth = 6; g.stroke();
+      const fl = () => { g.beginPath(); g.moveTo(38, 108); g.lineTo(98, 116); g.lineTo(80, 132); g.lineTo(98, 148); g.lineTo(38, 152); g.closePath(); };
+      fl(); g.fillStyle = RED; g.fill(); g.save(); fl(); g.clip(); g.fillStyle = "#cf5f48"; g.fillRect(36, 131, 70, 24); g.restore(); fl(); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      const sk = fa && fa.DINO && fa.DINO.trex && fa.DINO.trex.parts.skull;
+      if (sk) { const b = [172, 14, 70, 54], k = 8; svgDraw(g, wrapSvg(b, sk(SKK)), 40, 52, b[2] * k, b[3] * k); }
+      g.beginPath(); g.moveTo(6, H - 4); g.quadraticCurveTo(14, 340, 90, 322); g.bezierCurveTo(200, 314, 360, 316, 450, 302); g.bezierCurveTo(520, 290, 560, 278, 592, 300); g.quadraticCurveTo(632, 330, W - 6, H - 4); g.closePath(); fs(g, CLAY2, 7);
+      g.strokeStyle = "rgba(122,78,50,.25)"; g.lineWidth = 5; for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(60 + k * 90, H - 54 + (k % 2) * 14); g.lineTo(94 + k * 90, H - 50 + (k % 2) * 14); g.stroke(); }
+      brush(g, 470, 352, 0.12, 1.6);
     }, 1.5);
   }
 
@@ -581,15 +770,21 @@ window.BADLANDS = (() => {
     }, 1);
   }
   // a fossil half-buried by the road: a big vertebra, a leg bone's end with a little brush, a curl of an ammonite
-  function buried(v) {
+  function buried(v) {   // a fossil half-buried by the road: crossed bones with a brush, a trowel and a tag; a leg bone's end with a brush; an ammonite
     const W = 300, H = 150;
     return bake(W, H, (g) => {
+      g.lineJoin = "round";
       g.beginPath(); g.ellipse(W / 2, H - 26, 130, 22, 0, 0, Math.PI * 2); fs(g, "#d9c49c", 4);
-      if (v === 0) { circ(g, 150, H - 50, 40); fs(g, BONE, 6); circ(g, 150, H - 50, 15); fs(g, BONE2, 4); rr(g, 138, H - 128, 24, 60, 10); fs(g, BONE, 5); for (const sd of [-1, 1]) { ell(g, 150 + sd * 58, H - 56, 28, 13); fs(g, BONE, 5); } }
+      if (v === 0) {
+        longBone(g, 52, H - 40, 196, H - 64, 18);
+        longBone(g, 100, H - 76, 172, H - 30, 14);
+        tag(g, 254, H - 20, 0.95, "7");
+      }
       else if (v === 1) { g.beginPath(); g.moveTo(70, H - 40); g.lineTo(210, H - 64); g.strokeStyle = O; g.lineWidth = 28; g.lineCap = "round"; g.stroke(); g.strokeStyle = BONE; g.lineWidth = 17; g.stroke(); circ(g, 216, H - 74, 17); fs(g, BONE, 5); circ(g, 220, H - 52, 15); fs(g, BONE, 5);
         g.beginPath(); g.moveTo(250, H - 30); g.lineTo(270, H - 80); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = WOOD; g.lineWidth = 5; g.stroke(); rr(g, 262, H - 96, 20, 20, 5); fs(g, RED, 3); }
       else { circ(g, 150, H - 52, 44); fs(g, "#efd9b0", 6); g.beginPath(); for (let a = 0; a < Math.PI * 5; a += 0.15) { const r = 4 + a * 2.6; g.lineTo(150 + Math.cos(a) * r, H - 52 + Math.sin(a) * r * 0.95); } g.strokeStyle = OCHRED; g.lineWidth = 5; g.stroke(); }
       g.beginPath(); g.moveTo(16, H - 22); g.quadraticCurveTo(W / 2, H - 2, W - 16, H - 22); g.lineTo(W - 16, H - 2); g.lineTo(16, H - 2); g.closePath(); fs(g, "#d9c49c", 4);
+      if (v === 0) { brush(g, 78, H - 20, 0.12, 0.8); trowel(g, 196, H - 22, -0.18, 0.8); }
     });
   }
   // THE HEAD, seen from behind as you come up onto it (see the note at boneRoad): the back of his domed crest rising in
@@ -1038,38 +1233,38 @@ window.BADLANDS = (() => {
     hbrpelvis: 5200, hbrrib: 5200, hbrspine: 5200, hbrleg: 2600, hbrarm: 420, hbrneck: 2400, hbrskull: 2100 };
   // ---------- the playground (Jaime 2026-12-27: "enter through the skull") ----------
   // a Stegosaurus back plate standing up out of the clay (the plate slalom)
-  function plate1(v) {   // a run of a Stegosaurus's back: his spine half out of the clay, two staggered rows of rounded plates along it
-    const W = 880, H = 540, PL = "#efdab0", PLD = "#dcbf8a";
+  function plate1(v) {   // a run of a Stegosaurus's back: broad rounded plates in two staggered rows on a curved ridge of bone beads
+    const W = 880, H = 540;
     return bake(W, H, (g) => {
       g.lineJoin = "round"; foot(g, W / 2, H - 8, 340, 8);
-      g.beginPath(); g.moveTo(10, H - 4); g.quadraticCurveTo(W / 2, H - 60, W - 10, H - 4); g.closePath(); fs(g, CLAY2, 6);
-      const leaf = (x, h, w, far) => { const b = H - 96; g.beginPath(); g.moveTo(x - w, b); g.bezierCurveTo(x - w * 1.3, b - h * 0.5, x - w * 0.4, b - h * 0.8, x, b - h); g.bezierCurveTo(x + w * 0.4, b - h * 0.8, x + w * 1.3, b - h * 0.5, x + w, b); g.closePath(); fs(g, far ? PLD : PL, 7);
-        g.beginPath(); g.moveTo(x, b - 6); g.lineTo(x, b - h * 0.8); g.strokeStyle = far ? "#c9a874" : PLD; g.lineWidth = 7; g.stroke(); };
+      g.beginPath(); g.moveTo(10, H - 4); g.quadraticCurveTo(W / 2, H - 200, W - 10, H - 4); g.closePath(); fs(g, CLAY2, 6);
+      const sy = (x) => H - 50 - Math.sin(Math.PI * (x - 20) / (W - 40)) * 80;
       const hs = v ? [200, 300, 340, 280, 190] : [180, 280, 330, 300, 210];
-      for (let k = 0; k < 5; k++) leaf(150 + k * 140 + 60, hs[k] * 0.8, 62, true);   // the far row, offset half a plate
-      for (let k = 0; k < 5; k++) leaf(150 + k * 140, hs[k], 72, false);              // the near row
-      g.beginPath(); g.moveTo(20, H - 70); g.quadraticCurveTo(W / 2, H - 140, W - 20, H - 70); g.lineTo(W - 20, H - 52); g.quadraticCurveTo(W / 2, H - 116, 20, H - 52); g.closePath(); fs(g, BONE, 7);   // his spine
-      for (let x = 60; x < W - 30; x += 64) { const y = H - 70 - Math.sin((x - 20) / (W - 40) * Math.PI) * 60; g.beginPath(); g.ellipse(x, y + 4, 22, 14, 0, 0, Math.PI * 2); fs(g, BONE2, 5); }
+      for (let k = 0; k < 4; k++) { const x = 220 + k * 140; pentPlate(g, x, sy(x) - 6, (hs[k] + hs[k + 1]) * 0.42, Math.min(90, (hs[k] + hs[k + 1]) * 0.16), BONE2, "#d8bd8c", "#cfae7a", 7); }   // the far row
+      for (let k = 0; k < 5; k++) { const x = 150 + k * 140; pentPlate(g, x, sy(x) + 8, hs[k], Math.min(100, hs[k] * 0.36), BONE, BONE2, "#e0c595", 8); }
+      for (let x = 50; x <= W - 50; x += 46) { const y = sy(x) + 12; ell(g, x, y, 26, 19); fs(g, BONE, 6); ell(g, x + 4, y + 6, 13, 7); g.fillStyle = BONE2; g.fill(); }   // his spine's bone beads
     }, 1.5);
   }
-  // THE RAPTOR CLAWS: two giant sickle-shaped toe claws rising from their toe bones either side and curving in over the road
-  function clawArch() {   // a raptor's toe: three knuckled toe bones up the right side, and its one big sickle claw curving over the road
+  // THE FERN ARCH (it was a raptor's claw: no claws in the house): a giant fossil fern frond rising from a banded rock on
+  // the right, arching over the road, its tip a round curled fiddlehead
+  function clawArch() {
     const W = 1400, H = 900;
     return bake(W, H, (g) => {
       g.lineJoin = "round"; g.lineCap = "round";
-      // the toe bones, each joint a knuckle, stacked up the right-hand side
-      for (const [x, y, w, h, r] of [[1220, H - 150, 150, 210, 0.25], [1170, H - 350, 130, 190, -0.15], [1120, H - 500, 112, 150, -0.45]]) {
-        g.save(); g.translate(x, y); g.rotate(r); g.translate(-x, -y); rr(g, x - w / 2, y - h / 2, w, h, w * 0.45); fs(g, BONE, 9);
-        g.beginPath(); g.ellipse(x, y - h / 2, w * 0.56, w * 0.26, 0, 0, Math.PI * 2); fs(g, BONE2, 8);   // the knuckle joint
-        g.restore();
-      }
-      // the sickle claw: deep and flat-sided at its base on the last toe bone, sweeping up and over to the left, hooking
-      // down hard to a sharp point
-      g.beginPath(); g.moveTo(1230, 330); g.bezierCurveTo(1120, 40, 520, -10, 300, 200); g.bezierCurveTo(220, 280, 200, 400, 236, 470);
-      g.quadraticCurveTo(250, 420, 330, 330); g.bezierCurveTo(520, 160, 960, 170, 1080, 360); g.closePath(); fs(g, BONE, 10);
-      g.beginPath(); g.moveTo(1150, 300); g.bezierCurveTo(1040, 110, 560, 80, 360, 240); g.strokeStyle = BONED; g.lineWidth = 12; g.stroke();   // the groove down its side
-      g.beginPath(); g.ellipse(1190, H - 40, 120, 52, 0, 0, Math.PI * 2); fs(g, BONE2, 9);   // the toe pad it stands on
-      foot(g, 1190, H - 6, 120, 7);
+      foot(g, 1190, H - 6, 160, 7);
+      const P0 = [1170, 640], P1 = [1130, 170], P2 = [620, 120], P3 = [340, 300];
+      const bz = (t, i) => { const u = 1 - t; return u * u * u * P0[i] + 3 * u * u * t * P1[i] + 3 * u * t * t * P2[i] + t * t * t * P3[i]; };
+      const dz = (t, i) => { const u = 1 - t; return 3 * u * u * (P1[i] - P0[i]) + 6 * u * t * (P2[i] - P1[i]) + 3 * t * t * (P3[i] - P2[i]); };
+      const lf = [];
+      for (let i = 0; i < 12; i++) { const t = 0.08 + i * 0.075, x = bz(t, 0), y = bz(t, 1), a = Math.atan2(dz(t, 1), dz(t, 0)), L = 165 * (1 - t * 0.55); lf.push([x, y, a + 0.85, L], [x, y, a - 0.85, L * 0.74]); }
+      g.beginPath(); for (const [x, y, a, L] of lf) lance(g, x, y, a, L, L * 0.62); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.fillStyle = OCHRE; g.fill();
+      g.beginPath(); for (const [x, y, a, L] of lf) { g.moveTo(x + Math.cos(a) * L * 0.15, y + Math.sin(a) * L * 0.15); g.lineTo(x + Math.cos(a) * L * 0.78, y + Math.sin(a) * L * 0.78); } g.strokeStyle = OCHRED; g.lineWidth = 8; g.stroke();   // each leaflet's midrib
+      const stem = () => { g.beginPath(); g.moveTo(...P0); g.bezierCurveTo(...P1, ...P2, ...P3); };
+      stem(); g.strokeStyle = O; g.lineWidth = 58; g.stroke(); stem(); g.strokeStyle = BONE2; g.lineWidth = 40; g.stroke();
+      g.save(); g.translate(4, 9); stem(); g.strokeStyle = BONED; g.lineWidth = 11; g.stroke(); g.restore();
+      const fx = 300, fy = 372; circ(g, fx, fy, 76); fs(g, BONE2, 10);   // the curled tip, a round fiddlehead
+      g.beginPath(); for (let a = 0; a < Math.PI * 4.2; a += 0.1) { const q = 8 + a * 4.6; g.lineTo(fx + Math.cos(a + 1.6) * q, fy + Math.sin(a + 1.6) * q); } g.strokeStyle = BONED; g.lineWidth = 12; g.stroke();
+      stratRock(g, 1190, H - 8, 170, 300, 10);
     }, 1);
   }
   // ---------- round 4 (Jaime 2026-12-27: "lets go inside the skeleton") ----------
@@ -1109,15 +1304,18 @@ window.BADLANDS = (() => {
   function brachRib(v) {
     const W = 1000, H = 1100, cx = W / 2, top = 240 + v * 20;
     return bake(W, H, (g) => {
-      g.lineCap = "round";
+      g.lineCap = "round"; g.lineJoin = "round";
       for (const sd of [-1, 1]) {
         const path = () => { g.beginPath(); g.moveTo(cx + sd * 50, top + 40); g.bezierCurveTo(cx + sd * 380, top - 10, cx + sd * 500, top + 380, cx + sd * 450, top + 600); g.bezierCurveTo(cx + sd * 430, H - 150, cx + sd * 350, H - 80, cx + sd * 330, H - 30); };
-        path(); g.strokeStyle = O; g.lineWidth = 50; g.stroke(); path(); g.strokeStyle = BONE; g.lineWidth = 35; g.stroke();
-        g.beginPath(); g.moveTo(cx + sd * 90, top + 46); g.bezierCurveTo(cx + sd * 370, top + 14, cx + sd * 470, top + 380, cx + sd * 430, top + 590); g.strokeStyle = BONE2; g.lineWidth = 9; g.stroke();
-        g.beginPath(); g.ellipse(cx + sd * 330, H - 18, 62, 18, 0, Math.PI, 0); g.closePath(); fs(g, CLAY2, 5);
+        path(); g.strokeStyle = O; g.lineWidth = 62; g.stroke(); path(); g.strokeStyle = BONE; g.lineWidth = 46; g.stroke();
+        g.beginPath(); g.moveTo(cx + sd * 100, top + 50); g.bezierCurveTo(cx + sd * 370, top + 18, cx + sd * 476, top + 380, cx + sd * 432, top + 596); g.bezierCurveTo(cx + sd * 414, H - 160, cx + sd * 340, H - 100, cx + sd * 322, H - 60); g.strokeStyle = BONE2; g.lineWidth = 14; g.stroke();   // the inner edge, a tan tone
+        g.beginPath(); g.ellipse(cx + sd * 330, H - 18, 66, 18, 0, Math.PI, 0); g.closePath(); fs(g, CLAY2, 5);
+        circ(g, cx + sd * 92, top + 34, 32); fs(g, BONE, 7); circ(g, cx + sd * 98, top + 40, 14); g.fillStyle = BONE2; g.fill();   // the rib's knobbly head
       }
-      g.beginPath(); g.moveTo(cx - 60, top + 10); g.bezierCurveTo(cx - 50, top - 120, cx - 30, top - 190, cx + 10, top - 200); g.bezierCurveTo(cx + 40, top - 195, cx + 50, top - 120, cx + 60, top + 10); g.closePath(); fs(g, BONE, 8);   // its spine
-      rr(g, cx - 90, top - 10, 180, 90, 40); fs(g, BONE, 8); g.beginPath(); g.ellipse(cx, top + 35, 40, 26, 0, 0, Math.PI * 2); fs(g, BONE2, 5);
+      // the vertebra on top: a short rounded spine, a wing either side, its round body
+      for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(cx + sd * 112, top - 4, 48, 22, sd * 0.35, 0, Math.PI * 2); fs(g, BONE, 7); }
+      rr(g, cx - 30, top - 136, 60, 146, 30); fs(g, BONE, 8); rr(g, cx + 4, top - 116, 15, 106, 7); g.fillStyle = BONE2; g.fill();
+      rr(g, cx - 90, top - 10, 180, 90, 40); fs(g, BONE, 8); g.beginPath(); g.ellipse(cx, top + 35, 40, 26, 0, 0, Math.PI * 2); fs(g, HOLE, 5);
     }, 1);
   }
   // THE WAY OUT: his tail, rising out of the clay on the left, arching over the road and curling round on the right,
@@ -1132,6 +1330,13 @@ window.BADLANDS = (() => {
         return [cr(p0[0], p1[0], p2[0], p3[0]), cr(p0[1], p1[1], p2[1], p3[1])]; };
       const n = 30, segs = [];
       for (let k = 0; k < n; k++) { const u = k / n, a = at(u), b = at(Math.min(1, u + 0.5 / n)), ang = Math.atan2(b[1] - a[1], b[0] - a[0]), r = 84 * (1 - u) ** 1.2 + 12; segs.push([a[0], a[1], ang, r]); }
+      for (const [x, y, ang, r] of segs) {   // a little spine on each vertebra's back (the arch's outside) and a chevron bone below
+        if (r < 17) continue;
+        g.save(); g.translate(x, y); g.rotate(ang); const lw = Math.max(3, r * 0.09);
+        g.beginPath(); g.moveTo(-r * 0.42, -r * 0.4); g.quadraticCurveTo(-r * 0.58, -r * 1.22, -r * 0.22, -r * 1.34); g.quadraticCurveTo(r * 0.16, -r * 1.2, r * 0.3, -r * 0.4); g.closePath(); fs(g, BONE, lw);
+        g.beginPath(); g.ellipse(-r * 0.12, r * 0.74, r * 0.24, r * 0.42, 0.5, 0, Math.PI * 2); fs(g, BONE2, lw);
+        g.restore();
+      }
       for (const [x, y, ang, r] of segs) {   // the vertebrae: spool-shaped, a joint at each end
         g.save(); g.translate(x, y); g.rotate(ang);
         rr(g, -r * 0.62, -r * 0.62, r * 1.24, r * 1.24, r * 0.4); fs(g, BONE, Math.max(3, r * 0.09));
@@ -1140,82 +1345,68 @@ window.BADLANDS = (() => {
       g.beginPath(); g.ellipse(230, H - 10, 160, 40, 0, Math.PI, 0); g.closePath(); fs(g, CLAY2, 7);
     }, 1);
   }
-  // a plains cottonwood (Jaime: the old ones looked odd): a short stout trunk with deep bark furrows, forking into heavy
-  // limbs that lean out, and a broad, ragged crown in separate leafy masses with gaps between them; each mass with one
-  // outline, a darker inner leaf shape, light tops and leaf ticks (the town's trees, Hoodoo Digs' palette)
+  // a plains cottonwood: a short stout trunk with bark plates, heavy limbs leaning out, and a broad crown of three layered
+  // leafy lobes, each edged in pointed leaves with a darker under-tone and a sunlit top (no circle blobs, no scratches)
   function cottonwood(v) {
     const W = 460, H = 440;
     return bake(W, H, (g) => {
       g.lineJoin = "round"; g.lineCap = "round";
-      foot(g, W / 2, H - 8, 130, 10); seed = 71 + v * 13;
-      const bx = W / 2 + (v - 1) * 10, limbs = [[bx - 6, H - 150, bx - 90 - v * 8, 170], [bx + 4, H - 160, bx + 92, 155 + v * 10], [bx, H - 170, bx + 4 - v * 12, 90]];
-      const wood = (w) => { g.beginPath(); g.moveTo(bx - 26, H - 8); g.bezierCurveTo(bx - 20, H - 70, bx - 18, H - 120, bx - 6, H - 160); g.lineTo(bx + 6, H - 160); g.bezierCurveTo(bx + 16, H - 120, bx + 22, H - 70, bx + 30, H - 8); g.closePath();
-        for (const [x0, y0, x1, y1] of limbs) { g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2 + (x1 - x0) * 0.1, (y0 + y1) / 2 + 30, x1, y1); } };
-      // the limbs first (outline, then bark), then the trunk
+      foot(g, W / 2, H - 8, 130, 10); const r = lrng(71 + v * 13);
+      const bx = W / 2 + (v - 1) * 10, limbs = [[bx - 6, H - 150, bx - 84 - v * 6, 204], [bx + 4, H - 160, bx + 86, 196 + v * 8], [bx, H - 170, bx + 2 - v * 8, 134]];
       g.beginPath(); for (const [x0, y0, x1, y1] of limbs) { g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2 + (x1 - x0) * 0.1, (y0 + y1) / 2 + 30, x1, y1); } g.strokeStyle = O; g.lineWidth = 30; g.stroke(); g.strokeStyle = BARK; g.lineWidth = 19; g.stroke();
-      g.beginPath(); g.moveTo(bx - 26, H - 8); g.bezierCurveTo(bx - 20, H - 70, bx - 22, H - 120, bx - 12, H - 168); g.lineTo(bx + 12, H - 168); g.bezierCurveTo(bx + 20, H - 120, bx + 22, H - 70, bx + 30, H - 8); g.closePath(); fs(g, BARK, 7);
-      g.strokeStyle = BARKD; g.lineWidth = 4; for (let k = 0; k < 4; k++) { const x = bx - 13 + k * 8; g.beginPath(); g.moveTo(x, H - 14); g.bezierCurveTo(x + 2, H - 60, x - 3, H - 100, x + 1, H - 140 + k * 8); g.stroke(); }   // the furrowed bark
-      // the crown: four or five separate masses, each a cluster of clumps
-      const masses = [[bx - 90 - v * 8, 165, 92], [bx + 92, 150 + v * 10, 88], [bx + 4 - v * 12, 86, 104], [bx - 30, 215, 70], [bx + 50, 222, 64]];
-      for (const [mx, my, mr] of masses) {
-        const cl = []; for (let i = 0; i < 7; i++) { const a = rnd() * Math.PI * 2, d = 0.35 + rnd() * 0.65; cl.push([mx + Math.cos(a) * mr * 0.62 * d, my + Math.sin(a) * mr * 0.42 * d, mr * (0.36 + rnd() * 0.18)]); }
-        cl.push([mx, my, mr * 0.55]);
-        const blob = () => { g.beginPath(); for (const [x, y, r] of cl) { g.moveTo(x + r, y); g.arc(x, y, r, 0, Math.PI * 2); } };
-        blob(); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); blob(); g.fillStyle = LEAF; g.fill();
-        g.save(); blob(); g.clip();
-        g.beginPath(); g.ellipse(mx + mr * 0.18, my + mr * 0.36, mr * 0.8, mr * 0.34, -0.12, 0, Math.PI * 2); g.fillStyle = LEAFD; g.fill();   // the darker inner leaf shape underneath
+      const trunk = () => { g.beginPath(); g.moveTo(bx - 28, H - 8); g.bezierCurveTo(bx - 20, H - 70, bx - 22, H - 120, bx - 12, H - 168); g.lineTo(bx + 12, H - 168); g.bezierCurveTo(bx + 20, H - 120, bx + 22, H - 70, bx + 32, H - 8); g.closePath(); };
+      trunk(); g.fillStyle = BARK; g.fill();
+      g.save(); trunk(); g.clip(); g.fillStyle = "#b29988";   // the bark: long plates with darker furrows between
+      for (let row = 0; row < 4; row++) for (let c = 0; c < 3; c++) { const x = bx - 15 + c * 14 + (row % 2) * 6, y = H - 34 - row * 40; rr(g, x - 4.5, y - 17, 9, 32, 4.5); g.fill(); }
+      g.restore(); trunk(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      const lobes = [[bx + 2 - v * 8, 128, 128, 84, 13], [bx - 86 - v * 6, 204, 102, 70, 11], [bx + 88, 196 + v * 8, 98, 68, 11]];
+      for (const [cx, cy, rx, ry, n] of lobes) {
+        const rot = r() * 0.5;
+        leafLobe(g, cx, cy, rx, ry, n, rot); g.fillStyle = LEAF; g.fill(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+        g.save(); leafLobe(g, cx, cy, rx, ry, n, rot); g.clip();
+        leafLobe(g, cx + rx * 0.08, cy + ry * 0.74, rx * 0.98, ry * 0.5, n, rot); g.fillStyle = LEAFD; g.fill();   // the darker under-tone
         g.restore();
-        for (const [x, y, r] of cl) { if (y > my + mr * 0.1) continue; g.beginPath(); g.ellipse(x - r * 0.3, y - r * 0.42, r * 0.42, r * 0.22, -0.3, 0, Math.PI * 2); g.fillStyle = LEAFL; g.fill(); }   // light tops
-        g.strokeStyle = LEAFD; g.lineWidth = 3.4; for (let i = 0; i < 4; i++) { const x = mx + (rnd() - 0.5) * mr, y = my + (rnd() - 0.6) * mr * 0.5; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 6, y - 6, x + 12, y); g.stroke(); }   // leaf ticks
+        leafLobe(g, cx - rx * 0.22, cy - ry * 0.3, rx * 0.46, ry * 0.36, 8, rot + 0.3); g.fillStyle = LEAFL; g.fill();   // the sunlit top
       }
-      // a twig or two showing between the masses
-      g.strokeStyle = BARKD; g.lineWidth = 6; for (const [x, y, dx] of [[bx - 60, 205, -22], [bx + 70, 190, 24]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + dx, y - 26); g.stroke(); }
-      // grass round its foot
-      for (let i = 0; i < 9; i++) { const x = bx - 70 + i * 17 + rnd() * 6, h = 18 + rnd() * 20; g.beginPath(); g.moveTo(x - 4, H - 6); g.quadraticCurveTo(x, H - 6 - h * 0.6, x + (rnd() - 0.5) * 12, H - 6 - h); g.quadraticCurveTo(x + 3, H - 6 - h * 0.5, x + 4, H - 6); g.closePath(); fs(g, "#cfc488", 3); }
+      for (const [x, y] of [[bx - 120, 160], [bx + 40, 92], [bx + 120, 214], [bx - 40, 186]]) { circ(g, x, y, 5); g.fillStyle = PAINT; g.fill(); }   // a few tufts of cotton
+      g.beginPath(); for (let i = 0; i < 8; i++) { const x = bx - 64 + i * 18 + r() * 6; lance(g, x, H - 6, -Math.PI / 2 + (x - bx) / 160 + (r() - 0.5) * 0.4, 16 + r() * 14, 8); }   // grass round its foot
+      g.strokeStyle = O; g.lineWidth = 3.5; g.stroke(); g.fillStyle = "#e2c27a"; g.fill();
     });
   }
-  // THE BIG SKULL (Jaime 2026-12-28: "a big side view fossil beside the road with the huge, jagged, sharp teeth. Like,
-  // scary and awesome. Maybe even a ridiculously big skull"): a giant meat-eater's fossil skull in profile, facing the
-  // road, half-buried in a clay mound by the meadow: long snout, jaws gaping, huge jagged teeth top and bottom, the row
-  // of openings (nostril, antorbital, eye socket, the big one behind the eye), the lower jaw hinged at the back
+  // THE BIG SKULL (Jaime 2026-12-28: "a big side view fossil beside the road ... a ridiculously big skull"): a giant
+  // meat-eater's fossil skull in profile, half-buried in a clay mound by the meadow, its jaws closed (no teeth in the
+  // house): long snout, the row of openings (nostril, antorbital, eye socket, the big one behind the eye), a cracked bone
+  // plate on his brow, the lower jaw hinged at the back; a dig flag stuck in the clay by his snout, a brush on the mound
   function bigSkull() {
     const W = 2000, H = 1100, GY = H - 16;
     return bake(W, H, (g) => {
       g.lineJoin = "round"; g.lineCap = "round";
-      const fang = (x, y, len, w, dir, lean) => { g.beginPath(); g.moveTo(x - w, y); g.quadraticCurveTo(x - w * 0.6 + lean * 0.3, y + dir * len * 0.6, x + lean, y + dir * len); g.quadraticCurveTo(x + w * 0.5 + lean * 0.4, y + dir * len * 0.55, x + w, y); g.closePath(); fs(g, PAINT, 7);
-        g.beginPath(); g.moveTo(x + w * 0.35, y + dir * len * 0.15); g.quadraticCurveTo(x + w * 0.3 + lean * 0.3, y + dir * len * 0.5, x + lean * 0.8, y + dir * len * 0.85); g.strokeStyle = "#e8dcc6"; g.lineWidth = 5; g.stroke(); };
-      // the lower jaw first (it hangs open below and behind the upper): from the hinge forward and down to its chin
-      const jaw = () => { g.beginPath(); g.moveTo(1790, 690); g.bezierCurveTo(1500, 760, 900, 850, 360, 930); g.quadraticCurveTo(250, 950, 260, 1010);
-        g.quadraticCurveTo(300, 1050, 420, 1040); g.bezierCurveTo(900, 1010, 1400, 960, 1820, 830); g.quadraticCurveTo(1880, 760, 1790, 690); g.closePath(); };
-      // its teeth, standing up along the top of the jaw (behind the jaw's own bone, so their roots hide in it)
-      // the dark inside of his gaping mouth, behind the teeth
-      g.beginPath(); g.moveTo(240, 520); g.bezierCurveTo(700, 560, 1300, 610, 1760, 690); g.bezierCurveTo(1300, 790, 800, 870, 380, 935); g.quadraticCurveTo(250, 760, 240, 520); g.closePath(); g.fillStyle = "#4a2e20"; g.fill();
-      const low = [[420, 922, 110, 36, 4], [540, 905, 200, 54, 26], [690, 883, 120, 40, -8], [820, 865, 175, 50, 20], [980, 843, 95, 34, 2], [1110, 825, 140, 44, 16], [1270, 802, 70, 30, 6]];
-      for (const [x, y, l, w, ln] of low) fang(x, y + 18, l, w, -1, ln);
-      jaw(); fs(g, BONE, 10);
-      g.save(); jaw(); g.clip(); g.beginPath(); g.moveTo(300, 1000); g.bezierCurveTo(900, 975, 1400, 920, 1860, 790); g.lineTo(1900, 1100); g.lineTo(200, 1100); g.closePath(); g.fillStyle = BONE2; g.fill(); g.restore();
-      g.save(); g.globalCompositeOperation = "destination-out"; g.beginPath(); g.ellipse(1400, 840, 130, 36, -0.18, 0, Math.PI * 2); g.fill(); g.restore();   // the opening in his lower jaw
-      g.beginPath(); g.ellipse(1400, 840, 130, 36, -0.18, 0, Math.PI * 2); g.fillStyle = "#4a2e20"; g.fill(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      // the dig flag by his snout (its stake goes down into the mound, drawn over it later)
+      g.beginPath(); g.moveTo(96, 1050); g.lineTo(96, 350); g.strokeStyle = O; g.lineWidth = 24; g.stroke(); g.strokeStyle = WOOD; g.lineWidth = 12; g.stroke();
+      const fl = () => { g.beginPath(); g.moveTo(104, 350); g.lineTo(246, 368); g.lineTo(196, 404); g.lineTo(246, 440); g.lineTo(104, 452); g.closePath(); };
+      fl(); g.fillStyle = RED; g.fill(); g.save(); fl(); g.clip(); g.fillStyle = "#cf5f48"; g.fillRect(100, 402, 160, 60); g.restore(); fl(); g.strokeStyle = O; g.lineWidth = 10; g.stroke();
+      g.save(); g.translate(0, 110);
+      // the lower jaw, closed up under the skull: from the hinge forward to its chin
+      const jaw = () => { g.beginPath(); g.moveTo(1800, 694); g.bezierCurveTo(1500, 646, 1300, 624, 1100, 604); g.bezierCurveTo(800, 578, 500, 548, 262, 534); g.quadraticCurveTo(196, 540, 210, 600);
+        g.quadraticCurveTo(240, 652, 360, 662); g.bezierCurveTo(800, 700, 1300, 760, 1830, 812); g.quadraticCurveTo(1890, 750, 1800, 694); g.closePath(); };
+      jaw(); g.fillStyle = BONE; g.fill();
+      g.save(); jaw(); g.clip(); g.beginPath(); g.moveTo(200, 632); g.bezierCurveTo(800, 664, 1300, 724, 1880, 764); g.lineTo(1900, 900); g.lineTo(200, 900); g.closePath(); g.fillStyle = BONE2; g.fill(); g.restore();
+      g.beginPath(); g.ellipse(1450, 712, 120, 28, 0.1, 0, Math.PI * 2); g.fillStyle = "#4a2e20"; g.fill(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();   // the opening in his lower jaw
+      g.strokeStyle = BONED; g.lineWidth = 7; g.beginPath(); g.moveTo(700, 640); g.lineTo(730, 670); g.lineTo(716, 690); g.stroke();
       jaw(); g.strokeStyle = O; g.lineWidth = 14; g.stroke();
-      g.strokeStyle = BONED; g.lineWidth = 6; g.beginPath(); g.moveTo(700, 930); g.lineTo(740, 970); g.lineTo(720, 1000); g.stroke();
       // the upper skull: snout tip on the left, rising to the brow and the skull roof, down the back to the hinge
       const sk = () => { g.beginPath(); g.moveTo(170, 480); g.bezierCurveTo(170, 400, 230, 350, 320, 345); g.bezierCurveTo(600, 330, 900, 250, 1150, 205);
         g.bezierCurveTo(1300, 180, 1450, 170, 1600, 190); g.bezierCurveTo(1760, 210, 1860, 300, 1880, 440); g.bezierCurveTo(1890, 560, 1860, 650, 1800, 700);
         g.lineTo(1720, 690); g.bezierCurveTo(1500, 640, 1300, 620, 1100, 600); g.bezierCurveTo(800, 575, 500, 545, 250, 530); g.quadraticCurveTo(175, 525, 170, 480); g.closePath(); };
-      // the upper teeth, huge and jagged, hanging along the jaw
-      const up = [[290, 530, 120, 38, -6], [430, 540, 250, 60, -34], [590, 551, 140, 42, 4], [730, 561, 205, 54, -24], [880, 573, 110, 36, -2], [1010, 584, 230, 58, -30], [1170, 599, 120, 40, -10], [1320, 614, 150, 44, -16], [1450, 628, 70, 30, -4]];
-      for (const [x, y, l, w, ln] of up) fang(x, y - 18, l, w, 1, ln);
-      sk(); fs(g, BONE, 0);
+      sk(); g.fillStyle = BONE; g.fill();
       g.save(); sk(); g.clip();
       g.beginPath(); g.moveTo(160, 470); g.bezierCurveTo(600, 470, 1100, 500, 1500, 520); g.bezierCurveTo(1700, 530, 1850, 520, 1900, 500); g.lineTo(1900, 720); g.lineTo(160, 720); g.closePath(); g.fillStyle = BONE2; g.fill();   // the lower half a shade darker
+      g.beginPath(); g.ellipse(1620, 470, 170, 110, -0.3, 0, Math.PI * 2); g.fillStyle = "#efdcb6"; g.fill();   // the cheek, a pale tan
       g.strokeStyle = BONED; g.lineWidth = 7;   // sutures and cracks
       g.beginPath(); g.moveTo(560, 350); g.quadraticCurveTo(640, 450, 600, 540); g.stroke();
       g.beginPath(); g.moveTo(1080, 220); g.quadraticCurveTo(1060, 300, 1110, 360); g.stroke();
-      g.beginPath(); g.moveTo(1650, 200); g.lineTo(1620, 260); g.lineTo(1660, 300); g.lineTo(1630, 350); g.stroke();
       g.beginPath(); g.moveTo(400, 360); g.lineTo(430, 410); g.lineTo(410, 450); g.stroke();
       g.restore();
-      // the openings, see-through: nostril at the snout tip, the big antorbital opening, the eye socket under its brow
-      // horn, the great opening behind the eye; a dark rim round each
       const holes = () => { g.beginPath();
         g.ellipse(300, 420, 60, 34, -0.2, 0, Math.PI * 2);
         g.moveTo(1010, 380); g.bezierCurveTo(1010, 300, 880, 290, 780, 330); g.bezierCurveTo(660, 380, 640, 450, 720, 470); g.bezierCurveTo(820, 480, 1010, 460, 1010, 380);
@@ -1224,13 +1415,17 @@ window.BADLANDS = (() => {
         g.moveTo(1640, 380); g.bezierCurveTo(1650, 290, 1560, 250, 1490, 280); g.bezierCurveTo(1420, 320, 1420, 440, 1480, 500); g.bezierCurveTo(1560, 560, 1640, 480, 1640, 380); };
       holes(); g.fillStyle = "#4a2e20"; g.fill(); holes(); g.strokeStyle = BONED; g.lineWidth = 18; g.stroke(); holes(); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
       g.beginPath(); g.moveTo(1120, 250); g.quadraticCurveTo(1200, 150, 1350, 215); g.quadraticCurveTo(1250, 205, 1150, 268); g.closePath(); fs(g, BONE2, 10);   // the heavy brow ridge over his eye
+      // a cracked bone plate on his brow, behind the eye
+      g.beginPath(); g.moveTo(1400, 196); g.lineTo(1500, 180); g.lineTo(1590, 196); g.lineTo(1574, 236); g.lineTo(1450, 244); g.closePath(); fs(g, "#efdcb6", 8);
+      g.beginPath(); g.moveTo(1488, 184); g.lineTo(1508, 206); g.lineTo(1494, 222); g.lineTo(1516, 240); g.strokeStyle = BONED; g.lineWidth = 7; g.stroke();
       sk(); g.strokeStyle = O; g.lineWidth = 15; g.stroke();
-      // the jaw hinge: a big knob at the back where the jaws meet
-      g.beginPath(); g.ellipse(1790, 700, 70, 56, 0, 0, Math.PI * 2); fs(g, BONE2, 9); g.beginPath(); g.ellipse(1790, 700, 30, 22, 0, 0, Math.PI * 2); fs(g, BONED, 5);
-      // the clay mound he lies half-buried in, a few stones and a dig peg
-      g.beginPath(); g.moveTo(60, GY); g.bezierCurveTo(200, 1000, 500, 990, 900, 1000); g.bezierCurveTo(1300, 990, 1700, 900, 1990, 960); g.lineTo(1990, GY); g.closePath(); fs(g, CLAY2, 8);
+      g.beginPath(); g.ellipse(1790, 700, 70, 56, 0, 0, Math.PI * 2); fs(g, BONE2, 9); g.beginPath(); g.ellipse(1790, 700, 30, 22, 0, 0, Math.PI * 2); fs(g, BONED, 5);   // the jaw hinge
+      g.restore();
+      // the clay mound he lies half-buried in, a few stones, a brush
+      g.beginPath(); g.moveTo(30, GY); g.bezierCurveTo(40, 770, 110, 694, 260, 700); g.bezierCurveTo(420, 712, 700, 800, 1000, 826); g.bezierCurveTo(1350, 852, 1750, 850, 1985, GY); g.closePath(); fs(g, CLAY2, 8);
       g.beginPath(); g.moveTo(300, 1050); g.quadraticCurveTo(900, 1030, 1700, 980); g.strokeStyle = CLAYD; g.lineWidth = 8; g.stroke();
-      for (const [x, y, r] of [[240, 1040, 22], [1180, 1030, 16], [1540, 990, 20], [1880, 1000, 14]]) { g.beginPath(); g.ellipse(x, y, r * 1.4, r, 0, 0, Math.PI * 2); fs(g, GREY, 5); }
+      for (const [x, y, r] of [[240, 1040, 22], [1180, 1030, 16], [1540, 1000, 20], [1880, 1010, 14]]) { g.beginPath(); g.ellipse(x, y, r * 1.4, r, 0, 0, Math.PI * 2); fs(g, GREY, 5); }
+      brush(g, 1420, 950, -0.1, 3.2);
     }, 1);
   }
   function bakeAll(SP, WORLD_W) {
@@ -1241,7 +1436,7 @@ window.BADLANDS = (() => {
     SP.hbsign = M(sign(0)); SP.hbsign1 = M(sign(1)); SP.hbsign2 = M(sign(2)); SP.hbjsign = M(jsign(0)); SP.hbjsign1 = M(jsign(1));
     for (let v = 0; v < 4; v++) SP["hbhoo" + v] = M(hoodoo(v, false));
     for (let v = 0; v < 2; v++) SP["hbhooc" + v] = M(hoodoo(v, true));
-    SP.hbammo = M(inset("ammonite", true)); SP.hbinset = M(inset("fish")); SP.hbinset1 = M(inset("trilobite")); SP.hbinset2 = M(inset("wood"));
+    SP.hbammo = M(inset("ammonite", true)); SP.hbinset = M(inset("fish")); SP.hbinset1 = M(inset("fern")); SP.hbinset2 = M(inset("wood"));
     SP.hbtrike = M(trike()); SP.hbplates = M(plates()); SP.hbbigskull = M(bigSkull()); SP.hbvert0 = M(vertArch(0)); SP.hbvert1 = M(vertArch(2)); SP.hbbrib0 = M(brachRib(0)); SP.hbtailx = M(tailCurl()); SP.hbclaws = M(clawArch()); SP.hbplate0 = M(plate1(0)); SP.hbplate1 = M(plate1(1));
     for (const s of ["trex", "stego", "trike", "para", "ankylo"]) SP["hbstatue_" + s] = M(statue(s));
     for (let v = 0; v < 3; v++) { SP["hbhill" + v] = M(hill(v)); SP["hbbone" + v] = M(buried(v)); }
