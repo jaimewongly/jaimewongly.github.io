@@ -72,6 +72,14 @@ the playbook in the same branch, so the next helper finds it.
 - `dress-up/` the Dress-Up Closet, the source of every cast drawing (`js/cast.js`, `js/visit.js`).
 - `tools/smoke/` the smoke robot. `docs/playbooks/` these playbooks. `sound-lab/` sound tool pages.
 
+## games.js is the master list
+
+`arcade/js/games.js` is the one list of games: the shelf, town, Move my progress (each entry's `saves:` prefixes),
+museum menus, offline pre-load, smoke robot, covers, share pictures and the app build all read it. What can't read it
+(win hooks, cover themes, papers, What's new, cast homes, the portfolio) is checked against it by
+`python tools/check_launch.py --all`. Never start a new hand-kept list of games. Full table: "games.js is the master
+list" in [docs/playbooks/launch-a-game.md](docs/playbooks/launch-a-game.md).
+
 ## Test commands
 
     python tools/smoke/smoke.py --only <folder>[,<folder>]   # every change to a game, before hand-off
