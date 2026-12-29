@@ -1,0 +1,44 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Jazz Jam render</title></head><body>
+<!-- Jazz Jam's offline renderer (driven by tools/render.py). It loads the same song and music scripts the game page
+     loads, in the same order (read from ../index.html), then renders songs to WAV with a seeded Math.random, so two
+     renders of an unchanged song match sample for sample. -->
+<script>
+function seed(s) { Math.random = function () { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+async function boot() {
+  const page = await (await fetch("../index.html", { cache: "no-store" })).text();
+  const srcs = [...page.matchAll(/<script src="(js\/[^"?]+)/g)].map((m) => m[1]).filter((s) => !/game\.js$/.test(s));
+  for (const s of srcs) (0, eval)(await (await fetch("../" + s, { cache: "no-store" })).text());
+  window.ready = true;
+}
+function wav(buf, secs) {
+  const sr = buf.sampleRate, n = Math.min(buf.length, Math.floor(secs * sr)), ch = buf.numberOfChannels;
+  const o = new DataView(new ArrayBuffer(44 + n * ch * 2)), w = (p, s) => [...s].forEach((c, i) => o.setUint8(p + i, c.charCodeAt(0)));
+  w(0, "RIFF"); o.setUint32(4, 36 + n * ch * 2, true); w(8, "WAVE"); w(12, "fmt "); o.setUint32(16, 16, true); o.setUint16(20, 1, true); o.setUint16(22, ch, true);
+  o.setUint32(24, sr, true); o.setUint32(28, sr * ch * 2, true); o.setUint16(32, ch * 2, true); o.setUint16(34, 16, true); w(36, "data"); o.setUint32(40, n * ch * 2, true);
+  const d = [...Array(ch)].map((_, c) => buf.getChannelData(c));
+  for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) o.setInt16(44 + (i * ch + c) * 2, Math.max(-32768, Math.min(32767, Math.round(d[c][i] * 32767))), true);
+  return o.buffer;
+}
+// the chart and every band event as plain text (sorted keys), for exact before/after comparison
+function chartText(plan) {
+  const norm = (x) => JSON.stringify(x, Object.keys(x).sort());
+  return ["beat " + plan.beat, "bpb " + plan.bpb, "total " + plan.total].concat(plan.bass.map((n) => "N " + norm(n)), plan.events.map((e) => "E " + norm(e))).join("\n");
+}
+async function post(name, body) { await fetch("/__out?name=" + encodeURIComponent(name), { method: "POST", body }); }
+// o: { song, from (beats, default 0), beats (default: the whole song), level (0 to 4), steps, name }
+async function go(o) {
+  const song = JJ_SONGS.SONGS.find((s) => s.id === o.song);
+  if (!song) return { error: "no song " + o.song, songs: JJ_SONGS.SONGS.map((s) => s.id) };
+  seed(1); const plan = JJ_SONGS.build(song);
+  const beats = o.beats || Math.ceil(plan.total / plan.beat) - (o.from || 0);
+  seed(8); const buf = await JJ_MUSIC.render(plan, { from: o.from || 0, beats, level: o.level || 0, steps: o.steps });
+  const secs = Math.min(buf.duration, beats * plan.beat + 2.4);
+  const name = o.name || song.id + (o.level ? "-g" + o.level : "");
+  const text = chartText(plan);
+  await post(name + ".wav", wav(buf, secs));
+  await post(name + ".chart.txt", text);
+  let peak = 0; for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i])); }
+  return { name, genre: song.genre || null, secs: +secs.toFixed(2), notes: plan.bass.length, easy: plan.bass.filter((n) => n.easy).length, events: plan.events.length, peak: +peak.toFixed(3) };
+}
+boot();
+</script></body></html>

@@ -5,8 +5,10 @@
  * a hold counts on its first tap, and holding it through just rings it out).
  * Then the curtain call: every friend takes a spotlight.
  *
- * Saves in localStorage "jazz-jam-v1": { diff, best: { songId: { easy, hard } }, perfect: { songId: { easy, hard } },
- * played: { songId: true }, help, offset (ms), sound }. A damaged save is ignored. */
+ * Saves in localStorage "jazz-jam-v1": { v: 2, diff, genre (the crate last opened), best: { songId: { easy, hard } },
+ * perfect: { songId: { easy, hard } }, played: { songId: true }, open: { songId: true }, help, offset (ms), sound }.
+ * A damaged save is ignored. v 2 (the genres): each genre opens on its own; a v 1 save carries every song it had open
+ * into `open`, once, so nobody loses a song. */
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -21,12 +23,15 @@
 
   // ---------- the save ----------
   const KEY = "jazz-jam-v1";
-  let save = { diff: "easy", best: {}, perfect: {}, played: {}, help: false, offset: 0, sound: true };
+  let save = { v: 2, diff: "easy", genre: null, best: {}, perfect: {}, played: {}, open: {}, help: false, offset: 0, sound: true };
+  let migrate = false;
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || "null");
     if (raw && typeof raw === "object" && !Array.isArray(raw)) {
       if (raw.diff === "hard" || raw.diff === "easy") save.diff = raw.diff;
-      ["best", "perfect", "played"].forEach((k) => { if (raw[k] && typeof raw[k] === "object" && !Array.isArray(raw[k])) save[k] = raw[k]; });
+      ["best", "perfect", "played", "open"].forEach((k) => { if (raw[k] && typeof raw[k] === "object" && !Array.isArray(raw[k])) save[k] = raw[k]; });
+      if (typeof raw.genre === "string") save.genre = raw.genre;
+      migrate = raw.v !== 2;
       save.help = !!raw.help; save.sound = raw.sound !== false;
       if (typeof raw.offset === "number" && isFinite(raw.offset)) save.offset = Math.max(-250, Math.min(250, raw.offset));
     }
@@ -34,7 +39,27 @@
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* full or private */ } };
   const bestOf = (id, d = save.diff) => { const b = save.best[id]; return b && typeof b === "object" ? (b[d] | 0) : 0; };
   const perfectOf = (id, d = save.diff) => { const p = save.perfect[id]; return !!(p && typeof p === "object" && p[d]); };
-  const unlocked = (i) => i < 3 || !!save.played[S.SONGS[i - 1].id];
+  // the one-time carry-over from the single set list (v 1): its old rule over its old order opened the first three
+  // songs and each one after a played song; every song it opened stays open
+  const OLD_ORDER = ["walking-home", "lamplight-stroll", "honey-toast", "velvet-chairs", "marble-floor-shuffle", "little-bossa", "teacup-waltz", "brass-rail-blues",
+    "midnight-navy", "spotlight-swing", "rainy-window", "last-call", "pompadour-bop", "heavy-velvet", "boots-and-bluebells", "thunder-paws"];
+  if (migrate) {
+    OLD_ORDER.forEach((id, i) => { if (i < 3 || save.played[OLD_ORDER[i - 1]]) save.open[id] = true; });
+    save.v = 2; try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* full or private */ }
+  }
+  // ---------- genres: each crate opens on its own ----------
+  const songById = (id) => S.SONGS.find((s) => s.id === id);
+  const genreOf = (id) => S.GENRES.find((g) => g.id === id);
+  const songsIn = (gid) => S.SONGS.filter((s) => s.genre === gid);
+  const liveGenres = () => S.GENRES.filter((g) => songsIn(g.id).length);   // a crate shows once it has a song
+  // open: the first song of its genre, a song played, the song after a played one, or one the old list had open
+  function unlocked(song) {
+    if (!song) return false;
+    const list = songsIn(song.genre), k = list.indexOf(song);
+    return k <= 0 || !!save.played[song.id] || !!save.played[list[k - 1].id] || !!save.open[song.id];
+  }
+  const nextIn = (song) => { const list = songsIn(song.genre); return list[list.indexOf(song) + 1] || null; };
+  const songCol = (s) => s.col || (genreOf(s.genre) || { c: ["#ffd45e", "#ffd45e"] }).c[1];
   M.set(save.sound);
 
   // ---------- small drawings ----------
@@ -46,20 +71,30 @@
       <path d="M-12,-8 A14.5,14.5 0 0 1 -4,-13.8" fill="none" stroke="${gold ? "#fff3c4" : "#8a6c62"}" stroke-width="2" stroke-linecap="round"/>
       <circle r="7" fill="${lab}" stroke="${INK}" stroke-width="1.8"/><circle r="1.6" fill="${INK}"/></svg>`;
   }
-  const SONG_COL = ["#ffd45e", "#ff9fb2", "#ffad5c", "#c7a6f0", "#8fc6f0", "#8fdc9a", "#ffd45e", "#ff7a6b", "#8fc6f0", "#ffad5c", "#7fd3c8", "#ff9fb2", "#8fc6f0", "#ff7a6b", "#ffd45e", "#ff5a6e", "#ff8fd6"];
   const LOCK = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${HI ? HI.svg("lock").replace(/^<svg[^>]*>|<\/svg>$/g, "") : ""}</svg>`;
 
   // ---------- the stage (the museum lounge's own drawing, baked) ----------
   const stageBox = $("stage");
   let stageReady = false;
-  fetch("img/stage.svg?v=20261228a").then((r) => (r.ok ? r.text() : "")).then((t) => {
-    if (!/^\s*<svg/.test(t)) return;
-    stageBox.innerHTML = t;
-    const svg = stageBox.querySelector("svg");
-    svg.setAttribute("viewBox", "0 48 390 356"); svg.setAttribute("preserveAspectRatio", "xMidYMax slice");
-    svg.setAttribute("aria-hidden", "true");
-    stageReady = true; grooveStage(svg); lightStage();
-  }).catch(() => {});
+  // ---------- the band's look, per genre (the look hook) ----------
+  // Each genre names a look (S.GENRES[].look). A look's stage is its own baked drawing (img/stage-<look>.svg from
+  // tools/bake_stage.py, added here and to SHELL). Only the jazz look is drawn so far, so every genre wears it.
+  const STAGES = { jazz: "img/stage.svg?v=20261228a" };
+  const lookOf = (genre) => { const g = genreOf(genre); return g && STAGES[g.look] ? g.look : "jazz"; };
+  let stageLook = null;
+  function drawBand(genre) {
+    const look = lookOf(genre);
+    if (look === stageLook) return;
+    stageLook = look;
+    fetch(STAGES[look]).then((r) => (r.ok ? r.text() : "")).then((t) => {
+      if (!/^\s*<svg/.test(t) || stageLook !== look) return;
+      stageBox.innerHTML = t; stageBox.dataset.look = look;
+      const svg = stageBox.querySelector("svg");
+      svg.setAttribute("viewBox", "0 48 390 356"); svg.setAttribute("preserveAspectRatio", "xMidYMax slice");
+      svg.setAttribute("aria-hidden", "true");
+      stageReady = true; grooveStage(svg); lightStage();
+    }).catch(() => { if (stageLook === look) stageLook = null; });
+  }
   function lightStage() {
     if (!stageReady) return;
     const band = play ? play.song.band : view === "menu" ? ["lion", "pepper", "leelee", "luigi", "snowpig"] : [];
@@ -197,29 +232,63 @@
     lightStage(); fit();
   }
 
-  // ---------- the set list ----------
+  // ---------- the set list: record crates, one a genre, then the crate's songs ----------
+  let crate = null;   // the crate whose songs show (null: all the crates)
+  const ico = (n, w) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" aria-hidden="true">${HI ? HI.svg(n).replace(/^<svg[^>]*>|<\/svg>$/g, "") : ""}</svg>`;
+  const lens = {};   // a song's length (s), worked out once
+  const lenOf = (s) => (lens[s.id] = lens[s.id] || Math.round(S.build(s).total));
+  // a crate: a wooden crate front with two record sleeves standing up out of it, in the genre's two colours
+  function crateArt(g) {
+    const [a, b] = g.c;
+    return `<svg class="cr-top" viewBox="0 0 100 26" aria-hidden="true">
+      <g transform="rotate(-7 40 26)"><rect x="24" y="2" width="34" height="34" rx="3" fill="${a}" stroke="${INK}" stroke-width="2.2"/><circle cx="41" cy="16" r="7" fill="${b}" stroke="${INK}" stroke-width="1.8"/></g>
+      <g transform="rotate(6 60 26)"><rect x="46" y="5" width="34" height="34" rx="3" fill="${b}" stroke="${INK}" stroke-width="2.2"/><circle cx="63" cy="19" r="7" fill="${a}" stroke="${INK}" stroke-width="1.8"/><circle cx="63" cy="19" r="1.6" fill="${INK}"/></g></svg>`;
+  }
+  const diffName = () => (save.diff === "easy" ? "Easy" : "Hard");
   function drawMenu() {
     $("diffEasy").setAttribute("aria-pressed", save.diff === "easy"); $("diffHard").setAttribute("aria-pressed", save.diff === "hard");
     $("diffNote").textContent = save.diff === "easy" ? "Easy: the beats, on one wide bar. Tap anywhere." : "Hard: every note, on its own string.";
-    const list = $("songs"); let h = "";
-    S.SONGS.forEach((s, i) => {
-      const open = unlocked(i), b = bestOf(s.id), p = perfectOf(s.id);
-      const secs = Math.round(S.build(s).total);
-      h += `<button class="song${open ? "" : " locked"}" data-i="${i}" ${open ? "" : 'aria-disabled="true"'} aria-label="${s.name}${open ? `, ${b} of 3 stars${p ? ", a Perfect take" : ""}` : ", locked"}">
-        <span class="rec">${open ? record(SONG_COL[i], p) : `<span class="rec-lock">${LOCK}</span>`}</span>
-        <span class="t"><b>${i + 1}. ${s.name}</b><small>${open ? s.blurb : i === S.SONGS.findIndex((x, k) => !unlocked(k)) ? `Play ${S.SONGS[i - 1].name} to open it` : "Locked"}</small></span>
-        <span class="r">${open ? `<span class="stars">${[0, 1, 2].map((k) => star(k < b)).join("")}</span><small>${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}</small>` : ""}</span></button>`;
+    if (crate && !songsIn(crate).length) crate = null;
+    $("menu").dataset.show = crate ? "songs" : "crates";
+    $("crates").hidden = !!crate; $("cratesNote").hidden = !!crate; $("shelfHead").hidden = !crate; $("songs").hidden = !crate;
+    if (!crate) {
+      $("crates").innerHTML = liveGenres().map((g) => {
+        const list = songsIn(g.id), stars = list.reduce((t, s) => t + bestOf(s.id), 0), golds = list.filter((s) => perfectOf(s.id)).length, on = g.id === save.genre;
+        return `<button class="crate${on ? " on" : ""}" data-g="${g.id}" aria-label="${g.name}: ${list.length} song${list.length === 1 ? "" : "s"}, ${stars} of ${list.length * 3} stars, ${golds} gold record${golds === 1 ? "" : "s"}">${crateArt(g)}<span class="cr-front"><b>${g.name}</b>
+          <small><i class="cr-st${stars ? "" : " none"}">${ico("star", 13)}${stars}/${list.length * 3}</i><i class="cr-gd${golds ? "" : " none"}">${record("#ffd45e", true, 13)}${golds}/${list.length}</i></small></span></button>`;
+      }).join("");
+      $("cratesNote").textContent = `Every crate is open. Stars are for ${diffName()}.`;
+      const done = S.SONGS.filter((s) => bestOf(s.id)).length, gold = S.SONGS.filter((s) => perfectOf(s.id)).length;
+      $("menuNote").textContent = done ? `${done} of ${S.SONGS.length} songs played on ${diffName()}${gold ? `, ${gold} Perfect take${gold === 1 ? "" : "s"}` : ""}. Play a song to open the next one in its crate.` : "Pick a crate. Play a song to open the next one in that crate.";
+      return;
+    }
+    const g = genreOf(crate), list = songsIn(crate);
+    let h = "", firstShut = list.findIndex((s) => !unlocked(s));
+    list.forEach((s, k) => {
+      const open = unlocked(s), b = bestOf(s.id), p = perfectOf(s.id), secs = open ? lenOf(s) : 0, prev = list[k - 1];
+      h += `<button class="song${open ? "" : " locked"}" data-id="${s.id}" ${open ? "" : 'aria-disabled="true"'} aria-label="${s.name}${open ? `, ${b} of 3 stars${p ? ", a Perfect take" : ""}` : ", locked"}">
+        <span class="rec">${open ? record(songCol(s), p) : `<span class="rec-lock">${LOCK}</span>`}</span>
+        <span class="t"><b>${k + 1}. ${s.name}</b><small>${open ? s.blurb : k === firstShut ? `Play ${prev.name} to open it` : `Opens after ${prev.name}`}</small></span>
+        <span class="r">${open ? `<span class="stars">${[0, 1, 2].map((j) => star(j < b)).join("")}</span><small>${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}</small>` : ""}</span></button>`;
     });
-    list.innerHTML = h;
-    const done = S.SONGS.filter((s) => bestOf(s.id)).length, gold = S.SONGS.filter((s) => perfectOf(s.id)).length;
-    $("menuNote").textContent = done ? `${done} of ${S.SONGS.length} songs played on ${save.diff === "easy" ? "Easy" : "Hard"}${gold ? `, ${gold} Perfect take${gold === 1 ? "" : "s"}` : ""}.` : "Stars are for notes played. Hit every note for a gold record.";
+    $("songs").innerHTML = h;
+    $("shelfName").textContent = g.name;
+    $("shelfCount").textContent = `${list.filter((s) => bestOf(s.id)).length} of ${list.length} played on ${diffName()}`;
+    const gold = list.filter((s) => perfectOf(s.id)).length;
+    $("menuNote").textContent = gold ? `${gold} gold record${gold === 1 ? "" : "s"} in this crate. Stars are for notes played.` : "Stars are for notes played. Hit every note for a gold record.";
   }
+  function openCrate(gid) { crate = gid; save.genre = gid; store(); drawBand(gid); drawMenu(); $("menu").scrollTop = 0; }
+  $("crates").addEventListener("click", (e) => {
+    const b = e.target.closest(".crate"); if (!b) return;
+    M.sfx.tap(); openCrate(b.dataset.g);
+  });
+  $("backBtn").addEventListener("click", () => { M.sfx.tap(); crate = null; drawMenu(); $("menu").scrollTop = 0; });
   $("songs").addEventListener("click", (e) => {
     const b = e.target.closest(".song"); if (!b) return;
-    const i = +b.dataset.i;
-    if (!unlocked(i)) { M.sfx.tap(); toast(`Play ${S.SONGS[i - 1].name} to open this one.`); return; }
-    M.sfx.pick(60 + (i % 7) * 2);
-    begin(i);
+    const s = songById(b.dataset.id); if (!s) return;
+    if (!unlocked(s)) { const list = songsIn(s.genre); M.sfx.tap(); toast(`Play ${list[list.indexOf(s) - 1].name} to open this one.`); return; }
+    M.sfx.pick(60 + (songsIn(s.genre).indexOf(s) % 7) * 2);
+    begin(s);
   });
   function setDiff(d) { if (save.diff === d) return; save.diff = d; store(); M.sfx.tap(); drawMenu(); }
   $("diffEasy").addEventListener("click", () => setDiff("easy"));
@@ -232,17 +301,18 @@
   // the frame loop waits this much past the window before calling a note missed, so a tap whose event arrives a
   // frame or two late (its own timestamp is inside the window) is never pre-empted
   const WIN = { easy: [0.08, 0.15, 0.23], hard: [0.06, 0.115, 0.19] }, MISS_GRACE = 0.12;
-  function begin(i, again) {
-    const song = S.SONGS[i], plan = S.build(song), diff = save.diff;
+  function begin(song, again) {
+    const plan = S.build(song), diff = save.diff;
+    drawBand(song.genre);
     const notes = plan.bass.map((n) => Object.assign({}, n, { ts: n.t * plan.beat, te: (n.t + (n.hd || n.d)) * plan.beat, play: diff === "hard" || n.easy, judged: null }));
     const lastTs = notes.filter((n) => n.play).reduce((a, n) => Math.max(a, n.ts), 0), lastTe = notes.filter((n) => n.play && n.hold).reduce((a, n) => Math.max(a, n.te), 0);
     // the groove: a level (0 to 4) and how full the next lamp is; a level takes about six or seven seconds of good playing
     const np = notes.filter((n) => n.play).length, per = Math.max(4, Math.min(14, Math.round((np / plan.total) * 6.5)));
     M.groove(0);
-    play = { i, song, plan, notes, diff, gl: 0, gf: 0, per, dropAt: -9, lastLane: 1, paw: 1, pawHit: -9, fx: [], state: "load", travel: Math.max(1.3, Math.min(2.2, 3.4 * plan.beat)), sections: plan.sections, lastTs, lastTe };
+    play = { song, plan, notes, diff, gl: 0, gf: 0, per, dropAt: -9, lastLane: 1, paw: 1, pawHit: -9, fx: [], state: "load", travel: Math.max(1.3, Math.min(2.2, 3.4 * plan.beat)), sections: plan.sections, lastTs, lastTe };
     hideCard(); show("play");
     $("songName").textContent = song.name;
-    $("hintLine").textContent = i === 0 && !again && !save.played[song.id] ? "Tap " + (diff === "easy" ? "anywhere as each note reaches the bar." : "a string as its note reaches the ring.") : "";
+    $("hintLine").textContent = song === S.SONGS[0] && !again && !save.played[song.id] ? "Tap " + (diff === "easy" ? "anywhere as each note reaches the bar." : "a string as its note reaches the ring.") : "";
     lightStage(); soloLight(null); grooveRest(); stageBox.classList.add("live"); grooveLevel(0); drawLamps();
     stageBox.style.setProperty("--beat", (plan.beat * (plan.bpb === 3 ? 1.5 : 2)).toFixed(3) + "s");
     $("tuning").hidden = false;
@@ -259,7 +329,9 @@
     });
   }
   function leave() {
+    const play0 = play && play.song;
     M.stop(); releaseAll(true); play = null; hideCard(); hideSkip(); soloLight(null); stageBox.classList.remove("show"); cv.classList.remove("rest"); grooveRest();
+    if (play0) crate = play0.genre;
     show("menu"); drawMenu();
   }
 
@@ -288,7 +360,7 @@
   }
   $("pauseBtn").addEventListener("click", () => pause(false));
   $("goOn").addEventListener("click", () => { M.sfx.tap(); resume(); });
-  $("restart").addEventListener("click", () => { $("pauseBack").hidden = true; pausedAt = null; quietPause = false; M.sfx.tap(); begin(play.i, true); });
+  $("restart").addEventListener("click", () => { $("pauseBack").hidden = true; pausedAt = null; quietPause = false; M.sfx.tap(); begin(play.song, true); });
   $("toList").addEventListener("click", () => { $("pauseBack").hidden = true; pausedAt = null; quietPause = false; M.sfx.tap(); leave(); });
   document.addEventListener("visibilitychange", () => { if (document.hidden) { pause(true); if (play && play.state === "curtain") skipShow(); } });
   window.addEventListener("pagehide", () => pause(true));
@@ -702,7 +774,8 @@
     const p = save.perfect[s.id] && typeof save.perfect[s.id] === "object" ? save.perfect[s.id] : {};
     res.newPerfect = res.perfect && !p[d]; if (res.perfect) p[d] = true; save.perfect[s.id] = p;
     const firstTime = !save.played[s.id]; save.played[s.id] = true; store();
-    res.opened = firstTime && play.i + 1 < S.SONGS.length && play.i + 1 >= 3 ? S.SONGS[play.i + 1].name : null;
+    // the next song in this crate opens the first time this one is played (if it wasn't open already)
+    const nx = nextIn(s); res.opened = firstTime && nx && !save.open[nx.id] && !save.played[nx.id] ? nx.name : null;
     res.newBest = newBest;
     releaseAll(false);
     startShow();
@@ -776,8 +849,8 @@
     $("cardGoldArt").innerHTML = record("#ffd45e", true, 56);
     $("cardGoldText").textContent = r.newPerfect ? "A Perfect take! A gold record for this song." : "A Perfect take.";
     $("cardNew").hidden = !r.opened; $("cardNew").textContent = r.opened ? `${r.opened} is open now.` : "";
-    const nextI = play.i + 1;
-    $("nextBtn").hidden = !(nextI < S.SONGS.length && unlocked(nextI));
+    const nx = nextIn(s);   // (Next song stays in the same crate)
+    $("nextBtn").hidden = !(nx && unlocked(nx));
     $("card").hidden = false; $("admireBack").hidden = true;
     for (let k = 0; k < r.stars; k++) M.sfx.star(k, 0.15 + k * 0.32);
     if (r.perfect) M.sfx.perfect(0.15 + r.stars * 0.32 + 0.2); else M.sfx.done(0.15 + r.stars * 0.32 + 0.3);
@@ -786,8 +859,8 @@
   function hideCard() { $("card").hidden = true; $("admireBack").hidden = true; $("hintLine").style.visibility = ""; }
   $("cardX").addEventListener("click", () => { M.sfx.tap(); $("card").hidden = true; $("admireBack").hidden = false; $("hintLine").style.visibility = "hidden"; });
   $("admireBack").addEventListener("click", () => { M.sfx.tap(); $("card").hidden = false; $("admireBack").hidden = true; $("hintLine").style.visibility = ""; });
-  $("nextBtn").addEventListener("click", () => { M.sfx.tap(); begin(play.i + 1); });
-  $("againBtn").addEventListener("click", () => { M.sfx.tap(); begin(play.i, true); });
+  $("nextBtn").addEventListener("click", () => { M.sfx.tap(); const nx = nextIn(play.song); if (nx) begin(nx); });
+  $("againBtn").addEventListener("click", () => { M.sfx.tap(); begin(play.song, true); });
   $("listBtn").addEventListener("click", () => { M.sfx.tap(); leave(); });
 
   // ---------- sheets: how to play, settings, timing ----------
@@ -891,18 +964,16 @@
   window.JAZZ = {
     // jump straight to a song's curtain call with a result: JAZZ.demoWin("walking-home", 3, true)
     demoWin(id = "walking-home", stars = 3, perfect = true) {
-      const i = Math.max(0, S.SONGS.findIndex((s) => s.id === id));
       closeSheet("helpBack");
-      begin(i, true);
+      begin(songById(id) || S.SONGS[0], true);
       const go = () => { if (!play || play.state !== "song") return setTimeout(go, 50); M.stop(); finish({ pct: stars === 3 ? (perfect ? 1 : 0.98) : stars === 2 ? 0.9 : 0.7, hits: stars === 3 ? (perfect ? 60 : 59) : stars === 2 ? 54 : 42, notes: 60, stars, perfect, missed: stars === 3 ? (perfect ? 0 : 1) : stars === 2 ? 6 : 18, broke: 0 }); loop(); };
       go(); return 1;
     },
     // play a song with a robot finger (for pictures and the timing test): JAZZ.autoplay("walking-home", 0.9)
     // (jitter: each tap lands up to that many seconds early or late; diff: "easy" or "hard")
     autoplay(id = "walking-home", skill = 1, jitter = 0, diff) {
-      const i = Math.max(0, S.SONGS.findIndex((s) => s.id === id));
       if (diff) save.diff = diff;
-      closeSheet("helpBack"); begin(i, true);
+      closeSheet("helpBack"); begin(songById(id) || S.SONGS[0], true);
       play.notes.forEach((n) => { n.jit = (Math.random() * 2 - 1) * jitter; });
       const bot = setInterval(() => {
         if (!play || play.state !== "song") return play && play.state === "curtain" ? clearInterval(bot) : 0;
@@ -922,7 +993,11 @@
   };
 
   // ---------- start ----------
-  drawMenu(); show("menu");
+  // (test hooks for the menu: open a crate, or go back to all of them)
+  window.JAZZ.crate = (gid) => { if (gid) openCrate(gid); else { crate = null; drawMenu(); } return crate; };
+  window.JAZZ.unlocked = (id) => unlocked(songById(id));
+
+  drawBand(save.genre); drawMenu(); show("menu");
   if (!save.help && !/[?&]nohelp/.test(location.search)) openSheet("helpBack");
   requestAnimationFrame(fit);
 })();

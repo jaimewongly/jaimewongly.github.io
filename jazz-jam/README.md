@@ -25,11 +25,24 @@ finger down and it rings out). There is no fail: a missed note still plays, more
   with no horns). Nothing goes over the notes. `JAZZ.groove(n, true)` pins a level for pictures;
   `JJ_MUSIC.render(plan, { from, beats, level, steps })` draws a stretch offline for listening checks (steps:
   [[beat, level], ...] climbs the groove along the way).
-- **Songs** (`js/songs.js`): seventeen, composed in code from chord charts (walking bass, two-feel, bossa, waltz in three,
-  ballad holds, piano comping, brushes or ride, a sax or trumpet head from each song's own two motifs, and solo
-  choruses). Every song is the same each time (seeded). about 67 to 87 seconds each. Songs 1 to 3 are open; each one played
-  opens the next.
-  1 Walking Home, 2 Lamplight Stroll, 3 Honey Toast, 4 Velvet Chairs, 5 Marble Floor Shuffle, 6 Little Bossa,
+- **Songs:** the engine is `js/songs.js` (it composes every part from a song's chord chart: walking bass, two-feel,
+  bossa, waltz in three, ballad holds, piano comping, brushes or ride, a sax or trumpet head from each song's own two
+  motifs, and solo choruses; every song is the same each time, seeded; about 67 to 87 seconds each). The songs
+  themselves live in `js/songs/`, **one file a genre** (`jazz-club.js`, `ballads.js`, `latin.js`, `rockabilly.js`,
+  `country.js`, `metal.js`, `emo.js`, `metalcore.js`, `pop.js`, `idol-pop.js`, `pop-punk.js`, `ska.js`,
+  `funk-disco.js`, `lofi.js`), each calling `JJ_SONGS.add(genre, [songs])`; `GENRES` in songs.js lists them (id, name,
+  file, crate colours, band look) in menu order. To add a song: **[docs/ADD-A-SONG.md](docs/ADD-A-SONG.md)**.
+  A page that loads only songs.js (the museum's Jazz Lounge) gets the genre files loaded by songs.js itself.
+- **The set list** is record crates, one a genre (a crate shows once its genre has a song), each with its stars and
+  gold records for the difficulty picked. Tap a crate for its songs; the back button returns to the crates. Every
+  crate is open: its first song is open, and each song played opens the next one in that crate (Next song on the
+  card stays in the crate). The crate last opened is remembered.
+  Jazz Club: Walking Home, Lamplight Stroll, Honey Toast, Marble Floor Shuffle, Brass Rail Blues, Spotlight Swing,
+  Last Call. Ballads: Velvet Chairs, Midnight Navy, Teacup Waltz. Latin: Little Bossa, Rainy Window. Rockabilly:
+  Pompadour Bop. Country: Boots and Bluebells. Metal: Heavy Velvet, Thunder Paws. Pop: Glitter Paws.
+- **The band's look per genre:** each genre names a `look` (GENRES in songs.js); game.js `drawBand(genre)` loads that
+  look's stage drawing (`STAGES`: only `jazz`, img/stage.svg, so far), at song start and when a crate opens.
+- **Song notes** (numbered in the order they were written): 1 Walking Home, 2 Lamplight Stroll, 3 Honey Toast, 4 Velvet Chairs, 5 Marble Floor Shuffle, 6 Little Bossa,
   7 Teacup Waltz, 8 Brass Rail Blues, 9 Midnight Navy, 10 Spotlight Swing, 11 Rainy Window, 12 Last Call, and three a little outside jazz: 13 Pompadour Bop (rockabilly at 168: Lion's slap ticks on the
   off-beats, the boogie walk, a twang lead, snare backbeat), 14 Heavy Velvet (metal at 132 in E minor: palm-muted
   eighth-note riffs on a warm overdriven bass, a soft clip then a 1.5 kHz lowpass, toms, a double-time section, a
@@ -40,9 +53,9 @@ finger down and it rings out). There is no fail: a missed note still plays, more
   to Lion's harder-driven bass and the kick; double-kick sixteenths, a bright crash, a half-time breakdown, a key
   change up a step for the last chorus, a huge last hit with a feedback howl; the band opens brighter (plan.bright);
   a red stage with a slow gentle pulse, no flashing; its own groove layers: crashes at 2, double kick under the
-  verses at 3, a harmony lead at 4). 17 Glitter Paws (pop at 116 in C, a test on the jazz-pop branch: four-on-the-floor kick,
+  verses at 3, a harmony lead at 4). 17 Glitter Paws (pop at 116 in C, four-on-the-floor kick,
   handclaps, a synth pad and a plucky synth arpeggio, a synth lead (song.voice maps the sax and trumpet to "synth"),
-  Lion's bass on a light "punch" bus (plan.punch); its tune is written out in POP_MEL as scale degrees; verse,
+  Lion's bass on a light "punch" bus (plan.punch); its tune is written out in the song's own `tune` as scale degrees; verse,
   a pre-chorus that climbs with a riser and a one-beat breath, then the chorus hook; own groove layers in popBar:
   open hats and a shaker at 2, a second clap, piano stabs and a high pad at 3, the hook doubled a third under at 4).
 - **Chart rules** (for a phone's narrow strings): nothing overlaps in time. A hold ends at least 0.75 beat (and 0.4 s)
@@ -71,9 +84,13 @@ finger down and it rings out). There is no fail: a missed note still plays, more
   Timing offset (Settings, Timing: tap along with eight clicks, or nudge by 10 ms). The page hiding pauses the song;
   Carry on picks up two beats back. Every sound has its haptic: a pluck is light, a star light or medium, the Perfect
   take and the end of the card success, the curtain call's last chord heavy then medium.
-- **Saves:** `jazz-jam-v1` in localStorage (diff, best, perfect, played, help, offset, sound). A damaged save is ignored.
+- **Saves:** `jazz-jam-v1` in localStorage (v, diff, genre, best, perfect, played, open, help, offset, sound). A damaged
+  save is ignored. v 2 came with the genres: a save without it runs the old single-list rule once over the old
+  16-song order (the first three, and each song after a played one) and keeps every song it opened in `open`.
 - **Keys:** D F J K (or 1 to 4, or the arrow keys) for the strings; Space or Escape pauses.
 - **Cover:** made by `arcade/tools/covers/covers.html` like every game's (see `arcade/tools/covers/README.md`), board `arcade/tools/covers/boards/jazz-jam.png`; Lion in his band clothes.
-- **Test hooks:** `JAZZ.demoWin(id, stars, perfect)` jumps to a song's curtain call; `JAZZ.autoplay(id, skill, jitter, diff)`
+- **Tools:** `tools/render.py` renders songs offline to WAV plus a text chart (before/after checks, listening);
+  `tools/bake_stage.py` bakes the stage.
+- **Test hooks:** `JAZZ.crate(genreId)` opens a crate (`JAZZ.crate(null)` the crates); `JAZZ.unlocked(id)`; `JAZZ.demoWin(id, stars, perfect)` jumps to a song's curtain call; `JAZZ.autoplay(id, skill, jitter, diff)`
   plays a song with a robot finger (jitter in seconds either side: the timing test runs every song at 0.06 and expects
   no misses); `JAZZ.seek(seconds)`.

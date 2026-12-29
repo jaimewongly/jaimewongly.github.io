@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#26305c">
   <title>Jazz Jam</title>
-  <meta name="description" content="Play Lion's double bass with the house band in the Jazz Lounge: tap the notes as they slide down the strings, from slow walking basslines to swing, bossa, a ballad and a waltz. A game by Jaime.">
+  <meta name="description" content="Play Lion's double bass with the house band in the Jazz Lounge: tap the notes as they slide down the strings, in crates of jazz, ballads, Latin, rockabilly, country, metal, pop and more. A game by Jaime.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Jazz Jam">
   <meta property="og:description" content="Play Lion's double bass with the house band: tap the notes as they slide down the strings, from slow walks to swing, bossa and a waltz.">
@@ -20,7 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
-  <link rel="stylesheet" href="css/style.css?v=20261228fixd">
+  <link rel="stylesheet" href="css/style.css?v=20261228fixb">
 </head>
 <body data-view="menu">
   <header class="hf">
@@ -45,7 +45,14 @@
         <button class="chip" id="diffHard" aria-pressed="false">Hard</button>
       </div>
       <p class="diff-note" id="diffNote"></p>
-      <div class="songs" id="songs"></div>
+      <!-- the record crates, one a genre; tap one for its songs -->
+      <div class="crates" id="crates" role="group" aria-label="Genres"></div>
+      <p class="crates-note" id="cratesNote"></p>
+      <div class="shelf-head" id="shelfHead" hidden>
+        <button class="back-btn" id="backBtn" aria-label="Back to all the crates"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 12H8.8" fill="none" stroke="#7a4e32" stroke-width="5" stroke-linecap="round"/><path d="M19.4 12H8.8" fill="none" stroke="#fffaf3" stroke-width="2.4" stroke-linecap="round"/><path d="M10 6.6L3.8 12l6.2 5.4Z" fill="#fffaf3" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/></svg><span>Crates</span></button>
+        <b id="shelfName"></b><small id="shelfCount"></small>
+      </div>
+      <div class="songs" id="songs" hidden></div>
       <p class="menu-note" id="menuNote"></p>
     </main>
 
@@ -91,6 +98,7 @@
         <li>A missed note still plays, just more quietly. Nothing ever stops the song.</li>
         <li>Good timing builds the <b>groove</b>: the stage lights up, the room joins in and the band plays fuller. A miss only takes it down a little.</li>
         <li>Each song gives <b>one to three stars</b> for timing. Miss no notes for a <b>Perfect take</b>: a gold record on the song.</li>
+        <li>The songs come in <b>record crates</b>, one for each kind of music. Every crate is open: its first song is ready, and each song you play opens the next one in that crate.</li>
         <li><b>Easy</b> plays the beats: every note falls on one <b>wide bar</b>, and you can tap anywhere. <b>Hard</b> plays every note on its own string.</li>
         <li>On a keyboard: D, F, J and K are the four strings. Space pauses.</li>
         <li>Taps feel early or late? Settings has a <b>Timing</b> check.</li>
@@ -140,9 +148,24 @@
 
   <script src="../house/js/house-kit.js?v=20261227care"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
-  <script src="js/songs.js?v=20261228fixg"></script>
+  <script src="js/songs.js?v=20261229genre"></script>
+  <!-- the songs, one file a genre (their order here does not matter: songs.js keeps the genre order) -->
+  <script src="js/songs/jazz-club.js?v=20261229genre"></script>
+  <script src="js/songs/ballads.js?v=20261229genre"></script>
+  <script src="js/songs/latin.js?v=20261229genre"></script>
+  <script src="js/songs/rockabilly.js?v=20261229genre"></script>
+  <script src="js/songs/country.js?v=20261229genre"></script>
+  <script src="js/songs/metal.js?v=20261229genre"></script>
+  <script src="js/songs/emo.js?v=20261229genre"></script>
+  <script src="js/songs/metalcore.js?v=20261229genre"></script>
+  <script src="js/songs/pop.js?v=20261229genre"></script>
+  <script src="js/songs/idol-pop.js?v=20261229genre"></script>
+  <script src="js/songs/pop-punk.js?v=20261229genre"></script>
+  <script src="js/songs/ska.js?v=20261229genre"></script>
+  <script src="js/songs/funk-disco.js?v=20261229genre"></script>
+  <script src="js/songs/lofi.js?v=20261229genre"></script>
   <script src="js/music.js?v=20261228fixf"></script>
-  <script src="js/game.js?v=20261228fix"></script>
+  <script src="js/game.js?v=20261228fixc"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

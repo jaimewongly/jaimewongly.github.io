@@ -1,4 +1,4 @@
-/* Jazz Jam: the set list, composed in code.
+/* Jazz Jam: the song engine, and the set list's registry (the songs themselves are in js/songs/, one file a genre).
  *
  * Each song is a chord chart in sections. From it this file writes every part the band plays: Lion's double bass
  * (a walking line, a two-feel, a bossa or a waltz), Leelee's piano comping, Pepper's brushes or ride, and a lead line
@@ -53,180 +53,54 @@
   };
   const laneOf = (m) => (m < 45 ? 0 : m < 50 ? 1 : m < 55 ? 2 : 3);
 
-  /* ---------- THE SET LIST ----------
-   * feel: walk (swung, brushes), swing (ride), bossa (straight eighths), ballad, waltz (3/4).
-   * band: who plays. lead: who takes the melody. motifs: [rhythm [start, beats, degree]] x2, the song's own call and
-   * answer; degrees count up the chord's notes (0 the lowest near F4, 1 the next...). sections: [chords, style, part]
-   * with style the bass's way of playing (two, walk, bossa, waltz, waltz2, ballad) and part the lead's job
-   * (head, solo or nothing). */
-  const SONGS = [
-    { id: "walking-home", name: "Walking Home", feel: "walk", bpm: 90, key: "F", blurb: "a slow walk, just bass and brushes",
-      band: ["lion", "pepper"], seed: 11,
-      sections: [
-        [["F7", "Bb7"], "two"],
-        [["F7", "Bb7", "F7", "F7", "Bb7", "Bb7", "F7", "D7", "Gm7", "C7", "F7", "C7"], "two"],
-        [["F7", "Bb7", "F7", "F7", "Bb7", "Bb7", "F7", "D7", "Gm7", "C7", "F7", "C7"], "walk"],
-      ], end: "F6" },
-    { id: "lamplight-stroll", name: "Lamplight Stroll", feel: "walk", bpm: 98, key: "Bb", blurb: "Leelee's piano joins in",
-      band: ["lion", "pepper", "leelee"], seed: 23,
-      sections: [
-        [["Cm7", "F7"], "two"],
-        [["Cm7", "F7", "Bbmaj7", "Gm7", "Cm7", "F7", "Bb6", "F7"], "two"],
-        [["Cm7", "F7", "Bbmaj7", "Gm7", "Cm7", "F7", "Bb6", "F7"], "walk"],
-        [["Cm7", "F7", "Bbmaj7", "Gm7", "Cm7", "F7", "Bb6", "F7"], "walk"],
-      ], end: "Bb6" },
-    { id: "honey-toast", name: "Honey Toast", feel: "swing", bpm: 118, key: "F", blurb: "a sunny blues, swinging",
-      band: ["lion", "pepper", "leelee"], seed: 37,
-      sections: [
-        [["Gm7 C7", "F6"], "walk"],
-        [["F7", "Bb7", "F7", "Cm7 F7", "Bb7", "Bdim7", "F7", "Am7 D7", "Gm7", "C7", "F7 D7", "Gm7 C7"], "walk"],
-        [["F7", "Bb7", "F7", "Cm7 F7", "Bb7", "Bdim7", "F7", "Am7 D7", "Gm7", "C7", "F7 D7", "Gm7 C7"], "walk"],
-        [["F7", "Bb7", "F7", "Cm7 F7", "Bb7", "Bdim7", "F7", "Am7 D7", "Gm7", "C7", "F7 D7", "Gm7 C7"], "walk"],
-      ], end: "F6" },
-    { id: "velvet-chairs", name: "Velvet Chairs", feel: "ballad", bpm: 70, key: "Eb", blurb: "a ballad, long held notes",
-      band: ["lion", "pepper", "leelee", "luigi"], lead: "sax", seed: 41,
-      motifs: [[[0, 1.5, 3], [1.5, 0.5, 2], [2, 2, 1]], [[0.5, 0.5, 0], [1, 0.5, 1], [1.5, 0.5, 2], [2, 2, 4]]],
-      sections: [
-        [["Ebmaj7", "Bb7"], "ballad"],
-        [["Ebmaj7", "Cm7", "Fm7", "Bb7", "Gm7", "C7", "Fm7 Bb7", "Ebmaj7"], "ballad", "head"],
-        [["Ebmaj7", "Cm7", "Fm7", "Bb7", "Gm7", "C7", "Fm7 Bb7", "Ebmaj7"], "ballad", "head"],
-      ], end: "Ebmaj7" },
-    { id: "marble-floor-shuffle", name: "Marble Floor Shuffle", feel: "swing", bpm: 132, key: "Bb", blurb: "Snowball's trumpet comes in",
-      band: ["lion", "pepper", "leelee", "snowpig"], lead: "trumpet", seed: 53,
-      motifs: [[[0, 0.5, 2], [0.5, 0.5, 3], [1, 1, 4], [2.5, 0.5, 3], [3, 1, 2]], [[0.5, 0.5, 1], [1, 0.5, 2], [1.5, 1.5, 0], [3.5, 0.5, 1]]],
-      sections: [
-        [["Cm7 F7", "Cm7 F7"], "walk"],
-        [["Bb6 G7", "Cm7 F7", "Bb6 G7", "Cm7 F7", "Fm7 Bb7", "Ebmaj7 Ab7", "Dm7 G7", "Cm7 F7"], "walk"],
-        [["Bb6 G7", "Cm7 F7", "Bb6 G7", "Cm7 F7", "Fm7 Bb7", "Ebmaj7 Ab7", "Dm7 G7", "Cm7 F7"], "walk"],
-        [["Bb6 G7", "Cm7 F7", "Bb6 G7", "Cm7 F7", "Fm7 Bb7", "Ebmaj7 Ab7", "Dm7 G7", "Cm7 F7"], "walk", "head"],
-        [["Bb6 G7", "Cm7 F7", "Bb6 G7", "Cm7 F7", "Fm7 Bb7", "Ebmaj7 Ab7", "Dm7 G7", "Cm7 F7"], "walk", "head"],
-      ], end: "Bb6" },
-    { id: "little-bossa", name: "Little Bossa", feel: "bossa", bpm: 132, key: "C", blurb: "a gentle bossa nova",
-      band: ["lion", "pepper", "leelee", "luigi"], lead: "sax", seed: 67,
-      motifs: [[[0, 1.5, 2], [1.5, 1, 1], [2.5, 1.5, 0]], [[0.5, 0.5, 1], [1, 0.5, 2], [1.5, 0.5, 3], [2, 2, 2]]],
-      sections: [
-        [["Cmaj7", "Cmaj7", "Dm7", "G7"], "bossa"],
-        [["Cmaj7", "Cmaj7", "Dm7", "G7", "Em7", "A7", "Dm7", "G7", "Fmaj7", "Fm6", "Em7", "A7", "Dm7", "G7", "Cmaj7", "Cmaj7"], "bossa", "head"],
-        [["Cmaj7", "Cmaj7", "Dm7", "G7", "Em7", "A7", "Dm7", "G7", "Fmaj7", "Fm6", "Em7", "A7", "Dm7", "G7", "Cmaj7", "Cmaj7"], "bossa", "head"],
-      ], end: "Cmaj7" },
-    { id: "teacup-waltz", name: "Teacup Waltz", feel: "waltz", bpm: 144, bpb: 3, key: "Bb", blurb: "a jazz waltz, one two three",
-      band: ["lion", "pepper", "leelee", "luigi"], lead: "sax", seed: 97,
-      motifs: [[[0, 1, 2], [1, 1, 3], [2, 1, 1]], [[0, 2, 2], [2, 1, 0]]],
-      sections: [
-        [["Cm7", "F7", "Cm7", "F7"], "waltz2"],
-        [["Bbmaj7", "Bbmaj7", "Cm7", "F7", "Dm7", "G7", "Cm7", "F7", "Ebmaj7", "Ebm6", "Dm7", "G7", "Cm7", "F7", "Bbmaj7", "F7"], "waltz", "head"],
-        [["Bbmaj7", "Bbmaj7", "Cm7", "F7", "Dm7", "G7", "Cm7", "F7", "Ebmaj7", "Ebm6", "Dm7", "G7", "Cm7", "F7", "Bbmaj7", "F7"], "waltz", "solo"],
-        [["Bbmaj7", "Bbmaj7", "Cm7", "F7", "Dm7", "G7", "Cm7", "F7", "Ebmaj7", "Ebm6", "Dm7", "G7", "Cm7", "F7", "Bbmaj7", "F7"], "waltz", "head"],
-      ], end: "Bbmaj7" },
-    { id: "brass-rail-blues", name: "Brass Rail Blues", feel: "swing", bpm: 144, key: "Cm", blurb: "a minor blues with a trumpet",
-      band: ["lion", "pepper", "leelee", "snowpig"], lead: "trumpet", seed: 79,
-      motifs: [[[0, 1, 2], [1, 0.5, 3], [1.5, 0.5, 2], [2, 2, 1]], [[0.5, 0.5, 0], [1, 0.5, 1], [1.5, 0.5, 2], [2, 0.5, 1], [2.5, 1.5, 0]]],
-      sections: [
-        [["Ab7", "G7"], "walk"],
-        [["Cm7", "Cm7", "Cm7", "Cm7", "Fm7", "Fm7", "Cm7", "Cm7", "Ab7", "G7", "Cm7", "G7"], "walk", "head"],
-        [["Cm7", "Cm7", "Cm7", "Cm7", "Fm7", "Fm7", "Cm7", "Cm7", "Ab7", "G7", "Cm7", "G7"], "walk", "solo"],
-        [["Cm7", "Cm7", "Cm7", "Cm7", "Fm7", "Fm7", "Cm7", "Cm7", "Ab7", "G7", "Cm7", "G7"], "walk", "head"],
-      ], end: "Cm6" },
-    { id: "midnight-navy", name: "Midnight Navy", feel: "ballad", bpm: 80, key: "F", blurb: "a soft trumpet ballad",
-      band: ["lion", "pepper", "leelee", "snowpig"], lead: "trumpet", seed: 83,
-      motifs: [[[0, 2, 2], [2, 1, 3], [3, 1, 1]], [[0, 1, 0], [1, 1, 1], [2, 2, 3]]],
-      sections: [
-        [["Gm7", "C7"], "ballad"],
-        [["Fmaj7", "D7", "Gm7", "C7", "Am7", "D7", "Gm7 C7", "Fmaj7", "Bbmaj7", "Bbm6", "Am7", "D7", "Gm7", "C7", "Fmaj7", "C7"], "ballad", "head"],
-        [["Fmaj7", "D7", "Gm7", "C7", "Am7", "D7", "Gm7 C7", "Fmaj7"], "ballad", "head"],
-      ], end: "Fmaj7" },
-    { id: "spotlight-swing", name: "Spotlight Swing", feel: "swing", bpm: 164, key: "G", blurb: "the whole band, swinging hard",
-      band: ["lion", "pepper", "leelee", "luigi", "snowpig"], lead: "sax", lead2: "trumpet", seed: 101,
-      motifs: [[[0, 0.5, 0], [0.5, 0.5, 1], [1, 0.5, 2], [1.5, 0.5, 3], [2, 1.5, 4], [3.5, 0.5, 3]], [[0, 1, 2], [1.5, 0.5, 1], [2, 2, 0]]],
-      sections: [
-        [["Am7 D7", "Am7 D7", "Bm7 E7", "Am7 D7"], "walk"],
-        [["Gmaj7 Em7", "Am7 D7", "Bm7 E7", "Am7 D7", "Gmaj7 G7", "Cmaj7 Cm6", "Bm7 E7", "Am7 D7"], "walk", "head"],
-        [["Gmaj7 Em7", "Am7 D7", "Bm7 E7", "Am7 D7", "Gmaj7 G7", "Cmaj7 Cm6", "Bm7 E7", "Am7 D7"], "walk", "head"],
-        [["Gmaj7 Em7", "Am7 D7", "Bm7 E7", "Am7 D7", "Gmaj7 G7", "Cmaj7 Cm6", "Bm7 E7", "Am7 D7"], "walk", "solo2"],
-        [["Gmaj7 Em7", "Am7 D7", "Bm7 E7", "Am7 D7", "Gmaj7 G7", "Cmaj7 Cm6", "Bm7 E7", "Am7 D7"], "walk", "solo2"],
-        [["Gmaj7 Em7", "Am7 D7", "Bm7 E7", "Am7 D7", "Gmaj7 G7", "Cmaj7 Cm6", "Bm7 E7", "Am7 D7"], "walk", "head"],
-      ], end: "G6" },
-    { id: "rainy-window", name: "Rainy Window", feel: "bossa", bpm: 136, key: "Am", blurb: "a minor bossa for a grey day",
-      band: ["lion", "pepper", "leelee", "luigi", "snowpig"], lead: "trumpet", lead2: "sax", seed: 113,
-      motifs: [[[0, 2, 3], [2, 0.5, 2], [2.5, 1.5, 1]], [[1, 0.5, 0], [1.5, 0.5, 1], [2, 2, 2]]],
-      sections: [
-        [["Am7", "Am7", "Bm7b5", "E7b9"], "bossa"],
-        [["Am7", "Am7", "Dm7", "Dm7", "Bm7b5", "E7b9", "Am7", "E7b9"], "bossa", "head"],
-        [["Am7", "Am7", "Dm7", "Dm7", "Bm7b5", "E7b9", "Am7", "E7b9"], "bossa", "head"],
-        [["Am7", "Am7", "Dm7", "Dm7", "Bm7b5", "E7b9", "Am7", "E7b9"], "bossa", "solo2"],
-        [["Am7", "Am7", "Dm7", "Dm7", "Bm7b5", "E7b9", "Am7", "E7b9"], "bossa", "solo2"],
-        [["Am7", "Am7", "Dm7", "Dm7", "Bm7b5", "E7b9", "Am7", "E7b9"], "bossa", "head"],
-      ], end: "Am6" },
-    { id: "last-call", name: "Last Call", feel: "swing", bpm: 176, key: "F", blurb: "the big closer, everyone in",
-      band: ["lion", "pepper", "leelee", "luigi", "snowpig"], lead: "trumpet", lead2: "sax", seed: 127, finale: true,
-      motifs: [[[0, 0.5, 2], [0.5, 0.5, 3], [1, 0.5, 4], [1.5, 0.5, 3], [2, 0.5, 2], [2.5, 1.5, 1]], [[0, 1, 4], [1, 1, 3], [2, 0.5, 2], [2.5, 0.5, 1], [3, 1, 0]]],
-      sections: [
-        [["Gm7 C7", "Gm7 C7", "Am7 D7", "Gm7 C7"], "walk"],
-        [["F6 D7", "Gm7 C7", "Am7 D7", "Gm7 C7", "Cm7 F7", "Bbmaj7 Bbm6", "Am7 D7", "Gm7 C7"], "walk", "head"],
-        [["F6 D7", "Gm7 C7", "Am7 D7", "Gm7 C7", "Cm7 F7", "Bbmaj7 Bbm6", "Am7 D7", "Gm7 C7"], "walk", "head"],
-        [["F6 D7", "Gm7 C7", "Am7 D7", "Gm7 C7", "Cm7 F7", "Bbmaj7 Bbm6", "Am7 D7", "Gm7 C7"], "walk", "solo2"],
-        [["F6 D7", "Gm7 C7", "Am7 D7", "Gm7 C7", "Cm7 F7", "Bbmaj7 Bbm6", "Am7 D7", "Gm7 C7"], "walk", "solo2"],
-        [["F6 D7", "Gm7 C7", "Am7 D7", "Gm7 C7", "Cm7 F7", "Bbmaj7 Bbm6", "Am7 D7", "Gm7 C7"], "walk", "solo"],
-        [["F6 D7", "Gm7 C7", "Am7 D7", "Gm7 C7", "Cm7 F7", "Bbmaj7 Bbm6", "Am7 D7", "Gm7 C7"], "walk", "head"],
-        [["F6 D7", "Gm7 C7", "Am7 D7", "Gm7 C7", "Cm7 F7", "Bbmaj7 Bbm6", "Am7 D7", "Gm7 C7"], "walk", "head"],
-      ], end: "F6" },
-    // ---- a little outside jazz ----
-    { id: "pompadour-bop", name: "Pompadour Bop", feel: "rockabilly", bpm: 168, key: "E", blurb: "rockabilly, Lion slapping the bass",
-      band: ["lion", "pepper", "leelee", "luigi", "snowpig"], lead: "trumpet", lead2: "sax", seed: 141, voice: { trumpet: "twang" },
-      motifs: [[[0, 0.5, 2], [0.5, 0.5, 3], [1, 1, 4], [2, 0.5, 3], [2.5, 1.5, 2]], [[0, 1, 4], [1, 0.5, 3], [1.5, 0.5, 2], [2, 2, 0]]],
-      sections: [
-        [["E7", "E7", "E7", "E7"], "slap"],
-        [["E7", "E7", "E7", "E7", "A7", "A7", "E7", "E7", "B7", "A7", "E7", "B7"], "slap", "head"],
-        [["E7", "E7", "E7", "E7", "A7", "A7", "E7", "E7", "B7", "A7", "E7", "B7"], "slap", "head"],
-        [["E7", "E7", "E7", "E7", "A7", "A7", "E7", "E7", "B7", "A7", "E7", "B7"], "slap", "solo2"],
-        [["E7", "E7", "E7", "E7", "A7", "A7", "E7", "E7", "B7", "A7", "E7", "B7"], "slap", "head"],
-      ], end: "E6" },
-    { id: "heavy-velvet", name: "Heavy Velvet", feel: "metal", bpm: 132, key: "Em", blurb: "the house band goes heavy",
-      band: ["lion", "pepper", "leelee", "luigi", "snowpig"], lead: "sax", lead2: "trumpet", seed: 151, heavy: true, finale: true,
-      motifs: [[[0, 1, 0], [1, 0.5, 1], [1.5, 0.5, 2], [2, 2, 3]], [[0, 0.5, 3], [0.5, 0.5, 2], [1, 1, 1], [2, 2, 0]]],
-      sections: [
-        [["Em", "Em", "CM", "DM"], "chug"],
-        [["Em", "Em", "CM", "DM", "Em", "Em", "CM", "B7"], "chug", "head"],
-        [["CM", "DM", "Em", "Em", "CM", "DM", "B7", "B7"], "chug", "head"],
-        [["Em", "CM", "DM", "B7", "Em", "CM", "DM", "B7"], "chug2", "solo2"],
-        [["CM", "DM", "Em", "Em", "CM", "DM", "B7", "B7"], "chug", "head"],
-      ], end: "Em" },
-    { id: "boots-and-bluebells", name: "Boots and Bluebells", feel: "country", bpm: 124, key: "G", blurb: "a country two-step, boots on",
-      band: ["lion", "pepper", "leelee", "luigi", "snowpig"], lead: "sax", seed: 163, voice: { sax: "fiddle", trumpet: "fiddle" },
-      motifs: [[[0, 1.5, 2], [1.5, 0.5, 3], [2, 2, 4]], [[0, 1, 4], [1, 1, 3], [2, 2, 2]]],
-      sections: [
-        [["GM", "GM", "CM", "GM"], "boom"],
-        [["GM", "GM", "CM", "CM", "DM", "DM", "GM", "GM"], "boom", "head"],
-        [["CM", "CM", "GM", "GM", "DM", "DM", "GM", "D7"], "boom", "head"],
-        [["GM", "GM", "CM", "CM", "DM", "DM", "GM", "D7"], "boom", "solo"],
-        [["GM", "GM", "CM", "CM", "DM", "DM", "GM", "GM"], "boom", "head"],
-      ], end: "G6" },
-    { id: "thunder-paws", name: "Thunder Paws", feel: "shred", bpm: 184, key: "Em", blurb: "full metal, screaming guitars",
-      band: ["lion", "pepper", "leelee", "luigi", "snowpig"], lead: "sax", lead2: "trumpet", seed: 173, heavy: 2, bright: true, finale: true,
-      voice: { sax: "shred", trumpet: "shred" },
-      motifs: [[[0, 1, 2], [1, 0.5, 3], [1.5, 0.5, 4], [2, 2, 5]], [[0, 0.5, 5], [0.5, 0.5, 4], [1, 1, 3], [2, 2, 2]]],
-      sections: [
-        [["Em", "Em", "Em", "Em"], "gallop"],
-        [["Em", "Em", "CM", "DM", "Em", "Em", "CM", "B7"], "gallop", "head"],
-        [["CM", "DM", "Em", "Em", "CM", "DM", "B7", "B7"], "blast", "head"],
-        [["Em", "Em", "CM", "DM", "Em", "Em", "CM", "B7"], "gallop", "head"],
-        [["Em", "Em", "Em", "Em", "CM", "CM", "B7", "B7"], "break"],
-        [["Em", "CM", "DM", "B7", "Em", "CM", "DM", "B7"], "shredsolo", "solo"],
-        [["DM", "EM", "F#m", "F#m", "DM", "EM", "C#7", "C#7"], "blast", "head"],
-      ], end: "F#m" },
-    // ---- pop ----
-    { id: "glitter-paws", name: "Glitter Paws", feel: "pop", bpm: 116, key: "C", blurb: "a bright pop song, synths and claps",
-      band: ["lion", "pepper", "leelee", "luigi", "snowpig"], lead: "sax", seed: 181, punch: true, voice: { sax: "synth", trumpet: "synth" },
-      sections: [
-        [["CM", "GM", "Am", "FM"], "popintro"],
-        [["Am", "FM", "CM", "GM", "Am", "FM", "CM", "GM"], "popverse", "verse"],
-        [["Dm", "Em", "FM", "GM"], "poplift", "pre"],
-        [["CM", "GM", "Am", "FM", "CM", "GM", "Am", "FM"], "popchorus", "hook"],
-        [["Am", "FM", "CM", "GM"], "popverse", "verse"],
-        [["Dm", "Em", "FM", "GM"], "poplift", "pre"],
-        [["CM", "GM", "Am", "FM", "CM", "GM", "Am", "FM"], "popchorus", "hook"],
-      ], end: "CM" },
+  /* ---------- THE SET LIST: genres, and the songs each genre file adds ----------
+   * The songs live in js/songs/<genre file>.js, one file per genre, so several song writers can add songs at once.
+   * Each file calls JJ_SONGS.add(genre, [songs]); the song gets song.genre, and the set list (SONGS) stays in genre
+   * order, each genre's songs in its file's order. A genre shows in the menu once it has a song.
+   * Every song field, and the chart rules for Easy and Hard: docs/ADD-A-SONG.md. In short:
+   * feel: walk (swung, brushes), swing (ride), bossa (straight eighths), ballad, waltz (3/4), rockabilly, metal, shred,
+   * country, pop. band: who plays. lead: who takes the melody. motifs: [rhythm [start, beats, degree]] x2, the song's
+   * own call and answer; degrees count up the chord's notes (0 the lowest near F4, 1 the next...). sections:
+   * [chords, style, part] with style the bass's way of playing (two, walk, bossa, waltz, waltz2, ballad, slap, chug,
+   * boom, gallop, pop...) and part the lead's job (head, solo, solo2 or nothing).
+   * look: the band's clothes for the genre (the band drawing reads it; every genre wears the jazz look for now). */
+  const GENRES = [
+    { id: "jazz", name: "Jazz Club", file: "jazz-club", c: ["#26305c", "#ffd45e"], look: "jazz" },
+    { id: "ballad", name: "Ballads", file: "ballads", c: ["#8fc6f0", "#ff9fb2"], look: "jazz" },
+    { id: "latin", name: "Latin", file: "latin", c: ["#7fd3c8", "#ffad5c"], look: "jazz" },
+    { id: "rockabilly", name: "Rockabilly", file: "rockabilly", c: ["#ff7a6b", "#fff1dc"], look: "jazz" },
+    { id: "country", name: "Country", file: "country", c: ["#c98548", "#8fdc9a"], look: "jazz" },
+    { id: "metal", name: "Metal", file: "metal", c: ["#3a2a26", "#e0203a"], look: "jazz" },
+    { id: "emo", name: "Emo", file: "emo", c: ["#3a2a26", "#ff9fb2"], look: "jazz" },
+    { id: "metalcore", name: "Metalcore", file: "metalcore", c: ["#3a2a26", "#8fc6f0"], look: "jazz" },
+    { id: "pop", name: "Pop", file: "pop", c: ["#ffd45e", "#ff8fd6"], look: "jazz" },
+    { id: "idol", name: "Idol Pop", file: "idol-pop", c: ["#c7a6f0", "#ff8fd6"], look: "jazz" },
+    { id: "poppunk", name: "Pop-Punk", file: "pop-punk", c: ["#8fdc9a", "#ff7a6b"], look: "jazz" },
+    { id: "ska", name: "Ska", file: "ska", c: ["#fffaf3", "#3a2a26"], look: "jazz" },
+    { id: "funk", name: "Funk & Disco", file: "funk-disco", c: ["#ffad5c", "#c7a6f0"], look: "jazz" },
+    { id: "lofi", name: "Lo-Fi", file: "lofi", c: ["#7fd3c8", "#c7a6f0"], look: "jazz" },
   ];
+  const SONGS = [];
+  const genreAt = (id) => GENRES.findIndex((g) => g.id === id);
+  function add(genre, list) {
+    const g = GENRES[genreAt(genre)];
+    if (!g) { console.warn("Jazz Jam: no genre " + genre + " (add it to GENRES in songs.js)"); return; }
+    g.loaded = true;
+    (list || []).forEach((s) => {
+      if (!s || !s.id || SONGS.some((x) => x.id === s.id)) { console.warn("Jazz Jam: a song with no id, or the same id twice", s && s.id); return; }
+      s.genre = genre; SONGS.push(s);
+    });
+    SONGS.sort((a, b) => genreAt(a.genre) - genreAt(b.genre));   // (a stable sort: each file keeps its own order)
+  }
+  const inGenre = (id) => SONGS.filter((s) => s.genre === id);
+  // A page that loads songs.js without the genre files (the museum's Jazz Lounge) gets them loaded here, once the
+  // page's own scripts have run. The game page lists every file itself (index.html), so this does nothing there.
+  const me = document.currentScript, base = me && me.src ? me.src.replace(/songs\.js([?#].*)?$/, "songs/") : null, ver = me && me.src ? (/\?v=[^&#]*/.exec(me.src) || [""])[0] : "";
+  function loadMissing() {
+    if (!base) return;
+    GENRES.forEach((g) => { if (g.loaded) return; const el = document.createElement("script"); el.src = base + g.file + ".js" + ver; el.async = false; document.head.appendChild(el); });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", loadMissing); else setTimeout(loadMissing, 0);
 
   const SWING = (bpm) => (bpm >= 170 ? 0.6 : bpm >= 140 ? 0.63 : 0.66);
   const straight = (feel) => feel === "bossa" || feel === "metal" || feel === "country" || feel === "shred" || feel === "pop";
@@ -529,39 +403,11 @@
   }
 
   // ---------- pop (Glitter Paws): the synths, the claps, the hook ----------
-  // The tune is written out as scale degrees of the song's key (0 is the tonic at C4, 7 the octave): [beat, beats, degree].
-  // Original: a low talky verse, a pre-chorus that climbs a step each bar, and a chorus hook (the same skipping
-  // rhythm stepping down a note each bar) an octave up.
-  const POP_MEL = {
-    verse: [
-      [[0.5, 0.5, 2], [1, 0.5, 2], [1.5, 0.5, 3], [2, 1, 4], [3, 0.5, 3], [3.5, 0.5, 2]],
-      [[0, 1.5, 1], [1.5, 0.5, 0], [2, 2, -2]],
-      [[0.5, 0.5, 2], [1, 0.5, 2], [1.5, 0.5, 3], [2, 0.5, 4], [2.5, 0.5, 5], [3, 1, 4]],
-      [[0, 1, 2], [1, 1, 1], [2, 2, -1]],
-      [[0.5, 0.5, 2], [1, 0.5, 2], [1.5, 0.5, 3], [2, 1, 4], [3, 0.5, 5], [3.5, 0.5, 4]],
-      [[0, 1.5, 3], [1.5, 0.5, 2], [2, 2, 0]],
-      [[0.5, 0.5, 2], [1, 0.5, 2], [1.5, 0.5, 3], [2, 0.5, 4], [2.5, 0.5, 5], [3, 1, 4]],
-      [[0, 1, 1], [1, 0.5, 2], [1.5, 0.5, 3], [2, 2, 4]],
-    ],
-    pre: [
-      [[0, 0.5, 1], [0.5, 0.5, 3], [1, 1, 5], [2, 0.5, 3], [2.5, 1.5, 1]],
-      [[0, 0.5, 2], [0.5, 0.5, 4], [1, 1, 6], [2, 0.5, 4], [2.5, 1.5, 2]],
-      [[0, 0.5, 3], [0.5, 0.5, 5], [1, 1, 7], [2, 0.5, 5], [2.5, 1.5, 3]],
-      [[0, 0.5, 4], [0.5, 0.5, 4], [1, 0.5, 4], [1.5, 0.5, 6], [2, 2, 8]],
-    ],
-    hook: [
-      [[0, 0.5, 7], [0.5, 0.5, 7], [1, 0.5, 8], [1.5, 1, 9], [2.5, 0.5, 8], [3, 1, 7]],
-      [[0, 0.5, 6], [0.5, 0.5, 6], [1, 0.5, 7], [1.5, 1, 8], [2.5, 0.5, 7], [3, 1, 6]],
-      [[0, 0.5, 5], [0.5, 0.5, 5], [1, 0.5, 6], [1.5, 1, 7], [2.5, 0.5, 9], [3, 1, 8]],
-      [[0, 2.5, 7], [2.5, 0.5, 6], [3, 0.5, 5], [3.5, 0.5, 4]],
-      null, null, null,
-      [[0, 0.5, 3], [0.5, 0.5, 4], [1, 1, 5], [2, 2, 7]],
-    ],
-  };
+  // The tune is the song's own (song.tune: verse, pre and hook bars as scale degrees of the key; see pop.js).
   const MAJ = [0, 2, 4, 5, 7, 9, 11];
   const degMidi = (key, d) => 60 + key + MAJ[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7);
   function popTune(song, bar) {
-    const len = song.sections[bar.si][0].length, set = POP_MEL[bar.part];
+    const len = song.sections[bar.si][0].length, set = song.tune[bar.part];
     let i = bar.part === "verse" && bar.i === len - 1 ? 7 : bar.i;
     while (!set[i]) i -= 4;   // the hook's bars 5 to 7 repeat 1 to 3
     const key = PC[song.key];
@@ -778,5 +624,5 @@
   }
 
   const SPEED = { easy: 1, hard: 1 };
-  window.JJ_SONGS = { SONGS, build, curtain, chord, laneOf, SPEED };
+  window.JJ_SONGS = { SONGS, GENRES, add, inGenre, build, curtain, chord, laneOf, SPEED };
 })();
