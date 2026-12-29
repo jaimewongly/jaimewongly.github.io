@@ -22,7 +22,8 @@ KNOWN = {
     "HIDEAWAY": {"hhroom": "the bedroom wall strip tiles round the room (its skirting board runs on)"},   # [hamster]
     "SKYWORLD": {"fall_*": "waterfall stream", "hpar": "parapet tiles", "gate": "walls run on", "citadel": "1-2%", "tower": "bridge tower post tops"},
     "TREETOP": {"sky#*": "trunk and canopy tiles hang from the top", "trunk": "the redwood trunk", "tower": "bridge tower", "nest": "sits on a branch",
-                "branch": "branch tiles", "hall": "1-3%", "liftbasket": "hangs on its rope"},
+                "branch": "branch tiles", "hall": "1-3%", "liftbasket": "hangs on its rope",
+                "door": "hollow-trunk wall, fills its canvas", "ring": "hollow-trunk wall, fills its canvas"},
     "BREAKFAST": {"pkBowlFar": "the bowl's far wall (a wall kit, tiled by design)", "pkStack*": "pancake stack wall tiles (laid along the road)", "pkRim": "bowl rim wall tile", "pkArch": "the falls arches join arch to arch and meet the ground",
                   "pkCurt*": "the syrup curtain runs on from the overhang to the lake", "pkFallsFace": "the cliff runs on past the picture's sides and top"},   # PANCAKE
     "PASTA": {"penne": "a tube end", "pour*": "a sauce stream", "churn*": "the sauce river"},
