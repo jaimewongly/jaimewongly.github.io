@@ -81,7 +81,7 @@
   // by tools/bake_stage.py (img/stage.svg is jazz, img/stage-<look>.svg the rest, all in SHELL). A genre's look is its
   // own id when there is a stage for it, else S.GENRES[].look, else jazz. Only one stage is fetched and kept at a time,
   // when a song starts or a crate opens.
-  const STV = "20261229band";
+  const STV = "20261229venue";
   const STAGES = { jazz: "img/stage.svg?v=" + STV };
   ["ballad", "latin", "rockabilly", "country", "metal", "emo", "metalcore", "pop", "idol", "poppunk", "ska", "funk", "lofi", "chiptune", "adventure"]
     .forEach((k) => { STAGES[k] = `img/stage-${k}.svg?v=${STV}`; });
@@ -106,6 +106,18 @@
     chiptune: { wood: "#8fdc9a", purf: "#2e2628", board: "#2e2628", dots: "#ffd45e", steel: true },
     adventure: { wood: "#3a8f86", purf: "#fffaf3", board: "#3a2a26", dots: "#fff1dc", steel: true },
   };
+  // ---------- the venue, per crate (docs/ADD-A-VENUE.md) ----------
+  // A look with a venue has its own room baked into its stage drawing (tools/venues.js), its own page backdrop and
+  // stage lights in the CSS (body[data-look] / .stage[data-look]), and its name on a plate when a song starts there.
+  // Its lights swap on the beat by one attribute (data-bt on the stage), so nothing is redrawn. Jazz keeps the lounge.
+  const VENUES = { metal: "Rumble Arena", country: "Chinook Rodeo", idol: "Starlight Stage", emo: "The Basement", chiptune: "Pixel Arcade" };
+  let helloLook = null;   // the venue whose name was last shown (shown again only when the venue changes)
+  function venueHello() {
+    if (!play || !GS || play.state === "curtain" || play.state === "card") return;
+    const look = lookOf(play.song.genre);
+    if (!VENUES[look] || stageBox.dataset.look !== look || helloLook === look) return;
+    helloLook = look; plate(`<small>Live at</small><b>${VENUES[look]}</b>`, "jg-up venue");
+  }
   let stageLook = null;
   function drawBand(genre) {
     const look = lookOf(genre);
@@ -113,11 +125,11 @@
     stageLook = look;
     fetch(STAGES[look]).then((r) => (r.ok ? r.text() : "")).then((t) => {
       if (!/^\s*<svg/.test(t) || stageLook !== look) return;
-      stageBox.innerHTML = t; stageBox.dataset.look = look;
+      stageBox.innerHTML = t; stageBox.dataset.look = look; document.body.dataset.look = look; stageBox.classList.toggle("venue", !!VENUES[look]);
       const svg = stageBox.querySelector("svg");
       svg.setAttribute("viewBox", "0 48 390 356"); svg.setAttribute("preserveAspectRatio", "xMidYMax slice");
       svg.setAttribute("aria-hidden", "true");
-      stageReady = true; grooveStage(svg); lightStage();
+      stageReady = true; grooveStage(svg); lightStage(); venueHello();
     }).catch(() => { if (stageLook === look) stageLook = null; });
   }
   function lightStage() {
@@ -143,7 +155,7 @@
     const beams = BEAMS.map(([c, x, y, dir], i) => { const e = mk("path", { class: "jg-beam", d: `M${x - 7},${y} L${x + dir * 120 - 40},404 L${x + dir * 120 + 40},404 L${x + 7},${y} Z`, fill: c }); e.dataset.x = x; e.dataset.y = y; e.dataset.i = i; return e; });
     if (cones) beams.slice().reverse().forEach((b) => cones.insertBefore(b, cones.firstChild));
     const dim = mk("rect", { class: "jg-dim", x: -20, y: 0, width: 430, height: 700, fill: "#141a38" });
-    const riser = svg.querySelector('rect[x="92"][y="301"]') || svg.querySelector(".jz-p");
+    const riser = svg.querySelector(".jz-riser") || svg.querySelector('rect[x="92"][y="301"]') || svg.querySelector(".jz-p");
     if (riser) riser.parentNode.insertBefore(dim, riser); else svg.appendChild(dim);
     // Pepper's ride cymbal: a little shine on the beat
     const cym = mk("g", { class: "jg-cym", transform: "translate(304 244)" }, `<path d="M0,-12 Q1.6,-1.6 12,0 Q1.6,1.6 0,12 Q-1.6,1.6 -12,0 Q-1.6,-1.6 0,-12 Z" fill="#fff4c8" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`);
@@ -222,6 +234,9 @@
       r.lp.setAttribute("opacity", show); r.rp.setAttribute("opacity", show);
       r.lp.setAttribute("transform", `translate(${dx.toFixed(1)} 0)`); r.rp.setAttribute("transform", `translate(${(-dx).toFixed(1)} 0)`);
     });
+    // a venue's lights swap on every beat from groove 1 (one attribute: the CSS does the rest)
+    const bt = still || lv < 1 ? null : String(Math.floor(b) % 2);
+    if ((stageBox.dataset.bt || null) !== bt) { if (bt) stageBox.dataset.bt = bt; else delete stageBox.dataset.bt; }
     // the bulbs: more lit at each level; at 4 they chase on the beat
     const key = lv * 100 + (lv >= 4 && !still ? Math.floor(b) % 2 : 0);
     if (key !== GS.bulbAt) {
@@ -231,7 +246,7 @@
     }
   }
   function grooveRest() {
-    stageBox.classList.remove("live"); delete stageBox.dataset.g; stageBox.style.removeProperty("--groove");
+    stageBox.classList.remove("live"); delete stageBox.dataset.g; delete stageBox.dataset.bt; stageBox.style.removeProperty("--groove");
     if (!GS) return;
     Object.values(GS.players).forEach((g) => { g.style.transform = ""; });
     GS.crowdY = 44; GS.crowd.setAttribute("transform", `translate(0 ${CROWD_Y + 44})`); GS.up.hidden = true;
@@ -239,10 +254,11 @@
   // the curtain call's plate over the stage, so it reads as the show after the song (a groove level-up has no
   // plate: the lights, bulbs, crash and fuller band say it)
   let upT = 0;
-  function curtainPlate() {
+  function curtainPlate() { plate("<b>Curtain call!</b>", "jg-up"); }
+  function plate(html, cl) {
     if (!GS) return;
     clearTimeout(upT);
-    const el = GS.up; el.hidden = false; el.className = "jg-up"; el.innerHTML = "<b>Curtain call!</b>"; void el.offsetWidth; el.classList.add("go");
+    const el = GS.up; el.hidden = false; el.className = cl; el.innerHTML = html; void el.offsetWidth; el.classList.add("go");
     upT = setTimeout(() => { el.hidden = true; }, 1500);
   }
   function soloLight(who) { if (stageBox.dataset.solo !== (who || "")) { if (who) stageBox.dataset.solo = who; else delete stageBox.dataset.solo; } }
@@ -340,7 +356,7 @@
     $("hintLine").textContent = song === S.SONGS[0] && !again && !save.played[song.id] ? "Tap " + (diff === "easy" ? "anywhere as each note reaches the bar." : "a string as its note reaches the ring.") : "";
     lightStage(); soloLight(null); grooveRest(); stageBox.classList.add("live"); grooveLevel(0); drawLamps();
     stageBox.style.setProperty("--beat", (plan.beat * (plan.bpb === 3 ? 1.5 : 2)).toFixed(3) + "s");
-    $("tuning").hidden = false;
+    $("tuning").hidden = false; venueHello();
     const me = play;
     M.prepare(function go() {
       if (play !== me) return;
@@ -861,7 +877,7 @@
   }
   function endShow() {
     if (!show_ || show_.done) return;
-    show_.done = true; hideSkip(); stageBox.classList.remove("show"); cv.classList.remove("rest"); soloLight(null);
+    show_.done = true; hideSkip(); stageBox.classList.remove("show"); delete stageBox.dataset.bt; cv.classList.remove("rest"); soloLight(null);
     play.state = "card"; showCard();
   }
   let cardAt = 0;
