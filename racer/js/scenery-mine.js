@@ -217,7 +217,7 @@ window.MINE = (() => {
       const cone = (cx, w, h, ph, wet) => {
         const n = 16, L = [], R = [], ridge = [], lit = [];
         for (let k = 0; k <= n; k++) {
-          const q = k / n, ww = w * Math.pow(1 - q, 0.8), y = 630 - h * q;
+          const q = k / n, ww = w * Math.pow(1 - q, 0.62), y = 630 - h * q;
           const bl = 1 + 0.16 * Math.sin(q * 10.5 + ph) * (1 - q * 0.3), br = 1 + 0.16 * Math.sin(q * 10.5 + ph + 0.7) * (1 - q * 0.3);
           L.push([cx - ww * bl, y]); R.push([cx + ww * br, y]); ridge.push([cx + ww * 0.22, y]); lit.push([cx - ww * bl * 0.52, y]);
         }
@@ -228,17 +228,24 @@ window.MINE = (() => {
         path(g, ridge.concat([tip, [cx + w * 1.6, 630 - h - 20], [cx + w * 1.6, 640]])); g.fillStyle = "#7f70b0"; g.fill();
         path(g, [[cx - w * 1.6, 640], [cx - w * 1.6, 630 - h - 20], tip].concat(lit.slice().reverse())); g.fillStyle = "#c2b6e4"; g.fill();
         for (let k = 2; k < n - 2; k += 4) { const [x0, y0] = R[k]; g.beginPath(); g.ellipse(x0 - w * 0.08, y0 - h * 0.02, w * 0.1 * (1 - k / n), h * 0.04, 0, 0, TAU); g.fillStyle = "#6c5e9e"; g.fill(); }   // shaded hollows under the bulges
+        // (second pass) growth rings: bold curved bands round the cone, a darker band with a lit lip above it
+        for (const q of [0.16, 0.36, 0.56, 0.74]) {
+          const y = 630 - h * q, hw = w * Math.pow(1 - q, 0.62) * 1.3, bw = Math.max(9, h * 0.022);
+          g.beginPath(); g.moveTo(cx - hw, y - bw * 0.2); g.quadraticCurveTo(cx, y + h * 0.05, cx + hw, y - bw * 0.2); g.lineTo(cx + hw, y + bw); g.quadraticCurveTo(cx, y + h * 0.05 + bw * 1.1, cx - hw, y + bw); g.closePath(); g.fillStyle = "#6f61a6"; g.fill();
+          g.beginPath(); g.moveTo(cx - hw, y - bw * 0.2); g.quadraticCurveTo(cx, y + h * 0.05, cx + hw, y - bw * 0.2); g.strokeStyle = "#d6ccf0"; g.lineWidth = bw * 0.45; g.stroke();
+        }
         if (wet) { path(g, [[cx - w * 0.5, 630 - h * 0.86], tip, [cx + w * 0.5, 630 - h * 0.86]]); g.fillStyle = "#b8d4f6"; g.fill(); path(g, [[cx - w * 0.2, 630 - h * 0.9], tip, [cx + w * 0.06, 630 - h * 0.9]]); g.fillStyle = "#e4f0ff"; g.fill(); }
         g.restore();
         path(g, pts); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
-        if (wet) { const dy = 630 - h - 44; g.beginPath(); g.moveTo(cx, dy - 16); g.quadraticCurveTo(cx + 11, dy + 2, cx, dy + 8); g.quadraticCurveTo(cx - 11, dy + 2, cx, dy - 16); g.closePath(); fs(g, "#a8d0ff", 4); }   // a drop about to land on the tip
+        if (wet) { const dy = 630 - h - 38; g.beginPath(); g.moveTo(cx, dy - 20); g.quadraticCurveTo(cx + 15, dy + 2, cx, dy + 11); g.quadraticCurveTo(cx - 15, dy + 2, cx, dy - 20); g.closePath(); fs(g, "#a8d0ff", 5); circ(g, cx - 5, dy + 1, 4); g.fillStyle = "#e4f0ff"; g.fill(); }   // a drop about to land on the tip
       };
       ell(g, 150, 624, 126, 14); fs(g, "#5f70c8", 4);   // the puddle: flat water, a lighter ripple ring
       ell(g, 150, 624, 92, 9); g.strokeStyle = "#93a8ec"; g.lineWidth = 4; g.stroke();
       if (v === 1) { cone(90, 60, 330, 2.2, false); cone(190, 80, 470, 0.6, false); crystal(g, 190, 170, 46, 120, 0, J.aq, 5); crystal(g, 90, 316, 30, 70, -0.2, J.ro, 4); }
       else { cone(150, 96, 556, 1.3, true); }
-      crystal(g, v ? 246 : 236, 632, 24, 58, 0.35, v ? J.am : J.aq, 4); crystal(g, v ? 258 : 252, 634, 16, 34, v ? 0.6 : 0.7, v ? J.ro : J.am, 3.5);
-      gemChip(g, v ? 34 : 50, 626, 11, v ? J.to : J.ro, 3, 1);
+      crystal(g, v ? 246 : 236, 632, 30, 72, 0.35, v ? J.am : J.aq, 4.5); crystal(g, v ? 256 : 254, 634, 20, 42, 0.5, v ? J.ro : J.am, 4);
+      crystal(g, v ? 54 : 66, 634, 26, 60, -0.35, v ? J.aq : J.ro, 4.5); crystal(g, v ? 40 : 46, 634, 16, 34, -0.5, J.to, 3.5);   // (second pass) crystal buds both sides of the foot
+      gemChip(g, v ? 140 : 150, 632, 11, v ? J.to : J.ro, 3, 1);
     }, 1.5);
   }
   const MC = [[["#6ff2e6", "#38c7c0", "#c8fff9"], ["#a7f58f", "#6fd06a", "#e2ffd4"]], [["#ff9fd8", "#e06bb6", "#ffe0f4"], ["#c8a6ff", "#9a72e8", "#efe4ff"]]];
@@ -872,15 +879,25 @@ window.MINE = (() => {
       ell(g, 350, IS.water + 4, 320, 16); g.strokeStyle = "#8fa2e6"; g.lineWidth = 6; g.stroke();
     }, 0.85);
   }
-  function tLeg() {   // a trestle bent at the deck's edge: a short post with a crystal on top, X-braced legs down into the water
+  function tLeg() {   // a trestle bent at the deck's edge: a railing post with a rail cap, X-braced legs down into the water
+    // (second pass: it read as a spike on sticks) a sturdy bent: a capped railing post, a deck cap beam, two stout
+    // two-tone legs, a bold X of braces with iron bolts at the ends and the crossing, a tie beam, a ripple at the foot
     return bake(220, 520, (g) => {
       const D = 300;   // the deck line
-      for (const x of [50, 150]) timber(g, x, D, 24, 200, 4, WOODD);
-      g.beginPath(); g.moveTo(62, D + 10); g.lineTo(162, D + 190); g.moveTo(162, D + 10); g.lineTo(62, D + 190); g.strokeStyle = O; g.lineWidth = 11; g.stroke(); g.strokeStyle = WOOD; g.lineWidth = 5; g.stroke();
-      ell(g, 110, D + 204, 90, 12); g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 4; g.stroke();
-      timber(g, 20, D - 14, 180, 26, 4, LOG);
-      timber(g, 96, 150, 28, D - 150, 4, WOOD);
-      crystal(g, 110, 152, 24, 54, 0, J.am, 3);
+      ell(g, 110, 506, 96, 11); g.fillStyle = "#3d64b8"; g.fill(); ell(g, 110, 504, 70, 7); g.strokeStyle = "#86a8ea"; g.lineWidth = 4; g.stroke();
+      for (const x of [34, 154]) timber(g, x, D + 6, 32, 196, 5, WOODD);
+      const brace = (x0, y0, x1, y1) => {
+        g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.strokeStyle = O; g.lineWidth = 24; g.stroke(); g.strokeStyle = WOOD; g.lineWidth = 15; g.stroke();
+        g.beginPath(); g.moveTo(x0 + 3, y0 + 4); g.lineTo(x1 + 3, y1 + 4); g.strokeStyle = WOODD; g.lineWidth = 5; g.stroke();
+      };
+      brace(56, D + 26, 164, D + 176); brace(164, D + 26, 56, D + 176);
+      timber(g, 26, D + 92, 168, 22, 4.5, LOG);
+      for (const [x, y] of [[56, D + 26], [164, D + 26], [56, D + 176], [164, D + 176], [110, D + 101]]) { circ(g, x, y, 7); fs(g, STEELD, 3.5); circ(g, x - 2, y - 2, 2.5); g.fillStyle = STEEL; g.fill(); }
+      timber(g, 14, D - 16, 192, 30, 5, LOG);
+      timber(g, 94, 176, 32, D - 178, 5, WOOD);
+      timber(g, 66, 150, 88, 30, 5, LOGL);   // the rail cap
+      for (const x of [80, 140]) { circ(g, x, 165, 5); fs(g, STEELD, 3); }
+      rr(g, 94, 226, 32, 12, 4); fs(g, "#5b4b6f", 3.5);   // an iron band
     }, 1.5);
   }
   const TGT = { w: 1500, h: 1200, lamps: [[370, 720], [1130, 720]] };
@@ -904,14 +921,24 @@ window.MINE = (() => {
   const RT = { w: 1900, h: 700, deck: 250, water: 480 };
   function railTrestle() {   // the far rail trestle across the lake: a long X-braced timber bridge, its reflection
     return bake(RT.w, RT.h, (g) => {
+      // (second pass: a scratchy hairline lattice) fewer, thicker bents: two-tone posts, one bold X per bay, a tie beam,
+      // a deep deck beam with sleeper ends, and a steel rail on top
       const D = RT.deck, Wl = RT.water, draw = (c) => {
-        for (let x = 90; x < RT.w - 140; x += 90) {
-          c.beginPath(); c.moveTo(x, D); c.lineTo(x + 18, Wl); c.moveTo(x + 70, D); c.lineTo(x + 52, Wl); c.moveTo(x + 4, D + 10); c.lineTo(x + 64, Wl - 10); c.moveTo(x + 66, D + 10); c.lineTo(x + 8, Wl - 10);
-          c.strokeStyle = O; c.lineWidth = 9; c.stroke(); c.strokeStyle = "#b07a4a"; c.lineWidth = 4; c.stroke();
-          c.beginPath(); c.moveTo(x - 4, D + 100); c.lineTo(x + 76, D + 100); c.strokeStyle = O; c.lineWidth = 8; c.stroke(); c.strokeStyle = "#c08a56"; c.lineWidth = 3; c.stroke();
+        c.lineCap = "round"; c.lineJoin = "round";
+        const bar = (x0, y0, x1, y1, w, col) => { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.strokeStyle = O; c.lineWidth = w + 8; c.stroke(); c.strokeStyle = col; c.lineWidth = w; c.stroke(); };
+        for (let x = 110; x < RT.w - 200; x += 210) {
+          bar(x + 40, D + 30, x + 170, Wl - 20, 12, "#b07a4a"); bar(x + 170, D + 30, x + 40, Wl - 20, 12, "#c08a56");
         }
-        rr(c, 70, D - 26, RT.w - 140, 30, 6); c.fillStyle = "#c08a56"; c.fill(); c.strokeStyle = O; c.lineWidth = 6; c.stroke();
-        rr(c, 70, D - 34, RT.w - 140, 8, 3); c.fillStyle = STEEL; c.fill();
+        for (let x = 110; x <= RT.w - 200 + 210; x += 210) {
+          const px = Math.min(x, RT.w - 120);
+          c.beginPath(); c.rect(px - 13, D, 26, Wl - D); c.fillStyle = "#c08a56"; c.fill(); c.fillStyle = "#93603a"; c.fillRect(px + 3, D, 10, Wl - D);
+          c.beginPath(); c.rect(px - 13, D, 26, Wl - D); c.strokeStyle = O; c.lineWidth = 7; c.stroke();
+        }
+        rr(c, 80, D + 130, RT.w - 160, 20, 5); c.fillStyle = "#b07a4a"; c.fill(); c.fillStyle = "#93603a"; c.fillRect(82, D + 142, RT.w - 164, 6); rr(c, 80, D + 130, RT.w - 160, 20, 5); c.strokeStyle = O; c.lineWidth = 6; c.stroke();
+        rr(c, 70, D - 30, RT.w - 140, 42, 7); c.fillStyle = "#c08a56"; c.fill(); c.fillStyle = "#93603a"; c.fillRect(72, D, RT.w - 144, 10);
+        c.fillStyle = "#8d5a34"; for (let x = 96; x < RT.w - 90; x += 60) c.fillRect(x, D - 24, 14, 22);   // sleeper ends
+        rr(c, 70, D - 30, RT.w - 140, 42, 7); c.strokeStyle = O; c.lineWidth = 7; c.stroke();
+        rr(c, 70, D - 44, RT.w - 140, 14, 4); c.fillStyle = STEEL; c.fill(); c.fillStyle = STEELD; c.fillRect(72, D - 36, RT.w - 144, 5); rr(c, 70, D - 44, RT.w - 140, 14, 4); c.strokeStyle = O; c.lineWidth = 5; c.stroke();
       };
       draw(g);
       const m = A.mk(RT.w, Wl), q = m.getContext("2d"); q.lineJoin = "round"; q.lineCap = "round"; draw(q);
@@ -1138,7 +1165,7 @@ window.MINE = (() => {
   }
 
   // ---------- the far view: day (outside) and the cavern (inside) ----------
-  let sky = null, now = 0, TR = null, SPR = null, DPRn = 1, GLOW = null, GLOWV = null, GLOWC = null, GLOWP = null, TWINK = null, LANT = null;
+  let sky = null, now = 0, TR = null, SPR = null, DPRn = 1, GLOW = null, GLOWV = null, GLOWC = null, GLOWP = null, TWINK = null, LANT = null, LANTC = null;
   let mode = { day: true, p: 0, tun: false, zone: "camp" };
   function bakeSky(W, H, horizon, DPR) {
     const SC = window.SCENE.parts, w = Math.max(1000, Math.round(W * 1.3)), h = Math.round(H * 0.36), R = Math.min(DPR, 1990 / w);
@@ -1539,14 +1566,14 @@ window.MINE = (() => {
     }
     g.globalAlpha = 1;
   }
-  function swingLantern(g, x, y, s, t, ph, a) {   // a lantern hanging at (x, y), swaying, with its glow
+  function swingLantern(g, x, y, s, t, ph, a, img) {   // a lantern hanging at (x, y), swaying, with its glow
     const sw = Math.sin(t * 1.5 + ph) * 0.14, L = s * 0.5;
     g.globalAlpha = (a == null ? 1 : a) * (0.55 + 0.15 * Math.sin(t * 5 + ph));
     const gr = s * 2.6; g.drawImage(GLOW, x + Math.sin(sw) * L * 2 - gr, y + L * 1.8 - gr, gr * 2, gr * 2);
     g.globalAlpha = a == null ? 1 : a;
     g.save(); g.translate(x, y); g.rotate(sw);
     g.beginPath(); g.moveTo(0, 0); g.lineTo(0, L); g.strokeStyle = O; g.lineWidth = Math.max(0.8, Math.min(3, s * 0.06)); g.stroke();
-    g.drawImage(A.pick(LANT, s * DPRn), -s * 0.5, L * 0.9, s, s * LANT[0].height / LANT[0].width);
+    const im = img || LANT; g.drawImage(A.pick(im, s * DPRn), -s * 0.5, L * 0.9, s, s * im[0].height / im[0].width);
     g.restore(); g.globalAlpha = 1;
   }
   // (r3-d3: the audit's "cards side by side": these rows of face-on pictures are laid along the road as one wall each)
@@ -1609,7 +1636,7 @@ window.MINE = (() => {
       if (ww < 3) return true;
       const u = ww / LP.w, top = sy - ww * LP.h / LP.w, x0 = sx - ww / 2;
       if (top > clip) return true;
-      const cl = KIT().clipTo(g, clip); swingLantern(g, x0 + LP.hook[0] * u, top + LP.hook[1] * u, 70 * u, t, sp.ph || 0); if (cl) g.restore();
+      const cl = KIT().clipTo(g, clip); swingLantern(g, x0 + LP.hook[0] * u, top + LP.hook[1] * u, 70 * u, t, sp.ph || 0, null, LANTC); if (cl) g.restore();
       return true;
     }
     if (k === "flume") {   // water running down the flume, splashing into the sorting tub
@@ -1872,6 +1899,7 @@ window.MINE = (() => {
     TWINK = A.bake(32, 32, (c) => { const gr = c.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, "rgba(255,255,255,.9)"); gr.addColorStop(0.3, "rgba(255,245,255,.35)"); gr.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = gr; c.fillRect(0, 0, 32, 32);
       c.beginPath(); c.moveTo(16, 1); c.quadraticCurveTo(17.5, 14.5, 31, 16); c.quadraticCurveTo(17.5, 17.5, 16, 31); c.quadraticCurveTo(14.5, 17.5, 1, 16); c.quadraticCurveTo(14.5, 14.5, 16, 1); c.closePath(); c.fillStyle = "#fff"; c.fill(); }, 1);
     LANT = M(A.bake(80, 100, (g) => lanternArt(g, 40, 2, 80, 5), 2));
+    LANTC = M(A.bake(80, 100, (g) => lanternArt(g, 40, 2, 80, 5, "#ffe7a0"), 2));   // (second pass) the post lantern: a lit amber pane
     Object.assign(WORLD_W, { mportal: 12000, xportal: 12000, geode: 13000, tring: 1300, gring: 1300, office: 7800, jstation: 11000, tgate: 8000,
       wheel: 7000, elev: 4800, rtrestle: 30000, xtal0: 1000, xtal1: 1000, xtal2: 1000, xtal3: 1000, bigx0: 3200, bigx1: 3200,
       stalag0: 1300, stalag1: 1300, mush0: 620, mush1: 620, rock0: 2200, rock1: 1500, pine0: 2420, pine1: 2420, isle0: 3000, isle1: 3000,
