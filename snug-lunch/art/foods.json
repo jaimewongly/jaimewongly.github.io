@@ -1054,5 +1054,397 @@
   "footprint": "6R",
   "svg": "taco/tres-leches.svg",
   "face": true
+ },
+ {
+  "id": "nuoc-cham",
+  "name": "Dipping sauce",
+  "theme": "viet",
+  "footprint": "1",
+  "svg": "viet/nuoc-cham.svg",
+  "face": false
+ },
+ {
+  "id": "iced-coffee",
+  "name": "Iced coffee",
+  "theme": "viet",
+  "footprint": "1",
+  "svg": "viet/iced-coffee.svg",
+  "face": false
+ },
+ {
+  "id": "che-ba-mau",
+  "name": "Three-colour che",
+  "theme": "viet",
+  "footprint": "1",
+  "svg": "viet/che-ba-mau.svg",
+  "face": false
+ },
+ {
+  "id": "banh-flan",
+  "name": "Banh flan",
+  "theme": "viet",
+  "footprint": "1",
+  "svg": "viet/banh-flan.svg",
+  "face": false
+ },
+ {
+  "id": "do-chua",
+  "name": "Pickled carrot",
+  "theme": "viet",
+  "footprint": "1",
+  "svg": "viet/do-chua.svg",
+  "face": false
+ },
+ {
+  "id": "coconut",
+  "name": "Coconut drink",
+  "theme": "viet",
+  "footprint": "1",
+  "svg": "viet/coconut.svg",
+  "face": false
+ },
+ {
+  "id": "salad-rolls",
+  "name": "Salad rolls",
+  "theme": "viet",
+  "footprint": "2",
+  "svg": "viet/salad-rolls.svg",
+  "face": false
+ },
+ {
+  "id": "thit-nuong",
+  "name": "Grilled pork skewers",
+  "theme": "viet",
+  "footprint": "2",
+  "svg": "viet/thit-nuong.svg",
+  "face": false
+ },
+ {
+  "id": "wontons",
+  "name": "Fried wontons",
+  "theme": "viet",
+  "footprint": "2",
+  "svg": "viet/wontons.svg",
+  "face": false
+ },
+ {
+  "id": "banh-mi",
+  "name": "Banh mi",
+  "theme": "viet",
+  "footprint": "3I",
+  "svg": "viet/banh-mi.svg",
+  "face": false
+ },
+ {
+  "id": "herb-plate",
+  "name": "Herb plate",
+  "theme": "viet",
+  "footprint": "3L",
+  "svg": "viet/herb-plate.svg",
+  "face": false
+ },
+ {
+  "id": "cha-gio",
+  "name": "Crispy spring rolls",
+  "theme": "viet",
+  "footprint": "4I",
+  "svg": "viet/cha-gio.svg",
+  "face": false
+ },
+ {
+  "id": "com-tam",
+  "name": "Broken rice plate",
+  "theme": "viet",
+  "footprint": "4L",
+  "svg": "viet/com-tam.svg",
+  "face": false
+ },
+ {
+  "id": "pho",
+  "name": "Pho",
+  "theme": "viet",
+  "footprint": "4O",
+  "svg": "viet/pho.svg",
+  "face": false
+ },
+ {
+  "id": "banh-xeo",
+  "name": "Banh xeo",
+  "theme": "viet",
+  "footprint": "4T",
+  "svg": "viet/banh-xeo.svg",
+  "face": false
+ },
+ {
+  "id": "bun-cha",
+  "name": "Bun cha",
+  "theme": "viet",
+  "footprint": "5P",
+  "svg": "viet/bun-cha.svg",
+  "face": false
+ },
+ {
+  "id": "bun-bowl",
+  "name": "Vermicelli bowl",
+  "theme": "viet",
+  "footprint": "6R",
+  "svg": "viet/bun-bowl.svg",
+  "face": false
+ },
+ {
+  "id": "biscotti",
+  "name": "Biscotti",
+  "theme": "italian",
+  "footprint": "1",
+  "svg": "italian/biscotti.svg",
+  "face": false
+ },
+ {
+  "id": "cannoli",
+  "name": "Cannoli",
+  "theme": "italian",
+  "footprint": "1",
+  "svg": "italian/cannoli.svg",
+  "face": false
+ },
+ {
+  "id": "panna-cotta",
+  "name": "Panna cotta",
+  "theme": "italian",
+  "footprint": "1",
+  "svg": "italian/panna-cotta.svg",
+  "face": false
+ },
+ {
+  "id": "espresso",
+  "name": "Espresso",
+  "theme": "italian",
+  "footprint": "1",
+  "svg": "italian/espresso.svg",
+  "face": false
+ },
+ {
+  "id": "arancini",
+  "name": "Arancini",
+  "theme": "italian",
+  "footprint": "1",
+  "svg": "italian/arancini.svg",
+  "face": false
+ },
+ {
+  "id": "caprese",
+  "name": "Caprese",
+  "theme": "italian",
+  "footprint": "1",
+  "svg": "italian/caprese.svg",
+  "face": false
+ },
+ {
+  "id": "bruschetta",
+  "name": "Bruschetta",
+  "theme": "italian",
+  "footprint": "2",
+  "svg": "italian/bruschetta.svg",
+  "face": false
+ },
+ {
+  "id": "gelato",
+  "name": "Gelato cups",
+  "theme": "italian",
+  "footprint": "2",
+  "svg": "italian/gelato.svg",
+  "face": false
+ },
+ {
+  "id": "focaccia",
+  "name": "Focaccia",
+  "theme": "italian",
+  "footprint": "3I",
+  "svg": "italian/focaccia.svg",
+  "face": false
+ },
+ {
+  "id": "antipasto",
+  "name": "Antipasto board",
+  "theme": "italian",
+  "footprint": "3L",
+  "svg": "italian/antipasto.svg",
+  "face": false
+ },
+ {
+  "id": "ravioli",
+  "name": "Ravioli",
+  "theme": "italian",
+  "footprint": "4I",
+  "svg": "italian/ravioli.svg",
+  "face": false
+ },
+ {
+  "id": "farfalle",
+  "name": "Farfalle pesto",
+  "theme": "italian",
+  "footprint": "4L",
+  "svg": "italian/farfalle.svg",
+  "face": false
+ },
+ {
+  "id": "spaghetti-pomodoro",
+  "name": "Spaghetti pomodoro",
+  "theme": "italian",
+  "footprint": "4O",
+  "svg": "italian/spaghetti-pomodoro.svg",
+  "face": false
+ },
+ {
+  "id": "wedding-soup",
+  "name": "Italian wedding soup",
+  "theme": "italian",
+  "footprint": "4T",
+  "svg": "italian/wedding-soup.svg",
+  "face": false
+ },
+ {
+  "id": "pizza-margherita",
+  "name": "Margherita pizza",
+  "theme": "italian",
+  "footprint": "5P",
+  "svg": "italian/pizza-margherita.svg",
+  "face": false
+ },
+ {
+  "id": "tiramisu",
+  "name": "Tiramisu",
+  "theme": "italian",
+  "footprint": "6R",
+  "svg": "italian/tiramisu.svg",
+  "face": false
+ },
+ {
+  "id": "shortcake",
+  "name": "Strawberry shortcake",
+  "theme": "dessert",
+  "footprint": "1",
+  "svg": "dessert/shortcake.svg",
+  "face": false
+ },
+ {
+  "id": "chocolate-cake",
+  "name": "Chocolate layer cake",
+  "theme": "dessert",
+  "footprint": "1",
+  "svg": "dessert/chocolate-cake.svg",
+  "face": false
+ },
+ {
+  "id": "cheesecake",
+  "name": "Cheesecake",
+  "theme": "dessert",
+  "footprint": "1",
+  "svg": "dessert/cheesecake.svg",
+  "face": false
+ },
+ {
+  "id": "carrot-cake",
+  "name": "Carrot cake",
+  "theme": "dessert",
+  "footprint": "1",
+  "svg": "dessert/carrot-cake.svg",
+  "face": false
+ },
+ {
+  "id": "red-velvet",
+  "name": "Red velvet cake",
+  "theme": "dessert",
+  "footprint": "1",
+  "svg": "dessert/red-velvet.svg",
+  "face": false
+ },
+ {
+  "id": "matcha-roll",
+  "name": "Matcha roll",
+  "theme": "dessert",
+  "footprint": "1",
+  "svg": "dessert/matcha-roll.svg",
+  "face": false
+ },
+ {
+  "id": "eclairs",
+  "name": "Eclairs",
+  "theme": "dessert",
+  "footprint": "2",
+  "svg": "dessert/eclairs.svg",
+  "face": false
+ },
+ {
+  "id": "brownies",
+  "name": "Brownies",
+  "theme": "dessert",
+  "footprint": "2",
+  "svg": "dessert/brownies.svg",
+  "face": false
+ },
+ {
+  "id": "mille-feuille",
+  "name": "Mille-feuille",
+  "theme": "dessert",
+  "footprint": "3I",
+  "svg": "dessert/mille-feuille.svg",
+  "face": false
+ },
+ {
+  "id": "petit-fours",
+  "name": "Petit fours",
+  "theme": "dessert",
+  "footprint": "3L",
+  "svg": "dessert/petit-fours.svg",
+  "face": false
+ },
+ {
+  "id": "tartlets",
+  "name": "Fruit tartlets",
+  "theme": "dessert",
+  "footprint": "4I",
+  "svg": "dessert/tartlets.svg",
+  "face": false
+ },
+ {
+  "id": "doughnuts",
+  "name": "Doughnuts",
+  "theme": "dessert",
+  "footprint": "4L",
+  "svg": "dessert/doughnuts.svg",
+  "face": false
+ },
+ {
+  "id": "layer-cake",
+  "name": "Strawberry cream cake",
+  "theme": "dessert",
+  "footprint": "4O",
+  "svg": "dessert/layer-cake.svg",
+  "face": false
+ },
+ {
+  "id": "cookie-board",
+  "name": "Cookie board",
+  "theme": "dessert",
+  "footprint": "4T",
+  "svg": "dessert/cookie-board.svg",
+  "face": false
+ },
+ {
+  "id": "fruit-tart",
+  "name": "Fruit tart",
+  "theme": "dessert",
+  "footprint": "5P",
+  "svg": "dessert/fruit-tart.svg",
+  "face": false
+ },
+ {
+  "id": "cake-sampler",
+  "name": "Cake sampler",
+  "theme": "dessert",
+  "footprint": "6R",
+  "svg": "dessert/cake-sampler.svg",
+  "face": false
  }
 ]

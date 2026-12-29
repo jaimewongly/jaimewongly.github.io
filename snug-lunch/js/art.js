@@ -77,10 +77,31 @@ window.ART = (() => {
       asks: ["It's taco night! Could you pack it all?", "Tacos, please! Will everything fit?", "Could you fill my taco tray? I'm so hungry!"],
       thanks: ["Yummy yummy yummy! Best taco night ever!", "Every last bite! Thank you!", "So tasty! Can we have taco night again?"],
     },
+    viet: {
+      name: "Vietnamese", tag: "pho, banh mi and salad rolls", box: "Lacquer tray",
+      rim: "#5f9a8a", rimLine: "#86bcae", rimDeep: "#4a8070", floor: "#fbf6ea", card: "#d8ece4",
+      cols: ["#fbf6ea", "#9bd583", "#e9b45e", "#f59a7c", "#ff9a4a", "#cfe3ef", "#d98a3e", "#8fd3bd"],
+      asks: ["Could you pack my Vietnamese lunch? All of it, please!", "Pho and banh mi, please! Will it all fit?", "I'm so hungry for salad rolls! Can you pack my tray?"],
+      thanks: ["Yummy yummy yummy! I ate every bite!", "So fresh and so good! Thank you!", "Best lunch tray ever! My tummy's so happy!"],
+    },
+    italian: {
+      name: "Italian", tag: "pasta, pizza and tiramisu", box: "Lemon platter",
+      rim: "#f2d488", rimLine: "#5b84b8", rimDeep: "#d9b45e", floor: "#fffaf3", card: "#fff0c8",
+      cols: ["#f8dc92", "#d9573c", "#8cbc52", "#f6d48a", "#9e5a3a", "#fffaf3", "#e3a35a", "#f2a5a0"],
+      asks: ["Pasta day! Could you pack my platter?", "Could you fill my Italian lunch? Every last bite!", "Spaghetti, please! Will it all fit?"],
+      thanks: ["Mmm, so yummy! I ate every noodle!", "Yummy yummy yummy! Grazie!", "Best pasta ever! My tummy's so happy!"],
+    },
+    dessert: {
+      name: "Dessert box", tag: "cake slices, tarts and doughnuts", box: "Bakery box",
+      rim: "#9fd6c2", rimLine: "#c4e8da", rimDeep: "#7fbfa9", floor: "#fffaf3", card: "#ffe4ea",
+      cols: ["#f6b8c4", "#f6d878", "#e3a35a", "#a8dcc8", "#6e4630", "#fffaf3", "#d9465a", "#f4e6cf"],
+      asks: ["A whole box of desserts? Yes please! Will it all fit?", "Could you pack my bakery box? Every slice!", "Cake day! Can you fill my box?"],
+      thanks: ["Yummy yummy yummy! Every last crumb!", "So sweet! Thank you!", "Best dessert box ever! My tummy's so happy!"],
+    },
   };
 
   // ---------------- the foods (art/foods.json), as a drop-in ----------------
-  const FOODS = { bento: [], comfort: [], fair: [], breakfast: [], picnic: [], kbbq: [], dimsum: [], taco: [] };
+  const FOODS = { bento: [], comfort: [], fair: [], breakfast: [], picnic: [], kbbq: [], dimsum: [], taco: [], viet: [], italian: [], dessert: [] };
   let FRAMES = {};   // pack -> "WxH" -> { vb: [..], inner, gx, gy }
   const svgText = new Map();     // food id -> { vb: [x, y, w, h], inner }
   let loaded = null;
@@ -149,6 +170,9 @@ window.ART = (() => {
     kbbq: ["Kimchi", "Rice", "Bulgogi", "Tteokbokki", "Rolled egg", "Japchae", "Pajeon", "Bingsu"],
     dimsum: ["Har gow", "Siu mai", "Egg tart", "Custard buns", "Spring rolls", "Turnip cake", "Steamer", "Jasmine tea"],
     taco: ["Taco", "Guacamole", "Salsa", "Burrito", "Quesadilla", "Flan", "Tamale", "Horchata"],
+    viet: ["Pho", "Banh mi", "Salad rolls", "Banh xeo", "Iced coffee", "Che", "Spring rolls", "Vermicelli bowl"],
+    italian: ["Spaghetti", "Ravioli", "Pizza", "Tiramisu", "Cannoli", "Panna cotta", "Bruschetta", "Farfalle"],
+    dessert: ["Shortcake", "Cheesecake", "Carrot cake", "Eclairs", "Brownies", "Doughnuts", "Fruit tart", "Matcha roll"],
   };
   // a level's foods: for each piece, a food of the pack drawn for that footprint. Across a pack's boxes the foods take
   // turns, so every food the pack has turns up (Jaime: use every one of them). A footprint the pack has no drawing for
@@ -294,6 +318,26 @@ window.ART = (() => {
       const n = Math.max(2, Math.round((W - 120) / 90));
       for (let k = 0; k <= n; k++) { const x = 60 + (W - 120) * k / n, c = k % 2 ? "#8fd3bd" : "#ffd466"; o += flower(x, 29, c) + flower(x, H - 29, c); }
       o += liner ? liner(M, "#fffaf3", 14, 12) : R_(M - 14, M - 14, cw + 28, ch + 28, 12, "#fffaf3") + R_(M - 6, M - 6, cw + 12, ch + 12, 6, "none", 3, "#ffd466", ' stroke-dasharray="10 9"');
+    } else if (pack === "viet") {   // a jade lacquer tray with a gold line and little gold lotus dots round the rim
+      M = 54; W = cw + 2 * M; H = ch + 2 * M;
+      o = R_(4, 4, W - 8, H - 8, 32, "#5f9a8a", FW) + R_(16, 16, W - 32, H - 32, 24, "none", 3.5, "#e8c060");
+      const lotus = (cx, cy) => { let g = ""; for (let k = 0; k < 3; k++) { const a = (-90 + (k - 1) * 40) * Math.PI / 180; g += `<ellipse cx="${fx(cx + 5 * Math.cos(a))}" cy="${fx(cy + 5 * Math.sin(a))}" rx="2.6" ry="5" transform="rotate(${(k - 1) * 40} ${fx(cx + 5 * Math.cos(a))} ${fx(cy + 5 * Math.sin(a))})" fill="#e8c060"/>`; } return g; };
+      const n = Math.max(2, Math.round((W - 120) / 100));
+      for (let k = 0; k <= n; k++) { const x = 60 + (W - 120) * k / n; o += lotus(x, 34) + lotus(x, H - 26); }
+      o += liner ? liner(M, "#fbf6ea", 14, 14) : R_(M - 14, M - 14, cw + 28, ch + 28, 14, "#fbf6ea");
+    } else if (pack === "italian") {   // a lemon-yellow majolica platter: a blue line, little lemons round the rim
+      M = 54; W = cw + 2 * M; H = ch + 2 * M;
+      o = R_(4, 4, W - 8, H - 8, 40, "#f2d488", FW) + R_(16, 16, W - 32, H - 32, 30, "none", 4, "#5b84b8");
+      const lem = (cx, cy) => `<ellipse cx="${fx(cx)}" cy="${fx(cy)}" rx="7" ry="5" fill="#ffd23a" stroke="${O}" stroke-width="2.4"/><ellipse cx="${fx(cx + 6)}" cy="${fx(cy - 5)}" rx="4" ry="2" transform="rotate(-30 ${fx(cx + 6)} ${fx(cy - 5)})" fill="#7cb862"/>`;
+      const n = Math.max(2, Math.round((W - 120) / 100));
+      for (let k = 0; k <= n; k++) { const x = 60 + (W - 120) * k / n; o += lem(x, 32) + lem(x, H - 30); }
+      o += liner ? liner(M, "#fffaf3", 14, 16) : R_(M - 14, M - 14, cw + 28, ch + 28, 16, "#fffaf3") + R_(M - 6, M - 6, cw + 12, ch + 12, 8, "none", 3, "#8fb8d8", ' stroke-dasharray="10 9"');
+    } else if (pack === "dessert") {   // a mint bakery box with a paper doily, little sprinkles round the rim
+      M = 54; W = cw + 2 * M; H = ch + 2 * M;
+      o = R_(4, 4, W - 8, H - 8, 30, "#9fd6c2", FW) + R_(16, 16, W - 32, H - 32, 22, "none", 4, "#c4e8da");
+      const cols = ["#f6b8c4", "#ffd466", "#fffaf3", "#8fb8d8"], n = Math.max(3, Math.round((W - 100) / 44));
+      for (let k = 0; k <= n; k++) { const x = 50 + (W - 100) * k / n, c = cols[k % 4]; o += R_(x - 6, 30 - 2.5 + (k % 2) * 2, 12, 5, 2.5, c, 0, O, ` transform="rotate(${k % 2 ? 30 : -30} ${fx(x)} 30)"`) + R_(x - 6, H - 30 - 2.5 - (k % 2) * 2, 12, 5, 2.5, cols[(k + 2) % 4], 0, O, ` transform="rotate(${k % 2 ? -30 : 30} ${fx(x)} ${fx(H - 30)})"`); }
+      o += liner ? liner(M, "#fffaf3", 16, 8) : `<path d="${scallop(M - 16, M - 16, W - M + 16, H - M + 16, 30)}" fill="#fffaf3" stroke="${O}" stroke-width="4.5"/>`;
     } else if (pack === "picnic") {   // a wicker basket lined with a cloth
       M = 60; W = cw + 2 * M; H = ch + 2 * M;
       o = R_(4, 4, W - 8, H - 8, 38, "#dcab6a", FW) + R_(16, 16, W - 32, H - 32, 28, "none", 6, "#bf8a47", ' stroke-dasharray="20 13"');

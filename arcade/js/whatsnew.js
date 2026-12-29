@@ -4,6 +4,7 @@
  * Plain, warm words for players: no code words, no real people's names. A new update is one more line at the top. */
 window.ARCADE_WHATSNEW = [
   { date: "2026-12-29", items: [
+    "Three new lunches in Snug Lunch: Vietnamese (pho, banh mi, salad rolls and a vermicelli bowl), Italian (spaghetti, ravioli, focaccia and tiramisu) and a Dessert box full of cake slices. 49 new foods in all.",
     "Request your Jazz Jam songs in the museum's Jazz Lounge: every song you've played joins the song picker, and the house band plays it for you, start to finish.",
     "A new music game at the Fairground: Jazz Jam! Play Lion's double bass with the house band as the notes slide down the strings. Twelve songs, a groove that brings the whole band in, and a gold record for every perfect take.",
     "Jazz Jam songs now come in genres, each with its own unlocks.",

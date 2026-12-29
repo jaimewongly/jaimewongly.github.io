@@ -17,6 +17,7 @@
  *          (move.js) packs exactly these, for every game here, hidden ones included: a game whose prefix is missing
  *          loses its progress when a player moves devices. tools/check_launch.py fails a game whose keys aren't covered.
  *   fresh: "YYYY-MM-DD" of the latest NEW levels/puzzles/courses: bump it when adding levels and returning players see a "New levels!" tag (see FRESH below; not for fixes).
+ *   freshKind: what the fresh tag says (FRESH_KINDS below): "levels" (the default) or "foods". Add a kind there for new wording.
  */
 // HIDDEN: games taken off the arcade (Jaime's pick, 2026-12-20). They keep their entries, tiles and card-kit
 // lines below; delete an id here to bring that game back. Hidden games get no tile, no chip count, no search
@@ -104,13 +105,20 @@ window.arcadeFreshPop = (g) => {
   try { const k = "arcade.freshPop", m = JSON.parse(localStorage.getItem(k) || "{}") || {}; if (m[g.id] === g.fresh) return false;
     m[g.id] = g.fresh; localStorage.setItem(k, JSON.stringify(m)); return true; } catch (e) { return false; }
 };
-// the sticker: a yellow gift tag reading "New levels!", flat, outline #7a4e32 (Jaime 2026-12-27: two plain "New!"s
-// were too ambiguous next to the mint "New!" pill of a never-played game)
+// what the tag says, by the entry's freshKind: [the words on the tag, what a screen reader hears]. "foods" for a game that
+// got new foods rather than new levels (Snug Lunch, 2026-12-28). Another game can use any kind here, or add one.
+window.FRESH_KINDS = {
+  levels: ["New levels!", "New levels to play"],
+  foods: ["New foods!", "New foods to try"],
+};
+// the sticker: a yellow gift tag reading "New levels!" (or its freshKind's words), flat, outline #7a4e32 (Jaime
+// 2026-12-27: two plain "New!"s were too ambiguous next to the mint "New!" pill of a never-played game)
 window.arcadeFreshSticker = (g, pop) => {
+  const [word, said] = window.FRESH_KINDS[g && g.freshKind] || window.FRESH_KINDS.levels;
   const tag = "M15,2.5 H98 Q101.5,2.5 101.5,6 V24 Q101.5,27.5 98,27.5 H15 L2.5,15 Z";
-  return `<span class="fresh${pop ? " pop" : ""}" role="img" aria-label="New levels to play"><svg viewBox="0 0 104 31" preserveAspectRatio="none" aria-hidden="true">` +
+  return `<span class="fresh${pop ? " pop" : ""}" role="img" aria-label="${said}"><svg viewBox="0 0 104 31" preserveAspectRatio="none" aria-hidden="true">` +
     `<path d="${tag}" transform="translate(1.2,2.2)" fill="#7a4e32"/><path d="${tag}" fill="#ffe08a" stroke="#7a4e32" stroke-width="2.4" stroke-linejoin="round"/>` +
-    `<circle cx="13" cy="15" r="2.8" fill="#fffdf8" stroke="#7a4e32" stroke-width="1.8"/></svg><b>New levels!</b></span>`;
+    `<circle cx="13" cy="15" r="2.8" fill="#fffdf8" stroke="#7a4e32" stroke-width="1.8"/></svg><b>${word}</b></span>`;
 };
 
 
@@ -700,7 +708,7 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("ducksahoy.v1"), r = d && d.rec && typeof d.rec === "object" ? s.vals(d.rec) : [], w = r.reduce((a, v) => a + (v && +v.w || 0), 0);
       return { stats: [w && `${w} win${w === 1 ? "" : "s"}`], cont: !!(d && d.game && d.game.phase && d.game.phase !== "over") }; } },
   // Snug Lunch (launched 2026-12-23; the repo is bento-box locally, the address is /snug-lunch/). Cover buddy: Leelee with an onigiri.
-  { id: "snug-lunch", name: "Snug Lunch", url: "/snug-lunch/", img: "img/snug-lunch.jpg", saves: ["bentobox."], blurb: "Fit every food into a friend's lunch box, with no gaps and nothing left over.", color: "#e8cec0", tags: ["puzzle", "cozy"],
+  { id: "snug-lunch", name: "Snug Lunch", url: "/snug-lunch/", img: "img/snug-lunch.jpg", saves: ["bentobox."], fresh: "2026-12-28T23:30-06:00", freshKind: "foods",   /* Vietnamese, Italian and Dessert box lunches (bento-foods) */ blurb: "Fit every food into a friend's lunch box, with no gaps and nothing left over.", color: "#e8cec0", tags: ["puzzle", "cozy"],
     read: (s) => { const d = s.json("bentobox.v1"), n = d && d.done && typeof d.done === "object" ? s.vals(d.done).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0;
       return { stats: [n && `${n} lunch${n === 1 ? "" : "es"} packed`], cont: !!(d && d.game && Array.isArray(d.game.pieces)) }; } },
   // Beetle Match (launched 2026-12-23). Cover buddy: Mabel with a magnifying glass. Saves in beetlematch.v1: found = beetle ids, game = the patch in progress.
