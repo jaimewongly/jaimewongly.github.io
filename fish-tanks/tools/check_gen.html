@@ -31,7 +31,7 @@ const CHECK = {
   const q = new URLSearchParams(location.search), N = +q.get("n") || 20;
   const W = Math.max(1, Math.min(+q.get("workers") || 6, navigator.hardwareConcurrency || 4));
   const only = q.get("only"), out = document.getElementById("out");
-  const src = `importScripts(${JSON.stringify(new URL(CHECK.engine, location.href).href)});\nconst job = ${CHECK.job.toString()};\n` +
+  const src = `${CHECK.prelude || ""}\nimportScripts(${JSON.stringify(new URL(CHECK.engine, location.href).href)});\nconst job = ({ ${CHECK.job.toString()} }).job;\n` +
     `onmessage = (e) => { const [size, diff, seed] = e.data; let r; try { const t0 = Date.now(); r = job(size, diff, seed); r.ms = r.ms || (Date.now() - t0); } catch (err) { r = { ok: false, made: false, note: String(err && err.message || err) }; } postMessage(Object.assign({ size, diff, seed }, r)); };`;
   const url = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
   const tasks = [];
@@ -59,10 +59,10 @@ const CHECK = {
     if (r.made === false) s.fail++;
     if (r.ok) s.ok++; else bad.push(`BAD ${r.size} ${r.diff} seed ${r.seed}: ${r.note || ""}`);
     if (r.info) s.notes.add(r.info);
-    done++; feed(w); if (done === tasks.length) show(true); else if (done % 10 === 0) show(false);
+    done++; feed(w); if (done === tasks.length) show(true); else show(false);
   }
   function feed(w) { if (next < tasks.length) w.postMessage(tasks[next++]); else w.terminate(); }
-  for (let i = 0; i < Math.min(W, tasks.length); i++) { const w = new Worker(url); w.onmessage = (e) => onRes(w, e.data); feed(w); }
+  for (let i = 0; i < Math.min(W, tasks.length); i++) { const w = new Worker(url); w.onmessage = (e) => onRes(w, e.data); w.onerror = (e) => { out.textContent = `A worker broke: ${e.message}`; document.title = "check: BAD"; window.DONE = { ok: false, text: out.textContent }; }; feed(w); }
   if (!tasks.length) show(true);
 })();
 </script>
