@@ -150,12 +150,44 @@ window.TG_PHYS = (() => {
       }
     }
 
+    // swing doors (saloon doors): the ball pushes through one way (along n), and bounces off them coming back
+    for (const dr of h.doors) {
+      const [qx, qy] = segClosest(b.x, b.y, dr.ax, dr.ay, dr.bx, dr.by), dx = b.x - qx, dy = b.y - qy, d = Math.hypot(dx, dy);
+      if (!(d < PH.R)) continue;
+      const vdn = b.vx * dr.nx + b.vy * dr.ny, side = (b.x - dr.ax) * dr.nx + (b.y - dr.ay) * dr.ny;
+      if (vdn > 0) { if (side < 0 && t - (dr.hitT == null ? -9 : dr.hitT) > 0.25) ev.push(['swing', vdn, dr]); dr.hitT = t; dr.back = false; continue; }
+      if (side <= 0) continue;   // moving away from the doors on the near side
+      let nx = dr.nx, ny = dr.ny; if (d > 1e-6) { nx = dx / d; ny = dy / d; }
+      b.x = qx + nx * PH.R; b.y = qy + ny * PH.R;
+      const vn = b.vx * nx + b.vy * ny;
+      if (vn < 0) { const e = dr.e != null ? dr.e : 0.5; b.vx -= (1 + e) * vn * nx; b.vy -= (1 + e) * vn * ny; if (-vn > 40) ev.push(['door', -vn, dr]); dr.hitT = t; dr.back = true; }
+    }
+    // gates (a velvet rope, a ranch gate): solid until a floor button opens them, then open for the rest of the hole
+    for (const g of h.gates) {
+      if (g.open) continue;
+      const [qx, qy] = segClosest(b.x, b.y, g.ax, g.ay, g.bx, g.by), dx = b.x - qx, dy = b.y - qy, d = Math.hypot(dx, dy), m = PH.R + (g.w || 3);
+      if (d < m && d > 1e-6) {
+        const nx = dx / d, ny = dy / d; b.x = qx + nx * m; b.y = qy + ny * m;
+        const vn = b.vx * nx + b.vy * ny;
+        if (vn < 0) { const e = g.e != null ? g.e : 0.55; b.vx -= (1 + e) * vn * nx; b.vy -= (1 + e) * vn * ny; if (-vn > 40) ev.push([g.kind || 'gate', -vn, g]); g.hitT = t; }
+      }
+    }
+
     for (const c of h.bumpers) if (c.pulse) c.r = c.r0 * (0.95 + 0.2 * Math.sin((t / c.pulse + (c.phase || 0)) * TAU));   // rising dough
     for (const c of h.bumpers) {
       if (c.period && !bumperUp(c, t)) continue;   // a jack-in-the-box that's down, a lantern... rolls over
+      if (c.gone) continue;                        // a hay bale knocked out of the way
       const dx = b.x - c.x, dy = b.y - c.y, d = Math.hypot(dx, dy), m = PH.R + c.r;
       if (d < m && d > 1e-6) {
         const nx = dx / d, ny = dy / d;
+        // a breakable bumper (brk: the knock it takes): a hard enough hit knocks it away, and the ball rolls on, slower
+        const vin = -(b.vx * nx + b.vy * ny);
+        if (c.brk && vin >= c.brk) {
+          c.gone = true; c.goneT = t; c.goneA = Math.atan2(-ny, -nx);
+          const k = c.keep != null ? c.keep : 0.62; b.vx *= k; b.vy *= k;
+          ev.push(['break', vin, c]);
+          continue;
+        }
         b.x = c.x + nx * m; b.y = c.y + ny * m;
         const vn = b.vx * nx + b.vy * ny;
         if (vn < 0) {
@@ -227,6 +259,17 @@ window.TG_PHYS = (() => {
     for (const w of h.wells) {
       const dx = w.x - b.x, dy = w.y - b.y, d = Math.hypot(dx, dy);
       if (d < w.r && d > 0.5) { const f = (w.g * (1 - d / w.r) + (w.g0 || 0)) * dt / d; b.vx += dx * f; b.vy += dy * f; }
+    }
+    // floor buttons: roll over one and the gates it names open (and stay open for the hole)
+    for (const q of h.buttons) {
+      const on = inRect(q, b.x, b.y);
+      if (on && !q.down && (b.vx || b.vy)) { q.down = true; q.hitT = t; for (const i of q.opens || []) if (h.gates[i] && !h.gates[i].open) { h.gates[i].open = true; h.gates[i].openT = t; } ev.push(['button', Math.hypot(b.vx, b.vy), q]); }
+    }
+    // dust devils: a little whirl that drifts to and fro (glide A to B), turning a rolling ball round as it passes
+    if (b.vx || b.vy) for (const w of h.devils) {
+      const g = glide(w, t), dx = b.x - g.x, dy = b.y - g.y, d = Math.hypot(dx, dy);
+      if (d < w.r && d > 0.5) { const k = (w.k || 300) * (1 - d / w.r) * dt / d; b.vx += -dy * k * (w.dir || 1); b.vy += dx * k * (w.dir || 1); if (!w.on) { ev.push(['whirl', Math.hypot(b.vx, b.vy), w]); w.hitT = t; } w.on = true; }
+      else w.on = false;
     }
     // a helter-skelter: the slide winds out from the middle, pushing the ball round and outward
     for (const w of h.swirls) {
@@ -350,6 +393,9 @@ window.TG_PHYS = (() => {
   function prep(h) {
     h.blocks = h.blocks || []; h.bumpers = h.bumpers || []; h.bumpers.forEach((c) => { if (c.pulse) c.r0 = c.r; }); h.slopes = h.slopes || []; h.slow = h.slow || []; h.movers = h.movers || [];
     h.swirls = h.swirls || []; h.wells = h.wells || []; h.tunnels = h.tunnels || []; h.tiles = h.tiles || []; h.drops = h.drops || []; h.bridges = h.bridges || []; h.puffs = h.puffs || []; h.boosts = h.boosts || []; h.ramps = h.ramps || [];
+    h.doors = h.doors || []; h.gates = h.gates || []; h.buttons = h.buttons || []; h.devils = h.devils || [];
+    // swing doors: n is the way through (a unit vector; given as ang in the world file)
+    for (const dr of h.doors) if (dr.nx == null) { const a = dr.ang || 0; dr.nx = Math.cos(a); dr.ny = Math.sin(a); }
     // turn wheels expect the ball from the previous wheel (or the tee); arriving off that line bends the way out a little
     let prev = h.tee;
     for (const q of h.boosts) if (q.turn) { const cx = q.x + q.w / 2, cy = q.y + q.h / 2; if (q.from == null) q.from = Math.atan2(cy - prev[1], cx - prev[0]); prev = [cx, cy]; }
@@ -360,29 +406,41 @@ window.TG_PHYS = (() => {
     return h;
   }
 
+  // the parts of a hole that change as you play it (knocked bales, opened gates, pressed buttons): back to the start
+  function reset(h) {
+    for (const c of h.bumpers) if (c.brk) c.gone = false;
+    for (const g of h.gates || []) g.open = false;
+    for (const q of h.buttons || []) q.down = false;
+    for (const w of h.devils || []) w.on = false;
+  }
+  // what reset() puts back, kept, so a test putt (the shot finder) leaves the hole as it was
+  const keep = (h) => [h.bumpers.map((c) => c.gone), (h.gates || []).map((g) => g.open), (h.buttons || []).map((q) => q.down)];
+  function restore(h, k) { h.bumpers.forEach((c, i) => { c.gone = k[0][i]; }); (h.gates || []).forEach((g, i) => { g.open = k[1][i]; }); (h.buttons || []).forEach((q, i) => { q.down = k[2][i]; }); }
+
   const launch = (power) => PH.MAXV * clamp(power, 0.03, PH.PMAX) ** PH.CURVE;
 
   // simulate one whole putt (no drawing): for the shot finder and the par bot
   function simulate(h, x, y, vx, vy, t0, maxT = PH.MAX_ROLL) {
-    const b = { x, y, vx, vy }, ev = [];
+    const b = { x, y, vx, vy }, ev = [], kept = keep(h);
     h.ramps.forEach((r) => (r.on = false));
+    const done = (r) => { restore(h, kept); return r; };
     let t = t0, walls = 0, bumps = 0, moved = false;
     for (let i = 0, n = maxT / PH.DT; i < n; i++) {
       ev.length = 0;
       const r = step(b, h, t, PH.DT, ev);
       for (const e of ev) { if (e[0] === 'wall') walls++; else bumps++; }
       t += PH.DT;
-      if (r === 'sink') return { sink: true, t: t - t0, walls, bumps, b };
-      if (r === 'out') return { sink: false, out: true, t: t - t0, walls, bumps, b: { x, y } };
+      if (r === 'sink') return done({ sink: true, t: t - t0, walls, bumps, b });
+      if (r === 'out') return done({ sink: false, out: true, t: t - t0, walls, bumps, b: { x, y } });
       // a ball resting on a raft (a train, a boat) rides it to the far end of its trip before you putt again
       if (b.vx === 0 && b.vy === 0 && !b.air) {
         const rm = b.ride && !b.ride.r ? Math.abs(glide(b.ride, t).vx) + Math.abs(glide(b.ride, t).vy) > 0.5 : false;
         if (rm) moved = true;
-        if (!(b.ride && !b.ride.r && (rm || !moved))) return { sink: false, t: t - t0, walls, bumps, b };
+        if (!(b.ride && !b.ride.r && (rm || !moved))) return done({ sink: false, t: t - t0, walls, bumps, b });
       }
     }
-    return { sink: false, t: maxT, walls, bumps, b };
+    return done({ sink: false, t: maxT, walls, bumps, b });
   }
 
-  return { PH, puffOn, puffAng, bumperUp, bridgeDown, step, prep, simulate, launch, handAt, pendAt, doorAt, doorShut, shuttleAt, orbitAt, platAt, glide, feelOf, inPoly, segClosest, clamp };
+  return { PH, reset, keep, restore, puffOn, puffAng, bumperUp, bridgeDown, step, prep, simulate, launch, handAt, pendAt, doorAt, doorShut, shuttleAt, orbitAt, platAt, glide, feelOf, inPoly, segClosest, clamp };
 })();

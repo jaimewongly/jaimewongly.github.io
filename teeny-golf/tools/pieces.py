@@ -1,9 +1,9 @@
 """Write js/kit-pieces.js from img/manifest.json: every world's art piece with its anchor, keyed without the world prefix.
-The caddie's poses become cad-flag / cad-cheer / cad-roll. Run again whenever the artists add pieces."""
+The caddie's poses become cad-flag / cad-cheer / cad-roll (and cad-stand: standing off the lane, the flag left in the cup). Run again whenever the artists add pieces."""
 import json, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 m = json.load(open(os.path.join(ROOT, "img", "manifest.json"), encoding="utf-8"))
-G = {"train": "train", "chocolate": "choc", "treetop": "tree", "carousel": "fair", "space": "space", "harbour": "harbour", "castle": "castle", "tea": "tea", "bakery": "bakery", "dimsum": "dimsum", "toys": "toys", "sky": "sky", "ski": "ski", "sea": "sea", "garden": "garden", "market": "market", "music": "music"}
+G = {"train": "train", "chocolate": "choc", "treetop": "tree", "carousel": "fair", "space": "space", "harbour": "harbour", "castle": "castle", "tea": "tea", "bakery": "bakery", "dimsum": "dimsum", "toys": "toys", "sky": "sky", "ski": "ski", "sea": "sea", "garden": "garden", "market": "market", "music": "music", "west": "west"}
 out = {}
 for p in m["items"]:
     g = p.get("group")
@@ -12,7 +12,7 @@ for p in m["items"]:
     k = p["id"]
     if k.startswith(g + "-"): k = k[len(g) + 1:]
     else:
-        for pose in ("flag", "cheer", "roll", "face"):
+        for pose in ("flag", "cheer", "roll", "face", "stand"):
             if k.endswith("-" + pose): k = "cad-" + pose
     vb = p.get("viewBox") or [0, 0]
     ax, ay = p["anchor"]

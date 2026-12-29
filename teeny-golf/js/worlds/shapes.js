@@ -50,5 +50,12 @@ window.TG_SHAPES = (() => {
   };
   // a turn pad: a round pad whose arrow sends the ball off its way, keeping the ball's speed (plus a little kick, v)
   const turn = (cx, cy, ang, v = 30, o = {}) => ({ x: cx - (o.s || 28) / 2, y: cy - (o.s || 28) / 2, w: o.s || 28, h: o.s || 28, ang, v, turn: true, ...o });
-  return { rect, circle, bowlLane, lane, laneSides, pad, ramp, turn };
+  // a curved band (a stretch of round fence) from angle a0 to a1 round (cx, cy), between radii r0 and r1, as one outline
+  function arc(cx, cy, r0, r1, a0, a1, n = 18) {
+    const out = [], P = (r, a) => [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+    for (let i = 0; i <= n; i++) out.push(P(r1, a0 + ((a1 - a0) * i) / n));
+    for (let i = n; i >= 0; i--) out.push(P(r0, a0 + ((a1 - a0) * i) / n));
+    return out;
+  }
+  return { rect, circle, bowlLane, lane, laneSides, pad, ramp, turn, arc };
 })();
