@@ -178,7 +178,7 @@
   const FRONT = F + 5, BACK = FRONT - RISE;
   const BAND = [
     { id: "leelee", name: "Leelee", plays: "the piano", x: 140, fy: BACK, lamp: 146, back: (x, y) => bench(x, y), tweak: noArms,
-      front: (x, y) => piano(x, y + 9) + keyArms(x, y, "#5e5359") },
+      front: (x, y) => piano(x, y + 9) },   // her arms are hidden under the piano: none drawn
     { id: "pepper", name: "Pepper", plays: "the drums", x: 252, fy: BACK, lamp: 244,
       front: (x, y) => `<g class="jz-sticks">${stick(x - 24, y - 12, -20, K * .8)}${stick(x + 24, y - 12, 42, K * .8)}</g>` + kit(x, y, K * .7) },
     { id: "lion", name: "Lion", plays: "the double bass", x: 112, fy: FRONT, lamp: 92, back: (x, y) => bass(x - 38, y + 2, K * .75, 2), tweak: lionPlaying },

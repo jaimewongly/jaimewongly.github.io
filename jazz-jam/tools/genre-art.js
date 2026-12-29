@@ -56,9 +56,19 @@
   const hatTf = (id) => { const [x, y, w] = AN(id).head, k = w / 144; return `translate(${(x + w / 2).toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(3)}) translate(-100 -46) translate(0 -10)`; };
   const faceTf = (id) => { const [[a, ay], [b, by]] = AN(id).eyes, ey = (ay + by) / 2, sx = (b - a) / 48, sy = AN(id).ring[1] / 26;
     return `translate(${((a + b) / 2).toFixed(1)} ${ey.toFixed(1)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-100 -104)`; };
+  // the neck: just under the head clip's bottom (house head 162). A deeper or wider head (Snowball) moves neck pieces down
+  // so they sit under the chin, never on it
+  const neckTf = (id) => { const [, y, w, h] = AN(id).head, dy = Math.max(0, (y + h - 162) * 2 + (w - 144) * 0.3); return `translate(0 ${dy.toFixed(1)})`; };
   const onTop = (svg, s) => svg.replace(/<\/svg>\s*$/, `${s}</svg>`);
   // ---------- 3. face paint: under the features, clipped to the head ----------
   function paintFace(svg, id, design, base) {
+    // the friend's own brows (the little cream marks above the eyes) are kept in their usual spot and moved on top of
+    // the paint; on the white base they would vanish, so each metal design puts black under them and the brows go
+    // cream-white (Pepper: white on her black half, black on her white half)
+    const keptBrows = [], BROWS = /<ellipse cx="[\d.]+" cy="(7\d|8\d|9[0-4])(\.\d+)?" rx="(6\.5|9)" ry="(3\.6|5\.5)" fill="#[0-9a-fA-F]{6}"( transform="[^"]*")?\s*\/>/g;
+    // (wherever they sit in the drawing; each keeps the transforms of the groups it sat in, e.g. Lion's head lift)
+    const tfAt = (t, i) => { const re = /<g\b[^>]*>/g; let m, out = ""; while ((m = re.exec(t)) && m.index < i) { const tf = /transform="([^"]*)"/.exec(m[0]); if (tf && closeOf(t, m.index) > i) out += tf[1] + " "; } return out.trim(); };
+    svg = svg.replace(BROWS, (m, ...r) => { const tf = tfAt(svg, r[r.length - 2]); keptBrows.push(tf ? `<g transform="${tf}">${m}</g>` : m); return ""; });
     const hc = /<clipPath id="([^"]*hc[^"]*)">/.exec(svg), n = ++uid;
     const clip = hc ? `url(#${hc[1]})` : `url(#jgh${n})`;
     const defs = hc ? "" : `<defs><clipPath id="jgh${n}"><path d="${HOUSE_HEAD}"/></clipPath></defs>`;
@@ -68,11 +78,13 @@
     if (at > eye0 && eye0 > 0) at = -1;
     if (at > 0) at = svg.lastIndexOf("<g", at);
     if (at < 0) { const e = svg.search(/<ellipse[^>]*rx="8" ry="13" fill="#fffaf2"/); at = e > 0 ? svg.lastIndexOf("<g", e) : -1; }
-    // any paint replaces the little brow marks and Luigi's blaze (they would read as stray dots on the paint)
-    const BLAZE = /<path d="M99\.3,50 H100\.7 L103\.5,118 H96\.5 Z" fill="#fffaf2"\s*\/>/g, BROWS = /<ellipse cx="[\d.]+" cy="(7\d|8\d|9[0-4])(\.\d+)?" rx="(6\.5|9)" ry="(3\.6|5\.5)" fill="#[0-9a-fA-F]{6}"( transform="[^"]*")?\s*\/>/g;
-    const noBrows = (t) => { t = t.replace(BLAZE, "").replace(BROWS, ""); return base ? t.replace(/<(path|ellipse)[^>]*fill="#5e5359"[^>]*\/>/g, "") : t.replace(/fill="#5e5359"/g, `fill="${PAINT_K}"`); };
-    if (at < 0) return onTop(noBrows(svg), layer);
-    return svg.slice(0, at) + layer + noBrows(svg.slice(at));
+    // any paint replaces Luigi's blaze (it would read as a stray line on the paint)
+    const BLAZE = /<path d="M99\.3,50 H100\.7 L103\.5,118 H96\.5 Z" fill="#fffaf2"\s*\/>/g;
+    const noBrows = (t) => { t = t.replace(BLAZE, ""); return base ? t.replace(/<(path|ellipse)[^>]*fill="#5e5359"[^>]*\/>/g, "") : t.replace(/fill="#5e5359"/g, `fill="${PAINT_K}"`); };
+    const browsOn = () => keptBrows.map((b) => !base ? b : b.replace(/fill="#[0-9a-fA-F]{6}"/, `fill="${id === "pepper" && +/cx="([\d.]+)"/.exec(b)[1] > 100 ? PAINT_K : PAINT_W}"`)).join("");
+    if (at < 0) { const t = noBrows(svg); return onTop(t, layer + browsOn()); }
+    const rest = noBrows(svg.slice(at));
+    return svg.slice(0, at) + layer + browsOn() + rest;
   }
 
   // ---------- clothes (closet units, inside the body clip) ----------
@@ -138,28 +150,32 @@
   const mirrorD = (d) => d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${+(200 - x).toFixed(2)},${y}`);
   const pair = (d, w = 2.2) => Kp(d, w) + Kp(mirrorD(d), w);
   const DESIGNS = {
+    // (each design runs black under the friend's brows, which sit on top in cream-white)
     // Lion: a tall black diamond round each eye
-    lion: pair("M76,70 L98,104 L76,146 L54,104 Z"),
+    lion: pair("M76,60 L98,104 L76,146 L54,104 Z"),
     // Luigi: a thick black ring round each eye
-    luigi: `<path d="M76,78 A26,28 0 1 0 76.1,78 Z M124,78 A26,28 0 1 0 124.1,78 Z" fill="none" stroke="${INK}" stroke-width="17"/><path d="M76,78 A26,28 0 1 0 76.1,78 Z M124,78 A26,28 0 1 0 124.1,78 Z" fill="none" stroke="${PAINT_K}" stroke-width="12"/>`,
+    // (a filled ring, the hole a little low, so the top of the ring runs under his brows)
+    luigi: pair("M76,66 C96,66 108,82 108,102 C108,122 96,138 76,138 C56,138 44,122 44,102 C44,82 56,66 76,66 Z M76,87 C64,87 58,96 58,106 C58,117 65,125 76,125 C87,125 94,117 94,106 C94,96 88,87 76,87 Z"),
     // Snowball: a big black teardrop round each eye, its point sweeping down and out onto the cheek
-    snowpig: pair("M80,74 C94,76 98,92 96,106 C94,120 80,134 50,150 C54,132 52,118 54,104 C56,88 66,74 80,74 Z"),
+    snowpig: pair("M80,66 C96,68 98,92 96,106 C94,120 80,134 50,150 C54,132 52,118 54,104 C56,84 66,66 80,66 Z"),
     // Leelee: her panda patches painted bigger and bolder, a slanted almond round each eye sweeping down and out
     leelee: pair("M96,76 C102,96 98,118 84,128 C68,138 44,134 44,114 C46,94 66,74 96,76 Z", 2.4),
     // Pepper: the face split clean down the middle, her left half black and her right half cream
     pepper: Kp("M100,-40 V240 H-60 V-40 Z", 2.4),
   };
   // Metalcore: no white base; a clean cream-edged black band across the eyes (no cheek bars: they read as stripes), and the band's eye
-  // shape varies per friend (Lion pointed, Luigi a long rounded bar, Snowball a drop pointing up, Leelee a slanted almond, Pepper a flat-topped cat-eye)
+  // shape varies per friend (Lion pointed, Luigi a long rounded bar, Snowball a drop pointing up, Leelee a slanted almond, Pepper a flat-topped cat-eye).
+  // The brows stay in their usual spot on top: Lion's, Luigi's and Snowball's shapes stop below them, Pepper's (her brows
+  // touch her eye rings) rises to run under hers
   const CK = (d) => `<path d="${d}" fill="${PAINT_K}" stroke="${PAINT_W}" stroke-width="2.4" stroke-linejoin="round"/>`;
   const CKpair = (d) => CK(d) + CK(mirrorD(d));
   const BAND = CK("M20,98 C60,95 140,95 180,98 L180,110 C140,113 60,113 20,110 Z"), BARS = CK("M30,134 L60,131 L58,141 L32,144 Z M170,134 L140,131 L142,141 L168,144 Z");
   const CORE_EYES = {
-    lion: "M76,82 L94,104 L76,128 L58,104 Z",
+    lion: "M76,88 L95,104 L76,128 L57,104 Z",
     luigi: "M62,90 H90 C98,90 102,96 102,104 C102,112 98,118 90,118 H62 C54,118 50,112 50,104 C50,96 54,90 62,90 Z",
-    snowpig: "M76,78 C86,82 94,94 93,106 C92,116 84,124 76,124 C68,124 60,116 59,106 C58,94 66,82 76,78 Z",
+    snowpig: "M76,88 C84,92 94,98 93,106 C92,116 84,124 76,124 C68,124 60,116 59,106 C58,98 68,92 76,88 Z",
     leelee: "M94,84 C98,100 92,120 76,130 C62,138 52,130 54,116 C56,100 74,84 94,84 Z",
-    pepper: "M96,90 C98,106 90,120 74,120 C60,120 52,110 52,98 C64,94 82,88 96,90 Z",
+    pepper: "M98,74 C100,104 92,120 74,120 C58,120 50,110 50,90 C62,78 80,72 98,74 Z",
   };
   // (the band and both eye shapes as one cream-edged black shape: the band first, then the eyes, then the band again
   // without its edge, so no cream line cuts between them)
@@ -256,7 +272,7 @@
       if (look.body) svg = clothes(svg, id, look.body, look.keepArms, look.sleeve || "#3a2a26");
       if (look.shoes) svg = underClothes(svg, look.shoes);   // goes in at the same spot, so just BEFORE the clothes
       if (look.paint) svg = paintFace(svg, id, look.paint === "core" ? core(id) : DESIGNS[id], look.paint !== "core");
-      if (look.neck) svg = onTop(svg, look.neck);
+      if (look.neck) svg = onTop(svg, `<g transform="${neckTf(id)}">${look.neck}</g>`);
       if (look.hat) svg = onTop(svg, `<g transform="${hatTf(id)}">${look.hat}</g>`);
       if (look.hold) svg = onTop(svg, held(fur[0], fur[1], look.hold[0], look.hold[1], look.hold[2] || {}));
       return svg;
@@ -264,10 +280,8 @@
   }
 
   // ---------- the stage props per genre (scene units; the player stands at x, fy) ----------
-  // Leelee's forearms from her shoulders to the keys, with a sleeve when her look has one
-  const keyArms = (sleeve) => (x, y) => !sleeve ? L.keyArms(x, y, "#5e5359")
-    : `<g class="jz-keys">${inScene(x, y, arm("M60,196 C60,188 64,182 72,178", "#5e5359", "#5e5359", [74, 177], { sleeve, long: true }) + arm("M140,196 C140,188 136,182 128,178", "#5e5359", "#5e5359", [126, 177], { sleeve, long: true }))}</g>`;
-  const piano = (cs, tr, sleeve) => (x, y) => L.piano(x, y + 9, cs, tr) + keyArms(sleeve)(x, y);
+  // Leelee plays with her arms hidden under the piano: no arms or sleeves drawn, only her body behind it
+  const piano = (cs, tr) => (x, y) => L.piano(x, y + 9, cs, tr);
   // Luigi's saxophone and Snowball's trumpet, as in the jazz look, with sleeves on the arms (both arms from the shoulders)
   const saxFront = (sleeve) => (x, y) => L.sax(x, y, K) + inScene(x, y, arm("M68,184 C60,188 58,194 64,198", "#7d7a8f", null, null, { sleeve, long: true }))
     + L.paw(x - 12, y - 21, "#fffaf2", 5.4, 4.6, -90) + inScene(x, y, arm("M134,184 C144,206 108,214 82,209", "#7d7a8f", "#fffaf2", [80, 209], { sleeve, long: true }));
