@@ -1,4 +1,6 @@
-"""Card pictures for Jaime's games, house style "framed screen" (Option B, picked 2026-12-19).
+"""RETIRED (2026-12-29): not used any more. Covers come from arcade/tools/covers, share pictures from arcade/tools/og/make_og.py.
+
+Card pictures for Jaime's games, house style "framed screen" (Option B, picked 2026-12-19).
 
 One source capture per game feeds both sites:
     arcade tile     480x480  -> arcade/img/<arcade name>.jpg  (square, no mascot)

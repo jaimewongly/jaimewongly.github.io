@@ -5,7 +5,7 @@
 html, body { margin: 0; height: 100%; }
 html { overflow: hidden; overscroll-behavior: none; }
 body {
-  display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden;
+  display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; overflow-x: clip; overflow-y: clip;   /* clip both ways: the house overflow-clip pattern */
   background: var(--bg); color: var(--ink); font-family: Fredoka, "Trebuchet MS", system-ui, sans-serif;
   -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
   padding-bottom: env(safe-area-inset-bottom);

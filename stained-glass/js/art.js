@@ -10,7 +10,7 @@ window.ART = (function () {
   // the six light colours: the glass, the light band (beam), the soft spill around it
   // Jewel glass (bold, saturated): ruby, lemon, sapphire, amethyst, tangerine, emerald. Tuned 2026-12-28 so no two
   // can be mixed up at phone size: orange is a bright tangerine (not red-orange), yellow a lemon, purple a lighter violet. glass = the pane and the
-  // chip; beam = the bright band of light; core = its pale flat centre line; spill = the deep flat halo around it
+  // chip; beam = the bright band of light; core = its pale tint (beams no longer draw it); spill = the thin deep outline round it
   // (on the dark unlit glass that reads as light without any glow or blur).
   const COL = {
     1: { name: "red", glass: "#c8162f", beam: "#ff3d5a", core: "#ffd0d8", spill: "#7c1a34" },
@@ -76,14 +76,22 @@ window.ART = (function () {
       `<rect x="${f(x - 24)}" y="${f(y - 5)}" width="48" height="10" rx="3" fill="#d3e6f4" ${ST(2)}/>` +
       `<path d="M${f(x - 18)},${f(y - 2)} h11 M${f(x - 3)},${f(y - 2)} h4 M${f(x + 9)},${f(y - 2)} h7" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/></g></g>`;
   }
-  // a prism: a small, clean glass triangle with a little red, yellow and blue corner (2026-12-28: smaller and simpler)
+  // a prism: a small, clear glass triangle, cut like a gem (Jaime, 2026-12-29: no coloured tips, they never lined up
+  // with the light coming out). A pale table face in the middle, three bevels round it in soft pale tints (lit right,
+  // cooler left, coolest base) with pale facet lines, the house outline round the outside. The light splits at the
+  // cell's centre, under the glass, so the coloured beams come out of the prism's own faces.
   function prism(x, y) {
-    const R = 13, yb = y + R * 0.78, k = 0.36;
+    const R = 13, yb = y + R * 0.78, k = 0.42;
     const A = [x, y - R], B = [x + R, yb], C = [x - R, yb];
-    const corner = (P, Q1, Q2, col) => `<polygon points="${f(P[0])},${f(P[1])} ${f(P[0] + (Q1[0] - P[0]) * k)},${f(P[1] + (Q1[1] - P[1]) * k)} ${f(P[0] + (Q2[0] - P[0]) * k)},${f(P[1] + (Q2[1] - P[1]) * k)}" fill="${COL[col].beam}"/>`;
-    return `<g class="prism"><polygon points="${f(A[0])},${f(A[1])} ${f(B[0])},${f(B[1])} ${f(C[0])},${f(C[1])}" fill="${CREAM}"/>` +
-      corner(A, B, C, 1) + corner(C, A, B, 4) + corner(B, A, C, 2) +
-      `<polygon points="${f(A[0])},${f(A[1])} ${f(B[0])},${f(B[1])} ${f(C[0])},${f(C[1])}" fill="none" ${ST(2)}/></g>`;
+    const G = [x, (A[1] + B[1] + C[1]) / 3], inn = (P) => [G[0] + (P[0] - G[0]) * k, G[1] + (P[1] - G[1]) * k];
+    const a = inn(A), b = inn(B), c = inn(C);
+    const poly = (pts, fill, extra = "") => `<polygon points="${pts.map((P) => f(P[0]) + "," + f(P[1])).join(" ")}" fill="${fill}"${extra}/>`;
+    const facet = `stroke="#9bb8cf" stroke-width="1.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"`;
+    return `<g class="prism">` +
+      poly([A, B, b, a], "#ffffff") + poly([C, A, a, c], "#e4f0f9") + poly([B, C, c, b], "#d3e5f3") +
+      poly([a, b, c], "#f5fbff", " " + facet) +
+      `<path d="M${f(A[0])},${f(A[1])} L${f(a[0])},${f(a[1])} M${f(B[0])},${f(B[1])} L${f(b[0])},${f(b[1])} M${f(C[0])},${f(C[1])} L${f(c[0])},${f(c[1])}" fill="none" ${facet}/>` +
+      poly([A, B, C], "none", " " + ST(2)) + `</g>`;
   }
   // flat colour mixing for the calmer panes: t = how much of b
   const mixHex = (a, b, t) => "#" + [0, 2, 4].map((k) => Math.round(parseInt(a.substr(1 + k, 2), 16) * (1 - t) + parseInt(b.substr(1 + k, 2), 16) * t).toString(16).padStart(2, "0")).join("");
@@ -124,20 +132,14 @@ window.ART = (function () {
   }
 
   // ---------- light ----------
-  // one beam piece: a soft flat spill and a bright flat band, square ends (light, not a tube). Clear sunlight is a
-  // clean white band on a pale-gold one, so it reads as different from the saturated yellow light (no ray ticks or
-  // sparkles any more: Jaime, 2026-12-28, "too much").
+  // one beam piece: one flat band of light with a thin deep outline in its own colour, square ends (light, not a
+  // tube). Clear sunlight is the same band in white. No pale centre line, no ray ticks or sparkles (Jaime,
+  // 2026-12-28: "too much"; narrower and simpler, 2026-12-29). The outline keeps a beam clear over a pane or a lit
+  // lantern of its own colour.
   function beam(pts, col, ox, oy) {
     const P = pts.map(([x, y]) => `${f(ox + x * U)},${f(oy + y * U)}`).join(" ");
-    if (col === 0) {
-      return `<polyline points="${P}" fill="none" stroke="${COL[0].spill}" stroke-width="15" stroke-linejoin="round" stroke-linecap="butt"/>` +
-        `<polyline points="${P}" fill="none" stroke="#fff0c2" stroke-width="9" stroke-linejoin="round" stroke-linecap="butt"/>` +
-        `<polyline points="${P}" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="butt"/>`;
-    }
-    // coloured light: a deep halo, the bright saturated band and a pale centre line
-    return `<polyline points="${P}" fill="none" stroke="${COL[col].spill}" stroke-width="15" stroke-linejoin="round" stroke-linecap="butt"/>` +
-      `<polyline points="${P}" fill="none" stroke="${COL[col].beam}" stroke-width="9" stroke-linejoin="round" stroke-linecap="butt"/>` +
-      `<polyline points="${P}" fill="none" stroke="${COL[col].core}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="butt"/>`;
+    const line = (c, w) => `<polyline points="${P}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="butt"/>`;
+    return line(COL[col].spill, 9) + line(col === 0 ? "#ffffff" : COL[col].beam, 6);
   }
 
   // ---------- the window: frame, transom and its motif ----------

@@ -1,6 +1,6 @@
-// Little Lagoons: makes Endless puzzles off the main thread (Hard ones can take most of a minute).
-importScripts("gen.js?v=20261227endless");
+// Little Lagoons: makes Endless puzzles off the main thread (big Hard ones can take a minute or more).
+importScripts("gen.js?v=20261229size");
 self.onmessage = (e) => {
-  const { id, diff, seed } = e.data;
-  self.postMessage({ id, diff, puzzle: LagoonGen.generate(diff, seed) });
+  const { key, n, diff, seed } = e.data;
+  self.postMessage({ key, puzzle: LagoonGen.generate(diff, seed, undefined, n) });
 };

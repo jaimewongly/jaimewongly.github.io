@@ -1,29 +1,37 @@
 /* Jazz Jam: a calm rhythm game in the museum's Jazz Lounge. Lion plays the double bass; the notes slide down his four
  * strings to the rings by his paw. Tap the string as its note reaches the ring, hold the long ones. A missed note still
- * plays, only softer, and nothing ever stops the song. Each song gives one to three stars for timing, and a gold record
- * for a Perfect take (no notes missed; a hold scores on its first tap, and holding it through just rings it out).
+ * plays, only softer, and nothing ever stops the song. Each song gives one to three stars for the notes played (any
+ * tap inside the window is a hit; 97% for three, 85% for two), and a gold record for a Perfect take (every note hit;
+ * a hold counts on its first tap, and holding it through just rings it out).
  * Then the curtain call: every friend takes a spotlight.
  *
- * Saves in localStorage "jazz-jam-v1": { diff, best: { songId: { easy, hard } }, perfect: { songId: { easy, hard } },
- * played: { songId: true }, help, offset (ms), sound }. A damaged save is ignored. */
+ * Saves in localStorage "jazz-jam-v1": { v: 2, diff, genre (the crate last opened), best: { songId: { easy, hard } },
+ * perfect: { songId: { easy, hard } }, played: { songId: true }, open: { songId: true }, help, offset (ms), sound }.
+ * A damaged save is ignored. v 2 (the genres): each genre opens on its own; a v 1 save carries every song it had open
+ * into `open`, once, so nobody loses a song. */
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
+  const GRACE = 1200;   // the house win grace (ms): taps are ignored this long, then "Tap to skip"
   const S = window.JJ_SONGS, M = window.JJ_MUSIC, HI = window.HOUSE_ICONS;
   const INK = "#7a4e32", CREAM = "#fffaf3";
   const LANE_COL = ["#8fdc9a", "#8fc6f0", "#ff9fb2", "#ffd45e"];
   const LANE_DEEP = ["#5aa86a", "#4f8fb0", "#d0607a", "#d9a72a"];
+  const EZ_COL = "#ffd45e", EZ_DEEP = "#d9a72a";   // Easy's one colour: the bar and every note
   const KEY_LANE = { d: 0, f: 1, j: 2, k: 3, 1: 0, 2: 1, 3: 2, 4: 3, ArrowLeft: 0, ArrowDown: 1, ArrowUp: 2, ArrowRight: 3 };
   const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ---------- the save ----------
   const KEY = "jazz-jam-v1";
-  let save = { diff: "easy", best: {}, perfect: {}, played: {}, help: false, offset: 0, sound: true };
+  let save = { v: 2, diff: "easy", genre: null, best: {}, perfect: {}, played: {}, open: {}, help: false, offset: 0, sound: true };
+  let migrate = false;
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || "null");
     if (raw && typeof raw === "object" && !Array.isArray(raw)) {
       if (raw.diff === "hard" || raw.diff === "easy") save.diff = raw.diff;
-      ["best", "perfect", "played"].forEach((k) => { if (raw[k] && typeof raw[k] === "object" && !Array.isArray(raw[k])) save[k] = raw[k]; });
+      ["best", "perfect", "played", "open"].forEach((k) => { if (raw[k] && typeof raw[k] === "object" && !Array.isArray(raw[k])) save[k] = raw[k]; });
+      if (typeof raw.genre === "string") save.genre = raw.genre;
+      migrate = raw.v !== 2;
       save.help = !!raw.help; save.sound = raw.sound !== false;
       if (typeof raw.offset === "number" && isFinite(raw.offset)) save.offset = Math.max(-250, Math.min(250, raw.offset));
     }
@@ -31,7 +39,27 @@
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* full or private */ } };
   const bestOf = (id, d = save.diff) => { const b = save.best[id]; return b && typeof b === "object" ? (b[d] | 0) : 0; };
   const perfectOf = (id, d = save.diff) => { const p = save.perfect[id]; return !!(p && typeof p === "object" && p[d]); };
-  const unlocked = (i) => i < 3 || !!save.played[S.SONGS[i - 1].id];
+  // the one-time carry-over from the single set list (v 1): its old rule over its old order opened the first three
+  // songs and each one after a played song; every song it opened stays open
+  const OLD_ORDER = ["walking-home", "lamplight-stroll", "honey-toast", "velvet-chairs", "marble-floor-shuffle", "little-bossa", "teacup-waltz", "brass-rail-blues",
+    "midnight-navy", "spotlight-swing", "rainy-window", "last-call", "pompadour-bop", "heavy-velvet", "boots-and-bluebells", "thunder-paws"];
+  if (migrate) {
+    OLD_ORDER.forEach((id, i) => { if (i < 3 || save.played[OLD_ORDER[i - 1]]) save.open[id] = true; });
+    save.v = 2; try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* full or private */ }
+  }
+  // ---------- genres: each crate opens on its own ----------
+  const songById = (id) => S.SONGS.find((s) => s.id === id);
+  const genreOf = (id) => S.GENRES.find((g) => g.id === id);
+  const songsIn = (gid) => S.SONGS.filter((s) => s.genre === gid);
+  const liveGenres = () => S.GENRES.filter((g) => songsIn(g.id).length);   // a crate shows once it has a song
+  // open: the first song of its genre, a song played, the song after a played one, or one the old list had open
+  function unlocked(song) {
+    if (!song) return false;
+    const list = songsIn(song.genre), k = list.indexOf(song);
+    return k <= 0 || !!save.played[song.id] || !!save.played[list[k - 1].id] || !!save.open[song.id];
+  }
+  const nextIn = (song) => { const list = songsIn(song.genre); return list[list.indexOf(song) + 1] || null; };
+  const songCol = (s) => s.col || (genreOf(s.genre) || { c: ["#ffd45e", "#ffd45e"] }).c[1];
   M.set(save.sound);
 
   // ---------- small drawings ----------
@@ -43,20 +71,55 @@
       <path d="M-12,-8 A14.5,14.5 0 0 1 -4,-13.8" fill="none" stroke="${gold ? "#fff3c4" : "#8a6c62"}" stroke-width="2" stroke-linecap="round"/>
       <circle r="7" fill="${lab}" stroke="${INK}" stroke-width="1.8"/><circle r="1.6" fill="${INK}"/></svg>`;
   }
-  const SONG_COL = ["#ffd45e", "#ff9fb2", "#ffad5c", "#c7a6f0", "#8fc6f0", "#8fdc9a", "#ffd45e", "#ff7a6b", "#8fc6f0", "#ffad5c", "#7fd3c8", "#ff9fb2", "#8fc6f0", "#ff7a6b", "#ffd45e", "#ff5a6e"];
   const LOCK = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${HI ? HI.svg("lock").replace(/^<svg[^>]*>|<\/svg>$/g, "") : ""}</svg>`;
 
   // ---------- the stage (the museum lounge's own drawing, baked) ----------
   const stageBox = $("stage");
   let stageReady = false;
-  fetch("img/stage.svg?v=20261228a").then((r) => (r.ok ? r.text() : "")).then((t) => {
-    if (!/^\s*<svg/.test(t)) return;
-    stageBox.innerHTML = t;
-    const svg = stageBox.querySelector("svg");
-    svg.setAttribute("viewBox", "0 48 390 356"); svg.setAttribute("preserveAspectRatio", "xMidYMax slice");
-    svg.setAttribute("aria-hidden", "true");
-    stageReady = true; grooveStage(svg); lightStage();
-  }).catch(() => {});
+  // ---------- the band's look, per genre (the look hook) ----------
+  // Each genre has a look: the band's clothes and instruments (tools/genre-art.js), baked to one stage drawing per look
+  // by tools/bake_stage.py (img/stage.svg is jazz, img/stage-<look>.svg the rest, all in SHELL). A genre's look is its
+  // own id when there is a stage for it, else S.GENRES[].look, else jazz. Only one stage is fetched and kept at a time,
+  // when a song starts or a crate opens.
+  const STV = "20261229band";
+  const STAGES = { jazz: "img/stage.svg?v=" + STV };
+  ["ballad", "latin", "rockabilly", "country", "metal", "emo", "metalcore", "pop", "idol", "poppunk", "ska", "funk", "lofi", "chiptune", "adventure"]
+    .forEach((k) => { STAGES[k] = `img/stage-${k}.svg?v=${STV}`; });
+  const lookOf = (genre) => { const g = genreOf(genre); return STAGES[genre] ? genre : g && STAGES[g.look] ? g.look : "jazz"; };
+  // Lion's bass on the play screen per look: upright for jazz, ballads, Latin and rockabilly, acoustic for country,
+  // electric for the rest. Only the wood, the edge line (purfling), the board, side dots and the strings change:
+  // nothing static goes across the board, so the scrolling beat lines stay readable.
+  const NECK_UP = { wood: "#c98548", purf: "#e8ad74", board: "#3a2a26" };
+  const NECKS = {
+    jazz: NECK_UP, ballad: NECK_UP, latin: NECK_UP,
+    rockabilly: { wood: "#ecc98a", purf: "#fffaf3", board: "#3a2a26" },
+    country: { wood: "#ecc57e", purf: "#8a5c40", board: "#5a3a2a", dots: "#fff1dc", rosette: true },
+    metal: { wood: "#2e2628", purf: "#d8323f", board: "#3a2a26", dots: "#d9dde3", steel: true },
+    emo: { wood: "#8fc6f0", purf: "#fffaf3", board: "#3a2a26", dots: "#fff1dc", steel: true },
+    metalcore: { wood: "#c8323e", purf: "#2e2628", board: "#2e2628", dots: "#d9dde3", steel: true },
+    pop: { wood: "#fff1dc", purf: "#8fdcc8", board: "#3a2a26", dots: "#fff1dc", steel: true },
+    idol: { wood: "#fff1dc", purf: "#ff7a6b", board: "#3a2a26", dots: "#ffd45e", steel: true },
+    poppunk: { wood: "#8fdc9a", purf: "#fffaf3", board: "#3a2a26", dots: "#fff1dc", steel: true },
+    ska: { wood: "#2e2628", purf: "#fffaf3", board: "#3a2a26", dots: "#fff1dc", steel: true },
+    funk: { wood: "#6a2e7a", purf: "#ffd45e", board: "#3a2a26", dots: "#fff1dc", steel: true },
+    lofi: { wood: "#b8865a", purf: "#f3e2c4", board: "#3a2a26", dots: "#f3e2c4", steel: true },
+    chiptune: { wood: "#8fdc9a", purf: "#2e2628", board: "#2e2628", dots: "#ffd45e", steel: true },
+    adventure: { wood: "#3a8f86", purf: "#fffaf3", board: "#3a2a26", dots: "#fff1dc", steel: true },
+  };
+  let stageLook = null;
+  function drawBand(genre) {
+    const look = lookOf(genre);
+    if (look === stageLook) return;
+    stageLook = look;
+    fetch(STAGES[look]).then((r) => (r.ok ? r.text() : "")).then((t) => {
+      if (!/^\s*<svg/.test(t) || stageLook !== look) return;
+      stageBox.innerHTML = t; stageBox.dataset.look = look;
+      const svg = stageBox.querySelector("svg");
+      svg.setAttribute("viewBox", "0 48 390 356"); svg.setAttribute("preserveAspectRatio", "xMidYMax slice");
+      svg.setAttribute("aria-hidden", "true");
+      stageReady = true; grooveStage(svg); lightStage();
+    }).catch(() => { if (stageLook === look) stageLook = null; });
+  }
   function lightStage() {
     if (!stageReady) return;
     const band = play ? play.song.band : view === "menu" ? ["lion", "pepper", "leelee", "luigi", "snowpig"] : [];
@@ -173,23 +236,14 @@
     Object.values(GS.players).forEach((g) => { g.style.transform = ""; });
     GS.crowdY = 44; GS.crowd.setAttribute("transform", `translate(0 ${CROWD_Y + 44})`); GS.up.hidden = true;
   }
-  // the level-up moment: a "Groove 3!" plate pops over the stage, in time with the crash on the next beat
+  // the curtain call's plate over the stage, so it reads as the show after the song (a groove level-up has no
+  // plate: the lights, bulbs, crash and fuller band say it)
   let upT = 0;
-  // the curtain call's own plate over the stage, so it reads as the show after the song
   function curtainPlate() {
     if (!GS) return;
     clearTimeout(upT);
-    const el = GS.up; el.hidden = false; el.className = "jg-up top curtain"; el.innerHTML = "<b>Curtain call!</b>"; void el.offsetWidth; el.classList.add("go");
+    const el = GS.up; el.hidden = false; el.className = "jg-up"; el.innerHTML = "<b>Curtain call!</b>"; void el.offsetWidth; el.classList.add("go");
     upT = setTimeout(() => { el.hidden = true; }, 1500);
-  }
-  function grooveUp(n, delay) {
-    if (!GS) return;
-    clearTimeout(upT);
-    upT = setTimeout(() => {
-      const el = GS.up; el.hidden = false; el.className = "jg-up" + (n >= 4 ? " top" : "");
-      el.innerHTML = `<b>Groove ${n}!</b>`; void el.offsetWidth; el.classList.add("go");
-      upT = setTimeout(() => { el.hidden = true; }, 1500);
-    }, Math.max(0, delay * 1000 - 30));
   }
   function soloLight(who) { if (stageBox.dataset.solo !== (who || "")) { if (who) stageBox.dataset.solo = who; else delete stageBox.dataset.solo; } }
   function pluckStage() { const g = stageBox.querySelector('.jz-p[data-who="lion"]'); if (!g) return; g.classList.remove("pl"); void g.getBBox; requestAnimationFrame(() => g.classList.add("pl")); }
@@ -203,29 +257,63 @@
     lightStage(); fit();
   }
 
-  // ---------- the set list ----------
+  // ---------- the set list: record crates, one a genre, then the crate's songs ----------
+  let crate = null;   // the crate whose songs show (null: all the crates)
+  const ico = (n, w) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" aria-hidden="true">${HI ? HI.svg(n).replace(/^<svg[^>]*>|<\/svg>$/g, "") : ""}</svg>`;
+  const lens = {};   // a song's length (s), worked out once
+  const lenOf = (s) => (lens[s.id] = lens[s.id] || Math.round(S.build(s).total));
+  // a crate: a wooden crate front with two record sleeves standing up out of it, in the genre's two colours
+  function crateArt(g) {
+    const [a, b] = g.c;
+    return `<svg class="cr-top" viewBox="0 0 100 26" aria-hidden="true">
+      <g transform="rotate(-7 40 26)"><rect x="24" y="2" width="34" height="34" rx="3" fill="${a}" stroke="${INK}" stroke-width="2.2"/><circle cx="41" cy="16" r="7" fill="${b}" stroke="${INK}" stroke-width="1.8"/></g>
+      <g transform="rotate(6 60 26)"><rect x="46" y="5" width="34" height="34" rx="3" fill="${b}" stroke="${INK}" stroke-width="2.2"/><circle cx="63" cy="19" r="7" fill="${a}" stroke="${INK}" stroke-width="1.8"/><circle cx="63" cy="19" r="1.6" fill="${INK}"/></g></svg>`;
+  }
+  const diffName = () => (save.diff === "easy" ? "Easy" : "Hard");
   function drawMenu() {
     $("diffEasy").setAttribute("aria-pressed", save.diff === "easy"); $("diffHard").setAttribute("aria-pressed", save.diff === "hard");
-    $("diffNote").textContent = save.diff === "easy" ? "Easy: the beats. Any string counts." : "Hard: every note, on its own string.";
-    const list = $("songs"); let h = "";
-    S.SONGS.forEach((s, i) => {
-      const open = unlocked(i), b = bestOf(s.id), p = perfectOf(s.id);
-      const secs = Math.round(S.build(s).total);
-      h += `<button class="song${open ? "" : " locked"}" data-i="${i}" ${open ? "" : 'aria-disabled="true"'} aria-label="${s.name}${open ? `, ${b} of 3 stars${p ? ", a Perfect take" : ""}` : ", locked"}">
-        <span class="rec">${open ? record(SONG_COL[i], p) : `<span class="rec-lock">${LOCK}</span>`}</span>
-        <span class="t"><b>${i + 1}. ${s.name}</b><small>${open ? s.blurb : i === S.SONGS.findIndex((x, k) => !unlocked(k)) ? `Play ${S.SONGS[i - 1].name} to open it` : "Locked"}</small></span>
-        <span class="r">${open ? `<span class="stars">${[0, 1, 2].map((k) => star(k < b)).join("")}</span><small>${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}</small>` : ""}</span></button>`;
+    $("diffNote").textContent = save.diff === "easy" ? "Easy: the beats, on one wide bar. Tap anywhere." : "Hard: every note, on its own string.";
+    if (crate && !songsIn(crate).length) crate = null;
+    $("menu").dataset.show = crate ? "songs" : "crates";
+    $("crates").hidden = !!crate; $("cratesNote").hidden = !!crate; $("shelfHead").hidden = !crate; $("songs").hidden = !crate;
+    if (!crate) {
+      $("crates").innerHTML = liveGenres().map((g) => {
+        const list = songsIn(g.id), stars = list.reduce((t, s) => t + bestOf(s.id), 0), golds = list.filter((s) => perfectOf(s.id)).length, on = g.id === (save.genre || "jazz");
+        return `<button class="crate${on ? " on" : ""}" data-g="${g.id}" aria-label="${g.name}: ${list.length} song${list.length === 1 ? "" : "s"}, ${stars} of ${list.length * 3} stars, ${golds} gold record${golds === 1 ? "" : "s"}">${crateArt(g)}<span class="cr-front"><b>${g.name}</b>
+          <small><i class="cr-st${stars ? "" : " none"}">${ico("star", 13)}${stars}/${list.length * 3}</i><i class="cr-gd${golds ? "" : " none"}">${record("#ffd45e", true, 13)}${golds}/${list.length}</i></small></span></button>`;
+      }).join("");
+      $("cratesNote").textContent = `Every crate is open. Stars are for ${diffName()}.`;
+      const done = S.SONGS.filter((s) => bestOf(s.id)).length, gold = S.SONGS.filter((s) => perfectOf(s.id)).length;
+      $("menuNote").textContent = done ? `${done} of ${S.SONGS.length} songs played on ${diffName()}${gold ? `, ${gold} Perfect take${gold === 1 ? "" : "s"}` : ""}.` : "Each song you play opens the next one in its crate.";
+      return;
+    }
+    const g = genreOf(crate), list = songsIn(crate);
+    let h = "", firstShut = list.findIndex((s) => !unlocked(s));
+    list.forEach((s, k) => {
+      const open = unlocked(s), b = bestOf(s.id), p = perfectOf(s.id), secs = open ? lenOf(s) : 0, prev = list[k - 1];
+      h += `<button class="song${open ? "" : " locked"}" data-id="${s.id}" ${open ? "" : 'aria-disabled="true"'} aria-label="${s.name}${open ? `, ${b} of 3 stars${p ? ", a Perfect take" : ""}` : ", locked"}">
+        <span class="rec">${open ? record(songCol(s), p) : `<span class="rec-lock">${LOCK}</span>`}</span>
+        <span class="t"><b>${k + 1}. ${s.name}</b><small>${open ? s.blurb : k === firstShut ? `Play ${prev.name} to open it` : `Opens after ${prev.name}`}</small></span>
+        <span class="r">${open ? `<span class="stars">${[0, 1, 2].map((j) => star(j < b)).join("")}</span><small>${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}</small>` : ""}</span></button>`;
     });
-    list.innerHTML = h;
-    const done = S.SONGS.filter((s) => bestOf(s.id)).length, gold = S.SONGS.filter((s) => perfectOf(s.id)).length;
-    $("menuNote").textContent = done ? `${done} of ${S.SONGS.length} songs played on ${save.diff === "easy" ? "Easy" : "Hard"}${gold ? `, ${gold} Perfect take${gold === 1 ? "" : "s"}` : ""}.` : "Stars are for timing. Every song can be played as often as you like.";
+    $("songs").innerHTML = h;
+    $("shelfName").textContent = g.name;
+    $("shelfCount").textContent = `${list.filter((s) => bestOf(s.id)).length} of ${list.length} played on ${diffName()}`;
+    const gold = list.filter((s) => perfectOf(s.id)).length;
+    $("menuNote").textContent = gold ? `${gold} gold record${gold === 1 ? "" : "s"} in this crate. Stars are for notes played.` : "Stars are for notes played. Hit every note for a gold record.";
   }
+  function openCrate(gid) { crate = gid; save.genre = gid; store(); drawBand(gid); drawMenu(); $("menu").scrollTop = 0; }
+  $("crates").addEventListener("click", (e) => {
+    const b = e.target.closest(".crate"); if (!b) return;
+    M.sfx.tap(); openCrate(b.dataset.g);
+  });
+  $("backBtn").addEventListener("click", () => { M.sfx.tap(); crate = null; drawMenu(); $("menu").scrollTop = 0; });
   $("songs").addEventListener("click", (e) => {
     const b = e.target.closest(".song"); if (!b) return;
-    const i = +b.dataset.i;
-    if (!unlocked(i)) { M.sfx.tap(); toast(`Play ${S.SONGS[i - 1].name} to open this one.`); return; }
-    M.sfx.pick(60 + (i % 7) * 2);
-    begin(i);
+    const s = songById(b.dataset.id); if (!s) return;
+    if (!unlocked(s)) { const list = songsIn(s.genre); M.sfx.tap(); toast(`Play ${list[list.indexOf(s) - 1].name} to open this one.`); return; }
+    M.sfx.pick(60 + (songsIn(s.genre).indexOf(s) % 7) * 2);
+    begin(s);
   });
   function setDiff(d) { if (save.diff === d) return; save.diff = d; store(); M.sfx.tap(); drawMenu(); }
   $("diffEasy").addEventListener("click", () => setDiff("easy"));
@@ -233,21 +321,23 @@
 
   // ---------- a song ----------
   let play = null;   // { i, song, plan, notes, diff, score..., state: "count"|"song"|"curtain"|"card" }
-  // timing windows (s, either side of the note): perfect, nice, and the last moment a tap still counts. MISS_GRACE:
+  // timing windows (s, either side of the note): [0] and [1] are unused now (stars are for notes hit, not timing),
+  // [2] is the last moment a tap still counts as a hit. MISS_GRACE:
   // the frame loop waits this much past the window before calling a note missed, so a tap whose event arrives a
   // frame or two late (its own timestamp is inside the window) is never pre-empted
   const WIN = { easy: [0.08, 0.15, 0.23], hard: [0.06, 0.115, 0.19] }, MISS_GRACE = 0.12;
-  function begin(i, again) {
-    const song = S.SONGS[i], plan = S.build(song), diff = save.diff;
+  function begin(song, again) {
+    const plan = S.build(song), diff = save.diff;
+    drawBand(song.genre);
     const notes = plan.bass.map((n) => Object.assign({}, n, { ts: n.t * plan.beat, te: (n.t + (n.hd || n.d)) * plan.beat, play: diff === "hard" || n.easy, judged: null }));
-    const lastTs = notes.filter((n) => n.play).reduce((a, n) => Math.max(a, n.ts), 0);
+    const lastTs = notes.filter((n) => n.play).reduce((a, n) => Math.max(a, n.ts), 0), lastTe = notes.filter((n) => n.play && n.hold).reduce((a, n) => Math.max(a, n.te), 0);
     // the groove: a level (0 to 4) and how full the next lamp is; a level takes about six or seven seconds of good playing
     const np = notes.filter((n) => n.play).length, per = Math.max(4, Math.min(14, Math.round((np / plan.total) * 6.5)));
     M.groove(0);
-    play = { i, song, plan, notes, diff, gl: 0, gf: 0, per, dropAt: -9, lastLane: 1, paw: 1, pawHit: -9, fx: [], state: "load", travel: Math.max(1.3, Math.min(2.2, 3.4 * plan.beat)), sections: plan.sections, lastTs };
+    play = { song, plan, notes, diff, gl: 0, gf: 0, per, dropAt: -9, lastLane: 1, paw: 1, pawHit: -9, fx: [], state: "load", travel: Math.max(1.3, Math.min(2.2, 3.4 * plan.beat)), sections: plan.sections, lastTs, lastTe };
     hideCard(); show("play");
     $("songName").textContent = song.name;
-    $("hintLine").textContent = i === 0 && !again && !save.played[song.id] ? "Tap a string as its note reaches the ring." : "";
+    $("hintLine").textContent = song === S.SONGS[0] && !again && !save.played[song.id] ? "Tap " + (diff === "easy" ? "anywhere as each note reaches the bar." : "a string as its note reaches the ring.") : "";
     lightStage(); soloLight(null); grooveRest(); stageBox.classList.add("live"); grooveLevel(0); drawLamps();
     stageBox.style.setProperty("--beat", (plan.beat * (plan.bpb === 3 ? 1.5 : 2)).toFixed(3) + "s");
     $("tuning").hidden = false;
@@ -264,7 +354,9 @@
     });
   }
   function leave() {
+    const play0 = play && play.song;
     M.stop(); releaseAll(true); play = null; hideCard(); hideSkip(); soloLight(null); stageBox.classList.remove("show"); cv.classList.remove("rest"); grooveRest();
+    if (play0) crate = play0.genre;
     show("menu"); drawMenu();
   }
 
@@ -293,7 +385,7 @@
   }
   $("pauseBtn").addEventListener("click", () => pause(false));
   $("goOn").addEventListener("click", () => { M.sfx.tap(); resume(); });
-  $("restart").addEventListener("click", () => { $("pauseBack").hidden = true; pausedAt = null; quietPause = false; M.sfx.tap(); begin(play.i, true); });
+  $("restart").addEventListener("click", () => { $("pauseBack").hidden = true; pausedAt = null; quietPause = false; M.sfx.tap(); begin(play.song, true); });
   $("toList").addEventListener("click", () => { $("pauseBack").hidden = true; pausedAt = null; quietPause = false; M.sfx.tap(); leave(); });
   document.addEventListener("visibilitychange", () => { if (document.hidden) { pause(true); if (play && play.state === "curtain") skipShow(); } });
   window.addEventListener("pagehide", () => pause(true));
@@ -315,6 +407,12 @@
   };
   const spacing = (G, y) => { const u = Math.max(0, Math.min(1.2, (y - G.top) / (G.pluckY - G.top))); return (G.tw + (G.bw - G.tw) * u) / 3.95; };
   const ringR = (G) => Math.min(28, spacing(G, G.pluckY) * 0.36);
+  // Easy: any string counts, so every note falls down the middle onto one wide bar across all four strings
+  const easyOn = () => !!(play && play.diff === "easy");
+  const barHalf = (G) => [1.5 * spacing(G, G.pluckY) + ringR(G), ringR(G) * 0.86];
+  // (a note: a wide pill across the four strings, never thinner than 7 px either side, so it reads from the top)
+  const ezHalf = (G, y) => { const r = noteR(G, y); return [1.5 * spacing(G, y) + r * 0.9, Math.max(7, r * 0.82)]; };
+  const ezRib = (G, y) => noteR(G, y) * 1.7;
   const laneX = (G, lane, y) => G.cx + (lane - 1.5) * spacing(G, y);
   const K = 1.25;
   const yAt = (G, p) => (p >= 0 ? G.pluckY - (G.pluckY - G.top) * (p * (1 + K)) / (1 + K * p) : G.pluckY - (G.pluckY - G.top) * p * (1 + K));
@@ -323,15 +421,30 @@
   const mix = (a, b, k) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.substr(i, 2), 16) * (1 - k) + parseInt(b.substr(i, 2), 16) * k).toString(16).padStart(2, "0")).join("");
   const WOOD = ["#b47645", "#c07e47", "#c98548", "#d08c4c", "#d6914f"], PURF = ["#d49a64", "#e8ad74", "#f0c070", "#ffd45e", "#ffe08a"];
   const STR = [0, 1, 2, 3, 4].map((lv) => LANE_COL.map((c) => lv === 0 ? "#d9c6a4" : lv === 1 ? "#f3e2c4" : lv === 2 ? mix("#f3e2c4", c, 0.45) : lv === 3 ? mix("#f3e2c4", c, 0.8) : c));
+  const STEEL = [0, 1, 2, 3, 4].map((lv) => LANE_COL.map((c) => lv === 0 ? "#c9ccd2" : lv === 1 ? "#e6e8ec" : lv === 2 ? mix("#e6e8ec", c, 0.45) : lv === 3 ? mix("#e6e8ec", c, 0.8) : c));
   const neckLv = () => (!play ? 0 : play.state === "song" || play.state === "load" ? play.gl : 4);
+  // the neck's colours for the band's look: the jazz upright keeps its own five groove steps; any other bass warms its
+  // own wood a touch with the groove, and its edge line turns gold at 3 and 4
+  let neckKey = null, NK = null;
+  function neckTheme() {
+    const look = lookOf(play ? play.song.genre : crate || save.genre);
+    if (look === neckKey) return NK;
+    const T = NECKS[look] || NECK_UP; neckKey = look;
+    NK = T === NECK_UP ? { wood: WOOD, purf: PURF, board: "#3a2a26", str: STR }
+      : { wood: [0.16, 0.08, 0, -0.05, -0.1].map((k) => k > 0 ? mix(T.wood, "#2a1a14", k) : mix(T.wood, "#fff6e0", -k)), purf: [T.purf, T.purf, T.purf, "#ffd45e", "#ffe08a"], board: T.board, dots: T.dots, rosette: T.rosette, str: T.steel ? STEEL : STR };
+    return NK;
+  }
   function draw() {
     g.setTransform(DPR, 0, 0, DPR, 0, 0);
-    const G = geo(), now = play ? M.heard() : null, lv = neckLv();
+    const G = geo(), now = play ? M.heard() : null, lv = neckLv(), T = neckTheme();
     const bt = play && now != null ? now / (play.state === "curtain" && play.cur ? play.cur.beat : play.plan.beat) : 0, still = reduced();
-    // the bass's body around the fingerboard: honey wood, one purfling line
-    g.fillStyle = WOOD[lv]; g.fillRect(0, 0, W, H);
-    g.strokeStyle = PURF[lv]; g.lineWidth = 3 + Math.max(0, lv - 2);
+    // the bass's body around the fingerboard: its wood, one purfling line
+    g.fillStyle = T.wood[lv]; g.fillRect(0, 0, W, H);
+    g.strokeStyle = T.purf[lv]; g.lineWidth = 3 + Math.max(0, lv - 2);
     g.beginPath(); g.moveTo(G.cx - G.tw / 2 - 18, 0); g.lineTo(G.cx - G.bw / 2 - 18, H); g.moveTo(G.cx + G.tw / 2 + 18, 0); g.lineTo(G.cx + G.bw / 2 + 18, H); g.stroke();
+    if (T.rosette) {   // the acoustic's sound-hole rosette, just peeking in at the bottom corners, under the paw
+      for (const r of [64, 54]) { g.beginPath(); g.arc(G.cx, H + 40, r + G.bw / 2 - 40, Math.PI * 1.08, Math.PI * 1.92); g.lineWidth = r === 64 ? 4 : 2; g.strokeStyle = "#8a5c40"; g.stroke(); }
+    }
     // from groove 3: a row of bulbs down each side of the bass, out on the wood; at 4 they chase on the beat
     if (lv >= 3) {
       for (const side of [-1, 1]) for (let k = 0; ; k++) {
@@ -346,7 +459,12 @@
     const endY = G.pluckY + 30, bl = G.cx - G.bw / 2 - 6, br = G.cx + G.bw / 2 + 6;
     g.beginPath(); g.moveTo(G.cx - G.tw / 2, -4); g.lineTo(G.cx + G.tw / 2, -4); g.lineTo(br, endY - 22);
     g.quadraticCurveTo(br, endY, br - 24, endY); g.lineTo(bl + 24, endY); g.quadraticCurveTo(bl, endY, bl, endY - 22); g.closePath();
-    g.fillStyle = "#3a2a26"; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
+    g.fillStyle = T.board; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
+    if (T.dots) for (let k = 0; k < 4; k++) {   // side-dot inlays along the board's two edges (they sit still; nothing crosses the board)
+      const y = 40 + k * 72; if (y > G.pluckY - 30) break;
+      const u = (y - G.top) / (G.pluckY - G.top), half = (G.tw + (G.bw - G.tw) * u) / 2 - 5;
+      for (const sd of [-1, 1]) { g.beginPath(); g.arc(G.cx + sd * half, y, 2.8, 0, Math.PI * 2); g.fillStyle = T.dots; g.fill(); }
+    }
     // the beat lines: thin across the board, a brass line at each bar
     if (play && now != null) {
       const cu = play.state === "curtain" && play.cur, b = cu ? cu.beat : play.plan.beat, bpb = cu ? 4 : play.plan.bpb, first = Math.ceil((now - 0.3) / b), last = Math.floor((now + play.travel) / b);
@@ -359,17 +477,19 @@
     }
     // the strings: thick low E to thin G, cream with a soft outline; the plucked one shimmers a moment
     for (let l = 0; l < 4; l++) {
-      const w = 4.2 - l * 0.7, x0 = laneX(G, l, -4), x1 = laneX(G, l, endY);
+      const ez = easyOn(), yEnd = ez ? G.pluckY : endY;   // (Easy: the strings end inside the bar, no stubs below it)
+      const w = 4.2 - l * 0.7, x0 = laneX(G, l, -4), x1 = laneX(G, l, yEnd);
       const ring = play && play.ringOn && play.ringOn[l] > performance.now();
       const ww = w + (lv >= 4 ? 0.8 : 0);
-      g.strokeStyle = INK; g.lineWidth = ww + 2.2; g.beginPath(); g.moveTo(x0, -4); g.lineTo(x1, endY); g.stroke();
-      g.strokeStyle = ring ? "#fff4c8" : STR[lv][l]; g.lineWidth = ww; g.beginPath(); g.moveTo(x0, -4);
-      if (ring && !reduced()) { const n = 18; for (let i = 1; i <= n; i++) { const t = i / n, y = -4 + (endY + 4) * t; g.lineTo(x0 + (x1 - x0) * t + Math.sin(t * Math.PI) * Math.sin(performance.now() / 18 + t * 9) * 2.2, y); } }
-      else g.lineTo(x1, endY);
+      g.strokeStyle = INK; g.lineWidth = ww + 2.2; g.beginPath(); g.moveTo(x0, -4); g.lineTo(x1, yEnd); g.stroke();
+      g.strokeStyle = ring ? "#fff4c8" : T.str[lv][l]; g.lineWidth = ww; g.beginPath(); g.moveTo(x0, -4);
+      if (ring && !reduced()) { const n = 18; for (let i = 1; i <= n; i++) { const t = i / n, y = -4 + (yEnd + 4) * t; g.lineTo(x0 + (x1 - x0) * t + Math.sin(t * Math.PI) * Math.sin(performance.now() / 18 + t * 9) * 2.2, y); } }
+      else g.lineTo(x1, yEnd);
       g.stroke();
     }
-    // the rings at the pluck line
-    for (let l = 0; l < 4; l++) {
+    // the rings at the pluck line (Easy: one wide bar)
+    if (easyOn()) drawBar(G, lv, bt, still);
+    else for (let l = 0; l < 4; l++) {
       // a missed note gives its ring a small soft wobble
       const sh = play && play.ringMiss ? Math.max(0, 1 - (performance.now() - play.ringMiss[l]) / 260) : 0;
       const x = laneX(G, l, G.pluckY) + (sh && !reduced() ? Math.sin(sh * 22) * 3.2 * sh : 0), pressed = lanesDown[l], r = ringR(G);
@@ -387,6 +507,21 @@
     drawPaw(G);
     drawFx(G);
   }
+  // Easy's hit bar: a long ring across all four strings; a miss wobbles it, any finger down lights it
+  function drawBar(G, lv, bt, still) {
+    const sh = play.ringMiss ? Math.max(0, 1 - (performance.now() - Math.max(...play.ringMiss)) / 260) : 0;
+    const [hw, hh] = barHalf(G), x = G.cx + (sh && !reduced() ? Math.sin(sh * 22) * 3.2 * sh : 0), y = G.pluckY;
+    const pressed = lanesDown.some(Boolean), pill = (e) => rr(x - hw - e, y - hh - e, 2 * (hw + e), 2 * (hh + e), hh + e);
+    if (lv >= 3) { pill(7 + (lv >= 4 && !still ? 2.2 * Math.max(0, 1 - (bt - Math.floor(bt)) * 2.5) : 0)); g.lineWidth = 3; g.strokeStyle = EZ_COL; g.stroke(); }
+    pill(0); g.fillStyle = pressed ? EZ_COL : "#2b1f1c"; g.fill(); g.lineWidth = 4.5; g.strokeStyle = EZ_COL; g.stroke();
+    pill(2.6); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
+    pill(-2.6); g.lineWidth = 1.5; g.stroke();
+  }
+  // an Easy note: a wide pill, an outer colour round an inner one
+  function ezNote(x, y, hw, hh, out, inn) {
+    rr(x - hw, y - hh, hw * 2, hh * 2, hh); g.fillStyle = out; g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke();
+    const ih = hh * 0.52, iw = hw - hh * 0.48; rr(x - iw, y - ih, iw * 2, ih * 2, ih); g.fillStyle = inn; g.fill(); g.lineWidth = 1.8; g.stroke();
+  }
   function noteR(G, y) { return Math.max(7, Math.min(23, spacing(G, y) * 0.3)); }
   // a hold's head: a long bead in the string's colour, so it never looks like a tap's round cream bead
   function holdHead(x, y, r, l) {
@@ -395,7 +530,7 @@
     rr(x - w * 0.46, y - h * 0.62, w * 0.92, h * 1.24, w * 0.46); g.fillStyle = CREAM; g.fill(); g.lineWidth = 1.8; g.stroke();
   }
   function drawNotes(G, now, list) {
-    const T = play.travel;
+    const T = play.travel, ez = easyOn(), X = (l, y) => (ez ? G.cx : laneX(G, l, y));
     // back to front: the far ones first
     for (let i = list.length - 1; i >= 0; i--) {
       const n = list[i];
@@ -405,22 +540,23 @@
       const pH = (n.ts - now) / T, l = n.lane, playable = n.play || n.auto;
       if (!playable) {   // Easy: the in-between notes play by themselves; a small dot shows them go by
         const y = yAt(G, pH); if (y > G.pluckY + 6 || y < G.top) continue;
-        g.beginPath(); g.arc(laneX(G, l, y), y, noteR(G, y) * 0.28, 0, Math.PI * 2); g.fillStyle = "#6a5048"; g.fill();
+        g.beginPath(); g.arc(X(l, y), y, noteR(G, y) * 0.28, 0, Math.PI * 2); g.fillStyle = "#6a5048"; g.fill();
         continue;
       }
       if (n.judged === "miss" && n.missAt) {   // greyed, tipping off the string and fading
         const k = Math.min(1, (performance.now() - n.missAt) / 520); if (k >= 1) continue;
-        const y0 = G.pluckY + 4, drop = reduced() ? 0 : k * k * 70, side = reduced() ? 0 : (n.lane < 2 ? -1 : 1) * k * 26;
-        const x = laneX(G, l, y0) + side, y = y0 + drop, r = noteR(G, y0) * (1 - k * 0.25);
+        const y0 = G.pluckY + 4, drop = reduced() ? 0 : k * k * 70, side = reduced() || ez ? 0 : (n.lane < 2 ? -1 : 1) * k * 26;
+        const x = X(l, y0) + side, y = y0 + drop, r = noteR(G, y0) * (1 - k * 0.25);
         g.globalAlpha = 1 - k;
-        if (n.hold) { const w = r * 0.92, h = r * 1.5; rr(x - w, y - h, w * 2, h * 2, w); } else { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); }
+        if (ez) { const [hw, hh] = ezHalf(G, y0); rr(x - hw * (1 - k * 0.25), y - hh * (1 - k * 0.25), hw * 2 * (1 - k * 0.25), hh * 2 * (1 - k * 0.25), hh * (1 - k * 0.25)); }
+        else if (n.hold) { const w = r * 0.92, h = r * 1.5; rr(x - w, y - h, w * 2, h * 2, w); } else { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); }
         g.fillStyle = "#9a8a84"; g.fill(); g.lineWidth = 2.4; g.strokeStyle = INK; g.stroke();
         g.globalAlpha = 1; continue;
       }
       const alpha = n.judged === "miss" ? 0.4 : 1;
       g.globalAlpha = alpha;
       if (n.hold) {
-        const holding = n.holding && !n.broke, headP = holding || (n.judged && n.judged !== "miss" && !n.broke) ? Math.max(0, pH) : pH;
+        const holding = held(n), headP = holding || (n.judged && n.judged !== "miss" && !n.broke) ? Math.max(0, pH) : pH;
         const pT = Math.min(1.02, (n.te - now) / T), tNow = performance.now();
         // the ribbon: thick and bold up the string, the string's deep colour round its bright middle; while held the
         // middle fills cream and the edges ring like a plucked string
@@ -428,8 +564,8 @@
           const y0 = Math.min(G.pluckY + 30, yAt(G, holding ? 0 : headP)), y1 = Math.max(G.top, yAt(G, pT));
           if (y0 > y1) {
             const N = 14, ring = holding && !reduced(), side = (k, sc) => {
-              const y = y0 + (y1 - y0) * k, w = noteR(G, y) * sc, wob = ring ? Math.sin(tNow / 30 + k * 14) * 1.6 * (1 - k * 0.6) : 0;
-              return [laneX(G, l, y), y, w + wob];
+              const y = y0 + (y1 - y0) * k, w = (ez ? ezRib(G, y) : noteR(G, y)) * sc, wob = ring ? Math.sin(tNow / 30 + k * 14) * 1.6 * (1 - k * 0.6) : 0;
+              return [X(l, y), y, w + wob];
             };
             const ribbon = (sc) => {
               g.beginPath();
@@ -438,21 +574,24 @@
               for (let q = N; q >= 0; q--) { const [x, y, w] = side(q / N, sc); g.lineTo(x + w, y); }
               g.closePath();
             };
-            ribbon(0.86); g.fillStyle = n.broke ? "#8a6c62" : LANE_DEEP[l]; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
-            ribbon(0.44); g.fillStyle = n.broke ? "#a8948a" : holding ? "#fff4c8" : LANE_COL[l]; g.fill();
+            ribbon(0.86); g.fillStyle = n.broke ? "#8a6c62" : ez ? EZ_DEEP : LANE_DEEP[l]; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
+            ribbon(0.44); g.fillStyle = n.broke ? "#a8948a" : holding ? "#fff4c8" : ez ? EZ_COL : LANE_COL[l]; g.fill();
           }
         }
         if (holding) {   // the head sits in its ring while held, a ring of light breathing round it
-          const x = laneX(G, l, G.pluckY), r = noteR(G, G.pluckY), pulse = reduced() ? 0 : Math.sin(tNow / 90) * 1.6;
-          g.beginPath(); g.arc(x, G.pluckY, ringR(G) + 5 + pulse, 0, Math.PI * 2); g.lineWidth = 3.4; g.strokeStyle = "#fff4c8"; g.stroke();
-          holdHead(x, G.pluckY, r, l);
+          const x = X(l, G.pluckY), r = noteR(G, G.pluckY), pulse = reduced() ? 0 : Math.sin(tNow / 90) * 1.6;
+          if (ez) { const [bw, bh] = barHalf(G), e = 5 + pulse; rr(G.cx - bw - e, G.pluckY - bh - e, 2 * (bw + e), 2 * (bh + e), bh + e); }
+          else { g.beginPath(); g.arc(x, G.pluckY, ringR(G) + 5 + pulse, 0, Math.PI * 2); }
+          g.lineWidth = 3.4; g.strokeStyle = "#fff4c8"; g.stroke();
+          if (ez) { const [hw, hh] = ezHalf(G, G.pluckY); ezNote(x, G.pluckY, hw, hh, EZ_COL, CREAM); } else holdHead(x, G.pluckY, r, l);
         }
         if (holding || (n.judged && n.judged !== "miss")) { g.globalAlpha = 1; continue; }
         const y = yAt(G, pH); if (y < G.top - 10 || y > G.pluckY + 24) { g.globalAlpha = 1; continue; }
-        holdHead(laneX(G, l, y), y, noteR(G, y), l);
+        if (ez) { const [hw, hh] = ezHalf(G, y); ezNote(G.cx, y, hw, hh, EZ_COL, CREAM); } else holdHead(laneX(G, l, y), y, noteR(G, y), l);
         g.globalAlpha = 1; continue;
       }
       const y = yAt(G, pH); if (y < G.top - 10 || y > G.pluckY + 24) { g.globalAlpha = 1; continue; }
+      if (ez) { const [hw, hh] = ezHalf(G, y), k = n.light ? 0.86 : 1; ezNote(G.cx, y, hw, hh * k, CREAM, EZ_COL); g.globalAlpha = 1; continue; }
       const x = laneX(G, l, y), r = noteR(G, y) * (n.light ? 0.86 : 1);
       g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = CREAM; g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke();
       g.beginPath(); g.arc(x, y, r * 0.52, 0, Math.PI * 2); g.fillStyle = LANE_COL[l]; g.fill(); g.lineWidth = 1.8; g.stroke();
@@ -487,30 +626,26 @@
     });
     g.lineCap = "butt"; g.lineJoin = "miter";
   }
-  const WORD = { perfect: "perfect", nice: "nice", good: "good", held: "held" };
   function drawFx(G) {
     const t = performance.now();
     play && (play.fx = play.fx.filter((f) => t - f.at < f.life));
     if (!play) return;
     play.fx.forEach((f) => {
       const k = (t - f.at) / f.life, x = laneX(G, f.lane, G.pluckY), r0 = ringR(G);
-      if (f.kind === "burst" && !reduced()) {
+      if (f.kind === "burst" && f.wide && !reduced()) {   // Easy: little rays all round the bar
+        const [hw, hh] = barHalf(G), d0 = 6 + k * 8, d1 = d0 + 7 - k * 4, y = G.pluckY, rays = [];
+        for (let i = 0; i < 4; i++) { const xi = G.cx + (i - 1.5) * hw * 0.5; rays.push([xi, y - hh - d0, xi, y - hh - d1], [xi, y + hh + d0, xi, y + hh + d1]); }
+        rays.push([G.cx - hw - d0, y, G.cx - hw - d1, y], [G.cx + hw + d0, y, G.cx + hw + d1, y]);
+        g.lineCap = "round"; g.globalAlpha = 1 - k;
+        rays.forEach(([a, b, c, d]) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.strokeStyle = INK; g.lineWidth = 6; g.stroke(); g.strokeStyle = f.col; g.lineWidth = 2.8; g.stroke(); });
+        g.lineCap = "butt"; g.globalAlpha = 1;
+      } else if (f.kind === "burst" && !reduced()) {
         for (let i = 0; i < 8; i++) {
           const a = i * Math.PI / 4 + 0.39, d0 = r0 + 6 + k * 8, d1 = d0 + 7 - k * 4;
           g.strokeStyle = INK; g.lineWidth = 6; g.lineCap = "round"; g.globalAlpha = 1 - k;
           g.beginPath(); g.moveTo(x + Math.cos(a) * d0, G.pluckY + Math.sin(a) * d0); g.lineTo(x + Math.cos(a) * d1, G.pluckY + Math.sin(a) * d1); g.stroke();
           g.strokeStyle = f.col; g.lineWidth = 2.8; g.stroke(); g.lineCap = "butt";
         }
-        g.globalAlpha = 1;
-      }
-      if (f.kind === "word") {
-        // below the rings, to the paw's inner side, so it never sits on the strings where the notes come
-        const w = f.text.length * 8.4 + 22, yy = Math.min(H - 15, G.pluckY + r0 + 26) - (reduced() ? 0 : k * 4);
-        const cx = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, x + (f.lane < 2 ? 1 : -1) * (w / 2 + 28)));
-        g.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1;
-        rr(cx - w / 2, yy - 12, w, 24, 12); g.fillStyle = INK; g.fill();
-        rr(cx - w / 2, yy - 14, w, 24, 12); g.fillStyle = f.text === "perfect" ? "#ffe08a" : CREAM; g.fill(); g.lineWidth = 2.2; g.strokeStyle = INK; g.stroke();
-        g.fillStyle = INK; g.font = "600 14.5px Fredoka, system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(f.text, cx, yy - 1.5);
         g.globalAlpha = 1;
       }
     });
@@ -521,7 +656,7 @@
   const pointers = new Map();   // pointerId -> lane
   const offset = () => save.offset / 1000;
   function laneFromX(x) { const G = geo(); let best = 0, d = 1e9; for (let l = 0; l < 4; l++) { const dd = Math.abs(laneX(G, l, G.pluckY) - x); if (dd < d) { d = dd; best = l; } } return best; }
-  // ---------- the groove: good timing fills the next lamp; a full lamp is a new level ----------
+  // ---------- the groove: every hit fills the next lamp (all hits equal); a full lamp is a new level ----------
   function grooveAdd(w) {
     if (!play || play.state !== "song" || play.pin != null) return;
     play.gf += w / (play.per * (play.gl === 0 ? 0.5 : 1));
@@ -529,7 +664,6 @@
       play.gl++; play.gf = play.gl >= 4 ? 1 : 0.15;
       const d = M.groove(play.gl, true);
       M.buzz(play.gl >= 4 ? "heavy" : "medium", d);
-      grooveUp(play.gl, d);
     }
     play.gf = Math.min(1, play.gf);
     drawLamps();
@@ -570,17 +704,17 @@
       if (d <= win[2] && (easy || n.lane === lane) && d < bd) { best = n; bd = d; }
     }
     if (!best) return;
-    const grade = bd <= win[0] ? "perfect" : bd <= win[1] ? "nice" : "good";
-    best.judged = grade; best.lag = t - best.ts;
+    // any tap inside the window is a hit: no timing grade, no word (the lag still feeds the card's early/late hint)
+    best.judged = "hit"; best.lag = t - best.ts;
     M.hit(best);
     M.buzz("light");
     if (best.hold) { best.holding = lane; }
-    grooveAdd(grade === "perfect" ? 1 : grade === "nice" ? 0.8 : 0.5);
-    play.lastLane = best.lane; play.pawHit = performance.now();
-    play.ringOn = play.ringOn || [0, 0, 0, 0]; play.ringOn[best.lane] = performance.now() + 260;
-    play.fx.push({ kind: "burst", lane: best.lane, at: performance.now(), life: 320, col: grade === "perfect" ? "#ffe08a" : LANE_COL[best.lane] });
-    play.fx = play.fx.filter((f) => f.kind !== "word");
-    play.fx.push({ kind: "word", lane: best.lane, text: WORD[grade], at: performance.now(), life: 620 });
+    grooveAdd(0.9);
+    // (Easy: the paw and the string that rings are the ones tapped, wherever that was)
+    const pl = easy ? lane : best.lane;
+    play.lastLane = pl; play.pawHit = performance.now();
+    play.ringOn = play.ringOn || [0, 0, 0, 0]; play.ringOn[pl] = performance.now() + 260;
+    play.fx.push({ kind: "burst", lane: pl, at: performance.now(), life: 320, col: "#ffe08a", wide: easy });
     pluckStage();
   }
   function release(lane, perf) {
@@ -592,20 +726,22 @@
       if (n.hold && n.holding === lane && !n.done) {
         n.holding = false;
         if (t < n.te - liftEarly(n)) { n.broke = true; M.fade(n); }
-        else holdDone(n);
+        else n.coast = true;   // near enough the end: it rings out and its tail runs on into the ring
       }
     });
   }
   // lifting off a little before a hold's end counts as held all the way (sound and picture), so a finger can leave
   // early and be ready for the next note
   const liftEarly = (n) => Math.max(0.2, Math.min(0.45, (n.te - n.ts) * 0.3));
-  function holdDone(n) { n.done = true; n.holding = false; grooveAdd(0.5); play.fx.push({ kind: "burst", lane: n.lane, at: performance.now(), life: 300, col: "#ffe08a" }); }
+  // a hold still going: a finger on it (its lane, 0 counts), or let go near the end and ringing out
+  const held = (n) => n.hold && !n.done && !n.broke && ((n.holding != null && n.holding !== false) || !!n.coast);
+  function holdDone(n) { n.done = true; n.holding = false; grooveAdd(0.5); play.fx.push({ kind: "burst", lane: n.lane, at: performance.now(), life: 300, col: "#ffe08a", wide: easyOn() }); }
   function releaseAll(kind) {
     pointers.clear(); keysDown.clear();
     for (let l = 0; l < 4; l++) lanesDown[l] = false;
     if (!play) return;
     // leaving the page (or a lost finger) never spoils a hold: it counts as held
-    play.notes.forEach((n) => { if (n.hold && n.holding !== false && n.holding != null && !n.done) holdDone(n); });
+    play.notes.forEach((n) => { if (held(n)) holdDone(n); });
   }
   cv.addEventListener("pointerdown", (e) => {
     e.preventDefault();
@@ -645,14 +781,16 @@
       for (const n of play.notes) {
         if (n.ts - t > 0.5) break;
         if (n.play && !n.judged && t > n.ts + win[2] + MISS_GRACE) missNote(n);
-        if (n.hold && n.holding !== false && n.holding != null && !n.done && !n.broke && t >= n.te - liftEarly(n)) holdDone(n);
+        // a hold completes the moment its tail's end reaches the ring, just as its sound ends
+        if (held(n) && t >= n.te) holdDone(n);
       }
       // the lead's spotlight, the groove's warm lights, the progress
       let sec = null; for (const s of play.sections) { if (s.t * play.plan.beat <= now) sec = s; else break; }
       soloLight(sec && sec.lead ? (sec.lead === "sax" ? "luigi" : "snowpig") : null);
       grooveLevel(play.gl); stageFrame(now, play.plan.beat, play.gl, true);
       $("progFill").style.width = Math.max(0, Math.min(100, (now / play.plan.total) * 100)).toFixed(1) + "%";
-      if (now > Math.max(play.plan.total - 0.1, play.lastTs + win[2] + MISS_GRACE + 0.05) + Math.max(0, offset())) finish();   // (the loop runs on: it drives the curtain call)
+      // (and never before the last hold has played out)
+      if (now > Math.max(play.plan.total - 0.1, play.lastTs + win[2] + MISS_GRACE + 0.05, play.lastTe + 0.15) + Math.max(0, offset())) finish();   // (the loop runs on: it drives the curtain call)
     }
     if (play.state === "curtain") { showFrame(); if (play && play.state === "curtain" && show_ && !show_.done && performance.now() > show_.endBy) endShow(); }
     draw();
@@ -662,17 +800,18 @@
   // ---------- the end of a song: the result, then the curtain call ----------
   function result() {
     const ns = play.notes.filter((n) => n.play);
-    let got = 0, max = 0, missed = 0, broke = 0;
+    // stars are for notes hit (a hold whose head was hit is a hit): 97% for three, 85% for two
+    let hits = 0, max = 0, missed = 0, broke = 0;
     ns.forEach((n) => {
-      max += 1; got += n.judged === "perfect" ? 1 : n.judged === "nice" ? 0.8 : n.judged === "good" ? 0.55 : 0;
-      if (n.judged === "miss" || !n.judged) missed++;
+      max += 1;
+      if (n.judged === "miss" || !n.judged) missed++; else hits++;
     });
-    const pct = max ? got / max : 1;
+    const pct = max ? hits / max : 1;
     const lags = ns.filter((n) => typeof n.lag === "number").map((n) => n.lag), lag = lags.length ? lags.reduce((a, b) => a + b, 0) / lags.length : 0;
-    return { pct, stars: pct >= 0.92 ? 3 : pct >= 0.72 ? 2 : 1, perfect: missed === 0 && ns.length > 0, missed, broke, lag };
+    return { pct, hits, notes: max, stars: missed === 0 || pct >= 0.97 ? 3 : pct >= 0.85 ? 2 : 1, perfect: missed === 0 && ns.length > 0, missed, broke, lag };
   }
   function finish(forced) {
-    play.notes.forEach((n) => { if (n.hold && n.holding !== false && n.holding != null && !n.done && !n.broke) holdDone(n); });
+    play.notes.forEach((n) => { if (held(n)) holdDone(n); });
     const res = forced || result(), s = play.song, d = play.diff;
     play.res = res;
     const b = save.best[s.id] && typeof save.best[s.id] === "object" ? save.best[s.id] : {};
@@ -680,7 +819,8 @@
     const p = save.perfect[s.id] && typeof save.perfect[s.id] === "object" ? save.perfect[s.id] : {};
     res.newPerfect = res.perfect && !p[d]; if (res.perfect) p[d] = true; save.perfect[s.id] = p;
     const firstTime = !save.played[s.id]; save.played[s.id] = true; store();
-    res.opened = firstTime && play.i + 1 < S.SONGS.length && play.i + 1 >= 3 ? S.SONGS[play.i + 1].name : null;
+    // the next song in this crate opens the first time this one is played (if it wasn't open already)
+    const nx = nextIn(s); res.opened = firstTime && nx && !save.open[nx.id] && !save.played[nx.id] ? nx.name : null;
     res.newBest = newBest;
     releaseAll(false);
     startShow();
@@ -695,12 +835,12 @@
     cur.events.filter((e) => e.k === "bass").forEach((e) => notes.push(Object.assign({ t: e.t, d: e.d, m: e.m, lane: S.laneOf(Math.min(55, e.m)), ts: e.t * cur.beat, te: (e.t + e.d) * cur.beat, play: false, auto: true, judged: null, hold: false })));
     play.showNotes = notes;
     // (endBy: the page clock's safety net, should the sound never start or stall: the card always comes)
-    show_ = { at: performance.now(), skipOk: performance.now() + 1200, spot: -1, done: false, buzzed: {}, endBy: performance.now() + (cur.end * cur.beat + 0.8 + 3) * 1000 };
+    show_ = { at: performance.now(), skipOk: performance.now() + GRACE, spot: -1, done: false, buzzed: {}, endBy: performance.now() + (cur.end * cur.beat + 0.8 + 3) * 1000 };
     M.prepare(function go() { if (play && play.state === "curtain" && show_ && !show_.done && !M.curtain(cur, 0.35)) M.prepare(go); });
     stageBox.classList.add("show"); cv.classList.add("rest");
     curtainPlate();
     $("hintLine").textContent = "";
-    setTimeout(() => { if (show_ && !show_.done) showSkip(); }, 1200);
+    setTimeout(() => { if (show_ && !show_.done) showSkip(); }, GRACE);
   }
   function showFrame() {
     const cur = play.cur, now = M.heard();
@@ -714,7 +854,7 @@
       else if (k % 2 === 0) M.buzz("light");
     }
     // Lion's notes pluck themselves as they reach the rings
-    play.showNotes.forEach((n) => { if (!n.judged && now >= n.ts) { n.judged = "auto"; play.lastLane = n.lane; play.pawHit = performance.now(); play.ringOn = play.ringOn || [0, 0, 0, 0]; play.ringOn[n.lane] = performance.now() + 200; play.fx.push({ kind: "burst", lane: n.lane, at: performance.now(), life: 300, col: LANE_COL[n.lane] }); if (cur.spots[show_.spot] && cur.spots[show_.spot].who === "lion") pluckStage(); } });
+    play.showNotes.forEach((n) => { if (!n.judged && now >= n.ts) { n.judged = "auto"; play.lastLane = n.lane; play.pawHit = performance.now(); play.ringOn = play.ringOn || [0, 0, 0, 0]; play.ringOn[n.lane] = performance.now() + 200; play.fx.push({ kind: "burst", lane: n.lane, at: performance.now(), life: 300, col: LANE_COL[n.lane], wide: easyOn() }); if (cur.spots[show_.spot] && cur.spots[show_.spot].who === "lion") pluckStage(); } });
     $("progFill").style.width = "100%";
     grooveLevel(4); stageFrame(now, cur.beat, 4, true);
     if (b >= cur.end + 0.8 / cur.beat) endShow();
@@ -747,14 +887,15 @@
     $("cardStars").innerHTML = [0, 1, 2].map((k) => star(k < r.stars, "land")).join("");
     [...$("cardStars").children].forEach((el, k) => { el.style.animationDelay = (0.15 + k * 0.32) + "s"; el.classList.toggle("off", k >= r.stars); });
     const bits = [];
-    $("cardLine").textContent = `Timing ${Math.round(r.pct * 100)}%. ` + (r.missed ? `Missed ${r.missed} note${r.missed === 1 ? "" : "s"}.` : "No notes missed.");
+    const all = r.notes != null ? r.notes : 0, hit = r.hits != null ? r.hits : all - (r.missed || 0);
+    $("cardLine").textContent = r.missed ? `${hit} of ${all} notes hit.` : `All ${all} notes hit.`;
     cardAt = performance.now();
     $("cardGold").hidden = !r.perfect;
     $("cardGoldArt").innerHTML = record("#ffd45e", true, 56);
     $("cardGoldText").textContent = r.newPerfect ? "A Perfect take! A gold record for this song." : "A Perfect take.";
     $("cardNew").hidden = !r.opened; $("cardNew").textContent = r.opened ? `${r.opened} is open now.` : "";
-    const nextI = play.i + 1;
-    $("nextBtn").hidden = !(nextI < S.SONGS.length && unlocked(nextI));
+    const nx = nextIn(s);   // (Next song stays in the same crate)
+    $("nextBtn").hidden = !(nx && unlocked(nx));
     $("card").hidden = false; $("admireBack").hidden = true;
     for (let k = 0; k < r.stars; k++) M.sfx.star(k, 0.15 + k * 0.32);
     if (r.perfect) M.sfx.perfect(0.15 + r.stars * 0.32 + 0.2); else M.sfx.done(0.15 + r.stars * 0.32 + 0.3);
@@ -763,8 +904,8 @@
   function hideCard() { $("card").hidden = true; $("admireBack").hidden = true; $("hintLine").style.visibility = ""; }
   $("cardX").addEventListener("click", () => { M.sfx.tap(); $("card").hidden = true; $("admireBack").hidden = false; $("hintLine").style.visibility = "hidden"; });
   $("admireBack").addEventListener("click", () => { M.sfx.tap(); $("card").hidden = false; $("admireBack").hidden = true; $("hintLine").style.visibility = ""; });
-  $("nextBtn").addEventListener("click", () => { M.sfx.tap(); begin(play.i + 1); });
-  $("againBtn").addEventListener("click", () => { M.sfx.tap(); begin(play.i, true); });
+  $("nextBtn").addEventListener("click", () => { M.sfx.tap(); const nx = nextIn(play.song); if (nx) begin(nx); });
+  $("againBtn").addEventListener("click", () => { M.sfx.tap(); begin(play.song, true); });
   $("listBtn").addEventListener("click", () => { M.sfx.tap(); leave(); });
 
   // ---------- sheets: how to play, settings, timing ----------
@@ -868,18 +1009,16 @@
   window.JAZZ = {
     // jump straight to a song's curtain call with a result: JAZZ.demoWin("walking-home", 3, true)
     demoWin(id = "walking-home", stars = 3, perfect = true) {
-      const i = Math.max(0, S.SONGS.findIndex((s) => s.id === id));
       closeSheet("helpBack");
-      begin(i, true);
-      const go = () => { if (!play || play.state !== "song") return setTimeout(go, 50); M.stop(); finish({ pct: stars === 3 ? 0.96 : stars === 2 ? 0.8 : 0.6, stars, perfect, missed: perfect ? 0 : 2, broke: 0 }); loop(); };
+      begin(songById(id) || S.SONGS[0], true);
+      const go = () => { if (!play || play.state !== "song") return setTimeout(go, 50); M.stop(); finish({ pct: stars === 3 ? (perfect ? 1 : 0.98) : stars === 2 ? 0.9 : 0.7, hits: stars === 3 ? (perfect ? 60 : 59) : stars === 2 ? 54 : 42, notes: 60, stars, perfect, missed: stars === 3 ? (perfect ? 0 : 1) : stars === 2 ? 6 : 18, broke: 0 }); loop(); };
       go(); return 1;
     },
     // play a song with a robot finger (for pictures and the timing test): JAZZ.autoplay("walking-home", 0.9)
     // (jitter: each tap lands up to that many seconds early or late; diff: "easy" or "hard")
     autoplay(id = "walking-home", skill = 1, jitter = 0, diff) {
-      const i = Math.max(0, S.SONGS.findIndex((s) => s.id === id));
       if (diff) save.diff = diff;
-      closeSheet("helpBack"); begin(i, true);
+      closeSheet("helpBack"); begin(songById(id) || S.SONGS[0], true);
       play.notes.forEach((n) => { n.jit = (Math.random() * 2 - 1) * jitter; });
       const bot = setInterval(() => {
         if (!play || play.state !== "song") return play && play.state === "curtain" ? clearInterval(bot) : 0;
@@ -893,13 +1032,17 @@
     seek(sec) { if (!play) return; M.start(play.plan, { chart: play.notes, from: sec, lead: 0.1 }); },
     // set the groove level by hand (for pictures): JAZZ.groove(4)
     // (pin: true holds it there, whatever the timing)
-    groove(n, pin) { if (!play) return; const up = n > play.gl; play.gl = Math.max(0, Math.min(4, n)); play.gf = 0.5; play.pin = pin ? play.gl : null; const d = M.groove(play.gl, up); if (up) grooveUp(play.gl, d); drawLamps(); return play.gl; },
+    groove(n, pin) { if (!play) return; const up = n > play.gl; play.gl = Math.max(0, Math.min(4, n)); play.gf = 0.5; play.pin = pin ? play.gl : null; M.groove(play.gl, up); drawLamps(); return play.gl; },
     // (falling: beads on the strings now; total: the song's length; for the end-of-song timeline test)
-    state: () => play && { state: play.state, now: M.heard(), total: play.plan.total, falling: (() => { const now = M.heard(); if (now == null) return 0; const list = play.state === "song" ? play.notes : []; return list.filter((n) => (n.play || n.auto) && !n.judged && n.ts - now < play.travel && n.ts - now > -0.3).length; })(), groove: play.gl, fill: play.gf, word: play.fx.some((f) => f.kind === "word" && performance.now() - f.at < 250), solo: stageBox.dataset.solo || null },
+    state: () => play && { state: play.state, now: M.heard(), total: play.plan.total, falling: (() => { const now = M.heard(); if (now == null) return 0; const list = play.state === "song" ? play.notes : []; return list.filter((n) => (n.play || n.auto) && !n.judged && n.ts - now < play.travel && n.ts - now > -0.3).length; })(), groove: play.gl, fill: play.gf, solo: stageBox.dataset.solo || null },
   };
 
   // ---------- start ----------
-  drawMenu(); show("menu");
+  // (test hooks for the menu: open a crate, or go back to all of them)
+  window.JAZZ.crate = (gid) => { if (gid) openCrate(gid); else { crate = null; drawMenu(); } return crate; };
+  window.JAZZ.unlocked = (id) => unlocked(songById(id));
+
+  drawBand(save.genre); drawMenu(); show("menu");
   if (!save.help && !/[?&]nohelp/.test(location.search)) openSheet("helpBack");
   requestAnimationFrame(fit);
 })();

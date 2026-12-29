@@ -563,11 +563,13 @@
   // ---------------- sheets ----------------
   // a tap on the dim area around a sheet closes it, like the other games
   for (const d of document.querySelectorAll('dialog.sheet')) d.addEventListener('click', (e) => {
+    if (d.id === 'help') { d.close(); return; }   // How to play closes on a tap anywhere, the card too
     if (e.target !== d) return;
     const r = d.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
   });
-  $('helpBtn').addEventListener('click', () => $('help').showModal());
+  const openHelp = () => { $('help').showModal(); $('help').scrollTop = 0; };
+  $('helpBtn').addEventListener('click', openHelp);
   $('setBtn').addEventListener('click', () => {
     $('optSound').checked = SND.on;
     $('newBtn').hidden = !G;
@@ -582,10 +584,10 @@
     roll(shot) { if (phase === 'aim') { aim.x = shot.x; roll(shot); } },
     manual(on) { manual = on; }, tick(dt) { update(dt); render(); },
   };
-  // for the test robot, on this computer only: play one of the shows ('strike', 'spare' or 'end')
-  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__bowl.showNow = (kind = 'strike') => { if (!G || show || !SHOWS[kind]) return false; startShow(kind); return true; };
+  // for the test robot (tools/smoke/hooks.json): play one of the shows ('strike', 'spare' or 'end'), in a fresh solo game if none is on
+  window.__bowl.showNow = (kind = 'strike') => { if (show || !SHOWS[kind]) return false; if (!G) newGame(false); startShow(kind); return true; };
 
   menu();
-  if (!SAVE.seenHelp) { SAVE.seenHelp = true; persist(); $('help').showModal(); }
+  if (!SAVE.seenHelp) { SAVE.seenHelp = true; persist(); openHelp(); }
   requestAnimationFrame(loop);
 })();

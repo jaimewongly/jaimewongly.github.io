@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><title>golf runner</title><body><pre id="log"></pre>
+<script src="../../js/physics.js"></script><script src="../../js/worlds/shapes.js"></script>
+<script src="../../js/worlds/bakery.js"></script><script src="../../js/worlds/castle.js"></script><script src="../../js/worlds/choc.js"></script><script src="../../js/worlds/clock.js"></script><script src="../../js/worlds/dimsum.js"></script><script src="../../js/worlds/fair.js"></script><script src="../../js/worlds/garden.js"></script><script src="../../js/worlds/harbour.js"></script><script src="../../js/worlds/market.js"></script><script src="../../js/worlds/music.js"></script><script src="../../js/worlds/sea.js"></script><script src="../../js/worlds/ski.js"></script><script src="../../js/worlds/sky.js"></script><script src="../../js/worlds/space.js"></script><script src="../../js/worlds/tea.js"></script><script src="../../js/worlds/toys.js"></script><script src="../../js/worlds/train.js"></script><script src="../../js/worlds/tree.js"></script>
+<script src="core.js"></script><script src="fixgen.js"></script>
+<script>
+(async () => {
+  const name = new URLSearchParams(location.search).get('spec');
+  const spec = await (await fetch('out/spec_' + name + '.json?' + Date.now())).json();
+  const jobs = [];
+  for (const [w, i, extra] of spec.holes) {
+    const T = BENCH.timing(BENCH.getHole(w, i)), o = Object.assign({}, spec.opts, extra || {});
+    if (spec.base !== false) jobs.push({ wid: w, hi: i, opts: o, T, label: 'BASE' });
+    if (spec.fixes) for (const f of FIXGEN(w, i)) jobs.push({ wid: w, hi: i, opts: o, T, patch: f.code, label: f.label });
+  }
+  for (const j of spec.jobs || []) jobs.push(Object.assign({ T: BENCH.timing(BENCH.getHole(j.wid, j.hi, j.patch)) }, j));
+  let have = new Set();
+  try { const t = await (await fetch('out/' + name + '.jsonl?' + Date.now())).text(); for (const l of t.split('\n')) if (l.trim()) { const r = JSON.parse(l); have.add(r.wid + r.hi + '|' + r.label + '|' + (r.patch || '')); } } catch (e) {}
+  const todo = jobs.filter((j) => !have.has(j.wid + j.hi + '|' + j.label + '|' + (j.patch || ''))).sort((a, b) => b.T - a.T);
+  let next = 0, done = 0;
+  const log = (s) => (document.getElementById('log').textContent = s);
+  log(`${todo.length} to do of ${jobs.length}`);
+  if (!todo.length) { fetch('/save?name=' + name + '.done', { method: 'POST', body: 'done' }); return; }
+  for (let w = 0; w < Math.min(spec.workers || 6, todo.length); w++) {
+    const wk = new Worker('worker.js?' + Date.now());
+    const feed = () => { if (next < todo.length) wk.postMessage(todo[next++]); else wk.terminate(); };
+    wk.onmessage = async (e) => {
+      await fetch('/save?append=1&name=' + name + '.jsonl', { method: 'POST', body: JSON.stringify(e.data) });
+      done++; log(done + '/' + todo.length);
+      if (done === todo.length) fetch('/save?name=' + name + '.done', { method: 'POST', body: 'done' });
+      feed();
+    };
+    feed();
+  }
+})();
+</script>

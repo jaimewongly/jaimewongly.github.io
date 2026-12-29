@@ -16,6 +16,7 @@ same common item (a strawberry, a teacup) must look the same everywhere too.
 - **Never draw a cast friend from scratch** in a game. Load `../dress-up/js/visit.js`, or for a few fixed friends,
   bake their usual look with a small bake tool in the game's `tools/` (Bath Time's `bake-friends.html`).
 - Names are fixed; take them from `closet.js`. Check `tools/smoke/friends.py` after any change.
+- **Retired friends: never use them in new work.** **Mochi**, the orange cat, retired 2026-12-24 (Jaime prefers Luigi): use Luigi or Lenteja instead. Old files and tools may still mention Mochi for old saves; that's not a sign she's in the cast. (A new golf world nearly shipped with her as caddie on 2026-12-29.)
 
 ## Size and shape (the house body)
 
@@ -71,6 +72,9 @@ closet, visits, the four Polaroid strips, Stuffy Sort, arcade roster, notice pap
 - Shapes props.js doesn't have yet: star, sparkle, heart and flower come from `house/js/house-icons.js`; clouds are
   Wobble Rock's (one bumpy shape, flat bottom); sun and moon are Noon & Moon's; the mole is Carrot Patch's;
   cookies are Cookie Box's; fruit is Tile Garden's.
+- **Snug Lunch foods are always seen top-down** (Jaime, 2026-12-28): a cake slice shows its top as a wedge, a drink
+  the top of its cup, rolls, eclairs and cannoli lie flat. A side-view prop in props.js stays a prop; it is never
+  copied into the lunch box. Each Snug Lunch food wears one house face, the old foods' exact face.
 
 ## Every art report
 

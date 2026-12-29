@@ -611,8 +611,11 @@
   // its re-read page); a player who has already opened that game doesn't get it. small: a short paper with a smaller
   // picture. A link's third item is the game it opens (it then counts as opened). Test: ?board=demo&news=1.
   const NEW_NEWS = [
+    { id: "snug-lunch-foods", game: "snug-lunch", date: "2026-12-29", until: "2027-02-05", img: "img/snug-lunch.jpg",
+      head: "Three new lunches in Snug Lunch!", note: "Pack a Vietnamese lunch with pho, banh mi and salad rolls, an Italian one with spaghetti, ravioli and tiramisu, and a Dessert box full of cake slices. 49 new foods to fit in.",
+      links: [["Play Snug Lunch", "/snug-lunch/", "snug-lunch"]] },
     { id: "jazz-jam", game: "jazz-jam", date: "2026-12-29", until: "2027-02-05", img: "img/jazz-jam.jpg",
-      head: "Jazz Jam is here!", note: "Lion picks up his double bass at the Fairground. Tap the notes as they slide down the strings, keep the groove going and the whole band joins in. Twelve songs, from slow walks to swing, bossa and a waltz.",
+      head: "Jazz Jam is here!", note: "Lion picks up his double bass at the Fairground. Tap the notes as they slide down the strings, keep the groove going and the whole band joins in. 41 songs in 11 record crates, from jazz club and country to metal, idol pop and chiptune, and the band dresses up for every genre.",
       links: [["Play Jazz Jam", "/jazz-jam/", "jazz-jam"]] },
     { id: "stained-glass", game: "stained-glass", date: "2026-12-29", until: "2027-02-05", img: "img/stained-glass.jpg",
       head: "Stained Glass is here!", note: "Pudding found his glass-maker's spectacles. Turn the mirrors to bounce the sunbeam through jewel-coloured glass, mix the light, and light every lantern. Every window you finish is yours to keep in the gallery.",

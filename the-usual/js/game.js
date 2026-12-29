@@ -1,8 +1,9 @@
 /* The tea counter: screens, saving and the game loop. The rules and the shelf maker are in shop.js, the drawings in
    art.js, the sounds in sound.js, the friends (from the Dress-Up Closet) in friends.js, and the game's name in name.js.
-   One order is four choices, read off the friend's photo: TEA (the tin on the shelf) -> TEACUP (their cup on the
-   dresser) -> TOPPINGS (all extras for fun, never checked) -> TREAT (their chocolate on the spinning stand).
-   Between the teacup and the toppings Rosie scoops, pours and steeps by herself (a tap on the shop hurries it).
+   One order is three choices, read off the friend's photo: TEA (the tin on the shelf) -> TEACUP (their cup on the
+   dresser) -> TREAT (their chocolate on the spinning stand). Between the teacup and the treat Rosie scoops the leaves
+   in and the cup fills (a tap on the shop hurries the scoops). While the treat is being found, the little dishes on
+   the counter are extras for fun (never checked).
    Nothing is timed and nothing can be lost: a wrong pick just goes back. */
 (() => {
   "use strict";
@@ -62,7 +63,7 @@
   $("dishes").innerHTML = ART.TOPS.map((n) => `<button class="dish" data-top="${n}" aria-pressed="false" aria-label="${n === "sugar" ? "A sugar cube" : n === "milk" ? "Milk" : n === "honey" ? "Honey" : n === "mint" ? "A mint leaf" : "A slice of lemon"}">${ART.dish(n)}</button>`).join("") + `<i class="ledge"></i>`;
   $("bookIc").innerHTML = ART.book();
   $("dayIc").innerHTML = ART.kettle();
-  $("how").innerHTML = `<div class="h-step a1">${ART.tin(REG.lion.tin)}<span>tea</span></div><i class="h-arrow"></i><div class="h-step">${ART.chinaSvg(REG.lion.china, { ry: 6 })}<span>teacup</span></div><i class="h-arrow"></i><div class="h-step">${ART.dish("lemon")}<span>toppings</span></div><i class="h-arrow"></i><div class="h-step">${TRUF.svg(REG.lion.treat, { size: 54, face: true })}<span>treat</span></div>`;
+  $("how").innerHTML = `<div class="h-step a1">${ART.tin(REG.lion.tin)}<span>tea</span></div><i class="h-arrow"></i><div class="h-step">${ART.chinaSvg(REG.lion.china, { ry: 6 })}<span>teacup</span></div><i class="h-arrow"></i><div class="h-step">${TRUF.svg(REG.lion.treat, { size: 54, face: true })}<span>treat</span></div>`;
   function drawRosie() {
     const svg = PALS.rosie();
     $("rosie").innerHTML = svg; $("menuRosie").innerHTML = PALS.rosie();
@@ -246,10 +247,10 @@
   const again = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
 
   // ---------------- one order ----------------
-  // Four steps, each a choice the player makes: TEA (the tin on the shelf), TEACUP (the friend's cup on the dresser),
-  // TOPPINGS (the little dishes), TREAT (the chocolate on the spinning stand). Between the teacup and the toppings Rosie
-  // scoops, pours and steeps by herself (a short show; a tap on the shop hurries it). A wrong pick just goes back.
-  const slots = $("slots"), tray = $("tray"), kettle = $("kettle"), pal = $("pal"), ring = $("ring");
+  // Three steps, each a choice the player makes: TEA (the tin on the shelf), TEACUP (the friend's cup on the dresser),
+  // TREAT (the chocolate on the spinning stand). Between the teacup and the treat Rosie scoops the leaves in and the cup
+  // fills with a pour sound (Jaime, 2026-12-28: no pouring show, no steeping wait). A wrong pick just goes back.
+  const slots = $("slots"), tray = $("tray"), kettle = $("kettle"), pal = $("pal");
   const ASK = "The usual, please!";   // the game's name: every single order asks with it
   const BYE = ["Bye for now!", "See you tomorrow!", "Ta-ta, Rosie!", "Lovely. Bye!", "Back soon!"];
   const ASK2 = (n) => rnd([`My usual, blended with ${n}'s!`, `Half mine, half ${n}'s, please!`, `A blend: mine and ${n}'s!`]);
@@ -260,13 +261,13 @@
   const TREAT_NO = ["Not that one!", "Hmm, not that chocolate.", "Ooh, close! Not that one."];
   const TOP_NAME = { lemon: "lemon", honey: "honey", mint: "mint", milk: "milk", sugar: "sugar" };
   // Every topping is an extra, just for fun (Jaime, 2026-12-27: honey, mint and milk first, then lemon and sugar too).
-  // None is in the order photo and nothing checks them: once the tea has steeped, tap a dish to add it and tap again to
+  // None is in the order photo and nothing checks them: once the cup is filled, tap a dish to add it and tap again to
   // take it out (the sugar bowl adds a cube a tap, up to three, then a fourth tap takes them all back).
   const EXTRAS = ["lemon", "honey", "sugar", "milk", "mint"];
   const asked = (t) => Object.assign({}, t, { lemon: 0, honey: 0, mint: 0, milk: 0, sugar: 0 });
   const THANKS = ["Ahh, lovely!", "Just right. Thank you!", "Mmm, cozy!", "A perfect cup!", "Thank you, Rosie!", "That hits the spot!"];
-  const STEP_WORDS = ["tea", "teacup", "toppings", "treat"];
-  const STEP_OF = { pick: "tea", cup: "teacup", tops: "toppings", treat: "treat" };
+  const STEP_WORDS = ["tea", "teacup", "treat"];
+  const STEP_OF = { pick: "tea", cup: "teacup", treat: "treat" };
   let lineBase = "", lineN = 0;
   // the friend's line always fits inside the bubble: one line, a touch smaller if it is long; a very long one wraps to
   // two lines and the order photo gives up the room for it (the photo is never pushed out of the bubble, nor the text)
@@ -283,13 +284,13 @@
     const n = ++lineN; setLine(text);
     if (ms) setTimeout(() => { if (n === lineN) setLine(lineBase); }, ms); else lineBase = text;
   }
-  // the carved sign on the counter front: TEA . TEACUP . TOPPINGS . TREAT. The step to do now is gilt, the ones done
-  // stay carved. It is a sign, not a button. The area for the step to do now gets a dashed butter panel.
-  function setSteps(now) {   // now: "tea" | "teacup" | "toppings" | "treat" | "done"
-    const at = now === "done" ? 4 : STEP_WORDS.indexOf(now);
+  // the carved sign on the counter front: TEA . TEACUP . TREAT. The step to do now is gilt, the ones done stay carved.
+  // It is a sign, not a button. The area for the step to do now gets a dashed butter panel.
+  function setSteps(now) {   // now: "tea" | "teacup" | "treat" | "done"
+    const at = now === "done" ? STEP_WORDS.length : STEP_WORDS.indexOf(now);
     document.querySelectorAll("#steps .st").forEach((li, i) => { li.classList.toggle("done", at >= 0 && i < at); li.classList.toggle("now", i === at); });
     $("front").hidden = false; $("steps").style.visibility = S.opts.tins ? "hidden" : "";
-    stage.dataset.step = S.opts.tins || at < 0 || at > 3 ? "" : now;
+    stage.dataset.step = S.opts.tins || at < 0 || at >= STEP_WORDS.length ? "" : now;
   }
   function renderPips() {
     const p = $("pips");
@@ -318,7 +319,7 @@
     $("spot0").innerHTML = ""; $("spot1").innerHTML = ""; $("trayFx").innerHTML = ""; $("fly").innerHTML = "";
     $("cup0").innerHTML = ""; $("cup0").className = "cupslot c0"; sugarShown = 0;
     document.querySelectorAll(".dish[aria-pressed]").forEach((d) => d.setAttribute("aria-pressed", "false"));
-    ring.classList.remove("on", "done"); kettle.classList.remove("tip", "sing"); $("rosie").classList.remove("pour");
+    kettle.classList.remove("tip", "sing");
     document.querySelectorAll("#floor .served-cup, #floor .pop-ic").forEach((e) => e.remove());
     if (!ord) { renderRack(SHOP_CUPS, -1); st.items.forEach((it) => { it.gone = false; it.g.style.visibility = ""; }); }
   }
@@ -328,7 +329,7 @@
     const tok = ++token;
     const p = planAt(R, R.i), friend = friendAt(R, R.i);
     ord = SHOP.order({ friend, level: p.level, two: p.two && PALS.pool().length > 1, seed: R.seed + ":" + R.i });
-    ord.done = { tea: false, cup: false, tops: false, treat: false };
+    ord.done = { tea: false, cup: false, brewed: false, treat: false };
     const two = ord.targets.length === 2;
     found = ord.targets.map(() => false); landed = found.slice(); scooped = found.slice(); naps.forEach((n) => clearTimeout(n.t)); naps = []; hurried = false;
     made = { lemon: 0, honey: 0, mint: 0, milk: 0, sugar: 0 };
@@ -346,7 +347,7 @@
     return tok;
   }
   // a tap on a part of the counter that isn't this step's: a gentle nudge towards the right place
-  const NUDGE = { pick: "First, my tea tin!", cup: "Next, my cup!", tops: "Now my toppings!", treat: "And a chocolate, please!" };
+  const NUDGE = { pick: "First, my tea tin!", cup: "Next, my cup!", treat: "And a chocolate, please!" };
   function nudge() {
     if (!NUDGE[phase]) return;
     say(NUDGE[phase], 1400);
@@ -358,7 +359,7 @@
   slots.addEventListener("click", (e) => { const b = e.target.closest(".slot"); if (b) onSlot(+b.dataset.i); });
   function onSlot(i) {
     if (!ord) return;
-    if (phase !== "pick") { if (phase === "cup" || phase === "tops" || phase === "treat") nudge(); return; }
+    if (phase !== "pick") { if (phase === "cup" || phase === "treat") nudge(); return; }
     const el = slotEl(i); if (!el || el.classList.contains("gone") || el.classList.contains("away") || el.classList.contains("deco-slot")) return;
     const j = ord.shelf.want.indexOf(i);
     SND.tin();
@@ -407,7 +408,7 @@
   });
   function onCup(i) {
     if (!ord) return;
-    if (phase !== "cup") { if (phase === "pick" || phase === "tops" || phase === "treat") nudge(); return; }
+    if (phase !== "cup") { if (phase === "pick" || phase === "treat") nudge(); return; }
     const b = $("cups").children[i]; if (!b || b.classList.contains("gone") || b.classList.contains("hop")) return;
     SND.tin();
     if (i === ord.rack.want) rightCup(i); else { again(b, "hop"); again(pal, "tilt"); SND.hmm(); say(rnd(CUP_NO), 1500); }
@@ -422,8 +423,9 @@
     slot.innerHTML = ART.chinaSvg(ord.cup, { ry: 6 }, "cup"); again(slot, "pop"); renderPhoto();
     brew(tok);
   }
-  // Rosie's part: every tin scoops into the cup, she tips herself to pour, and the tea steeps while the ring goes round
-  const STEEP = 850;
+  // Rosie's part: every tin scoops into the cup, then the cup fills with a pour sound and it is straight on to the treat
+  // (Jaime, 2026-12-28: the pouring show and the steeping wait were too long, and the water missed the cup)
+  const FILL = 500;   // ms: the tea rising in the cup
   async function brew(tok) {
     setSteps("teacup");
     const cupSvg = () => $("cup0").querySelector("svg");
@@ -438,28 +440,17 @@
       if (tok !== token) return;
       sp.remove(); if (tinEl) tinEl.classList.remove("open"); scooped[j] = true;
     }
-    phase = "steep";
-    $("rosie").classList.add("pour"); SND.pour(0.1, 0.6);
-    $("trayFx").insertAdjacentHTML("beforeend", `<svg class="water" viewBox="0 0 44 40"><path pathLength="100" d="M3,4 C14,0 24,10 26,34"/></svg>`); const w = $("trayFx").lastElementChild;
-    await nap(RM() ? 80 : 260);
+    // the fill: the pour sound (and its buzz) while the tea rises in the cup, then a puff of steam
+    SND.pour(0, FILL / 1000);
+    const c = cupSvg(), liq = c && c.querySelector(".c-liq");
+    if (c) { c.classList.remove("leafy"); if (!RM()) again(c, "filling"); }
+    if (liq) liq.style.fill = REG_CUP(0);
+    await nap(RM() ? 80 : FILL);
     if (tok !== token) return;
-    const liq = () => cupSvg() && cupSvg().querySelector(".c-liq");
-    if (cupSvg()) { cupSvg().classList.add("quick"); cupSvg().classList.remove("leafy"); }
-    if (liq()) liq().style.fill = ART.mix(REG_CUP(0), "#fffdf8", 0.62);
-    await nap(RM() ? 80 : 380);
-    if (tok !== token) return;
-    $("rosie").classList.remove("pour"); w.remove();
-    const steep = hurried ? Math.round(STEEP * 0.3) : STEEP;
-    ring.style.setProperty("--steep", steep + "ms"); ring.classList.remove("done"); again(ring, "on");
-    if (cupSvg()) { cupSvg().classList.remove("quick"); void cupSvg().getBoundingClientRect(); }
-    if (liq()) liq().style.fill = REG_CUP(0);
-    await nap(STEEP);
-    if (tok !== token) return;
-    ring.classList.add("done"); puff($("trayFx"), 26, 2, 0); puff($("trayFx"), 40, -4, 140); SND.done();
-    setTimeout(() => ring.classList.remove("on"), 420);
+    if (c) c.classList.remove("filling");
+    puff($("trayFx"), 26, 2, 0); puff($("trayFx"), 40, -4, 140);
     hurried = false;
-    // nothing to check at the toppings any more: straight on to the treat, with the extras free on the tray till then
-    ord.done.tops = true; renderPhoto();
+    ord.done.brewed = true; renderPhoto();
     phase = "treat"; setSteps("treat"); $("cup0").classList.add("big");
   }
   const REG_CUP = (j) => { const id = j === 0 ? ord.friend : ord.plus; return (REG[id] && REG[id].cup) || "#cfe08a"; };
@@ -471,14 +462,14 @@
     const l = c.querySelector(".c-liq"); if (l) l.style.fill = made.milk ? ART.mix(REG_CUP(0), "#fff3e0", 0.5) : REG_CUP(0);
   }
 
-  // ----- 3. TOPPINGS: the little dishes -----
+  // ----- the extras: the little dishes (for fun, any time during the treat step) -----
   $("dishes").addEventListener("click", (e) => { const b = e.target.closest(".dish"); if (b) onDish(b.dataset.top, b); });
   function onDish(name, b) {
     if (!ord) return;
     if (phase === "treat") return extra(name, b);
     if (phase === "pick" || phase === "cup") nudge();
   }
-  // an extra: one tap pops it in (or takes it back out), whenever the tea is steeped and still on the tray
+  // an extra: one tap pops it in (or takes it back out), whenever the cup is filled and still on the tray
   function extra(name, b) {
     const slot = $("cup0");
     SND.tin(); again(b, "dip");
@@ -512,7 +503,7 @@
     popIcon(host, "sparkle", x + 4, y - 22, 0);
   }
 
-  // ----- 4. TREAT: the spinning stand -----
+  // ----- 3. TREAT: the spinning stand -----
   // All three tiers turn together, like a lazy Susan: drag or swipe it round (it glides on a little after a flick), or
   // use the two turn buttons. A tap picks the nearest chocolate that faces the front.
   const st = { svg: $("standSvg"), turn: 0, items: [], want: [0, 0], vel: 0, raf: 0, drag: null, spun: false };
@@ -637,14 +628,14 @@
     const slot = $("cup0");
     slot.innerHTML = ART.chinaSvg(ord.cup, { ry: 6, tea: REG_CUP(0), tops: ord.tops, treat: ord.treat }, "cup"); again(slot, "pop");
     made = Object.assign({}, ord.tops); sugarShown = made.sugar || 0; drawMade();
-    ord.done = { tea: true, cup: true, tops: true, treat: true }; renderPhoto();
+    ord.done = { tea: true, cup: true, brewed: true, treat: true }; renderPhoto();
     SND.done(0.05);
     serveTimer = setTimeout(() => { if (tok === token && phase === "ready") serve(); }, 420);
   }
-  // a tap anywhere on the shop hurries Rosie's brewing along
+  // a tap anywhere on the shop hurries Rosie's scooping along
   stage.addEventListener("click", (e) => {
     if (e.target.closest(".slot, .rcup, .dish, .tstand, #cupBtn")) return;
-    if (phase === "brew" || phase === "steep") hurryUp();
+    if (phase === "brew") hurryUp();
     else if (phase === "ready") { hurryUp(); serve(); }
   });
   async function serve() {
@@ -655,7 +646,7 @@
     [0].forEach((j) => {
       const slot = $("cup" + j), html = slot.innerHTML, from = pt(slot);
       const rest = document.createElement("div"); rest.className = "served-cup" + (j ? " b" : ""); rest.innerHTML = html; rest.style.visibility = "hidden"; floor.appendChild(rest);
-      const grown = slot.classList.contains("big") ? 1.45 : 1;   // the steeped cup sits big on the tray
+      const grown = slot.classList.contains("big") ? 1.45 : 1;   // the filled cup sits big on the tray
       slot.innerHTML = ""; slot.classList.remove("big");
       flights.push(fly(html, from, pt(rest), { cls: "cupf", s0: grown * slot.offsetWidth / 52, s1: 44 / 52, hop: 30, dur: 460 }).then(() => { rest.style.visibility = ""; }));
     });
@@ -690,7 +681,7 @@
   $("hintBtn").addEventListener("click", () => {
     if (!ord) return;
     SND.think();
-    if (phase === "brew" || phase === "steep" || phase === "ready") { say("Just a moment...", 1500); return; }
+    if (phase === "brew" || phase === "ready") { say("Just a moment...", 1500); return; }
     if (phase === "cup") {
       say("Look at the cup's colour and pattern.", 2600); wig(".ph-china .ch-cup"); return;
     }
@@ -709,6 +700,7 @@
   // overlap (the tins dance, the lids pop in a cascade with leaf fountains, a confetti finale), with the lamps, the
   // dragon kettle and one small moment for Rosie as the trimmings.
   let showTimers = [], skipOK = false, cardAt = 0, showing = false;
+  const GRACE = 1200;   // ms before a tap can skip the show (wins.md)
   const SHOW_LEN = 8700, BULBS = 10, BULB_COL = ["#ebc452", "#c8505c", "#f6e3a1", "#5f9a58", "#e6adb0"];
   function clearShow() {
     showTimers.forEach(clearTimeout); showTimers = []; showing = false; skipOK = false;
@@ -789,7 +781,7 @@
     at(8150, () => stage.classList.remove("lids-up"));
     at(SHOW_LEN, () => endShow(tok, run, guests, tins, false));
     // taps and keys are ignored for the first 1.2 s, so the tap that served the last cup can't skip the show
-    showTimers.push(setTimeout(() => { if (tok === token && showing) { skipOK = true; $("skip").hidden = false; } }, 1200));
+    showTimers.push(setTimeout(() => { if (tok === token && showing) { skipOK = true; $("skip").hidden = false; } }, GRACE));
     skipper = () => endShow(tok, run, guests, tins, true);
   }
   let skipper = null;
@@ -841,7 +833,8 @@
   // ---------------- help, settings, the regulars' book ----------------
   const help = $("help"), settings = $("settings"), book = $("book");
   function openSheet(d) { if (!d.open) d.showModal(); d.scrollTop = 0; }
-  [help, book].forEach((d) => d.addEventListener("click", () => d.close()));   // a tap anywhere closes it
+  // a tap anywhere closes How to play and the book
+  [help, book].forEach((d) => d.addEventListener("click", () => d.close()));
   settings.addEventListener("click", (e) => { if (e.target === settings) settings.close(); });
   $("helpBtn").addEventListener("click", () => openSheet(help));
   help.addEventListener("close", () => { if (!S.seenHelp) { S.seenHelp = true; save(); } });
@@ -859,7 +852,7 @@
   });
 
   // a little life: the kettle lets out a curl of steam now and then while the shop is open
-  setInterval(() => { if (!RM() && !document.hidden && !$("game").hidden && (phase === "pick" || phase === "pour")) { puff($("puffs"), -4, 0, 0); puff($("puffs"), 5, -2, 260); } }, 5200);
+  setInterval(() => { if (!RM() && !document.hidden && !$("game").hidden && phase === "pick") { puff($("puffs"), -4, 0, 0); puff($("puffs"), 5, -2, 260); } }, 5200);
 
   // ---------------- start ----------------
   renderMenu();

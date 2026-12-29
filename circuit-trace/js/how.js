@@ -90,7 +90,7 @@ window.HowTo = (() => {
   }
   function open(cb) {
     onClose = cb;
-    $('how').hidden = false;
+    $('how').hidden = false; $('how').scrollTop = 0;   // opens at the top
     if (!board) {
       p = puzzle();
       board = new TraceBoard($('howBoard'));

@@ -397,7 +397,6 @@
     st.flags += st.flag[i] ? 1 : -1;
     st.flag[i] ? sfx.sign() : sfx.unsign();
     buzz("select");
-    if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) { /* ignore */ }
     paint(i);
     updateStatus();
   }
@@ -577,11 +576,18 @@
     }, SINK_AFTER);
   }
 
-  // the show before the card: a tap or key anywhere shows the card at once (and eats the click that follows)
+  // the show before the card: after a 1.2 s grace (so the dig that won never skips it) a small "Tap to skip" chip
+  // shows, and a tap anywhere, Enter, Space or Escape shows the card at once (and eats the click that follows)
   let show = null;
+  const GRACE = 1200;
   function startShow(card, ms) {
     endShow();
+    const t0 = performance.now();
+    const chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip"; chip.hidden = true; document.body.appendChild(chip);
+    const chipT = setTimeout(() => { chip.hidden = false; }, GRACE);
     const skip = (e) => {
+      if (e.type === "keydown" && !["Enter", " ", "Escape"].includes(e.key)) return;
+      if (performance.now() - t0 < GRACE) return;
       e.preventDefault(); e.stopPropagation();
       if (e.type === "pointerdown") {
         const eat = (ev) => { ev.preventDefault(); ev.stopPropagation(); window.removeEventListener("click", eat, true); };
@@ -592,13 +598,13 @@
       finish();
     };
     const finish = () => { endShow(); card(); };
-    show = { timer: setTimeout(finish, ms), skip };
+    show = { timer: setTimeout(finish, ms), skip, chip, chipT };
     window.addEventListener("pointerdown", skip, true);
     window.addEventListener("keydown", skip, true);
   }
   function endShow() {
     if (!show) return;
-    clearTimeout(show.timer);
+    clearTimeout(show.timer); clearTimeout(show.chipT); show.chip.remove();
     window.removeEventListener("pointerdown", show.skip, true);
     window.removeEventListener("keydown", show.skip, true);
     show = null;
@@ -615,8 +621,10 @@
     $("again").textContent = kind === "win" ? "Play again" : "Try again";
     const idx = ORDER.indexOf(st.diff);
     $("next").style.display = kind === "win" && idx < ORDER.length - 1 ? "" : "none";
+    $("admire").style.display = kind === "win" ? "" : "none";
+    $("result").classList.remove("show");
   }
-  function hideRibbon() { $("ribbon").className = "ribbon"; }
+  function hideRibbon() { $("ribbon").className = "ribbon"; $("result").classList.remove("show"); }
 
   function confetti() {
     const box = $("confetti");
@@ -724,6 +732,13 @@
   $("restart").addEventListener("click", () => { buzz("light"); newGame(); });
   $("again").addEventListener("click", () => { buzz("light"); newGame(); });
   $("next").addEventListener("click", () => buzz("light") || newGame(ORDER[Math.min(ORDER.indexOf(st.diff) + 1, ORDER.length - 1)]));
+  // "Admire it": the card steps aside so the whole harvest can be looked at (and the moles tapped); "The result" brings it back
+  $("admire").addEventListener("click", () => {
+    $("ribbon").classList.remove("show");
+    const bar = document.querySelector(".controls").getBoundingClientRect();   // just above the Dig, Sign and New patch row
+    $("result").style.bottom = Math.max(12, innerHeight - bar.top + 8) + "px"; $("result").classList.add("show");
+  });
+  $("result").addEventListener("click", () => { $("result").classList.remove("show"); $("ribbon").classList.add("show"); });
   $("mode-dig").addEventListener("click", () => setMode(false));
   $("mode-flag").addEventListener("click", () => setMode(true));
   $("help").addEventListener("click", () => { $("how").showModal(); $("how").scrollTop = 0; });
@@ -747,6 +762,9 @@
     ? "Click to dig. Right-click to plant a \u201cshh\u201d sign on a sleeping mole."
     : "Tap to dig. Long-press to plant a \u201cshh\u201d sign on a sleeping mole.";
   drawSound();
+
+  // for the smoke robot: dig every carrot of a fresh patch, so the harvest win plays as it really does
+  window.__carrot = { demoWin() { newGame(); dig(Math.floor(st.rows / 2) * st.cols + Math.floor(st.cols / 2)); for (let j = 0; j < st.n && !st.over; j++) if (!st.mole[j] && !st.open[j]) dig(j); return st.won ? 1 : 0; } };
 
   if (DEMO) {
     // Screenshot mode: a game in progress with a few signs, no spoilers.

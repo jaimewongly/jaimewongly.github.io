@@ -260,6 +260,12 @@ window.Sound = (function () {
     // Firecracker Gong: the gong's low boom, the bells ringing up, the last big bell
     win: [["heavy", 0], ["light", 0.5], ["medium", 1.35]],
   };
+  let winBus = null;
+  function stopWin() {
+    if (!winBus || !ctx) return;
+    const g = winBus, t = ctx.currentTime; winBus = null;
+    try { g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.12); setTimeout(() => g.disconnect(), 200); } catch (e) { /* gone */ }
+  }
   function play(name) {
     (BUZZ[name] || []).forEach(([k, at]) => buzz(k, at));
     if (!on) return;
@@ -303,13 +309,14 @@ window.Sound = (function () {
       }
       else if (name === "win") {
         // Firecracker Gong (see winBell), played around the low-pass
-        const c = ac(); LAB.play(c, bright, winBell, LEVEL.win);
+        // through its own little bus, so a skipped win can hush what's left of it
+        const c = ac(); winBus = c.createGain(); winBus.connect(bright); LAB.play(c, winBus, winBell, LEVEL.win);
       }
     } catch (e) { /* audio not available */ }
   }
 
   return {
-    play, buzz,
+    play, buzz, stopWin,
     get on() { return on; },
     toggle() { on = !on; localStorage.setItem("kakuro.sound", on ? "on" : "off"); if (on) play("place"); return on; },
   };

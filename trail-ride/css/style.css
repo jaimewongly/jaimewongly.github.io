@@ -2,7 +2,8 @@
 :root { --O: #7a4e32; --ink: #5a4030; --paper: #fffaf3; --sh: #e3cdb4; --bg: #f6e6cc; --rust: #b8582f; --mint: #cfe6dc; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
-html { overflow: hidden; overscroll-behavior: none; }
+html { overflow: hidden; overflow-x: hidden; overscroll-behavior: none; }
+body { overflow-x: clip; }
 body {
   display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden;
   background: var(--bg); color: var(--ink); font-family: Fredoka, "Trebuchet MS", system-ui, sans-serif;

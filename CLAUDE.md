@@ -72,11 +72,21 @@ the playbook in the same branch, so the next helper finds it.
 - `dress-up/` the Dress-Up Closet, the source of every cast drawing (`js/cast.js`, `js/visit.js`).
 - `tools/smoke/` the smoke robot. `docs/playbooks/` these playbooks. `sound-lab/` sound tool pages.
 
+## games.js is the master list
+
+`arcade/js/games.js` is the one list of games: the shelf, town, Move my progress (each entry's `saves:` prefixes),
+museum menus, offline pre-load, smoke robot, covers, share pictures and the app build all read it. What can't read it
+(win hooks, cover themes, papers, What's new, cast homes, the portfolio) is checked against it by
+`python tools/check_launch.py --all`. Never start a new hand-kept list of games. Full table: "games.js is the master
+list" in [docs/playbooks/launch-a-game.md](docs/playbooks/launch-a-game.md).
+
 ## Test commands
 
     python tools/smoke/smoke.py --only <folder>[,<folder>]   # every change to a game, before hand-off
     python tools/smoke/smoke.py                               # after any change to house/ or arcade/
     python tools/smoke/friends.py                             # after any cast or friend-list change
+    python tools/smoke/smoke.py --drift [--only <folder>]     # the four drift checks alone, no browser (DRIFT.md)
+    python tools/check_versions.py                            # before hand-off: CACHE, ?v= tags and SHELL moved
     python racer/tools/track_check.py --tracks <id>           # every racer track change
     git diff --check                                          # no stray whitespace or line-ending damage
 
@@ -86,10 +96,13 @@ processes you started. Don't run more than about 6 browser helpers at once on th
 ## Cache and version bumps (every change, or players keep the old version)
 
 - Game: bump `CACHE` in `<game>/sw.js`, bump `?v=` on every changed script or stylesheet tag (in every page that
-  loads it), add new files to `SHELL`. Teeny Golf: `python teeny-golf/tools/bump.py`. Racer: one `?v=trNNN` on all.
+  loads it), add new files to `SHELL`. **`python tools/bump.py <folder>` does the first two and lists SHELL gaps**
+  (it runs Teeny Golf's own `teeny-golf/tools/bump.py` for golf; racer's one `?v=trNNN` on all moves together).
+  Then `python tools/check_versions.py <folder>` should pass.
 - Arcade: bump `CACHE` in `arcade/sw.js` (`arcade-vNNN`; read the current number, the hub hands out the next free
-  one). Changing `games.js` means bumping its `?v=` in all four pages that load it: `arcade/index.html`,
-  `town.html`, `museum.html`, `move.html`. Same for `town.js` and `whatsnew.js` in `town.html`.
+  one). Changing `games.js` means bumping its `?v=` in all five pages that load it: `arcade/index.html`,
+  `town.html`, `museum.html`, `move.html` and `order.html` (`python tools/bump.py arcade` does all five). Same for
+  `town.js` and `whatsnew.js` in `town.html`.
 - Details: [docs/playbooks/cache-and-versions.md](docs/playbooks/cache-and-versions.md).
 
 ## Line endings

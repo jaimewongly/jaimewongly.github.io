@@ -512,13 +512,21 @@
     winLater(cardAt, openCard);
     winSkip = () => { document.querySelectorAll(".spray").forEach((l) => l.remove()); openCard(); };
     setTimeout(() => { if (winSkip) { addEventListener("pointerdown", skipWin, true); addEventListener("keydown", skipWin, true); } }, 0);
+    // the 1.2 s grace: the sock that finished the drawer never skips the show; then the "Tap to skip" chip
+    winT0 = performance.now();
+    if (!chip) { chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip"; document.body.appendChild(chip); }
+    chip.hidden = true; winLater(GRACE, () => { chip.hidden = false; });
   }
 
   // the win show's timers and tap-to-skip
-  let winTimers = [], winSkip = null;
+  const GRACE = 1200;
+  let winTimers = [], winSkip = null, winT0 = 0, chip = null;
   const winLater = (ms, f) => winTimers.push(setTimeout(f, ms));
   function skipWin(e) {
     if (!winSkip) return;
+    if (e.type === "keydown" && !["Enter", " ", "Escape"].includes(e.key)) return;
+    if (e.type === "keydown") e.preventDefault();
+    if (performance.now() - winT0 < GRACE) return;
     e.preventDefault(); e.stopPropagation();
     const go = winSkip;
     // the click that follows this tap must not land on the card
@@ -529,6 +537,7 @@
   }
   function endWinShow() {
     winTimers.forEach(clearTimeout); winTimers = []; winSkip = null;
+    if (chip) chip.hidden = true;
     removeEventListener("pointerdown", skipWin, true); removeEventListener("keydown", skipWin, true);
   }
 
@@ -716,6 +725,16 @@
   $("howOv").addEventListener("click", closeHow);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeHow(); });
   $("howBtn").onclick = openHow; $("howBtnM").onclick = openHow;
+
+  // the smoke robot's win hook (tools/smoke/hooks.json): puts the open drawer's answer on the board, which wins it
+  window.__socks = {
+    solveIt() {
+      if (!cur || cur.won || $("play").hidden) return 0;
+      cur.P.sol.forEach((v, i) => { cur.st[i] = v ? S : E; });
+      afterChange(true);
+      return 1;
+    },
+  };
 
   // ---------- start ----------
   drawMenu();

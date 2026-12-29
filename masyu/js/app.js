@@ -390,20 +390,28 @@
   let cardT = 0;
   function hideWin() { disarmSkip(); clearTimeout(cardT); $("win").hidden = true; }
 
-  // tap-to-skip: the first pointerdown or key during the lap finishes it; the click that follows is swallowed
-  let skipOff = null;
+  // tap-to-skip: after the 1.2 s grace (so the stroke that closed the loop never skips it) a "Tap to skip" chip
+  // shows, and the next tap, Enter, Space or Escape finishes the lap; the click that follows is swallowed
+  const GRACE = 1200;
+  let skipOff = null, chip = null;
   function armSkip(finish) {
     disarmSkip();
+    const t0 = performance.now();
+    if (!chip) { chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip"; document.body.appendChild(chip); }
+    chip.hidden = true;
+    const chipT = setTimeout(() => { chip.hidden = false; }, GRACE);
     const onSkip = (e) => {
-      disarmSkip();
+      if (e.type === "keydown" && !["Enter", " ", "Escape"].includes(e.key)) return;
       if (e.type === "keydown") e.preventDefault();
+      if (performance.now() - t0 < GRACE) return;
+      disarmSkip();
       const eat = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
       addEventListener("click", eat, { capture: true, once: true });
       setTimeout(() => removeEventListener("click", eat, { capture: true }), 600);
       finish();
     };
     addEventListener("pointerdown", onSkip, true); addEventListener("keydown", onSkip, true);
-    skipOff = () => { removeEventListener("pointerdown", onSkip, true); removeEventListener("keydown", onSkip, true); };
+    skipOff = () => { clearTimeout(chipT); chip.hidden = true; removeEventListener("pointerdown", onSkip, true); removeEventListener("keydown", onSkip, true); };
   }
   function disarmSkip() { if (skipOff) { skipOff(); skipOff = null; } }
   $("admire-btn").addEventListener("click", hideWin);
@@ -612,4 +620,6 @@
   fillHow(); updateBars(); openGame(false);
   if (!store.seenHow) { $("help").showModal(); $("help").scrollTop = 0; }
   window.MASYU_APP = { get G() { return G; }, store, win, openGame };   // for testing
+  // the smoke robot's win hook (tools/smoke/hooks.json): draws the open puzzle's loop, which wins it
+  window.__blimp = { solveIt() { if (!G || G.done || !G.solution) return 0; const before = G.edges.slice(); G.edges = G.solution.map((v) => (v === 1 ? 1 : 0)); if (!G.started) { G.started = true; startClock(); } refresh(); commit(before); return 1; } };
 })();

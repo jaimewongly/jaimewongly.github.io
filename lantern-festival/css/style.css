@@ -25,6 +25,13 @@ html, body, button, a, input, select, textarea, label { touch-action: manipulati
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
+/* the house overflow-clip pattern: a win never widens the page */
+html { overflow-x: hidden; overscroll-behavior: none; }
+body { overflow-x: clip; }
+/* the win show's "Tap to skip" chip (after the house 1.2 s grace) */
+.skip-chip { position: fixed; z-index: 200; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); pointer-events: none;
+  font: 600 14px "Fredoka", system-ui, sans-serif; color: #5b3a26; background: #fffaf3; border: 2px solid var(--outline); border-radius: 999px; padding: 3px 12px; opacity: .92; }
+.skip-chip[hidden] { display: none; }
 body {
   font-family: var(--font);
   color: var(--text);

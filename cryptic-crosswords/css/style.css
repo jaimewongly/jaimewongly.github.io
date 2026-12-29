@@ -21,6 +21,13 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 html { touch-action: manipulation; }
+/* the house overflow-clip pattern: a win never widens the page */
+html { overflow-x: hidden; overscroll-behavior: none; }
+body { overflow-x: clip; }
+/* the win show's "Tap to skip" chip (shown after the 1.2 s grace) */
+.skip-chip { position: fixed; z-index: 65; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); pointer-events: none;
+  font: 600 14px var(--title); color: var(--ink); background: var(--paper); border: 2px solid var(--ol); border-radius: 999px; padding: 3px 12px; opacity: .92; }
+.skip-chip[hidden] { display: none; }
 body {
   font-family: var(--font);
   color: var(--ink);
@@ -212,7 +219,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 12px; }
 }
 .menu[hidden] { display: none; }
 .menu-right { left: auto; right: 0; min-width: 196px; }
-.menu button.used::after { content: " ✓"; color: var(--ink-soft); }
+.menu button.used::after { content: ""; display: inline-block; width: 1em; height: 1em; margin-left: .25em; vertical-align: -0.12em; background: var(--tick) center / contain no-repeat; }   /* the house check icon (set in game.js) */
 mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .menu button { border: 0; background: none; text-align: left; padding: 10px 12px; min-height: 44px; border-radius: 10px; font-weight: 700; }
 .menu button:hover { background: var(--peach-soft); }
@@ -235,7 +242,7 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 .list-col li.on { background: var(--peach); }
 .list-col li.cross { background: var(--peach-soft); }
 .list-col li.done { color: #9a8a80; }
-.list-col li.done span::after { content: " ✓"; color: var(--mint-deep); font-weight: 800; }
+.list-col li.done span::after { content: ""; display: inline-block; width: 1em; height: 1em; margin-left: .25em; vertical-align: -0.12em; background: var(--tick) center / contain no-repeat; }
 /* while the answers shine, each clue gets its tick as its word shines */
 .lists.ticking li.done:not(.lit) span::after { visibility: hidden; }
 .list-col li.lit span::after { display: inline-block; animation: litTick 0.4s ease-out; }

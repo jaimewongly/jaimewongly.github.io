@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Snug Lunch: bake the house props</title></head>
+<!-- The house props the dessert box draws (cake slices, Swiss rolls, cookies), as SVG text from house/js/props.js.
+     Open from a local server and save window.PROPS_BAKE (shown below) as tools/props_bake.json, then run
+     python tools/new_foods.py. -->
+<body><pre id="out"></pre>
+<script src="../../house/js/props.js"></script>
+<script>
+  const want = { "cake-slice": 7, "cake-roll": 3, "cookie": 3 }, out = {};
+  for (const n in want) for (let v = 0; v < want[n]; v++) out[n + ":" + v] = HOUSE_PROPS.svg(n, { variant: v, size: 40 });
+  window.PROPS_BAKE = out;
+  document.getElementById("out").textContent = JSON.stringify(out, null, 1);
+</script>
+</body>
+</html>

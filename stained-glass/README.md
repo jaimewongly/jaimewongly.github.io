@@ -26,6 +26,19 @@ before. The board is kept calm so the lanterns read first: thin flat beams with 
 glass-slab mirrors, panes as smaller inset tinted tiles, and big lanterns with a solid jewel disc in a softly pulsing
 ring. The colour-blind shapes are off by default; How to play has a saved **Colour-blind shapes** switch.
 
+**Master (2026-12-28, Jaime's idea):** a fourth difficulty where the player places the pieces. The window starts with
+only the suns, the fixed prisms and the lanterns; a tray under the window holds the pieces (3 to 5 mirrors and 1 or 2
+panes with fixed colours, no colour toggling). Tap a tray piece then an empty cell (or drag it), tap a placed mirror to
+turn it, tap a placed pane to send it back, drag a piece to move it or back to the tray. Undo covers every move; Hint
+takes back a misplaced piece first, then turns a wrong mirror, then puts the next piece (nearest the sun) in place.
+Sizes: 5×6 (1 sun, 3 mirrors + 1 pane, 3 lanterns), 6×7 (1 sun, 4 mirrors + 1-2 panes, 3 lanterns), 7×8 (2 suns,
+4-5 mirrors + 1-2 panes, 4-5 lanterns). Uniqueness: `Glass.masterCount` follows the light in a fixed order and, the first
+time it reaches an undecided cell, branches on "empty" or each piece left in the tray; any set of pieces that lights every
+lantern with every piece touched by the light is a solution. A window is kept only with exactly one, using every piece,
+and with the empty board lighting nothing. The search tree's size (`p.nodes`) is the difficulty band. On a phone the 7×8
+takes a few seconds to cut, so the next Master window for that size is made ahead in a second worker and kept in the save
+(`next`). On 320×568 the tray stands beside the window; held sideways it sits under the window.
+
 **Puzzle rules the generator keeps:** exactly one answer; every pane matters to it (no decoys); at most 4 / 5 / 6
 mirrors on Easy / Medium / Hard (Hard: 4 lanterns, two suns, since a prism only splits clear light); no lantern lit at
 the start, and at least 2 / 3 / 4 mirrors to turn. `tools/check.html` proves all of it.
@@ -39,9 +52,11 @@ the start, and at least 2 / 3 / 4 mirrors to turn. `tools/check.html` proves all
 - `js/worker.js` makes puzzles off the main thread
 - the arcade cover is made by `arcade/tools/covers/covers.html?c=stained-glass` like every game's (board `arcade/tools/covers/boards/stained-glass.png`); `&buddy=<cast id>` swaps the friend.
   Pudding (`snowball`) wears the usual round glasses and a glass-maker's apron on it
-- `tools/check.html` proves puzzles by brute force (one answer, no decoy panes, a cold start): `tools/check.html?n=200`
+- `tools/check.html` proves puzzles by brute force (one answer, no decoy panes, a cold start): `tools/check.html?n=200`.
+  Master windows are proved by a second, separate solver (ordinary simulator, a different branching order): `&nm=12`,
+  and `&cap=60000000` for the biggest 7×8 trees
 
 ## Test hooks
 
-`?demo=mid`, `?demo=win`, `?demo=solved`, `?demo=gallery` (add `&size=large&diff=hard&seed=5`, and `&shapes=1` for the colour-blind shapes) open test pages that
+`?demo=mid`, `?demo=win`, `?demo=solved`, `?demo=gallery` (add `&size=large&diff=hard&seed=5`, or `&diff=master`, and `&shapes=1` for the colour-blind shapes) open test pages that
 never save. In the console: `__glass.solveIt()` plays the win, `__glass.solveIt(true)` jumps to the finished window.

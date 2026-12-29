@@ -9,27 +9,20 @@
  *   data     base64url of the packed JSON: { v: 1, at: "2026-12-24T...", keys: { "beetlematch.v1": "...", ... } }
  * A code only ever writes keys that start with one of SAVES below (and never the app's own or this page's keys).
  *
- * Every game's save keys, found by reading each game's code for localStorage (2026-12-24). A NEW GAME WITH A NEW SAVE
- * NAME MUST BE ADDED HERE, or its progress won't move. Every game uses localStorage only (no IndexedDB, no cookies).
+ * Which keys: every game's `saves:` prefixes in arcade/js/games.js (the master game list, loaded first by move.html),
+ * hidden and retired games included, plus OTHER_SAVES below for what isn't one game's. A new game only needs its
+ * `saves:` line in games.js (tools/check_launch.py fails a game whose keys no prefix covers). Every game uses
+ * localStorage only (no IndexedDB, no cookies).
  */
 (function () {
   "use strict";
-  const SAVES = [
-    "arcade.", "cozy.",                                   // the arcade (plays, hearts, town, notice board) and the shared closet, town and settings
-    "balance:", "balloonheights:", "beetlematch.", "bento.", "bentobox.", "cakestacks:", "carrot-patch-", "chesspals.",
-    "circuit-trace.", "circus-tents.", "cookiebox:", "crossroads:", "double-bubble.", "dressup.", "ducksahoy.",
-    "fins-frosting-", "fishtanks.", "fours-company-", "galaxies:", "hamstertubes:", "hashi-bridges.", "kakuro.",
-    "lantern-festival.", "little-lagoons-", "little-pinball.", "masyu-", "merry-rounds:", "parcel-post.", "pixelpals.",
-    "plain-crossword-", "roly-poly-lanes.", "slitherlink:", "snowfall-stars.", "sockdrawer.", "sparkle-swap-",
-    "spider-solitaire.", "stuffy-sort-", "sunmoon:", "sunnyslice.", "sunnystacks.", "sweet-sleuth.", "teacup-cryptics-",
-    "teeny-golf.", "tile-garden-", "toy-box-", "wordgrid.", "yarn-paws.", "bonk-a-clown.", "sound-lab-", "spotoftea.", "theusual.", "molepop.", "billiards.", "hoodoodigs.", "hivefive.",
-    "teeny-golf.", "tile-garden-", "toy-box-", "wordgrid.", "yarn-paws.", "bonk-a-clown.", "sound-lab-", "spotoftea.", "theusual.", "molepop.", "billiards.", "hoodoodigs.",
-    "trailride.",   // TRAIL RIDE (trail-ride branch)
-    "marblerun.",   // MARBLE RUN (marble-run branch)
-    "stained-glass-",   // STAINED GLASS (stained-glass branch)
-    // retired games whose pages are still on the website (not in the app): their saves come along between browsers
-    "cookierush.", "cozyKitchen.", "lets-go-fishing-", "mossandpip.", "snackSnake.",
-  ];
+  // not one game's: the arcade's own keys (plays, hearts, notice board), the shared town, rooms, museum and dress-up closet
+  // (cozy.*), and the Sound Lab tool pages
+  const OTHER_SAVES = ["arcade.", "cozy.", "sound-lab-"];
+  const SAVES = OTHER_SAVES.slice();
+  (window.ARCADE_GAMES || []).forEach((g) => { (Array.isArray(g.saves) ? g.saves : []).forEach((p) => {
+    if (typeof p === "string" && p.length >= 3 && !SAVES.includes(p)) SAVES.push(p);
+  }); });
   // never packed and never written: the app's own copy of every save (app-bridge.js), its flag, this page's backup,
   // and whether this device downloaded the offline copy (a fact about this device, not progress)
   const NEVER = ["cozy.saves.", "cozy.bridge.", "cozy.move.", "arcade.offline"];
@@ -40,7 +33,7 @@
   const $ = (id) => document.getElementById(id);
   const ls = (() => { try { return window.localStorage; } catch (e) { return null; } })();
   const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  window.COZY_MOVE = { SAVES, NEVER, ok };   // for the tests
+  window.COZY_MOVE = { SAVES, OTHER_SAVES, NEVER, ok };   // for the tests
 
   function mine() {   // this device's progress: { key: value } for every allowed key
     const out = {};
@@ -225,4 +218,9 @@
   $("undo-old").addEventListener("click", undo);
   if (readBackup()) $("undo-later").hidden = false;
   refreshMine();
+  // no game list (games.js didn't load): every game's saves would be left out, so make no code and take none
+  if (SAVES.length === OTHER_SAVES.length) {
+    ["make-btn", "check-btn", "move-btn", "yes-btn"].forEach((id) => { if ($(id)) $(id).disabled = true; });
+    oops("Couldn't load the list of games. Check your connection, then reload this page.");
+  }
 })();

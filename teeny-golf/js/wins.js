@@ -4,6 +4,7 @@
 window.WINS = (() => {
   'use strict';
   const TAU = Math.PI * 2, OUT = '#7a4e32';
+  const GRACE = 1200;   // ms: taps and keys are ignored this long, so the finishing putt never skips the show
   const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
 
   // The schedule (seconds). Sounds fire as the show reaches them, so skipping also stops what's left.
@@ -156,12 +157,12 @@ window.WINS = (() => {
     }
     function onTap(e) {
       if (e.target.closest('button')) return;
-      if (performance.now() - startAt < 1200) return;      // the finishing putt never skips the show
+      if (performance.now() - startAt < GRACE) return;      // the finishing putt never skips the show
       if (!done) { fx = []; finish(); return; }
       if (o.card.hidden) { o.card.hidden = false; o.skip.classList.remove('on'); }   // back from Admire it
     }
     o.host.addEventListener('pointerdown', onTap);
-    function key(e) { if (['Enter', ' ', 'Escape'].includes(e.key) && !done && performance.now() - startAt >= 1200) { e.preventDefault(); fx = []; finish(); } }
+    function key(e) { if (['Enter', ' ', 'Escape'].includes(e.key) && !done && performance.now() - startAt >= GRACE) { e.preventDefault(); fx = []; finish(); } }
     window.addEventListener('keydown', key);
     last = performance.now();
     if (o.reduced) { t = END; finish(); }
@@ -179,7 +180,7 @@ window.WINS = (() => {
   const G_RISE = 1.0, G_TOK0 = 1.2, G_GAP = 0.38, G_CALL = G_TOK0 + 9 * G_GAP + 0.25, G_FAN = G_CALL + 0.9, G_END = G_FAN + 2.6;
   const signImgs = {};
   function signImg(id) {
-    if (!signImgs[id]) { const im = new Image(); im.src = `img/ui/sign-${id}.svg?v=tg72`; signImgs[id] = im; }
+    if (!signImgs[id]) { const im = new Image(); im.src = `img/ui/sign-${id}.svg?v=tg73`; signImgs[id] = im; }
     return signImgs[id];
   }
   function generic(o) {
@@ -248,12 +249,12 @@ window.WINS = (() => {
     }
     function onTap(e) {
       if (e.target.closest('button')) return;
-      if (performance.now() - startAt < 1200) return;
+      if (performance.now() - startAt < GRACE) return;
       if (!done) { fx = []; finish(); return; }
       if (o.card.hidden) { o.card.hidden = false; o.skip.classList.remove('on'); }
     }
     o.host.addEventListener('pointerdown', onTap);
-    function key(e) { if (['Enter', ' ', 'Escape'].includes(e.key) && !done && performance.now() - startAt >= 1200) { e.preventDefault(); fx = []; finish(); } }
+    function key(e) { if (['Enter', ' ', 'Escape'].includes(e.key) && !done && performance.now() - startAt >= GRACE) { e.preventDefault(); fx = []; finish(); } }
     window.addEventListener('keydown', key);
     last = performance.now();
     if (o.reduced) { t = G_END; finish(); }

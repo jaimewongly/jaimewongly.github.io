@@ -85,6 +85,7 @@ window.SND = (() => {
   return {
     set(v) { on = !!v; if (!on && ctx) ctx.suspend().catch(() => {}); if (on && ctx) ctx.resume().catch(() => {}); },
     unlock() { ensure(); },
+    tap() { note(660, 0, 0.06, 0.23); },   // the soft tap on a button that makes no sound of its own (HOUSE_KIT.tapSound)
     buzz,
     lift() { buzz("select"); note(587, 0, 0.09, 0.644, "sine", 1.25); },
     // a soft cookie thump as it lands on the doily: a low round knock and a little papery pat

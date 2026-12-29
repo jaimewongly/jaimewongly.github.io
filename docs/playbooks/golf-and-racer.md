@@ -18,6 +18,9 @@
 5. **Shared feel numbers live in one place** (`K` in game.js) and a track may never change them.
 6. **Start from the newest track of the same kind**, not the oldest.
 7. **The "Eye" rows are Mr. Picky's checklist**, with survey sheets, so the review is the same every time.
+8. **Known drawing techniques are written down once** ("Drawing smooth surfaces" in the recipe: tunnels as rings,
+   walls laid along the road, no raw edges, reuse the best drawing of a thing). Read it before drawing any tunnel,
+   arch, wall or bridge, so no helper reinvents a worse way. A golf world's walls and bridges should follow it too.
 
 ## Teeny Golf
 
@@ -34,3 +37,12 @@ version bump is one script (`tools/bump.py`). What golf still lacks compared wit
 
 When a game will keep growing (more worlds, rooms, levels), give it a `docs/NEW-<THING>-RECIPE.md` in build order,
 a checker in `tools/`, and a bump script, the moment the second batch is made.
+
+## Don't make changes that re-test every level (Jaime, 2026-12-29)
+
+On 2026-12-28/29, two jobs each turned into hours of re-testing every level. The stronger golf putt changed the physics for all 171 holes, so the ace bench and a 240,000-putt wall check had to cover every hole. The prop audit redrew 25 racer tracks, so every track needed a speed re-check. Jaime wants future work to avoid this.
+
+- **New mechanics are opt-in.** A new physics rule, power level, prop kit or effect switches on only for the worlds or tracks that ask for it (a flag in that world's or track's file). Old levels keep their exact behaviour and need no re-test. If a change must reach old levels, say so in the brief and plan the re-test before starting.
+- **One track or world per branch** for art passes. Each goes live on its own after its own check, instead of 25 at once with one big check at the end.
+- **Test only what changed.** List the levels that use the changed piece, and bench those. Run whole-game benches only for shared-engine changes.
+- **Write the cost into the brief.** Before a rework, the brief says how many levels it touches and roughly how long their checks take. If it's more than about an hour of checks, split the job.

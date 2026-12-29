@@ -4,7 +4,8 @@
 // so the set reads as one family. Same job as the sweets: each one nudges your top speed up a little, up to 10 a race.
 //
 //   TREASURES.KINDS                 the list (id, name, one, world, tracks, pitch)
-//   TREASURES.forTrack(trackId)     the kind for a track (falls back to the strawberry for any other track)
+//   TREASURES.forTrack(trackId)     the kind for a track (falls back to the strawberry for any other track: every new
+//                                   track needs its own kind here, see racer/docs/NEW-TRACK-CHECKLIST.md)
 //   TREASURES.draw(g, id, s, o)     draw into a 2d context at size s (o: { shadow, twinkle, lw })
 //   TREASURES.bake(id, px, o)       a canvas px x px (baked at 2x)
 //   TREASURES.road(id)              the road sprite as mips (baked once per kind, then cached): no shadow, the game
@@ -41,6 +42,11 @@ window.TREASURES = (() => {
     { id: "quill", name: "Golden Quills", one: "golden quill", world: "Giant Library", tracks: ["library"], pitch: 1.08 },
     { id: "seed", name: "Sunflower Seeds", one: "sunflower seed", world: "Hamster Hideaway", tracks: ["hamster"], pitch: 1.18 },   // [hamster]
     { id: "ammonite", name: "Golden Ammonites", one: "golden ammonite", world: "Hoodoo Badlands", tracks: ["hoodoo"], pitch: 0.96 },   // HOODOO
+    // the Daydream Cup (cup 7)
+    { id: "pancake", name: "Golden Pancakes", one: "golden pancake", world: "Pancake Peaks", tracks: ["pancake"], pitch: 1.02 },
+    { id: "watch", name: "Golden Pocket Watches", one: "golden pocket watch", world: "Tick Tock Speedway", tracks: ["clock"], pitch: 1.2 },
+    { id: "duck", name: "Golden Rubber Ducks", one: "golden rubber duck", world: "Splash Slide Park", tracks: ["splash"], pitch: 1.14 },
+    { id: "egg", name: "Golden Eggs", one: "golden egg", world: "Up the Beanstalk", tracks: ["beanstalk"], pitch: 1.06 },
   ];
   const forTrack = (t) => KINDS.find((k) => k.tracks.includes(t)) || KINDS[0];
 
@@ -450,9 +456,114 @@ window.TREASURES = (() => {
     circ(g, cx + 2, cy - 1, 4.4); g.fillStyle = GOLD_D; g.fill(); outline(g, L * 0.5);
     shine(g, 32, 34, 7, 3.6, -0.6); shine(g, 70, 74, 3, 1.6, -0.6);
   };
-  const GOLDEN = { nugget: 1, ticket: 1, leaf: 1, star: 1, acorn: 1, bowtie: 1, macaron: 1, pumpkin: 1, pineapple: 1, doubloon: 1, sakura: 1, shell: 1, bell: 1, sparkler: 1, moon: 1, quill: 1, ammonite: 1 };   // HOODOO: ammonite
+  // ---------- the Daydream Cup (cup 7) treasures ----------
+  // Pancake Peaks: a golden pancake stack, three plump cakes, a pat of butter on top and syrup running down the sides
+  ART.pancake = function (g, L) {
+    const cx = 50, RY = 8.5, H = 11;
+    const SIDE = GOLD, SYR = "#d9822b", SYR_D = "#b8641f";
+    const slab = (cy, rx) => { g.beginPath(); g.moveTo(cx - rx, cy); g.lineTo(cx - rx, cy + H); g.ellipse(cx, cy + H, rx, RY, 0, Math.PI, 0, true); g.lineTo(cx + rx, cy); g.ellipse(cx, cy, rx, RY, 0, 0, Math.PI, true); g.closePath(); };
+    const cakes = [[70, 40], [57, 38], [44, 39]];   // bottom to top: [the top face's middle y, half-width]
+    for (const [cy, rx] of cakes) {
+      slab(cy, rx); g.fillStyle = SIDE; g.fill();
+      shadeIn(g, () => slab(cy, rx), GOLD_M, 0, 0, cx + rx * 0.55, cy + H + 4, rx * 0.7, RY + 2);
+      g.beginPath(); g.ellipse(cx, cy + H - 1, rx - 1, RY, 0, Math.PI * 0.15, Math.PI * 0.85); g.strokeStyle = GOLD_D; g.lineWidth = 2.2; g.stroke();   // the browned rim under each cake   // a browned underside on the right
+      slab(cy, rx); outline(g, L);
+    }
+    // the top cake's face: golden brown, a paler middle
+    const top = () => ell(g, cx, 44, 39, RY);
+    top(); g.fillStyle = GOLD_D; g.fill(); ell(g, cx - 4, 43, 26, 5); g.fillStyle = GOLD_M; g.fill(); top(); outline(g, L);
+    // syrup: a pool on top and three short round drips down the front (each thins at the top, a fat round drop at the end)
+    const edge = (x) => 44 + RY * Math.sqrt(Math.max(0, 1 - ((x - cx) / 39) ** 2)) - 0.5;
+    const drip = (x0, w, len) => { const e = edge(x0); g.lineTo(x0 + w * 0.7, edge(x0 + w * 0.7));
+      g.bezierCurveTo(x0 + w * 0.6, e + len * 0.45, x0 + w * 1.15, e + len * 0.55, x0 + w * 1.15, e + len - w * 1.15);
+      g.arc(x0, e + len - w * 1.15, w * 1.15, 0, Math.PI);
+      g.bezierCurveTo(x0 - w * 1.15, e + len * 0.55, x0 - w * 0.6, e + len * 0.45, x0 - w * 0.7, edge(x0 - w * 0.7)); };
+    const syrup = () => {
+      g.beginPath(); g.moveTo(23, 45); g.bezierCurveTo(22, 36, 78, 35, 77, 45);
+      drip(68, 3.6, 13); drip(48, 4.2, 22); drip(30, 3.4, 10); g.closePath();
+    };
+    syrup(); g.fillStyle = SYR; g.fill(); shadeIn(g, syrup, SYR_D, 0, 0, 74, 62, 12, 22); syrup(); outline(g, L * 0.85);
+    shine(g, 46.6, 66, 1.4, 2.4, 0);
+    // a pat of butter, a little tipped
+    g.save(); g.translate(52, 40); g.rotate(-0.12);
+    const pat = () => { g.beginPath(); g.roundRect ? g.roundRect(-11, -8, 22, 13, 3.5) : g.rect(-11, -8, 22, 13); };
+    g.beginPath(); g.roundRect ? g.roundRect(-11, -3, 22, 8, 3) : g.rect(-11, -3, 22, 8); g.fillStyle = "#f5d76e"; g.fill();
+    pat(); g.fillStyle = "#fff3b4"; g.fill(); g.beginPath(); g.roundRect ? g.roundRect(-11, 0, 22, 5, [0, 0, 3.5, 3.5]) : g.rect(-11, 0, 22, 5); g.fillStyle = "#f5d76e"; g.fill();
+    pat(); outline(g, L * 0.8); ell(g, -4, -4.5, 4, 1.6); g.fillStyle = "rgba(255,255,255,.9)"; g.fill();
+    g.restore();
+  };
+  // Tick Tock Speedway: a golden pocket watch, a fat case with a milled rim, a cream face smiling at ten past ten, the
+  // crown and its ring on top
+  ART.watch = function (g, L) {
+    const cx = 50, cy = 58, R = 33;
+    // the ring and the crown (behind the case)
+    circ(g, cx, 15, 8.5); g.strokeStyle = O; g.lineWidth = L + 4.6; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 4.6; g.stroke();
+    g.beginPath(); g.roundRect ? g.roundRect(cx - 5, 21, 10, 8, 2) : g.rect(cx - 5, 21, 10, 8); g.fillStyle = GOLD_M; g.fill(); outline(g, L * 0.8);
+    g.beginPath(); g.roundRect ? g.roundRect(cx - 8.5, 25, 17, 6, 2.5) : g.rect(cx - 8.5, 25, 17, 6); g.fillStyle = GOLD_D; g.fill(); outline(g, L * 0.8);
+    // the case
+    const cs = () => circ(g, cx, cy, R);
+    cs(); g.fillStyle = GOLD; g.fill(); shadeIn(g, cs, GOLD_M, 0, 0, cx + 14, cy + 16, R, R * 0.9); cs(); outline(g, L);
+    for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12; g.beginPath(); g.moveTo(cx + Math.cos(a) * (R - 1.5), cy + Math.sin(a) * (R - 1.5)); g.lineTo(cx + Math.cos(a) * (R - 5), cy + Math.sin(a) * (R - 5)); g.strokeStyle = GOLD_D; g.lineWidth = 1.8; g.stroke(); }
+    // the face
+    const fc = () => circ(g, cx, cy, 21);
+    fc(); g.fillStyle = "#fff7dc"; g.fill(); shadeIn(g, fc, "#fbe7a8", 0, 0, cx + 8, cy + 10, 22, 20); fc(); outline(g, L * 0.75);
+    for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, big = k % 3 === 0; circ(g, cx + Math.cos(a) * 16.5, cy + Math.sin(a) * 16.5, big ? 2.3 : 1.2); g.fillStyle = big ? GOLD_D : "#e0a24a"; g.fill(); }
+    // the hands at ten past ten, and the middle pin
+    g.lineCap = "round"; g.strokeStyle = O;
+    g.lineWidth = 3.6; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx - 8.5, cy - 5); g.stroke();
+    g.lineWidth = 2.8; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + 11.5, cy - 7); g.stroke();
+    circ(g, cx, cy, 3.6); g.fillStyle = GOLD_D; g.fill(); outline(g, L * 0.5);
+    shine(g, 30, 42, 6.5, 3.4, -0.7); shine(g, 72, 76, 2.8, 1.5, -0.7);
+  };
+  // Splash Slide Park: a golden rubber duck bobbing on a little blue splash, rosy cheek, orange beak
+  ART.duck = function (g, L) {
+    const WATER = "#8fd6f2", WATER_D = "#5fb8e0";
+    // the splash behind
+    ell(g, 50, 84, 41, 8); g.fillStyle = WATER; g.fill(); outline(g, L * 0.8);
+    // the body: a plump boat, tail up at the back (left)
+    const body = () => { g.beginPath(); g.moveTo(14, 47); g.bezierCurveTo(18, 54, 30, 57, 44, 56); g.lineTo(66, 54);
+      g.bezierCurveTo(86, 53, 92, 68, 82, 79); g.bezierCurveTo(72, 89, 30, 89, 20, 80); g.bezierCurveTo(12, 72, 9, 58, 14, 47); g.closePath(); };
+    body(); g.fillStyle = GOLD; g.fill(); shadeIn(g, body, GOLD_M, 0, 0, 58, 90, 34, 12); body(); outline(g, L);
+    // the wing
+    const wing = () => { g.beginPath(); g.moveTo(28, 63); g.bezierCurveTo(30, 54, 50, 54, 55, 63); g.bezierCurveTo(58, 72, 48, 76, 42, 74); g.bezierCurveTo(36, 73, 27, 70, 28, 63); g.closePath(); };
+    wing(); g.fillStyle = GOLD_M; g.fill(); outline(g, L * 0.75);
+    // the head
+    const hd = () => circ(g, 60, 37, 18.5);
+    hd(); g.fillStyle = GOLD; g.fill(); shadeIn(g, hd, GOLD_M, 0, 0, 68, 50, 16, 9); hd(); outline(g, L);
+    // the beak
+    const beak = () => { g.beginPath(); g.moveTo(74, 37); g.bezierCurveTo(84, 33, 92, 36, 91, 41); g.bezierCurveTo(90, 46, 80, 47, 74, 44); g.closePath(); };
+    beak(); g.fillStyle = "#ff9a3c"; g.fill(); outline(g, L * 0.8);
+    g.beginPath(); g.moveTo(77, 41.5); g.quadraticCurveTo(84, 42, 89, 40.5); g.strokeStyle = "#d9702a"; g.lineWidth = 1.8; g.stroke();
+    // the eye and a rosy cheek
+    ell(g, 63, 32, 3, 3.8); g.fillStyle = O; g.fill(); circ(g, 64, 30.6, 1.2); g.fillStyle = "#fff"; g.fill();
+    ell(g, 66, 42, 4, 2.4); g.fillStyle = "#ffab9e"; g.fill();
+    // the splash in front, a wavy rim over the duck's bottom
+    const wave = () => { g.beginPath(); g.moveTo(12, 83); for (let k = 0; k < 6; k++) g.quadraticCurveTo(18.5 + k * 13, 77 + (k % 2) * 3, 25 + k * 13, 82); g.quadraticCurveTo(80, 92, 50, 92); g.quadraticCurveTo(20, 92, 12, 83); g.closePath(); };
+    wave(); g.fillStyle = WATER; g.fill(); shadeIn(g, wave, WATER_D, 0, 0, 50, 98, 40, 8); wave(); outline(g, L * 0.8);
+    shine(g, 52, 28, 4.5, 2.6, -0.6); shine(g, 26, 58, 3.4, 2, -0.4);
+  };
+  // Up the Beanstalk: the golden goose's golden egg, cupped in two bean leaves, a curly tendril
+  ART.egg = function (g, L) {
+    const LF = "#78d06a", LF_D = "#55a85a";
+    // a tendril curling up behind on the left
+    g.beginPath(); g.moveTo(30, 78); g.bezierCurveTo(14, 70, 12, 52, 20, 46); g.bezierCurveTo(26, 42, 30, 50, 24, 52);
+    g.strokeStyle = O; g.lineWidth = L * 1.5; g.stroke(); g.strokeStyle = LF_D; g.lineWidth = L * 0.6; g.stroke();
+    // the egg
+    const egg = () => { g.beginPath(); g.moveTo(50, 14); g.bezierCurveTo(70, 14, 80, 46, 80, 60); g.bezierCurveTo(80, 76, 67, 86, 50, 86); g.bezierCurveTo(33, 86, 20, 76, 20, 60); g.bezierCurveTo(20, 46, 30, 14, 50, 14); g.closePath(); };
+    egg(); g.fillStyle = GOLD; g.fill(); shadeIn(g, egg, GOLD_M, 0, 0, 64, 70, 24, 24); egg(); outline(g, L);
+    shine(g, 37, 34, 4.4, 8.5, 0.35); circ(g, 40, 50, 2); g.fillStyle = "rgba(255,255,255,.9)"; g.fill();
+    for (const [x, y, r] of [[60, 30, 2.4], [66, 44, 1.8], [56, 46, 1.5], [62, 58, 2]]) { circ(g, x, y, r); g.fillStyle = GOLD_L; g.fill(); }   // pale gold speckles
+    // two bean leaves cupping it
+    for (const s of [-1, 1]) {
+      const lf = () => { g.beginPath(); g.moveTo(50, 90); g.bezierCurveTo(50 + s * 22, 93, 50 + s * 42, 82, 50 + s * 47, 58); g.bezierCurveTo(50 + s * 30, 60, 50 + s * 8, 72, 50, 90); g.closePath(); };
+      lf(); g.fillStyle = LF; g.fill(); shadeIn(g, lf, LF_D, 0, 0, 50 + s * 20, 96, 26, 8); lf(); outline(g, L * 0.85);
+      g.beginPath(); g.moveTo(50 + s * 4, 87); g.quadraticCurveTo(50 + s * 24, 80, 50 + s * 41, 63); g.strokeStyle = LF_D; g.lineWidth = 2.2; g.stroke();
+    }
+  };
+  const GOLDEN = { nugget: 1, ticket: 1, leaf: 1, star: 1, acorn: 1, bowtie: 1, macaron: 1, pumpkin: 1, pineapple: 1, doubloon: 1, sakura: 1, shell: 1, bell: 1, sparkler: 1, moon: 1, quill: 1, ammonite: 1, pancake: 1, watch: 1, duck: 1, egg: 1 };   // HOODOO: ammonite
   // where the twinkle sits, per treasure (kept clear of the outline)
-  const TW = { strawberry: [84, 22], pearl: [87, 22], nugget: [86, 22], ticket: [88, 22], leaf: [88, 16], mango: [20, 30], star: [88, 16], acorn: [86, 22], bowtie: [90, 16], macaron: [88, 18], pumpkin: [88, 34], pineapple: [86, 34], doubloon: [88, 18], sakura: [86, 16], shell: [86, 16], gem: [84, 20], bell: [88, 16], sparkler: [16, 62], moon: [80, 22], quill: [22, 26], seed: [84, 22], ammonite: [86, 20] };   // HOODOO: ammonite
+  const TW = { strawberry: [84, 22], pearl: [87, 22], nugget: [86, 22], ticket: [88, 22], leaf: [88, 16], mango: [20, 30], star: [88, 16], acorn: [86, 22], bowtie: [90, 16], macaron: [88, 18], pumpkin: [88, 34], pineapple: [86, 34], doubloon: [88, 18], sakura: [86, 16], shell: [86, 16], gem: [84, 20], bell: [88, 16], sparkler: [16, 62], moon: [80, 22], quill: [22, 26], seed: [84, 22], ammonite: [86, 20],
+    pancake: [86, 20], watch: [84, 22], duck: [26, 22], egg: [86, 22] };
 
   function draw(g, id, s, o) {
     o = o || {};

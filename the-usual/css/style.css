@@ -11,8 +11,8 @@
   --plank-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='366' height='54'%3E%3Crect width='366' height='54' fill='%23dfc197'/%3E%3Cpath d='M0,18 H366 M0,36 H366 M0,53.2 H366 M60,0 v18 M200,0 v18 M320,0 v18 M130,18 v18 M250,18 v18 M40,36 v18 M180,36 v18 M340,36 v18' stroke='%23caa878' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; height: 100%; }
-body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: var(--ink);
+html { -webkit-text-size-adjust: 100%; height: 100%; overflow-x: hidden; overscroll-behavior: none; }
+body { margin: 0; overflow-x: clip; min-height: 100dvh; display: flex; flex-direction: column; font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: var(--ink);
   background: var(--wall) var(--wall-img); -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
 button { font-family: inherit; color: inherit; }
 /* inside Rosie's shop: the same cream wallpaper with little diamonds, and the same floor boards, as Spot of Tea.
@@ -175,23 +175,18 @@ body.playing { height: 100dvh; overflow: hidden; }
 .tray.two .cupslot { width: 44px; height: 34px; left: 0; } .tray.two .cupslot.c1 { display: block; left: 19px; bottom: 9px; }
 .cup { width: 100%; height: 100%; display: block; overflow: visible; }
 .cup .c-leaf { opacity: 0; } .cup.leafy .c-leaf { opacity: 1; }
-.cup .c-liq { transition: fill 1.5s linear; } .cup.quick .c-liq { transition: fill .35s ease; }
+.cup .c-liq { transition: fill .5s ease-out; }
+/* the fill: the tea rises from the bottom of the cup to the rim, about half a second */
+.cup.filling .c-liq { transform-box: fill-box; transform-origin: 50% 50%; animation: liq-fill .5s ease-out; }
+@keyframes liq-fill { 0% { transform: scale(.35); } 100% { transform: scale(1); } }
 .cupslot.pop { animation: cup-pop .34s ease-out; }
 @keyframes cup-pop { 0% { transform: scale(1); } 40% { transform: scale(1.16, 1.1); } 100% { transform: scale(1); } }
-.ring { position: absolute; left: 50%; bottom: -6px; width: 68px; height: 68px; margin-left: -34px; opacity: 0; pointer-events: none; }
-.ring circle { fill: none; stroke-linecap: round; }
-.ring-track { stroke: #fffaf3; stroke-width: 6.5; } .ring-go { stroke: var(--butter); stroke-width: 4.5; stroke-dasharray: 100 100; stroke-dashoffset: 100; }
-.ring.on { opacity: 1; } .ring.on .ring-go { stroke-dashoffset: 0; transition: stroke-dashoffset var(--steep, 1.5s) linear; }
-.ring.done .ring-go { stroke: var(--green); }
 .fx { position: absolute; inset: 0; pointer-events: none; }
 .fx > * { position: absolute; }
 .steam { width: 13px; height: 21px; animation: steam-up 1s ease-out forwards; }
 @keyframes steam-up { 0% { transform: translateY(4px) scale(.6); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-26px) scale(1.05); opacity: 0; } }
 .spoon { width: 40px; height: 26px; left: 14px; top: 0; animation: spoon-go var(--scoop, .6s) ease-in-out forwards; }
 @keyframes spoon-go { 0% { transform: translate(0, 14px) rotate(-30deg); opacity: 0; } 15% { opacity: 1; } 45% { transform: translate(18px, -8px) rotate(0); } 80% { transform: translate(var(--sx, 56px), 16px) rotate(-50deg); opacity: 1; } 100% { transform: translate(var(--sx, 56px), 16px) rotate(-50deg); opacity: 0; } }
-.water { left: 84px; top: 20px; width: 44px; height: 30px; overflow: visible; }
-.water path { fill: none; stroke: #8fb8ea; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 100 100; stroke-dashoffset: 100; animation: water-go var(--pour, .7s) ease-in-out forwards; }
-@keyframes water-go { 0% { stroke-dashoffset: 100; } 30%, 70% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -100; } }
 .kettle { position: absolute; left: 277px; top: 7px; width: 104px; height: 96px; z-index: 2; }
 .kettle-art { width: 100%; height: 100%; display: block; overflow: visible; }
 .k-body { transform-box: fill-box; transform-origin: 20% 100%; transition: transform .22s ease; }
@@ -202,9 +197,9 @@ body.playing { height: 100dvh; overflow: hidden; }
 .kettle .puffs { position: absolute; left: 44px; top: -16px; width: 16px; height: 22px; pointer-events: none; }
 .kettle .puffs .steam { position: absolute; left: 0; top: 0; }
 
-/* the carved sign on the counter front: POUR . STEEP . SERVE cut into a wooden plaque. It is a sign, not a button
+/* the carved sign on the counter front: TEA . TEACUP . TREAT cut into a wooden plaque. It is a sign, not a button
    (nothing to press): the letters are carved (dark, with a flat light lip under them, like engraved wood), and each
-   word turns a soft gilt in turn as Rosie brews. Flat offsets only, no blur or glow. */
+   word turns a soft gilt when it is the step to do now. Flat offsets only, no blur or glow. */
 .front { width: 390px; display: grid; place-items: center; overflow: hidden; }
 .steps { position: relative; margin: 0; padding: 0 26px; height: calc(100% - 12px); min-height: 26px; max-height: 38px; display: flex; align-items: center; gap: 13px;
   background: #c98f5a; border: 2px solid var(--outline); border-radius: 6px; box-shadow: inset 0 2.5px 0 #a8683d, inset 0 -2px 0 #e2b17d;
@@ -385,7 +380,7 @@ body.playing { height: 100dvh; overflow: hidden; }
   .stage.party .dragon:not(.wake), .plaque.gleam::after, .slot.jig .tin, .slot.sway .tin, .slot.big .tin, .slot.bow .tin, .slot.lidpop .tin, .slot.lidpop .tin .t-lid { animation: none !important; }
 }
 
-/* ---------- the four-step counter: TEA . TEACUP . TOPPINGS . TREAT ---------- */
+/* ---------- the three-step counter: TEA . TEACUP . TREAT ---------- */
 /* the cabinet is shorter now (12 smaller tins), with the yellow kettle on top at the right, balancing the dragon */
 .shelf { height: 210px; }
 .shelf-in { height: 192px; }
@@ -397,7 +392,7 @@ body.playing { height: 100dvh; overflow: hidden; }
 .frames { left: 50%; transform: translateX(-50%); gap: 18px; }
 .kettle { left: auto; right: 22px; top: auto; bottom: calc(100% - 3px); width: 56px; height: 52px; pointer-events: none; z-index: 1; }
 .kettle .puffs { left: 23px; top: -14px; }
-/* the counter, 236 tall: the dresser, Rosie and the stand stand on the slab at y 158; the topping dishes on a ledge below */
+/* the counter, 236 tall: the dresser, Rosie and the stand stand on the slab at y 158; the extras' dishes on a ledge below */
 .counter { height: 236px; }
 .bg-slab { top: 158px; z-index: 3; }
 .dresser { position: absolute; left: 6px; top: 13px; width: 136px; height: 146px; z-index: 2; }
@@ -417,8 +412,6 @@ body.playing { height: 100dvh; overflow: hidden; }
 .rosie { left: 133px; top: -17px; width: 126px; height: 153px; z-index: 1; }
 /* Rosie stands on a little oak stool on the counter top, behind the tray, so her face stays clear of the cup and tin */
 .stool { position: absolute; left: 158px; top: 127px; width: 76px; height: 32px; z-index: 1; pointer-events: none; }
-.rosie.pour svg { animation: rosie-pour .8s ease-in-out; transform-origin: 70% 85%; }
-@keyframes rosie-pour { 0%, 100% { transform: rotate(0); } 30%, 72% { transform: rotate(-13deg) translateX(-3px); } }
 .tray { left: 140px; top: 100px; width: 112px; height: 58px; z-index: 4; }
 .board { left: 0; right: 0; }
 .spot { left: auto; right: 6px; bottom: 9px; width: 34px; height: 39px; }
@@ -426,17 +419,15 @@ body.playing { height: 100dvh; overflow: hidden; }
 .tray.two .spot { width: 28px; height: 32px; } .tray.two .spot.s0 { right: 26px; left: auto; } .tray.two .spot.s1 { right: 2px; left: auto; }
 .cupbtn { left: 2px; bottom: 7px; width: 66px; height: 54px; cursor: default; }
 .cupslot { left: 1px; bottom: 0; width: 64px; height: 48px; }
-/* once the tea is steeped the cup steps up big, so the toppings in it are easy to see */
+/* once the cup is filled it steps up big, so the extras in it are easy to see */
 .cupslot.big { transform: scale(1.45); transform-origin: 62% 100%; transition: transform .25s ease-out; z-index: 2; }
 .cupslot.big.pop { animation: cup-pop-big .34s ease-out; }
 @keyframes cup-pop-big { 0% { transform: scale(1.45); } 40% { transform: scale(1.62, 1.56); } 100% { transform: scale(1.45); } }
-.ring { width: 64px; height: 64px; margin-left: -32px; bottom: -4px; }
 .china { overflow: visible; }
 .china .c-treat, .photo-art .c-treat { display: inline; }
 .china .c-leaf, .photo-art .c-leaf { opacity: 0; } .china.leafy .c-leaf { opacity: 1; }
 .spoon.rev { animation-name: spoon-back; }
 @keyframes spoon-back { 0% { transform: translate(0, 14px) rotate(30deg) scaleX(-1); opacity: 0; } 15% { opacity: 1; } 45% { transform: translate(-18px, -8px) rotate(0) scaleX(-1); } 80% { transform: translate(-50px, 14px) rotate(50deg) scaleX(-1); opacity: 1; } 100% { transform: translate(-50px, 14px) rotate(50deg) scaleX(-1); opacity: 0; } }
-.water { left: -6px; top: -26px; width: 44px; height: 40px; }
 /* the tiered stand */
 .tstand { position: absolute; left: 256px; top: 8px; width: 130px; height: 156px; z-index: 2; touch-action: none; cursor: grab; pointer-events: auto; }
 .stand-svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -446,7 +437,7 @@ body.playing { height: 100dvh; overflow: hidden; }
 .turn.tl { left: -4px; } .turn.tr2 { right: -6px; }
 .turn:active svg { transform: translateY(2px); box-shadow: none; }
 .stage[data-step="treat"] .turn { display: block; }
-/* the toppings: five little dishes on a ledge in the counter front; each is a big button */
+/* the extras: five little dishes on a ledge in the counter front; each is a big button */
 .dishes { position: absolute; left: 0; top: 174px; width: 390px; height: 62px; z-index: 4; display: grid; grid-template-columns: repeat(5, 1fr); padding: 0 4px; }
 .dish { position: relative; z-index: 1; border: 0; background: none; padding: 0 0 7px; margin: 0; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; touch-action: manipulation; }
 .dish-art { width: 58px; height: 60px; display: block; overflow: visible; transform-origin: 50% 100%; }
@@ -467,12 +458,11 @@ body.playing { height: 100dvh; overflow: hidden; }
 .zone-tea { inset: -7px; border-radius: 18px; z-index: -1; }
 .zone-teacup { left: 4px; top: 2px; width: 142px; height: 160px; background: #fff3c4; }
 .zone-treat { left: 250px; top: 0; width: 136px; height: 162px; background: #fff3c4; }
-.zone-toppings { left: 4px; top: 174px; width: 382px; height: 62px; background: #f0c98f; z-index: 3; }
-.stage[data-step="tea"] .zone-tea, .stage[data-step="teacup"] .zone-teacup, .stage[data-step="toppings"] .zone-toppings, .stage[data-step="treat"] .zone-treat { display: block; }
+.stage[data-step="tea"] .zone-tea, .stage[data-step="teacup"] .zone-teacup, .stage[data-step="treat"] .zone-treat { display: block; }
 .zone.nudge { animation: zone-nudge .45s ease-out; }
 @keyframes zone-nudge { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.03); } }
 .stage.closing .zone { display: none !important; }
-/* the carved sign, four words */
+/* the carved sign, three words */
 .steps { padding: 0 20px; gap: 9px; }
 .st { font-size: 13.5px; letter-spacing: 1.5px; }
 @media (max-width: 359px) { .st { letter-spacing: 1px; } .steps { gap: 7px; padding: 0 16px; } }
@@ -484,4 +474,4 @@ body.playing { height: 100dvh; overflow: hidden; }
 /* a line too long for one row (even a little smaller) wraps to two, and the photo gives up the room for it */
 .bub.two-line .want, .bub.two-line .want .photo-art { height: 94px; }
 .how .h-step svg { width: 48px; height: 48px; }
-@media (prefers-reduced-motion: reduce) { .rosie.pour svg, .zone.nudge, .rcup.hop .china, .dish.hop .dish-art, .dish.dip .dish-art { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .cup.filling .c-liq, .zone.nudge, .rcup.hop .china, .dish.hop .dish-art, .dish.dip .dish-art { animation: none !important; } }

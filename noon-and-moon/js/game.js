@@ -330,7 +330,7 @@
     if (givens[i] !== -1 || done || sweeping) { if (!done && !sweeping) nudge(c); return; }
     c.classList.add("pressing");
     press = { i, c, id: e.pointerId, x: e.clientX, y: e.clientY, long: false,
-      t: setTimeout(() => { press.long = true; c.classList.remove("pressing"); if (navigator.vibrate) navigator.vibrate(12); setCell(i, backward(grid[i])); }, LONG) };
+      t: setTimeout(() => { press.long = true; c.classList.remove("pressing"); setCell(i, backward(grid[i])); }, LONG) };
   });
   const endPress = (e, apply) => {
     if (!press || e.pointerId !== press.id) return;
@@ -401,10 +401,11 @@
   // The show: the night-to-dawn sweep runs over the board while a big sun and a big moon float in and
   // meet above it (meet() below), then the "Solved!" ribbon comes.
   // A tap or key press during the show skips to the end (the ribbon at once).
-  let showT = [], skipOn = null;
+  let showT = [], skipOn = null, skipChip = null;
   const later = (fn, ms) => showT.push(setTimeout(fn, ms));
   function endShow() {
     showT.forEach(clearTimeout); showT = [];
+    if (skipChip) { skipChip.remove(); skipChip = null; }
     if (skipOn) { window.removeEventListener("pointerdown", skipOn, true); window.removeEventListener("keydown", skipOn, true); skipOn = null; }
   }
 
@@ -445,9 +446,15 @@
     $("mascot").classList.add("cheer");
     meet();
     later(finish, Math.max(last + NIGHT + 350, MEET_MS));
-    // tap-to-skip: armed after the winning tap or key has finished its own trip
+    // tap-to-skip after a 1.2 s grace (so the winning tap never skips it), with the house "Tap to skip" chip
+    const GRACE = 1200, t0 = performance.now();
+    skipChip = document.createElement("div"); skipChip.className = "skip-chip"; skipChip.textContent = "Tap to skip";
+    skipChip.hidden = true; document.body.appendChild(skipChip);
+    later(() => { if (skipChip) skipChip.hidden = false; }, GRACE);
     later(() => {
       skipOn = e => {
+        if (e.type === "keydown" && !["Enter", " ", "Escape"].includes(e.key)) return;
+        if (performance.now() - t0 < GRACE) return;
         endShow();
         cells.forEach((c, i) => { if (!c.classList.contains("dawn")) dawn(c, i); });
         meetStill(false);
@@ -594,6 +601,8 @@
   const cur = S.cur && SIZES.includes(S.cur.n) && DIFFS.includes(S.cur.diff) ? S.cur : { n: 6, diff: "easy" };
   loadGame(cur.n, cur.diff);
   if (!S.seenHelp) { S.seenHelp = true; save(); $("help").showModal(); $("help").scrollTop = 0; }
+  // for the smoke robot (tools/smoke/hooks.json): fill in the answer, so the win show plays
+  window.__nm = { solveIt() { const a = solution(); if (!a || done || sweeping) return 0; for (let i = 0; i < n * n; i++) grid[i] = a[i]; renderAll(); checkWin(); return 1; } };
 })();
 // the house soft tap for buttons that make no sound of their own (house-kit.js)
 if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tap());

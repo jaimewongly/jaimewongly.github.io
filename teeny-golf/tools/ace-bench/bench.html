@@ -1,0 +1,52 @@
+<!doctype html><meta charset="utf-8"><title>golf bench</title><body><pre id="log"></pre>
+<script>
+window.RUN = function (jobs, nW = 4, saveAs) {
+  const res = []; let next = 0, done = 0; window.STATUS = { total: jobs.length, done: 0, res };
+  return new Promise((ok) => {
+    for (let w = 0; w < Math.min(nW, jobs.length); w++) {
+      const wk = new Worker('worker.js?' + Date.now());
+      const feed = () => { if (next < jobs.length) wk.postMessage(jobs[next++]); else wk.terminate(); };
+      wk.onmessage = (e) => { res.push(e.data); done++; window.STATUS.done = done; document.getElementById('log').textContent = done + '/' + jobs.length;
+        if (done === jobs.length) { if (saveAs) fetch('/save?name=' + saveAs, { method: 'POST', body: JSON.stringify(res) }); ok(res); } feed(); };
+      feed();
+    }
+  });
+};
+</script>
+<script src="../../js/physics.js"></script><script src="../../js/worlds/shapes.js"></script>
+<script src="../../js/worlds/bakery.js"></script>
+<script src="../../js/worlds/castle.js"></script>
+<script src="../../js/worlds/choc.js"></script>
+<script src="../../js/worlds/clock.js"></script>
+<script src="../../js/worlds/dimsum.js"></script>
+<script src="../../js/worlds/fair.js"></script>
+<script src="../../js/worlds/garden.js"></script>
+<script src="../../js/worlds/harbour.js"></script>
+<script src="../../js/worlds/market.js"></script>
+<script src="../../js/worlds/music.js"></script>
+<script src="../../js/worlds/sea.js"></script>
+<script src="../../js/worlds/ski.js"></script>
+<script src="../../js/worlds/sky.js"></script>
+<script src="../../js/worlds/space.js"></script>
+<script src="../../js/worlds/tea.js"></script>
+<script src="../../js/worlds/toys.js"></script>
+<script src="../../js/worlds/train.js"></script>
+<script src="../../js/worlds/tree.js"></script>
+<script src="core.js"></script>
+<script>
+// what analyze.py needs about each hole (out/meta.json): name, par, tee, cup, and the kinds of its parts
+window.META = function () {
+  const out = {}, kinds = (a, k) => [...new Set((a || []).map((x) => x[k] || x.type || "").filter(Boolean))];
+  for (const [wid, w] of Object.entries(TG_WORLDS)) w.holes.forEach((h, i) => {
+    out[wid + i] = { name: h.name, par: h.par, tee: h.tee, cup: h.cup, bk: kinds(h.bumpers, "kind"), mk: kinds(h.movers, "kind"),
+      mt: kinds(h.movers, "type"), boosts: [...new Set((h.boosts || []).map((b) => (b.turn ? "turn" : "pad")))] };
+  });
+  return out;
+};
+// every hole, or "wid:i,wid:i" (i counts from 0)
+window.JOBS = function (holes, opts) {
+  const all = []; for (const [wid, w] of Object.entries(TG_WORLDS)) w.holes.forEach((h, i) => all.push([wid, i]));
+  const want = holes ? holes.split(",").map((x) => { const [w, i] = x.split(":"); return [w, +i]; }) : all;
+  return want.map(([wid, hi]) => ({ wid, hi, opts: opts || {}, T: BENCH.timing(BENCH.getHole(wid, hi)) })).sort((a, b) => b.T - a.T);
+};
+</script>

@@ -510,4 +510,6 @@
     say(g.guesses.length || g.cur.some(Boolean) ? `Welcome back! It's ${custName()}, still waiting for my box.` : hello());
   } else newGame();
   if (!save.seenHow) openHow();
+  // tests and the smoke robot: serve the right box for the current customer (the win, the rain and the card)
+  window.__sleuth = { demoWin() { if (how.open) closeHow(); if (st.done) newGame(); st.cur = st.secret.slice(); serve(); return 1; } };
 })();

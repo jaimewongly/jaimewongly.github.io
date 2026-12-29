@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<title>Snug Lunch: food contact sheet</title>
+<!-- Every food of the lunches named in ?packs= (default: all), large and at in-game size (a box square and a tray
+     square), for the Mr. Picky review. ?big=120&box=52&tray=24 change the sizes. Open from a local server. -->
+<style>
+  body { margin: 0; padding: 16px; background: #fcefd9; font: 600 13px/1.2 Fredoka, system-ui, sans-serif; color: #7a4e32; }
+  h2 { margin: 18px 0 8px; font-size: 20px; }
+  .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+  .card { background: #fffaf3; border: 2px solid #e6d3a6; border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+  .card b { font-size: 13px; } .card i { font-style: normal; font-size: 11px; opacity: .7; }
+  .sizes { display: flex; gap: 8px; align-items: flex-end; }
+  .cell { position: relative; background-image: linear-gradient(#0000 calc(100% - 1px), #e6d3a655 0), linear-gradient(90deg, #0000 calc(100% - 1px), #e6d3a655 0); }
+  .cell svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+</style>
+</head>
+<body>
+<div id="out">Loading…</div>
+<script src="js/puzzle.js"></script>
+<script src="js/pool.js"></script>
+<script src="js/art.js"></script>
+<script>
+  const q = new URLSearchParams(location.search);
+  const packs = (q.get("packs") || PZ.PACKS.join(",")).split(",").filter((p) => ART.THEMES[p]);
+  const only = q.get("ids") ? new Set(q.get("ids").split(",")) : null;
+  const BIG = +q.get("big") || 120, BOX = +q.get("box") || 52, TRAY = +q.get("tray") || 24;
+  const one = (f, c) => { const F = PZ.FOOT[f.footprint]; return `<div class="cell" style="width:${F.w * c}px;height:${F.h * c}px;background-size:${c}px ${c}px">${ART.piece(f.id, f.footprint, 0)}</div>`; };
+  ART.loadFoods().then(() => {
+    let h = "";
+    for (const p of packs) {
+      const list = ART.FOODS[p].filter((f) => !only || only.has(f.id));
+      if (!list.length) continue;
+      h += `<h2>${ART.THEMES[p].name}</h2><div class="row">` + list.map((f) => `<div class="card"><b>${f.name}</b><i>${f.id} · ${f.footprint}</i><div class="sizes">${one(f, BIG)}${one(f, BOX)}${one(f, TRAY)}</div></div>`).join("") + `</div>`;
+    }
+    document.getElementById("out").innerHTML = h;
+    window.SHEET_READY = true;
+  });
+</script>
+</body>
+</html>

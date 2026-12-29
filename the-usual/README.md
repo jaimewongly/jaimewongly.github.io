@@ -1,15 +1,16 @@
 # The Usual, Please
 
 A cozy tea counter for Jaime's Cozy Arcade. A friend's bubble shows a photo of their usual, and the player makes it in
-four steps, each a matching choice: **TEA** (find the tin's twin on a shelf of look-alikes), **TEACUP** (their cup
-from the dresser of fine china), **TOPPINGS** (lemon, honey, milk, mint and up to 3 sugar cubes, from little dishes on the counter front: all
-extras just for fun since 2026-12-27, tap to add or take out; the photo leaves them out and no order checks them, so the
-game goes straight from the steep to the treat) and **TREAT** (their chocolate, found by spinning the tiered stand). Between the teacup and the
-toppings Rosie scoops, pours from her own spout and steeps it (a short show; a tap on the shop hurries it). The carved
-TEA . TEACUP . TOPPINGS . TREAT sign lights the step to do now, and that step's area gets a dashed butter panel.
+three steps, each a matching choice: **TEA** (find the tin's twin on a shelf of look-alikes), **TEACUP** (their cup
+from the dresser of fine china) and **TREAT** (their chocolate, found by spinning the tiered stand). Between the teacup
+and the treat Rosie scoops the leaves in and the cup fills in about half a second with a pour sound, then it is straight
+on to the treat (2026-12-28: the old pouring show and steeping ring were cut as too long). While the treat is being
+found, the little dishes on the counter front are **extras** just for fun (lemon, honey, milk, mint and up to 3 sugar
+cubes, tap to add or take out; the photo leaves them out and no order checks them). The carved TEA . TEACUP . TREAT
+sign lights the step to do now, and that step's area gets a dashed butter panel.
 No timer, no lives, no score: a wrong pick just goes back. Rosie keeps the counter in her Strawberry patch pattern.
 
-- **The photo** ticks each step off as it is done. A wrong tin, cup or chocolate hops back; the toppings are
+- **The photo** ticks each step off as it is done. A wrong tin, cup or chocolate hops back; the extras are
   free: each tap of the sugar bowl drops in one more cube, and a fourth tap takes them back.
 - **The stand** turns as one piece, like a lazy Susan: drag or swipe it (it glides on a little after a flick), or use
   its two turn buttons. A tap picks the nearest chocolate facing the front. The wanted one usually starts round the back.
@@ -24,7 +25,7 @@ No timer, no lives, no score: a wrong pick just goes back. Rosie keeps the count
   Medium and Tricky bring more tins (up to 12), closer look-alikes, and now and then a blend (two tins in one bubble,
   both scooped into the one cup). Leave whenever: the eight in progress waits.
 - **The regulars' book:** each friend's favourite tea goes in the first time you serve it.
-- **Settings:** Sound, and "Just the tins", which skips the cup, toppings and treat (the cup comes over all made up).
+- **Settings:** Sound, and "Just the tins", which skips the cup and the treat (the cup comes over all made up).
 
 ## Files
 
@@ -32,7 +33,7 @@ No timer, no lives, no score: a wrong pick just goes back. Rosie keeps the count
 |---|---|
 | `js/name.js` | The game's name and tagline. Everything on screen reads them from here |
 | `js/shop.js` | The regulars and their teas, the tins, and the seeded shelf maker (no drawing) |
-| `js/art.js` | Every drawing: tins, the fine-china cups, both kettles, the rug, the dresser, the topping dishes, the tiered stand, the order photo, icons |
+| `js/art.js` | Every drawing: tins, the fine-china cups, both kettles, the rug, the dresser, the extras' dishes, the tiered stand, the order photo, icons |
 | `js/truffles.js` | A copy of Sweet Sleuth's chocolates: twelve sit on the tiered stand, and the friend's goes on their saucer |
 | `js/friends.js` | The friends, from the Dress-Up Closet (`../dress-up/js/visit.js`), and Rosie's strawberries |
 | `js/baked.js` | Stand-in drawings for a first visit with no internet, made by `tools/bake.html` |

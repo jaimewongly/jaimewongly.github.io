@@ -4,12 +4,26 @@
 <script>
 // Dress-Up Closet generator: draws every friend from their own game's code, with each swappable colour
 // turned into a token (@name@) and each swappable part into a marker (@HAT@, @ITEM@). The closet fills them in.
-const CODE = "file:///C:/Users/justi/code/";
+// Every game is read from THIS repo (two folders up from dress-up/tools/), never the old frozen per-game repos.
+// ?code=<url ending in /> points it somewhere else. Retired Cozy Kitchen is not in this repo: its frozen mascots.js
+// is kept byte for byte in tools/retired/ (the game never changes again).
+// Before rebuilding js/cast.js: on 2026-12-29 a run against the live games differed from cast.js for tumble and
+// snowball (their games' costume round 2 extras are in the game art now) and lion and gator (an extra clip path).
+// The old frozen repos didn't have those. Check those friends in the closet before committing a rebuilt cast.js.
+const CODE = new URLSearchParams(location.search).get("code") || new URL("../../", location.href).href;
+const RETIRED = { "cozy-kitchen/js/mascots.js": new URL("retired/cozy-kitchen-mascots.js", location.href).href };
 const O = "#7a4e32";
 const load = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src)); document.head.appendChild(s); });
 // With a swappable neck (@NECK@), the chin line runs along the whole lower head (the kit's fullChin, as it draws
 // friends with nothing at the neck), so it sits right over any neck piece, or none.
-const kit = async (path) => { delete window.MASCOTS; await load(CODE + path); const M = window.MASCOTS, build = M.build;
+// Yarn Paws stopped exporting the house cat spec (2026-12-24, nothing drawn changed): HOUSE_CAT is handed back as
+// A.mochi here, so Luigi and everyone's bow tie are still drawn from the live game's own spec.
+const HOUSE_CAT = "  window.MASCOTS = { build, A };";
+const kit = async (path) => { delete window.MASCOTS;
+  const url = RETIRED[path] || CODE + path, src = path === "yarn-paws/js/mascots.js" ? await (await fetch(url)).text() : "";
+  if (src && !src.includes("A.mochi =") && src.includes("const HOUSE_CAT = ") && src.split(HOUSE_CAT).length === 2) (0, eval)(src.split(HOUSE_CAT).join("  A.mochi = HOUSE_CAT;\n" + HOUSE_CAT));
+  else await load(url);
+  const M = window.MASCOTS, build = M.build;
   M.build = (spec, ...r) => build(spec.neck === "@NECK@" ? { ...spec, fullChin: true, body: spec.body === "@OUTFIT@" ? spec.body : (spec.body || "") + "@OUTFIT@" } : spec, ...r); return M; };
 const rec = (s, map) => { let t = s; Object.keys(map).forEach((k, i) => { t = t.split(k).join("\u0001" + i + "\u0001"); }); Object.values(map).forEach((v, i) => { t = t.split("\u0001" + i + "\u0001").join(v); }); return t; };
 const count = (s, k) => s.split(k).length - 1;
@@ -151,7 +165,7 @@ async function run() {
   }
   // ---------------- Jingles and Pip (Big Top Meadow) ----------------
   {
-    const M = await kit("circus-tents/js/mascots.js"), J = M.A.bear, S = M.A.seal;
+    const M = await kit("big-top-meadow/js/mascots.js"), J = M.A.bear, S = M.A.seal;
     const hat = rec(J.hat, { "#4ecdc4": "@h1@", "#ff6b6b": "@h2@", "#ffd166": "@hb@" });
     // his ruff (Big Top Meadow 8b50001) is drawn straight in his own frame with an ordinary 4-unit outline, so it scales
     // with him like the rest of his outline (it used to be a stretched group with a non-scaling stroke, which read heavy small)
@@ -301,7 +315,7 @@ async function run() {
     v = v.replace(/(<g transform="translate\(0,-6\)">)(<path d="M47,78)/, `$1<clipPath id="skh"><path d="M100,56 C146,56 172,78 172,114 C172,150 142,168 100,168 C58,168 28,150 28,114 C28,78 54,56 100,56 Z"/></clipPath><path clip-path="url(#skh)" d="M86,40 C88,66 92,92 94,118 L106,118 C108,92 112,66 114,40 Z" fill="#fffaf2"/>$2`);
     // Cookie Box's own cookies: four shapes x four finishes
     delete window.ART; delete window.Art;
-    await load(CODE + "cookie-box/js/house-kit.js"); await load(CODE + "cookie-box/js/cookies.js"); await load(CODE + "cookie-box/js/art.js");
+    await load(CODE + "house/js/house-kit.js"); await load(CODE + "cookie-box/js/cookies.js"); await load(CODE + "cookie-box/js/art.js");
     const CK = window.ART, ITEM = {};
     for (const sh of ["flower", "heart", "scallop", "teddy"]) for (const f of ["chocDip", "sprinkle", "chocStripe", "pinkLace"])
       ITEM[sh + "-" + f] = CK.cookie({ s: sh, f }).replace(/<svg [^>]*?(viewBox="[^"]*")[^>]*>/, (m, vb) => `<svg x="133" y="166" width="66" height="66" ${vb} overflow="visible">`);

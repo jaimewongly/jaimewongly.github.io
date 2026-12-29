@@ -708,5 +708,7 @@
   // ---------------- start ----------------
   show("menu"); drawMenu(); fit();
   if (!S.seenHelp) { drawHow(); $("help").showModal(); $("help").scrollTop = 0; }
-  window.__da = { get G() { return G; }, S, newGame, STYLES, get CAST() { return CAST; }, yourLook, get busy() { return busy; }, headSvg, friendSvg, fullSvg, fits, art, headArt, portraits, withoutHeld, drawWith, drawMenu };   // for testing
+  window.__da = { get G() { return G; }, S, newGame, STYLES, get CAST() { return CAST; }, yourLook, get busy() { return busy; }, headSvg, friendSvg, fullSvg, fits, art, headArt, portraits, withoutHeld, drawWith, drawMenu,
+    // for the smoke robot: a fresh game with every one of their toys found, then the win as it really plays
+    demoWin() { newGame(S.pal); for (const t of G.theirs) for (const i of R.cellsOf(t)) G.my[i] = true; G.phase = "over"; G.winner = "me"; save(); end(); return 1; } };   // for testing
 })();

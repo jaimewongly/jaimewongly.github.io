@@ -31,6 +31,10 @@ body[data-view="menu"] .stage { --sh: clamp(150px, 24dvh, 260px); }
 @keyframes jj-redpulse { from { opacity: .14; } to { opacity: .3; } }
 @media (prefers-reduced-motion: reduce) { .stage[data-mood="shred"]::after { animation: none; } }
 .stage[data-mood="metal"]::after { content: ""; position: absolute; inset: 0; z-index: 2; background: #d0263c; opacity: .24; pointer-events: none; }
+/* the emo song: a dusky violet wash; the metalcore song: deep red with the same slow pulse as Thunder Paws */
+.stage[data-mood="emo"]::after { content: ""; position: absolute; inset: 0; z-index: 2; background: #5b3d9a; opacity: .22; pointer-events: none; }
+.stage[data-mood="core"]::after { content: ""; position: absolute; inset: 0; z-index: 2; background: #b01830; opacity: .22; pointer-events: none; animation: jj-redpulse 2.6s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .stage[data-mood="core"]::after { animation: none; } }
 .stage .jz-solo, .stage .jz-lead, .stage .jz-tag { display: none; }
 .stage .jz-cone { opacity: calc(.12 + var(--groove, .35) * .3); transition: opacity .6s ease; }
 .stage .jz-cone.rest { opacity: .06; }
@@ -66,14 +70,13 @@ body[data-view="menu"] .stage { --sh: clamp(150px, 24dvh, 260px); }
 .jg-bulbs i { width: 11px; height: 11px; border-radius: 50%; background: #5b3b30; border: 2px solid var(--O); transition: background .25s; }
 .jg-bulbs i.on { background: var(--honey); }
 .jg-bulbs i.on.hot { background: #ff9fb2; }
-/* the level-up: a plate pops in over the stage with a little swing, then goes */
-.jg-up { position: absolute; left: 50%; top: 21%; z-index: 3; pointer-events: none; padding: 5px 18px 6px; border: 3px solid var(--O); border-radius: 18px; background: var(--honey); box-shadow: 0 4px 0 var(--O); transform: translate(-50%, -50%); white-space: nowrap; }
+/* the curtain call's plate: it pops in over the stage with a little swing, then goes */
+.jg-up { position: absolute; left: 50%; top: 21%; z-index: 3; pointer-events: none; padding: 5px 18px 6px; border: 3px solid var(--O); border-radius: 18px; background: #ff9fb2; box-shadow: 0 4px 0 var(--O); transform: translate(-50%, -50%); white-space: nowrap; }
 .jg-up[hidden] { display: none; }
 /* the curtain call: the lane rests while the band takes its bows */
 #neck { transition: opacity .45s ease; }
 #neck.rest { opacity: .38; }
 .jg-up b { font-size: 24px; font-weight: 600; color: var(--navy); letter-spacing: .3px; }
-.jg-up.top { background: #ff9fb2; }
 .jg-up.go { animation: jg-up 1.5s cubic-bezier(.3, 1.5, .5, 1) both; }
 @keyframes jg-up { 0% { transform: translate(-50%, -50%) scale(.3) rotate(-10deg); opacity: 0; } 14% { transform: translate(-50%, -50%) scale(1.08) rotate(3deg); opacity: 1; }
   24% { transform: translate(-50%, -50%) scale(1) rotate(-1.5deg); } 34%, 78% { transform: translate(-50%, -50%) scale(1) rotate(0); opacity: 1; } 100% { transform: translate(-50%, -64%) scale(.96); opacity: 0; } }
@@ -109,6 +112,35 @@ body[data-view="menu"] .stage { --sh: clamp(150px, 24dvh, 260px); }
 .song .stars svg { width: 18px; height: 18px; }
 .song.locked { background: #f1e8da; cursor: default; }
 .song.locked .t b { color: #8a7463; }
+/* the record crates: one a genre, three across (a wooden front, two sleeves standing up in the genre's colours) */
+.crates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 9px; padding-top: 2px; }
+.crates[hidden], .songs[hidden], .shelf-head[hidden], .crates-note[hidden] { display: none; }
+.crate { position: relative; height: 64px; min-width: 0; padding: 0; border: none; background: none; cursor: pointer; font: inherit; }
+.crate .cr-top { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 24px; transition: transform .15s; }
+.crate .cr-front { position: absolute; left: 0; right: 0; bottom: 3px; height: 42px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #c98548; border: 2.5px solid var(--O); border-radius: 9px; box-shadow: 0 3px 0 #8a5c40; padding: 0 4px; }
+.crate .cr-front b { max-width: 100%; font-size: 14.5px; font-weight: 600; color: #fffaf3; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crate .cr-front small { display: flex; gap: 5px; font-size: 12px; font-weight: 600; color: #fffaf3; line-height: 1.1; white-space: nowrap; }
+.crate .cr-front small i { display: inline-flex; align-items: center; gap: 2px; font-style: normal; }
+.crate .cr-front small svg { flex: none; }
+.crate .none { opacity: .72; }
+.crate.on .cr-front { background: var(--honey); box-shadow: 0 3px 0 #b07a22; border-width: 3px; }
+.crate.on .cr-top { transform: translateY(-3px); }
+.crate.on .cr-front b { color: var(--navy); } .crate.on .cr-front small { color: #6f5a49; }
+.crate:active .cr-front { transform: translateY(2px); box-shadow: 0 1px 0 #8a5c40; }
+.crates-note, .menu-note, .song .t small { text-wrap: balance; }
+.crates-note { margin: 0; text-align: center; font-size: 13px; font-weight: 500; color: #f3e2c4; }
+@media (max-width: 359px) { .crate .cr-front b { font-size: 13px; } .crate .cr-front small { font-size: 11px; gap: 3px; } .crates { gap: 12px 5px; } }
+@media (min-width: 600px) { .crates { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* a crate's songs: the back button, the crate's name and how many are played */
+.shelf-head { display: flex; align-items: center; gap: 8px; margin: 0 2px; color: #fff1dc; min-width: 0; }
+.shelf-head b { flex: 1; min-width: 0; font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shelf-head small { flex: none; font-size: 13px; font-weight: 500; color: #f3e2c4; }
+.back-btn { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 46px; padding: 0 14px 0 8px; border: 2.5px solid var(--O); border-radius: 23px;
+  background: var(--paper); box-shadow: 0 3px 0 var(--sh); font: inherit; font-size: 15px; font-weight: 600; color: var(--navy); cursor: pointer; }
+.back-btn svg { width: 24px; height: 24px; }
+.back-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--sh); }
+@media (max-width: 359px) { .back-btn span { display: none; } .back-btn { padding: 0 9px; } .shelf-head small { font-size: 12px; } }
 .menu-note { margin: 4px 0 0; text-align: center; font-size: 13px; font-weight: 500; color: #f3e2c4; }
 @media (min-width: 600px) { .songs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .song { min-width: 0; } }
 

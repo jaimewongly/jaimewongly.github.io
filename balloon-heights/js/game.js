@@ -617,8 +617,16 @@
       i.style.zIndex = Math.round(size);
       box.appendChild(i);
     }
-    const end = () => { if (!box.isConnected) return; box.classList.add("go"); setTimeout(() => box.remove(), 320); };
-    box.addEventListener("pointerdown", end);
+    // tap to skip (wins.md): nothing for the first 1.2 s, so the tap that finished the puzzle never clears it; then a
+    // "Tap to skip" chip, and a tap on the storm, Enter, Space or Escape clears it
+    const GRACE = 1200, t0 = performance.now();
+    const chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip"; chip.hidden = true; document.body.appendChild(chip);
+    const chipT = setTimeout(() => { chip.hidden = false; }, GRACE);
+    const end = () => { clearTimeout(chipT); chip.remove(); document.removeEventListener("keydown", onKey);
+      if (!box.isConnected) return; box.classList.add("go"); setTimeout(() => box.remove(), 320); };
+    const onTap = () => { if (performance.now() - t0 >= GRACE) end(); };
+    const onKey = (e) => { if (!["Enter", " ", "Escape"].includes(e.key) || !box.isConnected || box.classList.contains("go")) return; if (performance.now() - t0 < GRACE) return; e.preventDefault(); end(); };
+    box.addEventListener("pointerdown", onTap); document.addEventListener("keydown", onKey);
     document.body.appendChild(box);
     hostRide(box);
     setTimeout(end, 4300);

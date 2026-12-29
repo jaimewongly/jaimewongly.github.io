@@ -493,23 +493,27 @@ window.BEANSTALK = (() => {
   // a stalk panel: 600 wide (the wall's tile, 2400 world), ribs at the same places in every panel so they join edge to
   // edge, two leaf joints (nodes) at the same heights; each panel has its own little thing between
   const PW = 600, PH = 1400, RIB = 150, NODES = [520, 1180];
-  // the stem's skin: one flat green, a broad lit band and a shaded one (it's round), and fibrous ridges running up it at
-  // uneven spacing, each a dark crease with a light ridge beside it, gently wavy (wavy: false for the column above, which
-  // is stretched to the top of the view, so its ridges run straight on from the panel's top)
-  const RIDGES = [[96, 7, 5], [214, 10, 6], [292, 5, 4], [428, 9, 6], [530, 6, 5]];
+  // the stem's skin (glow-up r3, Jaime: it read as "a ribbed silo or wall"): one flat green with long FIBRES running up
+  // it at uneven spacing, each a dark groove with a light ridge beside it, gently wavy, a few broad fibre bundles a
+  // shade lighter between. No light and shade baked in: the stalk's roundness is shaded LIVE across the screen
+  // (stalkShade: a lit stripe down its middle, darker toward the edge where it turns away from you, an outline along
+  // that edge), so it never repeats as stripes along the wall. (wavy: false for the column above, which is stretched to
+  // the top of the view, so its fibres run straight on from the panel's top)
+  const RIDGES = [[34, 6, 6], [104, 9, 8], [168, 5, 5], [236, 8, 7], [318, 6, 6], [388, 9, 8], [452, 5, 5], [528, 7, 7]];
+  const BUNDLES = [[60, 34], [270, 40], [470, 30]];
   function ribs(g, h, wavy) {
     g.fillStyle = STALK; g.fillRect(0, 0, PW, h);
-    g.fillStyle = "#7bc85c"; g.fillRect(24, 0, 160, h);
-    g.fillStyle = "#66b54d"; g.fillRect(350, 0, 130, h);
+    const wv = (y, x0, amp) => (wavy ? Math.sin(y / 190 + x0) * amp + Math.sin(y / 71 + x0 * 2) * amp * 0.3 : 0);
+    for (const [x0, w] of BUNDLES) { g.beginPath(); for (let y = 0; y <= h; y += 20) g.lineTo(x0 + wv(y, x0, 6), y); for (let y = h; y >= 0; y -= 20) g.lineTo(x0 + w + wv(y, x0, 6), y); g.closePath(); g.fillStyle = "#74c257"; g.fill(); }
     for (const [x0, amp, w] of RIDGES) {
-      const line = (dx, col, lw) => { g.beginPath(); for (let y = 0; y <= h; y += 20) g.lineTo(x0 + dx + (wavy ? Math.sin(y / 190) * amp + Math.sin(y / 71) * amp * 0.3 : 0), y); g.strokeStyle = col; g.lineWidth = lw; g.stroke(); };
-      line(0, "#5aa646", w * 0.8); line(w * 1.4, "#8fd46e", w * 0.8);
+      if (!wavy) continue;   // (r3 review: the stem's own fibres are drawn live, crowding toward its edges; the picture keeps only faint ones)
+      const line = (dx, col, lw) => { g.beginPath(); for (let y = 0; y <= h; y += 20) g.lineTo(x0 + dx + wv(y, x0, amp), y); g.strokeStyle = col; g.lineWidth = lw; g.stroke(); };
+      line(0, "#67b54e", w * 0.5); line(w * 1.1, "#78c45a", w * 0.5);   // (r3: soft, so the round shading over them leads)
     }
   }
   function stalkPanel(v) {
     return bake(PW, PH, (g) => {
       ribs(g, PH, true);
-      for (let k = 0; k < 3; k++) { const x0 = 90 + k * 190, y0 = 160 + k * 380; g.beginPath(); for (let q = 0; q <= 24; q++) { const yy = y0 + q * 14; g.lineTo(x0 + Math.sin(q / 24 * Math.PI * 2.4 + k) * 46, yy); } g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = "#86cc62"; g.lineWidth = 7; g.stroke(); }   // thin vines twining up it
       g.fillStyle = "rgba(40,70,30,.28)"; g.fillRect(0, PH - 60, PW, 60);   // the foot, in the road's shade
       if (v === 0) { g.beginPath(); g.moveTo(260, NODES[0] - 20); g.quadraticCurveTo(240, NODES[0] - 120, 300, NODES[0] - 170); g.strokeStyle = O; g.lineWidth = 28; g.stroke(); g.strokeStyle = STALKD; g.lineWidth = 16; g.stroke(); leaflet(g, 300, NODES[0] - 170, 120, 50, -1.0, LEAFL, 5); leaflet(g, 300, NODES[0] - 170, 100, 40, -2.4, LEAF, 5); }
       if (v === 1) { tendril(g, 330, NODES[1] - 120, 60, 0, 1.7, 9); trifol(g, 220, NODES[0] + 40, 140, -0.9, LEAF, 5); }
@@ -528,12 +532,14 @@ window.BEANSTALK = (() => {
     }, 0.9);
   }
   function stalkCol() { return bake(PW, 300, (g) => ribs(g, 300, false), 0.5); }   // the stalk on up, out of the top of the view
-  function joint() {   // a leaf stalk springing off a node: a collar round its foot, the stalk curving up and out, a big leaf
-    return bake(700, 800, (g) => {
-      g.beginPath(); g.moveTo(350, 790); g.bezierCurveTo(330, 660, 420, 540, 380, 430); g.strokeStyle = O; g.lineWidth = 64; g.stroke(); g.strokeStyle = STALKD; g.lineWidth = 46; g.stroke();
-      g.beginPath(); g.moveTo(336, 770); g.bezierCurveTo(316, 660, 404, 550, 368, 440); g.strokeStyle = "#7cc65a"; g.lineWidth = 10; g.stroke();
-      ell(g, 350, 770, 120, 30); fs(g, "#5aa646", 8);
-      trifol(g, 380, 430, 240, -1.75, LEAF, 8); tendril(g, 470, 620, 46, 0.5, 1.6, 9);
+  function joint(out) {   // a leaf stalk springing off a node: a swollen foot hugging the stem, the stalk arching up and OUT (out: -1 to the left, 1 to the right), a big leaf
+    return bake(900, 800, (g) => {
+      if (out < 0) { g.translate(900, 0); g.scale(-1, 1); }   // (baked the other way round for a stalk on your right: a still picture, not a flip in play)
+      g.beginPath(); g.moveTo(300, 790); g.bezierCurveTo(300, 640, 420, 520, 560, 470); g.strokeStyle = O; g.lineWidth = 62; g.stroke(); g.strokeStyle = STALKD; g.lineWidth = 44; g.stroke();
+      g.beginPath(); g.moveTo(290, 760); g.bezierCurveTo(292, 640, 404, 530, 552, 478); g.strokeStyle = "#7cc65a"; g.lineWidth = 10; g.stroke();
+      g.beginPath(); g.moveTo(170, 800); g.quadraticCurveTo(190, 700, 300, 690); g.quadraticCurveTo(420, 700, 440, 800); g.closePath(); fs(g, "#5aa646", 8);   // the swollen foot, a dome on the node
+      g.beginPath(); g.moveTo(230, 770); g.quadraticCurveTo(250, 720, 300, 716); g.strokeStyle = "#86cc66"; g.lineWidth = 9; g.stroke();
+      trifol(g, 560, 470, 300, -0.75, LEAF, 8); tendril(g, 200, 600, 44, 2.6, 1.6, 9, null, -1);
     }, 0.7);
   }
   function vrailPic() { return bake(300, 200, (g) => { for (const x of [40, 260]) { g.fillStyle = O; g.fillRect(x - 12, 40, 24, 160); g.fillStyle = LEAFD; g.fillRect(x - 7, 44, 14, 156); } g.beginPath(); g.moveTo(40, 70); g.quadraticCurveTo(150, 100, 260, 70); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = LEAF; g.lineWidth = 8; g.stroke(); }, 1); }
@@ -627,53 +633,147 @@ window.BEANSTALK = (() => {
       g.beginPath(); g.moveTo(110, 120); g.bezierCurveTo(170, 80, 250, 62, 320, 62); g.strokeStyle = c[2]; g.lineWidth = 10; g.stroke();
     }, 1.3);
   }
-  // THE TOP BLOSSOM: a giant bean blossom facing you, the road running into its heart through a great round opening
-  // (wider than the leaf road, so you pass right through it): coral petals all round, a flat golden glow round the
-  // opening (rings, no gradient), a ruffled rim of pale inner petals curling in. Inside it (world pieces, see the track):
-  // a tunnel of petals curling up and over you, gold stamens arching across, the finish banner on one, a golden floor.
-  const TB = { w: 2400, h: 1900, cx: 1200, hole: 700, holeTop: 480 };
-  const PIN = "#ffd6cc", PIND = "#f6b4a6", GLOW1 = "#ffe9a6", GLOW2 = "#fff4cc";
-  function topBloom() {
-    return bake(TB.w, TB.h, (g) => {
-      const C = TB.cx, B = TB.h, hr = TB.hole, cy = TB.holeTop + hr, c = BLC[0];
-      const petal2 = (a, len, wid, col, lw) => { g.save(); g.translate(C, cy); g.rotate(a); g.beginPath(); g.moveTo(-wid * 0.5, 0); g.bezierCurveTo(-wid * 1.1, -len * 0.5, -wid * 0.7, -len, 0, -len); g.bezierCurveTo(wid * 0.7, -len, wid * 1.1, -len * 0.5, wid * 0.5, 0); g.closePath(); fs(g, col, lw);
-        g.beginPath(); g.moveTo(0, -hr * 0.9); g.quadraticCurveTo(wid * 0.15, -len * 0.6, 0, -len * 0.92); g.strokeStyle = c[1]; g.lineWidth = 14; g.stroke();
-        g.beginPath(); g.moveTo(-wid * 0.45, -hr); g.bezierCurveTo(-wid * 0.85, -len * 0.5, -wid * 0.55, -len * 0.9, -wid * 0.1, -len * 0.95); g.strokeStyle = c[2]; g.lineWidth = 22; g.stroke(); g.restore(); };
-      for (let k = 0; k < 6; k++) petal2(-Math.PI * 0.64 + k * Math.PI * 0.256, 1060, 520, c[1], 14);   // the back petals (none hang below its foot)
-      for (let k = 0; k < 5; k++) petal2(-Math.PI * 0.51 + k * Math.PI * 0.256, 960, 480, c[0], 14);   // the front ones
-      // its foot: the petals' bases close round the opening's sides down to the floor (the floor widens out to meet them)
-      g.beginPath(); g.moveTo(C - 980, B); g.bezierCurveTo(C - 1010, cy + 200, C - 900, cy - 200, C - hr, cy - 200); g.lineTo(C + hr, cy - 200); g.bezierCurveTo(C + 900, cy - 200, C + 1010, cy + 200, C + 980, B); g.closePath(); fs(g, c[0], 14);
-      for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(C + sd * 900, B - 20); g.bezierCurveTo(C + sd * 930, cy + 300, C + sd * 870, cy, C + sd * (hr + 160), cy - 120); g.strokeStyle = c[2]; g.lineWidth = 22; g.stroke(); }
-      // the golden glow round the opening: flat rings, deep gold out to pale
-      const ring = (r, col) => { g.beginPath(); g.moveTo(C - r, B); g.lineTo(C - r, cy); g.arc(C, cy, r, Math.PI, 0); g.lineTo(C + r, B); g.closePath(); fs(g, col, 0); };
-      ring(hr + 190, GOLD); ring(hr + 140, GLOW1); ring(hr + 95, GLOW2);
-      g.beginPath(); g.moveTo(C - hr - 190, B); g.lineTo(C - hr - 190, cy); g.arc(C, cy, hr + 190, Math.PI, 0); g.lineTo(C + hr + 190, B); g.strokeStyle = O; g.lineWidth = 12; g.stroke();
-      for (let k = 0; k < 22; k++) { const a = Math.PI + (k + 0.5) / 22 * Math.PI, r1 = hr + 150, r2 = hr + 180; g.beginPath(); g.moveTo(C + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.lineTo(C + Math.cos(a) * r2, cy + Math.sin(a) * r2); g.strokeStyle = GOLDD; g.lineWidth = 9; g.stroke(); }   // pollen flecks
-      // the ruffled rim: pale inner petals all round the opening, curling in over its edge (down the sides too)
-      const rimPts = [];
-      for (const y of [B - 120, B - 400]) { rimPts.push([C - hr, y, Math.PI]); rimPts.push([C + hr, y, 0]); }
-      for (let k = 0; k <= 12; k++) { const a = Math.PI + k / 12 * Math.PI; rimPts.push([C + Math.cos(a) * hr, cy + Math.sin(a) * hr, a]); }
-      for (const [x, y, a] of rimPts) { g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2); ell(g, 0, -10, 84, 100); fs(g, PIN, 9); g.beginPath(); g.moveTo(-46, 30); g.quadraticCurveTo(0, -50, 46, 30); g.strokeStyle = PIND; g.lineWidth = 10; g.stroke(); g.restore(); }
-      g.save(); g.globalCompositeOperation = "destination-out"; g.beginPath(); g.moveTo(C - hr + 40, B + 2); g.lineTo(C - hr + 40, cy); g.arc(C, cy, hr - 40, Math.PI, 0); g.lineTo(C + hr - 40, B + 2); g.closePath(); g.fill(); g.restore();
-      // the rim's petals' tips curling in, over the cut (each a little lip, outlined)
-      for (const [x, y, a] of rimPts) { const ix = x - Math.cos(a) * 40, iy = y - Math.sin(a) * 40; g.save(); g.translate(ix, iy); g.rotate(a + Math.PI / 2); g.beginPath(); g.moveTo(-60, -6); g.quadraticCurveTo(0, 44, 60, -6); g.quadraticCurveTo(0, 18, -60, -6); g.closePath(); fs(g, PIND, 7); g.restore(); }
-    }, 0.55);
+  // THE TOP BLOSSOM (r3, Jaime: "didn't know those were petals"): ONE flower you drive into, its petals wrapped round
+  // you as one surface, drawn the house's known-good tunnel way (js/scenery-pancake.js's syrup falls, the mountain's
+  // Toot Toot Tunnel): RINGS, far to near, a cross-section on every 2nd road piece, each filling only the band between its
+  // outline and the next one on, so every line runs ALONG the tunnel: five cupped petals round you (lower ones lapped over
+  // the upper, an outlined edge at each lap, a lit rim beside it), each with its midrib and two side veins. The flower is
+  // coral-pink at the mouth, peach deeper in and gold at its heart (flat bands, no gradient). The farthest ring each frame
+  // is filled with the heart's pale gold: the light deep inside. The mouth (seen from the clouds) is a baked flower face
+  // whose hole is this same outline: five big rounded petals curling back, their coral undersides showing at the tips.
+  // The cross-section, world units (x across the road, y up): the base curve runs up the left wall, over and down.
+  const PT = { FOOT: 3400, WALL: 3200, Y0: 1500, RY: 3100, B: 170, D: 230 };   // (B: each petal's cup; D: how far a lapping edge sits in)
+  const PTX = [], PTY = [], PTE = [];   // the outline's points; each edge's colour (an index into a PCOL palette)
+  function ptBase(u) {   // the base curve at u (0 the left foot, 1 the right foot) and its outward normal
+    const s1 = 0.14, s2 = 0.86;
+    if (u < s1) { const q = u / s1; return [lerp(-PT.FOOT, -PT.WALL, Math.sin(q * Math.PI / 2)), PT.Y0 * q]; }
+    if (u > s2) { const q = (1 - u) / (1 - s2); return [lerp(PT.FOOT, PT.WALL, Math.sin(q * Math.PI / 2)), PT.Y0 * q]; }
+    const ph = Math.PI * (1 - (u - s1) / (s2 - s1)); return [PT.WALL * Math.cos(ph), PT.Y0 + PT.RY * Math.sin(ph)];
   }
-  // inside the blossom: a pair of great petals rising either side and curling over the road (v: their shape and colour)
-  const PA = { w: 2400, h: 1700 };
-  function petalArch(v) {
-    return bake(PA.w, PA.h, (g) => {
-      const B = PA.h, tipY = [260, 360, 200][v], inner = [PIN, "#ffe0d2", "#ffcfd8"][v], rim = [CORAL, CORALL, "#ff9aa8"][v], vein = [PIND, "#f4c0aa", "#f2a8b6"][v];
-      for (const sd of [-1, 1]) {
-        g.save(); if (sd > 0) { g.translate(PA.w, 0); g.scale(-1, 1); }   // (the right one drawn as the left one turned round: a still picture)
-        const tx = [800, 860, 740][v];
-        // the petal's back (its coral outside, seen at the rim), then its pale inside facing the road
-        g.beginPath(); g.moveTo(120, B); g.bezierCurveTo(10, 1100, 160, 380, 560, 220); g.bezierCurveTo(760, 140, tx, tipY - 60, tx + 40, tipY + 40); g.bezierCurveTo(tx - 60, tipY + 120, 760, 330, 600, 520); g.bezierCurveTo(470, 760, 560, 1200, 600, B); g.closePath(); fs(g, rim, 12);
-        g.beginPath(); g.moveTo(200, B); g.bezierCurveTo(110, 1100, 250, 470, 600, 320); g.bezierCurveTo(760, 250, tx - 40, tipY + 30, tx - 10, tipY + 70); g.bezierCurveTo(tx - 120, tipY + 130, 740, 400, 620, 580); g.bezierCurveTo(520, 800, 560, 1200, 580, B); g.closePath(); fs(g, inner, 0);
-        for (let k = 1; k < 2; k++) { g.beginPath(); g.moveTo(300 + k * 90, B); g.bezierCurveTo(240 + k * 70, 1100 - k * 30, 330 + k * 50, 620 - k * 40, 560 + k * 70, 400 - k * 20); g.strokeStyle = vein; g.lineWidth = 12; g.stroke(); }
-        ell(g, tx + 10, tipY + 60, 40, 22, 0.5); fs(g, rim, 8);   // the curled tip
-        g.restore();
+  const PLAP = [1, 1, 0, -1, -1];   // which end of each petal laps over its neighbour (1 its far end, -1 its near end, 0 neither)
+  (() => {
+    const TS = [0, 0.035, 0.08, 0.13, 0.22, 0.29, 0.31, 0.42, 0.485, 0.515, 0.58, 0.69, 0.71, 0.8, 0.88, 0.92, 0.965, 1];
+    const at = (u, off) => { const e = 1e-4, p = ptBase(u), q = ptBase(Math.min(1, u + e)), r = ptBase(Math.max(0, u - e)); let nx = q[1] - r[1], ny = -(q[0] - r[0]); const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+      if (p[1] < 1) { nx = Math.sign(p[0]); ny = 0; } return [p[0] + nx * off, Math.max(0, p[1] + ny * off)]; };
+    for (let pi = 0; pi < 5; pi++) {
+      const lap = PLAP[pi];
+      for (let k = 0; k < TS.length; k++) {
+        const t = TS[k], u = (pi + t) / 5, inset = (lap > 0 ? t : lap < 0 ? 1 - t : 0), d = PT.D * Math.max(0, (inset - 0.75) / 0.25) ** 2;
+        const P = at(u, PT.B * Math.sin(Math.PI * t) - d);
+        if (k === 0 && pi > 0) {   // the step between this petal and the last (side-on to you: it hardly shows; in the shade)
+          PTE.push(4);
+        } else if (k > 0) {
+          const tm = (TS[k - 1] + t) / 2, top = lap > 0 ? 1 - tm : lap < 0 ? tm : 9, tuck = lap > 0 ? tm : lap < 0 ? 1 - tm : Math.min(tm, 1 - tm);
+          PTE.push(top < 0.04 ? 0 : top < 0.1 ? 1 : tuck < 0.13 ? 4 : Math.abs(tm - 0.5) < 0.03 ? 3 : Math.abs(tm - 0.3) < 0.02 || Math.abs(tm - 0.7) < 0.02 ? 5 : pi % 2 ? 6 : 2);
+        }
+        PTX.push(P[0]); PTY.push(P[1]);
       }
+    }
+  })();
+  const PTS_T = (j) => j / 17;
+  const PTN = PTX.length, PTS = { N: new Float32Array(PTN * 2), F: new Float32Array(PTN * 2), FE: new Float32Array(PTN * 2), T: new Float32Array(PTN * 2), tn: -1, have: false, a: 1, CH: 600 };
+  const PTIP = [2, 1, 3, 0, 4], PTW = new Float32Array(18);
+  for (let j = 0; j < 18; j++) PTW[j] = Math.pow(Math.sin(Math.PI * PTS_T(j)), 0.8);   // (the order the petal tips inside are drawn: the lower ones lap over the upper)
+  // the flower's colours, mouth to heart: [the lap's outline, lit rim, petal, midrib, tucked shade, side vein, petal (alt)]
+  const PCOL = [
+    [O, "#fff0ee", "#ffc4c0", "#f08f8c", "#f4a4a2", "#ffdcd8", "#ffbab8"],
+    [O, "#ffe8ea", "#ffb4b6", "#e98088", "#ee949a", "#ffd0d2", "#ffaaae"],
+    [O, "#fff8de", "#ffe3a2", "#eebc58", "#f0c670", "#fff0c4", "#ffdc92"]];
+  const PORD = [4, 2, 6, 5, 3, 1, 0];   // (the order they're filled: the tucked shade first, the laps' lit rims and outlines last, over the petal they lap)
+  const HEART = "#fff4cc", PIN = "#ffd6cc", PIND = "#f6b4a6", GLOW1 = "#ffe9a6", GLOW2 = "#fff4cc";
+  function petalRing(g, sp, sx, sy, ww, clip, t, draw, SP, DPR) {
+    if (PTS.a < 1 && !sp.portal) return;   // (the mouth still easing in out of the haze: the inside waits for it)
+    const u = ww / 1300, N = PTS.N, F = PTS.F, E = PTS.FE, CH = PTS.CH;
+    if (!sp.portal && !sp.exit && PTS.have && (sp.n & 1) && ww < 60) return;   // (far off, every other ring is enough: the bands just run to the next)
+    for (let k = 0; k < PTN; k++) { N[k * 2] = sx + PTX[k] * u; N[k * 2 + 1] = sy - PTY[k] * u; }
+    const clipIt = clip != null && clip < sy - 1;
+    if (clipIt) { g.save(); g.beginPath(); g.rect(-4000, -9000, 12000, clip + 9000); g.clip(); }
+    if (!PTS.have && !sp.portal) {   // the farthest ring in view: the heart's glow fills it (the light deep in the flower)
+      g.beginPath(); g.moveTo(N[0], N[1]); for (let k = 1; k < PTN; k++) g.lineTo(N[k * 2], N[k * 2 + 1]); g.closePath(); g.fillStyle = HEART; g.fill();
+      const hr = 1700 * u, hy = sy - 2300 * u; if (hr > 1.5) {   // ...and the flower's golden heart at the end of it: a round boss ringed with anthers
+        g.beginPath(); for (let k = 0; k < 10; k++) { const a = k * 0.6283, cx = sx + Math.cos(a) * hr, cy = hy + Math.sin(a) * hr * 0.9; g.moveTo(cx + hr * 0.3, cy); g.arc(cx, cy, hr * 0.3, 0, Math.PI * 2); } g.fillStyle = GOLDD; g.fill();
+        g.beginPath(); g.arc(sx, hy, hr, 0, Math.PI * 2); g.fillStyle = GOLD; g.fill(); g.strokeStyle = O; g.lineWidth = Math.max(1, 30 * u); g.stroke();
+        g.beginPath(); g.arc(sx - hr * 0.2, hy - hr * 0.2, hr * 0.5, 0, Math.PI * 2); g.fillStyle = GLOW1; g.fill(); }
+    }
+    if (PTS.have && sy - 4800 * u < CH + 50) {
+      for (let k = 0; k < PTN * 2; k += 2) {   // the far outline pushed a pixel on into the farther band: no hairline seams
+        const dx = F[k] - N[k], dy = F[k + 1] - N[k + 1], e = 1 / Math.max(1, Math.abs(dx) + Math.abs(dy)); E[k] = F[k] + dx * e; E[k + 1] = F[k + 1] + dy * e;
+      }
+      const pal = PCOL[sp.n < 22 ? 0 : sp.n < 44 ? 1 : 2], seam = ww > 500;
+      for (let ci = 0; ci < 7; ci++) {
+        const c = PORD[ci]; g.beginPath();
+        for (let k = 0; k < PTN - 1; k++) {   // (each edge's quad runs a pixel past its ends, under its neighbours)
+          if (PTE[k] !== c) continue; const a = k * 2, b = a + 2;
+          let dx = N[b] - N[a], dy = N[b + 1] - N[a + 1], e = 0.9 / Math.max(0.9, Math.abs(dx) + Math.abs(dy)); dx *= e; dy *= e;
+          let fx = E[b] - E[a], fy = E[b + 1] - E[a + 1], f = 0.9 / Math.max(0.9, Math.abs(fx) + Math.abs(fy)); fx *= f; fy *= f;
+          g.moveTo(N[a] - dx, N[a + 1] - dy); g.lineTo(N[b] + dx, N[b + 1] + dy); g.lineTo(E[b] + fx, E[b + 1] + fy); g.lineTo(E[a] - fx, E[a + 1] - fy); g.closePath();
+        }
+        g.fillStyle = pal[c]; g.fill(); if (seam) { g.strokeStyle = pal[c]; g.lineWidth = 1.2; g.stroke(); }
+      }
+    }
+    if (!sp.portal && (sp.n & 7) === 4) { PTS.T.set(N); PTS.tn = sp.n; }   // (kept: the far end of the next whorl of petal tips)
+    if (!sp.portal && (sp.n & 7) === 0 && PTS.tn === sp.n + 4 && ww > 10 && sy - 4800 * u < CH + 50) {   // A WHORL OF PETAL TIPS: the next petals in, each a round tip lapping toward you
+      const T2 = PTS.T, pal = PCOL[sp.n < 22 ? 0 : sp.n < 44 ? 1 : 2], lw = Math.max(1, 26 * u);
+      const off = (sp.n & 15) === 8 ? 9 : 0;   // (every other whorl sits half a petal round: they lap like a rose's)
+      for (let q = off ? 1 : 0; q < 5; q++) {
+        const j0 = PTIP[q] * 18 - off; if (j0 < 0 || j0 + 17 >= PTN) continue; g.beginPath();
+        for (let j = 0; j < 18; j++) { const a = (j0 + j) * 2, w = PTW[j]; const x = T2[a] + (N[a] - T2[a]) * w, y = T2[a + 1] + (N[a + 1] - T2[a + 1]) * w; if (j) g.lineTo(x, y); else g.moveTo(x, y); }
+        for (let j = 17; j >= 0; j--) { const a = (j0 + j) * 2; g.lineTo(T2[a], T2[a + 1]); }
+        g.closePath(); g.fillStyle = pal[PTIP[q] % 2 ? 6 : 2]; g.fill();
+        g.beginPath(); for (let j = 1; j < 17; j++) { const a = (j0 + j) * 2, w = PTW[j] * 0.86; const x = T2[a] + (N[a] - T2[a]) * w, y = T2[a + 1] + (N[a + 1] - T2[a + 1]) * w; if (j > 1) g.lineTo(x, y); else g.moveTo(x, y); }
+        g.strokeStyle = pal[1]; g.lineWidth = lw * 1.6; g.stroke();   // its lit edge
+        g.beginPath(); for (let j = 0; j < 18; j++) { const a = (j0 + j) * 2, w = PTW[j]; const x = T2[a] + (N[a] - T2[a]) * w, y = T2[a + 1] + (N[a + 1] - T2[a + 1]) * w; if (j) g.lineTo(x, y); else g.moveTo(x, y); }
+        g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+      }
+    }
+    if (sp.portal) { if (PTS.a < 0.99) g.globalAlpha = PTS.a; draw(SP.bloomface, sx, sy, BF.w * BF.k * u, clip); g.globalAlpha = 1; }
+    if (clipIt) g.restore();
+    const tmp = PTS.F; PTS.F = PTS.N; PTS.N = tmp; PTS.have = true;
+  }
+  // THE MOUTH: the blossom facing you (1 px = 6 world units, its floor at the bottom, the road's centre at BF.cx); its
+  // hole is the ring outline above. Five big rounded petals open out round the hole, the lower ones lapped over the upper
+  // as inside; each curls back at its tip (the coral underside showing), a midrib and veins running out from the hole;
+  // the coral back petals behind them. Pale inside, coral outside: a bean blossom you can't mistake.
+  const BF = { w: 2600, h: 1900, cx: 1300, k: 6 };
+  function bloomFace() {
+    return bake(BF.w, BF.h, (g) => {
+      const k = 1 / BF.k, C = BF.cx, B = BF.h, cy = B - PT.Y0 * k, X = (x) => C + x * k, Y = (y) => B - y * k;
+      const hole = () => { g.moveTo(X(PTX[0]), Y(PTY[0])); for (let j = 1; j < PTN; j++) g.lineTo(X(PTX[j]), Y(PTY[j])); g.lineTo(X(PTX[PTN - 1]), B + 10); g.lineTo(X(PTX[0]), B + 10); g.closePath(); };
+      // the back petals (coral, their backs to you), showing between and beyond the front ones
+      for (let j = 0; j < 4; j++) { const a = Math.PI * (0.94 - j * 0.29); g.save(); g.translate(C, cy); g.rotate(-a + Math.PI / 2);
+        g.beginPath(); g.moveTo(-360, 0); g.bezierCurveTo(-560, -560, -380, -980, 0, -1010); g.bezierCurveTo(380, -980, 560, -560, 360, 0); g.closePath(); fs(g, "#ff9ea4", 14);
+        g.beginPath(); g.moveTo(0, -300); g.quadraticCurveTo(30, -700, 0, -960); g.strokeStyle = "#ee8088"; g.lineWidth = 14; g.stroke(); g.restore(); }
+      // the five front petals, drawn upper first so the lower ones lap over them (as inside); each a broad rounded lobe
+      for (const pi of [2, 1, 3, 0, 4]) {
+        const j0 = pi * 18, j1 = j0 + 17, m = j0 + 9, mx = PTX[m], my = PTY[m] - PT.Y0;
+        let ax = mx, ay = my; const l = Math.hypot(ax, ay) || 1; ax /= l; ay /= l;
+        if (pi === 0 || pi === 4) { ax = Math.sign(mx); ay = 0.32; const l2 = Math.hypot(ax, ay); ax /= l2; ay /= l2; }
+        const L = [2300, 2900, 3200, 2900, 2300][pi], wd = [2300, 2700, 2900, 2700, 2300][pi];
+        const tx = PTX[m] + ax * L, ty = PTY[m] + ay * L, px = ay, py = -ax;   // its tip; across it (toward its first edge)
+        const sx0 = PTX[j0], sy0 = PTY[j0], sx1 = PTX[j1], sy1 = PTY[j1];
+        const lx = tx + px * wd * 0.5 - ax * wd * 0.32, ly = ty + py * wd * 0.5 - ay * wd * 0.32, rx = tx - px * wd * 0.5 - ax * wd * 0.32, ry = ty - py * wd * 0.5 - ay * wd * 0.32;   // its shoulders
+        const edge = () => { g.moveTo(X(sx0), Y(sy0));
+          g.bezierCurveTo(X(sx0 + ax * L * 0.3 + px * wd * 0.2), Y(sy0 + ay * L * 0.3 + py * wd * 0.2), X(lx - ax * wd * 0.3), Y(ly - ay * wd * 0.3), X(lx), Y(ly));
+          g.bezierCurveTo(X(lx + ax * wd * 0.5), Y(ly + ay * wd * 0.5), X(rx + ax * wd * 0.5), Y(ry + ay * wd * 0.5), X(rx), Y(ry));   // the round tip
+          g.bezierCurveTo(X(rx - ax * wd * 0.3), Y(ry - ay * wd * 0.3), X(sx1 + ax * L * 0.3 - px * wd * 0.2), Y(sy1 + ay * L * 0.3 - py * wd * 0.2), X(sx1), Y(sy1)); };
+        g.beginPath(); edge(); for (let j = j1 - 1; j >= j0; j--) g.lineTo(X(PTX[j]), Y(PTY[j]));
+        g.closePath(); fs(g, pi % 2 ? "#ffbab8" : "#ffc4c0", 0);
+        g.save(); g.clip();
+        const bx = PTX[m] + ax * 200, by = PTY[m] + ay * 200, ex = tx - ax * wd * 0.42, ey = ty - ay * wd * 0.42;
+        g.beginPath(); g.moveTo(X(bx), Y(by)); g.quadraticCurveTo(X(lerp(bx, ex, 0.5) + px * 120), Y(lerp(by, ey, 0.5) + py * 120), X(ex), Y(ey)); g.strokeStyle = "#f08f8c"; g.lineWidth = 20; g.stroke();   // its midrib
+        g.beginPath(); for (let v = 1; v <= 3; v++) for (let sd = -1; sd <= 1; sd += 2) { const f = v / 4, sx2 = lerp(bx, ex, f), sy2 = lerp(by, ey, f), l2 = wd * (0.42 - f * 0.08);   // side veins branching off it, curving out toward the edge
+          g.moveTo(X(sx2), Y(sy2)); g.quadraticCurveTo(X(sx2 + px * sd * l2 * 0.5 + ax * l2 * 0.1), Y(sy2 + py * sd * l2 * 0.5 + ay * l2 * 0.1), X(sx2 + px * sd * l2 + ax * l2 * 0.45), Y(sy2 + py * sd * l2 + ay * l2 * 0.45)); }
+        g.strokeStyle = "#f4a4a2"; g.lineWidth = 11; g.stroke();
+        // the round tip curling back toward you: its pale underside, a crescent along the tip's edge
+        g.beginPath(); g.moveTo(X(lx), Y(ly)); g.bezierCurveTo(X(lx + ax * wd * 0.5), Y(ly + ay * wd * 0.5), X(rx + ax * wd * 0.5), Y(ry + ay * wd * 0.5), X(rx), Y(ry));
+        g.bezierCurveTo(X(rx + ax * wd * 0.12), Y(ry + ay * wd * 0.12), X(lx + ax * wd * 0.12), Y(ly + ay * wd * 0.12), X(lx), Y(ly)); g.closePath();
+        g.fillStyle = "#fff0ee"; g.fill(); g.strokeStyle = O; g.lineWidth = 10; g.stroke();
+        g.restore();
+        g.beginPath(); edge(); g.strokeStyle = O; g.lineWidth = 14; g.stroke();
+        g.beginPath(); for (let j = j0; j <= j1; j++) { const x = X(PTX[j]), y = Y(PTY[j]); if (j === j0) g.moveTo(x, y); else g.lineTo(x, y); } g.strokeStyle = "#fff0ee"; g.lineWidth = 34; g.stroke();   // the lit rim round the hole
+      }
+      g.save(); g.globalCompositeOperation = "destination-out"; g.beginPath(); hole(); g.fill(); g.restore();
+      g.beginPath(); g.moveTo(X(PTX[0]), Y(PTY[0])); for (let j = 1; j < PTN; j++) g.lineTo(X(PTX[j]), Y(PTY[j])); g.strokeStyle = O; g.lineWidth = 12; g.lineJoin = "round"; g.stroke();
     }, 0.5);
   }
   // the finish: two gold stamens rising either side and arching across, anthers at their tips, the banner hung between
@@ -695,11 +795,13 @@ window.BEANSTALK = (() => {
   // a stamen standing on the blossom's floor: a gold filament leaning a little, a plump anther, pollen dots
   function stamen(v) {
     return bake(300, 1100, (g) => {
-      const lean = v ? 40 : -30;
+      const lean = v ? 26 : -22;
       ell(g, 150, 1086, 70, 14); g.fillStyle = "rgba(200,120,40,.25)"; g.fill();
-      g.beginPath(); g.moveTo(150, 1100); g.bezierCurveTo(150, 800, 150 + lean, 420, 150 + lean * 1.4, 190); g.strokeStyle = O; g.lineWidth = 36; g.stroke(); g.strokeStyle = YEL; g.lineWidth = 22; g.stroke();
-      ell(g, 150 + lean * 1.4, 150, 64, 90, lean * 0.004); fs(g, v ? GOLD : GOLDD, 9);
-      for (const [x, y] of [[-20, -30], [18, 10], [-6, 40]]) { circ(g, 150 + lean * 1.4 + x, 150 + y, 9); g.fillStyle = "#fff2b8"; g.fill(); }
+      g.beginPath(); g.moveTo(150, 1100); g.bezierCurveTo(150, 800, 150 + lean, 440, 150 + lean * 1.4, 230); g.strokeStyle = O; g.lineWidth = 58; g.stroke(); g.strokeStyle = YEL; g.lineWidth = 40; g.stroke();
+      g.beginPath(); g.moveTo(140, 1090); g.bezierCurveTo(140, 800, 140 + lean, 440, 140 + lean * 1.4, 240); g.strokeStyle = "#fff2b8"; g.lineWidth = 10; g.stroke();
+      const ax = 150 + lean * 1.4; ell(g, ax, 160, 80, 110, lean * 0.004); fs(g, v ? GOLD : GOLDD, 10);   // a big pollen head, fuzzy with pollen
+      for (let k = 0; k < 12; k++) { const a = k * 0.5236; circ(g, ax + Math.cos(a) * 80, 160 + Math.sin(a) * 110, 17); fs(g, v ? GOLD : GOLDD, 7); }
+      for (const [x, y] of [[-28, -40], [22, -6], [-8, 44], [30, 50], [-36, 20]]) { circ(g, ax + x, 160 + y, 14); g.fillStyle = "#fff2b8"; g.fill(); }
     }, 0.8);
   }
 
@@ -712,7 +814,6 @@ window.BEANSTALK = (() => {
       const gr = c.createLinearGradient(0, 0, 0, (horizon + 40) * DPR); for (const [p, col] of stops) gr.addColorStop(p, col);
       c.fillStyle = gr; c.fillRect(0, 0, (W + 40) * DPR, (horizon + 40) * DPR);
     }, 1);
-    const bands = (cols, at) => A.bake((W + 40) * DPR, (horizon + 40) * DPR, (c) => { const hh = (horizon + 40) * DPR; c.fillStyle = cols[0]; c.fillRect(0, 0, (W + 40) * DPR, hh); for (let k = 0; k < at.length; k++) { c.fillStyle = cols[k + 1]; c.fillRect(0, Math.round(hh * at[k]), (W + 40) * DPR, hh); } }, 1);   // a sunset in flat bands
     const tile = (h, fn) => A.bake(w * DPR, h * DPR, (c) => { c.scale(DPR, DPR); c.lineJoin = "round"; c.lineCap = "round"; fn(c, h); }, 1);
     // LEG 1: far hills with hedgerows and round trees, a far row of garden (fences, a cottage roof, canes) on the horizon
     const hlh = Math.round(H * 0.16), hills = tile(hlh, (c, h) => { seed = 21;
@@ -727,13 +828,28 @@ window.BEANSTALK = (() => {
       for (let x = 60; x < w; x += 180 + rnd() * 140) { if (rnd() < 0.4) { c.beginPath(); c.moveTo(x - 22, h * 0.6); c.lineTo(x, h * 0.18); c.lineTo(x + 22, h * 0.6); c.closePath(); c.fillStyle = "#a8744c"; c.fill(); c.fillStyle = "#efe4cc"; c.fillRect(x - 16, h * 0.6, 32, h * 0.2); }
         else { for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(x + k * 6 - 6, h * 0.75); c.lineTo(x, h * 0.12); c.strokeStyle = "#cdb27a"; c.lineWidth = 1.5; c.stroke(); } c.beginPath(); c.arc(x, h * 0.42, 6, 0, Math.PI * 2); c.fillStyle = "#86bb78"; c.fill(); } } });
     // LEG 3: the sea of clouds at sunset, three layers of lumpy tops (far lilac, then pink, then near peach)
-    const SEA = [["#e4b8c8", "#d0a0b8", 0.06, 10], ["#f8d2bc", "#ecb6a6", 0.1, 16], ["#fff0dc", "#f6d2bc", 0.16, 26]];
+    const SEA = [["#e4b8c8", "#d0a0b8", 0.06, 10], ["#f8d2bc", "#ecb6a6", 0.1, 16], ["#fff0dc", "#f6d2bc", 0.16, 26], ["#ffe2c8", "#f4c0a0", 0.2, 38]];
     const sea = SEA.map(([top, under, dh, r], k) => { const th = Math.round(H * dh) + 30;
-      return { h: th, img: tile(th, (c, h) => { seed = 80 + k * 9;
-        c.beginPath(); c.moveTo(0, h); let x = 0; while (x < w + r) { const rr2 = r * (0.7 + rnd() * 0.6); c.arc(x, h * 0.45 + rnd() * h * 0.15, rr2, Math.PI, 0); x += rr2 * 1.4; } c.lineTo(w + r, h); c.closePath();
-        c.fillStyle = top; c.fill(); c.strokeStyle = "rgba(122,78,50,.35)"; c.lineWidth = 1.2; c.stroke();
-        c.fillStyle = under; c.fillRect(0, h * 0.78, w, h * 0.22);
+      return { h: th, img: tile(th, (c, h) => { seed = 80 + k * 9;   // (r3: solid lumps, every one a whole round, outlined first and filled over: no lines showing through)
+        const bumps = []; let x = 0; while (x < w - r * 0.6) { const rr2 = r * (0.7 + rnd() * 0.6); bumps.push([x, h * 0.45 + rnd() * h * 0.15 + rr2 * 0.3, rr2]); x += rr2 * 1.3; }
+        c.beginPath(); for (let o = -w; o <= w; o += w) for (const [bx, by, br] of bumps) { c.moveTo(bx + o + br, by); c.arc(bx + o, by, br, 0, Math.PI * 2); } c.strokeStyle = "rgba(122,78,50,.38)"; c.lineWidth = 2.4; c.stroke();
+        c.fillStyle = top; c.fill(); c.fillRect(0, h * 0.62, w, h);
+        c.fillStyle = under; c.fillRect(0, h * 0.8, w, h * 0.2);
       }) }; });
+    // LEG 3's sky: long flat cloud bands across the sunset, lumpy and rounded at their ends (no stripes, no outlines)
+    const cbh = Math.max(60, Math.round(horizon * 0.9)), cbands = tile(cbh, (c, h) => { seed = 140;   // (r3 review: broken lumpy clouds in two or three sizes, flat bottoms, wrapping round the tile's ends)
+      for (const [y0, th, col, lit, n] of [[0.24, 0.1, "#a986c0", "#b898ca", 4], [0.48, 0.13, "#e9a2b4", "#f2b4c0", 3], [0.74, 0.16, "#ffc0a4", "#ffd0b4", 3]]) {
+        for (let k = 0; k < n; k++) {
+          const t2 = h * th * (0.7 + rnd() * 0.6), len = t2 * (5 + rnd() * 7), x = (k + rnd() * 0.6) * w / n, y = h * (y0 + (rnd() - 0.5) * 0.08), m = 3 + Math.floor(rnd() * 4), hx = [], hr = [];
+          for (let j = 0; j < m; j++) { hx.push(len * (j + 0.5) / m + (rnd() - 0.5) * len * 0.1); hr.push(t2 * (0.55 + rnd() * 0.75) * (0.6 + 0.4 * Math.sin(Math.PI * (j + 0.5) / m))); }
+          for (let o = -w; o <= w; o += w) {
+            c.save(); c.beginPath(); c.rect(x + o - t2 * 3, y - t2 * 4, len + t2 * 6, t2 * 4.4); c.clip();
+            c.beginPath(); for (let j = 0; j < m; j++) { c.moveTo(x + o + hx[j] + hr[j] * 1.6, y); c.ellipse(x + o + hx[j], y, hr[j] * 1.6, hr[j], 0, 0, Math.PI * 2); } c.fillStyle = col; c.fill();
+            c.beginPath(); for (let j = 0; j < m; j++) { c.moveTo(x + o + hx[j] + hr[j] * 1.2, y + hr[j] * 0.2); c.ellipse(x + o + hx[j], y + hr[j] * 0.2, hr[j] * 1.2, hr[j] * 0.5, 0, 0, Math.PI * 2); } c.fillStyle = lit; c.fill();   // the low sun lighting its underside
+            c.restore();
+          }
+        }
+      } });
     // far stalk tops poking up out of the cloud sea, each with a blossom
     const ft = A.bake(120 * DPR, 260 * DPR, (c) => { c.scale(DPR, DPR); c.lineJoin = "round";
       c.fillStyle = "#5fa24c"; c.fillRect(48, 70, 24, 190); c.strokeStyle = O; c.lineWidth = 2; c.strokeRect(48, 70, 24, 190);
@@ -742,19 +858,18 @@ window.BEANSTALK = (() => {
     const hh = Math.round(H * 0.16), haze = (col) => A.bake((W + 40) * DPR, hh * DPR, (c) => {
       const gr = c.createLinearGradient(0, 0, 0, hh * DPR); gr.addColorStop(0, `rgba(${col},0)`); gr.addColorStop(0.5, `rgba(${col},.55)`); gr.addColorStop(1, `rgba(${col},0)`);
       c.fillStyle = gr; c.fillRect(0, 0, (W + 40) * DPR, hh * DPR); }, 1);
-    const sunset = A.bake(200 * DPR, 200 * DPR, (c) => { c.scale(DPR, DPR); c.beginPath(); c.arc(100, 100, 70, 0, Math.PI * 2); c.fillStyle = "#ffcf6a"; c.fill(); c.strokeStyle = O; c.lineWidth = 2.5; c.stroke(); }, 1);
-    const pinkCloud = A.bake(240 * DPR, 98 * DPR, (c) => { c.scale(DPR, DPR); c.drawImage(SC().cloudArt(0, 1), 0, 0, 240, 98); c.globalCompositeOperation = "source-atop"; c.fillStyle = "rgba(255,170,160,.45)"; c.fillRect(0, 0, 240, 98); }, 1);
-    sky = { key: W + "x" + H + "x" + DPR, w, hlh, hills, frh, farRow, sea, ft, hh,
-      grad: [grad([[0, "#9fd4f4"], [0.6, "#cdeaf2"], [1, "#fbe8c8"]]), grad([[0, "#4fb0ec"], [0.6, "#9fdcf2"], [1, "#e6f6ee"]]), bands(["#7a62aa", "#d4849c", "#ffc08a"], [0.45, 0.78])],
+    const sunset = A.bake(200 * DPR, 200 * DPR, (c) => { c.scale(DPR, DPR); c.beginPath(); c.arc(100, 100, 84, 0, Math.PI * 2); c.fillStyle = "rgba(255,228,160,.45)"; c.fill(); c.beginPath(); c.arc(100, 100, 70, 0, Math.PI * 2); c.fillStyle = "#ffcf6a"; c.fill(); c.strokeStyle = O; c.lineWidth = 2.5; c.stroke(); }, 1);
+    sky = { key: W + "x" + H + "x" + DPR, w, hlh, hills, frh, farRow, sea, ft, hh, cbh, cbands,
+      grad: [grad([[0, "#9fd4f4"], [0.6, "#cdeaf2"], [1, "#fbe8c8"]]), grad([[0, "#4fb0ec"], [0.6, "#9fdcf2"], [1, "#e6f6ee"]]), grad([[0, "#6c5aa6"], [0.42, "#a77aae"], [0.72, "#e99aa2"], [1, "#ffc898"]])],
       haze: [haze("255,244,222"), haze("226,244,252"), haze("255,206,180")],
-      sun: A.bake(Math.round(H * 0.34 * DPR), Math.round(H * 0.34 * DPR), (c) => { const r = H * 0.17 * DPR; c.beginPath(); c.arc(r, r, r * 0.62, 0, Math.PI * 2); c.fillStyle = "#ffd75e"; c.fill(); c.strokeStyle = O; c.lineWidth = 2.5 * DPR; c.stroke(); c.beginPath(); c.arc(r * 0.86, r * 0.84, r * 0.2, 0, Math.PI * 2); c.fillStyle = "#ffe89a"; c.fill(); }, 1), sunset, pinkCloud,   // a flat sun disc (no halo)
+      sun: A.bake(Math.round(H * 0.34 * DPR), Math.round(H * 0.34 * DPR), (c) => { const r = H * 0.17 * DPR; c.beginPath(); c.arc(r, r, r * 0.62, 0, Math.PI * 2); c.fillStyle = "#ffd75e"; c.fill(); c.strokeStyle = O; c.lineWidth = 2.5 * DPR; c.stroke(); c.beginPath(); c.arc(r * 0.86, r * 0.84, r * 0.2, 0, Math.PI * 2); c.fillStyle = "#ffe89a"; c.fill(); }, 1), sunset,   // a flat sun disc (no halo)
       clouds: [0, 1].map((k) => { const cw = W * [0.14, 0.2][k]; return { img: SC().cloudArt(k, cw * DPR / 240), w: cw }; }),
       mix: A.bake(W * DPR, H * DPR, () => {}, 1) };
   }
   const px = (v, DPR) => Math.round(v * DPR) / DPR;
   function strip(g, img, w, h, off, y, W) { for (let k = -1; k <= 1; k++) { const ox = off + k * w; if (ox > W || ox + w < 0) continue; g.drawImage(img, ox, y, w, h); } }
   // the stalk landmarks: a speed-limited glide toward where they stand (they never jump across the sky)
-  const LM = { x: null, h: 0, t: 0 };
+  const LM = { x: null, h: 0, w: 0, wk: 0, tw: false, t: 0 };
   let skyK = 0, alt = 0, rollA = 0, zone = "start", camI = 0, legNow = 0;
   const RM = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   function rollFor(z) { return RM || !TR || !TR.rollAt ? 0 : TR.rollAt(z); }
@@ -769,17 +884,21 @@ window.BEANSTALK = (() => {
       const pull = s.p1.camera.z > 1 ? 1 : 0; target = lerp(farX, road + W * 0.04, pull);
       slide = clamp((i - (st.stalk + 24)) / 26, 0, 1);   // past the root arch: it slides off to the right (you're at its foot now)
     } else if (i >= st.leaf1 - 30 && i < st.spiral2 + 20) {   // LEG 2: the twin stalk across the gap, ahead and a little left
-      const dA = Math.max(0, st.spiral2 - i), near = clamp(1 - dA / 200, 0, 1);
-      h = H * (2.2 + 2.4 * near);
-      const s = TR.segs[(i + Math.min(dA + 30, 200)) % N], road = s.p1.camera.z > 1 ? clamp(s.p1.screen.x, -W * 0.6, W * 1.6) : W * 0.5;
-      target = road - W * (0.12 + 0.25 * near);
+      // (r3: once the twin's own wall, the road winding up round it, is in view, its body lines up with that wall and is as
+      // wide as it, so there's ONE twin stalk: the wall in front, its body below the leaves down to the patch)
+      let lo = 1e9, hi = -1e9;
+      for (let k = Math.max(0, st.spiral2 - i); k < 200; k++) { const s = TR.segs[(i + k) % N]; if (s.i >= st.tendril) break; const P = s.p1.screen; if (s.p1.camera.z <= 200 || !P.scale) continue; const x = P.x - 1.6 * P.w; if (x < lo) lo = x; if (x > hi) hi = x; }
+      if (hi > lo + 1) { target = (lo + hi) / 2; LM.wk = (hi - lo) / 0.5; h = H * 1.25 + H * 0.35; }
+      else { const dA = Math.max(0, st.spiral2 - i), near = clamp(1 - dA / 200, 0, 1), s = TR.segs[(i + Math.min(dA + 30, 200)) % N], road = s.p1.camera.z > 1 ? clamp(s.p1.screen.x, -W * 0.6, W * 1.6) : W * 0.5;
+        target = road - W * 0.12; LM.wk = W * 0.06; h = H * 1.25 + H * 0.35; }
       slide = -clamp((i - (st.spiral2 - 6)) / 24, 0, 1);
     }
     if (target == null) { LM.x = null; return; }
     const dt = clamp(t - LM.t, 0, 0.2); LM.t = t;
-    if (LM.x == null || dt === 0) { LM.x = target; LM.h = h; }
-    else { const lim = W * 0.35 * dt; LM.x += clamp((target - LM.x) * Math.min(1, dt * 2.5), -lim, lim); LM.h += (h - LM.h) * Math.min(1, dt * 3); }
-    const hgt = LM.h, wid = hgt * SMK.w / SMK.h, x0 = LM.x - wid / 2 + slide * W * 1.4;
+    const twin = i >= st.leaf1 - 30, wk = twin ? LM.wk : h * SMK.w / SMK.h;
+    if (LM.x == null || dt === 0 || LM.tw !== twin) { LM.x = target; LM.h = h; LM.w = wk; LM.tw = twin; }
+    else { const lim = W * 0.35 * dt; LM.x += clamp((target - LM.x) * Math.min(1, dt * (twin ? 6 : 2.5)), -lim * (twin ? 3 : 1), lim * (twin ? 3 : 1)); LM.h += (h - LM.h) * Math.min(1, dt * 3); LM.w += (wk - LM.w) * Math.min(1, dt * (twin ? 6 : 3)); }
+    const hgt = LM.h, wid = LM.w, x0 = LM.x - wid / 2 + slide * W * 1.4;
     const base = i < st.stalk + 60 ? horizon + hgt * 0.03 : H * 1.25;   // the twin stalk's foot is far down in the patch below
     if (x0 > W || x0 + wid < 0) return;
     g.drawImage(A.pick(SPR.stalkmark, wid * DPR * 1.2), px(x0, DPR), px(base - hgt, DPR), wid, hgt);
@@ -850,14 +969,14 @@ window.BEANSTALK = (() => {
     for (let k = 0; k < 14; k++) { const sx = mod(k * 97.3 - skyX * 0.02, W + 40) - 20, sy = horizon * (0.04 + (k * 37 % 30) / 100), tw = 0.4 + 0.6 * Math.abs(Math.sin(t * 1.3 + k)), r = H * 0.006 * (0.6 + (k % 3) * 0.3);
       g.globalAlpha = tw * 0.8; g.fillStyle = "#fff6d8"; g.beginPath(); g.moveTo(sx, sy - r * 2); g.lineTo(sx + r * 0.5, sy - r * 0.5); g.lineTo(sx + r * 2, sy); g.lineTo(sx + r * 0.5, sy + r * 0.5); g.lineTo(sx, sy + r * 2); g.lineTo(sx - r * 0.5, sy + r * 0.5); g.lineTo(sx - r * 2, sy); g.lineTo(sx - r * 0.5, sy - r * 0.5); g.closePath(); g.fill(); }
     g.globalAlpha = 1;
-    const sr = H * 0.24, sunX = mod(W * 0.66 - skyX * 0.04, W * 1.6) - W * 0.3;
-    g.drawImage(sky.sunset, px(sunX - sr, DPR), px(horizon - sr * 0.55, DPR), sr * 2, sr * 2);
-    for (let k = 0; k < 3; k++) { const cw = W * (0.16 + k * 0.04), x = mod(k * W * 0.47 + 200 - skyX * 0.05 + t * 3, W + cw * 2) - cw; g.drawImage(sky.pinkCloud, px(x, DPR), px(horizon * (0.18 + k * 0.13), DPR), cw, cw * 98 / 240); }
+    const sr = H * 0.42, sunX = mod(W * 0.66 - skyX * 0.04, W * 1.6) - W * 0.3;   // a BIG sun sinking into the cloud sea
+    strip(g, sky.cbands, sky.w, sky.cbh, px(mod(-skyX * 0.03 + t * 2, sky.w), DPR), horizon - sky.cbh, W);   // the cloud bands (the sun sinks in front of the far ones)
+    g.drawImage(sky.sunset, px(sunX - sr, DPR), px(horizon - sr * 0.86, DPR), sr * 2, sr * 2);
     for (let k = 0; k < 7; k++) { const sc = 0.25 + (k * 37 % 5) * 0.12, fw = H * 0.12 * sc * 2.2, fh = fw * 260 / 120, x = mod(k * W * 0.29 + 80 - skyX * (0.05 + k * 0.012) - camI * W * 0.002 * (k % 3 + 1), W * 1.8) - W * 0.4; g.drawImage(sky.ft, px(x, DPR), px(horizon - fh * 0.82, DPR), fw, fh); }
     const sx0 = big ? x0 : -20, sw = big ? x1 - x0 : W + 40;
     g.fillStyle = "#f6d2bc"; g.fillRect(sx0, horizon, sw, (big ? yB : H + 20) - horizon);
-    const Ls = sky.sea, OFF = [0.03, 0.07, 0.14], Y = [0, 0.06, 0.15];
-    for (let k = 0; k < 3; k++) { const L2 = Ls[k], y = horizon - L2.h * 0.4 + H * Y[k], off = mod(-skyX * OFF[k] + t * (2 + k * 2), sky.w);
+    const Ls = sky.sea, OFF = [0.03, 0.07, 0.14, 0.22], Y = [0, 0.06, 0.15, 0.27];
+    for (let k = 0; k < 4; k++) { const L2 = Ls[k], y = horizon - L2.h * 0.4 + H * Y[k], off = mod(-skyX * OFF[k] + t * (2 + k * 2), sky.w);
       for (let q = big ? Math.floor((x0 - off) / sky.w) : -1; q <= (big ? Math.ceil((x1 - off) / sky.w) : 1); q++) { const ox = off + q * sky.w; if (ox > (big ? x1 : W) || ox + sky.w < (big ? x0 : 0)) continue; g.drawImage(L2.img, px(ox, DPR), px(y, DPR), sky.w, L2.h); } }
     g.globalAlpha = 0.6; g.drawImage(sky.haze[2], big ? x0 : -20, horizon - sky.hh * 0.5, big ? x1 - x0 : W + 40, sky.hh * 1.2); g.globalAlpha = 1;
   }
@@ -869,6 +988,8 @@ window.BEANSTALK = (() => {
     const R = window.__racer, me = R && R.player && R.player();
     if (me && TR) { const s = TR.at(me.z); camI = s.i; zone = s.zone; legNow = s.leg; const d = s.sky - skyK; skyK = Math.abs(d) > 0.6 ? s.sky : skyK + d * 0.08; alt += (s.alt - alt) * 0.06; rollA = rollFor(me.z); }
     else { camI = 0; rollA = 0; }
+    PTS.have = false; PTS.CH = H; PTS.a = 1; PTS.tn = -1;   // (a new frame: the blossom's rings start again from the farthest; the mouth eases in out of the haze)
+    if (me && TR) { const d = mod(TR.FINISH - 26 - camI, TR.N); PTS.a = d > TR.N / 2 ? 1 : clamp((204 - d) / 46, 0, 1); }
     const a = Math.floor(skyK + 1e-6), f = skyK - a;
     const rolling = Math.abs(Math.sin(rollA / 2)) > 0.0005;
     if (rolling) {   // THE TENDRIL CURL: only the sky rolls (once round the far end of the road); its edges reach past every corner
@@ -921,13 +1042,20 @@ window.BEANSTALK = (() => {
     if (dy > 0.8) { pair(g, x1, y1, w1, x2, y2, w2, 1.6, 1.66, SOILD); pair(g, x1, y1, w1, x2, y2, w2, 2.05, 2.11, SOILD); pair(g, x1, y1, w1, x2, y2, w2, 2.5, 2.56, SOILD); }
     if (dy > 2 && i % 2 === 0) { g.fillStyle = "#7cc65a"; g.beginPath(); for (let k = 0; k < 6; k++) { const sd = k % 2 ? 1 : -1, u = sd * [1.42, 1.85, 2.3][k % 3] + sd * 0.02, xx = lerp(x1, x2, 0.4) + u * lerp(w1, w2, 0.4), yy = lerp(y1, y2, 0.4), r = Math.max(0.8, w1 * 0.02); if (xx < -5 || xx > W + 5) continue; g.moveTo(xx + r, yy); g.ellipse(xx, yy, r, r * 0.6, 0, 0, Math.PI * 2); } g.fill(); }
   }
-  function leafDeck(g, s, x1, y1, w1, x2, y2, w2, M, o) {   // a broad leaf for a road: margins out to M, a midrib, veins running out to the edge
-    const i = s.i;
-    pair(g, x1, y1, w1, x2, y2, w2, M, M + 0.07, "#4f9a40");
-    pair(g, x1, y1, w1, x2, y2, w2, M, M + o, O);
-    pair(g, x1, y1, w1, x2, y2, w2, 1, M, LMARG[Math.floor(i / 4) % 2]);
+  // two bands either side whose edges may differ at the two ends (a1/b1 near, a2/b2 far: a leaf narrowing to its tip)
+  function pair2(g, x1, y1, w1, x2, y2, w2, a1, b1, a2, b2, col) {
+    g.fillStyle = col; g.beginPath();
+    g.moveTo(x1 - w1 * b1, y1); g.lineTo(x1 - w1 * a1, y1); g.lineTo(x2 - w2 * a2, y2); g.lineTo(x2 - w2 * b2, y2); g.closePath();
+    g.moveTo(x1 + w1 * b1, y1); g.lineTo(x1 + w1 * a1, y1); g.lineTo(x2 + w2 * a2, y2); g.lineTo(x2 + w2 * b2, y2); g.closePath();
+    g.fill();
+  }
+  function leafDeck(g, s, x1, y1, w1, x2, y2, w2, M, o, M2) {   // a broad leaf for a road: margins out to M (M2 at the far end), a midrib, veins running out to the edge
+    const i = s.i, N2 = M2 == null ? M : M2;
+    pair2(g, x1, y1, w1, x2, y2, w2, M, M + 0.07, N2, N2 + 0.07, "#4f9a40");
+    pair2(g, x1, y1, w1, x2, y2, w2, M, M + o, N2, N2 + o, O);
+    pair2(g, x1, y1, w1, x2, y2, w2, 1, M, 1, N2, LMARG[Math.floor(i / 4) % 2]);
     poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, LROAD[Math.floor(i / 3) % 2]);
-    const v = i % 10; if (v < 6) { const u = 1.05 + v / 6 * (M - 1.1); pair(g, x1, y1, w1, x2, y2, w2, u, u + 0.06, "#b4e290"); }   // the leaf's veins, out in its green margin
+    const v = i % 10; if (v < 6 && Math.min(M, N2) > 1.2) { const u = 1.05 + v / 6 * (Math.min(M, N2) - 1.1); pair(g, x1, y1, w1, x2, y2, w2, u, u + 0.06, "#b4e290"); }   // the leaf's veins, out in its green margin
     poly(g, x1 - w1 * 0.05, y1, x1 + w1 * 0.05, y1, x2 + w2 * 0.05, y2, x2 - w2 * 0.05, y2, "#9fd479");   // its midrib down the middle
     pair(g, x1, y1, w1, x2, y2, w2, 1.0, 1.03, "#5aa646");
   }
@@ -951,17 +1079,26 @@ window.BEANSTALK = (() => {
     pair(g, x1, y1, w1, x2, y2, w2, 0.93, 1.0, "#9fd06e");   // the vine's rounded shoulder
   }
   // the side of a road in the air, dropping away under its open edge (side: -1 the left only, 1 the right, 0 both)
-  function skirt(g, x1, y1, w1, x2, y2, w2, W, E, side) {
-    const k = VIEW.hh / (1300 * W / 2), t1 = 420 * w1 * k, t2 = 420 * w2 * k;
+  function skirt(g, x1, y1, w1, x2, y2, w2, W, E, side, E2) {
+    const k = VIEW.hh / (1300 * W / 2), t1 = 420 * w1 * k, t2 = 420 * w2 * k, F = E2 == null ? E : E2;
     if (t1 < 0.6) return;
     for (const sd of SIDES) { if (side && sd !== side) continue;
-      const a1 = x1 + sd * w1 * E, a2 = x2 + sd * w2 * E, b1 = a1 + sd * w1 * 0.2, b2 = a2 + sd * w2 * 0.2, c1 = y1 + t1 * 0.55, c2 = y2 + t2 * 0.55, o1 = Math.max(0.7, w1 * 0.025), o2 = Math.max(0.7, w2 * 0.025);
+      const a1 = x1 + sd * w1 * E, a2 = x2 + sd * w2 * F, b1 = a1 + sd * w1 * 0.2, b2 = a2 + sd * w2 * 0.2, c1 = y1 + t1 * 0.55, c2 = y2 + t2 * 0.55, o1 = Math.max(0.7, w1 * 0.025), o2 = Math.max(0.7, w2 * 0.025);
       poly(g, a1, y1, a2, y2, b2 + sd * o2, c2 + o2, b1 + sd * o1, c1 + o1, O);   // the vine's round side, bulging out and under (its outline outside it)
       poly(g, a1, y1, a2, y2, b2, c2, b1, c1, "#3f7a32");
     }
   }
   const SIDES = [-1, 1];
   let seg0 = -1;
+  // how far out the leaf's margins reach (road half-widths): broad along the leaf, narrowing to its TIP either side of
+  // the hop (leaf 1 to its curled tip at the lip, leaf 2 out from its tip where you land)
+  function leafM(i) {
+    if (!TR) return 1.6;
+    const st = TR.stretch, L = TR.LIP;
+    if (i <= L + 1 && i > L - 40) { const q = clamp((i - (L - 40)) / 41, 0, 1); return lerp(1.6, 1.1, q * q * (3 - 2 * q)); }
+    if (i >= st.leaf2 && i < st.leaf2 + 34) { const q = clamp((i - st.leaf2) / 34, 0, 1); return lerp(1.1, 1.6, q * q * (3 - 2 * q)); }
+    return 1.6;
+  }
   function segment(g, s, p1, p2, W, START) {
     if (seg0 < 0 && TR) seg0 = TR.stretch.leaf2;
     const x1 = p1.x, y1 = p1.y, w1 = p1.w, x2 = p2.x, y2 = p2.y - 0.8, w2 = p2.w, i = s.i, z = s.zone;
@@ -990,12 +1127,10 @@ window.BEANSTALK = (() => {
       pair(g, x1, y1, w1, x2, y2, w2, 0.55, 0.6, "rgba(190,224,150,.5)");
       return;
     }
-    if (z === "leaf1" || z === "leaf2") {
-      skirt(g, x1, y1, w1, x2, y2, w2, W, 1.67, 0);
-      leafDeck(g, s, x1, y1, w1, x2, y2, w2, 1.6, o);
-      const lip = TR ? TR.LIP : -9, e1 = z === "leaf1" && i >= lip - 1 && i <= lip, e2 = z === "leaf2" && seg0 === i;
-      if (e1 || e2) { const yy = e1 ? y2 : y1, ww2 = e1 ? w2 : w1, xx = e1 ? x2 : x1, t2 = Math.max(2, Math.abs(y1 - y2) * 0.9);   // the leaf's edge, its underside showing over the drop
-        g.fillStyle = O; g.fillRect(xx - ww2 * 1.62, yy - (e1 ? 0 : t2), ww2 * 3.24, t2 + 1); g.fillStyle = "#4f9a40"; g.fillRect(xx - ww2 * 1.6, yy - (e1 ? 0 : t2) + 1, ww2 * 3.2, Math.max(1, t2 - 2)); }
+    if (z === "leaf1" || z === "leaf2") {   // the giant leaves either side of the hop: each narrows to its tip at the gap
+      const M1 = leafM(i), M2 = leafM(i + 1);
+      skirt(g, x1, y1, w1, x2, y2, w2, W, M1 + 0.07, 0, M2 + 0.07);
+      leafDeck(g, s, x1, y1, w1, x2, y2, w2, M1, o, M2);
       return; }
     if (s.leg === 2 && TR && i >= TR.FINISH - 26) {   // IN THE BLOSSOM'S HEART: its pale petal floor, golden rings of pollen round the heart
       pair(g, x1, y1, w1, x2, y2, w2, 3.9, 3.9 + o * 2, O);
@@ -1010,11 +1145,13 @@ window.BEANSTALK = (() => {
     }
     if (s.leg === 2 && z !== "curl" && z !== "roll" && z !== "rollEnd") {   // BLOSSOM TOP: broad leaves all the way
       leafDeck(g, s, x1, y1, w1, x2, y2, w2, 1.75, o);
+      if (TR && i >= TR.FINISH - 46 && i < TR.FINISH - 26 && w1 > 3) { const nd = 1 + ((i - TR.FINISH + 46) >> 2); g.fillStyle = GOLDD; g.beginPath();   // pollen spilling out of the flower onto the leaf, thicker toward its mouth
+        for (let k2 = 0; k2 < nd; k2++) { const u = hsh(i * 3.1 + k2) * 1.8 - 0.9, xx = lerp(x1, x2, 0.5) + u * lerp(w1, w2, 0.5), yy = lerp(y1, y2, 0.5), rr2 = Math.max(0.7, w1 * 0.018); if (xx < -5 || xx > W + 5) continue; g.moveTo(xx + rr2, yy); g.ellipse(xx, yy, rr2, rr2 * 0.5, 0, 0, Math.PI * 2); } g.fill(); }
       return;
     }
     // up the stalk: on the patch for the first few pieces, then nothing but air outside; the stalk's dark foot inside
     if (s.alt < 0.02 && s.leg === 1) { g.fillStyle = GRASS[Math.floor(i / 5) % 2]; g.fillRect(0, y2, W, y1 - y2); }
-    if (s.side) { const sd = s.side; if (sd > 0) poly(g, x1 + w1 * 1.12, y1, W + 20, y1, W + 20, y2, x2 + w2 * 1.12, y2, "#4a8a3c"); else poly(g, -20, y1, x1 - w1 * 1.12, y1, x2 - w2 * 1.12, y2, -20, y2, "#4a8a3c"); }
+    if (s.side) { const sd = s.side; poly(g, x1 + sd * w1 * 1.12, y1, x1 + sd * w1 * 1.8, y1, x2 + sd * w2 * 1.8, y2, x2 + sd * w2 * 1.12, y2, "#4a8a3c"); }   // (only to just past the wall's foot: seen from across the gap it read as a bar across the sky)
     if (s.alt > 0.02) skirt(g, x1, y1, w1, x2, y2, w2, W, 1.17, s.side ? -s.side : 0);
     vineRoad(g, s, x1, y1, w1, x2, y2, w2, W, o);
   }
@@ -1031,31 +1168,97 @@ window.BEANSTALK = (() => {
   // THE STALK'S RINGS, drawn on the wall at their TRUE heights (not a set height over the road): the nodes are rings
   // round the stalk at fixed heights, so as the road climbs they slope down to meet it ahead. Each wall point draws
   // its own stretch to the next point, far to near with everything else.
-  const RING = 1700;   // world height between nodes
+  const RING = 16000;   // world height between nodes
   const VIEW = { hh: 220 };
   function quadY(g, x1, y1, x2, y2, a1, a2, b1, b2, col) { g.beginPath(); g.moveTo(x1, y1 - a1); g.lineTo(x2, y2 - a2); g.lineTo(x2, y2 - b2); g.lineTo(x1, y1 - b1); g.closePath(); g.fillStyle = col; g.fill(); }
   function lineY(g, x1, y1, x2, y2, a1, a2, lw, col) { g.beginPath(); g.moveTo(x1, y1 - a1); g.lineTo(x2, y2 - a2); g.strokeStyle = col; g.lineWidth = lw; g.stroke(); }
-  function stalkBands(g, sp, ww, clip, draw, SP) {
+  // THE STALK'S ROUNDNESS, shaded live (glow-up r3): the stalk you can see runs from one edge to the other across the
+  // screen (an edge where it turns away out of sight, its silhouette, or the screen's edge beside you), worked out once
+  // a frame from the wall's own points. The shade is laid across that span in flat bands that stay put on the screen,
+  // as a round stem's light does: a lit stripe down its middle, darker bands toward each edge where it turns away, a
+  // brown outline along that edge. Each wall stretch fills only its own share of each band (exact edges: no overlaps
+  // to darken, no gaps).
+  const JRING = 2300;
+  const STK = { t: -1, on: false, n: 0, sA: -1, sB: -1, b: new Float64Array(30), f: new Float64Array(20), nf: 0 };
+  const SHC = ["rgba(34,70,26,.62)", "rgba(34,70,26,.42)", "rgba(34,70,26,.2)", "rgba(236,255,196,.52)"], FIB = "rgba(40,84,30,.5)", FIBL = "rgba(200,240,160,.45)";
+  function stalkView(T, t, W) {
+    STK.t = t; STK.on = false; STK.n = 0; STK.sA = -1; STK.sB = -1;
+    const st = T.stretch, i0 = camI; let a, c, side;
+    if (i0 >= st.spiral1 - 60 && i0 < st.leaf1 + 4) { a = st.spiral1; c = st.leaf1; side = 1; }
+    else if (i0 >= st.leaf1 && i0 < st.tendril + 4) { a = st.spiral2; c = st.tendril; side = -1; }
+    else return;
+    let lo = 1e9, hi = -1e9, li = -1, hj = -1;
+    for (let k = -2; k < 205; k++) {
+      const j = i0 + k; if (j < a) continue; if (j >= c) break;
+      const s = T.segs[j], P = s.p1.screen; if (s.p1.camera.z <= 200 || !P.scale) continue;
+      const x = P.x + side * 1.6 * P.w;
+      if (x < lo) { lo = x; li = j; } if (x > hi) { hi = x; hj = j; }
+    }
+    if (li < 0 || hi - lo < 2) return;
+    const silA = lo > -2, silB = hi < W + 2, xa = Math.max(-2, lo), xb = Math.min(W + 2, hi), d = xb - xa;
+    if (d < 2) return;
+    STK.on = true; if (silA) STK.sA = li; if (silB) STK.sB = hj;
+    const B = STK.b; let n = 0;
+    const put = (f0, f1, c2) => { if (f1 <= f0) return; B[n * 3] = xa + f0 * d; B[n * 3 + 1] = xa + f1 * d; B[n * 3 + 2] = c2; n++; };
+    const rA = silA ? 0.17 : 0, rB = silB ? 0.83 : 1;   // the dark rims at each turning edge
+    if (silA) { put(0, 0.05, 0); put(0.05, 0.17, 1); }
+    if (silB) { put(0.83, 0.95, 1); put(0.95, 1, 0); }
+    if (silA && !silB) { put(0.17, 0.3, 2); put(0.42, 0.7, 3); put(0.7, rB, 2); }         // the stalk on your right, its far edge turning away
+    else if (silB && !silA) { put(rA, 0.3, 2); put(0.3, 0.58, 3); put(0.7, 0.83, 2); }   // on your left
+    else if (silA && silB) put(0.36, 0.6, 3);                         // the whole stalk in view: a lit stripe down its middle
+    STK.n = n;
+    // the fibres up the stem, crowding together toward each edge where it turns away (so it reads round)
+    let nf = 0; const F = STK.f;
+    if (silA && silB) for (let k = 1; k < 16; k++) F[nf++] = xa + d * 0.5 * (1 - Math.cos(k * Math.PI / 16));
+    else if (silA) for (let k = 1; k < 17; k++) F[nf++] = xa + d * (1 - Math.cos(k * Math.PI / 34));
+    else if (silB) for (let k = 1; k < 17; k++) F[nf++] = xb - d * (1 - Math.cos(k * Math.PI / 34));
+    STK.nf = nf;
+  }
+  function stalkBands(g, sp, ww, clip, draw, SP, t, DPR) {
     const R = window.__racer, T = R && R.T, q = sp._nx; if (!T || !q || sp._dup || sp._seg == null) return;
+    if (t !== STK.t) stalkView(T, t, g.canvas.width / DPR);
     const s = T.segs[sp._seg], n = T.segs[q._seg], P = s.p1.screen, Q = n.p1.screen;
     if (!P.scale || !Q.scale || s.p1.camera.z <= 0 || n.p1.camera.z <= s.p1.camera.z) return;
     const rw = R.K.roadW, u1 = ww / 2400, u2 = u1 * Q.scale / P.scale, x1 = P.x + u1 * sp.x * rw, x2 = Q.x + u2 * q.x * rw, y1 = P.y, y2 = Q.y;
     if (Math.abs(x2 - x1) > 4000 || y1 < -50) return;
-    const k1 = P.scale * VIEW.hh, k2 = Q.scale * VIEW.hh, w1 = s.p1.world.y, w2 = n.p1.world.y, lw = Math.max(0.8, 6 * u1), side = sp.x < 0 ? -1 : 1;
+    const k1 = P.scale * VIEW.hh, k2 = Q.scale * VIEW.hh, w1 = s.p1.world.y, w2 = n.p1.world.y, side = sp.x < 0 ? -1 : 1;
     const cl = clip != null && clip < y1 + 2; if (cl) { g.save(); g.beginPath(); g.rect(-4000, -9000, 12000, clip + 9000); g.clip(); }
     // (the turn of road overhead is left out: drawn wall point by wall point it read as stacked slabs off the stalk)
-    // the nodes: swollen rings round the stalk, a leaf stalk springing off one now and then
-    const top = w1 + y1 / k1 + 300;
+    // the nodes: slim swollen rings round the stalk, a dark crease under a lit lip
+    const top = w1 + y1 / k1 + 300, lw2 = Math.max(1, 9 * u1);
     for (let r = Math.ceil((w1 - 200) / RING); r * RING < top; r++) {
-      const Y = r * RING, a1 = Math.max(0, (Y - 380 - w1) * k1), a2 = Math.max(0, (Y - 380 - w2) * k2), b1 = Math.max(0, (Y + 460 - w1) * k1), b2 = Math.max(0, (Y + 460 - w2) * k2);
+      const Y = r * RING, a1 = Math.max(0, (Y - 200 - w1) * k1), a2 = Math.max(0, (Y - 200 - w2) * k2), b1 = Math.max(0, (Y + 260 - w1) * k1), b2 = Math.max(0, (Y + 260 - w2) * k2);
       if (b1 <= 0 && b2 <= 0) continue;
-      quadY(g, x1, y1, x2, y2, a1, a2, b1, b2, "#4f9a40");   // the swollen node: a dark band, its lit upper lip
-      const c1 = Math.max(0, (Y + 230 - w1) * k1), c2 = Math.max(0, (Y + 230 - w2) * k2); quadY(g, x1, y1, x2, y2, c1, c2, b1, b2, "#8fd46e");
-      const e1 = Math.max(0, (Y + 60 - w1) * k1), e2 = Math.max(0, (Y + 60 - w2) * k2); quadY(g, x1, y1, x2, y2, e1, e2, c1, c2, "#6fbf52");
-      const lw2 = Math.max(1, 9 * u1);
+      quadY(g, x1, y1, x2, y2, a1, a2, b1, b2, "#4f9a40");
+      const c1 = Math.max(0, (Y + 120 - w1) * k1), c2 = Math.max(0, (Y + 120 - w2) * k2); quadY(g, x1, y1, x2, y2, c1, c2, b1, b2, "#8fd46e");
       if (a1 > 0 || a2 > 0) lineY(g, x1, y1, x2, y2, a1, a2, lw2, O);
       lineY(g, x1, y1, x2, y2, b1, b2, lw2, O);
-      if (mod(sp._seg + r * 29, 30) === 0 && a1 > 0 && u1 * 1400 > 4) draw(SP.joint, x1 - side * 40 * u1, y1 - (a1 + b1) / 2 + 160 * u1, 1600 * u1, null);
+    }
+    // the round stem's light and shade, in flat bands across the screen
+    if (STK.on) {
+      const lo = Math.min(x1, x2), hi = Math.max(x1, x2), B = STK.b, dx = x2 - x1;
+      for (let k = 0; k < STK.n; k++) {
+        const a = Math.max(lo, B[k * 3]), b = Math.min(hi, B[k * 3 + 1]); if (b - a < 0.05) continue;
+        const ya = dx ? y1 + (y2 - y1) * (a - x1) / dx : y1, yb = dx ? y1 + (y2 - y1) * (b - x1) / dx : y2;
+        g.beginPath(); g.moveTo(a, ya); g.lineTo(b, yb); g.lineTo(b, -4); g.lineTo(a, -4); g.closePath(); g.fillStyle = SHC[B[k * 3 + 2]]; g.fill();
+      }
+      g.beginPath(); for (let k = 0; k < STK.nf; k++) { const fx = STK.f[k]; if (fx < lo || fx > hi) continue; const fy = dx ? y1 + (y2 - y1) * (fx - x1) / dx : y1; g.moveTo(fx, fy); g.lineTo(fx, -4); }
+      g.strokeStyle = FIB; g.lineWidth = 2; g.stroke();
+      g.beginPath(); for (let k = 0; k < STK.nf; k++) { const fx = STK.f[k] + 3; if (fx < lo || fx > hi) continue; const fy = dx ? y1 + (y2 - y1) * (fx - x1) / dx : y1; g.moveTo(fx, fy); g.lineTo(fx, -4); }
+      g.strokeStyle = FIBL; g.lineWidth = 1.4; g.stroke();   // (each with a lit ridge beside it)
+      for (let e = -1; e <= 1; e += 2) {   // the outline along each edge where it turns away (just outside it, so the nearer stretch never covers it)
+        const at = e < 0 ? STK.sA : STK.sB; if (at < 0 || sp._seg !== at) continue;
+        const ox = x1 + e * 1.2; g.beginPath(); g.moveTo(ox, y1 + 1); g.lineTo(ox, -4); g.strokeStyle = O; g.lineWidth = 2.4; g.stroke();
+      }
+    }
+    // a leaf stalk springing off a node now and then (in front of the shade: it stands out from the stem)
+    for (let r = Math.ceil((w1 - 200) / RING); r * RING < top; r++) {
+      const Y = r * RING, a1 = (Y - 200 - w1) * k1, b1 = (Y + 260 - w1) * k1;
+      if (a1 > 0 && mod(sp._seg + r * 29, 16) === 0 && u1 * 1400 > 4) draw(side > 0 ? SP.jointL : SP.jointR, x1 - side * 433 * u1, y1 - (a1 + b1) / 2 + 220 * u1, 2600 * u1, null);
+    }
+    for (let r = Math.ceil((w1 + 600) / JRING); r * JRING < top; r++) {   // ...and between the nodes, a leaf stalk now and then on the near stem too
+      if (mod(sp._seg * 7 + r * 13, 23) !== 0 || u1 * 1400 <= 4) continue; const a1 = (r * JRING - w1) * k1;
+      draw(side > 0 ? SP.jointL : SP.jointR, x1 - side * 433 * u1, y1 - a1 + 220 * u1, 2600 * u1, null);
     }
     if (cl) g.restore();
   }
@@ -1066,7 +1269,7 @@ window.BEANSTALK = (() => {
     if (k === "podwall") { if (window.SCENE.kit.wall(g, sp, sx, sy, ww, clip, PODW) !== false) return true; draw(SP.podwall, sx, sy, ww, clip); return true; }
     if (k.length === 6 && k.startsWith("stalk")) {
       if (ww < 3) return true;
-      if (window.SCENE.kit.picWalls(g, sp, sx, sy, ww, clip, SP, DPR, STALKW)) stalkBands(g, sp, ww, clip, draw, SP);
+      if (window.SCENE.kit.picWalls(g, sp, sx, sy, ww, clip, SP, DPR, STALKW)) stalkBands(g, sp, ww, clip, draw, SP, t, DPR);
       return true;
     }
     if (FADE[k]) {   // the big things you drive under ease away just as they'd sweep past the camera (no popping)
@@ -1077,16 +1280,13 @@ window.BEANSTALK = (() => {
       g.globalAlpha = 1;
       return true;
     }
-    if (k === "topbloom") {   // eases in out of the haze, then grows until you drive in through its heart (its rim sweeps off the screen's edges: never see-through)
-      const f = window.SCENE.kit.fade(sp); if (f <= 0.01) return true;
-      const Wv = g.canvas.width / DPR; if (ww > Wv * 9) return true;
-      if (f < 0.99) g.globalAlpha = f; draw(SP.topbloom, sx, sy, ww, clip); g.globalAlpha = 1; return true;
-    }
-    if (k === "parch" || k === "starch") {   // inside the blossom: they pass over and off the screen's edges as you go under
+    if (k === "pring") { petalRing(g, sp, sx, sy, ww, clip, t, draw, SP, DPR); return true; }   // THE TOP BLOSSOM: the petals wrapped round you, ring by ring
+    if (k === "starch") {   // the stamen arches inside it: they pass over and off the screen's edges as you go under
       const Wv = g.canvas.width / DPR; if (ww > Wv * 8) return true;
-      draw(k === "parch" ? SP["parch" + (sp.v || 0)] : sp.v ? SP.starch1 : SP.starch, sx, sy, ww, clip); return true;
+      draw(sp.v ? SP.starch1 : SP.starch, sx, sy, ww, clip); return true;
     }
     if (k === "coil") { coilBits(g, sp, ww, DPR, t); return true; }
+    if (k === "leafcurl") { leafBit(g, sp, g.canvas.width / DPR, clip); return true; }
     if (k === "gantry") return false;
     if (k === "can") {   // the watering can, its spout over the road: drops falling from the rose, a rainbow in the spray
       draw(SP.can, sx, sy, ww, clip);
@@ -1131,6 +1331,52 @@ window.BEANSTALK = (() => {
     }
     if (k === "curlie" || k === "canes" || k === "peavine" || k === "carrot0" || k === "carrot1") { window.SCENE.kit.sway(g, SP[k], sx, sy, ww, clip, t, sp.x * 3 + (sp.ph || 0), k[0] === "c" && k[1] === "a" && k[2] === "r" ? 0.05 : 0.035, draw); return true; }
     return false;
+  }
+  // THE HOP (r3, Jaime: "a hard ledge across the screen" at the takeoff): leaf 1 narrows to its TIP at the lip and curls
+  // UP, its edges turning up either side of the road over its last pieces, then a pointed tip past the road's end, its
+  // midrib running out to the point; the twin leaf's tip points back at you over the drop, drooping a little. All of it
+  // is drawn in the roadside pass ("leafcurl" bits, one a road piece, far to near), so the nearer curl stands in front of
+  // what's beyond it; the drop to the patch shows past it and either side. No outline across: only along its edges.
+  const LCURL = 340, LTIP1 = 6, LTIP2 = 3;   // how high leaf 1's edges curl up at the lip (world); the tips' lengths (road pieces)
+  const tipM = (q) => 1.1 * Math.pow(1 - q, 1.25), tipCen = (one, q) => (one ? 320 * Math.pow(q, 1.6) : -90 * q), tipEdg = (one, q) => (one ? lerp(LCURL, 320, q) : -90 * q);   // a tip's half-width, its middle's and its edges' lift
+  function curlLift(i) { const q = clamp((i - (TR.LIP - 24)) / 25, 0, 1); return LCURL * q * q; }
+  function leafBit(g, sp, W, clip) {
+    const T = window.__racer && window.__racer.T; if (!T || !TR || sp.seg == null) return;
+    const s = T.segs[sp.seg], A1 = s.p1.screen, A2 = s.p2.screen; if (!A1.scale || !A2.scale || s.p1.camera.z <= 200 || s.p2.camera.z <= s.p1.camera.z) return;
+    const kk = VIEW.hh / (1300 * W / 2), i = sp.seg, x1 = A1.x, y1 = A1.y, w1 = A1.w, x2 = A2.x, y2 = A2.y, w2 = A2.w;
+    if (w1 < 0.6 || (sp.tip && s.p1.camera.z < 700)) return;   // (a tip right under you, flying over it, would only show as slivers at the screen's foot)
+    const cl = clip != null && clip < y1 + w1; if (cl) { g.save(); g.beginPath(); g.rect(-4000, -9000, 12000, clip + 9000); g.clip(); }
+    const o1 = Math.max(0.9, w1 * 0.014), o2 = Math.max(0.9, w2 * 0.014);
+    if (!sp.tip) {   // the curling edges along leaf 1's last pieces: from the road's edge up to the raised edge
+      const m1 = leafM(i), m2 = leafM(i + 1), e1 = curlLift(i) * w1 * kk, e2 = curlLift(i + 1) * w2 * kk, col = LMARG[Math.floor(i / 4) % 2];
+      for (let sd = -1; sd <= 1; sd += 2) {
+        poly(g, x1 + sd * w1 * 0.99, y1, x1 + sd * w1 * m1, y1 - e1, x2 + sd * w2 * m2, y2 - e2, x2 + sd * w2 * 0.99, y2, col);
+        poly(g, x1 + sd * w1 * (m1 - 0.05), y1 - e1 * 0.93, x1 + sd * w1 * m1, y1 - e1, x2 + sd * w2 * m2, y2 - e2, x2 + sd * w2 * (m2 - 0.05), y2 - e2 * 0.93, "#b8e690");   // its turned-up edge catching the light
+        poly(g, x1 + sd * w1 * m1, y1 - e1, x1 + sd * (w1 * m1 + o1), y1 - e1 - o1 * 0.4, x2 + sd * (w2 * m2 + o2), y2 - e2 - o2 * 0.4, x2 + sd * w2 * m2, y2 - e2, O);   // the outline along it
+      }
+      if (i % 3 === 0) {   // the leaf's veins running out from its midrib up into the curl
+        g.beginPath(); for (let sd = -1; sd <= 1; sd += 2) { g.moveTo(x1 + sd * w1 * 0.06, y1); g.quadraticCurveTo(x2 + sd * w2 * 0.6, y2, x2 + sd * w2 * (m2 - 0.06), y2 - e2 * 0.9); }
+        g.strokeStyle = "#a9d880"; g.lineWidth = Math.max(1, w1 * 0.018); g.stroke();
+      }
+      poly(g, x1 - w1 * 0.05, y1, x1 + w1 * 0.05, y1, x2 + w2 * 0.05, y2, x2 - w2 * 0.05, y2, "#c3e79a");   // its midrib down the middle
+    } else {   // a pointed tip past the road's end (leaf 1's curling up at the lip, the twin's drooping back toward you)
+      const one = sp.tip === 1, L = one ? LTIP1 : LTIP2, n = one ? i - TR.LIP - 1 : TR.stretch.leaf2 - 1 - i, qa = n / L, qb = (n + 1) / L;   // (0 at the leaf's edge, 1 at the point)
+      const Y0 = one ? T.segs[TR.LIP].p2.world.y : T.segs[TR.stretch.leaf2].p1.world.y;
+      const qn = one ? qa : qb, qf = one ? qb : qa;   // (the near and far ends of this piece, along the tip)
+      const k1 = w1 * kk, k2 = w2 * kk, b1 = Y0 - s.p1.world.y, b2 = Y0 - s.p2.world.y;
+      const c1 = y1 - (b1 + tipCen(one, qn)) * k1, c2 = y2 - (b2 + tipCen(one, qf)) * k2, d1 = y1 - (b1 + tipEdg(one, qn)) * k1, d2 = y2 - (b2 + tipEdg(one, qf)) * k2, h1 = tipM(qn) * w1, h2 = tipM(qf) * w2;
+      const p1 = Math.max(0, tipM(qn) - 0.13) * w1, p2 = Math.max(0, tipM(qf) - 0.13) * w2, e1 = (c1 - d1) * p1 / Math.max(1e-3, h1), e2 = (c2 - d2) * p2 / Math.max(1e-3, h2);
+      for (let sd = -1; sd <= 1; sd += 2) poly(g, x1, c1, x1 + sd * h1, d1, x2 + sd * h2, d2, x2, c2, LMARG[0]);
+      poly(g, x1 - p1, c1 - e1, x1 + p1, c1 - e1, x2 + p2, c2 - e2, x2 - p2, c2 - e2, LROAD[0]);   // the leaf's pale middle running on, narrowing to the point
+      poly(g, x1 - p1, c1 - e1, x1, c1, x2, c2, x2 - p2, c2 - e2, LROAD[0]); poly(g, x1, c1, x1 + p1, c1 - e1, x2 + p2, c2 - e2, x2, c2, LROAD[1]);
+      const r1 = Math.max(0.5, w1 * 0.05 * (1 - qn)), r2 = Math.max(0.5, w2 * 0.05 * (1 - qf));
+      poly(g, x1 - r1, c1, x1 + r1, c1, x2 + r2, c2, x2 - r2, c2, "#9fd479");   // the midrib out to the point
+      for (let sd = -1; sd <= 1; sd += 2) {
+        poly(g, x1 + sd * h1 * 0.9, d1 + (c1 - d1) * 0.1, x1 + sd * h1, d1, x2 + sd * h2, d2, x2 + sd * h2 * 0.9, d2 + (c2 - d2) * 0.1, "#b8e690");
+        poly(g, x1 + sd * h1, d1, x1 + sd * (h1 + o1), d1 - o1 * 0.4, x2 + sd * (h2 + o2), d2 - o2 * 0.4, x2 + sd * h2, d2, O);
+      }
+    }
+    if (cl) g.restore();
   }
   // THE TENDRIL CURL as one twisting tube: a coiled tendril winding round the road (one turn every CPITCH pieces), its
   // loops a little uneven (radius, height and thickness all wander), drawn as overlapping round sections far to near,
@@ -1267,19 +1513,19 @@ window.BEANSTALK = (() => {
     // the stalk and leaf kit (legs 2 and 3)
     for (let v = 0; v < 4; v++) SP["stalk" + v] = M(stalkPanel(v));
     SP.bmap = M(patchMap()); { const b0 = SP.bmap[1]; SP.bmapfar = M(bake(1200, 1200, (g) => { for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) g.drawImage(b0, a * 400, b * 400, 400, 400); }, 0.5)); }
-    SP.stalkcol = M(stalkCol()); SP.vrail = M(vrailPic()); SP.joint = M(joint()); SP.leafoverR = M(leafOver(1)); SP.leafoverL = M(leafOver(-1));
+    SP.stalkcol = M(stalkCol()); SP.vrail = M(vrailPic()); SP.jointL = M(joint(-1)); SP.jointR = M(joint(1)); SP.leafoverR = M(leafOver(1)); SP.leafoverL = M(leafOver(-1));
     SP.podhang = M(podHang()); SP.bud = M(bud()); SP.leaf0 = M(bigLeaf(0)); SP.leaf1 = M(bigLeaf(1));
     SP.cloud0 = M(cloudPic(0, CLOUD_W)); SP.cloud1 = M(cloudPic(1, CLOUD_W)); SP.curlie = M(curlie()); SP.podwall = M(podWallPic());
     // leg 3
     SP.pcloud0 = M(cloudPic(0, CLOUD_P)); SP.pcloud1 = M(cloudPic(1, CLOUD_P));
     SP.bloomplant = M(bloomPlant()); for (let v = 0; v < 2; v++) { SP["bud" + v] = M(bloomHead(v, false)); SP["head" + v] = M(bloomHead(v, true)); }
-    SP.petal0 = M(petal(0)); SP.petal1 = M(petal(1)); SP.topbloom = M(topBloom()); for (let v = 0; v < 2; v++) SP["parch" + v] = M(petalArch(v)); SP.starch = M(stamenArch(true)); SP.starch1 = M(stamenArch(false)); SP.stamen0 = M(stamen(0)); SP.stamen1 = M(stamen(1));
+    SP.petal0 = M(petal(0)); SP.petal1 = M(petal(1)); SP.bloomface = M(bloomFace()); SP.starch = M(stamenArch(true)); SP.starch1 = M(stamenArch(false)); SP.stamen0 = M(stamen(0)); SP.stamen1 = M(stamen(1));
     Object.assign(WORLD_W, { pumpkin0: 1700, pumpkin1: 2100, pumpkin2: 1550, bigpump: 4400, peaarch: 5800, peavine: 1000, cabbage0: 2300, cabbage1: 2300, carrot0: 1300, carrot1: 1300,
       can: 6800, snail: 2800, shed: 3300, pots: 1500, glass: 5800, trays: 1200, squash0: 2000, squash1: 2000, canes: 1400, radish: 760, lettuce: 760,
       sunflower0: 2200, sunflower1: 2000, packet: 1500, fork: 1100, tomato: 1500,
       rootarch: 6800, sign0: 900, sign1: 900, sign2: 900, sign3: 900,
       stalk0: 2400, stalk1: 2400, stalk2: 2400, stalk3: 2400, vrail: 1150, leafover: 8400, podhang: 700, bud: 700, leaf0: 3200, leaf1: 3200,
-      cloud0: 4200, cloud1: 4200, curlie: 900, podwall: 1150, pcloud0: 4200, pcloud1: 4200, bloom: 2200, coil: 1000, petal0: 820, petal1: 820, topbloom: 13000, parch: 7600, starch: 7600, stamen0: 900, stamen1: 900 });
+      cloud0: 4200, cloud1: 4200, curlie: 900, podwall: 1150, leafcurl: 1300, pcloud0: 4200, pcloud1: 4200, bloom: 2200, coil: 1000, petal0: 820, petal1: 820, pring: 1300, starch: 7600, stamen0: 900, stamen1: 900 });
     const radial = (size, stops) => A.bake(size, size, (g) => { const gr = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2); for (const [p, c] of stops) gr.addColorStop(p, c); g.fillStyle = gr; g.fillRect(0, 0, size, size); }, 1);
     GLOWF = radial(64, [[0, "rgba(255,255,200,1)"], [0.25, "rgba(255,240,140,.85)"], [0.6, "rgba(255,220,120,.25)"], [1, "rgba(255,220,120,0)"]]);
     MOTE = radial(24, [[0, "rgba(255,252,220,.95)"], [0.5, "rgba(255,248,200,.5)"], [1, "rgba(255,248,200,0)"]]);

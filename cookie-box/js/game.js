@@ -848,12 +848,19 @@
     luvTimers.forEach(clearTimeout); luvTimers = [];
     document.querySelectorAll("#crumbs b.luv.rise").forEach((h) => h.remove());
   }
-  // a show before the card: timed steps; a pointerdown or key anywhere runs skip() at once and eats the click after it
+  // a show before the card: timed steps. After a 1.2 s grace (so the tap that placed the last cookie never skips it)
+  // a small "Tap to skip" chip shows, and a pointerdown, Enter, Space or Escape runs skip() at once and eats the click after it
   let show = null;
+  const GRACE = 1200;
   function winShow(steps, skip) {
     endShow();
+    const t0 = performance.now();
+    const chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip"; chip.hidden = true; document.body.appendChild(chip);
     const timers = steps.map(([ms, fn], k) => setTimeout(() => { if (k === steps.length - 1) endShow(); fn(); }, ms));
+    timers.push(setTimeout(() => { chip.hidden = false; }, GRACE));
     const onSkip = (e) => {
+      if (e.type === "keydown" && !["Enter", " ", "Escape"].includes(e.key)) return;
+      if (performance.now() - t0 < GRACE) return;
       e.preventDefault(); e.stopPropagation();
       if (e.type === "pointerdown") {
         const eat = (ev) => { ev.preventDefault(); ev.stopPropagation(); removeEventListener("click", eat, true); };
@@ -862,13 +869,13 @@
       }
       endShow(); skip();
     };
-    show = { timers, onSkip };
+    show = { timers, onSkip, chip };
     addEventListener("pointerdown", onSkip, true);
     addEventListener("keydown", onSkip, true);
   }
   function endShow() {
     if (!show) return;
-    show.timers.forEach(clearTimeout);
+    show.timers.forEach(clearTimeout); show.chip.remove();
     removeEventListener("pointerdown", show.onSkip, true);
     removeEventListener("keydown", show.onSkip, true);
     show = null;
@@ -945,3 +952,4 @@
   window.__cookieBox = { get puz() { return puz; }, get pos() { return pos; }, get fp() { return fp; }, get box() { return box; }, placeInto, takeOut, get statuses() { return statuses; }, get done() { return done; },
     reset(state) { frozen = true; localStorage.setItem(KEY, JSON.stringify(state || {})); location.reload(); } };
 })();
+if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tap());

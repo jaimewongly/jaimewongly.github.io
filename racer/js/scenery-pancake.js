@@ -10,7 +10,7 @@
 // ledge, the meadow falling away below. BUTTER PLATEAU: butter pats, a syrup jug, a giant fork; the butter-pat ramp.
 // THE BUTTER JUMP over the syrup lake (the plateau's pancake cliff under you), onto THE WAFFLE floating in it.
 // THE SYRUP FALLS: a towering pancake cliff with syrup pouring off it into the lake; the road goes in behind the curtain,
-// under the overhang (one arch every 3 road pieces, the curtain flowing live on your right).
+// under the overhang (a tunnel drawn ring by ring, one wrapped surface; the curtain flowing live on your right).
 // THE CEREAL BOWL: the milk on your left with ring cereal bobbing and a giant spoon, the bowl's glazed rim on your right.
 // THE TOASTER STRAIGHT (the live setpiece): giant pastel toasters along the verge pop their toast high as you come.
 // The OJ hump bridge over the orange-juice river, orange slices bobbing.
@@ -35,21 +35,65 @@ window.BREAKFAST = (() => {
     g.fillStyle = col || O; g.fillText(text, cx, cy + size * 0.04);
   }
   // ---------- little drawing helpers ----------
-  // one pancake seen from the side, a touch from above: a soft wavy band (the cooked rim lines show), its top browned
-  function pancake(g, cx, y, rx, th, lw, top) {
-    const wob = (k) => Math.sin(k * 2.3 + cx * 0.01) * th * 0.08;
-    g.beginPath(); g.moveTo(cx - rx, y - th * 0.5);
-    g.bezierCurveTo(cx - rx * 0.6, y - th * 0.62 + wob(1), cx + rx * 0.6, y - th * 0.62 + wob(2), cx + rx, y - th * 0.5);
-    g.quadraticCurveTo(cx + rx * 1.04, y, cx + rx * 0.97, y + th * 0.36);
-    g.bezierCurveTo(cx + rx * 0.6, y + th * 0.55 + wob(3), cx - rx * 0.6, y + th * 0.55 + wob(4), cx - rx * 0.97, y + th * 0.36);
-    g.quadraticCurveTo(cx - rx * 1.04, y, cx - rx, y - th * 0.5); g.closePath();
-    g.fillStyle = CAKE; g.fill();
+  // THE PANCAKES (glow-up 12-28, Jaime: "remember how beautiful those cakes are for the cake game"): drawn the way Cake
+  // Stacks draws a cake tier (cake-stacks/js/candle.js: a soft rounded tier, its icing running over the edge in round
+  // drips, one brown outline), made a pancake: a soft disc seen from the side and a touch from above (rounded ends, its
+  // top and bottom edges curving down a little at the front, so it bulges), golden-brown crust top and bottom with the
+  // lighter cooked rim round its middle; syrup pooled on the top one running over its edge in round drips; a butter pat.
+  const PG = "#e5a14c", PGD = "#cd8636", PRIM = "#f9dba2", PRIML = "#fff0cf";
+  function cakeShape(g, cx, y, rx, th) {   // a pancake's side: round ends, the top and bottom edges dipping at the front
+    const r = th * 0.5, sag = th * 0.16, L = cx - rx, R = cx + rx;
+    g.beginPath(); g.moveTo(L + r, y - r);
+    g.quadraticCurveTo(cx, y - r + sag * 2, R - r, y - r);
+    g.bezierCurveTo(R + r * 0.36, y - r, R + r * 0.36, y + r, R - r, y + r);
+    g.quadraticCurveTo(cx, y + r + sag * 2, L + r, y + r);
+    g.bezierCurveTo(L - r * 0.36, y + r, L - r * 0.36, y - r, L + r, y - r); g.closePath();
+  }
+  const frontY = (cx, y, rx, th, x) => { const r = th * 0.5, s = clamp((x - (cx - rx + r)) / Math.max(1, 2 * (rx - r)), 0, 1); return y - r + 4 * th * 0.16 * s * (1 - s); };
+  function pancake(g, cx, y, rx, th, lw) {
+    const r = th * 0.5, sag = th * 0.16, L = cx - rx - r, R = cx + rx + r;
+    const smile = (y0) => { g.moveTo(L, y0); g.quadraticCurveTo(cx, y0 + sag * 2, R, y0); };
+    cakeShape(g, cx, y, rx, th); g.fillStyle = PG; g.fill();
     g.save(); g.clip();
-    g.beginPath(); g.ellipse(cx, y + th * 0.62, rx * 1.1, th * 0.36, 0, 0, Math.PI * 2); g.fillStyle = CAKED; g.fill();   // the browned underside
-    g.beginPath(); g.ellipse(cx, y - th * 0.56, rx * 1.05, th * 0.24, 0, 0, Math.PI * 2); g.fillStyle = top || BROWN; g.fill();   // the browned top
-    g.fillStyle = CAKEL; g.fillRect(cx - rx, y - th * 0.18, rx * 2, th * 0.12);
+    g.beginPath(); smile(y + r * 0.34); g.lineTo(R, y + th); g.lineTo(L, y + th); g.closePath(); g.fillStyle = PGD; g.fill();   // the browned underside
+    g.beginPath(); smile(y - r * 0.34); g.lineTo(R, y + r * 0.34); g.quadraticCurveTo(cx, y + r * 0.34 + sag * 2, L, y + r * 0.34); g.closePath(); g.fillStyle = PRIM; g.fill();   // the lighter cooked rim
+    rr(g, cx - rx * 0.78, y - th * 0.08 + sag * 0.7, rx * 0.4, th * 0.09, th * 0.045); g.fillStyle = PRIML; g.fill();   // a soft shine on the rim
     g.restore();
-    g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+    cakeShape(g, cx, y, rx, th); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+  }
+  // syrup on the top pancake: a pool on the top, running over the front edge in round drips of different lengths (Cake
+  // Stacks' drip edge), the long ones running on down the stack; lens: each drip's length in pancake thicknesses
+  function syrupTop(g, cx, y, rx, th, lw, lens) {
+    ell(g, cx - rx * 0.04, y - th * 0.55, rx * 0.66, th * 0.3); fs(g, SYRUP, lw * 0.8);
+    const x0 = cx - rx * 0.7, x1 = cx + rx * 0.62, m = lens.length * 2 - 1, d = (x1 - x0) / m, b = th * 0.14, fy = (x) => frontY(cx, y, rx, th, x);
+    g.beginPath(); g.moveTo(x0, fy(x0) - th * 0.2);
+    g.quadraticCurveTo(cx, y - th * 0.95, x1, fy(x1) - th * 0.2);
+    let x = x1; g.lineTo(x, fy(x) + b);
+    for (let j = 0; j < m; j++) {
+      const xn = x - d, xm = x - d / 2, yb = fy(xm) + b;
+      if (j % 2 === 0) { const L = lens[j >> 1] * th; g.quadraticCurveTo(x - d * 0.12, yb + L * 0.6, x - d * 0.02, yb + L - d * 0.3); g.arc(xm, yb + L, d * 0.6, -0.5, Math.PI + 0.5); g.quadraticCurveTo(xn + d * 0.12, yb + L * 0.6, xn, fy(xn) + b); }   // (each drip swells into a round drop at its tip)
+      else g.quadraticCurveTo(xm, yb - d * 0.3, xn, fy(xn) + b);
+      x = xn;
+    }
+    g.closePath(); fs(g, SYRUP, lw * 0.85);
+    g.fillStyle = SYRUPL;   // the shine down each drip, and on the pool
+    for (let j = 0; j < lens.length; j++) { const xm = x1 - d * (j * 2 + 0.5), L = lens[j] * th; if (L > th * 0.3) rr(g, xm - d * 0.16, fy(xm) + b, d * 0.14, L * 0.8, d * 0.07), g.fill(); }
+    ell(g, cx - rx * 0.26, y - th * 0.62, rx * 0.22, th * 0.07, -0.08); g.fill();
+  }
+  // a stack of pancakes, bottom up (by: the bottom one's foot), each a little different, the top one's face showing,
+  // syrup over it and a butter pat melting on top
+  function stack(g, cx, by, n, rx0, rx1, th, lw, k0, opts) {
+    const o = opts || {}, T = (k) => th * (0.88 + hsh(k * 5.3 + (k0 || 0) * 1.1) * 0.24);   // (each pancake its own thickness)
+    let y = by - T(0) * 0.5, rx = rx0;
+    for (let k = 0; k < n; k++) {
+      const q = n > 1 ? k / (n - 1) : 0, h = hsh(k * 3.7 + (k0 || 0)), x = cx + (h - 0.5) * th * 0.6, tk = T(k);
+      rx = lerp(rx0, rx1, Math.pow(q, 1.15)) * (0.93 + hsh(k * 1.9 + (k0 || 0)) * 0.14);
+      if (k === n - 1) { ell(g, x, y - tk * 0.5 + tk * 0.16, rx - tk * 0.2, tk * 0.46); fs(g, PG, lw); ell(g, x - rx * 0.1, y - tk * 0.6, rx * 0.6, tk * 0.22); g.fillStyle = "#eeb262"; g.fill(); }   // the top one's face
+      pancake(g, x, y, rx, tk, lw);
+      if (k < n - 1) y -= (tk + T(k + 1)) * 0.43;
+      else { syrupTop(g, x, y, rx, tk, lw, o.lens || [0.5, 2.4, 0.8, 0.3, 1.6, 0.6]); if (!o.noButter) butterPat(g, x + rx * 0.08, y - tk * 0.48, Math.min(rx * 0.5, tk * 1.5), lw, true); }
+    }
+    return y;
   }
   // a syrup drip running down from (x, y): a rounded runnel
   function drip(g, x, y, w, len, lw, col) {
@@ -81,7 +125,8 @@ window.BREAKFAST = (() => {
     circ(g, x, y, r); fs(g, BLUE, lw);
     g.save(); circ(g, x, y, r); g.clip(); ell(g, x + r * 0.35, y + r * 0.4, r * 0.9, r * 0.8); g.fillStyle = BLUED; g.fill(); g.restore();
     circ(g, x, y, r); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
-    g.beginPath(); for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * Math.PI * 0.4; g.lineTo(x + Math.cos(a) * r * 0.26, y - r * 0.45 + Math.sin(a) * r * 0.26); } g.closePath(); g.fillStyle = BLUED; g.fill();
+    g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI * 0.2, q = k % 2 ? 0.13 : 0.3; g.lineTo(x + Math.cos(a) * r * q, y - r * 0.45 + Math.sin(a) * r * q * 0.8); } g.closePath();   // its little star crown
+    g.fillStyle = BLUED; g.fill(); g.strokeStyle = O; g.lineWidth = lw * 0.6; g.lineJoin = "round"; g.stroke();
     ell(g, x - r * 0.4, y - r * 0.38, r * 0.2, r * 0.13, -0.6); g.fillStyle = "rgba(255,255,255,.45)"; g.fill();
   }
   function leaf(g, x, y, len, wid, ang, col, lw) {
@@ -224,10 +269,7 @@ window.BREAKFAST = (() => {
   }
   // THE PANCAKE STACK WALL's lone picture (the wall itself is drawn along the road by SCENE.kit.wall) and the cliff art
   function stackPic(v) {
-    return bake(600, 420, (g) => {
-      for (let k = 0; k < 6; k++) pancake(g, 300 + (k % 2 ? 8 : -6) * (v ? -1 : 1), 400 - k * 64, 286 - (k % 3) * 4, 70, 6, k === 5 ? BROWN : CAKED);
-      butterPat(g, 300, 76, 90, 5); drip(g, 200, 70, 18, 70, 4); drip(g, 410, 80, 16, 110, 4);
-    }, 1);
+    return bake(600, 460, (g) => { stack(g, 300, 452, 5, 262, 246, 74, 6, v * 7, { lens: [0.4, 1.9, 0.7, 2.6, 0.5] }); }, 1);
   }
   function butterBlock() {   // a butter pat on the plateau (and along the ramp), its puddle melting
     return bake(300, 200, (g) => { shadow(g, 150, 190, 130, 8); butterPat(g, 150, 192, 170, 6, true); });
@@ -299,54 +341,104 @@ window.BREAKFAST = (() => {
   }
   // a column of pancakes seen edge-on, for the cliffs (clipped by the caller)
   function cliffBands(g, x0, y0, w, h, lw, k0) {
-    for (let y = y0 + h, k = k0 || 0; y > y0 - 80; k++) { const th = 60 + ((k * 29) % 4) * 9; pancake(g, x0 + w / 2 + ((k * 37) % 23) - 11, y, w / 2 + 40, th, lw, k % 3 ? CAKED : BROWN); y -= th * 0.9; }
+    for (let y = y0 + h, k = k0 || 0; y > y0 - 80; k++) { const th = 74 + ((k * 29) % 4) * 10; pancake(g, x0 + w / 2 + ((k * 37) % 23) - 11, y, w / 2 + 40, th, lw); y -= th * 0.86; }
   }
-  // THE SYRUP FALLS' MOUTH (at the start of the arches): a towering pancake cliff over the road, the curtain pouring off
-  // its top on the right, past the road's edge, into the lake (1 px = 6 world units, 1500 x 1200; the road's opening
-  // between px 450 (x -1.38) and 1040 (x +1.34))
-  const FF = { w: 1500, h: 1200, open: [450, 1040], ceil: 560, curtL: 1046 };
+  // ---------- THE SYRUP FALLS TUNNEL (glow-up 12-28) ----------
+  // Jaime: the old falls arches (a baked face-on picture every 3 road pieces) read as "many flat pieces arranged in
+  // front of each other instead of one flat one kind of wrapped". Now it is drawn the house's known-good way for a
+  // tunnel (js/scenery-mountain.js's Toot Toot Tunnel, 313dc96b; the volcano and the mine the same): RINGS, far to near,
+  // a cross-section on every 2nd road piece, and each ring fills only the band between its own outline and the one just
+  // beyond it, so the cliff, the overhang and the curtain are one surface wrapped along the road. Every line runs ALONG
+  // the tunnel (the pancake layers and their creases, the syrup lip); only the syrup runnels on the curtain run across.
+  // The cross-section, in world units (x across the road, y up): the pancake cliff on your left (each pancake bulging
+  // toward you, a crease between), the overhang's underside (its pancakes seen from below), the syrup lip, the curtain
+  // on your right with foam at its foot. The mouth (seen from the shore) is a baked cliff face whose hole is this same
+  // outline, drawn at the first ring, so the face and the tunnel meet exactly.
+  const TUN = { XL: -1780, XR: 1750, SHL: 2650, CROWN: 3700, LIP: 3050 };
+  const TC = [PGD, PRIM, PG, O, "#d18c3c", "#e6a856", SYRUPL, SYRUP, "#f7c27a"];
+  const TX = [], TY = [], TE = [];   // the outline's points and each edge's colour (an index into TC; edge k joins k and k+1)
+  (() => {
+    const pt = (x, y, c) => { if (c != null) TE.push(c); TX.push(x); TY.push(y); };
+    pt(TUN.XL, 0);
+    let y0 = 0;
+    for (const th of [560, 640, 520, 600, 330]) {   // the cliff's pancakes, each bulging toward the road
+      pt(TUN.XL, y0 + 24, 3);
+      for (const f of [0.15, 0.3, 0.5, 0.68, 0.84, 1]) pt(TUN.XL + 120 * Math.sin(Math.PI * f), y0 + th * f, f <= 0.3 ? 0 : f <= 0.68 ? 1 : 2);
+      y0 += th;
+    }
+    const ax = (a) => lerp(TUN.XL, TUN.XR, a), ay = (a) => { const b = lerp(TUN.SHL, TUN.LIP, a); return b + (TUN.CROWN - b) * Math.sin(Math.PI * a); };
+    for (const [a0, a1] of [[0, 0.24], [0.24, 0.5], [0.5, 0.76], [0.76, 1]]) {   // the overhang: its pancakes seen from below
+      pt(ax(a0 + 0.012), ay(a0 + 0.012), 3);
+      for (let j = 1; j <= 3; j++) { const a = lerp(a0 + 0.012, a1, j / 3); pt(ax(a), ay(a), 4); }
+    }
+    pt(TUN.XR + 30, TUN.LIP - 160, 6);   // the syrup lip, pouring over the overhang's edge
+    pt(TUN.XR + 50, 1900, 7); pt(TUN.XR + 54, 1760, 6); pt(TUN.XR + 60, 300, 7); pt(TUN.XR + 70, 0, 8);   // the curtain, foam at its foot
+  })();
+  const TNP = TX.length, TUNS = { N: new Float32Array(TNP * 2), F: new Float32Array(TNP * 2), FE: new Float32Array(TNP * 2), have: false, a: 1 };
+  const TCOLS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+  function tunRing(g, sp, sx, sy, ww, clip, t, SP) {
+    if (TUNS.a < 1 && !sp.portal) return;   // (the mouth is still easing in out of the haze: the inside waits for it)
+    const u = ww / 1300, N = TUNS.N, F = TUNS.F, E = TUNS.FE, CH = g.canvas.height / DPRn;
+    for (let k = 0; k < TNP; k++) { N[k * 2] = sx + TX[k] * u; N[k * 2 + 1] = sy - TY[k] * u; }
+    const clipIt = clip < sy - 1;
+    if (clipIt) { g.save(); g.beginPath(); g.rect(-4000, -9000, 12000, clip + 9000); g.clip(); }
+    if (TUNS.have && sy - TUN.CROWN * u < CH + 50) {
+      for (let k = 0; k < TNP * 2; k += 2) {   // the far outline pushed a pixel on into the farther band: no hairline seams
+        const dx = F[k] - N[k], dy = F[k + 1] - N[k + 1], e = 1 / Math.max(1, Math.abs(dx) + Math.abs(dy)); E[k] = F[k] + dx * e; E[k + 1] = F[k + 1] + dy * e;
+      }
+      // (no base fill under the colours: its soft edge showed as a light hairline at every ring; the colours cover the band)
+      const seam = ww > 500;   // (far rings are a few pixels deep: no seam shows, so no strokes)
+      for (let ci = 0; ci < TCOLS.length; ci++) {
+        const c = TCOLS[ci]; g.beginPath();
+        for (let k = 0; k < TNP - 1; k++) {   // (each edge's quad runs a pixel past its ends, under its neighbours: no light hairlines between colours)
+          if (TE[k] !== c) continue; const a = k * 2, b = a + 2;
+          let dx = N[b] - N[a], dy = N[b + 1] - N[a + 1], e = 0.9 / Math.max(0.9, Math.abs(dx) + Math.abs(dy)); dx *= e; dy *= e;
+          let fx = E[b] - E[a], fy = E[b + 1] - E[a + 1], f = 0.9 / Math.max(0.9, Math.abs(fx) + Math.abs(fy)); fx *= f; fy *= f;
+          g.moveTo(N[a] - dx, N[a + 1] - dy); g.lineTo(N[b] + dx, N[b + 1] + dy); g.lineTo(E[b] + fx, E[b + 1] + fy); g.lineTo(E[a] - fx, E[a + 1] - fy); g.closePath();
+        }
+        g.fillStyle = TC[c]; g.fill(); if (seam) { g.strokeStyle = TC[c]; g.lineWidth = 1.2; g.stroke(); }   // (and, on the near rings, a stroke in its own colour: no hairline seams)
+      }
+    }
+    if (sp.exit) {   // the far end's rim (seen from inside), so the opening has a finished edge
+      g.beginPath(); g.moveTo(N[0], N[1]); for (let k = 1; k < TNP; k++) g.lineTo(N[k * 2], N[k * 2 + 1]);
+      g.strokeStyle = PGD; g.lineWidth = Math.max(2, 90 * u); g.lineJoin = "round"; g.stroke(); g.strokeStyle = O; g.lineWidth = Math.max(1, 26 * u); g.stroke();
+    }
+    if (sp.portal) {   // the mouth: the cliff face (its hole is this ring's outline), the curtain flowing live
+      g.globalAlpha = TUNS.a; const fw = FF.w * 6 * u;
+      big(g, SP.pkFallsFace, sx, sy, fw, clip);
+      if (fw > 40) {
+        const k = fw / FF.w, top = sy - FF.h * k;
+        g.fillStyle = "rgba(255,205,130,.55)"; g.beginPath();
+        for (let m = 0; m < 6; m++) { const x = sx + (FF.curtL + 24 + m * 56 - FF.w / 2) * k, y = top + (FF.cT + mod(t * 300 + m * 173, FF.h - FF.cT - 80)) * k; g.rect(x, y, 7 * k, 80 * k); }
+        g.fill();
+      }
+      g.globalAlpha = 1;
+    }
+    if (clipIt) g.restore();
+    const tmp = TUNS.F; TUNS.F = TUNS.N; TUNS.N = tmp; TUNS.have = true;
+  }
+  // THE SYRUP FALLS' MOUTH: a towering pancake cliff over the road, the curtain pouring off its top on the right into the
+  // lake (1 px = 6 world units, 1500 x 1200, the road's centre at px 750); its hole is the tunnel's outline (TUN above)
+  const FF = { w: 1500, h: 1200, curtL: 1046, cT: 220 };   // (cT: the curtain's top, set when it's baked)
   function fallsFace() {
     return bake(FF.w, FF.h, (g) => {
-      const [oL, oR] = FF.open, cy = FF.ceil;
       const top = (x) => 150 - Math.sin(x * 0.006) * 30 - Math.sin(x * 0.017 + 1) * 14;
-      g.beginPath(); g.moveTo(-10, FF.h); for (let x = -10; x <= 1510; x += 20) g.lineTo(x, top(x)); g.lineTo(1510, FF.h);
-      g.lineTo(oR, FF.h); g.lineTo(oR, cy + 60); g.quadraticCurveTo((oL + oR) / 2, cy - 80, oL, cy + 60); g.lineTo(oL, FF.h); g.closePath();
-      g.fillStyle = CAKE; g.fill();
-      g.save(); g.clip(); cliffBands(g, -40, 100, FF.w + 80, FF.h - 100, 5, 0);
-      g.fillStyle = "rgba(122,78,50,.16)"; g.beginPath(); g.moveTo(oL - 40, FF.h); g.lineTo(oL - 40, cy + 40); g.quadraticCurveTo((oL + oR) / 2, cy - 120, oR + 40, cy + 40); g.lineTo(oR + 40, FF.h); g.closePath(); g.fill();
+      const hole = () => { g.moveTo(750 + TX[0] / 6, FF.h - TY[0] / 6); for (let k = 1; k < TNP; k++) g.lineTo(750 + TX[k] / 6, FF.h - TY[k] / 6); g.lineTo(750 + TX[TNP - 1] / 6, FF.h + 10); g.lineTo(750 + TX[0] / 6, FF.h + 10); g.closePath(); };
+      g.save(); g.beginPath(); g.rect(-10, -10, FF.w + 20, FF.h + 20); hole(); g.clip("evenodd");
+      // (glow-up: the cliff is a giant stack, its pancakes' round ends finishing both sides; no raw picture edge)
+      const ty = stack(g, 750, FF.h + 30, 13, 680, 630, 92, 6, 5, { lens: [0.5, 2.2, 0.7, 4.0, 0.4, 1.4, 0.6, 3.0, 0.9, 0.3, 2.6], noButter: true });
+      butterPat(g, 430, ty - 20, 170, 6); butterPat(g, 780, ty - 30, 130, 6);
+      // the curtain, pouring off the top pancake over a lip of syrup, into the lake (the pancakes' ends peek out past it)
+      const cT = ty - 20, cR = 1390; FF.cT = cT;
+      syrupSheet(g, FF.curtL, cR, cT, FF.h, 0, 7, true);
+      g.beginPath(); g.moveTo(cR + 4, cT); g.lineTo(cR + 8, FF.h); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
+      rr(g, FF.curtL - 40, cT - 34, cR - FF.curtL + 60, 50, 24); fs(g, SYRUPL, 6);
       g.restore();
-      g.beginPath(); for (let x = -10; x <= 1510; x += 20) g.lineTo(x, top(x)); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
-      butterPat(g, 260, top(260) + 30, 160, 6); butterPat(g, 700, top(700) + 26, 120, 6);
-      // the opening's rim, with syrup dripping off its lip
-      g.beginPath(); g.moveTo(oL, FF.h); g.lineTo(oL, cy + 60); g.quadraticCurveTo((oL + oR) / 2, cy - 80, oR, cy + 60); g.lineTo(oR, FF.h); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
-      for (let k = 0; k < 8; k++) { const x = oL + 40 + k * 72, q = (x - oL) / (oR - oL), y = cy + 60 - Math.sin(Math.PI * q) * 140 * (1 - 0.0) + (1 - Math.sin(Math.PI * q)) * 0; drip(g, x, y - 8, 20, 30 + ((k * 29) % 50), 4); }
-      // the curtain, pouring off the top over a lip of syrup, into the lake
-      syrupSheet(g, FF.curtL, 1520, top(FF.curtL) + 26, FF.h, 0, 7, true);
-      g.beginPath(); g.moveTo(FF.curtL - 40, top(FF.curtL - 40) + 4); for (let x = FF.curtL - 40; x <= 1510; x += 20) g.lineTo(x, top(x) - 6); for (let x = 1510; x >= FF.curtL - 40; x -= 20) g.lineTo(x, top(x) + 34 + Math.sin(x * 0.05) * 6); g.closePath(); fs(g, SYRUPL, 6);
-      for (const x of [200, 560, 860]) drip(g, x, top(x) + 6, 22, 90 + (x % 70), 5);
+      // the mouth's rim (the outline round the hole, not along the ground), syrup dripping off its lip
+      g.beginPath(); g.moveTo(750 + TX[0] / 6, FF.h - TY[0] / 6); for (let k = 1; k < TNP; k++) g.lineTo(750 + TX[k] / 6, FF.h - TY[k] / 6);
+      g.strokeStyle = O; g.lineWidth = 9; g.lineJoin = "round"; g.stroke();
+      for (let k = 0; k < 9; k++) { const a = 0.1 + k * 0.1, x = 750 + lerp(TUN.XL, TUN.XR, a) / 6, b = lerp(TUN.SHL, TUN.LIP, a), y = FF.h - (b + (TUN.CROWN - b) * Math.sin(Math.PI * a)) / 6; drip(g, x, y - 6, 16, 22 + ((k * 29) % 40), 4); }
     }, 1);
-  }
-  // THE FALLS ARCH (one every 3 road pieces): the cliff on your left, the overhang above, the curtain on your right
-  // (1 px = 4.57 world units, 1400 x 950; the opening px 302 (x -1.4) to 1070 (x +1.3), the ceiling's lowest at 300)
-  const FA = { w: 1400, h: 950, oL: 302, oR: 1070, ceil: 300, cw: 340 };
-  function fallsArch() {
-    return bake(FA.w, FA.h, (g) => {
-      const { oL, oR, ceil } = FA, mid = (oL + oR) / 2;
-      const shape = () => { g.beginPath(); g.moveTo(-10, FA.h); g.lineTo(-10, -10); g.lineTo(FA.w + 10, -10); g.lineTo(FA.w + 10, ceil - 20); g.lineTo(oR, ceil + 10);
-        g.quadraticCurveTo(mid, ceil - 70, oL, ceil + 50); g.lineTo(oL - 16, FA.h); g.closePath(); };
-      shape(); g.fillStyle = "#c98a3e"; g.fill();
-      g.save(); shape(); g.clip();
-      cliffBands(g, -260, -40, oL + 300, FA.h + 40, 5, 3);   // the cliff's pancakes (left), their round edges toward the road
-      g.fillStyle = "#a96c30"; g.beginPath(); g.moveTo(oL - 60, -10); g.lineTo(FA.w + 10, -10); g.lineTo(FA.w + 10, ceil - 40); g.quadraticCurveTo(mid, ceil - 110, oL - 60, ceil + 20); g.closePath(); g.fill();   // the overhang's shady underside
-      g.fillStyle = "#b8783a"; g.beginPath(); g.moveTo(oL - 40, ceil + 50); g.quadraticCurveTo(mid, ceil - 70, oR + 30, ceil + 10); g.lineTo(oR + 30, ceil - 46); g.quadraticCurveTo(mid, ceil - 130, oL - 40, ceil - 10); g.closePath(); g.fill();
-      g.fillStyle = "rgba(255,220,160,.18)"; for (let k = 0; k < 5; k++) { ell(g, oL + 80 + k * 140, ceil - 150 - (k % 2) * 40, 50, 16); g.fill(); }   // the amber light through the syrup
-      g.restore();
-      g.beginPath(); g.moveTo(oL - 16, FA.h); g.lineTo(oL, ceil + 50); g.quadraticCurveTo(mid, ceil - 70, oR, ceil + 10); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
-      for (let k = 0; k < 10; k++) { const x = oL + 30 + k * 72, q = (x - oL) / (oR - oL), y = lerp(ceil + 50, ceil + 10, q) - Math.sin(Math.PI * q) * 60; drip(g, x, y - 8, 16, 20 + ((k * 31) % 40), 4); }
-    }, 1);
-  }
-  function curtain(f) {   // the arch's curtain strip (right of the road), frames of the syrup sliding down
-    return bake(FA.cw, FA.h, (g) => { syrupSheet(g, 10, FA.cw + 6, FA.ceil - 24, FA.h, f, 7, true); }, 1);
   }
   function loopPic(v) { const col = ["#ff9a5a", "#ffd24d", "#ff7fa8"][v]; return bake(220, 130, (g) => { ell(g, 110, 104, 104, 20); fs(g, MILKD, 3); loop(g, 110, 74, 90, col, 6); }); }
   function bananaF() {   // a banana slice floating in the milk: a cream disc, its seeds in a little ring
@@ -398,17 +490,67 @@ window.BREAKFAST = (() => {
       ell(g, 80, 74, 70, 6); g.fillStyle = "rgba(110,60,30,.14)"; g.fill();
     });
   }
-  function jamJar(v) {
+  function jamJar(v) { return bake(240, 300, (g) => jamDraw(g, v)); }
+  function jamDraw(g, v) {
     const jam = v ? BLUED : STRAWD;
-    return bake(240, 300, (g) => {
+    {
       shadow(g, 120, 292, 100, 8);
       rr(g, 30, 70, 180, 222, 40); fs(g, "#eaf4f6", 6);
       g.save(); rr(g, 30, 70, 180, 222, 40); g.clip(); g.fillStyle = jam; g.fillRect(30, 110, 180, 190); g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(52, 120, 22, 150); g.restore();
       rr(g, 30, 70, 180, 222, 40); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
       rr(g, 52, 170, 136, 70, 14); fs(g, CREAM, 5); if (v) blueberry(g, 120, 204, 24, 4); else strawberry(g, 120, 230, 26, 4);
       rr(g, 22, 36, 196, 46, 16); fs(g, v ? BLUEL : CORAL, 6);
-    });
+    }
   }
+  // ---------- THE GIANT BREAKFAST (glow-up 12-28, Jaime: "the scenery is a little bit plain... large giant fruit on the
+  // sides instead of like tiny ones"): building-sized fruit standing out in the fields, baked at 1x (they stand far out,
+  // so they're never drawn bigger than about this on a phone); the giant fork is the plateau's fork, bigger ----------
+  function gStraw(v) {   // a giant strawberry, its leaves at its foot (v 1: leaning a little, a bite-sized notch of shine)
+    return bake(640, 660, (g) => {
+      shadow(g, 320, 650, 250, 14);
+      leaf(g, 314, 652, 230, 56, -2.75, LEAF, 7); leaf(g, 326, 652, 220, 52, -0.4, LEAFD, 7);
+      if (v) { g.translate(320, 650); g.rotate(0.08); g.translate(-320, -650); }
+      strawberry(g, 320, 650, 228, 9);
+    }, 1);
+  }
+  function gBlue() {   // three giant blueberries heaped together on their leaves
+    return bake(780, 560, (g) => {
+      shadow(g, 390, 548, 330, 14);
+      for (const [x, a] of [[205, -2.7], [560, -0.35], [390, -1.6]]) leaf(g, x, 540, 200, 50, a, a < -1.5 ? LEAFD : LEAF, 7);
+      blueberry(g, 230, 400, 150, 9); blueberry(g, 560, 410, 140, 9); blueberry(g, 400, 330, 170, 9);
+    }, 1);
+  }
+  function gBanana() {   // a giant banana slice standing on its edge like a wheel, half sunk in the batter
+    return bake(640, 600, (g) => {
+      shadow(g, 320, 588, 270, 14);
+      g.save(); g.beginPath(); g.rect(0, 0, 640, 586); g.clip();
+      ell(g, 350, 330, 262, 270); fs(g, "#f3d77a", 9);   // its edge (the slice's thickness)
+      ell(g, 310, 330, 262, 270); fs(g, "#fff1b8", 9);
+      ell(g, 310, 330, 200, 206); g.fillStyle = "#fff7d6"; g.fill();
+      ell(g, 310, 330, 74, 76); g.fillStyle = "#fbe7a6"; g.fill();
+      g.fillStyle = "#b98a4a"; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + 0.2; ell(g, 310 + Math.cos(a) * 46, 330 + Math.sin(a) * 47, 11, 6, a); g.fill(); }
+      ell(g, 220, 220, 60, 22, -0.7); g.fillStyle = "rgba(255,255,255,.6)"; g.fill();
+      g.restore();
+      g.beginPath(); g.moveTo(40, 586); g.quadraticCurveTo(320, 600, 600, 586); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
+    }, 1);
+  }
+  function gOrange() {   // a giant orange half, its cut face turned to the road, segments and all
+    return bake(700, 620, (g) => {
+      shadow(g, 350, 606, 300, 14);
+      ell(g, 380, 330, 290, 276); fs(g, OJD, 9);   // the peel, round behind
+      g.save(); ell(g, 380, 330, 290, 276); g.clip(); ell(g, 470, 400, 200, 230); g.fillStyle = "#e57f16"; g.fill(); g.restore();
+      ell(g, 380, 330, 290, 276); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
+      ell(g, 330, 330, 250, 262); fs(g, "#fff0c8", 9);   // the pith ring, then the segments
+      ell(g, 330, 330, 222, 234); g.fillStyle = OJ; g.fill();
+      g.strokeStyle = "#fff0c8"; g.lineWidth = 14; g.beginPath();
+      for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5; g.moveTo(330, 330); g.lineTo(330 + Math.cos(a) * 222, 330 + Math.sin(a) * 234); } g.stroke();
+      g.fillStyle = OJL; for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 + Math.PI / 10; ell(g, 330 + Math.cos(a) * 140, 330 + Math.sin(a) * 148, 34, 14, a); g.fill(); }
+      circ(g, 330, 330, 24); g.fillStyle = "#fff0c8"; g.fill();
+      ell(g, 330, 330, 222, 234); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      ell(g, 240, 190, 50, 20, -0.8); g.fillStyle = "rgba(255,255,255,.55)"; g.fill();
+    }, 1);
+  }
+  function gJam(v) { return bake(624, 780, (g) => { g.scale(2.6, 2.6); jamDraw(g, v); }, 1); }
   function orangeF() { return bake(220, 110, (g) => { ell(g, 110, 96, 104, 12); fs(g, OJL, 4); g.beginPath(); g.arc(110, 92, 86, Math.PI, 0); g.closePath(); fs(g, OJD, 6); g.beginPath(); g.arc(110, 92, 68, Math.PI, 0); g.closePath(); g.fillStyle = OJL; g.fill(); g.strokeStyle = "#fff0c8"; g.lineWidth = 5; g.beginPath(); for (let k = 1; k < 6; k++) { const a = Math.PI + k * Math.PI / 6; g.moveTo(110, 92); g.lineTo(110 + Math.cos(a) * 66, 92 + Math.sin(a) * 66); } g.stroke(); }); }
   function orangeTree() {
     return bake(340, 560, (g) => {
@@ -442,15 +584,14 @@ window.BREAKFAST = (() => {
   const PK = { w: 640, h: 820 };
   function peak() {   // PANCAKE PEAK: a towering stack, a butter glacier melting down the top, syrup rivers
     return bake(PK.w, PK.h, (g) => {
-      const n = 13;
-      for (let k = 0; k < n; k++) { const q = k / (n - 1), rx = lerp(300, 150, Math.pow(q, 1.2)); pancake(g, 320 + Math.sin(k * 1.7) * 10, 790 - k * 52, rx, 60, 4, k === n - 1 ? BROWN : CAKED); }
-      const ty = 790 - (n - 1) * 52 - 30;
-      // the butter glacier: a big pat melting down over the top layers
-      g.beginPath(); g.moveTo(230, ty); g.lineTo(400, ty - 6); g.lineTo(412, ty + 40); g.quadraticCurveTo(420, ty + 120, 400, ty + 170); g.arc(390, ty + 170, 10, 0, Math.PI); g.quadraticCurveTo(372, ty + 90, 340, ty + 70);
-      g.lineTo(300, ty + 64); g.quadraticCurveTo(270, ty + 150, 252, ty + 120); g.quadraticCurveTo(236, ty + 60, 222, ty + 40); g.closePath(); fs(g, BUTTER, 5);
-      rr(g, 244, ty - 70, 150, 76, 14); fs(g, BUTTERD, 5); rr(g, 244, ty - 92, 150, 34, 14); fs(g, BUTTER, 5); rr(g, 262, ty - 84, 50, 10, 4); g.fillStyle = BUTTERL; g.fill();
-      // syrup rivers running down the sides
-      for (const [x, y, l] of [[200, ty + 40, 230], [440, ty + 70, 300], [140, ty + 260, 200], [500, ty + 300, 180], [320, ty + 110, 150]]) drip(g, x, y, 20, l, 4);
+      // (glow-up: soft rounded pancakes, the cooked rims, syrup running over the top in round drips, the long ones
+      // pouring on down the stack, and the butter glacier, a big pat melting over the top)
+      const ty = stack(g, 320, 798, 11, 286, 172, 66, 5, 3, { lens: [0.6, 1.9, 1.0, 0.4, 2.6, 0.8, 1.4], noButter: true });
+      g.beginPath(); g.moveTo(236, ty - 40); g.lineTo(404, ty - 46); g.lineTo(414, ty - 6); g.quadraticCurveTo(424, ty + 70, 404, ty + 120); g.arc(394, ty + 120, 10, 0, Math.PI); g.quadraticCurveTo(376, ty + 40, 344, ty + 24);
+      g.lineTo(304, ty + 20); g.quadraticCurveTo(272, ty + 100, 256, ty + 74); g.quadraticCurveTo(240, ty + 20, 226, ty); g.closePath(); fs(g, BUTTER, 5);
+      g.fillStyle = BUTTERL; rr(g, 398, ty + 4, 7, 70, 3.5); g.fill();
+      butterPat(g, 320, ty - 30, 130, 5);
+      blueberry(g, 214, ty - 26, 30, 4); blueberry(g, 246, ty - 12, 26, 4); strawberry(g, 432, ty - 2, 34, 4);   // berries on top, like the cakes' toppings
     }, 1);
   }
 
@@ -538,6 +679,8 @@ window.BREAKFAST = (() => {
     const R = window.__racer, me = R && R.player && R.player();
     let prog = 0;
     if (me && TR) { const s = TR.at(me.z); alt += (s.alt - alt) * 0.05; const d = mod(TR.stretch.plat + 60 - s.i, TR.N); prog = clamp(1 - d / (TR.N * 0.45), 0, 1); }
+    TUNS.have = false; TUNS.a = 1;   // (a new frame: the tunnel's rings start again from the farthest)
+    if (me && TR) { const d = mod(TR.stretch.falls - 3 - TR.at(me.z).i, TR.N); TUNS.a = d > TR.N / 2 ? 1 : clamp((204 - d) / 46, 0, 1); }   // (past the mouth, inside: always)
     g.drawImage(sky.grad, 0, 0, sky.grad.width, (horizon + 20) * DPR, -20, -20, W + 40, horizon + 20);
     const sr = sky.sr, sunX = mod(W * 0.78 - skyX * 0.05, W * 1.6) - W * 0.3;
     g.drawImage(sky.sun, px(sunX - sr * 1.3, DPR), px(horizon * 0.24 + alt * horizon * 0.2 - sr * 1.2, DPR), sr * 2.6, sr * 2.4);
@@ -554,9 +697,9 @@ window.BREAKFAST = (() => {
         const tx = mod(W * 1.02 - skyX * 0.1, W * 2.4) - W * 0.7, ts = H * (0.3 + 0.32 * prog), dtt = clamp(t - PKG.t, 0, 0.2); PKG.t = t;
         if (PKG.x == null || dtt === 0 || Math.abs(tx - PKG.x) > W * 0.6) { PKG.x = tx; PKG.s = ts; } else { const k = Math.min(1, dtt * 4); PKG.x += (tx - PKG.x) * k; PKG.s += (ts - PKG.s) * k; }
         const ph = PKG.s, pw = ph * PK.w / PK.h, base = hy + sky.h * 0.8 + sink * 0.55;
-        const pa = clamp(1 - (alt - 0.45) / 0.25, 0, 1); g.globalAlpha = pa;
-        if (pa > 0.02 && PKG.x + pw / 2 > 0 && PKG.x - pw / 2 < W) g.drawImage(A.pick(SPR.pkPeak, pw * DPR), PKG.x - pw / 2, base - ph, pw, ph);
-        g.globalAlpha = 1;
+        // (high up, it sinks away behind the hills in front, never see-through: the sun's outline showed through it)
+        const pa = clamp(1 - (alt - 0.45) / 0.25, 0, 1), dn = (1 - pa) * ph * 1.05;
+        if (pa > 0.02 && PKG.x + pw / 2 > 0 && PKG.x - pw / 2 < W) g.drawImage(A.pick(SPR.pkPeak, pw * DPR), PKG.x - pw / 2, base - ph + dn, pw, ph);
       }
       for (let k = -1; k <= 1; k++) { const ox = off + k * sky.w; if (ox > W || ox + sky.w < 0) continue; g.drawImage(L.img, ox, hy + L.y + dy, sky.w, L.h); }
     });
@@ -671,10 +814,9 @@ window.BREAKFAST = (() => {
     if (s.deck) {   // the OJ hump bridge: juice right across underneath, biscuit planks, a gold rail line
       g.fillStyle = flowCol("oj", i); g.fillRect(0, y2, W, y1 - y2);
       if (mod(i, 5) === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 + mod(i * 0.41, 3), 2.5 + mod(i * 0.41, 3), LIQL.oj);
-      pair(g, x1, y1, w1, x2, y2, w2, 1.2, 1.28, BROWND);
-      pair(g, x1, y1, w1, x2, y2, w2, 1.28, 1.28 + o, O);
+      pair(g, x1, y1, w1, x2, y2, w2, 1.2, 1.38, BROWND);   // the deck's side beam over the juice
+      pair(g, x1, y1, w1, x2, y2, w2, 1.38, 1.38 + o, O);
       pair(g, x1, y1, w1, x2, y2, w2, 1.0, 1.2, PLANK[(i + 1) % 2]);
-      pair(g, x1, y1, w1, x2, y2, w2, 1.0, 1.05, GOLD);
       poly(g, x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, PLANK[i % 2]);
       if (i % 2 === 0) poly(g, x1 - w1, y1, x1 + w1, y1, x1 + w1, y1 - Math.max(0.6, (y1 - y2) * 0.12), x1 - w1, y1 - Math.max(0.6, (y1 - y2) * 0.12), "#cf9450");
       if (Math.floor(i / 3) % 2 === 0) pair(g, x1, y1, w1, x2, y2, w2, 2 / 3 - 0.025, 2 / 3 + 0.025, "rgba(255,250,243,.85)");
@@ -737,9 +879,21 @@ window.BREAKFAST = (() => {
   // ---------- the walls and fences laid along the road (js/scenery.js KIT) ----------
   // THE PANCAKE STACK: one wall along the inside of each hairpin, standing far up the screen (layer on layer of
   // pancake, the browned rims between, syrup running down here and there); heights in world units
-  const LH = 620;   // one pancake layer (on average: each layer its own thickness, so the stack never looks ruled)
+  const LH = 820;   // one pancake layer (on average: each layer its own thickness, so the stack never looks ruled)
   const LAYS = []; for (let y = 0, k = 0; y < LH * 14; k++) { const th = LH * (0.74 + ((k * 37) % 7) / 7 * 0.5); LAYS.push(y, th); y += th; }
-  const STACK = { kinds: ["pkStack0", "pkStack1"], W: 2400, h: LH * 14, d: 300, style: "cake", gap: 6, every: 0, inset: 0, face: [CAKE, CAKE], top: [BROWN, BROWN], dark: [CAKED, CAKED],
+  // (glow-up: the same pancake as everywhere else, the browned underside, the lighter cooked rim with its soft shine,
+  // the golden crust on top; where a run starts nearest you it ends in the stack's own round pancake edges (end), never
+  // a raw cut face: Jaime "we can see the edge of it where the shape ends")
+  const STACK = { kinds: ["pkStack0", "pkStack1"], W: 2400, h: LH * 14, d: 300, style: "cake", gap: 6, every: 0, inset: 0, face: [PRIM, PRIM], top: [PG, PG], dark: [PGD, PGD],
+    end(g, x1, xo, y1, hi1, u1, sp, side) {   // the run's near end: a column of the stack's round pancake ends, rounded and outlined
+      const cx = x1 + side * 760 * u1, rx = 980 * u1, lw = Math.max(0.8, 6 * u1);
+      if (rx < 1) return;
+      for (let j = 0; j < LAYS.length; j += 2) {
+        const th = LAYS[j + 1] * u1 * 1.02, y = y1 - (LAYS[j] + LAYS[j + 1] * 0.5) * u1; if (y + th < 0) break;
+        if (y - th > g.canvas.height) continue;
+        pancake(g, cx + (hsh(j * 1.7) - 0.5) * 60 * u1, y, rx * (0.96 + hsh(j * 2.3) * 0.08), th, lw);
+      }
+    },
     tex(g, st, sp, P, u1, u2, h1) {
       const e = st._e || 0, n = sp._seg;
       const lay = (f1, f2, col) => {
@@ -748,18 +902,25 @@ window.BREAKFAST = (() => {
           const y = LAYS[j], th = LAYS[j + 1], a = P(-e, y + th * f1), b = P(1 + e, y + th * f1); if (a[1] < -2 && b[1] < -2) break;
           const c = P(1 + e, y + th * f2), d = P(-e, y + th * f2); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath(); any = true;
         }
-        if (any) { g.fillStyle = col; g.fill(); }
+        if (any) { g.fillStyle = col; g.fill(); g.strokeStyle = col; g.lineWidth = 1.2; g.stroke(); }   // (stroked in its own colour too: no light seam where two stretches meet)
       };
-      lay(0, 0.2, CAKED); lay(0.74, 0.9, BROWN); lay(0.9, 1, BROWND); lay(0.46, 0.52, CAKEL);
+      lay(0, 0.26, PGD); lay(0.74, 1, PG); lay(0.6, 0.66, PRIML);
+      { let any = false; g.beginPath();   // every third pancake has syrup poured over it: a glossy band along its top edge
+        for (let j = 2; j < LAYS.length; j += 6) { const y = LAYS[j], th = LAYS[j + 1], a = P(-e, y + th * 0.84), b = P(1 + e, y + th * 0.84); if (a[1] < -2 && b[1] < -2) break;
+          const c = P(1 + e, y + th), d = P(-e, y + th); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath(); any = true; }
+        if (any) { g.fillStyle = SYRUP; g.fill(); g.strokeStyle = SYRUP; g.lineWidth = 1.2; g.stroke(); } }
       if (h1 < 30) return;
       // the outline between layers, and syrup dripping down from a layer here and there
       g.strokeStyle = O; g.lineWidth = Math.max(0.8, 7 * (u1 + u2) / 2); g.beginPath();
       for (let j = 2; j < LAYS.length; j += 2) { const a = P(-e, LAYS[j]), b = P(1 + e, LAYS[j]); if (a[1] < -2 && b[1] < -2) break; g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); } g.stroke();
-      g.fillStyle = SYRUP;
-      for (let m = 0; m < 2; m++) {
-        if (hsh(n * 3.1 + m) < 0.45) continue;
-        const j = 2 * (1 + ((n * 7 + m * 3) % 6)), y0 = LAYS[j] + LAYS[j + 1] * 0.96, t = 0.15 + hsh(n + m * 9) * 0.7, a = P(t, y0), b = P(t, y0 - 200 - hsh(n * 3 + m) * 500), wd = Math.max(1, 80 * lerp(u1, u2, t));
-        if (a[1] > -4) { g.beginPath(); g.moveTo(a[0] - wd / 2, a[1]); g.lineTo(b[0] - wd / 2, b[1]); g.arc(b[0], b[1], wd / 2, Math.PI, 0, true); g.lineTo(a[0] + wd / 2, a[1]); g.closePath(); g.fill(); }
+      // round syrup drips running down from the syrup bands (outlined, a shine down each, Cake Stacks' drip)
+      const dl = Math.max(0.6, 4.5 * (u1 + u2) / 2);
+      for (let m = 0; m < 3; m++) {
+        if (hsh(n * 3.1 + m) < 0.35) continue;
+        const j = 2 + 6 * ((n * 7 + m * 3) % 3), y0 = LAYS[j] + LAYS[j + 1] * 0.86, t = 0.12 + m * 0.3 + hsh(n + m * 9) * 0.14, a = P(t, y0), b = P(t, y0 - 160 - hsh(n * 3 + m) * 520), wd = Math.max(1, 90 * lerp(u1, u2, t));
+        if (a[1] > -4) { g.beginPath(); g.moveTo(a[0] - wd / 2, a[1]); g.lineTo(b[0] - wd / 2, b[1]); g.arc(b[0], b[1], wd * 0.66, Math.PI + 0.45, -0.45, true); g.lineTo(a[0] + wd / 2, a[1]);   // (a round drop at the tip)
+          g.fillStyle = SYRUP; g.fill(); g.strokeStyle = O; g.lineWidth = dl; g.stroke();
+          if (wd > 5) { g.fillStyle = SYRUPL; g.fillRect(a[0] - wd * 0.28, a[1], wd * 0.16, (b[1] - a[1]) * 0.85); } }
       }
     } };
   // the bowl's rim on the right (a low glazed lip) and the fences: butter pats along the ledges, the OJ bridge railing
@@ -769,7 +930,7 @@ window.BREAKFAST = (() => {
     tex(g, st, sp, P, u1, u2, h1) { if (h1 < 3) return; const e = st._e || 0, a = P(-e, 560), b = P(1 + e, 560), c = P(1 + e, 680), d = P(-e, 680); poly(g, a[0], a[1], b[0], b[1], c[0], c[1], d[0], d[1], CREAM);
       const f = P(-e, 0), q = P(1 + e, 0), r = P(1 + e, 200), w = P(-e, 200); poly(g, f[0], f[1], q[0], q[1], r[0], r[1], w[0], w[1], BOWLD); } };
   const FENCES = { pkLedge: { kinds: ["pkLedge"], W: 900, h: 150, pw: 190, post: BUTTER, cap: "flat", capC: BUTTERL, every: 3, rails: [[60, 34, SYRUP, 0]] },
-    pkRail: { kinds: ["pkRail"], W: 900, h: 330, pw: 70, post: "#e2a556", cap: "ball", capC: [OJ, STRAW], every: 3, rails: [[300, 34, CREAM, 40], [170, 34, CREAM, 40]] } };
+    pkRail: { kinds: ["pkRail"], W: 900, h: 330, pw: 70, post: "#e2a556", cap: "ball", capC: [OJ, STRAW], every: 3, rails: [[300, 40, CREAM, 0], [170, 40, CREAM, 0]] } };
 
   // ---------- moving things by the road (returns true if it drew the sprite itself) ----------
   function ahead(sp) {
@@ -820,27 +981,8 @@ window.BREAKFAST = (() => {
     if (k === "pkBowlFar") { if (KIT().wall(g, sp, sx, sy, ww, clip, BOWLFAR) === false) draw(SP.pkRim, sx, sy, ww, clip); return true; }
     if (k === "pkRim") { if (KIT().wall(g, sp, sx, sy, ww, clip, RIM) === false) draw(SP.pkRim, sx, sy, ww, clip); return true; }
     if (k.startsWith("pkBits") || k.startsWith("pkCrumb")) { if (ww > 7) draw(SP[k], sx, sy, ww, clip); return true; }   // far off they'd be specks
-    if (k === "pkArch") {   // THE SYRUP FALLS: the overhang arch, its curtain flowing on the right
-      const d = ahead(sp); if (d > 84 && sp.n % 2) return true;
-      const h = ww * FA.h / FA.w, u = ww / FA.w;
-      if (sy - h > clip) return true;
-      big(g, SP.pkArch, sx, sy, ww, clip);
-      const cw = FA.cw * u, cx = sx + (FA.oR - 10 - FA.w / 2) * u + cw / 2;
-      big(g, SP["pkCurt" + mod(Math.floor(t * 8 + sp.ph * 3), 3)], cx, sy, cw, clip);
-      return true;
-    }
-    if (k === "pkFallsFace") {   // the falls face (seen coming along the shore): the cliff, the curtain flowing live
-      const a = KIT().fade(sp); if (a <= 0) return true;
-      g.globalAlpha = a; big(g, SP.pkFallsFace, sx, sy, ww, clip);
-      const u = ww / FF.w, h = ww * FF.h / FF.w, top = sy - h;
-      if (ww > 40) {   // the syrup sliding down the curtain: light runnels moving down
-        const cl = KIT().clipTo(g, clip);
-        g.fillStyle = "rgba(255,205,130,.55)"; g.beginPath();
-        for (let n = 0; n < 8; n++) { const x = sx + (FF.curtL + 24 + n * 56 - FF.w / 2) * u, y = top + (150 + mod(t * 300 + n * 173, FF.h - 230)) * u; g.rect(x, y, 7 * u, 80 * u); }
-        g.fill(); if (cl) g.restore();
-      }
-      g.globalAlpha = 1; return true;
-    }
+    if (GIANT[k]) { const a = KIT().fade(sp); if (a <= 0) return true; g.globalAlpha = a; draw(SP[k], sx, sy, ww, clip); g.globalAlpha = 1; return true; }   // the giant breakfast eases in out of the haze
+    if (k === "pkRing") { tunRing(g, sp, sx, sy, ww, clip, t, SP); return true; }   // THE SYRUP FALLS: the tunnel, ring by ring
     if (k === "pkToaster") { const a = KIT().fade(sp); if (a <= 0) return true; g.globalAlpha = a; drawToaster(g, sp, sx, sy, ww, clip, t, draw, SP); g.globalAlpha = 1; return true; }
     if (k === "pkStraw0" || k === "pkStraw1" || k === "pkBlue" || k === "pkOrange") { KIT().sway(g, SP[k], sx, sy, ww, clip, t, sp.ph || 0, 0.035, draw); return true; }
     if (k === "pkBanana") { KIT().sway(g, SP.pkBanana, sx, sy, ww * (0.85 + mod((sp.ph || 0) * 1.618, 1) * 0.4), clip, t, sp.ph || 0, 0.05, draw); return true; }
@@ -862,6 +1004,7 @@ window.BREAKFAST = (() => {
     if (k === "pkJug" || k === "pkFork" || k === "pkSpoon") { const a = KIT().fade(sp); if (a <= 0) return true; g.globalAlpha = a; draw(SP[k], sx, sy, ww, clip); g.globalAlpha = 1; return true; }
     return false;
   }
+  const GIANT = { pkGStraw0: 1, pkGStraw1: 1, pkGBlue: 1, pkGBanana: 1, pkGOrange: 1, pkGJam0: 1, pkGJam1: 1, pkGFork: 1 };
   function obstacle() {}
 
   // ---------- the menu card's little picture (a fallback: the real card is a baked in-game view) ----------
@@ -886,10 +1029,11 @@ window.BREAKFAST = (() => {
   function bakeAll(SP, WORLD_W) {
     const M = A.mips;
     for (let v = 0; v < 2; v++) { SP["pkStraw" + v] = M(straw(v)); SP["pkMuffin" + v] = M(muffin(v)); SP["pkStack" + v] = M(stackPic(v)); SP["pkJam" + v] = M(jamJar(v)); }
-    for (let v = 0; v < 3; v++) { SP["pkBunt" + v] = M(bunting(v)); SP["pkBits" + v] = M(bits(v)); SP["pkCrumb" + v] = M(crumbs(v)); SP["pkLoop" + v] = M(loopPic(v)); SP["pkCurt" + v] = M(curtain(v)); }
+    for (let v = 0; v < 3; v++) { SP["pkBunt" + v] = M(bunting(v)); SP["pkBits" + v] = M(bits(v)); SP["pkCrumb" + v] = M(crumbs(v)); SP["pkLoop" + v] = M(loopPic(v)); }
     SP.pkBlue = M(bush()); SP.pkBanana = M(banana()); SP.pkCroiss = M(croissant()); SP.pkLamp = M(lamp()); SP.pkMug = M(mug()); SP.pkEgg = M(eggCup());
     SP.pkButter = M(butterBlock()); SP.pkJug = M(jug()); SP.pkFork = M(fork()); SP.pkBerryF = M(berryF()); SP.pkStrawF = M(strawF()); SP.pkIsle = M(isle()); SP.pkMelt = M(melt());
-    SP.pkFallsFace = M(fallsFace()); SP.pkArch = M(fallsArch()); SP.pkSpoon = M(spoon()); SP.pkToaster = M(toaster()); SP.pkToast = M(toastSlice());
+    SP.pkFallsFace = M(fallsFace()); SP.pkSpoon = M(spoon()); SP.pkToaster = M(toaster()); SP.pkToast = M(toastSlice());
+    SP.pkGStraw0 = M(gStraw(0)); SP.pkGStraw1 = M(gStraw(1)); SP.pkGBlue = M(gBlue()); SP.pkGBanana = M(gBanana()); SP.pkGOrange = M(gOrange()); SP.pkGJam0 = M(gJam(0)); SP.pkGJam1 = M(gJam(1)); SP.pkGFork = SP.pkFork;
     SP.pkOrangeF = M(orangeF()); SP.pkOrange = M(orangeTree()); SP.pkRim = M(rimPic()); SP.pkBowlFar = SP.pkRim; SP.pkBanF = M(bananaF()); SP.pkPeak = M(peak());
     SP.pkSign0 = M(signBoard("Butter Jump!", "hold on tight", 420, 300, (g, w) => { butterPat(g, 52, 70, 50, 4); butterPat(g, w - 52, 70, 50, 4); }, BUTTERD));
     SP.pkSign1 = M(signBoard("Syrup Falls", "drive behind", 400, 300, null, SYRUP));
@@ -898,9 +1042,9 @@ window.BREAKFAST = (() => {
     SP.pkSign4 = M(signBoard("Up the Stacks", "switchbacks ahead", 400, 300, null, BLUE));
     Object.assign(WORLD_W, { pkStraw0: 1000, pkStraw1: 900, pkBlue: 960, pkBanana: 1000, pkCroiss: 1700, pkMuffin0: 2000, pkMuffin1: 2000, pkLamp: 360, pkBunt: 3300,
       pkSign0: 1000, pkSign1: 950, pkSign2: 950, pkSign3: 1050, pkSign4: 950, pkMug: 1440, pkEgg: 760, pkStack0: 2400, pkStack1: 2400, pkLedge: 900, pkRail: 900,
-      pkButter: 800, pkJug: 2230, pkFork: 950, pkBerryF: 460, pkStrawF: 620, pkIsle: 1000, pkMelt: 300, pkFallsFace: 9000, pkArch: 6400, pkLoop0: 860, pkLoop1: 860, pkLoop2: 860,
+      pkButter: 800, pkJug: 2230, pkFork: 950, pkBerryF: 460, pkStrawF: 620, pkIsle: 1000, pkMelt: 300, pkRing: 1300, pkLoop0: 860, pkLoop1: 860, pkLoop2: 860,
       pkSpoon: 1700, pkRim: 600, pkBowlFar: 600, pkBanF: 560, pkToaster: 2800, pkCrumb0: 420, pkCrumb1: 420, pkCrumb2: 420, pkJam0: 760, pkJam1: 760, pkOrangeF: 600, pkOrange: 1300,
-      pkBits0: 680, pkBits1: 680, pkBits2: 680 });
+      pkBits0: 680, pkBits1: 680, pkBits2: 680, pkGStraw0: 3600, pkGStraw1: 3300, pkGBlue: 4300, pkGBanana: 3300, pkGOrange: 3900, pkGJam0: 2900, pkGJam1: 2900, pkGFork: 2700 });
     WW = WORLD_W; SPR = SP;
   }
 

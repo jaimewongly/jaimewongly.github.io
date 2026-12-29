@@ -139,6 +139,7 @@
 
   // ---------- making a puzzle ----------
   function generate(sizeKey, diff, seed) {
+    if (diff === "master") return generateMaster(sizeKey, seed);
     const S = SIZES[sizeKey] || SIZES.medium, D = DIFFS[diff] || DIFFS.easy, sc = SIZE_SCALE[sizeKey] || 1;
     const R = rng(seed);
     const { w, h } = S;
@@ -270,6 +271,308 @@
   }
   function popc(c) { return (c & 1) + ((c >> 1) & 1) + ((c >> 2) & 1); }
 
+  // ---------- Master: the player places the pieces ----------
+  // A Master window starts with only the suns, the prisms and the lanterns. A tray below holds a fixed set of pieces
+  // (mirrors, and panes with fixed colours). The player puts each piece on an empty cell and turns the mirrors.
+  // A Master puzzle: { master: true, w, h, suns, cells (fixed: "." | "P" | "L1".."L6"), tray: ["M", "M", "G4", ...],
+  //                    answer: [{ ci, t, s }] one per tray piece (s = mirror state, 0 "/" 1 "\"), seed, size, diff }
+  // The player's board: placed[k] = { ci, s } or null for tray piece k.
+  //
+  // Uniqueness: a "solution" is any set of pieces from the tray, put on empty cells, where every lantern lights and
+  // every piece put down is touched by the light (a piece the light never reaches changes nothing). masterCount
+  // finds them all: it follows the light in a fixed order, and the first time the light reaches a cell nobody has
+  // decided, it branches: the cell stays empty, or gets one of the pieces still in the tray. Every solution is
+  // reached exactly once. A puzzle is kept only if there is exactly ONE solution and it uses every tray piece, so
+  // any board that lights every lantern is the answer (a stray piece the light never reaches can't be part of it).
+  const MASTER = {
+    // mirrors / panes in the tray; lanterns; suns (and one fixed prism per sun); nodes: how big the solver's search
+    // must be (the difficulty band: under minNodes it is a quick read, over maxNodes it is too much guessing)
+    small:  { suns: 1, mirrors: [3, 3], panes: [1, 1], lanterns: [3, 3], mixes: 1, links: 1, minNodes: 100, maxNodes: 3000 },
+    medium: { suns: 1, mirrors: [4, 4], panes: [1, 2], lanterns: [3, 3], mixes: 1, links: 2, minNodes: 350, maxNodes: 6000 },
+    large:  { suns: 2, mirrors: [4, 5], panes: [1, 2], lanterns: [4, 5], mixes: 2, links: 2, minNodes: 1200, maxNodes: 15000 },
+  };
+  const isMaster = (p) => !!(p && p.master);
+
+  // the light on a board of fixed cells plus placed pieces ("M0" / "M1" mirrors, "G1".."G4" panes; "x" = a cell
+  // the solver decided stays empty). Same rules and the same beam order as simulate(). With stop set, it stops at
+  // the first "." cell the light reaches and returns it as need.
+  function traceM(w, h, suns, cells, stop) {
+    const q = [], lit = new Set(), touched = new Set(), seen = new Set();
+    for (const s of suns) q.push(s.side === "L" ? [-1, s.r, 0, 0] : [w, s.r, 2, 0]);
+    let guard = 0;
+    while (q.length) {
+      let [x, y, d, col] = q.shift();
+      for (;;) {
+        if (++guard > 20000) return { need: -1, lit, touched };
+        x += DIRS[d][0]; y += DIRS[d][1];
+        if (x < 0 || y < 0 || x >= w || y >= h) break;
+        const ci = y * w + x, c = cells[ci];
+        const key = ci * 32 + d * 8 + col;
+        if (seen.has(key)) break;
+        seen.add(key);
+        if (c === ".") {
+          // stopped: how many lanterns could the light still reach at most? Each beam still on its way ends at one
+          // lantern at most, and a clear one can split at a prism into three.
+          if (stop) { const pend = [col]; for (const e of q) pend.push(e[3]); return { need: ci, lit, pend }; }
+          continue;
+        }
+        const k = c[0];
+        if (k === "M") { touched.add(ci); d = c[1] === "0" ? [3, 2, 1, 0][d] : [1, 0, 3, 2][d]; }
+        else if (k === "P") { if (col === 0) { q.push([x, y, (d + 3) % 4, RED], [x, y, d, YEL], [x, y, (d + 1) % 4, BLU]); break; } }
+        else if (k === "G") { touched.add(ci); col |= colourOf(c); }
+        else if (k === "L") { if (col === colourOf(c)) lit.add(ci); break; }
+      }
+    }
+    return { need: -1, lit, touched };
+  }
+
+  // the player's board as an ordinary puzzle (placed mirrors and panes become cells), for simulate() and design()
+  function compose(p, placed) {
+    const cells = p.cells.slice(), mirrors = [], states = [], pieceAt = new Map();
+    placed.forEach((pl, k) => {
+      if (!pl) return;
+      const t = p.tray[k];
+      cells[pl.ci] = t; pieceAt.set(pl.ci, k);
+    });
+    cells.forEach((c, ci) => { if (c === "M") { mirrors.push(ci); states.push(placed[pieceAt.get(ci)].s); } });
+    return { pz: { w: p.w, h: p.h, suns: p.suns, cells, mirrors, seed: p.seed, size: p.size, diff: p.diff }, states, pieceAt };
+  }
+  function masterSolved(p, placed) { const { pz, states } = compose(p, placed); return solved(pz, states); }
+  const answerPlaced = (p) => { const used = new Set(); return p.tray.map((t) => { const a = p.answer.find((a, i) => !used.has(i) && a.t === t && (used.add(i), true)); return { ci: a.ci, s: a.s | 0 }; }); };
+
+  // With m mirrors left in the tray, the light can turn at most m more times on cells nobody has decided. For each
+  // lantern not yet lit, look for a way any beam could still reach it in its colour: a search over cell, direction
+  // and colour, by number of turns. Decided cells are followed as they are; a clear beam may split at every prism, or
+  // go on clear (a pane in the tray may have coloured it first); the panes still in the tray (paneBits) may add their
+  // colours on the way. No way in m turns, and this branch is hopeless.
+  let TURN_CHECK = 2;
+  function turnReach(p, L, r, cells, m, paneBits) {
+    const { w, h, suns } = p, seen = new Set(), need = new Map();
+    for (const ci of L) if (!r.lit.has(ci)) need.set(ci, colourOf(cells[ci]));
+    if (!need.size) return true;
+    const can = (want, col) => (want & col) === col && ((want & ~col) & ~paneBits) === 0;
+    let dq = [], next = [];
+    for (const s of suns) dq.push(s.side === "L" ? [-1, s.r, 0, 0] : [w, s.r, 2, 0]);
+    const reached = new Set();
+    for (let t = 0; t <= m; t++) {
+      while (dq.length) {
+        let [x, y, d, col] = dq.pop();
+        for (;;) {
+          x += DIRS[d][0]; y += DIRS[d][1];
+          if (x < 0 || y < 0 || x >= w || y >= h) break;
+          const ci = y * w + x, c = cells[ci], key = (ci * 4 + d) * 8 + col;
+          if (seen.has(key)) break;
+          seen.add(key);
+          const k = c[0];
+          if (k === "M") d = c[1] === "0" ? [3, 2, 1, 0][d] : [1, 0, 3, 2][d];
+          // a clear beam splits; it also goes on clear, standing in for one a pane coloured before the prism
+          else if (k === "P") { if (col === 0) dq.push([x, y, (d + 3) % 4, RED], [x, y, d, YEL], [x, y, (d + 1) % 4, BLU]); }
+          else if (k === "G") col |= colourOf(c);
+          else if (k === "L") { if (need.has(ci) && can(need.get(ci), col)) reached.add(ci); break; }
+          else if (c === "." && t < m) next.push([x, y, (d + 1) % 4, col], [x, y, (d + 3) % 4, col]);
+        }
+      }
+      if (reached.size === need.size) return true;
+      dq = next; next = [];
+    }
+    return false;
+  }
+
+  // Can the beams still on their way light every lantern not yet lit? Each beam ends at one lantern at most, and
+  // colours only ever add: a beam can only end at a lantern whose colour holds the beam's. A clear beam may still
+  // split at a prism into a red, a yellow and a blue one. Checked as a matching of lanterns to beams.
+  function canReach(L, r, cells) {
+    const want = [];
+    for (const ci of L) if (!r.lit.has(ci)) want.push(colourOf(cells[ci]));
+    if (!want.length) return true;
+    const slots = [];
+    // a clear beam may split into three, or pick up a pane's colour and stay one beam: three slots any colour fits
+    for (const c of r.pend) { if (c) slots.push(c); else slots.push(0, 0, 0); }
+    if (want.length > slots.length) return false;
+    const fits = (sc, wc) => sc === 0 || (sc & wc) === sc;
+    const match = new Array(slots.length).fill(-1);
+    const tryL = (li, seen) => {
+      for (let si = 0; si < slots.length; si++) {
+        if (seen[si] || !fits(slots[si], want[li])) continue;
+        seen[si] = true;
+        if (match[si] < 0 || tryL(match[si], seen)) { match[si] = li; return true; }
+      }
+      return false;
+    };
+    for (let li = 0; li < want.length; li++) if (!tryL(li, new Array(slots.length).fill(false))) return false;
+    return true;
+  }
+
+  // count the solutions (stops at `limit`); budget caps the search. Returns { count, first, nodes, over }
+  function masterCount(p, limit = 2, budget = 1e6) {
+    const cells = p.cells.slice(), left = {}, total = p.tray.length, L = lanterns(p);
+    p.tray.forEach((t) => { left[t] = (left[t] || 0) + 1; });
+    const types = Object.keys(left).sort();
+    let found = 0, first = null, nodes = 0, over = false;
+    const decided = [];
+    (function go(used) {
+      if (found >= limit || over) return;
+      if (++nodes > budget) { over = true; return; }
+      const r = traceM(p.w, p.h, p.suns, cells, used < total);
+      if (r.need >= 0) {
+        if (!canReach(L, r, cells)) return;   // too few beams left to light the rest
+        if ((left.M | 0) <= TURN_CHECK && !turnReach(p, L, r, cells, left.M | 0, (left.G1 ? RED : 0) | (left.G2 ? YEL : 0) | (left.G4 ? BLU : 0))) return;   // no way left to reach a lantern
+        const ci = r.need;
+        cells[ci] = "x"; go(used);
+        for (const t of types) {
+          if (!left[t] || found >= limit || over) continue;
+          left[t]--;
+          const opts = t === "M" ? ["M0", "M1"] : [t];
+          for (const o of opts) { cells[ci] = o; decided.push(ci); go(used + 1); decided.pop(); if (found >= limit || over) break; }
+          left[t]++;
+        }
+        cells[ci] = ".";
+        return;
+      }
+      if (!L.every((i) => r.lit.has(i))) return;
+      if (!decided.every((ci) => r.touched.has(ci))) return;
+      found++;
+      if (!first) first = decided.map((ci) => ({ ci, t: cells[ci][0] === "M" ? "M" : cells[ci], s: cells[ci][0] === "M" ? +cells[ci][1] : 0 }));
+    })(0);
+    return { count: Math.min(found, limit), first, nodes, over };
+  }
+
+  // how much the answer's beams lean on each other: every extra placed piece one beam needs beyond its first, plus
+  // every extra beam through one pane
+  function links(mp) {
+    const { w, h, suns } = mp, cells = mp.cells.slice(), placed = new Set(), through = new Map();
+    mp.answer.forEach((a) => { cells[a.ci] = a.t === "M" ? "M" + a.s : a.t; placed.add(a.ci); });
+    const q = suns.map((s) => (s.side === "L" ? [-1, s.r, 0, 0] : [w, s.r, 2, 0]));
+    let score = 0, guard = 0;
+    while (q.length) {
+      let [x, y, d, col] = q.shift(), hits = 0;
+      for (;;) {
+        if (++guard > 20000) break;
+        x += DIRS[d][0]; y += DIRS[d][1];
+        if (x < 0 || y < 0 || x >= w || y >= h) break;
+        const ci = y * w + x, c = cells[ci], k = c[0];
+        if (placed.has(ci)) { hits++; if (k === "G") through.set(ci, (through.get(ci) || 0) + 1); }
+        if (k === "M") d = c[1] === "0" ? [3, 2, 1, 0][d] : [1, 0, 3, 2][d];
+        else if (k === "P") { if (col === 0) { q.push([x, y, (d + 3) % 4, RED], [x, y, d, YEL], [x, y, (d + 1) % 4, BLU]); break; } }
+        else if (k === "G") col |= colourOf(c);
+        else if (k === "L") break;
+      }
+      score += Math.max(0, hits - 1);
+    }
+    through.forEach((n) => { score += n - 1; });
+    return score;
+  }
+
+  function generateMaster(sizeKey, seed) {
+    const S = SIZES[sizeKey] || SIZES.medium, D = MASTER[sizeKey] || MASTER.medium;
+    const R = rng(seed ^ 0x6d617374);
+    // never hang: after many tries accept a little less (a smaller search, then fewer linked beams)
+    for (let tries = 1; tries < 400000; tries++) {
+      const p = masterAttempt(R, S.w, S.h, D, tries > 50000, tries > 100000);
+      if (p) { p.seed = seed; p.size = sizeKey; p.diff = "master"; p.tries = tries; return p; }
+    }
+    throw new Error("no puzzle");
+  }
+
+  const STATS = {};
+  const no = (why) => { STATS[why] = (STATS[why] || 0) + 1; return null; };
+  function masterAttempt(R, w, h, D, relax, loose) {
+    const cells = new Array(w * h).fill(".");
+    const rows = shuffle(R, [...Array(h).keys()]);
+    const firstSide = R() < 0.5 ? "L" : "R", suns = [];
+    for (let i = 0; i < D.suns; i++) suns.push({ side: i === 0 ? firstSide : (firstSide === "L" ? "R" : "L"), r: rows[i] });
+    const free = () => { const f = []; cells.forEach((c, i) => { if (c === ".") f.push(i); }); return f; };
+    const put = (t) => { const f = free(); if (!f.length) return -1; const i = pick(R, f); cells[i] = t; return i; };
+    // one fixed prism per sun, on its row or a mirror's turn away from it (that mirror is part of the answer)
+    for (const s of suns) {
+      if (R() < 0.45) {
+        const x = between(R, 1, w - 2);
+        if (cells[s.r * w + x] === ".") cells[s.r * w + x] = "P";
+      } else {
+        const mx = s.side === "L" ? between(R, 0, Math.floor(w / 2)) : between(R, Math.ceil(w / 2) - 1, w - 1);
+        const py = R() < 0.5 ? between(R, 0, s.r - 1) : between(R, s.r + 1, h - 1);
+        if (py >= 0 && py < h && cells[s.r * w + mx] === "." && cells[py * w + mx] === ".") { cells[s.r * w + mx] = "M"; cells[py * w + mx] = "P"; }
+      }
+    }
+    // the answer's pieces: more mirrors and panes than the tray will hold; the ones that don't matter go away
+    const nM = between(R, D.mirrors[1] + 3, D.mirrors[1] + 7);
+    while (cells.filter((c) => c === "M").length < nM) if (put("M") < 0) break;
+    const nG = between(R, D.panes[1] + 1, D.panes[1] + 3);
+    for (let i = 0; i < nG; i++) put("G" + pick(R, [RED, YEL, BLU]));
+    const p = { w, h, suns, cells, mirrors: [], goal: [] };
+    const reindex = () => { p.mirrors = []; cells.forEach((c, i) => { if (c === "M") p.mirrors.push(i); }); MNO.delete(p); };
+    reindex();
+    let goal = p.mirrors.map(() => (R() < 0.5 ? 0 : 1));
+    const goalMap = new Map(p.mirrors.map((ci, i) => [ci, goal[i]]));
+    let r = simulate(p, goal);
+    if (r.split.size < suns.length - (relax ? 1 : 0)) return no("split");
+    // lanterns at the far end of coloured beams (colour mixes first)
+    const ends = [];
+    r.pieces.forEach((pc) => {
+      if (pc.col === 0 || pc.col === BROWN) return;
+      const path = [];
+      for (let i = 1; i < pc.pts.length; i++) {
+        const [ax, ay] = pc.pts[i - 1], [bx, by] = pc.pts[i];
+        const n = Math.round(Math.abs(bx - ax) + Math.abs(by - ay)), sx = Math.sign(bx - ax), sy = Math.sign(by - ay);
+        for (let k = 1; k <= n; k++) { const cx = Math.floor(ax + sx * k), cy = Math.floor(ay + sy * k); if (cx >= 0 && cy >= 0 && cx < w && cy < h) path.push(cy * w + cx); }
+      }
+      const empties = path.filter((ci) => cells[ci] === ".");
+      if (empties.length) ends.push({ col: pc.col, cands: empties });
+    });
+    shuffle(R, ends);
+    ends.sort((a, b) => popc(b.col) - popc(a.col));
+    const wantL = between(R, D.lanterns[0], D.lanterns[1]), used = new Set();
+    // never right beside a prism (that would give the first move away)
+    const byPrism = (ci) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const x = (ci % w) + dx, y = Math.floor(ci / w) + dy; return x >= 0 && y >= 0 && x < w && y < h && cells[y * w + x] === "P"; });
+    let placed = 0, mixes = 0;
+    for (const e of ends) {
+      if (placed >= wantL) break;
+      const late = e.cands.slice(Math.floor(e.cands.length / 3)).filter((ci) => !used.has(ci) && !byPrism(ci));
+      if (!late.length) continue;
+      const ci = pick(R, late);
+      cells[ci] = "L" + e.col; used.add(ci); placed++;
+      if (popc(e.col) === 2) mixes++;
+    }
+    if (placed < D.lanterns[0] || mixes < D.mixes - (relax ? 1 : 0)) return no("lanterns");
+    if (!solved(p, goal)) return no("unsolved");
+    // no decoys: panes and mirrors the answer works without go away
+    for (let ci = 0; ci < cells.length; ci++) {
+      if (kind(cells[ci]) !== "G") continue;
+      const keep = cells[ci]; cells[ci] = ".";
+      if (!solved(p, goal)) cells[ci] = keep;
+    }
+    r = simulate(p, goal);
+    p.mirrors.forEach((ci, i) => { if (!r.hit.has(i)) cells[ci] = "."; });
+    reindex();
+    goal = p.mirrors.map((ci) => goalMap.get(ci));
+    if (!solved(p, goal)) return null;
+    const nm = p.mirrors.length, np = cells.filter((c) => kind(c) === "G").length;
+    if (nm < D.mirrors[0] || nm > D.mirrors[1] || np < D.panes[0] || np > D.panes[1]) return no("count");
+    // lift the pieces into the tray
+    const answer = [];
+    p.mirrors.forEach((ci, i) => answer.push({ ci, t: "M", s: goal[i] }));
+    cells.forEach((c, ci) => { if (kind(c) === "G") answer.push({ ci, t: c, s: 0 }); });
+    answer.forEach((a) => { cells[a.ci] = "."; });
+    const mp = { master: true, w, h, suns, cells, tray: answer.map((a) => a.t).sort(), answer };
+    // no lantern right beside a prism (it gives the first move away), and enough beams that meet the same pieces
+    // (a pane two beams cross, or a beam that needs two bends) that the beams can't be solved one at a time
+    if (links(mp) < D.links - (loose ? 1 : 0)) return no("links");
+    // the empty board lights nothing (a fresh start, never half done)
+    const L = lanterns(mp);
+    const r0 = traceM(w, h, suns, cells, false);
+    if (L.some((ci) => r0.lit.has(ci))) return no("startlit");
+    // exactly one solution, using every piece, in the difficulty band
+    const t0 = Date.now(), sol = masterCount(mp, 2, D.maxNodes); STATS.ms = (STATS.ms || 0) + Date.now() - t0;
+    if (sol.over) return no("over");
+    if (sol.count !== 1) return no("multi");
+    if (sol.first.length !== mp.tray.length) return no("subset");
+    // (with exactly one answer, the search for a second has gone through the whole tree: its size is the difficulty)
+    if (sol.nodes < (relax ? D.minNodes / 3 : D.minNodes)) return no("small");
+    mp.nodes = sol.nodes;
+    mp.answer = sol.first;
+    return mp;
+  }
+
   // ---------- the finished window's design ----------
   // Every solve leaves its own window: the glass the light crossed takes the light's colour, and the rest of the
   // window gets a pattern, a palette, a frame paint and a transom motif, all picked from the puzzle's seed.
@@ -363,6 +666,6 @@
     return { w, h, colours, glyphs, gcol, motif: motif.id, frame, tones: pal.tones, name: `${pal.name} ${motif.name}`, suns: p.suns.map((s) => s.side + s.r) };
   }
 
-  const api = { upgrade, RED, YEL, BLU, BROWN, NAMES, SIZES, DIFFS, PANE, LIT, simulate, solved, lanterns, countSolutions, generate, design, rng, kind, colourOf, popc };
+  const api = { setTurnCheck: (n) => { TURN_CHECK = n; }, STATS, MASTER, isMaster, traceM, compose, masterSolved, answerPlaced, masterCount, generateMaster, upgrade, RED, YEL, BLU, BROWN, NAMES, SIZES, DIFFS, PANE, LIT, simulate, solved, lanterns, countSolutions, generate, design, rng, kind, colourOf, popc };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Glass = api;
 })(typeof self !== "undefined" ? self : this);

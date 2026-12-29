@@ -3,8 +3,8 @@
  * its font, and the Dress-Up Closet's friend drawings (../dress-up/js/visit.js), so every friend can visit offline.
  * When online it always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "bento-box-v";
-const CACHE = PREFIX + "34";
-const SHELL = [ "./", "../house/css/house-base.css", "index.html", "menu.html", "css/house-frame.css", "css/style.css", "css/menu.css", "../house/js/house-kit.js", "../house/js/house-icons.js", "js/sound.js",
+const CACHE = PREFIX + "36";
+const SHELL = [ "./", "../house/css/house-base.css", "index.html", "menu.html", "../house/css/house-frame.css", "css/style.css", "css/menu.css", "../house/js/house-kit.js", "../house/js/house-icons.js", "js/sound.js",
   "js/puzzle.js", "js/levels.js", "js/pool.js", "js/art.js", "js/friends.js", "js/wins.js", "js/game.js", "js/menu.js", "js/menu-foods.js",
   "art/all.json", "art/foods.json", "art/boxes.json", "../dress-up/js/visit.js" ];
 // every drawing, listed (made from art/foods.json and art/boxes.json; keepArt() below also adds any new ones)
@@ -45,7 +45,22 @@ const ART_FILES = [
   "art/taco/concha.svg", "art/taco/horchata.svg", "art/taco/esquites.svg", "art/taco/taco.svg",
   "art/taco/tamale.svg", "art/taco/burrito.svg", "art/taco/toppings.svg", "art/taco/taquitos.svg",
   "art/taco/rice-and-beans.svg", "art/taco/quesadilla.svg", "art/taco/fajitas.svg", "art/taco/enchiladas.svg",
-  "art/taco/tres-leches.svg", "art/boxes/bento-3x3.svg", "art/boxes/bento-4x3.svg", "art/boxes/bento-4x4.svg",
+  "art/taco/tres-leches.svg",
+  "art/viet/nuoc-cham.svg", "art/viet/iced-coffee.svg", "art/viet/che-ba-mau.svg", "art/viet/banh-flan.svg",
+  "art/viet/do-chua.svg", "art/viet/coconut.svg", "art/viet/salad-rolls.svg", "art/viet/thit-nuong.svg",
+  "art/viet/wontons.svg", "art/viet/banh-mi.svg", "art/viet/herb-plate.svg", "art/viet/cha-gio.svg",
+  "art/viet/com-tam.svg", "art/viet/pho.svg", "art/viet/banh-xeo.svg", "art/viet/bun-cha.svg",
+  "art/viet/bun-bowl.svg", "art/italian/biscotti.svg", "art/italian/cannoli.svg", "art/italian/panna-cotta.svg",
+  "art/italian/espresso.svg", "art/italian/arancini.svg", "art/italian/caprese.svg", "art/italian/bruschetta.svg",
+  "art/italian/gelato.svg", "art/italian/focaccia.svg", "art/italian/antipasto.svg", "art/italian/ravioli.svg",
+  "art/italian/farfalle.svg", "art/italian/spaghetti-pomodoro.svg", "art/italian/wedding-soup.svg", "art/italian/pizza-margherita.svg",
+  "art/italian/tiramisu.svg", "art/dessert/shortcake.svg", "art/dessert/chocolate-cake.svg",
+  "art/dessert/cheesecake.svg", "art/dessert/carrot-cake.svg", "art/dessert/red-velvet.svg",
+  "art/dessert/matcha-roll.svg", "art/dessert/eclairs.svg", "art/dessert/brownies.svg",
+  "art/dessert/mille-feuille.svg", "art/dessert/petit-fours.svg", "art/dessert/tartlets.svg",
+  "art/dessert/doughnuts.svg", "art/dessert/layer-cake.svg", "art/dessert/cookie-board.svg",
+  "art/dessert/fruit-tart.svg", "art/dessert/cake-sampler.svg",
+  "art/boxes/bento-3x3.svg", "art/boxes/bento-4x3.svg", "art/boxes/bento-4x4.svg",
   "art/boxes/bento-5x4.svg", "art/boxes/bento-5x5.svg", "art/boxes/bento-6x5.svg", "art/boxes/bento-6x6.svg",
   "art/boxes/comfort-3x3.svg", "art/boxes/comfort-4x3.svg", "art/boxes/comfort-4x4.svg", "art/boxes/comfort-5x4.svg",
   "art/boxes/comfort-5x5.svg", "art/boxes/comfort-6x5.svg", "art/boxes/comfort-6x6.svg", "art/boxes/fair-3x3.svg",

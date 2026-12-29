@@ -546,7 +546,33 @@
     // then the big cake and its candle (js/candle.js); the win card waits for the candle to be blown out
     const SHOW = window.CAKE_WIN;
     if (SHOW) SHOW.show(n); else sprinkles();
-    setTimeout(() => { if (ticket === loadTicket) celebrating = false; thenHere(); }, Math.max(250 + (2 * n) * 70 + 500, SHOW ? SHOW.CARD_AT : 0));
+    const finish = () => { endSkip(); if (ticket === loadTicket) celebrating = false; thenHere(); };
+    const cardT = setTimeout(finish, Math.max(250 + (2 * n) * 70 + 500, SHOW ? SHOW.CARD_AT : 0));
+    armSkip(() => { clearTimeout(cardT); if (SHOW) SHOW.stop(); if (SND.hush) SND.hush(); finish(); }, () => ticket === loadTicket && celebrating, ".hf, dialog, #sizes, #diffs, #restart-btn, #new-btn");
+  }
+  // Tap to skip (wins.md): taps and keys do nothing for the first 1.2 s, then a "Tap to skip" chip shows and a tap,
+  // Enter, Space or Escape jumps to the card. A tap on `pass` (the header, New, Restart) still does its own job
+  // instead; the tap that skips never also presses a card button.
+  let endSkip = () => {};
+  function armSkip(skip, still, pass, where) {
+    endSkip();
+    const GRACE = 1200, t0 = performance.now();
+    const chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip"; chip.hidden = true; (where || document.body).appendChild(chip);
+    const chipT = setTimeout(() => { chip.hidden = false; }, GRACE);
+    const onTap = (e) => {
+      if (!still()) { endSkip(); return; }
+      if (e.type === "keydown" ? !["Enter", " ", "Escape"].includes(e.key) : (pass && e.target.closest(pass))) return;
+      if (performance.now() - t0 < GRACE) return;
+      e.preventDefault(); e.stopPropagation();
+      if (e.type === "pointerdown") swallowClick();
+      skip();
+    };
+    document.addEventListener("pointerdown", onTap, true); document.addEventListener("keydown", onTap, true);
+    endSkip = () => { clearTimeout(chipT); chip.remove(); document.removeEventListener("pointerdown", onTap, true); document.removeEventListener("keydown", onTap, true); endSkip = () => {}; };
+  }
+  function swallowClick() {   // the lift after a skip tap must not land on the card's buttons
+    const eat = (e) => { e.preventDefault(); e.stopPropagation(); };
+    document.addEventListener("click", eat, true); setTimeout(() => document.removeEventListener("click", eat, true), 500);
   }
   function sprinkles() {
     const box = document.createElement("div"); box.className = "sprinkles";

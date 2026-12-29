@@ -602,7 +602,28 @@
     const wait = F.run() || 700;
     say("");
     $("r-msg").textContent = "Every plushie has the right seat.";
-    const run = RUN; setTimeout(() => { if (won && run === RUN) { $("ribbon").hidden = false; buzz("success"); } }, wait);
+    const run = RUN, card = () => { if (won && run === RUN) { endSkip(); $("ribbon").hidden = false; buzz("success"); } };
+    setTimeout(card, wait);
+    if (wait > 1200) skipFor(() => {   // a tap after the grace jumps to the finished bookcase and the card
+      RUN++; $("confetti").innerHTML = ""; stage.querySelectorAll(".fx:not(.garland)").forEach((e) => e.remove());
+      plEls.forEach((el) => el.classList.remove("pop1", "hop", "hopall", "sway", "twirl", "squish"));
+      if (won) { $("ribbon").hidden = false; buzz("success"); }
+    });
+  }
+  // the house win skip: taps and keys do nothing for the first 1.2 s, then a "Tap to skip" chip shows
+  let endSkip = () => {};
+  function skipFor(skip) {
+    endSkip();
+    const GRACE = 1200, t0 = performance.now();
+    const chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip"; chip.hidden = true; document.body.appendChild(chip);
+    const chipT = setTimeout(() => { chip.hidden = false; }, GRACE);
+    const onTap = (e) => {
+      if (e.type === "keydown" && !["Enter", " ", "Escape"].includes(e.key)) return;
+      if (performance.now() - t0 < GRACE) { if (e.type === "keydown") e.preventDefault(); return; }
+      e.preventDefault(); e.stopPropagation(); endSkip(); skip();
+    };
+    document.addEventListener("pointerdown", onTap, true); document.addEventListener("keydown", onTap, true);
+    endSkip = () => { clearTimeout(chipT); chip.remove(); document.removeEventListener("pointerdown", onTap, true); document.removeEventListener("keydown", onTap, true); endSkip = () => {}; };
   }
   let RUN = 0;   // each new puzzle (or replay) stops the last win animation's timers
   // ---------- win animations (Jaime picks one in the lab; "hop" until then) ----------
@@ -690,7 +711,7 @@
     persist();
     puz = load(lv, save.cur[lv]);
     place = puz.plushies.map(() => -1); seat = place.slice(); undoStack = []; sel = null; won = false;
-    RUN++; $("ribbon").hidden = true; $("confetti").innerHTML = ""; stage.querySelectorAll(".fx").forEach((e) => e.remove());
+    RUN++; endSkip(); $("ribbon").hidden = true; $("confetti").innerHTML = ""; stage.querySelectorAll(".fx").forEach((e) => e.remove());
     clearHint(); build(); draw(); drawTabs();
     say(lv === "easy" && !LV.some((k) => save.count[k]) ? "Tap a plushie, then tap a seat on a shelf that fits its rules." : "");
   }
@@ -721,7 +742,7 @@
   });
   const how = $("how");
   $("help").addEventListener("click", () => { if (how.showModal) how.showModal(); else how.setAttribute("open", ""); how.scrollTop = 0; });
-  how.addEventListener("click", () => how.close ? how.close() : how.removeAttribute("open"));   // a tap anywhere closes it, the card or around it (Jaime, 2026-12-23)
+  $("how").addEventListener("click", () => how.close ? how.close() : how.removeAttribute("open"));   // a tap anywhere closes it, the card or around it (Jaime, 2026-12-23)
   const egRule = (r) => `<span class="chip">${chipInner(r)}</span>`;
   $("eg-only").innerHTML = egRule({ t: "only", chips: [{ k: "fam", v: "cat" }] });
   $("eg-no").innerHTML = egRule({ t: "no", chip: { k: "tie", v: "red" } });

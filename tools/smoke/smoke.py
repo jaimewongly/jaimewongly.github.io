@@ -8,6 +8,9 @@
     python tools/smoke/smoke.py --covers         only the cover check (no browser): every game in games.js has its
                                                  covers.html recipe, theme, card colour, cover and share picture
                                                  (it also runs by itself whenever the arcade is tested)
+    python tools/smoke/smoke.py --drift          only the drift checks (no browser): tools/check_house.py,
+                                                 check_versions.py, check_launch.py and check_wins.py
+                                                 (they also run by themselves on every run, as a report section)
 
 It uses ONE headless browser for the whole run and one small local web server, and stops both when it ends.
 Standard library only, plus Pillow for --save-baseline and --compare.
@@ -401,6 +404,11 @@ def write_report(outdir, meta, results, games, hooks, found):
     for g in todo:
         p, gl = found.get(g["path"], ([], []))
         L.append(f"| {g['name']} | {g['path']} | {', '.join('?' + x for x in p) or 'none'} | {', '.join(gl) or 'none'} |")
+    if meta.get("drift"):
+        L += ["", "## Drift checks (static, no browser)", "",
+              "The four read-only checks in `tools/` (docs/playbooks/DRIFT.md). They report; they never fail the run.", ""]
+        for title, body in meta["drift"]:
+            L += [f"### {title}", "", "```", body.rstrip(), "```", ""]
     L.append("")
     with open(os.path.join(outdir, "report.md"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(L))
@@ -558,9 +566,14 @@ def main():
     ap.add_argument("--compare", nargs="?", const="", metavar="RUN", help="diff a run (default: the newest) against the baseline")
     ap.add_argument("--threshold", type=float, default=2.0, help="percent of pixels that may change (default 2)")
     ap.add_argument("--covers", action="store_true", help="only the cover check: arcade/tools/covers/check_covers.py (no browser)")
+    ap.add_argument("--drift", action="store_true", help="only the four drift checks in tools/ (no browser); add --only to narrow")
     a = ap.parse_args()
     if a.covers:
         sys.exit(cover_check())
+    if a.drift:
+        for title, body in drift_checks(set(a.only.split(",")) if a.only else None):
+            print(f"== {title}\n{body}")
+        sys.exit(0)
 
     if a.compare is not None and not a.save_baseline and not a.only and not a.ref:
         run = os.path.join(HERE, "out", a.compare) if a.compare else newest_run()
@@ -650,6 +663,7 @@ def main():
     if any(g["path"] == "arcade" for g in games) and not (a.live or a.ref or a.self_test):
         covers_bad = cover_check()   # a static check, before the browser starts
         if covers_bad: notes.append("COVER CHECK FAILED: see arcade/tools/covers/check_covers.py")
+    drift = [] if (a.live or a.ref or a.self_test) else drift_checks({g["path"] for g in games} if a.only else None)
 
     srv = None if a.live else start_server(roots, cfg["port"])
     base = a.live.rstrip("/") if a.live else f"http://127.0.0.1:{srv.server_address[1]}"
@@ -684,6 +698,15 @@ def main():
                              ok=False, why=[f"the robot could not check this page: {str(e)[:160]}"])
             results.append(r)
             print(f"[{i + 1}/{len(jobs)}] {g['path']} {s[0]} {r['hook'] or 'start'}: {'pass' if r['ok'] else 'FAIL ' + '; '.join(r['why'])}", flush=True)
+        if any(g["path"] == "arcade" for g in games) and not a.self_test:   # the museum rooms must not go still (2026-12-28)
+            try:
+                if b is None: b = cdp.Browser(exe, cfg["cdp_port"] or free_port())
+                r = museum_motion(b, base)
+            except Exception as e:
+                r = dict(path="arcade", size="iphone", hook="museum-motion", shots=[], nodes=[], frames=None, overflow=0, errors=[], failed=[],
+                         ok=False, why=[f"the robot could not check the museum's motion: {str(e)[:160]}"])
+            results.append(r)
+            print(f"[museum] arcade museum-motion: {'pass' if r['ok'] else 'FAIL ' + '; '.join(r['why'])}", flush=True)
     finally:
         if b: b.close()
         if srv: srv.shutdown(); srv.server_close()
@@ -701,7 +724,10 @@ def main():
         for e in EXPECT: print("  ", "caught" if e not in missed else "MISSED", "-", e)
         print("SELF-TEST", "FAILED: the robot missed something" if missed else "PASSED: the robot caught every planted problem")
         sys.exit(1 if missed else 0)
+    meta["drift"] = drift
     write_report(outdir, meta, results, games, hooks, found)
+    for title, body in drift:
+        print(body.strip().splitlines()[-1])   # the count line of each drift check
     print(f"done in {meta['minutes']} min: {sum(r['ok'] for r in results)}/{len(results)} passed -> {os.path.relpath(outdir, REPO)}")
     if a.save_baseline:
         save_baseline(outdir)
@@ -712,6 +738,41 @@ def main():
         sys.exit(1)
 
 
+# ---------------------------------------------------------------- the museum rooms keep moving
+# The Bug Zoo's beetles once went still without anyone noticing (2026-12-28). With every beetle found, at a phone size,
+# each room below must have things moving on screen by themselves: the beetles in view of the Bug Zoo (at least half
+# of them), and at least one thing in the Aquarium, the Cafe and the Jazz Lounge. (The Dinosaur Hall moves on a tap.)
+MUSEUM_MOVING = """(async (sel) => { const els = [...document.querySelectorAll(sel)].filter((e) => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; });
+  const s = () => els.map((e) => { const c = getComputedStyle(e); return c.transform + "|" + c.opacity; }); const a = s(); await new Promise((r) => setTimeout(r, 1200)); const b = s();
+  return [els.length, a.filter((t, i) => t !== b[i]).length]; })"""
+
+
+def museum_motion(b, base):
+    res = dict(path="arcade", size="iphone", hook="museum-motion", shots=[], nodes=[], frames=None, overflow=0, errors=[], failed=[], why=[])
+    b.cmd("Emulation.setDeviceMetricsOverride", width=390, height=844, deviceScaleFactor=1, mobile=True)
+    b.cmd("Page.navigate", url=f"{base}/__smoke_blank__"); time.sleep(1)
+    b.js("""(async () => { const ids = (await fetch('/beetle-match/img/beetles.json').then((r) => r.json())).map((x) => x.id); localStorage.clear();
+      localStorage.setItem('beetlematch.v1', JSON.stringify({ found: ids })); localStorage.setItem('cozy.museum.bugs', JSON.stringify({ shown: ids })); return ids.length; })()""")
+    b.take_events()
+    for room, sel, need in (("bugzoo", ".bt-b:not(.locked) .mv", "half"), ("aquarium", "#mu-scene *", 1), ("cafe", "#mu-scene *", 1), ("lounge", "#mu-scene *", 1)):
+        b.cmd("Page.navigate", url=f"{base}/arcade/museum.html?smoke={room}#{room}"); time.sleep(3.5)
+        n, moving = b.js(f"({MUSEUM_MOVING})({json.dumps(sel)})") or [0, 0]
+        want = max(1, n // 2) if need == "half" else need
+        if moving < want:
+            res["why"].append(f"museum {room} has gone still: {moving} of {n} things on screen moved (want {want})")
+        if not b.js("!!window.MUSEUM_MUSIC"):
+            res["why"].append(f"museum {room}: js/museum-music.js stopped part way (no window.MUSEUM_MUSIC)")
+        for e in b.take_events():
+            if e.get("method") == "Runtime.exceptionThrown":
+                x = e["params"]["exceptionDetails"]
+                res["why"].append(f"museum {room}: uncaught " + ((x.get("exception") or {}).get("description") or x.get("text", "?")).split(chr(10))[0][:160])
+    b.cmd("Page.navigate", url=f"{base}/__smoke_blank__"); time.sleep(0.3)
+    b.js("(() => { try { localStorage.clear(); } catch (e) {} return 1; })()")
+    b.take_events()
+    res["ok"] = not res["why"]
+    return res
+
+
 def cover_check():
     """The house rule that no game's cover is forgotten (arcade/tools/covers/check_covers.py): 0 when it passes."""
     path = os.path.join(REPO, "arcade", "tools", "covers")
@@ -719,6 +780,25 @@ def cover_check():
     sys.path.insert(0, path)
     import check_covers
     return check_covers.check()
+
+
+def drift_checks(only=None):
+    """The drift checks (tools/check_*.py), run in this process with no browser: [(title, printed text)]."""
+    import contextlib
+    tools = os.path.join(REPO, "tools")
+    if not os.path.exists(os.path.join(tools, "drift_lib.py")): return []
+    sys.path.insert(0, tools)
+    out = []
+    for name, kw in (("check_house", {}), ("check_versions", {}), ("check_launch", {}), ("check_wins", {})):
+        buf = io.StringIO()
+        try:
+            mod = __import__(name)
+            with contextlib.redirect_stdout(buf):
+                mod.run(only, **kw)
+        except Exception as e:   # a broken check is a note, never a stopped smoke run
+            buf.write(f"{name} could not run: {e}\n")
+        out.append((name, buf.getvalue()))
+    return out
 
 
 if __name__ == "__main__":

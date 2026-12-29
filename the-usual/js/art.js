@@ -166,7 +166,7 @@ window.ART = (() => {
   return { O, LID, dragon, ringPuff, rug, stand, tin, tinPair, tinParts, TIN_BOX, cup, kettle, steam, spoon, mote, pip, STEP, door, book, deco, favicon, mix };
 })();
 
-// ===== the four-step counter: the fine china, the toppings, the cup dresser, the spinning stand and the order photo =====
+// ===== the three-step counter: the fine china, the extras' dishes, the cup dresser, the spinning stand and the order photo =====
 // Every cup is the Spot of Tea fine china Jaime picked (a gold rim, a gold handle), in five soft body colours, each with
 // one big print of its own. A cup is a key from CHINA_CUPS ("wr", "bd"...); a "+" on the end (an old near-twin with a
 // second gold band) still draws but is never put out any more. Toppings: lemon, honey, mint, milk (it turns the tea
@@ -307,20 +307,21 @@ window.ART = (() => {
   // a green tick for a step that is done
   const tick = (x, y, r = 7) => `<g class="ph-tick"><circle cx="${x}" cy="${y}" r="${r}" fill="#a7c48c" ${S(1.8)}/><path d="M${x - r * 0.45},${y + r * 0.02} l${r * 0.3},${r * 0.32} l${r * 0.55},${-r * 0.62}" fill="none" stroke="#2f5a36" stroke-width="${(r * 0.3).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   // The friend's order, as a little photo: the tea tin (or two, for a blend), and their cup with its toppings and the
-  // chocolate on the saucer. done: { tea, cup, tops, treat } adds a tick by each part that is done.
+  // chocolate on the saucer. done: { tea, cup, brewed, treat } adds a tick by the tea, the cup and the treat once each is
+  // done, and a dashed ring round the chocolate once the cup is filled and the treat is next.
   function photo(o) {
     // a blend (two tins): the tins stand side by side on the left nearly as big as a single tin (.7 against .8, so their
     // details can be made out on a phone: Jaime 2026-12-25), and the cup moves right and draws a little smaller to make room
     const two = o.tins.length === 2, cx = two ? 151 : 134, cy = 104, k = two ? 1.14 : 1.36, P = (x, y) => [cx + x * k, cy + y * k], d = o.done || {};
-    const [tx, ty] = P(-31, -12), [hx, hy] = P(40, -34), [ox, oy] = P(-24, -52);
+    const [tx, ty] = P(-31, -12), [hx, hy] = P(40, -34);
     const tins = two
       ? `<g class="ph-tin" transform="translate(23.5 104) scale(.7)">${A.tinParts(o.tins[0])}</g><g class="ph-tin" transform="translate(67.5 104) scale(.7)">${A.tinParts(o.tins[1])}</g>`
       : `<g class="ph-tin" transform="translate(38 104) scale(.8)">${A.tinParts(o.tins[0])}</g>`;
     return `<svg class="photo-art" viewBox="0 0 213 116" aria-hidden="true"><rect x="0" y="0" width="213" height="116" rx="8" fill="#f8ecd0"/>` +
       `<path d="M0,94 H213 V108 C213,112.4 209.4,116 205,116 H8 C3.6,116 0,112.4 0,108 Z" fill="#e3c89a"/><path d="M0,94 H213" stroke="${O}" stroke-width="1.4" opacity=".5"/>` +
       `<g class="ph-tins">${tins}</g><g class="ph-china" transform="translate(${cx} ${cy}) scale(${k})">${china(o.cup, { ry: 9, tea: o.tea, tops: o.tops, treat: o.treat, big: 1, count: 1 })}</g>` +
-      (d.tea ? (two ? tick(45.5, 38, 7.5) : tick(60, 36, 7.5)) : "") + (d.tops ? tick(ox, oy, 7.5) : "") + (d.cup ? tick(hx + 6, hy - 6, 7.5) : "") +
-      (d.treat ? tick(tx - 10, ty - 18, 7.5) : (d.cup && d.tops ? `<circle class="ph-ring" cx="${tx}" cy="${ty}" r="20" fill="none" stroke="#d9a521" stroke-width="2.4" stroke-dasharray="4 3"/>` : "")) + `</svg>`;
+      (d.tea ? (two ? tick(45.5, 38, 7.5) : tick(60, 36, 7.5)) : "") + (d.cup ? tick(hx + 6, hy - 6, 7.5) : "") +
+      (d.treat ? tick(tx - 10, ty - 18, 7.5) : (d.cup && d.brewed ? `<circle class="ph-ring" cx="${tx}" cy="${ty}" r="20" fill="none" stroke="#d9a521" stroke-width="2.4" stroke-dasharray="4 3"/>` : "")) + `</svg>`;
   }
 
   Object.assign(A, { CHINA_CUPS, CUP_KEYS, cupBase, china, chinaSvg, dish, TOPS, topBit, dresser, TIERS, standFoot, plate, studs, upper, turn, photo });

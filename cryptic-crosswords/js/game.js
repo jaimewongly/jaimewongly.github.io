@@ -286,7 +286,7 @@
       const st = cleanState(all[m.raw.id]);
       const filled = st ? m.whites.filter((i) => st.L[i]).length : 0;
       const pct = st && st.done ? 100 : Math.round((filled / m.whites.length) * 100);
-      const state = st && st.done ? "Solved ✓" : filled ? "Carry on" : "";
+      const state = st && st.done ? `Solved <span class="ib">${ICON.check}</span>` : filled ? "Carry on" : "";
       const lv = m.raw.level.toLowerCase().replace(/[^a-z]/g, "").replace("medium", "medium").replace("mediumplus", "mediumplus");
       const lvClass = m.raw.level.includes("+") ? "lv-mediumplus" : lv === "gentle" ? "lv-gentle" : "lv-medium";
       return `<button class="pz-card${st && st.done ? " pz-done" : ""}" data-i="${idx}">
@@ -561,7 +561,7 @@
     S.w = [...new Set([...S.w, ...bad])];
     if (!filled.length) toast("Nothing to check yet. Type a letter first!");
     else if (bad.length) { sfx.wrong(); toast(bad.length === 1 ? "One letter needs another look." : `${bad.length} letters need another look.`); }
-    else { sfx.good(); toast(filled.length === cells.length ? "All correct ✓" : "All good so far ✓"); }
+    else { sfx.good(); toast(filled.length === cells.length ? "All correct!" : "All good so far!"); }
     render(); persist();
   });
   function doReveal(what) {
@@ -673,7 +673,7 @@
     const e = curEntry();
     if (!e) return;
     if (hintLevel[e.key]) $("hintLine").innerHTML = hintText(e);
-    else if (isSolved(e)) $("hintLine").innerHTML = `Solved ✓`;
+    else if (isSolved(e)) $("hintLine").innerHTML = `Solved <span class="ib">${ICON.check}</span>`;
     else $("hintLine").textContent = TIPS[(e.n + (e.d === "D" ? 2 : 0)) % TIPS.length];
   }
 
@@ -741,7 +741,7 @@
     setTimeout(flip, 900);
     demoTimer = setInterval(flip, 2600);
   }
-  function openHelp() { runDemo(); openSheet("helpBack"); }
+  function openHelp() { runDemo(); openSheet("helpBack"); $("helpBack").querySelector(".sheet").scrollTop = 0; }
   $("helpBtn").addEventListener("click", openHelp);
   // a tap anywhere, on the card or around it, closes How to play
   $("helpBack").addEventListener("click", () => { clearInterval(demoTimer); closeSheet("helpBack"); localStorage.setItem(HELP_KEY, "1"); });
@@ -848,10 +848,17 @@
     document.querySelectorAll(".list-col li.lit").forEach((el) => el.classList.remove("lit"));
     $("lists").classList.remove("ticking");
   }
+  // The house 1.2 s grace: taps and keys in the first 1.2 s are ignored (the letter that finished the puzzle
+  // never skips the show), then the "Tap to skip" chip shows.
   function armSkip(onSkip) {
+    const GRACE = 1200, t0 = performance.now();
+    const chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip";
+    chip.hidden = true; document.body.appendChild(chip);
+    const chipT = setTimeout(() => { chip.hidden = false; }, GRACE);
     const eat = (e) => { e.stopPropagation(); e.preventDefault(); };
     const go = (e) => {
       if (e.type === "keydown" && ["Shift", "Control", "Alt", "Meta"].includes(e.key)) return;
+      if (performance.now() - t0 < GRACE) return;
       off(); e.preventDefault(); e.stopPropagation();
       if (e.type === "pointerdown") {
         addEventListener("click", eat, { capture: true, once: true });
@@ -859,7 +866,7 @@
       }
       onSkip();
     };
-    const off = () => { removeEventListener("pointerdown", go, true); removeEventListener("keydown", go, true); winSkipOff = null; };
+    const off = () => { removeEventListener("pointerdown", go, true); removeEventListener("keydown", go, true); clearTimeout(chipT); chip.remove(); winSkipOff = null; };
     addEventListener("pointerdown", go, true); addEventListener("keydown", go, true);
     winSkipOff = off;
   }
@@ -949,4 +956,6 @@
   layout();
   showPicker();
   if (!localStorage.getItem(HELP_KEY)) openHelp();
+  if (window.HOUSE_ICONS) document.documentElement.style.setProperty("--tick", `url("${HOUSE_ICONS.url("check", 32)}")`);   // the done ticks in the lists and menus
+  if (window.HOUSE_KIT && HOUSE_KIT.tapSound) HOUSE_KIT.tapSound(() => sfx.select());   // the soft tap on buttons that made no sound
 })();
