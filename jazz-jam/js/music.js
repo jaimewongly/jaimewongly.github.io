@@ -149,13 +149,18 @@ window.JJ_MUSIC = (() => {
       const fk = k * f0;
       if (kind === "twang") { const form = Math.exp(-Math.pow(Math.log2(fk / 2000), 2) / 1.0); im[k] = (1 / Math.pow(k, 0.85)) * (0.3 + form) * (k % 2 ? 1 : 0.65); }
       else if (kind === "fiddle") { const form = Math.exp(-Math.pow(Math.log2(fk / 1300), 2) / 0.9) + 0.5 * Math.exp(-Math.pow(Math.log2(fk / 2700), 2) / 0.5); im[k] = (1 / k) * (0.2 + form); }
+      // the Country and Rockabilly crates' own voices (tw...): a pedal steel, a banjo, a surf guitar, doo-wop oohs
+      else if (kind === "twSteel") { const form = Math.exp(-Math.pow(Math.log2(fk / 1500), 2) / 1.1); im[k] = (1 / Math.pow(k, 1.25)) * (0.35 + form); }
+      else if (kind === "twBanjo") { const form = Math.exp(-Math.pow(Math.log2(fk / 2600), 2) / 0.8) + 0.4 * Math.exp(-Math.pow(Math.log2(fk / 900), 2) / 0.4); im[k] = (1 / Math.pow(k, 0.7)) * (0.15 + form) * (k % 3 ? 1 : 0.5); }
+      else if (kind === "twSurf") { const form = Math.exp(-Math.pow(Math.log2(fk / 1700), 2) / 0.9); im[k] = (1 / Math.pow(k, 0.9)) * (0.3 + form) * (k % 2 ? 1 : 0.55); }
+      else if (kind === "twOoh") { const form = Math.exp(-Math.pow(Math.log2(fk / 420), 2) / 0.35) + 0.35 * Math.exp(-Math.pow(Math.log2(fk / 850), 2) / 0.3); im[k] = (1 / Math.pow(k, 1.6)) * (0.05 + form); }
       else if (kind === "trumpet") { const form = Math.exp(-Math.pow(Math.log2(fk / 1250), 2) / 0.7); im[k] = (1 / Math.pow(k, 0.9)) * (0.25 + form); }
       else { const form = Math.exp(-Math.pow(Math.log2(fk / 800), 2) / 1.2); im[k] = (1 / Math.pow(k, 1.1)) * (0.4 + form) * (k % 2 ? 1 : 0.72); }
     }
     return c.createPeriodicWave(re, im);
   }
   const bankTodo = () => { const todo = []; for (let m = 38; m <= 60; m++) todo.push(["bass", m]); for (let m = 38; m <= 60; m++) todo.push(["held", m]); for (let m = 52; m <= 88; m++) todo.push(["piano", m]); return todo; };
-  function bankBase(c) { const b = { ctx: c, bass: {}, held: {}, piano: {}, ready: false, wait: [] }; b.noise = noiseBuf(c, 2); b.ride = rideBuf(c, RIDES.now); b.rideV = RIDE === RIDES.now ? b.ride : rideBuf(c, RIDE); b.wave = { trumpet: hornWave(c, "trumpet"), sax: hornWave(c, "sax"), twang: hornWave(c, "twang"), fiddle: hornWave(c, "fiddle") }; return b; }
+  function bankBase(c) { const b = { ctx: c, bass: {}, held: {}, piano: {}, ready: false, wait: [] }; b.noise = noiseBuf(c, 2); b.ride = rideBuf(c, RIDES.now); b.rideV = RIDE === RIDES.now ? b.ride : rideBuf(c, RIDE); b.wave = { trumpet: hornWave(c, "trumpet"), sax: hornWave(c, "sax"), twang: hornWave(c, "twang"), fiddle: hornWave(c, "fiddle"), twSteel: hornWave(c, "twSteel"), twBanjo: hornWave(c, "twBanjo"), twSurf: hornWave(c, "twSurf"), twOoh: hornWave(c, "twOoh") }; return b; }
   // draw the bank a few notes at a time, so the page never stalls
   function prepare(done) {
     const c = ensure(); if (!c) { if (done) done(); return; }
@@ -172,7 +177,7 @@ window.JJ_MUSIC = (() => {
   }
 
   // ---------- one sound at time t on a bus ----------
-  const pans = { bass: 0, piano: -0.32, drums: 0.3, sax: -0.18, trumpet: 0.2, twang: 0.2, fiddle: -0.18 };
+  const pans = { bass: 0, piano: -0.32, drums: 0.3, sax: -0.18, trumpet: 0.2, twang: 0.2, fiddle: -0.18, twSteel: 0.24, twBanjo: 0.3, twSurf: 0.22, twOoh: 0.12 };
   function voiceOut(c, bus, pan, wet) {
     const g = c.createGain();
     let last = g;
@@ -217,21 +222,31 @@ window.JJ_MUSIC = (() => {
     sax: { lfo: 4.8, vib: 0.006, lp: 2200, a: 0.045, v: 0.085, br: 1500, scoop: 0.985, st: 0.05 },
     twang: { lfo: 6, vib: 0.003, lp: 3400, a: 0.004, v: 0.08, br: 3000, scoop: 0.99, st: 0.02, pluck: true },
     fiddle: { lfo: 5.8, vib: 0.008, lp: 2600, a: 0.08, v: 0.07, br: 1800, scoop: 0.965, st: 0.09 },
+    // tw...: the Country and Rockabilly crates' voices. sus and dec: a pluck's ring (its level after the pick, and how
+    // fast it falls); wet: its room; trem: a surf guitar's tremolo-picked long notes; air: the oohs have no breath
+    twSteel: { lfo: 5.2, vib: 0.005, lp: 3200, a: 0.07, v: 0.075, br: 2600, scoop: 0.94, st: 0.2, wet: 0.45 },
+    twBanjo: { lfo: 6, vib: 0, lp: 5200, a: 0.002, v: 0.075, br: 4200, scoop: 1, st: 0.01, pluck: true, sus: 0.08, dec: 0.07 },
+    twSurf: { lfo: 6, vib: 0.004, lp: 3600, a: 0.003, v: 0.085, br: 3200, scoop: 0.99, st: 0.02, pluck: true, sus: 0.45, dec: 0.25, wet: 0.75, trem: 11 },
+    twOoh: { lfo: 5, vib: 0.007, lp: 1700, a: 0.16, v: 0.11, br: 1000, scoop: 0.99, st: 0.08, wet: 0.5, air: 0 },
   };
   function horn(c, bus, t, m, dur, inst, vol) {
     const P = HP[inst] || HP.sax;
-    const f = mtof(m), osc = c.createOscillator(), lp = c.createBiquadFilter(), g = voiceOut(c, bus, pans[inst] || 0, 0.32);
+    const f = mtof(m), osc = c.createOscillator(), lp = c.createBiquadFilter(), g = voiceOut(c, bus, pans[inst] || 0, P.wet || 0.32);
     osc.setPeriodicWave(bank.wave[inst] || bank.wave.sax); osc.frequency.setValueAtTime(f * P.scoop, t); osc.frequency.exponentialRampToValueAtTime(f, t + P.st);
     const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = P.lfo;
     lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(dur > 0.5 ? f * P.vib : 0, t + Math.min(0.45, dur * 0.6) + 0.01); lfo.connect(lg).connect(osc.frequency);
     lp.type = "lowpass"; lp.frequency.value = P.lp; lp.Q.value = 0.6;
-    osc.connect(lp).connect(g);
     const a = P.a, v = vol * P.v, hold = Math.max(a + 0.2, dur);
+    if (P.trem && dur > 0.3) {   // tremolo picking: the long note re-picked fast, its level dipping and rising
+      const tg = c.createGain(), tl = c.createOscillator(), td = c.createGain(); tl.type = "triangle"; tl.frequency.value = P.trem;
+      tg.gain.value = 0.6; td.gain.value = 0.4; tl.connect(td).connect(tg.gain); osc.connect(lp).connect(tg).connect(g); tl.start(t); tl.stop(t + hold + 0.2);
+    } else osc.connect(lp).connect(g);
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a);
-    if (P.pluck) g.gain.setTargetAtTime(v * 0.3, t + a, 0.12); else g.gain.linearRampToValueAtTime(v * 0.82, t + a + 0.2);
+    if (P.pluck && P.trem && dur > 0.3) g.gain.setTargetAtTime(v * 0.7, t + a, 0.4);
+    else if (P.pluck) g.gain.setTargetAtTime(v * (P.sus == null ? 0.3 : P.sus), t + a, P.dec || 0.12); else g.gain.linearRampToValueAtTime(v * 0.82, t + a + 0.2);
     if (P.pluck) g.gain.setTargetAtTime(0.0001, t + hold, 0.03); else { g.gain.setValueAtTime(v * 0.82, t + hold); g.gain.linearRampToValueAtTime(0.0001, t + hold + 0.09); }
     const br = c.createBufferSource(), bf = c.createBiquadFilter(), bg = c.createGain(); br.buffer = bank.noise; bf.type = "bandpass"; bf.frequency.value = P.br; bf.Q.value = 1;
-    bg.gain.setValueAtTime(0.0001, t); bg.gain.linearRampToValueAtTime(v * 0.18, t + 0.02); bg.gain.setTargetAtTime(0.0001, t + 0.03, 0.05);
+    bg.gain.setValueAtTime(0.0001, t); bg.gain.linearRampToValueAtTime(v * (P.air == null ? 0.18 : P.air || 0.0001), t + 0.02); bg.gain.setTargetAtTime(0.0001, t + 0.03, 0.05);
     br.connect(bf).connect(bg).connect(g);
     const end = t + hold + 0.15;
     osc.start(t); lfo.start(t); br.start(t, Math.random()); osc.stop(end); lfo.stop(end); br.stop(t + 0.3);
