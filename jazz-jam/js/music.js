@@ -121,7 +121,7 @@ window.JJ_MUSIC = (() => {
     // D: a gentle closed hi-hat tick in place of the cymbal's wash
     tick: { metal: [[3400, 0.25, 0.03], [4700, 0.15, 0.025]], ring: 0.03, hiss: 1, hissFade: 0.02, secs: 0.25, lp: 3400, q: 0.6, vol: 0.7, pan: 0.38, wet: 0.15, cut: [0.03, 0.02] },
   };
-  const RIDE = RIDES.now;   // the ride every song plays (the crashes keep RIDES.now's metal whichever is picked)
+  const RIDE = RIDES.blend;   // the ride every song plays (the crashes keep RIDES.now's metal whichever is picked)
   function rideBuf(c, r) {
     const sr = c.sampleRate, n = Math.floor(sr * r.secs), b = c.createBuffer(1, n, sr), d = b.getChannelData(0);
     r.metal.forEach(([f, a, ring]) => { const k = sr * (ring || r.ring); for (let i = 0; i < n; i++) d[i] += a * Math.sin(2 * Math.PI * f * i / sr + f) * Math.exp(-i / k); });
