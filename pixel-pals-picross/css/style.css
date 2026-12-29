@@ -168,3 +168,10 @@ button.pill:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shado
 /* every puzzle solved: a small, gentle line on the win card */
 p.all-done { margin: 6px auto 0; color: #7a4e32; font-weight: 700; font-size: .95em; }
 p.all-done[hidden] { display: none; }
+
+/* the win show's Tap to skip chip (wins.md), and the overflow-clip pattern (game-ui.md) */
+.skip-chip { position: fixed; z-index: 15; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); pointer-events: none;
+  font-size: 14px; font-weight: 500; color: #5a4636; background: #fffaf3; border: 2px solid #7a4e32; border-radius: 999px; padding: 2px 12px; opacity: .92; }
+.skip-chip[hidden] { display: none; }
+html { overflow-x: hidden; overscroll-behavior: none; }
+body { overflow-x: clip; }

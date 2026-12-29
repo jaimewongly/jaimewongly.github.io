@@ -44,5 +44,6 @@
   "plain-crossword": [{"name": "win", "js": "__crossword.solveIt()", "shots": [0.5, 2, 5]}],
   "roly-poly-lanes": [{"name": "strike-show", "js": "__bowl.showNow('strike')", "shots": [0.5, 2, 5]}],
   "slitherlink": [{"name": "win", "js": "__choo.solveIt()", "shots": [0.5, 2.5, 7]}],
-  "sparkle-swap": [{"name": "level-clear", "js": "__ss.demoWin()", "shots": [0.5, 2, 5]}]
+  "sparkle-swap": [{"name": "level-clear", "js": "__ss.demoWin()", "shots": [0.5, 2, 5]}],
+  "pixel-pals-picross": [{"name": "win", "js": "__picross.solveIt()", "shots": [0.5, 2, 5]}]
 }
