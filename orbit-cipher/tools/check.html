@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Orbit Cipher: puzzle check</title>
+<style>body { font: 14px/1.4 system-ui, sans-serif; margin: 20px; } pre { white-space: pre-wrap; }</style></head>
+<body>
+<h1>Orbit Cipher: puzzle check</h1>
+<p>Makes orreries at every difficulty and size and proves each one with a second, separate solver. Lever presses add up in
+any order, so a way home is just how many times each lever is pulled: this checker tries every count for every lever
+(up to the lever's own cycle) and keeps the smallest total that brings every planet home. That total must equal the
+game's "fewest" (found by the game's breadth-first search), and following the game's Hint from the start must get home
+in exactly that many presses. Also checked: no planet starts at home, the fewest is at least the difficulty's smallest,
+and the saved-game check accepts it. Add <code>?n=200</code> to choose how many per difficulty and size.</p>
+<pre id="out">running...</pre>
+<script src="../js/orrery.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), N = +q.get("n") || 100;
+  const out = document.getElementById("out"), lines = [];
+  const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a)), lcm = (a, b) => (a / gcd(a, b)) * b;
+  // the independent solver: every combination of lever counts
+  function brute(p) {
+    const R = p.n.length, ord = p.levers.map((L) => L.reduce((m, t) => lcm(m, p.n[t.r] / gcd(p.n[t.r], Math.abs(t.s))), 1));
+    let best = Infinity, ways = 0;
+    const c = p.levers.map(() => 0);
+    (function rec(j, sum) {
+      if (sum >= best) return;
+      if (j === p.levers.length) {
+        const pos = p.start.slice();
+        p.levers.forEach((L, k) => L.forEach((t) => { pos[t.r] = (((pos[t.r] + t.s * c[k]) % p.n[t.r]) + p.n[t.r]) % p.n[t.r]; }));
+        if (pos.every((x, i) => x === p.goal[i])) { best = sum; ways++; }
+        return;
+      }
+      for (let v = 0; v < ord[j]; v++) { c[j] = v; rec(j + 1, sum + v); }
+      c[j] = 0;
+    })(0, 0);
+    return best;
+  }
+  let bad = 0;
+  for (const diff of ["easy", "medium", "hard"]) for (const size of Orrery.SIZES) {
+    const t0 = performance.now(), D = Orrery.DIFFS[diff], R = Orrery.ringCount(size, diff), hist = {};
+    let fails = 0, worst = 0;
+    for (let i = 0; i < N; i++) {
+      const seed = (i * 2654435761 + diff.length * 977 + R * 31) >>> 0, t1 = performance.now();
+      let p;
+      try { p = Orrery.generate(size, diff, seed); } catch (e) { fails++; bad++; lines.push(`FAIL ${diff} ${size} seed ${seed}: ${e.message}`); continue; }
+      worst = Math.max(worst, performance.now() - t1);
+      const b = brute(p), way = Orrery.solution(p, p.start);
+      let pos = p.start.slice(); (way || []).forEach((k) => { pos = Orrery.press(pos, p.levers[k], p.n); });
+      const why = [];
+      if (b !== p.best) why.push(`brute force says ${b}, game says ${p.best}`);
+      if (!way || way.length !== p.best || !Orrery.solved(pos, p.goal)) why.push(`hints take ${way ? way.length : "no"} presses`);
+      if (p.start.some((x, k) => x === p.goal[k])) why.push("a planet starts at home");
+      if (p.best < D.minD(R)) why.push(`too easy (${p.best})`);
+      if (!Orrery.valid(p)) why.push("rejected by the save check");
+      // a backwards lever must be needed: without it the way home is longer, or there is none
+      const back = p.levers.findIndex((L) => L.some((t) => t.s < 0));
+      if (back >= 0) { const d2 = Orrery.fewest({ n: p.n, goal: p.goal, levers: p.levers.filter((L, i) => i !== back) }, p.start); if (d2 >= 0 && d2 <= p.best) why.push("the backwards lever isn't needed"); }
+      if (why.length) { bad++; lines.push(`BAD ${diff} ${size} seed ${seed}: ${why.join("; ")}`); }
+      hist[p.best] = (hist[p.best] || 0) + 1;
+    }
+    lines.unshift(`${diff} ${size} (${R} rings, ${D.levers(R)} levers): ${N} orreries, ${fails} failed to make, fewest presses ${JSON.stringify(hist)}, avg ${((performance.now() - t0) / N).toFixed(1)} ms each, slowest make ${worst.toFixed(1)} ms`);
+  }
+  lines.unshift(bad ? `${bad} PROBLEMS` : "ALL GOOD: every orrery solvable, every fewest-presses count proved by brute force");
+  out.textContent = lines.join("\n");
+  document.title = bad ? "Orbit Cipher check: PROBLEMS" : "Orbit Cipher check: ALL GOOD";
+})();
+</script>
+</body>
+</html>

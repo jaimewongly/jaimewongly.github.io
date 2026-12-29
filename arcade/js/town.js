@@ -611,6 +611,9 @@
   // its re-read page); a player who has already opened that game doesn't get it. small: a short paper with a smaller
   // picture. A link's third item is the game it opens (it then counts as opened). Test: ?board=demo&news=1.
   const NEW_NEWS = [
+    { id: "orbit-cipher", game: "orbit-cipher", date: "2026-12-29", until: "2027-02-05", img: "img/orbit-cipher.jpg",
+      head: "Orbit Cipher is here!", note: "Look up at the Observatory's painted ceiling. Pull the brass levers to turn its rings until every planet sits in its silhouette, and the dome slides open on the real night sky. Endless puzzles, and every one can be solved.",
+      links: [["Play Orbit Cipher", "/orbit-cipher/", "orbit-cipher"]] },
     { id: "snug-lunch-foods", game: "snug-lunch", date: "2026-12-29", until: "2027-02-05", img: "img/snug-lunch.jpg",
       head: "Three new lunches in Snug Lunch!", note: "Pack a Vietnamese lunch with pho, banh mi and salad rolls, an Italian one with spaghetti, ravioli and tiramisu, and a Dessert box full of cake slices. 49 new foods to fit in.",
       links: [["Play Snug Lunch", "/snug-lunch/", "snug-lunch"]] },

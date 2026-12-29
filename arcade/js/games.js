@@ -53,6 +53,7 @@ window.ARCADE_ADDED = {
   "marble-run": "2026-12-28",
   "stained-glass": "2026-12-29",
   "jazz-jam": "2026-12-29",
+  "orbit-cipher": "2026-12-29",   // ORBIT CIPHER
   "trail-ride": "2026-12-28",
 };
 
@@ -144,6 +145,7 @@ window.ARCADE_KIND = {
   "trail-ride": "Word ladder",   // TRAIL RIDE
   "marble-run": "Contraption puzzle",   // MARBLE RUN
   "stained-glass": "Light and colour",   // STAINED GLASS
+  "orbit-cipher": "Ring rotation",   // ORBIT CIPHER
 };
 
 // PLACE: where each game lives in the arcade town (town.html, Jaime approved 2026-12-23). Every game on the shelf
@@ -164,6 +166,7 @@ window.ARCADE_PLACE = {
   "trail-ride": "booknook",   // TRAIL RIDE: the word ladder joins the other word games
   "marble-run": "cottage",   // MARBLE RUN: a toy-shelf contraption puzzle, with the other cottage toys
   "stained-glass": "castle",   // STAINED GLASS: the castle windows (Jaime, 2026-12-29)
+  "orbit-cipher": "observatory",   // ORBIT CIPHER: the observatory's own painted ceiling
   "jazz-jam": "fair",   // JAZZ JAM: the band plays at the Fairground (Jaime, 2026-12-29)
   "cookie-box": "bakery", "double-bubble-frosting": "bakery", "cake-stacks": "bakery", "sweet-sleuth": "bakery", "sunny-slice": "bakery",
   "snug-lunch": "bakery",
@@ -211,6 +214,7 @@ window.ARCADE_ORDER = [
   "plain-crossword",
   "snowfall-stars",
   "noon-and-moon",
+  "orbit-cipher",   // ORBIT CIPHER: with the other observatory puzzles
   "teeny-golf",
   "racer",   // Toot Toot Rally (on the list 2026-12-28): next to the other action games
   "jazz-jam",   // JAZZ JAM: first at the Fairground (Jaime, 2026-12-29)
@@ -403,6 +407,13 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("marblerun.v1"), done = d && d.done && typeof d.done === "object" ? Object.values(d.done) : [];
       const n = done.length, b = done.filter((x) => x && x.bonus).length;
       return { stats: [n && `${n} of 24 levels`, b && `${b} bonus star${b === 1 ? "" : "s"}`], cont: false }; } },
+  // ORBIT CIPHER (2026-12-29): pull brass levers to turn the painted rings of the observatory ceiling until every planet
+  // sits in its silhouette (Jaime's idea, like an orrery puzzle). Endless. Saves in orbit-cipher-v1: stats = { "<size>-<diff>":
+  // { solved, perfect } } (perfect = in the fewest presses), games = the orrery in play for each size and difficulty.
+  { id: "orbit-cipher", name: "Orbit Cipher", url: "/orbit-cipher/", img: "img/orbit-cipher.jpg", saves: ["orbit-cipher-"], blurb: "Pull the brass levers to turn the painted rings, and line every planet up with its silhouette.", color: "#c9d5e8", tags: ["puzzle"],
+    read: (s) => { const d = s.json("orbit-cipher-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
+      const n = st.reduce((a, x) => a + (x.solved | 0), 0), p = st.reduce((a, x) => a + (x.perfect | 0), 0);
+      return { stats: [n && `${n} solved`, p && `${p} perfect`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.presses) && g.presses.length > 0) }; } },
   // STAINED GLASS (2026-12-28): turn mirrors to send sunlight through coloured panes and light every lantern. Endless.
   // Saves in stained-glass-v1: gallery = finished windows, games = the board in play for each size and difficulty.
   { id: "stained-glass", name: "Stained Glass", url: "/stained-glass/", img: "img/stained-glass.jpg", saves: ["stained-glass-"], blurb: "Turn the mirrors, mix the light, and light every lantern in a garden window.", color: "#c8cfea", tags: ["puzzle"],
