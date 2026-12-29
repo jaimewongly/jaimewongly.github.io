@@ -22,7 +22,7 @@ window.SD_WASH = (() => {
   const T_UP = 0.5, T_HOP1 = 1.3, T_HOP2 = 1.75, T_BURST = 2.3, T_END = 6;
 
   // suds: a plain white bubble with the house outline and one flat pale-blue crescent
-  const bub = (x, y, r) => r < 0.6 ? "" : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#ffffff" stroke="${O}" stroke-width="2"/>` +
+  const bub = (x, y, r) => r < 0.6 ? "" : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#f8fcfa" stroke="${O}" stroke-width="2"/>` +
     (r > 5 ? `<path d="M${(x - r * 0.5).toFixed(1)} ${(y - r * 0.1).toFixed(1)} q${(r * 0.08).toFixed(1)} ${(-r * 0.42).toFixed(1)} ${(r * 0.46).toFixed(1)} ${(-r * 0.46).toFixed(1)}" fill="none" stroke="#bfe1f8" stroke-width="2" stroke-linecap="round"/>` : "");
 
   function machine(t) {
@@ -54,8 +54,8 @@ window.SD_WASH = (() => {
     <path d="M24 ${TOP + 56} V${TOP + 26} a26 26 0 0 1 26 -26 H325 a26 26 0 0 1 26 26 V${TOP + 56}Z" fill="#bfe1f8" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>
     <circle cx="64" cy="${TOP + 28}" r="14" fill="#ffd86a" stroke="${O}" stroke-width="3"/>
     <path d="M64 ${TOP + 28} L${(64 + 9 * Math.sin(ang / 40)).toFixed(1)} ${(TOP + 28 - 9 * Math.cos(ang / 40)).toFixed(1)}" stroke="${O}" stroke-width="3" stroke-linecap="round"/>
-    <circle cx="106" cy="${TOP + 28}" r="7.5" fill="${done ? "#fff" : "#ff9e8c"}" stroke="${O}" stroke-width="3"/><circle cx="130" cy="${TOP + 28}" r="7.5" fill="${done ? "#a5d98c" : "#fff"}" stroke="${O}" stroke-width="3"/>
-    <rect x="236" y="${TOP + 14}" width="92" height="28" rx="9" fill="#fff" stroke="${O}" stroke-width="3"/>
+    <circle cx="106" cy="${TOP + 28}" r="7.5" fill="${done ? "#fffaf3" : "#ff9e8c"}" stroke="${O}" stroke-width="3"/><circle cx="130" cy="${TOP + 28}" r="7.5" fill="${done ? "#a5d98c" : "#fffaf3"}" stroke="${O}" stroke-width="3"/>
+    <rect x="236" y="${TOP + 14}" width="92" height="28" rx="9" fill="#fffaf3" stroke="${O}" stroke-width="3"/>
     <text x="282" y="${TOP + 34.5}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="17" font-weight="600" fill="${O}">${done ? "DONE" : "WASH"}</text>`;
     // door ring and the drum window
     s += `<circle cx="${CX}" cy="${DOOR_Y}" r="${DOOR_R + 20}" fill="#e7b57e" stroke="${O}" stroke-width="4"/>
