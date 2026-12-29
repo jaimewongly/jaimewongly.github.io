@@ -413,9 +413,10 @@
     const dx = a.sx - e.clientX, dy = a.sy - e.clientY, d = Math.hypot(dx, dy);
     if (d < AIM.DEAD_PX) { a.power = 0; a.tick = 0; if (MANUAL) draw(); return; }
     a.dirx = dx / d; a.diry = dy / d;
-    a.power = PHY.clamp((d - AIM.DEAD_PX) / (maxPx() - AIM.DEAD_PX), 0, 1);
-    const tick = Math.min(4, Math.floor(a.power * 4 + 0.001));
-    if (tick > a.tick) { SND.buzz('select'); SND.tick(tick); }
+    // past the full ring the pull keeps going, at the same rate, into the extra-hard putt (up to PH.PMAX): ticks 5 and 6
+    a.power = PHY.clamp((d - AIM.DEAD_PX) / (maxPx() - AIM.DEAD_PX), 0, PH.PMAX);
+    const tick = a.power <= 1 ? Math.min(4, Math.floor(a.power * 4 + 0.001)) : a.power < PH.PMAX - 0.001 ? 5 : 6;
+    if (tick > a.tick) { SND.buzz(tick > 4 ? 'medium' : 'select'); SND.tick(tick); }
     a.tick = tick;
     if (MANUAL) draw();
   }
@@ -778,7 +779,7 @@
     },
     findShot(opts = {}) {
       const out = [];
-      for (let deg = 0; deg < 360; deg += opts.da || 1) for (let p = 0.1; p <= 1.001; p += opts.dp || 0.03) {
+      for (let deg = 0; deg < 360; deg += opts.da || 1) for (let p = 0.1; p <= PH.PMAX + 0.001; p += opts.dp || 0.03) {
         const a = (deg * Math.PI) / 180, v = PHY.launch(p);
         const r = PHY.simulate(S.h, S.ball.x, S.ball.y, Math.cos(a) * v, Math.sin(a) * v, S.t);
         if (r.sink) out.push({ deg, power: +p.toFixed(3), walls: r.walls, bumps: r.bumps, t: +r.t.toFixed(2) });

@@ -12,6 +12,10 @@ window.TG_PHYS = (() => {
     SINK_V: 330, LIP_PULL: 1400, MAGNET_V: 120, MAGNET: 520,
     SLOW_FRIC: 520, SLOW_DRAG: 2.4,
     DT: 1 / 240, MAX_ROLL: 12,
+    // the extra-hard putt (Jaime, 2026-12-28): pulling back past the full ring keeps adding power up to PMAX, on the same
+    // curve, so a bank shot keeps its speed to the cup. A fast ball moves in sub-steps of at most SUB units, so it can
+    // never slip through a rail (R is 7).
+    PMAX: 1.3, SUB: 3.5,
   };
   // how each bumper feels: bouncy (kicks you off), soft (a gentle thup), firm (like a rail)
   const FEEL = { cog: 'bouncy', cone: 'soft', cap: 'firm' };
@@ -167,6 +171,26 @@ window.TG_PHYS = (() => {
 
   }
 
+  // after a moving part has shoved the ball: if it was shoved into a rail or a wall, put it back on the right side
+  // (a windmill blade can pin a fast ball in a corner). Does nothing unless the ball overlaps a wall.
+  function unpin(b, h) {
+    for (const e of h.edges) {
+      if (e.open) continue;
+      const [qx, qy] = segClosest(b.x, b.y, e[0], e[1], e[2], e[3]), dx = b.x - qx, dy = b.y - qy, d = Math.hypot(dx, dy);
+      if (d < PH.R - 0.5 && d > 1e-6) {
+        const nx = dx / d, ny = dy / d; b.x = qx + nx * PH.R; b.y = qy + ny * PH.R;
+        const vn = b.vx * nx + b.vy * ny; if (vn < 0) { b.vx -= vn * nx; b.vy -= vn * ny; }
+      }
+    }
+  }
+  // move the ball one step and keep it off the rails; a fast ball goes in sub-steps (same path, no tunnelling)
+  function move(b, h, t, dt, ev) {
+    const n = Math.ceil((Math.hypot(b.vx, b.vy) * dt) / PH.SUB) || 1;
+    if (n === 1) { b.x += b.vx * dt; b.y += b.vy * dt; collide(b, h, t, ev); return; }
+    const d = dt / n;
+    for (let i = 0; i < n; i++) { b.x += b.vx * d; b.y += b.vy * d; collide(b, h, t, ev); }
+  }
+
   // One step. Returns 'sink' when the ball drops; pushes [kind, impact, obj] events into ev.
   function step(b, h, t, dt, ev) {
     let fric = PH.FRIC, drag = PH.DRAG;
@@ -176,8 +200,7 @@ window.TG_PHYS = (() => {
       b.air -= dt;
       const sp0 = Math.hypot(b.vx, b.vy);
       if (sp0 > 0) { const ns = sp0 * Math.exp(-0.25 * dt); b.vx *= ns / sp0; b.vy *= ns / sp0; }
-      b.x += b.vx * dt; b.y += b.vy * dt;
-      collide(b, h, t, ev);
+      move(b, h, t, dt, ev);
       if (b.air <= 0) { b.air = 0; ev.push(['land', sp0]); }
       if (h.course && !inPoly(h.course, b.x, b.y)) return 'out';
       return null;
@@ -252,9 +275,7 @@ window.TG_PHYS = (() => {
     if (!b.ride) b.board = null;
     let sp = Math.hypot(b.vx, b.vy);
     if (sp > 0) { const ns = Math.max(0, sp * Math.exp(-drag * dt) - fric * dt); b.vx *= ns / sp; b.vy *= ns / sp; }
-    b.x += b.vx * dt; b.y += b.vy * dt;
-
-    collide(b, h, t, ev);
+    move(b, h, t, dt, ev);
 
     // Moving parts bounce a rolling ball. A resting ball they sweep into gets a gentle nudge along (the music room's
     // record rule: the world may keep moving your ball after your shot), at most NUDGE_MAX times a turn, so it
@@ -284,6 +305,8 @@ window.TG_PHYS = (() => {
         }
       }
     }
+
+    if (h.movers.length) unpin(b, h);
 
     // tunnels: in at A, out at B, same speed (one way)
     if (b.vx !== 0 || b.vy !== 0) for (const tn of h.tunnels) {
@@ -337,7 +360,7 @@ window.TG_PHYS = (() => {
     return h;
   }
 
-  const launch = (power) => PH.MAXV * Math.max(0.03, power) ** PH.CURVE;
+  const launch = (power) => PH.MAXV * clamp(power, 0.03, PH.PMAX) ** PH.CURVE;
 
   // simulate one whole putt (no drawing): for the shot finder and the par bot
   function simulate(h, x, y, vx, vy, t0, maxT = PH.MAX_ROLL) {

@@ -503,16 +503,23 @@ window.ART = (() => {
     const a = S.aim, b = S.ball;
     if (!a || a.power <= 0) return;
     const mix = (c1, c2, k) => { const p = (c) => c.match(/\w\w/g).map((x) => parseInt(x, 16)); const A = p(c1), B = p(c2); return 'rgb(' + A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(',') + ')'; };
-    const col = a.power < 0.5 ? mix('9bd583', 'f3c75e', a.power * 2) : mix('f3c75e', 'ff9a4d', a.power * 2 - 1);
-    const n = 3 + Math.round(a.power * 7);   // a short line only (Jaime)
+    const PM = P().PH.PMAX || 1, xp = Math.max(0, (a.power - 1) / (PM - 1 || 1));   // xp: how far into the extra-hard putt
+    const col = a.power < 0.5 ? mix('9bd583', 'f3c75e', a.power * 2) : a.power <= 1 ? mix('f3c75e', 'ff9a4d', a.power * 2 - 1) : mix('ff9a4d', 'e8504a', xp);
+    const n = 3 + Math.round(Math.min(1, a.power) * 7) + Math.round(xp * 2);   // a short line only (Jaime): no bounces shown
     ctx.fillStyle = col; ctx.strokeStyle = OUT; ctx.lineWidth = px(1.5);
     for (let i = 1; i <= n; i++) {
       const d = P().PH.R + 6 + i * 12, r = 3.6 - (i / n) * 1.4;
       ctx.beginPath(); ctx.arc(b.x + a.dirx * d, b.y + a.diry * d, r, 0, TAU); ctx.fill(); ctx.stroke();
     }
-    ctx.beginPath(); ctx.arc(b.x, b.y, P().PH.R + 7, -Math.PI / 2, -Math.PI / 2 + TAU * a.power);
+    ctx.beginPath(); ctx.arc(b.x, b.y, P().PH.R + 7, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, a.power));
     ctx.strokeStyle = OUT; ctx.lineWidth = 5 + px(3); ctx.stroke();
     ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.stroke();
+    // the extra-hard putt: a second, red ring fills round the outside of the full one
+    if (xp > 0) {
+      ctx.beginPath(); ctx.arc(b.x, b.y, P().PH.R + 14, -Math.PI / 2, -Math.PI / 2 + TAU * xp);
+      ctx.strokeStyle = OUT; ctx.lineWidth = 4 + px(3); ctx.stroke();
+      ctx.strokeStyle = '#e8504a'; ctx.lineWidth = 4; ctx.stroke();
+    }
   }
 
   function drawBall(ctx, S, px) {
