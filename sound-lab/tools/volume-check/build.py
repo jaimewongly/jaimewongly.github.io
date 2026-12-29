@@ -23,6 +23,10 @@ G = {
  'cozy-kitchen': dict(repo='cozy-kitchen', files=['js/audio.js']),
  'hoodoo-digs': dict(repo='hoodoo-digs', files=['js/sound.js']),   # the one repo (2026-12-27)
  'hive-five': dict(repo='hive-five', files=['../house/js/winfx.js', 'js/winsound.js', 'js/sound.js', 'js/music.js']),   # Hive Five (2026-12-27)
+ 'music-box': dict(repo='music-box', files=['../house/js/winfx.js', 'js/winsound.js', 'js/sound.js']),   # Music Box (2026-12-29)
+ 'music-box-hard': dict(repo='music-box', files=['../house/js/winfx.js', 'js/winsound.js', 'js/sound.js']),   # the same code: one Play and one win per page (each stops the last)
+ 'orbit-cipher': dict(repo='orbit-cipher', files=['../house/js/winfx.js', 'js/winsound.js', 'js/sound.js']),
+ 'stained-glass': dict(repo='stained-glass', files=['../house/js/winfx.js', 'js/winsound.js', 'js/sound.js']),
 }
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'games')
 shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
