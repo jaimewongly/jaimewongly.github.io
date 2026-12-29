@@ -32,4 +32,13 @@ JJ_SONGS.add("rockabilly", [
       [["Em", "Em", "CM", "CM", "Am", "Am", "BM", "B7"], "twsurf", "head"],
       [["Em", "Em", "Am", "Am", "CM", "DM", "BM", "BM"], "twsurf", "head"],
     ], end: "Em" },
+  { id: "malt-shop-moonlight", col: "#c7a6f0", name: "Malt Shop Moonlight", feel: "ballad", bpm: 72, key: "C", blurb: "a doo-wop slow dance, oohs and a tenor sax",
+    band: ["lion", "pepper", "leelee", "luigi", "snowpig"], lead: "sax", lead2: "trumpet", seed: 3061, voice: { trumpet: "twOoh" }, tw: { doo: true },
+    motifs: [[[0, 1.5, 2], [1.5, 0.5, 3], [2, 1, 4], [3, 1, 3]], [[0, 1, 2], [1, 1, 1], [2, 2, 0]]],
+    sections: [
+      [["CM", "G7"], "twdoo"],
+      [["CM", "Am", "FM", "G7", "CM", "Am", "FM G7", "CM"], "twdoo", "head"],
+      [["FM", "Fm", "CM", "G7"], "twdoo", "solo"],
+      [["CM", "Am", "FM", "G7", "CM", "Am", "Dm7 G7", "CM"], "twdoo", "head"],
+    ], end: "C6" },
 ]);
