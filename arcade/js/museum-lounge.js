@@ -194,7 +194,8 @@
     const GV = (window.JJ_GENRE_ART && window.JJ_GENRE_ART[genre]) || {};
     let cones = "", players = "", lamps = "", tags = "", hits = "";
     // the riser behind the front row
-    players += `<rect x="92" y="${BACK}" width="206" height="${FRONT - BACK + 6}" rx="4" fill="${WOOD}" ${S(2.4)}/><path d="M92,${BACK + 8} H298" stroke="${BRASS}" stroke-width="2.4"/>`;
+    // (a Jazz Jam venue may bring its own riser: GV.venue.riser, with class="jz-riser" on its first shape)
+    players += GV.venue && GV.venue.riser ? GV.venue.riser : `<rect class="jz-riser" x="92" y="${BACK}" width="206" height="${FRONT - BACK + 6}" rx="4" fill="${WOOD}" ${S(2.4)}/><path d="M92,${BACK + 8} H298" stroke="${BRASS}" stroke-width="2.4"/>`;
     BAND.forEach((m) => {
       const lx = m.lamp, cone = (w, c, cls) => `<path class="${cls}" data-c="${m.id}" d="M${lx - 9},${LAMP_Y} L${(m.x - w).toFixed(1)},${m.fy + 4} L${(m.x + w).toFixed(1)},${m.fy + 4} L${lx + 9},${LAMP_Y} Z" fill="${c}"/>`;
       cones += cone(40 * K, "#fff1c9", "jz-cone") + cone(54 * K, "#ffe08a", "jz-hot");
@@ -303,12 +304,19 @@
       ${sideChair(270, 540, .9, 1)}${sideChair(362, 540, .9, -1)}${table(316, 522, 1, 2)}${fans(["tumble"])}
       ${sideChair(152, 574, .85, 1)}${sideChair(240, 574, .85, -1)}${table(196, 556, .85, 1)}${fans(["hazel"])}`;
     const bd = band(!!o.cast, o.genre);
+    // Jazz Jam's venues (jazz-jam/tools/venues.js, used only by its stage bake; the museum has none): each piece given
+    // replaces the lounge's own. back: the wall (0 to STAGE); board: the "Now playing" board ("" for none; keep
+    // id="muJzName" on the song name); drapes / valance: false for none; top: over the players, under the lamps;
+    // front: the stage front (STAGE to STAGE + 34); over: on top of the stage front.
+    const VN = ((window.JJ_GENRE_ART || {})[o.genre] || {}).venue || {};
+    const has = (k) => typeof VN[k] === "string";
+    const topBar = VN.valance === false ? "" : `${valance}`, topWood = VN.valance === false ? "" : `<rect x="0" y="0" width="${W}" height="16" fill="${WOOD}"/><path d="M0,16 H390" ${S(2.5)}/><path d="M0,9 H390" stroke="${BRASS}" stroke-width="2.4"/>`;
     return `<svg class="mu-bg" viewBox="0 0 ${W} ${HH}" font-family='${FONT}'>
-      ${silDefs}<g aria-hidden="true">${back}<g class="jz-cones">${bd.cones}</g>${board}${drapeL}${drapeR}
+      ${silDefs}<g aria-hidden="true">${has("back") ? VN.back : back}<g class="jz-cones">${bd.cones}</g>${has("board") ? VN.board : board}${VN.drapes === false ? "" : drapeL + drapeR}
       ${bd.players}
-      ${valance}${bd.lamps}
-      <rect x="0" y="0" width="${W}" height="16" fill="${WOOD}"/><path d="M0,16 H390" ${S(2.5)}/><path d="M0,9 H390" stroke="${BRASS}" stroke-width="2.4"/>
-      ${stageFront}${floor}${tables}${bd.tags}</g>
+      ${topBar}${has("top") ? VN.top : ""}${bd.lamps}
+      ${topWood}
+      ${has("front") ? VN.front : stageFront}${has("over") ? VN.over : ""}${floor}${tables}${bd.tags}</g>
       ${bd.hits}
     </svg>`.replace(/(\d\.\d)00/g, "$1");
   }
