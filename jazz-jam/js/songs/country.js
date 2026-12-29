@@ -33,4 +33,15 @@ JJ_SONGS.add("country", [
       [["GM", "GM", "CM", "GM", "GM", "GM", "DM", "GM"], "twgrass", "head"],
       [["Em", "Em", "CM", "GM", "CM", "DM", "GM", "GM"], "twgrass", "head"],
     ], end: "GM" },
+  { id: "prairie-sundown-waltz", col: "#ff9fb2", name: "Prairie Sundown Waltz", feel: "waltz", bpb: 3, bpm: 100, key: "D", blurb: "a cowboy waltz as the sun goes down, steel and fiddle",
+    band: ["lion", "pepper", "leelee", "luigi", "snowpig"], lead: "trumpet", lead2: "sax", seed: 3037, voice: { sax: "fiddle", trumpet: "twSteel" },
+    motifs: [[[0, 2, 2], [2, 1, 3]], [[0, 1, 4], [1, 1, 3], [2, 1, 1]]],
+    sections: [
+      [["DM", "GM", "DM", "A7"], "waltz2"],
+      [["DM", "DM", "GM", "GM", "AM", "A7", "DM", "DM"], "waltz", "head"],
+      [["GM", "GM", "DM", "Bm", "E7", "E7", "A7", "A7"], "waltz", "head"],
+      [["DM", "DM", "GM", "GM", "AM", "A7", "DM", "D7"], "waltz", "solo2"],
+      [["GM", "GM", "DM", "Bm", "Em", "A7", "DM", "DM"], "waltz", "head"],
+      [["GM", "A7", "DM", "DM"], "waltz2", "head"],
+    ], end: "D6" },
 ]);
