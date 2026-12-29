@@ -84,6 +84,7 @@ const SH = {   // the shape kit: each about 30px across, centred on 0,0, in one 
   shell: (c, w) => `<path d="M0 10 L-11 -2 Q-8 -11 0 -11 Q8 -11 11 -2 Z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><path d="M0 8 L-5 -9 M0 8 V-10 M0 8 L5 -9" stroke="${w}" stroke-width="1.6" stroke-linecap="round"/>`,
   swirl: (c) => `<path d="M1 1 A2.5 2.5 0 1 1 3 -2 A6 6 0 1 1 -5 -6 A9.5 9.5 0 1 1 -11 5" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`,
   stitch: (c) => `<path d="M-6 -6 L6 6 M6 -6 L-6 6" stroke="${c}" stroke-width="3.4" stroke-linecap="round"/>`,
+  wagon: (c, w) => `<rect x="-12" y="-9" width="24" height="14" rx="2.5" fill="${c}"/><rect x="-4" y="-6" width="8" height="8" rx="1.5" fill="${w}"/><circle cx="-6.5" cy="8.5" r="3.4" fill="${c}"/><circle cx="6.5" cy="8.5" r="3.4" fill="${c}"/>`,
   stamp: (c, w) => `<rect x="-10" y="-12" width="20" height="24" rx="1" fill="${c}"/><g fill="${w}">${[-8, -2.7, 2.7, 8].map((y) => `<circle cx="-10" cy="${y}" r="1.6"/><circle cx="10" cy="${y}" r="1.6"/>`).join("")}</g><rect x="-5.5" y="-7.5" width="11" height="12" fill="none" stroke="${w}" stroke-width="1.6"/>`,
   bow: (c) => `<path d="M0 0 L-12 -7 Q-14.5 0 -12 7 Z M0 0 L12 -7 Q14.5 0 12 7 Z" fill="${c}" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><circle r="3.6" fill="${c}"/><path d="M-2 2 L-6 11 M2 2 L6 11" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`,
   cake: (c, w) => `<rect x="-11" y="-3" width="22" height="13" rx="2" fill="${c}"/><path d="M-11 3 H11" stroke="${w}" stroke-width="1.8"/><circle cy="-8" r="3.6" fill="${c}"/>`,
@@ -200,6 +201,7 @@ const CTHEME = {
   "trail-ride": { w: "#f6d2b6", i: "#f3c19b", m: lay("shoe", "cactus", "spark") },   // card #edcdb6
   "bath-time": { w: "#cfdcf3", i: "#b7caed", m: lay("duck", "bubble") },   // card #c2d0eb
   "orbit-cipher": { w: "#c9d7ed", i: "#a2bbe6", m: lay("planet", "spark") },   // card #c9d5e8
+  "shunting-yard": { w: "#dae7c5", i: "#c6df9f", m: lay("wagon", "dot") },   // card #d0dfb9
 };
 // THEME-TABLE-END
 // the soft wall (before the cover system): the page's colour lightened, with white polka dots (as Cookie Box)
@@ -601,8 +603,10 @@ if (C === "hive-five") {
 //   trail-ride     boards/trail-ride.png: from trail-ride/tools/cover-board.html (the game's own cliff, COLD to WARM), 330 high at x 290
 //   bath-time      boards/bath-time.png: from bath-time/tools/cover-board.html (the harbour mid-game), 318 square at x 287
 //   orbit-cipher   boards/orbit-cipher.png: from orbit-cipher/tools/cover-board.html (a 4-ring Medium ceiling two presses from solved), 318 round at x 280
+//   shunting-yard  boards/shunting-yard.png: from shunting-yard/tools/cover-board.html (a Medium 6-car yard part way), 330 high at x 292
 const NEWER = { "marble-run": [330, 270, 25], "stained-glass": [330, 270, 30, "shaped"], "jazz-jam": [392, 318, 26],
-  "trail-ride": [330, 290, 25], "bath-time": [318, 287, 40, "shaped"], "orbit-cipher": [318, 280, 34, "shaped"] };
+  "trail-ride": [330, 290, 25], "bath-time": [318, 287, 40, "shaped"], "orbit-cipher": [318, 280, 34, "shaped"],
+  "shunting-yard": [330, 292, 26] };
 const INK = O, LEAD = "#1f1a22";
 // a little four-colour pane of stained glass, held up in the friend's right paw (closet units)
 function pane() {
@@ -714,6 +718,13 @@ if (NEWER[C]) {
       await load(CODE + "orbit-cipher/js/orrery.js"); await load(CODE + "orbit-cipher/js/art.js");
       const held = `<g transform="translate(166 182)">${ART.planet("ringed", 0, 0, 17, 4)}</g>`;
       castArt(CAST.capy.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
+    } else if (C === "shunting-yard") {
+      // Baba in his Choo-Choo Circuit conductor's cap and red neckerchief (his own railway, so the costume is on), built by
+      // the game's house mascot kit like the yard's own Baba, holding up one of its little freight cars in his paw
+      delete window.MASCOTS; await load(CODE + "shunting-yard/js/mascot-kit.js");
+      await load(CODE + "shunting-yard/js/yard.js"); await load(CODE + "shunting-yard/js/art.js");
+      const held = `<g transform="translate(164 206) rotate(-6) scale(1.6)">${ART.sideCar(0)}</g>`;
+      castArt(MASCOTS.build(MASCOTS.A.conductor, "idle", { mood: "happy", noItem: true }).replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "bath-time") {
       // Pip, bare, with the rubber ducky the game puts on her head
       const ducky = `<g transform="translate(100 37)"><path d="M-21,2 L-27,-6 L-16,-3 Z" fill="#ffd23f" stroke="#7a4e32" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="9" cy="-9" r="11.5" fill="#ffd23f" stroke="#7a4e32" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-1" cy="7" rx="21" ry="12.5" fill="#ffd23f" stroke="#7a4e32" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="6" cy="0" rx="9" ry="7" fill="#ffd23f"/><path d="M19,-11 L29,-8 L19,-4 Z" fill="#ff9a3c" stroke="#7a4e32" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="-12" r="2" fill="#7a4e32"/><path d="M-10,6 q7,7 14,0" fill="none" stroke="#f0b21e" stroke-width="3" stroke-linecap="round"/></g>`;

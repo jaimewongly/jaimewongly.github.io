@@ -4,6 +4,7 @@
  * Plain, warm words for players: no code words, no real people's names. A new update is one more line at the top. */
 window.ARCADE_WHATSNEW = [
   { date: "2026-12-29", items: [
+    "A new puzzle at the Station: Shunting Yard! Baba drives the yard engine. Fetch freight cars out of the dead-end sidings and leave others behind until the train matches the station board, then wave it off to town. Easy, Medium and Hard, a turntable on the hardest yard, and a ticket stamp for every yard you solve on par.",
     "A new puzzle at the Observatory: Orbit Cipher! Pull the brass levers to turn the rings of the painted ceiling and line every planet up with its silhouette. When they all line up, the dome slides open on the real night sky. Easy, Medium and Hard, with 2 to 4 rings.",
     "A new world in Teeny Golf: Tumbleweed Town! Saloon doors that only swing one way, hay bales to knock flying, tumbleweeds, a dust devil, a rodeo barrel race and a hole shaped like a cowboy boot, with Pepper in her cowboy hat.",
     "Another new world in Teeny Golf: Fossil Hall, the museum's dinosaur hall after closing. Velvet ropes that drop when you step on a footprint, a giant ammonite to curl round, a swinging stegosaurus tail and the big T. rex, with Camel in an explorer's hat.",
