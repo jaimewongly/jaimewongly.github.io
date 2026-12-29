@@ -73,23 +73,42 @@
   }
 
   /* ---------- puzzle making ---------- */
-  let worker = null, reqId = 0;
-  try { if (location.protocol.startsWith('http')) worker = new Worker('js/worker.js'); } catch { worker = null; }
+  // Workers run on the web (http/https) and in the iPhone app (capacitor://). If one can't start (file://, or a
+  // WebView that refuses it), it throws, fires 'error', or never says 'ready': then puzzles are made on the page
+  // instead, a little slower but never stuck. No protocol check, so the app gets its worker too.
+  let reqId = 0;
+  const waiting = new Map();   // id -> make it on the page instead, if the worker dies first
+  let worker = null;
+  try { worker = new Worker('js/worker.js?v=20261229app'); } catch { worker = null; }
+  if (worker) {
+    const w = worker;
+    let ready = false, dead = false;
+    const die = () => {
+      if (dead) return;
+      dead = true; clearTimeout(t);
+      try { w.terminate(); } catch {}
+      worker = null;
+      const jobs = [...waiting.values()]; waiting.clear(); jobs.forEach((f) => f());
+    };
+    const t = setTimeout(() => { if (!ready) die(); }, 10000);
+    w.addEventListener('message', (e) => { if (e.data && e.data.ready) { ready = true; clearTimeout(t); } });
+    w.addEventListener('error', die);
+  }
 
   function makePuzzle(size, diff, seed) {
     return new Promise((resolve) => {
-      if (worker) {
-        const id = ++reqId;
-        const onMsg = (e) => {
-          if (e.data.id !== id) return;
-          worker.removeEventListener('message', onMsg);
-          resolve(e.data.result);
-        };
-        worker.addEventListener('message', onMsg);
-        worker.postMessage({ id, size, difficulty: diff, seed });
-      } else {
-        setTimeout(() => resolve(Hashi.generate(size, diff, seed)), 30);
-      }
+      const local = () => setTimeout(() => resolve(Hashi.generate(size, diff, seed)), 30);
+      if (!worker) return local();
+      const id = ++reqId, w = worker;
+      const onMsg = (e) => {
+        if (e.data.id !== id) return;
+        w.removeEventListener('message', onMsg);
+        waiting.delete(id);
+        resolve(e.data.result);
+      };
+      waiting.set(id, () => { w.removeEventListener('message', onMsg); local(); });
+      w.addEventListener('message', onMsg);
+      w.postMessage({ id, size, difficulty: diff, seed });
     });
   }
 
