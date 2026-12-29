@@ -728,7 +728,7 @@
     const n = G.i + 1, many = n % 10 === 0 ? ` That's ${n} boxes of ${T[G.pack].name.toLowerCase()}!` : "";
     $("endSub").textContent = `${name}: "${thanks}"` + (newPhoto ? ` Their photo is in your Lunch photos now.` : "") + many;
     $("nextBtn").textContent = "Next box";
-    c.hidden = false;
+    c.hidden = false; cardAt = performance.now();
     const r = $("board").getBoundingClientRect(); c.style.top = Math.max(80, r.top + r.height / 2 + window.scrollY) + "px";
     $("miniNext").hidden = true;
     SND.chime(); SND.buzz("success", 0.05);
@@ -736,6 +736,14 @@
   }
   function closeEnd() { $("endCard").hidden = true; $("miniNext").hidden = true; }
   $("admireBtn").addEventListener("click", () => { closeEnd(); $("miniNext").textContent = $("nextBtn").textContent; $("miniNext").hidden = false; });
+  // a tap around the win card closes it, the same as Admire it (wins.md); a tap on the card or a button does what it did.
+  // A tap in the card's first moment is ignored, so the tap that skipped the show never closes the card it brought.
+  let cardAt = 0;
+  document.addEventListener("click", (e) => {
+    if ($("endCard").hidden || performance.now() - cardAt < 400) return;
+    if (e.target.closest("#endCard, button, a, input, select, label, dialog")) return;
+    $("admireBtn").click();
+  });
   function next() {
     closeEnd();
     if (!G) return;

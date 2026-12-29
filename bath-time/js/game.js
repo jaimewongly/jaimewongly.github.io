@@ -666,7 +666,7 @@
     $("endTitle").textContent = won ? "You found them all!" : `${P.name} found them all!`;
     const looks = Object.keys(G.my).length;
     $("endSub").textContent = (won ? `All ${R.TOTAL} toy squares in ${looks} looks. ` : `You found ${R.foundCount(G.my)} of ${R.TOTAL}. ${R.foundCount(G.my) >= R.TOTAL - 4 ? "So close! " : ""}`) + `You and ${P.name}: ${r.w} won · ${r.l} lost.`;
-    $("endCard").hidden = false; $("cardBtn").hidden = true; busy = false;
+    $("endCard").hidden = false; cardAt = performance.now(); $("cardBtn").hidden = true; busy = false;
     if (won && fresh) SND.buzz("success");
     hintLine(won ? "Every one of their toys is up out of the water." : `Here's where ${P.name}'s toys were hiding.`);
     $("againBtn").focus({ preventScroll: true });
@@ -683,6 +683,14 @@
   window.addEventListener("resize", placeEnd);
   function closeEnd() { $("endCard").hidden = true; }
   $("admireBtn").addEventListener("click", () => { closeEnd(); $("cardBtn").hidden = false; hintLine("Every toy is up out of the water. Tap The result to see the card again."); });
+  // a tap around the win card closes it, the same as Admire it (wins.md); a tap on the card or a button does what it did.
+  // A tap in the card's first moment is ignored, so the tap that skipped the show never closes the card it brought.
+  let cardAt = 0;
+  document.addEventListener("click", (e) => {
+    if ($("endCard").hidden || performance.now() - cardAt < 400) return;
+    if (e.target.closest("#endCard, button, a, input, select, label, dialog")) return;
+    $("admireBtn").click();
+  });
   $("cardBtn").addEventListener("click", () => { openEnd(); });
   $("againBtn").addEventListener("click", () => { ending = null; newGame(G.pal); });
   $("pickBtn").addEventListener("click", () => { ending = null; closeEnd(); S.pal = G.pal; G = null; show("menu"); drawMenu(); });

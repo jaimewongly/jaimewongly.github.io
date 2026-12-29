@@ -534,7 +534,7 @@
       $("r-art").innerHTML = ART.mascot();
       $("r-sub").innerHTML = `Level ${li + 1} · ${level.name}<br>${sky ? "A block flew off the stack." : "A block fell in the water."}`;
       $("next-btn").textContent = "Try again"; $("back-btn").textContent = "Try again"; $("admire-btn").textContent = "Have a look";
-      $("ribbon").classList.add("show", "oops");
+      $("ribbon").classList.add("show", "oops"); cardAt = performance.now();
     }, reduced() ? 100 : 650);
   }
   function win() {
@@ -557,7 +557,7 @@
       if (LV.base.every(l => S.done[l.id])) $("r-sub").innerHTML += `<br><span class="all-done">You've finished them all!</span>`;
       $("next-btn").textContent = last ? "Pick a level" : "Next level";
       $("back-btn").textContent = $("next-btn").textContent;
-      $("ribbon").classList.add("show"); SND.buzz("success");   // the very end of the party
+      $("ribbon").classList.add("show"); cardAt = performance.now(); SND.buzz("success");   // the very end of the party
       setHint("Everything stayed dry. Lovely balancing!");
     };
     const cardT = setTimeout(showCard, reduced() ? 100 : CELEB_MS);
@@ -880,6 +880,14 @@
   $("next-btn").addEventListener("click", onward);
   $("back-btn").addEventListener("click", onward);
   $("admire-btn").addEventListener("click", () => { if (phase === "won") admire(); $("ribbon").classList.remove("show"); $("back-btn").classList.add("show"); });
+  // a tap around the card closes it, the same as Admire it (wins.md); a tap on the card or a button does what it did.
+  // A tap in the card's first moment is ignored, so the tap that skipped the party never closes the card it brought.
+  let cardAt = 0;
+  document.addEventListener("click", (e) => {
+    if (!$("ribbon").classList.contains("show") || performance.now() - cardAt < 400) return;
+    if (e.target.closest("#ribbon, button, a, input, select, label, dialog")) return;
+    $("admire-btn").click();
+  });
   $("help-btn").addEventListener("click", () => { $("help").showModal(); $("help").scrollTop = 0; });
   $("help").addEventListener("click", () => $("help").close());   // a tap anywhere, on the sheet or around it, closes it
   $("settings-btn").addEventListener("click", () => { $("opt-sound").checked = S.sound; $("settings").showModal(); });

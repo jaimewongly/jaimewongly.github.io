@@ -666,7 +666,7 @@
     if (instant) return;
     if (newBest) $("best-pill").classList.add("new-best");
     let lfRan = false;
-    const toCard = () => { lfStop(true); stopWinShow(); placeRibbon(); $("ribbon").classList.add("show"); SND.buzz("success", show || lfRan ? 0 : 2.2); /* the very end of the win show (after the stomp tune when motion is reduced) */ if (show) setTimeout(eyeRain, 150); };
+    const toCard = () => { lfStop(true); stopWinShow(); placeRibbon(); $("ribbon").classList.add("show"); cardAt = performance.now(); SND.buzz("success", show || lfRan ? 0 : 2.2); /* the very end of the win show (after the stomp tune when motion is reduced) */ if (show) setTimeout(eyeRain, 150); };
     // then the monster under the bed brings out what he found (Lost and found), and the card comes up after him
     const finder = (still) => { lfRan = true; const ms = lostFound(find, still); winShow.timers.push(setTimeout(toCard, ms)); };
     if (!show) {
@@ -1002,6 +1002,14 @@
   $("new-btn").addEventListener("click", next);
   $("next-btn").addEventListener("click", next);
   $("admire-btn").addEventListener("click", () => { SND.tap(); hideRibbon(); });
+  // a tap around the win card closes it, the same as Admire it (wins.md); a tap on the card or a button does what it did.
+  // A tap in the card's first moment is ignored, so the tap that skipped the show never closes the card it brought.
+  let cardAt = 0;
+  document.addEventListener("click", (e) => {
+    if (!$("ribbon").classList.contains("show") || performance.now() - cardAt < 400) return;
+    if (e.target.closest("#ribbon, button, a, input, select, label, dialog")) return;
+    $("admire-btn").click();
+  });
   $("undo-btn").addEventListener("click", undo);
   $("restart-btn").addEventListener("click", restart);
   $("hint-btn").addEventListener("click", hint);

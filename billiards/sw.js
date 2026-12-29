@@ -3,7 +3,7 @@
  * drawings (../dress-up/js/visit.js), so Pepper shows in her saved outfit offline too. When online it always
  * fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "billiards-v";
-const CACHE = PREFIX + "9";
+const CACHE = PREFIX + "10";
 const SHELL = [ "./", "index.html", "../house/css/house-base.css", "../house/css/house-frame.css", "css/style.css",
   "../house/js/house-kit.js", "../house/js/house-icons.js", "js/sound.js", "js/physics.js", "js/levels.js", "js/eight.js", "js/art.js", "js/wins.js", "js/game.js",
   "img/pepper.svg", "img/pepper-face.svg", "img/tumble-face.svg", "img/hazel-face.svg", "img/leelee-face.svg", "img/damask.svg", "img/pepper-cheer.svg", "img/tumble-cheer.svg", "img/hazel-cheer.svg", "img/leelee-cheer.svg", "../dress-up/js/visit.js" ];

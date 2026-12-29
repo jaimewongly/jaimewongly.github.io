@@ -290,7 +290,7 @@
     $("endTitle").textContent = "All tidy!";
     const best = slot(G.scene).best[G.diff];
     $("endSub").textContent = "Tidied in " + fmt(G.ms) + (G.newBest || !best ? "." : ". Your best is " + fmt(best) + ".");
-    $("miniNext").hidden = true; $("endCard").hidden = false;
+    $("miniNext").hidden = true; $("endCard").hidden = false; cardAt = performance.now();
     dock();
     $("nextBtn").focus({ preventScroll: true });
   }
@@ -381,6 +381,14 @@
   $("endMenuBtn").addEventListener("click", showMenu);   // the win card goes back to this game's menu, like the other games
   $("miniNext").addEventListener("click", next);
   $("admireBtn").addEventListener("click", () => { $("endCard").hidden = true; undock(); $("miniNext").hidden = false; say(...LINE.tidy()); });
+  // a tap around the win card closes it, the same as Admire it (wins.md); a tap on the card or a button does what it did.
+  // A tap in the card's first moment is ignored, so the tap that skipped the show never closes the card it brought.
+  let cardAt = 0;
+  document.addEventListener("click", (e) => {
+    if ($("endCard").hidden || performance.now() - cardAt < 400) return;
+    if (e.target.closest("#endCard, button, a, input, select, label, dialog")) return;
+    $("admireBtn").click();
+  });
 
   // how to play: two tiny shelves; one tin changed colour, a tap puts it right. Reduced motion shows the last step.
   function drawHow() {
