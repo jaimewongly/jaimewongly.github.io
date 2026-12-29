@@ -74,7 +74,7 @@ def main():
         for sid in ids:
             job = {"song": sid, "level": a.level, "from": a.frm}
             if a.beats: job["beats"] = a.beats
-            print(json.dumps(b.js("go(" + json.dumps(job) + ")", timeout=300)), flush=True)
+            print(json.dumps(b.js("go(" + json.dumps(job) + ")", timeout=900)), flush=True)
     finally:
         if b: b.close()
         srv.terminate(); srv.wait()
