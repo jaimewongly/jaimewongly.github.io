@@ -426,7 +426,7 @@ window.ARCADE_GAMES = [
   // SHUNTING YARD (2026-12-29): fetch freight cars from dead-end sidings and leave others behind until Baba's train
   // matches the station board, then it leaves for town. Endless. Saves in shunting-yard-v1: stats = { "<size>-<diff>":
   // { solved, perfect } } (perfect = on par, the fewest moves), games = the yard in play for each size and difficulty.
-  { id: "shunting-yard", name: "Shunting Yard", url: "/shunting-yard/", img: "img/shunting-yard.jpg", saves: ["shunting-yard-"], blurb: "Fetch the freight cars from the sidings and send Baba's train off to town in the right order.", color: "#d0dfb9", tags: ["puzzle"],
+  { id: "shunting-yard", name: "Baba's Rail Yard", url: "/shunting-yard/", img: "img/shunting-yard.jpg", saves: ["shunting-yard-"], blurb: "Fetch the freight cars from the sidings and send Baba's train off to town in the right order.", color: "#d0dfb9", tags: ["puzzle"],
     read: (s) => { const d = s.json("shunting-yard-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0), p = st.reduce((a, x) => a + (x.perfect | 0), 0);
       return { stats: [n && `${n} trains sent`, p && `${p} on par`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.moves) && g.moves.length > 0) }; } },

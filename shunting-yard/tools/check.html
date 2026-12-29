@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Shunting Yard: puzzle check</title>
+<head><meta charset="utf-8"><title>Baba's Rail Yard: puzzle check</title>
 <style>body { font: 14px/1.4 system-ui, sans-serif; margin: 20px; } pre { white-space: pre-wrap; }</style></head>
 <body>
-<h1>Shunting Yard: puzzle check</h1>
+<h1>Baba's Rail Yard: puzzle check</h1>
 <p>Makes yards at every difficulty and size and proves each one with a second, separate solver. The game's search runs
 backwards from the finished train and treats a trip as "join the train and the siding, then split them"; this checker
 searches forwards from the puzzle's start and treats a trip as moving cars one at a time between the end of the train
@@ -79,7 +79,7 @@ how many per difficulty and size.</p>
   }
   lines.unshift(bad ? `${bad} PROBLEMS` : "ALL GOOD: every yard solvable, every par proved by a second solver");
   out.textContent = lines.join("\n");
-  document.title = bad ? "Shunting Yard check: PROBLEMS" : "Shunting Yard check: ALL GOOD";
+  document.title = bad ? "Baba's Rail Yard check: PROBLEMS" : "Baba's Rail Yard check: ALL GOOD";
 })();
 </script>
 </body>
