@@ -23,12 +23,10 @@ Tap the top water row to lower it. Use Air (or right-click / long-press) to mark
 - Hard: exact line arithmetic, or a short what-if that breaks a row or column.
 
 A Web Worker (`js/worker.js`) makes them; Hard searches for most of a second and keeps the trickiest it finds, and
-the next puzzle is made while you play. Check the maker with `tools/check_gen.html`:
+the next puzzle is made while you play. Check the maker with `tools/check_gen.html?n=200` (served over
+http, for example `python -m http.server 8000 --bind 127.0.0.1` from the repo root): it makes `n` puzzles per size and
+difficulty in Web Workers and proves each one.
 
-```
-msedge --headless=new --allow-file-access-from-files --dump-dom "file:///.../tools/check_gen.html?gen=3"
-```
-
-`tools/style-sheet.html` is the art style sheet and `tools/og.html` the share picture.
+`tools/style-sheet.html` is the art style sheet. `tools/og.html` is retired: share pictures come from `arcade/tools/og/make_og.py`.
 
 All art is drawn in code (js/art.js) in a flat retro chibi style.

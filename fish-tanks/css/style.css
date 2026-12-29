@@ -13,6 +13,9 @@ html, body, button, a, input, select, textarea, label { touch-action: manipulati
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
+/* the house overflow clip: a win never widens the page (game-ui.md) */
+html { overflow-x: hidden; overscroll-behavior: none; }
+body { overflow-x: clip; }
 body {
   font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   color: var(--ink);
@@ -159,6 +162,11 @@ h1 { margin: 0; font-size: clamp(28px, 6vw, 40px); font-weight: 600; color: var(
   box-shadow: 0 3px 0 rgba(122,78,50,.16); }
 .btn.main { background: var(--teal); color: #fff; box-shadow: 0 3px 0 var(--teal-deep); }
 .btn.danger { display: block; margin: 14px auto 0; color: #c05553; background: #fff3f2; font-size: 15px; min-height: 44px; }
+.sheet-btns .btn.danger { display: inline-block; margin: 0; }
+.ask-text { margin: 4px 0 14px; text-align: center; font-size: 16px; }
+/* the house "Tap to skip" chip (wins.md): shows once the 1.2 s grace is over */
+.skip-chip { position: fixed; z-index: 60; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); pointer-events: none;
+  font-size: 14px; font-weight: 500; background: var(--cream); border: 2px solid var(--O); border-radius: 999px; padding: 2px 12px; opacity: .92; }
 .switch-row { display: flex; align-items: center; gap: 12px; justify-content: space-between; font-size: 17px; cursor: pointer; }
 .switch-row small { display: block; font-size: 13.5px; color: var(--ink-soft); margin-top: 2px; }
 .switch-row input { position: absolute; opacity: 0; }

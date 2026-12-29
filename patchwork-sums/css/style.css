@@ -37,6 +37,9 @@ html, body, button, a, input, select, textarea, label { touch-action: manipulati
 
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
+/* the house overflow clip: a win never widens the page (game-ui.md) */
+html { overflow-x: hidden; overscroll-behavior: none; }
+body { overflow-x: clip; }
 body {
   /* the tea shop's wall: flat ivory with small scattered diamonds, placed by hand so they never line up */
   background: var(--cream) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cpath fill='%23ecd9ac' d='M24 20l3.5 3.5-3.5 3.5-3.5-3.5zM103 9l3.5 3.5-3.5 3.5-3.5-3.5zM181 37l3.5 3.5-3.5 3.5-3.5-3.5zM236 12l3.5 3.5-3.5 3.5-3.5-3.5zM62 71l3.5 3.5-3.5 3.5-3.5-3.5zM139 84l3.5 3.5-3.5 3.5-3.5-3.5zM219 97l3.5 3.5-3.5 3.5-3.5-3.5zM14 121l3.5 3.5-3.5 3.5-3.5-3.5zM92 138l3.5 3.5-3.5 3.5-3.5-3.5zM171 151l3.5 3.5-3.5 3.5-3.5-3.5zM243 169l3.5 3.5-3.5 3.5-3.5-3.5zM44 187l3.5 3.5-3.5 3.5-3.5-3.5zM123 204l3.5 3.5-3.5 3.5-3.5-3.5zM198 223l3.5 3.5-3.5 3.5-3.5-3.5zM72 240l3.5 3.5-3.5 3.5-3.5-3.5z'/%3E%3C/svg%3E");
@@ -368,6 +371,13 @@ body.no-rowcol .cell.line::before, body.no-rowcol .cell.inbox::before { backgrou
 
 /* the win burst falls behind the win card so the message stays readable */
 #winOverlay { z-index: 32; background: rgba(91, 61, 42, 0.28); }
+#askOverlay { z-index: 33; }
+.card.ask { text-align: center; max-width: 360px; }
+.card.ask p { margin: 0 0 4px; }
+/* the house "Tap to skip" chip (wins.md): shows once the 1.2 s grace is over */
+.skip-chip { position: fixed; z-index: 60; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); pointer-events: none;
+  font-size: 14px; font-weight: 500; background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 2px 12px; opacity: .92; }
+.skip-chip[hidden] { display: none; }
 /* the win burst: stars and confetti fly out of the board and rain down (made in game.js) */
 .burst { position: fixed; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; }
 .burst i { position: absolute; left: 0; top: 0; display: block; will-change: transform; }

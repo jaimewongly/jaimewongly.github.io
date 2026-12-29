@@ -268,7 +268,7 @@
     press = { id: e.pointerId, cell, air: airClick, last: cell.join(), long: null, paint: undefined, x: e.clientX, y: e.clientY };
     if (airClick) startAirPaint(cell);
     else if (e.pointerType !== "mouse") {
-      press.long = setTimeout(() => { if (press) { press.air = true; startAirPaint(press.cell); navigator.vibrate?.(15); } }, 450);
+      press.long = setTimeout(() => { if (press) { press.air = true; startAirPaint(press.cell); SND.buzz("select"); } }, 450);   // the app's buzz only (the website never buzzes)
     }
   });
   function startAirPaint(cell) {
@@ -352,7 +352,7 @@
   };
   document.addEventListener("keydown", e => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); }
-    if (e.key === "Escape") { ["howto", "settings"].forEach(id => $(id).hidden = true); stopHowto(); }
+    if (e.key === "Escape") { ["howto", "settings", "resetAsk"].forEach(id => $(id).hidden = true); stopHowto(); }
   });
   $("backBtn").onclick = () => { if (G && !G.done) saveProgress(); showMenu(); };
   $("mascot").onclick = () => { const m = $("mascot"); m.classList.remove("hop"); void m.offsetWidth; m.classList.add("hop"); if (!$("play").hidden) { if (!G.done) saveProgress(); showMenu(); } };
@@ -373,8 +373,10 @@
 
   // ---------- the win ----------
   // The card sits BELOW the board (in the place of the tools), so the fish and the water stay in view.
-  // During the show a tap or key anywhere skips to the card; the click that follows that tap is eaten.
-  let showT = [], showOn = false, ateTap = false, winSndT = 0, skyT = 0;
+  // During the show a tap (or Enter, Space, Escape) skips to the card once the 1.2 s grace is over, so the move that
+  // finished the puzzle never skips it; a "Tap to skip" chip shows then. The click that follows a tap is eaten.
+  const GRACE = 1200;
+  let showT = [], showOn = false, ateTap = false, winSndT = 0, skyT = 0, showT0 = 0, chip = null, chipT = 0;
   // Ends a win that is still playing, all of it: the show, its timers, the bubbles and the sounds
   // (a puzzle opens; Restart pressed mid-win comes through here too).
   function endWin() {
@@ -387,11 +389,14 @@
   const onRestart = e => !!(e.target && e.target.closest && e.target.closest("#restartBtn")) &&
     (e.type !== "keydown" || e.key === "Enter" || e.key === " ");
   function startShow() {
-    showOn = true; ateTap = false;
+    showOn = true; ateTap = false; showT0 = performance.now();
     ["pointerdown", "keydown", "click"].forEach(t => document.addEventListener(t, skipShow, true));
+    if (!chip) { chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip"; document.body.appendChild(chip); }
+    chip.hidden = true; clearTimeout(chipT); chipT = setTimeout(() => { if (showOn) chip.hidden = false; }, GRACE);
   }
   function stopShow() {
     showT.forEach(clearTimeout); showT = [];
+    clearTimeout(chipT); if (chip) chip.hidden = true;
     if (!showOn) return;
     showOn = false;
     ["pointerdown", "keydown"].forEach(t => document.removeEventListener(t, skipShow, true));
@@ -405,8 +410,10 @@
       return;
     }
     if (!showOn) return;
+    if (e.type === "keydown" && !["Enter", " ", "Escape"].includes(e.key)) return;
     e.preventDefault(); e.stopPropagation();
     ateTap = e.type === "pointerdown";
+    if (performance.now() - showT0 < GRACE) return;   // the grace: the tap is eaten, the show goes on
     $("board").classList.add("settled");
     document.querySelectorAll(".fount-sky").forEach(f => f.remove());
     showCard();
@@ -548,11 +555,13 @@
   $("setBtn").onclick = () => { $("optColours").checked = save.colours; $("settings").hidden = false; $("setClose").focus(); };
   $("setClose").onclick = () => $("settings").hidden = true;
   $("optColours").onchange = e => { save.colours = e.target.checked; store(); if (G && !$("play").hidden) { G.prevOk = null; render({}); hint(); } };
-  $("resetAll").onclick = () => {
-    if (!confirm("Forget every solved count, best time and saved board?")) return;
+  $("resetAll").onclick = () => { $("settings").hidden = true; $("resetAsk").hidden = false; $("resetNo").focus(); };
+  $("resetNo").onclick = () => { $("resetAsk").hidden = true; };
+  $("resetYes").onclick = () => {
     save.progress = {}; save.endless = {}; store();
-    $("settings").hidden = true; showMenu();
+    $("resetAsk").hidden = true; showMenu();
   };
+  $("resetAsk").addEventListener("click", e => { if (e.target.id === "resetAsk") $("resetAsk").hidden = true; });
   $("settings").addEventListener("click", e => { if (e.target.id === "settings") $("settings").hidden = true; });
   // How to play closes on a tap anywhere, on the sheet or around it (its Back and Next buttons still turn the pages)
   $("howto").addEventListener("click", e => { if (e.target.closest("button")) return; $("howto").hidden = true; stopHowto(); save.seenHow = true; store(); });
@@ -620,6 +629,18 @@
   $("howNext").onclick = () => {
     if (howStep < STEPS.length - 1) howShow(howStep + 1);
     else { $("howto").hidden = true; stopHowto(); save.seenHow = true; store(); }
+  };
+
+  // the smoke robot's win hook (tools/smoke/hooks.json): fills the open puzzle's answer, which wins it
+  window.__fish = {
+    solveIt() {
+      if (!G || G.done || $("play").hidden) return 0;
+      const b = new TankGen.Board(G.regions), res = TankGen.solve(b, b.targets(G.p.rows, G.p.cols));
+      if (!res.ok) return 0;
+      for (const [t, i] of b.idx) G.level[t] = res.levels[i];
+      G.air = new Set(); afterChange();
+      return 1;
+    },
   };
 
   // ---------- start ----------

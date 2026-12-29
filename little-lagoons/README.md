@@ -23,10 +23,11 @@ island square: as soon as the sea is exactly right, you win.
 - **Hint** points out a square you got wrong, or fills in one blank square for you.
 - **Undo / Redo** (also `Ctrl+Z` / `Ctrl+Y`) and **Restart**.
 
-Pick a difficulty and play: every lagoon is made fresh in your browser, a new one every time (endless only,
-house rule 2026-12-27: games that make their own puzzles have no ready-made levels). Easy is 5 x 5 or 6 x 6,
-Medium 7 x 7 or 8 x 8, Hard 9 x 9 or 10 x 10. Each difficulty keeps its own board in progress, best time and
-count, saved in your browser.
+Pick a size (6 x 6, 8 x 8 or 10 x 10) and a difficulty and play: every lagoon is made fresh in your browser, a
+new one every time (endless only, house rule 2026-12-27: games that make their own puzzles have no ready-made
+levels; the size got its own picker 2026-12-29). Each size and difficulty keeps its own board in progress, best
+time and count, saved in your browser. Older saves keep their counts and best times under each difficulty's
+usual size (Easy 6 x 6, Medium 8 x 8, Hard 10 x 10).
 
 ## The puzzles
 
@@ -41,13 +42,10 @@ They are all original, made by `js/gen.js`, run in Web Workers (`js/worker.js`):
   Medium ones need you to think about keeping the sea connected, and Hard ones need you to think about
   how two neighbouring islands can (and can't) fit together.
 
-Easy and Medium take a moment; Hard can take up to a minute, so the game keeps one Easy, one Medium and two
-Hard puzzles made ahead and saved, and only the very first Hard has to wait (three workers race for it).
-`tools/check_gen.html` times fresh ones and re-checks each:
-
-```
-msedge --headless=new --allow-file-access-from-files --dump-dom "file:///.../tools/check_gen.html?gen=3"
-```
+Easy and Medium take a moment; a big Hard can take a while (about 12 s on a desktop for 10 x 10, islands up to
+7 squares there), so the game keeps one Easy, one Medium and two Hard puzzles made ahead and saved for each size
+you play, and only the very first one has to wait (three workers race for it). `tools/check_gen.html?n=200`
+(served over http) makes `n` lagoons per size and difficulty in Web Workers, times them and proves each one.
 
 ## Running it locally
 

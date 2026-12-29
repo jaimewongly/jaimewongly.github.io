@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Fish Tanks: an Aquarium logic puzzle</title>
-  <meta name="description" content="Fill the fish tanks one level at a time. A cozy Aquarium logic puzzle with chibi fish, 240 puzzles from 6×6 to 12×12.">
+  <meta name="description" content="Fill the fish tanks one level at a time. An Aquarium logic puzzle with chibi fish: a fresh puzzle every time, from 6×6 to 12×12.">
   <meta property="og:title" content="Fish Tanks">
   <meta property="og:description" content="Fill the fish tanks one level at a time. A cozy Aquarium logic puzzle with chibi fish.">
   <meta property="og:type" content="website">
@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
-  <link rel="stylesheet" href="css/style.css?v=20261227endless">
+  <link rel="stylesheet" href="css/style.css?v=20261229drift">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
     /* Fish Tanks: teal title; the coral fish swims at the plate's corner and blows bubbles */
@@ -105,6 +105,18 @@
   </div>
 </div>
 
+<!-- reset all progress: a house sheet, not the browser's own confirm() -->
+<div class="modal" id="resetAsk" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+    <h2 id="resetTitle">Reset all progress?</h2>
+    <p class="ask-text">Forget every solved count, best time and saved board?</p>
+    <div class="sheet-btns">
+      <button class="btn" id="resetNo">Keep it</button>
+      <button class="btn danger" id="resetYes">Forget it all</button>
+    </div>
+  </div>
+</div>
+
 <!-- settings -->
 <div class="modal" id="settings" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
@@ -124,7 +136,7 @@
 <script src="js/winsound.js?v=20261222w"></script>
 <script src="js/sound.js?v=20261227wake"></script>
 <script src="js/gen.js?v=20261227endless"></script>
-<script src="js/game.js?v=20261227endless"></script>
+<script src="js/game.js?v=20261229drift"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

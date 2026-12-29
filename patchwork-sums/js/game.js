@@ -78,7 +78,7 @@
       while (busy[lv] < racing && stash(lv).length + busy[lv] < WANT[lv] + (racing - 1)) {
         let w = pool[lv].find((x) => !x.busy);
         if (!w) {
-          try { w = new Worker("js/worker.js?v=20261227endless"); w.onmessage = (e) => { if (!e.data.extra) w.busy = false; made(e.data); }; }
+          try { w = new Worker("js/worker.js?v=20261229cap"); w.onmessage = (e) => { if (!e.data.extra) w.busy = false; made(e.data); }; }
           catch (e) { w = null; }
           if (w) pool[lv].push(w);
         }
@@ -439,9 +439,15 @@
     save();
   }
 
+  // Start over asks first, in a house sheet (not the browser's own confirm())
   function restart() {
     if (won) return;   // a solved puzzle stays solved (undo and erase skip it too)
-    if (!confirm("Start this puzzle over? Your numbers and notes will be cleared.")) return;
+    $("askOverlay").classList.remove("hidden"); $("askNo").focus();
+  }
+  function closeAsk() { $("askOverlay").classList.add("hidden"); }
+  function restartNow() {
+    closeAsk();
+    if (won) return;
     pushUndo();
     quiet(); flags.clear();
     vals.fill(0); notes.fill(0);
@@ -542,13 +548,21 @@
       openCard();
     };
     setTimeout(() => { if (winSkip) { addEventListener("pointerdown", skipWin, true); addEventListener("keydown", skipWin, true); } }, 0);
+    // the 1.2 s grace: the number that finished the puzzle never skips the show; then the "Tap to skip" chip
+    winT0 = performance.now();
+    if (!chip) { chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip"; document.body.appendChild(chip); }
+    chip.hidden = true; winLater(GRACE, () => { chip.hidden = false; });
   }
 
   // the win show's timers and tap-to-skip
-  let winTimers = [], winSkip = null;
+  const GRACE = 1200;
+  let winTimers = [], winSkip = null, winT0 = 0, chip = null;
   const winLater = (ms, f) => winTimers.push(setTimeout(f, ms));
   function skipWin(e) {
     if (!winSkip) return;
+    if (e.type === "keydown" && !["Enter", " ", "Escape"].includes(e.key)) return;
+    if (e.type === "keydown") e.preventDefault();
+    if (performance.now() - winT0 < GRACE) return;
     e.preventDefault(); e.stopPropagation();
     const go = winSkip;
     // the click that follows this tap must not land on the card
@@ -559,6 +573,7 @@
   }
   function endWinShow() {
     winTimers.forEach(clearTimeout); winTimers = []; winSkip = null;
+    if (chip) chip.hidden = true;
     window.Cuckoo.stop();
     removeEventListener("pointerdown", skipWin, true); removeEventListener("keydown", skipWin, true);
   }
@@ -918,6 +933,7 @@
   document.addEventListener("keydown", (e) => {
     // Escape closes How to play on the menu too
     if (!$("howOverlay").classList.contains("hidden")) { if (e.key === "Escape") { $("howOverlay").classList.add("hidden"); store.set("seenHow", true); } return; }
+    if (!$("askOverlay").classList.contains("hidden")) { if (e.key === "Escape") closeAsk(); return; }
     if ($("play").classList.contains("hidden")) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); doUndo(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -958,6 +974,9 @@
     $("eraseBtn").onclick = erase;
     $("undoBtn").onclick = doUndo;
     $("restartBtn").onclick = restart;
+    $("askNo").onclick = closeAsk;
+    $("askYes").onclick = restartNow;
+    $("askOverlay").addEventListener("click", (e) => { if (e.target.id === "askOverlay") closeAsk(); });
     $("backBtn").onclick = toMenu;
     $("winMenuBtn").onclick = toMenu;
     $("admireBtn").onclick = () => $("winOverlay").classList.add("hidden");

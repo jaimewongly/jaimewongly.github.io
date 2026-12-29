@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Snowfall Stars: puzzle check</title>
+<style>body { font: 14px/1.4 system-ui, sans-serif; margin: 20px; } pre { white-space: pre-wrap; }</style></head>
+<body>
+<h1>Snowfall Stars: puzzle check</h1>
+<p>Makes windows at every size and difficulty, exactly as the game does, and proves each one: an exhaustive count finds exactly one answer, and the logic solver finishes it at the difficulty's own level.</p>
+<p>Serve the repo (<code>python -m http.server 8000 --bind 127.0.0.1</code>) and open
+<code>http://127.0.0.1:8000/snowfall-stars/tools/check.html?n=200</code>: <code>n</code> puzzles per size and difficulty,
+<code>workers</code> (default 6) at once, <code>only</code> a size, a difficulty or both (<code>8-hard</code>). The title turns
+"check: OK" or "check: BAD" when it finishes; <code>window.DONE</code> holds the text.</p>
+<pre id="out">running...</pre>
+<script>
+// What to check: every size and difficulty, made exactly as the game's worker makes them (a fresh seed until the
+// full search agrees), then proved: the exhaustive count finds exactly one answer, and the logic solver finishes it
+// at the difficulty's own level (and not at the level below, for Medium and Hard).
+const CHECK = {
+  engine: "../js/engine.js", prelude: "self.window = self;",
+  sizes: [5, 6, 8, 10], diffs: ["easy", "medium", "hard"], sizeName: (n) => `${n}x${n}`,
+  job(size, diff, seed) {
+    const E = self.StarEngine, t0 = Date.now();
+    let g = null, s = seed >>> 0, extra = 0;
+    for (let k = 0; k < 200; k++, s = (s + 7919) >>> 0) {
+      g = E.generate(size, diff, s);
+      if (g && E.countSolutions(E.parse(g.str), 2) === 1) break;
+      if (g) extra++;
+      g = null;
+    }
+    const ms = Date.now() - t0;
+    if (!g) return { ok: false, made: false, ms, note: "not made" };
+    const p = E.parse(g.str), n = E.countSolutions(p, 2), L = E.LEVELS[diff];
+    const atLevel = E.solve(p, L).solved, below = L > 1 && E.solve(E.parse(g.str), L - 1).solved;
+    return { ok: n === 1 && atLevel, ms, note: `answers ${n}, logic at level ${atLevel}, solved below ${below}`, info: extra ? "some seeds re-made" : (below ? "easier than its level" : "") };
+  },
+};
+</script>
+<script>
+// ---- the runner (the same in every game's check page): Web Workers, so a big run uses every core ----
+(function () {
+  const q = new URLSearchParams(location.search), N = +q.get("n") || 20;
+  const W = Math.max(1, Math.min(+q.get("workers") || 6, navigator.hardwareConcurrency || 4));
+  const only = q.get("only"), out = document.getElementById("out");
+  const src = `${CHECK.prelude || ""}\nimportScripts(${JSON.stringify(new URL(CHECK.engine, location.href).href)});\nconst job = ({ ${CHECK.job.toString()} }).job;\n` +
+    `onmessage = (e) => { const [size, diff, seed] = e.data; let r; try { const t0 = Date.now(); r = job(size, diff, seed); r.ms = r.ms || (Date.now() - t0); } catch (err) { r = { ok: false, made: false, note: String(err && err.message || err) }; } postMessage(Object.assign({ size, diff, seed }, r)); };`;
+  const url = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
+  const tasks = [];
+  for (const size of CHECK.sizes) for (const diff of CHECK.diffs) {
+    if (only && only !== String(size) && only !== diff && only !== `${size}-${diff}`) continue;
+    for (let i = 0; i < N; i++) tasks.push([size, diff, (i * 2654435761 + String(size).length * 7919 + diff.length * 977 + +size * 131) >>> 0]);
+  }
+  const res = {}, bad = [], t0 = Date.now(); let done = 0, next = 0;
+  function show(final) {
+    const lines = [];
+    for (const size of CHECK.sizes) for (const diff of CHECK.diffs) {
+      const r = res[`${size}|${diff}`]; if (!r) continue;
+      const ms = r.ms.slice().sort((a, b) => a - b), avg = ms.reduce((a, b) => a + b, 0) / Math.max(1, ms.length);
+      const p = (f) => ms.length ? ms[Math.min(ms.length - 1, Math.floor(f * ms.length))] : 0;
+      lines.push(`${String(CHECK.sizeName ? CHECK.sizeName(size) : size).padEnd(6)} ${diff.padEnd(7)} ${String(r.n).padStart(4)} made, unique ${r.ok}/${r.n}, failed to make ${r.fail}` +
+        `   ms avg ${avg.toFixed(0)}, median ${p(0.5)}, 90% ${p(0.9)}, max ${ms[ms.length - 1] || 0}` + (r.notes.size ? `   ${[...r.notes].slice(0, 4).join("; ")}` : ""));
+    }
+    const head = final ? (bad.length ? `PROBLEMS: ${bad.length} puzzles not proved` : `ALL OK: every puzzle has exactly one answer`) : `running... ${done}/${tasks.length}`;
+    out.textContent = [head, `${tasks.length} puzzles, ${W} workers, ${((Date.now() - t0) / 1000).toFixed(0)} s`, ...lines, ...bad.slice(0, 30)].join("\n");
+    if (final) { document.title = bad.length ? "check: BAD" : "check: OK"; window.DONE = { ok: !bad.length, text: out.textContent }; }
+  }
+  function onRes(w, r) {
+    const k = `${r.size}|${r.diff}`, s = res[k] = res[k] || { n: 0, ok: 0, fail: 0, ms: [], notes: new Set() };
+    s.n++; s.ms.push(r.ms);
+    if (r.made === false) s.fail++;
+    if (r.ok) s.ok++; else bad.push(`BAD ${r.size} ${r.diff} seed ${r.seed}: ${r.note || ""}`);
+    if (r.info) s.notes.add(r.info);
+    done++; feed(w); if (done === tasks.length) show(true); else show(false);
+  }
+  function feed(w) { if (next < tasks.length) w.postMessage(tasks[next++]); else w.terminate(); }
+  for (let i = 0; i < Math.min(W, tasks.length); i++) { const w = new Worker(url); w.onmessage = (e) => onRes(w, e.data); w.onerror = (e) => { out.textContent = `A worker broke: ${e.message}`; document.title = "check: BAD"; window.DONE = { ok: false, text: out.textContent }; }; feed(w); }
+  if (!tasks.length) show(true);
+})();
+</script>
+</body>
+</html>

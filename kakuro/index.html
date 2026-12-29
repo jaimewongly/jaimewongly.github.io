@@ -10,7 +10,7 @@
   <meta property="og:title" content="Dim Sums">
   <meta property="og:description" content="A cozy number crossword hosted by Leelee the panda: fill the squares so every run adds up to its clue.">
   <meta property="og:url" content="https://jaimewongly.github.io/kakuro/">
-  <meta property="og:image" content="https://jaimewongly.github.io/kakuro/og-image.jpg">
+  <meta property="og:image" content="https://jaimewongly.github.io/kakuro/og-image.jpg?v=20261229">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
-  <link rel="stylesheet" href="css/style.css?v=20261227cards">
+  <link rel="stylesheet" href="css/style.css?v=20261229sets">
   <style>
     /* with the menu button the home header has four buttons: a touch smaller on phones so the plate keeps its one-line tag */
     @media (max-width: 420px) { #menu .hf .hf-btn, .hf:has(#menuBtn) .hf-btn { width: 38px; height: 38px; } .hf:has(#menuBtn) .hf-btn svg { width: 22px; height: 22px; } .hf:has(#menuBtn) .hf-side { gap: 5px; } .hf:has(#menuBtn) .hf-tag { white-space: nowrap; font-size: 10.5px; } }
@@ -110,6 +110,18 @@
     </div>
   </div>
 
+  <!-- Start over asks first: a house sheet, not the browser's own confirm() -->
+  <div class="overlay hidden" id="askOverlay">
+    <div class="card ask" role="dialog" aria-modal="true" aria-labelledby="askTitle">
+      <h2 id="askTitle">Start this puzzle over?</h2>
+      <p>Your numbers and notes will be cleared. Undo can bring them back.</p>
+      <div class="btn-row">
+        <button class="ghost" id="askNo">Keep going</button>
+        <button class="primary" id="askYes">Start over</button>
+      </div>
+    </div>
+  </div>
+
   <div class="confetti" id="confetti" aria-hidden="true"></div>
 
   <script src="../house/js/house-kit.js?v=20261227care"></script>
@@ -119,8 +131,8 @@
   <script src="js/leelee.js?v=20261222brows"></script>
   <script src="js/art.js?v=20261227cards"></script>
   <script src="js/engine.js?v=20261227endless"></script>
-  <script src="js/sound.js?v=20261227wake"></script>
-  <script src="js/game.js?v=20261227endless"></script>
+  <script src="js/sound.js?v=20261229drift"></script>
+  <script src="js/game.js?v=20261229sets"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

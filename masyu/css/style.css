@@ -17,6 +17,13 @@ html, body, button, a, input, select, textarea, label { touch-action: manipulati
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
+/* the house overflow clip: a win never widens the page (game-ui.md) */
+html { overflow-x: hidden; overscroll-behavior: none; }
+body { overflow-x: clip; }
+/* the house "Tap to skip" chip (wins.md): shows once the 1.2 s grace is over */
+.skip-chip { position: fixed; z-index: 60; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); pointer-events: none;
+  font-size: 14px; font-weight: 500; background: var(--cream); border: 2px solid var(--outline); border-radius: 999px; padding: 2px 12px; opacity: .92; }
+.skip-chip[hidden] { display: none; }
 body {
   font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   color: var(--ink);

@@ -231,6 +231,13 @@
     Medium: [[7, 7, 7, [0.38, 0.46], 2], [8, 8, 7, [0.38, 0.46], 2]],
     Hard: [[9, 9, 8, [0.40, 0.47], 3], [10, 10, 8, [0.40, 0.47], 3]],
   };
+  // Size and difficulty picked separately (2026-12-29, endless rule: a size picker and a difficulty picker).
+  // The size sets the board and the biggest island; the difficulty sets the logic needed and the land share.
+  const SIZES = [6, 8, 10];
+  // (10x10 keeps islands to 7: with 8 a Hard one took about ten times as long to make, two minutes on a desktop)
+  const MAX_ISLAND = { 6: 6, 8: 7, 10: 7 };
+  const LEVEL = { Easy: 1, Medium: 2, Hard: 3 };
+  const SHARE = { Easy: [0.36, 0.44], Medium: [0.38, 0.46], Hard: [0.40, 0.47] };
 
   function makeRng(seed) {
     let a = seed >>> 0;
@@ -348,9 +355,10 @@
   }
 
   // A full puzzle { difficulty, w, h, clues, solution } (rows of text), or null if `ms` ran out.
-  function generate(diff, seed, ms = 600000) {
+  // n (6, 8 or 10) picks the size; with no n it falls back to the old plan (a size from the difficulty).
+  function generate(diff, seed, ms = 600000, n, maxIs) {
     const rng = makeRng(seed);
-    const [w, h, maxIsland, share, lvl] = rng.choice(PLAN[diff]);
+    const [w, h, maxIsland, share, lvl] = n ? [n, n, maxIs || MAX_ISLAND[n] || 8, SHARE[diff], LEVEL[diff]] : rng.choice(PLAN[diff]);
     const deadline = Date.now() + ms;
     for (;;) {
       const res = makePuzzle(rng, w, h, maxIsland, share, lvl, deadline);
@@ -377,5 +385,5 @@
     return m;
   }
 
-  root.LagoonGen = { generate, solve, countSolutions, cluesOf, PLAN, Board };
+  root.LagoonGen = { generate, solve, countSolutions, cluesOf, PLAN, SIZES, LEVEL, Board };
 })(typeof self !== "undefined" ? self : this);
