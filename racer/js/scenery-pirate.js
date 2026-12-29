@@ -228,68 +228,234 @@ window.PIRATE = (() => {
     g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + d * s * 0.6, y - s * 0.5, x + d * s * 1.2, y + s * 0.1, x + d * s * 0.8, y + s * 0.4); g.bezierCurveTo(x + d * s * 0.5, y + s * 0.6, x + d * s * 0.3, y + s * 0.2, x + d * s * 0.55, y + s * 0.1);
     g.strokeStyle = O; g.lineWidth = lw * 2.2; g.stroke(); g.strokeStyle = GOLDL; g.lineWidth = lw; g.stroke();
   }
+  // (prop audit) a few shared bits for the props below: the house's hanging brass candle lantern (house/js/props.js
+  // "lantern" v2, redrawn in canvas: ring, finial, a pyramid roof, glazed panes, a candle, a base tray and a drop)
+  const BRASS = ["#c9a050", "#a8823a", "#e0bd72"], GLASS = ["#b9d6d3", "#9cc0bc"], IRON = ["#6a6062", "#544b4d", "#82787a"];
+  function brassLantern(g, x, y, s, lw) {   // (x, y): the top of its ring; s: its height (24.8 / 40 of s wide)
+    const k = s / 40, f = lw / k / 1.6, P = (pts) => { g.beginPath(); pts.forEach(([a, b], i) => (i ? g.lineTo(a, b) : g.moveTo(a, b))); g.closePath(); };
+    const ink = (c, w) => { g.strokeStyle = c; g.lineWidth = w * f; g.stroke(); };
+    g.save(); g.translate(x, y + 39.4 * k); g.scale(k, k);
+    circ(g, 0, -37.2, 2.2); ink(O, 1.4); g.beginPath(); g.moveTo(0, -35); g.lineTo(0, -33.6); ink(O, 1.4);
+    P([[-2, -33.8], [2, -33.8], [2.6, -31.6], [-2.6, -31.6]]); fs(g, BRASS[0], 1.1 * f);
+    P([[-3, -31.8], [3, -31.8], [11.6, -25.2], [-11.6, -25.2]]); fs(g, BRASS[0], 1.4 * f);
+    P([[1, -31.4], [3, -31.4], [11, -25.6], [6, -25.6]]); g.fillStyle = BRASS[1]; g.fill();
+    g.beginPath(); g.moveTo(-2.6, -30.2); g.lineTo(-8, -26.2); ink(BRASS[2], 1.2);
+    rr(g, -12.4, -25.6, 24.8, 2.8, 1); fs(g, BRASS[1], 1.3 * f);
+    g.beginPath(); g.rect(-10, -22.8, 20, 15.4); fs(g, GLASS[0], 1.4 * f);
+    g.fillStyle = GLASS[1]; g.fillRect(3.4, -22.8, 6.6, 15.4);
+    rr(g, -2.6, -15.4, 5.2, 7.8, 0.6); fs(g, "#f5ecd6", 1 * f); g.fillStyle = "#d8cbb0"; g.fillRect(0.6, -15, 1.4, 7.2);
+    g.beginPath(); g.moveTo(0, -21.6); g.bezierCurveTo(-2.2, -19.4, -2.2, -16.6, 0, -16.2); g.bezierCurveTo(2.2, -16.6, 2.2, -19.4, 0, -21.6); g.closePath(); fs(g, "#e8a33a", 0.8 * f);
+    ell(g, 0, -17.6, 0.7, 1.2); g.fillStyle = "#fff3d6"; g.fill();
+    g.beginPath(); g.moveTo(-10, -22.8); g.lineTo(-10, -7.4); g.moveTo(10, -22.8); g.lineTo(10, -7.4); g.moveTo(-3.6, -22.8); g.lineTo(-3.6, -16); g.moveTo(3.6, -22.8); g.lineTo(3.6, -16); ink(BRASS[1], 1.8);
+    g.beginPath(); g.rect(-10, -22.8, 20, 15.4); ink(O, 1.4);
+    P([[-12, -7.6], [12, -7.6], [10, -4.2], [-10, -4.2]]); fs(g, BRASS[0], 1.4 * f);
+    P([[6, -7.2], [11.4, -7.2], [9.8, -4.6], [5, -4.6]]); g.fillStyle = BRASS[1]; g.fill();
+    P([[-3, -4.2], [3, -4.2], [1.4, -1.4], [-1.4, -1.4]]); fs(g, BRASS[1], 1.1 * f);
+    circ(g, 0, -0.4, 1.3); fs(g, BRASS[0], 0.9 * f);
+    g.restore();
+  }
+  // a stencilled anchor (no outline: a darker paint tone on the wood)
+  function anchorMark(g, x, y, s, col) {
+    g.save(); g.translate(x, y); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = s * 0.13; g.lineCap = "round";
+    circ(g, 0, -s * 0.78, s * 0.14); g.stroke();
+    g.beginPath(); g.moveTo(0, -s * 0.62); g.lineTo(0, s * 0.62); g.moveTo(-s * 0.32, -s * 0.38); g.lineTo(s * 0.32, -s * 0.38); g.stroke();
+    g.beginPath(); g.moveTo(-s * 0.62, s * 0.12); g.quadraticCurveTo(-s * 0.5, s * 0.66, 0, s * 0.66); g.quadraticCurveTo(s * 0.5, s * 0.66, s * 0.62, s * 0.12); g.stroke();
+    for (const d of [-1, 1]) { g.beginPath(); g.moveTo(d * s * 0.62, s * 0.0); g.lineTo(d * s * 0.76, s * 0.22); g.lineTo(d * s * 0.5, s * 0.2); g.closePath(); g.fill(); }
+    g.restore();
+  }
+  // an angular boulder in flat facets: a lit top-left plane, the front, a shaded right plane, cracks in a darker tone.
+  // pts: its outline (clockwise from the bottom left); split: the crest point the planes meet at
+  function facetRock(g, pts, crest, cols, lw) {
+    const path = () => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); };
+    const [cx, cy] = crest, xs = pts.map((p) => p[0]), x0 = Math.min(...xs), x1 = Math.max(...xs), yb = Math.max(...pts.map((p) => p[1]));
+    path(); g.fillStyle = cols[1]; g.fill();
+    g.save(); path(); g.clip();
+    g.beginPath(); g.moveTo(x0 - 10, cy - 400); g.lineTo(cx, cy); g.lineTo(x0 + (cx - x0) * 0.35, cy + (yb - cy) * 0.55); g.lineTo(x0 - 10, cy + (yb - cy) * 0.6); g.closePath(); g.fillStyle = cols[0]; g.fill();
+    g.beginPath(); g.moveTo(cx, cy); g.lineTo(x1 + 10, cy - 60); g.lineTo(x1 + 10, yb + 10); g.lineTo(cx + (x1 - cx) * 0.3, yb + 10); g.lineTo(cx + (x1 - cx) * 0.18, cy + (yb - cy) * 0.5); g.closePath(); g.fillStyle = cols[2]; g.fill();
+    g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + (x1 - cx) * 0.18, cy + (yb - cy) * 0.5); g.lineTo(cx + (x1 - cx) * 0.3, yb + 10); g.moveTo(cx, cy); g.lineTo(x0 + (cx - x0) * 0.35, cy + (yb - cy) * 0.55);
+    g.strokeStyle = cols[3]; g.lineWidth = lw * 0.7; g.stroke();
+    g.restore();
+    path(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+  }
+  function crack(g, pts, col, w) { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.strokeStyle = col; g.lineWidth = w; g.lineCap = "round"; g.stroke(); }
+  // a strand of seaweed from its root (x, y) up h: a wavy stem with pointed leaves
+  function seaweed(g, x, y, h, lean, lw, col) {
+    g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + lean * 0.6 + h * 0.12, y - h * 0.35, x + lean * 0.4 - h * 0.12, y - h * 0.7, x + lean, y - h); g.strokeStyle = O; g.lineWidth = lw * 2.2; g.stroke(); g.strokeStyle = col || "#4fae6a"; g.lineWidth = lw * 1.1; g.stroke();
+    for (let q = 1; q < 4; q++) { const p = q / 4, px = x + lean * p + Math.sin(p * 6) * h * 0.05, py = y - h * p, d = q % 2 ? 1 : -1, L = h * 0.2;
+      g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo(px + d * L * 0.5, py - L * 0.6, px + d * L, py - L * 0.3); g.quadraticCurveTo(px + d * L * 0.4, py - L * 0.05, px, py); g.closePath(); fs(g, col || "#4fae6a", lw * 0.8); }
+  }
+  // barnacles: little cream cones with a dark mouth
+  function barnacles(g, list, lw) { for (const [x, y, r] of list) { g.beginPath(); g.moveTo(x - r, y); g.lineTo(x - r * 0.45, y - r * 0.9); g.lineTo(x + r * 0.45, y - r * 0.9); g.lineTo(x + r, y); g.closePath(); fs(g, "#efe4cc", lw); ell(g, x, y - r * 0.9, r * 0.38, r * 0.16); g.fillStyle = "#8a6a58"; g.fill(); } }
 
   // ---------- the docks ----------
   const LANT = { w: 220, h: 620, arm: [168, 150] };
   function lampPost() {   // a wooden dock post with a curly iron arm; its lantern swings live from LANT.arm
-    return bake(LANT.w, LANT.h, (g) => {
-      shadow(g, 70, 612, 50, 7);
-      rr(g, 52, 90, 36, 524, 10); g.fillStyle = WOOD; g.fill();
-      g.save(); rr(g, 52, 90, 36, 524, 10); g.clip(); g.fillStyle = WOODD; g.fillRect(76, 90, 14, 530); for (let y = 140; y < 600; y += 70) { g.fillStyle = "rgba(122,78,50,.35)"; g.fillRect(52, y, 36, 5); } g.restore();
-      rr(g, 52, 90, 36, 524, 10); fs(g, null, 5);
-      rr(g, 40, 560, 60, 30, 8); fs(g, WOODD, 5);
-      for (const y of [470, 500]) { g.beginPath(); g.moveTo(52, y); g.lineTo(88, y + 12); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 5; g.stroke(); }
-      g.beginPath(); g.moveTo(70, 120); g.quadraticCurveTo(110, 96, LANT.arm[0], LANT.arm[1] - 10); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = "#5a4a48"; g.lineWidth = 6; g.stroke();
-      g.beginPath(); g.arc(98, 150, 22, Math.PI * 1.1, Math.PI * 2.2); g.strokeStyle = O; g.lineWidth = 8; g.stroke(); g.strokeStyle = "#5a4a48"; g.lineWidth = 4; g.stroke();
-      circ(g, 70, 84, 16); fs(g, GOLD, 5);
+    return bake(LANT.w, LANT.h, (g) => {   // (prop audit) a squared timber post on a stone foot, iron bands, a rope
+      // wrap, a brass cap, a curled wrought-iron arm with a hook at its end
+      const [ax, ay] = LANT.arm, iron = (w) => { g.strokeStyle = O; g.lineWidth = w + 7; g.stroke(); g.strokeStyle = IRON[0]; g.lineWidth = w; g.stroke(); };
+      shadow(g, 70, 612, 58, 7);
+      rr(g, 30, 560, 80, 58, 10); fs(g, STONE, 6); g.fillStyle = STONED; g.fillRect(78, 566, 26, 48); rr(g, 30, 560, 80, 58, 10); fs(g, null, 6);
+      g.beginPath(); g.moveTo(40, 588); g.lineTo(100, 588); g.strokeStyle = STONED; g.lineWidth = 5; g.stroke();
+      rr(g, 46, 104, 48, 462, 8); g.fillStyle = WOOD; g.fill();
+      g.save(); rr(g, 46, 104, 48, 462, 8); g.clip(); g.fillStyle = WOODL; g.fillRect(46, 100, 12, 470); g.fillStyle = WOODD; g.fillRect(78, 100, 20, 470);
+      g.strokeStyle = WOODD; g.lineWidth = 4; for (const [x, y0, y1] of [[64, 240, 330], [70, 380, 430], [62, 520, 556]]) { g.beginPath(); g.moveTo(x, y0); g.lineTo(x + 2, y1); g.stroke(); }
+      g.restore(); rr(g, 46, 104, 48, 462, 8); fs(g, null, 6);
+      for (const y of [176, 540]) { rr(g, 42, y, 56, 18, 5); fs(g, IRON[0], 5); g.fillStyle = IRON[2]; g.fillRect(46, y + 3, 10, 12); circ(g, 82, y + 9, 3.5); g.fillStyle = IRON[1]; g.fill(); }
+      for (let q = 0; q < 3; q++) { const y = 448 + q * 20; g.beginPath(); g.moveTo(42, y); g.quadraticCurveTo(70, y + 12, 98, y); g.strokeStyle = O; g.lineWidth = 17; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 10; g.stroke(); g.setLineDash([5, 9]); g.strokeStyle = "#b98a52"; g.lineWidth = 6; g.stroke(); g.setLineDash([]); }
+      // the arm: a straight iron bar out to the hook, a scroll brace under it curling back to the post
+      g.beginPath(); g.moveTo(92, 136); g.lineTo(ax + 4, 136); iron(8);
+      g.beginPath(); g.moveTo(94, 214); g.bezierCurveTo(118, 206, 132, 176, 130, 150); g.bezierCurveTo(128, 138, 112, 142, 116, 154); iron(6);
+      g.beginPath(); g.moveTo(130, 150); g.bezierCurveTo(140, 140, 156, 142, 160, 138); iron(5);
+      circ(g, ax + 10, 136, 7); fs(g, IRON[0], 5);
+      g.beginPath(); g.moveTo(ax, 136); g.lineTo(ax, ay - 8); g.arc(ax + 5, ay - 8, 5, Math.PI, Math.PI * 0.2, true); iron(4);
+      // the cap: a little brass roof and a gold ball
+      g.beginPath(); g.moveTo(38, 108); g.lineTo(70, 76); g.lineTo(102, 108); g.closePath(); fs(g, BRASS[0], 6); g.beginPath(); g.moveTo(70, 80); g.lineTo(98, 106); g.lineTo(70, 106); g.closePath(); g.fillStyle = BRASS[1]; g.fill();
+      g.beginPath(); g.moveTo(38, 108); g.lineTo(70, 76); g.lineTo(102, 108); g.closePath(); fs(g, null, 6);
+      circ(g, 70, 64, 14); fs(g, GOLD, 5); circ(g, 66, 60, 4.5); g.fillStyle = GOLDL; g.fill();
     }, 1.4);
   }
   function lanternArt() { return bake(120, 170, (g) => lantern(g, 60, 6, 120, 5)); }
   function mooring() {   // a mooring post with a rope round it
-    return bake(120, 260, (g) => {
-      shadow(g, 60, 254, 44, 6);
-      rr(g, 30, 40, 60, 214, 20); fs(g, WOODD, 5);
-      ell(g, 60, 44, 30, 12); fs(g, WOOD, 5);
-      for (const y of [110, 128]) { g.beginPath(); g.ellipse(60, y, 34, 10, 0, 0, Math.PI); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 6; g.stroke(); }
-      g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(38, 60, 8, 180);
+    return bake(120, 260, (g) => {   // (prop audit) a weathered pile: a split, ringed top, grain cracks, a rope coil
+      // wrapped round it, a rusty iron ring on a staple, barnacles and weed at its foot
+      shadow(g, 60, 254, 46, 6);
+      const body = () => { g.beginPath(); g.moveTo(28, 252); g.lineTo(28, 50); g.lineTo(40, 40); g.lineTo(54, 46); g.lineTo(66, 36); g.lineTo(80, 44); g.lineTo(92, 40); g.lineTo(92, 252); g.closePath(); };
+      body(); g.fillStyle = WOOD; g.fill();
+      g.save(); body(); g.clip(); g.fillStyle = WOODL; g.fillRect(28, 30, 12, 230); g.fillStyle = WOODD; g.fillRect(72, 30, 24, 230);
+      g.strokeStyle = WOODD; g.lineWidth = 3.5; for (const [x, y0, y1] of [[48, 60, 104], [58, 150, 200], [46, 210, 240]]) { g.beginPath(); g.moveTo(x, y0); g.lineTo(x + 3, y1); g.stroke(); }
+      g.fillStyle = "#8a5a32"; g.fillRect(28, 226, 70, 30); g.restore();
+      body(); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      g.beginPath(); g.moveTo(31, 50); g.lineTo(40, 42); g.lineTo(54, 48); g.lineTo(66, 38); g.lineTo(80, 46); g.lineTo(89, 42); g.lineTo(89, 54); g.quadraticCurveTo(60, 64, 31, 54); g.closePath(); fs(g, WOODL, 4);
+      ell(g, 60, 52, 14, 4); g.strokeStyle = WOODD; g.lineWidth = 3; g.stroke();
+      for (let q = 0; q < 3; q++) { const y = 110 + q * 15; g.beginPath(); g.moveTo(24, y); g.quadraticCurveTo(60, y + 13, 96, y); g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = q % 2 ? "#d9b070" : "#e7c48a"; g.lineWidth = 8; g.stroke(); g.setLineDash([4, 7]); g.strokeStyle = "#b98a52"; g.lineWidth = 4; g.stroke(); g.setLineDash([]); }
+      g.beginPath(); g.moveTo(84, 154); g.quadraticCurveTo(104, 176, 98, 200); g.strokeStyle = O; g.lineWidth = 13; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 7; g.stroke();
+      rr(g, 52, 174, 16, 10, 3); fs(g, IRON[1], 3.5);
+      circ(g, 60, 198, 15); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.strokeStyle = "#b8664a"; g.lineWidth = 5; g.stroke();
+      barnacles(g, [[38, 252, 7], [52, 252, 5], [84, 252, 6]], 2.5);
+      g.beginPath(); g.moveTo(64, 252); g.quadraticCurveTo(70, 236, 66, 222); g.quadraticCurveTo(76, 236, 74, 252); g.closePath(); fs(g, "#4fae6a", 2.5);
     });
   }
-  function barrel(g, x, base, w, h, lw, band) {   // a barrel standing up: bulging staves, two hoops
+  function barrel(g, x, base, w, h, lw, band, mark) {   // a barrel standing up: bulging staves, two hoops
     const path = () => { g.beginPath(); g.moveTo(x - w * 0.42, base); g.quadraticCurveTo(x - w * 0.56, base - h / 2, x - w * 0.42, base - h); g.lineTo(x + w * 0.42, base - h); g.quadraticCurveTo(x + w * 0.56, base - h / 2, x + w * 0.42, base); g.closePath(); };
     path(); g.fillStyle = WOOD; g.fill();
     g.save(); path(); g.clip();
     for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(x + k * w * 0.18, base); g.quadraticCurveTo(x + k * w * 0.23, base - h / 2, x + k * w * 0.18, base - h); g.strokeStyle = "rgba(122,78,50,.45)"; g.lineWidth = lw * 0.6; g.stroke(); }
     g.fillStyle = "rgba(122,78,50,.18)"; g.fillRect(x + w * 0.15, base - h, w * 0.5, h);
     for (const q of [0.22, 0.78]) { g.fillStyle = band || "#7c6a64"; g.fillRect(x - w, base - h * q - h * 0.05, w * 2, h * 0.1); }
+    if (mark === "anchor") anchorMark(g, x - w * 0.06, base - h * 0.5, h * 0.17, "rgba(110,62,32,.55)");
+    if (mark === "star") { A.star(g, x - w * 0.06, base - h * 0.5, h * 0.12, h * 0.05); g.fillStyle = "rgba(110,62,32,.5)"; g.fill(); }
     g.restore();
     path(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
     ell(g, x, base - h, w * 0.42, h * 0.08); fs(g, WOODL, lw);
+    if (mark) { ell(g, x + w * 0.04, base - h, w * 0.08, h * 0.03); fs(g, WOODD, lw * 0.6); }   // the bung in its lid
   }
-  function barrels() {
+  function barrels() {   // (prop audit) one barrel lying on its side with a keg stood on it, one upright; a stencilled
+    // anchor and star, bungs, the lying barrel's round end towards you with its hoop and a bung
     return bake(400, 420, (g) => {
       g.translate(0, 40);
-      shadow(g, 200, 372, 190, 12);
-      barrel(g, 120, 370, 160, 200, 6); barrel(g, 285, 370, 160, 210, 6, GOLDD); barrel(g, 205, 190, 150, 180, 6);
-      g.beginPath(); g.moveTo(170, 120); g.lineTo(250, 112); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      shadow(g, 200, 372, 192, 12);
+      // the lying barrel (drawn upright, turned onto its side), its end facing left
+      g.save(); g.translate(236, 372 - 150 * 0.56); g.rotate(-Math.PI / 2); g.scale(-1, 1); barrel(g, 0, 0, 150, 200, 6, null, null); g.restore();
+      const ex = 236 - 200, ey = 372 - 150 * 0.56;
+      ell(g, ex + 4, ey, 22, 64); fs(g, WOOD, 6);
+      g.save(); ell(g, ex + 4, ey, 22, 64); g.clip(); g.strokeStyle = WOODD; g.lineWidth = 4; for (const d of [-36, -12, 12, 36]) { g.beginPath(); g.moveTo(ex - 30, ey + d); g.lineTo(ex + 40, ey + d); g.stroke(); } g.restore();
+      ell(g, ex + 4, ey, 22, 64); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      ell(g, ex + 4, ey, 16, 54); g.strokeStyle = "#7c6a64"; g.lineWidth = 6; g.stroke();
+      circ(g, 150, ey - 6, 9); fs(g, WOODD, 4); circ(g, 150, ey - 6, 4); g.fillStyle = WOODK; g.fill();
+      barrel(g, 300, 370, 150, 212, 6, GOLDD, "anchor");
+      barrel(g, 128, ey - 150 * 0.5, 132, 150, 6, null, "star");
     }, 1.4);
   }
   function crates() {
-    return bake(400, 330, (g) => {
-      shadow(g, 200, 322, 190, 10);
-      const box = (x, y, w, h, c) => { rr(g, x, y, w, h, 8); fs(g, c, 6); g.beginPath(); g.moveTo(x + 10, y + 10); g.lineTo(x + w - 10, y + h - 10); g.moveTo(x + w - 10, y + 10); g.lineTo(x + 10, y + h - 10); g.strokeStyle = WOODD; g.lineWidth = 10; g.stroke(); rr(g, x, y, w, h, 8); fs(g, null, 6); rr(g, x + 4, y + 4, w - 8, 16, 6); g.fillStyle = "rgba(255,255,255,.3)"; g.fill(); };
-      box(20, 160, 170, 160, WOODL); box(200, 140, 180, 180, HONEY); box(110, 20, 150, 140, WOODL);
-      // a little bunch of bananas on top, a gold coin
-      g.beginPath(); g.moveTo(170, 30); g.quadraticCurveTo(210, 0, 250, 20); g.quadraticCurveTo(212, 22, 180, 44); g.closePath(); fs(g, YEL, 4);
-      coin(g, 290, 132, 18, 3, 0.5);
+    return bake(400, 330, (g) => {   // (prop audit) framed plank crates: seams, iron corner brackets with nails, a
+      // brace, a stencilled anchor, a rope tied over the top one, a burlap sack and a few spilled coins in front
+      shadow(g, 200, 322, 192, 10);
+      const box = (x, y, w, h, c, cd, o) => {
+        const f = 16;
+        rr(g, x, y, w, h, 6); g.fillStyle = c; g.fill();
+        g.save(); rr(g, x, y, w, h, 6); g.clip();
+        g.fillStyle = cd; g.fillRect(x + w * 0.62, y, w, h);   // the shaded right of the boards
+        for (let k = 1; k < 3; k++) { const py = y + f + (h - 2 * f) * k / 3; g.beginPath(); g.moveTo(x, py); g.lineTo(x + w, py); g.strokeStyle = WOODD; g.lineWidth = 5; g.stroke(); }
+        if (o.anchor) anchorMark(g, x + w / 2, y + h / 2 + 4, h * 0.24, "rgba(110,62,32,.6)");
+        if (o.brace) { g.beginPath(); g.moveTo(x + f, y + h - f - 6); g.lineTo(x + w - f, y + f + 6); g.strokeStyle = O; g.lineWidth = 26; g.stroke(); g.strokeStyle = WOODL; g.lineWidth = 18; g.stroke(); }
+        // the frame boards round the edge
+        g.beginPath(); g.rect(x, y, w, h); g.rect(x + f, y + f, w - 2 * f, h - 2 * f); g.fillStyle = WOOD; g.fill("evenodd");
+        g.fillStyle = WOODD; g.fillRect(x + w - f, y, f, h); g.fillRect(x, y + h - f, w, f);
+        g.restore();
+        g.beginPath(); g.rect(x + f, y + f, w - 2 * f, h - 2 * f); g.strokeStyle = O; g.lineWidth = 4.5; g.stroke();
+        rr(g, x, y, w, h, 6); fs(g, null, 6);
+        for (const [cx, cy, sx, sy] of [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]]) {   // iron corners
+          g.beginPath(); g.moveTo(cx + sx * 3, cy + sy * 3); g.lineTo(cx + sx * 34, cy + sy * 3); g.lineTo(cx + sx * 34, cy + sy * 15); g.lineTo(cx + sx * 15, cy + sy * 15); g.lineTo(cx + sx * 15, cy + sy * 34); g.lineTo(cx + sx * 3, cy + sy * 34); g.closePath(); fs(g, IRON[0], 4);
+          circ(g, cx + sx * 9, cy + sy * 9, 3.2); g.fillStyle = IRON[2]; g.fill(); circ(g, cx + sx * 26, cy + sy * 9, 2.6); g.fill(); circ(g, cx + sx * 9, cy + sy * 26, 2.6); g.fill();
+        }
+      };
+      box(18, 168, 160, 152, WOODL, HONEY, { brace: true });
+      box(190, 146, 176, 174, HONEY, WOOD, { anchor: true });
+      box(108, 28, 146, 140, WOODL, HONEY, {});
+      // the rope tied over the top crate, knotted on top with a loop and a tail
+      const ropeLn = (x1, y1, x2, y2) => { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.strokeStyle = O; g.lineWidth = 14; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 8; g.stroke(); g.setLineDash([4, 7]); g.strokeStyle = "#b98a52"; g.lineWidth = 4; g.stroke(); g.setLineDash([]); };
+      ropeLn(181, 30, 181, 166); ropeLn(110, 96, 252, 96);
+      g.beginPath(); g.ellipse(170, 22, 14, 10, -0.5, 0, Math.PI * 2); g.strokeStyle = O; g.lineWidth = 13; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 7; g.stroke();
+      g.beginPath(); g.moveTo(188, 30); g.quadraticCurveTo(210, 30, 214, 52); g.strokeStyle = O; g.lineWidth = 13; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 7; g.stroke();
+      circ(g, 181, 32, 11); fs(g, "#d9b070", 5);
+      // the burlap sack slumped against the crates, tied at the neck, its top flopping over
+      const sack = () => { g.beginPath(); g.moveTo(132, 322); g.bezierCurveTo(118, 300, 124, 262, 150, 250); g.quadraticCurveTo(166, 244, 170, 236); g.lineTo(194, 238); g.quadraticCurveTo(198, 250, 214, 258); g.bezierCurveTo(240, 272, 244, 306, 232, 322); g.closePath(); };
+      sack(); g.fillStyle = "#e2c48e"; g.fill(); g.save(); sack(); g.clip(); g.fillStyle = "#cfaa70"; g.fillRect(200, 230, 60, 100);
+      g.strokeStyle = "#c29c62"; g.lineWidth = 3.5; for (const [x, y] of [[146, 284], [160, 304], [178, 270], [190, 296], [214, 286]]) { g.beginPath(); g.moveTo(x - 5, y); g.lineTo(x + 5, y); g.moveTo(x, y - 5); g.lineTo(x, y + 5); g.stroke(); }
+      g.restore(); sack(); g.strokeStyle = O; g.lineWidth = 5.5; g.stroke();
+      g.beginPath(); g.moveTo(168, 238); g.bezierCurveTo(150, 226, 140, 214, 146, 204); g.bezierCurveTo(160, 206, 176, 216, 184, 230); g.bezierCurveTo(194, 212, 210, 206, 222, 210); g.bezierCurveTo(218, 222, 206, 234, 196, 240); g.closePath(); fs(g, "#e2c48e", 5);
+      g.beginPath(); g.moveTo(166, 240); g.quadraticCurveTo(182, 246, 198, 240); g.strokeStyle = O; g.lineWidth = 10; g.stroke(); g.strokeStyle = "#b98a52"; g.lineWidth = 5; g.stroke();
+      for (const [x, y] of [[250, 318], [276, 322], [262, 308]]) coin(g, x, y, 13, 3.5, 0.45);
     }, 1.4);
   }
   function coil() {   // a coil of rope lying flat
     return bake(300, 160, (g) => {
       shadow(g, 150, 140, 140, 14);
-      for (let k = 0; k < 4; k++) { ell(g, 150, 110 - k * 14, 130 - k * 22, 40 - k * 6); g.fillStyle = k % 2 ? "#e7c48a" : "#d9b070"; g.fill(); g.strokeStyle = O; g.lineWidth = 6; g.stroke(); }
+      for (let k = 0; k < 4; k++) {   // (prop audit) each turn with its twist, a darker inner ring
+        const rx = 130 - k * 22, ry = 40 - k * 6, y = 110 - k * 14;
+        ell(g, 150, y, rx, ry); g.fillStyle = k % 2 ? "#e7c48a" : "#d9b070"; g.fill(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+        g.beginPath(); g.ellipse(150, y, rx - 9, ry - 5, 0, 0.15, Math.PI - 0.15); g.setLineDash([5, 9]); g.strokeStyle = "#b98a52"; g.lineWidth = 4; g.stroke(); g.setLineDash([]);
+      }
       ell(g, 150, 66, 30, 9); g.fillStyle = "#b98a52"; g.fill();
-      g.beginPath(); g.moveTo(240, 110); g.quadraticCurveTo(276, 118, 282, 146); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 10; g.stroke();
+      // the loose end: out over the coil and down, whipped near the tip with twine, a frayed tuft
+      g.beginPath(); g.moveTo(236, 108); g.quadraticCurveTo(274, 112, 272, 140); g.strokeStyle = O; g.lineWidth = 17; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 10; g.stroke();
+      g.setLineDash([4, 8]); g.strokeStyle = "#b98a52"; g.lineWidth = 4; g.stroke(); g.setLineDash([]);
+      for (const [y, x] of [[124, 268], [131, 271]]) { g.beginPath(); g.moveTo(x - 9, y); g.lineTo(x + 9, y + 1); g.strokeStyle = "#8a5a32"; g.lineWidth = 4.5; g.stroke(); }
+      for (const d of [-5, 0, 5]) { g.beginPath(); g.moveTo(272, 140); g.lineTo(272 + d * 1.4, 152); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 3.5; g.stroke(); }
     });
+  }
+  // (prop audit) a little rowing boat seen a touch from above: the inside showing (two thwart seats, a coiled rope),
+  // the hull in lapstrake planks with a darker underside and a cream name stripe with a gold star, a thick gunwale,
+  // two oars resting in brass oarlocks, their cream-tipped blades over the side. R: the rim's middle; K: the keel
+  function dinghy(g, cx, R, rx, rry, K, hc, hd, hl) {
+    const lw = 7;
+    ell(g, cx, R, rx, rry); g.fillStyle = WOODD; g.fill();
+    g.save(); ell(g, cx, R, rx, rry); g.clip();
+    g.fillStyle = WOOD; g.fillRect(cx - rx, R - rry, rx * 2, rry * 0.9);
+    for (const x of [cx - rx * 0.42, cx + rx * 0.3]) { rr(g, x - 22, R - rry - 4, 44, rry * 2 + 8, 4); fs(g, HONEY, 5); g.fillStyle = WOOD; g.fillRect(x + 6, R - rry, 14, rry * 2); rr(g, x - 22, R - rry - 4, 44, rry * 2 + 8, 4); fs(g, null, 5); }
+    g.restore();
+    for (let k = 0; k < 2; k++) { ell(g, cx - rx * 0.05, R + 6 - k * 7, 40 - k * 16, 13 - k * 5); fs(g, k ? "#e7c48a" : "#d9b070", 5); }
+    g.beginPath(); g.ellipse(cx, R, rx, rry, 0, Math.PI, 0); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = WOODL; g.lineWidth = 8; g.stroke();
+    const side = () => { g.beginPath(); g.moveTo(cx - rx, R); g.ellipse(cx, R, rx, rry, 0, Math.PI, 0, true); g.quadraticCurveTo(cx + rx - 12, K - 8, cx + rx * 0.6, K); g.lineTo(cx - rx * 0.6, K); g.quadraticCurveTo(cx - rx + 12, K - 8, cx - rx, R); g.closePath(); };
+    side(); g.fillStyle = hc; g.fill();
+    g.save(); side(); g.clip();
+    const dep = K - R - rry, curve = (q) => { g.beginPath(); g.moveTo(cx - rx, R + q * dep * 0.6); g.quadraticCurveTo(cx, R + rry + dep * q * 1.04 + 10, cx + rx, R + q * dep * 0.6); };
+    curve(0.66); g.lineTo(cx + rx, K + 20); g.lineTo(cx - rx, K + 20); g.closePath(); g.fillStyle = hd; g.fill();
+    g.fillStyle = hl; g.fillRect(cx - rx, R, rx * 0.3, K - R);
+    curve(0.2); g.strokeStyle = CREAM; g.lineWidth = 16; g.stroke();
+    for (const q of [0.42, 0.66, 0.86]) { curve(q); g.strokeStyle = hd; g.lineWidth = 5; g.stroke(); }
+    g.restore();
+    side(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+    A.star(g, cx, R + rry + dep * 0.2 + 9, 13, 6); fs(g, GOLDL, 3.5);
+    g.beginPath(); g.ellipse(cx, R, rx, rry, 0, 0, Math.PI); g.strokeStyle = O; g.lineWidth = 22; g.stroke(); g.strokeStyle = WOODL; g.lineWidth = 13; g.stroke();
+    // the oars, each through an oarlock on the near gunwale, the blade over the side
+    for (const d of [-1, 1]) {
+      const hx = cx + d * rx * 0.1, hy = R - rry * 0.25, ox = cx + d * rx * 0.5, oy = R + rry * 0.9, bx = cx + d * rx * 0.84, by = R + rry + dep * 0.55, a = Math.atan2(by - oy, bx - ox);
+      g.beginPath(); g.moveTo(hx, hy); g.lineTo(bx, by); g.strokeStyle = O; g.lineWidth = 17; g.stroke(); g.strokeStyle = WOODL; g.lineWidth = 9; g.stroke();
+      g.save(); g.translate(bx, by); g.rotate(a); ell(g, 18, 0, 40, 15); fs(g, WOODL, 5); g.save(); ell(g, 18, 0, 40, 15); g.clip(); g.fillStyle = CREAM; g.fillRect(34, -20, 40, 40); g.fillStyle = WOOD; g.fillRect(-30, 3, 60, 14); g.restore(); ell(g, 18, 0, 40, 15); fs(g, null, 5); g.restore();
+      g.beginPath(); g.moveTo(ox - 11, oy - 12); g.lineTo(ox - 9, oy + 2); g.lineTo(ox + 9, oy + 2); g.lineTo(ox + 11, oy - 12); g.strokeStyle = O; g.lineWidth = 11; g.stroke(); g.strokeStyle = BRASS[0]; g.lineWidth = 5; g.stroke();
+      circ(g, hx, hy, 8); fs(g, WOOD, 4);
+    }
   }
   // a boat bobbing in the harbour: 0 a rowing boat, 1 a little sloop with a jolly flag, 2 a fishing boat
   function boat(v) {
@@ -305,7 +471,7 @@ window.PIRATE = (() => {
         rr(g, 270, 200, 130, 110, 12); fs(g, CREAM, 6); circ(g, 335, 250, 22); fs(g, SKYB, 5);
         g.beginPath(); g.moveTo(260, 204); g.lineTo(335, 160); g.lineTo(410, 204); g.closePath(); fs(g, RED, 6);
         rr(g, 120, 150, 12, 170, 5); fs(g, WOODD, 4); lantern(g, 126, 120, 60, 3.5);
-      } else { for (const x of [200, 330]) { g.beginPath(); g.moveTo(x, 300); g.lineTo(x + 90, 230); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = WOODL; g.lineWidth = 6; g.stroke(); } }
+      } else { ell(g, 250, 400, 236, 12); g.fillStyle = "rgba(255,250,243,.6)"; g.fill(); dinghy(g, 250, 290, 226, 34, 392, TEAL, TEALD, "#7fd3c8"); return; }
       g.beginPath(); g.moveTo(20, 290); g.lineTo(480, 290); g.quadraticCurveTo(470, 380, 380, 395); g.lineTo(120, 395); g.quadraticCurveTo(40, 380, 20, 290); g.closePath(); fs(g, hull[0], 7);
       g.beginPath(); g.moveTo(26, 318); g.lineTo(476, 318); g.strokeStyle = hull[1]; g.lineWidth = 12; g.stroke();
       rr(g, 14, 280, 472, 20, 8); fs(g, WOODL, 5);
@@ -373,8 +539,10 @@ window.PIRATE = (() => {
       g.beginPath(); g.moveTo(540, 110); g.lineTo(610, 110); g.lineTo(596, 128); g.lineTo(554, 128); g.closePath(); fs(g, WOOD, 3);
       g.beginPath(); g.moveTo(575, 108); g.lineTo(575, 70); g.lineTo(600, 102); g.closePath(); fs(g, CREAM, 3);
       g.restore();
-      words(g, "Treasure this way!", 350, 474, 420, 40, CREAM);
-      rr(g, 160, 448, 380, 56, 20); g.strokeStyle = O; g.lineWidth = 0;
+      // (prop audit) the caption on a coral ribbon nailed across the posts under the map
+      const rib = () => { g.beginPath(); g.moveTo(128, 450); g.lineTo(572, 450); g.lineTo(552, 478); g.lineTo(572, 506); g.lineTo(128, 506); g.lineTo(148, 478); g.closePath(); };
+      rib(); g.fillStyle = CORAL; g.fill(); g.save(); rib(); g.clip(); g.fillStyle = "#d9604f"; g.fillRect(120, 494, 460, 14); g.restore(); rib(); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      words(g, "Treasure this way!", 350, 476, 380, 36, CREAM);
       for (const [x, y] of [[66, 64], [634, 64], [66, 396], [634, 396]]) coin(g, x, y, 20, 4, 0.8);
     }, 1.1);
   }
@@ -487,47 +655,112 @@ window.PIRATE = (() => {
       const d = v ? -1 : 1, bx = 300, tx = 300 + d * 70;
       for (let k = 0; k < 16; k++) {
         const q = k / 16, x = lerp(bx, tx, q * q), y = 880 - q * 640, w = 46 - q * 14;
-        rr(g, x - w / 2, y - 44, w, 46, 14); fs(g, k % 2 ? "#c98f58" : "#b67c48", 5);
-        g.beginPath(); g.moveTo(x - w / 2 + 6, y - 22); g.lineTo(x + w / 2 - 6, y - 26); g.strokeStyle = "rgba(122,78,50,.4)"; g.lineWidth = 3; g.stroke();
+        rr(g, x - w / 2, y - 44, w, 46, 14); g.fillStyle = k % 2 ? "#c98f58" : "#b67c48"; g.fill();   // (prop audit) each ring: a lit left, a darker lower band
+        g.save(); rr(g, x - w / 2, y - 44, w, 46, 14); g.clip(); g.fillStyle = "#dca46a"; g.fillRect(x - w / 2, y - 44, w * 0.26, 46); g.fillStyle = "#9a6638"; g.fillRect(x - w / 2, y - 12, w, 16); g.restore();
+        rr(g, x - w / 2, y - 44, w, 46, 14); fs(g, null, 5);
       }
       const cx = tx, cy = 230;
       const fronds = [[-2.9, 280], [-2.4, 300], [-1.9, 250], [-1.3, 230], [-0.7, 290], [-0.25, 290], [0.25, 260], [-1.6, 180]];
       fronds.forEach(([a, L], k) => {
         const ex = cx + Math.cos(a) * L, ey = cy + Math.sin(a) * L * 0.7 + 90;
-        g.beginPath(); g.moveTo(cx, cy); g.quadraticCurveTo(cx + Math.cos(a) * L * 0.5, cy + Math.sin(a) * L * 0.5 - 60, ex, ey);
-        g.quadraticCurveTo(cx + Math.cos(a) * L * 0.45, cy + Math.sin(a) * L * 0.4 - 10, cx, cy + 14); g.closePath();
-        fs(g, [LEAF, LEAFL, LEAFD][k % 3], 6);
-        g.beginPath(); g.moveTo(cx, cy + 6); g.quadraticCurveTo(cx + Math.cos(a) * L * 0.5, cy + Math.sin(a) * L * 0.5 - 40, ex, ey); g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 4; g.stroke();
+        const fp = () => { g.beginPath(); g.moveTo(cx, cy); g.quadraticCurveTo(cx + Math.cos(a) * L * 0.5, cy + Math.sin(a) * L * 0.5 - 60, ex, ey);
+          g.quadraticCurveTo(cx + Math.cos(a) * L * 0.45, cy + Math.sin(a) * L * 0.4 - 10, cx, cy + 14); g.closePath(); };
+        fp(); g.fillStyle = [LEAF, LEAFL, LEAFD][k % 3]; g.fill(); g.save(); fp(); g.clip();
+        // the midrib and leaflet veins in a darker green (no shine)
+        const dk = ["#3f9a4e", "#5fb85a", "#2f7f40"][k % 3], mx = cx + Math.cos(a) * L * 0.5, my = cy + Math.sin(a) * L * 0.5 - 40;
+        g.beginPath(); g.moveTo(cx, cy + 6); g.quadraticCurveTo(mx, my, ex, ey); g.strokeStyle = dk; g.lineWidth = 5; g.stroke();
+        for (const q of [0.3, 0.5, 0.7]) { const px = (1 - q) * (1 - q) * cx + 2 * q * (1 - q) * mx + q * q * ex, py = (1 - q) * (1 - q) * (cy + 6) + 2 * q * (1 - q) * my + q * q * ey; g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(a + 1.1) * 40, py + Math.sin(a + 1.1) * 40 + 14); g.lineTo(px + Math.cos(a - 1.1) * 40, py + Math.sin(a - 1.1) * 40 + 14); g.strokeStyle = dk; g.lineWidth = 4; g.stroke(); }
+        g.restore(); fp(); fs(g, null, 6);
       });
-      for (const [dx, dy] of [[-22, 250], [16, 256], [-4, 274]]) { circ(g, cx + dx, dy, 22); fs(g, "#a8703f", 5); circ(g, cx + dx - 7, dy - 7, 5); g.fillStyle = "rgba(255,255,255,.4)"; g.fill(); }
+      // the coconut cluster: four nuts, each lit on its upper left, with a shaded lower right
+      for (const [dx, dy, r] of [[-26, 248, 23], [14, 252, 23], [-6, 274, 22], [30, 276, 19]]) {
+        circ(g, cx + dx, dy, r); fs(g, "#a8703f", 5);
+        g.save(); circ(g, cx + dx, dy, r); g.clip(); g.fillStyle = "#c48a52"; g.beginPath(); g.arc(cx + dx - r * 0.35, dy - r * 0.35, r * 0.75, 0, Math.PI * 2); g.fill(); g.fillStyle = "#8a5a32"; g.beginPath(); g.arc(cx + dx + r * 0.5, dy + r * 0.5, r * 0.6, 0, Math.PI * 2); g.fill(); g.restore();
+        circ(g, cx + dx, dy, r); fs(g, null, 5);
+      }
     }, 0.8);
   }
-  function flowers() {   // a bush of bright tropical flowers
+  // (prop audit) a pointed leaf from its base (x, y) out at angle a: two curves to a tip, a darker midrib
+  function leafAt(g, x, y, a, L, W, col, dark, lw) {
+    const c = Math.cos(a), s2 = Math.sin(a), tx = x + c * L, ty = y + s2 * L, nx = -s2 * W, ny = c * W;
+    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + c * L * 0.45 + nx, y + s2 * L * 0.45 + ny, tx, ty); g.quadraticCurveTo(x + c * L * 0.45 - nx, y + s2 * L * 0.45 - ny, x, y); g.closePath(); fs(g, col, lw);
+    g.beginPath(); g.moveTo(x + c * L * 0.1, y + s2 * L * 0.1); g.quadraticCurveTo(x + c * L * 0.5 + nx * 0.15, y + s2 * L * 0.5 + ny * 0.15, x + c * L * 0.86, y + s2 * L * 0.86); g.strokeStyle = dark; g.lineWidth = lw * 0.75; g.stroke();
+  }
+  // a hibiscus: five broad petals with a darker heart, a long stamen with a gold tip
+  function hibiscus(g, x, y, r, col, heart, rot, lw) {
+    for (let p = 0; p < 5; p++) {
+      const a = rot + p * Math.PI * 0.4, c = Math.cos(a), s2 = Math.sin(a), nx = -s2, ny = c;
+      g.beginPath(); g.moveTo(x, y);
+      g.bezierCurveTo(x + c * r * 0.5 + nx * r * 0.62, y + s2 * r * 0.5 + ny * r * 0.62, x + c * r * 1.08 + nx * r * 0.5, y + s2 * r * 1.08 + ny * r * 0.5, x + c * r, y + s2 * r);
+      g.bezierCurveTo(x + c * r * 1.08 - nx * r * 0.5, y + s2 * r * 1.08 - ny * r * 0.5, x + c * r * 0.5 - nx * r * 0.62, y + s2 * r * 0.5 - ny * r * 0.62, x, y);
+      g.closePath(); fs(g, col, lw);
+    }
+    circ(g, x, y, r * 0.34); g.fillStyle = heart; g.fill();
+    for (let p = 0; p < 5; p++) { const a = rot + p * Math.PI * 0.4; g.beginPath(); g.moveTo(x + Math.cos(a) * r * 0.3, y + Math.sin(a) * r * 0.3); g.lineTo(x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62); g.strokeStyle = heart; g.lineWidth = lw * 0.8; g.stroke(); }
+    const sx = x + r * 0.62, sy = y - r * 0.72; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + r * 0.5, y - r * 0.2, sx, sy); g.strokeStyle = O; g.lineWidth = lw * 1.9; g.stroke(); g.strokeStyle = "#f6d46a"; g.lineWidth = lw * 0.9; g.stroke();
+    for (const [dx, dy] of [[0, 0], [-6, 4], [5, 6]]) { circ(g, sx + dx * r / 40, sy + dy * r / 40, r * 0.1); fs(g, GOLDL, lw * 0.6); }
+  }
+  function flowers() {   // (prop audit) a tropical planter: a hibiscus in a half-barrel tub, fans of pointed leaves
     return bake(400, 220, (g) => {
-      shadow(g, 200, 212, 180, 10);
-      for (const [x, y, r, c] of [[90, 150, 70, LEAFD], [200, 130, 90, LEAF], [310, 150, 70, LEAFD], [150, 170, 60, LEAFL], [260, 175, 55, LEAFL]]) { circ(g, x, y, r); fs(g, c, 6); }
-      for (let k = 0; k < 9; k++) {
-        const x = 70 + k * 32, y = 100 + ((k * 37) % 70), c = [ROSE, CORAL, YEL, CREAM][k % 4];
-        for (let p = 0; p < 5; p++) { const a = p * 1.256; circ(g, x + Math.cos(a) * 11, y + Math.sin(a) * 11, 9); fs(g, c, 3); }
-        circ(g, x, y, 6); fs(g, GOLD, 2.5);
-      }
+      shadow(g, 200, 214, 130, 7);
+      const lw = 4;
+      seed = 41;
+      const fan = [[-3.0, 120], [-2.75, 140], [-2.45, 150], [-2.15, 130], [-1.85, 150], [-1.57, 125], [-1.3, 150], [-1.0, 130], [-0.7, 150], [-0.4, 140], [-0.14, 120]];
+      fan.forEach(([a, L], k) => leafAt(g, 200 + Math.cos(a) * 18, 152, a + (rnd() - 0.5) * 0.12, L, 22, k % 2 ? LEAF : LEAFD, k % 2 ? LEAFD : "#2f7f40", lw));
+      [[-2.6, 96], [-1.9, 104], [-1.2, 100], [-0.5, 96]].forEach(([a, L], k) => leafAt(g, 200, 150, a, L, 18, LEAFL, LEAF, lw));
+      hibiscus(g, 118, 92, 34, CORAL, "#c94f45", 0.3, lw);
+      hibiscus(g, 214, 58, 38, ROSE, "#d9607a", -0.4, lw);
+      hibiscus(g, 296, 98, 32, YEL, "#e0703e", 0.9, lw);
+      hibiscus(g, 176, 122, 26, CORAL, "#c94f45", 1.4, lw);
+      for (const [x, y, a] of [[66, 70, -2.4], [330, 52, -0.7]]) { g.save(); g.translate(x, y); g.rotate(a); ell(g, 0, 0, 16, 8); fs(g, ROSE, lw); g.restore(); }
+      // the half-barrel tub
+      const tub = () => { g.beginPath(); g.moveTo(118, 150); g.lineTo(282, 150); g.quadraticCurveTo(288, 186, 268, 216); g.lineTo(132, 216); g.quadraticCurveTo(112, 186, 118, 150); g.closePath(); };
+      tub(); g.fillStyle = WOOD; g.fill();
+      g.save(); tub(); g.clip(); g.fillStyle = WOODL; g.fillRect(110, 140, 34, 90); g.fillStyle = WOODD; g.fillRect(236, 140, 60, 90);
+      for (const x of [160, 200, 240]) { g.beginPath(); g.moveTo(x, 150); g.lineTo(x + (x - 200) * 0.08, 216); g.strokeStyle = WOODD; g.lineWidth = 4; g.stroke(); }
+      for (const y of [166, 200]) { g.fillStyle = IRON[0]; g.fillRect(100, y, 200, 10); }
+      g.restore(); tub(); g.strokeStyle = O; g.lineWidth = 5; g.stroke();
+      rr(g, 110, 142, 180, 16, 7); fs(g, WOODL, 5); ell(g, 200, 147, 80, 4); g.fillStyle = "#6e4a38"; g.fill();
     });
   }
-  function rocks(v) {   // a pair of sandstone boulders with layer lines and a tuft of grass
+  function rocks(v) {   // (prop audit) faceted sandstone boulders: angular planes in three tones, cracks, barnacles and
+    // weed at the foot, a little tide pool in front
     return bake(500, 330, (g) => {
-      shadow(g, 250, 320, 230, 12);
-      const blob = (x, y, w, h, c) => { g.beginPath(); g.moveTo(x - w / 2, y); g.bezierCurveTo(x - w / 2, y - h * 0.9, x - w * 0.2, y - h, x + w * 0.1, y - h); g.bezierCurveTo(x + w * 0.45, y - h * 0.95, x + w / 2, y - h * 0.4, x + w / 2, y); g.closePath();
-        g.fillStyle = c; g.fill(); g.save(); g.clip(); for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(x - w, y - h * k / 4 + 6); g.quadraticCurveTo(x, y - h * k / 4 - 12, x + w, y - h * k / 4 + 4); g.strokeStyle = "rgba(150,85,45,.4)"; g.lineWidth = 6; g.stroke(); } ell(g, x + w * 0.3, y - h * 0.3, w * 0.3, h * 0.6); g.fillStyle = "rgba(150,85,45,.18)"; g.fill(); g.restore();
-        g.beginPath(); g.moveTo(x - w / 2, y); g.bezierCurveTo(x - w / 2, y - h * 0.9, x - w * 0.2, y - h, x + w * 0.1, y - h); g.bezierCurveTo(x + w * 0.45, y - h * 0.95, x + w / 2, y - h * 0.4, x + w / 2, y); g.closePath(); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); };
-      blob(v ? 300 : 190, 320, 300, 260, SAND1); blob(v ? 150 : 360, 320, 200, 150, SAND3);
-      for (let q = 0; q < 3; q++) { const gx = (v ? 260 : 150) + q * 20; g.beginPath(); g.moveTo(gx - 10, 70 + (v ? 0 : 80)); g.quadraticCurveTo(gx, 30 + (v ? 0 : 80), gx + 10, 70 + (v ? 0 : 80)); g.closePath(); fs(g, LEAFL, 3); }
+      shadow(g, 250, 320, 232, 10);
+      const cols = [SAND3, SAND1, SAND2, SANDK], M = (pts) => (v ? pts.map(([x, y]) => [500 - x, y]) : pts), C = (p) => (v ? [500 - p[0], p[1]] : p);
+      facetRock(g, M([[300, 318], [292, 214], [330, 150], [400, 136], [452, 176], [474, 248], [466, 318]]), C([396, 150]), cols, 6);
+      facetRock(g, M([[36, 318], [44, 210], [92, 112], [176, 66], [250, 86], [300, 150], [318, 236], [306, 318]]), C([170, 84]), cols, 7);
+      crack(g, M([[214, 138], [226, 176], [214, 214]]), SANDK, 5); crack(g, M([[100, 200], [118, 236], [110, 270]]), SANDK, 4.5); crack(g, M([[420, 200], [432, 236]]), SANDK, 4.5);
+      for (const [x, y, w] of M([[60, 168, 40], [262, 120, 30]])) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y - 6); g.strokeStyle = "#fbe3bb"; g.lineWidth = 5; g.stroke(); }
+      // a tide pool in front, barnacles and weed at the foot
+      const tp = C([240, 314]); ell(g, tp[0], tp[1], 70, 12); fs(g, "#7fd3e0", 5); ell(g, tp[0] - 12, tp[1] - 2, 34, 4); g.fillStyle = "#bfeaf0"; g.fill();
+      barnacles(g, M([[70, 318, 10], [90, 318, 7], [330, 318, 9], [350, 318, 6], [440, 318, 8]]), 3);
+      for (const [x, h, l] of M([[150, 70, -14], [166, 54, 10], [400, 60, 12]])) seaweed(g, x, 318, h, v ? -l : l, 4, "#4fae6a");
     }, 1.3);
   }
-  function shells() {   // shells and a sea star on the sand (107 tall: they lie on the bottom row, not 14 above it)
+  function shells() {   // (prop audit) a little sand mound with a ribbed scallop, a spiral conch, a dotted starfish and a pebble
     return bake(260, 107, (g) => {
-      g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 14 : 34; g.lineTo(70 + Math.cos(a) * r, 70 + Math.sin(a) * r * 0.7); } g.closePath(); fs(g, CORAL, 4);
-      g.beginPath(); g.moveTo(150, 100); g.bezierCurveTo(130, 40, 200, 30, 210, 100); g.closePath(); fs(g, ROSE, 4); for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(180, 98); g.lineTo(150 + k * 18, 56); g.strokeStyle = O; g.lineWidth = 2.5; g.stroke(); }
-      g.beginPath(); g.moveTo(220, 104); g.bezierCurveTo(222, 80, 252, 80, 252, 104); g.closePath(); fs(g, CREAM, 4);
+      const lw = 4;
+      g.beginPath(); g.moveTo(8, 106); g.quadraticCurveTo(40, 66, 130, 64); g.quadraticCurveTo(220, 66, 252, 106); g.closePath(); fs(g, SAND3, lw);
+      g.beginPath(); g.moveTo(150, 100); g.quadraticCurveTo(200, 88, 236, 100); g.strokeStyle = SAND1; g.lineWidth = 6; g.stroke();
+      // the pebble
+      ell(g, 210, 94, 16, 9); fs(g, "#c9b7a0", lw); ell(g, 214, 97, 10, 4); g.fillStyle = "#b3a089"; g.fill();
+      // the starfish: five plump arms, a dotted back
+      g.save(); g.translate(62, 78); g.rotate(-0.25);
+      g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 11 : 30; const px = Math.cos(a) * r, py = Math.sin(a) * r * 0.78; k ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); fs(g, CORAL, lw);
+      for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * Math.PI * 0.4; for (const q of [0.35, 0.62]) { circ(g, Math.cos(a) * 30 * q, Math.sin(a) * 30 * q * 0.78, 2.6); g.fillStyle = "#c94f45"; g.fill(); } }
+      g.restore();
+      // the scallop: a fan of ribs in two pinks, its little ears
+      const sx = 134, sy = 86, R = 34, fanP = () => { g.beginPath(); g.moveTo(sx, sy + 8); for (let k = 0; k <= 10; k++) { const a = Math.PI * (1.08 + k * 0.084), bump = k % 2 ? 1 : 0.92; g.lineTo(sx + Math.cos(a) * R * bump, sy + 4 + Math.sin(a) * R * bump); } g.closePath(); };
+      g.beginPath(); g.moveTo(sx - 12, sy + 10); g.lineTo(sx - 14, sy - 2); g.lineTo(sx + 14, sy - 2); g.lineTo(sx + 12, sy + 10); g.closePath(); fs(g, "#f7b8c4", lw);
+      fanP(); g.fillStyle = ROSE; g.fill(); g.save(); fanP(); g.clip();
+      for (let k = 0; k < 5; k++) { const a0 = Math.PI * (1.08 + (2 * k + 1) * 0.084); g.beginPath(); g.moveTo(sx, sy + 8); g.lineTo(sx + Math.cos(a0 - 0.08) * 40, sy + 4 + Math.sin(a0 - 0.08) * 40); g.lineTo(sx + Math.cos(a0 + 0.08) * 40, sy + 4 + Math.sin(a0 + 0.08) * 40); g.closePath(); g.fillStyle = "#e88a9e"; g.fill(); }
+      g.restore(); fanP(); g.strokeStyle = O; g.lineWidth = lw; g.stroke();
+      // the conch: a cream spiral with a peach mouth
+      const cx = 186, cy = 72;
+      g.beginPath(); g.moveTo(cx - 26, cy + 22); g.quadraticCurveTo(cx - 30, cy - 4, cx - 8, cy - 16); g.lineTo(cx + 20, cy - 26); g.lineTo(cx + 14, cy - 8); g.quadraticCurveTo(cx + 22, cy + 10, cx + 8, cy + 24); g.closePath(); fs(g, "#f4e6cf", lw);
+      g.beginPath(); g.moveTo(cx - 18, cy + 20); g.quadraticCurveTo(cx - 6, cy + 2, cx + 6, cy + 22); g.closePath(); fs(g, "#f6b48e", lw * 0.8);
+      g.beginPath(); g.moveTo(cx - 20, cy - 2); g.quadraticCurveTo(cx - 2, cy - 4, cx + 10, cy - 14); g.moveTo(cx - 12, cy - 12); g.quadraticCurveTo(cx + 2, cy - 12, cx + 16, cy - 20); g.strokeStyle = "#d8c2a2"; g.lineWidth = 3.5; g.stroke();
     });
   }
   function fence() {   // posts with a thick sagging rope (the cliff edge, the spiral's outside rail)
@@ -537,13 +770,11 @@ window.PIRATE = (() => {
     }, 1.4);
   }
   function rowboat() {   // a rowing boat pulled up on the sand, oars in it
-    return bake(500, 260, (g) => {
-      shadow(g, 250, 246, 220, 14);
-      g.beginPath(); g.moveTo(20, 120); g.lineTo(480, 140); g.quadraticCurveTo(460, 230, 380, 240); g.lineTo(120, 236); g.quadraticCurveTo(40, 220, 20, 120); g.closePath(); fs(g, CORAL, 7);
-      g.beginPath(); g.moveTo(26, 150); g.lineTo(474, 168); g.strokeStyle = CREAM; g.lineWidth = 12; g.stroke();
-      rr(g, 14, 108, 472, 22, 8); fs(g, WOODL, 5);
-      g.beginPath(); g.moveTo(120, 90); g.lineTo(400, 60); g.strokeStyle = O; g.lineWidth = 12; g.stroke(); g.strokeStyle = WOODL; g.lineWidth = 6; g.stroke();
-      ell(g, 410, 58, 36, 14, -0.1); fs(g, WOODL, 5);
+    return bake(500, 260, (g) => {   // (prop audit) the same little boat as the harbour's, coral, pulled up on a sand bank
+      g.beginPath(); g.moveTo(8, 256); g.quadraticCurveTo(40, 222, 140, 226); g.lineTo(380, 224); g.quadraticCurveTo(470, 222, 492, 256); g.closePath(); fs(g, SAND3, 5);
+      g.beginPath(); g.moveTo(300, 252); g.quadraticCurveTo(380, 236, 470, 248); g.strokeStyle = SAND1; g.lineWidth = 8; g.stroke();
+      dinghy(g, 250, 102, 222, 28, 238, CORAL, "#d9604f", "#f79a8c");
+      barnacles(g, [[60, 252, 8], [430, 252, 7]], 2.5);
     }, 1.3);
   }
   // THE WATERFALL across the lagoon (1700 x 1300, at 1x): a great sandstone cliff with a green top and palms, the water
@@ -679,8 +910,18 @@ window.PIRATE = (() => {
       rr(g, 120, -520, 60, 50, 6); fs(g, ROSE, 4); rr(g, 150, -420, 44, 40, 6); fs(g, SKYB, 4);
       g.restore();
       // the reef rocks round its foot, with foam
-      for (const [x, y, rx] of [[200, 820, 170], [520, 860, 200], [900, 840, 230], [1160, 860, 150]]) { ell(g, x, y, rx, rx * 0.4); fs(g, SAND2, 8); ell(g, x - rx * 0.3, y - rx * 0.15, rx * 0.3, rx * 0.1); g.fillStyle = "rgba(255,255,255,.3)"; g.fill(); }
-      for (let k = 0; k < 14; k++) { circ(g, 60 + k * 90, 880 + (k % 2) * 8, 40); g.fillStyle = CREAM; g.fill(); }
+      // (prop audit) a sand bar with angular reef rocks, weed and barnacles on it, surf foam along its foot
+      g.beginPath(); g.moveTo(10, 900); g.quadraticCurveTo(80, 812, 300, 800); g.quadraticCurveTo(650, 776, 1000, 798); g.quadraticCurveTo(1230, 812, 1290, 900); g.closePath(); fs(g, SAND3, 8);
+      g.beginPath(); g.moveTo(140, 846); g.quadraticCurveTo(400, 822, 640, 834); g.strokeStyle = "#fbe7c4"; g.lineWidth = 12; g.stroke();
+      g.beginPath(); g.moveTo(700, 862); g.quadraticCurveTo(940, 846, 1160, 866); g.strokeStyle = SAND1; g.lineWidth = 12; g.stroke();
+      const RC = [SAND1, SAND2, SAND4, SANDK];
+      facetRock(g, [[90, 872], [110, 790], [170, 740], [250, 736], [320, 790], [336, 872]], [196, 742], RC, 8);
+      facetRock(g, [[960, 878], [972, 800], [1040, 742], [1130, 752], [1190, 820], [1196, 878]], [1050, 748], RC, 8);
+      facetRock(g, [[520, 880], [530, 836], [580, 806], [650, 812], [690, 850], [694, 880]], [588, 810], RC, 7);
+      crack(g, [[250, 780], [262, 820], [252, 856]], SANDK, 7); crack(g, [[1100, 790], [1112, 836]], SANDK, 7);
+      barnacles(g, [[130, 872, 16], [160, 872, 11], [300, 872, 14], [990, 878, 15], [1170, 878, 12], [540, 880, 10]], 5);
+      for (const [x, h, l] of [[210, 120, -20], [236, 90, 16], [1080, 110, 18], [620, 80, -12], [400, 70, 10], [840, 74, -10]]) seaweed(g, x, x > 380 && x < 900 && x !== 620 ? 848 : 872, h, l, 8, "#4fae6a");
+      for (let k = 0; k < 15; k++) { circ(g, 30 + k * 88, 888 + (k % 2) * 6, 36); g.fillStyle = CREAM; g.fill(); }
     }, 0.7);
   }
   // a splash-cannon fort (700 x 700): a round sandstone tower on the rocks, a big friendly cannon poking out over the
@@ -839,14 +1080,14 @@ window.PIRATE = (() => {
     const top = (x) => { let m = H.h; for (const [px, py, r] of H.peaks) { const d = Math.abs(x - px) / r; if (d < 1) m = Math.min(m, py + (H.h - 18 - py) * Math.pow(d, 1.6)); } return m; };
     const base = H.h - 16;
     g.beginPath(); g.moveTo(20, base); for (let x = 20; x <= H.w - 20; x += 10) g.lineTo(x, Math.min(base, top(x) + 12)); g.lineTo(H.w - 20, base); g.closePath(); fs(g, GOLDD, 6);
-    for (let y = 30; y < base + 6; y += 15) {   // rows of coins, back to front
-      for (let x = 30 + (y % 30 ? 11 : 0); x < H.w - 30; x += 21 + rnd() * 6) {
-        const yy = y + (rnd() - 0.5) * 6; if (yy < top(x) - 4) continue;
-        const r = 13 + rnd() * 5;
-        if (rnd() < 0.06) {   // a coin standing on its edge
-          ell(g, x, yy - r * 0.6, r * 0.34, r, 0); g.fillStyle = GOLDD; g.fill(); g.strokeStyle = O; g.lineWidth = 3; g.stroke(); ell(g, x - r * 0.08, yy - r * 0.6, r * 0.18, r * 0.8); g.fillStyle = GOLDL; g.fill();
-        } else coin(g, x, yy, r, 3, 0.4 + rnd() * 0.25);
-        if (rnd() < 0.1) { circ(g, x - r * 0.4, yy - r * 0.15, 2.6); g.fillStyle = "#fff"; g.fill(); }
+    // (prop audit) fewer, bigger coins in two flat tones (a gold face over its darker edge), rows back to front
+    for (let y = 34; y < base + 6; y += 24) {
+      for (let x = 34 + (y % 48 ? 18 : 0); x < H.w - 34; x += 38 + rnd() * 10) {
+        const yy = y + (rnd() - 0.5) * 8; if (yy < top(x) - 6) continue;
+        const r = 21 + rnd() * 6, t = 0.4 + rnd() * 0.22;
+        if (rnd() < 0.07) {   // a coin standing on its edge
+          ell(g, x, yy - r * 0.6, r * 0.34, r, 0); g.fillStyle = GOLDD; g.fill(); g.strokeStyle = O; g.lineWidth = 3.5; g.stroke(); ell(g, x - r * 0.08, yy - r * 0.6, r * 0.18, r * 0.8); g.fillStyle = GOLDL; g.fill();
+        } else { ell(g, x, yy + r * 0.2, r, r * t); g.fillStyle = GOLDD; g.fill(); g.strokeStyle = O; g.lineWidth = 3.5; g.stroke(); ell(g, x, yy, r, r * t); g.fillStyle = GOLDL; g.fill(); g.stroke(); }
       }
     }
     return { top, base };
@@ -864,7 +1105,7 @@ window.PIRATE = (() => {
     for (const [dx, c] of [[-0.55, RED], [0, TEAL], [0.55, ROSE]]) gem(g, x + dx * s, y + s * 0.15, s * 0.13, c, 3);
     for (const dx of [-1.05, 0, 1.05]) { circ(g, x + dx * s, y - (dx ? 0.72 : 0.97) * s, s * 0.09); fs(g, CREAM, 3); }
   }
-  function pearls(g, pts, r) { for (let k = 0; k < pts.length - 1; k++) { const [ax, ay] = pts[k], [bx, by] = pts[k + 1], n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / (r * 2))); for (let q = 0; q < n; q++) { const p = q / n; circ(g, lerp(ax, bx, p), lerp(ay, by, p) + Math.sin(p * Math.PI) * r * 2, r); fs(g, CREAM, 2.5); circ(g, lerp(ax, bx, p) - r * 0.3, lerp(ay, by, p) + Math.sin(p * Math.PI) * r * 2 - r * 0.3, r * 0.3); g.fillStyle = "#fff"; g.fill(); } } }
+  function pearls(g, pts, r) { for (let k = 0; k < pts.length - 1; k++) { const [ax, ay] = pts[k], [bx, by] = pts[k + 1], n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / (r * 2))); for (let q = 0; q < n; q++) { const p = q / n; circ(g, lerp(ax, bx, p), lerp(ay, by, p) + Math.sin(p * Math.PI) * r * 2, r); fs(g, "#f4e6cf", 2.5); circ(g, lerp(ax, bx, p) - r * 0.3, lerp(ay, by, p) + Math.sin(p * Math.PI) * r * 2 - r * 0.3, r * 0.32); g.fillStyle = CREAM; g.fill(); } } }
   function hoard(v) {
     const H = HOARD[v];
     return bake(H.w, H.h, (g) => {
@@ -893,8 +1134,8 @@ window.PIRATE = (() => {
       if (v === 3) { pearls(g, [[330, 140], [400, 190], [490, 150]], 9); goblet(g, 650, 260, 46, RED); crown(g, 200, 250, 44); }
       // stacks of coins at the foot, and coins spilled on the floor
       seed = 5 + v;
-      for (let k = 0; k < (v === 1 ? 4 : 3); k++) { const x = 60 + rnd() * (H.w - 120); coinStack(g, x, P.base + 4, 3 + ((rnd() * 5) | 0), 14); }
-      for (let k = 0; k < 9; k++) coin(g, 34 + rnd() * (H.w - 68), P.base + 2 + rnd() * 6, 11 + rnd() * 4, 3, 0.4);
+      for (let k = 0; k < (v === 1 ? 4 : 3); k++) { const x = 60 + rnd() * (H.w - 120); coinStack(g, x, P.base + 4, 3 + ((rnd() * 4) | 0), 18); }
+      for (let k = 0; k < 6; k++) coin(g, 34 + rnd() * (H.w - 68), P.base + 2 + rnd() * 6, 15 + rnd() * 4, 3.5, 0.4);
     }, 1);
   }
   // my own cut gem, for a heap if Sparkle Swap's couldn't be read
@@ -915,7 +1156,28 @@ window.PIRATE = (() => {
       rr(g, 180, 200, 60, 70, 14); fs(g, GOLDL, 6); circ(g, 210, 228, 9); g.fillStyle = O; g.fill(); g.fillRect(206, 230, 8, 22);
     });
   }
-  function wallLamp() { return bake(160, 240, (g) => { rr(g, 60, 150, 40, 80, 8); fs(g, "#5a4a48", 5); g.beginPath(); g.moveTo(80, 160); g.quadraticCurveTo(140, 140, 120, 40); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = "#5a4a48"; g.lineWidth = 4; g.stroke(); lantern(g, 120, 30, 90, 4.5); }); }
+  // (prop audit) a wall lamp: a planked wooden backboard standing against the cave wall, a curled wrought-iron bracket
+  // out from it, the house brass lantern hanging from its hook (its glow live at WL.glass)
+  const WL = { hook: [124, 66], glass: [124, 126] };
+  function wallLamp() {
+    return bake(160, 240, (g) => {
+      const iron = (w) => { g.strokeStyle = O; g.lineWidth = w + 6; g.stroke(); g.strokeStyle = IRON[0]; g.lineWidth = w; g.stroke(); };
+      shadow(g, 52, 236, 40, 4);
+      const board = () => { g.beginPath(); g.moveTo(22, 238); g.lineTo(22, 62); g.quadraticCurveTo(22, 40, 50, 34); g.quadraticCurveTo(78, 40, 78, 62); g.lineTo(78, 238); g.closePath(); };
+      board(); g.fillStyle = WOOD; g.fill();
+      g.save(); board(); g.clip(); g.fillStyle = WOODL; g.fillRect(22, 30, 10, 210); g.fillStyle = WOODD; g.fillRect(50, 30, 30, 210);
+      g.beginPath(); g.moveTo(50, 34); g.lineTo(50, 240); g.strokeStyle = O; g.lineWidth = 4; g.stroke(); g.restore();
+      board(); fs(g, null, 5);
+      for (const y of [74, 200]) { circ(g, 36, y, 4); g.fillStyle = IRON[1]; g.fill(); circ(g, 64, y, 4); g.fill(); }
+      rr(g, 38, 52, 24, 32, 6); fs(g, IRON[0], 4);
+      // the bracket: a bar out to the hook, a scroll under it
+      g.beginPath(); g.moveTo(56, 62); g.lineTo(WL.hook[0] + 8, 62); iron(6);
+      g.beginPath(); g.moveTo(54, 112); g.bezierCurveTo(78, 108, 96, 86, 96, 70); g.bezierCurveTo(96, 60, 84, 62, 86, 72); iron(5);
+      g.beginPath(); g.moveTo(WL.hook[0] + 8, 62); g.arc(WL.hook[0] + 8, 54, 8, Math.PI / 2, -Math.PI * 0.4, true); iron(4.5);
+      g.beginPath(); g.moveTo(WL.hook[0], 62); g.lineTo(WL.hook[0], WL.hook[1] + 6); iron(3.5);
+      brassLantern(g, WL.hook[0], WL.hook[1] + 2, 96, 4.5);
+    });
+  }
 
   // ---------- the great pirate ship ----------
   // THE STERN (1500 x 2000, at 1x, for 6000 world): the great ship seen from behind, a galleon's carved stern castle you
@@ -1073,11 +1335,20 @@ window.PIRATE = (() => {
     return bake(ST.w, ST.hullH, (g) => {
       const C = 750, H = ST.hullH;
       const hull = () => { g.beginPath(); g.moveTo(232, 0); g.bezierCurveTo(270, H * 0.5, 300, H * 0.8, 340, H - 30); g.lineTo(1160, H - 30); g.bezierCurveTo(1200, H * 0.8, 1230, H * 0.5, 1268, 0); g.closePath(); };
-      hull(); g.save(); hull(); g.clip(); planks(g, 0, 0, 1500, H, 3, NAVY, NAVYD, 8, 81); g.restore(); hull(); g.strokeStyle = O; g.lineWidth = 12; g.stroke();
+      // (prop audit) the planked navy counter with a gold wale and a row of gold studs, its darker underside towards the
+      // water, barnacles at the water line, a flat cream foam band with teal ripples round the hull and the rudders
+      hull(); g.save(); hull(); g.clip(); planks(g, 0, 0, 1500, H, 3, NAVY, NAVYD, 8, 81);
+      g.fillStyle = "#28466b"; g.fillRect(0, H - 90, 1500, 90);
+      g.fillStyle = GOLD; g.fillRect(0, 34, 1500, 22); g.fillStyle = GOLDD; g.fillRect(0, 50, 1500, 6);
+      g.beginPath(); g.moveTo(0, 34); g.lineTo(1500, 34); g.moveTo(0, 56); g.lineTo(1500, 56); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
+      for (let x = 260; x < 1260; x += 70) { circ(g, x, 90, 7); g.fillStyle = GOLDD; g.fill(); }
+      g.restore(); hull(); g.strokeStyle = O; g.lineWidth = 12; g.stroke();
       for (const x of ST.rud) rudder(g, x, -2, H - 26, x < C ? -1 : 1, 2000);
-      // the water line: foam lapping round the hull and the rudders
+      barnacles(g, [[360, H - 34, 12], [392, H - 34, 8], [1110, H - 34, 11], [1140, H - 34, 8]], 4);
+      // the water line
       for (let x = 300; x <= 1200; x += 60) { ell(g, x, H - 26, 46, 16); g.fillStyle = CREAM; g.fill(); }
-      for (const x of ST.rud) { ell(g, x + (x < C ? -60 : 60), H - 22, 140, 22); g.fillStyle = "#fff"; g.fill(); g.strokeStyle = "rgba(60,120,160,.4)"; g.lineWidth = 4; g.stroke(); }
+      g.beginPath(); for (let x = 300; x <= 1200; x += 60) { g.moveTo(x - 30, H - 10); g.quadraticCurveTo(x, H - 18, x + 30, H - 10); } g.strokeStyle = "#7fd3e0"; g.lineWidth = 6; g.stroke();
+      for (const x of ST.rud) { const fx = x + (x < C ? -60 : 60); ell(g, fx, H - 22, 140, 22); fs(g, CREAM, 5); ell(g, fx + 10, H - 16, 90, 9); g.fillStyle = "#e8f4f2"; g.fill(); }
       g.globalCompositeOperation = "destination-out";
       g.beginPath(); g.moveTo(C - ST.hw - 4, -1); g.lineTo(C + ST.hw + 4, -1); g.lineTo(C + ST.hw + 120, H + 1); g.lineTo(C - ST.hw - 120, H + 1); g.closePath(); g.fill();
       g.globalCompositeOperation = "source-over";
@@ -1087,28 +1358,33 @@ window.PIRATE = (() => {
   // shrouds (rope ladders) down to the bulwarks, a crow's nest, gold balls on top (the sails hang from the yards: baked
   // apart, billowing live; the flags fly live from MG.tops)
   const MG = { w: 1600, h: 1800, masts: [263, 1337], tops: [[263, 110], [1337, 110]], yards: [300, 560, 860], sails: { x: 170, y: 300, w: 1260, h: 860 } };
-  function mastGate() {
+  function mastGate() {   // (prop audit) thick masts, the shrouds as real rope ladders (thick ropes, clear ratlines),
+    // a crow's nest on each mast, iron bands, gold trucks on top
     return bake(MG.w, MG.h, (g) => {
+      const ropeLine = (x1, y1, x2, y2, w) => { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.strokeStyle = O; g.lineWidth = w + 8; g.stroke(); g.strokeStyle = "#d9b070"; g.lineWidth = w; g.stroke(); };
       for (const x of MG.masts) {
-        // the shrouds: a rope ladder from the bulwark up to the mast's top
-        const d = x < 800 ? -1 : 1, bx = x + d * 150;
-        g.strokeStyle = "rgba(122,78,50,.85)"; g.lineWidth = 6;
-        for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(bx - d * k * 40, 1780); g.lineTo(x + d * 6, 240); g.stroke(); }
-        g.lineWidth = 4; for (let y = 1700; y > 300; y -= 70) { const q = (1780 - y) / 1540, w = (1 - q) * 120; g.beginPath(); g.moveTo(x + d * 6 + d * (w + 10) * 0.05, y); g.lineTo(x + d * (w + 30), y); g.stroke(); }
-        rr(g, x - 26, 120, 52, 1680, 14); g.fillStyle = WOOD; g.fill();
-        g.save(); rr(g, x - 26, 120, 52, 1680, 14); g.clip(); g.fillStyle = WOODD; g.fillRect(x + 6, 100, 30, 1720); for (let y = 400; y < 1800; y += 240) { g.fillStyle = "#7c6a64"; g.fillRect(x - 30, y, 60, 18); } g.restore();
-        rr(g, x - 26, 120, 52, 1680, 14); fs(g, null, 7);
-        circ(g, x, 110, 22); fs(g, GOLD, 6);
-        rr(g, x - 50, 1740, 100, 60, 12); fs(g, WOODK, 6);
+        // the shrouds: four ropes from the bulwark up to the mast top, rungs (ratlines) across them
+        const d = x < 800 ? -1 : 1, bx = x + d * 170, X = (k, y) => lerp(bx - d * k * 46, x + d * 30, (1780 - y) / 1540);
+        for (let y = 1700; y > 330; y -= 84) ropeLine(X(0, y), y, X(3, y), y, 7);
+        for (let k = 0; k < 4; k++) ropeLine(bx - d * k * 46, 1780, x + d * 30, 240, 10);
+        rr(g, x - 42, 120, 84, 1680, 18); g.fillStyle = WOOD; g.fill();
+        g.save(); rr(g, x - 42, 120, 84, 1680, 18); g.clip(); g.fillStyle = WOODL; g.fillRect(x - 42, 100, 20, 1720); g.fillStyle = WOODD; g.fillRect(x + 10, 100, 36, 1720); for (let y = 420; y < 1800; y += 240) { g.fillStyle = IRON[0]; g.fillRect(x - 46, y, 92, 22); } g.restore();
+        rr(g, x - 42, 120, 84, 1680, 18); fs(g, null, 9);
+        circ(g, x, 108, 26); fs(g, GOLD, 7); circ(g, x - 8, 100, 7); g.fillStyle = GOLDL; g.fill();
+        rr(g, x - 64, 1736, 128, 64, 14); fs(g, WOODK, 7);
+        // the crow's nest: a barrel-sided basket on a platform, a gold rim
+        const nx = x, ny = 150;
+        g.beginPath(); g.moveTo(nx - 110, ny); g.lineTo(nx + 110, ny); g.lineTo(nx + 90, ny + 96); g.lineTo(nx - 90, ny + 96); g.closePath(); g.fillStyle = WOOD; g.fill();
+        g.save(); g.clip(); planks(g, nx - 120, ny, 240, 96, 3, WOOD, HONEY, 6, x); g.fillStyle = WOODD; g.fillRect(nx + 40, ny, 80, 100); g.restore();
+        g.beginPath(); g.moveTo(nx - 110, ny); g.lineTo(nx + 110, ny); g.lineTo(nx + 90, ny + 96); g.lineTo(nx - 90, ny + 96); g.closePath(); g.strokeStyle = O; g.lineWidth = 9; g.stroke();
+        rr(g, nx - 122, ny - 16, 244, 24, 9); fs(g, GOLD, 7);
+        rr(g, nx - 100, ny + 92, 200, 22, 8); fs(g, WOODD, 7);
+        for (const dx of [-60, 60]) { g.beginPath(); g.moveTo(nx + dx * 0.6, ny + 114); g.lineTo(nx + dx * 0.15, ny + 170); g.strokeStyle = O; g.lineWidth = 20; g.stroke(); g.strokeStyle = WOODD; g.lineWidth = 12; g.stroke(); }
       }
       // the yards across (the sails hang under them)
-      for (const y of MG.yards) { rr(g, 120, y - 16, 1360, 30, 14); fs(g, WOODD, 7); for (const x of [140, 1460]) { circ(g, x, y, 12); fs(g, GOLD, 4); } }
-      // the crow's nest on the left mast
-      g.beginPath(); g.moveTo(170, 230); g.lineTo(356, 230); g.lineTo(336, 300); g.lineTo(190, 300); g.closePath(); g.fillStyle = WOOD; g.fill(); g.save(); g.clip(); planks(g, 160, 230, 210, 70, 3, WOOD, HONEY, 5, 3); g.restore();
-      g.beginPath(); g.moveTo(170, 230); g.lineTo(356, 230); g.lineTo(336, 300); g.lineTo(190, 300); g.closePath(); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
-      rr(g, 160, 222, 206, 16, 6); fs(g, GOLD, 4);
+      for (const y of MG.yards) { rr(g, 120, y - 18, 1360, 34, 16); fs(g, WOODD, 8); g.fillStyle = WOOD; g.fillRect(132, y - 12, 1336, 8); for (const x of [140, 1460]) { circ(g, x, y, 15); fs(g, GOLD, 5); } }
       // a lantern hung from each lowest yard end
-      for (const x of [200, 1400]) { g.beginPath(); g.moveTo(x, 876); g.lineTo(x, 930); g.strokeStyle = O; g.lineWidth = 5; g.stroke(); lantern(g, x, 926, 110, 5); }
+      for (const x of [200, 1400]) { g.beginPath(); g.moveTo(x, 876); g.lineTo(x, 930); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); lantern(g, x, 926, 110, 5); }
     }, 0.72);
   }
   function sails() {   // three sails, one under each yard, cream with gold edging; the big one has the heart
@@ -1122,7 +1398,6 @@ window.PIRATE = (() => {
         g.save(); path(); g.clip();
         // the billow: a soft shade on the leeward side, a bright belly where the wind fills it
         ell(g, cx + w * 0.55, y0 + hgt * 0.6, w * 0.65, hgt * 0.8); g.fillStyle = "rgba(200,160,110,.2)"; g.fill();
-        ell(g, cx - w * 0.25, y0 + hgt * 0.5, w * 0.45, hgt * 0.38); g.fillStyle = "rgba(255,255,255,.45)"; g.fill();
         // the cloths: seams down the sail, stitched, bowing with the billow
         for (let k = 1; k < 8; k++) { const x = cx - w + k * w * 0.25; g.beginPath(); g.moveTo(x, y0); g.quadraticCurveTo(x + (k - 4) * 12, y0 + hgt * 0.6, x, y1 + 30); g.strokeStyle = SAILD; g.lineWidth = 5; g.stroke(); g.setLineDash([6, 10]); g.strokeStyle = "rgba(170,130,85,.55)"; g.lineWidth = 2.5; g.stroke(); g.setLineDash([]); }
         // the reef band with its little reef points (ties) dangling
@@ -1146,7 +1421,8 @@ window.PIRATE = (() => {
         if (r === 2) {   // the heart emblem on the big course sail, with the gold keys
           const hx = cx, hy = y0 + hgt * 0.46, hs = hgt * 0.32;
           g.beginPath(); g.moveTo(hx, hy + hs * 0.6); g.bezierCurveTo(hx - hs * 1.3, hy - hs * 0.2, hx - hs * 0.6, hy - hs * 1.1, hx, hy - hs * 0.35); g.bezierCurveTo(hx + hs * 0.6, hy - hs * 1.1, hx + hs * 1.3, hy - hs * 0.2, hx, hy + hs * 0.6); g.closePath(); fs(g, CORAL, 8);
-          ell(g, hx - hs * 0.42, hy - hs * 0.42, hs * 0.16, hs * 0.09, -0.6); g.fillStyle = "rgba(255,255,255,.7)"; g.fill();
+          g.beginPath(); g.moveTo(hx, hy + hs * 0.38); g.bezierCurveTo(hx - hs * 0.95, hy - hs * 0.15, hx - hs * 0.45, hy - hs * 0.8, hx, hy - hs * 0.2); g.bezierCurveTo(hx + hs * 0.45, hy - hs * 0.8, hx + hs * 0.95, hy - hs * 0.15, hx, hy + hs * 0.38); g.closePath(); g.strokeStyle = "#ffd0c6"; g.lineWidth = 7; g.stroke();   // (prop audit) a stitched inner line, no shine
+          for (const d of [-1, 1]) { A.star(g, hx + d * hs * 1.55, hy - hs * 0.1, hs * 0.26, hs * 0.11); fs(g, GOLDL, 5); }
         }
       });
     }, 0.75);
@@ -1182,19 +1458,46 @@ window.PIRATE = (() => {
       }
     }, 1.5);
   }
-  function gangRail() {   // the gangplank's rope rail on its posts
+  function gangRail() {   // (prop audit) a turned deck baluster with a brass ball cap, the rail rope wrapped twice
+    // round its neck, thick swags each way, a knotted tassel hanging from the wrap
     return bake(300, 400, (g) => {
-      rr(g, 140, 120, 22, 280, 8); fs(g, WOODD, 5); circ(g, 151, 116, 14); fs(g, GOLD, 4);
-      rope(g, 0, 170, 300, 170, 40, 10);
+      const lw = 5;
+      shadow(g, 150, 396, 50, 4);
+      rope(g, 2, 176, 136, 168, 34, 13); rope(g, 164, 168, 298, 176, 34, 13);
+      const bal = () => { g.beginPath(); g.moveTo(132, 376); g.lineTo(132, 352); g.bezierCurveTo(114, 330, 114, 286, 136, 262); g.bezierCurveTo(144, 238, 138, 206, 140, 150); g.lineTo(160, 150); g.bezierCurveTo(162, 206, 156, 238, 164, 262); g.bezierCurveTo(186, 286, 186, 330, 168, 352); g.lineTo(168, 376); g.closePath(); };
+      bal(); g.fillStyle = WOOD; g.fill(); g.save(); bal(); g.clip(); g.fillStyle = WOODL; g.fillRect(110, 140, 30, 240); g.fillStyle = WOODD; g.fillRect(158, 140, 32, 240); g.restore(); bal(); fs(g, null, lw);
+      for (const y of [262, 352]) { rr(g, 126, y - 6, 48, 12, 5); fs(g, WOODD, 4); }
+      rr(g, 114, 374, 72, 24, 6); fs(g, WOODD, lw); g.fillStyle = WOOD; g.fillRect(118, 377, 50, 6);
+      rr(g, 128, 136, 44, 18, 6); fs(g, BRASS[0], 4.5);
+      circ(g, 150, 116, 20); fs(g, BRASS[0], lw); g.beginPath(); g.arc(150, 116, 20, -0.4, 1.4); g.lineTo(150, 116); g.closePath(); g.fillStyle = BRASS[1]; g.fill(); circ(g, 150, 116, 20); fs(g, null, lw); circ(g, 143, 109, 5); g.fillStyle = BRASS[2]; g.fill();
+      for (const y of [166, 182]) { g.beginPath(); g.moveTo(132, y - 4); g.quadraticCurveTo(150, y + 6, 168, y - 4); g.strokeStyle = O; g.lineWidth = 15; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 8; g.stroke(); g.setLineDash([4, 7]); g.strokeStyle = "#b98a52"; g.lineWidth = 4; g.stroke(); g.setLineDash([]); }
+      g.beginPath(); g.moveTo(160, 186); g.quadraticCurveTo(168, 206, 162, 226); g.strokeStyle = O; g.lineWidth = 13; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 7; g.stroke();
+      circ(g, 162, 230, 10); fs(g, "#d9b070", 4.5);
+      for (const d of [-5, 0, 5]) { g.beginPath(); g.moveTo(162 + d * 0.6, 238); g.lineTo(162 + d * 1.4, 256); g.strokeStyle = O; g.lineWidth = 7; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 3.5; g.stroke(); }
     });
   }
   const HELM = { w: 400, h: 520, hub: [200, 180], r: 150 };
-  function helmStand() {   // the helm's stand (the wheel turns live on top)
+  function helmStand() {   // (prop audit) the helm's carved pedestal: a stepped plinth, a tapered column lit on its
+    // upper left with a raised panel, gold bands, a gold compass-star inlay, an axle box behind the hub (the wheel turns live on top)
     return bake(HELM.w, HELM.h, (g) => {
-      shadow(g, 200, 510, 120, 10);
-      g.beginPath(); g.moveTo(150, 510); g.lineTo(170, 220); g.lineTo(230, 220); g.lineTo(250, 510); g.closePath(); fs(g, WOOD, 7);
-      rr(g, 120, 470, 160, 40, 12); fs(g, WOODD, 6);
-      g.beginPath(); g.moveTo(186, 260); g.lineTo(214, 260); g.moveTo(182, 360); g.lineTo(218, 360); g.strokeStyle = GOLD; g.lineWidth = 10; g.stroke();
+      const lw = 7;
+      shadow(g, 200, 512, 140, 8);
+      rr(g, 80, 470, 240, 42, 10); fs(g, WOODD, lw); g.fillStyle = WOOD; g.fillRect(86, 474, 228, 9); rr(g, 80, 470, 240, 42, 10); fs(g, null, lw);
+      rr(g, 106, 446, 188, 30, 9); fs(g, WOOD, lw); g.fillStyle = WOODL; g.fillRect(112, 450, 90, 7);
+      const col = () => { g.beginPath(); g.moveTo(126, 448); g.lineTo(150, 208); g.lineTo(250, 208); g.lineTo(274, 448); g.closePath(); };
+      col(); g.fillStyle = WOOD; g.fill();
+      g.save(); col(); g.clip(); g.fillStyle = WOODL; g.fillRect(110, 200, 52, 260); g.fillStyle = WOODD; g.fillRect(226, 200, 60, 260); g.restore(); col(); fs(g, null, lw);
+      g.beginPath(); g.moveTo(152, 430); g.lineTo(168, 262); g.lineTo(232, 262); g.lineTo(248, 430); g.closePath(); fs(g, WOODD, 5);   // the raised panel
+      g.beginPath(); g.moveTo(160, 422); g.lineTo(174, 270); g.lineTo(200, 270); g.lineTo(200, 422); g.closePath(); g.fillStyle = WOOD; g.fill();
+      for (const [y, w] of [[226, 112], [430, 150]]) { rr(g, 200 - w / 2, y, w, 18, 7); fs(g, GOLD, 5); g.fillStyle = GOLDD; g.fillRect(200 + w / 2 - 24, y + 4, 16, 10); }
+      // the compass star inlaid on the column's belly
+      g.save(); g.translate(200, 344);
+      g.beginPath(); for (let k = 0; k < 8; k++) { const a = -Math.PI / 2 + k * Math.PI / 4, r = k % 2 ? 12 : 30; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); fs(g, GOLDL, 4.5);
+      g.beginPath(); g.moveTo(0, -30); g.lineTo(6, -6); g.lineTo(0, 0); g.closePath(); g.moveTo(30, 0); g.lineTo(6, 6); g.lineTo(0, 0); g.closePath(); g.moveTo(0, 30); g.lineTo(-6, 6); g.lineTo(0, 0); g.closePath(); g.moveTo(-30, 0); g.lineTo(-6, -6); g.lineTo(0, 0); g.closePath(); g.fillStyle = GOLDD; g.fill();
+      circ(g, 0, 0, 6); fs(g, RED, 3.5); g.restore();
+      // the capital and the axle box behind the hub
+      rr(g, 132, 192, 136, 24, 9); fs(g, WOODD, lw); g.fillStyle = WOOD; g.fillRect(138, 196, 124, 7);
+      rr(g, 158, 138, 84, 62, 14); fs(g, WOOD, lw); g.fillStyle = WOODD; g.fillRect(214, 144, 22, 50); rr(g, 158, 138, 84, 62, 14); fs(g, null, lw);
     }, 1.3);
   }
   function wheel() {   // the ship's wheel: a rim, eight spokes with handles, a gold hub
@@ -1207,12 +1510,27 @@ window.PIRATE = (() => {
     });
   }
   const BELL = { w: 300, h: 520, hang: [150, 110] };
-  function bellFrame() {   // the ship's bell frame (the bell swings live)
+  function bellFrame() {   // (prop audit) the ship's bell frame: a stepped base, two posts with gold bands, knee
+    // braces, a crossbeam with carved scroll ends, a gold shackle the bell hangs from, a coil of line on a cleat
     return bake(BELL.w, BELL.h, (g) => {
-      shadow(g, 150, 512, 120, 10);
-      for (const x of [50, 250]) { rr(g, x - 14, 90, 28, 420, 8); fs(g, WOOD, 6); }
-      rr(g, 20, 70, 260, 36, 14); fs(g, WOODD, 6); circ(g, 150, 66, 16); fs(g, GOLD, 5);
-      rr(g, 10, 470, 280, 40, 12); fs(g, WOODD, 6);
+      const lw = 6;
+      shadow(g, 150, 512, 132, 8);
+      rr(g, 10, 470, 280, 42, 10); fs(g, WOODD, lw); g.fillStyle = WOOD; g.fillRect(16, 474, 268, 9); rr(g, 10, 470, 280, 42, 10); fs(g, null, lw);
+      rr(g, 30, 452, 240, 24, 8); fs(g, WOOD, lw); g.fillStyle = WOODL; g.fillRect(36, 456, 120, 6);
+      for (const x of [46, 254]) {
+        rr(g, x - 17, 92, 34, 364, 8); g.fillStyle = WOOD; g.fill(); g.save(); rr(g, x - 17, 92, 34, 364, 8); g.clip(); g.fillStyle = WOODL; g.fillRect(x - 17, 90, 9, 370); g.fillStyle = WOODD; g.fillRect(x + 4, 90, 14, 370); g.restore(); rr(g, x - 17, 92, 34, 364, 8); fs(g, null, lw);
+        for (const y of [130, 420]) { rr(g, x - 21, y, 42, 14, 5); fs(g, GOLD, 4); }
+        const d = x < 150 ? 1 : -1; g.beginPath(); g.moveTo(x + d * 14, 200); g.lineTo(x + d * 74, 108); g.strokeStyle = O; g.lineWidth = 24; g.stroke(); g.strokeStyle = WOOD; g.lineWidth = 15; g.stroke();
+      }
+      // a brass cleat on the right post with a coil of spare line hung on it
+      rr(g, 236, 300, 36, 12, 5); fs(g, BRASS[0], 4);
+      for (let k = 0; k < 2; k++) { g.beginPath(); g.ellipse(254, 336 + k * 6, 20 - k * 4, 30 - k * 4, 0, 0, Math.PI * 2); g.strokeStyle = O; g.lineWidth = 13; g.stroke(); g.strokeStyle = k ? "#d9b070" : "#e7c48a"; g.lineWidth = 7; g.stroke(); }
+      // the crossbeam with its carved scroll ends
+      rr(g, 34, 72, 232, 38, 10); fs(g, WOODD, lw); g.fillStyle = WOOD; g.fillRect(40, 77, 220, 10); rr(g, 34, 72, 232, 38, 10); fs(g, null, lw);
+      for (const d of [-1, 1]) { const ex = 150 + d * 116; circ(g, ex, 91, 20); fs(g, WOODD, lw); g.beginPath(); g.arc(ex, 91, 11, 0, Math.PI * 1.5); g.strokeStyle = WOODL; g.lineWidth = 6; g.stroke(); circ(g, ex, 91, 4); g.fillStyle = WOODK; g.fill(); }
+      circ(g, 150, 64, 12); fs(g, GOLD, 5);
+      rr(g, 128, 98, 44, 12, 4); fs(g, GOLD, 4);
+      g.beginPath(); g.moveTo(140, 104); g.lineTo(140, 116); g.arc(150, 116, 10, Math.PI, 0, true); g.lineTo(160, 104); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 4; g.stroke();
     }, 1.3);
   }
 
@@ -1261,12 +1579,31 @@ window.PIRATE = (() => {
       }
     }, 0.7);
   }
-  function stair() {   // a little wooden stair cut up into the rock, a lantern post at its foot
+  function stair() {   // (prop audit) a little wooden stair up into the rock: lit treads over darker risers, side
+    // stringers, a rope handrail on posts, the house brass lantern on a post at its foot
     return bake(300, 520, (g) => {
-      shadow(g, 150, 512, 130, 8);
-      for (let k = 0; k < 6; k++) { rr(g, 40 + k * 20, 470 - k * 70, 200 - k * 20, 50, 8); fs(g, k % 2 ? WOODL : HONEY, 5); }
-      rr(g, 240, 200, 14, 310, 5); fs(g, WOODD, 4); g.beginPath(); g.moveTo(247, 210); g.quadraticCurveTo(280, 190, 270, 150); g.strokeStyle = O; g.lineWidth = 6; g.stroke();
-      lantern(g, 270, 120, 70, 4);
+      const lw = 5, cx = 180, n = 6;
+      shadow(g, 170, 512, 136, 7);
+      const W = (k) => 170 - k * 12, Y = (k) => 466 - k * 66;
+      for (let k = n - 1; k >= 0; k--) {
+        const w = W(k), y = Y(k);
+        rr(g, cx - w / 2, y, w, 46, 4); fs(g, k % 2 ? WOOD : HONEY, lw); g.fillStyle = WOODD; g.fillRect(cx + w / 2 - 34, y + 4, 30, 38);
+        g.beginPath(); g.moveTo(cx - w / 2 + 10, y + 24); g.lineTo(cx + w / 2 - 44, y + 24); g.strokeStyle = WOODD; g.lineWidth = 3.5; g.stroke();
+        rr(g, cx - w / 2 - 4, y - 20, w + 8, 22, 5); fs(g, WOODL, lw);
+        for (const d of [-1, 1]) { circ(g, cx + d * (w / 2 - 10), y - 9, 3.2); g.fillStyle = WOODD; g.fill(); }
+      }
+      // the side stringers
+      for (const d of [-1, 1]) { g.beginPath(); g.moveTo(cx + d * (W(0) / 2 + 12), 512); g.lineTo(cx + d * (W(n - 1) / 2 + 12), Y(n - 1) - 14); g.strokeStyle = O; g.lineWidth = 26; g.stroke(); g.strokeStyle = d < 0 ? WOOD : WOODD; g.lineWidth = 16; g.stroke(); }
+      // the rope handrail on its posts (right side)
+      const rp = [0, 3, 5].map((k) => [cx + W(k) / 2 + 12, Y(k) - 20]);
+      for (const [x, y] of rp) { rr(g, x - 7, y - 64, 14, 70, 5); fs(g, WOODD, 4); circ(g, x, y - 66, 9); fs(g, GOLD, 4); }
+      for (let q = 0; q < rp.length - 1; q++) rope(g, rp[q][0], rp[q][1] - 52, rp[q + 1][0], rp[q + 1][1] - 52, 16, 7);
+      // the lantern post at the foot
+      rr(g, 52, 250, 20, 262, 6); fs(g, WOODD, lw); g.fillStyle = WOOD; g.fillRect(55, 254, 6, 254);
+      rr(g, 44, 486, 36, 26, 6); fs(g, STONE, lw);
+      g.beginPath(); g.moveTo(62, 258); g.quadraticCurveTo(58, 226, 36, 226); g.lineTo(36, 236); g.strokeStyle = O; g.lineWidth = 11; g.stroke(); g.strokeStyle = IRON[0]; g.lineWidth = 5; g.stroke();
+      circ(g, 62, 246, 9); fs(g, GOLD, 4);
+      brassLantern(g, 36, 236, 80, 4);
     }, 1.3);
   }
 
@@ -1663,21 +2000,61 @@ window.PIRATE = (() => {
   }
   // a rope bridge tower (760 x 1250, for 4940 world): two tall timber posts braced together, lanterns hung on them; the
   // main ropes rest on gold saddles at the top
-  function bTower() {
+  function bTower() {   // (prop audit) thick timber posts with climbing cleats, a planked lookout platform with a
+    // rope rail, braces, brass lanterns on brackets (glowing live at the posts' middles), a pennant on each post top
     return bake(760, 1250, (g) => {
+      const lw = 8;
+      // the braces under the platform
+      g.strokeStyle = O; g.lineWidth = 30; g.beginPath(); g.moveTo(104, 470); g.lineTo(656, 640); g.moveTo(656, 470); g.lineTo(104, 640); g.moveTo(104, 640); g.lineTo(656, 640); g.stroke();
+      g.strokeStyle = WOOD; g.lineWidth = 19; g.stroke();
       for (const x of [104, 656]) {
-        shadow(g, x, 1240, 80, 10);
-        rr(g, x - 38, 260, 76, 990, 16); g.fillStyle = WOOD; g.fill(); g.save(); rr(g, x - 38, 260, 76, 990, 16); g.clip(); g.fillStyle = WOODD; g.fillRect(x + 8, 250, 40, 1010); for (let y = 360; y < 1250; y += 180) { g.fillStyle = "#e7c48a"; g.fillRect(x - 40, y, 80, 16); } g.restore();
-        rr(g, x - 38, 260, 76, 990, 16); fs(g, null, 8);
-        ell(g, x, 290, 54, 22); fs(g, GOLD, 7);
-        circ(g, x, 250, 22); fs(g, GOLDL, 6);
+        shadow(g, x, 1240, 86, 10);
+        rr(g, x - 48, 260, 96, 990, 16); g.fillStyle = WOOD; g.fill(); g.save(); rr(g, x - 48, 260, 96, 990, 16); g.clip();
+        g.fillStyle = WOODL; g.fillRect(x - 48, 250, 22, 1010); g.fillStyle = WOODD; g.fillRect(x + 12, 250, 40, 1010);
+        for (let y = 520; y < 1250; y += 240) { g.fillStyle = IRON[0]; g.fillRect(x - 50, y, 100, 18); }
+        g.restore(); rr(g, x - 48, 260, 96, 990, 16); fs(g, null, lw);
+        for (let y = 800; y < 1220; y += 70) { rr(g, x - 40, y, 80, 18, 6); fs(g, WOODL, 5); }   // climbing cleats
+        // the pennant on its staff, the gold saddle the main rope rests on
+        rr(g, x - 7, 120, 14, 140, 5); fs(g, WOODD, 5);
+        const d = x < 380 ? 1 : -1; g.beginPath(); g.moveTo(x + d * 6, 128); g.quadraticCurveTo(x + d * 70, 140, x + d * 130, 158); g.lineTo(x + d * 6, 196); g.closePath(); fs(g, x < 380 ? CORAL : TEAL, 6);
+        circ(g, x, 116, 12); fs(g, GOLD, 5);
+        ell(g, x, 290, 62, 24); fs(g, GOLD, lw); g.fillStyle = GOLDD; g.fillRect(x + 20, 284, 30, 14);
+        circ(g, x, 252, 22); fs(g, GOLDL, 6);
+        // a lantern on its bracket
+        g.beginPath(); g.moveTo(x - 30, 640); g.lineTo(x, 640); g.lineTo(x, 676); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = IRON[0]; g.lineWidth = 8; g.stroke();
+        brassLantern(g, x, 672, 110, 6);
       }
-      g.strokeStyle = O; g.lineWidth = 26; g.beginPath(); g.moveTo(104, 420); g.lineTo(656, 420); g.moveTo(104, 380); g.lineTo(656, 560); g.moveTo(656, 380); g.lineTo(104, 560); g.stroke();
-      g.strokeStyle = WOODL; g.lineWidth = 16; g.stroke();
-      rr(g, 220, 440, 320, 70, 18); fs(g, NAVY, 6); words(g, "To the Stack", 380, 476, 290, 34, CREAM);
+      // the lookout platform and its rope rail
+      for (const x of [170, 290, 470, 590]) { rr(g, x - 9, 344, 18, 66, 5); fs(g, WOODD, 5); circ(g, x, 344, 10); fs(g, GOLD, 4); }
+      rope(g, 100, 356, 380, 356, 22, 9); rope(g, 380, 356, 660, 356, 22, 9);
+      g.save(); rr(g, 40, 404, 680, 46, 12); g.clip(); planks(g, 40, 404, 680, 46, 2, WOODL, HONEY, 6, 21); g.restore(); rr(g, 40, 404, 680, 46, 12); fs(g, null, lw);
+      rr(g, 220, 480, 320, 84, 18); fs(g, NAVY, 7); g.fillStyle = NAVYD; g.fillRect(232, 544, 296, 12); rr(g, 220, 480, 320, 84, 18); fs(g, null, 7);
+      for (const x of [270, 490]) { g.beginPath(); g.moveTo(x, 450); g.lineTo(x, 482); g.strokeStyle = O; g.lineWidth = 9; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 5; g.stroke(); }
+      words(g, "To the Stack", 380, 518, 290, 44, CREAM);
     }, 0.8);
   }
-  function bollard() { return bake(420, 300, (g) => { shadow(g, 210, 292, 150, 10); rr(g, 120, 90, 180, 200, 30); fs(g, WOODD, 7); ell(g, 210, 96, 92, 30); fs(g, WOOD, 7); for (const y of [170, 200]) { g.beginPath(); g.ellipse(210, y, 96, 22, 0, 0, Math.PI); g.strokeStyle = O; g.lineWidth = 16; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = 10; g.stroke(); } }); }
+  function bollard() {   // (prop audit) a cast-iron mushroom bollard on a riveted flange, the bridge's rope looped round its neck
+    return bake(420, 300, (g) => {
+      shadow(g, 210, 292, 156, 9);
+      const lw = 7;
+      rr(g, 86, 254, 248, 40, 12); fs(g, IRON[0], lw); g.fillStyle = IRON[1]; g.fillRect(250, 260, 76, 28); rr(g, 86, 254, 248, 40, 12); fs(g, null, lw);
+      g.fillStyle = IRON[2]; g.fillRect(96, 260, 120, 7);
+      for (const x of [112, 162, 258, 308]) { circ(g, x, 276, 6); fs(g, IRON[2], 3.5); }
+      const col = () => { g.beginPath(); g.moveTo(132, 256); g.quadraticCurveTo(150, 190, 144, 120); g.lineTo(276, 120); g.quadraticCurveTo(270, 190, 288, 256); g.closePath(); };
+      col(); g.fillStyle = IRON[0]; g.fill(); g.save(); col(); g.clip(); g.fillStyle = IRON[2]; g.fillRect(120, 110, 40, 150); g.fillStyle = IRON[1]; g.fillRect(232, 110, 70, 150); g.restore(); col(); fs(g, null, lw);
+      // the mushroom cap
+      g.beginPath(); g.moveTo(96, 124); g.quadraticCurveTo(96, 60, 210, 54); g.quadraticCurveTo(324, 60, 324, 124); g.quadraticCurveTo(210, 140, 96, 124); g.closePath(); fs(g, IRON[0], lw);
+      g.beginPath(); g.moveTo(240, 60); g.quadraticCurveTo(318, 70, 320, 120); g.quadraticCurveTo(290, 128, 262, 130); g.quadraticCurveTo(262, 84, 240, 60); g.closePath(); g.fillStyle = IRON[1]; g.fill();
+      g.beginPath(); g.moveTo(118, 104); g.quadraticCurveTo(130, 74, 180, 66); g.strokeStyle = IRON[2]; g.lineWidth = 9; g.stroke();
+      g.beginPath(); g.moveTo(96, 124); g.quadraticCurveTo(96, 60, 210, 54); g.quadraticCurveTo(324, 60, 324, 124); g.quadraticCurveTo(210, 140, 96, 124); g.closePath(); fs(g, null, lw);
+      circ(g, 210, 70, 9); fs(g, IRON[2], 4);
+      // the rope: two turns round the neck, then off to the bridge
+      const ropeS = (fn, w) => { fn(); g.strokeStyle = O; g.lineWidth = w + 9; g.stroke(); g.strokeStyle = "#e7c48a"; g.lineWidth = w; g.stroke(); g.setLineDash([6, 10]); g.strokeStyle = "#b98a52"; g.lineWidth = w * 0.45; g.stroke(); g.setLineDash([]); };
+      ropeS(() => { g.beginPath(); g.ellipse(210, 150, 80, 20, 0, 0.05, Math.PI - 0.05); }, 14);
+      ropeS(() => { g.beginPath(); g.ellipse(210, 176, 76, 20, 0, 0.05, Math.PI - 0.05); }, 14);
+      ropeS(() => { g.beginPath(); g.moveTo(286, 168); g.bezierCurveTo(330, 174, 360, 190, 396, 168); }, 14);
+    });
+  }
 
   // ---------- moving things by the road (returns true if it drew the sprite itself) ----------
   function ahead(sp) {
@@ -1731,7 +2108,7 @@ window.PIRATE = (() => {
       if (cl) g.restore();
       return true;
     }
-    if (k === "pxwlamp") { draw(SP.pxwlamp, sx, sy, ww, clip); const u = ww / 160; if (sy - 200 * u < clip) glowAt(g, sx + 40 * u, sy - 240 * u + 60 * u, 150 * u, t, sp.ph || 0); return true; }
+    if (k === "pxwlamp") { draw(SP.pxwlamp, sx, sy, ww, clip); const u = ww / 160; if (sy - 200 * u < clip) glowAt(g, sx + (WL.glass[0] - 80) * u, sy - (240 - WL.glass[1]) * u, 150 * u, t, sp.ph || 0); return true; }
     if (k === "pxhouse0" || k === "pxhouse1" || k === "pxhouse2") {   // a stilted house: smoke from its chimney
       const a = sp.seg != null ? KIT().fade(sp) : 1; if (a <= 0) return true;
       g.globalAlpha = a; draw(SP[k], sx, sy, ww, clip);
@@ -1968,21 +2345,30 @@ window.PIRATE = (() => {
       circ(g, 100, 100, 92); g.fillStyle = [WOOD, HONEY, WOODL][c]; g.fill();
       g.save(); circ(g, 100, 100, 92); g.clip();
       for (let x = 30; x < 200; x += 34) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 200); g.strokeStyle = "rgba(122,78,50,.45)"; g.lineWidth = 5; g.stroke(); }
-      ell(g, 130, 130, 90, 80); g.fillStyle = "rgba(122,78,50,.14)"; g.fill();
+      g.beginPath(); g.arc(100, 100, 92, -0.6, 2.2); g.arc(100, 100, 70, 2.2, -0.6, true); g.closePath(); g.fillStyle = [WOODD, WOOD, HONEY][c]; g.fill();   // (prop audit) a flat shaded rim, lower right
       g.restore();
       circ(g, 100, 100, 92); g.strokeStyle = O; g.lineWidth = 8; g.stroke();
-      circ(g, 100, 100, 80); g.strokeStyle = c === 1 ? GOLD : "#7c6a64"; g.lineWidth = 12; g.stroke();
-      A.star(g, 100, 100, 26, 12); g.fillStyle = "rgba(122,78,50,.45)"; g.fill();
-      circ(g, 60, 70, 8); g.fillStyle = O; g.fill();
+      circ(g, 100, 100, 80); g.strokeStyle = O; g.lineWidth = 18; g.stroke(); g.strokeStyle = c === 1 ? GOLD : "#7c6a64"; g.lineWidth = 11; g.stroke();
+      A.star(g, 100, 106, 28, 12); g.fillStyle = "rgba(110,62,32,.5)"; g.fill();
+      circ(g, 62, 66, 12); fs(g, WOODD, 4); circ(g, 62, 66, 5); g.fillStyle = WOODK; g.fill();   // the bung
+      for (const a of [0.4, 2.0, 3.6, 5.1]) { circ(g, 100 + Math.cos(a) * 80, 100 + Math.sin(a) * 80, 3.5); g.fillStyle = "#4f4446"; g.fill(); }   // hoop rivets
     });
   }
-  function waterBall() {   // a big wobbly water ball: clear blue, a ripple, a big shine
+  function waterBall() {   // (prop audit) a big wobbly water ball, flat: two blues, a cream wave crest, a little fish inside
     return bake(200, 200, (g) => {
-      circ(g, 100, 100, 92); g.fillStyle = "rgba(120,215,240,.92)"; g.fill();
-      g.save(); circ(g, 100, 100, 92); g.clip(); ell(g, 130, 140, 100, 80); g.fillStyle = "rgba(40,140,190,.35)"; g.fill();
-      g.beginPath(); g.moveTo(20, 110); g.quadraticCurveTo(60, 90, 100, 110); g.quadraticCurveTo(140, 130, 180, 110); g.strokeStyle = "rgba(255,255,255,.6)"; g.lineWidth = 6; g.stroke(); g.restore();
-      circ(g, 100, 100, 92); g.strokeStyle = "#3f7fa8"; g.lineWidth = 7; g.stroke();
-      ell(g, 64, 58, 26, 14, -0.7); g.fillStyle = "rgba(255,255,255,.9)"; g.fill(); circ(g, 92, 42, 7); g.fill();
+      circ(g, 100, 100, 92); g.fillStyle = "#7fd3ee"; g.fill();
+      g.save(); circ(g, 100, 100, 92); g.clip();
+      g.beginPath(); g.moveTo(0, 112); g.quadraticCurveTo(30, 94, 55, 108); g.quadraticCurveTo(80, 122, 105, 106); g.quadraticCurveTo(130, 90, 155, 106); g.quadraticCurveTo(180, 120, 200, 104); g.lineTo(200, 200); g.lineTo(0, 200); g.closePath(); g.fillStyle = "#4fb4dc"; g.fill();
+      g.beginPath(); g.moveTo(0, 112); g.quadraticCurveTo(30, 94, 55, 108); g.quadraticCurveTo(80, 122, 105, 106); g.quadraticCurveTo(130, 90, 155, 106); g.quadraticCurveTo(180, 120, 200, 104); g.strokeStyle = CREAM; g.lineWidth = 9; g.stroke();
+      ell(g, 136, 160, 70, 40); g.fillStyle = "#3f9fca"; g.fill();
+      // the fish
+      g.beginPath(); g.moveTo(70, 148); g.quadraticCurveTo(96, 126, 122, 146); g.quadraticCurveTo(96, 168, 70, 148); g.closePath(); g.moveTo(120, 146); g.lineTo(140, 132); g.lineTo(138, 160); g.closePath(); g.fillStyle = "#f2a14e"; g.fill();
+      g.beginPath(); g.moveTo(70, 148); g.quadraticCurveTo(96, 126, 122, 146); g.quadraticCurveTo(96, 168, 70, 148); g.closePath(); g.strokeStyle = O; g.lineWidth = 4; g.stroke();
+      g.beginPath(); g.moveTo(120, 146); g.lineTo(140, 132); g.lineTo(138, 160); g.closePath(); g.stroke();
+      circ(g, 82, 145, 3.5); g.fillStyle = O; g.fill();
+      for (const [x, y, r] of [[52, 70, 9], [70, 50, 6], [150, 62, 7]]) { circ(g, x, y, r); g.strokeStyle = CREAM; g.lineWidth = 4; g.stroke(); }
+      g.restore();
+      circ(g, 100, 100, 92); g.strokeStyle = "#2f74a0"; g.lineWidth = 8; g.stroke();
     });
   }
 
@@ -2061,7 +2447,7 @@ window.PIRATE = (() => {
     SP.pxfsign = M(signBoard("Lagoon Falls", "look right!", 380, 300, null));
     SP.pxssign = M(signBoard("Round the Stack", "down and down", 360, 300, null));
     SP.pxwsign = M(signBoard("Splash cannons!", "watch the shadows", 420, 320, null));
-    SP.pxcsign = M(signBoard("Treasure Cave", "gold inside!", 380, 300, (g) => { coin(g, 52, 60, 20, 4, 0.8); coin(g, 328, 60, 20, 4, 0.8); }));
+    SP.pxcsign = M(signBoard("Treasure Cave", "gold inside!", 380, 300, (g) => { for (const [x, y] of [[30, 30], [350, 30], [30, 176], [350, 176]]) coin(g, x, y, 15, 4, 0.8); }));   // (prop audit) the gold pins in the corners, clear of the words
     SP.pxjsign = M(signBoard("Jump off the bow!", "hold on tight", 380, 300, null));
     Object.assign(WORLD_W, { pxlamp: 620, pxpost: 330, pxboat0: 1500, pxboat1: 1700, pxboat2: 1600, pxbarrels: 900, pxcrates: 900, pxcoil: 700,
       pxhouse0: 2600, pxhouse1: 2600, pxhouse2: 2600, pxcliffw: 5200, pxrbridge: 7200, pxflag: 620, pxtsign: 1100, pxbsign: 1100, pxmap: 1500,
