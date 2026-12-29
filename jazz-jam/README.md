@@ -15,7 +15,7 @@ finger down and it rings out). There is no fail: a missed note still plays, more
   every 1.5 s). The stage: 0 dim and still; 1 the lights come up and the band sways; 2 the spotlights swing, the band
   bounces on the beat and the audience pops up at the front; 3 coloured beams, Pepper's cymbal shines, the audience
   claps, the strings take their colours, halo rings, bulbs down the sides of the bass; 4 everything full, the horns
-  lift, the marquee bulbs chase. Each level-up: a "Groove N!" plate, a soft dark cymbal swell (the only crash), a
+  lift, the marquee bulbs chase. Each level-up (no plate or words: the stage says it): a soft dark cymbal swell (the only crash), a
   medium haptic (heavy at 4). The music gets richer, not fizzier: the piano, horns and drums play out more, the band's
   lowpass opens (2.6 kHz at 0 to 7.8 kHz at 4, never higher), a low shelf warms the bass (0 to +3.6 dB) and the room
   reverb opens, and layers join on the beat (songs.js grooveLayers; each event's g is the level it needs): 2 a soft

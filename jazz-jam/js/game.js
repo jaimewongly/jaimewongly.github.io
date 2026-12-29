@@ -174,23 +174,14 @@
     Object.values(GS.players).forEach((g) => { g.style.transform = ""; });
     GS.crowdY = 44; GS.crowd.setAttribute("transform", `translate(0 ${CROWD_Y + 44})`); GS.up.hidden = true;
   }
-  // the level-up moment: a "Groove 3!" plate pops over the stage, in time with the crash on the next beat
+  // the curtain call's plate over the stage, so it reads as the show after the song (a groove level-up has no
+  // plate: the lights, bulbs, crash and fuller band say it)
   let upT = 0;
-  // the curtain call's own plate over the stage, so it reads as the show after the song
   function curtainPlate() {
     if (!GS) return;
     clearTimeout(upT);
-    const el = GS.up; el.hidden = false; el.className = "jg-up top curtain"; el.innerHTML = "<b>Curtain call!</b>"; void el.offsetWidth; el.classList.add("go");
+    const el = GS.up; el.hidden = false; el.className = "jg-up"; el.innerHTML = "<b>Curtain call!</b>"; void el.offsetWidth; el.classList.add("go");
     upT = setTimeout(() => { el.hidden = true; }, 1500);
-  }
-  function grooveUp(n, delay) {
-    if (!GS) return;
-    clearTimeout(upT);
-    upT = setTimeout(() => {
-      const el = GS.up; el.hidden = false; el.className = "jg-up" + (n >= 4 ? " top" : "");
-      el.innerHTML = `<b>Groove ${n}!</b>`; void el.offsetWidth; el.classList.add("go");
-      upT = setTimeout(() => { el.hidden = true; }, 1500);
-    }, Math.max(0, delay * 1000 - 30));
   }
   function soloLight(who) { if (stageBox.dataset.solo !== (who || "")) { if (who) stageBox.dataset.solo = who; else delete stageBox.dataset.solo; } }
   function pluckStage() { const g = stageBox.querySelector('.jz-p[data-who="lion"]'); if (!g) return; g.classList.remove("pl"); void g.getBBox; requestAnimationFrame(() => g.classList.add("pl")); }
@@ -530,7 +521,6 @@
       play.gl++; play.gf = play.gl >= 4 ? 1 : 0.15;
       const d = M.groove(play.gl, true);
       M.buzz(play.gl >= 4 ? "heavy" : "medium", d);
-      grooveUp(play.gl, d);
     }
     play.gf = Math.min(1, play.gf);
     drawLamps();
@@ -898,7 +888,7 @@
     seek(sec) { if (!play) return; M.start(play.plan, { chart: play.notes, from: sec, lead: 0.1 }); },
     // set the groove level by hand (for pictures): JAZZ.groove(4)
     // (pin: true holds it there, whatever the timing)
-    groove(n, pin) { if (!play) return; const up = n > play.gl; play.gl = Math.max(0, Math.min(4, n)); play.gf = 0.5; play.pin = pin ? play.gl : null; const d = M.groove(play.gl, up); if (up) grooveUp(play.gl, d); drawLamps(); return play.gl; },
+    groove(n, pin) { if (!play) return; const up = n > play.gl; play.gl = Math.max(0, Math.min(4, n)); play.gf = 0.5; play.pin = pin ? play.gl : null; M.groove(play.gl, up); drawLamps(); return play.gl; },
     // (falling: beads on the strings now; total: the song's length; for the end-of-song timeline test)
     state: () => play && { state: play.state, now: M.heard(), total: play.plan.total, falling: (() => { const now = M.heard(); if (now == null) return 0; const list = play.state === "song" ? play.notes : []; return list.filter((n) => (n.play || n.auto) && !n.judged && n.ts - now < play.travel && n.ts - now > -0.3).length; })(), groove: play.gl, fill: play.gf, word: play.fx.some((f) => f.kind === "word" && performance.now() - f.at < 250), solo: stageBox.dataset.solo || null },
   };
