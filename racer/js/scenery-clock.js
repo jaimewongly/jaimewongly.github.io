@@ -109,7 +109,7 @@ window.TICKTOCK = (() => {
   // ---------- the open lid: the inside of a hunter case's cover, engraved (drawn 1000 x 1000, 1 px = 18 world units) ----------
   // only its top half shows, laid along the road in thin columns, so everything on it is bold: broad rays, big leaves,
   // big embossed letters on a cartouche, a ribbon banner with rolled ends and a chunky engraved train. Baked as two
-  // quarters (the top half's left and right, 500 x 500 each at nearly 4x, a 2 px clear margin either side so no cut edge
+  // quarters (the top half's left and right, 500 x 500 each at 3.2x (4x cost 21 MB more), a 2 px clear margin either side so no cut edge
   // touches the canvas's side) so it stays crisp when you race right by it
   function lidArt(side) {
     return bake(504, 500, (g) => {
@@ -171,7 +171,7 @@ window.TICKTOCK = (() => {
       g.fillStyle = GOLDL; g.fillRect(8, 458, 984, 10);
       g.fillStyle = GOLDDD; for (let x = 16; x < 988; x += 22) g.fillRect(x, 472, 9, 28);
       rr(g, 3, 452, 994, 52, 6); g.strokeStyle = O; g.lineWidth = 7; g.stroke();
-    }, 3.96);
+    }, 3.2);
   }
   function hinge() {   // the lid's barrel hinge on the case edge: a screwed leaf plate, five knuckles on a pin (300 x 150)
     return bake(300, 150, (g) => {
