@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Hanagrams: puzzle checker</title>
+<style>body { font: 15px/1.4 system-ui, sans-serif; margin: 16px; background: #fbf1dd; color: #4a2f1c; } .bad { color: #b3261e; font-weight: 600; } pre { white-space: pre-wrap; }</style></head>
+<body>
+<h1>Hanagrams puzzle checker</h1>
+<p>Makes <code>?n=</code> flowers per difficulty (default 200) and proves each one independently: every word is a friendly
+answer word, used once; the start is not solved and no word starts finished; the letters are the answer's letters; the
+fewest swaps (<code>HANA.minSwaps</code>) is reached by playing hint swaps from the start (so it can be done in that many),
+it is at least half the tiles out of place, and the allowance gives spare swaps. Then the exact fewest-swaps count is
+checked against a brute-force breadth-first search on 300 small random mixes with doubled letters.</p>
+<pre id="out">working...</pre>
+<script src="../js/words.js"></script>
+<script src="../js/petal.js"></script>
+<script>
+setTimeout(() => {
+  const N = +(new URLSearchParams(location.search).get("n") || 200), out = [], bad = [], words = { 5: new Set(HANA_WORDS[5]), 7: new Set(HANA_WORDS[7]) };
+  for (const diff of ["easy", "medium", "hard"]) {
+    let mins = [], t0 = performance.now(), hints = 0;
+    for (let k = 0; k < N; k++) {
+      const seed = 1000 + k * 37, p = HANA.make(diff, seed), say = (m) => bad.push(`${diff} seed ${seed}: ${m}`);
+      if (!p) { say("no puzzle"); continue; }
+      if (!HANA.valid(p)) say("not valid");
+      const got = p.words.map((wd) => wd.map((ci) => p.sol[ci]).join(""));
+      got.forEach((w) => { if (!words[p.len].has(w)) say("not a friendly word: " + w); });
+      if (new Set(got).size !== got.length) say("a word twice");
+      if (p.words.some((wd) => wd.every((ci) => p.start[ci] === p.sol[ci]))) say("a word starts finished");
+      const out0 = p.start.filter((ch, i) => ch !== p.sol[i]).length;
+      if (p.min < Math.ceil(out0 / 2)) say("fewest below the lower bound");
+      if (!(p.allow > p.min)) say("no spare swaps");
+      let c = p.start.slice(), n = 0, s;
+      while ((s = HANA.bestSwap(p, c)) && n < 100) { [c[s[0]], c[s[1]]] = [c[s[1]], c[s[0]]]; n++; }
+      hints += n;
+      if (c.join("") !== p.sol.join("")) say("hint swaps do not finish it");
+      if (n !== p.min) say(`hint swaps took ${n}, fewest says ${p.min}`);
+      mins.push(p.min);
+    }
+    out.push(`${diff}: ${N} flowers, fewest swaps ${Math.min(...mins)} to ${Math.max(...mins)} (average ${(mins.reduce((a, b) => a + b, 0) / mins.length).toFixed(1)}), ${((performance.now() - t0) / N).toFixed(1)} ms each`);
+  }
+  // brute force: small mixes of letters with doubles, fewest swaps by breadth-first search
+  const r = HANA.rngOf(99);
+  for (let k = 0; k < 300; k++) {
+    const len = 4 + Math.floor(r() * 5), sol = Array.from({ length: len }, () => "abc"[Math.floor(r() * 3)]), cur = sol.slice();
+    for (let i = cur.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [cur[i], cur[j]] = [cur[j], cur[i]]; }
+    const goal = sol.join(""), seen = new Map([[cur.join(""), 0]]), q = [cur.join("")];
+    while (q.length && !seen.has(goal)) { const s = q.shift(), d = seen.get(s); for (let i = 0; i < len; i++) for (let j = i + 1; j < len; j++) { if (s[i] === s[j]) continue; const t = s.split(""); [t[i], t[j]] = [t[j], t[i]]; const ts = t.join(""); if (!seen.has(ts)) { seen.set(ts, d + 1); q.push(ts); } } }
+    const bf = seen.get(goal), mine = HANA.minSwaps(sol, cur);
+    if (bf !== mine) bad.push(`brute force ${cur.join("")} -> ${goal}: search ${bf}, minSwaps ${mine}`);
+  }
+  out.push("brute-force check: 300 small mixes");
+  document.getElementById("out").innerHTML = out.join("\n") + "\n\n" + (bad.length ? `<span class="bad">${bad.length} PROBLEMS</span>\n` + bad.slice(0, 40).join("\n") : "ALL GOOD");
+  document.title = bad.length ? "FAIL" : "PASS";
+}, 50);
+</script>
+</body>
+</html>

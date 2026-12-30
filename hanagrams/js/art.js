@@ -8,9 +8,9 @@ window.ART = (function () {
   const O = "#7a4e32", CREAM = "#fffaf3";
   const n = (v) => Math.round(v * 10) / 10;
   const C = {
-    sky: "#f6dfc6", sky2: "#f9e8d4", sun: "#fbefdc",
-    far: "#e6c4c2", far2: "#d9b2b6", farLine: "#d1a3aa",
-    hill1: "#c3cf98", hill2: "#a9be80", hill3: "#8fab69", bank: "#7d9a59", grassLine: "#6e8b4c",
+    sky: "#f3cfac", sky2: "#f7dcc0", sun: "#fae6cc",
+    far: "#d9a9a4", far2: "#c98f93", farLine: "#d1a3aa",
+    hill1: "#b5c785", hill2: "#9ab46f", hill3: "#80a05a", bank: "#7d9a59", grassLine: "#6e8b4c",
     pet: "#f5bccb", petL: "#fbdde4", petV: "#e695ab", heart: "#d6607f", stamen: "#b8476a", anther: "#f0c24e",
     pet2: "#f0a3b8", pet2L: "#f8cad5", pet2V: "#d97c97",
     bud: "#e2839d", budL: "#f0aabd", sepal: "#8a6a3a",
@@ -132,16 +132,14 @@ window.ART = (function () {
       `<path d="M${n(x - s * .95)},${n(y - s * .62)} Q${n(x)},${n(y - s * .4)} ${n(x + s * .95)},${n(y - s * .66)}" fill="none" stroke="${C.treeD}" stroke-width="${n(s * .14)}" stroke-linecap="round"/>` + fl;
   }
   // the temple on the far ridge: two curved roofs, a vermilion post, quiet and small
-  function temple(x, y, s) {
-    const roof = (cy, w, h) => `<path d="M${n(x - w)},${n(cy)} Q${n(x - w * .55)},${n(cy - h * .2)} ${n(x - w * .4)},${n(cy - h)} H${n(x + w * .4)} Q${n(x + w * .55)},${n(cy - h * .2)} ${n(x + w)},${n(cy)} Q${n(x)},${n(cy - h * .32)} ${n(x - w)},${n(cy)}Z" fill="${C.roof}" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>` +
-      `<path d="M${n(x - w * .75)},${n(cy - h * .25)} Q${n(x)},${n(cy - h * .5)} ${n(x + w * .75)},${n(cy - h * .25)}" fill="none" stroke="${C.roofL}" stroke-width="1.4" stroke-linecap="round"/>`;
-    return `<rect x="${n(x - s * .5)}" y="${n(y - s * .62)}" width="${n(s)}" height="${n(s * .62)}" fill="${C.wall}" stroke="${O}" stroke-width="1.6"/>` +
-      `<rect x="${n(x - s * .5)}" y="${n(y - s * .62)}" width="${n(s * .12)}" height="${n(s * .62)}" fill="${C.post}" stroke="${O}" stroke-width="1.3"/><rect x="${n(x + s * .38)}" y="${n(y - s * .62)}" width="${n(s * .12)}" height="${n(s * .62)}" fill="${C.post}" stroke="${O}" stroke-width="1.3"/>` +
-      `<rect x="${n(x - s * .2)}" y="${n(y - s * .42)}" width="${n(s * .4)}" height="${n(s * .42)}" fill="#c99a80" stroke="${O}" stroke-width="1.2"/>` +
-      roof(y - s * .58, s * .95, s * .32) +
-      `<rect x="${n(x - s * .32)}" y="${n(y - s * 1.08)}" width="${n(s * .64)}" height="${n(s * .22)}" fill="${C.wall}" stroke="${O}" stroke-width="1.4"/>` +
-      roof(y - s * 1.02, s * .7, s * .3) +
-      `<path d="M${n(x)},${n(y - s * 1.3)} V${n(y - s * 1.62)}" stroke="${O}" stroke-width="2" stroke-linecap="round"/><circle cx="${n(x)}" cy="${n(y - s * 1.45)}" r="${n(s * .05)}" fill="${C.anther}" stroke="${O}" stroke-width="1"/>`;
+  function temple(x, y, s) {   // a plain garden pavilion on the far ridge: one low roof on four posts, a rail
+    const w = s * .95, ry = y - s * .62;
+    return `<path d="M${n(x - w * .62)},${n(y)} V${n(ry)} M${n(x - w * .2)},${n(y)} V${n(ry)} M${n(x + w * .2)},${n(y)} V${n(ry)} M${n(x + w * .62)},${n(y)} V${n(ry)}" stroke="${O}" stroke-width="${n(s * .1)}" stroke-linecap="round"/>` +
+      `<path d="M${n(x - w * .62)},${n(y)} V${n(ry)} M${n(x - w * .2)},${n(y)} V${n(ry)} M${n(x + w * .2)},${n(y)} V${n(ry)} M${n(x + w * .62)},${n(y)} V${n(ry)}" stroke="#b07a52" stroke-width="${n(s * .05)}" stroke-linecap="round"/>` +
+      `<rect x="${n(x - w * .68)}" y="${n(y - s * .22)}" width="${n(w * 1.36)}" height="${n(s * .06)}" rx="1" fill="#b07a52" stroke="${O}" stroke-width="1.3"/>` +
+      `<rect x="${n(x - w * .78)}" y="${n(y - 1)}" width="${n(w * 1.56)}" height="${n(s * .1)}" rx="2" fill="${C.wall}" stroke="${O}" stroke-width="1.4"/>` +
+      `<path d="M${n(x - w)},${n(ry + 2)} Q${n(x - w * .4)},${n(ry - s * .1)} ${n(x - w * .2)},${n(ry - s * .4)} H${n(x + w * .2)} Q${n(x + w * .4)},${n(ry - s * .1)} ${n(x + w)},${n(ry + 2)} Z" fill="${C.roof}" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>` +
+      `<path d="M${n(x - w * .7)},${n(ry - s * .06)} Q${n(x)},${n(ry - s * .16)} ${n(x + w * .7)},${n(ry - s * .06)}" fill="none" stroke="${C.roofL}" stroke-width="1.4" stroke-linecap="round"/>`;
   }
   // a cluster of blossoms along a twig: count, and late (hidden until the win) extras
   function sprays(list, r, late) {
@@ -223,23 +221,24 @@ window.ART = (function () {
     }
     const hr = R * .2;
     let st = "", dots = "";
-    for (let k = 0; k < 14; k++) { const a = (k / 14) * Math.PI * 2 + .1, L = R * (k % 2 ? .3 : .36); st += `M${n(Math.cos(a) * hr * .3)},${n(Math.sin(a) * hr * .3)} L${n(Math.cos(a) * L)},${n(Math.sin(a) * L)} `; dots += `<circle cx="${n(Math.cos(a) * L)}" cy="${n(Math.sin(a) * L)}" r="${n(R * .022)}" fill="${C.anther}" stroke="${O}" stroke-width="${n(lw * .5)}"/>`; }
-    const heart = `<path d="${starD(hr, hr * .55, 5, 36)}" fill="${C.heart}" stroke="${O}" stroke-width="${n(lw * .8)}" stroke-linejoin="round"/><path d="${st}" stroke="${C.stamen}" stroke-width="${n(lw * .7)}" stroke-linecap="round" fill="none"/>${dots}`;
+    for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2 + .3, L = R * (k % 2 ? .27 : .32); st += `M${n(Math.cos(a) * hr * .3)},${n(Math.sin(a) * hr * .3)} L${n(Math.cos(a) * L)},${n(Math.sin(a) * L)} `; dots += `<circle cx="${n(Math.cos(a) * L)}" cy="${n(Math.sin(a) * L)}" r="${n(R * .016)}" fill="#c98a4a" stroke="${O}" stroke-width="${n(lw * .4)}"/>`; }
+    const heart = `<path d="${st}" stroke="${C.stamen}" stroke-width="${n(lw * .7)}" stroke-linecap="round" fill="none"/>${dots}` + blossom(0, 0, hr * .95, 36, { deep: true, lw: lw * .8 });
     return `<g transform="translate(${n(cx)} ${n(cy)})"><g class="mat-back" opacity="0"><g class="mat-back-in">${back}</g></g><g class="mat-front">${front}</g><g class="mat-heart">${heart}</g></g>`;
   }
 
   /* ---------- a tile ---------- */
   // a letter card, U square, at 0,0. st: "n" | "g" | "y". marks: the colour-blind marks (a leaf on green, a dot on gold)
   function tile(U, ch, st, o = {}) {
-    const T = TILE[st] || TILE.n, rx = U * .2, lw = o.lw || 5, lift = o.lift ? U * .1 : 0, ledge = o.lift ? U * .16 : U * .08;
+    const T = TILE[st] || TILE.n, rx = U * .2, lw = o.lw || 5, lift = o.lift ? U * .14 : 0, ledge = o.lift ? U * .2 : U * .08;
     let s = `<rect x="0" y="${n(ledge - lift)}" width="${U}" height="${U}" rx="${n(rx)}" fill="${T.ledge}" stroke="${O}" stroke-width="${lw}"/>`;
     s += `<rect x="0" y="${n(-lift)}" width="${U}" height="${U}" rx="${n(rx)}" fill="${T.face}" stroke="${O}" stroke-width="${lw}"/>`;
     // the inked light band just inside the edge, and a small paper fold in the top corner
     s += `<rect x="${n(U * .08)}" y="${n(U * .08 - lift)}" width="${n(U * .84)}" height="${n(U * .84)}" rx="${n(rx * .7)}" fill="none" stroke="${T.band}" stroke-width="${n(lw * .9)}"/>`;
-    if (o.marks && st === "g") s += `<g transform="translate(${n(U * .8)} ${n(U * .26 - lift)}) rotate(40)"><path d="M0,${n(U * .1)} C${n(-U * .07)},${n(U * .04)} ${n(-U * .06)},${n(-U * .06)} 0,${n(-U * .11)} C${n(U * .06)},${n(-U * .06)} ${n(U * .07)},${n(U * .04)} 0,${n(U * .1)}Z" fill="#4f7d33" stroke="${O}" stroke-width="${n(lw * .55)}"/></g>`;
-    else if (o.marks && st === "y") s += `<circle cx="${n(U * .8)}" cy="${n(U * .2 - lift)}" r="${n(U * .065)}" fill="#8a5c12" stroke="${O}" stroke-width="${n(lw * .5)}"/>`;
+    if (o.marks && st === "g") s += `<g transform="translate(${n(U * .8)} ${n(U * .25 - lift)}) rotate(40) scale(1.2)"><path d="M0,${n(U * .1)} C${n(-U * .07)},${n(U * .04)} ${n(-U * .06)},${n(-U * .06)} 0,${n(-U * .11)} C${n(U * .06)},${n(-U * .06)} ${n(U * .07)},${n(U * .04)} 0,${n(U * .1)}Z" fill="#4f7d33" stroke="${O}" stroke-width="${n(lw * .55)}"/></g>`;
+    else if (o.marks && st === "y") s += `<circle cx="${n(U * .8)}" cy="${n(U * .2 - lift)}" r="${n(U * .08)}" fill="#8a5c12" stroke="${O}" stroke-width="${n(lw * .5)}"/>`;
     s += `<text x="${n(U / 2)}" y="${n(U * .69 - lift)}" text-anchor="middle" font-family="Fredoka, 'Trebuchet MS', sans-serif" font-weight="600" font-size="${n(U * .6)}" fill="${T.text}">${ch.toUpperCase()}</text>`;
-    if (o.ring) s = `<rect x="${n(-U * .09)}" y="${n(-U * .09 - lift)}" width="${n(U * 1.18)}" height="${n(U * 1.18 + ledge)}" rx="${n(rx * 1.35)}" fill="none" stroke="#d9607e" stroke-width="${n(lw * 1.4)}"/>` + s;
+    if (o.ring) s = `<rect x="${n(-U * .11)}" y="${n(-U * .11 - lift)}" width="${n(U * 1.22)}" height="${n(U * 1.22 + ledge)}" rx="${n(rx * 1.4)}" fill="#c8485f" stroke="${O}" stroke-width="${n(lw)}"/>` +
+      `<rect x="${n(-U * .05)}" y="${n(-U * .05 - lift)}" width="${n(U * 1.1)}" height="${n(U * 1.1 + ledge)}" rx="${n(rx * 1.2)}" fill="none" stroke="${O}" stroke-width="${n(lw * .7)}"/>` + s;
     return s;
   }
 

@@ -55,7 +55,7 @@ button { cursor: pointer; }
 .order-read svg { width: 1.6em; height: 1.2em; overflow: visible; }
 
 /* ---------- board ---------- */
-#board-wrap { position: relative; width: min(100%, 560px, var(--fit-w, 100%)); min-width: min(100%, 160px); touch-action: none; }
+#board-wrap { position: relative; width: min(calc(100% - 10px), 560px, var(--fit-w, 100%)); min-width: min(100%, 160px); touch-action: none; }
 #board { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; overflow: visible; }
 .hint-slot { min-height: 52px; margin: -2px 0; width: 100%; display: flex; justify-content: center; align-items: center; pointer-events: none; }
 .hint-toast {
@@ -144,7 +144,7 @@ button { cursor: pointer; }
 /* iPad and big screens */
 @media (min-width: 700px) and (min-height: 700px) {
   .top, .tools { max-width: 760px; }
-  #board-wrap { width: min(100%, 640px, var(--fit-w, 100%)); }
+  #board-wrap { width: min(100%, 820px, var(--fit-w, 100%)); }
   .seg button { min-height: 46px; font-size: 1.1rem; }
   .tool { min-height: 52px; padding: 0 22px; font-size: 1.12rem; }
   .hint-toast { font-size: 1rem; }
@@ -184,7 +184,7 @@ button { cursor: pointer; }
 
 /* the status slip: the potted sapling that blossoms as words are finished, the swaps left, the words done */
 .status { gap: 12px; padding: 2px 16px 2px 6px; }
-#sapling { width: 46px; height: 54px; margin: -12px 0 -4px; overflow: visible; }
+#sapling { width: 60px; height: 70px; margin: -22px 0 -8px; overflow: visible; }
 .status .swaps.out b { color: #9a4a2a; }
 .status .words { color: #6a4a36; }
 
@@ -234,4 +234,19 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .drift { animation: none; top: var(--y); }
   .drift svg { animation: none; }
+}
+
+/* iPad and big screens: the header, pickers, status slip and buttons grow with the board */
+@media (min-width: 700px) and (min-height: 700px) {
+  .top, .tools { max-width: 700px; }
+  .hf { --hf-size: 34px; max-width: 700px; }
+  .hf .hf-tag { font-size: 15px; }
+  .hf-btn, .icon-btn { min-width: 54px; height: 54px; border-radius: 27px; font-size: 1.4rem; }
+  .sound-btn { width: 54px; } .sound-btn svg { width: 27px; height: 27px; }
+  .seg button { min-height: 52px; font-size: 1.25rem; }
+  .status { font-size: 1.35rem; padding: 6px 26px 6px 10px; gap: 18px; } .status b { font-size: 1.5rem; }
+  #sapling { width: 84px; height: 98px; margin: -30px 0 -10px; }
+  .tool { min-height: 60px; padding: 0 30px; font-size: 1.3rem; } .tool .hi { width: 26px; height: 26px; }
+  .tools { gap: 14px; }
+  .hint-toast { font-size: 1.15rem; }
 }

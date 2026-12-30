@@ -68,8 +68,8 @@
   const layers = {};
   const cellXY = (ci) => { const [r, c] = P().cells[ci]; return [c * PITCH, r * PITCH]; };
   function buildBoard() {
-    const p = P(), gw = p.w * PITCH - GAP, gh = p.h * PITCH - GAP, R = gw * (p.w === 7 ? 0.52 : 0.58);
-    const M = Math.max(30, R - gw / 2 + 8);
+    const p = P(), gw = p.w * PITCH - GAP, gh = p.h * PITCH - GAP, R = gw * (p.diff === "easy" ? 0.6 : p.w === 7 ? 0.52 : 0.58);
+    const M = p.diff === "easy" ? 48 : Math.max(30, R - gw / 2 + 8);   // Easy's pinwheel arms reach onto the petals; the petal tips may run past the board's box
     geo = { gw, gh, R, M };
     board.setAttribute("viewBox", `${n(-M)} ${n(-M)} ${n(gw + 2 * M)} ${n(gh + 2 * M)}`);
     board.innerHTML = "";
@@ -98,10 +98,11 @@
     const ar = (geo.gw + 2 * geo.M) / (geo.gh + 2 * geo.M);
     const top = wrap.getBoundingClientRect().top, below = document.querySelector(".tools").offsetHeight + document.querySelector(".hint-slot").offsetHeight + 40;
     const landscape = matchMedia("(orientation: landscape) and (max-height: 520px), (min-width: 1000px) and (min-aspect-ratio: 5/4)").matches;
-    const availH = landscape ? innerHeight - 24 : Math.max(220, innerHeight - top - below);
-    const cell = (Math.min(wrap.parentElement.clientWidth, 640) / (geo.gw + 2 * geo.M)) * U;
-    let w = Math.min(availH * ar, 640);
-    if (cell > 64) w = Math.min(w, (geo.gw + 2 * geo.M) * 64 / U);   // tiles never get huge on big screens
+    const availH = landscape ? innerHeight - 64 : Math.max(220, innerHeight - top - below);
+    const big = innerWidth >= 700 && innerHeight >= 700;
+    let w = Math.min(availH * ar, big ? 820 : 640);
+    const cell = (w / (geo.gw + 2 * geo.M)) * U, capCell = big ? 96 : 66;
+    if (cell > capCell) w = (geo.gw + 2 * geo.M) * capCell / U;   // tiles never get huge
     wrap.style.setProperty("--fit-w", Math.floor(w) + "px");
   }
   addEventListener("resize", () => { fitBoard(); drawWall(); });
@@ -371,10 +372,10 @@
     document.addEventListener("keydown", skip, true);
   }
   function storm(secs) {
-    const svg = $("storm"), w = innerWidth, h = innerHeight, r = ART.rngOf((P().seed | 0) + 5), N = innerWidth > 700 ? 130 : 90;
+    const svg = $("storm"), w = innerWidth, h = innerHeight, r = ART.rngOf((P().seed | 0) + 5), N = innerWidth > 700 ? 300 : 200;
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
     const pool = Array.from({ length: N }, (_, k) => ({
-      x0: -40 - r() * w * 1.3, y0: -80 + r() * h * 0.95, vx: w * (0.34 + r() * 0.3), vy: h * (0.05 + r() * 0.1), wob: 20 + r() * 40, ph: r() * 6.28, spin: (r() - .5) * 540, size: 8 + r() * 7, deep: k % 3 === 0,
+      x0: -40 - r() * w * 1.5, y0: -80 + r() * h * 0.95, vx: w * (0.4 + r() * 0.35), vy: h * (0.06 + r() * 0.12), wob: 20 + r() * 40, ph: r() * 6.28, spin: (r() - .5) * 540, size: 9 + r() * 9, deep: k % 3 === 0,
     }));
     svg.innerHTML = pool.map((q) => `<g class="sp" display="none"><g transform="scale(${n(q.size / 9)})">${ART.loosePetal(0, 0, 9, 0, q.deep ? ART.C.pet2 : ART.C.pet, 1.3)}</g></g>`).join("");
     const els = [...svg.querySelectorAll(".sp")], t0 = performance.now();
@@ -421,11 +422,11 @@
   const word = (w, sts, y, x0 = 0, extra = {}) => mini([...w].map((ch, i) => [ch, sts[i], x0 + i * 110, y, extra[i]]));
   const HOW = [
     () => ({ pic: sv("-20 -20 590 380", ART.mat(275, 170, 230, 5) + word("ltepa", "nygny", 0) + word("calil", "ynygn", 240) + mini([["e", "y", 0, 120], ["a", "n", 220, 120], ["l", "g", 440, 120]])),
-      text: "Every row and column of the flower is a <b>word</b>, but all the letters are <b>mixed up</b>." }),
+      text: "Every line of tiles in the flower, across and down, is a <b>word</b>, but all the letters are <b>mixed up</b>." }),
     () => ({ pic: sv("-30 -50 580 240", word("pteal", "gnygg", 40, 0, { 1: { lift: true, ring: true } }) + `<path d="M170,30 Q220,-40 270,30" fill="none" stroke="${ART.O}" stroke-width="18" stroke-linecap="round"/><path d="M170,30 Q220,-40 270,30" fill="none" stroke="#fbdde4" stroke-width="8" stroke-linecap="round"/><path d="M250,14 L276,38 L284,4Z" fill="#f2a9bb" stroke="${ART.O}" stroke-width="6" stroke-linejoin="round"/>`),
       text: "<b>Tap</b> a letter, then tap another to <b>swap</b> them. Or <b>drag</b> one onto the other." }),
     () => ({ pic: sv("-20 -20 560 160", word("patlo", "gygyn", 0)) + `<div class="key"><span>${sv("-8 -8 116 124", ART.tile(100, "", "g", { marks: marksOn() }))} right spot</span><span>${sv("-8 -8 116 124", ART.tile(100, "", "y", { marks: marksOn() }))} in this word, wrong spot</span><span>${sv("-8 -8 116 124", ART.tile(100, "", "n"))} not in this word</span></div>`,
-      text: "Here the word is PETAL. <b>Green</b> letters are home and stay put. A <b>gold</b> letter belongs in a word through its tile (across or down), just somewhere else." }),
+      text: "Here the word is PETAL. <b>Green</b> letters are home and stay put. A <b>gold</b> letter belongs in a word through its tile, just somewhere else. Where two words cross, it can be either one." }),
     () => ({ pic: sv("0 0 300 150", `<g transform="translate(40 18) scale(1.2)">${ART.sapling(3, 6)}</g><text x="170" y="70" font-family="Fredoka, sans-serif" font-size="26" font-weight="600" fill="#5a3a26">Swaps left</text><text x="210" y="112" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="40" font-weight="700" fill="#5a3a26">9</text>`),
       text: "Finish within your <b>swaps</b> (a perfect bloom uses the fewest). Run out and you can keep going. <b>Undo</b> is free, and <b>Hint</b> makes one good swap for you." }),
     () => ({ pic: sv("-34 -34 68 68", ART.blossom(0, 0, 28, 0, { lw: 2.2 })),
