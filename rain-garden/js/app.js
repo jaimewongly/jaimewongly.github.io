@@ -9,7 +9,7 @@
   const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const DIFF_NAME = { easy: "Easy", medium: "Medium", tricky: "Tricky" };
   const SIZE_NAME = { small: "5\u00d76", medium: "6\u00d77", large: "7\u00d78" };
-  const { CELL, PAD, COL } = ART;
+  const { CELL, PAD, RIM, COL } = ART;
   const Q = new URLSearchParams(location.search);
   const DEMO = Q.get("demo");   // test and picture pages never save
 
@@ -92,31 +92,47 @@
   function buildBoard() {
     const p = game.puzzle, W = p.C * CELL, H = p.R * CELL;
     SKY = skyFor();
-    vb = { x: -PAD - 6, y: -PAD - 6 - SKY, w: W + 2 * PAD + 12, h: H + 2 * PAD + 46 + SKY };
+    vb = { x: -RIM - 5, y: -RIM - 5 - SKY, w: W + 2 * RIM + 10, h: H + 2 * RIM + 50 + SKY + (SKY ? 0 : 14) };
     board.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
     board.innerHTML = `<defs><clipPath id="rg-foot"><rect x="${vb.x - 40}" y="${vb.y - 80}" width="${vb.w + 80}" height="${vb.h + 80}"/></clipPath></defs>`;
     layers = {};
-    ["sky", "skyBow", "hazel", "plot", "brook", "water", "bow", "arrows", "beds", "cans", "marks", "fx", "win", "peek"].forEach((k) => { layers[k] = el("g", { class: k }, board); });
+    ["far", "sky", "skyBow", "hazel", "plot", "brook", "water", "bow", "arrows", "beds", "cans", "marks", "fx", "win", "peek"].forEach((k) => { layers[k] = el("g", { class: k }, board); });
     layers.plot.innerHTML = ART.plot(p, p.g.length * 31 + p.beds.length);
     layers.brook.innerHTML = ART.brook(p);
     idleSky();
+    horizon();
+    wallSoon();
     // Hazel peeks in, a silent visitor (her picture is the house's baked party look): over the plot's top edge when
     // there's a sky band, else up over the brook's far bank
     if (SKY) {
       const hw = 84;
-      layers.hazel.innerHTML = `<image class="peek" href="img/hazel.png" x="${W - hw - 2}" y="${-PAD - 58}" width="${hw}" height="${hw}"/>`;
+      layers.hazel.innerHTML = `<image class="peek" href="img/hazel.png" x="${W - hw - 2}" y="${-RIM - 55}" width="${hw}" height="${hw}"/>`;
     } else {
-      const hw = 62;
-      layers.peek.innerHTML = `<image class="peek" href="img/hazel.png" x="${W + PAD - hw + 10}" y="${H + PAD + 2}" width="${hw}" height="${hw}" clip-path="url(#rg-foot)"/>`;
+      const hw = 54;   // sitting on the far bank, all of her in view
+      layers.peek.innerHTML = `<image class="peek" href="img/hazel.png" x="${W + RIM - hw + 6}" y="${H + 2 * RIM + 50 + 14 - 5 - RIM - hw}" width="${hw}" height="${hw}"/>`;
     }
     fitBoard();
   }
-  // two small white clouds drifting slowly across the sky band while you play
+  // two small cream clouds drifting slowly across the top of the sky band while you play
   function idleSky() {
     if (!SKY) { layers.sky.innerHTML = ""; return; }
     const W = game.puzzle.C * CELL;
-    layers.sky.innerHTML = `<g class="drift a"><g transform="translate(${(W * 0.2).toFixed(0)} ${-PAD - 22})">${ART.cloud(0, 0, Math.min(110, W * 0.3), COL.cloud, ART.O)}</g></g>` +
-      `<g class="drift b"><g transform="translate(${(W * 0.56).toFixed(0)} ${-PAD - 36})">${ART.cloud(0, 0, Math.min(80, W * 0.22), COL.cloud, ART.O)}</g></g>`;
+    layers.sky.innerHTML = `<g class="drift a"><g transform="translate(${(W * 0.16).toFixed(0)} ${-RIM - 49})">${ART.cloud(0, 0, Math.min(78, W * 0.24), COL.cloud, ART.O)}</g></g>` +
+      `<g class="drift b"><g transform="translate(${(W * 0.52).toFixed(0)} ${-RIM - 55})">${ART.cloud(0, 0, Math.min(60, W * 0.18), COL.cloud, ART.O)}</g></g>`;
+  }
+  // the garden's far edge: a few house trees and a shrub standing behind the top wall, clear of Hazel's corner
+  function horizon() {
+    layers.far.innerHTML = "";
+    if (!SKY || !window.HOUSE_TREES) return;
+    const W = game.puzzle.C * CELL, r = ART.rnd(game.puzzle.C * 13 + 5), y = -RIM + 13;   // the trunks stand behind the wall
+    const kinds = ["apple", "poplar", "oak", "blossom", "birch", "pine"];
+    const n = W >= 400 ? 5 : W >= 340 ? 4 : 3, span = W - 120;
+    let s = "";
+    for (let k = 0; k < n; k++) {
+      const x = 14 + (span * (k + 0.2 + r() * 0.5)) / n, kind = kinds[k % kinds.length];
+      s += HOUSE_TREES.svg(kind, x, y, 1.12, r());
+    }
+    layers.far.innerHTML = s;
   }
   // the cans whose water is shown (a can still pouring isn't, until its stream reaches the brook)
   const shownCans = () => (flowing ? game.cans.filter((c) => c !== flowing.can) : game.cans);
@@ -173,11 +189,11 @@
     const hits = cells.map((k, j) => ({ b: k, d: at[j] })).filter((h) => beds.has(h.b));
     const d = "M" + pts.map((q) => q.map((v) => v.toFixed(1)).join(",")).join(" L");
     const g = el("g", { class: "pour" }, layers.fx);
-    const w = 7.5;
-    const a = el("path", { d, fill: "none", stroke: ART.O, "stroke-width": w + 5.4, "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-dasharray": `${len.toFixed(1)} ${(len + 20).toFixed(1)}`, "stroke-dashoffset": len.toFixed(1) }, g);
+    const w = 6;
+    const a = el("path", { d, fill: "none", stroke: ART.O, "stroke-width": w + 5, "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-dasharray": `${len.toFixed(1)} ${(len + 20).toFixed(1)}`, "stroke-dashoffset": len.toFixed(1) }, g);
     const b = el("path", { d, fill: "none", stroke: COL.water, "stroke-width": w, "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-dasharray": `${len.toFixed(1)} ${(len + 20).toFixed(1)}`, "stroke-dashoffset": len.toFixed(1) }, g);
-    // the flowing stream goes under the beds and cans (the fx group sits on top, so move it down to just over the water)
-    layers.water.after(g);
+    // the flowing stream goes over the arrows and under the beds and cans (the fx group sits on top, so move it down)
+    layers.arrows.after(g);
     flowing = { can: c, passed: new Set(), raf: 0, g };
     const t0 = performance.now(), speed = reduceMotion() ? SPEED * 6 : SPEED;
     let k = 0;
@@ -251,9 +267,23 @@
     const c = el("circle", { class: "tap-ring", cx: x, cy: y, r: 22 }, layers.fx);
     setTimeout(() => c.remove(), 500);
   }
+  let peekT = 0;
   function peekBed([b, n]) {
     const have = bedCounts().get(b) || 0;
     Sfx.peek();
+    // the streams that reach this bed light up (the house outline) for a moment, so you can trace where its drops come from
+    clearTimeout(peekT); board.querySelectorAll(".peek-flow").forEach((e) => e.remove());
+    const p = game.puzzle, feed = shownCans().filter((c) => Garden.path(p, c).includes(b));
+    if (feed.length) {
+      const segs = new Map();
+      feed.forEach((c) => {
+        const cells = Garden.path(p, c), pts = ART.streamPts(p, cells), stop = cells.indexOf(b);
+        for (let k = 0; k < stop; k++) { const key = pts[k].join(",") + ">" + pts[k + 1].join(","); const sg = segs.get(key) || { a: pts[k], b: pts[k + 1], n: 0 }; sg.n++; segs.set(key, sg); }
+      });
+      const g = el("g", { class: "peek-flow" }); g.innerHTML = ART.streams([...segs.values()], true);
+      layers.arrows.after(g);
+      peekT = setTimeout(() => g.remove(), 1800);
+    }
     tip(have === n ? `This bed has just the ${n} drop${n === 1 ? "" : "s"} it needs.` : have > n ? `This bed needs ${n} drop${n === 1 ? "" : "s"} but gets ${have}: a can above it is watering it too much.` : `This bed needs ${n} drop${n === 1 ? "" : "s"}${have ? ` and has ${have}` : ""}.`, 3600);
   }
   function afterChange() {
@@ -349,7 +379,7 @@
   }
   addEventListener("resize", () => {
     if (game && vb && skyFor() !== SKY && !show) { snapFlow(true); buildBoard(); states = new Map(); render(false); if (game.solved) finishedLook(); }
-    fitBoard(); drawWall();
+    fitBoard(); wallSoon();
   });
 
   /* ---------- the win show ---------- */
@@ -432,7 +462,7 @@
     const p = game.puzzle, W = p.C * CELL, H = p.R * CELL;
     // along the top of the plot's frame on the left, sliding in from the edge
     // on the plot's top edge under the rainbow when there's a sky band, else along the brook bank
-    const sx = -PAD - 30 + x * (W * 0.3), sy = SKY ? -PAD + 2 : H + PAD + 2;
+    const sx = -PAD - 30 + x * (W * 0.3), sy = SKY ? -RIM + 1 : H + RIM + 2;
     return `<g class="snail">${ART.snail(sx, sy, 1.25)}</g>`;
   }
 
@@ -455,7 +485,7 @@
     const timers = [], rafs = [], at = (s, fn) => timers.push(setTimeout(fn, s * 1000));
     layers.win.innerHTML = ""; layers.bow.innerHTML = ""; layers.skyBow.innerHTML = "";
     // the sky dims a little under the clouds (a flat blue-grey veil over the plot)
-    const veil = el("rect", { x: -PAD, y: -PAD, width: W + 2 * PAD, height: H + 2 * PAD, rx: 17, fill: "#5d7a92", opacity: 0 }, layers.win);
+    const veil = el("rect", { x: -RIM, y: -RIM, width: W + 2 * RIM, height: H + 2 * RIM, rx: 16, fill: "#5d7a92", opacity: 0 }, layers.win);
     const flowersG = el("g", {}, layers.win), rainG = el("g", {}, layers.win), bowG = SKY ? layers.skyBow : layers.bow, snailG = el("g", {}, layers.win), cloudG = el("g", {}, SKY ? layers.skyBow.parentNode.insertBefore(document.createElementNS(SVGNS, "g"), layers.hazel) : layers.win);
     // three long flat clouds roll in from the sides
     const cy0 = SKY ? -PAD - 4 : 8, cw = SKY ? 0.34 : 0.4;
@@ -556,16 +586,18 @@
   function closeWinCard() { $("win-modal").hidden = true; }
 
   /* ---------- how to play ---------- */
-  function howPicture() {
-    // a little garden: one can's water feeds a 1 bed and then a 2 bed; a ring shows where a second can would top up the 2
-    const p = { R: 4, C: 3, g: "RDD" + "DDD" + "DDL" + "DDD", beds: [[4, 1], [7, 2]], cans: 2, sol: [0, 5] };
-    const W = p.C * CELL, H = p.R * CELL;
-    let s = ART.picture(p, [0], { seed: 3 });
-    const [x, y] = ART.cell(1, 2);
-    s += `<circle cx="${x}" cy="${y}" r="24" fill="none" stroke="#fffaf3" stroke-width="4" stroke-dasharray="7 6"/>`;
-    return `<svg viewBox="${-PAD - 6} ${-PAD - 6} ${W + 2 * PAD + 12} ${H + 2 * PAD + 52}" aria-hidden="true">${s}</svg>`;
+  // three close-up worked pictures, drawn with the game's own art (a corner of a garden each, big enough to read): a
+  // can just set down (its tap ring) with its water turning along the arrows, the beds it passes taking one drop each,
+  // and two streams meeting in a 1 bed, which gets 2 and droops
+  function howPicture(p, cans, ring) {
+    const W = p.C * CELL, H = p.R * CELL, m = RIM + 2;
+    let s = ART.picture(p, cans, { seed: 3 });
+    if (ring != null) { const [x, y] = ART.cell((ring / p.C) | 0, ring % p.C); s += `<circle cx="${x}" cy="${y}" r="25" fill="none" stroke="${ART.PAPER}" stroke-width="3.6" stroke-dasharray="7 5"/>`; }
+    return `<svg viewBox="${-m} ${-m} ${W + 2 * m} ${H + m + 14}" aria-hidden="true">${s}</svg>`;
   }
-  $("how-pic").innerHTML = howPicture();
+  $("how-a").innerHTML = howPicture({ R: 2, C: 2, g: "RD" + "DD", beds: [], cans: 1 }, [0], 0);
+  $("how-b").innerHTML = howPicture({ R: 3, C: 1, g: "DDD", beds: [[1, 1], [2, 2]], cans: 1 }, [0]);
+  $("how-c").innerHTML = howPicture({ R: 2, C: 3, g: "RDL" + "DDD", beds: [[4, 1]], cans: 2 }, [0, 2]);
   function openHow() { if (show) show.finish(); $("how-modal").hidden = false; $("how-modal").querySelector(".card").scrollTop = 0; $("how-close").focus({ preventScroll: true }); }
   function closeHow() { $("how-modal").hidden = true; }
   $("how-btn").onclick = openHow;
@@ -623,15 +655,25 @@
   window.addEventListener("pagehide", () => { snapFlow(true); persist(); });
 
   /* ---------- the wall ---------- */
+  // the hillside behind: trees and the flower border go only where nothing sits in front of them (busy boxes)
+  const BUSY = "header .hf-btn, .hf-plate, .seg, .status, #board-wrap, .hint-toast:not([hidden]), .tools .tool";
+  var wallKey = "", wallT = 0;
   function drawWall() {
     const w = innerWidth, h = innerHeight, svg = $("page-wall");
+    const busy = [...document.querySelectorAll(BUSY)].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height)
+      .map((r) => ({ l: r.left - 5, t: r.top - 5, r: r.right + 5, b: r.bottom + 5 }));
+    const key = w + "x" + h + ":" + busy.map((o) => [o.l, o.t, o.r, o.b].map(Math.round).join(",")).join(";");
+    if (key === wallKey) return;
+    wallKey = key;
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    svg.innerHTML = ART.wall(w, h);
+    svg.innerHTML = ART.wall(w, h, busy);
   }
+  function wallSoon() { clearTimeout(wallT); wallT = setTimeout(drawWall, 140); }
   drawWall();
+  addEventListener("load", wallSoon);
   $("orn").innerHTML = ART.ornament();
   $("tray-can").innerHTML = ART.canIcon();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBoard);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitBoard(); wallSoon(); });
 
   /* ---------- start ---------- */
   if (DEMO) {
