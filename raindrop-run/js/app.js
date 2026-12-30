@@ -555,7 +555,7 @@
     if (room) requestAnimationFrame(fitBoard);
     t.classList.toggle("bad", !!bad);
     t.classList.remove("show"); void t.offsetWidth; t.classList.add("show");
-    if (ms) tipTimer = setTimeout(() => { t.hidden = true; }, ms);
+    if (ms) tipTimer = setTimeout(() => { t.hidden = true; if (room && lessonOf(game && game.puzzle) == null) { document.body.classList.remove("tip-room"); fitBoard(); } drawWall(); }, ms);
   }
 
   // fit the garden so the header, tip line, tray and buttons all stay in view
