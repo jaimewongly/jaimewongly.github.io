@@ -11,7 +11,9 @@ html, body, button, a, input, select, textarea, label { touch-action: manipulati
   --ink: #7a4e32;          /* outlines and headings: the house brown */
   --text: #5b3d2a;
   --ink-soft: #9a7a62;
-  --cream: #f8ecd0;        /* the page: the tea shop's ivory wall (the same wall as Spot of Tea) */
+  --cream: #f8ecd0;        /* the stat boxes and the counter's cream edge */
+  --wall: #568c77;         /* the tea shop's jade wallpaper */
+  --linen: #fbf4e4;        /* the board: plain, calm linen squares (no prints under the numbers: the old quilt was too busy to read) */
   --paper: #fffaf3;        /* buttons, cards, the bubble */
   --ledge: #e3d2b4;        /* the flat ledge under buttons and cards */
   --lacquer: #b5683c;      /* titles */
@@ -20,8 +22,8 @@ html, body, button, a, input, select, textarea, label { touch-action: manipulati
   --teal-dark: #5fae9f;
   --digit: #2c6a6c;        /* the numbers: teal ink */
   --note: #8a8a84;
-  --thin: rgba(122, 78, 50, 0.16);   /* the board's thin lines, over the patches */
-  --box: #b39a80;          /* the 3x3 box lines */
+  --thin: rgba(122, 78, 50, 0.2);    /* the board's thin lines between squares */
+  --box: #7a4e32;          /* the 3x3 box lines: solid house brown, twice the cage stitches' weight */
   --act: #dd8a4a;          /* the selected cage's outline */
   --sel: #ffe08a;          /* the chosen blend, a started puzzle */
   --same: #c9e8e0;         /* a solved puzzle, a pressed tool */
@@ -41,15 +43,17 @@ html, body { margin: 0; min-height: 100%; }
 html { overflow-x: hidden; overscroll-behavior: none; }
 body { overflow-x: clip; }
 body {
-  /* the tea shop's wall: flat ivory with small scattered diamonds, placed by hand so they never line up */
-  background: var(--cream) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cpath fill='%23ecd9ac' d='M24 20l3.5 3.5-3.5 3.5-3.5-3.5zM103 9l3.5 3.5-3.5 3.5-3.5-3.5zM181 37l3.5 3.5-3.5 3.5-3.5-3.5zM236 12l3.5 3.5-3.5 3.5-3.5-3.5zM62 71l3.5 3.5-3.5 3.5-3.5-3.5zM139 84l3.5 3.5-3.5 3.5-3.5-3.5zM219 97l3.5 3.5-3.5 3.5-3.5-3.5zM14 121l3.5 3.5-3.5 3.5-3.5-3.5zM92 138l3.5 3.5-3.5 3.5-3.5-3.5zM171 151l3.5 3.5-3.5 3.5-3.5-3.5zM243 169l3.5 3.5-3.5 3.5-3.5-3.5zM44 187l3.5 3.5-3.5 3.5-3.5-3.5zM123 204l3.5 3.5-3.5 3.5-3.5-3.5zM198 223l3.5 3.5-3.5 3.5-3.5-3.5zM72 240l3.5 3.5-3.5 3.5-3.5-3.5z'/%3E%3C/svg%3E");
+  /* the tea shop's wallpaper (glow-up 2, 2026-12-29): deep jade with cream teacups, jade florets with gold hearts
+     and little jade leaf sprigs, in a half-drop so nothing lines up in rows */
+  background: var(--wall) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112'%3E%3Cg transform='translate(28 30) scale(1.0)' fill='%23e6d9b6'%3E%3Cellipse cx='0' cy='7.4' rx='10' ry='2.2'/%3E%3Cpath d='M-7.5,-4 H7.5 C7.5,3 4.5,6.4 0,6.4 C-4.5,6.4 -7.5,3 -7.5,-4Z'/%3E%3Cpath d='M6.6,-2.2 C11.6,-2.8 11.6,3.6 5.4,3.4' fill='none' stroke='%23e6d9b6' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M-1,-7.5 C-3,-9.5 1,-11 -1,-13.5' fill='none' stroke='%23e6d9b6' stroke-width='1.6' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(84 86) scale(1.0)' fill='%23e6d9b6'%3E%3Cellipse cx='0' cy='7.4' rx='10' ry='2.2'/%3E%3Cpath d='M-7.5,-4 H7.5 C7.5,3 4.5,6.4 0,6.4 C-4.5,6.4 -7.5,3 -7.5,-4Z'/%3E%3Cpath d='M6.6,-2.2 C11.6,-2.8 11.6,3.6 5.4,3.4' fill='none' stroke='%23e6d9b6' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M-1,-7.5 C-3,-9.5 1,-11 -1,-13.5' fill='none' stroke='%23e6d9b6' stroke-width='1.6' stroke-linecap='round'/%3E%3C/g%3E%3Cellipse cx='84' cy='25.355' rx='1.426' ry='2.3' fill='%237fae98' transform='rotate(0 84 28)'/%3E%3Cellipse cx='84' cy='25.355' rx='1.426' ry='2.3' fill='%237fae98' transform='rotate(72 84 28)'/%3E%3Cellipse cx='84' cy='25.355' rx='1.426' ry='2.3' fill='%237fae98' transform='rotate(144 84 28)'/%3E%3Cellipse cx='84' cy='25.355' rx='1.426' ry='2.3' fill='%237fae98' transform='rotate(216 84 28)'/%3E%3Cellipse cx='84' cy='25.355' rx='1.426' ry='2.3' fill='%237fae98' transform='rotate(288 84 28)'/%3E%3Ccircle cx='84' cy='28' r='1.265' fill='%23e0b040'/%3E%3Cellipse cx='28' cy='81.355' rx='1.426' ry='2.3' fill='%237fae98' transform='rotate(0 28 84)'/%3E%3Cellipse cx='28' cy='81.355' rx='1.426' ry='2.3' fill='%237fae98' transform='rotate(72 28 84)'/%3E%3Cellipse cx='28' cy='81.355' rx='1.426' ry='2.3' fill='%237fae98' transform='rotate(144 28 84)'/%3E%3Cellipse cx='28' cy='81.355' rx='1.426' ry='2.3' fill='%237fae98' transform='rotate(216 28 84)'/%3E%3Cellipse cx='28' cy='81.355' rx='1.426' ry='2.3' fill='%237fae98' transform='rotate(288 28 84)'/%3E%3Ccircle cx='28' cy='84' r='1.265' fill='%23e0b040'/%3E%3Cg transform='translate(56 58) rotate(-20)' fill='%237fae98'%3E%3Cpath d='M0,0 C2,-3 5,-3 7,-1 C5,1 2,1.5 0,0Z'/%3E%3Cpath d='M0,0 C-2,-3 -5,-3 -7,-1 C-5,1 -2,1.5 0,0Z'/%3E%3C/g%3E%3Cg transform='translate(0 56) rotate(30)' fill='%237fae98'%3E%3Cpath d='M0,0 C2,-3 5,-3 7,-1 C5,1 2,1.5 0,0Z'/%3E%3Cpath d='M0,0 C-2,-3 -5,-3 -7,-1 C-5,1 -2,1.5 0,0Z'/%3E%3C/g%3E%3Cg transform='translate(112 56) rotate(30)' fill='%237fae98'%3E%3Cpath d='M0,0 C2,-3 5,-3 7,-1 C5,1 2,1.5 0,0Z'/%3E%3Cpath d='M0,0 C-2,-3 -5,-3 -7,-1 C-5,1 -2,1.5 0,0Z'/%3E%3C/g%3E%3Cg transform='translate(56 0) rotate(160)' fill='%237fae98'%3E%3Cpath d='M0,0 C2,-3 5,-3 7,-1 C5,1 2,1.5 0,0Z'/%3E%3Cpath d='M0,0 C-2,-3 -5,-3 -7,-1 C-5,1 -2,1.5 0,0Z'/%3E%3C/g%3E%3Cg transform='translate(56 112) rotate(160)' fill='%237fae98'%3E%3Cpath d='M0,0 C2,-3 5,-3 7,-1 C5,1 2,1.5 0,0Z'/%3E%3Cpath d='M0,0 C-2,-3 -5,-3 -7,-1 C-5,1 -2,1.5 0,0Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 112px 112px;
   -webkit-tap-highlight-color: transparent;
 }
 button { font-family: inherit; color: inherit; cursor: pointer; }
 .hidden { display: none !important; }
 
 /* ---------------- menu ---------------- */
-#menu { max-width: 760px; margin: 0 auto; padding: 4px 16px 0; }
+#menu { max-width: 760px; margin: 0 auto; padding: 4px 16px 0; min-height: 100dvh; display: flex; flex-direction: column; }
 
 /* the panel under the blends: the counts, the play button and Carry on */
 .panel { margin-top: 18px; padding: 12px 12px 14px; border: 2.5px solid var(--ink); border-radius: 22px; background: var(--paper); box-shadow: 0 4px 0 var(--ledge); }
@@ -116,10 +120,12 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .scene { pointer-events: none; overflow: hidden; }
 .scene svg { display: block; width: min(100vw, 450px); height: auto; margin: 0 auto; overflow: visible; }
 /* in a game it sits along the bottom of the screen, behind everything, when the screen is tall enough to show it */
-.scene-play { position: fixed; left: 0; right: 0; bottom: 0; z-index: -1; display: none; }
+.scene-play { position: fixed; left: 0; right: 0; bottom: 0; z-index: -1; display: none; transform: translateY(var(--drop, 0px)); }
+.scene.tight .wall, .scene.tighter .mid { display: none; }   /* a long helper bubble: game.js leaves the window and shelves out (fitScene) */
 @media (min-height: 780px) and (max-width: 820px), (min-height: 900px) { .scene-play { display: block; } }
 /* on the menu it closes the page */
-.scene-menu { margin: 18px -16px 0; border-bottom: env(safe-area-inset-bottom, 0px) solid #b9794a; }   /* the counter runs down behind the home bar */
+@media (min-width: 700px) and (min-height: 1000px) { .scene-menu svg { width: min(100vw, 640px); } }
+.scene-menu { margin: 18px -16px 0; margin-top: auto; padding-top: 4px; border-bottom: env(safe-area-inset-bottom, 0px) solid #b9794a; }   /* the counter runs down behind the home bar */
 /* the cookie: whole, then a bite gone for every three boxes filled (game.js sets data-bites) */
 .scene .ck { display: none; }
 .scene:not([data-bites]) .ck0, .scene[data-bites="0"] .ck0, .scene[data-bites="1"] .ck1, .scene[data-bites="2"] .ck2, .scene[data-bites="3"] .ck3 { display: inline; }
@@ -138,9 +144,12 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
   border: 3px solid var(--ink);
   border-radius: 8px;
   overflow: hidden;
-  background: #fffaf3;
+  background: var(--linen);
   touch-action: manipulation;
+  /* a wooden tray frame round it, drawn outside its box so the board's size, border and place never change */
+  box-shadow: 0 0 0 2px #e2b986, 0 0 0 5.5px #c48e58, 0 0 0 8px var(--ink), 0 5px 0 8px var(--ink);
 }
+@media (max-width: 359px) { .board { box-shadow: 0 0 0 1.5px #e2b986, 0 0 0 4px #c48e58, 0 0 0 6px var(--ink), 0 4px 0 6px var(--ink); } }
 .cells { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(9, 1fr); }
 .cell {
   position: relative;
@@ -176,20 +185,20 @@ body.no-rowcol .cell.line::before, body.no-rowcol .cell.inbox::before { backgrou
 /* a cage's sum: a number on a small cream tab in its first square's corner, clear of the stitching */
 .cell .sum {
   position: absolute; top: calc(var(--cell) * 0.05); left: calc(var(--cell) * 0.05);
-  font-size: max(10.5px, calc(var(--cell) * 0.32));
-  line-height: 1;
+  font-size: max(12px, calc(var(--cell) * 0.37));
+  line-height: 0.92;
   font-weight: 700;
-  padding: 0 calc(var(--cell) * 0.05);
-  background: var(--paper);
+  padding: calc(var(--cell) * 0.025) calc(var(--cell) * 0.055) calc(var(--cell) * 0.015);
+  background: #fffaf0;
   border-radius: calc(var(--cell) * 0.1);
-  box-shadow: 0 0 0 1px #c9ad86;
+  box-shadow: 0 0 0 1.2px #b58d66;
   z-index: 3;
-  color: var(--ink);
+  color: #5b3d2a;
   transform-origin: 0 0;
   font-variant-numeric: tabular-nums;
 }
 .cell .sum.over { color: var(--bad); }
-.cell .sum.ok { color: var(--good); }
+.cell .sum.ok { color: #2f7a4f; background: #dcefd2; }   /* a cage that adds up: a green tab, never the digits' teal */
 .cell .sum.pop { animation: pop 0.5s; }
 @keyframes pop { 40% { transform: scale(1.5); } }
 /* notes: a 3x3 of small numbers inside the stitching; in a cage's first square they sit under the sum's tab */
@@ -197,19 +206,19 @@ body.no-rowcol .cell.line::before, body.no-rowcol .cell.inbox::before { backgrou
   position: absolute;
   inset: 17% 8% 9% 8%;
   display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr));
-  font-size: max(8px, calc(var(--cell) * 0.225));
-  font-weight: 500; line-height: 0.9;
-  color: #6f6a62;   /* pencil grey, dark enough to stay crisp on every patch */
+  font-size: max(9.5px, calc(var(--cell) * 0.25));
+  font-weight: 600; line-height: 0.9;
+  color: #66574a;   /* pencil: a warm brown-grey, dark enough to stay crisp on the linen and every highlight */
   pointer-events: none;
 }
-.cell.has-sum .notes { top: max(39%, 12.7px); bottom: 3%; }
+.cell.has-sum .notes { top: max(47%, 15px); bottom: 1%; font-size: max(8px, calc(var(--cell) * 0.215)); }
 .notes span { display: flex; align-items: center; justify-content: center; }
 .notes span.hit { color: var(--digit); font-weight: 700; background: var(--same-cell); border-radius: 50%; }
 
 .cages { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
 .cages path { fill: none; vector-effect: non-scaling-stroke; }
 .ln-thin { stroke: var(--thin); stroke-width: 1; }
-.ln-box { stroke: var(--box); stroke-width: 3; }
+.ln-box { stroke: var(--box); stroke-width: 3.2; }
 /* a cage's stitched outline, just inside its squares; game.js gives every side its own whole number of stitches */
 .ln-cage { stroke: var(--ink); stroke-width: max(1.6px, calc(var(--cell) * 0.036)); stroke-linecap: round; }
 .ln-act { stroke: none; stroke-width: 3; stroke-linecap: round; }
@@ -421,6 +430,7 @@ body .hf { --hf-ink: var(--ink); --hf-title: var(--lacquer); --hf-tag: var(--ink
   .play-area { flex-direction: column; align-items: center; gap: 16px; }
   .board-wrap { --size: min(820px, calc(100vw - 64px), calc(100dvh - 470px)); }
   .side { width: min(100%, 760px); gap: 14px; }
+  .scene-play { bottom: -38px; }   /* the counter sits lower, so the cosy teapot shows under Start over */
   .pad { grid-template-columns: repeat(9, 1fr); gap: 8px; }
   .pad button { aspect-ratio: auto; height: 64px; padding: 0; font-size: 1.75rem; }
   .pad button .left { display: none; }

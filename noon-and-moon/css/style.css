@@ -216,9 +216,14 @@ html.nm-tall #app { height: auto; min-height: 100dvh; }
   :root { --gap: 2px; }
   .board { border-width: 2.5px; border-radius: 14px; }
 }
+/* small phones: the four buttons stay on one row (a wrapped Hint fell off the bottom at 320 and 360 wide) */
+@media (max-width: 379px) {
+  .controls { flex-wrap: nowrap; gap: 5px; }
+  .btn { padding: 0 8px; font-size: 15.5px; white-space: nowrap; }
+}
 @media (max-width: 359px) {
-  .btn { padding: 0 6px; font-size: 15px; }
-  .controls { gap: 4px; }
+  .btn { padding: 0 5px; font-size: 14.5px; border-width: 2px; }
+  .controls { gap: 3px; }
 }
 @media (max-height: 640px) {
   .hint { display: none; }

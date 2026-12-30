@@ -403,7 +403,7 @@ window.ARCADE_GAMES = [
   {
     id: "teacup-cryptics", name: "Teacup Cryptics", url: "/cryptic-crosswords/", img: "img/teacup-cryptics.jpg", saves: ["teacup-cryptics-"],
     fresh: "2026-12-27T23:45-06:00",   // 10 new cryptics (word-levels)
-    blurb: "Cozy cryptic crosswords. Every clue explains itself.", color: "#e7b9b6", tags: ["puzzle", "cozy"],
+    blurb: "Cozy cryptic crosswords. Every clue explains itself.", color: "#e8bcb0", tags: ["puzzle", "cozy"],
     read(s) {
       const all = s.vals(s.json("teacup-cryptics-progress-v1"));
       const done = all.filter((p) => p && p.done).length;
@@ -529,7 +529,7 @@ window.ARCADE_GAMES = [
   // Teatime Sums: was Patchwork Sums (renamed with the Teatime reskin, Jaime 2026-12-23); id and address unchanged
   {
     id: "patchwork-sums", name: "Teatime Sums", url: "/patchwork-sums/", img: "img/patchwork-sums.jpg", saves: ["bento."],
-    blurb: "Killer Sudoku at a cozy tea table.", color: "#cddfbe", tags: ["puzzle"],
+    blurb: "Killer Sudoku at a cozy tea table.", color: "#bbddd0", tags: ["puzzle"],
     read(s) {
       // endless only since 2026-12-27 (no ready-made puzzles): counts and best times live in bento.endless per blend
       const ends = s.vals(s.json("bento.endless")).filter((e) => e && typeof e === "object");
@@ -775,7 +775,7 @@ window.ARCADE_GAMES = [
       const w = s.json("cozy.wardrobe"), n = w ? Object.keys(w).filter((k) => k !== "v" && w[k] && Object.keys(w[k]).length).length : 0;
       return { stats: [n && `${n} dressed`] };
     } },
-  { id: "kakuro", name: "Dim Sums", url: "/kakuro/", img: "img/kakuro.jpg", saves: ["kakuro."], blurb: "Number crosswords where every run adds up just right, served with dim sum.", color: "#bfdecf", tags: ["puzzle", "cozy"],
+  { id: "kakuro", name: "Dim Sums", url: "/kakuro/", img: "img/kakuro.jpg", saves: ["kakuro."], blurb: "Number crosswords where every run adds up just right, served with dim sum.", color: "#e7c5b6", tags: ["puzzle", "cozy"],
     read(s) {
       // endless only since 2026-12-27: wins counts every puzzle ever solved (an older save: its levels and Endless)
       const w = s.json("kakuro.wins");

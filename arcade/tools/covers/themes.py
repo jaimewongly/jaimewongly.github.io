@@ -30,7 +30,7 @@ T = {
   "circuit-trace": (168, 'lay("chip", "pad")', (36, 84), (40, 80)),
   "fish-tanks":      (196, 'lay("fish", "bubble")', (58, 84), None),
   "hive-five":       (46,  '[["flower", 36, 38, 0, .9], ["spark", 110, 34, 0, .8], ["dot", 74, 76], ["flower", 108, 108, 20, .8], ["spark", 38, 114, 0, .7]]', {"w": "#f7e3a8", "i": "#efd087", "T": 150}, (85, 80)),
-  "teacup-cryptics": (3,   'lay("cup", "leaf")', (60, 79), (50, 81)),   # glow-up 8: the terracotta-rose tea-room wall (3, kept 20+ deg from Sweet Sleuth)
+  "teacup-cryptics": (13,  'lay("cup", "leaf")', {"w": "#eba896", "i": "#df927e"}, (55, 80)),   # the game's own terracotta-rose wall and print tone (nits 12-29: hue 3 read pinker than the game)
   "sweet-sleuth": (24,  'lay("bonbon", "star")', (52, 85), (50, 82)),
   "little-constellations": (262, '[["spark", 32, 34, 0, 1], ["dot", 98, 26, 0, 1, "g"], ["star", 104, 96, 12, .8], ["dot", 30, 108], ["spark", 70, 70, 0, .55, "g"], ["dot", 120, 58, 0, .7]]', {"w": "#7a6caa", "i": "#887bb6", "g": "#a397cc", "T": 140, "dark": 1}, (45, 85)),
   "sparkle-swap":    (226, 'lay("gem", "spark")', (62, 88), (50, 84)),
@@ -47,7 +47,7 @@ T = {
   "mole-pop":        (92,  'lay("clover", "sprout", "flower")', {"w": "#c9e1ab", "i": "#b4d391"}, (45, 80)),
   "fours-company":   (30,  'lay("four", "heart")', (82, 85), (75, 82)),   # Four's Company: its orange category banner and gold tiles
   "galaxies":        (356, 'lay("imp", "swirl")', (64, 88), (58, 85)),
-  "patchwork-sums": (92,  'lay("button", "stitch")', (34, 84), (34, 81)),   # Teatime Sums: tea-tin sage
+  "patchwork-sums": (157, 'lay("cup", "flower")', {"w": "#568c77", "i": "#7fae98", "T": 140, "dark": 1}, (34, 80)),   # Teatime Sums glow-up 13: the tea shop's jade teacup wallpaper (dark: the board is cream)
   "little-pinball": (8,   'lay("star", "marble")', (70, 88), (60, 85)),   # its red-and-cream cabinet
   "parcel-post": (28,  'lay("stamp", "bow")', (58, 81), (56, 80)),   # kraft-paper caramel
   "cake-stacks": (51,  'lay("cake", "cherry")', (80, 85), (78, 81)),   # butter-cream, the game's own yellow (clear of Little Pinball's cherry)
@@ -71,7 +71,7 @@ T = {
   "carousel": (222, 'lay("star", "bulb")', (56, 88), (50, 85)),   # Merry Rounds: its periwinkle sky (kept 20+ deg from Lofty's)
   "balloon-heights": (196, 'lay("balloon", "cloud")', (58, 87), (52, 84)),   # Lofty: the open sky its balloons fly in
   "carrot-patch":    (100, 'lay("carrot", "clover")', (44, 82), (42, 80)),
-  "kakuro": (150, 'lay("dumpling", "leaf")', (32, 84), (32, 81)),   # Dim Sums: jade, the teahouse's tea
+  "kakuro": (18, 'lay("dumpling", "leaf")', {"w": "#a8452f", "i": "#bc5940", "g": "#e3ab5c", "T": 136, "dark": 1}, (50, 81)),   # Dim Sums: the teahouse's persimmon-lacquer wall (glow-up 10, 2026-12-29; the tan steamer board pops on it)
   "double-bubble-frosting": (338, 'lay("cupcake", "heart")', (66, 89), (60, 86)),
   # the five newer games (folded in from their own tile pages 2026-12-29)
   "marble-run": (285, 'lay("gear", "marble", "bell")', (40, 87), (38, 85)),   # the clock tower's lavender paper (pinker, clear of Stained Glass's blue)

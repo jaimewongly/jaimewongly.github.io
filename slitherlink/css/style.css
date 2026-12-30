@@ -287,4 +287,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
   font-size: 14px; font-weight: 500; color: #5a4636; background: #fffaf3; border: 2px solid #7a4e32; border-radius: 999px; padding: 2px 12px; opacity: .92; }
 .skip-chip[hidden] { display: none; }
 html { overflow-x: hidden; overscroll-behavior: none; }
+
+/* ================= Glow-up 12 (2026-12-29): the Station waiting room =================
+   Ochre wheel-print wallpaper, a walnut dado and an oak floor (THEME.scenery), and the board is the station's
+   model-railway table: the same green mat, pegs and planks, in a walnut rim. Art only: sizes and taps are unchanged. */
+:root { --bg: #d99a48; }
+.board { box-shadow: inset 0 0 0 6px #9e6c48, inset 0 0 0 8px var(--outline), 0 5px 0 #5a3e2a; }
+/* words that sit on the wall get a cream card, so they read as well as on the old pale sky */
+/* the hint card is drawn behind the text (::before), with no padding or border: the hint keeps its exact size, so the board does too */
+.optrow .lb { background: var(--cream); border: 2px solid var(--outline); border-radius: 999px; padding: 4px 0; text-align: center; color: var(--ink); }
+.pill { border-color: var(--outline); }
+/* a resting button stays solid (no wall showing through it), just quieter */
+.btn:not(.ghost):disabled { opacity: 1; background: #eadbc6; color: #a48c76; border-color: #a8876a; box-shadow: 0 3px 0 #5a3e2a; }
+.hint:not(:empty) { position: relative; z-index: 0; }
+.hint:not(:empty)::before { content: ""; position: absolute; inset: 0 -10px; z-index: -1; border-radius: 14px; background: var(--cream); box-shadow: 0 0 0 2px var(--outline), 0 4px 0 #5a3e2a; }
+@media (max-width: 520px) { .hint:not(:empty)::before { inset: 0 -2px; } }
 body { overflow-x: clip; }

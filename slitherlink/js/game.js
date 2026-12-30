@@ -206,8 +206,13 @@
   var sceneKey = "";
   function paintScenery() {
     const w = window.innerWidth, h = window.innerHeight, b = $("board").getBoundingClientRect(), st = $("status").getBoundingClientRect();
-    const at = { boardTop: Math.round(b.top), skyTop: Math.round(st.bottom) };
-    const key = [w, h, at.boardTop, at.skyTop].join();
+    const R = r => ({ l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) });
+    // the station's props stay clear of everything you read or tap (the glow-up's scenery places itself round these)
+    const ui = [...document.querySelectorAll(".hf-btn, .hf-plate, .hf-orn, .tab, .pill, .controls .btn, #hint, .optrow .lb")]
+      .map(x => [x.getBoundingClientRect(), x.closest(".hf") ? "hf" : ""]).filter(([r]) => r.width > 0 && r.height > 0)
+      .map(([r, k]) => Object.assign(R(r), { k }));
+    const at = { boardTop: Math.round(b.top), skyTop: Math.round(st.bottom), board: R(b), ui };
+    const key = [w, h, JSON.stringify(at)].join();
     if (key === sceneKey || !TH.scenery) return; sceneKey = key;
     $("scenery").innerHTML = TH.scenery(w, h, at);
   }
@@ -638,7 +643,7 @@
     if (behind) host.insertBefore(g, host.firstChild); else host.appendChild(g);
     const el = tag => { const e = document.createElementNS(SVGNS, tag); g.appendChild(e); return e; };
     this.puff = (x, y, o) => {
-      const c = el("circle"); c.setAttribute("fill", "#fff"); c.setAttribute("stroke", "#7a4e32"); c.setAttribute("stroke-width", o.sw || 0.6);
+      const c = el("circle"); c.setAttribute("fill", "#fffaf3"); c.setAttribute("stroke", "#7a4e32"); c.setAttribute("stroke-width", o.sw || 0.6);
       parts.push({ kind: 0, c, x, y, born: performance.now(), ...o });
     };
     this.spark = (x, y, vx, vy, life) => {
@@ -687,7 +692,7 @@
     this.tick = now => {
       if (!cv.isConnected) return 0;
       ctx.setTransform(dpr, 0, 0, dpr, bx * dpr, by * dpr); ctx.clearRect(-bx, -by, innerWidth, innerHeight);
-      ctx.fillStyle = "#fff"; ctx.strokeStyle = "#7a4e32"; ctx.lineWidth = 1.2;
+      ctx.fillStyle = "#fffaf3"; ctx.strokeStyle = "#7a4e32"; ctx.lineWidth = 1.2;
       for (let i = parts.length - 1; i >= 0; i--) {
         const p = parts[i], u = (now - p.born) / p.life;
         if (u >= 1) { parts.splice(i, 1); continue; }
@@ -800,6 +805,7 @@
     $("best-pill").classList.remove("new-best");
     $("num").innerHTML = `${HOUSE_ICONS.svg("endless")} ${S.endless[sd(n, diff)] || 0}`;
     $("new-btn").textContent = done ? "Next puzzle" : "New puzzle";
+    paintScenery();   // the tabs and pills are in now: the station's props place themselves round them
   }
 
   $("sizes").addEventListener("click", ev => {

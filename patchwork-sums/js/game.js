@@ -144,7 +144,7 @@
       lv.appendChild(b);
     });
     $("soundBtnMenu").innerHTML = HOUSE_ICONS.svg(Sound.on ? "sound" : "sound-off");
-    document.querySelectorAll(".scene-menu").forEach((el) => { el.innerHTML = T.scene(level); });   // the chosen blend's tin on the counter
+    document.querySelectorAll(".scene-menu").forEach((el) => { el.innerHTML = T.scene(level, true); });   // the chosen blend's tin on the counter
     renderEndless();
   }
 
@@ -213,7 +213,7 @@
   }
   const INSET = 9;          // how far inside its squares a cage's outline runs (about 3.5px on a phone)
   const NIB = 1.2;          // a side reaches this much past each corner, so the two sides meet with no notch
-  const SUM_W = [62, 42, 62], SUM_H = 46;   // room kept clear for the corner sum's tab (1 or 2 digits): the stitching starts after it
+  const SUM_W = [72, 48, 72], SUM_H = 52;   // room kept clear for the corner sum's tab (1 or 2 digits): the stitching starts after it
   const DASH = 0.082, GAP = 0.1113;        // a stitch and a gap, as parts of a square's side (the round ends add a little to each stitch)
   // a cage's outline as straight runs [x0, y0, x1, y1], each one side of the cage from corner to corner
   function cageRuns(cells, sum) {
@@ -269,8 +269,8 @@
     const board = $("board"), pal = (T.patches && T.patches[cur.level]) || T.patches.easy;
     pal.forEach((c, j) => {
       board.style.setProperty("--t" + j, c);
-      board.style.setProperty("--t" + j + "d", deeper(c, 0.06, 0.1));
-      board.style.setProperty("--t" + j + "b", deeper(c, 0.028, 0.05));
+      board.style.setProperty("--t" + j + "d", deeper(c, 0.11, 0.2));
+      board.style.setProperty("--t" + j + "b", deeper(c, 0.055, 0.1));
     });
     for (let i = 0; i < 81; i++) {
       const el = document.createElement("div");
@@ -495,7 +495,7 @@
   }
   const winOverBoard = () => cardOverBoard($("winOverlay").querySelector(".card"), $("board"));
   addEventListener("resize", winOverBoard);
-  addEventListener("resize", () => { if (cur && !$("play").classList.contains("hidden")) renderHelper(); });   // the helper folds its sets to fit the screen
+  addEventListener("resize", () => { if (cur && !$("play").classList.contains("hidden")) { renderHelper(); fitScene(); } });   // the helper folds its sets to fit the screen
 
   function checkWin() {
     if (vals.some((v, i) => v !== cur.solution[i])) return;
@@ -916,6 +916,24 @@
       b.querySelector(".left").textContent = 9 - count[d] > 0 ? 9 - count[d] + " left" : "";
     });
     renderHelper();
+    fitScene();
+  }
+  // The counter strip behind the buttons is fixed to the bottom of the screen, but the helper's bubble grows with its
+  // words and pushes Start over down. Keep the window and shelves (their tops are about 72 units below the strip's top)
+  // clear of the button: lower the strip a little (the counter is thick enough to lose some), and if that is not
+  // enough, leave the wall pieces out and show only the counter.
+  function fitScene() {
+    const el = document.querySelector(".scene-play"), svg = el && el.querySelector("svg"), btn = $("restartBtn");
+    if (!svg || !btn || getComputedStyle(el).display === "none") return;
+    el.style.removeProperty("--drop"); el.classList.remove("tight", "tighter");
+    const r = svg.getBoundingClientRect(), k = r.height / 210, wallTop = r.top + 72 * k, under = btn.getBoundingClientRect().bottom + 4;
+    const need = under - wallTop;
+    if (need <= 0) return;
+    if (need <= 28 * k) el.style.setProperty("--drop", need.toFixed(1) + "px");
+    else {
+      el.classList.add("tight");
+      if (under > r.top + 113 * k) el.classList.add("tighter");   // the cosy's pompom rises to about 53 units above the counter
+    }
   }
 
   // ---------- inputs ----------
@@ -961,7 +979,7 @@
     document.querySelector(".mascot").innerHTML = T.ornament;   // the little teacup on the title plate's corner
     document.querySelector("#winOverlay h2").textContent = T.winHeading;
     $("buddy").innerHTML = T.mascot("h");                        // the helper: Jingles, beside her speech bubble
-    document.querySelectorAll(".scene").forEach((el) => { el.innerHTML = T.scene(level); });
+    document.querySelectorAll(".scene").forEach((el) => { el.innerHTML = T.scene(level, el.classList.contains("scene-menu")); });
     $("howClose").textContent = T.howClose;
     const icon = document.querySelector("link[rel=icon]");
     if (icon) icon.href = "data:image/svg+xml," + encodeURIComponent(T.favicon);
