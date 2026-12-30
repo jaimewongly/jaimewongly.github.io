@@ -348,4 +348,6 @@
     pieces: { skull: { parts: ["neck", "skull"] }, arms: { parts: ["armFar", "scapula", "arm"] },
       body: { parts: ["tail", "spine", "ribs", "belly"] }, legs: { parts: ["legFar", "pelvis", "legNear"] } },
   });
+  // the group's own helpers, shared with the later group files (bones-5.js ...)
+  K.g2 = { spike, scute, frill, plate, claw, foot, leg3, BOR_LEG };
 })();
