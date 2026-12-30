@@ -308,24 +308,26 @@
   });
 
   // ======================= Tanystropheus: a little lizard-like body on a very long, stiff neck of 13 long bones =======================
-  const TAN_BACK = [[70, 102], [94, 98], [116, 99]], TAN_TAIL = [[2, 118], [24, 115], [48, 109], [70, 102]];
-  const TAN_NECK = [[116, 99], [148, 94], [180, 89], [212, 84]];
+  const TAN_BACK = [[56, 93], [88, 87], [122, 90]], TAN_TAIL = [[2, 121], [22, 115], [40, 105], [56, 93]];
+  const TAN_NECK = [[122, 90], [152, 84], [182, 78], [212, 72]];
   A.add("tanystro", {
     box: [0, 30, 252, 100], toe: 125,
     order: ["legFar", "foreFar", "tail", "spine", "ribs", "pelvis", "legNear", "foreNear", "neck", "skull"],
     parts: {
-      tail: (k) => chain(k, TAN_TAIL, 15, 1.8, 6, 0.5) + chevrons(k, TAN_TAIL, 7, 2, 4, 0.3, 0.9, 1.3),
-      spine: (k) => chain(k, TAN_BACK, 6, 6.4, 6.2, 0.7),
-      ribs: (k) => ribs(k, TAN_BACK, [78, 85, 92, 99, 106, 112], [9, 11, 12, 12, 10, 8], 2),
-      pelvis: (k) => shape(k, "M66 102C68 97 78 96 82 100C81 105 77 108 72 108C67 107 65 105 66 102Z") + shadeLine(k, "M68.6 105Q74 106.6 79.6 103", 1.3),
-      // sturdy legs splayed out to the sides, the back pair longer, the feet flat on the ground
-      legFar: (k) => sprawl(k, [80, 104], [95, 110], [92, 121], 123, 11, 7, true),
-      legNear: (k) => sprawl(k, [73, 105], [89, 112], [86, 122], 125, 12, 7.4),
-      foreFar: (k) => sprawl(k, [116, 103], [105, 110], [109, 121], 123, 9, 6, true),
-      foreNear: (k) => sprawl(k, [111, 104], [99, 112], [103, 122], 125, 10, 6.2),
+      tail: (k) => chain(k, TAN_TAIL, 15, 1.8, 6.4, 0.5) + chevrons(k, TAN_TAIL, 7, 2, 4, 0.3, 0.9, 1.3),
+      spine: (k) => chain(k, TAN_BACK, 8, 7.4, 7, 0.7),
+      // a small lizard's ribcage: short curved ribs hanging under the backbone, and the shoulder blade in front
+      ribs: (k) => ribs(k, TAN_BACK, [68, 76, 84, 92, 100, 108], [12, 15, 17, 17, 15, 12], 2.6) +
+        shape(k, "M115 89C117 86 123 86 124 89L120.6 101C119.6 103 116.4 103 116.4 101Z") + shadeLine(k, "M118.8 91L118.4 99", 1.1),
+      pelvis: (k) => shape(k, "M50 93C52 87 63 86 67 91C66 97 62 100 57 100C52 99 49 97 50 93Z") + shadeLine(k, "M52.6 96Q58 98.6 64 95", 1.3),
+      // four short legs sprawled out to the sides, knees and elbows bent, the feet flat on the ground with spread toes
+      legFar: (k) => sprawl(k, [65, 94], [79, 105], [77, 119], 123, 10, 6.2, true),
+      legNear: (k) => sprawl(k, [58, 96], [71, 108], [66, 121], 125, 11, 6.8),
+      foreFar: (k) => sprawl(k, [124, 95], [116, 106], [121, 119], 123, 8, 5.2, true),
+      foreNear: (k) => sprawl(k, [117, 97], [107, 109], [112, 121], 125, 9, 5.8),
       // thirteen long neck bones, each with a thin rod of a neck rib running along under it
       neck: (k) => neckRibs(k, TAN_NECK, 13, 5.6, 4.2) + chain(k, TAN_NECK, 13, 6, 4.4, 0.18),
-      skull: (k) => put(214, 87, 4, 0.9, skullOf(
+      skull: (k) => put(214, 75, 4, 0.9, skullOf(
         (k2) => teeth(k2, 6, 0, 20, -1, 1.6, -1) + shape(k2, "M-1 0L22 -1.2C25 -0.4 25 1.6 22.4 2.6L4 5C0 5 -2 2.6 -1 0Z") + shadeLine(k2, "M3 3Q12 3.2 22 1", 1.2),
         (k2) => teeth(k2, 5, 0, 22, -1.4, 2, 1) +
           shape(k2, "M-5 -6C-5 -11 0 -13.6 6 -13.6C12 -13.4 18 -10 23 -6L25 -3C26 -1.6 25 -0.6 23 -0.6L2 0.4C-2 0 -4.6 -2.6 -5 -6Z") +
@@ -432,20 +434,17 @@
       legNear: (k) => sprawl(k, [66, 106], [78, 113], [77, 122], 125, 9, 5.6),
       foreFar: (k) => sprawl(k, [118, 105], [110, 112], [113, 121], 123, 7, 5, true),
       foreNear: (k) => sprawl(k, [114, 106], [105, 114], [108, 122], 125, 8, 5.2),
-      neck: (k) => chain(k, [[121, 102], [131, 99.6], [141, 96.6]], 3, 7.6, 7, 0.4),
-      // the head tipped a little toward us, so its top shows: a short, round face, and the two great horns of the skull
-      // sweeping back and out past the shoulders, the far one up, the near one down, a boomerang with the neck in its notch
-      skull: (k) => put(142, 96, 0, 0.98, skullOf(
+      neck: (k) => chain(k, [[121, 102], [133, 99], [146, 96]], 3, 7.6, 7, 0.4),
+      // the head tipped a little toward us, so its top shows: one flat, solid crescent of bone, a boomerang with the neck
+      // in its notch, the round snout at the front and the two horns swept back evenly to rounded tips
+      skull: (k) => put(152, 95, 0, 0.94, skullOf(
         (k2) => teeth(k2, 10, 5, 25, 3.8, 1.1, -1) + shape(k2, "M8 5L26 3.4C29.4 4 29 7.4 25.6 8L10 10C7 10 6 7 8 5Z") + shadeLine(k2, "M11 7.6Q18 7.8 25 6", 1.1),
-        (k2) => teeth(k2, 10, 5.4, 25, 4.2, 1.1, 1) +
-          shape(k2, "M0 0C-8 -6 -20 -14 -31.9 -21.4C-35.1 -23.8 -31.3 -29 -28.1 -26.6C-16 -23 -2 -19 9 -15C18 -16 26 -12 29 -6C31.6 -1.6 30.4 3.6 26 5.6" +
-            "L10 8.6C2 12 -10 17 -18.9 23.1C-21.7 25.9 -25.9 21.7 -23.1 18.9C-16 10 -6 3 0 0Z") +
-          // the blades' shaded middles, the face's sides, little pits all over the bone
-          shadeLine(k2, "M-2 -7Q-14 -15 -28 -24", 2.4) + shadeLine(k2, "M2 6Q-8 12 -19 20.4", 2.4) +
-          suture(k2, "M9 -14Q4 -6 8 6M2 -9Q-6 -12 -10 -15M3 7Q-3 9 -7 12") +
-          dots(k2, [[-10, -10.6], [-20, -17.6], [-8, 12], [-14, 16.4], [16, -11]], 0.9) +
-          shadeLine(k2, "M12 3Q22 2.6 28 -1", 1.4) +
-          socket(k2, 18, -5.4, 2.8, 2.8) + hole(k2, 13.6, -10.4, 1.8, 1.6) + hole(k2, 27.6, -3.6, 1.1, 0.9) + hole(k2, 26.4, -7, 0.9, 0.8), 8, 6)(k)),
+        (k2) => shape(k2, "M-31 -21C-34 -19.6 -33.6 -15.4 -30.4 -14.6C-22 -11 -16 -6 -13 0C-16 6 -22 11 -30.4 14.6C-33.6 15.4 -34 19.6 -31 21" +
+            "C-18 21.4 -2 18 12 13.4C24 9.4 31 5.6 31 0C31 -5.6 24 -9.4 12 -13.4C-2 -18 -18 -21.4 -31 -21Z") +
+          // a soft shade along the crescent's front and lower edge, kept to the rim, and a few pits in the bone
+          shadeLine(k2, "M-27 18.2Q0 15.6 18 9Q27 5 28.2 0.6", 1.8) +
+          hole(k2, -18, -13, 0.9, 0.8) + hole(k2, -19, 13.4, 0.9, 0.8) + hole(k2, 0, 8, 0.8, 0.7) +
+          socket(k2, 8, -2.6, 3.6, 3.6) + hole(k2, 25, -2.4, 1.1, 0.9) + hole(k2, 25, 2.4, 1.1, 0.9), 8, 6)(k)),
     },
     pieces: { skull: { parts: ["neck", "skull"] }, body: { parts: ["legFar", "foreFar", "spine", "ribs", "pelvis", "legNear", "foreNear"] }, tail: { parts: ["tail"] } },
   });

@@ -179,16 +179,17 @@
   const ELA_SKULL = skullOf(
     (k) => shape(k, "M-2 0L2 -12L8 0Z") + teeth(k, 12, 0.4, 44, 0.4, 2, -1) +
       shape(k, "M-2 0L70 0.4C74 1.6 74 6 70 7.4L12 9.6C3 9.6 -2 6 -2 0Z") + shadeLine(k, "M3 6.6Q30 9 68 5.4", 2) + hole(k, 40, 4, 1.8, 1.1),
-    // a long low rhino skull; mid-skull, over the eyes, a tall smooth rounded boss of rough bone rising up and forward
-    // (the base of the great horn); in front of it a long blunt rhino muzzle
+    // a long low rhino skull; over the eyes, one tall smooth rounded dome of bone rising up from the forehead (the base
+    // of the great horn, which was not bone and is long gone); in front of it a shorter blunt rhino muzzle
     (k) => teeth(k, 12, -0.6, 46, -0.6, 2.1, 1) +
-      shape(k, "M-8 -6C-10 -12 -8 -19 -2 -21C6 -21 14 -19 20 -18C18 -32 28 -47 41 -47.6C53 -48 59 -38 55.4 -28C54 -23 55 -18.6 60 -16.6L76 -13.4C81 -12.4 83 -8 82 -3.6C81.4 -0.6 79 0.4 76 0.2L44 0C28 0 14 0 2 -1C-3 -2 -7 -3 -8 -6Z") +
-      // the boss's back edge in shade, and its rough, pitted top
-      shadeLine(k, "M23.6 -20Q23 -38 40 -43.4", 2.4) + dots(k, [[38, -40], [45, -41.6], [49, -36], [42, -34], [34, -32], [47, -28], [38, -26], [30, -27]], 1.3) +
-      hole(k, 2, -8, 7, 3, 4) + socket(k, 34, -10.6, 3, 3.4) +
+      shape(k, "M-8 -6C-10 -12 -8 -19 -2 -21C6 -21.6 13 -21.4 19 -22.4C18.6 -37 26 -48.6 37 -49C48 -49.4 55.6 -38 55 -25.6C57.6 -20 62 -17.4 67 -16.2L70 -14.4C75 -12.4 77.4 -8 76.6 -3.8C76 -0.8 73.6 0.4 70.6 0.2L44 0C28 0 14 0 2 -1C-3 -2 -7 -3 -8 -6Z") +
+      // the dome's rounded shading on its back side, a soft highlight edge, and a few pits in its rough top
+      shadeLine(k, "M23 -25Q23 -39 32 -45", 2.6) + shadeLine(k, "M22 -21.6Q38 -24.4 54 -22", 1.6) +
+      hole(k, 40, -43, 1.3, 1) + hole(k, 47, -35, 1.1, 0.9) + hole(k, 35, -35, 1, 0.8) +
+      hole(k, 2, -8, 7, 3, 4) + socket(k, 34, -11, 3, 3.4) +
       // the big nose notch under the nasal bone, and the blunt rounded tip
-      fen(k, "M62 -10C66 -12 72 -11 74 -8C74 -5 71 -3.6 66 -3.6C62 -3.6 60 -7 62 -10Z") + shadeLine(k, "M66 -14.6Q76 -13 80 -9", 1.8) +
-      shadeLine(k, "M-2 -3.6Q24 -1.6 56 -2.4", 2.2) + suture(k, "M-6 -12Q-3 -8 0 -7M20 -17Q22 -10 21 -4M56 -15Q58 -9 57 -4"), 0, 0);
+      fen(k, "M58 -10C61 -12 66 -11 68 -8C68 -5 65.6 -3.6 61 -3.6C57.6 -3.6 56 -7 58 -10Z") + shadeLine(k, "M62 -14.4Q71 -12.8 74.6 -8.6", 1.8) +
+      shadeLine(k, "M-2 -3.6Q24 -1.6 54 -2.4", 2.2) + suture(k, "M-6 -12Q-3 -8 0 -7M14 -19Q16 -10 15 -4M54 -15Q56 -9 55 -4"), 0, 0);
   const elaToes = [[5, 4], [8, 4], [10, 3]];
   A.add("elasmothere", {
     box: [0, -4, 240, 134], toe: 125, order: MAMMAL_ORDER,
@@ -205,7 +206,7 @@
       foreNear: (k) => fore(k, [151, 74], [146, 97], [150, 115], [153, 121], elaToes, 9.6),
       neck: (k) => chain(k, [[150, 51], [158, 57], [166, 63]], 3, 10, 9.4, 0.4),
       // the long head held low, for grazing
-      skull: (k) => put(166, 74, 12, 0.8, ELA_SKULL(k)),
+      skull: (k) => put(166, 74, 17, 0.8, ELA_SKULL(k)),
     },
     pieces: MAMMAL(),
   });
@@ -401,21 +402,25 @@
     parts: {
       tail: STY("tail"), spine: STY("spine"), ribs: STY("ribs"), pelvis: STY("pelvis"), legFar: STY("legFar"), legNear: STY("legNear"),
       foreFar: STY("foreFar"), foreNear: STY("foreNear"), neck: STY("neck"),
-      // the frill, wider than it is long, with the row of ten hooks along its top edge curling forward and down
+      // the frill: one broad flat shield of bone leaning back behind the skull (like Protoceratops' or Chasmosaurus'),
+      // a thick rim round a thinner middle with two small windows, and along its top edge a row of eight separate little
+      // hooks, each curling forward and down over the plate
       frill: (k) => {
-        // a clean shield, leaning back from the back of the skull
-        const cx = 170, cy = 40, rx = 18.5, ry = 24, rot = (-28 * Math.PI) / 180, cr = Math.cos(rot), sr = Math.sin(rot);
-        const at = (deg, s = 1) => { const t = (deg * Math.PI) / 180, x = Math.cos(t) * rx * s, y = Math.sin(t) * ry * s; return [cx + x * cr - y * sr, cy + x * sr + y * cr]; };
-        let rim = "";
-        for (let i = 0; i <= 48; i++) { const [x, y] = at((i / 48) * 360); rim += (i ? "L" : "M") + f(x) + " " + f(y); }
-        // the row of big hooks along its top edge, each rising off the rim then curling forward and down over the shield
-        const hooks = Array.from({ length: 9 }, (_, i) => {
-          const deg = -166 + i * 18.6, [px, py] = at(deg, 0.94), [ox, oy] = at(deg, 1.3), nl = Math.hypot(ox - px, oy - py), nx = (ox - px) / nl, ny = (oy - py) / nl, tx = -ny, ty = nx;
+        // the top edge, front corner to back corner (a gentle curve), for placing the hooks
+        const E0 = [194, 25], E1 = [174, 4], E2 = [148, 14];
+        const top = (t) => { const u = 1 - t; return [u * u * E0[0] + 2 * u * t * E1[0] + t * t * E2[0], u * u * E0[1] + 2 * u * t * E1[1] + t * t * E2[1]]; };
+        const plate = "M189 58C194 48 197 36 196.6 29C196.4 25 194 22.6 190 20Q174 4 152 12C148 13.4 146 16.4 146 20C145.6 28 146.6 35 150 42C155 51 164 57 172 60Z";
+        const hooks = Array.from({ length: 8 }, (_, i) => {
+          const t = 0.05 + (i / 7) * 0.9, [px, py] = top(t), [qx, qy] = top(t + 0.01);
+          let tx = px - qx, ty = py - qy; const l = Math.hypot(tx, ty); tx /= l; ty /= l;   // forward along the edge, toward the face
+          const nx = ty, ny = -tx;                                                            // out of the plate (up)
           const P = (a, b) => `${f(px + nx * a + tx * b)} ${f(py + ny * a + ty * b)}`;
-          return tube(k, `M${P(0, 0)}C${P(7, -0.6)} ${P(9.4, 4.4)} ${P(4.4, 7.4)}`, 3.4);
+          return tube(k, `M${P(-1, -0.6)}L${P(3.6, -0.8)}C${P(7.4, -0.8)} ${P(7.8, 4.4)} ${P(3, 4.6)}`, 2.1);
         }).join("");
-        return shape(k, rim + "Z", k.bone2) + shadeLine(k, `M${at(150, 0.72).map(f).join(" ")}Q${at(-150, 0.92).map(f).join(" ")} ${at(-90, 0.8).map(f).join(" ")}`, 3) +
-          hole(k, 170, 41, 3.6, 6.4, -28) + hooks;
+        return shape(k, plate) +
+          `<g transform="translate(170 35) scale(.74) translate(-170 -35)">${shape(k, plate, k.bone2, 1.4)}</g>` +
+          shadeLine(k, "M154 38Q160 50 172 55", 2.2) +
+          hole(k, 160, 36, 2.4, 4.2, -30) + hole(k, 171, 26, 2.2, 3.8, -30) + hooks;
       },
       skull: KOS_SKULL,
     },
