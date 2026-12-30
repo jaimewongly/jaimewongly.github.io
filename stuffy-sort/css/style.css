@@ -27,6 +27,9 @@ button { touch-action: manipulation; font-family: inherit; color: inherit; }
   font-weight: 600; font-size: 15px;
 }
 .tab[aria-pressed="true"] { background: #f9d9a8; box-shadow: 0 3px 0 #d9a066; }
+/* New at the left end of the difficulty row (house rule, consistency pass 2026-12-30), then the status strip (the clock) */
+.tab.hs-new { padding: 0 12px 0 8px; }
+#strip { --hs-max: 560px; padding: 0 10px 4px; }
 .tab:active, .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
 
 /* the board: drawn at 375 wide and scaled to fit */
@@ -125,12 +128,16 @@ button { touch-action: manipulation; font-family: inherit; color: inherit; }
 .r-btns { display: flex; gap: 8px; justify-content: center; }
 @keyframes up { from { transform: translate(-50%, 40px); opacity: 0; } }
 
-dialog#how {
+dialog#how, dialog#ask {
   box-sizing: border-box; width: min(380px, calc(100vw - 40px)); max-width: none;   /* side margins like the other games (it ran edge to edge on phones) */
   max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px); overflow: auto; border: 3px solid var(--ink); border-radius: 20px; background: var(--paper); color: var(--ink);
   box-shadow: 0 5px 0 var(--ledge); padding: 16px 18px; font-family: inherit;
 }
-dialog#how::backdrop { background: rgba(122, 78, 50, .35); }
+dialog#ask { width: min(340px, calc(100vw - 40px)); text-align: center; }
+dialog#ask h2 { margin: 0 0 6px; font-weight: 600; color: #c97a3a; }
+dialog#ask p { margin: 0 0 12px; font-size: 15px; line-height: 1.35; }
+#how-foot { display: flex; align-items: center; justify-content: center; gap: 8px 12px; flex-wrap: wrap; }
+dialog#how::backdrop, dialog#ask::backdrop { background: rgba(122, 78, 50, .35); }
 #how h2 { margin: 0 0 8px; font-weight: 600; color: #c97a3a; }
 #how ul { margin: 0 0 12px; padding-left: 18px; line-height: 1.4; font-size: 15px; }
 #how li { margin-bottom: 6px; }

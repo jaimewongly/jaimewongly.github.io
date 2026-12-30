@@ -30,39 +30,27 @@ button { font: inherit; color: inherit; }
 .btn.big { font-size: 19px; padding: 12px 34px; }
 .btn:focus-visible, .chip:focus-visible, .k:focus-visible, .pill:focus-visible, .set-row:focus-visible { outline: 3px solid var(--caret); outline-offset: 2px; }
 
-/* ---------- menu ---------- */
-#menu { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 4px 16px max(18px, env(safe-area-inset-bottom)); box-sizing: border-box; width: 100%; max-width: 560px; margin: 0 auto; }
-.hero { position: relative; width: 250px; height: 168px; margin-top: 4px; }
-.hero-skep { position: absolute; right: 0; bottom: 0; width: 170px; }
-.hero-skep svg { width: 100%; display: block; }
-.hero-bee { position: absolute; left: 6px; top: 6px; width: 74px; animation: hover 3.6s ease-in-out infinite; }
+/* ---------- the pickers (house rule, consistency pass 2026-12-30: on the play screen, no menu first) ---------- */
 .bee { display: block; width: 100%; overflow: visible; }
-.lead { margin: 0; font-size: 19px; font-weight: 500; text-align: center; background: #fbf0d6; border-radius: 12px; padding: 2px 10px; }
-.opts { width: 100%; background: var(--paper); border: 3px solid var(--O); border-radius: 18px; box-shadow: 0 4px 0 var(--ledge); padding: 12px 14px 14px; box-sizing: border-box; }
-.opt-label { font-weight: 600; font-size: 15px; color: var(--soft); margin: 4px 2px 6px; }
-.chips { display: flex; gap: 8px; margin-bottom: 8px; }
-.chip { flex: 1 1 0; min-height: 46px; border: 2.5px solid var(--O); border-radius: 999px; background: var(--paper); box-shadow: 0 3px 0 var(--ledge);
-  font-weight: 500; font-size: 17px; color: #5a4636; cursor: pointer; padding: 0 6px; white-space: nowrap; }
+.chips { display: flex; gap: 8px; }
+.chip { flex: 1 1 0; min-height: 36px; border: 2.5px solid var(--O); border-radius: 999px; background: var(--paper); box-shadow: 0 3px 0 var(--ledge);
+  font-weight: 500; font-size: 16px; color: #5a4636; cursor: pointer; padding: 0 6px; white-space: nowrap; }
 .chip[aria-checked="true"] { background: var(--hit); color: #3b2414; font-weight: 600; box-shadow: 0 3px 0 #c46d27; }
 .chip:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
-.note { margin: 4px 2px 0; font-size: 14.5px; color: var(--soft); line-height: 1.35; min-height: 2.7em; }
-.menu-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
-.found { margin: 0 0 6vh; font-size: 15px; color: var(--soft); background: #fbf0d6; border-radius: 10px; padding: 1px 8px; min-height: 1.2em; }
+.chip.hs-new { flex: none; padding: 0 13px 0 9px; font-weight: 600; }
 
 /* ---------- playing ---------- */
 #game { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 640px; margin: 0 auto; min-height: 0;
   padding: 0 0 max(8px, env(safe-area-inset-bottom)); box-sizing: border-box; }
-.strip { position: relative; flex: none; height: 82px; margin: 0 12px; }
-.pills { position: absolute; left: 0; top: 6px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; z-index: 1; }
-.pill { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; background: var(--paper); border: 2.5px solid var(--O);
-  border-radius: 16px; box-shadow: 0 3px 0 var(--ledge); font-weight: 600; font-size: 15px; width: max-content; box-sizing: border-box; cursor: pointer; }
-.pill:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
-.pill.readout { box-shadow: none; border-width: 2px; border-color: #e3cdb4; cursor: default; font-weight: 500; }
-.pill.readout b { font-weight: 700; }
-.home { position: absolute; right: 0; top: -2px; width: 150px; height: 84px; }
-.home-skep { position: absolute; right: 0; bottom: 0; width: 100px; }
+/* the top: the word length (size row), then New and how tricky, then the status strip (TRY, the clock); the skep
+   the bee flies out of on a win sits to the right of the last two */
+.top { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 96px; grid-template-areas: "len len" "diff home" "stat home"; gap: 5px 8px; margin: 2px 12px 0; }
+#lenChips { grid-area: len; } .diff-row { grid-area: diff; } #modeChips { flex: 1 1 auto; min-width: 0; }
+.top .hs-strip { grid-area: stat; --hs-ink: var(--ink); }
+.home { grid-area: home; position: relative; align-self: stretch; min-height: 72px; }
+.home-skep { position: absolute; right: 0; bottom: 0; width: 82px; }
 .home-skep svg { width: 100%; display: block; }
-.home-bee { position: absolute; left: 6px; top: 4px; width: 38px; animation: hover 3.2s ease-in-out infinite; }
+.home-bee { position: absolute; left: 2px; top: -2px; width: 34px; animation: hover 3.2s ease-in-out infinite; }
 .home-bee.away { visibility: hidden; }
 
 .board-wrap { position: relative; flex: 1 1 auto; min-height: 200px; margin: 2px 8px 0; }
@@ -102,7 +90,7 @@ button { font: inherit; color: inherit; }
 @keyframes flap { 0% { transform: scale(1, 1) rotate(0deg); } 100% { transform: scale(0.94, 0.78) rotate(4deg); } }
 @keyframes flapR { 0% { transform: scale(1, 1) rotate(0deg); } 100% { transform: scale(0.94, 0.78) rotate(-4deg); } }   /* mirrored, so both wings beat together */
 
-.msg-slot { flex: none; height: 30px; display: flex; align-items: center; justify-content: center; padding: 0 10px; }
+.msg-slot { flex: none; height: 28px; display: flex; align-items: center; justify-content: center; padding: 0 10px; }
 .msg { font-size: 15.5px; font-weight: 500; color: var(--ink); background: var(--paper); border: 2px solid #e3cdb4; border-radius: 12px; padding: 2px 12px;
   opacity: 0; transition: opacity .2s; text-align: center; max-width: 100%; box-sizing: border-box; }
 .msg.on { opacity: 1; }
@@ -187,27 +175,21 @@ body:has(#skip:not([hidden])) .legend { visibility: hidden; }   /* the Tap to sk
 @media (min-width: 600px) {
   .kb { --kw: 54px; --kh: 58px; }
   .k { font-size: 21px; }
-  .strip { height: 96px; }
-  .home { width: 180px; height: 98px; } .home-skep { width: 120px; } .home-bee { width: 46px; }
-  .pill { height: 36px; font-size: 16px; }
+  .top { grid-template-columns: minmax(0, 1fr) 120px; }
+  .home-skep { width: 100px; } .home-bee { width: 42px; }
+  .chip { min-height: 42px; font-size: 17px; }
 }
-@media (min-width: 700px) and (min-height: 900px) { #game { max-width: 760px; } .kb { --kw: 64px; --kh: 64px; } .k { font-size: 23px; } .legend { font-size: 17px; } .legend svg { width: 26px; height: 28px; } .k.go { font-size: 20px; } .pill { font-size: 19px; height: 40px; padding: 0 16px; } }
+@media (min-width: 700px) and (min-height: 900px) { #game { max-width: 760px; } .kb { --kw: 64px; --kh: 64px; } .k { font-size: 23px; } .legend { font-size: 17px; } .legend svg { width: 26px; height: 28px; } .k.go { font-size: 20px; } .chip { font-size: 19px; min-height: 46px; } .top { grid-template-columns: minmax(0, 1fr) 140px; } .home-skep { width: 116px; } }
 /* short phones (320x568) and phones held sideways: tighter rows; the page may scroll sideways-held */
-@media (max-height: 700px) { .kb { --kh: 46px; gap: 6px; } .strip { height: 72px; } .home { transform: scale(.88); transform-origin: right top; } .legend { margin-top: 6px; } .msg-slot { height: 26px; } }
-@media (max-height: 600px) { .legend { display: none; } .cb .legend { display: flex; margin-top: 4px; font-size: 12.5px; } .hero { height: 130px; width: 200px; } .hero-skep { width: 130px; } .hero-bee { width: 58px; } }
-@media (max-width: 359px) { .kb { gap: 6px; } .kb .row-k { gap: 4px; } .kb { --kw: calc((100vw - 8px - 9 * 4px) / 10); } .k { font-size: 17px; } .chip { font-size: 15.5px; } .pill { font-size: 14px; padding: 0 10px; } }
+@media (max-height: 700px) { .kb { --kh: 46px; gap: 6px; } .chip { min-height: 34px; font-size: 15px; } .top { gap: 5px 8px; margin-top: 2px; } .home { min-height: 64px; } .home-skep { width: 72px; } .legend { margin-top: 6px; } .msg-slot { height: 24px; } }
+@media (max-height: 600px) { .legend { display: none; } .cb .legend { display: flex; margin-top: 4px; font-size: 12.5px; } }
+@media (max-width: 359px) { .kb { gap: 6px; } .kb .row-k { gap: 4px; } .kb { --kw: calc((100vw - 8px - 9 * 4px) / 10); } .k { font-size: 17px; } .chip { font-size: 14px; } .top { grid-template-columns: minmax(0, 1fr) 76px; } }
 @media (orientation: landscape) and (max-height: 500px) { #game { min-height: 640px; } }
 @media (prefers-reduced-motion: reduce) {
-  .hero-bee, .home-bee, .end-art .end-bee.sit, .bee .wing, .card, .trail circle, .spark { animation: none !important; }
+  .home-bee, .end-art .end-bee.sit, .bee .wing, .card, .trail circle, .spark { animation: none !important; }
   .t .pop, .row.shake { animation: none !important; }
 }
-/* the smallest phones: the whole menu fits above the fold, and the Guess key's word fits its key */
-@media (max-height: 600px) {
-  #menu { gap: 8px; padding-top: 0; }
-  .hero { height: 96px; width: 170px; } .hero-skep { width: 100px; } .hero-bee { width: 46px; }
-  .lead { font-size: 17px; } .opts { padding: 8px 12px 10px; } .chip { min-height: 40px; } .chips { margin-bottom: 4px; }
-  .note { min-height: 0; font-size: 13.5px; } .found { margin-bottom: 0; }
-}
-@media (max-width: 359px) { .k.go { font-size: 13px; } .lead { font-size: 16.5px; } }
+/* the smallest phones: the Guess key's word fits its key */
+@media (max-width: 359px) { .k.go { font-size: 13px; } }
 /* iPad: the cards grow with the big board, so they don't look lost on it */
 @media (min-width: 760px) and (min-height: 900px) { .card { zoom: 1.3; } }

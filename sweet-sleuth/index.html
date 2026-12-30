@@ -18,6 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
     .hf { --hf-title: #b5523f; --hf-shadow: #e8cfa6; }
@@ -36,12 +37,15 @@
       <div class="hf-side hf-r"><a id="menu" class="hf-btn" href="menu.html" aria-label="The menu: every chocolate"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:28px;height:28px"><path d="M12 6.2 C9.6 4.6 6 4.4 2.6 5 V19 C6 18.4 9.6 18.6 12 20.2 C14.4 18.6 18 18.4 21.4 19 V5 C18 4.4 14.4 4.6 12 6.2 Z" fill="#fffaf3" stroke="#7a4e32" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 6.2 V20.2" stroke="#7a4e32" stroke-width="1.4"/><path d="M4.6 15.4 C4.6 12 5.9 10.6 7.4 10.6 C8.9 10.6 10.2 12 10.2 15.4 Z" fill="#5e3624" stroke="#7a4e32" stroke-width="1.2" stroke-linejoin="round"/><circle cx="7.4" cy="9.8" r="1.4" fill="#d9443c" stroke="#7a4e32" stroke-width="0.9"/><path d="M14.2 9.6 H19.2 M14.2 12.6 H19.2 M14.2 15.6 H17.6" stroke="#c9a77f" stroke-width="1.5" stroke-linecap="round"/></svg></a><button id="sound" class="hf-btn" aria-label="Sound on or off"></button></div>
     </header>
 
+    <!-- house rule (consistency pass 2026-12-30): New at the left end of the picker row, then the status strip (the clock) -->
     <nav class="tabs" aria-label="Box size">
-      <button class="tab" data-lvl="small">Little box</button>
-      <button class="tab" data-lvl="gift">Gift box</button>
-      <button class="tab" data-lvl="grand">Grand box</button>
+      <button class="tab hs-new" id="new" aria-label="New customer"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
+      <button class="tab" data-lvl="small">Little<span class="tab-x"> box</span></button>
+      <button class="tab" data-lvl="gift">Gift<span class="tab-x"> box</span></button>
+      <button class="tab" data-lvl="grand">Grand<span class="tab-x"> box</span></button>
       <button class="tab rep" id="repeats" aria-pressed="false" title="Let the customer pick the same flavour more than once">Repeats</button>
     </nav>
+    <div class="hs-strip"><div class="hs-left"></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
 
     <section class="counter">
       <button class="host" id="host" aria-label="The customer"><img src="img/friends/snowfall-stars.png?v=20261227" alt=""></button>
@@ -77,6 +81,18 @@
     </div>
   </div>
 
+  <!-- New with a box under way asks first (house rule, consistency pass 2026-12-30) -->
+  <div class="card" id="ask" hidden>
+    <div class="card-in" role="dialog" aria-modal="true" aria-labelledby="ask-text">
+      <h2 id="ask-text">A new customer?</h2>
+      <p>This box will be put away, and the next customer comes in.</p>
+      <div class="c-btns">
+        <button class="btn" id="ask-no">Keep playing</button>
+        <button class="btn go" id="ask-yes">New customer</button>
+      </div>
+    </div>
+  </div>
+
   <dialog id="how">
     <h2>How to play</h2>
     <p>A customer has secretly picked a box of chocolates, in order. Can you work out which ones?</p>
@@ -94,6 +110,7 @@
 
   <script src="../house/js/house-kit.js?v=20261229care"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
   <script src="js/truffles.js?v=20261225glow2"></script>
   <script src="js/sound.js?v=20261227wake"></script>

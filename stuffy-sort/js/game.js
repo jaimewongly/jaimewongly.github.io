@@ -108,7 +108,7 @@
   // a damaged save can't stop the game: anything unreadable goes back to the start
   const isObj = (o) => !!o && typeof o === "object" && !Array.isArray(o);
   if (!LV.includes(save.lv)) save.lv = "easy";
-  for (const k of ["cur", "count"]) if (!isObj(save[k])) save[k] = {};
+  for (const k of ["cur", "count", "bestTimes"]) if (!isObj(save[k])) save[k] = {};
   // endless only now (Jaime, 2026-12-27): an old save's puzzle numbers and solved marks are let go quietly; how many
   // it solved stays, as the count the Arcade page reads
   if ("idx" in save || "solved" in save || "packs" in save) {
@@ -373,7 +373,7 @@
   function fit() {
     if (!L) return;
     const wrap = $("wrap"), aw = wrap.clientWidth - 8;
-    const used = [".hf", ".bar", "#msg", ".controls"].reduce((a, q) => { const e = document.querySelector(q), cs = getComputedStyle(e);
+    const used = [".hf", ".bar", "#strip", "#msg", ".controls"].reduce((a, q) => { const e = document.querySelector(q), cs = getComputedStyle(e);
       // the message bubble grows to three lines once a plushie is picked up: keep that room from the start, so the page never
       // ends up taller than the screen (it scrolled a little on iPhones and iPads)
       const h = q === "#msg" ? Math.max(e.offsetHeight, Math.ceil(3 * (parseFloat(cs.lineHeight) || 20) + 21)) : e.offsetHeight;
@@ -589,10 +589,16 @@
   const named = (t) => String(t).replace(/\b([Ss])helf (\d+)/g, (m, c, d) => (c === "S" ? "The " : "the ") + shelfWord(+d - 1) + " shelf");
   function say(html, kind) { html = html && named(html); $("msg").innerHTML = html ? `<span class="say ${kind || ""}">${html}</span>` : ""; }
 
+  // ---------- the house clock (house-clock.js, consistency pass 2026-12-30) ----------
+  // TIME and this difficulty's BEST in the status strip; it pauses by itself while How to play or the ask is open. A
+  // bookcase starts again at 0 (the seats aren't saved); the bests are save.bestTimes[lv] (seconds).
+  const clock = HOUSE_CLOCK.make({ el: $("clock") });
+
   // ---------- the win ----------
   function win(demo) {
     won = true; sel = null; clearHint(); draw();
     const lv = puz.level;
+    { const t = clock.stop(); if (!demo && !(save.bestTimes[lv] <= t)) save.bestTimes[lv] = Math.max(1, t); clock.best = save.bestTimes[lv] || null; }
     if (!demo) save.count[lv] = (save.count[lv] || 0) + 1;
     if (!demo) save.owed = lv;   // solved but not moved on from: coming back opens a fresh one
     persist();
@@ -713,12 +719,17 @@
     place = puz.plushies.map(() => -1); seat = place.slice(); undoStack = []; sel = null; won = false;
     RUN++; endSkip(); $("ribbon").hidden = true; $("confetti").innerHTML = ""; stage.querySelectorAll(".fx").forEach((e) => e.remove());
     clearHint(); build(); draw(); drawTabs();
+    clock.best = save.bestTimes[lv] || null; clock.reset(0); clock.start(0);
     say(lv === "easy" && !LV.some((k) => save.count[k]) ? "Tap a plushie, then tap a seat on a shelf that fits its rules." : "");
   }
-  function drawTabs() { document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.lv === save.lv))); }
+  function drawTabs() { document.querySelectorAll(".tab[data-lv]").forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.lv === save.lv))); }
 
   // ---------- buttons ----------
-  document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => { if (t.dataset.lv !== save.lv) start(t.dataset.lv); }));
+  document.querySelectorAll(".tab[data-lv]").forEach((t) => t.addEventListener("click", () => { if (t.dataset.lv !== save.lv) start(t.dataset.lv); }));
+  // New: a fresh bookcase of this difficulty; with plushies seated it asks first (house rule)
+  $("new").addEventListener("click", () => { if (!won && place.some((x) => x >= 0)) $("ask").showModal(); else start(save.lv, true); });
+  $("ask").addEventListener("close", () => { if ($("ask").returnValue === "yes") start(save.lv, true); $("ask").returnValue = ""; });
+  $("ask").addEventListener("click", (e) => { if (e.target === $("ask")) $("ask").close(); });
   $("undo").addEventListener("click", () => {
     if (!undoStack.length || won) return;
     const u = undoStack.pop(); place = u.place; seat = u.seat; sel = null; clearHint(); buzz("light"); draw(); check(); say("");
@@ -750,7 +761,8 @@
   });
   const how = $("how");
   $("help").addEventListener("click", () => { if (how.showModal) how.showModal(); else how.setAttribute("open", ""); how.scrollTop = 0; });
-  $("how").addEventListener("click", () => how.close ? how.close() : how.removeAttribute("open"));   // a tap anywhere closes it, the card or around it (Jaime, 2026-12-23)
+  $("how").addEventListener("click", () => how.close ? how.close() : how.removeAttribute("open"));
+  HOUSE_CLOCK.mountSwitch($("how-foot"), $("how-ok"));   // "Show the clock", one switch for the whole arcade   // a tap anywhere closes it, the card or around it (Jaime, 2026-12-23)
   const egRule = (r) => `<span class="chip">${chipInner(r)}</span>`;
   $("eg-only").innerHTML = egRule({ t: "only", chips: [{ k: "fam", v: "cat" }] });
   $("eg-no").innerHTML = egRule({ t: "no", chip: { k: "tie", v: "red" } });
