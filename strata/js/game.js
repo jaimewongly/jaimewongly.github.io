@@ -17,7 +17,7 @@
   function load() {
     let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { s = null; }
     s = isObj(s) ? s : {};
-    return { diff: ["easy", "medium", "hard"].includes(s.diff) ? s.diff : "medium", bg: ["cave", "amber", "bone"].includes(s.bg) ? s.bg : "cave",
+    return { diff: ["easy", "medium", "hard"].includes(s.diff) ? s.diff : "medium", bg: ["amber", "bone"].includes(s.bg) ? s.bg : "eras",
       sound: s.sound !== false, shake: s.shake !== false, best: isObj(s.best) ? s.best : {}, cur: isObj(s.cur) ? s.cur : {}, tips: Array.isArray(s.tips) ? s.tips : [],
       taps: typeof s.taps === "number" ? s.taps : 0, helped: !!s.helped, freed: typeof s.freed === "number" ? s.freed : 0 };
   }
@@ -33,6 +33,11 @@
     for (let i = 0; i < F.ERAS.length; i++) { if (n < F.ERAS[i].layers) return { era: F.ERAS[i], i, of: F.ERAS[i].layers, n: n + 1, next: F.ERAS[i + 1] || null, cliff: Math.floor(layer / PER) + 1 }; n -= F.ERAS[i].layers; }
     return { era: F.ERAS[0], i: 0, of: 1, n: 1, next: F.ERAS[1], cliff: 1 };
   }
+
+  // the place behind the page: the era's own (the default, "eras"), or a fixed Amber or Bone wall from Settings
+  const sceneId = () => (st.bg === "eras" ? eraAt(dig ? dig.layer : 0).era.id : st.bg);
+  // the board's rocks, the cliff's hollow and the page colour follow the era
+  function useEra(L) { const id = eraAt(L != null ? L : dig ? dig.layer : 0).era.id; S.setEra(id); document.body.dataset.era = id; return id; }
 
   // ---------- the dig in progress ----------
   let board = null, dig = null, busy = false, cursor = null, run = 0;
@@ -70,12 +75,13 @@
     document.documentElement.style.setProperty("--cell", cell + "px");
     boardEl.style.setProperty("--cols", COLS); boardEl.style.setProperty("--rows", ROWS);
     placeAll(false);
-    const z = freeZone(); if ([st.bg, window.innerWidth, window.innerHeight, z].join() !== sceneKey) drawScene();
+    const z = freeZone(); if ([sceneId(), window.innerWidth, window.innerHeight, z].join() !== sceneKey) drawScene();
   }
   let sceneKey = "";
   function freeZone() { const r = $("cliff").getBoundingClientRect(); return r.height ? [Math.round(r.bottom + 10), window.innerHeight] : null; }
-  function drawScene() { const z = freeZone(); sceneKey = [st.bg, window.innerWidth, window.innerHeight, z].join(); $("scene").innerHTML = S.backdrop(st.bg, window.innerWidth, window.innerHeight, z); document.body.dataset.bg = st.bg;
-    const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = (S.BACKDROPS.find((b) => b.id === st.bg) || {}).theme || "#6e4b37"; }
+  function drawScene(to) { if (rolling) return; const id = to || sceneId(), z = freeZone(); sceneKey = [id, window.innerWidth, window.innerHeight, z].join(); $("scene").innerHTML = S.backdrop(id, window.innerWidth, window.innerHeight, z); document.body.dataset.bg = st.bg === "eras" ? id : st.bg;
+    const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = (S.BACKDROPS.find((b) => b.id === id) || {}).theme || "#84b5cf"; }
+  let rolling = false;
 
   // ---------- drawing the board ----------
   const els = new Map();   // cell id -> element
@@ -96,7 +102,17 @@
     nearMarks();
   }
   function redrawCell(id) { const w = where(id), el = els.get(id); if (w && el) el.innerHTML = S.block(w[2]); }
-  function renderAll() { boardEl.innerHTML = ""; els.clear(); placeAll(false); boardEl.appendChild(cursorEl); updateEra(); updateTray(); }
+  function renderAll() { useEra(); boardEl.innerHTML = ""; els.clear(); placeAll(false); boardEl.appendChild(cursorEl); updateEra(); updateTray(); }
+  // a new layer comes up into the cliff from below as you dig down, the bottom rows first
+  function riseIn() {
+    if (reduced()) return;
+    boardEl.classList.add("rising");
+    els.forEach((el, id) => { const w = where(id); if (!w) return; const [r, c] = w;
+      el.style.transition = "none"; el.style.transform = `translate(${c * cell}px, ${(r + 2.2) * cell}px)`; el.style.opacity = "0"; void el.offsetWidth;
+      el.style.transition = `transform .42s cubic-bezier(.3, 1.25, .6, 1) ${(ROWS - 1 - r) * 30 + c * 6}ms, opacity .2s linear ${(ROWS - 1 - r) * 30}ms`;
+      el.style.transform = pos(r, c); el.style.opacity = ""; });
+    setTimeout(() => { boardEl.classList.remove("rising"); els.forEach((el) => { el.style.transition = ""; }); }, 760);
+  }
   // a fossil with little rock left under it gives a gentle bob
   function nearMarks() {
     for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) {
@@ -107,11 +123,11 @@
   }
 
   // ---------- the era sign and score ----------
-  function updateEra() {
-    const ea = eraAt(dig.layer);
+  function updateEra(L) {
+    const ea = eraAt(L != null ? L : dig.layer);
     $("eraName").textContent = ea.era.name;
     $("eraAgo").textContent = ea.era.ago;
-    $("eraLayer").textContent = `Layer ${ea.n} of ${ea.of}` + (ea.next ? ` · next: ${ea.next.name}` : " · the bottom of the cliff") + (ea.cliff > 1 ? ` · cliff ${ea.cliff}` : "");
+    $("eraLayer").textContent = `Layer ${ea.n} of ${ea.of}` + (ea.next ? ` · next: ${ea.next.name}` : " · the bottom of the cliff");
     if (!scoreAnim) $("score").textContent = dig.score.toLocaleString();
   }
 
@@ -159,8 +175,8 @@
     clearHint();
     if (st.taps >= 3 || busy) return;
     const g = bestGroup(); if (!g) return;
-    const name = S.ROCKS[g.k].name;
-    $("hintTxt").textContent = `Tap the ${g.g.length} ${name} rocks to crumble them`;
+    const kinds = new Set(g.g.map(([r, c]) => board.g[r][c].k).filter((k) => k >= 0));
+    $("hintTxt").textContent = kinds.size > 1 ? `Tap these ${g.g.length}: the crystal joins them all` : `Tap the ${g.g.length} ${S.rocks()[g.k].name} rocks to crumble them`;
     $("hint").hidden = false;
     g.g.forEach(([r, c]) => { const el = els.get(board.g[r][c].id); if (el) el.classList.add("hot"); });
     const [hr, hc] = g.g[g.g.length - 1];
@@ -176,7 +192,7 @@
     fault: ["fault", "Fault line", "Crumble it and every block of its rock crumbles too."],
     fall: ["fall", "Rockfall", "Crumble it and a new row of rock tumbles in at the top."],
     thunder: ["thunder", "Thunder stone", "Tap it by itself: it breaks the 8 blocks round it, even ironstone."],
-    crystal: ["crystal", "Crystal", "It joins a group of any rock it touches."],
+    crystal: ["crystal", "Crystal", "Every group of rock touching it, any colour, crumbles together in one big crumble."],
     set: ["set", "Setting stone", "Crumble it before its count runs out, or it sets into ironstone."],
   };
   let tipEl = null, tipT = 0;
@@ -245,12 +261,11 @@
   function showCursor() { cursorEl.hidden = false; cursorEl.style.transform = pos(cursor[0], cursor[1]); }
 
   // ---------- a move ----------
-  const CRUMB = ["#eab676", "#a9a69e", "#f2e3c2", "#cf6e52", "#544840"];
   function crumbs(cells, big) {
     if (reduced()) return;
     cells.slice(0, big ? 26 : 18).forEach((c, i) => {
       for (let k = 0; k < (big ? 3 : 2); k++) {
-        const d = document.createElement("i"); d.className = "crumb"; d.style.background = c.k >= 0 ? CRUMB[c.k] : "#9d7a5a";
+        const d = document.createElement("i"); d.className = "crumb"; d.style.background = c.k >= 0 ? S.rocks()[c.k].face : c.sp === "crystal" ? "#b6e6dd" : "#9d7a5a";
         d.style.left = (8 + c.c * cell + cell / 2 - 4) + "px"; d.style.top = (8 + c.r * cell + cell / 2 - 4) + "px"; fx.appendChild(d);
         const dx = (Math.random() - 0.5) * cell * 1.4, dy = cell * (0.6 + Math.random());
         d.animate([{ transform: "translate(0,0) rotate(0) scale(1)", opacity: 1 }, { transform: `translate(${dx * 0.8}px, ${dy * 0.8}px) rotate(${(Math.random() - 0.5) * 240}deg) scale(.7)`, opacity: 1, offset: 0.75 }, { transform: `translate(${dx}px, ${dy}px) rotate(${(Math.random() - 0.5) * 300}deg) scale(0)`, opacity: 1 }], { duration: 520 + i * 6, easing: "cubic-bezier(.3,.6,.6,1)" }).onfinish = () => d.remove();
@@ -418,7 +433,9 @@
     const best = B.isRock(x) && w0 >= 6 && w0 >= topN;   // the biggest group on the cliff: a small flourish
     pointsPop(r, c, res.points + runBonus, res.specials.includes("gold"), best, runBonus ? run : 0);
     if (best) burst(r, c, 6, cell * 1.4);
-    if (RUN_WORDS[run]) word(RUN_WORDS[run], run >= 7); else if (w0 >= 12 && res.chain === 1) word("Huge haul!", true);
+    const crystalKinds = res.specials.includes("crystal") ? new Set(res.steps[0].cells.map((q) => q.k).filter((k) => k >= 0)).size : 0;
+    if (RUN_WORDS[run]) word(RUN_WORDS[run], run >= 7); else if (crystalKinds >= 2) word("Crystal crumble!", crystalKinds >= 3); else if (w0 >= 12 && res.chain === 1) word("Huge haul!", true);
+    if (crystalKinds >= 2) { const cr = res.steps[0].cells.find((q) => q.sp === "crystal"); if (cr) { ring(cr.r, cr.c, "crystal"); burst(cr.r, cr.c, 6, cell * 1.6); } }
     if (w0 >= 10 || x.sp === "thunder") shake(w0 >= 14 ? 4 : 3);
     for (const step of res.steps) {
       if (step.kind === "crumble") {
@@ -476,26 +493,59 @@
   }
 
   // ---------- the end of a layer ----------
+  // A tap skips the in-between (after a short beat, so the tap that ended the layer doesn't): waits end at once and
+  // the descent jumps to its end.
+  let skipNow = null, skipAt = 0;
+  function swait(ms) { return new Promise((ok) => { const done = () => { clearTimeout(t); if (skipNow === done) skipNow = null; ok(); }; const t = setTimeout(done, reduced() ? Math.min(ms, 40) : ms); skipNow = done; }); }
+  document.addEventListener("pointerdown", () => { if (skipNow && performance.now() - skipAt > 250) skipNow(); }, true);
+  // the dig down to a new era: the whole place scrolls up past a band of the rock between and the next era's place
+  // rises from below (the cliff stays put, like a lift going down). After the Permian it runs the other way, a quick
+  // ride back up through every era to a fresh cliff at the top.
+  async function travel(toId, up) {
+    const W = window.innerWidth, H = window.innerHeight, sc = $("scene"), from = sceneKey.split(",")[0];
+    if (reduced() || st.bg !== "eras") { drawScene(st.bg === "eras" ? toId : null); return; }
+    rolling = true;
+    const G = Math.round(H * (up ? 0.6 : 0.24)), z = freeZone();
+    const was = sc.innerHTML, next = S.backdrop(toId, W, H, z), band = S.shaft(W, G, from, toId, up);
+    const roll = document.createElement("div"); roll.className = "roll"; roll.style.height = (H * 2 + G) + "px";
+    roll.innerHTML = up ? next + band + was : was + band + next;
+    sc.innerHTML = ""; sc.appendChild(roll);
+    const d = H + G, a = roll.animate(up ? [{ transform: `translateY(${-d}px)` }, { transform: "translateY(0)" }] : [{ transform: "translateY(0)" }, { transform: `translateY(${-d}px)` }],
+      { duration: up ? 1300 : 1050, easing: "cubic-bezier(.55, 0, .3, 1)", fill: "forwards" });
+    SND.descend && SND.descend(up);
+    // the cliff fades while the places go by; halfway down, the sign and the cliff's hollow turn to the new era
+    $("cliff").classList.add("riding");
+    const half = setTimeout(() => { updateEra(dig.layer + 1); useEra(dig.layer + 1); }, up ? 650 : 520);
+    skipNow = () => { a.finish(); };
+    await a.finished.catch(() => {});
+    clearTimeout(half); skipNow = null;
+    rolling = false; drawScene(toId);
+    const cl = $("cliff"); cl.classList.add("back"); cl.classList.remove("riding"); setTimeout(() => cl.classList.remove("back"), 400);
+  }
   async function endLayer() {
     busy = true; clearHint(); dropTip();
     const n = B.left(board), bonus = B.bonus(n);
     dig.score += bonus;
     const carry = B.fossilsLeft(board);
-    const ea = eraAt(dig.layer), nx = eraAt(dig.layer + 1);
+    const ea = eraAt(dig.layer), nx = eraAt(dig.layer + 1), fresh = nx.cliff > ea.cliff, newEra = nx.era.id !== ea.era.id;
     const best = st.best[st.diff] || 0; if (dig.score > best) st.best[st.diff] = dig.score;
-    $("lcTitle").textContent = nx.cliff > ea.cliff ? "A fresh cliff!" : nx.era.id !== ea.era.id ? `Down to the ${nx.era.name}` : "Digging deeper";
-    $("lcLine").textContent = n === 0 ? "Every block cleared!" : `${n} block${n === 1 ? "" : "s"} left over`;
-    $("lcBonus").textContent = (bonus ? `Bonus +${bonus}` : "") + (carry.length ? `${bonus ? " · " : ""}the fossil comes down with you` : "");
+    $("lcTitle").textContent = fresh ? "A fresh cliff!" : newEra ? `Down to the ${nx.era.name}` : "Digging deeper";
+    const left = n === 0 ? "Every block cleared!" : `${n} block${n === 1 ? "" : "s"} left over`, extra = [bonus ? `Bonus +${bonus}` : "", carry.length ? `The fossil comes ${fresh ? "with" : "down with"} you` : ""].filter(Boolean);
+    $("lcLine").textContent = fresh ? "Back up to the Ice Age" : left;
+    $("lcBonus").textContent = (fresh ? [left, ...extra] : extra).join("\n");
     $("layerCard").hidden = false; $("layerCard").classList.toggle("perfect", n === 0); SND.layer();
     if (n === 0) { SND.perfect(0.35); if (!reduced()) { const lc = $("layerCard").getBoundingClientRect(); for (let i = 0; i < 10; i++) setTimeout(() => glint(lc.left + Math.random() * lc.width, lc.top + Math.random() * lc.height, 26, 900, document.body), 300 + i * 90); } }
     updateEra();
     // the rock that's left crumbles away as you dig down
     const rest = [...els.entries()].filter(([id]) => { const w = where(+id); return w && w[2].sp !== "fossil"; });
     rest.forEach(([, el], i) => { setTimeout(() => { el.classList.add("gone"); }, reduced() ? 0 : 200 + i * 25); });
-    await wait(1900);
+    skipAt = performance.now();
+    if (newEra && st.bg === "eras") { await swait(900); rest.forEach(([, el]) => el.classList.add("gone")); await travel(nx.era.id, fresh); }
+    else await swait(1900);
+    skipNow = null;
     $("layerCard").hidden = true;
     newLayer(dig.layer + 1, carry);
-    renderAll();
+    renderAll(); riseIn();
     busy = false;
     maybeTip(); showHint(); layerTease();
   }
@@ -506,7 +556,7 @@
     return new Promise((resolve) => {
       busy = true; winSet = id;
       const host = $("winHost"); host.hidden = false;
-      const show = window.STRATA_WIN.play(host, { set: id, backdrop: st.bg, reduced: reduced() });
+      const show = window.STRATA_WIN.play(host, { set: id, backdrop: sceneId(), reduced: reduced() });
       const t0 = performance.now();
       const chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip"; chip.hidden = true; document.body.appendChild(chip);
       const chipT = setTimeout(() => { chip.hidden = false; }, GRACE);
@@ -551,7 +601,10 @@
   $("helpBtn").addEventListener("click", openHelp);
   $("help").addEventListener("click", () => $("help").close());
   $("info").addEventListener("click", () => $("info").close());
-  $("setBtn").addEventListener("click", () => { $("optSound").checked = st.sound; $("optShake").checked = st.shake; $("settings").showModal(); });
+  $("setBtn").addEventListener("click", () => { $("optSound").checked = st.sound; $("optShake").checked = st.shake; paintMarks(); $("settings").showModal(); });
+  // colour-blind marks: the one arcade-wide switch (cozy.colour-marks), off by default
+  function paintMarks() { $("marksBtn").setAttribute("aria-checked", String(S.marks())); }
+  $("marksBtn").addEventListener("click", () => { S.setMarks(!S.marks()); paintMarks(); if (!busy) renderAll(); SND.pick(); });
   $("optShake").addEventListener("change", () => { st.shake = $("optShake").checked; save(); if (st.shake) shake(3); });
   $("optSound").addEventListener("change", () => { st.sound = $("optSound").checked; SND.set(st.sound); save(); });
   $("newBtn").addEventListener("click", () => { if (busy) return; startDig(); renderAll(); fit(); $("settings").close(); showHint(); maybeTip(); });
@@ -584,7 +637,11 @@
     state: () => ({ diff: st.diff, layer: dig.layer, score: dig.score, left: B.left(board), moves: B.hasMove(board), fossils: B.fossilsLeft(board), found: Object.keys(found).length }),
     tap: (r, c) => play(r, c),
     async taps(n) { for (let i = 0; i < n; i++) { while (busy) await wait(50); const g = bestGroup(); if (!g) break; await play(g.r, g.c); } while (busy) await wait(50); return 1; },
-    bg(id) { st.bg = id; save(); paintSeg(); drawScene(); return 1; },
+    bg(id) { st.bg = id === "cave" ? "eras" : id; save(); paintSeg(); drawScene(); return 1; },
+    // jump the dig to the first layer of an era (an era id, or a layer number), for reviews and tests
+    era(id) { let L = typeof id === "number" ? id : 0; if (typeof id === "string") { for (const e of F.ERAS) { if (e.id === id) break; L += e.layers; } } dig.layer = L - 1; newLayer(L, []); renderAll(); fit(); drawScene(); clearHint(); return eraAt(L).era.id; },
+    marks(on) { S.setMarks(on); paintMarks(); renderAll(); return 1; },
+    skipping: () => !!skipNow,
     group: (r, c) => B.groupAt(board, r, c).length,
     // play the biggest group until the layer ends (for tests)
     async clearLayer() { const L = dig.layer; for (let i = 0; i < 200 && dig.layer === L; i++) { while (busy) await wait(50); if (dig.layer !== L) break; const g = bestGroup(); let t = g ? [g.r, g.c] : null; if (!t) { for (let r = 0; r < ROWS && !t; r++) for (let c = 0; c < COLS && !t; c++) if (board.g[r][c] && board.g[r][c].sp === "thunder") t = [r, c]; } if (!t) { await wait(2400); break; } await play(t[0], t[1]); } while (busy) await wait(50); return dig.layer; },

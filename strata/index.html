@@ -3,29 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#6e4b37">
+  <meta name="theme-color" content="#84b5cf">
   <title>Strata · crumble the cliff, free the fossils</title>
   <meta name="description" content="Strata: tap groups of matching rock to crumble a cliff, dig down through the Ice Age, Cretaceous, Jurassic, Triassic and Permian, and free fossil pieces to rebuild dinosaurs and other prehistoric creatures for the museum.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Strata · crumble the cliff, free the fossils">
   <meta property="og:description" content="Tap groups of matching rock, dig down through the ages and free fossils to rebuild prehistoric skeletons.">
   <meta property="og:url" content="https://jaimewongly.github.io/strata/">
-  <meta property="og:image" content="https://jaimewongly.github.io/strata/og-image.jpg?v=1">
+  <meta property="og:image" content="https://jaimewongly.github.io/strata/og-image.jpg?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Strata · crumble the cliff, free the fossils">
-  <meta name="twitter:image" content="https://jaimewongly.github.io/strata/og-image.jpg?v=1">
+  <meta name="twitter:image" content="https://jaimewongly.github.io/strata/og-image.jpg?v=2">
   <meta name="twitter:description" content="Tap groups of matching rock, dig down through the ages and free fossils to rebuild prehistoric skeletons.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
-  <link rel="stylesheet" href="css/style.css?v=20261230hook">
+  <link rel="stylesheet" href="css/style.css?v=20261230hollow">
   <link rel="icon" id="favicon" href="data:,">
 </head>
-<body data-bg="cave">
+<body data-bg="iceage" data-era="iceage">
   <div class="scene" id="scene" aria-hidden="true"></div>
   <header class="hf">
     <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="helpBtn" aria-label="How to play" title="How to play">?</button></div>
@@ -94,10 +94,10 @@
     <h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2>
     <div class="how" id="how" aria-hidden="true"></div>
     <ol class="rules">
-      <li><b>Tap 2 or more touching rocks of the same kind</b> to crumble them. The rock above falls down, and empty columns close up. Bigger groups score much more.</li>
+      <li><b>Tap 2 or more touching rocks of the same kind</b> to crumble them. A <b>crystal</b> joins every group touching it, any kind, into one big crumble. The rock above falls down, and empty columns close up. Bigger groups score much more.</li>
       <li><b>Dig runs:</b> crumble 5 or more blocks at once, tap after tap, and the run grows: every tap in a run earns extra points. A small tap ends it. Specials caught in a crumble set each other off in a <b>chain reaction</b>.</li>
       <li><b>Free the fossils:</b> clear the rock under a fossil until it reaches the <b>bottom</b> of the cliff. It flies into your fossil book.</li>
-      <li>When no group is left, you <b>dig down</b> to the next layer, through the Ice Age, the Cretaceous, the Jurassic, the Triassic and the Permian. Fewer rocks left over earns a bonus. A fossil still stuck comes down with you.</li>
+      <li>When no group is left, you <b>dig down</b> to the next layer, through the Ice Age, the Cretaceous, the Jurassic, the Triassic and the Permian: each era is a new place with its own kinds of rock. Fewer rocks left over earns a bonus. A fossil still stuck comes down with you. Below the Permian, a fresh cliff starts at the top.</li>
       <li>Find every piece of a creature to rebuild its skeleton for the museum's Dinosaur Hall.</li>
     </ol>
     <h3>Special rocks</h3>
@@ -112,17 +112,18 @@
     <label class="opt"><input type="checkbox" id="optShake"> Shake the cliff on big crumbles</label>
     <div class="opt-label">Backdrop</div>
     <div class="seg small" id="bgSeg" role="radiogroup" aria-label="Backdrop">
-      <button data-bg="cave" role="radio" aria-checked="true">Cave</button>
+      <button data-bg="eras" role="radio" aria-checked="true">Each era</button>
       <button data-bg="amber" role="radio" aria-checked="false">Amber</button>
       <button data-bg="bone" role="radio" aria-checked="false">Bone wall</button>
     </div>
+    <button class="cb-sw" id="marksBtn" type="button" role="switch" aria-checked="false"><span class="sw" aria-hidden="true"></span>Colour-blind marks</button>
     <button class="btn" id="newBtn">Start a fresh cliff</button>
     <form method="dialog"><button class="btn primary">Done</button></form>
   </dialog>
 
   <script src="../house/js/house-kit.js?v=20261229care"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
-  <script src="js/sound.js?v=20261230hook"></script>
+  <script src="js/sound.js?v=20261230erase"></script>
   <script src="js/bones.js?v=20261230d"></script>
   <script src="js/bones-1.js?v=20261230dinos"></script>
   <script src="js/bones-2.js?v=20261230dinosb"></script>
@@ -133,10 +134,10 @@
   <script src="js/bones-7.js?v=20261230final"></script>
   <script src="js/bones-8.js?v=20261230final"></script>
   <script src="js/creatures.js?v=20261230final"></script>
-  <script src="js/scene.js?v=20261230d"></script>
-  <script src="js/board.js?v=20261230hook"></script>
+  <script src="js/scene.js?v=20261230erasd"></script>
+  <script src="js/board.js?v=20261230erasb"></script>
   <script src="js/win.js?v=20261230d"></script>
-  <script src="js/game.js?v=20261230nocursor"></script>
+  <script src="js/game.js?v=20261230erasc"></script>
   <script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
