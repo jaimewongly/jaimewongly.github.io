@@ -117,6 +117,7 @@
     board.cursor = -1; board.held = -1;
     renderPickers();   // first, so the board knows how much room is left under them
     layout();
+    drawRoom();
     check(false); refresh(); save();
     // left during the cheer: the card it owed comes now (without the show); moved on elsewhere: it's dropped
     if (g.solved && owedHere()) { const o = S.owed; later(400, () => showWin(o.ms, o.isBest, o.prevBest)); }
@@ -172,8 +173,40 @@
     document.documentElement.style.setProperty('--bw', bw + 'px');
     if (p) board.setPx(bw);
   }
+  // the knitting nook behind the page (glow-up 5, 2026-12-29; js/art.js room): the wainscot starts under the tip
+  // line (room for two lines of it), the floor below that, and never higher than 74px from the bottom of the window;
+  // sideways the board stands on the floor. The room is as tall as the page, so a short screen scrolls to its floor.
+  function drawRoom() {
+    const el = $('room'); if (!el) return;
+    const W = document.documentElement.clientWidth, H = window.innerHeight, sy = window.scrollY, holes = [];
+    for (const q of ['.app > .hf', '.pickers', '.status', '#wrap', '.tools', '#tip']) {
+      const e = document.querySelector(q); if (!e) continue;
+      const r = e.getBoundingClientRect(); if (r.width && r.height) holes.push([r.left, r.top + sy, r.width, r.height]);
+    }
+    const tools = document.querySelector('.tools').getBoundingClientRect(), wrap = $('wrap').getBoundingClientRect();
+    const lh = parseFloat(getComputedStyle($('tip')).lineHeight) || 18;
+    let wainTop, floorTop, total = H, o = {};
+    if (wide()) {   // the board stands on the floor; the rug, basket and fern sit in the side column under the controls
+      floorTop = Math.max(wrap.bottom + sy - 12, H - 74); wainTop = floorTop - Math.min(150, H * 0.24); total = Math.max(H, floorTop + 40);
+      const side = Math.max(0, wrap.left - 24);
+      o = { side: [0, side], scale: Math.min(1.15, Math.max(0.8, side / 360)) };
+    } else {
+      const under = Math.max(tools.bottom, $('tip').getBoundingClientRect().bottom) + sy;
+      wainTop = Math.max(under, tools.bottom + sy + lh * 2 + 8) + 12;
+      if (under + 40 <= H) {   // the page fits: the room never makes it scroll
+        floorTop = Math.min(H - 30, Math.max(wainTop + 26, H - 74));
+        wainTop = Math.max(under + 8, Math.min(wainTop, floorTop - 26));
+        const band = H - under;
+        if (band < 70) o = { bare: true };                              // no room for a floor: just the papered wall
+        else if (band < 120) { o = { plain: true }; floorTop = H - Math.min(52, band - 18); }   // a floor under the wall, no wainscot
+      } else { floorTop = wainTop + 26; total = floorTop + 74; }   // already a scrolling page: the floor comes after it
+    }
+    el.setAttribute('viewBox', `0 0 ${W} ${Math.round(total)}`);
+    el.style.height = Math.round(total) + 'px';
+    el.innerHTML = Art.room(W, Math.round(total), { wainTop, floorTop, holes, ...o });
+  }
   let rsz;
-  window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(layout, 120); });
+  window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { layout(); drawRoom(); }, 120); });
 
   /* ---------- top bar: just the size and the difficulty (endless only, like Little Constellations) ---------- */
   function renderPickers() {
@@ -613,7 +646,7 @@
 
   Art.paintCanvas($('logo'), 48, 40, (g) => Art.kitten(g, Art.FURS[TUX], Art.YARN[TUX_YARN][1], 'calm'));   // Luigi, the host
   start(false);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layout(); drawRoom(); });
   if (!S.settings.seenHow) openHow();
   // for testing on a local server only
   if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__ypWin = win;

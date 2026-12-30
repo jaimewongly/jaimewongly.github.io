@@ -81,7 +81,7 @@
   // by tools/bake_stage.py (img/stage.svg is jazz, img/stage-<look>.svg the rest, all in SHELL). A genre's look is its
   // own id when there is a stage for it, else S.GENRES[].look, else jazz. Only one stage is fetched and kept at a time,
   // when a song starts or a crate opens.
-  const STV = "20261229venue";
+  const STV = "20261229venue3";
   const STAGES = { jazz: "img/stage.svg?v=" + STV };
   ["ballad", "latin", "rockabilly", "country", "metal", "emo", "metalcore", "pop", "idol", "poppunk", "ska", "funk", "lofi", "chiptune", "adventure"]
     .forEach((k) => { STAGES[k] = `img/stage-${k}.svg?v=${STV}`; });
@@ -100,8 +100,8 @@
     pop: { wood: "#fff1dc", purf: "#8fdcc8", board: "#3a2a26", dots: "#fff1dc", steel: true },
     idol: { wood: "#fff1dc", purf: "#ff7a6b", board: "#3a2a26", dots: "#ffd45e", steel: true },
     poppunk: { wood: "#8fdc9a", purf: "#fffaf3", board: "#3a2a26", dots: "#fff1dc", steel: true },
-    ska: { wood: "#2e2628", purf: "#fffaf3", board: "#3a2a26", dots: "#fff1dc", steel: true },
-    funk: { wood: "#6a2e7a", purf: "#ffd45e", board: "#3a2a26", dots: "#fff1dc", steel: true },
+    ska: { wood: "#2e6a86", purf: "#fffaf3", board: "#3a2a26", dots: "#fff1dc", steel: true },
+    funk: { wood: "#8e3a2a", purf: "#ffd45e", board: "#3a2a26", dots: "#fff1dc", steel: true },
     lofi: { wood: "#b8865a", purf: "#f3e2c4", board: "#3a2a26", dots: "#f3e2c4", steel: true },
     chiptune: { wood: "#8fdc9a", purf: "#2e2628", board: "#2e2628", dots: "#ffd45e", steel: true },
     adventure: { wood: "#3a8f86", purf: "#fffaf3", board: "#3a2a26", dots: "#fff1dc", steel: true },
@@ -110,7 +110,9 @@
   // A look with a venue has its own room baked into its stage drawing (tools/venues.js), its own page backdrop and
   // stage lights in the CSS (body[data-look] / .stage[data-look]), and its name on a plate when a song starts there.
   // Its lights swap on the beat by one attribute (data-bt on the stage), so nothing is redrawn. Jazz keeps the lounge.
-  const VENUES = { metal: "Rumble Arena", country: "Chinook Rodeo", idol: "Starlight Stage", emo: "The Basement", chiptune: "Pixel Arcade" };
+  const VENUES = { metal: "Rumble Arena", country: "Chinook Rodeo", idol: "Starlight Stage", emo: "The Basement", chiptune: "Pixel Arcade",
+    ballad: "Lantern Roof Garden", latin: "Sunset Plaza", rockabilly: "Comet Diner", metalcore: "The Steel Yard", pop: "Studio Seven",
+    poppunk: "Kickflip Park", ska: "Gull Pier Bandstand", funk: "The Glide Rink", lofi: "The Rainy Room", adventure: "Firefly Glade" };
   let helloLook = null;   // the venue whose name was last shown (shown again only when the venue changes)
   function venueHello() {
     if (!play || !GS || play.state === "curtain" || play.state === "card") return;

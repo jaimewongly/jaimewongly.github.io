@@ -181,14 +181,23 @@ button:disabled { opacity: .45; cursor: default; }
   .hint { font-size: 16px; }
 }
 
-/* Yellow gingham background (Jaime's pick, 2026-12-20): warm gingham with paw prints, yarn balls and pink and yellow hearts. */
-html body {
-  background:
-    url("../img/gingham-friends.svg") 0 0 / 220px repeat,
-    repeating-linear-gradient(0deg, rgba(255, 214, 107, .22) 0 22px, transparent 22px 44px),
-    repeating-linear-gradient(90deg, rgba(255, 214, 107, .22) 0 22px, transparent 22px 44px),
-    #fffbec;
-}
+/* glow-up 5 (2026-12-29): the yellow gingham is now a knitting nook. The page is the flat apricot wall; the
+   wallpaper print, wainscot, floor, rug, basket, fern and hoop are #room (js/art.js room), behind everything. */
+html body { background: #f9e4cc; position: relative; }
+#room { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; z-index: -1; pointer-events: none; }
+/* the frame is a peg loom: honey wood with one outline, an inner lip and a round peg on each corner */
+.frame { border: 2.5px solid var(--outline); box-shadow: 0 5px 0 var(--outline); background: var(--frame); }
+.frame::before { content: ""; position: absolute; inset: 4px; border-radius: 14px; border: 2px solid #f3d29e; pointer-events: none; }
+.frame .peg { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #f2c25e; border: 2px solid var(--outline); pointer-events: none; }
+.frame .peg.tl { left: 2px; top: 2px; } .frame .peg.tr { right: 2px; top: 2px; } .frame .peg.bl { left: 2px; bottom: 2px; } .frame .peg.br { right: 2px; bottom: 2px; }
+@media (max-width: 420px) { .frame .peg { width: 10px; height: 10px; border-width: 1.8px; left: auto; } .frame .peg.tl, .frame .peg.bl { left: 1px; } .frame .peg.tr, .frame .peg.br { right: 1px; } .frame .peg.tl, .frame .peg.tr { top: 1px; } .frame .peg.bl, .frame .peg.br { bottom: 1px; } }
+/* faded buttons stay solid cream over the room; only the label fades */
+button:disabled { opacity: 1; color: rgba(122, 78, 50, .45); }
+button:disabled .hi { opacity: .45; }
+/* the room's basket, fern and hoop step aside while Luigi's show plays along the floor */
+body:has(.yarnwin) #room .decor { visibility: hidden; }
+.hint { color: #8d6648; }
+.status { color: #8d6648; }
 
 /* comfier tap areas (2026-12-24): these small buttons look the same, but answer a finger a few pixels beyond their
    edge, so each is about 40px to tap */

@@ -19,7 +19,8 @@ button { cursor: pointer; }
 #app { display: flex; flex-direction: column; min-height: 100dvh; padding: max(10px, calc(env(safe-area-inset-top) + min(12px, env(safe-area-inset-top) * 100))) 12px max(12px, env(safe-area-inset-bottom)); }
 @media (min-width: 700px) { #app { padding-top: max(10px, calc(env(safe-area-inset-top) + min(8px, env(safe-area-inset-top) * 100))); } }
 .screen { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-#board-wrap { margin-block: auto; }
+#board-wrap { margin-block: 4px auto; }
+@media (min-height: 760px) and (orientation: portrait) { #board-wrap { margin-top: 26px; } }   /* a band of sky above the garden */   /* the garden sits up under the sign; the spare height below it is the garden scene */
 
 /* ---------- header ---------- */
 @media (max-width: 380px) { html .hf { --hf-size-tight: 18px; --hf-tag-tight: 10.5px; } html .hf .hf-name, html .hf .hf-tag { white-space: nowrap; } }
@@ -55,6 +56,7 @@ button { cursor: pointer; }
 
 /* ---------- board ---------- */
 #board-wrap { position: relative; width: min(100%, 560px, var(--fit-w, 100%)); min-width: min(100%, 160px); touch-action: none; perspective: 900px; }
+#board-wrap.winning { z-index: 6; }   /* the win: Camel pops up from the bottom of the screen, over the arrows and buttons */
 #board { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; overflow: visible; transform-origin: 50% 50%; }
 /* tipping the garden: a little lean the way it tilts (a tilt that moves nobody only nudges) */
 #board-wrap.tilt-left #board { animation: tilt-l 0.42s ease-out; } #board-wrap.tilt-right #board { animation: tilt-r 0.42s ease-out; }
@@ -85,9 +87,9 @@ button { cursor: pointer; }
 @keyframes heart-up { 0% { transform: scale(0); opacity: 0; } 15% { transform: scale(1.25); opacity: 1; } 80% { transform: translateY(-14px); opacity: 1; } 100% { transform: translateY(-30px) scale(0.9); opacity: 0; } }
 #board .flag { transition: transform 0.3s ease-out; }
 #board .ripple { animation: ripple 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-@keyframes ripple { 0%, 100% { transform: scale(0.7); opacity: 0.2; } 50% { transform: scale(1.15); opacity: 0.9; } }
+@keyframes ripple { 0%, 100% { transform: scale(0.7); } 50% { transform: scale(1.15); } }   /* solid: it only grows and shrinks */
 #board .hint-arrow { animation: hint-arrow 1.5s ease-in-out both; }
-@keyframes hint-arrow { 0% { opacity: 0; } 15%, 75% { opacity: 0.95; } 100% { opacity: 0; } }
+@keyframes hint-arrow { 0% { opacity: 0; } 15%, 75% { opacity: 1; } 100% { opacity: 0; } }
 #board .sun-in { animation: sun-in 0.9s ease-out both; transform-box: fill-box; transform-origin: center; }
 @keyframes sun-in { from { transform: scale(0.2) rotate(-40deg); opacity: 0; } }
 #board .tw { animation: twinkle 1.2s ease-in-out both; transform-box: fill-box; transform-origin: center; }
@@ -108,9 +110,11 @@ button { cursor: pointer; }
   display: inline-flex; align-items: center; justify-content: center; padding: 0; touch-action: manipulation; position: relative; }
 .tilt svg { width: 32px; height: 32px; }
 .tilt:active { transform: translateY(2px); box-shadow: 0 2px 0 #a87a4c; }
-.tilt:disabled { opacity: 0.5; cursor: default; }
+/* a resting arrow is solid, in quieter colours (glow-up: nothing faded or see-through) */
+.tilt:disabled { cursor: default; background: #e6dccb; border-color: #a38c74; box-shadow: 0 4px 0 #bba78e; }
+.tilt:disabled svg path[stroke="#7a4e32"] { stroke: #a38c74; } .tilt:disabled svg path[fill="#fffaf3"] { fill: #f3ede2; stroke: #a38c74; }
 .tilt.point::after { content: ""; position: absolute; inset: -7px; border: 3px dashed #4f8a3f; border-radius: 22px; pointer-events: none; animation: point 0.9s ease-in-out 3; }
-@keyframes point { 50% { opacity: 0.3; } }
+@keyframes point { 50% { transform: scale(1.05); } }
 
 /* ---------- toolbar ---------- */
 .tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; width: 100%; max-width: 640px; }
@@ -201,6 +205,7 @@ button { cursor: pointer; }
   #board-wrap { margin-block: 0; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
+  .skip-chip { left: 12px; bottom: max(10px, env(safe-area-inset-bottom)); transform: none; }   /* sideways: on the lawn under the buttons, never on one */
   .screen { gap: 6px; } .top { gap: 6px; }
   .hf .hf-tag { display: none; }
   .hint-slot { min-height: 26px; }

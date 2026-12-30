@@ -137,15 +137,18 @@ EVENTS['sunny-stacks-before'] = EVENTS['sunny-stacks'];
   ]};
 })();
 // the two Cottage puzzles Music Box is built on, for comparison
+// (the first slot of a page reads about 3 dB low, so each page starts with a throwaway tap)
 EVENTS['orbit-cipher'] = { setup: () => Sfx.setEnabled(true), events: [
-  ['pull', 'main', () => Sfx.pull()], ['tick', 'main', () => Sfx.tick(1)], ['home', 'main', () => Sfx.home(2)],
+  ['warm-up (ignore)', 'other', () => Sfx.tap()], ['pull', 'main', () => Sfx.pull()], ['tick', 'main', () => Sfx.tick(1)], ['home', 'main', () => Sfx.home(2)],
+  ['tick, inner ring', 'other', () => Sfx.tick(4)], ['home, top note', 'other', () => Sfx.home(4)], ['close', 'other', () => Sfx.close()],
   ['tap', 'other', () => Sfx.tap()], ['undo', 'other', () => Sfx.undo()], ['peek', 'other', () => Sfx.peek()], ['hint', 'other', () => Sfx.hint()],
   ['win card chime', 'other', () => Sfx.chime()],
   ['win show', 'big', () => { const R = 4, ls = Math.min(0.45, 1.5 / R), locks = [...Array(R).keys()].map((i) => 0.25 + i * ls), lockEnd = locks[R - 1] + 0.3, tracks = 2.2, seam = tracks + 0.6, split = seam + 0.5, splitEnd = split + 2.6;
     Sfx.win({ locks, lockEnd, tracks, seam, split, splitEnd, stars: split + 0.7, shoot: splitEnd + 0.5, planets: splitEnd + 1.1, end: splitEnd + 2.9 }); }, 4],
 ]};
 EVENTS['stained-glass'] = { setup: () => Sfx.setEnabled(true), events: [
-  ['turn', 'main', () => Sfx.turn(0)], ['lit', 'main', () => Sfx.lit(1)], ['dark', 'other', () => Sfx.dark()],
+  ['warm-up (ignore)', 'other', () => Sfx.tap()], ['turn', 'main', () => Sfx.turn(0)], ['lit', 'main', () => Sfx.lit(1)], ['dark', 'other', () => Sfx.dark()],
+  ['turn, next notes', 'other', () => Sfx.turn(1)], ['turn, top note', 'other', () => Sfx.turn(2)], ['lit, top note', 'other', () => Sfx.lit(6)], ['lit, low note', 'other', () => Sfx.lit(7)], ['peek', 'other', () => Sfx.peek()],
   ['tap', 'other', () => Sfx.tap()], ['undo', 'other', () => Sfx.undo()], ['hint', 'other', () => Sfx.hint()],
   ['win card chime', 'other', () => Sfx.chime()],
   ['win show', 'big', () => { const n = 10, step = 0.28, light = n * step; Sfx.win({ waves: n, step, light, transom: light + 0.3, shimmer: light + 1.2, end: light + 2.9 }); }, 3],

@@ -133,7 +133,7 @@ window.Art = (() => {
       g.beginPath();
       if (mood === 'calm') { // house tall-oval eyes (s = 1.75/6.2), with the white glint
         g.ellipse(x, 21.32, 1.505, 2.935, 0, 0, 7); g.fill();
-        g.fillStyle = '#fff'; g.beginPath(); g.arc(x + 0.45, 20, 0.55, 0, 7); g.fill(); g.fillStyle = OUT;
+        g.fillStyle = '#fffaf2'; g.beginPath(); g.arc(x + 0.45, 20, 0.55, 0, 7); g.fill(); g.fillStyle = OUT;
       }
       else if (mood === 'happy') { g.arc(x, 22.6, 1.9, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); }
       else if (mood === 'blink') { g.moveTo(x - 1.7, 21.8); g.lineTo(x + 1.7, 21.8); g.stroke(); }
@@ -198,7 +198,7 @@ window.Art = (() => {
     if (pts.length < 2) return;
     const line = () => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); };
     g.lineJoin = 'round'; g.lineCap = 'round';
-    if (glow) { line(); g.strokeStyle = `rgba(255,255,255,${0.75 * glow})`; g.lineWidth = cell * 0.62; g.stroke(); }
+    if (glow) { line(); g.strokeStyle = `rgba(255,250,242,${0.75 * glow})`; g.lineWidth = cell * 0.62; g.stroke(); }
     line(); g.strokeStyle = OUT; g.lineWidth = cell * 0.42; g.stroke();
     line(); g.strokeStyle = color; g.lineWidth = cell * 0.3; g.stroke();
     g.strokeStyle = tint(color); g.lineWidth = Math.max(1, cell * 0.05); g.lineCap = 'round';
@@ -228,5 +228,152 @@ window.Art = (() => {
     fn(g);
   }
 
-  return { OUT, YARN, FURS, SHAPES, mix, shade, tint, kitten, ball, heart, strand, bow, paintCanvas };
+  /* ---------- the knitting nook behind the page (glow-up 5, 2026-12-29) ----------
+     A flat apricot wall with a sparse print of little yarn balls and paw prints, a sage panelled wainscot under a
+     cream chair rail, a skirting board and a honey plank floor with a round braided rug. On the floor: a woven
+     basket of yarn with two needles (left) and the house fern (props.js, right). On open wall only: an embroidery
+     hoop with a stitched heart. Props go only where they keep clear of every hole (screen rects of the controls).
+       room(w, h, { wainTop, floorTop, holes, rugX }) -> SVG markup, 0..w x 0..h */
+  const NOOK = { wall: '#f9e4cc', print: '#efcda9', wain: '#d5e3c4', panel: '#dfeacf', panelLine: '#b9cca5', rail: '#fbefdc', railDark: '#e6cfaa',
+    floor: '#e6b67c', floorDark: '#d29c5e', floorLight: '#f0c991', basket: '#d49a5c', basketDark: '#b07a42', hoop: '#e7bd84', linen: '#fbf3e4' };
+  const sv = (w) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+  const f1 = (v) => (+v).toFixed(1);
+  // an SVG yarn ball like the board's: a flat ball, three wraps one way and a little cap the other way, a loose tail
+  function svgBall(x, y, r, color, tail = 1) {
+    const ln = shade(color), k = r / 13;
+    let g = '';
+    if (tail) g += `<path d="M${f1(x + r * 0.55)} ${f1(y + r * 0.75)} q${f1(r * 0.4 * tail)} ${f1(r * 0.6)} ${f1(r * 0.95 * tail)} ${f1(r * 0.45)}" fill="none" stroke="${OUT}" stroke-width="${f1(4.6 * k)}" stroke-linecap="round"/>` +
+      `<path d="M${f1(x + r * 0.55)} ${f1(y + r * 0.75)} q${f1(r * 0.4 * tail)} ${f1(r * 0.6)} ${f1(r * 0.95 * tail)} ${f1(r * 0.45)}" fill="none" stroke="${color}" stroke-width="${f1(2.2 * k)}" stroke-linecap="round"/>`;
+    g += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${color}" ${sv(f1(2.2 * k))}/>`;
+    const cid = 'ypBl' + (++uid);
+    g += `<clipPath id="${cid}"><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r - 1.4 * k)}"/></clipPath><g clip-path="url(#${cid})" fill="none" stroke="${ln}" stroke-width="${f1(1.3 * k)}" stroke-linecap="round">` +
+      [0.25, 0.5, 0.78].map((q) => `<path d="M${f1(x - r * 0.92)} ${f1(y - r * (0.1 - q * 0.9))} Q${f1(x)} ${f1(y - r * (0.75 - q * 1.2))} ${f1(x + r * 0.7)} ${f1(y - r * (0.8 - q * 0.5))}"/>`).join('') +
+      `<path d="M${f1(x + r * 0.15)} ${f1(y - r * 0.96)} Q${f1(x + r * 0.62)} ${f1(y - r * 0.2)} ${f1(x + r * 0.2)} ${f1(y + r * 0.95)}"/></g>`;
+    return g;
+  }
+  // a woven basket of yarn, 104 x 64, base centre at (x, y): three balls peeking out, two knitting needles crossed
+  // behind them with a little knitted swatch, the basket itself with a woven texture (short offset stakes) and a rim
+  function basketSvg(x, y, k = 1) {
+    let g = `<g transform="translate(${f1(x)} ${f1(y)}) scale(${k})">`;
+    g += `<ellipse cx="0" cy="1" rx="54" ry="5" fill="${NOOK.floorDark}"/>`;
+    // needles: wooden, each with a round knob, crossed in an X and stuck into the rose ball
+    g += `<path d="M-26 -40 L14 -102" ${sv(6.4)}/><path d="M-26 -40 L14 -102" stroke="#f3d79e" stroke-width="3.2" stroke-linecap="round"/><circle cx="15.2" cy="-104" r="4.6" fill="#6aa8f5" ${sv(2)}/>`;
+    g += `<path d="M26 -40 L-12 -100" ${sv(6.4)}/><path d="M26 -40 L-12 -100" stroke="#f3d79e" stroke-width="3.2" stroke-linecap="round"/><circle cx="-13.2" cy="-102" r="4.6" fill="#ff8fb8" ${sv(2)}/>`;
+    // the half-knitted swatch hangs from the blue needle near its tip, its loose bottom resting on the balls
+    const sw = YARN[4][1];
+    const swp = 'M4 -86 L12 -98 L27 -76 C22 -68 16 -63 12 -61 Z', scid = 'ypSw' + (++uid);
+    g += `<path d="${swp}" fill="${sw}" ${sv(2.2)}/><clipPath id="${scid}"><path d="${swp}"/></clipPath>`;
+    g += `<g clip-path="url(#${scid})">`;
+    for (const [vx, vy] of [[9, -86], [15, -88], [11, -80], [17, -82], [22, -78], [13, -74], [19, -72], [15, -67]]) g += `<path d="M${vx - 2} ${vy - 1.6} L${vx} ${vy + 1.6} L${vx + 2} ${vy - 1.6}" fill="none" stroke="${shade(sw)}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    g += '</g>';
+    // the balls, back to front
+    g += svgBall(-24, -40, 15, YARN[4][1], 0) + svgBall(22, -42, 14, YARN[7][1], 0) + svgBall(-1, -46, 16, YARN[0][1], 0);
+    // the basket: tapered body, woven texture clipped inside, then the rim
+    const body = 'M-46 -34 H46 L38 -2 Q37 0 34 0 H-34 Q-37 0 -38 -2 Z';
+    g += `<path d="${body}" fill="${NOOK.basket}" ${sv(2.6)}/>`;
+    let wv = '';
+    for (let r = 0; r < 4; r++) for (let c = -6; c <= 6; c++) { const wx = c * 8 + (r % 2 ? 4 : 0), wy = -27 + r * 7.2; wv += `<path d="M${wx - 2.6} ${f1(wy)} Q${wx} ${f1(wy + 2.6)} ${wx + 2.6} ${f1(wy)}" />`; }
+    g += `<clipPath id="ypBk${++uid}"><path d="${body}"/></clipPath><g clip-path="url(#ypBk${uid})" fill="none" stroke="${NOOK.basketDark}" stroke-width="1.8" stroke-linecap="round">${wv}</g>`;
+    g += `<rect x="-50" y="-39" width="100" height="9" rx="4.5" fill="${NOOK.basketDark}" ${sv(2.6)}/><path d="M-44 -34.6 H44" stroke="${NOOK.basket}" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="5 4"/>`;
+    // a loose strand from the rose ball spilling over the rim to the floor
+    const dr = 'M12 -32 C30 -36 46 -38 47 -30 C49 -20 44 -10 48 -3 C51 1 60 1 64 -2 C67 -4 64 -8 61 -6';
+    g += `<path d="${dr}" fill="none" stroke="${OUT}" stroke-width="5" stroke-linecap="round"/><path d="${dr}" fill="none" stroke="#ff8fb8" stroke-width="2.6" stroke-linecap="round"/>`;
+    return g + '</g>';
+  }
+  // an embroidery hoop on a nail, 64 across, centre (x, y): a wooden ring with its brass screw, cream linen, a
+  // stitched heart in cross-stitch rose and a little running-stitch border
+  function hoopSvg(x, y, k = 1) {
+    let g = `<g transform="translate(${f1(x)} ${f1(y)}) scale(${k})">`;
+    g += `<path d="M0 -48 L-8 -31 M0 -48 L8 -31" fill="none" stroke="${OUT}" stroke-width="1.8" stroke-linecap="round"/><circle cx="0" cy="-49" r="3.2" fill="#c9923a" ${sv(1.6)}/>`;
+    g += `<circle cx="0" cy="0" r="31" fill="${NOOK.hoop}" ${sv(2.6)}/><circle cx="0" cy="0" r="25" fill="${NOOK.linen}" ${sv(2)}/>`;
+    g += `<rect x="-6" y="-35" width="12" height="7" rx="2.4" fill="#f2c25e" ${sv(1.8)}/>`;
+    // running stitches round the edge
+    g += `<circle cx="0" cy="0" r="20" fill="none" stroke="#9cc58a" stroke-width="1.8" stroke-dasharray="3.2 3" stroke-linecap="round"/>`;
+    // the heart, in little crosses on a 4-unit grid
+    const H = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'];
+    H.forEach((row, r) => [...row].forEach((ch, c) => {
+      if (ch !== 'X') return;
+      const cx = -12 + c * 4, cy = -10 + r * 4;
+      g += `<path d="M${cx - 1.5} ${cy - 1.5} L${cx + 1.5} ${cy + 1.5} M${cx + 1.5} ${cy - 1.5} L${cx - 1.5} ${cy + 1.5}" stroke="#e2679a" stroke-width="1.5" stroke-linecap="round"/>`;
+    }));
+    return g + '</g>';
+  }
+  // the braided rag rug: an oval of plaited rings (rose, butter, sky, sage), each ring a run of short slanted plaits
+  function rugSvg(cx, cy, rx, ry) {
+    // muted oat, sage and terracotta rounds with one thin rose round; each round's edge is a chain of little
+    // beads (the plait), in a shade of that round
+    const rings = ['#e8c99a', '#bcd3a0', '#e6a27c', '#e8c99a', '#bcd3a0', '#e6a27c'];   // ends in an oat round, never a bullseye core
+    let g = `<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="${rings[0]}" ${sv(2.4)}/>`;
+    const n = Math.max(4, Math.min(rings.length, Math.floor(ry / 5)));
+    for (let i = 0; i < n; i++) {
+      const q = 1 - i / n, qn = 1 - (i + 1) / n;
+      if (i) g += `<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx * q)}" ry="${f1(ry * q)}" fill="${rings[i]}"/>`;
+      const qm = (q + qn) / 2, bead = Math.max(2.2, Math.min(3.4, (ry / n) * 0.55));
+      g += `<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx * qm)}" ry="${f1(ry * qm)}" fill="none" stroke="${mix(rings[i], OUT, 0.22)}" stroke-width="${f1(bead)}" stroke-dasharray="0.1 ${f1(bead * 1.6)}" stroke-linecap="round"/>`;
+    }
+    return g;
+  }
+  let uid = 0;
+  function room(w, h, o = {}) {
+    const R = NOOK, holes = o.holes || [];
+    const ft = Math.round(Math.max(h * 0.3, Math.min(h - 14, o.floorTop))), wt = Math.round(Math.min(ft - 14, o.wainTop != null ? o.wainTop : ft - 70));
+    const pid = 'ypWall' + (++uid);
+    // the wallpaper print: tiny yarn balls and paw prints, far apart, in one soft shade of the wall
+    // the print's rows are lined up so the wall's lower edge (the rail, or the skirting) falls in a gap between them
+    const edge = o.bare ? h + 66 : o.plain ? ft - 10 : wt, py = (((edge - 66) % 132) + 132) % 132;
+    let g = `<defs><pattern id="${pid}" width="132" height="132" y="${f1(py)}" patternUnits="userSpaceOnUse">` +
+      `<g fill="${R.print}"><circle cx="30" cy="34" r="7"/><ellipse cx="96" cy="100" rx="6" ry="5"/><circle cx="89.5" cy="93" r="2.3"/><circle cx="94" cy="90.4" r="2.3"/><circle cx="99" cy="90.4" r="2.3"/><circle cx="103.5" cy="93" r="2.3"/></g>` +
+      `<path d="M35 39 q5 6 11 4" fill="none" stroke="${R.print}" stroke-width="2" stroke-linecap="round"/>` +
+      `<path d="M25.5 30 Q30 33 35 30.5 M24 35 Q30 38.5 36.5 35" fill="none" stroke="${R.wall}" stroke-width="1.3" stroke-linecap="round"/></pattern></defs>`;
+    g += `<rect width="${w}" height="${h}" fill="${R.wall}"/>`;
+    if (o.bare) return g + `<rect width="${w}" height="${h}" fill="url(#${pid})"/>`;   // no room for a floor: just the papered wall
+    g += `<rect width="${w}" height="${wt}" fill="url(#${pid})"/>`;
+    // the wainscot: raised panels under a cream chair rail
+    g += `<rect x="-4" y="${wt}" width="${w + 8}" height="${ft - wt}" fill="${R.wain}"/>`;
+    if (o.plain) { g += `<rect width="${w}" height="${ft}" fill="url(#${pid})"/>`; }
+    const pw = 84, np = Math.max(1, Math.round(w / pw)), step = w / np;
+    if (!o.plain && ft - wt >= 44) for (let i = 0; i < np; i++) g += `<rect x="${f1(i * step + 9)}" y="${wt + 14}" width="${f1(step - 18)}" height="${Math.max(8, ft - wt - 30)}" rx="6" fill="${R.panel}" stroke="${R.panelLine}" stroke-width="2"/>`;
+    if (!o.plain) g += `<rect x="-4" y="${wt - 3}" width="${w + 8}" height="9" rx="3" fill="${R.rail}" ${sv(2.4)}/><path d="M0 ${wt + 3.6} H${w}" stroke="${R.railDark}" stroke-width="1.6"/>`;
+    // skirting board, then the floor: planks with staggered joints and a few knots
+    g += `<rect x="-4" y="${ft - 10}" width="${w + 8}" height="12" fill="${R.rail}" ${sv(2.4)}/>`;
+    g += `<rect x="-4" y="${ft + 2}" width="${w + 8}" height="${Math.max(0, h - ft + 4)}" fill="${R.floor}" ${sv(2.4)}/>`;
+    const fh = h - ft - 2, rows = Math.max(1, Math.min(7, Math.round(fh / 15))), rh = fh / rows;
+    for (let r = 0; r < rows; r++) {   // long narrow boards with staggered butt joints
+      const y = ft + 2 + r * rh;
+      if (r) g += `<path d="M0 ${f1(y)} H${w}" stroke="${R.floorDark}" stroke-width="1.6"/>`;
+      for (let x = [60, 170, 115, 225][r % 4]; x < w; x += 220) g += `<path d="M${x} ${f1(y)} V${f1(y + rh)}" stroke="${R.floorDark}" stroke-width="1.6"/>`;
+    }
+    const clearOf = (x, y, bw, bh, m) => !holes.some(([hx, hy, hw, hh]) => x < hx + hw + m && x + bw > hx - m && y < hy + hh + m && y + bh > hy - m);
+    // gap from a box to the nearest hole (and the screen edges)
+    const room4 = (x, y, bw, bh) => Math.min(x, w - x - bw, y, ...holes.map(([hx, hy, hw, hh]) => Math.max(hx - (x + bw), x - (hx + hw), hy - (y + bh), y - (hy + hh))));
+    // the floor's own span: the whole width, or (sideways) the side column only
+    const [L, Rt] = o.side ? o.side : [0, w], span = Rt - L;
+    if (fh >= 30) {
+      const rx = Math.min(span * 0.22, 150), ry = Math.min(fh * 0.28, 26);
+      g += rugSvg(L + span / 2 + (o.side ? 22 : 0), ft + 2 + fh * 0.55, rx, ry);
+    }
+    g += '<g class="decor">';
+    if (fh >= 44) {
+      const k = o.scale || Math.min(1, Math.max(0.78, fh / 80)), by = Math.min(h - 6, ft + 2 + fh * 0.7);
+      // the basket: as far left as fits in the clear, never over a hole
+      for (const bx of [L + Math.max(54 * k + 16, span * 0.12), L + 54 * k + 14]) if (clearOf(bx - 54 * k, by - 108 * k, 120 * k, 108 * k, 6)) { g += basketSvg(bx, by, k); break; }
+      if (window.HOUSE_PROPS && HOUSE_PROPS.names().includes('fern-pot')) {
+        const fs = 70 * k, fx = Rt - Math.max(44 * k, span * 0.1);
+        if (clearOf(fx - fs * 0.6, by - fs * 1.1, fs * 1.2, fs * 1.1, 6)) g += HOUSE_PROPS.svg('fern-pot', { x: fx, y: by, size: fs });
+      }
+    }
+    // the hoop, in the roomiest bit of open wall above the rail (if there is one): at least 24px clear of everything
+    let best = null;
+    for (let y = 46; y + 34 < wt - 10; y += 4) for (let x = 40; x + 36 < w; x += 6) {
+      const hk = o.side ? 1.3 : 1, c = room4(x - 36 * hk, y - 56 * hk, 72 * hk, 92 * hk);
+      if (c < 24) continue;
+      // a little above the chair rail, as near the side column's middle as fits
+      const score = Math.min(c, 40) - Math.abs(y - (wt - 70)) * 0.4 - Math.abs(x - (L + span / 2)) * 0.15;
+      if (!best || score > best[2]) best = [x, y, score];
+    }
+    if (best && o.hoop !== false) g += hoopSvg(best[0], best[1], o.side ? 1.3 : 1);
+    return g + '</g>';
+  }
+
+  return { OUT, YARN, FURS, SHAPES, mix, shade, tint, kitten, ball, heart, strand, bow, paintCanvas, room, NOOK };
 })();
