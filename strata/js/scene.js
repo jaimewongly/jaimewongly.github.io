@@ -37,7 +37,7 @@ window.STRATA_SCENE = (() => {
     // chalk, honey sandstone, a fern-green shale, red clay and coal
     cretaceous: R5([["chalk", "chalk", "#f0e2c0"], ["sand", "honey sandstone", "#e8ad48"], ["fernshale", "green shale", "#8a9e4e"], ["clay", "red clay", "#a8482c"], ["coal", "coal", "#3e2e24"]]),
     // golden oolite, ammonite greys, teal clay, rust and black shale
-    jurassic: R5([["oolite", "oolite", "#ecd9a0"], ["greylime", "grey limestone", "#949fa3"], ["tealclay", "teal clay", "#5eae9f"], ["rust", "rust stone", "#66321f"], ["blackshale", "black shale", "#2c3436"]]),
+    jurassic: R5([["oolite", "oolite", "#ecd9a0"], ["greylime", "grey limestone", "#b4bcc2"], ["tealclay", "teal clay", "#5eae9f"], ["rust", "rust stone", "#8a4428"], ["blackshale", "black shale", "#2c3436"]]),
     // red and rust sandstones, a pale gypsum and a green mudstone (real Triassic red beds have both)
     triassic: R5([["gypsum", "gypsum", "#f0dcc0"], ["orangesand", "orange sandstone", "#eaa75a"], ["greenmud", "green mudstone", "#7f8e6c"], ["redsand", "red sandstone", "#b03c26"], ["maroon", "maroon shale", "#4a2220"]]),
     // the deepest and darkest: dark shales, with one pale rock salt
