@@ -97,6 +97,7 @@
     d: { page: "#33466a", theme: "#33466a" },   // dusk garden, fireflies
   };
   function climber(pts, nl, seed, w0) {
+    if (!pts || pts.length < 2) return "";   // no room for this vine (a short sideways screen): leave it out
     const k = kit(); let o = k.stem(pts, w0 || 3.4, 2, "#5a7d3e"); const A = k.along(pts);
     for (let i = 1; i <= nl; i++) { const a = A.at(i / (nl + 1)), side = (i + seed) % 2 ? 1 : -1;
       o += heartLeaf(a.p, a.ang + side * 72, 15 + ((i + seed) % 3) * 3, leafCol(i + seed)); }

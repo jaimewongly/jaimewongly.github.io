@@ -119,6 +119,11 @@
     const availH = landscape ? innerHeight - 64 : Math.max(220, innerHeight - top - below);
     const big = innerWidth >= 700 && innerHeight >= 700;
     let w = Math.min(availH * ar, big ? 820 : 640);
+    if (matchMedia("(min-width: 1000px) and (min-aspect-ratio: 5/4)").matches) {   // an iPad lying down: the flower sits right of the fixed 470px controls column, never wider than the room left there (it was cut off, 2026-12-30)
+      const app = document.getElementById("app"), cs = getComputedStyle(app), ps = document.getElementById("play-screen");
+      const room = Math.min(1200, app.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));   // #play-screen is at most 1200 wide
+      w = Math.min(w, room - document.querySelector("#play-screen > .top").offsetWidth - (parseFloat(getComputedStyle(ps).columnGap) || 0) - 4);
+    }
     const cell = (w / (geo.gw + 2 * geo.M)) * U, capCell = big ? 96 : 66;
     if (cell > capCell) w = (geo.gw + 2 * geo.M) * capCell / U;   // tiles never get huge
     wrap.style.setProperty("--fit-w", Math.floor(w) + "px");
@@ -142,6 +147,7 @@
   function syncButtons() {
     $("undo-btn").disabled = !game || game.solved || !game.path.length || !!show;
     $("hint-btn").disabled = !game || game.solved || !!show;
+    $("restart-btn").disabled = !game || !!show || (!game.path.length && !game.solved);
   }
 
   /* ---------- swapping ---------- */
@@ -201,6 +207,15 @@
     sel = null;
     const [a, b] = game.path[game.path.length - 1];
     swap(a, b, true);
+  }
+  // Restart: the same flower back to its first letters (like Garden Strands). An unfinished flower keeps its clock
+  // counting; a bloomed one starts again from 0.
+  function restart() {
+    if (!game || busy || show || (!game.path.length && !game.solved)) return;
+    const was = game.solved;
+    Object.assign(game, { path: [], hints: 0, solved: false, t: was ? 0 : clock.sec });
+    pending = null; layers.arrow && (layers.arrow.innerHTML = "");
+    startGame(game); Sfx.undo(); persist();
   }
   // a hint makes one good swap for you: a soft arrow shows it first. It never wastes a swap: it is always on a
   // shortest way from where the flower is now.
@@ -516,6 +531,7 @@
   const inProgress = () => game && !game.solved && game.path.length > 0;
   $("undo-btn").onclick = undo;
   $("hint-btn").onclick = hint;
+  $("restart-btn").onclick = restart;
   function syncSound() {
     Sfx.setEnabled(store.sound);
     const b = $("sound-btn");
@@ -597,7 +613,7 @@
 
   // test hooks (the smoke robot, the checker and the console)
   window.__hana = {
-    get game() { return game; }, get cur() { return cur; }, store, tapTile, hint, undo, newGame, swap: (a, b) => swap(a, b, false),
+    get game() { return game; }, get cur() { return cur; }, store, tapTile, hint, undo, restart, newGame, swap: (a, b) => swap(a, b, false),
     // play the shortest swaps (instant: and finish at once)
     solveIt(instant) {
       if (!game || game.solved) return 0;

@@ -113,9 +113,8 @@ button { font-family: inherit; color: inherit; }
 .mr-blades { animation: mr-spin 3.2s linear infinite; transform-box: view-box; }
 .mr-blades.mr-spin-fast { animation-duration: .35s; }
 @keyframes mr-spin { to { transform: rotate(360deg); } }
-.breeze { opacity: .55; }
-.breeze.on path { animation: mr-breeze .5s linear infinite; }
-@keyframes mr-breeze { to { stroke-dashoffset: -16; } }
+.breeze.on .bz-flow { animation: mr-breeze .45s linear infinite; }
+@keyframes mr-breeze { to { stroke-dashoffset: -18; } }
 .mr-gear { animation: mr-spin 40s linear infinite; transform-box: view-box; }
 .mr-hand-m { animation: mr-spin 120s linear infinite; transform-box: view-box; }
 .mr-hand-h { animation: mr-spin 1440s linear infinite; transform-box: view-box; }
@@ -224,7 +223,7 @@ button { font-family: inherit; color: inherit; }
   .info { padding-bottom: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lantern, .mr-blades, .mr-gear, .mr-hand-m, .mr-hand-h, .breeze.on path, .hf .hf-orn svg, .piece.sel .sel-ring { animation: none !important; }
+  .lantern, .mr-blades, .mr-gear, .mr-hand-m, .mr-hand-h, .breeze.on .bz-flow, .hf .hf-orn svg, .piece.sel .sel-ring { animation: none !important; }
   .bell.ding .bell-swing, .piece.bounce > .body, .pop-in, .spark, .fly-star, .note-up, #done { animation-duration: .01s !important; }
 }
 /* a phone turned sideways: the board on the left, everything else beside it */

@@ -1,21 +1,22 @@
 // Marble Run level helper (Node): draws a level and its run as text, and searches for builds that win.
-//   node tools/solve.js view <level id> [k,c,r,rot ...]     draw the level with these pieces placed (and the run)
+//   node tools/solve.js view <level id> [k,x,y,rot ...]     draw the level with these pieces placed (and the run)
 //   node tools/solve.js solve <level id> [max pieces]        search for winning builds using the level's tray
-// The search follows the marble: each next piece is tried only on cells near where the marble went, so it finds the
-// builds a player would find by watching the ghost trail.
+// The search follows the marble: each next piece is tried only on spots (a 20-unit lattice; pieces can go anywhere,
+// this just keeps the search small) near where the marble went, so it finds the builds a player would find by
+// watching the ghost trail.
 const NODE = typeof module !== "undefined" && typeof require !== "undefined";
 const P = NODE ? require("../js/physics.js") : MR_PHYS;
 const LV = NODE ? require("../js/levels.js") : MR_LEVELS;
 
 function find(id) { const l = LV.LEVELS.find((x) => x.id === id || String(LV.LEVELS.indexOf(x) + 1) === id); if (!l) throw new Error("no level " + id); return l; }
-function parse(args) { return args.map((a) => { const [k, c, r, rot] = a.split(","); return { k, c: +c, r: +r, rot: +(rot || 0) }; }); }
+function parse(args) { return args.map((a) => { const [k, x, y, rot] = a.split(","); return { k, x: +x, y: +y, rot: +(rot || 0) }; }); }
 
 function view(lv, placed) {
   const Wd = P.run(lv, placed);
   const S = 8, cols = P.W / S, rows = (P.FLOOR + 8) / S, g = [];
   for (let y = 0; y < rows; y++) g.push(Array(cols).fill(" "));
   const put = (x, y, ch) => { const i = Math.floor(y / S), j = Math.floor(x / S); if (i >= 0 && i < rows && j >= 0 && j < cols) g[i][j] = ch; };
-  for (let c = 0; c < P.COLS; c++) for (let r = 0; r < P.ROWS; r++) put(P.cx(c), P.cy(r), ".");
+  for (let x = 20; x < P.W; x += 40) for (let y = 20; y < P.FLOOR; y += 40) put(x, y, ".");
   Wd.segs.forEach((s) => { const L = Math.hypot(s.bx - s.ax, s.by - s.ay), n = Math.ceil(L / 3); for (let j = 0; j <= n; j++) put(s.ax + (s.bx - s.ax) * j / n, s.ay + (s.by - s.ay) * j / n, s.owner && s.owner !== "bench" ? "=" : "#"); });
   Wd.circles.forEach((c) => put(c.x, c.y, "o"));
   Wd.balls.forEach((b) => b.trail.forEach(([x, y]) => put(x, y, b.green ? "g" : "*")));
@@ -28,12 +29,12 @@ function view(lv, placed) {
   return Wd;
 }
 
-function nearCells(Wd, lv, taken, bl) {
+function nearCells(Wd) {
   const set = new Map();
   Wd.balls.forEach((b) => b.trail.forEach(([x, y], ti) => {
-    for (let c = 0; c < P.COLS; c++) for (let r = 0; r < P.ROWS; r++) {
-      const dx = P.cx(c) - x, dy = P.cy(r) - y;
-      if (dx * dx + dy * dy < 46 * 46) { const k = c + "," + r; if (!set.has(k)) set.set(k, ti); }
+    for (let px = 20; px < P.W; px += 20) for (let py = 20; py < P.FLOOR; py += 20) {
+      const dx = px - x, dy = py - y;
+      if (dx * dx + dy * dy < 46 * 46) { const k = px + "," + py; if (!set.has(k)) set.set(k, ti); }
     }
   }));
   return [...set.keys()].map((k) => k.split(",").map(Number));
@@ -41,20 +42,19 @@ function nearCells(Wd, lv, taken, bl) {
 const score = (Wd) => Wd.rung.filter(Boolean).length;
 
 function solve(lv, maxN = 3, limit = 20) {
-  const tray = Object.entries(lv.tray), sols = [], bl = P.blocked(lv);
+  const tray = Object.entries(lv.tray), sols = [];
   let tried = 0;
   function rec(placed, Wd, left) {
     if (Wd.won) { sols.push(placed.slice()); return; }
     if (placed.length >= maxN || sols.length >= limit) return;
-    const taken = new Set(placed.map((p) => p.c + "," + p.r));
-    const cells = nearCells(Wd, lv, taken, bl);
+    const cells = nearCells(Wd);
     const base = score(Wd);
     for (const [k, n] of tray) {
       if ((left[k] | 0) <= 0) continue;
-      for (const [c, r] of cells) {
-        if (!P.fits(lv, k, c, r, taken, bl)) continue;
+      for (const [x, y] of cells) {
         for (let rot = 0; rot < P.TURNS[k]; rot++) {
-          const p = { k, c, r, rot }, next = placed.concat([p]);
+          const p = { k, x, y, rot }, next = placed.concat([p]);
+          if (!P.fits(lv, p, placed)) continue;
           // keep builds canonical (pieces in a fixed order) so each set is tried once
           const W2 = P.run(lv, next); tried++;
           if (!W2.pieces[W2.pieces.length - 1].touched) continue;   // the marble never touched it
@@ -69,7 +69,7 @@ function solve(lv, maxN = 3, limit = 20) {
   if (W0.won) console.log("EMPTY BOARD WINS");
   rec([], W0, Object.assign({}, lv.tray));
   const uniq = new Map();
-  sols.forEach((s) => { const key = s.map((p) => `${p.k},${p.c},${p.r},${p.rot}`).sort().join(" "); uniq.set(key, s); });
+  sols.forEach((s) => { const key = s.map((p) => `${p.k},${p.x},${p.y},${p.rot}`).sort().join(" "); uniq.set(key, s); });
   const sizes = {}; [...uniq.values()].forEach((s) => { sizes[s.length] = (sizes[s.length] || 0) + 1; });
   console.log(`${lv.id} ${lv.name}: tried ${tried}, ${uniq.size} winning builds by size ${JSON.stringify(sizes)}`);
   [...uniq.keys()].slice(0, limit).forEach((k) => console.log("  " + k));
@@ -117,14 +117,14 @@ function autobells(lv, wins, placed, quiet) {
 // autobells, and print the builds whose bells stay farthest from every shortcut
 function design(lv, per = 18, keep = 3) {
   const kinds = []; Object.entries(lv.tray).forEach(([k, n]) => { for (let i = 0; i < n; i++) kinds.push(k); });
-  const need = lv.bonus || kinds.length, bl = P.blocked(lv), builds = [];
+  const need = lv.bonus || kinds.length, builds = [];
   function rec(placed, Wd, left) {
     if (placed.length === need) { builds.push(placed.slice()); return; }
-    const taken = new Set(placed.map((p) => p.c + "," + p.r)), cells = nearCells(Wd, lv, taken, bl), cand = [];
-    for (const k of [...new Set(left)]) for (const [c, r] of cells) {
-      if (!P.fits(lv, k, c, r, taken, bl)) continue;
+    const cells = nearCells(Wd), cand = [];
+    for (const k of [...new Set(left)]) for (const [x, y] of cells) {
       for (let rot = 0; rot < P.TURNS[k]; rot++) {
-        const next = placed.concat([{ k, c, r, rot }]), W2 = P.run(lv, next);
+        if (!P.fits(lv, { k, x, y, rot }, placed)) continue;
+        const next = placed.concat([{ k, x, y, rot }]), W2 = P.run(lv, next);
         if (!W2.pieces[W2.pieces.length - 1].touched) continue;
         if (W2.t < 1.2) continue;
         cand.push([next, W2, k]);
@@ -145,15 +145,15 @@ function design(lv, per = 18, keep = 3) {
   });
   scored.sort((a, b) => b.score - a.score);
   console.log(`${lv.id}: ${builds.length} builds`);
-  scored.slice(0, keep).forEach((s) => console.log(`  ${s.score}  sol: ${JSON.stringify(s.b.map((p) => [p.k, p.c, p.r, p.rot]))}  bells: ${JSON.stringify(s.bells.map(({ x, y }) => ({ x, y }))).replace(/"/g, "")}`));
+  scored.slice(0, keep).forEach((s) => console.log(`  ${s.score}  sol: ${JSON.stringify(s.b.map((p) => [p.k, p.x, p.y, p.rot]))}  bells: ${JSON.stringify(s.bells.map(({ x, y }) => ({ x, y }))).replace(/"/g, "")}`));
 }
 function main([cmd, id, ...rest]) {
   const lv = ["all", "placeall", "check", "auto", "design"].includes(cmd) ? null : find(id);
-  if (cmd === "view") view(lv, rest.length ? parse(rest) : (lv.sol ? lv.sol.map(([k, c, r, rot]) => ({ k, c, r, rot })) : []));
+  if (cmd === "view") view(lv, rest.length ? parse(rest) : (lv.sol ? lv.sol.map(([k, x, y, rot]) => ({ k, x, y, rot })) : []));
   else if (cmd === "empty") view(lv, []);
   else if (cmd === "design") LV.LEVELS.forEach((l) => { if (l.fr && (id === "*" || id.split(",").includes(l.id))) design(l, +(rest[0] || 18), +(rest[1] || 3)); });
-  else if (cmd === "auto") LV.LEVELS.forEach((l) => { if (l.fr && (!id || id === "*" || l.id.startsWith(id))) autobells(l, l.fr, l.sol.map(([k, c, r, rot]) => ({ k, c, r, rot }))); });
-  else if (cmd === "placeall") LV.LEVELS.forEach((l) => { if (l.fr && (!id || id === "*" || l.id.startsWith(id))) { console.log("=== " + l.id); place(l, l.fr, l.sol.map(([k, c, r, rot]) => ({ k, c, r, rot }))); } });
+  else if (cmd === "auto") LV.LEVELS.forEach((l) => { if (l.fr && (!id || id === "*" || l.id.startsWith(id))) autobells(l, l.fr, l.sol.map(([k, x, y, rot]) => ({ k, x, y, rot }))); });
+  else if (cmd === "placeall") LV.LEVELS.forEach((l) => { if (l.fr && (!id || id === "*" || l.id.startsWith(id))) { console.log("=== " + l.id); place(l, l.fr, l.sol.map(([k, x, y, rot]) => ({ k, x, y, rot }))); } });
   else if (cmd === "place") place(lv, rest[0], parse(rest.slice(1)));
   else if (cmd === "solve") solve(lv, +(rest[0] || 3), +(rest[1] || 20));
   else if (cmd === "all") LV.LEVELS.forEach((l) => { if (!id || id === "*" || l.id.startsWith(id)) solve(l, +(rest[0] || 3), +(rest[1] || 8)); });

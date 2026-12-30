@@ -24,6 +24,8 @@ Changing an old game to endless keeps its save keys, so nobody loses progress.
 
 - Check scripts: `fours-company/tools/check_puzzles.py`, `pixel-pals-picross/tools/check_puzzles.py`,
   `plain-crossword/tools/check.py`, `cryptic-crosswords/tools/check.py`. Run them after adding puzzles.
+- Pixel Pals grids are 10x10 at most (5x5, 8x8 or 10x10): bigger squares are too small to tap on a phone. Its
+  checker fails anything bigger.
 - New puzzles for a live game: bump the game's `fresh:` date in `arcade/js/games.js` (it shows the "New levels!"
   tag), add a What's new line, and for a big batch a notice paper.
 

@@ -241,6 +241,29 @@ dialog#how .btn { width: 100%; }
   .host img { max-height: 88px; max-width: 92px; }
 }
 
+/* a phone held sideways (844x390, 2026-12-30): one column was taller than the screen, so the board squashed to nothing
+   and Undo / Serve hung off the bottom. Two columns instead: the shop (header, sizes, counter, tray, buttons) on the
+   left, the chocolate box with its rows on the right. Portrait and iPad are untouched. */
+@media (orientation: landscape) and (max-height: 520px) {
+  #app { max-width: 900px; display: grid; grid-template-columns: 390px minmax(0, 1fr); column-gap: 14px; align-content: stretch;
+    grid-template-rows: auto auto auto auto auto minmax(0, 1fr) auto;
+    padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom));
+    padding-left: max(6px, env(safe-area-inset-left)); padding-right: max(6px, env(safe-area-inset-right)); }
+  #app > .hf { grid-column: 1; grid-row: 1; padding: 6px 10px 2px; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; }
+  .hf .hf-side { gap: 6px; } .hf .hf-side > .hf-btn { flex: none; }
+  .hf .hf-plate { justify-self: center; padding-left: 12px; padding-right: 12px; min-width: 0; }
+  .hf .hf-name { font-size: 22px; }   /* the phone size: the header lives in a phone-width column here */
+  .hf .hf-tag { display: none; }
+  #app > .tabs { grid-column: 1; grid-row: 2; padding-bottom: 4px; }
+  #app > .hs-strip { grid-column: 1; grid-row: 3; }
+  #app > .counter { grid-column: 1; grid-row: 4; }
+  #app > .tray { grid-column: 1; grid-row: 5; --pw: min(var(--pmax), calc((390px - 30px) / var(--n, 5))); }
+  #app > .acts { grid-column: 1; grid-row: 6; align-self: start; }
+  #app > .board { grid-column: 2; grid-row: 1 / 7; min-height: 0; margin: 14px 4px 0; justify-content: center; }
+  #app > .legend { grid-column: 2; grid-row: 7; height: auto; min-height: 22px; flex-wrap: wrap; gap: 0 12px; padding-top: 2px; }   /* a narrow column wraps it, never cuts it */
+  #app > .regs { display: none; }   /* no spare height sideways */
+}
+
 /* our regulars (js/visitors.js): spare height only, it gives way before the board does */
 #app > .regs { flex: 0 1000 auto; min-height: 0; overflow: hidden; margin-top: 2px; }
 
