@@ -220,7 +220,7 @@
   }
 
   // ---------- the clear show: a fish of the trench eats the last lanterns ----------
-  const MOUTH = { angler: [30, 9], coelacanth: [40, 6], oarfish: [13, 3] };
+  const MOUTH = { angler: [24, 8], coelacanth: [30, 0], oarfish: [8, 3] };
   const SIZE = { angler: 1.55, coelacanth: 1.45, oarfish: 1.25 };
   const NAMES = { angler: "anglerfish", coelacanth: "coelacanth", oarfish: "oarfish" };
   function startClear(pops, drops, pts) {
@@ -236,19 +236,30 @@
     tg.forEach((p) => { if (p.k === G.BURST) p.k = 1; });
     const kind = KINDS[S.fishI % 3], dir = S.round % 2 ? 1 : -1;
     S.fishI++;
-    tg.sort((a, b) => (a.x - b.x) * dir);
-    const n = tg.length, LEAD = 0.7, T_IN = 1.4, T_EACH = Math.max(0.32, Math.min(0.62, 4.8 / n)), T_OUT = 1.8;
+    const n = tg.length, LEAD = 0.7, T_IN = 1.4, T_OUT = 1.8;
     const s = SIZE[kind], [mx, my] = MOUTH[kind];
     const ext = kind === "oarfish" ? 360 : 110;
     const enter = [dir > 0 ? view.x0 - ext * 0.4 : view.x1 + ext * 0.4, 300], exit = [dir > 0 ? view.x1 + ext * 0.9 : view.x0 - ext * 0.9, 330];
     // after the last lantern it comes to the middle of the trench to glow (the finale rings), then swims off
     const hold = [W / 2 - dir * 20, 250];
-    const wps = [enter].concat(tg.map((p) => [p.x, p.y - 6])).concat([hold, exit]);
-    const times = [LEAD]; tg.forEach((p, i) => times.push(LEAD + T_IN + i * T_EACH));
-    const lastAt = LEAD + T_IN + (n - 1) * T_EACH; times.push(lastAt + 0.9, lastAt + 0.9 + 1.0 + T_OUT);
-    tg.forEach((p, i) => { p.at = times[i + 1]; p.x0 = p.x; p.y0 = p.y; });
+    // one smooth sweep across the lanterns, the way it swims: three gentle stops (the middles of the first, middle
+    // and last thirds), a curve through them, and each lantern drifting into its mouth as it passes. No zigzags.
+    tg.sort((a2, b2) => (a2.x - b2.x) * dir);
+    const third = (i) => { const part = tg.slice(Math.floor((i * n) / 3), Math.max(Math.floor((i * n) / 3) + 1, Math.floor(((i + 1) * n) / 3)));
+      return [part.reduce((a2, p) => a2 + p.x, 0) / part.length, Math.max(G.cy(0) + ({ angler: 74, coelacanth: 52, oarfish: 64 })[kind], part.reduce((a2, p) => a2 + p.y, 0) / part.length - 4)]; };   // kept low enough that the fish never pokes into the ceiling
+    const stops = [third(0), third(1), third(2)];
+    for (let i = 1; i < 3; i++) if ((stops[i][0] - stops[i - 1][0]) * dir < 24) stops[i][0] = stops[i - 1][0] + 24 * dir;
+    const wps = [enter].concat(stops).concat([hold, exit]);
+    const sweep = Math.max(2.8, Math.min(5.2, 1.6 + n * 0.36)), t0s = LEAD + T_IN;
+    const times = [LEAD, t0s, t0s + sweep / 2, t0s + sweep];
+    const holdT = t0s + sweep + 1.1; times.push(holdT, holdT + 1.0 + T_OUT);
+    // when each is eaten: where it sits along the sweep, kept in order and a little apart
+    const xs = tg.map((p) => p.x * dir), x0 = Math.min(...xs), x1 = Math.max(...xs);
+    let prev = t0s - 0.3;
+    tg.forEach((p, i) => { const u = x1 > x0 ? (p.x * dir - x0) / (x1 - x0) : i / Math.max(1, n - 1);
+      p.at = Math.max(prev + 0.2, t0s - 0.15 + u * (sweep + 0.1)); prev = p.at; p.x0 = p.x; p.y0 = p.y; });
     const len = times[times.length - 1] + 0.3;
-    S.show = { kind, dir, s, mx, my, tg, wps, times, len, t0: S.t, eaten: 0, bonus, owed: bonus, per: Math.floor(bonus / n), pops: [], red: reduce, bub: Array.from({ length: 28 }, () => ({ on: false })), bubAt: 0 };
+    S.show = { kind, dir, s, mx, my, tg, wps, times, len, holdT, rot: 0, t0: S.t, eaten: 0, bonus, owed: bonus, per: Math.floor(bonus / n), pops: [], red: reduce, bub: Array.from({ length: 28 }, () => ({ on: false })), bubAt: 0 };
     S.phase = "show"; S.fly = null; S.fishBg = null;
     document.body.classList.add("showing");
     say("Layout clear!", `Supper time for the ${NAMES[kind]}`, 2.4);
@@ -336,7 +347,7 @@
       const bob = Math.sin(t * 2 + i) * 3;
       let x = p.x0, y = p.y0 + bob + (p.rise ? (1 - rise) * 260 : -Math.min(1, t / 0.7) * 8);
       let sc = 1;
-      if (dt < 0.2) { const u = 1 - dt / 0.2; x += (f.x - x) * u; y += (f.y - y) * u; sc = 1 - u * 0.85; gulp = Math.max(gulp, u * 0.8); }
+      if (dt < 0.5) { const u = ease(1 - dt / 0.5); x += (f.x - x) * u; y += (f.y - y) * u; sc = 1 - u * 0.85; gulp = Math.max(gulp, u * 0.8); }
       c.save(); c.globalAlpha = p.rise ? rise : 1;
       ART.drawHalo(c, p.k, x, y, R * sc); ART.drawCell(c, p.k, x, y, R * sc, k * dpr);
       c.restore();
@@ -354,11 +365,13 @@
     for (let i = 0; i < Math.round(glow * 3); i++) { const u = ((t * 0.7 + i * 0.137) % 1), sx = f.x - sh.dir * (40 + u * 120) * sh.s * 0.8, sy = f.y + Math.sin(i * 2.3 + t * 2) * 18 * sh.s - u * 20;
       c.fillStyle = `rgba(255,230,150,${0.8 * (1 - u)})`; c.beginPath(); c.arc(sx, sy, 2.2 * (1 - u * 0.5), 0, Math.PI * 2); c.fill(); }
     // the finish: three rings of light from the full fish, then it swims away
-    const last = sh.tg[sh.tg.length - 1].at;
+    const last = sh.holdT - 0.9;
     for (let j = 0; j < 3; j++) { const u = (t - last - 0.9 - j * 0.3) / 0.8; if (u < 0 || u > 1) continue;
       c.fillStyle = `rgba(255,214,110,${0.14 * (1 - u)})`; c.beginPath(); c.arc(f.x, f.y, 20 + u * 90, 0, Math.PI * 2); c.fill();
       c.strokeStyle = `rgba(255,214,110,${0.9 * (1 - u)})`; c.lineWidth = 6 * (1 - u * 0.5); c.beginPath(); c.arc(f.x, f.y, 20 + u * 90, 0, Math.PI * 2); c.stroke(); }
-    const rot = Math.max(-0.38, Math.min(0.38, Math.atan(f.vy / (Math.abs(f.vx) < 1e-3 ? 1e-3 * sh.dir : f.vx))));
+    // it leans into the way it's swimming, eased, and always faces its swim direction (no flips)
+    const want = Math.max(-0.42, Math.min(0.42, Math.atan2(f.vy, Math.max(1e-3, f.vx * sh.dir)) * sh.dir));
+    sh.rot += (want - sh.rot) * 0.12; const rot = sh.rot;
     c.save(); c.translate(f.x, f.y); c.rotate(rot);
     ART.fish(c, sh.kind, -sh.mx * sh.s * sh.dir, -sh.my * sh.s, sh.s, S.t, sh.dir, glow, gulp);
     c.restore();
@@ -594,6 +607,7 @@
 
   let hp = 0, hpRaf = 0;
   function helpPage(i) {
+    $("cbBtn").setAttribute("aria-checked", ART.cb.marks ? "true" : "false");
     hp = Math.max(0, Math.min(2, i));
     document.querySelectorAll(".hp").forEach((s) => { s.hidden = +s.dataset.p !== hp; });
     document.querySelectorAll("#hpDots i").forEach((d, j) => d.classList.toggle("on", j === hp));
@@ -609,6 +623,10 @@
   $("helpBtn").addEventListener("click", openHelp);
   $("help").addEventListener("click", () => $("help").close());   // a tap anywhere closes it
   $("hpBack").addEventListener("click", (e) => { e.stopPropagation(); SND.tap(); helpPage(hp - 1); });
+  // the hidden colour-blind option: a little mark on every lantern
+  const cbSync = () => $("cbBtn").setAttribute("aria-checked", ART.cb.marks ? "true" : "false");
+  cbSync();
+  $("cbBtn").addEventListener("click", (e) => { e.stopPropagation(); SND.tap(); ART.setMarks(!ART.cb.marks); cbSync(); S.guideKey = ""; });
   $("hpNext").addEventListener("click", (e) => { e.stopPropagation(); SND.tap(); if (hp === 2) $("help").close(); else helpPage(hp + 1); });
   $("help").addEventListener("close", () => { cancelAnimationFrame(hpRaf); if (S.phase === "menu" && $("end").hidden) openMenu(); });
 
