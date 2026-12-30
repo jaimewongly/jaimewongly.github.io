@@ -1,5 +1,5 @@
 // eye rings: a cream oval behind every open eye, as Tumble has (Jaime, 2026-12-21)
-// Teacup Cryptics: Rosie, the Rosebud teapot (today's pink), and her matching teacup.
+// Teacup Cryptics: Rosie the teapot in her Strawberry patch (since 2026-12-29; the Rosebud pink before), and her matching teacup.
 // House style: flat fills, #7a4e32 outline, dot eyes, pink cheeks, small w mouth. Drawn by the Cozy Kitchen session, round 3.
 // teapot(key, pose, opt): pose "idle" | "tada" | "think". 200x250 drawing space.
 // cup(key, size): the matching teacup (same pattern and colours), used in the title plate, the win burst and the wallpaper
@@ -41,10 +41,25 @@
     };
   }
 
-  // ---- Rosie: the Rosebud teapot in today's pink (round 3: lower scalloped band) ----
+  // the closet's strawberry: a red berry, four butter seeds, a green leafy cap
+  const berry = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0,-6 C7,-8 11,-3 10,3 C9,8 4,12 0,14 C-4,12 -9,8 -10,3 C-11,-3 -7,-8 0,-6 Z" fill="#ee6a6a"/>` +
+    `<g fill="#ffe7a3"><circle cx="-4" cy="1" r="1"/><circle cx="3" cy="-1" r="1"/><circle cx="0" cy="6" r="1"/><circle cx="5" cy="5" r="1"/></g>` +
+    `<path d="M-7,-6 L-2,-4 L0,-9 L2,-4 L7,-6 L4,-2 Q0,0 -4,-2 Z" fill="#7cc46a"/></g>`;
+
+  // ---- Rosie: the Rosebud teapot in pink (round 3: lower scalloped band), and her Strawberry patch ----
   const POTS = {
     pink: rosebud({ name: "Rosie", lid: "#f7b2cc", band: "#f7b2cc", paw: "#f7b2cc", knob: "#fff6ea" }),
+    // (Jaime, 2026-12-29: "our best Rosie ever") the Dress-Up Closet's Strawberry patch is her usual look now: the
+    // closet's strawberries and mint scalloped band (dress-up/tools/gen.html, PAT.berries), the same as Spot of Tea's
+    // Rosie (spot-of-tea/js/rosie.js) and her teacup there
+    berries: {
+      name: "Rosie", pot: "#fff6ea", lid: "#ee6a6a", knob: "#9fd8a8", paw: "#9fd8a8", band: "#9fd8a8",
+      pattern: () => [[52, 124, 1], [148, 124, 1], [100, 112, 0.9], [36, 166, 1], [164, 166, 1], [64, 208, 1.1], [136, 208, 1.1]].map((b) => berry(b[0], b[1], b[2])).join("") +
+        `<path d="M0,226 Q10,218 20,226 Q30,218 40,226 Q50,218 60,226 Q70,218 80,226 Q90,218 100,226 Q110,218 120,226 Q130,218 140,226 Q150,218 160,226 Q170,218 180,226 Q190,218 200,226 V240 H0 Z" fill="#9fd8a8"/>`,
+      cupPattern: () => `<path d="M-17,3 Q-12.75,-1 -8.5,3 Q-4.25,-1 0,3 Q4.25,-1 8.5,3 Q12.75,-1 17,3 V12 H-17 Z" fill="#9fd8a8"/>` + berry(0, -7, 0.52),
+    },
   };
+  const HOME = "berries";
 
   function face(pose) {
     const y = 156, dx = 24;
@@ -123,11 +138,11 @@
   // the game asks for poses by their old names: cup = hello, think = thinking, tada = ta-da
   const POSE = { cup: "idle", think: "think", tada: "tada" };
   window.ART = {
-    owl: (pose) => teapot("pink", POSE[pose] || "idle", { attrs: `class="owl rosie rosie-${POSE[pose] || "idle"}"` }),
-    cup: (size) => cup("pink", size),
-    cupInner: (steamOn) => cupInner("pink", steamOn),
+    owl: (pose) => teapot(HOME, POSE[pose] || "idle", { attrs: `class="owl rosie rosie-${POSE[pose] || "idle"}"` }),
+    cup: (size) => cup(HOME, size),
+    cupInner: (steamOn) => cupInner(HOME, steamOn),
     // Rosie's little face for the Explain button and notes
-    icon: () => teapot("pink", "idle", { noSteam: true, vb: "4 50 192 196", attrs: 'class="ico-svg" aria-hidden="true" focusable="false"' }),
+    icon: () => teapot(HOME, "idle", { noSteam: true, vb: "4 50 192 196", attrs: 'class="ico-svg" aria-hidden="true" focusable="false"' }),
   };
   if (window.ICON) window.ICON.pot = window.ART.icon();
 })();

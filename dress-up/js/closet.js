@@ -198,9 +198,12 @@
         { id: "none", label: "No satchel", f: "none" },
       ] },
     ] },
-    // Rosie is the teapot: her earlier colour drafts (Teacup Cryptics rounds 1 to 3) and two new designs
+    // Rosie is the teapot: her Strawberry patch (her usual since 2026-12-29), her earlier colour drafts (Teacup Cryptics rounds 1 to 3) and two new designs
     { id: "rosie", name: "Rosie", game: "Teacup Cryptics and The Usual, Please", pieces: [
       { id: "pot", label: "Teapot", marker: "PAT", crop: "-6 30 212 220", options: [
+        // (Jaime, 2026-12-29: "our best Rosie ever") the Strawberry patch is her usual look now, everywhere; the Rosebud
+        // pink she started in stays as an option, and anyone who saved another pot keeps it
+        { id: "berries", label: "Strawberry patch", f: "berries", c: { pt: "#fff6ea", ld: "#ee6a6a", kn: "#9fd8a8", pw: "#9fd8a8" } },
         { id: "pink", label: "Rosebud pink", f: "pink", c: { pt: "#fff6ea", ld: "#f7b2cc", kn: "#fff6ea", pw: "#f7b2cc" } },
         { id: "sage", label: "Rosebud sage", f: "sage", c: { pt: "#fff6ea", ld: "#cfe2c4", kn: "#f7b2cc", pw: "#cfe2c4" } },
         { id: "butter", label: "Rosebud butter", f: "butter", c: { pt: "#fff6ea", ld: "#fbe6a2", kn: "#f7b2cc", pw: "#fbe6a2" } },
@@ -209,7 +212,6 @@
         { id: "dots", label: "Pink polka dots", f: "dots", c: { pt: "#f7b2cc", ld: "#fff6ea", kn: "#f7b2cc", pw: "#fff6ea" } },
         { id: "hearts", label: "Mint hearts", f: "hearts", c: { pt: "#c6e8c8", ld: "#fff0b8", kn: "#f7b2cc", pw: "#fff6ea" } },
         { id: "stripes", label: "Cafe stripes", f: "stripes", c: { pt: "#fff6ea", ld: "#c4dcf2", kn: "#fbe6a2", pw: "#c4dcf2" } },
-        { id: "berries", label: "Strawberry patch", f: "berries", c: { pt: "#fff6ea", ld: "#ee6a6a", kn: "#9fd8a8", pw: "#9fd8a8" } },
       ] },
     ] },
   ];

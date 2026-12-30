@@ -603,7 +603,7 @@
    * wallpaper... a couple of quite different options". Each theme is the whole look of the shop: the wall, the window and
    * its view (day, and evening for the win), the shelf and counter woods, the little props, the page around the board and
    * the page colours. ?theme=A (B, C, D, now) shows one; DEFAULT_THEME is the one everybody sees. */
-  const DEFAULT_THEME = "now";
+  const DEFAULT_THEME = "B";   // Jaime picked B, the greenhouse (2026-12-29: "definitely Greenhouse Botanical is my winner")
   const THEMES = {
     now: {
       name: "Now: rosebud sage, raspberry page",
