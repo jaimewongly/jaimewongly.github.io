@@ -29,7 +29,7 @@ window.ART = (function () {
    * engine, the yard's ground and scenery, the track, the buffers, plates and turntable, the win's countryside, the page
    * wall and the page colours. The drawings for A, B and C live in js/themes.js. ?theme=A (B, C, now) shows one;
    * DEFAULT_THEME is the one everybody sees. Gameplay, sizes and hit areas are the same in every theme. */
-  const DEFAULT_THEME = "now";
+  const DEFAULT_THEME = "A";
   const NOW = {
     name: "Now: the toy train set",
     track: { edge: O, bed: "#e8d6ae", sleeper: "#b07f55", dash: "4.2 5", rail: "#86766c" },

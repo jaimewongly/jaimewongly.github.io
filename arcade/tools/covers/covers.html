@@ -212,7 +212,7 @@ const CTHEME = {
   "raindrop-run": { w: "#cde3ee", i: "#a6d2e7", m: lay("raindrop", "cloud") },   // card #c0dae8
   "snail-mail": { w: "#d3e7c6", i: "#b9dea1", m: lay("snail", "leaf") },   // card #cbe0bd
   "orbit-cipher": { w: "#c9d7ed", i: "#a2bbe6", m: lay("planet", "spark") },   // card #c9d5e8
-  "shunting-yard": { w: "#dae7c5", i: "#c6df9f", m: lay("wagon", "dot") },   // card #d0dfb9
+  "shunting-yard": { w: "#e8cec4", i: "#e0b09e", m: lay("wagon", "dot") },   // card #dcbdb2
   "rain-garden": { w: "#c7dfef", i: "#9fccea", m: lay("raindrop", "flower") },   // card #c0d8e8
   "tide-pools": { w: "#f0dfc1", i: "#edcd97", m: lay("shell", "fish") },   // card #e9d6b4
   "paper-plane-post": { w: "#f5d6c2", i: "#f3bb95", m: lay("plane", "cloud") },   // card #f1d1bb
@@ -757,7 +757,7 @@ if (NEWER[C]) {
       // Baba in his Choo-Choo Circuit conductor's cap and red neckerchief (his own railway, so the costume is on), built by
       // the game's house mascot kit like the yard's own Baba, holding up one of its little freight cars in his paw
       delete window.MASCOTS; await load(CODE + "shunting-yard/js/mascot-kit.js");
-      await load(CODE + "shunting-yard/js/yard.js"); await load(CODE + "shunting-yard/js/art.js");
+      await load(CODE + "shunting-yard/js/yard.js"); await load(CODE + "shunting-yard/js/themes.js"); await load(CODE + "shunting-yard/js/art.js");
       const held = `<g transform="translate(164 206) rotate(-6) scale(1.6)">${ART.sideCar(0)}</g>`;
       castArt(MASCOTS.build(MASCOTS.A.conductor, "idle", { mood: "happy", noItem: true }).replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "clockwork-workshop") {

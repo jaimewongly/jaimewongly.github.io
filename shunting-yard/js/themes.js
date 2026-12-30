@@ -233,8 +233,8 @@ window.RAIL_THEMES = function (K) {
    * ===================================================================================================== */
   const A = (() => {
     const BRICK = "#a6513c", BRICK_D = "#8a4232", SLATE = "#5d6672", SLATE_D = "#4b535e", STONE = "#d6c29a", GREEN = "#2f5a45", GOLD = "#d9b45a", GLASS = "#6d8f94", CREAMY = "#efe3c6";
-    const TREES = [["#55723f", "#6a8a4c", "#86a462", "#8a5c3c"], ["#4c6a44", "#5f8052", "#7d9c68", "#8a5c3c"]];
-    const PINES = ["#41583c", "#55704a", "#728d5e", "#7a5236"];
+    const TREES = [["#5a8a46", "#72a256", "#92bf6e", "#8a5c3c"], ["#517c48", "#679558", "#88b274", "#8a5c3c"]];
+    const PINES = ["#456c48", "#5a8656", "#78a46a", "#7a5236"];
     function bricks(x0, y0, w, h, seed, c = BRICK_D) {
       let s = "";
       const r = K.rng(seed);
@@ -273,22 +273,22 @@ window.RAIL_THEMES = function (K) {
     function goods(x, y) {
       let s = "";
       s += rect(17, -14, 26, 14, "#8a5c3c", 1.5, 1.2) + line("M17 -7 H43 M30 -14 V0", "#6a4a30", 1) + rect(21, -21, 18, 7, "#7a5236", 1.4, 1);
-      s += rect(60, -10, 15, 10, "#8a5c3c", 1.4, 2) + line("M60 -6 H75", "#6a4a30", 0.9) + path("M58 -9 C59 -16 76 -16 77 -9 Z", "#55723f", 1.3) +
+      s += rect(60, -10, 15, 10, "#8a5c3c", 1.4, 2) + line("M60 -6 H75", "#6a4a30", 0.9) + path("M58 -9 C59 -16 76 -16 77 -9 Z", "#4f8a45", 1.3) +
         circ(62.5, -12.5, 1.6, "#b8473f") + circ(67, -14.5, 1.6, "#d9a74a") + circ(71.5, -12.5, 1.6, "#b8473f") + circ(66, -11, 1.4, "#ecdcbc");
       return T(x, y, s);
     }
     function bench(x, y) { return T(x, y, rect(-12, -8, 24, 3, "#8a5c3c", 1.3, 1) + rect(-12, -13, 24, 3, "#8a5c3c", 1.3, 1) + line("M-10 -5 V0 M10 -5 V0 M-10 -13 V-5 M10 -13 V-5", IRON, 1.6)); }
     function scenery(geo, r) {
       const p = spots(geo);
-      let s = rect(-40, -40, 480, 520, "#9a9c60");
-      s += patches([[30, 118, 26], [362, 210, 30], [330, 316, 34], [20, 236, 22], [210, 330, 24], [250, 120, 18], [120, 400, 30]], ["#8e9058", "#a5a76a"]);
-      s += path("M-20 40 C30 30 80 36 130 31 C190 26 250 34 300 28 C340 25 380 30 420 26 L420 -20 L-20 -20 Z", "#6f8a4c", 0);
+      let s = rect(-40, -40, 480, 520, "#8fbf6e");
+      s += patches([[30, 118, 26], [362, 210, 30], [330, 316, 34], [20, 236, 22], [210, 330, 24], [250, 120, 18], [120, 400, 30]], ["#84b363", "#9cc97d"]);
+      s += path("M-20 40 C30 30 80 36 130 31 C190 26 250 34 300 28 C340 25 380 30 420 26 L420 -20 L-20 -20 Z", "#7fb35f", 0);
       s += path("M-20 40 C30 30 80 36 130 31 C190 26 250 34 300 28 C340 25 380 30 420 26", "none", 0, `stroke="${O}" stroke-width="1.6"`);
       s += broadleaf(110, 36, 0.72, TREES[0]) + broadleaf(250, 31, 0.72, TREES[1]);
       s += pine(150, 32, 0.8, PINES) + pine(374, 30, 0.8, PINES) + pine(300, 30, 0.7, PINES) + pine(204, 32, 0.75, PINES);
       s += rect(36, 71, 230, 13, STONE, 1.6) + rect(36, 71, 230, 3.2, CREAMY, 1.2) + line("M70 74.5 V84 M120 74.5 V84 M170 74.5 V84 M220 74.5 V84", "#c2ad84", 1);
       s += station(60, 90);
-      s += rect(56, 135, 98, 8, "#55723f", 1.4, 4) + dots(K.rng(5), 9, [60, 136, 150, 141], ["#b8473f", "#d9a74a", "#ecdcbc"], 1.2);
+      s += rect(56, 135, 98, 8, "#4f8a45", 1.4, 4) + dots(K.rng(5), 9, [60, 136, 150, 141], ["#b8473f", "#d9a74a", "#ecdcbc"], 1.2);
       s += T(208, 112, line("M-30 0 V-22 M30 0 V-22", IRON, 2.4) + rect(-36, -26, 72, 14, GREEN, 1.8, 2) + rect(-33.5, -23.6, 67, 9.2, "none", 0, 1.2, `stroke="${GOLD}" stroke-width="0.9"`) +
         `<text x="0" y="-15.6" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="8.6" letter-spacing="0.6" fill="${CREAMY}">BABA'S YARD</text>`);
       s += lamp(168, 146, "#f2d38a") + lamp(254, 146, "#f2d38a");
@@ -302,26 +302,32 @@ window.RAIL_THEMES = function (K) {
         s += T(40, 306, rect(-14, -16, 28, 16, "#6e5440", 1.6) + line("M-14 -11 H14 M-14 -6 H14", "#5a4434", 0.9) + path("M-17 -15 L0 -25 L17 -15 Z", SLATE, 1.6) + rect(-4, -11, 8, 11, GREEN, 1.3, 1) + rect(6, -24, 3, 6, IRON, 1) + lamp(20, 0, "#f2d38a", 0.6));
         if (!p.tt) s += T(150, 304, rect(-16, -5, 32, 5, "#6e4c36", 1.3, 1) + rect(-14, -10, 28, 5, "#7a5638", 1.3, 1) + rect(-12, -15, 24, 5, "#6e4c36", 1.3, 1));
       }
-      s += path(`M-20 ${p.H - 8} C40 ${p.H - 16} 110 ${p.H - 12} 170 ${p.H - 15} C240 ${p.H - 18} 320 ${p.H - 11} 420 ${p.H - 15} L420 ${p.H + 20} L-20 ${p.H + 20} Z`, "#6f8a4c", 1.6);
+      s += path(`M-20 ${p.H - 8} C40 ${p.H - 16} 110 ${p.H - 12} 170 ${p.H - 15} C240 ${p.H - 18} 320 ${p.H - 11} 420 ${p.H - 15} L420 ${p.H + 20} L-20 ${p.H + 20} Z`, "#7fb35f", 1.6);
       return s;
     }
     function tunnel() {
       let vous = "";
       for (let a = -80; a <= 80; a += 20) { const t = a * Math.PI / 180; vous += `M${f1(14 + Math.cos(t) * 18)} ${f1(58 + Math.sin(t) * 18)} L${f1(14 + Math.cos(t) * 27)} ${f1(58 + Math.sin(t) * 27)} `; }
-      return path("M-30 12 C-4 4 30 8 44 24 C52 34 52 82 44 92 C30 108 -4 110 -30 102 Z", "#86894e", 2) +
-        path("M-10 20 C4 16 22 20 30 28 C20 26 8 26 -2 30 Z M-24 90 C-8 96 12 96 26 90 C16 100 -6 102 -24 98 Z", "#777a44") +
+      return path("M-30 12 C-4 4 30 8 44 24 C52 34 52 82 44 92 C30 108 -4 110 -30 102 Z", "#7aac5c", 2) +
+        path("M-10 20 C4 16 22 20 30 28 C20 26 8 26 -2 30 Z M-24 90 C-8 96 12 96 26 90 C16 100 -6 102 -24 98 Z", "#6b9a4f") +
         path("M14 30 C30 30 40 40 40 58 C40 76 30 86 14 86 L14 76 C24 76 30 70 30 58 C30 46 24 40 14 40 Z", "#cbb690", 2) +
         line(vous, "#a8946e", 1.1) +
         path("M14 40 C24 40 30 46 30 58 C30 70 24 76 14 76 L-30 76 L-30 40 Z", "#3a3238") +
         path("M14 40 C24 40 30 46 30 58 C30 70 24 76 14 76", "none", 0, `stroke="${O}" stroke-width="1.6"`) +
         path("M-30 12 C-4 4 30 8 44 24", "none", 0, `stroke="${O}" stroke-width="2"`) +
-        circ(40, 32, 3.2, "#55723f", 1) + circ(44, 38, 2.6, "#55723f", 1) + circ(36, 84, 3, "#55723f", 1);
+        circ(40, 32, 3.2, "#4f8a45", 1) + circ(44, 38, 2.6, "#4f8a45", 1) + circ(36, 84, 3, "#4f8a45", 1);
     }
     function page(w, h) {
       const r = K.rng(777);
-      let s = rect(0, 0, w, h, "#7e3e31");
-      const cols = ["#8a4436", "#8f4738", "#86412f", "#924a3a", "#8c4534"];
-      for (let y = 0, row = 0; y < h; y += 13, row++) for (let x = -(row % 2) * 14; x < w; x += 28) s += rect(x + 1, y + 1, 26, 11, cols[Math.floor(r() * cols.length)], 0, 1.5);
+      // a weathered heritage wall: warm terracotta and rose-brown bricks, a few lighter and darker ones
+      let s = rect(0, 0, w, h, "#b98a72");
+      const cols = ["#b8684f", "#ad624c", "#c17359", "#a75e4a", "#bb7460", "#b06a52", "#c47e63", "#a2604e", "#b9705a", "#c98a6e", "#9a5646"];
+      for (let y = 0, row = 0; y < h; y += 13, row++) for (let x = -(row % 2) * 14; x < w; x += 28) {
+        const v = r();
+        const c = v < 0.035 ? "#cc967b" : v < 0.055 ? "#94523f" : cols[Math.floor(r() * cols.length)];
+        s += rect(x + 1, y + 1, 26, 11, c, 0, 1.5);
+        if (r() < 0.08) s += rect(x + 4 + r() * 12, y + 3 + r() * 4, 6 + r() * 6, 2.2, "#d9a88c", 0, 1);
+      }
       // a dressed-stone sill course low on the wall
       s += rect(-10, h * 0.835 - 9, w + 20, 14, "#cdb894", 2.4) + line(`M-10 ${f1(h * 0.835 - 2)} H${w + 10}`, "#b8a27a", 1.4);
       const board = (x, y, text, c) => T(x, y, rect(-54, -13, 108, 26, c, 2.2, 5) + rect(-50, -9.5, 100, 19, "none", 0, 3, `stroke="${CREAMY}" stroke-width="1.4"`) +
@@ -330,14 +336,14 @@ window.RAIL_THEMES = function (K) {
       return s;
     }
     function countryArt(RY) {
-      const P = { sun: "#f6dc94", cloud: "#f6e8d2", far: "#8fa863", near: "#7d9a56", water: "#6f9fae", ripple: "#b9d6dc", bank: "#b9ab92", sleeper: "#6e4c36", rail: "#7f7c82", stone: "#cbb690", platform: STONE };
+      const P = { sun: "#f6dc94", cloud: "#f6e8d2", far: "#a3c67e", near: "#8db868", water: "#6f9fae", ripple: "#b9d6dc", bank: "#b9ab92", sleeper: "#6e4c36", rail: "#7f7c82", stone: "#cbb690", platform: STONE };
       return country(RY, P, {
         trees: () => [[34, 214, 0], [62, 220, 1], [236, 222, 0], [262, 218, 1], [150, 176, 0], [300, 166, 1]].map(([x, y, l], i) => (i % 2 ? pine(x, y, 0.95, PINES) : broadleaf(x, y, 0.95, TREES[l]))).join(""),
         station: () => rect(0, 6, 58, 46, BRICK, 2) + bricks(0, 6, 58, 46, 31) + path("M-6 9 L6 -11 L52 -11 L64 9 Z", SLATE, 2) + line("M0 1 H58 M3.5 -5 H54.5", SLATE_D, 1) +
           rect(40, -20, 7, 10, BRICK, 1.4) + rect(41, -23, 2.4, 3.2, "#b8643e", 0.8) + townSign(GREEN, CREAMY) +
           path("M9 52 V36 Q9 31 15.5 31 Q22 31 22 36 V52 Z", GREEN, 1.6) + path("M34 42 V36 Q34 31 41.5 31 Q49 31 49 36 V42 Z", GLASS, 1.5) + line("M41.5 31.5 V42", CREAMY, 1),
         front: () => `<path d="M222 300 H306 M222 308 H306" stroke="${GREEN}" stroke-width="1.8" stroke-linecap="round"/>` + [226, 240, 254, 268, 282, 296].map((x) => line(`M${x} 296 V314`, GREEN, 1.8) + circ(x, 295, 1.4, GOLD)).join("") +
-          flowers(["#b8473f", "#d9a74a", "#ecdcbc"], "#55723f", "#d9a74a"),
+          flowers(["#b8473f", "#d9a74a", "#ecdcbc"], "#4f8a45", "#d9a74a"),
       });
     }
     return {
@@ -358,10 +364,10 @@ window.RAIL_THEMES = function (K) {
       signal: { post: IRON, arm: "#a8433a", armBand: CREAMY, lampOff: "#b8473f", finial: GOLD },
       puff: "#efe8dc",
       country: { sky: "#f0d29e", rail: "#7f7c82" },
-      how: { grass: "#9a9c60", pad: "#8e9058", padEdge: "#7f8150", label: "#3a4428", sign: GREEN, signLine: GOLD, lampOff: "#24473a" },
-      css: { "--wall": "#8f4434", "--board-ledge": "#5a2a22", "--sign": GREEN, "--sign-line": GOLD, "--sign-to": "#f1d27a", "--sign-par": "#e9dcc0", "--sign-lamp": "#24473a" },
+      how: { grass: "#8fbf6e", pad: "#84b363", padEdge: "#76a457", label: "#3a4428", sign: GREEN, signLine: GOLD, lampOff: "#24473a" },
+      css: { "--wall": "#b4684f", "--board-ledge": "#7e4232", "--sign": GREEN, "--sign-line": GOLD, "--sign-to": "#f1d27a", "--sign-par": "#e9dcc0", "--sign-lamp": "#24473a" },
       hf: { "--hf-title": GREEN, "--hf-shadow": "#e3c26e" },
-      cover: "#8f4434",
+      cover: "#b4684f",
     };
   })();
 

@@ -82,7 +82,7 @@ T = {
   "raindrop-run":    (200, 'lay("raindrop", "cloud")', (50, 87), (46, 83)),   # the rainy-day sky over the garden
   "snail-mail":      (96,  'lay("snail", "leaf")', (40, 84), (36, 81)),   # the damp garden lawn after the rain
   "orbit-cipher":    (218, 'lay("planet", "spark")', (50, 86), (40, 85)),   # the painted ceiling's lapis, washed light (the gold rim pops on it)
-  "shunting-yard":   (84,  'lay("wagon", "dot")', (42, 84), (38, 80)),   # the yard's meadow green (its freight cars on the wallpaper)
+  "shunting-yard":   (16,  'lay("wagon", "dot")', (44, 84), (38, 78)),   # the heritage line's warm brick wall, washed light (the green yard pops on it; Jaime's pick 2026-12-29)
   "rain-garden":     (204, 'lay("raindrop", "flower")', (56, 86), (46, 83)),   # the rain-washed sky over the garden (the green plot pops on it)
   "tide-pools":      (38,  'lay("shell", "fish")', (62, 85), (55, 81)),   # the warm beach sand round the rock pools (the teal sea pops on it)
   "paper-plane-post": (24, 'lay("plane", "cloud")', (72, 86), (66, 84)),   # the warm peach of the Fair sky and the post office's coral (the blue street pops on it)
