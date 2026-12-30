@@ -57,7 +57,10 @@ arms), then the `-skirt` layer (unclipped), the neck piece, the head again, and 
   the foot lobes (about y 226 to 228, feet still showing below), and a V notch at the inseam so two legs read. Give
   them a colour darker than any friend's fur (khaki vanished on the tan and brown friends). One naming detail each:
   one deep turn-up cuff (jeans), a tapered ribbed ankle band (joggers), a flap pocket on each outer thigh (cargos),
-  a full-length crease (pressed trousers). `trousers(kind)` in the candidates file draws all four.
+  a full-length crease (pressed trousers). `trousers(kind)` in closet.js's outfit block draws all four.
+- **Sleeves go on top of the body layer.** Where the arm meets the body the two shapes overlap, so a body fill drawn
+  after the sleeves paints that corner of the arm in the body colour (Jaime saw the tee "bleeding into the sleeves"
+  on the overshirt and the varsity jacket). In the outfit slot draw `inBody(...)` first, then `sleeves(...)`.
 - **Layering:** draw the under layer first, in its own tokens (`@t1@`, `@t2@`), then the top layer over it.
   `tee-overalls` is the striped tee plus `OUT.overalls`. The cardigan candidate is the sundress skirt plus the cardigan
   fronts, both in the `-skirt` layer, so the cardigan hangs over the skirt.
@@ -136,5 +139,6 @@ puffs one crease each (a full row of ticks read as a ruler). Still waiting: 4 wr
 
 The second set (2026-12-29), boy-leaning, every one with long trousers: 7 overshirt over a tee with cuffed jeans,
 8 varsity jacket with joggers, 9 utility vest with cargo trousers, 10 braces and a shirt with pressed trousers.
-First drafts failed review because the tops hung to the hips and the trousers read as shorts (10 read as
+Jaime picked all four; they are in the closet now (`overshirt`, `varsity`, `utility`, `braces`, six colourways
+each, with the sleeve fix above). First drafts failed review because the tops hung to the hips and the trousers read as shorts (10 read as
 lederhosen); see Trousers above.
