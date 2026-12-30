@@ -278,7 +278,14 @@ window.RAIL_THEMES = function (K) {
       return T(x, y, s);
     }
     function bench(x, y) { return T(x, y, rect(-12, -8, 24, 3, "#8a5c3c", 1.3, 1) + rect(-12, -13, 24, 3, "#8a5c3c", 1.3, 1) + line("M-10 -5 V0 M10 -5 V0 M-10 -13 V-5 M10 -13 V-5", IRON, 1.6)); }
-    function scenery(geo, r) {
+    // big = one large "Baba's Yard" station nameboard at the bottom right of the yard instead of the small sign (A3)
+    function bigSign(x, y) {
+      const fin = (fx) => line(`M${fx} 0 V-30`, IRON, 3) + circ(fx, -31.5, 2.4, GOLD, 1.2) + rect(fx - 3.5, -2, 7, 3, IRON, 1, 1);
+      return T(x, y, fin(-46) + fin(46) + rect(-64, -50, 128, 30, GREEN, 2.2, 4) + rect(-60, -46.5, 120, 23, "none", 0, 2.5, `stroke="${GOLD}" stroke-width="1.4"`) +
+        circ(-55, -35, 1.6, GOLD) + circ(55, -35, 1.6, GOLD) +
+        `<text x="0" y="-29.6" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="15" letter-spacing="0.9" fill="${CREAMY}">BABA'S YARD</text>`);
+    }
+    function scenery(geo, r, big) {
       const p = spots(geo);
       let s = rect(-40, -40, 480, 520, "#8fbf6e");
       s += patches([[30, 118, 26], [362, 210, 30], [330, 316, 34], [20, 236, 22], [210, 330, 24], [250, 120, 18], [120, 400, 30]], ["#84b363", "#9cc97d"]);
@@ -289,19 +296,22 @@ window.RAIL_THEMES = function (K) {
       s += rect(36, 71, 230, 13, STONE, 1.6) + rect(36, 71, 230, 3.2, CREAMY, 1.2) + line("M70 74.5 V84 M120 74.5 V84 M170 74.5 V84 M220 74.5 V84", "#c2ad84", 1);
       s += station(60, 90);
       s += rect(56, 135, 98, 8, "#4f8a45", 1.4, 4) + dots(K.rng(5), 9, [60, 136, 150, 141], ["#b8473f", "#d9a74a", "#ecdcbc"], 1.2);
-      s += T(208, 112, line("M-30 0 V-22 M30 0 V-22", IRON, 2.4) + rect(-36, -26, 72, 14, GREEN, 1.8, 2) + rect(-33.5, -23.6, 67, 9.2, "none", 0, 1.2, `stroke="${GOLD}" stroke-width="0.9"`) +
+      if (!big) s += T(208, 112, line("M-30 0 V-22 M30 0 V-22", IRON, 2.4) + rect(-36, -26, 72, 14, GREEN, 1.8, 2) + rect(-33.5, -23.6, 67, 9.2, "none", 0, 1.2, `stroke="${GOLD}" stroke-width="0.9"`) +
         `<text x="0" y="-15.6" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="8.6" letter-spacing="0.6" fill="${CREAMY}">BABA'S YARD</text>`);
       s += lamp(168, 146, "#f2d38a") + lamp(254, 146, "#f2d38a");
       s += signalBox(362, p.colY);
-      s += goods(p.goods[0] - 6, p.goods[1] + 2);
-      if (p.two) s += broadleaf(50, 318, 0.8, TREES[0]) + pine(300, 326, 0.75, PINES);
-      else s += pine(372, 428, 0.78, PINES) + pine(26, 230, 0.66, PINES);
+      if (!big) s += goods(p.goods[0] - 6, p.goods[1] + 2);
+      else if (p.two) s += goods(p.goods[0] - 6, p.goods[1] + 2);
+      else if (!p.tt) s += goods(52, p.goods[1] + 2);
+      if (p.two) s += broadleaf(50, 318, 0.8, TREES[0]) + (big ? "" : pine(300, 326, 0.75, PINES));
+      else s += (big ? pine(22, 430, 0.74, PINES) : pine(372, 428, 0.78, PINES)) + pine(26, 230, 0.66, PINES);
       s += dots(r, 10, [10, 180, 390, p.H - 14], ["#c9b26a", "#e9dcc0"], 1.1);
       // the platelayers' hut and a stack of old sleepers between the lower sidings; a hedge along the foot of the yard
       if (!p.two) {
         s += T(40, 306, rect(-14, -16, 28, 16, "#6e5440", 1.6) + line("M-14 -11 H14 M-14 -6 H14", "#5a4434", 0.9) + path("M-17 -15 L0 -25 L17 -15 Z", SLATE, 1.6) + rect(-4, -11, 8, 11, GREEN, 1.3, 1) + rect(6, -24, 3, 6, IRON, 1) + lamp(20, 0, "#f2d38a", 0.6));
         if (!p.tt) s += T(150, 304, rect(-16, -5, 32, 5, "#6e4c36", 1.3, 1) + rect(-14, -10, 28, 5, "#7a5638", 1.3, 1) + rect(-12, -15, 24, 5, "#6e4c36", 1.3, 1));
       }
+      if (big) s += bigSign(322, p.H - 16);
       s += path(`M-20 ${p.H - 8} C40 ${p.H - 16} 110 ${p.H - 12} 170 ${p.H - 15} C240 ${p.H - 18} 320 ${p.H - 11} 420 ${p.H - 15} L420 ${p.H + 20} L-20 ${p.H + 20} Z`, "#7fb35f", 1.6);
       return s;
     }
@@ -390,7 +400,7 @@ window.RAIL_THEMES = function (K) {
     }
     // A3. The Rockies behind the yard: a clear sky, blue-grey peaks with snow (three sisters in the middle), pine slopes,
     // a glacier-blue lake under the yard and a meadow with the platform boards on posts
-    function pageRockies(w, h) {
+    function pageRockies(w, h, bare) {
       const r = K.rng(1883);
       const SKY = "#a9d3e6", SNOWY = "#f4efe4", SNOW_S = "#d9e3ea";
       let s = rect(0, 0, w, h, SKY);
@@ -417,7 +427,14 @@ window.RAIL_THEMES = function (K) {
       // a few grass tufts in the meadow
       const tuft = (x, y) => T(x, y, path("M-5 0 L-3 -6 L-1 -1 L0 -8 L1.5 -1 L3.5 -6 L5 0 Z", "#5c8a44"));
       s += [[0.08, 0.968], [0.31, 0.985], [0.5, 0.925], [0.44, 0.93], [0.56, 0.935], [0.69, 0.99], [0.93, 0.972]].map(([x, y]) => tuft(x * w, y * h)).join("");
-      return s + wallBoards(w, h, true);
+      if (!bare) return s + wallBoards(w, h, true);
+      // with no boards on the page: a split-rail fence across the meadow and two little pines at its ends
+      const fy = h * 0.9;
+      let posts = "";
+      for (let x = w * 0.14; x <= w * 0.86 + 1; x += (w * 0.72) / 6) posts += rect(x - 2.5, fy - 16, 5, 20, "#6e4c34", 1.3, 1);
+      s += line(`M${f1(w * 0.12)} ${f1(fy - 11)} L${f1(w * 0.88)} ${f1(fy - 13)} M${f1(w * 0.12)} ${f1(fy - 3)} L${f1(w * 0.88)} ${f1(fy - 5)}`, "#7a5638", 3.2) + posts;
+      s += pine(w * 0.06, fy + 4, 0.9, PINES) + pine(w * 0.94, fy + 2, 0.95, PINES);
+      return s;
     }
     function countryArt(RY) {
       const P = { sun: "#f6dc94", cloud: "#f6e8d2", far: "#a3c67e", near: "#8db868", water: "#6f9fae", ripple: "#b9d6dc", bank: "#b9ab92", sleeper: "#6e4c36", rail: "#7f7c82", stone: "#cbb690", platform: STONE };
@@ -452,14 +469,15 @@ window.RAIL_THEMES = function (K) {
       css: { "--wall": "#b4684f", "--board-ledge": "#7e4232", "--sign": GREEN, "--sign-line": GOLD, "--sign-to": "#f1d27a", "--sign-par": "#e9dcc0", "--sign-lamp": "#24473a" },
       hf: { "--hf-title": GREEN, "--hf-shadow": "#e3c26e" },
       cover: "#b4684f",
-      walls: { sandstone: pageSandstone, oldBrick: pageOldBrick, rockies: pageRockies },
+      walls: { sandstone: pageSandstone, oldBrick: pageOldBrick, rockies: pageRockies }, bigScenery: (geo, r) => scenery(geo, r, true),
     };
   })();
   // preview-only variants of the Heritage line: everything from A, only the wall round the page changes
   const aWall = (name, page, wall, ledge) => Object.assign({}, A, { name, page, css: Object.assign({}, A.css, { "--wall": wall, "--board-ledge": ledge }), cover: wall });
   const A1 = aWall("A1. Heritage line, sandstone wall", A.walls.sandstone, "#d9ae6a", "#8a6438");
   const A2 = aWall("A2. Heritage line, old red brick", A.walls.oldBrick, "#9a3f2e", "#5e2a20");
-  const A3 = aWall("A3. Heritage line, Rocky Mountains", A.walls.rockies, "#a9d3e6", "#3f6444");
+  // A3 (the live look since 2026-12-30): one big Baba's Yard sign in the yard, no small boards on the page
+  const A3 = Object.assign(aWall("A3. Heritage line, Rocky Mountains", (w, h) => A.walls.rockies(w, h, true), "#a9d3e6", "#3f6444"), { scenery: A.bigScenery });
 
   /* =====================================================================================================
    * B. Mountain yard at golden hour
