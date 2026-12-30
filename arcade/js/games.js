@@ -560,10 +560,10 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("music-box-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0), b = Array.isArray(d.book) ? d.book.length : 0;
       return { stats: [n && `${n} solved`, b && `${b} in the tune book`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.hist) && g.hist.length > 0) }; } },
-  // CLOCKWORK WORKSHOP (2026-12-29): put gears from the tray on the pegboard's pegs so every clock turns its own way at its
+  // CLOCKWORK WORKSHOP (2026-12-29): put gears from the tray on the pegboard's pegs so every clock turns at its
   // own speed, then turn the crank to test. Endless. Saves in clockwork-workshop-v1: stats = { "<size>-<diff>": { solved } },
   // games = the wall in play for each size and difficulty (place = the gear on each peg, hist = undo steps).
-  { id: "clockwork-workshop", name: "Clockwork Workshop", url: "/clockwork-workshop/", img: "img/clockwork-workshop.jpg", saves: ["clockwork-workshop-"], blurb: "Put the gears on the pegs so every clock turns the right way at the right speed, then turn the crank.", color: "#e3c6bf", tags: ["puzzle"],
+  { id: "clockwork-workshop", name: "Clockwork Workshop", url: "/clockwork-workshop/", img: "img/clockwork-workshop.jpg", saves: ["clockwork-workshop-"], blurb: "Put the gears on the pegs so every clock turns at the right speed, then turn the crank.", color: "#c1dae2", tags: ["puzzle"],
     read: (s) => { const d = s.json("clockwork-workshop-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0);
       return { stats: [n && `${n} ${n === 1 ? "wall" : "walls"} finished`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.place) && g.place.some(Boolean)) }; } },
