@@ -250,3 +250,4 @@ button { cursor: pointer; }
   .tools { gap: 14px; }
   .hint-toast { font-size: 1.15rem; }
 }
+.found .plant-name { white-space: nowrap; font-weight: 600; }

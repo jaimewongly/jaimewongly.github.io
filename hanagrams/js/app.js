@@ -375,7 +375,7 @@
     const svg = $("storm"), w = innerWidth, h = innerHeight, r = ART.rngOf((P().seed | 0) + 5), N = innerWidth > 700 ? 300 : 200;
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
     const pool = Array.from({ length: N }, (_, k) => ({
-      x0: -40 - r() * w * 1.5, y0: -80 + r() * h * 0.95, vx: w * (0.4 + r() * 0.35), vy: h * (0.06 + r() * 0.12), wob: 20 + r() * 40, ph: r() * 6.28, spin: (r() - .5) * 540, size: 9 + r() * 9, deep: k % 3 === 0,
+      x0: -40 - r() * w * 1.1, y0: -80 + r() * h * 0.95, vx: w * (0.24 + r() * 0.16), vy: h * (0.05 + r() * 0.1), wob: 20 + r() * 40, ph: r() * 6.28, spin: (r() - .5) * 540, size: 9 + r() * 9, deep: k % 3 === 0,
     }));
     svg.innerHTML = pool.map((q) => `<g class="sp" display="none"><g transform="scale(${n(q.size / 9)})">${ART.loosePetal(0, 0, 9, 0, q.deep ? ART.C.pet2 : ART.C.pet, 1.3)}</g></g>`).join("");
     const els = [...svg.querySelectorAll(".sp")], t0 = performance.now();
@@ -398,7 +398,8 @@
     $("win-title").textContent = "In full bloom!";
     $("win-info").textContent = `${p.words.length} words in ${used} ${used === 1 ? "swap" : "swaps"}` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : "");
     $("win-best").textContent = used <= p.min ? `Fewest possible: ${p.min}. A perfect bloom!` : used === p.min + 1 ? `Fewest possible: ${p.min}. Just one over!` : `Fewest possible: ${p.min} swaps.`;
-    $("win-found").textContent = plant ? `${plant.fresh ? "A new plant for" : "Another for"} the Conservatory: ${plant.name}` : "";
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    $("win-found").innerHTML = plant ? `${plant.fresh ? "A new plant for" : "Another for"} the Conservatory:<br><b class="plant-name">${esc(plant.name)}</b>` : "";
     $("win-found").hidden = !plant;
   }
   function cardOverBoard() {

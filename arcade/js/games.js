@@ -811,7 +811,7 @@ window.ARCADE_GAMES = [
   // backward from its answer with the fewest swaps worked out exactly. Each bloom finds a plant for the Conservatory.
   // Saves in hanagrams-v1: stats = { "<diff>": { bloomed, perfect } }, games = the flower in play per difficulty;
   // hanagrams.found = the plant ids found (for the Conservatory room).
-  { id: "hanagrams", name: "Hanagrams", url: "/hanagrams/", img: "img/hanagrams.jpg", saves: ["hanagrams"], blurb: "Swap the mixed-up letters of a flower of crossing words until every word is right and it blooms.", color: "#d6e3bf", tags: ["puzzle"],
+  { id: "hanagrams", name: "Hanagrams", url: "/hanagrams/", img: "img/hanagrams.jpg", saves: ["hanagrams"], blurb: "Swap the mixed-up letters of a flower of crossing words until every word is right and it blooms.", color: "#cdddb0", tags: ["puzzle"],
     read: (s) => { const d = s.json("hanagrams-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.bloomed | 0), 0), f = st.reduce((a, x) => a + (x.perfect | 0), 0);
       return { stats: [n && `${n} flower${n === 1 ? "" : "s"} bloomed`, f && `${f} perfect`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.path) && g.path.length > 0) }; } },
