@@ -836,6 +836,52 @@
       if (instant) { game.tries++; record(); win(); if (show) show.finish(); return 1; }
       return 1;
     },
+    // the flip check (smoke hook "flip-check", 2026-12-29: a left leaf drew as a right leaf while it popped in). Puts
+    // every piece, in every direction, dry, wet and screwed down, into an empty cell with the real placing pop, then
+    // stops its animations at several moments and checks every shape sits in the same place, relative to the cell's
+    // drawing, as it does once settled: a pop may grow and shrink the drawing, never mirror it or move a part of it.
+    async flipCheck() {
+      if (!game) return { ok: false, bad: ["no game"] };
+      if (!$("how-modal").hidden) closeHow();
+      stopShow(); stopRain(); shown = null; clearWater();
+      const p = game.puzzle, keep = game.pl.slice(), bad = [];
+      const open = []; for (let i = 0; i < p.w * p.h; i++) if (p.cells[i] === ".") open.push(i);
+      // a left-edge, a middle and a right-edge cell, so every direction is drawn where it can really go
+      const spots = [open.find((i) => i % p.w === 0), open.find((i) => i % p.w === Math.floor(p.w / 2)), open.find((i) => i % p.w === p.w - 1)].filter((i) => i != null);
+      const shapes = (g) => {
+        const box = g.getBoundingClientRect();
+        return [...g.querySelectorAll("path, circle, ellipse, rect")].map((e) => { const r = e.getBoundingClientRect(); return [(r.left + r.right) / 2 - box.left, (r.top + r.bottom) / 2 - box.top].map((v, k) => v / ((k ? box.height : box.width) || 1)); });
+      };
+      // every piece in every direction, dry, wet and screwed down; and the garden's own things that pop when the rain reaches them
+      const cases = [];
+      Rain.TYPES.forEach((t) => ["dry", "wet", "fixed"].forEach((how) => cases.push([LONG[t], how, () => ART.piece(t, how === "wet" ? "wet" : "dry", how === "fixed", how === "wet" && t === "B")])));
+      [0, 1, 2].forEach((st) => cases.push(["flower", "stage " + st, () => ART.flowerBed(1, st)]));
+      ["dry", "flood"].forEach((lk) => cases.push(["flower", lk, () => ART.flowerBed(2, 0, lk)]));
+      ["", "splash"].forEach((lk) => { cases.push(["lantern", lk || "still", () => ART.lantern(lk)]); cases.push(["caterpillar", lk || "asleep", () => ART.caterpillar(lk)]); });
+      for (const i of spots) for (const [t, how, art] of cases) {
+        const g = cellG(i); if (!g) continue;
+        g.innerHTML = art();
+        g.classList.remove("pop"); void g.getBoundingClientRect(); g.classList.add("pop");
+        // the pop (on whatever it reached); the caterpillar's drifting "z" and other loops are held still
+        const all = g.getAnimations({ subtree: true }), anims = all.filter((a) => a.animationName === "pop-in");
+        all.filter((a) => !anims.includes(a)).forEach((a) => { a.pause(); a.currentTime = 0; });
+        if (!anims.length && !reduceMotion()) { bad.push(`${t} ${how} cell ${i}: no pop`); continue; }
+        anims.forEach((a) => a.pause());
+        const len = Math.max(...anims.map((a) => (a.effect && a.effect.getComputedTiming().endTime) || 0), 1);
+        anims.forEach((a) => { a.currentTime = len; });
+        const end = shapes(g);
+        for (const f of [0, 0.15, 0.35, 0.6, 0.85]) {
+          anims.forEach((a) => { a.currentTime = len * f; });
+          const now = shapes(g);
+          const off = now.reduce((m, [x, y], k) => Math.max(m, Math.abs(x - end[k][0]), Math.abs(y - end[k][1])), 0);
+          if (off > 0.06) { bad.push(`${t} ${how} in cell ${i} at ${Math.round(f * 100)}% of its pop (off by ${off.toFixed(2)})`); break; }
+        }
+        all.forEach((a) => a.cancel());
+        g.classList.remove("pop");
+      }
+      game.pl = keep; drawCells(null); renderTray();
+      return { ok: !bad.length, checked: spots.length * cases.length, bad };
+    },
     demoWin() {
       if (!game || game.solved) return 0;
       // every piece in its spot, then a real rain, so the show plays as it does in a game

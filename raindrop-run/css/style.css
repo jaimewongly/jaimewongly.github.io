@@ -60,7 +60,9 @@ button { cursor: pointer; }
 #board .target { animation: target 1.4s ease-in-out infinite; }
 @keyframes target { 50% { opacity: 0.45; } }
 #board .drop-over rect.over { opacity: 1; }
-#board .pop > g, #board .pop { animation: pop-in 0.32s ease-out; transform-box: fill-box; transform-origin: center; }
+/* the pop goes on the cell's own .ci group only, never on the drawing's inner groups: an animated transform replaces
+   an SVG group's transform attribute, so a mirrored or moved part would jump while it plays (the left leaf flip, 12-29) */
+#board .pop { animation: pop-in 0.32s ease-out; transform-box: fill-box; transform-origin: center; }
 @keyframes pop-in { 0% { transform: scale(0.6); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
 #board .wobble { animation: wobble 0.34s ease-in-out; transform-box: fill-box; transform-origin: center; }
 @keyframes wobble { 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
