@@ -348,9 +348,10 @@ const WIN = {
     // a palm behind, its fronds fanning from the top left (flat, no outline: scenery behind the plants)
     const backPalm = (w) => { let d = ""; [[-160, 54], [-128, 60], [-96, 50], [-60, 44], [-30, 40]].forEach(([a, L]) => { const t = a * Math.PI / 180, x0 = 4, y0 = 96, x1 = x0 + Math.cos(t) * -L, y1 = y0 + Math.sin(t) * L * .9;
       d += `M${x0},${y0} Q${r1((x0 + x1) / 2)},${r1(Math.min(y0, y1) - 16)} ${r1(x1)},${r1(y1)} `; }); return `<path d="${d}" fill="none" stroke="#86b38a" stroke-width="7" stroke-linecap="round"/><path d="M4,96 V${h - 30}" stroke="#a88a66" stroke-width="5"/>`; };
-    const PL = window.PLANTS, gy = h - 30, c = w / 2;
-    const plant = (id, cx, foot, k) => { if (!PL || !PL.get(id)) return ""; const v = PL.view(id, { mini: true }), [x0, y0, vw, vh] = v.vb;
-      return `<svg x="${r1(cx - vw * k / 2)}" y="${r1(foot - vh * k)}" width="${r1(vw * k)}" height="${r1(vh * k)}" viewBox="${x0} ${y0} ${vw} ${vh}" overflow="visible">${v.body}</svg>`; };
+    const PL = {}, gy = h - 30, c = w / 2; ((window.MUSEUM_PLANTS || {}).list || []).forEach((p) => { PL[p.id] = p; });
+    // the baked room pictures (img/plants, arcade/tools/plants/bake_plants.py)
+    const plant = (id, cx, foot, k) => { const p = PL[id]; if (!p || !p.box) return ""; const [vw, vh] = p.box;
+      return `<image href="img/plants/${id}.webp?v=${p.h}" x="${r1(cx - vw * k / 2)}" y="${r1(foot - vh * k)}" width="${r1(vw * k)}" height="${r1(vh * k)}"/>`; };
     let panes = ""; for (let i = 0; i < 4; i++) { const x = 4 + i * (w - 8) / 4; panes += `<path d="M${r1(x)},${gy} V60" stroke="#f3ead6" stroke-width="2.4"/>`; }
     const rays = `<path d="M${r1(w * .18)},0 L${r1(w * .42)},0 L${r1(w * .9)},${gy} L${r1(w * .44)},${gy} Z M${r1(w * .62)},0 L${r1(w * .74)},0 L${r1(w + 10)},${r1(gy * .8)} L${r1(w * .9)},${gy} Z" fill="#fff6d6" opacity=".38"/>`;
     return `<rect width="${w}" height="${h}" fill="#d3e8e1"/>

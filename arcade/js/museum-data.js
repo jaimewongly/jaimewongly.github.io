@@ -14,7 +14,7 @@
  *                      loaded by museum.html): the Dinosaur Hall shows the dinosaurs piece by piece, plus the fossils
  *                      and gems. The game's Western and lost-and-found finds stay in the game (Jaime, 2026-12-27).
  *   plants.found       (none yet: no game finds plants so far, 2026-12-30) The Conservatory's plants are the house's own
- *                      drawings (../house/js/plants.js and plants-1..4.js, window.PLANTS). Until a game writes this
+ *                      drawings, baked (js/museum-plants.js, window.MUSEUM_PLANTS). Until a game writes this
  *                      key ({ found: [plant ids] }), every plant is on show as "the Conservatory's own collection":
  *                      collection() is true, every plant counts as on show, and the views say how many, not "x of y found".
  *                      Test switches: museum.html?plants=none shows them all as not found (the silhouettes);
@@ -142,7 +142,7 @@
     const d = read("plants.found"); return d && Array.isArray(d.found) ? "game" : "collection"; }
   const collection = () => plantMode() === "collection";
   function plantList() {
-    const PL = window.PLANTS; if (!PL) return [];
+    const PL = window.MUSEUM_PLANTS; if (!PL) return [];   // the baked index (js/museum-plants.js)
     const mode = plantMode(), d = read("plants.found"), got = new Set(d && Array.isArray(d.found) ? d.found.filter((x) => typeof x === "string") : []);
     return PL.list.filter((p) => p && typeof p.id === "string" && typeof p.name === "string" && PLANT_ZONES.includes(p.zone))
       .map((p) => ({ id: p.id, name: p.name, fact: p.fact || "", zone: p.zone, size: p.size, rare: !!p.rare, plant: true, secret: false,
