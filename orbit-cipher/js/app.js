@@ -383,8 +383,10 @@
     let s = `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${h / 2}" fill="${pinned ? "#e8b443" : "#fff4e0"}" stroke="#7a4e32" stroke-width="2.2"/>` + txt(0, gap, "#4a2f1c");
     if (back) s += `<rect x="${w / 2 - 3}" y="${-h / 2 + 2}" width="29" height="${h - 4}" rx="${(h - 4) / 2}" fill="#c4473d" stroke="#7a4e32" stroke-width="2"/>` + `<g transform="translate(${w / 2 + 11.5} 0) scale(0.85)">${txt(0, "\u2212" + back, "#fff4e0")}</g>`;
     // the pin: a royal-blue push-pin head stuck in the badge's top corner (blue, so it never reads as a red planet or pill)
-    if (pinned) s += `<path d="M${w / 2 - 7} ${-h / 2 + 4}L${w / 2 - 1} ${-h / 2 - 3}" stroke="#7a4e32" stroke-width="2.4" stroke-linecap="round"/>` +
-      `<circle cx="${w / 2 + 0.5}" cy="${-h / 2 - 5}" r="7.4" fill="#2a3679" stroke="#7a4e32" stroke-width="2"/><circle cx="${w / 2 - 1.8}" cy="${-h / 2 - 7.4}" r="2.1" fill="#8f9ad8"/>`;
+    // (drawn on both top corners; placeNotes shows the one on the far side from the planet)
+    const head = (x, k, side) => `<g class="pinhead pin-${side}"><path d="M${x - 7 * k} ${-h / 2 + 4}L${x - k} ${-h / 2 - 3}" stroke="#7a4e32" stroke-width="2.4" stroke-linecap="round"/>` +
+      `<circle cx="${x + 0.5 * k}" cy="${-h / 2 - 5}" r="7.4" fill="#2a3679" stroke="#7a4e32" stroke-width="2"/><circle cx="${x - 1.8 * k}" cy="${-h / 2 - 7.4}" r="2.1" fill="#8f9ad8"/></g>`;
+    if (pinned) s += head(w / 2, 1, "r") + head(-w / 2, -1, "l");
     return s;
   }
   let notePin = null;
@@ -411,17 +413,21 @@
       const ahead = (tight ? -1 : 1) * (off / rad) * (180 / Math.PI);
       const [x, y] = posXY(i, disp[i] + ahead);
       g.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+      const [px] = posXY(i, disp[i]), right = px > x;   // the planet is to the badge's right: the pin goes on the left
+      g.querySelectorAll(".pinhead").forEach((e) => { e.style.display = e.classList.contains(right ? "pin-l" : "pin-r") ? "" : "none"; });
     });
   }
   const leverList = (ls) => `Lever${ls.length > 1 ? "s" : ""} ${ls.map((i) => ROMAN[i]).join(" and ")}`;
   function pinTip(r) {
     const pin = notePin, p = game.puzzle;
     if (!pin) return "";
-    if (pin.stuck) return `Every lever is set, but not every planet is home. Change your pulls on lever ${ROMAN[pin.chosen[pin.chosen.length - 1]]} and look again.`;
+    if (pin.stuck) { const k = ROMAN[pin.chosen[pin.chosen.length - 1]]; return `That try came out wrong: every lever is used, but not every planet is home. Undo, and try 1 more or 1 fewer pull on the key, lever ${k}.`; }
     if (pin.key !== undefined) return `Nothing is pinned yet. Lever ${ROMAN[pin.key]} is the key: pull it a few times to try a count, and the other levers get pinned.`;
     if (!pin.rings.includes(r)) return "";
     const L = ROMAN[pin.lever], name = (i) => PL[p.planets[i]].name, pulls = `${pin.k} more pull${pin.k === 1 ? "" : "s"}`;
-    const set = pin.set.length ? `${leverList(pin.set)} ${pin.set.length > 1 ? "are" : "is"} set, so o` : "O";
+    const done = pin.set.filter((i) => !pin.chosen.includes(i)), tries = pin.chosen.map((i) => `lever ${ROMAN[i]} is your try (${game.presses.filter((x) => x === i).length} pulls)`);
+    const parts = (done.length ? [`${leverList(done).toLowerCase()} ${done.length > 1 ? "are" : "is"} done`] : []).concat(tries);
+    const set = parts.length ? `${parts.join(" and ").replace(/^./, (c) => c.toUpperCase())}, so o` : "O";
     if (pin.rings.length === 1) return `Pinned! ${set}nly lever ${L} still turns the ${name(r)}: it needs ${pulls}.`;
     const [a, b] = pin.rings;
     return `Pinned pair! ${set}nly lever ${L} changes the difference between the ${name(a)} (${gapOf(a)}) and the ${name(b)} (${gapOf(b)}): it needs ${pulls}.`;
