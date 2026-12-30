@@ -302,7 +302,7 @@
         else { WIN_BUZZ[cake ? "cupcake" : "fish"].forEach(([k, at]) => buzz(k, at)); sound("win"); }
       },
       title: `You made a ${info.name}!`, text: `That's the ${2 ** level} tile. Stop here, or keep going for even fancier ones.`,
-      find: findItem(level) ? FIND_CARD.strip([findItem(level)], winFresh ? null : { badge: false, label: "Read about it in its plaque" }) : null,
+      find: findItem(level) ? FIND_CARD.strip([findItem(level)], winFresh ? null : { badge: false, label: "Tap to read about it" }) : null,
       buttons: [["Keep going", "primary", () => { state.keepGoing = true; hideOverlay(); save(); }], ["New game", "", () => { hideOverlay(); newGame(); }]] });
   }
   function showLose() {

@@ -35,17 +35,29 @@
 .fc-strip .fc-lab { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 0 5px; font-size: 13px; font-weight: 800; line-height: 1.2; color: #6b4a2a; }
 .fc-strip .fc-new { display: inline-block; background: #ffc93d; color: #5a3a12; border: 2px solid ${INK}; border-radius: 999px; padding: 0 9px 1px; font-size: 13px; font-weight: 800; }
 .fc-strip .fc-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.fc-strip .fc-it { flex: 0 1 auto; min-width: 0; max-width: 100%; display: flex; align-items: center; gap: 7px; min-height: 48px; padding: 4px 10px 4px 4px; background: ${CREAM}; border: 2.5px solid ${INK}; border-radius: 14px; box-shadow: 0 3px 0 ${INK}; font: inherit; color: ${INK}; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
+.fc-strip .fc-it { flex: 1 1 100%; width: 100%; min-width: 0; max-width: 100%; display: flex; align-items: center; justify-content: flex-start; gap: 8px; min-height: 54px; padding: 4px 10px 4px 4px; background: ${CREAM}; border: 2.5px solid ${INK}; border-radius: 14px; box-shadow: 0 3px 0 ${INK}; font: inherit; color: ${INK}; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
 .fc-strip .fc-it:active { transform: translateY(3px); box-shadow: none; }
 .fc-strip .fc-it:focus-visible { outline: 3px solid ${GOLD}; outline-offset: 2px; }
-.fc-strip .fc-pic { flex: none; width: 40px; height: 40px; border-radius: 10px; border: 2px solid ${INK}; display: grid; place-items: center; overflow: hidden; }
+.fc-strip .fc-pic { flex: none; width: 44px; height: 44px; border-radius: 10px; border: 2px solid ${INK}; display: grid; place-items: center; overflow: hidden; }
 .fc-strip .fc-pic > svg, .fc-strip .fc-pic > img { width: 88%; height: 88%; object-fit: contain; display: block; position: static; margin: 0; }
 .fc-strip .fc-pic.snug > svg, .fc-strip .fc-pic.snug > img { width: 70%; height: 70%; }
 .fc-strip .fc-txt { display: flex; flex-direction: column; min-width: 0; }
 .fc-strip .fc-txt b { font-size: 15px; font-weight: 800; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fc-strip .fc-txt small { display: flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; color: #8a6a55; line-height: 1.2; }
+.fc-strip .fc-txt small { display: flex; align-items: center; gap: 3px; font-size: 12.5px; font-weight: 700; color: #8a6a55; line-height: 1.2; }
 .fc-strip .fc-txt small svg { width: 15px; height: 15px; flex: none; }
-.fc-strip.many .fc-it { padding-right: 8px; } .fc-strip.many .fc-txt small { display: none; }
+.fc-strip .fc-new { white-space: nowrap; flex: none; }
+.fc-strip.many .fc-it { flex: 0 1 94px; flex-direction: column; justify-content: flex-start; gap: 3px; width: 94px; padding: 5px 4px 6px; text-align: center; }
+.fc-strip.many .fc-txt { align-items: center; width: 100%; }
+.fc-strip.many .fc-txt b { font-size: 12px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.fc-strip.many .fc-txt small { display: none; }
+@media (max-width: 350px) { .fc-strip.many .fc-it { width: 72px; flex-basis: 72px; } .fc-strip.many .fc-row { gap: 5px; } .fc-strip { padding-left: 5px; padding-right: 5px; } .fc-strip .fc-lab { font-size: 12px; } }
+@media (max-height: 500px) {
+  .fc-strip { margin-top: 6px; padding: 5px 6px 6px; } .fc-strip .fc-lab { margin-bottom: 4px; }
+  .fc-strip .fc-row { flex-wrap: nowrap; overflow-x: auto; justify-content: center; }
+  .fc-strip .fc-it { min-height: 40px; padding: 3px 8px 3px 3px; } .fc-strip .fc-pic { width: 32px; height: 32px; }
+  .fc-strip .fc-txt small { display: none; }
+  .fc-strip .fc-it { flex: 1 1 auto; width: auto; min-height: 40px; }
+  .fc-strip.many .fc-it { flex: 0 0 auto; width: auto; padding: 3px; } .fc-strip.many .fc-txt { display: none; } }
 .fc-modal { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); background: rgba(122, 78, 50, .5); overflow-y: auto; font-family: inherit; color: ${INK}; box-sizing: border-box; }
 .fc-modal *, .fc-modal *::before { box-sizing: border-box; }
 .fc-card { width: 100%; max-width: 330px; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; text-align: center; background: #e8c069; border: 3px solid ${INK}; border-radius: 20px; box-shadow: 0 5px 0 ${INK}; padding: 14px 14px 12px; position: relative; outline: none; margin: auto; }
@@ -56,13 +68,13 @@
 .fc-card .fc-rz.br { right: 3px; bottom: 3px; transform: rotate(180deg); } .fc-card .fc-rz.bl { left: 3px; bottom: 3px; transform: rotate(270deg); }
 .fc-card .fc-art { width: calc(100% - 22px); height: 170px; flex: none; margin-top: 11px; border: 2.5px solid ${INK}; border-radius: 9px; box-shadow: 0 0 0 5px ${GOLD}, 0 0 0 7.5px ${INK}; display: grid; place-items: center; overflow: hidden; }
 .fc-card .fc-art > svg, .fc-card .fc-art > img { width: 84%; height: 88%; object-fit: contain; display: block; position: static; margin: 0; }
-.fc-card .fc-art.snug > svg, .fc-card .fc-art.snug > img { width: 62%; height: 64%; }   /* a drawing that reaches past its own box (a beetle's legs) */
-.fc-card .fc-eye { margin: 14px 0 0; font-size: 11.5px; font-weight: 900; letter-spacing: .6px; text-transform: uppercase; color: #6b4a2a; }
+.fc-card .fc-art.snug > svg, .fc-card .fc-art.snug > img { width: 70%; height: 72%; }   /* a drawing that reaches past its own box (a beetle's legs) */
+.fc-card .fc-eye { margin: 14px 0 0; font-size: 12.5px; font-weight: 900; letter-spacing: .6px; text-transform: uppercase; color: #6b4a2a; }
 .fc-card h2 { margin: 2px 0 0; font-size: 22px; font-weight: 900; line-height: 1.15; color: ${INK}; }
 .fc-card .fc-from { margin: 6px 0 0; padding: 2px 11px 3px; border-radius: 999px; font-size: 12px; font-weight: 900; background: ${CREAM}; border: 2px solid ${INK}; }
 .fc-card .fc-flo { display: block; margin: 7px 0 -1px; line-height: 0; }
 .fc-card .fc-fact { margin: 8px 4px 0; font-size: 15px; font-weight: 700; line-height: 1.35; }
-.fc-card .fc-hall { margin: 6px 4px 0; font-size: 12.5px; font-weight: 800; color: #6b4a2a; }
+.fc-card .fc-hall { margin: 6px 4px 0; font-size: 13.5px; font-weight: 800; color: #6b4a2a; }
 .fc-card .fc-nav { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 12px; font-size: 12.5px; font-weight: 900; color: #6b4a2a; }
 .fc-card .fc-nav button { width: 46px; height: 44px; border-radius: 14px; background: ${CREAM}; border: 2.5px solid ${INK}; box-shadow: 0 3px 0 ${INK}; display: grid; place-items: center; cursor: pointer; padding: 0; }
 .fc-card .fc-nav button svg { width: 22px; height: 22px; }
@@ -143,7 +155,7 @@
     items = (items || []).filter(Boolean);
     const el = document.createElement("div"); el.className = "fc-strip" + (items.length > 2 ? " many" : "");
     if (!items.length) { el.hidden = true; return el; }
-    const label = (opts && opts.label) || (items.length === 1 ? "Tap it to read about it" : "Tap one to read about it");
+    const label = (opts && opts.label) || (items.length === 1 ? "Tap to read about it" : "Tap one to read about it");
     const badge = opts && opts.badge === false ? "" : `<span class="fc-new">${items.length === 1 ? "New find!" : `${items.length} new finds!`}</span>`;
     el.innerHTML = `<p class="fc-lab">${badge}<span>${esc(label)}</span></p><div class="fc-row">` +
       items.map((it, k) => `<button type="button" class="fc-it" data-k="${k}" aria-label="${esc(it.name)}: read about it"><span class="fc-pic${it.snug ? " snug" : ""}" style="background:${esc(it.bg || "#e7f1cf")}">${it.art || ""}</span><span class="fc-txt"><b>${esc(it.name)}</b><small>${BOOK}Read about it</small></span></button>`).join("") + `</div>`;
