@@ -102,20 +102,29 @@
   }
   reg("bluelily", { name: "Sacred blue water lily", zone: "pond", size: "s",
     fact: "The blue lily of ancient Egypt opens every morning and closes after lunch, so painters made it a sign of the sun." }, [196, 178], (K) => {
+    // (redrawn 2026-12-30, batch 6) Nymphaea caerulea: round pads cut to the middle, one turning up its edge to show the
+    // purple underside; the flower held a hand above the water: four green sepals freckled with dark flecks (its sign),
+    // a star of slim pointed sky-blue petals, paler at the heart, round a gold crown of stamens; a freckled bud
     let s = water(K, 4, 192, 130, 176, [[14, 168, 34], [120, 170, 40], [150, 138, 26], [12, 138, 20]]);
     const pk = K.mini ? 1.5 : 1;
-    s += lilyPad(K, 56, 154, 40, 9.6 * pk, .32) + lilyPad(K, 148, 162, 34, 8 * pk, .7);
-    // the bud on its stalk, standing well clear of the water
-    s += ripple(K, 152, 158, 7) + K.stem([[152, 158], [153, 134], [154, 108]], 2.6, 2.3, "#7d9a5a", { band: "#99b675" });
-    s += shape(K, [[154, 70], [160, 86], [161, 102], [157, 111], [151, 111], [147, 102], [148, 86]], "#7fa0c9", K.F("M140,101 H170 V116 H140Z", "#7d9a5a") + K.L("M154,76 Q151,96 153,111 M156,78 Q158,96 156,109", "#5f80b0", K.mini ? 1.2 : .9, .9));
-    // the flower: held up on its stalk, green sepals behind, two tilted rings of broad blue petals (a cup), a gold heart
-    const fx = 92, fy = K.mini ? 92 : 98, fk = K.mini ? 2.2 : 1.4, BL = "#86a8de", BB = "#bcd0f0", BV = "#5f84c4";
-    s += ripple(K, 94, 150, 9) + K.stem([[94, 150], [96, 124], [fx, fy + 3]], 3, 2.6, "#7d9a5a", { band: "#99b675" });
-    s += K.ring(fx, fy, 4, 20 * fk, 5.4 * fk, "#7f9d62", { tilt: .66, rot: -45, shape: "lance", band: "#9ab87a" });
-    s += K.ring(fx, fy, 10, 23 * fk, 6.2 * fk, BL, { tilt: .66, rot: -72, shape: "lance", band: BB, bandW: .5, veins: 1, vein: BV });
-    s += K.ring(fx, fy - 3 * fk, 8, 18 * fk, 5 * fk, "#7598d6", { tilt: .58, rot: -90, shape: "lance", band: "#a9c1ec" });
-    s += K.ring(fx, fy - 5 * fk, 9, 7 * fk, 2.2 * fk, "#e9b44c", { tilt: .6, rot: -80, shape: "lance", band: "#f3cf72" });
-    s += ell(K, fx, fy - 6 * fk, 4 * fk, 1.9 * fk, "#f3cf72");
+    // the back pad, its far edge curled up: the purple underside shows as a crescent above it
+    const cu = K.sm([[122, 140], [136, 134.4], [150, 133], [164, 134.4], [178, 140], [164, 137.4], [150, 136.6], [136, 137.4]]);
+    s += lilyPad(K, 150, 142, 30, 6.4 * pk, .62, { c: ["#5a8c4c", "#79a862", "#40703c"] }) + K.F(cu, "#8a4a6a") + K.clip(cu, K.L("M128,137.6 Q150,133.6 172,137.6", "#a8648a", .9, .9)) + K.outline(cu, K.FW * .8);
+    s += lilyPad(K, 56, 156, 42, 10 * pk, .32) + lilyPad(K, 150, 165, 32, 7.6 * pk, .72);
+    // the bud: slim and pointed, sepal-green freckled with plum, on its stalk
+    const bx = 22, bud = [[bx, 92], [bx + 5, 104], [bx + 6, 118], [bx + 3, 126], [bx - 3, 126], [bx - 6, 118], [bx - 5, 104]];
+    s += ripple(K, bx + 2, 156, 7) + K.stem([[bx + 2, 156], [bx + 1, 140], [bx, 125]], 2.6, 2.3, "#7d9a5a", { band: "#99b675" });
+    s += shape(K, bud, "#7f9d62", K.F(`M${bx},88 H${bx + 10} V128 H${bx}Z`, "#94b276") + K.L(`M${bx},98 Q${bx - 2},112 ${bx},126`, "#5f7f48", K.mini ? 1.2 : .9, .9)
+      + (K.mini ? "" : [[-2, 104], [2.4, 110], [-3, 116], [1.6, 119], [3.4, 102]].map(([x, y]) => ell(K, bx + x, y, .9, .5, "#5a3a4a", 0)).join("")) + K.F(`M${bx - 2},90 Q${bx},94 ${bx + 2},90 L${bx},86Z`, "#8fb0dc"));
+    // the flower on its stalk: sepals behind, two rings of slim pointed petals (the outer spreading, the inner rising), gold heart
+    const fx = 96, fy = K.mini ? 88 : 94, fk = K.mini ? 2.1 : 1.45, BL = "#86a8de", BB = "#c0d4f0", BV = "#5f84c4";
+    s += ripple(K, 98, 152, 9) + K.stem([[98, 152], [100, 126], [fx, fy + 4]], 3, 2.6, "#7d9a5a", { band: "#99b675" });
+    const fleck = (S) => K.mini ? "" : [.35, .55, .72].map((u, i) => { const a = S.R.at(u), o = (i % 2 ? 1 : -1) * 1.2; return ell(K, a.p[0] + a.nm[0] * o, a.p[1] + a.nm[1] * o, .9, .55, "#4a3a3a", 0); }).join("");
+    s += K.ring(fx, fy, 4, 22 * fk, 5.2 * fk, "#7f9d62", { tilt: .62, rot: -45, shape: "lance", band: "#9ab87a", inside: fleck });
+    s += K.ring(fx, fy, 12, 25 * fk, 4.6 * fk, BL, { tilt: .58, rot: -75, shape: "lance", band: BB, bandW: .45, bandK: .5, veins: 1, vein: BV });
+    s += K.ring(fx, fy - 3.5 * fk, 10, 19 * fk, 4 * fk, "#7a9bd8", { tilt: .5, rot: -90, shape: "lance", band: "#b3c8ee", bandK: .45 });
+    s += K.ring(fx, fy - 5.6 * fk, 12, 7.6 * fk, 1.9 * fk, "#e9b44c", { tilt: .55, rot: -80, shape: "lance", band: "#f3cf72", edge: false });
+    s += ell(K, fx, fy - 6.4 * fk, 3.6 * fk, 1.6 * fk, "#f3cf72");
     return s;
   });
 
@@ -701,17 +710,31 @@
     return K.leaf([b, K.lerp(b, t, .5).map((v, i) => v + (i ? 1.6 : 0)), t], L * (f.wk || .3), C[0], { shape: f.shape || "elliptic", light: C[1], lightSide: ls, vein: C[2], veins: f.veins || 6 }); }).join("");
   reg("gardenia", { name: "Gardenia", zone: "under", size: "m",
     fact: "Gardenias are cousins of the coffee plant. One flower can scent a whole room." }, [200, 196], (K) => {
-    const P = K.pot(100, 150, 66, 44, "celadon"), by = P.soilY, C = ["#3b6e4a", "#5b9064", "#2a523a"];
-    let s = P.soil;
-    const br = (pts) => K.stem(pts, 3.6, 2.4, "#7d6a4a", { band: "#977f58" });
-    s += br([[96, by], [84, 120], [56, 92]]) + br([[104, by], [118, 118], [148, 90]]) + br([[100, by], [101, 110], [100, 66]]);
-    const L = [[[56, 92], -160, 30, 1], [[56, 92], -110, 28, -1], [[62, 102], 170, 30, 1], [[76, 114], 150, 26, -1], [[148, 90], -20, 30, -1], [[148, 90], -70, 28, 1], [[140, 100], 10, 30, -1], [[124, 112], 30, 26, 1],
-      [[100, 66], -130, 26, 1], [[100, 66], -50, 26, -1], [[100, 84], 190, 28, 1], [[101, 92], -8, 28, -1], [[90, 128], 165, 24, 1], [[110, 126], 15, 24, -1], [[78, 98], -120, 22, -1], [[124, 96], -60, 22, 1]];
-    s += bushLeaves(K, L.filter((_, i) => !K.mini || i % 3 !== 2), C, { wk: .32 });
-    s += shape(K, [[100, 40], [104, 50], [104, 60], [100, 66], [96, 60], [96, 50]], "#9fbf7a", K.F("M100,38 H110 V68 H100Z", "#b9d394") + K.L("M100,44 Q97,54 101,64 M102,46 Q106,54 103,62", "#6f9a58", K.mini ? 1.2 : .9, .9) + K.F("M94,38 H106 V46 H94Z", "#f1e6cc"));
-    const GC = ["#f4e8cf", "#faf1df", "#fbf4e6", "#d9c79e"], fk = K.mini ? 1.3 : 1;
-    s += rosette(K, [52, 80], 20 * fk, GC) + rosette(K, [150, 92], 21 * fk, GC, { tilt: .66 }) + rosette(K, [108, 116], 16 * fk, GC, { tilt: .78 });
-    return s + P.front;
+    // (redrawn 2026-12-30, batch 6: out of the pot, a shrub growing from the forest floor. Woody branches with glossy
+    // dark leaves in pairs, deep carved veins; waxy double flowers spiralling in to a closed heart, pointed buds
+    // twisting open, and one older flower turned butter-yellow, as gardenias do. A fallen petal on the ground)
+    const Gd = PL.bed(K, 100, 194, 88, 11, { litter: [[24, 189, -16, "#a88a4e"], [176, 190, 200, "#9a8a50"]] }), by = 186, C = ["#3b6e4a", "#5b9064", "#2a523a"], CB = ["#33613f", "#4d7f56", "#244832"];
+    let s = Gd.back;
+    const BR = [[[100, by], [99, 150], [100, 112], [100, 74]], [[97, by], [86, 152], [68, 120], [52, 96]], [[103, by], [116, 150], [134, 120], [150, 98]],
+      [[98, by - 14], [72, 160], [42, 146]], [[102, by - 16], [130, 158], [160, 146]]];
+    const br = (pts) => K.stem(pts, 4, 2.4, "#7d6a4a", { band: "#977f58" });
+    // leaves in opposite pairs along each branch: the back pairs darker, drawn first
+    const pairs = (pts, us, L, c) => { const R = K.along(pts, 40); return us.map((u, i) => { const a = R.at(u), sp = 54 - u * 14; return [1, -1].map((sd) => { const ang = a.ang + sd * sp, l = L * (1 - u * .2);
+      const t = [a.p[0] + Math.cos(rad(ang)) * l, a.p[1] + Math.sin(rad(ang)) * l];
+      return K.leaf([a.p, K.lerp(a.p, t, .5).map((v, j) => v + (j ? 1.8 : 0)), t], l * .3, c[0], { shape: "elliptic", light: c[1], lightSide: sd, vein: c[2], veins: K.mini ? 4 : 6 }); }).join(""); }).join(""); };
+    BR.forEach((b) => { s += pairs(b, [.42, .72], 27, CB); });
+    BR.forEach((b) => { s += br(b); });
+    BR.forEach((b, i) => { s += pairs(b, i < 3 ? [.3, .56, .84] : [.5, .86], 26, C); });
+    // the flowers: rosettes of cream petals (the older one butter-yellow), and buds
+    const GC = ["#f4e8cf", "#faf1df", "#fbf4e6", "#d9c79e"], OLD = ["#efd690", "#f5e2a8", "#f7e8bc", "#c9a85e"], fk = K.mini ? 1.3 : 1;
+    const bud = (b, ang, k = 1) => { const a = rad(ang), e = [b[0] + Math.cos(a) * 16 * k, b[1] + Math.sin(a) * 16 * k], S = K.leafShape([b, K.lerp(b, e, .5), e], 4.4 * k, { shape: "lance", turn: .2 });
+      return K.F(S.d, "#e9e0bc") + K.clip(S.d, K.F(K.halfD(S, 1), "#9fbf7a") + K.L(K.midribD(S, .9), "#b9a874", K.mini ? 1.2 : .9, .9)) + K.outline(S.d, K.FW * .8); };
+    s += bud([100, 74], -94, 1.1) + bud([160, 146], -24, .9) + bud([118, 140], -66, .8);
+    s += rosette(K, [52, 88], 21 * fk, GC) + rosette(K, [150, 90], 21 * fk, GC, { tilt: .66 }) + rosette(K, [104, 112], 17 * fk, GC, { tilt: .78 }) + rosette(K, [42, 140], 15 * fk, OLD, { tilt: .72 });
+    s += Gd.front(26, 5, 100);
+    // a fallen petal on the ground
+    if (!K.mini) s += K.petal([136, by + 4], -8, 10, 4.4, "#f1e3c4", { shape: "obovate", edge: false, map: (q) => [q[0], by + 4 + (q[1] - by - 4) * .5] });
+    return s;
   });
 
   // ================================================================ 18. Jasmine
