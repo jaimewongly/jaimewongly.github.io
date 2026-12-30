@@ -229,12 +229,13 @@ window.Art = (() => {
   }
 
   /* ---------- the knitting nook behind the page (glow-up 5, 2026-12-29) ----------
-     A flat apricot wall with a sparse print of little yarn balls and paw prints, a sage panelled wainscot under a
+     A flat sky-blue wall with a sparse print of little yarn balls and paw prints, a butter panelled wainscot under a
      cream chair rail, a skirting board and a honey plank floor with a round braided rug. On the floor: a woven
      basket of yarn with two needles (left) and the house fern (props.js, right). On open wall only: an embroidery
      hoop with a stitched heart. Props go only where they keep clear of every hole (screen rects of the controls).
        room(w, h, { wainTop, floorTop, holes, rugX }) -> SVG markup, 0..w x 0..h */
-  const NOOK = { wall: '#f9e4cc', print: '#efcda9', wain: '#d5e3c4', panel: '#dfeacf', panelLine: '#b9cca5', rail: '#fbefdc', railDark: '#e6cfaa',
+  // the wall (2026-12-30): sky blue, a cream-paw and butter/pink yarn-ball print, and a butter panel strip under the rail
+  const NOOK = { wall: '#c6e0f6', wain: '#f6e2a8', panel: '#fbeabb', panelLine: '#e2c47c', rail: '#fbefdc', railDark: '#e6cfaa',
     floor: '#e6b67c', floorDark: '#d29c5e', floorLight: '#f0c991', basket: '#d49a5c', basketDark: '#b07a42', hoop: '#e7bd84', linen: '#fbf3e4' };
   const sv = (w) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
   const f1 = (v) => (+v).toFixed(1);
@@ -318,13 +319,11 @@ window.Art = (() => {
     const R = NOOK, holes = o.holes || [];
     const ft = Math.round(Math.max(h * 0.3, Math.min(h - 14, o.floorTop))), wt = Math.round(Math.min(ft - 14, o.wainTop != null ? o.wainTop : ft - 70));
     const pid = 'ypWall' + (++uid);
-    // the wallpaper print: tiny yarn balls and paw prints, far apart, in one soft shade of the wall
+    // the wallpaper print: little cream paws and butter and pink yarn balls, far apart
     // the print's rows are lined up so the wall's lower edge (the rail, or the skirting) falls in a gap between them
     const edge = o.bare ? h + 66 : o.plain ? ft - 10 : wt, py = (((edge - 66) % 132) + 132) % 132;
     let g = `<defs><pattern id="${pid}" width="132" height="132" y="${f1(py)}" patternUnits="userSpaceOnUse">` +
-      `<g fill="${R.print}"><circle cx="30" cy="34" r="7"/><ellipse cx="96" cy="100" rx="6" ry="5"/><circle cx="89.5" cy="93" r="2.3"/><circle cx="94" cy="90.4" r="2.3"/><circle cx="99" cy="90.4" r="2.3"/><circle cx="103.5" cy="93" r="2.3"/></g>` +
-      `<path d="M35 39 q5 6 11 4" fill="none" stroke="${R.print}" stroke-width="2" stroke-linecap="round"/>` +
-      `<path d="M25.5 30 Q30 33 35 30.5 M24 35 Q30 38.5 36.5 35" fill="none" stroke="${R.wall}" stroke-width="1.3" stroke-linecap="round"/></pattern></defs>`;
+      `<path d="M35.0 38.8 q3.6 6.3 9.5 4.5" fill="none" stroke="#fdf0c2" stroke-width="2.2" stroke-linecap="round"/><circle cx="30" cy="32" r="9" fill="#fdf0c2"/><path d="M22.8 30.6 Q30.0 26.6 36.8 27.9 M22.4 34.7 Q30.0 31.1 37.6 32.5 M24.6 38.1 Q30.0 35.1 36.3 36.5" fill="none" stroke="#c6e0f6" stroke-width="1.4" stroke-linecap="round"/><g fill="#eef6fd"><ellipse cx="98" cy="32" rx="6.1" ry="5.1"/><circle cx="91.5" cy="25.7" r="2.4"/><circle cx="95.7" cy="22.9" r="2.4"/><circle cx="100.3" cy="22.9" r="2.4"/><circle cx="104.5" cy="25.7" r="2.4"/></g><g fill="#eef6fd"><ellipse cx="32" cy="102" rx="6.1" ry="5.1"/><circle cx="25.5" cy="95.7" r="2.4"/><circle cx="29.7" cy="92.9" r="2.4"/><circle cx="34.3" cy="92.9" r="2.4"/><circle cx="38.5" cy="95.7" r="2.4"/></g><path d="M103.0 106.8 q3.6 6.3 9.5 4.5" fill="none" stroke="#fbd3e2" stroke-width="2.2" stroke-linecap="round"/><circle cx="98" cy="100" r="9" fill="#fbd3e2"/><path d="M90.8 98.7 Q98.0 94.6 104.8 96.0 M90.3 102.7 Q98.0 99.1 105.7 100.5 M92.6 106.1 Q98.0 103.2 104.3 104.5" fill="none" stroke="#c6e0f6" stroke-width="1.4" stroke-linecap="round"/></pattern></defs>`;
     g += `<rect width="${w}" height="${h}" fill="${R.wall}"/>`;
     if (o.bare) return g + `<rect width="${w}" height="${h}" fill="url(#${pid})"/>`;   // no room for a floor: just the papered wall
     g += `<rect width="${w}" height="${wt}" fill="url(#${pid})"/>`;
