@@ -264,60 +264,80 @@
       tail: { parts: ["tail"] } },
   });
 
-  // ======================= Microraptor: gliding on four wings, spread out like the famous fossil slabs =======================
-  // the arm IS the wing: humerus, forearm and hand along the leading edge, the flight feathers rooted all along the
-  // bones' trailing edge (fan first, bones over its roots), fingers ending in round nubs
-  function armWing(k, pts, a0, a1, L0, L1, fingers, far, n = 12) {
-    const c = far ? k.far : k.bone, w = [4.4, 3.6, 2.6];
-    let out = fan(k, pts, n, a0, a1, L0, L1, 0, far ? FAR : null);
-    for (let i = 1; i < pts.length; i++) out += bone(k, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], w[Math.min(2, i - 1)] * (far ? 0.85 : 1), c, i > 2);
-    const [fx, fy] = fingers.at;
-    return out + digits(k, fx, fy, fingers.tips, 1.6, c) +
-      fingers.tips.map(([x, y]) => `<circle cx="${f(fx + x)}" cy="${f(fy + y)}" r="1.7" fill="${c}" stroke="${k.O}" stroke-width="1.1"/>`).join("");
+  // ---------- separate flight feathers ----------
+  // one feather: a long oval with a blunt round tip and its quill line, outlined like a bone, rooted at (x, y)
+  function plume(k, x, y, a, L, w, c) {
+    const t = (a * Math.PI) / 180, ux = Math.cos(t), uy = Math.sin(t), nx = -uy, ny = ux, P = (u, v) => `${f(x + ux * u + nx * v)} ${f(y + uy * u + ny * v)}`;
+    return `<path d="M${P(0, w * 0.3)}C${P(L * 0.25, w)} ${P(L * 0.97, w * 0.95)} ${P(L, 0)}C${P(L * 0.97, -w * 0.95)} ${P(L * 0.25, -w)} ${P(0, -w * 0.3)}Z" fill="${k.ghost ? k.bone : c || "#efdcb5"}" stroke="${k.O}" stroke-width="1.2" stroke-linejoin="round"/>` +
+      `<path d="M${P(0, 0)}L${P(L * 0.86, 0)}" stroke="${k.ghost ? k.bone2 : "#d2b689"}" stroke-width=".9" stroke-linecap="round" fill="none"/>`;
   }
-  // a hind leg stretched back under the tail, a second wing of long feathers trailing from the shin and foot
+  // a row of n separate feathers rooted along a bone line, angle a0 -> a1 and length L0 -> L1; drawn last-first so the
+  // first sits on top
+  function plumes(k, pts, n, a0, a1, L0, L1, w, c) {
+    let out = "";
+    for (let i = n - 1; i >= 0; i--) { const t = n > 1 ? i / (n - 1) : 0, p = K.along(pts, (i + 0.5) / n); out += plume(k, p.x, p.y, a0 + (a1 - a0) * t, L0 + (L1 - L0) * t, w, c); }
+    return out;
+  }
+  const PFAR = "#e2cfa6";
+  // an arm-wing: secondaries along the forearm, primaries along the hand (longest at the tip), then the arm bones over
+  // their roots and the fingers ending in round nubs
+  function featherWing(k, S, E, W, T, sec, pri, nubs, far) {
+    const c = far ? k.far : k.bone, pc = far ? PFAR : null;
+    return plumes(k, [E, W], sec[0], sec[1], sec[2], sec[3], sec[4], sec[5], pc) + plumes(k, [W, T], pri[0], pri[1], pri[2], pri[3], pri[4], pri[5], pc) +
+      bone(k, S[0], S[1], E[0], E[1], 4.4, c) + bone(k, E[0], E[1], W[0], W[1], 3.6, c) + bone(k, W[0], W[1], T[0], T[1], 2.8, c, true) +
+      digits(k, T[0], T[1], nubs, 1.6, c) + nubs.map(([x, y]) => `<circle cx="${f(T[0] + x)}" cy="${f(T[1] + y)}" r="1.8" fill="${c}" stroke="${k.O}" stroke-width="1.1"/>`).join("");
+  }
+
+  // ======================= Microraptor: a four-winged glider =======================
+  // a hind leg stretched back, with its own wing of separate feathers angled back from the shin and foot
   function microLeg(k, H, N, An, F, a0, a1, far) {
     const c = far ? k.far : k.bone;
-    return fan(k, [N, An, F], 9, a0, a1, 20, 34, 0, far ? FAR : null) +
+    return plumes(k, [N, An, F], 6, a0, a1, 18, 30, 3.6, far ? PFAR : null) +
       bone(k, H[0], H[1], N[0], N[1], 6.2, c) + bone(k, N[0], N[1], An[0], An[1], 4.8, c) + bone(k, An[0], An[1], F[0], F[1], 3.2, c, true) +
       digits(k, F[0], F[1], [[-9, 1], [-8, 4.4], [-5, 6]], 1.6, c);
   }
+  // the glide pose: the whole animal tipped a little nose-up
+  const tip = (fn) => sc(120, 62, 1, -7, fn);
+  const MICRO = {
+    // a little fan of separate feathers at the tip of the long thin tail
+    tailFan: (k) => plumes(k, [[4, 64.6], [20, 63.4]], 5, 214, 146, 12, 10, 2.4),
+    tail: (k) => chain(k, [[4, 64.6], [54, 61.6], [100, 60]], 18, 1.8, 6.6, 0.4) + `<path d="M10 63L96 58" stroke="${k.bone2}" stroke-width=".9" stroke-linecap="round" fill="none"/>`,
+    spine: (k) => chain(k, [[100, 60], [124, 57], [146, 58]], 6, 8.4, 7.6, 1),
+    ribs: (k) => ribs(k, [[100, 60], [124, 57], [146, 58]], [108, 115, 122, 129, 136, 142], [16, 21, 23, 22, 18, 13], 2.4) + gastralia(k, 114, 138, 80, 74, 5),
+    pelvis: (k) => hip(k, 107, 64, 0.8),
+    // the hind wings: each leg stretched back, its feathers angled back and down; the far pair a step higher
+    legFar: (k) => microLeg(k, [109, 65], [100, 70], [84, 71], [70, 70], 150, 172, true),
+    legNear: (k) => microLeg(k, [106, 66], [96, 77], [80, 82], [66, 85], 128, 156),
+    // the front wings spread up and out: arm bones on the leading edge, separate flight feathers fanning back from them
+    wingFar: (k) => featherWing(k, [146, 58], [156, 45], [170, 37], [187, 30], [3, 186, 196, 16, 20, 3], [5, 202, 236, 24, 34, 3.2], [[5, -2.4], [4.4, 0.6]], true),
+    wing: (k) => featherWing(k, [147, 61], [153, 47], [166, 37], [184, 29], [3, 180, 192, 18, 22, 3.2], [5, 198, 232, 26, 38, 3.4], [[5.4, -2.6], [5, 0.6], [3.6, 3]]),
+    neck: (k) => chain(k, [[146, 58], [158, 54], [169, 51], [179, 50]], 4, 7.4, 6, 0.6),
+    skull: at(5, 1, skullOf((k) => teeth(k, 183, 52, 205, 50.2, 1.5, -1) + shape(k, "M178 52L206.6 49.6C210 50 210 52 207.4 53C200 55.6 189 56.4 183 55.6C179.6 55.2 177.4 53.6 178 52Z") +
+        shadeLine(k, "M182.4 54.4Q194 55.2 205 52.4", 1.2),
+      (k) => teeth(k, 182, 51.2, 206, 49.2, 1.5, 1) +
+        shape(k, "M173 46C173 41 178.4 38 185.6 38C194 38 202 41 207.4 45C210 47 209.6 49 207 49.6L180 52C175.6 51 173 49 173 46Z") +
+        shadeLine(k, "M176.6 49.6Q188 51.2 198 50.4L207 49.4", 2) + suture(k, "M178 40.6Q182 38.6 187 39M190.6 39.4Q192.4 43.4 190 47.6M198 41Q203 43.6 206 46.6") +
+        socket(k, 182, 44.4, 3.4, 3.8) + fen(k, "M191.6 45.4C192.6 43.6 196.6 43.2 199.4 44.4C199.8 46.4 198 47.8 195.4 48C193 48 191.2 47 191.6 45.4Z") +
+        hole(k, 204.6, 46.4, 1.4, 1, -10), 178, 52)),
+  };
   A.add("micro", {
-    pose: "fly", box: [-12, 10, 252, 110],
-    order: ["tailFan", "wingFar", "legFar", "tail", "spine", "ribs", "pelvis", "legNear", "wing", "neck", "skull"],
-    parts: {
-      // a small fan of feathers at the tip of the long thin tail
-      tailFan: (k) => fan(k, [[4, 64.6], [24, 63.2]], 5, 184, 214, 12, 4) + fan(k, [[4, 64.6], [24, 63.2]], 5, 176, 146, 12, 4),
-      tail: (k) => chain(k, [[4, 64.6], [54, 61.6], [100, 60]], 18, 1.8, 6.6, 0.4) + `<path d="M10 63L96 58" stroke="${k.bone2}" stroke-width=".9" stroke-linecap="round" fill="none"/>`,
-      spine: (k) => chain(k, [[100, 60], [124, 57], [146, 58]], 6, 8.4, 7.6, 1),
-      ribs: (k) => ribs(k, [[100, 60], [124, 57], [146, 58]], [108, 115, 122, 129, 136, 142], [16, 21, 23, 22, 18, 13], 2.4) + gastralia(k, 114, 138, 80, 74, 5),
-      pelvis: (k) => hip(k, 107, 64, 0.8),
-      // the hind wings: each leg stretched back under the tail, long feathers angled back from the back edge of the shin and foot
-      legFar: (k) => microLeg(k, [109, 65], [99, 71], [82, 73], [68, 73], 160, 172, true),
-      legNear: (k) => microLeg(k, [106, 66], [95, 77], [78, 82], [64, 85], 140, 160),
-      // the arm wings spread forward in the glide, feathers trailing back and down from the bones; the far one an echo behind
-      wingFar: (k) => armWing(k, [[145, 60], [158, 57], [178, 54], [203, 51]], 168, 158, 12, 36, { at: [203, 51], tips: [[6, -2.4], [5, 0.4]] }, true),
-      wing: (k) => armWing(k, [[146, 64], [160, 72], [182, 74], [208, 72]], 150, 136, 16, 54, { at: [208, 72], tips: [[7, -1.6], [6.6, 1.4], [5, 4]] }),
-      neck: (k) => chain(k, [[146, 58], [158, 54], [169, 51], [179, 50]], 4, 7.4, 6, 0.6),
-      skull: at(5, 1, skullOf((k) => teeth(k, 183, 52, 205, 50.2, 1.5, -1) + shape(k, "M178 52L206.6 49.6C210 50 210 52 207.4 53C200 55.6 189 56.4 183 55.6C179.6 55.2 177.4 53.6 178 52Z") +
-          shadeLine(k, "M182.4 54.4Q194 55.2 205 52.4", 1.2),
-        (k) => teeth(k, 182, 51.2, 206, 49.2, 1.5, 1) +
-          shape(k, "M173 46C173 41 178.4 38 185.6 38C194 38 202 41 207.4 45C210 47 209.6 49 207 49.6L180 52C175.6 51 173 49 173 46Z") +
-          shadeLine(k, "M176.6 49.6Q188 51.2 198 50.4L207 49.4", 2) + suture(k, "M178 40.6Q182 38.6 187 39M190.6 39.4Q192.4 43.4 190 47.6M198 41Q203 43.6 206 46.6") +
-          socket(k, 182, 44.4, 3.4, 3.8) + fen(k, "M191.6 45.4C192.6 43.6 196.6 43.2 199.4 44.4C199.8 46.4 198 47.8 195.4 48C193 48 191.2 47 191.6 45.4Z") +
-          hole(k, 204.6, 46.4, 1.4, 1, -10), 178, 52)),
-    },
+    pose: "fly", box: [-12, -6, 252, 128],
+    order: ["tailFan", "wingFar", "legFar", "tail", "spine", "ribs", "pelvis", "legNear", "neck", "skull", "wing"],
+    parts: Object.fromEntries(Object.entries(MICRO).map(([n, fn]) => [n, tip(fn)])),
     pieces: { skull: { parts: ["neck", "skull"] }, wings: { parts: ["wingFar", "wing"] },
       body: { parts: ["tailFan", "legFar", "tail", "spine", "ribs", "pelvis", "legNear"] } },
   });
 
-  // ======================= Archaeopteryx: wings spread wide like the Berlin fossil, free fingers, a long feathered bony tail =======================
+  // ======================= Archaeopteryx: a pigeon-like stance, wing half open, a long tail of paired feathers =======================
   A.add("archaeo", {
-    pose: "fly", box: [-12, 4, 252, 120],
+    pose: "fly", box: [-12, 6, 252, 124],
     order: ["tailFeathers", "wingFar", "legFar", "tail", "spine", "ribs", "pelvis", "legNear", "wing", "neck", "skull"],
     parts: {
-      // the famous frond tail: a pair of feather vanes on every one of its many tail bones
-      tailFeathers: (k) => fan(k, [[5, 82], [96, 70]], 17, 190, 240, 18, 7) + fan(k, [[5, 82], [96, 70]], 17, 170, 124, 18, 7),
+      // the famous frond tail: a pair of separate feathers on each of its many tail bones, longest at the tip
+      tailFeathers: (k) => { let out = ""; const pts = [[4, 82], [50, 76.6], [96, 70.2]];
+        for (let i = 13; i >= 0; i--) { const p = K.along(pts, (i + 0.4) / 14), L = 17 - i * 0.55;
+          out += plume(k, p.x, p.y, 200 - i * 1.2, L, 2.5) + plume(k, p.x, p.y, 148 + i * 1.2, L, 2.5); }
+        return out; },
       tail: (k) => chain(k, [[4, 82], [50, 76.6], [98, 69.6]], 21, 2.2, 6.8, 0.4),
       // a pigeon-like body, chest held up
       spine: (k) => chain(k, [[98, 69.6], [120, 63], [140, 58]], 6, 8, 7.4, 0.9),
@@ -326,12 +346,11 @@
       // the legs tucked under: thigh forward, shin back, the foot bone down, toes curled
       legFar: (k) => bone(k, 108, 73, 118, 85, 6, k.far) + bone(k, 118, 85, 112, 98, 4.8, k.far) + bone(k, 112, 98, 115, 106, 3.2, k.far, true) + digits(k, 115, 106, [[7, 1.4], [5.4, 4.4]], 1.5, k.far),
       legNear: (k) => bone(k, 103, 74, 110, 89, 6.6) + bone(k, 110, 89, 99, 101, 5.2) + bone(k, 99, 101, 101, 111, 3.4, null, true) + digits(k, 101, 111, [[8, 1.4], [6.6, 4.6], [-3, 3.6]], 1.6),
-      // the near wing folded back along the body: humerus back, forearm forward to the wing's bend (three round finger
-      // nubs), the flight feathers trailing from the forearm back toward the hip; the far wing a sliver behind
-      wingFar: (k) => armWing(k, [[138, 57], [134, 66], [155, 74]], 172, 178, 24, 60, { at: [155, 74], tips: [[5, -1.6], [4.6, 1.4]] }, true, 9),
-      wing: (k) => armWing(k, [[140, 61], [131, 72], [153, 80]], 170, 177, 26, 68, { at: [153, 80], tips: [[6.4, -2.4], [6.6, 1.2], [5, 4.4]] }, false, 10),
+      // the wing half open, reaching forward and down from the shoulder: secondaries along the forearm, the long primaries
+      // fanning from the hand, and the three free fingers with their round nubs at the front; the far wing a sliver behind
+      wingFar: (k) => featherWing(k, [139, 58], [136, 69], [157, 76], [176, 73], [3, 170, 176, 18, 22, 3], [4, 160, 146, 28, 36, 3.2], [[5.4, -2.4], [5.6, 0.8]], true),
+      wing: (k) => featherWing(k, [141, 62], [135, 76], [157, 84], [178, 81], [3, 168, 174, 20, 26, 3.2], [5, 160, 140, 30, 42, 3.4], [[6.4, -3], [7, 0.6], [5.4, 4]]),
       neck: (k) => chain(k, [[140, 58], [150, 51], [159, 47], [168, 46.6]], 4, 7.2, 5.8, 0.5),
-      // a short bird-like head: round braincase, big eye, little teeth
       skull: at(1, -1.4, skullOf((k) => teeth(k, 177, 53.4, 197, 51.6, 1.4, -1) + shape(k, "M172 53.4L198.6 51C201.6 51.4 201.6 53.4 199 54.4C192 57 182 57.6 176.6 56.8C173 56.4 171.4 55 172 53.4Z") +
           shadeLine(k, "M176.4 55.4Q187 56.4 197 53.6", 1.2),
         (k) => teeth(k, 176, 52.6, 198, 50.6, 1.4, 1) +
