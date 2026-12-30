@@ -168,77 +168,69 @@
   // ======================= group 0's drawings =======================
   const ART = {};
 
-  // ---- the three fish that also swim in the game itself (art.js angler, coelacanth, oarfish, the Two by Two sea-friend
-  //      look: a front-ish face with two dot eyes). These are SVG copies of those drawings, so the museum and the book
-  //      show the very same fish; if art.js redraws one, redraw it here too. Drawn facing right in fish units, then
-  //      turned to face left like every creature here. ----
-  const FW = 2.5, GL = "#fffaf2";
-  const E = (x, y, rx, ry, fill, extra = "") => `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(rx)}" ry="${n(ry)}" fill="${fill}"${extra}/>`;
-  const inside = (d, fill, inner, w = FW) => `${D(d, fill)}${clip(d, inner)}<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"/>`;
-  const ell = (x, y, rx, ry) => `M${n(x - rx)},${n(y)} A${n(rx)},${n(ry)} 0 1 0 ${n(x + rx)},${n(y)} A${n(rx)},${n(ry)} 0 1 0 ${n(x - rx)},${n(y)}Z`;
-  const rays = (root, tips, col) => tips.length ? Ln(tips.map(([x, y]) => `M${root[0]},${root[1]} L${x},${y}`).join(" "), col, 1.5) : "";
-  const rayFin = (d, fill, ray, root, tips) => inside(d, fill, rays(root, tips, ray));
-  // the house face from the side, as art.js houseFace: two dot eyes with a glint, pink cheeks, a smile or none
-  function face(cx, y, gap, k, smile) {
-    const r = 3.6 * k; let s = "";
-    [cx - gap, cx + gap].forEach((ex) => { s += C(ex, y, r, INK) + C(ex + r * .32, y - r * .38, r * .32, GL); });
-    s += E(cx - gap - 4 * k, y + 5.2 * k, 3.6 * k, 2.4 * k, CH) + E(cx + gap + 4 * k, y + 5.2 * k, 3.6 * k, 2.4 * k, CH);
-    if (smile) s += Ln(`M${n(cx - 2.8 * k)},${n(y + 3.4 * k)} Q${n(cx)},${n(y + 6.6 * k)} ${n(cx + 2.8 * k)},${n(y + 3.4 * k)}`, INK, 2);
-    return s;
-  }
-  const turn = (w, ox, oy, inner) => `<g transform="translate(${w - ox} ${oy}) scale(-1 1)">${inner}</g>`;
-
-  // ---- the anglerfish: a round teal footballfish, soft and smiling, cream needle teeth and its lantern lure ----
-  ART.anglerfish = { box: [98, 86], art() {
-    const BODY = "#4f8fa6", DEEP = "#3b7489", RAY = "#7fb6c8", BELLY = "#a9dbe0";
-    const q = (p0, p1, p2, u) => [(1 - u) * (1 - u) * p0[0] + 2 * u * (1 - u) * p1[0] + u * u * p2[0], (1 - u) * (1 - u) * p0[1] + 2 * u * (1 - u) * p1[1] + u * u * p2[1]];
-    const A = [12, 4], Cc = [34, 1], UP = [23, 7], LO = [24, 15], mouth = `M12,4 Q23,7 34,1 Q24,15 12,4Z`;
-    const tooth = (p0, p1, p2, u, down, len, wd) => { const [tx, ty] = q(p0, p1, p2, u); return P(`M${n(tx - wd)},${n(ty + (down ? -1.5 : 1.5))} L${n(tx)},${n(ty + (down ? len : -len))} L${n(tx + wd)},${n(ty + (down ? -1.5 : 1.5))}Z`, "#f3e8cc", 1.1); };
-    const teethS = [.2, .42, .63, .84].map((u) => tooth(A, UP, Cc, u, true, 5.2, 2.3)).join("") + [.3, .55, .78].map((u) => tooth(Cc, LO, A, u, false, 3.4, 2.1)).join("");
-    const spots = [[-18, -12, 2.6], [-8, -19, 2.2], [-22, 2, 2.2], [4, -22, 1.8], [-13, -4, 1.6]].map(([a, b, r]) => C(a, b, r, "#7db7c7")).join("");
-    return turn(98, 51, 49, `
-      <g transform="translate(-31 0)">${rayFin("M3,0 Q-8,-6 -19,-17 Q-14,0 -19,17 Q-8,6 3,0Z", DEEP, RAY, [2, 0], [[-16, -12], [-15, 0], [-16, 12]])}</g>
-      ${rayFin("M-18,-22 Q-24,-36 -10,-35 Q-1,-33 2,-27Z", DEEP, RAY, [-6, -24], [[-18, -32], [-10, -33]])}
-      ${rayFin("M-4,24 Q-10,34 -20,32 Q-16,26 -14,21Z", DEEP, RAY, [-8, 23], [[-17, 30]])}
-      ${inside(ell(0, 0, 34, 28), BODY, E(6, 22, 34, 14, BELLY) + spots)}
-      <g transform="translate(-6 8) rotate(28.6)">${rayFin(ell(-6, 0, 9, 5.5), DEEP, RAY, [2, 0], [[-12, -2], [-12, 3]])}</g>
-      ${Ln("M6,-27 Q22,-56 40,-40", INK, FW * 2 + 2.4)}${Ln("M6,-27 Q22,-56 40,-40", DEEP, 2.4)}
-      ${glow(40, -40, 4.2, "#ffe9a0", "#ffd66b")}${Co(40, -40, 5.5, "#ffd66b", FW * .9)}${C(38.2, -42, 1.7, GL)}
-      ${face(17, -9, 7.5, 1.12, false)}
-      ${D(mouth, "#2a3440")}${clip(mouth, teethS)}<path d="${mouth}" fill="none" stroke="${INK}" stroke-width="${FW * .9}" stroke-linejoin="round"/>`);
+  // ---- the anglerfish: round, dark plum, a neat toothy grin and a glowing lantern on a rod ----
+  ART.anglerfish = { box: [122, 108], art() {
+    const B = "M22,64 C20,42 38,28 62,28 C86,28 102,42 104,60 C106,80 88,96 62,96 C40,96 24,84 22,64Z", PL = "#8c6c9c", DK = "#6c5080", LT = "#c7aed0", RIB = "#5a3f6c";
+    const mouth = "M21,57 C30,62 44,63 56,58 C54,76 40,86 25,80 C19,74 18,64 21,57Z";
+    return `${halo(20, 16, 9, "#ffe9a0", 2, .16)}
+      ${fan([102, 54], [102, 68], [[112, 44], [119, 50], [121, 61], [119, 72], [112, 78]], PL, RIB, { band: LT, dip: -.25, tail: 1 })}
+      ${fan([64, 29], [86, 34], [[66, 19], [72, 15], [79, 17], [86, 24]], PL, RIB, { dip: -.2 })}
+      ${fan([74, 94], [88, 88], [[74, 102], [81, 105], [89, 99]], PL, RIB, { dip: -.2 })}
+      ${body(B, PL, `${D("M0,10 H120 V42 C90,38 50,36 0,46Z", DK)}${D("M0,74 C30,90 80,92 110,76 L110,110 L0,110Z", LT)}${C(78, 48, 2, "#a789b4")}${C(88, 58, 1.6, "#a789b4")}${C(70, 40, 1.4, "#a789b4")}${C(92, 46, 1.4, "#a789b4")}`)}
+      ${P(mouth, "#4b2f4a", 2.6)}${clip(mouth, `${D("M20,74 C30,80 44,80 56,70 L56,92 L20,92Z", "#e98a9a")}`)}
+      ${teeth([24, 59.5], [53, 60], 6, 5, 1)}${teeth([27, 79], [51, 68], 5, -5, 1)}
+      <path d="${mouth}" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+      ${pec(70, 68, LT, RIB, 1.05)}
+      ${limb("M52,30 C50,14 38,6 26,11", "#a88cb4", 2.4)}
+      ${glow(21, 15, 5.2, "#ffe58a", "#fff6c8")}${Co(21, 15, 4.6, "#ffd24a", 2)}${C(19.6, 13.4, 1.4, CREAM)}
+      ${eye(42, 45, 1.05, true)}${cheek(57, 55, 3.6)}`;
   } };
 
-  // ---- the coelacanth: chunky deep blue, pale speckles, fleshy lobed fins and its three-lobed tail ----
-  ART.coelacanth = { box: [118, 80], art() {
-    const BODY = "#4f6aa8", FIN = "#3f5893", PATCH = "#6b86c2", BELLY = "#7f9cd4";
-    const lobeF = (fx, fy, ang, L) => { const d = `M0,-4 C${n(L * .35)},-4.5 ${n(L * .55)},-9 ${n(L * .9)},-8 Q${n(L * 1.35)},0 ${n(L * .9)},8 C${n(L * .55)},9 ${n(L * .35)},4.5 0,4Z`;
-      return `<g transform="translate(${fx} ${fy}) rotate(${n(ang * 180 / Math.PI)})">${inside(d, FIN, E(L * .85, 0, L * .24, 4.2, PATCH))}</g>`; };
-    const body = "M43,0 C44,-22 20,-25 -6,-22 C-30,-19 -45,-8 -47,0 C-45,8 -30,19 -6,22 C20,25 44,20 43,0Z";
-    const sp = [[-33, -4, 3], [-24, 7, 2.8], [-18, -12, 3.4], [-8, 0, 3], [-4, -15, 2.6], [0, 13, 2.6], [5, -5, 2.4], [-14, 13, 2.2], [-38, 5, 2.2]].map(([a, b, r]) => C(a, b, r, "#e3ebf8")).join("");
-    return turn(118, 72, 40, `
-      <g transform="translate(-44 0)">${inside("M4,-5 Q-6,-10 -18,-22 Q-16,-9 -10,-2Z", FIN, "")}${inside("M4,5 Q-6,10 -18,22 Q-16,9 -10,2Z", FIN, "")}${inside("M-6,-3.5 L-17,-3.5 Q-25,0 -17,3.5 L-6,3.5Z", BODY, E(-17, 0, 4, 1.6, PATCH))}</g>
-      ${lobeF(-22, -15, -2.3, 16)}${lobeF(-22, 15, 2.3, 16)}${lobeF(4, 17, 2.0, 15)}${lobeF(14, 14, 2.2, 13)}
-      ${rayFin("M-6,-19 L-12,-34 Q0,-37 9,-20Z", FIN, PATCH, [0, -20], [[-3, -32]])}
-      ${inside(body, BODY, `${D("M-50,9 Q0,15 46,4 L46,30 L-50,30Z", BELLY)}${sp}${Ln("M9,-15 Q5,-4 8,6", PATCH, 2.2)}`)}
-      ${face(21, -4, 8.5, 1.45, true)}`);
-  } };
-
-  // ---- the oarfish: a long silver ribbon with the red crest all down its back, a round head and its tall red plume ----
-  function oarfish(len) {
-    const N = 44, top = [], bot = [], mid = [], SILVER = "#d3dce7", PALE = "#eef2f6", DASH = "#9fb3ca", RED = "#ef5a5a", RED2 = "#ff8a7a";
-    const wave = (u) => Math.sin(u * .045) * (4 + u * .06);
-    for (let i = 0; i <= N; i++) { const u = (i / N) * len, h = 8.5 * (1 - (i / N) * .8) + 1.4, yy = wave(u); top.push([-u, yy - h]); bot.push([-u, yy + h]); mid.push([-u, yy, h]); }
-    const pts = (a) => a.map(([x, y]) => `${n(x)},${n(y)}`).join(" L");
-    const crest = `M${pts(top.map(([a, b], i) => [a, b - (5.5 * (1 - (i / N) * .5) + (i % 2) * 1.3)]))} L${pts(top.slice().reverse().map(([a, b]) => [a, b + 1.5]))}Z`;
-    const body = `M${pts(top)} L${pts(bot.slice().reverse())}Z`;
-    const belly = `M${pts(mid.map(([a, b, h]) => [a, b + h * .3]))} L${pts(bot.slice().reverse().map(([a, b]) => [a, b + 2]))}Z`;
-    let dash = ""; for (let i = 3; i < N - 2; i += 3) { const [a, b, h] = mid[i]; dash += E(a, b - h * .2, 3.4, 1.4, DASH); }
-    const plume = [[-.95, 26], [-1.2, 33], [-1.45, 29], [-1.7, 22]].map(([a, L], i) => { const ang = a + Math.sin(i) * .08, ex = Math.cos(ang) * L, ey = -14 + Math.sin(ang) * L;
-      const d = `M0,-14 Q${n(Math.cos(ang + .4) * L * .6)},${n(-14 + Math.sin(ang + .4) * L * .6)} ${n(ex)},${n(ey)}`; return Ln(d, INK, 3.2 + FW * 2) + Ln(d, i % 2 ? RED2 : RED, 3.2); }).join("");
-    return turn(len + 34, len + 4, 50, `${P(crest, RED, FW)}${inside(body, SILVER, D(belly, PALE) + dash)}${plume}
-      ${inside(ell(7, -1, 21, 17), "#bfcde0", E(9, 12, 20, 8, PALE))}${face(10, -2, 7.5, 1.15, true)}`);
+  // ---- the coelacanth: steel blue with pale blotches, fleshy lobed fins and its tail with the little extra tassel ----
+  function coelacanth(mini) {
+    const B = "M8,46 C10,32 30,23 58,23 C92,23 120,31 142,39 L142,55 C120,62 92,69 58,69 C30,69 10,60 8,46Z", BL = "#5d7fae", DK = "#4a6a98", LT = "#88a6cf", SP = "#e9f0f7", RIB = "#3f5d8a", FIN = "#7e9cc8";
+    const blot = (x, y, s) => D(smooth([[x - 5 * s, y], [x - 2 * s, y - 4 * s], [x + 4 * s, y - 3 * s], [x + 6 * s, y + 1 * s], [x + 2 * s, y + 4 * s], [x - 4 * s, y + 3 * s]]), SP);
+    return `${fan([140, 40], [140, 54], [[150, 26], [158, 30], [162, 40], [162, 54], [158, 64], [150, 68]], FIN, RIB, { band: LT, dip: -.25, tail: 1 })}
+      <g class="mf-tail" style="transform-origin:140px 47px">${P("M150,43 C158,42 166,43 172,47 C166,51 158,52 150,51Z", FIN, 2.4)}</g>
+      ${fan([56, 24], [76, 25], [[58, 12], [64, 7], [72, 8], [78, 14]], FIN, RIB, { dip: -.2 })}
+      ${lobe(112, 32, -38, 10, 10, BL, FIN, RIB, { fan: 12, spread: 9 })}
+      ${lobe(116, 62, 34, 10, 10, BL, FIN, RIB, { fan: 12, spread: 9 })}
+      ${lobe(84, 66, 60, 9, 9, BL, FIN, RIB, { fan: 11, spread: 8 })}
+      ${body(B, BL, `${D("M0,8 H150 V34 C110,30 60,28 0,38Z", DK)}${D("M0,56 C40,66 100,66 150,52 L150,90 L0,90Z", LT)}${mini ? "" : scales(40, 142, 30, 64, RIB, 3.4)}${D("M3,16 H34 C38,30 38,60 32,76 H3Z", BL)}${D("M3,56 C14,62 26,64 34,63 L32,76 H3Z", LT)}
+        ${mini ? `${blot(58, 40, 1.6)}${blot(86, 52, 1.6)}${blot(110, 38, 1.4)}${blot(128, 50, 1.1)}` : `${blot(56, 38, 1.1)}${blot(78, 52, 1.2)}${blot(98, 36, 1)}${blot(118, 48, .9)}${blot(66, 60, .8)}${blot(132, 40, .7)}${blot(44, 52, .7)}`}`)}
+      ${gill(34, 30, 62, RIB)}
+      ${lobe(46, 56, 42, 11, 11, BL, FIN, RIB, { fan: 13, spread: 9 })}
+      ${eye(21, 41, mini ? 1.85 : 1.45)}${cheek(25, 53, mini ? 4.6 : 3.8)}${smile(13, 53, 4.4)}`;
   }
-  ART.oarfish = { box: [334, 100], art: () => oarfish(300), mini: { box: [134, 100], art: () => oarfish(100) } };
+  ART.coelacanth = { box: [176, 92], art: () => coelacanth(false), mini: { box: [176, 92], art: () => coelacanth(true) } };
+
+  // ---- the oarfish: a long silver ribbon with a red fin all down its back, a red crest and two long oars ----
+  function oarfish(len, amp, waves = 7.5) {
+    const L0 = 18, L1 = L0 + len, H0 = 20, mid = (x) => 58 + amp * Math.sin((x - L0) / len * Math.PI * waves / 2.2);
+    const half = (x) => { const u = (x - L0) / len; return u < .05 ? H0 * Math.sqrt(u / .05) : u < .62 ? H0 * (1 - .12 * (u - .05) / .57) + 1 : H0 * .88 * (1 - Math.pow((u - .62) / .38, 1.4)) + 1; };   // full until about two thirds along, then tapering
+    const top = [], bot = [];
+    for (let x = L0; x <= L1 + .01; x += len / 44) { top.push([x, mid(x) - half(x)]); bot.push([x, mid(x) + half(x)]); }
+    const nose = [L0 - 5, mid(L0) + 2];
+    const outline = `M${n(nose[0])},${n(nose[1])} ` + smooth([nose].concat(top), false).replace(/^M[^C]+/, "") + ` L${n(L1 + 3)},${n(mid(L1))} ` + smooth(bot.slice().reverse().concat([nose]), false).replace(/^M[^C]+/, "") + "Z";
+    // the long red fin all down the back, from the crest to the tail tip, with its rays
+    const fh = (x) => 11 * (1 - .55 * (x - L0) / len);
+    const fBase = top.slice(2), fTop = fBase.map(([x, y]) => [x, y - fh(x)]);
+    const fin = smooth(fBase.concat([[L1 + 3, mid(L1)]]).concat(fTop.slice().reverse()), false) + "Z";
+    let rays = ""; fBase.forEach(([x, y], i) => { rays += `M${n(x)},${n(y)} L${n(fTop[i][0] + 1)},${n(fTop[i][1] + 1.6)} `; });
+    // its markings: soft dark wavy streaks across the silver, and a few spots
+    let marks = "", spots = "";
+    for (let x = L0 + 26; x < L1 - 24; x += 15) { const y = mid(x), h = half(x); marks += `M${n(x)},${n(y - h * .7)} q4,${n(h * .35)} 0,${n(h * .7)} q-4,${n(h * .35)} 0,${n(h * .7)} `; }
+    for (let x = L0 + 33; x < L1 - 30; x += 30) spots += C(x, mid(x) + half(x) * .4, 1.6, "#8299b6") + C(x + 8, mid(x + 8) - half(x + 8) * .25, 1.2, "#8299b6");
+    const hx = L0 + 11, hy = mid(hx) - 1, crestR = [[-2, -42], [8, -44], [16, -38], [23, -30]];
+    const crest = crestR.map(([dx, dy], i) => { const x0 = hx + i * 5, y0 = hy - half(hx + i * 5) + 2;
+      return limb(`M${n(x0)},${n(y0)} C${n(x0 + dx * .2)},${n(y0 + dy * .45)} ${n(x0 + dx * .55 + 4)},${n(y0 + dy * .85)} ${n(x0 + dx + 8)},${n(y0 + dy * .8)}`, "#ec6a52", 3.2) + Co(x0 + dx + 8, y0 + dy * .8, 3, "#f38d78", 1.8); }).join("");
+    const oar = (dx, dy, k) => { const x0 = hx + 6, y0 = hy + half(hx) - 1, x1 = x0 + dx, y1 = y0 + dy; return limb(`M${x0},${y0} C${n(x0 + dx * .25)},${n(y0 + dy * .8)} ${n(x0 + dx * .7)},${n(y0 + dy * 1.02)} ${n(x1)},${n(y1)}`, "#ec6a52", 1.8) + `<ellipse cx="${n(x1 + 3.4 * k)}" cy="${n(y1 + .4)}" rx="${n(5 * k)}" ry="${n(2.8 * k)}" fill="#f38d78" stroke="${INK}" stroke-width="1.8" transform="rotate(10 ${n(x1)} ${n(y1)})"/>`; };
+    return `${crest}${P(fin, "#ec6a52", 2.4)}${Ln(rays, "#c4473c", 1.3)}
+      ${oar(Math.min(54, len * .2), 24, 1)}${oar(Math.min(40, len * .15), 17, .85)}
+      ${body(outline, "#e6edf4", `${D(`M0,0 H${L1 + 10} V${n(mid(L1) - 1)} L${L1 * .6},${n(mid(L1 * .6) - 3)} L0,${n(mid(L0) - 5)}Z`, "#c3d1e2")}${Ln(marks, "#9aaec8", 1.6)}${spots}`)}
+      ${eye(hx - 2, hy - 2, 1.5)}${cheek(hx + 5, hy + 8, 4)}${smile(hx - 10, hy + 7, 4.2)}`;
+  }
+  ART.oarfish = { box: [336, 116], art: () => oarfish(306, 7), mini: { box: [130, 116], art: () => oarfish(104, 13, 3.2) } };
 
   // ---- the barreleye: a see-through dome on its head, two green barrel eyes looking up through it; its "face" is its nose ----
   ART.barreleye = { box: [124, 98], art() {

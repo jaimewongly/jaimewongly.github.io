@@ -50,7 +50,18 @@ Inside the game's bubble every creature is fitted to the bubble as a miniature (
 one would be a thread at that size, so give it a `mini`: a shorter, curvier version of the same animal (the oarfish's
 mini is the same drawing at 104 long with a deeper wave).
 
-## The house style (the bar is arcade/js/museum-fish.js)
+## The house style: THE bar is arcade/js/museum-fish.js
+
+**Pretty side profiles, real proportions, never round tile fish** (Jaime, 2026-12-30). The bar is the museum's
+specimen plates in `arcade/js/museum-fish.js`: bold outline, ribbed fins with scalloped edges, tidy rows of scales,
+strong flat markings, the cast eye and cheeks, seen from the side. It is NOT Two by Two's round tile fish
+(`double-bubble/js/art2.js`, two dot eyes on a chunky ball): never draw a deep-sea friend that way. Give each the
+real animal's outline: the coelacanth long and lobe-finned, the oarfish a long ribbon with its red crest, the
+anglerfish its lumpy profile with the lure.
+
+The game's own fish (the anglerfish, coelacanth and oarfish that eat the last lanterns) are these same drawings:
+`TL_ART.fish` in `trench-lights/js/art.js` bakes `MUSEUM_DEEP.draw(id)` and swims it in slices. Redraw one here and
+the game follows; if its mouth moves, update `SPEC[kind].mouth` in art.js.
 
 - One warm-brown outline `#7a4e32` (`SW` 3 on bodies, about 2 to 2.6 on fins and parts), round joins. Flat fills.
   No gradients, gloss, blur or filters. Never pure white: cream `#fffdf8`.

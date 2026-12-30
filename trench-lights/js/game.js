@@ -246,7 +246,7 @@
     // and last thirds), a curve through them, and each lantern drifting into its mouth as it passes. No zigzags.
     tg.sort((a2, b2) => (a2.x - b2.x) * dir);
     const third = (i) => { const part = tg.slice(Math.floor((i * n) / 3), Math.max(Math.floor((i * n) / 3) + 1, Math.floor(((i + 1) * n) / 3)));
-      return [part.reduce((a2, p) => a2 + p.x, 0) / part.length, Math.max(G.cy(0) + ({ angler: 100, coelacanth: 56, oarfish: 70 })[kind], part.reduce((a2, p) => a2 + p.y, 0) / part.length - 4)]; };   // kept low enough that the fish never pokes into the ceiling
+      return [part.reduce((a2, p) => a2 + p.x, 0) / part.length, Math.max(G.cy(0) + ({ angler: 100, coelacanth: 92, oarfish: 104 })[kind], part.reduce((a2, p) => a2 + p.y, 0) / part.length - 4)]; };   // kept low enough that the fish never pokes into the ceiling
     const stops = [third(0), third(1), third(2)];
     for (let i = 1; i < 3; i++) if ((stops[i][0] - stops[i - 1][0]) * dir < 24) stops[i][0] = stops[i - 1][0] + 24 * dir;
     const wps = [enter].concat(stops).concat([hold, exit]);
