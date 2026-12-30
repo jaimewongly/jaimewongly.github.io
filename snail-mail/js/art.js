@@ -236,7 +236,7 @@ window.ART = (function () {
   // makes a proper round bow (half an ellipse, its crown up near the top rows).
   const RAINBOW = ["#ee7a6e", "#f5a85a", "#f5d164", "#8fcf7c", "#7fb6e8", "#a99be0"];
   function rainbowBands(p) {
-    const W = p.w * U, H = p.h * U, cx = W / 2, base = H + M / 2, RX = W * 0.46, RY = Math.min(RX * 1.35, base - 70);
+    const W = p.w * U, H = p.h * U, cx = W / 2, base = H + M / 2, RX = W * 0.46, RY = base - Math.max(100, Math.round((base - Math.min(RX * 1.35, base - 70)) / U) * U);   // the crown on a line between rows, not on a piece
     return RAINBOW.map((c, k) => {
       const a = RX - k * 9, b = RY - k * 9, len = (Math.PI * (3 * (a + b) - Math.sqrt((3 * a + b) * (a + 3 * b)))) / 2;   // half the ellipse (Ramanujan)
       return { c, d: `M${f1(cx - a)} ${f1(base)}A${f1(a)} ${f1(b)} 0 0 1 ${f1(cx + a)} ${f1(base)}`, len };

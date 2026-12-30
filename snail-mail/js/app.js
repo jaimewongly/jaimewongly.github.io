@@ -419,14 +419,14 @@
     }
     let s = Math.max(0.3, pl.s), half = (CAMEL_SHOW_W * s) / 2;
     let cx = pl.side ? frameL - gap - 30 / k - half : geo.W / 2;   // sideways: his letters clear of the board's rim
-    // upright with a lawn: the "Tap to skip" chip sits on the lawn's right, just above the arrows (never on a button),
+    // upright with a lawn: the "Tap to skip" chip sits on the lawn's left, just above the arrows (never on a button),
     // and Camel stands clear of it
     let chip = null;
     const padTop = $("tilt-pad").getBoundingClientRect().top;
     if (!side && padTop - r.bottom >= 44) {
-      chip = { right: 12, bottom: innerHeight - padTop + 8 };
-      const c0 = ux(innerWidth - 12 - 150);
-      if (cx + half > c0) cx = Math.max(ux(4) + half, c0 - half);
+      chip = { left: 16, bottom: innerHeight - padTop + 8 };   // over the open lawn on the left
+      const c1 = ux(16 + 170);
+      if (cx - half < c1) cx = Math.min(ux(innerWidth - 4) - half, c1 + half);
     }
     if (pl.ground > uy(innerHeight - 104) && !pl.lawn && !chip) {   // clear of the skip chip (fixed, bottom middle, about 140 px wide)
       const c0 = ux(innerWidth / 2 - 74), c1 = ux(innerWidth / 2 + 74), lo = ux(4) + half, hi = Math.min(ux(innerWidth - 4) - half, pl.side ? frameL - gap - half : Infinity);
@@ -529,7 +529,7 @@
     const GRACE = 1200;   // ms: taps and keys are ignored this long, then the "Tap to skip" chip shows
     const t0 = performance.now();
     const chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip"; chip.hidden = true;
-    if (pl.chip) Object.assign(chip.style, { left: "auto", right: pl.chip.right + "px", bottom: pl.chip.bottom + "px", transform: "none" });
+    if (pl.chip) Object.assign(chip.style, { left: pl.chip.left + "px", bottom: pl.chip.bottom + "px", transform: "none" });
     document.body.appendChild(chip);
     at(GRACE / 1000, () => { chip.hidden = false; });
     at(end + 0.6, toCard);
