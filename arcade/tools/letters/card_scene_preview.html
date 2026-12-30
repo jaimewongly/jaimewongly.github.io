@@ -23,7 +23,7 @@
   try { await window.COZY_VISIT.ready; } catch (e) { /* friends missing */ }
   for (const id of Object.keys(S)) {
     if (only.length && only.indexOf(id) < 0) continue;
-    const sc = S[id], card = LC && LC.cards.find((c) => c.id === id);
+    const sc = S[id], card = LC && LC.cards.find((c) => c.scene === id);
     const fig = document.createElement("figure");
     let over = "";
     if (LC && card) over = LC.cardOverlay(card);
