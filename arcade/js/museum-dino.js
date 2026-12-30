@@ -9,7 +9,10 @@
  *      beside a wall card (the wow moment, peeking in on the first screen). Its whole head always sits inside the arch;
  *   4. the Stegosaurus and the Parasaurolophus;
  *   5. the amber beetle on its marble column under a glass dome (its cousins live in the Bug Zoo);
- *   6. the Fossils and Gems case wall: fossils, geodes, gems.
+ *   6. the Fossils and Gems case wall: fossils, geodes, gems;
+ *   7. the Strata wing (2026-12-30): Strata's creatures by era (Ice Age to Permian), two to a row, each in a linen alcove
+ *      on its plinth; swimmers and fliers held up on brass rods. It grows as Strata adds creatures (toward 100), and the
+ *      hall's scroll grows with it. Its drawings are Strata's own (STRATA_ART), its data MUSEUM_DATA.strata().
  * The skeletons are Hoodoo Digs' own drawings (FOSSIL_ART.skeleton: found pieces solid, missing ones a faint outline),
  * each on a plinth with a brass plate "T. rex · 2 of 4" and a gold star once complete. No Western or lost-and-found
  * finds here: those stay in the game (Jaime, 2026-12-27). The scenery comes from museum-glow.js.
@@ -33,9 +36,14 @@
   const WIN = [200, 384, 504];   // the tall window: inner x0, x1, arch top
   const FB = Math.round(WIN[2] + 40 + (TOE.brachio + 4.2 + NECK) * BK);   // his plinth's top
   const SH = FB - 760, BL = FB - 150;   // how far the rest moves down; where his own room (the full-width view) starts
-  const W = 390, H = 1640 + SH;
+  const W = 390, H0 = 1640 + SH;
+  // the Strata wing's size: an era plate per era with creatures, and a row of two alcoves per pair
+  const SW0 = 1590, ROW = 152, ERA_H = 34, WING_TOP = 52;
+  const strataSets = () => { const D = window.MUSEUM_DATA; try { return D && D.strata ? D.strata() : []; } catch (e) { return []; } };
+  const strataEras = () => { const F = window.STRATA_FINDS, sets = strataSets(); if (!F) return []; return F.ERAS.map((e) => ({ e, sets: sets.filter((x) => x.era === e.id) })).filter((x) => x.sets.length); };
+  const wingH = () => { const er = strataEras(); return er.length ? WING_TOP + er.reduce((n, x) => n + ERA_H + Math.ceil(x.sets.length / 2) * ROW, 0) + 46 : 0; };
   // the floor guide: where each section starts (y); the Brachiosaurus's chip goes to his feet (foot: the view's bottom)
-  const SEC = [{ id: "dinos", name: "Dinosaurs", y: 0 }, { id: "brachio", name: "Brachiosaurus", y: 476, foot: FB + 56 }, { id: "amber", name: "Amber", y: 936 + SH }, { id: "gems", name: "Fossils & Gems", y: 1210 + SH }];
+  const SEC = [{ id: "dinos", name: "Dinosaurs", y: 0 }, { id: "brachio", name: "Brachiosaurus", y: 476, foot: FB + 56 }, { id: "amber", name: "Amber", y: 936 + SH }, { id: "gems", name: "Fossils & Gems", y: 1210 + SH }, { id: "strata", name: "Strata wing", y: SW0 + SH }];
   // where each skeleton stands: [x, width, feet y (its plinth's top), plinth x0, x1]; the two after the Brachiosaurus are
   // drawn inside a group moved down by SH (SPOTS has their real places)
   const SPOT = { trex: [50, 318, 288, 176, 366], trike: [18, 150, 436, 14, 186], ankylo: [215, 150, 436, 204, 376],
@@ -100,6 +108,7 @@
 
   function room(o) {
     const GL = window.MUSEUM_GLOW; if (!GL) return { svg: `<svg class="mu-bg" viewBox="0 0 ${W} 200"></svg>`, over: "", H: 200, W, sections: SEC };
+    const WH = wingH(), H = H0 + WH, sections = WH ? SEC : SEC.filter((q) => q.id !== "strata");
     const { S, T, INK, SOFT, CREAM, WOOD, BRASS, STONE, r1 } = GL;
     const sets = {}; (o.sets || []).forEach((s) => { sets[s.id] = s; });
     const hold = new Set(o.hold || []);   // found, but not shown yet: they drop in when the hall opens
@@ -168,7 +177,8 @@
     const wallItems = (o.list || []).filter((it) => it.group === "fossil" && it.id !== "amber");
     s += GL.plate(195, 1226, 230, `FOSSILS &amp; GEMS · ${wallItems.filter((x) => x.found).length} of ${wallItems.length}`, 10);
     CASES.forEach(([name, , x0, x1, y]) => { s += glassCase(name, x0, x1, y); });
-    s += GL.dado(1590, 1640) + `</g>`;
+    const wing = WH ? strataWing(GL, SW0, H) : { s: "", over: "" };
+    s += wing.s + GL.dado(SW0 + WH, SW0 + WH + 50) + `</g>`;
 
     // ---- the buttons over it ----
     const index = {}; (o.list || []).forEach((it, i) => { index[it.id] = i; });
@@ -194,9 +204,43 @@
     over += `<button type="button" class="mu-cousins" data-room="bugzoo" style="left:${pct(222, W)};top:${pct(1046 + SH, H)};width:${pct(154, W)}"><span>Its cousins live in the Bug Zoo</span><b aria-hidden="true">›</b></button>`;
     CASES.forEach(([, list, x0, x1, y]) => { const n = list.length, inner = x1 - x0 - 14, slot = inner / n;
       list.forEach((id, j) => { over += find((o.list || []).find((it) => it.id === id), x0 + 7 + slot * (j + .5), y + SH + CASE_H - 18, Math.min(58, slot - 18), 48); }); });
-    return { svg: `<svg class="mu-bg" viewBox="0 0 ${W} ${H}" font-family='${GL.FONT}' aria-hidden="true">${s}</svg>`.replace(/(\d\.\d)00/g, "$1"), over, H, W, sections: SEC };
+    over += wing.over;
+    return { svg: `<svg class="mu-bg" viewBox="0 0 ${W} ${H}" font-family='${GL.FONT}' aria-hidden="true">${s}</svg>`.replace(/(\d\.\d)00/g, "$1"), over, H, W, sections };
+  }
+  // the Strata wing, drawn from y0 (inside the hall's moved-down group; its buttons add SH); H is the whole hall's height
+  function strataWing(GL, y0, H) {
+    const A = window.STRATA_ART, sets = strataSets(), done = sets.filter((x) => x.complete).length;
+    let s = GL.wainscot(y0, y0 + 14) + GL.plate(195, y0 + 24, 250, `THE STRATA WING · ${done} of ${sets.length} rebuilt`, 10), over = "";
+    const P = (v, of) => (100 * v / of).toFixed(3) + "%";
+    let y = y0 + WING_TOP;
+    strataEras().forEach(({ e, sets: list }) => {
+      s += GL.plate(195, y + 6, e.name.length * 7.4 + 40, e.name.toUpperCase(), 10); y += ERA_H;
+      list.forEach((st, i) => {
+        const col = i % 2, x0 = col ? 200 : 10, x1 = col ? 380 : 190, ay0 = y + Math.floor(i / 2) * ROW, ay1 = ay0 + 112;
+        s += alcove(x0, x1, ay0, ay1, [[col ? .9 : .08, 30, 5]]);
+        const found = st.pieces.filter((p) => p.found).map((p) => p.id);
+        let sk = ""; try { sk = A ? A.skeleton(st.id, found, { ground: false, fade: true }) : ""; } catch (err) { sk = ""; }
+        const vb = A ? A.skelBox(st.id) : [0, 0, 240, 130], def = A && A.DEFS[st.id], toe = (def && def.toe) || 126;
+        const k = Math.min(156 / vb[2], 92 / vb[3]), w = vb[2] * k, h = vb[3] * k, cx = (x0 + x1) / 2;
+        const float = st.pose === "swim" || st.pose === "fly";
+        const top = float ? ay0 + (ay1 - ay0 - 14 - h) / 2 : ay1 - (toe - vb[1]) * k;
+        if (st.complete) s += `<ellipse cx="${cx.toFixed(1)}" cy="${(ay0 + (ay1 - ay0) * 0.52).toFixed(1)}" rx="${(w * 0.5).toFixed(1)}" ry="${((ay1 - ay0) * 0.4).toFixed(1)}" fill="#fbe7b0"/>`;   // a finished one stands in a warm spotlight
+        if (float) s += [cx - w * 0.22, cx + w * 0.22].map((rx) => `<rect x="${(rx - 1.6).toFixed(1)}" y="${(top + h * 0.5).toFixed(1)}" width="3.2" height="${(ay1 - top - h * 0.5).toFixed(1)}" fill="${GL.BRASS}" ${GL.S(1.2)}/>`).join("");
+        else s += `<ellipse cx="${cx.toFixed(1)}" cy="${(ay1 - .6).toFixed(1)}" rx="${(w * 0.36).toFixed(1)}" ry="2.6" fill="#3a2a1a" opacity=".3"/>`;
+        s += `<g class="ms-sk" data-set="${st.id}">${sk.replace(/^<svg /, `<svg x="${(cx - w / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" `)}</g>`;
+        s += GL.plinthL(x0 + 2, x1 - 2, ay1, st.name, st.got, st.of);
+        const label = esc(`${st.name}: ${st.got} of ${st.of} pieces found${st.complete ? ", complete" : ""}`);
+        // the skeleton dances and snaps its jaw like the Hoodoo Digs ones (Jaime, 2026-12-30); the plinth opens its card
+        const dl = esc(st.complete ? `${st.name}: make it dance` : `${st.name} skeleton, not finished yet`);
+        over += `<button type="button" class="mu-dino mu-dance" data-dance="${st.id}" aria-label="${dl}" style="left:${P(x0, W)};top:${P(ay0 + SH, H)};width:${P(x1 - x0, W)};height:${P(ay1 - 2 - ay0, H)}"></button>`;
+        over += `<button type="button" class="mu-dino" data-strata="${st.id}" aria-label="${label}" style="left:${P(x0, W)};top:${P(ay1 - 2 + SH, H)};width:${P(x1 - x0, W)};height:${P(30, H)}"></button>`;
+      });
+      y += Math.ceil(list.length / 2) * ROW;
+    });
+    over += `<a class="mu-cousins" href="../strata/" style="left:${P(118, W)};top:${P(y + 18 + SH, H)};width:${P(154, W)};text-decoration:none;color:inherit"><span>Dig up more in Strata</span><b aria-hidden="true">›</b></a>`;
+    return { s, over };
   }
   // the T. rex arch's empty sky, where the welcome sits when nothing is dug up yet (scene units)
   const WELCOME = { x: 64, y: 28, w: 262, h: 86 };
-  window.MUSEUM_DINO = { room, trexView, brachioView, SEC, SPOT: SPOTS, W, H, WELCOME, NECK };
+  window.MUSEUM_DINO = { room, trexView, brachioView, SEC, SPOT: SPOTS, W, get H() { return H0 + wingH(); }, WELCOME, NECK };
 })();

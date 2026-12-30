@@ -187,6 +187,7 @@ const CTHEME = {
   "stuffy-sort": { w: "#356a78", i: "#5d8d9a", g: "#cdbf8f", T: 136, m: [["sstar", 36, 40, -8, 1.1, "g"], ["cross", 100, 30, 0, .8], ["smoon", 104, 100, 0, 1.05, "g"], ["cross", 36, 106, 0, .8], ["sstar", 68, 72, 14, .7, "g"]] },   // card #bcdee6  DARK
   "balance": { w: "#c9e9e0", i: "#a3e0d0", m: lay("stones", "shell") },   // card #bfe3da
   "beetle-match": { w: "#cee6c1", i: "#b2de9c", m: lay("beetle", "leaf") },   // card #c5e0b8
+  "strata": { w: "#f2c1a1", i: "#dc9468", m: lay("ammonite", "bone") },   // card #e7c3b1
   "hoodoo-digs": { w: "#d4ecf1", i: "#b5dce6", m: lay("hoodoo", "ammonite", "bone") },   // card #bbdee7
   "picross": { w: "#f2e4cf", i: "#e6d0b0", m: lay("pixheart", "pencil") },   // card #eed7b5
   "slitherlink": { w: "#c6e7db", i: "#a1dec7", m: lay("engine", "puff") },   // card #b8e0d1
@@ -632,6 +633,7 @@ if (C === "hive-five") {
 //   trench-lights  boards/trench-lights.png: from trench-lights/tools/cover-board.html (a Medium dive part way, a coelacanth drifting past, the aim guide banking off the wall), 330 high at x 292
 //   paper-plane-post boards/paper-plane-post.png: from paper-plane-post/tools/cover-board.html (Rooftops 3, the Glider riding the warm wind up to the open window), 316 high at x 290
 //   hanagrams      boards/hanagrams.png: from hanagrams/tools/cover-board.html (a Medium flower part way, two words green, on its blossom mat), 318 high at x 287
+//   strata         boards/strata.png: a fresh Medium cliff from the game at the lantern-lit cave dig (render_covers.py GAME_BOARDS), 330 high at x 292
 //   just-a-splash  boards/just-a-splash.png: from just-a-splash/tools/cover-board.html (a Medium tea order part way, a big pour from one jug into another, Capy at the counter), 330 high at x 292
 //   clockwork-workshop boards/clockwork-workshop.png: from clockwork-workshop/tools/cover-board.html (a small Medium wall, two gears still to place), 318 square at x 287
 const NEWER = { "marble-run": [330, 270, 25], "stained-glass": [330, 270, 30, "shaped"], "jazz-jam": [392, 318, 26],
@@ -644,6 +646,7 @@ const NEWER = { "marble-run": [330, 270, 25], "stained-glass": [330, 270, 30, "s
   "paper-plane-post": [316, 290, 28],
   "clockwork-workshop": [318, 287, 34],
   "trench-lights": [330, 292, 26],
+  "strata": [330, 292, 26],
   "just-a-splash": [330, 292, 26],
   "hanagrams": [318, 287, 34, "shaped"] };
 const INK = O, LEAD = "#1f1a22";
@@ -821,6 +824,19 @@ if (NEWER[C]) {
         `<path d="M10 -10 L60 -6" stroke="#e8836b" stroke-width="3.5"/>` +
         `<path d="M-6 2 L78 -4" stroke-width="3"/></g>`;
       castArt(CAST.skunky.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
+    } else if (C === "strata") {
+      // Jingles, bare, holding up a miner's oil lantern by its bail in his right paw: a brass cap and base, a glass globe
+      // round a little flame (flat fills, no glow), the kind that hangs at the game's cave dig
+      const held = `<g transform="translate(170 150)" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round">` +
+        `<path d="M-14 6 Q0 -22 14 6" fill="none" stroke-width="4.5"/>` +
+        `<rect x="-15" y="4" width="30" height="9" rx="3" fill="#c98f3c" stroke-width="3.5"/>` +
+        `<path d="M-13 13 Q-21 33 -13 52 H13 Q21 33 13 13 Z" fill="#fbe7b0" stroke-width="3.5"/>` +
+        `<path d="M0 22 C6 30 6 38 0 42 C-6 38 -6 30 0 22 Z" fill="#f2a43a" stroke-width="2.4"/><path d="M0 31 C2.4 35 2.4 38 0 40 C-2.4 38 -2.4 35 0 31 Z" fill="#fff1c2" stroke="none"/>` +
+        `<path d="M-9 17 Q-14 31 -10 46" fill="none" stroke="#fffaf0" stroke-width="2.6"/>` +
+        `<rect x="-18" y="51" width="36" height="10" rx="3.5" fill="#c98f3c" stroke-width="3.5"/><path d="M-12 55.5 H8" stroke="#e8b866" stroke-width="2"/></g>` +
+        // the paw over the bail
+        `<path d="M156,146 C162,139 178,139 184,146 C186,156 178,162 170,162 C162,162 154,156 156,146 Z" fill="#d79a5e" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>`;
+      castArt(CAST.jingles.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "trench-lights") {
       // Pip, bare, holding up a little fishing pole in her right paw with one of the trench's glowing lanterns hanging
       // from its tip, like an anglerfish's lure (the gold lantern with its star, and its light as flat rings)

@@ -164,3 +164,11 @@ EVENTS['clockwork-workshop'] = { setup: () => Sfx.setEnabled(true), events: [
   ['warm-up (ignore)', 'other', () => Sfx.tap()], ['place', 'main', () => Sfx.place()], ['win card chime', 'other', () => Sfx.chime()],
   ['win show', 'big', () => Sfx.win({ turn: 3.0, chime: 3.05, drop: 3.5, doors: 4.4, strikes: [4.6, 5.25, 5.9], cuckoos: [4.6, 5.25, 5.9], glints: 4.0, end: 8.0, clocks: 3 }), 3],
 ]};
+// Strata (2026-12-30): the crumble is the sound heard most; the marimba win tune is the big one
+EVENTS['strata'] = { setup: () => SND.set(true), events: [
+  ['warm-up (ignore)', 'other', () => SND.tap()], ['crumble (2)', 'main', () => SND.crumble(2)], ['crumble (8)', 'main', () => SND.crumble(8)],
+  ['tap', 'other', () => SND.tap()], ['choose', 'other', () => SND.pick()], ['nope', 'other', () => SND.nope()], ['piece pop', 'other', () => SND.pop()],
+  ['gold', 'other', () => SND.gold()], ['fault', 'other', () => SND.fault()], ['rockfall', 'other', () => SND.fall()], ['thunder', 'other', () => SND.thunder()],
+  ['crystal', 'other', () => SND.crystal()], ['set stone', 'other', () => SND.setStone()], ['bone drop', 'other', () => SND.drop()], ['clack', 'other', () => SND.clack(true)],
+  ['layer', 'big', () => SND.layer()], ['chime', 'big', () => SND.chime()], ['win tune', 'big', () => SND.tune(), 3],
+]};

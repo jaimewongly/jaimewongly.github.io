@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Strata: skeleton contact sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 16px; background: #f4ead6; font-family: Fredoka, sans-serif; color: #4e3220; width: 1180px; }
+  h1 { font-size: 22px; margin: 0 0 10px; } h2 { font-size: 18px; margin: 0 0 6px; }
+  .ref { display: flex; flex-wrap: wrap; gap: 8px; background: #6f9c98; padding: 10px; border-radius: 12px; border: 2.5px solid #7a4e32; margin-bottom: 14px; }
+  .ref div { width: 180px; text-align: center; color: #fffaf3; font-size: 12px; } .ref svg { width: 180px; height: 100px; }
+  .cr { background: #fffaf3; border: 2.5px solid #7a4e32; border-radius: 14px; padding: 12px; margin-bottom: 14px; }
+  .row { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
+  .big { width: 640px; background: #6f9c98; border-radius: 10px; padding: 8px; }
+  .big svg { width: 100%; height: auto; display: block; }
+  .half, .mus { background: #6f9c98; border-radius: 10px; padding: 6px; }
+  .half svg { width: 300px; height: auto; display: block; } .mus svg { width: 150px; height: auto; display: block; }
+  .pcs { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .pc { text-align: center; font-size: 12px; } .pc .a { width: 130px; height: 100px; background: #efe1c4; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+  .pc .a svg { max-width: 120px; max-height: 90px; }
+  .blk { width: 40px; height: 40px; border-radius: 6px; border: 2px solid #7a4e32; background: #eab676; position: relative; margin: 4px auto 0; }
+  .blk i { position: absolute; inset: 3px 4px 6px; border-radius: 50%; background: #f4cf98; }
+  .blk svg { position: absolute; inset: 2px; width: 36px; height: 32px; }
+  .lab { font-size: 12px; margin: 4px 0 0; }
+</style></head>
+<body>
+<h1>Strata skeletons <span id="n"></span></h1>
+<div class="ref" id="ref"></div>
+<div id="out"></div>
+<script src="../../hoodoo-digs/js/art.js"></script>
+<script src="../js/bones.js"></script>
+<script src="../js/bones-1.js"></script>
+<script src="../js/bones-2.js"></script>
+<script src="../js/bones-3.js"></script>
+<script src="../js/bones-4.js"></script>
+<script src="../js/creatures.js"></script>
+<script>
+  const q = new URLSearchParams(location.search), ids = (q.get("ids") || "").split(",").filter(Boolean), grp = q.get("group");
+  const GROUPS = { 1: ["alberto", "velo", "allo", "carno", "coelo", "compso", "micro", "archaeo"], 2: ["pachy", "iguano", "edmonto", "styraco", "proto", "borealo", "kentro", "therizino"], 3: ["spino", "diplo", "plateo", "dimetro", "ptera", "mosa", "plesio", "ichthyo"], 4: ["mammoth", "smilodon", "direwolf", "woollyrhino", "megatherium", "glyptodont", "shortbear", "megaloceros"] };
+  const A = STRATA_ART, F = STRATA_FINDS;
+  if (q.get("ref") !== "0") document.getElementById("ref").innerHTML = ["trex", "stego", "trike", "para", "ankylo", "brachio"].map((id) => `<div>${FOSSIL_ART.skeleton(id, FOSSIL_ART.DINO[id] ? Object.keys(FOSSIL_ART.DINO[id].pieces).map((p) => id + "-" + p) : [])}Hoodoo ${id}</div>`).join("");
+  else document.getElementById("ref").remove();
+  let list = F.LIST.filter((c) => A.has(c.id));
+  if (grp) list = list.filter((c) => GROUPS[grp].includes(c.id));
+  if (ids.length) list = list.filter((c) => ids.includes(c.id));
+  const todo = F.LIST.filter((c) => !A.has(c.id)).map((c) => c.id);
+  document.getElementById("n").textContent = `(${list.length} shown; not drawn yet: ${todo.join(", ") || "none"})`;
+  if (q.get("compact")) document.getElementById("out").innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:8px">${list.map((c) => `<div style="width:282px;background:#6f9c98;border-radius:10px;padding:4px;color:#fffaf3;font-size:13px;text-align:center">${A.skeleton(c.id, c.pieces.map((p) => p.id))}${c.name}</div>`).join("")}</div>`;
+  else document.getElementById("out").innerHTML = list.map((c) => {
+    const all = c.pieces.map((p) => p.id), half = all.filter((_, i) => i % 2 === 0);
+    return `<div class="cr"><h2>${c.name} <small>(${c.id}, ${c.era}, ${c.pose || "stand"})</small></h2><div class="row">
+      <div class="big">${A.skeleton(c.id, all)}</div>
+      <div><div class="half">${A.skeleton(c.id, half)}</div><p class="lab">some found (ghosts)</p><div class="mus">${A.skeleton(c.id, all, { ground: false })}</div><p class="lab">museum size</p></div></div>
+      <div class="pcs">${c.pieces.map((p) => `<div class="pc"><div class="a">${A.find(p.id)}</div>${p.name}<div class="blk"><i></i>${A.find(p.id)}</div></div>`).join("")}</div></div>`;
+  }).join("");
+  document.fonts.ready.then(() => { window.READY = true; });
+</script>
+</body></html>

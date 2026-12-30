@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conservatory plants, group 2: flowers and oddities</title>
+<!-- The review sheet for house/js/plants-2.js: each plant big at the shared scale (1.1 px a unit) and as the 70 px
+     miniature (and 2x), beside two study plants (house/js/plant-study.js) as the bar. Stills only.
+     ?ids=a,b  ?zoom=2  ?cols=N  ?ref=0 hides the study plants  ?info=0 hides the zone / size / fact line -->
+<style>
+  body { margin: 0; padding: 14px; background: #fbf1dd; font-family: Fredoka, "Segoe UI", sans-serif; color: #5a3a26; }
+  h1 { font-size: 20px; margin: 0 0 10px; }
+  .grid { display: grid; gap: 10px; align-items: start; }
+  .it { background: #fffaf3; border: 3px solid #7a4e32; border-radius: 16px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .it b { font-size: 15px; text-align: center; }
+  .it i { font-size: 11px; font-style: normal; text-align: center; opacity: .8; }
+  .big { background: #e4ecd6; border-radius: 12px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; }
+  .big svg { max-width: 98%; }
+  .low { display: flex; gap: 10px; align-items: flex-end; justify-content: center; background: #f1e6cc; border-radius: 12px; padding: 6px; min-height: 80px; }
+  .ref { border-style: dashed; }
+</style>
+</head>
+<body>
+<h1>Conservatory plants, group 2: flowers and oddities</h1>
+<div class="grid" id="g"></div>
+<script src="js/sea-kit.js"></script>
+<script src="js/plant-kit.js"></script>
+<script src="js/plant-study.js"></script>
+<script src="js/plants.js"></script>
+<script src="js/plants-2.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), want = q.get("ids") ? q.get("ids").split(",") : null, Z = +(q.get("zoom") || 1);
+  const g = document.getElementById("g"), size = (s, k, box) => s.replace(/ width="[\d.]+" height="[\d.]+"/, ` width="${Math.round(box[0] * k)}" height="${Math.round(box[1] * k)}"`);
+  const mine = window.PLANTS.list.filter((p) => p.group === 2 && (!want || want.includes(p.id)));
+  const H = Math.max(240, ...mine.map((p) => p.box[1])) * 1.1 * Z + 12;
+  g.style.gridTemplateColumns = `repeat(${q.get("cols") || 4}, ${330 * Z}px)`;
+  const card = (name, info, big, s1, s2, cls) => `<div class="it ${cls || ""}"><b>${name}</b>${info}<div class="big" style="height:${H}px">${big}</div><div class="low">${s1}${s2}</div></div>`;
+  let h = mine.map((p) => card(p.name + (p.rare ? " (rare)" : ""), q.get("info") === "0" ? "" : `<i>${p.id} · ${p.zone} · ${p.size}</i>`,
+    size(window.PLANTS.draw(p.id), 1.1 * Z, p.box), size(window.PLANTS.draw(p.id, { mini: true }), .3, p.box), size(window.PLANTS.draw(p.id, { mini: true }), .6, p.box))).join("");
+  const S = window.PLANT_STUDY;
+  if (q.get("ref") !== "0") ["orchid", "pitcher"].forEach((id) => { const e = S.list.find((x) => x.id === id);
+    h += card("Study: " + e.name, "<i>the bar</i>", S.draw(id, { k: 1.1 * Z }), S.draw(id, { mini: true, k: .3 }), S.draw(id, { mini: true, k: .6 }), "ref"); });
+  g.innerHTML = h;
+})();
+</script>
+</body>
+</html>

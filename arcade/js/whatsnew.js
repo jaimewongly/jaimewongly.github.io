@@ -5,6 +5,7 @@
 window.ARCADE_WHATSNEW = [
   { date: "2026-12-30", items: [
     "A new word puzzle in the Book Nook: Hanagrams! A flower of crossing words has all its letters mixed up. Swap two letters at a time: green means the right spot, gold means it belongs in that word somewhere else. Bloom it within your swaps, watch the cherry tree burst into blossom, and find a plant for the museum Conservatory with every flower. Endless flowers on Easy, Medium and Hard.",
+    "A new game by the Windmill: Strata! A cliff of rock bands stands at a lantern-lit dig at dusk. Tap two or more of the same rock touching and they crumble; everything above falls, and fossil pieces that reach the bottom fly into your fossil book. Gold seams, fault lines, thunder stones and crystals help along the way. Dig down from the Ice Age through the dinosaurs, with a woolly mammoth, a Velociraptor, a Spinosaurus and many more to rebuild, and every finished skeleton stands in the Dinosaur Hall's new Strata wing.",
   ] },
   { date: "2026-12-29", items: [
     "A new game by the Harbour: Trench Lights! Down in a deep sea trench, glowing jellyfish lanterns hang from the rock. Aim one, bank it off the walls, and match three to pop them; any left hanging drop into the deep for big points. Big combos earn a burst lantern or a rainbow lantern, and the rows push down every few shots. Endless layouts on Easy, Medium or Hard, and when you clear one, an anglerfish, a coelacanth or an oarfish swims in for a lantern supper.",

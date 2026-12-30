@@ -64,6 +64,7 @@ window.ARCADE_ADDED = {
   "hanagrams": "2026-12-30",   // HANAGRAMS
   "paper-plane-post": "2026-12-29",   // PAPER PLANE POST
   "trench-lights": "2026-12-29",   // TRENCH LIGHTS
+  "strata": "2026-12-30",   // STRATA
   "just-a-splash": "2026-12-29",   // JUST A SPLASH
   "trail-ride": "2026-12-28",
 };
@@ -167,6 +168,7 @@ window.ARCADE_KIND = {
   "tide-pools": "Tide route planning",   // TIDE POOLS
   "paper-plane-post": "Paper plane flinging",   // PAPER PLANE POST
   "trench-lights": "Bubble shooter",   // TRENCH LIGHTS
+  "strata": "Block crumbler",   // STRATA
   "just-a-splash": "Pouring logic",   // JUST A SPLASH
 };
 
@@ -180,6 +182,7 @@ window.ARCADE_PLACE = {
   "beetle-match": "windmill",   // Jaime's "windmill section" idea for beetles
   "teeny-golf": "windmill",   // a windmill is the classic mini golf hole
   "mole-pop": "windmill",   // Jaime, 2026-12-25: the moles pop up in a garden by the windmill
+  "strata": "windmill",   // STRATA: the cliff dig beside Hoodoo Digs (no new building)
   "hoodoo-digs": "windmill",   // Jaime, 2026-12-28: Hoodoo Digs goes to the windmill (no new building: keep the map space)
   "billiards": "cottage",   // Pocket Parlour: a billiards table in Pepper's parlour
   "teacup-cryptics": "booknook", "plain-crossword": "booknook", "fours-company": "booknook", "sunny-stacks": "booknook",
@@ -278,6 +281,7 @@ window.ARCADE_ORDER = [
   "balance",
   "rain-garden",   // RAIN GARDEN: first among the windmill gardens, beside Beetle Match
   "beetle-match",
+  "strata",   // STRATA: next to Hoodoo Digs, the other fossil game (before it: its warm wall sits clear of Pixel Pals' paper)
   "hoodoo-digs",
   "picross",
   "slitherlink",
@@ -846,6 +850,13 @@ window.ARCADE_GAMES = [
   { id: "beetle-match", name: "Beetle Match", url: "/beetle-match/", img: "img/beetle-match.jpg", saves: ["beetlematch."], blurb: "Peek under the leaves and rocks to find matching beetles, on your own or with a friend.", color: "#c5e0b8", tags: ["puzzle", "cozy"],
     read: (s) => { const d = s.json("beetlematch.v1"), n = d && Array.isArray(d.found) ? d.found.length : 0;
       return { stats: [n && `${n} beetle${n === 1 ? "" : "s"} found`], cont: !!(d && d.game && Array.isArray(d.game.cards)) }; } },
+  // STRATA (2026-12-30): a cliff of rock bands at a lantern-lit dig. Tap a group of two or more same rocks and it
+  // crumbles; blocks fall and columns close up. Fossil pieces that reach the bottom fly to the fossil book, and a finished
+  // skeleton gets its own show. Endless layers down through the eras (Ice Age to Permian), Easy, Medium or Hard.
+  // Saves in strata.v1 (best per difficulty, the layer in progress) and strata.found (the creatures, for the museum).
+  { id: "strata", name: "Strata", url: "/strata/", img: "img/strata.jpg", saves: ["strata."], blurb: "Crumble a cliff of rock bands at a lantern-lit dig and free the fossils inside. Down through the Ice Age to the dinosaurs, a skeleton at a time.", color: "#e7c3b1", tags: ["puzzle"],
+    read: (s) => { const d = s.json("strata.found"), n = d && d.found && typeof d.found === "object" ? s.vals(d.found).length : 0, v = s.json("strata.v1") || {}, cur = v.cur && typeof v.cur === "object" ? v.cur : {};
+      return { stats: [n && `${n} fossil${n === 1 ? "" : "s"} found`], cont: s.vals(cur).some((c) => c && typeof c === "object") }; } },
   // Hoodoo Digs (built 2026-12-27; launched by the hub with its cover, share picture and portfolio card).
   // Saves in hoodoodigs.v1: found = { id: { at, site } }, dig = the wall in progress.
   { id: "hoodoo-digs", name: "Hoodoo Digs", url: "/hoodoo-digs/", img: "img/hoodoo-digs.jpg", saves: ["hoodoodigs."], blurb: "Dig dinosaur bones, fossils and lost treasures out of the badlands rock, then brush them clean for your collection. Mind the wobble!", color: "#bbdee7", tags: ["puzzle"],
