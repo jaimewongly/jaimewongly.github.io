@@ -351,6 +351,7 @@
   window.PLANT_STUDY = {
     list: LIST,
     box: (id) => ART[id].box,
+    art: (id) => ART[id].art,   // the drawing itself, art(K): the Conservatory's collection (house/js/plants-1.js) reuses it
     inner: (id, mini) => ART[id].art(PK.hand({ mini })),
     draw(id, o = {}) { const [w, h] = ART[id].box, k = o.k || Math.min((o.w || w) / w, (o.h || h) / h);
       return `<svg viewBox="0 0 ${w} ${h}" width="${Math.round(w * k)}" height="${Math.round(h * k)}" xmlns="http://www.w3.org/2000/svg">${ART[id].art(PK.hand({ mini: !!o.mini }))}</svg>`; },
