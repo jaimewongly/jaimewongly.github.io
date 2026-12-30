@@ -15,7 +15,7 @@
 
   /* ---------- saved data ---------- */
   function loadStore() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
-  const store = Object.assign({ size: "small", diff: "easy", sound: true, games: {}, next: {}, stats: {} }, loadStore());
+  const store = Object.assign({ size: "small", diff: "easy", sound: true, games: {}, next: {}, stats: {}, bestTimes: {} }, loadStore());
   function saveStore() { if (DEMO) return; try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) { /* full or blocked */ } }
   // a damaged save never stops the game: unknown settings go back to the defaults, broken puzzles are dropped
   {
@@ -23,7 +23,7 @@
     const okPath = (p, path) => Array.isArray(path) && path.every(Number.isInteger) && Tide.replay(p, path).ok;
     if (!Tide.SIZES[store.size]) store.size = "small";
     if (!DIFF_NAME[store.diff]) store.diff = "easy";
-    ["games", "next", "stats"].forEach((k) => { if (!obj(store[k])) store[k] = {}; });
+    ["games", "next", "stats", "bestTimes"].forEach((k) => { if (!obj(store[k])) store[k] = {}; });
     store.sound = store.sound !== false;
     for (const k in store.next) if (!Tide.valid(store.next[k])) delete store.next[k];
     for (const k in store.games) {
@@ -32,9 +32,11 @@
       if (!okPath(p, g.path)) g.path = [];
       if (g.before && !okPath(p, g.before)) g.before = null;
       g.hints = g.hints | 0;
+      g.t = Math.max(0, +g.t || 0);   // the seconds on the clock so far (consistency pass 2026-12-30)
       g.solved = g.solved === true && Tide.replay(p, g.path).won;
       if (!Number.isInteger(g.look)) g.look = -1;
     }
+    for (const k in store.bestTimes) if (!(store.bestTimes[k] > 0)) delete store.bestTimes[k];
     for (const k in store.stats) { const s = store.stats[k]; if (!obj(s)) { delete store.stats[k]; continue; } s.solved = s.solved | 0; s.par = s.par | 0; }
   }
   const keyOf = () => `${store.size}-${store.diff}`;
@@ -80,12 +82,15 @@
   let geo = null, layers = {}, show = null, busy = false, cur = null, warned = 0;
   const P = () => game.puzzle;
   const state = () => Tide.replay(P(), game.path);   // { at, mask, T }
-  function persist() { if (game) { store.games[game.key] = game; saveStore(); } }
-  function freshGame(p) { return { key: `${p.size}-${p.diff}`, puzzle: p, path: [], before: null, hints: 0, solved: false, look: -1 }; }
+  function persist() { if (game) { if (!game.solved && clock.running) game.t = clock.sec; store.games[game.key] = game; saveStore(); } }
+  function freshGame(p) { return { key: `${p.size}-${p.diff}`, puzzle: p, path: [], before: null, hints: 0, solved: false, look: -1, t: 0 }; }
+  // the house clock (house-clock.js): TIME and this size + difficulty's BEST; it pauses by itself while the tab is
+  // hidden or a pop-up is open, and the seconds are kept with the beach (bests in store.bestTimes["<size>-<diff>"])
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: (sec) => { if (game && !game.solved) { game.t = sec; if (sec % 5 === 0) persist(); } } });
   let making = 0;
   function newGame() {
     const k = keyOf(), mine = ++making;
-    stopShow(); Sfx.stopWin();
+    stopShow(); Sfx.stopWin(); clock.reset(0);
     const p = store.next[k];
     delete store.next[k];
     if (p && Tide.valid(p)) { startGame(freshGame(p)); return; }
@@ -98,6 +103,8 @@
     stopShow(); Sfx.stopWin();
     $("win-modal").hidden = true;
     buildBoard();
+    clock.best = store.bestTimes[game.key] || null;
+    if (game.solved) clock.reset(game.t || 0); else clock.start(game.t || 0);
     if (game.solved) finishedLook();
     else if (!game.path.length) tip(store.played ? "" : "Tap a rock next to the crab to scuttle there. Every step, the tide rises one.", 7000);
     else tip("");
@@ -350,10 +357,9 @@
   /* ---------- status ---------- */
   function updateStatus() {
     const p = P(), s = state(), n = p.shells.length, k = s.mask.toString(2).replace(/0/g, "").length;
-    $("shell-count").innerHTML = `<svg viewBox="-20 -20 40 40" aria-hidden="true">${ART.shell(0, 0.95)}</svg><span><b>${game.solved ? n : k}</b>/${n}</span>`;
-    $("tide-read").innerHTML = `${ART.tideStick(s.T, top())}<span>Tide <b>${s.T}</b></span>`;
-    $("tide-read").setAttribute("aria-label", `Tide ${s.T}; the home rock goes under at ${top()}`);
-    $("par").textContent = p.par;
+    HOUSE_STATUS.chip($("shell-count"), [["Shells", `${game.solved ? n : k}/${n}`]]);
+    HOUSE_STATUS.chip($("tide-read"), [["Tide", s.T], ["Par", p.par]]);
+    $("tide-read").setAttribute("aria-label", `Tide ${s.T}; the home rock goes under at ${top()}. Par ${p.par}`);
     syncButtons();
   }
   function syncButtons() {
@@ -402,6 +408,9 @@
     game.look = kinds.includes(0) ? 0 : kinds[0];
     const s = store.stats[game.key] || (store.stats[game.key] = { solved: 0, par: 0 });
     s.solved++; if (n <= p.par) s.par++;
+    game.t = clock.stop();
+    if (game.t > 0 && !(store.bestTimes[game.key] <= game.t)) store.bestTimes[game.key] = game.t;
+    clock.best = store.bestTimes[game.key] || null;
     persist();
     pending = { n };
   }
@@ -557,8 +566,8 @@
       text: "Every step, the <b>tide rises one</b>. Each rock's number is its height: once the tide reaches it, the rock is <b>under the water</b>." }),
     () => ({ pic: sv("-10 -10 340 166", sea(320, 120, 0.35) + cellPic(60, 60, 5, 6, "dry") + crabAt(60, 60) + cellPic(160, 60, 6, 3, "next") + cellPic(260, 60, 7, 8, "dry") + label(160, 150, "tide 2")),
       text: "With the tide at 2, rocks of height 3 get <b>ripples</b>: they go under with the next step, so the crab <b>can't step onto them</b>. Be off them in time!" }),
-    () => ({ pic: sv("-10 -10 240 166", sea(220, 120, 0.4) + cellPic(60, 60, 8, 14, "dry", "", true) + crabAt(60, 60, -1, "happy") + `<g transform="translate(160 60)">${ART.tideStick(9, 14).replace("<svg", '<svg x="-26" y="-44" width="52" height="88"')}</g>` + label(160, 142, "tide stick")),
-      text: "The <b>home rock</b> is the highest: get back before the tide reaches its number. The tide stick counts your steps; <b>par</b> is the fewest. <b>Undo</b> is free, and <b>Hint</b> shows the next step." }),
+    () => ({ pic: sv("-10 -10 240 166", sea(220, 120, 0.4) + cellPic(60, 60, 8, 14, "dry", "", true) + crabAt(60, 60, -1, "happy") + `<g transform="translate(160 60)">${ART.tideStick(9, 14).replace("<svg", '<svg x="-26" y="-44" width="52" height="88"')}</g>` + label(160, 142, "the tide")),
+      text: "The <b>home rock</b> is the highest: get back before the tide reaches its number. <b>Tide</b>, up top, counts your steps; <b>par</b> is the fewest. <b>Undo</b> is free, and <b>Hint</b> shows the next step." }),
     () => ({ pic: sv("-10 -10 340 166", sea(320, 120, 0.2) + cellPic(60, 60, 11, 3, "dry", `<g transform="translate(16 14)">${ART.shell(3, 0.95)}</g>`) + cellPic(160, 60, 12, 9, "dry") + crabAt(160, 60) + cellPic(260, 60, 13, 12, "dry", `<g transform="translate(16 14)">${ART.shell(1, 0.95)}</g>`) + label(60, 150, "first!") + label(260, 150, "can wait")),
       text: "<b>The trick:</b> each number is a countdown. <b>Low rocks go under first</b>, so fetch their shells early; tall rocks can wait. Plan the order, then take the shortest way." }),
     () => ({ pic: currentPic(), text: "On Medium and Hard, arrows in the water are <b>currents</b>. Step in and it carries the crab to the rock at its end, all in <b>one step</b>. Never against the arrow." }),
@@ -577,6 +586,7 @@
   function openHow() { if (show) show.finish(); howAt = 0; drawHow(); $("how-modal").hidden = false; $("how-modal").querySelector(".card").scrollTop = 0; $("how-next").focus({ preventScroll: true }); }
   function closeHow() { $("how-modal").hidden = true; }
   $("how-btn").onclick = openHow;
+  HOUSE_CLOCK.mountSwitch($("how-foot"));   // "Show the clock", one switch for the whole arcade
   $("how-next").addEventListener("click", (ev) => { ev.stopPropagation(); if (howAt < HOW.length - 1) { howAt++; drawHow(); Sfx.tap(); } else closeHow(); });
   $("how-back").addEventListener("click", (ev) => { ev.stopPropagation(); if (howAt > 0) { howAt--; drawHow(); Sfx.tap(); } });
   $("how-modal").addEventListener("click", () => { $("how-modal").hidden = true; });   // a tap anywhere else closes it
@@ -616,7 +626,7 @@
     else { delete store.games[keyOf()]; newGame(); }
   };
   $("win-new-btn").onclick = () => { closeWinCard(); delete store.games[keyOf()]; newGame(); };
-  $("admire-btn").onclick = () => { closeWinCard(); tip("Low tide at sunset. Tap New puzzle for another beach.", 4000); };
+  $("admire-btn").onclick = () => { closeWinCard(); tip("Low tide at sunset. Tap New for another beach.", 4000); };
   // a tap anywhere around the win card closes it, the same as Admire it (wins.md); a tap on the card does nothing
   $("win-modal").addEventListener("click", (ev) => {
     if (ev.target !== $("win-modal") || performance.now() - cardAt < 400) return;
