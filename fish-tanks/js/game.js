@@ -394,7 +394,7 @@
   function endWin() {
     stopShow();
     clearTimeout(winSndT); clearTimeout(skyT);
-    document.querySelectorAll(".fount-sky").forEach(f => f.remove());
+    document.querySelectorAll(".fount-sky, .burst-sky").forEach(f => f.remove());
     SND.hush();
   }
   // Restart is the one button that is not "skip to the card" during the show: it restarts straight away.
@@ -427,12 +427,13 @@
     ateTap = e.type === "pointerdown";
     if (performance.now() - showT0 < GRACE) return;   // the grace: the tap is eaten, the show goes on
     $("board").classList.add("settled");
-    document.querySelectorAll(".fount-sky").forEach(f => f.remove());
+    document.querySelectorAll(".fount-sky, .burst-sky").forEach(f => f.remove());
     showCard();
   }
   function showCard() {
     stopShow();
     flatten();   // a skipped slosh gives the lid-full tanks their flat brims back
+    if (G && G.done && G.svg) G.svg.classList.add("lit");   // the final picture always has its tank lights on
     if (!G.done || $("play").hidden) return;
     $("play").classList.add("won"); $("win").hidden = false;
     SND.buzz("success");   // the very end of the win show
@@ -458,7 +459,7 @@
     render({}, { allOk: true });
     status("");
     const delay = swimFish();
-    if (!reduced()) { slosh(); startShow(); }
+    if (!reduced()) { slosh(); startShow(); showT.push(setTimeout(finale, FINALE)); }
     clearTimeout(winSndT); winSndT = setTimeout(() => SND.win(), 150);
     $("winFish").innerHTML = A.fish(FISH_NAMES[G.i % 4], "joy");
     $("winTime").innerHTML = `${G.N}×${G.N} ${G.d} · endless ${E(G.n, G.d).n} · ${fmt(secs)}` +
@@ -508,6 +509,52 @@
     const sky = document.body.lastElementChild;
     // its own timer (not showT): the card can come up while the last bubbles are still rising
     clearTimeout(skyT); skyT = setTimeout(() => sky.remove(), end + 200);
+  }
+  // (glow-up 2) the one finale, once every fish is home and the wave has rolled across: the tank lights flick on
+  // and a burst of bubbles, little shells and sea glass bursts out of the middle of the board, over the whole page.
+  // Same moment on every size; the card still comes at the end of the show, as before.
+  const FINALE = 2050;
+  const BURST_COLS = ["#5bbfd0", "#5fc48a", "#f2b84b", "#9a80d8", "#e8736a"];
+  function finale() {
+    if (!G || !G.done || !G.svg) return;
+    G.svg.classList.add("lit");
+    // the tanks' own rectangle on screen: the burst stays inside it, so it never covers a clue tag
+    const m = G.svg.getScreenCTM(), S = +G.svg.dataset.s, ox = +G.svg.dataset.ox, oy = +G.svg.dataset.oy;
+    const tx = m.a * ox + m.e, ty = m.d * oy + m.f, tw = m.a * S * G.N, th = m.d * S * G.N;
+    const cx = tx + tw / 2, cy = ty + th / 2, span = Math.max(tw, th) * 0.75, O = A.O, f1 = n => n.toFixed(1);
+    // first a big bubble swells in the middle of the tanks, two little ones riding on it, and pops
+    const bigR = Math.min(tw, th) * 0.22;
+    let h = `<defs><clipPath id="burstClip"><rect x="${f1(tx)}" y="${f1(ty)}" width="${f1(tw)}" height="${f1(th)}"/></clipPath></defs><g clip-path="url(#burstClip)">` +
+      `<g transform="translate(${f1(cx)} ${f1(cy)})"><g class="bb"><circle r="${f1(bigR)}" fill="#8fdbe6" stroke="${O}" stroke-width="5"/><circle r="${f1(bigR * 0.78)}" fill="none" stroke="#b9ebf1" stroke-width="${f1(bigR * 0.08)}"/>` +
+      `<path d="M${f1(-bigR * 0.6)} ${f1(-bigR * 0.2)} A${f1(bigR * 0.65)} ${f1(bigR * 0.65)} 0 0 1 ${f1(-bigR * 0.15)} ${f1(-bigR * 0.62)}" fill="none" stroke="#f4fbfb" stroke-width="${f1(Math.max(5, bigR * 0.12))}" stroke-linecap="round"/>` +
+      `<circle cx="${f1(bigR * 0.42)}" cy="${f1(-bigR * 0.5)}" r="${f1(bigR * 0.08)}" fill="#f4fbfb"/>` +
+      `<circle cx="${f1(bigR * 0.9)}" cy="${f1(-bigR * 0.95)}" r="${f1(bigR * 0.16)}" fill="#d4f4f7" stroke="${O}" stroke-width="2.5"/>` +
+      `<circle cx="${f1(bigR * 1.2)}" cy="${f1(-bigR * 1.32)}" r="${f1(bigR * 0.09)}" fill="#d4f4f7" stroke="${O}" stroke-width="2"/></g></g>`;
+    // then the pieces burst out across the tanks
+    const N = 32;
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2 + Math.random() * 0.15, d = span * (0.35 + Math.random() * 0.4);
+      const bx = Math.cos(a) * d, by = Math.sin(a) * d * 0.85, rot = (Math.random() - 0.5) * 540;
+      const t = (1.1 + Math.random() * 0.5).toFixed(2), dl = 470 + Math.floor(Math.random() * 120), k = i % 3, sz = 24 + Math.random() * 20;
+      let piece;
+      if (k === 0) piece = `<g transform="scale(${(sz / 20).toFixed(2)}) translate(-10 -10)">${A.inner(A.bubble())}</g>`;
+      else if (k === 1) {   // a little fan shell
+        const q = sz * 0.5, col = ["#f2b84b", "#ff9f80", "#f6d6b4"][i % 3];
+        piece = `<path d="M${-q} 0 A${q} ${q} 0 0 1 ${q} 0 Q0 ${q * 0.5} ${-q} 0 Z" fill="${col}" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/><path d="M0 ${q * 0.2} V${-q * 0.8} M0 ${q * 0.2} L${-q * 0.6} ${-q * 0.55} M0 ${q * 0.2} L${q * 0.6} ${-q * 0.55}" stroke="${O}" stroke-width="1.1" stroke-linecap="round"/>`;
+      } else {              // a smooth piece of sea glass
+        const q = sz * 0.42;
+        piece = `<path d="M${-q} ${-q * 0.3} Q${-q * 0.6} ${-q} 0 ${-q * 0.8} Q${q} ${-q * 0.7} ${q} 0 Q${q * 0.8} ${q * 0.9} 0 ${q * 0.7} Q${-q} ${q * 0.7} ${-q} ${-q * 0.3} Z" fill="${BURST_COLS[i % BURST_COLS.length]}" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/><path d="M${-q * 0.5} ${-q * 0.25} Q${-q * 0.3} ${-q * 0.55} 0 ${-q * 0.5}" stroke="#f4fbfb" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+      }
+      // the wrapper keeps the piece where it starts; only the inner group travels (wins.md: never rest at 0,0)
+      h += `<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)})"><g class="bp" style="--bx:${bx.toFixed(1)}px;--by:${by.toFixed(1)}px;--br:${rot.toFixed(0)}deg;--t:${t}s;--d:${dl}ms">${piece}</g></g>`;
+    }
+    h += `</g>`;
+    document.querySelectorAll(".burst-sky").forEach(f => f.remove());
+    const W = document.documentElement.clientWidth, H = innerHeight;
+    document.body.insertAdjacentHTML("beforeend", `<svg class="burst-sky" aria-hidden="true" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${h}</svg>`);
+    const sky = document.body.lastElementChild;
+    setTimeout(() => sky.remove(), 2400);
+    SND.buzz("medium");
   }
   function flatten() {
     G.svg && G.svg.querySelectorAll(".wc.slosh").forEach(w => { if (w.dataset.flat) { w.innerHTML = w.dataset.flat; delete w.dataset.flat; } w.classList.remove("slosh"); });
@@ -611,7 +658,7 @@
     if (Array.isArray(tap)) {
       const S = 50, pad = S * 0.9, cx = pad + tap[1] * S + S / 2, cy = pad + tap[0] * S + S / 2;
       const end = html.lastIndexOf("</svg>");
-      html = html.slice(0, end) + `<g opacity=".9"><circle cx="${cx}" cy="${cy}" r="${S * 0.36}" fill="none" stroke="#7a4e32" stroke-width="3" opacity=".4"/><circle cx="${cx}" cy="${cy}" r="${S * 0.18}" fill="#fff" stroke="#7a4e32" stroke-width="3"/></g></svg>`;
+      html = html.slice(0, end) + `<g opacity=".9"><circle cx="${cx}" cy="${cy}" r="${S * 0.36}" fill="none" stroke="#7a4e32" stroke-width="3" opacity=".4"/><circle cx="${cx}" cy="${cy}" r="${S * 0.18}" fill="#fffaf3" stroke="#7a4e32" stroke-width="3"/></g></svg>`;
     }
     if (tap === "fish") {
       const fishSvg = A.inner(A.fish("coral", "joy"));

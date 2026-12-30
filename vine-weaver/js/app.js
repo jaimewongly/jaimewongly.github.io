@@ -270,7 +270,7 @@
   }
   function pickPlant() {
     const r = PLANT_REWARD.give(false); found = PLANT_REWARD.found();
-    return r ? { id: r.id, isNew: r.fresh, line: r.line } : { id: "", isNew: false };
+    return r ? { id: r.id, isNew: r.fresh, line: r.line, r } : { id: "", isNew: false };
   }
   // the potting bench shows the two newest plants found (a fern and a monstera before any)
   function bench() {
@@ -383,6 +383,7 @@
     $("winPlant").hidden = !w.pl.id;
     $("winTitle").textContent = w.pl.id ? (w.pl.isNew ? "A new plant!" : "Trellis woven!") : "Trellis woven!";
     $("winName").innerHTML = name ? `${w.pl.isNew ? "" : "An old favourite: "}<b>${name}</b><br><small>${w.pl.line || "Now growing in the Conservatory"}</small>` : "";
+    if (window.FIND_CARD && name && w.pl.r) $("winName").appendChild(FIND_CARD.readButton(() => FIND_CARD.plant(w.pl.r)));   // its plaque, as in the museum (house/js/find-card.js)
     $("winTime").textContent = `${DNAME[diff]} trellis in ${fmt(w.ms)}`;
     $("winBest").textContent = w.best ? (w.prev ? `A new best! (was ${fmt(w.prev)})` : `Your best on ${DNAME[diff]}`) : `Best on ${DNAME[diff]}: ${fmt(save.best[diff])}`;
     $("win").hidden = false; $("backCard").hidden = true; document.body.classList.remove("admiring"); cardAt = performance.now();

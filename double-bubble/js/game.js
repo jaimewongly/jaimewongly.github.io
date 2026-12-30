@@ -214,13 +214,16 @@
   // ---------- collection & toasts ----------
   function found() { return settings.found[settings.theme] || 1; }
   function setFound(l) { settings.found[settings.theme] = l; }
+  let winFresh = false;
   function discover(newTiles) {
     let top = 0;
     for (const m of newTiles) top = Math.max(top, m.level);
     if (top > found()) {
-      setFound(top);
+      if (top >= WIN_LEVEL && found() < WIN_LEVEL) winFresh = true;   // the win tile is a new find too: its card says so
+      setFound(top); save();   // saved now, so the museum's list (and the plaque) knows a secret one straight away
       renderCollection(top);
-      if (top >= 3 && top < WIN_LEVEL) { toast(`${theme().newWord}: ${tileFor(theme(), top).name}!`, top); sound("friend"); }
+      // every new one past the first two gets its moment, the secret ones after the win too (the win tile has the win card)
+      if (top >= 3 && top !== WIN_LEVEL) { toast(`${theme().newWord}: ${tileFor(theme(), top).name}!`, top); sound("friend"); }
     }
   }
   function renderCollection(fresh) {
@@ -229,19 +232,39 @@
     let h = "";
     for (let l = 1; l <= n; l++) {
       const info = tileFor(theme(), l);
-      if (l <= found()) h += `<div class="mini${l === fresh ? " fresh" : ""}" style="background:${info.bg}" title="${info.name} (${2 ** l})"><img src="${info.mini || info.art}" alt="${info.name}"${info.hue ? ` style="filter:hue-rotate(${info.hue}deg)"` : ""}></div>`;
+      if (l <= found()) h += `<div class="mini${l === fresh ? " fresh" : ""}${findItem(l) ? " can-read" : ""}" data-l="${l}" style="background:${info.bg}" title="${info.name} (${2 ** l})"><img src="${info.mini || info.art}" alt="${info.name}"${info.hue ? ` style="filter:hue-rotate(${info.hue}deg)"` : ""}></div>`;
       else h += `<div class="mini locked" title="Not found yet (${2 ** l})"><span>?</span></div>`;
     }
     collEl.innerHTML = h;
   }
-  let toastTimer;
+  // a sea friend or cupcake as the museum's plaque shows it (its words are the museum's own: ../arcade/js/museum-data.js),
+  // with this game's own picture. null for a theme or tile the museum doesn't show.
+  function findItem(level) {
+    const kind = settings.theme, D = window.MUSEUM_DATA;
+    if (!window.FIND_CARD || !D || (kind !== "fish" && kind !== "cupcake")) return null;
+    let m = null; try { m = D.shown(kind).find((x) => x.tier === level); } catch (e) { m = null; }
+    if (!m) return null;
+    const info = tileFor(theme(), level), fish = kind === "fish";
+    return { name: m.name, fact: m.fact, from: m.from, bg: info.bg, art: `<img src="${info.art}" alt="">`,
+      eyebrow: fish ? "A sea friend" : "A cupcake", hall: fish ? "On show in the museum's Aquarium." : "On the menu in the museum's Café." };
+  }
+  // a tap on a friend in the collection row opens its plaque
+  collEl.addEventListener("click", (e) => { const m = e.target.closest && e.target.closest(".mini[data-l]"); const it = m && findItem(+m.dataset.l); if (it) FIND_CARD.open(it); });
+  let toastTimer, toastLevel = 0;
   function toast(text, level) {
-    const info = tileFor(theme(), level);
-    toastEl.innerHTML = `<img src="${info.small || info.art}" alt=""><span>${text}</span>`;
+    const info = tileFor(theme(), level), it = findItem(level);
+    toastLevel = it ? level : 0;
+    // as in Trench Lights: a new friend's moment, and a tap on it opens its card
+    toastEl.innerHTML = `<img src="${info.small || info.art}" alt=""><span>${text}${it ? `<small>Tap to read about it</small>` : ""}</span>`;
+    toastEl.classList.toggle("tap", !!it);
     toastEl.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    toastTimer = setTimeout(() => { toastEl.classList.remove("show", "tap"); toastLevel = 0; }, it ? 3400 : 2200);
   }
+  toastEl.addEventListener("click", () => {
+    const it = toastLevel && findItem(toastLevel); if (!it) return;
+    clearTimeout(toastTimer); toastEl.classList.remove("show", "tap"); toastLevel = 0; FIND_CARD.open(it);
+  });
 
   // ---------- overlays ----------
   function showOverlay(html, buttons) {
@@ -261,6 +284,7 @@
     // an Undo or New game in the moment before the card came: that tile isn't on the board any more
     if (!state.tiles.some((t) => t.level >= level)) return;
     const info = tileFor(theme(), level);
+    setTimeout(() => { winFresh = false; }, 0);
     // the rework's win show (js/winshow.js) in place of paper confetti and a card over the board.
     // The overlay is held open and empty so no move slips in while the show plays.
     overlay.innerHTML = ""; overlay.hidden = false; overlay.style.background = "none";
@@ -278,6 +302,7 @@
         else { WIN_BUZZ[cake ? "cupcake" : "fish"].forEach(([k, at]) => buzz(k, at)); sound("win"); }
       },
       title: `You made a ${info.name}!`, text: `That's the ${2 ** level} tile. Stop here, or keep going for even fancier ones.`,
+      find: findItem(level) ? FIND_CARD.strip([findItem(level)], winFresh ? null : { badge: false, label: "Tap to read about it" }) : null,
       buttons: [["Keep going", "primary", () => { state.keepGoing = true; hideOverlay(); save(); }], ["New game", "", () => { hideOverlay(); newGame(); }]] });
   }
   function showLose() {

@@ -4,30 +4,32 @@
 window.ART = (() => {
   const O = "#7a4e32";            // the one outline colour
   const BLUSH = "#ffb0c0";
-  const WATER = "#8fdde6";        // flat aqua
-  const WATER_LINE = "#3fa9ba";   // wavy surface line
-  const CREST = "#d4f6f8";        // thin pale crest just under the surface line
-  const GLASS = "#eef8f8";        // empty tank cell
-  // (glow-up 2026-12-25) clear aquarium glass, faintly tinted tank to tank (no more cream boxes)
-  const GLASS_TINTS = ["#e8f6f7", "#eef1fa", "#eef7ee", "#f3f0f8", "#e6f1f8"];
-  // the water's colour deepens from the surface down (one gradient per board, across the whole board)
-  const W_TOP = "#b4ecf1", W_MID = "#8fdde6", W_BOT = "#64c6d6";
-  const GRAVEL = ["#e8a08a", "#7fc3d6", "#f7e2b4", "#b9a3e2", "#cdb08e", "#8fd3a6"];
+  // (glow-up 2, 2026-12-30) out of the pale palette: deep, clear aquarium water, one flat colour (no gradient)
+  const WATER = "#45b3c8";        // flat deep aqua
+  const WATER_LINE = "#1f6f80";   // wavy surface line
+  const CREST = "#a6e6ee";        // thin pale crest just under the surface line
+  const GLASS = "#9dd4c4";        // empty tank cell
+  // clear aquarium glass, tinted tank to tank, well apart from the water
+  const GLASS_TINTS = ["#9dd4c4", "#c8c1e4", "#c4d98e", "#b4d0ea", "#e8cf8c"];
+  const LIGHT = "#8fdbe6";        // the light patterns on the water when the tank lights come on (the win)
+  const GRAVEL = ["#e8806a", "#4fa8d0", "#f7d98a", "#9a80d8", "#c99a68", "#5fc48a"];
   let boardN = 0;
-  const GRID = "#d6e6e3";         // thin lines inside a tank
-  const AIR = "#c6a58c";
-  const SAND = "#efd7a2";         // the strip of sand along every tank's floor
-  const SAND_LINE = "#e0bd7c";
-  const WEED = "#7fd0a4", WEED_2 = "#5fbb8c";
-  const WOOD = "#dba873", WOOD_DARK = "#c48d58";   // the shelf frame round all the tanks
-  const BUBBLE = "#c9f1f5";
-  const RIM = "#fbfefe";          // glass rim inside the walls          // the little "air" cross
+  const GRID = "#7aa29e";         // thin lines inside a tank
+  const AIR = "#a8743f";          // the little "air" cross
+  const SAND = "#e8c98a";         // the strip of sand along every tank's floor
+  const SAND_LINE = "#d9a95a";
+  const WEED = "#4fbf86", WEED_2 = "#2f9f6a";
+  const WOOD = "#c98a4f", WOOD_DARK = "#a8743f";   // the oak frame round all the tanks
+  const CAB = "#2d7480", CAB_LITE = "#3f8a96";   // the painted aquarium cabinet the tanks stand in (deep sea teal)
+  const BUBBLE = "#bfeef3";
+  const GLINT = "#f4fbfb";        // glass glints (never pure white)
+  const RIM = "#eef8f7";          // glass rim inside the walls
 
   const FISH = {
-    coral:  { body: "#ff9f8a", belly: "#ffd6c8", fin: "#ff7f6e", ray: "#e8604f" },
-    sunny:  { body: "#ffd36b", belly: "#fff0bf", fin: "#f7b43d", ray: "#dd9424" },
-    lilac:  { body: "#c9b0ee", belly: "#ece2fb", fin: "#a98ad9", ray: "#8b6bc4" },
-    mint:   { body: "#9fe0c0", belly: "#ddf6e8", fin: "#6cc79d", ray: "#4daa7f" },
+    coral:  { body: "#ff8466", belly: "#ffd0bf", fin: "#f2604c", ray: "#c9443a" },
+    sunny:  { body: "#ffc53a", belly: "#ffeeb0", fin: "#f29d1c", ray: "#c97d0c" },
+    lilac:  { body: "#b28cec", belly: "#e6d9fb", fin: "#9068d8", ray: "#6e4bb8" },
+    mint:   { body: "#5fd29c", belly: "#cdf2de", fin: "#2fb47a", ray: "#1f8e5e" },
   };
 
   // A round chibi fantail fish facing right, on Double Bubble's Goldfish shape (round egg body, double
@@ -65,8 +67,8 @@ window.ART = (() => {
 
   const bubble = (extra = "") => `
 <svg viewBox="0 0 20 20" ${extra} aria-hidden="true">
- <circle cx="10" cy="10" r="7.5" fill="#eafcfd" stroke="${O}" stroke-width="1.6"/>
- <path d="M6.4 8.6 C6.8 6.8 8 5.8 9.6 5.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+ <circle cx="10" cy="10" r="7.5" fill="#d4f4f7" stroke="${O}" stroke-width="1.6"/>
+ <path d="M6.4 8.6 C6.8 6.8 8 5.8 9.6 5.6" fill="none" stroke="${GLINT}" stroke-width="1.8" stroke-linecap="round"/>
 </svg>`;
 
   // ---- the board ----
@@ -91,7 +93,7 @@ window.ART = (() => {
     return `<path d="${body} L${x + S} ${y + S + .5} L${x} ${y + S + .5} Z" fill="${fill}"/>` +
       `<svg x="${x}" y="${y}" width="${S}" height="${S}" viewBox="${x} ${y} ${S} ${S}" overflow="hidden"><g class="wave">` +
       `<path d="${w}" transform="translate(0 ${S * 0.07})" fill="none" stroke="${CREST}" stroke-width="${S * 0.05}" stroke-linecap="round"/>` +
-      `<path d="${w}" fill="none" stroke="${WATER_LINE}" stroke-width="${S * 0.05}" stroke-linecap="round"/></g></svg>`;
+      `<path d="${w}" fill="none" stroke="${WATER_LINE}" stroke-width="${S * 0.062}" stroke-linecap="round"/></g></svg>`;
   };
 
   function board(regions, water, opts = {}) {
@@ -106,8 +108,16 @@ window.ART = (() => {
     // a steady pick for each square's decoration: the same puzzle always gets the same plants and pebbles
     const pick = (r, c, k) => { let h = Math.imul(r + 11, 73856093) ^ Math.imul(c + 7, 19349663) ^ Math.imul(k + 3, 83492791); h = Math.imul(h ^ (h >>> 13), 1274126177); return (h ^ (h >>> 16)) >>> 0; };
     let s = "";
-    const gid = "ftw" + (++boardN), WF = `url(#${gid})`;
-    s += `<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="${oy}" x2="0" y2="${oy + R * S}"><stop offset="0" stop-color="${W_TOP}"/><stop offset=".45" stop-color="${W_MID}"/><stop offset="1" stop-color="${W_BOT}"/></linearGradient></defs>`;
+    const WF = WATER;
+    // (glow-up 2) the walnut cabinet the tanks stand in: the clue tags hang on it, so they read on any wall
+    if (showClues) {
+      const cx0 = -S * 0.08, cy0 = -S * 0.08, cw = W + S * 0.26, ch = H + S * 0.26, cr = S * 0.3, sw = S * 0.05;
+      s += `<rect x="${cx0}" y="${cy0}" width="${cw}" height="${ch}" rx="${cr}" fill="${CAB}" stroke="${O}" stroke-width="${sw}"/>`;
+      s += `<rect x="${cx0 + S * 0.1}" y="${cy0 + S * 0.1}" width="${cw - S * 0.2}" height="${ch - S * 0.2}" rx="${cr * 0.7}" fill="none" stroke="${CAB_LITE}" stroke-width="${S * 0.035}"/>`;
+      // a brass screw in each corner of the cabinet
+      [[cx0 + S * 0.24, cy0 + S * 0.24], [cx0 + cw - S * 0.24, cy0 + S * 0.24], [cx0 + S * 0.24, cy0 + ch - S * 0.24], [cx0 + cw - S * 0.24, cy0 + ch - S * 0.24]].forEach(([x, y]) =>
+        s += `<circle cx="${x}" cy="${y}" r="${S * 0.07}" fill="#c9a050" stroke="${O}" stroke-width="${S * 0.025}"/><path d="M${x - S * 0.04} ${y + S * 0.03} L${x + S * 0.04} ${y - S * 0.03}" stroke="#a8823a" stroke-width="${S * 0.02}" stroke-linecap="round"/>`);
+    }
 
     // tank colouring (greedy, so neighbouring tanks get different tints)
     let tintOf = {};
@@ -147,9 +157,9 @@ window.ART = (() => {
         s += `<rect x="${x}" y="${y}" width="${S + .5}" height="${S + .5}" fill="${WF}"/>`;
         // a couple of still bubbles in some of the deep squares, a strand of light now and then
         if (pick(r, c, 7) % 3 === 0)
-          s += `<circle cx="${x + S * 0.7}" cy="${y + S * 0.32}" r="${S * 0.055}" fill="${BUBBLE}" stroke="#ffffff" stroke-width="${S * 0.012}"/><circle cx="${x + S * 0.58}" cy="${y + S * 0.52}" r="${S * 0.035}" fill="${BUBBLE}"/><circle cx="${x + S * 0.66}" cy="${y + S * 0.12}" r="${S * 0.025}" fill="${BUBBLE}"/>`;
+          s += `<circle cx="${x + S * 0.7}" cy="${y + S * 0.32}" r="${S * 0.055}" fill="${BUBBLE}" stroke="${GLINT}" stroke-width="${S * 0.012}"/><circle cx="${x + S * 0.58}" cy="${y + S * 0.52}" r="${S * 0.035}" fill="${BUBBLE}"/><circle cx="${x + S * 0.66}" cy="${y + S * 0.12}" r="${S * 0.025}" fill="${BUBBLE}"/>`;
         else if (pick(r, c, 7) % 5 === 1)
-          s += `<path d="M${x + S * 0.2} ${y} L${x + S * 0.36} ${y + S}" stroke="#ffffff" stroke-opacity=".22" stroke-width="${S * 0.07}"/>`;
+          s += `<path d="M${x + S * 0.2} ${y} L${x + S * 0.36} ${y + S}" stroke="#5cbfd1" stroke-width="${S * 0.07}"/>`;
       }
       s += `</g>`;
     }
@@ -162,16 +172,16 @@ window.ART = (() => {
     for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
       const x = ox + c * S, y = oy + r * S;
       if (c + 1 < C && regions[r][c] === regions[r][c + 1]) {
-        const col = isW(r, c) && isW(r, c + 1) ? "rgba(255,255,255,.45)" : GRID;
+        const col = isW(r, c) && isW(r, c + 1) ? "#73c6d6" : GRID;
         thin += `<path d="M${x + S} ${y + 4} V${y + S - 4}" stroke="${col}"/>`;
       }
       if (r + 1 < R && regions[r][c] === regions[r + 1][c]) {
-        const col = isW(r, c) && isW(r + 1, c) ? "rgba(255,255,255,.45)" : GRID;
+        const col = isW(r, c) && isW(r + 1, c) ? "#73c6d6" : GRID;
         if (!(isW(r + 1, c) && !isW(r, c)))  // the wave already marks a surface
           thin += `<path d="M${x + 4} ${y + S} H${x + S - 4}" stroke="${col}"/>`;
       }
     }
-    s += `<g stroke-width="${S * 0.03}" stroke-linecap="round" stroke-dasharray="${S * 0.08} ${S * 0.08}">${thin}</g>`;
+    s += `<g stroke-width="${S * (C >= 10 ? 0.042 : 0.032)}" stroke-linecap="round" stroke-dasharray="${S * 0.08} ${S * 0.08}">${thin}</g>`;
 
     // tank floors: sand along the bottom of every tank, with a plant, pebbles or a shell here and there.
     // They sit low and to the side, clear of the air marks, and show through water and air alike.
@@ -200,7 +210,7 @@ window.ART = (() => {
         if (ok !== undefined) {
           const o0 = orn.length;
           const right = pick(r, c, 2) % 2 === 0, cx = x + S * (right ? 0.7 : 0.3), by = yt + S * 0.04, q = S, st = `stroke="${O}" stroke-width="${dw}" stroke-linejoin="round"`;
-          if (ok === 0) orn += `<ellipse cx="${cx - q * 0.05}" cy="${by - q * 0.05}" rx="${q * 0.11}" ry="${q * 0.075}" fill="#b9c4ca" ${st}/><ellipse cx="${cx + q * 0.07}" cy="${by - q * 0.03}" rx="${q * 0.07}" ry="${q * 0.055}" fill="#d3dbdf" ${st}/><ellipse cx="${cx - q * 0.01}" cy="${by - q * 0.14}" rx="${q * 0.06}" ry="${q * 0.045}" fill="#c9d2d6" ${st}/><path d="M${cx - q * 0.11} ${by - q * 0.08} q${q * 0.04} ${-q * 0.04} ${q * 0.08} ${-q * 0.03}" stroke="#ffffff" stroke-width="${dw}" fill="none" stroke-linecap="round"/>`;
+          if (ok === 0) orn += `<ellipse cx="${cx - q * 0.05}" cy="${by - q * 0.05}" rx="${q * 0.11}" ry="${q * 0.075}" fill="#b9c4ca" ${st}/><ellipse cx="${cx + q * 0.07}" cy="${by - q * 0.03}" rx="${q * 0.07}" ry="${q * 0.055}" fill="#d3dbdf" ${st}/><ellipse cx="${cx - q * 0.01}" cy="${by - q * 0.14}" rx="${q * 0.06}" ry="${q * 0.045}" fill="#c9d2d6" ${st}/><path d="M${cx - q * 0.11} ${by - q * 0.08} q${q * 0.04} ${-q * 0.04} ${q * 0.08} ${-q * 0.03}" stroke="${GLINT}" stroke-width="${dw}" fill="none" stroke-linecap="round"/>`;
           else if (ok === 1) orn += `<path d="M${cx - q * 0.1} ${by} V${by - q * 0.2} h${q * 0.04} v${q * 0.03} h${q * 0.03} v${-q * 0.03} h${q * 0.06} v${q * 0.03} h${q * 0.03} v${-q * 0.03} h${q * 0.04} V${by} Z" fill="#f1dcc3" ${st}/><path d="M${cx - q * 0.035} ${by} v${-q * 0.07} a${q * 0.035} ${q * 0.035} 0 0 1 ${q * 0.07} 0 v${q * 0.07} Z" fill="#6b4a36"/><rect x="${cx - q * 0.065}" y="${by - q * 0.15}" width="${q * 0.03}" height="${q * 0.035}" rx="${q * 0.01}" fill="#6b4a36"/><path d="M${cx + q * 0.035} ${by - q * 0.2} v${-q * 0.07} l${q * 0.05} ${q * 0.02} l${-q * 0.05} ${q * 0.02}" fill="#ff9f8a" ${st}/>`;
           else if (ok === 2) orn += `<path d="M${cx - q * 0.12} ${by} V${by - q * 0.1} H${cx + q * 0.12} V${by} Z" fill="#c48d58" ${st}/><path d="M${cx - q * 0.12} ${by - q * 0.1} Q${cx} ${by - q * 0.21} ${cx + q * 0.12} ${by - q * 0.1} Z" fill="#dba873" ${st}/><path d="M${cx - q * 0.02} ${by - q * 0.15} V${by} M${cx + q * 0.02} ${by - q * 0.15} V${by}" stroke="#f2c14e" stroke-width="${dw * 1.2}"/><circle cx="${cx + q * 0.15}" cy="${by - q * 0.02}" r="${q * 0.03}" fill="#f2c14e" ${st}/>`;
           else if (ok === 3) orn += `<ellipse cx="${cx}" cy="${by - q * 0.07}" rx="${q * 0.12}" ry="${q * 0.075}" fill="#e59a74" ${st} transform="rotate(-14 ${cx} ${by - q * 0.07})"/><ellipse cx="${cx + q * 0.115}" cy="${by - q * 0.1}" rx="${q * 0.025}" ry="${q * 0.04}" fill="#7a4e32" transform="rotate(-14 ${cx + q * 0.115} ${by - q * 0.1})"/><path d="M${cx - q * 0.08} ${by - q * 0.09} q${q * 0.08} ${-q * 0.04} ${q * 0.15} ${-q * 0.03}" stroke="#f6c3a8" stroke-width="${dw}" fill="none" stroke-linecap="round"/>`;
@@ -232,10 +242,11 @@ window.ART = (() => {
     { const seen = {}; let gl = "";
       for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
         const t = regions[r][c]; if (seen[t]) continue; seen[t] = 1;
+        if (!isW(r, c)) continue;   // a glint only where the glass has water behind it
         const x = ox + c * S, y = oy + r * S;
         gl += `M${x + S * 0.12} ${y + S * 0.34} L${x + S * 0.34} ${y + S * 0.12} M${x + S * 0.12} ${y + S * 0.5} L${x + S * 0.2} ${y + S * 0.42}`;
       }
-      s += `<path d="${gl}" stroke="#ffffff" stroke-opacity=".75" stroke-width="${S * 0.045}" stroke-linecap="round" fill="none" pointer-events="none"/>`;
+      s += `<path d="${gl}" stroke="${GLINT}" stroke-opacity=".8" stroke-width="${S * 0.045}" stroke-linecap="round" fill="none" pointer-events="none"/>`;
     }
 
     // air marks
@@ -250,8 +261,30 @@ window.ART = (() => {
       const x = ox + opts.pour.c * S + S / 2, y1 = oy + opts.pour.to * S + S * 0.22;
       const y0 = Math.min(oy + (opts.pour.from || 0) * S - S * 0.35, y1 - S * 0.9);
       s += `<path d="M${x} ${y0} V${y1}" stroke="${WATER}" stroke-width="${S * 0.22}" stroke-linecap="round"/>`;
-      s += `<path d="M${x - S * 0.02} ${y0 + S * 0.15} V${y1 - S * 0.15}" stroke="#ffffff" stroke-width="${S * 0.035}" stroke-linecap="round" stroke-dasharray="${S*0.12} ${S*0.14}"/>`;
+      s += `<path d="M${x - S * 0.02} ${y0 + S * 0.15} V${y1 - S * 0.15}" stroke="${GLINT}" stroke-width="${S * 0.035}" stroke-linecap="round" stroke-dasharray="${S*0.12} ${S*0.14}"/>`;
       s += `</g>`;
+      // (glow-up 2) where the stream meets the water: a splash of droplets, and a fizz of bubbles in the new water
+      let sp = "";
+      [[-0.22, -0.55, 0.05], [0.2, -0.6, 0.045], [-0.08, -0.75, 0.035], [0.1, -0.42, 0.04]].forEach(([dx, dy, rr], i) =>
+        sp += `<circle class="splash" style="--sy:${(dy * S).toFixed(1)}px;animation-delay:${i * 30}ms" cx="${x + dx * S}" cy="${y1}" r="${S * rr}" fill="${CREST}" stroke="${O}" stroke-width="${S * 0.018}"/>`);
+      const fz = Object.keys(rise);
+      fz.slice(0, 6).forEach((k, i) => {
+        const [r, c] = k.split(",").map(Number), bx = ox + c * S + S * (0.3 + (i % 3) * 0.2), by = oy + r * S + S * 0.85;
+        sp += `<circle class="fizz" style="--fy:${(-S * 0.6).toFixed(1)}px;animation-delay:${120 + i * 70}ms" cx="${bx}" cy="${by}" r="${S * 0.04}" fill="${BUBBLE}" stroke="${GLINT}" stroke-width="${S * 0.012}"/>`;
+      });
+      s += `<g pointer-events="none">${sp}</g>`;
+    }
+
+    // (glow-up 2) the tank lights' ripple patterns on every water square, hidden until the win switches them on
+    { let lp = "";
+      for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+        if (!isW(r, c)) continue;
+        const x = ox + c * S, y = oy + r * S, top = tank(r - 1, c) === regions[r][c] && !isW(r - 1, c);
+        const y0 = y + S * (top ? 0.45 : 0.22), h = pick(r, c, 9) % 3;
+        lp += `M${x + S * 0.12} ${y0 + S * 0.06 * h} q${S * 0.12} ${-S * 0.1} ${S * 0.24} 0 t${S * 0.24} 0`;
+        if (!top) lp += ` M${x + S * 0.4} ${y + S * 0.62} q${S * 0.1} ${-S * 0.08} ${S * 0.2} 0 t${S * 0.2} 0`;
+      }
+      s += `<path class="lights" d="${lp}" fill="none" stroke="${LIGHT}" stroke-width="${S * 0.045}" stroke-linecap="round" pointer-events="none"/>`;
     }
 
     // fish (win moment / decoration)
@@ -296,7 +329,8 @@ window.ART = (() => {
         const ink = st === "ok" ? "#3f8f3d" : st === "over" ? "#d9605e" : O;
         const r = S * (big ? 0.4 : 0.3);
         // a round number tag with the house outline (2 px on screen at any board size)
-        return `<g class="clue${pop.has(key) ? " pop" : ""}"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${O}" stroke-width="2" vector-effect="non-scaling-stroke"/>` +
+        const ping = pop.has(key) && st === "ok" ? `<circle class="ping" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#7fd36a" stroke-width="${S * 0.06}" pointer-events="none"/>` : "";
+        return ping + `<g class="clue${pop.has(key) ? " pop" : ""}"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${O}" stroke-width="2" vector-effect="non-scaling-stroke"/>` +
           `<text x="${cx}" y="${cy + S * (big ? 0.17 : 0.125)}" text-anchor="middle" font-family="Fredoka, Trebuchet MS, sans-serif" font-weight="600" font-size="${S * (big ? 0.5 : 0.36)}" fill="${ink}">${n}</text></g>`;
       };
       const cp = pad - fw - S * (big ? 0.46 : 0.36);
