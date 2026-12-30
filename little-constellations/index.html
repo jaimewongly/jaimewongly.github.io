@@ -33,6 +33,7 @@
     @keyframes lc-twinkle { 0%, 100% { transform: scale(0.7) rotate(0); opacity: 0.5; } 50% { transform: scale(1.1) rotate(20deg); opacity: 1; } }
     .hf .sound-btn svg { stroke: #5a4636; } .hf .sound-btn .spk { fill: #fffaf3; } .hf .sound-btn .mute { stroke: #e0574b; }
   </style>
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
   <link rel="stylesheet" href="css/theme.css?v=20261221dusk">
   <link rel="stylesheet" href="css/style.css?v=20261229drift">
   <link rel="stylesheet" href="css/glow.css?v=20261226glow">
@@ -58,17 +59,17 @@
             <button data-size="11" role="radio">11×11</button>
             <button data-size="13" role="radio">13×13</button>
           </div>
-          <div class="seg" id="diff-seg" role="radiogroup" aria-label="Difficulty">
-            <button data-diff="easy" role="radio">Easy</button>
-            <button data-diff="medium" role="radio">Medium</button>
-            <button data-diff="hard" role="radio">Hard</button>
+          <!-- house rule (consistency pass 2026-12-30): New at the left end of the difficulty row, then one status strip -->
+          <div class="diff-row">
+            <button class="tool primary hs-new" id="new-btn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
+            <div class="seg" id="diff-seg" role="radiogroup" aria-label="Difficulty">
+              <button data-diff="easy" role="radio">Easy</button>
+              <button data-diff="medium" role="radio">Medium</button>
+              <button data-diff="hard" role="radio">Hard</button>
+            </div>
           </div>
         </div>
-        <div class="status">
-          <span id="timer" class="timer" aria-label="Time">0:00</span>
-          <span id="best" class="best"></span>
-          <span id="group-note" class="group-note"></span>
-        </div>
+        <div class="hs-strip"><div class="hs-left"><span class="hs-chip" id="group-note"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
       </header>
 
       <main id="board-wrap">
@@ -78,11 +79,10 @@
       <div class="hint-slot"><div id="hint-toast" class="hint-toast" role="status" aria-live="polite" hidden></div></div>
 
       <nav class="tools">
-        <button class="tool" id="undo-btn">Undo</button>
-        <button class="tool" id="restart-btn">Restart</button>
-        <button class="tool" id="hint-btn"><i data-hi="hint"></i> Hint</button>
+        <button class="tool" id="undo-btn"><i data-hi="undo"></i>Undo</button>
+        <button class="tool" id="hint-btn"><i data-hi="hint"></i>Hint</button>
+        <button class="tool" id="restart-btn"><i data-hi="restart"></i>Restart</button>
         <button class="tool toggle" id="group-btn" aria-pressed="false">Show group</button>
-        <button class="tool primary" id="new-btn">New puzzle</button>
       </nav>
     </section>
 
@@ -131,12 +131,13 @@
         <li><b>Hint</b> shows one line that has to be there, or takes away one that's wrong.</li>
         <li><b>Show group</b> highlights the stars joined to the last one you touched.</li>
       </ul>
-      <div class="card-btns"><button class="tool primary" id="how-close">Got it</button></div>
+      <div class="card-btns how-foot"><button class="tool primary" id="how-close">Got it</button></div>
     </div>
   </div>
 
   <script src="../house/js/house-kit.js?v=20261229care"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="js/hashi.js?v=20261221hint"></script>
   <script src="js/theme.js?v=20261226glow"></script>
   <script src="js/scene.js?v=20261226glow"></script>
