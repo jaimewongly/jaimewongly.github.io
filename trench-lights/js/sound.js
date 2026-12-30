@@ -76,6 +76,18 @@ window.SND = (() => {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     s.connect(bp).connect(g).connect(master); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
   }
+  // a bubble: a short sine that glides up fast (the way a real bubble rings as it closes), through a gentle low-pass,
+  // with a tiny soft click of water at the start. No mallet harmonics, so a chain sounds like a cluster of bubbles.
+  function bloop(at, f, vol, len = 0.11) {
+    const c = ensure(); if (!c) return;
+    const t = c.currentTime + at, o = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 2.3, t + len * 0.6);
+    lp.type = "lowpass"; lp.frequency.value = 1900; lp.Q.value = 0.5;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(lp).connect(g).connect(master); o.start(t); o.stop(t + len + 0.05);
+    noise(at, 0.022, vol * 0.22, 1500, null, 0.7, "lowpass", 0.002);
+  }
+  const wobble = () => Math.pow(2, Math.random() * 0.75 - 0.35);   // each bubble its own size, never a scale
   const bell = (f, at, vol, len = 1) => { tone(f, at, 0.9 * len, vol, "sine"); tone(f * 2.76, at, 0.25 * len, vol * 0.3, "sine"); tone(f * 5.4, at, 0.08, vol * 0.12, "sine"); };
 
   const pent = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5, 1568, 1760];
@@ -89,15 +101,15 @@ window.SND = (() => {
     shoot() { buzz("select"); if (!on) return; noise(0, 0.22, 0.22, 600, 1800, 1.2, "bandpass", 0.01); tone(392, 0, 0.18, 0.06, "sine", 587); },
     bank() { if (!on) return; noise(0, 0.06, 0.16, 1400, 900, 1.6); tone(330, 0, 0.08, 0.06, "triangle"); },
     land() { buzz("select"); if (!on) return; tone(220, 0, 0.14, 0.12, "sine", 180); noise(0, 0.05, 0.12, 900, 500, 1.2); },
-    pop(n, i) { if (i === 0) buzz("light"); if (!on) return; const f = pent[Math.min(pent.length - 1, i)]; bell(f, 0, 0.12, 0.7); tone(f / 2, 0, 0.12, 0.05, "sine"); },
-    drop(n) { buzz("light"); if (!on) return; for (let i = 0; i < Math.min(n, 9); i++) { const f = pent[Math.max(0, 8 - i)]; bell(f, i * 0.07, 0.09, 0.8); } tone(130.8, 0, 0.9, 0.1, "sine"); },
+    pop(n, i) { if (i === 0) buzz("light"); if (!on) return; bloop(Math.random() * 0.012, 440 * wobble(), 0.047); },
+    drop(n) { buzz("light"); if (!on) return; for (let i = 0; i < Math.min(n, 9); i++) bloop(i * 0.06 + Math.random() * 0.03, 300 * wobble(), 0.04, 0.14); tone(130.8, 0, 0.6, 0.033, "sine", 110); },
     big() { buzz("medium"); if (!on) return; [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => bell(f, i * 0.06, 0.1, 1.2)); },
     special() { buzz("light"); if (!on) return; [1046.5, 1318.5, 1568, 2093].forEach((f, i) => bell(f, i * 0.05, 0.08, 0.7)); },
     boom() { buzz("medium"); if (!on) return; noise(0, 0.5, 0.32, 700, 160, 0.8, "lowpass", 0.005); tone(110, 0, 0.5, 0.18, "sine", 70); [784, 988, 1175].forEach((f, i) => bell(f, 0.08 + i * 0.05, 0.07, 0.9)); },
     shimmer() { buzz("light"); if (!on) return; [659.25, 783.99, 987.77, 1174.66, 1318.5].forEach((f, i) => bell(f, i * 0.045, 0.08, 0.7)); },
     warn() { if (!on) return; tone(196, 0, 0.35, 0.08, "triangle"); },
     push() { buzz("medium"); if (!on) return; noise(0, 0.6, 0.26, 260, 120, 0.8, "lowpass", 0.04); tone(98, 0, 0.7, 0.14, "sine", 82); },
-    gulp(i) { buzz(i % 3 === 0 ? "light" : "select"); if (!on) return; const f = pent[Math.min(pent.length - 1, i)]; tone(180, 0, 0.12, 0.12, "sine", 110); bell(f, 0.05, 0.11, 0.9); },
+    gulp(i) { buzz(i % 3 === 0 ? "light" : "select"); if (!on) return; const f = pent[Math.min(pent.length - 1, i)]; tone(180, 0, 0.12, 0.056, "sine", 110); bloop(0.05, f * 0.5 * wobble(), 0.056, 0.13); },
     settle() { if (!on) return; [196, 246.94, 293.66].forEach((f, i) => tone(f, i * 0.18, 1.6, 0.08, "triangle")); bell(392, 0.6, 0.08, 1.6); },
     soft() { if (!on) return; tone(520, 0, 0.1, 0.12, "triangle"); },
   };
