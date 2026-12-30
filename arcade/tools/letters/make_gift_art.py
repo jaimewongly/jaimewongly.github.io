@@ -2,6 +2,7 @@
 
 The drawings are the Dress-Up Closet's (dress-up/js/closet.js, GIFT_ART). This runs the closet headless in a browser,
 takes each gift's piece out of its slot frame and measures it, so the letters show exactly what the closet shows.
+A Feet gift (a boot colourway in dress-up/js/shoes.js) is shown as a pair standing side by side (SHOES.pair).
 A gift that reads as something else when shown big on its own (the scarf, the bracelets...) has a display drawing in
 arcade/tools/letters/gift_reveals.js (window.GIFT_REVEAL), used instead of its worn one.
 Run it again whenever a gift's drawing changes:   python arcade/tools/letters/make_gift_art.py
@@ -33,6 +34,7 @@ JS = r"""
     else if (g.slot === "In paw") frag = HELD[g.id] || "";
     else if (g.slot === "Wrist") frag = GA.WRIST[g.id] || "";
     else if (g.slot === "Glasses") frag = GA.giftFace(g.id, 100, 112, 24 * 1.08, 16 * 1.15);
+    else if (g.slot === "Feet") { for (const st of window.SHOES.styles) for (const c of window.SHOES.colours[st.id]) if (c.gift === g.id) frag = window.SHOES.pair(st.id, c.id); }   // a pair of boots, standing
     if (!frag) throw new Error("no drawing for " + g.id);
     frag = frag.replace(/@[a-z0-9]+@/gi, "#e8bd4f");
     const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");

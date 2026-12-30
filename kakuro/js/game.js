@@ -127,21 +127,21 @@
   const isWaiting = () => waitingFor !== null && waitingFor === eKey(eSize, eDiff);
   // while a fresh puzzle is being made, the board makes way for a little note (the top stays, so she can switch)
   function showWaiting() {
-    stopSkip(); clearInterval(timerId);
+    stopSkip(); clock.reset(0);
     cur = null; won = false;
     syncTabs();
     $("winOverlay").classList.add("hidden");
     $("play").classList.add("waiting");
     $("loading").textContent = eSize >= 10 && eDiff === "hard" ? A.making + " Big hard ones can take a few seconds." : A.making;
     $("loading").hidden = false;
-    $("timer").textContent = fmt(0); $("best").textContent = "";
+    clock.best = null;
     setTip("");
     $("helper").innerHTML = "";
   }
   // under the clock: this kind's best time so far
   function showBest() {
     const b = cur && E(cur.ek).best;
-    $("best").textContent = b ? "best " + fmt(b) : "";
+    clock.best = b || null;
   }
   // New: a fresh puzzle of this kind; a puzzle with numbers or notes in it asks first
   const underWay = () => cur && !won && (vals.some((v) => v) || notes.some((v) => v) || xout.some((v) => v));
@@ -214,16 +214,10 @@
     if (!cur || won) return;
     store.set("save-" + cur.key, { id: cur.text, v: Array.from(vals), nt: Array.from(notes), xo: Array.from(xout), t: seconds, s: sel, h: hints });
   }
-  function startTimer() {
-    clearInterval(timerId);
-    $("timer").textContent = fmt(seconds);
-    timerId = setInterval(() => {
-      if (document.hidden || won || !$("howOverlay").classList.contains("hidden")) return;
-      seconds++;
-      $("timer").textContent = fmt(seconds);
-      if (seconds % 5 === 0) save();
-    }, 1000);
-  }
+  // the house clock (house-clock.js): it pauses by itself while the tab is hidden or a sheet is open, and the
+  // arcade's "Show the clock" switch can hide it
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: (s) => { if (won || !cur) return; seconds = s; if (s % 5 === 0) save(); } });
+  function startTimer() { clock.reset(seconds); clock.start(); }
   // ---------- board ----------
   // Also draws the little example in How to play (still = true: no taps).
   function buildBoard(box, Pz, still) {
@@ -497,7 +491,7 @@
   function checkWin() {
     if (won || P.white.some((i) => vals[i] !== P.sol[i])) return;
     won = true;
-    clearInterval(timerId);
+    seconds = clock.stop();
     store.del("save-" + cur.key);
     const e = E(cur.ek);
     const best = !e.best || seconds < e.best;
@@ -650,6 +644,7 @@
     $("howOverlay").classList.remove("hidden");
     $("howOverlay").querySelector(".card").scrollTop = 0;
   }
+  HOUSE_CLOCK.mountSwitch($("howClose").parentNode, $("howClose"));   // "Show the clock", one switch for the whole arcade
   function closeHow() { $("howOverlay").classList.add("hidden"); store.set("seenHow", true); }
 
   // ---------- setting up ----------

@@ -171,25 +171,31 @@
   const modeBtns = [...document.querySelectorAll(".mode")];
   function renderModes() {
     for (const b of modeBtns) b.setAttribute("aria-checked", String(b.dataset.mode === S.mode));
-    $("new-btn").querySelector(".t").textContent = { zen: "New board", levels: "Restart level", daily: "Start over" }[S.mode];
+    // Relax makes a new board (New, the house plus); a level and today's board start over (Restart)
+    const nb = $("new-btn"), fresh = S.mode === "zen";
+    nb.classList.toggle("hs-new", fresh);
+    nb.setAttribute("aria-label", fresh ? "New puzzle" : S.mode === "levels" ? "Restart level" : "Start today's board over");
+    nb.querySelector(".t").textContent = fresh ? "New" : "Restart";
+    const ic = nb.querySelector("i[data-hi]");
+    if (ic.dataset.hi !== (fresh ? "plus" : "restart")) { ic.dataset.hi = fresh ? "plus" : "restart"; ic.innerHTML = HOUSE_ICONS.svg(ic.dataset.hi); }
   }
-  const stat = (label, value, cls) => `<div class="stat"><span class="l">${label}</span><span class="v ${cls || ""}">${value}</span></div>`;
+  // the counters: house info chips (house-status.css), not buttons; a level's picker stays a little button beside them
+  const chipHtml = (parts) => { const el = document.createElement("span"); el.className = "hs-chip"; HOUSE_STATUS.chip(el, parts); return el.outerHTML; };
   function renderStats() {
     const m = M();
     let h = "";
-    if (S.mode === "zen") h = stat("Score", fmt(m.score)) + stat("Best", fmt(Math.max(m.best, m.score)));
+    if (S.mode === "zen") h = chipHtml([["Score", fmt(m.score)], ["Best", fmt(Math.max(m.best, m.score))]]);
     if (S.mode === "levels") {
       const t = lvTarget(m.level), pct = Math.min(100, (m.score / t) * 100);
-      h = `<div class="stat"><span class="l">Level</span><button class="lvl" id="lvl-btn" aria-label="Level ${m.level}, choose a level">${m.level} ${GEMS.icon("chevron")}</button></div>` +
-        stat("Score", `${fmt(m.score)}<small style="font-size:14px;color:var(--soft)"> / ${fmt(t)}</small>`) + stat("Moves left", m.movesLeft) +
-        `<div class="progress" aria-hidden="true"><i class="${pct >= 100 ? "full" : ""}" style="width:${pct}%"></i></div>`;
+      h = `<button class="lvl" id="lvl-btn" aria-label="Level ${m.level}, choose a level">Level ${m.level} ${GEMS.icon("chevron")}</button>` +
+        chipHtml([["Score", `${fmt(m.score)}/${fmt(t)}`]]) + chipHtml([["Moves left", m.movesLeft]]);
+      h = `<div class="hs-left">${h}</div><div class="progress" aria-hidden="true"><i class="${pct >= 100 ? "full" : ""}" style="width:${pct}%"></i></div>`;
+    } else if (S.mode === "daily") {
+      h = chipHtml([["Score", fmt(m.score)], ["Best today", fmt(Math.max(m.best[m.day] || 0, m.done ? m.score : 0))]]) + chipHtml([["Moves left", m.movesLeft]]);
     }
-    if (S.mode === "daily") {
-      const d = new Date(m.day + "T12:00:00");
-      h = stat("Today", d.toLocaleDateString("en-US", { month: "short", day: "numeric" }), "small") + stat("Score", fmt(m.score)) + stat("Moves left", m.movesLeft) +
-        stat("Best today", fmt(Math.max(m.best[m.day] || 0, m.done ? m.score : 0)));
-    }
+    if (S.mode !== "levels") h = `<div class="hs-left">${h}</div>`;
     $("stats").innerHTML = h;
+    $("stats").classList.toggle("with-bar", S.mode === "levels");
     const lb = $("lvl-btn"); if (lb) lb.onclick = openLevels;
   }
   const hintline = $("hintline");

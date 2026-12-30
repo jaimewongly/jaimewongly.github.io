@@ -21,6 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
     /* Snail Mail: a leaf-green title on the cream plate; a little snail bobs on the plate's corner */
@@ -30,7 +31,7 @@
     .hf-plate { overflow: visible; }
     .hf .sound-btn svg { stroke: #5a4636; } .hf .sound-btn .spk { fill: #fffaf3; } .hf .sound-btn .mute { stroke: #e0574b; }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="stylesheet" href="css/style.css?v=4">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cellipse cx='20' cy='31' rx='15' ry='6' fill='%23f6dcb2' stroke='%237a4e32' stroke-width='2.2'/%3E%3Ccircle cx='20' cy='18' r='12' fill='%23f08a7e' stroke='%237a4e32' stroke-width='2.2'/%3E%3Cpath d='M25 18a5 5 0 0 0-10 0a7 7 0 0 0 13 0' fill='none' stroke='%23cf6458' stroke-width='2'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -46,6 +47,8 @@
           </button></div>
         </div>
         <div class="pickers">
+          <!-- house rule (consistency pass 2026-12-30): New at the left end of the picker row, then one status strip -->
+          <button class="tool primary hs-new" id="new-btn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
           <div class="seg" id="size-seg" role="radiogroup" aria-label="Garden size">
             <button data-size="small" role="radio">Small</button>
             <button data-size="big" role="radio">Big</button>
@@ -56,11 +59,7 @@
             <button data-diff="hard" role="radio">Hard</button>
           </div>
         </div>
-        <div class="status">
-          <span>Tilts <b id="tilts">0</b></span>
-          <span class="par">Par <b id="par">0</b></span>
-          <span class="home-count" id="home-count"></span>
-        </div>
+        <div class="hs-strip"><div class="hs-left"><span class="hs-chip" id="prog"></span><span class="hs-chip" id="home-count"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
       </header>
 
       <main id="board-wrap">
@@ -76,9 +75,8 @@
 
       <nav class="tools">
         <button class="tool" id="undo-btn"><i data-hi="undo"></i> Undo</button>
-        <button class="tool" id="restart-btn">Restart</button>
         <button class="tool" id="hint-btn"><i data-hi="hint"></i> Hint</button>
-        <button class="tool primary" id="new-btn">New puzzle</button>
+        <button class="tool" id="restart-btn"><i data-hi="restart"></i> Restart</button>
       </nav>
     </section>
   </div>
@@ -124,21 +122,22 @@
         <li><b>Hint</b> shows which way to tilt next on a shortest way home.</li>
         <li><b>Undo</b> takes back a tilt, so trying things out is free.</li>
       </ul>
-      <div class="card-btns how-btns"><button class="cb-sw" id="marks-btn" role="switch" aria-checked="false"><span class="sw" aria-hidden="true"></span>Colour-blind marks</button><button class="tool primary" id="how-close">Got it</button></div>
+      <div class="card-btns how-btns"><div class="how-sws" id="how-sws"><button class="cb-sw" id="marks-btn" role="switch" aria-checked="false"><span class="sw" aria-hidden="true"></span>Colour-blind marks</button></div><button class="tool primary" id="how-close">Got it</button></div>
     </div>
   </div>
 
   <script src="../house/js/house-kit.js?v=20261229care"></script>
-  <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-icons.js?v=20261230consd"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="../house/js/props.js?v=20261229fix"></script>
   <script src="../house/js/trees.js?v=20261225c"></script>
-  <script src="js/garden.js?v=3"></script>
-  <script src="js/art.js?v=3"></script>
-  <script src="js/camel.js?v=3"></script>
+  <script src="js/garden.js?v=4"></script>
+  <script src="js/art.js?v=4"></script>
+  <script src="js/camel.js?v=4"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
-  <script src="js/winsound.js?v=3"></script>
-  <script src="js/sound.js?v=3"></script>
-  <script src="js/app.js?v=3"></script>
+  <script src="js/winsound.js?v=4"></script>
+  <script src="js/sound.js?v=4"></script>
+  <script src="js/app.js?v=4"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

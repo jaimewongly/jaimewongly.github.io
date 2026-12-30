@@ -53,7 +53,6 @@
   // drawn icons on the buttons (no emoji anywhere)
   document.querySelectorAll('[data-ic]').forEach((e) => { e.innerHTML = Art.icon(e.dataset.ic); });
   // the Hint bulb gives its little wiggle each time it's used
-  $('hintBtn').addEventListener('click', () => { const b = $('hintBtn').querySelector('.ic-hint'); b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); });
 
   /* ---------- the deck's pictures, made once and reused ---------- */
   let deck, faceCache = new Map(), backSvg = '';
@@ -77,7 +76,8 @@
   }
 
   /* ---------- current game ---------- */
-  let gkey, g, ms = 0, hist = [], locked = false, lastTick = 0;
+  let gkey, g, ms = 0, hist = [], locked = false;
+  const clock = HOUSE_CLOCK.make({ el: $('clock'), onTick: (s) => { if (!locked) ms = s * 1000; } });
   const els = new Map(), cardOf = new Map(), where = new Map();
   const board = $('board');
   const slots = [];
@@ -91,7 +91,7 @@
       const seed = isDaily() ? dayNum(today()) * 7919 + 17 : (Math.random() * 2 ** 31) >>> 0;
       saved = S.games[gkey] = { g: Spider.deal(suits(), seed), ms: 0 };
     }
-    g = saved.g; ms = saved.ms || 0; hist = []; locked = Spider.won(g); hintK = 0; tipMsg = null;
+    g = saved.g; ms = saved.ms || 0; clock.reset(ms / 1000); hist = []; locked = Spider.won(g); hintK = 0; tipMsg = null;
     // fresh card elements for this game
     els.forEach((el) => el.remove()); els.clear(); cardOf.clear();
     const all = [...g.cols.flat(), ...g.stock];
@@ -261,14 +261,16 @@
   /* ---------- status, picker ---------- */
   const fmt = (t) => { const s = Math.floor(t / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   function refresh() {
-    $('score').textContent = g.score;
-    $('moves').textContent = g.moves; $('movesLbl').textContent = g.moves === 1 ? 'move' : 'moves';
-    $('timer').textContent = fmt(ms);
-    $('timerWrap').hidden = !S.settings.timer;
+    HOUSE_STATUS.chip($('prog'), [['Score', g.score], ['Moves', g.moves]]);
+    // the house clock runs once the first move is made, until the win (it pauses by itself under any sheet)
+    if (!locked && g.moves > 0) { if (!clock.running) clock.start(ms / 1000); }
+    else if (clock.running) ms = clock.stop() * 1000;
+    else clock.reset(ms / 1000);
+    const st = stat();
+    clock.best = st.fastest ? st.fastest / 1000 : null;   // the fastest win at this level (or the fastest Daily)
     $('undoBtn').disabled = locked || !hist.length;
     $('hintBtn').disabled = locked;
-    const st = stat();
-    $('daily').innerHTML = isDaily() ? IC('daily') + 'Today’s deal' : st.won ? `${st.won} won · best ${st.best}` : '';
+    $('restartBtn').hidden = !isDaily();
     tipLine();
   }
   function renderPickers() {
@@ -277,7 +279,6 @@
       .map(([v, nm, ds]) => `<button class="pm-card${m === v ? ' on' : ''}" role="radio" aria-checked="${m === v}" data-mode="${v}"><span class="nm">${nm}</span><span class="ds">${ds}</span></button>`).join('');
     $('diffRow').hidden = isDaily();
     $('diffs').innerHTML = [1, 2, 4].map((n) => `<button data-suits="${n}" aria-pressed="${n === S.settings.suits}">${DIFF[n][0]}<small>${DIFF[n][1]}</small></button>`).join('');
-    $('newLbl').textContent = isDaily() ? 'Restart' : 'New deal';
     $('winNext').textContent = isDaily() ? 'Play Classic' : 'New deal';
   }
   const switchTo = (f) => { persist(); f(); save(); start(); requestAnimationFrame(() => { layout(); render(false); }); };
@@ -403,12 +404,15 @@
     tipMsg = null; clearHint(); SND.tap(); SND.buzz('light');
     render(true); persist(); refresh(); checkStuck();
   });
-  $('newBtn').addEventListener('click', () => {
+  // New (Classic, in the difficulty row) and Restart (a Daily, in the tool row): a game under way asks first
+  const freshDeal = () => {
     if (g.moves > 0 && !Spider.won(g)) { $('cfTitle').textContent = isDaily() ? 'Start today’s deal over?' : 'Start a new deal?';
       $('cfText').textContent = isDaily() ? 'You’ll get the very same cards again, from the beginning.' : 'This game will be counted as not finished.';
       $('cfYes').textContent = isDaily() ? 'Restart' : 'New deal'; $('confirm').hidden = false; $('cfNo').focus(); return; }
     start({ fresh: true });
-  });
+  };
+  $('newBtn').addEventListener('click', freshDeal);
+  $('restartBtn').addEventListener('click', freshDeal);
   $('cfNo').addEventListener('click', () => ($('confirm').hidden = true));
   $('cfYes').addEventListener('click', () => { $('confirm').hidden = true; start({ fresh: true }); });
   $('confirm').addEventListener('click', (e) => { if (e.target.id === 'confirm') $('confirm').hidden = true; });
@@ -515,15 +519,10 @@
   });
 
   /* ---------- timer ---------- */
-  const running = () => !locked && g && g.moves > 0 && !document.hidden && $('how').hidden && $('settings').hidden && $('confirm').hidden;
-  setInterval(() => {
-    const now = performance.now();
-    if (running() && lastTick) ms += now - lastTick;
-    lastTick = now;
-    if (g) $('timer').textContent = fmt(ms);
-  }, 250);
+  // the house clock (house-clock.js, consistency pass 2026-12-30) counts the time; refresh() starts and stops it
+  const running = () => clock.running && !document.hidden && $('how').hidden && $('settings').hidden && $('confirm').hidden;
   setInterval(() => { if (running()) persist(); }, 5000);
-  document.addEventListener('visibilitychange', () => { lastTick = performance.now(); if (document.hidden && g) persist(); else soundHinted = false; });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && g) persist(); else soundHinted = false; });
   /* Double Bubble's hintTap: after coming back to the page, if a touch didn't wake the sound, say how (once per visit) */
   let soundHinted = false;
   document.addEventListener('pointerup', () => setTimeout(() => {
@@ -537,6 +536,7 @@
   const GRACE = 1200;
   const chipOff = () => { if (skipChip) { skipChip.remove(); skipChip = null; } };
   function win() {
+    if (clock.running) ms = clock.stop() * 1000;
     locked = true; clearHint(); tipMsg = null;
     const st = stat(), score = g.score, t = Math.round(ms);
     const isBest = score > (st.best || 0), isFast = !st.fastest || t < st.fastest;
@@ -583,7 +583,7 @@
     const fanCard = (c, a) => `<g transform="rotate(${a} 60 150)">${Art.card(c, deck).replace('<svg ', '<svg x="34" y="22" width="52" height="73" ')}</g>`;
     $('winArt').innerHTML = `<svg viewBox="0 12 120 92" aria-hidden="true">${fanCard({ suit: 'spades', rank: 13 }, -16)}${fanCard({ suit: 'hearts', rank: 12 }, 0)}${fanCard({ suit: 'spades', rank: 1 }, 16)}</svg>`;
     $('winTitle').textContent = isDaily() ? 'Today’s deal is done!' : 'All eight runs home!';
-    $('winInfo').textContent = `${isDaily() ? 'Daily' : DIFF[S.settings.suits][0] + ' · ' + DIFF[S.settings.suits][1]} · score ${score} · ${g.moves} moves${S.settings.timer ? ' · ' + fmt(t) : ''}`;
+    $('winInfo').textContent = `${isDaily() ? 'Daily' : DIFF[S.settings.suits][0] + ' · ' + DIFF[S.settings.suits][1]} · score ${score} · ${g.moves} moves${HOUSE_CLOCK.shown() ? ' · ' + fmt(t) : ''}`;
     const st = stat();
     $('winBest').innerHTML = isDaily() ? IC('daily') + 'Come back tomorrow for a new one' : isBest ? IC('star') + (st.won > 1 ? 'New best score!' : 'Your first win at this level!') : `Best score ${st.best} · ${st.won} won`;
     $('win').hidden = false; winOverBoard(); $('winNext').focus(); SND.buzz('success');
@@ -728,25 +728,25 @@
     // one card design left (Suit Buddies), so there is nothing to choose: the picker and its label stay out of sight
     const oneDeck = Object.keys(Art.DECKS).length < 2; [$('deckChoices'), $('deckChoices').previousElementSibling].forEach((el) => (el.style.display = oneDeck ? 'none' : ''));
     $('backChoices').innerHTML = Art.BACKS.map((b) => `<button role="radio" aria-checked="${b === S.settings.back}" data-back="${b}" aria-label="${Art.BACK_NAMES[b] || b} back"><span class="prev">${Art.back({ back: b })}</span></button>`).join('');
-    $('optFour').checked = S.settings.four; $('optTimer').checked = S.settings.timer; $('optSound').checked = S.settings.sound;
+    $('optFour').checked = S.settings.four;$('optSound').checked = S.settings.sound;
   }
   function restyle() { setDeck(); els.forEach((el) => (el._key = '')); render(false); renderSettings(); save(); }
   function openSettings() { renderSettings(); $('settings').hidden = false; $('setClose').focus(); }
-  function closeSettings() { $('settings').hidden = true; lastTick = performance.now(); }
+  function closeSettings() { $('settings').hidden = true; }
   $('setBtn').addEventListener('click', () => { SND.tap(); openSettings(); });
   $('setClose').addEventListener('click', closeSettings);
   $('settings').addEventListener('click', (e) => { if (e.target.id === 'settings') closeSettings(); });
   $('deckChoices').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S.settings.deck = b.dataset.deck; SND.tap(); restyle(); });
   $('backChoices').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S.settings.back = b.dataset.back; SND.tap(); restyle(); });
   $('optFour').addEventListener('change', (e) => { S.settings.four = e.target.checked; restyle(); });
-  $('optTimer').addEventListener('change', (e) => { S.settings.timer = e.target.checked; save(); refresh(); });
   $('optSound').addEventListener('change', (e) => { S.settings.sound = e.target.checked; SND.set(S.settings.sound); save(); if (S.settings.sound) { SND.unlock(); SND.tap(); } });
-  const openHow = () => HowTo.open(deck, () => { S.settings.seenHow = true; save(); lastTick = performance.now(); });
+  const openHow = () => HowTo.open(deck, () => { S.settings.seenHow = true; save(); });
   $('helpBtn').addEventListener('click', () => { SND.tap(); openHow(); });
   $('setHow').addEventListener('click', () => { closeSettings(); openHow(); });
 
   /* ---------- go ---------- */
   $('orn').innerHTML = '<i class="thread"></i>' + Art.lacey('idle');
+  HOUSE_CLOCK.mountSwitch($('settings').querySelector('.dialog'), $('settings').querySelector('.row'));   // "Show the clock", one switch for the whole arcade
   setDeck();
   start();
   if ('ResizeObserver' in window) new ResizeObserver(() => { if (g) { layout(); render(false); } }).observe($('mat'));

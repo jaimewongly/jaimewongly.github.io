@@ -30,7 +30,6 @@
   // ---------- game state ----------
   // G.edges: 0 nothing, 1 line, 2 "no line" mark
   let G = null, GKEY = "", undo = [], openToken = 0;
-  let runFrom = 0, timerId = 0;
 
   // ---------- making puzzles (in a worker, so the page never freezes) ----------
   let worker = null, reqId = 0;
@@ -55,17 +54,19 @@
     });
   }
 
-  // ---------- the timer ----------
-  function elapsed() { return G ? G.time + (runFrom ? performance.now() - runFrom : 0) : 0; }
-  function startClock() { if (!G || G.done || runFrom || document.hidden) return; runFrom = performance.now(); clearInterval(timerId); timerId = setInterval(showTime, 500); showTime(); }
-  function stopClock() { if (runFrom && G) { G.time += performance.now() - runFrom; } runFrom = 0; clearInterval(timerId); showTime(); }
-  function showTime() { $("time").textContent = fmt(elapsed()); }
-  document.addEventListener("visibilitychange", () => { if (document.hidden) { stopClock(); persist(); } else if (G && G.started) startClock(); });
-  window.addEventListener("pagehide", () => { stopClock(); persist(); });
+  // ---------- the timer: the house clock (house-clock.js, consistency pass 2026-12-30) ----------
+  // It counts from the first stroke, pauses by itself while the tab is hidden or a sheet is open, and the
+  // "Show the clock" switch can hide it (the best still counts). G.time stays in ms, as the saves always had it.
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: (s) => { if (G && !G.done) G.time = Math.max(G.time, s * 1000); } });
+  function startClock() { if (!G || G.done || clock.running) return; clock.start(G.time / 1000); }
+  function stopClock() { if (clock.running && G && !G.done) G.time = Math.max(G.time, clock.stop() * 1000); else clock.stop(); }
+  function showTime() { if (!clock.running) clock.reset(G ? G.time / 1000 : 0); }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) persist(); });
+  window.addEventListener("pagehide", () => persist());
 
   function persist() {
     if (!G) return;
-    if (runFrom) { G.time += performance.now() - runFrom; runFrom = performance.now(); }
+    if (clock.running && !G.done) G.time = Math.max(G.time, clock.sec * 1000);
     store.games[GKEY] = G;
     save();
   }
@@ -84,18 +85,19 @@
     const p = await makePuzzle(n, diff, null);
     if (token !== openToken) return;   // picked something else meanwhile
     showLoading(false);
-    if (!p) { say("Hmm, that one didn't string together. Tap New puzzle to try again."); return; }
+    if (!p) { say("Hmm, that one didn't string together. Tap New to try again."); return; }
     setGame(key, { n, diff, beads: p.beads, solution: p.solution, edges: new Array(p.solution.length).fill(0), time: 0, done: false, started: false });
     persist();
   }
 
   function setGame(key, g) {
     GKEY = key; G = g; undo = [];
+    clock.reset(G.time / 1000);
     if (!Array.isArray(G.edges) || G.edges.length !== G.solution.length) G.edges = new Array(G.solution.length).fill(0);
     showLoading(false);
     buildBoard(); refresh(true); updateBars();
     $("board-wrap").classList.toggle("won", !!G.done);
-    if (G.done) { rainbow(true); sail(false); say("Solved! Tap New puzzle for another."); }
+    if (G.done) { rainbow(true); sail(false); say("Solved! Tap New for another."); }
     else if (G.started) { startClock(); defaultHint(); }
     else defaultHint();
     showTime();
@@ -327,7 +329,12 @@
     SND.tick(); SND.buzz("light"); refresh(true); persist(); $("undo-btn").disabled = false;
     say("Fresh start! Undo brings your lines back.");
   });
-  $("new-btn").addEventListener("click", () => openGame(true));
+  // New asks first in the house sheet, but only when this board has lines on it
+  $("new-btn").addEventListener("click", () => {
+    if (G && !G.done && G.edges.some((v) => v)) { $("new-ask").returnValue = ""; $("new-ask").showModal(); }
+    else openGame(true);
+  });
+  $("new-ask").addEventListener("close", () => { if ($("new-ask").returnValue === "yes") openGame(true); });
   $("hint-btn").addEventListener("click", hint);
 
   // Hint: first point out a line that isn't part of the answer; otherwise draw one more piece of the loop
@@ -370,6 +377,7 @@
     stopClock();
     G.done = true;
     const t = G.time, bk = bestKey();
+    clock.reset(t / 1000);   // the clock and the win card always show the same time
     const prevBest = store.best[bk];
     const newBest = !prevBest || t < prevBest;
     if (newBest) store.best[bk] = t;
@@ -565,7 +573,7 @@
     $("sizes").innerHTML = SIZES.map((n) => `<button class="tab${n === store.n ? " active" : ""}" data-n="${n}" aria-pressed="${n === store.n}">${n}×${n}</button>`).join("");
     $("diffs").innerHTML = DIFFS.map((d) => `<button class="tab${d === store.diff ? " active" : ""}" data-d="${d}" aria-pressed="${d === store.diff}">${DIFF_NAME[d]}</button>`).join("");
     const b = store.best[bestKey()];
-    $("best").textContent = b ? fmt(b) : "–";
+    clock.best = b ? b / 1000 : null;
     lockTools();
   }
   function lockTools() {
@@ -601,6 +609,7 @@
   $("settings-btn").addEventListener("click", () => {
     $("opt-sound").checked = store.sound; $("opt-mistakes").checked = store.mistakes; $("settings").showModal();
   });
+  HOUSE_CLOCK.mountSwitch($("settings"), $("settings-done"));   // "Show the clock", one switch for the whole arcade
   $("opt-sound").addEventListener("change", (e) => { store.sound = e.target.checked; SND.set(store.sound); save(); });
   $("opt-mistakes").addEventListener("change", (e) => { store.mistakes = e.target.checked; save(); if (G) { refresh(true); defaultHint(); } });
   // How to play closes on a tap anywhere: the sheet itself or the dimmed page around it (plus its button and Escape)

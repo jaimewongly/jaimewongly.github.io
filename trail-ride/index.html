@@ -19,8 +19,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
-  <link rel="stylesheet" href="css/style.css?v=20261230pills">
+  <link rel="stylesheet" href="css/style.css?v=20261230cons">
 </head>
 <body>
   <header class="hf">
@@ -42,11 +43,12 @@
       <div class="tabs" id="lenSeg" role="radiogroup" aria-label="Word length">
         <button data-len="3" role="radio">3 letters</button><button data-len="4" role="radio">4 letters</button><button data-len="5" role="radio">5 letters</button>
       </div>
-      <button class="newb" id="newBtn" data-no-tap aria-label="New trail"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg><span>New</span></button>
+      <!-- house rule (consistency pass 2026-12-30): New at the left end of the difficulty row, then one status strip -->
+      <button class="newb hs-new" id="newBtn" data-no-tap aria-label="New trail"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
       <div class="tabs" id="diffSeg" role="radiogroup" aria-label="Trail">
         <button data-diff="easy" role="radio">Easy</button><button data-diff="medium" role="radio">Medium</button><button data-diff="hard" role="radio">Hard</button>
       </div>
-      <div class="tally"><span id="parPill"></span><span id="stepPill"></span></div>
+      <div class="hs-strip tally"><div class="hs-left"><span class="hs-chip" id="stepPill"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
     </div>
     <p class="skip-note" id="skipNote" hidden>Tap to skip</p>
     <button class="goal-peek" id="goalPeek" hidden aria-label="Show the lookout"></button>
@@ -58,8 +60,8 @@
     <div class="dock" id="dock">
       <div class="actions">
         <button class="act" id="undoBtn" data-no-tap><i data-hi="undo"></i>Undo</button>
-        <button class="act" id="restartBtn" data-no-tap aria-label="Restart this trail"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.6 13.2a6.6 6.6 0 1 0 2.3-5.6" fill="none" stroke="#7a4e32" stroke-width="5.6" stroke-linecap="round"/><path d="M5.6 13.2a6.6 6.6 0 1 0 2.3-5.6" fill="none" stroke="#fffaf3" stroke-width="2.4" stroke-linecap="round"/><path d="M3.4 3.8l6.2 3.4-5.6 4.2Z" fill="#fffaf3" stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Restart</button>
         <button class="act" id="hintBtn" data-no-tap><i data-hi="hint"></i>Hint</button>
+        <button class="act" id="restartBtn" data-no-tap aria-label="Restart this trail"><i data-hi="restart"></i>Restart</button>
       </div>
       <div class="kb" id="kb" aria-label="Letter keys"></div>
     </div>
@@ -124,7 +126,7 @@
     <div class="sheet sheet-small" role="dialog" aria-modal="true" aria-labelledby="setTitle">
       <button class="sheet-x" id="setX" aria-label="Close"><i data-hi="close"></i></button>
       <h2 id="setTitle">Settings</h2>
-      <div class="set-list">
+      <div class="set-list" id="setList">
         <button class="set-row" id="soundRow" role="switch" aria-checked="true"><span class="ico-slot"><i data-hi="sound"></i></span><span class="set-label">Sound</span><span class="switch" aria-hidden="true"><span></span></span></button>
         <button class="set-row" id="musicRow" role="switch" aria-checked="true"><span class="ico-slot"><i data-hi="music"></i></span><span class="set-label">Music</span><span class="switch" aria-hidden="true"><span></span></span></button>
         <button class="set-row" id="newRow"><span class="ico-slot"><i data-hi="arrow"></i></span><span class="set-label">New trail</span></button>
@@ -136,13 +138,14 @@
   </div>
 
   <script src="../house/js/house-kit.js?v=20261229care"></script>
-  <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-icons.js?v=20261230consd"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="js/words.js?v=20261228b"></script>
   <script src="js/ladder.js?v=20261228a"></script>
   <script src="js/art.js?v=20261228star"></script>
   <script src="js/sound.js?v=20261228star"></script>
   <script src="js/music.js?v=20261228a"></script>
-  <script src="js/game.js?v=20261230pillsb"></script>
+  <script src="js/game.js?v=20261230consb"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

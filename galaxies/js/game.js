@@ -99,6 +99,7 @@
     hist = g.hist || []; done = !!g.done; hintsUsed = g.hints || 0;
     fullNoted = own.every(v => v >= 0);   // a saved full board says "so close" only after a new move
     elapsed = g.time || 0;
+    clock.reset(elapsed / 1000);
     sel = -1;
     stopWinShow();
     lfFloor = null;
@@ -114,22 +115,21 @@
 
   function persist() {
     if (!G) return;
+    if (clock.running && !done) elapsed = Math.max(elapsed, clock.sec * 1000);
     Object.assign(G, { own: Array.from(own), hist: hist.slice(-400), time: Math.round(elapsed), done, hints: hintsUsed });
     S.games[gameKey(n, diff)] = G;
     save();
   }
 
-  // ---------- timer ----------
-  let elapsed = 0, timerId = 0, tickStart = 0;
-  function startTimer() { clearInterval(timerId); tickStart = performance.now(); timerId = setInterval(tick, 250); showTime(); }
-  function tick() {
-    if (done || busy || document.hidden) { tickStart = performance.now(); return; }
-    const now = performance.now(); elapsed += now - tickStart; tickStart = now; showTime();
-  }
+  // ---------- timer: the house clock (house-clock.js, consistency pass 2026-12-30) ----------
+  // It pauses by itself while the tab is hidden or a sheet is open; the "Show the clock" switch can hide it (the
+  // best still counts). elapsed stays in ms, as the saves always had it.
+  let elapsed = 0;
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: s => { if (!done) elapsed = Math.max(elapsed, s * 1000); } });
+  function startTimer() { if (!done) clock.start(elapsed / 1000); }
   const fmt = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60;
     return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(ss).padStart(2, "0"); };
-  function showTime() { $("time").textContent = fmt(elapsed); }
-  document.addEventListener("visibilitychange", () => { tickStart = performance.now(); if (document.hidden) persist(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) persist(); });
   window.addEventListener("pagehide", persist);
   setInterval(() => { if (!done && G) persist(); }, 5000);
 
@@ -281,7 +281,7 @@
     // the headboard fills the space between whatever sits above the board and the board's top edge (never over it);
     // its two posts may rise higher at the corners, where nothing sits above them
     let lim = a.top + 8, plim = a.top + 8;
-    for (const e of document.querySelectorAll(".hf-plate, .hf-orn, .hf-btn, .status, .optrow")) { const r = e.getBoundingClientRect();
+    for (const e of document.querySelectorAll(".hf-plate, .hf-orn, .hf-btn, .hs-strip .hs-chip, .optrow")) { const r = e.getBoundingClientRect();
       if (!r.height || r.bottom > b.top + 1) continue;
       if (r.right > b.left && r.left < b.right) lim = Math.max(lim, r.bottom);
       if ((r.right > b.left && r.left < b.left + 24) || (r.left < b.right && r.right > b.right - 24)) plim = Math.max(plim, r.bottom); }
@@ -290,7 +290,7 @@
     if (hk !== headKey) { headKey = hk; HEAD.innerHTML = TH.room.headboard(hw, hh, ph); }
     const hTop = Math.max(hh, hh < 34 ? ph : hh);
     // the fireflies on the wall keep well clear of every button, pill, word and the bed (they drift a few px)
-    const ui = [...document.querySelectorAll(".hf-plate, .hf-orn, .hf-btn, .tab, .optrow .lb, .pill, .btn, .hint, .wallart svg, #board")].map(e => e.getBoundingClientRect()).filter(r => r.width);
+    const ui = [...document.querySelectorAll(".hf-plate, .hf-orn, .hf-btn, .tab, .optrow .lb, .hs-chip, .btn, .hint, .wallart svg, #board")].map(e => e.getBoundingClientRect()).filter(r => r.width);
     for (const f of document.querySelectorAll(".room .ff")) { f.style.visibility = ""; const r = f.getBoundingClientRect(); if (!r.width) continue;
       if (ui.some(u => r.right + 22 > u.left && r.left - 22 < u.right && r.bottom + 22 > u.top && r.top - 22 < u.bottom) || r.top + 22 > parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--floor-y"))) f.style.visibility = "hidden"; }
     HEAD.style.cssText = `left:${(b.left - a.left).toFixed(1)}px;top:${(b.top - a.top - hTop).toFixed(1)}px`;
@@ -406,7 +406,7 @@
     if (tipOverride) return;
     let t;
     const anyPainted = own.some((v, k) => v >= 0 && coreOf[k] < 0);
-    if (done) t = "Solved! Tap Next puzzle for another.";
+    if (done) t = "Solved! Tap New for another.";
     else if (isTeach(G) && !fin[0]) t = "Tip: the top-left face is in the middle of a square, so grow that monster the same amount on every side.";
     else if (isTeach(G)) t = "Lovely! Every face is the exact centre of its monster, even when it sits on a line.";
     else if (!anyPainted) t = ready.some(Boolean) ? "Some little monsters are happy already. Tap another face to start." : TH.words.startTip;
@@ -637,6 +637,7 @@
   function checkWin() {
     if (!own.every(v => v >= 0) || !finished().solved) return;
     done = true; tipOverride = ""; clearTimeout(tipTimer);
+    elapsed = Math.max(elapsed, clock.stop() * 1000); clock.reset(elapsed / 1000);   // the clock and the card show the same time
     const bk = bestKey(n, diff), prevBest = S.best[bk], newBest = !prevBest || elapsed < prevBest;
     if (newBest) S.best[bk] = Math.round(elapsed);
     S.endless[sd(n, diff)] = (S.endless[sd(n, diff)] || 0) + 1;
@@ -686,7 +687,6 @@
     $("r-title").textContent = TH.words.winTitle;
     $("r-sub").innerHTML = sub;
     if (instant) return;
-    if (newBest) $("best-pill").classList.add("new-best");
     let lfRan = false;
     const toCard = () => { lfStop(true); stopWinShow(); placeRibbon(); $("ribbon").classList.add("show"); cardAt = performance.now(); SND.buzz("success", show || lfRan ? 0 : 2.2); /* the very end of the win show (after the stomp tune when motion is reduced) */ if (show) setTimeout(eyeRain, 150); };
     // then the monster under the bed brings out what he found (Lost and found), and the card comes up after him
@@ -1001,10 +1001,8 @@
     $("sizes").innerHTML = SIZES.map(s => `<button class="tab ${s === n ? "active" : ""}" data-n="${s}">${s}×${s}</button>`).join("");
     $("diffs").innerHTML = DIFFS.map(d => `<button class="tab ${d === diff ? "active" : ""}" data-d="${d}">${DIFF_NAME[d]}</button>`).join("");
     const best = S.best[bestKey(n, diff)];
-    $("best").textContent = best ? fmt(best) : "–";
-    $("best-pill").classList.remove("new-best");
-    $("num").innerHTML = `${HOUSE_ICONS.svg("endless")} ${S.endless[sd(n, diff)] || 0}`;
-    $("new-btn").textContent = done ? "Next puzzle" : "New puzzle";
+    clock.best = best ? best / 1000 : null;
+    HOUSE_STATUS.chip($("num"), [["Solved", S.endless[sd(n, diff)] || 0]]);
   }
 
   $("sizes").addEventListener("click", ev => {
@@ -1021,7 +1019,13 @@
     SND.tap();
     loadGame(n, diff, true);
   }
-  $("new-btn").addEventListener("click", next);
+  // New asks first in the house sheet, but only when this board has monsters grown on it
+  $("new-btn").addEventListener("click", () => {
+    if (busy) return;
+    if (!done && own && own.some((v, k) => v >= 0 && coreOf[k] < 0)) { SND.tap(); $("new-ask").returnValue = ""; $("new-ask").showModal(); }
+    else next();
+  });
+  $("new-ask").addEventListener("close", () => { if ($("new-ask").returnValue === "yes") next(); });
   $("next-btn").addEventListener("click", next);
   $("admire-btn").addEventListener("click", () => { SND.tap(); hideRibbon(); });
   // a tap around the win card closes it, the same as Admire it (wins.md); a tap on the card or a button does what it did.
@@ -1205,6 +1209,7 @@
     $("opt-sound").checked = S.opts.sound; $("opt-mistakes").checked = S.opts.mistakes; $("opt-mirror").checked = S.opts.mirror;
     $("settings").showModal();
   });
+  HOUSE_CLOCK.mountSwitch($("settings"), $("settings-done"));   // "Show the clock", one switch for the whole arcade
   $("opt-sound").addEventListener("change", e => { S.opts.sound = e.target.checked; SND.set(S.opts.sound); save(); if (S.opts.sound) SND.tap(); });
   $("opt-mistakes").addEventListener("change", e => { S.opts.mistakes = e.target.checked; save(); renderAll(); });
   $("opt-mirror").addEventListener("change", e => { S.opts.mirror = e.target.checked; save(); });

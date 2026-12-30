@@ -64,13 +64,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
   font-size: 15.5px; font-weight: 500; color: var(--ink); box-shadow: 0 3px 0 #e3c4a8; }
 .tab.active { background: var(--accent); color: #fffaf3; box-shadow: 0 3px 0 var(--accent-deep); }
 
-.status { display: flex; gap: 6px; justify-content: center; margin: 8px 0 2px; flex-wrap: wrap; }
-.pill { display: flex; align-items: center; gap: 6px; background: var(--cream); border: 2px solid #ecd9c6; border-radius: 999px;
-  padding: 1px 10px; min-height: 32px; font-size: 16px; }
-.pill b { font-weight: 600; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 4px; }
-.pill .lbl { color: var(--ink-soft); font-size: 14px; display: flex; align-items: center; }
-.pill svg { width: 17px; height: 17px; }
-.pill.new-best { background: #fff1c9; border-color: #e8c66a; }
+/* New, at the left end of the difficulty row (house rule, consistency pass 2026-12-30): a cream pill like the tabs */
+.optrow.diffrow { gap: 6px; }
+.diffrow .tabs { flex-wrap: nowrap; }
+.tab.hs-new { padding: 0 12px 0 9px; }
+/* the house status strip under the pickers: SOLVED on the left, the clock on the right (house-status.css) */
+.hs-strip { --hs-ink: var(--ink); width: min(100%, 460px); margin: 7px auto 0; padding: 0 2px; }
 
 /* ---------- board: customers round the edge, cakes on the counter ---------- */
 .board-wrap { flex: 1; min-height: 0; display: flex; padding: 2px 0 4px; }
@@ -206,12 +205,16 @@ kbd { font-family: inherit; background: var(--cream); border: 1.5px solid #e3c4a
 .toggle { display: flex; gap: 12px; align-items: flex-start; margin: 12px 0; font-size: 17px; cursor: pointer; }
 .toggle input { width: 22px; height: 22px; accent-color: var(--accent); margin-top: 2px; flex: none; }
 .toggle small { display: block; font-size: 14px; color: var(--ink-soft); }
+/* "Start a new puzzle?" (only asked when the counter has cakes of yours on it) */
+.sheet.ask { width: min(92vw, 360px); text-align: center; }
+.sheet .ask-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.sheet .hs-sw { display: flex; margin: 6px 0 0; }
 
 /* ---------- small screens ---------- */
 @media (max-width: 520px) {
   .hf { padding-bottom: 4px; }
   .tab { min-height: 34px; padding: 0 10px; font-size: 15px; }
-  .pill { font-size: 15px; padding: 0 9px; min-height: 30px; }
+  .tab.hs-new { padding: 0 10px 0 8px; }
   .btn { padding: 0 10px; font-size: 15.5px; gap: 4px; }
   .controls { gap: 6px; }
   .hint { font-size: 13.5px; }
@@ -251,9 +254,7 @@ kbd { font-family: inherit; background: var(--cream); border: 1.5px solid #e3c4a
 @media (min-width: 700px) and (min-height: 700px) {
   .optrow { width: min(100%, 560px); }
   .tab { min-height: 42px; padding: 0 15px; font-size: 18px; }
-  .pill { font-size: 18.5px; min-height: 38px; padding: 1px 13px; }
-  .pill .lbl { font-size: 16px; }
-  .pill svg { width: 20px; height: 20px; }
+  .hs-strip { width: min(100%, 560px); }
   .pad { width: min(100%, 640px); gap: 8px; }
   .key { max-width: 84px; min-height: 70px; border-radius: 16px; }
   .key svg.pc { width: 40px; height: 40px; }
@@ -283,7 +284,7 @@ kbd { font-family: inherit; background: var(--cream); border: 1.5px solid #e3c4a
   .side-r { align-items: flex-start; }
   .side-l > *, .side-r > * { width: min(100%, 340px); margin: 0; }
   .side-l .optrow, .side-l .tabs { justify-content: flex-start; }
-  .side-l .status { justify-content: flex-start; }
+  .side-l .diffrow { flex-wrap: wrap; }
   .board-wrap { grid-column: 2; grid-row: 2; }
   .side-r .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .side-r .key { max-width: none; }

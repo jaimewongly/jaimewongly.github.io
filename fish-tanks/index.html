@@ -17,7 +17,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
-  <link rel="stylesheet" href="css/style.css?v=20261230glow2">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
+  <link rel="stylesheet" href="css/style.css?v=20261230cons">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
     /* Fish Tanks: teal title; the coral fish swims at the plate's corner and blows bubbles */
@@ -46,9 +47,12 @@
          a tap opens that board's own puzzle, just as she left it, or a fresh one -->
     <div class="opts">
       <div class="tabs" id="sizeTabs" role="radiogroup" aria-label="Board size"></div>
-      <button class="tool new-btn" id="newBtn" aria-label="New puzzle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>New</span></button>
-      <div class="tabs small" id="diffTabs" role="radiogroup" aria-label="Difficulty"></div>
-      <div class="clock"><span class="timer" id="timer" aria-label="Time">0:00</span><span class="best" id="best"></span></div>
+      <!-- house rule (consistency pass 2026-12-30): New at the left end of the difficulty row, then one status strip -->
+      <div class="diff-row">
+        <button class="tool new-btn hs-new" id="newBtn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
+        <div class="tabs small" id="diffTabs" role="radiogroup" aria-label="Difficulty"></div>
+      </div>
+      <div class="hs-strip"><div class="hs-left"></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
     </div>
     <div class="board-wrap" id="boardWrap">
       <div id="board" aria-label="Puzzle board"></div>
@@ -70,8 +74,8 @@
         <button id="modeWater" class="on" role="radio" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4.2 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 3-6.8 6-11Z" fill="#8fdde6" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/></svg>Water</button>
         <button id="modeAir" role="radio" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" stroke="#c6a58c" stroke-width="3" stroke-linecap="round"/></svg>Air</button>
       </div>
-      <button class="tool" id="undoBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H5V3M5.5 7.5A8 8 0 1 1 4 13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Undo</button>
-      <button class="tool" id="restartBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Restart</button>
+      <button class="tool" id="undoBtn"><i data-hi="undo"></i>Undo</button>
+      <button class="tool" id="restartBtn"><i data-hi="restart"></i>Restart</button>
       <button class="tool" id="soundBtn" aria-pressed="true">Sound</button>
     </div>
   </main>
@@ -128,14 +132,15 @@
 </div>
 
 <script src="../house/js/house-kit.js?v=20261229care"></script>
-<script src="../house/js/house-icons.js?v=20261224"></script>
+<script src="../house/js/house-icons.js?v=20261230conse"></script>
+<script src="../house/js/house-clock.js?v=20261230cons"></script>
 <script src="js/sea.js?v=20261230wall"></script>
 <script src="js/art.js?v=20261230glow2b"></script>
 <script src="../house/js/winfx.js?v=20261224"></script>
 <script src="js/winsound.js?v=20261222w"></script>
 <script src="js/sound.js?v=20261227wake"></script>
 <script src="js/gen.js?v=20261227endless"></script>
-<script src="js/game.js?v=20261230glow2c"></script>
+<script src="js/game.js?v=20261230consb"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

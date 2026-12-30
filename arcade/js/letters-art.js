@@ -6,7 +6,7 @@
  * and so do the nine who joined on 2026-12-30 (Pip, Pudding, Snowball, Lenteja, Luigi, Daisy, Skunky, Pickle, Camel).
  * The letter's words are HTML laid over the paper (js/letters.js), so they stay crisp and wrap on any phone; the
  * paper is drawn at the size the words need, in a fixed 380-unit width (PW) scaled to the page.
- * window.LETTERS_ART = { FRIENDS, paper(id, wPx, hPx), envelope(id), seal(id, size), mailbox(flagUp), inset(id), giftBox(), giftTag(px) } */
+ * window.LETTERS_ART = { FRIENDS, paper(id, wPx, hPx), envelope(id), seal(id, size), mailbox(flagUp), inset(id), giftBox(friend?), giftRibbon(friend), giftTag(px) } */
 (function () {
   "use strict";
   const O = "#7a4e32", SW = 1.6;
@@ -504,23 +504,43 @@
   // ---------- a present that comes with a letter (Jaime, 2026-12-30: option B, an ivory box with a red ribbon) ----------
   // Drawn in a 100 x 100 box, the base's foot at y 94. Its parts are their own groups, so letters.js can untie the bow
   // (.gb-bow), lift the lid off (.gb-lid) and leave the open base (.gb-base, with the box's inside, .gb-in, showing).
+  // giftBox(friend): a friend's SECOND present (js/gifts.js wrap) comes wrapped in that friend's own envelope paper, their
+  // envelope colour with its liner pattern (option C), tied with a ribbon in a colour picked to stand out on that paper.
+  // So it never melts into the envelope it is tied to, or the stationery behind it, a wrapped box wears an ivory
+  // sticker edge outside its brown outline.
   const RED = "#e5534b", RED2 = "#c4463e", IVORY = "#fbf1dc", IVORY2 = "#efdcb8";
-  function giftBox() {
-    const base = `<g class="gb-base"><rect x="15" y="48" width="70" height="46" rx="3" fill="${IVORY}" stroke="${O}" stroke-width="3"/><path d="M74 50.5 V91.5" stroke="${IVORY2}" stroke-width="8"/>` +
+  const RIBBON = { baba: "#f2c94c", capy: "#ee7a5f", jingles: "#e5534b", leelee: "#d9483f", rosie: "#5fae6a", tumble: "#ebb54a",
+    pepper: "#f0745c", hazel: "#c8553d", cheese: "#e0a030", mabel: "#9b6fb0", lion: "#f2c94c", blueberry: "#3fa6a0", pip: "#e8705e",
+    snowball: "#d9483f", snowpig: "#f0745c", lenteja: "#e07a8c", luigi: "#6f9fd8", daisy: "#f3934c", skunky: "#f3a6b2", gator: "#3fa6a0", camel: "#5f9fd6" };
+  const shade = (hex, k) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
+  function giftBox(id) {
+    const e = id && F[id] && RIBBON[id] ? F[id].env : null;
+    const fill = e ? e.flap : IVORY, r1 = e ? RIBBON[id] : RED, r2 = e ? shade(r1, 0.84) : RED2;
+    // the wrapping paper's pattern: the friend's envelope liner, scattered over a face and clipped to it
+    const paper = (x, y, w, h, n, seed) => { if (!e) return ""; const r = rnd(seed), c = nid("g"); let g = "";
+      for (let i = 0; i < n; i++) g += at(x + 3 + r() * (w - 6), y + 3 + r() * (h - 6), sc(1.15, e.liner(r)), (r() * 60 - 30).toFixed(0));
+      return `<defs><clipPath id="${c}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/></clipPath></defs><g clip-path="url(#${c})">${g}</g>`; };
+    const seed = e ? ORDER.indexOf(id) * 17 + 3 : 0;
+    const edge = (x, y, w, h) => e ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="none" stroke="${IVORY}" stroke-width="10" stroke-linejoin="round"/>` : "";
+    const base = `<g class="gb-base">${edge(15, 48, 70, 46)}<rect x="15" y="48" width="70" height="46" rx="3" fill="${fill}" stroke="${O}" stroke-width="3"/>` +
+      (e ? paper(15, 48, 70, 46, 9, seed) + `<path d="M74 50.5 V91.5" stroke="${O}" stroke-width="8" opacity=".08"/>` : `<path d="M74 50.5 V91.5" stroke="${IVORY2}" stroke-width="8"/>`) +
       `<rect x="15" y="48" width="70" height="46" rx="3" fill="none" stroke="${O}" stroke-width="3"/>` +
       `<path class="gb-in" d="M16.5 49.5 H83.5 V58 C70 55 30 55 16.5 58 Z" fill="#d9b48a" stroke="${O}" stroke-width="2" stroke-linejoin="round" opacity="0"/>` +
-      `<rect x="44" y="48" width="12" height="46" fill="${RED}" stroke="${O}" stroke-width="2.4"/></g>`;
-    const lid = `<g class="gb-lid"><rect x="9" y="33" width="82" height="17" rx="3" fill="${IVORY}" stroke="${O}" stroke-width="3"/><path d="M12 46.5 H88" stroke="${IVORY2}" stroke-width="3"/>` +
-      `<rect x="9" y="33" width="82" height="17" rx="3" fill="none" stroke="${O}" stroke-width="3"/><rect x="44" y="33" width="12" height="17" fill="${RED}" stroke="${O}" stroke-width="2.4"/></g>`;
-    const loop = (k) => `<path d="M50 32 C${50 + k * 8} 17 ${50 + k * 30} 13 ${50 + k * 29} 25 C${50 + k * 28} 33 ${50 + k * 12} 35 50 32 Z" fill="${RED}" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>` +
-      `<path d="M${50 + k * 8} 28 C${50 + k * 13} 23 ${50 + k * 19} 21 ${50 + k * 23} 23" fill="none" stroke="${RED2}" stroke-width="2.2" stroke-linecap="round"/>`;
-    const tail = (k) => `<path d="M50 33 L${50 + k * 13} 46 L${50 + k * 9} 45 L${50 + k * 10} 50 L${50 - k * 1} 36 Z" fill="${RED2}" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>`;
-    const bow = `<g class="gb-bow">${tail(-1)}${tail(1)}${loop(-1)}${loop(1)}<rect x="44.5" y="27" width="11" height="10" rx="3.4" fill="${RED}" stroke="${O}" stroke-width="2.4"/></g>`;
+      `<rect x="44" y="48" width="12" height="46" fill="${r1}" stroke="${O}" stroke-width="2.4"/></g>`;
+    const lid = `<g class="gb-lid">${edge(9, 33, 82, 17)}<rect x="9" y="33" width="82" height="17" rx="3" fill="${fill}" stroke="${O}" stroke-width="3"/>` +
+      (e ? paper(9, 33, 82, 17, 4, seed + 7) + `<path d="M12 46.5 H88" stroke="${O}" stroke-width="3" opacity=".1"/>` : `<path d="M12 46.5 H88" stroke="${IVORY2}" stroke-width="3"/>`) +
+      `<rect x="9" y="33" width="82" height="17" rx="3" fill="none" stroke="${O}" stroke-width="3"/><rect x="44" y="33" width="12" height="17" fill="${r1}" stroke="${O}" stroke-width="2.4"/></g>`;
+    const loop = (k) => `<path d="M50 32 C${50 + k * 8} 17 ${50 + k * 30} 13 ${50 + k * 29} 25 C${50 + k * 28} 33 ${50 + k * 12} 35 50 32 Z" fill="${r1}" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>` +
+      `<path d="M${50 + k * 8} 28 C${50 + k * 13} 23 ${50 + k * 19} 21 ${50 + k * 23} 23" fill="none" stroke="${r2}" stroke-width="2.2" stroke-linecap="round"/>`;
+    const tail = (k) => `<path d="M50 33 L${50 + k * 13} 46 L${50 + k * 9} 45 L${50 + k * 10} 50 L${50 - k * 1} 36 Z" fill="${r2}" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    const bow = `<g class="gb-bow">${tail(-1)}${tail(1)}${loop(-1)}${loop(1)}<rect x="44.5" y="27" width="11" height="10" rx="3.4" fill="${r1}" stroke="${O}" stroke-width="2.4"/></g>`;
     return base + lid + bow;
   }
+  // the ribbon's colour for a friend's wrapped present (the board's ribbon that runs up over the envelope matches it)
+  const giftRibbon = (id) => RIBBON[id] || RED;
   // a small luggage-style gift tag, for the mailbox's list (a letter that came with a present)
   const giftTag = (px = 18) => `<svg class="lb-gift" viewBox="0 0 24 24" width="${px}" height="${px}" aria-hidden="true"><path d="M3 9 L9 3 H20 V21 H9 Z" transform="rotate(-20 12 12)" fill="${IVORY}" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>` +
     `<circle cx="9.6" cy="11" r="1.7" transform="rotate(-20 12 12)" fill="none" stroke="${O}" stroke-width="1.4"/><path d="M13 9 H17 M13 13 H17 M11.5 17 H17" transform="rotate(-20 12 12)" stroke="${RED}" stroke-width="2" stroke-linecap="round"/></svg>`;
 
-  window.LETTERS_ART = { F, ORDER, PW, paper, inset, seal: (id, size) => seal(id, size).svg, envelope, envParts, EW, EH, mailbox, giftBox, giftTag };
+  window.LETTERS_ART = { F, ORDER, PW, paper, inset, seal: (id, size) => seal(id, size).svg, envelope, envParts, EW, EH, mailbox, giftBox, giftRibbon, giftTag };
 })();

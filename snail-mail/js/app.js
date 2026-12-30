@@ -15,14 +15,14 @@
 
   /* ---------- saved data ---------- */
   function loadStore() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
-  const store = Object.assign({ size: "small", diff: "easy", sound: true, games: {}, next: {}, stats: {} }, loadStore());
+  const store = Object.assign({ size: "small", diff: "easy", sound: true, games: {}, next: {}, stats: {}, bestTimes: {} }, loadStore());
   function saveStore() { if (DEMO) return; try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) { /* full or blocked */ } }
   // a damaged save never stops the game: unknown settings go back to the defaults, broken gardens are dropped
   {
     const obj = (v) => v && typeof v === "object" && !Array.isArray(v);
     if (!Garden.SIZES[store.size]) store.size = "small";
     if (!DIFF_NAME[store.diff]) store.diff = "easy";
-    ["games", "next", "stats"].forEach((k) => { if (!obj(store[k])) store[k] = {}; });
+    ["games", "next", "stats", "bestTimes"].forEach((k) => { if (!obj(store[k])) store[k] = {}; });
     store.sound = store.sound !== false;
     for (const k in store.next) if (!Garden.valid(store.next[k])) delete store.next[k];
     for (const k in store.games) {
@@ -30,11 +30,13 @@
       if (!obj(g) || !Garden.valid(p)) { delete store.games[k]; continue; }
       if (!Array.isArray(g.moves) || !g.moves.every((d) => Garden.DIRS[d])) g.moves = [];
       g.hints = g.hints | 0;
+      g.t = Math.max(0, +g.t || 0);   // the seconds on the clock so far (consistency pass 2026-12-30)
       // the tilts must lead from the start to where the snails are; if not, the snails go back to the start
       let cur = p.start.slice(); g.moves.forEach((d) => { cur = Garden.tilt(p, cur, d); });
       if (!Array.isArray(g.pos) || !Garden.same(cur, g.pos)) { g.pos = p.start.slice(); g.moves = []; }
       g.solved = g.solved === true && Garden.solved(p, g.pos);
     }
+    for (const k in store.bestTimes) if (!(store.bestTimes[k] > 0)) delete store.bestTimes[k];
     for (const k in store.stats) { const s = store.stats[k]; if (!obj(s)) { delete store.stats[k]; continue; } s.solved = s.solved | 0; s.perfect = s.perfect | 0; }
   }
   const keyOf = () => `${store.size}-${store.diff}`;
@@ -63,12 +65,15 @@
   /* ---------- game state ---------- */
   let game = null;   // { key, puzzle, pos, moves, hints, solved }
   let sol = null, geo = null, layers = {}, show = null, busy = false, homeWas = [];
-  function persist() { if (game) { store.games[game.key] = game; saveStore(); } }
-  function freshGame(p) { return { key: `${p.size}-${p.diff}`, puzzle: p, pos: p.start.slice(), moves: [], hints: 0, solved: false }; }
+  function persist() { if (game) { if (!game.solved && clock.running) game.t = clock.sec; store.games[game.key] = game; saveStore(); } }
+  function freshGame(p) { return { key: `${p.size}-${p.diff}`, puzzle: p, pos: p.start.slice(), moves: [], hints: 0, solved: false, t: 0 }; }
+  // the house clock (house-clock.js): TIME and this size + difficulty's BEST; it pauses by itself while the tab is
+  // hidden or a pop-up is open, and the seconds are kept with the garden (bests in store.bestTimes["<size>-<diff>"])
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: (sec) => { if (game && !game.solved) { game.t = sec; if (sec % 5 === 0) persist(); } } });
   let making = 0;
   function newGame() {
     const k = keyOf(), mine = ++making;
-    stopShow(); Sfx.stopWin();
+    stopShow(); Sfx.stopWin(); clock.reset(0);
     const p = store.next[k];
     delete store.next[k];
     if (p && Garden.valid(p)) { startGame(freshGame(p)); return; }
@@ -81,6 +86,8 @@
     stopShow(); Sfx.stopWin(); snap();
     $("win-modal").hidden = true;
     buildBoard();
+    clock.best = store.bestTimes[game.key] || null;
+    if (game.solved) clock.reset(game.t || 0); else clock.start(game.t || 0);
     if (game.solved) finishedLook();
     else tip(game.moves.length ? "" : "Swipe the garden, or tap an arrow, to tilt it. Every snail slides at once.", 6000);
     updateStatus();
@@ -157,7 +164,7 @@
     });
     homeWas = now;
     const n = now.filter(Boolean).length;
-    $("home-count").innerHTML = `${HOUSE_ICONS.svg("envelope")}<span><b>${n}</b>/${now.length} home</span>`;
+    HOUSE_STATUS.chip($("home-count"), [["Home", `${n}/${now.length}`]]);
   }
 
   /* ---------- tilting ---------- */
@@ -317,8 +324,7 @@
 
   /* ---------- status ---------- */
   function updateStatus() {
-    $("tilts").textContent = game.moves.length;
-    $("par").textContent = game.puzzle.best;
+    HOUSE_STATUS.chip($("prog"), [["Tilts", game.moves.length], ["Par", game.puzzle.best]]);
     syncButtons();
   }
   function syncButtons() {
@@ -364,6 +370,9 @@
     const s = store.stats[game.key] || (store.stats[game.key] = { solved: 0, perfect: 0 });
     const n = game.moves.length, perfect = n <= game.puzzle.best;
     s.solved++; if (perfect) s.perfect++;
+    game.t = clock.stop();
+    if (game.t > 0 && !(store.bestTimes[game.key] <= game.t)) store.bestTimes[game.key] = game.t;
+    clock.best = store.bestTimes[game.key] || null;
     persist();
     pending = { n, perfect };
     updateStatus();
@@ -598,6 +607,7 @@
     if (game && !show && !busy) { buildBoard(); if (game.solved) finishedLook(); }
   });
   syncMarks();
+  HOUSE_CLOCK.mountSwitch($("how-sws"));   // "Show the clock", one switch for the whole arcade, beside the marks switch
 
   /* ---------- buttons ---------- */
   function ask(text, yes) {
@@ -624,7 +634,7 @@
     else { delete store.games[keyOf()]; newGame(); }
   };
   $("win-new-btn").onclick = () => { closeWinCard(); delete store.games[keyOf()]; newGame(); };
-  $("admire-btn").onclick = () => { closeWinCard(); tip("Every snail has its letter. Tap New puzzle for another garden.", 4000); };
+  $("admire-btn").onclick = () => { closeWinCard(); tip("Every snail has its letter. Tap New for another garden.", 4000); };
   // a tap anywhere around the win card closes it, the same as Admire it (wins.md); a tap on the card does nothing
   $("win-modal").addEventListener("click", (ev) => {
     if (ev.target !== $("win-modal") || performance.now() - cardAt < 400) return;
@@ -656,16 +666,16 @@
   // the sky after the rain behind the header (glow-up 2026-12-29): a flat pale sky, far hills along its foot, and
   // cream house clouds only where they touch no button, picker or sign
   function sky(w) {
-    const st = document.querySelector(".status"); if (!st) return "";
+    const st = document.querySelector(".hs-strip"); if (!st) return "";
     const side = matchMedia("(orientation: landscape) and (max-height: 520px), (min-width: 1000px) and (min-aspect-ratio: 5/4)").matches;
     const wr = wrap.getBoundingClientRect(), r = Garden.rng(77);
-    const foot = side ? st.getBoundingClientRect().bottom + 10 : Math.max(st.getBoundingClientRect().bottom + 10, wr.top + 4);
+    const foot = side ? st.getBoundingClientRect().bottom + 10 : Math.max(st.getBoundingClientRect().bottom + 18, wr.top + 4);
     if (foot < 60) return "";
     const hx1 = side ? wr.left + 10 : w + 4;   // sideways the hills stop behind the garden's rim
     const yAt = (x) => foot - 16 + Math.sin(x / 70 + 1.3) * 6 + Math.sin(x / 31) * 2.5;
     let hill = `M-4 ${foot + 30}L-4 ${yAt(-4).toFixed(1)}`; for (let x = 0; x <= hx1; x += 8) hill += `L${x} ${yAt(x).toFixed(1)}`; hill += `L${hx1} ${foot + 30}Z`;
     let out = `<rect width="${w}" height="${(foot + 20).toFixed(0)}" fill="#d9edf0"/><path d="${hill}" fill="#bfdea8" stroke="#7a4e32" stroke-width="2.5" stroke-linejoin="round"/>`;
-    const busy = [...document.querySelectorAll(".hf-btn, .hf-plate, .seg, .status")].map((e) => e.getBoundingClientRect()).filter((b) => b.width);
+    const busy = [...document.querySelectorAll(".hf-btn, .hf-plate, .seg, .hs-new, .hs-chip")].map((e) => e.getBoundingClientRect()).filter((b) => b.width);
     const free = (x, y, cw, ch) => x > 2 && x + cw < w - 2 && y > 2 && y + ch < foot - 18 && busy.every((b) => x + cw + 6 < b.left || x - 6 > b.right || y + ch + 5 < b.top || y - 5 > b.bottom);
     // two cloud shapes, the first try big, then smaller ones
     const CL = ["M-30 0Q-30 -14 -14 -13Q-6 -28 10 -20Q30 -20 30 0Z", "M-31 0Q-33 -11 -21 -12Q-17 -24 -4 -21Q4 -30 16 -21Q31 -22 30 0Z"];

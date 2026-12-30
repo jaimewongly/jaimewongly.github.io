@@ -884,4 +884,5 @@
       S.w = []; render(); win(); return 1;
     },
   };
+  if (window.HOUSE_ICONS) document.documentElement.style.setProperty("--tick", `url("${HOUSE_ICONS.url("check", 32)}")`);   // the used ticks in the Check / Reveal / Hint menus
 })();

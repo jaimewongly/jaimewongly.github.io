@@ -21,6 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
     /* Music Box: a walnut-brown title on the cream plate; a little gold note bobs on the plate's corner */
@@ -29,7 +30,7 @@
     .hf-plate { overflow: visible; }
     .hf .sound-btn svg { stroke: #5a4636; } .hf .sound-btn .spk { fill: #fffaf3; } .hf .sound-btn .mute { stroke: #e0574b; }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="stylesheet" href="css/style.css?v=4">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='3' y='8' width='34' height='26' rx='6' fill='%239a6440' stroke='%237a4e32' stroke-width='2.5'/%3E%3Crect x='8' y='12' width='24' height='14' rx='4' fill='%23d6a64e' stroke='%237a4e32' stroke-width='2'/%3E%3Ccircle cx='14' cy='22' r='2.6' fill='%23e8685a'/%3E%3Ccircle cx='20' cy='17' r='2.6' fill='%235d93dd'/%3E%3Ccircle cx='26' cy='20' r='2.6' fill='%2386c96f'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -45,6 +46,8 @@
           </button></div>
         </div>
         <div class="pickers">
+          <!-- house rule (consistency pass 2026-12-30): New at the left end of the picker row, then one status strip -->
+          <button class="tool primary hs-new" id="new-btn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
           <div class="seg" id="size-seg" role="radiogroup" aria-label="How long a tune">
             <button data-size="small" role="radio">6 beats</button>
             <button data-size="large" role="radio">8 beats</button>
@@ -55,10 +58,7 @@
             <button data-diff="hard" role="radio">Hard</button>
           </div>
         </div>
-        <div class="status">
-          <span class="pins">Pins <b id="pins">0</b>/<span id="pins-of">0</span></span>
-          <button id="book-btn" class="book-btn" aria-label="Tune book"></button>
-        </div>
+        <div class="hs-strip"><div class="hs-left"><span class="hs-chip" id="pins"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
       </header>
 
       <main id="board-wrap">
@@ -68,9 +68,9 @@
 
       <nav class="tools">
         <button class="tool" id="undo-btn"><i data-hi="undo"></i> Undo</button>
-        <button class="tool" id="restart-btn">Clear</button>
         <button class="tool" id="hint-btn"><i data-hi="hint"></i> Hint</button>
-        <button class="tool primary" id="new-btn">New tune</button>
+        <button class="tool" id="restart-btn"><i data-hi="restart"></i> Restart</button>
+        <button class="tool book-btn" id="book-btn" aria-label="Tune book"></button>
       </nav>
       <div class="lid-card" id="lid-card" hidden><svg id="lid-svg" role="img" aria-label="The song sheet from the lid"></svg></div>
     </section>
@@ -123,7 +123,7 @@
           <li><span class="how-n">2</span><span>Each <b>tag on top</b> sits between two beats and says where the tune goes next: <span class="how-mark" id="mk-u"></span> up one note, <span class="how-mark" id="mk-U"></span> up two or more, <span class="how-mark" id="mk-s"></span> the same; <span class="how-mark" id="mk-d"></span><span class="how-mark" id="mk-D"></span> going down.</span></li>
           <li><span class="how-n">3</span><span>The <b>round tags</b> by the comb say how many times each note plays. <span class="how-mark" id="mk-given"></span> Ringed pins came with the box and stay put.</span></li>
         </ol>
-        <div class="how-foot"><p class="how-help">Stuck? Try Hint.</p><button class="tool" id="how-next">Next: Medium, Hard</button><button class="tool primary" id="how-close">Got it</button></div>
+        <div class="how-foot" id="how-foot1"><p class="how-help">Stuck? Try Hint.</p><div class="how-sws" id="how-sws1"></div><button class="tool" id="how-next">Next: Medium, Hard</button><button class="tool primary" id="how-close">Got it</button></div>
       </div>
       <div class="how-page" id="how-p2" hidden>
         <h2 id="how-title2">Medium and Hard</h2>
@@ -142,13 +142,14 @@
   </div>
 
   <script src="../house/js/house-kit.js?v=20261229care"></script>
-  <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-icons.js?v=20261230consd"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="js/tune.js?v=2"></script>
   <script src="js/art.js?v=3"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
   <script src="js/winsound.js?v=1"></script>
   <script src="js/sound.js?v=3"></script>
-  <script src="js/app.js?v=3"></script>
+  <script src="js/app.js?v=4"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

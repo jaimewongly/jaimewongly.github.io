@@ -43,6 +43,10 @@ button { cursor: pointer; }
 @keyframes bob { 0%, 100% { transform: translateY(-1.5px) rotate(-4deg); } 50% { transform: translateY(1.5px) rotate(4deg); } }
 
 .pickers { display: flex; flex-wrap: wrap; gap: 8px; }
+/* New at the left end of the picker row (house rule, consistency pass 2026-12-30): the main button */
+.pickers .hs-new { flex: none; min-height: 44px; padding: 0 14px 0 10px; align-self: center; }
+/* the house status strip under the pickers (house-status.css): MOVES · PAR on the left, the clock on the right */
+.top .hs-strip { --hs-ink: #4a2f1c; padding: 0 2px; flex-wrap: wrap; row-gap: 4px; }   /* a narrow column: the clock takes its own line rather than overlap */
 .seg { display: flex; flex: 1 1 auto; background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 3px; gap: 2px; box-shadow: 0 3px 0 #b98222; }
 .seg button { flex: 1; min-height: 38px; border: 0; background: transparent; border-radius: 999px; font-size: 0.95rem; font-weight: 500; padding: 0 6px; white-space: nowrap; }
 .seg button[aria-checked="true"] { background: var(--accent); color: var(--accent-text); font-weight: 600; box-shadow: inset 0 0 0 2px var(--ink); }
@@ -97,7 +101,7 @@ button { cursor: pointer; }
 .how-foot .tool { min-width: 92px; }
 .how-dots { display: flex; gap: 7px; }
 /* the colour-blind marks switch: small and quiet, under the footer (one arcade-wide setting, off by default) */
-.how-cb { display: flex; justify-content: flex-end; margin-top: 8px; }
+.how-cb { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 12px; margin-top: 8px; }
 .cb-sw { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 2px 4px; border: 0; background: none; font: inherit; font-size: 0.82rem; font-weight: 500; color: #8a6a52; cursor: pointer; }
 .cb-sw .sw { flex: none; position: relative; width: 30px; height: 18px; border-radius: 9px; background: #d9d0c2; border: 2px solid #7a4e32; box-sizing: border-box; }
 .cb-sw .sw::after { content: ""; position: absolute; top: 1px; left: 1px; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; background: #fff4e0; border: 2px solid #7a4e32; transition: transform 0.15s ease-out; }
@@ -128,7 +132,7 @@ button { cursor: pointer; }
   #size-seg { flex: 0 1 auto; } #diff-seg { flex: 1 1 auto; }
   .seg { min-width: 0; padding: 3px 4px; }
   .seg button { font-size: 0.86rem; padding: 0 6px; min-height: 36px; }
-  .tools { display: grid; grid-template-columns: repeat(3, 1fr) 1.4fr; gap: 6px; }
+  .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .tool { padding: 0 6px; font-size: 0.92rem; white-space: nowrap; }
 }
 @media (max-width: 369px) {
@@ -176,6 +180,11 @@ button { cursor: pointer; }
   .screen { gap: 6px; } .top { gap: 6px; }
   .hf .hf-tag { display: none; }
   .hint-slot { min-height: 26px; }
+  /* New, the cars and the difficulty on one row in the left column (2026-12-30) */
+  .pickers { flex-wrap: nowrap; gap: 6px; }
+  #size-seg { flex: 0 1 auto; } #diff-seg { flex: 1 1 auto; }
+  .seg { min-width: 0; padding: 3px 4px; }
+  .seg button { font-size: 0.86rem; padding: 0 6px; }
 }
 @media (min-width: 1000px) and (min-aspect-ratio: 5/4) {
   /* the controls as one stack, centred top to bottom beside the dome (the spare height goes above and below it) */
@@ -195,14 +204,13 @@ button { cursor: pointer; }
 }
 
 /* ---------- the station board: the order to make ---------- */
-.sign { position: relative; background: var(--sign, #2f5e4e); border: 3px solid var(--ink); border-radius: 14px; padding: 4px 10px 7px; color: #fff4dc;
-  box-shadow: inset 0 0 0 2px var(--sign-line, #4b7d69), 0 4px 0 #7a4e32; }
-.sign-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 0.95rem; font-weight: 600; letter-spacing: 0.02em; }
-.sign-to { color: var(--sign-to, #ffe08a); }
-.sign-moves { font-weight: 500; white-space: nowrap; }
-.sign-moves b { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1.05rem; }
-.par { margin-left: 8px; color: var(--sign-par, #cfe7d6); }
-.order { display: flex; align-items: flex-end; justify-content: center; gap: 5px; margin-top: 2px; min-height: 42px; }
+/* "To town" beside the cars (the moves and par moved up to the status strip, 2026-12-30); stacked on small phones */
+.sign { position: relative; background: var(--sign, #2f5e4e); border: 3px solid var(--ink); border-radius: 14px; padding: 4px 10px 6px; color: #fff4dc;
+  box-shadow: inset 0 0 0 2px var(--sign-line, #4b7d69), 0 4px 0 #7a4e32; display: flex; align-items: center; gap: 4px 10px; }
+.sign-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 0.95rem; font-weight: 600; letter-spacing: 0.02em; flex: none; }
+.sign-to { color: var(--sign-to, #ffe08a); white-space: nowrap; }
+.order { display: flex; align-items: flex-end; justify-content: center; gap: 5px; margin-top: 2px; min-height: 42px; flex: 1 1 auto; min-width: 0; }
+@media (max-width: 369px) { .sign-head { display: none; } .sign { padding: 3px 6px 5px; } .order { gap: 3px; } }   /* small phones: the cars alone, so the yard keeps its height */
 .ord-eng { display: block; margin-right: 2px; } .ord-eng svg { display: block; }
 .ord { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .ord svg { display: block; }

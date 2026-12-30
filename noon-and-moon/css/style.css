@@ -80,12 +80,18 @@ h1 { margin: 0; font-size: clamp(28px, 6vw, 42px); font-weight: 600; color: var(
 .tab.active { background: var(--sun-deep); color: #fff; box-shadow: 0 3px 0 #c96a25; }
 .tabs.small .tab.active { background: var(--moon-deep); box-shadow: 0 3px 0 #6c68c2; }
 
-.status { display: flex; gap: 8px; justify-content: center; margin: 10px 0 6px; }
-.pill { display: flex; align-items: center; gap: 6px; background: var(--cream); border-radius: 999px;
-  padding: 2px 12px; min-height: 36px; font-size: 17px; border: 2px solid #ecd9c6; }
-.pill b { font-weight: 600; font-variant-numeric: tabular-nums; }
-.pill .lbl { color: var(--ink-soft); font-size: 14px; }
-.pill.new-best { background: #fff1c9; border-color: #e8c66a; }
+/* New, at the left end of the difficulty row (house rule, consistency pass 2026-12-30): a tab like the others */
+.tabs.diffrow { flex-wrap: nowrap; gap: 8px; }
+.diffrow .tabs { margin: 0; flex-wrap: nowrap; }
+.tabs.small .tab.hs-new { padding: 0 12px 0 9px; }
+/* the house status strip under the pickers: SOLVED on the left, the clock on the right (house-status.css) */
+.hs-strip { --hs-ink: var(--ink); width: min(100%, 460px); margin: 10px auto 6px; }
+/* "Start a new puzzle?" (only asked when the board has suns or moons of yours on it) */
+.sheet.ask { text-align: center; }
+.sheet .ask-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.sheet .hs-sw { display: flex; margin: 6px 0 0; }
+.controls .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+@media (max-width: 359px) { .controls .btn { gap: 3px; } }
 
 /* ---------- board ---------- */
 .board-wrap { flex: 1; min-height: 0; display: flex; padding: 4px 0 8px; }
@@ -208,8 +214,9 @@ html.nm-tall #app { height: auto; min-height: 100dvh; }
   .tabs { gap: 6px; margin-top: 8px; }
   .tab { padding: 0 10px; font-size: 16px; min-height: 40px; }
   .tabs.small .tab { min-height: 34px; font-size: 15px; }
-  .status { margin: 8px 0 4px; gap: 6px; }
-  .pill { font-size: 16px; padding: 1px 9px; min-height: 32px; }
+  .hs-strip { margin: 8px auto 4px; }
+  .tabs.diffrow { gap: 6px; }
+  .tabs.small .tab.hs-new { padding: 0 10px 0 7px; }
   .btn { padding: 0 9px; font-size: 16px; }
   .controls { gap: 6px; }
   .hint { font-size: 13px; margin-top: 6px; }
@@ -235,8 +242,6 @@ html.nm-tall #app { height: auto; min-height: 100dvh; }
 @media (min-width: 700px) and (min-height: 700px) {
   .tab { min-height: 46px; padding: 0 16px; font-size: 18.5px; }
   .tabs.small .tab { min-height: 42px; font-size: 17.5px; }
-  .pill { min-height: 40px; font-size: 19px; padding: 1px 14px; }
-  .pill .lbl { font-size: 16px; }
   .controls { gap: 12px; }
   .btn { min-height: 52px; padding: 0 20px; font-size: 19px; }
   .hint { font-size: 17.5px; max-width: 520px; }
@@ -252,8 +257,8 @@ html.nm-tall #app { height: auto; min-height: 100dvh; }
   #app { display: grid; max-width: none; grid-template-columns: 500px minmax(0, 1fr); grid-template-rows: 1fr repeat(6, auto) 1fr;
     column-gap: 32px; justify-items: center; padding-left: 24px; padding-right: 24px; }
   #app > * { grid-column: 1; }
-  #app > .hf { grid-row: 2; } #sizes { grid-row: 3; } #diffs { grid-row: 4; }
-  #app > .status { grid-row: 5; margin-top: 16px; } #app > .controls { grid-row: 6; margin-top: 8px; } #hint { grid-row: 7; }
+  #app > .hf { grid-row: 2; } #sizes { grid-row: 3; } #app > .diffrow { grid-row: 4; }
+  #app > .hs-strip { grid-row: 5; margin-top: 16px; } #app > .controls { grid-row: 6; margin-top: 8px; } #hint { grid-row: 7; }
   #app > .board-wrap { grid-column: 2; grid-row: 1 / -1; justify-self: stretch; }
   .controls { flex-wrap: nowrap; gap: 8px; }
   .btn { padding: 0 15px; }

@@ -45,6 +45,37 @@ A `<dialog>` settings sheet behind the gear (`#setBtn`), holding: Sound (and Mus
 options, and "How to play" may appear here too. Toggles are house chips; flip on-off-on must work.
 **Haptics have no switch in the game:** the iPhone app owns the one "Little buzzes" switch.
 
+## Play-screen controls (every puzzle game, consistency pass 2026-12-30)
+
+Top to bottom: header, **pickers**, **status strip**, board, tip line, **tool row**. Reference: Fish Tanks, Snail Mail.
+
+- **Pickers** live on the play screen (no menu-first screen for an endless game): the size row, then the
+  difficulty row. Changing one opens that board as it was left, or a fresh one.
+- **New**: `<button class="<game pill> hs-new" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>`,
+  always the first thing in the difficulty row (only one picker row: the first thing in it). Always the word
+  "New", never "New puzzle / trellis / window...". Plus only at 360px wide and under (house-status.css). It asks
+  first in the game's own house box only when the board has progress. Win cards keep their own "Next ..." button.
+  Hand-made puzzle sets (crosswords, Pixel Pals, Four's Company, Marble Run) keep their Next puzzle flow.
+- **Status strip**: counters and the clock are info chips, NOT buttons: `HOUSE_STATUS.chip(el, [["Steps", 12], ["Par", 14]])`
+  inside `<div class="hs-strip"><div class="hs-left">...chips</div><span class="hs-chip hs-clock" id="clock"></span></div>`
+  (`house/css/house-status.css`, loaded before the game's stylesheet, and `house/js/house-clock.js`). Progress on the
+  left, the clock on the right, directly under the pickers. Short uppercase labels: STEPS, MOVES, PAR, FEWEST,
+  WORDS, PAIRS, HOME, SOLVED... Tint the progress chips with `--hs-ink / --hs-paper / --hs-line`; the clock is
+  always house ink on cream.
+- **Clock**: every endless/generated puzzle shows `TIME m:ss · BEST m:ss`, best per size + difficulty:
+  `const clock = HOUSE_CLOCK.make({ el, onTick })`, `clock.start(saved)`, `clock.stop()` at the win,
+  `clock.reset(0)` for New, `clock.best = s`. It pauses by itself while the tab is hidden or any dialog / `.modal`
+  / `[role=dialog]` is open (`pauseSel` for other overlays). Restart keeps it running; New resets it. Keep a
+  game's existing best saves; new ones go in the game's own save as `bestTimes["<size>-<diff>"]` plus `t` on a
+  saved board. No clock for games whose clock is the game (Sunny Stacks), versus games, no-solve games (Two by
+  Two, Sparkle Swap) or toys.
+- **"Show the clock"**: one arcade-wide key `cozy.show-clock` (`"off"` hides every clock; bests still count).
+  `HOUSE_CLOCK.mountSwitch(parent, before)` puts the quiet house switch in Settings, or in How to play's footer
+  when the game has no Settings. One per game.
+- **Tool row**: Undo, Hint, Restart, then the game's own extras (Check, Notes, Shuffle, Gallery, Sound...), with
+  `<i data-hi="undo">`, `<i data-hi="hint">`, `<i data-hi="restart">` (and `redo`, `plus`). A button that
+  empties the whole board is **Restart**, not Clear. No New in this row.
+
 ## Colour-blind marks (one arcade-wide setting, off by default)
 
 Little shapes drawn on coloured pieces only so colours can be told apart (hearts or stars on cars, shells, beads,

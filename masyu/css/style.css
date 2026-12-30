@@ -43,7 +43,8 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 #app > .hf { padding-top: 0; }
 
 /* ---------- size and difficulty (endless only: the top holds just these two) ---------- */
-.optrow { display: flex; align-items: center; gap: 8px; width: min(100%, 440px); margin: 8px auto 0; }
+/* the rows carry no Size / Difficulty words now (the pills say what they are, like the other puzzles): centred */
+.optrow { display: flex; align-items: center; justify-content: center; gap: 8px; width: min(100%, 440px); margin: 8px auto 0; }
 .optrow .lb { flex: 0 0 74px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
 .tab { border: 2px solid var(--outline); background: var(--cream); min-height: 40px; padding: 0 13px; border-radius: 999px;
@@ -54,12 +55,13 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .tab.active:active { box-shadow: 0 1px 0 var(--accent-shadow); }
 #diffs .tab.active:active { box-shadow: 0 1px 0 var(--accent-2-shadow); }
 
-/* ---------- status ---------- */
-.status { display: flex; gap: 8px; justify-content: center; margin: 10px 0 8px; }
-.pill { display: flex; align-items: center; gap: 6px; background: var(--cream); border-radius: 999px;
-  padding: 1px 11px; min-height: 34px; font-size: 16.5px; border: 2px solid #ecd9c6; }
-.pill b { font-weight: 600; font-variant-numeric: tabular-nums; }
-.pill .lbl { color: var(--ink-soft); font-size: 14px; }
+/* New, at the left end of the difficulty row (house rule, consistency pass 2026-12-30): a cream pill like the tabs */
+.diffline { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
+.diffline .tabs { flex-wrap: nowrap; }
+.tab.hs-new { padding: 0 12px 0 9px; }
+
+/* ---------- the house status strip: the clock on the right (house-status.css) ---------- */
+.hs-strip { --hs-ink: var(--ink); width: min(100%, 440px); margin: 8px auto 6px; }
 
 /* ---------- board ---------- */
 .board-wrap { position: relative; width: min(calc(100vw - 20px), 540px, calc(100vh - 370px));
@@ -115,6 +117,10 @@ body:has(#win:not([hidden])) .host .d-eyes { display: none; }
 .win-card p { margin: 4px 0; font-size: 17px; }
 .muted { color: var(--ink-soft); }
 .win-btns { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+/* "Start a new puzzle?" (only asked when the board has lines on it) */
+.sheet.ask { width: min(92vw, 360px); text-align: center; }
+.sheet .ask-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.sheet .hs-sw { display: flex; margin: 6px 0 0; }
 
 /* ---------- dialogs ---------- */
 .sheet { border: 2.5px solid var(--outline); border-radius: 24px; background: var(--cream); color: var(--ink);
@@ -139,12 +145,15 @@ body:has(#win:not([hidden])) .host .d-eyes { display: none; }
   .board-wrap { width: min(calc(100vw - 16px), calc(100vh - 460px)); width: min(calc(100vw - 16px), calc(100dvh - 460px)); }   /* 460: everything above and below the board (fit audit, 2026-12-25: on an iPhone SE the buttons sat 148 px below the screen) */
   .optrow .lb { flex-basis: 64px; }
   .tab { padding: 0 11px; }
+  .tab.hs-new { padding: 0 10px 0 8px; }
   .btn { padding: 0 12px; font-size: 15.5px; }
   .hint { font-size: 14px; }
 }
 /* phones 430 px wide or less (fit audit, 2026-12-25): the four buttons under the board wrapped onto a second row on a
    390 px iPhone, which pushed the last one under the home bar; slimmer padding keeps them on one row */
 @media (max-width: 430px) { .controls .btn { padding: 0 10px; font-size: 15px; } .controls .btn i { margin-right: -1px; } }
+/* a small phone: New and three difficulties fill the row, so the two row labels step out (the pills say what they are) */
+@media (max-width: 360px) { .optrow { justify-content: center; } .optrow .lb { display: none; } }
 @media (max-width: 370px) {
   .btn { padding: 0 9px; font-size: 15px; gap: 4px; }
   .controls { gap: 6px; }
@@ -159,8 +168,7 @@ body:has(#win:not([hidden])) .host .d-eyes { display: none; }
   .optrow { width: min(100%, 520px); }
   .optrow .lb { flex-basis: 88px; font-size: 16px; }
   .tab { min-height: 46px; padding: 0 16px; font-size: 18.5px; }
-  .pill { min-height: 40px; font-size: 19px; padding: 1px 14px; }
-  .pill .lbl { font-size: 16px; }
+  .hs-strip { width: min(100%, 520px); }
   .controls { gap: 10px; max-width: 760px; }
   .btn { min-height: 52px; padding: 0 20px; font-size: 19px; }
   .hint { font-size: 17.5px; max-width: 520px; }
@@ -178,7 +186,7 @@ body:has(#win:not([hidden])) .host .d-eyes { display: none; }
     column-gap: 48px; justify-content: center; align-content: center; justify-items: center; }
   #app > * { grid-column: 1; }
   #app > .hf { grid-row: 2; } #size-row { grid-row: 3 / 5; } #diff-row { grid-row: 5 / 7; }
-  #app > .status { grid-row: 7; margin-top: 16px; } #app > .controls { grid-row: 8; margin-top: 8px; }
+  #app > .hs-strip { grid-row: 7; margin-top: 16px; } #app > .controls { grid-row: 8; margin-top: 8px; }
   #app > .foot { grid-row: 9; }
   #app > .board-wrap { grid-column: 2; grid-row: 1 / -1; align-self: center; margin: 0;
     width: min(calc(100dvh - 72px), calc(100vw - 560px), 900px); }

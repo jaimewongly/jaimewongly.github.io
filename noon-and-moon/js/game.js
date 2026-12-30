@@ -67,6 +67,7 @@
     sol = null;
     if (!grid || grid.length !== n * n || grid.some(v => v !== -1 && v !== 0 && v !== 1)) grid = givens.slice();
     sweeping = false;
+    clock.reset(elapsed / 1000);
     persist();
     buildBoard();
     renderAll();
@@ -76,28 +77,19 @@
   }
 
   function persist() {
+    if (clock.running && !done) elapsed = Math.max(elapsed, clock.sec * 1000);
     S.games[gk(n, diff)] = { p: puz, grid, hist: hist.slice(-300), time: Math.round(elapsed), done, hints };
     save();
   }
 
-  // ---------- timer ----------
-  let timerId = 0;
-  function startTimer() {
-    clearInterval(timerId);
-    tickStart = performance.now();
-    timerId = setInterval(tick, 250);
-    showTime();
-  }
-  function tick() {
-    if (done || document.hidden) { tickStart = performance.now(); return; }
-    const now = performance.now();
-    elapsed += now - tickStart; tickStart = now;
-    showTime();
-  }
+  // ---------- timer: the house clock (house-clock.js, consistency pass 2026-12-30) ----------
+  // It pauses by itself while the tab is hidden or a sheet is open; the "Show the clock" switch can hide it (the
+  // best still counts). elapsed stays in ms, as the saves always had it.
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: s => { if (!done) elapsed = Math.max(elapsed, s * 1000); } });
+  function startTimer() { if (!done) clock.start(elapsed / 1000); }
   const fmt = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60;
     return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(ss).padStart(2, "0"); };
-  function showTime() { $("time").textContent = fmt(elapsed); }
-  document.addEventListener("visibilitychange", () => { tickStart = performance.now(); if (document.hidden) persist(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) persist(); });
   window.addEventListener("pagehide", persist);
   setInterval(() => { if (!done) persist(); }, 5000);
 
@@ -195,9 +187,8 @@
     $("sizes").innerHTML = SIZES.map(s => `<button class="tab ${s === n ? "active" : ""}" data-n="${s}">${s}×${s}</button>`).join("");
     $("diffs").innerHTML = DIFFS.map(d => `<button class="tab ${d === diff ? "active" : ""}" data-d="${d}">${DIFF_NAME[d]}</button>`).join("");
     const best = S.best[gk(n, diff)];
-    $("best").textContent = best ? fmt(best) : "–";
-    $("best-pill").classList.remove("new-best");
-    $("num").innerHTML = `${HOUSE_ICONS.svg("endless")} ${(S.endless[key(n, diff)] || 0) + (done ? 0 : 1)}`;
+    clock.best = best ? best / 1000 : null;
+    HOUSE_STATUS.chip($("num"), [["Solved", S.endless[key(n, diff)] || 0]]);
     $("hint").style.visibility = hist.length > 6 ? "hidden" : "";
   }
 
@@ -397,7 +388,7 @@
   function checkWin() {
     if (!B.isFull(grid) || !B.check(grid, n).ok) return;
     done = true;
-    clearInterval(timerId);
+    elapsed = Math.max(elapsed, clock.stop() * 1000); clock.reset(elapsed / 1000);   // the clock and the card show the same time
     const k = gk(n, diff);
     const prev = S.best[k], t = Math.round(elapsed), isBest = !prev || t < prev;
     if (isBest) S.best[k] = t;
@@ -571,8 +562,8 @@
     $("r-sub").innerHTML = `${n}×${n} · ${DIFF_NAME[diff]} · Endless ${S.endless[key(n, diff)]} · ${fmt(t)}` +
       (hints ? ` · ${hints} hint${hints === 1 ? "" : "s"}` : "") +
       (isBest ? `<br><span class="nb">${first ? "First solve!" : "New best time!"}</span>` : `<br>Best ${fmt(S.best[gk(n, diff)])}`);
-    $("best").textContent = fmt(S.best[gk(n, diff)]);
-    $("best-pill").classList.toggle("new-best", isBest);
+    clock.best = S.best[gk(n, diff)] / 1000;
+    HOUSE_STATUS.chip($("num"), [["Solved", S.endless[key(n, diff)] || 0]]);
     $("ribbon").classList.add("show");
     renderMascot(true);
     setTimeout(() => $("next-btn").focus({ preventScroll: true }), 300);
@@ -589,7 +580,12 @@
   $("undo-btn").addEventListener("click", undo);
   $("restart-btn").addEventListener("click", restart);
   $("hint-btn").addEventListener("click", hint);
-  $("new-btn").addEventListener("click", () => { persist(); loadGame(n, diff, true); });
+  // New asks first in the house sheet, but only when the board has suns or moons of yours on it
+  $("new-btn").addEventListener("click", () => {
+    if (!done && grid && !grid.every((v, i) => v === givens[i])) { $("new-ask").returnValue = ""; $("new-ask").showModal(); }
+    else { persist(); loadGame(n, diff, true); }
+  });
+  $("new-ask").addEventListener("close", () => { if ($("new-ask").returnValue === "yes") { persist(); loadGame(n, diff, true); } });
   $("next-btn").addEventListener("click", () => loadGame(n, diff, true));
 
   // help dialog with little rule pictures
@@ -601,6 +597,7 @@
   // How to play closes on a tap anywhere: the sheet itself or the dimmed page around it (plus its button and Escape)
   $("help").addEventListener("click", () => { if ($("help").open) $("help").close(); });
   $("settings-btn").addEventListener("click", () => { $("opt-mistakes").checked = S.opts.mistakes; $("opt-sound").checked = S.opts.sound; $("settings").showModal(); });
+  HOUSE_CLOCK.mountSwitch($("settings"), $("settings-done"));   // "Show the clock", one switch for the whole arcade
   $("opt-sound").addEventListener("change", e => { S.opts.sound = e.target.checked; save(); SND.set(S.opts.sound); if (S.opts.sound) SND.sun(); });
   $("opt-mistakes").addEventListener("change", e => { S.opts.mistakes = e.target.checked; save(); renderAll(); });
 

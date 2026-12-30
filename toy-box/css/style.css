@@ -40,6 +40,16 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 /* ---------- difficulty cards (compact, play-first) ---------- */
 .pm-modes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; width: min(100%, 440px); margin: 8px auto 0; }
+/* New at the left end of the difficulty row (house rule, consistency pass 2026-12-30), then the status strip */
+.pm-row { display: flex; align-items: center; gap: 8px; width: min(100%, 520px); margin: 8px auto 0; }
+.pm-row .pm-modes { flex: 1 1 auto; min-width: 0; width: auto; margin: 0; }
+.pm-row .hs-new { flex: none; align-self: stretch; padding: 0 14px 0 10px; }
+.pm-row .pm-card { min-width: 0; }
+/* phones: with New beside them the cards are narrower, so the picked one shows by its colour alone (no tick over "Medium") */
+@media (max-width: 430px) { .pm-row .pm-card.on::after { display: none; } .pm-row .pm-card .nm { padding-right: 0; } }
+#app > .hs-strip { --hs-ink: var(--ink); width: min(100%, 520px); margin: 10px auto 8px; padding: 0 2px; flex-wrap: wrap; row-gap: 4px; }
+.ask { max-width: 360px; text-align: center; }
+.ask-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
 .pm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 6px 10px; text-align: left;
   background: var(--cream); border: 2.5px solid var(--outline); border-radius: 14px; box-shadow: 0 3px 0 var(--shadow); color: var(--ink); }
 .pm-card .nm { padding-right: 20px; font-size: 16.5px; font-weight: 600; line-height: 1.25; }
@@ -51,12 +61,6 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .pm-card:active { transform: translateY(2px); }
 
 
-/* ---------- status ---------- */
-.status { display: flex; gap: 6px; justify-content: center; margin: 10px 0 8px; flex-wrap: wrap; }
-.pill { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.85); border-radius: 999px;
-  padding: 3px 12px; min-height: 34px; box-shadow: 0 2px 0 rgba(90,70,54,.1); font-size: 16.5px; }
-.pill b { font-weight: 600; font-variant-numeric: tabular-nums; }
-.pill .lbl { color: var(--ink-soft); font-size: 14px; }
 
 /* ---------- board ---------- */
 .board-wrap { position: relative; width: min(calc(100vw - 20px), 520px, calc(100vh - 385px));
@@ -147,15 +151,12 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .pm-card .nm { font-size: 15.5px; }
   .pm-card .ds { font-size: 12px; }
   .btn { padding: 0 12px; font-size: 15.5px; }
-  .pill { padding: 3px 10px; font-size: 15.5px; }
-  .pill .lbl { font-size: 13px; }
   .hint { font-size: 14px; }
 }
 /* phones 430 px wide or less (fit audit, 2026-12-25): the four buttons under the board wrapped onto a second row on a
    390 px iPhone, which pushed the last one under the home bar; slimmer padding keeps them on one row */
 @media (max-width: 430px) { .controls .btn { padding: 0 10px; font-size: 15px; } .controls .btn i { margin-right: -1px; } }
 /* on phones the four buttons don't fit on one line at every width, so New puzzle waits on the win card */
-@media (max-width: 430px) { #go-next { display: none; } }
 @media (max-width: 370px) {
   .btn { padding: 0 9px; font-size: 15px; gap: 4px; }
   .controls { gap: 6px; }
@@ -167,9 +168,8 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .pm-card { padding: 8px 12px; }
   .pm-card .nm { font-size: 19px; }
   .pm-card .ds { font-size: 14.5px; }
-  .status { gap: 8px; margin: 12px 0 10px; }
-  .pill { min-height: 40px; padding: 4px 15px; font-size: 19.5px; }
-  .pill .lbl { font-size: 16.5px; }
+  .pm-row { width: min(100%, 640px); margin-top: 12px; gap: 10px; }
+  #app > .hs-strip { width: min(100%, 640px); margin: 12px auto 10px; }
   .controls { gap: 10px; max-width: 640px; }
   .btn { min-height: 52px; padding: 0 20px; font-size: 19.5px; }
   .hint { font-size: 17.5px; max-width: 520px; margin-top: 12px; }
@@ -183,7 +183,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   #app { display: grid; justify-content: center; align-content: center; column-gap: 48px;
     grid-template-columns: 480px auto; grid-template-rows: auto auto auto auto auto auto 1fr; }
   #app > .hf { grid-column: 1 / -1; margin-bottom: 14px; }
-  #app > .pm-modes, #app > .status, #app > .controls, #app > .hint { grid-column: 1; justify-self: center; }
+  #app > .pm-row, #app > .hs-strip, #app > .controls, #app > .hint { grid-column: 1; justify-self: center; }
   #app > .hint { align-self: start; }
   .board-wrap { grid-column: 2; grid-row: 2 / span 6; align-self: center; margin: 0;
     width: min(calc(100dvh - 190px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), calc(100vw - 600px), 820px); }
