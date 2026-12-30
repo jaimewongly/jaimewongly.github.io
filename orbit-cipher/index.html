@@ -29,7 +29,7 @@
     .hf-plate { overflow: visible; }
     .hf .sound-btn svg { stroke: #5a4636; } .hf .sound-btn .spk { fill: #fffaf3; } .hf .sound-btn .mute { stroke: #e0574b; }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=6">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17' fill='%231f2a66' stroke='%237a4e32' stroke-width='2.5'/%3E%3Ccircle cx='20' cy='20' r='10' fill='none' stroke='%23e8b443' stroke-width='2.5'/%3E%3Ccircle cx='20' cy='10' r='4.5' fill='%23e07f55' stroke='%237a4e32' stroke-width='1.6'/%3E%3Ccircle cx='31' cy='24' r='3.5' fill='%23f7c948' stroke='%237a4e32' stroke-width='1.4'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -113,7 +113,8 @@
 
   <div class="modal" id="how-modal" hidden>
     <div class="card how" role="dialog" aria-labelledby="how-title">
-      <h2 id="how-title">How to play</h2>
+     <div class="how-page" id="how-p1">
+      <div class="how-head"><h2 id="how-title">How to play</h2><button class="tool how-tab" id="how-to-tricks">Tricks <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="#7a4e32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       <figure class="how-ex">
         <div class="how-pic" id="how-pic"></div>
         <figcaption>Lever 1 turns both rings one notch. Both planets land home.</figcaption>
@@ -124,17 +125,33 @@
         <li><span class="how-n">3</span><span>Get <b>every planet home</b> at once. Try to use no more presses than <b>Fewest</b>.</span></li>
       </ol>
       <div class="how-foot"><p class="how-help">Stuck? Tap a planet to see its levers, or tap Hint. Undo is free.</p><button class="tool primary" id="how-close">Got it</button></div>
+     </div>
+     <!-- Tricks: the working-out page, with the switch for the gaps on the planets (off by default, saved) -->
+     <div class="how-page" id="how-p2" hidden>
+      <div class="how-head"><h2>Tricks</h2><button class="tool how-tab" id="how-to-basics"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 2l-4 4 4 4" fill="none" stroke="#7a4e32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> How to play</button></div>
+      <figure class="how-ex">
+        <div class="how-pic" id="trick-pic"></div>
+        <figcaption>Only lever 1 turns the moon: one pull. Then lever 2 needs 3.</figcaption>
+      </figure>
+      <ol class="how-steps tricks">
+        <li><span class="how-n">1</span><span>Count each lever's <b>pulls</b>; order doesn't matter. <b>Gap</b> <span class="how-mark how-gap" id="mkg"></span>: how far to go.</span></li>
+        <li><span class="how-n">2</span><span><b>Pinned</b> <span class="how-mark how-gap" id="mkp"></span>: only one lever turns it, so you know its pulls.</span></li>
+        <li><span class="how-n">3</span><span>A lever that turns two planets <b>the same</b> keeps their gaps as far apart.</span></li>
+        <li><span class="how-n">4</span><span>Nothing pinned? Try a count on the <b>key</b> lever <span class="how-mark how-key" id="mkk"></span>.</span></li>
+      </ol>
+      <div class="how-foot"><button class="tool notes-sw" id="notes-btn" role="switch" aria-checked="false"><span class="sw" aria-hidden="true"></span>Show gaps</button><button class="tool primary" id="how-close2">Got it</button></div>
+     </div>
     </div>
   </div>
 
   <script src="../house/js/house-kit.js?v=20261229care"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
-  <script src="js/orrery.js?v=4"></script>
-  <script src="js/art.js?v=4"></script>
+  <script src="js/orrery.js?v=6"></script>
+  <script src="js/art.js?v=6"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
-  <script src="js/winsound.js?v=4"></script>
-  <script src="js/sound.js?v=4"></script>
-  <script src="js/app.js?v=4"></script>
+  <script src="js/winsound.js?v=6"></script>
+  <script src="js/sound.js?v=6"></script>
+  <script src="js/app.js?v=6"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 # Add a venue to a Jazz Jam crate
 
 Each crate can play in its own room: Metal plays the Rumble Arena, Country the Chinook Rodeo, and so on. The Jazz
-Club keeps the museum's Jazz Lounge. A crate with no venue plays in the lounge, recoloured by its `ROOMS` colours in
+Club keeps the museum's Jazz Lounge. Since batch 3 every crate has one (16 of 16). A crate with no venue plays in the lounge, recoloured by its `ROOMS` colours in
 `tools/genre-art.js`.
 
 The venue only changes what is drawn **behind the band and around the page**. The lane (Lion's bass neck) is
@@ -89,6 +89,11 @@ The look id is the crate's band look (`lookOf()` in game.js: the genre id when `
 | Rockabilly | Comet Diner | A fifties diner: teal wall over a cherry panel, a "COMET" sign in flat neon tubes with a comet tail that flicks on the beat, a jukebox whose bubble tubes change colour, a soda counter and stools, an atomic clock. No checkerboard. |
 | Metalcore | The Steel Yard | A warehouse: rust columns, braces and beam, steel-teal factory windows, cool blue LED bars on the beat, an extractor fan whose blades turn on the beat, road cases, a crowd barrier, cold-spark fountains at groove 4. The songs' red pulse turns ice blue here. |
 | Pop | Studio Seven | A TV studio: an arch of LED cells chasing mint, butter and coral, a flat light grid overhead, a camera crane (drawn in `top`, over the beams, so they never wash it out) and a pedestal camera, an ON AIR light on the beat, the studio screen as the board. |
+| Pop-Punk | Kickflip Park | A sunny skate park: the band in the flat of a half-pipe (concrete ramps with a pale riding surface down to the floor, steel coping, deck rails), a concrete wall with our own words SUNNY SIDE UP in fat burner letters with drips, a painted sun whose rays swap on the beat, stickers, a skateboard and a cone. Softer beams (daylight). |
+| Ska | Gull Pier Bandstand | A seaside pier bandstand: cream posts with lifebuoys, a coral roof with a scalloped valance, the sea, a far lighthouse that blinks and a Ferris wheel whose cabins light in turn, gulls that flap on the beat, the railing with globe lamps, a plank-topped sand platform with arches, a bucket and spade. No checkerboard. Softer beams. |
+| Funk & Disco | The Glide Rink | A roller-disco: a mirror ball of flat facets that sparkle on the beat (drawn in `top`), light flecks on the walls, a skate cubby, the rink barrier with skates on the rail, an ALL SKATE sign with chasing bulbs, a light-up tile floor (each tile its own colour, not a checkerboard) on the riser's bottom row and the stage front. |
+| Lo-Fi | The Rainy Room | A bedroom studio at night: a rainy window (the rain falls on the beat) with the town's lights, a steaming mug, a hanging plant, record sleeves, a desk with a 4x4 sampler and a cone-shade lamp, a clock and two pictures, a sleeping cat-shaped cushion (square, stitched seam, button, tassels: a cushion, not a pet). |
+| Adventure | Firefly Glade | A forest clearing amphitheatre at dusk: a waterfall down a mossy cliff (its water runs on the beat), a big old tree reaching over, pines behind the band, glass jars of fireflies on strings at the sides, fireflies blinking, three curved stone tiers at each side, a mossy stone stage, mushrooms and ferns. Softer beams. |
 
 ## The museum
 
