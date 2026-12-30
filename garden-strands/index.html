@@ -30,7 +30,7 @@
     .hf-plate { overflow: visible; }
     .hf .sound-btn svg { stroke: #5a4636; } .hf .sound-btn .spk { fill: #fffaf3; } .hf .sound-btn .mute { stroke: #e0574b; }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=20261230book">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17' fill='%23b9d98c' stroke='%237a4e32' stroke-width='2.4'/%3E%3Cpath d='M12 28C14 18 22 14 29 12' fill='none' stroke='%234f7a35' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M20 18C17 13 19 9 24 8C25 13 23 16 20 18Z' fill='%236e9a52' stroke='%237a4e32' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -83,6 +83,7 @@
       <h2 id="win-title">In full bloom!</h2>
       <p id="win-info"></p>
       <p id="win-best" class="muted"></p>
+      <p id="win-plant" class="win-plant" hidden></p>
       <div class="card-btns">
         <button class="tool" id="admire-btn">Admire it</button>
         <button class="tool primary" id="win-new-btn">New puzzle</button>
@@ -99,6 +100,7 @@
       <li>Theme words grow into <b>green vines</b>. Every letter belongs to exactly one word.</li>
       <li>One long word names the theme and runs <b>from one side to the other</b>. It grows <b>gold</b>.</li>
       <li>Other real words of 4 letters or more fill the <b>hint leaves</b>: three make a hint, which rings a theme word's letters.</li>
+      <li>Every plot you grow finds a new <b>plant</b>, mostly ferns and the forest floor, and it grows in the museum <b>Conservatory</b>. All five plant games fill the same 100.</li>
     </ul>
     <p class="how-close muted">Tap anywhere to close</p>
   </dialog>
@@ -106,9 +108,7 @@
   <script src="../house/js/house-kit.js?v=20261229care"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
   <script src="../house/js/props.js?v=20261229fix"></script>
-  <script src="../house/js/plants.js?v=20261230"></script>
-  <script src="../house/js/plants-2.js?v=20261230redraw2"></script>
-  <script src="../house/js/plants-4.js?v=20261230redraw2"></script>
+  <script src="../house/js/plant-reward.js?v=20261230redraw2"></script>
   <script src="js/themes.js?v=1"></script>
   <script src="js/words.js?v=1"></script>
   <script src="js/strands.js?v=1"></script>
@@ -116,7 +116,7 @@
   <script src="../house/js/winfx.js?v=20261224"></script>
   <script src="js/winsound.js?v=1"></script>
   <script src="js/sound.js?v=1"></script>
-  <script src="js/game.js?v=flowersclear"></script>
+  <script src="js/game.js?v=20261230book"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

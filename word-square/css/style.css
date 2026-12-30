@@ -112,7 +112,9 @@ button { cursor: pointer; }
 .muted { color: var(--muted); }
 .card-btns { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
 .win-thumb svg { max-width: 200px; height: auto; display: block; margin: 0 auto 4px; }
-.win-plant { font-weight: 600; color: #4f7a3a; }
+.win-plant { font-weight: 500; color: #4f7a3a; }
+.win-plant b { font-weight: 600; }
+.win-plant small { display: block; font-size: 0.82rem; font-weight: 500; color: #6a7a4a; }
 .win-words { font-size: 0.95rem; line-height: 1.45; letter-spacing: 0.04em; }
 .win-words b { font-weight: 600; letter-spacing: 0; color: #8a6a4e; margin-right: 4px; }
 
