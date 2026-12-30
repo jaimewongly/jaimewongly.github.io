@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#6e4b37">
+  <title>Strata · crumble the cliff, free the fossils</title>
+  <meta name="description" content="Strata: tap groups of matching rock to crumble a cliff, dig down through the Ice Age, Cretaceous, Jurassic, Triassic and Permian, and free fossil pieces to rebuild dinosaurs and other prehistoric creatures for the museum.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Strata · crumble the cliff, free the fossils">
+  <meta property="og:description" content="Tap groups of matching rock, dig down through the ages and free fossils to rebuild prehistoric skeletons.">
+  <meta property="og:url" content="https://jaimewongly.github.io/strata/">
+  <meta property="og:image" content="https://jaimewongly.github.io/strata/og-image.jpg?v=1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Strata · crumble the cliff, free the fossils">
+  <meta name="twitter:image" content="https://jaimewongly.github.io/strata/og-image.jpg?v=1">
+  <meta name="twitter:description" content="Tap groups of matching rock, dig down through the ages and free fossils to rebuild prehistoric skeletons.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
+  <link rel="stylesheet" href="css/style.css?v=20261230a">
+  <link rel="icon" id="favicon" href="data:,">
+</head>
+<body data-bg="cave">
+  <div class="scene" id="scene" aria-hidden="true"></div>
+  <header class="hf">
+    <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="helpBtn" aria-label="How to play" title="How to play">?</button></div>
+    <h1 class="hf-plate"><span class="hf-name">Strata</span><span class="hf-tag">crumble the cliff, free the fossils</span><span class="hf-orn" id="orn" aria-hidden="true"></span></h1>
+    <div class="hf-side hf-r"><button class="hf-btn" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
+  </header>
+
+  <main id="game">
+    <div class="seg" id="diffSeg" role="radiogroup" aria-label="Difficulty">
+      <button data-diff="easy" role="radio" aria-checked="false">Easy</button>
+      <button data-diff="medium" role="radio" aria-checked="true">Medium</button>
+      <button data-diff="hard" role="radio" aria-checked="false">Hard</button>
+    </div>
+    <div class="era" id="era">
+      <div class="era-top"><b id="eraName">Ice Age</b><span id="eraAgo"></span></div>
+      <div class="era-bot"><span id="eraLayer"></span><span class="era-score">Score <b id="score">0</b></span></div>
+    </div>
+    <div class="cliff" id="cliff">
+      <div class="board" id="board" role="grid" aria-label="The cliff" tabindex="0"></div>
+      <div class="fx" id="fx" aria-hidden="true"></div>
+      <div class="hint" id="hint" hidden><span id="hintTxt"></span></div>
+      <i class="cursor" id="cursor" hidden></i>
+    </div>
+    <section class="tray" id="tray" aria-label="Today's finds">
+      <div class="tray-top"><b>Today's finds</b><a class="hall" id="hallBtn" href="../arcade/museum.html#dinohall"><span class="hall-ic" id="hallIc"></span>to the Dinosaur Hall</a></div>
+      <div class="tray-row">
+        <button class="card" id="card" aria-label="The skeleton you're working on"><div class="card-art" id="cardArt"></div><div class="card-txt"><b id="cardName"></b><span id="cardLine"></span></div><span class="dots" id="cardDots"></span></button>
+        <div class="slots" id="slots"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="layer-card" id="layerCard" hidden><b id="lcTitle"></b><span id="lcLine"></span><span id="lcBonus"></span></div>
+
+  <!-- the win card (no friends on it) -->
+  <div class="win" id="win" hidden>
+    <div class="win-card" role="dialog" aria-labelledby="winTitle">
+      <div class="win-art" id="winArt"></div>
+      <h2 id="winTitle"></h2>
+      <p class="win-era" id="winEra"></p>
+      <p class="win-fact" id="winFact"></p>
+      <p class="win-count" id="winCount"></p>
+      <div class="win-btns"><button class="btn" id="admireBtn">Admire it</button><button class="btn primary" id="keepBtn">Keep digging</button></div>
+      <a class="linkish" href="../arcade/museum.html#dinohall">See it in the Dinosaur Hall</a>
+    </div>
+  </div>
+  <button class="btn primary back-card" id="backCard" hidden>Keep digging</button>
+  <div class="win-host" id="winHost" hidden></div>
+
+  <!-- a creature's own card: its skeleton so far, its pieces and its fact -->
+  <dialog id="info" class="sheet" aria-labelledby="infoTitle">
+    <h2 id="infoTitle"></h2>
+    <p class="info-era" id="infoEra"></p>
+    <div class="info-art" id="infoArt"></div>
+    <p class="info-fact" id="infoFact"></p>
+    <ul class="info-pcs" id="infoPcs"></ul>
+    <form method="dialog"><button class="btn primary">Back to the dig</button></form>
+  </dialog>
+
+  <dialog id="help" class="sheet" aria-labelledby="helpTitle">
+    <h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2>
+    <div class="how" id="how" aria-hidden="true"></div>
+    <ol class="rules">
+      <li><b>Tap 2 or more touching rocks of the same kind</b> to crumble them. The rock above falls down, and empty columns close up. Bigger groups score much more.</li>
+      <li><b>Free the fossils:</b> clear the rock under a fossil until it reaches the <b>bottom</b> of the cliff. It pops into Today's finds.</li>
+      <li>When no group is left, you <b>dig down</b> to the next layer, through the Ice Age, the Cretaceous, the Jurassic, the Triassic and the Permian. Fewer rocks left over earns a bonus. A fossil still stuck comes down with you.</li>
+      <li>Find every piece of a creature to rebuild its skeleton for the museum's Dinosaur Hall.</li>
+    </ol>
+    <h3>Special rocks</h3>
+    <ul class="specials" id="specials"></ul>
+    <p class="small-print">No timer and no game over: dig at your own pace.</p>
+    <form method="dialog"><button class="btn primary">Let's dig</button></form>
+  </dialog>
+
+  <dialog id="settings" class="sheet" aria-labelledby="setTitle">
+    <h2 id="setTitle">Settings</h2>
+    <label class="opt"><input type="checkbox" id="optSound"> Sound</label>
+    <div class="opt-label">Backdrop</div>
+    <div class="seg small" id="bgSeg" role="radiogroup" aria-label="Backdrop">
+      <button data-bg="cave" role="radio" aria-checked="true">Cave</button>
+      <button data-bg="amber" role="radio" aria-checked="false">Amber</button>
+      <button data-bg="bone" role="radio" aria-checked="false">Bone wall</button>
+    </div>
+    <button class="btn" id="newBtn">Start a fresh cliff</button>
+    <form method="dialog"><button class="btn primary">Done</button></form>
+  </dialog>
+
+  <script src="../house/js/house-kit.js?v=20261229care"></script>
+  <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="js/sound.js?v=20261230a"></script>
+  <script src="js/bones.js?v=20261230a"></script>
+  <script src="js/bones-1.js?v=20261230a"></script>
+  <script src="js/bones-2.js?v=20261230a"></script>
+  <script src="js/bones-3.js?v=20261230a"></script>
+  <script src="js/bones-4.js?v=20261230a"></script>
+  <script src="js/creatures.js?v=20261230a"></script>
+  <script src="js/scene.js?v=20261230a"></script>
+  <script src="js/board.js?v=20261230a"></script>
+  <script src="js/win.js?v=20261230a"></script>
+  <script src="js/game.js?v=20261230a"></script>
+  <script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

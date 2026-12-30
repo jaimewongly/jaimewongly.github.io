@@ -1,0 +1,164 @@
+/* Strata: the cliff's rules, with no drawing (game.js draws, this decides). After Neopets' Destruct-O-Match (see the
+ * research note): tap a group of 2+ touching blocks of one rock, it crumbles, rock falls, empty columns close up.
+ *
+ *   const b = STRATA_BOARD.make({ cols, rows, kinds, diff, rnd, fossils: [pieceIds], carry: [pieceIds], layer })
+ *   STRATA_BOARD.groupAt(b, r, c)   -> [[r, c], ...] the group a tap there would crumble (empty: not a move)
+ *   STRATA_BOARD.tap(b, r, c)       -> null, or { steps: [...], points, freed: [pieceIds], specials: [names] }
+ *   STRATA_BOARD.hasMove(b), .left(b), .bonus(left), .fossilsLeft(b), .clone(b)
+ * A cell is null or { id, k (rock kind 0..4; -1 none), sp (special or ""), n (setting stone's taps left), piece }.
+ *   rock: k >= 0. Specials on a rock: "gold" (x3), "fault" (every block of its rock crumbles), "fall" (a new row
+ *   tumbles in), "set" (sets into ironstone when n reaches 0). Blocks of their own (k -1): "crystal" (joins any rock),
+ *   "thunder" (tap it alone: breaks the 8 round it), "iron" (only thunder breaks it), "fossil" (holds piece; falls with
+ *   the rock; freed when it reaches the bottom row).
+ * steps (for the animation): { kind: "crumble", cells: [{ r, c, id }] }, { kind: "fall", moves: [{ id, r, c }] },
+ *   { kind: "free", cells: [{ id, r, c, piece }] }, { kind: "shift", moves }, { kind: "add", cells: [{ r, c, cell }] },
+ *   { kind: "set", cells } (setting stones turned to iron), { kind: "tick" } (setting stones counted down) */
+window.STRATA_BOARD = (() => {
+  "use strict";
+  let nid = 1;
+  const cell = (o) => Object.assign({ id: nid++, k: -1, sp: "", n: 0, piece: "" }, o);
+  const isRock = (x) => !!x && x.k >= 0;
+  const SET_TAPS = { medium: 10, hard: 8 };
+
+  // a fresh layer. kinds: how many rocks (4 or 5). specials: how many specials to scatter (one of each at most, like
+  // Destructo). fossils: piece ids to bury in the top half; carry: pieces still stuck from the last layer (also buried).
+  function make(o) {
+    const C = o.cols, R = o.rows, rnd = o.rnd || Math.random, kinds = o.kinds;
+    const g = [];
+    for (let r = 0; r < R; r++) { g.push([]); for (let c = 0; c < C; c++) g[r].push(cell({ k: Math.floor(rnd() * kinds) })); }
+    // a touch of clumping, so groups are good to look for: each cell may copy its left or upper neighbour
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+      const p = rnd();
+      if (p < 0.18 && c > 0) g[r][c].k = g[r][c - 1].k; else if (p < 0.32 && r > 0) g[r][c].k = g[r - 1][c].k;
+    }
+    const b = { C, R, g, kinds, diff: o.diff || "medium", layer: o.layer || 0, score: 0 };
+    const spots = []; for (let r = 1; r < R - 1; r++) for (let c = 0; c < C; c++) spots.push([r, c]);
+    const take = (filter) => { const ok = spots.filter(filter || (() => true)); if (!ok.length) return null; const s = ok[Math.floor(rnd() * ok.length)]; spots.splice(spots.indexOf(s), 1); return s; };
+    // fossils (and stuck ones carried down) in the top rows, never two in a column
+    const used = new Set();
+    [...(o.carry || []), ...(o.fossils || [])].forEach((piece) => {
+      const s = take(([r, c]) => r <= Math.max(2, Math.floor(R / 2) - 1) && !used.has(c)); if (!s) return;
+      used.add(s[1]); g[s[0]][s[1]] = cell({ sp: "fossil", piece });
+    });
+    // the specials: a mix chosen by difficulty
+    const pool = { easy: ["gold", "fault", "fall", "thunder", "crystal"], medium: ["gold", "fault", "fall", "thunder", "crystal", "set"], hard: ["gold", "fault", "thunder", "crystal", "set", "set"] }[b.diff];
+    const n = { easy: 2, medium: 3, hard: 3 }[b.diff];
+    const bag = pool.slice(), chosen = [];
+    while (chosen.length < n && bag.length) { const i = Math.floor(rnd() * bag.length); const sp = bag.splice(i, 1)[0]; if (sp !== "set" || !chosen.includes("set") || b.diff === "hard") chosen.push(sp); }
+    chosen.forEach((sp) => {
+      const s = take(([r]) => r >= 1); if (!s) return; const x = g[s[0]][s[1]];
+      if (sp === "crystal" || sp === "thunder") g[s[0]][s[1]] = cell({ sp });
+      else { x.sp = sp; if (sp === "set") x.n = SET_TAPS[b.diff] || 10; }
+    });
+    return b;
+  }
+
+  const at = (b, r, c) => (r >= 0 && r < b.R && c >= 0 && c < b.C ? b.g[r][c] : null);
+  const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  function flood(b, r0, c0, k) {
+    const seen = new Set(), out = [], st = [[r0, c0]];
+    while (st.length) {
+      const [r, c] = st.pop(), key = r * 64 + c; if (seen.has(key)) continue;
+      const x = at(b, r, c); if (!x) continue;
+      if (!(x.k === k || x.sp === "crystal")) continue;
+      seen.add(key); out.push([r, c]);
+      N4.forEach(([dr, dc]) => st.push([r + dr, c + dc]));
+    }
+    return out.some(([r, c]) => b.g[r][c].k === k) ? out : [];
+  }
+  function groupAt(b, r, c) {
+    const x = at(b, r, c); if (!x) return [];
+    if (x.sp === "thunder") return [[r, c]];
+    if (isRock(x)) { const g = flood(b, r, c, x.k); return g.length >= 2 ? g : []; }
+    if (x.sp === "crystal") {   // a crystal joins the biggest group touching it
+      let best = [];
+      for (let k = 0; k < b.kinds; k++) { const g = flood(b, r, c, k); if (g.length > best.length) best = g; }
+      return best.length >= 2 ? best : [];
+    }
+    return [];
+  }
+  function hasMove(b) {
+    for (let r = 0; r < b.R; r++) for (let c = 0; c < b.C; c++) { const x = b.g[r][c]; if (!x) continue; if (x.sp === "thunder") return true; if ((isRock(x) || x.sp === "crystal") && groupAt(b, r, c).length >= 2) return true; }
+    return false;
+  }
+  const left = (b) => b.g.flat().filter((x) => x && x.sp !== "fossil").length;
+  const fossilsLeft = (b) => b.g.flat().filter((x) => x && x.sp === "fossil").map((x) => x.piece);
+  // the end-of-layer bonus, by blocks left (Destructo's recipe)
+  const bonus = (n) => (n === 0 ? 500 : n <= 4 ? 250 : n <= 9 ? 100 : n <= 15 ? 50 : 0);
+  const points = (n) => n * (n - 1) * 5;
+
+  // blocks fall; fossils on the bottom row are freed; repeat; then empty columns close up to the left
+  function settle(b, steps, freed) {
+    for (let guard = 0; guard < 20; guard++) {
+      const moves = [];
+      for (let c = 0; c < b.C; c++) {
+        let w = b.R - 1;
+        for (let r = b.R - 1; r >= 0; r--) { const x = b.g[r][c]; if (!x) continue; if (w !== r) { b.g[w][c] = x; b.g[r][c] = null; moves.push({ id: x.id, r: w, c }); } w--; }
+      }
+      if (moves.length) steps.push({ kind: "fall", moves });
+      const out = [];
+      for (let c = 0; c < b.C; c++) { const x = b.g[b.R - 1][c]; if (x && x.sp === "fossil") { out.push({ id: x.id, r: b.R - 1, c, piece: x.piece }); freed.push(x.piece); b.g[b.R - 1][c] = null; } }
+      if (!out.length) break;
+      steps.push({ kind: "free", cells: out });
+    }
+    const cols = []; for (let c = 0; c < b.C; c++) if (b.g.some((row) => row[c])) cols.push(c);
+    if (cols.length < b.C && cols.some((c, i) => c !== i)) {
+      const moves = [], ng = b.g.map(() => new Array(b.C).fill(null));
+      cols.forEach((c, i) => { for (let r = 0; r < b.R; r++) { const x = b.g[r][c]; ng[r][i] = x; if (x && i !== c) moves.push({ id: x.id, r, c: i }); } });
+      b.g = ng; steps.push({ kind: "shift", moves });
+    }
+  }
+
+  function tap(b, r, c, rnd) {
+    const x = at(b, r, c); if (!x) return null;
+    const grp = groupAt(b, r, c); if (!grp.length) return null;
+    const steps = [], freed = [], specials = [];
+    let pts = 0;
+    const gone = new Map();   // id -> { r, c, id }
+    const kill = (rr, cc) => { const y = b.g[rr][cc]; if (!y || y.sp === "fossil") return; gone.set(y.id, { r: rr, c: cc, id: y.id, k: y.k, sp: y.sp }); b.g[rr][cc] = null; };
+    if (x.sp === "thunder") {
+      specials.push("thunder");
+      kill(r, c);
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (dr || dc) { const y = at(b, r + dr, c + dc); if (y) { if (y.sp === "thunder" && !specials.includes("thunder2")) specials.push("thunder2"); kill(r + dr, c + dc); } }
+      pts = points(gone.size);
+    } else {
+      const cells = grp.map(([rr, cc]) => b.g[rr][cc]);
+      const kind = cells.find(isRock).k;
+      let mult = 1, fault = false, fall = false;
+      cells.forEach((y) => { if (y.sp === "gold") mult = 3; if (y.sp === "fault") fault = true; if (y.sp === "fall") fall = true; });
+      if (mult > 1) specials.push("gold"); if (fault) specials.push("fault"); if (fall) specials.push("fall");
+      if (cells.some((y) => y.sp === "set")) specials.push("setclear");
+      if (cells.some((y) => y.sp === "crystal")) specials.push("crystal");
+      pts = points(grp.length) * mult;
+      grp.forEach(([rr, cc]) => kill(rr, cc));
+      if (fault) for (let rr = 0; rr < b.R; rr++) for (let cc = 0; cc < b.C; cc++) { const y = b.g[rr][cc]; if (y && y.k === kind) kill(rr, cc); }
+      b._fall = fall;
+    }
+    steps.push({ kind: "crumble", cells: [...gone.values()] });
+    // setting stones count down; at 0 they set into ironstone
+    const ticked = [], set = [];
+    for (let rr = 0; rr < b.R; rr++) for (let cc = 0; cc < b.C; cc++) { const y = b.g[rr][cc]; if (y && y.sp === "set") { y.n--; ticked.push(y.id); if (y.n <= 0) { y.sp = "iron"; y.k = -1; set.push({ id: y.id, r: rr, c: cc }); } } }
+    if (ticked.length) steps.push({ kind: "tick", ids: ticked });
+    if (set.length) { steps.push({ kind: "set", cells: set }); specials.push("set"); }
+    settle(b, steps, freed);
+    // a rockfall: a fresh row tumbles in at the top of every column with room, in rocks still on the board
+    if (b._fall) {
+      b._fall = false;
+      const have = [...new Set(b.g.flat().filter(isRock).map((y) => y.k))], ks = have.length ? have : [0, 1];
+      const add = [], R0 = rnd || Math.random;
+      for (let cc = 0; cc < b.C; cc++) {
+        if (b.g[0][cc]) continue;
+        let rr = b.R - 1; while (rr > 0 && b.g[rr][cc]) rr--;
+        if (b.g[rr][cc]) continue;
+        const y = cell({ k: ks[Math.floor(R0() * ks.length)] }); b.g[rr][cc] = y; add.push({ r: rr, c: cc, cell: y });
+      }
+      if (add.length) steps.push({ kind: "add", cells: add });
+    }
+    b.score += pts;
+    return { steps, points: pts, freed, specials, size: gone.size };
+  }
+
+  const clone = (b) => JSON.parse(JSON.stringify(b));
+  const restore = (o) => { const b = clone(o); let m = 0; b.g.flat().forEach((x) => { if (x && x.id > m) m = x.id; }); if (m >= nid) nid = m + 1; return b; };
+  return { make, groupAt, tap, hasMove, left, fossilsLeft, bonus, points, clone, restore, isRock };
+})();
