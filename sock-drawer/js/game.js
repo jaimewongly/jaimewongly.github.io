@@ -122,7 +122,7 @@
     return col.map((c) => deepen(A.DRAWERS[c]));
   }
   // drawer linings one step stronger than the art's palette, so drawers read by colour too on big boards
-  function deepen(hex, t = 0.75) {
+  function deepen(hex, t = 1.8) {   // glow-up 4: two more steps (was 0.75), so the board no longer looks washed out
     const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), mx = Math.max(...v);
     return "#" + v.map((x) => Math.round(x - (mx - x) * t - 3).toString(16).padStart(2, "0")).join("");
   }
@@ -277,8 +277,43 @@
     const ch = Math.min(132, tt - mb - 10);
     corner.style.visibility = play.classList.contains("snug") && ch >= 56 ? "" : "hidden";
     corner.style.height = Math.max(0, ch) + "px"; corner.style.top = (tt - pr.top - 4 - Math.max(0, ch)) + "px";
+    drawRoom();
   }
-  window.addEventListener("resize", () => { sizeBoard(); if (cur && !$("play").hidden) drawLine(cur.prev || analyse()); });
+  // the laundry room behind the screen (glow-up 4, 2026-12-29): the floor meets the bottom of the laundry corner on
+  // an upright phone, runs along the bottom elsewhere, and the soap bubbles keep clear of everything you can see
+  function drawRoom() {
+    const el = $("room"); if (!el) return;
+    const W = innerWidth, H = innerHeight, holes = [], menu = !$("menu").hidden;
+    const add = (q) => document.querySelectorAll(q).forEach((e) => { if (e.closest("[hidden]") || getComputedStyle(e).visibility === "hidden") return; const r = e.getBoundingClientRect(); if (r.width && r.height) holes.push([r.left, r.top, r.width, r.height]); });
+    let ft, o = {};
+    if (menu) {
+      add("#menu .hf, #menu .hero, #menu .welcome, #menu .opts, #menu .panel, #menu .opt");
+      const last = $("optHl").closest(".opt").getBoundingClientRect().bottom, free = H - last;
+      ft = H - Math.max(24, Math.min(46, free - 30));
+      // the laundry corner stands on the menu's floor too, when there is room under the last line
+      const ch = Math.min(112, ft + 14 - last - 14);
+      if (ch >= 72) o.corner = [Math.max(14, (W - 392) / 2), ft + 14 - ch, Math.min(W - 28, 392), ch];
+      o.wainTop = last + 8;
+    } else {
+      add("#play .top > *, #playLine, #board, #msg > *, #play .tools > *, #corner");
+      const grid = getComputedStyle($("play")).display === "grid", tools = $("play").querySelector(".tools").getBoundingClientRect();
+      if (grid) {
+        // sideways: the chest of drawers stands on the floor, and the laundry corner gets the free floor of the side column
+        const br = $("board").getBoundingClientRect();
+        ft = Math.min(H - 30, br.bottom - 8); o.wain = 54; o.bubbles = 2;
+        const col = $("msg").getBoundingClientRect(), ch = Math.min(150, ft + 26 - tools.bottom - 16), cw = Math.min(W - col.left + 16, 470);
+        if (ch >= 72) o.corner = [col.left - 16, ft + 26 - ch, cw, ch];
+      } else {
+        // upright: the laundry corner's feet sit well into the planks, the wainscot starts under Tumble's tip
+        ft = Math.min(H - 40, tools.top - 34);
+        o.wainTop = $("msg").getBoundingClientRect().bottom + 6;
+      }
+    }
+    el.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    el.innerHTML = A.room(W, H, ft, holes, o);
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (cur && !$("play").hidden) sizeBoard(); else drawRoom(); });
+  window.addEventListener("resize", () => { sizeBoard(); if (cur && !$("play").hidden) drawLine(cur.prev || analyse()); else drawRoom(); });
 
   // ---------- Tumble's speech ----------
   function say(text, mood = "idle") {
@@ -616,6 +651,7 @@
     ["menu", "play"].forEach((s) => { $(s).hidden = s !== id; });
     if (id === "menu") pauseClock();
     window.scrollTo(0, 0);
+    requestAnimationFrame(() => drawRoom());
   }
   function goMenu() { endWinShow(); persist(); pauseClock(); cur = null; show("menu"); drawMenu(); }
   $("back").onclick = goMenu;
