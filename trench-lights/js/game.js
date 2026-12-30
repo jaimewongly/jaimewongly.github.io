@@ -224,6 +224,8 @@
   // ---------- the clear show: a fish of the trench eats the last lanterns ----------
   const MOUTH = { angler: [24, 8], coelacanth: [21, 4], oarfish: [10, 4] };
   const SIZE = { angler: 1.55, coelacanth: 1.45, oarfish: 1.25 };
+  // where each fish's light comes from (back: how far behind its mouth, in drawing units) and its colours
+  const GLOW = { angler: { back: 0, ring: "255,214,110", spark: "255,230,150" }, coelacanth: { back: 72, ring: "200,225,255", spark: "225,240,255" }, oarfish: { back: 70, ring: "255,150,130", spark: "255,190,170" } };
   const NAMES = { angler: "anglerfish", coelacanth: "coelacanth", oarfish: "oarfish" };
   function startClear(pops, drops, pts) {
     const bonus = 300 + 100 * S.round;
@@ -367,13 +369,17 @@
     sh.bub.forEach((b) => { if (!b.on) return; const u = (t - b.t0) / 1.6; if (u >= 1) { b.on = false; return; }
       c.strokeStyle = `rgba(200,225,255,${0.7 * (1 - u)})`; c.lineWidth = 1.6; c.beginPath(); c.arc(b.x + Math.sin(u * 6 + b.r) * 4, b.y - u * 50, b.r * (1 + u * 0.5), 0, Math.PI * 2); c.stroke(); });
     // its light: little sparks shed behind it, more of them the more it has eaten
-    for (let i = 0; i < Math.round(glow * 3); i++) { const u = ((t * 0.7 + i * 0.137) % 1), sx = f.x - sh.dir * (40 + u * 120) * sh.s * 0.8, sy = f.y + Math.sin(i * 2.3 + t * 2) * 18 * sh.s - u * 20;
-      c.fillStyle = `rgba(255,230,150,${0.8 * (1 - u)})`; c.beginPath(); c.arc(sx, sy, 2.2 * (1 - u * 0.5), 0, Math.PI * 2); c.fill(); }
+    // (each fish glows in its own light, from its own body: the anglerfish's gold lure at its head, the coelacanth's pale
+    // spots along its middle, the oarfish's coral crest; Jaime 2026-12-30: the gold glow by the coelacanth's mouth looked
+    // unrelated to him)
+    const gl = GLOW[sh.kind], gb = gl.back * sh.s, gx = f.x - sh.dir * gb * Math.cos(sh.rot), gy = f.y - sh.dir * gb * Math.sin(sh.rot);
+    for (let i = 0; i < Math.round(glow * 3); i++) { const u = ((t * 0.7 + i * 0.137) % 1), sx = gx - sh.dir * (40 + u * 120) * sh.s * 0.8, sy = gy + Math.sin(i * 2.3 + t * 2) * 18 * sh.s - u * 20;
+      c.fillStyle = `rgba(${gl.spark},${0.8 * (1 - u)})`; c.beginPath(); c.arc(sx, sy, 2.2 * (1 - u * 0.5), 0, Math.PI * 2); c.fill(); }
     // the finish: three rings of light from the full fish, then it swims away
     const last = sh.holdT - 0.9;
     for (let j = 0; j < 3; j++) { const u = (t - last - 0.9 - j * 0.3) / 0.8; if (u < 0 || u > 1) continue;
-      c.fillStyle = `rgba(255,214,110,${0.14 * (1 - u)})`; c.beginPath(); c.arc(f.x, f.y, 20 + u * 90, 0, Math.PI * 2); c.fill();
-      c.strokeStyle = `rgba(255,214,110,${0.9 * (1 - u)})`; c.lineWidth = 6 * (1 - u * 0.5); c.beginPath(); c.arc(f.x, f.y, 20 + u * 90, 0, Math.PI * 2); c.stroke(); }
+      c.fillStyle = `rgba(${gl.ring},${0.14 * (1 - u)})`; c.beginPath(); c.arc(gx, gy, 20 + u * 90, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = `rgba(${gl.ring},${0.9 * (1 - u)})`; c.lineWidth = 6 * (1 - u * 0.5); c.beginPath(); c.arc(gx, gy, 20 + u * 90, 0, Math.PI * 2); c.stroke(); }
     // it leans into the way it's swimming, eased, and always faces its swim direction (no flips)
     const want = Math.max(-0.42, Math.min(0.42, Math.atan2(f.vy, Math.max(1e-3, f.vx * sh.dir)) * sh.dir));
     sh.rot += (want - sh.rot) * 0.12; const rot = sh.rot;
