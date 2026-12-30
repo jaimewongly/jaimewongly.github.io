@@ -18,6 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
   <link rel="stylesheet" href="css/style.css?v=20261228drift">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
@@ -41,13 +42,9 @@
     <!-- the top: just the size and the difficulty (every sheet is freshly made, like Little Constellations) -->
     <div class="side">
     <nav class="tabs" id="sizes" aria-label="Sheet size"></nav>
-    <nav class="tabs small" id="diffs" aria-label="Difficulty"></nav>
-
-    <div class="status">
-      <div class="pill timer" id="timer" aria-label="Time"><i data-hi="timer"></i> 0:00</div>
-      <div class="pill" id="best-pill"><span class="lbl">best</span> <b id="best">–</b></div>
-      <div class="pill" id="num-pill"><span class="lbl">wrapped</span> <b id="num">0</b></div>
-    </div>
+    <!-- house rule (consistency pass 2026-12-30): New at the left end of the difficulty row, then one status strip -->
+    <div class="tabs small diffrow"><button class="tab hs-new" id="new-btn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button><nav class="tabs small" id="diffs" aria-label="Difficulty"></nav></div>
+    <div class="hs-strip" id="strip"><div class="hs-left"><span class="hs-chip" id="num"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
     </div>
 
     <main class="board-wrap" id="board-wrap">
@@ -61,9 +58,9 @@
     <div class="sky" id="sky" aria-hidden="true"></div>
 
     <div class="controls" id="controls">
-      <button class="btn" id="undo-btn"><i data-hi="undo"></i> Undo</button>
-      <button class="btn" id="restart-btn">Restart</button>
-      <button class="btn" id="new-btn">New sheet</button>
+      <button class="btn" id="undo-btn"><i data-hi="undo"></i>Undo</button>
+      <button class="btn" id="hint-btn"><i data-hi="hint"></i>Hint</button>
+      <button class="btn" id="restart-btn"><i data-hi="restart"></i>Restart</button>
     </div>
 
     <footer class="foot" id="foot">
@@ -85,7 +82,7 @@
         <li>Each parcel holds <b>exactly one stamp</b>, and the stamp's number is the parcel's <b>size</b> in squares.</li>
         <li>Wrap <b>every square</b> to finish. <b>Tap</b> a parcel to unwrap it.</li>
       </ol>
-      <p class="small-print">Every sheet has exactly one answer, and you can always reach it by logic alone. No guessing needed. <b>New sheet</b> makes a brand-new one every time.</p>
+      <p class="small-print">Every sheet has exactly one answer, and you can always reach it by logic alone. No guessing needed. <b>New</b> makes a brand-new one every time.</p>
       <button class="btn primary" data-close>Let's wrap!</button>
     </div>
   </div>
@@ -98,7 +95,16 @@
         <span><b>Show mistakes</b>: a parcel with the wrong size, two stamps or none gets a dashed pink edge, and a stamp with no room left gets a "?".</span></label>
       <label class="toggle"><input type="checkbox" id="opt-sound"><span class="knob"></span>
         <span><b>Sound</b>: soft paper crinkles, pops and a twinkly tune.</span></label>
-      <button class="btn primary" data-close>Done</button>
+      <button class="btn primary" id="settings-done" data-close>Done</button>
+    </div>
+  </div>
+
+  <!-- New, when the sheet has parcels on it -->
+  <div class="modal" id="new-ask" role="dialog" aria-modal="true" aria-labelledby="ask-title" hidden>
+    <div class="sheet ask">
+      <h2 id="ask-title">Start a new sheet?</h2>
+      <p>The parcels on this one will be unwrapped.</p>
+      <div class="wbtns"><button class="btn" data-close>Keep playing</button><button class="btn primary" id="ask-yes">New sheet</button></div>
     </div>
   </div>
 
@@ -116,6 +122,7 @@
 
   <script src="../house/js/house-kit.js?v=20261229care" data-wake-hint="off"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="js/mascots.js?v=20261224camel"></script>
   <script src="js/camel.js?v=20261224camel"></script>
   <script src="js/art.js?v=20261225glow"></script>
