@@ -8,6 +8,8 @@
  *                      facts, tiers, depth zones and drawings) are the game's own: ../trench-lights/js/creatures.js
  *                      (window.MUSEUM_DEEP, loaded by museum.html). Only the ones already drawn are shown or counted.
  *                      Test switch: museum.html?deep=all shows every one as found (for pictures; nothing is saved).
+ *   strata.found       Strata, read through its own reader STRATA_FINDS.collection() (../strata/js/creatures.js): the
+ *                      Dinosaur Hall's Strata wing shows its creatures piece by piece (MUSEUM_DATA.strata())
  *   hoodoodigs.v1      Hoodoo Digs, read through its own reader FOSSIL_FINDS.collection() (../hoodoo-digs/js/finds.js,
  *                      loaded by museum.html): the Dinosaur Hall shows the dinosaurs piece by piece, plus the fossils
  *                      and gems. The game's Western and lost-and-found finds stay in the game (Jaime, 2026-12-27).
@@ -105,6 +107,9 @@
     return DINO_ORDER.map((id) => w.c.sets.find((s) => s.id === id)).filter(Boolean)
       .map((s) => ({ ...s, got: s.pieces.filter((p) => p.found).length, of: s.pieces.length }));
   }
+  // the Strata wing (2026-12-30): Strata's creatures, piece by piece, through its own reader (../strata/js/creatures.js,
+  // drawings ../strata/js/bones*.js): [{ id, name, era, line, pose, complete, got, of, pieces }], drawn ones only
+  function strata() { const S = window.STRATA_FINDS; if (!S || typeof S.collection !== "function") return []; try { return S.collection().sets; } catch (e) { return []; } }
   // everything the hall shows, as one list (the book's order): every dinosaur piece, then the fossils and gems
   function fossilList() {
     const w = fossilWorld(); if (!w) return [];
@@ -160,5 +165,5 @@
     return { got: l.filter((x) => x.found).length, of: l.length };
   }
 
-  window.MUSEUM_DATA = { WIN, shown, count, setBeetles, tiers, dinos, collection, PLANT_ZONES };
+  window.MUSEUM_DATA = { WIN, shown, count, setBeetles, tiers, dinos, strata, collection, PLANT_ZONES };
 })();
