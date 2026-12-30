@@ -398,7 +398,7 @@
       // in the gaps between the vines (and at the sides), never on a letter
       // over the trellis below the frame, in the gaps between the vines: never on a letter
       const x = ART.P + (k % (p.len + 1)) * ART.U + (r() - 0.5) * 6, w = geo.win, y = w.y + w.h + 30 + r() * Math.max(10, H - 60 - (w.y + w.h + 30));
-      s += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><g class="${still ? "ff-still" : "ff-rise"}" style="animation-delay:${(t1 ? t0 + (t1 - t0) * Math.sqrt(k / 11) : k * 0.18).toFixed(2)}s"><g class="ff-bob" style="animation-delay:${(-r() * 2).toFixed(2)}s">${ART.firefly(0, 0, 1.7)}</g></g></g>`;
+      s += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><g class="${still ? "ff-still" : "ff-rise"}" style="animation-delay:${(t1 ? t0 + (t1 - t0) * Math.pow(k / 11, 0.85) : k * 0.18).toFixed(2)}s"><g class="ff-bob" style="animation-delay:${(-r() * 2).toFixed(2)}s">${ART.firefly(0, 0, 1.7)}</g></g></g>`;
     }
     return s;
   }
@@ -424,7 +424,7 @@
     // light and the fireflies start at once and only ever grow; the rows hop faster and faster in the run-up; THE
     // climax: every row leaps at once, every bloom swells and a burst of blossoms blows out of the trellis on the
     // biggest chord; a short settle, then the card. The same length at every size.
-    const rowStep = 1.5 / p.rows, rows = 0.3, bloom = 1.5, vineStep = 2.6 / p.len, beamAt = 3.7, run = 5.0, climax = 6.6, glow = 0.2, end = 8.2;
+    const rowStep = 1.5 / p.rows, rows = 0.3, bloom = 1.5, vineStep = 2.6 / p.len, beamAt = 3.4, run = 4.5, climax = 6.6, glow = 0.2, end = 8.2;
     const plan = { rows, rowStep, n: p.rows, bloom, vineStep, len: p.len, beam: beamAt, glow, run, climax, end };
     Sfx.win(plan);
     const timers = [], at = (s, fn) => timers.push(setTimeout(fn, s * 1000)), anims = [];
@@ -443,18 +443,22 @@
     const c = climax / end;
     anims.push(w.animate([{ opacity: 0 }, { opacity: 0.3, offset: c * 0.6 }, { opacity: 0.55, offset: c * 0.97 }, { opacity: 1, offset: c + 0.03 }, { opacity: 0.6 }], { duration: end * 1000, fill: "forwards" }));
     el("g", {}, layers.fx).innerHTML = fireflies(false, 0.8, climax - 1.2);
-    // a burst of blossoms, built once and parked in the middle of the trellis until the climax
-    const bw = geo.win, bx = bw.x + bw.w / 2, by = bw.y + bw.h / 2, rr = ART.rngOf(p.seed + 5), burst = el("g", {}, layers.fx);
-    burst.innerHTML = Array.from({ length: 34 }, (_, k) => `<g transform="translate(${bx.toFixed(0)} ${by.toFixed(0)})"><g class="bb" style="opacity:0">${ART.blossom(0, 0, 14 + rr() * 8, k % 4)}</g></g>`).join("");
+    // a burst of blossoms, built once and parked under the word rows until the climax (they blow down and out, never over the words)
+    const bw = geo.win, bx = bw.x + bw.w / 2, by = bw.y + bw.h + 6, rr = ART.rngOf(p.seed + 5), burst = el("g", {}, layers.fx);
+    burst.innerHTML = Array.from({ length: 44 }, (_, k) => `<g transform="translate(${bx.toFixed(0)} ${by.toFixed(0)})"><g class="bb" style="opacity:0">${ART.blossom(0, 0, 14 + rr() * 8, k % 4)}</g></g>`).join("");
+    // under the build: the letters start to bob, gently and then more (added on top of their hops)
+    const bobL = (from, to, px, ms) => at(from, () => $("board").querySelectorAll(".tl").forEach((tl, q) => { if (tl.style.display === "none") return; anims.push(tl.animate([{ transform: "translateY(0px)" }, { transform: `translateY(${-px}px)` }, { transform: "translateY(0px)" }], { duration: ms, delay: (q % 5) * 60, iterations: Math.ceil((to - from) * 1000 / ms), easing: "ease-in-out", composite: "add" })); }));
+    bobL(2.4, 4.0, 2, 660); bobL(4.0, run, 3.5, 520); bobL(run, climax, 5, 380);
     // 4. the run-up: the rows hop faster and faster
     let t = run, gap = 0.36, k = 0;
     while (t < climax - 0.12) { const i = k % p.rows; at(t, () => ringRow(i)); t += gap; gap = Math.max(0.1, gap * 0.85); k++; }
     // 5. THE CLIMAX: every row leaps at once, every bloom swells, the blossoms burst out
     at(climax, () => {
       for (let i = 0; i < p.rows; i++) ringRow(i);
+      $("board").querySelectorAll(".tl").forEach((t) => { if (t.style.display === "none") return; t.style.transformBox = "fill-box"; t.style.transformOrigin = "50% 100%"; anims.push(t.animate([{ transform: "none" }, { transform: "translateY(-26px) scale(1.18)", offset: 0.35 }, { transform: "translateY(2px) scale(1.04, .94)", offset: 0.7 }, { transform: "none" }], { duration: 760, easing: "ease-out" })); });
       $("board").querySelectorAll(".blooms .bloom-in").forEach((b) => anims.push(b.animate([{ transform: "scale(1)" }, { transform: "scale(1.35) rotate(10deg)", offset: 0.35 }, { transform: "scale(1)" }], { duration: 700, easing: "ease-out" })));
       burst.querySelectorAll(".bb").forEach((b, q) => {
-        const a = (q / 34) * 6.283 + rr() * 0.3, d = 120 + rr() * 190, dx = Math.cos(a) * d, dy = Math.sin(a) * d;
+        const a = -0.5 + (q / 43) * (Math.PI + 1.0) + (rr() - 0.5) * 0.2, d = 130 + rr() * 220, dx = Math.cos(a) * d, dy = Math.sin(a) * d;
         anims.push(b.animate([{ opacity: 0, transform: "translate(0px, 0px) scale(.3)" }, { opacity: 1, transform: `translate(${(dx * 0.7).toFixed(0)}px, ${(dy * 0.7).toFixed(0)}px) scale(1.1) rotate(90deg)`, offset: 0.35 }, { opacity: 0, transform: `translate(${dx.toFixed(0)}px, ${(dy + 70).toFixed(0)}px) scale(.8) rotate(200deg)` }], { duration: 1500, easing: "ease-out", fill: "forwards" }));
       });
     });

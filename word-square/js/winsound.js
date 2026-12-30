@@ -48,14 +48,14 @@ window.WinSound = (function () {
     // the snail: a slow little plucked tune as it sets off
     [[N.E4, 0], [N.G4, 0.45], [N.A4, 0.9], [N.G4, 1.35]].forEach(([f, d]) => pluck(v, plan.snail + d, f, 0.034));
     // the bed bursts into flowers: a rustle and a rolling wave from low to high
-    rustle(v, plan.bloom, 2.0, 0.02);
+    rustle(v, plan.bloom, 2.6, 0.02);
     [N.C4, N.G4].forEach((f, k) => pluck(v, plan.bloom + k * 0.4, f, 0.045));
-    for (let k = 0; k < 10; k++) celesta(v, plan.bloom + 0.1 + k * 0.18, PENTA[k], 0.016, 0.8);
+    for (let k = 0; k < 10; k++) celesta(v, plan.bloom + 0.1 + k * 0.24, PENTA[k], 0.016, 0.8);
     // the plank flowers: a rising sprinkle, one for each
     for (let k = 0; k < plan.n; k++) celesta(v, plan.planks + k * (1.6 / plan.n), PENTA[Math.min(10, 2 + k)], 0.016 + 0.001 * k, 0.8);
     // the run-up: bells climbing faster and faster as the words ring
-    let t = plan.run, gap = 0.34, k = 0;
-    while (t < C - 0.12) { glock(v, t, PENTA[Math.min(10, 2 + k)], 0.016 + 0.0018 * k, 0.6); t += gap; gap = Math.max(0.09, gap * 0.86); k++; }
+    let t = plan.run, gap = 0.4, k = 0;
+    while (t < C - 0.12) { glock(v, t, PENTA[Math.min(10, 2 + k)], 0.016 + 0.0016 * k, 0.6); t += gap; gap = Math.max(0.09, gap * 0.88); k++; }
     // THE CLIMAX: the biggest chord of the show as every seed leaps and the flowers burst
     rbell(v, C, N.C4, 0.042, 1.6);
     rbell(v, C + 0.02, N.C5, 0.036, 1.5);

@@ -450,7 +450,7 @@
     for (let k = 0; k < 10; k++) {
       // on the lines between the squares (and the planks), never on a letter
       const x = ART.B + (k % (p.n + 1)) * ART.U + (r() - 0.5) * 6, y = H * 0.55 + r() * (H * 0.45 - ART.B);   // the lower bed, so they never drift up over the header
-      s += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><g class="${still ? "ff-still" : "ff-rise"}" style="animation-delay:${(t1 ? t0 + (t1 - t0) * Math.sqrt(k / 9) : k * 0.18).toFixed(2)}s"><g class="ff-bob" style="animation-delay:${(-r() * 2).toFixed(2)}s">${ART.firefly(0, 0, 1.6)}</g></g></g>`;
+      s += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><g class="${still ? "ff-still" : "ff-rise"}" style="animation-delay:${(t1 ? t0 + (t1 - t0) * Math.pow(k / 9, 0.85) : k * 0.18).toFixed(2)}s"><g class="ff-bob" style="animation-delay:${(-r() * 2).toFixed(2)}s">${ART.firefly(0, 0, 1.6)}</g></g></g>`;
     }
     return s;
   }
@@ -476,7 +476,7 @@
     // light, the fireflies and the snail start early and only ever grow; the words ring faster and faster in the
     // run-up; THE climax: every seed leaps at once, every flower swells and a burst of flowers blows out of the bed on
     // the biggest chord; a short settle, then the card. The same length at every size.
-    const n = runs.length, wordStep = 1.6 / n, words = 0.3, bloom = 1.5, planks = 3.1, snail = 1.0, glow = 0.2, run = 5.4, climax = 7.0, end = 8.6;
+    const n = runs.length, wordStep = 1.6 / n, words = 0.3, bloom = 1.9, planks = 3.0, snail = 1.0, glow = 0.2, run = 4.9, climax = 7.0, end = 8.6;
     const plan = { words, wordStep, n, bloom, planks, snail, glow, run, climax, end };
     Sfx.win(plan);
     const timers = [], at = (s, fn) => timers.push(setTimeout(fn, s * 1000)), anims = [];
@@ -487,7 +487,7 @@
       const sp = layers.sprouts.children[k]; if (sp && sp.firstChild) { sp.firstChild.classList.remove("pop"); void sp.getBoundingClientRect(); sp.firstChild.classList.add("pop"); }
     }));
     // 2. the bed bursts into flowers from the top-left corner (while the last words still ring)
-    at(bloom, () => { layers.flowers.innerHTML = flowersHTML(false, 2.0); });
+    at(bloom, () => { layers.flowers.innerHTML = flowersHTML(false, 2.6); });
     // 3. the sprouts on the planks open into flowers, one after another
     at(planks, () => { layers.sprouts.innerHTML = plankBlooms(false, 1.6 / Math.max(1, n)); });
     // the golden light, the fireflies and the snail: from the start, only ever growing until the climax
@@ -495,16 +495,20 @@
     const c = climax / end;
     anims.push(w.animate([{ opacity: 0 }, { opacity: 0.3, offset: c * 0.6 }, { opacity: 0.55, offset: c * 0.97 }, { opacity: 1, offset: c + 0.03 }, { opacity: 0.6 }], { duration: end * 1000, fill: "forwards" }));
     at(snail, () => { const sn = el("g", {}, layers.fx); sn.innerHTML = snailAt("snail-in"); const s1 = sn.querySelector(".snail-in"); if (s1) { s1.style.animationDuration = "4.5s"; } });
-    el("g", {}, layers.fx).innerHTML = fireflies(false, 0.8, climax - 1.4);
+    el("g", {}, layers.fx).innerHTML = fireflies(false, 1.2, climax - 0.9);
     // a burst of flowers, built once and parked in the middle of the bed until the climax
     const rr = ART.rngOf(P().seed + 5), burst = el("g", {}, layers.fx);
     burst.innerHTML = Array.from({ length: 26 }, (_, k) => `<g transform="translate(${(geo.W / 2).toFixed(0)} ${(geo.H / 2).toFixed(0)})"><g class="bb" style="opacity:0">${ART.flower(0, 0, 15 + rr() * 8, k % 5)}</g></g>`).join("");
     // 4. the run-up: the words ring faster and faster
-    let t = run, gap = 0.34, k = 0;
-    while (t < climax - 0.12) { const ru = runs[k % n]; at(t, () => ring(ru)); t += gap; gap = Math.max(0.09, gap * 0.86); k++; }
+    let t = run, gap = 0.4, k = 0;
+    while (t < climax - 0.12) { const ru = runs[k % n]; at(t, () => ring(ru)); t += gap; gap = Math.max(0.09, gap * 0.88); k++; }
+    // under the build: the seeds start to bob, gently and then more (added on top of their hops)
+    const bobT = (from, to, px, ms) => at(from, () => layers.tiles.querySelectorAll(".cell .tile").forEach((g, q) => anims.push(g.animate([{ transform: "translateY(0px)" }, { transform: `translateY(${-px}px)` }, { transform: "translateY(0px)" }], { duration: ms, delay: (q % 4) * 70, iterations: Math.ceil((to - from) * 1000 / ms), easing: "ease-in-out", composite: "add" }))));
+    bobT(1.9, 3.4, 3, 640); bobT(3.4, run, 4.5, 520); bobT(run, climax, 6, 380);
     // 5. THE CLIMAX: every seed leaps at once, every flower swells, the flowers burst out
     at(climax, () => {
       runs.forEach((ru) => ring(ru, true));
+      layers.tiles.querySelectorAll(".cell .tile").forEach((g) => anims.push(g.animate([{ transform: "none" }, { transform: "translateY(-14px) scale(1.24)", offset: 0.35 }, { transform: "translateY(1px) scale(.97)", offset: 0.7 }, { transform: "none" }], { duration: 760, easing: "ease-out" })));
       $("board").querySelectorAll(".bloom-in").forEach((b) => anims.push(b.animate([{ transform: "scale(1)" }, { transform: "scale(1.25) rotate(8deg)", offset: 0.35 }, { transform: "scale(1)" }], { duration: 700, easing: "ease-out" })));
       burst.querySelectorAll(".bb").forEach((b, q) => {
         const a = (q / 26) * 6.283 + rr() * 0.3, d = 120 + rr() * 170, dx = Math.cos(a) * d, dy = Math.sin(a) * d;
