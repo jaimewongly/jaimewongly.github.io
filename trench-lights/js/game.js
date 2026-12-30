@@ -241,7 +241,10 @@
     const n = tg.length, LEAD = 0.7, T_IN = 1.4, T_OUT = 1.8;
     const s = SIZE[kind], [mx, my] = MOUTH[kind];
     const ext = kind === "oarfish" ? 360 : 110;
-    const enter = [dir > 0 ? view.x0 - ext * 0.4 : view.x1 + ext * 0.4, 300], exit = [dir > 0 ? view.x1 + ext * 0.9 : view.x0 - ext * 0.9, 330];
+    // how far past the edge its MOUTH must swim so the whole body (tail and all) is out of sight before the show ends
+    // (Jaime 2026-12-30: the coelacanth only hid its head and stopped)
+    const OUT = { angler: 215, coelacanth: 265, oarfish: 420 };
+    const enter = [dir > 0 ? view.x0 - ext * 0.4 : view.x1 + ext * 0.4, 300], exit = [dir > 0 ? view.x1 + OUT[kind] : view.x0 - OUT[kind], 330];
     // after the last lantern it comes to the middle of the trench to glow (the finale rings), then swims off
     const hold = [W / 2 - dir * 20, 250];
     // one smooth sweep across the lanterns, the way it swims: three gentle stops (the middles of the first, middle
