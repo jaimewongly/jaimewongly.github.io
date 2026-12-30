@@ -12,7 +12,7 @@
 
    The New button: <button class="... hs-new"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>,
    the first thing in the difficulty row; at 360px wide and under it shows just the plus. */
-.hs-strip { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap;
+.hs-strip { display: flex; align-items: center; justify-content: space-between; gap: 4px 6px; flex-wrap: wrap;
   width: 100%; max-width: var(--hs-max, 100%); margin-inline: auto; box-sizing: border-box; min-height: 26px; }
 .hs-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 0 1 auto; }
 .hs-chip { display: inline-flex; align-items: baseline; gap: 4px; box-sizing: border-box; min-height: 26px;
