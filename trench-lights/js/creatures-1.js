@@ -48,7 +48,7 @@
       gills.push(`${K.P(K.sm(K.cr(slit, 3).concat(ruf.slice().reverse()), true), p.fr, .8 * K.m)}${K.mini ? "" : K.L(K.sm(ruf, false), p.fr2, 1, .9)}${K.L(K.sm(slit, false), K.INK, 1.4 * K.m)}`); }
     // the throat frill: the first collar meets under the chin and frills out below the throat, part of the one outline
     const ua = U0 - (mini ? .022 : .018), ub = U0 + 5 * DU + (mini ? .014 : .01), NR = mini ? 4 : 6, ruff = [];
-    for (let i = 0; i <= NR * 2; i++) { const f = i / (NR * 2), a = R.at(ua + (ub - ua) * f), dip = (mini ? 4.8 : 6) * Math.pow(Math.sin(f * Math.PI), .6) * (i % 2 ? 1 : .55);
+    for (let i = 0; i <= NR * 2; i++) { const f = i / (NR * 2), a = R.at(ua + (ub - ua) * f), dip = (mini ? 4.8 : 6) * Math.pow(Math.sin(f * Math.PI), .6) * (i % 2 ? 1 : .8);
       ruff.push([a.bot[0] + a.nm[0] * dip, a.bot[1] + a.nm[1] * dip]); }
     const ruffD = K.sm([R.at(ua).p].concat(ruff, [R.at(ub).p]));
     // the wide mouth at the very tip, a little open: the dark gape reaches the snout (no outline across its front),
@@ -62,7 +62,7 @@
     const hd = R.at(mini ? .035 : .028);
     const back = (f0, f1) => { const A = [], Bb = []; for (let i = 0; i <= 30; i++) { const a = R.at(i / 30 * 1.02 - .01); A.push(K.lerp(a.top, a.bot, f0)); Bb.push(K.lerp(a.top, a.bot, f1)); } return K.sm(A.concat(Bb.reverse())); };
     const llPts = [.18, .35, .5, .65, .8].map((u) => { const a = R.at(u); return K.lerp(a.top, a.bot, .45); });
-    const inside = `${K.F(back(-.3, .36), p.bk)}${K.F(back(.7, 1.3), p.bl)}${K.scalesAlong(R, mini ? .22 : .19, .97, 2.2, p.sc, p.hi)}${K.lateral(llPts, "#e9d9d6")}${gills.join("")}`;
+    const inside = `${K.F(back(-.3, .36), p.bk)}${K.F(back(.7, 1.3), p.bl)}${K.scalesAlong(R, mini ? .17 : .13, .97, 2.2, p.sc, p.hi)}${K.lateral(llPts, "#e9d9d6")}${gills.join("")}`;
     return `${tail(1, .83, mini ? 7.6 : 9.4, .93)}${tail(-1, .88, mini ? 3.8 : 4.6, .95)}
       ${on(.58, 1, [-9, 0], [11, 0], [[-7, 7], [1, 13], [13, 12], [16, 6], [13, 1]])}
       ${on(.7, -1, [-7, 0], [9, 0], [[-5, -6], [2, -10], [11, -9], [12, -4], [10, -.5]])}
@@ -217,14 +217,14 @@
   // woodblock scales, and one low fin running all the way down its back and round the pointed tail ----
   function wolfeel(K, mini) {
     const p = { bk: "#7f7e70", md: "#a09d8c", bl: "#ddd8c4", fin: "#8f8c7c", band: "#b0ad9c", sp: "#6b685e", spr: "#d0cbb8", sc: "#8a8778", hi: "#bcb9a8", iris: "#ecc977", in: "#5a4a40" };
-    const R = mini ? K.ribbon([[14, 48], [36, 44], [62, 50], [86, 66], [110, 70], [130, 60]], K.table([[0, 15], [.03, 22], [.08, 25], [.14, 23], [.24, 18.4], [.5, 13.4], [.75, 8.4], [.9, 4.4], [1, 1]]), 80, 3)
+    const R = mini ? K.ribbon([[14, 50], [40, 47], [66, 51], [92, 58], [116, 60], [130, 56]], K.table([[0, 17], [.03, 25], [.08, 28.4], [.14, 26], [.24, 20], [.5, 13.6], [.75, 8.4], [.9, 4.4], [1, 1]]), 80, 3)
       : K.ribbon([[14, 54], [50, 50], [90, 54], [130, 62], [170, 62], [210, 52], [244, 48], [262, 50]], K.table([[0, 16], [.015, 23.4], [.045, 27.4], [.08, 26], [.13, 21.4], [.22, 17], [.4, 15], [.6, 12], [.8, 7.6], [.93, 3.6], [1, .8]]), 120, 3);
     // the one long fin: rising a little behind the head, low all the way back, wrapping the tail tip
     const ridge = (side, u0, hf) => { const b = [], o = [], N = mini ? 22 : 56; for (let i = 0; i <= N; i++) { const u = u0 + (1 - u0) * i / N, a = R.at(Math.min(.999, u)), q = side < 0 ? a.top : a.bot, hh = hf(u);
         b.push([q[0] - a.nm[0] * side * 1.6, q[1] - a.nm[1] * side * 1.6]); o.push([q[0] + a.nm[0] * side * hh, q[1] + a.nm[1] * side * hh]); }
       return K.ridge(b, o, p.fin, { band: p.band, rib: "#7a776a", every: mini ? 3 : 5 }); };
     const k = mini ? .9 : 1;
-    const top = (u) => k * (u < .2 ? 3 + (u - .1) / .1 * 5.4 : u < .9 ? 8.4 - (u - .2) * 5 : 4.9 * (1 - (u - .9) / .1 * .7));
+    const top = (u) => k * (u < .17 ? 3 + (u - .1) / .07 * 8.6 : u < .3 ? 11.6 - (u - .17) / .13 * 4 : u < .9 ? 7.6 - (u - .3) * 4.5 : 4.9 * (1 - (u - .9) / .1 * .7));
     const bot = (u) => k * (u < .52 ? (u - .46) / .06 * 5.6 : u < .9 ? 5.6 - (u - .52) * 2 : 4.8 * (1 - (u - .9) / .1 * .7));
     const back = (f0, f1) => { const A = [], Bb = []; for (let i = 0; i <= 40; i++) { const a = R.at(i / 40 * 1.02 - .01); A.push(K.lerp(a.top, a.bot, f0)); Bb.push(K.lerp(a.top, a.bot, f1)); } return K.sm(A.concat(Bb.reverse())); };
     // soft dark spots, each in a pale ring (a wolf eel's markings), over the scales
@@ -235,12 +235,11 @@
     const m0 = [nose.p[0] - nose.T[0] * 2.6 + nose.nm[0] * 4.4, nose.p[1] - nose.T[1] * 2.6 + nose.nm[1] * 4.4], m1 = K.lerp(cA.p, cA.bot, .3);
     const jaw = K.bez(m0, [m0[0] + 6, m0[1] + 4.4], [m1[0] - 9, m1[1] + 4], m1, 18);
     const eyeP = K.lerp(hd.top, hd.bot, .3), cheekA = R.at(mini ? .15 : .105), gc = (f) => K.lerp(cheekA.top, cheekA.bot, f);
-    const pa = R.at(mini ? .17 : .12), pb = K.lerp(pa.top, pa.bot, .5), pc = K.lerp(pa.top, pa.bot, .78), pm = K.lerp(pb, pc, .5), pr = Math.hypot(pc[0] - pb[0], pc[1] - pb[1]) / 2 + 2.6;
-    const pec = fin(K, pb, pc, [-70, -35, 0, 35, 70].map((d) => { const t = d * Math.PI / 180; return [pm[0] + Math.cos(t) * (mini ? 9 : 10.6), pm[1] + Math.sin(t) * pr]; }), p.band, { band: "#d2cfbe", rib: p.sc });
-    return `${ridge(-1, .1, top)}${ridge(1, .46, bot)}
+    const pa = R.at(mini ? .2 : .145), pb = K.lerp(pa.top, pa.bot, .62), pc = K.lerp(pa.top, pa.bot, .96), pm = K.lerp(pb, pc, .5), pr = Math.hypot(pc[0] - pb[0], pc[1] - pb[1]) / 2 + 2.6;
+    const pec = fin(K, pb, pc, [-40, 0, 35, 70, 100].map((d) => { const t = d * Math.PI / 180; return [pm[0] + Math.cos(t) * (mini ? 10 : 12), pm[1] + Math.sin(t) * (pr + 3)]; }), p.band, { band: "#d2cfbe", rib: p.sc });
+    return `${ridge(-1, .1, top)}${ridge(1, .46, bot)}${pec}
       ${K.body(R.d, p.md, `${K.F(back(-.4, .34), p.bk)}${K.F(back(.74, 1.4), p.bl)}${K.scalesAlong(R, mini ? .17 : .13, .97, 2.8, p.sc, p.hi)}${spots}`)}
       ${K.outline(`M${K.pt(gc(.14))} Q${K.pt(K.lerp(gc(.5), R.at(mini ? .16 : .115).p, .5))} ${K.pt(gc(.86))}`, 1.1 * 1.9 * K.m)}
-      ${pec}
       ${K.teeth(jaw, 2, mini ? 2.6 : 2.8, mini ? 2.4 : 2.5, .08, .3, [m0[0] + 4, m0[1] + 9])}
       ${K.mouth(`M${K.pt(m0)} ${K.sm(jaw, false).replace(/^M[^C]+/, "")} q1.6,-.6 2.4,-2.6`)}
       ${K.eye(eyeP[0], eyeP[1], mini ? 3.3 : 3.6, p.iris)}${K.blush(eyeP[0] + 7, eyeP[1] + 9.6, 3.6)}`;
@@ -269,43 +268,43 @@
   // stubby elbowed arm fins; sandy orange with soft brown spots and little rosy lips ----
   function batfish(K) {
     const p = { bk: "#c0874f", md: "#dba167", bl: "#f3dcb8", sp: "#ae7442", fin: "#d39058", band: "#edc28e", edge: "#e98a6c", sc: "#cc935c", hi: "#e7b884", iris: "#f2e0a8", lip: "#ec7d84" };
-    const B = K.sm([[5.6, 35], [7.4, 28.6], [12, 24.6], [20, 21], [34, 18.6], [48, 19.6], [60, 24], [70, 30.6], [73.6, 33.4], [73.6, 37], [68, 39.4], [56, 41.6], [42, 43], [26, 42.8], [14, 41], [8, 38.4]]);
+    const B = K.sm([[4.6, 35.6], [5, 30.4], [8, 27.2], [18, 25.4], [32, 24.4], [44, 24.8], [54, 27], [64, 30.6], [73.6, 33.4], [73.6, 37], [66, 38.4], [56, 40.2], [42, 42.6], [26, 43], [12, 41.6], [6.2, 39.6]]);
     const G = { band: p.band, edge: p.edge, rib: p.sc };
-    const spots = (K.mini ? [[36, 27, 1.3], [54, 32, 1.1]] : [[32, 25, .8], [44, 28, .75], [56, 31, .65], [38, 35, .6], [26, 31, .55], [64, 33.4, .45]]).map(([x, y, s], i) => K.F(K.blotD(x, y, s, i * 50), p.sp, .75)).join("");
+    const spots = (K.mini ? [[36, 27, 1.3], [54, 32, 1.1]] : [[34, 29, .8], [46, 30, .75], [56, 33, .6], [38, 37, .6], [26, 33, .55], [64, 34.4, .45]]).map(([x, y, s], i) => K.F(K.blotD(x, y, s, i * 50), p.sp, .75)).join("");
     // an arm fin: a short thick limb bent once, ending in a little fan foot on the floor (drawn behind the body: it
     // grows out of the belly)
     const arm = (pts, w0, w1, b1, b2, foot) => `${K.taper(pts, w0, w1, p.fin)}${fin(K, b1, b2, foot, p.fin, G)}`;
-    return `${fin(K, [71, 32.6], [71, 38], [[77, 28.4], [85, 26.6], [91.4, 30.6], [92.6, 35.4], [91, 40], [85, 44], [77, 42.4]], p.fin, Object.assign({ tail: 1 }, G))}
-      ${fin(K, [56, 22.4], [64, 26.8], [[57.6, 18.4], [62, 17.6], [66, 21.6], [66.4, 26.4]], p.fin, G)}
+    return `${fin(K, [71, 32.6], [71, 38], [[76.6, 30], [83, 28.6], [88.4, 31.6], [89.4, 35.4], [88.2, 39], [83, 42], [76.6, 40.6]], p.fin, Object.assign({ tail: 1 }, G))}
+      ${fin(K, [54, 26.4], [62, 29.6], [[55.6, 22.6], [59.6, 21.6], [63.6, 25], [64, 29.4]], p.fin, G)}
       ${arm([[24, 38], [22, 46], [19, 50.6]], 7, 5.4, [14.6, 50.6], [23.4, 51.6], [[14.6, 55], [18, 57.4], [23, 57.2], [26, 54.6]])}
       ${arm([[44, 38], [49, 46.4], [56, 50.6]], 8.4, 6.2, [52.6, 49.6], [61, 52.8], [[53, 56], [57, 58.6], [62.6, 58.4], [65, 55]])}
-      ${K.body(B, p.md, `${K.F(K.sm([[-10, 29], [30, 25], [60, 28], [80, 34], [90, -20], [-10, -20]]), p.bk)}${K.F(K.sm([[0, 39], [30, 40.4], [60, 38.4], [80, 36], [90, 60], [0, 60]]), p.bl)}
+      ${K.body(B, p.md, `${K.F(K.sm([[-10, 29], [30, 28.6], [60, 30.6], [80, 34], [90, -20], [-10, -20]]), p.bk)}${K.F(K.sm([[0, 39], [30, 40.4], [60, 38.4], [80, 36], [90, 60], [0, 60]]), p.bl)}
         ${K.clip(K.sm([[30, 0], [90, 0], [90, 60], [32, 60], [35, 38], [31, 20]]), K.scales(31, 76, 14, 46, 2.8, p.sc, p.hi))}${spots}
         ${K.lateral([[32, 31], [48, 32], [62, 34.4], [70, 35.4]], "#f7e3c6")}`)}
-      ${K.outline("M29.6,21 C34,27 34.6,35 31,41.6", 1.1 * 1.9 * K.m)}
+      ${K.outline("M29.4,25.4 C33,30 33.6,36 30.6,42.2", 1.1 * 1.9 * K.m)}
       ${K.P("M6,35.4 Q10.4,39.6 16.6,38 Q11,42.4 6.6,38.6Z", p.lip, 1.1 * K.m)}
-      ${K.eye(21, 26.4, 3.3, p.iris)}${K.mouth("M6,35.4 Q10.4,39.6 16.6,38 q1.2,-.4 1.6,-1.6")}${K.blush(18.6, 33, 2.6)}`;
+      ${K.eye(19.6, 29.4, 3.1, p.iris)}${K.mouth("M6,35.4 Q10.4,39.6 16.6,38 q1.2,-.4 1.6,-1.6")}${K.blush(18, 35, 2.6)}`;
   }
 
   // ---- the tripod fish: a slim grey-lilac fish standing on three long, gently curved stilts that grow out of its
   // pelvic fins and its tail, its feeler fins laid back along its shoulders ----
   function tripodfish(K, mini) {
-    const p = { bk: "#878299", md: "#a7a3b6", bl: "#dcd8e2", fin: "#928cab", band: "#c1bcd3", st: "#eadbc0", st2: "#d8c8ac", sc: "#9c97b1", hi: "#c0bcd0", iris: "#dde2ee" };
+    const p = { bk: "#71675f", md: "#8a7f76", bl: "#d3cabf", fin: "#7b7068", band: "#a89d93", st: "#eadbc0", st2: "#d6c6aa", sc: "#7f746c", hi: "#a2978e", iris: "#dde2ee" };
     const B = K.sm([[7, 34], [10, 27.6], [22, 23], [42, 21.6], [64, 23.4], [86, 27.4], [101, 30.6], [104.6, 33.6], [101, 36.8], [86, 39.6], [64, 42.6], [42, 43.6], [22, 42], [11, 39.4]]);
     const G = { band: p.band, rib: p.sc }, H = mini ? 62 : 82;
     // a stilt: thick at its root in the fin, tapering, a soft curve, a small rounded foot
     const stilt = (x0, y0, x1, bend, col) => { const pts = [[x0, y0], [x0 + (x1 - x0) * .3 + bend, y0 + (H - y0) * .35], [x0 + (x1 - x0) * .7 + bend * .6, y0 + (H - y0) * .72], [x1, H]];
-      return K.taper(pts, mini ? 5.6 : 4.8, mini ? 3 : 2.4, col, 1.5 * K.m) + `<ellipse cx="${K.n(x1 + 1)}" cy="${K.n(H + .6)}" rx="${K.n(mini ? 3 : 2.6)}" ry="${K.n(mini ? 1.6 : 1.4)}" fill="${col}" stroke="${K.INK}" stroke-width="${K.n(1.3 * K.m)}"/>`; };
-    return `${stilt(45, 42, 46, 2, p.st2)}
-      ${fin(K, [101, 30.4], [101, 36.6], [[108, 26.6], [116, 22.6], [122.6, 25.6], [124.4, 31], [121, 36.4], [113, 39.4]], p.fin, Object.assign({ tail: 1 }, G))}
-      ${stilt(108, 37.4, mini ? 116 : 120, 1.4, p.st)}
+      return K.taper(pts, mini ? 5 : 4.4, mini ? 2.6 : 2, col, 1.5 * K.m); };
+    return `${stilt(44, 52, 46, 2, p.st2)}
+      ${fin(K, [101, 30.4], [101, 36.6], [[108, 26.6], [116, 22.6], [122.6, 25.6], [124.4, 31], [121, 37], [115, 41.6], [109.6, 44.4]], p.fin, Object.assign({ tail: 1 }, G))}
+      ${stilt(108.6, 42.4, mini ? 116 : 120, 1.4, p.st)}
       ${fin(K, [40, 22.6], [55, 22.6], [[42, 13.6], [46, 9.6], [52, 10.6], [56.6, 18.4]], p.fin, G)}
       ${fin(K, [62, 41.4], [97, 38], [[64, 47.6], [78, 48.4], [92, 44.6], [99, 39.6]], p.fin, G)}
-      ${fin(K, [34, 42], [46, 42.6], [[34, 46.6], [38, 49], [44, 49.4], [48, 46]], p.fin, G)}
-      ${stilt(39, 45, mini ? 33 : 30, -1.6, p.st)}
+      ${fin(K, [33, 41.6], [48, 42.6], [[34, 46], [37.6, 51.6], [41.4, 56], [45, 51.6], [48.6, 46]], p.fin, G)}
+      ${stilt(40.4, 53, mini ? 33 : 30, -1.6, p.st)}
       ${K.body(B, p.md, `${K.F(K.sm([[-10, 29], [40, 27.6], [80, 29.6], [110, 33], [110, -20], [-10, -20]]), p.bk)}${K.F(K.sm([[0, 38.6], [40, 39.6], [80, 37.6], [110, 35], [110, 60], [0, 60]]), p.bl)}
         ${K.clip(K.sm([[30, 0], [110, 0], [110, 60], [32, 60], [36, 40], [32, 20]]), K.scales(32, 104, 18, 46, 2.6, p.sc, p.hi))}
-        ${K.lateral([[32, 32.6], [60, 33], [84, 33.6], [100, 33.6]], "#eceaf2")}`)}
+        ${K.lateral([[32, 32.6], [60, 33], [84, 33.6], [100, 33.6]], "#e2dbd2")}`)}
       ${K.outline("M29,25.6 C33.4,30 33.6,36.4 30,41", 1.1 * 1.9 * K.m)}
       ${fin(K, [33, 29.6], [33, 35.6], [[38, 24.6], [48, 20.4], [62, 19.6], [70, 21.4], [60, 25.6], [46, 31.6], [38, 36]], p.fin, Object.assign({ open: 1 }, G))}
       ${K.eye(19, 30, 2.7, p.iris)}${K.mouth("M8.4,36.4 Q13.4,40.2 20,38.6 q1.2,-.4 1.6,-1.6")}${K.blush(23, 35.6, 2.6)}`;
