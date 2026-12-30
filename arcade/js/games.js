@@ -29,6 +29,8 @@ window.ARCADE_HIDDEN = ["lets-go-fishing", "moss-and-pip", "snack-snake", "cooki
 // The board pops up when a game was added since this device last saw it. Games from before the board all read
 // 2026-12-21; a new game gets the day it launches. A game without a date is never on the board.
 window.ARCADE_ADDED = {
+  "sliding-vines": "2026-12-30",   // SLIDING VINES
+  "word-square": "2026-12-30",   // WORD SQUARE GARDEN
   "chess-pals": "2026-12-21", "sunny-stacks": "2026-12-21", "carrot-patch": "2026-12-21",
   "double-bubble": "2026-12-21", "sunny-slice": "2026-12-21", "spider-solitaire": "2026-12-21",
   "sparkle-swap": "2026-12-21", "teacup-cryptics": "2026-12-21", "tile-garden": "2026-12-21",
@@ -174,6 +176,8 @@ window.ARCADE_KIND = {
   "trench-lights": "Bubble shooter",   // TRENCH LIGHTS
   "strata": "Block crumbler",   // STRATA
   "just-a-splash": "Pouring logic",   // JUST A SPLASH
+  "sliding-vines": "Word rows",   // SLIDING VINES
+  "word-square": "Word square",   // WORD SQUARE GARDEN
 };
 
 // PLACE: where each game lives in the arcade town (town.html, Jaime approved 2026-12-23). Every game on the shelf
@@ -195,6 +199,8 @@ window.ARCADE_PLACE = {
   "trail-ride": "booknook",   // TRAIL RIDE: the word ladder joins the other word games
   "garden-strands": "booknook",   // GARDEN STRANDS: a word game, with the others in the Book Nook
   "hanagrams": "booknook",   // HANAGRAMS: Han's letter-swap flowers, with the other word games
+  "sliding-vines": "booknook",   // SLIDING VINES: with the other word games (garden-themed: the hub may move it to the windmill)
+  "word-square": "booknook",   // WORD SQUARE GARDEN: with the other word games, beside Comfy Clues
   "marble-run": "cottage",   // MARBLE RUN: a toy-shelf contraption puzzle, with the other cottage toys
   "stained-glass": "castle",   // STAINED GLASS: the castle windows (Jaime, 2026-12-29)
   "clockwork-workshop": "castle",   // CLOCKWORK WORKSHOP: the castle's clockmaker's room, beside the windows
@@ -250,6 +256,8 @@ window.ARCADE_ORDER = [
   "trail-ride",   // TRAIL RIDE: top of the Book Nook (Jaime, 2026-12-29: "one of our best games ever")
   "hive-five",   // HIVE-FIVE: second in the Book Nook (Jaime, 2026-12-29)
   "hanagrams",   // HANAGRAMS: third in the Book Nook
+  "word-square",   // WORD SQUARE GARDEN: new in the Book Nook (web beta 2026-12-30)
+  "sliding-vines",   // SLIDING VINES: new in the Book Nook (web beta 2026-12-30)
   "teacup-cryptics",
   "garden-strands",   // GARDEN STRANDS: in the Book Nook after Teacup Cryptics (its green kept clear of Hanagrams')
   "sweet-sleuth",
@@ -317,6 +325,22 @@ window.ARCADE_ORDER = [
 ];
 
 window.ARCADE_GAMES = [
+  // SLIDING VINES (2026-12-30): letter vines hang from a pergola; slide each up or down until every row in the frame reads
+  // a word. Endless (Easy 3 rows of 4, Medium 4 of 5, Hard 5 of 5), one answer each. Saves in sliding-vines-v1: stats =
+  // { <diff>: { solved, clean } } (clean = no hints), games = the trellis in play per difficulty; sliding-vines.found =
+  // the Conservatory plants won (house/js/plant-reward.js).
+  { id: "sliding-vines", name: "Sliding Vines", url: "/sliding-vines/", img: "img/sliding-vines.jpg", saves: ["sliding-vines"], blurb: "Slide the letter vines up and down the garden trellis until every row across spells a word.", color: "#cfe0b8", tags: ["puzzle"],
+    read: (s) => { const d = s.json("sliding-vines-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
+      const n = st.reduce((a, x) => a + (x.solved | 0), 0), c = st.reduce((a, x) => a + (x.clean | 0), 0);
+      return { stats: [n && `${n} solved`, c && `${c} with no hints`], cont: s.vals(d.games).some((g) => g && !g.solved && (g.moves | 0) > 0) }; } },
+  // WORD SQUARE GARDEN (2026-12-30): plant the letter seeds in a garden bed so every row across and every column down is a
+  // word (Easy 3x3, Medium 4x4, Hard 5x5 with little box hedges in the corners). Endless, one answer each. Saves in
+  // word-square-v1: stats = { <diff>: { solved, clean } }, games = the bed in play per difficulty; word-square.found =
+  // the Conservatory plants won (house/js/plant-reward.js).
+  { id: "word-square", name: "Word Square Garden", url: "/word-square/", img: "img/word-square.jpg", saves: ["word-square"], blurb: "Plant the letter seeds in the garden bed so every row across and every column down spells a word.", color: "#eac2b3", tags: ["puzzle"],
+    read: (s) => { const d = s.json("word-square-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
+      const n = st.reduce((a, x) => a + (x.solved | 0), 0), c = st.reduce((a, x) => a + (x.clean | 0), 0);
+      return { stats: [n && `${n} solved`, c && `${c} with no hints`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.place) && g.place.some((t) => t >= 0)) }; } },
   // GARDEN STRANDS (2026-12-30): a plot of letters and a theme on its seed packet; trace the theme words snaking through
   // the grid (every letter used once), and the one long spanning word from side to side. Endless (Easy 5x6, Medium 6x7,
   // Hard 6x8). Saves in garden-strands.v1: grown = { easy: n, medium: n, hard: n } (plots finished), games = the plot in

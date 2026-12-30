@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Sliding Vines: cover board</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>html, body { margin: 0; background: transparent; } #board { display: block; width: 520px; height: auto; overflow: visible; }</style></head>
+<body>
+<!-- The arcade cover's board picture (arcade/tools/covers/render_covers.py LIVE_BOARDS): a Medium trellis part way, two
+     rows already reading words (green), the other vines still out of place. ?seed= picks another. -->
+<svg id="board"></svg>
+<script src="../../house/js/wordgrid-words.js"></script>
+<script src="../../house/js/wordgrid.js"></script>
+<script src="../js/art.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), U = ART.U, V = WordGrid.vines;
+  // the first puzzle from ?seed= on where putting some vines in place makes exactly two rows read words
+  let p, offs;
+  for (let seed = +(q.get("seed") || 21); ; seed++) {
+    p = V.generate(q.get("diff") || "medium", seed);
+    offs = p.sol.map((o, j) => (j < 3 ? o : p.start[j]));
+    const n = V.rowsAt(p, offs).filter(WordGrid.isWord).length;
+    if (n === 0 && offs.some((o, j) => o !== p.sol[j])) {
+      // try leaving a different pair of vines out
+      for (let a = 0; a < p.len && n !== 2; a++) for (let b = a + 1; b < p.len; b++) {
+        const o2 = p.sol.slice(); o2[a] = p.start[a]; o2[b] = p.start[b];
+        if (V.rowsAt(p, o2).filter(WordGrid.isWord).length === 2) { offs = o2; break; }
+      }
+    }
+    if (V.rowsAt(p, offs).filter(WordGrid.isWord).length === 2) break;
+  }
+  const g = ART.geometry(p), w = V.rowsAt(p, offs).map(WordGrid.isWord);
+  let s = ART.back(g, p) + ART.frame(g, p);
+  w.forEach((x, i) => { if (x) s += ART.band(g, p, i); });
+  s += `<clipPath id="cv"><rect x="-20" y="${ART.BEAM - 20}" width="${g.W + 40}" height="${g.H}"/></clipPath><g clip-path="url(#cv)">`;
+  p.vines.forEach((v, j) => {
+    s += `<g transform="translate(0 ${(p.extra - offs[j]) * U})">${ART.vine(g, p, j, v.split(""), g.slotY(0))}`;
+    for (let k = 0; k < v.length; k++) { const i = k - offs[j]; s += ART.tile(g.colX(j), g.slotY(k), v[k], i < 0 || i >= p.rows ? "out" : w[i] ? "glow" : "in"); }
+    s += "</g>";
+  });
+  s += "</g>" + ART.frameTop(g) + "";
+  const b = document.getElementById("board");
+  // a cover crop: the beam, one hanging slot above the frame, the frame, one below (the board reads bigger)
+  const y0 = g.win.y - U - 40, y1 = g.win.y + g.win.h + U - 10;
+  // the beam moved down to sit on top of the crop, the vines hanging from it
+  s += `<g transform="translate(0 ${y0 + 6 - (ART.BEAM - 34)})">${ART.beam(g, p)}</g>`;
+  b.setAttribute("viewBox", `${ART.P - 28} ${y0} ${g.W - 2 * (ART.P - 28)} ${y1 - y0}`);   // posts to posts, no bare edge
+  b.innerHTML = s;
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { document.title = "ready"; });
+})();
+</script>
+</body>
+</html>

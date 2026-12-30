@@ -94,6 +94,8 @@ T = {
   "just-a-splash":   (105, 'lay("leaf", "cup")', {"w": "#4f7b47", "i": "#64935a", "g": "#8fbe7e", "T": 136, "dark": 1}, (45, 80)),   # the greenhouse theme's fern-green botanical page (Jaime's pick 2026-12-29); the cream window and the tea pop on it
   "music-box":       (182, 'lay("note", "dot")', (40, 84), (38, 82)),   # the teal velvet wall, washed light (the walnut box and brass drum pop on it)
   "clockwork-workshop": (12, 'lay("gear", "dot")', {"w": "#6a2c35", "i": "#86414b", "g": "#b87a3e", "T": 136, "dark": 1}, (40, 82)),   # the clockmaker's claret wallpaper with its gears (2026-12-29 art pass; the tan pegboard and brass pop on it)
+  "sliding-vines":   (86,  'lay("leaf", "flower")', (42, 83), (40, 80)),   # the leafy green of the vines and the hedge behind the trellis (the cedar pergola and cream letters pop on it)
+  "word-square":     (16,  'lay("sprout", "seed")', (64, 85), (56, 81)),   # the terracotta flagstone patio round the raised bed (the cedar bed pops on it)
 }
 # games drawn by their own tools/tile.html: none since 2026-12-29 (all 57 are recipes in covers.html)
 OWN = {}
