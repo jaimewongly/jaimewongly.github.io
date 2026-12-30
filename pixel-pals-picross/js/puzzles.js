@@ -1157,9 +1157,9 @@ window.PUZZLES = /*JSON-START*/[
       ".TTTTTTTT.",
       "..tTTTTT..",
       "..tTTTTT..",
-      "..tTKTTK..",
-      "..KTTKTT..",
-      "...TKKT..."
+      "..tTTTTT..",
+      "..KTKTKT..",
+      "...KTKK..."
     ]
   },
   {
