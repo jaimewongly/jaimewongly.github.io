@@ -30,7 +30,7 @@
   const raw = SPLASH_FRIENDS[q.get("friend") || "capy"];
   const friend = raw.replace(/<svg\b([^>]*?)\sviewBox="([^"]*)"/, (x, at, vb) => `<svg x="180" y="${L.C + 8 - 240}" width="240" height="290" viewBox="${vb}" overflow="visible"`);
   let out = `<defs><clipPath id="shop"><rect x="0" y="0" width="${L.W}" height="${L.H}" rx="18"/></clipPath></defs>`;
-  out += `<rect x="-10" y="-10" width="${L.W + 20}" height="${L.H + 20}" rx="26" fill="#8a5a3a" stroke="${ART.O}" stroke-width="5"/>`;
+  out += `<rect x="-10" y="-10" width="${L.W + 20}" height="${L.H + 20}" rx="26" fill="${ART.frame}" stroke="${ART.O}" stroke-width="5"/>`;
   out += `<g clip-path="url(#shop)">${ART.scene(L)}${friend}${ART.bubble(300, L.C - 250, p.orders[0], p.drink, false, 270)}${ART.counter(L)}${ART.urn(L, p.drink, false)}${ART.sink(L)}${ART.cup(300, L.C + 52, p.drink, 0)}</g>`;
   const surf = (g, deg, f) => { const y = g.yb + (g.yt - g.yb) * f; if (!deg) return y; const t = deg * Math.PI / 180, [lx, ly] = g.lip; return ly - lx * Math.sin(t) + (y - ly) * Math.cos(t); };
   const jugAt = (k, x, y, deg, amt) => {
