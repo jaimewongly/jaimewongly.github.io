@@ -23,6 +23,7 @@
   // open water seen from a low 3/4 view: a wide sheet with a soft wavy far edge and a few ripples (never an oval dish)
   function water(K, x0, x1, y0, y1, rip = []) {
     const w = x1 - x0, ym = (y0 + y1) / 2;
+    if (K.bare) return "";   // the room: the plant stands in the Conservatory's own pond (one water for all)
     const d = K.sm([[x0 + 2, ym], [x0 + 10, y0 + 5], [x0 + w * .22, y0 + 1], [x0 + w * .4, y0 + 3], [x0 + w * .58, y0], [x0 + w * .78, y0 + 2.4], [x1 - 9, y0 + 5], [x1 - 1, ym],
       [x1 - 9, y1 - 1.6], [x0 + w * .5, y1], [x0 + 9, y1 - 1.6]]);
     const r1 = rip.length ? rip : [[x0 + w * .08, y1 - 7, w * .22], [x0 + w * .62, y1 - 5, w * .26], [x0 + w * .74, y0 + 7, w * .14], [x0 + w * .06, y0 + 7, w * .12]];
@@ -334,7 +335,7 @@
     s += K.stem([[8, 142], [40, 138], [70, 144], [98, 138]], 6, 5, "#8c6a44", { band: "#a88458" }) + K.stem([[156, 140], [186, 142], [214, 136], [246, 140]], 5, 4.2, "#8c6a44", { band: "#a88458" });
     // the flower: five thick round lobes, tilted towards us, warts scattered (never a grid)
     // warts: scattered by a golden-ratio walk, sizes varied, a soft peach-cream (never a polka-dot grid)
-    let seed = 0; const cx = 116, cy = 100, RED = "#b8483e", wart = (S) => { seed += .29; let w = ""; const nW = K.mini ? 5 : 11;
+    let seed = 0; const cx = 116, cy = 113, RED = "#b8483e", wart = (S) => { seed += .29; let w = ""; const nW = K.mini ? 5 : 11;
       for (let k = 0; k < nW; k++) { const fr = (x) => x - Math.floor(x), u = .22 + .7 * fr(k * .618 + seed), sd = fr(k * .382 + seed * 1.7) * 1.6 - .8, q = S.R.at(u), hw = S.hwA(u), p = S.map([q.p[0] + q.nm[0] * sd * hw, q.p[1] + q.nm[1] * sd * hw]);
         w += K.C(p[0], p[1], (K.mini ? 2.2 : 1.4 + 1.3 * fr(k * .71 + seed)), "#ecceb6", .95); } return w; };
     s += K.ring(cx, cy, 5, 58, 32, RED, { tilt: .46, rot: -54, shape: "round", band: "#c95a48", bandK: .5, bandW: .6, inside: wart, ow: K.FW });
@@ -714,11 +715,14 @@
   reg("ghostorchid", { name: "Ghost orchid", zone: "canopy", size: "m", rare: true,
     fact: "The ghost orchid has no leaves at all. Its green roots do the leaves' work on the bark of a swamp tree, and its pale flower seems to float." }, [196, 250], (K) => {
     let s = "";
-    // a branch across the top (it comes in from the left edge), the wire hook over it, the narrow bark slab
-    s += K.stem([[-12, 13], [60, 9], [120, 11], [208, 6]], 7, 6, "#8c6a44", { band: "#a88458" });
-    s += K.L("M66,8 Q70,2 74,8 Q74,16 70,20 M70,20 L60,32 M70,20 L80,32", "#8c7a5a", 1.4 * K.m, 1);
-    const bark = "M52,30 C49,80 54,150 50,240 L90,242 C86,170 92,90 88,30 Q70,26 52,30Z";
-    s += K.F(bark, "#9a7a58") + K.clip(bark, K.L("M60,40 Q57,140 59,240 M71,34 Q74,140 70,244 M82,36 Q79,140 84,244", "#7d6044", K.mini ? 1.6 : 1.3, .9) + K.F("M80,20 H100 V250 H80Z", "#86684a", .6) + (K.mini ? "" : K.speckle(50, 92, 40, 240, 7, "#b39472", .9, .7))) + K.outline(bark, K.FW);
+    // what it lives on (Jaime 12-30: no loose slab on a hook): the weathered snag of an old swamp cypress, its top broken off
+    // in a storm, its foot flaring into roots on a mossy hummock. In the room (K.bare) the Conservatory's own old tree
+    // stands behind it instead, so its roots cling to that.
+    const bark = "M52,26 L58,14 L63,22 L70,8 L76,20 L83,12 L89,28 C88,90 92,170 96,226 C102,238 116,242 126,248 L16,248 C26,242 40,238 46,226 C50,170 54,90 52,26Z";
+    if (!K.bare) { const hum = "M4,250 C14,238 40,232 70,232 C102,232 128,238 138,250Z";
+      s += K.F(hum, "#7f9e5a") + K.clip(hum, K.mini ? "" : K.speckle(4, 138, 232, 250, 5, "#9cba70", .9, .8)) + K.outline(hum, K.FW * .9);
+      s += K.F(bark, "#9a7a58") + K.clip(bark, K.L("M60,24 Q57,140 54,236 M71,14 Q74,140 70,246 M82,20 Q79,140 88,240 M46,230 Q36,240 26,246 M96,230 Q106,240 116,246", "#7d6044", K.mini ? 1.6 : 1.3, .9) + K.F("M80,0 H130 V250 H80Z", "#86684a", .6) + (K.mini ? "" : K.speckle(40, 110, 20, 246, 7, "#b39472", .9, .7))) + K.outline(bark, K.FW);
+      s += K.L("M52,26 L58,14 L63,22 L70,8 L76,20 L83,12 L89,28", "#c9ab84", 1.4 * K.m, .9); }
     // the roots: flat silvery-green ribbons clinging in loose, roughly parallel runs down and across the bark
     const roots = [[[66, 104], [60, 126], [64, 152], [58, 182], [62, 206]], [[72, 104], [76, 130], [72, 160], [78, 190]], [[68, 100], [62, 80], [66, 58], [60, 42]], [[74, 102], [82, 88], [80, 66]], [[70, 108], [54, 118], [46, 132]], [[76, 108], [90, 116], [96, 128]]];
     roots.filter((_, i) => !K.mini || i < 4).forEach((r) => { s += K.stem(r, 4.2, 3, "#a9b89a", { band: "#c2cfb2", ow: K.FW * .7 }) + K.C(r[r.length - 1][0], r[r.length - 1][1], 1.6 * (K.mini ? 1.3 : 1), "#86ad5c"); });

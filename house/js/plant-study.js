@@ -266,10 +266,10 @@
     // round 2: seen from a low 3/4 view (no oval pool: that read as a dish), the big pad with its tall upturned red rim,
     // two pads behind, ripples on open water, the prickly bud and the flower RISING above the water on their stalks
     const W0 = "#6aa3ad", W1 = "#8fc2c4", W2 = "#4f8b97";
-    let s = `<ellipse cx="120" cy="165" rx="104" ry="2.6" fill="#5a3e2a" opacity=".14"/>`;
+    let s = K.bare ? "" : `<ellipse cx="120" cy="165" rx="104" ry="2.6" fill="#5a3e2a" opacity=".14"/>`;
     // open water: a low, wide sheet with a soft wavy far edge, outlined thin
     const water = "M6,140 C14,128 40,122 70,121 C96,118 112,123 134,120 C160,117 196,121 222,128 C236,133 238,152 226,160 C196,166 150,166 120,166 C80,166 34,166 14,160 C4,156 2,146 6,140Z";
-    s += K.F(water, W0) + K.clip(water, K.ribs(["M20,152 Q50,158 84,156", "M150,160 Q186,158 214,150", "M196,130 Q214,132 226,140", "M16,138 Q26,130 44,128"], W1, 1.6, .9) + K.ribs(["M30,160 Q60,164 96,162", "M132,163 Q170,164 206,158"], W2, 1.2, .6)) + K.outline(water, K.FW * .8);
+    if (!K.bare) s += K.F(water, W0) + K.clip(water, K.ribs(["M20,152 Q50,158 84,156", "M150,160 Q186,158 214,150", "M196,130 Q214,132 226,140", "M16,138 Q26,130 44,128"], W1, 1.6, .9) + K.ribs(["M30,160 Q60,164 96,162", "M132,163 Q170,164 206,158"], W2, 1.2, .6)) + K.outline(water, K.FW * .8);
     if (!K.mini) s += pad(K, 60, 128, 34, 8.6, 4.2, { g: "#55873f", notch: .62 });
     s += pad(K, 190, 126, 30, 7.4, 3.6, { notch: .4 });
     // the bud on its stout prickly stalk, standing up out of the water

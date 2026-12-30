@@ -12,14 +12,33 @@
 <script src="../../../house/js/plants-4.js"></script>
 <script>
   // one picture: the drawing at px pixels per plant unit (capped at maxW wide), as a webp data url, plus its plant-unit box
-  window.bake = (id, mini, px, maxW) => new Promise((ok, no) => {
-    const P = window.PLANTS, v = P.view(id, { mini }), [, , vw, vh] = v.vb, k = Math.min(px, maxW / vw);
+  // bare ("loam" | "sand"): the room's no-pot picture; soil: where its earth heap is, in box units from the box's top-left
+  // FIT (2026-12-30, Jaime: the oxalis was cut off at the top of its plaque): some drawings reach past their box. The
+  // picture's box grows to hold the whole drawing (plus its outline) on the top, left and right; the foot stays put.
+  // grow: how much it grew on the top (box units), so the room can still find a hanging plant's hook.
+  const NOFIT = ["ghostorchid"];   // its trunk runs out of the picture's top on purpose: that one grows sideways only
+  function fit(id, v, mini) {
+    const [vx, vy, vw, vh] = v.vb;
+    const ns = "http://www.w3.org/2000/svg", el = document.createElementNS(ns, "svg"); el.setAttribute("viewBox", v.vb.join(" ")); el.innerHTML = v.body;
+    document.body.appendChild(el); const bb = el.getBBox(); el.remove(); const pad = mini ? 4.5 : 2.5;
+    const x0 = Math.min(vx, Math.floor(bb.x - pad)), y0 = NOFIT.includes(id) ? vy : Math.min(vy, Math.floor(bb.y - pad)), x1 = Math.max(vx + vw, Math.ceil(bb.x + bb.width + pad));
+    return { vb: [x0, y0, x1 - x0, vy + vh - y0], grow: vy - y0 };
+  }
+  window.bake = (id, mini, px, maxW, bare) => new Promise((ok, no) => {
+    const P = window.PLANTS, hangs = !!(P.get(id) || {}).hang, v = P.view(id, { mini, bare, hangs }), F = fit(id, v, mini), [vx, vy, vw, vh] = F.vb, k = Math.min(px, maxW / vw);
+    let soil = null; v.body.replace(/<g class="soil" data-y="([-\d.]+)" data-x0="([-\d.]+)" data-x1="([-\d.]+)"/g, (m, y, a, b) => {
+      if (!soil || +y > soil[0]) soil = [+(+y - vy).toFixed(1), +(+a - vx).toFixed(1), +(+b - vx).toFixed(1)]; return m; });
     const W = Math.max(1, Math.round(vw * k)), H = Math.max(1, Math.round(vh * k));
-    const s = P.svg(id, { mini, w: W, h: H }), img = new Image();
+    const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${F.vb.join(" ")}" width="${W}" height="${H}">${v.body}</svg>`, img = new Image();
     img.onload = () => { const c = document.createElement("canvas"); c.width = W; c.height = H; c.getContext("2d").drawImage(img, 0, 0, W, H);
-      ok({ url: c.toDataURL("image/webp", .9), box: [vw, vh], px: [W, H] }); };
+      ok({ url: c.toDataURL("image/webp", .9), box: [vw, vh], px: [W, H], soil, grow: F.grow }); };
     img.onerror = () => no(new Error("could not draw " + id));
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
   });
+  // the room's no-pot picture: which ground each plant grows from, and whether that picture differs from the mini at all
+  const MOSS = ["orchid", "bromeliad"];
+  window.bareOf = (id) => { const p = window.PLANTS.get(id) || {}; return p.zone === "pond" ? "water" : p.zone === "dry" ? "sand" : MOSS.includes(id) ? "moss" : "loam"; };
+  window.differs = (id) => { const P = window.PLANTS, hangs = !!(P.get(id) || {}).hang; const strip = (t) => t.replace(/(id="|url\(#|href="#)[^")]*/g, "");
+    return strip(P.view(id, { mini: true }).body) !== strip(P.view(id, { mini: true, bare: window.bareOf(id), hangs }).body); };
   window.info = () => window.PLANTS.list.map((p) => ({ id: p.id, name: p.name, fact: p.fact || "", zone: p.zone, size: p.size || "", rare: !!p.rare, hang: !!p.hang, group: p.group || 0 }));
 </script></body></html>

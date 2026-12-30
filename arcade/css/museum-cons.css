@@ -3,15 +3,18 @@
 .mu-room-conservatory .mu-scene .cv-bg { display: block; width: 100%; height: auto; }
 .mu-room-conservatory .mu-hint { margin-bottom: 92px; line-height: 1.5; }   /* the pills float over this, never over a plant */
 .cv-try { display: block; }
-/* the plants: each a still picture standing on its spot (its box's bottom on the bed) */
-.cv-p { position: absolute; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; display: block; line-height: 0; -webkit-tap-highlight-color: transparent; }
+/* the front layer (columns, climbers, signs, the pond's rim, the floor): over the plants, never takes a tap */
+.mu-room-conservatory .mu-scene .cv-fg { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block; pointer-events: none; }
+/* the plants: each a still picture standing on its spot (its earth heap on the terrace). Only the plant's middle takes a
+   tap (.hit), so a plant behind is still easy to reach past the empty corners of the one in front */
+.cv-p { position: absolute; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; display: block; line-height: 0; -webkit-tap-highlight-color: transparent; pointer-events: none; }
+.cv-p .hit { position: absolute; left: 16%; right: 16%; top: 4%; bottom: 0; pointer-events: auto; }
+.cv-p.cv-seed .hit { left: -10%; right: -10%; top: -10%; bottom: -10%; }
 .cv-p .mv { display: block; transform-origin: 50% 100%; }
-.cv-p .mv > img, .cv-p .mv > .mu-sil { display: block; width: 100%; height: auto; }
+.cv-p .mv > img, .cv-p .mv > svg { display: block; width: 100%; height: auto; }
 .cv-p.cv-hang .mv { transform-origin: 50% 0%; }
 .cv-p:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 10px; }
 .cv-p:active .mv { transform: scale(.97); }
-.cv-p .mu-q { left: 50%; top: 55%; }
-.cv-p.locked .mu-sil { opacity: .55; }
 /* a hanging plant's chain, from the beam down to its hook */
 .cv-chain { position: absolute; width: 3px; transform: translateX(-50%); pointer-events: none;
   background: repeating-linear-gradient(to bottom, #7a4e32 0 2px, #e8c069 2px 5px, #7a4e32 5px 6px, transparent 6px 7px); }
@@ -25,6 +28,9 @@
 .cv-drop { position: absolute; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; animation: cv-drop 1.1s ease-in forwards; }
 .cv-drop svg, .cv-spark svg { display: block; width: 100%; height: auto; }
 @keyframes cv-drop { 0% { opacity: 0; transform: translate(-50%, -50%); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + 34px)); } }
+.cv-jet { position: absolute; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; animation: cv-jet 1.2s ease-out forwards; }
+.cv-jet svg { display: block; width: 100%; height: auto; }
+@keyframes cv-jet { 0% { opacity: 0; transform: translate(-50%, -50%); } 15% { opacity: 1; } 45% { transform: translate(calc(-50% + var(--dx) * .5), calc(-50% - 22px)); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + 30px)); } }
 svg.cv-bg .cv-sun { transform-box: fill-box; transform-origin: 50% 50%; }
 svg.cv-bg .cv-sun.go { animation: cv-beam 1.2s ease-in-out; }
 @keyframes cv-beam { 0%, 100% { transform: scale(1) rotate(0deg); } 40% { transform: scale(1.14) rotate(20deg); } }
@@ -43,8 +49,11 @@ body:not(.mu-cards-big) .mu-cards .mu-wing .pic { display: flex; }
 .mu-cards .mu-wing.mu-dino-card { background: #f8e7c6; }
 @media (max-width: 370px) { .mu-wing .pic { width: 36px !important; } .mu-wing .pic > img, .mu-wing .pic > svg { width: 32px !important; height: 30px !important; } .mu-wing .tx b { font-size: 13.5px !important; } .mu-wing .tx small { font-size: 10px !important; } }
 @media (min-width: 560px) { .mu-wing .tx b { font-size: 19px !important; } .mu-wing .tx small { font-size: 13px !important; } .mu-wing .pic { width: 60px !important; height: 50px; } .mu-wing .pic > img, .mu-wing .pic > svg { width: 52px !important; height: 46px !important; } }
+/* the plaque's plant picture fits WHOLE whatever its shape (Jaime 12-30: the oxalis was cut off at the top): a grid item's
+   percentage height has nothing to resolve against, so a tall picture grew past the frame and was clipped */
+.mu-card .art > img.cv-art { position: absolute; left: 8%; top: 6%; width: 84%; height: 88%; object-fit: contain; }
 .mu-cell .art > img.cv-art { width: 100%; height: 100%; object-fit: contain; }
-.mu-still .cv-drop, .mu-still .cv-spark { animation-play-state: paused; }
+.mu-still .cv-drop, .mu-still .cv-spark, .mu-still .cv-jet { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .cv-can.go .cv-can-b, svg.cv-bg .cv-sun.go { animation: none !important; }
   .cv-p:active .mv { transform: none; }
