@@ -33,15 +33,15 @@ window.STRATA_SCENE = (() => {
     return { id, name, face, lip, t, h, k, tex: () => TEX[k]({ t, h }) }; });
   const ERA_ROCKS = {
     // frosty blues and pale icy stones (frost is a visible blue-grey, never white), a warm granite among them
-    iceage: R5([["frost", "frost", "#d3e3ea"], ["blueice", "blue ice", "#78b2d2"], ["granite", "granite", "#a8928a"], ["tealice", "teal ice", "#276f80"], ["slate", "slate", "#34405a"]]),
+    iceage: R5([["frost", "frost", "#d3e3ea"], ["blueice", "blue ice", "#64a2ca"], ["granite", "granite", "#a8928a"], ["tealice", "teal ice", "#276f80"], ["slate", "slate", "#252b42"]]),
     // chalk, honey sandstone, a fern-green shale, red clay and coal
     cretaceous: R5([["chalk", "chalk", "#f0e2c0"], ["sand", "honey sandstone", "#e8ad48"], ["fernshale", "green shale", "#8a9e4e"], ["clay", "red clay", "#a8482c"], ["coal", "coal", "#3e2e24"]]),
     // golden oolite, ammonite greys, teal clay, rust and black shale
-    jurassic: R5([["oolite", "oolite", "#ecd9a0"], ["greylime", "grey limestone", "#9ca8aa"], ["tealclay", "teal clay", "#4f9a90"], ["rust", "rust stone", "#80412a"], ["blackshale", "black shale", "#2c3436"]]),
+    jurassic: R5([["oolite", "oolite", "#ecd9a0"], ["greylime", "grey limestone", "#949fa3"], ["tealclay", "teal clay", "#5eae9f"], ["rust", "rust stone", "#66321f"], ["blackshale", "black shale", "#2c3436"]]),
     // red and rust sandstones, a pale gypsum and a green mudstone (real Triassic red beds have both)
     triassic: R5([["gypsum", "gypsum", "#f0dcc0"], ["orangesand", "orange sandstone", "#eaa75a"], ["greenmud", "green mudstone", "#7f8e6c"], ["redsand", "red sandstone", "#b03c26"], ["maroon", "maroon shale", "#4a2220"]]),
     // the deepest and darkest: dark shales, with one pale rock salt
-    permian: R5([["salt", "rock salt", "#d8c4b0"], ["greyshale", "grey shale", "#969aa0"], ["copper", "copper shale", "#4a786b"], ["plum", "plum shale", "#5a3a5c"], ["blackshale", "black shale", "#24242a"]]),
+    permian: R5([["salt", "rock salt", "#d8c4b0"], ["greyshale", "grey shale", "#969aa0"], ["copper", "copper shale", "#4a786b"], ["plum", "plum shale", "#6a4a66"], ["blackshale", "black shale", "#24242a"]]),
   };
   let ERA = "iceage";
   const rocks = (era) => ERA_ROCKS[era || ERA] || ERA_ROCKS.iceage;
