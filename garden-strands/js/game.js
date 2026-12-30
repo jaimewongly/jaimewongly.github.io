@@ -8,7 +8,7 @@
 (function () {
   "use strict";
   // ?burst=new: the new climax burst on trial (sunflower seeds, golden pollen and a few petals); read once at load, old flowers by default
-  const NEW_BURST = /[?&]burst=new(&|$)/.test(location.search);
+  const NEW_BURST = !/[?&]burst=old(&|$)/.test(location.search);   // Jaime chose the new burst 2026-12-30; ?burst=old shows the retired poof
   const $ = (id) => document.getElementById(id);
   const A = window.GS_ART, STORE = "garden-strands.v1";
   const Q = new URLSearchParams(location.search), DEMO = Q.get("demo");
