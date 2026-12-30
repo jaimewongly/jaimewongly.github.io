@@ -123,10 +123,44 @@
   let layers = {}, idN = 0, wallH = 0;
   const fresh = (svg) => { const tag = "_s" + (++idN); return svg.replace(/(\bid="|url\(#|href="#)([\w-]+)/g, (m, a, b) => a + b + tag); };
   function friendSvg(id, x, y, s) {
-    const raw = (window.SPLASH_FRIENDS || {})[id];
+    const raw = liveArt[id] || (window.SPLASH_FRIENDS || {})[id];
     if (!raw) return "";
     return fresh(raw).replace(/<svg\b([^>]*?)\sviewBox="([^"]*)"/, (m, a, vb) => `<svg${a.replace(/\s(width|height|x|y)="[^"]*"/g, "")} x="${f1(x)}" y="${f1(y)}" width="${f1(240 * s)}" height="${f1(290 * s)}" viewBox="${vb}" overflow="visible"`);
   }
+  // the friends at the counter, at their places
+  function drawFriends() {
+    if (!layers.friends || !game) return;
+    const p = P(), s = p.orders.length === 2 ? 0.84 : 1;
+    layers.friends.innerHTML = p.friends.map((id, k) => `<g class="friend" data-k="${k}"><g class="friend-in">${friendSvg(id, L.friends[k] - 120 * s, L.C + 8 - 240 * s, s)}</g></g>`).join("");
+  }
+  // The visiting friends wear the outfits the player picked in the Dress-Up Closet (house rule, Jaime 2026-12-29), as in
+  // Beetle Match and Snug Lunch: the closet's visit.js draws them live; the baked usual looks (friends.js) stand in
+  // until it has loaded, or if it can't. What a paw holds comes from the player's own closet choice only.
+  const liveArt = {};
+  const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
+  function savedHand(k) { try { const w = JSON.parse(localStorage.getItem("cozy.wardrobe") || "null"); return !!(isObj(w) && isObj(w[k]) && w[k].hand && w[k].hand !== "none"); } catch (e) { return false; } }
+  // the closet always reads the saved outfit, so draw once with nothing held, then put the save back as it was
+  function drawWith(V, k, patch) {
+    let raw = null; try { raw = localStorage.getItem("cozy.wardrobe"); let w = null; try { w = JSON.parse(raw); } catch (e) { w = null; }
+      if (!isObj(w)) w = { v: 2 };
+      w[k] = Object.assign({}, isObj(w[k]) ? w[k] : {}, patch); localStorage.setItem("cozy.wardrobe", JSON.stringify(w)); return V.drawFriend(k);
+    } catch (e) { return null; } finally { try { if (raw !== null) localStorage.setItem("cozy.wardrobe", raw); else localStorage.removeItem("cozy.wardrobe"); } catch (e) { /* private mode */ } }
+  }
+  (function closet() {
+    const s = document.createElement("script"); s.async = true; s.src = "../dress-up/js/visit.js";
+    s.onload = () => {
+      const V = window.COZY_VISIT; if (!V || !V.ready) return;
+      V.ready.then(() => {
+        let n = 0;
+        for (const id of FRIENDS) {
+          const svg = savedHand(id) ? V.drawFriend(id) : (drawWith(V, id, { hand: "none" }) || V.drawFriend(id));
+          if (typeof svg === "string" && /^<svg\b/.test(svg.trim())) { liveArt[id] = svg; n++; }
+        }
+        if (n) drawFriends();
+      }).catch(() => {});
+    };
+    document.head.appendChild(s);
+  })();
   // how tall the shop wall is: as tall as the screen allows (more window and shelves on tall phones), within limits
   function pickWall() {
     const r = wrap.getBoundingClientRect(), w = Math.max(200, r.width || 360);
@@ -159,8 +193,7 @@
     ["scene", "friends", "bubbles", "counter", "urn", "sink", "cups", "treats"].forEach((k) => layers[k].setAttribute("clip-path", "url(#shop-clip)"));
     layers.scene.innerHTML = ART.scene(L);
     // the friends behind the counter, and their orders
-    const s = two ? 0.84 : 1;
-    layers.friends.innerHTML = p.friends.map((id, k) => `<g class="friend" data-k="${k}"><g class="friend-in">${friendSvg(id, L.friends[k] - 120 * s, L.C + 8 - 240 * s, s)}</g></g>`).join("");
+    drawFriends();
     layers.bubbles.innerHTML = p.orders.map((n, k) => {
       const x = L.friends[k], y = two ? L.C - 232 : L.C - 250;
       return `<g class="order" data-k="${k}">${ART.bubble(x, y, n, p.drink, two, x + (two ? (k ? -18 : 18) : -30))}</g>`;
