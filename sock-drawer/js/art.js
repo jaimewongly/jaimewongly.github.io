@@ -14,11 +14,11 @@ window.ART = (() => {
   // Jaime's picks (2026-12-20), in her order. Together they cover the rainbow; the three blues are
   // kept apart: sky (hearts), pale baby blue (gingham) and deep periwinkle (starry night).
   const PAIRS = [
-    { c: "#a5d98c", k: "#ffffff", k2: "#ffd86a", cu: "#ffffff", pat: "daisies" },        // 0 meadow daisies
-    { c: "#6fb9ec", k: "#ffffff", pat: "hearts" },                                        // 1 sky hearts
+    { c: "#a5d98c", k: "#fffdf6", k2: "#ffd86a", cu: "#fffdf6", pat: "daisies" },        // 0 meadow daisies
+    { c: "#6fb9ec", k: "#fffdf6", pat: "hearts" },                                        // 1 sky hearts
     { c: "#b9a3f2", k: "#fff3ea", k2: "#7f68c9", cu: "#fff3ea", pat: "argyle" },          // 2 lavender argyle
     { c: "#ff9e8c", k: "#fff3ea", he: "#fff3ea", pat: "zigzag" },                         // 3 coral zigzag
-    { c: "#bfe1f8", k: "#6fa8de", cu: "#ffffff", he: "#ffffff", pat: "gingham" },          // 4 baby-blue gingham
+    { c: "#bfe1f8", k: "#6fa8de", cu: "#fffdf6", he: "#fffdf6", pat: "gingham" },          // 4 baby-blue gingham
     { c: "#7a7fde", k: "#fffdf6", cu: "#fffdf6", pat: "stars" },                          // 5 starry night (deep periwinkle)
     { c: "#ffd86a", k: "#fffaf0", cu: "#fff6dc", pat: "dots" },                           // 6 butter polka dots (no red)
     { c: "#fff8ee", k: "#ff9a9a", ks: ["#ff9a9a", "#ffbf86", "#ffe680", "#a6e3a1", "#9ccdf2", "#c9b3f5"], cu: "#c9b3f5", toe: false, pat: "rainbow" } // 7 full rainbow
@@ -106,7 +106,7 @@ window.ART = (() => {
     // (never stripes). The print is a soft darker shade of whatever colour is under it, so the tints still read.
     const pd = id("lnd"), pf = id("lnf"), q = cs / 2;
     let fl = "";
-    for (const [fx, fy] of [[q * 0.5, q * 0.5], [q * 1.5, q * 1.5]]) fl += [0, 72, 144, 216, 288].map((a) => `<circle cx="${(fx + cs * 0.045 * Math.cos(a * Math.PI / 180)).toFixed(2)}" cy="${(fy + cs * 0.045 * Math.sin(a * Math.PI / 180)).toFixed(2)}" r="${(cs * 0.03).toFixed(2)}"/>`).join("") + `<circle cx="${fx}" cy="${fy}" r="${(cs * 0.022).toFixed(2)}" fill="#fff"/>`;
+    for (const [fx, fy] of [[q * 0.5, q * 0.5], [q * 1.5, q * 1.5]]) fl += [0, 72, 144, 216, 288].map((a) => `<circle cx="${(fx + cs * 0.045 * Math.cos(a * Math.PI / 180)).toFixed(2)}" cy="${(fy + cs * 0.045 * Math.sin(a * Math.PI / 180)).toFixed(2)}" r="${(cs * 0.03).toFixed(2)}"/>`).join("") + `<circle cx="${fx}" cy="${fy}" r="${(cs * 0.022).toFixed(2)}" fill="#fffaf3"/>`;
     g += `<defs><pattern id="${pd}" width="${q}" height="${q}" patternUnits="userSpaceOnUse" x="${pad}" y="${pad}"><circle cx="${q / 4}" cy="${q / 4}" r="${(cs * 0.032).toFixed(2)}"/><circle cx="${q * 0.75}" cy="${q * 0.75}" r="${(cs * 0.032).toFixed(2)}"/></pattern>` +
       `<pattern id="${pf}" width="${cs}" height="${cs}" patternUnits="userSpaceOnUse" x="${pad}" y="${pad}">${fl}</pattern></defs>`;
     let liner = { 0: "", 1: "" };
@@ -147,6 +147,9 @@ window.ART = (() => {
     g += `<path d="${frame}" fill="none" stroke="${O}" stroke-width="${pad * 2 - 1}" stroke-linejoin="round"/>`;
     g += `<path d="${frame}" fill="none" stroke="${P.wood}" stroke-width="${pad * 2 - 5}" stroke-linejoin="round"/>`;
     g += `<path d="${frame}" fill="none" stroke="${P.woodLight}" stroke-width="1.4" stroke-linejoin="round" transform="translate(0 -1.2)"/>`;
+    // glow-up 4: brass corner caps on the chest, each with one screw
+    const cap = pad * 2.6;
+    for (const [qx, qy] of [[pad, pad], [W - pad, pad], [pad, W - pad], [W - pad, W - pad]]) g += `<rect x="${qx - cap / 2}" y="${qy - cap / 2}" width="${cap}" height="${cap}" rx="${cap * 0.28}" fill="#f2c25e" ${s(1.8)}/><circle cx="${qx}" cy="${qy}" r="${cap * 0.13}" fill="#c9923a"/>`;
     // a round wooden knob on each drawer's front (its lowest edge, in the middle)
     const low = {};
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { const k = regions[r][c]; if (!low[k] || r > low[k].r) low[k] = { r, cs: [c] }; else if (r === low[k].r) low[k].cs.push(c); }
@@ -187,14 +190,16 @@ window.ART = (() => {
   // a 390 x 120 picture, drawn from its bottom: a round-door washer with a sudsy window, a wicker basket with
   // two odd socks peeking out, and a stack of folded towels
   function corner() {
+    const cw = id("cw");
     let g = `<ellipse cx="195" cy="117" rx="190" ry="4" fill="${O}" opacity=".07"/>`;
     // the washer
     g += `<rect x="20" y="22" width="84" height="94" rx="10" fill="#fffaf3" ${s(3)}/><path d="M23 42 H101" ${s(2.4)} fill="none"/>` +
       `<rect x="28" y="28" width="30" height="9" rx="4" fill="#bfe1f8" ${s(1.8)}/><circle cx="74" cy="32.5" r="4.4" fill="#ffd45e" ${s(1.8)}/><circle cx="89" cy="32.5" r="3" fill="#a5d98c" ${s(1.6)}/>` +
       `<circle cx="62" cy="78" r="28" fill="#e7b57e" ${s(3)}/><circle cx="62" cy="78" r="20" fill="#9ccdf2" ${s(2.4)}/>` +
+      `<clipPath id="${cw}"><circle cx="62" cy="78" r="20"/></clipPath><g clip-path="url(#${cw})"><g class="drum"><circle cx="62" cy="78" r="20" fill="none"/><g transform="translate(60 74) rotate(-24)">${sock(0, 0, 30, { pair: PAIRS[3], mood: "happy" }).replace(/stroke-width="([\d.]+)"/g, (m, v) => `stroke-width="${(v * 1.5).toFixed(2)}"`)}</g></g></g>` +
       `<path d="M42.5 82 C47 76 52 84 57 78 C62 72 67 82 72 77 C76 73 79 78 81.5 80 A20 20 0 0 1 42.5 82 Z" fill="#6fa8de"/>` +
-      `<circle cx="50" cy="74" r="4.2" fill="#fff" ${s(1.4)}/><circle cx="58" cy="69" r="3" fill="#fff" ${s(1.2)}/><circle cx="70" cy="71.5" r="3.6" fill="#fff" ${s(1.3)}/><circle cx="64" cy="77" r="2.2" fill="#fff" ${s(1)}/>` +
-      `<path d="M49 66 C52 62.5 56 61 60 61" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>`;
+      `<circle cx="48" cy="86" r="3.6" fill="#f8fcfa" ${s(1.3)}/><circle cx="76" cy="88" r="2.8" fill="#f8fcfa" ${s(1.1)}/>` +
+      `<path d="M49 66 C52 62.5 56 61 60 61" fill="none" stroke="#fffdf6" stroke-width="2.6" stroke-linecap="round"/>`;
     // the wicker basket with two odd socks
     g += `<g transform="translate(150 66) rotate(-18)">${sock(0, 0, 40, { pair: PAIRS[4], mood: "idle" })}</g><g transform="translate(190 62) rotate(14)">${sock(0, 0, 40, { pair: PAIRS[0], mood: "happy", flip: true })}</g>`;
     g += `<path d="M126 78 H224 L214 116 H136 Z" fill="${P.basket}" ${s(3)}/>`;
@@ -208,6 +213,83 @@ window.ART = (() => {
     g += `<path d="M300 58 C300 52 306 50 310 54 C314 50 320 52 320 58 C320 62 313 64 310 66 C307 64 300 62 300 58 Z" fill="#ff9fb8" ${s(2)}/>`;
     return g;
   }
+  // ---------- the laundry room behind everything (glow-up 4, 2026-12-29) ----------
+  // A flat sea-glass wall with a panelled wainscot, a skirting board and a honey plank floor, plus soap bubbles
+  // placed at runtime only in open wall (never behind a button, chip, the board or Tumble's tip).
+  //   room(w, h, floorTop, holes, o)  holes: [[x, y, w, h], ...] screen rects to keep clear; o.corner: [x, y, w, h]
+  const ROOM = { wall: "#e2efe8", wain: "#cde3d8", panel: "#d8eadf", rail: "#f6e6c8", railDark: "#e2c79c", floor: "#e6b67c", floorDark: "#d29c5e", floorLight: "#f0c991" };
+  function bubble(x, y, r) {
+    let g = `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#f8fcfa" ${s(r > 7 ? 2 : 1.6)}/>`;
+    if (r > 4.5) g += `<path d="M${(x - r * 0.5).toFixed(1)} ${(y - r * 0.08).toFixed(1)} q${(r * 0.08).toFixed(1)} ${(-r * 0.42).toFixed(1)} ${(r * 0.46).toFixed(1)} ${(-r * 0.46).toFixed(1)}" fill="none" stroke="#a9d3ea" stroke-width="${r > 8 ? 2 : 1.5}" stroke-linecap="round"/>`;
+    return g;
+  }
+  // a little wall shelf, 140 x 58 from its top-left: a box of soap flakes, a fabric-softener jug and the house fern
+  // (props.js) on a honey plank with two brackets. Drawn at room() time, only where it fits in open wall.
+  const SHELF_W = 140, SHELF_H = 58;
+  function shelf(x, y, k = 1) {
+    let g = `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k})">`;
+    // brackets, then the plank
+    g += `<path d="M22 44 V54 Q22 58 26 58 H30 Z M118 44 V54 Q118 58 114 58 H110 Z" fill="${P.basketDark}" ${s(2)}/>`;
+    g += `<rect x="4" y="42" width="132" height="8" rx="3" fill="${P.wood}" ${s(2.4)}/><path d="M8 44.6 H132" stroke="${P.woodLight}" stroke-width="1.4"/>`;
+    // soap flakes: a box with a blue band and a drawn bubble badge
+    g += `<rect x="12" y="14" width="30" height="28" rx="3" fill="#ffd0dc" ${s(2.2)}/><path d="M12.5 20 H41.5" stroke="${O}" stroke-width="1.6"/><rect x="13" y="26" width="28" height="9" fill="#9ccdf2"/><path d="M12.5 26 H41.5 M12.5 35 H41.5" stroke="${O}" stroke-width="1.4"/>` +
+      `<circle cx="27" cy="30.5" r="3.2" fill="#f8fcfa" ${s(1.2)}/><circle cx="33.4" cy="29" r="1.8" fill="#f8fcfa" ${s(1)}/><path d="M14 14 L19 9 H35 L40 14" fill="#f2a2b6" ${s(2)}/>`;
+    // the softener jug: mint, a cap and a handle loop, a cream label with a heart
+    g += `<path d="M54 42 V22 C54 18 57 16 60 15 H70 C73 16 76 18 76 22 V42 Z" fill="#a5d98c" ${s(2.2)}/><path d="M71 20 C79 20 80 32 74 33" fill="none" ${s(2.2)}/>` +
+      `<rect x="60" y="8" width="10" height="7" rx="2" fill="#6fb9ec" ${s(1.8)}/><rect x="57" y="25" width="15" height="12" rx="3" fill="#fffaf3" ${s(1.4)}/>` +
+      `<path d="M64.5 34 C61 31.6 59.6 30 60.8 28.6 C61.8 27.5 63.4 27.9 64.5 29.4 C65.6 27.9 67.2 27.5 68.2 28.6 C69.4 30 68 31.6 64.5 34 Z" fill="#ff9fb8"/>`;
+    // the house fern
+    if (window.HOUSE_PROPS && HOUSE_PROPS.names().includes("fern-pot")) g += HOUSE_PROPS.svg("fern-pot", { x: 108, y: 42, size: 44 });
+    return g + `</g>`;
+  }
+  function room(w, h, floorTop, holes = [], o = {}) {
+    const R = ROOM, ft = Math.round(Math.min(h - 12, Math.max(h * 0.3, floorTop))), wt = Math.round(Math.min(ft, Math.max(o.wainTop || 0, ft - (o.wain || 64))));
+    let g = `<rect width="${w}" height="${h}" fill="${R.wall}"/>`;
+    // the wainscot: a band of raised panels under a cream chair rail
+    if (ft - wt >= 14) g += `<rect x="-4" y="${wt}" width="${w + 8}" height="${ft - wt}" fill="${R.wain}"/>`;
+    const pw = 78, np = Math.max(1, Math.round(w / pw)), step = w / np;
+    if (ft - wt >= 44) for (let i = 0; i < np; i++) g += `<rect x="${(i * step + 9).toFixed(1)}" y="${wt + 14}" width="${(step - 18).toFixed(1)}" height="${Math.max(8, ft - wt - 30)}" rx="6" fill="${R.panel}" stroke="#b5d2c4" stroke-width="2"/>`;
+    if (ft - wt >= 14) g += `<rect x="-4" y="${wt - 3}" width="${w + 8}" height="9" rx="3" fill="${R.rail}" ${s(2.4)}/><path d="M0 ${wt + 3.6} H${w}" stroke="${R.railDark}" stroke-width="1.6"/>`;
+    // skirting board, then the floor: three long planks with staggered joints and a few knots
+    g += `<rect x="-4" y="${ft - 10}" width="${w + 8}" height="12" fill="${R.rail}" ${s(2.4)}/>`;
+    g += `<rect x="-4" y="${ft + 2}" width="${w + 8}" height="${Math.max(0, h - ft + 4)}" fill="${R.floor}" ${s(2.4)}/>`;
+    const fh = h - ft - 2, rows = Math.max(1, Math.min(4, Math.round(fh / 30))), rh = fh / rows;
+    for (let r = 0; r < rows; r++) {
+      const y = ft + 2 + r * rh;
+      if (r) g += `<path d="M0 ${y.toFixed(1)} H${w}" stroke="${R.floorDark}" stroke-width="2"/>`;
+      g += `<path d="M0 ${(y + 3).toFixed(1)} H${w}" stroke="${R.floorLight}" stroke-width="1.6" opacity="${r ? 1 : 0}"/>`;
+      for (let x = (r % 2 ? 70 : 150); x < w; x += 190) g += `<path d="M${x} ${y.toFixed(1)} V${(y + rh).toFixed(1)}" stroke="${R.floorDark}" stroke-width="2"/>`;
+      for (let x = (r % 2 ? 128 : 40); x < w; x += 260) g += `<ellipse cx="${x}" cy="${(y + rh / 2).toFixed(1)}" rx="5" ry="2.2" fill="none" stroke="${R.floorDark}" stroke-width="1.6"/>`;
+    }
+    // the wall shelf, in the roomiest open spot of the wall (more than 12 px clear of everything), if there is one
+    const clear = (x, y, bw, bh) => Math.min(x, w - x - bw, y, wt - 6 - y - bh, ...holes.map(([hx, hy, hw, hh]) => Math.max(hx - (x + bw), x - (hx + hw), hy - (y + bh), y - (hy + hh))));
+    let best = null; const sk = w < 500 ? 0.84 : 1, SW = SHELF_W * sk, SH = SHELF_H * sk;   // a little smaller on phones
+    if (o.shelf !== false) for (let y = 4; y + SH < wt - 6; y += 2) for (let x = 4; x + SW < w - 4; x += 6) {
+      const c = Math.min(clear(x, y, SW, SH), 40), score = c * 4 - Math.abs(x + SW / 2 - w * 0.5) * 0.05;
+      if (c >= 14 && y < h * 0.55 && (!best || score > best[2])) best = [x, y, score];   // high on the wall, never down by the tip
+    }
+    g += `<g class="decor">`;
+    if (best) { g += shelf(best[0], best[1], sk); holes = holes.concat([[best[0], best[1], SW, SH]]); }
+    // soap bubbles in the open wall: a few small clusters (one big bubble, one or two little ones), seeded so they
+    // never jump about between redraws
+    let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const keep = holes.map(([x, y, hw, hh]) => [x - 10, y - 10, x + hw + 10, y + hh + 10]);
+    const free = (x, y, r) => y - r > 4 && y + r < wt - 10 && x - r > 4 && x + r < w - 4 && !keep.some(([a, b, c, d]) => x + r > a && x - r < c && y + r > b && y - r < d);
+    const placed = [], want = !best ? 0 : o.bubbles != null ? o.bubbles : 3,   // the bubbles only ever keep the shelf company
+      near = best ? [best[0] + SW / 2, best[1] + SH / 2] : null;
+    for (let t = 0; t < 900 && placed.length < want; t++) {
+      const r = 11 + rnd() * 6, x = rnd() * w, y = rnd() * wt;
+      const kids = [[x + r + 8, y + r * 0.7, r * 0.45], [x - r * 0.6, y + r + 7, r * 0.32]].slice(0, 1 + (t % 2));
+      if (!free(x, y, r) || kids.some(([a, b, c]) => !free(a, b, c))) continue;
+      if (near && Math.hypot(x - near[0], (y - near[1]) * 1.6) > 260) continue;
+      if (placed.some(([px, py]) => Math.hypot(px - x, py - y) < 84)) continue;
+      placed.push([x, y, r, kids]);
+    }
+    placed.forEach(([x, y, r, kids]) => { g += bubble(x, y, r) + kids.map(([a, b, c]) => bubble(a, b, c)).join(""); });
+    g += `</g>`;
+    if (o.corner) { const [cx, cy, cw, chh] = o.corner, k = Math.min(cw / 390, chh / 120); g += `<g transform="translate(${(cx + (cw - 390 * k) / 2).toFixed(1)} ${(cy + chh - 120 * k).toFixed(1)}) scale(${k.toFixed(3)})">${corner()}</g>`; }
+    return g;
+  }
   function basket(cx, by, w) {
     const h = w * 0.5;
     return `<path d="M${cx - w / 2} ${by - h} H${cx + w / 2} L${cx + w / 2 - 14} ${by} H${cx - w / 2 + 14} Z" fill="${P.basket}" ${s(4)}/>
@@ -215,5 +297,5 @@ window.ART = (() => {
       <path d="M${cx - w / 2 - 6} ${by - h - 8} H${cx + w / 2 + 6} C${cx + w / 2 + 10} ${by - h - 8} ${cx + w / 2 + 10} ${by - h + 4} ${cx + w / 2 + 6} ${by - h + 4} H${cx - w / 2 - 6} C${cx - w / 2 - 10} ${by - h + 4} ${cx - w / 2 - 10} ${by - h - 8} ${cx - w / 2 - 6} ${by - h - 8} Z" fill="${P.basketDark}" ${s(4)}/>`;
   }
 
-  return { O, CH, P, PAIRS, LONE, DRAWERS, s, sock, peg, tumble, board, clothesline, basket, corner };
+  return { O, CH, P, PAIRS, LONE, DRAWERS, s, sock, peg, tumble, board, clothesline, basket, corner, room, bubble, shelf, ROOM };
 })();
