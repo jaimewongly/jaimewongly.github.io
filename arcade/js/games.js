@@ -470,7 +470,7 @@ window.ARCADE_GAMES = [
   // path): turn at the knots, end at the bud, no way across a missing slat. Endless (Easy 4x5, Medium 5x6, Hard 6x7). Each
   // finished trellis finds a plant for the Conservatory. Saves in vine-weaver.v1: wins = { diff: n }, best = { diff: ms },
   // games = the trellis in play per difficulty ({ p, path, t, won }); vine-weaver.found = plant ids found.
-  { id: "vine-weaver", name: "Vine Weaver", url: "/vine-weaver/", img: "img/vine-weaver.jpg", saves: ["vine-weaver."], blurb: "Grow one leafy vine across the garden trellis, wrapping every peg once, and find a plant for the Conservatory.", color: "#e1c5ad", tags: ["puzzle"],
+  { id: "vine-weaver", name: "Vine Weaver", url: "/vine-weaver/", img: "img/vine-weaver.jpg", saves: ["vine-weaver."], blurb: "Grow one leafy vine across the garden trellis, wrapping every peg once, and find a plant for the Conservatory.", color: "#d6a78f", tags: ["puzzle"],
     read: (s) => { const d = s.json("vine-weaver.v1") || {}, f = s.json("vine-weaver.found"), n = s.vals(d.wins).reduce((a, x) => a + (x | 0), 0), p = Array.isArray(f) ? f.length : 0;
       return { stats: [n && `${n} trellis${n === 1 ? "" : "es"} woven`, p && `${p} plant${p === 1 ? "" : "s"} found`], cont: s.vals(d.games).some((g) => g && !g.won && Array.isArray(g.path) && g.path.length > 1) }; } },
   // RAIN GARDEN (2026-12-29): set down watering cans on a hillside garden; the water runs along the arrows and every

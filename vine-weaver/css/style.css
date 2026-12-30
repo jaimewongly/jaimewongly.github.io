@@ -133,7 +133,7 @@ body { overflow-x: clip; background: #9c4f39; color: var(--text); font-family: F
 .card-btns { display: flex; gap: 8px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
 .back-card { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 9; }
 .back-card[hidden] { display: none; }
-body.admiring .legend { visibility: hidden; }
+body.admiring .legend, body.showing .legend { visibility: hidden; }
 
 /* sheets */
 .sheet { border: 3px solid var(--ink); border-radius: 22px; background: var(--cream); color: var(--text); max-width: 360px; width: calc(100% - 32px);

@@ -151,12 +151,13 @@
     const k = kit();
     return `<circle cx="${x}" cy="${y + 2}" r="10" fill="#5a3a26" opacity=".18"/>` + k.Co(x, y, 9.5, "#8b5a3c", 2.4) + `<circle cx="${n(x - 2.4)}" cy="${n(y - 2.6)}" r="4.2" fill="#a8714b"/>`;
   }
-  // a knot: twine wound round the peg, crossed over its face in an X and tied off with two short ends
+  // a knot: twine wound twice round the peg and tied off in a little bow at its lower right
   function knot(x, y) {
-    const tw = (d, w) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 2.6}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#e2bd73" stroke-width="${w}" stroke-linecap="round"/>`;
+    const tw = (d, w) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 2.6}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#e2bd73" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const bx = x + 9.5, by = y + 9.5;
     return tw(`M${x},${y} m-13,0 a13,13 0 1,0 26,0 a13,13 0 1,0 -26,0`, 2.8)
-      + tw(`M${x - 7.5},${y - 7.5} L${x + 7.5},${y + 7.5} M${x + 7.5},${y - 7.5} L${x - 7.5},${y + 7.5}`, 2.6)
-      + tw(`M${x + 9},${y + 9} l3.5,7.5 M${x + 9},${y + 9} l7.5,3.5`, 2.2);
+      + `<path d="M${x - 10.4},${y - 4} A11 11 0 0 1 ${x + 4},${y - 10.4}" fill="none" stroke="#b8903f" stroke-width="1.2"/>`
+      + tw(`M${bx},${by} q7,-5 7,2 q-1,5 -7,-2 M${bx},${by} q-5,7 2,7 q5,-1 -2,-7 M${bx},${by} l4,9 M${bx},${by} l9,4`, 2.1);
   }
   function pegs(P, g) {
     let s = "";
@@ -282,7 +283,7 @@
   // ---------------------------------------------------------------- small pictures
   function icon(kind) {
     const k = kit(), sv = (inner) => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${inner}</svg>`;
-    if (kind === "knot") return sv(`<circle cx="12" cy="12" r="6.5" fill="#8b5a3c" stroke="${INK}" stroke-width="2"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="${INK}" stroke-width="4"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="#e2bd73" stroke-width="2"/><path d="M8,8 L16,16 M16,8 L8,16" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M8,8 L16,16 M16,8 L8,16" stroke="#e2bd73" stroke-width="1.6" stroke-linecap="round"/>`);
+    if (kind === "knot") return sv(`<circle cx="12" cy="12" r="6.5" fill="#8b5a3c" stroke="${INK}" stroke-width="2"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="${INK}" stroke-width="4"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="#e2bd73" stroke-width="2"/><path d="M18,18 q4,-3 4,1 q-1,3 -4,-1 M18,18 q-3,4 1,4 q3,-1 -1,-4" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><path d="M18,18 q4,-3 4,1 q-1,3 -4,-1 M18,18 q-3,4 1,4 q3,-1 -1,-4" fill="none" stroke="#e2bd73" stroke-width="1.3" stroke-linecap="round"/>`);
     if (kind === "bud") return sv(k.petal([12, 21.5], -90, 18, 6.2, "#e0684a", { shape: "lance", band: "#f0946a" }));
     if (kind === "gap") return sv(`<path d="M1,12 H8 M16,12 H23" stroke="${INK}" stroke-width="5.4" stroke-linecap="butt"/><path d="M1,12 H7.4 M16.6,12 H23" stroke="#e2c394" stroke-width="2.4"/><circle cx="10" cy="12" r="1.6" fill="${INK}"/><circle cx="14" cy="12" r="1.6" fill="${INK}"/>`);
     if (kind === "next") return sv(`<circle cx="12" cy="12" r="10" fill="#fde49a" stroke="#e0b24e" stroke-width="1.6"/><circle cx="12" cy="12" r="6" fill="#8b5a3c" stroke="${INK}" stroke-width="2"/>`);

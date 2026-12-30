@@ -53,9 +53,18 @@
     $("gWin").innerHTML = ""; $("gWin").classList.remove("done");
     legend(); fit(); draw(); clock();
   }
+  // a new trellis, never opening the same way (first ten pegs, mirrored to the left pot) as one of the last few
+  const opening = (p) => p.sol.slice(0, 10).map((i) => p.start % p.C ? ((i / p.C) | 0) * p.C + (p.C - 1 - i % p.C) : i).join();
   function fresh(d) {
+    const recent = (save.recent && save.recent[d]) || [];
     let p = null;
-    for (let i = 0; i < 4 && !p; i++) p = GEN.make(d, (Math.random() * 4294967296) >>> 0);
+    for (let i = 0; i < 8; i++) {
+      const q = GEN.make(d, (Math.random() * 4294967296) >>> 0);
+      if (!q) continue;
+      p = q;
+      if (!recent.includes(opening(q))) break;
+    }
+    if (p) { save.recent = save.recent || {}; save.recent[d] = recent.concat(opening(p)).slice(-8); }
     return p;
   }
   function start(d, makeNew) {
@@ -237,10 +246,12 @@
   svg.addEventListener("lostpointercapture", () => endDrag());
 
   // ---------------------------------------------------------------- plants
+  // never handed out here: the flytrap's open trap reads as a toothy mouth on the big win card
+  const NOT_REWARD = ["flytrap"];
   function plantIds() {
     const ids = [];
-    if (window.PLANTS) window.PLANTS.list.forEach((p) => { if (p.box && !ids.includes(p.id)) ids.push(p.id); });
-    if (window.PLANT_STUDY) window.PLANT_STUDY.list.forEach((p) => { if (!ids.includes(p.id)) ids.push(p.id); });
+    if (window.PLANTS) window.PLANTS.list.forEach((p) => { if (p.box && !NOT_REWARD.includes(p.id) && !ids.includes(p.id)) ids.push(p.id); });
+    if (window.PLANT_STUDY) window.PLANT_STUDY.list.forEach((p) => { if (!NOT_REWARD.includes(p.id) && !ids.includes(p.id)) ids.push(p.id); });
     return ids;
   }
   function plantName(id) {
@@ -294,6 +305,7 @@
     host.classList.remove("done");
     host.innerHTML = A.winPieces(P, g, path, step, BURST);
     show = { timers: [], burst: false, h: null, t0: performance.now() };
+    document.body.classList.add("showing");
     draw();
     const at = (s, fn) => show.timers.push(setTimeout(fn, s * 1000));
     at(BURST, () => { if (show) { show.burst = true; $("gTop").innerHTML = ""; } });
@@ -322,7 +334,7 @@
     if (!show) return;
     show.timers.forEach(clearTimeout);
     if (show.h) { try { show.h.stop(); } catch (e) { /* ignore */ } }
-    show = null; $("skipChip").hidden = true;
+    show = null; $("skipChip").hidden = true; document.body.classList.remove("showing");
     document.removeEventListener("pointerdown", skip, true);
     document.removeEventListener("keydown", skip, true);
   }
@@ -332,7 +344,7 @@
     show.timers.forEach(clearTimeout); show.timers = [];
     $("gWin").classList.add("done"); $("gTop").innerHTML = "";
     show.burst = true;
-    $("skipChip").hidden = true;
+    $("skipChip").hidden = true; document.body.classList.remove("showing");
     document.removeEventListener("pointerdown", skip, true);
     document.removeEventListener("keydown", skip, true);
     SND.buzz("success");

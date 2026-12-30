@@ -17,7 +17,8 @@
   "use strict";
   const SIZES = { easy: { C: 4, R: 5 }, medium: { C: 5, R: 6 }, hard: { C: 6, R: 7 } };
   // after the clues are cut to the fewest, Easy and Medium get some knots back so the first moves are kinder
-  const GIVE_BACK = { easy: 0.25, medium: 0.15, hard: 0 };
+  const GIVE_BACK = { easy: 0.25, medium: 0.1, hard: 0 };
+  const MAX_KNOTS = { easy: 6, medium: 7, hard: 11 };   // a busier board than this is set aside for a calmer one
   // a lively answer: share of pegs where the vine turns, and no straight run across a whole row or column (Medium, Hard)
   const MIN_TURNS = { easy: 0.4, medium: 0.5, hard: 0.55 };
 
@@ -49,22 +50,29 @@
   // direction from a to its neighbour b: 0 up, 1 right, 2 down, 3 left
   const dirOf = (C, a, b) => (b === a - C ? 0 : b === a + 1 ? 1 : b === a + C ? 2 : 3);
 
-  // a random Hamiltonian path from the bottom-left corner: a snake, then many backbite moves at the free end
+  // a random Hamiltonian path from the bottom-left corner. A snake, then many backbite moves at BOTH ends (so the start
+  // gets mixed as well as the finish), then more moves until one end sits on a corner; that end becomes the start and
+  // the grid is turned (mirrored) so it is the bottom-left corner.
   function randomPath(C, R, rand) {
-    const n = C * R, N = grid(C, R), path = [];
+    const n = C * R, N = grid(C, R);
+    let path = [];
     if (rand() < 0.5) for (let c = 0; c < C; c++) for (let k = 0; k < R; k++) path.push((c % 2 ? k : R - 1 - k) * C + c);
     else for (let k = 0; k < R; k++) { const r = R - 1 - k; for (let j = 0; j < C; j++) path.push(r * C + (k % 2 ? C - 1 - j : j)); }
     const pos = new Int32Array(n);
-    const moves = n * 80;
-    for (let m = 0; m < moves; m++) {
+    const bite = () => {
       for (let i = 0; i < n; i++) pos[path[i]] = i;
-      const e = path[n - 1], prev = path[n - 2];
-      const cand = N[e].filter((x) => x !== prev);
-      if (!cand.length) continue;
+      const e = path[n - 1], prev = path[n - 2], cand = N[e].filter((x) => x !== prev);
+      if (!cand.length) return;
       const k = pos[cand[(rand() * cand.length) | 0]];
       for (let a = k + 1, b = n - 1; a < b; a++, b--) { const t = path[a]; path[a] = path[b]; path[b] = t; }
-    }
-    return path;
+    };
+    const corners = [0, C - 1, n - C, n - 1];
+    for (let m = 0; m < n * 80; m++) { if (rand() < 0.5) path.reverse(); bite(); }
+    for (let m = 0; m < n * 40 && !corners.includes(path[0]) && !corners.includes(path[n - 1]); m++) { if (rand() < 0.5) path.reverse(); bite(); }
+    if (!corners.includes(path[0])) path.reverse();
+    if (!corners.includes(path[0])) return null;
+    const r0 = (path[0] / C) | 0, c0 = path[0] % C, flipR = r0 !== R - 1, flipC = c0 !== 0;
+    return path.map((i) => { let r = (i / C) | 0, c = i % C; if (flipR) r = R - 1 - r; if (flipC) c = C - 1 - c; return r * C + c; });
   }
 
   // ---------------------------------------------------------------- the solver
@@ -146,6 +154,7 @@
     for (let attempt = 0; attempt < 60; attempt++) {
       const rand = rng(seed + attempt * 7919);
       let sol = randomPath(C, R, rand);
+      if (!sol) continue;
       if (rand() < 0.5) sol = sol.map((i) => { const r = (i / C) | 0, c = i % C; return r * C + (C - 1 - c); });   // the pot on the right
       const start = sol[0], end = sol[n - 1];
       if (Math.abs(((end / C) | 0) - ((start / C) | 0)) + Math.abs((end % C) - (start % C)) < 3) continue;   // a bud too near the pot
@@ -182,6 +191,7 @@
       const back = Math.round(spare.length * (GIVE_BACK[diff] || 0));
       P.knots = P.knots.concat(spare.slice(0, back));
       if (!unique(P, 2e6)) continue;
+      if (P.knots.length > (MAX_KNOTS[diff] || 99) && attempt < 56) continue;
       P.knots.sort((a, b) => a - b);
       P.gaps.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
       return Object.assign(P, { sol, diff, seed });
