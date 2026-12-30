@@ -165,11 +165,17 @@
     if (/^knitting/i.test(l)) return "Some " + low;
     return (/^[aeiou]/i.test(l) ? "An " : "A ") + low;
   }
+  // a square frame round the gift with its foot on the frame's bottom, so every gift tucks into the box mouth alike
+  function riseBox(art) {
+    if (!art.bb) return art.box;
+    const [x, y, w, h] = art.bb, side = Math.max(w, h) + 10;
+    return [x + w / 2 - side / 2, y + h + 4 - side, side, side].map((v) => v.toFixed(1)).join(" ");
+  }
   function giftHtml(rec) {
     if (!rec.gift || !GIFT[rec.gift]) return "";
     const g = GIFT[rec.gift], art = GA[g.id], open = !!(rec.op || rec.r);
     return `<div class="lt-gift${open ? " open" : ""}" data-gift="${g.id}">
-      <div class="lt-item" aria-hidden="true"><svg viewBox="${art.box}">${art.svg}</svg></div>
+      <div class="lt-item" aria-hidden="true"><svg viewBox="${riseBox(art)}">${art.svg}</svg></div>
       <button type="button" class="lt-pres" data-pres aria-label="${open ? esc(giftName(g.id)) + ", from " + esc(NAME(rec.f)) : "A present from " + esc(NAME(rec.f)) + ". Tap to open it."}"${open ? " disabled" : ""}><svg viewBox="0 0 100 100" aria-hidden="true">${A.giftBox()}</svg></button>
       <p class="lt-tap"${open ? " hidden" : ""}>Tap the present</p>
       <p class="lt-cap"${open ? "" : " hidden"}>${esc(giftName(g.id))}, from ${esc(NAME(rec.f))}</p></div>`;
@@ -245,7 +251,7 @@
     if (!w || !w.gift || w.op || !el) return;
     w.op = 1; if (G) G.give(w.gift); save();
     const pres = $(".lt-pres", el), item = $(".lt-item", el), tap = $(".lt-tap", el), cap = $(".lt-cap", el);
-    pres.disabled = true; pres.setAttribute("aria-label", `${giftName(w.gift)}, from ${NAME(w.f)}`);
+    tap.hidden = true; pres.disabled = true; pres.setAttribute("aria-label", `${giftName(w.gift)}, from ${NAME(w.f)}`);
     snd("open"); buzz("success");
     const show = () => {
       el.classList.add("open"); tap.hidden = true; cap.hidden = false;
