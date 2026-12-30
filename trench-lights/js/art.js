@@ -586,9 +586,9 @@ window.TL_ART = (() => {
   // sits on game.js's MOUTH point, so the eating sweep lines up; gulp opens it, glow lights the lure or the spots.
   // Until the picture is ready (the first frame or two) the older drawings above stand in.
   const SPEC = {
-    angler: { id: "anglerfish", w: 104, mouth: [36, 66], at: [24, 8], wave: [2.2, 3, 3.2], lights: [[21, 15, 5]], rgb: "255,214,110" },
-    coelacanth: { id: "coelacanth", w: 132, mouth: [11, 53], at: [21, 4], wave: [2.6, 3.4, 2.4], lights: [[52, 36, 4], [84, 34, 4], [110, 40, 3.6], [70, 48, 3.4]], rgb: "220,235,255" },
-    oarfish: { id: "oarfish", w: 290, mouth: [13, 75], at: [10, 4], wave: [5, 7.5, 1.7], lights: [], rgb: "255,150,130" },
+    angler: { id: "anglerfish", w: 112, mouth: [24, 54], at: [24, 8], wave: [2.2, 3, 3.2], lights: [[19.5, 7.5, 4.4]], rgb: "255,214,110" },
+    coelacanth: { id: "coelacanth", w: 152, mouth: [11, 55], at: [21, 4], wave: [2.6, 3.4, 2.4], lights: [[56, 44, 4], [90, 40, 4], [120, 46, 3.6], [74, 58, 3.4]], rgb: "220,235,255" },
+    oarfish: { id: "oarfish", w: 290, mouth: [15, 65], at: [10, 4], wave: [5, 7.5, 1.7], lights: [], rgb: "255,150,130" },
   };
   const baked = {};
   function bake(kind) {
