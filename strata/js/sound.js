@@ -149,7 +149,8 @@ window.SND = (() => {
 
   // loudness of each sound. The crumble is the sound heard most; its recipe and level start from Hoodoo Digs' measured
   // hammer (-33/-30), the piece pop from its found ding, the win tune from its measured win level (-22).
-  const LAB_LEVEL = { tap: 3.6, pick: 3.0, crumble: 2.27, pop: 1.2, nope: 6.3, gold: 1.5, fault: 2.2, fall: 2.6, thunder: 2.2, crystal: 1.6, set: 3.0, layer: 1.6, win: 1.99, drop: 2.6, clack: 3.4, chime: 1.9 };
+  const LAB_LEVEL = { tap: 3.6, pick: 3.0, crumble: 2.27, pop: 1.2, nope: 6.3, gold: 1.5, fault: 2.2, fall: 2.6, thunder: 2.2, crystal: 1.6, set: 3.0, layer: 1.6, win: 1.99, drop: 2.6, clack: 3.4, chime: 1.9, run: 1.5, chain: 2.0, reveal: 1.5, tease: 1.6, perfect: 1.6 };
+  const RUN = [LN.D5, LN.E5, LN.Gb5, LN.A5, LN.B5, LN.D6, LN.E6, LN.Gb6, LN.A6];
   function buzz(kind, at = 0) {
     if (!window.cozyHaptic) return;
     const ms = Math.round((0.01 + at) * 1000);
@@ -198,14 +199,42 @@ window.SND = (() => {
     tap() { lab(LAB_LEVEL.tap, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: "triangle", lp: 3200, attack: 0.002 })); },
     pick() { buzz("select"); lab(LAB_LEVEL.pick, (v) => { v.tone({ f: 640, to: 520, dur: 0.08, vol: 0.1, type: "triangle", lp: 2400 }); }); },
     // rock crumbling: a soft stony thock and a sandy trickle, longer for a bigger group (the sound heard most)
-    crumble(n) {
-      buzz("light");
-      const big = Math.min(1, (n - 2) / 10);
+    crumble(n, lift = 0) {
+      buzz(n >= 10 || lift >= 4 ? "medium" : "light");
+      const big = Math.min(1, (n - 2) / 10), k = Math.pow(2, Math.min(12, lift) / 12), kn = Math.sqrt(k);
       lab(LAB_LEVEL.crumble, (v) => {
-        tri(v, { f: 230 - big * 60, to: 110, glide: 0.09, dur: 0.13, vol: 0.12, lp: 900 });
-        v.noise({ at: 0.01, filter: "lowpass", f: 1900, to: 420, dur: 0.18 + big * 0.22, vol: 0.06 + big * 0.02 });
-        for (let i = 0; i < Math.min(4, Math.floor(n / 3)); i++) tri(v, { at: 0.06 + i * 0.05, f: 300 + i * 40, to: 200, dur: 0.04, vol: 0.04, lp: 1200 });
+        tri(v, { f: (230 - big * 60) * k, to: 110 * k, glide: 0.09, dur: 0.13, vol: 0.12, lp: 900 * kn });
+        v.noise({ at: 0.01, filter: "lowpass", f: 1900 * kn, to: 420 * kn, dur: 0.18 + big * 0.22, vol: 0.06 + big * 0.02 });
+        for (let i = 0; i < Math.min(4, Math.floor(n / 3)); i++) tri(v, { at: 0.06 + i * 0.05, f: (300 + i * 40) * k, to: 200 * k, dur: 0.04, vol: 0.04, lp: 1200 * kn });
       });
+    },
+    // a dig run (big taps one after another): a bell on top of the crumble that climbs a step each time
+    run(step, at = 0.04) {
+      const f = RUN[Math.min(RUN.length - 1, Math.max(0, step - 2))];
+      lab(LAB_LEVEL.run, (v) => { v.bell({ f, vol: 0.06, parts: LINST.celesta, wet: 0.35 }); v.bell({ at: 0.06, f: f * 1.5, vol: 0.035, parts: LINST.glock, len: 0.6, wet: 0.4 }); }, at);
+    },
+    // a chain reaction's next wave: a low rumble and a crack, higher for each wave
+    chain(wave, at = 0) {
+      buzz("medium", at);
+      const k = Math.pow(2, Math.min(7, wave) * 2 / 12);
+      lab(LAB_LEVEL.chain, (v) => {
+        v.noise({ filter: "lowpass", f: 700 * k, to: 160, glide: 0.4, dur: 0.45, vol: 0.09, attack: 0.008 });
+        tri(v, { f: 140 * k, to: 70 * k, dur: 0.22, vol: 0.1, lp: 600 });
+        v.bell({ at: 0.05, f: RUN[Math.min(RUN.length - 1, wave + 1)], vol: 0.05, parts: LINST.chime, wet: 0.4 });
+      }, at);
+    },
+    // a fossil popping out of the rock: a quick bright shimmer running up
+    reveal(at = 0) {
+      lab(LAB_LEVEL.reveal, (v) => [LN.E6, LN.Ab6, LN.B6, LN.E7].forEach((fq, i) => v.bell({ at: i * 0.045, f: fq, vol: 0.045, parts: LINST.celesta, wet: 0.45 })), at);
+    },
+    // a creature with one piece left: a soft two-note "ooh"
+    tease(at = 0) {
+      lab(LAB_LEVEL.tease, (v) => { v.bell({ f: LN.A5, vol: 0.05, parts: LINST.musicBox, wet: 0.4 }); v.bell({ at: 0.16, f: LN.E6, vol: 0.05, parts: LINST.musicBox, wet: 0.4 }); }, at);
+    },
+    // every block cleared from a layer: a rising run and a sparkle on top
+    perfect(at = 0) {
+      buzz("success", at);
+      lab(LAB_LEVEL.perfect, (v) => { [LN.D5, LN.Gb5, LN.A5, LN.D6, LN.Gb6, LN.A6].forEach((fq, i) => v.bell({ at: i * 0.07, f: fq, vol: 0.05, parts: LINST.glock, wet: 0.35 })); v.bell({ at: 0.5, f: LN.D7, vol: 0.04, parts: LINST.chime, len: 1.4, wet: 0.5 }); }, at);
     },
     // that rock has no partner: a tiny soft tap
     nope() { lab(LAB_LEVEL.nope, (v) => tri(v, { f: 520, to: 440, dur: 0.05, vol: 0.06, lp: 1600 })); },
