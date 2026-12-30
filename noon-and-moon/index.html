@@ -18,6 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
     /* Noon & Moon: orange title; the sun bobs and the moon dozes at the plate's corner (their own motions) */
@@ -41,23 +42,19 @@
 
     <!-- the top: just the size and the difficulty, like Little Constellations (endless only, 2026-12-27) -->
     <nav class="tabs" id="sizes" aria-label="Board size"></nav>
-    <nav class="tabs small" id="diffs" aria-label="Difficulty"></nav>
-
-    <div class="status">
-      <div class="pill" title="Time"><span class="lbl"><i data-hi="timer"></i></span><b id="time">0:00</b></div>
-      <div class="pill best" id="best-pill"><span class="lbl">best</span><b id="best">–</b></div>
-      <div class="pill num"><span class="lbl">puzzle</span><b id="num">1</b></div>
-    </div>
+    <!-- house rule (consistency pass 2026-12-30): New at the left end of the difficulty row, then one status strip
+         (it keeps the old "status" class: the scene and the toast place themselves under it) -->
+    <div class="tabs small diffrow"><button class="tab hs-new" id="new-btn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button><nav class="tabs small" id="diffs" aria-label="Difficulty"></nav></div>
+    <div class="hs-strip status" id="strip"><div class="hs-left"><span class="hs-chip" id="num"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
 
     <main class="board-wrap" id="board-wrap">
       <div class="board" id="board" role="grid" aria-label="Puzzle board"></div>
     </main>
 
     <div class="controls">
-      <button class="btn" id="undo-btn"><i data-hi="undo"></i> Undo</button>
-      <button class="btn" id="restart-btn">Restart</button>
-      <button class="btn" id="new-btn">New puzzle</button>
-      <button class="btn" id="hint-btn"><i data-hi="hint"></i> Hint</button>
+      <button class="btn" id="undo-btn"><i data-hi="undo"></i>Undo</button>
+      <button class="btn" id="hint-btn"><i data-hi="hint"></i>Hint</button>
+      <button class="btn" id="restart-btn"><i data-hi="restart"></i>Restart</button>
     </div>
     <p class="hint" id="hint">Tap: sun → moon → empty. Long-press or right-click goes back.</p>
   </div>
@@ -82,7 +79,7 @@
       <li><span class="rule-art" id="rule-3"></span><span><b>No two rows</b> are exactly the same, and no two columns either.</span></li>
     </ul>
     <p>Every puzzle has exactly one answer, and every puzzle can be solved by logic alone, with no guessing needed: there is always a next move you can be sure of.</p>
-    <p><b><i data-hi="endless"></i> New puzzle</b> makes a brand-new one every time, still with one answer and no guessing. Each size and difficulty keeps its own best time.</p>
+    <p><b><i data-hi="plus"></i> New</b> makes a brand-new one every time, still with one answer and no guessing. Each size and difficulty keeps its own best time.</p>
     <p class="small-print">Tap a square to cycle sun → moon → empty. Long-press or right-click to go back. On a keyboard: arrows move, <kbd>S</kbd> sun, <kbd>M</kbd> moon, <kbd>Space</kbd> cycles, <kbd>Backspace</kbd> clears, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes.</p>
     <p class="small-print"><b><i data-hi="hint"></i> Hint</b> turns over a piece that's wrong, or fills in one square you can be sure of. Use as many as you like.</p>
     <form method="dialog"><button class="btn primary">Let's play</button></form>
@@ -92,11 +89,18 @@
     <h2>Settings</h2>
     <label class="toggle"><input type="checkbox" id="opt-sound"> <span>Sound<small>Soft little sounds as you play.</small></span></label>
     <label class="toggle"><input type="checkbox" id="opt-mistakes"> <span>Show rule breaks<small>Pieces that break a rule look worried and their squares turn pink.</small></span></label>
-    <form method="dialog"><button class="btn primary">Done</button></form>
+    <form method="dialog" id="settings-done"><button class="btn primary">Done</button></form>
+  </dialog>
+
+  <dialog id="new-ask" class="sheet ask">
+    <h2>Start a new puzzle?</h2>
+    <p>The suns and moons on this one will be cleared away.</p>
+    <form method="dialog" class="ask-btns"><button class="btn" value="no">Keep playing</button><button class="btn primary" value="yes">New puzzle</button></form>
   </dialog>
 
   <script src="../house/js/house-kit.js?v=20261229care"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="../house/js/trees.js?v=20261225"></script>
   <script src="js/scene.js?v=20261229g9"></script>
   <script src="js/art.js?v=20261222e"></script>
