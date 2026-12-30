@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Tide Pools: cover board</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>html, body { margin: 0; background: transparent; } #board { display: block; width: 520px; height: auto; overflow: visible; }</style></head>
+<body>
+<!-- The arcade cover's board picture (arcade/tools/covers/render_covers.py LIVE_BOARDS): a small Medium beach part way
+     through, the crab on a rock with shells still to find, a few low rocks already under the tide. ?seed= picks another. -->
+<svg id="board"></svg>
+<script src="../js/tide.js"></script>
+<script src="../js/art.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), U = ART.U;
+  // the first beach from ?seed= on with three shells, where part way along the par route one shell is held, two to go
+  let p, path, s;
+  for (let seed = +(q.get("seed") || 11); ; seed++) {
+    p = Tide.generate(q.get("size") || "small", q.get("diff") || "medium", seed);
+    if (p.shells.length !== 3) continue;
+    const k = p.sol.findIndex((c) => p.shells.includes(c));
+    path = p.sol.slice(0, k + 2); s = Tide.replay(p, path);
+    if (s.T >= 3 && p.hts.some((h, i) => h && h <= s.T) && Tide.moves(p, s.at, s.T).length >= 2) break;
+  }
+  const geo = ART.geometry(p), T = s.T, top = p.hts[p.home];
+  let out = ART.sky(geo.W, "day") + ART.frame(geo.W, geo.H) + ART.water(geo.W, geo.H, T / top);
+  for (let i = 0; i < p.w * p.h; i++) { if (p.hts[i]) continue; const [x, y] = geo.at(i); out += p.cur[i] !== "." ? `<g transform="translate(${x} ${y})">${ART.current(p.cur[i], i)}</g>` : ART.ripples(i, x, y); }
+  let bd = "";
+  for (let i = 0; i < p.w * p.h; i++) {
+    const h = p.hts[i]; if (!h) continue;
+    const [x, y] = geo.at(i), st = h <= T ? "under" : h === T + 1 ? "next" : "dry", home = i === p.home, f = h / top;
+    out += `<g transform="translate(${x} ${y})">${ART.rock(i, st, f < 0.4 ? 0 : f < 0.72 ? 1 : 2, home)}${home && st !== "under" ? ART.starfish(24, 22, 0.9) : ""}</g>`;
+    const k = p.shells.indexOf(i);
+    if (k >= 0 && !(s.mask & (1 << k))) out += `<g transform="translate(${x + 16} ${y + 14})">${ART.shell(p.kinds[k], 0.95)}</g>`;
+    bd += `<g transform="translate(${x} ${y})">${ART.badge(h, st, home)}</g>`;
+  }
+  Tide.moves(p, s.at, T).forEach((m) => { const [x, y] = geo.at(m.to); out += `<circle cx="${x}" cy="${y}" r="45" fill="none" stroke="${ART.O}" stroke-width="8" opacity="0.55"/><circle cx="${x}" cy="${y}" r="45" fill="none" stroke="#fffaf3" stroke-width="4.5" stroke-dasharray="9 9" stroke-linecap="round"/>`; });
+  const [cx, cy] = geo.at(s.at);
+  out += `<g transform="translate(${cx + 4} ${cy + 2}) scale(0.74)">${ART.crab(-1, "")}</g>` + bd;
+  const b = document.getElementById("board");
+  b.setAttribute("viewBox", geo.vb);
+  b.innerHTML = out;
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { document.title = "ready"; });
+})();
+</script>
+</body>
+</html>

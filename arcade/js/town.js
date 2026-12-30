@@ -611,6 +611,9 @@
   // its re-read page); a player who has already opened that game doesn't get it. small: a short paper with a smaller
   // picture. A link's third item is the game it opens (it then counts as opened). Test: ?board=demo&news=1.
   const NEW_NEWS = [
+    { id: "tide-pools", game: "tide-pools", date: "2026-12-29", until: "2027-02-05", img: "img/tide-pools.jpg",
+      head: "Tide Pools is here!", note: "A little hermit crab is collecting shells in the rock pools by the Harbour. Every step it takes, the tide rises one, and the low rocks go under. Plan a route to every shell and back to its home rock in time. Endless puzzles, every one can be solved, and a par to beat.",
+      links: [["Play Tide Pools", "/tide-pools/", "tide-pools"]] },
     { id: "shunting-yard", game: "shunting-yard", date: "2026-12-29", until: "2027-02-05", img: "img/shunting-yard.jpg",
       head: "Baba's Rail Yard is here!", note: "Baba has a yard engine at the Station. Fetch the freight cars from the sidings, leave some behind, and sort the train into the order on the station board, then off it goes to town. Endless puzzles, every one can be solved, and a ticket stamp for each yard you do on par.",
       links: [["Play Baba's Rail Yard", "/shunting-yard/", "shunting-yard"]] },
@@ -623,6 +626,9 @@
     { id: "snail-mail", game: "snail-mail", date: "2026-12-29", until: "2027-02-05", img: "img/snail-mail.jpg",
       head: "Snail Mail is here!", note: "It has just rained in the garden by the Windmill, and the snails are out. Tilt the whole garden and every snail slides at once, until it bumps into a stone, a pot or a friend. Get each one home to its own mailbox, and Camel the postman brings the letters. Endless puzzles, and every one can be solved.",
       links: [["Play Snail Mail", "/snail-mail/", "snail-mail"]] },
+    { id: "clockwork-workshop", game: "clockwork-workshop", date: "2026-12-29", until: "2027-02-05", img: "img/clockwork-workshop.jpg",
+      head: "Clockwork Workshop is here!", note: "A clockmaker's wall in the Castle is half built. Put the gears on the pegs so every clock turns the right way at the right speed, then turn the crank: every clock strikes at once and the cuckoo pops out. Endless walls, and every one has exactly one answer.",
+      links: [["Play Clockwork Workshop", "/clockwork-workshop/", "clockwork-workshop"]] },
     { id: "music-box", game: "music-box", date: "2026-12-29", until: "2027-02-05", img: "img/music-box.jpg",
       head: "Music Box is here!", note: "A music box in the Cottage has lost its pins. Read the little arrows and the note counts, pin the tune back onto the drum, then wind the key and hear it play. Every tune you finish goes in your tune book.",
       links: [["Play Music Box", "/music-box/", "music-box"]] },
