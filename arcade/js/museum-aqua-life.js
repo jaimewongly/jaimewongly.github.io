@@ -19,6 +19,9 @@
  *    sound), at the house tap loudness (about -32; the zone chime within +11 dB). The buzz follows its own switch,
  *    so it comes first.
  *  - The chips under the top bar jump to each zone; "Scroll down for more" bobs until the first scroll, ever.
+ *  - The deep wing (the Trench Lights friends, under the deep's shelf) works the same way: new finds there swim (or
+ *    drift, or walk along the floor) in once; a tap on the dark water there also makes the near friends' little
+ *    lights twinkle; the trench's warm vents shimmer and puff. Floor dwellers stay put when the others come to eat.
  * Sets window.MUSEUM_AQUA_LIFE. */
 (function () {
 "use strict";
@@ -100,17 +103,19 @@ function start(sc, ctx) {
   const save = () => { const v = store("cozy.museum.aqua"); return v && Array.isArray(v.shown) ? v : { shown: [] }; };
   const markShown = (ids) => { const v = save(); ids.forEach((id) => { if (v.shown.indexOf(id) < 0) v.shown.push(id); }); store("cozy.museum.aqua", v); };
   const got = list.filter((it) => it.found).length;
-  let hasSave = false; try { hasSave = localStorage.getItem("fins-frosting-v1") != null; } catch (e) { hasSave = false; }
+  let hasSave = false, hasDeep = false; try { hasSave = localStorage.getItem("fins-frosting-v1") != null; hasDeep = localStorage.getItem("trench-lights.found") != null; } catch (e) { hasSave = false; }
   const seen = new Set(save().shown);
-  let queue = got && hasSave ? list.filter((it) => it.found && A.HOME[it.id] && !seen.has(it.id)).map((it) => it.id) : [];
+  let queue = got ? list.filter((it) => it.found && A.HOME[it.id] && !seen.has(it.id) && (it.deep ? hasDeep : hasSave)).map((it) => it.id) : [];
   const r = A.room({ list, hold: queue });
   sc.style.removeProperty("--ar");
   const wl = A.WELCOME, pc = (v, of) => (100 * v / of).toFixed(2) + "%";
   sc.innerHTML = r.svg + r.over + `<div class="aq-fx" aria-hidden="true"></div>` + (got ? "" : `<div class="mu-welcome aq-welcome" style="left:${pc(wl.x, r.W)};top:${pc(wl.y, r.H)};width:${pc(wl.w, r.W)}">
     <b>No sea friends yet</b><span>Make tiles in Two by Two and your sea friends move in right here.</span><a href="../double-bubble/">Play Two by Two${ctx.ICON.next}</a></div>`);
   sc.setAttribute("aria-label", `The Aquarium. ${got} of ${list.length} sea friends on show.`);
-  const more = `<a class="mu-dig" href="../double-bubble/">Find more in Two by Two${ctx.ICON.next}</a>`;
-  $("mu-hint").innerHTML = (still ? "Tap a sea friend for its plaque, and try the crab, the clam, the jellies and the chest." : "Tap a sea friend for its plaque. Tap the water to feed them, hold it and they gather round, and try the crab, the clam, the jellies and the chest.") + " " + more;
+  const deepGame = !(window.ARCADE_HIDDEN || []).includes("trench-lights") && list.some((it) => it.deep);
+  const more = `<br><a class="mu-dig" href="../double-bubble/">Find more in Two by Two${ctx.ICON.next}</a>${deepGame ? `<br><a class="mu-dig" href="../trench-lights/">Find deep-sea friends in Trench Lights${ctx.ICON.next}</a>` : ""}`;
+  const deepHint = deepGame ? (still ? " Down in the deep, tap the dark water to make their lights twinkle, and try the warm vents." : " Down in the deep, a tap on the dark water makes their little lights twinkle, and the warm vents puff.") : "";
+  $("mu-hint").innerHTML = (still ? "Tap a sea friend for its plaque, and try the crab, the clam, the jellies and the chest." : "Tap a sea friend for its plaque. Tap the water to feed them, hold it and they gather round, and try the crab, the clam, the jellies and the chest.") + deepHint + " " + more;
   if (ctx.fillGems) ctx.fillGems();
   const fxl = sc.querySelector(".aq-fx");
   const L = live = { raf: 0, timers: [], idle: 0, io: null, skip: null, show: false, onScroll: null, onResize: null, chipsLabel: "" };
@@ -130,6 +135,7 @@ function start(sc, ctx) {
     let on = 0; r.sections.forEach((q, i) => { if (b.top + q.y * k <= line) on = i; });
     if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) on = r.sections.length - 1;
     chips.querySelectorAll(".mu-chip").forEach((el, i) => { el.classList.toggle("on", i === on); if (i === on) el.setAttribute("aria-current", "true"); else el.removeAttribute("aria-current"); });
+    if (on !== L.chipOn) { L.chipOn = on; const c = chips.children[on]; if (c && chips.scrollWidth > chips.clientWidth + 2) chips.scrollTo({ left: Math.max(0, c.offsetLeft - (chips.clientWidth - c.offsetWidth) / 2), behavior: still ? "auto" : "smooth" }); }
   };
   L.onScroll = onScroll; L.onResize = () => { K = sc.clientWidth / W || K; onScroll(); actors.forEach(draw); };
   addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", L.onResize);
@@ -142,7 +148,7 @@ function start(sc, ctx) {
   sc.querySelectorAll(".aq-fish:not(.locked)").forEach((el) => {
     const id = el.dataset.id, h = A.HOME[id]; if (!h) return;
     const [, hx, hy, w, fr, how] = h, face = fr ? 1 : -1;
-    const a = { id, el, mv: el.querySelector(".aq-mv"), art: el.querySelector(".aq-art"), hx, hy, w, home: face, face, x: hx, y: hy, vx: 0, vy: 0, rot: 0, turn: null, mode: "home", how, swims: how === "swim" };
+    const a = { id, el, mv: el.querySelector(".aq-mv"), art: el.querySelector(".aq-art"), hx, hy, w, home: face, face, x: hx, y: hy, vx: 0, vy: 0, rot: 0, turn: null, mode: "home", how, swims: how === "swim", deep: !!(A.DEEP_HOME && A.DEEP_HOME[id]) };
     actors.push(a); byId[id] = a;
   });
   function setFace(a, f) { if (a.face === f) return; a.face = f; a.art.classList.toggle("aq-r", f > 0); }
@@ -236,6 +242,7 @@ function start(sc, ctx) {
     a.mode = "arrive"; a.t = 0; a.el.classList.add("aq-go");
     if (a.how === "sink") { a.p = { y0: a.hy - 240 }; a.dur = 2.8; }
     else if (a.how === "drift") { a.p = { y0: a.hy + 230 }; a.dur = 3; }
+    else if (a.how === "walk" || a.how === "sit") { a.p = { x0: a.how === "sit" ? a.hx : a.hx - a.home * 150 }; a.dur = a.how === "sit" ? 1.6 : 3.2; }
     else { const dir = a.home, sx = dir > 0 ? -a.w * .8 : W + a.w * .8, sy = a.hy + (k % 2 ? 54 : -48), D = Math.abs(a.hx - sx);
       a.p = { P: [[sx, sy], [sx + dir * D * .42, sy], [a.hx - dir * D * .38, a.hy + (sy - a.hy) * -.18], [a.hx, a.hy]] }; a.dur = clamp(D / 120, 1.7, 3.2); }
     a.bub = 0; arriving(a, 0); draw(a);
@@ -244,6 +251,8 @@ function start(sc, ctx) {
     a.t += dt; const u0 = Math.min(1, a.t / a.dur), u = 1 - (1 - u0) * (1 - u0);
     if (a.how === "sink") { a.x = a.hx + 10 * Math.sin(u0 * 7) * (1 - u0); a.y = a.p.y0 + (a.hy - a.p.y0) * u; a.rot = 16 * Math.sin(u0 * 9) * (1 - u0); }
     else if (a.how === "drift") { a.x = a.hx + 6 * Math.sin(u0 * 5); a.y = a.p.y0 + (a.hy - a.p.y0) * u; a.rot = 0; }
+    else if (a.how === "walk") { a.x = a.p.x0 + (a.hx - a.p.x0) * u; a.y = a.hy - Math.abs(Math.sin(u0 * 14)) * 2.4 * (1 - u0); a.rot = 0; }
+    else if (a.how === "sit") { a.x = a.hx; a.y = a.hy + 26 * (1 - u); a.rot = 0; a.el.style.opacity = Math.min(1, u0 * 2).toFixed(2); if (u0 >= 1) a.el.style.opacity = ""; }
     else { const P = a.p.P, v = 1 - u;
       a.x = v * v * v * P[0][0] + 3 * v * v * u * P[1][0] + 3 * v * u * u * P[2][0] + u * u * u * P[3][0];
       a.y = v * v * v * P[0][1] + 3 * v * v * u * P[1][1] + 3 * v * u * u * P[2][1] + u * u * u * P[3][1];
@@ -259,11 +268,13 @@ function start(sc, ctx) {
     el.style.left = (100 * x / W).toFixed(2) + "%"; el.style.top = (100 * y / A.H).toFixed(2) + "%";
     el.innerHTML = `<svg viewBox="-6 -6 12 12"><path d="${SPARK}" fill="#fffdf6" stroke="#b08a3c" stroke-width=".6"/></svg>`; sc.appendChild(el); later(1500, () => el.remove());
   }
-  const zoneName = { reef: "THE SUNLIT REEF", kelp: "THE KELP FOREST", deep: "THE DEEP" };
+  const ZN = A.ZONES || [{ id: "reef", label: "THE SUNLIT REEF", y: 52 }, { id: "kelp", label: "THE KELP FOREST", y: 902 }, { id: "deep", label: "THE DEEP", y: 1544 }];
+  const zoneName = {}, zoneY = {}; ZN.forEach((z) => { zoneName[z.id] = z.label; zoneY[z.id] = z.y; });
+  const ZIDS = ZN.map((z) => z.id);
   const onShow = new Set(list.filter((it) => it.found && queue.indexOf(it.id) < 0).map((it) => it.id));
   const zoneTotal = (z) => list.filter((it) => A.ZONE_OF(it.id) === z).length;
   const zoneGot = (z) => list.filter((it) => A.ZONE_OF(it.id) === z && onShow.has(it.id)).length;
-  function plateCount(z) { sc.querySelectorAll("svg.mu-bg text").forEach((t) => { if (t.textContent.indexOf(zoneName[z] + " · ") === 0) t.textContent = `${zoneName[z]} · ${zoneGot(z)} of ${zoneTotal(z)}`; }); }
+  function plateCount(z) { sc.querySelectorAll("svg.mu-bg text").forEach((t) => { if (zoneName[z] && t.textContent.indexOf(zoneName[z] + " · ") === 0) t.textContent = `${zoneName[z]} · ${zoneGot(z)} of ${zoneTotal(z)}`; }); }
   function redrawBack() { const svg = sc.querySelector("svg.mu-bg"); if (!svg) return; const t = document.createElement("div"); t.innerHTML = A.room({ list, hold: [] }).svg; svg.replaceWith(t.firstElementChild); }
   function landed(id) {
     const a = byId[id]; onShow.add(id); markShown([id]); queue = queue.filter((q) => q !== id);
@@ -282,16 +293,16 @@ function start(sc, ctx) {
   }
   function runShow() {
     L.show = true; L.swallow = 0;
-    const done0 = new Set(["reef", "kelp", "deep"].filter((z) => zoneGot(z) === zoneTotal(z)));
+    const done0 = new Set(ZIDS.filter((z) => zoneGot(z) === zoneTotal(z)));
     L.skip = (e) => { if (e.type === "keydown" && e.key !== "Escape" && e.key !== " " && e.key !== "Enter") return; e.preventDefault(); e.stopPropagation(); L.swallow = Date.now() + 700; finishShow(true); };
     addEventListener("pointerdown", L.skip, true); addEventListener("keydown", L.skip, true);
     const k = document.createElement("div"); k.id = "aq-skip"; k.className = "mu-skip aq-skip"; k.textContent = queue.length > 1 ? "New sea friends! Tap to skip" : "A new sea friend! Tap to skip"; document.body.appendChild(k);
-    const zones = ["reef", "kelp", "deep"].filter((z) => queue.some((id) => A.ZONE_OF(id) === z));
+    const zones = ZIDS.filter((z) => queue.some((id) => A.ZONE_OF(id) === z));
     let zi = 0;
     const nextZone = () => {
       if (zi >= zones.length) {
-        const made = ["reef", "kelp", "deep"].filter((z) => !done0.has(z) && zoneGot(z) === zoneTotal(z));
-        if (made.length) { redrawBack(); made.forEach((z) => { const y = { reef: 52, kelp: 902, deep: 1544 }[z]; [100, 290].forEach((x) => sparkle(x, y + 8, 1)); }); fx("win", true, "success"); }
+        const made = ZIDS.filter((z) => !done0.has(z) && zoneTotal(z) > 0 && zoneGot(z) === zoneTotal(z));
+        if (made.length) { redrawBack(); made.forEach((z) => { const y = zoneY[z]; [100, 290].forEach((x) => sparkle(x, y + 8, 1)); }); fx("win", true, "success"); }
         later(made.length ? 1200 : 300, () => finishShow(false)); return;
       }
       const z = zones[zi++], mine = queue.filter((id) => A.ZONE_OF(id) === z);
@@ -336,17 +347,27 @@ function start(sc, ctx) {
   const on = (el, cls, ms) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); later(ms, () => el.classList.remove(cls)); };
   function toy(el) {
     const name = el.dataset.aq, key = name + (el.dataset.n || ""); tried("aquarium", name);
-    const rests = { crab: 2000, clam: 3800, seahorse: 1700, helmet: 1800, jelly: 1500, lantern: 2600, ship: 3400, chest: 4400 };
+    const rests = { crab: 2000, clam: 3800, seahorse: 1700, helmet: 1800, jelly: 1500, lantern: 2600, ship: 3400, chest: 4400, vent: 2200 };
     if (!ready(key, rests[name] || 1500)) return;
-    const snd = { crab: "crab", clam: "clam", seahorse: "curl", helmet: "helmet", jelly: "jelly", lantern: "glow", ship: "port", chest: "chest" }[name];
+    const snd = { crab: "crab", clam: "clam", seahorse: "curl", helmet: "helmet", jelly: "jelly", lantern: "glow", ship: "port", chest: "chest", vent: "helmet" }[name];
     fx(snd);
     on(el, "aq-on", rests[name] - 200);
     if (name === "helmet") { puff(250, 1438, 7, 46); wake(); }
     if (name === "chest") { puff(96, 2166, 6, 30); wake(); }
+    if (name === "vent") { const v = (A.VENTS || [])[+el.dataset.n || 0]; if (v) { puff(v[0], v[1] - 104 * v[2], 7, 40); wake(); } }
   }
   // flakes at the tap; the nearest few friends swim over for them
+  // in the deep wing, a tap on the water also makes the near friends' little lights twinkle (with reduced motion too: it
+  // is a soft fade, no movement)
+  function twinkle(x, y) {
+    let any = false;
+    actors.forEach((a) => { if (!a.deep || Math.hypot(a.x - x, (a.y - y) * 1.2) > 190 || !a.el.querySelector(".dk-lit")) return; any = true; on(a.el, "aq-blink", 1500); });
+    if (any) { fx("glow", false, "light"); tried("aquarium", "blink"); }
+    return any;
+  }
   function feed(x, y) {
-    if (still || L.show || x < 10 || x > W - 10 || y < 16 || y > 2226 || food().length > 14) return;
+    if (A.D0 && y > A.D0 + 40 && twinkle(x, y) && still) return;
+    if (still || L.show || x < 10 || x > W - 10 || y < 16 || y > (A.SILL || 2232) - 6 || food().length > 14) return;
     bit("mu-shaker", clamp(x, 30, W - 30), y - 34, 0, 0, 1.5);
     for (let j = 0; j < 5; j++) bit("mu-flake f" + (j % 3), clamp(x + (j - 2) * 13 + (Math.random() - .5) * 8, 14, W - 14), y - 20 + Math.random() * 6, 0, 12 + Math.random() * 5, 9, .3 + j * .09);
     actors.filter((a) => a.swims && (a.mode === "home" || a.mode === "patrol" || a.mode === "back")).map((a) => [Math.hypot(a.x - x, (a.y - y) * 1.3), a]).filter(([d]) => d < 330).sort((p, q) => p[0] - q[0]).slice(0, 3)

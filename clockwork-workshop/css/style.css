@@ -70,14 +70,19 @@ button { cursor: pointer; }
 #board .point-ring { fill: none; stroke: #d9574b; stroke-width: 6; stroke-dasharray: 10 6; pointer-events: none; animation: ghost 1s ease-in-out 3; }
 #board .glint { animation: glint 1s ease-out both; }
 @keyframes glint { 0% { transform: scale(0) rotate(0deg); opacity: 0; } 35% { transform: scale(1.2) rotate(30deg); opacity: 1; } 100% { transform: scale(0.2) rotate(70deg); opacity: 0; } }
-/* the cuckoo clock comes down on its chain, swings a little and settles */
-#board .ck-drop { animation: ck-drop 1.1s cubic-bezier(.3, 1.3, .5, 1) both; }
-@keyframes ck-drop { 0% { transform: translateY(-110px); opacity: 0; } 25% { opacity: 1; } 60% { transform: translateY(8px); } 80% { transform: translateY(-4px); } 100% { transform: translateY(0); } }
-#board .ck-up { animation: ck-up 0.7s ease-in both; }
-@keyframes ck-up { to { transform: translateY(-110px); opacity: 0; } }
-#board .ck-doors { transition: opacity 0.25s ease-out; }
-#board .ck-doors.open { opacity: 0; }
-#board .ck-bird { transition: transform 0.22s cubic-bezier(.3, 1.5, .6, 1); transform-origin: 0px -12px; }
+/* the workshop bell (its drop and lift are in app.js): the mallet taps it, it swings, solid cream arcs step outwards */
+#board .bl-hammer { transform-origin: 57px -16px; transform: rotate(-20deg); }
+#board .bl-hammer.tap { animation: bl-tap 0.6s ease-in-out both; }
+@keyframes bl-tap { 0% { transform: rotate(-20deg); } 22% { transform: rotate(-28deg); } 33% { transform: rotate(0deg); } 52% { transform: rotate(-12deg); } 100% { transform: rotate(-20deg); } }
+#board .bl-bell { transform-origin: 0px -55px; }
+#board .bl-bell.ring { animation: bl-ring 1.3s ease-out 0.2s both; }
+@keyframes bl-ring { 0% { transform: rotate(0deg); } 15% { transform: rotate(-6deg); } 38% { transform: rotate(4deg); } 60% { transform: rotate(-2.5deg); } 80% { transform: rotate(1deg); } 100% { transform: rotate(0deg); } }
+#board .bl-arc { visibility: hidden; }
+#board .bl-rings.spread .bl-arc { animation: bl-arc 0.36s step-end both; }
+#board .bl-rings.spread .bl-arc0 { animation-delay: 0.2s; }
+#board .bl-rings.spread .bl-arc1 { animation-delay: 0.32s; }
+#board .bl-rings.spread .bl-arc2 { animation-delay: 0.44s; }
+@keyframes bl-arc { 0% { visibility: visible; } 100% { visibility: hidden; } }
 
 .hint-slot { min-height: 30px; margin: -2px 0; width: 100%; display: flex; justify-content: center; align-items: center; pointer-events: none; }
 .hint-toast {

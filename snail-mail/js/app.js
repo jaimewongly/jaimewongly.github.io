@@ -589,6 +589,15 @@
   function closeHow() { $("how-modal").hidden = true; }
   $("how-btn").onclick = openHow;
   $("how-modal").addEventListener("click", () => { $("how-modal").hidden = true; });   // a tap anywhere closes it
+  // the colour-blind marks switch (one setting for the whole arcade, off by default): redraws the garden
+  function syncMarks() { $("marks-btn").setAttribute("aria-checked", String(ART.marksOn())); }
+  $("marks-btn").addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    ART.setMarks(!ART.marksOn()); syncMarks(); Sfx.tap();
+    $("how-pic").innerHTML = howPicture();
+    if (game && !show && !busy) { buildBoard(); if (game.solved) finishedLook(); }
+  });
+  syncMarks();
 
   /* ---------- buttons ---------- */
   function ask(text, yes) {

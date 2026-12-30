@@ -151,6 +151,7 @@
     if (d < AIM.DEAD_PX) { a.power = 0; a.tick = 0; return; }
     a.ang = Math.atan2(dy, dx);
     a.power = Math.min(1, (d - AIM.DEAD_PX) / (maxPx() - AIM.DEAD_PX));
+    a.pv = preview(a);
     const tick = Math.min(4, Math.floor(a.power * 4 + 0.001));
     if (tick > a.tick) { SND.buzz("select"); SND.tick(tick); }
     a.tick = tick;
@@ -170,8 +171,37 @@
     if (e.key === " " && S.phase === "fly" && S.fl && S.fl.loops > 0 && P.startLoop(S.fl)) { SND.loop(); $("loopChip").hidden = true; e.preventDefault(); }
   });
 
+  // the first two deliveries of each neighbourhood show a faint dotted start of the path while aiming: just the first
+  // stretch of the flight, and never past a wind ribbon, a hoop or anything it would hit (those stay a surprise)
+  const PREVIEW = { T: 1.4, LEN: 190, FIRST: 2 };   // LEN: how far it shows past the aim arrow's head
+  const arrowTip = (a) => 30 + 34 + a.power * 96 + 14;   // drawAim's arrow, head included
+  function preview(a) {
+    if (!S.e || S.e.di >= PREVIEW.FIRST || a.power <= 0) return null;
+    const f = P.throwPlane(S.plane, S.spot[0], S.spot[1], a.ang, a.power), pts = [[f.x, f.y]], ev = [];
+    let len = 0;
+    for (let i = 0; i < PREVIEW.T / P.DT; i++) {
+      const ox = f.x, oy = f.y;
+      P.step(f, S.L, ev);
+      if (f.mode !== "fly" || f.ribbon >= 0 || f.hoops.length) break;
+      len += Math.hypot(f.x - ox, f.y - oy); if (len > arrowTip(a) + PREVIEW.LEN) break;
+      if (i % 3 === 0) pts.push([f.x, f.y]);
+    }
+    return pts;
+  }
+  function drawPreview(path, a) {
+    if (!path || path.length < 2) return;
+    const tip = arrowTip(a) + 24;   // it carries on a little past the arrow's head (a gap keeps the two apart), fading out
+    let acc = 0, run = 0;
+    for (let i = 1; i < path.length; i++) {
+      const [ax, ay] = path[i - 1], [bx, by] = path[i], d = Math.hypot(bx - ax, by - ay);
+      run += d; acc += d; if (run < tip || acc < 16) continue; acc = 0;
+      cx.fillStyle = `rgba(122,78,50,${(0.42 * (1 - (run - tip) / PREVIEW.LEN)).toFixed(3)})`;
+      cx.beginPath(); cx.arc(bx, by, 2.2, 0, Math.PI * 2); cx.fill();
+    }
+  }
   function fling(a) {
     S.fl = P.throwPlane(S.plane, S.spot[0], S.spot[1], a.ang, a.power);
+    S.acc = 0; S.prev = null; S.drawA = null;
     S.from = S.spot.slice(); S.throws++; S.phase = "fly"; S.trail = [[S.spot[0], S.spot[1]]]; S.ghost = []; S.ribbonIn = -1;
     saveCur(); SND.fling(a.power); say("");
     $("loopChip").hidden = !(S.fl.loops > 0);
@@ -197,11 +227,15 @@
     say("The letter floated back. Try again", 2.2);
     S.fx.push({ k: "pop", x: S.spot[0], y: S.spot[1], t: 0 });
   }
+  // fixed physics steps whatever the screen's frame rate: the time left over carries to the next frame, and the plane is
+  // drawn between its last two steps (so 60, 90, 120 and 144 Hz screens all fly the same, smoothly)
   function stepFlight(dt) {
     const f = S.fl; if (!f) return;
-    let n = Math.round(dt / P.DT); n = Math.max(1, Math.min(16, n));
+    S.acc = Math.min(S.acc + dt, P.DT * 16);
     const ev = [];
-    for (let i = 0; i < n; i++) {
+    while (S.acc >= P.DT) {
+      S.acc -= P.DT;
+      S.prev = { x: f.x, y: f.y, nose: f.nose };
       P.step(f, S.L, ev);
       if (f.mode === "in" || f.mode === "rest" || f.mode === "out" || f.mode === "splash") break;
     }
@@ -415,7 +449,7 @@
     drawPlane();
     L.hoops.forEach((o, i) => ART.hoop(cx, o, "front", S.fl && S.fl.hoops.includes(i), t));
     drawFx();
-    if (S.aim && S.aim.power > 0) drawAim();
+    if (S.aim && S.aim.power > 0) { drawPreview(S.aim.pv, S.aim); drawAim(); }
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     edgeMarker(w);
   }
@@ -435,12 +469,19 @@
     let x, y, a, face, kind = S.plane, alpha = 1, flap = 0;
     if (f && f.mode !== "rest") {
       x = f.x; y = f.y; face = f.face; kind = f.kind;
-      const sp = Math.hypot(f.vx, f.vy);
-      a = sp > 5 ? Math.atan2(f.vy, f.vx) : 0;
+      let nose = f.nose;
+      if (S.prev && (f.mode === "fly" || f.mode === "loop")) {   // between the last two physics steps
+        const k = Math.max(0, Math.min(1, S.acc / P.DT)), pv = S.prev;
+        x = pv.x + (f.x - pv.x) * k; y = pv.y + (f.y - pv.y) * k; nose = pv.nose + P.wrap(f.nose - pv.nose) * k;
+      }
+      a = face > 0 ? nose : Math.PI - nose;   // the nose eases after the path (physics.js), so it never snaps round
       if (f.mode === "flutter") a = (face > 0 ? 0 : Math.PI) + Math.sin(f.t2 * 7) * 0.45 - 0.2 * face;
       if (f.mode === "slide") a = Math.atan2(f.surf.ty, f.surf.tx) + (f.surf.tx < 0 ? Math.PI : 0);
       if (f.mode === "loop") flap = 1;
       if (f.mode === "splash") { alpha = Math.max(0, 1 - f.t2 * 1.6); y = -4 - f.t2 * 18; }
+      // a bonk, a landing or a flutter turns the plane quickly but smoothly too, never in one frame
+      if (f.mode === "fly" || f.mode === "loop" || S.drawA == null || reduce) S.drawA = a;
+      else { S.drawA += P.wrap(a - S.drawA) * Math.min(1, S.dtFrame * 16); a = S.drawA; }
       if (S.after) alpha = Math.max(0, 1 - S.after.t * 2);
     } else {
       x = S.spot[0]; y = S.spot[1] - 2;
@@ -512,7 +553,7 @@
   // ---------- the loop ----------
   let lastT = performance.now();
   function frame(now) {
-    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; S.dtFrame = dt;
     tick(dt); draw();
     requestAnimationFrame(frame);
   }

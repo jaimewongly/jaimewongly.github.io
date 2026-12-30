@@ -19,7 +19,7 @@ Luigi the tuxedo cat is your guide and gives friendly hints.
 Endless only (house rule, 2026-12-27: games that make their own puzzles have no levels or daily): pick a size,
 5×5 to 10×10, and a difficulty, Easy to Hard, and fresh puzzles are made in your browser, a new one every time.
 Undo, restart, hints, a timer, best times per size and difficulty, and saved progress.
-The settings can turn off the bare-square marks, add colour-help shapes, and
+The settings can turn off the bare-square marks, add colour-blind marks (shapes on the yarn balls; the arcade-wide `cozy.colour-marks` setting, off by default), and
 turn the sound off.
 
 ## How the puzzles are made

@@ -162,7 +162,7 @@ const CTHEME = {
   "fish-tanks": { w: "#bfe1ee", i: "#95d3e9", m: lay("fish", "bubble") },   // card #c0dde8
   "hive-five": { w: "#f7e3a8", i: "#efd087", T: 150, m: [["flower", 36, 38, 0, .9], ["spark", 110, 34, 0, .8], ["dot", 74, 76], ["flower", 108, 108, 20, .8], ["spark", 38, 114, 0, .7]] },   // card #f7e3a1
   "teacup-cryptics": { w: "#eba896", i: "#df927e", m: lay("cup", "leaf") },   // card #e8bcb0
-  "sweet-sleuth": { w: "#edd5c5", i: "#e7ba9d", m: lay("bonbon", "star") },   // card #e8cdba
+  "sweet-sleuth": { w: "#eddbc5", i: "#e7c79d", m: lay("bonbon", "star") },   // card #e8d4ba
   "little-constellations": { w: "#7a6caa", i: "#887bb6", g: "#a397cc", T: 140, m: [["spark", 32, 34, 0, 1], ["dot", 98, 26, 0, 1, "g"], ["star", 104, 96, 12, .8], ["dot", 30, 108], ["spark", 70, 70, 0, .55, "g"], ["dot", 120, 58, 0, .7]] },   // card #d4c8ea  DARK
   "sparkle-swap": { w: "#cdd6f3", i: "#a4b5ef", m: lay("gem", "spark") },   // card #c2cbeb
   "yarn-paws": { w: "#f2cfe3", i: "#eda6cf", m: lay("yarn", "paw") },   // card #ecc6dc
@@ -212,7 +212,7 @@ const CTHEME = {
   "raindrop-run": { w: "#cde3ee", i: "#a6d2e7", m: lay("raindrop", "cloud") },   // card #c0dae8
   "snail-mail": { w: "#d3e7c6", i: "#b9dea1", m: lay("snail", "leaf") },   // card #cbe0bd
   "orbit-cipher": { w: "#c9d7ed", i: "#a2bbe6", m: lay("planet", "spark") },   // card #c9d5e8
-  "shunting-yard": { w: "#dae7c5", i: "#c6df9f", m: lay("wagon", "dot") },   // card #d0dfb9
+  "shunting-yard": { w: "#e8cec4", i: "#e0b09e", m: lay("wagon", "dot") },   // card #dcbdb2
   "rain-garden": { w: "#c7dfef", i: "#9fccea", m: lay("raindrop", "flower") },   // card #c0d8e8
   "tide-pools": { w: "#f0dfc1", i: "#edcd97", m: lay("shell", "fish") },   // card #e9d6b4
   "paper-plane-post": { w: "#f5d6c2", i: "#f3bb95", m: lay("plane", "cloud") },   // card #f1d1bb
@@ -629,7 +629,7 @@ if (C === "hive-five") {
 //   tide-pools     boards/tide-pools.png: from tide-pools/tools/cover-board.html (a small Medium beach part way, the tide coming up), 330 high at x 292
 //   trench-lights  boards/trench-lights.png: from trench-lights/tools/cover-board.html (a Medium dive part way, a coelacanth drifting past, the aim guide banking off the wall), 330 high at x 292
 //   paper-plane-post boards/paper-plane-post.png: from paper-plane-post/tools/cover-board.html (Rooftops 3, the Glider riding the warm wind up to the open window), 316 high at x 290
-//   just-a-splash  boards/just-a-splash.png: from just-a-splash/tools/cover-board.html (a Medium order part way, one jug pouring into another, Capy at the counter), 330 high at x 292
+//   just-a-splash  boards/just-a-splash.png: from just-a-splash/tools/cover-board.html (a Medium tea order part way, a big pour from one jug into another, Capy at the counter), 330 high at x 292
 //   clockwork-workshop boards/clockwork-workshop.png: from clockwork-workshop/tools/cover-board.html (a small Medium wall, two gears still to place), 318 square at x 287
 const NEWER = { "marble-run": [330, 270, 25], "stained-glass": [330, 270, 30, "shaped"], "jazz-jam": [392, 318, 26],
   "trail-ride": [330, 290, 25], "bath-time": [318, 287, 40, "shaped"], "orbit-cipher": [318, 280, 34, "shaped"], "snail-mail": [318, 287, 40, "shaped"],
@@ -757,7 +757,7 @@ if (NEWER[C]) {
       // Baba in his Choo-Choo Circuit conductor's cap and red neckerchief (his own railway, so the costume is on), built by
       // the game's house mascot kit like the yard's own Baba, holding up one of its little freight cars in his paw
       delete window.MASCOTS; await load(CODE + "shunting-yard/js/mascot-kit.js");
-      await load(CODE + "shunting-yard/js/yard.js"); await load(CODE + "shunting-yard/js/art.js");
+      await load(CODE + "shunting-yard/js/yard.js"); await load(CODE + "shunting-yard/js/themes.js"); await load(CODE + "shunting-yard/js/art.js");
       const held = `<g transform="translate(164 206) rotate(-6) scale(1.6)">${ART.sideCar(0)}</g>`;
       castArt(MASCOTS.build(MASCOTS.A.conductor, "idle", { mood: "happy", noItem: true }).replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "clockwork-workshop") {

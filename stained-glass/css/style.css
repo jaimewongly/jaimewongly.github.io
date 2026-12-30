@@ -208,11 +208,14 @@ body { background: #5e3a26; }
 .status::before, .key::before { left: 7px; }
 .status::after, .key::after { right: 7px; }
 .tool:disabled { background: #e9d9b8; color: #9c8160; border-color: #9c7a52; box-shadow: 0 3px 0 #9c6a18; }
-/* the colour-blind shapes switch in How to play */
-.shapes-row { margin-top: 10px; }
-.shapes-row p { margin: 6px 0 0; }
-.shapes-btn b { margin-left: 4px; font-weight: 600; }
-.shapes-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
+/* the colour-blind marks switch: small and quiet, beside Got it (one arcade-wide setting, off by default) */
+.card.how .how-btns { justify-content: space-between; align-items: center; }
+.cb-sw { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 2px 4px; border: 0; background: none; font: inherit; font-size: 0.82rem; font-weight: 500; color: #8a6a52; cursor: pointer; }
+.cb-sw .sw { flex: none; position: relative; width: 30px; height: 18px; border-radius: 9px; background: #d9d0c2; border: 2px solid #7a4e32; box-sizing: border-box; }
+.cb-sw .sw::after { content: ""; position: absolute; top: 1px; left: 1px; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; background: #fff4e0; border: 2px solid #7a4e32; transition: transform 0.15s ease-out; }
+.cb-sw[aria-checked="true"] .sw { background: #f2cf72; }
+.cb-sw[aria-checked="true"] .sw::after { transform: translateX(12px); background: #c4473d; }
+@media (prefers-reduced-motion: reduce) { .cb-sw .sw::after { transition: none; } }
 /* four difficulties (Master, 2026-12-28): on phones each picker takes the room its words need, so Master fits */
 @media (max-width: 520px) {
   #size-seg { flex: 0 1 auto; } #diff-seg { flex: 1 1 auto; }

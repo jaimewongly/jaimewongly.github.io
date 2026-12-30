@@ -112,3 +112,19 @@
   .aq-spark { opacity: 1; transform: translate(-50%, -50%) scale(.9); }
   .aq-toy.aq-on .aq-lr { opacity: .7; }
 }
+
+/* the deep wing (the Trench Lights friends): a tap on the dark water twinkles the near friends' little lights; the
+   trench's warm vents shimmer and puff when tapped */
+.aq-fish .dk-lit { transform-box: fill-box; transform-origin: center; }
+.aq-fish.aq-blink .dk-lit { animation: aq-twinkle .5s ease-in-out 3 alternate; }
+@keyframes aq-twinkle { 0% { opacity: 1; transform: scale(1); } 100% { opacity: .15; transform: scale(1.5); } }
+.aq-vb { opacity: 0; } .aq-vsh { opacity: .6; }
+.aq-toy[data-aq="vent"].aq-on .aq-vb { animation: aq-vent 1.8s ease-out; }
+.aq-toy[data-aq="vent"].aq-on .aq-vsh { animation: aq-vsh 1.8s ease-in-out; }
+@keyframes aq-vent { 0% { opacity: 0; transform: translateY(6px); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px); } }
+@keyframes aq-vsh { 0%, 100% { opacity: .6; transform: none; } 50% { opacity: 1; transform: translateX(1.5px) scaleY(1.08); } }
+@media (prefers-reduced-motion: reduce) {
+  .aq-fish.aq-blink .dk-lit { animation: aq-twinkle-still 1.4s ease-in-out; }
+  .aq-toy[data-aq="vent"].aq-on .aq-vb, .aq-toy[data-aq="vent"].aq-on .aq-vsh { animation: none; opacity: 1; }
+}
+@keyframes aq-twinkle-still { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }

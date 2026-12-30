@@ -4,8 +4,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>html, body { margin: 0; background: transparent; } #board { display: block; width: 520px; height: auto; overflow: visible; }</style></head>
 <body>
-<!-- The arcade cover's board picture (arcade/tools/covers/render_covers.py LIVE_BOARDS): a Medium order part way through,
-     one jug caught mid-pour into another, the friend at the counter with the order bubble. ?seed= picks another. -->
+<!-- The arcade cover's board picture (arcade/tools/covers/render_covers.py LIVE_BOARDS): a Medium order of tea part way
+     through, one jug caught mid-pour into another (two cups or more), the friend at the counter with the order bubble.
+     ?seed= picks another, ?drink= another drink. -->
 <svg id="board"></svg>
 <script src="../../house/js/props.js"></script>
 <script src="../js/splash.js"></script>
@@ -18,15 +19,17 @@
   let p, path, a, mv;
   for (let seed = +(q.get("seed") || 21); ; seed++) {
     p = Splash.generate("medium", seed, ["capy"]);
-    if (p.caps.length !== 3 || p.start.some((x) => x) || !["tea", "lemonade", "pinkmilk"].includes(p.drink)) continue;
+    if (p.caps.length !== 3 || p.start.some((x) => x) || p.drink !== (q.get("drink") || "tea")) continue;
     const k = p.sol.findIndex((m, i) => i >= 2 && m[0] === "p" && +m[2] > +m[1] + 0 && +m[1] > 0);
     if (k < 0) continue;
     path = p.sol.slice(0, k); a = Splash.replay(p, path).a; mv = p.sol[k];
-    if (a.filter(Boolean).length >= 2) break;
+    // a generous pour (two cups or more on the move), so the stream and both levels read at a glance (?big=0: any)
+    const moved = Math.min(a[+mv[1]], p.caps[+mv[2]] - a[+mv[2]]);
+    if (a.filter(Boolean).length >= 2 && (q.get("big") === "0" || moved >= 2)) break;
   }
   const jugs = p.kinds.map((k, i) => ART.jug(k, p.caps[i])), maxT = Math.max(...jugs.map((g) => g.T));
   const L = ART.layout(3, false, 340, maxT), D = ART.DRINK[p.drink];
-  const i = +mv[1], j = +mv[2], m = Math.min(a[i], p.caps[j] - a[j]), ai = a[i] - m * 0.5, aj = a[j] + m * 0.5;
+  const i = +mv[1], j = +mv[2], m = Math.min(a[i], p.caps[j] - a[j]), h = Math.max(1, Math.floor(m / 2)), ai = a[i] - h, aj = a[j] + h;   // part way: whole cups, so the tags match the levels
   const raw = SPLASH_FRIENDS[q.get("friend") || "capy"];
   const friend = raw.replace(/<svg\b([^>]*?)\sviewBox="([^"]*)"/, (x, at, vb) => `<svg x="180" y="${L.C + 8 - 240}" width="240" height="290" viewBox="${vb}" overflow="visible"`);
   let out = `<defs><clipPath id="shop"><rect x="0" y="0" width="${L.W}" height="${L.H}" rx="18"/></clipPath></defs>`;
@@ -40,12 +43,18 @@
   };
   p.caps.forEach((c, k) => {
     const amt = k === i ? ai : k === j ? aj : a[k];
-    out += `<g><rect x="${L.slots[k] - 62}" y="${L.tagY - 4}" width="124" height="54" rx="27" fill="${ART.CREAM}" stroke="${ART.O}" stroke-width="4"/><text x="${L.slots[k]}" y="${L.tagY + 36}" text-anchor="middle" font-family="Fredoka, sans-serif" fill="#4a2f1c"><tspan font-weight="700" font-size="40">${Math.round(amt)}</tspan><tspan font-weight="500" font-size="29" fill="#7a5a44">/${c}</tspan></text></g>`;
+    out += `<g><rect x="${L.slots[k] - 62}" y="${L.tagY - 4}" width="124" height="54" rx="27" fill="${ART.CREAM}" stroke="${ART.O}" stroke-width="4"/><text x="${L.slots[k]}" y="${L.tagY + 36}" text-anchor="middle" font-family="Fredoka, sans-serif" fill="#4a2f1c"><tspan font-weight="700" font-size="40">${amt}</tspan><tspan font-weight="500" font-size="29" fill="#7a5a44">/${c}</tspan></text></g>`;
   });
+  // the lifted jug's own spot: a faint dashed ring on the counter, so its tag still has a place
+  out += `<ellipse cx="${L.slots[i]}" cy="${L.base - 2}" rx="54" ry="10" fill="none" stroke="${ART.O}" stroke-width="3" stroke-dasharray="9 8" opacity="0.4"/>`;
   p.caps.forEach((c, k) => { if (k !== i) out += jugAt(k, L.slots[k], L.base, 0, k === j ? aj : a[k]); });
-  const g = jugs[i], gj = jugs[j], lip = [L.slots[j] - 6, L.base - gj.T - 30];
+  // the tipped jug hangs to the right of the friend (clear of her face and cup), its lip just past the target's middle;
+  // a wide stream curves from the lip into the target, with a splash where it lands (the tags show the levels part way)
+  const DX = +(q.get("dx") || 40), DY = +(q.get("dy") || 44);
+  const g = jugs[i], gj = jugs[j], lip = [L.slots[j] + DX, L.base - gj.T - 30 + DY], land = L.base + surf(gj, 0, aj / p.caps[j]);
   out += jugAt(i, lip[0] - g.lip[0], lip[1] - g.lip[1], 62, ai);
-  out += ART.stream(lip[0], lip[1], lip[0], L.base + surf(gj, 0, aj / p.caps[j]), p.drink);
+  out += ART.stream(lip[0], lip[1], L.slots[j] - 4, land, p.drink, 22) + ART.splash(L.slots[j] - 4, land + 6, p.drink) +
+    `<ellipse cx="${L.slots[j] - 4}" cy="${f1(land + 3)}" rx="26" ry="5" fill="none" stroke="${D.top}" stroke-width="3.5"/>`;
   const b = document.getElementById("board");
   b.setAttribute("viewBox", `-14 ${L.C - 336} ${L.W + 28} ${L.H - L.C + 350}`);
   b.innerHTML = out;

@@ -31,7 +31,7 @@ T = {
   "fish-tanks":      (196, 'lay("fish", "bubble")', (58, 84), None),
   "hive-five":       (46,  '[["flower", 36, 38, 0, .9], ["spark", 110, 34, 0, .8], ["dot", 74, 76], ["flower", 108, 108, 20, .8], ["spark", 38, 114, 0, .7]]', {"w": "#f7e3a8", "i": "#efd087", "T": 150}, (85, 80)),
   "teacup-cryptics": (13,  'lay("cup", "leaf")', {"w": "#eba896", "i": "#df927e"}, (55, 80)),   # the game's own terracotta-rose wall and print tone (nits 12-29: hue 3 read pinker than the game)
-  "sweet-sleuth": (24,  'lay("bonbon", "star")', (52, 85), (50, 82)),
+  "sweet-sleuth": (34,  'lay("bonbon", "star")', (52, 85), (50, 82)),
   "little-constellations": (262, '[["spark", 32, 34, 0, 1], ["dot", 98, 26, 0, 1, "g"], ["star", 104, 96, 12, .8], ["dot", 30, 108], ["spark", 70, 70, 0, .55, "g"], ["dot", 120, 58, 0, .7]]', {"w": "#7a6caa", "i": "#887bb6", "g": "#a397cc", "T": 140, "dark": 1}, (45, 85)),
   "sparkle-swap":    (226, 'lay("gem", "spark")', (62, 88), (50, 84)),
   "yarn-paws":       (325, 'lay("yarn", "paw")', (58, 88), (50, 85)),
@@ -82,7 +82,7 @@ T = {
   "raindrop-run":    (200, 'lay("raindrop", "cloud")', (50, 87), (46, 83)),   # the rainy-day sky over the garden
   "snail-mail":      (96,  'lay("snail", "leaf")', (40, 84), (36, 81)),   # the damp garden lawn after the rain
   "orbit-cipher":    (218, 'lay("planet", "spark")', (50, 86), (40, 85)),   # the painted ceiling's lapis, washed light (the gold rim pops on it)
-  "shunting-yard":   (84,  'lay("wagon", "dot")', (42, 84), (38, 80)),   # the yard's meadow green (its freight cars on the wallpaper)
+  "shunting-yard":   (16,  'lay("wagon", "dot")', (44, 84), (38, 78)),   # the heritage line's warm brick wall, washed light (the green yard pops on it; Jaime's pick 2026-12-29)
   "rain-garden":     (204, 'lay("raindrop", "flower")', (56, 86), (46, 83)),   # the rain-washed sky over the garden (the green plot pops on it)
   "tide-pools":      (38,  'lay("shell", "fish")', (62, 85), (55, 81)),   # the warm beach sand round the rock pools (the teal sea pops on it)
   "paper-plane-post": (24, 'lay("plane", "cloud")', (72, 86), (66, 84)),   # the warm peach of the Fair sky and the post office's coral (the blue street pops on it)

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trench Lights: the deep-sea friends (contact sheet)</title>
+<!-- A review sheet for every deep-sea friend: big on the museum's deep water and on a plaque card, small at the
+     aquarium's size class, inside the game's special bubble at phone size, and as a silhouette.
+     ?ids=a,b,c shows only those; ?group=1 only one group; ?todo=1 lists the ones not drawn yet. -->
+<style>
+  body { margin: 0; padding: 14px; background: #fbf1dd; font-family: Fredoka, "Segoe UI", sans-serif; color: #5a3a26; }
+  h1 { font-size: 20px; margin: 0 0 10px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr 150px; gap: 10px; align-items: center; margin-bottom: 12px; padding: 10px; background: #fffaf3; border: 3px solid #7a4e32; border-radius: 16px; }
+  .big { background: #24466e; border-radius: 12px; display: flex; align-items: center; justify-content: center; height: 220px; }
+  .big.card { background: #cfeaf7; }
+  .big svg { max-width: 92%; max-height: 92%; }
+  .side { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+  .side b { font-size: 15px; text-align: center; }
+  .side small { font-size: 12px; opacity: .8; text-align: center; }
+  .minis { display: flex; gap: 6px; align-items: center; }
+  .bub { width: 76px; height: 76px; border-radius: 50%; background: #1e3a67; display: flex; align-items: center; justify-content: center; }
+  .ghost { width: 70px; height: 56px; display: flex; align-items: center; justify-content: center; background: #30587f; border-radius: 8px; }
+  .ghost svg { max-width: 100%; max-height: 100%; }
+  .todo { columns: 3; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1 id="h">Deep-sea friends</h1>
+<div id="out"></div>
+<script src="../js/creatures.js"></script>
+<script src="../js/creatures-1.js"></script>
+<script src="../js/creatures-2.js"></script>
+<script src="../js/creatures-3.js"></script>
+<script>
+(function () {
+  const D = window.MUSEUM_DEEP, q = new URLSearchParams(location.search);
+  const want = q.get("ids") ? q.get("ids").split(",") : null, grp = q.get("group");
+  let list = D.list.filter((e) => (!want || want.includes(e.id)) && (grp == null || String(e.group) === grp));
+  if (q.get("todo")) { document.getElementById("out").innerHTML = `<div class="todo">${list.filter((e) => !D.has(e.id)).map((e) => `<div>${e.group}: ${e.id}</div>`).join("")}</div>`; return; }
+  list = list.filter((e) => D.has(e.id));
+  // the special bubble as the game draws it (a flat clear bubble, the miniature fitted inside)
+  const bubble = (id) => { const [w, h] = D.box(id, true), M = D.MARGIN, r = 34, k = Math.min(r * 1.5 / (w + 2 * M), r * 1.32 / (h + 2 * M));
+    return `<svg viewBox="-40 -40 80 80" width="76" height="76"><circle r="${r}" fill="#cfe9f7" opacity=".28"/><g transform="scale(${k}) translate(${-(w) / 2} ${-(h) / 2})">${D.inner(id, { mini: true })}</g>
+      <circle r="${r}" fill="none" stroke="#7a4e32" stroke-width="2.6"/><circle r="${r - 3}" fill="none" stroke="#e8f6ff" stroke-width="1.6" opacity=".8"/><path d="M-20,-18 A26,26 0 0 1 2,-27" fill="none" stroke="#fffdf8" stroke-width="3.6" stroke-linecap="round"/></svg>`; };
+  document.getElementById("h").textContent = `Deep-sea friends: ${list.length} drawn of ${D.list.length}`;
+  document.getElementById("out").innerHTML = list.map((e) => `<div class="row">
+    <div class="big">${D.draw(e.id)}</div>
+    <div class="big card">${D.draw(e.id)}</div>
+    <div class="side"><b>${e.name}</b><small>${e.tier} · ${e.zone} · ${e.size} · box ${D.box(e.id).join(" x ")}</small>
+      <div class="minis"><span class="bub">${bubble(e.id)}</span><span class="ghost">${D.draw(e.id, { ghost: "#5d84ae" })}</span></div>
+      <div>${D.draw(e.id, { w: D.SIZES[e.size] * 0.9 })}</div></div>
+  </div>`).join("");
+})();
+</script>
+</body>
+</html>
