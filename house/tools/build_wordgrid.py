@@ -50,6 +50,27 @@ pool = words_in(os.path.join(REPO, "plain-crossword", "tools", "words.txt")) | w
 leave = words_in(os.path.join(HERE, "wordgrid-leave-out.txt"))
 ok = lambda w: re.fullmatch("[a-z]+", w) is not None
 
+# words a sliding row must never show, even part way through (the blocklists plus a few rude-ish words they don't
+# hold), written as hashes so the shipped file doesn't spell them out
+EXTRA_AVOID = "tit tits cum nazi sex sexy poo poop butt kkk balls bum pee jizz bimbo"
+
+
+def fnv(w):
+    h = 0x811C9DC5
+    for ch in w.upper():
+        h = ((h ^ ord(ch)) * 0x01000193) & 0xFFFFFFFF
+    return h
+
+
+def b36(n):
+    d = "0123456789abcdefghijklmnopqrstuvwxyz"; s = ""
+    while True:
+        n, r = divmod(n, 36); s = d[r] + s
+        if not n: return s
+
+
+avoid = sorted({fnv(w) for w in block | set(EXTRA_AVOID.split()) if ok(w) and min(LENS) <= len(w) <= max(LENS)})
+
 answers, valid = {}, {}
 for n in LENS:
     answers[n] = sorted(w for w in pool if len(w) == n and ok(w) and w in common and w not in leave and w not in block)
@@ -68,5 +89,7 @@ if __name__ == "__main__":
         f.write("  },\n  words: {\n")
         for n in LENS:
             f.write(f'    {n}: "{" ".join(valid[n]).upper()}",\n')
-        f.write("  },\n};\n")
+        f.write("  },\n")
+        f.write(f'  avoid: "{" ".join(b36(h) for h in avoid)}",\n')
+        f.write("};\n")
     print("wrote", out, os.path.getsize(out), "bytes")

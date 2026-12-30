@@ -7,7 +7,7 @@
 <p>Makes puzzles at every difficulty and proves each one by brute force, with code written again here (never calling
 the game's counter): it tries <b>every</b> set of vine positions and counts those where every row in the frame is a word
 of the full word list (not only the friendly answers). There must be exactly one, and it must be the puzzle's answer.
-Also checked: the answer's rows are friendly answer words, all different; the start isn't solved and reads no word; every
+Also checked: the answer's rows are friendly answer words, all different; the start isn't solved and reads no word; no row, at any heights, spells a word on the never-show list; every
 vine has the right length; the saved-game check accepts it. Add <code>?n=200</code> to choose how many per difficulty.</p>
 <pre id="out">running...</pre>
 <script src="../../house/js/wordgrid-words.js"></script>
@@ -18,6 +18,9 @@ vine has the right length; the saved-game check accepts it. Add <code>?n=200</co
   const out = document.getElementById("out"), lines = [];
   const WORDS = {}, ANS = {};
   for (const n of [3, 4, 5]) { WORDS[n] = new Set(WORDGRID_WORDS.words[n].split(" ")); ANS[n] = new Set(WORDGRID_WORDS.answers[n].split(" ")); }
+  // the words no row may ever show (hashed in the word file); the checker hashes every row it meets itself
+  const AV = new Set(WORDGRID_WORDS.avoid.split(" ").map((x) => parseInt(x, 36)));
+  const hash = (w) => { let h = 2166136261; for (const ch of w) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return h; };
   const rowsOf = (p, o) => { const r = []; for (let i = 0; i < p.rows; i++) r.push(p.vines.map((v, j) => v[i + o[j]]).join("")); return r; };
   let bad = 0;
   for (const diff of ["easy", "medium", "hard"]) {
@@ -29,11 +32,14 @@ vine has the right length; the saved-game check accepts it. Add <code>?n=200</co
       else {
         if (!p.vines.every((v) => v.length === p.rows + p.extra)) why.push("vine length");
         // every position of every vine (a counter, base extra + 1)
-        const total = Math.pow(p.extra + 1, p.len), sols = [];
+        const total = Math.pow(p.extra + 1, p.len), sols = []; let rude = 0;
         for (let c = 0; c < total; c++) {
           const o = []; let x = c; for (let j = 0; j < p.len; j++) { o.push(x % (p.extra + 1)); x = Math.floor(x / (p.extra + 1)); }
-          if (rowsOf(p, o).every((w) => WORDS[p.len].has(w))) sols.push(o.join(","));
+          const rw = rowsOf(p, o);
+          if (rw.some((w) => AV.has(hash(w)))) rude = rw.find((w) => AV.has(hash(w))).length;
+          if (rw.every((w) => WORDS[p.len].has(w))) sols.push(o.join(","));
         }
+        if (rude) why.push("a row can spell a word on the never-show list");
         if (sols.length !== 1) why.push(`${sols.length} answers`);
         else if (sols[0] !== p.sol.join(",")) why.push("the one answer isn't the puzzle's");
         const rw = rowsOf(p, p.sol);

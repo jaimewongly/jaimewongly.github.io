@@ -444,7 +444,8 @@
     const p = P(), r = ART.rngOf(p.seed + 77), { W, H } = geo;
     let s = "";
     for (let k = 0; k < 10; k++) {
-      const x = 20 + r() * (W - 40), y = H * (0.35 + r() * 0.6);
+      // on the lines between the squares (and the planks), never on a letter
+      const x = ART.B + (k % (p.n + 1)) * ART.U + (r() - 0.5) * 6, y = ART.B + r() * (H - 2 * ART.B);
       s += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><g class="${still ? "ff-still" : "ff-rise"}" style="animation-delay:${(k * 0.18).toFixed(2)}s"><g class="ff-bob" style="animation-delay:${(-r() * 2).toFixed(2)}s">${ART.firefly(0, 0, 1.6)}</g></g></g>`;
     }
     return s;
@@ -539,12 +540,12 @@
   const sv = (vb, s) => `<svg viewBox="${vb}" aria-hidden="true">${s}</svg>`;
   // a little 3 x 3 bed: sol "CAT/APE/BET"-like; letters "" for empty; glow marks the words
   function miniBed(sol, shown, extra = "") {
-    const p = { n: 3, seed: 4, sol, givens: [] };
+    const p = { n: Math.round(Math.sqrt(sol.length)), seed: 4, sol, givens: [] };
     const g = ART.geometry(p), rr = SQ.runs(p), place = [...shown];
     const ok = rr.map((ru) => ru.cells.every((c) => place[c] && place[c] !== " ") && WordGrid.isWord(ru.cells.map((c) => place[c]).join("")));
     const inW = new Set(); rr.forEach((ru, k) => { if (ok[k]) ru.cells.forEach((c) => inW.add(c)); });
     let s = ART.bed(g, p);
-    for (let i = 0; i < 9; i++) { const [x, y] = g.at(i); s += place[i] && place[i] !== " " ? ART.tile(x, y, place[i], inW.has(i) ? "glow" : "in") : ART.hole(x, y); }
+    for (let i = 0; i < sol.length; i++) { const [x, y] = g.at(i); s += sol[i] === "#" ? ART.hedge(x, y, i + 3) : place[i] && place[i] !== " " ? ART.tile(x, y, place[i], inW.has(i) ? "glow" : "in") : ART.hole(x, y); }
     rr.forEach((ru, k) => { if (!ok[k]) return; const last = ru.cells[ru.cells.length - 1], [x, y] = g.at(last); s += ART.sprout(ru.dir === "a" ? g.W - ART.B / 2 - 2 : x, ru.dir === "a" ? y : g.H - ART.B / 2 - 2, 1, k); });
     return sv(g.vb, s + extra);
   }
@@ -554,8 +555,13 @@
     () => ({ pic: miniBed(HSOL, "CAT      ") + seedRow("APETEN"), text: "<b>Tap a seed</b> in the tray, then <b>tap a square</b> in the bed to plant it. Or drag it there. Tap a planted seed to send it back." }),
     () => ({ pic: miniBed(HSOL, "CATAPE   "), text: "Make <b>every row across</b> and <b>every column down</b> read a word. A word's seeds turn <b>green</b> and a sprout comes up beside it." }),
     () => ({ pic: miniBed(HSOL, HSOL), text: "Every seed planted and every line a word: the garden blooms. Each bed has <b>one answer</b>, and a few seeds may be planted for you." }),
-    () => ({ pic: sv("-50 -50 100 100", ART.hedge(0, 0, 3)), text: "On <b>Hard</b>, little <b>box hedges</b> sit in some corners, like a mini crossword: words stop at a hedge. <b>Hint</b> takes back a seed in the wrong square, or plants a right one. Typing works too." }),
+    () => ({ pic: hardPic(), text: "On <b>Hard</b>, little <b>box hedges</b> sit in some corners, like a mini crossword: words stop at a hedge. <b>Hint</b> takes back a seed in the wrong square, or plants a right one. Typing works too." }),
   ];
+  // a Hard bed with its hedges, the top two rows planted (the same bed every time)
+  function hardPic() {
+    const hp = SQ.generate("hard", 12);
+    return miniBed(hp.sol, [...hp.sol].map((ch, i) => (ch !== "#" && i < hp.n * 2 ? ch : " ")).join(""));
+  }
   let howAt = 0;
   function drawHow() {
     const pg = HOW[howAt]();

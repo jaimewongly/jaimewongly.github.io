@@ -392,7 +392,8 @@
     const p = P(), r = ART.rngOf(p.seed + 77), { W, H } = geo;
     let s = "";
     for (let k = 0; k < 12; k++) {
-      const x = 30 + r() * (W - 60), y = H * (0.4 + r() * 0.5);
+      // in the gaps between the vines (and at the sides), never on a letter
+      const x = ART.P + (k % (p.len + 1)) * ART.U + (r() - 0.5) * 6, y = H * (0.4 + r() * 0.5);
       s += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><g class="${still ? "ff-still" : "ff-rise"}" style="animation-delay:${(k * 0.18).toFixed(2)}s"><g class="ff-bob" style="animation-delay:${(-r() * 2).toFixed(2)}s">${ART.firefly(0, 0, 1.7)}</g></g></g>`;
     }
     return s;

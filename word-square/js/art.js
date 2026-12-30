@@ -4,12 +4,12 @@
  * Flat fills, one outline colour (#7a4e32), round joins, no gradients. Board units: U = 100 a cell. */
 (function () {
   "use strict";
-  const U = 100, B = 44, PAD = 10;
+  const U = 100, B = 44, PAD = 16;
   const O = "#7a4e32", CREAM = "#fbf1dc";
   const st = (w = 4) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
   const WOOD = { c: "#c07f4a", d: "#9c6034", l: "#d79a62", post: "#a8693d" };
   const SOIL = { bed: "#6e4a30", cell: "#84593a", fleck: "#5e3f28", furrow: "#734c31" };
-  const TILE = { fill: CREAM, ink: "#5a3a22", given: "#efe0bf", glow: "#e3f4c6", glowInk: "#2f5a26", line: "#ead9b8", glowLine: "#c3e19f" };
+  const TILE = { fill: CREAM, ink: "#5a3a22", given: "#ecd9b0", glow: "#e3f4c6", glowInk: "#2f5a26", line: "#ead9b8", glowLine: "#c3e19f" };
   const LEAF = { c: "#6fa24f", l: "#8cbc62", d: "#4f7f37" };
   const BLOOM = [["#f3a0ae", "#e07688", "#ffe08a"], ["#fbe7c6", "#e9c99a", "#f3b54a"], ["#f6a56f", "#e07c47", "#ffe08a"], ["#c9a6e6", "#a07fc6", "#ffe08a"], ["#ffd66b", "#e8b23a", "#c9773a"]];
 
@@ -46,7 +46,7 @@
   }
   // a little flower beside a row or column that reads a word, seen from above: two leaves and a five-petal bloom
   function sprout(x, y, k = 1, kind = 0) {
-    return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${k})">${leaf(0, 0, -150, 22, 13)}${leaf(0, 0, 30, 22, 13)}${flower(0, 0, 12, kind)}</g>`;
+    return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${k * 1.2})">${leaf(0, 0, -150, 18, 12)}${leaf(0, 0, 30, 18, 12)}${flower(0, 0, 12, kind)}</g>`;
   }
   // a little round clipped box hedge (Hard's blocks), seen from above
   function hedge(x, y, seed = 1) {
@@ -63,7 +63,9 @@
     return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${k})"><path d="M-26 12C-30 4 -20 2 -10 4H22C30 4 34 -4 32 -10C36 -10 38 -4 36 2C34 10 26 14 16 14H-20C-24 14 -26 14 -26 12Z" fill="#d9c4a0" ${st(2.6)}/><path d="M28 -9L30 -20M33 -8L38 -18" ${st(2.4)}/><circle cx="30" cy="-21" r="2.6" fill="${O}"/><circle cx="38" cy="-19" r="2.6" fill="${O}"/><circle cx="-4" cy="-6" r="16" fill="#e99a6a" ${st(2.6)}/><path d="M-4 -6m-9 0a9 9 0 1 1 9 9a5 5 0 1 1 -4 -6" fill="none" stroke="#c4703f" stroke-width="2.6" stroke-linecap="round"/><circle cx="26" cy="4" r="2" fill="#ffb0c0"/></g>`;
   }
   function firefly(x, y, k = 1) {
-    return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${k})"><circle cx="0" cy="7" r="7.5" fill="#ffe27a" opacity="0.45"/><ellipse cx="0" cy="6" rx="5" ry="6" fill="#ffd84e" ${st(2)}/><ellipse cx="0" cy="-3" rx="5.5" ry="6" fill="#7a5a3c" ${st(2)}/><path d="M0 -9V3" stroke="#5a3e28" stroke-width="1.4"/><circle cx="0" cy="-10" r="3.4" fill="#5a3e28" ${st(1.6)}/><path d="M-2 -12L-5 -16M2 -12L5 -16" ${st(1.4)}/></g>`;
+    // a firefly seen from above: a big lemon lantern tail, small folded wings, a little dark head (no glow halo)
+    return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${k})"><ellipse cx="0" cy="5" rx="6.5" ry="8" fill="#ffe066" ${st(2)}/><path d="M-3 6q3 3 6 0" stroke="#f3c235" stroke-width="1.6" fill="none" stroke-linecap="round"/>`
+      + `<path d="M0 -6C-6 -6 -8 0 -6 4C-3 2 -1 -2 0 -4C1 -2 3 2 6 4C8 0 6 -6 0 -6Z" fill="#a07850" ${st(1.8)}/><circle cx="0" cy="-8.5" r="3.2" fill="#5a3e28" ${st(1.4)}/><path d="M-1.6 -11L-4 -15M1.6 -11L4 -15" ${st(1.3)}/></g>`;
   }
 
   // ---------- the bed ----------
@@ -98,7 +100,8 @@
     return `<rect x="${x - 39}" y="${y - 39}" width="78" height="78" rx="18" fill="${fill}" ${st(4)}/>`
       + `<path d="M${x - 29} ${y + 31}H${x + 29}" stroke="${state === "glow" ? TILE.glowLine : TILE.line}" stroke-width="4" stroke-linecap="round"/>`
       + `<text x="${x}" y="${y + 19}" text-anchor="middle" font-family="Fredoka, 'Trebuchet MS', sans-serif" font-weight="600" font-size="54" fill="${ink}">${ch}</text>`
-      + (given ? seedling(x - 31, y - 31, 0.8) : "");
+      // a seed planted for you: an inner groove and a seedling badge in its corner, so it reads as fixed
+      + (given ? `<rect x="${x - 32}" y="${y - 32}" width="64" height="64" rx="13" fill="none" stroke="${state === "glow" ? "#a9cf86" : "#c9a76e"}" stroke-width="3"/>` + seedling(x - 30, y - 30, 1.15) : "");
   }
   // an empty soil square: a small seed dimple
   function hole(x, y) { return `<ellipse cx="${x}" cy="${y + 2}" rx="11" ry="8" fill="${SOIL.fleck}"/><path d="M${x - 9} ${y - 2}a10 7 0 0 1 18 0" stroke="#9a6c48" stroke-width="2.4" fill="none" stroke-linecap="round"/>`; }
@@ -107,8 +110,8 @@
   function wall(w, h, seed = 7) {
     const r = rngOf(seed);
     let s = `<rect width="${w}" height="${h}" fill="#7f9a4e"/>`;
-    const STONE = ["#d9a27a", "#cf946b", "#e2b08a", "#c98a62", "#ddb08c", "#d39c74"];
-    const cell = 78;
+    const STONE = ["#d6a982", "#d1a37b", "#dbae88", "#cfa07a"];   // close tones, so the patio stays calm behind the bed
+    const cell = 104;
     for (let y = -cell / 2, row = 0; y < h + cell; y += cell * 0.86, row++) {
       for (let x = (row % 2 ? -cell / 2 : 0) - 10; x < w + cell; x += cell) {
         const cx = x + (r() - 0.5) * 14, cy = y + (r() - 0.5) * 12, n = 6 + ((r() * 3) | 0);
@@ -117,8 +120,8 @@
           const a = (k / n) * Math.PI * 2 + r() * 0.4, rr = cell * (0.4 + r() * 0.08);
           d += `${k ? "L" : "M"}${f1(cx + Math.cos(a) * rr)} ${f1(cy + Math.sin(a) * rr * 0.9)}`;
         }
-        s += `<path d="${d}Z" fill="${STONE[(r() * STONE.length) | 0]}" stroke="#a8703f" stroke-width="2.2" stroke-linejoin="round"/>`;
-        if (r() < 0.4) s += `<path d="M${f1(cx - 14)} ${f1(cy + 4)}q10 -6 22 -2" stroke="#c07e56" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+        s += `<path d="${d}Z" fill="${STONE[(r() * STONE.length) | 0]}" stroke="#b88a60" stroke-width="1.8" stroke-linejoin="round"/>`;
+        if (r() < 0.4) s += `<path d="M${f1(cx - 14)} ${f1(cy + 4)}q10 -6 22 -2" stroke="#c4946a" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
       }
     }
     // clover and little daisies in the cracks

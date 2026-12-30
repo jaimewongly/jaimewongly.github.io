@@ -123,7 +123,7 @@ button { cursor: pointer; }
 .seed { width: var(--seed); height: var(--seed); padding: 0; border-radius: 12px; border: 2.5px solid var(--ink); background: #fbf1dc;
   box-shadow: 0 3px 0 #9c6034; font-weight: 600; font-size: calc(var(--seed) * 0.56); color: #5a3a22; display: grid; place-items: center; touch-action: none; }
 .seed span { pointer-events: none; line-height: 1; }
-.seed.gone { background: #6e4a30; border-color: #5a3a22; box-shadow: inset 0 3px 0 #5a3a22; cursor: default; }
+.seed.gone { display: none; }   /* the tray closes up as seeds are planted (review 2026-12-30) */
 .seed.sel { background: #ffe9a6; transform: translateY(-4px); box-shadow: 0 7px 0 #9c6034; }
 .seed.ghost { position: fixed; left: 0; top: 0; z-index: 20; width: 52px; height: 52px; font-size: 30px; pointer-events: none; box-shadow: 0 6px 0 #9c6034; }
 .seed.mini { width: 30px; height: 30px; font-size: 17px; border-width: 2px; border-radius: 8px; box-shadow: 0 2px 0 #9c6034; }

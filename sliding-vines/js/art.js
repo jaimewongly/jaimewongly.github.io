@@ -56,7 +56,9 @@
   }
   // a firefly: a little beetle with a lit tail (flat yellow, no glow)
   function firefly(x, y, k = 1) {
-    return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${k})"><circle cx="0" cy="7" r="7.5" fill="#ffe27a" opacity="0.45"/><ellipse cx="0" cy="6" rx="5" ry="6" fill="#ffd84e" ${st(2)}/><ellipse cx="0" cy="-3" rx="5.5" ry="6" fill="#7a5a3c" ${st(2)}/><path d="M0 -9V3" stroke="#5a3e28" stroke-width="1.4"/><circle cx="0" cy="-10" r="3.4" fill="#5a3e28" ${st(1.6)}/><path d="M-2 -12L-5 -16M2 -12L5 -16" ${st(1.4)}/></g>`;
+    // a firefly seen from above: a big lemon lantern tail, small folded wings, a little dark head (no glow halo)
+    return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${k})"><ellipse cx="0" cy="5" rx="6.5" ry="8" fill="#ffe066" ${st(2)}/><path d="M-3 6q3 3 6 0" stroke="#f3c235" stroke-width="1.6" fill="none" stroke-linecap="round"/>`
+      + `<path d="M0 -6C-6 -6 -8 0 -6 4C-3 2 -1 -2 0 -4C1 -2 3 2 6 4C8 0 6 -6 0 -6Z" fill="#a07850" ${st(1.8)}/><circle cx="0" cy="-8.5" r="3.2" fill="#5a3e28" ${st(1.4)}/><path d="M-1.6 -11L-4 -15M1.6 -11L4 -15" ${st(1.3)}/></g>`;
   }
 
   // ---------- the board's still parts ----------
@@ -100,8 +102,10 @@
   function frameTop(g) {
     const { win } = g;
     const r = (k) => `<rect x="${win.x - 2}" y="${win.y - 2}" width="${win.w + 4}" height="${win.h + 4}" rx="12" fill="none" ${k}/>`;
-    return r(`stroke="${O}" stroke-width="16"`) + r(`stroke="${WOOD.beam}" stroke-width="9.5"`)
-      + [[win.x - 2, win.y - 2], [win.x + win.w + 2, win.y - 2], [win.x - 2, win.y + win.h + 2], [win.x + win.w + 2, win.y + win.h + 2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#e5c07a" ${st(3.4)}/>`).join("");
+    // a flat shade over the trellis above and below the frame (only the rows inside count)
+    const veil = `<path d="M${P - 14} ${BEAM}H${g.W - P + 14}V${win.y - 2}H${P - 14}Z M${P - 14} ${win.y + win.h + 2}H${g.W - P + 14}V${g.H - BOT + 14}H${P - 14}Z" fill="#2c4626" opacity="0.26"/>`;
+    return veil + r(`stroke="${O}" stroke-width="22"`) + r(`stroke="${WOOD.beam}" stroke-width="14"`) + r(`stroke="${WOOD.beamL}" stroke-width="3"`)
+      + [[win.x - 2, win.y - 2], [win.x + win.w + 2, win.y - 2], [win.x - 2, win.y + win.h + 2], [win.x + win.w + 2, win.y + win.h + 2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11" fill="#e5c07a" ${st(3.6)}/>`).join("");
   }
   // the row bands that turn green when a row reads a word
   function band(g, p, i) {
@@ -131,7 +135,7 @@
     const yStart = top - (p.extra + 1) * U - 40;
     let d = `M${x} ${yStart}`;
     for (let y = yStart; y < yEnd; y += 50) d += `Q${f1(x + (((y / 50) | 0) % 2 ? 7 : -7))} ${y + 25} ${x} ${Math.min(yEnd, y + 50)}`;
-    let s = `<path d="${d}" fill="none" stroke="${O}" stroke-width="11" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${STEM}" stroke-width="6" stroke-linecap="round"/>`;
+    let s = `<path d="${d}" fill="none" stroke="${O}" stroke-width="16" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${STEM}" stroke-width="9.5" stroke-linecap="round"/>`;
     // leaves in every gap between tiles, and a few up the stem
     for (let k = -p.extra - 1; k < n; k++) {
       const y = top + k * U + U / 2, sd = (k + j) % 2 ? 1 : -1;
@@ -143,7 +147,11 @@
   }
   // a letter tile: state "in" (in the frame), "out" (hanging outside), "glow" (in a row that reads a word)
   function tile(x, y, ch, state = "in") {
-    const fill = state === "glow" ? TILE.glow : state === "out" ? TILE.out : TILE.in;
+    if (state === "out") {   // hanging outside the frame: a smaller, duller tile, so the counting rows stand out
+      return `<g opacity="0.82"><rect x="${x - 32}" y="${y - 32}" width="64" height="64" rx="15" fill="${TILE.out}" ${st(3.6)}/>`
+        + `<text x="${x}" y="${y + 16}" text-anchor="middle" font-family="Fredoka, 'Trebuchet MS', sans-serif" font-weight="600" font-size="44" fill="${TILE.outInk}">${ch}</text></g>`;
+    }
+    const fill = state === "glow" ? TILE.glow : TILE.in;
     const ink = state === "glow" ? TILE.glowInk : state === "out" ? TILE.outInk : TILE.ink;
     return `<rect x="${x - 38}" y="${y - 38}" width="76" height="76" rx="18" fill="${fill}" ${st(4)}/>`
       + `<path d="M${x - 28} ${y + 30}H${x + 28}" stroke="${state === "glow" ? "#c3e19f" : state === "out" ? "#d7c19c" : "#ead9b8"}" stroke-width="4" stroke-linecap="round"/>`

@@ -54,6 +54,26 @@
     }
     return m;
   }
+  // rows that must never show while sliding (house/tools/build_wordgrid.py writes them as FNV-1a hashes)
+  let AVOID = null;
+  function fnv(w) { let h = 0x811c9dc5; for (let i = 0; i < w.length; i++) h = Math.imul(h ^ w.charCodeAt(i), 0x01000193) >>> 0; return h; }
+  function avoided(w) {
+    if (!AVOID) AVOID = new Set((SRC.avoid || "").split(" ").filter(Boolean).map((x) => parseInt(x, 36)));
+    return AVOID.has(fnv(w));
+  }
+  // does any row, with its vines at any heights, spell a word that must never show?
+  function vRude(p) {
+    for (let i = 0; i < p.rows; i++) {
+      let rows = [""];
+      for (let j = 0; j < p.len; j++) {
+        const next = [];
+        for (const s of rows) for (let o = 0; o <= p.extra; o++) next.push(s + p.vines[j][i + o]);
+        rows = next;
+      }
+      if (rows.some(avoided)) return true;
+    }
+    return false;
+  }
   const isWord = (w) => { const d = dict(); return !!d.words[w.length] && d.words[w.length].has(w); };
 
   // ---------- Sliding Vines ----------
@@ -105,7 +125,7 @@
       sol.push(o); vines.push(v);
     }
     const p = { kind: "vines", diff, seed, rows: cfg.rows, len: cfg.len, extra: cfg.extra, vines, sol, words };
-    if (vCount(p, 2) !== 1) return null;
+    if (vCount(p, 2) !== 1 || vRude(p)) return null;
     // the start: no row reads a word yet, and most vines are out of place
     for (let t = 0; t < 60; t++) {
       const st = sol.map(() => Math.floor(r() * (cfg.extra + 1)));
@@ -142,7 +162,7 @@
   // ---------- Word Square Garden ----------
   // n: the bed's size; pats: the blocks Hard may use (cells as [row, col]); givens: letters already planted
   const SSIZES = {
-    easy: { n: 3, pats: [[]], givens: 2 },
+    easy: { n: 3, pats: [[]], givens: 1 },
     medium: { n: 4, pats: [[]], givens: 1 },
     hard: { n: 5, pats: [
       [[0, 0], [4, 4]], [[0, 4], [4, 0]], [[0, 0], [0, 4], [4, 0], [4, 4]],
