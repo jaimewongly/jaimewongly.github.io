@@ -200,11 +200,17 @@
     const W = (u, v) => [E[0] + T[0] * u + N[0] * v, E[1] + T[1] * u + N[1] * v];
     const lobe = (side, dep) => { const pts = []; for (let i = 0; i <= 16; i++) { const t = i / 16, u = Lt * t, v = side * dep * Math.sin(Math.PI * Math.pow(t, .85)) * (1 - .12 * t); pts.push(W(u, v)); } return pts; };
     const GR = "#86ad52", GL = "#a3c46c", RED = "#b4554f", REDD = "#8c3c3c", CIL = "#93b85c";
-    const cilia = (pts) => { let d = ""; const nc = K.mini ? 4 : 6; for (let i = 1; i <= nc; i++) { const t = .1 + .8 * i / (nc + 1), j = Math.round(t * 16), p = pts[j], q = pts[Math.min(16, j + 1)], o = pts[Math.max(0, j - 1)];
+    const cilia = (pts) => { let d = ""; const nc = K.mini ? 5 : 8; for (let i = 1; i <= nc; i++) { const t = .1 + .8 * i / (nc + 1), j = Math.round(t * 16), p = pts[j], q = pts[Math.min(16, j + 1)], o = pts[Math.max(0, j - 1)];
         let nx = -(q[1] - o[1]), ny = q[0] - o[0]; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l; const c = W(Lt * t, 0); if (nx * (p[0] - c[0]) + ny * (p[1] - c[1]) < 0) { nx = -nx; ny = -ny; }
-        const len = (f.cl || 3) * (K.mini ? 1.5 : [.8, 1.1, .9, 1.2, .85, 1][i % 6]); d += `M${K.pt(p)} l${K.n((nx + T[0] * .35) * len)},${K.n((ny + T[1] * .35) * len)} `; }
-      return K.L(d, K.mini ? "#8fb85a" : "#6f9445", K.mini ? 1.4 : .8, 1); };
+        const len = (f.cl || 2.2) * (K.mini ? 1.25 : 1); d += `M${K.pt(p)} l${K.n((nx * .75 + T[0] * .6) * len)},${K.n((ny * .75 + T[1] * .6) * len)} `; }
+      return K.L(d, GL, K.mini ? 1.2 : .8, 1); };
     const hinge = K.sm(lobe(1, 0), false);
+    if (f.flat) {
+      const A = lobe(1, Lt * .44), B = lobe(-1, Lt * .38), d = K.sm(A.concat(B.slice(1, -1).reverse()));
+      // each half's rose centre on its own, a green band left along the middle, so it reads as two flat lobes
+      const half = (P, sd) => K.sm(P.slice(2, 15).map((p, i) => K.lerp(W(Lt * (i + 2) / 16, sd * Lt * .07), p, .6)).concat([W(Lt * .84, sd * Lt * .07), W(Lt * .16, sd * Lt * .07)]));
+      return cilia(A) + cilia(B) + K.F(d, GR) + K.clip(d, K.F(K.sm(A.concat([E])), GL) + K.F(half(A, 1), "#c46a60") + K.F(half(B, -1), "#b4554f")) + K.outline(d, K.FW) + K.L(hinge, "#5d8a3c", .9 * K.m, .8);
+    }
     if (!open) {
       const A = lobe(1, Lt * .24), B = lobe(-1, Lt * .24), d = K.sm(A.concat(B.slice(1, -1).reverse()));
       return cilia(A) + cilia(B) + K.F(d, GR) + K.clip(d, K.F(K.sm(A.concat([E])), GL)) + K.outline(d, K.FW) + K.L(hinge, K.INK, 1.2 * K.m, .8);
@@ -223,12 +229,14 @@
     const S = K.pot(102, 108, 100, 28, "stone", { soil: "#6f8f4a", mound: 6, moundIn: moss }), by = S.soilY - 4;
     const pet = (end, W) => K.leaf([[102, by], K.lerp([102, by], end, .5), end], W * .82, "#7fa84e", { shape: "obovate", light: "#9cc26a", vein: "#5d8a3c", veins: 0, tex: false });
     const L = [
-      { e: [86, 58], a: -110, Lt: 23, o: 1, op: .66, up: 1 }, { e: [118, 66], a: -66, Lt: 19, o: 0 },
-      { e: [62, 84], a: -150, Lt: 22, o: 1, op: .9 }, { e: [146, 70], a: -38, Lt: 26, o: 1, op: .78 },
+      { e: [86, 58], a: -110, Lt: 23, o: 1, op: .5, up: 1 }, { e: [118, 66], a: -66, Lt: 19, o: 0 },
+      { e: [62, 84], a: -150, Lt: 24, o: 1, flat: 1 }, { e: [146, 70], a: -38, Lt: 27, o: 1, flat: 1 },
     ];
+    // the miniature: taller leaf-stalks and bigger traps, so the rosette still reads at room size
+    const g = K.mini ? [1.12, 1.3, 1.14] : [1, 1, 1], at = (e) => [102 + (e[0] - 102) * g[0], by + (e[1] - by) * g[1]];
     let s = S.soil;
-    L.forEach((l) => { s += pet(l.e, 5.4) + trap(K, l.e, l.a, l.Lt, l.o, { up: l.up, op: l.op }); });
-    s += pet([46, 102], 6) + trap(K, [46, 102], -172, 24, 1, { op: .84 }) + pet([166, 96], 6) + trap(K, [166, 96], -10, 27, 1, { op: .6 });
+    L.forEach((l) => { const e = at(l.e); s += pet(e, 5.4) + trap(K, e, l.a, l.Lt * g[2], l.o, { up: l.up, op: l.op, flat: l.flat }); });
+    s += pet(at([46, 102]), 6) + trap(K, at([46, 102]), -172, 24 * g[2], 1, { op: .84 }) + pet(at([166, 96]), 6) + trap(K, at([166, 96]), -10, 28 * g[2], 1, { flat: 1 });
     return s + S.front;
   });
 
@@ -249,7 +257,7 @@
     const fleck = K.mini ? "" : K.speckle(cx - rx, cx + rx, cy - ry - wall, cy + ry, 5, "#6f9f52", .7, .6);
     let s = K.F(silD, RIMIN) + K.F(floorD, GR) + K.clip(floorD, fleck + (K.mini ? "" : `<g transform="translate(1.1,0)">${K.L(ribs, "#9cc47a", .7, .7)}</g>`) + K.L(ribs, "#467a35", K.mini ? 1.2 : 1, .8) + rings);
     let wr = ""; for (let i = 1; i < 24; i += (K.mini ? 2 : 1)) { const t = Math.PI * i / 24; wr += `M${K.n(cx + Math.cos(t) * rx)},${K.n(cy - wall + Math.sin(t) * ry)} L${K.n(cx + Math.cos(t) * rx)},${K.n(cy + Math.sin(t) * ry)} `; }
-    s += K.F(frontD, RIMOUT) + K.clip(frontD, K.L(wr, "#c46068", K.mini ? 1.2 : 1, .8));
+    s += K.F(frontD, RIMOUT) + K.clip(frontD, K.L(wr, "#c46068", K.mini ? 1.2 : 1, .8) + (f.band ? K.L(K.sm(E(0, -wall * .3).slice(0, 25), false), "#7a2c38", wall * .42, 1) : ""));
     if (f.notch) { const t = Math.PI * f.notch, p = [cx + Math.cos(t) * rx, cy + Math.sin(t) * ry]; s += K.L(`M${K.n(p[0])},${K.n(p[1] - wall - .5)} L${K.n(p[0])},${K.n(p[1] + .3)}`, K.INK, 1.4 * K.m, 1); }
     s += K.outline(silD, K.FW) + K.L(K.sm(top.slice(0, 25), false), K.INK, K.FW * .8, 1);
     return s;
@@ -268,9 +276,9 @@
     s += `<ellipse cx="30" cy="146" rx="8" ry="2" fill="${W1}"/>` + K.stem([[30, 146], [28.6, 128], [31.4, 112]], 3.6, 3.2, "#8a5552", { band: "#a8696a" });
     const bd = K.sm([[31.6, 88], [38, 97], [38.6, 106], [33.2, 112.6], [30.2, 112.6], [24.8, 106], [25.4, 97]]);
     s += K.F(bd, "#9b5452") + K.clip(bd, K.F("M31.6,86 H42 V116 H31.6Z", "#b7655f") + K.speckle(22, 42, 90, 112, 3.4, "#efc2b2", .7, .95)) + K.outline(bd, K.FW);
-    s += K.mini ? pad(K, 104, 140, 82, 34, 11, { notch: .3 }) : pad(K, 104, 142, 82, 25, 11.5, { notch: .3 });
+    s += K.mini ? pad(K, 104, 140, 82, 32, 16, { notch: .3, band: 1 }) : pad(K, 104, 142, 82, 25, 11.5, { notch: .3 });
     // the flower: on its stalk rising above the pad's rim, a cup of cream outer petals, a blush heart, gold stamens
-    const fx = K.mini ? 200 : 204, fy = K.mini ? 130 : 140, fk = K.mini ? 1.5 : 1, fo = K.mini ? { ow: K.FW * 1.1 } : {};
+    const fx = K.mini ? 196 : 204, fy = K.mini ? 124 : 140, fk = K.mini ? 1.9 : 1, fo = K.mini ? { ow: K.FW * 1.1 } : {};
     s += `<ellipse cx="204" cy="${fy + 7}" rx="30" ry="4.6" fill="${W1}"/><ellipse cx="214" cy="160" rx="10" ry="2.2" fill="${W1}"/>` + K.stem([[214, 160], [214, 154], [208, fy + 5]], 4.2, 3.6, "#8a5552", { band: "#a8696a" });
     s += K.ring(fx, fy, 13, 33 * fk, 8.2 * fk, K.mini ? "#efd9b4" : "#f3e2c4", Object.assign(fo, { tilt: .46, rot: -75, shape: "lance", band: "#f8edd8", veins: 2, vein: "#cfae8e" }));
     s += K.ring(fx, fy - 5.5 * fk, 10, 23 * fk, 6.4 * fk, "#f1d9c4", { tilt: .55, rot: -90, shape: "lance", band: "#f6e6d6", veins: 0 }) + K.ring(fx, fy - 7 * fk, 8, 14 * fk, 4.6 * fk, "#e6aeb2", { tilt: .58, rot: -80, shape: "lance", band: "#efc6c4" });
