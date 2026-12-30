@@ -22,7 +22,9 @@
   {
     const obj = (v) => v && typeof v === "object" && !Array.isArray(v);
     if (!DIFFS.includes(store.diff)) store.diff = "easy";
-    for (const k of ["boards", "endless", "endlessNext", "endlessDone"]) if (!obj(store[k])) store[k] = {};
+    for (const k of ["boards", "endless", "endlessNext", "endlessDone", "bestTimes"]) if (!obj(store[k])) store[k] = {};
+    // the house clock's bests (consistency pass 2026-12-30): seconds, one per difficulty
+    for (const k of Object.keys(store.bestTimes)) if (!DIFFS.includes(k) || !(store.bestTimes[k] > 0)) delete store.bestTimes[k];
     const okPuz = (q) => obj(q) && typeof q.str === "string" && q.str.length === N * N && Number.isInteger(q.best) && q.str.includes("x");
     for (const d of DIFFS) {
       if (!okPuz(store.endless[d])) store.endless[d] = null;
@@ -41,15 +43,20 @@
 
   // ---------- the current puzzle ----------
   let blocks, start, fewest, pos, moves = 0, hist = [], done = false;
+  // the house clock (house-clock.js): TIME and this difficulty's BEST (store.bestTimes[diff]); it pauses by itself
+  // while the tab is hidden or a sheet is open, and the seconds are kept with a board under way (boards[..].t)
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: (sec) => { if (!done && sec % 5 === 0 && (moves || hist.length)) persist(); } });
 
   function loadBoard(str, best) {
     if (store.owed) { delete store.owed; save(); }
     blocks = T.parse(str); start = blocks.map((b) => b.pos); fewest = best;
     const saved = store.boards[lkey()];
+    let t = 0;
     if (saved && Array.isArray(saved.pos) && saved.pos.length === blocks.length && T.occupancyOk(blocks, saved.pos)) {
-      pos = saved.pos.slice(); moves = saved.moves || 0; hist = saved.hist || [];
+      pos = saved.pos.slice(); moves = saved.moves || 0; hist = saved.hist || []; t = Math.max(0, +saved.t || 0);
     } else { pos = start.slice(); moves = 0; hist = []; }
     done = false; hideWin(); clearHint();
+    clock.best = store.bestTimes[store.diff] || null; clock.start(t);
     $("board-wrap").classList.remove("won");
     build(); updateBars(); defaultHint();
   }
@@ -90,7 +97,7 @@
   }
   function persist() {
     if (done || (!moves && !hist.length)) delete store.boards[lkey()];
-    else store.boards[lkey()] = { pos, moves, hist: hist.slice(-200) };
+    else store.boards[lkey()] = { pos, moves, hist: hist.slice(-200), t: clock.sec };
     save();
   }
 
@@ -178,6 +185,9 @@
   window.addEventListener("touchcancel", (e) => { if (drag && e.touches.length === 0) dropStale(); });
   document.addEventListener("visibilitychange", () => { if (document.hidden) dropStale(); });
   window.addEventListener("pagehide", dropStale);
+  // the clock's seconds go with a board under way when the page is left
+  window.addEventListener("pagehide", () => { if (blocks && !done && (moves || hist.length)) persist(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && blocks && !done && (moves || hist.length)) persist(); });
   window.addEventListener("blur", dropStale);
 
   function afterMove() {
@@ -196,7 +206,7 @@
   $("restart-btn").addEventListener("click", () => {
     if (done) {   // play a finished puzzle again from the start
       pos = start.slice(); moves = 0; hist = []; done = false;
-      hideWin(); $("board-wrap").classList.remove("won");
+      hideWin(); $("board-wrap").classList.remove("won"); clock.start(0);
       build(); SND.tick(); persist(); updateStatus();
       say(`Here it is again. Can you get out in ${fewest} moves?`);
       return;
@@ -231,7 +241,9 @@
   // ---------- winning ----------
   function win() {
     done = true;
-    const key = lkey();
+    const key = lkey(), secs = clock.stop();
+    if (secs > 0 && !(store.bestTimes[store.diff] <= secs)) store.bestTimes[store.diff] = secs;
+    clock.best = store.bestTimes[store.diff] || null;
     store.endlessDone[store.diff] = (store.endlessDone[store.diff] || 0) + 1;
     delete store.boards[key];
     store.owed = key;   // solved but not moved on from: coming back opens the next one (see the start)
@@ -382,7 +394,15 @@
     store.endless[store.diff] = null; delete store.boards[lkey()]; save(); hideWin(); openPuzzle();
   }
   $("win-next").addEventListener("click", nextPuzzle);
-  $("go-next").addEventListener("click", () => { SND.tap(); nextPuzzle(); });
+  // New (the left end of the difficulty row): asks first only when the board has moves on it
+  $("go-next").addEventListener("click", () => {
+    SND.tap();
+    if (!done && (moves || hist.length)) { $("ask").showModal(); $("ask-no").focus(); }
+    else nextPuzzle();
+  });
+  $("ask-yes").addEventListener("click", () => { $("ask").close(); nextPuzzle(); });
+  $("ask-no").addEventListener("click", () => $("ask").close());
+  $("ask").addEventListener("click", (e) => { if (e.target === $("ask")) $("ask").close(); });   // a tap on the dimmed page keeps playing
 
   // ---------- the difficulty picker (endless only, like Little Constellations) ----------
   function updateBars() {
@@ -392,8 +412,7 @@
   }
   function updateStatus() {
     if (!blocks) return;
-    $("moves").textContent = moves;
-    $("fewest").textContent = fewest;
+    HOUSE_STATUS.chip($("moves"), [["Moves", moves], ["Fewest", fewest]]);
     $("undo-btn").disabled = done || !hist.length;
     $("restart-btn").disabled = !done && !moves && pos.every((p, k) => p === start[k]);
     $("hint-btn").disabled = done;
@@ -431,6 +450,7 @@
   $("help").addEventListener("click", () => { if ($("help").open) $("help").close(); });
   $("help").addEventListener("close", () => { if (!store.seenHow) { store.seenHow = true; save(); } });
   $("settings-btn").addEventListener("click", () => { $("opt-sound").checked = store.sound; $("settings").showModal(); });
+  HOUSE_CLOCK.mountSwitch($("settings"), $("settings").querySelector("form"));   // "Show the clock", one switch for the whole arcade
   $("opt-sound").addEventListener("change", (e) => { store.sound = e.target.checked; SND.set(store.sound); save(); });
   window.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); $("undo-btn").click(); }
