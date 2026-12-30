@@ -1062,9 +1062,10 @@
   // ---------------------------------------------------------------- Norfolk Island pine
   // Araucaria heterophylla (redrawn 2026-12-30, batch 9, after Jaime: her mom grows two giant ones): a straight trunk
   // and level TIERS of branches, five to a whorl, spaced evenly up it with the trunk showing between them; each whorl
-  // turned a fifth on from the one below. Each branch is a long arm held nearly level, its tip curving up, and along it
-  // MANY soft bottlebrush branchlets, the "fingers": needled ropes leaning out towards the tip, some hanging a little,
-  // some rising, each curling up at its end. The tiers shorten to a straight top shoot. Back branches darker, the ones
+  // turned a fifth on from the one below. Each branch is a long arm held nearly level, in a gentle arch that sags a
+  // little towards its tip, and along it MANY soft bottlebrush branchlets, the "fingers": needled ropes that HANG,
+  // leaning out towards the tip and drooping with gravity, each curving further down at its end (Jaime: they droop,
+  // they never float up). The tiers shorten to a straight top shoot. Back branches darker, the ones
   // reaching towards us brighter.
   add("norfolkpine", { name: "Norfolk Island pine", zone: "under", size: "l",
     fact: "Its branches grow in neat tiers, one tier a year, so you can roughly count its age. Many people use one as a living Christmas tree." },
@@ -1082,7 +1083,7 @@
       const e = R.at(1), tip = [e.p[0] + e.T[0] * w * .3, e.p[1] + e.T[1] * w * .3];
       return { d: K.sm(A.concat([tip], B.reverse())), sp: R }; };
     // one branch: from the trunk at y, sd (+1 right, -1 left), its true length L, seen at proj (how much of it lies
-    // across the picture) and dep (towards us +, away -). An arm nearly level, tip turning up, fingers all along it
+    // across the picture) and dep (towards us +, away -). An arm nearly level, sagging a touch at the tip, hanging fingers all along it
     // under ONE outline; a light streak down each upper finger
     // a bunch of fingers as ONE silhouette (silhouette first, as the ferns taught): one ink outline round the lot, then
     // each finger's fill in turn edged in a darker green, so the fingers show without a hairy scribble of ink
@@ -1092,18 +1093,18 @@
         return `M${K.pt(P[0])} Q${K.pt(P[1])} ${K.pt(P[2])}`; })(), f.hl, .85, .8) : "")); });
       return o; };
     const branch = (y, sd, L, proj, dep, c) => {
-      const Lp = L * proj, up = L * .13, pts = [];
-      for (let i = 0; i <= 8; i++) { const u = i / 8; pts.push([X + sd * Lp * u, y + 2.2 * Math.sin(Math.PI * u * .9) * L / 70 + dep * 4 * u - up * u * u * u]); }
+      const Lp = L * proj, sag = L * .11, pts = [];
+      for (let i = 0; i <= 8; i++) { const u = i / 8; pts.push([X + sd * Lp * u, y + 2.2 * Math.sin(Math.PI * u * .9) * L / 70 + dep * 4 * u + sag * u * u]); }
       const R = K.along(pts, 40), hl = mix(c[1], "#fffdf8", .28), mid = mix(c[0], c[1], .55);
-      const step = (mini ? 9 : 6.2) / Math.max(.6, proj) * (dep < -.2 ? 1.2 : 1), n = Math.max(4, Math.round(L / step)), Lf = Math.min(25, 11 + L * .15), W = mini ? 5.6 : 3.9;
+      const step = (mini ? 9 : 6.2) / Math.max(.6, proj) * (dep < -.2 ? 1.2 : 1), n = Math.max(4, Math.round(L / step)), Lf = Math.min(24, 12 + L * .15), W = mini ? 4.7 : 3.9, Lm = mini ? 1.18 : 1;
       const seed = y * 3 + sd * 7 + Math.round(dep * 10), back = [], front = [];
-      // fingers all along the arm, alternately rising (behind it, sunlit) and hanging (in front, out and a little
-      // down), every one leaning out towards the tip and curling up at its end
-      for (let i = 0; i < n; i++) { const u = .08 + .88 * (i + .5) / n, q = R.at(u), j = hash(seed + i * 1.7), k = (1 - .38 * u) * (.82 + .3 * j);
-        if (i % 2) back.push(Object.assign(finger(q.p, q.ang - sd * (30 + 8 * j), Lf * k * .7, W * .92, -sd * 10), { col: u < .32 ? mix(c[0], c[1], .45) : c[1], seam: c[0], hl }));
-        else front.push(Object.assign(finger(q.p, q.ang + sd * (28 + 8 * j), Lf * k, W, -sd * (38 + 8 * j)), { col: c[0], seam: c[2], hl: mid })); }
+      // fingers all along the arm, all of them hanging: alternately the upper rank (behind, sunlit, leaving the arm
+      // nearly level and bending down) and the lower rank (in front, hanging steeper), each drooping further at its end
+      for (let i = 0; i < n; i++) { const u = .13 + .83 * (i + .5) / n, q = R.at(u), j = hash(seed + i * 1.7), k = Lm * (.5 + .72 * Math.sin(Math.PI * (.12 + .8 * u))) * (1 - .18 * u) * (.8 + .4 * j);
+        if (i % 2) back.push(Object.assign(finger(q.p, q.ang + sd * (8 + 14 * j), Lf * k * .8, W * .92, sd * (26 + 16 * j)), { col: u < .32 ? mix(c[0], c[1], .45) : c[1], seam: c[0], hl }));
+        else front.push(Object.assign(finger(q.p, q.ang + sd * (56 - 22 * u + 14 * j), Lf * k, W, sd * (14 + 16 * j)), { col: c[0], seam: c[2], hl: mid })); }
       const e = R.at(1), arm = { d: K.taperD(pts, mini ? 4 : 3.4, mini ? 2.4 : 2), col: c[0], seam: c[2] };
-      const tip = Object.assign(finger(e.p, e.ang, Lf * .6, W, -sd * 16), { col: c[1], seam: c[0], hl });
+      const tip = Object.assign(finger(e.p, e.ang + sd * 8, Lf * .6, W, sd * 24), { col: c[1], seam: c[0], hl });
       return bunch(back.concat([arm], front.reverse(), [tip]), sd); };
     let s = Gd.back;
     // fallen branchlets, dry and brown, lying on the litter
@@ -1118,9 +1119,9 @@
     s += wood(K, [[[[X, by + 1], [X, 180], [X, 58]], 12, 3.2]], BARK.brown);
     // the side branches, then the ones reaching towards us (brightest, lowest), tier by tier from the bottom
     all.forEach((w) => { w.filter((b) => b.dep >= -.3).sort((a, b) => a.dep - b.dep).forEach((b) => { s += draw(b, b.dep > .5 ? CF : C); }); });
-    // the top shoot: a straight slim leader brush, a few short fingers rising off it
+    // the top shoot: a straight slim leader brush, a few short fingers standing out off it and drooping at their ends
     const lead = finger([X, 78], -90, 44, mini ? 4.4 : 3.1, 0), C2 = { col: C[1], seam: C[0], hl: mix(C[1], "#fffdf8", .28) };
-    const side = mini ? [] : [[56, -124, 8], [52, -56, 8], [44, -120, 6], [41, -60, 6]].map(([y, a, l]) => Object.assign(finger([X, y], a, l, 2.6, a < -90 ? 14 : -14), C2));
+    const side = mini ? [] : [[62, 150, 11], [60, 30, 11], [52, 156, 9], [50, 24, 9], [43, 160, 7], [41, 20, 7], [35, 164, 5], [34, 16, 5]].map(([y, a, l]) => Object.assign(finger([X, y], a, l, 2.6, a > 90 ? -24 : 24), C2));
     s += bunch(([]).concat(side, [Object.assign(lead, C2)]), 1);
     return s + Gd.front(24, 5, X);
   });
