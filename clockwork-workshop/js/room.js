@@ -91,6 +91,19 @@ window.ROOM = (function () {
     gears: (x, y) => `<g transform="translate(${f1(x)} ${f1(y)})"><g transform="translate(-6 -11) rotate(8)"><path d="${gearD(11, 10)}" fill="${C.brass}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><circle r="3.2" fill="${INK}"/></g>` +
       `<g transform="translate(12 -7) rotate(20)"><path d="${gearD(7, 8)}" fill="${C.steel}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><circle r="2.2" fill="${INK}"/></g></g>`,
     mug: (x, y) => (window.HOUSE_PROPS ? HOUSE_PROPS.svg("mug", { x, y, size: 34 }) : ""),
+    // two slim ones for the bench's ends beside the board, where a small phone leaves only a narrow strip (16 wide):
+    // a brass pot of screwdrivers and tweezers, and a steel tin of brass screws with an oil pen
+    caddy: (x, y) => `<g transform="translate(${f1(x)} ${f1(y)})">` +
+      `<path d="M-0.5 -15L-2.5 -33M1.5 -15L3 -33" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M-0.5 -15L-2.5 -33M1.5 -15L3 -33" fill="none" stroke="${C.steelL}" stroke-width="1.6" stroke-linecap="round"/>` +
+      `<rect x="-7" y="-29" width="5" height="14" rx="2.5" fill="#3f6fb5" stroke="${INK}" stroke-width="1.8"/>` +
+      `<rect x="3" y="-26" width="5" height="11" rx="2.5" fill="${C.red}" stroke="${INK}" stroke-width="1.8"/>` +
+      `<path d="M-8 -16H8L7 0H-7Z" fill="${C.brass}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>` +
+      `<path d="M-7.6 -10H7.6" stroke="${C.brassD}" stroke-width="2"/><path d="M-4.5 -13.5V-3" stroke="${C.brassL}" stroke-width="1.8" stroke-linecap="round"/></g>`,
+    tin: (x, y) => `<g transform="translate(${f1(x)} ${f1(y)})">` +
+      `<path d="M2 -12L5 -32" stroke="${INK}" stroke-width="4.4" stroke-linecap="round"/><path d="M2 -12L5 -32" stroke="${C.copper}" stroke-width="2.4" stroke-linecap="round"/><path d="M4.4 -28L5 -32" stroke="${C.steelL}" stroke-width="1.6" stroke-linecap="round"/>` +
+      `<g fill="${C.brass}" stroke="${INK}" stroke-width="1.4"><circle cx="-4" cy="-12.5" r="2.6"/><circle cx="-0.5" cy="-14" r="2.6"/><circle cx="5" cy="-12.8" r="2.4"/></g>` +
+      `<rect x="-8" y="-12" width="16" height="12" rx="2" fill="${C.steel}" stroke="${INK}" stroke-width="2"/>` +
+      `<path d="M-5 -8H5" stroke="${C.steelL}" stroke-width="1.8" stroke-linecap="round"/></g>`,
   };
 
   // ---------- the open-wall pieces: each draws into its box (0,0)-(w,h) ----------
@@ -224,6 +237,18 @@ window.ROOM = (function () {
         taken.push(Object.assign(box, { tool: 1 }));
         s += `<g transform="translate(${f1(x)} ${f1(benchY + 1)}) scale(${ts.toFixed(2)})">${TOOLS[k](0, 0)}</g>`;
       });
+      // a small phone: the board stands on the bench and covers its top, so the slim tools stand at its two ends,
+      // in the strip beside the board, only where one fits whole (16 x 34 at its own size)
+      if (board && !taken.some((r) => r.tool)) {
+        [["caddy", 0, board.x, -1], ["tin", board.x + board.w, w, 1]].forEach(([k, a, b, side]) => {
+          const t = Math.min(1.25, (b - a - 4) / 16);
+          if (t < 0.7) return;
+          // as big as the strip allows, 3px off the board's edge, 1px or more in from the screen's
+          const x = side < 0 ? Math.min((a + b) / 2, b - 3 - 8 * t) : Math.max((a + b) / 2, a + 3 + 8 * t), box = { x: x - 8 * t, y: benchY - 34 * t, w: 16 * t, h: 34 * t };
+          if (tight.some((r) => hit(box, r))) return;
+          s += `<g transform="translate(${f1(x)} ${f1(benchY + 1)}) scale(${t.toFixed(2)})">${TOOLS[k](0, 0)}</g>`;
+        });
+      }
     }
     return s;
   }
