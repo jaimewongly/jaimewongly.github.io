@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- The plant baker's page (bake_plants.py drives it): loads the house plant drawings (house/js/plants-*.js, the SOURCE)
+     and turns each into two pictures: the room's (the mini drawing) and the plaque's (the full drawing). -->
+<html><head><meta charset="utf-8"><title>Plant baker</title></head><body>
+<script src="../../../house/js/sea-kit.js"></script>
+<script src="../../../house/js/plant-kit.js"></script>
+<script src="../../../house/js/plant-study.js"></script>
+<script src="../../../house/js/plants.js"></script>
+<script src="../../../house/js/plants-1.js"></script>
+<script src="../../../house/js/plants-2.js"></script>
+<script src="../../../house/js/plants-3.js"></script>
+<script src="../../../house/js/plants-4.js"></script>
+<script>
+  // one picture: the drawing at px pixels per plant unit (capped at maxW wide), as a webp data url, plus its plant-unit box
+  window.bake = (id, mini, px, maxW) => new Promise((ok, no) => {
+    const P = window.PLANTS, v = P.view(id, { mini }), [, , vw, vh] = v.vb, k = Math.min(px, maxW / vw);
+    const W = Math.max(1, Math.round(vw * k)), H = Math.max(1, Math.round(vh * k));
+    const s = P.svg(id, { mini, w: W, h: H }), img = new Image();
+    img.onload = () => { const c = document.createElement("canvas"); c.width = W; c.height = H; c.getContext("2d").drawImage(img, 0, 0, W, H);
+      ok({ url: c.toDataURL("image/webp", .9), box: [vw, vh], px: [W, H] }); };
+    img.onerror = () => no(new Error("could not draw " + id));
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
+  });
+  window.info = () => window.PLANTS.list.map((p) => ({ id: p.id, name: p.name, fact: p.fact || "", zone: p.zone, size: p.size || "", rare: !!p.rare, hang: !!p.hang, group: p.group || 0 }));
+</script></body></html>

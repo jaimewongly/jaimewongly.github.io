@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#9c4f39">
+  <title>Vine Weaver</title>
+  <meta name="description" content="Vine Weaver: grow one leafy vine across a garden trellis, wrapping every peg exactly once. Turn at the knots, finish at the bud, and every trellis you finish finds a plant for the museum Conservatory.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Vine Weaver">
+  <meta property="og:description" content="Grow one vine across the trellis, every peg once, and find a plant for the Conservatory with every trellis.">
+  <meta property="og:url" content="https://jaimewongly.github.io/vine-weaver/">
+  <meta property="og:image" content="https://jaimewongly.github.io/vine-weaver/og-image.jpg?v=1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Vine Weaver">
+  <meta name="twitter:description" content="Grow one vine across the trellis, every peg once, and find a plant for the Conservatory with every trellis.">
+  <meta name="twitter:image" content="https://jaimewongly.github.io/vine-weaver/og-image.jpg?v=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
+  <link rel="stylesheet" href="css/style.css?v=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='3' y='3' width='34' height='34' rx='8' fill='%23f1dfbd' stroke='%237a4e32' stroke-width='2.5'/%3E%3Cpath d='M11 30 V20 H29 V11' fill='none' stroke='%235f8a45' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='29' cy='11' r='4.5' fill='%23e0684a' stroke='%237a4e32' stroke-width='1.6'/%3E%3C/svg%3E">
+</head>
+<body>
+  <svg class="page-wall" id="wall" aria-hidden="true"></svg>
+  <div id="app">
+    <header class="hf">
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="helpBtn" aria-label="How to play" title="How to play">?</button></div>
+      <h1 class="hf-plate"><span class="hf-name">Vine Weaver</span><span class="hf-tag">a one-line trellis puzzle</span><span class="hf-orn" id="orn" aria-hidden="true"></span></h1>
+      <div class="hf-side hf-r"><button class="hf-btn sound-btn" id="soundBtn" aria-pressed="true" aria-label="Sound on" title="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+      </button></div>
+    </header>
+
+    <div class="pickers">
+      <div class="seg" id="diffSeg" role="radiogroup" aria-label="Difficulty">
+        <button data-diff="easy" role="radio">Easy</button>
+        <button data-diff="medium" role="radio">Medium</button>
+        <button data-diff="hard" role="radio">Hard</button>
+      </div>
+    </div>
+    <div class="status">
+      <span class="chip" id="pegChip">Pegs <b id="pegN">1 / 30</b></span>
+      <span class="chip" id="timeChip">0:00</span>
+      <button class="chip chip-btn" id="plantsBtn" aria-label="Your plants"><span id="plantIc"></span><b id="plantN">0</b> <span id="plantWord">plants</span></button>
+    </div>
+    <div class="say" id="say">Wrap <b>every peg once</b>. The vine can't cross itself.</div>
+
+    <main class="board-wrap" id="boardWrap">
+      <svg id="board" role="img" aria-label="The trellis" xmlns="http://www.w3.org/2000/svg">
+        <g id="gBack"></g><g id="gGlow"></g><g id="gPegs"></g><g id="gVine"></g><g id="gFront"></g><g id="gTop"></g><g id="gWin"></g>
+      </svg>
+      <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    </main>
+    <div class="legend" id="legend"></div>
+
+    <nav class="tools">
+      <button class="tool" id="undoBtn"><i data-hi="undo"></i> Undo</button>
+      <button class="tool" id="restartBtn">Restart</button>
+      <button class="tool" id="hintBtn"><i data-hi="hint"></i> Hint</button>
+      <button class="tool primary" id="newBtn">New trellis</button>
+    </nav>
+  </div>
+
+  <div class="skip-chip" id="skipChip" hidden>Tap to skip</div>
+
+  <!-- the win card (no friends on it) -->
+  <div class="modal" id="win" hidden>
+    <div class="card win-card" role="dialog" aria-labelledby="winTitle">
+      <div class="win-plant" id="winPlant"></div>
+      <h2 id="winTitle">A new plant!</h2>
+      <p class="win-name" id="winName"></p>
+      <p id="winTime"></p>
+      <p class="muted" id="winBest"></p>
+      <div class="card-btns">
+        <button class="tool" id="admireBtn">Admire it</button>
+        <button class="tool primary" id="winNewBtn">New trellis</button>
+      </div>
+    </div>
+  </div>
+  <button class="tool primary back-card" id="backCard" hidden>Back to the card</button>
+
+  <dialog id="help" class="sheet" aria-labelledby="helpTitle">
+    <h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2>
+    <div class="how-pic" id="howPic" aria-hidden="true"></div>
+    <ol class="rules">
+      <li><b>Drag the vine</b> out of its pot, from peg to peg along the slats. It must wrap <b>every peg exactly once</b>, and it can't cross itself.</li>
+      <li>A peg tied with <b>twine</b> is a knot: the vine must <b>turn</b> there.</li>
+      <li>The <b>coral bud</b> is where the vine must <b>end</b>. Reach it last and it bursts into bloom.</li>
+      <li>Where a <b>slat is missing</b>, the vine can't go across.</li>
+    </ol>
+    <p class="small-print">The pegs you can reach next are ringed in gold. Drag back along the vine (or tap Undo) to take it back. <b>Hint</b> shows the next right peg, and first trims the vine back if it went the wrong way. Every trellis has exactly one answer.</p>
+    <p class="small-print">Every trellis you finish finds a new plant for the museum's Conservatory.</p>
+    <form method="dialog"><button class="tool primary">Let's grow</button></form>
+  </dialog>
+
+  <dialog id="plants" class="sheet" aria-labelledby="plantsTitle">
+    <h2 id="plantsTitle">Your plants</h2>
+    <p class="small-print" id="plantsSub"></p>
+    <div class="plant-grid" id="plantGrid"></div>
+    <form method="dialog"><button class="tool primary">Close</button></form>
+  </dialog>
+
+  <script src="../house/js/house-kit.js?v=20261229care"></script>
+  <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/sea-kit.js?v=20261230"></script>
+  <script src="../house/js/plant-kit.js?v=20261230"></script>
+  <script src="../house/js/plant-study.js?v=20261230cons"></script>
+  <script src="../house/js/plants.js?v=20261230cons"></script>
+  <script src="../house/js/plants-1.js?v=20261230cons"></script>
+  <script src="../house/js/plants-2.js?v=20261230cons"></script>
+  <script src="../house/js/plants-3.js?v=20261230cons"></script>
+  <script src="../house/js/plants-4.js?v=20261230cons"></script>
+  <script src="../house/js/winfx.js?v=20261224"></script>
+  <script src="js/gen.js?v=1"></script>
+  <script src="js/art.js?v=1"></script>
+  <script src="js/sound.js?v=1"></script>
+  <script src="js/winsound.js?v=1"></script>
+  <script src="js/app.js?v=1"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

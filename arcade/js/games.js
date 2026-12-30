@@ -59,10 +59,12 @@ window.ARCADE_ADDED = {
   "clockwork-workshop": "2026-12-29",   // CLOCKWORK WORKSHOP
   "shunting-yard": "2026-12-29",   // SHUNTING YARD
   "rain-garden": "2026-12-29",   // RAIN GARDEN
+  "vine-weaver": "2026-12-30",   // VINE WEAVER
   "snail-mail": "2026-12-29",   // SNAIL MAIL
   "music-box": "2026-12-29",   // MUSIC BOX
   "raindrop-run": "2026-12-29",   // RAINDROP RUN
   "tide-pools": "2026-12-29",   // TIDE POOLS
+  "hanagrams": "2026-12-30",   // HANAGRAMS
   "paper-plane-post": "2026-12-29",   // PAPER PLANE POST
   "trench-lights": "2026-12-29",   // TRENCH LIGHTS
   "strata": "2026-12-30",   // STRATA
@@ -156,12 +158,14 @@ window.ARCADE_KIND = {
   "hive-five": "Guess the word",   // HIVE-FIVE
   "jazz-jam": "Rhythm game",   // JAZZ JAM
   "trail-ride": "Word ladder",   // TRAIL RIDE
+  "hanagrams": "Letter swap",   // HANAGRAMS
   "marble-run": "Contraption puzzle",   // MARBLE RUN
   "stained-glass": "Light and colour",   // STAINED GLASS
   "orbit-cipher": "Ring rotation",   // ORBIT CIPHER
   "clockwork-workshop": "Gear train logic",   // CLOCKWORK WORKSHOP
   "shunting-yard": "Train shunting",   // SHUNTING YARD
   "rain-garden": "Water flow counting",   // RAIN GARDEN
+  "vine-weaver": "Vine path puzzle",   // VINE WEAVER
   "snail-mail": "Tilt maze",   // SNAIL MAIL
   "music-box": "Melody logic",   // MUSIC BOX
   "raindrop-run": "Water routing",   // RAINDROP RUN
@@ -191,6 +195,7 @@ window.ARCADE_PLACE = {
   "patchwork-sums": "booknook", "kakuro": "booknook",
   "hive-five": "booknook",   // HIVE-FIVE: with Comfy Clues and Four's Company, Han's favourites
   "trail-ride": "booknook",   // TRAIL RIDE: the word ladder joins the other word games
+  "hanagrams": "booknook",   // HANAGRAMS: Han's letter-swap flowers, with the other word games
   "sliding-vines": "booknook",   // SLIDING VINES: with the other word games (garden-themed: the hub may move it to the windmill)
   "word-square": "booknook",   // WORD SQUARE GARDEN: with the other word games, beside Comfy Clues
   "marble-run": "cottage",   // MARBLE RUN: a toy-shelf contraption puzzle, with the other cottage toys
@@ -198,6 +203,7 @@ window.ARCADE_PLACE = {
   "clockwork-workshop": "castle",   // CLOCKWORK WORKSHOP: the castle's clockmaker's room, beside the windows
   "orbit-cipher": "observatory",   // ORBIT CIPHER: the observatory's own painted ceiling
   "rain-garden": "windmill",   // RAIN GARDEN: a hillside flower garden, with the other garden games by the windmill
+  "vine-weaver": "windmill",   // VINE WEAVER: a garden trellis on a brick wall, with the other garden games by the windmill
   "snail-mail": "windmill",   // SNAIL MAIL: the snails live in the garden by the windmill
   "music-box": "cottage",   // MUSIC BOX: a wind-up music box on the cottage shelf, with the other toys
   "raindrop-run": "windmill",   // RAINDROP RUN: the rain garden by the windmill
@@ -246,6 +252,7 @@ window.ARCADE_ORDER = [
   "fish-tanks",
   "trail-ride",   // TRAIL RIDE: top of the Book Nook (Jaime, 2026-12-29: "one of our best games ever")
   "hive-five",   // HIVE-FIVE: second in the Book Nook (Jaime, 2026-12-29)
+  "hanagrams",   // HANAGRAMS: third in the Book Nook
   "word-square",   // WORD SQUARE GARDEN: new in the Book Nook (web beta 2026-12-30)
   "sliding-vines",   // SLIDING VINES: new in the Book Nook (web beta 2026-12-30)
   "teacup-cryptics",
@@ -283,6 +290,7 @@ window.ARCADE_ORDER = [
   "tide-pools",   // TIDE POOLS: its warm sand between Masyu's blue and Stuffy Sort's night teal
   "stuffy-sort",
   "balance",
+  "vine-weaver",   // VINE WEAVER: the garden trellis, just before Rain Garden
   "rain-garden",   // RAIN GARDEN: first among the windmill gardens, beside Beetle Match
   "beetle-match",
   "strata",   // STRATA: next to Hoodoo Digs, the other fossil game (before it: its warm wall sits clear of Pixel Pals' paper)
@@ -482,6 +490,13 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("shunting-yard-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0), p = st.reduce((a, x) => a + (x.perfect | 0), 0);
       return { stats: [n && `${n} trains sent`, p && `${p} on par`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.moves) && g.moves.length > 0) }; } },
+  // VINE WEAVER (2026-12-30): drag one vine from its pot across a garden trellis, wrapping every peg once (a Hamiltonian
+  // path): turn at the knots, end at the bud, no way across a missing slat. Endless (Easy 4x5, Medium 5x6, Hard 6x7). Each
+  // finished trellis finds a plant for the Conservatory. Saves in vine-weaver.v1: wins = { diff: n }, best = { diff: ms },
+  // games = the trellis in play per difficulty ({ p, path, t, won }); vine-weaver.found = plant ids found.
+  { id: "vine-weaver", name: "Vine Weaver", url: "/vine-weaver/", img: "img/vine-weaver.jpg", saves: ["vine-weaver."], blurb: "Grow one leafy vine across the garden trellis, wrapping every peg once, and find a plant for the Conservatory.", color: "#d6a78f", tags: ["puzzle"],
+    read: (s) => { const d = s.json("vine-weaver.v1") || {}, f = s.json("vine-weaver.found"), n = s.vals(d.wins).reduce((a, x) => a + (x | 0), 0), p = Array.isArray(f) ? f.length : 0;
+      return { stats: [n && `${n} trellis${n === 1 ? "" : "es"} woven`, p && `${p} plant${p === 1 ? "" : "s"} found`], cont: s.vals(d.games).some((g) => g && !g.won && Array.isArray(g.path) && g.path.length > 1) }; } },
   // RAIN GARDEN (2026-12-29): set down watering cans on a hillside garden; the water runs along the arrows and every
   // flower bed needs exactly its number of drops (Jaime's pick, version A "counting"). Endless. Saves in rain-garden-v1:
   // stats = { "<size>-<diff>": { solved, clean } } (clean = no hints), games = the garden in play for each size and difficulty.
@@ -825,6 +840,16 @@ window.ARCADE_GAMES = [
     } },
   // HIVE-FIVE-BEGIN Hive Five (built 2026-12-27, for Han): guess the hidden word in six tries; endless, 4/5/6 letters, Gentle or Hard.
   // Saves in hivefive.v1: found = { 4, 5, 6 } words found, game = the word in progress.
+  // HANAGRAMS (2026-12-30, for B): "Petal Swap". A flower of crossing words (Easy: a pinwheel of four 5-letter words,
+  // Medium: six 5-letter words, Hard: six 7-letter words) with every letter mixed up inside it. Swap two letters at a
+  // time; green = right spot, gold = in a word through that tile, elsewhere. Endless generated flowers, each built
+  // backward from its answer with the fewest swaps worked out exactly. Each bloom finds a plant for the Conservatory.
+  // Saves in hanagrams-v1: stats = { "<diff>": { bloomed, perfect } }, games = the flower in play per difficulty;
+  // hanagrams.found = the plant ids found (for the Conservatory room).
+  { id: "hanagrams", name: "Hanagrams", url: "/hanagrams/", img: "img/hanagrams.jpg", saves: ["hanagrams"], blurb: "Swap the mixed-up letters of a flower of crossing words until every word is right and it blooms.", color: "#cdddb0", tags: ["puzzle"],
+    read: (s) => { const d = s.json("hanagrams-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
+      const n = st.reduce((a, x) => a + (x.bloomed | 0), 0), f = st.reduce((a, x) => a + (x.perfect | 0), 0);
+      return { stats: [n && `${n} flower${n === 1 ? "" : "s"} bloomed`, f && `${f} perfect`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.path) && g.path.length > 0) }; } },
   { id: "hive-five", name: "Hive Five", url: "/hive-five/", img: "img/hive-five.jpg", saves: ["hivefive."], blurb: "Guess the hidden word in six tries, and help a little bee fill the honeycomb.", color: "#f7e3a1", tags: ["puzzle", "cozy"],
     read: (s) => { const d = s.json("hivefive.v1"), f = d && d.found && typeof d.found === "object" ? s.vals(d.found).reduce((a, b) => a + (+b || 0), 0) : 0;
       return { stats: [f && `${f} word${f === 1 ? "" : "s"} found`], cont: !!(d && d.game && !d.game.done && Array.isArray(d.game.guesses) && d.game.guesses.length) }; } },
