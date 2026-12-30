@@ -42,7 +42,7 @@ class ShopScene extends Phaser.Scene {
     const v = this.view, A = PIZZA_ART.C, g = this.add.graphics(), x0 = v.x - 4, x1 = v.x + v.w + 4, bot = v.y + v.h + 4;
     g.fillStyle(hex(A.wall)).fillRect(x0, v.y - 4, x1 - x0, bot - v.y + 4);
     // plaster flecks
-    g.fillStyle(0xb2d6ab);
+    g.fillStyle(0xcd8462);
     for (let i = 0; i < 70; i++) { const fx = x0 + ((i * 397) % 1000) / 1000 * (x1 - x0), fy = v.y + ((i * 613) % 1000) / 1000 * (v.h); g.fillCircle(fx, fy, 3 + (i % 3)); }
     // the wainscot along the bottom: a rail and offset tiles
     const wy = bot - (this.portrait ? 120 : 70);
@@ -197,7 +197,7 @@ class ShopScene extends Phaser.Scene {
   // A SOLD ribbon (or "On the menu!" for a topping) on a bought card. Just bought: it pops on.
   soldRibbon(u, x, y) {
     const c = this.add.container(x, y).setAngle(-7), g = this.add.graphics(), word = u.topping ? 'On the menu!' : 'SOLD';
-    const rw = u.topping ? 178 : 150, rh = 44, red = hex(THEME.red), dark = 0xc9433c;
+    const rw = u.topping ? 178 : 150, rh = 44, red = hex(THEME.red), dark = 0x97412f;
     // the tails, then the band, with a stitched cream line
     [[-rw / 2 - 20, 1], [rw / 2 + 20, -1]].forEach(([tx, d]) => {
       const p = [{ x: tx + d * 34, y: -rh / 2 + 8 }, { x: tx, y: -rh / 2 + 8 }, { x: tx + d * 12, y: 4 + 8 }, { x: tx, y: rh / 2 + 8 }, { x: tx + d * 34, y: rh / 2 + 8 }];

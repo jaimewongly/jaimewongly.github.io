@@ -590,16 +590,18 @@
     // kind: "jeans" (turn-up cuffs), "jogger" (tapered, ribbed ankle bands), "cargo" (a flap pocket on each leg),
     // "press" (a pressed crease down each leg and a waistband with brace buttons).
     const LEG = "M58,198 H100 V210 L96.5,227.5 C86,229 68,228.5 57.5,226 C56,216 56,206 58,198 Z";
-    const LEGJ = "M58,198 H100 V210 L96.5,227 C86,228.5 72,228.5 62.5,227 L61.5,221 C58.5,215 57,207 58,198 Z";   // the jogger leg: it tapers to the ankle band
+    // (2026-12-30) every kind fills the whole leg: the joggers' leg used to taper to the ankle band, inside the body's
+    // outline, so a wedge of fur showed at each ankle (and a stray bit of outline) above sneakers and bare feet.
+    // dress-up/tools/check_legs.py checks every outfit with legs on every friend.
     function trousers(kind) {
-      const L = kind === "jogger" ? LEGJ : LEG, P = `${L} ${mir(L)}`;
+      const P = `${LEG} ${mir(LEG)}`;
       let det = "";
       if (kind === "jeans") {   // a turned-up cuff on each leg, and a waistband with a button
         const CUF = "M57.1,220.5 C68,223 86,223.5 97.3,222 L96.5,227.5 C86,229 68,228.5 57.5,226 Z";   // one deep turn-up
         det = `<path d="${CUF} ${mir(CUF)}" fill="@p2@" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>` +
           `<path d="M58,203.5 H142" stroke="${O}" stroke-width="2.4"/><circle cx="100" cy="200.4" r="2.2" fill="#f7d46a" stroke="${O}" stroke-width="1.5"/>`;
       } else if (kind === "jogger") {   // a ribbed band at each ankle and a drawstring at the waist
-        const RIB = "M61.5,221 C72,222.5 86,222.5 97.2,221.3 L96.5,227 C86,228.5 72,228.5 62.5,227 Z";
+        const RIB = "M56.9,221.6 C68,224 86,224.4 97.2,222.8 L96.5,227.5 C86,229 68,228.5 57.5,226 Z";   // the leg's own hem, a little shallower than the jeans' cuff
         det = `<path d="${RIB} ${mir(RIB)}" fill="@p2@"/>`;   // no line on top: a band of colour, not a stripe
       } else if (kind === "cargo") {   // a big patch pocket with a buttoned flap on each leg's front
         const POK = "M62.5,203 L72.5,203 L72.5,209.5 C72.5,211 71.5,212 70,212 L65,212 C63.5,212 62.5,211 62.5,209.5 Z", FLAP = "M62,201.5 L73,201.5 L73,205 L62,205 Z";   // small, high on the outer thigh (big low ones read as cargo shorts)   // on the outer side of each leg, mid-thigh

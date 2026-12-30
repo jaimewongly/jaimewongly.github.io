@@ -177,7 +177,10 @@ window.BOOTH_DRAW = (() => {
     if (!art(c, 'marquee-' + lamps, 10, 2)) standInMarquee(c, flip);
     if (o.marquee) {
       const m = o.marquee;
-      if (m.small) { text(c, m.big, 180, 42, fit(c, m.big, 264, 23), '#e0574b'); text(c, m.small, 180, 60.5, fit(c, m.small, 264, 11.5, 500), '#8a6a55', 'center', 500); }
+      if (m.small) { const px = fit(c, m.big, m.stars ? 216 : 264, 23); text(c, m.big, 180, 43, px, '#e0574b');
+        // the start sign: a gold star either side of the words
+        if (m.stars) { const hw = c.measureText(m.big).width / 2 + 17; for (const sx of [180 - hw, 180 + hw]) { c.save(); c.translate(sx, 43); star(c, 9.5); c.fillStyle = '#ffd166'; c.fill(); c.lineWidth = 1.6; c.lineJoin = 'round'; c.strokeStyle = INK; c.stroke(); c.restore(); } }
+        text(c, m.small, 180, 60.5, fit(c, m.small, 264, 11.5, 500), '#8a6a55', 'center', 500); }
       else text(c, m.big, 180, 50, fit(c, m.big, 264, 28), '#e0574b');
     }
     for (const b of S.balls) if (b.st === 0) ball(c, b.x, b.y, K.ballR * b.s, b.k | 0, b.spin);

@@ -174,3 +174,7 @@ lineup sheet, `?sheet=hems` every outfit shape on every friend).
 - Boots are 30% shorter than the first draw; sneakers are low-tops with a wide, rounded top. Flip-flops were tried and
   dropped.
 - Blueberry's hooves take boots only; Rosie the teapot wears smaller shoes over the bottom of her pot.
+
+## Leg-fill robot (2026-12-30)
+
+Trousers must fill the WHOLE leg down to the hem. The varsity joggers once tapered inside the leg and showed fur at the ankles, which boots hid. Run `python dress-up/tools/check_legs.py` after any legwear change, and add every new outfit with legs to its list.

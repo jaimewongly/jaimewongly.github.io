@@ -52,10 +52,28 @@
     const have = G.colours(S.g);
     return have.length ? have[Math.floor(S.dice() * have.length)] : Math.floor(S.dice() * D().cols);
   }
-  function refreshColours() {
+  // a colour has left the board: the loaded lantern and the next one change to colours still on it, so you never hold
+  // one that can't match. The change is shown (a quick pop from the old colour to the new) and the launcher waits
+  // for it, so the colour you see is always the colour you shoot (Jaime, 2026-12-30: a quick shot came out orange
+  // and matched pink). anim false: no show (a new layout, the test boards).
+  const RECOL = reduce ? 0.14 : 0.26;
+  function refreshColours(anim = true) {
     const have = G.colours(S.g); if (!have.length) return;
+    const was = { cur: S.cur, next: S.next };
     if (S.cur < G.ROCK && !have.includes(S.cur)) S.cur = pick();
     if (S.next < G.ROCK && !have.includes(S.next)) S.next = pick();
+    if (!anim) { S.recol = null; return; }
+    if (S.cur !== was.cur || S.next !== was.next)
+      S.recol = { t0: S.t, cur: S.cur !== was.cur ? was.cur : null, next: S.next !== was.next ? was.next : null };
+  }
+  const recolouring = () => !!S.recol && S.t - S.recol.t0 < RECOL;
+  // what the launcher (or the shell) shows right now: the old colour shrinking away, then the new one popping in
+  function shown(which) {
+    const k = S[which], rc = S.recol;
+    if (!rc || rc[which] == null || !recolouring()) return { k, s: 1 };
+    const u = (S.t - rc.t0) / RECOL;
+    if (reduce) return { k, s: 1 };
+    return u < 0.45 ? { k: rc[which], s: 1 - 0.75 * (u / 0.45) } : { k, s: 0.25 + 0.75 * ease((u - 0.45) / 0.55) * (1 + 0.12 * Math.sin(Math.PI * (u - 0.45) / 0.55)) };
   }
   function keep() {
     if (S.phase === "over" || S.phase === "menu") { save.run = null; store(); return; }
@@ -65,7 +83,7 @@
   function startRun(diff, seed) {
     if (save.run && S.phase !== "over") bank();   // a dive given up still counts for the best
     S.diff = diff; S.seed = seed != null ? seed : (Math.random() * 2 ** 31) | 0; S.dice = G.rng(S.seed);
-    S.score = 0; S.round = 1; S.pend = []; S.fx = []; S.shock = []; S.falls = []; S.floats = []; S.fly = null; S.over = null; S.show = null; S.push = null;
+    S.score = 0; S.round = 1; S.pend = []; S.fx = []; S.shock = []; S.falls = []; S.floats = []; S.fly = null; S.over = null; S.show = null; S.push = null; S.recol = null;
     newLayout(); S.left = pushEvery(); S.cur = pick(); S.next = pick();
     S.phase = "aim"; S.arrive = { t0: S.t, dur: reduce ? 0.01 : 0.9 }; S.guideKey = "";
     document.body.classList.remove("showing"); $("againBtn").hidden = true;
@@ -77,7 +95,7 @@
     S.score = r.score | 0; S.round = Math.max(1, r.round | 0); S.left = Math.max(1, r.left | 0); S.cur = r.cur | 0; S.next = r.next | 0; S.pend = Array.isArray(r.pend) ? r.pend.slice(0, 2) : [];
     S.dice = G.rng(r.dice | 0); S.fishI = r.fishI | 0;
     if (!G.count(S.g)) { newLayout(); }
-    refreshColours();
+    refreshColours(false);
     S.phase = "aim"; S.arrive = { t0: S.t, dur: reduce ? 0.01 : 0.9 }; S.guideKey = "";
     hud(); return true;
   }
@@ -133,7 +151,7 @@
   const blocked = () => $("help").open || !$("end").hidden;
   const canAim = () => S.phase === "aim" && !S.fly && !S.push && !blocked();
   function fire() {
-    if (!canAim()) return;
+    if (!canAim() || recolouring()) return;
     const tr = G.trace(S.g, LX, B.LY, S.aim);
     let cell = tr.cell;
     if (!cell) { const p = tr.path[tr.path.length - 1]; cell = G.snap(S.g, p[0], p[1], null) || [0, 0]; }
@@ -142,13 +160,13 @@
     // the last bit: from where it touched to its cell, so it settles in place
     const end = [G.cx(S.g, cell[0], cell[1]), G.cy(cell[0])];
     pts.push(end); seg.push(seg[seg.length - 1] + Math.hypot(end[0] - pts[pts.length - 2][0], end[1] - pts[pts.length - 2][1]));
-    S.fly = { pts, seg, d: 0, k: S.cur, cell, bounces: tr.bounces.map((b) => b[1]), bi: 0 };
+    S.fly = { pts, seg, d: 0, k: S.cur, shown: S.drawn ? S.drawn.cur : S.cur, cell, bounces: tr.bounces.map((b) => b[1]), bi: 0 };
     S.cur = S.next; S.next = S.pend.length ? S.pend.shift() : pick();
     S.phase = "fly"; S.guideKey = "";
     SND.shoot();
   }
   function swap() {
-    if (!canAim()) return;
+    if (!canAim() || recolouring()) return;
     [S.cur, S.next] = [S.next, S.cur]; S.swapT = S.t; SND.swap(); keep();
   }
 
@@ -157,6 +175,7 @@
     const g = S.g, pos = (rr, c2) => [G.cx(g, rr, c2), G.cy(rr)];
     const lx = G.cx(g, r, cc), ly = G.cy(r);
     const res = G.land(g, r, cc, kind);
+    S.landed = res;   // for the test switch: what the shot matched as
     SND.land();
     const pops = res.popped.map(([rr, c2, v]) => { const [x, y] = rr === r && c2 === cc ? [lx, ly] : pos(rr, c2); return { x, y, k: v === G.BURST ? G.BURST : v }; });
     const drops = res.dropped.map(([rr, c2, v]) => { const [x, y] = pos(rr, c2); return { x, y, k: v }; });
@@ -290,6 +309,7 @@
     newLayout(); S.left = pushEvery(); S.pend = S.pend.slice(0, 2);
     if (S.cur < G.ROCK) S.cur = pick();
     if (S.next < G.ROCK) S.next = pick();
+    S.recol = null;
     S.fx = []; S.floats = [];
     S.arrive = { t0: S.t, dur: reduce ? 0.01 : 0.9 };
     S.phase = "aim"; S.guideKey = "";
@@ -481,10 +501,12 @@
     ART.launcher(c, LX, B.LY, S.aim);
     if (lit && !S.show) {
       const sw = S.swapT != null ? ease((S.t - S.swapT) / 0.22) : 1;
-      if (!S.fly || S.fly.d > 40) { ART.drawHalo(c, S.cur, LX, B.LY, R * (0.7 + 0.3 * sw)); ART.drawCell(c, S.cur, LX, B.LY, R * (0.7 + 0.3 * sw), k * dpr, { t: S.t }); }
+      const cu = shown("cur"), rr = R * (0.7 + 0.3 * sw) * cu.s;
+      if (!S.fly || S.fly.d > 40) { ART.drawHalo(c, cu.k, LX, B.LY, rr); ART.drawCell(c, cu.k, LX, B.LY, rr, k * dpr, { t: S.t }); }
+      S.drawn = { cur: cu.k, next: shown("next").k };
     }
     ART.cradle(c, NX, NY + 8, false);
-    if (lit && !S.show) { ART.drawHalo(c, S.next, NX, NY, R * 0.72); ART.drawCell(c, S.next, NX, NY, R * 0.72, k * dpr, { t: S.t }); }
+    if (lit && !S.show) { const nx = shown("next"); ART.drawHalo(c, nx.k, NX, NY, R * 0.72 * nx.s); ART.drawCell(c, nx.k, NX, NY, R * 0.72 * nx.s, k * dpr, { t: S.t }); }
     ART.swapArrows(c, NX + 30, NY - 18, 0.8);
     if (S.show) drawShow(S.show);
     requestAnimationFrame(frame);
@@ -701,7 +723,7 @@
   // ---------- test switches (the smoke robot and picture tools; they work on the live site too) ----------
   function demoBoard(spec, par = 0) {   // spec: rows of characters: . empty, 0-5 colours, # stone
     S.g = { rows: spec.map((s) => { const r = new Array(G.COLS).fill(null); [...s].forEach((ch, i) => { if (ch === "#") r[i] = G.ROCK; else if (ch !== "." && ch !== " ") r[i] = +ch; }); return r; }), par };
-    S.arrive = null; S.push = null; S.guideKey = ""; refreshColours(); hud();
+    S.arrive = null; S.push = null; S.guideKey = ""; refreshColours(false); hud();
   }
   window.__tl = {
     S, G,
@@ -710,7 +732,7 @@
       startRun(diff, seed); S.arrive = null;
       for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + (ART.wob(i, 61) - 0.5) * 1.6; S.aim = a; const tr = G.trace(S.g, LX, B.LY, a); if (tr.cell) { S.fly = null; S.phase = "aim"; resolve(tr.cell[0], tr.cell[1], S.cur); S.cur = S.next; S.next = pick(); } }
       S.fx = []; S.falls = []; S.floats = []; S.push = null; if (S.phase === "settle") { doPush(); S.push = null; } say("");
-      S.phase = "aim"; S.aim = -1.2; S.guideKey = "";
+      S.phase = "aim"; S.aim = -1.2; S.guideKey = ""; S.recol = null;
       const band = fishBand() || [B.LINE - 60, B.LINE - 60];
       S.fishBg = { kind: q.get("fish") || "coelacanth", dir: 1, s: 0.82, y: (band[0] + band[1]) / 2, x: W * 0.42, ext: 60, sp: 0, a: 0.42 };
       return true;
@@ -720,7 +742,7 @@
       startRun("easy", 3); S.arrive = null;
       demoBoard(["023302330", "....11..", "...2302..", "..3023..", "..20330..", "...32..."]);
       S.cur = 1; S.next = 2; S.fishBg = null;
-      resolve(1, 6, 1);
+      resolve(1, 6, 1); S.recol = null;
       return true;
     },
     demoWin() {
@@ -736,6 +758,42 @@
     },
     aim(a) { S.aim = clampAim(a); S.guideKey = ""; },
     fire, swap,
+    // the quick-shot check (Jaime, 2026-12-30): a shot clears the last of one colour, a second shot is tried the moment
+    // it lands, then again once the launcher has shown its new colour. Throws if the colour drawn in the launcher at
+    // the moment of firing is not the colour the shot flies as and matches as. Resolves "ok".
+    async testRecolour() {
+      startRun("easy", 11); S.arrive = null; S.fishBg = null; $("help").open && $("help").close();
+      demoBoard(["111111111", "11111100", "111.....", "11......"]);
+      S.cur = 0; S.next = 0; S.pend = []; S.left = 99; S.recol = null;
+      const fail = (m) => { throw new Error("Trench Lights recolour test: " + m); };
+      const frame1 = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      const until = async (f, ms = 4000) => { const t0 = performance.now(); while (!f()) { if (performance.now() - t0 > ms) fail("timed out"); await frame1(); } };
+      // an aim whose shot lands by the two dark lanterns and pops all three
+      let aim = null;
+      for (let a = -Math.PI + 0.14; a < -0.14 && aim == null; a += 0.004) {
+        const tr = G.trace(S.g, LX, B.LY, a); if (!tr.cell) continue;
+        const g2 = G.copy(S.g); G.land(g2, tr.cell[0], tr.cell[1], 0);
+        if (!G.colours(g2).includes(0) && G.count(g2) > 0) aim = a;
+      }
+      if (aim == null) fail("no aim clears the colour");
+      await frame1();
+      S.aim = aim; fire(); if (!S.fly || S.fly.k !== 0) fail("the first shot did not fly as colour 0");
+      await until(() => !S.fly);
+      if (G.colours(S.g).includes(0)) fail("colour 0 is still on the board");
+      if (S.cur === 0 || S.next === 0) fail("the launcher still holds a colour that left the board");
+      S.aim = -Math.PI / 2; fire();   // the instant it lands: must wait for the change to show
+      if (S.fly) fail("a shot went out before the new colour was shown");
+      await until(() => !recolouring());
+      await frame1();
+      const saw = S.drawn && S.drawn.cur;
+      if (saw !== S.cur) fail(`the launcher draws ${saw} but holds ${S.cur}`);
+      fire(); if (!S.fly) fail("the shot after the change did not go");
+      if (S.fly.k !== saw || S.fly.shown !== saw) fail(`drawn ${saw}, flew as ${S.fly.k}`);
+      await until(() => !S.fly);
+      const became = S.landed && S.landed.became;
+      if (became !== saw) fail(`drawn ${saw}, matched as ${became}`);
+      return "ok";
+    },
     skip() { if (skipper) skipper(); },
   };
   if (q.get("demo") === "mid") window.__tl.demoMid(q.get("diff") || "easy", +(q.get("seed") || 7));

@@ -44,17 +44,104 @@ class TitleScene extends Phaser.Scene {
     });
   }
 
-  // The street: the pizzeria's plaster wall edge to edge, and the pavement the friends stand on.
+  // The street at golden hour (2026-12-30 glow-up): a dusk sky over the roofline, the pizzeria's terracotta plaster
+  // with bricks showing through, festoon lights, a wall lamp with its warm pool of light, a dark base under the
+  // wall, and the pavement the friends stand on. Flat fills only: the glows are rings of plain colour.
   drawStreet(floor) {
-    const v = this.view, A = PIZZA_ART.C, g = this.add.graphics(), x0 = v.x - 4, x1 = v.x + v.w + 4, bot = v.y + v.h + 4;
-    g.fillStyle(0xa9d0a0).fillRect(x0, v.y - 4, x1 - x0, floor - v.y + 4);
-    // the pavement: big slabs, and the kerb
-    g.fillStyle(0xd2a676).fillRect(x0, floor, x1 - x0, bot - floor);
-    g.fillStyle(0xbf8f62).fillRect(x0, floor, x1 - x0, 10);
-    g.lineStyle(2.5, 0xb48357);
+    const v = this.view, g = this.add.graphics(), x0 = v.x - 4, x1 = v.x + v.w + 4, bot = v.y + v.h + 4, portrait = isPortrait(this);
+    const top = v.y - 4, roof = 66;
+    // the evening sky: deep plum, a rosy band where the sun went down, a few stars and a little moon
+    g.fillStyle(0x4b3654).fillRect(x0, top, x1 - x0, roof - top);
+    g.fillStyle(0x8a4d5e).fillRect(x0, roof - 16, x1 - x0, 16);
+    g.fillStyle(0xf3d98e);
+    [[300, 18], [470, 40], [640, 14], [760, 34], [1000, 20], [1120, 40], [-60, 26], [1380, 22]].forEach(([x, y]) => g.fillCircle(x, y, 3));
+    g.fillStyle(0xf7e7bd).fillCircle(560, 28, 15);
+    g.fillStyle(0x4b3654).fillCircle(568, 23, 13);
+    // the cornice along the top of the wall, with a row of little blocks under it
+    g.fillStyle(0x9a553b).fillRect(x0, roof, x1 - x0, 16);
+    g.lineStyle(LINE, OLN).lineBetween(x0, roof, x1, roof).lineBetween(x0, roof + 16, x1, roof + 16);
+    // the plaster wall
+    g.fillStyle(0xbf6f4c).fillRect(x0, roof + 18, x1 - x0, floor - roof - 18);
+    g.fillStyle(0x9a553b);
+    for (let x = Math.floor(x0 / 160) * 160 + 40; x < x1; x += 160) {
+      g.fillRoundedRect(x - 9, roof + 14, 18, 16, 4);
+      g.lineStyle(3, OLN).strokeRoundedRect(x - 9, roof + 14, 18, 16, 4);
+    }
+    // bricks showing through where the plaster has worn away, in little patches
+    const brick = (x, y, w = 46) => {
+      g.fillStyle(0xd3875f).fillRoundedRect(x, y, w, 20, 4);
+      g.lineStyle(2.5, 0x93502f).strokeRoundedRect(x, y, w, 20, 4);
+    };
+    const patch = (x, y, rows) => rows.forEach((n, r) => { for (let i = 0; i < n; i++) brick(x + i * 50 + (r % 2) * 25, y + r * 24); });
+    if (!portrait) {
+      patch(1186, 352, [1, 2, 1]);
+      patch(650, 270, [1, 1]);
+      patch(1100, 520, [1]);
+      patch(-120, 300, [2, 1, 2]);
+      patch(1340, 140, [1, 2]);
+    } else {
+      patch(40, 110, [2, 1]); patch(560, 160, [1, 2]);
+    }
+    // the dark base along the bottom of the wall, under a wooden rail
+    g.fillStyle(0x9a5b3c).fillRect(x0, floor - 72, x1 - x0, 72);
+    g.fillStyle(0xb97a4c).fillRect(x0, floor - 80, x1 - x0, 10);
+    g.lineStyle(LINE, OLN).lineBetween(x0, floor - 80, x1, floor - 80).lineBetween(x0, floor - 70, x1, floor - 70);
+    // the pavement: warm stone slabs, and the kerb
+    g.fillStyle(0xdcbb92).fillRect(x0, floor, x1 - x0, bot - floor);
+    g.fillStyle(0xc49e74).fillRect(x0, floor, x1 - x0, 10);
+    g.lineStyle(2.5, 0xc4a07a);
     for (let x = Math.floor(x0 / 120) * 120; x < x1; x += 120) g.lineBetween(x, floor + 10, x - 20, bot);
     for (let y = floor + 62; y < bot; y += 70) g.lineBetween(x0, y, x1, y);
-    g.lineStyle(LINE, OLN).lineBetween(x0, floor, x1, floor);
+    g.lineStyle(LINE + 1, OLN).lineBetween(x0, floor, x1, floor);
+    if (portrait) return;
+    // festoon lights strung along the top of the wall, each bulb with its own small glow
+    const lights = this.add.graphics().setDepth(0.4);
+    const sag = (xa, xb, dip) => {
+      const pts = [];
+      for (let i = 0; i <= 24; i++) { const t = i / 24; pts.push({ x: xa + (xb - xa) * t, y: 96 + dip * 4 * t * (1 - t) }); }
+      lights.lineStyle(3, OLN).strokePoints(pts);
+      for (let i = 2; i < 24; i += 4) {
+        const p = pts[i];
+        lights.fillStyle(0xe3a07a).fillCircle(p.x, p.y + 12, 12);
+        lights.fillStyle(0x5a4636).fillRect(p.x - 4, p.y, 8, 6);
+        lights.fillStyle(0xf5cd6e).fillCircle(p.x, p.y + 12, 7);
+        lights.lineStyle(2.5, OLN).strokeCircle(p.x, p.y + 12, 7);
+      }
+    };
+    sag(x0 - 40, 250, 20); sag(250, 690, 24);
+    // the wall lamp by the sign, with its warm pool of light on the plaster
+    const lx = 1226, ly = 236;
+    g.fillStyle(0xcd805a).fillCircle(lx, ly + 22, 92);
+    g.fillStyle(0xd9926a).fillCircle(lx, ly + 22, 64);
+    g.fillStyle(0xe6a67c).fillCircle(lx, ly + 22, 40);
+    const lamp = this.add.graphics().setDepth(0.4);
+    lamp.lineStyle(5, OLN).lineBetween(lx + 34, ly - 40, lx + 34, ly - 8).lineBetween(lx + 34, ly - 40, lx, ly - 40).lineBetween(lx, ly - 40, lx, ly - 18);
+    lamp.fillStyle(0x5a4636).fillRoundedRect(lx - 20, ly - 20, 40, 12, 5);
+    lamp.lineStyle(3.5, OLN).strokeRoundedRect(lx - 20, ly - 20, 40, 12, 5);
+    lamp.fillStyle(0xf5cd6e).fillRoundedRect(lx - 15, ly - 8, 30, 46, 8);
+    lamp.lineStyle(3.5, OLN).strokeRoundedRect(lx - 15, ly - 8, 30, 46, 8).lineBetween(lx, ly - 8, lx, ly + 38);
+    lamp.fillStyle(0x5a4636).fillRoundedRect(lx - 18, ly + 36, 36, 9, 4);
+    lamp.lineStyle(3.5, OLN).strokeRoundedRect(lx - 18, ly + 36, 36, 9, 4);
+    // a little lemon tree in a cream pot beside the shop window
+    const tx = 678, tr = this.add.graphics().setDepth(0.55);
+    tr.fillStyle(0x9c6d45, 0.45).fillEllipse(tx, floor + 4, 84, 18);
+    tr.lineStyle(7, OLN).lineBetween(tx, floor - 52, tx, floor - 118);
+    tr.lineStyle(3, 0x8f5a35).lineBetween(tx, floor - 52, tx, floor - 118);
+    // its leafy top: a few round bunches, outlined together
+    const bunches = [[0, -142, 32], [-22, -128, 20], [22, -130, 21], [-14, -164, 19], [15, -164, 19]];
+    tr.lineStyle(LINE * 2, OLN);
+    bunches.forEach(([dx, dy, r]) => tr.strokeCircle(tx + dx, floor + dy, r));
+    tr.fillStyle(0x7fa363);
+    bunches.forEach(([dx, dy, r]) => tr.fillCircle(tx + dx, floor + dy, r));
+    tr.fillStyle(0x9cbf7c).fillCircle(tx - 14, floor - 166, 10).fillCircle(tx - 24, floor - 132, 8);
+    [[-16, -128], [14, -152], [16, -122], [-2, -166]].forEach(([dx, dy]) => {
+      tr.fillStyle(0xf4cf52).fillEllipse(tx + dx, floor + dy, 14, 11);
+      tr.lineStyle(2.5, OLN).strokeEllipse(tx + dx, floor + dy, 14, 11);
+    });
+    tr.fillStyle(0xf4e6ca).fillRoundedRect(tx - 30, floor - 56, 60, 56, 8);
+    tr.lineStyle(LINE, OLN).strokeRoundedRect(tx - 30, floor - 56, 60, 56, 8);
+    tr.fillStyle(0xc2553a).fillRoundedRect(tx - 34, floor - 60, 68, 14, 6);
+    tr.lineStyle(LINE, OLN).strokeRoundedRect(tx - 34, floor - 60, 68, 14, 6);
   }
 
   create() {
@@ -95,9 +182,10 @@ class TitleScene extends Phaser.Scene {
       [lx - 150, lx + 150].forEach(x => { for (let yy = ly - 134; yy < ly - 112; yy += 9) sg.strokeEllipse(x, yy + 4, 7, 10); });
     }
     drawCard(sg, lx - 280, ly - 112, 560, 224, { r: 28 });
+    sg.lineStyle(3, 0xe7caa0).strokeRoundedRect(lx - 266, ly - 98, 532, 196, 18);   // a painted line round the sign
     const sunny = this.add.image(lx - 262, ly - 100, 'sunny').setDisplaySize(132, 132).setAngle(-14).setDepth(4);
     if (!CALM) this.tweens.add({ targets: sunny, angle: -8, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-    addText(this, lx + 6, ly - 34, 'Sunny Slice', 88, THEME.red, { fontStyle: '600' }).setOrigin(0.5).setDepth(4);
+    addText(this, lx + 6, ly - 34, 'Sunny Slice', 76, THEME.title, { fontStyle: '600' }).setOrigin(0.5).setDepth(4);
     addText(this, lx + 6, ly + 40, 'P I Z Z E R I A', 34, THEME.ink, { fontStyle: '600' }).setOrigin(0.5).setDepth(4);
     addText(this, lx + 6, ly + 82, 'Run the busiest pizza kitchen in town!', 23, THEME.inkSoft).setOrigin(0.5).setDepth(4);
 

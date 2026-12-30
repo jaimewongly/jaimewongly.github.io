@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Legs check</title>
+<!-- Legs check (robot): every outfit with legs (overalls, shorts, trousers) on every friend, bare feet, cowboy boots
+     (one-colour and two-tone) and sneakers, drawn by the closet's own code. For each it paints the leg colour a test
+     magenta and compares against the leg shape itself, to find: fur showing inside the leg (a hole in the fill), one
+     leg filled and the other not, and fur between a hem and a shoe top. Run by dress-up/tools/check_legs.py
+     (headless), or open it: ?sheet=overalls (any outfit key) shows that outfit's contact sheet, real colours. -->
+<style>
+body{margin:0;font-family:system-ui,sans-serif;color:#7a4e32;background:#fdf3e7}
+.grid{display:grid;gap:2px;padding:6px}
+.cell{background:#fffdf8;border:1px solid #e6d3bd;font-size:11px;text-align:center}
+.cell.bad{background:#ffd9d4;border-color:#d8323f}
+.cell svg{display:block;margin:0 auto}
+.rowlbl{font-size:12px;font-weight:600;align-self:center}
+h2{margin:6px;font-size:16px}
+</style></head><body><div id="root"></div>
+<script>window.__CLOSET_HEADLESS = 1; window.ERRS = []; addEventListener("error", (e) => ERRS.push(e.message));</script>
+<script src="../../house/js/house-icons.js"></script><script src="../js/cast.js"></script><script src="../js/gifts.js"></script><script src="../js/shoes.js"></script><script src="../js/closet.js"></script>
+<script>
+(function () {
+  const F = CLOSET.FRIENDS, O = window.OUTFITS, MAG = "#ff00ff";
+  // every outfit with legs, its leg-colour tokens, and the leg shape (in the outfit's own frame): what the fill must cover.
+  // Every kind of trousers must fill the whole house leg (LEG, from js/closet.js): a leg cut narrower shows fur at its side
+  const BODY = "M70,158 C60,182 56,206 60,222 C63,236 90,238 96,230 L104,230 C110,238 137,236 140,222 C144,206 140,182 130,158 Z";
+  const mir = (d) => d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${+(200 - x).toFixed(2)},${y}`);
+  const LEG = "M58,198 H100 V210 L96.5,227.5 C86,229 68,228.5 57.5,226 C56,216 56,206 58,198 Z";
+  const OVL = "M40,203 H160 L150,226 C142,218 108,218 100,230 C92,218 58,218 50,226 Z", VSL = "M40,206 H160 L150,226 C142,218 108,218 100,230 C92,218 58,218 50,226 Z";
+  const KINDS = {
+    overalls: { tok: ["n1", "n2"], shape: OVL, inBody: true }, "tee-overalls": { tok: ["n1", "n2"], shape: OVL, inBody: true },
+    vest: { tok: ["v2"], shape: VSL, inBody: true },
+    overshirt: { tok: ["p1", "p2"], shape: `${LEG} ${mir(LEG)}` }, varsity: { tok: ["p1", "p2"], shape: `${LEG} ${mir(LEG)}` },
+    utility: { tok: ["p1", "p2"], shape: `${LEG} ${mir(LEG)}` }, braces: { tok: ["p1", "p2"], shape: `${LEG} ${mir(LEG)}` },
+  };
+  // any other outfit with legs that turns up later fails loudly here: add it to KINDS
+  const legKeys = new Set(SHOES.LEGWEAR);
+  const SHOE_SET = [["none"], ["cowboy", "tan"], ["cowboy", "concho"], ["sneaker", "cherry"]];
+  const outfitPiece = (f) => f.pieces.find((p) => p.marker === "OUTFIT");
+  // the reference: the leg shape alone, magenta, in the same layer as the real one (body slot or the -skirt layer)
+  for (const [k, K] of Object.entries(KINDS)) {
+    const R = K.inBody ? `<defs><clipPath id="lgr"><path d="${BODY}"/></clipPath></defs><path d="${K.shape}" fill="${MAG}" clip-path="url(#lgr)"/>` : `<path d="${K.shape}" fill="${MAG}"/>`;
+    O["__ref-" + k] = K.inBody ? R : "";
+    if (!K.inBody) O["__ref-" + k + "-skirt"] = R;
+  }
+  // a test colourway of each shoe in pure green, to find exactly where the shoes are
+  const G = "#00ff00";
+  SHOES.colours.cowboy.push({ id: "__green", boot: G, shaft: G, stitch: G, heel: G, strap: G, concho: G, in1: G, in2: G });
+  SHOES.colours.cowboy.push({ id: "__green1", boot: G, stitch: G, heel: G });
+  SHOES.colours.sneaker.push({ id: "__green", body: G, trim: G, sole: G, lace: G });
+  O["__bare"] = "";   // an outfit that draws nothing: the friend as under clothes, belly circle gone
+  const VB = (f) => `${(f.dx || 0) + 40} 150 120 100`, SC = 4, W = 120 * SC, H = 100 * SC;
+  function svgOf(f, outfitOpt, shoe) {
+    const p = outfitPiece(f), feet = f.pieces.find((x) => x.marker === "FEET"), sel = CLOSET.selOf(f);
+    const tmp = Object.assign({}, outfitOpt, { id: "__t" });
+    p.options.push(tmp); sel[p.id] = "__t";
+    if (feet) { feet.options.push({ id: "__s", shoe }); sel[feet.id] = shoe[0] === "none" ? "none" : "__s"; }
+    try { return CLOSET.drawFriend(f, sel, VB(f), W).replace("<svg", `<svg width="${W}" height="${H}"`).replace(/^\s*<svg(?![^>]*xmlns=)/, '<svg xmlns="http://www.w3.org/2000/svg"'); }
+    finally { p.options.pop(); if (feet) feet.options.pop(); }
+  }
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx = cv.getContext("2d", { willReadFrequently: true });
+  function px(svg) {
+    return new Promise((ok, no) => { const im = new Image(); im.onload = () => { cx.clearRect(0, 0, W, H); cx.fillStyle = "#fff"; cx.fillRect(0, 0, W, H); cx.drawImage(im, 0, 0, W, H); ok(cx.getImageData(0, 0, W, H).data); };
+      im.onerror = () => no(new Error("svg did not load")); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); });
+  }
+  const isMag = (d, i) => d[i] > 225 && d[i + 1] < 40 && d[i + 2] > 225;
+  const same = (a, b, i) => Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) < 12;
+  const isWhite = (d, i) => d[i] > 250 && d[i + 1] > 250 && d[i + 2] > 250;
+  const isInk = (d, i) => Math.abs(d[i] - 0x7a) + Math.abs(d[i + 1] - 0x4e) + Math.abs(d[i + 2] - 0x32) < 60;
+  // one look: holes (fur where the leg should be), each leg's fill share, fur between hem and shoe top
+  async function check(f, key, shoe) {
+    const K = KINDS[key], nc = {};
+    const sample = outfitPiece(f).options.find((o) => o.outfit === key) || {};
+    Object.assign(nc, sample.nc || {}); for (const t of K.tok) nc[t] = MAG;
+    const A = await px(svgOf(f, { outfit: key, nc, defs: sample.defs }, shoe));
+    const R = await px(svgOf(f, { outfit: "__ref-" + key, nc: {} }, ["none"]));
+    const B = await px(svgOf(f, { outfit: "__bare", nc: {} }, shoe));       // the friend under the clothes, same shoes
+    const B0 = await px(svgOf(f, { outfit: "__bare", nc: {} }, ["none"]));
+    const S = shoe[0] === "none" ? null : await px(svgOf(f, { outfit: key, nc }, [shoe[0], shoe[0] === "cowboy" && !SHOES.colours.cowboy.find((c) => c.id === shoe[1]).shaft ? "__green1" : "__green"]));
+    // the shoe mask, grown by 3 px so the shoes' anti-aliased edges count as shoe
+    const SM = new Uint8Array(W * H);
+    if (S) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (S[i] < 90 && S[i + 1] > 160 && S[i + 2] < 90)
+      for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < W && Y < H) SM[Y * W + X] = 1; } }
+    const isShoe = (i) => SM[i >> 2] === 1;
+        let holes = 0, legL = 0, legR = 0, refL = 0, refR = 0, gap = 0; const holeAt = [];
+    const y0 = (206 - 150) * SC;   // below the waistband: tops hang over it
+    let minx = W, maxx = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (isMag(R, (y * W + x) * 4)) { if (x < minx) minx = x; if (x > maxx) maxx = x; }
+    const mid = (minx + maxx) / 2;
+    // eroded reference: a pixel counts only if its neighbours 3 px away are also in the leg shape (outlines sit on the edge)
+    const inR = (x, y) => x >= 0 && y >= 0 && x < W && y < H && isMag(R, (y * W + x) * 4);
+    for (let y = y0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (!inR(x, y)) continue;
+      const i = (y * W + x) * 4, left = x < mid;
+      left ? refL++ : refR++;
+      if (isMag(A, i)) { left ? legL++ : legR++; continue; }
+      if (!(inR(x - 4, y) && inR(x + 4, y) && inR(x, y - 4) && inR(x, y + 4))) continue;
+      if (isShoe(i)) continue;   // a shoe is over it
+      if (isInk(A, i)) continue;            // outlines, seams, arm lines
+      if (same(A, B0, i) && !isWhite(A, i)) { holes++; if (holeAt.length < 400) holeAt.push([x, y]); }   // the bare friend shows through
+    }
+    // fur between the leg's bottom edge and the top of the shoe, column by column
+    if (S) for (let x = 0; x < W; x++) {
+      let yb = -1, ys = -1;
+      for (let y = y0; y < H; y++) { const i = (y * W + x) * 4; if (isMag(A, i)) yb = y; }
+      if (yb < 0) continue;
+      for (let y = yb + 1; y < H; y++) { const i = (y * W + x) * 4; if (isShoe(i)) { ys = y; break; } }
+      if (ys < 0) continue;
+      for (let y = yb + 1; y < ys; y++) { const i = (y * W + x) * 4; if (!isInk(A, i) && !isShoe(i) && same(A, B0, i) && !isWhite(A, i)) gap++; }
+    }
+    const fl = refL ? legL / refL : 0, fr = refR ? legR / refR : 0;
+    return { f: f.id, key, shoe: shoe.join("-"), holes, fillL: +fl.toFixed(3), fillR: +fr.toFixed(3), gap, holeAt: holeAt.slice(0, 40) };
+  }
+  // every colourway in its real colours: fur showing inside the leg shape (the same pixel as the friend under the clothes)
+  const REFS = {}, BARES = {};
+  async function checkReal(f, o, shoe) {
+    const K = KINDS[o.outfit], rk = f.id + "|" + o.outfit, bk = f.id;
+    const R = REFS[rk] || (REFS[rk] = await px(svgOf(f, { outfit: "__ref-" + o.outfit, nc: {} }, ["none"])));
+    const B0 = BARES[bk] || (BARES[bk] = await px(svgOf(f, { outfit: "__bare", nc: {} }, ["none"])));
+    const A = await px(svgOf(f, o, shoe));
+    let S = null; if (shoe[0] !== "none") S = await px(svgOf(f, { outfit: o.outfit, nc: o.nc, defs: o.defs }, [shoe[0], "__green"]));
+    const inR = (x, y) => x >= 0 && y >= 0 && x < W && y < H && isMag(R, (y * W + x) * 4);
+    const y0 = (206 - 150) * SC; let holes = 0, area = 0, minx = W, maxx = 0; const L = [0, 0], T = [0, 0];
+    for (let y = y0; y < H; y++) for (let x = 0; x < W; x++) if (inR(x, y)) { minx = Math.min(minx, x); maxx = Math.max(maxx, x); }
+    for (let y = y0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (!(inR(x, y) && inR(x - 4, y) && inR(x + 4, y) && inR(x, y - 4) && inR(x, y + 4))) continue;
+      const i = (y * W + x) * 4; let shoeNear = false;
+      if (S) for (let d = -3; d <= 3 && !shoeNear; d++) for (const [X, Y] of [[x + d, y], [x, y + d]]) { const j = (Y * W + X) * 4; if (S[j] < 90 && S[j + 1] > 160 && S[j + 2] < 90) shoeNear = true; }
+      if (shoeNear) continue;
+      area++; const side = x < (minx + maxx) / 2 ? 0 : 1; T[side]++;
+      if (same(A, B0, i) && !isInk(A, i) && !isWhite(A, i)) { holes++; L[side]++; }
+    }
+    return { f: f.id, key: o.outfit, opt: o.id, shoe: shoe.join("-"), holes, area, holesL: L[0], holesR: L[1] };
+  }
+  window.LEGS = {
+    async runReal(onlyFriends) {
+      const out = [];
+      for (const f of F) { const p = outfitPiece(f); if (!p || (onlyFriends && !onlyFriends.includes(f.id))) continue;
+        for (const o of p.options.slice()) { if (!o.outfit || !KINDS[o.outfit]) continue;
+          for (const shoe of [["none"], ["cowboy", "tan"], ["sneaker", "cherry"]]) { if (shoe[0] !== "none" && !SHOES.fits(f.id, shoe[0])) continue; out.push(await checkReal(f, o, shoe)); } } }
+      return out;
+    },
+    one(fid, optId, shoe, size) { const f = F.find((x) => x.id === fid), o = outfitPiece(f).options.find((x) => x.id === optId);
+      return svgOf(f, o, shoe).replace(/width="\d+" height="\d+"/, `width="${size}" height="${Math.round(size * 5 / 6)}"`); },
+    KINDS, SHOE_SET, legKeys: [...legKeys],
+    friends: () => F.filter((f) => outfitPiece(f)).map((f) => f.id),
+    async run(onlyKeys, onlyFriends) {
+      const out = [];
+      for (const k of legKeys) if (!KINDS[k]) out.push({ error: "no leg shape for " + k });
+      for (const f of F) { if (!outfitPiece(f) || (onlyFriends && !onlyFriends.includes(f.id))) continue;
+        for (const key of Object.keys(KINDS)) { if (onlyKeys && !onlyKeys.includes(key)) continue;
+          for (const shoe of SHOE_SET) { if (shoe[0] !== "none" && !SHOES.fits(f.id, shoe[0])) continue; out.push(await check(f, key, shoe)); } } }
+      return out;
+    },
+    // the contact sheet: friends down, shoes across, real colours (the first colourway of that outfit)
+    sheet(key, bad, onlyFriends, size) {
+      const sz = size || 180;
+      const who = F.filter((f) => outfitPiece(f) && (!onlyFriends || onlyFriends.includes(f.id)));
+      let h = `<h2>${key}</h2><div class="grid" style="grid-template-columns:70px repeat(${SHOE_SET.length},1fr)"><div></div>` + SHOE_SET.map((s) => `<div class="cell">${s.join(" ")}</div>`).join("");
+      for (const f of who) {
+        const o = outfitPiece(f).options.find((x) => x.outfit === key);
+        h += `<div class="rowlbl">${f.name}</div>` + SHOE_SET.map((s) => { const b = bad && bad[`${f.id}|${s.join("-")}`];
+          return `<div class="cell${b ? " bad" : ""}">${o && (s[0] === "none" || SHOES.fits(f.id, s[0])) ? svgOf(f, o, s).replace(/width="\d+" height="\d+"/, `width="${sz}" height="${Math.round(sz * 5 / 6)}"`) : "-"}</div>`; }).join("");
+      }
+      document.getElementById("root").innerHTML = h + "</div>";
+    },
+  };
+  const q = new URLSearchParams(location.search);
+  if (q.get("sheet")) LEGS.sheet(q.get("sheet"), null, q.get("w") && q.get("w").split(","), +q.get("px") || 0);
+})();
+</script>
+</body></html>

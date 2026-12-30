@@ -420,7 +420,7 @@
     if (phase === 'show' || phase === 'end') return { big: TITLE };
     if (phase === 'swap') return { big: nameOf(G.friend).toUpperCase() + "'S TURN" };
     if (S.timeUp) return S.tray > 0 ? { big: 'LAST BALLS!' } : { big: "TIME'S UP!" };
-    if (!S.started) return pal ? { big: who + "'S TURN" } : { big: 'READY?', small: 'The clock starts with your first throw' };
+    if (!S.started) return pal ? { big: who + "'S TURN" } : { big: 'Step right up!', small: 'The clock starts with your first throw', stars: true };
     if (G.duo) return { big: pal ? who + "'S TURN" : 'YOUR TURN' };
     return { big: TITLE };
   }

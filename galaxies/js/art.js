@@ -210,8 +210,14 @@ window.THEME = (() => {
     let pupils = [-1, 1].map(s => `<circle cx="${(s * EX + lx * .75).toFixed(2)}" cy="${(EY + 2 + ly * .75).toFixed(2)}" r="${pr}" fill="${O}"/>`).join("");
     if (sp) pupils += [-1, 1].map(s => `<circle cx="${(s * EX + lx * .75 - 1.8).toFixed(2)}" cy="${(EY - .2 + ly * .75).toFixed(2)}" r="1.8" fill="${W}"/>`).join("");
     // sly lids, sloping down toward his nose (none when he's thrilled with his find)
-    const lids = sp ? "" : `<path d="${seg(-EX, EY, r, 206, 8) + seg(EX, EY, r, 172, 334)}" fill="${G}" stroke="${O}" stroke-width="2.3" stroke-linejoin="round"/>`;
+    const lids = sp ? "" : `<path${rest ? ` class="ub-lid"` : ""} d="${lfLids(0, r)}" fill="${G}" stroke="${O}" stroke-width="2.3" stroke-linejoin="round"/>`;
     return rest ? `<g class="ub-eye">${whites}<g class="ub-look">${pupils}</g>${lids}</g>` : whites + pupils + lids;
+  }
+  // both sly lids; u (0..1) lifts them as he looks up at your finger (the same slope, a smaller cap), the way real
+  // eyes open when they look up, so his pupils never vanish under them. u = 0 is his usual look.
+  function lfLids(u = 0, r = 9) {
+    const m = 287, h = (162 - 66 * u) / 2;
+    return seg(-EX, EY, r, m - h, m + h) + seg(EX, EY, r, 180 - m - h, 180 - m + h);
   }
   function lfMouth(m) {
     if (m === "open") return `<path d="M-9-55Q0-52 9-55 7-44 0-44T-9-55Z" fill="${O}" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/><ellipse cy="-47" rx="3.6" ry="1.6" fill="#e0707a"/><path d="${teeth(-7, 7, -54, 3, 4)}" fill="${W}"/>`;
@@ -236,7 +242,7 @@ window.THEME = (() => {
   const lfStar = (x, y, r, c = "#f3d58a") => `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(r / 10).toFixed(3)})" d="M0-10q1.6 8.4 10 10-8.4 1.6-10 10-1.6-8.4-10-10 8.4-1.6 10-10Z" fill="${c === "#ffcdbd" ? "#f5cfa3" : c}" stroke="${O}" stroke-width="${(16 / r).toFixed(2)}" stroke-linejoin="round"/>`;
   const lfTicks = (x, y, s, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})" stroke="${STITCH}" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M0-9v-6M8-6l4-4M-8-6l-4-4"/></g>`;
   const lfPuff = (x, y, s) => `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})" d="M-13 4a6 6 0 0 1 3-10 8 8 0 0 1 15-2 6 6 0 0 1 8 7 4 4 0 0 1 0 5Z" fill="#f4ecdc" stroke="${O}" stroke-width="${(2.2 / Math.max(s, .3)).toFixed(2)}" stroke-linejoin="round"/>`;
-  const lf = { FINDS, findSvg, DX: LF_DX, monster: lfMonster, arm: lfArm, tip: lfTip, eye: lfEye, paw: lfPaw, upPaw: lfUpPaw, star: lfStar, ticks: lfTicks, puff: lfPuff };
+  const lf = { FINDS, findSvg, DX: LF_DX, monster: lfMonster, arm: lfArm, tip: lfTip, eye: lfEye, lids: lfLids, paw: lfPaw, upPaw: lfUpPaw, star: lfStar, ticks: lfTicks, puff: lfPuff };
 
   // the bedroom window: night outside, a crescent moon and three stars, brick curtains tied back with gold
   const curtain = (sx) => `<g transform="translate(30 0) scale(${sx} 1) translate(-30 0)"><path d="M5 5H19Q17 18 12 30Q16 34 15 44Q12 55 5 60Z" fill="${CURTAIN}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>` +
