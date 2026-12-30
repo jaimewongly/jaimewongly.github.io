@@ -212,12 +212,14 @@ window.GS_ART = (function () {
       `<g transform="translate(8 -34)">${flower(10, "#e88f86", "#f6d78a", 10, 1.6)}</g></g></svg>`;
   }
   // the little picture on the seed packet: a sprouting seedling in a terracotta pot
-  function packetPic() {
-    return `<svg viewBox="0 0 60 60"><rect x="2" y="2" width="56" height="56" rx="10" fill="#f6dfb2" stroke="${O}" stroke-width="2.4"/>` +
-      `<path d="M30 40C30 30 29 24 30 16" fill="none" stroke="${O}" stroke-width="4.4" stroke-linecap="round"/><path d="M30 40C30 30 29 24 30 16" fill="none" stroke="${C.leaf}" stroke-width="2.2" stroke-linecap="round"/>` +
-      leaf(30, 30, -58, 16, 7, C.leaf, C.leafLight, 1.6) + leaf(30, 24, 60, 14, 6, "#7fa85a", C.leafLight, 1.6) +
-      `<g transform="translate(30 14)">${flower(8.5, "#e88f86", "#f6d78a", 0, 1.4)}</g>` +
-      `<path d="M16 40H44L41 54H19Z" fill="#c9774f" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/><rect x="14" y="37" width="32" height="6" rx="2" fill="#dd9670" stroke="${O}" stroke-width="2.4"/></svg>`;
+  function packetPic() {   // a paper seed packet: folded top, a flower printed in a sky window, a name band
+    return `<svg viewBox="0 0 60 60"><g stroke="${O}" stroke-linejoin="round" stroke-linecap="round">` +
+      `<path d="M13 9H47L45 55H15Z" fill="#f3dcae" stroke-width="2.6"/><path d="M13 9L16 4H44L47 9Z" fill="#e2bd85" stroke-width="2.2"/>` +
+      `<rect x="18" y="13" width="24" height="25" rx="3" fill="#9cc2d8" stroke-width="2"/>` +
+      `<path d="M30 37V27" stroke="#5d8a50" stroke-width="2.4"/></g>` +
+      leaf(30, 33, -55, 8, 4, C.leaf, C.leafLight, 1.3) +
+      `<g transform="translate(30 23)">${flower(7, "#e88f86", "#f6d78a", 0, 1.3)}</g>` +
+      `<path d="M21 44H39M23 49H37" stroke="#c9a06a" stroke-width="2.4" stroke-linecap="round"/></svg>`;
   }
   // the win card picture: a seed packet with a sunflower on it, a vine around it
   function winThumb(name) {

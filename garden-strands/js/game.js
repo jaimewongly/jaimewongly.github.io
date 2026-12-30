@@ -338,6 +338,8 @@
     // build every flower once (a fixed pool), parked where it ends up, hidden until its moment
     const fx = layers.fx; fx.innerHTML = ""; layers.petals.innerHTML = "";
     const pool = [];
+    // three garden colours only (blush, apricot, lilac) so the gold spanning word still stands out
+    const WIN_BLOOMS = [["#e88f86", "#f6d78a"], ["#f3a77a", "#fff1c8"], ["#b79ad6", "#f6d78a"]];
     const add = (x, y, inner, t, dur, kind, under) => {
       const outer = el("g", { transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})` }, under ? layers.petals : fx);
       const g = el("g", { class: "fl", style: "opacity:0" }, outer); g.innerHTML = inner;
@@ -345,21 +347,21 @@
     };
     const r = A.rng(p.seed + 11);
     order.forEach((k, j) => {
-      const w = p.words[k], col = A.BLOOMS[j % A.BLOOMS.length];
+      const w = p.words[k], col = WIN_BLOOMS[j % WIN_BLOOMS.length];
       w.cells.forEach((c, q) => {
         const [x, y] = geo.at(c), t = plan.words[j] + q * (per / w.cells.length);
-        add(x, y, A.petalRing(R, col[0], 8, r() * 45, col[1]), t, 0.6, "spin", true);
+        add(x, y, A.petalRing(R * 0.8, col[0], 8, r() * 45, col[1]), t, 0.6, "spin", true);
         if (q) { const [ax, ay] = geo.at(w.cells[q - 1]); add((ax + x) / 2, (ay + y) / 2, A.leaf(0, 6, (r() - 0.5) * 60, 15, 7, A.C.leaf, A.C.leafLight, 1.5), t + 0.1, 0.45, "pop"); }
       });
     });
     const sw = p.words[span], sc = sw.cells.slice().sort((a, b) => geo.at(a)[0] - geo.at(b)[0] || geo.at(a)[1] - geo.at(b)[1]);
-    sc.forEach((c, q) => { const [x, y] = geo.at(c); add(x, y, A.petalRing(R, A.C.goldLight, 12, 0, "#f8e3a0"), gold + q * (1.2 / sc.length), 0.7, "spin", true); });
+    sc.forEach((c, q) => { const [x, y] = geo.at(c); add(x, y, A.petalRing(R * 0.88, A.C.goldLight, 12, 0, "#f8e3a0"), gold + q * (1.2 / sc.length), 0.7, "spin", true); });
     // seedlings in the gaps between four discs, opening in a wave out from the golden vine
     const mid = sw.cells.map(geo.at);
     for (let rr = 1; rr < p.rows; rr++) for (let cc = 1; cc < p.cols; cc++) {
       const x = cc * CELL, y = rr * CELL, dist = Math.min(...mid.map(([mx, my]) => Math.hypot(mx - x, my - y))) / CELL;
-      const col = A.BLOOMS[(rr * 3 + cc) % A.BLOOMS.length];
-      add(x, y, A.flower(9.5, col[0], col[1], r() * 72, 1.4), meadow + Math.min(1.6, dist * 0.32) + r() * 0.15, 0.55, "pop");
+      const col = WIN_BLOOMS[(rr + cc) % WIN_BLOOMS.length];
+      add(x, y, A.flower(8, col[0], col[1], r() * 72, 1.4), meadow + Math.min(1.6, dist * 0.32) + r() * 0.15, 0.55, "pop", true);
     }
     if (lite) {   // reduced motion: everything simply fades in at its moment
       pool.forEach((it) => at(Math.min(it.t, 3), () => { it.g.style.opacity = 1; }));

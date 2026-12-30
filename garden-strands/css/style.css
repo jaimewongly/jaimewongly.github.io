@@ -65,6 +65,7 @@ button { cursor: pointer; }
 .word-tag { min-width: 120px; max-width: 100%; padding: 3px 18px; border-radius: 10px; text-align: center; font-weight: 600; font-size: 1.15rem; letter-spacing: 0.08em; line-height: 1.35;
   background: #e8c48a; color: #3f2a1a; border: 2.5px solid var(--ink); box-shadow: 0 3px 0 #9a6b40; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .word-tag:empty { visibility: hidden; }
+.word-tag.live { background: #c4e0f2; color: #1f3a52; box-shadow: 0 3px 0 #6f93ad; }
 .word-tag.say { letter-spacing: 0; font-size: 0.98rem; font-weight: 500; animation: tag-in 0.22s ease-out; }
 .word-tag.good { background: #cfe5a6; color: #20381a; font-weight: 600; }
 .word-tag.gold { background: #f6d47a; color: #4a2f10; font-weight: 600; letter-spacing: 0.04em; }
@@ -88,7 +89,7 @@ button { cursor: pointer; }
 .tool {
   min-height: 44px; padding: 0 16px; border-radius: 999px; border: 2.5px solid var(--ink); background: var(--paper);
   box-shadow: 0 3px 0 var(--ledge); font-size: 1rem; font-weight: 500; color: var(--text);
-  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;
 }
 .tool:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
 .tool:disabled { cursor: default; background: #d9d0c2; color: #8b7d6e; border-color: #8f7a62; box-shadow: 0 3px 0 #6e5a3e; }
