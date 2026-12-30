@@ -309,29 +309,32 @@
     digits(k, W[0], W[1], [[5, 5], [6.6, 3], [7, 0.4]].map(([x, y]) => [x * Math.sign(J[0][0] - W[0]), y]), 1.5, c) +
     J.map((p, i) => { const q = i ? J[i - 1] : W; return i === J.length - 1 ? tube(k, `M${f(q[0])} ${f(q[1])}L${f(p[0])} ${f(p[1])}`, 2.4, c) : bone(k, q[0], q[1], p[0], p[1], 3.8 - i * 0.5, c, i > 0); }).join("") +
     knob(k, W[0], W[1], 3.4, c);
-  const RH_NEAR = [[134, 66], [150, 57], [163, 50], [[180, 43], [196, 37], [210, 32], [224, 27]]];
-  const RH_FAR = [[128, 64], [113, 55], [100, 49], [[86, 43], [72, 37], [60, 32], [48, 27]]];
+  // the wings spread wide and arched, elbows up and the long wing fingers sweeping out and down to their tips
+  const RH_NEAR = [[134, 66], [146, 53], [162, 45], [[182, 40], [202, 41], [220, 47], [236, 56]]];
+  const RH_FAR = [[128, 64], [116, 51], [100, 43], [[80, 38], [60, 39], [42, 45], [26, 54]]];
   const rhSkin = (k, S, E, W, J, back) => skin(k, `M${f(S[0])} ${f(S[1])}L${f(E[0])} ${f(E[1])}L${f(W[0])} ${f(W[1])}` + J.map(([x, y]) => `L${f(x)} ${f(y)}`).join("") +
     `Q${f(back[0])} ${f(back[1])} ${f(back[2])} ${f(back[3])}Z`);
   A.add("rhampho", {
     box: [-6, 0, 250, 124], pose: "fly",
     order: ["farSkin", "farWing", "nearSkin", "vane", "tail", "legFar", "spine", "ribs", "pelvis", "legNear", "nearWing", "neck", "skull"],
     parts: {
-      farSkin: (k) => rhSkin(k, ...RH_FAR, [80, 66, 112, 72]),
-      nearSkin: (k) => rhSkin(k, ...RH_NEAR, [182, 70, 116, 74]),
+      farSkin: (k) => rhSkin(k, ...RH_FAR, [64, 66, 112, 72]),
+      nearSkin: (k) => rhSkin(k, ...RH_NEAR, [196, 70, 118, 74]),
       farWing: (k) => rhWing(k, ...RH_FAR, k.far),
       nearWing: (k) => rhWing(k, ...RH_NEAR, k.bone),
       // the long stiff tail, its bones bound by thin rods, ending in the diamond-shaped vane
       tail: (k) => chain(k, [[16, 82], [58, 79], [104, 72]], 22, 1.6, 4.4, 0) + `<path d="M22 80L100 71.6M22 83.2L100 74.4" stroke="${k.bone2}" stroke-width=".9" stroke-linecap="round" fill="none"/>`,
-      vane: (k) => skin(k, "M19 82Q16 72 11 72Q6 74 1 81Q5 89 10 91Q16 89 19 82Z") + (k.ghost ? "" : `<path d="M19 82Q16 72 11 72Q6 74 1 81Q5 89 10 91Q16 89 19 82Z" fill="none" stroke="${k.O}" stroke-width="1.2" stroke-linejoin="round"/>`),
+      // the tall diamond-shaped vane at the tail's tip, with the tail's last bones running through it
+      vane: (k) => { const d = "M21 82Q18 70 10 66Q3 72 -2 82Q3 93 10 98Q18 94 21 82Z";
+        return skin(k, d) + (k.ghost ? "" : `<path d="${d}" fill="none" stroke="${k.O}" stroke-width="1.2" stroke-linejoin="round"/>`) + tube(k, "M1 82L18 82", 1.4); },
       spine: (k) => chain(k, [[104, 72], [120, 68], [138, 64]], 6, 6.4, 7.4, 0.6),
       ribs: (k) => ribs(k, [[104, 72], [120, 68], [138, 64]], [112, 118, 124, 130], [12, 15, 15, 12], 2.4),
       pelvis: (k) => shape(k, "M98 72C100 67 112 66 116 70C115 75 110 78 104 78C99 77 97 75 98 72Z") + hole(k, 107, 73.4, 1.8, 1.4),
       legFar: (k) => bone(k, 110, 75, 112, 87, 3.6, k.far) + bone(k, 112, 87, 108, 97, 3, k.far) + digits(k, 108, 97, [[-3, 5], [0, 5.6], [2.6, 5]], 1.3, k.far),
       legNear: (k) => bone(k, 106, 76, 104, 89, 3.8) + bone(k, 104, 89, 98, 99, 3.2) + digits(k, 98, 99, [[-4, 5], [-1, 6], [2, 5.4]], 1.4),
-      neck: (k) => chain(k, [[138, 64], [154, 74], [170, 84]], 5, 6.4, 5.4, 0.4),
+      neck: (k) => chain(k, [[138, 64], [150, 66], [162, 70]], 4, 6.4, 5.4, 0.4),
       // the long low head with a pointed, toothless tip, and long teeth that lean forward
-      skull: (k) => put(173, 87, 6, 1, skullOf(
+      skull: (k) => put(164, 73, 8, 0.96, skullOf(
         (k2) => [8, 14, 20, 26, 32].map((x, i) => spike(k2, x, 0.6, -58 - i * 3, 5.4 - i * 0.3, 2, k2.ghost ? k2.bone : "#fffaf0", 0, false, 0.4)).join("") +
           shape(k2, "M-1 0L44 -0.4C47 0.6 46 2.4 43 2.6L4 4C0 4 -2 2 -1 0Z") + shadeLine(k2, "M3 2.6Q22 2.4 42 1.2", 1.2),
         (k2) => [6, 12, 18, 24, 30].map((x, i) => spike(k2, x, -0.4, 52 + i * 3, 6.4 - i * 0.4, 2.2, k2.ghost ? k2.bone : "#fffaf0", 0, false, 0.4)).join("") +
@@ -375,17 +378,18 @@
 
   // ======================= Edaphosaurus: a sail with little crossbars on its spines, a barrel body and a tiny head =======================
   const DM = (n) => reuse("dimetro", n), EDA_BACK = [[80, 86], [116, 81], [152, 86]];
-  const EDA_SAIL = [20, 32, 41, 47, 51, 53, 53, 51, 47, 41, 32, 20];
+  const EDA_SAIL = [22, 36, 46, 52, 54, 52, 46, 36, 22];
   A.add("edapho", {
     toe: 125,
     order: ["legFar", "foreFar", "tail", "sail", "spine", "ribs", "pelvis", "legNear", "foreNear", "neck", "skull"],
     parts: {
       tail: DM("tail"), pelvis: DM("pelvis"), legFar: DM("legFar"), legNear: DM("legNear"), foreFar: DM("foreFar"), foreNear: DM("foreNear"), neck: DM("neck"),
       // the sail, and on each spine a few little crossbars, like twigs
-      sail: (k) => sail(k, EDA_BACK, EDA_SAIL, 3, 0.04, 5) + EDA_SAIL.map((h, i) => {
+      // nine spines, spaced out, each crossed by little bars like a tree's twigs (the bars sit across the spine)
+      sail: (k) => sail(k, EDA_BACK, EDA_SAIL, 2.8, 0.04, 5) + EDA_SAIL.map((h, i) => {
         const p = along(EDA_BACK, (i + 0.5) / EDA_SAIL.length);
         let out = "";
-        for (let y = 14 + (i % 3) * 5, j = 0; y < h - 8; y += 16, j++) { const x = p.x - y * 0.04, sd = j % 2 ? 1 : -1; out += tube(k, `M${f(x)} ${f(p.y - y)}l${f(sd * 3.4)} ${f(-1.6)}`, 1.5); }
+        for (let y = 15 + (i % 2) * 7; y < h - 8; y += 15) { const x = p.x - y * 0.04, w = 2.3 - (y / h) * 0.6; out += tube(k, `M${f(x - w)} ${f(p.y - y + 0.6)}L${f(x + w)} ${f(p.y - y - 0.6)}`, 1.4); }
         return out; }).join(""),
       spine: (k) => chain(k, EDA_BACK, 9, 8.6, 8.6, 0.3),
       // a wide barrel of a body for a plant-eater's long gut
