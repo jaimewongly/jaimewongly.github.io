@@ -159,3 +159,18 @@ Her picks (2026-12-29): the dress colours stay as they were; every boys' slot to
 stone, teal with olive jeans; braces dark ochre, teal with an oat shirt); the six tonal utility sets replaced the
 live six; white-shirt braces 1 (denim blue) and 4 (dark ochre) were added. Saved picks of a removed id wear its
 replacement through `MOVED` beside `chosen()` in closet.js; add to it whenever a colourway id goes away.
+
+## Shoes (the Feet tab)
+
+Cowboy boots and low-top sneakers (2026-12-30). `dress-up/js/shoes.js` holds the drawings, each friend's feet
+(`anchors`), the colourways and the layering; closet.js adds the Feet tab from it, and `build_visit.py` packs it into
+visit.js, so visiting friends wear their shoes. `dress-up/tools/shoes.html` is the phone try-on page (`?sheet=1` the
+lineup sheet, `?sheet=hems` every outfit shape on every friend).
+
+- Each shoe is drawn side-on with its toe pointing outward (the Jazz Jam recipe), and the two close up to touch in the
+  middle, so no tummy shows between them.
+- **Over leg wear, under dresses** (Jaime): boots go over trousers, jeans, overalls and shorts (tucked in), and under
+  dresses and skirts, whose hems cover the tops. A new outfit key is a dress unless it's added to `SHOES.LEGWEAR`.
+- Boots are 30% shorter than the first draw; sneakers are low-tops with a wide, rounded top. Flip-flops were tried and
+  dropped.
+- Blueberry's hooves take boots only; Rosie the teapot wears smaller shoes over the bottom of her pot.

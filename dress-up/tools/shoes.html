@@ -44,8 +44,7 @@ h1{margin:4px 0 2px;text-align:center;font-size:22px;font-weight:600}
 .rowlbl{font-size:13px;font-weight:600;align-self:center;text-align:right;padding-right:4px}
 </style></head><body>
 <script>window.__CLOSET_HEADLESS = 1; window.ERRS = []; addEventListener("error", (e) => ERRS.push(e.message));</script>
-<script src="../../house/js/house-icons.js"></script><script src="../js/cast.js"></script><script src="../js/closet.js"></script>
-<script src="../js/shoes.js"></script>
+<script src="../../house/js/house-icons.js"></script><script src="../js/cast.js"></script><script src="../js/gifts.js"></script><script src="../js/shoes.js"></script><script src="../js/closet.js"></script>
 <div id="root"></div>
 <script>
 (function () {
@@ -53,15 +52,12 @@ h1{margin:4px 0 2px;text-align:center;font-size:22px;font-weight:600}
   // what they wear on top: their usual look, or a closet outfit (to check the shoes sit under the hems)
   const TOPS = [{ id: "usual", label: "Usual" }, { id: "os-teal", label: "Jeans" }, { id: "sd-coral", label: "Sundress" }, { id: "ov-denim", label: "Overalls" }, { id: "br-brick", label: "Trousers" }];
   const outfitPiece = (f) => f.pieces.find((p) => p.marker === "OUTFIT");
-  // the friend, drawn by the closet, with the shoes put into their cast drawing first
+  // the friend, drawn by the closet itself, wearing those shoes (its Feet tab) and that outfit
   function wearing(f, style, colour, top, vb, px) {
-    const C = CAST[f.id], orig = C.svg, sel = CLOSET.selOf(f), p = outfitPiece(f);
-    let hem = null;
-    if (p && top && top !== "usual") { const o = p.options.find((x) => x.id === top);
-      if (o) { sel[p.id] = o.id; if (!(window.OUTFITS || {})[o.outfit + "-skirt"]) hem = 221; } }
-    if (style && style !== "none" && SHOES.fits(f.id, style)) C.svg = SHOES.dress(orig, f.id, style, colour, { hem });
-    try { return CLOSET.drawFriend(f, sel, vb || "-10 -40 220 290", px || 300).replace("<svg", `<svg width="${px || 300}"`); }
-    finally { C.svg = orig; }
+    const sel = CLOSET.selOf(f), p = outfitPiece(f), feet = f.pieces.find((x) => x.marker === "FEET");
+    if (p && top && top !== "usual" && p.options.some((x) => x.id === top)) sel[p.id] = top;
+    if (feet) sel[feet.id] = style && style !== "none" ? `${style}-${colour}` : "none";
+    return CLOSET.drawFriend(f, sel, vb || "-10 -40 220 290", px || 300).replace("<svg", `<svg width="${px || 300}"`);
   }
   // one shoe on its own, for the colour swatches
   const swatch = (style, colour) => `<svg viewBox="40 200 120 46">${SHOES.draw("daisy", style, colour)}</svg>`;
@@ -105,18 +101,27 @@ h1{margin:4px 0 2px;text-align:center;font-size:22px;font-weight:600}
   function sheet(kind) {
     document.body.className = "sheet";
     let h = "";
-    if (kind === "feet") {
+    if (kind === "hems") {
+      // the hem check: cowboy boots under one colourway of every outfit shape, on every friend (?w= picks friends)
+      const who = q.get("w") ? q.get("w").split(",") : F.map((f) => f.id);
+      const f0 = F.find((f) => outfitPiece(f)), keys = [];
+      for (const o of outfitPiece(f0).options) if (o.outfit && !keys.some((k) => k.outfit === o.outfit)) keys.push(o);
+      h += `<div class="grid" style="grid-template-columns:64px repeat(${keys.length},1fr)"><div></div>` + keys.map((o) => `<div class="cell">${o.outfit}</div>`).join("");
+      for (const id of who) { const f = F.find((x) => x.id === id), p = f && outfitPiece(f); if (!p) continue;
+        h += `<div class="rowlbl">${f.name}</div>` + keys.map((o) => `<div class="cell">${p.options.some((x) => x.id === o.id) ? wearing(f, "cowboy", "rodeo", o.id, "40 170 120 76", +q.get("px") || 120) : "-"}</div>`).join(""); }
+      h += "</div>";
+    } else if (kind === "feet") {
       // a close-up of the feet, big: every colourway of one style (?s=) on one friend (?w=)
       const f = F.find((x) => x.id === (q.get("w") || "daisy")), s = q.get("s") || "cowboy";
       h += `<div class="grid" style="grid-template-columns:repeat(4,1fr)">` + SHOES.colours[s].map((c) => `<div class="cell">${wearing(f, s, c.id, q.get("t") || "usual", "40 190 120 56", 380)}${c.label}</div>`).join("") + `</div>`;
     } else if (kind === "all") {
-      // every friend: boots, sneakers, flip-flops bare; boots under jeans, a sundress, overalls; then a feet close-up
-      const cols = [["cowboy", "tan", "usual"], ["sneaker", "cherry", "usual"], ["flipflop", "coral", "usual"], ["cowboy", "star", "os-teal"], ["cowboy", "heart", "sd-coral"], ["cowboy", "turquoise", "ov-denim"], ["sneaker", "sky", "br-brick"]];
+      // every friend: boots and sneakers bare; boots under jeans, a sundress, overalls; then a feet close-up
+      const cols = [["cowboy", "tan", "usual"], ["sneaker", "cherry", "usual"], ["cowboy", "star", "os-teal"], ["cowboy", "heart", "sd-coral"], ["cowboy", "turquoise", "ov-denim"], ["sneaker", "sky", "br-brick"]];
       const who = q.get("w") ? q.get("w").split(",") : F.map((f) => f.id);
-      h += `<div class="grid" style="grid-template-columns:64px repeat(${cols.length + 2},1fr)"><div></div>${cols.map(([s, c, t]) => `<div class="cell"><b>${s}</b><br>${t}</div>`).join("")}<div class="cell"><b>boot feet</b></div><div class="cell"><b>flip feet</b></div>`;
+      h += `<div class="grid" style="grid-template-columns:64px repeat(${cols.length + 1},1fr)"><div></div>${cols.map(([s, c, t]) => `<div class="cell"><b>${s}</b><br>${t}</div>`).join("")}<div class="cell"><b>boot feet</b></div>`;
       for (const id of who) { const f = F.find((x) => x.id === id); if (!f) continue;
         h += `<div class="rowlbl">${f.name}</div>` + cols.map(([s, c, t]) => `<div class="cell">${wearing(f, s, c, t, "-10 -40 220 290", 150)}</div>`).join("") +
-          `<div class="cell">${wearing(f, "cowboy", "sunflower", "usual", "30 180 140 70", 200)}</div><div class="cell">${wearing(f, "flipflop", "hibiscus", "usual", "30 180 140 70", 200)}</div>`; }
+          `<div class="cell">${wearing(f, "cowboy", "sunflower", "usual", "30 180 140 70", 200)}</div>`; }
       h += "</div>";
     } else {
       // the town lineup, everyone in cowboy boots (each a different colourway), then every style and colourway
