@@ -149,7 +149,7 @@ window.SND = (() => {
 
   // loudness of each sound. The crumble is the sound heard most; its recipe and level start from Hoodoo Digs' measured
   // hammer (-33/-30), the piece pop from its found ding, the win tune from its measured win level (-22).
-  const LAB_LEVEL = { tap: 3.6, pick: 3.0, crumble: 2.27, pop: 1.2, nope: 6.3, gold: 1.5, fault: 2.2, fall: 2.6, thunder: 2.2, crystal: 1.6, set: 3.0, layer: 1.6, win: 1.99, drop: 2.6, clack: 3.4, chime: 1.9, run: 1.5, chain: 2.0, reveal: 1.5, tease: 1.6, perfect: 1.6 };
+  const LAB_LEVEL = { tap: 3.6, pick: 3.0, crumble: 2.27, pop: 1.2, nope: 6.3, gold: 1.5, fault: 2.2, fall: 2.6, thunder: 2.2, crystal: 1.6, set: 3.0, layer: 1.6, win: 1.99, drop: 2.6, clack: 3.4, chime: 1.9, run: 1.5, chain: 2.0, reveal: 1.5, tease: 1.6, perfect: 1.6, descend: 1.6 };
   const RUN = [LN.D5, LN.E5, LN.Gb5, LN.A5, LN.B5, LN.D6, LN.E6, LN.Gb6, LN.A6];
   function buzz(kind, at = 0) {
     if (!window.cozyHaptic) return;
@@ -252,6 +252,14 @@ window.SND = (() => {
     setStone() { lab(LAB_LEVEL.set, (v) => { tri(v, { f: 300, to: 180, dur: 0.18, vol: 0.09, lp: 900 }); v.noise({ filter: "bandpass", f: 700, dur: 0.12, vol: 0.04, q: 2 }); }); },
     // a layer dug through: a little rising run
     layer(at = 0.05) { buzz("success", at); lab(LAB_LEVEL.layer, (v) => [LN.D5, LN.F5, LN.A5, LN.D6].forEach((fq, i) => v.bell({ at: i * 0.1, f: fq, vol: 0.06, parts: LINST.glock, wet: 0.3 })), at); },
+    // digging down to a new era: a soft low rumble of rock going by, and four notes stepping down (up for a fresh cliff)
+    descend(up) {
+      buzz("light");
+      const notes = up ? [LN.D5, LN.F5, LN.A5, LN.D6] : [LN.A5, LN.F5, LN.D5, LN.A4];
+      lab(LAB_LEVEL.descend, (v) => { v.noise({ filter: "lowpass", f: up ? 300 : 700, to: up ? 900 : 200, glide: 0.9, dur: 1.0, vol: 0.07, attack: 0.15 });
+        tri(v, { f: up ? 70 : 110, to: up ? 120 : 60, dur: 0.9, vol: 0.06, lp: 400, attack: 0.1 });
+        notes.forEach((fq, i) => v.bell({ at: 0.15 + i * 0.18, f: fq, vol: 0.045, parts: LINST.musicBox, wet: 0.4 })); });
+    },
     chime(at = 0.05) { buzz("success", at); lab(LAB_LEVEL.chime, (v) => { v.bell({ f: LN.A5, vol: 0.06, parts: LINST.glock, wet: 0.3 }); v.bell({ at: 0.08, f: LN.D6, vol: 0.06, parts: LINST.glock, wet: 0.3 }); }, at); },
     // a bone landing in the win show, and the skull's clack
     drop(at = 0) { lab(LAB_LEVEL.drop, (v) => { tri(v, { f: 180, to: 110, dur: 0.12, vol: 0.12, lp: 800 }); v.noise({ at: 0.01, filter: "lowpass", f: 1200, to: 400, dur: 0.18, vol: 0.05 }); }, at, musicBus); },

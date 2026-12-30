@@ -7,7 +7,8 @@
  *   STRATA_BOARD.hasMove(b), .left(b), .bonus(left), .fossilsLeft(b), .clone(b)
  * A cell is null or { id, k (rock kind 0..4; -1 none), sp (special or ""), n (setting stone's taps left), piece }.
  *   rock: k >= 0. Specials on a rock: "gold" (x3), "fault" (every block of its rock crumbles), "fall" (a new row
- *   tumbles in), "set" (sets into ironstone when n reaches 0). Blocks of their own (k -1): "crystal" (joins any rock),
+ *   tumbles in), "set" (sets into ironstone when n reaches 0). Blocks of their own (k -1): "crystal" (joins every
+ *   group of rock touching it, all colours, into one crumble),
  *   "thunder" (tap it alone: breaks the 8 round it), "iron" (only thunder breaks it), "fossil" (holds piece; falls with
  *   the rock; freed when it reaches the bottom row).
  * steps (for the animation): { kind: "crumble", cells: [{ r, c, id }] }, { kind: "fall", moves: [{ id, r, c }] },
@@ -66,15 +67,33 @@ window.STRATA_BOARD = (() => {
     }
     return out.some(([r, c]) => b.g[r][c].k === k) ? out : [];
   }
+  // A crystal joins EVERY group of rock touching it, of any colour, each with its whole connected group (Jaime
+  // 2026-12-30), so tapping the crystal, or any rock in one of those groups, crumbles them all together as one.
+  // (mode "biggest", the old rule, only for tools/sim.html's comparison: it joined just the biggest group touching it.)
+  const opts = { crystal: "all" };
+  function crystalJoin(b, start) {
+    const seen = new Set(), out = [], push = (g) => g.forEach(([r, c]) => { const key = r * 64 + c; if (!seen.has(key)) { seen.add(key); out.push([r, c]); } });
+    push(start);
+    for (let i = 0; i < out.length; i++) {
+      const [r, c] = out[i], y = b.g[r][c]; if (!y || y.sp !== "crystal" || y._j) continue;
+      y._j = 1;
+      for (let k = 0; k < b.kinds; k++) push(flood(b, r, c, k));
+    }
+    out.forEach(([r, c]) => { delete b.g[r][c]._j; });
+    return out;
+  }
+  const hasCrystal = (b, g) => g.some(([r, c]) => b.g[r][c].sp === "crystal");
   function groupAt(b, r, c) {
     const x = at(b, r, c); if (!x) return [];
     if (x.sp === "thunder") return [[r, c]];
-    if (isRock(x)) { const g = flood(b, r, c, x.k); return g.length >= (b.min || 2) ? g : []; }
-    if (x.sp === "crystal") {   // a crystal joins the biggest group touching it
-      let best = [];
-      for (let k = 0; k < b.kinds; k++) { const g = flood(b, r, c, k); if (g.length > best.length) best = g; }
-      return best.length >= (b.min || 2) ? best : [];
+    const min = b.min || 2;
+    if (opts.crystal === "biggest") {
+      if (isRock(x)) { const g = flood(b, r, c, x.k); return g.length >= min ? g : []; }
+      if (x.sp === "crystal") { let best = []; for (let k = 0; k < b.kinds; k++) { const g = flood(b, r, c, k); if (g.length > best.length) best = g; } return best.length >= min ? best : []; }
+      return [];
     }
+    if (isRock(x)) { let g = flood(b, r, c, x.k); if (hasCrystal(b, g)) g = crystalJoin(b, g); return g.length >= min ? g : []; }
+    if (x.sp === "crystal") { const g = crystalJoin(b, [[r, c]]); return g.some(([rr, cc]) => isRock(b.g[rr][cc])) && g.length >= min ? g : []; }
     return [];
   }
   function hasMove(b) {
@@ -181,5 +200,5 @@ window.STRATA_BOARD = (() => {
 
   const clone = (b) => JSON.parse(JSON.stringify(b));
   const restore = (o) => { const b = clone(o); let m = 0; b.g.flat().forEach((x) => { if (x && x.id > m) m = x.id; }); if (m >= nid) nid = m + 1; return b; };
-  return { make, groupAt, tap, hasMove, left, fossilsLeft, bonus, points, clone, restore, isRock };
+  return { make, groupAt, tap, hasMove, left, fossilsLeft, bonus, points, clone, restore, isRock, opts };
 })();
