@@ -8,6 +8,8 @@
  *                                          It never plays anything and adds no second celebration: it is part of the card. badge: false
  *                                          leaves out "New find!" (a find seen before).
  *   FIND_CARD.open(item, { list, i })   -> opens the plaque over everything (list: the other finds, for Previous/Next).
+ *   FIND_CARD.readButton(item | () => item)  -> a small "Read about it" button, for a card that already shows its find big
+ *   FIND_CARD.plant(PLANT_REWARD.give() result)  -> the item for a plant (the Conservatory's plaque words)
  *   FIND_CARD.close(), FIND_CARD.isOpen()
  *
  * An item: { name, fact, from ("Found in Beetle Match, December 30, 2026"), art (svg/img html), bg (the frame's colour),
@@ -58,6 +60,10 @@
   .fc-strip .fc-txt small { display: none; }
   .fc-strip .fc-it { flex: 1 1 auto; width: auto; min-height: 40px; }
   .fc-strip.many .fc-it { flex: 0 0 auto; width: auto; padding: 3px; } .fc-strip.many .fc-txt { display: none; } }
+.fc-read { display: flex; width: fit-content; align-items: center; gap: 5px; margin: 7px auto 1px; min-height: 40px; padding: 0 14px 0 10px; background: #fffdf8; color: ${INK}; border: 2.5px solid ${INK}; border-radius: 999px; box-shadow: 0 3px 0 ${INK}; font: inherit; font-size: 14.5px; font-weight: 700; line-height: 1; cursor: pointer; vertical-align: middle; -webkit-tap-highlight-color: transparent; }
+.fc-read svg { width: 19px; height: 19px; flex: none; }
+.fc-read:active { transform: translateY(3px); box-shadow: none; }
+.fc-read:focus-visible { outline: 3px solid ${GOLD}; outline-offset: 2px; }
 .fc-modal { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); background: rgba(122, 78, 50, .5); overflow-y: auto; font-family: inherit; color: ${INK}; box-sizing: border-box; }
 .fc-modal *, .fc-modal *::before { box-sizing: border-box; }
 .fc-card { width: 100%; max-width: 330px; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; text-align: center; background: #e8c069; border: 3px solid ${INK}; border-radius: 20px; box-shadow: 0 5px 0 ${INK}; padding: 14px 14px 12px; position: relative; outline: none; margin: auto; }
@@ -173,5 +179,26 @@
   // "Found in Beetle Match, December 30, 2026" (the museum plaque's own line)
   const foundIn = (game, at) => `Found in ${game}${when(at || today()) ? ", " + when(at || today()) : ""}`;
 
-  window.FIND_CARD = { open, close, strip, isOpen: () => !!cur, foundIn, when, BOOK };
+  // a small "Read about it" button for a win card that already shows its find big (the plant games). item: an item, or a
+  // function that makes one when tapped (a plant's drawing may still be loading when the card first shows)
+  function readButton(item, opts) {
+    css();
+    const b = document.createElement("button"); b.type = "button"; b.className = "fc-read";
+    b.innerHTML = `${BOOK}<span>${esc((opts && opts.label) || "Read about it")}</span>`;
+    b.addEventListener("click", (e) => { e.stopPropagation(); e.preventDefault(); const it = typeof item === "function" ? item() : item; if (it) open(it); });
+    b.addEventListener("pointerdown", (e) => e.stopPropagation());
+    return b;
+  }
+  // a plant from PLANT_REWARD.give() as the Conservatory's plaque shows it: its drawing, name, the game and day it was
+  // found, its fact, and the "Now growing in the Conservatory" line
+  function plant(r) {
+    if (!r || !r.name) return null;
+    const R = window.PLANT_REWARD; let at = "", by = r.game;
+    try { const c = R.collection(); at = (c.at || {})[r.id] || ""; by = (c.from || {})[r.id] || r.game; } catch (e) { /* the day it was found isn't known */ }
+    const games = (R && R.GAMES) || {};
+    return { name: r.name, fact: r.fact, art: r.svg ? r.svg(170) : "", bg: "#e4ecd6", eyebrow: r.fresh ? "New in the Conservatory" : "Growing in the Conservatory",
+      from: games[by] ? foundIn(games[by], at) : "", hall: r.line || "" };
+  }
+
+  window.FIND_CARD = { open, close, strip, readButton, plant, isOpen: () => !!cur, foundIn, when, BOOK };
 })();
