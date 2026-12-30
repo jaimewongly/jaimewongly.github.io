@@ -11,7 +11,7 @@
 <script src="../js/art.js"></script>
 <script>
 (function () {
-  const q = new URLSearchParams(location.search), CELL = ART.CELL, PAD = ART.PAD;
+  const q = new URLSearchParams(location.search), CELL = ART.CELL, RIM = ART.RIM;
   let p;
   // the first garden from ?seed= on whose last can waters at least two beds (so a bed is still waiting for it)
   for (let seed = +(q.get("seed") || 12); ; seed++) {
@@ -21,7 +21,7 @@
   }
   const cans = p.sol.slice(0, -1), W = p.C * CELL, H = p.R * CELL;
   const svg = document.getElementById("board");
-  svg.setAttribute("viewBox", `${-PAD - 4} ${-PAD - 4} ${W + 2 * PAD + 8} ${H + 2 * PAD + 44}`);
+  svg.setAttribute("viewBox", `${-RIM - 4} ${-RIM - 4} ${W + 2 * RIM + 8} ${H + 2 * RIM + 46}`);
   svg.innerHTML = ART.picture(p, cans, { seed: 5 });
   document.fonts.ready.then(() => { document.title = "ready"; });
 })();
