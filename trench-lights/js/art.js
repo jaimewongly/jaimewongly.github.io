@@ -615,10 +615,16 @@ window.TL_ART = (() => {
       const cw = c.canvas.width, ch = c.canvas.height;
       if (!scratch) scratch = document.createElement("canvas");
       if (scratch.width !== cw || scratch.height !== ch) { scratch.width = cw; scratch.height = ch; }
-      const sc = scratch.getContext("2d"); sc.setTransform(1, 0, 0, 1, 0, 0); sc.clearRect(0, 0, cw, ch);
+      // only the fish's own patch of the canvas is cleared and copied (its box, plus room for the wave and the gulp)
+      const sp = SPEC[kind], fw = (b.bw + 2 * b.m) * b.k, fh = (b.bh + 2 * b.m) * b.k, X0 = -sp.at[0] - (sp.mouth[0] + b.m) * b.k, Y0 = sp.at[1] - (sp.mouth[1] + b.m) * b.k, pad = sp.wave[0] + 8;
+      const M = c.getTransform().translate(x, y).scale(-s * dir, s), xs = [], ys = [];
+      [[X0 - pad, Y0 - pad], [X0 + fw + pad, Y0 - pad], [X0 - pad, Y0 + fh + pad], [X0 + fw + pad, Y0 + fh + pad]].forEach(([px, py]) => { xs.push(M.a * px + M.c * py + M.e); ys.push(M.b * px + M.d * py + M.f); });
+      const rx = Math.max(0, Math.floor(Math.min(...xs))), ry = Math.max(0, Math.floor(Math.min(...ys))), rw = Math.min(cw, Math.ceil(Math.max(...xs))) - rx, rh = Math.min(ch, Math.ceil(Math.max(...ys))) - ry;
+      if (rw <= 0 || rh <= 0) return;
+      const sc = scratch.getContext("2d"); sc.setTransform(1, 0, 0, 1, 0, 0); sc.clearRect(rx, ry, rw, rh);
       sc.setTransform(c.getTransform()); sc.globalAlpha = 1;
       fishSolid(sc, b, kind, x, y, s, t, dir, glow, gulp);
-      c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = a; c.drawImage(scratch, 0, 0); c.restore();
+      c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = a; c.drawImage(scratch, rx, ry, rw, rh, rx, ry, rw, rh); c.restore();
       return;
     }
     fishSolid(c, b, kind, x, y, s, t, dir, glow, gulp);
@@ -631,10 +637,10 @@ window.TL_ART = (() => {
     const sx = (px) => X0 + (px + m) * k, sy = (py) => Y0 + (py + m) * k;
     c.save(); c.translate(x, y); c.scale(-s * dir, s);
     const g = 1 + gulp * 0.05; if (g !== 1) { c.translate(-sp.at[0], sp.at[1]); c.scale(g, g); c.translate(sp.at[0], -sp.at[1]); }
-    // about one slice per device pixel and a half, so the wave bends smoothly with no steps along the outline
+    // a slice every two or three device pixels, so the wave bends smoothly with no steps along the outline
     // (Jaime, 12-30: the oarfish looked "chopped up into a bunch of tiny pieces" with 96 fixed slices)
     const tf = c.getTransform ? c.getTransform() : { a: s, b: 0 }, pxW = fw * Math.hypot(tf.a, tf.b);
-    const N = Math.max(40, Math.min(kind === "oarfish" ? 520 : 260, Math.round(pxW / 1.5))), head = (sp.mouth[0] + m) / (bw + 2 * m);
+    const N = Math.max(40, Math.min(kind === "oarfish" ? 220 : 110, Math.round(pxW / 2.5))), head = (sp.mouth[0] + m) / (bw + 2 * m);
     for (let j = 0; j < N; j++) {
       const u0 = j / N, u = (j + 0.5) / N, d = Math.max(0, (u - head) / (1 - head));
       const dy = A * Math.pow(d, kind === "oarfish" ? 0.9 : 1.6) * Math.sin(t * sp2 * 2 - d * ph);
