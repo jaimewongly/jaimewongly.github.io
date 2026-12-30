@@ -138,7 +138,7 @@
     const root = (pts, w = 4.2) => K.stem(pts, w, w * .8, "#c2cdb0", { band: "#dde4cf" }) + K.C(pts[pts.length - 1][0], pts[pts.length - 1][1], 1.8 * (K.mini ? 1.3 : 1), "#86ad5c", 1);
     s += root([[84, by], [66, by + 2], [48, by + 1], [36, by - 3]]) + root([[100, by], [118, by + 3], [138, by + 2], [150, by - 2]]) + root([[90, by - 4], [76, by - 22], [62, by - 30], [52, by - 30]], 3.8);
     // the flower spike from the leaf base: up, then arching over to the right
-    const spike = [[96, by - 2], [93, 170], [90, 130], [92, 92], [102, 62], [120, 42], [144, 34], [166, 39], [180, 48], [187, 60]];
+    const spike = [[96, by - 2], [93, 170], [90, 130], [92, 92], [102, 62], [120, 42], [144, 34], [166, 39], [180, 48], [186, 60]];
     s += K.stem(spike, 2.9, 1.7, "#77804c");
     // the leaves: thick, leathery, parallel-veined, in two ranks, the oldest lowest
     const lf = (rib, W, t, ls, c = Gd) => K.leaf(rib, W, c[0], { shape: "elliptic", light: c[1], lightSide: ls, vein: c[2], veins: 0, parallel: 3, turn: t, fleck: 6 });
@@ -150,7 +150,7 @@
     // flowers, each on a short stalk off the spike (the biggest lowest), buds at the tip
     const bloom = (from, c, r) => K.stem([from, K.lerp(from, c, .5).map((v, i) => v + (i ? -1.5 : 0)), c], 1.8, 1.4, "#77804c") + orchidBloom(K, c, r);
     const bud = (from, x, y, r) => K.stem([from, [x, y]], 1.5, 1.2, "#77804c") + `<ellipse cx="${K.n(x)}" cy="${K.n(y)}" rx="${K.n(r)}" ry="${K.n(r * 1.18)}" fill="#e3d6e6" stroke="${K.INK}" stroke-width="${K.n(K.FW * .8)}"/>` + K.L(`M${K.n(x - r * .45)},${K.n(y - r * .2)} Q${K.n(x)},${K.n(y + r * .5)} ${K.n(x + r * .45)},${K.n(y - r * .2)}`, "#b48fc2", 1, .9);
-    s += bud([187, 60], 189, 70, 3.4) + bud([180, 48], 184, 58, 4.2) + bud([166, 39], 168, 50, 5.2);
+    s += bud([186, 60], 187, 70, 3.4) + bud([180, 48], 184, 58, 4.2) + bud([166, 39], 168, 50, 5.2);
     s += bloom([134, 37], [138, 58], 20.5) + bloom([96, 76], [106, 100], 22) + bloom([90.5, 132], [96, 150], 23);
     return s;
   });
@@ -311,7 +311,7 @@
       inside: (S) => (K.mini ? "" : K.speckle(Math.min(b[0], t[0]) - W, Math.max(b[0], t[0]) + W, Math.min(b[1], t[1]), Math.max(b[1], t[1]), 6.4, c[1], .6, .5)) + (tr.length ? tears(tr)(S) : "") });
     const Ls = [[[46, 120], [30, 96], [20, 58], 10.5, 1, -.12, 94, [.5, .7]], [[72, 92], [62, 56], [58, 12], 12, 1, -.1, 98, []], [[96, 70], [96, 38], [102, 2], 10.5, 1, -.28, 100, [.6]],
       [[118, 94], [124, 62], [126, 22], 11, -1, .2, 102, [.45, .66]], [[142, 124], [166, 108], [192, 84], 10, -1, .15, 106, [.55]]];
-    const back = [[[60, 108], [40, 82], [36, 40], 10.5, 1, -.1, 96], [[110, 82], [112, 50], [114, 12], 10, -1, .14, 101], [[150, 138], [178, 130], [206, 116], 9.5, -1, .1, 108], [[36, 146], [18, 128], [8, 98], 9, 1, -.1, 92]];
+    const back = [[[60, 108], [40, 82], [36, 40], 10.5, 1, -.1, 96], [[110, 82], [112, 50], [114, 12], 10, -1, .14, 101], [[150, 138], [178, 130], [206, 116], 9.5, -1, .1, 108], [[38, 146], [21, 128], [13, 98], 9, 1, -.1, 92]];
     let s = Gd ? Gd.back : P.soil;
     // a flower: the green beak-shaped spathe edged in plum, orange sepals fanned up like a crest, the blue arrow petal.
     // B = where the stalk meets the spathe, dir = 1 facing right, -1 facing left; k its size, open 0..1

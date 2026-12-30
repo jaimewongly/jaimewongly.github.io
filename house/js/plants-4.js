@@ -102,7 +102,7 @@
     // (redrawn 2026-12-30, batch 6: a young offset barrel budding at the mother's foot on the right, a dry old flower
     // fallen on the sand, more pebbles; the mother's spines a touch longer and denser, as on an old plant)
     let s = S.back;
-    s += globe(K, 130, 106, 15, 13.5, { n: 9, tilt: .55, scal: .02, col: "#5f8f4a", light: "#7aa95e", groove: "#3f6a38", ridge: "#8fbb6e", sp: .34, gap: 5, crown: "#ecd27c", crownL: "#f6e6b0", crownW: .3, bottom: Math.PI * .7,
+    s += globe(K, 125, 106, 15, 13.5, { n: 9, tilt: .55, scal: .02, col: "#5f8f4a", light: "#7aa95e", groove: "#3f6a38", ridge: "#8fbb6e", sp: .34, gap: 5, crown: "#ecd27c", crownL: "#f6e6b0", crownW: .3, bottom: Math.PI * .7,
       spine: (p, dir, fs) => areole(K, p, dir + .25, 3.6 * fs, { n: 3, nm: 2, spread: .6, col: "#e8bd44", w: .95, r: .7, wcol: "#f3dc8e" }) });
     s += globe(K, cx, cy, rx, ry, { n: 16, tilt: .5, scal: .016, col: "#5f8f4a", light: "#7aa95e", groove: "#3f6a38", ridge: "#8fbb6e", sp: .2, jit: .12, gap: 7, crown: "#ecd27c", crownL: "#f6e6b0", crownW: .26, bottom: Math.PI * .78,
       spine: (p, dir, fs) => areole(K, p, dir + .25, 6.4 * fs, { n: 5, nm: 2, spread: .8, col: "#e8bd44", w: 1.05, r: .8, wcol: "#f3dc8e" }) });
@@ -110,7 +110,7 @@
     const c0 = [cx, cy - ry * Math.cos(.5) + 2];
     s += cup(K, c0[0] - 15, c0[1] + 3, .92, -40, { pet: "#f2cd4c", inner: "#e9bb38", line: "#d6a72e", mouth: "#e39a2e" }) + cup(K, c0[0] + 15, c0[1] + 3.4, .92, 40, { pet: "#f2cd4c", inner: "#e9bb38", line: "#d6a72e", mouth: "#e39a2e" })
       + cup(K, c0[0] - 2, c0[1] - 1, 1.02, -6, { pet: "#f2cd4c", inner: "#e9bb38", line: "#d6a72e", mouth: "#e39a2e" });
-    s += S.front(58, 9) + S.front(16, 4, 130) + S.pebbles([[14, 120, 3.6], [112, 122, 3.4], [146, 122, 2.6], [26, 114, 2.2]]);
+    s += S.front(58, 9) + S.front(16, 4, 125) + S.pebbles([[14, 120, 3.6], [108, 122, 3.4], [140, 123, 2.6], [26, 114, 2.2]]);
     // a dry old flower on the sand
     if (!K.mini) s += cup(K, 36, 121, .7, -78, { pet: "#d9b45c", inner: "#c99e48", line: "#b8903a", mouth: "#b88a3a", base: "#a09060", baseL: "#b4a470" });
     return s;
@@ -413,7 +413,7 @@
     let s = S.back;
     s += ros(30, .78, CB) + ros(124, .66, CB);
     s += ros(74, 1.62);
-    return s + S.front(40, 5, 74) + S.front(16, 3.4, 30) + S.front(14, 3, 124) + S.pebbles([[8, 145, 2.8], [104, 145, 3.2], [146, 146, 2.4]]);
+    return s + S.front(40, 5, 74) + S.front(16, 3.4, 30) + S.front(14, 3, 124) + S.pebbles([[10, 145, 2.8], [104, 145, 3.2], [140, 146, 2.2]]);
   });
 
   // ================================================================== 12. Ponytail palm
@@ -532,7 +532,7 @@
     // (redrawn 2026-12-30, batch 6: out of the dish into the sand, where its fat trunk and the roots flaring over the
     // ground show best; the flowers are true adenium trumpets now, five petals overlapping in a pinwheel, rose at the
     // rim fading to a pale throat lined in deep pink; and a pair of slim seed pods like horns on one branch)
-    const S = sand(K, 88, 184, 84, 12), dy = 14, by = 160, C = ["#4f8a55", "#74ab6c", "#36663f"];
+    const S = sand(K, 88, 184, 82, 12), dy = 14, by = 160, C = ["#4f8a55", "#74ab6c", "#36663f"];
     const fl = (c, R, tilt, rot) => K.ring(c[0], c[1], 5, R, R * .56, "#d24a64", { tilt, rot, shape: "obovate", turn: .32, band: "#f2d2cc", bandK: .5, bandW: .66, veins: 3, vein: "#b8405a", edgeHi: "#e8899a" })
       + `<ellipse cx="${K.n(c[0])}" cy="${K.n(c[1])}" rx="${K.n(R * .17)}" ry="${K.n(R * .17 * tilt)}" fill="#b8405a" stroke="${K.INK}" stroke-width="${K.n(.7 * K.m)}"/>`;
     let s = S.back + `<g transform="translate(0,${dy})">`;

@@ -110,7 +110,7 @@
     // the back pad, its far edge curled up: the purple underside shows as a crescent above it
     const cu = K.sm([[122, 140], [136, 134.4], [150, 133], [164, 134.4], [178, 140], [164, 137.4], [150, 136.6], [136, 137.4]]);
     s += lilyPad(K, 150, 142, 30, 6.4 * pk, .62, { c: ["#5a8c4c", "#79a862", "#40703c"] }) + K.F(cu, "#8a4a6a") + K.clip(cu, K.L("M128,137.6 Q150,133.6 172,137.6", "#a8648a", .9, .9)) + K.outline(cu, K.FW * .8);
-    s += lilyPad(K, 56, 156, 42, 10 * pk, .32) + lilyPad(K, 150, 165, 32, 7.6 * pk, .72);
+    s += lilyPad(K, 57, 156, 40, 10 * pk, .32) + lilyPad(K, 150, 165, 32, 7.6 * pk, .72);
     // the bud: slim and pointed, sepal-green freckled with plum, on its stalk
     const bx = 22, bud = [[bx, 92], [bx + 5, 104], [bx + 6, 118], [bx + 3, 126], [bx - 3, 126], [bx - 6, 118], [bx - 5, 104]];
     s += ripple(K, bx + 2, 156, 7) + K.stem([[bx + 2, 156], [bx + 1, 140], [bx, 125]], 2.6, 2.3, "#7d9a5a", { band: "#99b675" });
