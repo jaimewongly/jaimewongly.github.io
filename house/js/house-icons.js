@@ -30,6 +30,7 @@
     // the shared Restart (start this puzzle over): a round arrow; and New's plus (consistency pass, 2026-12-30)
     restart: () => T("M18.8 13.2A6.8 6.8 0 1 1 15.6 7.1", C.cream) + P("M13.2 3.4l6.6 2.9-4.6 5.1Z", C.cream),
     plus: () => T("M12 5.4v13.2M5.4 12h13.2", C.cream, 2.8),
+    redo: () => T("M14.6 8.6h-5a4.6 4.6 0 0 0 0 9.2h4.8", C.cream) + P("M20.4 8.6L14.6 4.4v8.4Z", C.cream),
     endless: () => T("M12 12c-2.2-3-6.6-3.6-6.6 0s4.4 3 6.6 0 6.6-3.6 6.6 0-4.4 3-6.6 0Z", C.lilac, 2.6),
     daily: () => P("M4 6.6h16v13a1.6 1.6 0 0 1-1.6 1.6H5.6A1.6 1.6 0 0 1 4 19.6Z", C.cream) + P("M4 6.6h16v3.8H4Z", C.pink) +
       L("M8 4.2v3.6M16 4.2v3.6") + P("M12 18.4c-2.4-1.5-3.4-2.7-3.4-3.9a1.7 1.7 0 0 1 3.4-.5 1.7 1.7 0 0 1 3.4.5c0 1.2-1 2.4-3.4 3.9Z", C.red, 1.3),

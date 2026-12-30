@@ -34,6 +34,14 @@
   .hs-chip .hs-dot { margin: 0 2px; }
 }
 
+/* tablets: the chips grow with the bigger pills */
+@media (min-width: 700px) and (min-height: 700px) {
+  .hs-strip { min-height: 32px; }
+  .hs-chip { min-height: 32px; padding: 4px 12px 3px; border-radius: 12px; gap: 5px; border-width: 2px; }
+  .hs-chip .hs-l { font-size: 0.74rem; }
+  .hs-chip .hs-v { font-size: 1.1rem; }
+}
+
 /* the New button's inside: the plus icon then the word (the button itself keeps the game's pill style) */
 .hs-new { display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
 .hs-new i[data-hi] .hi { width: 1.05em; height: 1.05em; }
