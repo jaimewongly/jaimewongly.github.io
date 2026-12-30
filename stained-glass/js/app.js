@@ -645,23 +645,19 @@
     Sfx.undo();
     render(true); persist();
   }
-  function restart() {
+  function restart() {   // no confirm (Jaime, 2026-12-30: restart straight away, like the other games)
     if (!game || game.solved) return;
     if (isM()) {
       if (game.placed.every((pl) => !pl)) return;
-      ask("Take every piece off and put it back in the tray?", () => {
-        game.placed = game.placed.map(() => null); game.undo = []; sel = -1;
-        angles = game.placed.map(() => -45);
-        buildBoard(); render(false); persist(); resumeTimer();
-      });
+      game.placed = game.placed.map(() => null); game.undo = []; sel = -1;
+      angles = game.placed.map(() => -45);
+      buildBoard(); render(false); persist(); resumeTimer();
       return;
     }
     if (game.states.every((v, i) => v === game.puzzle.start[i])) return;
-    ask("Turn every mirror back to how this window started?", () => {
-      game.states = game.puzzle.start.slice(); game.undo = [];
-      angles = game.states.map((s) => (s ? 45 : -45));
-      buildBoard(); render(false); persist(); resumeTimer();
-    });
+    game.states = game.puzzle.start.slice(); game.undo = [];
+    angles = game.states.map((s) => (s ? 45 : -45));
+    buildBoard(); render(false); persist(); resumeTimer();
   }
   let hintTimer = 0;
   function hint() {
