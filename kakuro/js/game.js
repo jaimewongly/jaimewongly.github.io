@@ -8,7 +8,7 @@
     get(k, d) {
       let v;
       try { const raw = localStorage.getItem("kakuro." + k); v = raw ? JSON.parse(raw) : d; } catch (e) { return d; }
-      // a damaged save comes back as the default, so it can't stop the menu or a game
+      // a damaged save comes back as the default, so it can't stop a game
       if (d && typeof d === "object" && (!v || typeof v !== "object" || Array.isArray(v) !== Array.isArray(d))) return d;
       return v;
     },
@@ -91,16 +91,16 @@
     ask({ n: +n, diff: d, seed: (Math.random() * 4294967296) >>> 0 }, () => k !== eKey(eSize, eDiff) && k !== waitingFor && !(cur && cur.ek === k)).then((p) => {
       making[k] = false;
       if (goodP(p)) setStash(k, stash(k).concat([p]));
-      if (waitingFor === k && goodP(p)) { waitingFor = null; if (!$("menu").classList.contains("hidden")) openEndless(k, true); }
-      else if (waitingFor === k) { waitingFor = null; fillStash(k); }
-      if (!$("menu").classList.contains("hidden")) renderMenu();
+      if (waitingFor === k && goodP(p)) { waitingFor = null; if (k === eKey(eSize, eDiff)) openEndless(k, true); }
+      else if (waitingFor === k) fillStash(k);   // that try failed: keep waiting, and try again
     });
   }
   function openEndless(k, fresh) {
     const e = E(k);
+    if (k !== waitingFor) waitingFor = null;
     if (fresh || !goodP(e.cur)) {
       const s = stash(k);
-      if (!s.length) { waitingFor = k; fillStash(k); renderMenu(); return; }
+      if (!s.length) { waitingFor = k; showWaiting(); fillStash(k); return; }
       e.cur = s.shift(); setStash(k, s);
       store.del("save-endless-" + k);
       setE(k, e);
@@ -110,20 +110,51 @@
     fillStash(k);
   }
 
-  // ---------- menu: the size and difficulty on top, then the Play button ----------
-  function renderMenu() {
-    const k = eKey(eSize, eDiff), e = E(k), wait = waitingFor === k;
-    seg($("sizes"), SIZES.map((n) => [n, `${n} × ${n}`]), eSize, (v) => { eSize = +v; store.set("eSize", eSize); renderMenu(); });
-    seg($("diffs"), DIFFS, eDiff, (v) => { eDiff = v; store.set("eDiff", eDiff); renderMenu(); });
-    $("eSolved").textContent = e.n || 0;
-    $("eBest").textContent = e.best ? fmt(e.best) : "–";
-    $("endlessBtn").classList.toggle("waiting", wait);
-    $("endlessTitle").textContent = wait ? A.making : "Play a new puzzle";
-    $("endlessSub").textContent = wait ? (eSize >= 10 && eDiff === "hard" ? "Big hard ones can take a few seconds" : "Just a moment") : "";
-    $("carryBtn").hidden = wait || !(goodP(e.cur) && store.get("save-endless-" + k, null));
-    fillStash(k);
-    const snd = HOUSE_ICONS.svg(Sound.on ? "sound" : "sound-off");
-    $("soundBtnMenu").innerHTML = snd; $("soundBtn").innerHTML = snd;
+  // ---------- the top: the size and the difficulty, always there while she plays (like Little Constellations) ----------
+  // (2026-12-30: there is no menu screen any more.) A tap keeps the puzzle she is on, just as it is, and opens the
+  // other kind's own puzzle where she left it, or a fresh one; nothing is lost, so nothing needs asking.
+  function syncTabs() {
+    seg($("sizes"), SIZES.map((n) => [n, `${n} × ${n}`]), eSize, (v) => switchTo(+v, eDiff));
+    seg($("diffs"), DIFFS, eDiff, (v) => switchTo(eSize, v));
+  }
+  function switchTo(n, d) {
+    if (n === eSize && d === eDiff) return;
+    stopSkip(); save();
+    eSize = n; eDiff = d; store.set("eSize", eSize); store.set("eDiff", eDiff);
+    closeNew();
+    openEndless(eKey(eSize, eDiff), false);
+  }
+  const isWaiting = () => waitingFor !== null && waitingFor === eKey(eSize, eDiff);
+  // while a fresh puzzle is being made, the board makes way for a little note (the top stays, so she can switch)
+  function showWaiting() {
+    stopSkip(); clearInterval(timerId);
+    cur = null; won = false;
+    syncTabs();
+    $("winOverlay").classList.add("hidden");
+    $("play").classList.add("waiting");
+    $("loading").textContent = eSize >= 10 && eDiff === "hard" ? A.making + " Big hard ones can take a few seconds." : A.making;
+    $("loading").hidden = false;
+    $("timer").textContent = fmt(0); $("best").textContent = "";
+    setTip("");
+    $("helper").innerHTML = "";
+  }
+  // under the clock: this kind's best time so far
+  function showBest() {
+    const b = cur && E(cur.ek).best;
+    $("best").textContent = b ? "best " + fmt(b) : "";
+  }
+  // New: a fresh puzzle of this kind; a puzzle with numbers or notes in it asks first
+  const underWay = () => cur && !won && (vals.some((v) => v) || notes.some((v) => v) || xout.some((v) => v));
+  function askNew() {
+    if (isWaiting()) return;
+    if (underWay()) { $("newOverlay").classList.remove("hidden"); $("newNo").focus(); }
+    else openEndless(eKey(eSize, eDiff), true);
+  }
+  function closeNew() { $("newOverlay").classList.add("hidden"); }
+  function newNow() {
+    closeNew();
+    if (cur) store.del("save-" + cur.key);
+    openEndless(eKey(eSize, eDiff), true);
   }
   function seg(box, items, cur, pick) {
     box.innerHTML = "";
@@ -168,10 +199,9 @@
     undo = []; won = false; flags.clear(); hinted = -1;
     sel = ok && saved.s >= 0 && !P.black[saved.s] ? saved.s : P.white[0];
     dir = "a";
-    $("playTitle").textContent = `Endless ${(E(c.ek).n || 0) + 1}`;
-    $("meta").textContent = `${N} × ${N} · ${DNAME[c.diff]}`;
-    $("menu").classList.add("hidden");
-    $("play").classList.remove("hidden");
+    eSize = N; eDiff = c.diff;
+    syncTabs(); showBest();
+    $("play").classList.remove("waiting"); $("loading").hidden = true;
     $("winOverlay").classList.add("hidden");
     buildBoard($("board"), P, false);
     setTip(!store.get("wins", 0) && !ok ? "Tap a clue to see which numbers can make it." : "Tap a square, then a number. Tap a clue to see its number sets.");
@@ -194,16 +224,6 @@
       if (seconds % 5 === 0) save();
     }, 1000);
   }
-  function toMenu() {
-    stopSkip();
-    save();
-    clearInterval(timerId);
-    $("play").classList.add("hidden");
-    $("winOverlay").classList.add("hidden");
-    $("menu").classList.remove("hidden");
-    renderMenu();
-  }
-
   // ---------- board ----------
   // Also draws the little example in How to play (still = true: no taps).
   function buildBoard(box, Pz, still) {
@@ -586,7 +606,7 @@
   function next() {
     stopSkip();
     $("winOverlay").classList.add("hidden");
-    const k = cur.ek; toMenu(); openEndless(k, true);
+    openEndless(cur.ek, true);
   }
 
   // ---------- keys ----------
@@ -602,9 +622,10 @@
     render();
   }
   document.addEventListener("keydown", (e) => {
-    if (!$("howOverlay").classList.contains("hidden")) { if (e.key === "Escape") closeHow(); return; }   // also on the menu, where How to play opens too
+    if (!$("howOverlay").classList.contains("hidden")) { if (e.key === "Escape") closeHow(); return; }
     if (!$("askOverlay").classList.contains("hidden")) { if (e.key === "Escape") closeAsk(); return; }
-    if ($("play").classList.contains("hidden")) return;
+    if (!$("newOverlay").classList.contains("hidden")) { if (e.key === "Escape") closeNew(); return; }
+    if (!cur) return;   // a fresh puzzle is still being made
     if (!$("winOverlay").classList.contains("hidden")) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); doUndo(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -632,7 +653,7 @@
   function closeHow() { $("howOverlay").classList.add("hidden"); store.set("seenHow", true); }
 
   // ---------- setting up ----------
-  function toggleSound() { Sound.toggle(); const s = HOUSE_ICONS.svg(Sound.on ? "sound" : "sound-off"); $("soundBtn").innerHTML = s; $("soundBtnMenu").innerHTML = s; }
+  function toggleSound() { Sound.toggle(); $("soundBtn").innerHTML = HOUSE_ICONS.svg(Sound.on ? "sound" : "sound-off"); }
   function init() {
     document.title = A.name;
     document.querySelectorAll("[data-name]").forEach((e) => (e.textContent = A.name));
@@ -669,29 +690,28 @@
     $("askNo").onclick = closeAsk;
     $("askYes").onclick = restartNow;
     $("askOverlay").addEventListener("click", (e) => { if (e.target.id === "askOverlay") closeAsk(); });
-    $("backBtn").onclick = toMenu;
-    $("winMenuBtn").onclick = toMenu;
+    $("newBtn").onclick = askNew;
+    $("newNo").onclick = closeNew;
+    $("newYes").onclick = newNow;
+    $("newOverlay").addEventListener("click", (e) => { if (e.target.id === "newOverlay") closeNew(); });
     $("admireBtn").onclick = () => $("winOverlay").classList.add("hidden");
     // a tap around the card (on the dimmed backdrop) closes it, the same as Admire it (wins.md); a tap on the card does
     // nothing, and a tap in the card's first moment is ignored, so the tap that skipped the show never closes it
     $("winOverlay").addEventListener("click", (e) => { if (e.target.id === "winOverlay" && performance.now() - cardAt >= 400) $("admireBtn").click(); });
     $("nextBtn").onclick = next;
-    $("endlessBtn").onclick = () => { if (waitingFor !== eKey(eSize, eDiff)) openEndless(eKey(eSize, eDiff), true); };
-    $("carryBtn").onclick = () => openEndless(eKey(eSize, eDiff), false);
     $("howBtn").onclick = openHow;
-    $("helpBtn2").onclick = openHow;
     $("howClose").onclick = closeHow;
     $("howOverlay").addEventListener("click", closeHow);   // a tap anywhere, on the card or around it, closes How to play
     $("soundBtn").onclick = toggleSound;
-    $("soundBtnMenu").onclick = toggleSound;
     addEventListener("pagehide", save);
     document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
-    renderMenu();
+    $("soundBtn").innerHTML = HOUSE_ICONS.svg(Sound.on ? "sound" : "sound-off");
+    openEndless(eKey(eSize, eDiff), false);   // straight into her last kind of puzzle, resumed if she had one going
     if (!store.get("seenHow", false)) openHow();
   }
   init();
   // the smoke robot's win hook (tools/smoke/hooks.json): fills in the open puzzle's answer, which wins it
-  window.__kakuro = { solveIt() { if (!P || won || $("play").classList.contains("hidden")) return 0; for (const i of P.white) vals[i] = P.sol[i]; render(); checkWin(); return 1; },
+  window.__kakuro = { solveIt() { if (!P || !cur || won) return 0; for (const i of P.white) vals[i] = P.sol[i]; render(); checkWin(); return 1; },
     // for checks: select a run with this many squares (the longest if none), so the number-set panel shows it
     autoNotes() { return P ? Array.from(K.autoNotes(P, vals)) : null; },
     shown(i) { return cellEls[i] ? Array.from(cellEls[i].lastChild.children).map((s) => s.textContent).join("") : ""; },
