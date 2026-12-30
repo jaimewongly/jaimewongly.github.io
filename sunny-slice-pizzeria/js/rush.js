@@ -307,6 +307,11 @@ class RushScene extends Phaser.Scene {
     g.fillStyle(hex(WL.band)).fillRect(x0, 164, ww, WALL_Y - 164);
     g.lineStyle(3, hex(WL.tile)).lineBetween(x0, 210, x1, 210);
     for (let r = 0; r < 2; r++) for (let x = Math.floor(x0 / 96) * 96 + (r ? 48 : 0); x < x1; x += 96) g.lineBetween(x, 167 + r * 45, x, 209 + r * 46);
+    // (on the first, terracotta wall: bricks showing through the plaster here and there, 2026-12-30)
+    if (WL.id === 'butter') {
+      const brick = (x, y) => { g.fillStyle(0xd3875f).fillRoundedRect(x, y, 40, 17, 4); g.lineStyle(2.5, 0x93502f).strokeRoundedRect(x, y, 40, 17, 4); };
+      [[14, 128], [58, 128], [470, 128], [1352, 128], [1396, 128], [-70, 128], [1460, 128]].forEach(([x, y]) => brick(x, y));
+    }
     g.fillStyle(hex(A.woodLight)).fillRect(x0, 154, ww, 11);
     g.lineStyle(3, OLN).lineBetween(x0, 154, x1, 154).lineBetween(x0, 165, x1, 165);
     // the floor: big quiet tiles, with a little tomato diamond where every other set of corners meets
@@ -325,7 +330,7 @@ class RushScene extends Phaser.Scene {
     g.fillStyle(hex(A.wood)).fillRect(COUNTER_X, WALL_Y + 20, SIDE_X - COUNTER_X, 32);
     g.lineStyle(3, hex(A.woodDark)).lineBetween(COUNTER_X, WALL_Y + 20, SIDE_X, WALL_Y + 20);
     // ...and round the corner, the dough counter down the right side: its top, a ledge and a darker front panel
-    g.fillStyle(0xe6b47a).fillRect(SIDE_X, WALL_Y + 20, x1 - SIDE_X, bottom - WALL_Y - 20);
+    g.fillStyle(0xdca36a).fillRect(SIDE_X, WALL_Y + 20, x1 - SIDE_X, bottom - WALL_Y - 20);
     g.fillStyle(hex(A.wood)).fillRect(SIDE_X - 7, WALL_Y + 52, 7, bottom - WALL_Y - 52);
     g.lineStyle(LINE, OLN).lineBetween(x0, WALL_Y, x1, WALL_Y).lineBetween(COUNTER_X, WALL_Y + 52, SIDE_X - 7, WALL_Y + 52)
       .lineBetween(COUNTER_X, WALL_Y, COUNTER_X, WALL_Y + 52).lineBetween(SIDE_X - 7, WALL_Y + 52, SIDE_X - 7, bottom);
@@ -1605,7 +1610,7 @@ class RushScene extends Phaser.Scene {
       this.showO = null; later.forEach(e => e.remove(false)); tw.forEach(t => t.stop()); o.destroy();
     };
     const g = this.add.graphics();
-    g.fillStyle(0xcfe6c6, 0.96).fillRect(v.x - 10 - ox, v.y - 10 - oy, v.w + 20, v.h + 20);
+    g.fillStyle(0xeedcbc, 0.96).fillRect(v.x - 10 - ox, v.y - 10 - oy, v.w + 20, v.h + 20);
     g.fillStyle(0xc99a6e).fillRect(v.x - 10 - ox, 560, v.w + 20, v.h);
     g.lineStyle(LINE, OLN).lineBetween(v.x - 10 - ox, 560, v.x + v.w + 10 - ox, 560);
     const zone = this.add.zone(640, 360, v.w + 40, v.h + 40).setInteractive();
@@ -1879,7 +1884,7 @@ class RushScene extends Phaser.Scene {
   drawDynamic() {
     const g = this.dynBack, f = this.dynFront, u = this.ui, mk = this.dynMarks;
     g.clear(); f.clear(); u.clear(); mk.clear();
-    const bt = this.bakeTime, CR = 0xfffaf3, RED = 0xe5534b, GREEN = 0x86cf6c;
+    const bt = this.bakeTime, CR = 0xfffaf3, RED = 0xe2594a, GREEN = 0x8cbf6a;
     this.frameNo++;
     // a round timer: cream face, a pie that fills, the brown rim
     // (its face and rim are kept pictures, just under and just over the layer its pie is drawn on; id: which dial)
@@ -1958,7 +1963,7 @@ class RushScene extends Phaser.Scene {
           const rr = 12.5 + Math.abs(Math.sin(this.clock * 5)) * 2;
           mk.fillStyle(GREEN).fillCircle(dx, dy, rr); mk.lineStyle(3.5, OLN).strokeCircle(dx, dy, rr);
           mk.lineStyle(3.8, CR).beginPath(); mk.moveTo(dx - 6, dy + 0.5); mk.lineTo(dx - 1.5, dy + 5); mk.lineTo(dx + 6, dy - 5); mk.strokePath();
-        } else dial(mk, dx, dy, 12.5, p.cooked / bt, 0xeeb23c, 'pd' + p.id);
+        } else dial(mk, dx, dy, 12.5, p.cooked / bt, 0xd89f3c, 'pd' + p.id);
         // steam curls up off the oven over a ready pizza; smoke over one that's burning or burnt
         if (L.done) {
           const tex = L.burnt ? 'smoke-dark' : L.smoke > 0 ? 'smoke' : 'steam', n = L.burnt ? 2 : 1;
@@ -2094,12 +2099,12 @@ class RushScene extends Phaser.Scene {
     else {
       const d = this.day, k = Phaser.Math.Clamp(this.clock / d.dur, 0, 1);
       const hy = this.hudY || 0;   // the top bar follows the top of the screen
-      dial(u, 714, 36 + hy, 25, k, this.doorClosed ? RED : 0xffd166, 'clock');
+      dial(u, 714, 36 + hy, 25, k, this.doorClosed ? RED : 0xf4c45a, 'clock');
       u.fillStyle(OLN).fillCircle(714, 36 + hy, 3);
       const gx = 758, gw = 252, gk = Phaser.Math.Clamp(this.earned / d.goal, 0, 1);
       const gb = { x: -3, y: -3, w: gw + 6, h: 38 };
       this.shape('goalbg', 'goal-bg', gb, (q, X, Y) => q.fillStyle(CR).fillRoundedRect(X, Y, gw, 32, 16), gx, 20 + hy, 8.999, u);
-      if (gk > 0) u.fillStyle(gk >= 1 ? 0x9bd583 : 0xffd166).fillRoundedRect(gx, 20 + hy, Math.max(32, gw * gk), 32, 16);
+      if (gk > 0) u.fillStyle(gk >= 1 ? 0x9cbf7c : 0xf4c45a).fillRoundedRect(gx, 20 + hy, Math.max(32, gw * gk), 32, 16);
       this.shape('goalrim', 'goal-rim', gb, (q, X, Y) => q.lineStyle(3.5, OLN).strokeRoundedRect(X, Y, gw, 32, 16), gx, 20 + hy, 9.001, u);
       this.goalText.setText('Goal ' + this.earned + ' / ' + d.goal);
       this.coinText.setText(String(this.earned));

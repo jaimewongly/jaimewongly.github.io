@@ -118,19 +118,22 @@ const UPGRADES = [
 // look ids are short and stay the same forever (they're saved).
 const DECOR = [
   { id: 'floor', name: 'Floor', chip: 'Floor', looks: [
-    { id: 'peach', name: 'Walnut tiles', price: 0, floor: '#b9845a', line: '#a3714b', dot: '#f3c86a' },
+    { id: 'peach', name: 'Terracotta tiles', price: 0, floor: '#dea67b', line: '#c98f64', dot: '#f8e4bd' },
+    { id: 'walnut', name: 'Walnut tiles', price: 0, floor: '#b9845a', line: '#a3714b', dot: '#f3c86a' },
     { id: 'mint', name: 'Mint tiles', price: 250, floor: '#86c39c', line: '#72ae88', dot: '#fff3dc' },
     { id: 'sky', name: 'Sky tiles', price: 250, floor: '#86b3d8', line: '#729fc6', dot: '#fff3dc' },
     { id: 'lilac', name: 'Lilac tiles', price: 300, floor: '#ad97cf', line: '#9a83be', dot: '#fff3dc' },
   ] },
   { id: 'wall', name: 'Walls', chip: 'Walls', looks: [
-    { id: 'butter', name: 'Sage tiles', price: 0, wall: '#9fcb9b', band: '#e4f1dc', tile: '#b8d9b0' },
+    { id: 'butter', name: 'Terracotta', price: 0, wall: '#bf6f4c', band: '#f4e6ca', tile: '#e0c9a2' },
+    { id: 'sage', name: 'Sage tiles', price: 0, wall: '#9fcb9b', band: '#e4f1dc', tile: '#b8d9b0' },
     { id: 'rose', name: 'Rose', price: 300, wall: '#eba79c', band: '#fbe6df', tile: '#eebcb1' },
     { id: 'mint', name: 'Mint', price: 300, wall: '#8fd0bf', band: '#dff3ec', tile: '#acdccf' },
     { id: 'sky', name: 'Sky', price: 300, wall: '#9cc3e6', band: '#e5f0fa', tile: '#b3cfea' },
   ] },
   { id: 'rug', name: 'Rug', chip: 'Rug', looks: [
-    { id: 'sage', name: 'Apricot rug', price: 0 },
+    { id: 'sage', name: 'Basil rug', price: 0 },
+    { id: 'apricot', name: 'Apricot rug', price: 0 },
     { id: 'dots', name: 'Rosy dots', price: 200 },
     { id: 'hearts', name: 'Sky hearts', price: 250 },
     { id: 'flowers', name: 'Butter daisies', price: 300 },
@@ -160,13 +163,14 @@ const DECOR = [
     { id: 'lemon', name: 'Lemon tree', price: 400 },
   ] },
   { id: 'bulbs', name: 'Light colours', chip: 'Lights', looks: [
-    { id: 'rainbow', name: 'Rainbow', price: 0, cols: ['#e5534b', '#ffd166', '#8fd3bd', '#9cc9ea', '#f6a05a'] },
+    { id: 'rainbow', name: 'Amber glow', price: 0, cols: ['#f2c66a', '#f6d68a', '#eab452', '#f6d68a', '#f2c66a'] },
+    { id: 'bright', name: 'Rainbow', price: 0, cols: ['#e5534b', '#ffd166', '#8fd3bd', '#9cc9ea', '#f6a05a'] },
     { id: 'gold', name: 'Warm gold', price: 200, cols: ['#ffd166', '#f6c35a', '#ffe19a', '#f6a05a', '#ffd166'] },
     { id: 'pastel', name: 'Pastels', price: 250, cols: ['#f8b3a6', '#c9a8e0', '#c9eadd', '#cfe3f6', '#ffe7a8'] },
     { id: 'pizza', name: 'Pizza party', price: 250, cols: ['#e5534b', '#ffd466', '#6fbf73', '#ffd466', '#e5534b'] },
   ] },
   { id: 'cups', name: 'Cups & plates', chip: 'Cups', looks: [
-    { id: 'cream', name: 'Cream', price: 0, cup: '#fffaf3', band: '#e5534b', plate: '#fffaf3', rim: '#e5534b' },
+    { id: 'cream', name: 'Cream', price: 0, cup: '#fffaf3', band: '#c2553a', plate: '#fffaf3', rim: '#c2553a' },
     { id: 'sky', name: 'Sky', price: 200, cup: '#d9ebf8', band: '#7fb0d6', plate: '#eef6fc', rim: '#7fb0d6' },
     { id: 'mint', name: 'Mint', price: 200, cup: '#dcf1e6', band: '#72bea5', plate: '#effaf4', rim: '#72bea5' },
     { id: 'gold', name: 'Gold rim', price: 350, cup: '#fff4d6', band: '#eeb23c', plate: '#fffaf0', rim: '#eeb23c' },

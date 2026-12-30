@@ -8,33 +8,35 @@ const FONT = '"Fredoka", "Trebuchet MS", "Segoe UI", sans-serif';
 
 // The arcade's house colours: one warm brown outline, cream cards, calm warm fills.
 const THEME = {
-  bg: '#cfe6c6',
-  dot: '#bcdcb1',
+  // (2026-12-30 glow-up: an evening pizzeria in terracotta, cream and basil, warm and bright)
+  bg: '#eedcbc',
+  dot: '#e2caa2',
   ink: '#7a4e32',
   inkSoft: '#a98263',
   ol: '#7a4e32',
   card: '#fffaf3',
   cardEdge: '#dfd2b6',      // the flat ledge under cards and buttons
   cardOff: '#f3e6cf',
-  red: '#e5534b',
-  redDark: '#c9433c',
-  mint: '#9bd583',          // the house "go" green
-  mintDark: '#7cc46a',
-  greenInk: '#3d6b33',
-  sun: '#ffd166',
-  sunDark: '#eeb23c',
+  red: '#b9523a',           // terracotta
+  redDark: '#97412f',
+  title: '#8f3a31',         // the oxblood of the shop sign's name
+  mint: '#9cbf7c',          // the house "go" colour: basil
+  mintDark: '#7fa363',
+  greenInk: '#4a6a39',
+  sun: '#f4c45a',
+  sunDark: '#d89f3c',
   wood: '#e8b77e',
   woodDark: '#c99560',
   paper: '#fffaf3',
-  coin: '#ffd166',
+  coin: '#f4c45a',
   coinDark: '#c98a1f',
   sky: '#9cc9ea',
 };
 // Button looks: fill, ledge, text.
 const BTN = {
   plain: { fill: '#fffaf3', edge: '#dfd2b6', color: '#7a4e32' },
-  go: { fill: '#9bd583', edge: '#7cc46a', color: '#3d6b33' },
-  warm: { fill: '#ffd166', edge: '#eeb23c', color: '#7a4e32' },
+  go: { fill: '#f2bd55', edge: '#cf9536', color: '#6b4426' },      // warm golden sand
+  warm: { fill: '#f6e6c6', edge: '#dcc39a', color: '#7a4e32' },    // cream
   off: { fill: '#f3e6cf', edge: '#dfd2b6', color: '#a98263' },
 };
 const OLN = 0x7a4e32;       // the outline, as a number for drawing
@@ -619,11 +621,13 @@ const Save = {
     return this.data;
   },
   // The decor shop: own = { 'group.look': 1 } for what's been bought, on = { group: look } for what's in use.
-  // (Each group's first look is free and always owned.)
+  // (Each group's first look is free and always owned, and so is any look priced 0: the pizzeria's looks from
+  // before the 2026-12-30 glow-up stay free to pick.)
   decorOn(group) { const d = this.data && this.data.decor; return d && d.on ? d.on[group] : undefined; },
   ownsDecor(group, look) {
     const G = DECOR.find(g => g.id === group);
-    return !!G && (G.looks[0].id === look || !!((this.data.decor || {}).own || {})[group + '.' + look]);
+    const L = G && G.looks.find(l => l.id === look);
+    return !!G && (G.looks[0].id === look || (!!L && L.price === 0) || !!((this.data.decor || {}).own || {})[group + '.' + look]);
   },
   buyDecor(group, look, price) {
     if (this.ownsDecor(group, look)) return true;
