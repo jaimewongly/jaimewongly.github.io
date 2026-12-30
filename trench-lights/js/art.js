@@ -15,17 +15,18 @@ window.TL_ART = (() => {
     { name: "violet", body: "#9a6cf0", tint: "#cfb8fa", frill: "#b592f5", ink: "#3c1f7a", halo: "160,120,245" },
     { name: "pearl", body: "#e8d7ad", tint: "#f8eed6", frill: "#f0e2c1", ink: "#6a5226", halo: "245,225,180" },
   ];
-  // deep-sea palette trials (Jaime, 2026-12-29): ?pal=a / b / c previews one; DEFAULT_PAL picks the live one ("now" = the set above)
-  const DEFAULT_PAL = "now";
+  // deep-sea palettes (Jaime, 2026-12-29): ?pal=now / a / b / c / d previews one; DEFAULT_PAL picks the live one ("now" = the set above)
+  const DEFAULT_PAL = "b";   // Jaime picked Moon jelly & coral (2026-12-29)
   const PALETTES = {
     a: { name: "Bioluminescence", body: ["#3fd9ef", "#2fc28f", "#8a6cf2", "#ec5fb4", "#c8ec58", "#e4efff"] },
-    b: { name: "Moon jelly & coral", body: ["#ff8a66", "#ffb43d", "#86d6a8", "#4fc9e0", "#7f93f2", "#f6c9d0"] },
+    b: { name: "Moon jelly & coral", body: ["#fa6a4e", "#ffbb33", "#9fe06a", "#3eb6ea", "#9a80ee", "#f9d4f2"] },   // Jaime's pick, tuned apart
+    b0: { name: "Moon jelly & coral (first try)", body: ["#ff8a66", "#ffb43d", "#86d6a8", "#4fc9e0", "#7f93f2", "#f6c9d0"] },
     c: { name: "Abyss glow", body: ["#5a63e6", "#3fd3cd", "#5fae3a", "#df5f9c", "#f2d36a", "#efe3c6"] },
     d: { name: "Abyss glow + lime", body: ["#6a5ce8", "#3fd3cd", "#c8ec58", "#df5f9c", "#f2d36a", "#efe2c2"] },
   };
   (() => {
     let pick = DEFAULT_PAL;
-    try { const q = new URLSearchParams(location.search).get("pal"); if (q && PALETTES[q.toLowerCase()]) pick = q.toLowerCase(); } catch (e) { /* no location */ }
+    try { const q = new URLSearchParams(location.search).get("pal"); if (q && (PALETTES[q.toLowerCase()] || q.toLowerCase() === "now")) pick = q.toLowerCase(); } catch (e) { /* no location */ }
     const P = PALETTES[pick]; if (!P) return;
     const hx = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
     const mix = (h, to, k) => hx(h).map((v) => Math.round(v + (to - v) * k));
@@ -76,8 +77,8 @@ window.TL_ART = (() => {
   }
   // the colour-blind marks are a hidden option (one key for the whole arcade): "on" shows them, anything else hides them
   const cb = { marks: false };
-  try { cb.marks = localStorage.getItem("cozy-colour-marks") === "on"; } catch (e) { /* private mode */ }
-  function setMarks(on) { cb.marks = !!on; try { localStorage.setItem("cozy-colour-marks", on ? "on" : "off"); } catch (e) { /* ignore */ } sprites.clear(); }
+  try { cb.marks = localStorage.getItem("cozy.colour-marks") === "on"; } catch (e) { /* private mode */ }
+  function setMarks(on) { cb.marks = !!on; try { localStorage.setItem("cozy.colour-marks", on ? "on" : "off"); } catch (e) { /* ignore */ } sprites.clear(); }
   function lantern(c, k, r, o = {}) {
     const P = COL[k], lw = Math.max(1.2, r * 0.1);
     c.save(); c.translate(0, 0.2 * r);   // the bell sits centred in its cell, so what you see is what a shot hits

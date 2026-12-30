@@ -34,6 +34,9 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
       </button></div>
     </header>
+    <div class="pickers"><div class="seg" id="diffSeg" role="radiogroup" aria-label="Difficulty">
+      <button data-d="easy" role="radio" aria-checked="false">Easy</button><button data-d="medium" role="radio" aria-checked="false">Medium</button><button data-d="hard" role="radio" aria-checked="false">Hard</button>
+    </div></div>
 
     <main class="stage" id="stage">
       <canvas id="cv" aria-label="The trench: drag to aim the lantern, let go to send it. Tap the little shell to swap lanterns."></canvas>
@@ -44,20 +47,9 @@
       </div>
       <div class="say" id="say" aria-live="polite"></div>
       <div class="bar">
-        <button class="btn icon" id="menuBtn" aria-label="Choose a dive" title="Choose a dive"><i data-hi="levels"></i></button>
         <button class="btn primary" id="againBtn" hidden>Dive again</button>
       </div>
     </main>
-  </div>
-
-  <!-- pick a dive (difficulty) -->
-  <div class="modal" id="menu" hidden>
-    <div class="card" role="dialog" aria-labelledby="mTitle">
-      <h2 id="mTitle">Choose a dive</h2>
-      <p class="muted" id="mNote">Clear a layout and the next one drifts in. Your score carries on.</p>
-      <div class="dives" id="dives"></div>
-      <div class="card-btns"><button class="btn" id="mBack" hidden>Back to the dive</button></div>
-    </div>
   </div>
 
   <!-- the end of a dive -->
@@ -67,7 +59,7 @@
       <h2 id="eTitle">The lights settle</h2>
       <p id="eInfo"></p>
       <p class="muted" id="eBest"></p>
-      <div class="card-btns"><button class="btn" id="eMenu">Difficulty</button><button class="btn primary" id="eAgain">Dive again</button></div>
+      <div class="card-btns"><button class="btn primary" id="eAgain">Dive again</button></div>
     </div>
   </div>
 
@@ -95,7 +87,7 @@
       <span class="dots" id="hpDots"><i></i><i></i><i></i></span>
       <button class="btn primary" id="hpNext">Next</button>
     </div>
-    <div class="hp-foot"><button class="cb-sw" id="cbBtn" type="button" role="switch" aria-checked="false"><span class="sw" aria-hidden="true"></span>Colour-blind marks</button></div>
+    <div class="hp-foot"><button class="cb-sw" id="marks-btn" type="button" role="switch" aria-checked="false"><span class="sw" aria-hidden="true"></span>Colour-blind marks</button></div>
   </dialog>
 
   <script src="../house/js/house-kit.js?v=20261229care" data-banner="under-header"></script>

@@ -58,7 +58,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
 .btn.primary:active:not(:disabled) { box-shadow: 0 1px 0 var(--accent-ledge); }
 .btn:disabled { opacity: .45; }
-.btn:focus-visible, .dive:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.btn:focus-visible, .seg button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 @media (max-width: 359px) { .pill { font-size: 13.5px; padding: 2px 8px; } .pill.push .pips i { width: 7px; height: 7px; } .pill.push .pips { gap: 2px; } .btn.icon { width: 44px; } }
 
 /* ---------- the cards ---------- */
@@ -76,17 +76,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .skip-chip { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 15; pointer-events: none;
   background: var(--cream); border: 2px solid var(--outline); border-radius: 999px; padding: 4px 14px; font-size: 14px; box-shadow: 0 2px 0 #0f1f3f; }
 
-/* the dives */
-.dives { display: grid; gap: 9px; margin-top: 10px; }
-.dive { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 10px; text-align: left; border: 2.5px solid var(--outline); border-radius: 16px;
   padding: 8px 12px 8px 8px; background: #eef4fb; box-shadow: 0 3px 0 var(--ledge); min-height: 62px; }
-.dive:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
-.dive img { width: 44px; height: 44px; display: block; }
-.dive b { display: block; font-size: 19px; font-weight: 600; color: #2f6f9e; }
-.dive small { display: block; font-size: 13.5px; color: var(--ink-soft); line-height: 1.2; }
-.dive .best { font-size: 13.5px; font-weight: 600; color: var(--ink); text-align: right; line-height: 1.15; }
-.dive .best span { display: block; font-weight: 500; color: var(--ink-soft); font-size: 12px; }
-.dive.on { background: #fff1c9; }
 
 /* ---------- How to play ---------- */
 dialog.sheet { border: 3px solid var(--outline); border-radius: 22px; background: var(--cream); color: var(--ink); padding: 12px 14px 14px; width: min(380px, calc(100% - 20px));
@@ -110,7 +100,13 @@ dialog.sheet h2 { margin: 0 0 8px; text-align: center; font-size: 22px; font-wei
 .dots i.on { background: var(--gold); }
 @media (max-height: 640px) { .hp p { font-size: 14px; min-height: 0; } dialog.sheet h2 { font-size: 20px; margin-bottom: 4px; } }
 
-body.showing #menuBtn { visibility: hidden; }
+/* the difficulty pill under the header (the house pattern: orbit-cipher, noon-and-moon) */
+.pickers { flex: none; display: flex; justify-content: center; padding: 6px 12px 2px; }
+.seg { display: flex; width: 100%; max-width: 420px; background: var(--cream); border: 2px solid var(--outline); border-radius: 999px; padding: 3px; gap: 2px; box-shadow: 0 3px 0 var(--ledge); }
+.seg button { flex: 1; min-height: 36px; border: 0; background: transparent; border-radius: 999px; font: inherit; font-size: 0.95rem; font-weight: 500; color: var(--ink); padding: 0 6px; white-space: nowrap; cursor: pointer; }
+.seg button[aria-checked="true"] { background: var(--accent); color: #fff; font-weight: 600; box-shadow: inset 0 0 0 2px var(--outline); }
+@media (max-height: 600px) { .pickers { padding: 3px 10px 0; } .seg { padding: 2px; } .seg button { min-height: 28px; font-size: 0.86rem; } }
+@media (min-width: 700px) and (min-height: 900px) { .seg { max-width: 520px; } .seg button { min-height: 46px; font-size: 1.1rem; } }
 /* a phone on its side: a slim header, the pills down the left, the board takes the full height */
 @media (orientation: landscape) and (max-height: 520px) {
   .hf { --hf-size: 18px; --hf-size-wide: 18px; padding-top: 2px; padding-bottom: 2px; } .hf-tag { display: none; }
