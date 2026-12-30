@@ -75,7 +75,7 @@
   function dragonfish(K, mini) {
     const BD = "#706bb0", DK = "#575298", LT = "#9e98d4", FIN = "#807abe", BAND = "#a6a0da", RIB = "#47417e", SC = "#5c579c", HI = "#9690cc";
     const R = mini ? K.ribbon([[14, 36], [36, 26], [62, 34], [84, 58], [108, 70], [132, 60]], K.table([[0, 9.4], [.03, 13], [.08, 14], [.3, 12.6], [.6, 10], [.82, 6.8], [.94, 4], [1, 2.4]]), 80, 3)
-      : K.ribbon([[14, 34], [50, 24], [92, 34], [136, 52], [180, 56], [216, 42]], K.table([[0, 8], [.015, 11], [.05, 12.4], [.25, 12], [.55, 10.4], [.8, 7.2], [.93, 4.4], [1, 2.4]]), 100, 3);
+      : K.ribbon([[14, 34], [50, 24], [92, 34], [136, 52], [180, 56], [216, 42]], K.table([[0, 8.6], [.015, 12], [.05, 13.6], [.25, 13], [.55, 11], [.8, 7.4], [.93, 4.4], [1, 2.4]]), 100, 3);
     const tip = R.at(1), tb = R.at(.975);
     const tail = K.fin(tb.top, tb.bot, [loc(tip, 6, -11), loc(tip, 15, -15), loc(tip, 17, -8), loc(tip, 8, 0), loc(tip, 17, 8), loc(tip, 15, 15), loc(tip, 6, 11)], FIN, { band: BAND, rib: RIB, tail: 1 });
     const L = []; for (let u = .12; u < .86; u += mini ? .09 : .045) { const a = R.at(u); L.push(K.lerp(a.top, a.bot, .78)); }
@@ -261,7 +261,7 @@
   // ---- the telescope fish: a silver fish whose big eyes sit at the front of tubes pointing straight ahead like
   // binoculars (the tube is part of its head), a wide gentle mouth, lilac fins and a long lower tail lobe ----
   const telescopefish = { box: [140, 70], art(K) {
-    const SV = "#b7c9dc", BK = "#7f8fbc", LT = "#e5edf5", TB = "#c2d3e3", FIN = "#b8b0e6", BAND = "#d6d0f2", RIB = "#7a74b6", SC = "#8ea3c2", HI = "#dde7f2";
+    const SV = "#b7c9dc", BK = "#7f8fbc", LT = "#e5edf5", TB = "#aec0d4", FIN = "#b8b0e6", BAND = "#d6d0f2", RIB = "#7a74b6", SC = "#8ea3c2", HI = "#dde7f2";
     const B = "M11,12.6 C18,10.6 28,11 36,13.6 C48,16.6 72,22 100,28 C108,29.6 112,30.4 116,30.8 L116,38 C108,39 98,41 86,43 C66,47 46,50 32,50 C20,50 14,46.4 12.4,41 C11.6,37.6 13,33.6 16,30.4 L11,30.4 C7,30.4 4.6,26 4.6,21.6 C4.6,17 7,13.6 11,12.6Z";
     const ff = { band: BAND, rib: RIB };
     return `${K.fin([114, 30.8], [114, 38], [[119, 25], [125, 20], [128.6, 23], [122, 32], [124, 38], [130, 47], [133, 57], [126.6, 56.6], [120, 46]], FIN, Object.assign({ tail: 1 }, ff))}
