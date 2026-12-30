@@ -85,6 +85,7 @@
     updateStatus();
     persist();
     makeAhead();
+    newDiffTip();
   }
   function openCurrent() {
     syncPickers();
@@ -564,23 +565,98 @@
   function closeWinCard() { $("win-modal").hidden = true; }
 
   /* ---------- how to play ---------- */
-  function howPicture() {
-    // a little four-beat box: up a step, a leap down, the same note; one pin given, one placed, two to go
-    const p = { B: 4, K: 4, ch: [1, 1, 1, 1], sol: [[1], [2], [0], [0]], arrows: ["u", "D", "s"], counts: [2, 1, 1, 0], givens: [[0, 1]], name: "Little Tune" };
-    const pins = [[1], [2], [], []];
+  // A little box in the game's own art, without its front panel (the plate and key aren't part of the lesson).
+  function howBox(p, pins, id) {
     const j = Tune.judge(p, pins);
-    const b = ART.board(p, pins, { counts: j.counts, arrows: j.arrows }, "mbh");
-    return `<svg viewBox="-2 -2 ${b.g.W + 4} ${b.g.H + 4}" aria-hidden="true">${b.svg}</svg>`;
+    j.counts = j.counts.map((st, r) => (p.counts[r] === 0 && !pins.some((rows) => rows.includes(r)) ? "ok" : st));   // an empty 0 row is right from the start
+    const L = ART.layers(p, pins, { counts: j.counts, arrows: j.arrows }, id), isGiven = (c, r) => p.givens.some((q) => q[0] === c && q[1] === r);
+    return { L, j, isGiven, g: L.g };
+  }
+  // Page 1, a worked example that loops: a four-beat tune with one pin given. The pins go in one beat at a time and
+  // each tag turns gold as its beats are filled, then the finished tune holds and it starts again.
+  // (Reduced motion shows the finished picture.)
+  function howPicture() {
+    const p = { B: 4, K: 4, ch: [1, 1, 1, 1], sol: [[1], [3], [0], [0]], arrows: ["U", "D", "s"], counts: [2, 1, 0, 1], givens: [[0, 1]], name: "Little Tune" };
+    const steps = [[[1], [], [], []], [[1], [3], [], []], [[1], [3], [0], []], [[1], [3], [0], [0]]];
+    const still = reduceMotion(), D = 6.4, T = [0, 0.16, 0.36, 0.56, 1];   // when each picture starts (share of the loop)
+    const base = howBox(p, steps[3], "mbh1"), g = base.g;
+    let frames = "";
+    steps.forEach((pins, k) => {
+      const b = howBox(p, pins, "mbh1");
+      const inner = `<g clip-path="url(#mbh1-drum)">${ART.roll(g, p, pins, b.isGiven)}</g>${ART.drumEnds(g)}${b.L.counts}${b.L.arrows}`;
+      if (still) { if (k === 3) frames += inner; return; }
+      const a = T[k], z = T[k + 1], v = k === 0 ? "1;1;0;0;1" : k === 3 ? "0;0;1;1;0" : "0;0;1;0;0";
+      const kt = k === 0 ? `0;${z};${z + 0.001};0.999;1` : k === 3 ? `0;${a};${a + 0.001};0.97;1` : `0;${a};${a + 0.001};${z};1`;
+      frames += `<g opacity="${k === 0 ? 1 : 0}"><animate attributeName="opacity" values="${v}" keyTimes="${kt}" calcMode="discrete" dur="${D}s" repeatCount="indefinite"/>${inner}</g>`;
+    });
+    // a soft ring pops round each new pin as it goes in
+    let rings = "";
+    if (!still) [[1, 3], [2, 0], [3, 0]].forEach(([c, r], k) => {
+      const t = T[k + 1], x = g.cx(c), y = g.cy(r), R = g.pinR;
+      rings += `<circle cx="${x}" cy="${y}" r="${R}" fill="none" stroke="#fff4e0" stroke-width="3.5" opacity="0">` +
+        `<animate attributeName="r" values="${R};${R};${R * 2.1};${R * 2.1}" keyTimes="0;${t};${t + 0.08};1" dur="${D}s" repeatCount="indefinite"/>` +
+        `<animate attributeName="opacity" values="0;0;0.95;0;0" keyTimes="0;${t};${t + 0.005};${t + 0.08};1" dur="${D}s" repeatCount="indefinite"/></circle>`;
+    });
+    const H = g.panelTop + 4;
+    return `<svg viewBox="0 0 ${g.W} ${H}" aria-hidden="true"><defs>${base.L.clip}<clipPath id="mbh1-cut"><rect width="${g.W}" height="${H}"/></clipPath></defs>` +
+      `<g clip-path="url(#mbh1-cut)">${base.L.back}${frames}${rings}</g></svg>`;
+  }
+  // Page 2: what Medium and Hard add, finished, with each new piece pointed out. Hard: a chord beat (two pins; the
+  // tag on top goes by the higher one), a dot for no clue and a blank count. Medium: the same without the chord.
+  function howPicture2(hard) {
+    const p = hard
+      ? { B: 4, K: 5, ch: [1, 2, 1, 1], sol: [[1], [1, 3], [2], [2]], arrows: ["U", "d", null], counts: [null, 2, 2, 1, 0], givens: [[0, 1]], name: "" }
+      : { B: 4, K: 5, ch: [1, 1, 1, 1], sol: [[1], [3], [2], [2]], arrows: ["U", "d", null], counts: [null, 1, 2, 1, 0], givens: [[0, 1]], name: "" };
+    const b = howBox(p, p.sol, "mbh2"), g = b.g, L = b.L;
+    const H = (hard ? g.chordY + 16 : g.drumBot + 10);
+    // a gold outline round each thing the words below explain
+    const ring = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(w, h) / 2}" fill="none" stroke="#f8dc8a" stroke-width="3.5" stroke-dasharray="6 4"/>`;
+    let marks = ring(g.x0 + 3 * g.cw - 16, g.arrowY - 16, 32, 32) + ring(g.tagX - 19, g.cy(0) - 19, 38, 38);
+    if (hard) marks += ring(g.cx(1) - 24, g.cy(3) - 22, 48, g.chordY - g.cy(3) + 36);
+    return `<svg viewBox="0 0 ${g.W} ${H}" aria-hidden="true"><defs>${L.clip}<clipPath id="mbh2-cut"><rect width="${g.W}" height="${H}"/></clipPath></defs>` +
+      `<g clip-path="url(#mbh2-cut)">${L.back}<g clip-path="url(#mbh2-drum)">${L.roll}</g>${ART.drumEnds(g)}${ART.chordTags(g, p)}${L.counts}${L.arrows}${marks}</g></svg>`;
   }
   $("how-pic").innerHTML = howPicture();
   const mk = (code) => `<svg viewBox="-13 -11 26 22" aria-hidden="true"><rect x="-12" y="-10" width="24" height="20" rx="6" fill="#fff4e0" stroke="#7a4e32" stroke-width="1.8"/>${ART.glyph(code, 0, 0, 8.5, "#5a3a22")}</svg>`;
-  $("mk-u").innerHTML = mk("u"); $("mk-U").innerHTML = mk("U"); $("mk-s").innerHTML = mk("s");
-  $("mk-ch").innerHTML = `<svg viewBox="-13 -11 26 22" aria-hidden="true"><rect x="-11" y="-10" width="22" height="20" rx="6" fill="#fff4e0" stroke="#7a4e32" stroke-width="1.8"/>${ART.chordMark(-1, 0.5, 0.95)}</svg>`;
-  $("mk-dot").innerHTML = `<svg viewBox="-13 -11 26 22" aria-hidden="true"><circle r="4" fill="${ART.COL.woodLL}" stroke="#7a4e32" stroke-width="1.2"/></svg>`;
-  function openHow() { if (show) show.finish(); stopPlay(); tip(""); $("how-modal").hidden = false; $("how-modal").querySelector(".card").scrollTop = 0; $("how-close").focus({ preventScroll: true }); }
+  $("mk-u").innerHTML = mk("u"); $("mk-U").innerHTML = mk("U"); $("mk-s").innerHTML = mk("s"); $("mk-d").innerHTML = mk("d"); $("mk-D").innerHTML = mk("D");
+  // where to start: a 0 count with its row left empty
+  $("mk-start").innerHTML = `<svg viewBox="-15 -15 30 30" aria-hidden="true">${ART.countTag({ tagX: 0, cy: () => 0, rh: 30 }, 2, 0, "ok")}</svg>`;
+  $("mk-given").innerHTML = `<svg viewBox="-13 -11 26 22" aria-hidden="true">${ART.pin(0, 0, 6, 1, true)}</svg>`;
+  $("mk-ch").innerHTML = `<svg viewBox="-14 -12 28 24" aria-hidden="true"><rect x="-13" y="-11" width="26" height="22" rx="6" fill="#fff4e0" stroke="#7a4e32" stroke-width="1.8"/>${ART.chordMark(-1.2, 0.8, 1.18)}</svg>`;
+  // the dot as it looks in the top row: on the box's red velvet, between two tags
+  $("mk-dot").innerHTML = `<svg viewBox="-15 -11 30 22" aria-hidden="true"><rect x="-14" y="-10" width="28" height="20" rx="6" fill="${ART.COL.velvet}" stroke="#7a4e32" stroke-width="1.6"/><circle r="4" fill="${ART.COL.woodLL}" stroke="#7a4e32" stroke-width="1.2"/></svg>`;
+  $("mk-blank").innerHTML = `<svg viewBox="-15 -15 30 30" aria-hidden="true">${ART.countTag({ tagX: 0, cy: () => 0, rh: 30 }, 0, null, "")}</svg>`;
+  // page: 1 or 2; mode (page 2): "all" from the button, or "medium" / "hard" the first time that difficulty opens
+  function howPage(n, mode = "all") {
+    $("how-p1").hidden = n !== 1; $("how-p2").hidden = n !== 2;
+    if (n === 2) {
+      const hard = mode !== "medium";
+      $("how-title2").textContent = mode === "hard" ? "New on Hard" : mode === "medium" ? "New on Medium" : "Medium and Hard";
+      $("how-pic2").innerHTML = howPicture2(hard);
+      $("how-help2").textContent = mode === "hard" ? "Hard: 7 notes, 8 or 10 beats." : mode === "medium" ? "Medium: 6 notes, 8 or 10 beats." : "Medium: 6 notes. Hard: 7. Both 8 or 10 beats.";
+      document.querySelector(".how-new .how-hard").hidden = !hard;
+      document.querySelectorAll(".how-new li").forEach((li) => li.classList.toggle("new", mode === "hard" && li.classList.contains("how-hard")));
+      $("how-back").hidden = mode !== "all";
+    }
+    $("how-modal").querySelector(".card").scrollTop = 0;
+    const ex = $("how-pic").firstElementChild; if (n === 1 && ex && ex.setCurrentTime) ex.setCurrentTime(0);   // the worked example starts from the top
+    $(n === 1 ? "how-close" : "how-close2").focus({ preventScroll: true });
+  }
+  function openHow(page = 1, mode) { if (show) show.finish(); stopPlay(); tip(""); closePeek(); $("how-modal").hidden = false; howPage(page, mode); }
   function closeHow() { $("how-modal").hidden = true; }
-  $("how-btn").onclick = openHow;
-  $("how-modal").addEventListener("click", () => { $("how-modal").hidden = true; });   // a tap anywhere closes it
+  $("how-btn").onclick = () => openHow(1);
+  $("how-next").onclick = (ev) => { ev.stopPropagation(); Sfx.tap(); howPage(2); };
+  $("how-back").onclick = (ev) => { ev.stopPropagation(); Sfx.tap(); howPage(1); };
+  $("how-modal").addEventListener("click", () => { $("how-modal").hidden = true; });   // a tap anywhere else closes it
+  // the first time a Medium or Hard tune opens, page 2 says what that difficulty adds (once each; Hard covers Medium)
+  function newDiffTip() {
+    if (DEMO || !game || game.solved || !$("how-modal").hidden) return;
+    const d = game.puzzle.diff, seen = store.seenDiff || (store.seenDiff = {});
+    if (d === "easy" || seen[d]) return;
+    seen[d] = true; if (d === "hard") seen.medium = true;
+    saveStore();
+    openHow(2, d);
+  }
 
   /* ---------- buttons ---------- */
   function ask(text, yes) {

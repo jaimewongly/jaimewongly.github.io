@@ -112,24 +112,32 @@
 
   <div class="modal" id="how-modal" hidden>
     <div class="card how" role="dialog" aria-labelledby="how-title">
-      <h2 id="how-title">How to play</h2>
-      <p class="how-intro">This music box has lost its pins. Each <b>column</b> of the drum is a beat, played left to right, and each <b>row</b> is a note, low at the bottom and high at the top. Put <b>one pin in every beat</b> so the tune fits the clues.</p>
-      <div class="how-pic" id="how-pic"></div>
-      <ul>
-        <li><b>Tap a hole</b> to put a pin in it (you'll hear its note, and see it written on the lid's song sheet). Tap the pin again to take it out. Tap another hole in the same beat to move the pin.</li>
-        <li>The <b>tags along the top</b> sit between two beats and say where the tune goes next: <span class="how-mark" id="mk-u"></span> one note up, <span class="how-mark" id="mk-U"></span> up two notes or more, <span class="how-mark" id="mk-s"></span> the same note again (and the same downwards).</li>
-        <li>The <b>round tags on the comb</b> say how many times each note plays.</li>
-        <li>Pins with a <b>brass ring</b> came in the box and stay put. A small dot <span class="how-mark" id="mk-dot"></span> means no clue there.</li>
-        <li>On Hard, a beat with a <span class="how-mark" id="mk-ch"></span> tag under it plays <b>two notes at once</b>. The arrows go by its top note.</li>
-      </ul>
-      <h3>Help</h3>
-      <ul>
-        <li>A tag turns <b>gold</b> when it's right and <b>coral</b> when something doesn't fit.</li>
-        <li><b>Hint</b> takes out a pin that doesn't belong, or puts in a right one.</li>
-        <li>Tap <b>Play</b> on the box any time to hear your tune so far.</li>
-      </ul>
-      <p>Every tune has exactly one answer. When it's done, the box plays it for you, and it goes in your <b>tune book</b>.</p>
-      <div class="card-btns"><button class="tool primary" id="how-close">Got it</button></div>
+      <div class="how-page" id="how-p1">
+        <h2 id="how-title">How to play</h2>
+        <figure class="how-ex">
+          <div class="how-pic" id="how-pic"></div>
+          <figcaption>One pin in each beat, until every tag turns gold.</figcaption>
+        </figure>
+        <ol class="how-steps">
+          <li><span class="how-n">1</span><span>Each <b>column is a beat</b>, played left to right. Each <b>row is a note</b>, low at the bottom. <b>Tap a hole</b> to pin one note in every beat.</span></li>
+          <li><span class="how-n">2</span><span>Each <b>tag on top</b> sits between two beats and says where the tune goes next: <span class="how-mark" id="mk-u"></span> up one note, <span class="how-mark" id="mk-U"></span> up two or more, <span class="how-mark" id="mk-s"></span> the same; <span class="how-mark" id="mk-d"></span><span class="how-mark" id="mk-D"></span> going down.</span></li>
+          <li><span class="how-n">3</span><span>The <b>round tags</b> by the comb say how many times each note plays. <span class="how-mark" id="mk-given"></span> Ringed pins came with the box and stay put.</span></li>
+        </ol>
+        <div class="how-foot"><p class="how-help">Stuck? Try Hint.</p><button class="tool" id="how-next">Next: Medium, Hard</button><button class="tool primary" id="how-close">Got it</button></div>
+      </div>
+      <div class="how-page" id="how-p2" hidden>
+        <h2 id="how-title2">Medium and Hard</h2>
+        <figure class="how-ex">
+          <div class="how-pic" id="how-pic2"></div>
+        </figure>
+        <ul class="how-new">
+          <li><span class="how-mark" id="mk-dot"></span><span>A <b>dot in the top row</b>, between two beats: no clue there.</span></li>
+          <li><span class="how-mark" id="mk-blank"></span><span>A <b>count with three dots</b>: no clue for that note (it could be none).</span></li>
+          <li class="how-hard"><span class="how-mark" id="mk-ch"></span><span><b>Hard:</b> a beat with this tag under it plays <b>two notes at once</b>: <b>two pins</b>, and both count. The tags on either side go by its <b>higher</b> pin.</span></li>
+          <li><span class="how-mark" id="mk-start"></span><span><b>Where to start:</b> a 0 count means that row stays empty, ringed pins stay put; follow the tags out from them.</span></li>
+        </ul>
+        <div class="how-foot"><p class="how-help" id="how-help2"></p><button class="tool" id="how-back">Back</button><button class="tool primary" id="how-close2">Got it</button></div>
+      </div>
     </div>
   </div>
 
