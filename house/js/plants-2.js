@@ -406,28 +406,50 @@
   });
 
   // ================================================================ 10. Heliconia
-  // Heliconia (a wild plantain): tall banana-like paddle leaves on long stalks from a clump, and an upright spike of
+  // Heliconia (a wild plantain): tall banana-like paddle leaves on long stalks from a clump, and upright spikes of
   // bright red boat-shaped bracts in two ranks on a zigzag stem, each bract edged in gold with a green tip.
   reg("heliconia", { name: "Heliconia", zone: "under", size: "l",
     fact: "Its bright red boats are not petals but sturdy bracts that hold rainwater. The real flowers are small and hide inside them." }, [208, 276], (K) => {
-    const P = K.pot(104, 224, 74, 50, "terracotta"), by = P.soilY, C = ["#4f8a55", "#74ab6c", "#36663f"];
-    const leaf = (x0, b, m, t, W, ls, tu) => K.stem([[x0, by], K.lerp([x0, by], b, .5).map((v, i) => v + (i ? 0 : (b[0] - x0) * -.1)), b], 4.2, 3.2, "#6f9a58", { band: "#8cb46c" })
-      + K.leaf([b, m, t], W, C[0], { shape: "oblong", light: C[1], lightSide: ls, vein: C[2], veins: 9, slant: .03, reach: .96, turn: tu, rw: 1.4, fleck: 6 });
-    let s = P.soil;
-    s += leaf(96, [70, 150], [44, 110], [30, 62], 12, 1, -.1) + leaf(112, [136, 146], [160, 104], [176, 58], 12, -1, .1);
-    // the flower spike: a zigzag stem with bracts alternating left and right, smaller towards the top
-    const zz = [[104, by], [103, 170], [100, 146], [107, 124], [100, 104], [106, 86], [102, 70], [105, 56]];
-    s += K.stem(zz.slice(0, 2).concat([[101, 150]]), 4.4, 3.8, "#6f9a58", { band: "#8cb46c" });
-    s += leaf(100, [52, 190], [26, 170], [12, 140], 10.5, 1, -.12) + leaf(108, [156, 188], [182, 166], [196, 138], 10.5, -1, .12);
-    s += K.stem(zz.slice(1), 3.4, 2.4, "#e0a33c", { band: "#f0c35a" });
-    const bract = (b, sd, L, W) => { const a = rad(-90 + sd * 52), t = [b[0] + Math.cos(a) * L, b[1] + Math.sin(a) * L], m = [b[0] + Math.cos(a) * L * .5 + sd * 2, b[1] + Math.sin(a) * L * .5 + 3];
+    // (redrawn 2026-12-30, batch 8) out of the pot and growing in a clump from the forest floor: six big paddle
+    // leaves on long stalks (the back ones a shade darker), two of them torn along their side veins the way the wind
+    // shreds them in the wild, and two flower spikes: a tall one in full colour and a young one still opening, each a
+    // zigzag of red boat bracts in two ranks, gold along the edge, with a little cream flower peeping out of a boat
+    const Gd = PL.bed(K, 104, 274, 98, 12, { litter: [[16, 269, -20], [192, 270, 200, "#b99a5a"], [166, 267, 160, "#8a6a3a"]] }), by = 266;
+    const C = ["#4f8a55", "#74ab6c", "#36663f"], CB = ["#41774a", "#5f965e", "#2f5a38"];
+    // tears: ink splits running in from the edge along a side vein (u along the blade, side, depth as a share of the half)
+    const tears = (list) => (Sh) => list.map(([u, sd, k]) => { const a = Sh.R.at(u), b = Sh.R.at(Math.min(.97, u + .05)), hw = sd > 0 ? Sh.hwA : Sh.hwB, e = off(b, sd, hw(u + .05) * 1.05), i = off(a, sd, hw(u) * (1 - k));
+      return K.L(`M${K.pt(i)} L${K.pt(e)}`, K.INK, (K.mini ? 1.5 : 1.3), 1); }).join("");
+    const leaf = (x0, b, m, t, W, ls, tu, back, tr) => { const c = back ? CB : C;
+      return K.stem([[x0, by], K.lerp([x0, by], b, .5).map((v, i) => v + (i ? 0 : (b[0] - x0) * -.1)), b], 4.2, 3.2, back ? "#5f8a4c" : "#6f9a58", { band: back ? "#7aa266" : "#8cb46c" })
+        + K.leaf([b, m, t], W, c[0], { shape: "oblong", light: c[1], lightSide: ls, vein: c[2], veins: 9, slant: .03, reach: .96, turn: tu, rw: 1.4, fleck: 6, inside: tr ? tears(tr) : undefined }); };
+    const off = (a, s, h) => [a.p[0] + a.nm[0] * s * h, a.p[1] + a.nm[1] * s * h];
+    // a flower spike: a zigzag stem with bracts alternating left and right, smaller towards the top
+    const bract = (b, sd, L, W, k) => { const a = rad(-90 + sd * 52), t = [b[0] + Math.cos(a) * L, b[1] + Math.sin(a) * L], m = [b[0] + Math.cos(a) * L * .5 + sd * 2, b[1] + Math.sin(a) * L * .5 + 3];
       const S = K.leafShape([b, m, t], W, { shape: "lance", turn: -.15 });
       const ins = K.F(K.halfD(S, -sd), "#d8574a") + K.L(K.sm(S[sd > 0 ? "B" : "A"].map((q) => K.lerp(q, S.R.at(.5).p, .12)), false), "#efc94c", (K.mini ? 2.6 : 2.4) * K.m, 1)
         + K.C(t[0], t[1], W * .55, "#7fa04e") + K.L(K.midribD(S, .9), "#a8302e", K.mini ? 1.2 : .9, .8);
-      return K.F(S.d, "#c83a34") + K.clip(S.d, ins) + K.outline(S.d, K.FW * .9); };
-    [[2, 1, 30, 8], [3, -1, 28, 7.6], [4, 1, 25, 7], [5, -1, 22, 6.4], [6, 1, 18, 5.6], [7, -1, 14, 4.6]].forEach(([i, sd, L, W]) => { s += bract(zz[i], sd, L, W); });
-    s += K.petal([105, 56], -90, 10, 3.4, "#7fa04e", { shape: "lance" });
-    return s + P.front;
+      let o = K.F(S.d, "#c83a34") + K.clip(S.d, ins) + K.outline(S.d, K.FW * .9);
+      // a little cream flower poking out of the boat's mouth (big only, the lower boats)
+      if (!K.mini && k) { const fp = K.lerp(b, t, .42), fe = [fp[0] + sd * 7, fp[1] - 9]; o += K.stem([fp, K.lerp(fp, fe, .5), fe], 2, 1.4, "#efe0b0", { ow: K.FW * .5 }) + K.C(fe[0], fe[1], 1.2, "#86a048"); }
+      return o; };
+    const spike = (zz, sizes, k) => { let o = K.stem(zz.slice(1), 3.4 * k, 2.4 * k, "#e0a33c", { band: "#f0c35a" });
+      sizes.forEach(([i, sd, L, W], j) => { o += bract(zz[i], sd, L * k, W * k, j < 2); });
+      const e = zz[zz.length - 1]; return o + K.petal(e, -90, 10 * k, 3.4 * k, "#7fa04e", { shape: "lance" }); };
+    let s = Gd.back;
+    // the back leaves, rising tallest
+    s += leaf(98, [78, 142], [62, 86], [56, 26], 14.5, 1, -.06, 1, [[.36, -1, .7], [.6, -1, .8]]) + leaf(110, [136, 132], [152, 78], [162, 22], 14.5, -1, .06, 1);
+    s += leaf(94, [56, 160], [34, 120], [18, 74], 14, 1, -.1, 0) + leaf(114, [150, 156], [172, 114], [190, 68], 14, -1, .1, 0, [[.3, 1, .75], [.52, 1, .9], [.7, -1, .6]]);
+    // the young spike, shorter, on the left
+    const z2 = [[114, by], [126, 222], [132, 200], [138, 184], [132, 170], [137, 158], [134, 148]];
+    s += K.stem(z2.slice(0, 2).concat([[131, 202]]), 3.6, 3.2, "#6f9a58", { band: "#8cb46c" });
+    // the tall spike in the middle
+    const zz = [[100, by], [96, 196], [92, 172], [100, 144], [91, 118], [99, 94], [92, 72], [96, 54]];
+    s += K.stem(zz.slice(0, 2).concat([[93, 176]]), 4.4, 3.8, "#6f9a58", { band: "#8cb46c" });
+    // the front leaves, low and spreading
+    s += leaf(100, [44, 206], [22, 184], [10, 152], 12.5, 1, -.12) + leaf(110, [164, 204], [186, 182], [198, 150], 12.5, -1, .12);
+    s += spike(z2, [[2, 1, 22, 6.4], [3, -1, 20, 6], [4, 1, 16, 5], [5, -1, 12, 4]], 1.05);
+    s += spike(zz, [[2, -1, 30, 8], [3, 1, 28, 7.6], [4, -1, 25, 7], [5, 1, 22, 6.4], [6, -1, 18, 5.6]], 1.22);
+    return s + Gd.front(26, 5, 104);
   });
 
   // ================================================================ 11. Torch ginger
