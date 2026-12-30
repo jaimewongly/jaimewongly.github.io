@@ -710,7 +710,10 @@ const bbBow = (s) => {
 };
 // Rosie's teapot takes its colours and print from tokens (@pt@, @ld@, ...) and @PAT@, not baked in: fill them with her
 // home look, the Strawberry patch (arcade/js/rooms.js CAST_HOME.rosie, as in The Usual), or her body draws black.
-const HOME_LOOK = { rosie: { f: { PAT: "berries" }, c: { pt: "#fff6ea", ld: "#ee6a6a", kn: "#9fd8a8", pw: "#9fd8a8" } } };
+// Tumble's home look is his own denim overalls (closet.js OUTFITS overalls "denim", CAST_HOME.tumble's colours); his
+// home sock is left out where he holds something else.
+const HOME_LOOK = { rosie: { f: { PAT: "berries" }, c: { pt: "#fff6ea", ld: "#ee6a6a", kn: "#9fd8a8", pw: "#9fd8a8" } },
+  tumble: { f: { OUTFIT: "own" }, c: { ov: "#6f9fd8", ovp: "#5b88c2" } } };
 const homeSvg = (id) => {
   const c = CAST[id], h = HOME_LOOK[id] || {}, cols = Object.entries(h.c || {});
   const tint = (g) => { for (const [t, col] of cols) g = g.split(`@${t}@`).join(col); return g; };
@@ -891,12 +894,14 @@ if (NEWER[C]) {
         `<g transform="translate(0 -8)">${[0, 72, 144, 216, 288].map((a) => `<ellipse transform="rotate(${a - 90})" cx="7" cy="0" rx="7" ry="5" fill="#f3a0ae" stroke-width="2.4"/>`).join("")}<circle r="3.6" fill="#ffe08a" stroke-width="2.2"/></g></g>`;
       castArt(CAST.mabel.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "word-square") {
-      // Rosie, in her home Strawberry patch look, holding up a seed packet in her right paw: a cream packet with a pink flower on its front and a folded top
-      const held = `<g transform="translate(168 186) rotate(-8)" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round">` +
+      // Tumble (Rosie stays on Hanagrams: no doubled cover friends, Jaime 2026-12-30), in his home denim overalls, holding up a seed packet in her right paw: a cream packet with a pink flower on its front and a folded top
+      const held = `<g transform="translate(174 174) rotate(-8)" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round">` +
         `<path d="M-20 -34H20V22Q20 26 16 26H-16Q-20 26 -20 22Z" fill="#fbf1dc" stroke-width="4.5"/><path d="M-20 -34H20L16 -24H-16Z" fill="#e6c79a" stroke-width="3.5"/>` +
         `<g transform="translate(0 -2)">${[0, 72, 144, 216, 288].map((a) => `<ellipse transform="rotate(${a - 90})" cx="7.5" cy="0" rx="7.5" ry="5.4" fill="#f3a0ae" stroke-width="2.4"/>`).join("")}<circle r="4" fill="#ffe08a" stroke-width="2.2"/></g>` +
-        `<path d="M0 8V20" stroke="#5d8b3c" stroke-width="3.4"/><path d="M0 16C-7 10 -13 12 -14 15C-9 19 -4 18 0 16Z" fill="#6fa24f" stroke-width="2.2"/></g>`;
-      castArt(homeSvg("rosie").replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
+        `<path d="M0 8V20" stroke="#5d8b3c" stroke-width="3.4"/><path d="M0 16C-7 10 -13 12 -14 15C-9 19 -4 18 0 16Z" fill="#6fa24f" stroke-width="2.2"/></g>` +
+        // his paw over the packet's lower edge, so he grips it (Tumble's own paw colour)
+        `<ellipse cx="160" cy="199" rx="13" ry="11" fill="#7e7896" stroke="${INK}" stroke-width="4.5"/>`;
+      castArt(homeSvg(Q.get("buddy") || "tumble").replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "garden-strands") {
       // Leelee (she hosts Comfy Clues, the Book Nook's crossword) holding up a seed packet in her right paw: a sunflower on it
       const held = `<g transform="translate(166 174) rotate(-8) scale(1.35)" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round">` +
