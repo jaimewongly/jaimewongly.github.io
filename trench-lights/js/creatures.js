@@ -8,8 +8,9 @@
  * shows them at pleasing sizes next to each other. Inside the game's special bubble it is fitted to the bubble as a
  * miniature (a creature may give a shorter `mini` drawing for that, like the oarfish).
  *
- * The game (collect.js) and the museum's aquarium both load this file and the three group files after it
- * (creatures-1.js, creatures-2.js, creatures-3.js), which add their drawings with MUSEUM_DEEP.add({...}).
+ * The game (collect.js) and the museum's aquarium both load this file and the group files after it
+ * (creatures-1.js, creatures-2.js, creatures-3.js, creatures-5.js), which add their drawings with MUSEUM_DEEP.add({...}).
+ * creatures-5.js (the open ocean and the extra deep ones) brings each friend's data with its drawing (add: { data }).
  * The full playbook: docs/playbooks/sea-creatures.md.
  *
  * window.MUSEUM_DEEP = {
@@ -200,9 +201,14 @@
     { id: "seahare", group: 4, tier: "common", zone: "kelp", size: "small", name: "Sea Hare", fact: "A big soft sea slug with two long feelers that stand up like a hare's ears. It eats nothing but seaweed." },
   ];
   const TIERS = { common: { w: 6, name: "Common" }, uncommon: { w: 3, name: "Uncommon" }, rare: { w: 1, name: "Rare" } };
-  const ZONES = [{ id: "reef", name: "The Sunlit Reef" }, { id: "kelp", name: "The Kelp Forest" },
-    // (the Open Ocean slots in here, between the kelp and the twilight zone)
-    { id: "twilight", name: "The Twilight Zone" }, { id: "midnight", name: "The Midnight Zone" }, { id: "trench", name: "The Trench" }];
+  const ZONES = [
+    { id: "reef", name: "The Sunlit Reef" },
+    { id: "kelp", name: "The Kelp Forest" },
+    { id: "open", name: "The Open Ocean" },
+    { id: "twilight", name: "The Twilight Zone" },
+    { id: "midnight", name: "The Midnight Zone" },
+    { id: "trench", name: "The Trench" },
+  ];
   // how wide each size class shows in the aquarium (scene units; the creature's own box keeps its height)
   const SIZES = { small: 64, medium: 92, large: 132, long: 210 };
 
@@ -400,7 +406,10 @@
 
   // ======================= the API =======================
   const byId = {}; LIST.forEach((e) => { byId[e.id] = e; });
-  function add(map) { Object.keys(map || {}).forEach((id) => { const a = map[id]; if (!byId[id]) { if (window.console) console.warn("MUSEUM_DEEP: no data entry for", id); return; } if (a && typeof a.art === "function" && Array.isArray(a.box)) ART[id] = a; }); }
+  function add(map) { Object.keys(map || {}).forEach((id) => { const a = map[id];
+    // a later file may bring a friend's data with its drawing (a: { data: { group, tier, zone, size, name, fact, w? } }): it joins the end of LIST
+    if (!byId[id] && a && a.data) { const e = Object.assign({ id }, a.data); LIST.push(e); byId[id] = e; }
+    if (!byId[id]) { if (window.console) console.warn("MUSEUM_DEEP: no data entry for", id); return; } if (a && typeof a.art === "function" && Array.isArray(a.box)) ART[id] = a; }); }
   const has = (id) => !!ART[id];
   const pick = (id, mini) => { const a = ART[id]; return a ? (mini && a.mini ? a.mini : a) : null; };
   const box = (id, mini) => { const a = pick(id, mini); return a ? a.box.slice() : [120, 90]; };

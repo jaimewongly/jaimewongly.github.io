@@ -869,7 +869,7 @@
         <p class="fact">${esc(st.line)}</p><ul class="mu-pieces">${st.pieces.map((p) => `<li class="${p.found ? "got" : ""}"><span>${esc(p.name.replace(st.name + " ", "").replace(/^./, (ch) => ch.toUpperCase()))}</span><i>${p.found ? "found" : "not found yet"}</i></li>`).join("")}</ul>
         ${st.got < st.of ? `<p class="fact mu-small">Dig for the rest in Hoodoo Digs.</p>` : ""}${nav(n + 1, sets.length, "dinosaur")}${close}`;
     }
-    const R = ROOMS[route.room], it = list[card.i], bg = it.deep ? ({ reef: "#cdebf1", kelp: "#d5eadb", twilight: "#3a6390", midnight: "#2c4b75", trench: "#3d5478" }[it.zone] || "#3a6390") : { fish: "#cfeaf7", cupcake: "#fff1dc", beetle: "#e7f1cf", fossil: "#f3e3c4" }[R.kind];
+    const R = ROOMS[route.room], it = list[card.i], bg = it.deep ? ({ reef: "#cdebf1", kelp: "#d5eadb", open: "#4a7fb2", twilight: "#3a6390", midnight: "#2c4b75", trench: "#3d5478" }[it.zone] || "#3a6390") : { fish: "#cfeaf7", cupcake: "#fff1dc", beetle: "#e7f1cf", fossil: "#f3e3c4" }[R.kind];
     return `<div class="art${it.found ? "" : " locked"}" style="background:${bg}">${it.deep && DP ? DP.draw(it.id) : artOf(R.kind, it)}${it.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</div>
       <h2 id="mu-card-h">${it.found ? esc(it.name) : "Not found yet"}</h2>${it.found ? `<span class="from">${esc(it.from)}</span>` : ""}<span class="flo">${A.ICON.flourish}</span>
       <p class="fact">${esc(it.found ? it.fact : it.how)}</p>${list.length > 1 ? nav(card.i + 1, list.length, "plaque") : ""}${close}`;
