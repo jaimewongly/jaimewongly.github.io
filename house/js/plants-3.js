@@ -1100,7 +1100,7 @@
       const seed = y * 3 + sd * 7 + Math.round(dep * 10), back = [], front = [];
       // fingers all along the arm, all of them hanging: alternately the upper rank (behind, sunlit, leaving the arm
       // nearly level and bending down) and the lower rank (in front, hanging steeper), each drooping further at its end
-      for (let i = 0; i < n; i++) { const u = .13 + .83 * (i + .5) / n, q = R.at(u), j = hash(seed + i * 1.7), k = Lm * (.5 + .72 * Math.sin(Math.PI * (.12 + .8 * u))) * (1 - .18 * u) * (.8 + .4 * j);
+      for (let i = 0; i < n; i++) { const u = .13 + .83 * (i + .5) / n, q = R.at(u), j = hash(seed + i * 1.7), k = Lm * (y > 240 ? .84 : 1) * (.5 + .72 * Math.sin(Math.PI * (.12 + .8 * u))) * (1 - .18 * u) * (.8 + .4 * j);
         if (i % 2) back.push(Object.assign(finger(q.p, q.ang + sd * (8 + 14 * j), Lf * k * .8, W * .92, sd * (26 + 16 * j)), { col: u < .32 ? mix(c[0], c[1], .45) : c[1], seam: c[0], hl }));
         else front.push(Object.assign(finger(q.p, q.ang + sd * (56 - 22 * u + 14 * j), Lf * k, W, sd * (14 + 16 * j)), { col: c[0], seam: c[2], hl: mid })); }
       const e = R.at(1), arm = { d: K.taperD(pts, mini ? 4 : 3.4, mini ? 2.4 : 2), col: c[0], seam: c[2] };
@@ -1121,7 +1121,7 @@
     all.forEach((w) => { w.filter((b) => b.dep >= -.3).sort((a, b) => a.dep - b.dep).forEach((b) => { s += draw(b, b.dep > .5 ? CF : C); }); });
     // the top shoot: a straight slim leader brush, a few short fingers standing out off it and drooping at their ends
     const lead = finger([X, 78], -90, 44, mini ? 4.4 : 3.1, 0), C2 = { col: C[1], seam: C[0], hl: mix(C[1], "#fffdf8", .28) };
-    const side = mini ? [] : [[62, 150, 11], [60, 30, 11], [52, 156, 9], [50, 24, 9], [43, 160, 7], [41, 20, 7], [35, 164, 5], [34, 16, 5]].map(([y, a, l]) => Object.assign(finger([X, y], a, l, 2.6, a > 90 ? -24 : 24), C2));
+    const side = (mini ? [[60, 152, 11], [56, 28, 11], [46, 158, 8], [42, 22, 8]] : [[62, 150, 11], [59, 30, 11], [53, 156, 9], [49, 24, 9], [44, 160, 7], [40, 20, 7], [36, 164, 5], [33, 16, 5]]).map(([y, a, l]) => Object.assign(finger([X, y], a, l, 2.6, a > 90 ? -24 : 24), C2));
     s += bunch(([]).concat(side, [Object.assign(lead, C2)]), 1);
     return s + Gd.front(24, 5, X);
   });
