@@ -1,6 +1,6 @@
 /* Teacup Cryptics: cosy, flat, warm. Outline brown #7a4e32, no gradients or gloss. */
 :root {
-  --bg: #fff4e6;
+  --bg: #fcebd9;   /* glow-up 7: the tea room's apricot wall */
   --paper: #fffaf3;
   --ink: #5b3a26;
   --ink-soft: #8a6650;
@@ -42,16 +42,10 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
 button:disabled { cursor: default; }
 :focus-visible { outline: 3px solid var(--rose-deep); outline-offset: 2px; }
 
-/* tablecloth stripes with cookies and teacups: flat, no shading */
-.bg {
-  position: fixed; inset: 0; z-index: -1;
-  background-color: var(--bg);
-  /* round 3: cookies and Rosie's cups (6 + 2 a tile, one size) on pink tablecloth stripes */
-  background-image:
-    url("../img/wallpaper-tile.svg?v=2"),
-    repeating-linear-gradient(90deg, rgba(247, 178, 204, 0.20) 0 26px, transparent 26px 30px, rgba(247, 178, 204, 0.20) 30px 32px, transparent 32px 36px, rgba(247, 178, 204, 0) 36px 62px);
-  background-size: 240px 240px, auto;
-}
+/* glow-up 7 (2026-12-29): the page is a tea room (js/room.js, #room, behind everything): an apricot wall with a sparse
+   print of teacups and sprigs, shelves of house china and books in open wall only, a celadon wainscot with arched
+   panels, and a floor where there's room. On phones and standing iPads the keys are the wainscot. */
+#room { position: absolute; left: 0; top: 0; width: 100%; height: 0; display: block; z-index: -1; pointer-events: none; }
 
 /* ---------- house header: the shared house title plate (css/house-frame.css) ---------- */
 .top {
@@ -118,7 +112,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 12px; }
   padding: 12px 14px 12px; min-height: 108px;
   display: flex; flex-direction: column; gap: 4px;
 }
-.pz-card:hover { background: #fff; }
+.pz-card:hover { background: #fffdf8; }
 .pz-card:active { transform: translateY(1px); }
 .pz-num { font-size: 13px; font-weight: 800; color: var(--ink-soft); letter-spacing: 0.04em; text-transform: uppercase; }
 .pz-title { font-family: var(--title); font-weight: 600; font-size: 20px; }
@@ -127,7 +121,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 12px; }
 .lv-gentle { background: var(--mint); }
 .lv-medium { background: var(--butter); }
 .lv-mediumplus { background: var(--peach); }
-.pz-bar { height: 9px; border-radius: 9px; border: 2px solid var(--ol); background: #fff; overflow: hidden; margin-top: auto; }
+.pz-bar { height: 9px; border-radius: 9px; border: 2px solid var(--ol); background: #fffdf8; overflow: hidden; margin-top: auto; }
 .pz-bar i { display: block; height: 100%; background: var(--rose); }
 .pz-state { position: absolute; top: 10px; right: 12px; font-size: 13px; font-weight: 800; }
 .pz-done .pz-bar i { background: var(--mint-deep); }
@@ -162,6 +156,8 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 12px; }
 .clue-num { font-weight: 800; white-space: nowrap; }
 .clue-text { font-weight: 600; }
 .grid-box { padding: 4px; }
+/* the grid sits on a honey wood tea tray with a solid ledge (no blur); the squares themselves are unchanged */
+.grid-box { padding: 4px; background: #e7b57d; border: 2.5px solid var(--ol); border-radius: 15px; }
 .grid {
   display: grid; gap: 0;
   border: 3px solid var(--ol); border-radius: 10px; overflow: hidden;
@@ -210,7 +206,8 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 12px; }
   border: 2.5px solid var(--ol); background: var(--paper); font-weight: 800; font-size: 15px;
 }
 .tool-main { background: var(--mint); }
-.tool:disabled { opacity: 0.45; }
+.tool:disabled { opacity: 1; background: #e6f2e6; border-color: #cbb5a5; color: #b9a191; }   /* faded but solid: the wall never shows through */
+.tool:disabled .ico { opacity: 0.45; }
 .menu-wrap { position: relative; }
 .menu {
   position: absolute; bottom: calc(100% + 6px); left: 0; z-index: 30;
@@ -225,6 +222,7 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 .menu button:hover { background: var(--peach-soft); }
 .hint-line { margin: 0; min-height: 22px; text-align: center; color: var(--ink-soft); font-size: 15px; max-width: 600px; padding: 0 8px; }
 .hint-line b { color: var(--ink); }
+.hint-line:not(:empty) { background: var(--paper); border: 2px solid var(--ol); border-radius: 12px; padding: 4px 12px; }   /* reads the same over the wall */
 /* Rosie, thinking, beside a hint */
 .hint-rosie { display: inline-block; width: 34px; height: 34px; vertical-align: middle; margin: -6px 6px -4px 0; }
 .hint-rosie svg { width: 100%; height: 100%; display: block; overflow: visible; }
@@ -254,7 +252,8 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
   display: flex; flex-direction: column; gap: 6px;
   position: sticky; bottom: 0; z-index: 15;
   padding: 8px 4px; padding-bottom: max(8px, env(safe-area-inset-bottom));
-  background: var(--bg); border-top: 2.5px solid var(--ol);
+  background: #cfe3d3; border-top: 5px solid #fff1dc;   /* the keys sit on the celadon wainscot, under a cream chair rail */
+  box-shadow: 0 -2.5px 0 var(--ol), inset 0 2px 0 var(--ol);
   margin: 0 -12px;
 }
 .kb-row { display: flex; gap: 5px; justify-content: center; width: 100%; max-width: 760px; margin: 0 auto; }
@@ -276,6 +275,10 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
   }
   .has-kb .play-wrap { flex: 1; min-height: 0; }
   .has-kb .lists { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
+  /* the clue lists sit on a cream card, so they read the same over the wall */
+  .lists { background: var(--paper); border: 2.5px solid var(--ol); border-radius: 16px; padding: 4px 6px 2px; }
+  .lists .list-col h3 { margin-bottom: 2px; }
+  .has-kb .play-wrap { padding-bottom: 6px; }
   .has-kb #play { padding-top: 8px; }
   .has-kb .board-col { gap: 6px; }
   .has-kb .hint-line { display: none; }
@@ -318,6 +321,10 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 @media (max-width: 899px) and (max-height: 620px) {
   .has-kb .keyboard { gap: 4px; padding-top: 5px; }
   .key { height: 38px; }
+}
+@media (max-width: 899px) and (max-height: 620px) and (orientation: portrait) {
+  .has-kb .lists { background: none; border: 0; padding: 0; }   /* too short for the clue card: the lists sit as before */
+  .has-kb .grid-box { padding: 2px; border-width: 2px; }
 }
 
 /* desktop: board left, clue lists right */
@@ -372,7 +379,7 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 .demo-tiles { position: relative; height: 44px; width: 264px; margin: 0 auto; }
 .demo-tiles b {
   position: absolute; top: 0; width: 40px; height: 40px; border: 2.5px solid var(--ol); border-radius: 8px;
-  background: #fff; display: grid; place-items: center; font-family: var(--title); font-weight: 600; font-size: 22px;
+  background: #fffdf8; display: grid; place-items: center; font-family: var(--title); font-weight: 600; font-size: 22px;
   transition: left 0.7s ease-in-out, background 0.3s;
 }
 .demo-tiles.done b { background: var(--mint); }
@@ -380,7 +387,7 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 .help-list li { margin-bottom: 6px; }
 
 .rules-intro { color: var(--ink-soft); margin-top: 0; }
-.rule-type { border: 2px solid var(--ol); border-radius: 14px; padding: 8px 12px; margin-bottom: 8px; background: #fff; }
+.rule-type { border: 2px solid var(--ol); border-radius: 14px; padding: 8px 12px; margin-bottom: 8px; background: #fffdf8; }
 .rule-type h3 { margin: 0 0 2px; font-family: var(--title); font-weight: 600; font-size: 17px; }
 .rule-type p { margin: 2px 0; line-height: 1.4; }
 .rule-words { color: var(--ink-soft); font-size: 14px; }
@@ -400,7 +407,7 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
 
 .toast {
   position: fixed; left: 50%; bottom: max(24px, calc(env(safe-area-inset-bottom) + 10px)); transform: translate(-50%, 30px); opacity: 0;
-  background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 14px; font-weight: 700;
+  background: var(--ink); color: #fffaf3; padding: 10px 16px; border-radius: 14px; font-weight: 700;
   transition: all 0.25s; z-index: 70; pointer-events: none; max-width: calc(100% - 32px); text-align: center;
 }
 .has-kb .toast { bottom: calc(200px + env(safe-area-inset-bottom)); }
@@ -434,7 +441,7 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
     column-gap: 24px; justify-content: center; height: calc(100dvh - var(--head-h, 64px)); padding: 12px 0 max(10px, env(safe-area-inset-bottom)); }
   .has-kb .play-wrap { display: contents; }
   .has-kb .board-col { grid-column: 1; grid-row: 1 / span 2; align-self: start; }
-  .has-kb .lists { grid-column: 2; grid-row: 1; width: auto; max-height: none; min-height: 0; overflow-y: auto; }
+  .has-kb .lists { grid-column: 2; grid-row: 1; width: auto; max-height: none; min-height: 0; overflow-y: auto; padding-bottom: 18px; }   /* the last clue scrolls fully into view */
   .has-kb .keyboard { grid-column: 2; grid-row: 2; position: static; margin: 10px 0 0; padding: 8px 6px;
     background: var(--paper); border: 2.5px solid var(--ol); border-radius: 18px; }
   .has-kb .hint-line { display: none; }
