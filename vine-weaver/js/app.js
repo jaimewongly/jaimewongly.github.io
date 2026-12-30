@@ -301,7 +301,7 @@
     const flowers = [...host.querySelectorAll(".wp.flower")].map((el) => parseFloat(el.style.animationDelay) || 0);
     try {
       const c = SND.ctx();
-      if (c && SND.isOn() && window.WinSound) show.h = WinSound.play(c, SND.out(), 1, { flowers, grow: GROW, burst: BURST, fall: FALL });
+      if (c && SND.isOn() && window.WinSound) show.h = WinSound.play(c, SND.out(), SND.WIN_GAIN, { flowers, grow: GROW, burst: BURST, fall: FALL });
     } catch (e) { /* no sound: the show goes on */ }
     SND.buzz("medium");
     [1.1, 2.2, BURST].forEach((t) => SND.buzz("light", t));

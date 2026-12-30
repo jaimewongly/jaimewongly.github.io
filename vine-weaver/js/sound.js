@@ -7,7 +7,7 @@
 window.SND = (() => {
   "use strict";
   let ctx = null, master = null, on = localStorage.getItem("vine-weaver.sound") !== "off";
-  const VOLUME = 0.34;   // tuned so the peg pluck (the sound heard most) sits near the house target of about -31
+  const VOLUME = 0.068;   // measured (sound-lab volume-check): the peg pluck, the sound heard most, at the house target of about -31
 
   function outChain(c, input) {
     const comp = c.createDynamicsCompressor();
@@ -105,8 +105,8 @@ window.SND = (() => {
   function rustle() {
     buzz("light");
     if (!on) return;
-    noise(0.16, 0.16, 3200, 0.9, { to: 1800, attack: 0.02 });
-    noise(0.12, 0.09, 5200, 1.2, { at: 0.05, attack: 0.015 });
+    noise(0.16, 0.32, 3200, 0.9, { to: 1800, attack: 0.02 });
+    noise(0.12, 0.18, 5200, 1.2, { at: 0.05, attack: 0.015 });
   }
   function hint() {
     buzz("light");
@@ -119,5 +119,6 @@ window.SND = (() => {
     if (!on && ctx) { try { ctx.suspend().catch(() => {}); } catch (e) { /* ignore */ } }
     if (on) ensure();
   }
-  return { pluck, rustle, hint, buzz, setOn, isOn: () => on, ctx: () => ensure(), out: () => master };
+  const WIN_GAIN = 2.2;   // the win tune's loudness match (about -24 measured)
+  return { WIN_GAIN, pluck, rustle, hint, buzz, setOn, isOn: () => on, ctx: () => ensure(), out: () => master };
 })();

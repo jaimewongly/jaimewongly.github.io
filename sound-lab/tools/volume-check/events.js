@@ -153,6 +153,11 @@ EVENTS['stained-glass'] = { setup: () => Sfx.setEnabled(true), events: [
   ['win card chime', 'other', () => Sfx.chime()],
   ['win show', 'big', () => { const n = 10, step = 0.28, light = n * step; Sfx.win({ waves: n, step, light, transom: light + 0.3, shimmer: light + 1.2, end: light + 2.9 }); }, 3],
 ]};
+EVENTS['vine-weaver'] = { setup: () => SND.setOn(true), events: [
+  ['warm-up (ignore)', 'other', () => SND.pluck(0)], ['pluck', 'main', () => SND.pluck(2)], ['pluck, low', 'other', () => SND.pluck(0)], ['pluck, top', 'other', () => SND.pluck(8)],
+  ['rustle', 'other', () => SND.rustle()], ['hint', 'other', () => SND.hint()],
+  ['win show', 'big', () => WinSound.play(SND.ctx(), SND.out(), SND.WIN_GAIN, { flowers: [0.4, 1.1, 1.8, 2.5, 3.0], grow: 3.2, burst: 3.45, fall: 3.9 }), 3],
+]};
 EVENTS['trench-lights'] = { setup: () => SND.set(true), events: [
   ['warm-up (ignore)', 'other', () => SND.tap()], ['pop x3', 'main', () => { const b = __vt; for (let i = 0; i < 3; i++) { __vt = b + i * 0.045; SND.pop(3, i); } }],
   ['pop x8', 'other', () => { const b = __vt; for (let i = 0; i < 8; i++) { __vt = b + i * 0.045; SND.pop(8, i); } }], ['pop one', 'other', () => SND.pop(1, 0)],
