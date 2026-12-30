@@ -13,6 +13,12 @@
  *   hoodoodigs.v1      Hoodoo Digs, read through its own reader FOSSIL_FINDS.collection() (../hoodoo-digs/js/finds.js,
  *                      loaded by museum.html): the Dinosaur Hall shows the dinosaurs piece by piece, plus the fossils
  *                      and gems. The game's Western and lost-and-found finds stay in the game (Jaime, 2026-12-27).
+ *   plants.found       (none yet: no game finds plants so far, 2026-12-30) The Conservatory's plants are the house's own
+ *                      drawings, baked (js/museum-plants.js, window.MUSEUM_PLANTS). Until a game writes this
+ *                      key ({ found: [plant ids] }), every plant is on show as "the Conservatory's own collection":
+ *                      collection() is true, every plant counts as on show, and the views say how many, not "x of y found".
+ *                      Test switches: museum.html?plants=none shows them all as not found (the silhouettes);
+ *                      ?plants=all shows every one found as if a game had found it.
  *
  * THE SECRET-TIER RULE lives here and nowhere else (Jaime, 2026-12-24): the tiers past the 2048 tile are secret.
  * A secret one is not shown at all (no silhouette, no "?", not in the count) until the player has it. Once found
@@ -130,7 +136,21 @@
       found: !got || got.has(e.id), from: `Found in Trench Lights${when(at[e.id]) ? ", " + when(at[e.id]) : ""}`,
       how: `Pop its special bubble in Trench Lights.${TIER_HOW[e.tier] || ""}` }));
   }
+  // ---- the Conservatory's plants ----
+  const PLANT_ZONES = ["pond", "floor", "under", "canopy", "dry"];
+  function plantMode() { const m = /[?&]plants=(all|none)\b/.exec(location.search); if (m) return m[1];
+    const d = read("plants.found"); return d && Array.isArray(d.found) ? "game" : "collection"; }
+  const collection = () => plantMode() === "collection";
+  function plantList() {
+    const PL = window.MUSEUM_PLANTS; if (!PL) return [];   // the baked index (js/museum-plants.js)
+    const mode = plantMode(), d = read("plants.found"), got = new Set(d && Array.isArray(d.found) ? d.found.filter((x) => typeof x === "string") : []);
+    return PL.list.filter((p) => p && typeof p.id === "string" && typeof p.name === "string" && PLANT_ZONES.includes(p.zone))
+      .map((p) => ({ id: p.id, name: p.name, fact: p.fact || "", zone: p.zone, size: p.size, rare: !!p.rare, plant: true, secret: false,
+        found: mode === "all" || mode === "collection" || (mode === "game" && got.has(p.id)),
+        from: mode === "collection" ? "The Conservatory's own collection" : "Grown in the Conservatory", how: "Still a seed. It will grow here soon." }));
+  }
   function shown(kind) {
+    if (kind === "plant") return plantList();
     if (kind === "fossil") return fossilList();
     if (kind === "deep") return deepList();
     if (kind === "fish") return tierList(FISH, tiers().fish, "fish", " (Sea Friends)");
@@ -145,5 +165,5 @@
     return { got: l.filter((x) => x.found).length, of: l.length };
   }
 
-  window.MUSEUM_DATA = { WIN, shown, count, setBeetles, tiers, dinos, strata };
+  window.MUSEUM_DATA = { WIN, shown, count, setBeetles, tiers, dinos, strata, collection, PLANT_ZONES };
 })();
