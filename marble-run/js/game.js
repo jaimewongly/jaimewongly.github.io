@@ -1,13 +1,15 @@
 /* Marble Run: the game (see README.md).
  *
- * Build, then watch. Drag pieces from the tray onto the board (they snap to the 8 x 10 grid), tap one to pick it and
+ * Build, then watch. Drag pieces from the tray onto the board (they go exactly where they're dropped: no grid; a piece
+ * dropped over another or over a fixed part slides to the nearest free spot, shown live while dragging), tap one to pick it and
  * turn it with the two big turn buttons, then press Go: the marble rolls out of the dispenser and Go becomes Stop.
  * Ring every bell in one run to finish the level. The run is the same every time for the same build (js/physics.js).
  * After a run the marble's dotted trail stays on the board until a piece moves; a run that misses keeps every piece
  * where it was. No timers, no lives, no streaks. The bonus star (few pieces) never locks anything.
  *
- * Saves in localStorage "marblerun.v1": { done: { levelId: { bonus } }, builds: { levelId: [[k, c, r, rot]] },
- *   marble, seen: { kind: 1 }, seenHelp, sound, last } and "marblerun.music".
+ * Saves in localStorage "marblerun.v1": { done: { levelId: { bonus } }, builds: { levelId: [[k, x, y, rot]] }, bv: 2,
+ *   marble, seen: { kind: 1 }, seenHelp, sound, last } and "marblerun.music". (Before bv 2, builds were grid cells
+ *   [k, col, row, rot]; load() turns them into board points once, and nothing else in the save changes.)
  */
 (function () {
   "use strict";
@@ -23,7 +25,7 @@
     chute: { name: "Curved chute", text: "Catches a falling marble on its blue curve and sends it rolling out sideways." },
     funnel: { name: "Funnel", text: "Catches anything that falls into its wide mouth, spins it round and drops it straight down." },
     spring: { name: "Spring", text: "Throws the marble the way its blue pad faces, the same way every time." },
-    fan: { name: "Fan", text: "Blows a steady breeze the way it faces, pushing the marble along as it passes." },
+    fan: { name: "Fan", text: "Blows a steady breeze the way it faces. Any marble that touches the pale breeze box gets pushed along it, just as hard anywhere in the box." },
     seesaw: { name: "Seesaw", text: "Land on its high end and it slams over, flinging its green marble up into the air. The green marble rings bells too." },
     lift: { name: "Boot lift", text: "A marble that lands in the boot rides up the rope and is tipped out at the top, the way the blue arrow points." },
   };
@@ -37,6 +39,14 @@
     if (!s.done || typeof s.done !== "object" || Array.isArray(s.done)) s.done = {};
     Object.keys(s.done).forEach((k) => { if (!LEVELS.some((l) => l.id === k)) delete s.done[k]; else s.done[k] = { bonus: !!(s.done[k] && s.done[k].bonus) }; });
     if (!s.builds || typeof s.builds !== "object" || Array.isArray(s.builds)) s.builds = {};
+    // builds saved on the old 8 x 10 grid: each cell becomes its centre point (done levels and stars are untouched)
+    if (s.bv !== 2) {
+      Object.keys(s.builds).forEach((id) => {
+        const b = s.builds[id];
+        s.builds[id] = Array.isArray(b) ? b.filter((q) => Array.isArray(q) && typeof q[1] === "number" && typeof q[2] === "number").map((q) => [q[0], P.cx(q[1]), P.cy(q[2]), q[3] | 0]) : [];
+      });
+      s.bv = 2;
+    }
     if (!s.seen || typeof s.seen !== "object" || Array.isArray(s.seen)) s.seen = {};
     if (typeof s.sound !== "boolean") s.sound = true;
     if (!A.MARBLES.some((m) => m.id === s.marble)) s.marble = "ruby";
@@ -62,7 +72,7 @@
   // two lanterns hang from the top of each board, where no bell or dispenser is
   function lanterns(l) {
     const busy = (l.bells || []).map((b) => [b.x, b.y, 50]).concat(l.disp ? [[l.disp.x, l.disp.y, 70]] : [])
-      .concat((l.sol || []).map(([k, c, r]) => [P.cx(c), k === "lift" ? P.cy(r) - 136 : P.cy(r), k === "lift" ? 50 : 56]));
+      .concat((l.sol || []).map(([k, x, y]) => [x, k === "lift" ? y - 136 : y, k === "lift" ? 50 : 56]));
     const xs = [40, 92, 144, 196, 248, 290].map((x) => ({ x, d: Math.min(...busy.map(([bx, by, need]) => Math.hypot(bx - x, by - 30) - need)) }));
     const ok = xs.filter((c) => c.d > 0).sort((a, b) => b.d - a.d);
     const pick = [];
@@ -83,7 +93,7 @@
   let introT = 0;
   function openLevel(i) {
     const wasShow = showing || mode === "won";
-    endShow(true); cancelDrag();
+    endShow(true); cancelDrag(); $("snap").innerHTML = "";
     if (wasShow && window.MR_MUSIC) MR_MUSIC.back();
     clearTimeout(introT); newQueue.length = 0;
     lvI = i; lv = Object.assign({}, LEVELS[i]); lv.lanterns = lanterns(lv);
@@ -112,18 +122,23 @@
     const tips = ["Drag pieces onto the board, then press Go.", "Tap a piece to pick it, then turn it with the arrows.", "The dotted trail shows where the marble went last time.", "Drag a piece back to the tray to put it away."];
     return tips[lvI % tips.length];
   }
+  // a saved build comes back as it was; a piece that no longer fits there (an old grid build, say) slides to the
+  // nearest free spot rather than being dropped
   function restoreBuild() {
-    const b = S.builds[lv.id], out = [], bl = P.blocked(lv), taken = new Set(), used = {};
+    const b = S.builds[lv.id], out = [], used = {};
     if (Array.isArray(b)) b.forEach((q) => {
       if (!Array.isArray(q)) return;
-      const [k, c, r, rot] = q;
-      if (!lv.tray[k] || (used[k] | 0) >= lv.tray[k] || !P.fits(lv, k, c, r, taken, bl)) return;
-      used[k] = (used[k] | 0) + 1; taken.add(c + "," + r);
-      out.push({ k, c, r, rot: ((rot | 0) % P.TURNS[k] + P.TURNS[k]) % P.TURNS[k] });
+      const [k, x, y, rot] = q;
+      if (!lv.tray[k] || (used[k] | 0) >= lv.tray[k] || !isFinite(x) || !isFinite(y)) return;
+      const p = { k, x: Math.round(x), y: Math.round(y), rot: ((rot | 0) % P.TURNS[k] + P.TURNS[k]) % P.TURNS[k] };
+      const at = P.fits(lv, p, out) ? p : P.place(lv, p, out, true);
+      if (!at) return;
+      used[k] = (used[k] | 0) + 1;
+      out.push({ k, x: at.x, y: at.y, rot: p.rot });
     });
     return out;
   }
-  function saveBuild() { S.builds[lv.id] = placed.map((p) => [p.k, p.c, p.r, p.rot]); save(); }
+  function saveBuild() { S.builds[lv.id] = placed.map((p) => [p.k, p.x, p.y, p.rot]); save(); }
   const left = (k) => (lv.tray[k] | 0) - placed.filter((p) => p.k === k).length;
 
   // ---------------------------------------------------------------- drawing the board
@@ -145,6 +160,7 @@
     if (p.k === "lift") { o.side = p.rot ? -1 : 1; o.ride = wp ? wp.ride : 0; o.boot = lv.ch === 3; }
     if (p.k === "spring" && wp && wp.anim && world.t - wp.anim < 0.3) o.squash = 1 - (world.t - wp.anim) / 0.3;
     if (p.k === "fan" && world && !world.done) o.blowing = world.balls.some((b) => b.fanned === i + 1);
+    if (p.k === "fan" && i >= 0 && i === sel) o.live = true;   // a picked fan shows its breeze clearly
     return o;
   }
   const hitArea = (k) => (k === "lift" ? `<rect class="hit" x="-30" y="-40" width="60" height="70" fill="transparent"/>` : `<circle class="hit" r="30" fill="transparent"/>`);
@@ -155,7 +171,7 @@
     $("pieces").innerHTML = placed.map((p, i) => {
       const o = pieceView(p, i), key = JSON.stringify(o);
       pieceKeys.push(key);
-      return `<g class="piece${i === sel ? " sel" : ""}" data-i="${i}" transform="translate(${P.cx(p.c)} ${P.cy(p.r)})">${i === sel ? selRing(p.k) : ""}<g class="body lifted">${A.piece(p.k, o)}</g>${hitArea(p.k)}</g>`;
+      return `<g class="piece${i === sel ? " sel" : ""}" data-i="${i}" transform="translate(${p.x} ${p.y})">${i === sel ? selRing(p.k) : ""}<g class="body lifted">${A.piece(p.k, o)}</g>${hitArea(p.k)}</g>`;
     }).join("");
   }
   // during a run only the pieces whose look changed are redrawn
@@ -253,16 +269,44 @@
   }
   function overBoard(cx, cy) { const r = svg.getBoundingClientRect(); return cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom; }
   function overTray(cx, cy) { const r = $("tray").getBoundingClientRect(); return cx >= r.left - 10 && cx <= r.right + 10 && cy >= r.top - 10 && cy <= r.bottom + 10; }
-  // the nearest free cell for kind k (not counting the piece being moved)
-  function nearestCell(k, x, y, skip) {
-    const bl = P.blocked(lv), taken = new Set(placed.filter((_, i) => i !== skip).map((p) => p.c + "," + p.r));
-    let best = null;
-    for (let c = 0; c < P.COLS; c++) for (let r = 0; r < P.ROWS; r++) {
-      if (!P.fits(lv, k, c, r, taken, bl)) continue;
-      const d = Math.hypot(P.cx(c) - x, P.cy(r) - y);
-      if (d < 64 && (!best || d < best.d)) best = { c, r, d };
+  // where a dragged piece lands. No grid: the point under the finger, lined up with another piece's centre when it is
+  // within 5 units of it (a tiny magnet, shown by a dashed guide). If that spot is taken (another piece, a fixed part,
+  // a bell, the dispenser), the piece slides to the nearest free spot instead; a spot that only pokes past the board's
+  // edge just slides in, with no red.
+  const others = (skip) => placed.filter((_, i) => i !== skip);
+  function landing(k, rot, x, y, skip) {
+    const os = others(skip);
+    let ax = Math.round(x), ay = Math.round(y), bx = 5, by = 5;
+    os.forEach((o) => {
+      const dx = Math.abs(o.x - x), dy = Math.abs(o.y - y);
+      if (dx < bx) { bx = dx; ax = o.x; }
+      if (dy < by) { by = dy; ay = o.y; }
+    });
+    ax = Math.max(0, Math.min(P.W, ax)); ay = Math.max(0, Math.min(P.FLOOR, ay));
+    const want = { k, x: ax, y: ay, rot };
+    if (P.fits(lv, want, os)) return { x: ax, y: ay, want, blocked: false, guide: [bx < 5 ? ax : -1, by < 5 ? ay : -1] };
+    const at = P.place(lv, want, os, true);
+    if (!at) return null;
+    return { x: at.x, y: at.y, want, blocked: !P.fits(lv, want, os, true), guide: [bx < 5 && at.x === ax ? ax : -1, by < 5 && at.y === ay ? ay : -1] };
+  }
+  // a piece's footprint as a soft blob (blue: it goes here; red: something is in the way)
+  function halo(k, x, y, rot, col, op) {
+    return `<g opacity="${op}">` + P.footprint(k, x, y, rot).map(([ax, ay, bx, by, r]) =>
+      `<path d="M${f1(ax)} ${f1(ay)}L${f1(bx + (ax === bx && ay === by ? 0.1 : 0))} ${f1(by)}" stroke="${col}" stroke-width="${2 * r + 7}" stroke-linecap="round" fill="none"/>`).join("") + `</g>`;
+  }
+  function landingView(k, rot, L) {
+    if (!L) return "";
+    let h = "";
+    const G = `stroke="#4f8fb0" stroke-width="1.4" stroke-dasharray="4 5" opacity=".7"`;
+    if (L.guide[0] >= 0) h += `<path d="M${L.guide[0]} 0V${P.FLOOR}" ${G}/>`;
+    if (L.guide[1] >= 0) h += `<path d="M0 ${L.guide[1]}H${P.W}" ${G}/>`;
+    if (L.blocked) {
+      // where the finger is: a soft red outline and a faded piece, then a dotted line to where it will really go
+      h += halo(k, L.want.x, L.want.y, rot, "#e0574b", 0.4) + `<g transform="translate(${L.want.x} ${L.want.y})" opacity=".38">${A.piece(k, pieceView({ k, rot }, -1))}</g>`;
+      h += `<path d="M${L.want.x} ${L.want.y}L${L.x} ${L.y}" stroke="#e0574b" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="0.1 6.5" opacity=".9"/>`;
     }
-    return best;
+    h += halo(k, L.x, L.y, rot, "#4f8fb0", 0.16) + `<g transform="translate(${L.x} ${L.y})" opacity=".92">${A.piece(k, Object.assign(pieceView({ k, rot }, -1), { live: true }))}</g>`;
+    return h;
   }
   let drag = null;
   function ghostView(k) { return k === "lift" ? "-70 -160 140 190" : "-60 -60 120 120"; }
@@ -275,7 +319,7 @@
   document.addEventListener("visibilitychange", () => { if (document.hidden) cancelDrag(); });
   function startDrag(e, k, from, rot) {
     if (drag) return;
-    drag = { k, from, rot: rot || 0, x0: e.clientX, y0: e.clientY, moved: false, id: e.pointerId, cell: null };
+    drag = { k, from, rot: rot || 0, x0: e.clientX, y0: e.clientY, moved: false, id: e.pointerId, at: null };
     SND.pick();
   }
   function moveDrag(e) {
@@ -288,11 +332,11 @@
     }
     const scale = svg.getBoundingClientRect().width / P.W, g = $("ghost"), vb = ghostView(drag.k).split(" ").map(Number);
     if (overBoard(e.clientX, e.clientY)) {
-      const q = toBoard(e.clientX, e.clientY), cell = q && nearestCell(drag.k, q.x, q.y - (e.pointerType === "touch" ? 30 : 0), drag.from);
-      drag.cell = cell; g.hidden = true;
-      $("snap").innerHTML = cell ? `<g transform="translate(${P.cx(cell.c)} ${P.cy(cell.r)})" opacity=".8"><rect x="-20" y="-20" width="40" height="40" rx="8" fill="none" stroke="#4f8fb0" stroke-width="2" stroke-dasharray="5 4"/>${A.piece(drag.k, pieceView({ k: drag.k, rot: drag.rot }, -1))}</g>` : "";
+      const q = toBoard(e.clientX, e.clientY), at = q && landing(drag.k, drag.rot, q.x, q.y - (e.pointerType === "touch" ? 30 : 0), drag.from);
+      drag.at = at; g.hidden = true;
+      $("snap").innerHTML = landingView(drag.k, drag.rot, at);
     } else {
-      drag.cell = null; $("snap").innerHTML = "";
+      drag.at = null; $("snap").innerHTML = "";
       g.hidden = false;
       $("ghostSvg").setAttribute("viewBox", vb.join(" "));
       g.style.width = f1(vb[2] * scale) + "px"; g.style.height = f1(vb[3] * scale) + "px";
@@ -311,9 +355,9 @@
       else tapTray(d.k);
       return;
     }
-    if (d.cell) {
-      if (d.from >= 0) { const p = placed[d.from]; p.c = d.cell.c; p.r = d.cell.r; sel = d.from; }
-      else { placed.push({ k: d.k, c: d.cell.c, r: d.cell.r, rot: 0 }); sel = placed.length - 1; }
+    if (d.at) {
+      if (d.from >= 0) { const p = placed[d.from]; p.x = d.at.x; p.y = d.at.y; sel = d.from; }
+      else { placed.push({ k: d.k, x: d.at.x, y: d.at.y, rot: 0 }); sel = placed.length - 1; }
       SND.place(); edited(true);
     } else if (d.from >= 0 && (!overBoard(e.clientX, e.clientY) || overTray(e.clientX, e.clientY))) {
       placed.splice(d.from, 1); sel = -1; SND.remove(); edited();
@@ -323,21 +367,11 @@
   function tapTray(k) {
     if (!left(k)) { SND.nope(); toast(`No ${INFO[k].name.toLowerCase()}s left. Drag one back to the tray to move it.`); return; }
     // a tap drops the piece on a free spot near the middle, picked, ready to drag or turn
-    const cell = nearestCellAnywhere(k, 160, 200);
-    if (!cell) { SND.nope(); return; }
-    placed.push({ k, c: cell.c, r: cell.r, rot: 0 }); sel = placed.length - 1;
+    const at = P.place(lv, { k, x: 160, y: 200, rot: 0 }, placed, true);
+    if (!at) { SND.nope(); toast("The board is full: drag a piece back to the tray first"); return; }
+    placed.push({ k, x: at.x, y: at.y, rot: 0 }); sel = placed.length - 1;
     SND.place(); edited(true);
     hint("Drag it into place, and turn it with the arrows.");
-  }
-  function nearestCellAnywhere(k, x, y) {
-    const bl = P.blocked(lv), taken = new Set(placed.map((p) => p.c + "," + p.r));
-    let best = null;
-    for (let c = 0; c < P.COLS; c++) for (let r = 0; r < P.ROWS; r++) {
-      if (!P.fits(lv, k, c, r, taken, bl)) continue;
-      const d = Math.hypot(P.cx(c) - x, P.cy(r) - y);
-      if (!best || d < best.d) best = { c, r, d };
-    }
-    return best;
   }
   // after any change to the build: the ghost trail and the bells' ticks go, and the build is kept
   function edited(pop) {
@@ -352,16 +386,21 @@
     if (!p) { SND.nope(); toast("Tap a piece on the board first"); return; }
     const T = P.TURNS[p.k];
     if (T < 2) { SND.nope(); toast("A funnel always points down"); return; }
-    p.rot = ((p.rot + dir) % T + T) % T;
+    const rot = ((p.rot + dir) % T + T) % T, os = others(sel), q = { k: p.k, x: p.x, y: p.y, rot };
+    // turned, it may bump into something: then it shifts to the nearest spot where it fits
+    const at = P.fits(lv, q, os) ? q : P.place(lv, q, os, true);
+    if (!at) { SND.nope(); toast("No room to turn it here. Drag it somewhere roomier."); return; }
+    p.rot = rot; p.x = at.x; p.y = at.y;
     SND.turn(dir); edited();
   }
   function moveSel(dc, dr) {
     const p = placed[sel]; if (!p || mode !== "build") return;
-    const bl = P.blocked(lv), taken = new Set(placed.filter((_, i) => i !== sel).map((q) => q.c + "," + q.r));
-    for (let s = 1; s < 8; s++) {
-      const c = p.c + dc * s, r = p.r + dr * s;
-      if (c < 0 || c >= P.COLS || r < 0 || r >= P.ROWS) break;
-      if (P.fits(lv, p.k, c, r, taken, bl)) { p.c = c; p.r = r; SND.place(); edited(); return; }
+    // an arrow moves the picked piece 10 units, hopping over anything in the way
+    const os = others(sel);
+    for (let s = 10; s <= 160; s += 2) {
+      const q = { k: p.k, x: p.x + dc * s, y: p.y + dr * s, rot: p.rot };
+      if (q.x < 0 || q.x > P.W || q.y < 0 || q.y > P.FLOOR) break;
+      if (P.fits(lv, q, os)) { p.x = q.x; p.y = q.y; SND.place(); edited(); return; }
     }
     SND.nope();
   }
@@ -404,7 +443,7 @@
     startRun();
   }
   function startRun() {
-    world = P.build(lv, placed.map((p) => ({ k: p.k, c: p.c, r: p.r, rot: p.rot })));
+    world = P.build(lv, placed.map((p) => ({ k: p.k, x: p.x, y: p.y, rot: p.rot })));
     acc = 0; evI = 0; lastT = 0; spin.length = 0; trailOn = true; paused = false;
     shownRung = lv.bells.map(() => false);
     for (let i = 0; i < lv.lanterns.length; i++) lightLantern(i, false);
@@ -500,7 +539,7 @@
     // 1. the bells play their little tune together
     later(700, () => SND.winTune(lv.bells.length, 0, (i, k) => { ding(k % lv.bells.length); }));
     // 2. every placed piece bounces in turn, left to right, with its own sound
-    const order = placed.map((p, i) => [P.cx(p.c), i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+    const order = placed.map((p, i) => [p.x, i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
     const gap = order.length ? Math.min(320, 1300 / order.length) : 0;
     order.forEach((i, j) => later(2700 + j * gap, () => {
       const g = $("pieces").children[i]; if (!g) return;
@@ -785,7 +824,7 @@
     demoWin(id = "w2") {
       S.seenHelp = true; ORDER.forEach((k) => { S.seen[k] = 1; }); save();
       const i = LEVELS.findIndex((l) => l.id === id); openLevel(i);
-      placed = LEVELS[i].sol.map(([k, c, r, rot]) => ({ k, c, r, rot })); edited();
+      placed = LEVELS[i].sol.map(([k, x, y, rot]) => ({ k, x, y, rot })); edited();
       setTimeout(go, 400);
     },
     // the recorded build placed and run, frozen part way (for pictures of the trail)
@@ -800,10 +839,30 @@
     demoBuild(id, n) {
       S.seenHelp = true; ORDER.forEach((k) => { S.seen[k] = 1; }); save();
       const i = LEVELS.findIndex((l) => l.id === id); openLevel(i);
-      placed = LEVELS[i].sol.slice(0, n === undefined ? 99 : n).map(([k, c, r, rot]) => ({ k, c, r, rot })); edited();
+      placed = LEVELS[i].sol.slice(0, n === undefined ? 99 : n).map(([k, x, y, rot]) => ({ k, x, y, rot })); edited();
     },
     // pretend levels are done (for pictures of the menu and the jar)
     fakeDone(n) { LEVELS.slice(0, n).forEach((l, j) => { S.done[l.id] = { bonus: j % 3 !== 1 }; }); save(); openMenu(); },
+    // every level's recorded build replayed headless with the real physics: it must fit and ring every bell (the
+    // smoke robot calls this with strict = true, which throws on any miss)
+    checkLevels(strict) {
+      const fails = [];
+      LEVELS.forEach((l) => {
+        const sol = l.sol.map(([k, x, y, rot]) => ({ k, x, y, rot }));
+        if (!sol.every((p, i) => P.fits(l, p, sol.filter((_, j) => j !== i)))) fails.push(l.id + " (doesn't fit)");
+        else if (!P.run(l, sol).won) fails.push(l.id + " (doesn't win)");
+      });
+      const res = { pass: LEVELS.length - fails.length, total: LEVELS.length, fails };
+      if (strict && fails.length) throw new Error("Marble Run levels not solvable: " + fails.join(", "));
+      return res;
+    },
+    // a piece dragged over a blocked spot, frozen mid-drag (for pictures of the slide)
+    demoDrag(id, k, x, y, rot = 0) {
+      this.demoBuild(id);
+      const L = landing(k, rot, x, y, -1);
+      $("snap").innerHTML = landingView(k, rot, L);
+      return L;
+    },
     go, openMenu, openJar, mode: () => mode, won: () => !!(world && world.won),
   };
 })();

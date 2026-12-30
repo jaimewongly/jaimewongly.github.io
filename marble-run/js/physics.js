@@ -4,8 +4,12 @@
  * cos: the eight 45-degree turns use exact constants), so the same build gives the same run on every device, and
  * tools/check.js (Node) replays the very same runs the game plays.
  *
- * The board is 320 x 440 units: 8 columns x 11 rows of 40-unit cells. The workbench top is at y = 420, so pieces go
- * in rows 0..9. Pieces sit on cell centres and turn in 45-degree steps (rot 0..7, clockwise, rot 0 = as drawn).
+ * The board is 320 x 440 units; the workbench top is at y = 420. Pieces go anywhere on it (no grid): a piece is
+ * { k, x, y, rot } with (x, y) its centre in board units (whole numbers) and rot its turn in 45-degree steps (rot
+ * 0..7, clockwise, rot 0 = as drawn). Each piece has a footprint (a few round-ended bars, footprint() below) that may
+ * not overlap another piece, a fixed part, a bell or the dispenser, or poke out of the board; place() finds the
+ * nearest free spot to where a piece is dropped. (Old builds were [kind, col, row, rot] on an 8 x 10 grid of 40-unit
+ * cells: col, row is the point (20 + 40 col, 20 + 40 row); fromCell() converts.)
  *
  * Pieces (rot 0):
  *   ramp    a plank 80 long, level; turns to 45 / 90 / 135 degrees
@@ -13,7 +17,9 @@
  *   spring  a pad facing up; touching its face launches the marble straight out along the pad's facing, always at the
  *           same speed and from the pad's centre line, so a spring always throws the same arc
  *   funnel  a wide mouth that catches anything falling in, spins it round and drops it from the spout (never turns)
- *   fan     blows to the right along a 140-unit reach (turns to any of the 8 ways)
+ *   fan     blows a steady breeze to the right (turns to any of the 8 ways). The breeze is a plain rectangle in front
+ *           of the fan (FAN below, drawn exactly by art.js): any marble touching it is pushed the way the fan faces,
+ *           with the same strength all across it, until it moves with the breeze's own speed. No sweet spot.
  *   seesaw  a plank on a pivot with a green marble on its low end; the marble landing on the high end slams it over
  *           and flings the green marble up (rot 0 = left end low, 1 = right end low)
  *   lift    a boot / bucket: a marble landing in it rides up 120 units and is tipped out (rot 0 = to the right, 1 = left)
@@ -29,6 +35,9 @@
   const DIR = [[1, 0], [h, h], [0, 1], [-h, h], [-1, 0], [-h, -h], [0, -1], [h, -h]];
   const TURNS = { ramp: 4, chute: 8, spring: 8, funnel: 1, fan: 8, seesaw: 2, lift: 2 };
   const cx = (c) => 20 + c * CELL, cy = (r) => 20 + r * CELL;
+  // the fan's breeze, in the fan's own frame (it blows along +x): a rectangle from S0 to S0 + LEN out, HW either side
+  // of its centre line. A marble touching it gets A of push along the breeze until it moves at V along it.
+  const FAN = { S0: 16, LEN: 112, HW: 26, A: 1500, V: 420 };
   const rot = (k, x, y) => { const [c, s] = DIR[k & 7]; return [x * c - y * s, x * s + y * c]; };
 
   // the chute's quarter-pipe, as a polyline (radius 56 around (28,-28), from its left top down round to its right bottom)
@@ -43,7 +52,8 @@
   // ---------------------------------------------------------------- building a board
   function seg(ax, ay, bx, by, half, e, mu, owner) { return { ax, ay, bx, by, half, e, mu, owner }; }
   function makePiece(p, i) {
-    const k = p.rot | 0, x = cx(p.c), y = cy(p.r), out = { i, k: p.k, c: p.c, r: p.r, rot: k, x, y, segs: [], anim: 0 };
+    const k = p.rot | 0, x = p.x !== undefined ? p.x : cx(p.c), y = p.y !== undefined ? p.y : cy(p.r);
+    const out = { i, k: p.k, rot: k, x, y, segs: [], anim: 0 };
     const S = (ax, ay, bx, by, half = 3, e = 0.3, mu = 0.0006) => {
       const a = rot(k, ax, ay), b = rot(k, bx, by);
       out.segs.push(seg(x + a[0], y + a[1], x + b[0], y + b[1], half, e, mu, out));
@@ -110,34 +120,88 @@
     return { segs, circles };
   }
 
-  // which cells are taken by fixed parts (no piece can go there)
-  function blocked(lv) {
-    const out = new Set(), near = (px, py, d) => {
-      for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) {
-        const dx = cx(c) - px, dy = cy(r) - py;
-        if (dx * dx + dy * dy < d * d) out.add(c + "," + r);
-      }
-    };
-    (lv.fixed || []).forEach((f) => {
-      if (f.k === "peg") near(f.x, f.y, 18);
-      else {
-        const n = Math.max(1, Math.ceil(Math.sqrt((f.x2 - f.x1) ** 2 + (f.y2 - f.y1) ** 2) / 8));
-        for (let j = 0; j <= n; j++) near(f.x1 + (f.x2 - f.x1) * j / n, f.y1 + (f.y2 - f.y1) * j / n, 17);
-      }
-    });
-    (lv.bells || []).forEach((b) => near(b.x, b.y + 4, 31));
-    if (lv.disp) near(lv.disp.x, lv.disp.y, 38);
-    (lv.block || []).forEach(([c, r]) => out.add(c + "," + r));
-    return out;
+  // ---------------------------------------------------------------- where pieces may go
+  // a piece's footprint: round-ended bars [ax, ay, bx, by, radius] in board units, hugging what is drawn
+  const FOOT = {
+    ramp: [[-38, 2, 38, 2, 7]],
+    chute: (() => { const c = [28, -28], o = [], cs = [[-1, 0], [-0.866, 0.5], [-0.5, 0.866], [0, 1]];
+      for (let j = 0; j < cs.length - 1; j++) o.push([c[0] + cs[j][0] * 62, c[1] + cs[j][1] * 62, c[0] + cs[j + 1][0] * 62, c[1] + cs[j + 1][1] * 62, 7]);
+      return o; })(),
+    spring: [[-8, 13, 8, 13, 7], [-6, -9, 6, -9, 6], [0, -6, 0, 8, 9]],
+    funnel: [[-35, -26, -8, 10, 3], [35, -26, 8, 10, 3], [-16, -14, 16, -14, 9], [0, 10, 0, 21, 9]],
+    fan: [[-6, 0, 6, 0, 16]],
+    seesaw: [[-38, 4, 38, 4, 13], [0, 8, 0, 18, 10]],
+    lift: [[-23, 18, -23, -132, 4], [23, 18, 23, -132, 4], [-25, 21, 25, 21, 5], [0, -8, 0, 8, 17], [0, -136, 0, -136, 7]],
+  };
+  function footprint(k, x, y, r) {
+    const t = TURNS[k] === 8 || TURNS[k] === 4 ? (r | 0) & 7 : 0;
+    return FOOT[k].map(([ax, ay, bx, by, rad]) => { const a = rot(t, ax, ay), b = rot(t, bx, by); return [x + a[0], y + a[1], x + b[0], y + b[1], rad]; });
   }
-  // can piece kind k go at (c, r)? (the lift needs room above for its ride)
-  function fits(lv, k, c, r, taken, bl) {
-    if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return false;
-    if ((bl || blocked(lv)).has(c + "," + r)) return false;
-    if (taken && taken.has(c + "," + r)) return false;
-    if (k === "lift" && r < 3) return false;
+  // what pieces must keep clear of: the fixed parts, the bells, the dispenser and its waiting marble (cached on the level)
+  function fixedFoot(lv) {
+    if (lv._foot) return lv._foot;
+    const o = [];
+    (lv.fixed || []).forEach((f) => {
+      if (f.k === "peg") o.push([f.x, f.y, f.x, f.y, 7]);
+      else o.push([f.x1, f.y1, f.x2, f.y2, 3]);
+    });
+    (lv.bells || []).forEach((b) => o.push([b.x, b.y - 6, b.x, b.y + 15, 12]));
+    const d = lv.disp;
+    if (d) o.push(d.dir === 0 ? [d.x - 12, d.y - 14, d.x + 12, d.y - 14, 13] : [d.x - 6, d.y - 2, d.x - 2, d.y - 2, 21]);
+    if (lv.start) o.push([lv.start.x, lv.start.y, lv.start.x, lv.start.y, R + 2]);   // the marble waiting to roll
+    Object.defineProperty(lv, "_foot", { value: o, enumerable: false, configurable: true });
+    return o;
+  }
+  // the gap between two bars (negative: they overlap)
+  function segDist2(a, b) {
+    // closest distance between segments a (ax..bx) and b, squared
+    const d1x = a[2] - a[0], d1y = a[3] - a[1], d2x = b[2] - b[0], d2y = b[3] - b[1], rx = a[0] - b[0], ry = a[1] - b[1];
+    const A = d1x * d1x + d1y * d1y, E = d2x * d2x + d2y * d2y, F = d2x * rx + d2y * ry;
+    let s = 0, t = 0;
+    if (A < 1e-9 && E < 1e-9) { s = 0; t = 0; }
+    else if (A < 1e-9) { t = clamp(F / E, 0, 1); }
+    else {
+      const C = d1x * rx + d1y * ry;
+      if (E < 1e-9) { s = clamp(-C / A, 0, 1); }
+      else {
+        const B = d1x * d2x + d1y * d2y, den = A * E - B * B;
+        s = den > 1e-9 ? clamp((B * F - C * E) / den, 0, 1) : 0;
+        t = (B * s + F) / E;
+        if (t < 0) { t = 0; s = clamp(-C / A, 0, 1); } else if (t > 1) { t = 1; s = clamp((B - C) / A, 0, 1); }
+      }
+    }
+    const px = a[0] + d1x * s - (b[0] + d2x * t), py = a[1] + d1y * s - (b[1] + d2y * t);
+    return px * px + py * py;
+  }
+  const touch = (a, b) => { const rr = a[4] + b[4], d2 = segDist2(a, b); return d2 < rr * rr; };
+  // can this piece { k, x, y, rot } go there, with these other pieces on the board?
+  // (noBounds: ignore the board's edges, to tell "something is in the way" from "it pokes off the board")
+  function fits(lv, p, others, noBounds) {
+    const f = footprint(p.k, p.x, p.y, p.rot);
+    if (!noBounds) for (const s of f) {
+      const r = s[4] - 2;   // a hair of the footprint may touch the board's walls
+      if (Math.min(s[0], s[2]) - r < 0 || Math.max(s[0], s[2]) + r > W || Math.min(s[1], s[3]) - r < 0 || Math.max(s[1], s[3]) + r > FLOOR) return false;
+    }
+    for (const q of fixedFoot(lv)) for (const s of f) if (touch(s, q)) return false;
+    for (const o of others || []) {
+      if (Math.abs(o.x - p.x) > 220 || Math.abs(o.y - p.y) > 220) continue;
+      const g = footprint(o.k, o.x, o.y, o.rot);
+      for (const a of g) for (const s of f) if (touch(s, a)) return false;
+    }
     return true;
   }
+  // the free spot nearest (x, y) for this piece (whole numbers, searched outward on a 3-unit grid), or null
+  const RING = (() => { const o = []; for (let i = -70; i <= 70; i++) for (let j = -70; j <= 70; j++) if (i * i + j * j <= 4900) o.push([i * 3, j * 3, i * i + j * j]); o.sort((a, b) => a[2] - b[2] || a[1] - b[1] || a[0] - b[0]); return o; })();
+  function place(lv, p, others, far) {
+    const x0 = Math.round(clamp(p.x, 0, W)), y0 = Math.round(clamp(p.y, 0, FLOOR)), q = { k: p.k, x: x0, y: y0, rot: p.rot | 0 };
+    const lim = far ? RING.length : RING.length >> 1;
+    for (let n = 0; n < lim; n++) {
+      q.x = x0 + RING[n][0]; q.y = y0 + RING[n][1];
+      if (fits(lv, q, others)) return { x: q.x, y: q.y, moved: n > 0 };
+    }
+    return null;
+  }
+  const fromCell = ([k, c, r, t]) => ({ k, x: cx(c), y: cy(r), rot: t | 0 });
 
   // ---------------------------------------------------------------- the world
   function build(lv, placed) {
@@ -275,10 +339,11 @@
           return;
         }
       } else if (p.k === "fan") {
+        // touching the drawn breeze at all (its rectangle grown by the marble's radius) = a full, even push
         const dx = b.x - p.x, dy = b.y - p.y, s = dx * p.d[0] + dy * p.d[1], lat = -dx * p.d[1] + dy * p.d[0];
-        if (s > 12 && s < 152 && lat > -28 && lat < 28) {
-          const a = 760 * (1 - (s - 12) / 190);
-          b.vx += p.d[0] * a * DT; b.vy += p.d[1] * a * DT;
+        if (s > FAN.S0 - R && s < FAN.S0 + FAN.LEN + R && lat > -FAN.HW - R && lat < FAN.HW + R) {
+          const along = b.vx * p.d[0] + b.vy * p.d[1], a = Math.min(FAN.A * DT, FAN.V - along);
+          if (a > 0) { b.vx += p.d[0] * a; b.vy += p.d[1] * a; }
           p.touched = true;
           if (!b.fanned || b.fanned !== p.i + 1) { b.fanned = p.i + 1; ev(Wd, "fan", { p: p.i, ball: b.id }); }
         } else if (b.fanned === p.i + 1) b.fanned = 0;
@@ -347,6 +412,6 @@
     return Wd;
   }
 
-  const API = { W, H, CELL, COLS, ROWS, FLOOR, R, DT, DIR, TURNS, CHUTE, FUNNEL_T, LIFT_T, cx, cy, rot, build, run, blocked, fits, makePiece, seesawBall, setSeesaw };
+  const API = { W, H, CELL, COLS, ROWS, FLOOR, R, DT, DIR, TURNS, CHUTE, FAN, FUNNEL_T, LIFT_T, cx, cy, rot, build, run, footprint, fixedFoot, fits, place, fromCell, makePiece, seesawBall, setSeesaw };
   if (typeof module !== "undefined" && module.exports) module.exports = API; else root.MR_PHYS = API;
 })(typeof window !== "undefined" ? window : globalThis);

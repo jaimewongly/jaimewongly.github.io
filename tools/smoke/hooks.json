@@ -27,7 +27,7 @@
   "hive-five": [{"name": "win", "js": "__hive.demoWin(), 1", "shots": [0.5, 3, 9]}, {"name": "out-of-tries", "js": "__hive.demoLose(), 1", "shots": [0.5, 4]}],
   "trail-ride": [{"name": "gold-star", "js": "TRAIL.demoWin(4, 'medium'), 1", "shots": [2, 5.5, 7, 12]}],
   "jazz-jam": [{"name": "curtain-call", "query": "?nohelp", "js": "JAZZ.demoWin('teacup-waltz', 3, true), 1", "shots": [2, 8, 16]}],
-  "marble-run": [{"name": "win", "js": "MARBLE.demoWin('w8'), 1", "shots": [2, 6, 12]}, {"name": "saloon-win", "js": "MARBLE.demoWin('s8'), 1", "shots": [3, 12]}],
+  "marble-run": [{"name": "win", "js": "MARBLE.demoWin('w8'), 1", "shots": [2, 6, 12]}, {"name": "saloon-win", "js": "MARBLE.demoWin('s8'), 1", "shots": [3, 12]}, {"name": "levels-solvable", "js": "MARBLE.checkLevels(true), MARBLE.demoDrag('c2', 'ramp', 250, 105), 1", "shots": [0.5]}],
   "rain-garden": [{"name": "win", "js": "__garden.demoWin()", "shots": [1.5, 4, 8.5]}],
   "orbit-cipher": [{"name": "win", "js": "__orbit.demoWin()", "shots": [1, 4, 8]}],
   "shunting-yard": [{"name": "win", "js": "__yard.demoWin()", "shots": [1.5, 4, 8, 12]}, {"name": "turntable-win", "query": "?demo=start&size=large&diff=hard&seed=5", "js": "__yard.demoWin()", "shots": [2, 9]}],
