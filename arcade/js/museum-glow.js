@@ -428,12 +428,12 @@ function marbleFloor(y0, y1) {
     if (r % 2 === 0) dots += `<circle cx="${cx + 19.5}" cy="${cy}" r="1.8" fill="${BRASS}"/>`; }
   return `<clipPath id="${id}"><rect x="0" y="${y0}" width="390" height="${y1 - y0}"/></clipPath><g clip-path="url(#${id})">${s}${dots}</g>`;
 }
-function ropeLine(pts, k) {
-  const PH = 34 * k; let r = "", p = "";
-  pts.forEach((q, i) => { if (!i) return; const a = pts[i - 1], y1 = a[1] - PH * .92, y2 = q[1] - PH * .92, mx = (a[0] + q[0]) / 2, my = (y1 + y2) / 2 + 12 * k;
+function ropeLine(pts, k) {   // pts: [x, y] or [x, y, k] (a post's own size, for a rope running back into the room)
+  const kk = (q) => q[2] || k; let r = "", p = "";
+  pts.forEach((q, i) => { if (!i) return; const a = pts[i - 1], y1 = a[1] - 34 * kk(a) * .92, y2 = q[1] - 34 * kk(q) * .92, mx = (a[0] + q[0]) / 2, my = (y1 + y2) / 2 + 12 * (kk(a) + kk(q)) / 2;
     const d = `M${a[0]},${r1(y1)} Q${r1(mx)},${r1(my)} ${q[0]},${r1(y2)}`;
-    r += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${r1(6.4 * k)}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#d9453c" stroke-width="${r1(3.6 * k)}" stroke-linecap="round"/>`; });
-  pts.forEach(([x, y]) => { p += `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="1" rx="11" ry="3" fill="#000" opacity=".08"/><ellipse cx="0" cy="0" rx="10" ry="3.6" fill="${BRASS}" ${S(2)}/><path d="M-2.4,0 V-34 H2.4 V0 Z" fill="${BRASS}" ${S(2)}/><circle cx="0" cy="-38" r="4.6" fill="${BRASS}" ${S(2)}/><path d="M-1.6,-39.6 a2 2 0 0 1 2.4,-1.4" fill="none" stroke="#fff3c9" stroke-width="1.3" stroke-linecap="round"/></g>`; });
+    r += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${r1(3.2 * (kk(a) + kk(q)))}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#d9453c" stroke-width="${r1(1.8 * (kk(a) + kk(q)))}" stroke-linecap="round"/>`; });
+  pts.forEach((q) => { const [x, y] = q; p += `<g transform="translate(${x} ${y}) scale(${kk(q)})"><ellipse cx="0" cy="1" rx="11" ry="3" fill="#000" opacity=".08"/><ellipse cx="0" cy="0" rx="10" ry="3.6" fill="${BRASS}" ${S(2)}/><path d="M-2.4,0 V-34 H2.4 V0 Z" fill="${BRASS}" ${S(2)}/><circle cx="0" cy="-38" r="4.6" fill="${BRASS}" ${S(2)}/><path d="M-1.6,-39.6 a2 2 0 0 1 2.4,-1.4" fill="none" stroke="#fff3c9" stroke-width="1.3" stroke-linecap="round"/></g>`; });
   return r + p;
 }
 

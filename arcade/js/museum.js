@@ -229,7 +229,8 @@
       + (L ? `<button type="button" class="mu-door-card mu-jz-card" data-room="lounge" aria-label="Go into the Jazz Lounge${isTried("lounge", "visit") ? "" : ", new"}">
       <span class="pic" style="background:#26305c">${L.thumb()}</span><b>Lounge</b><small>live jazz</small><span class="go">Go in${A.ICON.next}</span>${isTried("lounge", "visit") ? "" : `<i class="mu-new" aria-hidden="true">New</i>`}</button>` : "");
     const layout = +((/[?&]entrance=(\d)/.exec(location.search) || [])[1] || 1);
-    $("mu-hall-art").innerHTML = A.hall({ done, counts: cnt, end: hallEnd(), layout });
+    const hall = (/[?&]hall=([abc])/.exec(location.search) || [])[1];   // the entrance floor's arrangement, for comparing (museum-art.js)
+    $("mu-hall-art").innerHTML = A.hall({ done, counts: cnt, end: hallEnd(), layout, hall });
   }
   // How far down the hall picture may go (in its own units) so it and the room buttons fit on the screen, above
   // the home bar. Only the floor gives way, down to a set least depth; below that (the smallest phones) the page
