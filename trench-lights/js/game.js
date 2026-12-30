@@ -38,7 +38,7 @@
   const S = {
     diff: "easy", g: { rows: [], par: 0 }, dice: G.rng(1), seed: 1, score: 0, round: 1, left: 8, cur: 0, next: 1, pend: [],
     phase: "menu", aim: -Math.PI / 2, aiming: false, fly: null, fx: [], falls: [], floats: [], push: null, arrive: null,
-    fishBg: null, fishGap: 3, fishI: 0, show: null, over: null, t: 0, guide: null, guideKey: "",
+    fishBg: null, fishGap: 3, fishI: 0, shock: [], show: null, over: null, t: 0, guide: null, guideKey: "",
   };
   const D = () => DIFF[S.diff];
   const pushEvery = () => Math.max(D().minPush, D().push - Math.floor((S.round - 1) / 2));
@@ -67,7 +67,7 @@
   function startRun(diff, seed) {
     if (save.run && S.phase !== "over") bank();   // a dive given up still counts for the best
     S.diff = diff; S.seed = seed != null ? seed : (Math.random() * 2 ** 31) | 0; S.dice = G.rng(S.seed);
-    S.score = 0; S.round = 1; S.pend = []; S.fx = []; S.falls = []; S.floats = []; S.fly = null; S.over = null; S.show = null; S.push = null;
+    S.score = 0; S.round = 1; S.pend = []; S.fx = []; S.shock = []; S.falls = []; S.floats = []; S.fly = null; S.over = null; S.show = null; S.push = null;
     newLayout(); S.left = pushEvery(); S.cur = pick(); S.next = pick();
     S.phase = "aim"; S.arrive = { t0: S.t, dur: reduce ? 0.01 : 0.9 }; S.guideKey = "";
     document.body.classList.remove("showing"); $("againBtn").hidden = true; $("menuBtn").hidden = false;
@@ -98,12 +98,12 @@
     PW = Math.max(1, r.width); PH = Math.max(1, r.height); dpr = Math.min(3, window.devicePixelRatio || 1);
     cv.width = Math.round(PW * dpr); cv.height = Math.round(PH * dpr);
     // the board (from just above the ceiling's edge to the floor) plus 46px for the score pills over the rock
-    const HUDPX = 46, needW = W + 24, needH = BOTTOM + 12;
+    const land = PW > PH * 1.3 && PH < 520, HUDPX = land ? 0 : PW >= 700 && PH >= 900 ? 66 : 46, needW = W + 24, needH = BOTTOM + 12;
     k = Math.min(PW / needW, (PH - HUDPX) / needH, 2.1);
     const extra = Math.max(0, PH / k - needH - HUDPX / k);
     view = { x0: W / 2 - PW / k / 2, x1: W / 2 + PW / k / 2, y0: -12 - HUDPX / k - extra * 0.42 };
     view.y1 = view.y0 + PH / k;
-    $("say").style.top = Math.round((B.LINE - 66 - view.y0) * k) + "px";   // words sit just above the line of lights, under the hanging lanterns
+    $("say").style.top = (land ? 8 : HUDPX - 4) + "px";   // words sit under the score pills, so the drop below stays in view
     bake();
   }
   function bake() {
@@ -116,7 +116,7 @@
   // ---------- the HUD and words ----------
   const fmt = (n) => n.toLocaleString("en-US");
   function hud() {
-    $("score").textContent = fmt(S.score);
+    $("score").innerHTML = `<small>Score</small>${fmt(S.score - (S.show ? S.show.owed : 0))}`;
     $("where").textContent = "Layout " + S.round;
     const n = pushEvery(), left = Math.min(S.left, n);
     $("push").innerHTML = `Push in ${left}<span class="pips">${Array.from({ length: n }, (_, i) => `<i class="${i < left ? "" : "off"}"></i>`).join("")}</span>`;
@@ -163,18 +163,18 @@
     const pops = res.popped.map(([rr, c2, v]) => { const [x, y] = rr === r && c2 === cc ? [lx, ly] : pos(rr, c2); return { x, y, k: v === G.BURST ? G.BURST : v }; });
     const drops = res.dropped.map(([rr, c2, v]) => { const [x, y] = pos(rr, c2); return { x, y, k: v }; });
     let pts = 0;
-    if (pops.length) pts += 10 * pops.length;
+    if (pops.length) pts += (kind === G.BURST ? 20 : 10) * pops.length;   // a burst's pops count double
     if (drops.length) pts += 20 * drops.length + 10 * (drops.length * (drops.length - 1)) / 2;
     S.score += pts;
     const cleared = G.colours(g).length === 0;
-    if (kind === G.BURST) SND.boom();
+    if (kind === G.BURST) { SND.boom(); if (!reduce) S.shock.push({ x: lx, y: ly, t0: S.t }); }
     else if (kind === G.RAINBOW && pops.length) SND.shimmer();
     if (cleared) { startClear(pops, drops, pts); return; }
     pops.forEach((p, i) => popFx(p, i));
     drops.forEach((p, i) => fallFx(p, i));
     if (pops.length) { const n = Math.min(10, pops.length); for (let i = 0; i < n; i++) setTimeout(() => SND.pop(pops.length, i), i * 45); }
     if (drops.length) setTimeout(() => SND.drop(drops.length), 120);
-    if (pts) floatText(pops.concat(drops), "+" + fmt(pts), drops.length >= 5);
+    if (pts) floatText(kind === G.BURST ? [{ x: lx, y: ly }] : pops.concat(drops), (kind === G.BURST ? "Burst! +" : "+") + fmt(pts), drops.length >= 5 || kind === G.BURST);
     // specials for big moments: a burst for six popped at once, a rainbow for five dropped at once
     const plain = kind < G.ROCK;   // a special's own pops and drops never earn another special
     let got = null;
@@ -222,6 +222,7 @@
   // ---------- the clear show: a fish of the trench eats the last lanterns ----------
   const MOUTH = { angler: [30, 9], coelacanth: [40, 6], oarfish: [13, 3] };
   const SIZE = { angler: 1.55, coelacanth: 1.45, oarfish: 1.25 };
+  const NAMES = { angler: "anglerfish", coelacanth: "coelacanth", oarfish: "oarfish" };
   function startClear(pops, drops, pts) {
     const bonus = 300 + 100 * S.round;
     S.score += bonus;
@@ -240,13 +241,17 @@
     const s = SIZE[kind], [mx, my] = MOUTH[kind];
     const ext = kind === "oarfish" ? 360 : 110;
     const enter = [dir > 0 ? view.x0 - ext * 0.4 : view.x1 + ext * 0.4, 300], exit = [dir > 0 ? view.x1 + ext * 0.9 : view.x0 - ext * 0.9, 330];
-    const wps = [enter].concat(tg.map((p) => [p.x, p.y - 6])).concat([exit]);
-    const times = [LEAD]; tg.forEach((p, i) => times.push(LEAD + T_IN + i * T_EACH)); times.push(LEAD + T_IN + (n - 1) * T_EACH + T_OUT);
+    // after the last lantern it comes to the middle of the trench to glow (the finale rings), then swims off
+    const hold = [W / 2 - dir * 20, 250];
+    const wps = [enter].concat(tg.map((p) => [p.x, p.y - 6])).concat([hold, exit]);
+    const times = [LEAD]; tg.forEach((p, i) => times.push(LEAD + T_IN + i * T_EACH));
+    const lastAt = LEAD + T_IN + (n - 1) * T_EACH; times.push(lastAt + 0.9, lastAt + 0.9 + 1.0 + T_OUT);
     tg.forEach((p, i) => { p.at = times[i + 1]; p.x0 = p.x; p.y0 = p.y; });
     const len = times[times.length - 1] + 0.3;
-    S.show = { kind, dir, s, mx, my, tg, wps, times, len, t0: S.t, eaten: 0, bonus, red: reduce, bub: Array.from({ length: 28 }, () => ({ on: false })), bubAt: 0 };
+    S.show = { kind, dir, s, mx, my, tg, wps, times, len, t0: S.t, eaten: 0, bonus, owed: bonus, per: Math.floor(bonus / n), pops: [], red: reduce, bub: Array.from({ length: 28 }, () => ({ on: false })), bubAt: 0 };
     S.phase = "show"; S.fly = null; S.fishBg = null;
     document.body.classList.add("showing");
+    say("Layout clear!", `Supper time for the ${NAMES[kind]}`, 2.4);
     hud();
     const ctx = SND.ctx();
     let h = null;
@@ -261,7 +266,7 @@
   }
   function endClear() {
     if (!S.show) return;
-    const bonus = S.show.bonus; S.show = null;
+    S.show = null;
     document.body.classList.remove("showing");
     S.round++;
     newLayout(); S.left = pushEvery(); S.pend = S.pend.slice(0, 2);
@@ -270,7 +275,7 @@
     S.fx = []; S.floats = [];
     S.arrive = { t0: S.t, dur: reduce ? 0.01 : 0.9 };
     S.phase = "aim"; S.guideKey = "";
-    say("Layout " + S.round, `+${fmt(bonus)} for the clear`, 2);
+    say("Layout " + S.round, "Your score carries on", 1.8);
     SND.buzz("success");
     hud(); keep();
   }
@@ -318,11 +323,15 @@
       return;
     }
     // the lanterns wait, bobbing, then slip into the fish's mouth as it reaches them
+    c.save(); c.beginPath(); c.rect(view.x0, G.cy(0) - R - 4, view.x1 - view.x0, view.y1 - G.cy(0) + R + 4); c.clip();
     const f = fishAt(sh, t);
     let gulp = 0, eaten = 0;
     sh.tg.forEach((p, i) => {
       const dt = p.at - t;
-      if (dt <= 0) { eaten++; gulp = Math.max(gulp, Math.max(0, 1 - (-dt) / 0.28)); if (!p.done) { p.done = true; SND.gulp(i); } return; }
+      if (dt <= 0) { eaten++; gulp = Math.max(gulp, Math.max(0, 1 - (-dt) / 0.28));
+        if (!p.done) { p.done = true; SND.gulp(i); const add = i === sh.tg.length - 1 ? sh.owed : Math.min(sh.owed, sh.per); sh.owed -= add;
+          sh.pops.push({ x: Math.max(36, Math.min(W - 36, p.x0 + ((i % 3) - 1) * 16)), y: Math.max(G.cy(0) + 8, p.y0 - 24 - (i % 2) * 14), text: "+" + fmt(add), big: i === sh.tg.length - 1, t0: t }); hud(); }
+        return; }
       const rise = p.rise ? Math.min(1, t / 1.2) : 1;
       const bob = Math.sin(t * 2 + i) * 3;
       let x = p.x0, y = p.y0 + bob + (p.rise ? (1 - rise) * 260 : -Math.min(1, t / 0.7) * 8);
@@ -344,16 +353,27 @@
     // its light: little sparks shed behind it, more of them the more it has eaten
     for (let i = 0; i < Math.round(glow * 3); i++) { const u = ((t * 0.7 + i * 0.137) % 1), sx = f.x - sh.dir * (40 + u * 120) * sh.s * 0.8, sy = f.y + Math.sin(i * 2.3 + t * 2) * 18 * sh.s - u * 20;
       c.fillStyle = `rgba(255,230,150,${0.8 * (1 - u)})`; c.beginPath(); c.arc(sx, sy, 2.2 * (1 - u * 0.5), 0, Math.PI * 2); c.fill(); }
+    // the finish: three rings of light from the full fish, then it swims away
+    const last = sh.tg[sh.tg.length - 1].at;
+    for (let j = 0; j < 3; j++) { const u = (t - last - 0.9 - j * 0.3) / 0.8; if (u < 0 || u > 1) continue;
+      c.fillStyle = `rgba(255,214,110,${0.14 * (1 - u)})`; c.beginPath(); c.arc(f.x, f.y, 20 + u * 90, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = `rgba(255,214,110,${0.9 * (1 - u)})`; c.lineWidth = 6 * (1 - u * 0.5); c.beginPath(); c.arc(f.x, f.y, 20 + u * 90, 0, Math.PI * 2); c.stroke(); }
     const rot = Math.max(-0.38, Math.min(0.38, Math.atan(f.vy / (Math.abs(f.vx) < 1e-3 ? 1e-3 * sh.dir : f.vx))));
     c.save(); c.translate(f.x, f.y); c.rotate(rot);
     ART.fish(c, sh.kind, -sh.mx * sh.s * sh.dir, -sh.my * sh.s, sh.s, S.t, sh.dir, glow, gulp);
     c.restore();
+    c.restore();
+    // the points for each lantern eaten, on top of everything: a short rise from where the lantern hung, gone in under a second
+    sh.pops = sh.pops.filter((e) => t - e.t0 < 0.9);
+    sh.pops.forEach((e) => { const u = (t - e.t0) / 0.9, sz = e.big ? 24 : 18;
+      c.save(); c.globalAlpha = Math.min(1, (1 - u) * 4); c.font = `600 ${sz}px Fredoka, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle";
+      c.lineWidth = 4.5; c.strokeStyle = ART.O; c.lineJoin = "round"; c.strokeText(e.text, e.x, e.y - u * 22); c.fillStyle = e.big ? "#ffd66b" : "#fffaf3"; c.fillText(e.text, e.x, e.y - u * 22); c.restore(); });
   }
 
   // ---------- the end of a dive ----------
   function lose() {
     if (S.phase === "over") return;
-    S.phase = "over"; S.over = { t0: S.t }; S.fly = null;
+    S.phase = "over"; S.over = { t0: S.t }; S.fly = null; say("");
     const isNew = bank(); save.run = null; store();
     SND.settle();
     setTimeout(() => endCard(isNew), reduce ? 400 : 1700);
@@ -364,14 +384,15 @@
     $("eBest").textContent = isNew && S.score > 0 ? `A new best on ${d.name}!` : `Best on ${d.name}: ${fmt(save.best[S.diff] | 0)}`;
     $("ePic").src = endPic();
     $("end").hidden = false; cardAt = performance.now();
-    $("menuBtn").hidden = true; $("againBtn").hidden = false;
+    $("menuBtn").hidden = true; $("againBtn").hidden = true;
   }
   let cardAt = 0;
   function endPic() {
     return ART.pictureURL(null, 132, 96, (cc) => {
       cc.fillStyle = "#1e3a67"; cc.beginPath(); cc.roundRect(2, 2, 128, 92, 16); cc.fill(); cc.strokeStyle = ART.O; cc.lineWidth = 2.5; cc.stroke();
       [[40, 46, 1], [66, 36, 3], [92, 50, 0]].forEach(([x, y, k2], i) => { cc.save(); cc.translate(x, y + i); ART.halo(cc, ART.COL[k2].halo, 15); ART.lantern(cc, k2, 15); cc.restore(); });
-      cc.fillStyle = "rgba(220,236,255,0.6)"; for (let x = 14; x < 120; x += 10) { cc.beginPath(); cc.arc(x, 78, 1.6, 0, Math.PI * 2); cc.fill(); }
+      cc.strokeStyle = "rgba(122,78,50,0.9)"; cc.lineWidth = 1.2; cc.beginPath(); cc.moveTo(10, 76); cc.lineTo(122, 76); cc.stroke();
+      for (let x = 18; x < 120; x += 14) { cc.beginPath(); cc.ellipse(x, 78, 2.2, 2.8, 0, 0, Math.PI * 2); cc.fillStyle = "#ffb04a"; cc.fill(); cc.strokeStyle = ART.O; cc.lineWidth = 1; cc.stroke(); }
     });
   }
 
@@ -417,7 +438,7 @@
       G.each(g, (r, cc, v) => {
         const x = G.cx(g, r, cc), y = G.cy(r);
         const a = dim ? 1 - 0.6 * Math.min(1, Math.max(0, dim * 1.6 - (G.LIMIT - r) / G.LIMIT)) : 1;
-        if (pass === 0) ART.drawHalo(c, v, x, y, R, (reduce ? 1 : 0.85 + 0.15 * Math.sin(S.t * 1.3 + r * 1.7 + cc)) * a * a);
+        if (pass === 0) ART.drawHalo(c, v, x, y, R, (reduce ? 1 : 0.85 + 0.15 * Math.sin(S.t * 1.3 + r * 1.7 + cc)) * a * a, false);
         else { if (a < 1) c.globalAlpha = a; ART.drawCell(c, v, x, y, R, k * dpr); c.globalAlpha = 1; }
       });
     }
@@ -460,8 +481,15 @@
     S.falls.forEach((e) => { if (S.t < e.t0) return; e.vy += 420 * dt; e.vy *= 1 - 0.6 * dt; e.vx *= 1 - 0.8 * dt; e.x += e.vx * dt; e.y += e.vy * dt; e.rot += e.vr * dt; });
     S.falls = S.falls.filter((e) => S.t - e.t0 < 2.1 && e.y < view.y1 + 40);
     S.floats = S.floats.filter((e) => S.t - e.t0 < 1.3);
+    S.shock = (S.shock || []).filter((e) => S.t - e.t0 < 0.9);
   }
   function drawFx() {
+    // a burst: a flat gold ring rushing out, with eight rays like the star on the lantern
+    (S.shock || []).forEach((e) => { const u = Math.max(0, (S.t - e.t0) / 0.9), rr = R * (1 + u * 4.2), a = 1 - u;
+      c.strokeStyle = `rgba(255,200,80,${0.85 * a})`; c.lineWidth = 5 * (1 - u * 0.6); c.beginPath(); c.arc(e.x, e.y, rr, 0, Math.PI * 2); c.stroke();
+      c.fillStyle = `rgba(255,210,100,${0.18 * a})`; c.beginPath(); c.arc(e.x, e.y, rr * 0.92, 0, Math.PI * 2); c.fill();
+      for (let j = 0; j < 8; j++) { const an = (j / 8) * Math.PI * 2 + 0.2, d0 = rr * 0.55, d1 = rr * 1.12;
+        c.strokeStyle = `rgba(255,236,170,${a})`; c.lineWidth = 3; c.lineCap = "round"; c.beginPath(); c.moveTo(e.x + Math.cos(an) * d0, e.y + Math.sin(an) * d0); c.lineTo(e.x + Math.cos(an) * d1, e.y + Math.sin(an) * d1); c.stroke(); } });
     S.fx.forEach((e) => {
       const u = (S.t - e.t0) / 0.6; if (u < 0) { ART.drawCell(c, e.k, e.x, e.y, R, k * dpr); return; }
       const rgb = ART.haloOf(e.k) || "220,220,230";
@@ -472,7 +500,7 @@
     });
     S.falls.forEach((e) => {
       const age = S.t - e.t0, a = age < 0 ? 1 : Math.max(0, Math.min(1, (2.0 - age) / 0.9));
-      c.save(); c.globalAlpha = a; ART.drawHalo(c, e.k, e.x, e.y, R, 0.9); ART.drawCell(c, e.k, e.x, e.y, R, k * dpr, { rot: e.rot }); c.restore();
+      c.save(); c.globalAlpha = a; ART.drawHalo(c, e.k, e.x, e.y, R, 0.9, false); ART.drawCell(c, e.k, e.x, e.y, R, k * dpr, { rot: e.rot }); c.restore();
     });
     S.floats.forEach((e) => {
       const u = (S.t - e.t0) / 1.3, sz = e.big ? 26 : 19;
@@ -481,6 +509,8 @@
       c.restore();
     });
   }
+  // the fish keep to the open water under the lowest lanterns (one row clear), never among them
+  function fishBand() { const y0 = G.cy(G.lowest(S.g) + 2) + 10, y1 = B.LINE - 46; return y1 - y0 >= 20 ? [y0, y1] : null; }
   // the fish of the trench drift slowly past behind the lanterns, one at a time
   function bgFish() {
     if (S.show) return;
@@ -490,12 +520,17 @@
       if (S.fishGap > 0 && !reduce) return;
       const kind = KINDS[(S.fishI + (S.bgN = (S.bgN || 0) + 1)) % 3], dir = ART.wob(S.bgN, 51) < 0.5 ? 1 : -1;
       const s = { angler: 0.78, coelacanth: 0.82, oarfish: 0.7 }[kind], ext = kind === "oarfish" ? 300 * s + 30 : 60;
-      const y = 150 + ART.wob(S.bgN, 52) * (B.LINE - 210);
+      const band = fishBand(); if (!band) { S.fishGap = 2; return; }
+      const y = band[0] + ART.wob(S.bgN, 52) * (band[1] - band[0]);
       S.fishBg = { kind, dir, s, y, x: reduce ? W * 0.3 : (dir > 0 ? v.x0 - 50 : v.x1 + ext), ext, sp: { angler: 11, coelacanth: 14, oarfish: 17 }[kind] };
     }
     const f = S.fishBg;
     if (!reduce) f.x += f.dir * f.sp / 60;
-    c.save(); c.globalAlpha = 0.92;
+    const band = fishBand(); if (band) f.y += (Math.max(band[0], Math.min(band[1], f.y)) - f.y) * 0.02;   // drift down out of the way as rows push
+    const want = S.phase === "over" || !band ? 0 : aiming || S.fly ? 0.2 : 0.42;   // fainter while a shot is lined up or flying
+    f.a = (f.a == null ? 0 : f.a); f.a += Math.max(-1 / 30, Math.min(1 / 60, want - f.a));   // a soft shape far behind the play; gone when a dive ends
+    if (f.a <= 0) return;
+    c.save(); c.globalAlpha = f.a;
     ART.fish(c, f.kind, f.x, f.y + Math.sin(S.t * 0.6) * 6, f.s, reduce ? 0 : S.t, f.dir, 0.6, 0);
     c.restore();
     if (!reduce && ((f.dir > 0 && f.x > v.x1 + f.ext) || (f.dir < 0 && f.x < v.x0 - f.ext - 60))) { S.fishBg = null; S.fishGap = 4 + ART.wob(S.bgN, 53) * 5; }
@@ -555,7 +590,7 @@
   $("eAgain").addEventListener("click", () => { $("end").hidden = true; startRun(S.diff); });
   $("eMenu").addEventListener("click", () => { $("end").hidden = true; S.phase = "menu"; openMenu(); });
   // a tap around the end card puts it away, so the last board can be looked at (Dive again stays in the corner)
-  $("end").addEventListener("click", (e) => { if (e.target.id === "end" && performance.now() - cardAt > 400) $("end").hidden = true; });
+  $("end").addEventListener("click", (e) => { if (e.target.id === "end" && performance.now() - cardAt > 400) { $("end").hidden = true; $("againBtn").hidden = false; } });
 
   let hp = 0, hpRaf = 0;
   function helpPage(i) {
@@ -604,9 +639,12 @@
       const top = [2, 3, 0, 0, 3, 2, 2, 3, 0, 3, 2, 0]; top.forEach((k2, j) => { if (j < 4 || j > 6) L(k2, 25 + j * 22.5, 19); });
       // three gold ones popping
       const u = (t % 2.6) / 2.6;
-      [[115, 40], [137.5, 40], [126, 19.5]].forEach(([x, y], j) => { const a = u < 0.3 ? 1 : 0; if (a) L(1, x, y); else { const v = Math.min(1, (u - 0.3) / 0.4); cc.strokeStyle = `rgba(255,214,90,${1 - v})`; cc.lineWidth = 2; cc.beginPath(); cc.arc(x, y, 8 + v * 14, 0, Math.PI * 2); cc.stroke(); } });
+      // three gold ones side by side, lit up as a match, then they pop in a puff of sparks
+      [[115, 40], [137.5, 40], [126, 19.5]].forEach(([x, y], j) => {
+        if (u < 0.5) { cc.strokeStyle = `rgba(255,236,160,${0.5 + 0.5 * Math.sin(t * 6)})`; cc.lineWidth = 2; cc.beginPath(); cc.arc(x, y, 14, 0, Math.PI * 2); cc.stroke(); L(1, x, y); }
+        else if (u < 0.68) { const v = (u - 0.5) / 0.18; for (let q = 0; q < 6; q++) { const an = q * 1.047 + j, d = 6 + v * 12; cc.fillStyle = `rgba(255,236,160,${1 - v})`; cc.beginPath(); cc.arc(x + Math.cos(an) * d, y + Math.sin(an) * d, 2.2, 0, Math.PI * 2); cc.fill(); } } });
       // and the ones that hung from them dropping
-      const fall = u < 0.35 ? 0 : (u - 0.35) * 160;
+      const fall = u < 0.55 ? 0 : (u - 0.55) * 220;
       [[104, 59, 3], [126, 59, 0], [115, 79, 2], [137, 79, 3]].forEach(([x, y, k2], j) => L(k2, x + (j - 1.5) * fall * 0.08, y + fall * (0.8 + j * 0.1), 11, Math.max(0, 1 - fall / 90)));
       L(0, 60, 40); L(2, 230, 40); L(3, 207, 40);
     } else {
@@ -619,7 +657,8 @@
       [3, 2, 1].forEach((k2, j) => L(k2, 179 + j * 22.5, y0 + 30));
       cc.strokeStyle = ART.O; cc.fillStyle = "#ffc93d"; cc.lineWidth = 2;
       cc.beginPath(); cc.moveTo(266, 62); cc.lineTo(266, 82); cc.lineTo(260, 82); cc.lineTo(269, 94); cc.lineTo(278, 82); cc.lineTo(272, 82); cc.lineTo(272, 62); cc.closePath(); cc.fill(); cc.stroke();
-      for (let x = 160; x < 284; x += 9) { cc.fillStyle = "rgba(220,236,255,0.6)"; cc.beginPath(); cc.arc(x, 112, 1.6, 0, Math.PI * 2); cc.fill(); }
+      cc.strokeStyle = "rgba(122,78,50,0.9)"; cc.lineWidth = 1.2; cc.beginPath(); cc.moveTo(158, 110); cc.lineTo(284, 110); cc.stroke();
+      for (let x = 166; x < 284; x += 16) { cc.beginPath(); cc.ellipse(x, 112, 2.4, 3, 0, 0, Math.PI * 2); cc.fillStyle = "#ffb04a"; cc.fill(); cc.strokeStyle = ART.O; cc.lineWidth = 1; cc.stroke(); }
     }
   }
 
@@ -654,7 +693,8 @@
       for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + (ART.wob(i, 61) - 0.5) * 1.6; S.aim = a; const tr = G.trace(S.g, LX, B.LY, a); if (tr.cell) { S.fly = null; S.phase = "aim"; resolve(tr.cell[0], tr.cell[1], S.cur); S.cur = S.next; S.next = pick(); } }
       S.fx = []; S.falls = []; S.floats = []; S.push = null; if (S.phase === "settle") { doPush(); S.push = null; } say("");
       S.phase = "aim"; S.aim = -1.2; S.guideKey = "";
-      S.fishBg = { kind: q.get("fish") || "coelacanth", dir: 1, s: 0.82, y: G.cy(7) + 10, x: W * 0.42, ext: 60, sp: 0 };
+      const band = fishBand() || [B.LINE - 60, B.LINE - 60];
+      S.fishBg = { kind: q.get("fish") || "coelacanth", dir: 1, s: 0.82, y: (band[0] + band[1]) / 2, x: W * 0.42, ext: 60, sp: 0, a: 0.42 };
       return true;
     },
     // a big drop: a gold cluster holds up a long hanging garden; the shot pops the gold and the rest tumbles
@@ -674,7 +714,7 @@
     demoEnd() {
       $("menu").hidden = true; startRun("medium", 9); S.arrive = null; S.score = 4520; S.round = 3;
       for (let i = 0; i < 6; i++) G.push(S.g, S.dice, 5);
-      lose(); return true;
+      hud(); lose(); return true;
     },
     aim(a) { S.aim = clampAim(a); S.guideKey = ""; },
     fire, swap,

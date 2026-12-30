@@ -8,12 +8,12 @@ window.TL_ART = (() => {
   const TAU = Math.PI * 2;
   // body, inner tint, mark ink, halo
   const COL = [
-    { name: "coral", body: "#ff7060", tint: "#ffbdaf", frill: "#ff9688", ink: "#8f2c24", halo: "255,128,104" },
+    { name: "coral", body: "#ff6a3d", tint: "#ffbf9e", frill: "#ff9470", ink: "#8a2a12", halo: "255,128,80" },
     { name: "gold", body: "#ffc93d", tint: "#ffe9a3", frill: "#ffd970", ink: "#8a5a08", halo: "255,214,90" },
     { name: "green", body: "#7fd65a", tint: "#c8f0ad", frill: "#a4e384", ink: "#2c6a1a", halo: "140,230,110" },
     { name: "blue", body: "#52a6ff", tint: "#b0d7ff", frill: "#81beff", ink: "#164789", halo: "100,180,255" },
-    { name: "orchid", body: "#e472d6", tint: "#f7bdee", frill: "#ee98e2", ink: "#6c1d63", halo: "236,128,224" },
-    { name: "pearl", body: "#eee4cb", tint: "#fffaf0", frill: "#f6efde", ink: "#6a5634", halo: "250,240,210" },
+    { name: "violet", body: "#9a6cf0", tint: "#cfb8fa", frill: "#b592f5", ink: "#3c1f7a", halo: "160,120,245" },
+    { name: "pearl", body: "#e8d7ad", tint: "#f8eed6", frill: "#f0e2c1", ink: "#6a5226", halo: "245,225,180" },
   ];
   const MARKS = ["heart", "star", "diamond", "moon", "triangle", "drop"];
   const ROCK = 6, BURST = 7, RAINBOW = 8;
@@ -59,23 +59,24 @@ window.TL_ART = (() => {
   }
   function lantern(c, k, r, o = {}) {
     const P = COL[k], lw = Math.max(1.2, r * 0.1);
-    c.save();
+    c.save(); c.translate(0, 0.2 * r);   // the bell sits centred in its cell, so what you see is what a shot hits
     // the frill first (behind the dome's rim), then the dome, then the lit inner bell
     frillPath(c, r); fillLine(c, P.frill, lw * 0.8);
     domePath(c, r); fillLine(c, P.body, lw);
     domePath(c, r, 0.6, -0.58); c.fillStyle = P.tint; c.fill();
-    // a row of tiny rim lights, like a jellyfish's
-    for (let i = -2; i <= 2; i++) { c.beginPath(); c.arc(i * 0.3 * r, RIM * r - 0.1 * r, 0.06 * r, 0, TAU); c.fillStyle = PEARL; c.globalAlpha = 0.85; c.fill(); }
-    c.globalAlpha = 1;
     if (!o.noMark) mark(c, MARKS[k], r, P.ink);
     // the shine: one cream crescent high on the dome
     ell(c, -0.5 * r, -0.42 * r, 0.2 * r, 0.1 * r, -0.85); c.fillStyle = PEARL; c.globalAlpha = 0.95; c.fill(); c.globalAlpha = 1;
     c.restore();
   }
   // the light round a lantern: flat see-through rings
-  function halo(c, rgb, r, a = 1) {
-    c.fillStyle = `rgba(${rgb},${0.13 * a})`; c.beginPath(); c.arc(0, 0, r * 1.5, 0, TAU); c.fill();
-    c.fillStyle = `rgba(${rgb},${0.2 * a})`; c.beginPath(); c.arc(0, 0, r * 1.22, 0, TAU); c.fill();
+  // big: the full two-ring light (the launcher, specials, lanterns being eaten); otherwise a tighter, fainter one, so a
+  // full board stays crisp instead of hazy
+  function halo(c, rgb, r, a = 1, big = true) {
+    if (big) {
+      c.fillStyle = `rgba(${rgb},${0.13 * a})`; c.beginPath(); c.arc(0, 0, r * 1.5, 0, TAU); c.fill();
+      c.fillStyle = `rgba(${rgb},${0.2 * a})`; c.beginPath(); c.arc(0, 0, r * 1.22, 0, TAU); c.fill();
+    } else { c.fillStyle = `rgba(${rgb},${0.17 * a})`; c.beginPath(); c.arc(0, 0, r * 1.16, 0, TAU); c.fill(); }
   }
 
   // the burst lantern: a round dark lantern holding a gold star of light
@@ -83,7 +84,8 @@ window.TL_ART = (() => {
     const lw = Math.max(1.2, r * 0.1);
     c.beginPath(); c.arc(0, 0, r * 0.92, 0, TAU); fillLine(c, "#2d4778", lw);
     c.save(); c.rotate(t * 0.6);
-    star(c, 0, 0, r * 0.78, r * 0.34, 8, 0); fillLine(c, "#ffc93d", lw * 0.7);
+    star(c, 0, 0, r * 0.8, r * 0.36, 8, 0); fillLine(c, "#ffa83a", lw * 0.7);
+    c.beginPath(); c.arc(0, 0, r * 0.46, 0, TAU); c.fillStyle = "#ffd25a"; c.fill();
     c.restore();
     c.beginPath(); c.arc(0, 0, r * 0.3, 0, TAU); fillLine(c, "#fff1b8", lw * 0.6);
     ell(c, -0.4 * r, -0.48 * r, 0.18 * r, 0.09 * r, -0.7); c.fillStyle = PEARL; c.globalAlpha = 0.8; c.fill(); c.globalAlpha = 1;
@@ -91,7 +93,8 @@ window.TL_ART = (() => {
   // the rainbow lantern: a dome in wedges of every colour, with a cream sparkle
   function rainbow(c, r) {
     const lw = Math.max(1.2, r * 0.1);
-    frillPath(c, r); fillLine(c, "#f3c9e8", lw * 0.8);
+    c.save(); c.translate(0, 0.2 * r);
+    frillPath(c, r); fillLine(c, "#f6e3b8", lw * 0.8);
     c.save(); domePath(c, r); c.clip();
     const ks = [0, 1, 2, 3, 4];
     ks.forEach((k, i) => { c.beginPath(); c.moveTo(0, 0.3 * r); const a0 = Math.PI + (i / ks.length) * Math.PI - 0.01, a1 = Math.PI + ((i + 1) / ks.length) * Math.PI + 0.01;
@@ -100,6 +103,7 @@ window.TL_ART = (() => {
     domePath(c, r); fillLine(c, null, lw);
     star(c, 0, -0.2 * r, r * 0.4, r * 0.13, 4); fillLine(c, PEARL, lw * 0.8);
     ell(c, -0.5 * r, -0.36 * r, 0.2 * r, 0.1 * r, -0.85); c.fillStyle = PEARL; c.globalAlpha = 0.95; c.fill(); c.globalAlpha = 1;
+    c.restore();
   }
   // a stone wedged in among the lanterns: it matches nothing, falls if its lanterns go, and a burst breaks it
   function rock(c, r) {
@@ -136,7 +140,7 @@ window.TL_ART = (() => {
     const px = Math.max(4, Math.round(r * scale)), s = sprite(k, px), k2 = r / px;
     c.save(); c.translate(x, y); if (o.rot) c.rotate(o.rot); c.scale(k2, k2); c.drawImage(s.cv, -s.n / 2, -s.n / 2); c.restore();
   }
-  function drawHalo(c, k, x, y, r, a = 1) { const h = haloOf(k); if (!h) return; c.save(); c.translate(x, y); halo(c, h, r, a); c.restore(); }
+  function drawHalo(c, k, x, y, r, a = 1, big = true) { const h = haloOf(k); if (!h) return; c.save(); c.translate(x, y); halo(c, h, r, a, big || k >= ROCK); c.restore(); }
 
   // ---------- the deep: water, trench walls, the ceiling, the floor ----------
   const WATER = ["#22406f", "#1e3a67", "#1b345f", "#182f57", "#152a50", "#122548"];
@@ -183,9 +187,11 @@ window.TL_ART = (() => {
       fillLine(c, "#3a4b73", lw);
       // ledges and cracks, kept off the very edge
       c.save(); c.clip();
-      for (let i = 0; i < 9; i++) {
-        const y = 10 + i * 58 + wob(i, side) * 20, w = 18 + wob(i, side + 2) * 40;
-        const xa = x0 + side * (4 + wob(i, 9) * 10);
+      // in bands outward, so a wide screen (landscape, iPad) gets rock all the way to its edges
+      const bands = Math.max(1, Math.ceil(Math.abs(far - x0) / 110));
+      for (let bnd = 0; bnd < bands; bnd++) for (let i = 0; i < 9; i++) {
+        const y = 10 + i * 58 + wob(i + bnd * 9, side) * 20 + (bnd % 2) * 29, w = 18 + wob(i + bnd * 9, side + 2) * 40;
+        const xa = x0 + side * (4 + bnd * 110 + wob(i + bnd * 9, 9) * 10);
         c.beginPath(); c.moveTo(xa, y); c.lineTo(xa + side * w, y + 6 + wob(i, 4) * 10); c.lineTo(xa + side * (w + 30), y + 2);
         c.strokeStyle = "#2c3a5e"; c.lineWidth = 2.2; c.lineCap = "round"; c.lineJoin = "round"; c.stroke();
         if (i % 3 === 1) { ell(c, x0 + side * (16 + wob(i, 7) * 30), y + 26, 12, 6); c.fillStyle = "#475a85"; c.fill(); }
@@ -332,9 +338,13 @@ window.TL_ART = (() => {
   }
   // the line the lanterns must stay above: a row of tiny pale lights between the walls
   function line(c, B, warn) {
-    for (let x = 10; x < B.W; x += 16) {
-      c.fillStyle = warn ? "rgba(255,170,140,0.9)" : "rgba(220,236,255,0.45)";
-      c.beginPath(); c.arc(x, B.LINE, warn ? 2.6 : 2, 0, TAU); c.fill();
+    // a cord of warm amber bulbs across the trench (the aim guide is small cream dots, so the two never mix up)
+    c.strokeStyle = "rgba(122,78,50,0.9)"; c.lineWidth = 1.6; c.beginPath();
+    for (let x = 6; x <= B.W - 6; x += 6) { const y = B.LINE - 3 + Math.cos(((x - 6) / 36) * TAU) * -2; if (x === 6) c.moveTo(x, y); else c.lineTo(x, y); }
+    c.stroke();
+    for (let x = 24; x < B.W - 10; x += 36) {
+      c.fillStyle = warn ? "rgba(255,120,90,0.28)" : "rgba(255,190,90,0.16)"; c.beginPath(); c.arc(x, B.LINE + 2, warn ? 9 : 7, 0, TAU); c.fill();
+      c.beginPath(); c.ellipse(x, B.LINE + 2, 3.4, 4.2, 0, 0, TAU); c.fillStyle = warn ? "#ff8a66" : "#ffb04a"; c.fill(); c.strokeStyle = O; c.lineWidth = 1.3; c.stroke();
     }
   }
   // marine snow: flecks drifting down
@@ -443,8 +453,10 @@ window.TL_ART = (() => {
     c.lineJoin = "round"; c.lineCap = "round";
     // lobed fin on a stalk
     const lobe = (fx, fy, ang, len) => { c.save(); c.translate(fx, fy); c.rotate(ang);
-      c.beginPath(); c.moveTo(0, -3); c.lineTo(len * 0.55, -3); c.lineTo(len * 0.55, 3); c.lineTo(0, 3); c.closePath(); fillLine(c, B, lw);
-      c.beginPath(); c.moveTo(len * 0.45, -4); c.quadraticCurveTo(len * 1.05, -9, len * 1.15, 0); c.quadraticCurveTo(len * 1.05, 9, len * 0.45, 4); c.closePath(); fillLine(c, F, lw); c.restore(); };
+      // one fleshy paddle: a narrow stalk swelling into a rounded lobe
+      c.beginPath(); c.moveTo(0, -3.5); c.bezierCurveTo(len * 0.4, -3.5, len * 0.6, -8, len * 0.95, -6); c.quadraticCurveTo(len * 1.3, 0, len * 0.95, 6);
+      c.bezierCurveTo(len * 0.6, 8, len * 0.4, 3.5, 0, 3.5); c.closePath(); fillLine(c, F, lw);
+      ell(c, len * 0.8, 0, len * 0.2, 2.6); c.fillStyle = B; c.fill(); c.restore(); };
     // the three-lobed tail with its little middle tuft
     c.save(); c.translate(-44, 0); c.rotate(sw);
     poly(c, [[4, -4], [-16, -20], [-12, -2]]); fillLine(c, F, lw);

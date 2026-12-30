@@ -17,7 +17,7 @@
   const panel = (x, y, w, h) => { c.fillStyle = "#1e3a67"; c.beginPath(); c.roundRect(x, y, w, h, 16); c.fill(); c.strokeStyle = "#7a4e32"; c.lineWidth = 3; c.stroke(); };
   // the lanterns, large and at play size
   panel(20, 20, 1360, 230);
-  const kinds = [0, 1, 2, 3, 4, 5, 8, 7, 6], names = ["coral heart", "gold star", "green diamond", "blue moon", "orchid triangle", "pearl drop", "rainbow", "burst", "stone"];
+  const kinds = [0, 1, 2, 3, 4, 5, 8, 7, 6], names = ["coral heart", "gold star", "green diamond", "blue moon", "violet triangle", "pearl drop", "rainbow", "burst", "stone"];
   kinds.forEach((k, i) => {
     const x = 90 + i * 150;
     c.save(); c.translate(x, 110); ART.drawHalo(c, k, 0, 0, 52); ART.cell(c, k, 52, 0.3); c.restore();

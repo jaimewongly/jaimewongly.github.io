@@ -35,14 +35,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pill { background: var(--cream); border: 2px solid var(--outline); border-radius: 999px; padding: 3px 11px; font-size: 15px; font-weight: 500; box-shadow: 0 2px 0 #0f1f3f; white-space: nowrap; min-width: 0; }
 .pill.score { font-weight: 600; min-width: 64px; text-align: center; font-variant-numeric: tabular-nums; }
 .pill.push { display: inline-flex; align-items: center; gap: 5px; transition: background .25s; }
-.pill.push .pips { display: inline-flex; gap: 2px; }
-.pill.push .pips i { width: 7px; height: 7px; border-radius: 50%; background: #ffc93d; border: 1.5px solid var(--outline); display: block; }
-.pill.push .pips i.off { background: #d8cfc2; }
+.pill.push .pips { display: inline-flex; gap: 3px; margin-left: 4px; vertical-align: -1px; }
+.pill.score small { font-size: 0.72em; opacity: 0.75; margin-right: 4px; }
+.pill.push .pips i { width: 9px; height: 9px; border-radius: 50%; background: #ffc93d; border: 1.5px solid var(--outline); display: block; }
+.pill.push .pips i.off { background: transparent; border-color: #b9ab98; }
 .pill.push.soon { background: #ffd9c9; }
 .say { position: absolute; left: 50%; top: 46px; transform: translateX(-50%); max-width: calc(100% - 24px); text-align: center; pointer-events: none;
-  background: var(--cream); border: 2.5px solid var(--outline); border-radius: 16px; padding: 4px 14px; font-size: 18px; font-weight: 600; box-shadow: 0 3px 0 #0f1f3f;
+  background: var(--cream); border: 2.5px solid var(--outline); border-radius: 14px; padding: 2px 12px 3px; font-size: 16px; font-weight: 600; box-shadow: 0 2px 0 #0f1f3f;
   transition: opacity .35s; color: #2f6f9e; }
-.say small { display: block; font-size: 14px; font-weight: 500; color: var(--ink-soft); }
+.say { width: max-content; line-height: 1.15; }
+.say small { display: block; font-size: 12.5px; font-weight: 500; color: var(--ink-soft); white-space: nowrap; }
+@media (max-width: 359px) { .say small { white-space: normal; } }
 .say:empty { opacity: 0; }
 .bar { position: absolute; right: 0; bottom: 0; padding: 0 10px calc(10px + env(safe-area-inset-bottom)); display: flex; gap: 8px; align-items: flex-end; pointer-events: none; }
 .bar > * { pointer-events: auto; }
@@ -56,7 +59,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn.primary:active:not(:disabled) { box-shadow: 0 1px 0 var(--accent-ledge); }
 .btn:disabled { opacity: .45; }
 .btn:focus-visible, .dive:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-@media (max-width: 359px) { .pill { font-size: 13.5px; padding: 2px 8px; } .pill.push .pips i { width: 6px; height: 6px; } .btn.icon { width: 44px; } }
+@media (max-width: 359px) { .pill { font-size: 13.5px; padding: 2px 8px; } .pill.push .pips i { width: 7px; height: 7px; } .pill.push .pips { gap: 2px; } .btn.icon { width: 44px; } }
 
 /* ---------- the cards ---------- */
 .modal { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(10, 20, 40, .5); }
@@ -101,4 +104,11 @@ dialog.sheet h2 { margin: 0 0 8px; text-align: center; font-size: 22px; font-wei
 .dots i.on { background: var(--gold); }
 @media (max-height: 640px) { .hp p { font-size: 14px; min-height: 0; } dialog.sheet h2 { font-size: 20px; margin-bottom: 4px; } }
 
-body.showing .hud, body.showing #menuBtn { visibility: hidden; }
+body.showing #menuBtn { visibility: hidden; }
+/* a phone on its side: a slim header, the pills down the left, the board takes the full height */
+@media (orientation: landscape) and (max-height: 520px) {
+  .hf { --hf-size: 18px; --hf-size-wide: 18px; padding-top: 2px; padding-bottom: 2px; } .hf-tag { display: none; }
+  .hud { flex-direction: column; align-items: flex-start; right: auto; max-width: none; margin: 0; top: 8px; }
+}
+/* the iPad: the HUD grows with the board */
+@media (min-width: 700px) and (min-height: 900px) { .hud { top: 12px; max-width: 760px; } .pill { font-size: 22px; padding: 4px 16px; } .pill.push .pips i { width: 12px; height: 12px; } .skip-chip { font-size: 22px; padding: 6px 20px; bottom: calc(24px + env(safe-area-inset-bottom)); } }
