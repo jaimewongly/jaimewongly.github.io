@@ -193,7 +193,7 @@
     $("mu-back-t").textContent = !r ? "Town" : route.all ? r.name : "Museum";
     back.setAttribute("href", !r ? "town.html" + G.q : "#" + (route.all ? route.room : ""));
     back.setAttribute("aria-label", !r ? "Back to the town" : route.all ? `Back to the ${r.name}` : "Back to the museum's hall");
-    $("mu-h").textContent = !r ? "Museum" : route.all ? r.plaque : r.name; $("mu-h").classList.toggle("mu-h-long", route.room === "lounge"); $("mu-h").classList.toggle("mu-h-dino", route.room === "dinohall" && !route.all);
+    $("mu-h").textContent = !r ? "Museum" : route.all ? r.plaque : r.name; $("mu-h").classList.toggle("mu-h-long", route.room === "lounge" || (route.room === "conservatory" && !route.all)); $("mu-h").classList.toggle("mu-h-dino", route.room === "dinohall" && !route.all);
     $("mu-sub").textContent = !r ? "your collections, on show" : r.sub || countLine(route.room);
     const mk = $("mu-mark"); mk.innerHTML = A.ICON.museum;   // inside a room, the little museum is a way back to the hall
     if (r) { mk.removeAttribute("aria-hidden"); mk.setAttribute("role", "link"); mk.setAttribute("tabindex", "0"); mk.setAttribute("aria-label", "Back to the museum's hall"); mk.classList.add("mu-tap"); }
@@ -915,7 +915,7 @@
     }
     const R = ROOMS[route.room], it = list[card.i], bg = it.deep ? ({ reef: "#cdebf1", kelp: "#d5eadb", open: "#4a7fb2", twilight: "#3a6390", midnight: "#2c4b75", trench: "#3d5478" }[it.zone] || "#3a6390") : { fish: "#cfeaf7", cupcake: "#fff1dc", beetle: "#e7f1cf", fossil: "#f3e3c4", plant: "#e4ecd6" }[R.kind];
     return `<div class="art${it.found ? "" : " locked"}" style="background:${bg}">${it.deep && DP ? DP.draw(it.id) : artOf(R.kind, R.kind === "plant" ? Object.assign({}, it, { big: true }) : it)}${it.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</div>
-      <h2 id="mu-card-h">${it.found ? esc(it.name) : it.plant ? "A seed" : "Not found yet"}</h2>${it.found ? `<span class="from">${esc(it.from)}</span>` : ""}<span class="flo">${A.ICON.flourish}</span>
+      ${R.kind === "plant" && CV && CV.zoneName ? `<p class="eyebrow">${esc(CV.zoneName(it.zone))}</p>` : ""}<h2 id="mu-card-h">${it.found ? esc(it.name) : it.plant ? "A seed" : "Not found yet"}</h2>${it.found ? `<span class="from">${esc(it.from)}</span>` : ""}<span class="flo">${A.ICON.flourish}</span>
       <p class="fact">${esc(it.found ? it.fact : it.how)}</p>${list.length > 1 ? nav(card.i + 1, list.length, "plaque") : ""}${close}`;
   }
   function openCard(c) {

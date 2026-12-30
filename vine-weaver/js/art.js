@@ -453,15 +453,16 @@
     // the bud bursts open
     const [ex, ey] = g.at(P.end);
     piece(ex, ey - 2, bloom(0, 0, 30, 0), burstAt, "burst");
-    // a ring of petals blown out of the burst, then drifting down
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * 360, k = kit();
-      out.push(`<g transform="translate(${ex},${ey - 2})"><g class="wp puff" style="--a:${a}deg;animation-delay:${(burstAt + .1 + (i % 3) * .05).toFixed(2)}s">${k.petal([0, 0], -90, 12, 6, i % 2 ? "#f0946a" : "#f6c9a8", { shape: "round", ow: 1.4, edge: false })}</g></g>`);
+    // a big ring of petals blown out of the burst (the climax)
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * 360, k = kit();
+      out.push(`<g transform="translate(${ex},${ey - 2})"><g class="wp puff" style="--a:${a}deg;--d:${i % 2 ? 74 : 54}px;animation-delay:${(burstAt + .04 + (i % 3) * .04).toFixed(2)}s">${k.petal([0, 0], -90, 12, 6, ["#f0946a", "#f6c9a8", "#98bbe3"][i % 3], { shape: "round", ow: 1.4, edge: false })}</g></g>`);
     }
-    // blossoms drift down across the trellis
-    for (let i = 0; i < 14; i++) {
-      const x = 24 + ((i * 53) % (g.W - 48)), k = kit();
-      out.push(`<g transform="translate(${n(x)},${-14})"><g class="wp fall" style="--fall:${g.H + 30}px;--sway:${i % 2 ? 18 : -18}px;animation-delay:${(burstAt + .5 + i * .14).toFixed(2)}s">${k.petal([0, 0], -90 + i * 40, 11, 6.5, ["#f0946a", "#98bbe3", "#f3b877"][i % 3], { shape: "round", ow: 1.4, edge: false })}</g></g>`);
+    // blossoms drift down across the trellis from early on, more and more of them as the climax nears
+    const drift0 = Math.min(0.9, burstAt * 0.25), NF = 22;
+    for (let i = 0; i < NF; i++) {
+      const x = 24 + ((i * 53) % (g.W - 48)), k = kit(), d = drift0 + (burstAt - 0.3 - drift0) * Math.sqrt((i + 0.5) / NF);
+      out.push(`<g transform="translate(${n(x)},${-14})"><g class="wp fall" style="--fall:${g.H + 30}px;--sway:${i % 2 ? 18 : -18}px;animation-delay:${d.toFixed(2)}s">${k.petal([0, 0], -90 + i * 40, 11, 6.5, ["#f0946a", "#98bbe3", "#f3b877"][i % 3], { shape: "round", ow: 1.4, edge: false })}</g></g>`);
     }
     return out.join("");
   }
