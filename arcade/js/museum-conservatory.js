@@ -526,7 +526,7 @@
     for (let k = 0; k < 11; k++) { const f = .04 + k / 10.5, wob = R() * 6; let d2 = "";
       for (let y = top + 8; y <= bot + 12; y += 9) { const x = edge(y) + 5 + f * (388 - edge(y) - 5) + 1.6 * Math.sin(y / 23 + wob); d2 += (d2 ? " L" : "M") + `${n1(x)},${y}`; }
       const thick = k % 3 === 1, a1 = 12 + R() * 30, g1 = 18 + R() * 30, a2 = 8 + R() * 22, g2 = 22 + R() * 36, P = a1 + g1 + a2 + g2;
-      s += `<path class="cv-w cv-fl" d="${d2}" fill="none" stroke="${thick ? "#d3ebee" : "#c3e2e6"}" stroke-width="${thick ? 3.2 : 2}" stroke-linecap="round" stroke-dasharray="${n1(a1)} ${n1(g1)} ${n1(a2)} ${n1(g2)}" style="--p:-${n1(P)}px;animation-duration:${n1(P / (48 + R() * 22))}s;animation-delay:-${n1(R() * 2)}s"/>`; }
+      s += `<path class="cv-w cv-fl" d="${d2}" fill="none" stroke="${thick ? "#c4e2e8" : "#b5d8e0"}" stroke-width="${thick ? 3.2 : 2}" stroke-linecap="round" stroke-dasharray="${n1(a1)} ${n1(g1)} ${n1(a2)} ${n1(g2)}" style="--p:-${n1(P)}px;animation-duration:${n1(P / (48 + R() * 22))}s;animation-delay:-${n1(R() * 2)}s"/>`; }
     s += `</g>`;
     // foam where it pours over each lip, and the splash where it meets the pond
     ys.forEach((yy, k) => { if (k % 3 === 1) return; const o = [10, 2, 18][k % 3], x = xs(yy) - o - 2, w = k % 3 ? 62 : 30; s += `<path class="cv-w cv-foam" style="animation-delay:-${n1(k * .7)}s" d="M${n1(x)},${n1(yy + 2)} q4,-7 10,-2 q5,-8 11,-1 q6,-6 ${n1(w * .3)},0 q6,-5 ${n1(w * .4)},2 v5 Q${n1(x + w * .5)},${n1(yy + 10)} ${n1(x)},${n1(yy + 6)}Z" fill="#d6ecec" ${S(1.6)}/>`; });
@@ -555,7 +555,7 @@
     // stones along the back edge
     for (let x = 6; x < 330; x += 26 + R() * 20) s += boulder(x, y0 + 14 + 4 * Math.sin(x / 40), 9 + R() * 6, { rock: "#b3aa9a", rock2: "#cdc5b5" }, R);
     // where the waterfall lands: foam and rings
-    for (let j = 0; j < 3; j++) s += `<ellipse class="cv-w cv-rip" style="animation-delay:-${n1(j * 1.1)}s" cx="362" cy="${y0 + 24}" rx="34" ry="6" fill="none" stroke="#b6dde0" stroke-width="2.4"/>`;
+    for (let j = 0; j < 3; j++) s += `<g class="cv-w cv-rip" style="animation-delay:-${n1(j * 1.1)}s"><ellipse cx="362" cy="${y0 + 24}" rx="34" ry="6" fill="none" stroke="${INK}" stroke-width="3.6"/><ellipse cx="362" cy="${y0 + 24}" rx="34" ry="6" fill="none" stroke="#b6dde0" stroke-width="1.8"/></g>`;
     s += `<ellipse cx="362" cy="${y0 + 22}" rx="26" ry="4.4" fill="none" stroke="#b6dde0" stroke-width="2.4"/><path d="M336,${y0 + 18} q6,-7 12,0 q7,-9 14,0 q7,-8 14,0 q6,-7 12,0 Q362,${y0 + 26} 336,${y0 + 18}Z" fill="#d6ecec" ${S(1.6)}/>`;
     // reeds and rushes at the left edge
     for (let i = 0; i < 5; i++) { const xx = 14 + i * 7, yb = y1 - 30 - i * 8, ht = 60 + (i % 3) * 16;
@@ -621,10 +621,10 @@
     // the next: never a solid line)
     [-22, -8, 7, 21].forEach((dx, j) => { const yt = y - 52 + 2.5 * (1 - (dx / 34) ** 2), yb = y - 12 + 5 * (1 - (dx / 45) ** 2);
       s += `<path class="cv-w cv-dr" style="--fy:${n1(yb - yt - 3)}px;animation-delay:-${n1([.2, 1.1, .6, 1.5][j])}s;animation-duration:${n1(1.5 + j * .12)}s" d="M${x + dx},${n1(yt)} c2,3 2.2,4.2 2.2,5 a2.2,2.2 0 0 1 -4.4,0 c0,-.8 .2,-2 2.2,-5Z" fill="${W1}" stroke="${INK}" stroke-width="1.1"/>`;
-      s += `<g class="cv-w cv-rip" style="animation-delay:${n1(.85 * (1.5 + j * .12) - [.2, 1.1, .6, 1.5][j])}s;animation-duration:${n1(1.5 + j * .12)}s"><ellipse cx="${x + dx}" cy="${n1(yb + 1)}" rx="5" ry="1.4" fill="none" stroke="${INK}" stroke-width="2.6"/><ellipse cx="${x + dx}" cy="${n1(yb + 1)}" rx="5" ry="1.4" fill="none" stroke="${W2}" stroke-width="1.2"/></g>`; });
+      s += `<g class="cv-w cv-rip" style="animation-delay:${n1(.85 * (1.5 + j * .12) - [.2, 1.1, .6, 1.5][j])}s;animation-duration:${n1(1.5 + j * .12)}s"><ellipse cx="${x + dx}" cy="${n1(yb + 1)}" rx="5" ry="1.4" fill="none" stroke="${INK}" stroke-width="3"/><ellipse cx="${x + dx}" cy="${n1(yb + 1)}" rx="5" ry="1.4" fill="none" stroke="${W2}" stroke-width="1.5"/></g>`; });
     // rings where the sheets land in the lower bowl and the basin
-    [-1, 1].forEach((k, j) => { s += `<g class="cv-w cv-rip" style="animation-delay:-${n1(j * .9)}s"><ellipse cx="${x + k * 24}" cy="${y - 57.6}" rx="6" ry="1.4" fill="none" stroke="${INK}" stroke-width="2.6"/><ellipse cx="${x + k * 24}" cy="${y - 57.6}" rx="6" ry="1.4" fill="none" stroke="${W2}" stroke-width="1.2"/></g>`;
-      s += `<g class="cv-w cv-rip" style="animation-delay:-${n1(.4 + j * 1.1)}s"><ellipse cx="${x + k * 38}" cy="${y - 11}" rx="8" ry="2" fill="none" stroke="${INK}" stroke-width="2.6"/><ellipse cx="${x + k * 38}" cy="${y - 11}" rx="8" ry="2" fill="none" stroke="${W2}" stroke-width="1.2"/></g>`; });
+    [-1, 1].forEach((k, j) => { s += `<g class="cv-w cv-rip" style="animation-delay:-${n1(j * .9)}s"><ellipse cx="${x + k * 24}" cy="${y - 57.6}" rx="6" ry="1.4" fill="none" stroke="${INK}" stroke-width="3"/><ellipse cx="${x + k * 24}" cy="${y - 57.6}" rx="6" ry="1.4" fill="none" stroke="${W2}" stroke-width="1.5"/></g>`;
+      s += `<g class="cv-w cv-rip" style="animation-delay:-${n1(.4 + j * 1.1)}s"><ellipse cx="${x + k * 38}" cy="${y - 11}" rx="8" ry="2" fill="none" stroke="${INK}" stroke-width="3"/><ellipse cx="${x + k * 38}" cy="${y - 11}" rx="8" ry="2" fill="none" stroke="${W2}" stroke-width="1.5"/></g>`; });
     s += `<path d="M${x - 48},${y - 12} q3,-6 7,-1 q3,-5 6,1 M${x + 35},${y - 12} q3,-6 7,-1 q3,-5 6,1" fill="${W2}" ${S(1.2)}/>`;
     return `<g class="cv-fount">${s}</g>`;
   }
@@ -823,7 +823,7 @@
   const DROP = `<svg viewBox="-4 -6 8 11"><path d="M0,-5 C2.6,-1 3,1 3,2 A3,3 0 0 1 -3,2 C-3,1 -2.6,-1 0,-5Z" fill="#a9d6e0" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/></svg>`;
   const JDROP = `<svg viewBox="-4 -6 8 11"><path d="M0,-5 C2.6,-1 3,1 3,2 A3,3 0 0 1 -3,2 C-3,1 -2.6,-1 0,-5Z" fill="${FW.w1}" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/></svg>`;
   // the tapped fountain's plume: a tall column of water out of the lotus, opening into a crown that falls back over itself
-  const BURST = (() => { let d = "M0,0 V-78 "; [[-1, 12, 14], [-1, 24, 30], [1, 12, 14], [1, 24, 30], [-1, 5, 6], [1, 5, 6]].forEach(([k, dx, dy]) => { d += `M0,-78 C${k * dx * .3},-88 ${k * dx * .9},-87 ${k * dx},${-78 + dy} `; });
+  const BURST = (() => { let d = "M0,0 V-78 "; [[-1, 11, 12], [-1, 25, 33], [1, 14, 17], [1, 22, 26], [-1, 4, 5], [1, 6, 9]].forEach(([k, dx, dy]) => { d += `M0,-78 C${k * dx * .3},-88 ${k * dx * .9},-87 ${k * dx},${-78 + dy} `; });
     return `<svg viewBox="-30 -92 60 94" overflow="visible"><path d="${d}" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${FW.w1}" stroke-width="3.4" stroke-linecap="round"/><path d="M0,-8 V-70" stroke="${FW.w2}" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="6 9"/></svg>`; })();
   const SPARK = `<svg viewBox="-6 -6 12 12"><path d="M0,-5.5 Q1.3,-1.3 5.5,0 Q1.3,1.3 0,5.5 Q-1.3,1.3 -5.5,0 Q-1.3,-1.3 0,-5.5Z" fill="#fff6c8" stroke="${INK}" stroke-width=".9" stroke-linejoin="round"/></svg>`;
   function flash(el, c, ms) { el.classList.remove(c); void el.getBoundingClientRect(); el.classList.add(c); later(ms, () => el.classList.remove(c)); }
