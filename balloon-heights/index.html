@@ -18,6 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
     /* Lofty: a teal title; a little balloon bobs at the plate's corner */
@@ -40,13 +41,9 @@
 
     <!-- the top: just the size and the difficulty (endless only, like Little Constellations) -->
     <div class="optrow"><nav class="tabs" id="sizes" aria-label="Size"></nav></div>
-    <div class="optrow"><nav class="tabs" id="diffs" aria-label="Difficulty"></nav></div>
-
-    <div class="status">
-      <div class="pill" title="Time"><span class="lbl"><i data-hi="timer"></i></span><b id="time">0:00</b></div>
-      <div class="pill" id="best-pill"><span class="lbl">Best</span><b id="best">–</b></div>
-      <div class="pill"><b id="num"></b></div>
-    </div>
+    <!-- house rule (consistency pass 2026-12-30): New at the left end of the difficulty row, then one status strip -->
+    <div class="optrow diffrow"><button class="tab hs-new" id="new-btn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button><nav class="tabs" id="diffs" aria-label="Difficulty"></nav></div>
+    <div class="hs-strip" id="strip"><div class="hs-left"><span class="hs-chip" id="num"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
 
     <main class="board-wrap" id="board-wrap">
       <div class="board" id="board" role="grid" aria-label="Puzzle board"></div>
@@ -55,11 +52,10 @@
 
     <div class="pad" id="pad" aria-label="Balloon heights"></div>
     <div class="controls">
-      <button class="btn" id="undo-btn"><i data-hi="undo"></i> Undo</button>
-      <button class="btn" id="hint-btn"><i data-hi="hint"></i> Hint</button>
-      <button class="btn" id="check-btn"><i data-hi="check"></i> Check</button>
-      <button class="btn" id="restart-btn">Restart</button>
-      <button class="btn" id="new-btn">New</button>
+      <button class="btn" id="undo-btn"><i data-hi="undo"></i>Undo</button>
+      <button class="btn" id="hint-btn"><i data-hi="hint"></i>Hint</button>
+      <button class="btn" id="restart-btn"><i data-hi="restart"></i>Restart</button>
+      <button class="btn" id="check-btn"><i data-hi="check"></i>Check</button>
     </div>
     <div class="foot"><span class="host" id="host" aria-hidden="true"></span><p class="hint" id="hint" aria-live="polite"></p></div>
   </div>
@@ -94,11 +90,18 @@
     <h2>Settings</h2>
     <label class="toggle"><input type="checkbox" id="opt-sound"> <span>Sound<small>Soft little sounds as you play.</small></span></label>
     <label class="toggle"><input type="checkbox" id="opt-mistakes"> <span>Show slips as you go<small>Two balloons at the same height in a line, or a wind gust that isn't followed, turn soft pink.</small></span></label>
-    <form method="dialog"><button class="btn primary">Done</button></form>
+    <form method="dialog" id="settings-done"><button class="btn primary">Done</button></form>
+  </dialog>
+
+  <dialog id="new-ask" class="sheet ask">
+    <h2>Start a new puzzle?</h2>
+    <p>The balloons on this sky will come down.</p>
+    <form method="dialog" class="ask-btns"><button class="btn" value="no">Keep playing</button><button class="btn primary" value="yes">New puzzle</button></form>
   </dialog>
 
   <script src="../house/js/house-kit.js?v=20261229care"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="../house/js/trees.js?v=20261225"></script>
   <script src="js/art.js?v=20261229fixc"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
