@@ -5,6 +5,7 @@
 window.ARCADE_WHATSNEW = [
   { date: "2026-12-30", items: [
     "A new puzzle by the Windmill: Vine Weaver! Drag one leafy vine out of its pot across a garden trellis, wrapping every peg exactly once without crossing itself. It must turn at the twine knots and finish at the coral bud, which bursts into bloom. Endless trellises on Easy, Medium and Hard, and every one you finish finds a new plant for the museum's Conservatory.",
+    "A new word puzzle in the Book Nook: Hanagrams! A flower of crossing words has all its letters mixed up. Swap two letters at a time: green means the right spot, gold means it belongs in that word somewhere else. Bloom it within your swaps, watch the cherry tree burst into blossom, and find a plant for the museum Conservatory with every flower. Endless flowers on Easy, Medium and Hard.",
     "A new game by the Windmill: Strata! A cliff of rock bands stands at a lantern-lit dig at dusk. Tap two or more of the same rock touching and they crumble; everything above falls, and fossil pieces that reach the bottom fly into your fossil book. Gold seams, fault lines, thunder stones and crystals help along the way. Dig down from the Ice Age through the dinosaurs, with a woolly mammoth, a Velociraptor, a Spinosaurus and many more to rebuild, and every finished skeleton stands in the Dinosaur Hall's new Strata wing.",
   ] },
   { date: "2026-12-29", items: [

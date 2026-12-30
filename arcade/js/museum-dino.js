@@ -230,7 +230,10 @@
         s += `<g class="ms-sk" data-set="${st.id}">${sk.replace(/^<svg /, `<svg x="${(cx - w / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" `)}</g>`;
         s += GL.plinthL(x0 + 2, x1 - 2, ay1, st.name, st.got, st.of);
         const label = esc(`${st.name}: ${st.got} of ${st.of} pieces found${st.complete ? ", complete" : ""}`);
-        over += `<button type="button" class="mu-dino" data-strata="${st.id}" aria-label="${label}" style="left:${P(x0, W)};top:${P(ay0 + SH, H)};width:${P(x1 - x0, W)};height:${P(ay1 + 28 - ay0, H)}"></button>`;
+        // the skeleton dances and snaps its jaw like the Hoodoo Digs ones (Jaime, 2026-12-30); the plinth opens its card
+        const dl = esc(st.complete ? `${st.name}: make it dance` : `${st.name} skeleton, not finished yet`);
+        over += `<button type="button" class="mu-dino mu-dance" data-dance="${st.id}" aria-label="${dl}" style="left:${P(x0, W)};top:${P(ay0 + SH, H)};width:${P(x1 - x0, W)};height:${P(ay1 - 2 - ay0, H)}"></button>`;
+        over += `<button type="button" class="mu-dino" data-strata="${st.id}" aria-label="${label}" style="left:${P(x0, W)};top:${P(ay1 - 2 + SH, H)};width:${P(x1 - x0, W)};height:${P(30, H)}"></button>`;
       });
       y += Math.ceil(list.length / 2) * ROW;
     });

@@ -174,18 +174,20 @@
   // ================= the entrance hall =================
   // The 2026-12-27 glow-up (the scenery is in museum-glow.js): five arches in a row, each a rich little view into its
   // room (Aquarium, Café, the Jazz Lounge in the middle, Bug Zoo, and the new Dinosaur Hall), the thank-you portraits
-  // above, and the red runner up the middle to the Lounge's door. Along the front stand the four statues, one per
+  // above, and the red runner up the middle to the middle arch's door (the Lounge's until 2026-12-30, the Conservatory's since). Along the front stand the four statues, one per
   // collection: hand-carved wood until that collection is complete, then gold, each with its brass progress plate.
   // LAYOUTS holds the arch row and the statue spots, so another arrangement is a new entry (?entrance=2 shows the
   // second, the Dinosaur Hall wider in the middle). o: { done: { fish, cupcake, beetle, fossil }, counts: { same: [got, of] }, end, layout }
   const TOP = 84, FLOOR = 470, END = 676, END_MIN = 596, ATOP = 246;
   const LAYOUTS = {
-    1: { arches: (() => { const ow = 74, g = 3; return [["aquarium", "Aquarium"], ["cafe", "Café"], ["lounge", "Lounge"], ["bugzoo", "Bug Zoo"], ["dinohall", "Dinosaur Hall"]].map(([k, n], i) => [k, n, 4 + i * (ow + g) + 5, 4 + i * (ow + g) + ow - 5]); })(),
-      statues: [["fish", 41], ["cupcake", 118], ["beetle", 272], ["skull", 349]], ropes: [[6, 79.5, 156], [234, 310.5, 384]] },
+    // (2026-12-30) the Conservatory takes the middle arch, wider; the Jazz Lounge keeps its own small door at the end of
+    // the row; five statues, one under each arch's room, behind the ropes either side of the runner
+    1: { arches: (() => { const ws = [64, 64, 76, 64, 64]; let x = 4; return [["aquarium", "Aquarium"], ["cafe", "Café"], ["conservatory", "Conservatory"], ["bugzoo", "Bug Zoo"], ["dinohall", "Dinosaurs"]].map(([k, n], i) => { const a = [k, n, x + 5, x + ws[i] - 5]; x += ws[i] + 2; return a; }); })(),
+      door: [352, 382], statues: [["fish", 36], ["cupcake", 102], ["plant", 172], ["beetle", 242], ["skull", 308]], sk: .9, ropes: [[5, 69, 136], [208, 275, 341, 385]] },
     2: { arches: (() => { const ws = [69, 69, 94, 69, 69]; let x = 4; return [["aquarium", "Aquarium"], ["cafe", "Café"], ["dinohall", "Dinosaur Hall"], ["bugzoo", "Bug Zoo"], ["lounge", "Lounge"]].map(([k, n], i) => { const a = [k, n, x + 5, x + ws[i] - 5]; x += ws[i] + 2.5; return a; }); })(),
       statues: [["fish", 41], ["cupcake", 118], ["beetle", 272], ["skull", 349]], ropes: [[6, 79.5, 156], [234, 310.5, 384]] },
   };
-  const STATUE = { fish: ["fish", "Fish"], cupcake: ["cupcake", "Cupcakes"], beetle: ["beetle", "Beetles"], skull: ["fossil", "Fossils"] };
+  const STATUE = { plant: ["plant", "Plants"], fish: ["fish", "Fish"], cupcake: ["cupcake", "Cupcakes"], beetle: ["beetle", "Beetles"], skull: ["fossil", "Fossils"] };
   // a flat brass filigree either side of "VERY SPECIAL THANKS": a fine rule, two leaves and a scroll curl (Jaime, 2026-12-27)
   function filigree(c) {
     const B = window.MUSEUM_GLOW.BRASS, D = "#a8823a";
@@ -211,16 +213,19 @@
       ${frame(cx - 31, 126, 62, 72, `<svg x="${cx - 31}" y="126" width="62" height="72" viewBox="0 2 100 116"><rect x="0" y="2" width="100" height="116" fill="${PEOPLE[name].mat}"/>${PEOPLE[name].draw()}</svg>`)}
       <rect x="${cx - 27}" y="216" width="54" height="17" rx="4.5" fill="${INK}"/><rect x="${cx - 27}" y="214" width="54" height="17" rx="4.5" fill="${BRASS}" ${S(1.8)}/>${txt(cx, 226.6, name, 11.5)}
       <rect x="${cx - 46}" y="102" width="92" height="134" fill="transparent"/></g>`;
-    const label = { aquarium: "Go into the Aquarium", cafe: "Go into the Café", lounge: "Go into the Jazz Lounge", bugzoo: "Go into the Bug Zoo", dinohall: "Go into the Dinosaur Hall" };
-    const arches = L.arches.map(([k, n, x0, x1]) => GL.archAt(x0, x1, ATOP, FLOOR, k === "dinohall" ? "dino" : k, n, k === "dinohall" && x1 - x0 < 70 ? 8.2 : 10)).join("");
-    const doors = L.arches.map(([k, , x0, x1]) => `<path class="mu-tap mu-door" data-room="${k}" role="button" tabindex="0" aria-label="${label[k]}" d="${arch(x0 - 5, x1 + 5, ATOP - 5, FLOOR)}" fill="transparent"/>`).join("");
+    const label = { conservatory: "Go into the Conservatory", aquarium: "Go into the Aquarium", cafe: "Go into the Café", lounge: "Go into the Jazz Lounge", bugzoo: "Go into the Bug Zoo", dinohall: "Go into the Dinosaur Hall" };
+    const fsOf = (n, w) => +Math.min(10, (w - 4) / (n.length * .62)).toFixed(1);   // the name plate's letters fit its arch
+    const arches = L.arches.map(([k, n, x0, x1]) => GL.archAt(x0, x1, ATOP, FLOOR, k === "dinohall" ? "dino" : k, n, fsOf(n, x1 - x0))).join("")
+      + (L.door ? GL.jazzDoor(L.door[0], L.door[1], ATOP + 58, FLOOR) : "");
+    const doors = L.arches.map(([k, , x0, x1]) => `<path class="mu-tap mu-door" data-room="${k}" role="button" tabindex="0" aria-label="${label[k]}" d="${arch(x0 - 5, x1 + 5, ATOP - 5, FLOOR)}" fill="transparent"/>`).join("")
+      + (L.door ? `<path class="mu-tap mu-door" data-room="lounge" role="button" tabindex="0" aria-label="${label.lounge}" d="M${L.door[0] - 5},${FLOOR} V${ATOP + 28} H${L.door[1] + 5} V${FLOOR} Z" fill="transparent"/>` : "");
     // the runner: from the middle arch's door down the whole floor
-    const mid = L.arches[2], cx = (mid[2] + mid[3]) / 2, rt0 = (mid[3] - mid[2]) / 2 - 6, rb = rt0 + 16 * deep, rEnd = end + 4;
+    const mid = L.arches[2], cx = (mid[2] + mid[3]) / 2, rt0 = Math.min(24, (mid[3] - mid[2]) / 2 - 6), rb = rt0 + (L.door ? 8 : 16) * deep, rEnd = end + 4;
     const runner = `<path d="M${cx - rt0},${FLOOR + 4} H${cx + rt0} L${cx + rb},${rEnd} H${cx - rb} Z" fill="#e0564a" ${S(2.4)}/><path d="M${cx - rt0 + 5},${FLOOR + 6} L${cx - rb + 6},${rEnd} M${cx + rt0 - 5},${FLOOR + 6} L${cx + rb - 6},${rEnd}" fill="none" stroke="${GOLD}" stroke-width="2.4"/>`;
     // the four statues along the front, behind the ropes; on a shallow floor they shrink to fit
-    const k = +(1.1 * Math.min(1, deep)).toFixed(3), sy = FLOOR + .81 * D, ry = FLOOR + .96 * D, pk = +(.74 * Math.min(1, deep)).toFixed(3);
+    const k = +(1.1 * (L.sk || 1) * Math.min(1, deep)).toFixed(3), sy = FLOOR + .81 * D, ry = FLOOR + .96 * D, pk = +(.74 * Math.min(1, deep)).toFixed(3);
     const statues = L.statues.map(([key, x]) => { const [kind, name] = STATUE[key], c = counts[kind] || [0, 0];
-      return `<g class="mu-statue" data-statue="${key}">${GL.statue(x, sy, key, (() => { try { return GL.FIG[key](); } catch (e) { return ""; } })(), !!done[kind], name, c[0], c[1], k)}</g>`; }).join("");
+      return `<g class="mu-statue" data-statue="${key}">${GL.statue(x, sy, key, (() => { try { return GL.FIG[key](); } catch (e) { return ""; } })(), !!done[kind], name, c[0], c[1], k)}</g>`; }).join("");   // c[0] null: a count with no "found" (the Conservatory's own collection)
     const ropes = L.ropes.map((xs) => GL.ropeLine(xs.map((x) => [x, +ry.toFixed(1)]), pk)).join("");
     return `<svg class="mu-hall" viewBox="0 ${TOP} 390 ${end - TOP}" font-family='${FONT}' role="img" aria-label="The museum's entrance hall">
       ${GL.FILTERS}

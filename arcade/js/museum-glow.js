@@ -107,14 +107,14 @@ function badlands2(x, y, w, h, o = {}) {
 // the gold statues' shine: one smooth white lens on the open, lit (upper-left) part of each figure (the fish's body,
 // the cupcake's middle swirl, the beetle's left wing case, the skull's crown), kept 2 units inside the outline and clear
 // of every carved line; the cupcake adds one dot of light on its cherry. [start, bend, end, thickness] in figure units.
-const SHINE = { fish: [[-12.8, -24.6], [-10.6, -28.2], [-4.4, -28.1], 1.8], cupcake: [[-13.6, -19.8], [-13, -22.4], [-10.6, -22.6], 1.3, [-.4, -40, .9]],
+const SHINE = { plant: [[-4.6, -36.5], [-5.6, -40.6], [-2.4, -43], 1.1], fish: [[-12.8, -24.6], [-10.6, -28.2], [-4.4, -28.1], 1.8], cupcake: [[-13.6, -19.8], [-13, -22.4], [-10.6, -22.6], 1.3, [-.4, -40, .9]],
   beetle: [[-5.8, -10], [-6.2, -15.4], [-4.6, -17.2], 1.2], skull: [[6, -22.6], [10.5, -25], [15.2, -22.8], 1.5] };
 function shineLens(k) {
   const [[x0, y0], [cx, cy], [x1, y1], t, dot] = SHINE[k], L = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / L * t, ny = (x1 - x0) / L * t;
   return `<path d="M${x0},${y0} Q${r1(cx - nx)},${r1(cy - ny)} ${x1},${y1} Q${r1(cx + nx)},${r1(cy + ny)} ${x0},${y0} Z" fill="#ffffff"/>${dot ? `<circle cx="${dot[0]}" cy="${dot[1]}" r="${dot[2]}" fill="#ffffff"/>` : ""}`;
 }
 // where the sparkles twinkle: always in the open air around a figure, never on its outline or face
-const SPARK = { fish: [[-19, -36, .8], [26, -38, .7], [-25, -12, .7]], cupcake: [[-24, -40, .8], [16, -40, .7], [24, -10, .7]],
+const SPARK = { plant: [[-24, -42, .75], [22, -44, .7], [26, -12, .6]], fish: [[-19, -36, .8], [26, -38, .7], [-25, -12, .7]], cupcake: [[-24, -40, .8], [16, -40, .7], [24, -10, .7]],
   beetle: [[-20, -36, .7], [21, -37, .7], [24, -8, .6]], skull: [[-22, -32, .7], [24, -34, .75], [31, -14, .6]] };
 // every statue's face, drawn once over the finished figure in ONE ink per material (Jaime: the faces were all different
 // shades, and the gold beetle had a second face): the gold fish's dark brass on gold, one dark walnut on wood. The
@@ -128,6 +128,8 @@ const FACE = {
 };
 const SPARK_D = "M0,-4 Q.5,-.5 4,0 Q.5,.5 0,4 Q-.5,.5 -4,0 Q-.5,-.5 0,-4 Z";
 const CARVE = {
+  plant: { grain: ["M0,-18 L0,-42", "M-4,-18 C-10,-22 -16,-26 -22,-28", "M4,-18 C10,-21 16,-24 22,-26"],
+    lit: "M-24,-30 C-20,-36 -12,-38 -6,-36 L-8,-24 L-16,-20 Z", dark: "M6,-22 C12,-20 18,-22 24,-28 L22,-18 L8,-14 Z" },
   fish: { grain: ["M-18,-18 C-10,-28 6,-28 12,-18", "M-20,-12 C-10,-22 6,-22 14,-12", "M-20,-6 C-10,-14 6,-14 14,-6", "M14,-20 C20,-24 24,-26 26,-30", "M14,-10 C20,-8 24,-4 26,0"],
     lit: "M-22,-14 C-20,-24 -10,-30 -2,-30 L-8,-20 Z", dark: "M8,-6 C12,-12 14,-18 12,-24 L18,-12 L10,-2 Z" },
   cupcake: { grain: ["M-14,-26 C-6,-31 6,-31 14,-26", "M-17,-20 C-6,-25 6,-25 17,-20", "M-10,-33 C-4,-37 4,-37 10,-33", "M-12,-12 L-9,0", "M-5,-12 L-4,0", "M3,-12 L3,0", "M10,-12 L8,0"],
@@ -171,10 +173,30 @@ function woodFish(gold) {   // gold: paler tones, so the brass filter reads as b
     <path d="M-1,-10 C-1,-9 0,-8.4 0,-8" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
   </g>`;
 }
+// the wood plant (the Conservatory, 2026-12-30): a fluted pot with a rolled rim, and three monstera leaves carved clean
+// (a tall heart in the middle with two cuts a side, two arching out), each with a carved midrib. Feet at 0,0, no face.
+function woodPlant(gold) {
+  const [L1, M, D, DK] = gold ? ["#fff4d8", "#efd49e", "#a8743c", "#6e4428"] : ["#e2b27a", "#c48e58", "#a06a3c", "#6e4428"];
+  // a leaf pointing up from its base, len long, w half wide, with a cut either side (cut: how deep, 0..1)
+  const leaf = (tf, len, w, cut) => { const c = (sd, v) => `L${r1(sd * w * (1 - cut))},${r1(-len * v)} L${r1(sd * w * .98)},${r1(-len * (v + .1))}`;
+    const d = `M0,0 C${r1(-w * .9)},${r1(-len * .08)} ${r1(-w * 1.05)},${r1(-len * .3)} ${r1(-w)},${r1(-len * .42)} ${c(-1, .46)} C${r1(-w * .9)},${r1(-len * .72)} ${r1(-w * .5)},${r1(-len * .92)} 0,${r1(-len)} C${r1(w * .5)},${r1(-len * .92)} ${r1(w * .9)},${r1(-len * .72)} ${r1(w * .98)},${r1(-len * .56)} L${r1(w * (1 - cut))},${r1(-len * .46)} L${r1(w)},${r1(-len * .42)} C${r1(w * 1.05)},${r1(-len * .3)} ${r1(w * .9)},${r1(-len * .08)} 0,0 Z`;
+    return `<g transform="${tf}"><path d="${d}" fill="${M}"/><path d="M0,0 C${r1(w * .9)},${r1(-len * .08)} ${r1(w * 1.05)},${r1(-len * .3)} ${r1(w)},${r1(-len * .42)} L${r1(w * (1 - cut))},${r1(-len * .46)} L${r1(w * .98)},${r1(-len * .56)} C${r1(w * .9)},${r1(-len * .72)} ${r1(w * .5)},${r1(-len * .92)} 0,${r1(-len)} Z" fill="${D}" opacity=".45"/>
+      <path d="M0,-1 L0,${r1(-len * .9)}" stroke="${D}" stroke-width="1.5" stroke-linecap="round"/><path d="M-1.2,-2 L-1.2,${r1(-len * .86)}" stroke="${L1}" stroke-width=".9" stroke-linecap="round"/>
+      <path d="M0,${r1(-len * .3)} L${r1(-w * .62)},${r1(-len * .38)} M0,${r1(-len * .3)} L${r1(w * .62)},${r1(-len * .38)} M0,${r1(-len * .62)} L${r1(-w * .55)},${r1(-len * .7)} M0,${r1(-len * .62)} L${r1(w * .55)},${r1(-len * .7)}" stroke="${D}" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="${d}" fill="none" ${S(1.8)}/></g>`; };
+  const pot = "M-11,-15 L11,-15 L8,0 L-8,0 Z";
+  let flutes = ""; [-6, -2, 2, 6].forEach((fx) => { flutes += `<path d="M${fx},-14 L${r1(fx * .76)},-1" stroke="${D}" stroke-width="1.3" stroke-linecap="round"/>`; });
+  return `<g transform="translate(0 -1)">
+    <path d="M-1.6,-16 C-3,-20 -5,-22 -7,-23 M1.6,-16 C3,-19 5,-21 7,-22" fill="none" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/><path d="M-1.6,-16 C-3,-20 -5,-22 -7,-23 M1.6,-16 C3,-19 5,-21 7,-22" fill="none" stroke="${D}" stroke-width="1.6" stroke-linecap="round"/>
+    ${leaf("translate(-4 -17) rotate(-58)", 18, 6.6, .5)}${leaf("translate(5 -15) rotate(62)", 14, 5.4, .45)}${leaf("translate(1 -17) rotate(10)", 29, 10.5, .58)}
+    <path d="${pot}" fill="${M}"/><path d="M4,-15 L11,-15 L8,0 L3,0 Z" fill="${D}" opacity=".55"/>${flutes}<path d="${pot}" fill="none" ${S(1.8)}/>
+    <rect x="-13" y="-18.5" width="26" height="5" rx="2" fill="${M}" ${S(1.7)}/><path d="M-10.5,-16.8 H2" stroke="${L1}" stroke-width="1.3" stroke-linecap="round"/>
+  </g>`;
+}
 function statue(x, y, figKey, fig, done, name, got, of, k = 1) {
   // the fish and the cupcake are carvings of their own (drawn in wood tones; gold: the same drawing, paler, cast in brass)
-  const id = uid("mk"), mine = figKey === "cupcake" || figKey === "fish", own = mine && !done;
-  if (mine) fig = (figKey === "fish" ? woodFish : woodCupcake)(done);
+  const id = uid("mk"), mine = figKey === "cupcake" || figKey === "fish" || figKey === "plant", own = mine && !done;
+  if (mine) fig = (figKey === "fish" ? woodFish : figKey === "plant" ? woodPlant : woodCupcake)(done);
   const cv = CARVE[figKey];
   // the carving's own little base, so it sits ON the plinth
   const base = done ? `<path d="M-17,0 C-17,-6 17,-6 17,0 V3 H-17 Z" fill="#c9a050" ${S(1.8)}/>`
@@ -193,10 +215,11 @@ function statue(x, y, figKey, fig, done, name, got, of, k = 1) {
     <rect x="-28" y="-56" width="56" height="9" rx="2.5" fill="${WOOD}" ${S(2.2)}/><path d="M-26,-53 H26" stroke="${WOOD2}" stroke-width="1.6"/>
     <rect x="-21" y="-43" width="42" height="27" rx="3.5" fill="${INK}"/><rect x="-21" y="-44.5" width="42" height="27" rx="3.5" fill="${BRASS}" ${S(1.6)}/>
     <rect x="-18.6" y="-42" width="37.2" height="22" rx="2" fill="none" stroke="${BRASS2}" stroke-width="1"/>
-    ${T(0, -33.4, name, name.length > 7 ? 8.4 : 9)}${T(0, -22, `${got} / ${of}`, 10)}
-    <g transform="translate(0 -56)">${base}<ellipse cx="0" cy="-4.4" rx="14" ry="2.2" fill="#5a3e2a" opacity=".2"/><g transform="translate(0 ${({ fish: -4, cupcake: -4, beetle: 0, skull: 1 })[figKey]})">${own ? fig : `<g filter="url(#${done ? "muGold" : "muWoodKeep"})">${fig}</g>`}${carve}${FACE[figKey] ? FACE[figKey](FACE_INK[done ? "gold" : "wood"]) : ""}</g></g>${done ? star : ""}`);
+    ${T(0, -33.4, name, name.length > 7 ? 8.4 : 9)}${T(0, -22, got == null ? String(of) : `${got} / ${of}`, 10)}
+    <g transform="translate(0 -56)">${base}<ellipse cx="0" cy="-4.4" rx="14" ry="2.2" fill="#5a3e2a" opacity=".2"/><g transform="translate(0 ${({ fish: -4, cupcake: -4, plant: -4, beetle: 0, skull: 1 })[figKey]})">${own ? fig : `<g filter="url(#${done ? "muGold" : "muWoodKeep"})">${fig}</g>`}${carve}${FACE[figKey] ? FACE[figKey](FACE_INK[done ? "gold" : "wood"]) : ""}</g></g>${done ? star : ""}`);
 }
 const FIG = {
+  plant: () => woodPlant(false),
   fish: () => `<svg x="-24" y="-34" width="48" height="36" viewBox="-4 -3 128 96">${MF().inner("goldfish")}</svg>`,
   beetle: () => `<image href="${BEETLE}golden.svg" x="-19" y="-38" width="38" height="38"/>`,
   cupcake: () => { let u = ""; try { u = window.FF_STICKERS.cupcake[4](); } catch (e) {} return `<image href="${u}" x="-21" y="-42" width="42" height="42"/>`; },
@@ -319,6 +342,31 @@ const WIN = {
   },
   // the Dinosaur Hall: a badlands view and the Brachiosaurus (Hoodoo Digs' own drawing, as a plain shape) raising
   // its head high in the arch, on its plinth
+  // the Conservatory (2026-12-30): through the arch, a white-iron glasshouse full of light: arched panes, sun pouring in,
+  // a palm and a monstera in the real plant drawings (house/js/plants.js), a hanging fern, the lily pool at the bottom
+  conservatory(w, h) {
+    // a palm behind, its fronds fanning from the top left (flat, no outline: scenery behind the plants)
+    const backPalm = (w) => { let d = ""; [[-160, 54], [-128, 60], [-96, 50], [-60, 44], [-30, 40]].forEach(([a, L]) => { const t = a * Math.PI / 180, x0 = 4, y0 = 96, x1 = x0 + Math.cos(t) * -L, y1 = y0 + Math.sin(t) * L * .9;
+      d += `M${x0},${y0} Q${r1((x0 + x1) / 2)},${r1(Math.min(y0, y1) - 16)} ${r1(x1)},${r1(y1)} `; }); return `<path d="${d}" fill="none" stroke="#86b38a" stroke-width="7" stroke-linecap="round"/><path d="M4,96 V${h - 30}" stroke="#a88a66" stroke-width="5"/>`; };
+    const PL = {}, gy = h - 30, c = w / 2; ((window.MUSEUM_PLANTS || {}).list || []).forEach((p) => { PL[p.id] = p; });
+    // the baked room pictures (img/plants, arcade/tools/plants/bake_plants.py)
+    const plant = (id, cx, foot, k) => { const p = PL[id]; if (!p || !p.box) return ""; const [vw, vh] = p.box;
+      return `<image href="img/plants/${id}.webp?v=${p.h}" x="${r1(cx - vw * k / 2)}" y="${r1(foot - vh * k)}" width="${r1(vw * k)}" height="${r1(vh * k)}"/>`; };
+    let panes = ""; for (let i = 0; i < 4; i++) { const x = 4 + i * (w - 8) / 4; panes += `<path d="M${r1(x)},${gy} V60" stroke="#f3ead6" stroke-width="2.4"/>`; }
+    const rays = `<path d="M${r1(w * .18)},0 L${r1(w * .42)},0 L${r1(w * .9)},${gy} L${r1(w * .44)},${gy} Z M${r1(w * .62)},0 L${r1(w * .74)},0 L${r1(w + 10)},${r1(gy * .8)} L${r1(w * .9)},${gy} Z" fill="#fff6d6" opacity=".38"/>`;
+    return `<rect width="${w}" height="${h}" fill="#d3e8e1"/>
+      <rect y="0" width="${w}" height="70" fill="#e2f0eb"/>
+      ${[[.25, 64, .12], [.7, 92, .1], [.45, 128, .12]].map(([a, y, k]) => `<path d="M${r1(w * a)},${y} m-${r1(w * k * 2)},0 h${r1(w * k * 4)}" stroke="#eef6f2" stroke-width="3" stroke-linecap="round"/>`).join("")}
+      ${panes}${[60, 104, 148, 192].map((y) => `<path d="M0,${y} H${w}" stroke="#f3ead6" stroke-width="2"/>`).join("")}
+      <path d="M0,58 Q${c},14 ${w},58" fill="none" stroke="#f3ead6" stroke-width="3.4"/><path d="M${c},20 V58" stroke="#f3ead6" stroke-width="2.4"/>
+      ${rays}
+      <path d="M-2,${gy - 40} C10,${gy - 60} 22,${gy - 58} 30,${gy - 40} Z M${w + 2},${gy - 46} C${w - 12},${gy - 66} ${w - 26},${gy - 60} ${w - 30},${gy - 44} Z" fill="#7fae7e"/>
+      ${L2(`M${r1(c + 16)},0 V62`, INK, 1.4)}${G(`translate(${r1(c + 16)} 62)`, `<path d="M-9,0 H9 L6,8 H-6 Z" fill="#c9a26a" ${S(1.4)}/><path d="M-8,3 C-14,10 -16,22 -14,30 M-3,6 C-6,14 -6,22 -4,28 M4,6 C6,14 8,22 6,30 M8,3 C14,10 16,20 15,26" fill="none" stroke="#5b8e4c" stroke-width="2.6" stroke-linecap="round"/>`)}
+      ${backPalm(w)}${plant("strelitzia", w * .25, gy + 6, .36)}${plant("monstera", w * .74, gy + 6, .36)}
+      <rect x="0" y="${gy}" width="${w}" height="${h - gy}" fill="#6aa3ad"/>${L2(`M4,${gy + 8} q8,-3 16,0 M${r1(w * .55)},${gy + 14} q8,-3 16,0`, "#8fc2c4", 1.6)}
+      <ellipse cx="${r1(w * .3)}" cy="${gy + 9}" rx="9" ry="2.6" fill="#5b8f45" ${S(1.2)}/><ellipse cx="${r1(w * .78)}" cy="${gy + 6}" rx="7" ry="2.2" fill="#5b8f45" ${S(1.2)}/>
+      <path d="M0,${gy} H${w}" ${S(2)}/><rect x="0" y="${h - 14}" width="${w}" height="14" fill="#c9b79c"/><path d="M0,${h - 14} H${w}" ${S(2)}/>${L2(`M${r1(w * .33)},${h - 14} V${h} M${r1(w * .7)},${h - 14} V${h}`, "#a99677", 1.2)}`;
+  },
   dino(w, h) {
     const gy = h - 46, A = FA(), k = .78;
     let sk = "";
@@ -340,6 +388,23 @@ function parquet(x0, y0, w, hh) {
   return `<clipPath id="${id}"><rect x="${x0}" y="${y0}" width="${w}" height="${hh}"/></clipPath><g clip-path="url(#${id})">${t}${dots}</g><path d="M${x0},${y0} H${x0 + w}" ${S(2)}/>`;
 }
 // one arch: stone surround with keystone and imposts, the window, the brass name plate
+// the Jazz Lounge's own small door (2026-12-30: the Conservatory took its arch): a navy door in a stone surround, a
+// round window glowing warm with a gold note, a brass "JAZZ" plate over it. x0..x1 wide, its foot on bot.
+function jazzDoor(x0, x1, top, bot) {
+  const w = x1 - x0, cx = (x0 + x1) / 2, r = w / 2, id = uid("jd");
+  const note = (x, y, k) => G(`translate(${x} ${y}) scale(${k})`, `<path d="M0,0 V-10 L6,-12 V-2" fill="none" stroke="${GOLD}" stroke-width="2" stroke-linecap="round"/><ellipse cx="-1.8" cy="0" rx="2.6" ry="2" fill="${GOLD}"/><ellipse cx="4.2" cy="-2" rx="2.6" ry="2" fill="${GOLD}"/>`);
+  return `<path d="${archD(x0 - 4, x1 + 4, top - 4, bot)}" fill="${STONE}" ${S(2.2)}/>
+    <clipPath id="${id}"><path d="${archD(x0, x1, top, bot)}"/></clipPath>
+    <g clip-path="url(#${id})"><rect x="${x0}" y="${top}" width="${w}" height="${bot - top}" fill="#26305c"/>
+      <rect x="${r1(x0 + 3)}" y="${r1(top + r + 26)}" width="${r1(w - 6)}" height="${r1(bot - top - r - 34)}" rx="2" fill="none" stroke="#3a4a86" stroke-width="1.6"/>
+      <path d="M${x0},${top + r + 18} H${x1}" stroke="${GOLD}" stroke-width="1.4"/></g>
+    <path d="${archD(x0, x1, top, bot)}" fill="none" ${S(2.4)}/>
+    <circle cx="${cx}" cy="${r1(top + r + 4)}" r="${r1(r * .62)}" fill="#f6cf8a" ${S(1.8)}/>${note(r1(cx - 1.4), r1(top + r + 8.6), .62)}
+    <circle cx="${r1(x1 - 5)}" cy="${r1(bot - (bot - top) * .36)}" r="1.9" fill="${GOLD}" ${S(1.1)}/>
+    <rect x="${r1(cx - 19)}" y="${top - 27}" width="38" height="16" rx="3.5" fill="${INK}"/><rect x="${r1(cx - 19)}" y="${top - 28.5}" width="38" height="16" rx="3.5" fill="${BRASS}" ${S(1.6)}/>${T(cx, top - 16.6, "JAZZ", 9.4, { ls: ".6" })}
+    ${note(r1(cx + 13), top - 28, .5)}
+    <rect x="${r1(x0 - 3)}" y="${bot - 2}" width="${w + 6}" height="6" rx="1.5" fill="${MARBLE}" ${S(1.8)}/>`;
+}
 function archAt(x0, x1, top, bot, kind, name, fs = 10) {
   const w = x1 - x0, h = bot - top, id = uid("ar"), cx = (x0 + x1) / 2, r = w / 2;
   const sur = `<path d="${archD(x0 - 5, x1 + 5, top - 5, bot)}" fill="${STONE}" ${S(2.4)}/>
@@ -417,5 +482,5 @@ const FILTERS = `<filter id="muLight" color-interpolation-filters="sRGB"><feColo
 <filter id="muWood" color-interpolation-filters="sRGB" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceGraphic" operator="dilate" radius="1.6" result="d1"/><feMorphology in="d1" operator="erode" radius="1.6" result="c1"/><feComposite in="c1" in2="SourceAlpha" operator="in" result="c2"/><feColorMatrix in="c2" type="saturate" values="0" result="g0"/><feComponentTransfer in="g0" result="wood"><feFuncR type="discrete" tableValues=".455 .541 .769 .847"/><feFuncG type="discrete" tableValues=".282 .353 .557 .659"/><feFuncB type="discrete" tableValues=".176 .227 .345 .455"/></feComponentTransfer><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="fat"/><feFlood flood-color="#7a4e32"/><feComposite in2="fat" operator="in" result="edge"/><feMerge><feMergeNode in="edge"/><feMergeNode in="wood"/></feMerge></filter><filter id="muWoodKeep" color-interpolation-filters="sRGB" x="-20%" y="-20%" width="140%" height="140%"><feColorMatrix in="SourceGraphic" type="saturate" values="0" result="g0"/><feComponentTransfer in="g0" result="wood"><feFuncR type="discrete" tableValues=".455 .541 .769 .847"/><feFuncG type="discrete" tableValues=".282 .353 .557 .659"/><feFuncB type="discrete" tableValues=".176 .227 .345 .455"/></feComponentTransfer><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="fat"/><feFlood flood-color="#7a4e32"/><feComposite in2="fat" operator="in" result="edge"/><feMerge><feMergeNode in="edge"/><feMergeNode in="wood"/></feMerge></filter>`;
 
 window.MUSEUM_GLOW = { INK, SOFT, CREAM, PAPER, YEL, WOOD, WOOD2, BRASS, BRASS2, GOLD, MARBLE, WALL, STONE, FONT, S, T, G, L2, r1, uid, archD, smooth,
-  cloud, sage, pebble, hoodoo3, cliffs, badlands2, statue, FIG, WIN, parquet, archAt, marbleFloor, ropeLine, tealWall, dado, plinthL, banner, wainscot, plate, FILTERS, TEAL, TEAL_D, TEAL_L };
+  cloud, sage, pebble, hoodoo3, cliffs, badlands2, statue, FIG, WIN, parquet, archAt, jazzDoor, marbleFloor, ropeLine, tealWall, dado, plinthL, banner, wainscot, plate, FILTERS, TEAL, TEAL_D, TEAL_L };
 })();

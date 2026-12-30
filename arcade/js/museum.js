@@ -31,6 +31,10 @@
   ROOMS.lounge = { kind: null, name: "Jazz Lounge", sub: "the house band, live", hint: "During the house tunes, tap a friend for a solo. Tap Next for another song: every song you've played in Jazz Jam can be requested too." };
   // the Dinosaur Hall (2026-12-27): Hoodoo Digs' dinosaurs, fossils and gems, in a tall gallery (js/museum-dino.js)
   ROOMS.dinohall = { kind: "fossil", name: "Dinosaur Hall", things: "finds", plaque: "The fossil book", game: "Hoodoo Digs", hint: "Tap a plate or a find for its plaque, and a finished skeleton to see it dance." };
+  // the Conservatory (2026-12-30): the house's plant drawings in a tall glasshouse (js/museum-conservatory.js). No game finds
+  // plants yet, so by default every plant is on show as the Conservatory's own collection (museum-data.js)
+  ROOMS.conservatory = { kind: "plant", name: "Conservatory", things: "plants", plaque: "The plant book", game: "the Conservatory", hint: "Tap a plant for its plaque." };
+  const CV = window.MUSEUM_CONS;
   const ORDER = ["aquarium", "cafe", "bugzoo"];   // the collections (the Jazz Lounge's card comes after them)
   // the Bug Zoo's giant tree (update 2): js/museum-bugzoo.js runs the room (the old zoo below stays as its fallback)
   const BZ = window.MUSEUM_BUGZOO;
@@ -45,9 +49,11 @@
   const artOf = (kind, it) => it.deep ? (DP ? DP.draw(it.id, { mini: it.size === "long" }) : "<svg viewBox=\"0 0 10 10\"></svg>") : kind === "fish" ? F.draw(it.id)
     : kind === "cupcake" ? (cakeUrl(it.tier - 1) ? `<img src="${cakeUrl(it.tier - 1)}" alt="">` : "<svg viewBox=\"0 0 10 10\"></svg>")
     : kind === "fossil" ? fossilArt(it.id, !it.found)
+    : kind === "plant" ? (CV ? CV.art(it.id, !it.big).replace("<img ", `<img class="cv-art" `) : "<svg viewBox=\"0 0 10 10\"></svg>")
     : `<img src="${esc(it.img)}" alt="" loading="lazy" decoding="async">`;
   function fossilArt(id, ghost) { try { return window.FOSSIL_ART ? window.FOSSIL_ART.find(id, { ghost }).replace(/^<svg /, ghost ? '<svg class="mu-ghost mu-fos" ' : '<svg class="mu-fos" ') : "<svg viewBox=\"0 0 10 10\"></svg>"; } catch (e) { return "<svg viewBox=\"0 0 10 10\"></svg>"; } }
   const countLine = (room) => { const c = D.count(ROOMS[room].kind);
+    if (room === "conservatory" && D.collection && D.collection()) return `${c.of} plants on show`;
     if (room === "aquarium") { const d = D.count("deep"); if (d.of) return `sea friends ${c.got} of ${c.of} · the deep ${d.got} of ${d.of}`; }
     return `${c.got} of ${c.of} ${ROOMS[room].things}`; };
   // the room's whole list: the aquarium shows the Trench Lights friends under its sea friends
@@ -206,13 +212,18 @@
   // ---------- the entrance hall ----------
   function drawHall() {
     // each collection's count, for the statues (wood until complete, then gold) and the cards
-    const cnt = {}, done = {}; ["fish", "cupcake", "beetle", "fossil"].forEach((k) => { const c = D.count(k); cnt[k] = [c.got, c.of]; done[k] = c.of > 0 && c.got >= c.of; });
+    const cnt = {}, done = {}; ["fish", "cupcake", "beetle", "fossil", "plant"].forEach((k) => { const c = D.count(k); cnt[k] = [c.got, c.of]; done[k] = c.of > 0 && c.got >= c.of; });
+    const coll = !!(D.collection && D.collection()); if (coll) { cnt.plant = [null, cnt.plant[1]]; done.plant = false; }   // the Conservatory's own collection: a count, not "found", and no gold
     const dc = D.count("deep"); if (dc.of) { cnt.fish = [cnt.fish[0] + dc.got, cnt.fish[1] + dc.of]; done.fish = done.fish && dc.got >= dc.of; }   // the aquarium: its sea friends and the deep
     const fresh = !isTried("dinohall", "visit"), fc = cnt.fossil;
     // the Dinosaur Hall's wide card first, with a "New" tag until the first visit (as the Lounge's had)
     const skull = (() => { try { return window.FOSSIL_ART ? window.FOSSIL_ART.find("trex-skull") : ""; } catch (e) { return ""; } })();
-    $("mu-cards").innerHTML = `<button type="button" class="mu-door-card mu-dino-card" data-room="dinohall" aria-label="Go into the Dinosaur Hall, ${fc[0]} of ${fc[1]} found${fresh ? ", new" : ""}">
-      <span class="pic">${skull}</span><span class="tx"><b>Dinosaur Hall</b><small>the new wing · ${fc[0]} of ${fc[1]} found</small></span><span class="go">Go in${A.ICON.next}</span>${fresh ? `<i class="mu-new" aria-hidden="true">New</i>` : ""}</button>`
+    // (2026-12-30) the two wings side by side: the Conservatory (new) and the Dinosaur Hall, over the four room cards
+    const cvNew = !isTried("conservatory", "visit"), pc = cnt.plant;
+    $("mu-cards").innerHTML = (CV ? `<button type="button" class="mu-door-card mu-wing mu-cons-card" data-room="conservatory" aria-label="Go into the Conservatory, ${coll ? `${pc[1]} plants` : `${pc[0]} of ${pc[1]} grown`}${cvNew ? ", new" : ""}">
+      <span class="pic" style="background:#cfe5d6">${CV.thumb()}</span><span class="tx"><b>Conservatory</b><small>${coll ? `${pc[1]} plants` : `${pc[0]} of ${pc[1]}`}</small></span>${cvNew ? `<i class="mu-new" aria-hidden="true">New</i>` : ""}</button>` : "")
+      + `<button type="button" class="mu-door-card mu-dino-card${CV ? " mu-wing" : ""}" data-room="dinohall" aria-label="Go into the Dinosaur Hall, ${fc[0]} of ${fc[1]} found${fresh ? ", new" : ""}">
+      <span class="pic">${skull}</span><span class="tx"><b>Dinosaur Hall</b><small>${CV ? "" : "the new wing · "}${fc[0]} of ${fc[1]} found</small></span>${CV ? "" : `<span class="go">Go in${A.ICON.next}</span>`}${fresh ? `<i class="mu-new" aria-hidden="true">New</i>` : ""}</button>`
       + ORDER.map((id) => `<button type="button" class="mu-door-card" data-room="${id}">
       <span class="pic" style="background:${{ aquarium: "#cfeaf7", cafe: "#ffe9c4", bugzoo: "#dcefc4" }[id]}">${{ aquarium: F.draw("clownfish"), cafe: cakeUrl(1) ? `<img src="${cakeUrl(1)}" alt="">` : "", bugzoo: `<img src="../beetle-match/img/beetles/golden.svg" alt="">` }[id]}</span><b>${ROOMS[id].name}</b><small>${id === "aquarium" ? `${cnt.fish[0]} of ${cnt.fish[1]}` : countLine(id).replace(/ of (\d+) .*/, " of $1")}<i> ${ROOMS[id].things}</i></small><span class="go">Go in${A.ICON.next}</span></button>`).join("")
       + (L ? `<button type="button" class="mu-door-card mu-jz-card" data-room="lounge" aria-label="Go into the Jazz Lounge${isTried("lounge", "visit") ? "" : ", new"}">
@@ -252,15 +263,17 @@
     $("mu-room").className = "mu-view mu-room-" + id; $("mu-all").hidden = id === "lounge"; $("mu-jz").hidden = id !== "lounge";
     $("mu-jzplay").hidden = id !== "lounge" || (window.ARCADE_HIDDEN || []).includes("jazz-jam");
     if (!$("mu-jzgo").children.length) $("mu-jzgo").insertAdjacentHTML("beforeend", A.ICON.next);
-    $("mu-chips").hidden = id !== "dinohall" && !(id === "bugzoo" && BZ); $("mu-more").hidden = true;
+    $("mu-chips").hidden = id !== "dinohall" && !(id === "bugzoo" && BZ) && !(id === "conservatory" && CV); $("mu-more").hidden = true;
     if (id === "lounge") { list = []; $("mu-hint").textContent = R.hint; sc.setAttribute("role", "group"); drawLounge(sc); return; }
     list = roomList(id);
     const c = D.count(R.kind), full = c.of > 0 && c.got >= c.of, dc = id === "aquarium" ? D.count("deep") : { of: 0 };
     $("mu-room").className = "mu-view mu-room-" + id;
-    $("mu-all").innerHTML = `${A.ICON.plaque}<span class="t">${esc(R.plaque)}<small>${dc.of ? `${c.got} of ${c.of}<i> in ${esc(R.game)}</i> · ${dc.got} of ${dc.of}<i> in Trench Lights</i>` : `${c.got} of ${c.of} found<i> in ${esc(R.game)}</i>`}</small></span><span class="go">See all${A.ICON.next}</span>`;
+    const cvColl = id === "conservatory" && D.collection && D.collection();
+    $("mu-all").innerHTML = cvColl ? `${A.ICON.plaque}<span class="t">${esc(R.plaque)}<small>${c.of} plants<i> in the Conservatory's own collection</i></small></span><span class="go">See all${A.ICON.next}</span>` : `${A.ICON.plaque}<span class="t">${esc(R.plaque)}<small>${dc.of ? `${c.got} of ${c.of}<i> in ${esc(R.game)}</i> · ${dc.got} of ${dc.of}<i> in Trench Lights</i>` : `${c.got} of ${c.of} found<i> in ${esc(R.game)}</i>`}</small></span><span class="go">See all${A.ICON.next}</span>`;
     $("mu-hint").textContent = id === "aquarium" && calm() ? "Tap a sea friend for its plaque." : R.hint;
     sc.setAttribute("role", "group"); sc.setAttribute("aria-label", "The " + R.name);
     if (id === "dinohall") { drawDinoHall(sc, c); return; }
+    if (id === "conservatory" && CV) { CV.draw(sc, { list, collection: !!cvColl, api: { isTried, tried, ICON: A.ICON, openCard: (i) => openCard({ type: "item", i }) } }); return; }
     if (id === "bugzoo" && BZ) { BZ.draw(sc, { list, failed: beetlesFailed, api: { isTried, tried, ICON: A.ICON, openCard: (i) => openCard({ type: "item", i }) } }); return; }
     if (id === "aquarium") {   // the dive (js/museum-aqua-life.js)
       tank = AQL ? AQL.start(sc, { list, calm, tried, isTried, store, isCard: () => !!card, fillGems, ICON: A.ICON }) : null;
@@ -386,9 +399,11 @@
   function stopDances() { Object.keys(dances).forEach((id) => { const q = dances[id]; cancelAnimationFrame(q.raf); q.stop(); delete dances[id]; }); }
   function dinoDance(sc, id) {
     if (drop || dances[id]) return;
-    const g = sc.querySelector(`.md-sk[data-set="${id}"]`), st = D.dinos().find((q) => q.id === id); if (!g || !st) return;
+    // a Hoodoo Digs skeleton (.md-sk), or one in the Strata wing (.ms-sk), which dances the same way
+    const g = sc.querySelector(`.md-sk[data-set="${id}"]`) || sc.querySelector(`.ms-sk[data-set="${id}"]`);
+    const st = D.dinos().find((q) => q.id === id) || (D.strata ? D.strata().find((q) => q.id === id) : null); if (!g || !st) return;
     const still = calm(), b = g.getBBox(), cx = b.x + b.width / 2, foot = b.y + b.height;
-    const sp = MD.SPOT[id], k = sp ? sp[1] / 240 : 1, sh = (id === "brachio" ? 146 : 130) * k;   // the skeleton's height, the Brachiosaurus without his long neck
+    const sp = MD.SPOT[id], k = sp ? sp[1] / 240 : 1, sh = sp ? (id === "brachio" ? 146 : 130) * k : b.height;   // the skeleton's height, the Brachiosaurus without his long neck
     const jaw = g.querySelector("g.fd-jaw"), mjaw = g.querySelector("mask g[data-hx]");   // the jaw, and its copy in the bone texture's mask
     const hinge = jaw ? `${jaw.dataset.hx} ${jaw.dataset.hy}` : "0 0";
     const set = (y, r, open) => { g.setAttribute("transform", y || r ? `translate(0 ${(-y).toFixed(2)}) rotate(${r.toFixed(2)} ${cx.toFixed(1)} ${foot.toFixed(1)})` : "");
@@ -818,27 +833,36 @@
       const first = list.findIndex((it) => it.group === "fossil");
       head = (k) => k === 0 && list.length ? `<h2 class="mu-section">Dinosaurs</h2>` : k === first ? `<h2 class="mu-section">Fossils and gems</h2>` : "";
     }
+    if (R.kind === "plant") {   // the plant book: by where they live, from the pond up
+      const Z = CV ? CV.ZONES : [], NAME = { pond: "Water garden", floor: "Forest floor", under: "Understory", canopy: "Canopy", dry: "Dry house" };
+      const groups = Z.map((z) => order.filter((i) => list[i].zone === z.id)); order = [].concat(...groups);
+      const starts = {}; let k0 = 0; groups.forEach((g, j) => { if (g.length) starts[k0] = NAME[Z[j].id]; k0 += g.length; });
+      list = order.map((i) => list[i]); order = list.map((it, i) => i);
+      head = (k) => starts[k] ? `<h2 class="mu-section">${esc(starts[k])}</h2>` : "";
+    }
     if (R.kind === "beetle") {   // found first, then the ones still to find, each under its heading
       const got = order.filter((i) => list[i].found), not = order.filter((i) => !list[i].found);
       order = got.concat(not);
       head = (k) => k === 0 && got.length ? `<h2 class="mu-section">Found</h2>` : k === got.length && not.length ? `<h2 class="mu-section">Not found yet</h2>` : "";
       list = order.map((i) => list[i]); order = list.map((it, i) => i);
     }
-    $("mu-intro").textContent = dc.of ? `${c.got} of ${c.of} sea friends found in ${R.game}, and ${dc.got} of ${dc.of} more from Trench Lights. Tap one to read its plaque.`
+    $("mu-intro").textContent = R.kind === "plant" && D.collection && D.collection() ? `${c.of} plants in the Conservatory's own collection, from the water garden up to the Dry House. Tap one to read its plaque.`
+      : dc.of ? `${c.got} of ${c.of} sea friends found in ${R.game}, and ${dc.got} of ${dc.of} more from Trench Lights. Tap one to read its plaque.`
       : c.of ? `${c.got} of ${c.of} ${R.things} found in ${R.game}. Tap one to read its plaque.` : "Nothing here just yet.";
     $("mu-grid").innerHTML = order.map((i, k) => { const it = list[i];
       return `${head(k)}<button type="button" class="mu-cell${it.found ? "" : " locked"}${it.deep ? " mu-deep" : ""}" data-i="${i}"><span class="art">${artOf(R.kind, it)}${it.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</span><b>${it.found ? esc(it.name) : "Not found yet"}</b></button>`; }).join("");
   }
 
   function show() {
-    closeCard(true); pressEnd(); zooHeld.clear(); stopTank(); stopHints(); stopMeal(); stopJoke(); stopSolo(); stopDino(); if (BZ) BZ.stop();
+    closeCard(true); pressEnd(); zooHeld.clear(); stopTank(); stopHints(); stopMeal(); stopJoke(); stopSolo(); stopDino(); if (BZ) BZ.stop(); if (CV) CV.stop();
     route = parse();
     if (M) M.room(route.room || "hall");   // each room colours the music a little
     header();
     $("mu-hall").hidden = !!route.room; $("mu-room").hidden = !route.room || route.all; $("mu-list").hidden = !route.room || !route.all;
     if (!route.room) drawHall(); else if (route.all) drawList(); else drawRoom();
     window.scrollTo(0, 0);
-    if (BZ && BZ.on) BZ.home();   // the Bug Zoo opens at its roots
+    if (BZ && BZ.on) BZ.home();
+    if (CV && CV.on) CV.home();   // the Conservatory opens at its pond   // the Bug Zoo opens at its roots
   }
 
   // ---------- the plaque card and the credits card ----------
@@ -877,8 +901,8 @@
         <p class="fact">${esc(st.line)}</p><ul class="mu-pieces">${st.pieces.map((p) => `<li class="${p.found ? "got" : ""}"><span>${esc(p.name.replace(st.name + " ", "").replace(/^./, (ch) => ch.toUpperCase()))}</span><i>${p.found ? "found" : "not found yet"}</i></li>`).join("")}</ul>
         ${st.got < st.of ? `<p class="fact mu-small">Dig for the rest in Strata.</p>` : ""}${nav(n + 1, sets.length, "creature")}${close}`;
     }
-    const R = ROOMS[route.room], it = list[card.i], bg = it.deep ? ({ reef: "#cdebf1", kelp: "#d5eadb", open: "#4a7fb2", twilight: "#3a6390", midnight: "#2c4b75", trench: "#3d5478" }[it.zone] || "#3a6390") : { fish: "#cfeaf7", cupcake: "#fff1dc", beetle: "#e7f1cf", fossil: "#f3e3c4" }[R.kind];
-    return `<div class="art${it.found ? "" : " locked"}" style="background:${bg}">${it.deep && DP ? DP.draw(it.id) : artOf(R.kind, it)}${it.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</div>
+    const R = ROOMS[route.room], it = list[card.i], bg = it.deep ? ({ reef: "#cdebf1", kelp: "#d5eadb", open: "#4a7fb2", twilight: "#3a6390", midnight: "#2c4b75", trench: "#3d5478" }[it.zone] || "#3a6390") : { fish: "#cfeaf7", cupcake: "#fff1dc", beetle: "#e7f1cf", fossil: "#f3e3c4", plant: "#e4ecd6" }[R.kind];
+    return `<div class="art${it.found ? "" : " locked"}" style="background:${bg}">${it.deep && DP ? DP.draw(it.id) : artOf(R.kind, R.kind === "plant" ? Object.assign({}, it, { big: true }) : it)}${it.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</div>
       <h2 id="mu-card-h">${it.found ? esc(it.name) : "Not found yet"}</h2>${it.found ? `<span class="from">${esc(it.from)}</span>` : ""}<span class="flo">${A.ICON.flourish}</span>
       <p class="fact">${esc(it.found ? it.fact : it.how)}</p>${list.length > 1 ? nav(card.i + 1, list.length, "plaque") : ""}${close}`;
   }
@@ -965,6 +989,7 @@
     const person = el.closest("[data-person]"); if (person) { buzz("select"); openCard({ type: "person", name: person.dataset.person }); return; }
     const room = el.closest("[data-room]"); if (room) { buzz("select"); go(room.dataset.room); return; }
     if (route.room === "bugzoo" && !route.all && BZ && BZ.on && BZ.click(e, el)) return;   // the giant tree's beetles, chips and playthings
+    if (route.room === "conservatory" && !route.all && CV && CV.on && CV.click(e, el)) return;   // the Conservatory's plants, chips and playthings   // the giant tree's beetles, chips and playthings
     const sec = el.closest("[data-sec]"); if (sec) { buzz("select"); dinoJump(+sec.dataset.sec); return; }
     if (el.closest("#mu-more")) { buzz("select"); dinoJump(1); return; }
     const dz = route.room === "dinohall" && !route.all ? el.closest("[data-dance]") : null; if (dz) { dinoDance($("mu-scene"), dz.dataset.dance); return; }

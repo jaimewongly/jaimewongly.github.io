@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Hanagrams: cover board</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>html, body { margin: 0; background: transparent; } #board { display: block; width: 520px; height: auto; overflow: visible; }</style></head>
+<body>
+<!-- The arcade cover's board picture (arcade/tools/covers/render_covers.py LIVE_BOARDS): a Medium flower part way, two
+     words green, gold and cream letters still to place, on its blossom mat. ?seed= and ?left= pick another. -->
+<svg id="board"></svg>
+<script src="../js/words.js"></script>
+<script src="../js/petal.js"></script>
+<script src="../js/art.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), U = 100, PITCH = 110, n = ART.n;
+  const p = HANA.make(q.get("diff") || "medium", +(q.get("seed") || 131)), c = p.start.slice(), left = +(q.get("left") || 6);
+  while (HANA.minSwaps(p.sol, c) > left) { const s = HANA.bestSwap(p, c); [c[s[0]], c[s[1]]] = [c[s[1]], c[s[0]]]; }
+  const col = HANA.colours(p, c), gw = p.w * PITCH - 10, gh = p.h * PITCH - 10, R = gw * (p.w === 7 ? 0.52 : 0.58), M = Math.max(30, R - gw / 2 + 8);
+  let out = ART.mat(gw / 2, gh / 2 + R * 0.04, R, 5).replace('class="mat-back" opacity="0"', 'class="mat-back" opacity="1"');
+  p.cells.forEach(([r, cc], ci) => { out += `<g transform="translate(${cc * PITCH} ${r * PITCH})">${ART.tile(U, c[ci], col[ci], {})}</g>`; });
+  const b = document.getElementById("board");
+  const cy = gh / 2 + R * 0.04, x0 = Math.min(-16, gw / 2 - R * 1.22), x1 = Math.max(gw + 16, gw / 2 + R * 1.22), y0 = Math.min(-16, cy - R * 1.1), y1 = Math.max(gh + 24, cy + R * 1.24);
+  b.setAttribute("viewBox", `${n(x0)} ${n(y0)} ${n(x1 - x0)} ${n(y1 - y0)}`);
+  b.innerHTML = out;
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { document.title = "ready"; });
+})();
+</script>
+</body>
+</html>
