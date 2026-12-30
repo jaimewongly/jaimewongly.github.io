@@ -123,9 +123,9 @@
 /* the tap's ring of light, and the soft flat halo behind the nearest friends (flat translucent rings, no blur) */
 .aq-ripple, .aq-aura { position: absolute; z-index: 1; pointer-events: none; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%) scale(.05); opacity: 0; }
 .aq-ripple { border: 3px solid rgba(190, 245, 255, .7); background: rgba(160, 230, 255, .07); box-shadow: inset 0 0 0 7px rgba(190, 245, 255, .14); animation: aq-ripple 1.8s ease-out forwards; }
-.aq-ripple.aq-r2 { border-color: rgba(255, 226, 168, .6); background: rgba(255, 226, 168, .05); box-shadow: inset 0 0 0 6px rgba(255, 226, 168, .12); }
+.aq-ripple.aq-r2 { border-color: rgba(255, 210, 120, .75); background: rgba(255, 226, 168, .05); box-shadow: inset 0 0 0 6px rgba(255, 226, 168, .12); }
 @keyframes aq-ripple { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.05); } 12% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1); } }
-.aq-aura { z-index: 3; background: rgba(190, 240, 255, .16); box-shadow: 0 0 0 6px rgba(190, 240, 255, .1); animation: aq-aura 1.4s ease-in-out forwards; }
+.aq-aura { z-index: 3; background: rgba(190, 240, 255, .11); box-shadow: 0 0 0 6px rgba(190, 240, 255, .1); animation: aq-aura 1.4s ease-in-out forwards; }
 @keyframes aq-aura { 0%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(.7); } 40% { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
 .aq-spark.aq-lspark { width: 3.2%; z-index: 8; }
 .aq-vb { opacity: 0; } .aq-vsh { opacity: .6; }

@@ -383,7 +383,7 @@ function start(sc, ctx) {
         Array.prototype.slice.call(lit, 0, 5).forEach((g, i) => { if (sparks > 26) return; sparks++; const r = g.getBoundingClientRect(); if (!r.width) return;
           const sx = (r.left + r.width / 2 - box.left) / kx, sy = (r.top + r.height / 2 - box.top) / kx;
           later(i * 70, () => lightSpark(sx, sy, ["#e9fdff", "#fff3c4", "#ffe3f2"][i % 3])); }); }); });
-    near.sort((p, q) => p[0] - q[0]).slice(0, 3).forEach(([d, a]) => later(still ? 0 : Math.round(d * 4.6), () => { on(a.el, "aq-glow", 1500); ring("aq-aura", a.x, a.y, a.w * 1.25, 1500); }));
+    near.sort((p, q) => p[0] - q[0]).slice(0, 3).forEach(([d, a]) => later(still ? 0 : Math.round(d * 4.6), () => { on(a.el, "aq-glow", 1500); ring("aq-aura", a.x, a.y, Math.min(a.w * 1.05, 96), 1300); }));
     if (near.length) { fx("glow", false, "light"); tried("aquarium", "blink"); }
     return true;
   }
