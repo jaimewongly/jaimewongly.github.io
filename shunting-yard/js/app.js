@@ -14,14 +14,14 @@
 
   /* ---------- saved data ---------- */
   function loadStore() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
-  const store = Object.assign({ size: "small", diff: "easy", sound: true, games: {}, next: {}, stats: {} }, loadStore());
+  const store = Object.assign({ size: "small", diff: "easy", sound: true, games: {}, next: {}, stats: {}, bestTimes: {} }, loadStore());
   function saveStore() { if (DEMO) return; try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) { /* full or blocked */ } }
   // a damaged save never stops the game: unknown settings go back to the defaults, broken puzzles are dropped
   const obj = (v) => v && typeof v === "object" && !Array.isArray(v);
   {
     if (!Yard.SIZES.includes(store.size)) store.size = "small";
     if (!DIFF_NAME[store.diff]) store.diff = "easy";
-    ["games", "next", "stats"].forEach((k) => { if (!obj(store[k])) store[k] = {}; });
+    ["games", "next", "stats", "bestTimes"].forEach((k) => { if (!obj(store[k])) store[k] = {}; });
     store.sound = store.sound !== false;
     for (const k in store.next) { try { if (!Yard.valid(store.next[k])) delete store.next[k]; } catch (e) { delete store.next[k]; } }
     for (const k in store.games) {
@@ -34,8 +34,10 @@
       let st = g.puzzle.start; const good = [];
       for (const m of Array.isArray(g.moves) ? g.moves : []) { if (!Yard.validMove(st, L, m)) break; good.push(m.turn ? { s: m.s, turn: true } : { s: m.s, j: m.j }); st = Yard.apply(st, m); }
       g.moves = good; g.hints = g.hints | 0; g.solved = g.solved === true && Yard.solved(st);
+      g.t = Math.max(0, +g.t || 0);   // the seconds on the clock so far (consistency pass 2026-12-30)
     }
     for (const k in store.stats) { const s = store.stats[k]; if (!obj(s)) { delete store.stats[k]; continue; } s.solved = s.solved | 0; s.perfect = s.perfect | 0; }
+    for (const k in store.bestTimes) if (!(store.bestTimes[k] > 0)) delete store.bestTimes[k];
   }
   const keyOf = () => `${store.size}-${store.diff}`;
 
@@ -43,7 +45,10 @@
   let game = null;   // { key, puzzle, moves, hints, solved }
   let st = null, geo = null, L = null, layers = {}, show = null, finished = false;
   let sel = -1;      // the first selected car on the train (it and every car behind it), or -1
-  function persist() { if (game) { store.games[game.key] = game; saveStore(); } }
+  function persist() { if (game) { if (!game.solved && clock.running) game.t = clock.sec; store.games[game.key] = game; saveStore(); } }
+  // the house clock (house-clock.js): TIME and this size + difficulty's BEST; it pauses by itself while the tab is
+  // hidden or a pop-up is open, and the seconds are kept with the yard (bests in store.bestTimes["<size>-<diff>"])
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: (sec) => { if (game && !game.solved) { game.t = sec; if (sec % 5 === 0) persist(); } } });
   const stateOf = (g) => g.moves.reduce((s, m) => Yard.apply(s, m), g.puzzle.start);
 
   // the next puzzle for this size and difficulty is made ahead and kept in the save, so New puzzle is instant
@@ -55,10 +60,10 @@
       try { store.next[k] = Yard.generate(store.size, store.diff, (Math.random() * 2 ** 32) >>> 0); saveStore(); } catch (e) { /* made when needed instead */ }
     }, 600);
   }
-  function freshGame(p) { return { key: keyOf(), puzzle: p, moves: [], hints: 0, solved: false }; }
+  function freshGame(p) { return { key: keyOf(), puzzle: p, moves: [], hints: 0, solved: false, t: 0 }; }
   function newGame(seed) {
     const k = keyOf();
-    stopAll();
+    stopAll(); clock.reset(0);
     let p = seed == null ? store.next[k] : null;
     delete store.next[k];
     if (!p || !Yard.valid(p)) p = Yard.generate(store.size, store.diff, seed != null ? seed >>> 0 : (Math.random() * 2 ** 32) >>> 0);
@@ -73,6 +78,8 @@
     sel = -1;
     buildBoard();
     finished = false;
+    clock.best = store.bestTimes[game.key] || null;
+    if (game.solved) clock.reset(game.t || 0); else clock.start(game.t || 0);
     if (game.solved) finishedLook();
     else tip(game.moves.length ? "" : "Tap a siding car: it and the cars in front come out. Tap a train car, then a siding, to leave cars.");
     updateStatus();
@@ -421,8 +428,7 @@
   /* ---------- status ---------- */
   function updateStatus() {
     const p = game.puzzle;
-    $("moves").textContent = game.moves.length;
-    $("par").textContent = `Par ${p.best}`;
+    HOUSE_STATUS.chip($("moves"), [["Moves", game.moves.length], ["Par", p.best]]);
     $("undo-btn").disabled = game.solved || !game.moves.length;
     $("restart-btn").disabled = game.solved || !game.moves.length;
     $("hint-btn").disabled = game.solved;
@@ -460,6 +466,9 @@
     const s = store.stats[game.key] || (store.stats[game.key] = { solved: 0, perfect: 0 });
     const n = game.moves.length, perfect = n <= game.puzzle.best;
     s.solved++; if (perfect) s.perfect++;
+    game.t = clock.stop();
+    if (game.t > 0 && !(store.bestTimes[game.key] <= game.t)) store.bestTimes[game.key] = game.t;
+    clock.best = store.bestTimes[game.key] || null;
     persist();
     pending = { n, perfect, stamp: perfect && s.perfect === 1 };
     updateStatus();
@@ -781,6 +790,7 @@
     showHowPage(howPage);
   };
   syncMarks();
+  HOUSE_CLOCK.mountSwitch($("how-cb"), $("marks-btn"));   // "Show the clock", one switch for the whole arcade
   // a tap around the card closes it; a tap on the card turns the page (Back goes back; on the last page it closes)
   $("how-modal").addEventListener("click", (ev) => {
     if (!ev.target.closest(".card")) return closeHow();
@@ -817,7 +827,7 @@
     else { delete store.games[keyOf()]; newGame(); }
   };
   $("win-new-btn").onclick = () => { closeWinCard(); delete store.games[keyOf()]; newGame(); };
-  $("admire-btn").onclick = () => { closeWinCard(); tip("Safe in town. Tap New puzzle for another yard.", 4000); };
+  $("admire-btn").onclick = () => { closeWinCard(); tip("Safe in town. Tap New for another yard.", 4000); };
   // a tap anywhere around the win card closes it, the same as Admire it (wins.md); a tap on the card does nothing
   $("win-modal").addEventListener("click", (ev) => {
     if (ev.target !== $("win-modal") || performance.now() - cardAt < 400) return;

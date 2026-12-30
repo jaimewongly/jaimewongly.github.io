@@ -13,6 +13,8 @@
  * lifts off and the gift itself comes up out of the box, drawn big (js/gift-art.js, the closet's own drawing). It is
  * the friend's for keeps once opened, or once the letter is filed unopened (COZY_GIFTS.give). In the mailbox a letter
  * that came with one wears a little gift tag, and reading it again shows the present already open.
+ * Second presents (2026-12-30, js/gifts.js wrap): a friend's next present comes only after their first has arrived, still
+ * about one letter in five, in a box wrapped in that friend's own envelope paper with a ribbon to match (A.giftBox(friend)).
  * Saved on this device as localStorage "cozy.letters.v1": { next, wait, read: [...newest last], sent: {id: when} }
  * (wait and read records carry gift: the gift's id, and wait carries op: 1 once the present is opened).
  * Sounds and buzzes go through the town's (js/town-sound.js, the town's sound switch; cozyHaptic). */
@@ -72,11 +74,15 @@
     const r = Math.random() * sum; return from[w.findIndex((x) => x > r)] || from[0];
   }
   // a present from this friend that hasn't come yet (and isn't already on its way in a letter): null if none is left
+  // the present's box: ivory with a red ribbon, or for a second present wrapped in the sender's own paper (A.giftBox(friend))
+  const boxOf = (rec) => A.giftBox(GIFT[rec.gift] && GIFT[rec.gift].wrap ? rec.f : null);
+  const ribOf = (rec) => GIFT[rec.gift] && GIFT[rec.gift].wrap ? ` style="background:${A.giftRibbon(rec.f)}"` : "";
   function giftFor(f) {
     if (!G) return null;
     const coming = (S.read || []).concat(S.wait ? [S.wait] : []).map((r) => r.gift).filter(Boolean);
-    const g = G.byFriend(f).find((x) => GIFT[x.id] && !G.has(x.id) && coming.indexOf(x.id) < 0);
-    return g ? g.id : null;
+    // in js/gifts.js order: a friend's second present (the wrapped one) only once the first has arrived
+    const g = G.byFriend(f).find((x) => GIFT[x.id] && !G.has(x.id));
+    return g && coming.indexOf(g.id) < 0 ? g.id : null;
   }
   function deliver(l, now, gift) {
     const t = l.t.split("{item}").join(l.k === "outfit" ? outfitItem(l.f) || "new" : "");
@@ -112,7 +118,7 @@
       envBtn = document.createElement("button");
       envBtn.type = "button"; envBtn.className = "sq-env" + (anim ? " arrive" : ""); envBtn.id = "sq-letter";
       envBtn.innerHTML = `<i class="pin"></i>${A.envelope(w.f, "from " + esc(NAME(w.f)))}` +
-        (w.gift ? `<i class="sq-rib" aria-hidden="true"></i><svg class="sq-gift" viewBox="0 8 100 90" aria-hidden="true">${A.giftBox()}</svg>` : "");
+        (w.gift ? `<i class="sq-rib" aria-hidden="true"${ribOf(w)}></i><svg class="sq-gift" viewBox="0 8 100 90" aria-hidden="true">${boxOf(w)}</svg>` : "");
       envBtn.classList.toggle("with-gift", !!w.gift);
       envBtn.setAttribute("aria-label", `A letter from ${NAME(w.f)}${w.gift ? ", with a present tied to it" : ""}. Tap to open it.`);
       const photos = $(".sq-photos", cork);
@@ -168,15 +174,27 @@
   // a square frame round the gift with its foot on the frame's bottom, so every gift tucks into the box mouth alike
   function riseBox(art) {
     if (!art.bb) return art.box;
-    const [x, y, w, h] = art.bb, side = Math.max(w, h) + 10;
+    const [x, y, w, h] = art.bb, side = (Math.max(w, h) + 10) / (art.k || 1);   // k: a small thing (a bracelet) drawn smaller
     return [x + w / 2 - side / 2, y + h + 4 - side, side, side].map((v) => v.toFixed(1)).join(" ");
+  }
+  // the soft halo centred on and sized to the gift itself, and three little gold stars just outside it (left, top right, right),
+  // all in the rise frame's percent, so they sit right whatever the gift's shape
+  function riseGlow(art) {
+    if (!art.bb) return { hy: 50, hw: 138, hh: 118, stars: "" };
+    const [, , w, h] = art.bb, side = (Math.max(w, h) + 10) / (art.k || 1), pc = (v) => +(v / side * 100).toFixed(1);
+    const xl = pc((side - w) / 2), xr = 100 - xl, yt = pc(side - 4 - h), yb = pc(side - 4);
+    const star = (x, y, r, d) => `<path class="lt-star" style="animation-delay:${d}s" d="${[...Array(10)].map((_, i) => { const rr = i % 2 ? r * 0.45 : r, a = -Math.PI / 2 + i * Math.PI / 5;
+      return (i ? "L" : "M") + (x + rr * Math.cos(a)).toFixed(1) + " " + (y + rr * Math.sin(a)).toFixed(1); }).join(" ")}Z" fill="#f6d77a" stroke="#7a4e32" stroke-width="1.2" stroke-linejoin="round"/>`;
+    const y2 = Math.min(55, yt + 0.6 * (yb - yt));
+    return { hy: pc(side - 4 - h / 2), hw: Math.round(Math.min(146, w / side * 150 + 48)), hh: Math.round(Math.min(126, h / side * 150 + 44)), stars: `<svg class="lt-stars" viewBox="0 0 100 100">${star(xr + 13, Math.max(7, yt + 2), 6.4, 0.5)}` +
+      `${star(xl - 14, Math.min(50, yt + 0.32 * (yb - yt)), 4.8, 0.68)}${star(xr + 16, Math.max(y2, yt + 20), 3.8, 0.86)}</svg>` };
   }
   function giftHtml(rec) {
     if (!rec.gift || !GIFT[rec.gift]) return "";
-    const g = GIFT[rec.gift], art = GA[g.id], open = !!(rec.op || rec.r);
+    const g = GIFT[rec.gift], art = GA[g.id], open = !!(rec.op || rec.r), glow = riseGlow(art);
     return `<div class="lt-gift${open ? " open" : ""}" data-gift="${g.id}">
-      <div class="lt-item" aria-hidden="true"><svg viewBox="${riseBox(art)}">${art.svg}</svg></div>
-      <button type="button" class="lt-pres" data-pres aria-label="${open ? esc(giftName(g.id)) + ", from " + esc(NAME(rec.f)) : "A present from " + esc(NAME(rec.f)) + ". Tap to open it."}"${open ? " disabled" : ""}><svg viewBox="0 0 100 100" aria-hidden="true">${A.giftBox()}</svg></button>
+      <div class="lt-item" aria-hidden="true" style="--hy:${glow.hy}%;--hw:${glow.hw}px;--hh:${glow.hh}px"><svg viewBox="${riseBox(art)}">${art.svg}</svg>${glow.stars}</div>
+      <button type="button" class="lt-pres" data-pres aria-label="${open ? esc(giftName(g.id)) + ", from " + esc(NAME(rec.f)) : "A present from " + esc(NAME(rec.f)) + ". Tap to open it."}"${open ? " disabled" : ""}><svg viewBox="0 0 100 100" aria-hidden="true">${boxOf(rec)}</svg></button>
       <p class="lt-tap"${open ? " hidden" : ""}>Tap the present</p>
       <p class="lt-cap"${open ? "" : " hidden"}>${esc(giftName(g.id))}, from ${esc(NAME(rec.f))}</p></div>`;
   }
@@ -300,7 +318,7 @@
       const a = from.getBoundingClientRect(), m = $(".mb-svg", mb).getBoundingClientRect();
       if (a.bottom < 0 || a.top > innerHeight || m.top > innerHeight || m.bottom < 0) { finish(); return; }
       const c = document.createElement("div"); c.className = "lt-fly"; c.setAttribute("aria-hidden", "true");
-      c.innerHTML = from.querySelector(".lt-env").outerHTML + (from.querySelector(".sq-gift") ? `<i class="sq-rib"></i>${from.querySelector(".sq-gift").outerHTML}` : "");
+      c.innerHTML = from.querySelector(".lt-env").outerHTML + (from.querySelector(".sq-gift") ? from.querySelector(".sq-rib").outerHTML + from.querySelector(".sq-gift").outerHTML : "");
       c.style.cssText = `left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`;
       document.body.appendChild(c); from.style.visibility = "hidden";
       const tx = m.left + m.width * (30 / 132) - (a.left + a.width / 2), ty = m.top + m.height * (66 / 176) - (a.top + a.height / 2);
@@ -320,7 +338,7 @@
     const friends = A.ORDER.filter((f) => read.some((r) => r.f === f));
     const list = read.filter((r) => !only || r.f === only);
     const seals = friends.length > 1 ? `<div class="lb-seals" role="group" aria-label="Show one friend's letters">${friends.map((f) => `<button type="button" class="lb-seal${only === f ? " on" : ""}" data-only="${f}" aria-pressed="${only === f}" aria-label="${esc(NAME(f))}'s letters">${A.seal(f, 38)}<span>${esc(NAME(f))}</span></button>`).join("")}</div>` : "";
-    const rows = list.length ? list.map((r) => `<button type="button" class="lb-row" data-read="${r.r}">${A.seal(r.f, 34)}<span class="lb-tx"><b>${esc(NAME(r.f))}${r.gift && GIFT[r.gift] ? `<svg class="lb-gift" viewBox="4 14 92 84" width="19" height="17" aria-hidden="true">${A.giftBox()}</svg>` + `<span class="sr-only">, with a present</span>` : ""}<small>${esc(dayOf(r.at))}</small></b><span class="lb-snip">${esc(r.t)}</span></span></button>`).join("")
+    const rows = list.length ? list.map((r) => `<button type="button" class="lb-row" data-read="${r.r}">${A.seal(r.f, 34)}<span class="lb-tx"><b>${esc(NAME(r.f))}${r.gift && GIFT[r.gift] ? `<svg class="lb-gift" viewBox="4 14 92 84" width="19" height="17" aria-hidden="true">${boxOf(r)}</svg>` + `<span class="sr-only">, with a present</span>` : ""}<small>${esc(dayOf(r.at))}</small></b><span class="lb-snip">${esc(r.t)}</span></span></button>`).join("")
       : `<p class="lb-empty">When a friend writes, their envelope is pinned on the notice board. Once you've read a letter, it's kept here to read again.</p>`;
     return `<div class="wn lb" tabindex="-1">
       <h2 class="sq-sign wn-sign" id="lb-h"><b>Letters</b><small>from your friends</small></h2>

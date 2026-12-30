@@ -17,14 +17,14 @@
 
   /* ---------- saved data ---------- */
   function loadStore() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
-  const store = Object.assign({ diff: "easy", sound: true, games: {}, next: {}, stats: {}, tips: {} }, loadStore());
+  const store = Object.assign({ diff: "easy", sound: true, games: {}, next: {}, stats: {}, tips: {}, bestTimes: {} }, loadStore());
   function saveStore() { if (DEMO) return; try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) { /* full or blocked */ } }
   // a damaged save never stops the game: unknown settings go back to the defaults, broken puzzles are dropped
   {
     const obj = (v) => v && typeof v === "object" && !Array.isArray(v);
     const okPath = (p, path) => Array.isArray(path) && Splash.replay(p, path).ok;
     if (!DIFF_NAME[store.diff]) store.diff = "easy";
-    ["games", "next", "stats", "tips"].forEach((k) => { if (!obj(store[k])) store[k] = {}; });
+    ["games", "next", "stats", "tips", "bestTimes"].forEach((k) => { if (!obj(store[k])) store[k] = {}; });
     store.sound = store.sound !== false;
     for (const k in store.next) if (!DIFF_NAME[k] || !Splash.valid(store.next[k])) delete store.next[k];
     for (const k in store.games) {
@@ -33,8 +33,10 @@
       if (!okPath(p, g.path)) g.path = [];
       if (g.before && !okPath(p, g.before)) g.before = null;
       g.hints = g.hints | 0;
+      g.t = Math.max(0, +g.t || 0);   // the seconds on the clock so far (consistency pass 2026-12-30)
       g.solved = g.solved === true && Splash.replay(p, g.path).won;
     }
+    for (const k in store.bestTimes) if (!(store.bestTimes[k] > 0)) delete store.bestTimes[k];
     for (const k in store.stats) { const s = store.stats[k]; if (!obj(s)) { delete store.stats[k]; continue; } s.served = s.served | 0; s.fewest = s.fewest | 0; }
   }
 
@@ -80,12 +82,15 @@
   let L = null, G = [], sel = null, show = null, anim = null;
   const P = () => game.puzzle;
   const amounts = () => Splash.replay(P(), game.path).a;
-  function persist() { if (game) { store.games[game.key] = game; saveStore(); } }
-  function freshGame(p) { return { key: p.diff, puzzle: p, path: [], before: null, hints: 0, solved: false }; }
+  function persist() { if (game) { if (!game.solved && clock.running) game.t = clock.sec; store.games[game.key] = game; saveStore(); } }
+  function freshGame(p) { return { key: p.diff, puzzle: p, path: [], before: null, hints: 0, solved: false, t: 0 }; }
+  // the house clock (house-clock.js): TIME and this difficulty's BEST; it pauses by itself while the tab is hidden or
+  // a pop-up is open, and the seconds are kept with the order (bests in store.bestTimes["<diff>"])
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: (sec) => { if (game && !game.solved) { game.t = sec; if (sec % 5 === 0) persist(); } } });
   let making = 0, busy = false;
   function newGame() {
     const d = store.diff, mine = ++making;
-    stopShow(); Sfx.stopWin();
+    stopShow(); Sfx.stopWin(); clock.reset(0);
     const p = store.next[d]; delete store.next[d];
     if (p && Splash.valid(p)) { startGame(freshGame(p)); return; }
     tip("A friend is on the way to the counter...");
@@ -97,6 +102,8 @@
     stopShow(); Sfx.stopWin();
     $("win-modal").hidden = true;
     buildBoard();
+    clock.best = store.bestTimes[game.key] || null;
+    if (game.solved) clock.reset(game.t || 0); else clock.start(game.t || 0);
     if (game.solved) finishedLook();
     else if (!game.path.length) {
       const p = P(), full = p.start.findIndex((x) => x > 0);
@@ -551,11 +558,9 @@
   /* ---------- status ---------- */
   function updateStatus() {
     const p = P();
-    const icon = `<svg viewBox="-50 -60 100 72" aria-hidden="true">${ART.cup(0, 0, p.drink, 1)}</svg>`;
-    $("order-read").innerHTML = `${icon}<span><b>${p.orders.join("</b> + <b>")}</b> ${p.orders.length === 1 && p.orders[0] === 1 ? "cup" : "cups"}</span>`;
-    $("order-read").setAttribute("aria-label", `The order: ${p.orders.map(cups).join(" and ")} of ${DRINK[p.drink].name}`);
-    $("pours").textContent = game.path.length;
-    $("par").textContent = p.par;
+    // the order itself is on each friend's speech bubble, so the strip keeps to the pours (room for the clock)
+    HOUSE_STATUS.chip($("order-read"), [["Pours", game.path.length], ["Fewest", p.par]]);
+    $("order-read").setAttribute("aria-label", `The order: ${p.orders.map(cups).join(" and ")} of ${DRINK[p.drink].name}. Pours ${game.path.length}, fewest ${p.par}`);
     syncButtons();
   }
   function syncButtons() {
@@ -603,6 +608,9 @@
     game.solved = true;
     const s = store.stats[p.diff] || (store.stats[p.diff] = { served: 0, fewest: 0 });
     s.served++; if (n <= p.par) s.fewest++;
+    game.t = clock.stop();
+    if (game.t > 0 && !(store.bestTimes[game.key] <= game.t)) store.bestTimes[game.key] = game.t;
+    clock.best = store.bestTimes[game.key] || null;
     persist();
     pending = { n };
   }
@@ -815,6 +823,7 @@
   $("how-next").addEventListener("click", (ev) => { ev.stopPropagation(); if (howAt < HOW.length - 1) { howAt++; drawHow(); Sfx.tap(); } else closeHow(); });
   $("how-back").addEventListener("click", (ev) => { ev.stopPropagation(); if (howAt > 0) { howAt--; drawHow(); Sfx.tap(); } });
   $("how-modal").addEventListener("click", () => { $("how-modal").hidden = true; });   // a tap anywhere else closes it
+  HOUSE_CLOCK.mountSwitch($("how-foot"));   // "Show the clock", one switch for the whole arcade
 
   /* ---------- buttons ---------- */
   function ask(text, yes) {
@@ -841,7 +850,7 @@
     else { delete store.games[store.diff]; newGame(); }
   };
   $("win-new-btn").onclick = () => { closeWinCard(); delete store.games[store.diff]; newGame(); };
-  $("admire-btn").onclick = () => { closeWinCard(); tip("Served! Tap New order for the next friend.", 4000); };
+  $("admire-btn").onclick = () => { closeWinCard(); tip("Served! Tap New for the next friend.", 4000); };
   $("win-modal").addEventListener("click", (ev) => {
     if (ev.target !== $("win-modal") || performance.now() - cardAt < 400) return;
     $("admire-btn").click();

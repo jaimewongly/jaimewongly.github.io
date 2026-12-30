@@ -15,14 +15,14 @@
 
   /* ---------- saved data ---------- */
   function loadStore() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
-  const store = Object.assign({ size: "small", diff: "easy", sound: true, games: {}, next: {}, stats: {} }, loadStore());
+  const store = Object.assign({ size: "small", diff: "easy", sound: true, games: {}, next: {}, stats: {}, bestTimes: {} }, loadStore());
   function saveStore() { if (DEMO) return; try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) { /* full or blocked */ } }
   // a damaged save never stops the game: unknown settings go back to the defaults, broken gardens are dropped
   {
     const obj = (v) => v && typeof v === "object" && !Array.isArray(v);
     if (!SIZE_NAME[store.size]) store.size = "small";
     if (!DIFF_NAME[store.diff]) store.diff = "easy";
-    ["games", "next", "stats"].forEach((k) => { if (!obj(store[k])) store[k] = {}; });
+    ["games", "next", "stats", "bestTimes"].forEach((k) => { if (!obj(store[k])) store[k] = {}; });
     store.sound = store.sound !== false;
     for (const k in store.next) if (!Garden.valid(store.next[k])) delete store.next[k];
     for (const k in store.games) {
@@ -33,8 +33,10 @@
       g.cans = [...new Set(g.cans.filter((i) => Number.isInteger(i) && i >= 0 && i < N && !beds.has(i)))].slice(0, p.cans);
       if (!Array.isArray(g.moves) || !g.moves.every((m) => m && (m.a === "add" || m.a === "del") && Number.isInteger(m.i))) g.moves = [];
       g.hints = g.hints | 0;
+      g.t = Math.max(0, +g.t || 0);   // the seconds on the clock so far (consistency pass 2026-12-30)
       g.solved = g.solved === true && Garden.solved(p, g.cans);
     }
+    for (const k in store.bestTimes) if (!(store.bestTimes[k] > 0)) delete store.bestTimes[k];
     for (const k in store.stats) { const s = store.stats[k]; if (!obj(s)) { delete store.stats[k]; continue; } s.solved = s.solved | 0; s.clean = s.clean | 0; }
   }
   const keyOf = () => `${store.size}-${store.diff}`;
@@ -42,7 +44,10 @@
   /* ---------- game state ---------- */
   let game = null;   // { key, puzzle, cans, moves, hints, solved }
   let A = null, show = null, flowing = null, hintAt = null, states = new Map();
-  function persist() { if (game) { store.games[game.key] = game; saveStore(); } }
+  function persist() { if (game) { if (!game.solved && clock.running) game.t = clock.sec; store.games[game.key] = game; saveStore(); } }
+  // the house clock (house-clock.js): TIME and this size + difficulty's BEST; it pauses by itself while the tab is
+  // hidden or a pop-up is open, and the seconds are kept with the garden (bests in store.bestTimes["<size>-<diff>"])
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: (sec) => { if (game && !game.solved) { game.t = sec; if (sec % 5 === 0) persist(); } } });
 
   // the next garden for this size and difficulty is made ahead and kept in the save, so New is instant
   function makeAhead() {
@@ -53,7 +58,7 @@
       try { const [sz, df] = k.split("-"); store.next[k] = Garden.generate(sz, df, (Math.random() * 2 ** 32) >>> 0); saveStore(); } catch (e) { /* made when needed instead */ }
     }, 400);
   }
-  function freshGame(p) { return { key: keyOf(), puzzle: p, cans: [], moves: [], hints: 0, solved: false }; }
+  function freshGame(p) { return { key: keyOf(), puzzle: p, cans: [], moves: [], hints: 0, solved: false, t: 0 }; }
   function newGame(seed) {
     const k = keyOf();
     stopShow(); Sfx.stopWin();
@@ -71,6 +76,8 @@
     buildBoard();
     states = new Map();
     render(false);
+    clock.best = store.bestTimes[game.key] || null;
+    if (game.solved) clock.reset(game.t || 0); else clock.start(game.t || 0);
     if (game.solved) finishedLook();
     else tip(game.cans.length ? "" : "Tap the grass to set down a watering can.", 0);
     updateStatus();
@@ -350,9 +357,8 @@
   function updateStatus() {
     const p = game.puzzle, got = Garden.drops(p, game.cans);
     const ok = p.beds.filter(([b, n]) => got.get(b) === n).length, left = p.cans - game.cans.length;
-    $("beds-ok").textContent = `${ok} of ${p.beds.length}`;
-    $("cans-left").textContent = left ? `${plural(left, "can")} left` : "All cans down";
-    $("status").classList.toggle("all-in", !left);
+    HOUSE_STATUS.chip($("beds-ok"), [["Beds", `${ok}/${p.beds.length}`]]);
+    HOUSE_STATUS.chip($("cans-left"), [["Cans left", left]]);
     $("undo-btn").disabled = game.solved || !game.moves.length;
     $("restart-btn").disabled = game.solved || !game.cans.length;
     $("hint-btn").disabled = game.solved;
@@ -392,6 +398,9 @@
     game.solved = true;
     const s = store.stats[game.key] || (store.stats[game.key] = { solved: 0, clean: 0 });
     s.solved++; if (!game.hints) s.clean++;
+    game.t = clock.stop();
+    if (game.t > 0 && !(store.bestTimes[game.key] <= game.t)) store.bestTimes[game.key] = game.t;
+    clock.best = store.bestTimes[game.key] || null;
     persist();
     pending = { hints: game.hints, solved: s.solved };
     clearHint();
@@ -601,6 +610,7 @@
   function openHow() { if (show) show.finish(); $("how-modal").hidden = false; $("how-modal").querySelector(".card").scrollTop = 0; $("how-close").focus({ preventScroll: true }); }
   function closeHow() { $("how-modal").hidden = true; }
   $("how-btn").onclick = openHow;
+  HOUSE_CLOCK.mountSwitch($("how-sws"));   // "Show the clock", one switch for the whole arcade
   $("how-modal").addEventListener("click", () => { $("how-modal").hidden = true; });   // a tap anywhere closes it
 
   /* ---------- buttons ---------- */
@@ -656,7 +666,7 @@
 
   /* ---------- the wall ---------- */
   // the hillside behind: trees and the flower border go only where nothing sits in front of them (busy boxes)
-  const BUSY = "header .hf-btn, .hf-plate, .seg, .status, #board-wrap, .hint-toast:not([hidden]), .tools .tool";
+  const BUSY = "header .hf-btn, .hf-plate, .seg, .hs-new, .hs-chip, #board-wrap, .hint-toast:not([hidden]), .tools .tool";
   var wallKey = "", wallT = 0;
   function drawWall() {
     const w = innerWidth, h = innerHeight, svg = $("page-wall");
@@ -672,7 +682,6 @@
   drawWall();
   addEventListener("load", wallSoon);
   $("orn").innerHTML = ART.ornament();
-  $("tray-can").innerHTML = ART.canIcon();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitBoard(); wallSoon(); });
 
   /* ---------- start ---------- */

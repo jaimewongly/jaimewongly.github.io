@@ -933,5 +933,467 @@ window.PUZZLES = /*JSON-START*/[
       "BBBBBBBBB.",
       ".BBBBBB..."
     ]
+  },
+  {
+    "id": "jellyfish",
+    "set": "museum",
+    "name": "Moon Jelly",
+    "caption": "Drifts past the big tank window every afternoon.",
+    "palette": { "P": "#f497c0", "w": "#ffd6e8", "L": "#b585d6" },
+    "rows": [
+      "..PPPP..",
+      ".PwPPPP.",
+      "PwPPPPPP",
+      "PPPPPPPP",
+      ".L.LL.L.",
+      ".L.L..L.",
+      "L..L...L",
+      "L...L..L"
+    ]
+  },
+  {
+    "id": "jewelbeetle",
+    "set": "museum",
+    "name": "Jewel Beetle",
+    "caption": "The shiniest case in the whole beetle hall.",
+    "palette": { "G": "#2a9d8f", "g": "#8be0c8", "D": "#1b5f57", "K": "#2b2d42" },
+    "rows": [
+      ".K....K.",
+      "..KKKK..",
+      "KGGDDGGK",
+      ".GgDDGG.",
+      "KGGDDGGK",
+      ".GGDDGG.",
+      "KGGDDGGK",
+      "..GDDG.."
+    ]
+  },
+  {
+    "id": "pufferfish",
+    "set": "museum",
+    "name": "Pufferfish",
+    "caption": "Puffs up whenever someone taps the glass.",
+    "palette": { "Y": "#f6c453", "y": "#fbe7b0", "S": "#c98b2b", "K": "#2b2d42", "F": "#e9a03b", "M": "#e76f51" },
+    "rows": [
+      "...S..S...",
+      "...YYYY...",
+      ".SYYYYYYS.",
+      ".YYKYYYYYF",
+      "SYYYYYYYFF",
+      "MYYYYYYYYF",
+      ".yyyyyyyyS",
+      ".Syyyyyy..",
+      "...yyyy...",
+      "...S..S..."
+    ]
+  },
+  {
+    "id": "octopus",
+    "set": "museum",
+    "name": "Octopus",
+    "caption": "Eight arms, and every one of them curious.",
+    "palette": { "O": "#e07a5f", "o": "#f4b393", "K": "#2b2d42" },
+    "rows": [
+      "...OOOO...",
+      "..OOooOO..",
+      ".OOOOOOOO.",
+      ".OKOOOOKO.",
+      ".OOOOOOOO.",
+      ".OOOOOOOO.",
+      "..OOOOOO..",
+      ".OO.OO.OO.",
+      "O.O.OO.O.O",
+      "OO.O..O.OO"
+    ]
+  },
+  {
+    "id": "seahorse",
+    "set": "museum",
+    "name": "Seahorse",
+    "caption": "Holds on to the sea grass with its curly tail.",
+    "palette": { "S": "#f4a261", "s": "#f7d08a", "K": "#2b2d42", "F": "#e9c46a" },
+    "rows": [
+      "...S.S....",
+      "...SSSS...",
+      ".SSSKSS...",
+      "....SSSS..",
+      "...sSSSSF.",
+      "...SSSSFF.",
+      "...sSSSSF.",
+      "....SSSS..",
+      "....S.SS..",
+      "....SSS..."
+    ]
+  },
+  {
+    "id": "starfish",
+    "set": "museum",
+    "name": "Starfish",
+    "caption": "Found resting on the rocks in the tide pool tank.",
+    "palette": { "O": "#f4845f", "o": "#ffc09f" },
+    "rows": [
+      "....OO....",
+      "....OO....",
+      "...OOOO...",
+      "OOOOooOOOO",
+      ".OOOooOOO.",
+      "..OOOOOO..",
+      "..OOOOOO..",
+      ".OOO..OOO.",
+      ".OO....OO.",
+      "OO......OO"
+    ]
+  },
+  {
+    "id": "monstera",
+    "set": "museum",
+    "name": "Monstera Leaf",
+    "caption": "The biggest leaf in the conservatory, holes and all.",
+    "palette": { "M": "#2d8a57", "m": "#9fd8a8", "S": "#3f6b3a" },
+    "rows": [
+      ".....MMMMM.....",
+      "...MMMMMMMMM...",
+      "..M.MMMmMMM.M..",
+      ".MMM.MMmMM.MMM.",
+      ".MMMM.MmM.MMMM.",
+      "M....MMmMM....M",
+      "MMMMMMMmMMMMMMM",
+      "MMMM..MmM..MMMM",
+      "M...MMMmMMMM..M",
+      ".MMMMM.mMMMMMM.",
+      ".MMM..MmM.MMMM.",
+      "..MMMMMmMMMMM..",
+      "....MMMmMMM....",
+      ".......S.......",
+      ".......S......."
+    ]
+  },
+  {
+    "id": "seaturtle",
+    "set": "museum",
+    "name": "Sea Turtle",
+    "caption": "The oldest swimmer in the sea hall, and the calmest.",
+    "palette": { "H": "#90be6d", "K": "#2b2d42", "S": "#588157", "g": "#c5d8a4" },
+    "rows": [
+      "......HHH......",
+      ".....HKHKH.....",
+      "......HHH......",
+      ".HH..SSSSS..HH.",
+      "HHH.SSgSgSS.HHH",
+      ".HHSSgggggSSHH.",
+      "..SSgSSgSSgSS..",
+      "..SggSgggSggS..",
+      "..SSgSSgSSgSS..",
+      "...SSgggggSS...",
+      ".HH.SSgSgSS.HH.",
+      "HHH..SSSSS..HHH",
+      ".H....SSS....H.",
+      ".......H.......",
+      ".......H......."
+    ]
+  },
+  {
+    "id": "maki",
+    "set": "teahouse",
+    "name": "Salmon Maki",
+    "caption": "Rolled tight, with a little cucumber for crunch.",
+    "palette": { "N": "#264027", "W": "#f8f4e8", "S": "#f4845f", "G": "#90be6d" },
+    "rows": [
+      ".NNNNNN.",
+      "NWWWWWWN",
+      "NWWSSWWN",
+      "NWSSSGWN",
+      "NWSSGGWN",
+      "NWWGGWWN",
+      "NWWWWWWN",
+      ".NNNNNN."
+    ]
+  },
+  {
+    "id": "macaron",
+    "set": "teahouse",
+    "name": "Macaron",
+    "caption": "Rose flavour, with a soft cream middle.",
+    "palette": { "P": "#f7a1c4", "p": "#e07ba5", "W": "#fbe6cf" },
+    "rows": [
+      "..PPPP..",
+      ".PPPPPP.",
+      "PPPPPPPP",
+      "pPpPpPpP",
+      "WWWWWWWW",
+      "pPpPpPpP",
+      "PPPPPPPP",
+      ".PPPPPP."
+    ]
+  },
+  {
+    "id": "pudding",
+    "set": "teahouse",
+    "name": "Custard Pudding",
+    "caption": "Wobbles on the plate, caramel running down.",
+    "palette": { "C": "#8a4b1f", "Y": "#ffd166", "y": "#f2b84b", "B": "#9cc3d9" },
+    "rows": [
+      "..CCCC..",
+      ".CCCCCC.",
+      ".CYCCYC.",
+      ".YYYYYY.",
+      ".YYYYYY.",
+      "YYYYYYYY",
+      "yyyyyyyy",
+      ".BBBBBB."
+    ]
+  },
+  {
+    "id": "boba",
+    "set": "teahouse",
+    "name": "Boba Tea",
+    "caption": "Milk tea with chewy pearls at the bottom.",
+    "palette": { "S": "#ef476f", "L": "#f6d6c5", "T": "#d4a373", "t": "#e6c29a", "K": "#3b2a20" },
+    "rows": [
+      "......S...",
+      ".....S....",
+      ".LLLLSLLL.",
+      ".LLLLSLLL.",
+      ".TTTTTTTT.",
+      "..tTTTTT..",
+      "..tTTTTT..",
+      "..tTTTTT..",
+      "..KTKTKT..",
+      "...KTKK..."
+    ]
+  },
+  {
+    "id": "eggtart",
+    "set": "teahouse",
+    "name": "Egg Tart",
+    "caption": "Flaky pastry, still warm from the oven.",
+    "palette": { "C": "#c98b3e", "c": "#a86b2a", "Y": "#ffd166", "o": "#b5651d" },
+    "rows": [
+      "..CcCcCc..",
+      ".cYYYYYYC.",
+      "CYYYYYYYYc",
+      "cYYooYYYYC",
+      "CYYooYYYYc",
+      "cYYYYYooYC",
+      "CYYYYYooYc",
+      "cYYYYYYYYC",
+      ".CYYYYYYc.",
+      "..cCcCcC.."
+    ]
+  },
+  {
+    "id": "melonsoda",
+    "set": "teahouse",
+    "name": "Melon Soda Float",
+    "caption": "Fizzy green soda with a scoop and a cherry on top.",
+    "palette": { "S": "#3b6e3b", "R": "#e63946", "V": "#fbe3b8", "v": "#e9c48f", "G": "#8fb3c4", "L": "#6fd16a", "l": "#c8f5b8" },
+    "rows": [
+      "......S...",
+      ".....RR...",
+      "..VVVRRV..",
+      ".GVVVVVVVG",
+      ".GvLLLLLLG",
+      ".GLLLlLLLG",
+      ".GLlLLLLLG",
+      ".GLLLLLlLG",
+      "..GLLLLLG.",
+      "...GGGGG.."
+    ]
+  },
+  {
+    "id": "lantern",
+    "set": "teahouse",
+    "name": "Paper Lantern",
+    "caption": "Hangs over the tea house door and glows at dusk.",
+    "palette": { "R": "#d62828", "r": "#f25c54", "Y": "#e9c46a", "K": "#5a4636" },
+    "rows": [
+      "....KK....",
+      "..YYYYYY..",
+      ".RRrRRrRR.",
+      "RRRrRRrRRR",
+      "RRrRRRRrRR",
+      "RRrRRRRrRR",
+      "RRRrRRrRRR",
+      ".RRrRRrRR.",
+      "..YYYYYY..",
+      "....YY...."
+    ]
+  },
+  {
+    "id": "shortcake",
+    "set": "teahouse",
+    "name": "Strawberry Shortcake",
+    "caption": "Sponge, cream and berries, stacked just so.",
+    "palette": { "R": "#e63946", "r": "#ff8fa3", "G": "#55a630", "W": "#fbe0e6", "Y": "#f2cc8f", "y": "#e0b070", "B": "#9cc3d9" },
+    "rows": [
+      ".......G.......",
+      "......RRR......",
+      ".....RRrRR.....",
+      ".....RRRRR.....",
+      "..W...RRR...W..",
+      ".WWW.WWWWW.WWW.",
+      "WWWWWWWWWWWWWWW",
+      "YYYYYYYYYYYYYYY",
+      "YYYYYYYYYYYYYYY",
+      "WWrWWWrWWWrWWWW",
+      "WrRrWrRrWrRrWrW",
+      "YYYYYYYYYYYYYYY",
+      "YYYYYYYYYYYYYYY",
+      "yyyyyyyyyyyyyyy",
+      ".BBBBBBBBBBBBB."
+    ]
+  },
+  {
+    "id": "tulip",
+    "set": "seasons",
+    "name": "Spring Tulip",
+    "caption": "The first flower up in the town square.",
+    "palette": { "R": "#e63946", "r": "#ff8fa3", "G": "#55a630" },
+    "rows": [
+      ".R.RR.R.",
+      ".RRRRRR.",
+      ".RrRRRR.",
+      ".RrRRRR.",
+      "..RRRR..",
+      "G..GG...",
+      "GG.GG.GG",
+      ".GGGGGG."
+    ]
+  },
+  {
+    "id": "blossom",
+    "set": "seasons",
+    "name": "Cherry Blossom",
+    "caption": "Blooms along the lane by the school every spring.",
+    "palette": { "P": "#f28ab2", "p": "#fcd5e3", "Y": "#e8b04a" },
+    "rows": [
+      "..P..P..",
+      "..PPPP..",
+      "PP.PP.PP",
+      "PPPYYPPP",
+      ".PpYYpP.",
+      "..PPPP..",
+      ".PPP.PP.",
+      ".PP..PP."
+    ]
+  },
+  {
+    "id": "mitten",
+    "set": "seasons",
+    "name": "Winter Mitten",
+    "caption": "Hand-knit, and very good at snowballs.",
+    "palette": { "M": "#c1121f", "m": "#e5383b", "C": "#efd9b4", "c": "#d4b483" },
+    "rows": [
+      "....MMMM..",
+      "...MMmMMM.",
+      "...MmMMMM.",
+      ".MM.MMMMM.",
+      "MMM.MMMMM.",
+      "MMMMMMMMM.",
+      ".MMMMMMMM.",
+      "..MMMMMMM.",
+      ".CcCcCcCcC",
+      ".CcCcCcCcC"
+    ]
+  },
+  {
+    "id": "mapleleaf",
+    "set": "seasons",
+    "name": "Maple Leaf",
+    "caption": "Autumn's best colour, caught on the way down.",
+    "palette": { "O": "#e76f51", "o": "#f4a261", "B": "#8d5524" },
+    "rows": [
+      "....O.....",
+      "O..OOO..O.",
+      "OO.OOO.OO.",
+      ".OOOoOOO..",
+      "OOOOoOOOO.",
+      ".OOOoOOO..",
+      "..OOoOO...",
+      ".OO.B.OO..",
+      "....B.....",
+      "....B....."
+    ]
+  },
+  {
+    "id": "pumpkin",
+    "set": "seasons",
+    "name": "Pumpkin",
+    "caption": "Picked from the patch for the harvest fair.",
+    "palette": { "P": "#f4a261", "p": "#e07a3f", "G": "#6a994e" },
+    "rows": [
+      "....GG....",
+      ".....G....",
+      ".PPpPPpPP.",
+      "PPpPPPPpPP",
+      "PpPPPPPPpP",
+      "PpPPPPPPpP",
+      "PpPPPPPPpP",
+      "PPpPPPPpPP",
+      ".PPpPPpPP.",
+      "..PPPPPP.."
+    ]
+  },
+  {
+    "id": "umbrella",
+    "set": "seasons",
+    "name": "Rain Umbrella",
+    "caption": "Open it up, spring showers are on the way.",
+    "palette": { "U": "#4ea8de", "u": "#a2d2ff", "H": "#5a4636" },
+    "rows": [
+      "....HH....",
+      "..UUuuUU..",
+      ".UUUuuUUU.",
+      "UUUuuuuUUU",
+      "U.U.UU.U.U",
+      "....H.....",
+      "....H.....",
+      "....H.....",
+      "..H.H.....",
+      "...H......"
+    ]
+  },
+  {
+    "id": "snowypine",
+    "set": "seasons",
+    "name": "Snowy Pine",
+    "caption": "Dusted with the first snow of winter.",
+    "palette": { "G": "#2d6a4f", "W": "#d6e6f5", "B": "#8d5524" },
+    "rows": [
+      "....WW....",
+      "....GG....",
+      "...WWWW...",
+      "...GGGG...",
+      "..WWGWWW..",
+      "..GGGGGG..",
+      ".WWWGWWWW.",
+      ".GGGGGGGG.",
+      "GGGGGGGGGG",
+      "....BB...."
+    ]
+  },
+  {
+    "id": "sunflower",
+    "set": "seasons",
+    "name": "Sunflower",
+    "caption": "Taller than everyone at the summer fair.",
+    "palette": { "Y": "#ffd166", "B": "#7f5539", "b": "#5e3a1f", "G": "#55a630" },
+    "rows": [
+      ".....YY.YY.....",
+      "...Y.YYYYY.Y...",
+      "...YYYYYYYYY...",
+      ".Y.YYBBBBBYY.Y.",
+      ".YYYBBbBbBBYYY.",
+      "..YBBbBbBbBBY..",
+      ".YYBbBbBbBbBYY.",
+      "..YBBbBbBbBBY..",
+      ".YYYBBbBbBBYYY.",
+      ".Y.YYBBBBBYY.Y.",
+      "...YYYYYYYYY...",
+      "...Y.YYGYY.Y...",
+      ".GGG...G...GGG.",
+      "GGGGG..G..GGGGG",
+      "..GGGGGGGGGGG.."
+    ]
   }
 ]/*JSON-END*/;

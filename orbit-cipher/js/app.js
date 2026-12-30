@@ -15,14 +15,14 @@
 
   /* ---------- saved data ---------- */
   function loadStore() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
-  const store = Object.assign({ size: "small", diff: "easy", sound: true, games: {}, next: {}, stats: {} }, loadStore());
+  const store = Object.assign({ size: "small", diff: "easy", sound: true, games: {}, next: {}, stats: {}, bestTimes: {} }, loadStore());
   function saveStore() { if (DEMO) return; try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) { /* full or blocked */ } }
   // a damaged save never stops the game: unknown settings go back to the defaults, broken orreries are dropped
   {
     const obj = (v) => v && typeof v === "object" && !Array.isArray(v);
     if (!["small", "large"].includes(store.size)) store.size = "small";
     if (!DIFF_NAME[store.diff]) store.diff = "easy";
-    ["games", "next", "stats"].forEach((k) => { if (!obj(store[k])) store[k] = {}; });
+    ["games", "next", "stats", "bestTimes"].forEach((k) => { if (!obj(store[k])) store[k] = {}; });
     store.sound = store.sound !== false;
     // the gaps on the planets: on for everyone unless switched off (the old "notes" switch was off by default, so it's dropped)
     store.gaps = store.gaps !== false; delete store.notes;
@@ -33,6 +33,7 @@
       if (!obj(g) || !Orrery.valid(p) || !Array.isArray(g.pos) || g.pos.length !== R || !g.pos.every((x, i) => Number.isInteger(x) && x >= 0 && x < p.n[i])) { delete store.games[k]; continue; }
       if (!Array.isArray(g.presses) || !g.presses.every((i) => Number.isInteger(i) && i >= 0 && i < p.levers.length)) g.presses = [];
       g.hints = g.hints | 0; g.solved = g.solved === true && Orrery.solved(g.pos, p.goal);
+      g.t = Math.max(0, +g.t || 0);   // the seconds on the clock so far (consistency pass 2026-12-30)
       // the presses must lead from the start to where the planets are; if not, the planets go back to the start
       let cur = p.start.slice(); g.presses.forEach((i) => { cur = Orrery.press(cur, p.levers[i], p.n); });
       if (!cur.every((x, i) => x === g.pos[i])) { g.pos = p.start.slice(); g.presses = []; g.solved = false; }
@@ -40,6 +41,7 @@
     // the star chart: which constellations have been found (ids from ART.CONSTS), in the order found
     store.chart = Array.isArray(store.chart) ? [...new Set(store.chart.filter((c) => ART.CONSTS.some((k) => k.id === c)))] : [];
     for (const k in store.stats) { const s = store.stats[k]; if (!obj(s)) { delete store.stats[k]; continue; } s.solved = s.solved | 0; s.perfect = s.perfect | 0; }
+    for (const k in store.bestTimes) if (!(store.bestTimes[k] > 0)) delete store.bestTimes[k];
   }
   const keyOf = () => `${MOCK ? "mock" : store.size}-${store.diff}`;
   const sizeOf = () => (MOCK ? "mock" : store.size);
@@ -47,7 +49,10 @@
   /* ---------- game state ---------- */
   let game = null;   // { key, puzzle, pos, presses, hints, solved }
   let dist = null, disp = [], geo = null, layers = {}, show = null, opened = false;
-  function persist() { if (game) { store.games[game.key] = game; saveStore(); } }
+  function persist() { if (game) { if (!game.solved && clock.running) game.t = clock.sec; store.games[game.key] = game; saveStore(); } }
+  // the house clock (house-clock.js): TIME and this size + difficulty's BEST; it pauses by itself while the tab is
+  // hidden or a pop-up is open, and the seconds are kept with the orrery (bests in store.bestTimes["<size>-<diff>"])
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: (sec) => { if (game && !game.solved) { game.t = sec; if (sec % 5 === 0) persist(); } } });
 
   // the next orrery for this size and difficulty is made ahead and kept in the save, so New puzzle is instant
   function makeAhead() {
@@ -58,10 +63,10 @@
       try { store.next[k] = Orrery.generate(sizeOf(), store.diff, (Math.random() * 2 ** 32) >>> 0); saveStore(); } catch (e) { /* made when needed instead */ }
     }, 400);
   }
-  function freshGame(p) { return { key: keyOf(), puzzle: p, pos: p.start.slice(), presses: [], hints: 0, solved: false }; }
+  function freshGame(p) { return { key: keyOf(), puzzle: p, pos: p.start.slice(), presses: [], hints: 0, solved: false, t: 0 }; }
   function newGame(seed) {
     const k = keyOf(), wasOpen = opened;
-    stopShow(); Sfx.stopWin();
+    stopShow(); Sfx.stopWin(); clock.reset(0);
     let p = seed == null ? store.next[k] : null;
     delete store.next[k];
     if (!p || !Orrery.valid(p)) p = Orrery.generate(sizeOf(), store.diff, seed != null ? seed >>> 0 : (Math.random() * 2 ** 32) >>> 0);
@@ -76,6 +81,8 @@
     buildBoard();
     buildLevers();
     opened = false;
+    clock.best = store.bestTimes[game.key] || null;
+    if (game.solved) clock.reset(game.t || 0); else clock.start(game.t || 0);
     if (game.solved) finishedLook();
     else {
       tip(game.presses.length ? "" : "Pull a lever to turn its rings. Put every planet in its silhouette.");
@@ -357,13 +364,12 @@
   function updateStatus() {
     const p = game.puzzle, s = store.stats[game.key];
     drawNotes();
-    $("presses").textContent = game.presses.length;
+    HOUSE_STATUS.chip($("presses"), [["Presses", game.presses.length], ["Fewest", p.best]]);
     // how many times each lever has been pulled, on a little tag by its handle (the plan made visible)
     $("console").querySelectorAll(".lever").forEach((b) => {
       const k = game.presses.filter((i) => i === +b.dataset.i).length, t = b.querySelector(".lv-count");
       if (t) { t.textContent = k ? `\u00d7${k}` : ""; t.hidden = !k; }
     });
-    $("fewest").textContent = `Fewest ${p.best}`;
     $("chart-btn").innerHTML = `<svg viewBox="-8 -8 16 16" aria-hidden="true">${ART.star4(0, 0, 6.6, ART.COL.star, `stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round"`)}</svg><span class="ct-word">Star chart </span><b>${store.chart.length}</b>/${ART.CONSTS.length}`;
     $("undo-btn").disabled = game.solved || !game.presses.length;
     $("restart-btn").disabled = game.solved || !game.presses.length;
@@ -411,6 +417,9 @@
     const fresh = left.length > 0;
     if (fresh) store.chart.push(c.id);
     game.sky = c.id;
+    game.t = clock.stop();
+    if (game.t > 0 && !(store.bestTimes[game.key] <= game.t)) store.bestTimes[game.key] = game.t;
+    clock.best = store.bestTimes[game.key] || null;
     persist();
     pending = { n, perfect, sky: c, fresh };
     $("console").classList.add("done");
@@ -672,7 +681,8 @@
   function openHow() { if (show) show.finish(); $("how-modal").hidden = false; $("how-modal").querySelector(".card").scrollTop = 0; const ex = $("how-pic").firstElementChild; if (ex && ex.setCurrentTime) ex.setCurrentTime(0); $("how-close").focus({ preventScroll: true }); }   // the worked example starts from the top
   function closeHow() { $("how-modal").hidden = true; }
   $("how-btn").onclick = openHow;
-  $("how-modal").addEventListener("click", () => { $("how-modal").hidden = true; });   // a tap anywhere closes it
+  $("how-modal").addEventListener("click", () => { $("how-modal").hidden = true; });
+  HOUSE_CLOCK.mountSwitch($("how-foot"), $("how-close"));   // "Show the clock", one switch for the whole arcade   // a tap anywhere closes it
 
   /* ---------- buttons ---------- */
   function ask(text, yes) {
@@ -699,7 +709,7 @@
     else { delete store.games[keyOf()]; newGame(); }
   };
   $("win-new-btn").onclick = () => { closeWinCard(); delete store.games[keyOf()]; newGame(); };
-  $("admire-btn").onclick = () => { closeWinCard(); tip("The dome is open. Tap New puzzle for another.", 4000); };
+  $("admire-btn").onclick = () => { closeWinCard(); tip("The dome is open. Tap New for another.", 4000); };
   // a tap anywhere around the win card closes it, the same as Admire it (wins.md); a tap on the card does nothing
   $("win-modal").addEventListener("click", (ev) => {
     if (ev.target !== $("win-modal") || performance.now() - cardAt < 400) return;

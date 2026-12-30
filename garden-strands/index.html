@@ -21,6 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
     /* Garden Strands: a leaf-green title on the cream plate; a sprout curls over the plate's corner */
@@ -30,7 +31,7 @@
     .hf-plate { overflow: visible; }
     .hf .sound-btn svg { stroke: #5a4636; } .hf .sound-btn .spk { fill: #fffaf3; } .hf .sound-btn .mute { stroke: #e0574b; }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=20261230book">
+  <link rel="stylesheet" href="css/style.css?v=20261230cons">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17' fill='%23b9d98c' stroke='%237a4e32' stroke-width='2.4'/%3E%3Cpath d='M12 28C14 18 22 14 29 12' fill='none' stroke='%234f7a35' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M20 18C17 13 19 9 24 8C25 13 23 16 20 18Z' fill='%236e9a52' stroke='%237a4e32' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -45,20 +46,22 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
           </button></div>
         </div>
+        <!-- house rule (consistency pass 2026-12-30): New at the left end of the difficulty row, then one status strip -->
         <div class="pickers">
+          <button class="tool primary hs-new" id="new-btn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
           <div class="seg" id="diff-seg" role="radiogroup" aria-label="Difficulty">
             <button data-diff="easy" role="radio">Easy</button>
             <button data-diff="medium" role="radio">Medium</button>
             <button data-diff="hard" role="radio">Hard</button>
           </div>
         </div>
+        <div class="hs-strip status"><div class="hs-left"><span class="hs-chip" id="count" aria-live="polite"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
         <div class="packet" id="packet">
           <div class="packet-pic" id="packet-pic" aria-hidden="true"></div>
           <div class="packet-words">
             <span class="packet-kicker">Today's theme</span>
             <span class="packet-clue" id="clue"></span>
           </div>
-          <div class="packet-count" id="count" aria-live="polite"></div>
         </div>
       </header>
 
@@ -69,9 +72,8 @@
 
       <nav class="tools">
         <button class="tool" id="undo-btn"><i data-hi="undo"></i> Undo</button>
-        <button class="tool" id="restart-btn">Restart</button>
         <button class="tool hint-tool" id="hint-btn"><i data-hi="hint"></i> Hint <span class="hint-meter" id="hint-meter" aria-hidden="true"></span></button>
-        <button class="tool primary" id="new-btn">New puzzle</button>
+        <button class="tool" id="restart-btn"><i data-hi="restart"></i> Restart</button>
       </nav>
     </section>
   </div>
@@ -102,11 +104,23 @@
       <li>Other real words of 4 letters or more fill the <b>hint leaves</b>: three make a hint, which rings a theme word's letters.</li>
       <li>Every plot you grow finds a new <b>plant</b>, mostly ferns and the forest floor, and it grows in the museum <b>Conservatory</b>. All five plant games fill the same 100.</li>
     </ul>
-    <p class="how-close muted">Tap anywhere to close</p>
+    <div class="how-foot" id="how-foot"><p class="how-close muted" id="how-close">Tap anywhere to close</p></div>
   </dialog>
 
+  <!-- New with words found asks first (house rule, consistency pass 2026-12-30) -->
+  <div class="modal" id="confirm-modal" hidden>
+    <div class="card" role="dialog" aria-labelledby="confirm-text">
+      <p id="confirm-text">Start a new puzzle? This plot will be lost.</p>
+      <div class="card-btns">
+        <button class="tool" id="confirm-no">Keep playing</button>
+        <button class="tool primary" id="confirm-yes">Yes</button>
+      </div>
+    </div>
+  </div>
+
   <script src="../house/js/house-kit.js?v=20261229care"></script>
-  <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-icons.js?v=20261230consd"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="../house/js/props.js?v=20261229fix"></script>
   <script src="../house/js/plant-reward.js?v=20261230fix"></script>
   <script src="../house/js/find-card.js?v=20261230mr7"></script>
@@ -117,7 +131,7 @@
   <script src="../house/js/winfx.js?v=20261224"></script>
   <script src="js/winsound.js?v=20261230fin2"></script>
   <script src="js/sound.js?v=20261230fin2"></script>
-  <script src="js/game.js?v=20261230findsb"></script>
+  <script src="js/game.js?v=20261230consb"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

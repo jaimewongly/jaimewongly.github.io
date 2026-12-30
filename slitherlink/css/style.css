@@ -55,7 +55,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes chug { 0%,100% { transform: translateY(0) } 12% { transform: translateY(-1.5px) } 24% { transform: translateY(0) } 36% { transform: translateY(-1px) } 48% { transform: translateY(0) } }
 
 /* ---------- option rows (size and difficulty) ---------- */
-.optrow { display: flex; align-items: center; gap: 8px; width: min(100%, 480px); margin: 8px auto 0; }
+/* the rows carry no Size / Difficulty words now (the pills say what they are, like the other puzzles): centred */
+.optrow { display: flex; align-items: center; justify-content: center; gap: 8px; width: min(100%, 480px); margin: 8px auto 0; }
 .optrow .lb { flex: 0 0 70px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
 .tabs { display: flex; gap: 6px; justify-content: flex-start; margin: 0; flex-wrap: wrap; }
 .tab { border: 2px solid var(--outline); background: var(--cream); min-height: 38px; padding: 0 13px; border-radius: 999px;
@@ -63,12 +64,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .tab.active { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
 .tabs.small .tab.active { background: var(--accent-2); box-shadow: 0 3px 0 var(--accent-2-deep); }
 
-.status { display: flex; gap: 8px; justify-content: center; margin: 10px 0 4px; }
-.pill { display: flex; align-items: center; gap: 6px; background: var(--cream); border-radius: 999px;
-  padding: 2px 12px; min-height: 34px; font-size: 17px; border: 2px solid #ecd9c6; }
-.pill b { font-weight: 600; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 4px; }
-.pill .lbl { color: var(--ink-soft); font-size: 14px; }
-.pill.new-best { background: #fff1c9; border-color: #e8c66a; }
+/* New, at the left end of the difficulty row (house rule, consistency pass 2026-12-30): a cream pill like the tabs */
+.diffline { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
+.diffline .tabs { flex-wrap: nowrap; }
+.tab.hs-new { padding: 0 12px 0 9px; }
+/* the house status strip under the pickers: SOLVED on the left, the clock on the right (house-status.css) */
+.hs-strip { --hs-ink: var(--ink); width: min(100%, 480px); margin: 8px auto 2px; }
 
 /* ---------- board ---------- */
 .board-wrap { flex: 1; min-height: 0; display: flex; padding: 4px 0 8px; }
@@ -170,12 +171,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .toggle { display: flex; gap: 12px; align-items: flex-start; margin: 12px 0; font-size: 17px; cursor: pointer; }
 .toggle input { width: 22px; height: 22px; accent-color: var(--accent); margin-top: 2px; flex: none; }
 .toggle small { display: block; font-size: 14px; color: var(--ink-soft); }
+/* "Start a new puzzle?" (only asked when the board has track on it) */
+.sheet.ask { width: min(92vw, 360px); text-align: center; }
+.sheet .ask-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.sheet .hs-sw { display: flex; margin: 6px 0 0; }
 
 /* ---------- small screens ---------- */
 @media (max-width: 520px) {
   .tab { padding: 0 10px; font-size: 15px; min-height: 36px; }
-  .status { margin: 8px 0 2px; gap: 6px; }
-  .pill { font-size: 16px; padding: 1px 9px; min-height: 32px; }
+  .hs-strip { margin: 6px auto 2px; }
   .controls { gap: 6px; }
   .btn { padding: 0 8px; font-size: 15.5px; }
   .hint { font-size: 13.5px; margin-top: 6px; }
@@ -189,6 +193,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .opts .lb { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .opts .tabs { flex-wrap: nowrap; gap: 4px; }
   .opts .tab { padding: 0 9px; font-size: 14.5px; min-height: 32px; }
+  .opts .tab.hs-new { padding: 0 9px 0 7px; }
   .board { margin: auto auto 0; }
 }
 @media (max-height: 700px) { .hint { display: none; } }
@@ -198,8 +203,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .optrow { width: min(100%, 580px); }
   .optrow .lb { flex-basis: 84px; font-size: 16px; }
   .tab { font-size: 18px; min-height: 44px; padding: 0 16px; }
-  .pill { font-size: 19px; min-height: 40px; }
-  .pill .lbl { font-size: 16px; }
+  .hs-strip { width: min(100%, 580px); }
   .btn { font-size: 19px; min-height: 50px; padding: 0 18px; }
   .btn.ghost { font-size: 17px; }
   .hint { font-size: 17px; max-width: 520px; }
@@ -219,7 +223,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   #app > .hf .hf-btn { flex: none; }
   #app > .hf .hf-name { font-size: 25px; }
   #app > .opts { grid-column: 1; grid-row: 3 / 5; }
-  #app > .status { grid-column: 1; grid-row: 5; margin-top: 16px; }
+  #app > .hs-strip { grid-column: 1; grid-row: 5; margin-top: 16px; }
   #app > .controls { grid-column: 1; grid-row: 6; margin-top: 14px; }
   #app > .hint { grid-column: 1; grid-row: 7; }
   #app > .board-wrap { grid-column: 2; grid-row: 1 / -1; min-height: 0; padding: 8px 0 12px; }
@@ -296,7 +300,6 @@ html { overflow-x: hidden; overscroll-behavior: none; }
 /* words that sit on the wall get a cream card, so they read as well as on the old pale sky */
 /* the hint card is drawn behind the text (::before), with no padding or border: the hint keeps its exact size, so the board does too */
 .optrow .lb { background: var(--cream); border: 2px solid var(--outline); border-radius: 999px; padding: 4px 0; text-align: center; color: var(--ink); }
-.pill { border-color: var(--outline); }
 /* a resting button stays solid (no wall showing through it), just quieter */
 .btn:not(.ghost):disabled { opacity: 1; background: #eadbc6; color: #a48c76; border-color: #a8876a; box-shadow: 0 3px 0 #5a3e2a; }
 .hint:not(:empty) { position: relative; z-index: 0; }

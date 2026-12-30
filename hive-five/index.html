@@ -19,6 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
     /* Hive Five: honey-orange title; the little bee on the plate's corner bobs and flaps */
@@ -26,7 +27,7 @@
     .hf .hf-orn { left: -20px; top: -24px; width: 36px; height: 44px; }
     .hf .hf-orn .bee { width: 36px; height: 46px; display: block; overflow: visible; animation: hf-bob 3.2s ease-in-out infinite; }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=20261228a">
+  <link rel="stylesheet" href="css/style.css?v=20261230cons">
 </head>
 <body>
   <header class="hf">
@@ -35,41 +36,24 @@
     <div class="hf-side hf-r"><button class="hf-btn" id="setBtn" aria-label="Settings" title="Settings"></button></div>
   </header>
 
-  <!-- ===== the menu: word length and difficulty, then play ===== -->
-  <main id="menu" class="screen">
-    <div class="hero" aria-hidden="true">
-      <div class="hero-skep" id="heroSkep"></div>
-      <div class="hero-bee" id="heroBee"></div>
-    </div>
-    <p class="lead">Find the hidden word in six tries.</p>
-    <section class="opts">
-      <div class="opt-label" id="lenLabel">Word length</div>
-      <div class="chips" id="lenChips" role="radiogroup" aria-labelledby="lenLabel">
+  <!-- ===== playing ===== -->
+  <!-- the pickers live on the play screen (house rule, consistency pass 2026-12-30; there was a menu first): the word
+       length, then New and how tricky, then one status strip (TRY and the clock); the skep sits beside them -->
+  <main id="game" class="screen">
+    <div class="top">
+      <div class="chips" id="lenChips" role="radiogroup" aria-label="Word length">
         <button class="chip" role="radio" data-len="4">4 letters</button>
         <button class="chip" role="radio" data-len="5">5 letters</button>
         <button class="chip" role="radio" data-len="6">6 letters</button>
       </div>
-      <div class="opt-label" id="modeLabel">How tricky</div>
-      <div class="chips" id="modeChips" role="radiogroup" aria-labelledby="modeLabel">
-        <button class="chip" role="radio" data-mode="gentle">Gentle</button>
-        <button class="chip" role="radio" data-mode="hard">Hard</button>
+      <div class="chips diff-row">
+        <button class="chip hs-new" id="newBtn" aria-label="New word"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
+        <div class="chips" id="modeChips" role="radiogroup" aria-label="How tricky">
+          <button class="chip" role="radio" data-mode="gentle">Gentle</button>
+          <button class="chip" role="radio" data-mode="hard">Hard</button>
+        </div>
       </div>
-      <p class="note" id="modeNote"></p>
-    </section>
-    <div class="menu-btns">
-      <button class="btn primary big" id="playBtn">Play</button>
-      <button class="btn" id="newBtn" hidden>New word</button>
-    </div>
-    <p class="found" id="foundLine"></p>
-  </main>
-
-  <!-- ===== playing ===== -->
-  <main id="game" class="screen" hidden>
-    <div class="strip">
-      <div class="pills">
-        <button class="pill" id="modePill" aria-label="Change word length or difficulty"></button>
-        <div class="pill readout" id="tryPill" aria-live="polite"></div>
-      </div>
+      <div class="hs-strip"><div class="hs-left"><span class="hs-chip" id="tryPill" aria-live="polite"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
       <div class="home" id="home" aria-hidden="true"><div class="home-skep" id="homeSkep"></div><div class="home-bee" id="homeBee"></div></div>
     </div>
     <div class="board-wrap" id="boardWrap"><svg id="board" role="group" aria-label="Your guesses. Tap a cell of the row you are typing to type there."></svg></div>
@@ -125,7 +109,7 @@
         <button class="set-row" id="optMarks" role="switch" aria-checked="false"><span class="set-ic" id="marksIc"></span><span class="set-label">Colour-blind marks<small>a tick for the right spot, arrows for the wrong spot</small></span><span class="switch" aria-hidden="true"><span></span></span></button>
         <button class="set-row" id="optHelp"><span class="set-ic q">?</span><span class="set-label">How to play</span></button>
       </div>
-      <div class="card-btns"><button class="btn primary" id="setOk">Done</button></div>
+      <div class="card-btns" id="setBtns"><button class="btn primary" id="setOk">Done</button></div>
     </div>
   </div>
 
@@ -137,14 +121,15 @@
   </div>
 
   <script src="../house/js/house-kit.js?v=20261229care"></script>
-  <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-icons.js?v=20261230consd"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
   <script src="js/art.js?v=20261227a"></script>
   <script src="js/answers.js?v=20261227a"></script>
   <script src="js/winsound.js?v=20261227a"></script>
   <script src="js/sound.js?v=20261228a"></script>
   <script src="js/music.js?v=20261227a"></script>
-  <script src="js/game.js?v=20261229fixb"></script>
+  <script src="js/game.js?v=20261230consb"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

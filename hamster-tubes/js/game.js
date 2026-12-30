@@ -29,7 +29,9 @@
   try { const raw = JSON.parse(localStorage.getItem(KEY)); S = Object.assign(blank(), isObj(raw) ? raw : {}); } catch { S = blank(); }
   if (!DIFFS.includes(S.diff)) S.diff = "easy";
   S.opts = Object.assign({ sound: true, left: false }, isObj(S.opts) ? S.opts : {});
-  for (const k of ["games", "endless"]) if (!isObj(S[k])) S[k] = {};   // a damaged save never stops the game
+  for (const k of ["games", "endless", "bestTimes"]) if (!isObj(S[k])) S[k] = {};   // a damaged save never stops the game
+  // the house clock's bests (consistency pass 2026-12-30): seconds, one per difficulty and board size ("easy-5x5")
+  Object.keys(S.bestTimes).forEach(k => { if (!(S.bestTimes[k] > 0)) delete S.bestTimes[k]; });
   // An old save (with Levels and a Daily) lets them go quietly: its endless boards and counts stay, and everything
   // it ever solved is kept as one wins count for the arcade card.
   if (!Number.isFinite(S.wins) || S.wins < 0) {
@@ -69,6 +71,10 @@
   let loading = false;
   let focusI = -1, celebrating = false, loadTicket = 0, litNow = null, houseNo = {};
   let cells = [], px = 44;
+  // the house clock (house-clock.js): TIME and this difficulty + size's BEST; it pauses by itself while the tab is
+  // hidden or a sheet is open, and the seconds are kept with the board (games[..].t)
+  const bestKey = () => `${diff}-${BW}x${BH}`;
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: s => { if (puz && !done && !loading && s % 5 === 0) persist(); } });
 
   async function loadGame(dd, fresh) {
     diff = dd; S.diff = diff;
@@ -78,6 +84,7 @@
     hideRibbon();
     endShow();
     clearRunners();
+    clock.reset(0);
     // a board in progress carries on at its own size (a 9x9 Hard saved on a phone before 2026-12-29 still plays);
     // the next new one is the size for this screen. Anything odd in a save just means a fresh board.
     const okDim = v => Number.isInteger(v) && v >= 2 && v <= 12;
@@ -89,6 +96,7 @@
     if (!fresh && whole(saved) && !saved.done) {
       setDims(...dimsOf(saved.puz));
       ({ idx, seed, puz } = saved); cur = saved.cur.slice(); pins = saved.pins.slice(); hist = saved.hist || []; hints = saved.hints || 0; done = false;
+      clock.reset(Math.max(0, +saved.t || 0));
     } else {
       idx = 0; seed = (Math.random() * 4294967296) >>> 0;
       const sh = shapeFor(diff); setDims(sh.w, sh.h);
@@ -102,6 +110,7 @@
     puz.start[puz.bowl] = puz.sol[puz.bowl]; cur[puz.bowl] = puz.sol[puz.bowl];
     houseNo = {}; puz.houses.forEach((h, k) => { houseNo[h] = k + 1; });
     celebrating = false; litNow = null;
+    clock.best = S.bestTimes[bestKey()] || null; clock.start();
     persist();
     buildBoard();
     renderAll(true);
@@ -111,7 +120,7 @@
 
   function persist() {
     if (!puz) return;
-    S.games[gk()] = { idx, seed, puz, cur, pins, hist: hist.slice(-150), hints, done };
+    S.games[gk()] = { idx, seed, puz, cur, pins, hist: hist.slice(-150), hints, done, t: clock.sec };
     save();
   }
   document.addEventListener("visibilitychange", () => { if (document.hidden) persist(); });
@@ -183,8 +192,8 @@
     }
     litNow = lit;
     const homes = puz.houses.filter(h => lit[h]).length;
-    $("homes").textContent = `${homes} of ${puz.houses.length}`;
-    $("homes-pill").classList.toggle("all", homes === puz.houses.length);
+    HOUSE_STATUS.chip($("homes"), [["Homes", `${homes}/${puz.houses.length}`]]);
+    $("homes").classList.toggle("all", homes === puz.houses.length);
     $("undo-btn").disabled = !hist.length || done;
     $("hint-btn").disabled = done;
     $("restart-btn").disabled = done || cur.every((m, i) => m === puz.start[i]) && pins.every(p => !p);
@@ -341,6 +350,9 @@
       puz.sol = cur.slice();
     }
     done = true;
+    const secs = clock.stop();
+    if (secs > 0 && !(S.bestTimes[bestKey()] <= secs)) S.bestTimes[bestKey()] = secs;
+    clock.best = S.bestTimes[bestKey()] || null;
     S.endless[diff] = (S.endless[diff] || 0) + 1;
     S.wins = (S.wins || 0) + 1;
     focusI = -1;
@@ -630,7 +642,7 @@
   const tabSize = d => { const s = d === diff && puz ? { w: BW, h: BH } : shapeFor(d); return `${s.w}×${s.h}`; };
   function renderChrome() {
     $("diffs").innerHTML = DIFFS.map(d => `<button class="tab ${d === diff ? "active" : ""}" data-d="${d}" aria-pressed="${d === diff}">${DIFF_NAME[d]}<small>${tabSize(d)}</small></button>`).join("");
-    $("num").innerHTML = `${HI.svg("endless")} ${(S.endless[diff] || 0) + (done ? 0 : 1)}`;
+    HOUSE_STATUS.chip($("num"), [["Puzzle", (S.endless[diff] || 0) + (done ? 0 : 1)]]);
   }
 
   $("diffs").addEventListener("click", e => { const t = e.target.closest("[data-d]"); if (t && t.dataset.d !== diff) { persist(); loadGame(t.dataset.d); } });
@@ -638,7 +650,14 @@
   $("undo-btn").addEventListener("click", undo);
   $("hint-btn").addEventListener("click", hint);
   $("restart-btn").addEventListener("click", restart);
-  $("new-btn").addEventListener("click", () => { persist(); loadGame(diff, true); });
+  // New (the left end of the difficulty row): asks first only when the board has moves on it
+  $("new-btn").addEventListener("click", () => {
+    if (!done && !loading && hist.length) { $("ask").showModal(); $("ask-no").focus(); }
+    else { persist(); loadGame(diff, true); }
+  });
+  $("ask-yes").addEventListener("click", () => { $("ask").close(); persist(); loadGame(diff, true); });
+  $("ask-no").addEventListener("click", () => $("ask").close());
+  $("ask").addEventListener("click", e => { if (e.target === $("ask")) $("ask").close(); });   // a tap on the dimmed page keeps playing
   $("next-btn").addEventListener("click", next);
   $("back-btn").addEventListener("click", next);
   $("admire-btn").addEventListener("click", () => { $("ribbon").classList.remove("show"); $("back-btn").classList.add("show"); });
@@ -656,6 +675,7 @@
   $("help").addEventListener("click", () => $("help").close());   // How to play closes on a tap anywhere, like every house game
   $("settings-btn").addEventListener("click", () => { $("opt-sound").checked = S.opts.sound; $("opt-left").checked = S.opts.left; $("settings").showModal(); });
   $("opt-sound").addEventListener("change", e => { S.opts.sound = e.target.checked; save(); SND.set(S.opts.sound); if (S.opts.sound) SND.squeak(); });
+  HOUSE_CLOCK.mountSwitch($("settings"), $("settings").querySelector("form"));   // "Show the clock", one switch for the whole arcade
   $("opt-left").addEventListener("change", e => { S.opts.left = e.target.checked; save(); });
 
   // ---------- go ----------

@@ -41,10 +41,30 @@
     if (!okTrail(s.trail)) s.trail = null;
     if (!s.parked || typeof s.parked !== "object" || Array.isArray(s.parked)) s.parked = {};
     for (const k of Object.keys(s.parked)) { const t = s.parked[k]; if (!okTrail(t) || t.won || k !== t.start.length + "-" + t.diff) delete s.parked[k]; }
+    // the house clock's bests (consistency pass 2026-12-30): seconds per "len-diff"; each trail keeps its own time (t)
+    if (!s.bestTimes || typeof s.bestTimes !== "object" || Array.isArray(s.bestTimes)) s.bestTimes = {};
     return s;
   }
   const S = load();
   function save() { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) { /* private mode */ } }
+
+  // ---------------------------------------------------------------- the house clock (house-clock.js, 2026-12-30)
+  // TIME and the BEST for this length + trail in the status strip. It counts while she rides (and pauses by itself
+  // while a sheet is open or the tab is hidden); the time so far rides along with the trail (t, seconds), so a parked
+  // trail picks up where it was; the bests are S.bestTimes["len-diff"] (seconds).
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: (sec) => { const t = S.trail; if (t && !t.won) t.t = sec; } });
+  function clockTrail() {
+    const t = S.trail, b = S.bestTimes[t.start.length + "-" + t.diff];
+    clock.best = b > 0 ? b : null;
+    if (t.won) clock.reset(t.t || 0); else clock.start(t.t > 0 ? t.t : 0);
+  }
+  function clockWin(t) {   // the goal word: the clock stops, and the best for this kind of trail may improve
+    const sec = clock.stop(), k = t.start.length + "-" + t.diff;
+    t.t = sec;
+    if (!(S.bestTimes[k] > 0 && S.bestTimes[k] <= sec)) S.bestTimes[k] = Math.max(1, sec);
+    clock.best = S.bestTimes[k];
+  }
+  addEventListener("pagehide", save);
 
   // ---------------------------------------------------------------- state
   let sel = -1, hintAt = -1, L = null, bgKey = "", popRow = -1, showing = false;
@@ -121,8 +141,7 @@
   function renderPills() {
     const t = T(), n = steps(), over = n > t.par;
     seg("lenSeg", "len", t.start.length); seg("diffSeg", "diff", t.diff);
-    $("parPill").innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${TrailArt.sheriff(12, 12.5, 9.6)}</svg>Par <b>${t.par}</b>`;
-    $("stepPill").innerHTML = `Steps <b>${n}</b>`;
+    HOUSE_STATUS.chip($("stepPill"), [["Steps", n], ["Par", t.par]]);
     $("stepPill").classList.toggle("over", over);
     $("undoBtn").disabled = !n || t.won || showing;
     $("restartBtn").disabled = !n || t.won || showing;
@@ -264,7 +283,7 @@
     relayout();
     pony.walking = false; pony.k = steps() * 3; pony.face = restFace(pony.k); pony.onArrive = null;
     if (T().won) { pony.k = (L.M + 1) * 3; pony.face = -1; }
-    renderAll();
+    renderAll(); clockTrail();
     renderFlag(T().won ? 1 : 0, T().won && steps() <= T().par);
     svg.classList.toggle("dusk", T().won);
     if (T().won) showDone(true);
@@ -299,7 +318,7 @@
     const t = T();
     t.words.push(w); t.changed.push(at);
     sel = -1; hintAt = -1; popRow = t.words.length - 1;
-    if (w === t.goal) t.won = true;
+    if (w === t.goal) { t.won = true; clockWin(t); }
     save();
     SND.place();
     if (window.TR_MUSIC) TR_MUSIC.duck();
@@ -674,6 +693,7 @@
   document.querySelectorAll(".sheet-back").forEach((b) => b.addEventListener("click", (e) => { if (e.target === b) closeSheet(b); }));
   $("setHelp").addEventListener("click", () => { closeSheet($("setBack")); openHelp(); });
   $("newRow").addEventListener("click", () => { closeSheet($("setBack")); askNew(); });
+  HOUSE_CLOCK.mountSwitch($("setList").parentNode, $("setStats"));   // "Show the clock", one switch for the whole arcade
   function drawSettings() {
     $("soundRow").setAttribute("aria-checked", String(S.sound));
     $("musicRow").setAttribute("aria-checked", String(S.sound && TR_MUSIC.isOn()));

@@ -42,11 +42,10 @@ button { cursor: pointer; }
 .seg button { flex: 1; min-height: 38px; border: 0; background: transparent; border-radius: 999px; font-size: 0.95rem; font-weight: 500; padding: 0 6px; white-space: nowrap; }
 .seg button[aria-checked="true"] { background: var(--accent); color: var(--accent-text); font-weight: 600; box-shadow: inset 0 0 0 2px var(--ink); }
 
-/* on the carved wood wall the status line and the colour key sit on paper strips, so they stay easy to read */
-.status { display: flex; align-items: baseline; gap: 14px; min-height: 22px; font-size: 0.95rem; color: var(--muted);
-  padding: 3px 14px; background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; }
-.timer { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text); font-size: 1.1rem; }
-.tally { margin-left: auto; font-weight: 500; color: var(--text); }
+/* New at the left end of the difficulty row (house rule, consistency pass 2026-12-30) */
+.pickers .hs-new { flex: none; min-height: 44px; padding: 0 14px 0 10px; align-self: center; }
+/* the house status strip under the pickers (house-status.css): LANTERNS LIT on the left, the clock on the right */
+.top .hs-strip { --hs-ink: #4a2f1c; padding: 0 2px; flex-wrap: wrap; row-gap: 4px; }   /* a narrow column: the clock takes its own line rather than overlap */
 
 /* ---------- board ---------- */
 #board-wrap {
@@ -147,14 +146,16 @@ button { cursor: pointer; }
   .seg { flex: 1 1 0; min-width: 0; }
   .seg button { font-size: 0.84rem; padding: 0 5px; letter-spacing: -0.1px; }
   .seg { padding: 3px 4px; }
-  .tools { display: grid; grid-template-columns: repeat(4, auto); gap: 6px; justify-content: stretch; }
-  .tools .primary { grid-column: 1 / -1; }
+  .tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; justify-content: stretch; }
+  /* phones: the sizes on their own row, then New and the difficulties */
+  .pickers { flex-wrap: wrap; }
+  #size-seg { order: 0; flex: 1 1 100%; } .pickers .hs-new { order: 1; } #diff-seg { order: 2; }
   .tool { padding: 0 6px; font-size: 0.92rem; white-space: nowrap; }
   .pickers { gap: 6px; }
   .seg button { min-height: 36px; }
 }
 @media (max-width: 369px) {
-  .seg button { font-size: 0.76rem; min-height: 34px; } .status { font-size: 0.85rem; padding: 1px 10px; min-height: 0; } .timer { font-size: 1rem; } }
+  .seg button { font-size: 0.76rem; min-height: 34px; } }
 /* short screens (small phones, 320x568): the colour key lives in How to play, so the window and New window fit
    (tried a smaller key on 2026-12-28: the board was already at its smallest and New window fell off the screen) */
 @media (max-height: 600px) and (max-width: 520px) { .key { display: none; } }
@@ -171,7 +172,6 @@ button { cursor: pointer; }
   .card.how { width: min(100%, 500px); }
   .win-thumb svg { width: 170px; }
   .key svg { width: 34px; height: 34px; } .key .mix { font-size: 1.15rem; } .key { gap: 22px; padding: 4px 20px; }
-  .status { font-size: 1.12rem; } .timer { font-size: 1.3rem; }
 }
 /* a phone held sideways: the controls in a column on the left, the window filling the height on the right */
 @media (orientation: landscape) and (max-height: 520px) {
@@ -198,18 +198,16 @@ body { background: #5e3a26; }
 .icon-btn, .tool, .tool.primary { box-shadow: 0 3px 0 #b98222; }
 .icon-btn:active, .tool:active { box-shadow: 0 1px 0 #b98222; }
 .seg { box-shadow: 0 3px 0 #b98222; }
-.status { background: #f2cf72; color: #4a2f1c; box-shadow: inset 0 0 0 2px #f8e2a0, 0 3px 0 #9c6a18; }
-.status, .tally, .timer { color: #4a2f1c; }
 .key, .hint-toast { background: #fffaf3; box-shadow: inset 0 0 0 2px #fffaf3, inset 0 0 0 4px #e3ab3c, 0 3px 0 #9c6a18; }
-.status, .key { position: relative; padding-left: 22px; padding-right: 22px; }
-.status::before, .status::after, .key::before, .key::after {
+.key { position: relative; padding-left: 22px; padding-right: 22px; }
+.key::before, .key::after {
   content: ""; position: absolute; top: 50%; width: 6px; height: 6px; margin-top: -4px; border-radius: 50%;
   background: #b98222; border: 1.5px solid #7a4e32; box-shadow: inset 0 -2px 0 #8a5c12; }
-.status::before, .key::before { left: 7px; }
-.status::after, .key::after { right: 7px; }
+.key::before { left: 7px; }
+.key::after { right: 7px; }
 .tool:disabled { background: #e9d9b8; color: #9c8160; border-color: #9c7a52; box-shadow: 0 3px 0 #9c6a18; }
 /* the colour-blind marks switch: small and quiet, beside Got it (one arcade-wide setting, off by default) */
-.card.how .how-btns { justify-content: space-between; align-items: center; }
+.card.how .how-btns { justify-content: space-between; align-items: center; gap: 4px 8px; }
 .cb-sw { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 2px 4px; border: 0; background: none; font: inherit; font-size: 0.82rem; font-weight: 500; color: #8a6a52; cursor: pointer; }
 .cb-sw .sw { flex: none; position: relative; width: 30px; height: 18px; border-radius: 9px; background: #d9d0c2; border: 2px solid #7a4e32; box-sizing: border-box; }
 .cb-sw .sw::after { content: ""; position: absolute; top: 1px; left: 1px; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; background: #fff4e0; border: 2px solid #7a4e32; transition: transform 0.15s ease-out; }
@@ -218,7 +216,7 @@ body { background: #5e3a26; }
 @media (prefers-reduced-motion: reduce) { .cb-sw .sw::after { transition: none; } }
 /* four difficulties (Master, 2026-12-28): on phones each picker takes the room its words need, so Master fits */
 @media (max-width: 520px) {
-  #size-seg { flex: 0 1 auto; } #diff-seg { flex: 1 1 auto; }
+  #size-seg { flex: 1 1 100%; } #diff-seg { flex: 1 1 0; }
   #size-seg button { padding: 0 7px; } #diff-seg button { padding: 0 4px; }
 }
 @media (max-width: 369px) { .pickers { gap: 4px; } #size-seg button { padding: 0 3px; } #diff-seg button { padding: 0 2px; font-size: 0.72rem; letter-spacing: -0.2px; } .seg { padding: 2px; } }

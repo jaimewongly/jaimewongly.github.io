@@ -16,7 +16,7 @@
 
   /* ---------- saved data ---------- */
   function loadStore() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
-  const store = Object.assign({ size: "small", diff: "easy", sound: true, games: {}, next: {}, stats: {}, book: [] }, loadStore());
+  const store = Object.assign({ size: "small", diff: "easy", sound: true, games: {}, next: {}, stats: {}, book: [], bestTimes: {} }, loadStore());
   function saveStore() { if (DEMO) return; try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) { /* full or blocked */ } }
   const okPins = (p, pins) => Array.isArray(pins) && pins.length === p.B && pins.every((rows, c) => Array.isArray(rows) && rows.length <= p.ch[c] &&
     rows.every((r) => Number.isInteger(r) && r >= 0 && r < p.K) && new Set(rows).size === rows.length);
@@ -25,7 +25,7 @@
     const obj = (v) => v && typeof v === "object" && !Array.isArray(v);
     if (!Tune.SIZES.includes(store.size)) store.size = "small";
     if (!DIFF_NAME[store.diff]) store.diff = "easy";
-    ["games", "next", "stats"].forEach((k) => { if (!obj(store[k])) store[k] = {}; });
+    ["games", "next", "stats", "bestTimes"].forEach((k) => { if (!obj(store[k])) store[k] = {}; });
     store.sound = store.sound !== false;
     for (const k in store.next) if (!Tune.valid(store.next[k])) delete store.next[k];
     for (const k in store.games) {
@@ -37,8 +37,10 @@
       const okStep = (h) => h && Number.isInteger(h.c) && (h.c === -1 ? okPins(p, h.all) : h.c >= 0 && h.c < p.B && okRows(h.b, h.c) && okRows(h.a, h.c));
       if (!Array.isArray(g.hist) || !g.hist.every(okStep)) g.hist = [];
       g.hints = g.hints | 0;
+      g.t = Math.max(0, +g.t || 0);   // the seconds on the clock so far (consistency pass 2026-12-30)
       g.solved = g.solved === true && Tune.judge(p, g.pins).done;
     }
+    for (const k in store.bestTimes) if (!(store.bestTimes[k] > 0)) delete store.bestTimes[k];
     for (const k in store.stats) { const s = store.stats[k]; if (!obj(s)) { delete store.stats[k]; continue; } s.solved = s.solved | 0; }
     store.book = Array.isArray(store.book) ? store.book.filter((t) => t && typeof t.name === "string" && Number.isInteger(t.B) && Number.isInteger(t.K) && Array.isArray(t.sol) && t.sol.length === t.B &&
       t.sol.every((rows) => Array.isArray(rows) && rows.length && rows.every((r) => Number.isInteger(r) && r >= 0 && r < t.K))).slice(0, BOOK_MAX) : [];
@@ -48,7 +50,10 @@
   /* ---------- game state ---------- */
   let game = null;   // { key, puzzle, pins, hist, hints, solved }
   let geo = null, L = {}, show = null, playing = null, aspect = 0, scaleAt = 0;
-  function persist() { if (game) { store.games[game.key] = game; saveStore(); } }
+  function persist() { if (game) { if (!game.solved && clock.running) game.t = clock.sec; store.games[game.key] = game; saveStore(); } }
+  // the house clock (house-clock.js): TIME and this size + difficulty's BEST; it pauses by itself while the tab is
+  // hidden or a pop-up is open, and the seconds are kept with the tune (bests in store.bestTimes["<size>-<diff>"])
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: (sec) => { if (game && !game.solved) { game.t = sec; if (sec % 5 === 0) persist(); } } });
   const isGiven = (c, r) => game.puzzle.givens.some((q) => q[0] === c && q[1] === r);
 
   // the next tune for this size and difficulty is made ahead and kept in the save, so New tune is instant
@@ -65,7 +70,7 @@
     const pins = Array.from({ length: p.B }, () => []);
     p.givens.forEach(([c, r]) => pins[c].push(r));
     pins.forEach((rows) => rows.sort((a, b) => a - b));
-    return { key: keyOf(), puzzle: p, pins, hist: [], hints: 0, solved: false };
+    return { key: keyOf(), puzzle: p, pins, hist: [], hints: 0, solved: false, t: 0 };
   }
   function newGame(seed) {
     const k = keyOf();
@@ -80,7 +85,9 @@
     stopShow(); stopPlay(); Sfx.stopWin();
     $("win-modal").hidden = true;
     buildBoard();
-    if (game.solved) tip("Solved! Tap Play to hear it, or New tune for another.", 0);
+    clock.best = store.bestTimes[game.key] || null;
+    if (game.solved) clock.reset(game.t || 0); else clock.start(game.t || 0);
+    if (game.solved) tip("Solved! Tap Play to hear it, or New for another.", 0);
     else tip(game.hist.length ? "" : "Tap a hole to put in a pin. One pin in every beat.");
     updateStatus();
     persist();
@@ -223,7 +230,7 @@
   function tapCell(c, r) {
     if (!game || show) return;
     if (playing) stopPlay();
-    if (game.solved) { tip("This tune is finished. Tap Play to hear it, or New tune for another.", 3500); return; }
+    if (game.solved) { tip("This tune is finished. Tap Play to hear it, or New for another.", 3500); return; }
     const p = game.puzzle, before = game.pins[c].slice();
     if (isGiven(c, r)) { Sfx.stuck(); drawPins([c, r, "nudge"]); tip("That pin came in the box, so it stays.", 2800); return; }
     let after;
@@ -399,8 +406,8 @@
   /* ---------- status ---------- */
   function updateStatus() {
     const p = game.puzzle, total = p.ch.reduce((a, b) => a + b, 0), placed = game.pins.reduce((a, rows) => a + rows.length, 0);
-    $("pins").textContent = placed; $("pins-of").textContent = total;
-    $("book-btn").innerHTML = `<svg viewBox="-12 -12 24 24" aria-hidden="true">${ART.noteGlyph(0, 0, 20, ART.COL.brassL)}</svg><span class="bk-word">Tune book </span><span class="bk-short">Tunes </span><b>${store.book.length}</b>`;
+    HOUSE_STATUS.chip($("pins"), [["Pins", `${placed}/${total}`]]);
+    $("book-btn").innerHTML = `<svg viewBox="-12 -12 24 24" aria-hidden="true">${ART.noteGlyph(0, 0, 20, ART.COL.brassL)}</svg><span class="bk-word">Tune book</span><span class="bk-short">Tunes</span><b>${store.book.length}</b>`;
     const placedOwn = game.pins.some((rows, c) => rows.some((r) => !isGiven(c, r)));
     $("undo-btn").disabled = game.solved || !game.hist.length;
     $("restart-btn").disabled = game.solved || !placedOwn;
@@ -453,6 +460,9 @@
     game.solved = true;
     const p = game.puzzle, s = store.stats[game.key] || (store.stats[game.key] = { solved: 0 });
     s.solved++;
+    game.t = clock.stop();
+    if (game.t > 0 && !(store.bestTimes[game.key] <= game.t)) store.bestTimes[game.key] = game.t;
+    clock.best = store.bestTimes[game.key] || null;
     store.book = [{ name: p.name, B: p.B, K: p.K, sol: game.pins.map((rows) => rows.slice()), diff: p.diff, size: p.size }].concat(store.book).slice(0, BOOK_MAX);
     persist();
     pending = { hints: game.hints | 0 };
@@ -645,6 +655,7 @@
   function openHow(page = 1, mode) { if (show) show.finish(); stopPlay(); tip(""); closePeek(); $("how-modal").hidden = false; howPage(page, mode); }
   function closeHow() { $("how-modal").hidden = true; }
   $("how-btn").onclick = () => openHow(1);
+  HOUSE_CLOCK.mountSwitch($("how-sws1"));   // "Show the clock", one switch for the whole arcade
   $("how-next").onclick = (ev) => { ev.stopPropagation(); Sfx.tap(); howPage(2); };
   $("how-back").onclick = (ev) => { ev.stopPropagation(); Sfx.tap(); howPage(1); };
   $("how-modal").addEventListener("click", () => { $("how-modal").hidden = true; });   // a tap anywhere else closes it
@@ -683,7 +694,7 @@
     else { delete store.games[keyOf()]; newGame(); }
   };
   $("win-new-btn").onclick = () => { closeWinCard(); delete store.games[keyOf()]; newGame(); };
-  $("admire-btn").onclick = () => { closeWinCard(); tip("Tap Play on the box to hear it again, or New tune for another.", 4500); };
+  $("admire-btn").onclick = () => { closeWinCard(); tip("Tap Play on the box to hear it again, or New for another.", 4500); };
   // a tap anywhere around the win card closes it, the same as Admire it (wins.md); a tap on the card does nothing
   $("win-modal").addEventListener("click", (ev) => {
     if (ev.target !== $("win-modal") || performance.now() - cardAt < 400) return;

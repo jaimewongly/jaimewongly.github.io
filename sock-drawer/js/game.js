@@ -96,7 +96,11 @@
 
   // ---------- game state ----------
   let cur = null; // { slot, kind, label, P, G, st, hist, ms, hints, won, focus }
-  let tStart = 0, ticker = null;
+  // the house clock (house-clock.js): it pauses by itself while the tab is hidden or a sheet is open (the game's
+  // sheets are plain overlays, so they are named here), and the arcade's "Show the clock" switch can hide it.
+  // cur.ms and the best times stay in milliseconds, as they always were.
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), pauseSel: "#howOv, #setOv, #askOv" });
+  const msNow = () => (clock.running ? clock.sec * 1000 : cur.ms);
 
   function startGame(o) {
     endWinShow(); document.querySelectorAll(".spray").forEach((l) => l.remove()); SD_WASH.stop();
@@ -136,23 +140,22 @@
   const opener = () => ["Tap a square for a sock. Tap again for a dot.", "Two socks in every drawer, please!", "Pairs side by side are fine. Pairs touching is a mix-up!", "Tip: both socks of a pair go in the same drawer."][Math.floor(Math.random() * 4)];
   function persist() {
     if (!cur) return;
-    save.slots[cur.slot] = { r: cur.packed.r, st: cur.st.join(""), ms: cur.ms + (tStart ? Date.now() - tStart : 0), hints: cur.hints, won: cur.won, packed: cur.packed, kind: cur.kind, label: `${cur.n}×${cur.n} · ${TIER_NAMES[cur.tier]}`, n: cur.n, tier: cur.tier };
+    save.slots[cur.slot] = { r: cur.packed.r, st: cur.st.join(""), ms: msNow(), hints: cur.hints, won: cur.won, packed: cur.packed, kind: cur.kind, label: `${cur.n}×${cur.n} · ${TIER_NAMES[cur.tier]}`, n: cur.n, tier: cur.tier };
     store();
   }
 
   // clock: runs only while the puzzle is on screen and unsolved
   function resumeClock() {
     pauseClock();
-    if (!cur || cur.won || document.hidden || $("play").hidden) return;
-    tStart = Date.now();
-    ticker = setInterval(drawClock, 500); drawClock();
+    if (!cur) return;
+    clock.reset(cur.ms / 1000);
+    if (cur.won || document.hidden || $("play").hidden) return;
+    clock.start();
   }
   function pauseClock() {
-    if (tStart && cur) cur.ms += Date.now() - tStart;
-    tStart = 0; clearInterval(ticker); ticker = null;
+    if (clock.running && cur) cur.ms = clock.sec * 1000;
+    clock.stop();
   }
-  const elapsed = () => cur.ms + (tStart ? Date.now() - tStart : 0);
-  function drawClock() { if (cur) $("timer").textContent = fmt(elapsed()); }
   document.addEventListener("visibilitychange", () => { if (document.hidden) { pauseClock(); persist(); } else resumeClock(); });
 
   // ---------- reading the board ----------
@@ -239,7 +242,9 @@
     svg.setAttribute("viewBox", `0 0 ${b.size} ${b.size}`);
     svg.innerHTML = b.svg;
     cur.W = b.size;
-    $("pairs").textContent = `${info.pairs.length}/${cur.G.R} pairs`;
+    HOUSE_STATUS.chip($("pairs"), [["Pairs", info.pairs.length + "/" + cur.G.R]]);
+    const best = save.best["E" + cur.n + "-" + cur.tier];
+    clock.best = best ? best / 1000 : null;
     $("undo").disabled = !cur.hist.length || cur.won;
     $("hint").disabled = cur.won;
     lastPainted = null;
@@ -479,6 +484,7 @@
 
   function win() {
     cur.won = true; pauseClock();
+    cur.ms = Math.max(1000, cur.ms); clock.reset(cur.ms / 1000);   // whole seconds: the clock and the card agree
     const t = cur.ms, bk = "E" + cur.n + "-" + cur.tier;
     const prevBest = save.best[bk];
     if (!prevBest || t < prevBest) save.best[bk] = t;
@@ -663,7 +669,7 @@
   function showWaiting() {
     endWinShow(); hideWin(); pauseClock(); persist(); cur = null;
     $("board").style.visibility = "hidden"; $("board").innerHTML = ""; $("loading").hidden = false;
-    $("timer").textContent = fmt(0); $("pairs").textContent = "";
+    clock.reset(0); clock.best = null; $("pairs").textContent = "";
     $("undo").disabled = $("hint").disabled = true;
     drawLine({ pairs: [] }); drawRoom();
   }
@@ -696,6 +702,7 @@
   $("optHl").onchange = (e) => { save.hl = e.target.checked; store(); if (cur) render(); };
   $("setBtn").onclick = () => { $("optHl").checked = save.hl; drawSnd(); $("setOv").hidden = false; $("setDone").focus(); };
   $("setDone").onclick = () => { $("setOv").hidden = true; };
+  HOUSE_CLOCK.mountSwitch(document.querySelector("#setOv .setlist"));   // "Show the clock", one switch for the whole arcade
   $("setOv").addEventListener("click", (e) => { if (e.target.id === "setOv") $("setOv").hidden = true; });
 
   // ---------- ask ----------

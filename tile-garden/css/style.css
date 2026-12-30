@@ -53,11 +53,12 @@ button { font: inherit; color: inherit; }
 .tab[aria-pressed="true"] small { color: var(--ink); }
 .tab .done { position: absolute; right: -7px; top: -8px; width: 19px; height: 19px; }
 .tab .done .ic { width: 100%; height: 100%; display: block; }
-.status { display: flex; align-items: center; gap: 6px; font-size: 14.5px; flex-wrap: wrap; justify-content: center; }
-.pill { color: var(--soft); background: var(--cream); border: 2px solid var(--line); border-radius: 12px; padding: 1px 9px; white-space: nowrap; }
-.pill b { color: var(--ink); font-weight: 600; }
-.pill.timer { color: var(--ink); font-weight: 600; min-width: 68px; text-align: center; font-variant-numeric: tabular-nums; }
-.pill.timer.done { background: #c9ecd9; border-color: #9fd6b6; }
+/* New: the first thing in the garden row, a cream tab with the house plus; then the house status strip
+   (house-status.css): pairs left on the left, the clock on the right (consistency pass, 2026-12-30) */
+.tab-new { flex: none; align-self: stretch; font-weight: 600; padding: 2px 10px 3px 8px; }
+.tab-new:active, .tab:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
+.hs-strip { --hs-ink: var(--ink); --hs-paper: var(--cream); --hs-line: var(--o); --hs-max: 440px; }
+#settings .hs-sw { align-self: flex-start; }
 
 /* ---------- the garden ---------- */
 .board-wrap { position: relative; margin-top: 2px; }
@@ -104,9 +105,9 @@ button { font: inherit; color: inherit; }
 
 /* ---------- buttons ---------- */
 .ic { width: 1.15em; height: 1.15em; display: inline-block; vertical-align: -0.2em; flex: none; }
-.btn .ic { margin-right: 5px; }
+.btn .ic, .btn i[data-hi] { margin-right: 5px; }
+.btn i[data-hi] .hi { vertical-align: -0.2em; }
 #next-btn .ic { margin: 0 -3px 0 4px; }
-.pill.timer .ic { width: 1.05em; height: 1.05em; margin-right: 3px; }
 /* the house Hint sparkle twinkles a little when you press it */
 .btn:active .ic-hint, .btn.twinkle .ic-hint { animation: twinkle .5s ease-out; }
 @keyframes twinkle { 40% { transform: rotate(25deg) scale(1.3); } }
@@ -201,7 +202,8 @@ button { font: inherit; color: inherit; }
   .side .optrow { width: 100%; }
   .side .optrow { flex-direction: column; align-items: flex-start; gap: 4px; }
   .side .optrow .lb { flex: none; }
-  .side .status { justify-content: flex-start; }
+  .side .hs-strip { --hs-max: 100%; flex-wrap: wrap; row-gap: 6px; }
+  .side .tab-new { align-self: flex-start; }
   .board-wrap { grid-area: board; margin: 0; }
   .controls { grid-area: ctrl; }
   .foot { grid-area: foot; flex-direction: column-reverse; align-items: flex-start; gap: 4px; padding: 6px 0 0 14px; }
@@ -217,8 +219,7 @@ button { font: inherit; color: inherit; }
   .optrow .lb { flex-basis: 70px; font-size: 15.5px; }
   .tab { font-size: 18px; padding: 3px 13px 4px; }
   .tab small { font-size: 12.5px; }
-  .status { font-size: 17px; gap: 8px; }
-  .pill { padding: 2px 11px; }
+  .hs-strip { --hs-max: 560px; }
   .controls { gap: 12px; }
   .btn { font-size: 19px; min-height: 52px; padding: 8px 18px; }
   .btn .count { min-width: 24px; height: 24px; font-size: 14.5px; }
@@ -240,7 +241,6 @@ button { font: inherit; color: inherit; }
 /* iPad lying down: a roomier picker beside the garden */
 @media (min-width: 1100px) and (min-height: 700px) and (orientation: landscape) {
   .tab { font-size: 16.5px; }
-  .status { font-size: 16px; }
   .btn { font-size: 18px; padding: 6px 16px; }
   .hint { font-size: 16.5px; max-width: 300px; }
 }
@@ -256,6 +256,10 @@ button { font: inherit; color: inherit; }
 @media (max-width: 370px) {
   .btn { font-size: 14px; padding: 4px 7px; }
   .optrow .lb { display: none; }
+  .optrow, .optrow .tabs { gap: 4px; }   /* small phones: New and all four gardens still in one row */
+  .optrow .tab { font-size: 12.5px; padding: 2px 5px 3px; }
+  .optrow .tab small { font-size: 10px; }
+  .optrow .tab-new { padding: 2px 6px 3px; }
   .controls { gap: 4px; }
   .hf { --hf-tag-tight: 9.6px; } /* the tagline still fits beside two buttons on a side */
 }

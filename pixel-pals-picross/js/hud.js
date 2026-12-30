@@ -136,7 +136,7 @@ const HUD = (() => {
   }
   function hideFoot() { $('foot').hidden = true; $('oops').hidden = true; }
   function nudge(id) { const b = $(id); b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); }
-  function disarmClear() { clearTimeout(clearArmed); clearArmed = 0; const b = $('clear-btn'); b.textContent = 'Clear'; b.classList.remove('warn'); }
+  function disarmClear() { clearTimeout(clearArmed); clearArmed = 0; const b = $('clear-btn'); b.innerHTML = '<i data-hi="restart"></i> Restart'; b.classList.remove('warn'); }   // the house Restart (it was Clear: consistency pass 2026-12-30)
 
   // ---------- the win card ----------
   function palSVG(p) {

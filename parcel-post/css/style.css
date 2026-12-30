@@ -49,11 +49,15 @@ button { font: inherit; color: inherit; }
 .sheet > .btn::after { content: ""; position: absolute; inset: -5px; }
 .tab[aria-pressed="true"] { background: var(--blue); }
 .tabs.small .tab { font-size: 14.5px; padding: 2px 10px; border-width: 2px; }
-.status { display: flex; align-items: center; gap: 8px; font-size: 15px; flex-wrap: wrap; justify-content: center; }
-.pill { color: var(--soft); background: var(--cream); border: 2px solid var(--line); border-radius: 12px; padding: 1px 10px; }
-.pill b { color: var(--ink); font-weight: 600; }
-.pill.timer { color: var(--ink); font-weight: 600; min-width: 74px; text-align: center; font-variant-numeric: tabular-nums; }
-.pill.timer.done { background: #c9ecd9; border-color: #9fd6b6; }
+/* New, at the left end of the difficulty row (house rule, consistency pass 2026-12-30): a tab like the others */
+.tabs.diffrow { flex-wrap: nowrap; }
+.tabs.diffrow .tab.hs-new { padding-left: 7px; }
+/* the house status strip under the pickers: SOLVED on the left, the clock on the right (house-status.css) */
+.hs-strip { --hs-ink: var(--ink); --hs-line: var(--line); max-width: 460px; }
+/* "Start a new sheet?" (only asked when the sheet has parcels on it) */
+.sheet.ask { max-width: 340px; text-align: center; }
+.sheet.ask p { margin: 6px 0 2px; }
+.sheet .hs-sw { align-self: center; }
 
 /* ---------- the sheet ---------- */
 .board-wrap { position: relative; margin-top: 2px; }
@@ -215,7 +219,7 @@ button { font: inherit; color: inherit; }
 .btn.round.hb { width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 19px; font-weight: 600; }
 .btn.round.hb svg { width: 23px; height: 23px; }
 .side { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
-.controls .btn { min-height: 42px; padding: 6px 16px; }
+.controls .btn { min-height: 42px; padding: 6px 16px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
 .foot { justify-content: center; align-items: center; }
 /* the bubble keeps one width whatever Camel says, so he stays put when his line changes (the row is centred) */
 .foot .hint { flex: 1 1 0; min-width: 0; }
@@ -228,7 +232,8 @@ button { font: inherit; color: inherit; }
   .top { max-width: 1120px; }
   #app { max-width: 1120px; display: grid; grid-template-columns: 320px auto; grid-template-areas: "side board" "foot board" ". ctrl"; grid-template-rows: auto 1fr auto; column-gap: 40px; row-gap: 10px; justify-content: center; align-items: start; padding-top: 10px; }
   .side { grid-area: side; align-items: stretch; gap: 12px; background: rgba(255,250,243,.82); border: 2.5px solid var(--line); border-radius: 20px; padding: 14px; }
-  .side .tabs, .side .status { justify-content: flex-start; }
+  .side .tabs { justify-content: flex-start; }
+  .side .tabs.diffrow { flex-wrap: wrap; }
   .board-wrap { grid-area: board; margin: 0; }
   .controls { grid-area: ctrl; }
   .foot { grid-area: foot; flex-direction: column-reverse; align-items: flex-start; gap: 4px; padding: 6px 0 0 14px; }
@@ -254,7 +259,6 @@ body > .hf { padding-top: calc(14px + min(3px, env(safe-area-inset-top) * 100));
 @media (min-width: 700px) and (min-height: 1000px) and (orientation: portrait) {
   .tab { font-size: 19px; padding: 5px 15px; }
   .tabs.small .tab { font-size: 17.5px; padding: 4px 13px; }
-  .status { font-size: 18px; }
   .controls .btn { min-height: 52px; font-size: 19px; padding: 6px 20px; }
   .controls { gap: 12px; }
   .mabel-btn { width: 84px; height: 105px; }
