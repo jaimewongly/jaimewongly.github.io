@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#cfe6f2">
+  <title>Paper Plane Post</title>
+  <meta name="description" content="Paper Plane Post: fold a paper plane, pull back and fling it across the neighbourhood, ride the wind and fly the letter into a friend's open window.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Paper Plane Post">
+  <meta property="og:description" content="Pull back, let go, and glide a letter into a friend's open window. Three planes that fly three ways.">
+  <meta property="og:url" content="https://jaimewongly.github.io/paper-plane-post/">
+  <meta property="og:image" content="https://jaimewongly.github.io/paper-plane-post/og-image.jpg?v=20261229a">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Paper Plane Post">
+  <meta name="twitter:description" content="Pull back, let go, and glide a letter into a friend's open window. Three planes that fly three ways.">
+  <meta name="twitter:image" content="https://jaimewongly.github.io/paper-plane-post/og-image.jpg?v=20261229a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
+  <link rel="stylesheet" href="css/style.css?v=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='3' y='3' width='34' height='34' rx='9' fill='%23cfe6f2' stroke='%237a4e32' stroke-width='2.5'/%3E%3Cpath d='M33 13 L7 21 L15 23 Z' fill='%23fffaf3' stroke='%237a4e32' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M33 13 L15 23 L18 30 Z' fill='%23e6d8c2' stroke='%237a4e32' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="page" id="page">
+    <header class="hf">
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="helpBtn" aria-label="How to play" title="How to play">?</button></div>
+      <h1 class="hf-plate"><span class="hf-name">Paper Plane Post</span><span class="hf-tag">fold, fling, deliver</span><span class="hf-orn" id="orn" aria-hidden="true"></span></h1>
+      <div class="hf-side hf-r"><button class="hf-btn sound-btn" id="soundBtn" aria-pressed="true" aria-label="Sound on" title="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+      </button></div>
+    </header>
+
+    <main class="stage" id="stage">
+      <canvas id="cv" aria-label="The neighbourhood: pull back anywhere and let go to throw the paper plane"></canvas>
+      <div class="hud">
+        <div class="pill where" id="where">Rooftops 1</div>
+        <div class="pill" id="throws">Throws 0 · Par 1</div>
+        <div class="pill stars" id="best" aria-label="Best"></div>
+      </div>
+      <div class="say" id="say" aria-live="polite"></div>
+      <button class="loop-chip" id="loopChip" hidden>Tap to loop!</button>
+      <div class="bar">
+        <div class="planes" id="planes" role="radiogroup" aria-label="Plane"></div>
+        <div class="tools">
+          <button class="btn icon" id="mapBtn" aria-label="Neighbourhoods" title="Neighbourhoods"><i data-hi="levels"></i></button>
+          <button class="btn icon" id="restartBtn" aria-label="Start this delivery again" title="Start again"><i data-hi="undo"></i></button>
+          <button class="btn primary" id="nextBtn" hidden>Next</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- a delivery done -->
+  <div class="modal" id="deliv" hidden>
+    <div class="card" role="dialog" aria-labelledby="dTitle">
+      <div class="card-pic" id="dPic"></div>
+      <h2 id="dTitle">Delivered!</h2>
+      <p id="dInfo"></p>
+      <p class="muted" id="dBest"></p>
+      <div class="card-btns"><button class="btn" id="dAgain">Again</button><button class="btn primary" id="dNext">Next delivery</button></div>
+    </div>
+  </div>
+
+  <!-- a whole neighbourhood delivered: the win card after the show -->
+  <div class="modal" id="win" hidden>
+    <div class="card" role="dialog" aria-labelledby="wTitle">
+      <div class="card-pic" id="wPic"></div>
+      <h2 id="wTitle">All delivered!</h2>
+      <p id="wInfo"></p>
+      <p class="muted" id="wBest"></p>
+      <div class="card-btns"><button class="btn" id="admireBtn">Admire it</button><button class="btn primary" id="wNext">Next neighbourhood</button></div>
+    </div>
+  </div>
+
+  <!-- the neighbourhoods and their deliveries -->
+  <div class="modal map" id="map" hidden>
+    <div class="card wide" role="dialog" aria-labelledby="mTitle">
+      <h2 id="mTitle">Neighbourhoods</h2>
+      <div class="hoods" id="hoods"></div>
+      <div class="card-btns"><button class="btn primary" id="mClose">Back to the plane</button></div>
+    </div>
+  </div>
+
+  <dialog id="help" class="sheet" aria-labelledby="helpTitle">
+    <h2 id="helpTitle">How to play</h2>
+    <div class="howto" id="howto"></div>
+    <ul class="planes-help" id="planesHelp"></ul>
+    <p class="small">Fewer throws, more stars. A plane that lands stays put: throw again from there. A splash floats it back.</p>
+    <form method="dialog"><button class="btn primary">Let's fly</button></form>
+  </dialog>
+
+  <script src="../house/js/house-kit.js?v=20261229care" data-banner="under-header"></script>
+  <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/trees.js?v=20261225c"></script>
+  <script src="../house/js/winfx.js?v=20261224"></script>
+  <script src="js/physics.js?v=1"></script>
+  <script src="js/levels.js?v=1"></script>
+  <script src="js/friends.js?v=1"></script>
+  <script src="js/art.js?v=1"></script>
+  <script src="js/sound.js?v=1"></script>
+  <script src="js/winsound.js?v=1"></script>
+  <script src="js/show.js?v=1"></script>
+  <script src="js/game.js?v=1"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>
