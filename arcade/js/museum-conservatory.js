@@ -469,15 +469,21 @@
 
   // ---------------- the seed spots (a plant not found yet) ----------------
   const STAKE = `<path d="M30,4 V34" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M30,4 V34" stroke="#c9a26a" stroke-width="2.2" stroke-linecap="round"/><rect x="23" y="2" width="16" height="10" rx="2.4" fill="#f6ead0" ${S(1.6)}/><path d="M26,7 h9" stroke="#b89a70" stroke-width="1.4" stroke-linecap="round"/>`;
-  function seedArt(kind, ground) {
-    const heap = ground === "sand" ? ["#dcbc84", "#ead1a0"] : ground === "moss" ? ["#6f9a4e", "#8fb565"] : ["#6b4a34", "#86ac5c"];
+  function seedArt(kind, ground, zone, i) {
+    const heap = ground === "sand" ? ["#c9a46c", "#dcbc84"] : ground === "moss" ? ["#5f8a44", "#7da55a"] : ["#5e412e", "#7a5a40"];
     const sprout = `<path d="M20,30 C20,24 20,20 21,15" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M20,30 C20,24 20,20 21,15" fill="none" stroke="#7fa65a" stroke-width="1.8" stroke-linecap="round"/>
       <path d="M21,16 C16,10 10,12 9,14 C12,18 18,18 21,16Z M21,16 C24,9 31,9 32,11 C30,16 25,17 21,16Z" fill="#8fbf6a" ${S(1.4)}/>`;
     if (kind === "pond") return `<svg viewBox="0 0 44 30"><ellipse cx="22" cy="24" rx="19" ry="4.6" fill="none" stroke="#a9d1d3" stroke-width="2.2"/><ellipse cx="14" cy="23" rx="9" ry="3" fill="#6f9c5a" ${S(1.4)}/>
       <path d="M26,24 C26,18 27,14 27,10" fill="none" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/><path d="M26,24 C26,18 27,14 27,10" fill="none" stroke="#7fa65a" stroke-width="1.6"/><path d="M27,2 C31,6 31,10 27,12 C23,10 23,6 27,2Z" fill="#e7b9bd" ${S(1.4)}/></svg>`;
     if (kind === "hang") return `<svg viewBox="0 0 44 40"><path d="M22,0 L8,18 M22,0 L36,18" stroke="${INK}" stroke-width="1.6"/><path d="M6,18 H38 L34,32 Q22,38 10,32Z" fill="#c9a26a" ${S(1.8)}/><path d="M9,24 q4,-2 8,0 q4,-2 8,0 q4,-2 8,0 M10,29 q4,-2 8,0 q4,-2 8,0 q4,-2 8,0" fill="none" stroke="#a8823a" stroke-width="1.3"/>
       <path d="M8,18 Q22,14 36,18" fill="#6b4a34" ${S(1.4)}/><path d="M22,16 C21,12 22,10 23,8 M23,9 C20,5 16,6 16,8 C18,10 21,10 23,9Z" fill="#8fbf6a" stroke="${INK}" stroke-width="1.2"/></svg>`;
-    return `<svg viewBox="0 0 44 40"><path d="M2,38 C6,29 14,26 22,26 C30,26 38,29 42,38Z" fill="${heap[0]}" ${S(1.8)}/><path d="M9,31 C14,28 30,28 35,31" fill="none" stroke="${heap[1]}" stroke-width="2.4" stroke-linecap="round"/>${sprout}${STAKE}</svg>`;
+    // the shoot depends on the house: a fern's curled crozier on the floor, a broad pair of leaves in the understory,
+    // a little spiny nub in the dry house, the plain seedling elsewhere; only some spots have a label stake
+    const curl = `<path d="M20,30 C20,22 22,16 26,14 C31,12 32,19 27,20 C24,21 24,17 26,17" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M20,30 C20,22 22,16 26,14 C31,12 32,19 27,20 C24,21 24,17 26,17" fill="none" stroke="#7fa65a" stroke-width="1.8" stroke-linecap="round"/><path d="M20,27 C15,24 12,25 11,27 C14,29 18,29 20,27Z" fill="#8fbf6a" ${S(1.3)}/>`;
+    const broad = `<path d="M21,30 C21,25 21,22 21,19" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M21,30 C21,25 21,22 21,19" fill="none" stroke="#7fa65a" stroke-width="1.8"/><path d="M21,20 C13,8 4,13 4,18 C9,22 16,23 21,20Z M21,20 C27,6 37,9 38,14 C34,20 27,22 21,20Z" fill="#79ad5c" ${S(1.4)}/><path d="M21,20 L9,16 M21,20 L33,12" stroke="${INK}" stroke-width=".9" opacity=".6"/>`;
+    const nub = `<path d="M14,30 C13,20 16,16 21,16 C26,16 29,20 28,30Z" fill="#86b06a" ${S(1.5)}/><path d="M21,17 V30 M17,19 C16,23 16,27 17,30 M25,19 C26,23 26,27 25,30" fill="none" stroke="#6b9452" stroke-width="1.1"/><circle cx="21" cy="15.4" r="2.2" fill="#f2a5b0" ${S(1)}/>`;
+    const shoot = zone === "floor" ? (i % 2 ? curl : sprout) : zone === "under" ? (i % 2 ? broad : sprout) : zone === "dry" ? nub : (i % 2 ? broad : sprout);
+    return `<svg viewBox="0 0 44 40"><path d="M2,38 C6,29 14,26 22,26 C30,26 38,29 42,38Z" fill="${heap[0]}" ${S(1.8)}/><path d="M9,31 C14,28 30,28 35,31" fill="none" stroke="${heap[1]}" stroke-width="2.4" stroke-linecap="round"/>${shoot}${i % 3 === 0 ? STAKE : ""}</svg>`;
   }
 
   // ---------------- the room at run time ----------------
@@ -512,7 +518,10 @@
     const ground = sp.kind === "perch" || sp.kind === "trunk" ? "moss" : GROUND[sp.zone] || "loam";
     const top = kind === "hang" ? sp.top : sp.foot - w * ar + (kind === "pond" ? 6 : 3), cx = sp.kind === "trunk" ? sp.cx - (boxOf(it.id)[0] / 2 - 70) * K + 10 : sp.cx;
     const chain = kind === "hang" ? `<i class="cv-chain" aria-hidden="true" style="left:${pct(cx - 1.5, W)};top:${pct(sp.beam, H)};height:${pct(sp.top - sp.beam + 1, H)}"></i>` : "";
-    return chain + `<button type="button" class="cv-p cv-seed locked" data-i="${i}" aria-label="Not grown yet" style="left:${pct(cx - w / 2, W)};top:${pct(top, H)};width:${pct(w, W)}"><span class="mv">${seedArt(kind, ground)}</span><span class="hit"></span></button>`;
+    // where it will grow: the plant's own shape as a faint shadow (a hint of what to look for), the seed in front
+    const u = kind === "bed" ? roomUrl(it.id) : "";
+    const sil = u ? `<img class="cv-sil" src="${u}" alt="" aria-hidden="true" loading="lazy" decoding="async" style="left:${pct(sp.cx - sp.w / 2, W)};top:${pct(sp.foot - sp.h * sp.ff, H)};width:${pct(sp.w, W)}">` : "";
+    return sil + chain + `<button type="button" class="cv-p cv-seed locked" data-i="${i}" aria-label="Not grown yet" style="left:${pct(cx - w / 2, W)};top:${pct(top, H)};width:${pct(w, W)}"><span class="mv">${seedArt(kind, ground, sp.zone, i)}</span><span class="hit"></span></button>`;
   }
   // the playthings: the watering can by the pond (it tips and sprinkles), the pond (ripples), the sun (it beams)
   const CAN = `<svg viewBox="-34 -30 64 40"><g class="cv-can-b"><path d="M-14,-2 L-30,-20" stroke="${INK}" stroke-width="5.4" stroke-linecap="round"/><path d="M-14,-2 L-30,-20" stroke="#7fa3a0" stroke-width="3" stroke-linecap="round"/><ellipse cx="-31" cy="-21" rx="3.4" ry="5" transform="rotate(-40 -31 -21)" fill="#94b6b2" ${S(1.6)}/>
