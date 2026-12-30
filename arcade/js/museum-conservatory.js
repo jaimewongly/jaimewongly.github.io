@@ -837,7 +837,7 @@
       // basin and the pond, and rings spread round it
       if (!still) { bit("cv-burst", FOUNT.x, y0 - 112, 60, BURST, 1400);
         for (let j = 0; j < 12; j++) { const t = (j - 5.5) / 5.5; bit("cv-jet", FOUNT.x + t * 6, y0 - 118, j % 3 ? 6 : 8, JDROP, 1600, `animation-delay:${(.12 + (j % 4) * .08).toFixed(2)}s;--dx:${n1(t * 58)}px;--up:${n1(46 - 22 * Math.abs(t))}px`); } }
-      [0, 1, 2].forEach((j) => { if (!still || !j) bit("bt-ring", FOUNT.x + [-34, 34, 0][j], y0 + [4, 4, 14][j], 44, RING, 1900, `animation-delay:${.55 + j * .18}s`); }); }
+      [0, 1, 2].forEach((j) => { if (!still || !j) bit("bt-ring", FOUNT.x + [-64, 64, 0][j], y0 + [8, 8, 24][j], 44, RING, 1900, `animation-delay:${.55 + j * .18}s`); }); }
     else if (what === "sun") { if (!ready("sun", 1500)) return; r.api.tried("conservatory", "t-sun"); snd("twinkle"); const el = r.sc.querySelector("svg.cv-bg .cv-sun"); if (el) flash(el, "go", 1300);
       if (!still) for (let j = 0; j < 6; j++) bit("cv-spark", 338 + Math.cos(j) * 46, 58 + Math.sin(j) * 40 + 10, 14, SPARK, 1500, `animation-delay:${(j * .12).toFixed(2)}s`); }
   }
