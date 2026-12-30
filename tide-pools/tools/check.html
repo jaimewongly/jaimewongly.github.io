@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Tide Pools: puzzle check</title>
+<style>body { font: 14px/1.4 system-ui, sans-serif; margin: 20px; } pre { white-space: pre-wrap; }</style></head>
+<body>
+<h1>Tide Pools: puzzle check</h1>
+<p>Makes puzzles at every difficulty and size and proves each one with a second, separate solver. This checker has its
+own rules (its own steps, tide and currents, written again here and never calling the game's), and its own way of
+finding the fewest steps: it tries <b>every order</b> of collecting the shells, and for each order walks each leg the
+earliest way it can (rocks only ever sink, so arriving earlier is never worse), then walks home. The best of all orders
+is the true fewest steps, which must equal the game's par. Also checked: the game's own answer walks legally by this
+checker's rules, picks up every shell and ends home in exactly par steps; the home rock is the highest; every shell is
+on a rock; the puzzle isn't already won; the saved-game check accepts it; and on Medium and Hard the tide really
+matters (par is longer than the shortest route with no tide at all). Add <code>?n=60</code> to choose how many per
+difficulty and size.</p>
+<pre id="out">running...</pre>
+<script src="../js/tide.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), N = +q.get("n") || 40;
+  const out = document.getElementById("out"), lines = [];
+  const D = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] }, OPP = { N: "S", S: "N", E: "W", W: "E" };
+  // the checker's own step: from cell a in direction d with the tide at t, where the crab ends up (or -1)
+  function go(p, a, d, t) {
+    let x = a % p.w, y = Math.floor(a / p.w), dir = d, rode = 0;
+    for (;;) {
+      x += D[dir][0]; y += D[dir][1];
+      if (x < 0 || y < 0 || x >= p.w || y >= p.h) return -1;
+      const c = y * p.w + x;
+      if (p.hts[c] > 0) return c === a ? -1 : p.hts[c] >= t + 2 ? c : -1;
+      const f = p.cur[c];
+      if (f === "." || (!rode && f === OPP[d]) || ++rode > 12) return -1;
+      dir = f;
+    }
+  }
+  // earliest tide at which the crab can stand on `to`, starting on `from` at tide t (or -1); noTide keeps every rock dry
+  function leg(p, from, t, to, noTide) {
+    const best = new Map([[from, t]]); let layer = [from];
+    for (let tt = t; layer.length && tt < 300; tt++) {
+      const next = [];
+      for (const a of layer) for (const d of "NESW") {
+        const c = go(p, a, d, noTide ? 0 : tt);
+        if (c < 0 || best.has(c)) continue;
+        if (c === to) return tt + 1;
+        best.set(c, tt + 1); next.push(c);
+      }
+      layer = next;
+    }
+    return -1;
+  }
+  function fewest(p, noTide) {
+    const n = p.shells.length; let bestN = Infinity, orders = 0;
+    (function perm(at, t, used, k) {
+      if (k === n) { const e = leg(p, at, t, p.home, noTide); if (e >= 0) { orders++; bestN = Math.min(bestN, e); } return; }
+      for (let j = 0; j < n; j++) if (!(used & (1 << j))) { const e = leg(p, at, t, p.shells[j], noTide); if (e >= 0) perm(p.shells[j], e, used | (1 << j), k + 1); }
+    })(p.home, 0, 0, 0);
+    return { n: bestN, orders };
+  }
+  function walk(p, path) {   // the game's answer, by this checker's rules
+    let at = p.home, t = 0; const got = new Set();
+    for (const c of path) {
+      if (!"NESW".split("").some((d) => go(p, at, d, t) === c)) return `illegal step at tide ${t}`;
+      at = c; t++; if (p.shells.includes(c)) got.add(c);
+    }
+    if (at !== p.home) return "doesn't end home";
+    if (got.size !== p.shells.length) return "misses a shell";
+    return "";
+  }
+  let bad = 0;
+  for (const diff of ["easy", "medium", "hard"]) for (const size of Object.keys(Tide.SIZES)) {
+    const t0 = performance.now(), pars = [], extra = [];
+    let worst = 0, withCur = 0, ord = 0;
+    for (let k = 0; k < N; k++) {
+      const seed = (k * 2654435761 + diff.length * 977 + size.length * 31) >>> 0, t1 = performance.now();
+      let p;
+      try { p = Tide.generate(size, diff, seed); } catch (e) { bad++; lines.push(`FAIL ${diff} ${size} seed ${seed}: ${e.message}`); continue; }
+      worst = Math.max(worst, performance.now() - t1);
+      const why = [], f = fewest(p, false), free = fewest(p, true);
+      if (f.n !== p.par) why.push(`checker's fewest ${f.n}, game's par ${p.par}`);
+      const w = walk(p, p.sol); if (w) why.push("the game's answer " + w);
+      if (p.sol.length !== p.par) why.push("answer length isn't par");
+      if (p.hts.some((h, i) => i !== p.home && h >= p.hts[p.home])) why.push("home isn't the highest");
+      if (p.shells.some((c) => !(p.hts[c] > 0) || c === p.home)) why.push("a shell isn't on a rock");
+      if (!Tide.valid(p)) why.push("rejected by the save check");
+      if (diff !== "easy" && !(f.n > free.n)) why.push(`the tide doesn't matter (${f.n} vs ${free.n})`);
+      if (p.par > p.hts[p.home] - 1) why.push("par is past the home rock's height");
+      if (why.length) { bad++; lines.push(`BAD ${diff} ${size} seed ${seed}: ${why.join("; ")}`); }
+      pars.push(p.par); extra.push(f.n - free.n); ord = Math.max(ord, f.orders);
+      if (p.cur.replace(/\./g, "")) withCur++;
+    }
+    lines.unshift(`${diff} ${size} (${Tide.SIZES[size].w}x${Tide.SIZES[size].h}): ${N} puzzles, par ${Math.min(...pars)}-${Math.max(...pars)}, tide adds ${Math.min(...extra)}-${Math.max(...extra)} steps, ${withCur} with currents, most working shell orders ${ord}, avg ${((performance.now() - t0) / N).toFixed(1)} ms each (with the check), slowest make ${worst.toFixed(1)} ms`);
+  }
+  lines.unshift(bad ? `${bad} PROBLEMS` : "ALL GOOD: every puzzle can be solved, par is the true fewest steps, and a second solver agrees");
+  out.textContent = lines.join("\n");
+  document.title = bad ? "Tide Pools check: PROBLEMS" : "Tide Pools check: ALL GOOD";
+})();
+</script>
+</body>
+</html>

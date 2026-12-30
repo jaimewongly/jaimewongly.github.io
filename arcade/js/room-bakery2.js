@@ -1230,7 +1230,7 @@
   R.add({
     music: MUSIC,
     id: ROOM, title: "The Bakery", sub: "in the back kitchen", building: "bakery", view: [W, H], mark: MARK, needs: ["cupcakes", "plush", "ffart"],
-    scripts: ["../cake-stacks/js/art.js?v=20261226rooms2", "../cake-stacks/js/candle.js?v=20261224thud"],
+    scripts: ["../cake-stacks/js/art.js?v=20261229fixc", "../cake-stacks/js/candle.js?v=20261224thud"],
     slots: [
       standSlot(1), standSlot(2), standSlot(3),
       { id: "treat", label: "Counter Treat", options: TREATS, tile: treatTile, pickTitle: "What's fresh on the counter?" },
