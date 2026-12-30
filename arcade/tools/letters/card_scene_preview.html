@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Card scene preview</title>
+<!-- Seasonal card fronts: a preview of every scene in card-scenes-*.js with its friend and greeting laid over, the way
+     the card shows it (letters-cards.js draws the friend and the banner live; the scene itself is baked to a picture by
+     make_letter_art.py). Serve the repo root and open /arcade/tools/letters/card_scene_preview.html (?only=id,id). -->
+<style>
+  body { margin: 0; padding: 16px; background: #cfdde6; font: 700 13px ui-rounded, "Nunito", "Segoe UI", sans-serif; color: #7a4e32; display: flex; flex-wrap: wrap; gap: 16px; width: 1460px; }
+  figure { margin: 0; width: 340px; } figure svg { display: block; width: 340px; height: 240px; border-radius: 10px; }
+  figcaption { margin-top: 4px; }
+</style>
+</head>
+<body>
+<script src="../../../dress-up/js/visit.js"></script>
+<script src="card-scenes-a.js"></script>
+<script src="card-scenes-b.js"></script>
+<script src="../../js/letters-cards.js"></script>
+<script>
+(async function () {
+  const S = window.CARD_SCENES || {}, LC = window.LETTERS_CARDS, only = (new URLSearchParams(location.search).get("only") || "").split(",").filter(Boolean);
+  try { await window.COZY_VISIT.ready; } catch (e) { /* friends missing */ }
+  for (const id of Object.keys(S)) {
+    if (only.length && only.indexOf(id) < 0) continue;
+    const sc = S[id], card = LC && LC.cards.find((c) => c.id === id);
+    const fig = document.createElement("figure");
+    let over = "";
+    if (LC && card) over = LC.cardOverlay(card);
+    fig.innerHTML = `<svg viewBox="0 0 680 480"><clipPath id="c-${id}"><rect width="680" height="480" rx="20"/></clipPath><g clip-path="url(#c-${id})">${sc.svg()}${over}</g>` +
+      `<rect x="1.5" y="1.5" width="677" height="477" rx="20" fill="none" stroke="#7a4e32" stroke-width="5"/></svg><figcaption>${id}</figcaption>`;
+    document.body.appendChild(fig);
+  }
+  document.body.dataset.ready = "1";
+})();
+</script>
+</body>
+</html>

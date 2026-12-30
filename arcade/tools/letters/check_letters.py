@@ -86,6 +86,28 @@ def main():
             fails.append(f"gift {g} comes from {f}, who has no letters")
     for f in sorted(paper - set(per)):
         fails.append(f"stationery for {f} but no letters")
+    # the seasonal cards and postcards (letters-cards.js): unique ids (never shared with a letter), known friends and
+    # places, a proper season, their baked pictures in img/letters/, and the same no-! / no-closing-question rule
+    lc = read("letters-cards.js")
+    pieces = re.findall(r'\{ id: "((?:card|post)-[^"]+)", f: "([^"]+)",(.*?)t: "((?:[^"\\]|\\.)*)"', lc, re.S)
+    places = set(re.findall(r'": "(\w+)"', games[games.index("window.ARCADE_PLACE"):games.index("};", games.index("window.ARCADE_PLACE"))]))
+    imgs = os.path.join(JS, "..", "img", "letters")
+    seen = set(i for i, *_ in letters)
+    for i, f, mid, t in pieces:
+        if i in seen: fails.append(f"{i}: id used twice")
+        seen.add(i)
+        if f not in sign or f not in paper: fails.append(f"{i}: friend {f} has no sign-off or stationery")
+        if "!" in t or t.rstrip().endswith("?"): fails.append(f"{i}: an exclamation mark or a closing question")
+        if i.startswith("card-"):
+            s = re.search(r's: "(\w+)"', mid); sc = re.search(r'scene: "([^"]+)"', mid)
+            if not s or s.group(1) not in ("spring", "summer", "autumn", "winter", "christmas"): fails.append(f"{i}: no proper season")
+            if not sc or not os.path.exists(os.path.join(imgs, f"card-{sc.group(1)}.webp")): fails.append(f"{i}: no baked front (make_letter_art.py)")
+        else:
+            g = re.search(r'g: \[(.*?)\]', mid); pl = re.search(r'place: "(\w+)"', mid)
+            if g: fails += [f"{i}: game id {x} is not in games.js" for x in re.findall(r'"([^"]+)"', g.group(1)) if x not in game_ids]
+            elif not pl or pl.group(1) not in places: fails.append(f"{i}: no games and no known town place")
+            if not os.path.exists(os.path.join(imgs, i + ".webp")): fails.append(f"{i}: no baked picture (make_letter_art.py)")
+    print(f"{sum(1 for p in pieces if p[0].startswith('card-'))} seasonal cards, {sum(1 for p in pieces if p[0].startswith('post-'))} postcards")
     print(f"{len(letters)} letters, {len(gifts)} gifts, {len(per)} friends: " + ", ".join(f"{f} {n}" for f, n in sorted(per.items())))
     print(f"{sum(best.values())} best letters: " + ", ".join(f"{f} {n}" for f, n in sorted(best.items())))
     thin = [f for f, n in per.items() if n < 8]

@@ -3,240 +3,68 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Seasonal cards and postcards: samples</title>
-<!-- Phase 1 samples only (2026-12-30): three seasonal cards and three postcards, each closed/front and open/back, at phone
-     width. Nothing here is wired into the live mail. Friends are the closet's own drawings (dress-up/js/visit.js), the
-     Hoodoo Digs postcard uses the game's own badlands art (hoodoo-digs/js/art.js), seals come from js/letters-art.js.
-     Serve the repo root and open /arcade/tools/letters/cards_postcards.html. -->
+<title>Seasonal cards and postcards: contact sheet</title>
+<!-- The contact sheet for the seasonal cards and postcards (js/letters-cards.js, drawn exactly as the town shows them,
+     with the town's own CSS). Serve the repo root and open /arcade/tools/letters/cards_postcards.html
+     (?all=1 adds every card front and every postcard picture). -->
+<link rel="stylesheet" href="../../css/town.css">
 <style>
-  :root { --ink: #7a4e32; --font: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", "Segoe UI", system-ui, sans-serif; }
-  * { box-sizing: border-box; }
-  body { margin: 0; padding: 28px 30px 34px; background: #f4ead8; font-family: var(--font); color: var(--ink); width: 1300px; }
+  body { margin: 0; padding: 26px 30px 34px; background: #f4ead8; width: 1300px; height: auto; overflow: visible; display: block; }
   h1 { margin: 0 0 6px; font-size: 30px; font-weight: 900; }
-  .note { margin: 0 0 22px; padding: 14px 18px; background: #fdf3e2; border: 2.5px solid var(--ink); border-radius: 14px; font-size: 15.5px; line-height: 1.45; box-shadow: 0 3px 0 #5e3a24; }
-  .note b { font-weight: 900; }
-  .note ul { margin: 6px 0 0; padding-left: 20px; }
-  h2 { margin: 18px 0 10px; font-size: 22px; font-weight: 900; }
-  .row { display: flex; gap: 22px; }
-  .col { width: 400px; }
+  .note { margin: 0 0 18px; padding: 12px 18px; background: #fdf3e2; border: 2.5px solid var(--ink); border-radius: 14px; font-size: 15px; line-height: 1.45; box-shadow: 0 3px 0 #5e3a24; }
+  .note ul { margin: 4px 0 0; padding-left: 20px; }
+  h2 { margin: 20px 0 10px; font-size: 22px; font-weight: 900; }
+  .row { display: flex; gap: 22px; align-items: flex-start; flex-wrap: wrap; }
+  .col { width: 396px; }
   .cap { font-size: 15px; font-weight: 900; margin: 0 0 6px 4px; }
-  .cap small { font-weight: 700; opacity: .8; }
-  /* one phone-width screen: the dimmed town behind an opened letter */
-  .phone { width: 400px; padding: 18px 0; border-radius: 22px; background: #cfdde6; border: 2.5px solid var(--ink); display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 14px; }
-  .lbl { font-size: 12.5px; font-weight: 900; letter-spacing: .02em; background: #fdf3e2; border: 2px solid var(--ink); border-radius: 999px; padding: 2px 10px; }
-  .piece { position: relative; width: 340px; }
-  .piece > svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .words { position: absolute; font-size: 14.5px; line-height: 1.42; font-weight: 700; color: var(--ink); }
-  .words .sign { margin-top: 6px; font-weight: 900; }
-  .hint { font-size: 12.5px; font-weight: 800; opacity: .85; }
+  .phone { width: 396px; padding: 16px 18px 20px; border-radius: 22px; background: #cfdde6; border: 2.5px solid var(--ink); display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .lbl { font-size: 12.5px; font-weight: 900; background: #fdf3e2; border: 2px solid var(--ink); border-radius: 999px; padding: 2px 10px; }
+  .lbl.def { background: var(--yel); }
+  .piece { width: 360px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 12px; }
+  .grid figure { margin: 0; width: 242px; font-size: 12px; font-weight: 800; }
+  .grid figure figcaption { margin-top: 3px; }
 </style>
 </head>
 <body>
-<h1>Seasonal cards and postcards (samples)</h1>
+<h1>Seasonal cards and postcards</h1>
 <div class="note">
-  <b>How they would arrive.</b> They share the one letter slot, so it is still one envelope on the board and the same
-  3 to 5 day wait. Nothing extra piles up.
+  <b>How they arrive.</b> They share the one letter slot and its 3 to 5 day wait, so it's still one piece of mail on the board.
   <ul>
-    <li><b>Seasonal cards</b> come once a season, in the first week of the town's new season, from one friend, in place of
-      that day's letter. Winter's card is the Christmas card (the town's winter starts Dec 21, so it lands just before
-      Christmas). Each card is sent once, like a letter.</li>
-    <li><b>Postcards</b> are about one piece of mail in six, and only from places she has played (the Harbour after Trench
-      Lights or Tide Pools, Hoodoo Digs after a dig, the Conservatory after a plant find).</li>
-    <li>Both file into the mailbox with the letters. A card opens with a slide and a fade: the front lifts up and away and
-      the inside rises into place. A postcard turns over with a shuffle: the picture slides off to the side and tucks
-      underneath while the back slides forward. No flips.</li>
+    <li><b>Seasonal cards:</b> the first mail of each new town season is that season's card, from one friend (10 cards: two each for spring, summer, autumn, winter and Christmas). Dec 21 to Jan 6 the winter card is a Christmas card. Each is sent once. It comes in the friend's own envelope; "Open the card" lifts the front away and the inside rises into place.</li>
+    <li><b>Postcards:</b> about one piece of mail in six, from a place she has played (17 places: rally courses, the town's rooms, the Conservatory, the Jazz Jam venues). Pinned picture side up; "Turn it over" slides the picture out and tucks it under the back. No flips anywhere. Neither brings a present.</li>
   </ul>
 </div>
-
-<h2>Seasonal cards</h2>
-<div class="row" id="cards"></div>
-<h2>Postcards</h2>
-<div class="row" id="posts"></div>
-
-<script src="../../../dress-up/js/visit.js"></script>
-<script src="../../../hoodoo-digs/js/art.js"></script>
+<h2>Seasonal cards</h2><div class="row" id="cards"></div>
+<h2>Postcards</h2><div class="row" id="posts"></div>
+<h2>The address side: three options</h2><div class="row" id="addr"></div>
+<div id="all"></div>
+<script>window.LETTERS_CARDS_BASE = "../../img/letters/"; window.LETTERS_VISIT_SRC = "../../../dress-up/js/visit.js";</script>
 <script src="../../js/letters-art.js"></script>
+<script src="../../js/letters-data.js"></script>
+<script src="../../../dress-up/js/visit.js"></script>
+<script src="../../js/letters-cards.js"></script>
 <script>
-(function () {
-  "use strict";
-  const O = "#7a4e32", A = window.LETTERS_ART, V = window.COZY_VISIT;
-  const ol = (w = 2) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
-  const at = (x, y, s, svg, r = 0) => `<g transform="translate(${x},${y}) rotate(${r}) scale(${s})">${svg}</g>`;
-  const clearOfFriend = (x, y) => !(x > 120 && x < 230 && y > 70);
-  let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-  // the friend, the closet's own drawing (house-body size, no hair); h = drawn height of the 290-unit frame
-  function friend(id, x, y, h) {
-    const svg = V && V.drawFriend(id, { viewBox: "-20 -40 240 290", px: 200 });
-    if (!svg) return "";
-    const inner = svg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, ""), s = h / 290;
-    return `<g transform="translate(${x},${y}) scale(${s}) translate(20,40)">${inner}</g>`;
+(async function () {
+  const LC = window.LETTERS_CARDS, A = window.LETTERS_ART;
+  await LC.ready();
+  const at = new Date(2026, 11, 30).getTime();
+  const rec = (id) => Object.assign({ at }, LC.BY[id]);
+  const name = (f) => A.F[f].name;
+  const col = (cap, parts) => `<div class="col"><p class="cap">${cap}</p>${parts.map(([l, h, def]) => `<div class="phone"><span class="lbl${def ? " def" : ""}">${l}</span><div class="piece">${h}</div></div>`).join("")}</div>`;
+  const card = (h) => `<div class="lc-card">${h}</div>`, post = (h) => `<div class="lc-post"><div class="lc-face">${h}</div></div>`;
+  document.getElementById("cards").innerHTML = ["card-xmas-pudding", "card-spring-daisy", "card-autumn-tumble"].map((id) => { const r = rec(id);
+    return col(`${r.greet}, from ${name(r.f)}`, [["Closed, on arrival", card(LC.cardFront(r))], ["Opened", card(LC.cardInside(r))]]); }).join("");
+  document.getElementById("posts").innerHTML = ["post-treasure-hall", "post-big-boot", "post-gull-pier"].map((id) => { const r = rec(id);
+    return col(`${name(r.f)}, ${r.where}`, [["Picture side", post(LC.postFront(r))], ["Turned over", post(LC.postBack(r))]]); }).join("");
+  const r = rec("post-boathouse");
+  document.getElementById("addr").innerHTML = [["panel", "A. The sender's panel (default)", true], ["mailbox", "B. To the town mailbox"], ["sticker", "C. A souvenir sticker"]]
+    .map(([k, l, d]) => col(l, [[d ? "Default" : "Option", post(LC.postBack(r, k)), d]])).join("");
+  if (new URLSearchParams(location.search).get("all")) {
+    document.getElementById("all").innerHTML = `<h2>Every card front</h2><div class="grid">${LC.cards.map((c) => `<figure>${card(LC.cardFront(rec(c.id)))}<figcaption>${c.greet}, ${name(c.f)}</figcaption></figure>`).join("")}</div>` +
+      `<h2>Every postcard</h2><div class="grid">${LC.posts.map((p) => `<figure>${post(LC.postFront(rec(p.id)))}<figcaption>${p.title} (${name(p.f)})</figcaption></figure>`).join("")}</div>`;
   }
-  // ---------- small drawings ----------
-  const pine = (snow) => `<path d="M0 -46 L16 -14 H8 L22 10 H-22 L-8 -14 H-16Z" fill="#6fae7c" ${ol()}/><rect x="-4" y="10" width="8" height="9" fill="#a8774f" ${ol(1.6)}/>` +
-    (snow ? `<path d="M-7 -30 L0 -46 L7 -30 Q3 -27 0 -30 Q-3 -27 -7 -30Z M-14 -2 L-8 -14 H8 L14 -2 Q8 1 4 -2 Q0 1 -4 -2 Q-8 1 -14 -2Z" fill="#f7f7f2" ${ol(1.4)}/>` : "");
-  const star = (r, f = "#f6d77a") => { let p = ""; for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, rr = i % 2 ? r * .48 : r; p += (i ? "L" : "M") + (Math.cos(a) * rr).toFixed(1) + " " + (Math.sin(a) * rr).toFixed(1); } return `<path d="${p}Z" fill="${f}" ${ol(1.6)}/>`; };
-  const xmasTree = () => `<path d="M0 -92 L26 -50 H14 L36 -14 H20 L46 22 H-46 L-20 -14 H-36 L-14 -50 H-26Z" fill="#5fa572" ${ol(2.2)}/>` +
-    `<rect x="-7" y="22" width="14" height="12" fill="#a8774f" ${ol(1.8)}/>` +
-    `<path d="M-18 -44 Q0 -36 18 -46 M-30 -8 Q0 2 30 -10 M-40 16 Q0 26 40 14" fill="none" stroke="#f3e3c0" stroke-width="2"/>` +
-    [[-12, -40, "#e5534b"], [10, -44, "#8fd0f2"], [-22, -4, "#f6d77a"], [2, -2, "#e5534b"], [24, -8, "#bba7d6"], [-34, 18, "#8fd0f2"], [-10, 21, "#f6d77a"], [14, 21, "#e5534b"], [34, 16, "#f6d77a"], [0, -62, "#f6d77a"]]
-      .map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="3.6" fill="${c}" ${ol(1.3)}/>`).join("") + at(0, -94, 1, star(11));
-  const snowman = () => `<circle cy="-14" r="15" fill="#f7f7f2" ${ol()}/><circle cy="-40" r="11" fill="#f7f7f2" ${ol()}/><path d="M-1 -41 L10 -39 L-1 -37Z" fill="#f0945c" ${ol(1.2)}/><circle cx="-4" cy="-44" r="1.6" fill="${O}"/><circle cx="4" cy="-44" r="1.6" fill="${O}"/><path d="M-10 -31 Q0 -26 10 -31 L12 -27 Q0 -21 -12 -27Z" fill="#e5534b" ${ol(1.4)}/><path d="M-9 -50 H9 L7 -54 H-7Z M-6 -54 V-62 H6 V-54" fill="#8a6a8f" ${ol(1.6)}/>`;
-  const tulip = (c) => `<path d="M0 0 V-22" stroke="#6fae6a" stroke-width="2.6"/><path d="M0 -8 Q-9 -12 -10 -20 Q-3 -16 0 -10" fill="#8fc47a" ${ol(1.3)}/><path d="M-7 -34 L-7 -24 Q0 -18 7 -24 L7 -34 L3.5 -29 L0 -35 L-3.5 -29Z" fill="${c}" ${ol(1.6)}/>`;
-  const blossomTree = () => `<path d="M-6 40 L-4 0 Q-14 -10 -22 -12 M-4 0 Q4 -12 14 -16" fill="none" stroke="#a8774f" stroke-width="7" stroke-linecap="round"/><path d="M-6 40 L-4 0 Q-14 -10 -22 -12 M-4 0 Q4 -12 14 -16" fill="none" stroke="${O}" stroke-width="1.4" opacity=".0"/>` +
-    `<path d="M-46 -18 C-58 -40 -34 -66 -10 -58 C0 -76 34 -72 38 -50 C60 -44 54 -10 34 -8 C26 6 -6 6 -12 -4 C-34 4 -54 -2 -46 -18Z" fill="#fbd9d6" ${ol(2.2)}/>` +
-    [[-30, -30], [-8, -44], [16, -38], [30, -22], [-14, -16], [6, -18]].map(([x, y]) => at(x, y, .9, flower("#f6b8c4"))).join("");
-  const flower = (f) => { let g = ""; for (let i = 0; i < 5; i++) { const a = i * 72 * Math.PI / 180; g += `<circle cx="${(Math.sin(a) * 4).toFixed(1)}" cy="${(-Math.cos(a) * 4).toFixed(1)}" r="3.2" fill="${f}" ${ol(1)}/>`; } return g + `<circle r="2" fill="#f6d77a" ${ol(1)}/>`; };
-  const petal = (f = "#fbd9d6") => `<path d="M0 -4 C3 -2 3 2 0 4 C-3 2 -3 -2 0 -4Z" fill="${f}" ${ol(1)}/>`;
-  const autumnTree = (c) => `<path d="M0 40 V0" stroke="#a8774f" stroke-width="7" stroke-linecap="round"/><circle cy="-14" r="30" fill="${c}" ${ol(2.2)}/><path d="M-12 -24 Q-4 -30 6 -26" fill="none" stroke="#fbe0b0" stroke-width="2.4" stroke-linecap="round"/>`;
-  const pumpkin = (s = 1) => at(0, 0, s, `<ellipse rx="15" ry="11" fill="#f0945c" ${ol(1.8)}/><path d="M-5 -10 Q-9 0 -5 10 M5 -10 Q9 0 5 10" fill="none" stroke="${O}" stroke-width="1.3"/><path d="M0 -10 Q1 -16 4 -17" fill="none" stroke="#6f9a52" stroke-width="3" stroke-linecap="round"/>`);
-  const leaf = (f) => `<path d="M0 7 C-6 2 -5 -5 0 -8 C5 -5 6 2 0 7Z" fill="${f}" ${ol(1.2)}/>`;
-  const leafPile = () => `<path d="M-42 0 C-38 -22 -14 -30 0 -28 C16 -30 40 -20 42 0Z" fill="#e3a473" ${ol(2)}/>` +
-    [[-26, -10, "#f0945c"], [-8, -20, "#f6c25a"], [12, -16, "#d9893f"], [28, -6, "#f6c25a"], [-2, -6, "#d9893f"]].map(([x, y, c], i) => at(x, y, 1, leaf(c), i * 50 - 60)).join("");
-  // a banner with the greeting
-  const banner = (x, y, w, text, fill) => `<g transform="translate(${x},${y})"><path d="M${-w / 2 - 16} 2 L${-w / 2} -2 V18 L${-w / 2 - 16} 22 L${-w / 2 - 10} 12Z M${w / 2 + 16} 2 L${w / 2} -2 V18 L${w / 2 + 16} 22 L${w / 2 + 10} 12Z" fill="${fill}" ${ol(1.8)}/>` +
-    `<rect x="${-w / 2}" y="-8" width="${w}" height="26" rx="4" fill="#fdf3e2" ${ol(2)}/><text y="10.5" text-anchor="middle" font-size="15.5" font-weight="900" fill="${O}" font-family="var(--font)">${text}</text></g>`;
-
-  // ---------- the cards (top fold: closed 340 x 240; opened 340 x 480) ----------
-  const CW = 340, CH = 240;
-  const CARDS = [
-    { f: "snowball", label: "Christmas, from Pudding", greet: "Happy Christmas", ribbon: "#e5534b", inside: "#e9f1f7",
-      front() {
-        seed = 11; let flakes = ""; for (let i = 0; i < 26; i++) { const x = rnd() * CW, y = rnd() * 170; if (!clearOfFriend(x, y)) continue; flakes += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(1.6 + rnd() * 1.6).toFixed(1)}" fill="#f7f7f2" ${ol(.9)}/>`; }
-        return `<rect width="${CW}" height="${CH}" fill="#bcd8ea"/>` + `<path d="M0 176 Q90 160 170 170 Q260 180 340 164 V240 H0Z" fill="#f7f7f2" ${ol(2)}/>` +
-          at(34, 168, .9, pine(true)) + at(306, 162, 1.05, pine(true)) + at(278, 178, .75, pine(true)) +
-          at(124, 196, 1, xmasTree()) + at(56, 204, .9, snowman()) + `<ellipse cx="236" cy="230" rx="30" ry="5" fill="#d9e4ec"/>` + friend("snowball", 166, 94, 140) + flakes + banner(170, 22, 170, this.greet, this.ribbon);
-      },
-      motif: (x, y) => at(x, y, .7, star(9, "#f6d77a")),
-      t: "Snow on the shop roof and the tree lit up in the square. I made a batch of peppermint creams just for friends this year, and there's a tin by the till with your name on it. In the shop window this week: a gingerbread station, with Baba's train.",
-      sign: "Pudding" },
-    { f: "daisy", label: "Spring, from Daisy", greet: "Hello, spring", ribbon: "#8fc47a", inside: "#eef6e4",
-      front() {
-        seed = 5; let petals = ""; for (let i = 0; i < 14; i++) { const x = rnd() * CW, y = 40 + rnd() * 110, r = rnd() * 180; if (clearOfFriend(x, y)) petals += at(x.toFixed(0), y.toFixed(0), 1, petal(), r.toFixed(0)); }
-        let tulips = ""; const cols = ["#e5534b", "#f6b8c4", "#e5534b", "#f6d77a", "#f6b8c4", "#e5534b", "#f6b8c4"];
-        [[30, 222], [58, 228], [84, 220], [238, 224], [262, 230], [290, 222], [316, 228]].forEach(([x, y], i) => { tulips += at(x, y, 1, tulip(cols[i])); });
-        return `<rect width="${CW}" height="${CH}" fill="#d9eef8"/><path d="M270 60 h40 a8 8 0 0 0 0 -16 h-6 c-3 -9 -17 -10 -21 -1 c-3 -3 -9 -2 -10 1 h-3 a8 8 0 0 0 0 16Z" fill="#fdf3e2" ${ol(1.8)}/>` +
-          `<path d="M0 178 Q100 166 180 174 Q270 182 340 170 V240 H0Z" fill="#a9d68e" ${ol(2)}/>` + at(64, 160, 1, blossomTree()) + at(290, 168, .8, blossomTree()) +
-          tulips + `<ellipse cx="186" cy="230" rx="30" ry="5" fill="#8fc47a"/>` + friend("daisy", 116, 94, 140) + petals + banner(170, 22, 150, this.greet, this.ribbon);
-      },
-      motif: (x, y) => at(x, y, 1, flower("#f6b8c4")),
-      t: "The first tulips are up along the carrot rows, red ones and one yellow one that got lost. I've planted peas by the fence for the moles to keep an eye on. The moles say hello.",
-      sign: "Love, Daisy" },
-    { f: "hazel", label: "Autumn, from Hazel", greet: "Happy autumn", ribbon: "#f0945c", inside: "#fbeedb",
-      front() {
-        seed = 9; let leaves = ""; const lc = ["#f0945c", "#f6c25a", "#d9893f"]; for (let i = 0; i < 14; i++) { const x = rnd() * CW, y = 44 + rnd() * 110, r = rnd() * 360; if (clearOfFriend(x, y) && Math.hypot(x - 54, y - 64) > 24) leaves += at(x.toFixed(0), y.toFixed(0), 1, leaf(lc[i % 3]), r.toFixed(0)); }
-        return `<rect width="${CW}" height="${CH}" fill="#fbe2bf"/><circle cx="54" cy="64" r="16" fill="#f6d77a" ${ol(1.8)}/>` +
-          `<path d="M0 180 Q90 168 170 176 Q260 184 340 172 V240 H0Z" fill="#d9c27a" ${ol(2)}/>` +
-          at(40, 164, 1, autumnTree("#f0945c")) + at(300, 160, 1.1, autumnTree("#f6c25a")) + at(262, 176, .8, autumnTree("#d9893f")) +
-          at(258, 222, 1, leafPile()) + at(56, 216, 1, pumpkin(1)) + at(86, 224, 1, pumpkin(.75)) + `<ellipse cx="186" cy="230" rx="30" ry="5" fill="#c9ac62"/>` + friend("hazel", 116, 94, 140) + leaves + banner(170, 22, 150, this.greet, this.ribbon);
-      },
-      motif: (x, y, i) => at(x, y, 1, leaf(["#f0945c", "#f6c25a", "#d9893f"][i % 3]), i * 40),
-      t: "Crisp and gold today, the best kind of autumn morning. I raked the leaves under the windmill into one big pile and then sat in it, which undid the raking. Warm wishes for the season.",
-      sign: "Love, Hazel" },
-  ];
-  function cardClosed(c) {
-    return `<svg viewBox="-4 -4 ${CW + 8} ${CH + 12}"><path d="M4 ${CH + 5} H${CW + 2} V8" fill="none" stroke="#5e3a24" stroke-width="5" opacity=".35"/>` +
-      `<clipPath id="cc-${c.f}"><rect width="${CW}" height="${CH}" rx="10"/></clipPath><g clip-path="url(#cc-${c.f})">${c.front()}</g>` +
-      `<rect width="${CW}" height="${CH}" rx="10" fill="none" ${ol(2.6)}/><path d="M10 1.5 H${CW - 10}" stroke="#fdf3e2" stroke-width="2" opacity=".0"/></svg>`;
-  }
-  function cardOpen(c) {
-    // the whole sheet unfolded: the back of the front cover above the fold, the note below it
-    let border = ""; for (let i = 0; i < 9; i++) border += c.motif(28 + i * 35.5, 20, i) + c.motif(28 + i * 35.5, 214, i + 1);
-    const seal = A.seal(c.f, 56).replace("<svg", `<svg x="142" y="94" width="56" height="56"`);
-    const svg = `<svg viewBox="-4 -4 ${CW + 8} ${CH * 2 + 12}"><path d="M4 ${CH * 2 + 5} H${CW + 2} V8" fill="none" stroke="#5e3a24" stroke-width="5" opacity=".35"/>` +
-      `<rect width="${CW}" height="${CH * 2}" rx="10" fill="#fdf3e2" ${ol(2.6)}/>` +
-      `<path d="M1.3 10 Q1.3 1.3 10 1.3 H${CW - 10} Q${CW - 1.3} 1.3 ${CW - 1.3} 10 V${CH} H1.3Z" fill="${c.inside}"/>` + border + seal +
-      `<text x="170" y="178" text-anchor="middle" font-size="15" font-weight="900" fill="${O}" font-family="var(--font)">${c.greet}</text>` +
-      `<path d="M0 ${CH} H${CW}" stroke="${O}" stroke-width="1.6" stroke-dasharray="2 5" stroke-linecap="round"/>` +
-      `<rect width="${CW}" height="${CH * 2}" rx="10" fill="none" ${ol(2.6)}/></svg>`;
-    return svg + `<div class="words" style="left:30px;right:30px;top:${CH + 26}px">${c.t}<div class="sign">${c.sign}</div></div>`;
-  }
-
-  // ---------- the postcards (340 x 224, both sides) ----------
-  const PW = 340, PH = 224;
-  const lighthouse = () => `<path d="M-14 0 L-10 -78 H10 L14 0Z" fill="#fdf3e2" ${ol(2)}/><path d="M-12.4 -30 H12.4 L11.3 -46 H-11.3Z" fill="#e5534b" ${ol(1.6)}/>` +
-    `<rect x="-14" y="-92" width="28" height="14" rx="2" fill="#f6d77a" ${ol(1.8)}/><path d="M-12 -92 L0 -104 L12 -92Z" fill="#e5534b" ${ol(1.8)}/><path d="M-17 -78 H17" ${ol(2.4)}/><rect x="-4" y="-16" width="8" height="16" rx="3" fill="#a8774f" ${ol(1.4)}/>`;
-  const boat = (c) => `<path d="M-30 0 H30 L22 12 H-22Z" fill="${c}" ${ol(1.8)}/><path d="M-2 0 V-40" ${ol(2)}/><path d="M0 -38 L22 -4 H0Z" fill="#fdf3e2" ${ol(1.6)}/><path d="M-4 -34 L-20 -4 H-4Z" fill="#f6d77a" ${ol(1.6)}/>`;
-  const gull = () => `<path d="M-8 0 Q-4 -5 0 0 Q4 -5 8 0" fill="none" ${ol(1.6)}/>`;
-  const fern = (s, f = "#6fae7c") => { let g = `<path d="M0 0 Q2 -30 10 -54" fill="none" ${ol(1.6)}/>`; for (let i = 1; i < 7; i++) { const y = -i * 8, x = i * 1.4; g += `<path d="M${x} ${y} q-12 -2 -16 -10 q10 0 16 8Z M${x} ${y} q12 -6 14 -15 q-10 3 -14 13Z" fill="${f}" ${ol(1.1)}/>`; } return at(0, 0, s, g); };
-  const potPlant = (leafC, potC) => `<path d="M-14 0 H14 L11 20 H-11Z" fill="${potC}" ${ol(1.8)}/><rect x="-16" y="-4" width="32" height="7" rx="2" fill="${potC}" ${ol(1.6)}/>` +
-    `<path d="M0 -4 C-16 -12 -20 -28 -10 -36 C-4 -24 -2 -14 0 -4Z M0 -4 C14 -14 22 -30 12 -40 C6 -26 2 -14 0 -4Z M0 -4 C-2 -20 2 -34 0 -46 C6 -32 4 -16 0 -4Z" fill="${leafC}" ${ol(1.4)}/>`;
-  const orchid = () => `<path d="M0 0 Q-2 -20 8 -34" fill="none" stroke="#6fae6a" stroke-width="2"/>` + [[8, -34], [-2, -24], [10, -18]].map(([x, y]) => at(x, y, .9, flower("#e6b6e0"))).join("");
-  const snail = () => `<path d="M-14 0 H12 Q16 0 16 -4 L18 -10" fill="#e8d3a8" ${ol(1.4)}/><circle cx="-2" cy="-8" r="9" fill="#d9a05b" ${ol(1.6)}/><path d="M-2 -8 m0 -4 a4 4 0 1 1 -4 4" fill="none" stroke="${O}" stroke-width="1.2"/><path d="M16 -6 L19 -14 M18 -8 L23 -13" ${ol(1.2)}/>`;
-  const POSTS = [
-    { f: "camel", place: "Hoodoo Digs", label: "Camel, at Hoodoo Digs", ink: "#c0573e",
-      front: () => { const bg = window.FOSSIL_ART ? FOSSIL_ART.badlands(PW, PH).replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "") : `<rect width="${PW}" height="${PH}" fill="#ffe2b8"/>`; return bg; },
-      stamp: () => `<rect x="-14" y="-18" width="28" height="36" fill="#ffd2a0"/><path d="M-14 18 V8 C-6 6 6 10 14 6 V18Z" fill="#e3a473"/><path d="M-4 8 L-5 -6 Q-8 -8 -6 -11 Q-3 -13 0 -11 Q3 -13 6 -11 Q8 -8 5 -6 L4 8Z" fill="#efc28d" ${ol(1.2)}/><circle cx="7" cy="-10" r="3" fill="#ffd45e" ${ol(1)}/>`,
-      t: "Out at Hoodoo Digs this week, taking brushes to the dig. Hot sun, red rock, and a fair bit of sand in my boots. Delivered: one small box of very careful tools.", sign: "Camel" },
-    { f: "pip", place: "The Harbour", label: "Pip, at the Harbour", ink: "#3f78a8",
-      front: () => { seed = 3; let sp = ""; for (let i = 0; i < 9; i++) sp += `<path d="M${(rnd() * PW).toFixed(0)} ${(150 + rnd() * 66).toFixed(0)} h12" stroke="#e3f4f0" stroke-width="2.4" stroke-linecap="round"/>`;
-        return `<rect width="${PW}" height="${PH}" fill="#cfe9f6"/><circle cx="264" cy="44" r="16" fill="#f6d77a" ${ol(1.8)}/>` +
-          `<path d="M40 56 h44 a8 8 0 0 0 0 -16 h-6 c-3 -9 -17 -10 -21 -1 c-3 -3 -9 -2 -10 1 h-7 a8 8 0 0 0 0 16Z" fill="#fdf3e2" ${ol(1.8)}/>` +
-          `<path d="M0 132 H${PW} V${PH} H0Z" fill="#8fcfe8" ${ol(2)}/>` + sp +
-          `<path d="M196 132 V112 H${PW} V132Z" fill="#c9b8a0" ${ol(2)}/><path d="M214 112 V132 M246 112 V132 M278 112 V132 M310 112 V132" stroke="${O}" stroke-width="1.2"/>` +
-          at(300, 112, 1, lighthouse()) + at(92, 150, 1, boat("#e5534b")) + at(176, 160, .8, boat("#86c4bf")) + at(150, 64, 1, gull()) + at(172, 52, .8, gull());
-      },
-      stamp: () => `<rect x="-14" y="-18" width="28" height="36" fill="#cfe9f6"/><path d="M-14 8 H14 V18 H-14Z" fill="#8fcfe8"/>` + at(0, 8, .26, lighthouse()),
-      t: "Spending the day at the Harbour. I waved at every boat that came in, and most of them waved back. Balanced on my nose today: the lighthouse keeper's cap, briefly.", sign: "Pip" },
-    { f: "mabel", place: "The Conservatory", label: "Mabel, at the Conservatory", ink: "#5b8a4a",
-      front: () => {
-        let panes = ""; for (let x = 40; x < 300; x += 52) panes += `<path d="M${x} 46 V170" stroke="${O}" stroke-width="1.6"/>`;
-        return `<rect width="${PW}" height="${PH}" fill="#e6efe0"/>` +
-          `<path d="M14 170 V70 Q14 24 170 18 Q326 24 326 70 V170Z" fill="#d6ece6" ${ol(2.2)}/>` +
-          `<path d="M14 70 Q14 24 170 18 Q326 24 326 70" fill="none" ${ol(2.2)}/><path d="M66 70 Q90 34 170 30 Q250 34 274 70 M14 106 H326" fill="none" stroke="${O}" stroke-width="1.6"/>` + panes.replace(/M(\d+) 46/g, "M$1 70") +
-          `<path d="M170 18 V170" stroke="${O}" stroke-width="1.6"/>` +
-          `<path d="M0 170 H${PW} V${PH} H0Z" fill="#d9c7a3" ${ol(2)}/><rect x="40" y="150" width="120" height="8" rx="2" fill="#c9a77c" ${ol(1.6)}/>` +
-          at(46, 168, 1.4, fern(1)) + at(300, 168, 1.6, fern(1, "#8fbf72")) + at(74, 146, 1, potPlant("#8fc47a", "#e3a473")) + at(126, 146, 1, potPlant("#6fae7c", "#d9893f")) +
-          at(230, 190, 1.2, potPlant("#7fb36a", "#e3a473")) + at(100, 146, 1, orchid()) + at(150, 150, .9, snail()) +
-          `<path d="M200 170 Q216 120 250 98 Q236 132 222 170Z" fill="#8fc47a" ${ol(1.6)}/>`;
-      },
-      stamp: () => `<rect x="-14" y="-18" width="28" height="36" fill="#d6ece6"/>` + at(-2, 16, .62, fern(1)),
-      t: "Field note: a snail on the orchid shelf in the Conservatory, going nowhere in particular and in no hurry about it. Warm as July in here, with frost on the glass outside.", sign: "Mabel" },
-  ];
-  function perfRect(w, h, r) { // a stamp's perforated edge
-    const nx = Math.round(w / (2 * r)), ny = Math.round(h / (2 * r)), dx = w / nx, dy = h / ny; let p = `M${-w / 2} ${-h / 2}`;
-    for (let i = 0; i < nx; i++) p += ` a${dx / 2} ${dx / 2} 0 0 0 ${dx} 0`;
-    for (let i = 0; i < ny; i++) p += ` a${dy / 2} ${dy / 2} 0 0 0 0 ${dy}`;
-    for (let i = 0; i < nx; i++) p += ` a${dx / 2} ${dx / 2} 0 0 0 ${-dx} 0`;
-    for (let i = 0; i < ny; i++) p += ` a${dy / 2} ${dy / 2} 0 0 0 0 ${-dy}`;
-    return p + "Z";
-  }
-  function postFront(p) {
-    return `<svg viewBox="-4 -4 ${PW + 8} ${PH + 12}"><path d="M4 ${PH + 5} H${PW + 2} V8" fill="none" stroke="#5e3a24" stroke-width="5" opacity=".35"/>` +
-      `<rect width="${PW}" height="${PH}" rx="6" fill="#fbf3e3" ${ol(2.4)}/>` +
-      `<clipPath id="pf-${p.f}"><rect x="9" y="9" width="${PW - 18}" height="${PH - 18}" rx="3"/></clipPath>` +
-      `<g clip-path="url(#pf-${p.f})"><g transform="translate(9,9) scale(${(PW - 18) / PW},${(PH - 18) / PH})">${p.front()}</g></g>` +
-      `<rect x="9" y="9" width="${PW - 18}" height="${PH - 18}" rx="3" fill="none" ${ol(1.8)}/>` +
-      `<g transform="translate(20,${PH - 46})"><rect width="${p.place.length * 9 + 22}" height="24" rx="5" fill="#fdf3e2" ${ol(1.8)}/><text x="11" y="17" font-size="14.5" font-weight="900" fill="${O}" font-family="var(--font)">${p.place}</text></g></svg>`;
-  }
-  function postBack(p) {
-    const sx = PW - 44, sy = 46;
-    const name = p.place.replace(/^The /, "").toUpperCase(), mid = `pm-${p.f}`;
-    const mark = `<g transform="translate(${sx - 52},${sy + 14}) rotate(-10)" fill="none" stroke="${p.ink}" stroke-width="1.8">` +
-      `<circle r="31"/><circle r="17"/><path id="${mid}" d="M-21.5 0 A21.5 21.5 0 0 1 21.5 0"/><path id="${mid}b" d="M-28 0 A28 28 0 0 0 28 0"/>` +
-      `<text font-size="${name.length > 10 ? 7.6 : 9}" font-weight="900" fill="${p.ink}" stroke="none" font-family="var(--font)" letter-spacing=".4"><textPath href="#${mid}" startOffset="50%" text-anchor="middle">${name}</textPath></text>` +
-      `<text text-anchor="middle" y="3" font-size="8.2" font-weight="900" fill="${p.ink}" stroke="none" font-family="var(--font)">30 DEC</text>` +
-      `<text font-size="6.8" font-weight="900" fill="${p.ink}" stroke="none" font-family="var(--font)" letter-spacing=".6"><textPath href="#${mid}b" startOffset="50%" text-anchor="middle">TOWN POST</textPath></text></g>` +
-      `<path d="M${sx - 18} ${sy + 34} q7 -5 14 0 t14 0 t14 0 t14 0 M${sx - 18} ${sy + 42} q7 -5 14 0 t14 0 t14 0 t14 0" fill="none" stroke="${p.ink}" stroke-width="1.8"/>`;
-    const stamp = `<g transform="translate(${sx},${sy})"><path d="${perfRect(40, 48, 2.6)}" fill="#fdf3e2" ${ol(1.4)}/><clipPath id="st-${p.f}"><rect x="-14" y="-18" width="28" height="36"/></clipPath><g clip-path="url(#st-${p.f})">${p.stamp()}</g><rect x="-14" y="-18" width="28" height="36" fill="none" ${ol(1.2)}/></g>`;
-    const svg = `<svg viewBox="-4 -4 ${PW + 8} ${PH + 12}"><path d="M4 ${PH + 5} H${PW + 2} V8" fill="none" stroke="#5e3a24" stroke-width="5" opacity=".35"/>` +
-      `<rect width="${PW}" height="${PH}" rx="6" fill="#fbf3e3" ${ol(2.4)}/><path d="M206 22 V${PH - 22}" stroke="${O}" stroke-width="1.6" opacity=".7"/>` +
-      `<path d="M220 140 H322 M220 166 H322 M220 192 H322" stroke="${O}" stroke-width="1.4" opacity=".55"/>` +
-      `<text x="222" y="135" font-size="12.5" font-weight="900" fill="${O}" font-family="var(--font)">To you,</text>` +
-      `<text x="222" y="161" font-size="12.5" font-weight="800" fill="${O}" font-family="var(--font)">the Town Square</text>` +
-      `<text x="222" y="187" font-size="12.5" font-weight="800" fill="${O}" font-family="var(--font)">the Arcade</text>` +
-      stamp + mark + `</svg>`;
-    return svg + `<div class="words" style="left:20px;width:178px;top:18px;font-size:13.4px;line-height:1.36">${p.t}<div class="sign">${p.sign}</div></div>`;
-  }
-  function col(cap, a, aLbl, b, bLbl, wA, wB) {
-    return `<div class="col"><p class="cap">${cap}</p><div class="phone"><span class="lbl">${aLbl}</span><div class="piece">${a}</div></div>` +
-      `<div class="phone"><span class="lbl">${bLbl}</span><div class="piece">${b}</div></div></div>`;
-  }
-  function render() {
-    document.getElementById("cards").innerHTML = CARDS.map((c) => col(c.label, cardClosed(c), "Closed, on arrival", cardOpen(c), "Opened")).join("");
-    document.getElementById("posts").innerHTML = POSTS.map((p) => col(p.label, postFront(p), "Picture side", postBack(p), "Turned over")).join("");
-    document.body.dataset.ready = "1";
-  }
-  (V && V.ready ? V.ready.then(render, render) : Promise.resolve().then(render));
+  setTimeout(() => { document.body.dataset.ready = "1"; }, 400);
 })();
 </script>
 </body>

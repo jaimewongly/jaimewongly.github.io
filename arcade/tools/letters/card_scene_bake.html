@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Card scene bake</title>
+<!-- Used by make_letter_art.py only: BAKE(id) draws one card front scene (no friend, no greeting) at 680 x 480. -->
+<style>html, body { margin: 0; background: #fdf3e2; } svg { display: block; width: 680px; height: 480px; }</style>
+</head>
+<body>
+<svg id="s" viewBox="0 0 680 480"></svg>
+<script src="card-scenes-a.js"></script>
+<script src="card-scenes-b.js"></script>
+<script>window.BAKE = (id) => { document.getElementById("s").innerHTML = window.CARD_SCENES[id].svg(); return true; };</script>
+</body>
+</html>
