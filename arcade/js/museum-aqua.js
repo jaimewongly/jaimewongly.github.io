@@ -431,10 +431,10 @@ const HOME = {
 // follows its own drawing's shape. "walk": along the floor from the side. Only drawn ones are put in (see deepHomes).
 const DEEP_HOME_ALL = {
   // the twilight zone (2300 - 3540)
-  lanternfish: ["twilight", 92, 2390, 62, 1, "swim"], seaangel: ["twilight", 204, 2372, 42, 0, "drift"], hatchetfish: ["twilight", 306, 2392, 56, 0, "swim"],
+  lanternfish: ["twilight", 92, 2392, 80, 1, "swim"], seaangel: ["twilight", 204, 2372, 42, 0, "drift"], hatchetfish: ["twilight", 306, 2392, 56, 0, "swim"],
   oarfish: ["twilight", 204, 2492, 262, 0, "swim"],
-  barreleye: ["twilight", 84, 2604, 66, 1, "swim"], bristlemouth: ["twilight", 198, 2604, 52, 0, "swim"], fireflysquid: ["twilight", 304, 2598, 52, 0, "drift"],
-  coelacanth: ["twilight", 116, 2726, 138, 1, "swim"], combjelly: ["twilight", 310, 2722, 50, 0, "drift"],
+  barreleye: ["twilight", 300, 2602, 84, 0, "swim"], bristlemouth: ["twilight", 198, 2604, 52, 0, "swim"], fireflysquid: ["twilight", 86, 2598, 52, 1, "drift"],
+  coelacanth: ["twilight", 282, 2728, 150, 0, "swim"], combjelly: ["twilight", 96, 2716, 62, 1, "drift"],
   spookfish: ["twilight", 78, 2846, 60, 1, "swim"], opah: ["twilight", 270, 2852, 120, 0, "swim"],
   megamouth: ["twilight", 148, 2974, 150, 1, "swim"], cockatoosquid: ["twilight", 330, 2964, 54, 0, "drift"],
   lumpsucker: ["twilight", 58, 3092, 44, 1, "swim"], wolfeel: ["twilight", 238, 3094, 200, 0, "swim"],
@@ -442,9 +442,9 @@ const DEEP_HOME_ALL = {
   lanternshark: ["twilight", 96, 3364, 76, 1, "swim"], glassoctopus: ["twilight", 290, 3356, 88, 0, "drift"],
   nautilus: ["twilight", 196, 3470, 84, 0, "drift"],
   // the midnight zone (3600 - 4740)
-  anglerfish: ["midnight", 96, 3690, 96, 1, "swim"], atolla: ["midnight", 300, 3680, 84, 0, "drift"],
+  anglerfish: ["midnight", 150, 3712, 112, 1, "swim"], atolla: ["midnight", 300, 3680, 84, 0, "drift"],
   frilledshark: ["midnight", 214, 3806, 230, 0, "swim"],
-  vampiresquid: ["midnight", 100, 3936, 92, 0, "drift"], fangtooth: ["midnight", 298, 3926, 64, 0, "swim"],
+  vampiresquid: ["midnight", 108, 3936, 106, 0, "drift"], fangtooth: ["midnight", 298, 3926, 64, 0, "swim"],
   gulper: ["midnight", 180, 4048, 210, 1, "swim"],
   viperfish: ["midnight", 96, 4160, 92, 1, "swim"], crownjelly: ["midnight", 316, 4150, 76, 0, "drift"],
   loosejaw: ["midnight", 70, 4276, 76, 1, "swim"], goblinshark: ["midnight", 250, 4272, 150, 0, "swim"],
@@ -453,7 +453,7 @@ const DEEP_HOME_ALL = {
   sixgill: ["midnight", 132, 4614, 150, 1, "swim"], bigfinsquid: ["midnight", 316, 4620, 92, 0, "drift"],
   siphonophore: ["midnight", 212, 4710, 220, 0, "drift"],
   // the trench (4800 - 5440): swimmers above, then the floor
-  dumbo: ["trench", 100, 4898, 90, 1, "drift"], ratfish: ["trench", 270, 4918, 104, 0, "swim"],
+  dumbo: ["trench", 104, 4898, 104, 1, "drift"], ratfish: ["trench", 270, 4918, 104, 0, "swim"],
   grenadier: ["trench", 120, 5040, 100, 1, "swim"], snailfish: ["trench", 296, 5058, 88, 0, "swim"],
   blobfish: ["trench", 196, 5166, 84, 0, "swim"], cuskeel: ["trench", 286, 5262, 120, 0, "swim"],
   seapig: ["trench", 58, 5362, 62, 1, "walk"], batfish: ["trench", 128, 5378, 64, 1, "walk"], tubeworm: ["trench", 214, 5320, 70, 0, "sit"],
@@ -561,7 +561,7 @@ function deepWing(o) {
   let s = "", plates = "";
   const { zoneCount, sideWall, sheet, school } = o;
   const clearOf = (x, y, m) => !Object.keys(DEEP_HOME).some((id) => { const [bx, by, bw, bh] = boxOf(id); return x > bx - m && x < bx + bw + m && y > by - m && y < by + bh + m; });
-  const depth = (y, t) => `<text x="195" y="${y}" font-family='${FONT}' font-size="9" font-weight="800" fill="#cfe0f2" text-anchor="middle" opacity=".9">${t}</text>`;
+  const depth = (y, t) => { const w = Math.round(t.length * 6.1 + 18); return `<rect x="${195 - w / 2}" y="${y - 10}" width="${w}" height="14" rx="7" fill="#0f1f3f" opacity=".42"/><text x="195" y="${y}" font-family='${FONT}' font-size="9.5" font-weight="800" fill="#fff1d6" text-anchor="middle">${t}</text>`; };
   const zonePlate = (z, y, w, label, note) => { const [g, of] = zoneCount(z); plates += plate(195, y, w, of ? `${label} · ${g} of ${of}` : label, 10, of > 0 && g === of) + depth(y + 31, note); };
   // ---- the shelf's rocky underside, a lip of rock under the deep's sand (the old sill's place) ----
   const LIP = [[-8, 2228], [398, 2228], [398, 2292], [360, 2282], [330, 2300], [292, 2288], [252, 2304], [214, 2292], [176, 2306], [136, 2290], [98, 2302], [60, 2286], [24, 2298], [-8, 2290]];
@@ -590,6 +590,11 @@ function deepWing(o) {
   s += bio;
   // two far jellies drifting, as flat shapes
   s += sheet(.22, "#4a6c96", [[60, 3880, .8], [340, 4380, .7]].map(([x, y, k]) => G(`translate(${x} ${y}) scale(${k})`, F("M-20,0 C-20,-18 20,-18 20,0 C14,3 -14,3 -20,0 Z", "#4a6c96") + L("M-10,2 c-3,10 3,16 0,26 M0,2 c-3,12 3,18 0,30 M10,2 c3,10 -3,16 0,26", "#4a6c96", 2.4))).join(""));
+  // two rocky ledges jutting from the walls, with little sea pens standing on them
+  const pen = (x, y, h, c) => L(`M${x},${y} V${y - h}`, INK, 3.6) + L(`M${x},${y} V${y - h}`, c, 1.8) + F(`M${x},${y - h - 4} C${x - 6},${y - h + 2} ${x - 6},${y - h * .45} ${x},${y - h * .4} C${x + 6},${y - h * .45} ${x + 6},${y - h + 2} ${x},${y - h - 4} Z`, c) + L(`M${x},${y - h - 4} C${x - 6},${y - h + 2} ${x - 6},${y - h * .45} ${x},${y - h * .4} C${x + 6},${y - h * .45} ${x + 6},${y - h + 2} ${x},${y - h - 4} Z`, INK, 1.6);
+  const ledge = (d) => F(d, "#4b556c") + L(d, INK, 2.2);
+  s += ledge("M-8,3994 C30,3980 90,3982 150,3992 C168,3996 172,4004 158,4010 C110,4020 50,4024 -8,4022 Z") + pen(28, 3990, 30, "#f0a07c") + pen(54, 3987, 20, "#f6c58a") + pen(132, 3992, 24, "#c9a0e6");
+  s += ledge("M398,4566 C350,4552 290,4554 248,4566 C236,4572 240,4580 254,4584 C300,4592 352,4592 398,4590 Z") + pen(272, 4564, 22, "#c9a0e6") + pen(340, 4558, 32, "#f0a07c") + pen(366, 4559, 20, "#f6c58a");
   zonePlate("midnight", 3570, 182, "THE MIDNIGHT ZONE", "1,000 TO 4,000 METRES DOWN");
   // ---- 6. the trench ----
   s += sideWall(4770, SILL, "#555a6c", "#464a5a", { dense: 1, plain: 1 });

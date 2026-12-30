@@ -113,7 +113,7 @@ function start(sc, ctx) {
     <b>No sea friends yet</b><span>Make tiles in Two by Two and your sea friends move in right here.</span><a href="../double-bubble/">Play Two by Two${ctx.ICON.next}</a></div>`);
   sc.setAttribute("aria-label", `The Aquarium. ${got} of ${list.length} sea friends on show.`);
   const deepGame = !(window.ARCADE_HIDDEN || []).includes("trench-lights") && list.some((it) => it.deep);
-  const more = `<a class="mu-dig" href="../double-bubble/">Find more in Two by Two${ctx.ICON.next}</a>${deepGame ? ` <a class="mu-dig" href="../trench-lights/">Find deep-sea friends in Trench Lights${ctx.ICON.next}</a>` : ""}`;
+  const more = `<br><a class="mu-dig" href="../double-bubble/">Find more in Two by Two${ctx.ICON.next}</a>${deepGame ? `<br><a class="mu-dig" href="../trench-lights/">Find deep-sea friends in Trench Lights${ctx.ICON.next}</a>` : ""}`;
   const deepHint = deepGame ? (still ? " Down in the deep, tap the dark water to make their lights twinkle, and try the warm vents." : " Down in the deep, a tap on the dark water makes their little lights twinkle, and the warm vents puff.") : "";
   $("mu-hint").innerHTML = (still ? "Tap a sea friend for its plaque, and try the crab, the clam, the jellies and the chest." : "Tap a sea friend for its plaque. Tap the water to feed them, hold it and they gather round, and try the crab, the clam, the jellies and the chest.") + deepHint + " " + more;
   if (ctx.fillGems) ctx.fillGems();

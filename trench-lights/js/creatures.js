@@ -187,7 +187,7 @@
   } };
 
   // ---- the coelacanth: steel blue with pale blotches, fleshy lobed fins and its tail with the little extra tassel ----
-  ART.coelacanth = { box: [176, 92], art() {
+  function coelacanth(mini) {
     const B = "M8,46 C10,32 30,23 58,23 C92,23 120,31 142,39 L142,55 C120,62 92,69 58,69 C30,69 10,60 8,46Z", BL = "#5d7fae", DK = "#4a6a98", LT = "#88a6cf", SP = "#e9f0f7", RIB = "#3f5d8a", FIN = "#7e9cc8";
     const blot = (x, y, s) => D(smooth([[x - 5 * s, y], [x - 2 * s, y - 4 * s], [x + 4 * s, y - 3 * s], [x + 6 * s, y + 1 * s], [x + 2 * s, y + 4 * s], [x - 4 * s, y + 3 * s]]), SP);
     return `${fan([140, 40], [140, 54], [[150, 26], [158, 30], [162, 40], [162, 54], [158, 64], [150, 68]], FIN, RIB, { band: LT, dip: -.25, tail: 1 })}
@@ -196,23 +196,24 @@
       ${lobe(112, 32, -38, 10, 10, BL, FIN, RIB, { fan: 12, spread: 9 })}
       ${lobe(116, 62, 34, 10, 10, BL, FIN, RIB, { fan: 12, spread: 9 })}
       ${lobe(84, 66, 60, 9, 9, BL, FIN, RIB, { fan: 11, spread: 8 })}
-      ${body(B, BL, `${D("M0,8 H150 V34 C110,30 60,28 0,38Z", DK)}${D("M0,56 C40,66 100,66 150,52 L150,90 L0,90Z", LT)}${scales(40, 142, 30, 64, RIB, 3.4)}${D("M3,16 H34 C38,30 38,60 32,76 H3Z", BL)}${D("M3,56 C14,62 26,64 34,63 L32,76 H3Z", LT)}
-        ${blot(56, 38, 1.1)}${blot(78, 52, 1.2)}${blot(98, 36, 1)}${blot(118, 48, .9)}${blot(66, 60, .8)}${blot(132, 40, .7)}${blot(44, 52, .7)}`)}
+      ${body(B, BL, `${D("M0,8 H150 V34 C110,30 60,28 0,38Z", DK)}${D("M0,56 C40,66 100,66 150,52 L150,90 L0,90Z", LT)}${mini ? "" : scales(40, 142, 30, 64, RIB, 3.4)}${D("M3,16 H34 C38,30 38,60 32,76 H3Z", BL)}${D("M3,56 C14,62 26,64 34,63 L32,76 H3Z", LT)}
+        ${mini ? `${blot(58, 40, 1.6)}${blot(86, 52, 1.6)}${blot(110, 38, 1.4)}${blot(128, 50, 1.1)}` : `${blot(56, 38, 1.1)}${blot(78, 52, 1.2)}${blot(98, 36, 1)}${blot(118, 48, .9)}${blot(66, 60, .8)}${blot(132, 40, .7)}${blot(44, 52, .7)}`}`)}
       ${gill(34, 30, 62, RIB)}
       ${lobe(46, 56, 42, 11, 11, BL, FIN, RIB, { fan: 13, spread: 9 })}
-      ${eye(22, 42, 1.15)}${cheek(25, 52, 3.8)}${smile(14, 52, 4.4)}`;
-  } };
+      ${eye(21, 41, mini ? 1.85 : 1.45)}${cheek(25, 53, mini ? 4.6 : 3.8)}${smile(13, 53, 4.4)}`;
+  }
+  ART.coelacanth = { box: [176, 92], art: () => coelacanth(false), mini: { box: [176, 92], art: () => coelacanth(true) } };
 
   // ---- the oarfish: a long silver ribbon with a red fin all down its back, a red crest and two long oars ----
   function oarfish(len, amp, waves = 7.5) {
-    const L0 = 16, L1 = L0 + len, H0 = 14, mid = (x) => 46 + amp * Math.sin((x - L0) / len * Math.PI * waves / 2.2);
-    const half = (x) => { const u = (x - L0) / len; return u < .05 ? H0 * Math.sqrt(u / .05) : H0 * (1 - Math.pow(Math.max(0, u - .05) / .95, 1.25)) + 1; };
+    const L0 = 18, L1 = L0 + len, H0 = 20, mid = (x) => 58 + amp * Math.sin((x - L0) / len * Math.PI * waves / 2.2);
+    const half = (x) => { const u = (x - L0) / len; return u < .05 ? H0 * Math.sqrt(u / .05) : u < .62 ? H0 * (1 - .12 * (u - .05) / .57) + 1 : H0 * .88 * (1 - Math.pow((u - .62) / .38, 1.4)) + 1; };   // full until about two thirds along, then tapering
     const top = [], bot = [];
     for (let x = L0; x <= L1 + .01; x += len / 44) { top.push([x, mid(x) - half(x)]); bot.push([x, mid(x) + half(x)]); }
     const nose = [L0 - 5, mid(L0) + 2];
     const outline = `M${n(nose[0])},${n(nose[1])} ` + smooth([nose].concat(top), false).replace(/^M[^C]+/, "") + ` L${n(L1 + 3)},${n(mid(L1))} ` + smooth(bot.slice().reverse().concat([nose]), false).replace(/^M[^C]+/, "") + "Z";
     // the long red fin all down the back, from the crest to the tail tip, with its rays
-    const fh = (x) => 9 * (1 - .55 * (x - L0) / len);
+    const fh = (x) => 11 * (1 - .55 * (x - L0) / len);
     const fBase = top.slice(2), fTop = fBase.map(([x, y]) => [x, y - fh(x)]);
     const fin = smooth(fBase.concat([[L1 + 3, mid(L1)]]).concat(fTop.slice().reverse()), false) + "Z";
     let rays = ""; fBase.forEach(([x, y], i) => { rays += `M${n(x)},${n(y)} L${n(fTop[i][0] + 1)},${n(fTop[i][1] + 1.6)} `; });
@@ -220,16 +221,16 @@
     let marks = "", spots = "";
     for (let x = L0 + 26; x < L1 - 24; x += 15) { const y = mid(x), h = half(x); marks += `M${n(x)},${n(y - h * .7)} q4,${n(h * .35)} 0,${n(h * .7)} q-4,${n(h * .35)} 0,${n(h * .7)} `; }
     for (let x = L0 + 33; x < L1 - 30; x += 30) spots += C(x, mid(x) + half(x) * .4, 1.6, "#8299b6") + C(x + 8, mid(x + 8) - half(x + 8) * .25, 1.2, "#8299b6");
-    const hx = L0 + 9, hy = mid(hx) - 1, crestR = [[-6, -40], [2, -44], [10, -42], [17, -36], [23, -28]];
-    const crest = crestR.map(([dx, dy], i) => { const x0 = hx + i * 4, y0 = hy - half(hx + i * 4) + 1;
-      return limb(`M${n(x0)},${n(y0)} C${n(x0 + dx * .2)},${n(y0 + dy * .45)} ${n(x0 + dx * .55 + 4)},${n(y0 + dy * .85)} ${n(x0 + dx + 8)},${n(y0 + dy * .8)}`, "#ec6a52", 2.2) + C(x0 + dx + 8, y0 + dy * .8, 2, "#f38d78"); }).join("");
+    const hx = L0 + 11, hy = mid(hx) - 1, crestR = [[-2, -42], [8, -44], [16, -38], [23, -30]];
+    const crest = crestR.map(([dx, dy], i) => { const x0 = hx + i * 5, y0 = hy - half(hx + i * 5) + 2;
+      return limb(`M${n(x0)},${n(y0)} C${n(x0 + dx * .2)},${n(y0 + dy * .45)} ${n(x0 + dx * .55 + 4)},${n(y0 + dy * .85)} ${n(x0 + dx + 8)},${n(y0 + dy * .8)}`, "#ec6a52", 3.2) + Co(x0 + dx + 8, y0 + dy * .8, 3, "#f38d78", 1.8); }).join("");
     const oar = (dx, dy, k) => { const x0 = hx + 6, y0 = hy + half(hx) - 1, x1 = x0 + dx, y1 = y0 + dy; return limb(`M${x0},${y0} C${n(x0 + dx * .25)},${n(y0 + dy * .8)} ${n(x0 + dx * .7)},${n(y0 + dy * 1.02)} ${n(x1)},${n(y1)}`, "#ec6a52", 1.8) + `<ellipse cx="${n(x1 + 3.4 * k)}" cy="${n(y1 + .4)}" rx="${n(5 * k)}" ry="${n(2.8 * k)}" fill="#f38d78" stroke="${INK}" stroke-width="1.8" transform="rotate(10 ${n(x1)} ${n(y1)})"/>`; };
     return `${crest}${P(fin, "#ec6a52", 2.4)}${Ln(rays, "#c4473c", 1.3)}
       ${oar(Math.min(54, len * .2), 24, 1)}${oar(Math.min(40, len * .15), 17, .85)}
       ${body(outline, "#e6edf4", `${D(`M0,0 H${L1 + 10} V${n(mid(L1) - 1)} L${L1 * .6},${n(mid(L1 * .6) - 3)} L0,${n(mid(L0) - 5)}Z`, "#c3d1e2")}${Ln(marks, "#9aaec8", 1.6)}${spots}`)}
-      ${eye(hx - 1, hy - 1, 1)}${cheek(hx + 5, hy + 6, 3)}${smile(hx - 8, hy + 6, 3.6)}`;
+      ${eye(hx - 2, hy - 2, 1.5)}${cheek(hx + 5, hy + 8, 4)}${smile(hx - 10, hy + 7, 4.2)}`;
   }
-  ART.oarfish = { box: [336, 96], art: () => oarfish(310, 7), mini: { box: [128, 96], art: () => oarfish(104, 13, 3.2) } };
+  ART.oarfish = { box: [336, 116], art: () => oarfish(306, 7), mini: { box: [130, 116], art: () => oarfish(104, 13, 3.2) } };
 
   // ---- the barreleye: a see-through dome on its head, two green barrel eyes looking up through it; its "face" is its nose ----
   ART.barreleye = { box: [124, 98], art() {
@@ -264,21 +265,22 @@
   } };
 
   // ---- the vampire squid: deep red, a cloak of webbed arms with pale soft spines, little ear fins and big eyes ----
-  ART.vampiresquid = { box: [118, 116], art() {
-    const RD = "#b04a58", DK = "#84303f", LT = "#d97a80", TIP = "#3f2433", RIB = "#7a2a38";
+  function vampiresquid(mini) {
+    const RD = mini ? "#c95a64" : "#b04a58", DK = "#84303f", LT = "#d97a80", TIP = "#3f2433", RIB = "#7a2a38";
     const mantle = "M38,52 C34,30 44,10 59,8 C74,10 84,30 80,52Z";
     const cloak = "M30,50 C46,46 72,46 88,50 C100,60 108,74 110,90 C102,88 96,92 92,98 C88,90 80,90 74,100 C70,92 62,92 59,102 C56,92 48,92 44,100 C38,90 30,90 26,98 C22,92 16,88 8,90 C10,74 18,60 30,50Z";
     const arms = "M38,54 C30,66 18,78 10,88 M46,56 C42,70 34,84 28,96 M54,58 C52,72 46,86 44,98 M64,58 C66,72 72,86 74,98 M72,56 C76,70 84,84 90,96 M80,54 C88,66 100,78 108,88";
     let spines = ""; [[38, 54, 10, 88], [46, 56, 28, 96], [54, 58, 44, 98], [64, 58, 74, 98], [72, 56, 90, 96], [80, 54, 108, 88]].forEach(([x0, y0, x1, y1]) => { for (let u = .3; u < .9; u += .2) { const x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u; spines += `M${n(x - 1.6)},${n(y - .6)} L${n(x + 1.6)},${n(y + .6)} `; } });
     const tipDots = [[10, 88], [28, 98], [44, 100], [74, 100], [90, 98], [108, 88]].map(([x, y]) => Co(x, y, 2.6, TIP, 1.6)).join("");
     const fin = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s} 1)">${P("M0,0 C-4,-8 -14,-12 -18,-6 C-20,0 -12,6 0,4Z", RD, 2.4)}${Ln("M-3,0 L-13,-5 M-3,2 L-14,0", RIB, 1.3)}</g>`;
-    return `${body(cloak, RD, `${D("M0,80 C30,86 90,86 118,80 V116 H0Z", DK)}${Ln(arms, RIB, 1.8)}${Ln(spines, "#f3d6d2", 1.6)}`)}
+    return `${body(cloak, RD, `${D("M0,80 C30,86 90,86 118,80 V116 H0Z", DK)}${Ln(arms, RIB, 1.8)}${mini ? "" : Ln(spines, "#f3d6d2", 1.6)}`)}
       ${tipDots}
       ${fin(40, 22, 1)}${fin(78, 22, -1)}
       ${body(mantle, RD, `${D("M30,8 C44,2 74,2 88,8 C82,20 70,22 59,22 C48,22 36,20 30,8Z", LT)}${C(50, 16, 1.8, "#e89aa0")}${C(66, 14, 1.5, "#e89aa0")}${C(60, 32, 1.4, "#e89aa0")}`)}
       ${glow(36, 28, 1.8, "#bfe6ff", "#eef8ff")}${glow(82, 28, 1.8, "#bfe6ff", "#eef8ff")}
-      ${C(50, 45, 5.6, "#9fc8ef")}${C(68, 45, 5.6, "#9fc8ef")}${eye(50, 45, 1.15)}${eye(68, 45, 1.15)}${cheek(43, 53, 3.2)}${cheek(75, 53, 3.2)}${smile(59, 53, 4.6)}`;
-  } };
+      ${C(50, 45, mini ? 7 : 5.6, "#9fc8ef")}${C(68, 45, mini ? 7 : 5.6, "#9fc8ef")}${eye(50, 45, mini ? 1.4 : 1.15)}${eye(68, 45, mini ? 1.4 : 1.15)}${cheek(43, 54, 3.2)}${cheek(75, 54, 3.2)}${smile(59, 54, 4.6)}`;
+  }
+  ART.vampiresquid = { box: [118, 116], art: () => vampiresquid(false), mini: { box: [118, 116], art: () => vampiresquid(true) } };
 
   // ---- the lanternfish: the aquarium's own lanternfish (its scenery plaything), as a specimen: rows of little lights ----
   const LANTERN_LIGHTS = [[32, 59.5, 1], [43, 62, 1], [54, 62.2, 1], [65, 59.8, 1], [76, 55.6, .95], [86, 51, .85], [50, 52, .85], [62, 51.4, .85], [74, 48.6, .8], [16, 52, .9]];
@@ -296,25 +298,26 @@
   } };
 
   // ---- the comb jelly: a clear egg with eight rainbow comb rows, two long feathery tentacles ----
-  ART.combjelly = { box: [92, 140], art() {
+  function combjelly(mini) {
     const BODY = "M46,6 C64,6 74,24 74,42 C74,62 62,74 46,74 C30,74 18,62 18,42 C18,24 28,6 46,6Z";
-    const RB = ["#ff9fb8", "#ffd36a", "#8fe0a8", "#8fd0ff", "#c6a8f2"];
-    const row = (pts) => { let s = ""; for (let i = 0; i < pts.length - 1; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1]; s += Ln(`M${n(x0)},${n(y0)} L${n(x1)},${n(y1)}`, RB[i % RB.length], 3.4); } return s; };
+    const RB = ["#ff7a96", "#ffc23d", "#52cf7c", "#4aa8ef", "#a77ee6"];
+    const row = (pts) => { let s = ""; for (let i = 0; i < pts.length - 1; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1]; s += Ln(`M${n(x0 + (x1 - x0) * .12)},${n(y0 + (y1 - y0) * .12)} L${n(x0 + (x1 - x0) * .88)},${n(y0 + (y1 - y0) * .88)}`, RB[i % RB.length], mini ? 4.6 : 3.8); } return s; };
     const meridian = (k) => { const out = []; for (let t = .08; t <= .92; t += .07) { const a = Math.PI * t, x = 46 + k * Math.sin(a) * 27, y = 40 - Math.cos(a) * 33; out.push([x, y]); } return out; };
     // the two long feathery tentacles, trailing and swaying, side filaments all along them
-    const tent = (x, y, dir) => { const pts = [[x, y], [x + dir * 6, y + 16], [x - dir * 2, y + 32], [x + dir * 6, y + 48], [x + dir * 1, y + 64]];
+    const tent = (x, y, dir) => { const pts = mini ? [[x, y], [x + dir * 6, y + 10], [x + dir * 2, y + 20]] : [[x, y], [x + dir * 6, y + 16], [x - dir * 2, y + 32], [x + dir * 6, y + 48], [x + dir * 1, y + 64]];
       const d = smooth(pts, false); let side = "";
-      for (let i = 0; i < 9; i++) { const u = (i + 1) / 10, j = Math.min(pts.length - 2, Math.floor(u * (pts.length - 1))), f = u * (pts.length - 1) - j, px = pts[j][0] + (pts[j + 1][0] - pts[j][0]) * f, py = pts[j][1] + (pts[j + 1][1] - pts[j][1]) * f, l = 8 - i * .5;
+      for (let i = 0; i < (mini ? 3 : 9); i++) { const u = (i + 1) / (mini ? 4 : 10), j = Math.min(pts.length - 2, Math.floor(u * (pts.length - 1))), f = u * (pts.length - 1) - j, px = pts[j][0] + (pts[j + 1][0] - pts[j][0]) * f, py = pts[j][1] + (pts[j + 1][1] - pts[j][1]) * f, l = 8 - i * .5;
         side += `M${n(px)},${n(py)} q${n(dir * l * .7)},${n(l * .1)} ${n(dir * l)},${n(l * .8)} `; }
       return Ln(side, "#f6b8c8", 1.5) + limb(d, "#f6b8c8", 2.2); };
     return `${tent(30, 60, -1)}${tent(62, 60, 1)}
-      ${D(BODY, "#e6f4fb", .82)}${clip(BODY, `${D("M0,54 C20,64 70,64 92,54 V80 H0Z", "#d2e9f5")}${C(46, 46, 9, "#f7dbe6", .9)}`)}
+      ${D(BODY, mini ? "#b9e4ec" : "#cdeef2", .92)}${clip(BODY, `${D("M0,54 C20,64 70,64 92,54 V80 H0Z", mini ? "#a3d6e2" : "#b8e0ea")}${C(46, 46, 9, "#f7dbe6", .9)}`)}
       ${row(meridian(-1))}${row(meridian(-.45))}${row(meridian(.45))}${row(meridian(1))}
       ${Ln("M34,16 C38,12 42,10 46,10", CREAM, 2.4, .95)}
-      <path d="${BODY}" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="${BODY}" fill="none" stroke="${INK}" stroke-width="${mini ? 3.4 : 2.8}" stroke-linejoin="round"/>
       ${Co(46, 8, 2.4, "#ffe58a", 1.6)}
       ${eye(39.5, 44, .9)}${eye(52.5, 44, .9)}${cheek(34.5, 50, 2.8)}${cheek(57.5, 50, 2.8)}${smile(46, 49.5, 4)}`;
-  } };
+  }
+  ART.combjelly = { box: [92, 140], art: () => combjelly(false), mini: { box: [92, 96], art: () => combjelly(true) } };
 
   // ======================= the API =======================
   const byId = {}; LIST.forEach((e) => { byId[e.id] = e; });

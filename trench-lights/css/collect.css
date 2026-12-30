@@ -1,7 +1,7 @@
 /* Trench Lights: the deep-sea friends (js/collect.js): the found moment, a friend's card, the book, the menu row */
 
 /* ---------- the moment ---------- */
-.tlc-moment { position: absolute; inset: 0; z-index: 12; display: grid; place-items: center; background: rgba(10, 20, 40, .28); animation: tlc-fade .25s ease-out; }
+.tlc-moment { position: absolute; inset: 0; z-index: 12; display: grid; place-items: center; background: rgba(10, 20, 40, .66); animation: tlc-fade .25s ease-out; }
 .tlc-moment.bye { opacity: 0; transition: opacity .25s ease-in; }
 .tlc-m-in { display: flex; flex-direction: column; align-items: center; gap: 6px; transform: translateY(-6%); }
 .tlc-m-friend { position: relative; width: min(210px, 56vw); aspect-ratio: 1; border: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center; }
@@ -53,7 +53,7 @@
 .tlc-art svg { display: block; max-width: 100%; max-height: 100%; width: 100%; height: 100%; }
 .tlc-cell b { font-size: 13.5px; font-weight: 600; line-height: 1.12; text-align: center; color: #5a4636; }
 .tlc-cell.missing b { color: #8a6a55; font-weight: 500; }
-.tlc-cell small { font-size: 11.5px; color: #8a6a55; margin-top: -3px; }
+.tlc-cell small { font-size: 10.5px; color: #a8917f; margin-top: -3px; }
 .tlc-museum { display: flex; width: fit-content; margin: 14px auto 0; text-decoration: none; font-size: 15px; }
 
 /* ---------- the menu row and the little book button ---------- */

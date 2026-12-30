@@ -109,21 +109,21 @@
   }
   // the clear bubble: a faint fill, the house outline, a pale inner rim and one flat highlight; the friend inside, bobbing
   function bubble(c, x, y, r, id, t, o = {}) {
-    r *= 1.08;   // a touch bigger than a lantern, so the friend inside reads on a phone
+    r *= 1.12;   // a touch bigger than a lantern, so the friend inside reads on a phone
     c.save(); c.translate(x, y); if (o.rot) c.rotate(o.rot * 0.3);
-    c.beginPath(); c.arc(0, 0, r * 0.94, 0, Math.PI * 2); c.fillStyle = "rgba(205,233,248,0.22)"; c.fill();
+    c.beginPath(); c.arc(0, 0, r * 0.94, 0, Math.PI * 2); c.fillStyle = "rgba(220,242,252,0.42)"; c.fill();
     const im = id ? imgOf(id) : null;
     if (im && im.complete && im.naturalWidth) {
-      const [w, h] = DP.box(id, true), m = DP.MARGIN, k = Math.min(r * 1.56 / (w + 2 * m), r * 1.4 / (h + 2 * m)), bob = reduce ? 0 : Math.sin(t * 2.1) * r * 0.05;
+      const [w, h] = DP.box(id, true), m = DP.MARGIN, k = Math.min(r * 1.78 / (w + 2 * m), r * 1.62 / (h + 2 * m)), bob = reduce ? 0 : Math.sin(t * 2.1) * r * 0.05;
       c.save(); c.beginPath(); c.arc(0, 0, r * 0.9, 0, Math.PI * 2); c.clip();
       c.drawImage(im, -(w + 2 * m) * k / 2, -(h + 2 * m) * k / 2 + bob, (w + 2 * m) * k, (h + 2 * m) * k); c.restore();
     }
-    c.lineWidth = Math.max(1.6, r * 0.11); c.strokeStyle = ART.O || "#7a4e32"; c.beginPath(); c.arc(0, 0, r * 0.94, 0, Math.PI * 2); c.stroke();
+    c.lineWidth = Math.max(2, r * 0.14); c.strokeStyle = ART.O || "#7a4e32"; c.beginPath(); c.arc(0, 0, r * 0.94, 0, Math.PI * 2); c.stroke();
     c.lineWidth = Math.max(1, r * 0.07); c.strokeStyle = "rgba(232,246,255,0.8)"; c.beginPath(); c.arc(0, 0, r * 0.8, 0, Math.PI * 2); c.stroke();
     c.lineWidth = Math.max(1.4, r * 0.14); c.lineCap = "round"; c.strokeStyle = "#fffdf8"; c.beginPath(); c.arc(0, 0, r * 0.66, Math.PI * 1.12, Math.PI * 1.42); c.stroke();
     c.fillStyle = "#fffdf8"; c.beginPath(); c.arc(r * 0.46, -r * 0.5, r * 0.08, 0, Math.PI * 2); c.fill();
     // a little twinkle that goes round, so it reads as special among the lanterns
-    if (!reduce && !o.still) { const a = t * 1.3, sx = Math.cos(a) * r * 1.08, sy = Math.sin(a) * r * 1.08, s = r * 0.18 * (0.75 + 0.25 * Math.sin(t * 5));
+    if (!reduce && !o.still) { const a = t * 1.3, sx = Math.cos(a) * r * 1.08, sy = Math.sin(a) * r * 1.08, s = r * 0.28 * (0.75 + 0.25 * Math.sin(t * 5));
       c.fillStyle = "#fff4c4"; c.beginPath(); c.moveTo(sx, sy - s); c.quadraticCurveTo(sx, sy, sx + s, sy); c.quadraticCurveTo(sx, sy, sx, sy + s); c.quadraticCurveTo(sx, sy, sx - s, sy); c.quadraticCurveTo(sx, sy, sx, sy - s); c.fill(); }
     c.restore();
   }
@@ -227,14 +227,14 @@
       const mine = all.filter((e) => e.zone === z.id); if (!mine.length) return;
       h += `<h3 class="tlc-zone">${esc(z.name)}<small>${esc(NOTE[z.id] || "")}</small></h3><div class="tlc-grid">`;
       mine.forEach((e) => { const f = has(e.id);
-        h += f ? `<button type="button" class="tlc-cell z-${e.zone}" data-id="${e.id}"><span class="tlc-art">${DP.draw(e.id)}</span><b>${esc(e.name)}</b>${fresh.includes(e.id) ? `<i class="tlc-new dot">New!</i>` : ""}</button>`
-          : `<div class="tlc-cell missing z-${e.zone}"><span class="tlc-art">${DP.draw(e.id, { ghost: "#5a7fa8" })}</span><b>Not found yet</b><small>${esc((DP.TIERS[e.tier] || {}).name || "")}</small></div>`; });
+        h += f ? `<button type="button" class="tlc-cell z-${e.zone}" data-id="${e.id}"><span class="tlc-art">${DP.draw(e.id, { mini: e.size === "long" })}</span><b>${esc(e.name)}</b>${fresh.includes(e.id) ? `<i class="tlc-new dot">New!</i>` : ""}</button>`
+          : `<div class="tlc-cell missing z-${e.zone}"><span class="tlc-art">${DP.draw(e.id, { ghost: "#5a7fa8", mini: e.size === "long" })}</span><b>Not found yet</b><small>${esc((DP.TIERS[e.tier] || {}).name || "")}</small></div>`; });
       h += `</div>`;
     });
     const m = modal("tlcBook", `<section class="tlc-book" role="dialog" aria-labelledby="tlcBookH">
       <div class="tlc-top"><button type="button" class="btn" data-close>Back</button><h2 id="tlcBookH">Deep-sea friends</h2></div>
       <p class="tlc-count">${got} of ${all.length} found</p>
-      <p class="tlc-odds">A special bubble with a friend inside turns up on about one layout in three, and never more than two go by without one. Pop a match beside it, or drop it, to find who's inside. It is always someone new until you have them all. Common friends turn up most, rare ones less often.</p>
+      <p class="tlc-odds">A friend's bubble turns up about one layout in three, never three in a row without. Pop a match beside it, or drop it. Always someone new until you have them all.</p>
       ${h}
       ${museum ? `<a class="btn tlc-museum" href="../arcade/museum.html#aquarium">See them in the museum's aquarium</a>` : ""}
       <div class="card-btns"><button type="button" class="btn primary" data-close>Back to the dive</button></div></section>`, "tlc-book-wrap");

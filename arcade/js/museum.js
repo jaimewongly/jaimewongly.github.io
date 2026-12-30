@@ -42,7 +42,7 @@
     if (CAKE_URL[i] === undefined) { try { CAKE_URL[i] = window.FF_STICKERS.cupcake[i]() || ""; } catch (e) { CAKE_URL[i] = ""; } }
     return CAKE_URL[i];
   };
-  const artOf = (kind, it) => it.deep ? (DP ? DP.draw(it.id) : "<svg viewBox=\"0 0 10 10\"></svg>") : kind === "fish" ? F.draw(it.id)
+  const artOf = (kind, it) => it.deep ? (DP ? DP.draw(it.id, { mini: it.size === "long" }) : "<svg viewBox=\"0 0 10 10\"></svg>") : kind === "fish" ? F.draw(it.id)
     : kind === "cupcake" ? (cakeUrl(it.tier - 1) ? `<img src="${cakeUrl(it.tier - 1)}" alt="">` : "<svg viewBox=\"0 0 10 10\"></svg>")
     : kind === "fossil" ? fossilArt(it.id, !it.found)
     : `<img src="${esc(it.img)}" alt="" loading="lazy" decoding="async">`;
@@ -870,7 +870,7 @@
         ${st.got < st.of ? `<p class="fact mu-small">Dig for the rest in Hoodoo Digs.</p>` : ""}${nav(n + 1, sets.length, "dinosaur")}${close}`;
     }
     const R = ROOMS[route.room], it = list[card.i], bg = it.deep ? ({ twilight: "#3a6390", midnight: "#2c4b75", trench: "#3d5478" }[it.zone] || "#3a6390") : { fish: "#cfeaf7", cupcake: "#fff1dc", beetle: "#e7f1cf", fossil: "#f3e3c4" }[R.kind];
-    return `<div class="art${it.found ? "" : " locked"}" style="background:${bg}">${artOf(R.kind, it)}${it.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</div>
+    return `<div class="art${it.found ? "" : " locked"}" style="background:${bg}">${it.deep && DP ? DP.draw(it.id) : artOf(R.kind, it)}${it.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</div>
       <h2 id="mu-card-h">${it.found ? esc(it.name) : "Not found yet"}</h2>${it.found ? `<span class="from">${esc(it.from)}</span>` : ""}<span class="flo">${A.ICON.flourish}</span>
       <p class="fact">${esc(it.found ? it.fact : it.how)}</p>${list.length > 1 ? nav(card.i + 1, list.length, "plaque") : ""}${close}`;
   }
