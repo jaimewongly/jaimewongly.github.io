@@ -386,9 +386,11 @@
   function stopDances() { Object.keys(dances).forEach((id) => { const q = dances[id]; cancelAnimationFrame(q.raf); q.stop(); delete dances[id]; }); }
   function dinoDance(sc, id) {
     if (drop || dances[id]) return;
-    const g = sc.querySelector(`.md-sk[data-set="${id}"]`), st = D.dinos().find((q) => q.id === id); if (!g || !st) return;
+    // a Hoodoo Digs skeleton (.md-sk), or one in the Strata wing (.ms-sk), which dances the same way
+    const g = sc.querySelector(`.md-sk[data-set="${id}"]`) || sc.querySelector(`.ms-sk[data-set="${id}"]`);
+    const st = D.dinos().find((q) => q.id === id) || (D.strata ? D.strata().find((q) => q.id === id) : null); if (!g || !st) return;
     const still = calm(), b = g.getBBox(), cx = b.x + b.width / 2, foot = b.y + b.height;
-    const sp = MD.SPOT[id], k = sp ? sp[1] / 240 : 1, sh = (id === "brachio" ? 146 : 130) * k;   // the skeleton's height, the Brachiosaurus without his long neck
+    const sp = MD.SPOT[id], k = sp ? sp[1] / 240 : 1, sh = sp ? (id === "brachio" ? 146 : 130) * k : b.height;   // the skeleton's height, the Brachiosaurus without his long neck
     const jaw = g.querySelector("g.fd-jaw"), mjaw = g.querySelector("mask g[data-hx]");   // the jaw, and its copy in the bone texture's mask
     const hinge = jaw ? `${jaw.dataset.hx} ${jaw.dataset.hy}` : "0 0";
     const set = (y, r, open) => { g.setAttribute("transform", y || r ? `translate(0 ${(-y).toFixed(2)}) rotate(${r.toFixed(2)} ${cx.toFixed(1)} ${foot.toFixed(1)})` : "");
