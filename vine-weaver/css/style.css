@@ -5,7 +5,7 @@
 }
 html, body { margin: 0; height: 100%; }
 html { overflow-x: hidden; overscroll-behavior: none; }   /* the overflow-clip pattern (game-ui.md) */
-body { overflow-x: clip; background: #9c4f39; color: var(--text); font-family: Fredoka, "Trebuchet MS", sans-serif;
+body { overflow-x: clip; background: #7db3ad; color: var(--text); font-family: Fredoka, "Trebuchet MS", sans-serif;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 .page-wall { position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 0; display: block; pointer-events: none; }
 

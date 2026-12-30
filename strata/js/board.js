@@ -31,7 +31,7 @@ window.STRATA_BOARD = (() => {
       const p = rnd();
       if (p < 0.18 && c > 0) g[r][c].k = g[r][c - 1].k; else if (p < 0.32 && r > 0) g[r][c].k = g[r - 1][c].k;
     }
-    const b = { C, R, g, kinds, diff: o.diff || "medium", layer: o.layer || 0, score: 0 };
+    const b = { C, R, g, kinds, diff: o.diff || "medium", layer: o.layer || 0, score: 0, min: o.min || 2 };
     const spots = []; for (let r = 1; r < R - 1; r++) for (let c = 0; c < C; c++) spots.push([r, c]);
     const take = (filter) => { const ok = spots.filter(filter || (() => true)); if (!ok.length) return null; const s = ok[Math.floor(rnd() * ok.length)]; spots.splice(spots.indexOf(s), 1); return s; };
     // fossils (and stuck ones carried down) in the top rows, never two in a column
@@ -69,16 +69,16 @@ window.STRATA_BOARD = (() => {
   function groupAt(b, r, c) {
     const x = at(b, r, c); if (!x) return [];
     if (x.sp === "thunder") return [[r, c]];
-    if (isRock(x)) { const g = flood(b, r, c, x.k); return g.length >= 2 ? g : []; }
+    if (isRock(x)) { const g = flood(b, r, c, x.k); return g.length >= (b.min || 2) ? g : []; }
     if (x.sp === "crystal") {   // a crystal joins the biggest group touching it
       let best = [];
       for (let k = 0; k < b.kinds; k++) { const g = flood(b, r, c, k); if (g.length > best.length) best = g; }
-      return best.length >= 2 ? best : [];
+      return best.length >= (b.min || 2) ? best : [];
     }
     return [];
   }
   function hasMove(b) {
-    for (let r = 0; r < b.R; r++) for (let c = 0; c < b.C; c++) { const x = b.g[r][c]; if (!x) continue; if (x.sp === "thunder") return true; if ((isRock(x) || x.sp === "crystal") && groupAt(b, r, c).length >= 2) return true; }
+    for (let r = 0; r < b.R; r++) for (let c = 0; c < b.C; c++) { const x = b.g[r][c]; if (!x) continue; if (x.sp === "thunder") return true; if ((isRock(x) || x.sp === "crystal") && groupAt(b, r, c).length) return true; }
     return false;
   }
   const left = (b) => b.g.flat().filter((x) => x && x.sp !== "fossil").length;
@@ -109,32 +109,53 @@ window.STRATA_BOARD = (() => {
     }
   }
 
+  // a tap crumbles its group (wave 0). Specials caught in a crumble go off one after another as a chain reaction, each
+  // its own wave: a thunder stone breaks the 8 round it, a fault line crumbles every block of its rock, a gold seam
+  // makes its wave worth 3 times, a rockfall brings a new row. Falling rock never matches by itself (Destructo's rule).
   function tap(b, r, c, rnd) {
     const x = at(b, r, c); if (!x) return null;
     const grp = groupAt(b, r, c); if (!grp.length) return null;
     const steps = [], freed = [], specials = [];
-    let pts = 0;
-    const gone = new Map();   // id -> { r, c, id }
-    const kill = (rr, cc) => { const y = b.g[rr][cc]; if (!y || y.sp === "fossil") return; gone.set(y.id, { r: rr, c: cc, id: y.id, k: y.k, sp: y.sp }); b.g[rr][cc] = null; };
+    let pts = 0, size = 0, queue = [], wave = null, gold = false;
+    b._fall = false;
+    const kill = (rr, cc) => {
+      const y = b.g[rr][cc]; if (!y || y.sp === "fossil") return;
+      wave.set(y.id, { r: rr, c: cc, id: y.id, k: y.k, sp: y.sp }); b.g[rr][cc] = null;
+      if (y.sp === "thunder") queue.push({ sp: "thunder", r: rr, c: cc });
+      else if (y.sp === "fault") queue.push({ sp: "fault", k: y.k, r: rr, c: cc });
+      else if (y.sp === "gold") gold = true;
+      else if (y.sp === "fall") b._fall = true;
+    };
+    const blast = (rr, cc) => { for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (dr || dc) { const y = at(b, rr + dr, cc + dc); if (y) { if (y.sp === "thunder" && !specials.includes("thunder2")) specials.push("thunder2"); kill(rr + dr, cc + dc); } } };
+    // wave 0: the tap itself
+    wave = new Map();
     if (x.sp === "thunder") {
       specials.push("thunder");
-      kill(r, c);
-      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (dr || dc) { const y = at(b, r + dr, c + dc); if (y) { if (y.sp === "thunder" && !specials.includes("thunder2")) specials.push("thunder2"); kill(r + dr, c + dc); } }
-      pts = points(gone.size);
+      kill(r, c); queue = []; blast(r, c);
     } else {
       const cells = grp.map(([rr, cc]) => b.g[rr][cc]);
-      const kind = cells.find(isRock).k;
-      let mult = 1, fault = false, fall = false;
-      cells.forEach((y) => { if (y.sp === "gold") mult = 3; if (y.sp === "fault") fault = true; if (y.sp === "fall") fall = true; });
-      if (mult > 1) specials.push("gold"); if (fault) specials.push("fault"); if (fall) specials.push("fall");
       if (cells.some((y) => y.sp === "set")) specials.push("setclear");
       if (cells.some((y) => y.sp === "crystal")) specials.push("crystal");
-      pts = points(grp.length) * mult;
       grp.forEach(([rr, cc]) => kill(rr, cc));
-      if (fault) for (let rr = 0; rr < b.R; rr++) for (let cc = 0; cc < b.C; cc++) { const y = b.g[rr][cc]; if (y && y.k === kind) kill(rr, cc); }
-      b._fall = fall;
     }
-    steps.push({ kind: "crumble", cells: [...gone.values()] });
+    const w0 = wave.size;
+    pts += points(x.sp === "thunder" ? w0 : grp.length) * (gold ? 3 : 1);
+    if (gold) specials.push("gold"); if (b._fall) specials.push("fall");
+    if (queue.some((q) => q.sp === "fault")) specials.push("fault");
+    steps.push({ kind: "crumble", wave: 0, cells: [...wave.values()] }); size += wave.size;
+    // the chain reaction
+    let n = 0;
+    while (queue.length && n < 12) {
+      n++;
+      const go = queue; queue = []; wave = new Map(); gold = false;
+      go.forEach((q) => { if (q.sp === "thunder") { if (!specials.includes("thunder")) specials.push("thunder"); blast(q.r, q.c); } else { if (!specials.includes("fault")) specials.push("fault"); for (let rr = 0; rr < b.R; rr++) for (let cc = 0; cc < b.C; cc++) { const y = b.g[rr][cc]; if (y && y.k === q.k) kill(rr, cc); } } });
+      if (gold && !specials.includes("gold")) specials.push("gold");
+      if (b._fall && !specials.includes("fall")) specials.push("fall");
+      if (!wave.size) continue;
+      pts += points(wave.size) * (gold ? 3 : 1);
+      steps.push({ kind: "crumble", wave: n, from: go.map((q) => ({ sp: q.sp, r: q.r, c: q.c })), cells: [...wave.values()] }); size += wave.size;
+    }
+    const chain = steps.length;
     // setting stones count down; at 0 they set into ironstone
     const ticked = [], set = [];
     for (let rr = 0; rr < b.R; rr++) for (let cc = 0; cc < b.C; cc++) { const y = b.g[rr][cc]; if (y && y.sp === "set") { y.n--; ticked.push(y.id); if (y.n <= 0) { y.sp = "iron"; y.k = -1; set.push({ id: y.id, r: rr, c: cc }); } } }
@@ -155,7 +176,7 @@ window.STRATA_BOARD = (() => {
       if (add.length) steps.push({ kind: "add", cells: add });
     }
     b.score += pts;
-    return { steps, points: pts, freed, specials, size: gone.size };
+    return { steps, points: pts, freed, specials, size, chain };
   }
 
   const clone = (b) => JSON.parse(JSON.stringify(b));
