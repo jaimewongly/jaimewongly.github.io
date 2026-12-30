@@ -53,34 +53,48 @@
     inside += K.insetLine(pts.slice(2, 22), [cx, cy], .86, K.mix(C[0], "#fffdf8", .4)) + K.C(nv[0], nv[1], K.mini ? 2 : 1.6, "#b7cf8e");
     return K.F(d, C[0]) + K.clip(d, inside) + K.outline(d, K.FW * .9);
   }
+  // (redrawn 2026-12-30, batch 5) The raised leaves are shallow CUPS held high on long prickly stalks: each shows its
+  // pale blue-green underside as a rim below the top, a silver bead of rain rolling in it. A young leaf still ROLLED
+  // up like a scroll rises on its own stalk. The big flower is a cup of broad pointed petals in two layers, blush pink
+  // fading to cream at the base, round the flat-topped golden seed pod and its fringe of stamens; a fat bud beside it,
+  // and an old seed head (a green "shower head" with seeds in its holes) nodding on the left.
   reg("lotus", { name: "Sacred lotus", zone: "pond", size: "m",
     fact: "Lotus leaves shed water so well that raindrops roll off and carry the dust away with them: a self-cleaning leaf." }, [224, 232], (K) => {
     let s = water(K, 4, 220, 194, 230);
     const stalk = (pts, w = 3) => K.stem(pts, w, w * .8, "#7f9c58", { band: "#9cb873" });
+    // a raised leaf held as a shallow cup: its pale underside rim shows below the top, a bead of rain on it
+    const cupPad = (cx, cy, rx, ry, f = {}) => { const und = ellPts(cx, cy + ry * .55, rx * .9, ry * .95, 40, f.rot || 0, (t) => .03 * Math.sin(t * 7 + (f.ph || 0)));
+      let o = shape(K, und, "#a9c49a", K.mini ? "" : K.L(`M${K.n(cx - rx * .6)},${K.n(cy + ry * 1.2)} Q${K.n(cx)},${K.n(cy + ry * 1.7)} ${K.n(cx + rx * .6)},${K.n(cy + ry * 1.2)}`, "#8fae80", 1, .8), K.FW * .9);
+      o += lotusPad(K, cx, cy, rx, ry, f);
+      if (f.bead) o += ell(K, cx + f.bead[0], cy + f.bead[1], 3.2 * (K.mini ? 1.3 : 1), 2.4 * (K.mini ? 1.3 : 1), "#dfe9e4", .7) + (K.mini ? "" : K.C(cx + f.bead[0] - 1, cy + f.bead[1] - .8, .8, "#f6f2ea"));
+      return o; };
     // the floating leaf, then the stalks, then the raised leaves
-    s += ripple(K, 168, 210, 40) + lotusPad(K, 168, 206, 38, 8.4, { nx: -2, ph: 1 });
-    s += stalk([[62, 214], [60, 170], [62, 124]], 3.2) + stalk([[184, 204], [182, 180], [178, 154]], 2.8);
-    s += stalk([[44, 214], [42, 150], [38, 92]], 2.4) + stalk([[146, 214], [148, 150], [152, 78]], 2.4);
-    s += ripple(K, 62, 214, 9) + ripple(K, 44, 215, 6);
-    s += lotusPad(K, 178, 150, 32, 10, { nx: 1, ny: 1, ph: 2.2 }) + lotusPad(K, 62, 120, 44, 13.5, { nx: 2, ny: 1 });
-    // the ripe seed head (a flat-topped green cone with a few seeds), on the left
-    s += shape(K, [[28, 86], [30, 93], [36.6, 101], [39.4, 101], [46, 93], [48, 86]], "#9fb46a", (d) => K.F("M38,80 H52 V104 H38Z", "#b6c77c"));
-    s += ell(K, 38, 86, 10, 3.6, "#b9c97c") + [[34, 86], [38, 84.6], [42, 86.4], [37, 87.6]].map(([x, y]) => K.C(x, y, K.mini ? 1.4 : 1.1, "#6f8a45")).join("");
+    s += ripple(K, 176, 212, 36) + lotusPad(K, 176, 208, 34, 7.6, { nx: -2, ph: 1 });
+    s += stalk([[62, 214], [60, 170], [62, 128]], 3.2) + stalk([[188, 206], [186, 180], [180, 150]], 2.8) + stalk([[34, 214], [32, 150], [30, 98]], 2.4) + stalk([[150, 214], [152, 150], [156, 82]], 2.4);
+    s += stalk([[204, 214], [204, 170], [200, 124]], 2.2);
+    s += ripple(K, 62, 214, 9) + ripple(K, 34, 215, 6) + ripple(K, 114, 214, 8) + ripple(K, 150, 215, 6);
+    // the young leaf, still rolled up like a scroll, on its own stalk
+    const scroll = K.sm([[196, 124], [199, 112], [203, 100], [206, 92], [209, 100], [208, 114], [204, 126]]);
+    s += K.F(scroll, "#86ab78") + K.clip(scroll, K.F("M204,88 H214 V130 H204Z", "#a6c494") + K.L("M201,122 Q206,108 207,94", "#5f8a5a", K.mini ? 1.3 : 1, .9)) + K.outline(scroll, K.FW * .85);
+    s += cupPad(180, 146, 32, 9.4, { nx: 1, ny: 1, ph: 2.2, bead: [8, -1] }) + cupPad(62, 122, 46, 13, { nx: 2, ny: 1, bead: [-14, 2] });
+    // the old seed head: a flat-topped green cone nodding over, seeds sitting in the holes of its top
+    s += shape(K, [[20, 90], [22, 97], [28.6, 105], [31.4, 105], [38, 97], [40, 90]], "#9fb46a", (d) => K.F("M30,84 H44 V108 H30Z", "#b6c77c"));
+    s += ell(K, 30, 90, 10, 3.6, "#b9c97c") + [[26, 90], [30, 88.6], [34, 90.4], [29, 91.6], [33, 88]].map(([x, y]) => K.C(x, y, K.mini ? 1.4 : 1.1, "#6f8a45")).join("");
     // the bud: a closed pointed teardrop of petals with green bracts at its base
-    const BUD = "#ecbcc0", BUDB = "#f4dfc8";
-    s += shape(K, [[152, 50], [158, 60], [160, 70], [156, 78], [148, 78], [144, 70], [146, 60]], BUD, K.F("M140,66 H164 V82 H140Z", BUDB) + K.L("M150,56 Q147,68 149,78 M154,56 Q158,68 155,78", "#d6979e", K.mini ? 1.2 : .9, .9));
-    s += K.petal([152, 80], -128, 8, 3, "#8aa860", { shape: "lance" }) + K.petal([152, 80], -52, 8, 3, "#8aa860", { shape: "lance" });
-    // the flower: back petals, the seed pod with its fringe of stamens, front petals
-    const fx = 112, fy = 98, PET = "#efc2c6", PB = "#f6e3c8", PV = "#d9979f", fk = K.mini ? 1.2 : 1;
-    s += stalk([[114, 214], [113, 160], [fx, fy + 4]], 3);
+    const BUD = "#e6aeb6", BUDB = "#f4dfc8";
+    s += shape(K, [[156, 48], [163, 60], [165, 72], [160, 82], [152, 82], [147, 72], [149, 60]], BUD, K.F("M140,68 H168 V86 H140Z", BUDB) + K.L("M153,54 Q150,68 152,82 M159,54 Q162,68 158,82", "#cf8e98", K.mini ? 1.2 : .9, .9));
+    s += K.petal([156, 84], -128, 8, 3, "#8aa860", { shape: "lance" }) + K.petal([156, 84], -52, 8, 3, "#8aa860", { shape: "lance" });
+    // the flower: back petals, the seed pod with its fringe of stamens, front petals (bigger and fuller)
+    const fx = 110, fy = 100, PET = "#eab6bc", PB = "#f6e3c8", PV = "#d38d98", fk = K.mini ? 1.25 : 1.1;
+    s += stalk([[112, 214], [111, 160], [fx, fy + 4]], 3.2);
     const pf = { shape: "elliptic", band: PB, bandK: .56, bandW: .78, veins: 3, vein: PV, tipX: 2 };
-    [[-122, 31], [-90, 33], [-58, 31]].forEach(([a, l]) => { s += K.petal([fx, fy], a, l * fk, 10.5 * fk, "#e9b3b9", pf); });
-    const py = fy - 23 * fk;
+    [[-138, 30], [-110, 34], [-70, 34], [-42, 30]].forEach(([a, l]) => { s += K.petal([fx, fy], a, l * fk, 10.5 * fk, "#e2a4ad", pf); });
+    const py = fy - 17 * fk;
     s += shape(K, [[fx - 9 * fk, py], [fx - 5 * fk, py + 11 * fk], [fx + 5 * fk, py + 11 * fk], [fx + 9 * fk, py]], "#d4c95a");
-    if (!K.mini) s += K.L([-8, -5, -2, 2, 5, 8].map((x) => `M${fx + x},${py + 2} l${x * .25},-4`).join(" "), "#e9b44c", 1.2, 1);
+    if (!K.mini) s += K.L([-10, -7, -4, -1, 2, 5, 8, 11].map((x) => `M${fx + x},${py + 3} l${x * .3},-5`).join(" "), "#e9b44c", 1.3, 1);
     s += ell(K, fx, py, 9 * fk, 3.2 * fk, "#e6d670") + [[-4, -.4], [0, -1.2], [4, -.2], [-1, 1]].map(([x, y]) => K.C(fx + x * fk, py + y * fk, K.mini ? 1.2 : .9, "#a9a142")).join("");
-    [[-165, 26], [-140, 31], [-40, 31], [-15, 26]].forEach(([a, l]) => { s += K.petal([fx, fy], a, l * fk, 10 * fk, PET, pf); });
-    s += K.petal([fx, fy + 1], -92, 17 * fk, 9 * fk, PET, Object.assign({}, pf, { veins: 2 }));
+    [[-176, 28], [-152, 32], [-28, 32], [-4, 28]].forEach(([a, l]) => { s += K.petal([fx, fy], a, l * fk, 10.5 * fk, PET, pf); });
+    s += K.petal([fx - 3, fy + 1], -118, 17 * fk, 9.5 * fk, PET, Object.assign({}, pf, { veins: 2 })) + K.petal([fx + 3, fy + 1], -62, 17 * fk, 9.5 * fk, PET, Object.assign({}, pf, { veins: 2 })) + K.petal([fx, fy + 2], -90, 13 * fk, 8 * fk, PET, Object.assign({}, pf, { veins: 2 }));
     s += K.petal([fx, fy + 2], 150, 9, 3.6, "#8aa860", { shape: "lance" }) + K.petal([fx, fy + 2], 30, 9, 3.6, "#8aa860", { shape: "lance" });
     return s;
   });
@@ -669,23 +683,43 @@
     let s = K.ring(c[0], c[1], 5, R, R * .46, "#f4e6cc", { tilt, rot: -90 + rot, shape: "obovate", turn: .42, band: "#efc95a", bandK: .42, bandW: .7, edgeHi: "#f8efdc" });
     return s + K.C(c[0], c[1], R * .14, "#e0a83c");
   }
+  // Plumeria rubra (redrawn 2026-12-30, batch 5): a young frangipani growing from the forest floor. Its branches are
+  // thick, soft and blunt, pale grey-green, forking again and again in Ys like a candelabra, and ringed with old LEAF
+  // SCARS below each tip. The long paddle leaves grow ONLY in a spiral tuft at each tip, every side vein running
+  // straight out to a vein along the edge. Over each tuft, a bunch of waxy five-petalled flowers on their own stalks,
+  // the petals overlapping like a pinwheel, cream with a deep yellow heart; a few buds, rolled up like candles. A fallen
+  // flower lies on the ground.
   reg("plumeria", { name: "Plumeria", zone: "under", size: "l",
     fact: "Plumeria smells sweetest at night. In Hawaii its waxy flowers are strung into leis." }, [214, 268], (K) => {
-    const P = K.pot(106, 222, 78, 48, "stone"), by = P.soilY, C = PK.G.leaf;
-    let s = P.soil;
-    const br = (pts, w0, w1) => K.stem(pts, w0, w1, "#a49a84", { band: "#bcb39e" });
-    // the trunk forks in Ys, blunt rounded tips
-    const tips = [[48, 92], [92, 62], [128, 58], [170, 86]];
-    s += br([[104, by], [104, 186], [100, 160]], 12, 10);
-    s += br([[100, 162], [84, 136], [64, 116], [48, 92]], 9, 7) + br([[102, 162], [100, 120], [94, 90], [92, 62]], 9, 7) + br([[104, 160], [116, 128], [124, 96], [128, 58]], 9, 7) + br([[106, 164], [138, 140], [160, 112], [170, 86]], 9, 7);
-    // a tuft of long leaves round each tip, then the flower clusters
-    tips.forEach(([x, y], j) => { const n = K.mini ? 5 : 7;
-      for (let i = 0; i < n; i++) { const a = rad(-200 + 220 * i / (n - 1) + j * 6), L = 40 + (i % 2) * 6, t = [x + Math.cos(a) * L, y + Math.sin(a) * L * .8 + L * .18];
-        s += K.leaf([[x, y], K.lerp([x, y], t, .5).map((v, k) => v + (k ? -2 : 0)), t], 7.4, i % 2 ? C[0] : PK.G.deep[0], { shape: "elliptic", light: i % 2 ? C[1] : PK.G.deep[1], lightSide: Math.cos(a) > 0 ? -1 : 1, vein: C[2], veins: 7, slant: .02, reach: .95 }); } });
-    const cluster = (x, y, list) => list.map(([dx, dy, r, rot, t]) => K.stem([[x, y], [x + dx, y + dy]], 1.6, 1.4, "#8a9a5a", { ow: K.FW * .5 }) + plumeriaBloom(K, [x + dx, y + dy], r * (K.mini ? 1.25 : 1), rot, t)).join("");
-    s += cluster(92, 62, [[-10, -14, 12, 8, .8], [10, -16, 12.5, -12, .85], [0, -26, 11, 20, .7]]) + cluster(48, 92, [[-6, -16, 11.5, 0, .8], [10, -12, 11, 16, .9]]);
-    s += cluster(170, 86, [[4, -16, 12, -6, .85], [-12, -12, 10.5, 24, .75]]) + cluster(128, 58, [[8, -16, 11.5, 10, .8]]);
-    return s + P.front;
+    const X = 106, by = 262, n = K.n, Gd = PL.bed(K, X, by, 94, 12, { litter: [[30, 256, -20], [188, 257, 200, "#b99a5a"]] }), C = ["#4f8a55", "#74ab6c", "#36663f"], CB = ["#41774a", "#5f9662", "#2f5a3e"];
+    const BR = ["#a8a28c", "#c2bca6", "#7f7a66"];
+    let s = Gd.back;
+    // the fallen flower on the ground, lying flat
+    s += plumeriaBloom(K, [160, by - 6], 13 * (K.mini ? 1.15 : 1), 20, .42);
+    // the branches: one woody body, thick and blunt, forking in Ys
+    const tips = [[50, 112], [84, 74], [128, 64], [164, 100], [106, 116]];
+    const LP = [[[X, 200], [88, 176], [66, 146], [50, 112]], [[X - 1, 198], [96, 150], [88, 108], [84, 74]], [[X + 1, 198], [120, 150], [126, 104], [128, 64]], [[X + 1, 200], [134, 172], [154, 140], [164, 100]], [[X, 196], [X + 2, 160], [106, 116]]];
+    const limb = (pts, w0, w1) => [K.tubeD(pts, w0, w1), BR[0], K.F(K.taperD(pts.map((q) => [q[0] - w0 * .2, q[1]]), w0 * .35, w1 * .3), BR[1])];
+    s += K.unite([[K.taperD([[X, by - 3], [X - 1, 222], [X + 1, 196]], 17, 13), BR[0], K.F(K.taperD([[X - 4, by - 3], [X - 5, 222], [X - 3, 196]], 5, 4), BR[1])]].concat(LP.map((q, i) => limb(q, i === 4 ? 9.6 : 11.5, i === 4 ? 8.4 : 9))), K.OW * .42);
+    // leaf scars: little crescents in rings round each branch below its tip
+    if (!K.mini) { let sc = ""; LP.forEach((q) => { const R = K.along(q, 30); [.7, .8, .9].forEach((u, k) => { const a = R.at(u), w = 3.2; const c = [a.p[0] + a.nm[0] * (k % 2 ? 1.6 : -1.6), a.p[1] + a.nm[1] * (k % 2 ? 1.6 : -1.6)];
+      sc += `M${n(c[0] - a.nm[0] * w)},${n(c[1] - a.nm[1] * w)} Q${n(c[0] - a.T[0] * 2)},${n(c[1] - a.T[1] * 2)} ${n(c[0] + a.nm[0] * w)},${n(c[1] + a.nm[1] * w)} `; }); }); s += K.L(sc, BR[2], 1, .85); }
+    // a tuft of long leaves at a tip: they arch out and droop, side veins straight out to the edge
+    const tuft = (x, y, list, cc) => list.map(([a, L], i) => { const t = [x + Math.cos(rad(a)) * L, y + Math.sin(rad(a)) * L * .8 + L * .24];
+      return K.leaf([[x, y], K.lerp([x, y], t, .5).map((v, k) => v + (k ? -4 : 0)), t], L * .14, cc[0], { shape: "obovate", light: cc[1], lightSide: Math.cos(rad(a)) > 0 ? -1 : 1, vein: cc[2], veins: 10, slant: .02, reach: .96, ow: K.FW * .7 }); }).join("");
+    const LS = [[-196, 46], [-158, 52], [-22, 52], [16, 46], [-124, 44], [-56, 44], [-90, 38]];
+    tips.forEach(([x, y], j) => { s += tuft(x, y, LS.slice(0, 4).map(([a, L]) => [a + (j - 2) * 6, L * (j === 4 ? .78 : 1)]), CB); });
+    tips.forEach(([x, y], j) => { s += tuft(x, y, LS.slice(4).map(([a, L]) => [a + (j - 2) * 8, L * (j === 4 ? .8 : 1)]), C); });
+    // the flower bunches on their stalks over the tufts, and rolled candle buds
+    const bud = (p, a) => { const e = go2(p, a, 10), d = K.taperD([p, e], 2.6, 3.6); return K.F(d, "#efd8b0") + K.clip(d, K.L(`M${K.pt(p)} L${K.pt(e)}`, "#e6b84c", 1, .8)) + K.outline(d, K.FW * .55); };
+    const go2 = (p, a, l) => [p[0] + Math.cos(rad(a)) * l, p[1] + Math.sin(rad(a)) * l];
+    const bunch = (x, y, list, buds = []) => { const hub = [x, y - 10]; let o = K.stem([[x, y - 2], hub], 2.2, 1.8, "#8a9a5a", { ow: K.FW * .5 });
+      buds.forEach((a) => { o += K.stem([hub, go2(hub, a, 6)], 1.4, 1.2, "#8a9a5a", { ow: K.FW * .45 }) + bud(go2(hub, a, 6), a); });
+      list.forEach(([dx, dy, r, rot, t]) => { o += K.stem([hub, [hub[0] + dx, hub[1] + dy]], 1.5, 1.3, "#8a9a5a", { ow: K.FW * .5 }); });
+      list.forEach(([dx, dy, r, rot, t]) => { o += plumeriaBloom(K, [hub[0] + dx, hub[1] + dy], r * (K.mini ? 1.2 : 1), rot, t); }); return o; };
+    s += bunch(84, 74, [[-13, -10, 13, 8, .8], [12, -12, 13.5, -12, .85], [0, -24, 12, 20, .72]], [-130, -60]) + bunch(46, 112, [[-8, -14, 12.5, 0, .8], [10, -8, 12, 16, .9]], [-110]);
+    s += bunch(168, 100, [[6, -14, 13, -6, .85], [-10, -8, 11.5, 24, .75]], [-70]) + bunch(128, 64, [[8, -14, 12.5, 10, .8], [-8, -4, 11, -20, .86]], [-120]);
+    return s + Gd.front(22, 5, X);
   });
   // ================================================================ 17. Gardenia
   // Gardenia jasminoides: a neat shrub of glossy dark leaves with deep carved veins, and creamy double flowers of

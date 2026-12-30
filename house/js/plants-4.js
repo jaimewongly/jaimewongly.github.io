@@ -273,23 +273,37 @@
   });
 
   // ================================================================== 8. Echeveria
-  // Echeveria: a neat rosette of fat spoon-shaped leaves in rings, seen a little from above: powdery blue-green with
-  // blush tips, the young leaves closed tight in the middle. In a shallow stone bowl of grit.
+  // (redrawn 2026-12-30, batch 5: out of its bowl onto a sand bed) A tight rosette of fat spoon leaves, powdery
+  // blue-green (the "farina" bloom), each with a tiny pointed blush tip, the inner rings cupped up. Two little PUPS
+  // (offsets) huddle beside it, and a fallen leaf on the sand has grown its own baby rosette and pink roots (the fact).
+  // From between the leaves arches a slim flower stalk with coral bell flowers, yellow inside, nodding along it.
   add("echeveria", { name: "Echeveria", zone: "dry", size: "s", box: [164, 110],
     fact: "Every leaf it drops can grow a whole new rosette, so one plant quietly turns into a crowd." },
   (K) => {
-    const P0 = K.pot(82, 80, 96, 28, "terracotta", { soil: "#a89478" }), cx = 82, cy = 70;
-    let s = P0.soil;
-    const tip = (S) => { const a = S.R.at(.92); return `<ellipse cx="${K.n(a.p[0])}" cy="${K.n(a.p[1])}" rx="2.4" ry="1.8" fill="#cf8f86" opacity=".9"/>`; };
-    // rings of fat spoon leaves, back to front; each inner ring tilts up more and lifts its tips (a cupped rosette)
-    const ring = (n, len, w, col, band, tilt, lift, rot, y0) => { const c = [cx, cy - y0], map = (q) => { const dx = q[0] - c[0], dy = q[1] - c[1]; return [c[0] + dx, c[1] + dy * tilt - Math.hypot(dx, dy) * lift]; };
-      const as = []; for (let i = 0; i < n; i++) as.push(rot + 360 * i / n); as.sort((a, b) => Math.sin(rad(a)) - Math.sin(rad(b)));
-      return as.map((a) => K.petal(c, a, len, w, col, { shape: "obovate", map, band, bandK: .66, bandW: .5, inside: tip, ow: K.FW * .8 })).join(""); };
-    s += ring(9, 58, 16, "#6f9fa6", "#9cc4c6", .44, .05, -90, 0);
-    s += ring(8, 44, 14, "#7aa9ad", "#a6cccd", .5, .22, -68, 5);
-    s += ring(6, 28, 10.5, "#88b4b5", "#b2d5d3", .58, .44, -100, 10);
-    s += ring(3, 13, 6.5, "#99c1bf", "#c0ddda", .7, .7, -30, 13);
-    return s + P0.front;
+    const by = 106, n = K.n, Sd = sand(K, 80, by, 78, 10);
+    let s = Sd.back;
+    const tip = (S) => { const a = S.R.at(.94); return `<ellipse cx="${n(a.p[0])}" cy="${n(a.p[1])}" rx="2.4" ry="1.8" fill="#cf8f86" opacity=".9"/>`; };
+    // a rosette: rings of fat spoon leaves, back to front; each inner ring tilts up more and lifts its tips
+    const rosette = (cx, cy, k, rings) => rings.map(([nl, len, w, col, band, tilt, lift, rot, y0]) => { const c = [cx, cy - y0 * k], map = (q) => { const dx = q[0] - c[0], dy = q[1] - c[1]; return [c[0] + dx, c[1] + dy * tilt - Math.hypot(dx, dy) * lift]; };
+      const as = []; for (let i = 0; i < nl; i++) as.push(rot + 360 * i / nl); as.sort((a, b) => Math.sin(rad(a)) - Math.sin(rad(b)));
+      return as.map((a) => K.petal(c, a, len * k, w * k, col, { shape: "obovate", map, band, bandK: .66, bandW: .5, inside: tip, ow: K.FW * .8, tipX: 1.6 * k })).join(""); }).join("");
+    const R4 = [[9, 50, 15, "#6f9fa6", "#9cc4c6", .44, .05, -90, 0], [8, 38, 13, "#7aa9ad", "#a6cccd", .5, .22, -68, 5], [6, 25, 10, "#88b4b5", "#b2d5d3", .58, .44, -100, 10], [3, 12, 6.2, "#99c1bf", "#c0ddda", .7, .7, -30, 13]];
+    // the flower stalk (behind the rosette): it arches up and over, coral bells nodding from it, buds at the tip
+    const stk = [[86, by - 22], [94, 54], [110, 26], [128, 18], [140, 28]], SR = K.along(stk, 30);
+    s += K.stem(stk, 2.8, 1.8, "#c08a7a", { band: "#d6a696", ow: K.FW * .6 });
+    const bell = (p, a, k = 1) => { const d = [Math.cos(rad(a)), Math.sin(rad(a))], nm = [-d[1], d[0]], P = (v, x) => [p[0] + d[0] * v * 9 * k + nm[0] * x * k, p[1] + d[1] * v * 9 * k + nm[1] * x * k];
+      const bd = K.sm([P(0, 1.6), P(.5, 3.4), P(.96, 4), P(1.06, 2), P(1, 0), P(1.06, -2), P(.96, -4), P(.5, -3.4), P(0, -1.6)]);
+      return K.F(bd, "#e07a52") + K.clip(bd, K.F(K.sm([P(.6, 4.4), P(1.2, 4.4), P(1.2, -4.4), P(.6, -4.4)]), "#ecb04c") + K.F(K.sm([P(-.1, 4.4), P(.6, 4.4), P(.6, 0), P(-.1, 0)]), "#ea9a6a", .8)) + K.outline(bd, K.FW * .6); };
+    [[.34, 1], [.52, 1], [.68, .95], [.82, .85]].forEach(([u, k], i) => { const q = SR.at(u); s += bell([q.p[0], q.p[1] + 1], 90 + (i % 2 ? 10 : -10), k * (K.mini ? 1.25 : 1)); });
+    s += [.92, .99].map((u) => { const q = SR.at(u); return `<ellipse cx="${n(q.p[0])}" cy="${n(q.p[1] + 3)}" rx="2.2" ry="3" fill="#e08a62" stroke="${K.INK}" stroke-width="${n(K.FW * .5)}"/>`; }).join("");
+    // the pups: small rosettes snug against the big one
+    s += rosette(132, by - 8, .42, R4.slice(0, 3)) + rosette(30, by - 7, .36, R4.slice(0, 3));
+    // the big rosette
+    s += rosette(78, by - 27, 1, R4);
+    // the fallen leaf with its baby rosette and pink roots
+    const fl = K.leafShape([[110, by - 4], [118, by - 5], [127, by - 3]], 4.4, { shape: "obovate" });
+    s += (K.mini ? "" : K.L(`M114,${by - 3} q-2,3 -5,4 M116,${by - 3} q0,3 -2,5`, "#d49a92", 1, .9)) + K.F(fl.d, "#7aa9ad") + K.outline(fl.d, K.FW * .7) + K.petal([113, by - 6], -120, 5, 2.2, "#88b4b5", { shape: "obovate", ow: K.FW * .45 }) + K.petal([113, by - 6], -60, 5, 2.2, "#88b4b5", { shape: "obovate", ow: K.FW * .45 }) + K.petal([113, by - 6], -90, 6, 2.4, "#99c1bf", { shape: "obovate", ow: K.FW * .45 });
+    return s + Sd.front(30, 4, 78);
   });
 
   // ================================================================== 9. String of hearts
@@ -432,25 +446,38 @@
   });
 
   // ================================================================== 14. ZZ plant
-  // Zamioculcas zamiifolia: stout upright stems, swollen at the base, each carrying two rows of glossy oval leaflets
-  // like a feather; deep green and shiny-looking with flat colour only. In an ochre pot.
+  // Zamioculcas zamiifolia (redrawn 2026-12-30, batch 5: out of its pot onto the forest floor): what look like stems
+  // are single huge leaves. Each rises from a fat, SWOLLEN base and tapers up into a long stalk, with stiff, very glossy,
+  // dark leaflets in near-opposite pairs along it, pointing up and out, smaller towards the tip. At their feet the
+  // potato-like RHIZOMES (its water store, the fact) bulge out of the earth, and a new leaf pushes up as a pale spear.
   add("zzplant", { name: "ZZ plant", zone: "floor", size: "m", box: [170, 190],
     fact: "It stores water in potato-like roots under the soil, so it forgives anyone who forgets to water it for a month." },
   (K) => {
-    const P0 = K.pot(85, 150, 62, 40, "ochre"), by = P0.soilY, C = ["#3f7a4e", "#5f9a68", "#2c5a3a"];
-    const stalk = (x, a, L, droop) => { const pts = arc([x, by + 1], a, L, droop, 6), R = K.along(pts, 60);
-      let st = K.stem(pts, 8.4, 3.2, "#6c8f48", { band: "#86a85c" }), lv = "";
-      const nP = K.mini ? 4 : 6;
-      for (let i = 0; i < nP; i++) { const u = .34 + .62 * i / nP, A = R.at(u), Ll = 27 - i * 2;
-        for (const sd of [1, -1]) { const ang = A.ang + sd * 48, b = K.lerp(A.p, R.at(Math.min(1, u + .02)).p, sd > 0 ? 0 : 1);
+    const X = 85, by = 184, n = K.n, Gd = window.PLANTS.bed(K, X, by, 80, 12, { litter: [[18, 178, -20], [156, 179, 200, "#b99a5a"]] });
+    const C = ["#356f45", "#56935f", "#244d33"], CB = ["#2d613c", "#467f50", "#1f4430"];
+    // a leaf: the swollen base and long stalk, leaflets in near-opposite pairs (the inner tone shows their gloss)
+    const stalk = (x, a, L, droop, c, nP = 6) => { const pts = arc([x, by - 4], a, L, droop, 6), R = K.along(pts, 60);
+      let st = K.stem(pts, 12, 2.6, "#6c8f48", { band: "#86a85c" }), lv = "";
+      const np = K.mini ? Math.ceil(nP * .7) : nP;
+      for (let i = 0; i < np; i++) { const u = .3 + .62 * i / np, Ll = 27 - i * 2.4;
+        for (const sd of [1, -1]) { const A = R.at(Math.min(1, u + (sd > 0 ? 0 : .03))), ang = A.ang + sd * 38, b = A.p;
           const e = [b[0] + Math.cos(rad(ang)) * Ll, b[1] + Math.sin(rad(ang)) * Ll];
-          lv += K.leaf([b, K.lerp(b, e, .5), e], Ll * .36, C[0], { shape: "elliptic", light: C[1], lightSide: sd, vein: C[2], veins: 4, slant: .2 }); } }
+          lv += K.leaf([b, K.lerp(b, e, .5).map((v, j) => v + (j ? -1 : 0)), e], Ll * .34, c[0], { shape: "elliptic", light: c[1], lightSide: sd, vein: c[2], veins: 3, slant: .2, tex: false, ow: K.FW * .75 }); } }
       const tip = R.at(1), e = [tip.p[0] + tip.T[0] * 20, tip.p[1] + tip.T[1] * 20];
-      lv += K.leaf([tip.p, K.lerp(tip.p, e, .5), e], 6.4, C[0], { shape: "elliptic", light: C[1], vein: C[2], veins: 2, tex: false });
+      lv += K.leaf([tip.p, K.lerp(tip.p, e, .5), e], 6.6, c[0], { shape: "elliptic", light: c[1], vein: c[2], veins: 2, tex: false, ow: K.FW * .75 });
       return st + lv; };
-    let s = P0.soil;
-    s += stalk(78, -122, 92, 14) + stalk(94, -58, 94, -14) + stalk(82, -102, 118, 6) + stalk(90, -78, 124, -6);
-    return s + P0.front;
+    let s = Gd.back;
+    // the rhizomes bulging out of the earth: fat brown potatoes with a few root hairs and eyes
+    const tuber = (x, y, rx, ry, rot) => { const d = K.sm(Array.from({ length: 18 }, (_, i) => { const t = Math.PI * 2 * i / 18, k = 1 + .06 * Math.sin(t * 3 + x); return [x + Math.cos(t) * rx * k * Math.cos(rad(rot)) - Math.sin(t) * ry * k * Math.sin(rad(rot)), y + Math.cos(t) * rx * k * Math.sin(rad(rot)) + Math.sin(t) * ry * k * Math.cos(rad(rot))]; }));
+      return K.F(d, "#9a7452") + K.clip(d, K.F(`M${n(x - rx * 1.2)},${n(y - ry * 1.4)} H${n(x + rx * .2)} V${n(y - ry * .1)} H${n(x - rx * 1.2)}Z`, "#b48e68", .9) + (K.mini ? "" : K.C(x + rx * .3, y + ry * .1, .9, "#6e4c34") + K.C(x - rx * .4, y + ry * .3, .8, "#6e4c34"))) + K.outline(d, K.FW * .8); };
+    // the back leaves, then the front ones
+    s += stalk(X - 8, -112, 118, 8, CB, 5) + stalk(X + 8, -68, 114, -8, CB, 5);
+    s += stalk(X - 4, -98, 140, 3, C, 6) + stalk(X + 4, -82, 132, -3, C, 6) + stalk(X - 14, -126, 82, 14, C, 4) + stalk(X + 14, -54, 80, -14, C, 4);
+    s += tuber(X - 40, by - 8, 13, 7.6, -10) + tuber(X + 40, by - 7, 12, 7, 14);
+    // a new leaf pushing up: a pale green spear, its leaflets still folded tight against it
+    const sp = K.sm([[X + 1, by - 6], [X - 2.6, by - 30], [X - 1.4, by - 50], [X + 1, by - 60], [X + 3.2, by - 50], [X + 4.4, by - 30]]);
+    s += K.F(sp, "#9cbf6e") + K.clip(sp, K.F(`M${X + 1},${by - 64} H${X + 8} V${by} H${X + 1}Z`, "#7fa458") + (K.mini ? "" : K.L(`M${X + 1},${by - 12} L${X - 1},${by - 26} M${X + 1},${by - 24} L${X + 3},${by - 38} M${X + 1},${by - 36} L${X - .6},${by - 48}`, "#6a8a46", .8, .9))) + K.outline(sp, K.FW * .7);
+    return s + Gd.front(30, 6, X);
   });
 
   // ================================================================== 15. Welwitschia (rare)
@@ -694,28 +721,46 @@
   });
 
   // ================================================================== 23. African violet
-  // Saintpaulia: a neat flat rosette of round, velvety dark leaves on short stalks, and a posy of violet flowers in the
-  // middle, each with two small upper petals and three larger lower ones round a bright yellow centre. In an ochre pot.
+  // Saintpaulia (redrawn 2026-12-30, batch 5: out of its pot onto a cushion of moss, as on the shady mossy rocks
+  // where it grows wild in Tanzania): a flat ROSETTE of soft round leaves in layers on long stalks, quilted by sunken veins and
+  // velvety with fine pale HAIRS round their edges. From the middle rises a posy of violet flowers on slim stalks, each
+  // with two small upper petals and three bigger lower ones, a bright yellow pair of pollen sacs at the heart, and a
+  // couple of round buds.
   function violet(K, c, r, rot) {
     const P = "#8457b4", B = "#a37fd2";
     let s = "";
-    [[-120, .78], [-60, .78], [10, 1], [90, 1.05], [170, 1]].forEach(([a, k]) => { s += K.petal(c, a + rot, r * k, r * .58 * k, P, { shape: "round", band: B, bandK: .6, bandW: .55, ow: K.FW * .7 }); });
-    return s + `<ellipse cx="${K.n(c[0])}" cy="${K.n(c[1])}" rx="${K.n(r * .3)}" ry="${K.n(r * .22)}" fill="#f0c43c" stroke="${K.INK}" stroke-width="${K.n(.7 * K.m)}"/>`;
+    [[-122, .74], [-58, .74], [12, 1], [90, 1.06], [168, 1]].forEach(([a, k]) => { s += K.petal(c, a + rot, r * k, r * .5 * k, P, { shape: "round", band: B, bandK: .6, bandW: .55, ow: K.FW * .7 }); });
+    // the two yellow pollen sacs side by side make ONE small bar (never two dots)
+    return s + `<ellipse cx="${K.n(c[0])}" cy="${K.n(c[1])}" rx="${K.n(r * .34)}" ry="${K.n(r * .2)}" fill="#f0c43c" stroke="${K.INK}" stroke-width="${K.n(.7 * K.m)}"/>`
+      + (K.mini ? "" : K.L(`M${K.n(c[0])},${K.n(c[1] - r * .18)} L${K.n(c[0])},${K.n(c[1] + r * .18)}`, "#c99a2a", .7, .9));
   }
   add("africanviolet", { name: "African violet", zone: "floor", size: "s", box: [140, 104],
     fact: "Its leaves are soft and furry like velvet. It dislikes cold water on them so much that it gets spots." },
   (K) => {
-    const P0 = K.pot(70, 72, 56, 32, "ochre"), by = P0.soilY, C = ["#4c7a4c", "#6d9a62", "#36603a"];
-    let s = P0.soil;
-    const lf = (a, L, W, ls, k) => { const b = [70, by - 2], e = [70 + Math.cos(rad(a)) * L, by - 2 + Math.sin(rad(a)) * L * k];
-      return K.stem([b, K.lerp(b, e, .45)], 2.6, 2.2, "#7a9a5a") + K.leaf([K.lerp(b, e, .35), K.lerp(b, e, .7), e], W, C[0], { shape: "round", light: C[1], lightSide: ls, vein: C[2], veins: 4, fleck: 3.6 }); };
-    s += lf(-160, 54, 13, 1, .6) + lf(-20, 54, 13, -1, .6) + lf(-125, 46, 12.5, 1, .7) + lf(-55, 46, 12.5, -1, .7) + lf(-90, 40, 12, 1, .8);
-    s += lf(170, 52, 13, 1, .5) + lf(10, 52, 13, -1, .5);
-    // the posy: flower stalks rising from the middle
-    const fl = K.mini ? [[54, 36, 9, 6], [76, 30, 9.5, -12], [92, 40, 8.6, 18]] : [[50, 40, 8.6, 6], [64, 30, 9, -12], [82, 28, 9.2, 10], [96, 40, 8.4, 22], [72, 44, 8.6, -4]];
-    fl.forEach(([x, y]) => { s += K.L(`M70,${by - 6} Q${(70 + x) / 2},${y + 10} ${x},${y}`, K.INK, 2.4 * K.m, 1) + K.L(`M70,${by - 6} Q${(70 + x) / 2},${y + 10} ${x},${y}`, "#8a9a5a", 1.1 * K.m, 1); });
+    const X = 70, by = 100, n = K.n, Gd = window.PLANTS.bed(K, X, by, 66, 9, window.PLANTS.bed.MOSS), C = ["#4c7a4c", "#6d9a62", "#36603a"], CB = ["#406b42", "#5e8a56", "#2f5534"];
+    let s = Gd.back;
+    const hairs = (S) => { if (K.mini) return ""; let d = ""; for (let i = 0; i < 18; i++) { const u = .12 + .82 * i / 17; for (const sd of [1, -1]) { const q = S.R.at(u), hw = (sd > 0 ? S.hwA(u) : S.hwB(u)) * .9, p = [q.p[0] + q.nm[0] * sd * hw, q.p[1] + q.nm[1] * sd * hw];
+      d += `M${n(p[0])},${n(p[1])} l${n(q.nm[0] * sd * -1.6 + q.T[0] * .6)},${n(q.nm[1] * sd * -1.6 + q.T[1] * .6)} `; } } return K.L(d, "#a8c890", .6, .7); };
+    const by0 = by - 20; let ST = "";
+    const lf = (a, L, W, ls, k, c = C) => { const b = [X, by0], e = [X + Math.cos(rad(a)) * L, by0 + Math.sin(rad(a)) * L * k];
+      ST += K.stem([b, K.lerp(b, e, .45)], 2.6, 2.2, "#7a9a5a"); return K.leaf([K.lerp(b, e, .35), K.lerp(b, e, .7), e], W, c[0], { shape: "round", light: c[1], lightSide: ls, vein: c[2], veins: 4, fleck: 3.2, inside: hairs }); };
+    // back ring, then the front ring spilling down over the rock's lip
+    const backL = lf(-150, 50, 12.5, 1, .5, CB) + lf(-30, 50, 12.5, -1, .5, CB) + lf(-118, 42, 12, 1, .7, CB) + lf(-62, 42, 12, -1, .7, CB) + lf(-90, 36, 11.5, 1, .8, CB);
+    s += ST + backL; ST = "";
+    // the posy: flower stalks rising from the middle, buds on two of them
+    const fl = K.mini ? [[50, 28, 9.4, 6], [72, 20, 9.8, -12], [92, 30, 9, 18]] : [[46, 32, 8.6, 6], [60, 20, 9, -12], [80, 16, 9.2, 10], [96, 28, 8.4, 22], [70, 34, 8.8, -4], [86, 38, 8, 14]];
+    const stk = (x, y) => `M${X},${by0 - 4} Q${(X + x) / 2},${y + 10} ${x},${y}`;
+    fl.forEach(([x, y]) => { s += K.L(stk(x, y), K.INK, 2.4 * K.m, 1) + K.L(stk(x, y), "#8a9a5a", 1.1 * K.m, 1); });
+    if (!K.mini) s += K.L(stk(56, 10), K.INK, 2.2, 1) + K.L(stk(56, 10), "#8a9a5a", 1, 1) + K.L(stk(104, 16), K.INK, 2.2, 1) + K.L(stk(104, 16), "#8a9a5a", 1, 1)
+      + `<ellipse cx="56" cy="9" rx="3" ry="3.6" fill="#7a54a4" stroke="${K.INK}" stroke-width="${n(K.FW * .6)}"/><ellipse cx="104.6" cy="15" rx="2.6" ry="3.2" fill="#7a54a4" stroke="${K.INK}" stroke-width="${n(K.FW * .6)}"/>`;
+    const frontL = lf(176, 56, 13.5, 1, .4) + lf(4, 56, 13.5, -1, .4) + lf(148, 50, 13, 1, .5) + lf(32, 50, 13, -1, .5) + lf(112, 40, 12.5, 1, .55) + lf(68, 40, 12.5, -1, .55) + lf(96, 30, 12.5, 1, .62) + lf(84, 30, 12.5, -1, .62);
+    s += ST + frontL;
+    // the young leaves at the heart of the rosette, small and paler, hiding where the stalks meet
+    const YL = ["#5f9058", "#80b070", "#40703f"];
+    s += [[-130, 16], [-50, 16], [-90, 14], [120, 13], [60, 13]].map(([a, L], i) => { const b = [X + Math.cos(rad(a)) * 2, by0 + 1], e = [X + Math.cos(rad(a)) * L, by0 + Math.sin(rad(a)) * L * .6 + 1];
+      return K.leaf([b, K.lerp(b, e, .5), e], L * .42, YL[0], { shape: "round", light: YL[1], lightSide: i % 2 ? -1 : 1, vein: YL[2], veins: 2, tex: false, ow: K.FW * .7 }); }).join("");
     fl.forEach(([x, y, r, rot]) => { s += violet(K, [x, y], r, rot); });
-    return s + P0.front;
+    return s + Gd.front(18, 4, X);
   });
 
   // ================================================================== 24. Kalanchoe
