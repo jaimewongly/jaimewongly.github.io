@@ -17,7 +17,9 @@
   "use strict";
   const SIZES = { easy: { C: 4, R: 5 }, medium: { C: 5, R: 6 }, hard: { C: 6, R: 7 } };
   // after the clues are cut to the fewest, Easy and Medium get some knots back so the first moves are kinder
-  const GIVE_BACK = { easy: 0.4, medium: 0.18, hard: 0 };
+  const GIVE_BACK = { easy: 0.25, medium: 0.15, hard: 0 };
+  // a lively answer: share of pegs where the vine turns, and no straight run across a whole row or column (Medium, Hard)
+  const MIN_TURNS = { easy: 0.4, medium: 0.5, hard: 0.55 };
 
   function rng(seed) {
     let a = seed >>> 0;
@@ -141,17 +143,26 @@
   function make(diff, seed) {
     const { C, R } = SIZES[diff] || SIZES.medium, n = C * R;
     seed = seed >>> 0;
-    for (let attempt = 0; attempt < 40; attempt++) {
+    for (let attempt = 0; attempt < 60; attempt++) {
       const rand = rng(seed + attempt * 7919);
       let sol = randomPath(C, R, rand);
       if (rand() < 0.5) sol = sol.map((i) => { const r = (i / C) | 0, c = i % C; return r * C + (C - 1 - c); });   // the pot on the right
       const start = sol[0], end = sol[n - 1];
       if (Math.abs(((end / C) | 0) - ((start / C) | 0)) + Math.abs((end % C) - (start % C)) < 3) continue;   // a bud too near the pot
+      // no rote sweeps: enough turns, and (above Easy) no straight run the width of the whole trellis
+      let turns = 0, run = 1, longest = 1;
+      for (let i = 1; i < n - 1; i++) {
+        const straight = (dirOf(C, sol[i - 1], sol[i]) & 1) === (dirOf(C, sol[i], sol[i + 1]) & 1);
+        if (straight) { run++; longest = Math.max(longest, run + 1); } else { turns++; run = 1; }
+      }
+      if (turns < (n - 2) * (MIN_TURNS[diff] || 0.4) && attempt < 56) continue;
+      if (diff !== "easy" && longest >= C && attempt < 56) continue;
       // every turn is a knot, every unused slat a gap
       const used = new Set();
       for (let i = 0; i < n - 1; i++) { const a = Math.min(sol[i], sol[i + 1]), b = Math.max(sol[i], sol[i + 1]); used.add(a * n + b); }
       let knots = [], gaps = [];
-      for (let i = 1; i < n - 1; i++) if ((dirOf(C, sol[i - 1], sol[i]) & 1) !== (dirOf(C, sol[i], sol[i + 1]) & 1)) knots.push(sol[i]);
+      const corner = (i) => (i === 0 || i === C - 1 || i === n - C || i === n - 1);   // a corner always turns: a knot there says nothing
+      for (let i = 1; i < n - 1; i++) if (!corner(sol[i]) && (dirOf(C, sol[i - 1], sol[i]) & 1) !== (dirOf(C, sol[i], sol[i + 1]) & 1)) knots.push(sol[i]);
       const G = grid(C, R);
       for (let a = 0; a < n; a++) for (const b of G[a]) if (a < b && !used.has(a * n + b)) gaps.push([a, b]);
       const P = { C, R, start, end, knots, gaps };

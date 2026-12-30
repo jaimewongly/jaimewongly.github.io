@@ -129,10 +129,17 @@
       if (c < P.C - 1 && !gap.has(i * nC + i + 1)) s += slat(X(c), Y(r), X(c + 1), Y(r));
       if (r < P.R - 1 && !gap.has(i * nC + i + P.C)) s += slat(X(c), Y(r), X(c), Y(r + 1));
     }
-    // a gap: the slat is missing, with a little nail hole at each side so it reads as taken out on purpose
+    // a gap: the slat is sawn off short at both pegs, each stub ending in a dark nail head, and the plaster between
+    // is clear (no fleck), so the missing slat reads at a glance
     (P.gaps || []).forEach(([a, b]) => {
       const pa = g.at(a), pb = g.at(b), dx = Math.sign(pb[0] - pa[0]), dy = Math.sign(pb[1] - pa[1]);
-      [[pa, 1], [pb, -1]].forEach(([p, sg]) => { s += `<circle cx="${p[0] + dx * sg * 21}" cy="${p[1] + dy * sg * 21}" r="2.2" fill="#c9a77a"/>`; });
+      const mx = (pa[0] + pb[0]) / 2, my = (pa[1] + pb[1]) / 2;
+      s += `<rect x="${mx - (dx ? 18 : 9)}" y="${my - (dy ? 18 : 9)}" width="${dx ? 36 : 18}" height="${dy ? 36 : 18}" fill="#f1dfbd"/>`;
+      [[pa, 1], [pb, -1]].forEach(([p, sg]) => {
+        const ex = p[0] + dx * sg * 17, ey = p[1] + dy * sg * 17;
+        s += `<path d="M${p[0]},${p[1]} L${ex},${ey}" stroke="${INK}" stroke-width="7.4" stroke-linecap="butt"/><path d="M${p[0]},${p[1]} L${ex - dx * sg * 1.2},${ey - dy * sg * 1.2}" stroke="#e2c394" stroke-width="3.6" stroke-linecap="butt"/>`
+          + `<circle cx="${ex + dx * sg * 4}" cy="${ey + dy * sg * 4}" r="2.6" fill="${INK}"/>`;
+      });
     });
     const pot = k.pot(g.potX, g.potY, 62, 40, "terracotta");
     g.pot = pot;
@@ -144,11 +151,12 @@
     const k = kit();
     return `<circle cx="${x}" cy="${y + 2}" r="10" fill="#5a3a26" opacity=".18"/>` + k.Co(x, y, 9.5, "#8b5a3c", 2.4) + `<circle cx="${n(x - 2.4)}" cy="${n(y - 2.6)}" r="4.2" fill="#a8714b"/>`;
   }
+  // a knot: twine wound round the peg, crossed over its face in an X and tied off with two short ends
   function knot(x, y) {
-    const tie = `M${x + 8},${y + 9} q4,6 1,11 M${x + 10},${y + 8} q7,4 7,10`;
-    return `<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="${INK}" stroke-width="5.6"/><circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#e2bd73" stroke-width="2.8"/>
-      <path d="M${x - 9},${y - 9.4} l3,3 M${x - 13},${y - 1} h4 M${x + 4},${y - 12.6} l-1,4" stroke="#b8903f" stroke-width="1.2" stroke-linecap="round"/>
-      <path d="${tie}" fill="none" stroke="${INK}" stroke-width="4.8" stroke-linecap="round"/><path d="${tie}" fill="none" stroke="#e2bd73" stroke-width="2.3" stroke-linecap="round"/>`;
+    const tw = (d, w) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 2.6}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#e2bd73" stroke-width="${w}" stroke-linecap="round"/>`;
+    return tw(`M${x},${y} m-13,0 a13,13 0 1,0 26,0 a13,13 0 1,0 -26,0`, 2.8)
+      + tw(`M${x - 7.5},${y - 7.5} L${x + 7.5},${y + 7.5} M${x + 7.5},${y - 7.5} L${x - 7.5},${y + 7.5}`, 2.6)
+      + tw(`M${x + 9},${y + 9} l3.5,7.5 M${x + 9},${y + 9} l7.5,3.5`, 2.2);
   }
   function pegs(P, g) {
     let s = "";
@@ -163,7 +171,7 @@
   function bud(P, g) {
     const k = kit(), [x, y0] = g.at(P.end), y = y0 - 2;
     let s = `<circle cx="${x}" cy="${y0 + 2}" r="10" fill="#5a3a26" opacity=".18"/>` + k.Co(x, y0 + 8, 6, "#8b5a3c", 2.2);
-    s += `<circle cx="${x}" cy="${y}" r="30" fill="#fbe7bd"/>`;
+    s += `<circle cx="${x}" cy="${y}" r="27" fill="#fbe7bd"/>`;
     s += [0, 1, 2, 3, 4].map((i) => k.petal([x, y], -90 + i * 72, 27, 13, "#f6cfae", { shape: "round", ow: 1.6, edge: false })).join("").replace(/<path /g, '<path stroke-dasharray="5 4" ');
     let rays = ""; for (let i = 0; i < 5; i++) { const a = (-90 + i * 72) * Math.PI / 180; rays += `M${x},${y} L${n(x + Math.cos(a) * 24)},${n(y + Math.sin(a) * 24)} `; }
     s += `<path d="${rays}" stroke="#f8dcbc" stroke-width="3" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="7" fill="#f4e4c4"/>`;
@@ -218,7 +226,7 @@
   }
   // the soft halo on the pegs the vine can reach next
   function glows(g, cells) {
-    return cells.map((i) => { const [x, y] = g.at(i); return `<circle cx="${x}" cy="${y}" r="22" fill="#ffe9a0" opacity=".55"/><circle cx="${x}" cy="${y}" r="16" fill="#ffe9a0" opacity=".85"/>`; }).join("");
+    return cells.map((i) => { const [x, y] = g.at(i); return `<circle cx="${x}" cy="${y}" r="18" fill="#fde49a" stroke="#e0b24e" stroke-width="2.4"/>`; }).join("");
   }
   // the hint: a dashed green ring and a little arrow from the tip
   function hintMark(g, from, to) {
@@ -274,10 +282,10 @@
   // ---------------------------------------------------------------- small pictures
   function icon(kind) {
     const k = kit(), sv = (inner) => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${inner}</svg>`;
-    if (kind === "knot") return sv(`<circle cx="12" cy="12" r="6.5" fill="#8b5a3c" stroke="${INK}" stroke-width="2"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="${INK}" stroke-width="4"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="#e2bd73" stroke-width="2"/>`);
+    if (kind === "knot") return sv(`<circle cx="12" cy="12" r="6.5" fill="#8b5a3c" stroke="${INK}" stroke-width="2"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="${INK}" stroke-width="4"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="#e2bd73" stroke-width="2"/><path d="M8,8 L16,16 M16,8 L8,16" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M8,8 L16,16 M16,8 L8,16" stroke="#e2bd73" stroke-width="1.6" stroke-linecap="round"/>`);
     if (kind === "bud") return sv(k.petal([12, 21.5], -90, 18, 6.2, "#e0684a", { shape: "lance", band: "#f0946a" }));
-    if (kind === "gap") return sv(`<path d="M2,12 H7 M17,12 H22" stroke="${INK}" stroke-width="5.4" stroke-linecap="round"/><path d="M2,12 H7 M17,12 H22" stroke="#e2c394" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="1.8" fill="#c9a77a"/>`);
-    if (kind === "next") return sv(`<circle cx="12" cy="12" r="10.5" fill="#ffe9a0"/><circle cx="12" cy="12" r="6" fill="#8b5a3c" stroke="${INK}" stroke-width="2"/>`);
+    if (kind === "gap") return sv(`<path d="M1,12 H8 M16,12 H23" stroke="${INK}" stroke-width="5.4" stroke-linecap="butt"/><path d="M1,12 H7.4 M16.6,12 H23" stroke="#e2c394" stroke-width="2.4"/><circle cx="10" cy="12" r="1.6" fill="${INK}"/><circle cx="14" cy="12" r="1.6" fill="${INK}"/>`);
+    if (kind === "next") return sv(`<circle cx="12" cy="12" r="10" fill="#fde49a" stroke="#e0b24e" stroke-width="1.6"/><circle cx="12" cy="12" r="6" fill="#8b5a3c" stroke="${INK}" stroke-width="2"/>`);
     if (kind === "leaf") return `<svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true">${heartLeaf([6, 28], -50, 26, G().leaf)}</svg>`;
     if (kind === "plant") return `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">${heartLeaf([12, 21], -120, 15, G().leaf)}${heartLeaf([12, 21], -60, 14, G().lime)}</svg>`;
     return "";

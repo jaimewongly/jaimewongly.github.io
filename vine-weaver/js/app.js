@@ -112,7 +112,7 @@
   function fit() {
     if (!g) return;
     const r = $("boardWrap").getBoundingClientRect();
-    const k = Math.max(0.3, Math.min(r.width / g.W, r.height / g.H, 1.45));
+    const k = Math.max(0.3, Math.min(r.width / g.W, r.height / g.H, 2.1));
     svg.setAttribute("width", Math.floor(g.W * k)); svg.setAttribute("height", Math.floor(g.H * k));
   }
 
@@ -349,14 +349,14 @@
     $("winName").textContent = name ? (w.pl.isNew ? `${name}, for the Conservatory` : `Another ${name} for the Conservatory`) : "";
     $("winTime").textContent = `${DNAME[diff]} trellis in ${fmt(w.ms)}`;
     $("winBest").textContent = w.best ? (w.prev ? `A new best! (was ${fmt(w.prev)})` : `Your best on ${DNAME[diff]}`) : `Best on ${DNAME[diff]}: ${fmt(save.best[diff])}`;
-    $("win").hidden = false; $("backCard").hidden = true; cardAt = performance.now();
+    $("win").hidden = false; $("backCard").hidden = true; document.body.classList.remove("admiring"); cardAt = performance.now();
   }
-  function hideCard() { $("win").hidden = true; $("backCard").hidden = true; }
-  function admire() { $("win").hidden = true; $("backCard").hidden = false; }
+  function hideCard() { $("win").hidden = true; $("backCard").hidden = true; document.body.classList.remove("admiring"); }
+  function admire() { $("win").hidden = true; $("backCard").hidden = false; document.body.classList.add("admiring"); }
   const cardReady = () => performance.now() - cardAt > 400;   // the tap that skipped the show never presses a card button
   $("admireBtn").addEventListener("click", () => { if (cardReady()) admire(); });
   $("win").addEventListener("click", (e) => { if (e.target.id === "win" && performance.now() - cardAt > 400) admire(); });
-  $("backCard").addEventListener("click", () => { $("win").hidden = false; $("backCard").hidden = true; cardAt = performance.now(); });
+  $("backCard").addEventListener("click", () => { $("win").hidden = false; $("backCard").hidden = true; document.body.classList.remove("admiring"); cardAt = performance.now(); });
   $("winNewBtn").addEventListener("click", () => { if (cardReady()) start(diff, true); });
 
   // ---------------------------------------------------------------- the wall and the screen

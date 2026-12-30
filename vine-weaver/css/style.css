@@ -56,7 +56,7 @@ body { overflow-x: clip; background: #9c4f39; color: var(--text); font-family: F
 
 /* short phones: the rule line and the legend step aside so the pegs stay big enough to tap */
 @media (max-height: 700px) { .say { display: none; } .legend { margin-top: 4px; } }
-@media (max-height: 600px) { .legend { display: none; } .tools { margin-top: 6px; } .tool { padding: 6px 11px; min-height: 38px; } .pickers { margin: 2px 0 4px; } }
+@media (max-height: 600px) { .legend { gap: 4px; margin-top: 4px; } .legend .chip { font-size: 11px; padding: 1px 7px 1px 3px; gap: 3px; } .legend svg { width: 17px; height: 17px; } .tools { margin-top: 6px; } .tool { padding: 6px 11px; min-height: 38px; } .pickers { margin: 2px 0 4px; } }
 @media (max-width: 359px) {
   .tools { gap: 5px; flex-wrap: nowrap; }
   .tool { padding: 6px 9px; font-size: 13.5px; gap: 3px; }
@@ -78,7 +78,9 @@ body { overflow-x: clip; background: #9c4f39; color: var(--text); font-family: F
   #app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr auto;
     grid-template-areas: "hf board" "pk board" "st board" "lg board" "tl board"; column-gap: 12px; align-items: start; justify-items: center;
     padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
-  .hf { grid-area: hf; padding-top: max(10px, env(safe-area-inset-top)); }
+  .hf { grid-area: hf; padding-top: max(10px, env(safe-area-inset-top)); --hf-size: 21px; --hf-size-wide: 21px; }
+  .hf .hf-tag { font-size: 11px; }
+  .hf .hf-plate { padding-left: 12px; padding-right: 12px; min-width: 0; }
   .pickers { grid-area: pk; } .status { grid-area: st; } .say { display: none; }
   .legend { grid-area: lg; display: flex; align-self: center; }
   .tools { grid-area: tl; align-self: end; margin: 0; }
@@ -110,7 +112,7 @@ body { overflow-x: clip; background: #9c4f39; color: var(--text); font-family: F
 }
 @keyframes vw-fade { from { opacity: 0; } to { opacity: 1; } }
 
-.skip-chip { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20;
+.skip-chip { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20;
   font: 500 14px Fredoka, sans-serif; background: var(--cream); color: var(--text); border: 2.5px solid var(--ink); border-radius: 999px;
   padding: 6px 14px; box-shadow: 0 3px 0 var(--ledge); pointer-events: none; }
 .skip-chip[hidden] { display: none; }
@@ -131,6 +133,7 @@ body { overflow-x: clip; background: #9c4f39; color: var(--text); font-family: F
 .card-btns { display: flex; gap: 8px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
 .back-card { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 9; }
 .back-card[hidden] { display: none; }
+body.admiring .legend { visibility: hidden; }
 
 /* sheets */
 .sheet { border: 3px solid var(--ink); border-radius: 22px; background: var(--cream); color: var(--text); max-width: 360px; width: calc(100% - 32px);
