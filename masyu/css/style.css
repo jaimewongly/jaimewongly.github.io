@@ -43,7 +43,8 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 #app > .hf { padding-top: 0; }
 
 /* ---------- size and difficulty (endless only: the top holds just these two) ---------- */
-.optrow { display: flex; align-items: center; gap: 8px; width: min(100%, 440px); margin: 8px auto 0; }
+/* the rows carry no Size / Difficulty words now (the pills say what they are, like the other puzzles): centred */
+.optrow { display: flex; align-items: center; justify-content: center; gap: 8px; width: min(100%, 440px); margin: 8px auto 0; }
 .optrow .lb { flex: 0 0 74px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
 .tab { border: 2px solid var(--outline); background: var(--cream); min-height: 40px; padding: 0 13px; border-radius: 999px;

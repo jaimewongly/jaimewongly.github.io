@@ -26,7 +26,7 @@
     .hf .hf-orn { left: -26px; top: -24px; width: 40px; height: 34px; }
     .hf .hf-orn svg { width: 40px; height: 34px; display: block; overflow: visible; }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=20261230cons">
+  <link rel="stylesheet" href="css/style.css?v=20261230labels">
   <link rel="icon" id="favicon" href="data:,">
 </head>
 <body>
@@ -40,9 +40,9 @@
     </header>
 
     <div class="side side-l">
-    <div class="optrow"><span class="lb" id="size-lbl">Size</span><nav class="tabs" id="sizes" aria-labelledby="size-lbl"></nav><span class="wallart wallart-a" aria-hidden="true"></span></div>
+    <div class="optrow"><nav class="tabs" id="sizes" aria-label="Board size"></nav><span class="wallart wallart-a" aria-hidden="true"></span></div>
     <!-- house rule (consistency pass 2026-12-30): New at the left end of the difficulty row, then one status strip -->
-    <div class="optrow"><span class="lb" id="diff-lbl">Difficulty</span><div class="diffline"><button class="tab hs-new" id="new-btn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button><nav class="tabs small" id="diffs" aria-labelledby="diff-lbl"></nav></div></div>
+    <div class="optrow"><div class="diffline"><button class="tab hs-new" id="new-btn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button><nav class="tabs small" id="diffs" aria-label="Difficulty"></nav></div></div>
 
     <div class="hs-strip" id="status"><div class="hs-left"><span class="hs-chip" id="num"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
     </div>
