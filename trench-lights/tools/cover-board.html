@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Trench Lights: cover board</title>
+<style>html, body { margin: 0; background: transparent; } #board { display: block; width: 372px; height: 566px; border-radius: 22px; }</style></head>
+<body>
+<!-- The arcade cover's board picture (arcade/tools/covers/render_covers.py LIVE_BOARDS): a dive part way, lanterns
+     hanging under the rock ceiling, a coelacanth drifting past, the aim guide banking off the wall. ?seed= another layout. -->
+<canvas id="board"></canvas>
+<script src="../js/grid.js"></script>
+<script src="../js/art.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), G = TL_GRID, ART = TL_ART, R = G.R, W = G.W;
+  const B = { W, LINE: G.cy(G.LIMIT - 1) + R + 4 }; B.LY = B.LINE + 62; B.FLOOR = B.LY + 44;
+  const dice = G.rng(+(q.get("seed") || 11));
+  const g = G.layout(dice, { cols: 5, depth: 6, rocks: 0, shape: q.get("shape") || "tide" });
+  // a few shots in: some lanterns gone
+  [[5, 2], [5, 3], [4, 6], [6, 1]].forEach(([r, c]) => { if (g.rows[r]) g.rows[r][c] = null; });
+  G.loose(g).forEach(([r, c]) => { g.rows[r][c] = null; });
+  const cv = document.getElementById("board"), dpr = 2, CW = 372, CH = 566;
+  cv.width = CW * dpr; cv.height = CH * dpr;
+  const c = cv.getContext("2d");
+  const view = { x0: -6, x1: W + 6, y0: -40 }; const k = CW / (view.x1 - view.x0); view.y1 = view.y0 + CH / k;
+  c.setTransform(k * dpr, 0, 0, k * dpr, -view.x0 * k * dpr, -view.y0 * k * dpr);
+  ART.scene(c, view, B);
+  ART.snow(c, view, 3, 34, true);
+  ART.fish(c, "coelacanth", 218, 318, 0.95, 1.2, 1, 0.6, 0);
+  ART.line(c, B, false);
+  for (let pass = 0; pass < 2; pass++) G.each(g, (r, cc, v) => { const x = G.cx(g, r, cc), y = G.cy(r); if (pass) ART.drawCell(c, v, x, y, R, k * dpr); else ART.drawHalo(c, v, x, y, R); });
+  const a = -1.16, tr = G.trace(g, W / 2, B.LY, a, 1);
+  let acc = 0; c.fillStyle = "rgba(255,250,240,0.8)";
+  for (let i = 1; i < tr.path.length; i++) { const [ax, ay] = tr.path[i - 1], [bx, by] = tr.path[i], d = Math.hypot(bx - ax, by - ay); acc += d; if (acc < 14) continue; acc = 0; if (Math.hypot(bx - W / 2, by - B.LY) < 34) continue; c.beginPath(); c.arc(bx, by, 3, 0, Math.PI * 2); c.fill(); }
+  ART.launcher(c, W / 2, B.LY, a);
+  ART.drawHalo(c, 3, W / 2, B.LY, R); ART.drawCell(c, 3, W / 2, B.LY, R, k * dpr);
+  ART.cradle(c, W / 2 - 98, B.LY + 16); ART.drawHalo(c, 1, W / 2 - 98, B.LY + 8, R * 0.72); ART.drawCell(c, 1, W / 2 - 98, B.LY + 8, R * 0.72, k * dpr);
+  document.title = "ready";
+})();
+</script>
+</body>
+</html>

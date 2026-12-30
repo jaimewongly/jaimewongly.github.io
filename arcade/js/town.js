@@ -611,6 +611,9 @@
   // its re-read page); a player who has already opened that game doesn't get it. small: a short paper with a smaller
   // picture. A link's third item is the game it opens (it then counts as opened). Test: ?board=demo&news=1.
   const NEW_NEWS = [
+    { id: "trench-lights", game: "trench-lights", date: "2026-12-29", until: "2027-02-05", img: "img/trench-lights.jpg",
+      head: "Trench Lights is here!", note: "Past the Harbour, down in a deep sea trench, glowing lanterns hang from the rock. Aim one, bank it off the walls and match three to pop them. Lanterns left hanging drop into the deep. Clear a layout and a fish of the trench swims in for supper: an anglerfish, a coelacanth or an oarfish.",
+      links: [["Play Trench Lights", "/trench-lights/", "trench-lights"]] },
     { id: "just-a-splash", game: "just-a-splash", date: "2026-12-29", until: "2027-02-05", img: "img/just-a-splash.jpg",
       head: "Just a Splash is here!", note: "A new counter at the tea shop! A friend orders an exact number of cups, but the jugs have no marks. Fill them at the tap, pour one into another and tip them out in the sink until one holds just the right amount. Endless orders, every one can be served, and a best to beat.",
       links: [["Play Just a Splash", "/just-a-splash/", "just-a-splash"]] },
