@@ -7,7 +7,9 @@
  * of the last word made, at the foot of its ramp up, and walks the trail as a polyline (rest, ramp foot, ramp top,
  * next rest, ...), always facing the way he is going.
  *
- * Saves in localStorage "trailride.v1": { len, diff, sound, trail, stats: { rides, gold }, seenHelp, recent }.
+ * Saves in localStorage "trailride.v1": { len, diff, sound, trail, parked, stats: { rides, gold }, seenHelp, recent }.
+ * trail is the one on screen; parked keeps one unfinished trail for each other word length and trail ("4-medium"), so
+ * a tap on the pills at the top opens that kind's trail just where she left it (2026-12-30: no trail picker screen).
  * No levels, no daily, no streaks: every trail is made fresh (TrailLadder.make).
  */
 (function () {
@@ -29,11 +31,16 @@
     if (!s.stats || typeof s.stats !== "object") s.stats = {};
     s.stats.rides = s.stats.rides | 0; s.stats.gold = s.stats.gold | 0;
     if (!Array.isArray(s.recent)) s.recent = [];
-    const t = s.trail;
-    const ok = t && typeof t === "object" && typeof t.start === "string" && typeof t.goal === "string" && Array.isArray(t.words) && Array.isArray(t.changed) &&
-      t.words.length >= 1 && t.words[0] === t.start && t.words.length === t.changed.length && typeof t.par === "number" &&
-      t.words.every((w) => typeof w === "string" && w.length === t.start.length && TrailLadder.isWord(w.length, w));
-    if (!ok) s.trail = null;
+    const okTrail = (t) => {
+      const ok = t && typeof t === "object" && typeof t.start === "string" && typeof t.goal === "string" && Array.isArray(t.words) && Array.isArray(t.changed) &&
+        t.words.length >= 1 && t.words[0] === t.start && t.words.length === t.changed.length && typeof t.par === "number" &&
+        t.words.every((w) => typeof w === "string" && w.length === t.start.length && TrailLadder.isWord(w.length, w));
+      if (ok && !["easy", "medium", "hard"].includes(t.diff)) t.diff = s.diff;
+      return ok;
+    };
+    if (!okTrail(s.trail)) s.trail = null;
+    if (!s.parked || typeof s.parked !== "object" || Array.isArray(s.parked)) s.parked = {};
+    for (const k of Object.keys(s.parked)) { const t = s.parked[k]; if (!okTrail(t) || t.won || k !== t.start.length + "-" + t.diff) delete s.parked[k]; }
     return s;
   }
   const S = load();
@@ -113,7 +120,7 @@
   }
   function renderPills() {
     const t = T(), n = steps(), over = n > t.par;
-    $("trailPill").textContent = `${t.start.length} letters · ${({ easy: "Easy", medium: "Medium", hard: "Hard" })[t.diff]}`;
+    seg("lenSeg", "len", t.start.length); seg("diffSeg", "diff", t.diff);
     $("parPill").innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${TrailArt.sheriff(12, 12.5, 9.6)}</svg>Par <b>${t.par}</b>`;
     $("stepPill").innerHTML = `Steps <b>${n}</b>`;
     $("stepPill").classList.toggle("over", over);
@@ -251,8 +258,7 @@
     save();
   }
   function openPlay() {
-    $("menu").hidden = true; $("play").hidden = false;
-    $("arcadeBtn").hidden = true; $("backBtn").hidden = false;
+    const t0 = T(); S.len = t0.start.length; S.diff = t0.diff; save();   // the pills open on the kind she rode last
     endWinView();
     sel = -1; hintAt = -1; bgKey = "";
     relayout();
@@ -595,41 +601,34 @@
     if (tile) pick(+tile.dataset.i);
   });
 
-  // ---------------------------------------------------------------- the trail picker
+  // ---------------------------------------------------------------- the pills at the top (2026-12-30: no trail picker)
+  // Like Little Constellations: a tap keeps the trail she is on just as it is (parked), and opens the other kind's own
+  // trail where she left it, or a fresh one. Nothing is lost, so nothing needs asking. New rides out on a fresh one.
   function seg(id, attr, val) { $(id).querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset[attr] === String(val)))); }
-  function openMenu() {
-    endWinView();
-    $("play").hidden = true; $("menu").hidden = false;
-    $("arcadeBtn").hidden = false; $("backBtn").hidden = true;
-    seg("lenSeg", "len", S.len); seg("diffSeg", "diff", S.diff);
-    const t = S.trail, going = !!(t && !t.won && t.words.length > 1);
-    $("resumeBtn").hidden = !going;
-    $("goBtn").textContent = going ? "New trail" : "Ride out";
-    // a trail in progress: Keep riding is the big button, so one tap never throws the climb away
-    $("goBtn").classList.toggle("btn-main", !going); $("resumeBtn").classList.toggle("btn-main", going);
-    if (going) $("resumeBtn").after($("goBtn")); else $("goBtn").after($("resumeBtn"));
-    pony.walking = false; pony.k = pony.target; pony.onArrive = null;   // no hoofbeats in the menu
-    const r = S.stats.rides, g = S.stats.gold;
-    $("menuStats").textContent = r ? `Trails ridden: ${r}  ·  Gold stars: ${g}` : "";
-    drawMenuArt();
-  }
-  function drawMenuArt() {
-    const ML = makeLayout(4, 2, 360); ML.menu = true;
-    const p = ML.P[0], s = PS;
-    $("menuArt").innerHTML = `<svg viewBox="0 42 390 ${f1(ML.H - 42)}">${TrailArt.scene(ML)}` +
-      `${TrailArt.flag(ML.flagX, ML.FL - 7, 1, true)}<g transform="translate(${f1(p.x - 50 * s)} ${f1(p.y - 83 * s - 1)}) scale(${s})">${TrailArt.pony(null)}</g></svg>`;
-  }
-  $("lenSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.len = +b.dataset.len; save(); seg("lenSeg", "len", S.len); });
-  $("diffSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.diff = b.dataset.diff; save(); seg("diffSeg", "diff", S.diff); });
-  $("goBtn").addEventListener("click", () => { newTrail(); openPlay(); });
-  $("resumeBtn").addEventListener("click", () => {
-    const t = S.trail;
-    if (t && (t.start.length !== S.len || t.diff !== S.diff)) { S.len = t.start.length; S.diff = t.diff; save(); }
+  const kindOf = (t) => t.start.length + "-" + t.diff;
+  function switchTo(len, diff) {
+    if (showing) return;
+    const t = T();
+    if (t && !t.won && t.start.length === len && t.diff === diff) return;
+    if (t && !t.won) S.parked[kindOf(t)] = t;
+    S.len = len; S.diff = diff;
+    const k = len + "-" + diff, p = S.parked[k];
+    if (p) { delete S.parked[k]; S.trail = p; save(); } else newTrail();
+    SND.pick();
     openPlay();
-  });
-  $("backBtn").addEventListener("click", openMenu);
-  $("trailPill").addEventListener("click", openMenu);
-  $("pickBtn").addEventListener("click", openMenu);
+  }
+  $("lenSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) switchTo(+b.dataset.len, S.diff); });
+  $("diffSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) switchTo(S.len, b.dataset.diff); });
+  // New: a fresh trail of this kind; a climb with steps made asks first (house sheet)
+  function askNew() {
+    if (showing) return;
+    const t = T();
+    if (t && !t.won && steps() > 0) { $("newBack").hidden = false; $("newNo").focus({ preventScroll: true }); }
+    else { newTrail(); openPlay(); }
+  }
+  $("newBtn").addEventListener("click", () => { SND.pick(); askNew(); });
+  $("newNo").addEventListener("click", () => closeSheet($("newBack")));
+  $("newYes").addEventListener("click", () => { closeSheet($("newBack")); newTrail(); openPlay(); });
   $("nextBtn").addEventListener("click", () => { newTrail(); openPlay(); });
   $("undoBtn").addEventListener("click", undo);
   $("hintBtn").addEventListener("click", hint);
@@ -674,10 +673,12 @@
   ["setX", "setOk"].forEach((id) => $(id).addEventListener("click", () => closeSheet($("setBack"))));
   document.querySelectorAll(".sheet-back").forEach((b) => b.addEventListener("click", (e) => { if (e.target === b) closeSheet(b); }));
   $("setHelp").addEventListener("click", () => { closeSheet($("setBack")); openHelp(); });
-  $("newRow").addEventListener("click", () => { closeSheet($("setBack")); newTrail(); openPlay(); });
+  $("newRow").addEventListener("click", () => { closeSheet($("setBack")); askNew(); });
   function drawSettings() {
     $("soundRow").setAttribute("aria-checked", String(S.sound));
     $("musicRow").setAttribute("aria-checked", String(S.sound && TR_MUSIC.isOn()));
+    const r = S.stats.rides, g = S.stats.gold;
+    $("setStats").textContent = r ? `Trails ridden: ${r}  ·  Gold stars: ${g}` : "";
   }
   $("soundRow").addEventListener("click", () => {
     S.sound = !S.sound; save(); SND.set(S.sound); TR_MUSIC.soundChanged(S.sound);
@@ -711,8 +712,9 @@
   if (window.ResizeObserver) new ResizeObserver(refit).observe(wrap); else addEventListener("resize", refit);
 
   // ---------------------------------------------------------------- start
-  if (S.trail && !S.trail.won && S.trail.words.length > 1 && /[?&]play/.test(location.search)) openPlay();
-  else openMenu();
+  // straight onto the trail she was riding, just as she left it, or a fresh one of the kind she rode last
+  if (!S.trail || S.trail.won) newTrail();
+  openPlay();
 
   // a few handles for the smoke robot and the checks (tools/)
   window.TRAIL = {

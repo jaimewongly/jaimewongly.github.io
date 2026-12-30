@@ -79,7 +79,7 @@
     return () => ((x = (x * 9301 + 49297) % 233280) / 233280);
   }
 
-  // ---------- home screen: the size and the difficulty, then the play button (endless only, like Little Constellations) ----------
+  // ---------- the size and the difficulty (endless only, like Little Constellations) ----------
   let diff = DIFFS.includes(save.diff) ? save.diff : "Easy";
   let size = SIZES.includes(save.size) ? save.size : 6;
   const curKey = () => keyOf(size, diff);
@@ -93,13 +93,22 @@
     `<ellipse cx="60" cy="60" rx="42" ry="11" fill="#f7e3bb" stroke="#7a4e32" stroke-width="2.4"/>` +
     nest(ART.palm, 30, -2, 64) + nest(ART.stars[0], 76, 42, 26) + nest(ART.shell, 20, 44, 24) + `</svg>`;
 
-  function renderHome() {
-    document.querySelectorAll(".tab[data-diff]").forEach((t) => { const on = t.dataset.diff === diff; t.classList.toggle("active", on); t.setAttribute("aria-pressed", on); });
-    document.querySelectorAll(".tab[data-size]").forEach((t) => { const on = +t.dataset.size === size; t.classList.toggle("active", on); t.setAttribute("aria-pressed", on); });
-    renderEndless(); fill();
+  // ---------- the top: the size and the difficulty, always there while she plays (like Little Constellations) ----------
+  // (2026-12-30: there is no menu screen any more.) A tap keeps the lagoon she is on, just as it is, and opens the
+  // other kind's own lagoon where she left it, or a fresh one; nothing is lost, so nothing needs asking.
+  function syncTabs() {
+    document.querySelectorAll(".tab[data-diff]").forEach((t) => { const on = t.dataset.diff === diff; t.classList.toggle("active", on); t.setAttribute("aria-checked", on); });
+    document.querySelectorAll(".tab[data-size]").forEach((t) => { const on = +t.dataset.size === size; t.classList.toggle("active", on); t.setAttribute("aria-checked", on); });
   }
-  document.querySelectorAll(".tab[data-diff]").forEach((t) => t.addEventListener("click", () => { diff = t.dataset.diff; save.diff = diff; persist(); renderHome(); }));
-  document.querySelectorAll(".tab[data-size]").forEach((t) => t.addEventListener("click", () => { size = +t.dataset.size; save.size = size; persist(); renderHome(); }));
+  function switchTo(n, d) {
+    if (n === size && d === diff) return;
+    stopWin(); stopShow(); saveProgress();
+    size = n; diff = d; save.size = size; save.diff = diff; persist();
+    $("#new-ask").hidden = true;
+    openEndless(curKey(), false);
+  }
+  document.querySelectorAll(".tab[data-diff]").forEach((t) => t.addEventListener("click", () => switchTo(size, t.dataset.diff)));
+  document.querySelectorAll(".tab[data-size]").forEach((t) => t.addEventListener("click", () => switchTo(+t.dataset.size, diff)));
 
   // ---------- a fresh lagoon every time ----------
   // A Web Worker runs the maker and its checks (js/gen.js) and keeps a few puzzles ready.
@@ -137,25 +146,32 @@
     if (puzzle && goodPuzzle(puzzle, k)) { stash(k).push(puzzle); persist(); }
     if (waitingFor === k && puzzle) {
       waitingFor = null;
-      if ($("#home").classList.contains("active") && curKey() === k) openEndless(k, true);
-      else renderEndless();
+      if (curKey() === k) openEndless(k, true);
     }
     fill();
   }
-  function renderEndless() {
-    const k = curKey(), e = E(k), btn = $("#endless-btn");
-    const wait = waitingFor === k;
-    btn.classList.toggle("waiting", wait);
-    $("#endless-title").textContent = wait ? "Charting a new lagoon…" : "Play a new lagoon";
-    $("#endless-sub").textContent = wait ? "Just a moment" : "";
-    $("#carry-btn").hidden = wait || !(goodPuzzle(e.cur, k) && save.prog["endless-" + k]);
-    $("#e-found").textContent = e.n || 0; $("#e-best").textContent = e.best ? fmtTime(e.best) : "–";
+  const isWaiting = () => waitingFor !== null && waitingFor === curKey();
+  // while a fresh lagoon is being made, the board makes way for a little note (the top stays, so she can switch)
+  function showWaiting() {
+    stopShow(); stopWin(); clearInterval(timerId);
+    P = null; won = false;
+    syncTabs();
+    $("#win").hidden = true;
+    $("#play").classList.add("waiting"); $("#loading").hidden = false;
+    $("#timer").textContent = fmtTime(0); $("#best").textContent = "";
+    $("#status").className = "status"; $("#status").textContent = "Just a moment: a brand new lagoon, with one answer you can reach by logic.";
+  }
+  // under the clock: this kind's best time so far
+  function showBest() {
+    const b = P && E(keyOf(P.w, P.difficulty)).best;
+    $("#best").textContent = b != null ? "best " + fmtTime(b) : "";
   }
   function openEndless(k, fresh) {
     const e = E(k);
+    if (k !== waitingFor) waitingFor = null;
     if (fresh || !goodPuzzle(e.cur, k)) {
       const s = stash(k);
-      if (!s.length) { waitingFor = k; renderEndless(); fill(); return; }
+      if (!s.length) { waitingFor = k; showWaiting(); fill(); return; }
       e.cur = s.shift();
       delete save.prog["endless-" + k];
       persist();
@@ -165,14 +181,18 @@
     p.id = 1000 + (e.n || 0); p.num = (e.n || 0) + 1;
     openPuzzle(p);
   }
-  $("#endless-btn").addEventListener("click", () => { if (waitingFor !== curKey()) openEndless(curKey(), true); });
-  $("#carry-btn").addEventListener("click", () => openEndless(curKey(), false));
+  // New: a fresh lagoon of this kind; a lagoon with sea or dots in it asks first
+  const underWay = () => P && !won && grid.some((v, i) => v !== (P.clueAt[i] ? DOT : EMPTY));
+  $("#new-btn").addEventListener("click", () => {
+    if (isWaiting()) return;
+    if (underWay()) { $("#new-ask").hidden = false; $("#new-no").focus(); }
+    else openEndless(curKey(), true);
+  });
+  $("#new-no").addEventListener("click", () => { $("#new-ask").hidden = true; });
+  $("#new-yes").addEventListener("click", () => { $("#new-ask").hidden = true; if (P) { delete save.prog[sid(P)]; persist(); } openEndless(curKey(), true); });
+  $("#new-ask").addEventListener("click", (e) => { if (e.target.id === "new-ask") $("#new-ask").hidden = true; });
   setTimeout(fill, 2500);   // make a few ahead once the page has settled
 
-  function show(id) {
-    document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === id));
-    window.scrollTo(0, 0);   // a phone held sideways scrolls the page: each screen opens at its top
-  }
 
   // ---------- playing ----------
   let P = null, grid = [], cells = [], undo = [], redo = [], won = false, seconds = 0, hints = 0, timerId = null;
@@ -189,10 +209,10 @@
     hints = prog ? prog.h || 0 : 0;
     undo = []; redo = []; won = false;
     stopShow(); stopWin();
-    $("#play-name").textContent = `Endless ${P.difficulty}`;
-    $("#play-sub").innerHTML = `${P.w} × ${P.h} · ${HOUSE_ICONS.svg("endless")} ${P.num}`;
+    syncTabs(); showBest();
+    $("#play").classList.remove("waiting"); $("#loading").hidden = true;
+    $("#win").hidden = true;
     buildBoard();
-    show("play");
     sizeBoard();
     refresh();
     startTimer();
@@ -427,12 +447,11 @@
   $("#undo-btn").addEventListener("click", doUndo);
   $("#redo-btn").addEventListener("click", doRedo);
   document.addEventListener("keydown", (e) => {
-    if (!$("#play").classList.contains("active")) return;
-    if (!$("#settings").hidden || !$("#how").hidden) return;   // Escape closes the sheet, not the puzzle
+    if (!P) return;   // a fresh lagoon is still being made
+    if (!$("#settings").hidden || !$("#how").hidden || !$("#new-ask").hidden) return;   // Escape closes the sheet
     const k = e.key.toLowerCase();
     if ((e.ctrlKey || e.metaKey) && k === "z" && !e.shiftKey) { e.preventDefault(); doUndo(); }
     else if ((e.ctrlKey || e.metaKey) && (k === "y" || (k === "z" && e.shiftKey))) { e.preventDefault(); doRedo(); }
-    else if (k === "escape") goHome();
   });
 
   $("#reset-btn").addEventListener("click", () => {
@@ -450,7 +469,7 @@
   $("#check-btn").addEventListener("click", () => {
     save.checks = save.checks === false;
     persist();
-    if (!P) return;   // switched in Settings from the menu: no board to redraw yet
+    if (!P) return;   // switched in Settings while a lagoon is being made: no board to redraw yet
     refresh();
     if (!won) $("#status").textContent = save.checks ? "Rule checks on: broken rules glow red." : "Rule checks off. You're on your own!";
   });
@@ -491,15 +510,6 @@
     $("#status").textContent = msg;
   });
 
-  function goHome() {
-    stopWin();
-    saveProgress();
-    $("#win").hidden = true;
-    clearInterval(timerId);
-    renderHome();
-    show("home");
-  }
-  $("#back-btn").addEventListener("click", goHome);
 
   // ---------- winning ----------
   // the win card sits in the middle of the board, kept on screen
@@ -752,7 +762,6 @@
     stopWin();
     $("#win").hidden = true;
     openEndless(keyOf(P.w, P.difficulty), true);
-    if (waitingFor) goHome();
   }
   $("#win-next").addEventListener("click", nextPuzzle);
   $("#win-look").addEventListener("click", () => { $("#win").hidden = true; });
@@ -991,7 +1000,7 @@
   }
   demo();
   const howOpen = () => { $("#settings").hidden = true; $("#how").hidden = false; $("#how .how-card").scrollTop = 0; };
-  ["#hf-help", "#play-help", "#set-how"].forEach((s) => $(s).addEventListener("click", howOpen));
+  ["#hf-help", "#set-how"].forEach((s) => $(s).addEventListener("click", howOpen));
 
   // ---------- settings: sound on/off, volume, rule checks ----------
   function openSettings() {
@@ -1003,12 +1012,12 @@
     $("#set-done").focus();
   }
   const closeSettings = () => { $("#settings").hidden = true; };
-  ["#hf-set", "#play-set"].forEach((s) => $(s).addEventListener("click", openSettings));
+  ["#hf-set"].forEach((s) => $(s).addEventListener("click", openSettings));
   $("#set-done").addEventListener("click", closeSettings);
   $("#settings").addEventListener("click", (e) => { if (e.target.id === "settings") closeSettings(); });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
-    if (!$("#settings").hidden) closeSettings(); else if (!$("#how").hidden) $("#how").hidden = true;
+    if (!$("#settings").hidden) closeSettings(); else if (!$("#how").hidden) $("#how").hidden = true; else if (!$("#new-ask").hidden) $("#new-ask").hidden = true;
   });
   $("#opt-sound").addEventListener("change", (e) => {
     save.sound = e.target.checked; persist();
@@ -1029,6 +1038,6 @@
   // for the test robot, on this computer only: fill in the answer so the win show plays
   window.__lagoons = { solveIt() { if (!P || won) return false; grid.forEach((v, i) => { if (P.sol[i] === SEA) grid[i] = SEA; else if (v === SEA) grid[i] = EMPTY; }); refresh(); return won; } };
 
-  renderHome();
+  openEndless(curKey(), false);   // straight into her last kind of lagoon, resumed if she had one going
   if (!save.seenHow) howOpen();
 })();
