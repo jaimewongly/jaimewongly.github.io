@@ -145,9 +145,10 @@ window.SEA = (() => {
     return o;
   }
   (function borrowMuseum() {
-    fetch("../arcade/js/museum-fish.js").then((r) => (r.ok ? r.text() : "")).then((src) => {
-      if (!src) return;
-      const win = {}; new Function("window", src)(win);
+    // the drawings use the house sea kit (house/js/sea-kit.js) at draw time: run it first, on the same stand-in window
+    Promise.all(["../house/js/sea-kit.js", "../arcade/js/museum-fish.js"].map((u) => fetch(u).then((r) => (r.ok ? r.text() : "")))).then(([kit, src]) => {
+      if (!src || !kit) return;
+      const win = {}; new Function("window", kit)(win); new Function("window", src)(win);
       const F = win.MUSEUM_FISH; if (!F || !F.draw) return;
       for (const id of Object.keys(FSIZE)) {
         const svg = F.draw(id); if (!svg) continue;
