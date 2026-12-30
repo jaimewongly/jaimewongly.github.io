@@ -248,7 +248,7 @@
   function menuEntry() {
     const all = ready(); if (!all.length) return;
     const got = all.filter((e) => has(e.id)).length, nNew = sv.fresh.length;
-    const menuCard = document.querySelector("#menu .card");
+    const menuCard = document.querySelector("#end .card");   // the end-of-dive card (the game has no menu card; the book button is on the bar)
     if (menuCard) {
       let b = $("tlcMenuBtn");
       if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "tlcMenuBtn"; b.className = "tlc-row";
