@@ -102,10 +102,12 @@ window.TIEINS = (() => {
 
   // ---------- reading another game's drawings ----------
   // runs that game's art file against a stand-in window; returns what it put there (plus a top-level const Art, if any)
+  // url may be a list: those files run in order against the same stand-in window (the museum's sea friends need the
+  // house sea kit, house/js/sea-kit.js, run first)
   async function borrow(url) {
     try {
-      const r = await fetch(url); if (!r.ok) return null;
-      const src = await r.text(), win = {};
+      const rs = await Promise.all([].concat(url).map((u) => fetch(u))); if (rs.some((r) => !r.ok)) return null;
+      const src = (await Promise.all(rs.map((r) => r.text()))).join("\n;\n"), win = {};
       const out = new Function("window", src + "\n;return typeof Art === 'undefined' ? null : Art;")(win);
       if (out) win.Art = out;
       return win;
@@ -305,7 +307,7 @@ window.TIEINS = (() => {
   }
 
   async function load(gameSP, WORLD_W) {
-    const [LL, MP, TG, CS, TW, MF] = await Promise.all(["../little-lagoons/js/art.js", "../mole-pop/js/art.js", "../tile-garden/js/art.js", "../cake-stacks/js/candle.js", "../arcade/js/town-art.js", "../arcade/js/museum-fish.js"].map(borrow));
+    const [LL, MP, TG, CS, TW, MF] = await Promise.all(["../little-lagoons/js/art.js", "../mole-pop/js/art.js", "../tile-garden/js/art.js", "../cake-stacks/js/candle.js", "../arcade/js/town-art.js", ["../house/js/sea-kit.js", "../arcade/js/museum-fish.js"]].map(borrow));
     const TH = await borrowTrain(), GM = await borrow("../sparkle-swap/js/gems.js");
     await Promise.all([
       lagoon(LL && LL.ART).catch(() => {}), moles(MP && MP.MP_ART).catch(() => {}), tiles(TG && TG.ART).catch(() => {}),

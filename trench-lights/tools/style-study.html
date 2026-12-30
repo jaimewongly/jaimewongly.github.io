@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sea creatures: refined style study</title>
+<!-- A one-sheet style study (nothing live uses it): rows = the live drawings, then three refined directions; columns = four
+     deep-sea friends and one original sea friend (the clownfish); the last column = each row's four at 76 px in the bubble. -->
+<style>
+  body { margin: 0; padding: 16px; background: #fbf1dd; font-family: Fredoka, "Segoe UI", sans-serif; color: #5a3a26; width: 1560px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } .sub { font-size: 14px; margin: 0 0 12px; opacity: .85; }
+  .grid { display: grid; grid-template-columns: 150px 300px 200px 170px 330px 190px 176px; gap: 8px; align-items: stretch; }
+  .hd { font-weight: 600; font-size: 15px; text-align: center; padding: 2px 0; }
+  .lab { background: #fffaf3; border: 3px solid #7a4e32; border-radius: 14px; padding: 10px; font-size: 13px; line-height: 1.3; }
+  .lab b { display: block; font-size: 16px; margin-bottom: 4px; }
+  .cell { background: #cfe8f3; border-radius: 12px; display: flex; align-items: center; justify-content: center; height: 196px; }
+  .cell.live { background: #dcebf0; }
+  .cell svg { width: 94%; height: 92%; }
+  .bubs { background: #1f3b66; border-radius: 12px; display: grid; grid-template-columns: 76px 76px; gap: 6px; padding: 8px; align-content: center; justify-content: center; height: 180px; }
+</style>
+</head>
+<body>
+<h1>Sea creatures: three refined directions</h1>
+<p class="sub">Same four deep-sea friends and one original sea friend in each hand. Last column: each row's four at 76 px inside the special bubble.</p>
+<div class="grid" id="g"></div>
+<script src="../../house/js/sea-kit.js"></script>
+<script src="../js/creatures.js"></script>
+<script src="../js/creatures-1.js"></script>
+<script src="../../arcade/js/museum-fish.js"></script>
+<script src="style-study.js"></script>
+<script>
+(function () {
+  const D = window.MUSEUM_DEEP, S = window.SEA_STYLE, MF = window.MUSEUM_FISH;
+  const deep = ["coelacanth", "anglerfish", "sunfish", "frilledshark"], names = ["Coelacanth", "Anglerfish", "Ocean sunfish", "Frilled shark", "Clownfish (original)"];
+  const rows = [
+    { key: "live", name: "Live now", say: "Today's drawings: the deep-sea friends and the museum's clownfish." },
+    { key: "r1", name: "R1 Field-guide plate", say: "Natural proportions, a true-size eye, overlapping scale rows, a lateral line, fine fin rays. No blush." },
+    { key: "r2", name: "R2 Storybook naturalist", say: "Gentle larger eyes and soft smiles on real bodies; woodblock scales, banded fins, a small blush." },
+    { key: "r3", name: "R3 Cloisonne", say: "A small jewel palette per creature, cream 'wire' scales and dots, a cream inner rim, gold accents." },
+  ];
+  // the special bubble, as the game draws it
+  const bub = (inner, w, h) => { const M = 4, r = 34, k = Math.min(r * 1.5 / (w + 2 * M), r * 1.32 / (h + 2 * M));
+    return `<svg viewBox="-40 -40 80 80" width="76" height="76"><circle r="${r}" fill="#cfe9f7" opacity=".28"/><g transform="scale(${k}) translate(${-w / 2} ${-h / 2})">${inner}</g>
+      <circle r="${r}" fill="none" stroke="#7a4e32" stroke-width="2.6"/><circle r="${r - 3}" fill="none" stroke="#e8f6ff" stroke-width="1.6" opacity=".8"/><path d="M-20,-18 A26,26 0 0 1 2,-27" fill="none" stroke="#fffdf8" stroke-width="3.6" stroke-linecap="round"/></svg>`; };
+  let h = `<div></div>${names.map((x) => `<div class="hd">${x}</div>`).join("")}<div class="hd">In the bubble</div>`;
+  rows.forEach((r) => {
+    h += `<div class="lab"><b>${r.name}</b>${r.say}</div>`;
+    if (r.key === "live") {
+      deep.forEach((id) => { h += `<div class="cell live">${D.draw(id)}</div>`; });
+      h += `<div class="cell live">${MF.draw("clownfish")}</div>`;
+      h += `<div class="bubs">${deep.map((id) => { const [w, hh] = D.box(id, true); return bub(D.inner(id, { mini: true }), w, hh); }).join("")}</div>`;
+    } else {
+      deep.concat(["clownfish"]).forEach((id) => { h += `<div class="cell">${S.draw(id, r.key)}</div>`; });
+      h += `<div class="bubs">${deep.map((id) => { const [w, hh] = S.box(id, true); return bub(S.inner(id, r.key, true), w, hh); }).join("")}</div>`;
+    }
+  });
+  document.getElementById("g").innerHTML = h;
+})();
+</script>
+</body>
+</html>

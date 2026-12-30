@@ -1,13 +1,15 @@
 /* Cozy Arcade Museum: the aquarium's specimens.
- * The thirteen sea friends of Two by Two, redrawn for the museum as side-on specimens (Jaime, 2026-12-24: "beautiful
- * specimen redraws", then "the beetles are just a cut above": so, like the beetles, a bold outline, ribbed fins with
- * scalloped edges, tidy rows of scales, strong flat markings and the cast's own eyes). The game's fish are untouched.
- * House style: flat fills, one warm-brown outline (#7a4e32), pink cheeks (#ffb0c0); no gradients, gloss or glow.
- * Every drawing sits in a 120 x 90 box (shown with a small margin: viewBox -4 -3 128 96), nose to the left.
- * Ids are unique per call.
- * Exposes window.MUSEUM_FISH = { draw(id, opts), inner(id), ids, kit }. */
+ * The thirteen sea friends of Two by Two, redrawn for the museum as side-on specimens in the house sea style,
+ * STORYBOOK NATURALIST (Jaime, 2026-12-30: "all the museum's original sea creatures will need a rework in the same
+ * style"): the same hand as the deep-sea friends of Trench Lights. The kit is house/js/sea-kit.js (window.SEA_KIT),
+ * read at draw time, so every page that draws these loads it first; the playbook is docs/playbooks/sea-creatures.md.
+ * The game's own tiles (double-bubble/js/art2.js) are untouched.
+ * Every drawing sits in a 120 x 90 box (shown with a small margin: viewBox -4 -3 128 96), nose to the left; a fish's
+ * tail is wrapped in .mf-tail (the aquarium wags it). Ids are unique per call.
+ * Exposes window.MUSEUM_FISH = { draw(id, opts), inner(id, opts), ids, kit }. */
 (function () {
   "use strict";
+  // ---------- the previous kit (kept for the aquarium's scenery lanternfish only) ----------
   const INK = "#7a4e32", CH = "#ffb0c0", CREAM = "#fffdf8", SW = 3;
   let uid = 0;
   const n = (v) => +(+v).toFixed(1);
@@ -51,175 +53,236 @@
   const pec = (x, y, fill, rib, k = 1) => `<g transform="translate(${x} ${y}) scale(${n(k)})">${P("M0,0 C9,-6 17,1 14,9 C10,15 1,12 0,0Z", fill, 2.6 / k)}${Ln("M3,2.500 L11,8 M2,5.500 L8,10.500", rib, 1.4 / k)}</g>`.replace(/(\d\.\d)00/g, "$1");
   const gill = (x, y0, y1, col) => Ln(`M${x},${y0} C${x + 5},${n(y0 + (y1 - y0) * .3)} ${x + 5},${n(y0 + (y1 - y0) * .7)} ${x - 1},${y1}`, col, 1.8);
 
+
+  // ======================= the specimens, in the house sea style (Storybook naturalist) =======================
+  // Each art(K) gets K = SEA_KIT.hand({ mini, k: .85 }) (house/js/sea-kit.js) at draw time. 120 x 90, nose to the left.
+  // Fish: woodblock scales behind the gill cover, banded fins with fine rays and smooth edges, the storybook eye, a soft
+  // smile along the jaw and a faint blush. Soft friends (the starfish, the jellyfish, the turtle's skin, the whale) get
+  // their own storybook textures instead of scales.
+  const sparkle = (K, x, y, r, fill) => { const k = r * .26; return K.F(`M${x},${y - r} Q${x + k},${y - k} ${x + r},${y} Q${x + k},${y + k} ${x},${y + r} Q${x - k},${y + k} ${x - r},${y} Q${x - k},${y - k} ${x},${y - r}Z`, fill || "#fdf2d2"); };
   const ART = {
-    starfish() {
-      const cx = 60, cy = 47, pt = (ang, rad) => `${n(cx + Math.cos(ang) * rad)},${n(cy + Math.sin(ang) * rad)}`;
+    // ---- the starfish: five plump arms, a lighter inner band, rows of cream bumps down each arm, a face in the middle ----
+    starfish(K) {
+      const cx = 60, cy = 47, pt = (ang, rad) => `${K.n(cx + Math.cos(ang) * rad)},${K.n(cy + Math.sin(ang) * rad)}`;
       const star = (R, r, w) => { let d = ""; for (let i = 0; i < 5; i++) { const a = (-90 + i * 72) * Math.PI / 180; if (!i) d += `M${pt(a - Math.PI / 5, r)}`; d += ` C${pt(a - w, R)} ${pt(a + w, R)} ${pt(a + Math.PI / 5, r)}`; } return d + "Z"; };
-      let dots = "", ridge = "";
+      const OR = "#f39a6b", DK = "#e07e52", LT = "#f8b38c", BUMP = "#fff1df";
+      let ridge = "", bumps = "", dots = "";
       for (let i = 0; i < 5; i++) {
         const a = (-90 + i * 72) * Math.PI / 180;
-        ridge += `M${pt(a, 11)} L${pt(a, 31)} `;
-        [[15, 2.1], [21.5, 1.8], [27.5, 1.5], [32.5, 1.1]].forEach(([r, s]) => { dots += C(cx + Math.cos(a) * r, cy + Math.sin(a) * r, s, "#fff3e0"); });
-        [-1, 1].forEach((sd) => [[18, .34], [25, .2]].forEach(([r, off]) => { dots += C(cx + Math.cos(a + sd * off) * r, cy + Math.sin(a + sd * off) * r, 1.1, "#e9825a"); }));
+        ridge += `M${pt(a, 13)} L${pt(a, 36)} `;
+        (K.mini ? [[17, 2.4], [26, 1.9]] : [[16, 1.8], [23, 1.45], [30, 1.05]]).forEach(([r, s]) => { bumps += K.C(cx + Math.cos(a) * r, cy + Math.sin(a) * r, s, BUMP); });
+        if (!K.mini) [-1, 1].forEach((sd) => [[18.5, .32], [25, .2], [31, .13]].forEach(([r, off]) => { dots += K.C(cx + Math.cos(a + sd * off) * r, cy + Math.sin(a + sd * off) * r, .95, DK, .8); }));
       }
-      return `${P(star(47, 18, .28), "#f39a6b")}${D(star(35, 14, .2), "#f8b088")}${Ln(ridge, "#f39a6b", 4.5)}${dots}
-        ${eye(54.5, 45.5, .95)}${eye(65.5, 45.5, .95)}${cheek(49.5, 51.5, 3.2)}${cheek(70.5, 51.5, 3.2)}${smile(60, 50.5, 5)}`;
+      return `${K.body(star(47, 18, .28), OR, `${K.F(star(36, 14, .2), LT)}${K.L(ridge, OR, 5.2)}${dots}${bumps}${K.F("M48,44 C50,36 70,36 72,44 C70,54 50,54 48,44Z", LT)}`)}
+        ${K.eye(54.5, 44.5, 2.5, "#f3d39c")}${K.eye(65.5, 44.5, 2.5, "#f3d39c")}${K.blush(50, 51.5, 3)}${K.blush(70, 51.5, 3)}${K.smile(60, 50, 4.6)}`;
     },
 
-    clownfish() {
-      const B = "M14,46 C16,29 38,20 62,21 C80,22 92,32 98,41 L98,51 C92,60 80,70 62,71 C38,72 16,63 14,46Z", OR = "#f58634", LT = "#f9a45a", DK = "#4a342b";
-      const band = (d) => `<path d="${d}" fill="${CREAM}" stroke="${DK}" stroke-width="2.6" stroke-linejoin="round"/>`;
-      return `${fan([96, 40], [96, 52], [[107, 30], [114, 37], [116, 46], [114, 55], [107, 62]], OR, "#d96a1e", { edge: DK, dip: -.3, tail: 1 })}
-        ${fan([36, 27], [59, 22], [[37, 14], [45, 8], [54, 9], [60, 15]], OR, "#d96a1e", { edge: DK, dip: -.3 })}${fan([62, 22], [85, 30], [[65, 12], [74, 10], [82, 15], [87, 23]], OR, "#d96a1e", { edge: DK, dip: -.3 })}
-        ${fan([40, 69], [53, 71], [[37, 79], [44, 84], [52, 81]], OR, "#d96a1e", { edge: DK, dip: -.3 })}${fan([62, 71], [81, 67], [[64, 80], [72, 83], [80, 78]], OR, "#d96a1e", { edge: DK, dip: -.3 })}
-        ${body(B, OR, `${D("M0,56 C30,70 70,70 104,54 L104,90 L0,90Z", LT)}${band("M31,6 C40,30 40,62 31,86 L43,86 C51,62 51,30 43,6Z")}${band("M60,6 C67,30 67,62 60,86 L72,86 C78,62 78,30 72,6Z")}${band("M87,18 C91,36 91,56 87,74 L95,74 C98,56 98,36 95,18Z")}`)}
-        ${pec(49, 47, LT, "#d96a1e")}
-        ${eye(24, 41.5)}${cheek(25, 50)}${smile(18, 50.5, 4.6)}`;
+    // ---- the clownfish (the study's R2 clownfish): orange, three cream bands rimmed in dark brown, dark-edged fins ----
+    clownfish(K) {
+      const p = { md: "#f58634", bk: "#e06f22", bl: "#f9a75e", fin: "#f58634", fband: "#f9a45a", band: "#fbf0dc", edge: "#4e3024", sc: "#c45a16", hi: "#fbbf86", iris: "#fbe2b0" };
+      const B = K.sm([[12, 47], [16, 37], [30, 27], [52, 22], [74, 24], [89, 32.5], [97.5, 40.5], [97.5, 52], [89, 59.5], [74, 68], [52, 71], [30, 66], [16, 57]]);
+      const bnd = (d) => `${K.F(d, p.band)}${K.L(d, p.edge, 2.4 * K.m)}`;
+      const ex = { edge: p.edge, band: p.fband };
+      return `${K.fin([95.5, 40], [95.5, 52.5], [[104, 31], [112, 35], [116, 42], [116, 50], [112, 57], [104, 61]], p.fin, Object.assign({ tail: 1 }, ex))}
+        ${K.fin([34, 26], [60, 22], [[35, 15], [41, 9], [49, 8], [57, 12], [61, 17]], p.fin, ex)}${K.fin([61, 22], [87, 31], [[64, 11], [73, 9], [82, 13], [88, 20], [90, 28]], p.fin, ex)}
+        ${K.fin([40, 68.5], [54, 71], [[37, 77], [43, 83], [51, 82], [56, 76]], p.fin, ex)}${K.fin([64, 70], [82, 65], [[65, 78], [72, 82], [80, 79], [85, 71]], p.fin, ex)}
+        ${K.body(B, p.md, `${K.F("M0,0 H110 V36 C80,28 40,26 0,34Z", p.bk)}${K.F("M0,58 C30,70 70,70 110,52 V90 H0Z", p.bl)}${K.clip("M38,0 H110 V90 H38Z", K.scales(40, 96, 20, 72, 3.4, p.sc, p.hi))}
+          ${bnd("M30,6 C39,30 39,62 30,86 L42,86 C50,62 50,30 42,6Z")}${bnd("M59,6 C66,30 67,62 60,86 L72,86 C79,62 78,30 72,6Z")}${bnd("M87,18 C91,36 91,56 87,74 L95,74 C98,56 98,36 95,18Z")}`)}
+        ${K.fin([47, 44], [47, 52], [[55, 41], [62, 44], [64, 50], [60, 56], [53, 57]], p.fin, { band: p.fband, open: 1 })}
+        ${K.eye(23, 41.5, 3.5, p.iris)}${K.mouth("M14,50.5 Q18.5,54.6 23,51.2")}${K.blush(25, 50, 3.2)}`;
     },
 
-    goldfish() {
-      const B = "M17,47 C18,30 36,21 56,22 C72,23 84,33 88,42 L88,52 C84,60 72,70 56,71 C36,72 18,63 17,47Z", G = "#f7982f", F = "#fbb858", F2 = "#fdd58e", RIB = "#e07f1c";
-      return `${fan([86, 42], [88, 48], [[97, 27], [107, 15], [117, 12], [115, 25], [109, 38]], F, RIB, { band: F2, tail: 1 })}${fan([88, 46], [86, 52], [[109, 55], [116, 66], [118, 80], [107, 75], [97, 65]], F, RIB, { band: F2, tail: 1 })}
-        ${fan([37, 26], [70, 28], [[38, 12], [49, 5], [61, 6], [72, 12], [79, 21]], F, RIB, { band: F2 })}
-        ${fan([41, 69], [54, 71], [[37, 80], [45, 86], [55, 82]], F, RIB)}${fan([62, 70], [77, 66], [[63, 82], [72, 85], [81, 77]], F, RIB)}
-        ${body(B, G, `${D("M0,57 C30,71 62,72 92,56 L92,90 L0,90Z", "#ffd591")}${scales(40, 86, 31, 60, RIB, 3.8)}${D("M10,20 H36 C40,34 40,58 34,74 H10Z", G)}`)}
-        ${gill(35, 31, 63, RIB)}${pec(45, 48, F2, RIB)}
-        ${eye(26, 42.5)}${cheek(27, 51.5)}${smile(20, 51.5, 4.6)}`;
+    // ---- the goldfish: warm orange, big woodblock scales, a pale gold belly, and the flowing double fantail ----
+    goldfish(K) {
+      const p = { md: "#f7982f", bk: "#e8801c", bl: "#fcc66e", fin: "#f9a640", band: "#fdd58e", sc: "#cf6c14", hi: "#fbb860", iris: "#fbe2b0", ll: "#fde1a8", edge: "#fde7b0" };
+      const B = K.sm([[16, 47], [20, 36], [32, 27], [50, 22], [66, 23], [79, 30], [88, 41], [88, 53], [79, 62], [66, 70], [50, 72], [32, 68], [20, 58]]);
+      const fn = { band: p.band };
+      return `${K.wag(`${K.fin([86, 40], [88, 47.5], [[93, 31], [102, 18], [113, 10], [118, 18], [114, 32], [101, 45]], p.fin, { band: p.band, edge: p.edge })}
+        ${K.fin([88, 47.5], [86, 55], [[101, 50], [114, 62], [118, 76], [113, 84], [102, 76], [93, 64]], p.fin, { band: p.band, edge: p.edge })}`, 88, 47.5)}
+        ${K.fin([36, 25.5], [70, 26], [[37, 14], [46, 7], [58, 5], [70, 9], [77, 18], [75, 25]], p.fin, fn)}
+        ${K.fin([40, 69], [54, 71.5], [[38, 78], [44, 85], [53, 84], [58, 76]], p.fin, fn)}${K.fin([62, 70], [78, 65], [[63, 78], [71, 84], [80, 81], [84, 72]], p.fin, fn)}
+        ${K.body(B, p.md, `${K.F("M0,0 H100 V36 C70,28 40,26 0,34Z", p.bk)}${K.F("M0,58 C30,72 62,72 96,56 V90 H0Z", p.bl)}${K.clip("M34,0 H100 V90 H34Z", K.scales(36, 90, 18, 74, 3.7, p.sc, p.hi))}
+          ${K.lateral([[38, 42], [60, 41], [86, 45]], p.ll)}`)}
+        ${K.outline("M33,28 C38,37 38,57 32,66", 1.9 * K.m)}
+        ${K.fin([43, 47.5], [43, 53], [[49, 45.5], [54.5, 47], [56.5, 50.5], [54, 54.5], [48.5, 55.5]], p.fin, { band: p.band, open: 1 })}
+        ${K.eye(25, 42, 3.6, p.iris)}${K.mouth("M16.5,50 Q20,53.6 24.5,51.4")}${K.blush(28, 51, 3.2)}`;
     },
 
-    pufferfish() {
-      const B = "M20,48 C20,28 38,15 59,15 C80,15 96,30 96,48 C96,66 80,79 59,79 C38,79 20,68 20,48Z", Y = "#f1cd72", BR = "#c9913e";
+    // ---- the pufferfish, all puffed up: a round sandy body, soft cream spines all round, brown spots, a pale belly ----
+    pufferfish(K) {
+      const p = { md: "#f1cd72", bk: "#e2b44f", bl: "#fcf0d2", sp: "#b88842", fin: "#f6dc9a", band: "#fbecc4", sc: "#d3a54a", hi: "#f8de98", iris: "#f4e7b8", fold: "#e9d6a6" };
+      const cx = 58.5, cy = 47, rx = 37.5, ry = 32, ring = [];
+      for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, f = Math.cos(a) < -.6 ? .96 : 1; ring.push([cx + Math.cos(a) * rx * f, cy + Math.sin(a) * ry]); }
+      const B = K.sm(ring);
       let spikes = "";
-      for (let i = 0; i < 18; i++) {
-        const a = (i / 18) * Math.PI * 2 + .17; if (Math.cos(a) < -.84) continue;   // none on the face
-        const rx = 37, ry = 31.5, x = 58.5 + Math.cos(a) * rx, y = 47 + Math.sin(a) * ry, x2 = 58.5 + Math.cos(a) * (rx + 7.5), y2 = 47 + Math.sin(a) * (ry + 7.5), px = -Math.sin(a) * 3.4, py = Math.cos(a) * 3.4;
-        spikes += P(`M${n(x + px)},${n(y + py)} L${n(x2)},${n(y2)} L${n(x - px)},${n(y - py)}Z`, CREAM, 2.2);
+      for (let i = 0; i < 20; i++) {
+        const a = (i / 20) * Math.PI * 2 + .16; if (Math.cos(a) < -.8 || (Math.cos(a) > .9)) continue;   // none on the face or over the tail
+        const x = cx + Math.cos(a) * (rx - 2), y = cy + Math.sin(a) * (ry - 2), L = K.mini ? 6.5 : 6, x2 = cx + Math.cos(a) * (rx + L), y2 = cy + Math.sin(a) * (ry + L), px = -Math.sin(a) * 3.9, py = Math.cos(a) * 3.9;
+        spikes += K.P(`M${K.n(x + px)},${K.n(y + py)} Q${K.n((x + x2) / 2 + px * .35)},${K.n((y + y2) / 2 + py * .35)} ${K.n(x2)},${K.n(y2)} Q${K.n((x + x2) / 2 - px * .35)},${K.n((y + y2) / 2 - py * .35)} ${K.n(x - px)},${K.n(y - py)}Z`, K.CREAM, K.FW * .8);
       }
-      let spots = "";
-      [[50, 24, 3.6], [64, 22, 3], [77, 27, 3.4], [58, 33, 2.6], [87, 38, 2.8], [71, 36, 2.4], [43, 33, 2.4], [82, 47, 2.2], [48, 42, 2], [64, 44, 2]].forEach(([x, y, r]) => { spots += C(x, y, r, BR); });
-      return `${fan([94, 42], [94, 54], [[105, 36], [112, 41], [113, 48], [112, 55], [105, 60]], "#f6dc9a", BR, { dip: -.2, tail: 1 })}
+      const spots = (K.mini ? [[52, 24, 1.1, 0], [76, 28, 1, 40], [64, 38, .9, 20], [88, 42, .8, 0]] : [[50, 23, .85, 0], [64, 21, .75, 30], [78, 26, .85, 60], [57, 33, .6, 10], [88, 37, .7, -20], [71, 35, .6, 45], [44, 32, .55, 0], [83, 47, .55, 15], [49, 41, .5, 30], [63, 44, .5, 0]]).map(([x, y, s, r]) => K.F(K.blotD(x, y, s, r), p.sp, .9)).join("");
+      return `${K.fin([94, 41.5], [94, 53.5], [[101, 36], [108, 37], [112.5, 43], [113, 51], [108.5, 57.5], [101, 59]], p.fin, { band: p.band, tail: 1 })}
         ${spikes}
-        ${body(B, Y, `${D("M0,10 H110 V30 C80,40 40,40 0,30Z", "#e9bf5c")}${D("M0,55 C30,62 80,64 110,52 L110,95 L0,95Z", "#fff6df")}${spots}${Ln("M32,62 C46,68 72,69 88,62 M38,68.5 C50,73 68,73.5 82,68.5", "#ecdcb6", 1.6)}`)}
-        ${pec(58, 50, "#f6dc9a", BR)}
-        ${eye(35, 42, 1.1)}${cheek(37, 52, 4.2)}
-        <ellipse cx="24.500" cy="50.500" rx="3.6" ry="2.800" fill="#f39a8b" stroke="${INK}" stroke-width="2"/>`.replace(/(\d\.\d)00/g, "$1");
+        ${K.body(B, p.md, `${K.F("M0,0 H110 V28 C80,38 40,38 0,28Z", p.bk)}${K.F("M0,56 C30,63 80,65 110,53 V95 H0Z", p.bl)}${K.clip("M0,0 H120 V54 C80,64 50,62 36,58 C44,50 45,36 40,0Z", K.scales(38, 98, 12, 66, 2.8, p.sc, p.hi))}${spots}
+          ${K.L("M32,63 C46,69 72,70 88,63 M38,69.5 C50,74 68,74.5 82,69.5", p.fold, 1.5 * K.m)}`)}
+        ${K.fin([54, 47.5], [54, 53], [[60, 45.5], [65, 47], [67, 50.5], [64.5, 54.5], [59, 55.5]], p.fin, { band: p.band, open: 1 })}
+        ${K.eye(35, 41, 4, p.iris)}${K.blush(39, 52, 3.8)}
+        <ellipse cx="24" cy="50.5" rx="3.3" ry="2.6" fill="#f39a8b" stroke="${K.INK}" stroke-width="${K.n(1.6 * K.m)}"/>${K.L("M22.4,50.5 H25.6", K.INK, 1.2 * K.m, .7)}`;
     },
 
-    betta() {
-      const B = "M17,44 C19,35 33,29 47,30 C59,31 67,37 71,42 L71,50 C67,55 59,60 47,61 C33,62 19,55 17,44Z", BL = "#4a80c4", R1 = "#e3574a", R2 = "#f38d78", RIB = "#bd3f38";
-      return `${fan([69, 41], [69, 51], [[83, 20], [97, 11], [109, 13], [116, 25], [118, 40], [117, 54], [112, 68], [100, 77], [85, 71]], R1, RIB, { band: R2, tail: 1 })}
-        ${fan([31, 32], [63, 34], [[33, 14], [43, 6], [55, 5], [66, 9], [71, 20]], R1, RIB, { band: R2 })}
-        ${fan([36, 60], [66, 56], [[29, 74], [35, 86], [45, 84], [53, 89], [62, 81], [69, 68]], R1, RIB, { band: R2 })}
-        ${P("M27,57 C20,66 19,77 23,84 C28,76 32,67 35,60Z", R2, 2.4)}
-        ${body(B, BL, `${D("M0,50 C28,59 58,59 78,47 L78,75 L0,75Z", "#7db0e6")}${scales(38, 70, 35, 52, "#2f5e9e", 3.2)}${D("M5,25 H31 C35,36 35,52 30,64 H5Z", BL)}${D("M5,50 C16,56 26,57 31,56 L30,64 H5Z", "#7db0e6")}`)}
-        ${gill(31, 34, 57, "#2f5e9e")}${pec(39, 45, R2, RIB, .8)}
-        ${eye(25, 41.5, .95)}${cheek(26, 48.5, 3.2)}${smile(20, 48, 4)}`;
+    // ---- the betta: a small blue body with fine scales, and grand flowing red fins rimmed in iridescent blue ----
+    betta(K) {
+      const p = { md: "#4a80c4", bk: "#3a6aae", bl: "#86b6e8", sc: "#3361a2", hi: "#6f9fd8", fin: "#e3574a", band: "#f38d78", rib: "#b8433a", edge: "#79aee6", iris: "#f4e2b0" };
+      const B = K.sm([[16, 44], [20, 37], [32, 31], [47, 30], [60, 32], [69, 38], [72, 42], [72, 50], [69, 54], [60, 59], [47, 61], [32, 59], [20, 52]]);
+      const ff = { band: p.band, edge: p.edge, rib: p.rib };
+      return `${K.fin([70, 41], [70, 51], [[80, 24], [92, 12], [106, 10], [115, 20], [118, 36], [118, 54], [113, 70], [101, 80], [86, 76], [76, 62]], p.fin, Object.assign({ tail: 1 }, ff))}
+        ${K.fin([32, 32], [64, 34], [[33, 20], [40, 9], [52, 5], [64, 8], [71, 17], [68, 30]], p.fin, ff)}
+        ${K.fin([36, 59], [67, 55], [[30, 70], [35, 83], [46, 86], [57, 88], [66, 80], [70, 64]], p.fin, ff)}
+        ${K.fin([28, 55], [36, 58.5], [[26, 64], [23, 74], [23.5, 84], [27, 85], [30.5, 76], [34, 66]], p.fin, { band: p.band, rib: p.rib })}
+        ${K.body(B, p.md, `${K.F("M0,0 H80 V40 C60,34 40,33 0,38Z", p.bk)}${K.F("M0,50 C28,59 58,59 78,47 L78,75 L0,75Z", p.bl)}${K.clip("M30,0 H80 V90 H30Z", K.scales(31, 72, 27, 62, 2.8, p.sc, p.hi))}`)}
+        ${K.outline("M29.5,34 C33.5,40 33.5,52 29.5,57.5", 1.6 * K.m)}
+        ${K.fin([38, 44], [38, 49.5], [[45, 41.5], [51, 43], [53, 46.5], [50, 50.5], [44, 52]], p.band, { band: "#f9bcae", rib: p.rib, open: 1 })}
+        ${K.eye(25, 41.5, 3.3, p.iris)}${K.mouth("M16.5,47.6 Q19.6,50.6 23.6,48.8")}${K.blush(27, 48.5, 2.8)}`;
     },
 
-    turtle() {
-      const SH = "M33,50 C35,23 60,12 79,19 C95,25 103,38 103,52 C90,59 50,59 33,50Z", G1 = "#6fb680", G2 = "#8fcf8a", G3 = "#4f9a66", SK = "#bfe3a2", SPOT = "#86bd72";
-      const scute = (pts, fill) => `<path d="M${pts.map((p) => p.join(",")).join(" L")}Z" fill="${fill}" stroke="${G3}" stroke-width="2" stroke-linejoin="round"/>`;
-      const flipper = (d, dots) => `${P(d, SK)}${dots.map(([x, y]) => C(x, y, 1.5, SPOT)).join("")}`;
-      return `${flipper("M95,50 C104,49 113,53 116,60 C109,63 100,61 93,56Z", [[104, 56], [110, 58]])}
-        ${flipper("M77,54 C83,63 92,71 101,73 C103,66 97,58 88,52Z", [[90, 63], [96, 68]])}
-        ${P("M36,46 C28,37 13,35 7,44 C5,53 13,59 24,59 C31,59 37,55 39,52Z", SK)}${C(17, 39.5, 1.5, SPOT)}${C(24, 38.5, 1.4, SPOT)}${C(30, 41.5, 1.3, SPOT)}
-        ${body(SH, G1, `${scute([[55, 20], [77, 20], [84, 33], [76, 46], [56, 46], [48, 33]], G2)}${scute([[48, 33], [56, 46], [50, 60], [30, 60], [30, 40]], G1)}${scute([[84, 33], [76, 46], [84, 60], [108, 60], [108, 40]], G1)}${scute([[56, 46], [76, 46], [84, 60], [50, 60]], G2)}
+    // ---- the sea turtle: a green shell of scutes with growth rings, soft mottled skin, long flippers ----
+    turtle(K) {
+      const G1 = "#6fb680", G2 = "#8fcf8a", G3 = "#4f9a66", RING = "#aedfa2", SK = "#bfe3a2", SKD = "#9dcf86", SPOT = "#86bd72", PL = "#fff1c9", PLD = "#e2c98c";
+      const SH = "M33,50 C35,23 60,12 79,19 C95,25 103,38 103,52 C90,59 50,59 33,50Z";
+      const ringOf = (pts, k) => { const c = pts.reduce((s, q) => [s[0] + q[0] / pts.length, s[1] + q[1] / pts.length], [0, 0]); return `M${pts.map((q) => K.pt(K.lerp(c, q, k))).join(" L")}Z`; };
+      const scute = (pts, fill) => `<path d="M${pts.map((q) => q.join(",")).join(" L")}Z" fill="${fill}" stroke="${G3}" stroke-width="${K.n(1.9 * K.m)}" stroke-linejoin="round"/>${K.mini ? "" : K.L(ringOf(pts, .55), RING, 1.2, .9)}`;
+      const skin = (d, spots, band) => K.body(d, SK, `${band ? K.F(band, SKD) : ""}${spots.map(([x, y, r]) => K.C(x, y, r, SPOT)).join("")}`);
+      return `${skin("M95,50 C104,49 113,53 116,60 C109,63 100,61 93,56Z", [[104, 56, 1.4], [110, 58, 1.2]])}
+        ${skin("M77,54 C83,63 92,71 101,73 C103,66 97,58 88,52Z", [[90, 63, 1.4], [96, 68, 1.3]], "M70,40 C84,52 96,62 110,70 L110,80 C96,74 82,64 70,56Z")}
+        ${skin("M38,46 C30,37 15,34 8,42 C4,49 9,58 22,59 C30,59 36,56 39,52Z", K.mini ? [] : [[17, 38.5, 1.5], [24, 37.8, 1.4], [30.5, 41, 1.3], [26, 44, 1.1], [33, 46, 1.1]], "M0,55 C14,58 26,58 40,52 V64 H0Z")}
+        ${K.body(SH, G1, `${scute([[55, 20], [77, 20], [84, 33], [76, 46], [56, 46], [48, 33]], G2)}${scute([[48, 33], [56, 46], [50, 60], [30, 60], [30, 40]], G1)}${scute([[84, 33], [76, 46], [84, 60], [108, 60], [108, 40]], G1)}${scute([[56, 46], [76, 46], [84, 60], [50, 60]], G2)}
           ${scute([[55, 20], [48, 33], [30, 40], [30, 10], [55, 8]], G1)}${scute([[77, 20], [84, 33], [108, 40], [108, 10], [77, 8]], G1)}${scute([[55, 20], [77, 20], [77, 6], [55, 6]], G2)}
-          ${Ln("M60,27 H72 M58,39 H74 M62,53 H72", "#a9dba0", 1.6)}`)}
-        ${P("M31,50 C50,61 91,61 105,51 C105,57 101,61 95,62 C75,65 50,65 38,59 C34,57 31,54 31,50Z", "#fff1c9")}${Ln("M46,61 V57 M58,63 V59 M70,63.5 V59.5 M82,63 V59 M94,61 V57", "#e2c98c", 1.6)}
-        ${flipper("M45,57 C41,67 30,78 17,82 C13,73 21,62 34,54Z", [[26, 71], [32, 65], [22, 76], [36, 60]])}
-        ${eye(15.5, 46, .95)}${cheek(17.5, 53.5, 3.2)}${smile(10.5, 52.5, 4)}`;
+          ${K.L("M36,49 C52,55 86,56 101,50", G3, 1.4 * K.m, .6)}`)}
+        ${K.P("M31,50 C50,61 91,61 105,51 C105,57 101,61 95,62 C75,65 50,65 38,59 C34,57 31,54 31,50Z", PL, K.OW * .85)}${K.L("M46,61 V57.5 M58,63 V59.5 M70,63.5 V60 M82,63 V59.5 M94,61 V57.5", PLD, 1.4 * K.m)}
+        ${skin("M45,57 C41,67 30,78 17,82 C13,73 21,62 34,54Z", K.mini ? [[26, 71, 1.8]] : [[26, 71, 1.5], [32, 65, 1.4], [22, 76, 1.2], [37, 60, 1.2]], "M44,58 C40,68 30,78 17,82 L20,86 C34,80 44,70 48,60Z")}
+        ${K.eye(15.5, 45.5, 3.1, "#e9d9a0")}${K.mouth("M7,51.6 Q11,54.6 17,53")}${K.blush(19.5, 53, 2.9)}`;
     },
 
-    jellyfish() {
-      const BELL = "M27,40 C27,15 45,5 60,5 C75,5 93,15 93,40 C89,45 85,45 82,41 C79,46 73,46 71,41 C68,46 62,46.5 60,41.5 C58,46.5 52,46 49,41 C47,46 41,46 38,41 C35,45 31,45 27,40Z", PE = "#ffc59c", LT = "#ffe1c8", CO = "#f39a8b";
-      const tent = (x, k, len) => `M${x},42 c${-5 * k},8 ${5 * k},14 0,22 c${-5 * k},7 ${4 * k},12 0,${len}`;
-      const outer = [[35, 1, 16], [85, -1, 16]], inner = [[46, -1, 20], [60, 1, 24], [74, -1, 20]];
-      return `${outer.map(([x, k, l]) => Ln(tent(x, k, l), INK, 5.4) + Ln(tent(x, k, l), CO, 2.4)).join("")}
-        ${inner.map(([x, k, l]) => Ln(tent(x, k, l), INK, 7.4) + Ln(tent(x, k, l), "#fff1dc", 4.4) + Ln(tent(x, k, l), "#ffd9c0", 1.2)).join("")}
-        ${body(BELL, PE, `${D("M20,31 C40,39 80,39 100,31 L100,55 L20,55Z", LT)}${D("M34,6 C44,-2 76,-2 86,6 C76,12 44,12 34,6Z", LT)}
-          ${[[46, 18, 3.2], [60, 14, 2.6], [74, 18, 3.2], [53, 24.5, 1.8], [67, 24.5, 1.8]].map(([x, y, r]) => C(x, y, r, "#fff3e6")).join("")}`)}
-        ${eye(52.5, 30.5, .95)}${eye(67.5, 30.5, .95)}${cheek(47, 36, 3.4)}${cheek(73, 36, 3.4)}${smile(60, 34.5, 5)}`;
+    // ---- the jellyfish: a peach bell with a scalloped rim and soft radial canals, frilly oral arms joined to it, and
+    // fine coral tentacles trailing ----
+    jellyfish(K) {
+      const BELL = "M27,40 C27,15 45,5 60,5 C75,5 93,15 93,40 C89,45 85,45 82,41 C79,46 73,46 71,41 C68,46 62,46.5 60,41.5 C58,46.5 52,46 49,41 C47,46 41,46 38,41 C35,45 31,45 27,40Z";
+      const PE = "#ffc59c", LT = "#ffe1c8", CAN = "#f4a986", ARM = "#ffdcc2", ARMD = "#f6b896", CO = "#f39a8b", DOT = "#fff1e4";
+      const tw = K.mini ? 3.2 : 2.6;
+      const tent = (x, k, len) => K.taper([[x, 41], [x - 4 * k, 50], [x + 3 * k, 60], [x - 3 * k, 70], [x + k, 41 + len]], tw, tw * .55, CO, 1.3 * K.m);
+      const arm = (x, k, len) => K.taperD([[x, 40], [x + 4 * k, 50], [x - 3 * k, 61], [x + 3 * k, 72], [x, 40 + len]], 7.2, 3.6);
+      const arms = [[48, 1, 38], [60, 1, 46], [72, 1, 38]];
+      const canals = [-.8, -.4, 0, .4, .8].map((t) => `M${K.n(60 + t * 10)},12 Q${K.n(60 + t * 22)},${K.n(24)} ${K.n(60 + t * 30)},40`);
+      return `${[[34, 1, 40], [86, -1, 40]].map(([x, k, l]) => tent(x, k, l)).join("")}
+        ${K.unite([...arms.map(([x, k, l]) => [arm(x, k, l), ARM, K.L(`M${x},44 Q${x + 3 * k},56 ${x - 2 * k},66`, ARMD, 1.4 * K.m, .8)]),
+          [BELL, PE, `${K.F("M20,31 C40,39 80,39 100,31 L100,55 L20,55Z", LT)}${K.F("M36,8 C46,0 74,0 84,8 C76,14 44,14 36,8Z", LT)}${K.bands(canals, CAN, 1.6, .55)}${K.skin(32, 88, 12, 30, 4.2, DOT, .9)}`]])}
+                ${K.eye(52.5, 29.5, 2.7, "#e9b27a")}${K.eye(67.5, 29.5, 2.7, "#e9b27a")}${K.blush(46.5, 35.5, 3.2)}${K.blush(73.5, 35.5, 3.2)}${K.smile(60, 34.5, 5)}`;
     },
 
-    whale() {
-      const B = "M9,46 C9,28 29,17 54,19 C74,21 87,33 95,41 C99,44 101,45 103,45 L101,54 C93,56 85,62 70,66 C46,72 9,68 9,46Z", BL = "#6a9fd6", DK = "#4f84bd";
-      return `<g class="mf-tail" style="transform-origin:99px 50px">${P("M99,50 C100,41 104,32 113,27 C118,32 116,39 111,43 C116,45 120,50 118,57 C109,59 102,55 99,50Z", BL)}${Ln("M103,48 C106,42 109,37 112,33 M104,51 C109,51 113,52 116,54", DK, 1.5)}</g>
-        ${Ln("M40,11 c-4,-7 -11,-7 -13,-1 M44,11 c4,-7 11,-7 13,-1", INK, 5)}${Ln("M40,11 c-4,-7 -11,-7 -13,-1 M44,11 c4,-7 11,-7 13,-1", CREAM, 2.2)}${Ln("M42,18.5 V12", INK, 2.4)}
-        ${body(B, BL, `${D("M0,10 H110 V24 C80,30 40,28 0,36Z", DK)}${D("M0,52 C20,48 50,56 78,52 C90,50 96,52 106,50 L106,85 L0,85Z", "#fff6e6")}
-          ${Ln("M13,57.5 C30,55.5 46,59.5 68,57.5 M16,62 C32,61 46,64 62,62.5 M22,66.5 C34,66 44,68 54,67.5", "#e2d0b0", 1.6)}
-          ${C(60, 30, 1.6, "#bcd8f2")}${C(66, 34, 1.2, "#bcd8f2")}${C(72, 30, 1.4, "#bcd8f2")}${C(48, 27, 1.2, "#bcd8f2")}`)}
-        ${P("M50,56 C52,67 60,74 70,75 C71,66 65,59 57,54Z", DK, 2.6)}${Ln("M55,59 C58,64 62,68 66,70", "#3f6ea0", 1.4)}
-        ${eye(26, 43.5, 1.05)}${cheek(28, 51.5, 4.2)}${Ln("M11,52 C15,55.5 21,55.5 24,53", INK, 2)}`;
+    // ---- the whale: a big blue whale with a pale grooved throat, soft dappled skin, a spout, a banded flipper and flukes ----
+    whale(K) {
+      const BL = "#6a9fd6", DK = "#5288c2", BE = "#f6efe2", GR = "#dccbb0", DOT = "#8fbbe6", FB = "#8db8e6";
+      const B = "M9,46 C9,28 29,17 54,19 C74,21 87,33 95,41 C99,44 101,45 103,45 L101,54 C93,56 85,62 70,66 C46,72 9,68 9,46Z";
+      const FL = "M99,50 C100,41 104,32 113,27 C118,32 116,39 111,43 C116,45 120,50 118,57 C109,59 102,55 99,50Z";
+      return `${K.wag(`${K.body(FL, BL, `${K.F("M100,50 C102,43 106,36 112,31 C114,35 112,39 108,44 C113,46 116,50 115,54 C108,55 103,53 100,50Z", FB)}${K.L("M103,48 C106,42 109,37 112,33 M104,51 C109,51 113,52 116,54", DK, 1.2 * K.m, .8)}`)}`, 99, 50)}
+        ${K.body("M46,54 C48,70 58,80 73,82.5 C75,73 69,61 59,52Z", DK, `${K.F("M51,62 C54,71 61,77 70,79 C70,72 66,65 59,61Z", BL)}${K.L("M54,64 C57,70 62,74.5 68,77", "#3f6ea0", 1.2 * K.m, .7)}`)}
+        ${K.L("M40,11 c-4,-7 -11,-7 -13,-1 M44,11 c4,-7 11,-7 13,-1", K.INK, 4.6 * K.m)}${K.L("M40,11 c-4,-7 -11,-7 -13,-1 M44,11 c4,-7 11,-7 13,-1", "#e8f4ff", 2.2 * K.m)}${K.L("M42,18.5 V12", K.INK, 2.2 * K.m)}
+        ${K.body(B, BL, `${K.F("M0,10 H110 V25 C80,30 40,28 0,36Z", DK)}${K.F("M0,52 C20,48 50,56 78,52 C90,50 96,52 106,50 L106,85 L0,85Z", BE)}
+          ${K.bands(["M13,57.5 C30,55.5 46,59.5 68,57.5", "M16,62 C32,61 46,64 62,62.5", "M22,66.5 C34,66 44,68 54,67.5"], GR, 1.5, .9)}
+          ${K.skin(34, 92, 22, 44, 4.4, DOT, .9)}${K.mini ? "" : [[60, 30, 1.3], [68, 34, 1], [52, 27, 1]].map(([x, y, r]) => K.C(x, y, r, "#cfe3f6")).join("")}`)}
+        ${K.eye(26, 43.5, 3.3, "#e8d9b0")}${K.mouth("M11,52 C15,55.5 21,55.6 25,53.2")}${K.blush(29, 51.5, 3.6)}`;
     },
 
-    koi() { return koi({ base: CREAM, fin: "#fff6e6", band: CREAM, rib: "#dcc6a2", scale: "#e6d6ba",
-      patches: [["M28,10 C44,14 52,30 44,42 C36,46 25,40 23,29Z", "#ee6434"], ["M55,30 C66,22 80,30 80,43 C73,52 60,52 53,43Z", "#ee6434"], ["M82,33 C89,31 98,38 98,45 L89,52 C82,49 80,40 82,33Z", "#4a3a35"], ["M47,53 C54,51 61,57 59,66 L45,68Z", "#4a3a35"], ["M12,39 C17,33 26,35 26,42 C24,47 17,47 12,44Z", "#ee6434"]] }); },
-    goldenkoi() { return koi({ base: "#f2bf48", fin: "#f6cf74", band: "#fbe3a0", rib: "#d2962a", scale: "#d2962a", belly: "#fbe3a0", k: 1.32, sparks: true }); },
+    koi(K) { return koi(K, { base: "#fbf3e6", bk: "#f3e8d6", fin: "#fbf1e2", band: K.CREAM, rib: "#cdb490", pec: "#ecdcc2", pecBand: "#f6ecdc", sc: "#ddcab0", hi: K.CREAM, ll: "#d8c3a2",
+      patches: [["M28,10 C44,14 52,30 44,42 C36,46 25,40 23,29Z", "#ee6434", "#c94a22", "#f48a5c"], ["M55,30 C66,22 80,30 80,43 C73,52 60,52 53,43Z", "#ee6434", "#c94a22", "#f48a5c"],
+        ["M82,33 C89,31 98,38 98,45 L89,52 C82,49 80,40 82,33Z", "#4a3a35", "#5e4c44", "#8a766c"], ["M63,27 C71,25 78,30 77,37 C71,40 64,36 61,31Z", "#4a3a35", "#5e4c44", "#8a766c"], ["M12,39 C17,33 26,35 26,42 C24,47 17,47 12,44Z", "#ee6434", "#c94a22", "#f48a5c"]] }); },
+    goldenkoi(K) { return koi(K, { base: "#f2bf48", bk: "#e5a935", belly: "#fbe3a0", fin: "#f6cf74", band: "#fbe3a0", rib: "#c98d24", sc: "#d2962a", hi: "#fde7a8", ll: "#fbe7a8", long: 1, sparks: 1 }); },
 
-    rainbowfish() {
-      const B = "M13,46 C15,26 38,16 62,18 C80,19 92,30 96,40 L96,52 C92,62 80,73 62,74 C38,76 15,66 13,46Z";
-      const cols = ["#f06a58", "#f69a44", "#f5cc54", "#86cc84", "#5cb2e6", "#4a80c4"];
-      const bands = cols.map((c, i) => `<path d="M0,${14 + i * 10.4} C40,${10 + i * 10.4} 80,${10 + i * 10.4} 120,${16 + i * 10.4} V${27 + i * 10.4} C80,${21 + i * 10.4} 40,${21 + i * 10.4} 0,${25 + i * 10.4}Z" fill="${c}"/>`).join("");
-      return `${fan([94, 40], [94, 52], [[105, 28], [116, 19], [115, 33], [108, 46], [115, 59], [116, 73], [105, 64]], "#f5cc54", "#dca232", { band: "#fbe08c", tail: 1 })}
-        ${fan([33, 27], [58, 20], [[35, 13], [45, 6], [56, 7]], "#f69a44", "#d97a22", { band: "#f9b871" })}${fan([61, 20], [84, 28], [[64, 9], [75, 8], [84, 15], [88, 22]], "#f69a44", "#d97a22", { band: "#f9b871" })}
-        ${fan([41, 72], [55, 74], [[38, 82], [46, 87], [56, 84]], "#5cb2e6", "#3d8fc4", { band: "#8fcdf0" })}${fan([63, 74], [82, 68], [[65, 84], [74, 87], [83, 80]], "#5cb2e6", "#3d8fc4", { band: "#8fcdf0" })}
-        ${body(B, "#f5cc54", `${bands}${scales(38, 94, 26, 68, CREAM, 3.8)}${D("M5,10 H33 C38,30 38,62 32,82 H5Z", "#f5cc54")}${D("M5,10 H33 C35,18 36,26 36.500,33 C26,31 14,36 5,44Z", "#f69a44")}${D("M5,54 C14,58 26,60 36,58 C35,66 34,74 32,82 H5Z", "#86cc84")}`.replace(/(\d\.\d)00/g, "$1"))}
-        ${gill(33, 28, 66, "#dca232")}${pec(44, 49, "#fbe08c", "#dca232")}
-        ${spark(72, 33, 5)}${spark(85, 53, 3.4)}${spark(58, 62, 2.6)}
-        ${eye(24, 42)}${cheek(25, 50.5)}${smile(18.5, 50.5, 4.6)}`;
+    // ---- the rainbowfish: six bands of colour, each with its own woodblock scales, and a few shining scales ----
+    rainbowfish(K) {
+      const B = K.sm([[12, 46], [16, 34], [30, 24], [52, 19], [72, 20], [86, 28], [96, 40], [96, 52], [86, 64], [72, 72], [52, 74], [30, 70], [16, 58]]);
+      const cols = [["#f06a58", "#d24f40", "#f69488"], ["#f69a44", "#d97a26", "#f9b874"], ["#f5cc54", "#d6a832", "#f9df8c"], ["#86cc84", "#5fac62", "#aedcaa"], ["#5cb2e6", "#3d92c8", "#8fcdf0"], ["#4a80c4", "#3564a8", "#7aa4dc"]];
+      const y0 = (i) => 19 + i * 9.4, bandD = (i) => i === 0 ? `M0,0 H120 V${y0(1) + 1} C80,${y0(1) - 5} 40,${y0(1) - 5} 0,${y0(1) - 1}Z` : `M0,${y0(i) - 1} C40,${y0(i) - 5} 80,${y0(i) - 5} 120,${y0(i) + 1} V${i === 5 ? 90 : y0(i + 1) + 1} C80,${y0(i + 1) - 5} 40,${y0(i + 1) - 5} 0,${y0(i + 1) - 1}Z`;
+      const bands = cols.map(([c, d, h], i) => K.F(bandD(i), c) + K.clip(bandD(i), K.clip("M37,0 H120 V90 H37Z", K.scales(38, 96, y0(i) - 12, y0(i) + 14, 3.9, d, h)))).join("");
+      return `${K.fin([94, 40], [94, 52], [[103, 30], [112, 19], [117, 26], [112, 39], [106, 46], [112, 53], [117, 66], [112, 73], [103, 62]], "#f5cc54", { band: "#fbe08c", rib: "#c4932a", tail: 1 })}
+        ${K.fin([33, 26.5], [58, 20], [[34, 15], [41, 8], [50, 6], [58, 9], [61, 15]], "#f69a44", { band: "#f9b871" })}${K.fin([61, 20], [84, 27.5], [[64, 10], [73, 8], [82, 12], [87, 18], [89, 24]], "#f69a44", { band: "#f9b871" })}
+        ${K.fin([41, 71], [55, 73.5], [[38, 80], [44, 86], [53, 85], [58, 78]], "#5cb2e6", { band: "#8fcdf0" })}${K.fin([63, 73], [82, 67], [[64, 81], [72, 86], [81, 83], [86, 74]], "#5cb2e6", { band: "#8fcdf0" })}
+        ${K.body(B, "#f5cc54", `${bands}${K.F("M0,8 H34 C36,18 37,26 37.5,33 C26,31 14,36 0,44Z", "#f69a44")}${K.F("M0,54 C14,58 26,60 37,58 C36,66 35,74 33,84 H0Z", "#86cc84")}`)}
+        ${K.outline("M33,26 C38.5,38 38.5,56 32.5,67", 1.6 * K.m)}
+        ${K.fin([44, 46], [44, 53], [[52, 43], [59, 45], [61.5, 50], [58, 55.5], [51, 57]], "#fbe08c", { band: "#fdf0c4", rib: "#c4932a", open: 1 })}
+        ${K.mini ? sparkle(K, 74, 34, 5) : sparkle(K, 72, 33, 4.6) + sparkle(K, 85, 53, 3.2) + sparkle(K, 60, 62, 2.6)}
+        ${K.eye(24, 42, 3.6, "#fbe2b0")}${K.mouth("M14.5,50.5 Q18,53.8 22.5,51.6")}${K.blush(27, 50.5, 3.2)}`;
     },
 
-    whaleshark() {
-      const B = "M5,46 C5,36 13,29 28,29 C52,27 78,34 100,44 L100,50 C80,58 50,64 26,62 C12,62 5,56 5,46Z", SL = "#6489b4", DK = "#52759e";
+    // ---- the whale shark: a broad flat head with the mouth right at the front, slate blue with rows of cream spots and
+    // pale ridges along the flank, fine scales, soft fins and the tall crescent tail ----
+    whaleshark(K) {
+      const SL = "#6489b4", DK = "#52759e", BE = "#f6efe2", SP = "#f6f1e4", RG = "#8eaed2", sc = "#557aa3", hi = "#7fa0c6";
+      const B = K.sm([[4.5, 46], [7, 38], [15, 31.5], [30, 29], [52, 28.5], [78, 34], [100, 43.5], [100, 50.5], [78, 57], [52, 63], [28, 62], [13, 59], [6.5, 53.5]]);
       let spots = "";
-      for (let r = 0; r < 4; r++) for (let i = 0; i < 10; i++) { const x = 27 + i * 7.6 + (r % 2 ? 3.8 : 0), y = 33.5 + r * 4.6 + i * .95; spots += C(x, y, r % 2 ? 1.5 : 1.15, CREAM); }
-      return `<g class="mf-tail" style="transform-origin:98px 47px">${P("M98,44 C102,33 106,21 115,12 C117,25 113,38 108,46 C112,52 115,63 113,74 C104,67 100,57 98,50Z", SL)}${Ln("M102,43 C106,35 110,27 113,20 M102,50 C106,56 109,62 111,68", DK, 1.5)}</g>
-        ${P("M51,32 C53,17 63,9 73,8 C71,17 75,28 79,36Z", SL)}${Ln("M58,31 C60,23 64,16 69,12", DK, 1.5)}${P("M84,40 C86,34 90,31 95,31 C93,35 95,40 97,43Z", SL, 2.4)}
-        ${body(B, SL, `${D("M0,54 C20,52 60,56 104,48 L104,85 L0,85Z", "#fff6e6")}${spots}${Ln("M26,31 C50,30 76,36 98,45", "#8eaed2", 1.6)}`)}
-        ${P("M39,56 C41,69 51,77 62,77 C60,67 54,58 47,54Z", DK, 2.6)}${Ln("M44,58 C47,65 52,70 57,73", "#41628a", 1.4)}
-        ${Ln("M29,39 v9 M33,39.500 v8.500 M37,40.500 v7.500", DK, 1.7)}
-        ${eye(18.5, 42, .95)}${cheek(20.5, 49.5, 3.6)}${Ln("M7,50 C11,54.5 18,54.5 22,52", INK, 2)}`.replace(/(\d\.\d)00/g, "$1");
+      for (let r = 0; r < 4; r++) for (let i = 0; i < 10; i++) { if (K.mini && (i + r) % 2) continue; const x = 30 + i * 7.4 + (r % 2 ? 3.7 : 0), y = 33.5 + r * 4.8 + i * .95; spots += K.C(x, y, (r % 2 ? 1.4 : 1.15) * (K.mini ? 1.3 : 1), SP); }
+      const sf = { band: "#86a5ca", rib: "#5a7ca6" };
+      return `${K.fin([98, 43.5], [98, 50.5], [[103, 34], [108, 22], [115, 11], [116.5, 22], [112, 36], [107, 46.5], [112, 56], [115.5, 66], [113, 73], [106, 63], [102, 55]], SL, Object.assign({ tail: 1 }, sf))}
+        ${K.fin([51, 30.5], [76, 35], [[53, 22], [60, 13], [70, 8.5], [75, 13], [78, 27]], SL, sf)}${K.fin([84, 39], [95, 42.5], [[87, 34], [92, 31], [96, 33], [97, 40]], SL, sf)}
+        ${K.body(B, SL, `${K.F("M0,0 H110 V36 C80,30 50,28 0,34Z", DK)}${K.F("M0,54 C20,52 60,56 104,48 L104,85 L0,85Z", BE)}${K.clip("M27,0 H110 V45 C70,50 40,50 27,50Z", K.scales(28, 100, 26, 52, 2.2, sc, hi))}${K.mini ? "" : K.L(Array.from({ length: 10 }, (_, i) => `M${K.n(33.7 + i * 7.4)},${K.n(31 + i * .95)} v${K.n(16)}`).join(" "), RG, 1, .5)}
+          ${K.L("M27,33 C50,31 76,37 98,45.5 M30,51 C52,53 76,51 98,48.5", RG, 1.3 * K.m, .8)}${spots}${K.L("M28,39 v9.5 M32,38.8 v9.2 M36,39.6 v8.4", DK, 1.5 * K.m)}`)}
+        ${K.fin([39, 56], [49, 56.5], [[38, 65], [44, 73], [53, 77], [59, 75], [55, 64]], SL, Object.assign({ open: 1 }, sf))}
+        ${K.eye(18, 42, 2.7, "#dfe7c8")}${K.mouth("M5.5,50 C10,54 17,54.6 23,52.4")}${K.blush(22, 49, 3)}`;
     },
 
-    royalfish() {
-      const B = "M21,50 C23,34 38,24 54,24 C70,24 82,36 86,46 L86,56 C82,64 70,76 54,76 C38,76 23,66 21,50Z", RB = "#3d6cc6", GO = "#f2bf48", G2 = "#fbe08c", GD = "#cf962a";
-      return `${fan([84, 46], [84, 56], [[96, 34], [108, 26], [117, 27], [112, 39], [107, 51], [112, 63], [117, 77], [107, 75], [96, 67]], GO, GD, { band: G2, tail: 1 })}
-        ${fan([37, 31], [73, 33], [[39, 15], [50, 8], [63, 9], [76, 14], [88, 15], [98, 11]], GO, GD, { band: G2 })}
-        ${fan([40, 72], [72, 69], [[41, 83], [53, 89], [66, 86], [80, 87], [93, 91]], GO, GD, { band: G2 })}
-        <g transform="translate(15 3.5) rotate(-11 33 27)">${P("M21,27 L19,12 L27,18 L33,7 L39,18 L47,12 L45,27Z", GO, 2.6)}${Ln("M23,23.500 H43", GD, 1.6)}${C(33, 19, 2.2, "#e8604e")}${C(26, 20, 1.3, CREAM)}${C(40, 20, 1.3, CREAM)}${C(19, 11.5, 1.8, G2)}${C(33, 6.5, 1.8, G2)}${C(47, 11.5, 1.8, G2)}</g>
-        ${body(B, RB, `${D("M10,59 C30,71 60,73 92,58 L92,95 L10,95Z", "#6c95e0")}${scales(48, 84, 36, 68, "#2c53a2", 3.6)}${D("M39,8 C48,30 48,62 39,92 L47,92 C56,62 56,30 47,8Z", GO)}${D("M62,8 C69,30 69,62 62,92 L68,92 C75,62 75,30 68,8Z", GO)}${D("M10,15 H36 C40,32 40,64 34,86 H10Z", RB)}`)}
-        ${pec(50, 54, G2, GD)}
-        ${spark(76, 44, 3.6)}${spark(58, 68, 2.6)}
-        ${eye(31, 45)}${cheek(32, 53.5)}${smile(25.5, 53.5, 4.6)}`.replace(/(\d\.\d)00/g, "$1");
+    // ---- the royal fish: royal blue with fine woodblock scales, two gold bands, flowing gold fins, and its crown ----
+    royalfish(K) {
+      const RB = "#3d6cc6", BK = "#2f58ac", BE = "#6c95e0", SC = "#2c53a2", HI = "#6a92dc", GO = "#f2bf48", G2 = "#fbe08c", GD = "#cf962a", GH = "#fde7a8";
+      const B = K.sm([[21, 50], [25, 38], [37, 28], [54, 24], [70, 25], [81, 34], [86, 45], [86, 57], [81, 66], [70, 75], [54, 76], [37, 73], [25, 63]]);
+      const gold = { band: G2, rib: GD };
+      const gb = (d) => K.F(d, GO) + K.clip(d, K.scales(36, 86, 22, 80, 3.3, GD, GH));
+      const crown = `<g transform="translate(4 4.5) rotate(-14 33 27)">${K.P("M21,27 L19,12 L27,18 L33,7 L39,18 L47,12 L45,27Z", GO, K.FW)}${K.L("M23,23.5 H43", GD, 1.4 * K.m)}
+        ${K.Co(33, 19, 2.2, "#e8604e", 1.1 * K.m)}${K.C(26, 20.5, 1.2, K.CREAM)}${K.C(40, 20.5, 1.2, K.CREAM)}${K.Co(19, 11.5, 1.8, G2, 1.1 * K.m)}${K.Co(33, 6.5, 1.8, G2, 1.1 * K.m)}${K.Co(47, 11.5, 1.8, G2, 1.1 * K.m)}</g>`;
+      return `${K.fin([84, 46], [84, 56], [[94, 36], [105, 26], [116, 26], [113, 39], [106, 51], [113, 63], [116, 77], [105, 76], [94, 66]], GO, Object.assign({ tail: 1 }, gold))}
+        ${K.fin([37, 30], [73, 29.5], [[38, 18], [48, 10], [62, 8], [78, 10], [92, 11.5], [99, 12], [91, 20], [79, 27]], GO, gold)}
+        ${K.fin([40, 72], [72, 71], [[41, 82], [53, 88], [67, 87], [81, 88], [95, 91], [96, 88], [86, 80], [76, 73]], GO, gold)}
+        ${K.body(B, RB, `${K.F("M0,0 H95 V40 C70,32 40,30 0,38Z", BK)}${K.F("M10,59 C30,71 60,73 92,58 L92,95 L10,95Z", BE)}${K.clip("M43,0 H100 V95 H43Z", K.scales(44, 86, 22, 80, 3.3, SC, HI))}
+          ${gb("M47,8 C56,30 56,62 47,92 L55,92 C64,62 64,30 55,8Z")}${gb("M68,10 C75,30 75,62 68,90 L74,90 C81,62 81,30 74,10Z")}`)}
+        ${K.outline("M40,31 C45.5,41 45.5,60 40,70", 1.6 * K.m)}${crown}
+        ${K.fin([50, 51], [50, 58], [[58, 48], [65, 50], [67.5, 55], [64, 60.5], [57, 62]], GO, { band: G2, rib: GD, open: 1 })}
+        ${K.mini ? sparkle(K, 62, 42, 4) : sparkle(K, 63, 42, 3.4) + sparkle(K, 78, 64, 2.6)}
+        ${K.eye(31, 45, 3.6, "#fbe2b0")}${K.mouth("M22,53 Q25.5,56.4 30,54.4")}${K.blush(35, 53.5, 3.2)}`;
     },
   };
 
-  // the two koi share a body: a long, graceful fish with whiskers; the golden one trails longer fins
-  function koi(o) {
-    const B = "M9,46 C11,33 30,25 54,26 C74,27 90,35 98,42 L98,50 C90,57 74,65 54,66 C30,67 11,59 9,46Z", k = o.k || 1, f = { band: o.band, k };
-    const inside = `${o.belly ? D("M0,54 C30,64 70,64 104,50 L104,85 L0,85Z", o.belly) : ""}${(o.patches || []).map(([d, c]) => D(d, c)).join("")}${scales(34, 94, 30, 62, o.scale, 3.8)}${o.patches ? "" : D("M0,20 H30 C34,32 34,56 29,70 H0Z", o.base)}`;
-    return `${fan([96, 42], [96, 50], [[106, 31], [115, 22], [114, 35], [108, 46], [114, 57], [115, 70], [106, 61]], o.fin, o.rib, { ...f, tail: 1 })}
-      ${fan([40, 29], [74, 31], [[43, 17], [54, 11], [66, 13], [77, 22]], o.fin, o.rib, f)}
-      ${fan([62, 64], [73, 62], [[62, 74], [70, 77], [77, 71]], o.fin, o.rib, f)}${fan([80, 59], [89, 55], [[82, 67], [89, 69], [93, 62]], o.fin, o.rib, f)}
-      ${body(B, o.base, inside)}
-      ${gill(30, 31, 61, o.rib)}${pec(42, 49, o.fin, o.rib, 1.05 * k)}
-      ${Ln("M11,50 c-4,2 -6,6 -5,10 M14.5,52.500 c-2,3 -2,7 0,10", INK, 1.8)}
-      ${o.sparks ? spark(70, 38, 4.6) + spark(86, 49, 3) + spark(44, 40, 2.6) : ""}
-      ${eye(21, 42)}${cheek(23, 50)}${smile(15.5, 49, 4.6)}`.replace(/(\d\.\d)00/g, "$1");
+  // the two koi share a body: a long graceful fish with barbels at its mouth; the golden one trails long butterfly fins
+  function koi(K, o) {
+    const sy = o.long ? .84 : 1, Y = (q) => [q[0], 46 + (q[1] - 46) * sy];
+    const B = K.sm([[8, 46], [12, 37], [26, 29], [48, 26], [70, 27], [86, 33], [98, 42], [98, 50], [86, 57], [70, 64], [48, 66], [26, 63], [12, 55]].map(Y));
+    const f = { band: o.band, rib: o.rib }, L = o.long;
+    const patches = (o.patches || []).map(([d, c, dk, hi]) => K.F(d, c) + K.clip(d, K.clip("M30,0 H110 V90 H30Z", K.scales(32, 98, 22, 70, 3.6, dk, hi)))).join("");
+    const inside = `${K.F("M0,0 H110 V34 C80,28 40,26 0,34Z", o.bk)}${o.belly ? K.F("M0,54 C30,64 70,64 104,50 L104,85 L0,85Z", o.belly) : ""}${K.clip("M30,0 H110 V90 H30Z", K.scales(32, 98, 22, 70, 3.6, o.sc, o.hi))}${patches}
+      ${K.lateral([[34, 45], [62, 45], [94, 46]], o.ll)}`;
+    return `${K.fin([96, 42], [96, 50], L ? [[104, 31], [113, 17], [120, 21], [116, 36], [107, 46], [116, 56], [120, 71], [113, 75], [104, 61]] : [[104, 33], [112, 24], [117, 28], [112, 40], [106, 46], [112, 52], [117, 64], [112, 68], [104, 59]], o.fin, Object.assign({ tail: 1 }, f))}
+      ${K.fin([40, 28], [76, 30], L ? [[41, 15], [50, 6], [64, 4], [79, 9], [90, 20], [83, 28]] : [[41, 18], [51, 12], [64, 12], [76, 17], [82, 25], [80, 29]], o.fin, f)}
+      ${K.fin([60, 64], [72, 62], L ? [[59, 76], [64, 84], [73, 84], [78, 72]] : [[60, 72], [65, 77], [73, 75], [76, 66]], o.fin, f)}${K.fin([78, 59], [88, 55], L ? [[79, 70], [86, 77], [94, 73], [93, 59]] : [[80, 66], [86, 69], [92, 65], [92, 58]], o.fin, f)}
+      ${K.taper(L ? [[11, 49], [6.5, 52.5], [3.5, 59]] : [[11, 50], [7.5, 53], [5.5, 58]], (L ? 3.2 : 2.6) * (K.mini ? 1.3 : 1), 1.5, o.fin, 1.2 * K.m)}${K.taper(L ? [[14, 51], [12, 56.5], [13, 63]] : [[14, 52], [12.5, 56], [13, 61]], (L ? 3 : 2.4) * (K.mini ? 1.3 : 1), 1.4, o.fin, 1.2 * K.m)}
+      ${K.body(B, o.base, inside)}
+      ${K.outline("M29,31.5 C34,40 34,53 29,61", 1.6 * K.m)}
+      ${K.fin([40, 47], [40, 53], L ? [[49, 46], [58, 50], [61, 56], [56, 62], [47, 60]] : [[48, 45], [55, 48], [57.5, 52.5], [53.5, 57.5], [46, 58]], o.pec || o.fin, { band: o.pecBand || o.band, rib: o.rib, open: 1 })}
+      ${o.sparks ? (K.mini ? sparkle(K, 68, 40, 4.4) : sparkle(K, 70, 38, 4.2) + sparkle(K, 86, 49, 2.8) + sparkle(K, 46, 40, 2.4)) : ""}
+      ${K.eye(20, 41, 3.4, "#f0dfb0")}${K.mouth("M9.5,48 Q13,51.2 17.6,49.6")}${K.blush(23, 49, 3)}`;
   }
 
   const ids = Object.keys(ART);
-  // draw(id, { cls, flip, attrs }): one <svg> of the specimen. flip turns it to face right.
+  // the house sea style's hand at plate size: read the kit at draw time (pages load house/js/sea-kit.js first)
+  const hand = (mini) => { const SK = window.SEA_KIT; if (!SK || !SK.hand) return null;
+    const K = SK.hand({ mini: !!mini, k: .85 });
+    // smooth fin edges at plate size (the kit's tiny scallop reads as serrated at 120 x 90)
+    return Object.assign({}, K, { fin: (b1, b2, ctrl, col, f) => K.fin(b1, b2, ctrl, col, Object.assign({ dip: 0 }, f)) }); };
+  // the bare drawing, for placing inside another svg. o.mini: the bolder, simpler miniature (for very small spots)
+  function inner(id, o = {}) { const f = ART[id], K = f && hand(o.mini); return f && K ? f(K) : ""; }
+  // draw(id, { cls, flip, attrs, mini }): one <svg> of the specimen. flip turns it to face right.
   function draw(id, o = {}) {
-    const f = ART[id]; if (!f) return "";
-    const inner = f();
-    return `<svg viewBox="-4 -3 128 96"${o.cls ? ` class="${o.cls}"` : ""}${o.attrs ? " " + o.attrs : ""} aria-hidden="true">${o.flip ? `<g transform="translate(120 0) scale(-1 1)">${inner}</g>` : inner}</svg>`;
+    const s = inner(id, o); if (!s) return "";
+    return `<svg viewBox="-4 -3 128 96"${o.cls ? ` class="${o.cls}"` : ""}${o.attrs ? " " + o.attrs : ""} aria-hidden="true">${o.flip ? `<g transform="translate(120 0) scale(-1 1)">${s}</g>` : s}</svg>`;
   }
-  // the bare drawing, for placing inside another svg
-  const inner = (id) => (ART[id] ? ART[id]() : "");
-  // the drawing kit, so a scenery fish elsewhere (the aquarium's lanternfish) is drawn in exactly the same hand:
-  // the same eye, cheeks, smile, ribbed fins and outline
+  // the PREVIOUS drawing kit, kept only for the aquarium's scenery lanternfish (museum-aqua.js); new art uses SEA_KIT
   const kit = { INK, CREAM, SW, P, D, Ln, C, eye, cheek, smile, clip, body, fan, pec, gill, scales };
   window.MUSEUM_FISH = { draw, inner, ids, kit };
 })();
