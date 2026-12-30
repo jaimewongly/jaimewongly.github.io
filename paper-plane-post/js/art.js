@@ -461,16 +461,305 @@ window.PPP_ART = (() => {
     c.restore();
   }
 
+  // ---------- the sky's scenery (purely for looks: physics.js never sees any of it) ----------
+  // Everything up here is far away, so it is drawn small and paled toward the sky colour, and it never sits where it
+  // could read as something to fly around. Upper-sky things keep to a fraction of the view's height (so a tall phone
+  // and a wide iPad both get a full sky) and slide sideways slower than the world (a gentle parallax).
+  const fades = {};
+  function fade(col, sky, k) {
+    const key = col + sky + k;
+    if (fades[key]) return fades[key];
+    const a = parseInt(col.slice(1), 16), b = parseInt(sky.slice(1), 16), m = (s) => {
+      const x = (a >> s) & 255, y = (b >> s) & 255; return Math.round(x + (y - x) * k);
+    };
+    return (fades[key] = "#" + ((1 << 24) | (m(16) << 16) | (m(8) << 8) | m(0)).toString(16).slice(1));
+  }
+  // where a thing on a parallax layer lands: base u along a repeating strip `per` wide, the layer moving at p of the
+  // camera's speed, plus a drift (world units per second)
+  function strip(cam, u, p, per, drift, t) {
+    const m = 160, v = ((u - cam.x * p + drift * t) % per + per) % per - m;
+    return cam.x + v;
+  }
+  // how clear a spot is of the things a player must read (wind ribbons, hoops, the window, the launch roof): 0 on top
+  // of one, 1 well away. Sky scenery fades out by this, so it slides gently out of the way as the camera pans.
+  const keepOut = new WeakMap();
+  function clearAt(L, x, y, r) {
+    let ob = keepOut.get(L);
+    if (!ob) {
+      ob = [];
+      L.ribbons.forEach((Rb) => Rb.segs.forEach((g) => ob.push({ s: [g.ax, g.ay, g.bx, g.by], pad: Rb.hw + 26 })));
+      L.hoops.forEach((h) => ob.push({ s: [h.x, h.y, h.x, h.y], pad: (h.r || 30) + 30 }));
+      const w = L.d.win; ob.push({ s: [w.x - 10, w.y + w.h / 2, w.x + w.w + 10, w.y + w.h / 2], pad: w.h / 2 + 50 });
+      ob.push({ s: [L.d.start[0] - 40, L.d.start[1], L.d.start[0] + 40, L.d.start[1]], pad: 70 });
+      (L.d.deco || []).forEach((o) => { if (o.k === "wheel") { const hub = o.hub || o.r + 40; ob.push({ s: [o.x, hub, o.x, hub], pad: o.r + 30 }); } });
+      keepOut.set(L, ob);
+    }
+    let a = 1;
+    for (const o of ob) {
+      const [ax, ay, bx, by] = o.s, dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+      const k = l2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l2)) : 0;
+      const d = Math.hypot(x - ax - dx * k, y - ay - dy * k) - o.pad - r;
+      a = Math.min(a, Math.max(0, Math.min(1, d / 60)));
+      if (!a) return 0;
+    }
+    return a;
+  }
+  // draw one far thing whole, at one flat strength, or not at all: never where it would sit on a ribbon, a hoop, the
+  // window or the launch roof, on the sun or a near cloud's outline, or with most of it off the edge of the view
+  const spots = { sun: null, clouds: [], cam: null };
+  function faded(c, L, x0, y0, r, base, fn) {
+    const cam = spots.cam;
+    if (cam && (x0 < cam.x + r * 0.2 || x0 > cam.x + cam.w - r * 0.2)) return;
+    const ok = (x, y) => {
+      if (y - r < 240 || (cam && y + r > cam.y + cam.h * 0.9)) return false;   // above the far roofs, below the HUD
+      if (clearAt(L, x, y, r) < 0.5) return false;
+      if (spots.sun && Math.hypot(x - spots.sun[0], y - spots.sun[1]) < r + 56) return false;
+      for (const [cx0, cy0, cw] of spots.clouds) if (x > cx0 - cw * 0.5 - r * 0.6 && x < cx0 + cw * 0.5 + r * 0.6 && y > cy0 - r * 0.6 && y < cy0 + cw * 0.5 + r * 0.6) return false;
+      const m = spots.mark; if (m && Math.hypot(x - m[0], y - m[1]) < m[2] + r) return false;
+      return true;
+    };
+    const step = cam ? cam.h * 0.11 : 60;
+    for (const dy of [0, step, -step, 2 * step, -2 * step]) if (ok(x0, y0 + dy)) { c.save(); c.globalAlpha = base; fn(x0, y0 + dy); c.restore(); return; }
+  }
+  const SKY = {
+    roofs: { sun: "#ffe08a", ray: "#f6c65b", balloons: [["#e8836b", "#ffd166"], ["#6dbf8e", "#fff1d8"], ["#5fa8d3", "#ffd166"]], kites: ["#e8836b", "#5fa8d3", "#ffd166"] },
+    fair: { sun: "#ffd98a", ray: "#f6b57a", balloons: [["#e8836b", "#ffd166"], ["#5fa8d3", "#fff1d8"]], party: ["#e8836b", "#5fa8d3", "#ffd166", "#6dbf8e"] },
+    harbour: { sun: "#ffe08a", ray: "#f6c65b", sails: ["#fff6ea", "#f7d9c4", "#fff1d8"] },
+  };
+  // a flat cloud far back: no outline, just a paler shape
+  function farCloud(c, x, y, w, col) {
+    const h = w * 0.36;
+    c.beginPath(); c.moveTo(x - w / 2, y);
+    c.bezierCurveTo(x - w / 2, y + h * 0.7, x - w * 0.2, y + h * 0.8, x - w * 0.12, y + h * 0.62);
+    c.bezierCurveTo(x - w * 0.02, y + h * 1.2, x + w * 0.3, y + h * 1.1, x + w * 0.26, y + h * 0.55);
+    c.bezierCurveTo(x + w * 0.44, y + h * 0.6, x + w / 2, y + h * 0.25, x + w / 2, y);
+    c.closePath(); c.fillStyle = col; c.fill();
+  }
+  function sun(c, x, y, Sk, t) {
+    c.save(); c.lineCap = "round";
+    const r = 30, a0 = t * 0.04;
+    for (let i = 0; i < 10; i++) { const a = a0 + i * TAU / 10; line(c, [[x + Math.cos(a) * (r + 9), y + Math.sin(a) * (r + 9)], [x + Math.cos(a) * (r + 19), y + Math.sin(a) * (r + 19)]], Sk.ray, 4); }
+    circ(c, x, y, r, Sk.sun, 2.4);
+    c.restore();
+  }
+  // a hot-air balloon far off: an envelope with one band, a little basket, bobbing
+  function hotAir(c, x, y, s, cols, sky) {
+    const a = fade(cols[0], sky, 0.25), b = fade(cols[1], sky, 0.25);
+    c.save(); c.translate(x, y); c.scale(s, s);
+    line(c, [[-7, -24], [-5, -34]], O, 1.6); line(c, [[7, -24], [5, -34]], O, 1.6);
+    rr(c, -7, -42, 14, 9, 2, "#c98a55", 1.8);
+    c.beginPath(); c.moveTo(-8, -22); c.bezierCurveTo(-30, 0, -26, 30, 0, 30); c.bezierCurveTo(26, 30, 30, 0, 8, -22); c.closePath();
+    c.fillStyle = a; c.fill();
+    c.save(); c.clip(); c.fillStyle = b; c.fillRect(-30, -2, 60, 10); c.beginPath(); c.ellipse(0, 4, 6, 30, 0, 0, TAU); c.fill(); c.restore();
+    c.lineWidth = 2; c.strokeStyle = O; c.stroke();
+    c.restore();
+  }
+  // a diamond kite with a bowed tail and a short string trailing down
+  function kite(c, x, y, col, sky, t, i) {
+    const f = fade(col, sky, 0.2), sw = Math.sin(t * 1.3 + i * 2) * 0.12;
+    c.save(); c.translate(x, y); c.rotate(sw);
+    c.save(); c.lineCap = "round";
+    c.beginPath(); c.moveTo(0, -20); c.bezierCurveTo(-6, -40, 8, -52, 2, -70); c.lineWidth = 1.6; c.strokeStyle = O; c.stroke();
+    [-34, -50].forEach((yy, k) => { const bx = k ? 4 : -2; poly(c, [[bx - 6, yy + 3], [bx + 6, yy - 3], [bx + 6, yy + 3], [bx - 6, yy - 3]], fade(["#ffd166", "#ff8fa8"][k], sky, 0.2), 1.4); });
+    c.restore();
+    poly(c, [[0, 18], [13, 0], [0, -20], [-13, 0]], f, 2);
+    line(c, [[0, 18], [0, -20]], O, 1.4); line(c, [[-13, 0], [13, 0]], O, 1.4);
+    c.restore();
+    // the string, thin and short, angling down to a hand far below the frame
+    c.save(); c.globalAlpha *= 0.3; c.beginPath(); c.moveTo(x, y - 4); c.quadraticCurveTo(x - 20, y - 40, x - 30, y - 80); c.lineWidth = 1.2; c.strokeStyle = O; c.stroke(); c.restore();
+  }
+  // a gull far off: two bent wings, a little body, a slow flap
+  function gull(c, x, y, s, t, i) {
+    const f = Math.sin(t * 2.4 + i * 1.7) * 5;
+    c.save(); c.translate(x, y); c.scale(s, s); c.lineJoin = "round";
+    c.beginPath();
+    c.moveTo(0, 0); c.quadraticCurveTo(-8, 8 + f * 0.4, -18, 4 + f); c.quadraticCurveTo(-9, 3 + f * 0.3, 0, -3);
+    c.quadraticCurveTo(9, 3 + f * 0.3, 18, 4 + f); c.quadraticCurveTo(8, 8 + f * 0.4, 0, 0);
+    c.closePath(); c.fillStyle = "#f6f2ea"; c.fill(); c.lineWidth = 1.4; c.strokeStyle = O; c.stroke();
+    poly(c, [[0, -1], [4, -3], [0, -5]], "#ffc061", 1);
+    c.restore();
+  }
+  // a little bunch of party balloons drifting away together
+  function partyBunch(c, x, y, cols, sky, t, i) {
+    const b = Math.sin(t * 1.1 + i) * 4;
+    [[-9, 6], [9, 8], [0, 18]].forEach(([dx, dy], k) => {
+      const bx = x + dx, by = y + dy + b;
+      line(c, [[bx, by - 11], [x, y - 22 + b]], O, 1.2);
+      c.beginPath(); c.ellipse(bx, by, 8, 10, 0, 0, TAU); c.fillStyle = fade(cols[(i + k) % cols.length], sky, 0.25); c.fill(); c.lineWidth = 1.8; c.strokeStyle = O; c.stroke();
+    });
+  }
+  // a pale far-off Ferris wheel (no outline, turning slowly), standing behind the fair's tents
+  function farWheel(c, x, r, col, col2, t) {
+    const hub = r + 56;
+    c.save(); c.lineCap = "round";
+    c.lineWidth = 7; c.strokeStyle = col2; c.beginPath(); c.moveTo(x - 56, 0); c.lineTo(x, hub); c.lineTo(x + 56, 0); c.stroke();
+    c.lineWidth = 3; c.strokeStyle = col2;
+    const a0 = -t * 0.04;
+    for (let i = 0; i < 10; i++) { const a = a0 + i * TAU / 10; c.beginPath(); c.moveTo(x, hub); c.lineTo(x + Math.cos(a) * r, hub + Math.sin(a) * r); c.stroke(); }
+    c.lineWidth = 7; c.beginPath(); c.arc(x, hub, r, 0, TAU); c.stroke();
+    c.fillStyle = col2; c.beginPath(); c.arc(x, hub, 10, 0, TAU); c.fill();
+    c.fillStyle = col;
+    for (let i = 0; i < 10; i++) { const a = a0 + i * TAU / 10, gx = x + Math.cos(a) * r, gy = hub + Math.sin(a) * r; c.beginPath(); c.roundRect ? c.roundRect(gx - 10, gy - 20, 20, 16, 5) : c.rect(gx - 10, gy - 20, 20, 16); c.fill(); }
+    c.restore();
+  }
+  // a far lighthouse on its own little headland, with a line of flags running down to a post
+  function farLighthouse(c, x, Lk, Sk, t) {
+    const body = fade("#fff1d8", Lk.sky, 0.5), band = fade("#e8836b", Lk.sky, 0.55), land = Lk.far, dark = Lk.far2;
+    c.fillStyle = land; c.beginPath(); c.ellipse(x, 0, 150, 70, 0, Math.PI, 0, true); c.fill();
+    const h = 190, bw = 19, tw = 13;
+    c.beginPath(); c.moveTo(x - bw, 50); c.lineTo(x - tw, 50 + h); c.lineTo(x + tw, 50 + h); c.lineTo(x + bw, 50); c.closePath(); c.fillStyle = body; c.fill();
+    c.save(); c.clip(); c.fillStyle = band; [0.2, 0.52].forEach((k) => c.fillRect(x - 30, 50 + h * k, 60, h * 0.16)); c.restore();
+    c.fillStyle = dark; c.fillRect(x - 22, 50 + h, 44, 7);
+    c.fillStyle = fade("#ffe08a", Lk.sky, 0.2); c.fillRect(x - 12, 57 + h, 24, 22);
+    c.fillStyle = dark; c.fillRect(x - 3, 57 + h, 6, 22);
+    c.fillStyle = band; c.beginPath(); c.moveTo(x - 17, 79 + h); c.lineTo(x, 100 + h); c.lineTo(x + 17, 79 + h); c.closePath(); c.fill();
+    // one little flag on the lantern's top
+    c.fillStyle = dark; c.fillRect(x - 1, 100 + h, 2.4, 18);
+    c.fillStyle = fade("#ffd166", Lk.sky, 0.35); c.beginPath(); c.moveTo(x + 1, 118 + h); c.lineTo(x + 15 + Math.sin(t * 2) * 1.5, 113 + h); c.lineTo(x + 1, 108 + h); c.closePath(); c.fill();
+  }
+  function sailboat(c, x, Lk, col, s) {
+    const hull = fade("#c98a55", Lk.sky, 0.35), mast = Lk.far2;
+    c.save(); c.translate(x, 6); c.scale(s, s);
+    c.fillStyle = hull; c.beginPath(); c.moveTo(-26, 8); c.lineTo(26, 8); c.lineTo(18, -2); c.lineTo(-18, -2); c.closePath(); c.fill();
+    c.fillStyle = mast; c.fillRect(-1.5, 8, 3, 56);
+    c.fillStyle = fade(col, Lk.sky, 0.2);
+    c.beginPath(); c.moveTo(3, 62); c.lineTo(3, 12); c.lineTo(26, 12); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(-3, 54); c.lineTo(-3, 12); c.lineTo(-20, 12); c.closePath(); c.fill();
+    c.fillStyle = fade("#e8836b", Lk.sky, 0.3); c.beginPath(); c.moveTo(1, 64); c.lineTo(12, 60); c.lineTo(1, 56); c.closePath(); c.fill();
+    c.restore();
+  }
+  // the upper sky: far clouds, the sun, and each neighbourhood's flying things
+  // part 0: the far clouds and the sun (behind the near clouds); part 1: the flying things (in front of them)
+  function sky(c, L, cam, t, part) {
+    const Lk = LOOKS[L.look], Sk = SKY[L.look] || SKY.roofs, Y = (f) => cam.y + cam.h * f;
+    if (!part) {
+      const fc = fade(Lk.cloud, Lk.sky, 0.5);
+      for (let i = 0; i < 8; i++) farCloud(c, strip(cam, i * 190 + rnd(i + 40) * 80, 0.12, 1520, 4, t), Y(0.34 + (i % 4) * 0.15 + rnd(i + 3) * 0.06), 150 + rnd(i + 7) * 120, fc);
+      spots.sun = null; spots.cam = null; spots.mark = landmarkAt(L);
+      const sy = Y(0.8), m = spots.mark;
+      for (const f of [0.82, 0.18]) {
+        const sx = cam.x + cam.w * f;
+        if (clearAt(L, sx, sy, 50) < 0.5 || (m && Math.hypot(sx - m[0], sy - m[1]) < m[2] + 60)) continue;
+        sun(c, sx, sy, Sk, t); spots.sun = [sx, sy]; break;
+      }
+      return;
+    }
+    const far = (x, y, r, fn) => faded(c, L, x, y, r, 0.8, fn);
+    if (L.look === "roofs") {
+      [0, 1, 2, 3].forEach((i) => { const cols = Sk.balloons[i % 3], x = strip(cam, 120 + i * 260, 0.18, 1040, 5, t), y = Y([0.6, 0.78, 0.44, 0.68][i]) + Math.sin(t * 0.7 + i) * 4, k = [1.2, 0.95, 1.05, 1.1][i]; far(x, y, 36 * k, (x, y) => hotAir(c, x, y, k, cols, Lk.sky)); });
+      [0, 1, 2, 3].forEach((i) => { const col = Sk.kites[i % 3], x = strip(cam, 230 + i * 250, 0.3, 1000, 0, t), y = Y([0.7, 0.5, 0.8, 0.6][i]); far(x, y - 20, 50, (x, y) => kite(c, x, y + 20, col, Lk.sky, t, i)); });
+    } else if (L.look === "fair") {
+      Sk.balloons.forEach((cols, i) => { const x = strip(cam, 420 + i * 450, 0.16, 900, 5, t), y = Y([0.74, 0.58][i]) + Math.sin(t * 0.7 + i) * 4, k = [1.15, 0.95][i]; far(x, y, 36 * k, (x, y) => hotAir(c, x, y, k, cols, Lk.sky)); });
+      for (let i = 0; i < 6; i++) { const x = strip(cam, 20 + i * 180, 0.28, 1080, 7, t), y = Y([0.6, 0.5, 0.42, 0.7, 0.8, 0.54][i]), k = [1.35, 1.1, 1.25, 1.0, 1.45, 1.2][i]; far(x, y + 8, 40 * k, (x, y) => { c.translate(x, y - 8); c.scale(k, k); partyBunch(c, 0, 0, Sk.party, Lk.sky, t, i); }); }
+    } else if (L.look === "harbour") {
+      for (let i = 0; i < 14; i++) { const x = strip(cam, i * 90 + rnd(i + 20) * 50, 0.25 + (i % 2) * 0.1, 1260, 14 + i * 2, t), y = Y(0.38 + ((i * 7) % 10) * 0.048) + Math.sin(t * 0.9 + i) * 5, k = 1 + rnd(i + 5) * 0.6; far(x, y, 22 * k, (x, y) => gull(c, x, y, k, t, i)); }
+    }
+  }
+  // details on the far skyline (same layer and spacing as back()'s): bunting and pigeons on aerials over the roofs,
+  // a far wheel, string lights and pennants over the fair's tents, a distant sea with sails and a lighthouse
+  function skyline(c, L, cam, t) {
+    const Lk = LOOKS[L.look], sky = Lk.sky, lo = cam.x * 0.5 - 200, hi = cam.x * 0.5 + cam.w + 200;
+    const H = (x) => 60 + rnd(x * 0.013) * 80;
+    const cols = ["#e8836b", "#ffd166", "#5fa8d3", "#6dbf8e"];
+    c.save(); c.translate(cam.x * 0.5, 0); c.lineCap = "round";
+    if (L.look === "roofs") {
+      for (let x = -400; x < L.W + 800; x += 70) {
+        if (x < lo || x > hi) continue;
+        const h = H(x), n = Math.round(x / 70);
+        if (((n % 3) + 3) % 3 === 0) {   // a chimney, and bunting from it to the chimney two houses along
+          const h2 = H(x + 140), ax = x + 12, ay = h + 34, bx = x + 152, by = h2 + 34;
+          c.fillStyle = Lk.far2; c.fillRect(x + 6, h + 6, 12, 28); c.fillRect(x + 146, h2 + 6, 12, 28);
+          const my = Math.min(ay, by) - 22, mx = (ax + bx) / 2;
+          c.beginPath(); c.moveTo(ax, ay); c.quadraticCurveTo(mx, my, bx, by); c.lineWidth = 1.4; c.strokeStyle = fade(O, sky, 0.5); c.stroke();
+          for (let i = 1; i < 8; i++) {
+            const k = i / 8, px = (1 - k) * (1 - k) * ax + 2 * k * (1 - k) * mx + k * k * bx, py = (1 - k) * (1 - k) * ay + 2 * k * (1 - k) * my + k * k * by;
+            c.fillStyle = fade(cols[(((i + n) % 4) + 4) % 4], sky, 0.35); c.beginPath(); c.moveTo(px - 5, py); c.lineTo(px + 5, py); c.lineTo(px, py - 11); c.closePath(); c.fill();
+          }
+        } else if (((n % 6) + 6) % 6 === 4) {   // a TV aerial with a pigeon or two on it
+          const ax = x - 2, top = h + 26 + 30;
+          c.fillStyle = Lk.far2; c.fillRect(ax - 1.5, h + 20, 3, 36); c.fillRect(ax - 14, top - 2, 28, 3); c.fillRect(ax - 9, top - 10, 18, 3);
+          const pg = (px, py, k) => {   // a plump pigeon sitting on the bar
+            c.save(); c.translate(px, py);
+            c.beginPath(); c.ellipse(0, 6, 7, 5.5, 0, 0, TAU); c.fillStyle = "#c4c9cf"; c.fill(); c.lineWidth = 1.4; c.strokeStyle = O; c.stroke();
+            circ(c, 5 * k, 12, 3.6, "#d3d7dc", 1.4); poly(c, [[8.4 * k, 12.6], [11.6 * k, 11.6], [8.4 * k, 10.6]], "#ffc061", 1);
+            circ(c, 5.8 * k, 13, 0.9, O, 0);
+            c.restore();
+          };
+          pg(ax - 7, top + 1, -1); if (((n % 12) + 12) % 12 === 4) pg(ax + 7, top + 1, 1);
+        }
+      }
+    } else if (L.look === "fair") {
+      for (let x = -400; x < L.W + 800; x += 70) {
+        if (x < lo || x > hi) continue;
+        const h = H(x) + 20, n = Math.round(x / 70);
+        // a little pennant on every tent peak
+        c.fillStyle = Lk.far2; c.fillRect(x - 1, h - 2, 2.4, 16);
+        c.fillStyle = fade(cols[((n % 4) + 4) % 4], sky, 0.35); c.beginPath(); c.moveTo(x + 1, h + 14); c.lineTo(x + 13 + Math.sin(t * 2 + n) * 1.5, h + 10); c.lineTo(x + 1, h + 6); c.closePath(); c.fill();
+        if (((n % 2) + 2) % 2 === 0) {   // string lights to the next peak
+          const h2 = H(x + 70) + 20, ax = x, ay = h - 2, bx = x + 70, by = h2 - 2, mx = x + 35, my = Math.min(ay, by) - 26;
+          c.beginPath(); c.moveTo(ax, ay); c.quadraticCurveTo(mx, my, bx, by); c.lineWidth = 1.3; c.strokeStyle = fade(O, sky, 0.5); c.stroke();
+          for (let i = 1; i < 6; i++) {
+            const k = i / 6, px = (1 - k) * (1 - k) * ax + 2 * k * (1 - k) * mx + k * k * bx, py = (1 - k) * (1 - k) * ay + 2 * k * (1 - k) * my + k * k * by;
+            c.fillStyle = fade("#ffe08a", sky, 0.15); c.beginPath(); c.arc(px, py - 3, 3, 0, TAU); c.fill();
+          }
+        }
+      }
+    } else if (L.look === "harbour") {
+      // a far strip of sea along the bottom of the hills, with sailboats drifting along it
+      c.fillStyle = fade(Lk.water, sky, 0.45); c.fillRect(lo - 200, 0, hi - lo + 400, 30);
+      c.strokeStyle = fade(Lk.ripple, sky, 0.2); c.lineWidth = 2;
+      for (let x = Math.floor(lo / 90) * 90; x < hi; x += 90) { c.beginPath(); c.moveTo(x, 16); c.lineTo(x + 18, 16); c.stroke(); }
+      for (let i = 0; i < 4; i++) {
+        const per = 1400, base = i * 350 + 60, u = ((base + t * (3 + i)) % per + per) % per, x = lo + ((u - lo) % per + per) % per;
+        sailboat(c, x, Lk, SKY.harbour.sails[i % 3], [0.9, 0.7, 0.8, 0.6][i]);
+      }
+    }
+    c.restore();
+  }
+  // the fair's far wheel and the harbour's lighthouse stand on a slower layer still, behind the skyline
+  // the fair's far wheel and the harbour's lighthouse: one per delivery, standing still in the world (like the far
+  // houses), at one steady pale strength, put where no wind ribbon ever crosses it (left out if there is no such spot)
+  const marks = new WeakMap();
+  function markX(L, half, top) {
+    if (marks.has(L)) return marks.get(L);
+    const bad = [];
+    L.ribbons.forEach((Rb) => { let x0 = 1e9, x1 = -1e9, y0 = 1e9; Rb.segs.forEach((g) => { x0 = Math.min(x0, g.ax, g.bx); x1 = Math.max(x1, g.ax, g.bx); y0 = Math.min(y0, g.ay, g.by); });
+      if (y0 - Rb.hw < top + 20) bad.push([x0 - Rb.hw - half - 30, x1 + Rb.hw + half + 30]); });
+    (L.d.deco || []).forEach((o) => { if (o.k === "wheel") bad.push([o.x - o.r - half - 40, o.x + o.r + half + 40]); });
+    const w = L.d.win; bad.push([w.x - half - 70, w.x + w.w + half + 70]);
+    const want = (L.d.start[0] + L.d.win.x) / 2;
+    let best = null;
+    for (let x = Math.min(half, 140); x < L.W - Math.min(half, 140); x += 10) if (!bad.some(([a, b]) => x > a && x < b) && (best == null || Math.abs(x - want) < Math.abs(best - want))) best = x;
+    marks.set(L, best);
+    return best;
+  }
+  // the landmark's rough circle [x, y, r], for keeping the sun and the flying things off it
+  function landmarkAt(L) {
+    if (L.look === "fair" && !(L.d.deco || []).some((o) => o.k === "wheel")) { const x = markX(L, 150, 360); return x == null ? null : [x, 206, 160]; }
+    if (L.look === "harbour") { const x = markX(L, 150, 310); return x == null ? null : [x, 190, 130]; }
+    return null;
+  }
+  function farBack(c, L, cam, t) {
+    const Lk = LOOKS[L.look], sky = Lk.sky;
+    if (L.look === "fair" && !(L.d.deco || []).some((o) => o.k === "wheel")) { const x = markX(L, 150, 360); if (x != null) farWheel(c, x, 150, fade(Lk.far, sky, 0.1), fade(Lk.far2, sky, 0.3), t); }
+    else if (L.look === "harbour") { const x = markX(L, 150, 310); if (x != null) farLighthouse(c, x, Lk, SKY.harbour, t); }
+  }
+
   // ---------- the whole scene ----------
   // cam: { x, y, w, h } in world units (x, y: the bottom-left corner)
   function back(c, L, cam, t) {
     const Lk = LOOKS[L.look];
     c.fillStyle = Lk.sky; c.fillRect(cam.x - 10, cam.y - 10, cam.w + 20, cam.h + 20);
+    sky(c, L, cam, t, 0);
     // clouds drift slowly, far back (a gentle parallax)
+    spots.clouds = [];
     for (let i = 0; i < 7; i++) {
       const px = 0.35, span = L.W + 900, base = (i * 397 + 120 + t * (6 + i)) % span - 200;
       cloud(c, cam.x + (base - cam.x * px), 330 + rnd(i) * 360, 90 + rnd(i + 9) * 70, Lk.cloud);
+      spots.clouds.push([cam.x + (base - cam.x * px), 330 + rnd(i) * 360, 90 + rnd(i + 9) * 70]);
     }
+    spots.cam = cam;
+    sky(c, L, cam, t, 1);
     // a soft far skyline that moves at half speed
     c.save(); c.translate(cam.x * 0.5, 0);
     c.fillStyle = Lk.far2;
@@ -481,6 +770,8 @@ window.PPP_ART = (() => {
       else { c.fillRect(x - 28, 0, 52, h); c.beginPath(); c.moveTo(x - 32, h); c.lineTo(x - 2, h + 26); c.lineTo(x + 28, h); c.fill(); }
     }
     c.restore();
+    skyline(c, L, cam, t);
+    farBack(c, L, cam, t);
     (L.d.deco || []).forEach((o) => { if (o.k === "far" || o.k === "wheel") deco(c, o, L.look, t); });
   }
   function ground(c, L, cam) {
