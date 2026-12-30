@@ -21,8 +21,10 @@ This is the placeholder build: plain cream-and-tan art while the theme, host fri
 
 ## Puzzles
 
-Endless only: a fresh puzzle each time, 6 × 6 to 12 × 12, Easy, Medium or Hard. The menu's top holds just
-those two pickers, then the Play button.
+Endless only: a fresh puzzle each time, 6 × 6 to 12 × 12, Easy, Medium or Hard. There is no menu screen
+(2026-12-30): the game opens straight into the last kind played, and the size and difficulty pills stay at the top
+while you play. A tap opens that kind's puzzle where you left it, or a fresh one; New makes a fresh one (asking
+first if you've started).
 
 Board sizes count the clue row and column (a 6 × 6 board has 5 × 5 squares to fill).
 
@@ -48,7 +50,7 @@ one answer.
 - `img/wallpaper.svg`, `js/scene.js`: the teahouse behind the game (glow-up 10): the coin-lattice wallpaper, and a tea shelf, moon window and lanterns placed only in open wall (props from `house/js/props.js`).
 - `js/art.js`: the display name, tagline and placeholder drawings (one place to re-theme).
 - `js/engine.js`: board, solver, generator, hints.
-- `js/game.js`: the menu, saving, input, helper, hint, check, win.
+- `js/game.js`: the size and difficulty pills, saving, input, helper, hint, check, win.
 - `js/sound.js`: sounds made with Web Audio. `js/house-kit.js`, `js/house-icons.js`, `css/house-frame.css`: shared house pieces.
 
 No build step: serve the folder from any web server.

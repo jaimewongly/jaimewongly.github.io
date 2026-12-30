@@ -1,4 +1,4 @@
-/* Strata: a cliff of rock in a lantern-lit dig cave (or amber, or a bone wall: Settings). Flat fills, the house brown
+/* Strata: a cliff of rock dug down through five eras, each its own place (or amber, or a bone wall: Settings). Flat fills, the house brown
    outline, no gradients, gloss, blur or glow. The scene (js scene.js) is drawn behind the whole page. */
 :root {
   --outline: #7a4e32; --ink: #5a4636; --ink-soft: #8a6a55; --cream: #fffaf3; --paper: #fffaf3;
@@ -19,10 +19,23 @@ html { -webkit-text-size-adjust: 100%; overflow-x: hidden; overflow-y: auto; ove
 body { margin: 0; min-height: 100dvh; font-family: "Fredoka", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: #6e4b37;
   -webkit-tap-highlight-color: transparent; overflow-x: clip; }
 body[data-bg="amber"] { background: #e7a23c; } body[data-bg="bone"] { background: #d6a265; }
+/* each era is its own place: the page colour behind the scene, and the dug hollow of the cliff, follow it */
+body[data-bg="iceage"] { background: #84b5cf; } body[data-bg="cretaceous"] { background: #946838; } body[data-bg="jurassic"] { background: #7e9896; }
+body[data-bg="triassic"] { background: #b5503a; } body[data-bg="permian"] { background: #3a332d; }
+body[data-era="iceage"] { --hollow: #5d86a0; --hollow2: #4f7590; }
+body[data-era="jurassic"] { --hollow: #5f7c7c; --hollow2: #516b6b; }
+body[data-era="triassic"] { --hollow: #9c5a3a; --hollow2: #864a2e; }
+body[data-era="permian"] { --hollow: #76685a; --hollow2: #64584c; }
 button { font: inherit; color: inherit; cursor: pointer; }
 [hidden] { display: none !important; }
 .scene { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
-.scene svg { display: block; width: 100%; height: 100%; }
+.scene > svg { display: block; width: 100%; height: 100%; }
+/* the dig down between eras: this era's place, the rock between, the next era's place, stacked and scrolled up */
+.scene .roll { position: absolute; left: 0; top: 0; width: 100%; will-change: transform; }
+.scene .roll svg { display: block; width: 100%; }
+.board.rising { clip-path: inset(0 -20px 0 -20px); }
+/* during the ride between eras the empty cliff fades out so the places show going by */
+.cliff.riding { opacity: 0; transition: opacity .25s ease-out; } .cliff.back { transition: opacity .3s ease-out; }
 
 main { max-width: 560px; margin: 0 auto; padding: 0 10px calc(10px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 7px; }
 @media (min-width: 700px) { main { max-width: 760px; gap: 12px; } }
@@ -50,7 +63,9 @@ main { max-width: 560px; margin: 0 auto; padding: 0 10px calc(10px + env(safe-ar
 .era-score b { display: inline-block; margin-left: 2px; transform-origin: 0 60%; color: #4e3220; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* ---------- the cliff: the dug hollow, and the blocks ---------- */
-.cliff { position: relative; padding: 8px; background: var(--hollow); border: 3px solid var(--outline); border-radius: 14px; box-shadow: 0 4px 0 rgba(40, 26, 18, .45); }
+/* the dug hollow has a little texture: faint sediment lines, pebbles and one ammonite curl, tone on tone in every era
+   (Jaime 2026-12-30: filled up it was "just a big solid square") */
+.cliff { position: relative; padding: 8px; background: var(--hollow) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='96' viewBox='0 0 120 96'%3E%3Cg fill='none' stroke='rgb(40,22,12)' stroke-opacity='.16' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M-4 22 Q18 16 38 21 T78 20 T124 22'/%3E%3Cpath d='M-4 58 Q22 64 46 58 T90 60 T124 57'/%3E%3Cpath d='M8 84 Q30 80 52 85' stroke-width='1.6'/%3E%3Cpath d='M70 40 Q88 36 104 41' stroke-width='1.6'/%3E%3C/g%3E%3Cg fill='rgb(40,22,12)' fill-opacity='.14'%3E%3Cellipse cx='20' cy='40' rx='5' ry='3.4'/%3E%3Cellipse cx='96' cy='76' rx='6' ry='3.8'/%3E%3Cellipse cx='60' cy='8' rx='3.4' ry='2.4'/%3E%3Ccircle cx='84' cy='30' r='1.8'/%3E%3Ccircle cx='34' cy='74' r='1.6'/%3E%3Ccircle cx='108' cy='50' r='1.4'/%3E%3Ccircle cx='10' cy='66' r='1.5'/%3E%3C/g%3E%3Cg fill='rgb(255,244,226)' fill-opacity='.12'%3E%3Cellipse cx='19' cy='38.6' rx='3' ry='1.6'/%3E%3Cellipse cx='95' cy='74.6' rx='3.6' ry='1.8'/%3E%3Ccircle cx='48' cy='44' r='1.6'/%3E%3Ccircle cx='72' cy='88' r='1.4'/%3E%3C/g%3E%3Cg fill='none' stroke='rgb(40,22,12)' stroke-opacity='.13' stroke-width='1.5'%3E%3Cpath d='M46 30 a5 5 0 1 1 -1 6 a3 3 0 1 1 2 -3'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 120px 96px; border: 3px solid var(--outline); border-radius: 14px; box-shadow: 0 4px 0 rgba(40, 26, 18, .45); }
 .cliff::before { content: ""; position: absolute; left: 6px; right: 6px; top: 5px; height: 4px; border-radius: 2px; background: var(--hollow2); }
 .board { position: relative; width: calc(var(--cell) * var(--cols, 8)); height: calc(var(--cell) * var(--rows, 9)); touch-action: none; outline: none; }
 .blk { position: absolute; left: 0; top: 0; width: var(--cell); height: var(--cell); transition: transform .22s cubic-bezier(.4, 1.4, .6, 1); will-change: transform; }
@@ -110,8 +125,9 @@ main { max-width: 560px; margin: 0 auto; padding: 0 10px calc(10px + env(safe-ar
 
 /* the layer card between layers */
 .layer-card { position: fixed; z-index: 30; left: 50%; top: 46%; transform: translate(-50%, -50%); background: #d8a874; border: 3px solid var(--outline); border-radius: 16px;
-  box-shadow: 0 5px 0 #a8743f; padding: 10px 22px 12px; text-align: center; color: #4e3220; display: flex; flex-direction: column; min-width: 230px; animation: pop .45s cubic-bezier(.3, 1.6, .5, 1); }
-.layer-card b { font-size: 22px; font-weight: 700; } .layer-card span { font-size: 15px; font-weight: 500; }
+  box-shadow: 0 5px 0 #a8743f; padding: 10px 22px 12px; text-align: center; color: #4e3220; display: flex; flex-direction: column; min-width: 230px; animation: lcpop .45s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes lcpop { 0% { transform: translate(-50%, -50%) scale(.7); } 100% { transform: translate(-50%, -50%) scale(1); } }
+.layer-card b { font-size: 22px; font-weight: 700; } .layer-card span { font-size: 15px; font-weight: 500; white-space: pre-line; }
 
 /* ---------- the win ---------- */
 .win-host { position: fixed; inset: 0; z-index: 50; overflow: hidden; }
@@ -161,6 +177,13 @@ main { max-width: 560px; margin: 0 auto; padding: 0 10px calc(10px + env(safe-ar
 .opt input { width: 22px; height: 22px; accent-color: var(--title); flex: none; }
 .opt-label { font-size: 15px; font-weight: 500; margin: 8px 0 4px; }
 #settings .btn:not(.primary) { margin-top: 14px; }
+/* the colour-blind marks switch (the arcade-wide cozy.colour-marks; the same quiet switch as Snail Mail's) */
+.cb-sw { display: flex; align-items: center; gap: 8px; min-height: 36px; margin-top: 10px; padding: 2px 4px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 500; color: #8a6a52; cursor: pointer; }
+.cb-sw .sw { flex: none; position: relative; width: 30px; height: 18px; border-radius: 9px; background: #d9d0c2; border: 2px solid #7a4e32; box-sizing: border-box; }
+.cb-sw .sw::after { content: ""; position: absolute; top: 1px; left: 1px; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; background: #fff4e0; border: 2px solid #7a4e32; transition: transform .15s ease-out; }
+.cb-sw[aria-checked="true"] .sw { background: #f2cf72; }
+.cb-sw[aria-checked="true"] .sw::after { transform: translateX(12px); background: #c4473d; }
+@media (prefers-reduced-motion: reduce) { .cb-sw .sw::after { transition: none; } }
 .info-era { margin: 0; color: var(--ink-soft); font-size: 14px; }
 .info-art { background: #e9d3ad; border-radius: 14px; padding: 8px; margin: 8px 0; }
 .info-art svg { width: 100%; height: auto; display: block; overflow: visible; max-height: 200px; }
@@ -198,7 +221,7 @@ main { max-width: 560px; margin: 0 auto; padding: 0 10px calc(10px + env(safe-ar
 .glint.fixed { position: fixed; z-index: 45; }
 .glint svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .ring { position: absolute; z-index: 4; pointer-events: none; border-radius: 50%; border: 7px solid #fff1c8; box-shadow: 0 0 0 2px var(--outline), inset 0 0 0 2px var(--outline); }
-.ring.thunder { border-color: #ffd45e; }
+.ring.thunder { border-color: #ffd45e; } .ring.crystal { border-color: #b6e6dd; }
 .pts small { font-size: 12.5px; font-weight: 600; }
 .pts.best { padding-left: 4px; }
 .pts .star { display: inline-block; width: 16px; height: 16px; vertical-align: -2px; margin-right: 2px; }

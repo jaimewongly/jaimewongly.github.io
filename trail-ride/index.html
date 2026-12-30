@@ -20,13 +20,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
-  <link rel="stylesheet" href="css/style.css?v=20261228drift">
+  <link rel="stylesheet" href="css/style.css?v=20261230pills">
 </head>
 <body>
   <header class="hf">
     <div class="hf-side hf-l">
       <a class="hf-btn" id="arcadeBtn" data-arcade></a>
-      <button class="hf-btn" id="backBtn" aria-label="Back to the trail picker" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button class="hf-btn" id="helpBtn" aria-label="How to play">?</button>
     </div>
     <h1 class="hf-plate"><span class="hf-name">Trail Ride</span><span class="hf-tag">a word ladder puzzle</span><span class="hf-orn" id="plateOrn" aria-hidden="true"></span></h1>
@@ -35,39 +34,19 @@
     </div>
   </header>
 
-  <!-- the trail picker -->
-  <main id="menu" class="screen">
-    <div class="menu-art" id="menuArt" aria-hidden="true"></div>
-    <p class="menu-lead">Change one letter at a time. Every step must be a real word.</p>
-    <div class="pick-group">
-      <h2 class="pick-head">Word length</h2>
-      <div class="seg" id="lenSeg" role="radiogroup" aria-label="Word length">
-        <button data-len="3" role="radio">3 letters</button>
-        <button data-len="4" role="radio">4 letters</button>
-        <button data-len="5" role="radio">5 letters</button>
-      </div>
-    </div>
-    <div class="pick-group">
-      <h2 class="pick-head">Trail</h2>
-      <div class="seg seg-tall" id="diffSeg" role="radiogroup" aria-label="Difficulty">
-        <button data-diff="easy" role="radio"><b>Easy</b><small>3 steps</small></button>
-        <button data-diff="medium" role="radio"><b>Medium</b><small>4 to 5 steps</small></button>
-        <button data-diff="hard" role="radio"><b>Hard</b><small>6 to 7 steps</small></button>
-      </div>
-    </div>
-    <div class="menu-go">
-      <button class="btn btn-main" id="goBtn">Ride out</button>
-      <button class="btn" id="resumeBtn" hidden>Keep riding</button>
-    </div>
-    <p class="menu-stats" id="menuStats"></p>
-  </main>
-
   <!-- the climb -->
-  <main id="play" class="screen" hidden>
-    <div class="info">
-      <button class="pill pill-set" id="trailPill" aria-label="Change the trail"></button>
-      <div class="pill" id="parPill"></div>
-      <div class="pill" id="stepPill"></div>
+  <main id="play" class="screen">
+    <!-- the top (2026-12-30, no trail picker screen): the word length and the trail stay here while she rides, like
+         Little Constellations. A tap opens that kind's own trail just where she left it, or a fresh one. -->
+    <div class="opts">
+      <div class="tabs" id="lenSeg" role="radiogroup" aria-label="Word length">
+        <button data-len="3" role="radio">3 letters</button><button data-len="4" role="radio">4 letters</button><button data-len="5" role="radio">5 letters</button>
+      </div>
+      <button class="newb" id="newBtn" data-no-tap aria-label="New trail"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg><span>New</span></button>
+      <div class="tabs" id="diffSeg" role="radiogroup" aria-label="Trail">
+        <button data-diff="easy" role="radio">Easy</button><button data-diff="medium" role="radio">Medium</button><button data-diff="hard" role="radio">Hard</button>
+      </div>
+      <div class="tally"><span id="parPill"></span><span id="stepPill"></span></div>
     </div>
     <p class="skip-note" id="skipNote" hidden>Tap to skip</p>
     <button class="goal-peek" id="goalPeek" hidden aria-label="Show the lookout"></button>
@@ -92,7 +71,6 @@
       </div>
       <div class="done-btns">
         <button class="btn btn-main" id="nextBtn">Next trail</button>
-        <button class="btn" id="pickBtn">Change trail</button>
       </div>
     </div>
   </main>
@@ -129,6 +107,18 @@
     </div>
   </div>
 
+  <!-- a new trail while one is under way -->
+  <div class="sheet-back" id="newBack" hidden>
+    <div class="sheet sheet-small" role="dialog" aria-modal="true" aria-labelledby="newTitle">
+      <h2 id="newTitle">Start a new trail?</h2>
+      <p class="ask-text">The pony leaves this climb and rides out on a fresh trail.</p>
+      <div class="ask-btns">
+        <button class="btn" id="newNo">Keep riding</button>
+        <button class="btn btn-main" id="newYes">New trail</button>
+      </div>
+    </div>
+  </div>
+
   <!-- settings -->
   <div class="sheet-back" id="setBack" hidden>
     <div class="sheet sheet-small" role="dialog" aria-modal="true" aria-labelledby="setTitle">
@@ -140,6 +130,7 @@
         <button class="set-row" id="newRow"><span class="ico-slot"><i data-hi="arrow"></i></span><span class="set-label">New trail</span></button>
         <button class="set-row" id="setHelp"><span class="ico-slot">?</span><span class="set-label">How to play</span></button>
       </div>
+      <p class="set-stats" id="setStats"></p>
       <button class="btn btn-main" id="setOk">Done</button>
     </div>
   </div>
@@ -151,7 +142,7 @@
   <script src="js/art.js?v=20261228star"></script>
   <script src="js/sound.js?v=20261228star"></script>
   <script src="js/music.js?v=20261228a"></script>
-  <script src="js/game.js?v=20261228driftb"></script>
+  <script src="js/game.js?v=20261230pillsb"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

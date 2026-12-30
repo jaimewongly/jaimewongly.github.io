@@ -229,7 +229,7 @@
     // the win sound, timed to the show (js/winsound.js); a skip or a new flower stops it (a quick fade)
     win(plan) {
       winBuzz.forEach(clearTimeout);
-      winBuzz = [['medium', 0.02], ['light', plan.mat], ['light', plan.sap], ['light', plan.tree + 0.6], ['medium', plan.storm + 0.4]].map(([k, at]) => buzz(k, at));
+      winBuzz = [['medium', 0.02], ['light', plan.mat], ['light', plan.tree + 0.8], ['light', plan.tree + plan.treeLen], ['medium', plan.climax]].map(([k, at]) => buzz(k, at));
       const c = ensure(); if (!c || !master || !window.WinSound) return;
       if (winH) { winH.stop(); winH = null; }
       winH = window.WinSound.play(c, master, WIN_GAIN, plan);
