@@ -268,19 +268,39 @@
     return s;
   }
   add("flytrap", "Venus flytrap", [204, 148], (K) => {
-    const moss = K.mini ? "" : K.speckle(40, 164, 92, 108, 4.4, "#8fae5c", .9, .8);
-    const S = K.pot(102, 108, 100, 28, "stone", { soil: "#6f8f4a", mound: 6, moundIn: moss }), by = S.soilY - 4;
-    const pet = (end, W) => K.leaf([[102, by], K.lerp([102, by], end, .5), end], W * .82, "#7fa84e", { shape: "obovate", light: "#9cc26a", vein: "#5d8a3c", veins: 0, tex: false });
+    // (redrawn 2026-12-30, batch 8) out of the stone dish and into its real home, a low cushion of bog moss (sphagnum
+    // with little star tips): a fuller rosette of winged, heart-ended leaf-stalks, the back ones a shade darker, ten
+    // traps at every stage (wide open and rosy inside, half open, one shut tight, always empty), and the tall bare
+    // flower stalk flytraps send up high above the traps, topped with a little cluster of five-petalled cream flowers
+    const PB = window.PLANTS && window.PLANTS.bed, MO = PB ? PB.MOSS : {}, cx = 102, by = 136;
+    const Bd = PB ? PB(K, cx, 146, 96, 13, Object.assign({}, MO, { litter: [[22, 141, -18, "#6f9a48"], [184, 142, 196, "#b99a5a"]] })) : null;
+    let s = Bd ? Bd.back : "";
+    // sphagnum star tips on the cushion (big only)
+    if (!K.mini) [[30, 141], [44, 137], [60, 135], [148, 135], [164, 137], [178, 141], [86, 134], [124, 134]].forEach(([x, y], i) => {
+      s += K.ring(x, y, 5, 3.2, 1.3, i % 2 ? "#a9c470" : "#93b45e", { tilt: .6, shape: "lance", edge: false, ow: K.FW * .35 }) + K.C(x, y, .8, "#6f8f44"); });
+    // the flower stalk first, behind the rosette: a bare stalk far above the traps (so pollinators never get caught)
+    const fx = 108, ft = 20;
+    s += K.stem([[cx + 2, by], [cx + 6, 90], [fx - 1, 50], [fx, ft + 8]], 2.6, 1.8, "#86a85a", { band: "#a3c47a" });
+    const fl = (x, y, r, a) => K.ring(x, y, 5, r, r * .46, "#f6eedd", { tilt: .9, rot: a, shape: "obovate", edge: false, veins: 1, vein: "#a9c08a", ow: K.FW * .6 }) + K.C(x, y, r * .34, "#c2cf72") + (K.mini ? "" : K.C(x, y, r * .15, "#86a048"));
+    const fk = K.mini ? 1.25 : 1;
+    [[fx - 11, ft + 2, -96], [fx + 10, ft - 1, -80]].forEach(([x, y]) => { s += K.L(`M${fx},${ft + 8} Q${K.n((x + fx) / 2)},${ft + 2} ${x},${y + 2}`, "#86a85a", 1.4 * K.m, 1); });
+    s += fl(fx - 11, ft + 2, 8.6 * fk, -96) + fl(fx + 10, ft - 1, 9 * fk, -80) + fl(fx, ft - 8, 8 * fk, -90);
+    // the leaf-stalks: flat green wings widening to the trap (the "heart" end); back ones darker
+    const pet = (end, W, back) => K.leaf([[cx, by], K.lerp([cx, by], end, .5).map((v, i) => v + (i ? 2 : 0)), end], W * .82, back ? "#6f9a44" : "#7fa84e",
+      { shape: "obovate", light: back ? "#88b05a" : "#9cc26a", vein: "#5d8a3c", veins: 0, tex: false });
     const L = [
-      { e: [86, 58], a: -110, Lt: 23, o: 1, op: .5, up: 1 }, { e: [118, 66], a: -66, Lt: 19, o: 0 },
-      { e: [62, 84], a: -150, Lt: 24, o: 1, flat: 1 }, { e: [146, 70], a: -38, Lt: 27, o: 1, flat: 1 },
+      // the back ring, behind the flower stalk's foot
+      { e: [78, 72], a: -116, Lt: 20, o: 1, op: .6, up: 1, b: 1 }, { e: [128, 70], a: -62, Lt: 20, o: 1, flat: 1, b: 1 }, { e: [104, 62], a: -88, Lt: 18, o: 0, b: 1 },
+      // the middle ring
+      { e: [56, 92], a: -150, Lt: 24, o: 1, flat: 1 }, { e: [150, 88], a: -30, Lt: 25, o: 1, op: .55, up: 1 }, { e: [88, 80], a: -104, Lt: 22, o: 1, flat: 1 },
+      // the front ring, low and spreading over the moss
+      { e: [36, 116], a: -168, Lt: 25, o: 1, op: .84 }, { e: [170, 112], a: -12, Lt: 26, o: 1, flat: 1 }, { e: [128, 100], a: -46, Lt: 21, o: 1, op: .7, up: 1 },
+      { e: [70, 112], a: -140, Lt: 18, o: 0 },
     ];
     // the miniature: taller leaf-stalks and bigger traps, so the rosette still reads at room size
-    const g = K.mini ? [1.12, 1.3, 1.14] : [1, 1, 1], at = (e) => [102 + (e[0] - 102) * g[0], by + (e[1] - by) * g[1]];
-    let s = S.soil;
-    L.forEach((l) => { const e = at(l.e); s += pet(e, 5.4) + trap(K, e, l.a, l.Lt * g[2], l.o, { up: l.up, op: l.op, flat: l.flat }); });
-    s += pet(at([46, 102]), 6) + trap(K, at([46, 102]), -172, 24 * g[2], 1, { op: .84 }) + pet(at([166, 96]), 6) + trap(K, at([166, 96]), -10, 28 * g[2], 1, { flat: 1 });
-    return s + S.front;
+    const g = K.mini ? [1.1, 1.22, 1.18] : [1, 1, 1], at = (e) => [cx + (e[0] - cx) * g[0], by + (e[1] - by) * g[1]];
+    L.forEach((l) => { if (K.mini && l.b && l.o === 0) return; const e = at(l.e); s += pet(e, l.b ? 5 : 5.8, l.b) + trap(K, e, l.a, l.Lt * g[2], l.o, { up: l.up, op: l.op, flat: l.flat }); });
+    return s + (Bd ? Bd.front(26, 4, cx) : "");
   });
 
   // ---------------------------------------------------------------- 6. Giant Amazon water lily
