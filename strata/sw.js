@@ -2,7 +2,7 @@
  * It looks after this game's own folder, the shared house files it uses and its font. When online it always fetches
  * the newest files first and quietly refreshes the copy. */
 const PREFIX = "strata-v";
-const CACHE = PREFIX + "7";
+const CACHE = PREFIX + "8";
 const SHELL = [ "./", "index.html", "css/style.css", "js/sound.js", "js/bones.js", "js/bones-1.js", "js/bones-2.js", "js/bones-3.js", "js/bones-4.js", "js/bones-5.js", "js/bones-6.js", "js/bones-7.js", "js/bones-8.js", "js/creatures.js", "js/scene.js", "js/board.js", "js/win.js", "js/game.js",
   "../house/css/house-base.css", "../house/css/house-frame.css", "../house/js/house-kit.js", "../house/js/house-icons.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];

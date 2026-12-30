@@ -301,8 +301,11 @@
   // more per step, the crumble climbs in pitch and the cliff's rim warms up like lantern light. A small tap ends it,
   // and every layer starts fresh (it is never counted across days).
   const RUN_AT = 5;
-  const FLAME = `<svg viewBox="0 0 20 24"><path d="M10 2C13 7 17 9.5 17 15a7 7 0 0 1-14 0c0-3.4 2-5 3.4-7.2C7 10 8 11 9.2 11.4C8.6 8 9 5 10 2Z" fill="#f2953c" stroke="#7a4e32" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 12c2 2.2 3.4 3.4 3.4 5.4a3.4 3.4 0 0 1-6.8 0c0-1.8 1.4-3.2 3.4-5.4Z" fill="#ffd45e"/></svg>`;
-  $("runIc").innerHTML = FLAME;
+  // a little miner's pickaxe (Jaime 2026-12-30: a pickaxe, not a flame, on the dig-run chip)
+  const PICK = `<svg viewBox="0 0 20 24"><path d="M4.5 22.5L13 6.5" stroke="#7a4e32" stroke-width="5.2" stroke-linecap="round"/><path d="M4.5 22.5L13 6.5" stroke="#c98f5a" stroke-width="2.4" stroke-linecap="round"/>` +
+    `<path d="M1.8 10.2C5.6 3.2 13.6 1 19.2 6.6L17.6 8.6C13.2 5.4 7.6 6.4 4.4 11.6Z" fill="#a9b4bc" stroke="#7a4e32" stroke-width="1.8" stroke-linejoin="round"/>` +
+    `<path d="M6.4 7.4C9 5.4 12.4 4.6 15.4 5.6" fill="none" stroke="#dfe6ea" stroke-width="1.3" stroke-linecap="round"/><circle cx="12.4" cy="6.2" r="1.5" fill="#7a4e32"/></svg>`;
+  $("runIc").innerHTML = PICK;
   function showRun(pop) {
     const el = $("run"); if (!el) return;
     el.hidden = run < 2; $("runN").textContent = "x" + run;
