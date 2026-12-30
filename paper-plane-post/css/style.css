@@ -114,3 +114,6 @@ dialog.sheet h2 { margin: 0 0 6px; text-align: center; font-size: 22px; font-wei
 dialog.sheet .small { font-size: 13.5px; color: var(--ink-soft); margin: 6px 0 8px; text-align: center; line-height: 1.25; }
 dialog.sheet form { display: flex; justify-content: center; margin: 0; }
 @media (max-height: 600px) { .howto figure { font-size: 12px; } .planes-help li { font-size: 13.5px; } dialog.sheet h2 { font-size: 20px; margin-bottom: 4px; } }
+
+/* the neighbourhood's show has the whole stage: the street's pills, tips and plane picker step aside (Next stays) */
+body.showing .hud, body.showing .say, body.showing .loop-chip, body.showing .planes, body.showing #mapBtn, body.showing #restartBtn { visibility: hidden; }

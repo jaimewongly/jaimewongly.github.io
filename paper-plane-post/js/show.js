@@ -129,13 +129,13 @@ window.PPP_SHOW = (() => {
     for (let i = 7; i >= 0; i--) { const py = -h / 2 + i * h / 8; c.arc(-w / 2, py + h / 16, r, Math.PI / 2, -Math.PI / 2, true); }
     c.closePath(); c.fillStyle = ART.PAPER; c.fill(); c.lineWidth = 3; c.strokeStyle = O; c.stroke();
     ART.rr(c, -w / 2 + 14, -h / 2 + 12, w - 28, h - 24, 6, Lk.sky, 2.6);
-    c.save(); c.translate(-30, 8); c.scale(1, -1); c.rotate(0.2); ART.plane(c, "dart", 60); c.restore();
+    c.save(); c.translate(-50, 26); c.scale(1, -1); c.rotate(0.35); ART.plane(c, "dart", 44); c.restore();
     c.fillStyle = "#d2694f"; c.font = "600 22px Fredoka, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
-    c.fillText(n.name, 20, -22);
-    c.fillStyle = "#5a4636"; c.font = "500 14px Fredoka, sans-serif"; c.fillText("all delivered", 28, 2);
+    c.fillText(n.name, 0, -24);
+    c.fillStyle = "#5a4636"; c.font = "500 14px Fredoka, sans-serif"; c.fillText("all delivered", 0, 0);
     // the postmark's wavy lines
     c.strokeStyle = "rgba(122,78,50,0.55)"; c.lineWidth = 2.2;
-    for (let i = 0; i < 3; i++) { c.beginPath(); for (let k = 0; k <= 10; k++) { const px = 4 + k * 8, py = 24 + i * 9 + Math.sin(k * 1.4) * 3; k ? c.lineTo(px, py) : c.moveTo(px, py); } c.stroke(); }
+    for (let i = 0; i < 3; i++) { c.beginPath(); for (let k = 0; k <= 10; k++) { const px = -8 + k * 8, py = 22 + i * 9 + Math.sin(k * 1.4) * 3; k ? c.lineTo(px, py) : c.moveTo(px, py); } c.stroke(); }
     c.restore();
   }
   // the win card's picture: the same stamp as an SVG

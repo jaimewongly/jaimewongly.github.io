@@ -49,6 +49,7 @@
   // ---------- loading a delivery ----------
   function load(id, opt = {}) {
     if (cancelRun) cancelRun();   // leaving mid-celebration: drop it quietly
+    document.body.classList.remove("showing");
     const e = byId(id) || all[0];
     S.e = e; S.L = P.build(e.d); S.L.look = e.n.look;
     S.throws = 0; S.spot = e.d.start.slice(); S.fl = null; S.trail = []; S.ghost = []; S.fx = []; S.after = null; S.show = null;
@@ -299,9 +300,9 @@
     if (nh) return load(nh.deliveries[0].id);
     openMap();
   }
-  function hideCards() { $("deliv").hidden = true; $("win").hidden = true; $("nextBtn").hidden = true; }
+  function hideCards() { $("deliv").hidden = true; $("win").hidden = true; $("nextBtn").hidden = true; $("restartBtn").hidden = false; }
   // a tap around a card closes it, like Admire it: the finished scene stays in view, with Next in the toolbar
-  function admire() { $("deliv").hidden = true; $("win").hidden = true; $("nextBtn").hidden = false; S.phase = "admire"; hud(); }
+  function admire() { $("deliv").hidden = true; $("win").hidden = true; $("nextBtn").hidden = false; $("restartBtn").hidden = true; S.phase = "admire"; hud(); }
   $("deliv").addEventListener("click", (e) => { if (e.target.id === "deliv" && performance.now() - cardAt > 400) admire(); });
   $("win").addEventListener("click", (e) => { if (e.target.id === "win" && performance.now() - cardAt > 400) admire(); });
   $("dAgain").addEventListener("click", () => load(S.e.d.id, { noIntro: true, plane: S.plane }));
@@ -313,7 +314,7 @@
 
   // ---------- the neighbourhood show (show.js draws it) ----------
   function startShow() {
-    S.phase = "show";
+    S.phase = "show"; document.body.classList.add("showing");   // the street's HUD steps aside for the show
     S.show = PPP_SHOW.start(S.e.n, save, { reduce });
     let h = null;
     try { const c = SND.ctx(); if (c && SND.out()) h = WinFX.play(c, SND.out(), (v) => PPP_WINSOUND(v, S.show.plan), 0.9); } catch (e) { h = null; }
