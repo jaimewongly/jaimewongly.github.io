@@ -498,6 +498,132 @@
     OUT["collar-dress"] = sleeves("@n1@") + inBody(`<path d="M40,150 H160 V214 C130,221 70,221 40,214 Z" fill="@n1@"/><path d="M40,214 C70,221 130,221 160,214" fill="none" stroke="${O}" stroke-width="3.6"/>` +
       `<circle cx="100" cy="184" r="3.8" fill="#fffaf2" stroke="${O}" stroke-width="2.2"/><circle cx="100" cy="194" r="3.8" fill="#fffaf2" stroke="${O}" stroke-width="2.2"/>`, "cd") + SEAM +
       `<path d="M100,164 C100,172 93,177 86,177 C78,177 73,172 72,164 Z M100,164 C100,172 107,177 114,177 C122,177 127,172 128,164 Z" fill="#fffaf2" stroke="${O}" stroke-width="3.2" stroke-linejoin="round"/>`;
+    // (2026-12-29, Jaime picked them from the candidates: "these are really cute") the pinafore over a tee, the
+    // puff-sleeve smock dress and the cardigan over a sundress, copied as they were drawn in js/closet-candidates.js,
+    // with that file's helpers: sleeves to a cuff line (SHORT or LONG, with a ribbed band), and edge(), which leaves a
+    // garment's outline out where it runs along the body's own edge. Guide: docs/playbooks/clothes.md.
+    {
+      const mir = (d) => d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${+(200 - x).toFixed(2)},${y}`);   // left to right
+      let N = 0; const uid = (s) => "cn" + s + (++N);
+      const SHORT = [36, 163, 65, 197], LONG = [33, 180, 62, 205];
+      const sleeves = (c, cuff, band, bc) => {   // bc: the cuff band's colour (default @n2@); a darker shade of the sleeve itself
+        const [x1, y1, x2, y2] = cuff, id = uid("a");
+        const zone = (k) => { const ux = (x2 - x1), uy = (y2 - y1), L = Math.hypot(ux, uy), nx = uy / L, ny = -ux / L;
+          const a = [x1 + nx * k, y1 + ny * k], b = [x2 + nx * k, y2 + ny * k];
+          return `M${(a[0] - ux * .3).toFixed(1)},${(a[1] - uy * .3).toFixed(1)} L${(b[0] + ux * .3).toFixed(1)},${(b[1] + uy * .3).toFixed(1)} L120,150 L80,108 Z`; };
+        const line = (k) => { const ux = (x2 - x1), uy = (y2 - y1), L = Math.hypot(ux, uy), nx = uy / L * k, ny = -ux / L * k;
+          return `M${(x1 + nx - ux * .3).toFixed(1)},${(y1 + ny - uy * .3).toFixed(1)} L${(x2 + nx + ux * .3).toFixed(1)},${(y2 + ny + uy * .3).toFixed(1)}`; };
+        const Z = zone(0), B = band ? zone(band) : "";
+        return `<defs><clipPath id="${id}"><path d="${ARMS}"/></clipPath></defs><g clip-path="url(#${id})">` +
+          `<path d="${Z} ${mir(Z)}" fill="${c}"/>` + (band ? `<path d="${Z} ${mir(Z)}" fill="${bc || "@n2@"}"/><path d="${B} ${mir(B)}" fill="${c}"/>` +
+            `<path d="${line(band)} ${mir(line(band))}" stroke="${O}" stroke-width="2.6"/>` : "") +
+          `<path d="${line(0)} ${mir(line(0))}" stroke="${O}" stroke-width="4"/></g>` + SEAM;
+      };
+      const inB = (inner) => inBody(inner, uid("b"));
+      const offA = (inner) => offArms(inner, uid("m"));
+      const armL = (region) => armLine(region, uid("l"));
+      const edge = (d, w) => { const id = uid("x"); return `<defs><mask id="${id}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="220" height="280"><rect x="-10" y="-10" width="220" height="280" fill="#fff"/><path d="${BODY}" fill="none" stroke="#000" stroke-width="5"/></mask></defs>` +
+        `<path d="${d}" fill="none" stroke="${O}" stroke-width="${w || 3.4}" stroke-linejoin="round" stroke-linecap="round" mask="url(#${id})"/>`; };
+      const skirt = (d, fill, extra) => offA(`<path d="${d}" fill="${fill}"/>${extra || ""}` + edge(d.replace(/^M([\d.]+),([\d.]+) H([\d.]+) (.*) Z$/, "M$3,$2 $4 L$1,$2"))) + armL(d);
+      const tee = (c) => sleeves(c, SHORT) + inB(`<rect x="40" y="150" width="120" height="60" fill="${c}"/>`);
+      // the pinafore: a wide square bib on wide straps over a tee (@t1@), an A-line skirt with two pleats and a pocket (@n2@)
+      OUT.pinafore = tee("@t1@") + inB(
+        `<path d="M80,180 L77,156 M120,180 L123,156" stroke="${O}" stroke-width="13" stroke-linecap="round"/><path d="M80,180 L77,156 M120,180 L123,156" stroke="@n1@" stroke-width="8.4" stroke-linecap="round"/>` +
+        `<path d="M72,200 V180 C72,177.5 73.5,176 76,176 H124 C126.5,176 128,177.5 128,180 V200 Z" fill="@n1@" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>`);
+      const PIN = "M57.5,196 H142.5 L155,220 C120,227 80,227 45,220 Z";
+      OUT["pinafore-skirt"] = skirt(PIN, "@n1@", `<path d="M80,203 L75,224 M120,203 L125,224" stroke="${O}" stroke-width="2.8" stroke-linecap="round"/>` +
+        `<path d="M93,202 H107 V208 C107,211 105,213 102,213 H98 C95,213 93,211 93,208 Z" fill="@n2@" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>`) +
+        `<path d="M58,196 H142" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>`;
+      // the smock dress: round puff sleeves on the shoulders, a high waist with gathers, a full skirt (all @n1@)
+      OUT.smock = inB(`<rect x="40" y="150" width="120" height="62" fill="@n1@"/>`);
+      const SMK = "M60,186 H140 L156,221 C120,229 80,229 44,221 Z";
+      const PUFF = "M83,162 C75,157 61,159 53,166 C45,173 45,183 51,188 C58,192 66,191 72,186 C77,180 80,172 83,162 Z";
+      const smocking = [91, 100, 109].map((x) => `<circle cx="${x}" cy="192.5" r="2.2" fill="${O}"/>`).join("");   // three smocking dots (a full row of ticks read as a ruler)
+      const puffs = `<path d="${PUFF} ${mir(PUFF)}" fill="@n1@" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
+        `<path d="M50,184 C57,189 65,189 72,183 ${mir("M50,184 C57,189 65,189 72,183")}" fill="none" stroke="${O}" stroke-width="3" stroke-linecap="round"/>` +
+        `<path d="M66,164 C63,169 62,175 63,181 ${mir("M66,164 C63,169 62,175 63,181")}" fill="none" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>`;   // one gather crease a puff
+      OUT["smock-skirt"] = offA(`<path d="${SMK}" fill="@n1@"/>${smocking}` +
+        edge("M140,186 L156,221 C120,229 80,229 44,221 L60,186")) + armL(SMK) +
+        `<path d="M60,186 C80,188.5 120,188.5 140,186" fill="none" stroke="${O}" stroke-width="3" stroke-linecap="round"/>` + puffs;
+      // the cardigan (@n1@, ribbing @n2@): long sleeves, open over a sundress (@t1@, its hem band @t2@), three buttons
+      OUT.cardigan = sleeves("@n1@", LONG, 6) + inB(`<rect x="78" y="180" width="44" height="40" fill="@t1@"/>`);
+      const SD = (OUT["sundress-skirt"] || "").split("@n1@").join("@t1@").split("@n2@").join("@t2@");
+      const CL = "M40,150 H92 L81,205 H40 Z", CR = "M160,150 H108 L119,205 H160 Z";
+      OUT["cardigan-skirt"] = SD + `<path d="M80,180 H120" stroke="${O}" stroke-width="3"/>` + offA(inB(`<path d="${CL} ${CR}" fill="@n1@"/><path d="M40,199 H81.8 M118.2,199 H160" stroke="${O}" stroke-width="2.6"/>` +
+        `<path d="M92,150 L81,205 H40 M108,150 L119,205 H160" fill="none" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
+        [172, 182, 192].map((y) => `<circle cx="${(92 - (y - 150) * 11 / 55 - 5).toFixed(1)}" cy="${y}" r="3" fill="@t1@" stroke="${O}" stroke-width="1.8"/>`).join(""))) + SEAM;
+    // the boys' outfits (Jaime picked all four, 2026-12-29), every one with real trousers (Jaime, 2026-12-29: "I definitely want them to have pants")
+    // Trousers (@p1@, shade @p2@) sit in the -skirt layer: from the waist (y 197) two straight legs drop a little past the
+    // body's sides and end in a hem just above the feet, split at the centre so a sliver of fur and both feet show; the
+    // arms hang in front of them. A top's lower part is drawn after them, so it hangs over the waistband.
+    // kind: "jeans" (turn-up cuffs), "jogger" (tapered, ribbed ankle bands), "cargo" (a flap pocket on each leg),
+    // "press" (a pressed crease down each leg and a waistband with brace buttons).
+    const LEG = "M58,198 H100 V210 L96.5,227.5 C86,229 68,228.5 57.5,226 C56,216 56,206 58,198 Z";
+    const LEGJ = "M58,198 H100 V210 L96.5,227 C86,228.5 72,228.5 62.5,227 L61.5,221 C58.5,215 57,207 58,198 Z";   // the jogger leg: it tapers to the ankle band
+    function trousers(kind) {
+      const L = kind === "jogger" ? LEGJ : LEG, P = `${L} ${mir(L)}`;
+      let det = "";
+      if (kind === "jeans") {   // a turned-up cuff on each leg, and a waistband with a button
+        const CUF = "M57.1,220.5 C68,223 86,223.5 97.3,222 L96.5,227.5 C86,229 68,228.5 57.5,226 Z";   // one deep turn-up
+        det = `<path d="${CUF} ${mir(CUF)}" fill="@p2@" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>` +
+          `<path d="M58,203.5 H142" stroke="${O}" stroke-width="2.4"/><circle cx="100" cy="200.4" r="2.2" fill="#f7d46a" stroke="${O}" stroke-width="1.5"/>`;
+      } else if (kind === "jogger") {   // a ribbed band at each ankle and a drawstring at the waist
+        const RIB = "M61.5,221 C72,222.5 86,222.5 97.2,221.3 L96.5,227 C86,228.5 72,228.5 62.5,227 Z";
+        det = `<path d="${RIB} ${mir(RIB)}" fill="@p2@"/>`;   // no line on top: a band of colour, not a stripe
+      } else if (kind === "cargo") {   // a big patch pocket with a buttoned flap on each leg's front
+        const POK = "M62.5,203 L72.5,203 L72.5,209.5 C72.5,211 71.5,212 70,212 L65,212 C63.5,212 62.5,211 62.5,209.5 Z", FLAP = "M62,201.5 L73,201.5 L73,205 L62,205 Z";   // small, high on the outer thigh (big low ones read as cargo shorts)   // on the outer side of each leg, mid-thigh
+        det = `<path d="${POK} ${mir(POK)}" fill="@p1@" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/><path d="${FLAP} ${mir(FLAP)}" fill="@p2@" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` +
+          `<circle cx="67.5" cy="203.3" r="1.3" fill="${O}"/><circle cx="132.5" cy="203.3" r="1.6" fill="${O}"/>`;
+      } else if (kind === "press") {   // a high waistband, a pressed crease down each leg
+        det = `<path d="M58,204 H142" stroke="${O}" stroke-width="2.4"/><path d="M79,206 L78,227 M121,206 L122,227" stroke="@p2@" stroke-width="3" stroke-linecap="round"/>`;
+      }
+      return offA(`<path d="${P}" fill="@p1@"/>${det}` + edge(P)) + armL(P);
+    }
+
+    // 7. Overshirt over a tee, cuffed jeans: a long-sleeved shirt worn open over a tee (@t1@), its sleeves rolled up to
+    // a wide cuff, a flap pocket on each chest, its tails hanging over the jeans' waistband.
+    OUT["overshirt"] = inB(`<rect x="40" y="150" width="120" height="60" fill="@t1@"/>`) + sleeves("@n1@", [35, 171, 64, 201], 7);   // body first: sleeves on top, so the tee never shows on the arm
+    {
+      const FL = "M40,150 L90,150 L89,201 C76,203 56,202.5 40,200 Z", FR = mir(FL);   // the tails end at the waist, so the jeans show
+      const POC = "M61,176 L77,176 L77,185 C77,187 75.5,188.5 73.5,188.5 L64.5,188.5 C62.5,188.5 61,187 61,185 Z", FLP = "M60,173.5 L78,173.5 L78,178.5 L60,178.5 Z";
+      OUT["overshirt-skirt"] = trousers("jeans") + offA(inB(`<path d="${FL} ${FR}" fill="@n1@"/>` +
+        `<path d="M90,150 L89,201 C76,203 56,202.5 40,200 ${mir("M90,150 L89,201 C76,203 56,202.5 40,200")}" fill="none" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
+        `<path d="${POC} ${mir(POC)}" fill="@n1@" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/><path d="${FLP} ${mir(FLP)}" fill="@n2@" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` +
+        [178, 192].map((y) => `<circle cx="${(85.5 - (y - 150) * 2 / 61).toFixed(1)}" cy="${y}" r="2.4" fill="@t1@" stroke="${O}" stroke-width="1.6"/>`).join(""))) + SEAM;
+    }
+
+    // 8. Varsity jacket, joggers: the body in one colour, long sleeves in the under colour (@t1@) with ribbed cuffs, a
+    // ribbed band at the hips, a row of snaps down the middle and a round patch on the chest.
+    OUT["varsity"] = inB(`<rect x="40" y="150" width="120" height="60" fill="@n1@"/>`) + sleeves("@t1@", LONG, 6, "@t2@");   // body first: the contrast sleeves stay clean up to the shoulder seam
+    {
+      const JK = "M40,150 H160 V199 C130,202 70,202 40,199 Z", RIB = "M40,193 C70,196 130,196 160,193 V199 C130,202 70,202 40,199 Z";   // a waist-length jacket
+      OUT["varsity-skirt"] = trousers("jogger") + offA(inB(`<path d="${JK}" fill="@n1@"/><path d="${RIB}" fill="@n2@"/>` +
+        `<path d="M40,199 C70,202 130,202 160,199" fill="none" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>` +
+        `<path d="M100,164 V194" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/>` +
+        [172, 184].map((y) => `<circle cx="104.5" cy="${y}" r="2.4" fill="@t1@" stroke="${O}" stroke-width="1.6"/>`).join("") +
+        `<circle cx="80" cy="178" r="7.5" fill="@t1@" stroke="${O}" stroke-width="2.6"/><circle cx="80" cy="178" r="3.8" fill="@n2@"/>`)) + SEAM;
+    }
+
+    // 9. Utility vest over a long-sleeved tee, cargo trousers: the vest open down the front, a deep flap pocket on
+    // each side (the cargo trousers carry the rest of the pockets).
+    OUT["utility"] = sleeves("@t1@", LONG) + inB(`<rect x="40" y="150" width="120" height="60" fill="@t1@"/>`);
+    {
+      const VL = "M40,150 L86,150 L85,198 L40,198 Z";
+      const P2 = "M62,178 L81,178 L81,191 C81,193 79.5,194.5 77.5,194.5 L65.5,194.5 C63.5,194.5 62,193 62,191 Z", F2 = "M61,175 L82,175 L82,181 L61,181 Z";
+      OUT["utility-skirt"] = trousers("cargo") + offA(inB(`<path d="${VL} ${mir(VL)}" fill="@n1@"/>` +
+        `<path d="M86,150 L85,198 L40,198 ${mir("M86,150 L85,198 L40,198")}" fill="none" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
+        `<path d="${P2} ${mir(P2)}" fill="@n1@" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` +
+        `<path d="${F2} ${mir(F2)}" fill="@n2@" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`)) + SEAM;
+    }
+
+    // 10. Braces and a shirt, pressed trousers: a short-sleeved shirt (@t1@) with its sleeves rolled once and a button
+    // placket, braces (@n1@) from the shoulders to buttons on the trousers' high waistband.
+    OUT["braces"] = sleeves("@t1@", SHORT, 6, "@t3@") + inB(`<rect x="40" y="150" width="120" height="60" fill="@t1@"/>` +
+      [176, 186, 196].map((y) => `<circle cx="100" cy="${y}" r="2.2" fill="@t2@" stroke="${O}" stroke-width="1.5"/>`).join(""));
+    OUT["braces-skirt"] = trousers("press") + inB(
+      `<path d="M81,201 L77,156 M119,201 L123,156" stroke="${O}" stroke-width="11" stroke-linecap="round"/><path d="M81,201 L77,156 M119,201 L123,156" stroke="@n1@" stroke-width="6.4" stroke-linecap="round"/>` +
+      `<circle cx="81" cy="200" r="2.6" fill="@n2@" stroke="${O}" stroke-width="1.6"/><circle cx="119" cy="200" r="2.6" fill="@n2@" stroke="${O}" stroke-width="1.6"/>`);
+    }
   }
   const OUTFIT_SHARED = [
     ["ov-denim", "Overalls, denim", "overalls", { n1: "#6f9fd8", n2: "#5b88c2" }], ["ov-navy", "Overalls, navy", "overalls", { n1: "#56709f", n2: "#46608c" }],
@@ -542,6 +668,36 @@
     ["vest-redstripe", "Vest, red stripes, denim shorts", "vest", { v1: "url(#pvr)", v2: "#6f9fd8" }, { defs: PAT.vstripes("pvr", "#fff4dc", "#e5534b") }],
     ...[["sky", "#7fb0e6"], ["cherry", "#e5534b"], ["mint", "#8fd0a8"], ["butter", "#f2c94c"], ["navy", "#56709f"], ["coral", "#f28a6b"], ["sage", "#a3b98a"], ["rose", "#f29bb0"]]
       .map(([n, c]) => ["cd-" + n, "Round-collar dress, " + n, "collar-dress", { n1: c }]),
+    // (2026-12-29) the three shapes Jaime picked from the candidates, six colourways each
+    ...[["denim", "#6f9fd8", "#4f7ab3", "cream", "#fff4dc"], ["berry", "#c96a8a", "#a34866", "cream", "#fff4dc"], ["sage", "#a9c99a", "#7fa36e", "butter", "#f7d36e"],
+      ["mustard", "#ebb54a", "#c78b26", "sky", "#9fcbf0"], ["rose", "#f29bb0", "#d4708a", "cream", "#fff4dc"], ["navy", "#56709f", "#3f5680", "butter", "#f7d36e"]]
+      .map(([n, n1, n2, tn, t1]) => ["pin-" + n, `Pinafore, ${n}, ${tn} tee`, "pinafore", { n1, n2, t1 }]),
+    ...[["coral", "#ff9f8a"], ["butter", "#f7d36e"], ["mint", "#9fdcc6"], ["sky", "#9fcbf0"], ["rose", "#f29bb0"], ["lilac", "#c9b0e0"]]
+      .map(([n, c]) => ["smock-" + n, "Smock dress, " + n, "smock", { n1: c }]),
+    ...[["butter", "#f7d36e", "#e5bd4f", "sky", "#9fcbf0"], ["sage", "#a9c99a", "#8fb37f", "coral", "#ff9f8a"], ["navy", "#56709f", "#46608c", "butter", "#f7d36e"],
+      ["coral", "#ff9f8a", "#ec8571", "mint", "#9fdcc6"], ["mustard", "#e0a53a", "#c78b26", "rose", "#f29bb0"], ["rose", "#f29bb0", "#df8399", "sky", "#9fcbf0"]]
+      .map(([n, n1, n2, dn, t1]) => ["cardi-" + n, `Cardigan, ${n}, ${dn} sundress`, "cardigan", { n1, n2, t1, t2: "#fff4dc" }]),
+    // (2026-12-29) the boys' outfits Jaime picked, every one with long trousers, six colourways each. Trouser colours
+    // are darker than any friend's fur (indigo, slate teal, olive-grey, slate navy, burgundy); no butter or mustard on
+    // the arms (yellow on yellow on Lion and Cheese), and no plain cream long sleeves (they vanish on the pale friends).
+    ...[["sage", "#a9c99a", "#8fb37f", "indigo jeans", "#3f5d99", "#344e82"], ["brick", "#c2614a", "#a8503b", "slate jeans", "#4f6390", "#3e4f78"],
+      ["plum", "#9a7bb5", "#84659f", "olive jeans", "#7f8466", "#666b4f"], ["berry", "#c96a8a", "#a34866", "indigo jeans", "#3f5d99", "#344e82"],
+      ["teal", "#6fb3a8", "#579a8f", "burgundy jeans", "#9c4f5e", "#843f4d"], ["forest", "#6f9f6a", "#5a8756", "indigo jeans", "#3f5d99", "#344e82"]]
+      .map(([n, n1, n2, pn, p1, p2]) => ["os-" + n, `Overshirt, ${n}, ${pn}`, "overshirt", { n1, n2, t1: "#fff4dc", p1, p2 }]),
+    // the varsity's contrast sleeves (@t1@) have their own darker cuff band (@t2@), never the body colour
+    ...[["sage", "#a9c99a", "#8fb37f", "oat", "#e2c99a", "#c9ae7c", "teal joggers", "#5f8f8c", "#3e6461"], ["navy", "#4f6390", "#3e4f78", "oat", "#e2c99a", "#c9ae7c", "olive joggers", "#7f8466", "#666b4f"],
+      ["burgundy", "#9c4f5e", "#843f4d", "oat", "#e2c99a", "#c9ae7c", "indigo joggers", "#3f5d99", "#2f4878"], ["teal", "#5f8f8c", "#47716e", "brick", "#c2614a", "#a8503b", "slate joggers", "#4f6390", "#3e4f78"],
+      ["sky", "#9fcbf0", "#7fb0e6", "navy", "#4f6390", "#3e4f78", "olive joggers", "#7f8466", "#666b4f"], ["brick", "#c2614a", "#a8503b", "oat", "#e2c99a", "#c9ae7c", "slate joggers", "#4f6390", "#3e4f78"]]
+      .map(([n, n1, n2, sn, t1, t2, pn, p1, p2]) => ["vs-" + n, `Varsity jacket, ${n}, ${sn} sleeves, ${pn}`, "varsity", { n1, n2, t1, t2, p1, p2 }]),
+    ...[["khaki", "#c9ad86", "#b39670", "sky", "#9fcbf0", "olive cargos", "#7f8466", "#666b4f"], ["olive", "#8d8f55", "#77793f", "rose", "#f6c6cf", "slate cargos", "#4f6390", "#3e4f78"],
+      ["sage", "#a9c99a", "#8fb37f", "oat", "#e2c99a", "olive cargos", "#7f8466", "#666b4f"], ["brick", "#c2614a", "#a8503b", "mint", "#bfe3cf", "teal cargos", "#5f8f8c", "#3e6461"],
+      ["navy", "#4f6390", "#3e4f78", "oat", "#e2c99a", "olive cargos", "#7f8466", "#666b4f"], ["teal", "#5f8f8c", "#47716e", "lilac", "#c9b0e0", "burgundy cargos", "#9c4f5e", "#843f4d"]]
+      .map(([n, n1, n2, tn, t1, pn, p1, p2]) => ["uv-" + n, `Utility vest, ${n}, ${tn} tee, ${pn}`, "utility", { n1, n2, t1, p1, p2 }]),
+    // the shirt's rolled cuff (@t3@) is a darker shade of the shirt, not the braces' colour
+    ...[["sage", "#6f9f6a", "#5a8756", "sky", "#bcdaf2", "#9cc3e6", "slate trousers", "#4f6390", "#3e4f78"], ["brick", "#c2614a", "#a8503b", "oat", "#e2c99a", "#c9ae7c", "indigo trousers", "#3f5d99", "#2f4878"],
+      ["navy", "#4f6390", "#3e4f78", "mint", "#bfe3cf", "#9fceb4", "olive trousers", "#7f8466", "#666b4f"], ["burgundy", "#9c4f5e", "#843f4d", "sky", "#bcdaf2", "#9cc3e6", "olive trousers", "#7f8466", "#666b4f"],
+      ["teal", "#5f8f8c", "#47716e", "rose", "#f6c6cf", "#eaa9b6", "slate trousers", "#4f6390", "#3e4f78"], ["red", "#d9655e", "#c04f49", "oat", "#e2c99a", "#c9ae7c", "indigo trousers", "#3f5d99", "#2f4878"]]
+      .map(([n, n1, n2, sn, t1, t3, pn, p1, p2]) => ["br-" + n, `Braces, ${n}, ${sn} shirt, ${pn}`, "braces", { n1, n2, t1, t2: "#fff4dc", t3, p1, p2 }]),
   ].map(([id, label, key, nc, P]) => [id, label, key, P && P.n1 ? Object.assign({}, nc, { n1: P.n1 }) : nc, P && P.defs]);
   for (const f of FRIENDS) {
     if (f.id === "rosie") continue;
@@ -643,6 +799,24 @@
     // Jaime's pick: blue, teal, purple and green beads between the flower, heart and star
     const MIX = ["#7fb6e8", "#5fb4a8", "#9b86cf", "#7cc47f"];
     WRIST.shapes = shapes(MIX);
+    // (2026-12-29, Jaime's idea) watches, on the bracelets' own band line: a strap along it and a face on top at its
+    // middle, with two hands. Faces are cream (never pure white); the sporty ones have a square face with a screen.
+    const [wx, wy] = pt(0.5).map(Number);
+    const strap = (c) => `<path d="M37,185 Q46,194 58,192" fill="none" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M37,185 Q46,194 58,192" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`;
+    // the strap is clipped to the arm, so it wraps round it instead of poking out past the outline; the whole watch sits
+    // a little nearer the paw than the bracelets, but clear of a paw or hoof
+    const ARM = "M84,159 C66,157 50,167 40,181 C34,190 28,196 30,204 C32,212 42,214 46,208 C50,203 54,196 60,190 Z";
+    const near = (g) => `<g transform="translate(-2 2.5)">${g}</g>`;
+    const onArm = (c) => `<defs><clipPath id="wcl"><path d="${ARM}"/></clipPath></defs><g clip-path="url(#wcl)">${near(turn(strap(c)))}</g>`;
+    const round = (strapC, rim) => onArm(strapC) + near(turn(`<circle cx="${wx}" cy="${wy}" r="5.6" fill="${rim}" stroke="${O}" stroke-width="1.8"/><circle cx="${wx}" cy="${wy}" r="3.6" fill="#fff4dc"/>` +
+      `<path d="M${wx},${wy} V${(wy - 2.6).toFixed(1)} M${wx},${wy} H${(wx + 2).toFixed(1)}" stroke="${O}" stroke-width="1.1" stroke-linecap="round"/>`));
+    const sporty = (strapC, screen) => onArm(strapC) + near(turn(`<rect x="${(wx - 4.7).toFixed(1)}" y="${(wy - 4.7).toFixed(1)}" width="9.4" height="9.4" rx="2.4" fill="#57535f" stroke="${O}" stroke-width="1.8"/>` +
+      `<rect x="${(wx - 2.8).toFixed(1)}" y="${(wy - 2.8).toFixed(1)}" width="5.6" height="5.6" rx="1.1" fill="${screen}"/>`));
+    WRIST["watch-leather"] = round("#a0714f", "#e8bd4f");
+    WRIST["watch-gold"] = round("#c99a3a", "#c99a3a");   // antique brass: plain gold vanished on Lion and Cheese
+    WRIST["watch-silver"] = round("#9aa6b8", "#c3cbd6");
+    WRIST["watch-sporty-red"] = sporty("#e5534b", "#9fdcc6");
+    WRIST["watch-sporty-green"] = sporty("#5fa07a", "#f7d36e");
     // (batch 14) the matching necklace: the same flower, heart and star, a little bigger, on the necklace string
     if (window.NECKS) {
       const nx = (t) => [(1 - t) * (1 - t) * 72 + 2 * (1 - t) * t * 100 + t * t * 128, (1 - t) * (1 - t) * 160 + 2 * (1 - t) * t * 188 + t * t * 160];
@@ -657,7 +831,10 @@
     if (f.id === "rosie" || f.pieces.some((p) => p.id === "wrist")) continue;
     f.pieces.push({ id: "wrist", label: "Wrist", marker: "WRIST", crop: `${(f.dx || 0) + 14} 160 70 60`, options: [{ id: "none", label: "Nothing on the wrist", f: "none" },
       { id: "charmbeads", label: "Beaded bracelet", wrist: "charmbeads" }, { id: "shapes", label: "Little shapes bracelet", wrist: "shapes" },
-      { id: "goldstar", label: "Gold bangle", wrist: "goldstar" }, { id: "pearls", label: "Pearl bracelet", wrist: "pearls" }] });
+      { id: "goldstar", label: "Gold bangle", wrist: "goldstar" }, { id: "pearls", label: "Pearl bracelet", wrist: "pearls" },
+      { id: "watch-leather", label: "Watch, brown leather", wrist: "watch-leather" }, { id: "watch-gold", label: "Watch, gold", wrist: "watch-gold" },
+      { id: "watch-silver", label: "Watch, silver", wrist: "watch-silver" }, { id: "watch-sporty-red", label: "Sporty watch, red", wrist: "watch-sporty-red" },
+      { id: "watch-sporty-green", label: "Sporty watch, green", wrist: "watch-sporty-green" }] });
   }
   const SLOT = { HAT: 1, FACE: 2, NECK: 3, OUTFIT: 4, WRIST: 4.5, ITEM: 5 };
   for (const f of FRIENDS) f.pieces = f.pieces.map((p, i) => [p, i]).sort((a, b) => ((SLOT[a[0].marker] || 0) - (SLOT[b[0].marker] || 0)) || a[1] - b[1]).map(([p]) => p);
@@ -691,13 +868,22 @@
       // vest and shorts
       "vest", "vest-red", "vest-tomato", "vest-mustard", "vest-green", "vest-sage", "vest-navy", "vest-grey", "vest-charcoal",
       "vest-redstripe", "vest-bluestripe",
+      // the boys' outfits with long trousers (2026-12-29): overshirts, varsity jackets, utility vests, braces
+      "os-brick", "os-berry", "os-plum", "os-sage", "os-forest", "os-teal",
+      "vs-burgundy", "vs-brick", "vs-sage", "vs-teal", "vs-sky", "vs-navy",
+      "uv-brick", "uv-khaki", "uv-olive", "uv-sage", "uv-teal", "uv-navy",
+      "br-red", "br-burgundy", "br-brick", "br-sage", "br-teal", "br-navy",
       // sundresses: plain, then dots, gingham, stripes, flowers
       "sd-tomato", "sd-coral", "sd-butter", "sd-mint", "sd-sage", "sd-sky", "sd-denim",
       "sd-cherry", "sd-skydots", "sd-navydots", "sd-lemonging", "sd-mintging", "sd-gingham", "sd-stripes", "sd-butterstripes",
       "sd-redflowers", "sd-cherryflowers", "sd-flowers",
+      // cardigans over a sundress, pinafores over a tee, smock dresses (2026-12-29)
+      "cardi-coral", "cardi-rose", "cardi-butter", "cardi-mustard", "cardi-sage", "cardi-navy",
+      "pin-rose", "pin-berry", "pin-mustard", "pin-sage", "pin-denim", "pin-navy",
+      "smock-coral", "smock-rose", "smock-butter", "smock-mint", "smock-sky", "smock-lilac",
       // round-collar dresses
       "cd-cherry", "cd-coral", "cd-rose", "cd-butter", "cd-mint", "cd-sage", "cd-sky", "cd-navy"],
-    WRIST: ["charmbeads", "shapes", "goldstar", "pearls"],
+    WRIST: ["charmbeads", "shapes", "goldstar", "pearls", "watch-leather", "watch-gold", "watch-silver", "watch-sporty-red", "watch-sporty-green"],
     ITEM: ["held-blimp", "held-letter", "held-wand", "held-yarn", "held-lantern", "held-teacup-cream", "held-teacup-mint", "held-teacup-sky", ...ALL_COOKIES.map((o) => o.id)],
   };
   const COLOURS = ["red", "tomato", "ruby", "cherry", "coral", "rose", "rosebud", "pink", "peach", "butter", "yellow", "lemon", "mustard",
