@@ -615,7 +615,7 @@
       head: "Paper Plane Post is here!", note: "The post goes out by paper plane now! Fold a Dart, a Glider or a Looper, pull back and let go, and send each letter through a friend's open window. Ride the wind ribbons, thread the hoops, and loop over the rooftops. Eighteen deliveries over the Rooftops, the Fair and the Harbour.",
       links: [["Play Paper Plane Post", "/paper-plane-post/", "paper-plane-post"]] },
     { id: "tide-pools", game: "tide-pools", date: "2026-12-29", until: "2027-02-05", img: "img/tide-pools.jpg",
-      head: "Tide Pools is here!", note: "A little hermit crab is collecting shells in the rock pools by the Harbour. Every step it takes, the tide rises one, and the low rocks go under. Plan a route to every shell and back to its home rock in time. Endless puzzles, every one can be solved, and a par to beat.",
+      head: "Tide Pools is here!", note: "A little crab is collecting shells in the rock pools by the Harbour. Every step it takes, the tide rises one, and the low rocks go under. Plan a route to every shell and back to its home rock in time. Endless puzzles, every one can be solved, and a par to beat.",
       links: [["Play Tide Pools", "/tide-pools/", "tide-pools"]] },
     { id: "shunting-yard", game: "shunting-yard", date: "2026-12-29", until: "2027-02-05", img: "img/shunting-yard.jpg",
       head: "Baba's Rail Yard is here!", note: "Baba has a yard engine at the Station. Fetch the freight cars from the sidings, leave some behind, and sort the train into the order on the station board, then off it goes to town. Endless puzzles, every one can be solved, and a ticket stamp for each yard you do on par.",

@@ -468,11 +468,11 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("paperplane.save") || {}, b = d.best && typeof d.best === "object" ? d.best : {};
       const n = Object.keys(b).filter((k) => typeof b[k] === "number").length;
       return { stats: [n && `${n} of 18 delivered`], cont: n > 0 && n < 18 }; } },
-  // TIDE POOLS (2026-12-29): a hermit crab collects every shell among the rock pools and gets back to its home rock;
+  // TIDE POOLS (2026-12-29): a crab collects every shell among the rock pools and gets back to its home rock;
   // every step the tide rises one and low rocks go under (currents on Medium and Hard). Endless. Saves in tide-pools-v1:
   // stats = { "<size>-<diff>": { solved, par } } (par = home in the fewest steps), games = the beach in play for each
   // size and difficulty (path = the crab's steps).
-  { id: "tide-pools", name: "Tide Pools", url: "/tide-pools/", img: "img/tide-pools.jpg", saves: ["tide-pools-"], blurb: "Every step the tide rises. Plan the hermit crab's route to every shell and back home before the rocks go under.", color: "#e9d6b4", tags: ["puzzle"],
+  { id: "tide-pools", name: "Tide Pools", url: "/tide-pools/", img: "img/tide-pools.jpg", saves: ["tide-pools-"], blurb: "Every step the tide rises. Plan the crab's route to every shell and back home before the rocks go under.", color: "#e9d6b4", tags: ["puzzle"],
     read: (s) => { const d = s.json("tide-pools-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0), p = st.reduce((a, x) => a + (x.par | 0), 0);
       return { stats: [n && `${n} beach${n === 1 ? "" : "es"} cleared`, p && `${p} on par`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.path) && g.path.length > 0) }; } },

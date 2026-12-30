@@ -275,66 +275,46 @@ body::after { left: 50%; right: 0; inset: 0 0 0 50%; background: url("../img/nig
 .tab { position: relative; }
 .tab::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); }
 
-/* ---------- glow-up (Mr. Picky round 2, 2026-12-25): a real sky, and the board is a window ----------
-   Still day on the left and night on the right (Jaime's idea), now one sky running from a dawn sun, through dusk, to
-   stars and a crescent (drawn like the game's own sun and moon pieces, 2026-12-25), over hills with a weathervane cottage, a sundial and a little observatory (index.html .nm-scene).
-   The board is a wooden window frame with a sill; each square is a glass pane with a sheen. */
-body { background: #ffd3c6; }
+/* ---------- glow-up 9 (2026-12-29): day and night, patterned, flat ----------
+   The scene (js/scene.js) is drawn to the window's size: a patterned apricot day sky on the left and a patterned navy
+   night sky on the right meeting along a wavy dusk line, a big sun and crescent beside the board, and hills with a
+   cottage, trees, a snail, an observatory and fireflies. The board is a wooden window with an arched top (a sun and a
+   moon carved in it) and a sill. Flat fills only, one outline. */
+body { background: #ffcb8e; }
 body::before, body::after { content: none; }
 .nm-scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.nm-scene svg { position: absolute; display: block; overflow: visible; }
-.nm-scene .sky { inset: 0; width: 100%; height: 100%; }
-.nm-sun { left: -4px; top: 262px; width: 80px; height: 80px; }
-.nm-crescent { right: 2px; top: 262px; width: 66px; height: 66px; }
-.nm-stars { position: absolute; inset: 0 0 30% 0; }
-.nm-stars svg { animation: nmTw 3.4s ease-in-out infinite alternate; animation-delay: calc(var(--d) * -1); }
-@keyframes nmTw { from { opacity: .45; transform: scale(.8); } to { opacity: 1; transform: scale(1.1); } }
-.nm-cloud { width: 110px; height: 46px; animation: nmDrift 16s ease-in-out infinite alternate; }
-.nm-cloud.c1 { left: 22%; top: 296px; width: 84px; height: 35px; }
-.nm-cloud.c2 { left: 46%; top: 304px; width: 60px; height: 25px; animation-duration: 21s; opacity: .9; }
-@keyframes nmDrift { from { transform: translateX(-10px); } to { transform: translateX(14px); } }
-.nm-hills { left: -2px; right: -2px; bottom: 0; width: calc(100% + 4px); height: 190px; }
-.nm-vane { left: 7%; bottom: 90px; width: 34px; height: 39px; }
-.nm-dial { left: calc(50% - 15px); bottom: 88px; width: 30px; height: 25px; }
-.nm-obs { right: 7%; bottom: 90px; width: 34px; height: 39px; }
-@media (min-width: 700px) {
-  .nm-sun { left: 4%; top: 120px; width: 210px; height: 210px; }
-  .nm-crescent { right: 6%; top: 130px; width: 120px; height: 120px; }
-  .nm-hills { height: 240px; }
-  .nm-vane { left: 8%; bottom: 150px; width: 80px; height: 92px; }
-  .nm-obs { right: 8%; bottom: 140px; width: 84px; height: 96px; }
-  .nm-dial { bottom: 108px; width: 60px; height: 50px; }
-}
-/* a phone held sideways: a shorter sky */
-@media (max-height: 500px) {
-  .nm-sun { left: 2%; top: 70px; width: 110px; height: 110px; } .nm-crescent { right: 3%; top: 76px; width: 70px; height: 70px; }
-  .nm-hills { height: 110px; } .nm-vane { bottom: 58px; width: 46px; height: 52px; } .nm-obs { bottom: 54px; width: 46px; height: 52px; }
-  .nm-dial { bottom: 40px; } .nm-cloud.c1 { top: 150px; } .nm-cloud.c2 { top: 110px; }
-}
+.nm-scene svg { position: absolute; left: 0; top: 0; display: block; overflow: visible; }
+.nm-tw { animation: nmTw 3.4s ease-in-out infinite alternate; animation-delay: calc(var(--d) * -1); }
+@keyframes nmTw { from { opacity: .5; } to { opacity: 1; } }
+.nm-fly { animation: nmFly 2.6s ease-in-out infinite alternate; animation-delay: calc(var(--d) * -1); }
+@keyframes nmFly { from { transform: translate(-3px, 2px); } to { transform: translate(3px, -3px); } }
 @media (prefers-reduced-motion: reduce) { .nm-scene * { animation: none !important; } }
 
-/* the window: a wooden frame (the bars between the panes are the same wood) and a sill under it */
+/* the window: a flat wooden frame (the bars between the panes are the same wood), an arched top and a sill */
 .board { background: #d9a066; border-radius: 14px;
-  background-image: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,0) 40%, rgba(122,78,50,.08));
-  box-shadow: inset 0 0 0 2px #e9bb84, 0 5px 0 #a8703f, 0 16px 30px rgba(60,40,70,.18); }
+  box-shadow: inset 0 0 0 2px #e9bb84, 0 5px 0 #a8703f; }
+.board::before { content: ""; position: absolute; left: 9%; right: 9%; bottom: calc(100% - 3px); height: var(--arch, 0px); pointer-events: none;
+  box-sizing: border-box; border: 3px solid var(--outline); border-bottom: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: url("../img/arch.svg") center 66% / auto 92% no-repeat, #c98a52;
+  box-shadow: inset 0 0 0 3px #d9a066; }
 .board::after { content: ""; position: absolute; left: -12px; right: -12px; bottom: -15px; height: 12px; pointer-events: none;
-  background: #c98a52; border: 2.5px solid var(--outline); border-radius: 5px; box-shadow: 0 4px 0 rgba(90,60,40,.18); }
-.cell { border-radius: calc(var(--cell) * .12); background-color: var(--empty);
-  background-image: linear-gradient(160deg, #f6faff 0%, #e6efff 55%, #d8e5fb 100%);
+  background: #c98a52; border: 2.5px solid var(--outline); border-radius: 5px; box-shadow: 0 4px 0 #8a5c3c; }
+.board-wrap { padding-top: calc(4px + var(--arch, 0px)); }
+.cell { border-radius: calc(var(--cell) * .12); background-color: #e4eeff; background-image: none;
   box-shadow: inset 0 0 0 1.5px #a8703f; }
-.cell.given.s { background-image: linear-gradient(160deg, #fff5d2, #ffe6a0); }
-.cell.given.m { background-image: linear-gradient(160deg, #ecebff, #d6d4f6); }
-.cell.dawn.s { background-image: linear-gradient(160deg, #fff5d2, #ffe6a0); }
-.cell.dawn.m { background-image: linear-gradient(160deg, #ecebff, #d6d4f6); }
-.cell.soft { background-image: none; }
-.cell.err { background-image: none; }
-.cell.nt { background-image: none !important; }
-/* the glass sheen: a soft light streak in the top corner of every pane (over the piece, never in the way of a tap) */
+.cell.given.s { background-color: #ffe39a; }
+.cell.given.m { background-color: #d9d6fb; }
+.cell.dawn.s { background-color: #ffe39a; }
+.cell.dawn.m { background-color: #d9d6fb; }
+/* the glass sheen: two flat light strokes in the top corner of every pane (over the piece, never in the way of a tap) */
 .cell::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(135deg, rgba(255,255,255,.75) 0, rgba(255,255,255,.75) 9%, rgba(255,255,255,0) 10%, rgba(255,255,255,0) 15%, rgba(255,255,255,.45) 16%, rgba(255,255,255,.45) 19%, rgba(255,255,255,0) 20%); }
+  background: linear-gradient(135deg, rgba(255,252,244,.8) 0, rgba(255,252,244,.8) 9%, transparent 9%, transparent 15%, rgba(255,252,244,.5) 15%, rgba(255,252,244,.5) 19%, transparent 19%); }
 .cell.nt::after { opacity: .35; }
-/* the how-to line sits on the hills now: a soft cream halo keeps it readable */
-.hint { color: var(--ink); text-shadow: 0 0 3px #fffaf3, 0 0 6px #fffaf3; }
+/* a resting button stays solid cream over the hills (no see-through green) */
+.btn:disabled { opacity: 1; background: #f3e9db; color: #b19c88; border-color: #b9987c; box-shadow: 0 3px 0 #e3cdb4; }
+.btn:disabled svg { opacity: .55; }
+/* the how-to line sits on the hills: a flat cream label keeps it readable on day and night alike */
+.hint { color: var(--ink); background: #fffaf3; border-radius: 10px; padding: 1px 9px; width: fit-content; }
 
 /* the win show's Tap to skip chip, and the overflow-clip pattern (game-ui.md) */
 .skip-chip { position: fixed; z-index: 6; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); pointer-events: none;
