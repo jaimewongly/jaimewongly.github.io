@@ -221,6 +221,8 @@ const CTHEME = {
   "just-a-splash": { w: "#4f7b47", i: "#64935a", g: "#8fbe7e", T: 136, m: lay("leaf", "cup") },   // card #c1e3b5  DARK
   "music-box": { w: "#c6e5e7", i: "#a1dcde", m: lay("note", "dot") },   // card #c0e1e3
   "clockwork-workshop": { w: "#6a2c35", i: "#86414b", g: "#b87a3e", T: 136, m: lay("gear", "dot") },   // card #e3c6bf  DARK
+  "sliding-vines": { w: "#d6e6c1", i: "#c1de9c", m: lay("leaf", "flower") },   // card #cfe0b8
+  "word-square": { w: "#f1cdc0", i: "#eead96", m: lay("sprout", "seed") },   // card #eac2b3
 };
 // THEME-TABLE-END
 // the soft wall (before the cover system): the page's colour lightened, with white polka dots (as Cookie Box)
@@ -627,6 +629,8 @@ if (C === "hive-five") {
 //   shunting-yard  boards/shunting-yard.png: from shunting-yard/tools/cover-board.html (a Medium 6-car yard part way), 330 high at x 292
 //   music-box      boards/music-box.png: from music-box/tools/cover-board.html (an 8-beat Medium tune two thirds pinned, lid open), 330 high at x 292
 //   rain-garden    boards/rain-garden.png: from rain-garden/tools/cover-board.html (a Medium 6x7 garden one can from solved), 330 high at x 285
+//   sliding-vines  boards/sliding-vines.png: from sliding-vines/tools/cover-board.html (a Medium trellis with two rows reading words), 330 high at x 292
+//   word-square    boards/word-square.png: from word-square/tools/cover-board.html (a Medium bed with two rows and a column planted), 318 high at x 292
 //   tide-pools     boards/tide-pools.png: from tide-pools/tools/cover-board.html (a small Medium beach part way, the tide coming up), 330 high at x 292
 //   trench-lights  boards/trench-lights.png: from trench-lights/tools/cover-board.html (a Medium dive part way, a coelacanth drifting past, the aim guide banking off the wall), 330 high at x 292
 //   paper-plane-post boards/paper-plane-post.png: from paper-plane-post/tools/cover-board.html (Rooftops 3, the Glider riding the warm wind up to the open window), 316 high at x 290
@@ -644,7 +648,9 @@ const NEWER = { "marble-run": [330, 270, 25], "stained-glass": [330, 270, 30, "s
   "clockwork-workshop": [318, 287, 34],
   "trench-lights": [330, 292, 26],
   "strata": [330, 292, 26],
-  "just-a-splash": [330, 292, 26] };
+  "just-a-splash": [330, 292, 26],
+  "sliding-vines": [330, 292, 24],
+  "word-square": [318, 292, 34] };
 const INK = O, LEAD = "#1f1a22";
 // a little four-colour pane of stained glass, held up in the friend's right paw (closet units)
 function pane() {
@@ -839,6 +845,21 @@ if (NEWER[C]) {
         `<path d="M0 -10.5 L1.9 -5.6 L7 -5.4 L3 -2.2 L4.4 2.8 L0 0 L-4.4 2.8 L-3 -2.2 L-7 -5.4 L-1.9 -5.6 Z" fill="#8a5a08" stroke="none"/>` +
         `<ellipse cx="-9" cy="-8" rx="3.8" ry="2" transform="rotate(-48 -9 -8)" fill="#fffaf0" stroke="none"/></g></g>`;
       castArt(CAST.pip.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
+    } else if (C === "sliding-vines") {
+      // Mabel, bare, holding up a little sprig of the game's letter vine in her right paw: a leafy stem with one cream letter tile and a pink blossom
+      const held = `<g transform="translate(166 150) rotate(-10)" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round">` +
+        `<path d="M0 -4C8 14 -8 30 0 50C4 60 2 68 -2 72" fill="none" stroke-width="9"/><path d="M0 -4C8 14 -8 30 0 50C4 60 2 68 -2 72" fill="none" stroke="#5d8b3c" stroke-width="4.5"/>` +
+        `<path d="M2 10C10 2 24 4 28 10C22 16 8 18 2 10Z" fill="#6fa24f" stroke-width="3"/><path d="M-2 36C-10 28 -24 30 -28 36C-22 42 -8 44 -2 36Z" fill="#8cbc62" stroke-width="3"/>` +
+        `<rect x="-16" y="40" width="32" height="32" rx="8" fill="#fbf1dc" stroke-width="3.5"/><path d="M-8 64L0 47L8 64M-5 58H5" fill="none" stroke="#5a3a22" stroke-width="3.6"/>` +
+        `<g transform="translate(0 -8)">${[0, 72, 144, 216, 288].map((a) => `<ellipse transform="rotate(${a - 90})" cx="7" cy="0" rx="7" ry="5" fill="#f3a0ae" stroke-width="2.4"/>`).join("")}<circle r="3.6" fill="#ffe08a" stroke-width="2.2"/></g></g>`;
+      castArt(CAST.mabel.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
+    } else if (C === "word-square") {
+      // Rosie, bare, holding up a seed packet in her right paw: a cream packet with a pink flower on its front and a folded top
+      const held = `<g transform="translate(168 186) rotate(-8)" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round">` +
+        `<path d="M-20 -34H20V22Q20 26 16 26H-16Q-20 26 -20 22Z" fill="#fbf1dc" stroke-width="4.5"/><path d="M-20 -34H20L16 -24H-16Z" fill="#e6c79a" stroke-width="3.5"/>` +
+        `<g transform="translate(0 -2)">${[0, 72, 144, 216, 288].map((a) => `<ellipse transform="rotate(${a - 90})" cx="7.5" cy="0" rx="7.5" ry="5.4" fill="#f3a0ae" stroke-width="2.4"/>`).join("")}<circle r="4" fill="#ffe08a" stroke-width="2.2"/></g>` +
+        `<path d="M0 8V20" stroke="#5d8b3c" stroke-width="3.4"/><path d="M0 16C-7 10 -13 12 -14 15C-9 19 -4 18 0 16Z" fill="#6fa24f" stroke-width="2.2"/></g>`;
+      castArt(CAST.rosie.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "tide-pools") {
       // Cheese, bare, on the beach with a little sand bucket in her right paw (a pink shell peeking over its rim)
       const B = "#7fcfc6", BD = "#5bb0a6";

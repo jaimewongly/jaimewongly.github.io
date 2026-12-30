@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Word Square Garden: puzzle check</title>
+<style>body { font: 14px/1.4 system-ui, sans-serif; margin: 20px; } pre { white-space: pre-wrap; }</style></head>
+<body>
+<h1>Word Square Garden: puzzle check</h1>
+<p>Makes puzzles at every difficulty and proves each one with a second, separate solver written here (never calling the
+game's counter). The game fills one square at a time; this checker places <b>whole words</b>: every way to lay a word of
+the full word list (not only the friendly answers) along each row, using only the seeds in the tray around the planted
+ones, then keeps the beds whose every column is a word too. There must be exactly one, and it must be the answer. Also
+checked: every word of the answer is a friendly answer word and no word is used twice; the tray holds exactly the
+missing letters; the hedges sit where the answer has them; the saved-game check accepts it. Add <code>?n=60</code> to
+choose how many per difficulty.</p>
+<pre id="out">running...</pre>
+<script src="../../house/js/wordgrid-words.js"></script>
+<script src="../../house/js/wordgrid.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), N = +q.get("n") || 40;
+  const out = document.getElementById("out"), lines = [];
+  const WORDS = {}, ANS = {};
+  for (const n of [2, 3, 4, 5]) { WORDS[n] = WORDGRID_WORDS.words[n] ? WORDGRID_WORDS.words[n].split(" ") : []; ANS[n] = new Set(WORDGRID_WORDS.answers[n] ? WORDGRID_WORDS.answers[n].split(" ") : []); }
+  const WSET = {}, PRE = {};
+  for (const n in WORDS) { WSET[n] = new Set(WORDS[n]); PRE[n] = new Set(); WORDS[n].forEach((w) => { for (let k = 1; k <= w.length; k++) PRE[n].add(w.slice(0, k)); }); }
+  // the checker's own runs: stretches of 2+ open squares along each row and each column
+  function lines2(p) {
+    const n = p.n, rows = [], cols = [];
+    const walk = (cells, into) => { let cur = []; cells.forEach((c) => { if (p.sol[c] === "#") { if (cur.length > 1) into.push(cur); cur = []; } else cur.push(c); }); if (cur.length > 1) into.push(cur); };
+    for (let r = 0; r < n; r++) walk([...Array(n).keys()].map((c) => r * n + c), rows);
+    for (let c = 0; c < n; c++) walk([...Array(n).keys()].map((r) => r * n + c), cols);
+    return { rows, cols };
+  }
+  function solveAll(p, limit) {
+    const { rows, cols } = lines2(p), grid = new Array(p.n * p.n).fill(""), bag = {};
+    for (const ch of p.tray) bag[ch] = (bag[ch] || 0) + 1;
+    p.givens.forEach((i) => { grid[i] = p.sol[i]; });
+    const found = [];
+    (function place(k) {
+      if (found.length >= limit) return;
+      if (k === rows.length) {
+        if (cols.every((cl) => WSET[cl.length].has(cl.map((c) => grid[c]).join("")))) found.push(grid.join(""));
+        return;
+      }
+      const cells = rows[k];
+      for (const w of WORDS[cells.length]) {
+        const took = []; let fine = true;
+        for (let m = 0; m < cells.length; m++) {
+          const c = cells[m];
+          if (grid[c]) { if (grid[c] !== w[m]) { fine = false; break; } continue; }
+          if (!bag[w[m]]) { fine = false; break; }
+          bag[w[m]]--; grid[c] = w[m]; took.push(c);
+        }
+        // every column so far must still start a word (the columns are only judged whole at the end)
+        if (fine) fine = cols.every((cl) => { let s = ""; for (const c of cl) { if (!grid[c]) break; s += grid[c]; } return !s || PRE[cl.length].has(s); });
+        if (fine) place(k + 1);
+        took.forEach((c) => { bag[grid[c]]++; grid[c] = ""; });
+        if (found.length >= limit) return;
+      }
+    })(0);
+    return found;
+  }
+  let bad = 0;
+  for (const diff of ["easy", "medium", "hard"]) {
+    let ok = 0, ms = 0, givens = 0;
+    for (let k = 0; k < N; k++) {
+      const seed = 2000 + k * 104729, t0 = performance.now(), p = WordGrid.square.generate(diff, seed); ms += performance.now() - t0;
+      const why = [];
+      if (!p) why.push("no puzzle");
+      else {
+        givens += p.givens.length;
+        const open = [...p.sol].map((ch, i) => (ch !== "#" && !p.givens.includes(i) ? ch : "")).join("");
+        if ([...open].sort().join("") !== [...p.tray].sort().join("")) why.push("the tray isn't the missing letters");
+        const sols = solveAll(p, 3);
+        if (sols.length !== 1) why.push(`${sols.length} answers`);
+        else if (sols[0].replace(/#/g, "") !== p.sol.replace(/#/g, "")) why.push("the one answer isn't the puzzle's");
+        const { rows, cols } = lines2(p), all = rows.concat(cols).map((cl) => cl.map((c) => p.sol[c]).join(""));
+        if (!all.every((w) => ANS[w.length].has(w))) why.push("not every word is a friendly one: " + all.join(" "));
+        if (new Set(all).size !== all.length) why.push("a word twice");
+        if (!WordGrid.square.valid(p)) why.push("save check refuses it");
+      }
+      if (why.length) { bad++; lines.push(`FAIL ${diff} seed ${seed}: ${why.join("; ")}`); } else ok++;
+    }
+    lines.unshift(`${diff}: ${ok}/${N} proved unique, ${(ms / N).toFixed(0)} ms each to make, ${(givens / N).toFixed(1)} seeds planted for you on average`);
+  }
+  out.textContent = (bad ? `${bad} FAILED\n` : "ALL PASS\n") + lines.join("\n");
+  window.__done = { bad, text: out.textContent };
+})();
+</script>
+</body>
+</html>

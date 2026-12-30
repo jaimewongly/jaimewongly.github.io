@@ -4,6 +4,7 @@
  * Plain, warm words for players: no code words, no real people's names. A new update is one more line at the top. */
 window.ARCADE_WHATSNEW = [
   { date: "2026-12-30", items: [
+    "Two new word puzzles in the Book Nook! In Sliding Vines, letter vines hang from a garden trellis: slide each one up or down until every row across spells a word, and the trellis bursts into bloom. In Word Square Garden, plant letter seeds in a garden bed so every row across and every column down is a word. Both make a fresh puzzle every time, on Easy, Medium or Hard, and each win sends a new plant to your collection.",
     "A new game by the Windmill: Strata! A cliff of rock bands stands at a lantern-lit dig at dusk. Tap two or more of the same rock touching and they crumble; everything above falls, and fossil pieces that reach the bottom fly into your fossil book. Gold seams, fault lines, thunder stones and crystals help along the way. Dig down from the Ice Age through the dinosaurs, with a woolly mammoth, a Velociraptor, a Spinosaurus and many more to rebuild, and every finished skeleton stands in the Dinosaur Hall's new Strata wing.",
   ] },
   { date: "2026-12-29", items: [

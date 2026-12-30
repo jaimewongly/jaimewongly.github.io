@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Sliding Vines: puzzle check</title>
+<style>body { font: 14px/1.4 system-ui, sans-serif; margin: 20px; } pre { white-space: pre-wrap; }</style></head>
+<body>
+<h1>Sliding Vines: puzzle check</h1>
+<p>Makes puzzles at every difficulty and proves each one by brute force, with code written again here (never calling
+the game's counter): it tries <b>every</b> set of vine positions and counts those where every row in the frame is a word
+of the full word list (not only the friendly answers). There must be exactly one, and it must be the puzzle's answer.
+Also checked: the answer's rows are friendly answer words, all different; the start isn't solved and reads no word; every
+vine has the right length; the saved-game check accepts it. Add <code>?n=200</code> to choose how many per difficulty.</p>
+<pre id="out">running...</pre>
+<script src="../../house/js/wordgrid-words.js"></script>
+<script src="../../house/js/wordgrid.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), N = +q.get("n") || 100;
+  const out = document.getElementById("out"), lines = [];
+  const WORDS = {}, ANS = {};
+  for (const n of [3, 4, 5]) { WORDS[n] = new Set(WORDGRID_WORDS.words[n].split(" ")); ANS[n] = new Set(WORDGRID_WORDS.answers[n].split(" ")); }
+  const rowsOf = (p, o) => { const r = []; for (let i = 0; i < p.rows; i++) r.push(p.vines.map((v, j) => v[i + o[j]]).join("")); return r; };
+  let bad = 0;
+  for (const diff of ["easy", "medium", "hard"]) {
+    let ok = 0, ms = 0, tempt = 0;
+    for (let k = 0; k < N; k++) {
+      const seed = 1000 + k * 7919, t0 = performance.now(), p = WordGrid.vines.generate(diff, seed); ms += performance.now() - t0;
+      const why = [];
+      if (!p) { why.push("no puzzle"); }
+      else {
+        if (!p.vines.every((v) => v.length === p.rows + p.extra)) why.push("vine length");
+        // every position of every vine (a counter, base extra + 1)
+        const total = Math.pow(p.extra + 1, p.len), sols = [];
+        for (let c = 0; c < total; c++) {
+          const o = []; let x = c; for (let j = 0; j < p.len; j++) { o.push(x % (p.extra + 1)); x = Math.floor(x / (p.extra + 1)); }
+          if (rowsOf(p, o).every((w) => WORDS[p.len].has(w))) sols.push(o.join(","));
+        }
+        if (sols.length !== 1) why.push(`${sols.length} answers`);
+        else if (sols[0] !== p.sol.join(",")) why.push("the one answer isn't the puzzle's");
+        const rw = rowsOf(p, p.sol);
+        if (!rw.every((w) => ANS[p.len].has(w))) why.push("an answer row isn't a friendly word: " + rw.join(" "));
+        if (new Set(rw).size !== rw.length) why.push("a word twice");
+        if (rowsOf(p, p.start).some((w) => WORDS[p.len].has(w))) why.push("the start reads a word");
+        if (!WordGrid.vines.valid(p)) why.push("save check refuses it");
+        tempt += p.tempt || 0;
+      }
+      if (why.length) { bad++; lines.push(`FAIL ${diff} seed ${seed}: ${why.join("; ")}`); } else ok++;
+    }
+    lines.unshift(`${diff}: ${ok}/${N} proved unique, ${(ms / N).toFixed(1)} ms each to make, decoy temptation ${(tempt / N).toFixed(1)} on average`);
+  }
+  out.textContent = (bad ? `${bad} FAILED\n` : "ALL PASS\n") + lines.join("\n");
+  window.__done = { bad, text: out.textContent };
+})();
+</script>
+</body>
+</html>

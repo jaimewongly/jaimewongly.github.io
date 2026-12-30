@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#7f9a4e">
+  <title>Word Square Garden</title>
+  <meta name="description" content="Word Square Garden: plant the letter seeds in the garden bed so that every row across and every column down spells a word. An endless word puzzle.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Word Square Garden">
+  <meta property="og:description" content="Plant the letter seeds so every row across and every column down spells a word.">
+  <meta property="og:url" content="https://jaimewongly.github.io/word-square/">
+  <meta property="og:image" content="https://jaimewongly.github.io/word-square/og-image.jpg?v=1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Word Square Garden">
+  <meta name="twitter:description" content="Plant the letter seeds so every row across and every column down spells a word.">
+  <meta name="twitter:image" content="https://jaimewongly.github.io/word-square/og-image.jpg?v=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
+  <style>
+    /* Word Square Garden: a rose title on the cream plate; a little flower sways on the plate's corner */
+    .hf { --hf-title: #c4566a; --hf-shadow: #a8703f; --hf-tag: #8a6a4e; --hf-size: 21px; }
+    @media (max-width: 380px) { html .hf { --hf-size-tight: 17px; } }
+    .hf .hf-orn { left: -18px; top: -18px; width: 36px; height: 36px; }
+    .hf-plate { overflow: visible; }
+    .hf .sound-btn svg { stroke: #5a4636; } .hf .sound-btn .spk { fill: #fffaf3; } .hf .sound-btn .mute { stroke: #e0574b; }
+  </style>
+  <link rel="stylesheet" href="css/style.css?v=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='2' y='2' width='36' height='36' rx='7' fill='%23c07f4a' stroke='%237a4e32' stroke-width='2.4'/%3E%3Crect x='7' y='7' width='26' height='26' rx='3' fill='%236e4a30'/%3E%3Crect x='9' y='9' width='10' height='10' rx='2.5' fill='%23e3f4c6' stroke='%237a4e32' stroke-width='1.6'/%3E%3Crect x='21' y='9' width='10' height='10' rx='2.5' fill='%23fbf1dc' stroke='%237a4e32' stroke-width='1.6'/%3E%3Crect x='9' y='21' width='10' height='10' rx='2.5' fill='%23fbf1dc' stroke='%237a4e32' stroke-width='1.6'/%3E%3Ccircle cx='26' cy='26' r='4' fill='%23f3a0ae' stroke='%237a4e32' stroke-width='1.6'/%3E%3C/svg%3E">
+</head>
+<body>
+  <svg class="page-wall" id="page-wall" aria-hidden="true"></svg>
+  <div id="app">
+    <section id="play-screen" class="screen">
+      <header class="top">
+        <div class="hf">
+          <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="icon-btn hf-btn" id="how-btn" aria-label="How to play">?</button></div>
+          <h1 class="hf-plate"><span class="hf-name">Word Square Garden</span><span class="hf-tag">words across and words down</span><span class="hf-orn" aria-hidden="true" id="orn"></span></h1>
+          <div class="hf-side hf-r"><button class="icon-btn sound-btn hf-btn" id="sound-btn" aria-pressed="true" aria-label="Sound on">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+          </button></div>
+        </div>
+        <div class="pickers">
+          <div class="seg" id="diff-seg" role="radiogroup" aria-label="Difficulty">
+            <button data-diff="easy" role="radio">Easy</button>
+            <button data-diff="medium" role="radio">Medium</button>
+            <button data-diff="hard" role="radio">Hard</button>
+          </div>
+        </div>
+        <div class="status">
+          <span class="word-count" id="word-count"></span>
+          <span>Planted <b id="planted">0</b></span>
+        </div>
+      </header>
+
+      <main id="board-wrap">
+        <svg id="board" role="img" aria-label="The garden bed"></svg>
+      </main>
+      <div class="tray-wrap"><div class="tray" id="tray" role="group" aria-label="Your letter seeds"></div></div>
+      <div class="hint-slot"><div id="hint-toast" class="hint-toast" role="status" aria-live="polite" hidden></div></div>
+
+      <nav class="tools">
+        <button class="tool" id="undo-btn"><i data-hi="undo"></i> Undo</button>
+        <button class="tool" id="restart-btn">Restart</button>
+        <button class="tool" id="hint-btn"><i data-hi="hint"></i> Hint</button>
+        <button class="tool primary" id="new-btn">New puzzle</button>
+      </nav>
+    </section>
+  </div>
+
+  <!-- ============ pop-ups ============ -->
+  <div class="modal" id="win-modal" hidden>
+    <div class="card win-card" role="dialog" aria-labelledby="win-title">
+      <div class="win-thumb" id="win-thumb"></div>
+      <h2 id="win-title">The garden is in bloom!</h2>
+      <p id="win-words" class="win-words"></p>
+      <p id="win-info"></p>
+      <p id="win-plant" class="win-plant"></p>
+      <p id="win-best" class="muted"></p>
+      <div class="card-btns">
+        <button class="tool" id="admire-btn">Admire it</button>
+        <button class="tool primary" id="win-new-btn">New puzzle</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="confirm-modal" hidden>
+    <div class="card" role="dialog" aria-labelledby="confirm-text">
+      <p id="confirm-text"></p>
+      <div class="card-btns">
+        <button class="tool" id="confirm-no">Keep playing</button>
+        <button class="tool primary" id="confirm-yes">Yes</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="how-modal" hidden>
+    <div class="card how" role="dialog" aria-labelledby="how-title">
+      <h2 id="how-title">How to play</h2>
+      <div class="how-page" id="how-page"></div>
+      <div class="how-nav">
+        <button class="tool" id="how-back">Back</button>
+        <span class="how-dots" id="how-dots" aria-hidden="true"></span>
+        <button class="tool primary" id="how-next">Next</button>
+      </div>
+      <p class="how-close muted">Tap anywhere else to close</p>
+    </div>
+  </div>
+
+  <script src="../house/js/house-kit.js?v=20261229care"></script>
+  <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/wordgrid-words.js?v=1"></script>
+  <script src="../house/js/wordgrid.js?v=1"></script>
+  <script src="../house/js/plant-reward.js?v=1"></script>
+  <script src="js/art.js?v=1"></script>
+  <script src="../house/js/winfx.js?v=20261224"></script>
+  <script src="js/winsound.js?v=1"></script>
+  <script src="js/sound.js?v=1"></script>
+  <script src="js/app.js?v=1"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

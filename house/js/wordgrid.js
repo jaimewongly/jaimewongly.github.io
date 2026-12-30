@@ -148,7 +148,7 @@
       [[0, 0], [4, 4]], [[0, 4], [4, 0]], [[0, 0], [0, 4], [4, 0], [4, 4]],
       [[0, 0], [0, 1], [4, 3], [4, 4]], [[0, 3], [0, 4], [4, 0], [4, 1]],
       [[0, 0], [1, 0], [3, 4], [4, 4]], [[0, 4], [1, 4], [3, 0], [4, 0]],
-    ], givens: 0 },
+    ], givens: 1 },
   };
   function runsOf(n, sol) {
     const open = (r, c) => r >= 0 && c >= 0 && r < n && c < n && sol[r * n + c] !== "#";
@@ -229,7 +229,9 @@
       const open = []; for (let i = 0; i < n * n; i++) if (sol[i] !== "#") open.push(i);
       // givens: the set number, then more until the answer is the only one
       const givens = [];
-      const pool = shuffle(r, open.slice());
+      // cells whose letter differs from the mirror cell's come first: one of those settles which way round the bed goes
+      const mirrorDiff = (i) => { const rr = Math.floor(i / n), cc = i % n; return sol[cc * n + rr] !== sol[i]; };
+      const pool = shuffle(r, open.slice()).sort((a, b) => mirrorDiff(b) - mirrorDiff(a));
       const make = () => {
         const tray = shuffle(r, open.filter((i) => !givens.includes(i)).map((i) => sol[i])).join("");
         return { kind: "square", diff, seed, n, sol, givens: givens.slice().sort((a, b) => a - b), tray, words: ws };

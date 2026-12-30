@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Word Square Garden: cover board</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>html, body { margin: 0; background: transparent; } #board { display: block; width: 520px; height: auto; overflow: visible; }</style></head>
+<body>
+<!-- The arcade cover's board picture (arcade/tools/covers/render_covers.py LIVE_BOARDS): a Medium bed part way, the top
+     two rows and the first column planted and reading words (green, with their flowers), the rest still soil. -->
+<svg id="board"></svg>
+<script src="../../house/js/wordgrid-words.js"></script>
+<script src="../../house/js/wordgrid.js"></script>
+<script src="../js/art.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), SQ = WordGrid.square;
+  const p = SQ.generate(q.get("diff") || "medium", +(q.get("seed") || 31));
+  const n = p.n, g = ART.geometry(p), runs = SQ.runs(p);
+  // planted: the top two rows and the first column, plus the givens
+  const shown = (i) => p.givens.includes(i) || ((i / n) | 0) < 2 || i % n === 0;
+  const ok = runs.map((ru) => ru.cells.every(shown));
+  const inW = new Set(); runs.forEach((ru, k) => { if (ok[k]) ru.cells.forEach((c) => inW.add(c)); });
+  let s = ART.bed(g, p);
+  for (let i = 0; i < n * n; i++) {
+    const [x, y] = g.at(i);
+    if (p.sol[i] === "#") s += ART.hedge(x, y, p.seed + i);
+    else s += shown(i) ? ART.tile(x, y, p.sol[i], inW.has(i) ? "glow" : "in", p.givens.includes(i)) : ART.hole(x, y);
+  }
+  runs.forEach((ru, k) => { if (!ok[k]) return; const last = ru.cells[ru.cells.length - 1], [x, y] = g.at(last); s += ART.sprout(ru.dir === "a" ? g.W - ART.B / 2 - 2 : x, ru.dir === "a" ? y : g.H - ART.B / 2 - 2, 1, k); });
+  const b = document.getElementById("board");
+  b.setAttribute("viewBox", g.vb);
+  b.innerHTML = s;
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { document.title = "ready"; });
+})();
+</script>
+</body>
+</html>
