@@ -10,7 +10,7 @@
  *   styles               [{ id, label }]                      cowboy, sneaker (flip-flops were tried and dropped, Jaime 2026-12-30)
  *   colours[styleId]     [{ id, label, ... }]                 the colourways of each style (the first is the default)
  *   anchors[friendId]    { feet: [[x, y], [x, y]], k, at, fits, note }
- *                        feet: each foot's centre x and ground y, in the friend's own body frame (the frame of the
+ *                        feet: each foot's centre x and ground y (the shoes close up to touch at the midpoint), in the friend's own body frame (the frame of the
  *                        cast drawing's @NECK@ / @OUTFIT@ slots, so Skunky and Hazel, drawn bigger, need nothing extra);
  *                        k: the shoe's scale (ks: per style); at: where it goes in the cast drawing; fits: the styles that suit the feet
  *   fits(friendId, styleId)  true if that style suits that friend's feet (Blueberry's hooves take boots only)
@@ -120,6 +120,8 @@
     return s;
   }
   const DRAW = { cowboy, sneaker };
+  // how far each drawing reaches back (toward the other foot) from its centre
+  const BACK = { cowboy: 19, sneaker: 22 };
 
   const fits = (id, style) => anchorOf(id).fits.includes(style);
   function draw(id, style, colour, opts) {
@@ -127,8 +129,10 @@
     const a = anchorOf(id), list = colours[style] || colours.cowboy, c = list.find((x) => x.id === colour) || list[0], fn = DRAW[style] || cowboy;
     const n = "s" + (++uid).toString(36);
     let s = "";
-    const k = (a.ks && a.ks[style]) || a.k;
-    a.feet.forEach(([x, y], i) => { const dir = i ? 1 : -1;
+    const k = (a.ks && a.ks[style]) || a.k, mid = (a.feet[0][0] + a.feet[1][0]) / 2;
+    // the two shoes touch in the middle (Jaime, 2026-12-30: no gap for the tummy to show through): each shoe's back
+    // edge sits on the midpoint between the feet, so the two outlines become one line
+    a.feet.forEach(([, y], i) => { const dir = i ? 1 : -1, x = +(mid + dir * BACK[style] * k).toFixed(2);
       s += `<g transform="translate(${x} ${y}) scale(${dir * k} ${k})">${fn(c, n + i)}</g>`; });
     if (opts.hem != null) s = `<defs><clipPath id="shh${n}"><rect x="-60" y="${opts.hem}" width="320" height="200"/></clipPath></defs><g clip-path="url(#shh${n})">${s}</g>`;
     return `<g class="shoes">${s}</g>`;
