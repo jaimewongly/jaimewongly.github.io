@@ -11,6 +11,8 @@
   const NAME = { L: "leaf", R: "leaf", G: "gutter", S: "splitter", B: "bucket" };
   const LONG = { L: "left-hand leaf", R: "right-hand leaf", G: "gutter", S: "splitter", B: "bucket" };
   const ORDER = ["L", "R", "G", "S", "B"];
+  // what a garden can hold, each with its one-time "new" tip the first time it shows up (2026-12-29)
+  const THINGS = ["leaf", "flower", "lantern", "rock", "caterpillar", "gutter", "screwed", "splitter", "bucket"];
   const { U } = ART;
   const Q = new URLSearchParams(location.search);
   const DEMO = Q.get("demo");   // test pages never save
@@ -39,28 +41,55 @@
       g.solved = g.solved === true && Rain.wins(p, g.pl);
     }
     for (const k in store.stats) { const s = store.stats[k]; if (!obj(s)) { delete store.stats[k]; continue; } s.solved = s.solved | 0; s.perfect = s.perfect | 0; }
+    // the first gardens' lessons (2026-12-29): a new player starts at the first; someone who has already watered
+    // gardens has met everything, so the lessons are skipped for them
+    if (!Number.isInteger(store.learn)) store.learn = Object.values(store.stats).some((x) => x.solved > 0) ? Rain.LESSONS.length : 0;
+    store.learn = Math.max(0, Math.min(Rain.LESSONS.length, store.learn));
+    if (!obj(store.seen)) store.seen = store.learn >= Rain.LESSONS.length ? Object.fromEntries(THINGS.map((t) => [t, 1])) : {};
   }
   const keyOf = () => `${store.size}-${store.diff}`;
+  // Easy Small's lesson for the next garden (an index into Rain.LESSONS), or null for the usual mix
+  const lessonNow = () => (store.size === "small" && store.diff === "easy" && store.learn < Rain.LESSONS.length ? store.learn : null);
+  // the failed-rain line names every problem the red rings show, e.g. "The lantern got splashed and 2 flowers stayed dry."
+  function whatWentWrong(p, res) {
+    const n = (k, one, many) => (k === 1 ? one : `${k} ${many}`);
+    const sp = [...new Set(res.splash)], lan = sp.filter((i) => p.cells[i] !== "C").length, cat = sp.length - lan, parts = [];
+    if (lan) parts.push(`${n(lan, "the lantern", "lanterns")} got splashed`);
+    if (cat) parts.push(`${n(cat, "the caterpillar", "caterpillars")} got splashed awake`);
+    if (res.flooded.length) parts.push(`${n(res.flooded.length, "a flower", "flowers")} got two streams and flooded`);
+    if (res.dry.length) parts.push(`${n(res.dry.length, "a flower", "flowers")} stayed dry`);
+    if (!parts.length) return "The garden isn't quite right yet.";
+    const line = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
+    return line[0].toUpperCase() + line.slice(1) + ".";
+  }
+
+  // the tip line under each lesson garden names its new thing (it stays until the first move)
+  const LESSON_TIP = ["The dotted drops show where the rain falls. Put a leaf in the drops' path to turn them to the flower.",
+    "Each flower wants just one stream, and the lanterns stay dry.", "Rocks just stop the water. That's fine.",
+    "Keep the sleeping caterpillar dry too.", "A gutter carries water sideways: a leaf can pour into it.",
+    "Pieces with screws are already in place. Work round them."];
+  const lessonOf = (p) => (Number.isInteger(p && p.lesson) ? p.lesson : null);
 
   /* ---------- making puzzles (in a worker, so the page never stalls) ---------- */
   let worker = null, wid = 0;
   const waiting = new Map();
   try {
-    worker = new Worker("js/worker.js?v=1");
+    worker = new Worker("js/worker.js?v=2");
     worker.onmessage = (ev) => { const w = waiting.get(ev.data.id); if (w) { waiting.delete(ev.data.id); ev.data.p ? w.ok(ev.data.p) : w.no(); } };
     worker.onerror = () => { worker = null; waiting.forEach((w) => w.no()); waiting.clear(); };
   } catch (e) { worker = null; }
-  function make(size, diff, seed) {
-    if (!worker) return new Promise((ok) => setTimeout(() => ok(Rain.generate(size, diff, seed)), 0));
-    return new Promise((ok, no) => { const id = ++wid; waiting.set(id, { ok, no }); worker.postMessage({ id, size, diff, seed }); })
-      .catch(() => Rain.generate(size, diff, seed));
+  function make(size, diff, seed, lesson = null) {
+    const here = () => Rain.generate(size, diff, seed, lesson == null ? undefined : lesson);
+    if (!worker) return new Promise((ok) => setTimeout(() => ok(here()), 0));
+    return new Promise((ok, no) => { const id = ++wid; waiting.set(id, { ok, no }); worker.postMessage({ id, size, diff, seed, lesson }); })
+      .catch(here);
   }
   const newSeed = () => (Math.random() * 2 ** 32) >>> 0;
   // the next puzzle for this size and difficulty is made ahead and kept in the save, so New puzzle is instant
   function makeAhead() {
-    const k = keyOf(), size = store.size, diff = store.diff;
-    if (DEMO || store.next[k]) return;
-    make(size, diff, newSeed()).then((p) => { if (!store.next[k] && Rain.valid(p)) { store.next[k] = p; saveStore(); } }).catch(() => {});
+    const k = keyOf(), size = store.size, diff = store.diff, L = lessonNow();
+    if (DEMO || (store.next[k] && lessonOf(store.next[k]) === L)) return;
+    make(size, diff, newSeed(), L).then((p) => { if (Rain.valid(p) && lessonOf(p) === lessonNow()) { store.next[k] = p; saveStore(); } }).catch(() => {});
   }
 
   /* ---------- game state ---------- */
@@ -72,12 +101,12 @@
   function newGame() {
     const k = keyOf(), mine = ++making;
     stopShow(); stopRain(); Sfx.stopWin();
-    const p = store.next[k];
+    const p = store.next[k], L = lessonNow();
     delete store.next[k];
-    if (p && Rain.valid(p)) { startGame(freshGame(p)); return; }
+    if (p && Rain.valid(p) && lessonOf(p) === L) { startGame(freshGame(p)); return; }
     tip("Gathering the rain clouds...");
     busy = true; syncButtons();
-    make(store.size, store.diff, newSeed()).then((q) => { if (mine !== making) return; busy = false; startGame(freshGame(q)); });
+    make(store.size, store.diff, newSeed(), L).then((q) => { if (mine !== making) return; busy = false; startGame(freshGame(q)); });
   }
   function startGame(g) {
     game = g; busy = false; sel = null; shown = null;
@@ -85,10 +114,11 @@
     $("win-modal").hidden = true;
     buildBoard();
     if (game.solved) finishedLook();
-    else tip(game.pl.some(Boolean) || game.tries ? "" : "Drag the pieces into the garden, then press Let it rain.", 6000);
+    else tip(game.pl.some(Boolean) || game.tries ? "" : LESSON_TIP[lessonOf(game.puzzle)] || "Drag the pieces into the garden, then press Let it rain.", lessonOf(game.puzzle) != null ? 0 : 6000);
     renderTray(); updateStatus();
     persist();
     makeAhead();
+    setTimeout(newTips, 0);
   }
   function openCurrent() {
     syncPickers();
@@ -102,7 +132,7 @@
     const p = game.puzzle;
     geo = ART.geometry(p);
     board.setAttribute("viewBox", geo.vb);
-    board.innerHTML = `<defs><clipPath id="rr-sky"><rect x="-6" y="${-ART.SKY + 2}" width="${geo.W + 12}" height="${ART.SKY - 12}" rx="16"/></clipPath></defs>`;
+    board.innerHTML = `<defs><clipPath id="rr-sky"><rect x="-17" y="${-ART.SKY + 2}" width="${geo.W + 34}" height="${ART.SKY - 12}" rx="16"/></clipPath></defs>`;
     layers = {};
     ["sky", "clouds", "drizzle", "ground", "cells", "guides", "wetOut", "wetIn", "puddles", "marks", "fx", "top"].forEach((k) => { layers[k] = el("g", { class: k }, board); });
     layers.clouds.setAttribute("clip-path", "url(#rr-sky)");   // the clouds drift away inside the sky strip
@@ -174,8 +204,8 @@
       let r = 0;
       while (r < p.h && p.cells[r * p.w + c] === "." && !game.pl[r * p.w + c]) r++;
       const x = c * U + 50, y1 = r < p.h ? r * U + 8 : geo.H + 12;
-      for (let y = geo.cloudY + 34; y < y1 - 6; y += 22) s += `<path d="M${x} ${y - 6}C${x - 4.5} ${y} ${x - 4.5} ${y + 4} ${x} ${y + 4.5}C${x + 4.5} ${y + 4} ${x + 4.5} ${y} ${x} ${y - 6}Z" fill="#4f8fc8" opacity="0.9"/>`;
-      if (r < p.h) s += `<path d="M${x - 9} ${y1 - 2}L${x} ${y1 + 6}L${x + 9} ${y1 - 2}" fill="none" stroke="#4f8fc8" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>`;
+      for (let y = geo.cloudY + 34; y < y1 - 6; y += 22) s += `<path d="M${x} ${y - 6}C${x - 4.5} ${y} ${x - 4.5} ${y + 4} ${x} ${y + 4.5}C${x + 4.5} ${y + 4} ${x + 4.5} ${y} ${x} ${y - 6}Z" fill="#4f8fc8"/>`;
+      if (r < p.h) s += `<path d="M${x - 9} ${y1 - 2}L${x} ${y1 + 6}L${x + 9} ${y1 - 2}" fill="none" stroke="#4f8fc8" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`;
     });
     g.innerHTML = s;
   }
@@ -241,6 +271,8 @@
   function markProblems(res) {
     const bad = [...res.dry, ...res.flooded, ...res.splash];
     let s = "";
+    // a flooded flower also wears a little "2" (two streams reached it)
+    res.flooded.forEach((i) => { const [x, y] = geo.at(i); s += `<g class="bad"><circle cx="${x + 32}" cy="${y - 32}" r="15" fill="#fde3d6" stroke="${ART.O}" stroke-width="3"/><text x="${x + 32}" y="${y - 25.5}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="20" font-weight="700" fill="#b8402f">${res.drink[i]}</text></g>`; });
     bad.forEach((i) => { const [x, y] = geo.at(i); s += `<rect class="bad bad-ring pulse" x="${x - 47}" y="${y - 47}" width="94" height="94" rx="15" fill="none" stroke="#e5534b" stroke-width="4" stroke-dasharray="9 7" stroke-linecap="round"/>`; });
     layers.marks.insertAdjacentHTML("beforeend", s);
   }
@@ -251,7 +283,7 @@
     const types = ORDER.filter((t) => p.tray[t]);
     tray.innerHTML = types.map((t) => {
       const n = countOf(p, game.pl, t);
-      return `<button class="slot${n ? "" : " empty"}${sel === t ? " sel" : ""}" data-t="${t}" aria-label="${LONG[t]}, ${n} left" aria-pressed="${sel === t}">${ART.trayPiece(t)}<span class="n">${n}</span></button>`;
+      return `<button class="slot${n ? "" : " empty"}${sel === t ? " sel" : ""}" data-t="${t}" aria-label="${LONG[t]}, ${n} left" aria-pressed="${sel === t}">${ART.trayPiece(t, !n)}<span class="n">${n}</span></button>`;
     }).join("");
     syncButtons();
   }
@@ -462,9 +494,7 @@
       drawClouds("");
       markProblems(res);
       Sfx.fail();
-      const why = res.splash.length ? (p.cells[res.splash[0]] === "C" ? "The red-ringed caterpillar got splashed awake!" : "The red-ringed lantern got splashed!")
-        : res.flooded.length ? "The red-ringed flower got two streams and flooded." : `${res.dry.length === 1 ? "The red-ringed flower" : `The ${res.dry.length} red-ringed flowers`} stayed dry.`;
-      tip(`${why} Try again!`, 0, true);
+      tip(`${whatWentWrong(p, res)} Try again!`, 0, true);
       updateStatus();
     }, reduceMotion() ? 200 : ms));
   }
@@ -514,11 +544,18 @@
   function tip(text, ms = 0, bad = false) {
     const t = $("hint-toast");
     clearTimeout(tipTimer);
+    // short phones lay a quick tip over the garden's foot; a lesson garden, a tip that stays (the rain's result) and a
+    // long one (the opening line, a hint) get their own room above the tray instead, so they never cover the bottom row
+    // or the pond (only short phones have the overlay; elsewhere the slot always has room)
+    const room = lessonOf(game && game.puzzle) != null || (!!text && (!ms || ms >= 5000));
+    if (document.body.classList.contains("tip-room") !== room) { document.body.classList.toggle("tip-room", room); requestAnimationFrame(fitBoard); }
+    requestAnimationFrame(drawWall);   // the lawn's low detail steps out from under a tip that shows
     if (!text) { t.hidden = true; return; }
     t.textContent = text; t.hidden = false;
+    if (room) requestAnimationFrame(fitBoard);
     t.classList.toggle("bad", !!bad);
     t.classList.remove("show"); void t.offsetWidth; t.classList.add("show");
-    if (ms) tipTimer = setTimeout(() => { t.hidden = true; }, ms);
+    if (ms) tipTimer = setTimeout(() => { t.hidden = true; if (room && lessonOf(game && game.puzzle) == null) { document.body.classList.remove("tip-room"); fitBoard(); } drawWall(); }, ms);
   }
 
   // fit the garden so the header, tip line, tray and buttons all stay in view
@@ -531,6 +568,7 @@
     const vb = geo.vb.split(" ").map(Number), aspect = vb[2] / vb[3];
     const h = Math.max(160, innerHeight - (side ? Math.max(8, top) : top) - below - pad - 6);
     wrap.style.setProperty("--fit-w", Math.floor(h * aspect) + "px");
+    requestAnimationFrame(drawWall);
   }
   addEventListener("resize", () => { fitBoard(); drawWall(); });
 
@@ -545,6 +583,7 @@
     const s = store.stats[game.key] || (store.stats[game.key] = { solved: 0, perfect: 0 });
     const n = game.tries, perfect = n <= 1;
     s.solved++; if (perfect) s.perfect++;
+    if (lessonOf(game.puzzle) != null && lessonOf(game.puzzle) >= store.learn) store.learn = lessonOf(game.puzzle) + 1;
     persist();
     pending = { n, perfect };
   }
@@ -640,7 +679,7 @@
     });
     // 5. the rainbow arches over the sky, band by band, and later fades
     at(rainbow, () => {
-      const g = el("g", { class: "rainbow", opacity: 0.82 }, layers.top);   // a touch see-through, so the flowers show under it
+      const g = el("g", { class: "rainbow" }, layers.top);   // flat and solid (glow-up 2026-12-29: no see-through bands)
       layers.top.insertBefore(g, layers.top.firstChild);
       ART.rainbowBands(p).forEach((b, q) => {
         // both halves' outlines first, then their colours, so no outline cuts across where they meet at the top
@@ -706,30 +745,89 @@
   function showWinCard() { $("win-modal").hidden = false; cardAt = performance.now(); cardOverBoard(); $("win-new-btn").focus({ preventScroll: true }); }
   function closeWinCard() { $("win-modal").hidden = true; }
 
-  /* ---------- how to play ---------- */
+  /* ---------- how to play, and the one-time "new" tips (2026-12-29) ---------- */
+  // a water arrow over a picture: the way the rain goes (an outlined blue line with a head)
+  const arrow = (d) => `<path d="${d}" fill="none" stroke="${ART.O}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${ART.WATER}" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const head = (x, y, rot) => `<path transform="translate(${x} ${y}) rotate(${rot})" d="M-3 -10L11 0L-3 10Z" fill="${ART.WATER}" stroke="${ART.O}" stroke-width="2.6" stroke-linejoin="round"/>`;
+  // a water arrow that keeps running in (a 2.4 s loop), for the gutter and splitter cards
+  const run = (d) => `<path d="${d}" pathLength="1" class="hx-run" fill="none" stroke="${ART.O}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" pathLength="1" class="hx-run" fill="none" stroke="${ART.WATER}" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const stop = (x, y) => `<path d="M${x - 9} ${y}H${x + 9}" stroke="${ART.O}" stroke-width="5" stroke-linecap="round"/>`;
+  // each thing: its picture (a 100-unit cell, with arrows for what it does to the rain), its name and one line
+  const THING = {
+    leaf: { name: "Leaf", say: "Rain from above runs off its tip, to the side it points, then falls again from the next spot.",
+      pic: () => `<g transform="translate(-58 0) scale(0.92)">${ART.piece("L", "wet")}${arrow("M0 -60V-30Q0 -4 -40 -4")}${head(-42, -4, 180)}</g><g transform="translate(58 0) scale(0.92)">${ART.piece("R", "wet")}${arrow("M0 -60V-30Q0 -4 40 -4")}${head(42, -4, 0)}</g>`, wide: true },
+    gutter: { name: "Gutter", say: "Water that runs into it from the side slides along it, either way. Rain from above just stops in it.", wide: true,
+      pic: () => `<g transform="translate(-50 0)">${ART.piece("R", "wet")}</g><g transform="translate(50 0)">${ART.piece("G", "wet")}</g>${run("M-50 -64V-34Q-50 -4 -12 -4H96", 0)}${head(98, -4, 0)}` },
+    splitter: { name: "Splitter", say: "Parts rain from above into two streams, one out of each side.",
+      pic: () => `${ART.piece("S", "wet")}${run("M0 -62V-30Q-2 -6 -44 -5", 0)}${run("M0 -30Q2 -6 44 -5", 0)}${head(-46, -5, 180)}${head(46, -5, 0)}` },
+    bucket: { name: "Bucket", say: "Catches a stream you don't need, so it can't splash anything below.", pic: () => `${ART.piece("B", "wet", false, true)}${arrow("M0 -62V-30")}${head(0, -28, 90)}` },
+    flower: { name: "Flower", say: "Wants exactly one stream. Two flood it.", pic: () => `${ART.flowerBed(1, 1)}${arrow("M0 -62V-42")}${head(0, -40, 90)}` },
+    lantern: { name: "Paper lantern", say: "Keep the rain off it.", pic: () => ART.lantern() },
+    caterpillar: { name: "Sleeping caterpillar", say: "Keep the rain off him too.", pic: () => ART.caterpillar() },
+    rock: { name: "Rock", say: "Water that reaches it just stops. That's fine.", pic: () => `${ART.rock(0)}${arrow("M0 -62V-30")}${stop(0, -24)}` },
+    screwed: { name: "Screwed-down piece", say: "Already in place. It works like a normal piece, but can't be moved.", pic: () => ART.piece("R", "dry", true) },
+    edge: { name: "Off the edge", say: "Water that runs off the side or into the pond is fine.", pic: () => `${ART.slot(1)}${arrow("M0 -62V40")}${head(0, 42, 90)}` },
+  };
+  const thingSvg = (k) => { const t = THING[k]; return `<svg viewBox="${t.wide ? "-118 -66 236 124" : "-60 -66 120 124"}" aria-hidden="true">${t.pic()}</svg>`; };
+  const thingRow = (k, extra = "") => { const t = THING[k]; return `<li class="${THING[k].wide ? "wide" : ""}"><span class="how-mark">${thingSvg(k)}</span><span><b>${t.name}</b>${extra}: ${t.say[0].toLowerCase() + t.say.slice(1)}</span></li>`; };
+  function fillHowPages() {
+    $("how-pieces").innerHTML = thingRow("leaf") + thingRow("gutter") + thingRow("splitter", " (Medium)") + thingRow("bucket", " (Hard)");
+    $("how-garden").innerHTML = thingRow("lantern") + thingRow("caterpillar") + thingRow("rock") + thingRow("screwed") + thingRow("edge");
+  }
+  // page 1's worked example, looping: a cloud's rain would land on the lantern; a leaf pops in, turns the rain aside,
+  // and it runs down to the flower, which opens. (CSS keyframes on a 6 s loop: the leaf grows in, the water draws in.)
   function howPicture() {
-    // the five pieces, each on its tile with an arrow showing what it does with the rain
-    const types = ["L", "R", "G", "S", "B"], labels = ["left leaf", "right leaf", "gutter", "splitter", "bucket"];
-    const arrow = (d) => `<path d="${d}" fill="none" stroke="${ART.O}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${ART.WATER}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`;
-    const ways = { L: ["M0 -62V-30Q0 -4 -38 -4"], R: ["M0 -62V-30Q0 -4 38 -4"], G: ["M-62 -4H58"], S: ["M0 -62V-30Q-6 -10 -40 -6", "M0 -30Q6 -10 40 -6"], B: ["M0 -62V-22"] };
-    const heads = { L: [-40, -4, 180], R: [40, -4, 0], G: [58, -4, 0], S: [-42, -6, 180], B: null };
-    let s = "";
-    types.forEach((t, k) => {
-      const x = 60 + k * 112;
-      s += `<g transform="translate(${x} 70)">${ART.piece(t, "wet")}${ways[t].map(arrow).join("")}`;
-      const h = heads[t];
-      const tip = (hx, hy, rot) => `<path transform="translate(${hx} ${hy}) rotate(${rot})" d="M-2 -9L10 0L-2 9Z" fill="${ART.WATER}" stroke="${ART.O}" stroke-width="2.4" stroke-linejoin="round"/>`;
-      if (h) s += tip(...h);
-      if (t === "S") s += tip(42, -6, 0);
-      s += `</g><text x="${x}" y="146" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="21" font-weight="600" fill="#5a4636">${labels[k]}</text>`;
-    });
-    return `<svg viewBox="0 0 564 156" aria-hidden="true">${s}</svg>`;
+    const U2 = 100, cell = (c, r, inner, cls = "") => `<g transform="translate(${c * U2 + 50} ${r * U2 + 50})"${cls ? ` class="${cls}"` : ""}>${inner}</g>`;
+    let s = `<rect x="-8" y="-74" width="316" height="66" rx="16" fill="#dbe9f3" stroke="${ART.O}" stroke-width="3"/>`;
+    s += `<rect x="-8" y="-8" width="316" height="216" rx="16" fill="#c6df9e" stroke="${ART.O}" stroke-width="3"/>`;
+    s += ART.cloud(150, -40, "rain");
+    s += cell(0, 0, ART.slot(0)) + cell(1, 0, ART.slot(2)) + cell(2, 0, ART.slot(4)) + cell(0, 1, ART.slot(1)) + cell(1, 1, ART.lantern()) + cell(2, 1, `<g class="hx-bud">${ART.flowerBed(0, 0)}</g><g class="hx-open">${ART.flowerBed(0, 1)}</g>`);
+    s += `<g transform="translate(150 50)"><g class="hx-leaf">${ART.piece("R", "wet")}</g></g>`;
+    // the water: from the cloud onto the leaf, off its tip, and down to the flower
+    const water = (d, cls) => `<path class="hx-w ${cls}" d="${d}" pathLength="1" fill="none" stroke="${ART.WATER_D}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path class="hx-w ${cls}" d="${d}" pathLength="1" fill="none" stroke="${ART.WATER}" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    s += water(`M150 -28V0Q150 ${50 + ART.SY} 200 ${50 + ART.SY}H250Q250 ${50 + ART.SY} 250 ${100 + 20}`, "hx-w1");
+    // the dotted drops showing where the rain would fall with no leaf: onto the lantern
+    s += `<g class="hx-guide">${[-6, 16, 38, 60, 82, 104].map((y) => `<path d="M150 ${y - 6}C145.5 ${y} 145.5 ${y + 4} 150 ${y + 4.5}C154.5 ${y + 4} 154.5 ${y} 150 ${y - 6}Z" fill="#4f8fc8"/>`).join("")}</g>`;
+    return `<svg viewBox="-12 -78 324 290" aria-hidden="true">${s}</svg>`;
   }
   $("how-pic").innerHTML = howPicture();
-  function openHow() { if (show) show.finish(); $("how-modal").hidden = false; $("how-modal").querySelector(".card").scrollTop = 0; $("how-close").focus({ preventScroll: true }); }
-  function closeHow() { $("how-modal").hidden = true; }
-  $("how-btn").onclick = openHow;
-  $("how-modal").addEventListener("click", () => { $("how-modal").hidden = true; });   // a tap anywhere closes it
+  fillHowPages();
+  function howPage(n) {
+    [1, 2, 3].forEach((k) => { $("how-p" + k).hidden = k !== n; });
+    $("how-modal").querySelector(".card").scrollTop = 0;
+    const b = $("how-p" + n).querySelector(".tool.primary"); if (b) b.focus({ preventScroll: true });
+  }
+  function openHow(page = 1) { if (show) show.finish(); $("new-modal").hidden = true; $("how-modal").hidden = false; howPage(page); }
+  function closeHow() { $("how-modal").hidden = true; setTimeout(newTips, 0); }
+  $("how-btn").onclick = () => openHow(1);
+  $("how-next").onclick = (ev) => { ev.stopPropagation(); howPage(2); };
+  $("how-next2").onclick = (ev) => { ev.stopPropagation(); howPage(3); };
+  $("how-back").onclick = (ev) => { ev.stopPropagation(); howPage(1); };
+  $("how-modal").addEventListener("click", () => { $("how-modal").hidden = true; setTimeout(newTips, 0); });   // a tap anywhere else closes it
+
+  // what this garden holds, by THINGS key
+  function thingsIn(p) {
+    const have = new Set();
+    for (const c of p.cells) {
+      if (c === "F") have.add("flower"); else if (c === "X") have.add("lantern"); else if (c === "C") have.add("caterpillar"); else if (c === "#") have.add("rock");
+      else if (Rain.isPiece(c)) { have.add("screwed"); have.add(pieceThing(c)); }
+    }
+    Object.keys(p.tray).forEach((t) => { if (p.tray[t]) have.add(pieceThing(t)); });
+    return THINGS.filter((k) => have.has(k));
+  }
+  function pieceThing(t) { return { L: "leaf", R: "leaf", G: "gutter", S: "splitter", B: "bucket" }[t]; }
+  // the first time something turns up, a little card shows its picture and one line (never during a show or a pop-up)
+  function newTips() {
+    if (!game || game.solved || show || raining || modalOpen()) return;
+    const fresh = thingsIn(game.puzzle).filter((k) => !store.seen[k]);
+    if (!fresh.length) return;
+    fresh.forEach((k) => { store.seen[k] = 1; }); saveStore();
+    $("new-title").textContent = fresh.length === 1 ? `New: the ${THING[fresh[0]].name.toLowerCase()}` : "New in this garden";
+    $("new-list").innerHTML = fresh.map((k) => thingRow(k)).join("");
+    $("new-modal").hidden = false;
+    $("new-close").focus({ preventScroll: true });
+  }
+  $("new-modal").addEventListener("click", () => { $("new-modal").hidden = true; });   // a tap anywhere closes it
 
   /* ---------- buttons ---------- */
   function ask(text, yes) {
@@ -769,6 +867,7 @@
       if (!$("confirm-modal").hidden) $("confirm-no").click();
       else if (!$("win-modal").hidden) $("admire-btn").click();
       else if (!$("how-modal").hidden) closeHow();
+      else if (!$("new-modal").hidden) $("new-modal").hidden = true;
       else if (sel) select(sel);
       return;
     }
@@ -786,20 +885,122 @@
   document.querySelectorAll("#diff-seg button").forEach((b) => { b.onclick = () => { if (b.dataset.diff !== store.diff || !game) switchTo({ diff: b.dataset.diff }); }; });
   window.addEventListener("pagehide", () => persist());
 
-  /* ---------- the wall: a rainy-day garden wall, soft blue-green, with fallen leaves and raindrops ---------- */
+  /* ---------- the scene round the garden (glow-up 2026-12-29): a rainy-day kitchen garden ----------
+   A soft rain sky with house clouds over a clipped hedge and a lawn. The lawn's edge runs just under the pond, so the
+   board sits in it; house trees (trees.js) stand on the hedge line and flower clumps (props.js) on the lawn. Everything
+   is placed at runtime only where nothing is: never behind a button, the pickers, the sign, the tip, the tray or the
+   board, never cut by the screen's edge. Flat fills, one outline, no stripes. */
+  const SCENE_UI = ".hf-btn, .hf-plate, .seg, .status, #board-wrap, .hint-slot, .hint-toast:not([hidden]), .tray, .rain-btn, .tools .tool";   // (the tip's slot is kept clear even while it's empty)
+  let wallKey = "";
   function drawWall() {
-    const w = innerWidth, h = innerHeight, svg = $("page-wall"), r = Rain.rng(7373);
-    let s = `<rect width="${w}" height="${h}" fill="#d4e8f0"/>`;
-    for (let i = 0; i < Math.ceil((w * h) / 90000) + 3; i++) {
-      const x = r() * w, y = r() * h, rr = 60 + r() * 90;
-      s += `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${rr.toFixed(0)}" ry="${(rr * 0.7).toFixed(0)}" fill="${i % 2 ? "#cde3ec" : "#d9ebf2"}"/>`;
+    const w = innerWidth, h = innerHeight, svg = $("page-wall");
+    const br = wrap.getBoundingClientRect(), rects = (sel) => [...document.querySelectorAll(sel)].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height);
+    const busy = rects(SCENE_UI), solid = rects(SCENE_UI.replace(", .hint-slot", "")), flank = rects(SCENE_UI.replace(", #board-wrap", ""));   // solid: what low ground detail must miss
+    const key = [w, h, ...busy.map((r) => [r.left, r.top, r.width, r.height].map(Math.round).join(","))].join("|");
+    if (key === wallKey) return;
+    wallKey = key;
+    const r = Rain.rng(7373 + Math.round(w) * 7 + Math.round(h));
+    const side = br.width && br.right > w * 0.55 && br.left > w * 0.3;   // the garden on the right (phones sideways, big iPads)
+    const hz = Math.round(br.height ? Math.min(h - 40, br.bottom - (side ? 0 : 6)) : h * 0.75);   // the lawn's edge
+    const hitIn = (list) => (x0, y0, x1, y1, pad = 8) => x0 < 10 || y0 < 6 || x1 > w - 10 || y1 > h - 10 || list.some((b) => x0 < b.right + pad && x1 > b.left - pad && y0 < b.bottom + pad && y1 > b.top - pad);
+    // tall things (trees, flowers, clouds) keep clear of everything, the tip's slot included; the lawn's own low
+    // detail (tufts, stepping stones) may lie in the empty slot but never under a tip that is showing (the scene is
+    // laid again whenever a tip comes or goes)
+    const hit = hitIn(busy), hitLow = hitIn(solid);
+    const O = ART.O;
+    let s = `<rect width="${w}" height="${h}" fill="#d3e5ef"/>`;
+    // the hedge along the lawn's edge: one bumpy outlined shape, with a lighter band of sunlit leaves
+    let hedge = `M-10 ${hz + 6}`, x = -10;
+    while (x < w + 10) { const bw = 26 + r() * 16, bh = 12 + r() * 9; hedge += `Q${(x + bw / 2).toFixed(1)} ${(hz - 26 - bh).toFixed(1)} ${(x + bw).toFixed(1)} ${(hz - 24).toFixed(1)}`; x += bw; }
+    hedge += `L${w + 10} ${hz + 6}Z`;
+    // house trees behind the hedge, only where they are seen whole (not behind the board or anything else)
+    const trees = [];
+    for (let t = 0, n = 0; t < 60 && n < Math.ceil(w / 150); t++) {
+      const sc = (side ? 1.5 : 1.25) + r() * 0.5, tx = 20 + r() * (w - 40), tw = 36 * sc, th = 48 * sc;
+      if (hit(tx - tw * 0.6, hz - 22 - th, tx + tw * 0.6, hz - 18, 20) || trees.some(([px]) => Math.abs(px - tx) < tw * 0.8)) continue;
+      trees.push([tx, sc]); n++;
+      busy.push({ left: tx - tw * 0.6, right: tx + tw * 0.6, top: hz - 22 - th, bottom: hz - 14 });   // flowers keep off the trees
     }
-    const n = Math.ceil((w * h) / 9000);
-    for (let i = 0; i < n; i++) {
-      const x = r() * w, y = r() * h, t = r();
-      if (t < 0.32) s += `<path transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${(r() * 180) | 0}) scale(${(0.8 + r() * 0.4).toFixed(2)})" d="M-9 0C-5 -6.5 5 -6.5 9 0 5 6.5 -5 6.5 -9 0Z" fill="${r() < 0.5 ? "#b9d9b0" : "#c4dfa6"}"/>`;
-      else if (t < 0.7) s += `<path transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(0.55)" d="M0-10C4 -4.5 7.5-0.5 7.5 3.2A7.5 7.5 0 0 1-7.5 3.2C-7.5-0.5-4-4.5 0-10Z" fill="#b3d3e6"/>`;
-      else s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1.4 + t * 1.4).toFixed(2)}" fill="#bcd8e4"/>`;
+    trees.sort((a, b) => a[1] - b[1]).forEach(([tx, sc], k) => { s += HOUSE_TREES.svg(["oak", "apple", "blossom", "oak", "pine", "birch"][k % 6], tx.toFixed(1), hz - 20, sc.toFixed(2), (k * 0.37 + 0.1) % 1); });
+    s += `<path d="${hedge}" fill="#76b664" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    s += `<path d="${hedge.replace(/Q([\d.]+) ([\d.-]+) /g, (m0, a, b2) => `Q${a} ${(+b2 + 8).toFixed(1)} `).replace(/L[\d.]+ [\d.]+Z$/, "")}" fill="none" stroke="#93cc7c" stroke-width="5" stroke-linecap="round"/>`;
+    // the lawn, and tufts of grass on it
+    s += `<rect x="-4" y="${hz - 4}" width="${w + 8}" height="${h - hz + 8}" fill="#b4d88e" stroke="${O}" stroke-width="2.4"/>`;
+    for (let k = 0; k < Math.ceil((w * (h - hz)) / 2600); k++) {
+      const tx = r() * w, ty = hz + 10 + r() * (h - hz - 14);
+      if (hitLow(tx - 6, ty - 8, tx + 6, ty, 2)) continue;
+      s += `<path d="M${(tx - 4).toFixed(0)} ${ty.toFixed(0)}l-2 -6M${tx.toFixed(0)} ${ty.toFixed(0)}v-8M${(tx + 4).toFixed(0)} ${ty.toFixed(0)}l2 -6" stroke="#8fc070" stroke-width="2.4" stroke-linecap="round"/>`;
+    }
+    const stone = (px, py, rx, ry, k) => `<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${["#ddd3c2", "#d2c8b7", "#e3d8c3"][k % 3]}" stroke="${O}" stroke-width="2.4"/><path d="M${(px - rx * 0.5).toFixed(1)} ${(py - ry * 0.2).toFixed(1)}q${(rx * 0.3).toFixed(1)} ${(-ry * 0.45).toFixed(1)} ${(rx * 0.7).toFixed(1)} ${(-ry * 0.5).toFixed(1)}" fill="none" stroke="#efe7d8" stroke-width="2.4" stroke-linecap="round"/>`;
+    // the pond's two ends on the page (the pond runs from -6 to W+6 in the board's own units)
+    const vb = geo ? geo.vb.split(" ").map(Number) : [-22, 0, 544, 1], ux = br.width / vb[2];
+    const bW = vb[2] + 2 * vb[0], pondL = br.left + (-6 - vb[0]) * ux, pondR = br.left + (bW + 6 - vb[0]) * ux;
+    // a round hedge bush with a low flower clump in front, at each end of the pond
+    let pathFrom = br.left;   // where a sideways path may start: left of the board and the left bush
+    [[-1, pondL], [1, pondR]].forEach(([m, end], j) => {
+      // one size for the board it stands by: never taller than the pond (so it stays clear of the stone kerb above)
+      const room = m < 0 ? end - 10 : w - 10 - end, sc = Math.min(1.9, (72 * ux - 6) / 16, (room - 3) / 24), bw = 24 * sc;
+      const bx = end + m * (bw / 2 + 2), by = br.bottom + 1, cs = Math.min(32, sc * 15), cx = Math.max(10 + cs / 2, Math.min(w - 10 - cs / 2, bx + m * bw * 0.42));
+      if (sc < 0.9 || bx - bw / 2 < 8 || bx + bw / 2 > w - 8 || hitIn(flank)(bx - bw / 2, by - 16 * sc, bx + bw / 2, by, 6)) return;
+      s += HOUSE_TREES.svg("shrub", bx.toFixed(1), by.toFixed(1), sc.toFixed(2), 0.3 + j * 0.4);
+      const bb = { left: bx - bw / 2 - 4, right: bx + bw / 2 + 4, top: by - 16 * sc - 4, bottom: by + 8 }; busy.push(bb); solid.push(bb); if (m < 0) pathFrom = Math.min(pathFrom, bb.left);   // the path and flowers keep off it
+      if (window.HOUSE_PROPS && cx - cs / 2 >= 9 && cx + cs / 2 <= w - 9 && !hitIn(flank)(cx - cs / 2, by + 3 - cs, cx + cs / 2, by + 3, 6)) s += HOUSE_PROPS.svg("wildflowers", { x: cx, y: by + 3, size: cs, variant: j * 2 });
+    });
+    if (!side && br.width) {
+      // phones upright: five big stepping stones in one even curve, from the pond's foot down to the lawn beside the
+      // tray, each a little smaller than the last; a stone that would come within 12px of the UI or a showing tip is
+      // left out rather than squeezed in
+      const tr = document.querySelector(".tray-row").getBoundingClientRect(), tray = document.querySelector(".tray").getBoundingClientRect();
+      const gapL = tray.left - 8, gapR = w - 8 - document.querySelector(".rain-btn").getBoundingClientRect().right, dir = gapR > gapL + 4 ? 1 : -1;
+      const gap = dir < 0 ? gapL : gapR, x2 = gap >= 44 ? (dir < 0 ? 4 + gap / 2 : w - 4 - gap / 2) : (dir < 0 ? 30 : w - 30);
+      const x0 = dir < 0 ? pondL + br.width * 0.2 : pondR - br.width * 0.2, y0 = br.bottom + 22, y2 = Math.min(h - 18, tr.top + tr.height / 2);
+      const x1 = x2, y1 = y0 + 8;
+      const path = [];
+      for (let k = 0; k < 5; k++) {
+        const t = k / 4, px = (1 - t) * (1 - t) * x0 + 2 * t * (1 - t) * x1 + t * t * x2, py = (1 - t) * (1 - t) * y0 + 2 * t * (1 - t) * y1 + t * t * y2;
+        const rx = Math.min(19 - k * 1.6, gap >= 44 && k >= 3 ? gap / 2 - 9 - k : 99), ry = rx * 0.5;
+        if (rx < 10 || hitLow(px - rx, py - ry, px + rx, py + ry, 12)) continue;
+        path.push([px, py, rx, ry, k]);
+      }
+      // the path is laid whole or not at all (a showing tip can hide it), never as a stray stone or two
+      if (path.length >= 4) path.forEach(([px, py, rx, ry, k]) => {
+        s += stone(px, py, rx, ry, k);
+        busy.push({ left: px - rx, right: px + rx, top: py - ry, bottom: py + ry });   // flowers and trees keep off the path
+      });
+    } else {
+      // garden at the side: six big stepping stones in one gentle curve, from the pond's foot out across the lawn
+      const pathY = hz + Math.min(h - hz - 22, 22 + r() * 10), big = w >= 1000 ? 1.25 : 1, path = [];
+      for (let k = 0; k < 6; k++) {
+        const rx = (19 - k * 1.1) * big, ry = rx * 0.5, px = pathFrom - 14 - rx - k * 44 * big, py = Math.min(h - 14, pathY + k * k * 0.9 - k * 2);
+        if (px - rx < 14 || hitLow(px - rx, py - ry, px + rx, py + ry, 10)) continue;
+        path.push([px, py, rx, ry, k]);
+      }
+      if (path.length >= 4) path.forEach(([px, py, rx, ry, k]) => { s += stone(px, py, rx, ry, k); busy.push({ left: px - rx - 6, right: px + rx + 6, top: py - ry - 6, bottom: py + ry + 6 }); });
+    }
+    // a house tree or two standing on the lawn itself, when the lawn has the room (phones held upright)
+    for (let t = 0, n = 0; t < 80 && n < 2; t++) {
+      const sc = 1.1 + r() * 0.3, tx = 20 + r() * (w - 40), ty = hz + 56 * sc + r() * Math.max(0, h - hz - 60 * sc);
+      if (hit(tx - 19 * sc, ty - 50 * sc, tx + 19 * sc, ty + 2, 14) || trees.some(([px]) => Math.abs(px - tx) < 64 * sc)) continue;
+      trees.push([tx, sc]); n++;
+      s += HOUSE_TREES.svg(["apple", "oak"][n % 2], tx.toFixed(1), ty.toFixed(1), sc.toFixed(2), 0.2 + n * 0.3);
+    }
+    // flower clumps on the lawn (house props), where there's room for them whole
+    if (window.HOUSE_PROPS) {
+      const kinds = [["tulips", 0], ["wildflowers", 1], ["sunflower", 0], ["tulips", 2], ["wildflowers", 0], ["tulips", 1], ["wildflowers", 2]], placed = [];
+      for (let t = 0, n = 0; t < 400 && n < Math.ceil(w / 70); t++) {
+        const [name, v] = kinds[n % kinds.length], size = (name === "sunflower" ? 56 : 40) * (w >= 700 ? 1.3 : 1);
+        const px = 10 + r() * (w - 20), py = hz + 14 + r() * Math.max(0, h - hz - 20);
+        if (px - size * 0.62 < 12 || px + size * 0.62 > w - 12 || hit(px - size / 2, py - size, px + size / 2, py, 12) || placed.some(([a, b, , , sz]) => Math.abs(a - px) < (size + sz) * 0.6 && Math.abs(b - py) < (size + sz) * 0.45)) continue;
+        placed.push([px, py, name, v, size]); n++;
+      }
+      placed.sort((a, b) => a[1] - b[1]).forEach(([px, py, name, v, size]) => { s += HOUSE_PROPS.svg(name, { x: px, y: py, size, variant: v }); });
+    }
+    // house clouds in the open sky (cream, one outline, flat bottom), never behind the header or the board
+    for (let k = 0, t = 0; k < Math.ceil(w / 330) && t < 300; t++) {
+      const cw = (w >= 700 ? 90 : 62) * (0.8 + r() * 0.4), ch = cw * 0.5, cx = r() * (w - cw), cy = 8 + r() * Math.max(0, Math.min(hz - 80, h * 0.34) - ch);
+      if (hit(cx - 6, cy - 4, cx + cw + 6, cy + ch + 4, 14)) continue;
+      s += `<g transform="translate(${(cx + cw / 2).toFixed(1)} ${(cy + ch * 0.6).toFixed(1)}) scale(${(cw / 104).toFixed(3)})"><path d="M-40 14C-52 14 -52 -2 -39 -4C-33 -20 -14 -24 -4 -16C6 -28 30 -24 36 -6C50 -6 52 14 40 14Z" fill="#fffaf3" stroke="${O}" stroke-width="${(2.4 * 104 / cw).toFixed(2)}" stroke-linejoin="round"/></g>`;
+      busy.push({ left: cx - 30, right: cx + cw + 30, top: cy - 20, bottom: cy + ch + 20 }); k++;
     }
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
     svg.innerHTML = s;
@@ -811,17 +1012,19 @@
   /* ---------- start ---------- */
   if (DEMO) {
     store.seenHow = true; store.games = {}; store.next = {};
+    store.seen = Q.get("tips") ? {} : Object.fromEntries(THINGS.map((t) => [t, 1]));
     if (Rain.SIZES[Q.get("size")]) store.size = Q.get("size");
     if (DIFF_NAME[Q.get("diff")]) store.diff = Q.get("diff");
     syncPickers();
-    const p = Rain.generate(store.size, store.diff, +(Q.get("seed") || 4242));
+    const lz = Q.get("lesson"), p = Rain.generate(store.size, store.diff, +(Q.get("seed") || 4242), lz ? +lz - 1 : undefined);
     const g = freshGame(p);
     if (DEMO === "mid") p.sol.slice(0, Math.max(0, p.sol.length - (+Q.get("left") || 1))).forEach(([i, t]) => { g.pl[i] = t; });
     startGame(g);
     if (DEMO === "solved") setTimeout(() => window.__rain.solveIt(true), 0);
   } else {
     openCurrent();
-    if (!store.seenHow) { openHow(); store.seenHow = true; saveStore(); }
+    // the first visit opens How to play, whose worked example shows the leaf, the flower and the lantern
+    if (!store.seenHow) { ["leaf", "flower", "lantern"].forEach((k) => { store.seen[k] = 1; }); openHow(1); store.seenHow = true; saveStore(); }
   }
 
   // test hooks (the smoke robot, the checker and the console)
@@ -835,6 +1038,52 @@
       drawCells(null); renderTray(); persist();
       if (instant) { game.tries++; record(); win(); if (show) show.finish(); return 1; }
       return 1;
+    },
+    // the flip check (smoke hook "flip-check", 2026-12-29: a left leaf drew as a right leaf while it popped in). Puts
+    // every piece, in every direction, dry, wet and screwed down, into an empty cell with the real placing pop, then
+    // stops its animations at several moments and checks every shape sits in the same place, relative to the cell's
+    // drawing, as it does once settled: a pop may grow and shrink the drawing, never mirror it or move a part of it.
+    async flipCheck() {
+      if (!game) return { ok: false, bad: ["no game"] };
+      if (!$("how-modal").hidden) closeHow();
+      stopShow(); stopRain(); shown = null; clearWater();
+      const p = game.puzzle, keep = game.pl.slice(), bad = [];
+      const open = []; for (let i = 0; i < p.w * p.h; i++) if (p.cells[i] === ".") open.push(i);
+      // a left-edge, a middle and a right-edge cell, so every direction is drawn where it can really go
+      const spots = [open.find((i) => i % p.w === 0), open.find((i) => i % p.w === Math.floor(p.w / 2)), open.find((i) => i % p.w === p.w - 1)].filter((i) => i != null);
+      const shapes = (g) => {
+        const box = g.getBoundingClientRect();
+        return [...g.querySelectorAll("path, circle, ellipse, rect")].map((e) => { const r = e.getBoundingClientRect(); return [(r.left + r.right) / 2 - box.left, (r.top + r.bottom) / 2 - box.top].map((v, k) => v / ((k ? box.height : box.width) || 1)); });
+      };
+      // every piece in every direction, dry, wet and screwed down; and the garden's own things that pop when the rain reaches them
+      const cases = [];
+      Rain.TYPES.forEach((t) => ["dry", "wet", "fixed"].forEach((how) => cases.push([LONG[t], how, () => ART.piece(t, how === "wet" ? "wet" : "dry", how === "fixed", how === "wet" && t === "B")])));
+      [0, 1, 2].forEach((st) => cases.push(["flower", "stage " + st, () => ART.flowerBed(1, st)]));
+      ["dry", "flood"].forEach((lk) => cases.push(["flower", lk, () => ART.flowerBed(2, 0, lk)]));
+      ["", "splash"].forEach((lk) => { cases.push(["lantern", lk || "still", () => ART.lantern(lk)]); cases.push(["caterpillar", lk || "asleep", () => ART.caterpillar(lk)]); });
+      for (const i of spots) for (const [t, how, art] of cases) {
+        const g = cellG(i); if (!g) continue;
+        g.innerHTML = art();
+        g.classList.remove("pop"); void g.getBoundingClientRect(); g.classList.add("pop");
+        // the pop (on whatever it reached); the caterpillar's drifting "z" and other loops are held still
+        const all = g.getAnimations({ subtree: true }), anims = all.filter((a) => a.animationName === "pop-in");
+        all.filter((a) => !anims.includes(a)).forEach((a) => { a.pause(); a.currentTime = 0; });
+        if (!anims.length && !reduceMotion()) { bad.push(`${t} ${how} cell ${i}: no pop`); continue; }
+        anims.forEach((a) => a.pause());
+        const len = Math.max(...anims.map((a) => (a.effect && a.effect.getComputedTiming().endTime) || 0), 1);
+        anims.forEach((a) => { a.currentTime = len; });
+        const end = shapes(g);
+        for (const f of [0, 0.15, 0.35, 0.6, 0.85]) {
+          anims.forEach((a) => { a.currentTime = len * f; });
+          const now = shapes(g);
+          const off = now.reduce((m, [x, y], k) => Math.max(m, Math.abs(x - end[k][0]), Math.abs(y - end[k][1])), 0);
+          if (off > 0.06) { bad.push(`${t} ${how} in cell ${i} at ${Math.round(f * 100)}% of its pop (off by ${off.toFixed(2)})`); break; }
+        }
+        all.forEach((a) => a.cancel());
+        g.classList.remove("pop");
+      }
+      game.pl = keep; drawCells(null); renderTray();
+      return { ok: !bad.length, checked: spots.length * cases.length, bad };
     },
     demoWin() {
       if (!game || game.solved) return 0;
