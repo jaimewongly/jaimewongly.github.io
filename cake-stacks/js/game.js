@@ -141,6 +141,7 @@
         const corner = k < 0 ? (R === 0 ? (C === 0 ? 0 : 1) : (C === 0 ? 2 : 3)) : -1;   // the counter's corners hold little props
         el.className = "clue" + (k >= 0 ? " " + SIDES[Math.floor(k / n)] : " corner c" + corner);
         if (k >= 0) { clueEls[k] = el; el.dataset.k = k; }
+        else if (ART.corner) { const pic = ART.corner(corner); if (pic) { el.innerHTML = pic; el.classList.add("prop"); } }   // glow-up 6: house props
       }
       el.style.gridArea = `${R + 1} / ${C + 1}`;
       b.appendChild(el);
@@ -162,6 +163,36 @@
     const cell = Math.floor(Math.max(20, Math.min(cap, (Math.min(w, 820, h) - chrome) / (n + 2 * CL))));
     document.documentElement.style.setProperty("--cell", cell + "px");
     document.documentElement.style.setProperty("--clue", Math.round(cell * CL) + "px");
+    drawRoom();
+  }
+  // the bakery behind the page (glow-up 6, 2026-12-29; js/art.js room): on phones the wainscot starts in the gap under
+  // the counter and the floor only comes when there's room under the buttons; on a sideways iPad the counter stands on
+  // the floor. Shelves go only in open wall, clear of every control. It never makes the page longer.
+  const SIDEWAYS = matchMedia("(min-width: 700px) and (min-height: 700px) and (orientation: landscape)");
+  let roomT = 0;
+  function drawRoom() { cancelAnimationFrame(roomT); roomT = requestAnimationFrame(paintRoom); }
+  function paintRoom() {
+    const el = $("room"); if (!el || !ART.room) return;
+    const W = document.documentElement.clientWidth, H = innerHeight, sy = scrollY, holes = [];
+    const box = (q) => { const r = document.querySelector(q); return r && r.getBoundingClientRect(); };
+    document.querySelectorAll(".hf-plate, .hf-btn, .tab, .pill, #board, .key, .controls .btn, #hint").forEach(e => {
+      const r = e.getBoundingClientRect(); if (r.width && r.height) holes.push([r.left, r.top + sy, r.width, r.height]); });
+    const hint = box("#hint"), last = Math.max(box(".controls").bottom, hint && hint.height ? hint.bottom : 0) + sy;
+    const total = Math.max(H, document.documentElement.scrollHeight), b = box("#board"), top = box(".awning").bottom + sy + 4;
+    let o;
+    if (SIDEWAYS.matches) {   // the counter stands on the floor; the plants stand in the side columns
+      const floorTop = Math.max(b.bottom + sy - 14, total - 74);
+      // the chair rail stays under everything in the side columns (never through a line of the tip)
+      const sides = holes.filter(([x, , w2]) => x + w2 < b.left || x > b.right).map(([, y, , h2]) => y + h2);
+      o = { floorTop, wainTop: Math.max(floorTop - Math.min(150, H * 0.22), Math.max(0, ...sides) + 14) };
+    } else {
+      const padTop = box(".pad").top + sy, under = b.bottom + sy;
+      const wainTop = Math.round(Math.min(padTop - 8, under + Math.max(10, (padTop - under) / 2)));
+      o = { wainTop, floorTop: total - last >= 70 ? Math.max(wainTop + 60, total - 70) : total + 20 };
+    }
+    el.setAttribute("viewBox", `0 0 ${W} ${Math.round(total)}`);
+    el.style.width = W + "px"; el.style.height = Math.round(total) + "px";
+    el.innerHTML = ART.room(W, Math.round(total), Object.assign(o, { holes, top }));
   }
   window.addEventListener("resize", fitBoard);
   window.addEventListener("load", fitBoard);

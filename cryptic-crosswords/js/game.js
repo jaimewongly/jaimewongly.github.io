@@ -279,6 +279,7 @@
     document.body.classList.remove("playing", "kb-scroll");
     drawPicker();
     window.scrollTo(0, 0);
+    if (window.TeaRoom) TeaRoom.draw();   // glow-up 7: the tea room behind the page
   }
   function drawPicker() {
     const all = loadAll();
@@ -924,6 +925,7 @@
     }
     const size = Math.max(18, Math.min(pad ? 72 : 58, Math.floor(Math.min(w / M.C, h / M.R))));   // 18: the tools still clear the keys on a small phone
     document.documentElement.style.setProperty("--cell", size + "px");
+    if (window.TeaRoom) TeaRoom.draw();
   }
   addEventListener("resize", () => { layout(); fit(); });
 

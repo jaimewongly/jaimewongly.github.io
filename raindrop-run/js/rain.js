@@ -40,6 +40,17 @@ self.Rain = (function () {   // self: the page, or the worker that makes puzzles
     hard: { clouds: { small: [2, 2], big: [2, 3] }, pieces: { small: [4, 5], big: [5, 6] }, types: "LRGSB",
       flowers: { small: [3, 3], big: [3, 4] }, rocks: { small: [1, 3], big: [2, 4] }, guards: { small: 5, big: 6 }, fixed: [1, 2], minNodes: 70 },
   };
+  // Easy Small's first gardens (2026-12-29): one new thing at a time, in this order, before Easy's full mix. A lesson only
+  // narrows what the maker may use (the pieces, which keep-dry things, rocks, screwed-down pieces); every lesson puzzle
+  // is still proven to have one answer that needs every piece. need: the new thing must really be in the garden.
+  const LESSONS = [
+    { name: "first", types: "LR", guards: "X", rocks: [0, 0], fixed: [0, 0], need: "X", clouds: [1, 1], pieces: [2, 2], flowers: [1, 1] },   // (with nothing to keep dry, no garden has only one answer)
+    { name: "lantern", types: "LR", guards: "X", rocks: [0, 0], fixed: [0, 0], need: "X" },
+    { name: "rock", types: "LR", guards: "X", rocks: [1, 2], fixed: [0, 0], need: "#" },
+    { name: "caterpillar", types: "LR", guards: "CX", rocks: [0, 2], fixed: [0, 0], need: "C" },
+    { name: "gutter", types: "LRG", guards: "XC", rocks: [0, 2], fixed: [0, 0], need: "G" },
+    { name: "screwed", types: "LRG", guards: "XC", rocks: [1, 2], fixed: [1, 1], need: "fixed" },
+  ];
   const BUDGET = 400000;   // solver steps: far more than a real puzzle needs, a safety stop
 
   function rng(seed) {   // mulberry32
@@ -202,10 +213,12 @@ self.Rain = (function () {   // self: the page, or the worker that makes puzzles
     for (const [it, wt] of list) { k -= wt; if (k <= 0) return it; }
     return list[list.length - 1][0];
   }
-  function tryMake(size, diff, r) {
+  function tryMake(size, diff, r, lesson) {
     const S = SIZES[size], D = DIFFS[diff], w = S.w, h = S.h, N = w * h;
+    const LS = lesson != null ? LESSONS[lesson] : null;
+    const types = LS ? LS.types : D.types, guardKinds = LS ? LS.guards : "XC";
     const cells = new Array(N).fill(".");
-    const nc = between(r, D.clouds[size]);
+    const nc = between(r, (LS && LS.clouds) || D.clouds[size]);
     const cols = [...Array(w).keys()];
     const clouds = [];
     while (clouds.length < nc) {
@@ -214,7 +227,7 @@ self.Rain = (function () {   // self: the page, or the worker that makes puzzles
       clouds.push(c);
     }
     clouds.sort((a, b) => a - b);
-    const nr = between(r, D.rocks[size]);
+    const nr = between(r, LS ? LS.rocks : D.rocks[size]);
     for (let k = 0, tries = 0; k < nr && tries < 50; tries++) {
       const i = w + Math.floor(r() * (N - w));
       if (cells[i] !== ".") continue;
@@ -222,7 +235,8 @@ self.Rain = (function () {   // self: the page, or the worker that makes puzzles
     }
     const P = { w, h, cells: cells.join(""), clouds, tray: {} };
     // plant the pieces where the rain runs
-    const nTray = between(r, D.pieces[size]), nFix = between(r, D.fixed), np = nTray + nFix;
+    const PC = (LS && LS.pieces) || D.pieces[size];
+    const nTray = between(r, PC), nFix = between(r, LS ? LS.fixed : D.fixed), np = nTray + nFix;
     const pl = new Array(N).fill("");
     const kinds = new Set();
     for (let k = 0; k < np; k++) {
@@ -234,12 +248,12 @@ self.Rain = (function () {   // self: the page, or the worker that makes puzzles
         if (cells[i] !== "." || pl[i] || !into[i]) continue;
         const rr = Math.floor(i / w), c = i % w, x = into[i];
         if (x.N && !x.side && rr < h - 1) {
-          if (D.types.includes("L") && c > 0) cand.push([[i, "L"], 3]);
-          if (D.types.includes("R") && c < w - 1) cand.push([[i, "R"], 3]);
-          if (D.types.includes("S") && c > 0 && c < w - 1) cand.push([[i, "S"], 2]);
-          if (D.types.includes("B") && rr > 0) cand.push([[i, "B"], 0.5]);
+          if (types.includes("L") && c > 0) cand.push([[i, "L"], 3]);
+          if (types.includes("R") && c < w - 1) cand.push([[i, "R"], 3]);
+          if (types.includes("S") && c > 0 && c < w - 1) cand.push([[i, "S"], 2]);
+          if (types.includes("B") && rr > 0) cand.push([[i, "B"], 0.5]);
         }
-        if (x.side && !x.N && D.types.includes("G") && c > 0 && c < w - 1) cand.push([[i, "G"], 4]);
+        if (x.side && !x.N && types.includes("G") && c > 0 && c < w - 1) cand.push([[i, "G"], 4]);
       }
       // at most four kinds of piece in one tray
       const ok = cand.filter(([[, t]]) => kinds.has(t) || kinds.size < 4);
@@ -248,10 +262,10 @@ self.Rain = (function () {   // self: the page, or the worker that makes puzzles
       pl[i] = t; kinds.add(t);
     }
     const planted = []; for (let i = 0; i < N; i++) if (pl[i]) planted.push(i);
-    if (planted.length < D.pieces[size][0]) return null;
+    if (planted.length < PC[0]) return null;
     // flowers where the planted streams run (one stream each), mostly low down and away from straight-down rain
     P.cells = cells.join("");
-    const nf = between(r, D.flowers[size]);
+    const nf = between(r, (LS && LS.flowers) || D.flowers[size]);
     for (let k = 0; k < nf; k++) {
       const s = sim(P, pl), cand = [];
       const into = {}; s.segs.forEach((g) => { into[g.i] = (into[g.i] || 0) + g.n; });
@@ -275,19 +289,21 @@ self.Rain = (function () {   // self: the page, or the worker that makes puzzles
       if (!placed) return null;
     }
     // some planted pieces may be made fixed (part of the garden); the rest go in the tray
-    const nfix = Math.min(nFix, planted.length - D.pieces[size][0]);
+    const nfix = Math.min(nFix, planted.length - PC[0]);
     const order = planted.slice().sort(() => r() - 0.5);
     for (let k = 0; k < nfix; k++) { const i = order[k]; cells[i] = pl[i]; pl[i] = ""; }
     const sol = []; const tray = {};
     for (let i = 0; i < N; i++) if (pl[i]) { sol.push([i, pl[i]]); tray[pl[i]] = (tray[pl[i]] || 0) + 1; }
     P.cells = cells.join(""); P.tray = tray;
-    if (sol.length < D.pieces[size][0] || sol.length > D.pieces[size][1]) return null;
+    if (sol.length < PC[0] || sol.length > PC[1]) return null;
     // a lantern or a caterpillar where the rain would fall with no pieces placed (but not where the answer's water runs)
     const sol0 = sim(P, pl), base = sim(P, null);
     const guardCell = (cands) => {
       if (!cands.length) return false;
+      if (!guardKinds) return false;
       const i = pick(r, cands);
-      cells[i] = r() < 0.5 ? "X" : "C"; P.cells = cells.join("");
+      // a lesson's new keep-dry thing comes first (the caterpillar lesson's first guard is a caterpillar)
+      cells[i] = guardKinds.length === 1 || (LS && guards === 0) ? guardKinds[0] : r() < 0.5 ? "X" : "C"; P.cells = cells.join("");
       return true;
     };
     const free = (wetA) => { const out = []; for (let i = 0; i < N; i++) if (wetA[i] && !sol0.wet[i] && cells[i] === "." && !pl[i]) out.push(i); return out; };
@@ -307,13 +323,18 @@ self.Rain = (function () {   // self: the page, or the worker that makes puzzles
     }
     if (nodes < D.minNodes) return null;
     if (base.win) return null;
-    return { w, h, cells: P.cells, clouds, tray, sol, size, diff, nodes };
+    if (LS && LS.need && !(LS.need === "fixed" ? /[LRGSB]/.test(P.cells) : LS.need === "G" ? tray.G : P.cells.includes(LS.need))) return null;
+    const out = { w, h, cells: P.cells, clouds, tray, sol, size, diff, nodes };
+    if (LS) out.lesson = lesson;
+    return out;
   }
-  function generate(size, diff, seed) {
+  // lesson: an index into LESSONS (Easy Small's first gardens), or nothing for the usual mix
+  function generate(size, diff, seed, lesson) {
     if (!SIZES[size]) size = "small";
     if (!DIFFS[diff]) diff = "easy";
+    if (!(Number.isInteger(lesson) && LESSONS[lesson] && size === "small" && diff === "easy")) lesson = null;
     for (let attempt = 0; attempt < 3000; attempt++) {
-      const p = tryMake(size, diff, rng((seed >>> 0) + attempt * 7919));
+      const p = tryMake(size, diff, rng((seed >>> 0) + attempt * 7919), lesson);
       if (p) { p.seed = seed >>> 0; p.attempt = attempt; return p; }
     }
     throw new Error("no puzzle");
@@ -337,5 +358,5 @@ self.Rain = (function () {   // self: the page, or the worker that makes puzzles
     } catch (e) { return false; }
   }
 
-  return { SIZES, DIFFS, TYPES, rng, row, sim, wins, solve, generate, valid, isPiece, typeAt };
+  return { SIZES, DIFFS, TYPES, LESSONS, rng, row, sim, wins, solve, generate, valid, isPiece, typeAt };
 })();
