@@ -24,7 +24,6 @@
 
   let diff = DIFFS.includes(save.diff) ? save.diff : "easy";
   let P = null, g = null, path = [], undo = [], won = false, show = null;
-  let elapsed = 0, runFrom = 0;   // ms played before, and when the clock last started (0 = stopped)
   let hintTo = -1, knotSet = new Set(), gapSet = new Set();
   const svg = $("board");
 
@@ -47,7 +46,7 @@
   const nextCells = () => { if (won) return []; const h = head(); return GEN.grid(P.C, P.R)[h].filter(canGo); };
 
   function setPuzzle(p, pth, t) {
-    P = p; path = pth && pth.length ? pth.slice() : [P.start]; elapsed = t || 0; runFrom = 0; undo = []; won = false; hintTo = -1;
+    P = p; path = pth && pth.length ? pth.slice() : [P.start]; hclock.reset((t || 0) / 1000); undo = []; won = false; hintTo = -1;
     knotSet = new Set(P.knots); gapSet = new Set(P.gaps.map(([a, b]) => Math.min(a, b) * N() + Math.max(a, b)));
     g = A.geo(P);
     svg.setAttribute("viewBox", `0 0 ${g.W} ${g.H}`);
@@ -84,16 +83,20 @@
     if (!P) return;
     save.games[diff] = { p: P, path, t: played(), won };
     write(KEY, save);
+    hclock.best = save.best[diff] ? save.best[diff] / 1000 : null;   // BEST on the clock: this difficulty's best (ms in the save)
   }
 
   // ---------------------------------------------------------------- the clock
-  const played = () => elapsed + (runFrom ? performance.now() - runFrom : 0);
+  // the house clock (house-clock.js, consistency pass 2026-12-30): TIME and this difficulty's BEST in the status strip.
+  // It starts with the vine's first peg, pauses by itself while the tab is hidden or a sheet is open, and the time
+  // played is kept with the trellis (t, in ms) and the bests in save.best[diff] (ms), as before.
+  const hclock = HOUSE_CLOCK.make({ el: $("clock") });
+  const played = () => hclock.sec * 1000;
   const fmt = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
-  function clock() { $("timeChip").textContent = fmt(played()); }
-  function run() { if (!runFrom && !won && !document.hidden) runFrom = performance.now(); }
-  function pause() { if (runFrom) { elapsed += performance.now() - runFrom; runFrom = 0; } }
-  setInterval(() => { if (runFrom) clock(); }, 500);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) { pause(); persist(); } else if (P && path.length > 1 && !won) run(); });
+  function clock() { hclock.render(); }
+  function run() { if (!hclock.running && !won) hclock.start(); }
+  function pause() { hclock.stop(); }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) persist(); });
 
   // ---------------------------------------------------------------- drawing
   let trailTo = null;
@@ -101,7 +104,7 @@
     $("gVine").innerHTML = A.vine(P, g, path, { done: won });
     $("gGlow").innerHTML = won ? "" : A.glows(g, nextCells());
     drawTop();
-    $("pegN").textContent = `${path.length} / ${N()}`;
+    HOUSE_STATUS.chip($("pegN"), [["Pegs", `${path.length}/${N()}`]]);
     $("undoBtn").disabled = won || path.length < 2;
     $("restartBtn").disabled = won ? false : path.length < 2;
     $("hintBtn").disabled = won;
@@ -162,7 +165,7 @@
   function restart() {
     if (show) { stopShow(); hideCard(); won = false; }
     if (path.length < 2 && !won) return;
-    won = false; undo = []; path = [P.start]; elapsed = 0; runFrom = 0; hintTo = -1;
+    won = false; undo = []; path = [P.start]; hclock.reset(0); hintTo = -1;
     $("gWin").innerHTML = ""; $("gWin").classList.remove("done"); hideCard();
     SND.rustle(); draw(); clock(); persist();
   }
@@ -424,6 +427,7 @@
   }
   function openHelp() { $("help").showModal(); $("help").scrollTop = 0; howPic(); }
   $("helpBtn").addEventListener("click", openHelp);
+  HOUSE_CLOCK.mountSwitch($("helpFoot"), $("helpClose"));   // "Show the clock", one switch for the whole arcade
   $("help").addEventListener("click", () => $("help").close());
   $("help").addEventListener("close", () => { clearInterval(howT); localStorage.setItem(HELP, "seen"); });
   $("plants").addEventListener("click", () => $("plants").close());
@@ -433,7 +437,10 @@
   $("undoBtn").addEventListener("click", doUndo);
   $("restartBtn").addEventListener("click", restart);
   $("hintBtn").addEventListener("click", hint);
-  $("newBtn").addEventListener("click", () => start(diff, true));
+  // New asks first while a vine is growing on the trellis (house rule); a finished or empty trellis just changes
+  $("newBtn").addEventListener("click", () => { if (!won && !show && path.length > 1) $("askNew").showModal(); else start(diff, true); });
+  $("askNew").addEventListener("close", () => { if ($("askNew").returnValue === "yes") start(diff, true); $("askNew").returnValue = ""; });
+  $("askNew").addEventListener("click", (e) => { if (e.target === $("askNew")) $("askNew").close(); });
   document.querySelectorAll("#diffSeg button").forEach((b) => b.addEventListener("click", () => { if (b.dataset.diff !== diff || won) { persist(); start(b.dataset.diff, false); } }));
   function soundBtn() { const on = SND.isOn(); $("soundBtn").setAttribute("aria-pressed", String(on)); $("soundBtn").setAttribute("aria-label", on ? "Sound on" : "Sound off"); }
   $("soundBtn").addEventListener("click", () => { SND.setOn(!SND.isOn()); soundBtn(); if (SND.isOn()) SND.pluck(3); });

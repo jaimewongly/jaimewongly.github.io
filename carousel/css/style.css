@@ -58,12 +58,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .tab.active { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
 .tabs.small .tab.active { background: var(--accent-2); box-shadow: 0 3px 0 var(--accent-2-deep); }
 
-.status { display: flex; gap: 8px; justify-content: center; margin: 10px 0 2px; }
-.pill { display: flex; align-items: center; gap: 6px; background: var(--cream); border-radius: 999px;
-  padding: 2px 12px; min-height: 34px; font-size: 17px; border: 2px solid #ecd9c6; }
-.pill b { font-weight: 600; font-variant-numeric: tabular-nums; }
-.pill .lbl { color: var(--ink-soft); font-size: 14px; }
-.pill.over b { color: var(--ink-soft); }
+/* New at the left end of the difficulty row (house rule, consistency pass 2026-12-30), then the status strip */
+.optrow .hs-new { flex: none; min-height: 38px; padding: 0 13px 0 9px; }
+#app > .hs-strip { --hs-ink: var(--ink); width: min(100%, 420px); margin: 10px auto 2px; padding: 0 2px; flex-wrap: wrap; row-gap: 4px; }
+.hs-chip.over .hs-v { opacity: .7; }
+@media (max-width: 430px), (max-height: 500px) { #num { display: none; } }   /* phones: SOLVED makes way for the clock and its best (it shows on iPads) */
+.ask { max-width: 360px; text-align: center; }
+.ask-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
 
 /* ---------- board ---------- */
 .board-wrap { flex: 1; min-height: 0; display: flex; padding: 4px 0 4px; }
@@ -177,8 +178,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ---------- small screens ---------- */
 @media (max-width: 520px) {
   .tab { padding: 0 11px; font-size: 15px; min-height: 36px; }
-  .status { margin: 8px 0 2px; gap: 6px; }
-  .pill { font-size: 16px; padding: 1px 9px; min-height: 32px; }
+  #app > .hs-strip { margin: 8px auto 2px; }
+  .optrow .hs-new { min-height: 36px; }
   .controls { gap: 6px; }
   .btn { padding: 0 9px; font-size: 15.5px; }
   .hint { font-size: 13.5px; margin-top: 6px; }
@@ -202,9 +203,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (min-width: 700px) and (min-height: 1000px) {
   .optrow { width: min(100%, 520px); }
   .tab { min-height: 44px; font-size: 18.5px; padding: 0 16px; }
-  .status { gap: 12px; margin-top: 14px; }
-  .pill { min-height: 40px; font-size: 20px; padding: 2px 15px; }
-  .pill .lbl { font-size: 16.5px; }
+  #app > .hs-strip { width: min(100%, 520px); margin-top: 14px; }
+  .optrow .hs-new { min-height: 44px; }
   .mvrow { gap: 16px; margin: 10px 0 12px; }
   .mvlbl { font-size: 17px; }
   .mv { width: 56px; height: 48px; }

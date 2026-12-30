@@ -21,6 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
     /* Shunting Yard: a railway-red title on the cream plate; a little engine puffs on the plate's corner */
@@ -29,7 +30,7 @@
     .hf-plate { overflow: visible; }
     .hf .sound-btn svg { stroke: #5a4636; } .hf .sound-btn .spk { fill: #fffaf3; } .hf .sound-btn .mute { stroke: #e0574b; }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=9">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='2' y='2' width='36' height='36' rx='9' fill='%23cfe3a6' stroke='%237a4e32' stroke-width='2.5'/%3E%3Crect x='5' y='16' width='14' height='10' rx='2' fill='%23ff7a6b' stroke='%237a4e32' stroke-width='1.6'/%3E%3Crect x='21' y='16' width='14' height='10' rx='2' fill='%235f92d8' stroke='%237a4e32' stroke-width='1.6'/%3E%3Ccircle cx='10' cy='21' r='2.6' fill='%234f4466'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -45,6 +46,8 @@
           </button></div>
         </div>
         <div class="pickers">
+          <!-- house rule (consistency pass 2026-12-30): New at the left end of the picker row, then one status strip -->
+          <button class="tool primary hs-new" id="new-btn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
           <div class="seg" id="size-seg" role="radiogroup" aria-label="How many cars">
             <button data-size="small" role="radio">4 cars</button>
             <button data-size="large" role="radio">5 cars</button>
@@ -55,8 +58,9 @@
             <button data-diff="hard" role="radio">Hard</button>
           </div>
         </div>
+        <div class="hs-strip"><div class="hs-left"><span class="hs-chip" id="moves"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
         <div class="sign">
-          <div class="sign-head"><span class="sign-to">To town</span><span class="sign-moves">Moves <b id="moves">0</b> <span class="par" id="par"></span></span></div>
+          <div class="sign-head"><span class="sign-to">To town</span></div>
           <div class="order" id="order" role="img"></div>
         </div>
       </header>
@@ -68,9 +72,8 @@
 
       <nav class="tools">
         <button class="tool" id="undo-btn"><i data-hi="undo"></i> Undo</button>
-        <button class="tool" id="restart-btn">Restart</button>
         <button class="tool" id="hint-btn"><i data-hi="hint"></i> Hint</button>
-        <button class="tool primary" id="new-btn">New puzzle</button>
+        <button class="tool" id="restart-btn"><i data-hi="restart"></i> Restart</button>
       </nav>
     </section>
   </div>
@@ -111,12 +114,13 @@
         <div class="how-dots" id="how-dots" aria-hidden="true"></div>
         <button class="tool primary" id="how-next">Next</button>
       </div>
-      <div class="how-cb"><button class="cb-sw" id="marks-btn" role="switch" aria-checked="false"><span class="sw" aria-hidden="true"></span>Colour-blind marks</button></div>
+      <div class="how-cb" id="how-cb"><button class="cb-sw" id="marks-btn" role="switch" aria-checked="false"><span class="sw" aria-hidden="true"></span>Colour-blind marks</button></div>
     </div>
   </div>
 
   <script src="../house/js/house-kit.js?v=20261229care"></script>
-  <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-icons.js?v=20261230consd"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="../house/js/trees.js?v=20261225c"></script>
   <script src="js/yard.js?v=3"></script>
   <script src="js/mascot-kit.js?v=3"></script>
@@ -125,7 +129,7 @@
   <script src="../house/js/winfx.js?v=20261224"></script>
   <script src="js/winsound.js?v=3"></script>
   <script src="js/sound.js?v=3"></script>
-  <script src="js/app.js?v=5"></script>
+  <script src="js/app.js?v=9"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

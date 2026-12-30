@@ -41,25 +41,24 @@
   /* ---------- game state ---------- */
   let game = null;   // { key, puzzle, counts, undo, elapsed, solved, seed, winId }
   let g = null;      // Hashi graph
-  let runStart = null;
+  // the house clock (house-clock.js) counts the time: it pauses by itself while the tab is hidden or a card is
+  // open, and the arcade's "Show the clock" switch can hide it. game.elapsed and the bests stay in milliseconds.
+  const clock = HOUSE_CLOCK.make({ el: $('clock') });
   let focus = null;  // island for "show group"
   let geo = Theme.geometry();
   const keyOf = () => `${store.size}-${store.diff}`;
 
   /* ---------- timer ---------- */
-  function elapsed() { return game ? game.elapsed + (runStart ? performance.now() - runStart : 0) : 0; }
   function fmt(ms) {
     const s = Math.floor(ms / 1000), m = Math.floor(s / 60), h = Math.floor(m / 60);
     const ss = String(s % 60).padStart(2, '0');
     return h ? `${h}:${String(m % 60).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
   }
   const modalOpen = () => [...document.querySelectorAll('.modal')].some((m) => !m.hidden);
-  function pauseTimer() { if (runStart && game) { game.elapsed += performance.now() - runStart; runStart = null; } }
+  function pauseTimer() { if (clock.running && game) { clock.stop(); if (!game.solved) game.elapsed = clock.sec * 1000; } }
   function resumeTimer() {
-    if (!runStart && game && !game.solved && document.visibilityState === 'visible' && !modalOpen()) runStart = performance.now();
+    if (!clock.running && game && !game.solved && document.visibilityState === 'visible' && !modalOpen()) clock.start(game.elapsed / 1000);
   }
-  let shown = '';
-  setInterval(() => { const t = fmt(elapsed()); if (t !== shown) { shown = t; $('timer').textContent = t; } }, 250);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') resumeTimer(); else { pauseTimer(); persist(); }
   });
@@ -67,7 +66,7 @@
 
   function persist() {
     if (!game) return;
-    const t = game.elapsed + (runStart ? performance.now() - runStart : 0);
+    const t = clock.running && !game.solved ? clock.sec * 1000 : game.elapsed;
     store.games[game.key] = Object.assign({}, game, { elapsed: t });
     saveStore();
   }
@@ -118,7 +117,7 @@
     splitGroup = null; wasSplit = false; clearTimeout(splitTimer);
     const key = keyOf(), size = store.size, diff = store.diff;
     const seed = (Math.random() * 2 ** 32) >>> 0;
-    pauseTimer();
+    pauseTimer(); clock.reset(0); clock.best = null; $('group-note').textContent = '';
     loadingFor = key;
     $('loading').hidden = false;
     const r = await makePuzzle(size, diff, seed);
@@ -133,7 +132,7 @@
     g = Hashi.buildGraph(game.puzzle);
     if (!game.counts || game.counts.length !== g.edges.length) game.counts = new Array(g.edges.length).fill(0);
     focus = null;
-    runStart = null;
+    clock.reset((game.elapsed || 0) / 1000);
     $('win-modal').hidden = true;
     stopShow(); clearShower(); Sfx.stopWin();
     buildBoard();
@@ -244,7 +243,7 @@
     } else if (store.showGroup && !game.solved && game.puzzle.islands.length) {
       const from = focus != null ? focus : largestGroupStart();
       inGroup = new Set(Hashi.groupOf(g, game.counts, from));
-      $('group-note').textContent = `Group: ${inGroup.size} of ${game.puzzle.islands.length}`;
+      HOUSE_STATUS.chip($('group-note'), [['Group', inGroup.size + '/' + game.puzzle.islands.length]]);
     } else $('group-note').textContent = '';
 
     g.edges.forEach((e, k) => {
@@ -534,6 +533,8 @@
 
   function win() {
     pauseTimer();
+    game.elapsed = Math.max(1, clock.sec) * 1000;   // whole seconds, so the clock and the win card agree
+    clock.reset(game.elapsed / 1000);
     game.solved = true;
     const t = game.elapsed;
     const prev = store.best[game.key];
@@ -612,7 +613,7 @@
   function closeWinCard() { $('win-modal').hidden = true; }
   function updateBest() {
     const b = store.best[keyOf()];
-    $('best').textContent = b ? `Best ${fmt(b)}` : '';
+    clock.best = b ? b / 1000 : null;
   }
 
   /* ---------- input ---------- */
@@ -790,6 +791,7 @@
   function openHow() { pauseTimer(); $('how-modal').hidden = false; $('how-modal').querySelector('.card').scrollTop = 0; $('how-close').focus({ preventScroll: true }); }
   function closeHow() { $('how-modal').hidden = true; resumeTimer(); }
   $('how-btn').onclick = openHow;
+  HOUSE_CLOCK.mountSwitch($('how-close').parentNode, $('how-close'));   // "Show the clock", one switch for the whole arcade
   // A tap anywhere on the how-to, its Got it button, the card or around it, closes it (one handler, so the
   // timer resumes once). The win and confirm cards stay open until one of their buttons is pressed.
   $('how-modal').addEventListener('click', closeHow);

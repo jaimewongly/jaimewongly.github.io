@@ -21,6 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
     /* Word Square Garden: a rose title on the cream plate; a little flower sways on the plate's corner */
@@ -33,7 +34,7 @@
     .hf-plate { overflow: visible; }
     .hf .sound-btn svg { stroke: #5a4636; } .hf .sound-btn .spk { fill: #fffaf3; } .hf .sound-btn .mute { stroke: #e0574b; }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=20261230fin2">
+  <link rel="stylesheet" href="css/style.css?v=20261230cons">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='2' y='2' width='36' height='36' rx='7' fill='%23c07f4a' stroke='%237a4e32' stroke-width='2.4'/%3E%3Crect x='7' y='7' width='26' height='26' rx='3' fill='%236e4a30'/%3E%3Crect x='9' y='9' width='10' height='10' rx='2.5' fill='%23e3f4c6' stroke='%237a4e32' stroke-width='1.6'/%3E%3Crect x='21' y='9' width='10' height='10' rx='2.5' fill='%23fbf1dc' stroke='%237a4e32' stroke-width='1.6'/%3E%3Crect x='9' y='21' width='10' height='10' rx='2.5' fill='%23fbf1dc' stroke='%237a4e32' stroke-width='1.6'/%3E%3Ccircle cx='26' cy='26' r='4' fill='%23f3a0ae' stroke='%237a4e32' stroke-width='1.6'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -48,17 +49,16 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
           </button></div>
         </div>
+        <!-- house rule (consistency pass 2026-12-30): New at the left end of the difficulty row, then one status strip -->
         <div class="pickers">
+          <button class="tool primary hs-new" id="new-btn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
           <div class="seg" id="diff-seg" role="radiogroup" aria-label="Difficulty">
             <button data-diff="easy" role="radio">Easy</button>
             <button data-diff="medium" role="radio">Medium</button>
             <button data-diff="hard" role="radio">Hard</button>
           </div>
         </div>
-        <div class="status">
-          <span class="word-count" id="word-count"></span>
-          <span>Planted <b id="planted">0</b></span>
-        </div>
+        <div class="hs-strip status"><div class="hs-left"><span class="hs-chip" id="prog"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
       </header>
 
       <main id="board-wrap">
@@ -69,9 +69,8 @@
 
       <nav class="tools">
         <button class="tool" id="undo-btn"><i data-hi="undo"></i> Undo</button>
-        <button class="tool" id="restart-btn">Restart</button>
         <button class="tool" id="hint-btn"><i data-hi="hint"></i> Hint</button>
-        <button class="tool primary" id="new-btn">New puzzle</button>
+        <button class="tool" id="restart-btn"><i data-hi="restart"></i> Restart</button>
       </nav>
     </section>
   </div>
@@ -111,12 +110,13 @@
         <span class="how-dots" id="how-dots" aria-hidden="true"></span>
         <button class="tool primary" id="how-next">Next</button>
       </div>
-      <p class="how-close muted">Tap anywhere else to close</p>
+      <div class="how-foot" id="how-foot"><p class="how-close muted" id="how-close">Tap anywhere else to close</p></div>
     </div>
   </div>
 
   <script src="../house/js/house-kit.js?v=20261229care"></script>
-  <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-icons.js?v=20261230consd"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="../house/js/wordgrid-words.js?v=1"></script>
   <script src="../house/js/wordgrid.js?v=1"></script>
   <script src="../house/js/plant-reward.js?v=20261230fix"></script>
@@ -125,7 +125,7 @@
   <script src="../house/js/winfx.js?v=20261224"></script>
   <script src="js/winsound.js?v=20261230fin2"></script>
   <script src="js/sound.js?v=20261230fin2"></script>
-  <script src="js/app.js?v=20261230findsb"></script>
+  <script src="js/app.js?v=20261230consb"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

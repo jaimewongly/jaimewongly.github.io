@@ -44,7 +44,9 @@
   // ---------- the current garden ----------
   let G = null;      // { key, mode, layout, seed, start, kinds, alive, hist, elapsed, shuffles, won }
   let pos = [], nb = null, sel = -1, hintPair = null, streak = 0, busy = false;
-  let timerOn = false, timerT0 = 0, timerIv = 0;
+  // the house clock (house-clock.js, consistency pass 2026-12-30): it pauses by itself while a sheet is open or the
+  // tab is away, and the arcade's "Show the clock" switch can hide it; G.elapsed (seconds) is still saved with the garden
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: s => { if (G && !G.won) G.elapsed = s; } });
 
   const hash = (...xs) => { let h = 2166136261; for (const c of xs.join("|")) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
   const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -175,12 +177,10 @@
 
   // ---------- the timer ----------
   function startTimer() {
-    if (timerOn || G.won) return;
-    timerOn = true; timerT0 = performance.now() - G.elapsed * 1000;
-    timerIv = setInterval(tickTimer, 250);
+    if (clock.running || G.won) return;
+    clock.start(G.elapsed);
   }
-  function stopTimer() { if (timerOn) { G.elapsed = (performance.now() - timerT0) / 1000; timerOn = false; clearInterval(timerIv); } }
-  function tickTimer() { G.elapsed = (performance.now() - timerT0) / 1000; $("timer").textContent = fmt(G.elapsed); }
+  function stopTimer() { if (clock.running) G.elapsed = clock.stop(); }
   document.addEventListener("visibilitychange", () => { if (document.hidden) { stopTimer(); save(); } });
 
   // ---------- playing ----------
@@ -247,11 +247,10 @@
     setTimeout(() => g.remove(), 750);
   }
   function updateUI() {
-    $("pairs").textContent = pairsLeft();
-    $("timer").textContent = fmt(G.elapsed);
-    $("timer").parentNode.classList.toggle("done", G.won);
+    HOUSE_STATUS.chip($("pairs"), [["Pairs left", pairsLeft()]]);
+    if (!clock.running) clock.reset(G.elapsed);
     const b = S.best[bestKey()];
-    $("best").textContent = b != null ? fmt(b) : "–";
+    clock.best = b != null ? b : null;
     $("undo-btn").disabled = !G.hist.length || G.won;
     $("hint-btn").disabled = G.won;
     $("shuffle-btn").disabled = G.won || G.shuffles <= 0;
@@ -536,16 +535,18 @@
   });
   $("undo-btn").addEventListener("click", undo);
   $("hint-btn").addEventListener("click", giveHint);
-  hazel.addEventListener("click", () => { if (G.won) { pose("cheer", 1600, { happy: true }); say("Isn't it lovely? Tap <b>New deal</b> for another garden.", "yay"); return; } giveHint(); });
+  hazel.addEventListener("click", () => { if (G.won) { pose("cheer", 1600, { happy: true }); say("Isn't it lovely? Tap <b>New</b> for another garden.", "yay"); return; } giveHint(); });
   $("shuffle-btn").addEventListener("click", () => shuffle(false));
-  $("new-btn").addEventListener("click", () => { if (!busy) nextGarden(); });
+  // New (in the garden row): a garden with tiles picked asks first in the house sheet; a fresh or bloomed one doesn't
+  $("new-btn").addEventListener("click", () => { if (busy) return; if (G.hist.length && !G.won) openModal("newask", $("newask-yes")); else nextGarden(); });
+  $("newask-yes").addEventListener("click", () => { closeModal("newask"); nextGarden(); });
   $("stuck-undo").addEventListener("click", () => { closeModal("stuck"); undo(); });
   $("stuck-shuffle").addEventListener("click", () => { closeModal("stuck"); shuffle(true); });
   $("stuck-restart").addEventListener("click", () => { closeModal("stuck"); restart(); });
   $("next-btn").addEventListener("click", () => { closeModal("win"); nextGarden(); });
   $("admire-btn").addEventListener("click", () => {
     closeModal("win");
-    say("Isn't it lovely? Tap <b>" + $("new-btn").textContent + "</b> when you're ready for more.", "yay");
+    say("Isn't it lovely? Tap <b>New</b> when you're ready for more.", "yay");
   });
 
   // ---------- the how-to demo: six tiles, played out step by step ----------
@@ -586,6 +587,7 @@
   document.querySelectorAll("[data-ic]").forEach(el => { el.outerHTML = A.icon(el.dataset.ic); });
   document.body.style.setProperty("--garden-bg", `url("data:image/svg+xml,${encodeURIComponent(A.backdrop())}")`);
   $("orn").innerHTML = A.ornament();
+  HOUSE_CLOCK.mountSwitch($("settings").querySelector(".sheet"), $("settings").querySelector("[data-close]"));   // "Show the clock", one switch for the whole arcade
   $("edges").innerHTML = `<div class="vine l">${A.flourish("vine")}</div><div class="vine r">${A.flourish("vine")}</div><div class="sprig l">${A.flourish("sprig")}</div><div class="sprig r">${A.flourish("sprig")}</div>`;
   $("ground").style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(A.flourish("border"))}")`;
   renderLayouts();

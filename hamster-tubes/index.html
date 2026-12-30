@@ -16,6 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
     /* Hamster Tubes: ginger title; the golden crumbs hamster sits on the plate's top edge and blinks */
@@ -25,7 +26,7 @@
     .hf .hf-orn .ey { animation: blink 4.5s infinite; transform-box: fill-box; transform-origin: 50% 50%; }
     @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=20261229drift">
+  <link rel="stylesheet" href="css/style.css?v=20261230cons">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='11' cy='11' r='5' fill='%23f6b46a' stroke='%237a4e32' stroke-width='2.4'/%3E%3Ccircle cx='29' cy='11' r='5' fill='%23f6b46a' stroke='%237a4e32' stroke-width='2.4'/%3E%3Cpath d='M6 29c-1-9 5-21 14-21s15 12 14 21c-1 5-6 8-14 8S7 34 6 29z' fill='%23f6b46a' stroke='%237a4e32' stroke-width='2.4'/%3E%3Ccircle cx='15' cy='21' r='1.8' fill='%237a4e32'/%3E%3Ccircle cx='25' cy='21' r='1.8' fill='%237a4e32'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -37,12 +38,9 @@
     </header>
 
     <!-- endless only: just the difficulty (each has its own board size) -->
-    <div class="optrow"><nav class="tabs" id="diffs" aria-label="Difficulty"></nav></div>
-
-    <div class="status">
-      <div class="pill"><b id="num"></b></div>
-      <div class="pill" id="homes-pill"><span class="lbl">Homes joined</span><b id="homes">0 of 0</b></div>
-    </div>
+    <!-- house rule (consistency pass 2026-12-30): New at the left end of the difficulty row, then one status strip -->
+    <div class="optrow"><button class="btn hs-new" id="new-btn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button><nav class="tabs" id="diffs" aria-label="Difficulty"></nav></div>
+    <div class="hs-strip"><div class="hs-left"><span class="hs-chip" id="num"></span><span class="hs-chip" id="homes"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
 
     <main class="board-wrap" id="board-wrap">
       <div class="board" id="board" role="grid" aria-label="Puzzle board"></div>
@@ -52,8 +50,7 @@
     <div class="controls">
       <button class="btn" id="undo-btn"><i data-hi="undo"></i> Undo</button>
       <button class="btn" id="hint-btn"><i data-hi="hint"></i> Hint</button>
-      <button class="btn" id="restart-btn">Restart</button>
-      <button class="btn" id="new-btn">New</button>
+      <button class="btn" id="restart-btn"><i data-hi="restart"></i> Restart</button>
     </div>
     <p class="hint" id="hint"></p>
   </div>
@@ -79,7 +76,7 @@
       <li><span class="rule-art" id="rule-2"></span><span>Join <b>every hamster house</b> to the <b>snack bowl</b>. Tubes joined to the bowl turn honey-coloured, and the hamsters wake up.</span></li>
       <li><span class="rule-art" id="rule-3"></span><span>Use <b>every tube</b>, with <b>no loops</b> and no open ends.</span></li>
     </ul>
-    <p>Every puzzle has exactly one answer, found by thinking it through. There's no timer, so take it slowly.</p>
+    <p>Every puzzle has exactly one answer, found by thinking it through. The clock is only there for fun (Settings can hide it), so take it slowly.</p>
     <p class="small-print">Sure a tile is right? <b>Press and hold</b> it (or right-click) to pin it in place, so a stray tap can't turn it. Stuck? <b>Hint</b> turns one tile for you. The snack bowl is already the right way round: tap it for a treat. On a keyboard: arrows move, <kbd>Space</kbd> turns, <kbd>P</kbd> pins, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes.</p>
     <form method="dialog"><button class="btn primary">Let's play</button></form>
   </dialog>
@@ -91,12 +88,19 @@
     <form method="dialog"><button class="btn primary">Done</button></form>
   </dialog>
 
+  <!-- New with a board under way asks first (consistency pass 2026-12-30) -->
+  <dialog id="ask" class="sheet ask">
+    <p>Start a new puzzle? This one will be lost.</p>
+    <div class="ask-btns"><button class="btn" id="ask-no">Keep playing</button><button class="btn primary" id="ask-yes">New puzzle</button></div>
+  </dialog>
+
   <script src="../house/js/house-kit.js?v=20261229care"></script>
-  <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-icons.js?v=20261230consd"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="js/art.js?v=20261227eye1"></script>
   <script src="js/sound.js?v=20261227wake"></script>
   <script src="js/engine.js?v=20261229fix"></script>
-  <script src="js/game.js?v=20261229fixb"></script>
+  <script src="js/game.js?v=20261230consb"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

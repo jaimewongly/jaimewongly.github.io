@@ -48,14 +48,10 @@ button { cursor: pointer; }
 .seg button { flex: 1; min-height: 38px; border: 0; background: transparent; border-radius: 999px; font-size: 0.95rem; font-weight: 500; padding: 0 10px; white-space: nowrap; color: #7a6452; }
 .seg button[aria-checked="true"] { background: #4f9bd6; color: var(--paper); font-weight: 600; box-shadow: inset 0 0 0 2px var(--ink); }
 
-/* the status line: a cream tag with the bed count and the cans still in hand */
-.status { display: flex; align-items: center; gap: 14px; min-height: 30px; font-size: 0.98rem; padding: 2px 16px; background: var(--paper);
-  border: 2.5px solid var(--ink); border-radius: 999px; box-shadow: 0 3px 0 var(--ledge); color: #6b5544; }
-.status b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
-.status > * { white-space: nowrap; }
-.tray { display: inline-flex; align-items: center; gap: 3px; }
-.tray-can svg { width: 30px; height: 24px; display: block; }
-.status.all-in .tray b { color: #5a4636; }
+/* New at the left end of the picker row (house rule, consistency pass 2026-12-30): the rain-blue main button */
+.pickers .hs-new { flex: none; min-height: 44px; padding: 0 14px 0 10px; align-self: center; }
+/* the house status strip under the pickers (house-status.css): BEDS and CANS LEFT on the left, the clock on the right */
+.top .hs-strip { --hs-ink: #5a4636; padding: 0 2px; }
 
 /* ---------- board ---------- */
 #board-wrap { position: relative; width: min(100%, 560px, var(--fit-w, 100%)); min-width: min(100%, 180px); }
@@ -128,7 +124,9 @@ button { cursor: pointer; }
 .how-steps p { margin: 0; line-height: 1.3; font-size: 0.95rem; }
 .how-n { display: inline-grid; place-items: center; width: 21px; height: 21px; margin-right: 5px; vertical-align: 1px; border-radius: 50%;
   background: var(--accent); border: 2px solid var(--ink); font-weight: 700; font-size: 0.78rem; color: var(--accent-text); }
-.how-foot { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.how-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 10px; }
+.how-foot .how-help { flex: 1 1 100%; }
+.how-sws { margin-right: auto; }
 .how-help { flex: 1; margin: 0 !important; font-size: 0.86rem; line-height: 1.3; color: #75553f; }
 .how-foot .tool { flex: none; padding: 0 20px; }
 @media (max-width: 369px) {
@@ -166,14 +164,12 @@ button { cursor: pointer; }
   #app { padding-left: 8px; padding-right: 8px; }
   .pickers { flex-wrap: nowrap; gap: 6px; }
   .seg { min-width: 0; padding: 3px 3px; }
-  .seg button { font-size: 0.88rem; padding: 0 8px; min-height: 36px; }
-  .tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .seg button { font-size: 0.88rem; padding: 0 5px; min-height: 36px; }   /* 5px (was 8): New shares the row now */
+  .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .tool { padding: 0 6px; font-size: 0.94rem; white-space: nowrap; }
 }
 @media (max-width: 369px) {
   .seg button { font-size: 0.78rem; min-height: 34px; padding: 0 5px; }
-  .status { font-size: 0.86rem; padding: 1px 12px; gap: 10px; min-height: 26px; }
-  .tray-can svg { width: 24px; height: 20px; }
   .tool { font-size: 0.84rem; padding: 0 3px; min-height: 42px; }
   .tool .hi { width: 17px; height: 17px; }
   .hint-toast { font-size: 0.8rem; }
@@ -198,7 +194,6 @@ button { cursor: pointer; }
   .card { width: min(100%, 440px); }
   .card.how { width: min(100%, 500px); }
   .win-thumb svg { width: 180px; }
-  .status { font-size: 1.12rem; }
 }
 /* a phone held sideways (and an iPad held sideways): the controls in a column on the left, the garden on the right */
 @media (orientation: landscape) and (max-height: 520px), (min-width: 1000px) and (min-aspect-ratio: 5/4) {
@@ -213,7 +208,7 @@ button { cursor: pointer; }
   .screen { gap: 6px; } .top { gap: 6px; }
   .hf .hf-tag { display: none; }
   .hint-slot { min-height: 26px; }
-  .tools { display: grid; grid-template-columns: 1fr 1fr; }
+  .tools { display: grid; grid-template-columns: repeat(3, 1fr); }
 }
 @media (min-width: 1000px) and (min-aspect-ratio: 5/4) {
   #play-screen { max-width: 1200px; margin: 0 auto; column-gap: 28px; grid-template-columns: 470px auto; grid-template-rows: auto auto auto 1fr; row-gap: 14px; padding-top: 8px; }

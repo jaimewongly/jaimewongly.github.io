@@ -33,7 +33,7 @@
   save = Object.assign({ lvl: "small", repeats: false, games: {}, wins: {}, seenHow: false }, save && typeof save === "object" ? save : {});
   // a damaged save never stops the game
   if (!LEVELS[save.lvl]) save.lvl = "small";
-  for (const k of ["games", "wins"]) if (!save[k] || typeof save[k] !== "object") save[k] = {};
+  for (const k of ["games", "wins", "bestTimes"]) if (!save[k] || typeof save[k] !== "object") save[k] = {};
   // a saved box we can carry on with: everything the board needs is there and the right size
   const okGame = (g, lvl) => g && typeof g === "object" && !g.done && g.lvl === lvl && LEVELS[lvl].slots === g.slots &&
     Array.isArray(g.flavours) && g.flavours.every((k) => T.KINDS.includes(k)) &&
@@ -43,6 +43,16 @@
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* private mode */ } };
 
   let st = null;   // the current game
+
+  // the house clock (house-clock.js, consistency pass 2026-12-30): TIME and the BEST for this box size (with or without
+  // Repeats) in the status strip. The seconds so far are kept with the box (st.t); bests in save.bestTimes (seconds).
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: (sec) => { if (st && !st.done) st.t = sec; } });
+  const kindKey = (g) => g.lvl + (g.repeats ? "-repeats" : "");
+  function clockBox() {
+    clock.best = save.bestTimes[kindKey(st)] || null;
+    if (st.done) clock.reset(st.t || 0); else clock.start(st.t > 0 ? st.t : 0);
+  }
+  window.addEventListener("pagehide", () => persist());
   const rnd = (n) => Math.floor(Math.random() * n);
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -59,7 +69,7 @@
       done: false, won: false, cust: CUSTOMERS[cust].id };
     save.games[lvl] = st; persist();
     S.stopWin();
-    render();
+    render(); clockBox();
     say(hello());
   }
   // the customer at the counter does the talking, in their own words
@@ -268,6 +278,10 @@
     if (e + n) S.sfx.clues(e, n);
     if (e === st.slots) { st.done = true; st.won = true; save.wins[st.lvl] = (save.wins[st.lvl] || 0) + 1; }
     else if (st.guesses.length >= st.rows) { st.done = true; st.won = false; }
+    if (st.done) {   // the clock stops; an exactly-right box may be this kind's new best
+      st.t = clock.stop();
+      if (st.won) { const k = kindKey(st); if (!(save.bestTimes[k] <= st.t)) save.bestTimes[k] = Math.max(1, st.t); clock.best = save.bestTimes[k]; }
+    }
     persist();
     render(st.guesses.length - 1);
     if (!st.won && e + n) { S.buzz("select", 0.22); if (e + n > 2) S.buzz("select", 0.22 + (e + n - 1) * 0.12); }   // the first and last clue star
@@ -449,9 +463,19 @@
     if (b.dataset.lvl === st.lvl) return;
     S.sfx.tap(); save.lvl = b.dataset.lvl; persist(); hideCard(); stopRain();
     const g = save.games[save.lvl];
-    if (okGame(g, save.lvl)) { st = g; S.stopWin(); render(); say(`Hi again! It's ${custName()}. Still guessing my ${LEVELS[st.lvl].name}?`); }
+    if (okGame(g, save.lvl)) { st = g; S.stopWin(); render(); clockBox(); say(`Hi again! It's ${custName()}. Still guessing my ${LEVELS[st.lvl].name}?`); }
     else newGame();
   }));
+  // New: the next customer; a box with chocolates served or in the row asks first (house rule)
+  const underWay = () => st && !st.done && (st.guesses.length > 0 || st.cur.some(Boolean));
+  $("new").addEventListener("click", () => {
+    if (cardDue === st) return;
+    if (underWay()) { $("ask").hidden = false; $("ask-no").focus({ preventScroll: true }); }
+    else { hideCard(); stopRain(); newGame(); }
+  });
+  $("ask-no").addEventListener("click", () => { $("ask").hidden = true; });
+  $("ask-yes").addEventListener("click", () => { $("ask").hidden = true; hideCard(); stopRain(); newGame(); });
+  $("ask").addEventListener("click", (e) => { if (e.target.id === "ask") $("ask").hidden = true; });
   $("repeats").addEventListener("click", () => {
     save.repeats = !save.repeats; persist(); S.sfx.tap();
     const fresh = !st.guesses.length && !st.cur.some(Boolean);
@@ -478,6 +502,7 @@
   // keyboard: 1-8 pick, Backspace undo, Enter serve
   document.addEventListener("keydown", (e) => {
     if ($("how").open) return;
+    if (!$("ask").hidden) { if (e.key === "Escape") $("ask").hidden = true; return; }
     if (/^[1-9]$/.test(e.key)) { const k = st.flavours[+e.key - 1]; if (k) pick(k); }
     else if (e.key === "Backspace") undo();
     else if (e.key === "Enter" && !e.target.closest("button")) serve();
@@ -493,6 +518,7 @@
   $("help").addEventListener("click", openHow);
   const closeHow = () => { how.close ? how.close() : how.removeAttribute("open"); save.seenHow = true; persist(); };
   $("how-ok").addEventListener("click", closeHow);
+  HOUSE_CLOCK.mountSwitch(how, $("how-ok"));   // "Show the clock", one switch for the whole arcade
   how.addEventListener("click", (e) => { if (!e.target.closest("a")) closeHow(); });   // a tap anywhere closes it, the card or around it (Jaime, 2026-12-23); the sounds link still opens
   how.addEventListener("cancel", () => { save.seenHow = true; persist(); });   // Escape
 
@@ -506,7 +532,7 @@
   // start: continue a half-finished box, or a new one
   const g = save.games[save.lvl];
   if (okGame(g, save.lvl)) {
-    st = g; render();
+    st = g; render(); clockBox();
     say(g.guesses.length || g.cur.some(Boolean) ? `Welcome back! It's ${custName()}, still waiting for my box.` : hello());
   } else newGame();
   if (!save.seenHow) openHow();

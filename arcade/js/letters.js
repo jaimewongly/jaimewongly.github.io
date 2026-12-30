@@ -201,14 +201,26 @@
   // a square frame round the gift with its foot on the frame's bottom, so every gift tucks into the box mouth alike
   function riseBox(art) {
     if (!art.bb) return art.box;
-    const [x, y, w, h] = art.bb, side = Math.max(w, h) + 10;
+    const [x, y, w, h] = art.bb, side = (Math.max(w, h) + 10) / (art.k || 1);   // k: a small thing (a bracelet) drawn smaller
     return [x + w / 2 - side / 2, y + h + 4 - side, side, side].map((v) => v.toFixed(1)).join(" ");
+  }
+  // the soft halo centred on and sized to the gift itself, and three little gold stars just outside it (left, top right, right),
+  // all in the rise frame's percent, so they sit right whatever the gift's shape
+  function riseGlow(art) {
+    if (!art.bb) return { hy: 50, hw: 138, hh: 118, stars: "" };
+    const [, , w, h] = art.bb, side = (Math.max(w, h) + 10) / (art.k || 1), pc = (v) => +(v / side * 100).toFixed(1);
+    const xl = pc((side - w) / 2), xr = 100 - xl, yt = pc(side - 4 - h), yb = pc(side - 4);
+    const star = (x, y, r, d) => `<path class="lt-star" style="animation-delay:${d}s" d="${[...Array(10)].map((_, i) => { const rr = i % 2 ? r * 0.45 : r, a = -Math.PI / 2 + i * Math.PI / 5;
+      return (i ? "L" : "M") + (x + rr * Math.cos(a)).toFixed(1) + " " + (y + rr * Math.sin(a)).toFixed(1); }).join(" ")}Z" fill="#f6d77a" stroke="#7a4e32" stroke-width="1.2" stroke-linejoin="round"/>`;
+    const y2 = Math.min(55, yt + 0.6 * (yb - yt));
+    return { hy: pc(side - 4 - h / 2), hw: Math.round(Math.min(146, w / side * 150 + 48)), hh: Math.round(Math.min(126, h / side * 150 + 44)), stars: `<svg class="lt-stars" viewBox="0 0 100 100">${star(xr + 13, Math.max(7, yt + 2), 6.4, 0.5)}` +
+      `${star(xl - 14, Math.min(50, yt + 0.32 * (yb - yt)), 4.8, 0.68)}${star(xr + 16, Math.max(y2, yt + 20), 3.8, 0.86)}</svg>` };
   }
   function giftHtml(rec) {
     if (!rec.gift || !GIFT[rec.gift]) return "";
-    const g = GIFT[rec.gift], art = GA[g.id], open = !!(rec.op || rec.r);
+    const g = GIFT[rec.gift], art = GA[g.id], open = !!(rec.op || rec.r), glow = riseGlow(art);
     return `<div class="lt-gift${open ? " open" : ""}" data-gift="${g.id}">
-      <div class="lt-item" aria-hidden="true"><svg viewBox="${riseBox(art)}">${art.svg}</svg></div>
+      <div class="lt-item" aria-hidden="true" style="--hy:${glow.hy}%;--hw:${glow.hw}px;--hh:${glow.hh}px"><svg viewBox="${riseBox(art)}">${art.svg}</svg>${glow.stars}</div>
       <button type="button" class="lt-pres" data-pres aria-label="${open ? esc(giftName(g.id)) + ", from " + esc(NAME(rec.f)) : "A present from " + esc(NAME(rec.f)) + ". Tap to open it."}"${open ? " disabled" : ""}><svg viewBox="0 0 100 100" aria-hidden="true">${A.giftBox()}</svg></button>
       <p class="lt-tap"${open ? " hidden" : ""}>Tap the present</p>
       <p class="lt-cap"${open ? "" : " hidden"}>${esc(giftName(g.id))}, from ${esc(NAME(rec.f))}</p></div>`;

@@ -65,7 +65,9 @@
 
   /* ---------- current game ---------- */
   let key, game, p, board, undo = [], locked = false, hints = 0;
-  let elapsed = 0, lastTick = 0;
+  // the house clock (house-clock.js): it pauses by itself while the tab is hidden or a box is open, and the arcade's
+  // "Show the clock" switch can hide it. Saves keep milliseconds (game.ms, best times), as they always have.
+  const clock = HOUSE_CLOCK.make({ el: $('clock') });
   const cv = $('board');
   board = new YarnBoard(cv, { shapes: S.settings.shapes });
 
@@ -117,7 +119,7 @@
     game = g;
     p = makePuzzle(n, g.p, g.s);
     undo = []; locked = !!g.solved; hints = g.hints || 0;
-    elapsed = g.ms || 0;
+    clock.reset((g.ms || 0) / 1000); if (!g.solved) clock.start();
     board.setPuzzle(p);
     if (Array.isArray(g.paths) && g.paths.length === p.K) board.paths = g.paths.map((P) => (Array.isArray(P) ? P.slice() : []));
     if (g.solved) { for (let c = 0; c < p.K; c++) board.paths[c] = p.sol[c].slice(); }
@@ -135,13 +137,14 @@
   function loading(on) {
     $('making').hidden = !on;
     $('frame').style.visibility = on ? 'hidden' : '';
-    if (on) { locked = true; elapsed = 0; renderPickers(); $('timer').textContent = '0:00'; $('best').textContent = ''; $('left').textContent = ''; }
+    if (on) { locked = true; clock.reset(0); clock.best = null; renderPickers(); $('left').textContent = ''; $('solved').textContent = ''; }
   }
 
   function persist() {
     if (!game || waiting) return;
     game.paths = board.paths.map((P) => P.slice());
-    game.ms = Math.round(elapsed); game.hints = hints;
+    if (!game.solved) game.ms = clock.sec * 1000;
+    game.hints = hints;
     save();
   }
 
@@ -186,7 +189,7 @@
   function drawRoom() {
     const el = $('room'); if (!el) return;
     const W = document.documentElement.clientWidth, H = window.innerHeight, sy = window.scrollY, holes = [];
-    for (const q of ['.app > .hf', '.pickers', '.status', '#wrap', '.tools', '#tip']) {
+    for (const q of ['.app > .hf', '.pickers', '.hs-strip', '#wrap', '.tools', '#tip']) {
       const e = document.querySelector(q); if (!e) continue;
       const r = e.getBoundingClientRect(); if (r.width && r.height) holes.push([r.left, r.top + sy, r.width, r.height]);
     }
@@ -226,12 +229,12 @@
   const fmt = (ms) => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   function refresh() {
     if (!p || waiting) return;
-    $('timer').textContent = fmt(elapsed);
-    const extra = (S.best[key] ? ' · ' : '') + HOUSE_ICONS.svg('endless') + ' ' + ((S.endless[base()] || 0) + (game.solved ? 0 : 1));
-    $('best').innerHTML = (S.best[key] ? 'Best ' + fmt(S.best[key]) : '') + extra;
+    clock.best = S.best[key] ? S.best[key] / 1000 : null;
+    HOUSE_STATUS.chip($('solved'), [['Solved', S.endless[base()] || 0]]);
     let happy = 0; for (let c = 0; c < p.K; c++) if (board.connected(c)) happy++;
     const bare = bareSquares().length;
-    $('left').textContent = game.solved ? 'Every kitten is happy!' : `${happy} of ${p.K} kittens happy` + (happy === p.K && bare ? ` · ${bare} bare` : '');
+    HOUSE_STATUS.chip($('left'), [['Kittens', happy + '/' + p.K], !game.solved && happy === p.K && bare ? ['Bare', bare] : null]);
+    $('left').setAttribute('aria-label', game.solved ? 'Every kitten is happy!' : `${happy} of ${p.K} kittens happy` + (happy === p.K && bare ? `, ${bare} bare` : ''));
     tip(happy, bare);
     $('undoBtn').disabled = locked || !undo.length;
     $('restartBtn').disabled = locked;
@@ -261,7 +264,7 @@
   function tip(happy, bare) {
     let t;
     const drawn = board.paths.some((P) => P.length > 1);
-    if (game.solved) t = 'Lovely! Every kitten is happy. New puzzle spins another.';
+    if (game.solved) t = 'Lovely! Every kitten is happy. New spins another.';
     else if (!drawn) t = 'Drag from a kitten to its yarn ball · drag back to rewind · tap a yarn to roll it up';
     else if (happy === p.K && bare) t = `Every kitten has their yarn! Now reroute one through the ${bare === 1 ? 'bare square' : bare + ' bare squares'}.`;
     else if (board.marks && board.marks.size) t = 'The glowing squares are boxed in: no yarn can reach them that way. Try another route.';
@@ -292,16 +295,10 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) hinted = false; });
 
   /* ---------- timer ---------- */
-  const running = () => !locked && !waiting && game && !game.solved && !document.hidden && $('how').hidden && $('settings').hidden;
-  setInterval(() => {
-    const now = performance.now();
-    if (running() && lastTick) elapsed += now - lastTick;
-    lastTick = now;
-    if (p && !waiting) $('timer').textContent = fmt(elapsed);
-    if (board.p) { board.tickBlinks(now); }
-  }, 250);
+  const running = () => !locked && !waiting && game && !game.solved && clock.running;
+  setInterval(() => { if (board.p) { board.tickBlinks(performance.now()); } }, 250);
   setInterval(() => { if (running()) persist(); }, 4000);
-  document.addEventListener('visibilitychange', () => { lastTick = performance.now(); if (document.hidden && game) persist(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && game) persist(); });
 
   /* ---------- the board's state ---------- */
   const copyPaths = (paths) => paths.map((P) => P.slice());
@@ -500,7 +497,7 @@
   });
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && $('how').hidden) { e.preventDefault(); $('undoBtn').click(); }
-    if (e.key === 'Escape') { if (!$('settings').hidden) closeSettings(); else if (!$('win').hidden) closeWin(); }
+    if (e.key === 'Escape') { if (!$('newAsk').hidden) $('newAsk').hidden = true; else if (!$('settings').hidden) closeSettings(); else if (!$('win').hidden) closeWin(); }
   });
 
   /* ---------- buttons ---------- */
@@ -518,10 +515,16 @@
     SND.buzz('light'); sound(() => SND.snip());
     commit(before);
   });
+  // New: straight away on an empty or finished board; with yarn drawn on it, ask first (in the game's own box)
+  const hasProgress = () => game && !game.solved && !waiting && board.paths.some((P) => P.length > 1);
+  const newPuzzle = () => { persist(); start(true); };
   $('newBtn').addEventListener('click', () => {
-    persist();
-    start(true);
+    if (!hasProgress()) { newPuzzle(); return; }
+    $('newAsk').hidden = false; $('newNo').focus();
   });
+  $('newNo').addEventListener('click', () => { $('newAsk').hidden = true; });
+  $('newYes').addEventListener('click', () => { $('newAsk').hidden = true; newPuzzle(); });
+  $('newAsk').addEventListener('click', (e) => { if (e.target.id === 'newAsk') $('newAsk').hidden = true; });
 
   // Luigi's hint: one whole yarn put in the right place
   $('hintBtn').addEventListener('click', () => {
@@ -561,7 +564,8 @@
   function win() {
     if (game.solved) return;
     locked = true; game.solved = true;
-    const ms = Math.round(elapsed), prevBest = S.best[key], isBest = !prevBest || ms < prevBest;
+    const ms = Math.max(1, clock.stop()) * 1000, prevBest = S.best[key], isBest = !prevBest || ms < prevBest;
+    game.ms = ms; clock.reset(ms / 1000);   // the clock and the win card show the same time
     if (isBest) S.best[key] = ms;
     S.wins = (S.wins || 0) + 1;   // read by the Arcade page
     S.owed = { key, ms, isBest, prevBest };   // the card is owed until it shows (a reload mid-cheer brings it back)
@@ -632,13 +636,13 @@
   $('winAdmire').addEventListener('click', closeWin);
   $('winNext').addEventListener('click', () => {
     closeWin();
-    $('newBtn').click();
+    newPuzzle();
   });
   $('win').addEventListener('click', (e) => { if (e.target.id === 'win') closeWin(); });
 
   /* ---------- settings, sound, help ---------- */
   function openSettings() { S.settings.shapes = cbGet() === 'on'; board.shapes = S.settings.shapes; $('optMarks').checked = S.settings.marks; $('optShapes').checked = S.settings.shapes; $('optSound').checked = S.settings.sound; $('settings').hidden = false; $('setClose').focus(); }
-  function closeSettings() { $('settings').hidden = true; lastTick = performance.now(); }
+  function closeSettings() { $('settings').hidden = true; }
   $('setBtn').addEventListener('click', openSettings);
   $('setClose').addEventListener('click', closeSettings);
   $('settings').addEventListener('click', (e) => { if (e.target.id === 'settings') closeSettings(); });
@@ -647,7 +651,8 @@
   $('optSound').addEventListener('change', (e) => setSound(e.target.checked));
   function setSound(on) { S.settings.sound = on; SND.set(on); save(); soundIcon(); if (on) { SND.unlock(); SND.hello(); } }
   $('soundBtn').addEventListener('click', () => setSound(!S.settings.sound));
-  const openHow = () => HowTo.open(() => { S.settings.seenHow = true; save(); lastTick = performance.now(); cv.focus({ preventScroll: true }); });
+  const openHow = () => HowTo.open(() => { S.settings.seenHow = true; save(); cv.focus({ preventScroll: true }); });
+  HOUSE_CLOCK.mountSwitch($('setClose').parentNode.parentNode, $('setClose').parentNode);   // "Show the clock", one switch for the whole arcade
   $('helpBtn').addEventListener('click', openHow);
   $('setHow').addEventListener('click', () => { closeSettings(); openHow(); });
 

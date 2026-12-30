@@ -21,7 +21,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
-  <link rel="stylesheet" href="css/style.css?v=20261229drift">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
+  <link rel="stylesheet" href="css/style.css?v=20261230cons">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
     /* Lantern Festival: the same cream plate, hung on the night sky like a festival sign */
@@ -49,14 +50,14 @@
     <div class="pickers">
       <!-- the top: just the size and the difficulty, like Little Constellations (endless only, 2026-12-27) -->
       <div class="seg" id="sizes" role="group" aria-label="Board size"></div>
-      <div class="seg" id="diffs" role="group" aria-label="Difficulty"></div>
+      <!-- house rule (consistency pass 2026-12-30): New at the left end of the difficulty row, then one status strip -->
+      <div class="diff-row">
+        <button id="newBtn" class="primary hs-new" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
+        <div class="seg" id="diffs" role="group" aria-label="Difficulty"></div>
+      </div>
     </div>
 
-    <div class="status">
-      <span class="timer" id="timer">0:00</span>
-      <span class="best" id="best"></span>
-      <span class="left" id="left" aria-live="polite"></span>
-    </div>
+    <div class="hs-strip"><div class="hs-left"><span class="hs-chip" id="left" aria-live="polite"></span><span class="hs-chip" id="solved"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
     </div>
 
     <div class="boardwrap" id="wrap">
@@ -67,10 +68,9 @@
 
     <div class="side side-r">
     <div class="tools">
-      <button id="undoBtn">Undo</button>
-      <button id="restartBtn">Restart</button>
-      <button id="hintBtn"><i data-hi="hint"></i> Hint</button>
-      <button id="newBtn" class="primary">New puzzle</button>
+      <button id="undoBtn"><i data-hi="undo"></i>Undo</button>
+      <button id="hintBtn"><i data-hi="hint"></i>Hint</button>
+      <button id="restartBtn"><i data-hi="restart"></i>Restart</button>
     </div>
     <p class="hint" id="tip" aria-live="polite">Tap to hang a lantern · long-press or right-click for a “no lantern” dot</p>
     </div>
@@ -103,6 +103,18 @@
     </div>
   </div>
 
+  <!-- a new puzzle while this one has lanterns on it: ask first -->
+  <div class="overlay" id="newAsk" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="newAskTitle">
+      <h2 id="newAskTitle">Start a new puzzle?</h2>
+      <p class="asktext">This board's lanterns will be taken down.</p>
+      <div class="row">
+        <button id="newNo">Keep playing</button>
+        <button id="newYes" class="primary">New puzzle</button>
+      </div>
+    </div>
+  </div>
+
   <!-- win -->
   <div class="overlay soft" id="win" hidden>
     <div class="dialog wincard" role="dialog" aria-modal="true" aria-labelledby="winTitle">
@@ -118,7 +130,8 @@
   </div>
 
   <script src="../house/js/house-kit.js?v=20261229care"></script>
-  <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-icons.js?v=20261230consd"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="js/art.js?v=20261222dusk"></script>
   <script src="js/engine.js?v=20261223hint"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
@@ -126,7 +139,7 @@
   <script src="js/sound.js?v=20261227wake"></script>
   <script src="js/board.js?v=20261222"></script>
   <script src="js/how.js?v=20261229drift"></script>
-  <script src="js/game.js?v=20261229drift"></script>
+  <script src="js/game.js?v=20261230consb"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

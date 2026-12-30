@@ -66,13 +66,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
   font-size: 15.5px; font-weight: 500; color: var(--ink); box-shadow: 0 3px 0 #e3c4a8; }
 .tab.active { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
 
-.status { display: flex; gap: 6px; justify-content: center; margin: 8px 0 2px; flex-wrap: wrap; }
-.pill { display: flex; align-items: center; gap: 6px; background: var(--cream); border-radius: 999px;
-  padding: 1px 10px; min-height: 32px; font-size: 16px; border: 2px solid #ecd9c6; }
-.pill b { font-weight: 600; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 4px; }
-.pill .lbl { color: var(--ink-soft); font-size: 14px; display: flex; align-items: center; }
-.pill svg { width: 17px; height: 17px; }
-.pill.new-best { background: #fff1c9; border-color: #e8c66a; }
+/* New, at the left end of the difficulty row (house rule, consistency pass 2026-12-30): a cream pill like the tabs */
+.optrow.diffrow { gap: 6px; }
+.diffrow .tabs { flex-wrap: nowrap; }
+.tab.hs-new { padding: 0 11px 0 8px; }
+/* the house status strip under the pickers: SOLVED on the left, the clock on the right (house-status.css) */
+.hs-strip { --hs-ink: var(--ink); width: min(100%, 460px); margin: 7px auto 0; padding: 0 2px; }
 
 /* ---------- board: squares with arrow strips between them ---------- */
 .board-wrap { flex: 1; min-height: 0; display: flex; padding: 4px 0; position: relative; }
@@ -231,19 +230,23 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
 .toggle { display: flex; gap: 12px; align-items: flex-start; margin: 12px 0; font-size: 17px; cursor: pointer; }
 .toggle input { width: 22px; height: 22px; accent-color: var(--accent); margin-top: 2px; flex: none; }
 .toggle small { display: block; font-size: 14px; color: var(--ink-soft); }
+/* "Start a new puzzle?" (only asked when the sky has balloons of yours on it) */
+.sheet.ask { width: min(92vw, 360px); text-align: center; }
+.sheet .ask-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.sheet .hs-sw { display: flex; margin: 6px 0 0; }
 
 /* ---------- small screens ---------- */
 @media (max-width: 520px) {
   .hf { padding-top: 10px; padding-bottom: 4px; }
   .tab { min-height: 34px; padding: 0 9px; font-size: 15px; }
-  .pill { font-size: 15px; padding: 0 8px; min-height: 30px; }
+  .tab.hs-new { padding: 0 9px 0 7px; }
   .btn { padding: 0 7px; font-size: 14.5px; gap: 3px; min-height: 42px; }
   .btn svg { width: 18px; height: 18px; }
   .controls { gap: 4px; flex-wrap: nowrap; }
   .hint { font-size: 13px; padding: 6px 9px; }
   .foot { margin-top: 5px; }
   .key { min-height: 50px; }
-  .status { margin: 6px 0 0; }
+  .hs-strip { margin-top: 6px; }
   .optrow { margin-top: 5px; }
   .controls { margin-top: 6px; }
 }
@@ -296,9 +299,7 @@ body { overflow-x: clip; }
 @media (min-width: 700px) and (min-height: 700px) {
   .optrow { width: min(100%, 600px); }
   .tab { min-height: 42px; padding: 0 14px; font-size: 18px; }
-  .pill { font-size: 19px; min-height: 38px; padding: 1px 13px; }
-  .pill .lbl { font-size: 16px; }
-  .pill svg { width: 20px; height: 20px; }
+  .hs-strip { width: min(100%, 600px); }
   .pad { width: min(100%, 700px); gap: 7px; }
   .key { max-width: 78px; min-height: 68px; border-radius: 16px; }
   .key svg.pc { width: 27px; height: 34px; }
@@ -324,7 +325,7 @@ body { overflow-x: clip; }
   #app > * { grid-column: 1 / -1; }
   #app > .optrow { grid-column: 1; width: auto; justify-self: end; margin-top: 8px; }
   #app > .optrow ~ .optrow { grid-column: 2; justify-self: start; }
-  .status { margin: 5px 0 0; }
+  .hs-strip { margin: 5px auto 0; }
   .board-wrap { padding: 2px 0; }
   .key { min-height: 58px; }
   .controls { margin-top: 8px; }
@@ -340,11 +341,11 @@ body { overflow-x: clip; }
   #app > .board-wrap { grid-column: 1; grid-row: 2 / -1; }
   #app > .optrow { grid-column: 2; grid-row: 3; }
   #app > .optrow ~ .optrow { grid-row: 4; }
-  #app > .status { grid-column: 2; grid-row: 5; margin-top: 14px; }
+  #app > .hs-strip { grid-column: 2; grid-row: 5; margin-top: 14px; }
   #app > .pad { grid-column: 2; grid-row: 6; margin-top: 14px; }
   #app > .controls { grid-column: 2; grid-row: 7; }
   #app > .foot { grid-column: 2; grid-row: 8; margin-top: 14px; }
-  .optrow, .pad, .foot { width: 100%; }
+  .optrow, .pad, .foot, .hs-strip { width: 100%; }
   .btn { padding: 0 12px; font-size: 18px; }
 }
 /* small tabs look the same, but an unseen margin makes each one at least 40px tall to tap */

@@ -16,7 +16,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
-  <link rel="stylesheet" href="css/style.css?v=20261228drift">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
+  <link rel="stylesheet" href="css/style.css?v=20261230cons">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='9' y='7' width='24' height='30' rx='5' fill='%23e9d3b4' stroke='%237a4e32' stroke-width='2.5'/%3E%3Crect x='6' y='4' width='24' height='30' rx='5' fill='%23fffaf0' stroke='%237a4e32' stroke-width='2.5'/%3E%3Ccircle cx='18' cy='18' r='6' fill='%23ff8fa6' stroke='%237a4e32' stroke-width='2'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -32,12 +33,9 @@
 
   <div id="app">
     <div class="side">
-      <div class="optrow" id="layout-row"><span class="lb" id="layout-lbl">Garden</span><nav class="tabs" id="layouts" aria-labelledby="layout-lbl"></nav></div>
-      <div class="status">
-        <div class="pill timer" aria-label="Time"><i data-ic="clock"></i><span id="timer">0:00</span></div>
-        <div class="pill" id="pairs-pill"><b id="pairs">0</b> <span class="lbl">pairs left</span></div>
-        <div class="pill" id="best-pill"><span class="lbl">best</span> <b id="best">–</b></div>
-      </div>
+      <!-- house rule (consistency pass 2026-12-30): New at the left end of the garden row, then one status strip -->
+      <div class="optrow" id="layout-row"><span class="lb" id="layout-lbl" hidden>Garden</span><button class="tab tab-new hs-new" id="new-btn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button><nav class="tabs" id="layouts" aria-labelledby="layout-lbl"></nav></div>
+      <div class="hs-strip"><div class="hs-left"><span class="hs-chip" id="pairs"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
     </div>
 
     <main class="board-wrap" id="board-wrap">
@@ -45,10 +43,9 @@
     </main>
 
     <div class="controls" id="controls">
-      <button class="btn" id="undo-btn"><i data-ic="undo"></i>Undo</button>
-      <button class="btn" id="hint-btn"><i data-ic="hint"></i>Hint</button>
+      <button class="btn" id="undo-btn"><i data-hi="undo"></i>Undo</button>
+      <button class="btn" id="hint-btn"><i data-hi="hint"></i>Hint</button>
       <button class="btn" id="shuffle-btn"><i data-ic="shuffle"></i>Shuffle <span class="count" id="shuffles">3</span></button>
-      <button class="btn" id="new-btn">New deal</button>
     </div>
 
     <footer class="foot" id="foot">
@@ -93,6 +90,14 @@
       <button class="btn primary" data-close>Done</button>
     </div>
   </div>
+  <!-- New with tiles already picked asks first (consistency pass, 2026-12-30) -->
+  <div class="modal" id="newask" role="dialog" aria-modal="true" aria-labelledby="newask-title" hidden>
+    <div class="sheet small">
+      <h2 id="newask-title">A new garden?</h2>
+      <p class="small-print">This garden's tiles go back in the box.</p>
+      <div class="wbtns"><button class="btn" id="newask-no" data-close>Keep playing</button><button class="btn primary" id="newask-yes">New garden</button></div>
+    </div>
+  </div>
 
   <!-- stuck -->
   <div class="modal" id="stuck" role="dialog" aria-modal="true" aria-labelledby="stuck-title" hidden>
@@ -100,7 +105,7 @@
       <div class="card-mascot" id="stuck-hazel" aria-hidden="true"></div>
       <h2 id="stuck-title">No more matches</h2>
       <p class="small-print" id="stuck-text">The free tiles don't match. No worries: shuffle what's left (this one's on the house), or undo a few steps.</p>
-      <div class="wbtns"><button class="btn" id="stuck-undo"><i data-ic="undo"></i>Undo</button><button class="btn primary" id="stuck-shuffle"><i data-ic="shuffle"></i>Shuffle</button></div>
+      <div class="wbtns"><button class="btn" id="stuck-undo"><i data-hi="undo"></i>Undo</button><button class="btn primary" id="stuck-shuffle"><i data-ic="shuffle"></i>Shuffle</button></div>
       <button class="btn linkish" id="stuck-restart">Start this garden over</button>
     </div>
   </div>
@@ -118,13 +123,14 @@
   </div>
 
   <script src="../house/js/house-kit.js?v=20261229care"></script>
-  <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-icons.js?v=20261230consd"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="js/art.js?v=20261223mole"></script>
   <script src="js/deal.js?v=2"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
   <script src="js/winsound.js?v=20261224level"></script>
   <script src="js/sound.js?v=20261227wake"></script>
-  <script src="js/game.js?v=20261228driftb"></script>
+  <script src="js/game.js?v=20261230consb"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

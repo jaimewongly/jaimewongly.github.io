@@ -17,7 +17,7 @@
 
   /* ---------- saved data ---------- */
   function loadStore() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
-  const store = Object.assign({ size: "small", diff: "easy", sound: true, games: {}, stats: {} }, loadStore());
+  const store = Object.assign({ size: "small", diff: "easy", sound: true, games: {}, stats: {}, bestTimes: {} }, loadStore());
   function saveStore() { if (DEMO) return; try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) { /* full or blocked */ } }
   const okPlace = (p, pl) => Array.isArray(pl) && pl.length === p.pegs.length && pl.every((k) => k === null || KINDS[k]) &&
     ORDER.every((k) => Gears.trayLeft(p, pl)[k] >= 0) && pl.every((k, i) => !k || !Gears.canPlace(p, pl, i, k));
@@ -26,7 +26,7 @@
     const obj = (v) => v && typeof v === "object" && !Array.isArray(v);
     if (!SIZE_NAME[store.size]) store.size = "small";
     if (!DIFF_NAME[store.diff]) store.diff = "easy";
-    ["games", "stats"].forEach((k) => { if (!obj(store[k])) store[k] = {}; });
+    ["games", "stats", "bestTimes"].forEach((k) => { if (!obj(store[k])) store[k] = {}; });
     store.sound = store.sound !== false;
     for (const k in store.games) {
       const g = store.games[k];
@@ -34,7 +34,9 @@
       if (!okPlace(g.puzzle, g.place)) g.place = g.puzzle.pegs.map(() => null);
       g.hist = Array.isArray(g.hist) ? g.hist.filter((h) => okPlace(g.puzzle, h)).slice(-80) : [];
       g.hints = g.hints | 0; g.solved = g.solved === true && Gears.solved(g.puzzle, g.place);
+      g.t = Math.max(0, +g.t || 0);   // the seconds on the clock so far (consistency pass 2026-12-30)
     }
+    for (const k in store.bestTimes) if (!(store.bestTimes[k] > 0)) delete store.bestTimes[k];
     for (const k in store.stats) { const s = store.stats[k]; if (!obj(s)) { delete store.stats[k]; continue; } s.solved = s.solved | 0; }
   }
   const keyOf = () => `${store.size}-${store.diff}`;
@@ -43,12 +45,15 @@
   let game = null;   // { key, puzzle, place, hist, hints, solved }
   let sel = null;    // the tray gear picked up (a kind), or null
   let show = null, testing = null, marks = [];
-  function persist() { if (game) { store.games[game.key] = game; saveStore(); } }
+  function persist() { if (game) { if (!game.solved && clock.running) game.t = clock.sec; store.games[game.key] = game; saveStore(); } }
   const P = () => game.puzzle;
+  // the house clock (house-clock.js): TIME and this size + difficulty's BEST; it pauses by itself while the tab is
+  // hidden or a pop-up is open, and the seconds are kept with the wall (bests in store.bestTimes["<size>-<diff>"])
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: (sec) => { if (game && !game.solved) { game.t = sec; if (sec % 5 === 0) persist(); } } });
 
-  function freshGame(p) { return { key: keyOf(), puzzle: p, place: p.pegs.map(() => null), hist: [], hints: 0, solved: false }; }
+  function freshGame(p) { return { key: keyOf(), puzzle: p, place: p.pegs.map(() => null), hist: [], hints: 0, solved: false, t: 0 }; }
   function newGame(seed) {
-    stopShow(); Sfx.stopWin();
+    stopShow(); Sfx.stopWin(); clock.reset(0);
     const p = Gears.generate(store.size, store.diff, seed != null ? seed >>> 0 : (Math.random() * 2 ** 32) >>> 0);
     startGame(freshGame(p));
     persist();
@@ -58,6 +63,8 @@
     stopShow(); stopTest(); Sfx.stopWin();
     $("win-modal").hidden = true;
     buildBoard();
+    clock.best = store.bestTimes[game.key] || null;
+    if (game.solved) clock.reset(game.t || 0); else clock.start(game.t || 0);
     if (game.solved) finishedLook();
     else tip(game.place.some(Boolean) ? "" : "Put the tray gears on the pegs, then turn the crank.");
     syncPickers(); fitBoard();
@@ -274,7 +281,7 @@
   function stopTest() { if (testing) { cancelAnimationFrame(testing.raf); testing = null; } }
   function turnCrank() {
     if (!game || testing || show) return;
-    if (game.solved) { tip("Every clock is right. Tap New puzzle for another wall.", 3000); return; }
+    if (game.solved) { tip("Every clock is right. Tap New for another wall.", 3000); return; }
     sel = null; drawTray(); drawGhosts(); clearMarks();
     const p = P(), r = Gears.run(p, game.place), n = p.pegs.length;
     const dirs = r.dir.slice();
@@ -458,6 +465,9 @@
     const s = store.stats[game.key] || (store.stats[game.key] = { solved: 0 });
     s.solved++;
     store.made = (store.made | 0) + 1;
+    game.t = clock.stop();
+    if (game.t > 0 && !(store.bestTimes[game.key] <= game.t)) store.bestTimes[game.key] = game.t;
+    clock.best = store.bestTimes[game.key] || null;
     persist();
   }
   function stopShow() {
@@ -660,6 +670,7 @@
   function openHow() { if (show) show.finish(); setHow(0); $("how-modal").hidden = false; $("how-modal").querySelector(".card").scrollTop = 0; $("how-next").focus({ preventScroll: true }); }
   function closeHow() { $("how-modal").hidden = true; }
   $("how-btn").onclick = openHow;
+  HOUSE_CLOCK.mountSwitch($("how-sw"));   // "Show the clock", one switch for the whole arcade
   $("how-next").addEventListener("click", (ev) => { ev.stopPropagation(); if (howPage === HOW.length - 1) closeHow(); else { setHow(howPage + 1); Sfx.tap(); } });
   $("how-back").addEventListener("click", (ev) => { ev.stopPropagation(); setHow(howPage - 1); Sfx.tap(); });
   $("how-modal").addEventListener("click", () => { $("how-modal").hidden = true; });   // a tap anywhere else closes it
@@ -689,7 +700,7 @@
     else { delete store.games[keyOf()]; newGame(); }
   };
   $("win-new-btn").onclick = () => { closeWinCard(); delete store.games[keyOf()]; newGame(); };
-  $("admire-btn").onclick = () => { closeWinCard(); tip("Every clock is right. Tap New puzzle for another wall.", 4000); };
+  $("admire-btn").onclick = () => { closeWinCard(); tip("Every clock is right. Tap New for another wall.", 4000); };
   // a tap anywhere around the win card closes it, the same as Admire it (wins.md); a tap on the card does nothing
   $("win-modal").addEventListener("click", (ev) => {
     if (ev.target !== $("win-modal") || performance.now() - cardAt < 400) return;
@@ -721,17 +732,17 @@
   function drawWall() {
     const w = innerWidth, h = innerHeight, svg = $("page-wall");
     const rect = (q, m = 0) => { const e = document.querySelector(q); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: r.left - m, y: r.top - m, w: r.width + 2 * m, h: r.height + 2 * m } : null; };
-    const busy = [rect(".hf"), rect(".pickers"), rect("#board-wrap", 18), rect(".shelf"), rect(".tools")].filter(Boolean);
+    const busy = [rect(".hf"), rect(".pickers"), rect(".hs-clock"), rect("#board-wrap", 18), rect(".shelf"), rect(".tools")].filter(Boolean);
     const side = matchMedia("(orientation: landscape) and (max-height: 520px), (min-width: 1000px) and (min-aspect-ratio: 5/4)").matches;
     const shelf = rect(".shelf"), tools = rect(".tools");
     let benchY = null;
     if (shelf && !side) benchY = shelf.y - 20;
     else if (tools && h - (tools.y + tools.h) > 56) benchY = h - Math.min(130, Math.max(44, (h - tools.y - tools.h) * 0.45));
     // on a phone or a tall iPad the board hangs on two chains from a picture rail in the gap above it
-    const bw = rect("#board-wrap"), pk = rect(".pickers");
+    const bw = rect("#board-wrap"), pk = rect(".top .hs-strip") || rect(".pickers");
     const hang = !side && bw && pk ? { top: pk.y + pk.h, y: bw.y + bw.h * 0.012, x0: bw.x + bw.w * 0.16, x1: bw.x + bw.w * 0.84 } : null;
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    const tight = [rect(".hf"), rect(".pickers"), rect("#board-wrap", 2), rect(".shelf"), rect(".tools")].filter(Boolean);
+    const tight = [rect(".hf"), rect(".pickers"), rect(".hs-clock"), rect("#board-wrap", 2), rect(".shelf"), rect(".tools")].filter(Boolean);
     svg.innerHTML = ROOM.svg(w, h, busy, benchY, hang, tight, rect("#board-wrap"));
   }
   drawWall();

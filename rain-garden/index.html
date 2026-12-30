@@ -21,6 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
     /* Rain Garden: a rain-blue title on the cream plate; a raindrop bobs on the plate's corner */
@@ -29,7 +30,7 @@
     .hf-plate { overflow: visible; }
     .hf .sound-btn svg { stroke: #5a4636; } .hf .sound-btn .spk { fill: #fffaf3; } .hf .sound-btn .mute { stroke: #e0574b; }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=3">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='3' y='3' width='34' height='34' rx='9' fill='%23b9dc8c' stroke='%237a4e32' stroke-width='2.5'/%3E%3Cpath d='M20 7c5 7 8 11 8 15a8 8 0 0 1-16 0c0-4 3-8 8-15z' fill='%238fc6f0' stroke='%237a4e32' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -45,18 +46,21 @@
           </button></div>
         </div>
         <div class="pickers">
-          <div class="seg" id="diff-seg" role="radiogroup" aria-label="Difficulty">
-            <button data-diff="easy" role="radio">Easy</button>
-            <button data-diff="medium" role="radio">Medium</button>
-            <button data-diff="tricky" role="radio">Tricky</button>
-          </div>
+          <!-- house rule (consistency pass 2026-12-30): New at the left end of the picker row, the size before the
+               difficulty, then one status strip -->
+          <button class="tool primary hs-new" id="new-btn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
           <div class="seg" id="size-seg" role="radiogroup" aria-label="Garden size">
             <button data-size="small" role="radio" aria-label="5 by 6">5&#215;6</button>
             <button data-size="medium" role="radio" aria-label="6 by 7">6&#215;7</button>
             <button data-size="large" role="radio" aria-label="7 by 8">7&#215;8</button>
           </div>
+          <div class="seg" id="diff-seg" role="radiogroup" aria-label="Difficulty">
+            <button data-diff="easy" role="radio">Easy</button>
+            <button data-diff="medium" role="radio">Medium</button>
+            <button data-diff="tricky" role="radio">Tricky</button>
+          </div>
         </div>
-        <div class="status" id="status" aria-live="polite"><span class="beds"><b id="beds-ok">0 of 0</b> beds just right</span><span class="tray"><span class="tray-can" id="tray-can"></span><b id="cans-left">0 cans left</b></span></div>
+        <div class="hs-strip" id="status"><div class="hs-left"><span class="hs-chip" id="beds-ok"></span><span class="hs-chip" id="cans-left"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
       </header>
 
       <main id="board-wrap">
@@ -66,9 +70,8 @@
 
       <nav class="tools">
         <button class="tool" id="undo-btn"><i data-hi="undo"></i> Undo</button>
-        <button class="tool" id="restart-btn">Restart</button>
         <button class="tool" id="hint-btn"><i data-hi="hint"></i> Hint</button>
-        <button class="tool primary" id="new-btn"><i data-hi="endless"></i> New</button>
+        <button class="tool" id="restart-btn"><i data-hi="restart"></i> Restart</button>
       </nav>
     </section>
   </div>
@@ -106,20 +109,21 @@
         <li><figure class="how-fig"><div class="how-pic" id="how-b"></div></figure><p><span class="how-n">2</span>Every bed the water passes gets <b>one drop</b>. A bed with all its drops blooms.</p></li>
         <li><figure class="how-fig"><div class="how-pic" id="how-c"></div></figure><p><span class="how-n">3</span>Streams that meet <b>add up</b>. This 1 bed got 2 drops, so it droops: too many.</p></li>
       </ol>
-      <div class="how-foot"><p class="how-help">Use all your cans. Tap a can to lift it. Start at the top of the hill, or tap Hint.</p><button class="tool primary" id="how-close">Got it</button></div>
+      <div class="how-foot"><p class="how-help">Use all your cans. Tap a can to lift it. Start at the top of the hill, or tap Hint.</p><div class="how-sws" id="how-sws"></div><button class="tool primary" id="how-close">Got it</button></div>
     </div>
   </div>
 
   <script src="../house/js/house-kit.js?v=20261229care"></script>
-  <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-icons.js?v=20261230consd"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="../house/js/trees.js?v=20261225"></script>
   <script src="../house/js/props.js?v=20261228cakes"></script>
-  <script src="js/garden.js?v=2"></script>
-  <script src="js/art.js?v=2"></script>
+  <script src="js/garden.js?v=3"></script>
+  <script src="js/art.js?v=3"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
-  <script src="js/winsound.js?v=2"></script>
-  <script src="js/sound.js?v=2"></script>
-  <script src="js/app.js?v=2"></script>
+  <script src="js/winsound.js?v=3"></script>
+  <script src="js/sound.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

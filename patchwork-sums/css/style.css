@@ -52,56 +52,39 @@ body {
 button { font-family: inherit; color: inherit; cursor: pointer; }
 .hidden { display: none !important; }
 
-/* ---------------- menu ---------------- */
-#menu { max-width: 760px; margin: 0 auto; padding: 4px 16px 0; min-height: 100dvh; display: flex; flex-direction: column; }
-
-/* the panel under the blends: the counts, the play button and Carry on */
-.panel { margin-top: 18px; padding: 12px 12px 14px; border: 2.5px solid var(--ink); border-radius: 22px; background: var(--paper); box-shadow: 0 4px 0 var(--ledge); }
-.carry[hidden] { display: none; }
-.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.stat { background: var(--cream); border: 2.5px solid var(--ink); border-radius: 14px; padding: 8px 4px; text-align: center; }
-.stat b { display: block; font-size: 1.35rem; font-weight: 600; color: var(--digit); }
-.stat i { font-style: normal; font-size: 0.82rem; color: var(--ink-soft); }
-.carry { display: block; width: 100%; margin-top: 10px; min-height: 46px; border: 2.5px solid var(--ink); border-radius: 16px; background: var(--paper);
-  font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; box-shadow: 0 3px 0 var(--ledge); }
-.panel-note { margin: 10px 4px 0; text-align: center; font-size: 0.85rem; color: var(--ink-soft); }
-/* the top (endless only, 2026-12-27): the five blends, then the panel with the play button */
-.levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 16px; }
-.level {
-  background: var(--paper);
-  border: 2.5px solid var(--ink);
-  border-radius: 18px;
-  padding: 10px 6px 8px;
-  text-align: center;
-  box-shadow: 0 4px 0 var(--ledge);
-  transition: transform 0.12s;
-}
-.level:hover { transform: translateY(-2px); }
-.level.on { background: var(--sel); box-shadow: 0 4px 0 #e2bf5a; }
-.level .em { font-size: 2rem; line-height: 1.1; display: block; }
-.level .nm { font-weight: 600; font-size: 1.05rem; display: block; color: var(--ink); white-space: nowrap; }
-.level .df { font-size: 0.8rem; color: var(--ink-soft); display: block; }
-.level .ng {
-  display: inline-block; margin-top: 4px; padding: 1px 8px;
-  border-radius: 999px; background: var(--ink); color: #fff;
-  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.3px;
-}
-
-.endless {
-  display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; margin-top: 12px; padding: 12px 16px; text-align: center;
-  background: var(--teal); color: var(--ink); border: 2.5px solid var(--ink); border-radius: 18px; box-shadow: 0 4px 0 var(--teal-dark);
-  font: inherit; cursor: pointer; transition: transform 0.12s;
-}
-.endless #endlessTitle { font-weight: 600; font-size: 1.2rem; }
-.endless .sub:empty { display: none; }
-.endless .sub { font-size: 0.85rem; color: var(--text); }
-.endless:hover { transform: translateY(-2px); }
-.endless:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--teal-dark); }
-.endless.waiting { cursor: progress; animation: brew-pulse 1.6s ease-in-out infinite; }
+/* ---------------- the top: the blends, always there while she plays (consistency pass, 2026-12-30: no menu screen) ---------------- */
+/* New and the five blends in one row, then the house status strip (house-status.css): solved on the left, the clock on the right */
+.pickers { display: flex; flex-direction: column; align-items: center; gap: 7px; margin: 2px auto 8px; max-width: 640px; }
+.pickers .hs-strip { --hs-ink: var(--ink); --hs-paper: var(--paper); --hs-line: var(--ink); --hs-max: 600px; }
+.row2 { display: flex; align-items: stretch; justify-content: center; gap: 6px; width: 100%; max-width: 600px; }
+.seg { display: flex; gap: 5px; min-width: 0; }
+.seg button { min-height: 42px; padding: 3px 9px; border: 2.5px solid var(--ink); border-radius: 14px; background: var(--paper); color: var(--ink);
+  font-weight: 600; font-size: 0.9rem; line-height: 1.1; box-shadow: 0 2px 0 var(--ledge); white-space: nowrap; }
+.seg button small { display: block; font-size: 0.68rem; font-weight: 500; color: var(--ink-soft); }
+.seg button.on { background: var(--sel); box-shadow: 0 2px 0 #e2bf5a; }
+.seg button:active, .newbtn:active { transform: translateY(2px); box-shadow: 0 0 0 var(--ledge); }
+.newbtn { flex: none; display: inline-flex; align-items: center; gap: 3px; min-height: 42px; padding: 0 11px 0 8px; border: 2.5px solid var(--ink);
+  border-radius: 999px; background: var(--paper); color: var(--ink); font-weight: 600; font-size: 0.92rem; box-shadow: 0 2px 0 var(--ledge); }
+.how-foot { justify-content: space-between; align-items: center; }
+/* while a fresh puzzle is brewing: a little note where the board goes */
+.loading { margin: 0; width: var(--size); height: var(--size); display: grid; place-items: center; padding: 20px; text-align: center; border-radius: 11px;
+  background: var(--paper); border: 2.5px solid var(--ink); font-size: 1.1rem; font-weight: 600; color: var(--lacquer); animation: brew-pulse 1.6s ease-in-out infinite; }
+.loading[hidden], .waiting .board, .waiting .side { display: none; }
+.waiting .loading:not([hidden]) { display: grid; }
 @keyframes brew-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.75; } }
-@media (prefers-reduced-motion: reduce) { .endless.waiting { animation: none; } }
-
-.menu-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 26px; }
+@media (prefers-reduced-motion: reduce) { .loading { animation: none; } }
+@media (max-width: 440px) {   /* a phone: the five blends and New share the row, a touch smaller */
+  .row2 { gap: 4px; }
+  .seg { gap: 3px; }
+  .seg button { padding: 3px 4px; font-size: 0.78rem; border-width: 2px; border-radius: 12px; }
+  .seg button small { font-size: 0.6rem; }
+  .newbtn { padding: 0 8px 0 6px; font-size: 0.82rem; }
+}
+@media (max-width: 360px) {   /* a small phone: the blends wrap onto two lines beside New */
+  .seg { flex-wrap: wrap; justify-content: center; }
+  .seg button { min-height: 36px; }
+  .row2 { align-items: center; }
+}
 
 .ghost, .primary {
   border: 2.5px solid var(--ink);
@@ -123,9 +106,6 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .scene-play { position: fixed; left: 0; right: 0; bottom: 0; z-index: -1; display: none; transform: translateY(var(--drop, 0px)); }
 .scene.tight .wall, .scene.tighter .mid { display: none; }   /* a long helper bubble: game.js leaves the window and shelves out (fitScene) */
 @media (min-height: 780px) and (max-width: 820px), (min-height: 900px) { .scene-play { display: block; } }
-/* on the menu it closes the page */
-@media (min-width: 700px) and (min-height: 1000px) { .scene-menu svg { width: min(100vw, 640px); } }
-.scene-menu { margin: 18px -16px 0; margin-top: auto; padding-top: 4px; border-bottom: env(safe-area-inset-bottom, 0px) solid #b9794a; }   /* the counter runs down behind the home bar */
 /* the cookie: whole, then a bite gone for every three boxes filled (game.js sets data-bites) */
 .scene .ck { display: none; }
 .scene:not([data-bites]) .ck0, .scene[data-bites="0"] .ck0, .scene[data-bites="1"] .ck1, .scene[data-bites="2"] .ck2, .scene[data-bites="3"] .ck3 { display: inline; }
@@ -279,7 +259,7 @@ body.no-rowcol .cell.line::before, body.no-rowcol .cell.inbox::before { backgrou
 .pencil-on .pad button.full { background: #ecd6b4; color: #b9a58c; }
 
 /* Notes, Erase, Undo, Hint, Check: five across (Notes is a little wider for its two words) */
-.tools { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr; gap: 6px; }
+.tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }   /* beside the board: Undo, Hint, Restart over Notes, Erase, Check */
 /* Start over sits alone, centred */
 .tools.small { grid-template-columns: minmax(0, 15em); justify-content: center; }
 /* on a phone it is narrower, so the tin and the cup on the counter show at either side of it */
@@ -311,15 +291,7 @@ body.no-rowcol .cell.line::before, body.no-rowcol .cell.inbox::before { backgrou
   .tool { justify-content: center; padding: 5px 2px; font-size: 0.8rem; }
   .tools.small .tool { font-size: 0.85rem; }
   .tool .ico { font-size: 1.1rem; }
-  /* phones: five compact blend chips so the panel stays near the top */
-  .levels { grid-template-columns: repeat(6, 1fr); gap: 6px; }
-  .levels .level { grid-column: span 2; padding: 6px 2px 5px; border-radius: 14px; box-shadow: 0 3px 0 var(--ledge); }
-  .levels .level.on { box-shadow: 0 3px 0 #e2bf5a; }
-  .levels .level:nth-child(4) { grid-column: 2 / span 2; }
-  .levels .level .em { font-size: 1.3rem; }
-  .levels .level .nm { font-size: 0.9rem; }
-  .levels .level .df { font-size: 0.72rem; }
-  .levels .level .ng { display: none; }
+  .tools:not(.small) { grid-template-columns: 1fr 1fr 1.15fr 1.2fr 1fr 1fr; }   /* under the board: one row of six */
 }
 @media (max-width: 359px) {
   #play { padding-left: 8px; padding-right: 8px; }
@@ -402,33 +374,26 @@ body.no-rowcol .cell.line::before, body.no-rowcol .cell.inbox::before { backgrou
 }
 
 
-/* House title plate and frame: the shared header on the menu and in a game, in the tea table's colours.
+/* House title plate and frame: the shared header, in the tea table's colours.
    The little teacup sits on the plate's corner. */
 body .hf { --hf-ink: var(--ink); --hf-title: var(--lacquer); --hf-tag: var(--ink-soft); --hf-icon: var(--ink); --hf-shadow: var(--ledge); }
-#menu > .hf { margin-bottom: 6px; }
 .hf-orn.mascot { left: -27px; top: -25px; width: 42px; height: 38px; }
-.hf-play { padding-top: 6px; padding-bottom: 10px; }
-.hf-play .hf-name { --hf-size: 21px; --hf-size-wide: 25px; --hf-size-tight: 18px; }
-#playTitle svg { width: 0.95em; height: 0.95em; vertical-align: -0.12em; }
-.hf-play .hf-tag { font-variant-numeric: tabular-nums; font-size: 13px; }
-@media (max-width: 820px) { .hf-play { padding-top: 6px; padding-bottom: 8px; } }
+#play > .hf { padding-bottom: 8px; }
 
 /* ---------- iPad and notch (2026-12-23) ---------- */
 /* under a notch the house header plate starts 26px below it, plus 2px so the mascot keeps clear (the screen's top padding
    does it, so the header adds none); with no notch the header keeps its old spacing. The bottom clears the home bar */
-#menu, #play { padding-top: max(18px, calc(env(safe-area-inset-top) + min(28px, env(safe-area-inset-top) * 100))); }
-@media (min-width: 700px) { #menu, #play { padding-top: max(22px, calc(env(safe-area-inset-top) + min(28px, env(safe-area-inset-top) * 100))); } }
-#play { padding-top: max(16px, var(--house-top, 0px)); }   /* the play header has no mascot over its plate */
-@media (min-width: 700px) { #play { padding-top: max(20px, var(--house-top, 0px)); } }
-#menu > .hf, #play > .hf { padding-top: 0; }
-#menu { padding-bottom: 0; }   /* the counter (.scene-menu) covers the home bar's strip itself */
+/* the teacup mascot sits over the plate's corner: 2px more than the house top so it keeps clear */
+#play { padding-top: max(18px, calc(env(safe-area-inset-top) + min(28px, env(safe-area-inset-top) * 100))); }
+@media (min-width: 700px) { #play { padding-top: max(22px, calc(env(safe-area-inset-top) + min(28px, env(safe-area-inset-top) * 100))); } }
+#play > .hf { padding-top: 0; }
 #play { padding-bottom: max(18px, calc(env(safe-area-inset-bottom) + 8px)); }
 .how { max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; }
 /* a tall tablet held upright: the board on top, grown into the screen, the number pad and tools under it */
 @media (min-width: 700px) and (min-height: 1000px) and (orientation: portrait) {
   #play { max-width: none; }
   .play-area { flex-direction: column; align-items: center; gap: 16px; }
-  .board-wrap { --size: min(820px, calc(100vw - 64px), calc(100dvh - 470px)); }
+  .board-wrap { --size: min(820px, calc(100vw - 64px), calc(100dvh - 510px)); }
   .side { width: min(100%, 760px); gap: 14px; }
   .scene-play { bottom: -38px; }   /* the counter sits lower, so the cosy teapot shows under Start over */
   .pad { grid-template-columns: repeat(9, 1fr); gap: 8px; }
@@ -443,7 +408,7 @@ body .hf { --hf-ink: var(--ink); --hf-title: var(--lacquer); --hf-tag: var(--ink
 /* tablet landscape: board and side panel beside each other, both bigger */
 @media (min-width: 1000px) and (min-height: 700px) and (orientation: landscape) {
   #play { max-width: 1240px; }
-  .board-wrap { --size: min(780px, calc(100dvh - 150px - env(safe-area-inset-top)), calc(100vw - 440px)); }
+  .board-wrap { --size: min(780px, calc(100dvh - 230px - env(safe-area-inset-top)), calc(100vw - 440px)); }
   .side { width: 340px; }
   .pad button { font-size: 1.9rem; }
   .tool { font-size: 0.9rem; min-height: 50px; }

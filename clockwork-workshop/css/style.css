@@ -47,6 +47,11 @@ button { cursor: pointer; }
 .seg button { flex: 1; min-height: 38px; border: 0; background: transparent; border-radius: 999px; font-size: 0.95rem; font-weight: 500; padding: 0 6px; white-space: nowrap; }
 .seg button[aria-checked="true"] { background: var(--accent); color: var(--accent-text); font-weight: 600; box-shadow: inset 0 0 0 2px var(--ink); }
 #size-seg { flex: 0 1 auto; }
+/* New at the left end of the picker row (house rule, consistency pass 2026-12-30): the brass main button */
+.pickers .hs-new { flex: none; min-height: 44px; padding: 0 14px 0 10px; align-self: center; }
+/* the house status strip under the pickers (house-status.css): the clock on the right */
+.top .hs-strip { --hs-ink: #4a2f1c; padding: 0 2px; flex-wrap: wrap; row-gap: 4px; }   /* a narrow column: the clock takes its own line rather than overlap */
+.how-sw { display: flex; justify-content: center; margin-top: 4px; }
 
 /* ---------- board ---------- */
 #board-wrap { position: relative; width: min(100%, 560px, var(--fit-w, 100%)); min-width: min(100%, 180px); }
@@ -179,7 +184,7 @@ button { cursor: pointer; }
   #diff-seg { flex: 1 1 auto; }
   .seg { min-width: 0; padding: 3px 4px; }
   .seg button { font-size: 0.86rem; padding: 0 6px; min-height: 40px; min-width: 40px; }
-  .tools { display: grid; grid-template-columns: repeat(3, 1fr) 1.4fr; gap: 6px; }
+  .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .tool { padding: 0 6px; font-size: 0.92rem; white-space: nowrap; }
   .shelf { gap: 6px; padding: 6px; }
   .chip { padding: 3px 4px; gap: 3px; }
@@ -202,7 +207,10 @@ button { cursor: pointer; }
   .hint-slot { position: relative; min-height: 0; height: 0; margin: -5px 0 0; z-index: 5; }
   .hint-slot .hint-toast { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 100%; }
   .hint-slot .hint-toast.show { animation: none; }
-  .chip, .crank-btn { min-height: 46px; } .shelf { padding: 4px 6px; }
+  .chip, .crank-btn { min-height: 42px; } .shelf { padding: 3px 6px; }
+  /* the status strip costs a row: slimmer pickers, chips and buttons give the wall its height back (2026-12-30) */
+  .seg button { min-height: 36px; } .pickers .hs-new { min-height: 40px; } .tool { min-height: 38px; }
+  .top .hs-strip, .top .hs-chip { min-height: 22px; } .top .hs-chip { padding-top: 2px; padding-bottom: 1px; }
   .how-pic svg { max-height: 30dvh; }
   .how-ex figcaption { font-size: 0.9rem; min-height: 0; }
   .card.how { padding: 10px 14px 12px; } .card.how h2 { font-size: 1.25rem; margin-bottom: 4px; }
@@ -215,6 +223,7 @@ button { cursor: pointer; }
   #board-wrap { width: min(100%, 680px, var(--fit-w, 100%)); }
   .shelf { max-width: 620px; }
   .seg button { min-height: 46px; min-width: 48px; font-size: 1.1rem; }
+  #size-seg { flex: none; } #size-seg button { padding: 0 12px; }
   .tool { min-height: 52px; padding: 0 22px; font-size: 1.12rem; }
   .chip { min-height: 66px; max-width: 150px; } .crank-btn { min-height: 66px; font-size: 1.05rem; }
   .hint-toast { font-size: 1rem; }
@@ -262,7 +271,7 @@ button { cursor: pointer; }
   .how-pic svg { max-height: 52dvh; }
   .how-ex figcaption { margin: 0; text-align: left; }
   .card.how > h2 { grid-column: 1 / span 2; font-size: 1.25rem; margin-bottom: 4px; }
-  .card.how > .how-foot, .card.how > .how-help { grid-column: 2; }
+  .card.how > .how-foot, .card.how > .how-help, .card.how > .how-sw { grid-column: 2; }
   .how-help { font-size: 0.78rem; }
 }
 /* small phones held sideways (568x320, 667x375): a smaller title, slimmer tray chips and crank button */

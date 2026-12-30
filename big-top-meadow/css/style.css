@@ -56,9 +56,16 @@ button { font: inherit; color: inherit; }
 .tab { border: 2.5px solid var(--o); background: var(--cream); border-radius: 12px; padding: 3px 12px; font-size: 16px; cursor: pointer; box-shadow: 0 3px 0 #e3cdb4; position: relative; }
 .tab[aria-pressed="true"] { background: var(--red); color: #fff; }
 .tabs.small .tab { font-size: 14.5px; padding: 2px 10px; border-width: 2px; }
-.status { display: flex; align-items: center; gap: 10px; font-size: 15px; }
-.pill { color: var(--soft); }
-.pill b { color: var(--ink); font-weight: 600; }
+/* New, at the left end of the difficulty row (house rule, consistency pass 2026-12-30): a tab like the others */
+.tabs.diffrow { flex-wrap: nowrap; }
+.tabs.diffrow .tab.hs-new { padding-left: 7px; }
+/* the house status strip under the pickers: SOLVED on the left, the clock on the right (house-status.css) */
+.hs-strip { --hs-ink: var(--ink); max-width: 460px; }
+.controls .btn:not(.round) { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+/* "Start a new show?" (only asked when the meadow has tents or grass on it) */
+.sheet.ask { max-width: 340px; text-align: center; }
+.sheet.ask p { margin: 6px 0 2px; }
+.sheet .hs-sw { align-self: center; }
 
 /* ---------- board ---------- */
 .board-wrap { position: relative; }
@@ -275,7 +282,6 @@ button { font: inherit; color: inherit; }
   #app { max-width: 1000px; gap: 10px; }
   .tab { font-size: 19px; padding: 5px 15px; }
   .tabs.small .tab { font-size: 17px; padding: 4px 13px; }
-  .status { font-size: 18px; }
   .btn { font-size: 19px; padding: 8px 16px; border-radius: 16px; }
   .btn.round { width: 50px; padding: 8px 0; }
   .btn.round svg { width: 25px; height: 25px; }
@@ -300,8 +306,8 @@ button { font: inherit; color: inherit; }
   #app > .board-wrap { grid-column: 1; grid-row: 1 / 8; align-self: end; justify-self: center; }   /* its bottom meets the lane, where the train runs */
   #app > .lane { grid-column: 1 / -1; grid-row: 8; }
   #app > #sizes { grid-column: 2; grid-row: 2; }
-  #app > #diffs { grid-column: 2; grid-row: 3; }
-  #app > .status { grid-column: 2; grid-row: 4; margin-top: 8px; }
+  #app > .diffrow { grid-column: 2; grid-row: 3; }
+  #app > .hs-strip { grid-column: 2; grid-row: 4; margin-top: 8px; }
   #app > .controls { grid-column: 2; grid-row: 5; margin-top: 8px; }
   #app > .foot { grid-column: 2; grid-row: 6; }
 }

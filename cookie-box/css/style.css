@@ -63,6 +63,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .optrow { display: flex; align-items: center; gap: 8px; width: min(100%, 460px); margin: 6px auto 0; }
 .optrow .lb { flex: 0 0 74px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
+/* New: the first thing in the difficulty row (a cream tab with the house plus), then the house status strip
+   (house-status.css) with the clock; Make your own has neither (consistency pass, 2026-12-30) */
+.tab-new { flex: none; font-weight: 600; padding: 0 12px 0 9px; }
+.tab-new[hidden], .hs-strip[hidden] { display: none; }
+.hs-strip { --hs-ink: var(--ink); --hs-paper: var(--cream); --hs-line: var(--outline); width: min(100%, 460px); margin: 6px auto 0; }
+.btn i[data-hi] { display: inline-flex; }
+#settings .hs-sw { display: flex; margin: 10px 0 0; }
+.sheet .ask-btns { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0; }
 .tab { border: 2px solid var(--outline); background: var(--cream); min-height: 36px; padding: 0 12px; border-radius: 999px;
   font-size: 15.5px; font-weight: 500; color: var(--ink); box-shadow: 0 3px 0 var(--shadow); position: relative; }
@@ -299,7 +307,7 @@ body.free .friend { cursor: pointer; }
 
 /* ---------- tablets standing up: one column, a little bigger ---------- */
 @media (min-width: 600px) and (max-width: 899px) {
-  .play, .pm-modes, .optrow { width: min(100%, 560px); }
+  .play, .pm-modes, .optrow, .hs-strip { width: min(100%, 560px); }
   .counter { height: 96px; }
   .bubble { font-size: 17px; }
   .clue { min-height: 37px; }
@@ -364,7 +372,7 @@ body.free .friend { cursor: pointer; }
 }
 /* iPad standing up: one tall column */
 @media (min-width: 700px) and (min-height: 1000px) and (orientation: portrait) {
-  .play, .pm-modes, .optrow { width: min(720px, calc(100vw - 64px)); }
+  .play, .pm-modes, .optrow, .hs-strip { width: min(720px, calc(100vw - 64px)); }
   .play { flex-direction: column; max-width: none; gap: 0; }
   .order { width: auto; }
   .packing { flex: none; }
