@@ -436,10 +436,10 @@ const DEEP_HOME_ALL = {
   barreleye: ["twilight", 300, 2602, 84, 0, "swim"], bristlemouth: ["twilight", 198, 2604, 52, 0, "swim"], fireflysquid: ["twilight", 86, 2598, 52, 1, "drift"],
   coelacanth: ["twilight", 282, 2728, 150, 0, "swim"], combjelly: ["twilight", 96, 2716, 62, 1, "drift"],
   spookfish: ["twilight", 78, 2846, 60, 1, "swim"], opah: ["twilight", 270, 2852, 120, 0, "swim"],
-  megamouth: ["twilight", 148, 2974, 150, 1, "swim"], cockatoosquid: ["twilight", 330, 2964, 54, 0, "drift"],
+  megamouth: ["twilight", 160, 2974, 176, 1, "swim"], cockatoosquid: ["twilight", 330, 2964, 54, 0, "drift"],
   lumpsucker: ["twilight", 58, 3092, 44, 1, "swim"], wolfeel: ["twilight", 238, 3094, 200, 0, "swim"],
   sunfish: ["twilight", 116, 3226, 120, 1, "swim"], telescopefish: ["twilight", 304, 3214, 60, 0, "swim"],
-  lanternshark: ["twilight", 96, 3364, 76, 1, "swim"], glassoctopus: ["twilight", 290, 3356, 88, 0, "drift"],
+  lanternshark: ["twilight", 100, 3364, 90, 1, "swim"], glassoctopus: ["twilight", 290, 3356, 88, 0, "drift"],
   nautilus: ["twilight", 196, 3470, 84, 0, "drift"],
   // the midnight zone (3600 - 4740)
   anglerfish: ["midnight", 150, 3712, 112, 1, "swim"], atolla: ["midnight", 300, 3680, 84, 0, "drift"],
@@ -450,7 +450,7 @@ const DEEP_HOME_ALL = {
   loosejaw: ["midnight", 70, 4276, 76, 1, "swim"], goblinshark: ["midnight", 250, 4272, 150, 0, "swim"],
   footballfish: ["midnight", 92, 4396, 86, 1, "swim"], pigletsquid: ["midnight", 300, 4384, 58, 0, "drift"],
   dragonfish: ["midnight", 226, 4498, 190, 0, "swim"],
-  sixgill: ["midnight", 132, 4614, 150, 1, "swim"], bigfinsquid: ["midnight", 316, 4620, 92, 0, "drift"],
+  sixgill: ["midnight", 140, 4614, 176, 1, "swim"], bigfinsquid: ["midnight", 316, 4620, 92, 0, "drift"],
   siphonophore: ["midnight", 212, 4710, 220, 0, "drift"],
   // the trench (4800 - 5440): swimmers above, then the floor
   dumbo: ["trench", 104, 4898, 104, 1, "drift"], ratfish: ["trench", 270, 4918, 104, 0, "swim"],
