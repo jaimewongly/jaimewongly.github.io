@@ -38,6 +38,13 @@
       }
     }
   } catch (e) { /* a damaged save: start fresh */ }
+  // the colour-blind marks: one arcade-wide setting, "cozy.colour-marks" = "on", off by default. An old save that had
+  // this game's own switch on turns the shared one on, once.
+  const CB_KEY = "cozy.colour-marks";
+  const cbGet = () => { try { return localStorage.getItem(CB_KEY); } catch (e) { return null; } };
+  const cbSet = (on) => { try { localStorage.setItem(CB_KEY, on ? "on" : "off"); } catch (e) { /* blocked */ } };
+  if (cbGet() === null && S.marks === true) cbSet(true);
+  S.marks = cbGet() === "on";
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode: just for now */ } };
 
   // ---------- words ----------
@@ -486,7 +493,7 @@
   $("setBack").addEventListener("click", (e) => { if (e.target === $("setBack")) $("setBack").hidden = true; });
   $("optSound").addEventListener("click", () => { S.sound = !S.sound; if (S.sound && !S.music) S.music = true; save(); applySound(); drawSettings(); });
   $("optMusic").addEventListener("click", () => { S.music = !(S.sound && S.music); if (S.music) S.sound = true; save(); applySound(); drawSettings(); });
-  $("optMarks").addEventListener("click", () => { S.marks = !S.marks; save(); drawSettings(); });
+  $("optMarks").addEventListener("click", () => { S.marks = !S.marks; cbSet(S.marks); save(); drawSettings(); });
   $("optHelp").addEventListener("click", openHelp);
   $("askNo").addEventListener("click", () => { $("askBack").hidden = true; });
   $("askYes").addEventListener("click", () => { $("askBack").hidden = true; if (askYes) askYes(); });

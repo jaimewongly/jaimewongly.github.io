@@ -14,6 +14,10 @@ window.ART = (function () {
     { name: "yellow", mark: "leaf", shell: "#f5c95a", dark: "#d2a032", tint: "#f8e6b2" },
     { name: "green", mark: "drop", shell: "#8fd3bd", dark: "#5fae95", tint: "#d2eee3" },
   ];
+  // the colour-blind marks: one arcade-wide setting, off unless a player turned it on (How to play has the switch)
+  const MARKS_KEY = "cozy.colour-marks";
+  const marksOn = () => { try { return localStorage.getItem(MARKS_KEY) === "on"; } catch (e) { return false; } };
+  function setMarks(on) { try { localStorage.setItem(MARKS_KEY, on ? "on" : "off"); } catch (e) { /* blocked */ } }
   const BODY = "#f6dcb2", BODY_D = "#e8c28f";
   const GRASS = "#a9d68f", GRASS_D = "#97c87d", GRASS_L = "#b8de9f";
 
@@ -46,7 +50,8 @@ window.ART = (function () {
     s += `<path d="M${cx + 12.5} ${cy}A12.5 12.5 0 0 0 ${cx - 12.5} ${cy}A16 16 0 0 0 ${cx + 19.5} ${cy}A21 21 0 0 0 ${cx - 22.5} ${cy}" fill="none" stroke="${S.dark}" stroke-width="3.3" stroke-linecap="round"/>`;
     // glow-up 2026-12-29: a flat shine along the top of the shell and a glint, so each shell reads as glossy and wet
     s += `<path d="M${cx - 23.5} ${cy - 3}A24 24 0 0 1 ${cx - 6} ${cy - 23.2}" fill="none" stroke="${S.tint}" stroke-width="4.6" stroke-linecap="round"/><circle cx="${cx + 4}" cy="${cy - 22}" r="2.4" fill="${S.tint}"/>`;
-    s += mark(S.mark, cx, cy - 0.5, 10.5, CREAM, O, 1.8);
+    s += marksOn() ? mark(S.mark, cx, cy - 0.5, 10.5, CREAM, O, 1.8)
+      : `<path d="M${cx + 7} ${cy}A7 7 0 0 0 ${cx - 7} ${cy}A9.75 9.75 0 0 0 ${cx + 12.5} ${cy}" fill="none" stroke="${S.dark}" stroke-width="3.3" stroke-linecap="round"/>`;   // marks off: the spiral winds on in to the middle
     s += `<circle cx="32" cy="15" r="1.6" fill="${BODY_D}"/><circle cx="37" cy="18" r="1.3" fill="${BODY_D}"/><circle cx="31" cy="21" r="1.2" fill="${BODY_D}"/>`;   // freckles
     // the eyes at the tips of the stalks
     E.forEach(([ex, ey]) => {
@@ -68,7 +73,8 @@ window.ART = (function () {
   function mat(i) {
     const S = SNAILS[i % SNAILS.length];
     return `<rect x="-42" y="-36" width="84" height="80" rx="20" fill="${S.tint}" stroke="${S.dark}" stroke-width="3.5" stroke-dasharray="9 7" stroke-linecap="round"/>` +
-      mark(S.mark, 0, 8, 17, S.shell, S.dark, 2.4);
+      (marksOn() ? mark(S.mark, 0, 8, 17, S.shell, S.dark, 2.4)
+        : `<path d="M8 8A8 8 0 0 0 -8 8A11 11 0 0 0 14 8A14.5 14.5 0 0 0 -15 8" fill="none" stroke="${S.dark}" stroke-width="3.4" stroke-linecap="round" opacity="0.8"/>`);   // marks off: a painted shell spiral, the same on every mat
   }
   // flag: 0 down, 1 up; letter: a letter sticking out of the slot
   function mailbox(i, flag = 0, letter = false) {
@@ -80,7 +86,7 @@ window.ART = (function () {
     s += `<path d="M-12 -10A12 9 0 0 1 12 -10" fill="none" stroke="${S.dark}" stroke-width="2"/>`;
     s += `<rect x="-7" y="-6.5" width="14" height="3" rx="1.5" fill="#5a3a22"/>`;
     if (letter) s += `<g transform="translate(0 -6.5) rotate(-8)"><rect x="-7" y="-7" width="14" height="9" rx="1.2" fill="#fff4e0" ${ol(1.6)}/><path d="M-6 -6L0 -2 6 -6" fill="none" stroke="${O}" stroke-width="1.2"/></g>`;
-    s += mark(S.mark, 0, -0.6 + 0, 3.6, CREAM, O, 1.2);
+    if (marksOn()) s += mark(S.mark, 0, -0.6 + 0, 3.6, CREAM, O, 1.2);
     // the flag on the right side, above the snail's shell: down along the box, or up
     s += `<g class="flag" transform="translate(12.5 -2) rotate(${flag ? -90 : 0})"><path d="M0 0H9" stroke="${O}" stroke-width="4.4" stroke-linecap="round"/><path d="M0 0H9" stroke="#e5534b" stroke-width="2" stroke-linecap="round"/><rect x="5" y="-5" width="6.5" height="6" rx="1.4" fill="#e5534b" ${ol(1.8)}/></g>`;
     return s + `</g>`;
@@ -226,7 +232,7 @@ window.ART = (function () {
   function envelope(i) {
     const S = SNAILS[i % SNAILS.length];
     return `<rect x="-17" y="-11.5" width="34" height="23" rx="3" fill="#fff4e0" ${ol(2.6)}/><path d="M-15.5 -10L0 1.5 15.5 -10" fill="none" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>` +
-      mark(S.mark, 0, 3, 5.4, S.shell, O, 1.4);
+      (marksOn() ? mark(S.mark, 0, 3, 5.4, S.shell, O, 1.4) : `<circle cx="0" cy="3" r="4.6" fill="${S.shell}" stroke="${O}" stroke-width="1.4"/><circle cx="0" cy="3" r="2" fill="${S.dark}"/>`);   // marks off: a wax seal
   }
   const sparkle = (x, y, r, c = "#fff0b8") => `<path transform="translate(${f1(x)} ${f1(y)})" d="M0 ${-r}Q${r * 0.18} ${-r * 0.18} ${r} 0Q${r * 0.18} ${r * 0.18} 0 ${r}Q${-r * 0.18} ${r * 0.18} ${-r} 0Q${-r * 0.18} ${-r * 0.18} 0 ${-r}Z" fill="${c}" stroke="${O}" stroke-width="${f1(Math.max(1.4, r * 0.16))}" stroke-linejoin="round"/>`;
   const heart = (x, y, r) => mark("heart", x, y, r, "#ff9db0", O, 1.8);
@@ -300,5 +306,5 @@ window.ART = (function () {
     return `<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(${ROT[dir]} 12 12)"><path d="M4.6 12h10.6" stroke="${O}" stroke-width="5.2" stroke-linecap="round"/><path d="M4.6 12h10.6" stroke="${CREAM}" stroke-width="2.2" stroke-linecap="round"/><path d="M14 6.6l6.2 5.4-6.2 5.4Z" fill="${CREAM}" ${ol(1.8)}/></g></svg>`;
   }
 
-  return { O, U, M, SNAILS, BODY, GRASS, mark, snail, mat, mailbox, block, ground, frame, geometry, envelope, sparkle, heart, rainbowBands, sun, meadow, thumb, ornament, arrow, leaf, LEAF_COLS, WALL_LEAVES, rngOf };
+  return { O, U, M, SNAILS, BODY, GRASS, mark, marksOn, setMarks, snail, mat, mailbox, block, ground, frame, geometry, envelope, sparkle, heart, rainbowBands, sun, meadow, thumb, ornament, arrow, leaf, LEAF_COLS, WALL_LEAVES, rngOf };
 })();

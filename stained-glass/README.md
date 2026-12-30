@@ -24,7 +24,7 @@ casement (gold frame, pearl beads, a shell crest with a ruby, a gold sill on bra
 studs. Small phones and phones held sideways get a slim frame (no crest, beads or corbels) so the glass is as big as
 before. The board is kept calm so the lanterns read first: thin flat beams with no ray dashes, small clean prisms, plain
 glass-slab mirrors, panes as smaller inset tinted tiles, and big lanterns with a solid jewel disc in a softly pulsing
-ring. The colour-blind shapes are off by default; How to play has a saved **Colour-blind shapes** switch.
+ring. The colour-blind shapes are off by default; How to play has a small **Colour-blind marks** switch, which sets the arcade-wide `cozy.colour-marks` setting ("on" shows them in every game that has marks).
 
 **Master (2026-12-28, Jaime's idea):** a fourth difficulty where the player places the pieces. The window starts with
 only the suns, the fixed prisms and the lanterns; a tray under the window holds the pieces (3 to 5 mirrors and 1 or 2
