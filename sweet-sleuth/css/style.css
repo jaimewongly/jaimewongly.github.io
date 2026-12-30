@@ -49,6 +49,12 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .tab::after { content: ""; position: absolute; inset: -4px -3px -5px; }
 .tab.on { background: var(--green); box-shadow: 0 3px 0 var(--green-ledge); color: var(--green-ink); }
 .tab.rep { flex: 0.85; font-size: 13px; }
+/* New at the left end of the picker row (house rule, consistency pass 2026-12-30); the "box" in each size steps
+   aside on phones so the row still fits; then the status strip with the clock */
+.tab.hs-new { flex: none; padding: 0 10px 0 7px; }
+@media (max-width: 440px) { .tab-x { display: none; } }
+#app > .hs-strip { flex: none; padding: 0 10px 2px; --hs-ink: var(--ink); }
+dialog#how .hs-sw { display: flex; margin: 8px auto 4px; }
 .tab.rep[aria-pressed="true"] { background: #f4c443; box-shadow: 0 3px 0 #d9a52c; color: #6b4410; }
 .tab:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
 

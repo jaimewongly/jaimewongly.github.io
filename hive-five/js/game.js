@@ -7,7 +7,8 @@
  * Hard: what's been found must be used (orange letters stay put, blue letters go somewhere in the next guess).
  *
  * Saves in localStorage "hivefive.v1": { len, mode, sound, music, marks, seenHelp, found: {4,5,6}, played: {4,5,6},
- * recent: {4: [...], ...}, game: { len, mode, answer, guesses: [...], typed, done, won } }. A damaged save never
+ * recent: {4: [...], ...}, game: { len, mode, answer, guesses: [...], typed, done, won, t }, bestTimes: { "5-gentle": s } }.
+ * t is the house clock's seconds on this word; bestTimes the quickest word found per length + how tricky (2026-12-30). A damaged save never
  * stops the game loading. typed is the row being typed, one character a cell, a space for an empty cell (a tap on
  * a cell moves the typing spot there, so the letters can have gaps).
  * Test hooks (smoke robot, screenshots): window.__hive.demoWin(), .demoLose(), .demoMid(), .state(). */
@@ -20,7 +21,7 @@
 
   // ---------- the save ----------
   const fresh = () => ({ len: 5, mode: "gentle", sound: true, music: true, marks: false, seenHelp: false,
-    found: { 4: 0, 5: 0, 6: 0 }, played: { 4: 0, 5: 0, 6: 0 }, recent: { 4: [], 5: [], 6: [] }, game: null });
+    found: { 4: 0, 5: 0, 6: 0 }, played: { 4: 0, 5: 0, 6: 0 }, recent: { 4: [], 5: [], 6: [] }, game: null, bestTimes: {} });
   let S = fresh();
   try {
     const d = JSON.parse(localStorage.getItem(KEY) || "null");
@@ -34,8 +35,10 @@
       if (g && LENS.includes(g.len) && typeof g.answer === "string" && g.answer.length === g.len && Array.isArray(g.guesses)
         && g.guesses.every((w) => typeof w === "string" && w.length === g.len) && g.guesses.length <= TRIES) {
         S.game = { len: g.len, mode: g.mode === "hard" ? "hard" : "gentle", answer: g.answer.toLowerCase(), guesses: g.guesses.map((w) => w.toLowerCase()),
-          typed: typeof g.typed === "string" && /^[a-z ]*$/.test(g.typed) ? g.typed.slice(0, g.len).replace(/ +$/, "") : "", done: !!g.done, won: !!g.won };
+          typed: typeof g.typed === "string" && /^[a-z ]*$/.test(g.typed) ? g.typed.slice(0, g.len).replace(/ +$/, "") : "", done: !!g.done, won: !!g.won,
+          t: Number.isFinite(g.t) && g.t > 0 ? g.t : 0 };
       }
+      if (d.bestTimes && typeof d.bestTimes === "object") for (const k in d.bestTimes) { const v = d.bestTimes[k]; if (/^[456]-(gentle|hard)$/.test(k) && Number.isFinite(v) && v > 0) S.bestTimes[k] = v; }
     }
   } catch (e) { /* a damaged save: start fresh */ }
   // the colour-blind marks: one arcade-wide setting, "cozy.colour-marks" = "on", off by default. An old save that had
@@ -92,8 +95,6 @@
   // ---------- art in the page ----------
   $("orn").innerHTML = A.beeSvg({ pose: "fly" });
   $("setBtn").innerHTML = A.gear();
-  $("heroSkep").innerHTML = A.skepSvg();
-  $("heroBee").innerHTML = A.beeSvg({ pose: "fly" });
   $("homeSkep").innerHTML = A.skepSvg();
   $("homeBee").innerHTML = A.beeSvg({ pose: "fly" });
   $("flyBee").innerHTML = A.beeSvg({ pose: "fly" });
@@ -204,21 +205,30 @@
     else $("msg").className = "msg";
   }
 
-  // ---------- screens ----------
-  function show(id) { ["menu", "game"].forEach((s) => { $(s).hidden = s !== id; }); }
-  const MODE_NOTE = { gentle: "Guess any real word. Take your time.", hard: "The letters you've found must be used: orange ones stay put, blue ones go somewhere in your next guess." };
+  // ---------- the pickers (on the play screen since 2026-12-30: no menu first) and the house clock ----------
   const inProgress = () => S.game && !S.game.done;
-  function drawMenu() {
+  function drawPickers() {
     document.querySelectorAll("#lenChips .chip").forEach((b) => b.setAttribute("aria-checked", String(+b.dataset.len === S.len)));
     document.querySelectorAll("#modeChips .chip").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.mode === S.mode)));
-    $("modeNote").textContent = MODE_NOTE[S.mode];
-    const same = inProgress() && S.game.len === S.len && S.game.mode === S.mode;
-    $("playBtn").textContent = same ? "Carry on" : "Play";
-    $("newBtn").hidden = !same;
-    const total = LENS.reduce((a, n) => a + S.found[n], 0);
-    $("foundLine").textContent = total ? `Words found: ${total}` : "";
   }
-  function openMenu() { if (busy) return; stopShow(); closeEnd(); show("menu"); drawMenu(); }
+  // TIME and the BEST for this length + how tricky (house-clock.js); it pauses by itself while a card is open. The
+  // seconds so far are kept with the word (game.t), so a word left and reopened carries on.
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: (sec) => { if (S.game && !S.game.done) S.game.t = sec; } });
+  const kindKey = (g) => g.len + "-" + g.mode;
+  function clockWord() {
+    const g = S.game; clock.best = S.bestTimes[kindKey(g)] || null;
+    if (g.done) clock.reset(g.t || 0); else clock.start(g.t || 0);
+  }
+  addEventListener("pagehide", () => save());
+  // a tap on another length or how tricky: a new word of that kind (asked first when this one has guesses)
+  function pickKind(len, mode) {
+    if (busy || showOn) return;
+    const g = S.game;
+    if (g && g.len === len && g.mode === mode) return;
+    const go = () => { S.len = len; S.mode = mode; startNew(); };
+    if (inProgress() && g.guesses.length) ask("Start a new word? The one you're on will be put away.", go);
+    else go();
+  }
   function startNew() {
     const n = S.len;
     S.game = { len: n, mode: S.mode, answer: pickAnswer(n), guesses: [], typed: "", done: false, won: false };
@@ -228,8 +238,8 @@
   function enterGame() {
     const g = S.game; winDone = g.won;
     loadValid(g.len);
-    show("game"); closeEnd();
-    $("modePill").textContent = `${g.len} letters \u00b7 ${g.mode === "hard" ? "Hard" : "Gentle"}`;
+    closeEnd();
+    S.len = g.len; S.mode = g.mode; drawPickers(); clockWord();
     resetCursor(); buildBoard(g.len); drawBoard(); drawKeys(); drawTry();
     $("kb").hidden = g.done; $("legend").hidden = g.done; $("after").hidden = !g.done;
     $("homeBee").classList.remove("away");
@@ -238,7 +248,7 @@
   }
   function drawTry() {
     const g = S.game, n = Math.min(TRIES, g.guesses.length + (g.done ? 0 : 1));
-    $("tryPill").innerHTML = g.done ? (g.won ? `Found in <b>${g.guesses.length}</b>` : "Out of tries") : `Try <b>${n}</b> of ${TRIES}`;
+    HOUSE_STATUS.chip($("tryPill"), g.done ? (g.won ? [["Found in", g.guesses.length]] : [["", "Out of tries"]]) : [["Try", `${n}/${TRIES}`]]);
   }
 
   // ---------- typing and guessing ----------
@@ -303,7 +313,11 @@
     if (g.mode === "hard") { const p = hardProblem(w, g); if (p) return shake(r, p); }
     g.guesses.push(w); g.typed = ""; resetCursor();
     const won = w === g.answer, lost = !won && g.guesses.length >= TRIES;
-    if (won || lost) { g.done = true; g.won = won; S.played[g.len]++; if (won) S.found[g.len]++; }
+    if (won || lost) {
+      g.done = true; g.won = won; S.played[g.len]++; if (won) S.found[g.len]++;
+      g.t = clock.stop();   // the house clock stops; a found word may be this kind's new best
+      if (won) { const k = kindKey(g); if (!(S.bestTimes[k] <= g.t)) S.bestTimes[k] = Math.max(1, g.t); clock.best = S.bestTimes[k]; }
+    }
     save();
     busy = true;
     await reveal(r, w, score(w, g.answer));
@@ -472,15 +486,10 @@
   function ask(text, yes) { $("askText").textContent = text; askYes = yes; $("askBack").hidden = false; }
 
   // ---------- wiring ----------
-  document.querySelectorAll("#lenChips .chip").forEach((b) => b.addEventListener("click", () => { S.len = +b.dataset.len; save(); drawMenu(); }));
-  document.querySelectorAll("#modeChips .chip").forEach((b) => b.addEventListener("click", () => { S.mode = b.dataset.mode; save(); drawMenu(); }));
-  $("playBtn").addEventListener("click", () => {
-    if (inProgress() && S.game.len === S.len && S.game.mode === S.mode) return enterGame();
-    if (inProgress() && S.game.guesses.length) return ask("Start a new word? The one you're on will be put away.", startNew);
-    startNew();
-  });
-  $("newBtn").addEventListener("click", () => { if (S.game && S.game.guesses.length && !S.game.done) ask("Start a new word? The one you're on will be put away.", startNew); else startNew(); });
-  $("modePill").addEventListener("click", openMenu);
+  document.querySelectorAll("#lenChips .chip").forEach((b) => b.addEventListener("click", () => pickKind(+b.dataset.len, S.game ? S.game.mode : S.mode)));
+  document.querySelectorAll("#modeChips .chip").forEach((b) => b.addEventListener("click", () => pickKind(S.game ? S.game.len : S.len, b.dataset.mode)));
+  // New: a fresh word of this kind; a word with guesses asks first (the house box)
+  $("newBtn").addEventListener("click", () => { if (busy || showOn) return; if (S.game && S.game.guesses.length && !S.game.done) ask("Start a new word? The one you're on will be put away.", startNew); else startNew(); });
   $("kb").addEventListener("click", (e) => { const b = e.target.closest(".k"); if (b) { typeKey(b.dataset.k); if (e.detail) b.blur(); } });   // a tapped key lets go of focus, so it shows no ring later
   board.addEventListener("click", (e) => {
     const t = e.target.closest(".t"); if (!t || !S.game || +t.dataset.r !== S.game.guesses.length) return;
@@ -495,6 +504,7 @@
   $("optMusic").addEventListener("click", () => { S.music = !(S.sound && S.music); if (S.music) S.sound = true; save(); applySound(); drawSettings(); });
   $("optMarks").addEventListener("click", () => { S.marks = !S.marks; cbSet(S.marks); save(); drawSettings(); });
   $("optHelp").addEventListener("click", openHelp);
+  HOUSE_CLOCK.mountSwitch($("setBtns").parentNode, $("setBtns"));   // "Show the clock", one switch for the whole arcade
   $("askNo").addEventListener("click", () => { $("askBack").hidden = true; });
   $("askYes").addEventListener("click", () => { $("askBack").hidden = true; if (askYes) askYes(); });
   $("nextBtn").addEventListener("click", () => { closeEnd(); startNew(); });
@@ -504,7 +514,6 @@
   // nothing. Taps while the honeycomb fills skip the fill, and a tap in the first moment after is ignored, so the tap
   // that skipped the show never closes the card it brought.
   $("endBack").addEventListener("click", (e) => { if (e.target === $("endBack") && !showOn && performance.now() - cardAt >= 400) $("admireBtn").click(); });
-  $("logo").addEventListener("click", () => { if (!$("game").hidden && !busy) openMenu(); });
 
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -535,7 +544,8 @@
 
   // ---------- start ----------
   applySound(); drawSettings();
-  show("menu"); drawMenu();
+  // straight onto the play screen: the word she was on (finished or not, as she left it), or a fresh one
+  if (S.game) enterGame(); else startNew();
 
   // ---------- test hooks (smoke robot, screenshots) ----------
   function demo(answer, guesses, typed) {
