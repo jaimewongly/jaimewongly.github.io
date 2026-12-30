@@ -34,7 +34,7 @@ window.STRATA_SCENE = (() => {
     fault: () => `<path d="M2 21L9 17L14 23L20 15L26 22L31 16L38 20" fill="none" stroke="#fffaf0" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 21L9 17L14 23L20 15L26 22L31 16L38 20" fill="none" stroke="${O}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` +
       `<path d="M9 17L7 10M20 15L22 7M26 22L24 30M14 23L15 31M31 16L34 10" fill="none" stroke="${O}" stroke-width="1.5" stroke-linecap="round"/>`,
     // a rockfall: three little stones tumbling down past a down arrow
-    fall: () => `<circle cx="20" cy="20" r="13" fill="#fffaf0" ${ol(1.8)}/><path d="M20 10V27M14 22L20 28L26 22" fill="none" ${ol(2.4)}/>` +
+    fall: () => `<circle cx="20" cy="20" r="13" fill="#f1dcb8" ${ol(1.8)}/><path d="M20 10V27M14 22L20 28L26 22" fill="none" ${ol(2.4)}/>` +
       `<rect x="9" y="8" width="6" height="6" rx="1.6" fill="#c98d5a" ${ol(1.3)} transform="rotate(-14 12 11)"/><rect x="25.5" y="11" width="5" height="5" rx="1.4" fill="#a9a69e" ${ol(1.3)} transform="rotate(12 28 13.5)"/>`,
   };
   // a setting stone: its rock, with a round wooden dial showing the taps left before it sets
@@ -51,8 +51,9 @@ window.STRATA_SCENE = (() => {
   function fossilBlock(piece) {
     const A = window.STRATA_ART; let art = "";
     try { art = A ? A.find(piece) : ""; } catch (e) { art = ""; }
-    return tile("#efe0bf", "#d9c296", `<ellipse cx="20" cy="18" rx="17" ry="15" fill="#f8eed6"/>`) +
-      (art ? art.replace("<svg ", `<svg x="2" y="2" width="36" height="31" preserveAspectRatio="xMidYMid meet" `) : "") + SPARK(34, 6, 0.6);
+    // its own warm clay-brown matrix (not cream like the limestone), with a pale hollow where the bone lies
+    return tile("#b98a5e", "#9a6e47", `<ellipse cx="20" cy="18" rx="16.5" ry="14.5" fill="#f1dcb4" stroke="#7a4e32" stroke-width="1.4"/>`) +
+      (art ? art.replace("<svg ", `<svg x="1" y="1" width="38" height="33" preserveAspectRatio="xMidYMid meet" `) : "") + SPARK(34, 6, 0.6);
   }
   function block(x) {
     if (!x) return "";
@@ -92,8 +93,40 @@ window.STRATA_SCENE = (() => {
       `<path d="M0 -15Q-2 -11 0 -8Q2 -11 0 -15Z" fill="#f08a4b"/><path d="M-4 -16Q-6 -11 -4.4 -7" stroke="#fff3cc" stroke-width="1.6" fill="none" stroke-linecap="round"/>` +
       `<rect x="-9" y="-4" width="18" height="6" rx="2" fill="#b8573e" ${ol(1.7)}/><path d="M-10 2H10L8 6H-8Z" fill="#8e7a68" ${ol(1.6)}/></g>`;
   }
+  // a real Strata fossil piece (STRATA_ART, the Dinosaur Hall's own drawings) placed w wide with its middle at x, its
+  // bottom at y; "print" turns it into a one-tone impression in the rock (fill p, lines q)
+  function fossilAt(id, x, y, w, print) {
+    const A = window.STRATA_ART; if (!A) return "";
+    let g = ""; try { g = A.find(id); } catch (e) { return ""; }
+    const b = A.box(id), h = w * b[3] / b[2];
+    if (print) g = g.replace(/<mask[\s\S]*?<\/mask>/g, "").replace(/<g[^>]* mask="[^"]*"[^>]*>[\s\S]*?<\/g>/g, "").replace(/<(rect|use|image|pattern)[^>]*\/>/g, "").replace(/fill="(?!none)[^"]*"/g, `fill="${print[0]}"`).replace(/stroke="(?!none)[^"]*"/g, `stroke="${print[1]}"`);
+    return g.replace(/^<svg /, `<svg x="${f(x - w / 2)}" y="${f(y - h)}" width="${f(w)}" height="${f(h)}" `);
+  }
+  // the free floor under the cliff (the space the finds tray had; Jaime 2026-12-30: "more bone stuff, like some dinosaur
+  // skulls, in that free space"): C a little dig in the cave floor, B big fossil prints in the wall. Never behind the board.
+  function caveDig(W, z) {
+    const y0 = z[0], y1 = z[1], h = y1 - y0; if (h < 90) return "";
+    const cx = W / 2, k = Math.min(1.25, Math.max(0.8, Math.min(W, 520) / 390)), gy = y0 + h * 0.72;
+    let s = `<path d="M${f(cx - 150 * k)} ${f(gy + 8)}Q${f(cx - 120 * k)} ${f(gy - 22 * k)} ${f(cx - 40 * k)} ${f(gy - 18 * k)}Q${f(cx + 60 * k)} ${f(gy - 26 * k)} ${f(cx + 140 * k)} ${f(gy - 6)}Q${f(cx + 156 * k)} ${f(gy + 8)} ${f(cx + 120 * k)} ${f(gy + 14)}H${f(cx - 130 * k)}Z" fill="#59402f" ${ol(2.2)}/>`;
+    // a Styracosaurus skull half out of the dirt, and a run of sabre-cat ribs beside it
+    s += fossilAt("styraco-skull", cx - 58 * k, gy + 4 * k, 118 * k);
+    s += fossilAt("smilodon-body", cx + 70 * k, gy + 2 * k, 96 * k);
+    s += `<path d="M${f(cx - 128 * k)} ${f(gy + 14)}Q${f(cx - 80 * k)} ${f(gy - 6 * k)} ${f(cx - 20 * k)} ${f(gy + 2 * k)}Q${f(cx + 40 * k)} ${f(gy - 8 * k)} ${f(cx + 128 * k)} ${f(gy + 6 * k)}V${f(gy + 18)}H${f(cx - 128 * k)}Z" fill="#6b4c37" ${ol(2.2)}/>`;
+    [[-100, 2], [-30, -2], [36, 0], [100, 3]].forEach(([dx, dy]) => { s += `<circle cx="${f(cx + dx * k)}" cy="${f(gy + dy * k + 6)}" r="${f(2.2 * k)}" fill="#8a644c"/>`; });
+    // a brush and a little pick resting on the dirt, and an oil lantern lighting the dig
+    s += `<g transform="translate(${f(cx + 6 * k)} ${f(gy + 10 * k)}) rotate(-8) scale(${f(k)})"><rect x="-22" y="-2.6" width="30" height="5.2" rx="2.4" fill="#c08f5c" ${ol(1.6)}/><path d="M8 -4.6H20Q24 0 20 4.6H8Z" fill="#e8c27a" ${ol(1.6)}/><path d="M12 -3.6V3.6M16 -3.6V3.6" stroke="${O}" stroke-width="1"/></g>`;
+    s += `<g transform="translate(${f(cx - 126 * k)} ${f(gy + 10 * k)}) rotate(-58) scale(${f(k * 0.8)})"><rect x="-3" y="-66" width="6" height="66" rx="2" fill="#c08f5c" ${ol(2)}/><path d="M-22 -60Q0 -74 22 -60L19 -56Q0 -66 -19 -56Z" fill="#8e8a84" ${ol(2)}/></g>`;
+    s += oilLamp(cx + 132 * k, gy + 8 * k, 1.05 * k);
+    return s;
+  }
+  function bonePrints(W, z) {
+    const y0 = z[0], y1 = z[1], h = y1 - y0; if (h < 90) return "";
+    const cx = W / 2, k = Math.min(1.3, Math.max(0.8, Math.min(W, 560) / 390)), P = ["#bb8248", "#94612f"];
+    return fossilAt("styraco-skull", cx - 70 * k, y0 + h * 0.5 + 40 * k, 136 * k, P) + fossilAt("ichthyo-body", cx + 74 * k, y0 + h * 0.5 + 26 * k, 120 * k, P)
+      + ammonite(cx + 30 * k, y0 + h * 0.5 + 46 * k, 13 * k, P[0], P[1]);
+  }
   const pool = (x, y, r, c) => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${c}"/>`;
-  function cave(W, H) {
+  function cave(W, H, z) {
     seed = 11;
     const k = Math.max(1, W / 390), top = Math.min(250, H * 0.28), mid = W / 2;
     let s = `<rect width="${W}" height="${H}" fill="#6e4b37"/>`;
@@ -146,6 +179,7 @@ window.STRATA_SCENE = (() => {
       s += `<g transform="translate(${f(W * 0.12)} ${f(ly)}) rotate(-16)"><rect x="-3" y="-90" width="6" height="90" rx="2" fill="#c08f5c" ${ol(2)}/><path d="M-26 -84Q0 -102 26 -84L22 -80Q0 -92 -22 -80Z" fill="#8e8a84" ${ol(2)}/></g>`;
       s += `<g transform="translate(${f(W * 0.885)} ${f(ly)}) rotate(14)"><rect x="-3" y="-96" width="6" height="74" rx="2" fill="#c08f5c" ${ol(2)}/><path d="M-11 -26H11V-8Q0 6 -11 -8Z" fill="#8e8a84" ${ol(2)}/></g>`;
     }
+    if (z) s += caveDig(W, [z[0], Math.min(z[1], ly + 6)]);
     return s;
   }
 
@@ -168,7 +202,7 @@ window.STRATA_SCENE = (() => {
   }
 
   // ---------- B: the bone wall: a warm sandy dig wall full of fossil prints ----------
-  function bone(W, H) {
+  function bone(W, H, z) {
     seed = 3;
     let s = `<rect width="${W}" height="${H}" fill="#d6a265"/>`;
     const bands = ["#cf9858", "#ddae72", "#c88f50", "#d9a96a", "#c48b4d"];
@@ -185,6 +219,7 @@ window.STRATA_SCENE = (() => {
     });
     // the dig's string line, pegged across the top
     s += `<path d="M0 ${f(H * 0.06)}Q${f(W / 2)} ${f(H * 0.075)} ${W} ${f(H * 0.06)}" fill="none" stroke="#f3e2c4" stroke-width="2"/>`;
+    if (z) s += bonePrints(W, z);
     return s;
   }
 
@@ -193,9 +228,10 @@ window.STRATA_SCENE = (() => {
     { id: "amber", name: "A: amber", theme: "#e7a23c" },
     { id: "bone", name: "B: bone wall", theme: "#d6a265" },
   ];
-  function backdrop(id, W, H) {
+  // z: the free floor under the cliff, [top, bottom] in page pixels (optional)
+  function backdrop(id, W, H, z) {
     const fn = { cave, amber, bone }[id] || cave;
-    return `<svg viewBox="0 0 ${f(W)} ${f(H)}" width="${f(W)}" height="${f(H)}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${fn(W, H)}</svg>`;
+    return `<svg viewBox="0 0 ${f(W)} ${f(H)}" width="${f(W)}" height="${f(H)}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${fn(W, H, z)}</svg>`;
   }
 
   const ornament = () => svg(ammonite(20, 20, 15, "#f2dcb0", "#c98d5a") + `<circle cx="20" cy="20" r="15" fill="none" ${ol(2)}/>`);

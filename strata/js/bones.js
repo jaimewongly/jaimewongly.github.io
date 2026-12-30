@@ -203,7 +203,8 @@ window.STRATA_ART = (() => {
     const D = DEFS[setId]; if (!D) return "";
     const vb = skelBox(setId), have = new Set(foundIds || []);
     const pieceOf = {}; Object.entries(D.pieces).forEach(([pn, p]) => p.parts.forEach((n) => { pieceOf[n] = setId + "-" + pn; }));
-    const body = partsOf(D).filter((n) => D.parts[n] && pieceOf[n]).map((n) => D.parts[n](have.has(pieceOf[n]) ? SOLID : GHOST)).join("");
+    // opts.fade: the missing pieces drawn fainter still (the museum wing, where a found bone must stand out)
+    const body = partsOf(D).filter((n) => D.parts[n] && pieceOf[n]).map((n) => { const got = have.has(pieceOf[n]), d = D.parts[n](got ? SOLID : GHOST); return !got && opts.fade ? `<g opacity=".42">${d}</g>` : d; }).join("");
     const toe = D.toe || 126, cx = vb[0] + vb[2] / 2;
     const shadow = opts.ground === false || D.pose === "swim" || D.pose === "fly" ? "" : `<ellipse cx="${f(cx)}" cy="${toe}" rx="${f(vb[2] * 0.4)}" ry="4" fill="#5a3e2a" opacity=".09"/>`;
     return `<svg viewBox="${vb.join(" ")}" xmlns="http://www.w3.org/2000/svg" overflow="visible" aria-hidden="true">${shadow}${textured(body, [vb[0], vb[1] - 10, vb[2], vb[3] + 20])}</svg>`;

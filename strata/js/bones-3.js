@@ -128,29 +128,30 @@
 
   // ---------------- Plateosaurus: up on its back legs, a mid-length neck, grasping hands with a big thumb ----------------
   // upright on straight back legs, the back tilted up to the shoulders, a heavy body (not a slim runner like Coelophysis)
-  const PLAT_BACK = [[106, 56], [128, 49], [150, 46]], PLAT_NECK = [[150, 46], [162, 36], [172, 27], [180, 22]];
+  const PLAT_BACK = [[106, 58], [128, 48], [150, 41]], PLAT_NECK = [[150, 41], [161, 32], [171, 25], [180, 21]];
   const PLAT_SKULL = skullOf((k) => teeth(k, 194, 40.4, 211, 38.8, 1.8, -1) + shape(k, "M186 41L212 38.6C214.6 40 213 43 209 43.6L192 45.4C187 45.6 184.6 43.6 186 41Z") + shadeLine(k, "M190 43.6Q200 44 210 41.6", 1.4),
         (k) => teeth(k, 193, 39.8, 213, 37.4, 1.9, 1) + shape(k, "M182 35C182 29 188 25.6 195 26C201 26.4 207 28.6 212 31L215 33.6C217 35.6 216 37.8 213 38L190 41C185 41 182 39 182 35Z") +
           shadeLine(k, "M186 38.4Q198 39.6 212 36.4", 1.5) + suture(k, "M187 29Q191 27 196 27.4M199 28.6Q201 33 199 37") +
           socket(k, 191, 32, 2.8, 3.2) + hole(k, 202, 33.4, 3.2, 1.7, -6) + hole(k, 211, 32.4, 1.5, 1.1), 188, 41);
   // a small hand: three short fingers and the big rounded thumb claw
-  const platHand = (k, x, y, c) => digits(k, x, y, [[5, 3], [6, 6], [3.6, 7]], 1.7, c) +
-    tube(k, `M${x} ${y}Q${x + 3} ${y - 4} ${x + 7} ${y - 3.4}`, 3.2, c) + `<circle cx="${x + 7}" cy="${y - 3.4}" r="1.1" fill="${k.bone2}"/>`;
+  const platHand = (k, x, y, c) => digits(k, x, y, [[6, 4], [7.4, 7.4], [4.6, 8.6]], 2.3, c) +
+    tube(k, `M${x} ${y}Q${x + 4} ${y - 5} ${x + 9} ${y - 4.4}`, 4.2, c) +
+    `<circle cx="${x + 9.4}" cy="${y - 4.4}" r="3" fill="${c || k.bone}" stroke="${k.O}" stroke-width="1.3"/><circle cx="${x + 9.4}" cy="${y - 4.4}" r="1.2" fill="${k.bone2}"/>`;
   A.add("plateo", {
     toe: 125,
     order: ["legFar", "armFar", "tail", "spine", "ribs", "pelvis", "legNear", "armNear", "neck", "skull"],
     parts: {
-      tail: (k) => chain(k, [[4, 78], [38, 70], [74, 62], [106, 56]], 13, 3, 9.6, 0.7),
-      spine: (k) => chain(k, PLAT_BACK, 6, 10.4, 9.4, 1.1),
-      ribs: (k) => ribs(k, PLAT_BACK, [114, 121, 128, 135, 142, 148], [24, 30, 33, 32, 28, 21], 3.1),
+      tail: (k) => chain(k, [[4, 80], [38, 72], [74, 64], [106, 58]], 13, 3.2, 10.6, 0.7),
+      spine: (k) => chain(k, PLAT_BACK, 6, 11, 11, 1.2),
+      ribs: (k) => ribs(k, PLAT_BACK, [113, 120, 127, 134, 141, 147], [28, 35, 39, 38, 34, 27], 3.4),
       pelvis: (k) => bone(k, 116, 62, 114, 82, 4.8) + shape(k, "M108 83C111 80 118 80 120 83C118 86 110 86 108 83Z") + bone(k, 108, 63, 98, 78, 4.2) +
         shape(k, "M96 56C100 48 118 46 128 52C127 60 118 64 108 64C100 64 95 61 96 56Z") + shadeLine(k, "M99 59Q110 62 124 55", 2) + suture(k, "M110 49Q112 55 110 62"),
-      legFar: (k) => leg(k, [120, 62], [127, 90], [122, 113], [137, 122], 10, true),
-      legNear: (k) => leg(k, [112, 62], [118, 91], [112, 115], [128, 123], 10),
-      armFar: (k) => bone(k, 150, 56, 154, 72, 4.2, k.far) + bone(k, 154, 72, 162, 80, 3.4, k.far) + platHand(k, 162, 80, k.far),
-      armNear: (k) => bone(k, 144, 58, 147, 75, 4.4) + bone(k, 147, 75, 156, 83, 3.6) + platHand(k, 156, 83),
-      neck: (k) => neckRibs(k, PLAT_NECK, 6, 8.6, 6) + chain(k, PLAT_NECK, 6, 8.6, 6, 0.5),
-      skull: (k) => `<g transform="translate(-6 -14)">${PLAT_SKULL(k)}</g>`,
+      legFar: (k) => leg(k, [120, 62], [127, 90], [122, 113], [137, 122], 11, true),
+      legNear: (k) => leg(k, [112, 62], [118, 91], [112, 115], [128, 123], 11),
+      armFar: (k) => bone(k, 150, 52, 155, 70, 5.4, k.far) + bone(k, 155, 70, 163, 79, 4.4, k.far) + platHand(k, 163, 79, k.far),
+      armNear: (k) => bone(k, 144, 54, 148, 73, 5.6) + bone(k, 148, 73, 157, 82, 4.6) + platHand(k, 157, 82),
+      neck: (k) => neckRibs(k, PLAT_NECK, 6, 11, 6.4) + chain(k, PLAT_NECK, 6, 11, 6.4, 0.5),
+      skull: (k) => `<g transform="translate(-6 -15)">${PLAT_SKULL(k)}</g>`,
     },
     pieces: { skull: { parts: ["neck", "skull"] }, body: { parts: ["spine", "ribs", "armFar", "armNear"] },
       tail: { parts: ["tail"] }, legs: { parts: ["legFar", "pelvis", "legNear"] } },
@@ -202,11 +203,11 @@
       `<circle cx="${f(P[2][0])}" cy="${f(P[2][1])}" r="4.2" fill="${c}" stroke="${k.O}" stroke-width="${LW}"/>`;
   };
   const PTERA_SKULL = skullOf((k) => shape(k, "M186 88.6L254 92C257 92.6 256.6 94.6 253 95L198 95C190 95 186 92.4 186 88.6Z") + shadeLine(k, "M192 92.6Q222 93.6 250 93.6", 1.4),
-        (k) => shape(k, "M186 84C182 82 181 78 184 75.6L162 58C159 55.6 161 53 165 54C178 58.6 190 66 198 73L252 87.6C258 89 259 91.6 255 92L198 89.4C191 89 188 87 186 84Z") +
-          shadeLine(k, "M190 85.4Q222 88.6 250 90", 1.6) + shadeLine(k, "M167 57.6Q182 64 192 72.6", 1.4) + suture(k, "M188 76Q192 74 196 75.4M202 76Q204 81 202 86") +
+        (k) => shape(k, "M186 84C182 82 181 78 183 75L158 60C153 56.6 154 50 160 49.6C174 50 190 60 200 72L252 87.6C258 89 259 91.6 255 92L198 89.4C191 89 188 87 186 84Z") +
+          shadeLine(k, "M190 85.4Q222 88.6 250 90", 1.6) + shadeLine(k, "M160 54.6Q178 58 194 70.6", 2.2) + suture(k, "M170 57Q176 62 182 68") + suture(k, "M188 76Q192 74 196 75.4M202 76Q204 81 202 86") +
           socket(k, 192, 80, 2.8, 3.2) + hole(k, 211, 82.4, 7, 1.8, 14), 188, 88);
   A.add("ptera", {
-    box: [0, 16, 300, 118], pose: "fly",
+    box: [0, 16, 300, 122], pose: "fly",
     order: ["farSkin", "farWing", "nearSkin", "legFar", "tail", "spine", "ribs", "pelvis", "legNear", "nearWing", "neck", "skull"],
     parts: {
       farSkin: (k) => skin(k, "M134 52L106 44L78 38L54 42L32 50L16 58L6 66C30 68 50 74 66 82C80 88 92 90 102 88L130 76Z"),
@@ -215,8 +216,8 @@
       nearWing: (k) => wing(k, 1),
       // a clear little torso: backbone, a cage of ribs, the big keeled breastbone (the flight muscles' anchor) with the
       // shoulder strut down to it, the hips, and the legs hanging back from the hip sockets
-      spine: (k) => chain(k, [[108, 72], [132, 68], [156, 64]], 8, 6, 8, 0.7),
-      ribs: (k) => ribs(k, [[108, 72], [132, 68], [156, 64]], [122, 129, 136, 143, 150], [13, 17, 19, 18, 15], 2.6) +
+      spine: (k) => chain(k, [[108, 72], [132, 68], [156, 64]], 8, 7, 9, 0.8),
+      ribs: (k) => ribs(k, [[108, 72], [132, 68], [156, 64]], [120, 127, 134, 141, 148], [15, 20, 22, 21, 17], 3) +
         bone(k, 155, 64, 158, 84, 4.4, null, true) +
         shape(k, "M140 86C146 82 162 81 170 84C169 88 165 91.6 159 94C155 96.4 151 97.4 148.6 96C146.4 93.4 143.6 91 141 89.6C139.4 88.6 139.2 87 140 86Z") +
         shadeLine(k, "M145 88Q156 89 166 85.6", 1.6) + suture(k, "M150 94Q152 90 156 87"),
@@ -225,8 +226,8 @@
       tail: (k) => chain(k, [[90, 74], [100, 73]], 2, 2.4, 3, 0),
       legFar: (k) => bone(k, 114, 75, 98, 88, 4.4, k.far) + bone(k, 98, 88, 76, 94, 3.6, k.far) + digits(k, 76, 94, [[-8, 1], [-8, 3.4], [-7, 5.6]], 1.6, k.far),
       legNear: (k) => bone(k, 111, 75, 94, 91, 4.6) + bone(k, 94, 91, 72, 99, 3.8) + digits(k, 72, 99, [[-9, 0], [-9, 3], [-7.6, 5.6]], 1.7),
-      neck: (k) => chain(k, [[157, 64], [172, 74], [190, 90]], 6, 7, 5.6, 0.35),
-      skull: (k) => `<g transform="translate(10 12)">${PTERA_SKULL(k)}</g>`,
+      neck: (k) => chain(k, [[157, 64], [178, 77], [202, 93]], 7, 7.6, 6.2, 0.35),
+      skull: (k) => `<g transform="translate(212 106) scale(1.22) translate(-188 -88)">${PTERA_SKULL(k)}</g>`,
     },
     pieces: { skull: { parts: ["neck", "skull"] }, wings: { parts: ["farSkin", "farWing", "nearSkin", "nearWing"] },
       body: { parts: ["legFar", "tail", "spine", "ribs", "pelvis", "legNear"] } },

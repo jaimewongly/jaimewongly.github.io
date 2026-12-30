@@ -277,8 +277,8 @@ window.ARCADE_ORDER = [
   "balance",
   "rain-garden",   // RAIN GARDEN: first among the windmill gardens, beside Beetle Match
   "beetle-match",
+  "strata",   // STRATA: next to Hoodoo Digs, the other fossil game (before it: its warm wall sits clear of Pixel Pals' paper)
   "hoodoo-digs",
-  "strata",   // STRATA: next to Hoodoo Digs, the other fossil game
   "picross",
   "slitherlink",
   "shunting-yard",   // SHUNTING YARD: beside Choo-Choo Circuit, Baba's other train game
@@ -840,7 +840,7 @@ window.ARCADE_GAMES = [
   // crumbles; blocks fall and columns close up. Fossil pieces that reach the bottom fly to the fossil book, and a finished
   // skeleton gets its own show. Endless layers down through the eras (Ice Age to Permian), Easy, Medium or Hard.
   // Saves in strata.v1 (best per difficulty, the layer in progress) and strata.found (the creatures, for the museum).
-  { id: "strata", name: "Strata", url: "/strata/", img: "img/strata.jpg", saves: ["strata."], blurb: "Crumble a cliff of rock bands at a lantern-lit dig and free the fossils inside. Down through the Ice Age to the dinosaurs, a skeleton at a time.", color: "#e9c39a", tags: ["puzzle"],
+  { id: "strata", name: "Strata", url: "/strata/", img: "img/strata.jpg", saves: ["strata."], blurb: "Crumble a cliff of rock bands at a lantern-lit dig and free the fossils inside. Down through the Ice Age to the dinosaurs, a skeleton at a time.", color: "#e7c3b1", tags: ["puzzle"],
     read: (s) => { const d = s.json("strata.found"), n = d && d.found && typeof d.found === "object" ? s.vals(d.found).length : 0, v = s.json("strata.v1") || {}, cur = v.cur && typeof v.cur === "object" ? v.cur : {};
       return { stats: [n && `${n} fossil${n === 1 ? "" : "s"} found`], cont: s.vals(cur).some((c) => c && typeof c === "object") }; } },
   // Hoodoo Digs (built 2026-12-27; launched by the hub with its cover, share picture and portfolio card).

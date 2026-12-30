@@ -219,11 +219,12 @@
         const col = i % 2, x0 = col ? 200 : 10, x1 = col ? 380 : 190, ay0 = y + Math.floor(i / 2) * ROW, ay1 = ay0 + 112;
         s += alcove(x0, x1, ay0, ay1, [[col ? .9 : .08, 30, 5]]);
         const found = st.pieces.filter((p) => p.found).map((p) => p.id);
-        let sk = ""; try { sk = A ? A.skeleton(st.id, found, { ground: false }) : ""; } catch (err) { sk = ""; }
+        let sk = ""; try { sk = A ? A.skeleton(st.id, found, { ground: false, fade: true }) : ""; } catch (err) { sk = ""; }
         const vb = A ? A.skelBox(st.id) : [0, 0, 240, 130], def = A && A.DEFS[st.id], toe = (def && def.toe) || 126;
         const k = Math.min(156 / vb[2], 92 / vb[3]), w = vb[2] * k, h = vb[3] * k, cx = (x0 + x1) / 2;
         const float = st.pose === "swim" || st.pose === "fly";
         const top = float ? ay0 + (ay1 - ay0 - 14 - h) / 2 : ay1 - (toe - vb[1]) * k;
+        if (st.complete) s += `<ellipse cx="${cx.toFixed(1)}" cy="${(ay0 + (ay1 - ay0) * 0.52).toFixed(1)}" rx="${(w * 0.5).toFixed(1)}" ry="${((ay1 - ay0) * 0.4).toFixed(1)}" fill="#fbe7b0"/>`;   // a finished one stands in a warm spotlight
         if (float) s += [cx - w * 0.22, cx + w * 0.22].map((rx) => `<rect x="${(rx - 1.6).toFixed(1)}" y="${(top + h * 0.5).toFixed(1)}" width="3.2" height="${(ay1 - top - h * 0.5).toFixed(1)}" fill="${GL.BRASS}" ${GL.S(1.2)}/>`).join("");
         else s += `<ellipse cx="${cx.toFixed(1)}" cy="${(ay1 - .6).toFixed(1)}" rx="${(w * 0.36).toFixed(1)}" ry="2.6" fill="#3a2a1a" opacity=".3"/>`;
         s += `<g class="ms-sk" data-set="${st.id}">${sk.replace(/^<svg /, `<svg x="${(cx - w / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" `)}</g>`;

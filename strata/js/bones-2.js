@@ -107,11 +107,11 @@
       legFar: (k) => leg3(k, [120, 66], [130, 94], [121, 116], 122, 15, 12, true),
       legNear: (k) => leg3(k, [111, 66], [121, 95], [111, 117], 124, 15, 12),
       // the arms are walking legs: straight pillars down to a broad hoofed hand
-      foreFar: (k) => bone(k, 168, 68, 168.6, 92, 8, k.far) + bone(k, 168.6, 92, 169.6, 113, 6.6, k.far) + IGU_HAND(k, 169.6, 113, k.far, 121),
+      foreFar: (k) => bone(k, 168, 68, 171, 90, 8, k.far) + bone(k, 171, 90, 178, 106, 6.6, k.far) + digits(k, 178, 106, [[1, 9], [4, 8.6], [7, 7]], 2.6, k.far),
       // the near arm, with the famous thumb spike standing up from the wrist
-      foreNear: (k) => bone(k, 159, 68, 159.6, 93, 8.4) + bone(k, 159.6, 93, 160.6, 114, 7) + IGU_HAND(k, 160.6, 114, k.bone, 123) +
-        // the thumb: a short bone up from the wrist, capped by the big cone of the spike
-        tube(k, "M163 112L167 110", 3.6) + spike(k, 166, 110.4, -22, 13, 8.4, k.plate, 0.6, true, 0.26),
+      foreNear: (k) => bone(k, 159, 68, 162, 91, 8.4) + bone(k, 162, 91, 169, 108, 7) + digits(k, 169, 108, [[1, 10], [4, 9.4], [7, 7.6]], 2.8) +
+        // the thumb: a short bone from the wrist, capped by the big cone of the spike, pointing forward and up
+        tube(k, "M169.4 106.6L173 102.4", 3.8) + spike(k, 172.4, 103.4, -48, 15, 8.8, k.plate, 0.6, true, 0.26),
       neck: (k) => chain(k, [[162, 60], [172, 56], [183, 52]], 3, 9.4, 8.4, 0.7),
       skull: IGUANO_SKULL,
     },
@@ -322,7 +322,7 @@
     const [sx, sy] = s;
     return bone(k, sx, sy, sx + 10, sy + 26, 6.4, c) + bone(k, sx + 10, sy + 26, sx + 28, sy + 38, 5.4, c) +
       digits(k, sx + 28, sy + 38, [[7, 3], [7, 6], [5, 7]], 2.6, c) +
-      claw(k, sx + 34, sy + 40, 12, 26, 5.4, 4, c) + claw(k, sx + 35, sy + 44, 7, 26, 5.2, 4, c) + claw(k, sx + 32, sy + 45, 2, 21, 4.8, 3, c);
+      claw(k, sx + 34, sy + 40, 8, 17.4, 7, 2, c) + claw(k, sx + 35, sy + 43.6, 4.6, 17.4, 6.8, 2, c) + claw(k, sx + 32, sy + 44.6, 1.4, 14, 6.4, 1.6, c);
   };
   A.add("therizino", {
     box: [0, -26, 240, 156], toe: 124,
@@ -331,11 +331,11 @@
       tail: (k) => chain(k, [[18, 90], [46, 80], [74, 69], [100, 60]], 11, 3, 9.4, 0.7),
       spine: (k) => chain(k, [[100, 60], [120, 46], [140, 32]], 7, 10, 9, 0.9),
       // the deep pot belly: long ribs and the belly ribs (gastralia) under them
-      ribs: (k) => ribs(k, [[100, 60], [120, 46], [140, 32]], [106, 112, 118, 124, 130, 136], [26, 36, 44, 48, 48, 42], 3),
-      belly: (k) => [[106, 94, 122, 97], [108, 91, 128, 92.6], [114, 87, 134, 86.6], [120, 82, 138, 79]].map(([x1, y1, x2, y2]) => tube(k, `M${x1} ${y1}Q${(x1 + x2) / 2} ${y1 + 5} ${x2} ${y2}`, 1.8)).join(""),
+      ribs: (k) => ribs(k, [[100, 60], [120, 46], [140, 32]], [104, 110, 116, 122, 128, 134, 139], [30, 40, 48, 52, 52, 46, 36], 3.4),
+      belly: (k) => [[104, 96, 124, 100], [106, 93, 130, 95.4], [112, 89, 136, 89], [118, 84, 140, 81]].map(([x1, y1, x2, y2]) => tube(k, `M${x1} ${y1}Q${(x1 + x2) / 2} ${y1 + 5} ${x2} ${y2}`, 1.8)).join(""),
       // a tall ilium and the pubis pointing down and back, like a bird's
-      pelvis: (k) => bone(k, 101, 66, 99, 94, 5.4) + shape(k, "M92 95C94 90.6 104 90.6 108 95C105 98.4 95 98.4 92 95Z") + bone(k, 94, 66, 80, 80, 3.8) +
-        shape(k, "M82 56C86 44 106 42 114 50C114 62 108 68 98 68C88 68 82 64 82 56Z") + shadeLine(k, "M86 62Q98 67 110 58", 2),
+      pelvis: (k) => bone(k, 101, 66, 100, 96, 6.4) + shape(k, "M91 97C93 92 106 92 110 97C107 100.6 94 100.6 91 97Z") + bone(k, 94, 66, 79, 81, 4.6) +
+        shape(k, "M79 56C83 42 106 39 116 49C117 62 109 70 98 70C86 70 78 65 79 56Z") + shadeLine(k, "M86 62Q98 67 110 58", 2),
       legFar: (k) => leg3(k, [106, 66], [121, 91], [117, 114], 123, 15, 10.6, true) + tube(k, "M117 114L120 123.6", 4.2, k.far),
       legNear: (k) => leg3(k, [98, 66], [113, 92], [108, 115], 124, 15, 10.6) + tube(k, "M108 115L112 124.6", 4.4),
       neck: (k) => chain(k, [[140, 32], [150, 18], [158, 6], [166, -4], [172, -8]], 7, 9, 6.4, 0.6),

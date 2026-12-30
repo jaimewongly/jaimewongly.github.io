@@ -70,8 +70,11 @@
     document.documentElement.style.setProperty("--cell", cell + "px");
     boardEl.style.setProperty("--cols", COLS); boardEl.style.setProperty("--rows", ROWS);
     placeAll(false);
+    const z = freeZone(); if ([st.bg, window.innerWidth, window.innerHeight, z].join() !== sceneKey) drawScene();
   }
-  function drawScene() { $("scene").innerHTML = S.backdrop(st.bg, window.innerWidth, window.innerHeight); document.body.dataset.bg = st.bg;
+  let sceneKey = "";
+  function freeZone() { const r = $("cliff").getBoundingClientRect(); return r.height ? [Math.round(r.bottom + 10), window.innerHeight] : null; }
+  function drawScene() { const z = freeZone(); sceneKey = [st.bg, window.innerWidth, window.innerHeight, z].join(); $("scene").innerHTML = S.backdrop(st.bg, window.innerWidth, window.innerHeight, z); document.body.dataset.bg = st.bg;
     const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = (S.BACKDROPS.find((b) => b.id === st.bg) || {}).theme || "#6e4b37"; }
 
   // ---------- drawing the board ----------
@@ -127,7 +130,7 @@
     $("bookSum").textContent = `${got} of ${of} pieces found · ${done} of ${live.length} skeletons rebuilt`;
     $("bookList").innerHTML = F.ERAS.map((e) => { const cs = live.filter((c) => c.era === e.id); if (!cs.length) return "";
       return `<h3>${esc(e.name)} <small>${esc(e.ago)}</small></h3><div class="book-grid">${cs.map((c) => { const n = c.pieces.filter((p) => found[p.id]).length, full = n === c.pieces.length;
-        return `<button class="bk${full ? " full" : ""}${n ? "" : " none"}" data-set="${c.id}" aria-label="${esc(c.name)}: ${n} of ${c.pieces.length} pieces${full ? ", rebuilt" : ""}"><span class="bk-art">${A.skeleton(c.id, c.pieces.filter((p) => found[p.id]).map((p) => p.id), { ground: full })}</span><b>${esc(c.name)}</b><span class="dots">${c.pieces.map((p) => `<i class="${found[p.id] ? "on" : ""}"></i>`).join("")}</span></button>`; }).join("")}</div>`; }).join("");
+        return `<button class="bk${full ? " full" : ""}${n ? "" : " none"}" data-set="${c.id}" aria-label="${esc(c.name)}: ${n} of ${c.pieces.length} pieces${full ? ", rebuilt" : ""}"><span class="bk-art">${A.skeleton(c.id, c.pieces.filter((p) => found[p.id]).map((p) => p.id), { ground: full, fade: true })}</span><b>${esc(c.name)}</b><span class="dots">${c.pieces.map((p) => `<i class="${found[p.id] ? "on" : ""}"></i>`).join("")}</span></button>`; }).join("")}</div>`; }).join("");
   }
   function openBook() { renderBook(); $("book").showModal(); $("book").scrollTop = 0; }
   const shortName = (n) => { const w = n.split(" "); const s = w[w.length - 1]; return s.length > 7 ? s.slice(0, 6) + "." : s; };
@@ -440,5 +443,6 @@
     // play the biggest group until the layer ends (for tests)
     async clearLayer() { const L = dig.layer; for (let i = 0; i < 200 && dig.layer === L; i++) { while (busy) await wait(50); if (dig.layer !== L) break; const g = bestGroup(); let t = g ? [g.r, g.c] : null; if (!t) { for (let r = 0; r < ROWS && !t; r++) for (let c = 0; c < COLS && !t; c++) if (board.g[r][c] && board.g[r][c].sp === "thunder") t = [r, c]; } if (!t) { await wait(2400); break; } await play(t[0], t[1]); } while (busy) await wait(50); return dig.layer; },
     board: () => board,
+    fresh() { startDig(); renderAll(); persist(); clearHint(); return 1; },   // a new dig at the top of the cliff (the cover picture)
   };
 })();

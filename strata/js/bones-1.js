@@ -78,7 +78,7 @@
       skull: at(0, -12, skullOf((k) => teeth(k, 191, 52, 222, 50.2, 3, -1) + shape(k, "M185 52L222 50C229 50.6 231 53 229 56.8C218 63 200 64 190 61.8C185 60 183.4 55 185 52Z") +
           shadeLine(k, "M191 59.4Q207 61.6 224 56.4", 2.2) + hole(k, 210, 56, 4.4, 1.6),
         (k) => teeth(k, 190, 50.2, 232, 46.4, 3.1, 1) +
-          shape(k, "M177.6 39C178.6 26 189.6 20.4 203 21.2C218 22.2 231 30 236.4 39.4L236.4 44.4C232 48 222 49.4 210 49.8L187 51.8C179.4 49.4 176.2 44.6 177.6 39Z") +
+          shape(k, "M177.6 39C178.6 26 189.6 20.4 203 21.2C217 22 229 25.6 234 31C236 33.4 236.8 37 236.4 44.4C232 48 222 49.4 210 49.8L187 51.8C179.4 49.4 176.2 44.6 177.6 39Z") +
           shape(k, "M194.6 26.6C195.6 22 199.4 20.2 203 21.4C204.4 23.4 203.4 25.8 201.4 26.8Z", k.bone2) +
           shadeLine(k, "M184 45.4Q198 48.6 212 47.4L233 44") + suture(k, "M187 31Q192 27 199 27M205 27Q207 34 204 41M219 29Q217 34 220 38M209 27.4Q222 29 233 37") +
           socket(k, 194, 35.6, 4.8, 6.6) + fen(k, "M204 36.4C206 33 214 32 220 34.6C221 39 218 43 213 43.6C207.4 43.8 203.4 40.4 204 36.4Z") +
@@ -205,25 +205,26 @@
     toe: 125,
     order: ["legFar", "armFar", "tail", "spine", "ribs", "belly", "arm", "pelvis", "legNear", "neck", "skull"],
     parts: {
-      tail: (k) => chain(k, [[2, 98], [36, 88], [70, 76], [102, 66]], 16, 2, 6.8, 0.9),
-      spine: (k) => chain(k, [[102, 66], [124, 62], [144, 63]], 6, 7.2, 6.8, 1.2),
-      ribs: (k) => ribs(k, [[102, 66], [124, 62], [144, 63]], [110, 117, 124, 131, 138], [15, 19, 21, 19, 15], 2.1),
-      belly: (k) => gastralia(k, 114, 138, 84, 79, 5),
-      armFar: (k) => bone(k, 146, 72, 150, 83, 2.8, k.far) + bone(k, 150, 83, 157, 88, 2.4, k.far) + digits(k, 157, 88, [[5, 2.4], [4.4, 4.6]], 1.4, k.far),
-      arm: (k) => bone(k, 141, 72, 145, 84, 3.2) + bone(k, 145, 84, 153, 90, 2.6) + digits(k, 153, 90, [[7, 1.6], [6.4, 4.4], [4, 6]], 1.5),
-      pelvis: (k) => hip(k, 106, 70, 0.82),
-      legFar: (k) => tleg(k, [112, 71], [123, 95], [117, 113], [121, 123], [132, 125], 6.2, true),
-      legNear: (k) => tleg(k, [104, 71], [114, 96], [107, 114], [110, 124], [121, 125], 6.2),
-      // the long, swan-like S neck
-      neck: (k) => chain(k, [[144, 63], [153, 56], [157, 46], [162, 37], [172, 32], [181, 31.6]], 7, 6.6, 4.8, 0.6),
-      skull: sc(184, 40.6, 0.86, 0, skullOf((k) => teeth(k, 189, 40.6, 228, 37.6, 1.8, -1) + shape(k, "M184 40.6L229 37.4C233.6 37.8 234 40 231.4 41.4C219 44.6 200 45.8 189 44.8C185 44.4 183 42.4 184 40.6Z") +
+      // the body held low and level, the long thin tail straight out behind
+      tail: (k) => chain(k, [[2, 86], [40, 81], [76, 76], [102, 73]], 17, 1.8, 6, 0.9),
+      spine: (k) => chain(k, [[102, 73], [124, 72], [144, 74]], 6, 6.4, 6, 1.1),
+      ribs: (k) => ribs(k, [[102, 73], [124, 72], [144, 74]], [110, 117, 124, 131, 138], [12, 15, 16, 15, 12], 1.9),
+      belly: (k) => gastralia(k, 114, 136, 89, 88, 5),
+      armFar: (k) => bone(k, 145, 80, 148, 89, 2.4, k.far) + bone(k, 148, 89, 154, 93, 2, k.far) + digits(k, 154, 93, [[4.4, 2], [4, 4.2]], 1.2, k.far),
+      arm: (k) => bone(k, 141, 80, 144, 90, 2.8) + bone(k, 144, 90, 151, 95, 2.2) + digits(k, 151, 95, [[6, 1.4], [5.4, 4], [3.6, 5.4]], 1.3),
+      pelvis: (k) => hip(k, 104, 76, 0.74),
+      legFar: (k) => tleg(k, [109, 77], [124, 96], [114, 113], [119, 123], [130, 125], 5.4, true),
+      legNear: (k) => tleg(k, [102, 77], [116, 98], [104, 114], [108, 124], [119, 125], 5.4),
+      // the long neck curving up from the shoulders
+      neck: (k) => chain(k, [[144, 74], [154, 70], [161, 63], [168, 57], [176, 53.6], [183, 53]], 7, 5.8, 4.4, 0.6),
+      skull: at(0, 22, sc(184, 40.6, 0.86, 0, skullOf((k) => teeth(k, 189, 40.6, 228, 37.6, 1.8, -1) + shape(k, "M184 40.6L229 37.4C233.6 37.8 234 40 231.4 41.4C219 44.6 200 45.8 189 44.8C185 44.4 183 42.4 184 40.6Z") +
           shadeLine(k, "M189.6 43.4Q207 44.4 226 40.6", 1.4) + hole(k, 199, 42.6, 3.6, 1),
-        (k) => teeth(k, 188, 39.8, 216, 37.8, 1.8, 1) + teeth(k, 220, 37, 234, 36.2, 1.7, 1) +
-          // the long low head; a little notch under the nostril where the snout kinks down
-          shape(k, "M181 32C182 26.6 187.6 24 194 24.4L209 26.6C221 28.2 231 30 236.6 33.4C237 36 234.4 37.4 229 37.6L220 37.8L217.4 36.4L214 38.2L189 40.4C183.4 39.4 180.4 36 181 32Z") +
-          shadeLine(k, "M185 37.4Q197 39 210 38L232 36") + suture(k, "M187 26.8Q191 24.6 196 25.4M200 26Q202 31 199.4 36.4M212 28Q224 29.6 233 32.6") +
+        (k) => teeth(k, 188, 39.8, 215, 38, 1.7, 1) + teeth(k, 222, 37.2, 234, 36.4, 1.6, 1) +
+          // the long narrow head; a small notch under the nostril where the snout kinks down
+          shape(k, "M181 32C182 26.6 187.6 24 194 24.4L209 26.6C221 28.2 231 30 236.6 33.4C237 36 234.4 37.4 229 37.6L221.6 37.8L218.6 35.2L215 38.2L189 40.4C183.4 39.4 180.4 36 181 32Z") +
+          shadeLine(k, "M185 37.4Q197 39 210 38", 2.4) + suture(k, "M187 26.8Q191 24.6 196 25.4M200 26Q202 31 199.4 36.4M212 28Q224 29.6 233 32.6") +
           socket(k, 189.6, 30.6, 3.4, 4) + fen(k, "M200.4 31.8C202 29 210 28.8 214.6 30.6C215 33.4 212 35.4 207 35.4C202.4 35.4 199.6 34 200.4 31.8Z") +
-          hole(k, 231, 33.4, 1.8, 1.2, -6) + hole(k, 183.4, 35.4, 1.4, 2.2), 184, 40.6)),
+          hole(k, 231, 33.4, 1.8, 1.2, -6) + hole(k, 183.4, 35.4, 1.4, 2.2), 184, 40.6))),
     },
     pieces: { skull: { parts: ["neck", "skull"] }, body: { parts: ["legFar", "armFar", "spine", "ribs", "belly", "arm", "pelvis", "legNear"] },
       tail: { parts: ["tail"] } },
@@ -266,37 +267,38 @@
 
   // ======================= Microraptor: gliding on four wings, spread out like the famous fossil slabs =======================
   // an arm wing: shoulder, elbow, wrist, fingertip; the flight feathers trail back from the arm, longest at the hand
-  function spreadWing(k, S, E, W, T, a0, a1, L0, L1, fingers, far) {
+  function spreadWing(k, S, E, W, T, a0, a1, L0, L1, fingers, far, tipFingers) {
     const c = far ? k.far : k.bone;
     return fan(k, [E, W, T], 11, a0, a1, L0, L1, 0, far ? FAR : null) +
-      bone(k, S[0], S[1], E[0], E[1], 4.4, c) + bone(k, E[0], E[1], W[0], W[1], 3.6, c) + digits(k, W[0], W[1], fingers, 1.8, c) +
-      fingers.map(([x, y]) => `<circle cx="${f(W[0] + x)}" cy="${f(W[1] + y)}" r="1.7" fill="${c}" stroke="${k.O}" stroke-width="1.1"/>`).join("");
+      bone(k, S[0], S[1], E[0], E[1], 4.4, c) + bone(k, E[0], E[1], W[0], W[1], 3.6, c) + bone(k, W[0], W[1], T[0], T[1], 2.8, c, true) +
+      (tipFingers ? digits(k, T[0], T[1], fingers, 1.6, c) : digits(k, W[0], W[1], fingers, 1.8, c)) +
+      fingers.map(([x, y]) => { const B = tipFingers ? T : W; return `<circle cx="${f(B[0] + x)}" cy="${f(B[1] + y)}" r="1.7" fill="${c}" stroke="${k.O}" stroke-width="1.1"/>`; }).join("");
   }
   // a hind leg stretched back under the tail, a second wing of long feathers trailing from the shin and foot
   function microLeg(k, H, N, An, F, a0, a1, far) {
     const c = far ? k.far : k.bone;
-    return fan(k, [N, An, F], 8, a0, a1, 14, 22, 0, far ? FAR : null) +
+    return fan(k, [N, An, F], 9, a0, a1, 18, 28, 0, far ? FAR : null) +
       bone(k, H[0], H[1], N[0], N[1], 6.2, c) + bone(k, N[0], N[1], An[0], An[1], 4.8, c) + bone(k, An[0], An[1], F[0], F[1], 3.2, c, true) +
       digits(k, F[0], F[1], [[-9, 1], [-8, 4.4], [-5, 6]], 1.6, c);
   }
   A.add("micro", {
-    pose: "fly", box: [-12, -4, 252, 128],
+    pose: "fly", box: [-12, 10, 252, 110],
     order: ["tailFan", "wingFar", "legFar", "tail", "spine", "ribs", "pelvis", "legNear", "wing", "neck", "skull"],
     parts: {
-      // the diamond fan of feathers at the tail's tip
-      tailFan: (k) => fan(k, [[6, 64], [40, 61.6]], 7, 180, 228, 18, 4) + fan(k, [[6, 64], [40, 61.6]], 7, 180, 132, 18, 4),
-      tail: (k) => chain(k, [[6, 64], [54, 61], [100, 60]], 16, 2.2, 7.4, 0.4) + `<path d="M10 62.6L96 57.8" stroke="${k.bone2}" stroke-width=".9" stroke-linecap="round" fill="none"/>`,
+      // a small fan of feathers at the tip of the long thin tail
+      tailFan: (k) => fan(k, [[4, 64.6], [24, 63.2]], 5, 184, 214, 12, 4) + fan(k, [[4, 64.6], [24, 63.2]], 5, 176, 146, 12, 4),
+      tail: (k) => chain(k, [[4, 64.6], [54, 61.6], [100, 60]], 18, 1.8, 6.6, 0.4) + `<path d="M10 63L96 58" stroke="${k.bone2}" stroke-width=".9" stroke-linecap="round" fill="none"/>`,
       spine: (k) => chain(k, [[100, 60], [124, 57], [146, 58]], 6, 8.4, 7.6, 1),
       ribs: (k) => ribs(k, [[100, 60], [124, 57], [146, 58]], [108, 115, 122, 129, 136, 142], [16, 21, 23, 22, 18, 13], 2.4) + gastralia(k, 114, 138, 80, 74, 5),
       pelvis: (k) => hip(k, 107, 64, 0.8),
-      // both legs start at the hip; the far one is lifted a little higher
-      legFar: (k) => microLeg(k, [109, 65], [99, 72], [82, 74], [68, 74], 120, 150, true),
-      legNear: (k) => microLeg(k, [106, 66], [95, 79], [78, 85], [64, 88], 108, 140),
-      // the far wing spreads up and forward above the back, the near wing down and forward under the chest
-      wingFar: (k) => spreadWing(k, [146, 58], [154, 45], [169, 35], [188, 27], 186, 214, 20, 46, [[13, -6], [11, -9], [8, -10]], true),
-      wing: (k) => spreadWing(k, [147, 64], [160, 73], [175, 80], [194, 88], 170, 142, 20, 46, [[13, 5], [12, 8.4], [9, 10]]),
-      neck: (k) => chain(k, [[146, 58], [158, 56], [169, 56], [179, 57]], 4, 7.4, 6, 0.6),
-      skull: at(5, 8, skullOf((k) => teeth(k, 183, 52, 205, 50.2, 1.5, -1) + shape(k, "M178 52L206.6 49.6C210 50 210 52 207.4 53C200 55.6 189 56.4 183 55.6C179.6 55.2 177.4 53.6 178 52Z") +
+      // the hind wings: each leg stretched back under the tail, a fan of long feathers hanging from the shin and foot
+      legFar: (k) => microLeg(k, [109, 65], [99, 72], [82, 75], [68, 75], 100, 128, true),
+      legNear: (k) => microLeg(k, [106, 66], [95, 79], [78, 85], [64, 88], 92, 122),
+      // the arm wings held low and swept back along the body; the far one a slimmer echo just above and behind
+      wingFar: (k) => spreadWing(k, [146, 60], [159, 62], [177, 63], [204, 60], 140, 156, 20, 40, [[6, -2], [5, 0.6]], true, true),
+      wing: (k) => spreadWing(k, [147, 63], [160, 68], [178, 70], [206, 67], 126, 142, 24, 52, [[7, -1.6], [6.4, 1.4], [5, 4]], false, true),
+      neck: (k) => chain(k, [[146, 58], [158, 54], [169, 51], [179, 50]], 4, 7.4, 6, 0.6),
+      skull: at(5, 1, skullOf((k) => teeth(k, 183, 52, 205, 50.2, 1.5, -1) + shape(k, "M178 52L206.6 49.6C210 50 210 52 207.4 53C200 55.6 189 56.4 183 55.6C179.6 55.2 177.4 53.6 178 52Z") +
           shadeLine(k, "M182.4 54.4Q194 55.2 205 52.4", 1.2),
         (k) => teeth(k, 182, 51.2, 206, 49.2, 1.5, 1) +
           shape(k, "M173 46C173 41 178.4 38 185.6 38C194 38 202 41 207.4 45C210 47 209.6 49 207 49.6L180 52C175.6 51 173 49 173 46Z") +
@@ -310,24 +312,26 @@
 
   // ======================= Archaeopteryx: wings spread wide like the Berlin fossil, free fingers, a long feathered bony tail =======================
   A.add("archaeo", {
-    pose: "fly", box: [-12, -2, 252, 130],
+    pose: "fly", box: [-12, 4, 252, 120],
     order: ["tailFeathers", "wingFar", "legFar", "tail", "spine", "ribs", "pelvis", "legNear", "wing", "neck", "skull"],
     parts: {
-      // the famous frond tail: a pair of feathers on every tail bone
-      tailFeathers: (k) => fan(k, [[5, 72], [94, 63.6]], 16, 188, 236, 18, 7) + fan(k, [[5, 72], [94, 63.6]], 16, 172, 128, 18, 7),
-      tail: (k) => chain(k, [[4, 72], [50, 67], [98, 63]], 20, 2.2, 6.8, 0.4),
-      spine: (k) => chain(k, [[98, 63], [120, 59], [140, 61]], 6, 8, 7.4, 0.9),
-      ribs: (k) => ribs(k, [[98, 63], [120, 59], [140, 61]], [105, 112, 119, 126, 133], [16, 21, 23, 21, 16], 2.4) + gastralia(k, 110, 132, 84, 79, 5),
-      pelvis: (k) => hip(k, 104, 67, 0.8),
-      // the legs hang down: thigh forward, shin back, the foot bone down, toes curled
-      legFar: (k) => bone(k, 108, 68, 118, 80, 6, k.far) + bone(k, 118, 80, 112, 94, 4.8, k.far) + bone(k, 112, 94, 115, 103, 3.2, k.far, true) + digits(k, 115, 103, [[7, 1.4], [5.4, 4.4]], 1.5, k.far),
-      legNear: (k) => bone(k, 103, 69, 110, 84, 6.6) + bone(k, 110, 84, 99, 97, 5.2) + bone(k, 99, 97, 101, 108, 3.4, null, true) + digits(k, 101, 108, [[8, 1.4], [6.6, 4.6], [-3, 3.6]], 1.6),
-      // the far wing spreads up and forward over the back, the near wing down and forward under the chest
-      wingFar: (k) => spreadWing(k, [138, 59], [146, 46], [160, 36], [178, 28], 188, 218, 20, 48, [[17, -8], [15, -4], [13, -11]], true),
-      wing: (k) => spreadWing(k, [140, 66], [151, 78], [165, 86], [183, 92], 168, 140, 20, 48, [[17, 6], [16, 9.6], [12.6, 2.6]]),
-      neck: (k) => chain(k, [[140, 61], [150, 57], [159, 55], [168, 55]], 4, 7.2, 5.8, 0.5),
+      // the famous frond tail: a pair of feather vanes on every one of its many tail bones
+      tailFeathers: (k) => fan(k, [[5, 82], [96, 70]], 17, 190, 240, 18, 7) + fan(k, [[5, 82], [96, 70]], 17, 170, 124, 18, 7),
+      tail: (k) => chain(k, [[4, 82], [50, 76.6], [98, 69.6]], 21, 2.2, 6.8, 0.4),
+      // a pigeon-like body, chest held up
+      spine: (k) => chain(k, [[98, 69.6], [120, 63], [140, 58]], 6, 8, 7.4, 0.9),
+      ribs: (k) => ribs(k, [[98, 69.6], [120, 63], [140, 58]], [105, 112, 119, 126, 133], [16, 21, 23, 22, 18], 2.4) + gastralia(k, 112, 134, 87, 80, 5),
+      pelvis: (k) => hip(k, 104, 72, 0.8),
+      // the legs tucked under: thigh forward, shin back, the foot bone down, toes curled
+      legFar: (k) => bone(k, 108, 73, 118, 85, 6, k.far) + bone(k, 118, 85, 112, 98, 4.8, k.far) + bone(k, 112, 98, 115, 106, 3.2, k.far, true) + digits(k, 115, 106, [[7, 1.4], [5.4, 4.4]], 1.5, k.far),
+      legNear: (k) => bone(k, 103, 74, 110, 89, 6.6) + bone(k, 110, 89, 99, 101, 5.2) + bone(k, 99, 101, 101, 111, 3.4, null, true) + digits(k, 101, 111, [[8, 1.4], [6.6, 4.6], [-3, 3.6]], 1.6),
+      // the wings spread out level: the near wing's arm with its broad fan of flight feathers trailing behind,
+      // the far wing a slimmer echo just behind it; three round finger nubs at the wing's bend
+      wingFar: (k) => spreadWing(k, [138, 57], [148, 61], [166, 57], [192, 49], 198, 214, 22, 50, [[6, -2.6], [5.4, 0.8], [4, -5.4]], true),
+      wing: (k) => spreadWing(k, [140, 61], [150, 70], [168, 67], [196, 60], 190, 208, 28, 60, [[7.4, -2.4], [6.6, 1.6], [5, -6]]),
+      neck: (k) => chain(k, [[140, 58], [150, 51], [159, 47], [168, 46.6]], 4, 7.2, 5.8, 0.5),
       // a short bird-like head: round braincase, big eye, little teeth
-      skull: at(1, 6, skullOf((k) => teeth(k, 177, 53.4, 197, 51.6, 1.4, -1) + shape(k, "M172 53.4L198.6 51C201.6 51.4 201.6 53.4 199 54.4C192 57 182 57.6 176.6 56.8C173 56.4 171.4 55 172 53.4Z") +
+      skull: at(1, -1.4, skullOf((k) => teeth(k, 177, 53.4, 197, 51.6, 1.4, -1) + shape(k, "M172 53.4L198.6 51C201.6 51.4 201.6 53.4 199 54.4C192 57 182 57.6 176.6 56.8C173 56.4 171.4 55 172 53.4Z") +
           shadeLine(k, "M176.4 55.4Q187 56.4 197 53.6", 1.2),
         (k) => teeth(k, 176, 52.6, 198, 50.6, 1.4, 1) +
           shape(k, "M167 47C166 41 171 37 178.4 37C186 37 193.4 40.4 199 45.4C201.6 47.8 201.4 50.4 198.6 51L174 53.4C169.6 52.6 167.4 50.4 167 47Z") +
