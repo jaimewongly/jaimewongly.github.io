@@ -74,7 +74,7 @@
   const HET_TAIL = [[2, 78], [40, 75], [78, 71], [106, 68]];
   A.add("hetero", thero({
     box: [0, 0, 220, 130],
-    tail: [HET_TAIL, 17, 1.8, 6.2, 0.6],
+    tail: [HET_TAIL, 16, 3, 7.6, 0.7],
     back: [[[106, 68], [126, 66], [146, 68]], 6, 6.8, 6.4, 1],
     ribs: [[113, 119, 125, 131, 137, 142], [13, 17, 18, 17, 14, 11], 2.1],
     gast: [0, 1, 0, 0, 2], hip: [106, 72, 0.8],
@@ -88,7 +88,7 @@
       belly: () => "",
       pelvis: (k) => birdHip(k, 106, 72, 0.9),
       // the stiff tail, held straight by bony tendons along it
-      tail: (k) => chain(k, HET_TAIL, 17, 1.8, 6.2, 0.6) + `<path d="M12 76.4L98 68M14 79.2L96 70.8" stroke="${k.bone2}" stroke-width=".9" stroke-linecap="round" fill="none"/>`,
+      tail: (k) => chain(k, HET_TAIL, 16, 3, 7.6, 0.7) + `<path d="M30 74.6L96 67M30 77.2L96 71.2" stroke="${k.bone2}" stroke-width=".8" stroke-linecap="round" fill="none"/>`,
     },
     pieces: PIECES4,
   }));
@@ -109,11 +109,21 @@
     return bone(k, hp[0], hp[1], kn[0], kn[1], w, c) + bone(k, kn[0], kn[1], an[0], an[1], w * 0.8, c) + bone(k, an[0], an[1], ft[0], ft[1], w * 0.5, c, true) +
       digits(k, ft[0], ft[1], [[dx, dy], [dx - 3, dy + 0.6], [dx - 6, dy + 0.4], [-4, dy]], w * 0.32, c);
   };
-  const POS_SCUTES = [[98, 63.4], [107, 61.6], [116, 60.2], [125, 59.2], [134, 58.6], [143, 58.6], [152, 58.8], [161, 56.6], [169, 53.6]];
+  // the paired row of bony plates down the middle of the back, from the neck to half way down the tail: each pair a
+  // far plate (a little up and back) and a near one, small rounded ovals lying along the line of the spine
+  const POS_LINE = [[180, 59], [166, 60.6], [154, 65], [130, 63], [104, 67.6], [76, 76], [44, 85]];
+  const posPlates = (k, t0, t1, n) => Array.from({ length: n }, (_, i) => {
+    const t = t0 + ((t1 - t0) * (i + 0.5)) / n, p = along(POS_LINE, t), a = (Math.atan2(-p.dy, -p.dx) * 180) / Math.PI;
+    const sc = 1 - Math.max(0, t - 0.55) * 0.9, rx = 3.3 * sc, ry = 2.3 * sc, nx = -p.dy, ny = p.dx;   // the up side of the line
+    const oval = (x, y, c) => `<g transform="rotate(${f(a)} ${f(x)} ${f(y)})"><ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(ry)}" fill="${c}" stroke="${k.O}" stroke-width="1.2"/>` +
+      `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx * 0.32)}" ry="${f(ry * 0.32)}" fill="${k.ghost ? c : "#d6b479"}"/></g>`;
+    const x = p.x + nx * 4.4 * sc, y = p.y + ny * 4.4 * sc;
+    return oval(x - 1.6 + nx * 2, y + ny * 2 - 0.6, k.ghost ? k.plate : "#e2c088") + oval(x + 1.2, y + 0.4, k.plate);
+  }).join("");
   A.add("posto", thero({
     box: [0, 0, 250, 130],
-    tail: [[[2, 94], [40, 86], [76, 76], [104, 68]], 14, 2.6, 8.8, 0.7],
-    back: [[[104, 68], [130, 64], [154, 66]], 6, 9.4, 8.8, 0.8],
+    tail: [[[2, 94], [40, 86], [76, 76], [104, 68]], 14, 2.6, 8.8, 0.3],
+    back: [[[104, 68], [130, 64], [154, 66]], 6, 9.4, 8.8, 0.25],
     ribs: [[112, 120, 128, 136, 144, 150], [20, 26, 29, 28, 24, 17], 2.8],
     gast: [120, 146, 92, 85, 6], hip: [110, 72, 0.92],
     legFn: crocLeg,
@@ -121,12 +131,12 @@
     legNear: [[108, 73], [117, 98], [108, 117], [112, 123], [125, 125], 9],
     armFar: (k) => arm(k, [156, 74], [162, 90], [168, 105], [[4.4, 2.4], [4.6, 4.8], [3.2, 6]], 3.4, k.far, 1.3),
     arm: (k) => arm(k, [151, 75], [158, 93], [164, 109], [[5, 2.6], [5.2, 5.2], [3.6, 6.6]], 3.8, null, 1.5),
-    neck: [[[154, 66], [164, 62], [174, 60], [182, 60]], 4, 9.2, 8.2, 0.6],
+    neck: [[[154, 66], [164, 62], [174, 60], [182, 60]], 4, 9.2, 8.2, 0.25],
     skull: (k) => put(184, 67, 8, 0.86, POSTO_SKULL(k)),
-    extra: { scutes: (k) => POS_SCUTES.map(([x, y], i) => scute(k, x - 1.6, y - 1.4, 4, 2.4, -12 + i * 1.4, k.ghost ? k.bone : "#ead19f") + scute(k, x + 1.6, y + 0.6, 4, 2.4, -12 + i * 1.4)).join("") },
-    order: ["legFar", "armFar", "tail", "spine", "ribs", "belly", "arm", "pelvis", "legNear", "neck", "scutes", "skull"],
+    extra: { scutes: (k) => posPlates(k, 0, 0.5, 11), tailScutes: (k) => posPlates(k, 0.5, 1, 9) },
+    order: ["legFar", "armFar", "tail", "tailScutes", "spine", "ribs", "belly", "arm", "pelvis", "legNear", "neck", "scutes", "skull"],
     pieces: { skull: { parts: ["neck", "skull"] }, body: { parts: ["armFar", "spine", "ribs", "belly", "arm", "scutes"] },
-      tail: { parts: ["tail"] }, legs: { parts: ["legFar", "pelvis", "legNear"] } },
+      tail: { parts: ["tail", "tailScutes"] }, legs: { parts: ["legFar", "pelvis", "legNear"] } },
   }));
 
   // ======================= Eoraptor: one of the very first dinosaurs, small and slim, a light head with leaf-shaped teeth =======================
@@ -161,13 +171,16 @@
   const ptSkin = (k, S, E, W, J, bk) => skin(k, `M${f(S[0])} ${f(S[1])}L${f(E[0])} ${f(E[1])}L${f(W[0])} ${f(W[1])}` + J.map(([x, y]) => `L${f(x)} ${f(y)}`).join("") +
     `Q${f(bk[0])} ${f(bk[1])} ${f(bk[2])} ${f(bk[3])}Z`);
   const vane = (k, d) => skin(k, d) + (k.ghost ? "" : `<path d="${d}" fill="none" stroke="${k.O}" stroke-width="1.2" stroke-linejoin="round"/>`);
-  const ptLegs = (x, y, far) => (k) => far
-    ? bone(k, x + 4, y, x + 6, y + 12, 3.4, k.far) + bone(k, x + 6, y + 12, x + 2, y + 22, 2.8, k.far) + digits(k, x + 2, y + 22, [[-3, 5], [0, 5.6], [2.6, 5]], 1.2, k.far)
-    : bone(k, x, y + 1, x - 2, y + 14, 3.6) + bone(k, x - 2, y + 14, x - 8, y + 24, 3) + digits(k, x - 8, y + 24, [[-4, 5], [-1, 6], [2, 5.4]], 1.3);
+  // the hind legs tucked back under the tail in a glide (as the bar's Pteranodon holds them); s scales them
+  const ptLegs = (x, y, far, s = 1) => (k) => far
+    ? bone(k, x + 4, y, x + 4 - 15 * s, y + 7 * s, 3.6 * s, k.far) + bone(k, x + 4 - 15 * s, y + 7 * s, x + 4 - 31 * s, y + 9 * s, 3 * s, k.far) +
+      digits(k, x + 4 - 31 * s, y + 9 * s, [[-6 * s, 0], [-6 * s, 2.2 * s], [-5 * s, 4.2 * s]], 1.3 * s, k.far)
+    : bone(k, x, y + 1, x - 15 * s, y + 10 * s, 3.8 * s) + bone(k, x - 15 * s, y + 10 * s, x - 32 * s, y + 13 * s, 3.2 * s) +
+      digits(k, x - 32 * s, y + 13 * s, [[-7 * s, 0], [-7 * s, 2.6 * s], [-6 * s, 5 * s]], 1.4 * s);
 
   // ======================= Dimorphodon: a big deep head like a puffin's, with huge windows, and a long stiff tail =======================
-  const DIM_NEAR = [[130, 64], [142, 52], [158, 44], [[176, 40], [192, 42], [206, 48], [216, 56]]];
-  const DIM_FAR = [[124, 62], [112, 50], [96, 42], [[78, 38], [62, 40], [48, 46], [38, 54]]];
+  const DIM_NEAR = [[130, 62], [144, 52], [160, 46], [[177, 42], [194, 43], [209, 47], [221, 53]]];
+  const DIM_FAR = [[124, 60], [110, 51], [94, 45], [[76, 42], [58, 43], [42, 47], [28, 53]]];
   const DIMO_SKULL = skullOf(
     (k) => teeth(k, 6, -0.2, 22, -1.2, 1.5, -1) + teeth(k, 26, -1.6, 38, -2.6, 2.6, -1) +
       shape(k, "M-1 0L38 -3C42 -2.6 42.6 -0.4 40 1.2L4 6C0 6 -2 3 -1 0Z") + shadeLine(k, "M3 3.6Q20 2.6 39 -0.6", 1.3),
@@ -182,27 +195,29 @@
     box: [-6, 0, 236, 124], pose: "fly",
     order: ["farSkin", "farWing", "nearSkin", "tail", "legFar", "spine", "ribs", "pelvis", "legNear", "nearWing", "neck", "skull"],
     parts: {
-      farSkin: (k) => ptSkin(k, ...DIM_FAR, [70, 68, 106, 72]),
-      nearSkin: (k) => ptSkin(k, ...DIM_NEAR, [184, 68, 118, 74]),
+      farSkin: (k) => ptSkin(k, ...DIM_FAR, [62, 64, 104, 72]),
+      nearSkin: (k) => ptSkin(k, ...DIM_NEAR, [190, 64, 116, 74]),
       farWing: (k) => ptWing(k, ...DIM_FAR, 1, k.far),
       nearWing: (k) => ptWing(k, ...DIM_NEAR, 1, k.bone),
       // the long tail, stiffened by thin bony rods, with a little vane at the tip
-      tail: (k) => vane(k, "M14 84Q8 77.6 3.6 78Q0.6 82 2.6 87.4Q8 88.4 14 84Z") +
-        chain(k, [[12, 84], [54, 80], [100, 72]], 20, 1.4, 4, 0) + `<path d="M18 82.4L96 71.2M18 85.4L96 74" stroke="${k.bone2}" stroke-width=".9" stroke-linecap="round" fill="none"/>`,
-      spine: (k) => chain(k, [[100, 72], [116, 68], [132, 64]], 6, 6, 7, 0.6),
-      ribs: (k) => ribs(k, [[100, 72], [116, 68], [132, 64]], [108, 114, 120, 126], [11, 14, 14, 11], 2.2),
-      pelvis: (k) => shape(k, "M94 72C96 67 108 66 112 70C111 75 106 78 100 78C95 77 93 75 94 72Z") + hole(k, 103, 73.4, 1.8, 1.4),
-      legFar: ptLegs(102, 75, true), legNear: ptLegs(102, 75),
-      neck: (k) => chain(k, [[132, 64], [137, 74], [145, 81], [155, 84]], 5, 6.2, 5.2, 0.4),
-      skull: (k) => put(157, 94, 0, 0.84, DIMO_SKULL(k)),
+      tail: (k) => vane(k, "M14 82Q8 75.6 3.6 76Q0.6 80 2.6 85.4Q8 86.4 14 82Z") +
+        chain(k, [[12, 82], [54, 78], [98, 72]], 20, 1.6, 4.6, 0) + `<path d="M18 80.4L94 71.2M18 83.4L94 74" stroke="${k.bone2}" stroke-width=".9" stroke-linecap="round" fill="none"/>`,
+      // a sturdier body than the other small fliers
+      spine: (k) => chain(k, [[98, 72], [114, 67], [132, 62]], 6, 7, 8.4, 0.6),
+      ribs: (k) => ribs(k, [[98, 72], [114, 67], [132, 62]], [106, 112, 118, 124, 129], [12, 16, 18, 17, 13], 2.6),
+      pelvis: (k) => shape(k, "M90 72C92 66 106 65 111 69C110 75 104 79 97 79C92 78 89 76 90 72Z") + hole(k, 100, 73.4, 2, 1.6),
+      legFar: ptLegs(101, 75, true), legNear: ptLegs(101, 75),
+      // the neck held up in an S, the big head carried forward level with the body
+      neck: (k) => chain(k, [[132, 62], [140, 66], [148, 68], [155, 66]], 4, 7, 6, 0.4),
+      skull: (k) => put(158, 74, -8, 0.88, DIMO_SKULL(k)),
     },
     pieces: { skull: { parts: ["neck", "skull"] }, wings: { parts: ["farSkin", "farWing", "nearSkin", "nearWing"] },
       body: { parts: ["legFar", "spine", "ribs", "pelvis", "legNear"] }, tail: { parts: ["tail"] } },
   });
 
   // ======================= Pterodactylus: small, a long neck, long thin jaws with little teeth at the front, a stub of a tail =======================
-  const PTD_NEAR = [[124, 60], [138, 48], [156, 40], [[178, 36], [198, 38], [214, 44], [226, 52]]];
-  const PTD_FAR = [[118, 58], [104, 46], [86, 38], [[64, 34], [44, 36], [28, 42], [16, 50]]];
+  const PTD_NEAR = [[124, 60], [138, 50], [156, 44], [[176, 40], [196, 41], [212, 45], [226, 51]]];
+  const PTD_FAR = [[118, 58], [104, 49], [86, 43], [[66, 40], [46, 41], [30, 45], [16, 51]]];
   const PTD_SKULL = skullOf(
     (k) => teeth(k, 30, -0.8, 51, -1.4, 2.2, -1) + shape(k, "M-1 0L52 -1.6C55 -1 55 0.8 52.6 1.6L4 4.6C0 4.6 -2 2.4 -1 0Z") + shadeLine(k, "M3 2.6Q28 1.6 51 0", 1.1),
     (k) => teeth(k, 28, -0.6, 53, -1.8, 2.3, 1) +
@@ -215,8 +230,8 @@
     box: [4, 4, 232, 116], pose: "fly",
     order: ["farSkin", "farWing", "nearSkin", "tail", "legFar", "spine", "ribs", "pelvis", "legNear", "nearWing", "neck", "skull"],
     parts: {
-      farSkin: (k) => ptSkin(k, ...PTD_FAR, [56, 64, 100, 68]),
-      nearSkin: (k) => ptSkin(k, ...PTD_NEAR, [192, 66, 110, 70]),
+      farSkin: (k) => ptSkin(k, ...PTD_FAR, [54, 62, 98, 68]),
+      nearSkin: (k) => ptSkin(k, ...PTD_NEAR, [196, 62, 110, 70]),
       farWing: (k) => ptWing(k, ...PTD_FAR, 0.92, k.far),
       nearWing: (k) => ptWing(k, ...PTD_NEAR, 0.92, k.bone),
       tail: (k) => chain(k, [[86, 71], [96, 69]], 3, 2, 3.2, 0),
@@ -224,17 +239,17 @@
       ribs: (k) => ribs(k, [[96, 69], [110, 64], [126, 60]], [104, 110, 116, 121], [10, 13, 13, 10], 2),
       pelvis: (k) => shape(k, "M90 69C92 64.6 103 64 106 67.6C105 72 100 74.6 95 74.4C91 74 89 72 90 69Z") + hole(k, 98, 70, 1.6, 1.2),
       legFar: ptLegs(97, 72, true), legNear: ptLegs(97, 72),
-      // the long neck curving down and forward
-      neck: (k) => chain(k, [[126, 60], [134, 66], [142, 74], [151, 81]], 6, 5.6, 4.4, 0.3),
-      skull: (k) => put(153, 88, 4, 1.04, PTD_SKULL(k)),
+      // the long neck held up in an S, the head carried forward level with the body
+      neck: (k) => chain(k, [[126, 60], [135, 63], [144, 66], [152, 67], [158, 66]], 6, 5.6, 4.6, 0.3),
+      skull: (k) => put(160, 71, -5, 1, PTD_SKULL(k)),
     },
     pieces: { skull: { parts: ["neck", "skull"] }, wings: { parts: ["farSkin", "farWing", "nearSkin", "nearWing"] },
       body: { parts: ["tail", "legFar", "spine", "ribs", "pelvis", "legNear"] } },
   });
 
   // ======================= Eudimorphodon: one of the first flying reptiles, a short head packed with tiny teeth, a long tail with a vane =======================
-  const EUD_NEAR = [[132, 62], [140, 48], [150, 35], [[164, 24], [180, 16], [196, 12], [210, 12]]];
-  const EUD_FAR = [[126, 60], [118, 46], [106, 34], [[92, 23], [76, 15], [60, 11], [46, 11]]];
+  const EUD_NEAR = [[132, 62], [142, 50], [154, 40], [[168, 32], [184, 26], [199, 23], [212, 23]]];
+  const EUD_FAR = [[126, 60], [116, 48], [104, 38], [[90, 30], [74, 24], [59, 21], [46, 21]]];
   const tooth = (k) => (k.ghost ? k.bone : "#fffaf0");
   const EUD_SKULL = skullOf(
     (k) => teeth(k, 6, -0.4, 30, -1.6, 1.1, -1) + spike(k, 31.6, -1.8, -100, 4.4, 2.2, tooth(k), 0, false, 0.4) +
@@ -247,8 +262,8 @@
     box: [-6, 2, 232, 116], pose: "fly",
     order: ["farSkin", "farWing", "nearSkin", "tail", "legFar", "spine", "ribs", "pelvis", "legNear", "nearWing", "neck", "skull"],
     parts: {
-      farSkin: (k) => ptSkin(k, ...EUD_FAR, [70, 50, 110, 72]),
-      nearSkin: (k) => ptSkin(k, ...EUD_NEAR, [184, 52, 120, 74]),
+      farSkin: (k) => ptSkin(k, ...EUD_FAR, [70, 56, 110, 72]),
+      nearSkin: (k) => ptSkin(k, ...EUD_NEAR, [186, 56, 120, 74]),
       farWing: (k) => ptWing(k, ...EUD_FAR, 0.94, k.far),
       nearWing: (k) => ptWing(k, ...EUD_NEAR, 0.94, k.bone),
       tail: (k) => vane(k, "M15 80Q11 74.4 6 75.4Q1 77.6 1.4 81Q3 85.4 8.6 85.2Q13.4 84 15 80Z") +
@@ -293,23 +308,24 @@
   });
 
   // ======================= Tanystropheus: a little lizard-like body on a very long, stiff neck of 13 long bones =======================
-  const TAN_BACK = [[70, 98], [94, 94], [116, 95]], TAN_TAIL = [[2, 116], [24, 112], [48, 105], [70, 98]];
-  const TAN_NECK = [[116, 95], [148, 91], [180, 87], [212, 83]];
+  const TAN_BACK = [[70, 102], [94, 98], [116, 99]], TAN_TAIL = [[2, 118], [24, 115], [48, 109], [70, 102]];
+  const TAN_NECK = [[116, 99], [148, 94], [180, 89], [212, 84]];
   A.add("tanystro", {
     box: [0, 30, 252, 100], toe: 125,
     order: ["legFar", "foreFar", "tail", "spine", "ribs", "pelvis", "legNear", "foreNear", "neck", "skull"],
     parts: {
       tail: (k) => chain(k, TAN_TAIL, 15, 1.8, 6, 0.5) + chevrons(k, TAN_TAIL, 7, 2, 4, 0.3, 0.9, 1.3),
       spine: (k) => chain(k, TAN_BACK, 6, 6.4, 6.2, 0.7),
-      ribs: (k) => ribs(k, TAN_BACK, [78, 85, 92, 99, 106, 112], [10, 13, 14, 14, 12, 9], 2),
-      pelvis: (k) => shape(k, "M66 98C68 93 78 92 82 96C81 101 77 104 72 104C67 103 65 101 66 98Z") + shadeLine(k, "M68.6 101Q74 102.6 79.6 99", 1.3),
-      legFar: (k) => sprawl(k, [80, 100], [92, 108], [90, 121], 123, 9, 6, true),
-      legNear: (k) => sprawl(k, [74, 102], [87, 111], [84, 122], 125, 10, 6.2),
-      foreFar: (k) => sprawl(k, [116, 99], [108, 108], [111, 121], 123, 7, 4.8, true),
-      foreNear: (k) => sprawl(k, [112, 101], [103, 111], [106, 122], 125, 8, 5),
+      ribs: (k) => ribs(k, TAN_BACK, [78, 85, 92, 99, 106, 112], [9, 11, 12, 12, 10, 8], 2),
+      pelvis: (k) => shape(k, "M66 102C68 97 78 96 82 100C81 105 77 108 72 108C67 107 65 105 66 102Z") + shadeLine(k, "M68.6 105Q74 106.6 79.6 103", 1.3),
+      // sturdy legs splayed out to the sides, the back pair longer, the feet flat on the ground
+      legFar: (k) => sprawl(k, [80, 104], [95, 110], [92, 121], 123, 11, 7, true),
+      legNear: (k) => sprawl(k, [73, 105], [89, 112], [86, 122], 125, 12, 7.4),
+      foreFar: (k) => sprawl(k, [116, 103], [105, 110], [109, 121], 123, 9, 6, true),
+      foreNear: (k) => sprawl(k, [111, 104], [99, 112], [103, 122], 125, 10, 6.2),
       // thirteen long neck bones, each with a thin rod of a neck rib running along under it
       neck: (k) => neckRibs(k, TAN_NECK, 13, 5.6, 4.2) + chain(k, TAN_NECK, 13, 6, 4.4, 0.18),
-      skull: (k) => put(214, 86, 4, 0.9, skullOf(
+      skull: (k) => put(214, 87, 4, 0.9, skullOf(
         (k2) => teeth(k2, 6, 0, 20, -1, 1.6, -1) + shape(k2, "M-1 0L22 -1.2C25 -0.4 25 1.6 22.4 2.6L4 5C0 5 -2 2.6 -1 0Z") + shadeLine(k2, "M3 3Q12 3.2 22 1", 1.2),
         (k2) => teeth(k2, 5, 0, 22, -1.4, 2, 1) +
           shape(k2, "M-5 -6C-5 -11 0 -13.6 6 -13.6C12 -13.4 18 -10 23 -6L25 -3C26 -1.6 25 -0.6 23 -0.6L2 0.4C-2 0 -4.6 -2.6 -5 -6Z") +
@@ -363,6 +379,9 @@
   });
 
   // ======================= Placodus: a stocky shellfish-cruncher, flat paving-stone teeth, a row of bony knobs down its back =======================
+  // a rounded paddle foot pointing back from the ankle (x, y): a soft oval of webbing, four short stubby toes in it
+  const plaFoot = (k, x, y, s, c) => `<g transform="rotate(14 ${f(x)} ${f(y)})">${skin(k, `M${f(x + 1)} ${f(y)}C${f(x)} ${f(y - 6.4 * s)} ${f(x - 12 * s)} ${f(y - 7 * s)} ${f(x - 14.6 * s)} ${f(y - 1 * s)}C${f(x - 16 * s)} ${f(y + 4 * s)} ${f(x - 9 * s)} ${f(y + 8 * s)} ${f(x - 2 * s)} ${f(y + 5 * s)}C${f(x + 1)} ${f(y + 3.4 * s)} ${f(x + 1.4)} ${f(y + 1.6 * s)} ${f(x + 1)} ${f(y)}Z`)}` +
+    digits(k, x, y, [[-9.6 * s, -3 * s], [-10.6 * s, 0], [-9.6 * s, 2.8 * s], [-7.4 * s, 5 * s]], 2.6 * s, c) + `</g>`;
   const PLA_BACK = [[72, 70], [110, 62], [148, 68]], PLA_TAIL = [[6, 90], [28, 86], [50, 79], [72, 70]];
   A.add("placodus", {
     box: [0, 22, 240, 102], pose: "swim",
@@ -375,21 +394,21 @@
       belly: (k) => [86, 94, 102, 110, 118, 126].map((x) => tube(k, `M${x - 4} 93Q${x} 97 ${x + 4} 94`, 2.4)).join("") +
         shape(k, "M66 82C70 76 82 76 86 82C85 90 78 94 72 93C66 92 64 87 66 82Z") + shadeLine(k, "M69 88Q75 91 82 87", 1.6) +
         shape(k, "M132 84C136 78 148 78 152 84C151 92 144 95 138 94C132 93 130 89 132 84Z") + shadeLine(k, "M135 90Q141 92 148 88", 1.6),
-      // short legs with webbed, paddling feet, held back along the body as it swims
-      hindFar: (k) => skin(k, "M56 104L46 98L44 104L46 110L50 114Z") + bone(k, 80, 86, 68, 98, 6, k.far) + bone(k, 68, 98, 56, 104, 5, k.far) + digits(k, 56, 104, [[-10, -6], [-12, 0], [-10, 6], [-6, 10]], 1.8, k.far),
-      hindNear: (k) => skin(k, "M54 108L43 102L41 108L43 114L47 119Z") + bone(k, 76, 88, 66, 101, 6.4) + bone(k, 66, 101, 54, 108, 5.2) + digits(k, 54, 108, [[-11, -6], [-13, 0], [-11, 6], [-7, 11]], 2),
-      foreFar: (k) => skin(k, "M130 104L122 99L120 104L122 109L126 112Z") + bone(k, 146, 86, 140, 98, 5.4, k.far) + bone(k, 140, 98, 130, 104, 4.4, k.far) + digits(k, 130, 104, [[-8, -5], [-10, 0], [-8, 5], [-4, 8]], 1.6, k.far),
-      foreNear: (k) => skin(k, "M126 108L117 103L115 108L117 113.6L121.4 117Z") + bone(k, 142, 88, 136, 101, 5.8) + bone(k, 136, 101, 126, 108, 4.8) + digits(k, 126, 108, [[-9, -5], [-11, 0], [-9, 5.6], [-4.6, 9]], 1.8),
+      // short legs, each ending in a rounded paddle of a foot with short stubby toes, held back along the body as it swims
+      hindFar: (k) => bone(k, 80, 86, 68, 98, 6, k.far) + bone(k, 68, 98, 57, 103, 5, k.far) + plaFoot(k, 57, 103, 0.9, k.far),
+      hindNear: (k) => bone(k, 76, 88, 66, 101, 6.4) + bone(k, 66, 101, 55, 107, 5.2) + plaFoot(k, 55, 107, 1),
+      foreFar: (k) => bone(k, 146, 86, 140, 98, 5.4, k.far) + bone(k, 140, 98, 131, 103, 4.4, k.far) + plaFoot(k, 131, 103, 0.76, k.far),
+      foreNear: (k) => bone(k, 142, 88, 136, 101, 5.8) + bone(k, 136, 101, 127, 107, 4.8) + plaFoot(k, 127, 107, 0.84),
       neck: (k) => chain(k, [[148, 68], [160, 68], [170, 70]], 3, 8.6, 8, 0.4),
       knobs: (k) => [82, 92, 102, 112, 122, 132, 142, 154, 164].map((x, i) => { const p = along([[72, 70], [110, 62], [148, 68], [170, 70]], (x - 72) / 98); return knob(k, p.x, p.y - 6, 2.8 - Math.abs(i - 4) * 0.12, k.plate); }).join(""),
       // a short, blunt head: the front teeth stick out forward for plucking, the rest are flat round paving stones
       skull: (k) => put(172, 78, 4, 1, skullOf(
         (k2) => [6, 12, 18].map((x) => `<ellipse cx="${x}" cy="-0.6" rx="2.6" ry="1.4" fill="${ivory(k2)}" stroke="${k2.O}" stroke-width="1.1"/>`).join("") +
-          taper(k2, [[23, -0.4], [27, -1], [31, -1.8], [34, -2.6]], 3.6, 2.8, ivory(k2)) +
+          taper(k2, [[23, -0.4], [25.6, -0.8], [28.2, -1.4], [30.4, -2]], 3.6, 2.8, ivory(k2)) +
           shape(k2, "M-1 0L25 -0.4C28 1 27 4.6 23 5.6L5 7C0 7 -2 3.6 -1 0Z") + shadeLine(k2, "M3 4.4Q13 5.6 23 3.4", 1.3),
         (k2) => [5, 11, 17].map((x) => `<ellipse cx="${x}" cy="0.2" rx="2.8" ry="1.6" fill="${ivory(k2)}" stroke="${k2.O}" stroke-width="1.1"/>`).join("") +
-          [[24, -2.4], [25, -5.6]].map(([x, y]) => taper(k2, [[x, y], [x + 4, y + 0.4], [x + 8, y + 0.8], [x + 12, y + 1.4]], 4, 3, ivory(k2))).join("") +
-          shape(k2, "M-6 -6C-7 -12 0 -16 9 -16C17 -16 24 -13.6 27 -9.6C28.6 -6.6 28.6 -3.6 27 -1L2 0.6C-3 0 -5.6 -2.6 -6 -6Z") +
+          [[24, -2.4], [25, -5.6]].map(([x, y]) => taper(k2, [[x, y], [x + 2.6, y + 0.3], [x + 5.2, y + 0.6], [x + 7.6, y + 1]], 4, 3, ivory(k2))).join("") +
+          shape(k2, "M-6 -6C-7 -12 0 -16 9 -16C17 -16 23 -14.6 26.6 -11C29.6 -8 29.8 -3.6 27 -1L2 0.6C-3 0 -5.6 -2.6 -6 -6Z") +
           shadeLine(k2, "M-2 -2.6Q10 -1 24 -2.4", 1.4) + suture(k2, "M-1 -12Q4 -15.4 10 -15.6M14 -15.4Q16 -10 14 -4") +
           socket(k2, 6, -9.6, 3.4, 3.2) + hole(k2, -3, -8, 1.6, 2.4) + hole(k2, 23, -8.6, 1.6, 1.3, 20), 0, 0)(k)),
     },
@@ -401,34 +420,34 @@
   const DIP_BACK = [[60, 104], [92, 100], [122, 102]], DIP_TAIL = [[4, 104], [22, 105], [42, 105], [60, 104]];
   A.add("diplocaulus", {
     box: [0, 30, 240, 100], toe: 125,
-    order: ["legFar", "foreFar", "tail", "spine", "ribs", "pelvis", "legNear", "foreNear", "skull"],
+    order: ["legFar", "foreFar", "tail", "spine", "ribs", "pelvis", "legNear", "foreNear", "neck", "skull"],
     parts: {
-      // the long tail, flattened side to side for swimming: tall spines above, long chevrons below
-      tail: (k) => K.spines(k, DIP_TAIL, [4, 5, 6, 7, 7.4, 7.4, 7, 6.4, 5.6, 4.6], 1.6, 0.3) + chevrons(k, DIP_TAIL, 9, 3, 6.6, 0.08, 0.92, 1.4) +
-        chain(k, DIP_TAIL, 12, 2.6, 7.2, 0),
+      // the tail: a plain row of vertebrae tapering to the tip, little spines on top and short chevrons below
+      tail: (k) => chevrons(k, DIP_TAIL, 7, 2.4, 4.4, 0.2, 0.9, 1.3) + chain(k, DIP_TAIL, 13, 2.4, 7.4, 0.5),
       spine: (k) => chain(k, DIP_BACK, 7, 7.8, 7.8, 0.5),
       ribs: (k) => ribs(k, DIP_BACK, [68, 76, 84, 92, 100, 108, 115], [9, 11, 13, 13, 13, 11, 9], 2.6),
       pelvis: (k) => shape(k, "M58 104C60 99 70 98 74 102C73 107 68 110 64 110C59 109 57 107 58 104Z"),
       // little, weak legs out to the sides
       legFar: (k) => sprawl(k, [72, 105], [83, 111], [82, 121], 123, 8, 5.4, true),
       legNear: (k) => sprawl(k, [66, 106], [78, 113], [77, 122], 125, 9, 5.6),
-      foreFar: (k) => sprawl(k, [120, 105], [112, 112], [115, 121], 123, 7, 5, true),
-      foreNear: (k) => sprawl(k, [116, 106], [107, 114], [110, 122], 125, 8, 5.2),
-      // the head seen a little from above: a short flat snout, and the two great horns of the skull sweeping back,
-      // the far one up behind, the near one down in front, so it shows its boomerang shape
-      skull: (k) => put(132, 94, 0, 1, skullOf(
-        (k2) => teeth(k2, 10, 0, 26, -0.6, 1.2, -1) + shape(k2, "M-1 0L28 -1C30.6 0 30 2.4 27 3L4 4.2C0 4.2 -2 2.4 -1 0Z") + shadeLine(k2, "M3 2.6Q16 3 27 1.2", 1.1),
-        (k2) => teeth(k2, 10, -0.4, 28, -1, 1.3, 1) +
-          // the horns: a broad flat blade of bone sweeping straight back from the back corners of the skull, past the
-          // shoulders, its tips turned a little down, so the head is shaped like a boomerang
-          shape(k2, "M6 -12C-10 -14 -28 -12 -44 -6C-52 -2.6 -57.6 1 -57 3.6C-56 5.6 -53 5.2 -51 3.6C-38 -1 -20 -2.6 0 0Z") +
-          shadeLine(k2, "M-2 -5Q-26 -6 -50 1.4", 1.8) + suture(k2, "M-14 -11Q-12 -6 -14 -2.6M-30 -11.6Q-28 -7 -30 -3") +
-          dots(k2, [[-22, -9.4], [-38, -8.6], [-8, -8]], 0.9) +
-          shape(k2, "M-4 -8C-4 -14 6 -16 14 -16C22 -16 28 -12 32 -8C34 -5 33 -2 30 -1L4 1C-1 1 -4 -3 -4 -8Z") +
-          shadeLine(k2, "M0 -3Q14 -2 28 -3", 1.2) + suture(k2, "M4 -12Q9 -13.6 14 -13") +
-          socket(k2, 11, -10, 2.8, 2.6) + hole(k2, 28, -5.6, 1.2, 1), 0, 0)(k)),
+      foreFar: (k) => sprawl(k, [118, 105], [110, 112], [113, 121], 123, 7, 5, true),
+      foreNear: (k) => sprawl(k, [114, 106], [105, 114], [108, 122], 125, 8, 5.2),
+      neck: (k) => chain(k, [[121, 102], [131, 99.6], [141, 96.6]], 3, 7.6, 7, 0.4),
+      // the head tipped a little toward us, so its top shows: a short, round face, and the two great horns of the skull
+      // sweeping back and out past the shoulders, the far one up, the near one down, a boomerang with the neck in its notch
+      skull: (k) => put(142, 96, 0, 0.98, skullOf(
+        (k2) => teeth(k2, 10, 5, 25, 3.8, 1.1, -1) + shape(k2, "M8 5L26 3.4C29.4 4 29 7.4 25.6 8L10 10C7 10 6 7 8 5Z") + shadeLine(k2, "M11 7.6Q18 7.8 25 6", 1.1),
+        (k2) => teeth(k2, 10, 5.4, 25, 4.2, 1.1, 1) +
+          shape(k2, "M0 0C-8 -6 -20 -14 -31.9 -21.4C-35.1 -23.8 -31.3 -29 -28.1 -26.6C-16 -23 -2 -19 9 -15C18 -16 26 -12 29 -6C31.6 -1.6 30.4 3.6 26 5.6" +
+            "L10 8.6C2 12 -10 17 -18.9 23.1C-21.7 25.9 -25.9 21.7 -23.1 18.9C-16 10 -6 3 0 0Z") +
+          // the blades' shaded middles, the face's sides, little pits all over the bone
+          shadeLine(k2, "M-2 -7Q-14 -15 -28 -24", 2.4) + shadeLine(k2, "M2 6Q-8 12 -19 20.4", 2.4) +
+          suture(k2, "M9 -14Q4 -6 8 6M2 -9Q-6 -12 -10 -15M3 7Q-3 9 -7 12") +
+          dots(k2, [[-10, -10.6], [-20, -17.6], [-8, 12], [-14, 16.4], [16, -11]], 0.9) +
+          shadeLine(k2, "M12 3Q22 2.6 28 -1", 1.4) +
+          socket(k2, 18, -5.4, 2.8, 2.8) + hole(k2, 13.6, -10.4, 1.8, 1.6) + hole(k2, 27.6, -3.6, 1.1, 0.9) + hole(k2, 26.4, -7, 0.9, 0.8), 8, 6)(k)),
     },
-    pieces: { skull: { parts: ["skull"] }, body: { parts: ["legFar", "foreFar", "spine", "ribs", "pelvis", "legNear", "foreNear"] }, tail: { parts: ["tail"] } },
+    pieces: { skull: { parts: ["neck", "skull"] }, body: { parts: ["legFar", "foreFar", "spine", "ribs", "pelvis", "legNear", "foreNear"] }, tail: { parts: ["tail"] } },
   });
 
   // ======================= Scutosaurus: a heavy, cow-sized plant-eater, knobbly cheeks, studs of armour over the back =======================
@@ -484,15 +503,17 @@
       foreFar: (k) => leg(k, [138, 72], [148, 92], [140, 116], [152, 121], 9.6, true),
       foreNear: (k) => leg(k, [132, 74], [143, 95], [134, 118], [146, 123], 10),
       neck: (k) => chain(k, [[128, 48], [138, 50], [146, 55]], 3, 10, 9.4, 0.3),
-      // the short head with its great thick dome of a skull roof, the snout tipped down, peg-like front teeth
-      skull: (k) => put(150, 64, 26, 1, skullOf(
-        (k2) => teeth(k2, 8, 0, 22, -0.6, 1.8, -1) + shape(k2, "M-1 0L24 -1C27 1 26 5 22 6L5 7.4C0 7.4 -2 3.6 -1 0Z") + shadeLine(k2, "M3 4.6Q12 5.6 22 3.6", 1.3),
-        (k2) => teeth(k2, 8, -0.4, 24, -1, 2.2, 1) +
-          // the thick, rounded skull roof sloping straight down into the face
-          shape(k2, "M-8 -6C-11 -18 -6 -30 4 -33C14 -36 22 -31 26 -22C29 -15 29.6 -9 28 -4C27 -1.6 25 -1 23 -1L2 0.4C-3 0 -7 -2.6 -8 -6Z") +
-          shadeLine(k2, "M-5 -22Q2 -31 12 -32", 1.4) +
-          shadeLine(k2, "M-2 -3Q10 -1.6 24 -2.6", 1.6) + suture(k2, "M16 -26Q18 -17 16 -7") +
-          socket(k2, 8, -14, 4, 4.4) + hole(k2, -4, -10, 2.2, 3.4) + hole(k2, 25, -9, 1.6, 1.4), 0, 0)(k)),
+      // the short head: a thick, flat-topped plate of a skull roof (only gently domed), and a deep, square-fronted
+      // muzzle tipped down, with peg-like front teeth
+      skull: (k) => put(149, 62, 16, 0.85, skullOf(
+        (k2) => teeth(k2, 8, 0, 24, -0.6, 1.9, -1) + shape(k2, "M-1 0L26 -1C29 1 29.4 6.4 26 8.4L5 9.4C0 9.4 -2 4 -1 0Z") + shadeLine(k2, "M3 5Q14 6.6 25 4.6", 1.4),
+        (k2) => teeth(k2, 8, -0.4, 26, -1, 2.4, 1) +
+          shape(k2, "M-9 -7C-10.6 -14 -9.6 -20 -6 -23C2 -26 16 -26 25 -23.6C28.6 -22 30 -19 30 -15L30.6 -4C30.6 -1.6 28.6 -0.8 26 -0.8L2 0.4C-4 0 -8 -3 -9 -7Z") +
+          // the roof: a thick plate of bone lying on top of the head, overhanging a little at the back
+          shape(k2, "M-9.4 -19C-7 -28 4 -31.4 15 -31.4C22 -31.4 27.6 -28.6 29.6 -24.4C30.4 -22 29.6 -20 27.6 -19.6C20 -22 4 -22.6 -5 -17.6C-8 -16 -10 -16.6 -9.4 -19Z") +
+          shadeLine(k2, "M-5 -19.4Q10 -24 27 -21.4", 1.8) + suture(k2, "M2 -27Q4 -24 3 -21M14 -30Q15 -26 14 -22.6") +
+          shadeLine(k2, "M-2 -3Q12 -1.6 27 -2.6", 1.6) + suture(k2, "M17 -21Q19 -12 17 -5") +
+          socket(k2, 8, -13.6, 4, 4.2) + hole(k2, -5, -10, 2, 3.2) + hole(k2, 27, -11.6, 1.7, 2.2), 0, 0)(k)),
     },
     pieces: { skull: { parts: ["neck", "skull"] }, body: { parts: ["tail", "spine", "ribs", "scap", "pelvis"] },
       legs: { parts: ["legFar", "foreFar", "legNear", "foreNear"] } },
