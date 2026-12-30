@@ -304,9 +304,21 @@
       const nL = Math.floor(R.len / (every * (K.mini ? 1.6 : 1)));
       for (let i = 1; i <= nL; i++) { const a = R.at(Math.min(.99, i / nL)), r = (6.6 - i / nL * 1.8) * (K.mini ? 1.2 : 1), down = a.ang - 90; st += heart(a.p, down + 38, r) + heart(a.p, down - 38, r); }
       return st; };
-    s += strand([[54, by], [44, by - 3], [34, 58], [24, 92], [36, 128], [26, 166]], 17);
-    s += strand([[74, by], [86, by - 3], [96, 60], [104, 100], [92, 144], [102, 200]], 18);
-    s += strand([[66, by], [68, 62], [58, 96], [68, 118]], 19);
+    // (redrawn 2026-12-30) five strands of different lengths, the back ones first, a few pink lantern flowers (a
+    // swollen pale base, a slim tube, and a dark purple cage of joined petal tips) and a little round tuber on a strand
+    const lanternF = (p, ang) => { const a = rad(ang), d = [Math.cos(a), Math.sin(a)], q = (t, w) => [p[0] + d[0] * t - d[1] * w, p[1] + d[1] * t + d[0] * w];
+      const tube = K.sm([q(0, 1.2), q(2, 3.4), q(5, 3.2), q(7, 1.6), q(13, 1.8), q(15, 3), q(18, 2.6), q(20, 0), q(18, -2.6), q(15, -3), q(13, -1.8), q(7, -1.6), q(5, -3.2), q(2, -3.4), q(0, -1.2)]);
+      const cage = K.sm([q(13, 1.8), q(15, 3), q(18, 2.6), q(20, 0), q(18, -2.6), q(15, -3), q(13, -1.8)]);
+      return K.F(tube, "#e8c8d0") + K.clip(tube, K.F(K.sm([q(0, 1.2), q(2, 3.4), q(5, 3.2), q(7, 0), q(5, -3.2), q(2, -3.4), q(0, -1.2)]), "#d8a0b4")) + K.outline(tube, K.FW * .55)
+        + K.F(cage, "#5e3456") + (K.mini ? "" : K.L(`M${K.pt(q(14, 0))} L${K.pt(q(19.6, 0))}`, "#8a5a82", .8, 1)) + K.outline(cage, K.FW * .55); };
+    const flower = (pts, u, sd) => { const R = K.along(pts, 60), a = R.at(u); const st = [a.p[0] + sd * 5, a.p[1] + 2];
+      return K.L(`M${K.pt(a.p)} L${K.pt(st)}`, "#9a6a82", 1.1 * K.m, 1) + lanternF(st, sd > 0 ? -60 : -120); };
+    const S1 = [[50, by], [40, by - 2], [28, 62], [20, 100], [30, 132], [22, 170]], S2 = [[78, by], [90, by - 2], [100, 64], [108, 104], [98, 150], [106, 206]];
+    const S3 = [[64, by], [64, 64], [56, 100], [64, 136], [58, 182]], S4 = [[58, by], [50, 62], [44, 84], [48, 104]], S5 = [[70, by], [80, 64], [84, 92], [80, 116]];
+    s += strand(S4, 17) + strand(S5, 17);
+    s += strand(S1, 16) + strand(S2, 17) + strand(S3, 18);
+    s += flower(S1, .5, 1) + flower(S2, .38, -1) + flower(S3, .7, 1);
+    if (!K.mini) s += flower(S2, .78, -1) + K.Co(60, 150, 3.4, "#a88a6a") + K.C(59, 149, 1.2, "#c8ac8a");
     return s;
   });
 

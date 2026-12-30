@@ -2,11 +2,11 @@
  * win show (one build to one finale: the tiles pop in a wave, the mat opens a second ring of petals, the sapling and
  * the big branches flower while petals drift in thicker and thicker and the light warms, then every tile leaps at
  * once as petals burst from the flower's heart). Each flower bloomed finds a
- * plant for the museum Conservatory (saved in hanagrams.found for the room to show later). For B. */
+ * plant for the museum Conservatory, in the one shared plant book (house/js/plant-reward.js: plants.found). For B. */
 (function () {
   "use strict";
   const SVGNS = "http://www.w3.org/2000/svg";
-  const STORE = "hanagrams-v1", FOUND = "hanagrams.found", MARKS = "cozy.colour-marks";
+  const STORE = "hanagrams-v1", MARKS = "cozy.colour-marks";
   const $ = (id) => document.getElementById(id);
   const board = $("board"), wrap = $("board-wrap");
   const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -266,21 +266,9 @@
   document.addEventListener("pointercancel", () => hold.cancel());
 
   /* ---------- winning ---------- */
-  function foundList() { try { const v = JSON.parse(localStorage.getItem(FOUND)); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch (e) { return []; } }
-  // the plant this flower finds: the Conservatory's own list when it is loaded, else the study plants; new ones first
-  function plantSource() {
-    if (window.PLANTS && PLANTS.list && PLANTS.list.length) return PLANTS.list.map((p) => ({ id: p.id, name: p.name }));
-    if (window.PLANT_STUDY) return PLANT_STUDY.list.map((p) => ({ id: p.id, name: p.name }));
-    return [];
-  }
-  function findPlant() {
-    const src = plantSource();
-    if (!src.length) return null;
-    const have = new Set(foundList()), fresh = src.filter((p) => !have.has(p.id)), pool = fresh.length ? fresh : src;
-    const p = pool[Math.floor(Math.random() * pool.length)];
-    if (!DEMO) try { const all = foundList(); all.push(p.id); localStorage.setItem(FOUND, JSON.stringify(all.slice(-400))); } catch (e) { /* private mode */ }
-    return Object.assign({ fresh: fresh.length > 0 }, p);
-  }
+  // the plant this flower finds: one for the shared Conservatory book, mostly flowers and blossoms (house/js/plant-reward.js)
+  PLANT_REWARD.init("hanagrams");
+  const findPlant = () => PLANT_REWARD.give(!!DEMO);
   function record() {
     const p = P(), used = game.path.length;
     game.solved = true;
@@ -321,6 +309,7 @@
     const info = pending; pending = null;
     stopShow(); Sfx.stopWin(); tip("");
     fillWinCard(info);
+    PLANT_REWARD.ready().then(() => { if (game && game.solved) fillWinCard(info); });   // the plant drawings may still be on their way
     const toCard = () => { stopShow(); if (game && game.solved) { finishedLook(); showWinCard(); Sfx.chime(); Sfx.buzz("success"); } };
     if (reduceMotion()) { finishedLook(); setTimeout(toCard, 900); return; }
 
@@ -430,14 +419,14 @@
   }
   function fillWinCard(info) {
     const p = P(), hints = game.hints | 0, used = info.used, plant = info.plant;
-    $("win-thumb").innerHTML = plant && window.PLANT_STUDY && PLANT_STUDY.box && PLANT_STUDY.list.some((x) => x.id === plant.id) ? PLANT_STUDY.draw(plant.id, { w: 132, h: 132, mini: true })
-      : `<svg viewBox="-30 -30 60 60">${ART.blossom(0, 0, 26, 0, { lw: 2 })}</svg>`;
+    const art = plant && plant.svg ? plant.svg(132) : "";
+    $("win-thumb").innerHTML = art ? art : `<svg viewBox="-30 -30 60 60">${ART.blossom(0, 0, 26, 0, { lw: 2 })}</svg>`;
     $("win-title").textContent = "In full bloom!";
     $("win-info").textContent = `${p.words.length} words in ${used} ${used === 1 ? "swap" : "swaps"}` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : "");
     $("win-best").textContent = used <= p.min ? `Fewest possible: ${p.min}. A perfect bloom!` : used === p.min + 1 ? `Fewest possible: ${p.min}. Just one over!` : `Fewest possible: ${p.min} swaps.`;
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-    $("win-found").innerHTML = plant ? `${plant.fresh ? "A new plant for" : "Another for"} the Conservatory:<br><b class="plant-name">${esc(plant.name)}</b>` : "";
-    $("win-found").hidden = !plant;
+    $("win-found").innerHTML = plant && plant.name ? `${plant.fresh ? "A new plant:" : "An old favourite:"} <b class="plant-name">${esc(plant.name)}</b><br><small>${esc(plant.line)}</small>` : "";
+    $("win-found").hidden = !(plant && plant.name);
   }
   function cardOverBoard() {
     const card = $("win-modal").querySelector(".win-card");
@@ -468,7 +457,7 @@
     () => ({ pic: sv("0 0 300 150", `<g transform="translate(40 18) scale(1.2)">${ART.sapling(3, 6)}</g><text x="170" y="70" font-family="Fredoka, sans-serif" font-size="26" font-weight="600" fill="#5a3a26">Swaps left</text><text x="210" y="112" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="40" font-weight="700" fill="#5a3a26">9</text>`),
       text: "Finish within your <b>swaps</b> (a perfect bloom uses the fewest). Run out and you can keep going. <b>Undo</b> is free, and <b>Hint</b> makes one good swap for you." }),
     () => ({ pic: sv("-34 -34 68 68", ART.blossom(0, 0, 28, 0, { lw: 2.2 })),
-      text: "Every flower you bloom finds a <b>plant</b> for the museum Conservatory. Easy, Medium or Hard: a bigger flower, fewer spare swaps.<br><span class=\"ded\">For B, who loves a crossword.</span>" }),
+      text: "Every flower you bloom finds a new <b>plant</b> for the museum <b>Conservatory</b>, mostly flowers and blossoms. All five plant games fill the same 100. Easy, Medium or Hard: a bigger flower, fewer spare swaps.<br><span class=\"ded\">For B, who loves a crossword.</span>" }),
   ];
   let howAt = 0;
   function drawHow() {

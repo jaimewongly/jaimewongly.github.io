@@ -2,14 +2,15 @@
  * Knots: turn here. The bud: end here. A missing slat: no way across. Endless generated trellises (js/gen.js),
  * each with exactly one answer. Every finished trellis finds a plant for the museum Conservatory.
  * Saves: vine-weaver.v1 { diff, games: { easy|medium|hard: { p, path, t } }, best: { diff: ms }, wins: { diff: n } },
- *        vine-weaver.found [plant ids, oldest first], vine-weaver.help ("seen"), vine-weaver.sound ("on"|"off").
+ *        the plants found go in the one shared plant book (house/js/plant-reward.js: plants.found; the old vine-weaver.found
+ *        is read once and merged in), vine-weaver.help ("seen"), vine-weaver.sound ("on"|"off").
  * Test switch: window.__vine.demoWin() solves the trellis and plays the win show. */
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
   const A = window.VW_ART, GEN = window.VW_GEN;
   { const kq = new URLSearchParams(location.search).get("knot"); if (kq === "1" || kq === "2") A.KNOT.style = +kq; }   // ?knot=1|2 compares the two knot looks
-  const KEY = "vine-weaver.v1", FOUND = "vine-weaver.found", HELP = "vine-weaver.help";
+  const KEY = "vine-weaver.v1", HELP = "vine-weaver.help";
   const DIFFS = ["easy", "medium", "hard"], DNAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
   const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -17,7 +18,9 @@
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode: play on */ } };
   const save = read(KEY, {});
   save.games = save.games || {}; save.best = save.best || {}; save.wins = save.wins || {};
-  let found = read(FOUND, []); if (!Array.isArray(found)) found = [];
+  // the plants: the one shared Conservatory book every plant game fills (mostly vines, climbers and hanging plants here)
+  PLANT_REWARD.init("vine-weaver");
+  let found = PLANT_REWARD.found();
 
   let diff = DIFFS.includes(save.diff) ? save.diff : "easy";
   let P = null, g = null, path = [], undo = [], won = false, show = null;
@@ -263,10 +266,8 @@
     return q ? q.name : "";
   }
   function pickPlant() {
-    const ids = plantIds(); if (!ids.length) return { id: "", isNew: false };
-    const left = ids.filter((id) => !found.includes(id));
-    if (left.length) { const id = left[(Math.random() * left.length) | 0]; found.push(id); write(FOUND, found); return { id, isNew: true }; }
-    return { id: ids[(Math.random() * ids.length) | 0], isNew: false };
+    const r = PLANT_REWARD.give(false); found = PLANT_REWARD.found();
+    return r ? { id: r.id, isNew: r.fresh, line: r.line } : { id: "", isNew: false };
   }
   // the potting bench shows the two newest plants found (a fern and a monstera before any)
   function bench() {
@@ -278,7 +279,7 @@
   function plantsCount() { $("plantN").textContent = found.length; $("plantWord").textContent = found.length === 1 ? "plant" : "plants"; }
   function openPlants() {
     const ids = plantIds(), got = ids.filter((id) => found.includes(id));
-    $("plantsSub").textContent = ids.length ? `${got.length} of ${ids.length} found. Each trellis you finish finds one for the Conservatory.` : "Finish a trellis to find a plant.";
+    $("plantsSub").textContent = ids.length ? `${got.length} of ${ids.length} growing in the museum Conservatory. Each trellis you finish finds a new one. Hanagrams, Garden Strands, Sliding Vines and Word Square Garden find plants for the same collection too.` : "Finish a trellis to find a plant.";
     $("plantGrid").innerHTML = got.map((id) => `<div class="plant-cell"><div class="pc-art">${A.plantSvg(id, 86, 64, true)}</div>${plantName(id)}</div>`).join("")
       + (got.length < ids.length ? `<div class="plant-cell none"><div class="pc-art">${ids.length - got.length}</div>still to find</div>` : "");
     $("plants").showModal(); $("plants").scrollTop = 0;
@@ -378,7 +379,7 @@
     $("winPlant").innerHTML = w.pl.id ? A.plantSvg(w.pl.id, 180, 142) : "";
     $("winPlant").hidden = !w.pl.id;
     $("winTitle").textContent = w.pl.id ? (w.pl.isNew ? "A new plant!" : "Trellis woven!") : "Trellis woven!";
-    $("winName").textContent = name ? (w.pl.isNew ? `${name}, for the Conservatory` : `Another ${name} for the Conservatory`) : "";
+    $("winName").innerHTML = name ? `${w.pl.isNew ? "" : "An old favourite: "}<b>${name}</b><br><small>${w.pl.line || "Now growing in the Conservatory"}</small>` : "";
     $("winTime").textContent = `${DNAME[diff]} trellis in ${fmt(w.ms)}`;
     $("winBest").textContent = w.best ? (w.prev ? `A new best! (was ${fmt(w.prev)})` : `Your best on ${DNAME[diff]}`) : `Best on ${DNAME[diff]}: ${fmt(save.best[diff])}`;
     $("win").hidden = false; $("backCard").hidden = true; document.body.classList.remove("admiring"); cardAt = performance.now();

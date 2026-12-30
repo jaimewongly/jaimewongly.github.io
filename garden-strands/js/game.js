@@ -2,12 +2,13 @@
  * Save: "garden-strands.v1" { sound, diff, seenHow, games: { easy: game, ... }, grown: { easy: n }, recent: [theme...] }
  *   game = { p: puzzle, found: [word index...], bonus: [word...], used: hints used, hint: word index | -1,
  *            order: shown the hinted word's order, log: [["w", i] | ["b", word]], solved }
- * "garden-strands.found" { found: { plantId: { at: "YYYY-MM-DD" } } }: a plant for every plot grown (the Conservatory).
+ * A plant for every plot grown, in the one shared Conservatory book (house/js/plant-reward.js: plants.found; the old
+ * "garden-strands.found" { found: { plantId: { at } } } is read once and merged in).
  * Test hooks: window.__gs (demoWin, solveAll, traceWord...). ?demo=mid|span&diff=&seed= opens a set plot part-solved. */
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const A = window.GS_ART, STORE = "garden-strands.v1", PLANTS_KEY = "garden-strands.found";
+  const A = window.GS_ART, STORE = "garden-strands.v1";
   const Q = new URLSearchParams(location.search), DEMO = Q.get("demo");
   const DIFFS = ["easy", "medium", "hard"];
   const HINT_COST = 3;
@@ -292,22 +293,14 @@
   // 1. every vine stretches and its buds swell, word by word; 2. the buds open into flowers along each vine in turn;
   // 3. the spanning word's sunflowers open from one side to the other; 4. seedlings sprout in the gaps all over the
   // plot and open too, in a wave from the golden vine outward. About 9 s at every size; 1.2 s of grace, then a tap skips.
-  let cardAt = 0;
-  function plantReward() {
-    const list = (window.PLANTS && PLANTS.list) || [];
-    if (!list.length) return null;
-    let got = {};
-    try { const d = JSON.parse(localStorage.getItem(PLANTS_KEY)); if (d && d.found && typeof d.found === "object") got = d.found; } catch (e) { got = {}; }
-    const fresh = list.filter((pl) => !got[pl.id]);
-    const pick = (fresh.length ? fresh : list)[Math.floor(Math.random() * (fresh.length || list.length))];
-    if (!got[pick.id]) got[pick.id] = { at: new Date().toISOString().slice(0, 10) };
-    if (!DEMO) try { localStorage.setItem(PLANTS_KEY, JSON.stringify({ found: got })); } catch (e) { /* ignore */ }
-    return pick;
-  }
+  let cardAt = 0, lastPlant = null;
+  // a plant for the shared Conservatory book: mostly ferns, mosses and the forest floor (house/js/plant-reward.js)
+  PLANT_REWARD.init("garden-strands");
+  const plantReward = () => PLANT_REWARD.give(!!DEMO);
   function win() {
     game.solved = true;
     store.grown[store.diff] = (store.grown[store.diff] || 0) + 1;
-    const plant = plantReward();
+    const plant = plantReward(); lastPlant = plant;
     persist();
     playShow();
     fillWinCard(plant);
@@ -463,6 +456,9 @@
     $("win-info").textContent = `${n} theme words` + (extra ? ` · ${extra} more found` : "") + (h ? ` · ${h} ${h === 1 ? "hint" : "hints"}` : "");
     const g = store.grown[store.diff] || 0, nm = { easy: "Easy", medium: "Medium", hard: "Hard" }[store.diff];
     $("win-best").textContent = `${p.clue}. Plots grown on ${nm}: ${g}`;
+    const pl = lastPlant, wp = $("win-plant"), esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    wp.innerHTML = pl && pl.name ? `<span class="wp-art">${pl.svg(64)}</span><span class="wp-tx">${pl.fresh ? "A new plant:" : "An old favourite:"} <b>${esc(pl.name)}</b><small>${esc(pl.line)}</small></span>` : "";
+    wp.hidden = !(pl && pl.name);
   }
   function cardOverBoard() {
     const card = $("win-modal").querySelector(".win-card");
@@ -476,7 +472,7 @@
     card.style.translate = `${Math.round(x - o.left - card.offsetLeft)}px ${Math.round(y - o.top - card.offsetTop)}px`;
   }
   addEventListener("resize", cardOverBoard);
-  function showWinCard() { $("win-modal").hidden = false; cardAt = performance.now(); cardOverBoard(); $("win-new-btn").focus({ preventScroll: true }); }
+  function showWinCard() { if (lastPlant) fillWinCard(); $("win-modal").hidden = false; cardAt = performance.now(); cardOverBoard(); $("win-new-btn").focus({ preventScroll: true }); }
   function closeWinCard() { $("win-modal").hidden = true; }
 
   // ---------- fit the plot so the header and buttons stay in view

@@ -424,6 +424,7 @@
     const { moves } = pending; pending = null;
     stopShow(); Sfx.stopWin(); tip(""); sel = -1; drawSel();
     fillWinCard(moves);
+    PLANT_REWARD.ready().then(() => { if (game && game.solved) fillWinCard(moves); });   // the plant drawings may still be on their way
     const toCard = () => { stopShow(); if (game && game.solved) { finishedLook(); showWinCard(); Sfx.chime(); Sfx.buzz("success"); } };
     if (reduceMotion()) { finishedLook(); setTimeout(toCard, 900); return; }
 
@@ -497,8 +498,8 @@
     const plant = reward;
     $("win-thumb").innerHTML = plant && plant.svg ? plant.svg(130) : `<svg viewBox="0 0 100 ${100 + 3 * U}">${ART.vineThumb("VINE".slice(0, 3), true)}</svg>`;
     $("win-info").textContent = `${p.rows} words in ${moves} ${moves === 1 ? "move" : "moves"}` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : "");
-    $("win-plant").textContent = plant ? (plant.fresh ? `New in the Conservatory: ${plant.name}` : `A ${plant.name} came to visit`) : "";
-    $("win-plant").hidden = !plant;
+    $("win-plant").innerHTML = plant && plant.name ? `${plant.fresh ? "A new plant:" : "An old favourite:"} <b>${plant.name.replace(/[&<>]/g, "")}</b><small>${plant.line}</small>` : "";
+    $("win-plant").hidden = !(plant && plant.name);
     const st = store.stats[p.diff] || { solved: 1 };
     $("win-best").textContent = `${DIFF_NAME[p.diff]} trellises in bloom: ${st.solved}` + (best ? "" : "");
   }
@@ -545,7 +546,7 @@
   const HOW = [
     () => ({ pic: miniTrellis(HV, [1, 0, 1], 1), text: "Each vine hangs from the beam. <b>Drag a vine up or down</b> to slide its letters. Only the letters <b>inside the frame</b> count." }),
     () => ({ pic: miniTrellis(HV, [1, 1, 0]), text: "Slide them until <b>every row across reads a word</b>. A row that reads a word turns <b>green</b>." }),
-    () => ({ pic: miniTrellis(HV, [0, 1, 0]), text: "Every row green and the trellis blooms. Each puzzle has <b>one answer</b>, and every word is an everyday one." }),
+    () => ({ pic: miniTrellis(HV, [0, 1, 0]), text: "Every row green and the trellis blooms. Each puzzle has <b>one answer</b>, and every word is an everyday one. Every trellis you solve finds a new <b>plant</b>, mostly trees and palms, and it grows in the museum <b>Conservatory</b>. All five plant games fill the same 100." }),
     () => ({ pic: miniTrellis(HV, [0, 0, 1]), text: "<b>Tap a letter hanging above or below</b> the frame to pull it in. <b>Undo</b> is free, <b>Restart</b> puts the vines back, and <b>Hint</b> slides one vine into place. Arrow keys work too." }),
   ];
   let howAt = 0;
