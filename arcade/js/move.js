@@ -17,8 +17,8 @@
 (function () {
   "use strict";
   // not one game's: the arcade's own keys (plays, hearts, notice board), the shared town, rooms, museum and dress-up closet
-  // (cozy.*), and the Sound Lab tool pages
-  const OTHER_SAVES = ["arcade.", "cozy.", "sound-lab-"];
+  // (cozy.*), the Sound Lab tool pages, and the plant book the five plant games share (plants.found, house/js/plant-reward.js)
+  const OTHER_SAVES = ["arcade.", "cozy.", "sound-lab-", "plants."];
   const SAVES = OTHER_SAVES.slice();
   (window.ARCADE_GAMES || []).forEach((g) => { (Array.isArray(g.saves) ? g.saves : []).forEach((p) => {
     if (typeof p === "string" && p.length >= 3 && !SAVES.includes(p)) SAVES.push(p);

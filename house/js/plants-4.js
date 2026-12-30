@@ -145,7 +145,7 @@
   (K) => {
     // (redrawn 2026-12-30, batch 3: out of the little pot into the sand, a proper clump: pads on pads, ears in pairs,
     // a new pad budding and two butter-yellow flowers)
-    const S = sand(K, 62, 131, 60, 9), by = 126, C = ["#82b05c", "#a2c97a", "#5e8a40"], CB = ["#739f50", "#90b86a", "#557e3a"];
+    const S = sand(K, 62, 131, 56, 9), by = 126, C = ["#82b05c", "#a2c97a", "#5e8a40"], CB = ["#739f50", "#90b86a", "#557e3a"];
     const T = (p, a) => { const l = 1.5 * (K.mini ? 1.3 : 1); return K.L(`M${K.n(p[0] - l)},${K.n(p[1] - l * .3)} L${K.n(p[0] + l)},${K.n(p[1] + l * .3)} M${K.n(p[0] - l * .3)},${K.n(p[1] - l)} L${K.n(p[0] + l * .3)},${K.n(p[1] + l)}`, "#e2c25a", K.mini ? 1.1 : .9, 1) + K.C(p[0], p[1], .7 * (K.mini ? 1.3 : 1), "#f0d98a"); };
     const P = (b, a, L, W, ls, c = C) => pad(K, b, a, L, W, c, { ls, tuft: T, step: 7 });
     let s = S.back;
@@ -156,7 +156,7 @@
     s += P([66, by], -40, 20, 9, -1);
     // two flowers: yellow cups on the ear tops
     const Y = { pet: "#f2d264", inner: "#e8bf48", line: "#c9a03a", mouth: "#c8d06a", base: "#86b05c", baseL: "#a2c97a" };
-    s += cup(K, 26, 36, 1.45, -20, Y) + cup(K, 108, 55, 1.2, 22, Y);
+    s += cup(K, 28, 36, 1.4, -12, Y) + cup(K, 104, 55, 1.2, 14, Y);
     return s + S.front(22, 3, 46);
   });
 
@@ -311,9 +311,21 @@
       const nL = Math.floor(R.len / (every * (K.mini ? 1.6 : 1)));
       for (let i = 1; i <= nL; i++) { const a = R.at(Math.min(.99, i / nL)), r = (6.6 - i / nL * 1.8) * (K.mini ? 1.2 : 1), down = a.ang - 90; st += heart(a.p, down + 38, r) + heart(a.p, down - 38, r); }
       return st; };
-    s += strand([[54, by], [44, by - 3], [34, 58], [24, 92], [36, 128], [26, 166]], 17);
-    s += strand([[74, by], [86, by - 3], [96, 60], [104, 100], [92, 144], [102, 200]], 18);
-    s += strand([[66, by], [68, 62], [58, 96], [68, 118]], 19);
+    // (redrawn 2026-12-30) five strands of different lengths, the back ones first, a few pink lantern flowers (a
+    // swollen pale base, a slim tube, and a dark purple cage of joined petal tips) and a little round tuber on a strand
+    const lanternF = (p, ang) => { const a = rad(ang), d = [Math.cos(a), Math.sin(a)], q = (t, w) => [p[0] + d[0] * t - d[1] * w, p[1] + d[1] * t + d[0] * w];
+      const tube = K.sm([q(0, 1.2), q(2, 3.4), q(5, 3.2), q(7, 1.6), q(13, 1.8), q(15, 3), q(18, 2.6), q(20, 0), q(18, -2.6), q(15, -3), q(13, -1.8), q(7, -1.6), q(5, -3.2), q(2, -3.4), q(0, -1.2)]);
+      const cage = K.sm([q(13, 1.8), q(15, 3), q(18, 2.6), q(20, 0), q(18, -2.6), q(15, -3), q(13, -1.8)]);
+      return K.F(tube, "#e8c8d0") + K.clip(tube, K.F(K.sm([q(0, 1.2), q(2, 3.4), q(5, 3.2), q(7, 0), q(5, -3.2), q(2, -3.4), q(0, -1.2)]), "#d8a0b4")) + K.outline(tube, K.FW * .55)
+        + K.F(cage, "#5e3456") + (K.mini ? "" : K.L(`M${K.pt(q(14, 0))} L${K.pt(q(19.6, 0))}`, "#8a5a82", .8, 1)) + K.outline(cage, K.FW * .55); };
+    const flower = (pts, u, sd) => { const R = K.along(pts, 60), a = R.at(u); const st = [a.p[0] + sd * 5, a.p[1] + 2];
+      return K.L(`M${K.pt(a.p)} L${K.pt(st)}`, "#9a6a82", 1.1 * K.m, 1) + lanternF(st, sd > 0 ? -60 : -120); };
+    const S1 = [[50, by], [40, by - 2], [28, 62], [20, 100], [30, 132], [22, 170]], S2 = [[78, by], [90, by - 2], [100, 64], [108, 104], [98, 150], [106, 206]];
+    const S3 = [[64, by], [64, 64], [56, 100], [64, 136], [58, 182]], S4 = [[58, by], [50, 62], [44, 84], [48, 104]], S5 = [[70, by], [80, 64], [84, 92], [80, 116]];
+    s += strand(S4, 17) + strand(S5, 17);
+    s += strand(S1, 16) + strand(S2, 17) + strand(S3, 18);
+    s += flower(S1, .5, 1) + flower(S2, .38, -1) + flower(S3, .7, 1);
+    if (!K.mini) s += flower(S2, .78, -1) + K.Co(60, 150, 3.4, "#a88a6a") + K.C(59, 149, 1.2, "#c8ac8a");
     return s;
   });
 
@@ -467,9 +479,9 @@
       // the broad strap leaving the crown
       const base = [X(50), cy + 12];
       // the back ribbons (darker, further away), then the front ones lying over them
-      [[A(-12), 62, 5, 0, -1, 4.6], [A(-2), 60, 6, 1.6, 1, 4.8], [A(-24), 50, 4, 2.4, 1, 4]].forEach(([a, L, amp, ph, cu, W]) => { s += ribbon(wavy([base[0], base[1] - 4], a, L, amp, ph, sd * cu), W, BK, .66); });
+      [[A(-12), 54, 5, 0, -1, 4.6], [A(-2), 52, 6, 1.6, 1, 4.8], [A(-24), 46, 4, 2.4, 1, 4]].forEach(([a, L, amp, ph, cu, W]) => { s += ribbon(wavy([base[0], base[1] - 4], a, L, amp, ph, sd * cu), W, BK, .66); });
       s += K.leaf([[X(18), cy - 2], [X(36), cy + 5], [X(58), cy + 13]], 14, LC[0], { shape: (u) => u >= 1 ? 0 : .8 + .2 * Math.sin(Math.PI * u) - Math.pow(u, 5) * .7, light: LC[1], lightSide: -sd, vein: LC[2], veins: 0, rib: false, tex: false, parallel: 4, vw: .9 });
-      [[A(4), 58, 6, .6, -1, 5.4], [A(10), 46, 5, 2, 1, 5], [A(-6), 62, 7, 3, 1, 5.2], [A(16), 34, 4, 1, -1, 4.6]].forEach(([a, L, amp, ph, cu, W]) => { s += ribbon(wavy(base, a, L, amp, ph, sd * cu), W, LC, .7); }); });
+      [[A(4), 52, 6, .6, -1, 5.4], [A(10), 42, 5, 2, 1, 5], [A(-6), 54, 7, 3, 1, 5.2], [A(16), 32, 4, 1, -1, 4.6]].forEach(([a, L, amp, ph, cu, W]) => { s += ribbon(wavy(base, a, L, amp, ph, sd * cu), W, LC, .7); }); });
     // the woody crown: a low, wide, cracked stump standing out of the sand, its top a shallow dished rim of bark
     const crown = K.sm([[cx - 34, cy + 20], [cx - 37, cy + 10], [cx - 31, cy + 3], [cx - 12, cy], [cx + 12, cy], [cx + 31, cy + 3], [cx + 37, cy + 10], [cx + 34, cy + 20], [cx, cy + 23]]);
     const dish = K.sm([[cx - 29, cy + 6], [cx - 14, cy + 2.6], [cx + 14, cy + 2.6], [cx + 29, cy + 6], [cx + 14, cy + 11], [cx - 14, cy + 11]]);
@@ -521,21 +533,21 @@
     // the log: a long round trunk lying across, bark furrows, moss along its top, the sawn end on the right
     const log = K.sm([[12, 142], [20, 134], [60, 131], [120, 130], [176, 132], [190, 138], [192, 154], [184, 165], [120, 166], [56, 166], [16, 164], [8, 154]]);
     const furrows = `M24,146 C60,143 100,146 150,144 M18,156 C60,154 110,158 170,155 M40,138 q10,-1 20,1 M110,160 q14,2 28,0`;
-    let s = `<ellipse cx="102" cy="166.6" rx="94" ry="2" fill="#5a3e2a" opacity=".16"/>` + K.F(log, "#8a6a4a") + K.clip(log, K.F("M0,150 H210 V170 H0Z", "#76583c", .7) + K.L(furrows, "#5e4430", K.mini ? 1.6 : 1.3, .85)) + K.outline(log, K.OW * .8);
+    let s = `<ellipse cx="102" cy="166.6" rx="94" ry="2" fill="#5a3e2a" opacity=".16"/>` + K.F(log, "#8a6a4a") + K.clip(log, K.F("M8,150 H194 V167 H8Z", "#76583c", .7) + K.L(furrows, "#5e4430", K.mini ? 1.6 : 1.3, .85)) + K.outline(log, K.OW * .8);
     const end = "M170,149 a14,17 0 1,0 28,0 a14,17 0 1,0 -28,0Z";
     s += K.F(end, "#d2ae7a") + K.clip(end, K.L(`M${n(184 - 9)},149 a9,11 0 1,0 18,0 a9,11 0 1,0 -18,0 M${n(184 - 4.5)},149 a4.5,5.5 0 1,0 9,0 a4.5,5.5 0 1,0 -9,0`, "#b08a5a", K.mini ? 1.3 : 1, .9)) + K.outline(end, K.FW * .85);
     // moss along the log's top, in soft cushions
     const moss = K.sm([[14, 140], [22, 131], [40, 128], [58, 130], [70, 126], [92, 127], [124, 126], [146, 129], [170, 128], [184, 133], [178, 137], [150, 136], [110, 137], [70, 137], [40, 139]]);
-    s += K.F(moss, "#7d9a4c") + K.clip(moss, K.F("M0,120 H210 V131 H0Z", "#98b464", .8) + (K.mini ? "" : K.speckle(14, 184, 124, 138, 4.6, "#b2c97a", .8, .7))) + K.outline(moss, K.FW * .7);
+    s += K.F(moss, "#7d9a4c") + K.clip(moss, K.F("M14,120 H186 V131 H14Z", "#98b464", .8) + (K.mini ? "" : K.speckle(14, 184, 124, 138, 4.6, "#b2c97a", .8, .7))) + K.outline(moss, K.FW * .7);
     const RIP = (u) => u >= 1 ? 0 : (.4 + .6 * Math.pow(Math.sin(Math.PI * Math.min(1, .12 + u * .9)), .7)) * (1 + .05 * Math.sin(u * 46));
     const fr = (a, L, droop, W, ls, back) => { const c = back ? ["#5f9444", "#7cb058", "#3f6a32"] : ["#7cb454", "#a0cf72", "#3f6a32"];
       return K.leaf(arc([cx + Math.cos(rad(a)) * 5, by - 2], a, L, droop, 6), W, c[0], { shape: RIP, light: c[1], lightSide: ls, vein: back ? "#4f7e3a" : "#5f9444", veins: 11, slant: .06, reach: .9, rib: "#4a3a2a", rw: 1.4 }); };
     // the back fronds, the furry nest with a fiddlehead, then the front fronds arching out over the log
-    s += fr(-126, 100, 18, 15, 1, 1) + fr(-54, 100, -18, 15, -1, 1) + fr(-104, 116, 6, 15.5, 1, 1) + fr(-76, 116, -6, 15.5, -1, 1) + fr(-90, 122, 2, 15, 1, 1);
+    s += fr(-120, 94, 14, 15, 1, 1) + fr(-60, 94, -14, 15, -1, 1) + fr(-104, 116, 6, 15.5, 1, 1) + fr(-76, 116, -6, 15.5, -1, 1) + fr(-90, 122, 2, 15, 1, 1);
     const nest = K.sm([[cx - 22, by + 2], [cx - 20, by - 12], [cx, by - 18], [cx + 20, by - 12], [cx + 22, by + 2]]);
     s += K.F(nest, "#5e412a") + K.clip(nest, K.L([-14, -8, -2, 4, 10, 16].map((o) => `M${cx + o},${by + 1} l${o > 0 ? -1.4 : 1.4},-8`).join(" "), "#8a6448", 1.1 * K.m, .9)) + K.outline(nest, K.FW * .7);
     s += K.fiddlehead([cx + 1, by - 10], [cx + 3, by - 30], 5.4, "#9cc66a", { dir: -1, groove: "#5f8e44" });
-    s += fr(-146, 84, 34, 14, 1) + fr(-34, 84, -34, 14, -1) + fr(-118, 98, 14, 15, 1) + fr(-62, 98, -14, 15, -1) + fr(-96, 92, 4, 14.5, -1);
+    s += fr(-136, 74, 26, 14, 1) + fr(-44, 74, -26, 14, -1) + fr(-118, 98, 14, 15, 1) + fr(-62, 98, -14, 15, -1) + fr(-96, 92, 4, 14.5, -1);
     return s;
   });
   // ================================================================== 18. Resurrection plant
@@ -751,7 +763,7 @@
     const umbel = (c, k) => { let t = ""; const pts = K.mini ? [[0, 0], [-7, 3], [7, 3], [0, 8], [-4, -5], [5, -5]] : [[0, 0], [-8, 2], [8, 2], [-4, 8], [4, 8], [-12, 8], [12, 8], [-5, -6], [5, -6], [0, 13], [-9, -2], [9, -2]];
       pts.sort((a, b) => a[1] - b[1]).forEach(([dx, dy]) => { t += K.L(`M${c[0]},${c[1] - 14 * k} L${n(c[0] + dx * k)},${n(c[1] + dy * k)}`, "#9a8a5a", .8 * K.m, .9); });
       pts.forEach(([dx, dy]) => { t += star(c[0] + dx * k, c[1] + dy * k, 5.4 * k * (K.mini ? 1.25 : 1)); }); return t; };
-    s += umbel([28, 128], 1.4) + umbel([134, 108], 1.35) + umbel([100, 158], 1.3);
+    s += umbel([33, 128], 1.36) + umbel([130, 108], 1.32) + umbel([100, 158], 1.3);
     return s;
   });
 })();

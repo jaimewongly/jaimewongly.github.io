@@ -463,40 +463,68 @@
   });
 
   // ---------------------------------------------------------------- Rubber tree
-  // Ficus elastica: an upright stem with big thick glossy oval leaves held out stiffly, dark green with a pale midrib,
-  // and the bright red sheath that wraps each new leaf at the tip. In a cream pot.
+  // Ficus elastica (redrawn 2026-12-30): a young rubber tree growing straight from the forest floor, two thick upright
+  // stems with a few aerial roots reaching down into the soil, and big THICK glossy oval leaves held out stiffly in a
+  // spiral, very dark green with a pale pink-cream midrib; at each tip a new leaf unrolls from its bright red sheath,
+  // the newest leaves a coppery bronze. A shed red sheath lies on the ground.
   add("rubbertree", { name: "Rubber tree", zone: "under", size: "l",
     fact: "Each new leaf arrives rolled up inside a bright red sheath, like a present. Its milky sap was once used to make rubber erasers." },
   [210, 300], (K) => {
-    const P = K.pot(105, 254, 62, 46, "cream"), by = P.soilY, C = ["#345f46", "#4f7f60", "#24452f"], CL = ["#3f6f50", "#5b8c6b", "#2b5238"], MR = "#d7c49a";
-    const big = (p0, a, L, c, ls, g = .05) => { const p = go(p0, a, 7); return K.stem([p0, p], 2.6, 2.2, "#7f8a5c", { ow: K.FW * .6 }) + leafAt(K, p, a, L, L * .3, c, { g, o: { shape: "elliptic", lightSide: ls, veins: 5, slant: .06, reach: .82, vw: .8, rib: MR, rw: 1.4, tex: false } }); };
-    const sheath = (p, a, L) => K.petal(p, a, L, L * .16, "#b84a46", { shape: "lance", band: "#d06a5c", bandK: .6, bandW: .5 });
-    let s = P.soil;
-    // two stems, the main one taller
-    s += wood(K, [[[[102, by + 1], [101, 180], [104, 110], [102, 40]], 7, 4.4], [[[110, by + 1], [114, 200], [124, 150], [130, 112]], 5.6, 3.6]], ["#7f8a5c", "#99a374", "#5f6a42"]);
-    const L1 = [[[101, 196], -160, 44, CL, 1], [[103, 172], -18, 46, CL, -1], [[103, 148], -168, 44, C, 1], [[104, 126], -26, 42, C, -1], [[103, 104], -150, 40, C, 1], [[102, 84], -40, 38, C, -1], [[102, 64], -130, 32, CL, 1], [[102, 50], -62, 28, CL, -1]];
-    const L2 = [[[118, 176], -4, 40, CL, -1], [[124, 148], 6, 36, C, -1], [[128, 126], -40, 32, CL, -1]];
-    L1.concat(L2).forEach(([p, a, L, c, ls]) => { s += big(p, a, L, c, ls, .06); });
-    s += sheath([102, 42], -92, 22) + sheath([130, 114], -78, 16);
-    return s + P.front;
+    const X = 105, by = 292, Gd = ground(K, X, by, 94, 12, { litter: [[34, 286, -20, "#8a6a3a"], [178, 287, 200, "#a07a44"]] });
+    const C = ["#2c5640", "#467a5c", "#1c3a2a"], CB = ["#244a36", "#3a684e", "#173324"], BZ = ["#8a5a3c", "#a87656", "#5e3a26"], MR = "#e0c4a8";
+    const SK = ["#7d7a58", "#999672", "#5c5a3e"];
+    // one thick glossy leaf on a short red-brown stalk: oval, pointed tip, fine close side veins, a gloss band
+    const big = (p0, a, L, c, ls, g = .05) => { const p = go(p0, a, 6);
+      return K.stem([p0, p], 2.8, 2.2, "#8a5e4a", { ow: K.FW * .6 }) + leafAt(K, p, a, L, L * .34, c, { g, o: { shape: "elliptic", lightSide: ls, veins: 7, slant: .05, reach: .86, vw: .75, rib: MR, rw: 1.5, tex: false, tipX: 3 } }); };
+    // the red sheath wrapping the newest leaf: a slim pointed spike, with a lighter band
+    const sheath = (p, a, L) => K.petal(p, a, L, L * .17, "#c0463f", { shape: "lance", band: "#dc6c5c", bandK: .62, bandW: .45 });
+    let s = Gd.back;
+    // the back leaves (darker) before the wood
+    const stemA = [[X - 4, by - 2], [X - 6, 220], [X - 2, 140], [X - 4, 44]], stemB = [[X + 8, by - 2], [X + 14, 230], [X + 30, 170], [X + 40, 116]];
+    const A = K.along(stemA, 40), B = K.along(stemB, 40);
+    const back = [[A, .5, -150, 44], [A, .64, -32, 44], [A, .8, -146, 38], [B, .62, -6, 40], [B, .84, -50, 34]];
+    back.forEach(([R, u, a, L], i) => { s += big(R.at(u).p, a, L, CB, i % 2 ? -1 : 1, .04); });
+    // aerial roots: thin pale cords from the lower stem down into the soil
+    const root = (pts) => K.stem(pts, 1.8, 1.4, "#a08a68", { ow: K.FW * .5 });
+    s += root([[X - 6, 236], [X - 18, 256], [X - 22, by - 3]]) + root([[X + 14, 228], [X + 26, 252], [X + 30, by - 3]]) + root([[X - 5, 252], [X - 10, 272], [X - 9, by - 3]]);
+    s += wood(K, [[stemA, 10, 5.6], [stemB, 7.4, 4.4]], SK, { bark: "rings", ringStep: 16 });
+    // front leaves in a spiral up the main stem, the upper ones held higher, then the side stem's
+    const front = [[A, .24, -170, 54, C], [A, .32, -8, 56, C], [A, .42, -160, 52, C], [A, .52, -22, 52, C], [A, .62, -128, 48, C], [A, .72, -56, 46, C], [A, .82, -118, 40, C], [A, .9, -66, 34, BZ],
+      [B, .36, 14, 46, C], [B, .52, -30, 44, C], [B, .7, 20, 40, C], [B, .9, -72, 32, BZ]];
+    front.forEach(([R, u, a, L, c], i) => { s += big(R.at(u).p, a, L, c, Math.cos(rad(a)) < 0 ? 1 : -1, Math.abs(Math.cos(rad(a))) > .85 ? .1 : .04); });
+    s += sheath(A.at(1).p, -90, 26) + sheath(B.at(1).p, -64, 18);
+    // a shed sheath lying on the ground, and the lip of soil over the stem bases
+    s += Gd.front(28, 5, X + 2);
+    if (!K.mini) s += K.petal([140, by - 3], -8, 16, 2.6, "#b0503f", { shape: "lance", edge: false, ow: K.FW * .55 });
+    return s;
   });
 
   // ---------------------------------------------------------------- Fiddle-leaf fig
-  // Ficus lyrata: a slim trunk with a top-knot of huge violin-shaped leaves (broad at the tip, pinched at the waist),
-  // wavy-edged, with bold pale veins. In a terracotta pot.
+  // Ficus lyrata (redrawn 2026-12-30): a young tree growing from the forest floor, a slim pale-grey trunk that forks
+  // once, and a crowded top-knot of HUGE violin-shaped leaves: broad and rounded at the tip, pinched at the waist,
+  // narrow at the stalk, with a wavy edge and bold pale yellow-green veins. The leaves are held out and up, each at
+  // its own angle, the back ones darker. A fallen leaf lies on the ground.
   add("fiddleleaf", { name: "Fiddle-leaf fig", zone: "under", size: "l",
     fact: "Its leaves are shaped like violins and can grow as long as your arm. It sulks and drops leaves if you move it to a new spot." },
   [220, 302], (K) => {
-    const P = K.pot(110, 256, 64, 46, "terracotta"), by = P.soilY, C = ["#4a8a50", "#6ea86c", "#33663b"], CB = ["#3f7a47", "#5a955e", "#2c5a34"], MR = "#cfd49a";
-    const FID = TB([[0, .22], [.12, .42], [.32, .56], [.46, .52], [.6, .72], [.78, .98], [.9, .92], [.97, .6], [1, 0]]);
-    const fid = (p, a, L, c, ls, g = .08) => leafAt(K, p, a, L, L * .5, c, { g, o: { shape: FID, lightSide: ls, veins: 4, slant: .12, reach: .8, rib: MR, rw: 1.5, vw: 1.2, fleck: 6 } });
-    let s = P.soil;
-    s += wood(K, [[[[110, by + 1], [109, 200], [111, 140], [110, 50]], 9, 5]], BARK.grey);
-    // big leaves alternating up the top of the trunk on short stalks, held out and up, the lowest drooping a little
-    const at = (y, sd) => [110 + sd * 2, y];
-    const Ls = [[150, -1, 172, 56, CB], [140, 1, 8, 56, CB], [126, -1, -150, 56, C], [114, 1, -28, 56, C], [88, 1, -46, 54, C], [76, -1, -118, 50, C], [54, -1, -98, 42, C]];
-    Ls.forEach(([y, sd, a, L, c]) => { const p = at(y, sd), q = go(p, a, 8); s += K.stem([p, q], 3.6, 2.8, "#8f8a68", { ow: K.FW * .6 }) + fid(q, a, L, c, sd, Math.abs(Math.cos(rad(a))) > .8 ? .14 : .04); });
-    return s + P.front;
+    const X = 110, by = 294, Gd = ground(K, X, by, 96, 12, { litter: [[30, 288, -20, "#a08a4e"], [192, 289, 200, "#8a7a44"]] });
+    const C = ["#4c8a4c", "#72aa68", "#2f6236"], CB = ["#3c7440", "#5a9058", "#284f2c"], MR = "#d8dc98";
+    const FID0 = TB([[0, .26], [.06, .46], [.18, .54], [.34, .5], [.5, .7], [.66, .96], [.74, 1], [.84, .92], [.92, .7], [.97, .4], [1, 0]]);
+    const FID = (u) => FID0(u) * (1 + .028 * Math.sin(u * Math.PI * 6.5));
+    const fid = (p, a, L, c, ls, g = .06) => { const q = go(p, a, 7);
+      return K.stem([p, q], 3.4, 2.6, "#8f8a68", { ow: K.FW * .6 }) + leafAt(K, q, a, L * 1.06, L * .4, c, { g, o: { shape: FID, lightSide: ls, veins: 5, slant: .1, reach: .82, rib: MR, rw: 1.6, vw: 1.25, vein: MR, fleck: 6, N: K.mini ? 18 : 30 } }); };
+    let s = Gd.back;
+    const T0 = [[X, by - 2], [X - 1, 230], [X + 1, 170], [X - 2, 120]], TL = [[X - 2, 124], [X - 14, 96], [X - 26, 60]], TR = [[X - 1, 132], [X + 16, 104], [X + 30, 74]];
+    const A = K.along(T0, 30), Lb = K.along(TL, 20), Rb = K.along(TR, 20);
+    // the back leaves (a shade darker), then the trunk, then the front leaves
+    [[Lb, .9, -120, 52, 1], [Rb, .9, -58, 52, -1], [A, .86, -174, 54, 1], [A, .8, -8, 56, -1], [Lb, .5, -168, 50, 1], [Rb, .5, -14, 50, -1]].forEach(([R, u, a, L, ls]) => { s += fid(R.at(u).p, a, L, CB, ls, .05); });
+    s += wood(K, [[T0, 10, 6], [TL, 5.4, 3.4], [TR, 5.4, 3.4]], BARK.grey);
+    [[A, .76, -168, 60, 1, .1], [A, .66, -20, 54, -1, .1], [Lb, .3, -150, 56, 1, .06], [Rb, .3, -34, 56, -1, .06], [Lb, .72, -96, 50, 1, .03], [Rb, .7, -80, 50, -1, .03],
+      [Lb, 1, -112, 44, 1, .02], [Rb, 1, -66, 44, -1, .02], [A, 1, -88, 40, 1, .01]].forEach(([R, u, a, L, ls, g]) => { s += fid(R.at(Math.min(.99, u)).p, a, L, C, ls, g); });
+    s += Gd.front(26, 5);
+    // a fallen leaf, flat on the ground
+    if (!K.mini) s += leafAt(K, [146, by - 4], -6, 30, 13, ["#b0a050", "#c8ba6c", "#86763a"], { o: { shape: FID, veins: 3, rib: "#e0d49a", tex: false, map: (q) => [q[0], by - 4 + (q[1] - (by - 4)) * .4] } });
+    return s;
   });
 
   // ---------------------------------------------------------------- Strangler fig
@@ -832,27 +860,50 @@
   });
 
   // ---------------------------------------------------------------- Ginkgo
-  // Ginkgo biloba: the last of its whole family, a living fossil from before the dinosaurs. An upright young tree,
-  // its leaves little two-lobed fans in clusters on short spurs, some already turning butter gold. Celadon pot.
+  // Ginkgo biloba (redrawn 2026-12-30): the last of its whole family, a living fossil from before the dinosaurs. A young
+  // tree growing from the forest floor in its autumn moment: a straight grey leader with short branches standing out
+  // in tiers (the young ginkgo's open, upright shape), and its leaves, unlike any other tree's: little two-lobed FANS
+  // with a notch in the middle of the wavy outer edge and fine veins that fork as they fan out, in bunches on stubby
+  // spur shoots. Most have turned butter gold, a few are still green; gold fans lie scattered on the ground.
   add("ginkgo", { name: "Ginkgo", zone: "canopy", size: "l",
     fact: "Ginkgos grew alongside the dinosaurs and have barely changed since. Six ginkgo trees survived the Hiroshima blast and are still alive today." },
   [220, 300], (K) => {
-    const P = K.pot(110, 254, 62, 46, "celadon"), by = P.soilY, GN = ["#7aa858", "#9cc678", "#557d3c"], GD = ["#5f9450", "#7fb26a", "#44703a"], GO = ["#e2b83e", "#efd06a", "#b38a26"];
-    // one fan leaf: a wedge spreading from its stalk, wavy outer edge with a notch in the middle, fine radiating veins
-    const fan = (b, ang, L, cols) => { const st = go(b, ang, L * .45), r = L * .62, sp = 54, pts = [st];
-      for (let i = 0; i <= 12; i++) { const t = i / 12, a = ang - sp + 2 * sp * t, notch = Math.abs(t - .5) < .06 ? .78 : 1, wav = 1 + .04 * Math.sin(t * Math.PI * 6);
+    const X = 110, by = 292, Gd = ground(K, X, by, 96, 12);
+    const GO = ["#e6b93c", "#f3d474", "#b0862a"], GA = ["#d9a832", "#ebc45c", "#a67a24"], GN = ["#8fb04e", "#b0cc74", "#62803a"], GB = ["#c9962c", "#dcb04e", "#986e22"];
+    // one fan leaf: a long thin stalk, then a wedge that opens out to a wavy outer edge cut by a central notch; inside,
+    // the light half and veins that fork as they fan (dichotomous: the ginkgo signature)
+    const fan = (b, ang, L, c, f = {}) => { const st = go(b, ang, L * .42), r = L * .62, sp = 62, pts = [st], map = f.map || ((q) => q);
+      for (let i = 0; i <= 16; i++) { const t = i / 16, a = ang - sp + 2 * sp * t, notch = 1 - .28 * Math.max(0, 1 - Math.abs(t - .5) / .08), wav = 1 + .05 * Math.sin(t * Math.PI * 8);
         pts.push(go(st, a, r * notch * wav)); }
-      const d = K.sm(pts); let v = "";
-      for (let i = 1; i < 8; i++) { const a = ang - sp * .85 + 2 * sp * .85 * i / 8; v += `M${K.pt(st)} L${K.pt(go(st, a, r * .9))} `; }
-      return K.stem([b, st], 1.4, 1.1, "#7d7a4a", { ow: K.FW * .5 }) + K.F(d, cols[0]) + K.clip(d, K.F(d, cols[1]) + `<g transform="translate(${K.n(r * .22)},${K.n(r * .16)})">${K.F(d, cols[0])}</g>` + (K.mini ? "" : K.L(v, cols[2], .7, .7))) + K.outline(d, K.FW * .62); };
-    const spur = (p, n, a0, cols) => { let o = ""; for (let i = 0; i < n; i++) o += fan(p, a0 - 50 + 100 * i / Math.max(1, n - 1) + (hash(p[0] + i) - .5) * 20, 18 + hash(p[1] + i) * 5, cols); return o; };
-    let s = P.soil;
-    const limbs = [[[[110, by + 1], [109, 200], [111, 120], [110, 44]], 11, 3.6], [[[110, 176], [88, 150], [70, 118]], 6, 2.6], [[[110, 160], [134, 132], [152, 100]], 6, 2.6], [[[110, 124], [90, 100], [82, 76]], 5, 2.4], [[[110, 108], [130, 86], [138, 62]], 5, 2.4]];
-    const spurs = [[70, 120, -120], [84, 142, -150], [152, 102, -60], [138, 126, -30], [82, 78, -110], [96, 98, -150], [138, 64, -70], [124, 90, -30], [110, 46, -90], [110, 70, -150], [112, 90, -20]];
-    s += spurs.slice(0, 5).map(([x, y, a], i) => spur([x, y], 4, a, GD)).join("");
+      const d = K.sm(pts.map(map)); let v = "";
+      if (!K.mini) for (let i = 0; i < 5; i++) { const a = ang - sp * .78 + 2 * sp * .78 * (i + .5) / 5, m = go(st, a, r * .42);
+        v += `M${K.pt(map(st))} L${K.pt(map(m))} L${K.pt(map(go(st, a - 6, r * .9)))} M${K.pt(map(m))} L${K.pt(map(go(st, a + 6, r * .9)))} `; }
+      const half = `M${K.pt(map(st))} L${K.pt(map(go(st, ang - sp - 10, r * 1.3)))} L${K.pt(map(go(st, ang, r * 1.3)))}Z`;
+      return K.stem([b, st].map(map), 1.3, 1, "#8a7a4a", { ow: K.FW * .45 }) + K.F(d, c[0]) + K.clip(d, K.F(half, c[1]) + (K.mini ? "" : K.L(v, c[2], .65, .7))
+        + K.L(K.sm(pts.slice(2, -2).map((q) => map(K.lerp(st, q, .86))), false), K.mix(c[0], "#fffdf8", .35), K.mini ? 1 : .8, .8)) + K.outline(d, K.FW * .6); };
+    // a spur shoot: a stubby knob on the branch, with a bunch of fans
+    const spur = (p, a0, n, cols, L = 22) => { let o = K.C(p[0], p[1], K.mini ? 2.6 : 2.2, "#8a8274");
+      for (let i = 0; i < n; i++) { const a = a0 - 56 + 112 * i / Math.max(1, n - 1) + (hash(p[0] * 3 + i) - .5) * 18; o += fan(p, a, L * (.86 + .28 * hash(p[1] + i * 5)), cols[i % cols.length]); }
+      return o; };
+    let s = Gd.back;
+    // the tiers of branches off the leader, standing out and a little up, shorter towards the top
+    const leader = [[X, by - 2], [X - 1, 220], [X + 1, 140], [X, 34]];
+    const tiers = [[214, -1, 70], [204, 1, 66], [176, -1, 60], [166, 1, 58], [138, -1, 50], [130, 1, 48], [104, -1, 40], [96, 1, 38], [72, -1, 28], [66, 1, 26]];
+    const limbs = [[leader, 12, 3.4]], tips = [];
+    tiers.forEach(([y, sd, l]) => { const a = sd > 0 ? -22 : -158, e = go([X, y], a, l), m = go([X, y], a + sd * 6, l * .5);
+      limbs.push([[[X, y], m, e], 5.2 * l / 70 + 1.6, 1.8]); tips.push([[X, y], a, l, sd]); });
+    // fans behind the wood (the back of the crown)
+    tips.forEach(([p, a, l, sd], i) => { if (i % 2) s += spur(go(p, a, l * .62), sd > 0 ? -60 : -120, 3, [GB, GA]); });
     s += wood(K, limbs, BARK.grey);
-    s += spurs.map(([x, y, a], i) => spur([x + 2, y - 2], 4, a + 10, [GN, GO, GD, GN, GD, GO, GN, GD, GN, GO, GD][i])).join("");
-    return s + P.front;
+    // the spurs along each branch and at its tip, and a tuft at the top of the leader
+    tips.forEach(([p, a, l, sd], i) => { const up = sd > 0 ? -50 : -130;
+      s += spur(go(p, a, l * .36), up, 3, i < 2 ? [GN, GO] : [GO, GA]) + spur(go(p, a, l * .8), up, 4, i === 3 ? [GN, GA, GO] : [GO, GA, GO]) + spur(go(p, a, l), sd > 0 ? -20 : -160, 4, [GA, GO]); });
+    s += spur([X, 36], -90, 5, [GO, GN, GO]) + spur([X, 56], -90, 3, [GA, GO]);
+    // fallen gold fans on the ground, lying flat
+    s += Gd.front(24, 5);
+    [[40, by - 6, -30], [62, by - 9, 200], [150, by - 8, -150], [176, by - 5, 10], [126, by - 3, -80], [84, by - 3, 160]].forEach(([x, y, a], i) => {
+      if (K.mini && i > 3) return; const sq = (q) => [q[0], y + (q[1] - y) * .45]; s += fan([x, y], a, 15, i % 2 ? GA : GO, { map: sq }); });
+    return s;
   });
 
   // ---------------------------------------------------------------- Olive tree

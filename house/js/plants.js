@@ -32,7 +32,7 @@
     return { vb: [0, 0].concat(p && p.box || [200, 200]), body: s };
   }
   function svg(id, o = {}) {
-    const v = view(id, { mini: !!o.mini, k: o.sk }), [, , w, h] = v.vb, k = o.k || Math.min((o.w || w) / w, (o.h || h) / h);
+    const v = view(id, { mini: !!o.mini, k: o.sk, bare: o.bare, hangs: o.hangs }), [, , w, h] = v.vb, k = o.k || Math.min((o.w || w) / w, (o.h || h) / h);
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v.vb.join(" ")}" width="${Math.round(w * k)}" height="${Math.round(h * k)}">${v.body}</svg>`;
   }
   // bed(K, cx, by, rx, hh, f): a low mound of forest floor or bog moss for plants that grow straight from the ground

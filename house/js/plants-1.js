@@ -107,7 +107,7 @@
       const d = K.sm(pts); let vv = ""; [-.5, -.15, .2, .55].forEach((k, i) => { const bx = x + k * rx, tx = x + k * rx * 1.3; vv += `M${n(bx)},${n(y + ry * .7)} C${n(bx + 3)},${n(y)} ${n(tx - 3)},${n(y - ry * .4)} ${n(tx)},${n(y - ry * .85)} `;
         if (!K.mini) vv += `M${n(bx + 1)},${n(y + ry * .1)} l${i % 2 ? 8 : -8},-9 M${n(tx - 1)},${n(y - ry * .45)} l${i % 2 ? -7 : 7},-7 `; });
       return K.F(d, c) + K.clip(d, K.F(`M${x - rx * 2},${y - ry * 2} H${x - rx * .1} V${y + ry * 2} H${x - rx * 2}Z`, l) + K.L(vv, v, K.mini ? 1.2 : .9, .8)) + K.outline(d, K.FW * .85); };
-    s += shield(cx - 2, 66, 50, 42, "#c9a56e", "#dcc08c", "#a8844e", .34);
+    s += shield(cx - 2, 68, 50, 40, "#c9a56e", "#dcc08c", "#a8844e", .28);
     // an antler: tapered straps, each child starting just inside its parent's end, all under one outline, felted
     const bend = (a, b) => { const m = K.lerp(a, b, .5), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, sg = dx > 0 ? -1 : 1; return [m[0] - dy / l * l * .12 * sg, m[1] + dx / l * l * .12 * sg]; };
     const antler = (segs, c) => { const parts = segs.map(([a, b, w0, w1]) => [K.taperD([a, bend(a, b), b], w0 * (K.mini ? 1.12 : 1), w1 * .8 * (K.mini ? 1.12 : 1)), c[0]]);
@@ -388,30 +388,37 @@
   });
 
   // ---------------------------------------------------------------- tillandsia
-  // An air plant in a hanging glass bubble: silvery, curling leaves from one base, a pink bract spike with a violet
-  // flower, on a little bed of pebbles. The glass is a pale tint with one thin light arc (no gloss).
+  // (redrawn 2026-12-30) Air plants need no soil: here three of them sit on a piece of silvery driftwood that hangs on
+  // two wires from the hook. In the middle a big king air plant (Tillandsia xerographica): wide silver leaves that
+  // taper and CURL outward and down into ringlets, dusted with tiny silver scales. On each side a little sky plant
+  // (T. ionantha): a tight spiky tuft that blushes red in the middle when it blooms, with violet tube flowers and
+  // yellow stamens poking out.
   add("tillandsia", { name: "Air plant (tillandsia)", zone: "canopy", size: "s", hang: true, box: [170, 150], fact: "It needs no soil at all. It sips water and food from the air through tiny silver scales on its leaves." }, (K) => {
-    // round 2: no glass globe: a big air plant sitting on a piece of silvery driftwood that hangs on two wires.
-    // Silvery-green curling leaves (a blush only at a few tips), one small red-violet bloom
-    const cx = 85, base = [cx, 108];
-    let s = hanger(K, cx, [[26, 112], [146, 106]]);
-    const SL = ["#a3bc9e", "#c8dac2", "#6f8a6c"];
-    // a leaf: a curling lance from the base, its light half, a blush at the tip on some
-    const lf = (ang, L, curl, W, blush) => { const pts = [base]; let a = ang, p = base; for (let i = 0; i < 5; i++) { a += curl / 5; p = [p[0] + Math.cos(rad(a)) * L / 5, p[1] + Math.sin(rad(a)) * L / 5]; pts.push(p); }
-      const S = K.leafShape(pts, W, { shape: "lance" }); let ins = K.F(K.halfD(S, 1), SL[1]);
-      if (blush) ins += K.F(K.leafShape(pts.slice(3), W * .7, { shape: "lance" }).d, "#cf9aa4", .9);
-      return K.F(S.d, SL[0]) + K.clip(S.d, ins + K.L(K.midribD(S, .85), SL[2], K.mini ? 1.2 : .9, .7)) + K.outline(S.d, K.FW * .8); };
-    [[-178, 62, 70, 8, 1], [-2, 62, -70, 8, 0], [-152, 66, 56, 8.6, 0], [-28, 66, -56, 8.6, 1], [-128, 64, 40, 8.6, 0], [-52, 64, -40, 8.6, 0], [-106, 58, 24, 8, 1], [-74, 58, -24, 8, 0]].forEach(([a, L, c, W, b]) => { s += lf(a, L, c, W, b); });
-    // one small red-violet bloom: a slim bract and a little tube flower
-    const sp = K.sm([[cx - 3, 102], [cx - 4.4, 86], [cx - 1.6, 74], [cx + 1.6, 74], [cx + 4.4, 86], [cx + 3, 102]]);
-    s += K.F(sp, "#a8426e") + K.clip(sp, K.L(`M${cx - 4},88 L${cx},84 L${cx + 4},88`, "#83304f", K.mini ? 1.3 : 1, .9)) + K.outline(sp, K.FW * .75);
-    s += K.stem([[cx, 74], [cx + 1, 64]], 3, 2.6, "#7d4fa6") + K.petal([cx + 1, 64], -118, 7, 3.4, "#8f5cc0") + K.petal([cx + 1, 64], -62, 7, 3.4, "#8f5cc0");
-    // the driftwood: a knobbly silvery branch, its grain, a knot, a little broken-off twig
-    const dw = K.tubeD([[16, 116], [50, 110], [86, 116], [122, 110], [154, 104]], 16, 10);
-    s += K.F(dw, "#b2a28a") + K.clip(dw, K.F("M0,118 H180 V140 H0Z", "#9c8c74", .8) + K.L("M24,113 C50,108 72,114 96,114 C118,113 134,108 150,104 M28,120 C60,117 92,122 130,114", "#8a7a62", K.mini ? 1.4 : 1, .85)) + K.outline(dw, K.FW * .9);
-    if (!K.mini) s += `<ellipse cx="116" cy="114" rx="3.4" ry="2.2" fill="none" stroke="#8a7a62" stroke-width="1"/>`;
-    s += K.stem([[40, 116], [32, 130], [30, 140]], 6, 3.4, "#b2a28a");
-    [[164, 44, -60, 7.4, 0], [16, 44, 60, 7.4, 1], [120, 40, 46, 7, 0], [60, 40, -46, 7, 0]].forEach(([a, L, c, W, b]) => { s += lf(a, L, c, W, b); });
+    const cx = 85, base = [cx, 112];
+    let s = hanger(K, cx, [[20, 118], [150, 114]]);
+    const SL = ["#a8bca2", "#cddcc6", "#7a9274"], SLB = ["#93a88e", "#b6c8ae", "#6a8064"];
+    // a curling leaf: a broad lance from the base that bends steadily, then rolls into a little ringlet at the tip
+    const lf = (b, ang, L, curl, W, c, f = {}) => { const pts = [b]; let a = ang, p = b; for (let i = 0; i < 7; i++) { a += curl * (i < 4 ? .7 : 1.6) / 7; p = [p[0] + Math.cos(rad(a)) * L / 7, p[1] + Math.sin(rad(a)) * L / 7]; pts.push(p); }
+      const S = K.leafShape(pts, W, { shape: "lance" }); let ins = K.F(K.halfD(S, f.ls || 1), c[1]);
+      if (f.blush) ins += K.F(K.leafShape(pts.slice(0, 3), W * 1.3, { shape: "strap" }).d, f.blush, .85);
+      if (!K.mini) ins += K.speckle(Math.min(...pts.map((q) => q[0])) - W, Math.max(...pts.map((q) => q[0])) + W, Math.min(...pts.map((q) => q[1])) - W, Math.max(...pts.map((q) => q[1])) + W, 3.4, "#e2ead8", .45, .8);
+      return K.F(S.d, c[0]) + K.clip(S.d, ins + K.L(K.midribD(S, .85), c[2], K.mini ? 1.2 : .8, .7)) + K.outline(S.d, K.FW * .72); };
+    // the driftwood: a knobbly silvery branch with its grain, a knot and a broken-off twig
+    const dw = K.tubeD([[12, 122], [46, 114], [86, 122], [124, 114], [158, 108]], 15, 9);
+    const wood = K.F(dw, "#b2a28a") + K.clip(dw, K.F("M0,124 H180 V140 H0Z", "#9c8c74", .8) + K.L("M20,118 C46,112 70,120 96,120 C120,119 136,112 154,108 M26,126 C60,122 92,128 130,120", "#8a7a62", K.mini ? 1.4 : 1, .85)) + K.outline(dw, K.FW * .9)
+      + (K.mini ? "" : `<ellipse cx="112" cy="119" rx="3.4" ry="2.2" fill="none" stroke="#8a7a62" stroke-width="1"/>`) + K.stem([[38, 120], [30, 134], [28, 144]], 6, 3.4, "#b2a28a");
+    // the big xerographica: back leaves (darker) behind the wood, then the wood, then the front leaves curling over it
+    [[-140, 66, -80, 6.4], [-40, 66, 80, 6.4], [-112, 62, -70, 6], [-68, 62, 70, 6], [-90, 58, 40, 5.6]].forEach(([a, L, c, W], i) => { s += lf(base, a, L, c, W, SLB, { ls: i % 2 ? -1 : 1 }); });
+    s += wood;
+    [[-182, 58, -90, 6.8], [2, 58, 90, 6.8], [-160, 60, -84, 6.6], [-20, 60, 84, 6.6], [-130, 52, -70, 6.2], [-50, 52, 70, 6.2], [-100, 44, -50, 5.8], [-80, 44, 50, 5.8]].forEach(([a, L, c, W], i) => { s += lf(base, a, L, c, W, SL, { ls: Math.cos(rad(a)) < 0 ? 1 : -1 }); });
+    // a sky plant: a tight upright tuft of narrow leaves, red at the heart, and two violet tube flowers
+    const sky = (b, k, lean) => { let o = "";
+      [-150, -30, -128, -52, -112, -68, -96, -84].forEach((a, i) => { o += lf(b, a + lean, 26 * k * (i > 5 ? 1.1 : 1), (a < -90 ? -1 : 1) * 30, 3.6 * k, i > 3 ? ["#b0c49e", "#ccdcbc", "#7a9270"] : ["#a3b894", "#c0d2b0", "#6f8866"], { blush: i > 1 ? "#cf5a5a" : null, ls: a < -90 ? 1 : -1 }); });
+      [[-100, 1], [-80, -1]].forEach(([a, sd]) => { const e = go2(b, a + lean, 30 * k), m = go2(b, a + lean, 16 * k);
+        o += K.stem([m, e], 2.8 * k, 3.6 * k, "#8a4fb0", { ow: K.FW * .6 }) + (K.mini ? "" : K.L(`M${K.pt(e)} l${K.n(sd * 1.6)},-3.6 M${K.pt(e)} l${K.n(-sd * .6)},-4`, "#e8c44a", 1, 1)); });
+      return o; };
+    const go2 = (p, a, l) => [p[0] + Math.cos(rad(a)) * l, p[1] + Math.sin(rad(a)) * l];
+    s += sky([32, 116], .92, -6) + sky([140, 110], .84, 8);
     return s;
   });
 
