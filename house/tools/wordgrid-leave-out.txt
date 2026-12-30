@@ -1,0 +1,35 @@
+# Words kept OUT of the word-grid answers (Sliding Vines, Word Square Garden). Made from Hive Five's leave-out list
+# (its plurals, past-tense and function-word lines dropped: those are fine in a grid). They still count as words.
+# grown-up, sad, scary or unkind
+babe bane beer bust cult dame debt doom dole evil fist flog gang hate jail liar mace nude riot rump stab tomb harm grim
+cigar death dummy dunce lager nasty toxic ulcer virus vodka widow wrath tipsy gland flesh rifle drown mourn scalp sewer
+casino gamble claret hatred poison prison victim weapon horror menace misery threat combat dagger wicked kidney mildew
+bible pagan piety sermon homer witch heist thief cheat
+# British or American spellings that differ (fibre/fiber, colour/color ...)
+fiber honor humor rumor tumor vapor lorry petrol harbor flavor dialog grey kerb cosy centre mould pram quay
+# rare, technical or dry
+cache cubic focal forte annex audit asset remit qualm bisect lander merger oblige pumice ream rife rote lobe node gist
+nape owed sown wove isle kiln teak tier user veto visa vane wick mite mere cola gene malt pact pelt perk hilt hind sash
+dote rave scan sulk prim gape garb gild flit lard lurk mime oath
+# Mr. Picky round 1 (2026-12-27): bugs (Jaime's no-bugs rule; the bee is the one exception)
+spider hornet insect cobweb wasp flea moth gnat tick louse roach larva
+# sad, scary, money or grown-up
+alas army clot lame ugly wine pint fail loss pain hurt rage raid feud duel weep wail moan idol scar rash pest
+grave grief wound theft cruel dread guilt shame greed panic peril havoc decay fever cough sweat swear sober wager lover elope worst wreck dwarf blind altar
+crisis danger damage defeat denial sorrow lament burden police lawyer income profit budget credit bishop ritual
+# look like names
+china august turkey
+# Jaime: no barns; plus a few more dry or ouchy ones
+barn barns been sting wring bias exceed
+# second review (2026-12-27): bug-ish, weapons and scary, money and legal, grown-up, name-like, obscure
+swarm grub slug worm buggy drone
+sword spear lance blade cannon arrow knife ghost haunt scary scare scream fear viper cobra
+bail loan lease rent rental invest wage cash dollar court judge gavel steal crook decree treaty pardon wealth luxury
+hump screw joint tramp kiss bride tavern saloon adult male
+frank polish march carol
+earl carp lute punt jive bide friar droll drawl scant guise oxide omega lichen mortar colon nasal liver lung
+
+# word grids (2026-12-30): short words that are dry, rare, crude-ish or bug-ish, kept out of the answers
+ale ape boa bog coy cue dab din doe ebb ewe fen foe gag gel gin gnu gun gut hew imp ion ire irk keg nab nil nor nun
+oaf ode opt ore pew ply pry pub rue roe rum rut sag sob sty tar tow vat woe woo wry yap yen yew bee bug
+ante abet ague alms amok baud brig dour ergo ilk
