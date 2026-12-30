@@ -182,21 +182,16 @@ window.PUZZLES = /*JSON-START*/[
     "caption": "Picked at the very top of summer.",
     "palette": { "G": "#55a630", "R": "#ef476f", "Y": "#ffe066" },
     "rows": [
-      ".......G.......",
-      "......GG.......",
-      "...GGGGGGGGG...",
-      "..RRGGGGGGGRR..",
-      ".RRRRRGGGRRRRR.",
-      ".RYRRRRRRRRRYR.",
-      "RRRRRYRRRYRRRRR",
-      "RRYRRRRRRRRRYRR",
-      "RRRRRRRYRRRRRRR",
-      ".RRYRRRRRRRYRR.",
-      ".RRRRRYRRRRRRR.",
-      "..RRRRRRRRYRR..",
-      "...RRYRRRRRR...",
-      "....RRRRRRR....",
-      "......RRR......"
+      "....GG....",
+      "..GGGGGG..",
+      ".RRGGGGRR.",
+      "RRYRRRRYRR",
+      "RRRRRYRRRR",
+      "RYRRRRRRYR",
+      ".RRRYRRRR.",
+      ".RRRRRRYR.",
+      "..RYRRRR..",
+      "...RRRR..."
     ]
   },
   {
@@ -208,21 +203,16 @@ window.PUZZLES = /*JSON-START*/[
       "B": "#ff8fab", "M": "#3c096c", "T": "#ff4d6d"
     },
     "rows": [
-      "..H.........H..",
-      "..HH.......HH..",
-      "...HP.P.P.PH...",
-      "..PPPPPPPPPPP..",
-      ".PPPPPPPPPPPPP.",
-      "PPPWWWPPPWWWPPP",
-      "PPPWKWPPPWKWPPP",
-      "PPPWWWPPPWWWPPP",
-      "PPBBPPPPPPPBBPP",
-      "PPPPPMMMMMPPPPP",
-      "PPPPPMTTTMPPPPP",
-      "PPPPPPMMMPPPPPP",
-      ".PPPPPPPPPPPPP.",
-      ".PPPPPPPPPPPPP.",
-      ".PPP.......PPP."
+      ".H......H.",
+      ".HH....HH.",
+      "..HPPPPH..",
+      ".PPPPPPPP.",
+      "PPWWPPWWPP",
+      "PPWKPPWKPP",
+      "PBBPPPPBBP",
+      "PPPMMMMPPP",
+      "PPPPTTPPPP",
+      ".PPP..PPP."
     ]
   },
   {
@@ -230,25 +220,20 @@ window.PUZZLES = /*JSON-START*/[
     "name": "Cozy Cottage",
     "caption": "Where all the fuzzy friends meet for cocoa.",
     "palette": {
-      "S": "#cfd8dc", "C": "#8d6e63", "R": "#e76f51", "W": "#fefae0",
+      "S": "#cfd8dc", "C": "#8d6e63", "R": "#e76f51", "W": "#f7e3b5",
       "L": "#ffd166", "D": "#8d5524", "K": "#ffd166", "G": "#80b918"
     },
     "rows": [
-      ".........SS....",
-      "..........SS...",
-      "..........CC...",
-      ".......R..CC...",
-      "......RRR.CC...",
-      ".....RRRRRCC...",
-      "....RRRRRRRC...",
-      "...RRRRRRRRR...",
-      "..RRRRRRRRRRR..",
-      ".RRRRRRRRRRRRR.",
-      "..WWWWWWWWWWW..",
-      "..WLLWWWWWLLW..",
-      "..WLLWDDDWLLW..",
-      "..WWWWDKDWWWW..",
-      "GGGGGGDDDGGGGGG"
+      "........SS",
+      ".......C..",
+      "....RR.C..",
+      "...RRRRC..",
+      "..RRRRRR..",
+      ".RRRRRRRR.",
+      ".WWWWWWWW.",
+      ".WLWDDWLW.",
+      ".WWWDKWWW.",
+      "GGGGGGGGGG"
     ]
   },
   {
@@ -342,25 +327,20 @@ window.PUZZLES = /*JSON-START*/[
     "name": "The Big Top",
     "caption": "Roll up, roll up! The show is about to start.",
     "palette": {
-      "F": "#ff4d6d", "P": "#8d6e63", "R": "#e63946", "W": "#fde8c8",
+      "F": "#ff4d6d", "P": "#8d6e63", "R": "#e63946", "W": "#f9cf9f",
       "Y": "#ffd166", "D": "#3c096c", "G": "#80b918"
     },
     "rows": [
-      ".......FF......",
-      ".......P.......",
-      "......RWR......",
-      ".....WRWRW.....",
-      "....RWRWRWR....",
-      "...WRWRWRWRW...",
-      "..RWRWRWRWRWR..",
-      ".WRWRWRWRWRWRW.",
-      "YYYYYYYYYYYYYYY",
-      ".WRWRWRWRWRWRW.",
-      ".WRWRWDDDWRWRW.",
-      ".WRWRDDDDDRWRW.",
-      ".WRWRDDDDDRWRW.",
-      ".WRWRDDDDDRWRW.",
-      "GGGGGGGGGGGGGGG"
+      "....PFF...",
+      "....P.....",
+      "....RR....",
+      "...WRRW...",
+      "..RWRRWR..",
+      ".WRWRRWRW.",
+      "YYYYYYYYYY",
+      ".WRWDDWRW.",
+      ".WRDDDDRW.",
+      "GGGGGGGGGG"
     ]
   },
   {
@@ -374,21 +354,16 @@ window.PUZZLES = /*JSON-START*/[
       "M": "#e63946", "L": "#ffd166", "W": "#ffffff"
     },
     "rows": [
-      ".......Y.......",
-      "......PPP......",
-      ".....PPSPP.....",
-      "....PPPPPPP....",
-      ".GG.FFFFFFF.GG.",
-      "GGGFFFFFFFFFGGG",
-      "GGFFFKFFFKFFFGG",
-      "GGFFFKFFFKFFFGG",
-      ".GFBBFRRRFBBFG.",
-      "..FFFFRRRFFFF..",
-      "..FMFFFFFFFMF..",
-      "...FMMMMMMMF...",
-      "....FFFFFFF....",
-      ".....LLLLL.....",
-      "....LWLWLWL...."
+      "....YY....",
+      "...PPPP...",
+      "..PPPSPP..",
+      "GGFFFFFFGG",
+      "GFKFFFFKFG",
+      "GFBFRRFBFG",
+      ".FFFFFFFF.",
+      "..FMMMMF..",
+      "...LLLL...",
+      ".LWLWWLWL."
     ]
   },
   {
@@ -1051,21 +1026,16 @@ window.PUZZLES = /*JSON-START*/[
     "caption": "The biggest leaf in the conservatory, holes and all.",
     "palette": { "M": "#2d8a57", "m": "#9fd8a8", "S": "#3f6b3a" },
     "rows": [
-      ".....MMMMM.....",
-      "...MMMMMMMMM...",
-      "..M.MMMmMMM.M..",
-      ".MMM.MMmMM.MMM.",
-      ".MMMM.MmM.MMMM.",
-      "M....MMmMM....M",
-      "MMMMMMMmMMMMMMM",
-      "MMMM..MmM..MMMM",
-      "M...MMMmMMMM..M",
-      ".MMMMM.mMMMMMM.",
-      ".MMM..MmM.MMMM.",
-      "..MMMMMmMMMMM..",
-      "....MMMmMMM....",
-      ".......S.......",
-      ".......S......."
+      "...MMMM...",
+      ".MMMMmMMM.",
+      "M.MMMmMM.M",
+      "MM.MMmM.MM",
+      ".MM.MmMMM.",
+      "M..MMmM..M",
+      "MMM.MmMMMM",
+      ".MMMMmM.M.",
+      "...MMmMM..",
+      ".....S...."
     ]
   },
   {
@@ -1075,21 +1045,16 @@ window.PUZZLES = /*JSON-START*/[
     "caption": "The oldest swimmer in the sea hall, and the calmest.",
     "palette": { "H": "#90be6d", "K": "#2b2d42", "S": "#588157", "g": "#c5d8a4" },
     "rows": [
-      "......HHH......",
-      ".....HKHKH.....",
-      "......HHH......",
-      ".HH..SSSSS..HH.",
-      "HHH.SSgSgSS.HHH",
-      ".HHSSgggggSSHH.",
-      "..SSgSSgSSgSS..",
-      "..SggSgggSggS..",
-      "..SSgSSgSSgSS..",
-      "...SSgggggSS...",
-      ".HH.SSgSgSS.HH.",
-      "HHH..SSSSS..HHH",
-      ".H....SSS....H.",
-      ".......H.......",
-      ".......H......."
+      "...HHHH...",
+      "..HKHHKH..",
+      "...HHHH...",
+      "HH.SSSS.HH",
+      "HHSSggSSHH",
+      ".SSgSSgSS.",
+      ".SggSSggS.",
+      "HHSSggSSHH",
+      "HH.SSSS.HH",
+      "....HH...."
     ]
   },
   {
@@ -1226,21 +1191,16 @@ window.PUZZLES = /*JSON-START*/[
     "caption": "Sponge, cream and berries, stacked just so.",
     "palette": { "R": "#e63946", "r": "#ff8fa3", "G": "#55a630", "W": "#fbe0e6", "Y": "#f2cc8f", "y": "#e0b070", "B": "#9cc3d9" },
     "rows": [
-      ".......G.......",
-      "......RRR......",
-      ".....RRrRR.....",
-      ".....RRRRR.....",
-      "..W...RRR...W..",
-      ".WWW.WWWWW.WWW.",
-      "WWWWWWWWWWWWWWW",
-      "YYYYYYYYYYYYYYY",
-      "YYYYYYYYYYYYYYY",
-      "WWrWWWrWWWrWWWW",
-      "WrRrWrRrWrRrWrW",
-      "YYYYYYYYYYYYYYY",
-      "YYYYYYYYYYYYYYY",
-      "yyyyyyyyyyyyyyy",
-      ".BBBBBBBBBBBBB."
+      "....GG....",
+      "...RRRR...",
+      "...RrRR...",
+      ".W..RR..W.",
+      "WWWWWWWWWW",
+      "YYYYYYYYYY",
+      "WRrWRrWRrW",
+      "YYYYYYYYYY",
+      "yyyyyyyyyy",
+      ".BBBBBBBB."
     ]
   },
   {
@@ -1379,21 +1339,455 @@ window.PUZZLES = /*JSON-START*/[
     "caption": "Taller than everyone at the summer fair.",
     "palette": { "Y": "#ffd166", "B": "#7f5539", "b": "#5e3a1f", "G": "#55a630" },
     "rows": [
-      ".....YY.YY.....",
-      "...Y.YYYYY.Y...",
-      "...YYYYYYYYY...",
-      ".Y.YYBBBBBYY.Y.",
-      ".YYYBBbBbBBYYY.",
-      "..YBBbBbBbBBY..",
-      ".YYBbBbBbBbBYY.",
-      "..YBBbBbBbBBY..",
-      ".YYYBBbBbBBYYY.",
-      ".Y.YYBBBBBYY.Y.",
-      "...YYYYYYYYY...",
-      "...Y.YYGYY.Y...",
-      ".GGG...G...GGG.",
-      "GGGGG..G..GGGGG",
-      "..GGGGGGGGGGG.."
+      "..Y.YY.Y..",
+      ".YYYYYYYY.",
+      "YYYBBBBYYY",
+      ".YBbBbBbY.",
+      "YYbBbBbBYY",
+      ".YYBBBBYY.",
+      "..YYYYYY..",
+      ".GG.G.GG..",
+      "..GGGGG...",
+      "....G....."
+    ]
+  },
+  {
+    "id": "lionface",
+    "set": "friends",
+    "name": "Lion",
+    "caption": "The chess champion of the arcade, mane and all.",
+    "palette": { "O": "#e8945a", "Y": "#ffcf7a", "K": "#3b2a22", "W": "#fff0d0", "N": "#c2603a", "B": "#ffb0c0" },
+    "rows": [
+      "..OOOOOO..",
+      ".OOOOOOOO.",
+      "OOYYYYYYOO",
+      "OOYKYYKYOO",
+      "OYBYYYYBYO",
+      "OYYWNNWYYO",
+      "OOYWWWWYOO",
+      ".OOYYYYOO.",
+      "..OOOOOO..",
+      "....OO...."
+    ]
+  },
+  {
+    "id": "leeleeface",
+    "set": "friends",
+    "name": "Leelee",
+    "caption": "Dim sum host, piano player, keeper of the ribbon bow.",
+    "palette": { "K": "#5e5359", "W": "#e8d6c0", "E": "#fffaf2", "R": "#ff8fb0", "N": "#3b2a22", "D": "#e0607e" },
+    "rows": [
+      "KK.RDDR.KK",
+      "KKKRWWRKKK",
+      ".KWWWWWWK.",
+      "WWKKWWKKWW",
+      "WKEKWWKEKW",
+      "WKKKWWKKKW",
+      "WWWWNNWWWW",
+      ".WWWWWWWW.",
+      "..WWWWWW..",
+      "...WWWW..."
+    ]
+  },
+  {
+    "id": "luigiface",
+    "set": "friends",
+    "name": "Luigi",
+    "caption": "A tuxedo cat who is always dressed for the occasion.",
+    "palette": { "G": "#7d7a8f", "W": "#ece2d4", "K": "#3b2a22", "P": "#ff8fb0", "I": "#ffb6c6" },
+    "rows": [
+      "GG......GG",
+      "GGG....GGG",
+      "GIGGGGGGIG",
+      "GGGGWWGGGG",
+      "GGKGWWGKGG",
+      "GGGWWWWGGG",
+      "GGWWPPWWGG",
+      ".GWWWWWWG.",
+      "..WWWWWW..",
+      "...WWWW..."
+    ]
+  },
+  {
+    "id": "daisyface",
+    "set": "friends",
+    "name": "Daisy",
+    "caption": "The carrot patch's bunny, ears always listening.",
+    "palette": { "C": "#e6c2a4", "P": "#ffc2d0", "K": "#3b2a22", "N": "#ff8fb0", "B": "#ffb0c0" },
+    "rows": [
+      "..C....C..",
+      ".CP....PC.",
+      ".CP....PC.",
+      ".CC....CC.",
+      "..CCCCCC..",
+      ".CCCCCCCC.",
+      "CCKCCCCKCC",
+      "CBCCNNCCBC",
+      ".CCCCCCCC.",
+      "..CCCCCC.."
+    ]
+  },
+  {
+    "id": "snowballface",
+    "set": "friends",
+    "name": "Snowball",
+    "caption": "A little white pig with a very round snout.",
+    "palette": { "W": "#f6dccb", "P": "#f0a990", "N": "#b8664c", "K": "#3b2a22", "E": "#e8b59e" },
+    "rows": [
+      "EE......EE",
+      "EEW....WEE",
+      ".WWWWWWWW.",
+      "WWKWWWWKWW",
+      "WWWWWWWWWW",
+      "WWPPPPPPWW",
+      "WWPNPPNPWW",
+      "WWPPPPPPWW",
+      ".WWWWWWWW.",
+      "..WWWWWW.."
+    ]
+  },
+  {
+    "id": "cheeseface",
+    "set": "friends",
+    "name": "Cheese",
+    "caption": "The hamster of the tubes, cheeks full of snacks.",
+    "palette": { "O": "#e9a25a", "C": "#fff0d6", "P": "#ffb6c6", "K": "#3b2a22", "N": "#c2603a", "B": "#ffb0c0" },
+    "rows": [
+      ".OO....OO.",
+      "OPPO..OPPO",
+      "OOOOOOOOOO",
+      "OOOOOOOOOO",
+      "OOKOOOOKOO",
+      "OCCOOOOCCO",
+      "CCCCNNCCCC",
+      "CBCCCCCCBC",
+      ".CCCCCCCC.",
+      "..CCCCCC.."
+    ]
+  },
+  {
+    "id": "skunkyface",
+    "set": "friends",
+    "name": "Skunky",
+    "caption": "Runs the cookie box and smells only of cookies.",
+    "palette": { "S": "#4a3f5c", "W": "#f3ece4", "K": "#3b2a22", "P": "#ffb6c6", "N": "#5a4636" },
+    "rows": [
+      "SS......SS",
+      "SPS....SPS",
+      "SSSSWWSSSS",
+      "SSSSWWSSSS",
+      "SKWSWWSWKS",
+      "SSSSWWSSSS",
+      "SSSWWWWSSS",
+      ".SSWNNWSS.",
+      "..SWWWWS..",
+      "...SSSS..."
+    ]
+  },
+  {
+    "id": "pipface",
+    "set": "friends",
+    "name": "Pip",
+    "caption": "The circus seal, balancing his favourite ball.",
+    "palette": { "R": "#ef476f", "Y": "#ffd166", "G": "#7f9bb3", "W": "#d6e4ee", "K": "#3b2a22", "N": "#3b2a22" },
+    "rows": [
+      "....RY....",
+      "....YR....",
+      "...GNNG...",
+      "..GGWWGG..",
+      ".GKGWWGKG.",
+      ".GGGGGGGG.",
+      "..GGGGGG..",
+      "GGGGGGGGGG",
+      "..GGGGGG..",
+      "...GGGG..."
+    ]
+  },
+  {
+    "id": "windmill",
+    "set": "town",
+    "name": "Windmill",
+    "caption": "Turning slowly on the hill above town.",
+    "palette": { "B": "#b07a52", "H": "#6b4a32", "T": "#d9b58a", "D": "#8d5524", "G": "#80b918" },
+    "rows": [
+      "BB......BB",
+      "BBB....BBB",
+      "...B..B...",
+      "....HH....",
+      "...BTTB...",
+      "BBB.TT.BBB",
+      "BB.TTTT.BB",
+      "...TTTT...",
+      "..TTDDTT..",
+      "GGGGGGGGGG"
+    ]
+  },
+  {
+    "id": "lighthouse",
+    "set": "town",
+    "name": "Lighthouse",
+    "caption": "Keeps a light on for every boat in the bay.",
+    "palette": { "R": "#e63946", "W": "#fdf0e0", "Y": "#ffd166", "K": "#5a4636", "B": "#4ea8de", "D": "#8d5524" },
+    "rows": [
+      "....RR....",
+      "...RRRR...",
+      "YY.KYYK.YY",
+      "..KKKKKK..",
+      "...WWWW...",
+      "...RRRR...",
+      "...WWWW...",
+      "..RRRRRR..",
+      "..WWDDWW..",
+      "BBBBBBBBBB"
+    ]
+  },
+  {
+    "id": "carousel",
+    "set": "town",
+    "name": "Carousel",
+    "caption": "Round and round, with music the whole way.",
+    "palette": { "Y": "#ffd166", "R": "#ef476f", "W": "#fde8c8", "P": "#c9a227", "H": "#f3d7b0", "B": "#8d6e63" },
+    "rows": [
+      "....YY....",
+      "..RRWWRR..",
+      ".RWWRRWWR.",
+      "RRRRRRRRRR",
+      "Y.Y.YY.Y.Y",
+      "..PHPPHP..",
+      ".HHHPPHHH.",
+      ".HPHPPHPH.",
+      "..P.PP.P..",
+      "BBBBBBBBBB"
+    ]
+  },
+  {
+    "id": "steamtrain",
+    "set": "town",
+    "name": "Steam Train",
+    "caption": "The morning train, right on time.",
+    "palette": { "S": "#cfd8dc", "K": "#3c3c4a", "G": "#2d8a57", "R": "#e63946", "W": "#fefae0", "Y": "#ffd166", "T": "#8d6e63" },
+    "rows": [
+      "..SS......",
+      ".S........",
+      ".KK...RRRR",
+      ".KK....RWR",
+      "GGGGGG.RWR",
+      "GGGGGGGRRR",
+      "YGGGGGGRRR",
+      "RRRRRRRRRR",
+      ".KK.KK.KK.",
+      "TTTTTTTTTT"
+    ]
+  },
+  {
+    "id": "ferriswheel",
+    "set": "town",
+    "name": "Ferris Wheel",
+    "caption": "From the very top you can see the whole town.",
+    "palette": { "P": "#9d4edd", "R": "#ef476f", "Y": "#ffd166", "B": "#4cc9f0", "K": "#8d6e63", "G": "#80b918" },
+    "rows": [
+      "..RKKKKB..",
+      ".KKK..KKK.",
+      "KK.K..K.KK",
+      "Y...PP...Y",
+      "K...PP...K",
+      "KK.K..K.KK",
+      ".KKK..KKK.",
+      "..BKKKKR..",
+      "..K....K..",
+      "GGGGGGGGGG"
+    ]
+  },
+  {
+    "id": "balloon",
+    "set": "town",
+    "name": "Hot Air Balloon",
+    "caption": "Floats over the fair every summer evening.",
+    "palette": { "R": "#ef476f", "Y": "#ffd166", "K": "#8d6e63", "B": "#a0522d" },
+    "rows": [
+      "...YRRY...",
+      ".RYYRRYYR.",
+      "RRYYRRYYRR",
+      "RRYYRRYYRR",
+      ".RYYRRYYR.",
+      "..YYRRYY..",
+      "...YRRY...",
+      "...K..K...",
+      "....BB....",
+      "....BB...."
+    ]
+  },
+  {
+    "id": "teashop",
+    "set": "town",
+    "name": "Tea Shop",
+    "caption": "Two chairs, one window and the best scones in town.",
+    "palette": { "R": "#e76f51", "W": "#fde8c8", "C": "#f2cc8f", "L": "#9cc3d9", "D": "#8d5524", "K": "#ffd166" },
+    "rows": [
+      "..CCCCCC..",
+      "..CLLLLC..",
+      "RWRWRWRWRW",
+      "RWRWRWRWRW",
+      ".R.R.R.R.R",
+      ".CCCCCCCC.",
+      ".CLLCCDDC.",
+      ".CLLCCDDC.",
+      ".CCCCCDKC.",
+      "DDDDDDDDDD"
+    ]
+  },
+  {
+    "id": "mailbox",
+    "set": "town",
+    "name": "Mailbox",
+    "caption": "Flag up: a letter is on its way.",
+    "palette": { "B": "#4ea8de", "K": "#1d3557", "F": "#e63946", "P": "#8d6e63", "G": "#80b918" },
+    "rows": [
+      ".BBBBB..",
+      "BBBBBBFF",
+      "BKKKKBFF",
+      "BBBBBBF.",
+      "BBBBBBF.",
+      "...PP...",
+      "...PP...",
+      "GGGGGGGG"
+    ]
+  },
+  {
+    "id": "yarnball",
+    "set": "snug",
+    "name": "Ball of Yarn",
+    "caption": "Soft, squishy and already a little tangled.",
+    "palette": { "Y": "#f08aa0", "D": "#c4506e" },
+    "rows": [
+      "..YYYY..",
+      ".YDYYYY.",
+      "YYYDDYYY",
+      "YDYYYDYY",
+      "YYDDYYDY",
+      ".YYYDDY.",
+      "..YYYYDD",
+      ".......D"
+    ]
+  },
+  {
+    "id": "quiltsquare",
+    "set": "snug",
+    "name": "Quilt Square",
+    "caption": "One patch of a quilt that took all winter.",
+    "palette": { "R": "#e76f51", "Y": "#ffd166", "B": "#4ea8de", "G": "#80b918" },
+    "rows": [
+      "RRR..BBB",
+      "RYR..BGB",
+      "RRR..BBB",
+      "...YY...",
+      "...YY...",
+      "BBB..RRR",
+      "BGB..RYR",
+      "BBB..RRR"
+    ]
+  },
+  {
+    "id": "candle",
+    "set": "snug",
+    "name": "Candle",
+    "caption": "For reading late, long after bedtime.",
+    "palette": { "F": "#ffb703", "Y": "#ffe08a", "W": "#e07a5f", "K": "#5a4636", "B": "#c9a227" },
+    "rows": [
+      "...F....",
+      "..FYF...",
+      "..FYF...",
+      "...K....",
+      "..WWW...",
+      "..WWW...",
+      "BBBBBBB.",
+      ".BBBBB.."
+    ]
+  },
+  {
+    "id": "bookstack",
+    "set": "snug",
+    "name": "Pile of Books",
+    "caption": "To be read, then read again.",
+    "palette": { "R": "#e63946", "B": "#4ea8de", "G": "#2d8a57", "Y": "#ffd166", "P": "#9d4edd", "W": "#fdf0e0" },
+    "rows": [
+      "...YY.....",
+      "..RRRRRR..",
+      "..RWWWWR..",
+      ".BBBBBBBB.",
+      ".BYBBBBYB.",
+      "..GGGGGGG.",
+      "..GWWWWWG.",
+      "PPPPPPPPP.",
+      "PYPPPPPYP.",
+      "PPPPPPPPP."
+    ]
+  },
+  {
+    "id": "armchair",
+    "set": "snug",
+    "name": "Armchair",
+    "caption": "The comfiest seat in the whole house.",
+    "palette": { "R": "#c8553d", "r": "#e07a5f", "D": "#8d5524" },
+    "rows": [
+      "..RRRRRR..",
+      ".RrrrrrrR.",
+      ".RrrrrrrR.",
+      ".RrrrrrrR.",
+      "RRRRRRRRRR",
+      "RrRrrrrRrR",
+      "RrRrrrrRrR",
+      "RRRRRRRRRR",
+      ".D......D.",
+      ".D......D."
+    ]
+  },
+  {
+    "id": "readinglamp",
+    "set": "snug",
+    "name": "Reading Lamp",
+    "caption": "Clicked on for one more chapter.",
+    "palette": { "Y": "#f2a65a", "B": "#8d6e63" },
+    "rows": [
+      "...YY...",
+      "..YYYY..",
+      ".YYYYYY.",
+      "...BB...",
+      "...BB...",
+      "...BB...",
+      "..BBBB..",
+      ".BBBBBB."
+    ]
+  },
+  {
+    "id": "button",
+    "set": "snug",
+    "name": "Sewing Button",
+    "caption": "Found in the sewing tin, the best one.",
+    "palette": { "B": "#4ea8de" },
+    "rows": [
+      ".BBB.",
+      "B.B.B",
+      "BBBBB",
+      "B.B.B",
+      ".BBB."
+    ]
+  },
+  {
+    "id": "alarmclock",
+    "set": "snug",
+    "name": "Alarm Clock",
+    "caption": "Ten more minutes, please.",
+    "palette": { "R": "#e63946", "W": "#fdf0e0", "K": "#3b2a22", "Y": "#ffd166" },
+    "rows": [
+      "YY....YY",
+      "YRRRRRRY",
+      "RWWKWWWR",
+      "RWWKWWWR",
+      "RWWKKKWR",
+      "RWWWWWWR",
+      ".RRRRRR.",
+      ".R....R."
     ]
   }
 ]/*JSON-END*/;

@@ -63,13 +63,22 @@ function addText(scene, x, y, str, size, color, extra = {}) {
   const knock = extra.knock && !extra.stroke && currentBackground().knock;
   delete extra.knock;
   if (knock) Object.assign(extra, { stroke: knock, strokeThickness: Math.max(6, Math.round(size * 0.45)) });
-  return scene.add.text(x, y, str, Object.assign({
+  const style = Object.assign({
     fontFamily: FONT,
     fontSize: Math.round(size) + 'px',
     color: color || THEME.ink,
     resolution: DPR,
-  }, extra));
+  }, extra);
+  // speed: the font's height is measured once per size and weight, not again for every one of the wall's labels
+  const mk = (style.fontStyle || '') + '|' + style.fontSize + '|' + style.fontFamily;
+  if (TEXT_METRICS[mk] && !style.metrics) style.metrics = TEXT_METRICS[mk];
+  const t = scene.add.text(x, y, str, style);
+  if (!TEXT_METRICS[mk] && t.style.metrics && (!document.fonts || document.fonts.check(`${style.fontStyle || ''} ${style.fontSize} Fredoka`))) {
+    TEXT_METRICS[mk] = Object.assign({}, t.style.metrics);
+  }
+  return t;
 }
+const TEXT_METRICS = {};
 
 // Background looks. Each one draws the whole screen behind the game.
 // The choice is saved in the browser; the picker has a link to switch.
@@ -369,8 +378,17 @@ const Store = {
     s[id] = { mistakes: prev ? Math.min(prev.mistakes, mistakes) : mistakes };
     localStorage.setItem('pixelpals.solved', JSON.stringify(s));
   },
+  // a half-done board, but only if it still fits its picture: one saved for an old size (the 15x15s became
+  // 10x10s, 2026-12-30) or a damaged one is thrown away, so the puzzle starts fresh; its solved flag stays
   loadBoard(id) {
-    try { return JSON.parse(localStorage.getItem('pixelpals.board.' + id)); } catch (e) { return null; }
+    let b = null;
+    try { b = JSON.parse(localStorage.getItem('pixelpals.board.' + id)); } catch (e) { this.clearBoard(id); return null; }
+    if (!b) return null;
+    const p = PUZZLES.find(q => q.id === id);
+    const fits = p && Array.isArray(b.cells) && b.cells.length === p.rows.length &&
+      b.cells.every(row => Array.isArray(row) && row.length === p.rows[0].length);
+    if (!fits) { this.clearBoard(id); return null; }
+    return b;
   },
   saveBoard(id, cells, mistakes) {
     localStorage.setItem('pixelpals.board.' + id, JSON.stringify({ cells, mistakes }));
