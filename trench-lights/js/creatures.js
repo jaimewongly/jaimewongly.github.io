@@ -181,212 +181,190 @@
   // how wide each size class shows in the aquarium (scene units; the creature's own box keeps its height)
   const SIZES = { small: 64, medium: 92, large: 132, long: 210 };
 
-  // ======================= group 0's drawings =======================
+  // ======================= group 0's drawings (the house sea style: Storybook naturalist, house/js/sea-kit.js) =======================
+  // Each art(K) gets K = SEA_KIT.hand({ mini }) from draw()/inner(): K.mini is the bubble miniature (bolder, simpler).
   const ART = {};
 
-  // ---- the anglerfish: round, dark plum, a neat toothy grin and a glowing lantern on a rod ----
-  // Teeth sit ON the jaw lines and follow their curve (Jaime, 12-30: the old ones were set at an angle to the mouth).
-  ART.anglerfish = { box: [122, 108], art() {
-    const B = "M22,64 C20,42 38,28 62,28 C86,28 102,42 104,60 C106,80 88,96 62,96 C40,96 24,84 22,64Z", PL = "#8c6c9c", DK = "#6c5080", LT = "#c7aed0", RIB = "#5a3f6c";
-    const UP = [[21, 57], [30, 62], [44, 63], [56, 58]], LO = [[56, 58], [54, 76], [40, 86], [25, 80]];
-    const mouth = `M21,57 C30,62 44,63 56,58 C54,76 40,86 25,80 C19,74 18,64 21,57Z`;
-    return `${halo(20, 16, 9, "#ffe9a0", 2, .16)}
-      ${fan([102, 54], [102, 68], [[112, 44], [119, 50], [121, 61], [119, 72], [112, 78]], PL, RIB, { band: LT, dip: -.25, tail: 1 })}
-      ${fan([64, 29], [86, 34], [[66, 19], [72, 15], [79, 17], [86, 24]], PL, RIB, { dip: -.2 })}
-      ${fan([74, 94], [88, 88], [[74, 102], [81, 105], [89, 99]], PL, RIB, { dip: -.2 })}
-      ${body(B, PL, `${D("M0,10 H120 V42 C90,38 50,36 0,46Z", DK)}${D("M0,74 C30,90 80,92 110,76 L110,110 L0,110Z", LT)}${C(78, 48, 2, "#a789b4")}${C(88, 58, 1.6, "#a789b4")}${C(70, 40, 1.4, "#a789b4")}${C(92, 46, 1.4, "#a789b4")}`)}
-      ${P(mouth, "#4b2f4a", 2.6)}${clip(mouth, `${D("M20,74 C30,80 44,80 56,70 L56,92 L20,92Z", "#e98a9a")}`)}
-      ${teethOn(UP, 6, 5.4, [38, 70], { from: .1, to: .9 })}${teethOn(LO, 6, 5, [36, 66], { from: .14, to: .9 })}
-      <path d="${mouth}" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
-      ${pec(70, 68, LT, RIB, 1.05)}
-      ${limb("M52,30 C50,14 38,6 26,11", "#a88cb4", 2.4)}
-      ${glow(21, 15, 5.2, "#ffe58a", "#fff6c8")}${Co(21, 15, 4.6, "#ffd24a", 2)}${C(19.6, 13.4, 1.4, CREAM)}
-      ${eye(42, 45, 1.05, true)}${cheek(57, 53, 3.6)}`;
+  // ---- the anglerfish: a round humpback angler, a big upturned mouth with a few neat round teeth ON both jaws, a small
+  // gentle eye, fine storybook scales, and its lantern on a rod (the only gold on it) ----
+  ART.anglerfish = { box: [136, 106], art(K) {
+    const p = { bk: "#6b4b80", md: "#8a69a0", bl: "#c2a6cf", in: "#3e2546", tg: "#e08aa0", fin: "#8a69a0", band: "#b494c6", sc: "#6e5086", hi: "#ad8fc0", iris: "#e6ddef", ll: "#d8c4e2", rod: "#a98bb8", bulb: "#ffd65a", gl: "#ffe9a0" };
+    const B = "M15,41 C20,30 34,22 54,20 C76,18 95,26 106,40 C110,46 113,52 116,57 L117,68 C110,78 98,90 74,96 C50,101 28,94 18,82 C10,73 5,62 4,49 C11,58 21,65 31,66 C39,66.5 44,63 47.5,58.5 C38,52 26,46 15,41Z";
+    // the open mouth: the dark inside fills the notch between the jaws; its front is open (no outline across the gape)
+    const MO = "M15,41 C26,46 38,52 47.5,58.5 C44,63 39,66.5 31,66 C21,65 11,58 4,49Z";
+    const up = K.bez([47.5, 58.5], [38, 52], [26, 46], [15, 41], 20).reverse(), lo = K.bez([4, 49], [11, 58], [21, 65], [31, 66], 14).concat(K.bez([31, 66], [39, 66.5], [44, 63], [47.5, 58.5], 10).slice(1));
+    const nT = K.mini ? 3 : 5;
+    const lure = `${K.glow(19.5, 7.5, 4, p.gl, p.bulb)}${K.P(K.sm([[19.5, 3], [23.5, 5.5], [23.5, 9.8], [19.5, 12], [15.5, 9.8], [15.5, 5.5]]), p.bulb, 1.4 * K.m)}${K.C(18.4, 6.2, 1.2, K.CREAM)}`;
+    return `${K.fin([90, 28], [105, 41], [[91, 19], [98, 14], [106, 17], [111, 27], [110, 37]], p.fin, { band: p.band })}
+      ${K.fin([92, 91], [104, 80], [[93, 99], [100, 103], [108, 98], [111, 89], [108, 82]], p.fin, { band: p.band })}
+      ${K.fin([115, 56], [115, 69], [[121, 48], [128, 50], [133, 58], [133.5, 67], [129, 75], [122, 78]], p.fin, { band: p.band, tail: 1 })}
+      ${K.F(MO, p.in)}${K.clip(MO, K.F("M0,58 C14,66 30,70 52,58 V80 H0Z", p.tg))}
+      ${K.body(B, p.md, `${K.F("M0,0 H130 V44 C100,34 60,30 38,32 C26,33 18,36 0,40Z", p.bk)}${K.F("M20,78 C40,90 80,92 120,72 V110 H0Z", p.bl)}
+        ${K.clip("M52,0 H140 V110 H58 C66,88 68,62 62,44 C59,30 56,16 52,0Z", K.scales(54, 118, 16, 100, 3.1, p.sc, p.hi))}${K.L("M53,22 C60,34 64,48 63,62", p.sc, 1.3 * K.m, .5)}
+        ${K.lateral([[46, 30], [68, 27], [88, 32], [104, 45]], p.ll)}`)}
+      ${K.teeth(up, nT, 5.4, 3.2, .12, .88, [24, 58])}${K.teeth(lo, nT, 5, 3, .08, .82, [24, 44])}
+      ${K.fin([72, 61], [72, 70], [[79, 57], [86, 59], [89, 65.5], [86, 72], [79, 74]], p.fin, { band: p.band, open: 1 })}
+      ${K.L("M45,18.5 C42,8 31,2.6 21,6.8", K.INK, (2.6 + 2) * (K.mini ? 1.3 : 1))}${K.L("M45,18.5 C42,8 31,2.6 21,6.8", p.rod, 2.6 * (K.mini ? 1.3 : 1))}${lure}
+      ${K.eye(35, 33, 2.9, p.iris)}${K.blush(46, 45, 3.2)}`;
   } };
 
-  // ---- the coelacanth: the living fossil, the showpiece. A deep steely blue with irregular pale flecks, a sheen of teal
-  // and violet, fleshy lobed fins like little legs rimmed in bronze-gold, and its three-lobed tail (Jaime, 12-30: make
-  // it a beauty, not "a blue polka-dot fish"). ----
-  const COEL_FLECKS = [[52, 36, 1.05, 20], [70, 48, .8, -30], [84, 34, .95, 50], [96, 52, .75, 10], [110, 40, .85, -50], [124, 50, .6, 30], [62, 58, .6, 70],
-    [44, 48, .55, -10], [78, 60, .5, 40], [104, 30, .5, 0], [132, 42, .45, -20], [90, 44, .4, 60], [118, 58, .42, 15], [58, 46, .38, -40]];
-  function coelacanth(mini) {
-    const B = "M8,46 C10,32 30,23 58,23 C92,23 120,31 142,39 L142,55 C120,62 92,69 58,69 C30,69 10,60 8,46Z";
-    const BL = "#3b67ad", DK = "#264985", LT = "#7fa1d6", SP = "#d9e4f2", RIB = "#1f3d72", FIN = "#4a77bb", GOLD = "#e3ad4c", TEAL = "#5cc6c4", VIO = "#9d88dc";
-    // an irregular fleck: a lumpy little blot, each one turned and stretched its own way (not round spots)
-    const fleck = ([x, y, s, r], i) => { const a = 1 + (i % 3) * .22; return `<g transform="translate(${x} ${y}) rotate(${r}) scale(${n(s * a * .8)} ${n(s * .8)})">${D(smooth([[-5, .4], [-3, -2.6], [.6, -1.8], [3.4, -2.8], [5.6, -.6], [3, 2], [-.4, 1.4], [-3.6, 2.6]]), SP, .9)}${C(7.5, -2.5, 1.1, SP, .8)}${i % 2 ? C(-6.5, 3, .9, SP, .8) : ""}</g>`; };
-    const flecks = (mini ? COEL_FLECKS.slice(0, 6).map(([x, y, s, r]) => [x, y, s * 1.35, r]) : COEL_FLECKS).map(fleck).join("");
-    // the three-lobed tail: an upper and a lower lobe, and the little middle lobe on its own fleshy stalk between them
-    const tail = `<g class="mf-tail" style="transform-origin:140px 47px">
-      ${fan([138, 38], [142, 46], [[150, 22], [158, 24], [164, 33], [160, 41]], FIN, RIB, { band: LT, dip: -.22, edge: GOLD })}
-      ${fan([142, 48], [138, 56], [[160, 53], [164, 61], [158, 70], [150, 72]], FIN, RIB, { band: LT, dip: -.22, edge: GOLD })}
-      ${lobe(139, 47, 0, 16, 8, BL, FIN, RIB, { fan: 11, spread: 6, edge: GOLD })}</g>`;
-    return `${tail}
-      ${fan([56, 24], [76, 25], [[58, 12], [64, 7], [72, 8], [78, 14]], FIN, RIB, { dip: -.2, edge: GOLD })}
-      ${lobe(112, 33, -40, 12, 10, BL, FIN, RIB, { fan: 13, spread: 9, edge: GOLD })}
-      ${lobe(116, 61, 36, 12, 10, BL, FIN, RIB, { fan: 13, spread: 9, edge: GOLD })}
-      ${lobe(86, 65, 62, 12, 10, BL, FIN, RIB, { fan: 13, spread: 9, edge: GOLD })}
-      ${body(B, BL, `${D("M0,8 H150 V33 C110,29 60,27 0,37Z", DK)}${D("M0,56 C40,66 100,66 150,52 L150,90 L0,90Z", LT)}
-        ${D("M30,41 C60,37 100,38 146,43 L146,46.5 C100,42 60,41 30,45Z", TEAL, .55)}${D("M30,53 C70,56 110,54 146,49 L146,51.5 C110,57 70,59 30,56Z", VIO, .5)}
-        ${mini ? "" : scales(40, 142, 30, 64, "#2f5797", 3.4)}${flecks}
-        ${D("M3,16 H34 C38,30 38,60 32,76 H3Z", BL)}${D("M3,16 H34 C35,24 36,28 36.5,34 C26,32 14,33 3,36Z", DK)}${D("M3,56 C14,62 26,64 34,63 L32,76 H3Z", LT)}${D("M12,38 C18,35 26,35 34,37 L34,39.5 C26,38 18,38 12,41Z", TEAL, .5)}`)}
-      ${gill(34, 30, 62, RIB)}
-      ${lobe(46, 56, 44, 13, 11, BL, FIN, RIB, { fan: 15, spread: 10, edge: GOLD })}
-      ${eye(21, 41, mini ? 1.75 : 1.4, "#f3d27a")}${cheek(25, 53, mini ? 4.6 : 3.8)}${smile(13, 53, 4.4)}`;
-  }
-  ART.coelacanth = { box: [176, 92], art: () => coelacanth(false), mini: { box: [176, 92], art: () => coelacanth(true) } };
+  // ---- the coelacanth: the living fossil and the showpiece. Rich steel blue with a teal and violet sheen, pale flecks,
+  // big woodblock scales, fleshy lobed fins like little legs rimmed in bronze-gold, a gold eye, and the three-lobed tail
+  // (the second dorsal and anal lobes, and the little middle lobe on the end) ----
+  ART.coelacanth = { box: [206, 100], art(K) {
+    const p = { bk: "#264985", md: "#3b67ad", bl: "#7fa1d6", sp: "#d9e4f2", fin: "#4a77bb", band: "#7fa1d6", fl: "#3b67ad", sc: "#30599c", hi: "#6088c6", iris: "#f3d27a", ll: "#dfe9f6", gold: "#e3ad4c", teal: "#5cc6c4", vio: "#9d88dc" };
+    const B = K.sm([[8, 53], [12, 45], [22, 37], [40, 31], [66, 27], [96, 26], [124, 29], [146, 35], [162, 40], [175, 44.5], [187, 47], [198, 49.4], [199.5, 51], [198, 52.6], [187, 54], [175, 56.5], [162, 61], [146, 66], [122, 71.5], [96, 75], [68, 75], [44, 71], [26, 65], [14, 59.5]]);
+    const behind = "M45,0 C52,36 53,58 47,90 H210 V0Z";
+    const bands = `${K.F("M0,0 H210 V47 C176,42 130,36 90,37 C56,38 30,41 0,44Z", p.bk)}${K.F("M0,60 C36,67 96,70 146,62 C168,58 190,53 210,53 V100 H0Z", p.bl)}
+      ${K.F("M30,44 C70,40 120,41 190,48 L190,50.5 C120,44 70,43.5 30,47.5Z", p.teal, .55)}${K.F("M30,57 C80,61 130,59 190,52 L190,54.5 C130,62 80,64 30,60Z", p.vio, .5)}`;
+    const spots = K.mini ? [[62, 45, 1.5, 10], [92, 58, 1.4, -20], [118, 42, 1.3, 30], [146, 52, 1, 0]] : [[56, 44, 1.05, 10], [74, 58, .9, -30], [90, 40, 1.1, 40], [104, 60, .85, 5], [120, 46, 1, -15], [138, 56, .75, 25], [150, 44, .6, 0], [64, 34, .6, 0], [112, 34, .55, 60], [84, 67, .5, 0]];
+    const blots = spots.map(([x, y, s, r]) => K.F(K.blotD(x, y, s, r), p.sp, .92)).join("");
+    const head = K.mini ? "" : `<g opacity=".45">${K.clip("M0,0 H44 C51,36 52,58 46,90 H0Z", K.scales(30, 46, 26, 72, 2.4, p.sc, p.hi))}</g>` + K.L("M30,38 C35,44 35,54 31,61", p.sc, 1.15, .55);
+    const G = { band: p.band, edge: p.gold };
+    const lob = (x, y, a, l, w, o) => K.lobe(x, y, a, l, w, p.fl, p.fin, Object.assign({}, G, { inside: K.mini ? "" : K.scales(0, l, -w, w, 2.2, p.sc, p.hi) }, o));
+    return `${K.wag(`${K.fin([146, 37], [174, 45], [[150, 25], [160, 16], [174, 17], [184, 27], [184, 39], [178, 45.5]], p.fin, G)}
+      ${K.fin([146, 64], [174, 56], [[150, 77], [160, 86], [174, 85], [184, 75], [184, 63], [178, 55.5]], p.fin, G)}
+      ${K.fin([187, 47.4], [187, 53.6], [[193, 43.5], [200, 46], [204, 50.5], [200, 55], [193, 57.5]], p.fin, { edge: p.gold })}`, 160, 50)}
+      ${K.fin([70, 27.5], [94, 26.5], [[70, 15], [76, 7], [87, 4], [97, 9], [99, 18], [96, 25]], p.fin, G)}
+      ${lob(132, 33, -30, 11, 9, { fan: 13, spread: 8.5 })}${lob(132, 68, 30, 11, 9, { fan: 13, spread: 8.5 })}${lob(96, 73, 56, 10, 8.5, { fan: 12, spread: 8 })}
+      ${K.body(B, p.md, `${bands}${blots}${K.clip(behind, K.scales(50, 180, 24, 76, 3.9, p.sc, p.hi))}${head}${K.lateral([[48, 45], [90, 43], [130, 45], [176, 50]], p.ll)}`)}
+      ${K.outline("M42,32 C49,42 50,58 45,69", 1.15 * 1.9 * K.m)}
+      ${lob(52, 61, 34, 13, 9.5, { fan: 15, spread: 9.5 })}
+      ${K.eye(25, 45.5, 4.3, p.iris, { ring: p.gold })}${K.mouth("M10,55 Q19,59.6 28,56 Q29.6,55.2 30.4,54")}${K.blush(33, 55.5, 3.4)}`;
+  } };
 
   // ---- the oarfish: a long silver ribbon in a graceful S, a red fin all down its back, a red crest flowing back like a
-  // mane, two long oars, and a rounded head with a small mouth (no beak: Jaime, 12-30) ----
-  // len: body length; amp, waves: the S (waves = how many whole bends along it); cy: the middle line.
-  function oarfish(len, amp, waves, cy, o = {}) {
-    const L0 = 22, H0 = o.h0 || 19, N = 56;
-    const yAt = (u) => cy - amp * Math.cos(2 * Math.PI * waves * u), slope = (u) => amp * 2 * Math.PI * waves * Math.sin(2 * Math.PI * waves * u) / len;
-    const half = (u) => u < .08 ? H0 * (.9 + .1 * u / .08) : u < .6 ? H0 * (1 - .12 * (u - .08) / .52) : H0 * .88 * (1 - Math.pow((u - .6) / .4, 1.35)) + .9;
-    // a point along the spine (u 0..1), offset by d along its normal (d < 0 is the back, d > 0 the belly)
-    const at = (u, d = 0) => { const x = L0 + u * len, y = yAt(u), s = slope(u), k = Math.sqrt(1 + s * s); return [x - s * d / k, y + d / k]; };
-    const tan = (u) => { const s = slope(u), k = Math.sqrt(1 + s * s); return [1 / k, s / k]; };
-    const top = [], bot = [];
-    for (let i = 1; i <= N; i++) { const u = i / N; top.push(at(u, -half(u))); bot.push(at(u, half(u))); }
-    // the rounded head: a half-ellipse round the front, no snout
-    const R = half(0), [hx, hy] = at(0), [tx, ty] = tan(0), cap = [];
-    for (let j = 1; j < 12; j++) { const f = Math.PI * j / 12, a = Math.sin(f) * R * 1.05, b = Math.cos(f) * R; cap.push([hx - tx * a + ty * b, hy - ty * a - tx * b]); }
-    const tip = at(1.012, 0);
-    const outline = smooth([at(0, -R)].concat(top.slice(0, -1), [tip], bot.slice(0, -1).reverse(), [at(0, R)], cap.slice().reverse()), true);
-    // the long red fin all down the back, from behind the crest to the tail, with its rays
-    const fu0 = .05, fh = (u) => 11 * (1 - .5 * u);
-    const fb = [], ft = []; for (let i = 0; i <= 50; i++) { const u = fu0 + (1 - fu0) * i / 50; fb.push(at(u, -half(u) + 1)); ft.push(at(u, -half(u) - fh(u))); }
-    const fin = smooth(fb.concat([tip], ft.slice().reverse()), true);
-    let rays = ""; fb.forEach((p, i) => { if (o.mini && i % 2) return; const q = ft[i]; rays += `M${n(p[0])},${n(p[1])} L${n(p[0] + (q[0] - p[0]) * .86)},${n(p[1] + (q[1] - p[1]) * .86)} `; });
-    // the crest: long red rays rising from the head and sweeping back like a mane, a soft web between them
-    const crest = [], web = [];
-    const RAYS = o.mini ? [[0, 24, 26], [.07, 30, 34], [.14, 29, 40], [.21, 22, 42]] : [[0, 28, 34], [.035, 36, 44], [.07, 39, 54], [.105, 35, 62], [.14, 27, 66]];
-    RAYS.forEach(([u, up, back]) => { const [x0, y0] = at(u, -half(u) + 1.5), x1 = x0 + back * .5, y1 = y0 - up, x2 = x0 + back, y2 = y0 - up * .72;
-      crest.push(`M${n(x0)},${n(y0)} C${n(x0 - 3)},${n(y0 - up * .6)} ${n(x1 - 6)},${n(y1)} ${n(x1 + 2)},${n(y1 + 1)} S${n(x2 - 4)},${n(y2 - 5)} ${n(x2)},${n(y2)}`);
-      web.push([x1 + 1, y1 + 3]); });
-        const tips = RAYS.map(([u, up, back]) => { const [x0, y0] = at(u, -half(u) + 1.5); return Co(x0 + back, y0 - up * .72, 2.6, "#f6a08c", 1.6); }).join("");
-    // the oars: two long rays from under the head, trailing back with a little paddle on each
-    const oar = (u, dx, dy, k) => { const [x0, y0] = at(u, half(u) - 1.5), x1 = x0 + dx, y1 = y0 + dy;
-      return limb(`M${n(x0)},${n(y0)} C${n(x0 + dx * .15)},${n(y0 + dy * .75)} ${n(x0 + dx * .6)},${n(y1 + 3)} ${n(x1)},${n(y1)}`, "#ec6a52", 1.8)
-        + `<ellipse cx="${n(x1 + 3.6 * k)}" cy="${n(y1 - .6)}" rx="${n(5 * k)}" ry="${n(2.7 * k)}" fill="#f38d78" stroke="${INK}" stroke-width="1.8" transform="rotate(-8 ${n(x1)} ${n(y1)})"/>`; };
-    // its markings: soft wavy streaks across the silver and a few spots, following the curve
-    let marks = "", spots = "";
-    const step = o.mini ? .11 : .045;
-    for (let u = .12; u < .9; u += step) { const h = half(u), a = at(u, -h * .72), m = at(u, 0), b = at(u, h * .72), [ox, oy] = tan(u); marks += `M${n(a[0])},${n(a[1])} Q${n(m[0] + ox * 4)},${n(m[1] + oy * 4 - h * .36)} ${n(m[0])},${n(m[1])} Q${n(m[0] - ox * 4)},${n(m[1] - oy * 4 + h * .36)} ${n(b[0])},${n(b[1])} `; }
-    if (!o.mini) for (let u = .15; u < .86; u += .09) { const p = at(u, half(u) * .42), q = at(u + .025, -half(u) * .26); spots += C(p[0], p[1], 1.6, "#8299b6") + C(q[0], q[1], 1.2, "#8299b6"); }
-    // the darker silver along the back, as a band clipped inside
-    const backD = smooth([at(0, -R - 4)].concat(top.map((p, i) => at((i + 1) / N, -half((i + 1) / N) - 4)), [tip], top.slice().reverse().map((p, i) => at((N - i) / N, -half((N - i) / N) * .25)), [at(0, -R * .3)]), true);
-    const eyeP = at(.022, -R * .18), mouthP = at(0, R * .5), cheekP = at(.04, R * .45);
-    const mx = mouthP[0] - R * .62, my = mouthP[1];
-    return `${crest.map((d) => limb(d, "#ec6a52", 2.4)).join("")}${tips}
-      ${P(fin, "#ec6a52", 2.4)}${Ln(rays, "#c4473c", 1.3)}
-      ${oar(.03, o.mini ? 30 : 46, o.mini ? 18 : 26, 1)}${oar(.045, o.mini ? 22 : 34, o.mini ? 13 : 18, .85)}
-      ${body(outline, "#e6edf4", `${D(backD, "#c3d1e2")}${Ln(marks, "#9aaec8", 1.6)}${spots}`)}
-      ${eye(eyeP[0], eyeP[1], o.mini ? 1.6 : 1.5)}${cheek(cheekP[0], cheekP[1] + 1, 4)}${smile(mx + 2.6, my - .6, 4)}`;
+  // mane, two long oars with paddles, fine storybook scales, and a rounded head with a small smile (no beak) ----
+  function oarfish(K, mini) {
+    const RED = "#ec6a52", RED2 = "#f6957f", RIB = "#b8433a", SV = "#e6edf4", SV2 = "#c3d1e2", MK = "#9aaec8";
+    const R = mini ? K.ribbon([[14, 64], [40, 54], [70, 60], [96, 80], [122, 86], [146, 76]], K.table([[0, 9], [.03, 14], [.1, 15], [.45, 14], [.7, 10], [.88, 5.6], [1, 1.6]]), 80, 2)
+      : K.ribbon([[16, 62], [60, 50], [110, 58], [160, 76], [210, 80], [260, 66], [300, 54], [334, 56]], K.table([[0, 9], [.012, 12.2], [.04, 13.2], [.12, 13.6], [.5, 12.6], [.75, 9.6], [.9, 5.6], [1, 1.3]]), 120, 2);
+    // the long red fin all down the back
+    const fb = [], ft = [], NF = mini ? 22 : 64;
+    for (let i = 0; i <= NF; i++) { const u = .06 + .94 * i / NF, a = R.at(Math.min(.998, u)), fh = (mini ? 8 : 9.5) * (1 - .5 * u) + .8;
+      fb.push([a.top[0] + a.nm[0] * 1.5, a.top[1] + a.nm[1] * 1.5]); ft.push([a.top[0] - a.nm[0] * fh, a.top[1] - a.nm[1] * fh]); }
+    // the crest: red plumes rising from the head and sweeping back like a mane, a light dot on each tip
+    const CR = mini ? [[.0, 22, 18], [.04, 27, 26], [.08, 23, 32]] : [[0, 26, 22], [.02, 33, 32], [.04, 35, 44], [.06, 29, 54]];
+    const crest = CR.map(([u, up, back]) => { const a = R.at(u + .01), b = [a.top[0] + a.nm[0] * 2, a.top[1] + a.nm[1] * 2];
+      const pts = [b, [b[0] + back * .1, b[1] - up * .6], [b[0] + back * .5, b[1] - up], [b[0] + back, b[1] - up * .78]];
+      return K.taper(pts, mini ? 7.4 : 6.4, mini ? 4.4 : 3.6, RED, 1.8 * K.m) + K.Co(pts[3][0] + .5, pts[3][1], mini ? 3.4 : 3, RED2, 1.6 * K.m); }).join("");
+    // the oars: two long thin rays from under the head trailing back, each with a little paddle
+    const oar = (u, dx, dy, k) => { const a = R.at(u), b = [a.bot[0] - a.nm[0] * 1.5, a.bot[1] - a.nm[1] * 1.5], e = [b[0] + dx, b[1] + dy];
+      return K.taper([b, [b[0] + dx * .2, b[1] + dy * .7], [b[0] + dx * .65, b[1] + dy * 1.02], e], mini ? 4.6 : 3.8, mini ? 3.4 : 2.8, RED, 1.6 * K.m)
+        + `<ellipse cx="${K.n(e[0] + 3.8 * k)}" cy="${K.n(e[1])}" rx="${K.n(5 * k)}" ry="${K.n(2.7 * k)}" fill="${RED2}" stroke="${K.INK}" stroke-width="${K.n(1.6 * K.m)}" transform="rotate(-6 ${K.n(e[0])} ${K.n(e[1])})"/>`; };
+    // inside: the darker silver back, soft wavy streaks across the body, fine scales, the lateral line
+    const back = []; for (let i = 0; i <= 40; i++) { const a = R.at(i / 40 * 1.02 - .01); back.push(K.lerp(a.top, a.bot, -.4)); }
+    for (let i = 40; i >= 0; i--) { const a = R.at(i / 40 * 1.02 - .01); back.push(K.lerp(a.top, a.bot, .34)); }
+    let marks = ""; for (let u = .1; u < .9; u += mini ? .16 : .075) { const a = R.at(u), t = K.lerp(a.top, a.bot, .12), bt = K.lerp(a.top, a.bot, .88), m = a.p;
+      marks += `M${K.pt(t)} Q${K.pt([m[0] + a.T[0] * 4 - a.nm[0] * a.h * .4, m[1] + a.T[1] * 4 - a.nm[1] * a.h * .4])} ${K.pt(m)} Q${K.pt([m[0] - a.T[0] * 4 + a.nm[0] * a.h * .4, m[1] - a.T[1] * 4 + a.nm[1] * a.h * .4])} ${K.pt(bt)} `; }
+    const ll = [.08, .25, .45, .65, .85].map((u) => { const a = R.at(u); return K.lerp(a.top, a.bot, .62); });
+    const hd = R.at(mini ? .045 : .02), nose = R.at(0), eyeP = K.lerp(hd.top, hd.bot, .4), m0 = [nose.p[0] - nose.T[0] * 1.2 + nose.nm[0] * 3, nose.p[1] - nose.T[1] * 1.2 + nose.nm[1] * 3], m1 = K.lerp(R.at(mini ? .06 : .028).p, R.at(mini ? .06 : .028).bot, .4);
+    return `${crest}${K.ridge(fb, ft, RED, { band: RED2, rib: RIB, every: mini ? 2 : 1 })}
+      ${oar(mini ? .07 : .03, mini ? 30 : 46, mini ? 18 : 26, mini ? 1.1 : 1)}${oar(mini ? .09 : .042, mini ? 22 : 34, mini ? 12 : 17, mini ? .95 : .85)}
+      ${K.body(R.d, SV, `${K.F(K.sm(back), SV2)}${K.scalesAlong(R, .07, .96, mini ? 2.6 : 2.6, "#a9bbd2", K.CREAM)}${K.L(marks, MK, mini ? 2 : 1.5, .8)}${K.lateral(ll, "#8aa0be")}`)}
+      ${K.eye(eyeP[0] + 2, eyeP[1], mini ? 3.2 : 3.4, "#cfe0f2")}${K.mouth(`M${K.pt(m0)} Q${K.pt(K.lerp(m0, m1, .5).map((v, i) => v + (i ? 1.6 : 0)))} ${K.pt(m1)}`)}${K.blush(eyeP[0] + 7, eyeP[1] + 7, 3.2)}`;
   }
-  // the museum plate: a long graceful S; the bubble's miniature: shorter, one deeper bend
-  ART.oarfish = { box: [336, 130], art: () => oarfish(300, 17, 1.25, 84), mini: { box: [140, 112], art: () => oarfish(108, 14, .8, 74, { mini: 1 }) } };
+  ART.oarfish = { box: [340, 112], art: (K) => oarfish(K, false), mini: { box: [152, 112], art: (K) => oarfish(K, true) } };
 
   // ---- the barreleye: a clear dome over its head, and inside it one big green tube eye looking up through it like a
-  // skylight. Below it is only its nose and mouth (Jaime, 12-30: the old one read as two eyes). ----
-  ART.barreleye = { box: [124, 98], art() {
-    const B = "M12,66 C12,56 22,50 38,50 C62,50 84,56 100,62 L100,72 C84,78 62,84 38,84 C22,84 12,76 12,66Z", BR = "#8a6c5c", DK = "#6d5446", LT = "#c29f88", FIN = "#d6e9ee", RIB = "#9cbcc6";
+  // skylight; below it only its two nose dots and a small mouth. A scaled brown body and big pale fins ----
+  ART.barreleye = { box: [124, 98], art(K) {
+    const BR = "#8a6c5c", DK = "#6d5446", LT = "#c29f88", SC = "#6a5244", HI = "#b08f7c", FIN = "#d6e9ee", BAND = "#eef7f8", RIB = "#8fb1bc";
+    const B = "M12,66 C12,56 22,50 38,50 C62,50 84,56 100,62 L100,72 C84,78 62,84 38,84 C22,84 12,76 12,66Z";
     const dome = "M14,58 C10,36 22,16 42,14 C60,12 74,26 76,44 C76,50 74,54 70,57 C52,53 30,53 14,58Z";
-    // the tube eye: a green barrel standing up, its bright lens on top, the cast's eye inside looking up
-    const ex = 40, ey = 26, ew = 17, eh = 29;
+    const ex = 40, ey = 25, ew = 16, eh = 30;
     const tube = `M${ex - ew / 2},${ey + eh} L${ex - ew / 2},${ey + 5} C${ex - ew / 2},${ey - 3} ${ex + ew / 2},${ey - 3} ${ex + ew / 2},${ey + 5} L${ex + ew / 2},${ey + eh}Z`;
-    return `${fan([98, 62], [98, 72], [[108, 52], [116, 56], [119, 67], [116, 78], [108, 82]], FIN, RIB, { band: "#eef7f8", dip: -.25, tail: 1 })}
-      ${fan([66, 52], [84, 56], [[70, 40], [77, 37], [84, 41], [88, 50]], FIN, RIB, { dip: -.2 })}
-      ${fan([62, 81], [80, 77], [[60, 92], [69, 96], [80, 91], [86, 82]], FIN, RIB, { dip: -.2 })}
-      ${body(B, BR, `${D("M0,40 H110 V60 C80,58 40,56 0,58Z", DK)}${D("M0,74 C30,84 70,84 104,70 L104,96 L0,96Z", LT)}${scales(46, 98, 60, 78, DK, 3.2)}`)}
-      ${fan([44, 66], [44, 72], [[60, 70], [72, 80], [74, 90], [62, 90], [50, 82]], FIN, RIB, { band: "#eef7f8", dip: -.2 })}
-      ${P(tube, "#6fc77e", 2.4)}${clip(tube, `${D(`M${ex - ew / 2 - 2},${ey + 18} H${ex + ew / 2 + 2} V${ey + eh + 2} H${ex - ew / 2 - 2}Z`, "#57ad69")}${Ln(`M${ex - ew / 2 + 3},${ey + 9} V${ey + eh - 2}`, "#a8eaa4", 2)}`)}
-      ${P(`M${ex - ew / 2 + 1},${ey + 4.5} C${ex - ew / 2 + 1},${ey - 4} ${ex + ew / 2 - 1},${ey - 4} ${ex + ew / 2 - 1},${ey + 4.5} C${ex + 3},${ey + 7} ${ex - 3},${ey + 7} ${ex - ew / 2 + 1},${ey + 4.5}Z`, "#c8f5a6", 1.8)}
-      ${eye(ex + 1, ey + 9, 1.15, "#eaffd8")}
-      ${D(dome, "#e3f6f8", .42)}${Ln("M21,34 C25,24 32,19 40,18", CREAM, 2.6, .9)}${Ln("M64,24 C68,28 70,32 71,36", CREAM, 1.8, .6)}
-      <path d="${dome}" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
-      ${cheek(27, 69, 3.6)}${smile(16, 70, 4)}`;
+    const ff = { band: BAND, rib: RIB };
+    return `${K.fin([98, 62], [98, 72], [[108, 52], [116, 56], [119, 67], [116, 78], [108, 82]], FIN, Object.assign({ tail: 1 }, ff))}
+      ${K.fin([76, 54], [92, 59], [[79, 43], [85, 40], [92, 44], [95, 53]], FIN, ff)}
+      ${K.fin([62, 81], [80, 77], [[60, 92], [69, 96], [80, 91], [86, 82]], FIN, ff)}
+      ${K.body(B, BR, `${K.F("M0,40 H110 V60 C80,58 40,56 0,58Z", DK)}${K.F("M0,74 C30,84 70,84 104,70 L104,96 L0,96Z", LT)}${K.clip("M30,0 H120 V100 H30Z", K.scales(32, 100, 52, 84, 3, SC, HI))}${K.lateral([[34, 64], [60, 65], [96, 67]], "#d9c2b2")}`)}
+      ${K.fin([46, 66], [46, 72], [[60, 70], [72, 80], [74, 90], [62, 90], [50, 82]], FIN, Object.assign({ open: 1 }, ff))}
+      ${K.F(dome, "#e3f6f8", .45)}
+      ${K.P(tube, "#6fc77e", 2 * K.m)}${K.L(`M${ex - ew / 2 + 3},${ey + 9} V${ey + eh - 3}`, "#a6e7a0", 1.6 * K.m)}
+      ${K.eye(ex, ey + 4.6, 4.6, "#c8f5a6")}
+      ${K.L("M22,30 C26,22 33,18 41,17", K.CREAM, 2.4 * K.m, .9)}${K.outline(dome, 2.3 * K.m)}
+      ${K.C(15.4, 60.6, .95 * K.m, "#4a342b")}${K.C(18.6, 59.6, .95 * K.m, "#4a342b")}${K.mouth("M11.5,67 Q14.5,70.4 18.5,68.6")}${K.blush(24, 69, 3.2)}`;
   } };
 
-  // ---- the dumbo octopus: ONE soft peach body (Jaime, 12-30: not "a fish attached to a fish"): a round mantle that
-  // flows down and flares into the webbed skirt of its arms like an umbrella, with its two ear fins on the mantle ----
-  ART.dumbo = { box: [120, 108], art() {
-    const PE = "#f6b29a", DK = "#e48c74", LT = "#ffd8c6", RIB = "#d27460", CX = 60, CY = 60;
-    const tips = [[108, 84], [94, 96], [77, 102], [60, 104], [43, 102], [26, 96], [12, 84]];
-    let skirt = ""; for (let i = 1; i < tips.length; i++) { const a = tips[i - 1], b = tips[i], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; skirt += ` Q${n(m[0] + (CX - m[0]) * .22)},${n(m[1] + (CY - m[1]) * .22)} ${b}`; }
-    const shape = `M60,8 C79,8 91,22 91,40 C91,48 89,53 91,58 C98,65 105,74 108,84${skirt} C15,74 22,65 29,58 C31,53 29,48 29,40 C29,22 41,8 60,8Z`;
-    // the arms inside the web, like the ribs of an umbrella, each from under the mantle to its tip, dotted with cirri
-    const roots = [[86, 60], [78, 63], [68, 65], [60, 66], [52, 65], [42, 63], [34, 60]];
+  // ---- the dumbo octopus: ONE soft peach body (a round mantle flowing into the webbed skirt of its arms like an
+  // umbrella), its two ear fins, the arms inside the web dotted with cirri, soft spots: no scales on soft animals ----
+  ART.dumbo = { box: [120, 108], art(K) {
+    const PE = "#f6b29a", DK = "#e48c74", LT = "#ffd8c6", RIB = "#d27460", SPOT = "#fbe1d4", CX = 60, CY = 58;
+    const tips = [[112, 86], [96, 98], [78, 104], [60, 106], [42, 104], [24, 98], [8, 86]];
+    let web = ""; for (let i = 1; i < tips.length; i++) { const a = tips[i - 1], b = tips[i], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; web += ` Q${K.n(m[0] + (CX - m[0]) * .26)},${K.n(m[1] + (CY - m[1]) * .26)} ${b}`; }
+    const shape = `M60,8 C77,8 88,22 88,40 C88,48 86,53 88,58 C98,64 108,74 112,86${web} C12,74 22,64 32,58 C34,53 32,48 32,40 C32,22 43,8 60,8Z`;
+    const ear = (s) => `M${60 + s * 24},${30} C${60 + s * 34},${14} ${60 + s * 50},${12} ${60 + s * 54},${22} C${60 + s * 57},${32} ${60 + s * 44},${40} ${60 + s * 27},${40}Z`;
+    const earIn = (s) => K.F(`M${60 + s * 27},${33} C${60 + s * 36},${22} ${60 + s * 46},${20} ${60 + s * 49},${25} C${60 + s * 50},${31} ${60 + s * 42},${36} ${60 + s * 30},${37}Z`, LT) + K.L(`M${60 + s * 30},${35} L${60 + s * 46},${26} M${60 + s * 30},${37.5} L${60 + s * 48},${32}`, RIB, 1.2 * K.m, .7);
+    const roots = [[82, 62], [75, 65], [67, 67], [60, 68], [53, 67], [45, 65], [38, 62]];
     let arms = "", cirri = "";
-    tips.forEach(([x1, y1], i) => { const [x0, y0] = roots[i], cx = x0 + (x1 - x0) * .2, cy = y0 + (y1 - y0) * .6;
-      arms += `M${x0},${y0} Q${n(cx)},${n(cy)} ${n(x1 + (x0 - x1) * .06)},${n(y1 - 3)} `;
-      for (let u = .3; u < .9; u += .2) { const a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c2 = u * u; cirri += C(a * x0 + b * cx + c2 * x1, a * y0 + b * cy + c2 * (y1 - 3), 1.3, LT); } });
-    const curl = (x, y, dir) => limb(`M${x},${y - 4} c${dir * .5},5 ${dir * 4},8 ${dir * 7},5 c${dir * 1.6},-2 ${dir * .2},-4.6 ${dir * -2},-3.4`, PE, 2);
-    const ear = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s} 1)">${P("M2,2 C-4,-12 -18,-19 -27,-12 C-33,-5 -26,8 -10,9 C-4,9 0,6 2,2Z", PE, 2.6)}${D("M-6,-3 C-12,-10 -20,-13 -24,-10 C-21,-4 -14,0 -6,-3Z", LT)}${Ln("M-3,1 L-21,-7 M-4,4 L-23,1 M-2,-2 L-15,-12", RIB, 1.4)}</g>`;
-    return `${curl(108, 84, 1)}${curl(94, 96, 1)}${curl(77, 102, 1)}${curl(43, 102, -1)}${curl(26, 96, -1)}${curl(12, 84, -1)}
-      ${ear(35, 32, 1)}${ear(85, 32, -1)}
-      ${body(shape, PE, `${D("M0,82 C30,94 90,94 120,82 V110 H0Z", DK)}${D("M26,8 C40,0 80,0 94,8 C88,22 76,28 60,28 C44,28 32,22 26,8Z", LT)}
-        ${Ln(arms, RIB, 1.7)}${cirri}${C(47, 22, 2.4, "#ffe6d8")}${C(70, 19, 1.8, "#ffe6d8")}${C(59, 31, 1.4, "#ffe6d8")}`)}
-      ${eye(50, 46, 1.05)}${eye(70, 46, 1.05)}${cheek(43, 53, 3.4)}${cheek(77, 53, 3.4)}${smile(60, 52, 5)}`;
+    tips.forEach(([x1, y1], i) => { const [x0, y0] = roots[i], cx = x0 + (x1 - x0) * .25, cy = y0 + (y1 - y0) * .62; arms += `M${x0},${y0} Q${K.n(cx)},${K.n(cy)} ${K.n(x0 + (x1 - x0) * .9)},${K.n(y0 + (y1 - y0) * .9)} `;
+      if (!K.mini) for (let u = .3; u < .85; u += .18) { const t = u, x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1 * .9 + t * t * x0 * .1, y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y1 * .9 + t * t * y0 * .1; cirri += K.C(x, y, 1.2, LT); } });
+    const inside = `${K.F("M0,74 C30,82 90,82 120,74 V110 H0Z", DK)}${K.F("M28,10 C40,4 80,4 92,10 C86,20 74,24 60,24 C46,24 34,20 28,10Z", LT)}${K.L(arms, RIB, 1.7 * K.m, .8)}${cirri}${K.skin(36, 84, 14, 56, 4.2, SPOT, .9)}`;
+    return `${K.unite([[ear(-1), PE, earIn(-1)], [ear(1), PE, earIn(1)], [shape, PE, inside]])}
+      ${K.eye(49, 44, 3.6, "#e9b27a")}${K.eye(71, 44, 3.6, "#e9b27a")}${K.blush(42, 53, 3.4)}${K.blush(78, 53, 3.4)}${K.smile(60, 52, 6)}`;
   } };
 
-  // ---- the vampire squid: ONE deep red body (Jaime, 12-30: well joined): a tall mantle with two little ear fins that
-  // flares into a cloak of webbed arms, dark at their tips, pale soft spines inside; big blue eyes ----
-  function vampiresquid(mini) {
-    const RD = mini ? "#c95a64" : "#b04a58", DK = "#84303f", LT = "#d97a80", TIP = "#3f2433", RIB = "#7a2a38", CX = 60, CY = 58;
-    const tips = [[114, 94], [98, 106], [79, 112], [60, 114], [41, 112], [22, 106], [6, 94]];
-    let cape = ""; for (let i = 1; i < tips.length; i++) { const a = tips[i - 1], b = tips[i], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; cape += ` Q${n(m[0] + (CX - m[0]) * .3)},${n(m[1] + (CY - m[1]) * .3)} ${b}`; }
-    const shape = `M60,5 C73,5 81,20 81,38 C81,47 80,52 83,57 C96,64 108,78 114,94${cape} C12,78 24,64 37,57 C40,52 39,47 39,38 C39,20 47,5 60,5Z`;
-    const roots = [[80, 60], [74, 63], [67, 65], [60, 66], [53, 65], [46, 63], [40, 60]];
+  // ---- the vampire squid: deep red, a cloak of webbed arms lined with soft pale spines and dark tips, two little ear
+  // fins with a light at each base, and big blue eyes. Soft skin dots, no scales ----
+  ART.vampiresquid = { box: [120, 118], art(K) {
+    const RD = K.mini ? "#c95a64" : "#b04a58", DK = "#84303f", LT = "#d97a80", TIP = "#3f2433", RIB = "#7a2a38", SP = "#f3d6d2";
+    const mantle = "M38,54 C34,30 45,10 60,8 C75,10 86,30 82,54Z";
+    const tips = [[110, 92], [92, 100], [75, 104], [60, 105], [45, 104], [28, 100], [10, 92]], CX = 60, CY = 60;
+    let web = ""; for (let i = 1; i < tips.length; i++) { const a = tips[i - 1], b = tips[i], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; web += ` Q${K.n(m[0] + (CX - m[0]) * .3)},${K.n(m[1] + (CY - m[1]) * .3)} ${b}`; }
+    const cloak = `M60,44 C76,44 88,50 96,60 C104,70 108,80 110,92${web} C12,80 16,70 24,60 C32,50 44,44 60,44Z`;
+    const fin = (s) => `M${60 + s * 18},24 C${60 + s * 24},14 ${60 + s * 34},12 ${60 + s * 37},18 C${60 + s * 39},24 ${60 + s * 32},30 ${60 + s * 20},31Z`;
+    const roots = [[84, 58], [77, 61], [68, 63], [60, 64], [52, 63], [43, 61], [36, 58]];
     let arms = "", spines = "";
-    tips.forEach(([x1, y1], i) => { const [x0, y0] = roots[i], cx = x0 + (x1 - x0) * .25, cy = y0 + (y1 - y0) * .62;
-      arms += `M${x0},${y0} Q${n(cx)},${n(cy)} ${x1},${y1} `;
-      for (let u = .32; u < .86; u += .17) { const a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c2 = u * u, x = a * x0 + b * cx + c2 * x1, y = a * y0 + b * cy + c2 * y1; spines += `M${n(x - 1.8)},${n(y - .4)} L${n(x + 1.8)},${n(y + .4)} `; } });
-    const dark = tips.map(([x, y]) => C(x + (CX - x) * .04, y - 2, 7, TIP)).join("");
-    const fin = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s} 1)">${P("M2,2 C-3,-8 -14,-13 -19,-7 C-22,0 -13,7 2,5Z", RD, 2.4)}${Ln("M-1,1 L-13,-5 M-1,3 L-14,0", RIB, 1.3)}</g>`;
-    return `${fin(42, 20, 1)}${fin(78, 20, -1)}
-      ${body(shape, RD, `${D("M0,86 C30,96 90,96 120,86 V120 H0Z", DK)}${dark}${D("M30,5 C44,-2 76,-2 90,5 C84,18 72,22 60,22 C48,22 36,18 30,5Z", LT)}
-        ${Ln(arms, RIB, 1.8)}${mini ? "" : Ln(spines, "#f3d6d2", 1.6)}${C(51, 15, 1.8, "#e89aa0")}${C(68, 13, 1.5, "#e89aa0")}${C(60, 30, 1.4, "#e89aa0")}`)}
-      ${glow(41, 27, 1.8, "#bfe6ff", "#eef8ff")}${glow(79, 27, 1.8, "#bfe6ff", "#eef8ff")}
-      ${C(51, 45, mini ? 7 : 5.8, "#9fc8ef")}${C(69, 45, mini ? 7 : 5.8, "#9fc8ef")}${eye(51, 45, mini ? 1.4 : 1.15)}${eye(69, 45, mini ? 1.4 : 1.15)}${cheek(44, 54, 3.2)}${cheek(76, 54, 3.2)}${smile(60, 54, 4.6)}`;
-  }
-  ART.vampiresquid = { box: [120, 118], art: () => vampiresquid(false), mini: { box: [120, 118], art: () => vampiresquid(true) } };
-
-  // ---- the lanternfish: the aquarium's own lanternfish (its scenery plaything), as a specimen: rows of little lights ----
-  const LANTERN_LIGHTS = [[32, 59.5, 1], [43, 62, 1], [54, 62.2, 1], [65, 59.8, 1], [76, 55.6, .95], [86, 51, .85], [50, 52, .85], [62, 51.4, .85], [74, 48.6, .8], [16, 52, .9]];
-  ART.lanternfish = { box: [120, 78], art() {
-    const B = "M11,40 C11,26 24,19 42,20 C62,21 80,29 92,36 L92,45 C80,51 62,59 42,60 C24,61 11,54 11,40Z", BL = "#7ea3dc", DK = "#5679b6", SV = "#e2ebf6", FIN = "#8fb0dc", RIB = "#4a6aa4";
-    const L = (x, y, k) => glow(x, y - 6, 2.2 * k, "#8ff3ff", "#f6ffff");
-    return `${fan([90, 36], [90, 45], [[100, 24], [110, 15], [116, 20], [109, 34], [106, 40.5], [109, 47], [116, 61], [110, 66], [100, 57]], FIN, RIB, { band: "#b6cdec", tail: 1 })}
-      ${fan([38, 21], [60, 22], [[40, 9], [47, 4], [55, 5], [61, 11]], FIN, RIB, { band: "#b6cdec" })}
-      ${P("M72,28 C73,22 78,20 81,22 C80,25 79,28 79,31Z", FIN, 2.6)}
-      ${fan([62, 57], [80, 51], [[63, 66], [71, 69], [79, 65], [85, 58]], FIN, RIB)}
-      ${body(B, BL, `${D("M0,2 H110 V30 C80,24 40,22 0,30Z", DK)}${D("M0,46 C30,54 70,54 100,42 L100,84 L0,84Z", SV)}${scales(40, 90, 30, 44, "#3f5f98", 3.4)}${D("M5,10 H32 C36,24 36,52 31,66 H5Z", BL)}${D("M5,10 H32 C34,18 35,24 35.5,30 C26,28 14,30 5,34Z", DK)}${D("M5,46 C14,51 24,54 32,54 L31,66 H5Z", SV)}`)}
-      ${gill(32, 26, 56, "#3f5f98")}${pec(42, 41, "#c4d8f2", RIB, .9)}
-      ${eye(23, 35.5, 1.15)}${cheek(25, 44.5, 3.4)}${smile(17.5, 44.5, 4.4)}
-      ${LANTERN_LIGHTS.map(([x, y, k]) => L(x, y, k)).join("")}`;
+    tips.forEach(([x1, y1], i) => { const [x0, y0] = roots[i]; arms += `M${x0},${y0} L${K.n(x0 + (x1 - x0) * .92)},${K.n(y0 + (y1 - y0) * .92)} `;
+      if (!K.mini) for (let u = .3; u < .86; u += .17) { const x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u, dx = (y1 - y0), dy = -(x1 - x0), l = Math.hypot(dx, dy); spines += `M${K.n(x - dx / l * 1.8)},${K.n(y - dy / l * 1.8)} L${K.n(x + dx / l * 1.8)},${K.n(y + dy / l * 1.8)} `; } });
+    const tipDots = tips.map(([x, y]) => K.Co(x + (CX - x) * .06, y - 1.5, K.mini ? 3 : 2.5, TIP, 1.4 * K.m)).join("");
+    return `${K.unite([[fin(-1), RD, K.L(`M${60 - 22},26 L${60 - 33},18 M${60 - 22},28.5 L${60 - 35},24`, RIB, 1.2 * K.m, .7)], [fin(1), RD, K.L(`M${60 + 22},26 L${60 + 33},18 M${60 + 22},28.5 L${60 + 35},24`, RIB, 1.2 * K.m, .7)],
+        [cloak, RD, `${K.F("M0,84 C30,90 90,90 120,84 V120 H0Z", DK)}${K.L(arms, RIB, 1.7 * K.m, .8)}${K.L(spines, SP, 1.5, .9)}`],
+        [mantle, RD, `${K.F("M30,8 C44,2 76,2 90,8 C84,20 72,22 60,22 C48,22 36,20 30,8Z", LT)}${K.skin(40, 80, 14, 52, 4, "#e89aa0", .9)}`]])}
+      ${tipDots}
+      ${K.glow(40, 30, 1.8, "#bfe6ff", "#eef8ff")}${K.glow(80, 30, 1.8, "#bfe6ff", "#eef8ff")}
+      ${K.eye(50, 45, 4.4, "#9fc8ef")}${K.eye(70, 45, 4.4, "#9fc8ef")}${K.blush(42, 55, 3.2)}${K.blush(78, 55, 3.2)}${K.smile(60, 55, 5)}`;
   } };
 
-  // ---- the comb jelly: a clear egg with eight rainbow comb rows, two long feathery tentacles ----
-  function combjelly(mini) {
-    const BODY = "M46,6 C64,6 74,24 74,42 C74,62 62,74 46,74 C30,74 18,62 18,42 C18,24 28,6 46,6Z";
+  // ---- the lanternfish: a small blunt fish with a big eye, big woodblock scales, a forked tail, the little adipose fin,
+  // and rows of tiny lights along its tummy and flank ----
+  const LANTERN_LIGHTS = [[32, 53.5, 1], [43, 56, 1], [54, 56.2, 1], [65, 53.8, 1], [76, 49.6, .95], [86, 45, .85], [50, 46, .85], [62, 45.4, .85], [74, 42.6, .8], [16, 46, .9]];
+  ART.lanternfish = { box: [120, 78], art(K) {
+    const B = "M11,40 C11,26 24,19 42,20 C62,21 80,29 92,36 L92,45 C80,51 62,59 42,60 C24,61 11,54 11,40Z", BL = "#7ea3dc", DK = "#5679b6", SV = "#e2ebf6", FIN = "#8fb0dc", BAND = "#b6cdec", SC = "#4d6fae", HI = "#a9c3ea";
+    const lights = (K.mini ? LANTERN_LIGHTS.filter((_, i) => i % 2 === 0) : LANTERN_LIGHTS).map(([x, y, k]) => K.glow(x, y, (K.mini ? 2.6 : 2.1) * k, "#8ff3ff", "#f6ffff")).join("");
+    return `${K.fin([90, 36], [90, 45], [[100, 24], [110, 15], [116, 20], [109, 34], [106, 40.5], [109, 47], [116, 61], [110, 66], [100, 57]], FIN, { band: BAND, tail: 1 })}
+      ${K.fin([38, 21], [60, 22], [[40, 9], [47, 4], [55, 5], [61, 11]], FIN, { band: BAND })}
+      ${K.P("M72,28 C73,22 78,20 81,22 C80,25 79,28 79,31Z", FIN, K.FW)}
+      ${K.fin([62, 57], [80, 51], [[63, 66], [71, 69], [79, 65], [85, 58]], FIN, { band: BAND })}
+      ${K.body(B, BL, `${K.F("M0,2 H110 V30 C80,24 40,22 0,30Z", DK)}${K.F("M0,46 C30,54 70,54 100,42 L100,84 L0,84Z", SV)}${K.clip("M33,0 H110 V84 H33Z", K.scales(34, 92, 18, 60, 3, SC, HI))}${K.lateral([[36, 36], [60, 36], [88, 40]], "#e2ebf6")}`)}
+      ${K.outline("M32,26 C36,34 36,46 31,55", 1.9 * K.m)}
+      ${K.fin([42, 40], [42, 45], [[50, 39], [56, 42], [57, 46], [52, 49], [46, 48]], "#c4d8f2", { band: "#dfe9f7", open: 1 })}
+      ${K.eye(22, 34.5, 4.6, "#d6e4f4")}${K.mouth("M11.5,45 Q17,49 24,46.5")}${K.blush(25, 45, 3)}
+      ${lights}`;
+  } };
+
+  // ---- the comb jelly: a clear egg with eight rainbow comb rows (the storybook texture for a jelly: no scales), and
+  // two long feathery tentacles trailing below ----
+  function combjelly(K) {
+    const mini = K.mini, BODY = "M46,6 C64,6 74,24 74,42 C74,62 62,74 46,74 C30,74 18,62 18,42 C18,24 28,6 46,6Z";
     const RB = ["#ff7a96", "#ffc23d", "#52cf7c", "#4aa8ef", "#a77ee6"];
-    const row = (pts) => { let s = ""; for (let i = 0; i < pts.length - 1; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1]; s += Ln(`M${n(x0 + (x1 - x0) * .12)},${n(y0 + (y1 - y0) * .12)} L${n(x0 + (x1 - x0) * .88)},${n(y0 + (y1 - y0) * .88)}`, RB[i % RB.length], mini ? 4.6 : 3.8); } return s; };
-    const meridian = (k) => { const out = []; for (let t = .08; t <= .92; t += .07) { const a = Math.PI * t, x = 46 + k * Math.sin(a) * 27, y = 40 - Math.cos(a) * 33; out.push([x, y]); } return out; };
-    // the two long feathery tentacles, trailing and swaying, side filaments all along them
+    const row = (pts) => { let s = ""; for (let i = 0; i < pts.length - 1; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1]; s += K.L(`M${K.n(x0 + (x1 - x0) * .14)},${K.n(y0 + (y1 - y0) * .14)} L${K.n(x0 + (x1 - x0) * .86)},${K.n(y0 + (y1 - y0) * .86)}`, RB[i % RB.length], mini ? 4.4 : 3.4); } return s; };
+    const meridian = (k) => { const out = []; for (let t = .08; t <= .92; t += mini ? .1 : .07) { const a = Math.PI * t; out.push([46 + k * Math.sin(a) * 27, 40 - Math.cos(a) * 33]); } return out; };
     const tent = (x, y, dir) => { const pts = mini ? [[x, y], [x + dir * 6, y + 10], [x + dir * 2, y + 20]] : [[x, y], [x + dir * 6, y + 16], [x - dir * 2, y + 32], [x + dir * 6, y + 48], [x + dir * 1, y + 64]];
-      const d = smooth(pts, false); let side = "";
-      for (let i = 0; i < (mini ? 3 : 9); i++) { const u = (i + 1) / (mini ? 4 : 10), j = Math.min(pts.length - 2, Math.floor(u * (pts.length - 1))), f = u * (pts.length - 1) - j, px = pts[j][0] + (pts[j + 1][0] - pts[j][0]) * f, py = pts[j][1] + (pts[j + 1][1] - pts[j][1]) * f, l = 8 - i * .5;
-        side += `M${n(px)},${n(py)} q${n(dir * l * .7)},${n(l * .1)} ${n(dir * l)},${n(l * .8)} `; }
-      return Ln(side, "#f6b8c8", 1.5) + limb(d, "#f6b8c8", 2.2); };
-    return `${tent(30, 60, -1)}${tent(62, 60, 1)}
-      ${D(BODY, mini ? "#b9e4ec" : "#cdeef2", .92)}${clip(BODY, `${D("M0,54 C20,64 70,64 92,54 V80 H0Z", mini ? "#a3d6e2" : "#b8e0ea")}${C(46, 46, 9, "#f7dbe6", .9)}`)}
+      const Q = K.resample(K.cr(pts, 8), mini ? 4 : 10); let side = "";
+      Q.slice(1, -1).forEach((q, i) => { const l = (mini ? 6 : 8) - i * .4; side += `M${K.pt(q)} q${K.n(dir * l * .7)},${K.n(l * .1)} ${K.n(dir * l)},${K.n(l * .8)} `; });
+      return K.L(side, "#f6b8c8", 1.5 * K.m) + K.L(K.sm(pts, false), K.INK, 2.2 * K.m + 3) + K.L(K.sm(pts, false), "#f6b8c8", 2.2 * K.m); };
+    return `${tent(30, 62, -1)}${tent(62, 62, 1)}
+      ${K.F(BODY, mini ? "#b9e4ec" : "#cdeef2", .92)}${K.clip(BODY, `${K.F("M0,54 C20,64 70,64 92,54 V80 H0Z", mini ? "#a3d6e2" : "#b8e0ea")}${K.C(46, 46, 9, "#f7dbe6", .9)}`)}
       ${row(meridian(-1))}${row(meridian(-.45))}${row(meridian(.45))}${row(meridian(1))}
-      ${Ln("M34,16 C38,12 42,10 46,10", CREAM, 2.4, .95)}
-      <path d="${BODY}" fill="none" stroke="${INK}" stroke-width="${mini ? 3.4 : 2.8}" stroke-linejoin="round"/>
-      ${Co(46, 8, 2.4, "#ffe58a", 1.6)}
-      ${eye(39.5, 44, .9)}${eye(52.5, 44, .9)}${cheek(34.5, 50, 2.8)}${cheek(57.5, 50, 2.8)}${smile(46, 49.5, 4)}`;
+      ${K.L("M33,16 C37,12 41,10 46,10", K.CREAM, 2.4 * K.m, .95)}
+      ${K.outline(BODY, K.OW)}
+      ${K.Co(46, 7.5, 2.3, "#ffe58a", 1.4 * K.m)}
+      ${K.eye(38.5, 44, 3, "#bfe6ee")}${K.eye(53.5, 44, 3, "#bfe6ee")}${K.blush(33.5, 51, 2.8)}${K.blush(58.5, 51, 2.8)}${K.smile(46, 50.5, 4.4)}`;
   }
-  ART.combjelly = { box: [92, 140], art: () => combjelly(false), mini: { box: [92, 96], art: () => combjelly(true) } };
+  ART.combjelly = { box: [92, 140], art: (K) => combjelly(K), mini: { box: [92, 96], art: (K) => combjelly(K) } };
+
 
   // ======================= the API =======================
   const byId = {}; LIST.forEach((e) => { byId[e.id] = e; });
@@ -399,7 +377,8 @@
   const ghostOf = (s, col) => s.replace(/(fill|stroke)="(#[0-9a-fA-F]{3,6}|none)"/g, (m, k, c) => (c === "none" ? m : `${k}="${col}"`)).replace(/ opacity="[\d.]+"/g, "");
   function inner(id, o = {}) {
     const a = pick(id, o.mini); if (!a) return "";
-    let s = a.art();
+    const SK = window.SEA_KIT;
+    let s = a.art(SK ? SK.hand({ mini: !!o.mini }) : null);
     if (o.ghost) s = ghostOf(s.replace(/<g class="dk-(halo|lit)">[\s\S]*?<\/g>/g, ""), o.ghost);
     return s;
   }
@@ -411,5 +390,6 @@
   }
   const ready = () => LIST.filter((e) => has(e.id));
   const kit = { INK, CREAM, CH, SW, n, P, D, Ln, C, Co, eye, cheek, smile, clip, spark, scales, body, fan, pec, gill, glow, halo, limb, dots, teeth, teethOn, smooth, lobe, band };
+  kit.story = window.SEA_KIT || null;   // the house sea style's kit (house/js/sea-kit.js): art(K) gets K = kit.story.hand({ mini })
   window.MUSEUM_DEEP = { list: LIST, ready, get: (id) => byId[id] || null, has, box, draw, inner, add, kit, TIERS, ZONES, SIZES, MARGIN: M };
 })();
