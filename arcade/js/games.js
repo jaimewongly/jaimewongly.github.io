@@ -60,6 +60,7 @@ window.ARCADE_ADDED = {
   "music-box": "2026-12-29",   // MUSIC BOX
   "raindrop-run": "2026-12-29",   // RAINDROP RUN
   "tide-pools": "2026-12-29",   // TIDE POOLS
+  "paper-plane-post": "2026-12-29",   // PAPER PLANE POST
   "trail-ride": "2026-12-28",
 };
 
@@ -158,6 +159,7 @@ window.ARCADE_KIND = {
   "music-box": "Melody logic",   // MUSIC BOX
   "raindrop-run": "Water routing",   // RAINDROP RUN
   "tide-pools": "Tide route planning",   // TIDE POOLS
+  "paper-plane-post": "Paper plane flinging",   // PAPER PLANE POST
 };
 
 // PLACE: where each game lives in the arcade town (town.html, Jaime approved 2026-12-23). Every game on the shelf
@@ -184,6 +186,7 @@ window.ARCADE_PLACE = {
   "music-box": "cottage",   // MUSIC BOX: a wind-up music box on the cottage shelf, with the other toys
   "raindrop-run": "windmill",   // RAINDROP RUN: the rain garden by the windmill
   "tide-pools": "harbour",   // TIDE POOLS: the rock pools by the harbour
+  "paper-plane-post": "harbour",   // PAPER PLANE POST: the town's post goes out by paper plane from the harbour
   "jazz-jam": "fair",   // JAZZ JAM: the band plays at the Fairground (Jaime, 2026-12-29)
   "cookie-box": "bakery", "double-bubble-frosting": "bakery", "cake-stacks": "bakery", "sweet-sleuth": "bakery", "sunny-slice": "bakery",
   "snug-lunch": "bakery",
@@ -233,6 +236,7 @@ window.ARCADE_ORDER = [
   "snowfall-stars",
   "noon-and-moon",
   "orbit-cipher",   // ORBIT CIPHER: with the other observatory puzzles
+  "paper-plane-post",   // PAPER PLANE POST: a warm peach between Orbit Cipher's blue and Teeny Golf's green, by the other flick games
   "teeny-golf",
   "racer",   // Toot Toot Rally (on the list 2026-12-28): next to the other action games
   "jazz-jam",   // JAZZ JAM: first at the Fairground (Jaime, 2026-12-29)
@@ -453,6 +457,13 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("raindrop-run-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0), p = st.reduce((a, x) => a + (x.perfect | 0), 0);
       return { stats: [n && `${n} solved`, p && `${p} on the first rain`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.pl) && g.pl.some(Boolean)) }; } },
+  // PAPER PLANE POST (2026-12-29): fold a paper plane (Dart, Glider or Looper) and flick it across town to post a letter
+  // through a friend's open window. Three neighbourhoods of six deliveries. Saves in paperplane.save (v1): best[delivery id]
+  // = fewest throws; stars from par (3 at par, 2 at one over, 1 delivered). Sound in paperplane.sound.
+  { id: "paper-plane-post", name: "Paper Plane Post", url: "/paper-plane-post/", img: "img/paper-plane-post.jpg", saves: ["paperplane."], blurb: "Pick a plane, pull back and let go. Ride the wind and post each letter through a friend's open window.", color: "#f1d1bb", tags: ["action"],
+    read: (s) => { const d = s.json("paperplane.save") || {}, b = d.best && typeof d.best === "object" ? d.best : {};
+      const n = Object.keys(b).filter((k) => typeof b[k] === "number").length;
+      return { stats: [n && `${n} of 18 delivered`], cont: n > 0 && n < 18 }; } },
   // TIDE POOLS (2026-12-29): a hermit crab collects every shell among the rock pools and gets back to its home rock;
   // every step the tide rises one and low rocks go under (currents on Medium and Hard). Endless. Saves in tide-pools-v1:
   // stats = { "<size>-<diff>": { solved, par } } (par = home in the fewest steps), games = the beach in play for each
