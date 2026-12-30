@@ -280,10 +280,10 @@ window.RAIL_THEMES = function (K) {
     function bench(x, y) { return T(x, y, rect(-12, -8, 24, 3, "#8a5c3c", 1.3, 1) + rect(-12, -13, 24, 3, "#8a5c3c", 1.3, 1) + line("M-10 -5 V0 M10 -5 V0 M-10 -13 V-5 M10 -13 V-5", IRON, 1.6)); }
     // big = one large "Baba's Yard" station nameboard at the bottom right of the yard instead of the small sign (A3)
     function bigSign(x, y) {
-      const fin = (fx) => line(`M${fx} 0 V-30`, IRON, 3) + circ(fx, -31.5, 2.4, GOLD, 1.2) + rect(fx - 3.5, -2, 7, 3, IRON, 1, 1);
-      return T(x, y, fin(-46) + fin(46) + rect(-64, -50, 128, 30, GREEN, 2.2, 4) + rect(-60, -46.5, 120, 23, "none", 0, 2.5, `stroke="${GOLD}" stroke-width="1.4"`) +
+      const fin = (fx) => line(`M${fx} 0 V-30`, IRON, 3) + circ(fx, -53.5, 3.4, GOLD, 1.3) + line(`M${fx} -50 V-56`, IRON, 2.2) + rect(fx - 3.5, -2, 7, 3, IRON, 1, 1);
+      return T(x, y, fin(-46) + fin(46) + rect(-64, -50, 128, 30, GREEN, 2.2, 4) + rect(-60, -46.5, 120, 23, "none", 0, 2.5, `stroke="${GOLD}" stroke-width="2"`) +
         circ(-55, -35, 1.6, GOLD) + circ(55, -35, 1.6, GOLD) +
-        `<text x="0" y="-29.6" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="15" letter-spacing="0.9" fill="${CREAMY}">BABA'S YARD</text>`);
+        `<text x="0" y="-29.6" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="15" letter-spacing="0.9" fill="${CREAMY}">BABA'S YARD</text>`, 1.1);
     }
     function scenery(geo, r, big) {
       const p = spots(geo);
@@ -311,7 +311,7 @@ window.RAIL_THEMES = function (K) {
         s += T(40, 306, rect(-14, -16, 28, 16, "#6e5440", 1.6) + line("M-14 -11 H14 M-14 -6 H14", "#5a4434", 0.9) + path("M-17 -15 L0 -25 L17 -15 Z", SLATE, 1.6) + rect(-4, -11, 8, 11, GREEN, 1.3, 1) + rect(6, -24, 3, 6, IRON, 1) + lamp(20, 0, "#f2d38a", 0.6));
         if (!p.tt) s += T(150, 304, rect(-16, -5, 32, 5, "#6e4c36", 1.3, 1) + rect(-14, -10, 28, 5, "#7a5638", 1.3, 1) + rect(-12, -15, 24, 5, "#6e4c36", 1.3, 1));
       }
-      if (big) s += bigSign(322, p.H - 16);
+      if (big) s += bigSign(326, p.H - 24);
       s += path(`M-20 ${p.H - 8} C40 ${p.H - 16} 110 ${p.H - 12} 170 ${p.H - 15} C240 ${p.H - 18} 320 ${p.H - 11} 420 ${p.H - 15} L420 ${p.H + 20} L-20 ${p.H + 20} Z`, "#7fb35f", 1.6);
       return s;
     }
