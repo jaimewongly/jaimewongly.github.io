@@ -320,7 +320,7 @@
     if (!press || ev.pointerId !== press.id) return;
     const dx = ev.clientX - press.x, dy = ev.clientY - press.y, pr = press; press = null;
     if (Math.hypot(dx, dy) >= 24) tryDir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "E" : "W") : (dy > 0 ? "S" : "N"));
-    else tapCell(cellAt(pr));
+    else tapCell(cellAt({ clientX: pr.x, clientY: pr.y }));   // the press point (pr holds x/y, not clientX/clientY)
   });
   document.addEventListener("pointercancel", () => { press = null; });
 
@@ -694,6 +694,21 @@
       game.path = game.path.concat(sol.path);
       drawAll(true); updateStatus(); persist();
       if (instant) { record(); win(); if (show) show.finish(); }
+      return 1;
+    },
+    // the robot's tap check: a touch press and lift (no movement) on a rock next to the crab, through the real
+    // pointer handlers; throws if the crab did not move (tools/smoke/hooks.json "tap")
+    touchTap() {
+      if (!$("how-modal").hidden) closeHow();
+      $("tip-modal").hidden = true;
+      const p = P(), s = state(), m = Tide.moves(p, s.at, s.T)[0];
+      if (!m) throw new Error("no move from the crab's rock");
+      const g = layers.rocks.querySelector(`.cellg[data-i="${Tide.nb(p, s.at, m.d)}"]`), r = g.getBoundingClientRect();
+      const o = { clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, pointerId: 7, pointerType: "touch", isPrimary: true, button: 0, bubbles: true, cancelable: true };
+      const n = game.path.length;
+      g.dispatchEvent(new PointerEvent("pointerdown", o));
+      g.dispatchEvent(new PointerEvent("pointerup", o));
+      if (game.path.length !== n + 1 || state().at !== m.to) throw new Error("a touch tap on a rock next to the crab did not move it");
       return 1;
     },
     demoWin() {
