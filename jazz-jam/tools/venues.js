@@ -493,4 +493,296 @@
       front: R(-4, 380, 398, 34, "#25304e", 0, 2.6) + L("M-4,384 H394", "#8a94a6", 2.4) + cellsF + cls("jv-a", fa) + cls("jv-b", fb),
     };
   })();
+  // ================= POP-PUNK: Kickflip Park =================
+  // a sunny skate park: the band plays in the flat of a half-pipe (concrete ramps rise at both sides, a pale riding
+  // surface down to the stage floor, steel coping, decks with a rail), a concrete wall behind with our own words
+  // sprayed on it in fat burner letters, a painted sun and stars, stickers, a skateboard and a cone on the stage edge
+  (function () {
+    const SKY = "#3d6a8c", CLOUD = "#5a84a0", CON = "#4e5862", CON2 = "#454e57", RAMPC = "#86909a", RAMP2 = "#737d86", SURF = "#b4bec6", STL = "#cfd3da";
+    const cloud = (x, y, k) => P(`M${x},${y} a${9 * k},${9 * k} 0 0 1 ${f1(14 * k)},${f1(-9 * k)} a${12 * k},${12 * k} 0 0 1 ${f1(22 * k)},${f1(2 * k)} a${8 * k},${8 * k} 0 0 1 ${f1(10 * k)},${f1(7 * k)} Z`, CLOUD, 1.8);
+    const star5 = (x, y, r, f, sw = 1.6) => P([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => { const a = (k * 36 - 90) * Math.PI / 180, rr = k % 2 ? r * .46 : r; return `${k ? "L" : "M"}${f1(x + rr * Math.cos(a))},${f1(y + rr * Math.sin(a))}`; }).join(" ") + " Z", f, sw);
+    // a sun painted on the wall, its rays swapping on the beat
+    const SX = 330, SY = 206;
+    const rays = (n0) => { let s = ""; for (let k = n0; k < 12; k += 2) { const a = (k * 30) * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a);
+      s += P(`M${f1(SX + 12 * c - 2.6 * sn)},${f1(SY + 12 * sn + 2.6 * c)} L${f1(SX + 18 * c)},${f1(SY + 18 * sn)} L${f1(SX + 12 * c + 2.6 * sn)},${f1(SY + 12 * sn - 2.6 * c)} Z`, "#e8b040", 1.3); } return s; };
+    // a concrete ramp at each side: the side face, a pale riding surface down to the stage floor, steel coping, a deck with a rail
+    const CURVE = (X) => `M${X(32)},202 C${X(34)},300 ${X(72)},374 ${X(138)},380`;
+    const ramp = (m) => { const X = (x) => (m > 0 ? x : 390 - x);
+      return P(`M${X(-4)},198 H${X(32)} C${X(34)},300 ${X(72)},374 ${X(138)},380 H${X(-4)} Z`, RAMPC, 2.4)
+        + L(`M${X(-4)},250 H${X(36)} M${X(-4)},310 H${X(50)}`, RAMP2, 1.6)
+        + L(CURVE(X), INK, 11) + L(CURVE(X), SURF, 7)
+        + R(m > 0 ? -4 : 358, 194, 36, 8, "#6a747c", 2, 2) + `<circle cx="${X(33)}" cy="200" r="5" fill="${STL}" ${S(1.6)}/>`
+        + L(`M${X(4)},194 V172 M${X(24)},194 V172 M${X(-4)},174 H${X(28)}`, INK, 4.2) + L(`M${X(4)},194 V172 M${X(24)},194 V172 M${X(-4)},174 H${X(28)}`, STL, 2); };
+    let joints = ""; for (let x = 66; x < 390; x += 64) joints += L(`M${x},190 V380`, CON2, 1.6);
+    let ties = ""; for (let x = 34; x < 390; x += 64) for (let y = 204; y < 380; y += 40) ties += `<circle cx="${x}" cy="${y}" r="1.6" fill="${CON2}"/><circle cx="${x + 20}" cy="${y}" r="1.6" fill="${CON2}"/>`;
+    const back = R(0, 0, 390, 380, SKY, 0, 0)
+      + cloud(40, 110, 1.4) + cloud(230, 70, 1.2) + cloud(300, 140, 1) + cloud(130, 150, .8)
+      // the concrete wall, its words, a painted sun and star
+      + R(-4, 186, 398, 194, CON, 0, 2.4) + joints + ties + R(-4, 182, 398, 8, "#6a747c", 2, 2.2)
+      + cls("jv-a", rays(0)) + cls("jv-b", rays(1)) + `<circle cx="${SX}" cy="${SY}" r="9" fill="#e8b040" ${S(1.8)}/>`
+      + cls("jv-a", star5(62, 208, 9, "#ff9fb2")) + cls("jv-b", star5(62, 208, 9, "#8fdc9a"))
+      + L("M6,14 V196 M384,14 V196", INK, 6) + L("M6,14 V196 M384,14 V196", STL, 3)
+      + ramp(1) + ramp(-1)
+      // stickers on the ramp faces, and a sprayed word
+      + star5(14, 230, 7, "#ffd45e") + heart(18, 290, 7, "#ff7a6b") + R(4, 334, 30, 16, "#8fc6f0", 3, 1.6, ` transform="rotate(-8 19 342)"`) + star5(19, 342, 5, "#2f3a6e", 1.1)
+      + `<text x="373" y="266" font-size="15" font-weight="800" fill="#ffd45e" stroke="${INK}" stroke-width="3" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" transform="rotate(-10 373 260)">RAD</text>`
+      + heart(372, 316, 7, "#8fdc9a")
+      + cls("jv-g4", star5(22, 260, 9, "#ffd45e") + star5(368, 236, 9, "#ffd45e") + spark(60, 240, 7, "#fff1dc") + spark(320, 244, 7, "#fff1dc"));
+    // the words on the wall in a fat burner style: a mint bubble round mustard letters with a red shadow, letter by
+    // letter, each tipped a little (drawn over the beams, so they never slice it)
+    const W = "SUNNY SIDE UP", ROT = [-7, 5, -4, 6, -5, 0, 6, -6, 4, -5, 0, -4, 7], DY = [0, -2, 1, -2, 0, 0, -1, 2, -2, 1, 0, -2, 1];
+    const mk = (fill, dx, dy, st, sw) => `<text x="${195 + dx}" y="${211 + dy}" font-size="22" font-weight="800" fill="${fill}" stroke="${st}" stroke-width="${sw}" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" letter-spacing="1.4" rotate="${ROT.join(" ")}" dy="${DY.join(" ")}">${W}</text>`;
+    const drips = [[128, 213], [163, 215], [236, 214], [266, 215]].map(([x, y]) => R(x, y, 4.6, 14, "#8fdc9a", 2.3, 1.3)).join("");
+    let kerb = ""; for (let x = 6; x < 390; x += 30) kerb += L(`M${x},${398 + (x % 60 ? 2 : -2)} q8,-3 14,0`, "#4e585f", 1.6);
+    const board = (x) => R(x + 8, 369, 9, 4, STL, 1, 1.2) + R(x + 45, 369, 9, 4, STL, 1, 1.2)
+      + `<circle cx="${x + 12}" cy="376" r="4.6" fill="#ffd45e" ${S(1.6)}/><circle cx="${x + 50}" cy="376" r="4.6" fill="#ffd45e" ${S(1.6)}/>`
+      + L(`M${x},359 Q${x + 2},365 ${x + 8},365 H${x + 54} Q${x + 60},365 ${x + 62},359`, INK, 6.4) + L(`M${x},359 Q${x + 2},365 ${x + 8},365 H${x + 54} Q${x + 60},365 ${x + 62},359`, "#ff7a6b", 3.4)
+      + L(`M${x + 6},366.6 H${x + 56}`, "#8a3a3a", 1.4);
+    G.poppunk.venue = {
+      drapes: false, valance: false, back,
+      top: R(-4, 18, 398, 9, STL, 2, 2) + [40, 120, 195, 270, 350].map((x) => R(x - 5, 15, 10, 15, "#8a94a6", 2, 1.6)).join("")
+        + `<g class="jv-name">${mk(INK, 0, 0, INK, 12.4)}${mk("#8fdc9a", 0, 0, "#8fdc9a", 8.4)}${drips}${mk("#d8503a", 2.2, 2.2, INK, 3)}${mk("#e8b040", 0, 0, INK, 3)}</g>`,
+      board: `<g transform="translate(195 112)">${L("M-46,-70 V-24 M46,-70 V-24", INK, 2.6)}${R(-76, -24, 152, 48, "#2f3a6e", 6, 2.4)}${T(0, -8, "LIVE AT THE PARK", 8.5, "#8fdc9a", { ls: 1.6, w: 800 })}${T(0, 12, "", 14, "#ffd45e", { id: "muJzName", w: 800 })}</g>`,
+      riser: RISER("#9a7048", L("M92,304 H298", INK, 6) + L("M92,304 H298", STL, 3) + L("M150,309 V385 M240,309 V385", "#7e5a3a", 1.6) + star5(120, 332, 7, "#ffd45e") + heart(272, 334, 6, "#ff9fb2")),
+      front: R(-4, 380, 398, 34, "#6a747c", 0, 2.6) + L("M-4,383 H394", INK, 6) + L("M-4,383 H394", STL, 3) + kerb,
+      over: board(10) + P("M350,380 L360,342 L370,342 L380,380 Z", "#e8873a", 2.2) + R(355, 356, 20, 7, CRM, 1, 1.4) + R(344, 376, 42, 6, "#e8873a", 2, 2),
+    };
+  })();
+
+  // ================= SKA: Gull Pier Bandstand =================
+  // a seaside pier bandstand: cream posts with lifebuoys, a coral roof with a scalloped valance, the sea, a far
+  // lighthouse and a Ferris wheel whose cabins light in turn, gulls far off that flap on the beat, the pier railing
+  // with globe lamps, a plank-topped platform, a bucket and spade, boardwalk planks for the stage front. (No checkerboard: just the sea and the pier.)
+  (function () {
+    const SKY = "#3e6a88", CLOUD = "#5684a0", SEA = "#2a5470", WAVE = "#4a7e9a", FAR = "#33586e", POST = "#e8dcc4", TEAL = "#2e7a74", CORAL = "#b8503a", PLANK = "#a07a52", PLANK2 = "#86643f";
+    const cloud = (x, y, k) => P(`M${x},${y} a${9 * k},${9 * k} 0 0 1 ${f1(14 * k)},${f1(-9 * k)} a${12 * k},${12 * k} 0 0 1 ${f1(22 * k)},${f1(2 * k)} a${8 * k},${8 * k} 0 0 1 ${f1(10 * k)},${f1(7 * k)} Z`, CLOUD, 1.8);
+    const gull = (x, y, k, up) => { const d = up ? `M${f1(x - 7 * k)},${f1(y - 4 * k)} Q${f1(x - 3 * k)},${f1(y - 6 * k)} ${x},${y} Q${f1(x + 3 * k)},${f1(y - 6 * k)} ${f1(x + 7 * k)},${f1(y - 4 * k)}`
+      : `M${f1(x - 7 * k)},${f1(y + 2 * k)} Q${f1(x - 3 * k)},${f1(y - 3 * k)} ${x},${y} Q${f1(x + 3 * k)},${f1(y - 3 * k)} ${f1(x + 7 * k)},${f1(y + 2 * k)}`;
+      return L(d, INK, 4.8) + L(d, "#e4eaee", 2.6); };
+    const GU = [[40, 186, 1.2], [70, 176, 1], [262, 180, .9], [356, 236, 1], [170, 176, .8]];
+    let waves = ""; [[20, 262], [64, 276], [36, 292], [300, 266], [340, 282], [372, 262], [120, 270], [250, 280]].forEach(([x, y]) => { waves += L(`M${x},${y} q5,-4 10,0 q5,-4 10,0`, WAVE, 2); });
+    const lamp = (x) => R(x - 3, 222, 6, 76, "#2e3a44", 2, 2) + R(x - 7, 292, 14, 6, "#2e3a44", 2, 1.8) + R(x - 6, 218, 12, 6, "#2e3a44", 2, 1.6)
+      + `<circle cx="${x}" cy="208" r="10" fill="#c9b88a" ${S(2)}/>` + cls("jv-tw", `<circle cx="${x}" cy="208" r="10" fill="#ffe08a" ${S(2)}/>`) + P(`M${x - 4},198 L${x},191 L${x + 4},198 Z`, "#2e3a44", 1.4);
+    const buoy = (x, y) => `<circle cx="${x}" cy="${y}" r="12" fill="${CORAL}" ${S(2)}/><circle cx="${x}" cy="${y}" r="9" fill="none" stroke="${POST}" stroke-width="6" stroke-dasharray="7.07 7.07"/><circle cx="${x}" cy="${y}" r="6" fill="${SEA}" ${S(1.8)}/>`;
+    // the Ferris wheel far off at the end of the pier
+    const WX = 326, WY = 212, WR = 32; let spokes = "", cab = "", ca = "", cb = "";
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, x = f1(WX + WR * Math.cos(a)), y = f1(WY + WR * Math.sin(a));
+      spokes += `M${WX},${WY} L${x},${y} `; cab += R(f1(x - 5), f1(y), 10, 8, "#4a6a7a", 2, 1.6);
+      const l = R(f1(x - 5), f1(y), 10, 8, ["#ff9a7a", "#ffe08a", "#8fdcc8", "#fff1dc"][k % 4], 2, 1.2); if (k % 2) cb += l; else ca += l; }
+    const wheel = L(`M${WX - 22},252 L${WX},${WY} L${WX + 22},252`, INK, 6) + L(`M${WX - 22},252 L${WX},${WY} L${WX + 22},252`, "#c9d4dc", 3)
+      + `<circle cx="${WX}" cy="${WY}" r="${WR}" fill="none" stroke="${INK}" stroke-width="6.4"/><circle cx="${WX}" cy="${WY}" r="${WR}" fill="none" stroke="#c9d4dc" stroke-width="3.4"/>`
+      + L(spokes, INK, 4) + L(spokes, "#c9d4dc", 2) + `<circle cx="${WX}" cy="${WY}" r="3.4" fill="${CORAL}" ${S(1.2)}/>` + cab + cls("jv-a", ca) + cls("jv-b", cb);
+    let rail = R(-4, 298, 398, 6, POST, 2, 2) + R(-4, 318, 398, 5, POST, 2, 1.8);
+    for (let x = 14; x < 390; x += 44) rail += R(x - 3, 292, 7, 48, POST, 2, 1.8);
+    const back = R(0, 0, 390, 380, SKY, 0, 0)
+      + cloud(30, 120, 1.4) + cloud(220, 90, 1.3) + cloud(300, 176, .9) + cloud(110, 196, .8)
+      + R(-4, 248, 398, 92, SEA, 0, 2) + waves
+      // a far headland and its lighthouse, the light blinking on the beat; a sailboat on the horizon
+      + P("M40,250 Q58,234 80,234 Q102,236 124,248 V250 Z", FAR, 2)
+      + P("M70,236 L73,196 L85,196 L88,236 Z", POST, 1.8) + R(76, 224, 6, 10, CORAL, 1, 1.2) + R(69, 190, 20, 6, "#2e3a44", 1, 1.4) + R(73, 179, 12, 11, "#4a6a7a", 1, 1.4)
+      + cls("jv-a", R(75, 181, 8, 7, "#ffe08a", 1, 1)) + P("M71,179 L79,171 L87,179 Z", CORAL, 1.6)
+      + wheel
+      + cls("jv-a", GU.map(([x, y, k]) => gull(x, y, k, true)).join("")) + cls("jv-b", GU.map(([x, y, k]) => gull(x, y + 2, k, false)).join(""))
+      + R(-4, 336, 398, 44, PLANK2, 0, 2.2) + rail + lamp(40) + lamp(346);
+    // the bandstand: two cream posts with teal capitals and lacy brackets
+    const post = (x) => R(x, 36, 16, 346, POST, 3, 2.2) + R(x - 3, 36, 22, 12, TEAL, 2, 2) + R(x - 3, 362, 22, 18, TEAL, 2, 2);
+    const bracket = (x, m) => L(`M${x},96 C${x + 6 * m},70 ${x + 30 * m},52 ${x + 46 * m},48`, INK, 5) + L(`M${x},96 C${x + 6 * m},70 ${x + 30 * m},52 ${x + 46 * m},48`, POST, 2.6)
+      + `<circle cx="${x + 14 * m}" cy="62" r="5" fill="none" stroke="${INK}" stroke-width="4.4"/><circle cx="${x + 14 * m}" cy="62" r="5" fill="none" stroke="${POST}" stroke-width="2"/>`;
+    let scal = ""; for (let x = -4; x < 394; x += 20) scal += P(`M${x},38 a10,10 0 0 0 20,0 Z`, POST, 1.8);
+    let planks = ""; for (let x = 18, k = 0; x < 390; x += 46, k++) planks += L(`M${x + (k % 2 ? 20 : 0)},386 V396 M${x + (k % 2 ? 0 : 20)},400 V412`, PLANK2, 1.6);
+    const bucket = P("M24,358 H46 L43,380 H27 Z", CORAL, 2) + L("M24,358 Q35,346 46,358", INK, 1.8) + R(22, 355, 26, 5, "#c86a50", 2, 1.6)
+      + L("M50,380 L56,350", INK, 4.4) + L("M50,380 L56,350", "#c9a87a", 2.2) + P("M51,352 Q49,340 56,334 Q64,340 61,352 Z", "#8fc6f0", 1.8) + R(46, 376, 10, 4, "#c9a87a", 1.5, 1.2);
+    G.ska.venue = {
+      drapes: false, valance: false, back,
+      top: post(4) + post(370) + L("M12,48 V246 M378,48 V246", INK, 1.6) + buoy(12, 258) + buoy(378, 258) + bracket(20, 1) + bracket(370, -1) + R(-4, 12, 398, 26, CORAL, 2, 2.4) + L("M-4,20 H394", "#c86a50", 2) + scal,
+      board: `<g transform="translate(195 112)">${L("M-46,-70 V-24 M46,-70 V-24", INK, 2.6)}${R(-76, -24, 152, 48, TEAL, 8, 2.4)}${T(0, -8, "TODAY ON THE PIER", 8.5, POST, { ls: 1.6, w: 800 })}${T(0, 12, "", 14, "#ffe08a", { id: "muJzName", w: 800 })}</g>`,
+      // the bandstand's platform: a plank top over a sand skirt with little arched openings
+      riser: RISER("#a89878", R(92, 301, 206, 10, PLANK, 3, 2) + L("M96,306 H294", PLANK2, 1.2) + [104, 132, 160, 188, 216, 244, 272].map((x) => P(`M${x},360 V330 a7,7 0 0 1 14,0 V360 Z`, "#2e4a50", 1.6)).join("") + L("M92,366 H298", "#8a7a5e", 1.6)),
+      front: R(-4, 380, 398, 34, PLANK, 0, 2.6) + L("M-4,383 H394", POST, 2.6) + L("M-4,398 H394", PLANK2, 1.6) + planks,
+      over: bucket,
+    };
+  })();
+
+  // ================= FUNK & DISCO: The Glide Rink =================
+  // a roller-disco: a dark rink hall, a mirror ball of flat facets that sparkle on the beat (drawn over the beams),
+  // light flecks from it on the walls, a skate cubby with skates, the rink barrier with skates on the rail, an ALL
+  // SKATE sign whose bulbs chase, and a light-up floor of flat tiles on the riser and the stage front
+  (function () {
+    const WALL = "#2b2226", GOLDC = "#e0b04a", BAR = "#8e3a2a", LIT = ["#fff1dc", "#8fdcc8", "#ffd45e", "#ff9fb2"];
+    const skate = (x, y, c) => P(`M${x},${y - 18} H${x + 9} V${y - 9} C${x + 15},${y - 9} ${x + 20},${y - 7} ${x + 20},${y - 2} V${y} H${x} Z`, c, 1.8) + L(`M${x + 2},${y - 14} H${x + 7} M${x + 2},${y - 10} H${x + 7}`, INK, 1.2)
+      + R(x - 1, y, 22, 3.4, "#e8dcc4", 1, 1.2) + `<circle cx="${x + 4}" cy="${y + 6.4}" r="3.2" fill="${GOLDC}" ${S(1.2)}/><circle cx="${x + 16}" cy="${y + 6.4}" r="3.2" fill="${GOLDC}" ${S(1.2)}/><circle cx="${x + 22}" cy="${y + 1}" r="2.2" fill="#ff9fb2" ${S(1)}/>`;
+    // light flecks from the ball: two sets, swapped on the beat, plus a big burst at groove 4
+    const FA = [[22, 186], [70, 214], [36, 262], [318, 182], [366, 230], [130, 182], [254, 190]], FB = [[50, 180], [18, 230], [80, 250], [348, 196], [320, 252], [160, 194], [232, 176]];
+    const flecks = (pts, k) => pts.map(([x, y], i) => spark(x, y, 4.4, LIT[(i + k) % 4], 1.2)).join("");
+    // the cubby: two by two, a skate in each
+    const cub = R(8, 196, 80, 86, "#6b4636", 3, 2.4) + R(13, 201, 33, 36, "#3a2a26", 2, 1.6) + R(50, 201, 33, 36, "#3a2a26", 2, 1.6) + R(13, 241, 33, 36, "#3a2a26", 2, 1.6) + R(50, 241, 33, 36, "#3a2a26", 2, 1.6)
+      + skate(18, 226, "#ff9fb2") + skate(55, 226, "#8fdcc8") + skate(18, 266, "#fff1dc") + skate(55, 266, "#ffad5c");
+    // the ALL SKATE sign, its border bulbs chasing
+    let sb = "", sa = "", sbb = ""; const bulbs = []; for (let x = 308; x <= 380; x += 9) bulbs.push([x, 202], [x, 250]); for (let y = 211; y <= 241; y += 10) bulbs.push([304, y], [384, y]);
+    bulbs.forEach(([x, y], i) => { sb += `<circle cx="${x}" cy="${y}" r="2.6" fill="#5a3a2a" ${S(1)}/>`; const l = `<circle cx="${x}" cy="${y}" r="2.6" fill="${i % 2 ? GOLDC : "#fff1dc"}" ${S(1)}/>`; if ((i >> 1) % 2) sbb += l; else sa += l; });
+    const sign = R(300, 198, 88, 56, "#6a2a2a", 6, 2.4) + sb + cls("jv-a", sa) + cls("jv-b", sbb) + T(344, 222, "ALL", 13, GOLDC, { w: 800, ls: 2 }) + T(344, 241, "SKATE", 15, "#fff1dc", { w: 800, ls: 1 });
+    const back = R(0, 0, 390, 380, WALL, 0, 0) + R(-4, 150, 398, 6, "#3a2e32", 0, 0)
+      + cls("jv-a", flecks(FA, 0)) + cls("jv-b", flecks(FB, 2))
+      + cub + sign
+      + R(-4, 316, 398, 64, BAR, 0, 2.4) + L("M-4,346 H394", "#76301f", 1.6) + R(-4, 308, 398, 9, GOLDC, 3, 2.2)
+      + skate(34, 298.6, "#8fdcc8") + skate(334, 298.6, "#ff9fb2")
+      + cls("jv-g4", [[60, 300], [100, 206], [300, 290], [372, 280], [40, 160], [350, 160], [196, 230]].map(([x, y], i) => spark(x, y, 8, LIT[i % 4], 1.6)).join(""));
+    // the mirror ball: rows of flat facets, narrower toward the edge, in three greys; a few light up on the beat
+    const bx = 195, by = 190, br = 19; let fac = "", fa = "", fb = "";
+    for (let r = 0, y = by - br; y < by + br - .1; r++, y += br * 2 / 6) {
+      const h = br * 2 / 6, yc = y + h / 2, hw = Math.sqrt(Math.max(br * br - (yc - by) ** 2, 9)), n = Math.max(2, Math.round(hw * 2 / 6.4)), w = hw * 2 / n;
+      for (let c = 0; c < n; c++) {
+        const x = f1(bx - hw + c * w), q = `<rect x="${x}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}"`;
+        fac += `${q} fill="${["#8a94a6", "#b8c0cc", "#a2abb8"][(c + r) % 3]}" stroke="#5a6270" stroke-width=".8"/>`;
+        if ((c * 3 + r * 5) % 7 === 0) fa += `${q} fill="${LIT[(c + r) % 4]}" stroke="#5a6270" stroke-width=".8"/>`;
+        if ((c * 3 + r * 5) % 7 === 3) fb += `${q} fill="${LIT[(c + r + 1) % 4]}" stroke="#5a6270" stroke-width=".8"/>`;
+      }
+    }
+    const ball = `<defs><clipPath id="jvBallF"><circle cx="${bx}" cy="${by}" r="${br}"/></clipPath></defs>` + L(`M${bx},30 V${by - br - 4}`, INK, 3) + L(`M${bx},30 V${by - br - 4}`, "#cfd3da", 1.4) + R(bx - 4, by - br - 6, 8, 6, "#8a94a6", 1, 1.4)
+      + `<g clip-path="url(#jvBallF)">${fac}${cls("jv-a", fa)}${cls("jv-b", fb)}</g><circle cx="${bx}" cy="${by}" r="${br}" fill="none" ${S(2.4)}/>`;
+    // the light-up floor: two rows of flat tiles, each its own colour (not a checkerboard), lit in turn on the beat
+    const TC = ["#e8873a", "#3a8f86", "#ff9fb2", "#ffd45e", "#8fdcc8"], TD = ["#5a3a2e", "#2e4a48", "#5a3a44", "#5a4a2e", "#2e4a44"];
+    let tiles = "", ta = "", tb = "";
+    for (let row = 0; row < 2; row++) for (let k = 0; k < 17; k++) {
+      const x = f1(-3 + k * 23.4 + (row ? 11.7 : 0)), y = 386 + row * 13, h = (k * 2 + row * 3) % 5;
+      tiles += R(x, y, 21, 11, TD[h], 2, 1.4); const l = R(x, y, 21, 11, TC[h], 2, 1.4);
+      if ((k + row * 2) % 3 === 0) ta += l; else if ((k + row * 2) % 3 === 1) tb += l;
+    }
+    // the riser lights up too: three rows of tiles
+    let rt = "", ra = "", rb = "";
+    for (let row = 0; row < 3; row++) for (let k = 0; k < 9; k++) {
+      const x = 98 + k * 22.2, y = 314 + row * 22, h = (k * 3 + row * 2) % 5;
+      rt += R(f1(x), y, 20, 19, TD[h], 2.4, 1.4); const l = R(f1(x), y, 20, 19, TC[h], 2.4, 1.4);
+      if (row < 2) continue; if (k % 2 === 0) ra += l; else rb += l;
+    }
+    G.funk.venue = {
+      drapes: false, valance: false, back,
+      top: R(-4, 16, 398, 14, "#3a3036", 2, 2.2) + L("M-4,23 H394", GOLDC, 2) + ball,
+      board: `<g transform="translate(195 112)">${R(-78, -26, 156, 50, "#6a2a2a", 8, 2.4)}${R(-70, -19, 140, 36, "#2b2226", 4, 1.6)}${T(0, -6, "ON THE RINK", 8.5, GOLDC, { ls: 1.8, w: 800 })}${T(0, 11, "", 13, "#fff1dc", { id: "muJzName", w: 800 })}</g>`,
+      riser: RISER("#241c20", L("M92,308 H298", GOLDC, 2.6) + rt + cls("jv-b", ra) + cls("jv-a", rb)),
+      front: R(-4, 380, 398, 34, "#241c20", 0, 2.6) + L("M-4,383 H394", GOLDC, 2.4) + tiles + cls("jv-a", ta) + cls("jv-b", tb),
+    };
+  })();
+
+  // ================= LO-FI: The Rainy Room =================
+  // a bedroom studio at night: a rainy window with the town's lights (the rain falls on the beat), a mug steaming
+  // on the sill, a hanging plant, a record shelf, a desk with a sampler pad and a desk lamp, a clock and two little
+  // pictures over the band, and a sleeping cat-shaped cushion (square, stitched, a button and tassels: a cushion)
+  (function () {
+    const WALL = "#2e3640", FLOOR = "#4a3a32", WOOD = "#7a5a42", WOOD2 = "#5e4434", GLASS = "#1c2438", FRAME = "#c9b89a", LEAF = "#4f7a5a", LEAF2 = "#6a9a6a";
+    const defs = `<defs><clipPath id="jvWinL"><rect x="14" y="182" width="72" height="102"/></clipPath></defs>`;
+    let town = "", tw = "";
+    [[12, 18, 250], [30, 14, 262], [44, 20, 244], [64, 12, 258], [76, 14, 248]].forEach(([x, w, t], i) => { town += R(x, t, w, 290 - t, "#2a3452", 0, 0);
+      for (let y = t + 6; y < 280; y += 10) if ((x + y + i) % 3 === 0) tw += R(x + 4, y, 4, 4, "#a88a4e", 0, 0); });
+    const rain = (dy) => { let s = ""; for (let x = 18, k = 0; x < 92; x += 11, k++) for (let y = 184 + (k % 3) * 7 + dy; y < 284; y += 22) s += L(`M${x},${y} l-3.4,10`, "#7a98b8", 2); return s; };
+    const drops = [[24, 200], [58, 214], [40, 240], [72, 196], [66, 262], [30, 270]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="2" ry="2.8" fill="#4a5e80" ${S(.8)}/>`).join("");
+    const win = defs + R(8, 176, 84, 114, FRAME, 3, 2.4) + `<g clip-path="url(#jvWinL)">${R(14, 182, 72, 102, GLASS, 0, 0)}${P("M70,196 a9,9 0 1 0 10,13 a7,7 0 1 1 -10,-13 Z", "#e8dcc0", 1.4)}${town}${cls("jv-tw", tw)}${cls("jv-a", rain(0))}${cls("jv-b", rain(11))}${drops}</g>`
+      + L("M50,182 V284 M14,233 H86", INK, 5) + L("M50,182 V284 M14,233 H86", FRAME, 2.6) + R(4, 168, 92, 6, "#8a94a6", 2, 1.6) + R(2, 288, 98, 8, WOOD, 2, 2.2);
+    // on the sill: a little pot of succulents and a mug with steam
+    const sill = R(16, 276, 18, 12, "#c0704a", 2, 1.8) + [[19, 272], [25, 268], [31, 272]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="3.4" ry="5" fill="${LEAF2}" ${S(1.2)}/>`).join("")
+      + R(66, 274, 16, 14, "#d99a8a", 3, 1.8) + L("M82,278 q5,0 5,4 q0,4 -5,4", INK, 1.8) + cls("jv-tw", L("M70,270 q-3,-5 0,-9 q3,-4 0,-8 M77,270 q-3,-5 0,-9", "#c9d2da", 1.6));
+    // the wall over the band: a round clock and two little pictures
+    const clock = `<circle cx="195" cy="192" r="13" fill="#f3e2c4" ${S(2.2)}/>` + L("M195,192 V184 M195,192 L201,195", INK, 2);
+    const pic = (x, y, art) => R(x, y, 26, 22, WOOD, 2, 2) + R(x + 3, y + 3, 20, 16, "#3e4a58", 1, 1.2) + art;
+    const pics = pic(128, 184, P("M131,203 L139,193 L144,199 L148,195 L151,203 Z", "#8aa88a", 1.2)) + pic(236, 182, P("M252,189 a5,5 0 1 0 5,7 a4,4 0 1 1 -5,-7 Z", "#f3e2c4", 1));
+    // the hanging plant, the record shelf, the desk with the sampler pad and the lamp
+    let vines = ""; [[352, 196, 222], [362, 196, 230], [372, 196, 216]].forEach(([x, y0, y1], j) => { vines += L(`M${x},${y0} Q${x + (j - 1) * 6},${(y0 + y1) / 2} ${x},${y1}`, "#2c5143", 2);
+      for (let y = y0 + 10, k = 0; y < y1; y += 13, k++) vines += `<ellipse cx="${x + (k % 2 ? 4 : -4)}" cy="${y}" rx="4.6" ry="3.2" fill="${k % 2 ? LEAF : LEAF2}" ${S(1.1)}/>`; });
+    const hang = L("M350,20 L362,180 M374,20 L362,180", "#d9b87a", 1.4) + vines + P("M348,180 H376 L372,198 H352 Z", "#d99a8a", 2) + `<ellipse cx="362" cy="180" rx="14" ry="3.4" fill="${LEAF}" ${S(1.4)}/>`;
+    // record sleeves on the shelf, one leaning, a disc peeking out of one
+    const sleeve = (x, y, c, a, art) => `<g transform="rotate(${a} ${x + 11} ${y + 22})">${R(x, y, 22, 22, c, 1.4, 1.6)}${art || ""}</g>`;
+    const shelf = `<circle cx="324" cy="223" r="10" fill="#2e2628" ${S(1.6)}/><circle cx="324" cy="223" r="3.4" fill="#ff9a7a" ${S(1)}/>`
+      + sleeve(302, 216, "#8aa8c8", 0, `<circle cx="313" cy="227" r="6" fill="#f3e2c4" ${S(1.2)}/>`) + sleeve(330, 216, "#c9b26a", 9, L("M335,224 H347 M335,230 H343", "#6b4636", 2))
+      + R(298, 238, 60, 6, WOOD, 1.5, 1.8) + R(304, 244, 4, 8, WOOD2, 1, 1.2) + R(348, 244, 4, 8, WOOD2, 1, 1.2);
+    // the desk: a sampler with a 4 by 4 pad grid (pads light on the beat) and a lamp with a cone shade over it
+    let pads = "", pa = "", pb = ""; const PC = ["#ff9a7a", "#8fdcc8", "#ffd45e", "#8fc6f0"];
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const x = 344 + c * 9, y = 278 + r * 5.6; pads += R(x, y, 7, 4.2, "#5a5a66", 1, .9);
+      if ((r * 4 + c) % 5 === 0) pa += R(x, y, 7, 4.2, PC[(r + c) % 4], 1, .9); if ((r * 4 + c) % 5 === 2) pb += R(x, y, 7, 4.2, PC[(r + c + 1) % 4], 1, .9); }
+    const desk = R(296, 302, 98, 8, WOOD, 2, 2.2) + R(302, 310, 7, 70, WOOD2, 2, 2) + R(382, 310, 7, 70, WOOD2, 2, 2)
+      + `<ellipse cx="360" cy="301" rx="24" ry="3.6" fill="#ffe08a" opacity=".22"/>`
+      + R(340, 274, 40, 28, "#3a3a44", 3, 2) + pads + cls("jv-a", pa) + cls("jv-b", pb)
+      + `<ellipse cx="387" cy="300" rx="6" ry="2.6" fill="#4a6a5a" ${S(1.6)}/>` + L("M387,298 L384,246 L366,240", INK, 4.4) + L("M387,298 L384,246 L366,240", "#6a8a7a", 2.2)
+      + P("M360,238 H370 L376,256 H354 Z", "#4a6a5a", 2) + cls("jv-tw", `<ellipse cx="365" cy="257" rx="8" ry="2.6" fill="#ffe08a" ${S(1.2)}/>`);
+    const back = R(0, 0, 390, 380, WALL, 0, 0) + R(-4, 316, 398, 64, FLOOR, 0, 2.2) + R(-4, 312, 398, 6, WOOD2, 1, 1.8)
+      + win + sill + clock + pics + hang + shelf + desk;
+    // the sleeping cat-shaped cushion: a square sage pillow with two ear corners, a stitched seam, an embroidered sleepy
+    // face, a centre button and corner tassels (a cushion, not a cat)
+    const cushion = (x, y) => P(`M${x - 26},${y} Q${x - 30},${y} ${x - 30},${y - 4} V${y - 26} L${x - 26},${y - 38} L${x - 14},${y - 30} H${x + 14} L${x + 26},${y - 38} L${x + 30},${y - 26} V${y - 4} Q${x + 30},${y} ${x + 26},${y} Z`, "#9fb48a", 2.4)
+      + `<path d="M${x - 25},${y - 4} V${y - 25} L${x - 23},${y - 31} L${x - 15},${y - 26} H${x + 15} L${x + 23},${y - 31} L${x + 25},${y - 25} V${y - 4} Z" fill="none" stroke="#6e8460" stroke-width="1.4" stroke-dasharray="3 2.6" stroke-linecap="round"/>`
+      + L(`M${x - 13},${y - 17} q4,3.6 8,0 M${x + 5},${y - 17} q4,3.6 8,0 M${x - 3},${y - 10} q1.5,1.6 3,0 q1.5,1.6 3,0`, INK, 1.6)
+      + `<circle cx="${x}" cy="${y - 5}" r="2.2" fill="#e0b04a" ${S(1)}/>`
+      + [-1, 1].map((m) => P(`M${x + 30 * m},${y - 1} l${3 * m},3 l${-1 * m},7 h${-4 * m} Z`, "#e0b04a", 1.2) + `<circle cx="${x + 30 * m}" cy="${y - 2}" r="2.6" fill="#e0b04a" ${S(1.2)}/>`).join("")
+      + [-1, 1].map((m) => P(`M${x + 30 * m},${y - 26} l${3 * m},-3 l${2 * m},6 Z`, "#e0b04a", 1.1)).join("");
+    const crate = R(330, 352, 44, 28, "#a06d4b", 3, 2.2) + L("M334,362 H370", "#8a5c40", 1.6) + ["#8aa8c8", "#d99a8a", "#c9b26a", "#6b6a7a"].map((c, i) => R(336 + i * 8, 340, 7, 14, c, 1, 1.2)).join("");
+    let boards = ""; for (let x = 30, k = 0; x < 390; x += 52, k++) boards += L(`M${x + (k % 2 ? 24 : 0)},386 V412`, "#4a3a2e", 1.4);
+    let fringe = ""; for (let x = 110; x <= 280; x += 8) fringe += L(`M${x},384 V388`, "#d9a87a", 1.6);
+    G.lofi.venue = {
+      drapes: false, valance: false, back,
+      top: R(-4, 16, 398, 18, WOOD, 3, 2.4) + L("M8,25 H382", WOOD2, 1.6),
+      board: `<g transform="translate(195 112)">${L("M-46,-70 V-24 M46,-70 V-24", INK, 2.6)}${R(-76, -24, 152, 48, "#2a2a30", 6, 2.4)}${R(-70, -18, 140, 36, "#34343c", 3, 1.2)}${T(0, -6, "NOW SPINNING", 8.5, "#d9b48a", { ls: 1.8, w: 800 })}${T(0, 12, "", 14, "#f3e2c4", { id: "muJzName", w: 800 })}</g>`,
+      riser: RISER(WOOD, L("M92,309 H298", "#9a7a5a", 2.4) + L("M96,334 H294 M96,358 H294", WOOD2, 1.4)),
+      front: R(-4, 380, 398, 34, "#5a4436", 0, 2.6) + boards + R(106, 386, 178, 28, "#8a5a4e", 3, 2.2) + L("M112,392 H278", "#d9a87a", 1.8) + fringe,
+      over: cushion(48, 382) + crate,
+    };
+  })();
+
+  // ================= ADVENTURE: Firefly Glade =================
+  // a forest clearing amphitheatre at dusk: a waterfall down a mossy cliff into a pool (its water runs on the
+  // beat), a big old tree with a branch over the stage, pines behind the band, glass jars of fireflies on strings,
+  // fireflies blinking, stone tiers at the sides, a stone stage with moss, mushrooms and ferns
+  (function () {
+    const SKY = "#22344a", PINE = "#1e4838", PINE2 = "#255440", ROCK = "#5e564e", ROCK2 = "#4a443e", WATER = "#5a9ab4", RUN = "#a8d4e0", FOAM = "#cfe6ea",
+      BARK = "#6b4a36", BARK2 = "#543a2c", LEAF = "#2f5a44", LEAF2 = "#3d6e50", MOSS = "#5a8a4a", STONE = "#7a746a", STONE2 = "#68625a";
+    let pines = ""; [[-6, 96], [20, 120], [48, 90], [84, 116], [118, 100], [150, 128], [184, 108], [216, 124], [250, 98], [284, 118], [318, 94], [352, 112], [384, 100]].forEach(([x, h], i) => {
+      pines += P(`M${x},${300 - h} L${x + 22},${300 - h * .45} L${x + 12},${300 - h * .45} L${x + 26},300 L${x - 26},300 L${x - 12},${300 - h * .45} L${x - 22},${300 - h * .45} Z`, i % 2 ? PINE : PINE2, 2.4); });
+    const fly = (pts, r = 3.6) => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffe08a" ${S(1.1)}/>`).join("");
+    const run = (dy) => { let s = ""; for (let x = 24; x < 52; x += 7) for (let y = 178 + ((x * 3) % 11) + dy; y < 312; y += 24) s += L(`M${x},${y} V${y + 10}`, RUN, 2); return s; };
+    const shroom = (x, y, k) => R(x - 3 * k, y - 9 * k, 6 * k, 9 * k, "#f3e2c4", 2, 1.4) + P(`M${x - 9 * k},${y - 8 * k} Q${x},${y - 20 * k} ${x + 9 * k},${y - 8 * k} Z`, "#c8503e", 1.6)
+      + `<circle cx="${x - 3 * k}" cy="${y - 12 * k}" r="${1.4 * k}" fill="#f3e2c4"/><circle cx="${x + 3.4 * k}" cy="${y - 11 * k}" r="${1.2 * k}" fill="#f3e2c4"/>`;
+    const fern = (x, y, m) => [-60, -35, -10, 15].map((a, k) => `<ellipse cx="${x}" cy="${y - 13}" rx="3.6" ry="13" fill="${k % 2 ? LEAF : LEAF2}" ${S(1.3)} transform="rotate(${a * m} ${x} ${y})"/>`).join("");
+    // three curved stone tiers at each side, each with a pale top edge
+    const tiers = (m) => { const X = (x) => (m > 0 ? x : 390 - x); let t = "";
+      [[332, 100, STONE2], [348, 106, STONE], [364, 112, STONE2]].forEach(([y, w, c], k) => {
+        t += P(`M${X(-4)},${y} Q${X(w * .45)},${y - 4} ${X(w)},${y + 8} V380 H${X(-4)} Z`, c, 2.2) + L(`M${X(-2)},${y + 2.4} Q${X(w * .45)},${y - 1.6} ${X(w - 3)},${y + 9.6}`, "#b4aea2", 2.4)
+          + L(`M${X(24 + k * 14)},${y + 4} V${y + 15} M${X(64 + k * 10)},${y + 6} V${y + 16}`, ROCK2, 1.4); });
+      return t; };
+    const back = R(0, 0, 390, 380, SKY, 0, 0)
+      + cls("jv-tw", [[70, 60, 3], [180, 40, 3.4], [260, 76, 3], [120, 120, 2.6]].map(([x, y, r]) => spark(x, y, r, "#e8dcc0", 1.1)).join(""))
+      + pines + R(-4, 300, 398, 80, "#2c4a3c", 0, 2.2)
+      // the cliff and the waterfall at the left
+      + P("M-4,150 H62 Q78,168 70,206 Q66,246 84,276 Q92,300 88,322 H-4 Z", ROCK, 2.4) + L("M56,190 l8,10 M8,232 l10,6 M60,250 l6,12 M14,292 l10,-4", ROCK2, 1.8)
+      + P("M-4,150 H62 Q70,156 66,166 Q40,172 20,166 Q4,164 -4,170 Z", MOSS, 2)
+      + R(20, 170, 34, 148, WATER, 6, 2.2) + cls("jv-a", run(0)) + cls("jv-b", run(12))
+      + `<ellipse cx="40" cy="326" rx="44" ry="9" fill="#3a6e86" ${S(2)}/>` + P("M10,328 Q14,316 20,322 Q25,308 31,318 Q37,306 43,318 Q49,308 54,322 Q60,316 66,328 Z", FOAM, 1.6)
+      + P("M10,322 Q2,316 4,306 Q10,314 14,318 Z M66,322 Q74,316 72,306 Q66,314 62,318 Z", FOAM, 1.4)
+      // the old tree at the right, with roots and a few leaves
+      + P("M340,0 H394 V380 H318 Q336,368 338,340 Q342,300 340,250 Q336,120 340,0 Z", BARK, 2.4) + L("M352,60 q4,30 0,60 M372,140 q-4,30 0,60 M356,250 q4,20 0,40", BARK2, 2)
+      + P("M300,380 Q318,370 330,352 L340,358 Q330,374 322,380 Z", BARK, 2) + `<ellipse cx="364" cy="214" rx="8" ry="12" fill="#2e2228" ${S(2)}/>`
+      // the tree's leaves reaching in at the top right
+      + L("M342,176 Q322,170 300,184", INK, 6) + L("M342,176 Q322,170 300,184", BARK, 3)
+      + [[300, 186, 20], [312, 174, -30], [326, 182, 40], [336, 168, -10], [350, 178, 30], [366, 166, -40], [382, 176, 10], [318, 194, 60]].map(([x, y, a], i) => `<ellipse cx="${x}" cy="${y}" rx="11" ry="6" fill="${i % 2 ? LEAF : LEAF2}" ${S(1.5)} transform="rotate(${a} ${x} ${y})"/>`).join("")
+      + tiers(1) + tiers(-1)
+      + shroom(306, 330, 1.2) + shroom(322, 334, .9) + fern(372, 336, 1) + fern(12, 344, -1) + shroom(92, 340, .9)
+      + cls("jv-a", fly([[80, 200], [100, 262], [300, 226], [304, 284], [74, 300], [140, 180], [256, 186], [8, 196], [384, 252], [62, 236], [330, 320]]))
+      + cls("jv-b", fly([[92, 232], [70, 276], [296, 250], [326, 304], [110, 196], [232, 178], [8, 260], [380, 290], [60, 186], [312, 210], [88, 310]]))
+      + cls("jv-g4", fly([[60, 190], [86, 286], [300, 252], [292, 214], [170, 176], [216, 196], [10, 196], [120, 300], [270, 300]], 3.6));
+    // glass jars of fireflies hung on long strings at the sides, always aglow, the fireflies inside blinking in turn
+    const jar = (x, y, k) => L(`M${x},0 V${y}`, "#c9a87a", 1.4) + R(x - 6, y, 12, 4.4, "#8a6448", 1.4, 1.4) + R(x - 8, y + 4.4, 16, 18, "#e8cf78", 5, 1.8)
+      + cls(k % 2 ? "jv-b" : "jv-a", `<circle cx="${x - 2.4}" cy="${y + 15}" r="2.2" fill="#fff1dc" ${S(.8)}/><circle cx="${x + 3}" cy="${y + 10}" r="1.8" fill="#fff1dc" ${S(.8)}/>`)
+      + cls(k % 2 ? "jv-a" : "jv-b", `<circle cx="${x + 2}" cy="${y + 16}" r="2" fill="#fff1dc" ${S(.8)}/><circle cx="${x - 3}" cy="${y + 9.6}" r="1.6" fill="#fff1dc" ${S(.8)}/>`);
+    const jars = jar(74, 192, 0) + jar(98, 172, 1) + jar(292, 176, 0) + jar(286, 212, 1);
+    const branch = "M394,30 C300,20 220,40 150,30 C90,22 40,36 -4,28";
+    let leaves = ""; [[300, 22], [250, 34], [180, 30], [110, 26], [60, 34], [20, 28], [340, 30]].forEach(([x, y], i) => { leaves += `<ellipse cx="${x}" cy="${y - 6}" rx="9" ry="5" fill="${i % 2 ? LEAF : LEAF2}" ${S(1.4)} transform="rotate(${i % 2 ? -20 : 20} ${x} ${y - 6})"/>`; });
+    let vine = L("M372,32 Q366,110 376,190", "#2c5143", 2.4); for (let y = 50, k = 0; y < 190; y += 18, k++) vine += `<ellipse cx="${k % 2 ? 377 : 367}" cy="${y}" rx="5.4" ry="3.4" fill="${k % 2 ? LEAF : LEAF2}" ${S(1.2)}/>`;
+    let moss = ""; for (let x = 0; x < 390; x += 26) moss += P(`M${x},383 q6,-7 12,0 q5,-5 10,0 Z`, MOSS, 1.4);
+    let joints = ""; for (let x = 20, k = 0; x < 390; x += 48, k++) joints += L(`M${x + (k % 2 ? 24 : 0)},386 V412`, ROCK2, 1.4);
+    G.adventure.venue = {
+      drapes: false, valance: false, back,
+      top: L(branch, INK, 15) + L(branch, BARK, 10.6) + leaves + vine + jars,
+      board: `<g transform="translate(195 112)">${L("M-46,-70 V-24 M46,-70 V-24", "#c9a87a", 2.4)}${R(-76, -24, 152, 48, BARK, 10, 2.4)}${T(0, -8, "TONIGHT IN THE GLADE", 8.5, "#ffe0b0", { ls: 1.4, w: 800 })}${T(0, 12, "", 14, CRM, { id: "muJzName", w: 800 })}</g>`,
+      riser: RISER(STONE, L("M92,307 H298", MOSS, 4) + L("M150,312 V385 M240,312 V385 M96,344 H294", ROCK2, 1.4)),
+      front: R(-4, 380, 398, 34, STONE2, 0, 2.6) + joints + moss,
+      over: shroom(22, 380, 1.1) + shroom(36, 380, .8) + fern(384, 380, 1) + shroom(368, 380, .9),
+    };
+  })();
 })();
