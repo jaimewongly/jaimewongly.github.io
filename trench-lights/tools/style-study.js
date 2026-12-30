@@ -47,7 +47,7 @@
   // ---------- the three hands ----------
   const STY = {
     r1: { key: "r1", ink: "#6b4330", ow: 2.3, fw: 1.7, lw: .8, dip: 0, gap: 2.7, rayW: .7, eyeK: 1, rim: 0 },
-    r2: { key: "r2", ink: "#7a4e32", ow: 2.8, fw: 2.3, lw: 1.15, dip: .12, gap: 6.6, rayW: 1.2, eyeK: 1.34, rim: 0 },
+    r2: { key: "r2", ink: "#7a4e32", ow: 2.8, fw: 2.3, lw: 1.15, dip: .04, gap: 6, rayW: 1.2, eyeK: 1.25, rim: 0 },
     r3: { key: "r3", ink: "#6a4232", ow: 2.6, fw: 2.1, lw: .85, dip: .025, gap: 3.6, rayW: .8, eyeK: 1.15, rim: 1 },
   };
   const ctx = (key, mini) => { const s = Object.assign({}, STY[key]); s.mini = !!mini; s.m = mini ? 1.7 : 1; return s; };
@@ -59,7 +59,7 @@
   const clip = (d, inner) => { const id = "ssc" + (++uid); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${inner}</g>`; };
   const outline = (S, d, w) => `<path d="${d}" fill="none" stroke="${S.ink}" stroke-width="${n(w)}" stroke-linejoin="round" stroke-linecap="round"/>`;
 
-  const body = (S, d, fill, inside = "") => `${F(d, fill)}${clip(d, inside + (S.rim ? L(d, CREAM, S.ow * S.m + 2.6, .95) : ""))}${outline(S, d, S.ow * S.m)}`;
+  const body = (S, d, fill, inside = "") => `${F(d, fill)}${clip(d, inside)}${outline(S, d, S.ow * S.m)}`;
 
   // a fin: base b1..b2, its edge through the control points (from near b1 round to near b2); rays from the base to the edge.
   function fin(S, b1, b2, ctrl, col, o = {}) {
@@ -121,11 +121,11 @@
   function eye(S, x, y, r, iris) {
     r *= S.eyeK * (S.mini ? 1.4 : 1);
     if (S.key === "r1") return `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="${iris}" stroke="${S.ink}" stroke-width="${n(.9 * S.m)}"/>${C(x, y, r * .62, "#2a1c17")}${C(x + r * .26, y - r * .3, r * .24, CREAM)}`;
-    if (S.key === "r2") return `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(r * 1.02)}" ry="${n(r * 1.12)}" fill="${iris}" stroke="${S.ink}" stroke-width="${n(1 * S.m)}"/><ellipse cx="${n(x)}" cy="${n(y + r * .04)}" rx="${n(r * .62)}" ry="${n(r * .84)}" fill="#3a241b"/>${C(x + r * .26, y - r * .34, r * .27, CREAM)}${C(x - r * .2, y + r * .36, r * .12, CREAM, .9)}`;
+    if (S.key === "r2") return `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(r * 1.02)}" ry="${n(r * 1.12)}" fill="${iris}" stroke="${S.ink}" stroke-width="${n(1 * S.m)}"/><ellipse cx="${n(x)}" cy="${n(y + r * .04)}" rx="${n(r * .62)}" ry="${n(r * .84)}" fill="#3a241b"/>${C(x + r * .24, y - r * .32, r * .2, CREAM)}`;
     return `${C(x, y, r * 1.16, CREAM)}<circle cx="${n(x)}" cy="${n(y)}" r="${n(r * .9)}" fill="${iris}" stroke="${S.ink}" stroke-width="${n(.8 * S.m)}"/>${C(x, y, r * .56, "#2a1c17")}${C(x + r * .24, y - r * .26, r * .2, CREAM)}`;
   }
   const mouth = (S, d) => L(d, S.ink, (S.key === "r2" ? 1.8 : S.key === "r1" ? 1.25 : 1.45) * (S.mini ? 1.4 : 1));
-  const cheek = (S, x, y, rx) => S.key === "r2" ? `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(rx)}" ry="${n(rx * .58)}" fill="${CH}" opacity=".85"/>` : "";
+  const cheek = (S, x, y, rx) => S.key === "r2" ? `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(rx)}" ry="${n(rx * .58)}" fill="${CH}" opacity=".5"/>` : "";
   const glow = (x, y, r, col, core) => `${C(x, y, r * 2.4, col, .18)}${C(x, y, r * 1.6, col, .36)}${C(x, y, r, core)}`;
 
   // ======================= the subjects =======================
@@ -134,7 +134,7 @@
   // ---- the coelacanth: a heavy steel-blue body, big scales, white blotches, four fleshy lobed fins, the three-lobed tail ----
   ART.coelacanth = { box: [206, 100], art(S) {
     const p = { r1: { bk: "#3a5679", md: "#4e6d94", bl: "#8aa1bb", sp: "#e6ecef", fin: "#7290b4", fl: "#4a688f", sc: "#233a58", iris: "#cdbf7c", ll: "#d9e2ea" },
-      r2: { bk: "#3b62a0", md: "#5482bd", bl: "#a8c2df", sp: "#f2f5ef", fin: "#4d76b0", band: "#7ea2d2", fl: "#5482bd", sc: "#2b4d85", hi: "#bcd2ec", iris: "#f3e3a6", ll: "#e4edf7" },
+      r2: { bk: "#3b62a0", md: "#5482bd", bl: "#a8c2df", sp: "#f2f5ef", fin: "#4d76b0", band: "#7ea2d2", fl: "#5482bd", sc: "#3a5f98", hi: "#7d9fcf", iris: "#f3e3a6", ll: "#e4edf7" },
       r3: { bk: "#2c3f73", md: "#3f5c9c", bl: "#6f8fc4", sp: "#f3ead2", fin: "#3a5591", fl: "#3f5c9c", sc: CREAM, iris: "#e2b24c", ll: "#e8c060", gold: "#e2b24c" } }[S.key];
     const B = sm([[8, 53], [12, 45], [22, 37], [40, 31], [66, 27], [96, 26], [124, 29], [146, 35], [162, 40], [175, 44.5], [187, 47], [198, 49.4], [199.5, 51], [198, 52.6], [187, 54], [175, 56.5], [162, 61], [146, 66], [122, 71.5], [96, 75], [68, 75], [44, 71], [26, 65], [14, 59.5]]);
     const behind = "M45,0 C52,36 53,58 47,90 H210 V0Z";
@@ -142,7 +142,7 @@
     const spots = (S.mini ? [[62, 45, 1.5, 10], [92, 58, 1.4, -20], [118, 42, 1.3, 30], [146, 52, 1, 0]] : [[56, 44, 1.05, 10], [74, 58, .9, -30], [90, 40, 1.1, 40], [104, 60, .85, 5], [120, 46, 1, -15], [138, 56, .75, 25], [150, 44, .6, 0], [64, 34, .6, 0], [112, 34, .55, 60], [84, 67, .5, 0]]);
     const blots = spots.map(([x, y, s, r]) => F(blot(x, y, s, r), p.sp)).join("") + (S.key === "r3" && !S.mini ? spots.map(([x, y, s]) => C(x + 1.2 * s, y - .6 * s, .75 * s, p.gold)).join("") : "");
     const tex = S.key === "r3" ? `${clip(behind, scales(S, 50, 180, 24, 76, 4.2, p.sc))}${blots}` : `${blots}${clip(behind, scales(S, 50, 180, 24, 76, 3.6, p.sc, p.hi))}`;
-    const head = S.mini ? "" : L("M30,38 C35,44 35,54 31,61", p.sc, S.lw, .55) + L("M12,47 C18,44 24,42 30,42", p.sc, S.lw * .9, .35);
+    const head = S.mini ? "" : `<g opacity=".45">${clip("M0,0 H44 C51,36 52,58 46,90 H0Z", scales(S, 30, 46, 26, 72, 2.4, p.sc, p.hi))}</g>` + L("M30,38 C35,44 35,54 31,61", p.sc, S.lw, .55) + L("M12,47 C18,44 24,42 30,42", p.sc, S.lw * .9, .35);
     const lob = (x, y, a, l, w, o) => lobe(S, x, y, a, l, w, p.fl, p.fin, Object.assign({ band: p.band, inside: S.mini ? "" : scales(S, 0, l, -w, w, 2.2, p.sc, p.hi) }, o));
     return `${fin(S, [146, 37], [174, 45], [[150, 25], [160, 16], [174, 17], [184, 27], [184, 39], [178, 45.5]], p.fin, { band: p.band })}
       ${fin(S, [146, 64], [174, 56], [[150, 77], [160, 86], [174, 85], [184, 75], [184, 63], [178, 55.5]], p.fin, { band: p.band })}
@@ -157,13 +157,13 @@
 
   // ---- the anglerfish: a round humpback angler, a huge upturned mouth with needle teeth following both jaws, a tiny eye,
   //      and the lantern on its rod ----
-  ART.anglerfish = { box: [132, 108], art(S) {
-    const p = { r1: { bk: "#553b40", md: "#73545a", bl: "#a08088", in: "#36212b", tg: "#b46473", fin: "#977a80", lt: "#c9aab0", iris: "#d9c58a", ll: "#c7aab0", rod: "#8c6c72", bulb: "#ffe08a", gl: "#ffe9a6" },
+  ART.anglerfish = { box: [136, 106], art(S) {
+    const p = { r1: { bk: "#5a3d55", md: "#7a5670", bl: "#b08aa0", in: "#36212b", tg: "#c46a7c", fin: "#a07f98", lt: "#c9aab0", iris: "#d9c58a", ll: "#c7aab0", rod: "#8c6c72", bulb: "#ffe08a", gl: "#ffe9a6" },
       r2: { bk: "#6b4b80", md: "#8a69a0", bl: "#c2a6cf", in: "#3e2546", tg: "#e08aa0", fin: "#8a69a0", band: "#b494c6", lt: "#d9c4e2", iris: "#f4e2b0", ll: "#d8c4e2", rod: "#a98bb8", bulb: "#ffd65a", gl: "#ffe9a0" },
-      r3: { bk: "#432c58", md: "#5d3f78", bl: "#a0628e", in: "#2a1b36", tg: "#c56f90", fin: "#5d3f78", lt: "#c98aa8", iris: "#e8b84c", ll: "#e8c060", rod: "#8a6aa6", bulb: "#f3c24e", gl: "#ffe28a", gold: "#e8c060" } }[S.key];
-    const B = "M15,41 C19,29 33,19 53,16 C75,13 95,25 105,41 C108,47 110,53 112,58 L113,68 C108,79 96,92 72,98 C50,102 30,94 20,82 C13,73 9,63 8,51 C13,58 21,65 31,66 C39,66.5 44,63 47.5,58.5 C38,52 26,46 15,41Z";
-    const MO = "M15.5,39 C10,42 6.5,46 7.5,52 C14,61 25,68 35,67 C42,66 46,63 48.5,59 C39,51 27,43 15.5,39Z";
-    const up = bez([47.5, 58.5], [38, 52], [26, 46], [15, 41], 20).reverse(), lo = bez([8, 51], [13, 58], [21, 65], [31, 66], 14).concat(bez([31, 66], [39, 66.5], [44, 63], [47.5, 58.5], 10).slice(1));
+      r3: { bk: "#432c58", md: "#5d3f78", bl: "#a0628e", in: "#2a1b36", tg: "#c56f90", fin: "#5d3f78", lt: "#c98aa8", iris: "#e8b84c", ll: "#f3e6d0", rod: "#8a6aa6", bulb: "#f3c24e", gl: "#ffe28a", gold: "#f3e6d0" } }[S.key];
+    const B = "M15,41 C20,30 34,22 54,20 C76,18 95,26 106,40 C110,46 113,52 116,57 L117,68 C110,78 98,90 74,96 C50,101 28,94 18,82 C10,73 5,62 4,49 C11,58 21,65 31,66 C39,66.5 44,63 47.5,58.5 C38,52 26,46 15,41Z";
+    const MO = "M15.5,39 C9,41 3,44 3.5,50 C14,61 25,68 35,67 C42,66 46,63 48.5,59 C39,51 27,43 15.5,39Z";
+    const up = bez([47.5, 58.5], [38, 52], [26, 46], [15, 41], 20).reverse(), lo = bez([4, 49], [11, 58], [21, 65], [31, 66], 14).concat(bez([31, 66], [39, 66.5], [44, 63], [47.5, 58.5], 10).slice(1));
     const teethOn = (poly, nT, l0, l1, t0, t1, toward) => { let s = ""; const Q = resample(poly, 200);
       for (let i = 0; i < nT; i++) { const u = t0 + (t1 - t0) * (i + .5) / nT, w = (t1 - t0) / nT * .42, ia = Math.round((u - w) * 200), ib = Math.round((u + w) * 200), im = Math.round(u * 200);
         const a = Q[ia], b = Q[ib], m = Q[im], tx = b[0] - a[0], ty = b[1] - a[1], ll = Math.hypot(tx, ty) || 1; let nx = -ty / ll, ny = tx / ll;
@@ -174,9 +174,9 @@
     const nT = S.mini ? 4 : 7;
     const lure = `${glow(19.5, 7.5, 4, p.gl, p.bulb)}${P(S, sm([[19.5, 3], [23.5, 5.5], [23.5, 9.8], [19.5, 12], [15.5, 9.8], [15.5, 5.5]]), p.bulb, 1.4 * S.m)}${C(18.4, 6.2, 1.2, CREAM)}
       ${S.mini ? "" : L("M17,11.5 C15,15 15.6,18 14,20 M21.6,11.8 C23,14.6 22.6,17 24,19", p.rod, 1, .9)}`;
-    return `${fin(S, [88, 26], [103, 40], [[89, 17], [96, 12], [104, 15], [109, 25], [108, 35]], p.fin, { band: p.band })}
+    return `${fin(S, [90, 28], [105, 41], [[91, 19], [98, 14], [106, 17], [111, 27], [110, 37]], p.fin, { band: p.band })}
       ${fin(S, [92, 91], [104, 80], [[93, 99], [100, 103], [108, 98], [111, 89], [108, 82]], p.fin, { band: p.band })}
-      ${fin(S, [111, 56], [111, 70], [[117, 48], [124, 50], [129, 58], [129.5, 67], [125, 75], [118, 78]], p.fin, { band: p.band })}
+      ${fin(S, [115, 56], [115, 69], [[121, 48], [128, 50], [133, 58], [133.5, 67], [129, 75], [122, 78]], p.fin, { band: p.band })}
       ${P(S, MO, p.in, 1.6 * S.m)}${clip(MO, F("M0,58 C14,66 30,70 52,58 V80 H0Z", p.tg))}
       ${body(S, B, p.md, `${F("M0,0 H130 V44 C100,34 60,30 38,32 C26,33 18,36 0,40Z", p.bk)}${F("M20,78 C40,90 80,92 120,72 V110 H0Z", p.bl)}${skin(S, 40, 112, 18, 98, 3.4, S.key === "r1" ? "#3a2529" : p.lt)}
         ${S.mini ? "" : lateral(S, [[42, 30], [64, 26], [86, 31], [102, 44]], p.ll, p.gold) + lateral(S, [[52, 80], [74, 86], [96, 80], [108, 70]], p.ll, p.gold)}`)}
@@ -189,9 +189,9 @@
 
   // ---- the ocean sunfish: a tall round disc, two tall fins far back, the frilly clavus for a tail, and a gentle smile ----
   ART.sunfish = { box: [124, 150], art(S) {
-    const p = { r1: { bk: "#7d8a98", md: "#a3afbb", bl: "#d6dde2", sp: "#c3ccd5", fin: "#97a3b0", cl: "#a8b3be", lt: "#e5e9ec", iris: "#c9cfb0", sc: "#5f6c7a" },
+    const p = { r1: { bk: "#7d8a98", md: "#a3afbb", bl: "#d6dde2", sp: "#c3ccd5", fin: "#8fa2b8", cl: "#a3b4c6", lt: "#e5e9ec", iris: "#c9cfb0", sc: "#5f6c7a" },
       r2: { bk: "#7b93b3", md: "#a2b6cf", bl: "#dfe7f0", sp: "#d0dceb", fin: "#8ea4c2", band: "#b5c6dc", cl: "#9fb3cd", lt: "#eef3f8", iris: "#f1e4b8", sc: "#6a82a5" },
-      r3: { bk: "#455f86", md: "#6a86ad", bl: "#c4d3e3", sp: "#e9e2cf", fin: "#4f6b94", cl: "#5a77a0", lt: CREAM, iris: "#e2b24c", sc: CREAM, gold: "#e2b24c" } }[S.key];
+      r3: { bk: "#455f86", md: "#6a86ad", bl: "#c4d3e3", sp: "#a9bdd4", fin: "#4f6b94", cl: "#5a77a0", lt: CREAM, iris: "#e2b24c", sc: CREAM, gold: "#e2b24c" } }[S.key];
     const B = sm([[8.5, 76], [11, 64], [21, 48], [39, 37], [62, 32], [82, 35.5], [96, 44], [103, 58], [105, 75], [103, 92], [96, 106], [82, 114.5], [62, 118], [39, 113], [21, 102], [11, 87]]);
     const spots = (S.mini ? [[50, 56, 1.3], [74, 64, 1.2], [58, 92, 1.2], [84, 90, 1]] : [[48, 50, .8], [64, 46, .7], [80, 54, .8], [56, 64, .6], [90, 70, .7], [72, 78, .75], [52, 86, .7], [86, 92, .65], [66, 100, .7], [44, 100, .5], [94, 52, .5], [36, 54, .45]]).map(([x, y, s], i) => F(blot(x, y, s * 1.2, i * 47), p.sp)).join("");
     const folds = S.mini ? "" : L("M30,46 C33,52 33,58 30,63 M28,86 C32,92 37,96 43,98 M34,42 C38,47 40,52 40,56", p.sc, S.lw, .45);
@@ -199,10 +199,10 @@
       ${fin(S, [79, 36.5], [98, 46], [[84, 22], [93, 10], [103, 3], [106.5, 12], [105.5, 26], [102, 40]], p.fin, { band: p.band })}
       ${fin(S, [79, 113.5], [98, 104], [[84, 128], [93, 140], [103, 147], [106.5, 138], [105.5, 124], [102, 110]], p.fin, { band: p.band })}
       ${body(S, B, p.md, `${F("M0,0 H120 V58 C80,48 40,48 0,58Z", p.bk)}${F("M0,96 C30,108 80,110 120,96 V150 H0Z", p.bl)}${spots}${skin(S, 14, 104, 34, 118, 3.2, p.sc)}${folds}
-        ${S.key === "r3" && !S.mini ? spots.replace(/fill="[^"]+"/g, `fill="none" stroke="${p.gold}" stroke-width=".7"`) : ""}`)}
+        `)}
       ${C(40, 74, 1.6 * S.m, S.ink)}
       ${fin(S, [45, 70], [45, 79], [[52, 65.5], [60, 68], [62.5, 74.5], [59, 80.5], [51, 82]], p.fin, { band: p.band, open: 1 })}
-      ${eye(S, 25, 64.5, 3.6, p.iris)}${mouth(S, "M9.6,79.2 Q14.6,84.6 21,80.4")}${L("M8.8,77.6 Q8.2,79.4 9.8,80", S.ink, 1 * S.m, .8)}${cheek(S, 28, 76, 3.6)}`;
+      ${eye(S, 25, 64.5, 3.6, p.iris)}${mouth(S, "M9.4,78.6 Q15.4,86 23.4,80.6")}${L("M8.8,77.6 Q8.2,79.4 9.8,80", S.ink, 1 * S.m, .8)}${cheek(S, 28, 76, 3.6)}`;
   } };
 
   // ---- the frilled shark: a long slender eel of a shark, a flat head with its mouth right at the tip, six pink frilly gill
@@ -216,11 +216,11 @@
     return { at, d: sm([nose].concat(top.slice(1), bot.slice(1).reverse())) };
   }
   function frilled(S, mini) {
-    const p = { r1: { bk: "#5f4c47", md: "#7d6862", bl: "#b3a094", fr: "#d98a86", fr2: "#efb3ab", fin: "#9a857c", iris: "#b9c98e", sc: "#3f302c" },
+    const p = { r1: { bk: "#6b5242", md: "#8c6c56", bl: "#c9ae94", fr: "#ee8a7a", fr2: "#f8bba8", fin: "#a8876e", iris: "#b9c98e", sc: "#3f302c" },
       r2: { bk: "#6e5560", md: "#93777f", bl: "#d6c0bf", fr: "#f08f96", fr2: "#fbc2c2", fin: "#82676f", band: "#a88d94", iris: "#cfe6a4", sc: "#5a4450" },
-      r3: { bk: "#4c3a3c", md: "#6e5352", bl: "#b98f80", fr: "#e88c86", fr2: "#f6c3a6", fin: "#5b4544", iris: "#e2b24c", sc: CREAM, gold: "#e2b24c" } }[S.key];
-    const R = mini ? ribbon([[12, 42], [34, 37], [62, 44], [90, 60], [114, 62], [136, 50], [146, 41]], table([[0, 6.6], [.02, 9.4], [.07, 10.6], [.16, 11.6], [.4, 11.2], [.6, 9], [.76, 6.4], [.88, 4.2], [1, 1.4]]))
-      : ribbon([[14, 36], [60, 32], [110, 33], [160, 40], [210, 42], [258, 37], [284, 33]], table([[0, 7], [.012, 10.2], [.04, 11], [.09, 11.6], [.13, 12.2], [.25, 12.6], [.45, 12], [.6, 10.2], [.74, 7.4], [.86, 4.8], [1, 1.4]]));
+      r3: { bk: "#5a3f38", md: "#86614f", bl: "#c99a7c", fr: "#e88c86", fr2: "#f6c3a6", fin: "#5b4544", iris: "#e2b24c", sc: CREAM, gold: "#e2b24c" } }[S.key];
+    const R = mini ? ribbon([[12, 42], [34, 37], [62, 44], [90, 60], [114, 62], [136, 50], [146, 41]], table([[0, 8.4], [.02, 12], [.06, 13], [.1, 12.8], [.18, 14], [.4, 13.6], [.6, 11], [.76, 7.6], [.88, 4.8], [1, 1.6]]))
+      : ribbon([[14, 38], [60, 34], [110, 35], [160, 42], [210, 44], [258, 39], [284, 35]], table([[0, 9], [.012, 12.6], [.035, 13.6], [.06, 13.2], [.1, 13.6], [.16, 14.4], [.3, 14.8], [.45, 14], [.6, 12], [.74, 8.6], [.86, 5.4], [1, 1.5]]));
     const on = (u, side, b1, b2, ctrl, o = {}) => { const a = R.at(u), q = side < 0 ? a.top : a.bot;
       return `<g transform="translate(${pt(q)}) rotate(${n(a.ang)})">${fin(S, b1, b2, ctrl, p.fin, Object.assign({ soft: 1, band: p.band }, o))}</g>`; };
     const tail = (side, u0, hmax, peak) => { const base = [], out = []; for (let i = 0; i <= 16; i++) { const u = u0 + (1 - u0) * i / 16, a = R.at(Math.min(.999, u)), q = side < 0 ? a.top : a.bot,
@@ -247,7 +247,7 @@
       ${mouth(S, `M${pt(m0)} Q${pt(mc)} ${pt(m1)} q${n(mB.T[0] * 1.6 - mB.nm[0] * 1.6)},${n(mB.T[1] * 1.6 - mB.nm[1] * 1.6)} ${n(mB.T[0] * 2.4 - mB.nm[0] * 2.6)},${n(mB.T[1] * 2.4 - mB.nm[1] * 2.6)}`)}
       ${cheek(S, hd.p[0] + hd.T[0] * 3 + hd.nm[0] * 3.6, hd.p[1] + hd.T[1] * 3 + hd.nm[1] * 3.6, 2.6)}`;
   }
-  ART.frilledshark = { box: [292, 66], art: (S) => frilled(S, false), mini: { box: [154, 84], art: (S) => frilled(S, true) } };
+  ART.frilledshark = { box: [292, 72], art: (S) => frilled(S, false), mini: { box: [154, 84], art: (S) => frilled(S, true) } };
 
   // ---- Two by Two's clownfish (an original sea friend), in each hand, to judge whether the originals would fit ----
   ART.clownfish = { box: [122, 90], art(S) {
@@ -260,7 +260,7 @@
     return `${fin(S, [95.5, 40], [95.5, 52.5], [[104, 31], [112, 35], [116, 42], [116, 50], [112, 57], [104, 61]], p.fin, ex)}
       ${fin(S, [34, 26], [60, 22], [[35, 15], [41, 9], [49, 8], [57, 12], [61, 17]], p.fin, ex)}${fin(S, [61, 22], [87, 31], [[64, 11], [73, 9], [82, 13], [88, 20], [90, 28]], p.fin, ex)}
       ${fin(S, [40, 68.5], [54, 71], [[37, 77], [43, 83], [51, 82], [56, 76]], p.fin, ex)}${fin(S, [64, 70], [82, 65], [[65, 78], [72, 82], [80, 79], [85, 71]], p.fin, ex)}
-      ${body(S, B, p.md, `${F("M0,0 H110 V36 C80,28 40,26 0,34Z", p.bk)}${F("M0,58 C30,70 70,70 110,52 V90 H0Z", p.bl)}${clip("M38,0 H110 V90 H38Z", scales(S, 40, 96, 20, 72, 3.4, p.sc, p.hi))}
+      ${body(S, B, p.md, `${F("M0,0 H110 V36 C80,28 40,26 0,34Z", p.bk)}${F("M0,58 C30,70 70,70 110,52 V90 H0Z", p.bl)}<g opacity="${S.key === "r3" ? .5 : 1}">${clip("M38,0 H110 V90 H38Z", scales(S, 40, 96, 20, 72, 3.4, p.sc, p.hi))}</g>
         ${bnd("M30,6 C39,30 39,62 30,86 L42,86 C50,62 50,30 42,6Z")}${bnd("M59,6 C66,30 67,62 60,86 L72,86 C79,62 78,30 72,6Z")}${bnd("M87,18 C91,36 91,56 87,74 L95,74 C98,56 98,36 95,18Z")}
         ${S.key === "r3" && !S.mini ? lateral(S, [[48, 34], [70, 31], [88, 37]], p.gold, p.gold) : ""}`)}
       ${fin(S, [47, 44], [47, 52], [[55, 41], [62, 44], [64, 50], [60, 56], [53, 57]], p.fin, { band: p.fband, open: 1 })}
