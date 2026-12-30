@@ -42,40 +42,8 @@
   const OUT = window.OUTFITS = window.OUTFITS || {};
 
 
-  // 1. Pinafore over a tee: a wide square bib on wide straps (no buttons, so it isn't the overalls), joined to an
-  // A-line skirt that flares well past the body, with two pressed pleats and one pocket.
-  OUT["cand-pinafore"] = tee("@t1@") + inBody(
-    `<path d="M80,180 L77,156 M120,180 L123,156" stroke="${O}" stroke-width="13" stroke-linecap="round"/><path d="M80,180 L77,156 M120,180 L123,156" stroke="@n1@" stroke-width="8.4" stroke-linecap="round"/>` +
-    `<path d="M72,200 V180 C72,177.5 73.5,176 76,176 H124 C126.5,176 128,177.5 128,180 V200 Z" fill="@n1@" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>`);
-  const PIN = "M57.5,196 H142.5 L155,220 C120,227 80,227 45,220 Z";
-  OUT["cand-pinafore-skirt"] = skirt(PIN, "@n1@", `<path d="M80,203 L75,224 M120,203 L125,224" stroke="${O}" stroke-width="2.8" stroke-linecap="round"/>` +
-    `<path d="M93,202 H107 V208 C107,211 105,213 102,213 H98 C95,213 93,211 93,208 Z" fill="@n2@" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>`) +
-    `<path d="M58,196 H142" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>`;
-
-  // 2. Puff-sleeve smock dress: round puffs sitting on the shoulder joints with gathered cuffs, a high (empire) waist
-  // seam just under the arms with gathers below it, and a full skirt that swings out past the body.
-  OUT["cand-smock"] = inBody(`<rect x="40" y="150" width="120" height="62" fill="@n1@"/>`);
-  const SMK = "M60,186 H140 L156,221 C120,229 80,229 44,221 Z";
-  const PUFF = "M83,162 C75,157 61,159 53,166 C45,173 45,183 51,188 C58,192 66,191 72,186 C77,180 80,172 83,162 Z";
-  const ticks = [72, 83, 93, 100, 107, 117, 128].map((x) => `M${x},190 v4`).join(" ");
-  const puffs = `<path d="${PUFF} ${mir(PUFF)}" fill="@n1@" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
-    `<path d="M50,184 C57,189 65,189 72,183 ${mir("M50,184 C57,189 65,189 72,183")}" fill="none" stroke="${O}" stroke-width="3" stroke-linecap="round"/>` +
-    `<path d="M62,165 C59,170 58,176 59,182 M71,163 C69,168 68,174 69,180 ${mir("M62,165 C59,170 58,176 59,182 M71,163 C69,168 68,174 69,180")}" fill="none" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>`;
-  OUT["cand-smock-skirt"] = offArms(`<path d="${SMK}" fill="@n1@"/><path d="${ticks}" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>` +
-    edge("M140,186 L156,221 C120,229 80,229 44,221 L60,186")) + armLine(SMK) +
-    `<path d="M60,186 C80,188.5 120,188.5 140,186" fill="none" stroke="${O}" stroke-width="3" stroke-linecap="round"/>` + puffs;
-
-  // (a tiered skirt and tee was tried and dropped: at phone size its tier seams read as stripes, gather ticks as a
-  // ruler and wavy seams as ric-rac; the arms hide the step at the skirt's sides)
-
-  // 3. Cardigan over a sundress: long sleeves with ribbed cuffs, open down the front over the dress's bodice, three
-  // buttons on its edge and a ribbed hem at the hips; the dress's skirt shows below it.
-  OUT["cand-cardigan"] = sleeves("@n1@", LONG, 6) + inBody(`<rect x="78" y="180" width="44" height="40" fill="@t1@"/>`);   // the dress shows only between the fronts
-  const SD = (OUT["sundress-skirt"] || "").split("@n1@").join("@t1@").split("@n2@").join("@t2@");
-  const CL = "M40,150 H92 L81,205 H40 Z", CR = "M160,150 H108 L119,205 H160 Z";
-  OUT["cand-cardigan-skirt"] = SD + `<path d="M80,180 H120" stroke="${O}" stroke-width="3"/>` + offArms(inBody(`<path d="${CL} ${CR}" fill="@n1@"/><path d="M40,199 H81.8 M118.2,199 H160" stroke="${O}" stroke-width="2.6"/>` +
-    `<path d="M92,150 L81,205 H40 M108,150 L119,205 H160" fill="none" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
-    [172, 182, 192].map((y) => `<circle cx="${(92 - (y - 150) * 11 / 55 - 5).toFixed(1)}" cy="${y}" r="3" fill="@t1@" stroke="${O}" stroke-width="1.8"/>`).join(""))) + SEAM;
+  // 1 to 3 (the pinafore over a tee, the puff-sleeve smock dress and the cardigan over a sundress) went into the
+  // closet on 2026-12-29: Jaime picked them. Their drawings are in closet.js's outfit block now.
 
   // 4. Wrap dress: an open V neck where one front crosses over the other, short fitted sleeves, a small bow at the
   // waist on one side, and a flared skirt whose wrapped edge curves down from the bow to the hem.
@@ -111,11 +79,13 @@
   // (a poncho was tried and dropped after three rounds: with the arms under it, it kept reading as a cape, a bib or
   // a napkin laid over the body, and a neck band is hidden by the head)
 
-  // the candidates, as OUTFIT_SHARED rows would list them: one soft colour (sage) and cream for an under layer
+  // 7 to 10 (the boys' outfits) went into the closet on 2026-12-29: Jaime picked all four. Their drawings, with the
+  // trousers helper, are in closet.js's outfit block now.
+
+  // the candidates, as OUTFIT_SHARED rows would list them, numbered as Jaime saw them: one soft colour (sage) and
+  // cream for an under layer
   const C = { n1: "#a9c99a", n2: "#8fb37f", t1: "#fff4dc", t2: "#f0dfbf" };
   window.OUTFIT_CANDIDATES = [
-    ["cand-pinafore", "Pinafore over a tee"], ["cand-smock", "Puff-sleeve smock dress"],
-    ["cand-cardigan", "Cardigan over a sundress"], ["cand-wrap", "Wrap dress"], ["cand-hoodie", "Hoodie"],
-    ["cand-swingcoat", "Swing coat"],
-  ].map(([id, label]) => ({ id, label, outfit: id, nc: C }));
+    [4, "cand-wrap", "Wrap dress"], [5, "cand-hoodie", "Hoodie"], [6, "cand-swingcoat", "Swing coat"],
+  ].map(([n, id, label]) => ({ n, id, label, outfit: id, nc: C }));
 })();

@@ -189,7 +189,7 @@
     layers = {};
     ["frame", "scene", "friends", "bubbles", "counter", "urn", "sink", "cups", "treats", "tags", "marks", "jugs", "pour", "fx", "top"].forEach((k) => { layers[k] = el("g", { class: k }, board); });
     layers.frame.innerHTML = `<defs><clipPath id="shop-clip"><rect x="0" y="0" width="${L.W}" height="${L.H}" rx="18"/></clipPath></defs>` +
-      `<rect x="-10" y="-10" width="${L.W + 20}" height="${L.H + 20}" rx="26" fill="#8a5a3a" stroke="${ART.O}" stroke-width="5"/>`;
+      `<rect x="-10" y="-10" width="${L.W + 20}" height="${L.H + 20}" rx="26" fill="${ART.frame}" stroke="${ART.O}" stroke-width="5"/>`;
     ["scene", "friends", "bubbles", "counter", "urn", "sink", "cups", "treats"].forEach((k) => layers[k].setAttribute("clip-path", "url(#shop-clip)"));
     layers.scene.innerHTML = ART.scene(L);
     // the friends behind the counter, and their orders
