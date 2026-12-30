@@ -123,6 +123,7 @@
     const r = $("boardWrap").getBoundingClientRect();
     const k = Math.max(0.3, Math.min(r.width / g.W, r.height / g.H, 2.1));
     svg.setAttribute("width", Math.floor(g.W * k)); svg.setAttribute("height", Math.floor(g.H * k));
+    if (BGQ) paintWall();   // the backdrop options line up with the board
   }
 
   // ---------------------------------------------------------------- moves
@@ -372,12 +373,17 @@
   $("winNewBtn").addEventListener("click", () => { if (cardReady()) start(diff, true); });
 
   // ---------------------------------------------------------------- the wall and the screen
+  // ?bg=a|b|c|d tries a backdrop option (the brick wall stays the default for now)
+  const BGQ = (() => { const v = new URLSearchParams(location.search).get("bg") || ""; return A.BG[v] ? v : ""; })();
+  if (BGQ) { document.body.style.background = A.BG[BGQ].page; const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = A.BG[BGQ].theme; }
   let wallKey = "";
   function paintWall() {
-    const w = Math.ceil(window.innerWidth), h = Math.ceil(window.innerHeight), pl = bench(), key = `${w}x${h}:${pl.join(",")}`;
+    const w = Math.ceil(window.innerWidth), h = Math.ceil(window.innerHeight), pl = bench();
+    const r = BGQ && svg.getBoundingClientRect(), box = r && r.width ? { x0: Math.round(r.left), y0: Math.round(r.top), x1: Math.round(r.right), y1: Math.round(r.bottom) } : null;
+    const key = `${w}x${h}:${pl.join(",")}:${box ? [box.x0, box.y0, box.x1, box.y1].join(",") : ""}`;
     if (key === wallKey) return; wallKey = key;
     const el = $("wall"); el.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    el.innerHTML = A.wall(w, h, pl);
+    el.innerHTML = BGQ ? A.scene(BGQ, w, h, pl, box) : A.wall(w, h, pl);
   }
   let rT = 0;
   const onResize = () => { clearTimeout(rT); rT = setTimeout(() => { paintWall(); fit(); }, 80); fit(); };
