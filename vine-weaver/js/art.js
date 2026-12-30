@@ -9,6 +9,8 @@
   const kit = () => K || (K = window.PLANT_KIT.hand({}));
   const n = (v) => +(+v).toFixed(1);
   const G = () => window.PLANT_KIT.G;
+  // ?burst=new: the new climax burst on trial (a whirl of leaves and tendrils); read once at load, old petal ring by default
+  const NEW_BURST = !/[?&]burst=old(&|$)/.test(location.search);   // Jaime chose the new burst 2026-12-30; ?burst=old shows the retired poof
 
   // ---------------------------------------------------------------- board geometry
   const S = 64, PADX = 46, PADT = 44, PADB = 92;
@@ -453,8 +455,15 @@
     // the bud bursts open
     const [ex, ey] = g.at(P.end);
     piece(ex, ey - 2, bloom(0, 0, 30, 0), burstAt, "burst");
+    // the new climax: a whirl of leaves (and a few curly tendrils) whipping off the vine, spiralling out of the bud
+    if (NEW_BURST) for (let i = 0; i < 30; i++) {
+      const a = (i / 30) * 360 + (i % 2) * 7, tendril = i % 5 === 2, d = 70 + (i * 37 % 7) * 16;
+      const gc = G(), col = [gc.lime, gc.leaf, gc.lime, gc.sage][i % 4];
+      const inner = tendril ? `<g transform="scale(1.5)">${tendrilCurl(i % 4 < 2 ? 1 : -1)}</g>` : heartLeaf([0, 0], -90 + (i * 47 % 60) - 30, 17 + (i * 13 % 3) * 3, col);
+      out.push(`<g transform="translate(${ex},${ey - 2})"><g class="wp puff whirl" style="--a:${a}deg;--d:${d}px;--w:${200 + (i % 4) * 25}deg;--s:${(i % 2 ? 1 : -1) * (320 + (i % 3) * 100)}deg;animation-delay:${(burstAt + .02 + (i % 5) * .03).toFixed(2)}s">${inner}</g></g>`);
+    }
     // a big ring of petals blown out of the burst (the climax)
-    for (let i = 0; i < 18; i++) {
+    else for (let i = 0; i < 18; i++) {
       const a = (i / 18) * 360, k = kit();
       out.push(`<g transform="translate(${ex},${ey - 2})"><g class="wp puff" style="--a:${a}deg;--d:${i % 2 ? 74 : 54}px;animation-delay:${(burstAt + .04 + (i % 3) * .04).toFixed(2)}s">${k.petal([0, 0], -90, 12, 6, ["#f0946a", "#f6c9a8", "#98bbe3"][i % 3], { shape: "round", ow: 1.4, edge: false })}</g></g>`);
     }
@@ -465,6 +474,12 @@
       out.push(`<g transform="translate(${n(x)},${-14})"><g class="wp fall" style="--fall:${g.H + 30}px;--sway:${i % 2 ? 18 : -18}px;animation-delay:${d.toFixed(2)}s">${k.petal([0, 0], -90 + i * 40, 11, 6.5, ["#f0946a", "#98bbe3", "#f3b877"][i % 3], { shape: "round", ow: 1.4, edge: false })}</g></g>`);
     }
     return out.join("");
+  }
+
+  // a loose curl of tendril for the new climax whirl: a short green stem that winds into a spiral (sd: which way)
+  function tendrilCurl(sd) {
+    const d = `M0,12 C${sd * 2},4 ${sd * 9},-2 ${sd * 12},-8 C${sd * 14},-13 ${sd * 9},-16 ${sd * 6},-13 C${sd * 4},-11 ${sd * 6},-8 ${sd * 8},-9.5`;
+    return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="4.4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#6f9a46" stroke-width="2.2" stroke-linecap="round"/>`;
   }
 
   // ---------------------------------------------------------------- small pictures

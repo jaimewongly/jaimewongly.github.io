@@ -7,6 +7,8 @@
  * Test hooks: window.__gs (demoWin, solveAll, traceWord...). ?demo=mid|span&diff=&seed= opens a set plot part-solved. */
 (function () {
   "use strict";
+  // ?burst=new: the new climax burst on trial (sunflower seeds, golden pollen and a few petals); read once at load, old flowers by default
+  const NEW_BURST = !/[?&]burst=old(&|$)/.test(location.search);   // Jaime chose the new burst 2026-12-30; ?burst=old shows the retired poof
   const $ = (id) => document.getElementById(id);
   const A = window.GS_ART, STORE = "garden-strands.v1";
   const Q = new URLSearchParams(location.search), DEMO = Q.get("demo");
@@ -386,7 +388,21 @@
     const glow = el("rect", { x: -PAD - 6, y: -PAD - 6, width: geo.W + PAD * 2 + 14, height: geo.H + PAD * 2 + 16, rx: 18, fill: "#ffc860", opacity: 0, class: "win-glow" }, fx);
     fx.prepend(glow);
     const cx = mid.reduce((a, q) => a + q[0], 0) / mid.length, cy = mid.reduce((a, q) => a + q[1], 0) / mid.length, burst = [];
-    if (!lite) for (let k = 0; k < 30; k++) {
+    if (!lite && NEW_BURST) for (let k = 0; k < 68; k++) {   // 0-27 seeds, 28-57 pollen, 58-67 sunflower petals
+      const kind = k < 28 ? "seed" : k < 58 ? "pollen" : "petal", outer = el("g", { transform: `translate(${cx.toFixed(1)} ${cy.toFixed(1)})` }, fx), g = el("g", { style: "opacity:0" }, outer);
+      const a = r() * 6.283, d = kind === "pollen" ? 40 + r() * 170 : kind === "seed" ? 130 + r() * 190 : 120 + r() * 150, rot = r() * 360;
+      g.innerHTML = kind === "seed" ? `<g transform="rotate(${rot.toFixed(0)}) scale(${(2 + r() * 0.6).toFixed(2)})"><path d="M0 -6C3.6 -6 4 1 0 6C-4 1 -3.6 -6 0 -6Z" fill="${k % 3 ? "#4a3f38" : "#8c8172"}" stroke="${A.O}" stroke-width="0.8"/><path d="M0 -4L0 3.6M-1.8 -3L-1.6 2M1.8 -3L1.6 2" stroke="${k % 3 ? "#f1e6c8" : "#4a3f38"}" stroke-width="0.7" stroke-linecap="round"/></g>`
+        : kind === "pollen" ? `<circle r="${(4.5 + r() * 3.5).toFixed(1)}" fill="${k % 3 ? "#ffe066" : "#fff0a6"}" stroke="${A.O}" stroke-width="1.3"/>`
+        : `<ellipse rx="6.5" ry="15" transform="rotate(${rot.toFixed(0)})" fill="${k % 2 ? A.C.goldLight : "#e8b33a"}" stroke="${A.O}" stroke-width="1.6"/>`;
+      const dx = Math.cos(a) * d, dy = Math.sin(a) * d, sp = (r() - 0.5) * 2, f0 = (v) => v.toFixed(0);
+      burst.push({ outer, g, dx, dy, kf: kind === "seed"   // seeds fly out fast and tumble down
+        ? [{ opacity: 0, transform: "translate(0px, 0px) scale(.5)" }, { opacity: 1, transform: `translate(${f0(dx * 0.75)}px, ${f0(dy * 0.75 - 24)}px) rotate(${f0(sp * 260)}deg)`, offset: 0.3 }, { opacity: 0, transform: `translate(${f0(dx)}px, ${f0(dy + 110)}px) rotate(${f0(sp * 620)}deg)` }]
+        : kind === "pollen"   // pollen puffs out, then floats up and drifts like dust in the sun
+          ? [{ opacity: 0, transform: "translate(0px, 0px) scale(.4)" }, { opacity: 1, transform: `translate(${f0(dx * 0.6)}px, ${f0(dy * 0.6)}px) scale(1.2)`, offset: 0.3 }, { opacity: 0.9, transform: `translate(${f0(dx * 0.8 + sp * 14)}px, ${f0(dy * 0.8 - 26)}px) scale(1)`, offset: 0.7 }, { opacity: 0, transform: `translate(${f0(dx * 0.9 - sp * 10)}px, ${f0(dy * 0.9 - 50)}px) scale(.7)` }]
+          : [{ opacity: 0, transform: "translate(0px, 0px) scale(.4)" }, { opacity: 1, transform: `translate(${f0(dx * 0.7)}px, ${f0(dy * 0.7)}px) scale(1.1) rotate(${f0(sp * 140)}deg)`, offset: 0.35 }, { opacity: 0, transform: `translate(${f0(dx + sp * 30)}px, ${f0(dy + 70)}px) scale(.85) rotate(${f0(sp * 420)}deg)` }],
+        dur: kind === "pollen" ? 1700 : 1500 });
+    }
+    else if (!lite) for (let k = 0; k < 30; k++) {
       const outer = el("g", { transform: `translate(${cx.toFixed(1)} ${cy.toFixed(1)})` }, fx), g = el("g", { style: "opacity:0" }, outer), a = (k / 30) * 6.283 + r() * 0.2, d = 120 + r() * 170;
       g.innerHTML = A.flower(11 + r() * 5, WIN_BLOOMS[k % 3][0], WIN_BLOOMS[k % 3][1], r() * 72, 1.3);
       burst.push({ outer, g, dx: Math.cos(a) * d, dy: Math.sin(a) * d });
@@ -409,7 +425,7 @@
       at(climax, () => {
         pool.forEach((it) => extra.push(it.g.animate([{ transform: "scale(1)" }, { transform: "scale(1.35) rotate(10deg)", offset: 0.35 }, { transform: "scale(0.95)", offset: 0.7 }, { transform: "scale(1)" }], { duration: 720, easing: "ease-out" })));
         layers.discs.querySelectorAll(".cellg").forEach((d) => { d.style.transformBox = "fill-box"; d.style.transformOrigin = "center"; extra.push(d.animate([{ transform: "none" }, { transform: "translateY(-7px) scale(1.12)", offset: 0.35 }, { transform: "none" }], { duration: 640, easing: "ease-out" })); });
-        burst.forEach((b) => extra.push(b.g.animate([{ opacity: 0, transform: "translate(0px, 0px) scale(.3)" }, { opacity: 1, transform: `translate(${(b.dx * 0.7).toFixed(0)}px, ${(b.dy * 0.7).toFixed(0)}px) scale(1.1) rotate(90deg)`, offset: 0.35 }, { opacity: 0, transform: `translate(${b.dx.toFixed(0)}px, ${(b.dy + 60).toFixed(0)}px) scale(.8) rotate(200deg)` }], { duration: 1500, easing: "ease-out", fill: "forwards" })));
+        burst.forEach((b) => extra.push(b.kf ? b.g.animate(b.kf, { duration: b.dur, easing: "ease-out", fill: "forwards" }) : b.g.animate([{ opacity: 0, transform: "translate(0px, 0px) scale(.3)" }, { opacity: 1, transform: `translate(${(b.dx * 0.7).toFixed(0)}px, ${(b.dy * 0.7).toFixed(0)}px) scale(1.1) rotate(90deg)`, offset: 0.35 }, { opacity: 0, transform: `translate(${b.dx.toFixed(0)}px, ${(b.dy + 60).toFixed(0)}px) scale(.8) rotate(200deg)` }], { duration: 1500, easing: "ease-out", fill: "forwards" })));
         const v = layers.vines.querySelector(`[data-w="${span}"]`); if (v) extra.push(v.animate([{ transform: "translateY(0)" }, { transform: "translateY(-6px)" }, { transform: "translateY(0)" }], { duration: 700, easing: "ease-out" }));
       });
     } else glow.setAttribute("opacity", "0.1");
@@ -459,6 +475,7 @@
     const pl = lastPlant, wp = $("win-plant"), esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
     wp.innerHTML = pl && pl.name ? `<span class="wp-art">${pl.svg(64)}</span><span class="wp-tx">${pl.fresh ? "A new plant:" : "An old favourite:"} <b>${esc(pl.name)}</b><small>${esc(pl.line)}</small></span>` : "";
     wp.hidden = !(pl && pl.name);
+    if (window.FIND_CARD && pl && pl.name) wp.querySelector(".wp-tx").appendChild(FIND_CARD.readButton(() => FIND_CARD.plant(pl)));   // its plaque, as in the museum (house/js/find-card.js)
   }
   function cardOverBoard() {
     const card = $("win-modal").querySelector(".win-card");

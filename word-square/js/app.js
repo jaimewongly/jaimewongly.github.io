@@ -5,6 +5,8 @@
  * big leap of every seed) live here. */
 (function () {
   "use strict";
+  // ?burst=new: the new climax burst on trial (the snail races a loop round the board on a sparkly trail); read once at load, old flowers by default
+  const NEW_BURST = !/[?&]burst=old(&|$)/.test(location.search);   // Jaime chose the new burst 2026-12-30; ?burst=old shows the retired poof
   const SVGNS = "http://www.w3.org/2000/svg";
   const STORE = "word-square-v1";
   const $ = (id) => document.getElementById(id);
@@ -456,6 +458,33 @@
   }
   const warmRect = (op = 0.18) => `<rect x="-10" y="-10" width="${geo.W + 20}" height="${geo.H + 20}" rx="18" fill="#ffc860" opacity="${op}"/>`;
   const snailAt = (cls) => `<g transform="translate(${geo.W * 0.5} ${geo.H - ART.B / 2 + 4})"><g class="${cls}">${ART.snail(0, 0, 0.9)}</g></g>`;
+  // a flat four-point sparkle
+  const sparkle = (r, col) => { const c = (r * 0.2).toFixed(1), R = r.toFixed(1); return `<path d="M0 -${R}Q${c} -${c} ${R} 0Q${c} ${c} 0 ${R}Q-${c} ${c} -${R} 0Q-${c} -${c} 0 -${R}Z" fill="${col}" stroke="${ART.O}" stroke-width="2.2" stroke-linejoin="round"/>`; };
+  const ease = (s) => (s < 0.5 ? 2 * s * s : 1 - Math.pow(-2 * s + 2, 2) / 2);   // close to the snail's ease-in-out lap
+  // the snail's lap: from its spot on the bottom plank, right, up the right plank, along the top, down the left and
+  // home, turning to follow the track. kf: keyframes for the snail (relative to its spot); sparks: points on its trail.
+  const FOOT = 12.6;   // the snail's foot line below its spot (ART.snail at scale .9)
+  function snailLoop() {
+    const { W, H } = geo, B = ART.B, x0 = W * 0.5, y0 = H - B / 2 + 4, L = B / 2, Rt = W - B / 2, T = B / 2 + 4, rc = 34;
+    const segs = [];   // straight runs and quarter turns, as [length, fn(t) -> [x, y, heading]]
+    const line = (ax, ay, bx2, by2, h) => segs.push([Math.hypot(bx2 - ax, by2 - ay), (t) => [ax + (bx2 - ax) * t, ay + (by2 - ay) * t, h]]);
+    const turn = (cx2, cy2, a0, h0) => segs.push([Math.PI * rc / 2, (t) => { const a = a0 - t * Math.PI / 2; return [cx2 + Math.cos(a) * rc, cy2 + Math.sin(a) * rc, h0 - t * 90]; }]);
+    line(x0, y0, Rt - rc, y0, 0); turn(Rt - rc, y0 - rc, Math.PI / 2, 0);
+    line(Rt, y0 - rc, Rt, T + rc, -90); turn(Rt - rc, T + rc, 0, -90);
+    line(Rt - rc, T, L + rc, T, -180); turn(L + rc, T + rc, -Math.PI / 2, -180);
+    line(L, T + rc, L, y0 - rc, -270); turn(L + rc, y0 - rc, -Math.PI, -270);
+    line(L + rc, y0, x0, y0, -360);
+    const tot = segs.reduce((a, q) => a + q[0], 0);
+    const at2 = (s) => { let d = s * tot; for (const [len, fn] of segs) { if (d <= len + 1e-6) return fn(len ? d / len : 0); d -= len; } return segs[segs.length - 1][1](1); };
+    const kf = [], sparks = [];
+    for (let i = 0; i <= 48; i++) { const s = i / 48, [x, y, h] = at2(s); const k = Math.min(1, s / 0.08, (1 - s) / 0.08); kf.push({ offset: s, transform: `translate(${(x - x0).toFixed(1)}px, ${(y - y0).toFixed(1)}px) rotate(${h.toFixed(1)}deg) scale(${(1 + 0.45 * k).toFixed(2)})` }); }
+    const r = ART.rngOf(P().seed + 9);
+    for (let i = 0; i < 46; i++) {
+      const s = (i + 0.5) / 46, [x, y] = at2(s);   // under the snail's foot (it turns about its foot), a little scattered
+      sparks.push({ s, x: x + (r() - 0.5) * 22, y: y + FOOT + (r() - 0.5) * 22 });
+    }
+    return { kf, sparks };
+  }
   function finishedLook() {
     stopShow();
     lastOk = null; drawAll();
@@ -503,11 +532,16 @@
     const w = el("g", {}, layers.fx); w.innerHTML = warmRect(0.3);
     const c = climax / end;
     anims.push(w.animate([{ opacity: 0 }, { opacity: 0.3, offset: c * 0.6 }, { opacity: 0.55, offset: c * 0.97 }, { opacity: 1, offset: c + 0.03 }, { opacity: 0.6 }], { duration: end * 1000, fill: "forwards" }));
-    at(snail, () => { const sn = el("g", {}, layers.fx); sn.innerHTML = snailAt("snail-in"); const s1 = sn.querySelector(".snail-in"); if (s1) { s1.style.animationDuration = "4.5s"; } });
+    let snailG = null;
+    at(snail, () => { const sn = el("g", {}, layers.fx); sn.innerHTML = snailAt("snail-in"); const s1 = sn.querySelector(".snail-in"); if (s1) { s1.style.animationDuration = "4.5s"; } snailG = s1; });
     el("g", {}, layers.fx).innerHTML = fireflies(false, 1.2, climax - 0.9);
     // a burst of flowers, built once and parked in the middle of the bed until the climax
     const rr = ART.rngOf(P().seed + 5), burst = el("g", {}, layers.fx);
-    burst.innerHTML = Array.from({ length: 26 }, (_, k) => `<g transform="translate(${(geo.W / 2).toFixed(0)} ${(geo.H / 2).toFixed(0)})"><g class="bb" style="opacity:0">${ART.flower(0, 0, 15 + rr() * 8, k % 5)}</g></g>`).join("");
+    // the new climax: a loop of track round the board on the planks (the snail's own spot, round every corner and home),
+    // with flat sparkles parked along it that twinkle on as the snail passes
+    const loop = NEW_BURST ? snailLoop() : null;
+    if (loop) burst.innerHTML = loop.sparks.map((q, k) => `<g transform="translate(${q.x.toFixed(0)} ${q.y.toFixed(0)})"><g class="bb" style="opacity:0">${k % 3 === 1 ? `<circle r="5" fill="#ffe680" stroke="${ART.O}" stroke-width="1.8"/>` : sparkle(k % 4 === 0 ? 17 : 12, ["#ffd34d", "#fff1c4", "#ff9fb8", "#9fd3f0"][k % 4])}</g></g>`).join("");
+    else burst.innerHTML = Array.from({ length: 26 }, (_, k) => `<g transform="translate(${(geo.W / 2).toFixed(0)} ${(geo.H / 2).toFixed(0)})"><g class="bb" style="opacity:0">${ART.flower(0, 0, 15 + rr() * 8, k % 5)}</g></g>`).join("");
     // 4. the run-up: the words ring faster and faster
     let t = run, gap = 0.4, k = 0;
     while (t < climax - 0.12) { const ru = runs[k % n]; at(t, () => ring(ru)); t += gap; gap = Math.max(0.09, gap * 0.88); k++; }
@@ -519,7 +553,19 @@
       runs.forEach((ru) => ring(ru, true));
       layers.tiles.querySelectorAll(".cell .tile").forEach((g) => anims.push(g.animate([{ transform: "none" }, { transform: "translateY(-14px) scale(1.24)", offset: 0.35 }, { transform: "translateY(1px) scale(.97)", offset: 0.7 }, { transform: "none" }], { duration: 760, easing: "ease-out" })));
       $("board").querySelectorAll(".bloom-in").forEach((b) => anims.push(b.animate([{ transform: "scale(1)" }, { transform: "scale(1.25) rotate(8deg)", offset: 0.35 }, { transform: "scale(1)" }], { duration: 700, easing: "ease-out" })));
-      burst.querySelectorAll(".bb").forEach((b, q) => {
+      if (loop) {
+        const LAP = 1250;
+        if (snailG) {   // turn about its foot, so it keeps to the planks round the corners
+          const bb = snailG.getBBox();
+          snailG.style.transformBox = "fill-box"; snailG.style.transformOrigin = `${(-bb.x).toFixed(1)}px ${(FOOT - bb.y).toFixed(1)}px`;
+          anims.push(snailG.animate(loop.kf, { duration: LAP, easing: "ease-in-out" }));
+        }
+        burst.querySelectorAll(".bb").forEach((b, q) => {
+          const sp = loop.sparks[q], tw = (q % 2 ? 1 : -1) * 40;
+          anims.push(b.animate([{ opacity: 0, transform: "scale(.2) rotate(0deg)" }, { opacity: 1, transform: `scale(1.35) rotate(${tw}deg)`, offset: 0.25 }, { opacity: 1, transform: `scale(.9) rotate(${tw * 1.5}deg)`, offset: 0.6 }, { opacity: 0, transform: `scale(.5) rotate(${tw * 2}deg)` }], { duration: 900, delay: ease(sp.s) * LAP, easing: "ease-out", fill: "both" }));
+        });
+      }
+      else burst.querySelectorAll(".bb").forEach((b, q) => {
         const a = (q / 26) * 6.283 + rr() * 0.3, d = 170 + rr() * 150, dx = Math.cos(a) * d, dy = Math.sin(a) * d;
         anims.push(b.animate([{ opacity: 0, transform: `translate(${(dx * 0.35).toFixed(0)}px, ${(dy * 0.35).toFixed(0)}px) scale(.3)` }, { opacity: 1, transform: `translate(${(dx * 0.85).toFixed(0)}px, ${(dy * 0.85).toFixed(0)}px) scale(1.1) rotate(90deg)`, offset: 0.35 }, { opacity: 0, transform: `translate(${dx.toFixed(0)}px, ${(dy + 70).toFixed(0)}px) scale(.8) rotate(200deg)` }], { duration: 1500, easing: "ease-out", fill: "forwards" }));
       });
@@ -554,6 +600,7 @@
     $("win-info").textContent = `${runs.length} words` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : " · no hints");
     $("win-plant").innerHTML = plant && plant.name ? `${plant.fresh ? "A new plant:" : "An old favourite:"} <b>${plant.name.replace(/[&<>]/g, "")}</b><small>${plant.line}</small>` : "";
     $("win-plant").hidden = !(plant && plant.name);
+    if (window.FIND_CARD && plant && plant.name) $("win-plant").appendChild(FIND_CARD.readButton(() => FIND_CARD.plant(plant)));   // its plaque, as in the museum (house/js/find-card.js)
     const st = store.stats[p.diff] || { solved: 1 };
     $("win-best").textContent = `${DIFF_NAME[p.diff]} gardens in bloom: ${st.solved}`;
   }

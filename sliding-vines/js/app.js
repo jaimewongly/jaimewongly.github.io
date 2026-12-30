@@ -4,6 +4,8 @@
  * fireflies gather, the rows hop faster and faster, then every row leaps at once as blossoms burst) live here. */
 (function () {
   "use strict";
+  // ?burst=new: the new climax burst on trial (the fireflies swirl up in a glowing spiral); read once at load, old blossoms by default
+  const NEW_BURST = !/[?&]burst=old(&|$)/.test(location.search);   // Jaime chose the new burst 2026-12-30; ?burst=old shows the retired poof
   const SVGNS = "http://www.w3.org/2000/svg";
   const STORE = "sliding-vines-v1";
   const $ = (id) => document.getElementById(id);
@@ -454,7 +456,10 @@
     el("g", {}, layers.fx).innerHTML = fireflies(false, 0.8, climax - 1.2);
     // a burst of blossoms, built once and parked under the word rows until the climax (they blow down and out, never over the words)
     const bw = geo.win, bx = bw.x + bw.w / 2, by = bw.y + bw.h + 22, rr = ART.rngOf(p.seed + 5), burst = el("g", {}, layers.fx);
-    burst.innerHTML = Array.from({ length: 44 }, (_, k) => `<g transform="translate(${bx.toFixed(0)} ${by.toFixed(0)})"><g class="bb" style="opacity:0">${ART.blossom(0, 0, 14 + rr() * 8, k % 4)}</g></g>`).join("");
+    // the new climax: flat glow dots and a few fireflies, parked in the same spot, that swirl up in a two-armed spiral
+    const glowDot = (k) => `<circle r="${k % 3 ? 22 : 28}" fill="#ffe066" opacity=".32"/><circle r="${k % 3 ? 13 : 17}" fill="#ffe680" opacity=".55"/><circle r="${k % 3 ? 7 : 9}" fill="#fff3b0"/>`;
+    if (NEW_BURST) burst.innerHTML = Array.from({ length: 44 }, (_, k) => `<g transform="translate(${bx.toFixed(0)} ${by.toFixed(0)})"><g class="bb" style="opacity:0">${k % 5 === 2 ? ART.firefly(0, 0, 2.2) : glowDot(k)}</g></g>`).join("");
+    else burst.innerHTML = Array.from({ length: 44 }, (_, k) => `<g transform="translate(${bx.toFixed(0)} ${by.toFixed(0)})"><g class="bb" style="opacity:0">${ART.blossom(0, 0, 14 + rr() * 8, k % 4)}</g></g>`).join("");
     // under the build: the letters start to bob, gently and then more (added on top of their hops)
     const kfL = rampBob(climax - 2.2, 1.5, 5, 700, 360);
     at(2.2, () => $("board").querySelectorAll(".tl").forEach((tl, q) => { if (tl.style.display === "none") return; anims.push(tl.animate(kfL, { duration: (climax - 2.2) * 1000, delay: (q % 5) * 50, easing: "ease-in-out", composite: "add" })); }));
@@ -466,7 +471,16 @@
       for (let i = 0; i < p.rows; i++) ringRow(i);
       $("board").querySelectorAll(".tl").forEach((t) => { if (t.style.display === "none") return; t.style.transformBox = "fill-box"; t.style.transformOrigin = "50% 100%"; anims.push(t.animate([{ transform: "none" }, { transform: "translateY(-26px) scale(1.18)", offset: 0.35 }, { transform: "translateY(2px) scale(1.04, .94)", offset: 0.7 }, { transform: "none" }], { duration: 760, easing: "ease-out" })); });
       $("board").querySelectorAll(".blooms .bloom-in").forEach((b) => anims.push(b.animate([{ transform: "scale(1)" }, { transform: "scale(1.35) rotate(10deg)", offset: 0.35 }, { transform: "scale(1)" }], { duration: 700, easing: "ease-out" })));
-      burst.querySelectorAll(".bb").forEach((b, q) => {
+      if (NEW_BURST) burst.querySelectorAll(".bb").forEach((b, q) => {
+        // along one of two spiral arms: the farther along, the wider and higher it goes, the whole swirl turning
+        const u = (q >> 1) / 21, a0 = (q & 1) * Math.PI + u * 1.6, R = bw.w * 0.8 * (0.5 + 0.5 * u), rise = by - (bw.y + bw.h * 0.35), kf = [], jr = 0.8 + rr() * 0.4, ja = (rr() - 0.5) * 0.5;
+        for (let i = 0; i <= 10; i++) {
+          const s = i / 10, e = 1 - Math.pow(1 - s, 2), a = a0 + ja + e * 4.2, rad = 10 + e * R * jr;
+          kf.push({ opacity: i === 0 ? 0 : i < 8 ? 1 : i === 10 ? 0 : 0.7, offset: s, transform: `translate(${(Math.cos(a) * rad).toFixed(0)}px, ${(Math.sin(a) * rad * 0.62 - e * rise).toFixed(0)}px) scale(${(0.5 + e * 0.7).toFixed(2)})` });
+        }
+        anims.push(b.animate(kf, { duration: 1500, delay: u * 260, easing: "linear", fill: "both" }));
+      });
+      else burst.querySelectorAll(".bb").forEach((b, q) => {
         const a = -0.5 + (q / 43) * (Math.PI + 1.0) + (rr() - 0.5) * 0.2, d = 130 + rr() * 220, dx = Math.cos(a) * d, dy = Math.sin(a) * d;
         anims.push(b.animate([{ opacity: 0, transform: "translate(0px, 0px) scale(.3)" }, { opacity: 1, transform: `translate(${(dx * 0.7).toFixed(0)}px, ${(dy * 0.7).toFixed(0)}px) scale(1.1) rotate(90deg)`, offset: 0.35 }, { opacity: 0, transform: `translate(${dx.toFixed(0)}px, ${(dy + 70).toFixed(0)}px) scale(.8) rotate(200deg)` }], { duration: 1500, easing: "ease-out", fill: "forwards" }));
       });
@@ -500,6 +514,7 @@
     $("win-info").textContent = `${p.rows} words in ${moves} ${moves === 1 ? "move" : "moves"}` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : "");
     $("win-plant").innerHTML = plant && plant.name ? `${plant.fresh ? "A new plant:" : "An old favourite:"} <b>${plant.name.replace(/[&<>]/g, "")}</b><small>${plant.line}</small>` : "";
     $("win-plant").hidden = !(plant && plant.name);
+    if (window.FIND_CARD && plant && plant.name) $("win-plant").appendChild(FIND_CARD.readButton(() => FIND_CARD.plant(plant)));   // its plaque, as in the museum (house/js/find-card.js)
     const st = store.stats[p.diff] || { solved: 1 };
     $("win-best").textContent = `${DIFF_NAME[p.diff]} trellises in bloom: ${st.solved}` + (best ? "" : "");
   }
