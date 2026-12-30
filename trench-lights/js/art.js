@@ -648,7 +648,7 @@ window.TL_ART = (() => {
       c.drawImage(cv, sx0, 0, Math.min(sw, cv.width - sx0), cv.height, X0 + (sx0 / cv.width) * fw, Y0 + dy, (Math.min(sw, cv.width - sx0) / cv.width) * fw, fh);
     }
     // its mouth opening as it gulps (the anglerfish's toothy grin is already open)
-    if (gulp > 0.08 && kind !== "angler") { ell(c, sx(sp.mouth[0]) + 1, sy(sp.mouth[1]), (1.6 + 1.6 * gulp), (1.4 + 2 * gulp)); c.fillStyle = "#8a4048"; c.fill(); c.lineWidth = 1.6; c.strokeStyle = O; c.stroke(); }
+    if (gulp > 0.08 && kind !== "angler") { const mk = kind === "oarfish" ? 0.55 : 1;   /* the oarfish's little head: a smaller gulp (Jaime 2026-12-30) */ ell(c, sx(sp.mouth[0]) + 1, sy(sp.mouth[1]), (1.6 + 1.6 * gulp) * mk, (1.4 + 2 * gulp) * mk); c.fillStyle = "#8a4048"; c.fill(); c.lineWidth = 1.6; c.strokeStyle = O; c.stroke(); }
     if (glow > 0.05) sp.lights.forEach(([lx, ly, r]) => glowDot(c, sx(lx), sy(ly), r * k, sp.rgb, glow));
     c.restore();
   }
