@@ -30,7 +30,11 @@
  * Sets window.MUSEUM_AQUA. */
 (function () {
 "use strict";
-const W = 390, D0 = 2232, SILL = 5440, H = SILL + 48;   // D0: the deep's shelf, where the dive goes on down
+// The Open Ocean (2026-12-30) opens right under the deep's shelf, so the deep wing below it is drawn OO lower; the
+// twilight zone also gets EM more water at its foot (the giant squid, the Greenland shark), so midnight and the trench are
+// drawn OO + EM lower. DEEP_HOME_ALL and deepWing() keep their own (older) numbers: DY moves each zone into place.
+const OO = 680, EM = 240, DY = { open: 0, twilight: OO, midnight: OO + EM, trench: OO + EM };
+const W = 390, D0 = 2232, SILL = 5440 + OO + EM, H = SILL + 48;   // D0: the deep's shelf, where the dive goes on down
 const INK = "#7a4e32", CREAM = "#fffdf8", WOOD = "#8a5c40", BRASS = "#e8c069", GOLD = "#e0b04a";
 const FONT = 'ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", "Segoe UI", system-ui, sans-serif';
 const r1 = (n) => Math.round(n * 10) / 10;
@@ -419,7 +423,8 @@ function ghostOf(s, deep) {
 // arrive: "swim" from the side it faces away from (so it never swims backwards), "sink" (the starfish floats down),
 // "drift" (the jellyfish rises from below)
 const SEC = [{ id: "reef", name: "Sunlit Reef", y: 0 }, { id: "kelp", name: "Kelp Forest", y: 890 }, { id: "deep", name: "The Deep", y: 1530 },
-  { id: "twilight", name: "Twilight", y: 2290 }, { id: "midnight", name: "Midnight", y: 3556 }, { id: "trench", name: "Trench", y: 4762 }];
+  { id: "open", name: "Open Ocean", y: 2290 },
+  { id: "twilight", name: "Twilight", y: 2290 + OO }, { id: "midnight", name: "Midnight", y: 3556 + OO + EM }, { id: "trench", name: "Trench", y: 4762 + OO + EM }];
 const HOME = {
   betta: ["reef", 96, 112, 74, 1, "swim"], goldfish: ["reef", 300, 206, 66, 0, "swim"], rainbowfish: ["reef", 112, 296, 70, 1, "swim"], clownfish: ["reef", 126, 382, 54, 1, "swim"],
   starfish: ["reef", 292, 547, 46, 0, "sink"], royalfish: ["reef", 160, 560, 86, 1, "swim"],
@@ -441,6 +446,9 @@ const DEEP_HOME_ALL = {
   sunfish: ["twilight", 116, 3226, 120, 1, "swim"], telescopefish: ["twilight", 304, 3214, 60, 0, "swim"],
   lanternshark: ["twilight", 100, 3364, 90, 1, "swim"], glassoctopus: ["twilight", 290, 3356, 88, 0, "drift"],
   nautilus: ["twilight", 196, 3470, 84, 0, "drift"],
+  // group 5 (creatures-5.js): the extra deep ones; the giant squid and the Greenland shark in the twilight's extra room (EM)
+  flashlightfish: ["twilight", 166, 2672, 60, 1, "swim"], strawberrysquid: ["twilight", 160, 2848, 62, 1, "drift"], cookiecutter: ["twilight", 286, 3286, 72, 0, "swim"],
+  giantsquid: ["twilight", 196, 3604, 292, 0, "swim"], greenlandshark: ["twilight", 200, 3730, 150, 1, "swim"],
   // the midnight zone (3600 - 4740)
   anglerfish: ["midnight", 150, 3712, 112, 1, "swim"], atolla: ["midnight", 300, 3680, 84, 0, "drift"],
   frilledshark: ["midnight", 214, 3806, 230, 0, "swim"],
@@ -458,21 +466,34 @@ const DEEP_HOME_ALL = {
   blobfish: ["trench", 196, 5166, 84, 0, "swim"], cuskeel: ["trench", 286, 5262, 120, 0, "swim"],
   seapig: ["trench", 58, 5362, 62, 1, "walk"], batfish: ["trench", 128, 5378, 64, 1, "walk"], tubeworm: ["trench", 208, 5320, 70, 0, "sit"],
   yeticrab: ["trench", 286, 5374, 62, 0, "walk"], tripodfish: ["trench", 346, 5330, 80, 0, "sit"],
+  // group 5: the sea toad and the flytrap anemone each on a ledge off the trench wall (drawn in deepWing)
+  seatoad: ["trench", 350, 4970, 62, 0, "walk"], hagfish: ["trench", 200, 4986, 120, 1, "swim"], lizardfish: ["trench", 96, 5112, 120, 1, "swim"],
+  chickenmonster: ["trench", 304, 5162, 84, 0, "swim"], flytrap: ["trench", 60, 5268, 54, 1, "sit"],
 };
 // only the creatures that are drawn have a spot (the rest are on their way: their spot simply stays open water)
+// the Open Ocean's friends (creatures-5.js), in the scene's own numbers (no DY)
+const OPEN_HOME = {
+  velella: ["open", 74, 2388, 62, 1, "drift"], manowar: ["open", 200, 2420, 80, 0, "drift"], glaucus: ["open", 318, 2400, 70, 0, "drift"],
+  sailfish: ["open", 196, 2540, 214, 0, "swim"],
+  flyingfish: ["open", 88, 2660, 78, 1, "swim"], flowerhat: ["open", 302, 2668, 82, 0, "drift"],
+  mahimahi: ["open", 236, 2790, 136, 0, "swim"],
+  bluefintuna: ["open", 140, 2900, 140, 1, "swim"],
+};
 const DEEP_HOME = {};
-const deepHomes = () => { const DP = window.MUSEUM_DEEP; Object.keys(DEEP_HOME_ALL).forEach((id) => { if (DP && DP.has(id)) { DEEP_HOME[id] = DEEP_HOME_ALL[id]; HOME[id] = DEEP_HOME_ALL[id]; } }); };
+const deepHomes = () => { const DP = window.MUSEUM_DEEP; Object.keys(DEEP_HOME_ALL).forEach((id) => { if (DP && DP.has(id)) { const h = DEEP_HOME_ALL[id].slice(); h[2] += DY[h[0]] || 0; DEEP_HOME[id] = h; HOME[id] = h; } });
+  Object.keys(OPEN_HOME).forEach((id) => { if (DP && DP.has(id)) { DEEP_HOME[id] = OPEN_HOME[id]; HOME[id] = OPEN_HOME[id]; } }); };
 deepHomes();
 // every zone, top to bottom: its plate's line and where the plate sits
 const ZONES = [{ id: "reef", label: "THE SUNLIT REEF", y: 52 }, { id: "kelp", label: "THE KELP FOREST", y: 902 }, { id: "deep", label: "THE DEEP", y: 1544 },
-  { id: "twilight", label: "THE TWILIGHT ZONE", y: 2312 }, { id: "midnight", label: "THE MIDNIGHT ZONE", y: 3570 }, { id: "trench", label: "THE TRENCH", y: 4776 }];
+  { id: "open", label: "THE OPEN OCEAN", y: 2312 },
+  { id: "twilight", label: "THE TWILIGHT ZONE", y: 2312 + OO }, { id: "midnight", label: "THE MIDNIGHT ZONE", y: 3570 + OO + EM }, { id: "trench", label: "THE TRENCH", y: 4776 + OO + EM }];
 const SECRET = ["royalfish", "whaleshark"];
 const ZONE_OF = (id) => (HOME[id] ? HOME[id][0] : null);
 const pct = (v, of) => (100 * v / of).toFixed(3) + "%";
 const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 // a friend's drawing (faces right: mirrored by the stylesheet, so a turn can swap it without redrawing)
 // the deep-sea friends' soft silhouettes, a little lighter than their water
-const DEEP_GHOST = { twilight: "#4f78a3", midnight: "#3b5f8c", trench: "#4a6488" };
+const DEEP_GHOST = { open: "#5f8cb8", twilight: "#4f78a3", midnight: "#3b5f8c", trench: "#4a6488" };
 function fishSvg(id, ghost, deep) {
   const DP = window.MUSEUM_DEEP;
   if (DEEP_HOME[id] && DP) { const [w, h] = DP.box(id), m = DP.MARGIN;
@@ -522,11 +543,11 @@ function toys() {
 // the one-time tip comes from the crab: the bubble hangs below it (its top, in scene units), clear of the clownfish
 const TIP = [CRAB_X + 22, r1(CRAB_Y + 10)];
 // the playthings for the hints: [name, x, y of its sparkle, wiggles of its own]
-const TOYS = [["feed", 196, 150, 0], ["hold", 196, 240, 0], ["crab", CRAB_X + 18, r1(CRAB_Y - 26), 1], ["clam", 200, 752, 1], ["seahorse", 76, 1010, 1], ["helmet", 268, 1432, 1], ["jelly", 92, 1576, 1], ["lantern", 350, 1990, 1], ["ship", 250, 2116, 1], ["chest", 118, 2150, 1], ["vent", 250, 5300, 1]];
+const TOYS = [["feed", 196, 150, 0], ["hold", 196, 240, 0], ["crab", CRAB_X + 18, r1(CRAB_Y - 26), 1], ["clam", 200, 752, 1], ["seahorse", 76, 1010, 1], ["helmet", 268, 1432, 1], ["jelly", 92, 1576, 1], ["lantern", 350, 1990, 1], ["ship", 250, 2116, 1], ["chest", 118, 2150, 1], ["vent", 250, 5300 + OO + EM, 1]];
 
 // ======================= under the shelf: the deep wing (the Trench Lights friends) =======================
 // the trench's warm vents: [x of the foot, y of the foot, scale]
-const VENTS = [[250, 5394, 1], [168, 5400, .66]];
+const VENTS = [[250, 5394 + OO + EM, 1], [168, 5400 + OO + EM, .66]];
 // a warm vent: a knobbly chimney of dark rock with a glowing mouth; the water above it shimmers (a tap: it puffs)
 function vent() {
   const t = "M-24,0 C-22,-14 -16,-22 -15,-36 C-14,-50 -18,-58 -12,-70 C-9,-80 -10,-90 -6,-98 L7,-98 C10,-88 9,-78 13,-68 C18,-56 14,-48 16,-34 C18,-20 22,-12 25,0 Z";
@@ -557,28 +578,62 @@ function glassSponge(x, y, k, c, c2) {
 // a bamboo coral growing sideways off a wall: a pale jointed fan (rot turns it out from the wall)
 const bamboo = (x, y, k, rot, c, j) => G(`translate(${x} ${y}) rotate(${rot}) scale(${k})`, ["M0,0 C2,-18 -6,-30 -10,-44", "M0,0 C4,-16 8,-30 6,-48", "M0,0 C6,-10 14,-20 20,-34", "M-2,-22 C-10,-26 -16,-30 -22,-38", "M4,-26 C10,-32 16,-36 18,-46"]
   .map((d) => limb(d, c, 2.6) + L(d, j, 2.4, .9).replace('stroke-linecap="round"', 'stroke-linecap="butt" stroke-dasharray="1.6 7"')).join(""));
+// the Open Ocean (2026-12-30): the big blue under the shelf's lip, above the twilight zone. Open water (no walls): far
+// shoals and a bait ball as flat sheets, drifting clumps of golden sargassum weed with their little floats, plankton.
+// Its own random number run, so nothing else in the dive moves. Scene numbers 2300 .. 2290 + OO.
+function openOcean(plateOf) {
+  let q = 9091; const r = () => { q = (q * 16807) % 2147483647; return (q - 1) / 2147483646; };
+  const y0 = 2300, y1 = 2290 + OO; let s = "";
+  s += `<rect x="0" y="${y0}" width="${W}" height="${y1 - y0}" fill="url(#aqPk2)" opacity=".4"/><rect x="0" y="${y0}" width="${W}" height="${y1 - y0}" fill="url(#aqPk1)" opacity=".25"/>`;
+  // far shoals (one little fish shape, used), all heading left: a big round bait ball and a looser school
+  const shoal = (cx, cy, rx, ry, n, k) => { let t = ""; for (let i = 0; i < n; i++) { const a = r() * 6.283, d = Math.sqrt(r());
+    t += `<use href="#aqFarFish" transform="translate(${r1(cx + Math.cos(a) * rx * d)} ${r1(cy + Math.sin(a) * ry * d)}) scale(${r1(k * (.85 + r() * .3) * 100) / 100})"/>`; } return t; };
+  // sunlight still reaches the big blue: soft slanting shafts, and a shimmer of light rings
+  s += F("M60,2300 H96 L40,2780 H-6 Z", "#e2f2ff", .1) + F("M190,2300 H210 L176,2700 H150 Z", "#e2f2ff", .08) + F("M300,2300 H344 L320,2860 H262 Z", "#e2f2ff", .09) + F("M372,2300 H390 V2560 Z", "#e2f2ff", .07);
+  let rip = ""; for (let i = 0; i < 18; i++) { const x = 14 + r() * 362, y = 2358 + r() * 90, w = 8 + r() * 12; rip += `M${r1(x)},${r1(y)} q${r1(w / 4)},-2.6 ${r1(w / 2)},0 t${r1(w / 2)},0 `; }
+  s += L(rip, "#eaf6ff", 1.5, .35);
+  // a big round bait ball of little silver fish, and a looser school
+  s += `<g fill="#24507d" opacity=".42">${shoal(92, 2782, 44, 30, 40, .55)}</g><g fill="#24507d" opacity=".6">${shoal(80, 2776, 32, 22, 30, .5)}</g><g fill="#cfe2f2" opacity=".35">${shoal(86, 2778, 30, 20, 14, .42)}</g>`;
+  s += `<g fill="#3f72a3" opacity=".3">${shoal(330, 2880, 38, 16, 12, .7)}${shoal(250, 2346, 24, 10, 7, .6)}</g>`;
+  // far big fish cruising in the blue, very faint
+  s += `<g fill="#376897" opacity=".2">${[[344, 2470, 2.6], [40, 2560, 2.2], [340, 2730, 2]].map(([x, y, k]) => `<use href="#aqFarFish" transform="translate(${x} ${y}) scale(${k})"/>`).join("")}</g>`;
+  // sargassum: golden weed with little round floats, drifting
+  const sarg = (x, y, k, rot) => { let t = ""; const br = ["M0,0 C-6,-8 -14,-10 -20,-18", "M0,0 C6,-10 8,-20 4,-30", "M0,0 C10,-4 18,-10 24,-18", "M0,0 C-2,10 -10,16 -16,22", "M0,0 C8,8 12,16 20,20"];
+    br.forEach((d) => { t += limb(d, "#a8913c", 1.8); });
+    [[-20, -18, -30], [4, -30, 10], [24, -18, 40], [-16, 22, -60], [20, 20, 50], [-10, -10, 20], [6, -16, -20], [12, -8, 60], [-6, 12, 30], [10, 12, -40], [-16, -6, 70], [0, -22, -50], [18, -24, 20], [-22, 12, 10], [22, 6, -20], [-2, 20, 80]].forEach(([lx, ly, a], i) => {
+      t += `<ellipse cx="${lx}" cy="${ly}" rx="6.4" ry="3" transform="rotate(${a} ${lx} ${ly})" fill="${i % 2 ? "#c2a64a" : "#a9a447"}" ${S(1.4)}/>`; });
+    [[-14, -14], [-4, -24], [16, -14], [-12, 18], [14, 16], [2, -8], [-2, 8]].forEach(([bx, by]) => { t += Cc(bx, by, 2.4, "#e0bd62", 1.3); });
+    return G(`translate(${x} ${y}) rotate(${rot}) scale(${k})`, t); };
+  s += sarg(34, 2474, .9, 10) + sarg(364, 2486, .8, -16) + sarg(348, 2946, .7, 30) + sarg(130, 2322, .62, -8) + sarg(272, 2330, .58, 24) + sarg(372, 2340, .5, 40);
+  return { s, plates: plateOf("open", 2312, 168, "THE OPEN OCEAN", "THE BIG BLUE, 0 TO 200 METRES DOWN") };
+}
 function deepWing(o) {
   let s = "", plates = "";
   const { zoneCount, sideWall, sheet, school } = o;
-  const clearOf = (x, y, m) => !Object.keys(DEEP_HOME).some((id) => { const [bx, by, bw, bh] = boxOf(id); return x > bx - m && x < bx + bw + m && y > by - m && y < by + bh + m; });
+  // (its numbers are the deep wing's own: clearOf is only asked about the midnight zone, which is drawn OO + EM lower)
+  const clearOf = (x, y, m) => { y += DY.midnight; return !Object.keys(DEEP_HOME).some((id) => { const [bx, by, bw, bh] = boxOf(id); return x > bx - m && x < bx + bw + m && y > by - m && y < by + bh + m; }); };
+  const DW = 5440;   // the deep wing's own sill
+  let lip = "";
   const depth = (y, t) => { const w = Math.round(t.length * 6.1 + 18); return `<rect x="${195 - w / 2}" y="${y - 10}" width="${w}" height="14" rx="7" fill="#0f1f3f" opacity=".42"/><text x="195" y="${y}" font-family='${FONT}' font-size="9.5" font-weight="800" fill="#fff1d6" text-anchor="middle">${t}</text>`; };
-  const zonePlate = (z, y, w, label, note) => { const [g, of] = zoneCount(z); plates += plate(195, y, w, of ? `${label} · ${g} of ${of}` : label, 10, of > 0 && g === of) + depth(y + 31, note); };
+  const plateOf = (z, y, w, label, note) => { const [g, of] = zoneCount(z); return plate(195, y, w, of ? `${label} · ${g} of ${of}` : label, 10, of > 0 && g === of) + depth(y + 31, note); };
+  const zonePlate = (z, y, w, label, note) => { plates += plateOf(z, y, w, label, note); };
   // ---- the shelf's rocky underside, a lip of rock under the deep's sand (the old sill's place) ----
   const LIP = [[-8, 2228], [398, 2228], [398, 2292], [360, 2282], [330, 2300], [292, 2288], [252, 2304], [214, 2292], [176, 2306], [136, 2290], [98, 2302], [60, 2286], [24, 2298], [-8, 2290]];
   // ---- 4. the twilight zone ----
-  s += F(`M0,2240 H${W} V${SILL} H0 Z`, "url(#aqSn1)", .45);   // marine snow drifting down all the way
+  s += F(`M0,2240 H${W} V${DW + EM} H0 Z`, "url(#aqSn1)", .45);   // marine snow drifting down all the way
   s += sheet(.22, "#3c628c", F(smooth([[-8, 3540], [-8, 2600], [26, 2640], [44, 2760], [30, 2900], [56, 3040], [40, 3200], [64, 3360], [46, 3540]]), "#3c628c")
     + F(smooth([[398, 3540], [398, 2700], [362, 2740], [350, 2880], [368, 3010], [344, 3150], [360, 3300], [340, 3540]]), "#3c628c"));
   s += school(250, 2690, 40, 16, 12, .9, "#3f678f", .5) + school(150, 3160, 34, 14, 9, .8, "#3f678f", .42);
-  s += sideWall(2290, 3540, "#5e6a82", "#4d586e", { dense: 1, plain: 1 });
+  s += sideWall(2290, 3540 + EM, "#5e6a82", "#4d586e", { dense: 1, plain: 1 });
   [[16, 2440, .9, 74, "#e9b7c2", "#c98c9c"], [18, 2950, .8, 68, "#ecd18a", "#c9a24e"], [374, 2560, .85, -72, "#ecd18a", "#c9a24e"], [372, 3300, .9, -70, "#e9b7c2", "#c98c9c"], [14, 3450, .7, 80, "#bfe0d6", "#86b8a8"]]
     .forEach(([x, y, k, r, c, j]) => { s += bamboo(x, y, k, r, c, j); });
   s += seaFan(374, 2860, .55, "#d6b0e2", "#a77cbc", -78) + seaFan(16, 3200, .5, "#f2a99a", "#cf7e6c", 78);
   const LR = rock(LIP, "#5e6a82", "#4d586e", [[60, 2262, 9, "#d9c9b0"], [300, 2266, 8, "#d9c9b0"]], { plain: 1 });
-  s += LR.s;
+  lip += LR.s;   // the lip stays where it is: the Open Ocean opens under it
   // soft corals hanging down from the lip
-  [[54, 2288, .55], [176, 2300, .5], [300, 2290, .6]].forEach(([x, y, k]) => { s += G(`translate(${x} ${y}) scale(1 -1)`, bamboo(0, 0, k, 0, "#efe4d2", "#c9b9a0")); });
+  [[54, 2288, .55], [176, 2300, .5], [300, 2290, .6]].forEach(([x, y, k]) => { lip += G(`translate(${x} ${y}) scale(1 -1)`, bamboo(0, 0, k, 0, "#efe4d2", "#c9b9a0")); });
   zonePlate("twilight", 2312, 176, "THE TWILIGHT ZONE", "200 TO 1,000 METRES DOWN");
+  const twS = s, twP = plates; s = ""; plates = "";   // the twilight zone is drawn OO lower; midnight and the trench OO + EM
   // ---- 5. the midnight zone ----
   s += sideWall(3540, 4770, "#4a5670", "#3d475e", { dense: .9, plain: 1 });
   s += sheet(.16, "#2f4d75", F(smooth([[-8, 4760], [-8, 3700], [30, 3760], [24, 3940], [50, 4100], [30, 4300], [56, 4500], [36, 4760]]), "#2f4d75")
@@ -624,17 +679,22 @@ function deepWing(o) {
   seed = keepSeed;
   zonePlate("midnight", 3570, 182, "THE MIDNIGHT ZONE", "1,000 TO 4,000 METRES DOWN");
   // ---- 6. the trench ----
-  s += sideWall(4770, SILL, "#555a6c", "#464a5a", { dense: 1, plain: 1 });
+  s += sideWall(4770, DW, "#555a6c", "#464a5a", { dense: 1, plain: 1 });
   s += sheet(.2, "#2c466a", F(smooth([[-8, 5420], [-8, 5180], [40, 5150], [90, 5200], [140, 5170], [200, 5210], [260, 5160], [320, 5200], [370, 5150], [398, 5170], [398, 5420]]), "#2c466a"));
-  const FB = sand([[-8, 5356], [60, 5348], [140, 5360], [220, 5350], [300, 5356], [360, 5346], [398, 5352], [398, SILL + 4], [-8, SILL + 4]], "#6a7186", "#5a6176", { dark: 1, yMax: SILL });
+  const FB = sand([[-8, 5356], [60, 5348], [140, 5360], [220, 5350], [300, 5356], [360, 5346], [398, 5352], [398, DW + 4], [-8, DW + 4]], "#6a7186", "#5a6176", { dark: 1, yMax: DW });
   s += FB.s;
   // white and yellow mats round the vents, then the floor's sea lilies and glass sponges
   s += F("M196,5396 C210,5388 300,5388 312,5398 C296,5404 214,5404 196,5396 Z", "#efe6c4", .8) + F("M140,5402 C150,5396 192,5396 200,5402 C190,5406 150,5406 140,5402 Z", "#f3ecc8", .7);
   s += seaLily(26, 5372, 52, "#e8c8a0", "#c9a070") + seaLily(378, 5368, 44, "#d6c2e8", "#a98cc4");
   s += glassSponge(98, 5372, .9, "#e9efe9", "#bccbc4") + glassSponge(322, 5376, .7, "#eef0e4", "#c4c8b4");
   s += [[40, 5418], [150, 5426], [262, 5414], [352, 5424]].map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="${8 + i % 2 * 4}" ry="4" fill="#7b8296" ${S(1.6)}/>`).join("");
+  // two ledges off the trench walls: the sea toad's (right) and the flytrap anemone's (left)
+  s += outcrop("M398,4994 C370,4988 332,4990 314,4998 C306,5004 314,5012 330,5014 C356,5016 384,5018 398,5020 Z", "M398,4994 C370,4988 332,4990 314,4998 C334,4996 372,4996 398,5000 Z");
+  s += outcrop("M-8,5298 C22,5292 70,5292 100,5300 C110,5304 108,5312 96,5316 C68,5322 24,5324 -8,5322 Z", "M-8,5298 C22,5292 70,5292 100,5300 C76,5300 30,5302 -8,5306 Z") + glassSponge(92, 5302, .42, "#e6ecdc", "#bcc4ae");
   zonePlate("trench", 4776, 128, "THE TRENCH", "THE DEEP SEA FLOOR AND ITS WARM VENTS");
-  return { s, plates };
+  // ---- 3b. the Open Ocean, under the shelf's lip (the scene's own numbers) ----
+  const oc = openOcean(plateOf);
+  return { s: oc.s + lip + G(`translate(0 ${OO})`, twS) + G(`translate(0 ${OO + EM})`, s), plates: oc.plates + G(`translate(0 ${OO})`, twP) + G(`translate(0 ${OO + EM})`, plates) };
 }
 
 // ======================= the room =======================
@@ -648,7 +708,8 @@ function room(o) {
   let s = `<defs>${defs()}${speck("aqPk1", 97, 131, 9, CREAM, .7, 1.5)}${speck("aqPk2", 151, 113, 7, "#e3f6ff", .9, 1.9)}${speck("aqSn1", 89, 107, 9, "#dfeaf6", .7, 1.6)}${speck("aqSn2", 137, 149, 8, "#c9dcef", 1, 2)}</defs>`;
   // ---------- the water, deeper and darker in flat steps (wavy seams, no gradient) ----------
   const bands = [[0, "#aee0f2"], [520, "#9dd5ec"], [860, "#86c3df"], [1160, "#71afd2"], [1460, "#5690c0"], [1700, "#41729f"], [1940, "#30587f"],
-    [2240, "#2a4d75"], [2800, "#24456b"], [3300, "#1f3c60"], [3560, "#1a3355"], [4100, "#162c4b"], [4760, "#132743"]];
+    [2240, "#386ba2"], [2240 + OO * .55, "#326196"],
+    [2240 + OO, "#2a4d75"], [2800 + OO, "#24456b"], [3300 + OO, "#1f3c60"], [3560 + OO + EM, "#1a3355"], [4100 + OO + EM, "#162c4b"], [4760 + OO + EM, "#132743"]];
   bands.forEach(([y, c], i) => { if (!i) { s += `<rect x="0" y="0" width="${W}" height="${H}" fill="${c}"/>`; return; }
     let d = `M0,${y}`; for (let x = 0; x < W; x += 195) d += ` Q${x + 97.5},${y + ((x / 195 + i) % 2 ? 9 : -9)} ${x + 195},${y}`; s += F(`${d} V${H} H0 Z`, c); });
 

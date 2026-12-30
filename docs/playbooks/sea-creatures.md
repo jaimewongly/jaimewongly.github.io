@@ -13,6 +13,7 @@ One file of data and a shared kit; each group of drawings in its own file, so he
 | `trench-lights/js/creatures-1.js` | group 1, sharks and big fish (13) |
 | `trench-lights/js/creatures-2.js` | group 2, glowing and strange small fish (13) |
 | `trench-lights/js/creatures-3.js` | group 3, soft and shelled (13) |
+| `trench-lights/js/creatures-5.js` | group 5: the Open Ocean (8) and ten more from the deep; each friend brings its own data with its drawing |
 | `trench-lights/js/collect.js` | the game side: the special bubble, the odds, the found moment, the card, the book |
 | `house/js/sea-kit.js` | `window.SEA_KIT`: the house sea style's drawing kit, shared by the deep-sea friends and museum-fish.js |
 | `trench-lights/tools/story-sheet.html` | the review sheet in the house style: big, in the bubble, the R2 reference. `?group=1`, `?ids=a,b` |
@@ -137,12 +138,26 @@ API: `list`, `ready()`, `get(id)`, `has(id)`, `box(id, mini)`, `draw(id, { w, h,
 `draw` with `w`/`h` fits the drawing inside, keeping its shape. `ghost: "#5a7fa8"` is the soft one-colour silhouette
 of a friend not found yet (its glows left out).
 
+## A new group file with its own data (group 5 onwards)
+
+A later file need not edit `LIST`: give each friend a `data` entry with its drawing and `add()` appends it to `LIST`:
+
+    sailfish: { data: { group: 5, zone: "open", tier: "rare", size: "long", name: "Sailfish", fact: "..." }, box: [232, 112], art },
+
+`data.w` (optional) is its own weight in the odds when it must be rarer than its tier (the giant squid: rare, `w: .5`,
+the game's rarest; still always someone new, so it does turn up). Then add the file's script tag after the other
+group files in `trench-lights/index.html` and `arcade/museum.html`, both sw.js SHELL lists and the two tools sheets.
+
 ## Data: tier, zone, size
 
 - **tier**: `common` (weight 6), `uncommon` (3), `rare` (1). Showpieces are rare: the coelacanth, the oarfish, the
   big sharks, the nautilus, the bigfin squid, the siphonophore. About half are common or uncommon in each zone.
-- **zone**, where it really lives (and lives in the aquarium): `twilight` 200 to 1,000 m, `midnight` 1,000 to
-  4,000 m, `trench` the deep floor and its vents.
+- **zone**, where it really lives (and lives in the aquarium): `open` the open ocean, 0 to 200 m (the big blue, near
+  the surface), `twilight` 200 to 1,000 m, `midnight` 1,000 to 4,000 m, `trench` the deep floor and its vents.
+- **The aquarium's numbers**: the Open Ocean is drawn right under the deep's shelf lip (`openOcean()` and `OPEN_HOME`,
+  in the scene's own numbers). Below it the deep wing keeps its older numbers: `DEEP_HOME_ALL` and `deepWing()` are
+  moved into place by `DY` (twilight `OO`, midnight and trench `OO + EM`; `EM` is the twilight's extra room at its foot
+  for the giant squid and the Greenland shark). Add a deep friend in those older numbers; never add OO by hand.
 - **size**: small, medium, large, long (above).
 - A new creature not on the brief's list: say so in your report and pick a real deep-sea animal.
 
