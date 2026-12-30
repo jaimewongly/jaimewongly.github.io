@@ -175,6 +175,7 @@
     S.from = S.spot.slice(); S.throws++; S.phase = "fly"; S.trail = [[S.spot[0], S.spot[1]]]; S.ghost = []; S.ribbonIn = -1;
     saveCur(); SND.fling(a.power); say("");
     $("loopChip").hidden = !(S.fl.loops > 0);
+    if (S.fl.loops > 0 && !save.loopTip) { save.loopTip = 1; store(); say("Tap anywhere while it flies to loop the loop!", 3.2); }   // the first Looper throw only
     flyUi();
   }
 
@@ -274,6 +275,15 @@
   let eatClick = 0, cardAt = 0;
   addEventListener("click", (e) => { if (performance.now() - eatClick < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
 
+  // the friend at the window with the letter in their paws, the stars above (the delivery card's picture)
+  function friendCardSvg(id, stars) {
+    const fsvg = (window.PPP_FRIENDS || {})[id];
+    const env = envelopeSvg(stars).replace('<svg viewBox="0 0 150 104" aria-hidden="true">', "").replace(/<\/svg>$/, "");
+    if (!fsvg) return envelopeSvg(stars);
+    const href = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(fsvg);
+    return `<svg viewBox="0 0 190 122" aria-hidden="true"><image href="${href}" x="4" y="20" width="82" height="99"/>` +
+      `<g transform="translate(62 26) scale(0.84)">${env}</g></svg>`;
+  }
   function envelopeSvg(stars) {
     const st = [0, 1, 2].map((i) => `<g transform="translate(${44 + i * 31} ${i === 1 ? 6 : 14}) scale(${i === 1 ? 1.25 : 1.05})">${HOUSE_ICONS.svg(i < stars ? "star" : "star-empty").replace("<svg", '<svg width="26" height="26" x="-13" y="-13"')}</g>`).join("");
     return `<svg viewBox="0 0 150 104" aria-hidden="true"><g transform="translate(25 34)"><rect x="0" y="0" width="100" height="64" rx="7" fill="#fffaf3" stroke="#7a4e32" stroke-width="3.2"/>` +
@@ -282,7 +292,7 @@
   }
   function deliveryCard(stars, prevBest) {
     const d = S.e.d, last = S.e.di === S.e.n.deliveries.length - 1;
-    $("dPic").innerHTML = envelopeSvg(stars);
+    $("dPic").innerHTML = friendCardSvg(d.friend, stars);
     $("dTitle").textContent = "Delivered!";
     $("dInfo").textContent = `${S.throws} ${S.throws === 1 ? "throw" : "throws"} · par ${d.par}` + (S.throws === 1 && d.par > 1 ? " · straight in!" : S.throws < d.par ? " · under par!" : "");
     const b = save.best[d.id];
