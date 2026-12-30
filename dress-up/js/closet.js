@@ -414,9 +414,11 @@
     const DY = { tumble: [0, -3.9, 5.1], capy: [0, -4, 5], baba: [1, -3, 6], skunky: [3.2, -0.8, 2.2], leelee: [1.1, -2.9, 6.1], jingles: [0, -4, 5],
       daisy: [1.1, -2.9, 6.1], mabel: [1.1, -2.9, 6.1], snowball: [4.1, 0.1, 9.1], hazel: [7.4, 7.4, 8.4], lion: [2.1, 6.1, 3.1], pepper: [5.1, 5.1, 6.1],
       pip: [1.2, 5.2, 6.2], luigi: [2.1, 6.1, 7.1], lenteja: [2.1, 6.1, 7.1], snowpig: [2.1, 6.1, 7.1], blueberry: [2.1, 6.1, 7.1], cheese: [-0.8, 3.2, 4.2], rosie: [0, 4, 5] };
+    const gift = /^gift-/.test(kind), k0 = kind; if (gift) kind = "round";   // letter gifts sit where the round glasses do
     const [x, y0, dx0] = EYES[f.id] || [100, 112, 24], y = y0 - UP[kind] + ((NUDGE[f.id] || {})[kind] || 0) + (DY[f.id] || [0, 0, 0])[{ round: 0, square: 1, heart: 2 }[kind]] + ((window.__GLASSES_DY || {})[f.id + "/" + kind] || 0);   // (mockups can shift them)
     // (Jaime, 2026-12-23) Pickle's eyes are set wide: his lenses sit right over each eye and are bigger
     const FIT = { gator: [1.2, 1] }, [SZ, ON] = FIT[f.id] || [1, 0];
+    if (gift) return giftFace(k0, x, y, dx0 * (ON || 1.08), 16 * K * SZ);
     if (kind === "square") {
       // lenses a touch narrower than 1.15x and set wider apart, so the bridge between them shows
       const dx = dx0 * (ON || 1.1), w = 19.5 * SZ, h = 17 * SZ, L = x - dx, R = x + dx;
@@ -433,6 +435,25 @@
     const r = 16 * K * SZ;
     return `<g fill="none" stroke="${BROWN}" stroke-width="4"><circle cx="${L}" cy="${y}" r="${r}"/><circle cx="${R}" cy="${y}" r="${r}"/>` +
       `<path d="M${(L + r).toFixed(1)} ${y - 2} Q${x} ${y - 8} ${(R - r).toFixed(1)} ${y - 2}" stroke-linecap="round"/></g>`;
+  }
+  // letter gifts on the face: L and R are the lens centres the round glasses use, r their radius
+  function giftFace(kind, x, y, dx, r) {
+    const O = "#7a4e32", L = x - dx, R = x + dx;
+    if (kind === "gift-monocle") {   // Lion's: one gold-rimmed lens on the right eye, its chain falling to the side
+      return `<path d="M${(R + r * 0.7).toFixed(1)},${(y + r * 0.7).toFixed(1)} C${(R + r + 6).toFixed(1)},${(y + r + 8).toFixed(1)} ${(R + r + 2).toFixed(1)},${(y + r + 22).toFixed(1)} ${(R + r + 10).toFixed(1)},${(y + r + 30).toFixed(1)}" fill="none" stroke="${O}" stroke-width="4.4" stroke-linecap="round"/>` +
+        `<path d="M${(R + r * 0.7).toFixed(1)},${(y + r * 0.7).toFixed(1)} C${(R + r + 6).toFixed(1)},${(y + r + 8).toFixed(1)} ${(R + r + 2).toFixed(1)},${(y + r + 22).toFixed(1)} ${(R + r + 10).toFixed(1)},${(y + r + 30).toFixed(1)}" fill="none" stroke="#e8bd4f" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 2.4"/>` +
+        `<circle cx="${R}" cy="${y}" r="${r.toFixed(1)}" fill="none" stroke="${O}" stroke-width="7"/><circle cx="${R}" cy="${y}" r="${r.toFixed(1)}" fill="none" stroke="#e8bd4f" stroke-width="3"/>` +
+        `<path d="M${(R - r * 0.55).toFixed(1)},${(y - r * 0.2).toFixed(1)} A${(r * 0.6).toFixed(1)},${(r * 0.6).toFixed(1)} 0 0 1 ${(R - r * 0.15).toFixed(1)},${(y - r * 0.58).toFixed(1)}" fill="none" stroke="#fffaf2" stroke-width="2.4" stroke-linecap="round"/>`;
+    }
+    // Pepper's aviator goggles: thick leather rims round each eye (the eyes still show), a bridge, and the strap's ends
+    const rim = (cx) => `<circle cx="${cx}" cy="${y}" r="${(r - 2).toFixed(1)}" fill="#bfe3f2" opacity=".35"/>` +
+      `<circle cx="${cx}" cy="${y}" r="${(r + 1).toFixed(1)}" fill="none" stroke="${O}" stroke-width="10"/><circle cx="${cx}" cy="${y}" r="${(r + 1).toFixed(1)}" fill="none" stroke="#a0714f" stroke-width="5"/>` +
+      `<circle cx="${cx}" cy="${y}" r="${(r - 3).toFixed(1)}" fill="none" stroke="${O}" stroke-width="4.4"/><circle cx="${cx}" cy="${y}" r="${(r - 3).toFixed(1)}" fill="none" stroke="#d9b45a" stroke-width="2"/>` +
+      `<path d="M${(cx - r * 0.5).toFixed(1)},${(y - r * 0.25).toFixed(1)} A${(r * 0.55).toFixed(1)},${(r * 0.55).toFixed(1)} 0 0 1 ${(cx - r * 0.1).toFixed(1)},${(y - r * 0.55).toFixed(1)}" fill="none" stroke="#fffaf2" stroke-width="2.4" stroke-linecap="round"/>`;
+    const strap = (x1, x2) => `<path d="M${x1.toFixed(1)},${y} H${x2.toFixed(1)}" stroke="${O}" stroke-width="10" stroke-linecap="round"/><path d="M${x1.toFixed(1)},${y} H${x2.toFixed(1)}" stroke="#8a5f40" stroke-width="5" stroke-linecap="round"/>`;
+    return strap(L - r - 4, L - r - 13) + strap(R + r + 4, R + r + 13) +
+      `<path d="M${(L + r).toFixed(1)},${y - 3} Q${x},${y - 9} ${(R - r).toFixed(1)},${y - 3}" fill="none" stroke="${O}" stroke-width="6" stroke-linecap="round"/><path d="M${(L + r).toFixed(1)},${y - 3} Q${x},${y - 9} ${(R - r).toFixed(1)},${y - 3}" fill="none" stroke="#a0714f" stroke-width="2.4" stroke-linecap="round"/>` +
+      rim(L) + rim(R);
   }
   // Outfit (batch 10): none, the overalls (Tumble's own) or the sundress, for everyone but Rosie. Tumble's own overalls
   // stay his usual. More colours and patterns once Jaime picks from the swatch sheet.
@@ -827,6 +848,21 @@
     WRIST["watch-silver"] = round("#9aa6b8", "#c3cbd6");
     WRIST["watch-sporty-red"] = sporty("#e5534b", "#9fdcc6");
     WRIST["watch-sporty-green"] = sporty("#5fa07a", "#f7d36e");
+    // (2026-12-30, Jaime's idea; a letter gift) an Italian charm bracelet: flat square links along the band line, every
+    // other one an enamel charm (a heart, a flower, a star), in gold or silver. Like the watch, the band is clipped to the arm.
+    const charms = (metal, line) => {
+      const ts = [0, 0.2, 0.4, 0.6, 0.8, 1], link = (t, i) => {
+        const [x, y] = pt(t).map(Number), [x2, y2] = pt(Math.min(1, t + 0.02)).map(Number), [x1, y1] = pt(Math.max(0, t - 0.02)).map(Number);
+        const a = (Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI).toFixed(1);
+        const pic = i === 1 ? smallHeart(0, 0.3, "#ff7f9c") : i === 3 ? flowerAt(0, 0, "#fffaf2") : i === 5 ? smallStar(0, 0.2, "#ffd166") : "";
+        const enamel = i === 1 ? "#fffaf2" : i === 3 ? "#7fb6e8" : i === 5 ? "#5fb4a8" : null;
+        return `<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-2.9" y="-3.5" width="5.8" height="7" rx="1" fill="${metal}" stroke="${O}" stroke-width="1.4"/>` +
+          (enamel ? `<rect x="-1.9" y="-2.5" width="3.8" height="5" rx=".6" fill="${enamel}"/><g transform="scale(.62)">${pic}</g>` : `<path d="M0,-2.4 V2.4" stroke="${line}" stroke-width="1"/>`) + `</g>`;
+      };
+      return turn(ts.map(link).join(""));
+    };
+    WRIST["gift-charms-gold"] = charms("#e8bd4f", "#c99a3a");
+    WRIST["gift-charms-silver"] = charms("#cfd6de", "#9aa6b8");
     // (batch 14) the matching necklace: the same flower, heart and star, a little bigger, on the necklace string
     if (window.NECKS) {
       const nx = (t) => [(1 - t) * (1 - t) * 72 + 2 * (1 - t) * t * 100 + t * t * 128, (1 - t) * (1 - t) * 160 + 2 * (1 - t) * t * 188 + t * t * 160];
@@ -846,6 +882,155 @@
       { id: "watch-silver", label: "Watch, silver", wrist: "watch-silver" }, { id: "watch-sporty-red", label: "Sporty watch, red", wrist: "watch-sporty-red" },
       { id: "watch-sporty-green", label: "Sporty watch, green", wrist: "watch-sporty-green" }] });
   }
+  // ---------------- letter gifts (2026-12-30): one accessory from each friend, sent in a letter ----------------
+  // The list and what has arrived are in js/gifts.js (window.LETTER_GIFTS, window.COZY_GIFTS). Every gift is an option
+  // for every friend who has its slot, so a saved one always draws (here and in js/visit.js); the closet shows a gift's
+  // tile only once it has arrived (?gifts=all shows them all, for a preview). Drawn here in house style:
+  //   Head: in the shared head pieces' frame (head top y 52, centre x 100). fit "cap" sits on the crown like the ball
+  //         caps (and moves as they do: smaller on Camel and Pickle, higher on Blueberry, none on Rosie's lid); "top"
+  //         is a small thing on top, like a fruit; "ear" tucks in where the flower does (drawn round 0,0).
+  //   Glasses: on the eyes, placed like the round glasses (see glasses()).   Neck: on the neck anchor, like the necklaces.
+  //   In paw: around the house kit's right paw (168,200), like window.HELD.   Wrist: in WRIST above.
+  const GIFT_FIT = {};
+  const GIFT_SLOT = { Head: "HAT", Glasses: "FACE", Neck: "NECK", Wrist: "WRIST", "In paw": "ITEM" };
+  {
+    const O = "#7a4e32", H = window.HEADS, N = window.NECKS, P = window.HELD;
+    const ol = (w) => `stroke="${O}" stroke-width="${w || 4}" stroke-linejoin="round"`;
+    const atPaw = (g) => `<g transform="translate(-168 -200)">${g}</g>`;
+    if (H) {
+      // Capy: a folded bath towel on top, as capybaras wear in the hot spring
+      H["gift-towel"] = `<g transform="translate(100 54) scale(1.25) translate(-100 -54)"><path d="M68,58 C66,46 72,39 84,39 L118,38 C129,38 134,45 133,57 C116,62 84,62 68,58 Z" fill="#a9dfcb" ${ol(3.4)}/>` +
+        `<path d="M70,49 C88,46 112,46 132,47" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>` +
+        // one end hangs down over the side, with a little fringe
+        `<path d="M118,55 C124,56 130,55 133,52 L137,70 C132,73 126,73 121,71 Z" fill="#a9dfcb" ${ol(3.2)}/>` +
+        [124, 128.5, 133].map((x) => `<path d="M${x},72.5 L${x + 0.6},76.5" stroke="${O}" stroke-width="2.2" stroke-linecap="round"/>`).join("") + `</g>`;
+      GIFT_FIT["gift-towel"] = "top";
+      // Rosie: a strawberry on a little gold hair clip
+      H["gift-berryclip"] = `<g transform="rotate(-20)"><rect x="-13" y="-2.6" width="26" height="5.2" rx="2.6" fill="#e8bd4f" ${ol(2.4)}/></g>` +
+        `<path d="M1,-5 C7,-7 11,-3 10,3 C9,8 5,11 1,12 C-3,11 -8,8 -8,2 C-9,-4 -4,-7 1,-5 Z" fill="#e5534b" ${ol(2.6)}/>` +
+        `<path d="M-4,-6 C-2,-10 3,-10 5,-6 C3,-4 -2,-4 -4,-6 Z" fill="#6fbf5f" ${ol(2)}/>` +
+        [[-3, 0], [3, -1], [0, 5], [5, 5], [-4, 6]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx=".9" ry="1.3" fill="#ffd166"/>`).join("");
+      GIFT_FIT["gift-berryclip"] = "ear";
+      // Hazel: a beret like an acorn's cap, with its stalk
+      H["gift-acorn"] = `<path d="M104,38 C104,29 108,23 115,21" fill="none" stroke="${O}" stroke-width="8" stroke-linecap="round"/><path d="M104,38 C104,29 108,23 115,21" fill="none" stroke="#8a5f40" stroke-width="3.6" stroke-linecap="round"/>` +
+        `<path d="M50,76 C42,56 66,36 102,35 C138,34 160,52 152,73 C138,82 66,84 50,76 Z" fill="#b5804f" ${ol()}/>` +
+        [[78, 52], [100, 46], [122, 50], [66, 64], [90, 62], [114, 61], [136, 62]].map(([x, y]) => `<path d="M${x - 5},${y - 2} Q${x},${y + 4} ${x + 5},${y - 2}" fill="none" stroke="#8a5f40" stroke-width="2.4" stroke-linecap="round"/>`).join("") +
+        `<path d="M50,76 C66,84 138,82 152,73 L151,80 C136,90 66,92 51,84 Z" fill="#8a5f40" ${ol(3.6)}/>`;
+      GIFT_FIT["gift-acorn"] = "cap";
+      // Blueberry: a cowboy hat, tan felt with a teal band (his blanket's colour)
+      H["gift-cowboy"] = `<path d="M28,74 C36,90 66,92 100,90 C134,92 164,90 172,74 C164,70 150,74 140,80 L60,80 C50,74 36,70 28,74 Z" fill="#c8915a" ${ol()}/>` +
+        `<path d="M64,82 C62,58 68,38 80,34 C88,32 94,41 100,41 C106,41 112,32 120,34 C132,38 138,58 136,82 C120,86 80,86 64,82 Z" fill="#d9a66b" ${ol()}/>` +
+        `<path d="M64.5,72 C82,76 118,76 135.5,72 L136,81 C120,85 80,85 64,81 Z" fill="#5fb4a8" ${ol(3.4)}/>` +
+        `<path d="M100,46 C99,55 99,62 100,68" fill="none" stroke="#b5804f" stroke-width="2.6" stroke-linecap="round"/>`;
+      GIFT_FIT["gift-cowboy"] = "cap";
+      // Leelee: a little bamboo steamer, its lid lifted by a peeking dumpling
+      H["gift-steamer"] = `<g transform="translate(100 56) scale(1.2) translate(-100 -56)"><path d="M76,40 V52 C76,58 124,58 124,52 V40 Z" fill="#e9c27a" ${ol()}/><path d="M77,47 C90,51 110,51 123,47" fill="none" stroke="#c9973f" stroke-width="2.6"/>` +
+        `<path d="M90,40 C90,32 110,32 110,40 Z" fill="#fff4dc" ${ol(3.2)}/><path d="M96,34 L98,37 M104,34 L102,37" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>` +
+        `<g transform="rotate(-10 100 34)"><ellipse cx="100" cy="32" rx="27" ry="7" fill="#f2d290" ${ol()}/><path d="M85,31 C95,29 105,29 115,31" fill="none" stroke="#c9973f" stroke-width="2.4" stroke-linecap="round"/></g></g>`;
+      GIFT_FIT["gift-steamer"] = "top";
+      // Cheese: a sunflower tucked in by the ear
+      H["gift-sunflower"] = [...Array(12)].map((_, i) => `<path d="M0,-6 C3,-10 3,-15 0,-18 C-3,-15 -3,-10 0,-6 Z" transform="rotate(${i * 30})" fill="#f7c948" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>`).join("") +
+        `<circle r="7.5" fill="#8a5f40" ${ol(2)}/>` + [[-2.5, -2], [2.5, -2], [0, 2.5], [-3.5, 2], [3.5, 2], [0, -4.4]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".9" fill="#5c3d28"/>`).join("");
+      GIFT_FIT["gift-sunflower"] = "ear";
+      // Pip: a cream sailor's hat with a navy band
+      H["gift-sailor"] = `<path d="M62,74 C58,56 76,42 100,42 C124,42 142,56 138,74 Z" fill="#fbf6ec" ${ol()}/>` +
+        `<path d="M51,70 C72,62 128,62 149,70 L146,86 C126,78 74,78 54,86 Z" fill="#fbf6ec" ${ol()}/>` +
+        `<path d="M51.5,72.5 C72,64.5 128,64.5 148.5,72.5" fill="none" stroke="#56709f" stroke-width="3.4"/>`;
+      GIFT_FIT["gift-sailor"] = "cap";
+      // Pudding: a knitted bobble hat with a turned-up cuff
+      H["gift-beanie"] = `<path d="M56,78 C50,50 72,34 100,34 C128,34 150,50 144,78 Z" fill="#e5534b" ${ol()}/>` +
+        `<path d="M51,70 C78,78 122,78 149,70 L149,84 C122,93 78,93 51,84 Z" fill="#c9443d" ${ol()}/>` +
+        `<circle cx="100" cy="28" r="10" fill="#fbf6ec" ${ol()}/>`;
+      GIFT_FIT["gift-beanie"] = "cap";
+      // Pickle: a sage bucket hat, its brim turned down all round
+      H["gift-buckethat"] = `<path d="M66,78 C64,56 77,40 100,40 C123,40 136,56 134,78 Z" fill="#a3b98a" ${ol()}/>` +
+        `<path d="M66,70 C86,74 114,74 134,70 L134.5,78 C114,82 86,82 65.5,78 Z" fill="#7f9a66"/>` +
+        `<path d="M47,88 C54,74 146,74 153,88 C155,94 147,96 141,93 C120,84 80,84 59,93 C53,96 45,94 47,88 Z" fill="#8eaa74" ${ol()}/>`;
+      GIFT_FIT["gift-buckethat"] = "cap";
+    }
+    if (N) {
+      // Mabel: a beetle brooch, a little green beetle on a gold oval
+      N["gift-beetle"] = `<ellipse cx="100" cy="181" rx="10" ry="11.5" fill="#e8bd4f" ${ol(2.4)}/>` +
+        `<path d="M97,172 L94.5,168.5 M103,172 L105.5,168.5" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>` +
+        `<circle cx="100" cy="173.6" r="3" fill="#5c3d28" ${ol(1.6)}/>` +
+        `<ellipse cx="100" cy="182.5" rx="6.6" ry="8" fill="#4fae85" ${ol(2)}/><path d="M100,175.5 V190" stroke="${O}" stroke-width="1.6"/>` +
+        `<circle cx="97.4" cy="180" r="1.1" fill="#bfe8d2"/>`;
+      // Daisy: a daisy chain, little cream daisies on a green stem
+      const nx = (t) => [(1 - t) * (1 - t) * 72 + 2 * (1 - t) * t * 100 + t * t * 128, (1 - t) * (1 - t) * 160 + 2 * (1 - t) * t * 188 + t * t * 160];
+      const daisy = (t) => { const [x, y] = nx(t);
+        return [0, 60, 120, 180, 240, 300].map((a) => `<circle cx="${(x + Math.sin(a * Math.PI / 180) * 4.6).toFixed(1)}" cy="${(y - Math.cos(a * Math.PI / 180) * 4.6).toFixed(1)}" r="3" fill="#fffaf2" stroke="${O}" stroke-width="1.5"/>`).join("") +
+          `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="#f7c948" stroke="${O}" stroke-width="1.4"/>`; };
+      N["gift-daisychain"] = `<path d="M72,160 Q100,188 128,160" fill="none" stroke="${O}" stroke-width="4"/><path d="M72,160 Q100,188 128,160" fill="none" stroke="#6fbf5f" stroke-width="2"/>` +
+        [0.04, 0.27, 0.73, 0.96].map(daisy).join("") + daisy(0.5);
+      // Tumble: a knitted scarf whose two ends are odd socks (Sock Drawer's)
+      // a sock hangs from each end: its leg from the scarf, a ribbed cuff, the foot turned out (dir -1 left, 1 right)
+      const sock = (x, dir, c, toe, dots) => { const w = 15, f = (v) => (x + w / 2 + dir * (v - w / 2)).toFixed(1);
+        const d = `M${f(0)},168 H${f(w)} V198 C${f(w)},203 ${f(w + 3)},204 ${f(w + 8)},205 C${f(w + 14)},206 ${f(w + 14)},216 ${f(w + 6)},216 H${f(5)} C${f(1)},216 ${f(0)},212 ${f(0)},207 Z`;
+        return `<path d="${d}" fill="${c}" ${ol(3.2)}/>` +
+          `<path d="M${f(w)},204 C${f(w + 9)},204 ${f(w + 14)},207 ${f(w + 12)},212 C${f(w + 11)},215 ${f(w + 8)},216 ${f(w + 6)},216 H${f(w)} Z" fill="${toe}"/>` +
+          `<path d="M${f(0)},177 H${f(w)} V168 H${f(0)} Z" fill="${toe}"/>` + dots + `<path d="${d}" fill="none" ${ol(3.2)}/>`; };
+      const heart = (x, y) => `<path d="M${x},${y + 2.8} C${x - 2.8},${y + 0.9} ${x - 3.6},${y - 1} ${x - 2.1},${y - 2.3} C${x - 1},${y - 3.1} ${x},${y - 2.1} ${x},${y - 1.3} C${x},${y - 2.1} ${x + 1},${y - 3.1} ${x + 2.1},${y - 2.3} C${x + 3.6},${y - 1} ${x + 2.8},${y + 0.9} ${x},${y + 2.8} Z" fill="#fff4dc"/>`;
+      N["gift-scarf"] = `<path d="M56,154 Q100,173 144,154 L144,171 Q100,191 56,171 Z" fill="#8fd3bd" ${ol()}/>` +
+        sock(62, -1, "#ff9f8a", "#e5534b", [[69, 186], [68, 197], [71, 207]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.1" fill="#fff4dc"/>`).join("")) +
+        sock(82, 1, "#9fcbf0", "#56709f", heart(89.5, 188) + heart(89.5, 200));
+    }
+    if (P) {
+      // Baba: a red storybook with a ribbon marker
+      P["gift-book"] = atPaw(`<g transform="translate(168 200) scale(1.2) translate(-168 -200)"><g transform="translate(178 186) rotate(-12)"><path d="M-2,15 C-1,21 1,24 3,26" fill="none" stroke="#f7c948" stroke-width="3" stroke-linecap="round"/>` +
+        `<rect x="-14" y="-18" width="28" height="34" rx="3" fill="#fff4dc" ${ol(3.2)}/><rect x="-14" y="-18" width="24" height="34" rx="3" fill="#d9655e" ${ol(3.2)}/>` +
+        `<path d="M-9,-17 V15" stroke="#b44a44" stroke-width="2.4"/><rect x="-5" y="-10" width="11" height="7" rx="1.6" fill="#fff4dc" ${ol(1.8)}/></g></g>`);
+      // Jingles: a red circus balloon on a string
+      P["gift-balloon"] = atPaw(`<path d="M168,200 C176,180 164,160 176,134" fill="none" stroke="${O}" stroke-width="2" stroke-linecap="round"/>` +
+        `<path d="M176,134 L172,139 H181 Z" fill="#c9443d" ${ol(2.2)}/><ellipse cx="177" cy="112" rx="17" ry="21" fill="#e5534b" ${ol(3.4)}/>` +
+        `<path d="M167,104 C168,98 171,95 175,94" fill="none" stroke="#ffb3a6" stroke-width="3" stroke-linecap="round"/>`);
+      // Skunky: a wooden rolling pin
+      P["gift-rollingpin"] = atPaw(`<g transform="translate(172 194) rotate(-35)"><rect x="-32" y="-3.2" width="64" height="6.4" rx="3.2" fill="#c99560" ${ol(2.8)}/>` +
+        `<rect x="-20" y="-7.5" width="40" height="15" rx="5" fill="#f0c995" ${ol(3.2)}/><path d="M-14,-3 H12" stroke="#fff4dc" stroke-width="2.2" stroke-linecap="round"/></g>`);
+      // Luigi: knitting on two needles, a mint square and its yarn
+      P["gift-knitting"] = atPaw(`<g transform="translate(168 200) scale(1.2) translate(-168 -200)"><path d="M150,160 L188,214" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M150,160 L188,214" stroke="#c9cfd8" stroke-width="2.2" stroke-linecap="round"/><circle cx="149" cy="158.5" r="3.4" fill="#ff8466" ${ol(1.8)}/>` +
+        `<path d="M160,170 L190,164 L193,190 C186,194 172,195 164,193 Z" fill="#8fd3bd" ${ol(3)}/>` +
+        [[168, 176], [176, 175], [184, 173], [169, 185], [177, 184], [185, 182]].map(([x, y]) => `<path d="M${x - 2.4},${y - 2} L${x},${y + 2} L${x + 2.4},${y - 2}" fill="none" stroke="#5fae95" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`).join("") +
+        `<path d="M155,168 L197,160" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M155,168 L197,160" stroke="#c9cfd8" stroke-width="2.2" stroke-linecap="round"/><circle cx="198.5" cy="159.7" r="3.4" fill="#ff8466" ${ol(1.8)}/>` +
+        `<path d="M165,193 C160,204 172,206 166,216" fill="none" stroke="#8fd3bd" stroke-width="2.6" stroke-linecap="round"/></g>`);
+      // Lenteja: a Spanish folding fan, open, red with a cream edge and a little flower
+      const fanPt = (r, a) => `${(166 + r * Math.cos(a * Math.PI / 180)).toFixed(1)},${(196 + r * Math.sin(a * Math.PI / 180)).toFixed(1)}`;
+      P["gift-fan"] = atPaw(`<path d="M${fanPt(8, -150)} L${fanPt(36, -150)} A36,36 0 0 1 ${fanPt(36, -20)} L${fanPt(8, -20)} A8,8 0 0 0 ${fanPt(8, -150)} Z" fill="#e5534b" ${ol(3.2)}/>` +
+        `<path d="M${fanPt(31, -148)} A31,31 0 0 1 ${fanPt(31, -22)}" fill="none" stroke="#fff4dc" stroke-width="4"/>` +
+        [-128, -107, -85, -63, -42].map((a) => `<path d="M${fanPt(9, a)} L${fanPt(28, a)}" stroke="#b5383a" stroke-width="1.8" stroke-linecap="round"/>`).join("") +
+        `<path d="M${fanPt(36, -150)} A36,36 0 0 1 ${fanPt(36, -20)}" fill="none" ${ol(3.2)}/>` +
+        `<circle cx="166" cy="196" r="4.2" fill="#8a5f40" ${ol(2)}/>`);
+      // Snowball: a snow globe with a little fir tree
+      P["gift-globe"] = atPaw(`<g transform="translate(168 200) scale(1.2) translate(-168 -200)"><circle cx="176" cy="180" r="16" fill="#d6ecf5" ${ol(3.2)}/>` +
+        `<path d="M162,186 C168,182 184,182 190,186 C188,190 182,194 176,195 C170,194 164,190 162,186 Z" fill="#fbf6ec"/>` +
+        `<path d="M176,168 L184,184 H168 Z" fill="#5f9e6a" ${ol(2.2)}/>` + [[167, 174], [185, 172], [181, 165], [170, 166]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.5" fill="#fbf6ec"/>`).join("") +
+        `<path d="M165,172 C166,168 168,166 171,165" fill="none" stroke="#fbf6ec" stroke-width="2.4" stroke-linecap="round"/>` +
+        `<path d="M161,195 H191 L194,207 C182,210 170,210 158,207 Z" fill="#b5804f" ${ol(3.2)}/></g>`);
+      // Camel: a little brown-paper parcel tied with string
+      P["gift-parcel"] = atPaw(`<g transform="translate(168 200) scale(1.2) translate(-168 -200)"><g transform="translate(176 188) rotate(-8)"><rect x="-17" y="-13" width="34" height="27" rx="2.5" fill="#d9a66b" ${ol(3.2)}/>` +
+        `<path d="M0,-13 V14 M-17,0 H17" stroke="#fff4dc" stroke-width="2.4"/>` +
+        `<path d="M0,-13 C-6,-21 -12,-17 -8,-13 Z M0,-13 C6,-21 12,-17 8,-13 Z" fill="#fff4dc" ${ol(2)}/><rect x="6" y="3" width="8" height="7" rx="1" fill="#e5534b" ${ol(1.6)}/></g></g>`);
+    }
+  }
+  // the gift options: after the friend's own things, before the shared ones (drawTiles hides those not yet arrived)
+  const GIFTS = (window.LETTER_GIFTS || []).filter((g) => g && GIFT_SLOT[g.slot]);
+  for (const f of FRIENDS) for (const g of GIFTS) {
+    const marker = GIFT_SLOT[g.slot], p = f.pieces.find((x) => x.marker === marker);
+    if (!p) continue;   // Rosie: no neck, wrists or paws
+    const o = { id: g.id, label: g.label, gift: g.id, from: g.from };
+    if (marker === "HAT") {
+      const fit = GIFT_FIT[g.id];
+      if (!window.HEADS || !HEADS[g.id] || (fit === "cap" && f.id === "rosie")) continue;
+      if (fit === "cap" && f.headAt["cap-navy"]) f.headAt[g.id] = f.headAt["cap-navy"];
+      if (fit === "top") { const T = { camel: "translate(100,46) scale(.8) translate(-100,-56)", rosie: "translate(0,-6)" }[f.id]; if (T) f.headAt[g.id] = T; }
+      o.head = g.id;
+    } else if (marker === "FACE") o.face = g.id;
+    else if (marker === "NECK") { if (!window.NECKS || !NECKS[g.id]) continue; o.neck = g.id; o.nc = {}; o.c = (p.options[0] || {}).c || {}; }
+    else if (marker === "WRIST") { if (!WRIST[g.id]) continue; o.wrist = g.id; }
+    else { if (!window.HELD || !HELD[g.id]) continue; o.held = g.id; o.f = "none";
+      if (g.id === "gift-balloon") o.crop = `${f.paw[0] - 62} ${f.paw[1] - 126} 120 120`; }
+    p.options.push(o);
+  }
+  const giftOpen = (o) => !o.gift || !window.COZY_GIFTS || COZY_GIFTS.has(o.gift);
   const SLOT = { HAT: 1, FACE: 2, NECK: 3, OUTFIT: 4, WRIST: 4.5, ITEM: 5 };
   for (const f of FRIENDS) f.pieces = f.pieces.map((p, i) => [p, i]).sort((a, b) => ((SLOT[a[0].marker] || 0) - (SLOT[b[0].marker] || 0)) || a[1] - b[1]).map(([p]) => p);
   // (Jaime, 2026-12-23) one order in every tab, the same for every friend:
@@ -906,13 +1091,15 @@
   for (const f of FRIENDS) for (const p of f.pieces) {
     p.home = p.home || p.options[0];
     const list = ORDER[p.marker] || [], none = p.options.filter((o) => o.id === "none");
-    const shared = p.options.filter((o) => o !== p.home && o.id !== "none" && isShared(o));
-    const own = p.options.filter((o) => o !== p.home && o.id !== "none" && !isShared(o));
+    const shared = p.options.filter((o) => o !== p.home && o.id !== "none" && !o.gift && isShared(o));
+    const own = p.options.filter((o) => o !== p.home && o.id !== "none" && !o.gift && !isShared(o));
+    const gifts = p.options.filter((o) => o.gift);   // letter gifts: after the friend's own things, in js/gifts.js order
     for (const o of shared) if (!list.includes(o.id) && !unlisted.includes(o.id)) unlisted.push(o.id);
     const kinds = [p.home, ...own].map(kindOf).filter((k, i, a) => a.indexOf(k) === i);
     const at = (o) => list.includes(o.id) ? list.indexOf(o.id) : list.length;
     p.options = [...none, ...(p.home.id === "none" ? [] : [p.home]),
       ...own.map((o, i) => [o, i]).sort((a, b) => kinds.indexOf(kindOf(a[0])) - kinds.indexOf(kindOf(b[0])) || colourOf(a[0]) - colourOf(b[0]) || a[1] - b[1]).map(([o]) => o),
+      ...gifts,
       ...shared.map((o, i) => [o, i]).sort((a, b) => at(a[0]) - at(b[0]) || a[1] - b[1]).map(([o]) => o)];
   }
   if (unlisted.length && typeof console !== "undefined") console.warn("closet: add these to ORDER in closet.js:", unlisted.join(", "));
@@ -931,7 +1118,7 @@
   // a shared head piece, placed for this friend
   function sharedHead(f, key) {
     let g = (window.HEADS || {})[key] || "";
-    if (/^flower/.test(key)) { const [x, y, r] = f.ear || [146, 66, 20]; g = `<g transform="translate(${x} ${y}) rotate(${r}) scale(1.2)">${g}</g>`; }
+    if (/^flower/.test(key) || GIFT_FIT[key] === "ear") { const [x, y, r] = f.ear || [146, 66, 20]; g = `<g transform="translate(${x} ${y}) rotate(${r}) scale(1.2)">${g}</g>`; }
     // the leaf hat lets the ears through: their shapes are cut out of it, and their outline drawn again over it
     // (outside the head, where an ear's outline shows)
     if (f.headAt && f.headAt[key]) g = `<g transform="${f.headAt[key]}">${g}</g>`;
@@ -1172,6 +1359,11 @@
   // a favourite (pinned on the Photo wall) wears a tiny heart on their circle's shoulder (Jaime: option B, tucked in a
   // little so it overlaps the circle)
   const FAV_BADGE = `<span class="fav-b" title="On the Photo wall"><svg viewBox="0 0 18 17" aria-hidden="true"><path d="M9 15.2 C3.6 11.6 1.6 8.6 1.6 5.9 C1.6 3.4 3.4 1.7 5.5 1.7 C7.1 1.7 8.3 2.6 9 3.9 C9.7 2.6 10.9 1.7 12.5 1.7 C14.6 1.7 16.4 3.4 16.4 5.9 C16.4 8.6 14.4 11.6 9 15.2 Z" fill="#ff8fab" stroke="#7a4e32" stroke-width="1.8" stroke-linejoin="round"/></svg></span>`;
+  // a letter gift's tile wears a little brown-paper gift tag on its string, so she knows it came in a letter
+  const GIFT_TAG = (o) => `<span class="gtag" title="A gift from ${(BY[o.from] || {}).name || "a friend"}, in a letter"><svg viewBox="0 0 22 16" aria-hidden="true">` +
+    `<path d="M1.5,3 C4,1 6,2.5 7,5" fill="none" stroke="#7a4e32" stroke-width="1.6" stroke-linecap="round"/>` +
+    `<path d="M7,4.5 L11.5,1.5 H19.5 C20.3,1.5 21,2.2 21,3 V13 C21,13.8 20.3,14.5 19.5,14.5 H11.5 L7,11.5 Z" fill="#f4d9a8" stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round"/>` +
+    `<circle cx="10.6" cy="8" r="1.4" fill="#fdf3e7" stroke="#7a4e32" stroke-width="1.2"/><path d="M15.8,10.8 C13.4,9.2 12.8,7.8 13.6,6.8 C14.3,6 15.3,6.3 15.8,7.1 C16.3,6.3 17.3,6 18,6.8 C18.8,7.8 18.2,9.2 15.8,10.8 Z" fill="#e5534b"/></svg></span>`;
   function drawPicker() {
     $("friends").innerHTML = FRIENDS.map((f) =>
       `<button class="fr${f === friend ? " on" : ""}" data-f="${f.id}" aria-pressed="${f === friend}" aria-label="${f.name}${favs.includes(f.id) ? ", a favourite" : ""}">` +
@@ -1193,10 +1385,10 @@
   }
   function drawTiles() {
     const cur = curOf(friend, piece), base = selOf(friend), colours = friend.hatColours.includes(piece.id);
-    $("tiles").innerHTML = piece.options.map((o, i) => {
+    $("tiles").innerHTML = piece.options.filter((o) => giftOpen(o) || o === cur).map((o, i) => {
       const sel = tileSel(friend, piece, o, base);
       return `<button class="tile${o === cur ? " on" : ""}" data-o="${o.id}" aria-pressed="${o === cur}">` +
-        (o === cur ? `<span class="tick">${HOUSE_ICONS.svg("check")}</span>` : "") +
+        (o === cur ? `<span class="tick">${HOUSE_ICONS.svg("check")}</span>` : "") + (o.gift ? GIFT_TAG(o) : "") +
         `<span class="pic">${drawFriend(friend, sel, o.crop || piece.crop, 72)}</span><span class="lb">${o.label}${!colours && o === usualOf(friend, piece) ? "<small>usual</small>" : ""}</span></button>`;
     }).join("");
     $("tiles").querySelectorAll(".tile").forEach((b) => b.onclick = () => wear(piece.options.find((o) => o.id === b.dataset.o)));
@@ -1422,6 +1614,7 @@
     window.addEventListener("storage", (e) => {
       if (e.key === KEY) { wardrobe = loadWardrobe().w; drawPicker(); drawStage(false); drawTiles(); }
       if (e.key === FAV) { favs = readFavs(); drawPicker(); }
+      if (window.COZY_GIFTS && e.key === COZY_GIFTS.KEY) drawTiles();   // a gift arrived in a letter (another tab)
     });
     // back from the Photo wall (a page kept in memory): its favourites may have changed
     window.addEventListener("pageshow", (e) => { if (e.persisted) { Object.assign(own, readJSON(OWN) || {}); favs = readFavs(); drawPicker(); drawSnd(); } });
