@@ -14,10 +14,17 @@
 //   clock.start(savedSeconds)   // count on from there (0 for a fresh board)
 //   clock.stop()                // returns the seconds (a win, a new board)
 //   clock.reset()               // 0:00, stopped
-//   clock.best = 65             // shows "BEST 1:05" (null hides it); keep the game's own best saves
+//   clock.best = 65             // shows "BEST 1:05" (null shows "BEST –:––", no best yet); keep the game's own best saves
 //   clock.sec                   // the seconds so far (save them with the board if the game keeps boards)
+//   clock.won(sec)              // a win: note a new best for the friends' letters (the best setter does it by itself
+//                               // when a game sets clock.best to the time it just stopped; this is for the others)
 //   options: onTick(sec) every second while running; pauseWhen() -> true to pause for a game's own overlay;
 //            pauseSel: extra CSS selectors of overlays that pause it when visible.
+//            variant() -> words for the board ("8×8 Tricky"); by default the page's checked picker buttons.
+//
+// New bests for the friends' letters (2026-12-30): a win's new best goes into the shared record "cozy.bests.v1"
+// (house/js/house-bests.js; the clock writes it the same way when that file isn't loaded), keyed by the page's
+// folder and the board's variant. The games' own best saves are unchanged.
 //
 // "Show the clock" (one arcade-wide switch, like cozy.colour-marks): localStorage cozy.show-clock = "off" hides
 // every clock chip; anything else shows it. A hidden clock still counts and the game still saves bests.
@@ -34,6 +41,25 @@
     return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0");
   };
   const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // the shared bests record, for the friends' letters (house/js/house-bests.js; a copy here so no page needs it)
+  const BESTS = "cozy.bests.v1";
+  function recordBest(game, what, sec) {
+    try {
+      if (window.HOUSE_BESTS) return window.HOUSE_BESTS.record(game, what, "time", sec, what);
+      sec = Math.round(+sec * 100) / 100; if (!game || !(sec > 0)) return false;
+      const o = JSON.parse(localStorage.getItem(BESTS) || "{}") || {}, k = game + "|" + what, was = o[k];
+      if (was && was.kind === "time" && sec >= was.value) return false;
+      o[k] = { kind: "time", value: sec, at: Date.now() }; if (what) o[k].label = String(what).slice(0, 40);
+      localStorage.setItem(BESTS, JSON.stringify(o)); return true;
+    } catch (e) { return false; }
+  }
+  const gameId = () => (location.pathname.split("/").filter(Boolean).find((p) => !/\.html?$/.test(p)) || "");
+  function pageVariant(opt) {
+    try { if (opt && opt.variant) return String(opt.variant() || ""); } catch (e) { /* below */ }
+    return [...document.querySelectorAll('[role="radiogroup"] [aria-checked="true"]')]
+      .map((b) => b.textContent.trim().replace(/\s+/g, " ")).filter((t) => t && t.length < 20).join(" ");
+  }
 
   // an info chip: [[label, value], ...]; a part with no label shows just its value
   function chip(el, parts) {
@@ -66,15 +92,22 @@
   }
 
   function make(opt = {}) {
-    let acc = 0, run = false, last = 0, best = null, lastWhole = -1, timer = 0;
+    let acc = 0, run = false, last = 0, best = null, lastWhole = -1, timer = 0, lastStop = null;
     const c = {
       el: opt.el || null,
       get sec() { return Math.floor(acc); },
       get running() { return run; },
       get best() { return best; },
-      set best(v) { best = (v == null || !isFinite(v)) ? null : v; render(); },
+      set best(v) {
+        const nv = (v == null || !isFinite(v)) ? null : v;
+        // a win's new best: set just after stop(), to the time just stopped, and better than what was showing
+        if (nv != null && lastStop && performance.now() - lastStop.t < 15000 && Math.abs(nv - lastStop.sec) <= 1.5 &&
+            (best == null || nv < best - 0.01)) { lastStop = null; recordBest(gameId(), pageVariant(opt), nv); }
+        best = nv; render();
+      },
       start(from) { if (from != null) acc = +from || 0; run = true; last = performance.now(); tick(); render(); return c; },
-      stop() { if (run) { step(); run = false; } render(); return Math.floor(acc); },
+      stop() { if (run) { step(); run = false; lastStop = { sec: acc, t: performance.now() }; } render(); return Math.floor(acc); },
+      won(sec) { lastStop = null; return recordBest(gameId(), pageVariant(opt), sec == null ? Math.floor(acc) : sec); },
       reset(to) { run = false; acc = +to || 0; render(); return c; },
       render, fmt,
     };
@@ -90,9 +123,10 @@
     }
     function render() {
       if (!c.el) return;
-      chip(c.el, [["Time", fmt(acc)], best != null ? ["Best", fmt(best)] : null]);
+      // BEST always shows (Jaime, 2026-12-30: so it is clear bests are kept): a dash until the first solve at this board
+      chip(c.el, [["Time", fmt(acc)], ["Best", best != null ? fmt(best) : "–:––"]]);
       c.el.classList.toggle("hs-off", !shown());
-      c.el.setAttribute("aria-label", "Time " + fmt(acc) + (best != null ? ", best " + fmt(best) : ""));
+      c.el.setAttribute("aria-label", "Time " + fmt(acc) + (best != null ? ", best " + fmt(best) : ", no best yet"));
     }
     document.addEventListener("visibilitychange", () => { if (run) { last = performance.now(); } });
     clocks.push(c); render();
@@ -116,5 +150,5 @@
   window.addEventListener("storage", (e) => { if (e.key === KEY) applyShown(); });
 
   window.HOUSE_STATUS = { chip, fmt };
-  window.HOUSE_CLOCK = { make, shown, mountSwitch, fmt, KEY };
+  window.HOUSE_CLOCK = { make, shown, mountSwitch, fmt, KEY, win: (sec, variant) => recordBest(gameId(), variant || pageVariant(), sec) };
 })();

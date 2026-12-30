@@ -451,6 +451,7 @@
     clock.reset(secs);   // the clock and the win card always show the same time
     const e = E(G.n, G.d), prev = e.best, newBest = !prev || secs < prev;
     if (newBest) e.best = secs;
+    if (newBest) clock.won(secs); clock.best = e.best;   // the chip's BEST after a win (a new one also goes to the friends' letters)
     e.n = (e.n || 0) + 1; e.cur = null;
     delete save.progress[G.k];
     store();

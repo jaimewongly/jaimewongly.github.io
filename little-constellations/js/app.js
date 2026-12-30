@@ -540,6 +540,7 @@
     const prev = store.best[game.key];
     const isBest = !prev || t < prev;
     if (isBest) store.best[game.key] = t;
+    if (isBest) clock.won(t / 1000); clock.best = store.best[game.key] / 1000;   // the chip's BEST after a win (a new one also goes to the friends' letters)
 
     // what the win card shows (and which win its show belongs to)
     const entry = {

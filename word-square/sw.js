@@ -2,7 +2,7 @@
  * It only looks after this game's own folder (plus its font and game engine). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "word-square-v";
-const CACHE = PREFIX + "24";
+const CACHE = PREFIX + "25";
 const SHELL = [ "./", "index.html", "../house/css/house-base.css", "../house/css/house-frame.css", "css/style.css", "js/art.js", "js/app.js", "js/sound.js", "js/winsound.js", "../house/js/house-clock.js", "../house/css/house-status.css", "../house/js/house-icons.js", "../house/js/house-kit.js", "../house/js/winfx.js", "../house/js/wordgrid-words.js", "../house/js/wordgrid.js", "../house/js/wordgrid-worker.js", "../house/js/plant-reward.js", "../house/js/find-card.js", "../house/js/sea-kit.js", "../house/js/plant-kit.js", "../house/js/plants.js", "../house/js/plants-1.js", "../house/js/plants-2.js", "../house/js/plants-3.js", "../house/js/plants-4.js", "../house/js/plant-study.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;

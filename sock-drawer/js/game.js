@@ -488,6 +488,7 @@
     const t = cur.ms, bk = "E" + cur.n + "-" + cur.tier;
     const prevBest = save.best[bk];
     if (!prevBest || t < prevBest) save.best[bk] = t;
+    if (!prevBest || t < prevBest) clock.won(t / 1000); clock.best = save.best[bk] / 1000;   // the chip's BEST after a win (a new one also goes to the friends' letters)
     save.ends = save.ends || {}; const e = save.ends[bk] || [0, 0]; save.ends[bk] = [e[0] + 1, e[1] + t];
     save.wins = (save.wins || 0) + 1;   // every drawer ever sorted (read by the Arcade page)
     persist(); delete save.slots[cur.slot]; store();

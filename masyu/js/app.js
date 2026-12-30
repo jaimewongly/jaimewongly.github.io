@@ -381,6 +381,7 @@
     const prevBest = store.best[bk];
     const newBest = !prevBest || t < prevBest;
     if (newBest) store.best[bk] = t;
+    if (newBest) clock.won(t / 1000); clock.best = store.best[bk] / 1000;   // the chip's BEST after a win (a new one also goes to the friends' letters)
     keepHalos = !reduced();   // the green circles stay just long enough to shrink away (see shrinkHalos)
     persist(); refresh(true); updateBars();
     $("board-wrap").classList.add("won");

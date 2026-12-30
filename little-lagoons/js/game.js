@@ -528,6 +528,7 @@
     const e = E(keyOf(P.w, P.difficulty));
     const firstBest = e.best == null || seconds < e.best;
     e.n = (e.n || 0) + 1; e.best = e.best == null ? seconds : Math.min(e.best, seconds); e.cur = null;
+    if (firstBest) clock.won(seconds); clock.best = e.best;   // the chip's BEST after a win (a new one also goes to the friends' letters)
     delete save.prog[sid(P)];
     persist();
     sound("win");

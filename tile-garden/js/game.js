@@ -362,6 +362,7 @@
     G.won = true; stopTimer(); busy = true; sel = -1;
     const k = bestKey(), prev = S.best[k], secs = Math.floor(G.elapsed), isBest = !prev || secs < prev;
     if (isBest) S.best[k] = secs;
+    if (isBest) clock.won(secs); clock.best = S.best[k];   // the chip's BEST after a win (a new one also goes to the friends' letters)
     G.owed = { isBest, prev: prev || 0 };   // the card is owed until it shows (a reload mid-show brings it back)
     S.cleared[G.layout] = true;
     S.bloomed++;   // read by the Arcade page

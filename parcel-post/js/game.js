@@ -629,6 +629,7 @@
     const bk = bestKey(), prev = S.best[bk];
     const isBest = !prev || t < prev;
     if (isBest) S.best[bk] = t;
+    if (isBest) clock.won(t / 1000); clock.best = S.best[bk] / 1000;   // the chip's BEST after a win (a new one also goes to the friends' letters)
     S.solved[bk] = (Number(S.solved[bk]) || 0) + 1;
     S.wins = (S.wins || 0) + 1;   // every sheet ever wrapped (read by the Arcade page)
     persist();

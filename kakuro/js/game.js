@@ -496,6 +496,7 @@
     const e = E(cur.ek);
     const best = !e.best || seconds < e.best;
     if (best) e.best = seconds;
+    if (best) clock.won(seconds); clock.best = e.best;   // the chip's BEST after a win (a new one also goes to the friends' letters)
     e.n = (e.n || 0) + 1; e.cur = null;
     setE(cur.ek, e);
     store.set("wins", (Number(store.get("wins", 0)) || 0) + 1);   // every puzzle ever solved (read by the Arcade page)

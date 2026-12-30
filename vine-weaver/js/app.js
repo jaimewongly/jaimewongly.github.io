@@ -303,6 +303,7 @@
     save.wins[diff] = (save.wins[diff] | 0) + 1;
     const prev = save.best[diff], best = !prev || ms < prev;
     if (best) save.best[diff] = Math.round(ms);
+    if (best) hclock.won(ms / 1000); hclock.best = save.best[diff] / 1000;   // the chip's BEST after a win (a new one also goes to the friends' letters)
     const pl = pickPlant();
     winInfo = { ms, best, prev, pl };
     persist(); plantsCount();

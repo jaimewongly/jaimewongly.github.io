@@ -525,6 +525,7 @@
     const k = gk(n, diff);
     const prev = S.best[k], isBest = !prev || ms < prev;
     if (isBest) S.best[k] = ms;
+    if (isBest) clock.won(ms / 1000); clock.best = S.best[k] / 1000;   // the chip's BEST after a win (a new one also goes to the friends' letters)
     S.endless[key(n, diff)] = (S.endless[key(n, diff)] || 0) + 1;
     persist();
     $("board").classList.add("won");
