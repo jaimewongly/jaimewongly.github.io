@@ -1,8 +1,8 @@
-/* Garden Strands win sound: "The Plot in Bloom". Timed to the show: a soft rising run as the vines stretch, a bell
- * for each vine as its flowers open (each a step higher), a bright golden run as the spanning word's sunflowers turn
- * to face the sun, then a warm chord and a swaying bell tune as the whole plot sprouts and blooms.
+/* Garden Strands win sound: "The Plot in Bloom". One build to one finale: a warm chord swells under it all, a bell
+ * for each vine as its flowers open (each a step higher), little plucks for the seedlings, bells climbing faster as
+ * the golden word's sunflowers open, THE big chord as the whole plot leaps, then a few falling bells as it settles.
  * WinSound.play(ctx, dest, gain, plan) plays it through WinFX (house/js/winfx.js) and returns WinFX's handle, whose
- * stop() fades it out quickly. plan: seconds, made by game.js (bloom, words: [start of each vine], gold, meadow, end). */
+ * stop() fades it out quickly. plan: seconds, made by game.js (bloom, words: [start of each vine], gold, meadow, climax, end). */
 window.WinSound = (function () {
   "use strict";
   const { N, INST } = window.WinFX;
@@ -20,23 +20,29 @@ window.WinSound = (function () {
   const PENTA = [N.C5, N.D5, N.E5, N.G5, N.A5, N.C6, N.D6, N.E6, N.G6, N.A6, N.C7];
 
   const draw = (plan) => (v) => {
+    const C = plan.climax;
     // the last word locks in: a little three-note hop
-    [[N.G5, 0], [N.C6, 0.11], [N.E6, 0.22]].forEach(([f, d]) => glock(v, d + 0.02, f, 0.032, 0.8));
+    [[N.G5, 0], [N.C6, 0.11], [N.E6, 0.22]].forEach(([f, d]) => glock(v, d + 0.02, f, 0.03, 0.8));
+    // under it all: a warm chord that swells from the first moment right up to the climax
+    [N.C3, N.G3, N.C4, N.E4].forEach((f, k) => v.tone({ at: 0.2 + k * 0.1, f, dur: C + 1.2, vol: 0.012, type: "sine", attack: C - 0.3, wet: 0.5 }));
     // the vines stretch: low plucks underneath
-    [N.C3, N.G3, N.C4].forEach((f, k) => pluck(v, plan.bloom + k * 0.45, f, 0.05));
+    [N.C3, N.G3, N.C4].forEach((f, k) => pluck(v, plan.bloom + k * 0.45, f, 0.045));
     // each vine flowers: a bell a step higher than the one before, and a sprinkle of its little blooms
     plan.words.forEach((t, k) => {
-      celesta(v, t, PENTA[(k * 2) % 9], 0.034, 1.1);
-      for (let j = 0; j < 3; j++) glock(v, t + 0.12 + j * 0.1, PENTA[Math.min(10, (k * 2) % 9 + 2 + j)], 0.014, 0.6);
+      celesta(v, t, PENTA[(k * 2) % 9], 0.026 + 0.008 * (k / Math.max(1, plan.words.length)), 1.1);
+      for (let j = 0; j < 3; j++) glock(v, t + 0.12 + j * 0.1, PENTA[Math.min(10, (k * 2) % 9 + 2 + j)], 0.012, 0.6);
     });
-    // the golden word: a bright rising run
-    for (let k = 0; k < 8; k++) celesta(v, plan.gold + k * 0.09, PENTA[2 + k] || N.C7, 0.03, 1);
-    [N.C4, N.E4, N.G4].forEach((f, k) => pad(v, plan.gold + 0.2 + k * 0.06, f, 1.8, 0.011));
-    // the whole plot blooms: a warm chord and a swaying tune
-    [N.F4, N.A4, N.C5, N.E5].forEach((f, k) => pad(v, plan.meadow + k * 0.08, f, 2.6, 0.012));
-    [[N.A5, 0.3], [N.G5, 0.7], [N.E5, 1.1], [N.G5, 1.5], [N.C6, 2.0]].forEach(([f, d]) => celesta(v, plan.meadow + d, f, 0.032, 1.2));
-    celesta(v, plan.end - 0.25, N.C5, 0.036, 1.6);
-    celesta(v, plan.end - 0.2, N.G5, 0.024, 1.4);
+    // the seedlings: soft little plucks dotted through the build
+    for (let k = 0; k < 10; k++) glock(v, plan.meadow + k * ((plan.gold - plan.meadow) / 10), PENTA[(k * 3) % 7 + 3], 0.01, 0.5);
+    // the run-up: the golden word's sunflowers open, bells climbing faster and faster
+    let t = plan.gold, gap = 0.22, k = 0;
+    while (t < C - 0.05) { celesta(v, t, PENTA[Math.min(10, 2 + k)], 0.022 + 0.002 * k, 0.9); t += gap; gap = Math.max(0.07, gap * 0.82); k++; }
+    // THE CLIMAX: the biggest chord of the show as the whole plot leaps
+    [N.C4, N.E4, N.G4, N.C5].forEach((f, q) => pad(v, C + q * 0.02, f, 2.0, 0.014));
+    [N.C5, N.E5, N.G5, N.C6, N.E6].forEach((f, q) => celesta(v, C + q * 0.035, f, 0.036, 1.5));
+    pluck(v, C, N.C3, 0.06);
+    // the settle: a few falling bells, quieter and quieter (the card brings its own)
+    [[N.G6, 0.35], [N.E6, 0.6], [N.C6, 0.85], [N.G5, 1.1]].forEach(([f, d], q) => celesta(v, C + d, f, 0.02 - q * 0.003, 1));
   };
   return { play: (ctx, dest, gain, plan) => window.WinFX.play(ctx, dest, draw(plan), gain) };
 })();

@@ -62,6 +62,7 @@
 
   function hand(o = {}) {
     const K = Object.assign({}, SK.hand(o));
+    K.bare = o.bare || "";   // the Conservatory room's picture: no pot, no water dish, no loose prop (see pot())
     const mini = K.mini, m = K.m, INK = K.INK, LW = K.FW * .82;
     const { F, L, clip, outline } = K;
 
@@ -263,6 +264,19 @@
     // a pot: top of the rim at y, w wide, h tall from the rim top to the foot. Returns { soil, front, top }:
     // soil (draw first), then the plant (stems start in the soil), then front (covers the stem bases)
     function pot(cx, y, w, h, kind = "terracotta", f = {}) {
+      // BARE (the Conservatory room, hand({ bare: "loam" | "sand" })): no pot. The plant grows from a low heap of the bed's
+      // own earth at the rim line (it blends into the room's ground), and a marker tells the room where the soil is.
+      // A hanging plant keeps its pot or basket: that is where it really lives, on its chain.
+      if (o.bare && !o.hangs) {
+        const sand = o.bare === "sand" || !!f.mound, t = w / 2 * (sand ? 1.16 : 1.1), yt = y + 1.2 - (f.mound ? Math.min(f.mound * .45, 7) : 0), yb = y + 6.5;
+        const md = `M${n(cx - t)},${n(yb)} C${n(cx - t * .7)},${n(yt + 2.6)} ${n(cx - t * .35)},${n(yt)} ${n(cx)},${n(yt)} C${n(cx + t * .35)},${n(yt)} ${n(cx + t * .7)},${n(yt + 2.6)} ${n(cx + t)},${n(yb)}Z`;
+        const moss = o.bare === "moss", col = sand ? "#dcbc84" : moss ? "#6f9a4e" : "#6b4a34", top = sand ? "#ead1a0" : moss ? "#8fb565" : "#86ac5c";
+        const lip = sand ? F(`M${n(cx - t * .62)},${n(yt + 1.6)} C${n(cx - t * .3)},${n(yt - .2)} ${n(cx + t * .3)},${n(yt - .2)} ${n(cx + t * .62)},${n(yt + 1.6)} C${n(cx + t * .3)},${n(yt + 1)} ${n(cx - t * .3)},${n(yt + 1)} ${n(cx - t * .62)},${n(yt + 1.6)}Z`, top)
+          : F(`M${n(cx - t * .86)},${n(yt + 3.2)} C${n(cx - t * .5)},${n(yt - .4)} ${n(cx + t * .5)},${n(yt - .4)} ${n(cx + t * .86)},${n(yt + 3.2)} C${n(cx + t * .5)},${n(yt + 2.2)} ${n(cx - t * .5)},${n(yt + 2.2)} ${n(cx - t * .86)},${n(yt + 3.2)}Z`, top);
+        const front = F(md, col) + lip + `<path d="M${n(cx - t)},${n(yb)} C${n(cx - t * .7)},${n(yt + 2.6)} ${n(cx - t * .35)},${n(yt)} ${n(cx)},${n(yt)} C${n(cx + t * .35)},${n(yt)} ${n(cx + t * .7)},${n(yt + 2.6)} ${n(cx + t)},${n(yb)}" fill="none" stroke="${INK}" stroke-width="${n(K.OW * .62)}" stroke-linecap="round"/>`
+          + `<g class="soil" data-y="${n(yb - 1)}" data-x0="${n(cx - t)}" data-x1="${n(cx + t)}"></g>`;
+        return { soil: "", front, top: y, soilY: y + 2.2 };
+      }
       const c = POTS[kind] || POTS.terracotta, rh = kind === "bowl" ? h * .3 : Math.min(11, h * .2), t = w / 2, b = kind === "bowl" ? t * .72 : t * .76;
       const sy = y + 2.2, soilD = `M${n(cx - t + 2.4)},${n(sy)} Q${n(cx)},${n(sy - 4.6)} ${n(cx + t - 2.4)},${n(sy)} Q${n(cx)},${n(sy + 3.4)} ${n(cx - t + 2.4)},${n(sy)}Z`;
       if (f.mound) { const md = `M${n(cx - t + 2)},${n(y + 2)} C${n(cx - t * .55)},${n(y - f.mound)} ${n(cx + t * .55)},${n(y - f.mound)} ${n(cx + t - 2)},${n(y + 2)}Z`;

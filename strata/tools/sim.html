@@ -1,8 +1,11 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
-<title>Strata: minimum-group simulation</title>
-<!-- A robot plays many layers with the real board rules (js/board.js) and counts what happens, to compare a minimum
-     group of 2 with 3. Open with ?n=400 (layers per row). window.SIM holds the table when it is done. -->
+<title>Strata: board simulation</title>
+<!-- A robot plays many layers with the real board rules (js/board.js) and counts what happens. It compares the crystal's
+     old rule ("biggest": it joined the biggest group touching it) with the new one ("all": every group touching it
+     crumbles together), with the game's minimum group of 2 (?min=3 to compare 3). Open with ?n=400 (layers per row).
+     crystalTaps: taps that set a crystal off, per layer; crystalPts: the points those taps made, per layer.
+     window.SIM holds the table when it is done. -->
 <pre id="out">running...</pre>
 <script src="../js/board.js"></script>
 <script>
@@ -17,23 +20,26 @@
   const pick = { greedy: (ms) => ms.reduce((a, m) => (m.n > a.n ? m : a)), random: (ms) => ms[Math.floor(rnd() * ms.length)],
     // a casual player: mostly the big obvious groups, sometimes any group
     casual: (ms) => (rnd() < 0.6 ? ms.slice().sort((a, b) => b.n - a.n)[Math.floor(rnd() * Math.min(3, ms.length))] : ms[Math.floor(rnd() * ms.length)]) };
-  function run(min, diff, strat) {
-    seed = 7; let taps = 0, left = 0, clear = 0, small = 0, none = 0, freed = 0, fossils = 0, sizes = 0, pts = 0, bonus = 0, firstDead = 0, big = 0, carry = [];
+  function run(min, diff, strat, mode) {
+    B.opts.crystal = mode;
+    seed = 7; let cTaps = 0, cPts = 0, taps = 0, left = 0, clear = 0, small = 0, none = 0, freed = 0, fossils = 0, sizes = 0, pts = 0, bonus = 0, firstDead = 0, big = 0, carry = [];
     for (let L = 0; L < N; L++) {
       const fresh = "p" + L;
       const b = B.make({ cols: 8, rows: 9, kinds: KINDS[diff], diff, rnd, fossils: [fresh], carry: [], layer: L, min });
       if (!B.hasMove(b)) firstDead++;
       fossils++;
       let t = 0;
-      for (let guard = 0; guard < 300; guard++) { const ms = moves(b); if (!ms.length) break; const m = pick[strat](ms); const res = B.tap(b, m.r, m.c, rnd); t++; sizes += res.size; pts += res.points; if (res.size >= 6) big++; freed += res.freed.length; }
+      for (let guard = 0; guard < 300; guard++) { const ms = moves(b); if (!ms.length) break; const m = pick[strat](ms); const res = B.tap(b, m.r, m.c, rnd); t++; if (res.specials.includes("crystal")) { cTaps++; cPts += res.points; } sizes += res.size; pts += res.points; if (res.size >= 6) big++; freed += res.freed.length; }
       const n = B.left(b); taps += t; left += n; if (n === 0) clear++; if (n <= 4) small++; if (n > 15) none++; bonus += B.bonus(n);
     }
     const f = (x) => (x / N).toFixed(1), p = (x) => Math.round((100 * x) / N) + "%";
-    return { min, diff, strat, tapsPerLayer: f(taps), blocksLeft: f(left), cleared: p(clear), le4Left: p(small), over15Left: p(none),
+    return { mode, min, diff, strat, crystalTaps: (cTaps / N).toFixed(2), crystalPts: Math.round(cPts / N), tapsPerLayer: f(taps), blocksLeft: f(left), cleared: p(clear), le4Left: p(small), over15Left: p(none),
       fossilFreed: Math.round((100 * freed) / fossils) + "%", avgGroup: (sizes / Math.max(1, taps)).toFixed(1), bigTapsPerLayer: f(big), pointsPerLayer: Math.round((pts + bonus) / N) };
   }
   const rows = [];
-  for (const diff of ["easy", "medium", "hard"]) for (const strat of ["casual", "greedy", "random"]) for (const min of [2, 3]) rows.push(run(min, diff, strat));
+  const MIN = +(new URLSearchParams(location.search).get("min") || 2);
+  for (const diff of ["easy", "medium", "hard"]) for (const strat of ["casual", "greedy", "random"]) for (const mode of ["biggest", "all"]) rows.push(run(MIN, diff, strat, mode));
+  B.opts.crystal = "all";
   window.SIM = rows;
   const keys = Object.keys(rows[0]);
   document.getElementById("out").textContent = keys.join("\t") + "\n" + rows.map((r) => keys.map((k) => r[k]).join("\t")).join("\n");
