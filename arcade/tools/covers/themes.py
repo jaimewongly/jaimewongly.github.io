@@ -71,7 +71,7 @@ T = {
   "carousel": (222, 'lay("star", "bulb")', (56, 88), (50, 85)),   # Merry Rounds: its periwinkle sky (kept 20+ deg from Lofty's)
   "balloon-heights": (196, 'lay("balloon", "cloud")', (58, 87), (52, 84)),   # Lofty: the open sky its balloons fly in
   "carrot-patch":    (100, 'lay("carrot", "clover")', (44, 82), (42, 80)),
-  "kakuro": (150, 'lay("dumpling", "leaf")', (32, 84), (32, 81)),   # Dim Sums: jade, the teahouse's tea
+  "kakuro": (18, 'lay("dumpling", "leaf")', {"w": "#a8452f", "i": "#bc5940", "g": "#e3ab5c", "T": 136, "dark": 1}, (50, 81)),   # Dim Sums: the teahouse's persimmon-lacquer wall (glow-up 10, 2026-12-29; the tan steamer board pops on it)
   "double-bubble-frosting": (338, 'lay("cupcake", "heart")', (66, 89), (60, 86)),
   # the five newer games (folded in from their own tile pages 2026-12-29)
   "marble-run": (285, 'lay("gear", "marble", "bell")', (40, 87), (38, 85)),   # the clock tower's lavender paper (pinker, clear of Stained Glass's blue)

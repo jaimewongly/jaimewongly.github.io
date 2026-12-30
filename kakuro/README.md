@@ -45,6 +45,7 @@ one answer.
 ## Files
 
 - `index.html`, `css/style.css`: the page. Theme colours are the first block of `style.css`.
+- `img/wallpaper.svg`, `js/scene.js`: the teahouse behind the game (glow-up 10): the coin-lattice wallpaper, and a tea shelf, moon window and lanterns placed only in open wall (props from `house/js/props.js`).
 - `js/art.js`: the display name, tagline and placeholder drawings (one place to re-theme).
 - `js/engine.js`: board, solver, generator, hints.
 - `js/game.js`: the menu, saving, input, helper, hint, check, win.
