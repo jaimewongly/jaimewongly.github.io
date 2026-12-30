@@ -7,8 +7,10 @@
   'use strict';
   let ctx = null, master = null, enabled = true, winH = null;
 
-  // master volume, tuned to the shared loudness target (see the note above)
-  const VOLUME = 0.027;
+  // master volume, tuned to the house loudness targets (docs/playbooks/sound-and-music.md), measured with
+  // sound-lab/tools/volume-check (run.html?g=orbit-cipher): a lever pull about -31,
+  // ticks and taps -32 to -34, the win show about -22.5. It was 0.027, which left everything ~7 dB quiet (2026-12-29).
+  const VOLUME = 0.064;
   // The loudness standard shared by all the games (hub notes: volume-standard.md): one master
   // volume, a gentle compressor so fanfares never get harsh, then a safety limiter for the peaks.
   function outChain(c, input) {
@@ -196,14 +198,14 @@
     // a lever is pulled: a soft wooden-and-brass clunk (the haptic goes with it)
     pull() {
       buzz('select');
-      lab(LAB_LEVEL.boop, (v) => { v.tone({ f: 180, to: 120, glide: 0.06, dur: 0.12, vol: 0.12, type: 'triangle', lp: 900, attack: 0.003 });
+      lab(LAB_LEVEL.boop, (v) => { v.tone({ f: 180, to: 120, glide: 0.06, dur: 0.12, vol: 0.105, type: 'triangle', lp: 900, attack: 0.003 });
         v.noise({ f: 900, dur: 0.05, vol: 0.05, q: 1.4, attack: 0.002 }); });
     },
     // a ring passes one notch: a tiny brass click (pitch a little higher on the inner, smaller rings)
     tick(ring = 0, at = 0) {
       const f = 2100 + ring * 260;
-      lab(LAB_LEVEL.tap, (v) => { v.tone({ f, dur: 0.03, vol: 0.075, type: 'triangle', lp: 4200, attack: 0.001 });
-        v.noise({ f: f * 1.6, dur: 0.018, vol: 0.05, q: 3, attack: 0.001 }); }, at);
+      lab(LAB_LEVEL.tap, (v) => { v.tone({ f, dur: 0.03, vol: 0.064, type: 'triangle', lp: 4200, attack: 0.001 });
+        v.noise({ f: f * 1.6, dur: 0.018, vol: 0.043, q: 3, attack: 0.001 }); }, at);
     },
     // a planet settles into its silhouette: one soft bell on that planet's own note
     home(ring = 0, at = 0) {
@@ -214,9 +216,9 @@
     // a button with no sound of its own: the house Soft Tick, a tiny wooden tick (every sound has its buzz here)
     tap() { buzz('select'); lab(LAB_LEVEL.tap, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: 'triangle', lp: 3200, attack: 0.002 })); },
     // undo: the lever clunk, a step lower
-    undo() { buzz('light'); lab(LAB_LEVEL.boop, (v) => v.tone({ f: 150, to: 100, glide: 0.06, dur: 0.12, vol: 0.12, type: 'triangle', lp: 800, attack: 0.003 })); },
+    undo() { buzz('light'); lab(LAB_LEVEL.boop, (v) => v.tone({ f: 150, to: 100, glide: 0.06, dur: 0.12, vol: 0.085, type: 'triangle', lp: 800, attack: 0.003 })); },
     // a tap on a planet: one tiny soft tick
-    peek() { buzz('select'); lab(LAB_LEVEL.tap, (v) => v.tone({ f: 1500, dur: 0.04, vol: 0.07, type: 'sine', lp: 4000, attack: 0.002 })); },
+    peek() { buzz('select'); lab(LAB_LEVEL.tap, (v) => v.tone({ f: 1500, dur: 0.04, vol: 0.053, type: 'sine', lp: 4000, attack: 0.002 })); },
     // a hint: two soft, low bells, like a quiet "here"
     hint() {
       buzz('light');
@@ -235,7 +237,7 @@
     stopWin() { winBuzz.forEach(clearTimeout); winBuzz = []; if (winH) { winH.stop(); winH = null; } },
     // the win card: three soft bells
     chime() {
-      lab(LAB_LEVEL.chime, (v) => [[LN.G5, 0], [LN.D6, 0.1], [LN.G6, 0.2]].forEach(([f, at]) => v.bell({ at, f, vol: 0.12, parts: LINST.chime, wet: 0.4 })));
+      lab(LAB_LEVEL.chime, (v) => [[LN.G5, 0], [LN.D6, 0.1], [LN.G6, 0.2]].forEach(([f, at]) => v.bell({ at, f, vol: 0.085, parts: LINST.chime, wet: 0.4 })));
     },
     // the dome closes again for a new puzzle: a short soft rumble
     close() { lab(LAB_LEVEL.boop, (v) => v.noise({ f: 260, to: 160, dur: 0.7, vol: 0.05, q: 0.8, attack: 0.08, filter: 'lowpass' })); },

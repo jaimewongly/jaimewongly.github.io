@@ -7,8 +7,10 @@
   'use strict';
   let ctx = null, master = null, enabled = true, winH = null;
 
-  // master volume, tuned to the shared loudness target (see the note above)
-  const VOLUME = 0.027;
+  // master volume, tuned to the house loudness targets (docs/playbooks/sound-and-music.md), measured with
+  // sound-lab/tools/volume-check (run.html?g=stained-glass): a mirror turn and a lantern
+  // lighting about -31, taps -32 to -35, the win show about -22.5. It was 0.027, which left everything ~7 dB quiet (2026-12-29).
+  const VOLUME = 0.052;
   // The loudness standard shared by all the games (hub notes: volume-standard.md): one master
   // volume, a gentle compressor so fanfares never get harsh, then a safety limiter for the peaks.
   function outChain(c, input) {
@@ -190,6 +192,8 @@
 
   // the lanterns' bells: each colour rings its own note of one soft chord
   const LIT_NOTE = { 1: LN.C6, 2: LN.E6, 4: LN.G6, 5: LN.A6, 3: LN.D6, 6: LN.C7, 7: LN.A5 };
+  // notes above C6 are eased down a little (the ear hears high notes louder), so the top lanterns never ring sharp
+  const tilt = (f) => Math.min(1, Math.pow(LN.C6 / f, 0.4));
 
   const Sfx = {
     buzz,
@@ -200,21 +204,21 @@
     turn(n = 0) {
       buzz('select');
       const f = [659.25, 698.46, 783.99, 739.99][n % 4];
-      note(f, { dur: 0.4, gain: 0.38, partial: 0.2 });
+      note(f, { dur: 0.4, gain: 0.27, partial: 0.2 });
     },
     // a button with no sound of its own: the house Soft Tick, a tiny wooden tick (every sound has its buzz here)
     tap() { buzz('select'); lab(LAB_LEVEL.tap, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: 'triangle', lp: 3200, attack: 0.002 })); },
     // a lantern lights: "Sparkle" from the Sound Lab, on the lantern colour's own note
     lit(c) {
       buzz('light', 0.08);
-      const f = LIT_NOTE[c] || LN.E6;
-      lab(LAB_LEVEL.starDone, (v) => [[f * 2, 0.07, 0.12], [f * 2.996, 0.13, 0.1]].forEach(([fr, at, vol]) => v.bell({ at, f: fr, vol, parts: LINST.celesta, len: 0.6, wet: 0.45 })));
-      lab(LAB_LEVEL.chime, (v) => v.bell({ at: 0, f, vol: 0.07, parts: LINST.chime, len: 0.9, wet: 0.45 }));
+      const f = LIT_NOTE[c] || LN.E6, e = 0.77 * tilt(f);
+      lab(LAB_LEVEL.starDone, (v) => [[f * 2, 0.07, 0.12], [f * 2.996, 0.13, 0.1]].forEach(([fr, at, vol]) => v.bell({ at, f: fr, vol: vol * e, parts: LINST.celesta, len: 0.6, wet: 0.45 })));
+      lab(LAB_LEVEL.chime, (v) => v.bell({ at: 0, f, vol: 0.07 * e, parts: LINST.chime, len: 0.9, wet: 0.45 }));
     },
     // a lantern goes dark again: "Unhook", a tiny soft blip, like letting go (never a buzzer)
-    dark() { buzz('select'); lab(LAB_LEVEL.remove, (v) => v.tone({ f: 900, to: 650, glide: 0.04, dur: 0.06, vol: 0.2, type: 'triangle', lp: 2500, attack: 0.004 })); },
+    dark() { buzz('select'); lab(LAB_LEVEL.remove, (v) => v.tone({ f: 900, to: 650, glide: 0.04, dur: 0.06, vol: 0.165, type: 'triangle', lp: 2500, attack: 0.004 })); },
     // undo: the turn sound, a step lower
-    undo() { buzz('light'); note(587.33, { dur: 0.35, gain: 0.34, partial: 0.18 }); },
+    undo() { buzz('light'); note(587.33, { dur: 0.35, gain: 0.24, partial: 0.18 }); },
     // a tip about a piece you tapped: one tiny soft tick
     peek() { buzz('select'); lab(LAB_LEVEL.tap, (v) => v.tone({ f: 1500, dur: 0.04, vol: 0.07, type: 'sine', lp: 4000, attack: 0.002 })); },
 
@@ -237,7 +241,7 @@
     },
     // the win card: three soft bells
     chime() {
-      lab(LAB_LEVEL.chime, (v) => [[LN.G5, 0], [LN.D6, 0.1], [LN.G6, 0.2]].forEach(([f, at]) => v.bell({ at, f, vol: 0.12, parts: LINST.chime, wet: 0.4 })));
+      lab(LAB_LEVEL.chime, (v) => [[LN.G5, 0], [LN.D6, 0.1], [LN.G6, 0.2]].forEach(([f, at]) => v.bell({ at, f, vol: 0.1, parts: LINST.chime, wet: 0.4 })));
     },
   };
   window.Sfx = Sfx;
