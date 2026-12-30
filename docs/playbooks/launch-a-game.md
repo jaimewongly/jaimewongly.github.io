@@ -35,6 +35,8 @@ list is the handbook's new-game checklist; the parts helpers most often get wron
 7. **Cover placeholder is not yours to invent:** don't make a `tools/tile.html`. The hub makes the cover with
    `arcade/tools/covers/covers.html` ([covers-og-portfolio.md](covers-og-portfolio.md)).
 8. Run `python tools/smoke/smoke.py --only <folder>` and `python tools/smoke/friends.py` if friends appear.
+   **Friends who visit wear their closet outfits**: draw them live with `../dress-up/js/visit.js`, never only a
+   baked usual look ([cast-and-props.md](cast-and-props.md)). Test it with a saved outfit.
 9. Commit on your branch with a message that says what the game is, its save key, and "hidden until launch".
 
 ## Stage 2: the hub launches it
