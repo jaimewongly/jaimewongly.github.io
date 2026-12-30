@@ -38,7 +38,7 @@
   L.hoops.forEach((o) => ART.hoop(c, o, "back", false, t));
   c.fillStyle = "rgba(255,250,243,0.9)"; let acc = 0;
   for (let i = 1; i < trail.length; i++) { acc += Math.hypot(trail[i][0] - trail[i - 1][0], trail[i][1] - trail[i - 1][1]); if (acc < 14) continue; acc = 0; c.beginPath(); c.arc(trail[i][0], trail[i][1], 2.4, 0, Math.PI * 2); c.fill(); }
-  c.save(); c.translate(f.x, f.y); c.rotate(Math.atan2(f.vy, f.vx)); ART.plane(c, f.kind, 74); c.restore();
+  c.save(); c.translate(f.x, f.y); c.rotate(f.nose == null ? Math.atan2(f.vy, f.vx) : f.nose); ART.plane(c, f.kind, 74); c.restore();
   L.hoops.forEach((o) => ART.hoop(c, o, "front", false, t));
   document.title = "ready";
 })();
