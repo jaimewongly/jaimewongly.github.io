@@ -20,7 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
-  <link rel="stylesheet" href="css/style.css?v=20261229fixc">
+  <link rel="stylesheet" href="css/style.css?v=20261230nextup">
 </head>
 <body>
   <svg id="room" aria-hidden="true" preserveAspectRatio="none"></svg>
@@ -52,7 +52,10 @@
           <p class="hello-small">Every clue follows the same rules, so the tricks start to feel familiar. Solve a clue and Rosie will explain how it works.</p>
         </div>
       </div>
-      <h2 class="list-head">The puzzles</h2>
+      <div class="list-top">
+        <h2 class="list-head">The puzzles</h2>
+        <button class="next-up" id="nextUp" hidden></button>
+      </div>
       <div id="puzzleList" class="puzzle-list"></div>
       <button class="btn rules-btn" id="rulesBtn"><span class="ico" data-i="book"></span> The house rules: clue types &amp; signal words</button>
       <p class="more-soon">More pots brewing soon</p>
@@ -212,7 +215,7 @@
   <script src="js/wordshine.js?v=20261222shine"></script>
   <script src="../house/js/props.js?v=20261229fix"></script>
   <script src="js/room.js?v=20261229fixd"></script>
-  <script src="js/game.js?v=20261229fixb"></script>
+  <script src="js/game.js?v=20261230nextupb"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
