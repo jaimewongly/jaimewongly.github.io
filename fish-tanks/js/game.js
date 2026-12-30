@@ -85,7 +85,7 @@
     syncTabs();
     $("win").hidden = true; $("play").classList.remove("won"); $("play").classList.add("waiting");
     $("loading").hidden = false;
-    $("timer").textContent = fmt(0); $("best").textContent = "";
+    clock.reset(0); clock.best = null;
     status("");
   }
   function openEndless(n, d, fresh) {
@@ -113,6 +113,9 @@
 
   // ---------- a puzzle ----------
   let G = null; // current game
+  // the house clock (house-clock.js): it pauses by itself while the tab is hidden or a sheet is open, and the
+  // "Show the clock" switch can hide it (the best still counts)
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: s => { if (G && !G.done) { G.elapsed = s; if (s % 5 === 0) saveProgress(); } } });
 
   // p: the puzzle to play on the n×n, d board
   function openPuzzle(n, d, p) {
@@ -139,14 +142,14 @@
     render({});
     G.prevOk = okSets();
     updateTools();
-    $("timer").textContent = fmt(G.elapsed);
+    clock.reset(G.elapsed);
     $("board").classList.remove("locked"); status(saved ? "Welcome back! Your tanks are just as you left them." : "Tap a square to fill its tank up to there."); startTimer();
   }
 
   // under the clock: this kind's best time so far
   function showBest() {
     const best = E(G.n, G.d).best;
-    $("best").textContent = best ? `best ${fmt(best)}` : "";
+    clock.best = best || null;
   }
 
   function waterGrid(level = G.level) {
@@ -377,18 +380,8 @@
   $("mascot").onclick = () => { const m = $("mascot"); m.classList.remove("hop"); void m.offsetWidth; m.classList.add("hop"); };
 
   // ---------- timer ----------
-  let tick = null, lastT = 0;
-  function startTimer() {
-    stopTimer(); lastT = performance.now();
-    tick = setInterval(() => {
-      const now = performance.now();
-      if (!document.hidden && $("howto").hidden) G.elapsed += (now - lastT) / 1000;
-      lastT = now;
-      $("timer").textContent = fmt(G.elapsed);
-      if (Math.floor(G.elapsed) % 5 === 0) saveProgress();
-    }, 250);
-  }
-  function stopTimer() { clearInterval(tick); tick = null; }
+  function startTimer() { clock.start(G.elapsed); }
+  function stopTimer() { if (clock.running && G && !G.done) G.elapsed = clock.sec; clock.stop(); }
 
   // ---------- the win ----------
   // The card sits BELOW the board (in the place of the tools), so the fish and the water stay in view.
@@ -454,7 +447,7 @@
     $("board").classList.add("locked");
     highlight(null);
     const secs = Math.max(1, Math.round(G.elapsed));
-    $("timer").textContent = fmt(secs);   // the clock and the win card always show the same time
+    clock.reset(secs);   // the clock and the win card always show the same time
     const e = E(G.n, G.d), prev = e.best, newBest = !prev || secs < prev;
     if (newBest) e.best = secs;
     e.n = (e.n || 0) + 1; e.cur = null;
@@ -574,6 +567,7 @@
   // ---------- settings ----------
   $("setBtn").onclick = () => { $("optColours").checked = save.colours; $("settings").hidden = false; $("setClose").focus(); };
   $("setClose").onclick = () => $("settings").hidden = true;
+  HOUSE_CLOCK.mountSwitch($("resetAll").parentNode, $("resetAll"));   // "Show the clock", one switch for the whole arcade
   $("optColours").onchange = e => { save.colours = e.target.checked; store(); if (G && !$("play").hidden) { G.prevOk = null; render({}); hint(); } };
   $("resetAll").onclick = () => { $("settings").hidden = true; $("resetAsk").hidden = false; $("resetNo").focus(); };
   $("resetNo").onclick = () => { $("resetAsk").hidden = true; };
