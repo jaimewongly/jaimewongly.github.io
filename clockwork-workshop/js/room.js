@@ -7,8 +7,11 @@
 window.ROOM = (function () {
   "use strict";
   const INK = "#7a4e32", f1 = (n) => Math.round(n * 10) / 10;
+  // the wallpaper colourways (?wall=teal|blue|gold to compare; Jaime 2026-12-30 asked to try royal blue and dark gold)
+  const WALLS = { teal: ["#2f5a66", "#43737f", "#264b56", "#c99a48"], blue: ["#2d4a86", "#41619e", "#243c6e", "#d6a84e"], gold: ["#8a6626", "#a07a34", "#72531e", "#efcf7c"] };
+  const WALL = WALLS[new URLSearchParams(location.search).get("wall")] || WALLS.teal;
   const C = {
-    paper: "#2f5a66", tone: "#43737f", deep: "#264b56", gilt: "#c99a48",
+    paper: WALL[0], tone: WALL[1], deep: WALL[2], gilt: WALL[3],
     chest: "#a0643a", chestD: "#84502f", chestL: "#bd8153", brass: "#e0a940", brassD: "#b98222", brassL: "#fbe39a",
     walnut: "#83452a", walnutD: "#6a3520", walnutL: "#a35a35", oak: "#c48e58", oakD: "#a8743f", oakL: "#d8a874",
     dial: "#fff4e0", steel: "#a3b3c0", steelL: "#d4dee6", steelD: "#7c8fa0", copper: "#d27a4a", copperL: "#f0a477",
