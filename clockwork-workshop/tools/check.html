@@ -9,7 +9,7 @@ game's own solver or gear rules (<code>Gears.solve</code>, <code>Gears.run</code
 every way to put the tray gears on the pegs (pegs in the opposite order to the game's solver, each peg empty or any
 size, clocks included), checks overlap and the wall's edge with its own geometry, and works out every gear's speed by
 following the teeth from the crank (speed of a meshed gear = minus the other's speed x their teeth ratio). A loop that
-disagrees jams. Spare gears are allowed, so it counts the LEAN ways: every clock turns its own way at its own speed,
+disagrees jams. Spare gears are allowed, so it counts the LEAN ways: every clock turns at its own speed (either way round),
 and taking any one non-clock gear off breaks that. Exactly one lean way may exist, and it must be the puzzle's answer;
 the tray holds it plus 0-2 spares. The empty wall must not be solved. <code>?n=200</code> sets how many per
 difficulty and size.</p>
@@ -50,7 +50,7 @@ difficulty and size.</p>
       const c = p.pegs[i].clock; if (!c) continue;
       if (!pl[i]) return { ok: false, why: "clock empty" };
       const v = w[idx[i]];
-      if (v === null || Math.sign(v) !== c.dir || Math.abs(Math.abs(v) - WANT[c.k]) > 1e-9) return { ok: false, why: "clock wrong" };
+      if (v === null || Math.abs(Math.abs(v) - WANT[c.k]) > 1e-9) return { ok: false, why: "clock wrong" };
     }
     return { ok: true };
   }
