@@ -882,6 +882,18 @@
       { id: "watch-silver", label: "Watch, silver", wrist: "watch-silver" }, { id: "watch-sporty-red", label: "Sporty watch, red", wrist: "watch-sporty-red" },
       { id: "watch-sporty-green", label: "Sporty watch, green", wrist: "watch-sporty-green" }] });
   }
+  // ---------------- shoes (2026-12-30): a Feet tab with cowboy boots and low-top sneakers ----------------
+  // The drawings, each friend's feet and the layering rules are in js/shoes.js (window.SHOES): boots and sneakers go
+  // over trousers, jeans, overalls and shorts (tucked in), and under dresses and skirts (their hems cover the tops).
+  // Blueberry's hooves take boots only; Rosie wears smaller ones. tools/shoes.html is the try-on page.
+  const SHOES = window.SHOES;   // (window: in js/visit.js the closet runs against a private stand-in for it)
+  if (SHOES) for (const f of FRIENDS) {
+    if (f.pieces.some((p) => p.id === "feet")) continue;
+    const options = [{ id: "none", label: "Bare feet", f: "none" }];
+    for (const st of SHOES.styles) if (SHOES.fits(f.id, st.id)) for (const c of SHOES.colours[st.id])
+      options.push({ id: `${st.id}-${c.id}`, label: `${st.id === "cowboy" ? "Cowboy boots" : "Sneakers"}, ${c.label.charAt(0).toLowerCase() + c.label.slice(1)}`, shoe: [st.id, c.id] });
+    f.pieces.push({ id: "feet", label: "Feet", marker: "FEET", crop: `${(f.dx || 0) + 34} 176 132 76`, options });
+  }
   // ---------------- letter gifts (2026-12-30): one accessory from each friend, sent in a letter ----------------
   // The list and what has arrived are in js/gifts.js (window.LETTER_GIFTS, window.COZY_GIFTS). Every gift is an option
   // for every friend who has its slot, so a saved one always draws (here and in js/visit.js); the closet shows a gift's
@@ -1031,7 +1043,7 @@
     p.options.push(o);
   }
   const giftOpen = (o) => !o.gift || !window.COZY_GIFTS || COZY_GIFTS.has(o.gift);
-  const SLOT = { HAT: 1, FACE: 2, NECK: 3, OUTFIT: 4, WRIST: 4.5, ITEM: 5 };
+  const SLOT = { HAT: 1, FACE: 2, NECK: 3, OUTFIT: 4, WRIST: 4.5, FEET: 4.7, ITEM: 5 };
   for (const f of FRIENDS) f.pieces = f.pieces.map((p, i) => [p, i]).sort((a, b) => ((SLOT[a[0].marker] || 0) - (SLOT[b[0].marker] || 0)) || a[1] - b[1]).map(([p]) => p);
   // (Jaime, 2026-12-23) one order in every tab, the same for every friend:
   //   1. the bare option ("No hat", "Nothing in hand"...)
@@ -1079,6 +1091,7 @@
       // round-collar dresses
       "cd-cherry", "cd-coral", "cd-rose", "cd-butter", "cd-mint", "cd-sage", "cd-sky", "cd-navy"],
     WRIST: ["charmbeads", "shapes", "goldstar", "pearls", "watch-leather", "watch-gold", "watch-silver", "watch-sporty-red", "watch-sporty-green"],
+    FEET: SHOES ? SHOES.styles.flatMap((st) => SHOES.colours[st.id].map((c) => `${st.id}-${c.id}`)) : [],
     ITEM: ["held-blimp", "held-letter", "held-wand", "held-yarn", "held-lantern", "held-teacup-cream", "held-teacup-mint", "held-teacup-sky", ...ALL_COOKIES.map((o) => o.id)],
   };
   const COLOURS = ["red", "tomato", "ruby", "cherry", "coral", "rose", "rosebud", "pink", "peach", "butter", "yellow", "lemon", "mustard",
@@ -1086,7 +1099,7 @@
     "grey", "charcoal"];
   const colourOf = (o) => { const w = o.label.toLowerCase().split(/[^a-z]+/); const i = w.map((x) => COLOURS.indexOf(x)).find((i) => i >= 0); return i === undefined ? 99 : i; };
   const kindOf = (o) => o.label.toLowerCase().split(/[^a-z']+/).filter((x) => x && !COLOURS.includes(x) && x !== "and").join(" ");
-  const isShared = (o) => !o.mine && (o.head || o.face || o.neck || o.outfit || o.wrist || (o.held && o.id !== "cracker"));
+  const isShared = (o) => !o.mine && (o.head || o.face || o.neck || o.outfit || o.wrist || o.shoe || (o.held && o.id !== "cracker"));
   const unlisted = [];
   for (const f of FRIENDS) for (const p of f.pieces) {
     p.home = p.home || p.options[0];
@@ -1277,7 +1290,7 @@
   function drawFriend(f, sel, vb, px, cls) {
     const C = window.CAST[f.id];
     let s = C.svg;
-    const frags = f.frag ? f.frag(sel) : {}, direct = {}; let held = "", skirt = "", wrist = "";
+    const frags = f.frag ? f.frag(sel) : {}, direct = {}; let held = "", skirt = "", wrist = "", shoe = null, worn = null;
     for (const p of f.pieces) {
       const o = p.options.find((x) => x.id === sel[p.id]) || home(p);
       if (o.f && p.marker) frags[p.marker] = o.f;
@@ -1289,10 +1302,16 @@
       if (o.face && p.marker) direct[p.marker] = f.hatT ? `<g transform="${f.hatT}">${glasses(f, o.face)}</g>` : glasses(f, o.face);
       if (o.c) for (const [t, col] of Object.entries(o.c)) s = s.split(`@${t}@`).join(col);
       if (o.wrist) wrist = WRIST[o.wrist] || "";
+      if (o.shoe) shoe = o.shoe;
+      if (o.outfit && p.marker) worn = o.outfit;
       if (o.held && f.paw && window.HELD) held = `<g transform="translate(${f.paw[0]} ${f.paw[1]})${o.cookie && f.grown ? ` scale(${f.grown})` : ""}">${HELD[o.held]}</g>`;
       if (o.defs) s = s.replace(/^(\s*<svg[^>]*>)/, `$1<defs>${o.defs}</defs>`);
     }
     if (skirt) s = s.replace("@NECK@", "@SKIRT@@NECK@");
+    // shoes (js/shoes.js): over leg wear and the usual look (after the skirt layer, which holds the trousers), under
+    // dresses (before it); a dress with no skirt layer cuts them at its hem
+    if (shoe && SHOES) { const lay = SHOES.layer(worn, !!skirt);
+      s = SHOES.dress(lay.over && !s.includes("@SKIRT@") ? s.replace("@NECK@", "@SKIRT@@NECK@") : s, f.id, shoe[0], shoe[1], lay); }
     for (const [m, key] of Object.entries(frags)) {
       let frag = (C.frags && C.frags[m] && C.frags[m][key]) || "";
       // colour tokens can sit inside a part too (Leelee's chopstick tips match her bow)

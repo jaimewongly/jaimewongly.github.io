@@ -44,8 +44,7 @@ h1{margin:4px 0 2px;text-align:center;font-size:22px;font-weight:600}
 .rowlbl{font-size:13px;font-weight:600;align-self:center;text-align:right;padding-right:4px}
 </style></head><body>
 <script>window.__CLOSET_HEADLESS = 1; window.ERRS = []; addEventListener("error", (e) => ERRS.push(e.message));</script>
-<script src="../../house/js/house-icons.js"></script><script src="../js/cast.js"></script><script src="../js/closet.js"></script>
-<script src="../js/shoes.js"></script>
+<script src="../../house/js/house-icons.js"></script><script src="../js/cast.js"></script><script src="../js/gifts.js"></script><script src="../js/shoes.js"></script><script src="../js/closet.js"></script>
 <div id="root"></div>
 <script>
 (function () {
@@ -53,15 +52,12 @@ h1{margin:4px 0 2px;text-align:center;font-size:22px;font-weight:600}
   // what they wear on top: their usual look, or a closet outfit (to check the shoes sit under the hems)
   const TOPS = [{ id: "usual", label: "Usual" }, { id: "os-teal", label: "Jeans" }, { id: "sd-coral", label: "Sundress" }, { id: "ov-denim", label: "Overalls" }, { id: "br-brick", label: "Trousers" }];
   const outfitPiece = (f) => f.pieces.find((p) => p.marker === "OUTFIT");
-  // the friend, drawn by the closet, with the shoes put into their cast drawing first
+  // the friend, drawn by the closet itself, wearing those shoes (its Feet tab) and that outfit
   function wearing(f, style, colour, top, vb, px) {
-    const C = CAST[f.id], orig = C.svg, sel = CLOSET.selOf(f), p = outfitPiece(f);
-    let hem = null;
-    if (p && top && top !== "usual") { const o = p.options.find((x) => x.id === top);
-      if (o) { sel[p.id] = o.id; if (!(window.OUTFITS || {})[o.outfit + "-skirt"]) hem = 221; } }
-    if (style && style !== "none" && SHOES.fits(f.id, style)) C.svg = SHOES.dress(orig, f.id, style, colour, { hem });
-    try { return CLOSET.drawFriend(f, sel, vb || "-10 -40 220 290", px || 300).replace("<svg", `<svg width="${px || 300}"`); }
-    finally { C.svg = orig; }
+    const sel = CLOSET.selOf(f), p = outfitPiece(f), feet = f.pieces.find((x) => x.marker === "FEET");
+    if (p && top && top !== "usual" && p.options.some((x) => x.id === top)) sel[p.id] = top;
+    if (feet) sel[feet.id] = style && style !== "none" ? `${style}-${colour}` : "none";
+    return CLOSET.drawFriend(f, sel, vb || "-10 -40 220 290", px || 300).replace("<svg", `<svg width="${px || 300}"`);
   }
   // one shoe on its own, for the colour swatches
   const swatch = (style, colour) => `<svg viewBox="40 200 120 46">${SHOES.draw("daisy", style, colour)}</svg>`;

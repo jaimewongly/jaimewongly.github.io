@@ -17,7 +17,10 @@
  *   draw(friendId, styleId, colourId, opts)  an SVG fragment of both shoes, in the friend's body frame.
  *                        opts.hem: cut everything above this y (a top that ends at the body's hem covers the boot shaft)
  *   dress(svg, friendId, styleId, colourId, opts)  the cast drawing (CAST[id].svg, markers still in) with the shoes put
- *                        in at the right place: just before the skirt / neck slot, or the friend's own spot.
+ *                        in at the right place: just before the skirt / neck slot (opts.over: after the skirt layer,
+ *                        over trousers), or the friend's own spot.
+ *   layer(outfitKey, hasSkirt)  the opts for an outfit: { over } for leg wear and the usual look, {} under a skirt
+ *                        layer, { hem } under a dress drawn in the body slot
  * All colours are flat, outlined in the house ink #7a4e32, and never pure white. */
 (function () {
   const INK = "#7a4e32", CRM = "#fbf6ec";
@@ -80,30 +83,30 @@
   const flower = (x, y, r, f, mid) => { let p = ""; for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; p += `<ellipse cx="${(x + r * 0.62 * Math.cos(a)).toFixed(2)}" cy="${(y + r * 0.62 * Math.sin(a)).toFixed(2)}" rx="${(r * 0.42).toFixed(2)}" ry="${(r * 0.3).toFixed(2)}" transform="rotate(${i * 60} ${(x + r * 0.62 * Math.cos(a)).toFixed(2)} ${(y + r * 0.62 * Math.sin(a)).toFixed(2)})" fill="${f}" ${S(1.3)}/>`; }
     return p + `<circle cx="${x}" cy="${y}" r="${(r * 0.36).toFixed(2)}" fill="${mid}" ${S(1.3)}/>`; };
 
-  // the cowboy boot: a tall shaft with a scalloped top, a pointed toe, a raised arch and a stacked (Cuban) heel,
+  // the cowboy boot (Jaime, 2026-12-30: 30% shorter than the first draw, so it can go over trousers): a shaft with a scalloped top, a pointed toe, a raised arch and a stacked (Cuban) heel,
   // and fancy stitching or an inlay on the shaft
-  const BOOT = "M-19,-35 C-9,-29.5 7,-29.5 19,-36.5 L19.5,-15 C25,-12.5 31.5,-9 37,-5 C40.5,-2.5 39.5,0 35.5,0 L3,0 C0.5,-3.4 -4.5,-4 -8.4,-4 L-7.8,0 H-18.6 L-19,-4 Z";
-  const SHAFT_LINE = "M19.5,-15 C12,-12.5 2,-12.5 -19,-14";   // where the shaft meets the foot (two-tone boots)
+  const BOOT = "M-19,-25 C-9,-21 7,-21 19,-26 L19.5,-13 C25,-11 31.5,-8 37,-4.6 C40.5,-2.4 39.5,0 35.5,0 L3,0 C0.5,-3.4 -4.5,-4 -8.4,-4 L-7.8,0 H-18.6 L-19,-4 Z";
+  const SHAFT_LINE = "M19.5,-13 C12,-11 2,-11 -19,-12";   // where the shaft meets the foot (two-tone boots)
   function cowboy(c, n) {
     const shaft = c.shaft || c.boot;
     let s = `<defs><clipPath id="shc${n}"><path d="${BOOT}"/></clipPath></defs>`;
     s += `<path d="${BOOT}" fill="${c.boot}"/><g clip-path="url(#shc${n})">`;
-    if (c.shaft) s += `<path d="M-30,-45 H30 V-14 C12,-12.5 2,-12.5 -30,-14 Z" fill="${shaft}"/><path d="${SHAFT_LINE}" fill="none" ${S(2)}/>`;
-    s += `<path d="M26,-11 C23,-7.5 23,-3 25,1 H45 V-16 Z" fill="${c.heel}" opacity=".3"/>`;   // a darker toe
+    if (c.shaft) s += `<path d="M-30,-45 H30 V-12.6 C12,-11 2,-11 -30,-12 Z" fill="${shaft}"/><path d="${SHAFT_LINE}" fill="none" ${S(2)}/>`;
+    s += `<path d="M26,-9.5 C23,-6.5 23,-3 25,1 H45 V-14 Z" fill="${c.heel}" opacity=".3"/>`;   // a darker toe
     s += `<path d="M-30,-4.6 H-8.4 V2 H-30 Z" fill="${c.heel}"/><path d="M-19,-4.6 H-8.4" stroke="${INK}" stroke-width="2"/>`;   // the heel
     s += `<path d="M3,-2.3 H42" stroke="${INK}" stroke-width="1.8"/>`;   // the sole
     s += `</g><path d="${BOOT}" fill="none" ${S(3)}/>`;
     // the stitching: a western swirl on the shaft (or a frame round the inlay), and the vamp line over the foot
     const st = `fill="none" stroke="${c.stitch}" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="2.6 2.4"`;
-    if (!c.inlay) s += `<path d="M-13,-18 C-16,-26 -7,-30 -3.5,-24.5 C-1,-20 5,-19.5 7,-24 C9,-28.5 15.5,-27.5 14.5,-19" ${st}/>`;
-    else s += `<path d="M-14,-18 C-15.5,-23 -13.5,-28 -9,-29 M13.5,-29.5 C15.5,-25 15.5,-21.5 13.5,-18" ${st}/>`;
-    s += `<path d="M18,-10.5 C24,-8.5 29.5,-6 32,-3" ${st}/>`;
-    if (c.inlay === "star") s += star(0, -22.5, 6.6, c.in1);
-    if (c.inlay === "heart") s += heart(0, -22, 6, c.in1);
-    if (c.inlay === "flower") s += flower(0, -22.5, 7, c.in1, c.in2);
+    if (!c.inlay) s += `<path d="M-13,-14 C-15.5,-20 -7,-22.5 -3.5,-18.5 C-1,-15.5 5,-15 7,-18.5 C9,-21.5 15,-21 14.5,-14.5" ${st}/>`;
+    else s += `<path d="M-14,-13.5 C-15.5,-17 -14,-20.5 -10,-21 M13.5,-21.5 C15.5,-18.5 15.5,-16 13.5,-13.5" ${st}/>`;
+    s += `<path d="M18,-9 C24,-7.2 29.5,-5 32,-2.6" ${st}/>`;
+    if (c.inlay === "star") s += star(0, -16.8, 5.2, c.in1);
+    if (c.inlay === "heart") s += heart(0, -16.5, 4.8, c.in1);
+    if (c.inlay === "flower") s += flower(0, -16.8, 5.6, c.in1, c.in2);
     // a strap over the instep with a round silver concho (spurs would meet in the gap between the feet)
-    if (c.concho) s += `<path d="M-19,-12 C-8,-10 8,-9 19.5,-14 L20.5,-9 C8,-4.5 -8,-5.5 -19,-7.5 Z" fill="${c.strap}" ${S(2)}/>` +
-      `<circle cx="3" cy="-8.2" r="3.8" fill="${c.concho}" ${S(1.8)}/><circle cx="3" cy="-8.2" r="1.2" fill="${INK}"/>`;
+    if (c.concho) s += `<path d="M-19,-10.5 C-8,-8.8 8,-8 19.5,-12 L20.5,-7.8 C8,-3.9 -8,-4.9 -19,-6.6 Z" fill="${c.strap}" ${S(2)}/>` +
+      `<circle cx="3" cy="-7.3" r="3.4" fill="${c.concho}" ${S(1.8)}/><circle cx="3" cy="-7.3" r="1.1" fill="${INK}"/>`;
     return s;
   }
   // the sneaker: a low-top (Jaime, 2026-12-30: half the high-top's height, low on the small feet) on a rubber sole,
@@ -140,10 +143,17 @@
   // put the shoes into a cast drawing (its markers still in): before the skirt / neck slot, in the body's own frame
   function dress(svg, id, style, colour, opts) {
     if (!style || style === "none") return svg;
+    opts = opts || {};
     const a = anchorOf(id), g = draw(id, style, colour, opts);
     if (a.at) return svg.replace(a.at, (m) => a.after ? m + g : g + m);
-    for (const mk of ["@SKIRT@", "@NECK@"]) { const i = svg.indexOf(mk); if (i >= 0) return svg.slice(0, i) + g + svg.slice(i); }
+    for (const mk of opts.over ? ["@NECK@"] : ["@SKIRT@", "@NECK@"]) { const i = svg.indexOf(mk); if (i >= 0) return svg.slice(0, i) + g + svg.slice(i); }
     return svg.replace(/<\/svg>\s*$/, g + "</svg>");
   }
-  window.SHOES = { styles, colours, anchors, fits, draw, dress };
+  // what the shoes do with an outfit (Jaime, 2026-12-30): over leg wear (trousers, jeans, overalls, shorts: the
+  // tucked-in western look), under dresses and skirts (their hems cover the boot tops). A dress drawn only in the body
+  // slot (the round-collar dress) has no layer over the shoes, so the shoes are cut at its hem.
+  const LEGWEAR = ["overalls", "tee-overalls", "vest", "overshirt", "varsity", "utility", "braces"];
+  // the options for dress()/draw() for a friend wearing outfit key (null: their usual look); hasSkirt: OUTFITS[key + "-skirt"] exists
+  const layer = (key, hasSkirt) => !key || LEGWEAR.includes(key) ? { over: true } : hasSkirt ? {} : { hem: 221 };
+  window.SHOES = { styles, colours, anchors, fits, draw, dress, layer, LEGWEAR };
 })();
