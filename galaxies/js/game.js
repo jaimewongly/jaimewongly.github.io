@@ -226,6 +226,9 @@
   // front (hem, dark gap, the monster under the bed) sits at the very bottom, reaching into the home-bar space.
   // It only appears where it costs the board at most 9% of its size; on short screens it hides and nothing moves.
   const SHORT = matchMedia("(max-height: 620px)"), BED = $("bed"), DROP = $("drop");
+  // the headboard behind the top of the quilt (2026-12-29 glow-up): art only, sized to the space above the board
+  const HEAD = document.createElement("div"); HEAD.className = "headboard"; HEAD.setAttribute("aria-hidden", "true"); $("app").prepend(HEAD);
+  let headKey = "";
   const WIDE = matchMedia("(min-width: 700px) and (min-height: 700px) and (orientation: landscape)");
   const BED_GAP = 10;   // between the buttons and the bed's hem (.bed-on .bed margin-top in style.css)
   let bedH = 0, padBottom = 0, bubble = false, bedKey = "", tier = 2;
@@ -264,6 +267,9 @@
       const bd = BED.getBoundingClientRect(), top = b.bottom - 24;
       DROP.style.cssText = `left:${(b.left - a.left).toFixed(1)}px;width:${b.width.toFixed(1)}px;top:${(top - a.top).toFixed(1)}px;height:${Math.max(0, bd.top - top + 3).toFixed(1)}px`;
       floor = bd.top + Math.min(16, bedH * .2);
+      // the drape's one row of appliqué: only in the free band between the board and the buttons
+      const c = $("controls") || document.querySelector(".controls"), cr = c.getBoundingClientRect(), free = cr.top - b.bottom - 6;
+      DROP.style.setProperty("--band", (free >= 16 ? 18 : 0) + "px"); DROP.style.setProperty("--band-top", Math.max(0, (free - 18) / 2 + 3).toFixed(1) + "px");
       if (bubble) {   // the tip, as the monster's speech bubble: clear of the home bar at the very bottom
         const g = TH.room.bedGeom(bwid, bedH, true), left = b.left + g.mx + (lfFloor ? (LF.DX + 15) : 37) * g.k + 13, right = b.right - g.leg - 5;
         const bottom = bd.bottom - (padBottom >= 20 ? 19 : 8), topB = Math.min(bd.top + g.gy + 3, bottom - 52);
@@ -272,6 +278,22 @@
       }
     }
     document.documentElement.style.setProperty("--floor-y", Math.round(floor) + "px");
+    // the headboard fills the space between whatever sits above the board and the board's top edge (never over it);
+    // its two posts may rise higher at the corners, where nothing sits above them
+    let lim = a.top + 8, plim = a.top + 8;
+    for (const e of document.querySelectorAll(".hf-plate, .hf-orn, .hf-btn, .status, .optrow")) { const r = e.getBoundingClientRect();
+      if (!r.height || r.bottom > b.top + 1) continue;
+      if (r.right > b.left && r.left < b.right) lim = Math.max(lim, r.bottom);
+      if ((r.right > b.left && r.left < b.left + 24) || (r.left < b.right && r.right > b.right - 24)) plim = Math.max(plim, r.bottom); }
+    const cap = TABLET.matches ? 96 : 66, hh = Math.round(Math.min(cap, b.top - lim - 4)), ph = Math.round(Math.max(hh, Math.min(cap, hh + 44, b.top - plim - 14)));
+    const hw = Math.round(b.width), hk = hw + "x" + hh + "x" + ph;
+    if (hk !== headKey) { headKey = hk; HEAD.innerHTML = TH.room.headboard(hw, hh, ph); }
+    const hTop = Math.max(hh, hh < 34 ? ph : hh);
+    // the fireflies on the wall keep well clear of every button, pill, word and the bed (they drift a few px)
+    const ui = [...document.querySelectorAll(".hf-plate, .hf-orn, .hf-btn, .tab, .optrow .lb, .pill, .btn, .hint, .wallart svg, #board")].map(e => e.getBoundingClientRect()).filter(r => r.width);
+    for (const f of document.querySelectorAll(".room .ff")) { f.style.visibility = ""; const r = f.getBoundingClientRect(); if (!r.width) continue;
+      if (ui.some(u => r.right + 22 > u.left && r.left - 22 < u.right && r.bottom + 22 > u.top && r.top - 22 < u.bottom) || r.top + 22 > parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--floor-y"))) f.style.visibility = "hidden"; }
+    HEAD.style.cssText = `left:${(b.left - a.left).toFixed(1)}px;top:${(b.top - a.top - hTop).toFixed(1)}px`;
   }
   window.addEventListener("resize", fitBoard);
   if (window.ResizeObserver) new ResizeObserver(fitBoard).observe($("board-wrap"));
@@ -1195,6 +1217,7 @@
     document.querySelectorAll(".wallart").forEach(a => { a.innerHTML = TH.room.windowArt() + TH.room.portrait(family); });
   }
   $("floor").innerHTML = TH.room.prints();
+  document.querySelector(".room").insertAdjacentHTML("beforeend", TH.room.fireflies());
   // its one big eye follows your finger, wherever it is on the screen
   let ubRaf = 0, ubAt = null, ubRest = 0;
   function ubLook() {
@@ -1242,7 +1265,7 @@
 
   // ---------- go ----------
   // for testing on a local server only
-  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__monsters = { get dots() { return G && G.dots; }, get done() { return done; }, get n() { return n; }, get sol() { return Array.from(sol); }, get own() { return Array.from(own); }, solveIt() { for (let i = 0; i < n * n; i++) own[i] = sol[i]; renderAll(); checkWin(); }, nextFind(id) { const i = LF.FINDS.findIndex(f => f.id === id); if (i >= 0) { if (!isObj(S.lf)) S.lf = { n: 0, found: {} }; S.lf.n = i; } return i; }, get lf() { return S.lf; } };
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__monsters = { get dots() { return G && G.dots; }, get done() { return done; }, get n() { return n; }, get sol() { return Array.from(sol); }, get own() { return Array.from(own); }, solveIt() { for (let i = 0; i < n * n; i++) own[i] = sol[i]; renderAll(); checkWin(); }, partial(f) { const k = Math.round(n * n * f); for (let i = 0; i < k; i++) own[i] = sol[i]; renderAll(); }, nextFind(id) { const i = LF.FINDS.findIndex(f => f.id === id); if (i >= 0) { if (!isObj(S.lf)) S.lf = { n: 0, found: {} }; S.lf.n = i; } return i; }, get lf() { return S.lf; } };
   loadGame(S.cur.n, S.cur.diff);
   if (!S.seenHelp) openHelp();
   if (window.HOUSE_KIT && HOUSE_KIT.tapSound) HOUSE_KIT.tapSound(() => SND.tap());   // the soft tap on buttons that made no sound

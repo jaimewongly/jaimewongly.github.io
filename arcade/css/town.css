@@ -385,6 +385,10 @@ body.board-open { overflow: hidden; }
 .bn-go a { min-height: 36px; padding: 0 11px; display: inline-flex; align-items: center; border: 2.5px solid var(--ink); border-radius: 999px; background: #ffe08a; box-shadow: 0 2px 0 var(--ink);
   color: var(--ink); font-size: 12.5px; font-weight: 800; text-decoration: none; white-space: nowrap; }
 .bn-go a + a { background: var(--cream); }
+/* a long game name ("Play Clockwork Workshop") kept the text column too wide for the paper and the words ran off its
+   right edge (2026-12-29): the column may shrink, and a long button wraps onto two lines when it must */
+.bn-pal > div { min-width: 0; flex: 1 1 auto; }
+.bn-pal .bn-go a { max-width: 100%; white-space: normal; line-height: 1.15; padding-top: 4px; padding-bottom: 4px; box-sizing: border-box; }
 .bn-go a:focus-visible { outline: 3px solid #8fd0f2; outline-offset: 2px; }
 .nb-sign.long b { font-size: 20px; white-space: nowrap; }
 .nb-foot[hidden] { display: none; }
