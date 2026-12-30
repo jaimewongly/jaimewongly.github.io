@@ -103,6 +103,8 @@
     };
     add("c", CRANK, true);
     p.pegs.forEach((_, i) => { if (game.place[i]) add(i, game.place[i]); });
+    // an empty clock peg gets a dashed ring: a gear goes under this clock
+    p.pegs.forEach((g, i) => { if (g.clock && !game.place[i]) L.pegs.insertAdjacentHTML("beforeend", `<circle cx="${g.x * U}" cy="${g.y * U}" r="${(1.12 * U).toFixed(1)}" fill="none" stroke="#a87a52" stroke-width="3" stroke-dasharray="7 6"/>`); });
     // clock faces sit on their pegs whether or not a gear is behind them
     p.pegs.forEach((g, i) => {
       if (!g.clock) return;
@@ -168,7 +170,7 @@
   function commit(next, how) {
     game.hist.push(game.place.slice()); if (game.hist.length > 80) game.hist.shift();
     game.place = next;
-    clearMarks();
+    clearMarks(); L.fx.querySelectorAll(".point-ring").forEach((e) => e.remove());
     const left = Gears.trayLeft(P(), game.place);
     if (sel && !left[sel]) sel = null;
     drawAll(); persist(); tip("");
@@ -229,7 +231,8 @@
     miss.sort((x, y) => (touchesTrain(y) - touchesTrain(x)) || d2c(x) - d2c(y));
     const i = miss[0], next = game.place.slice(); next[i] = a[i];
     commit(next, "place"); popGear(i); Sfx.hint();
-    tip(`Here's one: a ${KINDS[a[i]].name} gear goes on this peg.`, 3600);
+    const ck = p.pegs[i].clock;
+    tip(ck ? `This clock wants ${SPEED[ck.k]}, so a ${KINDS[a[i]].name} gear goes under it.` : `Here's one: a ${KINDS[a[i]].name} gear goes on this peg.`, 3600);
     persist();
   }
 
@@ -241,7 +244,7 @@
     const same = (f) => clocks.filter((q) => f(q) === f(g)).length;
     const cf = (q) => (q.x < p.w / 3 ? 0 : q.x > (2 * p.w) / 3 ? 2 : 1), rf = (q) => (q.y < p.h / 3 ? 0 : q.y > (2 * p.h) / 3 ? 2 : 1);
     if (same(rf) === 1 && row !== "middle") return `The ${row} clock`;
-    if (same(cf) === 1 && col !== "middle") return `The ${col} clock`;
+    if (same(cf) === 1 && col !== "middle") return `The clock on the ${col}`;
     return row === "middle" && col === "middle" ? "The middle clock" : `The ${row === "middle" ? "" : row + " "}${col === "middle" ? "middle" : col} clock`.replace("  ", " ");
   }
   function verdict(r) {
@@ -285,6 +288,8 @@
       else r.idle.forEach((i) => { if (!p.pegs[i].clock) { const g = p.pegs[i]; marks.push({ x: g.x * U, y: g.y * U, ok: false }); } });
       drawMarks();
       const text = verdict(r);
+      const about = r.clocks.find((c) => c.why === "empty") || (!r.jam && r.clocks.find((c) => c.why));
+      if (about) { const g = p.pegs[about.i]; el("circle", { cx: g.x * U, cy: g.y * U, r: ART.DIAL + 8, class: "point-ring" }, L.fx); }
       if (r.clocks.some((c) => !c.why) && !r.clocks.some((c) => c.why)) Sfx.good(); else Sfx.nope();
       tip(text, 0);
       drawTray();
@@ -322,7 +327,8 @@
     const side = matchMedia("(orientation: landscape) and (max-height: 520px), (min-width: 1000px) and (min-aspect-ratio: 5/4)").matches;
     const below = side ? 0 : [".hint-slot", ".shelf", ".tools"].reduce((n, s) => { const e = document.querySelector(s); const r = e ? e.getBoundingClientRect().height : 0; return n + (r > 0 ? r + 8 : 0); }, 0);
     const pad = parseFloat(getComputedStyle($("app")).paddingBottom) || 12;
-    const h = Math.max(160, innerHeight - (side ? Math.max(0, top) : top) - below - pad - 6);
+    const padTop = parseFloat(getComputedStyle($("app")).paddingTop) || 10;
+    const h = Math.max(160, side ? innerHeight - padTop - pad - 8 : innerHeight - top - below - pad - 6);
     const p = P(), ratio = (p.w * U + 2 * F + 8) / (p.h * U + 2 * F + 8);
     wrap.style.setProperty("--fit-w", Math.floor(h * ratio) + "px");
     const ppu = (board.getBoundingClientRect().width / (p.w * U + 2 * F + 8)) * U;
@@ -346,7 +352,7 @@
     let best = null, bd = 1e9;
     p.pegs.forEach((g, i) => {
       const d = dd(g), k = game.place[i];
-      if (k && d <= KINDS[k].r + 0.1 && d < bd) { best = i; bd = d; }
+      if (k && d <= Math.max(KINDS[k].r + 0.1, px) && d < bd) { best = i; bd = d; }
     });
     if (best != null) return { peg: best };
     p.pegs.forEach((g, i) => { const d = dd(g), reach = Math.max(0.95, px, g.clock ? ART.DIAL / U + 0.05 : 0); if (!game.place[i] && d <= reach && d < bd) { best = i; bd = d; } });
@@ -487,11 +493,11 @@
     stopTest();
     setAngles(0, null);
     clearMarks();
-    // a tick on every clock, the cuckoo clock hanging with its doors open and the bird looking out
+    // a tick on every clock
     const p = P();
     marks = p.pegs.map((g) => (g.clock ? { x: g.x * U + 0.62 * U, y: g.y * U + 0.62 * U, ok: true } : null)).filter(Boolean);
     drawMarks();
-    const ck = hangCuckoo(false); ck.doors.style.opacity = "0"; popBird(ck, true);
+    L.cuckoo.innerHTML = "";   // the cuckoo clock only visits for the show, so the finished wall is all in view
     drawTray(); drawGhosts(null);
   }
   function win() {
@@ -528,6 +534,7 @@
     });
     let ck = null;
     at(plan.drop, () => { ck = hangCuckoo(true); });
+    at(plan.end - 0.8, () => { if (ck) { ck.swing.classList.remove("ck-drop"); ck.swing.classList.add("ck-up"); } });   // and goes back up
     at(plan.doors, () => { if (ck) ck.doors.classList.add("open"); });
     plan.cuckoos.forEach((t, k) => {
       at(t, () => { if (ck) popBird(ck, true); });
@@ -575,7 +582,7 @@
     const gears = ORDER.reduce((s, k) => s + p.tray[k], 0), clocks = p.pegs.filter((g) => g.clock).length;
     $("win-thumb").innerHTML = thumb();
     $("win-info").textContent = `${DIFF_NAME[p.diff]} · ${gears} gears, ${clocks} ${clocks === 1 ? "clock" : "clocks"}` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : "");
-    $("win-best").textContent = `${n} ${n === 1 ? "wall" : "walls"} finished on ${DIFF_NAME[p.diff]}, ${SIZE_NAME[p.size].toLowerCase()}`;
+    $("win-best").textContent = `Walls finished on ${DIFF_NAME[p.diff]}, ${SIZE_NAME[p.size].toLowerCase()}: ${n}`;
   }
   function cardOverBoard() {
     const card = $("win-modal").querySelector(".win-card"), r = $("board-wrap").getBoundingClientRect();
@@ -593,7 +600,7 @@
     // gear(x, y, kind, resting angle, spin class): the resting angles put meshed teeth between each other
     const g = (x, y, k, a, spin, crank) => `<g transform="translate(${x} ${y}) rotate(${a})"><g class="${spin}">${ART.gear(k, { crank })}${crank ? ART.crankArm() : ""}</g></g>`;
     const bg = (w, h) => `<rect x="3" y="3" width="${w - 6}" height="${h - 6}" rx="16" fill="${COL.board}" stroke="${ART.INK}" stroke-width="4"/>`;
-    const arrowAt = (x, y, dir, r) => `<g transform="translate(${x} ${y})">${ART.wayArrow(dir, r, "#3f6fb5", 6)}</g>`;
+    const arrowAt = (x, y, dir, r) => `<g transform="translate(${x} ${y})">${ART.wayArrow(dir, r, dir > 0 ? COL.way : COL.wayBack, 6)}</g>`;
     const tag = (x, y, t, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-27" y="-16" width="54" height="32" rx="16" fill="#f8e2a0" stroke="${ART.INK}" stroke-width="2.6"/><text y="8" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="22" fill="#4a2f1c">${t}</text></g>`;
     // 1: the crank and a gear that touches it: they turn opposite ways
     const p1 = `<svg viewBox="0 0 340 200">${bg(340, 200)}${g(90, 100, "m", 0, "sp-cw", true)}${g(250, 100, "m", 258.75, "sp-ccw")}${arrowAt(90, 100, 1, 98)}${arrowAt(250, 100, -1, 98)}</svg>`;
@@ -608,7 +615,7 @@
   const HOW = [
     ["<b>Put every gear</b> from the tray on a peg: tap a gear, then a peg (or drag it). Gears that touch turn each other, <b>opposite ways</b>.", 0],
     ["<b>Small gears spin fast, big ones slow.</b> A small gear turns twice as fast as the crank (x2), a middle one the same (x1), a big one half as fast (x\u00bd).", 1],
-    ["Each <b>clock's plate</b> shows the way it must turn and how fast. Gears can't overlap, and <b>every gear must turn</b>. Then <b>turn the crank</b> to test!", 2],
+    ["Each <b>clock needs a gear under it</b>: the gear's size sets its speed, and the plate's arrow shows <b>which way</b> it must turn. Gears can't overlap and <b>every gear must turn</b>. Then <b>turn the crank</b>!", 2],
   ];
   function setHow(i) {
     howPage = Math.max(0, Math.min(HOW.length - 1, i));

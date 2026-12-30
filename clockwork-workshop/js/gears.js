@@ -19,7 +19,7 @@
   const WALLS = { small: { w: 12, h: 12 }, big: { w: 14, h: 16 } };
   // gears = how many tray gears (a range), clocks, decoys = spare pegs the answer leaves empty
   const DIFFS = {
-    easy: { kinds: ["s", "m"], gears: { small: [3, 4], big: [4, 5] }, clocks: { small: 1, big: 2 }, decoys: { small: 1, big: 2 }, minKinds: 2, pick: 1 },
+    easy: { kinds: ["s", "m"], gears: { small: [3, 4], big: [4, 5] }, clocks: { small: 2, big: 2 }, decoys: { small: 1, big: 2 }, minKinds: 2, pick: 1 },
     medium: { kinds: ["s", "m", "l"], gears: { small: [4, 5], big: [6, 7] }, clocks: { small: 2, big: 2 }, decoys: { small: 2, big: 3 }, minKinds: 3, pick: 4 },
     hard: { kinds: ["s", "m", "l"], gears: { small: [6, 7], big: [8, 9] }, clocks: { small: 2, big: 3 }, decoys: { small: 3, big: 4 }, minKinds: 3, pick: 10 },
   };

@@ -10,7 +10,7 @@ window.ART = (function () {
     l: { fill: "#8cc6b2", deep: "#67a690", name: "big" },
     crank: { fill: "#d98252", deep: "#b5643a" },
     board: "#ecd3a4", hole: "#d4b47f", frame: "#a86d42", frameIn: "#c48a55",
-    peg: "#e8b443", dial: "#fff4e0", hand: "#4a2f1c", way: "#3f6fb5", good: "#5fae6b", bad: "#d9574b", cream: "#fffaf3",
+    peg: "#e8b443", dial: "#fff4e0", hand: "#4a2f1c", way: "#3f6fb5", wayBack: "#2f8a5e", good: "#5fae6b", bad: "#d9574b", cream: "#fffaf3",
   };
   const KR = { s: 1, m: 2, l: 4 }, KT = { s: 8, m: 16, l: 32 };
   const f1 = (n) => Math.round(n * 10) / 10;
@@ -77,10 +77,10 @@ window.ART = (function () {
   }
   // the plate above a clock: [arrow  x2]
   function plate(clock, label) {
-    const w = 1.86 * U, h = 0.78 * U, y = -DIAL - h * 0.62;
+    const w = 2.0 * U, h = 0.82 * U, y = -DIAL - h * 0.62;
     return `<g transform="translate(0 ${f1(y)})"><rect x="${f1(-w / 2)}" y="${f1(-h / 2)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(h / 2)}" fill="#f8e2a0" stroke="${INK}" stroke-width="2.4"/>` +
-      `<g transform="translate(${f1(-w / 2 + h * 0.56)} 1)">${wayArrow(clock.dir, h * 0.25, COL.way, 2.8)}</g>` +
-      `<text x="${f1(h * 0.34)}" y="${f1(h * 0.2)}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="${f1(h * 0.62)}" fill="#4a2f1c">${label}</text></g>`;
+      `<g transform="translate(${f1(-w / 2 + h * 0.6)} 1.5)">${wayArrow(clock.dir, h * 0.31, clock.dir > 0 ? COL.way : COL.wayBack, 3.8)}</g>` +
+      `<text x="${f1(h * 0.42)}" y="${f1(h * 0.2)}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="${f1(h * 0.62)}" fill="#4a2f1c">${label}</text></g>`;
   }
   function hand() {
     const L = DIAL - 9;
@@ -92,7 +92,7 @@ window.ART = (function () {
     const c = ok ? COL.good : COL.bad;
     const sym = ok ? `<path d="M-5.5 0.5L-1.5 4.5L6 -4.5" fill="none" stroke="${COL.cream}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`
       : `<path d="M-4.5 -4.5L4.5 4.5M4.5 -4.5L-4.5 4.5" fill="none" stroke="${COL.cream}" stroke-width="3.4" stroke-linecap="round"/>`;
-    return `<circle r="12" fill="${c}" stroke="${INK}" stroke-width="2.4"/>${sym}`;
+    return `<g transform="scale(1.3)"><circle r="12" fill="${c}" stroke="${INK}" stroke-width="2.4"/>${sym}</g>`;
   }
   // a four-point glint
   function glint(r, col = "#fff4d0") {
