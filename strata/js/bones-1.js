@@ -334,7 +334,7 @@
   const archClaws = (k, T, tips, far) => {
     const c = far ? k.far : k.bone;
     return tips.map(([x, y], i) => tube(k, `M${f(T[0])} ${f(T[1])}L${f(T[0] + x)} ${f(T[1] + y)}`, 2.2 - i * 0.1, c) +
-      K.g2.claw(k, T[0] + x, T[1] + y, 4.2, 6, 3.2, 2, c)).join("");
+      K.g2.claw(k, T[0] + x, T[1] + y, 5, 8, 4, 2.6, c)).join("");
   };
   // ======================= Archaeopteryx: a pigeon-like stance, wing half open, a long tail of paired feathers =======================
   A.add("archaeo", {
@@ -356,8 +356,8 @@
       legNear: (k) => bone(k, 103, 74, 110, 89, 6.6) + bone(k, 110, 89, 99, 101, 5.2) + bone(k, 99, 101, 101, 111, 3.4, null, true) + digits(k, 101, 111, [[8, 1.4], [6.6, 4.6], [-3, 3.6]], 1.6),
       // the wing half open, lifted up and back from the shoulder, clear of the legs: secondaries along the forearm, the long
       // primaries fanning from the hand, and the three free fingers with their round nubs at the front; the far wing a sliver behind
-      wingFar: (k) => featherWing(k, [138, 56], [134, 43], [151, 33], [166, 26], [3, 192, 200, 18, 22, 3], [4, 204, 226, 26, 36, 3.2], [], true) + archClaws(k, [166, 26], [[5.4, -2.4], [6, 0.8]], true),
-      wing: (k) => featherWing(k, [139, 60], [131, 47], [147, 37], [163, 29], [3, 188, 198, 20, 26, 3.2], [5, 200, 228, 30, 42, 3.4], []) + archClaws(k, [163, 29], [[6.4, -3.4], [7.6, 0.4], [5.6, 4.4]]),
+      wingFar: (k) => featherWing(k, [138, 56], [134, 43], [151, 33], [166, 26], [3, 186, 194, 18, 22, 3], [4, 196, 214, 26, 36, 3.2], [], true) + archClaws(k, [166, 26], [[6, -4], [8, 1]], true),
+      wing: (k) => featherWing(k, [139, 60], [131, 47], [147, 37], [163, 29], [3, 184, 192, 20, 26, 3.2], [5, 194, 214, 30, 42, 3.4], []) + archClaws(k, [163, 29], [[7, -6], [10, 0], [7, 7]]),
       neck: (k) => chain(k, [[140, 58], [150, 51], [159, 47], [168, 46.6]], 4, 7.2, 5.8, 0.5),
       skull: at(1, -1.4, skullOf((k) => teeth(k, 177, 53.4, 197, 51.6, 1.4, -1) + shape(k, "M172 53.4L198.6 51C201.6 51.4 201.6 53.4 199 54.4C192 57 182 57.6 176.6 56.8C173 56.4 171.4 55 172 53.4Z") +
           shadeLine(k, "M176.4 55.4Q187 56.4 197 53.6", 1.2),
