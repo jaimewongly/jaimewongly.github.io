@@ -23,7 +23,7 @@
     hard:   { n: [3, 3, 4], caps: [3, 13], par: [8, 12], par4: [7, 11], fresh: 0.3 },   // four jugs give more ways round, so a shorter best
     master: { n: [3, 4], caps: [3, 12], caps4: 11, par: [7, 12], fresh: 0.25, two: true },
   };
-  const DRINKS = ["tea", "chocolate", "lemonade", "pinkmilk", "mint", "milk"];
+  const DRINKS = ["tea", "chocolate", "lemonade", "pinkmilk", "mint"];   // (milk is too close to clear glass to read)
   const ORDER = { easy: 0, medium: 1, hard: 2, master: 3 };
 
   // the moves from one fill state: [move, next state]; a move that changes nothing is not a move

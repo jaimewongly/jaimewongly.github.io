@@ -7,7 +7,7 @@
   const O = "#7a4e32", CREAM = "#fffaf3";
   const f1 = (n) => Math.round(n * 10) / 10;
   const st = (w = 4) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
-  const GLASS = "#d3e8ee", GLASS_RIM = "#b7d5de", GLEAM = "#f2fafa";
+  const GLASS = "#eef0e4", GLASS_RIM = "#cfd8cc", GLEAM = "#fbfaf2";   // clear glass: a faint cream, so an empty jug looks empty
 
   // the drinks: body colour, the lighter surface, a darker tone, hot ones steam
   const DRINK = {
@@ -51,6 +51,8 @@
    *   lip: where it pours from (every jug pours to its right: spouts and rims face right)
    *   T: the height of the whole thing; w: its half width (for spacing and hit areas) */
   const cavH = (cap) => 30 + cap * 15;
+  // every kind's half width grows with its size too (a bigger number always looks like a bigger jug)
+  const wOf = (cap, k) => (40 + cap * 2) * k;
   function gleam(x, y1, y2) { return `<path d="M${f1(x)} ${f1(y1)}V${f1(y2)}" stroke="${GLEAM}" stroke-width="5" stroke-linecap="round"/>`; }
   function handleL(x1, y1, x2, y2, out) {
     const d = `M${f1(x1)} ${f1(y1)}C${f1(x1 - out)} ${f1(y1 - 4)} ${f1(x2 - out)} ${f1(y2 + 4)} ${f1(x2)} ${f1(y2)}`;
@@ -58,7 +60,7 @@
   }
   const KINDS = {
     jar(cap) {
-      const H = cavH(cap), w = 48 + cap * 1, T = H + 16;
+      const H = cavH(cap), w = wOf(cap, 1.08), T = H + 16;
       const prof = [[0, w - 12], [-4, w - 3], [-14, w], [-(T - 10), w], [-T, w - 5]];
       const cp = inset(prof, 6, 4, 6);
       const band = `<rect x="${f1(-w + 3)}" y="${f1(-T - 14)}" width="${f1(2 * w - 6)}" height="18" rx="4" fill="#c9d3d6" ${st(4)}/>` +
@@ -67,7 +69,7 @@
         extra: band + gleam(-w + 13, -T + 22, -22) + gleam(w - 14, -T + 18, -T + 34), name: "jar" };
     },
     bottle(cap) {
-      const H = cavH(cap), w = 37 + cap * 1.6, nw = Math.max(14, w * 0.52), T = H + 18, s = T * 0.62, n0 = T - 22;
+      const H = cavH(cap), w = wOf(cap, 1.12), nw = Math.max(14, w * 0.52), T = H + 18, s = T * 0.62, n0 = T - 22;
       const prof = [[0, w - 10], [-5, w - 2], [-14, w], [-s, w], [-(s + (n0 - s) * 0.55), (w + nw) / 2 + 3], [-n0, nw], [-T, nw]];
       const cp = inset(prof, 6, 2, 6);
       const rim = `<rect x="${f1(-nw - 5)}" y="${f1(-T - 6)}" width="${f1(2 * nw + 10)}" height="10" rx="5" fill="${GLASS_RIM}" ${st(4)}/>`;
@@ -75,14 +77,14 @@
         extra: rim + gleam(-w + 11, -s + 6, -20), name: "bottle" };
     },
     mug(cap) {
-      const H = cavH(cap), w = 46 + cap * 3, T = H + 8;
+      const H = cavH(cap), w = wOf(cap, 1.1), T = H + 8;
       const prof = [[0, w - 14], [-5, w - 7], [-14, w - 5], [-T, w]];
       const cp = inset(prof, 6, 4, 7);
       return { T, w, prof, cp, yb: -7, yt: -(T - 6), lip: [w - 1, -T],
         under: handleL(-w + 6, -T + 14, -w + 8, -18, 34), extra: gleam(-w + 14, -T + 16, -20), name: "mug", hw: w + 30 };
     },
     teapot(cap) {
-      const H = cavH(cap), w = 56 + cap * 2, T = H + 18;
+      const H = cavH(cap), w = wOf(cap, 1.14), T = H + 18;
       const prof = [[0, w * 0.58], [-T * 0.05, w * 0.78], [-T * 0.22, w * 0.97], [-T * 0.48, w], [-T * 0.74, w * 0.9], [-T * 0.92, w * 0.6], [-T, w * 0.44]];
       const cp = inset(prof, 7, 6, 7);
       const tip = [w + 34, -T * 0.96];
@@ -94,7 +96,7 @@
         under: handleL(-w * 0.9, -T * 0.78, -w * 0.88, -T * 0.24, 40) + spout, extra: lid + gleam(-w * 0.62, -T * 0.66, -T * 0.3), name: "teapot", hw: w + 32 };
     },
     jug(cap) {
-      const H = cavH(cap), wb = 45 + cap * 1, wt = wb + 9, T = H + 12;
+      const H = cavH(cap), wb = wOf(cap, 1), wt = wb + 9, T = H + 12;
       const prof = [[0, wb - 10], [-5, wb - 2], [-14, wb], [-T, wt]];
       const cp = inset(prof, 6, 6, 6);
       const lipPt = [wt + 16, -T - 10];
@@ -103,7 +105,7 @@
         under: handleL(-wt + 4, -T + 14, -wb + 6, -24, 36), extra: spout + gleam(-wb + 13, -T + 20, -22), name: "jug", hw: wt + 30 };
     },
     pitcher(cap) {
-      const H = cavH(cap), w = 41 + cap * 1, T = H + 14;
+      const H = cavH(cap), w = wOf(cap, 1.02), T = H + 14;
       const prof = [[0, w - 10], [-5, w - 2], [-14, w], [-T * 0.36, w + 3], [-T * 0.78, w - 5], [-T, w - 1]];
       const cp = inset(prof, 6, 6, 6);
       const lipPt = [w + 14, -T - 9];
@@ -124,12 +126,18 @@
   }
 
   // a stream of drink, from a lip down to a surface (a gentle curve if it starts to one side)
-  function stream(x1, y1, x2, y2, drink, w = 11) {
-    const D = DRINK[drink] || DRINK.tea, mx = x2, my = y1 + Math.min(30, (y2 - y1) * 0.3);
-    const d = `M${f1(x1)} ${f1(y1)}Q${f1(mx)} ${f1(my)} ${f1(x2)} ${f1(Math.min(y2, my + 6))}L${f1(x2)} ${f1(y2)}`;
-    return `<path d="${d}" fill="none" stroke="${O}" stroke-width="${w + 5}" stroke-linecap="round" stroke-linejoin="round"/>` +
-      `<path d="${d}" fill="none" stroke="${D.c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>` +
-      `<path class="flow" d="${d}" fill="none" stroke="${D.top}" stroke-width="${f1(w * 0.3)}" stroke-dasharray="8 14" stroke-linecap="round"/>`;
+  function stream(x1, y1, x2, y2, drink, w = 13) {
+    const D = DRINK[drink] || DRINK.tea, my = y1 + Math.min(30, (y2 - y1) * 0.3), yb = Math.min(y2, my + 6);
+    // the middle line: off the lip, curving down to straight above the surface
+    const c = `M${f1(x1)} ${f1(y1)}Q${f1(x2)} ${f1(my)} ${f1(x2)} ${f1(yb)}L${f1(x2)} ${f1(y2)}`;
+    // a ribbon around it, wide at the lip and a little narrower as it falls, wobbling a touch on the way down
+    const a = w / 2, b = w * 0.36, n = Math.max(2, Math.round((y2 - yb) / 26));
+    let R = `M${f1(x1 - a * 0.3)} ${f1(y1 - a)}Q${f1(x2 + a)} ${f1(my - a)} ${f1(x2 + a * 0.8)} ${f1(yb)}`, Lf = "";
+    for (let k = 1; k <= n; k++) { const y = yb + (y2 - yb) * k / n, wob = k % 2 ? 1.6 : -1.2; R += `Q${f1(x2 + b + wob)} ${f1(y - (y2 - yb) / n / 2)} ${f1(x2 + b)} ${f1(y)}`; }
+    for (let k = n - 1; k >= 0; k--) { const y = yb + (y2 - yb) * k / n, wob = k % 2 ? -1.6 : 1.2; Lf += `Q${f1(x2 - b + wob)} ${f1(y + (y2 - yb) / n / 2)} ${f1(x2 - (k ? b : a * 0.8))} ${f1(y)}`; }
+    R += `L${f1(x2 - b)} ${f1(y2)}` + Lf + `Q${f1(x2 - a)} ${f1(my + a)} ${f1(x1 + a * 0.3)} ${f1(y1 + a)}Z`;
+    return `<path d="${R}" fill="${D.c}" stroke="${D.d}" stroke-width="2.6" stroke-linejoin="round"/>` +
+      `<path class="flow" d="${c}" fill="none" stroke="${D.top}" stroke-width="${f1(w * 0.26)}" stroke-dasharray="8 14" stroke-linecap="round"/>`;
   }
   // a splash where a stream lands
   function splash(x, y, drink) {
@@ -140,7 +148,7 @@
   /* ---------- the shop ---------- */
   // the layout, from the wall's height (the counter part is always the same): where everything stands
   // the counter is as deep as the tallest jug needs (so a puzzle of small jugs is drawn bigger)
-  const depthFor = (maxT) => Math.max(250, 100 + maxT) + 96;
+  const depthFor = (maxT) => Math.max(230, 84 + maxT) + 96;
   function layout(n, two, wallH, maxT) {
     const W = 600, C = wallH, base = C + depthFor(maxT) - 96, H = base + 96;
     const slots = n === 2 ? [190, 410] : n === 3 ? [110, 300, 490] : [80, 226, 374, 520];

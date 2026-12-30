@@ -215,7 +215,7 @@ const CTHEME = {
   "rain-garden": { w: "#c7dfef", i: "#9fccea", m: lay("raindrop", "flower") },   // card #c0d8e8
   "tide-pools": { w: "#f0dfc1", i: "#edcd97", m: lay("shell", "fish") },   // card #e9d6b4
   "paper-plane-post": { w: "#f5d6c2", i: "#f3bb95", m: lay("plane", "cloud") },   // card #f1d1bb
-  "just-a-splash": { w: "#f2cace", i: "#eda1a8", m: lay("cup", "raindrop") },   // card #ebc2c6
+  "just-a-splash": { w: "#eba8af", i: "#e87d88", m: lay("cup", "raindrop") },   // card #e4a0a6
   "music-box": { w: "#c6e5e7", i: "#a1dcde", m: lay("note", "dot") },   // card #c0e1e3
   "clockwork-workshop": { w: "#6a2c35", i: "#86414b", g: "#b87a3e", T: 136, m: lay("gear", "dot") },   // card #e3c6bf  DARK
 };
@@ -793,10 +793,10 @@ if (NEWER[C]) {
     } else if (C === "just-a-splash") {
       // Pepper, bare, holding up a little glass jug of tea in her right paw (the game's own glass and tea colours)
       const held = `<g transform="translate(164 214) rotate(-8)" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round">` +
-        `<path d="M-14 -40C-30 -42 -32 -14 -14 -14" fill="none" stroke-width="10"/><path d="M-14 -40C-30 -42 -32 -14 -14 -14" fill="none" stroke="#b7d5de" stroke-width="4.5"/>` +
-        `<path d="M-16 -48H14L22 -54L19 -42L16 0Q15 4 11 4H-11Q-15 4 -16 0Z" fill="#d3e8ee" stroke-width="4.5"/>` +
+        `<path d="M-14 -40C-30 -42 -32 -14 -14 -14" fill="none" stroke-width="10"/><path d="M-14 -40C-30 -42 -32 -14 -14 -14" fill="none" stroke="#cfd8cc" stroke-width="4.5"/>` +
+        `<path d="M-16 -48H14L22 -54L19 -42L16 0Q15 4 11 4H-11Q-15 4 -16 0Z" fill="#eef0e4" stroke-width="4.5"/>` +
         `<path d="M-15.4 -24H15.6L16 0Q15 4 11 4H-11Q-15 4 -16 0Z" fill="#c8742c" stroke-width="3"/><path d="M-14 -24H14" stroke="#e09a52" stroke-width="3.5"/>` +
-        `<path d="M-9 -42V-30" stroke="#f2fafa" stroke-width="4"/></g>`;
+        `<path d="M-9 -42V-30" stroke="#fbfaf2" stroke-width="4"/></g>`;
       castArt(CAST.pepper.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "paper-plane-post") {
       // Skunky, bare, holding up a folded paper plane in his right paw, ready to throw (its nose up and out)

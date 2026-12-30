@@ -41,7 +41,7 @@
   /* ---------- puzzles (made in a worker, so the page never stalls) ---------- */
   // Workers run on the web and in the iPhone app. If one can't start, throws, fires "error" or never says "ready",
   // the job is done on the page instead (Tide Pools' pattern).
-  const WORKER_URL = "js/worker.js?v=1";
+  const WORKER_URL = "js/worker.js?v=2";
   function startWorker(onDead) {
     let w;
     try { w = new Worker(WORKER_URL); } catch (e) { return null; }
@@ -131,12 +131,18 @@
   function pickWall() {
     const r = wrap.getBoundingClientRect(), w = Math.max(200, r.width || 360);
     const side = sideways();
-    const top = wrap.getBoundingClientRect().top + scrollY;
+    const top = boardTop();
     const below = side ? 0 : [".hint-slot", ".tools"].reduce((n, s) => { const e = document.querySelector(s); const h = e ? e.getBoundingClientRect().height : 0; return n + (h > 0 ? h + 8 : 0); }, 0);
     const pad = parseFloat(getComputedStyle($("app")).paddingBottom) || 12;
     const h = Math.max(240, innerHeight - (side ? Math.max(8, top) : top) - below - pad - 6);
     const H = (628 / Math.max(160, Math.min(w, 600))) * h - 28;
-    return Math.round(Math.max(300, Math.min(470, H - ART.depthFor(maxT()))) / 10) * 10;
+    return Math.round(Math.max(300, Math.min(side ? 380 : 560, H - ART.depthFor(maxT()))) / 10) * 10;
+  }
+  // where the shop can start: just under the controls above it (the board itself is centred with auto margins, so its
+  // own top moves with its height)
+  function boardTop() {
+    const prev = wrap.previousElementSibling;
+    return (prev && !sideways() ? prev.getBoundingClientRect().bottom + 10 : wrap.getBoundingClientRect().top) + scrollY;
   }
   const maxT = () => Math.max(...P().caps.map((c, i) => ART.jug(P().kinds[i], c).T));
   const sideways = () => matchMedia("(orientation: landscape) and (max-height: 520px), (min-width: 1000px) and (min-aspect-ratio: 5/4)").matches;
@@ -225,6 +231,8 @@
       t.classList.toggle("on", !!(sel && sel.t === "jug" && sel.i === i));
       t.classList.toggle("good", !!(game && P().orders.includes(a[i])));
     });
+    // an order bubble goes the same mint as the tag of a jug holding its amount (on Master: which jug is whose)
+    if (game) layers.bubbles.querySelectorAll(".order").forEach((o) => o.classList.toggle("held", a.includes(P().orders[+o.dataset.k])));
   }
   // the gold ring on the picked-up jug (or the tap), and the soft glow on the places it can go
   function drawMarks(extra) {
@@ -232,7 +240,7 @@
     $("board").classList.toggle("holding", !!sel);
     if (!game || game.solved || show) return;
     let s = "";
-    const ring = (x, y, w, h, cls) => `<rect class="${cls}" x="${f1(x - w / 2)}" y="${f1(y - h / 2)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(Math.min(w, h) / 2)}" fill="none" stroke="#fffaf3" stroke-width="5" stroke-dasharray="10 9" stroke-linecap="round"/>`;
+    const ring = (x, y, w, h, cls) => markRect(x, y, w, h, cls, "#fff4d6");
     if (sel && sel.t === "tap") s += ring(L.urn[0] + 20, L.urn[1] - 60, 190, 190, "ring");
     if (sel && sel.t === "jug") { s += ring(L.urn[0] + 20, L.urn[1] - 60, 190, 190, "ring soft"); s += ring(L.sink[0], L.sink[1] + 2, 150, 70, "ring soft"); }
     if (extra) s += extra;
@@ -448,11 +456,16 @@
     press.over = over;
     hover(over);
   });
+  // a flat mark: the house brown edge under a dashed gold (or cream) line
+  function markRect(x, y, w, h, cls, c = "#ffd45e") {
+    const at = `x="${f1(x - w / 2)}" y="${f1(y - h / 2)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(Math.min(w, h) / 2)}" fill="none"`;
+    return `<g class="${cls}"><rect ${at} stroke="${ART.O}" stroke-width="10"/><rect class="dash" ${at} stroke="${c}" stroke-width="5" stroke-dasharray="12 8" stroke-linecap="round"/></g>`;
+  }
   function hover(over) {
     let s = "";
-    if (over && over.t === "jug") { const i = over.i; s = `<rect class="ring" x="${L.slots[i] - 56}" y="${L.tagY - 6}" width="112" height="54" rx="27" fill="none" stroke="#ffd45e" stroke-width="7"/>`; }
-    else if (over && over.t === "tap" && press && press.t.t === "jug") s = `<circle class="ring" cx="${L.spout[0]}" cy="${L.spout[1]}" r="30" fill="none" stroke="#ffd45e" stroke-width="7"/>`;
-    else if (over && over.t === "sink") s = `<ellipse class="ring" cx="${L.sink[0]}" cy="${L.sink[1] + 2}" rx="76" ry="36" fill="none" stroke="#ffd45e" stroke-width="7"/>`;
+    if (over && over.t === "jug") { const i = over.i; s = markRect(L.slots[i], L.tagY + 21, 112, 54, "ring"); }
+    else if (over && over.t === "tap" && press && press.t.t === "jug") s = markRect(L.spout[0], L.spout[1], 60, 60, "ring");
+    else if (over && over.t === "sink") s = markRect(L.sink[0], L.sink[1] + 2, 152, 72, "ring");
     drawMarks(s);
   }
   function endDrag(ev) {
@@ -488,7 +501,7 @@
     const mv = sol[0], k = mv[0], i = +mv[1], j = +mv[2];
     sel = null; restAll();
     let ring = "";
-    const gold = (x, y, w, h) => `<rect class="hint-ring" x="${f1(x - w / 2)}" y="${f1(y - h / 2)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(Math.min(w, h) / 2)}" fill="none" stroke="#ffd45e" stroke-width="8"/>`;
+    const gold = (x, y, w, h) => markRect(x, y, w, h, "hint-ring");
     const jugRing = (q) => gold(L.slots[q], L.tagY + 21, 116, 58);
     let say;
     if (k === "f") { ring = jugRing(i) + gold(L.spout[0] - 40, L.urn[1] - 60, 200, 200); say = `fill the ${nameOf(i)} at the tap`; }
@@ -531,8 +544,7 @@
   // fit the shop so the header, tip line and buttons all stay in view
   function fitBoard() {
     if (!L) return;
-    const top = wrap.getBoundingClientRect().top + scrollY;
-    const side = sideways();
+    const side = sideways(), top = boardTop();
     const below = side ? 0 : [".hint-slot", ".tools"].reduce((n, s) => { const e = document.querySelector(s); const r = e ? e.getBoundingClientRect().height : 0; return n + (r > 0 ? r + 8 : 0); }, 0);
     const pad = parseFloat(getComputedStyle($("app")).paddingBottom) || 12;
     const aspect = (L.W + 28) / (L.H + 28);
@@ -613,7 +625,7 @@
     if (reduceMotion()) { finishedLook(); setTimeout(toCard, 900); return; }
 
     const p = P(), a = amounts(), who = Splash.servers(p.orders, a);
-    const plan = { glow: 0, pour: 0.6, hop: 2.3, lights: 2.9, china: 4.4, treat: 5.6, eve: 6.2, end: 8.0 };
+    const plan = { glow: 0, pour: 0.6, hop: 2.3, lights: 2.9, china: 4.4, eve: 5.0, treat: 5.6, end: 8.0 };
     Sfx.win(plan);
     const timers = [], at = (s, fn) => timers.push(setTimeout(fn, s * 1000));
     layers.marks.innerHTML = "";
@@ -667,7 +679,7 @@
     // 7. evening comes to the street outside
     at(plan.eve, () => {
       const eve = layers.scene.querySelector(".window-eve");
-      if (eve) eve.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1400, fill: "forwards" });
+      if (eve) eve.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 2000, fill: "forwards" });
       const tw = el("g", {}, layers.fx), r = ART.rngOf(p.seed | 0);
       tw.innerHTML = Array.from({ length: 9 }, (_, q) => `<g transform="translate(${f1(60 + r() * 480)} ${f1(30 + r() * (L.C - 80))})"><g class="tw" style="animation-delay:${(q * 0.14).toFixed(2)}s">${ART.sparkle(0, 0, 7 + r() * 4)}</g></g>`).join("");
     });
@@ -699,7 +711,7 @@
     $("win-title").textContent = p.orders.length === 2 ? "Both orders served!" : "Order served!";
     const what = p.orders.length === 2 ? `${p.orders[0]} and ${cups(p.orders[1])}` : cups(p.orders[0]);
     $("win-info").textContent = `${what} of ${D.name} in ${n} ${n === 1 ? "pour" : "pours"}` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : "");
-    $("win-best").textContent = n <= p.par ? `The fewest pours there are (${p.par}).` : n === p.par + 1 ? `Just one pour over the fewest (${p.par}).` : `The fewest is ${p.par} pours, if you'd like to look for a shorter way.`;
+    $("win-best").textContent = n <= p.par ? `Fewest possible: ${p.par} pours. You matched it!` : n === p.par + 1 ? `Fewest possible: ${p.par} pours. Just one over!` : `Fewest possible: ${p.par} pours, if you'd like to look for a shorter way.`;
   }
   function cardOverBoard() {
     const card = $("win-modal").querySelector(".win-card");
@@ -716,7 +728,7 @@
   function showWinCard() { $("win-modal").hidden = false; cardAt = performance.now(); cardOverBoard(); $("win-new-btn").focus({ preventScroll: true }); }
   function closeWinCard() { $("win-modal").hidden = true; }
 
-  /* ---------- how to play: three pages, each a picture and a caption ---------- */
+  /* ---------- how to play: five pages, each a picture and a caption ---------- */
   const sv = (vb, s) => `<svg viewBox="${vb}" aria-hidden="true">${s}</svg>`;
   // a little picture of jugs: [kind, cap, amount, x]
   function jugPic(list, base, drink = "tea", ring = -1) {
@@ -733,24 +745,26 @@
   const arrow = (x1, x2, y) => { const d = x2 > x1 ? 1 : -1; return `<path d="M${x1} ${y}H${x2}" stroke="${ART.O}" stroke-width="10" stroke-linecap="round"/><path d="M${x1} ${y}H${x2}" stroke="#ffd45e" stroke-width="4.5" stroke-linecap="round"/><path d="M${x2 - 7 * d} ${y - 10}L${x2 + 5 * d} ${y}L${x2 - 7 * d} ${y + 10}" fill="#ffd45e" stroke="${ART.O}" stroke-width="3" stroke-linejoin="round"/>`; };
   // the worked example, 5 + 3 to make 4: six small steps
   const STEPS = [["fill 5", 5, 0], ["pour into 3", 2, 3], ["tip out 3", 2, 0], ["pour into 3", 0, 2], ["fill 5", 5, 2], ["pour into 3", 4, 3]];
-  function examplePic() {
+  function examplePic(from, to) {
     let s = "";
-    STEPS.forEach(([t, a, b], k) => {
-      const col = k % 3, row = (k / 3) | 0, x = 8 + col * 164, y = 120 + row * 172;
-      s += `<g transform="translate(${x} ${y}) scale(0.58)">${jugPic([["jar", 5, a, 62], ["mug", 3, b, 196]], 0, "tea", k === 5 ? 0 : -1)}</g>`;
-      s += label(x + 74, y + 52, `${k + 1}. ${t}`, 19);
+    STEPS.slice(from, to).forEach(([t, a, b], q) => {
+      const k = from + q, col = q % 2, row = (q / 2) | 0, x = 6 + col * 250, y = 150 + row * 232;
+      s += `<g transform="translate(${x} ${y}) scale(0.82)">${jugPic([["jar", 5, a, 74], ["mug", 3, b, 222]], 0, "tea", k === 5 ? 0 : -1)}</g>`;
+      s += label(x + 121, y + 70, `${k + 1}. ${t}`, 23);
     });
-    return sv("0 0 500 350", s);
+    return sv(`0 0 500 ${to - from > 2 ? 456 : 228}`, s).replace("<svg ", '<svg class="big" ');
   }
   const HOW = [
     () => ({ pic: sv("0 0 420 320", `<g transform="translate(212 52)">${ART.bubble(0, 0, 4, "tea", false, -30)}</g>` + jugPic([["jar", 5, 0, 130], ["mug", 3, 0, 300]], 262)),
-      text: "A friend orders an <b>exact amount</b>. Your jugs have no marks: here a <b>5-cup</b> jar and a <b>3-cup</b> mug. Make <b>exactly 4 cups</b> in one jug to serve it." }),
+      text: "A friend orders an <b>exact amount</b>. Your jugs have no marks: here a <b>5&#8209;cup</b> jar and a <b>3&#8209;cup</b> mug. Make <b>exactly 4 cups</b> in one jug to serve it." }),
     () => ({ pic: sv("0 0 460 250", `<g transform="translate(4 52) scale(0.72)">${ART.urn({ urn: [80, 160], spout: [168, 142] }, "tea", true)}</g>` + label(66, 200, "the tap") +
         jugPic([["jar", 5, 3, 238]], 190) + arrow(170, 140, 120) + arrow(306, 336, 120) +
         `<g transform="translate(290 0)">${ART.sink({ sink: [100, 132] })}</g>` + label(390, 200, "the sink")),
       text: "<b>Tap a jug</b> to pick it up, then tap where it goes: <b>the tap</b> fills it to the brim, <b>another jug</b> gets poured into, and <b>the sink</b> tips it out. Or drag it there." }),
-    () => ({ pic: examplePic(),
-      text: "A pour stops when the other jug is <b>full</b> or this one is <b>empty</b>. Here is <b>5 and 3 making 4</b>, in six pours. <b>Best</b> is the fewest pours; <b>Undo</b> is free and <b>Hint</b> shows the next pour." }),
+    () => ({ pic: examplePic(0, 4),
+      text: "A pour stops when the other jug is <b>full</b> or this one is <b>empty</b>. Here's how <b>5 and 3 make 4</b>: fill, pour, tip out, pour..." }),
+    () => ({ pic: examplePic(4, 6),
+      text: "...then fill the 5 again: the 3 takes just <b>1 more</b>, and <b>4 cups</b> are left. <b>Fewest</b> shows the fewest pours there are; <b>Undo</b> is free and <b>Hint</b> shows the next pour." }),
     () => ({ pic: sv("0 0 440 360", `<g transform="translate(140 52)">${ART.bubble(0, 0, 4, "lemonade", true, 0)}</g><g transform="translate(300 52)">${ART.bubble(0, 0, 2, "lemonade", true, 0)}</g>` + jugPic([["pitcher", 7, 4, 80], ["jar", 5, 0, 220], ["mug", 3, 2, 360]], 300, "lemonade")),
       text: "On <b>Master</b>, two friends order at once: make <b>both amounts</b> in two different jugs, at the same time." }),
   ];

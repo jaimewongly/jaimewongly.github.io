@@ -40,14 +40,14 @@
   };
   p.caps.forEach((c, k) => {
     const amt = k === i ? ai : k === j ? aj : a[k];
-    out += `<g><rect x="${L.slots[k] - 50}" y="${L.tagY}" width="100" height="42" rx="21" fill="${ART.CREAM}" stroke="${ART.O}" stroke-width="4"/><text x="${L.slots[k]}" y="${L.tagY + 31}" text-anchor="middle" font-family="Fredoka, sans-serif" fill="#4a2f1c"><tspan font-weight="700" font-size="30">${Math.round(amt)}</tspan><tspan font-weight="500" font-size="22" fill="#7a5a44">/${c}</tspan></text></g>`;
+    out += `<g><rect x="${L.slots[k] - 62}" y="${L.tagY - 4}" width="124" height="54" rx="27" fill="${ART.CREAM}" stroke="${ART.O}" stroke-width="4"/><text x="${L.slots[k]}" y="${L.tagY + 36}" text-anchor="middle" font-family="Fredoka, sans-serif" fill="#4a2f1c"><tspan font-weight="700" font-size="40">${Math.round(amt)}</tspan><tspan font-weight="500" font-size="29" fill="#7a5a44">/${c}</tspan></text></g>`;
   });
   p.caps.forEach((c, k) => { if (k !== i) out += jugAt(k, L.slots[k], L.base, 0, k === j ? aj : a[k]); });
   const g = jugs[i], gj = jugs[j], lip = [L.slots[j] - 6, L.base - gj.T - 30];
   out += jugAt(i, lip[0] - g.lip[0], lip[1] - g.lip[1], 62, ai);
   out += ART.stream(lip[0], lip[1], lip[0], L.base + surf(gj, 0, aj / p.caps[j]), p.drink);
   const b = document.getElementById("board");
-  b.setAttribute("viewBox", `-14 ${L.C - 310} ${L.W + 28} ${L.H - L.C + 324}`);
+  b.setAttribute("viewBox", `-14 ${L.C - 336} ${L.W + 28} ${L.H - L.C + 350}`);
   b.innerHTML = out;
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { document.title = "ready"; });
 })();
