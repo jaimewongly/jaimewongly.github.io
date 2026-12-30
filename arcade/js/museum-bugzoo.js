@@ -4,7 +4,7 @@
  * (MUSEUM_BUGZOO.click); the beetle cards, the beetle book (#bugzoo/all) and the header stay museum.js's.
  *
  * What it does:
- *   - lays the 60 beetles over the tree as buttons: found ones in Beetle Match's own drawing; not found yet, the
+ *   - lays the 100 beetles over the tree as buttons: found ones in Beetle Match's own drawing; not found yet, the
  *     drawing's shape in one flat shade of what it sits on, with a "?" (as the Dinosaur Hall's finds);
  *   - OPENS AT THE BOTTOM (the roots) and you climb up (Jaime, 2026-12-27). The floor-guide chips run in climbing order
  *     (Roots, Forest floor, Trunk, Treetop); the yellow "Scroll up for more" pill bobs until the first scroll, ever;
@@ -123,7 +123,7 @@
     if (!list.length) html += `<p class="mu-welcome bt-welcome" ${box}><b>${o.failed ? "The beetles are hiding" : "The beetles are on their way"}</b><span>${o.failed ? "Come back in a moment." : "Just a moment."}</span></p>`;
     else if (!got) html += `<div class="mu-welcome bt-welcome" ${box}><b>No beetles here yet</b><span>Every beetle you find in Beetle Match comes to live in this tree.</span><a href="../beetle-match/">Play Beetle Match${api.ICON.next}</a></div>`;
     sc.innerHTML = html;
-    sc.setAttribute("aria-label", `The Bug Zoo: a giant tree, from its roots up to the treetop. ${got} of ${list.length || 60} beetles live here.`);
+    sc.setAttribute("aria-label", `The Bug Zoo: a giant tree, from its roots up to the treetop. ${got} of ${list.length || 100} beetles live here.`);
     $("mu-hint").innerHTML = `Tap a beetle for its plaque. Try the pool, the snail, the leaves and the moon too.<span class="bt-links"><a class="mu-dig" href="#bugzoo/all">The beetle book${api.ICON.next}</a><a class="mu-dig" href="../beetle-match/">Find more in Beetle Match${api.ICON.next}</a></span>`;
     // the chips, in climbing order
     $("mu-chips").innerHTML = T.ZONES.map((z, i) => `<button type="button" class="mu-chip${i ? "" : " on"}" data-sec="${i}">${esc(z.name)}</button>`).join("");
@@ -271,7 +271,7 @@
     const r = room, el = r.sc.querySelector(`.bt-toy-${name}`); if (!el) return;
     const still = calm(); r.api.tried("bugzoo", "t-" + name);
     if (name === "snail") { if (!ready("snail", 2600)) return; snd("shloop"); flash(el, "go", 2400); }
-    else if (name === "shrooms") { if (!ready("shrooms", 900)) return; snd("puff"); flash(el, "go", 700); if (!still) spores(48, 1786, 5, 12); }
+    else if (name === "shrooms") { if (!ready("shrooms", 900)) return; snd("puff"); flash(el, "go", 700); if (!still) spores(48, T.Y(1786), 5, 12); }
     else if (name === "acorn") { if (!ready("acorn", 1200)) return; snd("tok"); flash(el, "go", 1000); }
     else if (name === "worm") { if (!ready("worm", 1600)) return; snd("squish"); flash(el, "go", 1500); }
     else if (name === "ammonite") { if (!ready("ammonite", 1400)) return; snd("ting"); flash(el, "go", 1300); }
@@ -290,10 +290,11 @@
   const at = (e) => { const [b, k] = K(); return [(e.clientX - b.left) / k, (e.clientY - b.top) / k]; };
   function region(x, y) {
     const P = T.POOL; if (x > P.x0 + 4 && x < P.x1 - 4 && y > P.line - 8 && y < P.bot - 4) return "pool";
-    if ((Math.abs(x - 300) < 26 && y > 1404 && y < 1430) || (Math.abs(x - 92) < 26 && y > 1660 && y < 1680)) return "fungus";   // the lower shelves (the beetles sit on the upper ones)
+    const Y = T.Y;   // the scene is the grown tree (update 3); these places were set in the first tree's coordinates
+    if ((Math.abs(x - 300) < 26 && y > Y(1404) && y < Y(1430)) || (Math.abs(x - 92) < 26 && y > Y(1660) && y < Y(1680))) return "fungus";   // the lower shelves (the beetles sit on the upper ones)
     if (y < 300 && !(Math.hypot(x - 322, y - 72) < 40)) return "sky";
-    if (y >= 230 && y < 960) return "leaves";
-    if ((y > 1050 && y < 1120 && x < 60) || (y > 1410 && y < 1470 && x > 340)) return "leaves";
+    if (y >= 230 && y < Y(960)) return "leaves";
+    if ((y > Y(1050) && y < Y(1120) && x < 60) || (y > Y(1410) && y < Y(1470) && x > 340)) return "leaves";
     return null;
   }
   function click(e, el) {
@@ -319,7 +320,8 @@
   }
 
   // ---------------- finding the playthings: a twinkle now and then by one not tried yet (on screen), and a one-time tip ----------------
-  const HINTS = [["t-pool", 196, 2846], ["t-acorn", 300, 2458], ["t-worm", 250, 2104], ["t-ammonite", 350, 2530], ["t-snail", 324, 1902], ["t-shrooms", 50, 1786], ["t-fungus", 304, 1418], ["t-leaves", 300, 440], ["t-moon", 322, 72], ["t-flies", 120, 150]];
+  const HINTS = [["t-pool", 196, 2846], ["t-acorn", 300, 2458], ["t-worm", 250, 2104], ["t-ammonite", 350, 2530], ["t-snail", 324, 1902], ["t-shrooms", 50, 1786], ["t-fungus", 304, 1418], ["t-leaves", 300, 440], ["t-moon", 322, 72], ["t-flies", 120, 150]]
+    .map(([n, x, y]) => [n, x, T.Y(y)]);
   function hint() {
     const r = room; if (!r || r.show || document.hidden || document.querySelector(".mu-modal:not([hidden])")) return;
     const [b, k] = K(), left = HINTS.filter(([n, , y]) => !r.api.isTried("bugzoo", n) && b.top + y * k > 120 && b.top + y * k < innerHeight - 60); if (!left.length) return;
@@ -328,7 +330,7 @@
   function tip() {
     const r = room; if (!r || r.empty) return; let seen = []; try { const v = JSON.parse(localStorage.getItem("cozy.museum.tips") || "null"); seen = Array.isArray(v) ? v : []; } catch (e) { seen = []; }
     if (seen.indexOf("bugtree") >= 0) return;
-    later(1400, () => { if (r.show || document.querySelector(".mu-modal:not([hidden])")) return; const p = bit("mu-tip bt-tip", 196, 2760, 0, "", 6500); if (!p) return; p.textContent = "Psst... try tapping around!"; later(6000, () => p.classList.add("bye"));
+    later(1400, () => { if (r.show || document.querySelector(".mu-modal:not([hidden])")) return; const p = bit("mu-tip bt-tip", 196, T.Y(2760), 0, "", 6500); if (!p) return; p.textContent = "Psst... try tapping around!"; later(6000, () => p.classList.add("bye"));
       try { localStorage.setItem("cozy.museum.tips", JSON.stringify(seen.concat("bugtree"))); } catch (e) { /* fine */ } });
   }
 
