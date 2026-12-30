@@ -80,6 +80,14 @@
             <div class="grid" id="grid" role="grid" aria-label="Crossword grid"></div>
           </div></div>
           <div class="tools" id="tools">
+            <div class="menu-wrap"><!-- house rule (consistency pass 2026-12-30): Hint first, then this game's own tools -->
+              <button class="tool" id="hintBtn" aria-haspopup="true" aria-expanded="false"><span class="ico" data-i="bulb"></span> Hint</button>
+              <div class="menu" id="hintMenu" hidden>
+                <button data-hint="nudge">A gentle nudge</button>
+                <button data-hint="type">What kind of clue?</button>
+                <button data-hint="letter">Reveal this square</button>
+              </div>
+            </div>
             <div class="menu-wrap">
               <button class="tool" id="checkBtn" aria-haspopup="true" aria-expanded="false"><span class="ico" data-i="check"></span> Check</button>
               <div class="menu" id="checkMenu" hidden>
@@ -93,14 +101,6 @@
               <div class="menu" id="revealMenu" hidden>
                 <button data-reveal="letter">This letter</button>
                 <button data-reveal="word">This word</button>
-              </div>
-            </div>
-            <div class="menu-wrap">
-              <button class="tool" id="hintBtn" aria-haspopup="true" aria-expanded="false"><span class="ico" data-i="bulb"></span> Hint</button>
-              <div class="menu menu-right" id="hintMenu" hidden>
-                <button data-hint="nudge">A gentle nudge</button>
-                <button data-hint="type">What kind of clue?</button>
-                <button data-hint="letter">Reveal this square</button>
               </div>
             </div>
             <button class="tool tool-main" id="explainBtn" disabled><span class="ico" data-i="why"></span> Explain</button>
