@@ -164,10 +164,12 @@
     placeCrab(s.at, game.solved ? game.look : -1, stuck() ? "wet" : "");
     drawMarks();
   }
+  // big: the win show's close-up (the crab grows on its home rock so its new shell can be seen)
+  function crabSize(big) { if (big) board.insertBefore(layers.crab, layers.fx); const g = layers.crab.querySelector(".crab-g"); g.setAttribute("transform", big ? "translate(2 -16) scale(1.3)" : "translate(4 0) scale(0.82)"); }
   function placeCrab(i, look, mood) {
     const [x, y] = geo.at(i);
     layers.crab.querySelector(".crab-pos").style.transform = `translate(${x}px, ${y}px)`;
-    layers.crab.querySelector(".crab-g").innerHTML = ART.crab(look, mood);
+    layers.crab.querySelector(".crab-g").innerHTML = `<g class="crab-in">${ART.crab(look, mood)}</g>`;   // animations go on the inner group, never on the one that holds the size
   }
   // dotted rings on the rocks the crab can step to (and the current it would ride)
   function drawMarks() {
@@ -336,7 +338,7 @@
     game.hints++; warned = 0;
     const to = sol.path[0], [x, y] = geo.at(to);
     const g = el("g", { class: "hint-ring" }, layers.top);
-    g.innerHTML = `<circle cx="${x}" cy="${y}" r="48" fill="none" stroke="${ART.O}" stroke-width="10"/><circle cx="${x}" cy="${y}" r="48" fill="none" stroke="#ffd45e" stroke-width="6"/>`;
+    g.innerHTML = `<circle cx="${x}" cy="${y}" r="47" fill="none" stroke="${ART.O}" stroke-width="15"/><circle cx="${x}" cy="${y}" r="47" fill="none" stroke="#ffd45e" stroke-width="9"/>`;
     setTimeout(() => g.remove(), 3400);
     Sfx.hint();
     const left = `From here it's ${sol.n} ${sol.n === 1 ? "step" : "steps"} to finish.`;
@@ -439,7 +441,7 @@
     layers.fish.innerHTML = fishHTML(false);
     layers.sky.innerHTML = ART.sky(geo.W, "sunset");
     layers.warm.innerHTML = `<rect x="-11" y="-11" width="${geo.W + 22}" height="${geo.H + 22}" rx="28" fill="#f8a868" opacity="0.16"/>`;
-    placeCrab(P().home, game.look, "happy");
+    placeCrab(P().home, game.look, "happy"); crabSize(true);
     updateStatus();
   }
   function win() {
@@ -468,11 +470,11 @@
     at(out + 1.95, () => { layers.pools.style.opacity = "0"; tideOutLook(); layers.pools.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, fill: "forwards" }); });
     // 3. little fish in the pools
     at(fishAt, () => { layers.fish.innerHTML = fishHTML(true); });
-    // 4. the crab tries on its shells, keeping the best
+    // 4. the crab tries on its shells, keeping the best (it grows a little first, so the shells can be seen)
+    at(tries[0] - 0.45, () => { const g = layers.crab.querySelector(".crab-g"); crabSize(true); g.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 350 }); });
     tryList.forEach((look, k) => at(tries[k], () => {
-      const g = layers.crab.querySelector(".crab-g");
-      g.classList.remove("try-on"); void g.getBoundingClientRect();
-      placeCrab(p.home, look, "happy"); g.classList.add("try-on");
+      placeCrab(p.home, look, "happy");
+      const g = layers.crab.querySelector(".crab-in"); void g.getBoundingClientRect(); g.classList.add("try-on");
       const [x, y] = geo.at(p.home), s = el("g", {}, layers.fx);
       s.innerHTML = [[-36, -44, 8], [40, -36, 7]].map(([dx, dy, rr], q) => `<g class="tw" style="animation-delay:${(q * 0.1).toFixed(2)}s">${ART.sparkle(x + dx, y + dy, rr)}</g>`).join("");
     }));
@@ -549,7 +551,7 @@
   const HOW = [
     () => ({ pic: sv("-10 -10 340 140", sea(320, 120, 0.2) + cellPic(60, 60, 1, 12, "dry", "", true) + crabAt(60, 60) + cellPic(160, 60, 2, 7, "dry") + cellPic(260, 60, 3, 6, "dry", `<g transform="translate(16 14)">${ART.shell(0, 0.95)}</g>`) + `<circle cx="160" cy="60" r="45" fill="none" stroke="#fffaf3" stroke-width="4.5" stroke-dasharray="9 9"/>`),
       text: "<b>Tap a rock next to the crab</b> (or swipe) to scuttle there. Pick up <b>every shell</b>, then come back to the <b>home rock</b> with the starfish." }),
-    () => ({ pic: sv("-10 -40 340 170", `<g transform="translate(0 -30)">${label(60, 0, "tide 0")}${label(250, 0, "tide 3")}</g>` + `<g>${sea(150, 120, 0.1)}${cellPic(75, 60, 4, 3, "dry")}</g>` + arrow(156, 166, 60) + `<g transform="translate(172 0)">${sea(150, 120, 0.6)}${cellPic(75, 60, 4, 3, "under")}</g>`),
+    () => ({ pic: sv("-10 -10 340 166", `${label(75, 150, "tide 0")}${label(247, 150, "tide 3")}` + `<g>${sea(150, 120, 0.1)}${cellPic(75, 60, 4, 3, "dry")}</g>` + arrow(156, 166, 60) + `<g transform="translate(172 0)">${sea(150, 120, 0.6)}${cellPic(75, 60, 4, 3, "under")}</g>`),
       text: "Every step, the <b>tide rises one</b>. Each rock's number is its height: once the tide reaches it, the rock is <b>under the water</b>." }),
     () => ({ pic: sv("-10 -10 340 140", sea(320, 120, 0.35) + cellPic(60, 60, 5, 6, "dry") + crabAt(60, 60) + cellPic(160, 60, 6, 3, "next") + cellPic(260, 60, 7, 8, "dry") + `<g transform="translate(150 -2)">${label(10, 0, "")}</g>`),
       text: "With the tide at 2, rocks of height 3 get <b>ripples</b>: they go under with the next step, so the crab <b>can't step onto them</b>. Be off them in time!" }),
@@ -679,7 +681,7 @@
 
   // test hooks (the smoke robot, the checker and the console)
   window.__tide = {
-    get game() { return game; }, store, tryDir, tapCell, hint, undo, restart, state: () => game && state(),
+    get game() { return game; }, store, showTip, tryDir, tapCell, hint, undo, restart, state: () => game && state(),
     // walk the par route (instant: and finish at once)
     solveIt(instant) {
       if (!game || game.solved) return 0;
