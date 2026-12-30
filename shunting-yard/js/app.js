@@ -161,7 +161,7 @@
   function drawBoardSign() {
     const p = game.puzzle;
     $("order").innerHTML = `<span class="ord-eng">${ART.boardEngine(38)}</span>` + p.cars.map((ci, k) => `<span class="ord" data-k="${k}"><i class="lamp"></i>${ART.badge(ci, 30)}</span>`).join("");
-    $("order").setAttribute("aria-label", "Leaving for town in this order: " + p.cars.map((ci) => ART.look(ci).name + " " + ART.look(ci).mark).join(", "));
+    $("order").setAttribute("aria-label", "Leaving for town in this order: " + p.cars.map((ci) => ART.look(ci).name + (ART.marksOn() ? " " + ART.look(ci).mark : "")).join(", "));
     lightBoard();
   }
   // a lamp lights over each place on the board the train already has right, counted from the engine
@@ -686,7 +686,7 @@
       order.forEach((ci, k) => {
         const x = 146 + k * 46, on = 0.18 + k * 0.12;
         s += `<g transform="translate(${x} 44)"><rect x="-20" y="-18" width="40" height="38" rx="8" fill="#f2c96a" opacity="1">${anim("opacity", ["0", "0", "1", "1"], T([0, on, on + 0.02, 1]))}</rect>` +
-          `<g transform="translate(0 6) scale(0.92)"><rect x="-15.5" y="-13.5" width="31" height="27" rx="6" fill="${ART.look(ci).c}" stroke="${O}" stroke-width="2.6"/>${ART.mark(ART.look(ci).mark, 8.2, "#fffaf3", 1.8)}</g>` +
+          `<g transform="translate(0 6) scale(0.92)"><rect x="-15.5" y="-13.5" width="31" height="27" rx="6" fill="${ART.look(ci).c}" stroke="${O}" stroke-width="2.6"/>${ART.tileMark(ci, 8.2, 1.8)}</g>` +
           `<circle cx="0" cy="-11" r="4.2" fill="#ffe08a" stroke="${O}" stroke-width="1.4">${anim("fill", ["#3f6b55", "#3f6b55", "#ffe08a", "#ffe08a"], T([0, on, on + 0.02, 1]))}</circle></g>` +
           num(x, 69, k + 1, "#4b7d69", "#fff4dc");
       });
@@ -770,6 +770,15 @@
   function closeHow() { $("how-modal").hidden = true; }
   function howNext() { if (howPage === HOW_PAGES.length - 1) closeHow(); else showHowPage(howPage + 1); }
   $("how-btn").onclick = openHow;
+  // the colour-blind marks switch (one setting for the whole arcade, off by default): redraws the cars and the board
+  function syncMarks() { $("marks-btn").setAttribute("aria-checked", String(ART.marksOn())); }
+  $("marks-btn").onclick = (ev) => {
+    ev.stopPropagation();
+    ART.setMarks(!ART.marksOn()); syncMarks(); Sfx.tap();
+    if (game) { buildBoard(); layoutRest(); drawBoardSign(); if (game.solved) finishedLook(); }
+    showHowPage(howPage);
+  };
+  syncMarks();
   // a tap around the card closes it; a tap on the card turns the page (Back goes back; on the last page it closes)
   $("how-modal").addEventListener("click", (ev) => {
     if (!ev.target.closest(".card")) return closeHow();

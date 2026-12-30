@@ -16,7 +16,7 @@ window.TL_ART = (() => {
     { name: "pearl", body: "#e8d7ad", tint: "#f8eed6", frill: "#f0e2c1", ink: "#6a5226", halo: "245,225,180" },
   ];
   // deep-sea palettes (Jaime, 2026-12-29): ?pal=now / a / b / c / d previews one; DEFAULT_PAL picks the live one ("now" = the set above)
-  const DEFAULT_PAL = "b";   // Jaime picked Moon jelly & coral (2026-12-29)
+  const DEFAULT_PAL = "b0";   // Jaime: Moon jelly & coral, the FIRST try (2026-12-30: the tuned "b" drifted back toward the old set)
   const PALETTES = {
     a: { name: "Bioluminescence", body: ["#3fd9ef", "#2fc28f", "#8a6cf2", "#ec5fb4", "#c8ec58", "#e4efff"] },
     b: { name: "Moon jelly & coral", body: ["#fa6a4e", "#ffbb33", "#9fe06a", "#3eb6ea", "#9a80ee", "#f9d4f2"] },   // Jaime's pick, tuned apart

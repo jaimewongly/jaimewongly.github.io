@@ -24,6 +24,10 @@ window.ART = (function () {
     purple: { c: "#9473c8", d: "#7656ab", l: "#bfa8e3", mark: "diamond", name: "purple" },
   };
   const look = (ci) => CAR_LOOK[window.Yard.CARS[ci]];
+  // the colour-blind marks: one arcade-wide setting, off unless a player turned it on (How to play has the switch)
+  const MARKS_KEY = "cozy.colour-marks";
+  const marksOn = () => { try { return localStorage.getItem(MARKS_KEY) === "on"; } catch (e) { return false; } };
+  function setMarks(on) { try { localStorage.setItem(MARKS_KEY, on ? "on" : "off"); } catch (e) { /* blocked */ } }
 
   /* ---------- the track geometry ---------- */
   // a route is a chain of pieces (lines, quadratic corners, one arc), sampled every unit so anything can ride it
@@ -125,9 +129,18 @@ window.ART = (function () {
     return `<rect x="-22.5" y="-2.2" width="3" height="4.4" rx="1" fill="#5a4a5e" stroke="${O}" stroke-width="1"/><rect x="19.5" y="-2.2" width="3" height="4.4" rx="1" fill="#5a4a5e" stroke="${O}" stroke-width="1"/>` +
       `<rect x="-20" y="-13" width="40" height="26" rx="4.5" fill="${k.d}" stroke="${O}" stroke-width="2"/>` +
       `<rect x="-17" y="-10" width="34" height="20" rx="3" fill="${k.c}"/>` +
-      `<path d="M-14 -6.5 H14 M-14 6.5 H14" stroke="${k.l}" stroke-width="2" stroke-linecap="round"/>`;
+      `<path d="M-14 -6.5 H14 M-14 6.5 H14" stroke="${k.l}" stroke-width="2" stroke-linecap="round"/>` +
+      `<rect x="-6.5" y="-3.4" width="13" height="6.8" rx="1.6" fill="${k.l}" stroke="${k.d}" stroke-width="1.3"/>`;   // the roof hatch
   }
-  const carMark = (ci, r = 6.8) => mark(look(ci).mark, r);
+  const carMark = (ci, r = 6.8) => (marksOn() ? mark(look(ci).mark, r) : "");
+  // a station-board tile's middle: the mark, or (marks off) a little cream box van, the same on every colour
+  function tileMark(ci, r = 8.2, sw = 1.6) {
+    if (marksOn()) return mark(look(ci).mark, r, CREAM, sw);
+    const q = r / 8.2, w = sw * 0.75;
+    return `<g transform="scale(${f1(q)})"><rect x="-8.6" y="-6.2" width="17.2" height="9.6" rx="1.6" fill="${CREAM}" stroke="${O}" stroke-width="${f1(w / q)}"/>` +
+      `<path d="M-3 -6.2 V3.4 M3 -6.2 V3.4" stroke="${O}" stroke-width="${f1(w * 0.7 / q)}"/>` +
+      `<circle cx="-4.6" cy="5" r="2" fill="${O}"/><circle cx="4.6" cy="5" r="2" fill="${O}"/></g>`;
+  }
   // Baba's head, cut from his house drawing (cap, ears, face and the red neckerchief just showing)
   function babaHead(w = 27, mood = "idle") {
     if (!window.MASCOTS) return "";
@@ -289,7 +302,7 @@ window.ART = (function () {
   function badge(ci, size = 30) {
     const k = look(ci);
     return `<svg viewBox="-17 -15 34 30" width="${size}" height="${f1(size * 30 / 34)}" aria-hidden="true"><rect x="-15.5" y="-13.5" width="31" height="27" rx="6" fill="${k.c}" stroke="${O}" stroke-width="2.2"/>` +
-      `<g>${mark(k.mark, 8.2, CREAM, 1.6)}</g></svg>`;
+      `<g>${tileMark(ci, 8.2, 1.6)}</g></svg>`;
   }
   // a tiny side view of the engine for the board's left end
   function boardEngine(size = 34) { return `<svg viewBox="-25 -34 50 36" width="${size}" height="${f1(size * 36 / 50)}" aria-hidden="true">${toyL("idle")}</svg>`; }
@@ -348,7 +361,8 @@ window.ART = (function () {
       `<rect x="-19" y="-27" width="38" height="19" rx="1.6" fill="${k.c}" stroke="${O}" stroke-width="${ow}"/>` +
       `<rect x="-20.4" y="-29.6" width="40.8" height="3.4" rx="1.5" fill="${k.d}" stroke="${O}" stroke-width="${ow}"/>` +
       `<rect x="-17" y="-24.6" width="7" height="14" rx="0.8" fill="none" stroke="${k.d}" stroke-width="0.8"/><rect x="10" y="-24.6" width="7" height="14" rx="0.8" fill="none" stroke="${k.d}" stroke-width="0.8"/>` +
-      `<g transform="translate(0 -17.4)">${mark(k.mark, 5.6, CREAM, 0.8)}</g>` +
+      (marksOn() ? `<g transform="translate(0 -17.4)">${mark(k.mark, 5.6, CREAM, 0.8)}</g>`
+        : `<rect x="-6" y="-24.6" width="12" height="14" rx="0.8" fill="${k.l}" stroke="${k.d}" stroke-width="0.8"/><path d="M0 -24.6 V-10.6" stroke="${k.d}" stroke-width="0.7"/><circle cx="-2" cy="-17.4" r="0.9" fill="${k.d}"/><circle cx="2" cy="-17.4" r="0.9" fill="${k.d}"/>`) +   // the sliding doors
       `<rect x="-23" y="-7.6" width="3" height="2" rx="0.6" fill="#5a4a5e"/><rect x="20" y="-7.6" width="3" height="2" rx="0.6" fill="#5a4a5e"/>` +
       wheel(-12) + wheel(12);
   }
@@ -427,5 +441,5 @@ window.ART = (function () {
     return `<svg viewBox="-27 -36 ${f1(w + 4)} 40" aria-hidden="true"><path d="M-27 0.4 H${f1(w - 23)}" stroke="#86766c" stroke-width="1.6"/>${sideTrain(cars, "tada")}</svg>`;
   }
 
-  return { O, W, H, P, CAR, ENG, GAP, Y0, CAR_LOOK, look, geometry, carOffset, trainLen, car, carMark, mark, engine, babaHead, yardGround, tunnel, signal, bridge, turnButton, plaque, puff, badge, boardEngine, toy, sideCar, sideTrain, SIDE_P, countryside, SIDE, sideFit, ticket, ornament, thumb, sampler, f1, toyL, CAB_X };
+  return { O, W, H, P, CAR, ENG, GAP, Y0, CAR_LOOK, look, geometry, carOffset, trainLen, car, carMark, mark, tileMark, marksOn, setMarks, engine, babaHead, yardGround, tunnel, signal, bridge, turnButton, plaque, puff, badge, boardEngine, toy, sideCar, sideTrain, SIDE_P, countryside, SIDE, sideFit, ticket, ornament, thumb, sampler, f1, toyL, CAB_X };
 })();

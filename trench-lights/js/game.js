@@ -22,7 +22,7 @@
   const DIFF = {
     easy: { name: "Easy", cols: 4, depth: 5, push: 9, minPush: 7, guide: "full", line: "Four colours and the full aim guide" },
     medium: { name: "Medium", cols: 5, depth: 6, push: 8, minPush: 6, guide: "short", line: "Five colours and a short aim guide" },
-    hard: { name: "Hard", cols: 6, depth: 6, push: 7, minPush: 5, guide: "none", line: "Six colours, stones, and no aim guide" },
+    hard: { name: "Hard", cols: 6, depth: 6, push: 7, minPush: 5, guide: "none", line: "Six colours and no aim guide" },
   };
   const DIFFS = Object.keys(DIFF);
 
@@ -44,9 +44,7 @@
   const pushEvery = () => Math.max(D().minPush, D().push - Math.floor((S.round - 1) / 2));
   function newLayout() {
     const d = D(), r = S.round;
-    let rocks = 0;
-    if (S.diff === "medium" && r >= 2) rocks = S.dice() < 0.6 ? 1 : 0;
-    if (S.diff === "hard") rocks = 2 + (r >= 3 ? 1 : 0);
+    const rocks = 0;   // no stones (Jaime, 2026-12-30: "there's enough challenge without them")
     const depth = d.depth + (r >= 4 ? 1 : 0);
     S.g = G.layout(S.dice, { cols: d.cols, depth, rocks, shape: q.get("shape") || undefined });
   }
@@ -201,7 +199,7 @@
   }
   function doPush() {
     if (S.phase === "over" || S.phase === "show" || S.phase === "menu") return;
-    G.push(S.g, S.dice, D().cols, { rock: S.diff === "hard" ? 0.15 : 0 });
+    G.push(S.g, S.dice, D().cols, { rock: 0 });
     S.push = { t0: S.t, dur: reduce ? 0.01 : 0.42 }; S.left = pushEvery(); SND.push();
     refreshColours();
     if (G.lowest(S.g) >= G.LIMIT) { setTimeout(lose, 450); S.phase = "settle"; hud(); return; }

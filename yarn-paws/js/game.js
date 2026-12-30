@@ -27,6 +27,13 @@
     if (old) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } }
   }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
+  // the colour-blind marks (the shapes on the yarn balls): one arcade-wide setting, "cozy.colour-marks" = "on", off by
+  // default. An old save that had this game's own switch on turns the shared one on, once.
+  const CB_KEY = 'cozy.colour-marks';
+  const cbGet = () => { try { return localStorage.getItem(CB_KEY); } catch (e) { return null; } };
+  const cbSet = (on) => { try { localStorage.setItem(CB_KEY, on ? 'on' : 'off'); } catch (e) { /* private mode */ } };
+  if (cbGet() === null && S.settings.shapes === true) cbSet(true);
+  S.settings.shapes = cbGet() === 'on';
   SND.set(S.settings.sound);
 
   /* ---------- a puzzle: its pairs, who's a kitten and who's a ball, and the answer ---------- */
@@ -630,13 +637,13 @@
   $('win').addEventListener('click', (e) => { if (e.target.id === 'win') closeWin(); });
 
   /* ---------- settings, sound, help ---------- */
-  function openSettings() { $('optMarks').checked = S.settings.marks; $('optShapes').checked = S.settings.shapes; $('optSound').checked = S.settings.sound; $('settings').hidden = false; $('setClose').focus(); }
+  function openSettings() { S.settings.shapes = cbGet() === 'on'; board.shapes = S.settings.shapes; $('optMarks').checked = S.settings.marks; $('optShapes').checked = S.settings.shapes; $('optSound').checked = S.settings.sound; $('settings').hidden = false; $('setClose').focus(); }
   function closeSettings() { $('settings').hidden = true; lastTick = performance.now(); }
   $('setBtn').addEventListener('click', openSettings);
   $('setClose').addEventListener('click', closeSettings);
   $('settings').addEventListener('click', (e) => { if (e.target.id === 'settings') closeSettings(); });
   $('optMarks').addEventListener('change', (e) => { S.settings.marks = e.target.checked; save(); check(false); });
-  $('optShapes').addEventListener('change', (e) => { S.settings.shapes = e.target.checked; board.shapes = e.target.checked; save(); board.draw(); });
+  $('optShapes').addEventListener('change', (e) => { S.settings.shapes = e.target.checked; cbSet(e.target.checked); board.shapes = e.target.checked; save(); board.draw(); });
   $('optSound').addEventListener('change', (e) => setSound(e.target.checked));
   function setSound(on) { S.settings.sound = on; SND.set(on); save(); soundIcon(); if (on) { SND.unlock(); SND.hello(); } }
   $('soundBtn').addEventListener('click', () => setSound(!S.settings.sound));

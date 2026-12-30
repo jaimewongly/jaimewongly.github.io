@@ -45,6 +45,21 @@ A `<dialog>` settings sheet behind the gear (`#setBtn`), holding: Sound (and Mus
 options, and "How to play" may appear here too. Toggles are house chips; flip on-off-on must work.
 **Haptics have no switch in the game:** the iPhone app owns the one "Little buzzes" switch.
 
+## Colour-blind marks (one arcade-wide setting, off by default)
+
+Little shapes drawn on coloured pieces only so colours can be told apart (hearts or stars on cars, shells, beads,
+orbs) are **hidden unless the player turns them on** (Jaime, 2026-12-29: with them always on, the games look like a
+toy box). Shapes that ARE the game (clues, suits, rules) are not marks.
+
+- One localStorage key for the whole arcade: `cozy.colour-marks` = `"on"` shows them; anything else hides them.
+  It starts with `cozy.`, so Move my progress carries it.
+- Each game with marks reads it when it draws, and has a small **"Colour-blind marks"** switch: in How to play's
+  footer (Snail Mail, Baba's Rail Yard, Stained Glass: a quiet `button.cb-sw[role=switch][aria-checked]` with a
+  `span.sw` pill, copy the CSS from `snail-mail/css/style.css`) or in an existing Settings sheet (Hive Five, Yarn
+  Paws). The switch writes `"on"`/`"off"` and redraws.
+- With marks off the piece must still look finished: put a plain detail where the mark was (a roof hatch, a spiral,
+  a wax seal), never a hole.
+
 ## Haptics (every sound has a buzz)
 
 Copy Hoodoo Digs' helper into the game's `sound.js`, and call it **before** any "sound is off" return so a muted

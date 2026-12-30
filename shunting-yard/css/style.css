@@ -96,6 +96,14 @@ button { cursor: pointer; }
 .how-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
 .how-foot .tool { min-width: 92px; }
 .how-dots { display: flex; gap: 7px; }
+/* the colour-blind marks switch: small and quiet, under the footer (one arcade-wide setting, off by default) */
+.how-cb { display: flex; justify-content: flex-end; margin-top: 8px; }
+.cb-sw { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 2px 4px; border: 0; background: none; font: inherit; font-size: 0.82rem; font-weight: 500; color: #8a6a52; cursor: pointer; }
+.cb-sw .sw { flex: none; position: relative; width: 30px; height: 18px; border-radius: 9px; background: #d9d0c2; border: 2px solid #7a4e32; box-sizing: border-box; }
+.cb-sw .sw::after { content: ""; position: absolute; top: 1px; left: 1px; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; background: #fff4e0; border: 2px solid #7a4e32; transition: transform 0.15s ease-out; }
+.cb-sw[aria-checked="true"] .sw { background: #f2cf72; }
+.cb-sw[aria-checked="true"] .sw::after { transform: translateX(12px); background: #c4473d; }
+@media (prefers-reduced-motion: reduce) { .cb-sw .sw::after { transition: none; } }
 .how-dots i { width: 10px; height: 10px; border-radius: 50%; background: #e8d6ae; border: 2px solid #7a4e32; }
 .how-dots i.on { background: #f2b632; }
 /* a phone held sideways: the picture on the left, the words on the right, so a page fits with no scrolling */
@@ -106,6 +114,7 @@ button { cursor: pointer; }
   .card.how h2 { grid-area: title; } .card.how h3 { grid-area: head; margin: 0; } .how-pic { grid-area: pic; } .how-foot { grid-area: foot; margin-top: 8px; }
   #how-text { grid-area: text; margin-top: 4px; min-height: 0; font-size: 0.95rem; line-height: 1.35; }
   .how-foot .tool { min-height: 40px; }
+  .how-cb { grid-column: 1 / -1; margin-top: 2px; }
 }
 
 /* the "Tap to skip" chip during the win show */

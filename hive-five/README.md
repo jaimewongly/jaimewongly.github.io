@@ -15,7 +15,7 @@ always another word.
 - Pick **4, 5 or 6 letters**, and **Gentle** (any real word) or **Hard** (letters you've found must be used:
   orange ones stay put, blue ones go somewhere in your next guess).
 - **Settings** (the gear): sound, music, and **Colour-blind marks**, which add a tick to right-spot tiles and
-  a little two-way arrow to wrong-spot ones.
+  a little two-way arrow to wrong-spot ones (off by default; it is the arcade-wide `cozy.colour-marks` setting, so it is shared with every game that has marks).
 
 Your word in progress and how many words you've found are saved in the browser (`hivefive.v1`).
 
