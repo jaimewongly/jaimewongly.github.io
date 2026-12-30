@@ -61,6 +61,7 @@ window.ARCADE_ADDED = {
   "music-box": "2026-12-29",   // MUSIC BOX
   "raindrop-run": "2026-12-29",   // RAINDROP RUN
   "tide-pools": "2026-12-29",   // TIDE POOLS
+  "hanagrams": "2026-12-30",   // HANAGRAMS
   "paper-plane-post": "2026-12-29",   // PAPER PLANE POST
   "trench-lights": "2026-12-29",   // TRENCH LIGHTS
   "strata": "2026-12-30",   // STRATA
@@ -154,6 +155,7 @@ window.ARCADE_KIND = {
   "hive-five": "Guess the word",   // HIVE-FIVE
   "jazz-jam": "Rhythm game",   // JAZZ JAM
   "trail-ride": "Word ladder",   // TRAIL RIDE
+  "hanagrams": "Letter swap",   // HANAGRAMS
   "marble-run": "Contraption puzzle",   // MARBLE RUN
   "stained-glass": "Light and colour",   // STAINED GLASS
   "orbit-cipher": "Ring rotation",   // ORBIT CIPHER
@@ -187,6 +189,7 @@ window.ARCADE_PLACE = {
   "patchwork-sums": "booknook", "kakuro": "booknook",
   "hive-five": "booknook",   // HIVE-FIVE: with Comfy Clues and Four's Company, Han's favourites
   "trail-ride": "booknook",   // TRAIL RIDE: the word ladder joins the other word games
+  "hanagrams": "booknook",   // HANAGRAMS: Han's letter-swap flowers, with the other word games
   "marble-run": "cottage",   // MARBLE RUN: a toy-shelf contraption puzzle, with the other cottage toys
   "stained-glass": "castle",   // STAINED GLASS: the castle windows (Jaime, 2026-12-29)
   "clockwork-workshop": "castle",   // CLOCKWORK WORKSHOP: the castle's clockmaker's room, beside the windows
@@ -240,6 +243,7 @@ window.ARCADE_ORDER = [
   "fish-tanks",
   "trail-ride",   // TRAIL RIDE: top of the Book Nook (Jaime, 2026-12-29: "one of our best games ever")
   "hive-five",   // HIVE-FIVE: second in the Book Nook (Jaime, 2026-12-29)
+  "hanagrams",   // HANAGRAMS: third in the Book Nook
   "teacup-cryptics",
   "sweet-sleuth",
   "little-constellations",
@@ -801,6 +805,16 @@ window.ARCADE_GAMES = [
     } },
   // HIVE-FIVE-BEGIN Hive Five (built 2026-12-27, for Han): guess the hidden word in six tries; endless, 4/5/6 letters, Gentle or Hard.
   // Saves in hivefive.v1: found = { 4, 5, 6 } words found, game = the word in progress.
+  // HANAGRAMS (2026-12-30, for B): "Petal Swap". A flower of crossing words (Easy: a pinwheel of four 5-letter words,
+  // Medium: six 5-letter words, Hard: six 7-letter words) with every letter mixed up inside it. Swap two letters at a
+  // time; green = right spot, gold = in a word through that tile, elsewhere. Endless generated flowers, each built
+  // backward from its answer with the fewest swaps worked out exactly. Each bloom finds a plant for the Conservatory.
+  // Saves in hanagrams-v1: stats = { "<diff>": { bloomed, perfect } }, games = the flower in play per difficulty;
+  // hanagrams.found = the plant ids found (for the Conservatory room).
+  { id: "hanagrams", name: "Hanagrams", url: "/hanagrams/", img: "img/hanagrams.jpg", saves: ["hanagrams"], blurb: "Swap the mixed-up letters of a flower of crossing words until every word is right and it blooms.", color: "#cdddb0", tags: ["puzzle"],
+    read: (s) => { const d = s.json("hanagrams-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
+      const n = st.reduce((a, x) => a + (x.bloomed | 0), 0), f = st.reduce((a, x) => a + (x.perfect | 0), 0);
+      return { stats: [n && `${n} flower${n === 1 ? "" : "s"} bloomed`, f && `${f} perfect`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.path) && g.path.length > 0) }; } },
   { id: "hive-five", name: "Hive Five", url: "/hive-five/", img: "img/hive-five.jpg", saves: ["hivefive."], blurb: "Guess the hidden word in six tries, and help a little bee fill the honeycomb.", color: "#f7e3a1", tags: ["puzzle", "cozy"],
     read: (s) => { const d = s.json("hivefive.v1"), f = d && d.found && typeof d.found === "object" ? s.vals(d.found).reduce((a, b) => a + (+b || 0), 0) : 0;
       return { stats: [f && `${f} word${f === 1 ? "" : "s"} found`], cont: !!(d && d.game && !d.game.done && Array.isArray(d.game.guesses) && d.game.guesses.length) }; } },
