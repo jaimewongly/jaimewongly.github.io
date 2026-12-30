@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   // ?burst=new: the new climax burst on trial (the fireflies swirl up in a glowing spiral); read once at load, old blossoms by default
-  const NEW_BURST = /[?&]burst=new(&|$)/.test(location.search);
+  const NEW_BURST = !/[?&]burst=old(&|$)/.test(location.search);   // Jaime chose the new burst 2026-12-30; ?burst=old shows the retired poof
   const SVGNS = "http://www.w3.org/2000/svg";
   const STORE = "sliding-vines-v1";
   const $ = (id) => document.getElementById(id);

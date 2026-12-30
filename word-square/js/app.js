@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   // ?burst=new: the new climax burst on trial (the snail races a loop round the board on a sparkly trail); read once at load, old flowers by default
-  const NEW_BURST = /[?&]burst=new(&|$)/.test(location.search);
+  const NEW_BURST = !/[?&]burst=old(&|$)/.test(location.search);   // Jaime chose the new burst 2026-12-30; ?burst=old shows the retired poof
   const SVGNS = "http://www.w3.org/2000/svg";
   const STORE = "word-square-v1";
   const $ = (id) => document.getElementById(id);
