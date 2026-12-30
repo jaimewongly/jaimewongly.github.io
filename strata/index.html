@@ -22,7 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
-  <link rel="stylesheet" href="css/style.css?v=20261230d">
+  <link rel="stylesheet" href="css/style.css?v=20261230hook">
   <link rel="icon" id="favicon" href="data:,">
 </head>
 <body data-bg="cave">
@@ -41,12 +41,14 @@
     </div>
     <div class="era" id="era">
       <div class="era-top"><b id="eraName">Ice Age</b><span id="eraAgo"></span></div>
-      <div class="era-bot"><span id="eraLayer"></span><span class="era-score">Score <b id="score">0</b></span></div>
+      <div class="era-bot"><span id="eraLayer"></span><span class="era-score"><span class="run" id="run" hidden><i id="runIc"></i><b id="runN"></b></span>Score <b id="score">0</b></span></div>
     </div>
     <div class="cliff" id="cliff">
       <div class="board" id="board" role="grid" aria-label="The cliff" tabindex="0"></div>
       <div class="fx" id="fx" aria-hidden="true"></div>
       <div class="hint" id="hint" hidden><span id="hintTxt"></span></div>
+      <div class="word" id="word" aria-live="polite"></div>
+      <div class="find" id="find" hidden><span class="find-art" id="findArt"></span><span class="find-txt"><b id="findName"></b><span id="findLine"></span></span></div>
       <i class="cursor" id="cursor" hidden></i>
     </div>
   </main>
@@ -92,6 +94,7 @@
     <div class="how" id="how" aria-hidden="true"></div>
     <ol class="rules">
       <li><b>Tap 2 or more touching rocks of the same kind</b> to crumble them. The rock above falls down, and empty columns close up. Bigger groups score much more.</li>
+      <li><b>Dig runs:</b> crumble 5 or more blocks at once, tap after tap, and the run grows: every tap in a run earns extra points. A small tap ends it. Specials caught in a crumble set each other off in a <b>chain reaction</b>.</li>
       <li><b>Free the fossils:</b> clear the rock under a fossil until it reaches the <b>bottom</b> of the cliff. It flies into your fossil book.</li>
       <li>When no group is left, you <b>dig down</b> to the next layer, through the Ice Age, the Cretaceous, the Jurassic, the Triassic and the Permian. Fewer rocks left over earns a bonus. A fossil still stuck comes down with you.</li>
       <li>Find every piece of a creature to rebuild its skeleton for the museum's Dinosaur Hall.</li>
@@ -105,6 +108,7 @@
   <dialog id="settings" class="sheet" aria-labelledby="setTitle">
     <h2 id="setTitle">Settings</h2>
     <label class="opt"><input type="checkbox" id="optSound"> Sound</label>
+    <label class="opt"><input type="checkbox" id="optShake"> Shake the cliff on big crumbles</label>
     <div class="opt-label">Backdrop</div>
     <div class="seg small" id="bgSeg" role="radiogroup" aria-label="Backdrop">
       <button data-bg="cave" role="radio" aria-checked="true">Cave</button>
@@ -117,7 +121,7 @@
 
   <script src="../house/js/house-kit.js?v=20261229care"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
-  <script src="js/sound.js?v=20261230d"></script>
+  <script src="js/sound.js?v=20261230hook"></script>
   <script src="js/bones.js?v=20261230d"></script>
   <script src="js/bones-1.js?v=20261230dinos"></script>
   <script src="js/bones-2.js?v=20261230dinosb"></script>
@@ -129,9 +133,9 @@
   <script src="js/bones-8.js?v=20261230final"></script>
   <script src="js/creatures.js?v=20261230final"></script>
   <script src="js/scene.js?v=20261230d"></script>
-  <script src="js/board.js?v=20261230d"></script>
+  <script src="js/board.js?v=20261230hook"></script>
   <script src="js/win.js?v=20261230d"></script>
-  <script src="js/game.js?v=20261230d"></script>
+  <script src="js/game.js?v=20261230hook"></script>
   <script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
