@@ -42,6 +42,71 @@
   const engine = Engine.create({ positionIterations: 10, velocityIterations: 8 });
   // No sleeping or damping of tiny motion: both were tried, and both froze a block that was only just
   // starting to tip, so towers that should fall "won". Endless jitter is handled by the win safeguards below.
+  // Grip, for the tricky-stones levels only (level.grip). Matter moves a block by gravity before it sorts out
+  // contacts, then pushes it back out along the contact's normal: on any face that is not level that leaves a tiny
+  // slide downhill every step, so lopsided stones crept along forever and their towers never came to rest (or
+  // slowly walked off the edge long after "Balanced!"). Grip takes that slide back: after each step, where two
+  // touching blocks (or a block and a stone) have been in contact since the step before and their faces slipped
+  // past each other by less than GRIP_SLIP, the slip is undone (split by weight). Nothing is frozen:
+  // turning, rolling and tipping over a corner don't slip, and a real slide or fall is far faster than GRIP_SLIP.
+  // Only on faces gentler than 35 degrees from level (the stones' friction holds to about 42): on anything steeper a stone slides.
+  const GRIP_SLIP = 0.15, GRIP_STEEP = Math.sin(35 * Math.PI / 180), GRIP_ITER = 10, ROLL_W = 0.02, ROLL_KEEP = 0.9;   // (a few passes, as undoing one slip shifts the blocks it rests on)
+  // The look-ahead's copy of the world starts with fresh contacts (none of the real world's built-up push), so its
+  // first few steps settle the copy in: every contact grips, and harder (`fresh` steps, up to GRIP_FRESH a step).
+  const GRIP_FRESH = 1;
+  function addGrip(eng, on, fresh = 0) {
+    const was = new Map();
+    let steps = 0;
+    Events.on(eng, "beforeUpdate", () => {
+      was.clear();
+      if (!on()) return;
+      for (const bd of Composite.allBodies(eng.world)) if (!bd.isStatic) was.set(bd, { x: bd.position.x, y: bd.position.y, a: bd.angle });
+    });
+    Events.on(eng, "afterUpdate", () => {
+      if (!was.size) return;
+      const easing = ++steps <= fresh, lim = easing ? GRIP_FRESH : GRIP_SLIP;
+      const now = eng.timing.timestamp, moved = (bd, p) => {   // how far the bit of block now at p moved this step
+        const w = was.get(bd);
+        if (!w) return { x: 0, y: 0 };
+        const da = bd.angle - w.a, rx = p.x - bd.position.x, ry = p.y - bd.position.y, c = Math.cos(-da), s = Math.sin(-da);
+        return { x: p.x - (w.x + rx * c - ry * s), y: p.y - (w.y + rx * s + ry * c) };
+      };
+      const speedAt = (bd, p) => {   // how fast the bit of block at p is going (per step)
+        if (bd.isStatic) return { x: 0, y: 0 };
+        const om = bd.angle - bd.anglePrev;
+        return { x: bd.position.x - bd.positionPrev.x - om * (p.y - bd.position.y), y: bd.position.y - bd.positionPrev.y + om * (p.x - bd.position.x) };
+      };
+      for (let it = 0; it < GRIP_ITER; it++) for (const pr of eng.pairs.list) {
+        if (!pr.isActive || pr.isSensor || !pr.contactCount || (pr.timeCreated >= now && !easing)) continue;
+        const A = pr.collision.parentA, B = pr.collision.parentB, t = pr.collision.tangent;
+        const mA = A.isStatic ? 0 : A.inverseMass, mB = B.isStatic ? 0 : B.inverseMass;
+        // a steep face: a stone on it slides as it always did (a coconut rolls down one anyway, grip or not)
+        if (!(mA + mB) || (Math.abs(t.y) > GRIP_STEEP && !A.circleRadius && !B.circleRadius)) continue;
+        let slip = 0, vt = 0;   // how far the faces slid past each other this step, and how fast they slide now
+        for (let k = 0; k < pr.contactCount; k++) {
+          const v = pr.contacts[k].vertex, dA = moved(A, v), dB = moved(B, v), uA = speedAt(A, v), uB = speedAt(B, v);
+          slip += t.x * (dA.x - dB.x) + t.y * (dA.y - dB.y);
+          vt += t.x * (uA.x - uB.x) + t.y * (uA.y - uB.y);
+        }
+        slip /= pr.contactCount; vt /= pr.contactCount;
+        if (Math.abs(slip) > lim || Math.abs(vt) > lim) continue;   // a real slide: leave it be
+        const kA = mA / (mA + mB), kB = mB / (mA + mB);
+        // undo the slide (speeds kept), then stop the sliding speed too (so a coconut jammed in a corner can't spin on the spot for ever)
+        // (a coconut's share of the speed comes off its spin instead, so it ends up rolling, not spinning on the spot)
+        const v0 = pr.contacts[0].vertex, arm = bd => (v0.x - bd.position.x) * t.y - (v0.y - bd.position.y) * t.x;
+        const stopSlide = (bd, share) => {
+          const r = bd.circleRadius ? arm(bd) : 0;
+          if (Math.abs(r) > 1) bd.anglePrev += share / r; else { bd.positionPrev.x += t.x * share; bd.positionPrev.y += t.y * share; }
+        };
+        if (mA) { Body.translate(A, { x: -t.x * slip * kA, y: -t.y * slip * kA }); stopSlide(A, vt * kA); }
+        if (mB) { Body.translate(B, { x: t.x * slip * kB, y: t.y * slip * kB }); stopSlide(B, -vt * kB); }
+      }
+      // and coconuts roll a little stiffly, like real ones (not perfect balls): slow rolling loses a tenth a step,
+      // so a coconut in a cup stops rocking instead of rolling to and fro for ages; on a slope it still rolls off
+      for (const bd of was.keys()) if (bd.circleRadius && Math.abs(bd.angularVelocity) < ROLL_W) Body.setAngularVelocity(bd, bd.angularVelocity * ROLL_KEEP);
+    });
+  }
+  addGrip(engine, () => !!(level && level.grip));
   let waveT0 = 0, waveDx = 0, waveSaid = false;
   let level, setName, li, blocks = [], stones = [], held = null, selected = -1, tapped = -1, phase = "play", countStart = 0, splashes = 0, ripples = [], poofs = [], bits = [], partyAt = [];
 
@@ -424,6 +489,7 @@
     if (level.wave || blocks.some(b => b.state === "world" && (b.flipAt || b.spec.vanish))) return;
     const sim = Engine.create({ positionIterations: 10, velocityIterations: 8 });
     sim.gravity.y = engine.gravity.y;
+    addGrip(sim, () => !!level.grip, 2);
     const sts = level.platform.map(makeStone);
     const bodies = blocks.filter(b => b.state === "world").map(b => {
       const c = makeBody(b, b.body.position.x, b.body.position.y, b.body.angle);

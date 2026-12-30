@@ -101,7 +101,7 @@ window.LEVELS = (() => {
       tip: "A lopsided moon and its coconut on one end, a pebble on the other." },
     { name: "Long slab", platform: [pillar(130, 50), pillar(470, 50)], blocks: ["beam", "boulder", "boulder", "taper", "sickle", "circle", "bean", "circle"],
       tip: "Only the longest slab reaches across. Then two coconuts, each in its own cradle." },
-    { name: "Heavy end", platform: [pillar(300, 40), rock(360, 456)], blocks: ["taper", "bean", "pebble", { k: "pebble", heavy: true }],
+    { name: "Heavy end", platform: [pillar(300, 40), rock(360, 440)], blocks: ["taper", "bean", "pebble", { k: "pebble", heavy: true }],
       tip: "The slab is thicker at one end, so its middle isn't its balance point. Dark basalt is three times as heavy." },
     { name: "Rubble tower", order: 2, platform: [slab(220)], blocks: ["boulder", "boulder", "long", "pebble", "pebble", "tbar", "bean", "circle", "sickle", "circle"],
       tip: "The last one: every tricky stone, two to pick from at a time, and each stays where you put it." },
@@ -113,7 +113,7 @@ window.LEVELS = (() => {
   const ids = {};
   base.forEach((l, i) => { ids["b" + i] = Object.assign({ id: "b" + i }, l); });
   twists.forEach(l => { ids["t-" + l.id] = Object.assign({}, l, { id: "t-" + l.id }); });
-  tricky.forEach((l, i) => { ids["c" + i] = Object.assign({ id: "c" + i }, l); });
+  tricky.forEach((l, i) => { ids["c" + i] = Object.assign({ id: "c" + i, grip: true }, l); });   // grip: see game.js (lopsided stones come to rest)
   const intro = (id, title, text) => { ids[id].intro = { title, text }; };
   // one at a time in two main levels too: Twin palms introduces it, and the Grand finale ends with it
   Object.assign(ids.b10, { order: 2, tip: "Blocks unlock one at a time and stay where you put them. Two trunks, a bridge, a coconut each side." });

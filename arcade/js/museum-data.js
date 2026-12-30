@@ -138,9 +138,9 @@
     const got = beetleIds();
     return (beetles || []).map((b) => ({ ...b, found: got.has(b.id), secret: false, from: "Beetle Match", how: "Find its pair in Beetle Match." }));
   }
-  // "7 of 11": found and total of what is on show. Beetles count out of 60 even before the list has loaded.
+  // "7 of 11": found and total of what is on show. Beetles count out of 100 even before the list has loaded.
   function count(kind) {
-    if (kind === "beetle" && !beetles) return { got: Math.min(beetleIds().size, 60), of: 60 };
+    if (kind === "beetle" && !beetles) return { got: Math.min(beetleIds().size, 100), of: 100 };
     const l = shown(kind);
     return { got: l.filter((x) => x.found).length, of: l.length };
   }

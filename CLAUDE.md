@@ -20,6 +20,7 @@ new one. The playbooks below are short; read the one for your job before you sta
 | Generated puzzles, unique answers, word lists | [docs/playbooks/puzzles-and-words.md](docs/playbooks/puzzles-and-words.md) |
 | Town places, rooms, museum halls, seasons | [docs/playbooks/town-and-museum.md](docs/playbooks/town-and-museum.md) |
 | A Trench Lights deep-sea friend (drawing, data, odds) | [docs/playbooks/sea-creatures.md](docs/playbooks/sea-creatures.md) |
+| Drawing a plant (the Conservatory, any plant art) | [docs/playbooks/plants.md](docs/playbooks/plants.md) |
 | The iPhone/iPad app hand-off | [docs/playbooks/app-handoff.md](docs/playbooks/app-handoff.md) |
 | A new Toot Toot Rally track | [racer/docs/NEW-TRACK-RECIPE.md](racer/docs/NEW-TRACK-RECIPE.md) + [NEW-TRACK-CHECKLIST.md](racer/docs/NEW-TRACK-CHECKLIST.md) |
 | A new Teeny Golf world or hole | [teeny-golf/docs/NEW-WORLD-RECIPE.md](teeny-golf/docs/NEW-WORLD-RECIPE.md) |

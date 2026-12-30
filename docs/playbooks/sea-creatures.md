@@ -9,15 +9,17 @@ One file of data and a shared kit; each group of drawings in its own file, so he
 
 | File | What is in it |
 |---|---|
-| `trench-lights/js/creatures.js` | `window.MUSEUM_DEEP`: the kit, the data table of all 47 (`LIST`), the API, and group 0's drawings |
+| `trench-lights/js/creatures.js` | `window.MUSEUM_DEEP`: the kit, the data table of them all (`LIST`, 69 since 2026-12-30), the API, and group 0's drawings |
 | `trench-lights/js/creatures-1.js` | group 1, sharks and big fish (13) |
 | `trench-lights/js/creatures-2.js` | group 2, glowing and strange small fish (13) |
 | `trench-lights/js/creatures-3.js` | group 3, soft and shelled (13) |
+| `trench-lights/js/creatures-4.js` | group 4, the Sunlit Reef (14) and the Kelp Forest (8): the expansion to 100 (2026-12-30) |
+| `trench-lights/js/creatures-5.js` | group 5: the Open Ocean (8) and ten more from the deep; each friend brings its own data with its drawing |
 | `trench-lights/js/collect.js` | the game side: the special bubble, the odds, the found moment, the card, the book |
 | `house/js/sea-kit.js` | `window.SEA_KIT`: the house sea style's drawing kit, shared by the deep-sea friends and museum-fish.js |
 | `trench-lights/tools/story-sheet.html` | the review sheet in the house style: big, in the bubble, the R2 reference. `?group=1`, `?ids=a,b` |
 | `trench-lights/tools/creatures.html` | the contact sheet: every drawn creature big (deep water and card), at its aquarium size, in the bubble, as a silhouette. `?group=2`, `?ids=a,b`, `?todo=1` |
-| `arcade/js/museum-aqua.js` | the aquarium's deep wing: `DEEP_HOME_ALL` (each creature's spot), the zones' scenery |
+| `arcade/js/museum-aqua.js` | the aquarium: `DEEP_HOME_ALL` (the deep friends' spots), `SPLICES` + `SPLICE_HOME` (stretches of water slotted into the old scene, e.g. `reefkelp`, spots in the splice's own units), the zones' scenery |
 
 A creature with no drawing yet is simply left out everywhere (the game never offers it, the aquarium leaves its spot
 as open water, counts are "of the drawn ones"). So each drawing can land on its own.
@@ -125,7 +127,11 @@ the bubble needs a different shape (long ones).
     geometry: K.sm(pts) smooth path, K.cr, K.bez, K.resample, K.plen, K.lerp, K.table, K.ribbon(spine, hw), K.taperD, K.blotD (markings)
     K.mini, K.m (stroke multiplier), K.OW / K.FW (body / fin outline widths), K.INK, K.CREAM, K.BLUSH
 
-The museum plates (120 x 90) use `SEA_KIT.hand({ mini, k: .85 })` so strokes match at that size. The older kit
+The museum plates (120 x 90) use `SEA_KIT.hand({ mini, k: .85 })` so strokes match at that size. All 13 are redrawn in the house
+style (2026-12-30); museum-fish.js wraps the hand so its fins default to `dip: 0` (the kit's tiny scallop read as
+serrated at plate size). Every page that draws them loads the kit first: museum.html, jazz-jam's tools/bake.html and
+tools/band-sheet.html; the racer (scenery-sea.js, tieins.js) fetches house/js/sea-kit.js and runs it on the same
+stand-in window before museum-fish.js (both are in racer/sw.js SHELL and BORROWED). The older kit
 (`MUSEUM_DEEP.kit`: `fan`, `pec`, `eye`, `cheek`...) is the PREVIOUS style: don't use it for new or redrawn art.
 
 API: `list`, `ready()`, `get(id)`, `has(id)`, `box(id, mini)`, `draw(id, { w, h, mini, ghost, flip, cls })`,
@@ -133,12 +139,28 @@ API: `list`, `ready()`, `get(id)`, `has(id)`, `box(id, mini)`, `draw(id, { w, h,
 `draw` with `w`/`h` fits the drawing inside, keeping its shape. `ghost: "#5a7fa8"` is the soft one-colour silhouette
 of a friend not found yet (its glows left out).
 
+## A new group file with its own data (group 5 onwards)
+
+A later file need not edit `LIST`: give each friend a `data` entry with its drawing and `add()` appends it to `LIST`:
+
+    sailfish: { data: { group: 5, zone: "open", tier: "rare", size: "long", name: "Sailfish", fact: "..." }, box: [232, 112], art },
+
+`data.w` (optional) is its own weight in the odds when it must be rarer than its tier (the giant squid: rare, `w: .5`,
+the game's rarest; still always someone new, so it does turn up). Then add the file's script tag after the other
+group files in `trench-lights/index.html` and `arcade/museum.html`, both sw.js SHELL lists and the two tools sheets.
+
 ## Data: tier, zone, size
 
 - **tier**: `common` (weight 6), `uncommon` (3), `rare` (1). Showpieces are rare: the coelacanth, the oarfish, the
   big sharks, the nautilus, the bigfin squid, the siphonophore. About half are common or uncommon in each zone.
-- **zone**, where it really lives (and lives in the aquarium): `twilight` 200 to 1,000 m, `midnight` 1,000 to
+- **zone**, where it really lives (and lives in the aquarium): `reef` the sunlit coral reef, `kelp` the kelp forest
+  (both live in the `reefkelp` splice, under the museum's own reef and above its own kelp),
+  `open` the open ocean, 0 to 200 m (the big blue, near the surface), `twilight` 200 to 1,000 m, `midnight` 1,000 to
   4,000 m, `trench` the deep floor and its vents.
+- **The aquarium's numbers**: the Open Ocean is drawn right under the deep's shelf lip (`openOcean()` and `OPEN_HOME`,
+  in the scene's own numbers). Below it the deep wing keeps its older numbers: `DEEP_HOME_ALL` and `deepWing()` are
+  moved into place by `DY` (twilight `OO`, midnight and trench `OO + EM`; `EM` is the twilight's extra room at its foot
+  for the giant squid and the Greenland shark). Add a deep friend in those older numbers; never add OO by hand.
 - **size**: small, medium, large, long (above).
 - A new creature not on the brief's list: say so in your report and pick a real deep-sea animal.
 
@@ -164,3 +186,12 @@ only. For each creature:
 5. **Not serrated**: smooth fin edges. **Teeth follow the jaw**, few and neat. **No fake beaks**, no second eye.
 6. House rules: one outline colour, flat fills, no pure white, no blur, glows flat and inside the box; fits its
    aquarium spot; a 4x zoom shows no fill crossing an outline.
+
+## Adding a stretch of water to the aquarium (SPLICES)
+
+The aquarium is one tall scene. Never move the old drawing: add a splice in `arcade/js/museum-aqua.js`,
+`{ id, at, h, draw }`. The old scene is cut at `at` (old units) and everything below moves down by `h`; `draw(o)`
+returns `{ s }` drawn in the splice's own units (0 at its top). Its friends' spots go in `SPLICE_HOME[id]` (also
+in its own units). `Y(y)` turns an old y into the new one; everything `MUSEUM_AQUA` hands out is in new units.
+Cover the seams with a rock band or match the water colour exactly at both edges. (The Open Ocean is not a splice:
+it is drawn in the old scene's own numbers under the deep's shelf, see above; the splice moves it down with the rest.)

@@ -8,8 +8,9 @@
  * shows them at pleasing sizes next to each other. Inside the game's special bubble it is fitted to the bubble as a
  * miniature (a creature may give a shorter `mini` drawing for that, like the oarfish).
  *
- * The game (collect.js) and the museum's aquarium both load this file and the three group files after it
- * (creatures-1.js, creatures-2.js, creatures-3.js), which add their drawings with MUSEUM_DEEP.add({...}).
+ * The game (collect.js) and the museum's aquarium both load this file and the group files after it
+ * (creatures-1.js, creatures-2.js, creatures-3.js, creatures-5.js), which add their drawings with MUSEUM_DEEP.add({...}).
+ * creatures-5.js (the open ocean and the extra deep ones) brings each friend's data with its drawing (add: { data }).
  * The full playbook: docs/playbooks/sea-creatures.md.
  *
  * window.MUSEUM_DEEP = {
@@ -121,7 +122,7 @@
 
   // ======================= the 47 (data for all; the drawings for group 0 below, groups 1-3 in their own files) =======================
   // tier: common, uncommon, rare (the game's odds: common 6, uncommon 3, rare 1). zone: where it really lives, which is
-  // where it lives in the aquarium: twilight (200-1000 m), midnight (1000-4000 m), trench (the deep floor and its vents).
+  // where it lives in the aquarium: reef (the sunlit shallows), kelp (the kelp forest), twilight (200-1000 m), midnight (1000-4000 m), trench (the deep floor and its vents).
   // size: small, medium, large, long (how big it shows in the aquarium, not to scale).
   const LIST = [
     // ---- group 0: the kit's own ----
@@ -175,9 +176,39 @@
     { id: "nautilus", group: 3, tier: "rare", zone: "twilight", size: "medium", name: "Chambered Nautilus", fact: "Lives in a stripy shell with secret rooms inside, and fills them with gas to float up and down." },
     { id: "yeticrab", group: 3, tier: "uncommon", zone: "trench", size: "small", name: "Yeti Crab", fact: "Has fuzzy arms like a yeti, and grows its own snacks in the fuzz by waving them over warm vents." },
     { id: "tubeworm", group: 3, tier: "uncommon", zone: "trench", size: "medium", name: "Giant Tube Worm", fact: "Lives in a tall white tube by a warm vent and has no mouth at all. Tiny helpers inside make its food." },
+    // ---- group 4 (creatures-4.js): the Sunlit Reef and the Kelp Forest (the expansion to 100, 2026-12-30) ----
+    { id: "seahorse", group: 4, tier: "uncommon", zone: "reef", size: "small", name: "Seahorse", fact: "Swims standing up and holds on to sea grass with its curly tail. The dad carries the babies in his tummy pouch." },
+    { id: "seadragon", group: 4, tier: "rare", zone: "reef", size: "medium", name: "Leafy Sea Dragon", fact: "Wears leafy frills all over, so it looks just like a drifting bit of seaweed. A seahorse's fancy cousin." },
+    { id: "hawksbill", group: 4, tier: "rare", zone: "reef", size: "large", name: "Hawksbill Turtle", fact: "Named for its narrow pointed beak, just right for picking sponges out of cracks in the coral." },
+    { id: "manta", group: 4, tier: "rare", zone: "reef", size: "large", name: "Manta Ray", fact: "Glides like a giant kite, as wide as a car. It visits cleaning stations on the reef so little fish can tidy its skin." },
+    { id: "eagleray", group: 4, tier: "uncommon", zone: "reef", size: "large", name: "Spotted Eagle Ray", fact: "Covered in polka dots, with a duck-bill snout for digging clams out of the sand." },
+    { id: "spanishdancer", group: 4, tier: "uncommon", zone: "reef", size: "medium", name: "Spanish Dancer", fact: "A big red sea slug that swims by rippling its frilly edges, like a dancer twirling a skirt." },
+    { id: "mandarinfish", group: 4, tier: "uncommon", zone: "reef", size: "small", name: "Mandarinfish", fact: "One of the few animals that is truly blue all the way through. It comes out at sunset to dance with its partner." },
+    { id: "parrotfish", group: 4, tier: "common", zone: "reef", size: "medium", name: "Parrotfish", fact: "Nibbles coral with its beak of teeth, and a lot of the soft white sand on reef beaches came out of parrotfish!" },
+    { id: "moorishidol", group: 4, tier: "common", zone: "reef", size: "medium", name: "Moorish Idol", fact: "Trails one long streamer from its back fin, like a ribbon on a kite. It often swims about in pairs." },
+    { id: "lionfish", group: 4, tier: "uncommon", zone: "reef", size: "medium", name: "Lionfish", fact: "Spreads its striped fins like a lion's mane. Best admired from a polite distance." },
+    { id: "cuttlefish", group: 4, tier: "uncommon", zone: "reef", size: "medium", name: "Cuttlefish", fact: "Changes colour in a blink, and can make stripes ripple down its back like a moving sign." },
+    { id: "bobtail", group: 4, tier: "common", zone: "reef", size: "small", name: "Bobtail Squid", fact: "A squid the size of your thumb. It hides in the sand by day and keeps a little light in its tummy for the night." },
+    { id: "frogfish", group: 4, tier: "uncommon", zone: "reef", size: "small", name: "Frogfish", fact: "Walks along the reef on its fins, like little hands, and fishes with a tiny lure on its forehead." },
+    { id: "gardeneel", group: 4, tier: "common", zone: "reef", size: "small", name: "Garden Eel", fact: "Lives in a burrow in the sand with just its top half poking out, so a whole colony looks like a garden swaying." },
+    { id: "garibaldi", group: 4, tier: "common", zone: "kelp", size: "small", name: "Garibaldi", fact: "A bright orange fish that guards its patch of the kelp forest, and makes little grunting sounds at anyone who comes too close." },
+    { id: "pacificoctopus", group: 4, tier: "rare", zone: "kelp", size: "large", name: "Giant Pacific Octopus", fact: "The biggest octopus in the world, with about two thousand suckers. It can squeeze through any gap bigger than its beak." },
+    { id: "sheephead", group: 4, tier: "common", zone: "kelp", size: "medium", name: "California Sheephead", fact: "Every one starts out as a girl, and the biggest grow up into black and red boys with a bump on the forehead." },
+    { id: "urchin", group: 4, tier: "common", zone: "kelp", size: "small", name: "Purple Sea Urchin", fact: "A purple pincushion that walks on hundreds of tiny tube feet, and munches kelp with five little teeth." },
+    { id: "decoratorcrab", group: 4, tier: "uncommon", zone: "kelp", size: "small", name: "Decorator Crab", fact: "Sticks seaweed, sponges and little anemones all over its shell, so it is always in disguise." },
+    { id: "batray", group: 4, tier: "uncommon", zone: "kelp", size: "large", name: "Bat Ray", fact: "Flaps its wings to blow the sand off its supper. Its head pokes up like a little round dome." },
+    { id: "kelpfish", group: 4, tier: "common", zone: "kelp", size: "medium", name: "Giant Kelpfish", fact: "Long, golden and slim as a kelp leaf. It hides among the kelp blades and sways along with them." },
+    { id: "seahare", group: 4, tier: "common", zone: "kelp", size: "small", name: "Sea Hare", fact: "A big soft sea slug with two long feelers that stand up like a hare's ears. It eats nothing but seaweed." },
   ];
   const TIERS = { common: { w: 6, name: "Common" }, uncommon: { w: 3, name: "Uncommon" }, rare: { w: 1, name: "Rare" } };
-  const ZONES = [{ id: "twilight", name: "The Twilight Zone" }, { id: "midnight", name: "The Midnight Zone" }, { id: "trench", name: "The Trench" }];
+  const ZONES = [
+    { id: "reef", name: "The Sunlit Reef" },
+    { id: "kelp", name: "The Kelp Forest" },
+    { id: "open", name: "The Open Ocean" },
+    { id: "twilight", name: "The Twilight Zone" },
+    { id: "midnight", name: "The Midnight Zone" },
+    { id: "trench", name: "The Trench" },
+  ];
   // how wide each size class shows in the aquarium (scene units; the creature's own box keeps its height)
   const SIZES = { small: 64, medium: 92, large: 132, long: 210 };
 
@@ -375,7 +406,10 @@
 
   // ======================= the API =======================
   const byId = {}; LIST.forEach((e) => { byId[e.id] = e; });
-  function add(map) { Object.keys(map || {}).forEach((id) => { const a = map[id]; if (!byId[id]) { if (window.console) console.warn("MUSEUM_DEEP: no data entry for", id); return; } if (a && typeof a.art === "function" && Array.isArray(a.box)) ART[id] = a; }); }
+  function add(map) { Object.keys(map || {}).forEach((id) => { const a = map[id];
+    // a later file may bring a friend's data with its drawing (a: { data: { group, tier, zone, size, name, fact, w? } }): it joins the end of LIST
+    if (!byId[id] && a && a.data) { const e = Object.assign({ id }, a.data); LIST.push(e); byId[id] = e; }
+    if (!byId[id]) { if (window.console) console.warn("MUSEUM_DEEP: no data entry for", id); return; } if (a && typeof a.art === "function" && Array.isArray(a.box)) ART[id] = a; }); }
   const has = (id) => !!ART[id];
   const pick = (id, mini) => { const a = ART[id]; return a ? (mini && a.mini ? a.mini : a) : null; };
   const box = (id, mini) => { const a = pick(id, mini); return a ? a.box.slice() : [120, 90]; };
