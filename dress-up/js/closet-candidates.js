@@ -88,4 +88,55 @@
   window.OUTFIT_CANDIDATES = [
     [4, "cand-wrap", "Wrap dress"], [5, "cand-hoodie", "Hoodie"], [6, "cand-swingcoat", "Swing coat"],
   ].map(([n, id, label]) => ({ n, id, label, outfit: id, nc: C }));
+  // (2026-12-29, round 4) COLOUR candidates for the live shapes, shown on the review sheet only (shapes.html?recolour=1):
+  // Jaime: "try a couple recolors to replace where we have rose, lilac, and burgundy ... also maybe the berry color"
+  // (the burgundy varsity stays). Two options (A, B) for each colourway they'd replace, then near-monochrome utility
+  // sets ("a little closer to a monochrome look") and braces with a white shirt (warm off-white, never #fff). Nothing
+  // here is live; a pick moves into closet.js's OUTFIT_SHARED in place of the colourway it replaces.
+  const CR = "#fff4dc";
+  const pin = (n1, n2, t1) => ({ outfit: "pinafore", nc: { n1, n2, t1 } });
+  const smock = (n1) => ({ outfit: "smock", nc: { n1 } });
+  const cardi = (n1, n2, t1) => ({ outfit: "cardigan", nc: { n1, n2, t1, t2: CR } });
+  const os = (n1, n2, p1, p2) => ({ outfit: "overshirt", nc: { n1, n2, t1: CR, p1, p2 } });
+  const uv = (n1, n2, t1, p1, p2) => ({ outfit: "utility", nc: { n1, n2, t1, p1, p2 } });
+  const br = (n1, n2, t1, t3, p1, p2, t2) => ({ outfit: "braces", nc: { n1, n2, t1, t2: t2 || CR, t3, p1, p2 } });
+  const WH = "#fbf6ec", WHC = "#e3d8c4", WHB = "#d8c9ae";   // the white shirt, its rolled cuff, its buttons
+  window.COLOUR_CANDIDATES = [
+    // [replaces, option, label, look]; round 2 after both reviewers (anything under 8 recoloured)
+    ["pin-rose", "A", "Pinafore, teal, cream tee", pin("#3f8f88", "#2f7470", CR)],
+    ["pin-rose", "B", "Pinafore, seafoam, cream tee", pin("#6fbfae", "#56a493", CR)],
+    ["pin-berry", "A", "Pinafore, brick, cream tee", pin("#a8432f", "#8c3524", CR)],
+    ["pin-berry", "B", "Pinafore, forest, cream tee", pin("#6f9f6a", "#567f52", CR)],
+    ["smock-rose", "A", "Smock dress, teal", smock("#4f9c95")],
+    ["smock-rose", "B", "Smock dress, ochre", smock("#b07a1f")],
+    ["smock-lilac", "A", "Smock dress, denim", smock("#4f6f9c")],
+    ["smock-lilac", "B", "Smock dress, forest", smock("#4f7a4a")],
+    ["cardi-mustard", "A", "Cardigan, ochre, sage sundress", cardi("#c48a22", "#a8731a", "#a9c99a")],
+    ["cardi-mustard", "B", "Cardigan, ochre, denim sundress", cardi("#c48a22", "#a8731a", "#6f9fd8")],
+    ["cardi-rose", "A", "Cardigan, teal, oat sundress", cardi("#3f8f88", "#2f7470", "#d9c49a")],
+    ["cardi-rose", "B", "Cardigan, forest, sky sundress", cardi("#6f9f6a", "#5a8756", "#bcd6e6")],
+    ["os-berry", "A", "Overshirt, ochre, indigo jeans", os("#b07a1f", "#946516", "#3f5d99", "#344e82")],
+    ["os-berry", "B", "Overshirt, denim, olive jeans", os("#4f6f9c", "#3f5c85", "#7f8466", "#666b4f")],
+    ["os-teal", "A", "Overshirt, teal, olive jeans", os("#6fb3a8", "#579a8f", "#7f8466", "#666b4f")],
+    ["os-teal", "B", "Overshirt, olive-khaki, slate jeans", os("#7a7a3a", "#64642e", "#4f5f78", "#3f4c62")],
+    // the plum overshirt is purple too (the second reviewer's flag), so two options for it as well
+    ["os-plum", "A", "Overshirt, warm stone, indigo jeans", os("#8f8270", "#7a6e5e", "#3f5d99", "#344e82")],
+    ["os-plum", "B", "Overshirt, rust, olive jeans", os("#a5532e", "#8a4426", "#7f8466", "#666b4f")],
+    ["br-burgundy", "A", "Braces, dark ochre, sky shirt, olive trousers", br("#b07a1e", "#946516", "#bcdaf2", "#9cc3e6", "#7f8466", "#666b4f")],
+    ["br-burgundy", "B", "Braces, deep navy, sky shirt, olive trousers", br("#2f3a5c", "#252e4a", "#bcdaf2", "#9cc3e6", "#7f8466", "#666b4f")],
+    ["br-teal", "A", "Braces, teal, oat shirt, slate trousers", br("#5f8f8c", "#47716e", "#dcc89c", "#c6b083", "#4f6390", "#3e4f78")],
+    ["br-teal", "B", "Braces, teal, pale teal shirt, slate trousers", br("#5f8f8c", "#47716e", "#d6ebe6", "#b9d9d1", "#4f6390", "#3e4f78")],
+    // the utility vest, near-monochrome: one family for the vest, the tee a pale tint of it, the cargos its dark
+    ["uv-mono", "1", "Utility vest, olive, pale olive tee, olive-grey cargos", uv("#8d8f55", "#77793f", "#d9dcb8", "#6a6d52", "#55583f")],
+    ["uv-mono", "2", "Utility vest, charcoal, stone tee, slate cargos", uv("#6b7380", "#596170", "#dcd6cc", "#3a4250", "#2e3540")],
+    ["uv-mono", "3", "Utility vest, teal, pale teal tee, deep teal cargos", uv("#3f7f7a", "#336a66", "#d6ebe6", "#2f5552", "#244442")],
+    ["uv-mono", "4", "Utility vest, navy, pale blue tee, denim-slate cargos", uv("#4f6390", "#3e4f78", "#d3deee", "#5d7090", "#4a5b78")],
+    ["uv-mono", "5", "Utility vest, forest, pale sage tee, deep olive cargos", uv("#5a8756", "#4a7046", "#d8e6cb", "#5e6b4a", "#4b563a")],
+    ["uv-mono", "6", "Utility vest, taupe, cream tee, dark taupe cargos", uv("#7a7066", "#665d54", CR, "#5e554a", "#4b443a")],
+    // braces with a white shirt (warm off-white; the rolled cuff and buttons a shade darker so it reads on pale friends)
+    ["br-white", "1", "Braces, denim blue, white shirt, charcoal trousers", br("#4f6f9c", "#3f5c85", WH, WHC, "#3a3f4a", "#2e323b", WHB)],
+    ["br-white", "2", "Braces, red, white shirt, olive trousers", br("#d9655e", "#c04f49", WH, WHC, "#5d6b3a", "#4b5730", WHB)],
+    ["br-white", "3", "Braces, forest, white shirt, olive trousers", br("#2f4a2c", "#243a22", WH, WHC, "#7f8466", "#666b4f", WHB)],
+    ["br-white", "4", "Braces, dark ochre, white shirt, charcoal trousers", br("#b07a1e", "#946516", WH, WHC, "#2e3440", "#232831", WHB)],
+  ].map(([replaces, opt, label, o]) => ({ id: `rc-${replaces}-${opt}`, replaces, opt, label, outfit: o.outfit, nc: o.nc }));
 })();

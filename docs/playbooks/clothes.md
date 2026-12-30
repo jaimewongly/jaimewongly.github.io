@@ -142,3 +142,15 @@ The second set (2026-12-29), boy-leaning, every one with long trousers: 7 oversh
 Jaime picked all four; they are in the closet now (`overshirt`, `varsity`, `utility`, `braces`, six colourways
 each, with the sleeve fix above). First drafts failed review because the tops hung to the hips and the trousers read as shorts (10 read as
 lederhosen); see Trousers above.
+
+### Colour candidates (round 4, 2026-12-29)
+
+Jaime asked for fresh colours in place of rose, lilac, berry and burgundy (the burgundy varsity stays), utility sets
+"closer to a monochrome look", and braces with a white shirt. They live in `closet-candidates.js` as
+`COLOUR_CANDIDATES` (each names the live id it would replace) and show with `shapes.html?recolour=1` (add `&orig=1`
+for the live colourway beside them; `?recolour=uv-mono,br-white` for one group). The live `os-plum` is purple too, so
+it has options as well. Lessons from four review rounds: no twin of a live colourway of the same shape; dark shades
+for anything on the arms or legs of the yellow, brown and blue friends; a tonal utility set is one hue at three
+depths, and brown tonal sets vanish on the brown cast; a white shirt (`#fbf6ec`, never `#fff`) needs dark braces and a
+darker cuff (`#e3d8c4`) to read on the pale friends. When Jaime picks, the rows move into `OUTFIT_SHARED` under the
+replaced ids' places in `ORDER.OUTFIT` (new ids), and the replaced rows go.
