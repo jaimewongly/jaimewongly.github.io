@@ -9,9 +9,11 @@ html, body, button, a, input, select, textarea, label { touch-action: manipulati
   --cream: #fff6ea;
   --white: #fff6ea;            /* eye whites and teeth */
   --tongue: #e0707a;
-  --shadow: #dcc2a6;           /* the flat shadow under buttons and cards */
-  --bg: #f1dfcb;               /* the bedroom wall: warm parchment with a few faint embers */
-  --floor: #b98a68;            /* floorboards */
+  --shadow: #dcc2a6;           /* the flat shadow under buttons and cards on cream (dialogs, the win card) */
+  --wall-shadow: #161d38;      /* the flat shadow under things that sit on the night wall */
+  --on-wall: #eadfcb;          /* words straight on the night wall */
+  --bg: #263256;               /* the bedroom wall at night (2026-12-29 glow-up): ink navy, a few stars and gold flecks */
+  --floor: #8a5d45;            /* floorboards, in lamplight */
   --accent: #c44a3b;           /* main buttons (brick) */
   --accent-deep: #94301f;
   --accent-2: #8b4a86;         /* difficulty tabs (plum) */
@@ -35,7 +37,7 @@ body { overflow-x: clip; }
 body {
   font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   color: var(--ink);
-  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M30 22q3 4 1.6 8.4Q30 33 28.4 30.4 27 26 30 22ZM90 82q2.4 3.2 1.3 6.7Q90 91 88.7 88.7 87.6 85.2 90 82Z' fill='%23e6cdb3'/%3E%3C/svg%3E") 50% 0 / 120px 120px;
+  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='230' height='210'%3E%3Cpath d='M34 34l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8ZM160 123.4l1.4 3.2 3.2 1.4-3.2 1.4-1.4 3.2-1.4-3.2-3.2-1.4 3.2-1.4ZM92 182.4l1.1 2.5 2.5 1.1-2.5 1.1-1.1 2.5-1.1-2.5-2.5-1.1 2.5-1.1Z' fill='%2338467a'/%3E%3Cpath d='M196 32.6l1.0 2.4 2.4 1.0-2.4 1.0-1.0 2.4-1.0-2.4-2.4-1.0 2.4-1.0ZM58 117.2l0.8 2.0 2.0 0.8-2.0 0.8-0.8 2.0-0.8-2.0-2.0-0.8 2.0-0.8Z' fill='%23b8913f'/%3E%3Cg fill='%23313e6c'%3E%3Ccircle cx='118' cy='70' r='2'/%3E%3Ccircle cx='14' cy='168' r='2.2'/%3E%3Ccircle cx='212' cy='186' r='1.6'/%3E%3C/g%3E%3Cpath d='M128 136a9 9 0 1 0 9 11 7 7 0 1 1-9-11Z' fill='%2338467a'/%3E%3C/svg%3E") 50% 0 / 230px 210px;
   -webkit-tap-highlight-color: transparent;
   overflow: hidden;
 }
@@ -45,16 +47,19 @@ body {
    (hem, legs, the dark gap with the monster under the bed) is the last thing on the page. All flat colours. */
 .room { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .floor { position: absolute; left: 0; right: 0; bottom: 0; top: var(--floor-y, 72%); border-top: 3px solid var(--outline);
-  background: var(--floor) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='44'%3E%3Crect width='160' height='44' fill='%23b98a68'/%3E%3Cpath d='M0 21.25h160M0 43.25h160M40 0v21M120 22v21' stroke='%23a57756' stroke-width='1.5'/%3E%3C/svg%3E") 50% 16px / 160px 44px; }
-.floor::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 11px; background: #e9d5bd; border-bottom: 2.5px solid var(--outline); }
-.floor .prints { position: absolute; left: 4%; top: 30px; width: 150px; height: 60px; opacity: .13; }
-.drop { display: none; position: absolute; z-index: -1; background: var(--frame); border: solid var(--outline); border-width: 0 3px; }
-.drop::before { content: ""; position: absolute; inset: 0 5px; border: dashed #ea9a45; border-width: 0 2px; }
+  background: var(--floor) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='44'%3E%3Crect width='160' height='44' fill='%238a5d45'/%3E%3Cpath d='M0 21.25h160M0 43.25h160M40 0v21M120 22v21' stroke='%23764d38' stroke-width='1.5'/%3E%3C/svg%3E") 50% 16px / 160px 44px; }
+.floor::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 11px; background: #d8c3a5; border-bottom: 2.5px solid var(--outline); }
+.floor .prints { position: absolute; left: 4%; top: 30px; width: 150px; height: 60px; opacity: .2; }
+.drop { display: none; position: absolute; z-index: -1; border: solid var(--outline); border-width: 0 3px; background: var(--frame); }
+.drop::after { content: ""; position: absolute; left: 8px; right: 8px; top: calc(24px + var(--band-top, 0px)); height: var(--band, 0px);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='18'%3E%3Cpath d='M16 3.5l1.6 3.9 3.9 1.6-3.9 1.6-1.6 3.9-1.6-3.9-3.9-1.6 3.9-1.6Z' fill='%23b98040'/%3E%3Cpath d='M46 4.5a4.6 4.6 0 1 0 4.6 5.6 3.6 3.6 0 1 1-4.6-5.6Z' fill='%23b98040'/%3E%3Ccircle cx='31' cy='9' r='1.3' fill='%2385483d'/%3E%3Ccircle cx='61' cy='9' r='1.3' fill='%2385483d'/%3E%3C/svg%3E") 50% 50% / 64px 18px repeat-x; }
+.drop::before { content: ""; position: absolute; inset: 0 5px; border: dashed #d9a84a; border-width: 0 2px; }
 .bed { display: none; flex: none; position: relative; justify-content: center; margin-bottom: calc(-1 * max(8px, env(safe-area-inset-bottom))); }
 .bed-on .drop { display: block; }
 .bed-on .bed { display: flex; margin-top: 10px; }
 .bed-on .board { box-shadow: none; }
-.bed-on .hint { color: var(--ink); }
+.bed-on .hint { color: var(--on-wall); }
+.bubble .hint { color: var(--ink); }
 /* phones and upright iPads: the tip is the under-bed monster's speech bubble (game.js places it over the dark gap) */
 .bubble .hint { position: absolute; z-index: 2; margin: 0; max-width: none; min-height: 0; padding: 2px 10px; display: flex; align-items: center;
   text-align: left; font-size: 12.5px; line-height: 1.22; background: var(--cream); border: 2.5px solid var(--outline); border-radius: 14px; }
@@ -62,6 +67,13 @@ body {
   border: solid var(--outline); border-width: 0 0 2.5px 2.5px; transform: rotate(45deg); }
 @media (min-width: 700px) and (min-height: 700px) { .bubble .hint { font-size: 16px; padding: 4px 14px; } }
 .bed-art { display: block; overflow: visible; }
+.headboard { position: absolute; z-index: -1; pointer-events: none; }
+.headboard svg { display: block; overflow: visible; }
+.ff { position: absolute; width: 22px; height: 26px; margin: -13px 0 0 -11px; animation: ffdrift 9s ease-in-out infinite; }
+.ff .ff-tail { animation: fftail 4.5s ease-in-out infinite; animation-delay: inherit; }
+@keyframes ffdrift { 50% { transform: translate(6px, -8px); } }
+@keyframes fftail { 0%, 100% { fill: #d3d97a; } 50% { fill: #eef0a6; } }
+@media (max-width: 760px) { .ff-wide { display: none; } }   /* phones: only the two up by the title, clear of the board */
 .ub-hit, .sock-hit { cursor: pointer; }
 .ub-mon { transition: transform .3s cubic-bezier(.3, 1.4, .5, 1); }
 .bed.duck .ub-mon { transform: translateY(48px); transition: transform .16s ease-in; }
@@ -106,16 +118,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- option rows (size and difficulty) ---------- */
 .optrow { display: flex; align-items: center; gap: 8px; width: min(100%, 480px); margin: 8px auto 0; }
-.optrow .lb { flex: 0 0 70px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
+.optrow .lb { flex: 0 0 70px; font-size: 13.5px; font-weight: 600; color: var(--on-wall); }
 .tabs { display: flex; gap: 6px; justify-content: flex-start; margin: 0; flex-wrap: wrap; }
 .tab { border: 2px solid var(--outline); background: var(--cream); min-height: 38px; padding: 0 13px; border-radius: 999px;
-  font-size: 16px; font-weight: 500; color: var(--ink); box-shadow: 0 3px 0 var(--shadow); }
-.tab.active { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
+  font-size: 16px; font-weight: 500; color: var(--ink); box-shadow: 0 3px 0 var(--wall-shadow); }
+.tab.active { background: var(--accent); color: var(--cream); box-shadow: 0 3px 0 var(--accent-deep); }
 .tabs.small .tab.active { background: var(--accent-2); box-shadow: 0 3px 0 var(--accent-2-deep); }
 
 .status { display: flex; gap: 8px; justify-content: center; margin: 10px 0 4px; }
 .pill { display: flex; align-items: center; gap: 6px; background: var(--cream); border-radius: 999px;
-  padding: 2px 12px; min-height: 34px; font-size: 17px; border: 2px solid #ecd9c6; }
+  padding: 2px 12px; min-height: 34px; font-size: 17px; border: 2px solid var(--outline); box-shadow: 0 3px 0 var(--wall-shadow); }
 .pill b { font-weight: 600; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 4px; }
 .pill .lbl { color: var(--ink-soft); font-size: 14px; }
 .pill.new-best { background: #fff1c9; border-color: #e8c66a; }
@@ -123,7 +135,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ---------- board ---------- */
 .board-wrap { flex: 1; min-height: 0; display: flex; padding: 4px 0 8px; }
 .board { margin: auto; position: relative; background: var(--frame); border: 3px solid var(--outline); border-radius: 18px;
-  box-shadow: 0 5px 0 var(--shadow); padding: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  box-shadow: 0 5px 0 var(--wall-shadow); padding: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .board svg { display: block; width: var(--bw, 300px); height: var(--bw, 300px); cursor: pointer; border-radius: 15px; } /* round like the board, so the frame stays inside its outline */
 .board.won svg { cursor: default; }
 .board.busy::after { content: "Making a new puzzle…"; position: absolute; inset: 0; display: grid; place-items: center; border-radius: 15px;
@@ -203,13 +215,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .controls { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
 .btn { border: 2.5px solid var(--outline); min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 17px; font-weight: 500;
   background: var(--cream); color: var(--ink); box-shadow: 0 3px 0 var(--shadow); display: inline-flex; align-items: center; gap: 5px; justify-content: center; }
-.btn.primary { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
+.btn.primary { background: var(--accent); color: var(--cream); box-shadow: 0 3px 0 var(--accent-deep); }
 .btn.ghost { background: var(--cream); color: var(--ink); min-height: 44px; min-width: 132px; padding: 0 16px; font-size: 16px; box-shadow: 0 3px 0 var(--shadow); }
 .btn:disabled { opacity: .45; cursor: default; }
+.controls .btn:not(.primary) { box-shadow: 0 3px 0 var(--wall-shadow); }
+/* a resting button stays solid (the quilt's appliqué never shows through it): muted, not see-through */
+.controls .btn:disabled { opacity: 1; background: #d8c6b2; color: #8a7062; border-color: #6f4f45; box-shadow: 0 3px 0 var(--wall-shadow); }
+.controls .btn:disabled svg { opacity: .55; }
+.controls .btn:not(.primary):active:not(:disabled) { box-shadow: 0 1px 0 var(--wall-shadow); }
 .btn:active:not(:disabled), .tab:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
+.tab:active:not(.active) { box-shadow: 0 1px 0 var(--wall-shadow); }
 .btn.primary:active:not(:disabled), .tab.active:active { box-shadow: 0 1px 0 var(--accent-deep); }
 .tabs.small .tab.active:active { box-shadow: 0 1px 0 var(--accent-2-deep); }
-.hint { margin: 8px auto 0; color: var(--ink-soft); font-size: 15px; text-align: center; max-width: 380px; min-height: 2.6em; }
+.hint { margin: 8px auto 0; color: var(--on-wall); font-size: 15px; text-align: center; max-width: 380px; min-height: 2.6em; }
 
 /* ---------- win card: centred over the board (Jaime, polish pass) ---------- */
 .ribbon { position: fixed; left: var(--rx, 50%); top: var(--ry, 50%); z-index: 5;
