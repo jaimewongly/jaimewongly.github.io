@@ -84,6 +84,163 @@
     return s;
   }
 
+  // ---------------------------------------------------------------- backdrop options (?bg=a|b|c|d, 2026-12-30 try-out)
+  // Each is a scene the trellis is fixed to, with the vine's own ivy climbing out from behind the board.
+  // box = the board's rect on screen ({ x0, y0, x1, y1 }) so the climbers and fixings line up with it.
+  const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const BG = {
+    a: { page: "#a77a4c", theme: "#a77a4c" },   // honey stone garden wall
+    b: { page: "#7db3ad", theme: "#b07a4c" },   // greenhouse glass
+    c: { page: "#8cc3d6", theme: "#5f8f4e" },   // sunny pergola
+    d: { page: "#33466a", theme: "#33466a" },   // dusk garden, fireflies
+  };
+  function climber(pts, nl, seed, w0) {
+    const k = kit(); let o = k.stem(pts, w0 || 3.4, 2, "#5a7d3e"); const A = k.along(pts);
+    for (let i = 1; i <= nl; i++) { const a = A.at(i / (nl + 1)), side = (i + seed) % 2 ? 1 : -1;
+      o += heartLeaf(a.p, a.ang + side * 72, 15 + ((i + seed) % 3) * 3, leafCol(i + seed)); }
+    return o;
+  }
+  // ivy coming up from behind the board's top corners and hugging its sides (the board is what it climbs)
+  function boardIvy(w, h, box, top) {
+    if (!box) return "";
+    const { x0, y0, x1, y1 } = box, t = top == null ? 0 : top;
+    let s = "";
+    const up = (x, dir) => { const pts = []; for (let y = y0 + 24, i = 0; y > t - 10; y -= 34, i++) pts.push([x + dir * (i % 2 ? 16 : 2) + dir * i * 2.4, y]); return pts; };
+    s += climber(up(x0 + 22, 1), 7, 0) + climber(up(x1 - 22, -1), 7, 1);
+    // along each side, mostly hidden behind the frame, leaves peeking out
+    const side = (x, dir, sd) => { const pts = []; for (let y = y1 - 10, i = 0; y > y0 + 10; y -= 40, i++) pts.push([x + dir * (i % 2 ? 4 : -6), y]); return pts; };
+    s += climber(side(x0 + 2, -1, 0), 9, 2, 3) + climber(side(x1 - 2, 1, 1), 9, 3, 3);
+    return s;
+  }
+  // the bench at the foot, with the last two plants found (style: wood | stone | lawn | dusk)
+  function benchArt(w, h, plants, style) {
+    let s = "";
+    const by = h - 76;
+    if (style === "lawn") {
+      s += `<path d="M0,${by + 6} Q${w * .25},${by - 4} ${w * .5},${by + 4} T${w},${by} V${h} H0Z" fill="#7aa852" stroke="${INK}" stroke-width="2.5"/>`;
+      for (let i = 0; i < w / 26; i++) { const x = i * 26 + rnd(i) * 12, y = by + 22 + rnd(i + 9) * (h - by - 30); s += `<path d="M${n(x)},${n(y)} l3,-7 l2,6 l3,-8 l2,9" fill="none" stroke="#5f8a40" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`; }
+      [[w * .5 - 40, by + 40], [w * .5 + 18, by + 58]].forEach(([x, y]) => { s += `<ellipse cx="${n(x)}" cy="${n(y)}" rx="26" ry="9" fill="#cdbb98" stroke="${INK}" stroke-width="2.2"/><path d="M${n(x - 14)},${n(y - 2)} q8,-4 16,-2" fill="none" stroke="#e0d2b2" stroke-width="2" stroke-linecap="round"/>`; });
+    } else if (style === "stone") {
+      s += `<rect x="0" y="${by}" width="${w}" height="18" fill="#c9a774" stroke="${INK}" stroke-width="2.5"/><path d="M8,${by + 6} H${w - 8}" stroke="#dcc08e" stroke-width="2" stroke-dasharray="54 30"/>
+            <rect x="0" y="${by + 18}" width="${w}" height="${h - by}" fill="#8f6a46"/><path d="M0,${by + 18} H${w}" stroke="${INK}" stroke-width="2.5"/>`;
+      for (let x = -20, i = 0; x < w; x += 62, i++) s += `<rect x="${x + 3 + (i % 2) * 10}" y="${by + 24}" width="54" height="22" rx="5" fill="#9e7850" stroke="${INK}" stroke-width="1.4" opacity=".8"/>`;
+    } else {
+      const top = style === "dusk" ? "#6e4c3a" : "#9b6a43", leg = style === "dusk" ? "#5e4030" : "#8a5c3a", hi = style === "dusk" ? "#82604a" : "#ad7b50";
+      s += `<rect x="0" y="${by}" width="${w}" height="16" fill="${top}"/><path d="M0,${by} H${w} M0,${by + 16} H${w}" stroke="${INK}" stroke-width="2.5"/>
+          <path d="M8,${by + 8} H${w - 8}" stroke="${hi}" stroke-width="2" stroke-dasharray="40 26"/>
+          <rect x="0" y="${by + 16}" width="${w}" height="80" fill="#3a2a22" opacity=".3"/>
+          <rect x="22" y="${by + 16}" width="14" height="86" fill="${leg}" stroke="${INK}" stroke-width="2.5"/><rect x="${w - 36}" y="${by + 16}" width="14" height="86" fill="${leg}" stroke="${INK}" stroke-width="2.5"/>`;
+    }
+    const spread = Math.min(w / 2 - 50, 330);
+    (plants || []).slice(0, 2).forEach((id, i) => { s += plantG(id, w / 2 + (i ? spread : -spread), by + (style === "lawn" ? 12 : 2), w > 700 ? 120 : 90); });
+    return s;
+  }
+
+  // a) an old honey-stone garden wall: irregular coursed stones, moss in a few joints
+  function wallStone(w, h, plants, box) {
+    let s = `<rect width="${w}" height="${h}" fill="#86603a"/>`;
+    const tones = ["#b98a55", "#ad7f4c", "#c0945e", "#a97a48", "#b5875a"];
+    for (let y = 0, r = 0; y < h; r++) {
+      const rh = 30 + Math.round(rnd(r * 7) * 14);
+      for (let x = -rnd(r * 3 + 1) * 46, j = 0; x < w; j++) {
+        const sw = 46 + rnd(r * 31 + j * 7) * 48, c = tones[Math.floor(rnd(r * 13 + j * 5) * 5)];
+        const dy = Math.round((rnd(r * 5 + j * 11) - .5) * 6);
+        s += `<rect x="${n(x + 2.5)}" y="${y + 2.5 + Math.max(0, dy)}" width="${n(sw - 5)}" height="${rh - 5 - Math.abs(dy)}" rx="13" fill="${c}" stroke="${INK}" stroke-width="1.3"/>`;
+        s += `<path d="M${n(x + 8)},${y + rh - 11} V${y + 9} H${n(x + sw * .55)}" fill="none" stroke="#c9a06c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>`;
+        if (rnd(r * 17 + j * 3) > .8) s += `<path d="M${n(x + 6)},${y + rh - 1} q5,-6 10,-1 q5,-5 10,1 q4,-4 7,1Z" fill="#7f9d4e" stroke="${INK}" stroke-width="1.2"/>`;
+        x += sw;
+      }
+      y += rh;
+    }
+    return s + boardIvy(w, h, box) + benchArt(w, h, plants, "wood");
+  }
+
+  // b) a greenhouse wall: deep green glazing bars, arched panes, the garden outside, a potting bench
+  function wallGlass(w, h, plants, box) {
+    let s = `<rect width="${w}" height="${h}" fill="#7db3ad"/>`;
+    // outside: clouds high up, a hedge and fruit trees low down
+    [[w * .14, 122, 30], [w * .9, 128, 34]].forEach(([x, y, r]) => { s += `<path d="M${n(x - r)},${y} a${r * .5},${r * .42} 0 0 1 ${n(r * .8)},-${n(r * .3)} a${r * .5},${r * .55} 0 0 1 ${n(r * .9)},-${n(r * .1)} a${r * .4},${r * .4} 0 0 1 ${n(r * .5)},${n(r * .4)}Z" fill="#c6e0d8"/>`; });
+    const hy = box ? box.y0 + 40 : h * .3;
+    s += `<path d="M0,${hy} ${Array.from({ length: Math.ceil(w / 40) + 1 }, (_, i) => `q20,-${16 + (i % 3) * 5} 40,0`).join(" ")} V${h} H0Z" fill="#5d9a72"/>`;
+    // glints on the glass
+    for (let i = 0; i < w / 60; i++) { const x = 20 + i * 60 + rnd(i) * 20, y = 80 + rnd(i + 3) * 60; s += `<path d="M${n(x)},${n(y)} l12,-22 l5,0 l-12,22Z M${n(x + 10)},${n(y + 4)} l6,-11 l3,0 l-6,11Z" fill="#9ccbc4" opacity=".6"/>`; }
+    // the iron-and-wood glazing: mullions, a transom, arches at the top
+    const pitch = w < 520 ? 98 : 120, cols = Math.max(2, Math.round(w / pitch)), pw = w / cols, ty = 58;
+    let bars = "";
+    for (let i = 0; i <= cols; i++) bars += `<rect x="${n(i * pw - 6)}" y="-4" width="12" height="${h + 8}" rx="2" fill="#b07a4c" stroke="${INK}" stroke-width="2.2"/>`;
+    for (let i = 0; i < cols; i++) bars += `<path d="M${n(i * pw + 6)},${ty + 10} Q${n(i * pw + pw / 2)},${ty - 50} ${n(i * pw + pw - 6)},${ty + 10}" fill="none" stroke="${INK}" stroke-width="11"/><path d="M${n(i * pw + 6)},${ty + 10} Q${n(i * pw + pw / 2)},${ty - 50} ${n(i * pw + pw - 6)},${ty + 10}" fill="none" stroke="#b07a4c" stroke-width="6.6"/>`;
+    [ty + 10, h * .52].forEach((y) => { bars += `<rect x="-4" y="${n(y)}" width="${w + 8}" height="10" fill="#b07a4c" stroke="${INK}" stroke-width="2.2"/>`; });
+    for (let i = 0; i <= cols; i++) bars += `<circle cx="${n(i * pw)}" cy="${ty + 15}" r="3" fill="#8a5a3a"/>`;
+    s += bars;
+    // brackets holding the trellis to the bars
+    if (box) [box.x0 + 30, box.x1 - 30].forEach((x) => { s += `<rect x="${n(x - 9)}" y="${n(box.y0 - 26)}" width="18" height="36" rx="4" fill="#4a4a48" stroke="${INK}" stroke-width="2"/><circle cx="${n(x)}" cy="${n(box.y0 - 15)}" r="3" fill="#8a8478"/>`; });
+    return s + boardIvy(w, h, box) + benchArt(w, h, plants, "wood");
+  }
+
+  // c) a sunny garden: sky, a clipped hedge with roses, a wooden pergola the trellis hangs from, the lawn
+  function wallPergola(w, h, plants, box) {
+    const k = kit();
+    let s = `<rect width="${w}" height="${h}" fill="#8cc3d6"/>`;
+    [[w * .86, 112, 40], [w * .5, 20, 30]].forEach(([x, y, r]) => { s += `<path d="M${n(x - r)},${y} a${r * .5},${r * .42} 0 0 1 ${n(r * .8)},-${n(r * .3)} a${r * .5},${r * .55} 0 0 1 ${n(r * .9)},-${n(r * .1)} a${r * .4},${r * .4} 0 0 1 ${n(r * .5)},${n(r * .4)}Z" fill="#f4eedc" stroke="${INK}" stroke-width="2"/>`; });
+    const hy = box ? Math.max(110, box.y0 - 104) : h * .2;
+    s += `<path d="M-4,${hy} ${Array.from({ length: Math.ceil(w / 34) + 1 }, (_, i) => `q17,-${12 + (i % 2) * 6} 34,0`).join(" ")} V${h} H-4Z" fill="#4f8a55" stroke="${INK}" stroke-width="2.5"/>`;
+    for (let i = 0; i < w / 34; i++) { const x = 8 + i * 34 + rnd(i) * 14, y = hy + 14 + rnd(i + 5) * 60, c = ["#d9574a", "#e88a7a", "#e8a33a", "#f1dfbd"][i % 4]; s += `<circle cx="${n(x)}" cy="${n(y)}" r="4.6" fill="${c}" stroke="${INK}" stroke-width="1.4"/><circle cx="${n(x)}" cy="${n(y)}" r="1.6" fill="#7a4e32" opacity=".5"/>`; }
+    for (let i = 0; i < w / 30; i++) { const x = 12 + i * 30 + rnd(i + 2) * 14, y = hy + 8 + rnd(i + 11) * 80; s += `<path d="M${n(x)},${n(y)} q5,-6 10,0" fill="none" stroke="#3f7550" stroke-width="2" stroke-linecap="round"/>`; }
+    s += benchArt(w, h, [], "lawn");
+    // the pergola: two posts, a beam with shaped ends, rafter ends on top
+    const bm = box ? box.y0 - 22 : h * .25, pL = box ? Math.max(4, box.x0 - 22) : 6, pR = box ? Math.min(w - 22, box.x1 + 4) : w - 24;
+    const wood = "#b07a4c", woodL = "#c8935f";
+    [pL, pR].forEach((x) => { s += `<rect x="${n(x)}" y="${n(bm)}" width="18" height="${n(h - 76 + 30 - bm)}" fill="${wood}" stroke="${INK}" stroke-width="2.5"/><path d="M${n(x + 5)},${n(bm + 22)} V${h - 60}" stroke="${woodL}" stroke-width="2.4" stroke-linecap="round"/>`; });
+    for (let x = 14; x < w; x += 46) s += `<rect x="${x}" y="${n(bm - 16)}" width="13" height="18" fill="${wood}" stroke="${INK}" stroke-width="2"/>`;
+    s += `<path d="M-6,${n(bm)} H${w + 6} V${n(bm + 16)} H-6Z" fill="${wood}" stroke="${INK}" stroke-width="2.5"/><path d="M6,${n(bm + 5)} H${w - 6}" stroke="${woodL}" stroke-width="2.4" stroke-dasharray="70 30" stroke-linecap="round"/>`;
+    // the trellis hangs from the beam on two ropes
+    if (box) [box.x0 + 34, box.x1 - 34].forEach((x) => { s += `<path d="M${n(x)},${n(bm + 14)} V${n(box.y0 + 14)}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M${n(x)},${n(bm + 14)} V${n(box.y0 + 14)}" stroke="#d9bc86" stroke-width="2.6" stroke-linecap="round"/><circle cx="${n(x)}" cy="${n(bm + 10)}" r="4" fill="#d9bc86" stroke="${INK}" stroke-width="1.8"/>`; });
+    // the vine winds round the posts and runs along the beam
+    const wind = (x) => { const pts = []; for (let y = h - 70, i = 0; y > bm; y -= 26, i++) pts.push([x + 9 + (i % 2 ? 11 : -11), y]); pts.push([x + 9, bm + 4]); return pts; };
+    s += climber(wind(pL), 14, 0, 3.2) + climber(wind(pR), 14, 1, 3.2);
+    const beamV = []; for (let x = -6, i = 0; x < w + 10; x += 30, i++) beamV.push([x, bm + (i % 2 ? 2 : 14)]);
+    s += climber(beamV, Math.round(w / 22), 2, 3);
+    // a few leaves hanging down off the beam
+    for (let x = 30; x < w - 20; x += 70) s += k.stem([[x, bm + 14], [x + 4, bm + 30], [x - 2, bm + 46]], 2.2, 1.4, "#5a7d3e") + heartLeaf([x - 2, bm + 44], 95, 15, leafCol(x));
+    const spread = Math.min(w / 2 - 50, 330), by = h - 76;
+    (plants || []).slice(0, 2).forEach((id, i) => { s += plantG(id, w / 2 + (i ? spread : -spread), by + 12, w > 700 ? 120 : 90); });
+    return s;
+  }
+
+  // d) a dusk garden: an evening sky, a stone garden wall, lanterns on a line, fireflies
+  function wallDusk(w, h, plants, box) {
+    let s = `<rect width="${w}" height="${h}" fill="#33466a"/>`;
+    for (let i = 0; i < w * h / 7000; i++) { const x = rnd(i) * w, y = rnd(i + 50) * h * .35, r = 1.4 + rnd(i + 9) * 1.4; s += `<path d="M${n(x)},${n(y - r * 2)} L${n(x + r * .5)},${n(y - r * .5)} L${n(x + r * 2)},${n(y)} L${n(x + r * .5)},${n(y + r * .5)} L${n(x)},${n(y + r * 2)} L${n(x - r * .5)},${n(y + r * .5)} L${n(x - r * 2)},${n(y)} L${n(x - r * .5)},${n(y - r * .5)}Z" fill="#f3dca0"/>`; }
+    // the old garden wall, its coping, darker stones
+    const wy = box ? Math.max(150, box.y0 - 60) : h * .25;
+    s += `<path d="M${n(w < 500 ? w - 40 : w * .64)},${w < 500 ? 80 : 40} a17,17 0 1 0 20,23 a13,13 0 1 1 -20,-23Z" fill="#f4e6cf" stroke="${INK}" stroke-width="2"/>`;
+    s += `<rect x="0" y="${n(wy)}" width="${w}" height="${n(h - wy)}" fill="#4f4a62"/>`;
+    for (let y = wy + 18, r = 0; y < h; r++) {
+      const rh = 30 + Math.round(rnd(r * 7) * 12);
+      for (let x = -rnd(r * 3 + 1) * 40, j = 0; x < w; j++) { const sw = 46 + rnd(r * 31 + j * 7) * 44, c = ["#6c6680", "#625c78", "#746d86", "#5d5873"][Math.floor(rnd(r * 13 + j * 5) * 4)];
+        s += `<rect x="${n(x + 2)}" y="${n(y + 2)}" width="${n(sw - 4)}" height="${rh - 4}" rx="8" fill="${c}" stroke="#3a344c" stroke-width="1.3"/>`; x += sw; }
+      y += rh;
+    }
+    s += `<rect x="-4" y="${n(wy - 4)}" width="${w + 8}" height="22" rx="6" fill="#857c95" stroke="${INK}" stroke-width="2.5"/><path d="M8,${n(wy + 2)} H${w - 8}" stroke="#9d95ad" stroke-width="2.4" stroke-dasharray="50 22" stroke-linecap="round"/>`;
+    // a line of hanging lanterns between two poles above the wall
+    const ly = 60, sag = 22, pts = [];
+    for (let i = 0; i <= 20; i++) { const t = i / 20; pts.push([t * w, ly + Math.sin(t * Math.PI) * sag]); }
+    s += `<path d="M${pts.map((p) => `${n(p[0])},${n(p[1])}`).join(" L")}" fill="none" stroke="#2a2438" stroke-width="2"/>`;
+    const nL = w > 700 ? 9 : 4;
+    for (let i = 0; i < nL; i++) { const t = (w > 700 ? .1 : .22) + (w > 700 ? .8 : .56) * i / (nL - 1), x = t * w, y = ly + Math.sin(t * Math.PI) * sag;
+      s += window.HOUSE_PROPS ? HOUSE_PROPS.svg("lantern", { x, y: y + 36, size: 36, variant: 2 }) : `<circle cx="${n(x)}" cy="${n(y + 18)}" r="8" fill="#f3c766" stroke="${INK}" stroke-width="2"/>`; }
+    // fireflies
+    for (let i = 0; i < w * h / 6000; i++) { const fr = 1.6 + rnd(i + 700) * 1.8; const x = rnd(i + 200) < .5 ? rnd(i + 400) * 26 : w - rnd(i + 400) * 26, y = 170 + rnd(i + 300) * (h - 170); s += `<circle cx="${n(x)}" cy="${n(y)}" r="${n(fr * 2.6)}" fill="#f6dd7a" opacity=".2"/><circle cx="${n(x)}" cy="${n(y)}" r="${n(fr)}" fill="#f8e48e"/>`; }
+    return s + boardIvy(w, h, box, wy) + benchArt(w, h, plants, "dusk");
+  }
+  function scene(bg, w, h, plants, box) {
+    if (bg === "a") return wallStone(w, h, plants, box);
+    if (bg === "b") return wallGlass(w, h, plants, box);
+    if (bg === "c") return wallPergola(w, h, plants, box);
+    if (bg === "d") return wallDusk(w, h, plants, box);
+    return wall(w, h, plants);
+  }
+
   // ---------------------------------------------------------------- plants (the Conservatory collection)
   // a plant from PLANTS (house/js/plants.js) or, while the collection files are still on their way, the plant study
   function plantBox(id) {
@@ -294,5 +451,5 @@
     return "";
   }
 
-  window.VW_ART = { geo, rounded, heartLeaf, wall, back, pegs, front, bud, bloom, vine, vinePts, glows, hintMark, trail, winPieces, plantSvg, plantG, plantBox, icon };
+  window.VW_ART = { geo, rounded, heartLeaf, wall, scene, BG, back, pegs, front, bud, bloom, vine, vinePts, glows, hintMark, trail, winPieces, plantSvg, plantG, plantBox, icon };
 })();
