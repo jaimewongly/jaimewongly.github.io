@@ -148,10 +148,25 @@ window.ART = (function () {
   function pageWall(w, h) {
     const r = rngOf(1311);
     let s = `<rect width="${w}" height="${h}" fill="${C.sky}"/>`;
-    // a high soft sun and two long cloud bands (flat, layered)
-    s += `<circle cx="${n(w * .2)}" cy="${n(h * .2)}" r="${n(Math.min(w, h) * .14)}" fill="${C.sun}"/>`;
-    s += `<path d="M${n(w * .48)},${n(h * .12)} q${n(w * .08)},-14 ${n(w * .18)},-4 q${n(w * .1)},-12 ${n(w * .22)},2 q${n(w * .06)},2 ${n(w * .08)},8 H${n(w * .48)}Z" fill="${C.sky2}"/>`;
-    s += `<path d="M${n(-10)},${n(h * .3)} q${n(w * .1)},-12 ${n(w * .22)},-2 q${n(w * .1)},-10 ${n(w * .2)},4 q${n(w * .04)},2 ${n(w * .05)},6 H-10Z" fill="${C.sky2}"/>`;
+    // a high soft sun with a ring of rays, and shaped clouds (own random stream: the branches below must not move)
+    const q2 = rngOf(2717), sr = Math.min(w, h) * .14;
+    s += `<circle cx="${n(w * .2)}" cy="${n(h * .2)}" r="${n(sr * 1.32)}" fill="${C.sky2}"/>`;
+    s += `<circle cx="${n(w * .2)}" cy="${n(h * .2)}" r="${n(sr)}" fill="${C.sun}" stroke="#efc9a0" stroke-width="2"/>`;
+    // a soft band of warmer sky low down, behind the mountains
+    s += `<path d="M-10,${n(h * .2)} Q${n(w * .3)},${n(h * .17)} ${n(w * .55)},${n(h * .21)} T${n(w + 10)},${n(h * .19)} V${n(h * .4)} H-10Z" fill="#f6d5b4"/>`;
+    const cloud = (cx, cy, k, fill) => {
+      const bumps = [[-1.3, .1, .5], [-.65, -.35, .7], [.1, -.55, .85], [.85, -.25, .65], [1.4, .12, .45]];
+      let d = `M${n(cx - 1.75 * k)},${n(cy + .45 * k)}`;
+      for (const [bx, by, br] of bumps) d += ` A${n(br * k)},${n(br * k)} 0 0 1 ${n(cx + (bx + br * .7) * k)},${n(cy + (by + br * .35) * k)}`;
+      d += ` Q${n(cx + 1.9 * k)},${n(cy + .5 * k)} ${n(cx + 1.6 * k)},${n(cy + .5 * k)} Z`;
+      return `<path d="${d}" fill="${fill}" stroke="#e2b893" stroke-width="2" stroke-linejoin="round"/>` +
+        `<path d="M${n(cx - 1.2 * k)},${n(cy + .32 * k)} H${n(cx + 1.2 * k)}" stroke="#f0cfae" stroke-width="${n(k * .12)}" stroke-linecap="round"/>`;
+    };
+    const ck = Math.max(18, Math.min(34, w * .055));
+    s += cloud(w * .62, h * .085, ck, "#fbe9d6");
+    s += cloud(w * .92, h * .16, ck * .8, "#fae3cd");
+    s += cloud(w * .38, h * .2, ck * .7, "#fae3cd");
+    if (w > 600) { s += cloud(w * .08, h * .07, ck * .75, "#fbe9d6"); s += cloud(w * .78, h * .23, ck * .6, "#fae3cd"); }
     // far mountains, two ranges
     const ridge = (y0, amp, fill, line, seed) => {
       const q = rngOf(seed); let d = `M-10,${n(h)} L-10,${n(y0)}`, x = -10;
@@ -160,6 +175,16 @@ window.ART = (function () {
     };
     s += ridge(h * .27, 46, C.far, null, 7);
     s += ridge(h * .33, 34, C.far2, null, 19);
+    // far groves: a soft scalloped line of distant blossom trees along the nearer range (merged puffs, one outline)
+    {
+      const puffs = [];
+      for (let x = -10; x < w + 14; x += 7 + q2() * 6) puffs.push([x, h * .345 + Math.sin(x * .021) * h * .008 + q2() * 3, 5 + q2() * 3.5, q2() < .3]);
+      s += puffs.map(([x, y, rr]) => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(rr + 1.4)}" fill="${O}"/>`).join("");
+      s += puffs.map(([x, y, rr, dk]) => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(rr)}" fill="${dk ? C.treeD : C.tree}"/>`).join("");
+      // the groves run down behind the first green hill (it hides their foot), so no band cuts them off (Jaime 2026-12-30:
+      // "a scalloped edge ... being cut off by part of the hill")
+      s += `<rect x="-10" y="${n(h * .345)}" width="${n(w + 20)}" height="${n(h * .1)}" fill="${C.tree}"/>`;
+    }
     // the temple on the far ridge, right
     const tx = w * .82, ty = h * .335;
     s += temple(tx, ty, Math.max(30, Math.min(54, w * .11)));
@@ -169,14 +194,37 @@ window.ART = (function () {
       while (x < w + 10) { const dx = 120 + q() * 160; d += ` Q${n(x + dx * .5)},${n(y0 - amp * (0.6 + q() * .6))} ${n(x + dx)},${n(y0 + (q() - .5) * amp * .4)}`; x += dx; }
       return `<path d="${d} L${n(w + 10)},${n(h + 10)}Z" fill="${fill}" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>`;
     };
+    const dots = (y0, y1, count, sc) => {
+      let o = "";
+      for (let i = 0; i < count; i++) {
+        const x = q2() * w, y = y0 + q2() * (y1 - y0), t = q2();
+        if (t < .4) o += `<path d="M${n(x - 4 * sc)},${n(y)} q${n(2 * sc)},${n(-6 * sc)} ${n(4 * sc)},${n(-7 * sc)} M${n(x)},${n(y)} V${n(y - 8 * sc)} M${n(x + 4 * sc)},${n(y)} q${n(-2 * sc)},${n(-6 * sc)} ${n(-4 * sc)},${n(-7 * sc)}" stroke="${C.grassLine}" stroke-width="${n(1.4 * sc)}" fill="none" stroke-linecap="round"/>`;
+        else if (t < .65) o += [0, 120, 240].map((a) => `<path transform="translate(${n(x)} ${n(y)}) rotate(${a}) scale(${n(sc * .55)})" d="M0 0C-6 -4 -6 -12 0 -12C6 -12 6 -4 0 0Z" fill="${C.leafL}" stroke="${O}" stroke-width="1.4"/>`).join("");
+        else { const col = t < .82 ? "#fbf1e4" : t < .92 ? "#f6d26a" : C.pet; o += [0, 72, 144, 216, 288].map((a) => `<circle cx="${n(x + Math.cos(a * Math.PI / 180) * 2.6 * sc)}" cy="${n(y + Math.sin(a * Math.PI / 180) * 2.6 * sc)}" r="${n(1.9 * sc)}" fill="${col}"/>`).join("") + `<circle cx="${n(x)}" cy="${n(y)}" r="${n(1.3 * sc)}" fill="#e9a948"/>`; }
+      }
+      return o;
+    };
     s += hill(h * .4, 30, C.hill1, 3);
+    s += dots(h * .4, h * .5, Math.round(w / 26), .7);
     for (let i = 0; i < 6; i++) s += farTree(w * (0.06 + i * 0.18) + (r() - .5) * 20, h * .39 + r() * 8, 14 + r() * 6, r);
     s += hill(h * .56, 44, C.hill2, 11);
+    s += dots(h * .57, h * .72, Math.round(w / 18), .9);
     for (let i = 0; i < 4; i++) s += farTree(w * (0.12 + i * 0.27) + (r() - .5) * 30, h * .55 + r() * 10, 22 + r() * 8, r);
     s += hill(h * .76, 50, C.hill3, 23);
+    // a little stream winding down across the near hill, with stepping stones and a sandy path beside it
+    {
+      const sy = h * .78, ey = h * .9;
+      const pathD = (o, wd) => `M${n(w * .7 + o)},${n(sy)} C${n(w * .9 + o)},${n(sy + (ey - sy) * .35)} ${n(w * .05 + o)},${n(sy + (ey - sy) * .45)} ${n(w * .3 + o)},${n(ey + 10)}`;
+      s += `<path d="${pathD(0)}" fill="none" stroke="${O}" stroke-width="${n(Math.max(16, w * .05) + 4)}" stroke-linecap="round"/>`;
+      s += `<path d="${pathD(0)}" fill="none" stroke="#9fcbd0" stroke-width="${n(Math.max(16, w * .05))}" stroke-linecap="round"/>`;
+      s += `<path d="${pathD(-3)}" fill="none" stroke="#c4e0df" stroke-width="2.4" stroke-dasharray="10 18" stroke-linecap="round"/>`;
+      for (let i = 0; i < 3; i++) { const t = .3 + i * .2, px = w * (.7 * (1 - t) ** 3 + 3 * .9 * t * (1 - t) ** 2 + 3 * .05 * t * t * (1 - t) + .3 * t ** 3), py = sy * (1 - t) ** 3 + 3 * (sy + (ey - sy) * .35) * t * (1 - t) ** 2 + 3 * (sy + (ey - sy) * .45) * t * t * (1 - t) + (ey + 10) * t ** 3; s += `<ellipse cx="${n(px + (i - 1) * 4)}" cy="${n(py)}" rx="7" ry="4.5" fill="#d8c6ab" stroke="${O}" stroke-width="1.4"/>`; }
+    }
+    s += dots(h * .78, h * .88, Math.round(w / 16), 1.05);
     for (let i = 0; i < 3; i++) s += farTree(w * (0.18 + i * 0.36) + (r() - .5) * 40, h * .76 + r() * 10, 30 + r() * 8, r);
     // the near grassy bank with fallen petals
     s += `<path d="M-10,${n(h * .9)} Q${n(w * .3)},${n(h * .86)} ${n(w * .6)},${n(h * .9)} T${n(w + 10)},${n(h * .89)} V${n(h + 10)} H-10Z" fill="${C.bank}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`;
+    s += dots(h * .9, h, Math.round(w / 20), 1.2);
     for (let i = 0; i < Math.round(w / 22); i++) s += loosePetal(r() * w, h * .91 + r() * h * .09, 4 + r() * 2.5, r() * 360, r() < .3 ? C.pet2 : C.pet, 1);
     // the big branches: one sweeping in from the top left, one rising from the bottom right; blossoms crowd them
     const big = Math.max(1, Math.min(1.5, w / 390));

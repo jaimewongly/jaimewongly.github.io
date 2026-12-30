@@ -11,7 +11,7 @@ window.ART = (function () {
     l: { fill: "#a3b3c0", deep: "#7c8fa0", shine: "#d4dee6", name: "big" },
     crank: { fill: "#a8653a", deep: "#874c2a", shine: "#c88a5c" },
     board: "#efd7a8", hole: "#d6b27a", frame: "#83452a", frameIn: "#a35a35", frameHi: "#b9703f",
-    peg: "#e8b443", dial: "#fff4e0", hand: "#4a2f1c", way: "#3f6fb5", wayBack: "#2f8a5e", good: "#5fae6b", bad: "#d9574b", cream: "#fffaf3",
+    peg: "#e8b443", dial: "#fff4e0", hand: "#4a2f1c", good: "#5fae6b", bad: "#d9574b", cream: "#fffaf3",
   };
   const KR = { s: 1, m: 2, l: 4 }, KT = { s: 8, m: 16, l: 32 };
   const f1 = (n) => Math.round(n * 10) / 10;
@@ -63,17 +63,7 @@ window.ART = (function () {
   function peg(x, y, faint) {
     return `<circle cx="${x}" cy="${y}" r="${f1(0.24 * U)}" fill="${faint ? "#e3c487" : COL.peg}" stroke="${INK}" stroke-width="2.2"/><path d="M${f1(x - 5.5)} ${f1(y - 2)}A6 6 0 0 1 ${f1(x - 1)} ${f1(y - 6.2)}" fill="none" stroke="#fbe39a" stroke-width="2" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="3" fill="${INK}"/>`;
   }
-  // a small curved arrow: the way the clock must turn (dir 1 = clockwise), centred on 0,0, radius r
-  function wayArrow(dir, r, col = COL.way, w = 3.2) {
-    const a0 = -200, a1 = 20, p = (a) => [f1(r * Math.cos((a * Math.PI) / 180)), f1(r * Math.sin((a * Math.PI) / 180))];
-    const [x0, y0] = p(dir > 0 ? a0 : a1), [x1, y1] = p(dir > 0 ? a1 : a0);
-    const end = dir > 0 ? a1 : a0, tx = -Math.sin((end * Math.PI) / 180) * dir, ty = Math.cos((end * Math.PI) / 180) * dir;   // the way it points
-    const nx = -ty, ny = tx, h = w * 1.9;
-    const tip = [f1(x1 + tx * h * 1.2), f1(y1 + ty * h * 1.2)], b1 = [f1(x1 + nx * h), f1(y1 + ny * h)], b2 = [f1(x1 - nx * h), f1(y1 - ny * h)];
-    return `<path d="M${x0} ${y0}A${r} ${r} 0 1 ${dir > 0 ? 1 : 0} ${x1} ${y1}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>` +
-      `<path d="M${b1.join(" ")}L${tip.join(" ")}L${b2.join(" ")}Z" fill="${col}" stroke="${col}" stroke-width="1.4" stroke-linejoin="round"/>`;
-  }
-  // a clock face (fixed to its peg; the gear behind it turns the hand). The plate by it says its way and speed.
+  // a clock face (fixed to its peg; the gear behind it turns the hand). The plate by it says its speed.
   // Each clock in a workshop gets its own case: a brass bezel with beads, a carved walnut ring, a copper rope rim or a
   // screwed steel one, each with its own coloured hand and quarter marks. All stay inside the dial's circle, so a
   // neighbouring gear's teeth are never covered.
@@ -101,8 +91,8 @@ window.ART = (function () {
     }
     return s;
   }
-  // the plate above a clock: [arrow  x2]
-  const PW = 2.0 * U, PH = 0.82 * U;
+  // the plate above a clock: its speed, [x2] (2026-12-30: no turning-way arrow any more; either way round is right)
+  const PW = 1.42 * U, PH = 0.82 * U;
   // where a clock's plate sits: [dx, dy] from the clock's centre, in the plate's own units (it is drawn scaled by sc
   // round the clock's centre). Above it, unless a gear the wall's answer puts beside it (or the crank, another clock,
   // another plate or the frame's edge) would be under the plate; then below, then to a side, whichever covers least.
@@ -148,8 +138,7 @@ window.ART = (function () {
     const w = PW, h = PH, [px, py] = spot || [0, -DIAL - h * 0.62];
     return `<g transform="translate(${f1(px)} ${f1(py)})"><rect x="${f1(-w / 2)}" y="${f1(-h / 2)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(h / 2)}" fill="#f8e2a0" stroke="${INK}" stroke-width="2.4"/>` +
       `<path d="M${f1(-w / 2 + h * 0.45)} ${f1(-h / 2 + 4)}H${f1(w / 2 - h * 0.45)}" stroke="#fdf0c4" stroke-width="2.2" stroke-linecap="round"/>` +
-      `<g transform="translate(${f1(-w / 2 + h * 0.6)} 1.5)">${wayArrow(clock.dir, h * 0.31, clock.dir > 0 ? COL.way : COL.wayBack, 3.8)}</g>` +
-      `<text x="${f1(h * 0.42)}" y="${f1(h * 0.2)}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="${f1(h * 0.62)}" fill="#4a2f1c">${label}</text></g>`;
+      `<text x="0" y="${f1(h * 0.2)}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="${f1(h * 0.62)}" fill="#4a2f1c">${label}</text></g>`;
   }
   function hand(style = 0) {
     const L = DIAL - 10, c = CASES[((style % 4) + 4) % 4].hand;
@@ -311,5 +300,5 @@ window.ART = (function () {
     return { svg: s, viewBox: `${-F - 4} ${-F - 4} ${p.w * U + 2 * F + 8} ${p.h * U + 2 * F + 8}` };
   }
 
-  return { phases, scene, clockStyles, plateSpot, gearShine, CASES, U, INK, COL, KR, KT, DIAL, gearPath, gear, crankArm, peg, wayArrow, dial, plate, hand, mark, glint, wall, bell, BELL_BOX, ornament, chipGear };
+  return { phases, scene, clockStyles, plateSpot, gearShine, CASES, U, INK, COL, KR, KT, DIAL, gearPath, gear, crankArm, peg, dial, plate, hand, mark, glint, wall, bell, BELL_BOX, ornament, chipGear };
 })();

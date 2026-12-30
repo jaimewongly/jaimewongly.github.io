@@ -9,7 +9,7 @@
   svg { display: block; background: #ecd3a4; border: 2px solid #7a4e32; border-radius: 10px; }
 </style></head>
 <body>
-<!-- Every drawing in the game, large, for the art review: the three gears and the crank, a clock face each way with its
+<!-- Every drawing in the game, large, for the art review: the three gears and the crank, a clock face with its
      plate, the four clock cases, the room pieces and bench tools (js/room.js), the marks, the pegs, the workshop bell (at rest, the mallet's tap, the sound arcs) and the header ornament. -->
 <div class="row" id="r1"></div><div class="row" id="r2"></div><div class="row" id="r3"></div><div class="row" id="r4"></div><div class="row" id="r5"></div>
 <script src="../js/gears.js"></script>
@@ -29,9 +29,9 @@
   const RB = "background:#6a2c35";
   Object.keys(ROOM.PIECES).forEach((k) => { const P = ROOM.PIECES[k]; document.getElementById("r5").insertAdjacentHTML("beforeend", `<figure><svg style="${RB}" width="${P.w * 1.2}" height="${(P.h + 24) * 1.2}" viewBox="-6 -14 ${P.w + 12} ${P.h + 26}">${P.draw()}</svg><figcaption>${k}</figcaption></figure>`); });
   Object.keys(ROOM.TOOLS).forEach((k) => fig("r5", 140, 100, "-36 -40 72 46", ROOM.TOOLS[k](0, 0), "bench: " + k));
-  fig("r2", 170, 190, "-60 -86 120 134", ART.dial({ dir: 1, k: "s" }) + ART.hand() + ART.plate({ dir: 1, k: "s" }, "x2"), "clock: clockwise x2");
-  fig("r2", 170, 190, "-60 -86 120 134", `<g transform="rotate(0)">${ART.gear("s")}</g>` + ART.dial({ dir: -1, k: "m" }) + `<g transform="rotate(130)">${ART.hand()}</g>` + ART.plate({ dir: -1, k: "m" }, "x1"), "on a small gear: anticlockwise x1");
-  fig("r2", 170, 190, "-60 -86 120 134", ART.dial({ dir: 1, k: "l" }) + `<g transform="rotate(250)">${ART.hand()}</g>` + ART.plate({ dir: 1, k: "l" }, "x\u00bd"), "clockwise x\u00bd");
+  fig("r2", 170, 190, "-60 -86 120 134", ART.dial({ dir: 1, k: "s" }) + ART.hand() + ART.plate({ dir: 1, k: "s" }, "x2"), "clock x2");
+  fig("r2", 170, 190, "-60 -86 120 134", `<g transform="rotate(0)">${ART.gear("s")}</g>` + ART.dial({ dir: -1, k: "m" }) + `<g transform="rotate(130)">${ART.hand()}</g>` + ART.plate({ dir: -1, k: "m" }, "x1"), "on a small gear: x1");
+  fig("r2", 170, 190, "-60 -86 120 134", ART.dial({ dir: 1, k: "l" }) + `<g transform="rotate(250)">${ART.hand()}</g>` + ART.plate({ dir: 1, k: "l" }, "x\u00bd"), "clock x\u00bd");
   fig("r2", 120, 120, "-20 -20 40 40", ART.mark(true), "right");
   fig("r2", 120, 120, "-20 -20 40 40", ART.mark(false), "wrong");
   fig("r2", 120, 120, "-20 -20 40 40", ART.peg(0, 0), "a peg");
