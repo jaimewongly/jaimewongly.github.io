@@ -5,7 +5,7 @@
  * (../dress-up/js/visit.js). When online it always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "beetle-match-v";
 const CACHE = PREFIX + "30";
-const SHELL = [ "./", "../house/css/house-base.css", "index.html", "../house/css/house-frame.css", "css/style.css", "../house/js/house-kit.js", "../house/js/house-icons.js", "js/sound.js", "js/art.js",
+const SHELL = [ "./", "../house/css/house-base.css", "index.html", "../house/css/house-frame.css", "css/style.css", "../house/js/house-kit.js", "../house/js/house-icons.js", "../house/js/find-card.js", "js/sound.js", "js/art.js",
   "js/friends.js", "js/wins.js", "js/game.js", "img/beetles.json", "img/covers.json", "img/art-pack.json", "img/backdrop/forest-floor.svg",
   "img/backdrop/forest-floor-light.svg", "../dress-up/js/visit.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
