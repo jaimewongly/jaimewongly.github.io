@@ -37,9 +37,13 @@
     for (let k = 0; k < v.length; k++) { const i = k - offs[j]; s += ART.tile(g.colX(j), g.slotY(k), v[k], i < 0 || i >= p.rows ? "out" : w[i] ? "glow" : "in"); }
     s += "</g>";
   });
-  s += "</g>" + ART.frameTop(g) + ART.beam(g, p) + p.vines.map((_, j) => ART.hook(g.colX(j))).join("");
+  s += "</g>" + ART.frameTop(g) + "";
   const b = document.getElementById("board");
-  b.setAttribute("viewBox", g.vb);
+  // a cover crop: the beam, one hanging slot above the frame, the frame, one below (the board reads bigger)
+  const y0 = g.win.y - U - 40, y1 = g.win.y + g.win.h + U - 10;
+  // the beam moved down to sit on top of the crop, the vines hanging from it
+  s += `<g transform="translate(0 ${y0 + 6 - (ART.BEAM - 34)})">${ART.beam(g, p)}</g>`;
+  b.setAttribute("viewBox", `${ART.P - 28} ${y0} ${g.W - 2 * (ART.P - 28)} ${y1 - y0}`);   // posts to posts, no bare edge
   b.innerHTML = s;
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { document.title = "ready"; });
 })();

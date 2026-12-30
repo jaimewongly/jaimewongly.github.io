@@ -76,7 +76,7 @@
   let game = null;   // { puzzle, offs, hist, before, hints, moves, solved }
   let geo = null, layers = {}, show = null, busy = false, sel = -1;
   const P = () => game.puzzle;
-  const words = () => V.rowsAt(P(), game.offs).map(WordGrid.isWord);
+  const words = () => V.rowsAt(P(), game.offs).map(WordGrid.isAnswer);
   function persist() { if (game) { store.games[P().diff] = game; saveStore(); } }
   function freshGame(p) { return { puzzle: p, offs: p.start.slice(), hist: [], before: null, hints: 0, moves: 0, solved: false }; }
   let making = 0;
@@ -136,7 +136,7 @@
   const vineG = (j) => layers.vines.querySelector(`.vine-pos[data-j="${j}"]`);
   // tiles show where they hang: in the frame, outside it, or green in a row that reads a word
   function drawTiles(offs = game.offs) {
-    const p = P(), w = V.rowsAt(p, offs).map(WordGrid.isWord);
+    const p = P(), w = V.rowsAt(p, offs).map(WordGrid.isAnswer);
     p.vines.forEach((v, j) => {
       let s = "";
       for (let k = 0; k < v.length; k++) {
@@ -393,7 +393,8 @@
     let s = "";
     for (let k = 0; k < 12; k++) {
       // in the gaps between the vines (and at the sides), never on a letter
-      const x = ART.P + (k % (p.len + 1)) * ART.U + (r() - 0.5) * 6, y = H * (0.4 + r() * 0.5);
+      // over the trellis below the frame, in the gaps between the vines: never on a letter
+      const x = ART.P + (k % (p.len + 1)) * ART.U + (r() - 0.5) * 6, w = geo.win, y = w.y + w.h + 30 + r() * Math.max(10, H - 60 - (w.y + w.h + 30));
       s += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><g class="${still ? "ff-still" : "ff-rise"}" style="animation-delay:${(k * 0.18).toFixed(2)}s"><g class="ff-bob" style="animation-delay:${(-r() * 2).toFixed(2)}s">${ART.firefly(0, 0, 1.7)}</g></g></g>`;
     }
     return s;
@@ -493,7 +494,7 @@
     const p = { seed: 11, rows: 2, len: vines.length, extra: 1, vines };
     const g = ART.geometry(p);
     let s = ART.back(g, p) + ART.frame(g, p);
-    const glowRows = V.rowsAt(p, offs).map((w, i) => (WordGrid.isWord(w) ? i : -1));
+    const glowRows = V.rowsAt(p, offs).map((w, i) => (WordGrid.isAnswer(w) ? i : -1));
     for (let i = 0; i < p.rows; i++) if (glowRows.includes(i)) s += ART.band(g, p, i);
     s += `<clipPath id="sv-vines-mini"><rect x="-20" y="${ART.BEAM - 20}" width="${g.W + 40}" height="${g.H}"/></clipPath><g clip-path="url(#sv-vines-mini)">`;
     vines.forEach((v, j) => {

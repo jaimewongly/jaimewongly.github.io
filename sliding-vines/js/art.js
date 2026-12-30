@@ -9,7 +9,7 @@
   const WOOD = { beam: "#c07f4a", beamD: "#9c6034", beamL: "#d79a62", post: "#b07142", postD: "#8e5530", inside: "#a8693d", insideL: "#b87a4a", grain: "#975c33" };
   const HEDGE = { back: "#4e7a44", leaf: "#5f8d4f", leafD: "#46703d", lat: "#a9744a", latD: "#86552f" };
   const LEAF = { c: "#6fa24f", l: "#8cbc62", d: "#4f7f37" };
-  const STEM = "#5d8b3c";
+  const STEM = "#4a7a33";
   const TILE = { in: CREAM, out: "#e7d6b6", ink: "#5a3a22", outInk: "#80604a", glow: "#e3f4c6", glowInk: "#2f5a26", band: "#9ccf68", bandD: "#7cb24e" };
   const BLOOM = [["#f3a0ae", "#e07688", "#ffe08a"], ["#fbe7c6", "#e9c99a", "#f3b54a"], ["#f6a56f", "#e07c47", "#ffe08a"], ["#c9a6e6", "#a07fc6", "#ffe08a"]];
 

@@ -74,14 +74,18 @@
     }
     return false;
   }
+  // the friendly everyday words the puzzles are built from: only these light a row up (a rarer word still counts
+  // for the one-answer proof, so it can never be part of a different answer)
+  let ASET = null;
+  const isAnswer = (w) => { if (!ASET) { ASET = {}; for (const n of LENS) ASET[n] = new Set(dict().answers[n]); } return !!ASET[w.length] && ASET[w.length].has(w); };
   const isWord = (w) => { const d = dict(); return !!d.words[w.length] && d.words[w.length].has(w); };
 
   // ---------- Sliding Vines ----------
   // rows: words in the window; len: letters in a word (= vines); extra: letters each vine has beyond the window
   const VSIZES = {
     easy: { rows: 3, len: 4, extra: 2, tries: 3, want: "low" },
-    medium: { rows: 4, len: 5, extra: 2, tries: 6, want: "mid" },
-    hard: { rows: 5, len: 5, extra: 2, tries: 12, want: "high" },
+    medium: { rows: 4, len: 5, extra: 3, tries: 6, want: "mid" },
+    hard: { rows: 5, len: 5, extra: 3, tries: 12, want: "high" },
   };
   // decoy letters: common letters, vowels a little more often, so the hanging letters look like they could fit
   const DECOY = "EEEEAAAIIIOOOUTTTNNNSSSRRRLLLDDHCCMMPPBGGYFKW";
@@ -281,7 +285,7 @@
   }
 
   root.WordGrid = {
-    rng, shuffle, isWord, dict,
+    rng, shuffle, isWord, isAnswer, dict,
     vines: { SIZES: VSIZES, generate: vGenerate, rowsAt, count: vCount, tempt: vTempt, valid: vValid },
     square: { SIZES: SSIZES, generate: sGenerate, runs: (p) => runsOf(p.n, p.sol), count: sCount, valid: sValid },
   };

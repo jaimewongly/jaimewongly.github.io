@@ -101,7 +101,7 @@
       + `<path d="M${x - 29} ${y + 31}H${x + 29}" stroke="${state === "glow" ? TILE.glowLine : TILE.line}" stroke-width="4" stroke-linecap="round"/>`
       + `<text x="${x}" y="${y + 19}" text-anchor="middle" font-family="Fredoka, 'Trebuchet MS', sans-serif" font-weight="600" font-size="54" fill="${ink}">${ch}</text>`
       // a seed planted for you: an inner groove and a seedling badge in its corner, so it reads as fixed
-      + (given ? `<rect x="${x - 32}" y="${y - 32}" width="64" height="64" rx="13" fill="none" stroke="${state === "glow" ? "#a9cf86" : "#c9a76e"}" stroke-width="3"/>` + seedling(x - 30, y - 30, 1.15) : "");
+      + (given ? `<rect x="${x - 32}" y="${y - 32}" width="64" height="64" rx="13" fill="none" stroke="${state === "glow" ? "#a9cf86" : "#c9a76e"}" stroke-width="3"/>` + seedling(x - 29, y - 29, 1.4) : "");
   }
   // an empty soil square: a small seed dimple
   function hole(x, y) { return `<ellipse cx="${x}" cy="${y + 2}" rx="11" ry="8" fill="${SOIL.fleck}"/><path d="M${x - 9} ${y - 2}a10 7 0 0 1 18 0" stroke="#9a6c48" stroke-width="2.4" fill="none" stroke-linecap="round"/>`; }

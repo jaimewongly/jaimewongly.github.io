@@ -172,6 +172,8 @@
   // the seed tray: one little compartment per seed; a planted seed leaves its compartment empty
   function drawTray() {
     const p = P(), used = new Set(game.place.filter((t) => t >= 0));
+    // every seed planted: the empty tray fades away (it keeps its room, so the bed doesn't jump)
+    document.querySelector(".tray-wrap").classList.toggle("empty", used.size >= p.tray.length);
     let h = "";
     for (let t = 0; t < p.tray.length; t++) {
       const out = used.has(t);
@@ -445,7 +447,7 @@
     let s = "";
     for (let k = 0; k < 10; k++) {
       // on the lines between the squares (and the planks), never on a letter
-      const x = ART.B + (k % (p.n + 1)) * ART.U + (r() - 0.5) * 6, y = ART.B + r() * (H - 2 * ART.B);
+      const x = ART.B + (k % (p.n + 1)) * ART.U + (r() - 0.5) * 6, y = H * 0.55 + r() * (H * 0.45 - ART.B);   // the lower bed, so they never drift up over the header
       s += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><g class="${still ? "ff-still" : "ff-rise"}" style="animation-delay:${(k * 0.18).toFixed(2)}s"><g class="ff-bob" style="animation-delay:${(-r() * 2).toFixed(2)}s">${ART.firefly(0, 0, 1.6)}</g></g></g>`;
     }
     return s;
