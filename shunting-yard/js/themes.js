@@ -335,6 +335,90 @@ window.RAIL_THEMES = function (K) {
       s += board(Math.max(w * 0.17, 62), h * 0.885, "PLATFORM 1", GREEN) + board(Math.min(w * 0.83, w - 62), h * 0.885, "GOODS YARD", GREEN);
       return s;
     }
+    /* ---------- preview walls for the Heritage line (2026-12-29, ?theme=A1, A2, A3): same yard, a new wall ---------- */
+    const wallBoards = (w, h, post) => {
+      const board = (x, y, text) => T(x, y, (post ? line("M-38 13 V22 M38 13 V22", "#5a4434", 4) : "") + rect(-54, -13, 108, 26, GREEN, 2.2, 5) + rect(-50, -9.5, 100, 19, "none", 0, 3, `stroke="${CREAMY}" stroke-width="1.4"`) +
+        `<text x="0" y="4.8" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="12" letter-spacing="0.8" fill="${CREAMY}">${text}</text>`);
+      return board(Math.max(w * 0.17, 62), h * 0.885, "PLATFORM 1") + board(Math.min(w * 0.83, w - 62), h * 0.885, "GOODS YARD");
+    };
+    // A1. Calgary sandstone: honey, buff and ochre ashlar in courses of a few heights, a carved cornice with dentils, a string course
+    function pageSandstone(w, h) {
+      const r = K.rng(1912);
+      const MORTAR = "#85704f";
+      const cols = ["#cdbf9f", "#c6b896", "#d3c6a6", "#bfb08e", "#c9ba98", "#cdbf9f", "#d8b880", "#d2ae74", "#dcc08e", "#d6b47c", "#cfae7a"];
+      let s = rect(0, 0, w, h, MORTAR);
+      const sill = h * 0.835 - 9;
+      for (let y = 22, row = 0; y < h; row++) {
+        const ch = [26, 22, 30, 24][row % 4];
+        let x = -r() * 40;
+        while (x < w) {
+          const bw = 44 + Math.floor(r() * 4) * 12, v = r();
+          const c = v < 0.04 ? "#cfa868" : cols[Math.floor(r() * cols.length)];
+          // a dressed stone: a smooth drafted margin round a rock-faced middle
+          s += rect(x + 1.5, y + 1.5, bw - 3, ch - 3, "#d9cdb0", 0, 1.2) + rect(x + 4.5, y + 4.5, bw - 9, ch - 9, c, 0, 2);
+          x += bw;
+        }
+        y += ch;
+      }
+      // a clean moulded cornice along the top
+      s += rect(-10, 0, w + 20, 14, "#bfa070", 2) + rect(-10, 14, w + 20, 7, "#ddd0aa", 1.6);
+      // a string course with a cable-carved edge low on the wall, then the platform boards and a carved datestone
+      s += rect(-10, sill, w + 20, 14, "#ddd0aa", 2.4) + line(`M-10 ${f1(sill + 7)} H${w + 10}`, "#b8a478", 1.4);
+      let rope = "";
+      for (let x = -6; x < w + 10; x += 8) rope += `M${x} ${f1(sill + 12)} q4 -4 8 0 `;
+      s += line(rope, "#a88a56", 1.2);
+      const dx = w / 2, dy = h * 0.885;
+      if (w >= 340) s += T(dx, dy, rect(-30, -14, 60, 28, "#ddd0aa", 2, 3) + rect(-26, -10, 52, 20, "none", 0, 2, `stroke="#a88a56" stroke-width="1.2"`) +
+        `<text x="0" y="4.4" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="11.5" letter-spacing="1.2" fill="#6e5434">1912</text>`);
+      return s + wallBoards(w, h);
+    }
+    // A2. Old red brick: weathered red-brown, rust and brown bricks, a few dark clinkers and sun-faded ones, lime-grey mortar
+    function pageOldBrick(w, h) {
+      const r = K.rng(1887);
+      let s = rect(0, 0, w, h, "#b8a688");
+      const cols = ["#9c5a3c", "#8a4f36", "#a86a48", "#965638", "#a26040"];
+      for (let y = 0, row = 0; y < h; y += 13, row++) for (let x = -(row % 2) * 14; x < w; x += 28) {
+        const v = r();
+        const c = v < 0.02 ? "#74462f" : v < 0.08 ? "#b08458" : cols[Math.floor(r() * cols.length)];
+        s += rect(x + 1.2, y + 1.2, 25.6, 10.6, c, 0, 1);
+        if (v >= 0.15 && r() < 0.1) s += rect(x + 4 + r() * 10, y + 3 + r() * 4, 5 + r() * 6, 2, "#a86e4c", 0, 1);
+      }
+      // a plain brick band under the top and a dressed-stone sill low on the wall
+      s += rect(-10, -2, w + 20, 22, "#8a4f36", 2) + rect(-10, 20, w + 20, 5, "#b8a688", 1.4);
+      s += rect(-10, h * 0.835 - 9, w + 20, 14, "#d6c29a", 2.4) + line(`M-10 ${f1(h * 0.835 - 2)} H${w + 10}`, "#b8a27a", 1.4);
+      return s + wallBoards(w, h);
+    }
+    // A3. The Rockies behind the yard: a clear sky, blue-grey peaks with snow (three sisters in the middle), pine slopes,
+    // a glacier-blue lake under the yard and a meadow with the platform boards on posts
+    function pageRockies(w, h) {
+      const r = K.rng(1883);
+      const SKY = "#a9d3e6", SNOWY = "#f4efe4", SNOW_S = "#d9e3ea";
+      let s = rect(0, 0, w, h, SKY);
+      s += [[w * 0.5, 14], [w * 0.88, 222]].map(([x, y]) => T(x, y, path(CLOUD, "#f1ede2", 1.4), 1.2)).join("");
+      // far range, pale blue-grey
+      const peaks = (pts, base, fill, sw) => path(`M-20 ${base} ` + pts.map(([x, y]) => `L${f1(x * w)} ${y}`).join(" ") + ` L${w + 20} ${base} Z`, fill, sw);
+      const caps = (pts, k) => pts.filter((p) => p[2]).map(([x, y]) => { const X = x * w; return path(`M${f1(X - 16 * k)} ${f1(y + 18 * k)} L${f1(X)} ${y} L${f1(X + 18 * k)} ${f1(y + 20 * k)} L${f1(X + 8 * k)} ${f1(y + 15 * k)} L${f1(X + 2 * k)} ${f1(y + 22 * k)} L${f1(X - 6 * k)} ${f1(y + 14 * k)} Z`, SNOWY, 1.2); }).join("");
+      const far = [[-0.06, 60, 0], [0.04, 6, 1], [0.2, 80, 0], [0.3, 10, 1], [0.44, 70, 0], [0.7, 8, 1], [0.8, 74, 0], [0.96, 4, 1], [1.08, 60, 0]];
+      s += peaks(far, 330, "#8fa6bc", 2);
+      s += far.filter((p) => p[2]).map(([x, y]) => path(`M${f1(x * w)} ${y} L${f1(x * w + 44)} ${y + 90} L${f1(x * w + 8)} ${y + 96} Z`, "#7d95ac")).join("") + caps(far, 1.6);
+      // the near range: three sisters, deeper blue-grey, a ridge line of shade
+      const near = [[-0.02, 170, 0], [0.08, 122, 1], [0.2, 176, 0], [0.33, 84, 1], [0.42, 140, 0], [0.5, 70, 1], [0.58, 132, 0], [0.67, 78, 1], [0.78, 160, 0], [0.92, 112, 1], [1.04, 170, 0]];
+      s += peaks(near, 330, "#6f879e", 2.2);
+      s += near.filter((p) => p[2]).map(([x, y]) => path(`M${f1(x * w)} ${y} L${f1(x * w + 34)} ${y + 70} L${f1(x * w + 6)} ${y + 84} Z`, "#5f768c")).join("") + caps(near, 1.3);
+      // pine slopes behind the board's top edge
+      s += path(`M-20 300 C${f1(w * 0.2)} 230 ${f1(w * 0.45)} 262 ${f1(w * 0.62)} 240 C${f1(w * 0.8)} 222 ${f1(w * 0.92)} 250 ${w + 20} 236 L${w + 20} 330 L-20 330 Z`, "#5f8a5a", 2);
+      for (let x = -8; x < w + 20; x += 16 + r() * 8) { const y = 252 + r() * 30 - (x > w * 0.5 && x < w * 0.75 ? 10 : 0); s += pine(x, y + 20, 0.9 + r() * 0.3, r() < 0.5 ? PINES : ["#3f6444", "#527d50", "#6c9762", "#6e4c34"]); }
+      // under the yard: a pine shore, a glacier-blue lake, then the meadow with the boards on posts
+      const ly = h * 0.835 - 12;
+      s += rect(-10, 328, w + 20, ly - 326, "#5f8a5a");
+      for (let x = -6; x < w + 16; x += 14 + r() * 6) s += pine(x, ly - 2, 0.8 + r() * 0.25, PINES);
+      s += rect(-10, ly - 4, w + 20, 28, "#5fb0c4", 2) + line(`M${f1(w * 0.12)} ${f1(ly + 8)} h30 M${f1(w * 0.46)} ${f1(ly + 14)} h40 M${f1(w * 0.76)} ${f1(ly + 7)} h28`, "#bfe3ea", 1.6);
+      s += path(`M-20 ${f1(ly + 22)} C${f1(w * 0.3)} ${f1(ly + 18)} ${f1(w * 0.7)} ${f1(ly + 26)} ${w + 20} ${f1(ly + 20)} L${w + 20} ${h + 10} L-20 ${h + 10} Z`, "#6f9e52", 2);
+      // a few grass tufts in the meadow
+      const tuft = (x, y) => T(x, y, path("M-5 0 L-3 -6 L-1 -1 L0 -8 L1.5 -1 L3.5 -6 L5 0 Z", "#5c8a44"));
+      s += [[0.08, 0.968], [0.31, 0.985], [0.5, 0.925], [0.44, 0.93], [0.56, 0.935], [0.69, 0.99], [0.93, 0.972]].map(([x, y]) => tuft(x * w, y * h)).join("");
+      return s + wallBoards(w, h, true);
+    }
     function countryArt(RY) {
       const P = { sun: "#f6dc94", cloud: "#f6e8d2", far: "#a3c67e", near: "#8db868", water: "#6f9fae", ripple: "#b9d6dc", bank: "#b9ab92", sleeper: "#6e4c36", rail: "#7f7c82", stone: "#cbb690", platform: STONE };
       return country(RY, P, {
@@ -368,8 +452,14 @@ window.RAIL_THEMES = function (K) {
       css: { "--wall": "#b4684f", "--board-ledge": "#7e4232", "--sign": GREEN, "--sign-line": GOLD, "--sign-to": "#f1d27a", "--sign-par": "#e9dcc0", "--sign-lamp": "#24473a" },
       hf: { "--hf-title": GREEN, "--hf-shadow": "#e3c26e" },
       cover: "#b4684f",
+      walls: { sandstone: pageSandstone, oldBrick: pageOldBrick, rockies: pageRockies },
     };
   })();
+  // preview-only variants of the Heritage line: everything from A, only the wall round the page changes
+  const aWall = (name, page, wall, ledge) => Object.assign({}, A, { name, page, css: Object.assign({}, A.css, { "--wall": wall, "--board-ledge": ledge }), cover: wall });
+  const A1 = aWall("A1. Heritage line, sandstone wall", A.walls.sandstone, "#d9ae6a", "#8a6438");
+  const A2 = aWall("A2. Heritage line, old red brick", A.walls.oldBrick, "#9a3f2e", "#5e2a20");
+  const A3 = aWall("A3. Heritage line, Rocky Mountains", A.walls.rockies, "#a9d3e6", "#3f6444");
 
   /* =====================================================================================================
    * B. Mountain yard at golden hour
@@ -639,5 +729,5 @@ window.RAIL_THEMES = function (K) {
     };
   })();
 
-  return { A, B, C };
+  return { A, A1, A2, A3, B, C };
 };
