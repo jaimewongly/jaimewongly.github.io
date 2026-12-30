@@ -3,7 +3,7 @@
 The plant drawings (house/js/plants-*.js) are the SOURCE: some are huge SVG strings (up to ~1 MB), so the museum never
 loads them. This turns each plant into two webp pictures and writes the room's index:
   arcade/img/plants/<id>.webp      the room's picture: the MINI drawing at 1.4 px a plant unit (sharp at 2-3x)
-  arcade/img/plants/<id>-big.webp  the plaque's picture: the full drawing, up to 480 px wide
+  arcade/img/plants/<id>-big.webp  the plaque's picture: the full drawing, up to 480 px wide, with no pot (as in the room)
   arcade/img/plants/<id>-bed.webp  the ROOM's picture, when it differs from the mini: no pot (the plant grows from the room's
                                    own ground: a low heap of loam, sand or moss), no water dish (pond plants stand in the
                                    room's one pond), no loose prop. index: bed (its hash), bedbox (its own box), soil [y, x0, x1]
@@ -37,7 +37,11 @@ try:
             if only and p["id"] not in only and f.exists():
                 data = f.read_bytes(); r = None
             else:
-                r = b.js(f"window.bake({json.dumps(p['id'])}, {'true' if mini else 'false'}, {px}, {maxw})", timeout=120)
+                # the plaque's picture matches the room (2026-12-30): no pot, growing from its heap of ground; pond plants
+                # keep their water there (on a plaque there is no pond round them)
+                bare = None if mini else b.js(f"window.bareOf({json.dumps(p['id'])})")
+                bare = None if bare == "water" or p["id"] == "ghostorchid" else bare   # the ghost orchid keeps its own tree on its plaque
+                r = b.js(f"window.bake({json.dumps(p['id'])}, {'true' if mini else 'false'}, {px}, {maxw}, {json.dumps(bare)})", timeout=120)
                 data = base64.b64decode(r["url"].split(",", 1)[1]); f.write_bytes(data)
             h = hashlib.sha1(data).hexdigest()[:8]
             if mini:

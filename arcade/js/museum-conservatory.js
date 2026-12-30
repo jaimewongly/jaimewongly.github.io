@@ -53,23 +53,27 @@
     { id: "dry", name: "Dry house", sign: "DRY HOUSE" },
     { id: "canopy", name: "Canopy", sign: "CANOPY" },
   ];
-  // bottom up, two or three to a terrace (the order also mixes sizes, colours and shapes along the climb)
+  // bottom up, two or three to a terrace (the order also mixes sizes, colours and shapes along the climb; each zone's top
+  // terraces are low plants, so the baskets hanging from the great tree's limbs above them have room)
   const ORDER = {
     floor: ["bostonfern", "flytrap", "pitcher", "moss", "maidenhair", "caladium", "rafflesia", "sundew", "peacelily", "butterwort",
       "cobralily", "oxalis", "rajah", "ladyslipper", "mimosa", "corpseflower", "africanviolet", "batflower", "zzplant", "pineapple", "sagopalm", "bonsai"],
-    under: ["alocasia", "begonia", "calathea", "monstera", "anthurium", "birdsnestfern", "strelitzia", "christmascactus", "philodendron",
-      "treefern", "gardenia", "heliconia", "camellia", "passionflower", "torchginger", "dancinglady", "hibiscus", "bleedingheart", "banana",
-      "darwinorchid", "jasmine", "coffee", "vanilla", "cacao", "lemon", "plumeria", "moneytree", "papaya", "fiddleleaf", "mango",
-      "rubbertree", "cinnamon", "kapok", "norfolkpine"],
+    under: ["alocasia", "calathea", "monstera", "anthurium", "strelitzia", "philodendron", "treefern", "heliconia", "banana", "gardenia",
+      "torchginger", "camellia", "passionflower", "hibiscus", "cacao", "bleedingheart", "lemon", "coffee", "papaya", "plumeria", "mango",
+      "vanilla", "rubbertree", "jasmine", "fiddleleaf", "cinnamon", "kapok", "norfolkpine", "moneytree", "darwinorchid", "dancinglady",
+      "begonia", "birdsnestfern", "christmascactus"],
     dry: ["goldenbarrel", "echeveria", "agave", "lithops", "saguaro", "haworthia", "bunnyear", "pricklypear", "mooncactus", "aloevera",
       "welwitschia", "resurrection", "stapelia", "kalanchoe", "snakeplant", "jadeplant", "desertrose", "dragonfruit", "ponytailpalm", "baobab", "dragontree", "olive"],
     canopy: ["jadevine", "bamboo", "travellerspalm", "ginkgo", "fanpalm", "stranglerfig", "wollemi", "coconut"],
   };
-  // the pond's planting (x of the plant's middle, its foot's depth below the water line), the epiphytes' perches
-  const POND = { papyrus: [66, 70], lotus: [290, 84], bluelily: [112, 168], waterlily: [248, 196] };
-  const PERCH = ["ghostorchid", "orchid", "bromeliad"];
-  // the hanging plants: x of the hook (canopy: from the dome's ring beam; understory: from the tie-beam), chain length
-  const HANG = { pothos: [44, 26], tillandsia: [122, 70], spanishmoss: [196, 14], pearls: [276, 12], staghorn: [346, 22], hoya: [150, 14], stringofhearts: [246, 26] };
+  // the pond's planting (x of the plant's middle, its foot's depth below the water line)
+  const POND = { papyrus: [66, 70], lotus: [300, 84], bluelily: [104, 178], waterlily: [262, 200] };
+  // THE GREAT TREE (the room's spine, as the Bug Zoo's tree is): its limbs carry the epiphytes and the hanging plants.
+  // where: "up" (the canopy's upper limbs), "low" (the canopy's lower limbs), "under" (the limbs over the understory),
+  // "trunk" (on the trunk itself); side -1 left, 1 right; x of the plant's middle (or its hook); chain length
+  const TREE = { pothos: ["up", -1, 52, 8], tillandsia: ["up", -1, 128, 30], spanishmoss: ["up", 1, 262, 6], pearls: ["up", 1, 334, 16],
+    staghorn: ["trunk", 0, 0, 0], orchid: ["low", -1, 92, 0], bromeliad: ["low", 1, 300, 0], ghostorchid: ["trunk", 0, 0, 0],
+    hoya: ["under", -1, 74, 6], stringofhearts: ["under", 1, 318, 6] };
   const GROUND = { floor: "loam", under: "loam", dry: "sand", canopy: "loam" };
 
   // ---------------- the pictures ----------------
@@ -86,87 +90,83 @@
   function footOf(id) { const p = PL(id), b = boxOf(id); if (p.soil) return p.soil[0]; return p.zone === "pond" ? b[1] - 8 : b[1] - 2; }
 
   // ---------------- the layout ----------------
-  // returns { H, zones: [{ id, y0, y1 }], ledges: [...], spots: { id: { cx, foot, w, h, ff, kind } }, girders, snag, pond, ... }
-  const DOME = 300, BASE = 64, LANE = [[2, 262], [128, 388]], STEP0 = 40, PK = 1.3;   // PK: the pond's plants a little bigger (as before)
+  // the trunk runs up the middle; the terraces stand either side of it, left and right in turn
+  const DOME = 300, BASE = 64, TX = 195, LANE = [[2, 166], [224, 388]], STEP0 = 38, PK = 1.3, CROWN = 250;
+  const tcx = (y) => TX + 16 * Math.sin(y / 380 + .6) + 5 * Math.sin(y / 97);
   function measure(list) {
     const have = new Set(list.map((it) => it.id)), zoneOf = {}; list.forEach((it) => { zoneOf[it.id] = it.zone; });
-    const spots = {}, ledges = [], hangs = { canopy: [], under: [] };
-    // which plants stand on terraces, in order (anything not in ORDER joins the end of its zone)
+    const spots = {}, ledges = [], onTree = [];
     const seq = {}; ["floor", "under", "dry", "canopy"].forEach((z) => {
-      const o = (ORDER[z] || []).filter((id) => have.has(id) && zoneOf[id] === z && !PL(id).hang && !PERCH.includes(id));
-      list.forEach((it) => { if (it.zone === z && !o.includes(it.id) && !PL(it.id).hang && !PERCH.includes(it.id) && !(z === "pond")) o.push(it.id); });
+      const o = (ORDER[z] || []).filter((id) => have.has(id) && zoneOf[id] === z && !TREE[id]);
+      list.forEach((it) => { if (it.zone === z && !o.includes(it.id) && !TREE[it.id]) o.push(it.id); });
       seq[z] = o; });
-    list.forEach((it) => { if (PL(it.id).hang && hangs[it.zone === "canopy" ? "canopy" : "under"]) hangs[it.zone === "canopy" ? "canopy" : "under"].push(it.id); });
+    list.forEach((it) => { if (TREE[it.id]) onTree.push(it.id); });
     const vis = (id) => footOf(id) * K;   // how tall a plant stands above its foot
     // ---- the terraces, bottom up (y grows downwards; the first terrace sits on the pond's back edge at y = 0)
-    let lane = 0, y = 0, zoneTops = {}, zoneBots = {};
-    const R = rnd(1234);
-    ["floor", "under", "dry", "canopy"].forEach((z, zi) => {
+    let lane = 0; const R = rnd(1234);
+    ["floor", "under", "dry", "canopy"].forEach((z) => {
       const ids = seq[z].slice(); let first = true;
-      if (z === "canopy" && have.has("ghostorchid") + have.has("orchid") + have.has("bromeliad") > 0) ids.push("#snag");   // the old tree tops the garden on its side
       while (ids.length) {
-        // fill a terrace: up to three, within the lane's width (the floor's right lane leaves room for the waterfall)
-        const v = R(), [a, b] = lane ? [LANE[1][0] + Math.round((v - .5) * 60), LANE[1][1]] : [LANE[0][0], LANE[0][1] + Math.round((v - .5) * 60)], stream = z === "floor" && lane === 1 && ledges.filter((l) => l.zone === "floor").length < 6;
-        const x0 = a, x1 = stream ? 338 : b, wide = x1 - x0, take = [];
-        if (ids[0] === "#snag") { take.push(ids.shift()); }
-        else { let sum = 0; while (ids.length && ids[0] !== "#snag" && take.length < 3) { const w = boxOf(ids[0])[0] * K * .62; if (take.length && sum + w > wide * .96) break; take.push(ids.shift()); sum += w; } }
-        const snag = take[0] === "#snag", Hv = snag ? 240 : Math.max(...take.map(vis)), inner = snag ? 40 : Math.min(...take.map(vis));
-        // how high: clear the terrace in front in this lane (two down), and the one just below in the middle
+        const v = R(), [a, b] = lane ? [LANE[1][0] + Math.round(v * 10), LANE[1][1]] : [LANE[0][0], LANE[0][1] - Math.round(v * 10)];
+        const stream = z === "floor" && lane === 1 && ledges.filter((l) => l.zone === "floor").length < 7;
+        const x0 = a, x1 = stream ? 318 : b, wide = x1 - x0, take = [];
+        let sum = 0; while (ids.length && take.length < 3) { const w = boxOf(ids[0])[0] * K * .6; if (take.length && sum + w > wide * .98) break; take.push(ids.shift()); sum += w; }
+        const Hv = Math.max(...take.map(vis)), inner = Math.min(...take.map(vis));
+        // how high: clear the terrace in front in this lane (two down), and the one just below
         const p1 = ledges[ledges.length - 1], p2 = ledges[ledges.length - 2];
-        let ly = p1 ? Math.min(p1.y - Math.max(STEP0, p1.inner * .5), p2 ? p2.y - p2.Hv * .9 : Infinity) : 0;
-        if (first && p1) { ly -= 30; }   // room for the zone's sign between zones
-        if (!p1) ly = 0; else if (ledges.length === 1) ly = Math.min(ly, p1.y - 44);
-        const L = { zone: z, lane, x0, x1, y: ly, Hv, inner, ids: snag ? [] : take, snag, seed: R() * 1000, tilt: 4 + R() * 10 };
-        // place: tallest at the wall end
-        if (!snag) {
-          const sorted = take.slice().sort((p, q) => vis(q) - vis(p)), ws = sorted.map((id) => boxOf(id)[0] * K * .62), sum = ws.reduce((s, v) => s + v, 0);
-          const free = Math.max(0, wide - sum), gap = free / (sorted.length + 1);
-          let x = lane ? x1 - gap * (.6 + R() * .5) : x0 + gap * (.6 + R() * .5);
-          sorted.forEach((id, i) => { const wv = ws[i], cx = lane ? x - wv / 2 : x + wv / 2; x += (lane ? -1 : 1) * (wv + gap * (.8 + R() * .4));
-            const [bw, bh] = boxOf(id); spots[id] = { cx, foot: 0, w: bw * K, h: bh * K, ff: footOf(id) / bh, kind: "bed", zone: z, ledge: ledges.length }; });
-        }
+        let ly = p1 ? Math.min(p1.y - Math.max(STEP0, p1.inner * .42), p2 ? p2.y - p2.Hv * .88 : Infinity) : 0;
+        if (first && p1) ly -= 34;   // room for the zone's sign, and a softer change of ground between zones
+        if (ledges.length === 1) ly = Math.min(ly, p1.y - 44);
+        const L = { zone: z, lane, x0, x1, y: ly, Hv, inner, ids: take, seed: R() * 1000, tilt: 3 + R() * 8, hump: 4 + R() * 9, soil: 8 + R() * 12, first };
+        // place: the tallest at the wall end, the shortest by the trunk
+        const sorted = take.slice().sort((p, q) => vis(q) - vis(p)), ws = sorted.map((id) => boxOf(id)[0] * K * .6), tot = ws.reduce((s, v) => s + v, 0);
+        const free = Math.max(0, wide - tot), gap = free / (sorted.length + 1);
+        let x = lane ? x1 - gap * (.5 + R() * .5) : x0 + gap * (.5 + R() * .5);
+        sorted.forEach((id, i) => { const wv = ws[i], cx = lane ? x - wv / 2 : x + wv / 2; x += (lane ? -1 : 1) * (wv + gap * (.8 + R() * .4));
+          const [bw, bh] = boxOf(id); spots[id] = { cx, foot: 0, w: bw * K, h: bh * K, ff: footOf(id) / bh, kind: "bed", zone: z, ledge: ledges.length }; });
         ledges.push(L); lane = 1 - lane; first = false;
-      }
-      zoneBots[z] = zi; });
-    // the ground line of a terrace at x (a gentle slope down towards the inner end, a soft wave)
-    const groundY = (L, x) => { const t = L.lane ? (L.x1 - x) / (L.x1 - L.x0) : (x - L.x0) / (L.x1 - L.x0); return L.y + L.tilt * Math.max(0, Math.min(1, t)) + 3.2 * Math.sin(x / 29 + L.seed); };
-    // shift everything so the top of the garden sits under the dome, with the canopy's hangers' room
-    const topPlant = Math.min(...ledges.map((L) => L.y - L.Hv)), hangRoom = hangs.canopy.length ? Math.max(...hangs.canopy.map((id) => (HANG[id] || [0, 20])[1] + boxOf(id)[1] * K)) - 30 : 20;
-    const dy = DOME + hangRoom - topPlant;
+      } });
+    // the ground line of a terrace at x: a mound (higher in its middle), a gentle slope down to the trunk, a soft wave
+    const groundY = (L, x) => { const t = Math.max(0, Math.min(1, L.lane ? (L.x1 - x) / (L.x1 - L.x0) : (x - L.x0) / (L.x1 - L.x0)));
+      return L.y + L.tilt * t - L.hump * Math.sin(Math.PI * Math.min(1, t * 1.15)) + 2.4 * Math.sin(x / 27 + L.seed); };
+    // shift everything so the garden's top sits under the great tree's crown, and the crown under the dome
+    const topPlant = Math.min(...ledges.map((L) => L.y - L.Hv)), dy = DOME + CROWN - topPlant;
     ledges.forEach((L) => { L.y += dy; });
     Object.keys(spots).forEach((id) => { const sp = spots[id], L = ledges[sp.ledge]; sp.foot = groundY(L, sp.cx) + 1.5; });
-    // the zones: each from its lowest terrace's front up to its highest terrace's back (the pond below the first terrace)
     const zl = (z) => ledges.filter((L) => L.zone === z);
-    const pondTop = dy + 40, pondH = 250, H = pondTop + pondH + BASE;
+    const pondTop = dy + 40, pondH = 260, H = pondTop + pondH + BASE;
     const zones = []; let below = pondTop;
     zones.push({ id: "pond", y0: pondTop - 8, y1: pondTop + pondH });
-    ["floor", "under", "dry", "canopy"].forEach((z) => { const ls = zl(z); const top = ls.length ? Math.min(...ls.map((L) => L.y)) - 26 : below - 60;
+    ["floor", "under", "dry", "canopy"].forEach((z) => { const ls = zl(z); const top = ls.length ? Math.min(...ls.map((L) => L.y)) - 28 : below - 60;
       zones.push({ id: z, y0: z === "canopy" ? DOME - 20 : top, y1: below }); below = top; });
     zones.forEach((z) => { const d = ZONES.find((q) => q.id === z.id); z.name = d.name; z.sign = d.sign; });
-    // the old mossy tree (the snag): its trunk, branch and the epiphytes' perches
-    let snag = null; const sl = ledges.find((L) => L.snag);
-    if (sl) { const tx = sl.lane ? 330 : 64, sd = sl.lane ? -1 : 1, gy = groundY(sl, tx);
-      snag = { tx, sd, gy, top: gy - 170, by: gy - 128, bx1: tx + sd * 196, L: sl };
-      const at = (id, cx, footY, kind) => { if (!have.has(id)) return; const [bw, bh] = boxOf(id); spots[id] = { cx, foot: footY, w: bw * K, h: bh * K, ff: footOf(id) / bh, kind, zone: "canopy" }; };
-      const brY = (x) => snag.by - 6 * Math.abs(x - tx) / 196 + 1;   // the branch rises a little to its tip
-      at("orchid", tx + sd * 86, brY(tx + sd * 86) - 4, "perch");
-      at("bromeliad", tx + sd * 160, brY(tx + sd * 160) - 4, "perch");
-      // the ghost orchid's roots (box 70,105) cling to the trunk
-      if (have.has("ghostorchid")) { const [bw, bh] = boxOf("ghostorchid"); spots.ghostorchid = { cx: tx + (bw / 2 - 70) * K, foot: gy - 66 + (bh - 105) * K, w: bw * K, h: bh * K, ff: 1, kind: "trunk", zone: "canopy" }; }
-    }
-    // the hangers: canopy from the dome's ring beam, understory from the tie-beam at the understory's top
-    const girders = [];
-    const zU = zones.find((z) => z.id === "under");
-    if (hangs.under.length && zU) girders.push({ y: zU.y0 + 18, zone: "under" });
-    const hangAt = (id, beamY) => { const [bw, bh] = boxOf(id), [hx, ch] = HANG[id] || [60 + 70 * (Object.keys(spots).length % 4), 20];
-      const g = (PL(id).grow || 0) * K;   // the picture grew above its hook: lift it so the chain still meets the hook
-      spots[id] = { cx: hx, foot: beamY + ch + bh * K - g, top: beamY + ch, beam: beamY, w: bw * K, h: bh * K, ff: 1, kind: "hang", zone: zoneOf[id] }; };
-    hangs.canopy.forEach((id) => hangAt(id, DOME - 4));
-    hangs.under.forEach((id) => hangAt(id, girders[0].y + 4));
+    // ---- the great tree: the trunk from the pond's back edge to the crown; limbs out to both sides
+    const zU = zones.find((z) => z.id === "under"), zD = zones.find((z) => z.id === "dry");
+    const yLow = DOME + CROWN - 18, yUp = DOME + 52, yUnder = zU.y0 + 22;
+    const limbs = [
+      { key: "up", side: -1, y: yUp, len: 190, rise: 26 }, { key: "up", side: 1, y: yUp + 10, len: 190, rise: 22 },
+      { key: "low", side: -1, y: yLow, len: 150, rise: 18 }, { key: "low", side: 1, y: yLow - 8, len: 150, rise: 16 },
+      { key: "under", side: -1, y: yUnder, len: 160, rise: 14 }, { key: "under", side: 1, y: yUnder + 6, len: 150, rise: 12 },
+      { key: "mid", side: 1, y: Math.round((zD.y0 + zD.y1) / 2), len: 60, rise: 30, stub: 1 }, { key: "mid", side: -1, y: Math.round((zU.y0 + zU.y1) / 2), len: 54, rise: 26, stub: 1 },
+    ];
+    // a limb's top (or underside) at x
+    const limbY = (lb, x) => { const t = Math.max(0, Math.min(1, Math.abs(x - tcx(lb.y)) / lb.len)); return lb.y - lb.rise * Math.pow(t, 1.3); };
+    const limbW = (lb, x) => { const t = Math.max(0, Math.min(1, Math.abs(x - tcx(lb.y)) / lb.len)); return (lb.stub ? 14 : 22) * (1 - t * .66); };
+    onTree.forEach((id) => {
+      const [where, side, x, ch] = TREE[id], [bw, bh] = boxOf(id), lb = limbs.find((q) => q.key === where && q.side === side);
+      if (where === "trunk") {   // the ghost orchid's roots (box 70,105) cling to the trunk; the staghorn hangs on a nail in it
+        if (id === "ghostorchid") { const y = yLow + 120; spots[id] = { cx: tcx(y) + (bw / 2 - 70) * K, foot: y + (bh - 105) * K, w: bw * K, h: bh * K, ff: 1, kind: "trunk", zone: zoneOf[id] }; }
+        else { const y = yUp + 60, g = (PL(id).grow || 0) * K; spots[id] = { cx: tcx(y), foot: y + bh * K - g, top: y, beam: y, nail: 1, w: bw * K, h: bh * K, ff: 1, kind: "hang", zone: zoneOf[id] }; }
+        return; }
+      if (!lb) return;
+      if (PL(id).hang) { const beam = limbY(lb, x) + limbW(lb, x) / 2, g = (PL(id).grow || 0) * K;
+        spots[id] = { cx: x, foot: beam + ch + bh * K - g, top: beam + ch, beam, w: bw * K, h: bh * K, ff: 1, kind: "hang", zone: zoneOf[id] }; }
+      else { const ff = footOf(id) / bh; spots[id] = { cx: x, foot: limbY(lb, x) - limbW(lb, x) / 2 + 3, w: bw * K, h: bh * K, ff, kind: "perch", zone: zoneOf[id] }; }
+    });
     // the pond's plants
-    list.forEach((it) => { if (it.zone !== "pond") return; const [bw, bh] = boxOf(it.id), [x, d] = POND[it.id] || [60 + 80 * (Object.keys(POND).length % 4), 60];
+    list.forEach((it) => { if (it.zone !== "pond") return; const [bw, bh] = boxOf(it.id), [x, d] = POND[it.id] || [60 + 60 * (Object.keys(spots).length % 5), 120];
       spots[it.id] = { cx: x, foot: pondTop + d, w: bw * K * PK, h: bh * K * PK, ff: footOf(it.id) / bh, kind: "pond", zone: "pond" }; });
-    return { H, zones, ledges, spots, girders, snag, pondTop, pondH, groundY };
+    return { H, zones, ledges, spots, limbs, limbY, limbW, pondTop, pondH, groundY };
   }
 
   // ---------------- the scene (one still SVG behind the plants) ----------------
@@ -183,7 +183,7 @@
     return s;
   }
   // the zones' light: pale gold at the top, sandy for the Dry House, deeper greens down to the pond (the glass behind)
-  const SKY = { canopy: "#e9f0d4", dry: "#f3e1bd", under: "#cfe0c2", floor: "#b3cfaa", pond: "#a9cbbf" };
+  const SKY = { canopy: "#e2ebc6", dry: "#f3e1bd", under: "#cfe0c2", floor: "#b3cfaa", pond: "#a9cbbf" };
   const MIST = { canopy: ["#d3e2b9", "#c3d7a6"], dry: ["#e7cf9f", "#dcbf8a"], under: ["#b4d1a4", "#a3c595"], floor: ["#95bb8c", "#86af7f"], pond: ["#8fbcaa", "#82b19f"] };
 
   function scene(M, o) {
@@ -191,17 +191,17 @@
     s += `<rect width="${W}" height="${H}" fill="#cfe5ec"/>`;
     // the glass walls' light by zone, with wavy boundaries (no bands)
     M.zones.slice().reverse().forEach((z) => { const y0 = z.id === "canopy" ? DOME - 10 : z.y0;
-      let d = `M0,${n1(y0)}`; for (let x = 0; x <= W; x += 39) d += ` L${x},${n1(y0 + 10 * Math.sin(x / 50 + z.y0))}`; d += ` V${H} H0Z`;
+      let d = `M0,${n1(y0)}`; for (let x = 0; x <= W; x += 39) d += ` L${x},${n1(y0 + 14 * Math.sin(x / 50 + z.y0))}`; d += ` V${H} H0Z`;
       s += `<path d="${d}" fill="${SKY[z.id]}"/>`; });
     s += glass(M) + mist(M, R);
     // the light pouring down from the dome (flat pale shafts)
     s += `<path d="M118,150 L196,150 L360,${DOME + 1500} L196,${DOME + 1500} Z M232,160 L262,160 L390,${DOME + 800} L346,${DOME + 900} Z M58,190 L92,182 L130,${DOME + 900} L40,${DOME + 860} Z" fill="#fbe9b8" opacity=".3"/>`;
-    s += dome();
-    // the terraces, back (top) to front (bottom), each with its stair down to the one below
+    s += dome() + crown(M, rnd(808), true);
+    // the terraces, back (top) to front (bottom)
     const L = M.ledges;
-    for (let i = L.length - 1; i >= 0; i--) { s += bank(L[i], M, i); if (L[i].snag && M.snag) s += snagArt(M.snag); if (i > 0 && i % 2) s += stair(L[i], L[i - 1], M); }
-    // the tie-beams over the understory (in front of the terraces behind them, behind the plants)
-    M.girders.forEach((g) => { s += girder(g.y); });
+    for (let i = L.length - 1; i >= 0; i--) s += bank(L[i], M, i);
+    // the great tree up the middle, its limbs, and the leaves at their tips
+    s += tree(M) + crown(M, rnd(909), false);
     s += waterfall(M) + pond(M) + fountain(M);
     return `<svg class="cv-bg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMin meet">${s}</svg>`;
   }
@@ -255,53 +255,50 @@
     s += `<path d="${lace}" fill="none" stroke="${INK}" stroke-width="3.2"/><path d="${lace}" fill="none" stroke="${IRON}" stroke-width="1.5"/>`;
     return s;
   }
-  // an iron tie-beam across the glasshouse with a lacy truss under it (the understory's baskets hang from it)
-  function girder(y) {
-    let s = `<rect x="0" y="${y - 4}" width="${W}" height="8" fill="${IRON}" ${S(2.2)}/>`;
-    let tr = ""; for (let x = 0; x < W; x += 26) tr += `M${x},${y + 4} L${x + 13},${y + 14} L${x + 26},${y + 4} `;
-    s += `<path d="${tr}M0,${y + 14} H${W}" fill="none" stroke="${INK}" stroke-width="3"/><path d="${tr}M0,${y + 14} H${W}" fill="none" stroke="${IRON}" stroke-width="1.4"/>`;
-    return s;
-  }
   // a terrace: its top (moss, loam or sand), its face (earth, a dry-stone wall, sandstone) running down out of sight
   const GCOL = {
     floor: { top: "#86ac5c", top2: "#9cbf6c", face: "#58794a", leaf: ["#4b6a40", "#679055"], rock: "#a89f90", rock2: "#c2baa9" },
     under: { top: "#86ac5c", top2: "#9cbf6c", face: "#64875a", leaf: ["#56784d", "#76a065"], rock: "#b5a58c", rock2: "#cdbfa5" },
     dry: { top: "#e8cb92", top2: "#f1dbad", face: "#d6aa72", face2: "#c39461", rock: "#d4a06a", rock2: "#e6bc86" },
-    canopy: { top: "#8fb565", top2: "#a6c87a", face: "#759a63", leaf: ["#668a55", "#88ad72"], rock: "#b5a58c", rock2: "#cdbfa5" },
+    canopy: { top: "#8fb565", top2: "#a6c87a", face: "#6c925a", leaf: ["#5f854f", "#80a76b"], rock: "#b5a58c", rock2: "#cdbfa5" },
   };
   function bank(L, M, i) {
-    const C = GCOL[L.zone], R = rnd(Math.round(L.seed * 97) + 11), g = (x) => M.groundY(L, x), depth = 150;
-    const wallEnd = L.lane ? W + 6 : -6, innerX = L.lane ? L.x0 : L.x1, dir = L.lane ? -1 : 1;
+    const C = GCOL[L.zone], R = rnd(Math.round(L.seed * 97) + 11), g = (x) => M.groundY(L, x), L2 = M.ledges[i - 2];
+    const depth = L2 ? Math.max(46, L2.y - L.y + 30) : 170;   // down to just behind the terrace in front of it in this lane
+    const wallEnd = L.lane ? W + 6 : -6, innerX = TX + (L.lane ? -8 : 8), dir = L.lane ? -1 : 1;
     // the lip from the wall to the inner end, then a rounded end going down, then back along the bottom
     const top = []; for (let k = 0; k <= 12; k++) { const x = wallEnd + (innerX - wallEnd) * k / 12; top.push([x, g(Math.max(L.x0, Math.min(L.x1, x)))]); }
     const e = top[top.length - 1], body = top.concat([[e[0] + dir * 12, e[1] + 14], [e[0] + dir * 8, e[1] + depth * .6], [e[0] - dir * 6, e[1] + depth], [wallEnd, e[1] + depth]]);
     let s = `<path d="${smooth(body, true)}" fill="${C.face}" ${S(2.2)}/>`;
     // the face's texture: a dry-stone wall (understory), sandstone strata (dry), roots and pebbles (floor, canopy)
     const clipId = `cvB${i}`; let tex = "";
-    if (L.zone === "dry") { for (let r = 0; r < 5; r++) { const yy = e[1] + 14 + r * 20; tex += `<path d="M-10,${n1(yy)} C100,${n1(yy - 6)} 220,${n1(yy + 6)} 400,${n1(yy - 3)}" fill="none" stroke="${C.face2}" stroke-width="2" opacity=".7"/>`; }
-      for (let k = 0; k < 4; k++) { const x = R() * W, yy = e[1] + 20 + R() * 80; tex += `<ellipse cx="${n1(x)}" cy="${n1(yy)}" rx="${n1(4 + R() * 4)}" ry="2.4" fill="${C.rock2}"/>`; } }
+    if (L.zone === "dry") {   // warm sandstone: a few darker patches and pebbles (no lines)
+      for (let k = 0; k < 4; k++) { const x = R() * W, yy = e[1] + 22 + R() * depth * .7; tex += `<path d="M${n1(x - 18)},${n1(yy)} q18,-8 36,0 q-18,6 -36,0Z" fill="${C.face2}" opacity=".6"/>`; }
+      for (let k = 0; k < 5; k++) { const x = R() * W, yy = e[1] + 16 + R() * depth * .8; tex += `<ellipse cx="${n1(x)}" cy="${n1(yy)}" rx="${n1(3 + R() * 4)}" ry="2.2" fill="${C.rock2}"/>`; } }
     else {
       // undergrowth: soft leaves (no outline) filling the bank, darker than the specimens so they stand out
-      for (let k = 0; k < 16; k++) { const x = (L.lane ? innerX : wallEnd) + R() * (L.x1 - L.x0 + 20) * (L.lane ? 1 : 1), yy = e[1] + 26 + R() * 110;
-        tex += backLeaf(x, yy, -90 + (R() - .5) * 150, 22 + R() * 26, 6 + R() * 5, C.leaf[k % 2]); }
-      // the soil under the lip, roots poking out of it, and on some understory terraces a low dry-stone wall
-      const soil = top.map((p) => [p[0], p[1] + 2]).concat(top.slice().reverse().map((p, k) => [p[0], p[1] + 15 + 3 * Math.sin(k * 1.7 + L.seed)]));
+      for (let k = 0; k < 14; k++) { const x = Math.min(wallEnd, innerX) + R() * Math.abs(innerX - wallEnd), yy = e[1] + 24 + R() * (depth - 20);
+        tex += backLeaf(x, yy, -90 + (R() - .5) * 150, 20 + R() * 26, 6 + R() * 5, C.leaf[k % 2]); }
+      // the soil under the lip (its depth varies terrace to terrace), roots poking out of it
+      const soil = top.map((p) => [p[0], p[1] + 2]).concat(top.slice().reverse().map((p, k) => [p[0], p[1] + L.soil + 3 * Math.sin(k * 1.7 + L.seed)]));
       tex += `<path d="${smooth(soil, true)}" fill="#6b4a34"/>`;
-      if (L.zone === "under" && i % 3 === 0) { const yy = e[1] + 8; for (let r = 0; r < 2; r++) for (let x = (r % 2) * 17 - 30; x < W + 30; x += 33 + R() * 6) tex += `<rect x="${n1(x)}" y="${n1(Math.min(top[0][1], e[1]) + 6 + r * 13)}" width="${n1(30 + R() * 5)}" height="12" rx="5" fill="${R() < .5 ? C.rock : C.rock2}" ${S(1.5)}/>`; }
-      else for (let k = 0; k < 3; k++) { const x = L.x0 + R() * (L.x1 - L.x0), yy = M.groundY(L, Math.max(L.x0, Math.min(L.x1, x))) + 12; tex += `<path d="M${n1(x)},${n1(yy)} q${n1(4 + R() * 6)},${n1(8 + R() * 6)} ${n1(2 + R() * 10)},${n1(18 + R() * 10)}" fill="none" stroke="#8a6448" stroke-width="2.4" stroke-linecap="round"/>`; } }
+      for (let k = 0; k < 3; k++) { const x = L.x0 + R() * (L.x1 - L.x0), yy = M.groundY(L, x) + L.soil - 2; tex += `<path d="M${n1(x)},${n1(yy)} q${n1(4 + R() * 6)},${n1(8 + R() * 6)} ${n1(2 + R() * 10)},${n1(18 + R() * 10)}" fill="none" stroke="#8a6448" stroke-width="2.4" stroke-linecap="round"/>`; } }
     s += `<clipPath id="${clipId}"><path d="${smooth(body, true)}"/></clipPath><g clip-path="url(#${clipId})">${tex}</g><path d="${smooth(body, true)}" fill="none" ${S(2.2)}/>`;
     // the top: a band of moss (or sand) along the lip, then tufts and stones on it
     const band = top.map((p) => [p[0], p[1] - 3]).concat(top.slice().reverse().map((p, k) => [p[0], p[1] + 6 + 2 * Math.sin(k)]));
     s += `<path d="${smooth(band, true)}" fill="${C.top}"/><path d="${smooth(top.map((p) => [p[0], p[1] - 3]), false)}" fill="none" ${S(2)}/>`;
     s += `<path d="${smooth(top.slice(1, -1).map((p, k) => [p[0], p[1] - 1 + (k % 2)]), false)}" fill="none" stroke="${C.top2}" stroke-width="2" stroke-linecap="round"/>`;
     // a rounded end stone where the terrace stops, a few boulders and tufts along the lip
-    s += boulder(e[0] - dir * 8, e[1] + 6, 13 + R() * 4, C, R);
-    if (L.zone === "dry") { for (let k = 0; k < 2; k++) { const x = L.x0 + 20 + R() * (L.x1 - L.x0 - 40); s += boulder(x, g(x) + 9, 9 + R() * 6, C, R); } }
-    else for (let k = 0; k < 5; k++) { const x = L.x0 + 10 + R() * (L.x1 - L.x0 - 20); s += tuft(x, g(x) + 4, L.zone, R); }
+    if (R() < .5) s += boulder(L.lane ? L.x1 - 10 - R() * 40 : L.x0 + 10 + R() * 40, e[1] + 4, 9 + R() * 4, C, R, true);
+    if (L.zone === "dry") { const we = L.lane ? W - 14 : 14; s += boulder(we, e[1] - (L.lane ? 0 : 0) + 18 + R() * 6, 20 + R() * 8, C, R, true) + boulder(we + (L.lane ? -30 : 30), e[1] + 26, 12 + R() * 4, C, R, true);
+      for (let k = 0; k < 2; k++) { const x = L.x0 + 20 + R() * (L.x1 - L.x0 - 40); s += boulder(x, g(x) + 9, 8 + R() * 5, C, R, true); }
+      if (L.first) for (let k = 0; k < 4; k++) { const x = L.x0 + 10 + R() * (L.x1 - L.x0 - 20); s += tuft(x, g(x) + 4, "floor", R); } }
+    else for (let k = 0; k < 4; k++) { const x = L.x0 + 10 + R() * (L.x1 - L.x0 - 20); s += tuft(x, g(x) + 4, L.zone, R); }
     return s;
   }
-  function boulder(x, y, r, C, R) {
-    const P = []; for (let k = 0; k < 9; k++) { const a = Math.PI + Math.PI * k / 8; P.push([x + Math.cos(a) * r * (1 + (R() - .5) * .18), y + Math.sin(a) * r * .72 * (1 + (R() - .5) * .2)]); }
+  function boulder(x, y, r, C, R, low) {
+    if (low) r *= 1.2;
+    const P = []; for (let k = 0; k < 9; k++) { const a = Math.PI + Math.PI * k / 8; P.push([x + Math.cos(a) * r * (1 + (R() - .5) * .18), y + Math.sin(a) * r * (low ? .5 : .72) * (1 + (R() - .5) * .2)]); }
     P.push([x + r * .9, y + r * .18], [x - r * .9, y + r * .18]);
     return `<path d="${smooth(P, true)}" fill="${C.rock}" ${S(2)}/><path d="M${n1(x - r * .5)},${n1(y - r * .38)} q${n1(r * .3)},${n1(-r * .2)} ${n1(r * .62)},${n1(-r * .1)}" fill="none" stroke="${C.rock2}" stroke-width="2.4" stroke-linecap="round"/>`;
   }
@@ -311,33 +308,58 @@
     for (let k = -2; k <= 2; k++) d += `M${n1(x + k * 1.6)},${n1(y)} q${n1(k * 1.4)},-4 ${n1(k * 2.6 + (R() - .5) * 2)},${n1(-7 - R() * 4)} `;
     return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${R() < .5 ? c : c2}" stroke-width="1.5" stroke-linecap="round"/>`;
   }
-  // the stone stair from a terrace down to the one below it, in the middle where the two lanes meet
-  function stair(up, down, M) {
-    const x = 192 + 34 * Math.sin(up.seed * 3.1), y0 = M.groundY(up, x), y1 = M.groundY(down, x), n = Math.max(2, Math.round((y1 - y0) / 14));
-    if (y1 - y0 < 18 || up.zone !== down.zone && up.zone === "canopy") return "";
-    const C = GCOL[up.zone], stone = up.zone === "dry" ? "#e6c896" : "#cfc6b4", stone2 = up.zone === "dry" ? "#d0ae78" : "#b3a995";
+  // THE GREAT TREE: an old fig whose fluted trunk climbs the whole glasshouse from the pond's back edge to the crown
+  const BARK = "#9a7656", BARK2 = "#7f5f43", BARK3 = "#b8956c", MOSS = "#86ac5c", MOSS2 = "#9cbf6c";
+  function tree(M) {
+    const yTop = DOME + 30, yBot = M.pondTop + 16, hw = (y) => (20 + 14 * Math.max(0, (y - yTop) / (yBot - yTop))) * (1 + .07 * Math.sin(y / 83) + .05 * Math.sin(y / 31)) + 12 * Math.pow(Math.max(0, (y - yBot + 260) / 260), 2);
+    const Lp = [], Rp = []; for (let y = yTop; y <= yBot; y += 40) { Lp.push([tcx(y) - hw(y), y]); Rp.push([tcx(y) + hw(y), y]); }
+    Lp.push([tcx(yBot) - hw(yBot), yBot]); Rp.push([tcx(yBot) + hw(yBot), yBot]);
     let s = "";
-    for (let k = 0; k < n; k++) { const t = (k + .5) / n, yy = y0 + (y1 - y0) * t, xx = x + (up.lane ? 1 : -1) * 22 * (t - .5), w = 34 - 6 * Math.abs(t - .5);
-      s += `<path d="M${n1(xx - w / 2)},${n1(yy - 3)} h${n1(w)} v7 h${n1(-w)}Z" fill="${stone2}" ${S(1.8)}/><path d="M${n1(xx - w / 2)},${n1(yy - 6)} h${n1(w)} v4 h${n1(-w)}Z" fill="${stone}" ${S(1.8)}/>`; }
-    return s + (C ? "" : "");
-  }
-  // the old mossy tree in the canopy: a trunk from its terrace up, one long branch out over the garden, moss on top
-  function snagArt(T) {
-    const { tx, sd, gy, top, by, bx1 } = T, col = "#8c6a44", col2 = "#a88458", moss = "#86ac5c", moss2 = "#9cbf6c";
-    const trunk = [[tx - 15, gy + 4], [tx - 13, gy - 60], [tx - 11, by - 8], [tx - 7, top + 6], [tx, top - 4], [tx + 7, top + 6], [tx + 11, by - 8], [tx + 13, gy - 60], [tx + 16, gy + 4]];
-    let s = `<path d="${smooth(trunk, true)}" fill="${col}" ${S(2.4)}/><path d="M${tx - 4},${gy} C${tx - 6},${gy - 60} ${tx - 2},${by} ${tx - 3},${top + 10} M${tx + 6},${gy - 4} C${tx + 7},${gy - 50} ${tx + 4},${by + 20} ${tx + 5},${by - 20}" fill="none" stroke="${col2}" stroke-width="2.2" stroke-linecap="round"/>`;
-    // roots spreading onto the terrace
-    s += `<path d="M${tx - 14},${gy} q-12,2 -22,8 M${tx + 15},${gy} q12,3 20,9" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M${tx - 14},${gy} q-12,2 -22,8 M${tx + 15},${gy} q12,3 20,9" fill="none" stroke="${col}" stroke-width="4.2" stroke-linecap="round"/>`;
-    // the branch: thick at the trunk, thinning to its tip, rising a little, a stub on the other side
-    const br = [[tx + sd * 4, by + 8], [tx + sd * 60, by + 6], [tx + sd * 130, by + 1], [bx1, by - 6], [bx1 + sd * 4, by - 10], [bx1 - sd * 2, by - 13], [tx + sd * 130, by - 7], [tx + sd * 60, by - 8], [tx + sd * 4, by - 14]];
-    s += `<path d="${smooth(br, true)}" fill="${col}" ${S(2.4)}/><path d="M${tx + sd * 20},${by - 2} C${tx + sd * 80},${by - 2} ${tx + sd * 140},${by - 4} ${bx1 - sd * 10},${by - 8}" fill="none" stroke="${col2}" stroke-width="2" stroke-linecap="round"/>`;
-    s += `<path d="M${tx - sd * 8},${by - 40} q${-sd * 18},-6 ${-sd * 30},-22" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M${tx - sd * 8},${by - 40} q${-sd * 18},-6 ${-sd * 30},-22" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round"/>`;
-    // moss along the branch's top and on the trunk, and a hanging fringe of moss
-    const mz = [[tx + sd * 10, by - 13], [tx + sd * 60, by - 12], [tx + sd * 130, by - 10], [bx1 - sd * 6, by - 14]];
-    s += `<path d="${smooth(mz, false)}" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="${smooth(mz, false)}" fill="none" stroke="${moss}" stroke-width="4.4" stroke-linecap="round"/>`;
-    for (let k = 1; k < 6; k++) { const x = tx + sd * k * 32, y = by + 6 - k * .6; s += `<path d="M${n1(x)},${n1(y)} q2,8 -1,${n1(12 + (k % 3) * 5)}" fill="none" stroke="${moss2}" stroke-width="2" stroke-linecap="round"/>`; }
-    s += `<path d="M${tx - 13},${gy - 30} q8,-14 4,-34 M${tx + 12},${by + 30} q-6,-10 -2,-26" fill="none" stroke="${moss}" stroke-width="4" stroke-linecap="round"/>`;
+    // the buttress roots spreading into the pond's back bank
+    [[-1, 96, 16], [-1, 56, 28], [1, 62, 26], [1, 100, 14]].forEach(([sd, dx, dd]) => { const x = tcx(yBot), d = `M${n1(x + sd * 22)},${n1(yBot - 70)} C${n1(x + sd * 22)},${n1(yBot - 10)} ${n1(x + sd * dx * .7)},${n1(yBot)} ${n1(x + sd * dx)},${n1(yBot + dd)}`;
+      s += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="19" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${BARK}" stroke-width="14.4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${BARK3}" stroke-width="2" stroke-linecap="round" transform="translate(${-sd * 1.5},-2)"/>`; });
+    // the limbs
+    M.limbs.forEach((lb) => { const x0 = tcx(lb.y), sd = lb.side, A = [], B = [];
+      for (let t = 0; t <= 1.0001; t += .1) { const x = x0 + sd * lb.len * t, y = M.limbY(lb, x), w = M.limbW(lb, x) / 2; A.push([x, y - w]); B.push([x, y + w]); }
+      const e = A[A.length - 1], d = `M${n1(x0)},${n1(A[0][1] - 8)} ` + smooth(A, false).replace(/^M[^C]*/, "") + ` Q${n1(e[0] + sd * 4)},${n1((e[1] + B[B.length - 1][1]) / 2)} ${n1(B[B.length - 1][0])},${n1(B[B.length - 1][1])} ` + smooth(B.slice().reverse(), false).replace(/^M[^C]*/, "") + ` L${n1(x0)},${n1(B[0][1] + 10)}Z`;
+      s += `<path d="${d}" fill="${BARK}" ${S(2.4)}/><path d="${smooth(A.slice(1, -1).map((p) => [p[0], p[1] + 3.4]), false)}" fill="none" stroke="${BARK3}" stroke-width="2" stroke-linecap="round"/>`;
+      if (!lb.stub) { const mz = A.slice(1, -1).map((p) => [p[0], p[1] + 1]); s += `<path d="${smooth(mz, false)}" fill="none" stroke="${INK}" stroke-width="6.4" stroke-linecap="round"/><path d="${smooth(mz, false)}" fill="none" stroke="${MOSS}" stroke-width="4" stroke-linecap="round"/>`;
+        for (let k = 2; k < B.length - 2; k += 2) s += `<path d="M${n1(B[k][0])},${n1(B[k][1] - 1)} q2,7 -1,${n1(10 + (k % 3) * 5)}" fill="none" stroke="${MOSS2}" stroke-width="2" stroke-linecap="round"/>`; } });
+    const bodyS = smooth(Lp.concat(Rp.slice().reverse()), true);
+    s += `<path d="${bodyS}" fill="${BARK}" ${S(2.6)}/>`;
+    // the fluting: carved ridges running up the trunk (a dark groove with a light ridge beside it), aerial roots, moss
+    let fl = "", hi = ""; [-.7, -.38, -.05, .3, .64].forEach((k, j) => { let d = ""; for (let y = yTop + 10; y <= yBot - 10; y += 30) { const x = tcx(y) + hw(y) * k + 3.4 * Math.sin(y / 61 + j * 1.7); d += (d ? " L" : "M") + `${n1(x)},${y}`; } fl += d + " "; hi += d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (m, x, y) => `${n1(+x + 2.4)},${y}`) + " "; });
+    s += `<path d="${hi}" fill="none" stroke="${BARK3}" stroke-width="2" stroke-linecap="round"/><path d="${fl}" fill="none" stroke="${BARK2}" stroke-width="2.4" stroke-linecap="round"/>`;
+    // a fig's aerial roots running down beside the trunk here and there, into the ground
+    for (let y = yTop + 200, j = 0; y < yBot - 300; y += 330 + (j % 3) * 60, j++) { const sd = j % 2 ? 1 : -1, l = 160 + (j % 3) * 50; let d = "";
+      for (let t = 0; t <= l; t += 20) { const yy = y + t; d += (d ? " L" : "M") + `${n1(tcx(yy) + sd * (hw(yy) - 3) + sd * 1.5 * Math.sin(t / 30))},${n1(yy)}`; }
+      s += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#b39069" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`; }
+    // aerial roots hanging from the limbs over the understory and down the trunk; moss cushions on the trunk
+    M.limbs.filter((lb) => lb.key === "under").forEach((lb) => { [.35, .6].forEach((t, k) => { const x = tcx(lb.y) + lb.side * lb.len * t, y = M.limbY(lb, x) + 5, l = 60 + k * 30;
+      s += `<path d="M${n1(x)},${n1(y)} q${lb.side * 3},${l / 2} ${lb.side * -2},${l}" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M${n1(x)},${n1(y)} q${lb.side * 3},${l / 2} ${lb.side * -2},${l}" fill="none" stroke="${BARK3}" stroke-width="1.8" stroke-linecap="round"/>`; }); });
+    for (let y = yTop + 330, j = 0; y < yBot - 200; y += 620, j++) { const x = tcx(y) + (j % 2 ? -1 : 1) * hw(y) * .3;
+      s += `<ellipse cx="${n1(x)}" cy="${n1(y)}" rx="7" ry="10" fill="${BARK2}" ${S(2)}/><ellipse cx="${n1(x)}" cy="${n1(y + 1)}" rx="3" ry="5" fill="#5f4430"/><path d="M${n1(x - 10)},${n1(y - 14)} q10,-6 20,0 M${n1(x - 10)},${n1(y + 14)} q10,6 20,0" fill="none" stroke="${BARK3}" stroke-width="1.8" stroke-linecap="round"/>`; }
+    for (let y = yTop + 120, j = 0; y < yBot - 80; y += 210, j++) { const x = tcx(y) + (j % 2 ? 1 : -1) * hw(y) * .55;
+      s += `<path d="M${n1(x - 8)},${n1(y + 4)} q8,-12 16,0 q-8,4 -16,0Z" fill="${MOSS}" ${S(1.6)}/>`; }
     return s;
+  }
+  // the crown: masses of fig leaves under the dome and round the upper limbs (back: a darker, quieter layer behind the
+  // trunk; front: leaf sprays at the limb tips)
+  function figLeaf(x, y, a, l, col) { const r = a * Math.PI / 180, T = [Math.cos(r), Math.sin(r)], N = [-T[1], T[0]], P = (u, v) => `${n1(x + T[0] * u + N[0] * v)},${n1(y + T[1] * u + N[1] * v)}`;
+    return `<path d="M${P(0, 0)} C${P(l * .25, l * .34)} ${P(l * .8, l * .3)} ${P(l, 0)} C${P(l * .8, -l * .3)} ${P(l * .25, -l * .34)} ${P(0, 0)}Z" fill="${col}" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/><path d="M${P(l * .1, 0)} L${P(l * .82, 0)}" stroke="${INK}" stroke-width=".8" opacity=".6"/>`; }
+  function crown(M, R, back) {
+    let s = "";
+    const G = back ? ["#6d9450", "#5f8746", "#7da15a"] : ["#7fa85a", "#6e9a4e", "#94b96c"];
+    const spray = (cx, cy, rad, n) => { for (let k = 0; k < n; k++) { const a = R() * Math.PI * 2, d = Math.sqrt(R()) * rad, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * .7;
+      s += figLeaf(x, y, (Math.atan2(y - cy, x - cx) * 180 / Math.PI) + (R() - .5) * 60, 13 + R() * 6, G[k % 3]); } };
+    if (back) {   // under the dome, all along the top, and round the upper limbs
+      for (let x = -10; x <= W + 10; x += 40) spray(x, DOME + 6 + R() * 20, 34, 16);
+      for (let x = 60; x <= W - 60; x += 52) spray(x, DOME - 40 - 30 * Math.sin(Math.PI * x / W), 34, 14);
+    } else M.limbs.forEach((lb) => { if (lb.stub) { const x = tcx(lb.y) + lb.side * lb.len; spray(x, M.limbY(lb, x) - 4, 14, 6); return; }
+      const x = tcx(lb.y) + lb.side * lb.len; spray(x, M.limbY(lb, x) - 6, lb.key === "up" ? 30 : 22, lb.key === "up" ? 16 : 10); });
+    if (!back) return s;
+    const cx = W / 2, r = 205, cy = DOME - 10, D = `M${cx - r},${cy} A${r},${r * .95} 0 0 1 ${cx + r},${cy} Z M0,${cy} H${W} V${DOME + 80} H0Z`;
+    return `<clipPath id="cvCrown"><path d="${D}"/></clipPath><g clip-path="url(#cvCrown)">${s}</g>`;
   }
   // the waterfall: from a spring in the rocks high on the right, down over the floor's right-hand terraces, into the pond
   function waterfall(M) {
@@ -385,9 +407,9 @@
   }
 
   // the Victorian fountain in the middle of the pond: a stone basin, a fluted pedestal, two bowls, water falling in arcs
-  const FOUNT = { x: 186, d: 128 };
+  const FOUNT = { x: 184, d: 152 };
   function fountain(M) {
-    const x = FOUNT.x, y = M.pondTop + FOUNT.d, st = "#d8d0bf", st2 = "#bfb6a4", wat = "#a9d6e0";
+    const x = FOUNT.x, y = M.pondTop + FOUNT.d, st = "#d9c7a4", st2 = "#bfa983", wat = "#a9d6e0";
     let s = `<ellipse cx="${x}" cy="${y + 4}" rx="46" ry="7" fill="#8fc2c4" opacity=".8"/>`;
     // the basin's wall standing in the water
     s += `<path d="M${x - 40},${y - 10} V${y + 2} Q${x},${y + 12} ${x + 40},${y + 2} V${y - 10} Z" fill="${st}" ${S(2.2)}/><ellipse cx="${x}" cy="${y - 10}" rx="40" ry="6.5" fill="#7fb7bf" ${S(2.2)}/>`;
@@ -420,8 +442,8 @@
       s += `<path d="${sw}" fill="none" stroke="${INK}" stroke-width="4.2" stroke-linecap="round"/><path d="${sw}" fill="none" stroke="#5f8a46" stroke-width="2.2" stroke-linecap="round"/>${lv}`; }
     // the zones' brass signs, on the columns (left and right in turn)
     M.zones.forEach((z, i) => { const c = o.counts[z.id] || [0, 0], label = o.collection ? `${z.sign} · ${c[1]}` : `${z.sign} · ${c[0]} of ${c[1]}`;
-      const y = z.id === "pond" ? M.pondTop + M.pondH - 34 : z.id === "canopy" ? DOME + 14 : z.y0 + 6;
-      s += sign(i % 2 ? W - 16 : 16, y, label, z.id, i % 2 ? "end" : "start"); });
+      if (z.id === "pond") { s += sign(16, M.pondTop + M.pondH - 34, label, z.id, "start"); return; }
+      const y = z.id === "canopy" ? DOME + 20 : z.y0 + 8; s += sign(tcx(y), y, label, z.id, "middle"); });
     // the pond's front rim: flagstones, then the tiled floor
     const y1 = M.pondTop + M.pondH, R = rnd(5);
     let st = ""; for (let x = -12; x < W; x += 40 + R() * 8) st += `<rect x="${n1(x)}" y="${y1 - 4}" width="${n1(38 + R() * 8)}" height="16" rx="6" fill="${R() < .5 ? "#cfc6b6" : "#c3baa8"}" ${S(2)}/>`;
@@ -431,11 +453,11 @@
   const vineLeaf = (x, y, a) => `<path transform="translate(${n1(x)} ${n1(y)}) rotate(${a})" d="M0,0 C4,-3 6,-8 0,-12 C-6,-8 -4,-3 0,0Z" fill="#6e9a52" ${S(1.2)}/>`;
   // a brass sign on a bracket at the column: the zone's name and its count
   function sign(x, y, text, id, anchor) {
-    const w = text.length * 6.4 + 24, x0 = anchor === "end" ? x - w : x;
-    return `<g class="cv-sign" data-zone="${id}"><path d="M${anchor === "end" ? x + 10 : x - 10},${y + 10} H${anchor === "end" ? x : x}" stroke="${INK}" stroke-width="3"/>
+    const w = text.length * 6.2 + 22, x0 = anchor === "end" ? x - w : anchor === "middle" ? x - w / 2 : x;
+    return `<g class="cv-sign" data-zone="${id}">${anchor === "middle" ? "" : `<path d="M${anchor === "end" ? x + 10 : x - 10},${y + 10} H${x}" stroke="${INK}" stroke-width="3"/>`}
       <rect x="${n1(x0)}" y="${y + 1.6}" width="${n1(w)}" height="20" rx="5" fill="${INK}"/><rect x="${n1(x0)}" y="${y}" width="${n1(w)}" height="20" rx="5" fill="${BRASS}" ${S(1.8)}/>
       <rect x="${n1(x0 + 3)}" y="${y + 3}" width="${n1(w - 6)}" height="14" rx="3" fill="none" stroke="#cf9f45" stroke-width="1"/>
-      <text x="${n1(x0 + w / 2)}" y="${y + 14.2}" font-size="10" font-weight="900" fill="${INK}" text-anchor="middle" letter-spacing=".7">${esc(text)}</text></g>`;
+      <text x="${n1(x0 + w / 2)}" y="${y + 14.2}" font-size="10" font-weight="900" fill="${INK}" text-anchor="middle" letter-spacing=".7">${esc(text)}</text>${anchor === "middle" ? `<circle cx="${n1(x0 + 6)}" cy="${y + 10}" r="1.6" fill="${INK}"/><circle cx="${n1(x0 + w - 6)}" cy="${y + 10}" r="1.6" fill="${INK}"/>` : ""}</g>`;
   }
   // the floor: warm encaustic tiles (a flower in each, no checkerboard)
   function base(H) {
