@@ -19,6 +19,10 @@ body { margin: 0; min-height: 100dvh; font-family: "Fredoka", "Segoe UI", system
 button { font: inherit; color: inherit; cursor: pointer; }
 .wall { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .wall svg { width: 100%; height: 100%; display: block; }
+/* while packing: the lunch's table and the things on it, in page coordinates so they scroll with the box (js/setting.js) */
+.setting { position: absolute; left: 0; top: 0; width: 100%; z-index: -1; overflow: hidden; pointer-events: none; }
+.setting .table { position: absolute; left: 0; width: 100%; overflow: hidden; }
+.setting .prop, .setting .under { position: absolute; display: block; overflow: visible; }
 .screen { max-width: 560px; margin: 0 auto; padding: 0 12px calc(16px + env(safe-area-inset-bottom)); }
 /* tablets: the game screen widens so the box can grow (the menu keeps its comfortable width) */
 @media (min-width: 700px) { #game.screen { max-width: 980px; } #game .tray { max-width: 900px; } }
@@ -126,7 +130,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pc.spin { animation: spin .18s ease-out; }
 .pc.wiggle { animation: wig .4s ease-out; }
 .tray { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 8px; margin: 14px auto 6px; padding: 8px 6px; min-height: 64px;
-  background: rgba(255, 250, 243, .82); border: 2.5px dashed #d7b996; border-radius: 18px; max-width: 540px; }
+  background: var(--paper); border: 2.5px dashed #d7b996; border-radius: 18px; max-width: 540px; }
 .slot { position: relative; display: grid; place-items: center; cursor: grab; }
 /* the whole tray catches a finger (no page scroll starting under a food you meant to pick up) */
 .tray, .slot { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
