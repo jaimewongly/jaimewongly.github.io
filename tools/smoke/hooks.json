@@ -65,7 +65,7 @@
   "slitherlink": [{"name": "win", "js": "__choo.solveIt()", "shots": [0.5, 2.5, 7]}],
   "sparkle-swap": [{"name": "level-clear", "js": "__ss.demoWin()", "shots": [0.5, 2, 5]}],
   "pixel-pals-picross": [{"name": "win", "js": "__picross.solveIt()", "shots": [0.5, 2, 5]}],
-  "fish-tanks": [{"name": "win", "js": "document.getElementById(\"endlessBtn\").click(); new Promise((ok) => { const t = setInterval(() => { if (__fish.solveIt()) { clearInterval(t); ok(1); } }, 100); setTimeout(() => { clearInterval(t); ok(0); }, 15000); })", "shots": [0.5, 2, 5]}],
+  "fish-tanks": [{"name": "win", "js": "new Promise((ok) => { const t = setInterval(() => { if (__fish.solveIt()) { clearInterval(t); ok(1); } }, 100); setTimeout(() => { clearInterval(t); ok(0); }, 15000); })", "shots": [0.5, 2, 5]}],
   "kakuro": [{"name": "win", "js": "document.getElementById(\"endlessBtn\").click(); new Promise((ok) => { const t = setInterval(() => { if (__kakuro.solveIt()) { clearInterval(t); ok(1); } }, 100); setTimeout(() => { clearInterval(t); ok(0); }, 20000); })", "shots": [0.5, 2, 5]}],
   "little-lagoons": [{"name": "win", "js": "document.getElementById('endless-btn').click(); new Promise((ok) => { const t = setInterval(() => { if (__lagoons.solveIt()) { clearInterval(t); ok(1); } }, 100); setTimeout(() => { clearInterval(t); ok(0); }, 15000); })", "shots": [0.5, 3.6, 5]}],
   "masyu": [{"name": "win", "js": "new Promise((ok) => { const t = setInterval(() => { if (__blimp.solveIt()) { clearInterval(t); ok(1); } }, 100); setTimeout(() => { clearInterval(t); ok(0); }, 15000); })", "shots": [0.5, 2, 5]}],
