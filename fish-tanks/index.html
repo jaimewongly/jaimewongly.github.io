@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
-  <link rel="stylesheet" href="css/style.css?v=20261229drift">
+  <link rel="stylesheet" href="css/style.css?v=20261230pills">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
     /* Fish Tanks: teal title; the coral fish swims at the plate's corner and blows bubbles */
@@ -40,32 +40,19 @@
     <div class="hf-side hf-r"><button class="hf-btn" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
   </header>
 
-  <!-- the menu -->
-  <main id="menu" class="screen">
-    <!-- the top: just the size and the difficulty, like Little Constellations (endless only, 2026-12-27) -->
-    <div class="opts">
-      <div class="tabs" id="sizeTabs" role="tablist" aria-label="Board size"></div>
-      <div class="tabs small" id="diffTabs" role="tablist" aria-label="Difficulty"></div>
-    </div>
-    <section class="panel" aria-label="Play">
-      <div id="endlessPanel">
-        <div class="stats"><div class="stat"><b id="eSolved">0</b><i>solved</i></div><div class="stat"><b id="eBest">–</b><i>best time</i></div></div>
-        <button class="big-play" id="endlessBtn"><span id="endlessTitle">Play a new puzzle</span><span class="sub" id="endlessSub"></span></button>
-        <button class="carry" id="carryBtn" hidden>Carry on with the one you started</button>
-        <p class="panel-note">Every puzzle is brand new, with one answer you can reach by logic.</p>
-      </div>
-    </section>
-  </main>
-
   <!-- playing -->
-  <main id="play" class="screen" hidden>
-    <div class="bar">
-      <button class="icon-btn" id="backBtn" aria-label="Back to the menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <div class="bar-title"><strong id="pTitle"></strong><span id="pSub"></span></div>
-      <div class="timer" id="timer" aria-label="Time">0:00</div>
+  <main id="play" class="screen">
+    <!-- the size and the difficulty stay at the top while she plays, like Little Constellations (2026-12-30):
+         a tap opens that board's own puzzle, just as she left it, or a fresh one -->
+    <div class="opts">
+      <div class="tabs" id="sizeTabs" role="radiogroup" aria-label="Board size"></div>
+      <button class="tool new-btn" id="newBtn" aria-label="New puzzle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>New</span></button>
+      <div class="tabs small" id="diffTabs" role="radiogroup" aria-label="Difficulty"></div>
+      <div class="clock"><span class="timer" id="timer" aria-label="Time">0:00</span><span class="best" id="best"></span></div>
     </div>
     <div class="board-wrap" id="boardWrap">
       <div id="board" aria-label="Puzzle board"></div>
+      <p class="loading" id="loading" hidden>Filling new tanks…</p>
     </div>
     <p class="status" id="status" aria-live="polite"></p>
     <div class="win" id="win" hidden>
@@ -105,6 +92,18 @@
   </div>
 </div>
 
+<!-- a new puzzle while one is under way -->
+<div class="modal" id="newAsk" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="newTitle">
+    <h2 id="newTitle">Start a new puzzle?</h2>
+    <p class="ask-text">The tanks you have filled here will be emptied.</p>
+    <div class="sheet-btns">
+      <button class="btn" id="newNo">Keep playing</button>
+      <button class="btn main" id="newYes">New puzzle</button>
+    </div>
+  </div>
+</div>
+
 <!-- reset all progress: a house sheet, not the browser's own confirm() -->
 <div class="modal" id="resetAsk" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
@@ -136,7 +135,7 @@
 <script src="js/winsound.js?v=20261222w"></script>
 <script src="js/sound.js?v=20261227wake"></script>
 <script src="js/gen.js?v=20261227endless"></script>
-<script src="js/game.js?v=20261229drift"></script>
+<script src="js/game.js?v=20261230pillsb"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

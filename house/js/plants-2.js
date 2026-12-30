@@ -23,6 +23,7 @@
   // open water seen from a low 3/4 view: a wide sheet with a soft wavy far edge and a few ripples (never an oval dish)
   function water(K, x0, x1, y0, y1, rip = []) {
     const w = x1 - x0, ym = (y0 + y1) / 2;
+    if (K.bare) return "";   // the room: the plant stands in the Conservatory's own pond (one water for all)
     const d = K.sm([[x0 + 2, ym], [x0 + 10, y0 + 5], [x0 + w * .22, y0 + 1], [x0 + w * .4, y0 + 3], [x0 + w * .58, y0], [x0 + w * .78, y0 + 2.4], [x1 - 9, y0 + 5], [x1 - 1, ym],
       [x1 - 9, y1 - 1.6], [x0 + w * .5, y1], [x0 + 9, y1 - 1.6]]);
     const r1 = rip.length ? rip : [[x0 + w * .08, y1 - 7, w * .22], [x0 + w * .62, y1 - 5, w * .26], [x0 + w * .74, y0 + 7, w * .14], [x0 + w * .06, y0 + 7, w * .12]];
@@ -349,16 +350,11 @@
   // Rafflesia arnoldii: the world's biggest single flower, sitting straight on the forest floor on the vine it lives
   // inside: five thick round brick-red lobes freckled with cream warts, round a raised central cup; a dark round bud
   // like a little cabbage further along the vine.
-  reg("rafflesia", { name: "Rafflesia", zone: "floor", size: "l", rare: true,
-    fact: "The biggest single flower in the world, up to a metre wide. It has no leaves, stem or roots of its own: it lives inside a jungle vine." }, [250, 160], (K) => {
-    const litter = "M6,156 C12,142 46,134 92,134 C140,132 206,136 238,146 C248,150 248,156 238,157Z";
-    let s = `<ellipse cx="124" cy="157" rx="116" ry="2.4" fill="#5a3e2a" opacity=".16"/>` + K.F(litter, "#8a6a46") + K.clip(litter, (K.mini ? "" : K.speckle(8, 244, 136, 156, 5, "#a7845a", .9, .8)) + K.L("M20,150 Q60,142 104,144 M140,148 Q180,142 232,150", "#73573a", 1.3, .8)) + K.outline(litter, K.OW * .8);
-    // fallen leaves on the litter (big only) and the woody host vine snaking along the ground
-    if (!K.mini) s += K.leaf([[24, 148], [34, 144], [46, 146]], 5, "#b0874e", { shape: "elliptic", veins: 3, vein: "#8a6638", tex: false }) + K.leaf([[230, 150], [220, 146], [208, 148]], 4.6, "#a27c48", { shape: "elliptic", veins: 3, vein: "#7f5e36", tex: false });
-    s += K.stem([[8, 142], [40, 138], [70, 144], [98, 138]], 6, 5, "#8c6a44", { band: "#a88458" }) + K.stem([[156, 140], [186, 142], [214, 136], [246, 140]], 5, 4.2, "#8c6a44", { band: "#a88458" });
+  // the rafflesia's flower (shared by its plaque picture and its room picture)
+  function raffFlower(K) { let s = "";
     // the flower: five thick round lobes, tilted towards us, warts scattered (never a grid)
     // warts: scattered by a golden-ratio walk, sizes varied, a soft peach-cream (never a polka-dot grid)
-    let seed = 0; const cx = 116, cy = 100, RED = "#b8483e", wart = (S) => { seed += .29; let w = ""; const nW = K.mini ? 5 : 11;
+    let seed = 0; const cx = 116, cy = 113, RED = "#b8483e", wart = (S) => { seed += .29; let w = ""; const nW = K.mini ? 5 : 11;
       for (let k = 0; k < nW; k++) { const fr = (x) => x - Math.floor(x), u = .22 + .7 * fr(k * .618 + seed), sd = fr(k * .382 + seed * 1.7) * 1.6 - .8, q = S.R.at(u), hw = S.hwA(u), p = S.map([q.p[0] + q.nm[0] * sd * hw, q.p[1] + q.nm[1] * sd * hw]);
         w += K.C(p[0], p[1], (K.mini ? 2.2 : 1.4 + 1.3 * fr(k * .71 + seed)), "#ecceb6", .95); } return w; };
     s += K.ring(cx, cy, 5, 58, 32, RED, { tilt: .46, rot: -54, shape: "round", band: "#c95a48", bandK: .5, bandW: .6, inside: wart, ow: K.FW });
@@ -367,6 +363,21 @@
     s += K.F(wall, "#a6403a") + K.clip(wall, K.speckle(cx - 22, cx + 22, cy - 2, cy + 10, K.mini ? 12 : 9, "#d9a48c", K.mini ? 1.4 : 1.2, .8)) + K.outline(wall, K.FW);
     s += ell(K, cx, cy - 9, 22, 7.6, "#c45a4a", K.FW / K.m) + ell(K, cx, cy - 8.4, 14, 4.4, "#6e2a2a", 0);
     return s;
+  }
+  reg("rafflesia", { name: "Rafflesia", zone: "floor", size: "l", rare: true,
+    fact: "The biggest single flower in the world, up to a metre wide. It has no leaves, stem or roots of its own: it lives inside a jungle vine." }, [250, 160], (K) => {
+    const litter = "M6,156 C12,142 46,134 92,134 C140,132 206,136 238,146 C248,150 248,156 238,157Z";
+    // in the Conservatory room (K.bare) it sits on the ground draped over its host vine, which arches out of the earth
+    // and back into it at both ends (no flat patch of litter: that read as a shelf on the sloping beds)
+    if (K.bare) { const heap = "M44,158 C58,140 88,134 118,134 C150,134 180,140 194,158Z";
+      let r = K.F(heap, "#6b4a34") + K.L("M60,146 Q118,136 178,146", "#86ac5c", 2.6, 1) + K.outline(heap, K.OW * .8);
+      r += K.stem([[4, 160], [22, 146], [52, 136], [86, 136]], 6.4, 5.2, "#8c6a44", { band: "#a88458" }) + K.stem([[150, 138], [190, 134], [222, 142], [248, 160]], 5.6, 4.4, "#8c6a44", { band: "#a88458" });
+      return r + raffFlower(K); }
+    let s = `<ellipse cx="124" cy="157" rx="116" ry="2.4" fill="#5a3e2a" opacity=".16"/>` + K.F(litter, "#8a6a46") + K.clip(litter, (K.mini ? "" : K.speckle(8, 244, 136, 156, 5, "#a7845a", .9, .8)) + K.L("M20,150 Q60,142 104,144 M140,148 Q180,142 232,150", "#73573a", 1.3, .8)) + K.outline(litter, K.OW * .8);
+    // fallen leaves on the litter (big only) and the woody host vine snaking along the ground
+    if (!K.mini) s += K.leaf([[24, 148], [34, 144], [46, 146]], 5, "#b0874e", { shape: "elliptic", veins: 3, vein: "#8a6638", tex: false }) + K.leaf([[230, 150], [220, 146], [208, 148]], 4.6, "#a27c48", { shape: "elliptic", veins: 3, vein: "#7f5e36", tex: false });
+    s += K.stem([[8, 142], [40, 138], [70, 144], [98, 138]], 6, 5, "#8c6a44", { band: "#a88458" }) + K.stem([[156, 140], [186, 142], [214, 136], [246, 140]], 5, 4.2, "#8c6a44", { band: "#a88458" });
+    return s + raffFlower(K);
   });
 
   // ================================================================ 10. Heliconia
@@ -524,8 +535,30 @@
   // Strongylodon macrobotrys: a woody vine climbing a pergola post from its pot and running along the beam, with
   // three-part leaves, and dense hanging bunches of plump, curved, beak-shaped flowers in an unreal blue-green, wide at
   // the top of each bunch and tapering down.
+  // a jade vine bunch: flowers in loose whorls round a hanging stalk, plump, overlapping, uneven, tapering down
+  function jdTruss(K, x, y0, len, seed) { let t = K.stem([[x, y0], [x + 3, y0 + len * .5], [x + 1, y0 + len]], 2.6, 2, "#6a5a6a", { ow: K.FW * .6 });
+    const n = K.mini ? 6 : 12, fr = (v) => v - Math.floor(v);
+    for (let i = 0; i < n; i++) { const u = .06 + .9 * i / n + fr(i * .37 + seed) * .03, p = [x + 3 * Math.sin(u * Math.PI), y0 + len * u], k = (1.2 - u * .66) * (K.mini ? 1.3 : 1);
+      const per = i < n * .6 ? 3 : 2;
+      for (let j = 0; j < per; j++) { const sd = j % 2 ? 1 : -1, spread = per === 3 && j === 2 ? 0 : 1, jt = (fr(i * .61 + j * .29 + seed) - .5) * 30;
+        const a = spread ? (sd > 0 ? -30 - u * 22 : -150 + u * 22) + jt : -90 + jt * .6, b = [p[0] + sd * spread * 2.4, p[1] + (spread ? 0 : -1)];
+        t += K.petal(b, a, 20 * k, 7.2 * k, u > .78 ? "#8fcab3" : (j === 2 ? "#4fb29c" : "#5fc0ab"), { shape: "elliptic", bend: (a > -90 ? 1 : -1) * .3, band: "#a8e0cf", bandK: .78, bandW: .45, edge: false, ow: K.FW * .75 }); } }
+    return t + K.C(x + 1, y0 + len + 2, 2.4, "#8fbfa8"); }
   reg("jadevine", { name: "Jade vine", zone: "canopy", size: "l",
     fact: "Its blue-green flowers are a colour almost no other flower has. In the wild, bats hang upside down to sip their nectar." }, [204, 276], (K) => {
+    // in the Conservatory room (K.bare) it drapes over a limb of the old fig instead: no pot, no pergola, only the woody
+    // vine lying along the top (the room puts it on the limb) and the bunches hanging down
+    const jdTri = (b, a, L, i) => { const C = i % 2 ? PK.G.deep : PK.G.leaf, st = [b[0] + Math.cos(rad(a)) * L * .3, b[1] + Math.sin(rad(a)) * L * .3];
+      let s2 = K.stem([b, st], 1.8, 1.5, "#6f9a58", { ow: K.FW * .5 });
+      [[0, 1], [-48, .78], [48, .78]].forEach(([da, k]) => { const t = [st[0] + Math.cos(rad(a + da)) * L * .7 * k, st[1] + Math.sin(rad(a + da)) * L * .7 * k]; s2 += K.leaf([st, K.lerp(st, t, .5), t], L * .17 * k, C[0], { shape: "elliptic", light: C[1], vein: C[2], veins: 4 }); });
+      return s2; };
+    if (K.bare) {
+      // (on its plaque, a piece of the mossy branch it drapes over; in the room the old fig's own limb is there)
+      let s = K.mini ? "" : K.stem([[0, 40], [60, 34], [130, 36], [204, 31]], 9, 7, "#9a7656", { band: "#b8956c" }) + K.L("M10,33 Q70,27 130,29 Q170,28 200,25", "#86ac5c", 3, 1);
+      s += K.stem([[2, 30], [40, 24], [80, 28], [120, 22], [160, 27], [202, 24]], 4.4, 3.4, "#7d6a4a", { band: "#977f58" });
+      [[[24, 27], 150, 30], [[60, 25], 70, 36], [[104, 26], 110, 34], [[150, 25], 64, 38], [[190, 25], 110, 32], [[124, 24], 30, 30], [[40, 25], 200, 26]].forEach(([b, a, L], i) => { s += jdTri(b, a, L, i); });
+      return s + jdTruss(K, 70, 28, 170, .2) + jdTruss(K, 150, 27, 140, .7) + jdTruss(K, 112, 25, 96, .45);
+    }
     const P = K.pot(26, 236, 44, 38, "stone"), by = P.soilY;
     let s = P.soil;
     // the pergola: a post from the pot and one standing on a stone footing, the beam across them
@@ -541,14 +574,7 @@
       return s2; };
     [[[32, 120], 10, 30], [[20, 160], 170, 30], [[30, 200], 20, 28], [[60, 27], 70, 36], [[104, 30], 110, 34], [[150, 28], 64, 38], [[190, 29], 110, 32], [[124, 31], 40, 30]].forEach(([b, a, L], i) => { s += tri(b, a, L, i); });
     // the bunches: flowers in loose whorls round a hanging stalk, plump, overlapping, uneven, tapering down
-    const truss = (x, y0, len, seed) => { let t = K.stem([[x, y0], [x + 3, y0 + len * .5], [x + 1, y0 + len]], 2.6, 2, "#6a5a6a", { ow: K.FW * .6 });
-      const n = K.mini ? 6 : 12, fr = (v) => v - Math.floor(v);
-      for (let i = 0; i < n; i++) { const u = .06 + .9 * i / n + fr(i * .37 + seed) * .03, p = [x + 3 * Math.sin(u * Math.PI), y0 + len * u], k = (1.2 - u * .66) * (K.mini ? 1.3 : 1);
-        const per = i < n * .6 ? 3 : 2;
-        for (let j = 0; j < per; j++) { const sd = j % 2 ? 1 : -1, spread = per === 3 && j === 2 ? 0 : 1, jt = (fr(i * .61 + j * .29 + seed) - .5) * 30;
-          const a = spread ? (sd > 0 ? -30 - u * 22 : -150 + u * 22) + jt : -90 + jt * .6, b = [p[0] + sd * spread * 2.4, p[1] + (spread ? 0 : -1)];
-          t += K.petal(b, a, 20 * k, 7.2 * k, u > .78 ? "#8fcab3" : (j === 2 ? "#4fb29c" : "#5fc0ab"), { shape: "elliptic", bend: (a > -90 ? 1 : -1) * .3, band: "#a8e0cf", bandK: .78, bandW: .45, edge: false, ow: K.FW * .75 }); } }
-      return t + K.C(x + 1, y0 + len + 2, 2.4, "#8fbfa8"); };
+    const truss = (x, y0, len, seed) => jdTruss(K, x, y0, len, seed);
     s += truss(78, 30, 176, .2) + truss(150, 31, 140, .7);
     return s + P.front;
   });
@@ -828,11 +854,18 @@
   reg("ghostorchid", { name: "Ghost orchid", zone: "canopy", size: "m", rare: true,
     fact: "The ghost orchid has no leaves at all. Its green roots do the leaves' work on the bark of a swamp tree, and its pale flower seems to float." }, [196, 250], (K) => {
     let s = "";
-    // a branch across the top (it comes in from the left edge), the wire hook over it, the narrow bark slab
-    s += K.stem([[-12, 13], [60, 9], [120, 11], [208, 6]], 7, 6, "#8c6a44", { band: "#a88458" });
-    s += K.L("M66,8 Q70,2 74,8 Q74,16 70,20 M70,20 L60,32 M70,20 L80,32", "#8c7a5a", 1.4 * K.m, 1);
-    const bark = "M52,30 C49,80 54,150 50,240 L90,242 C86,170 92,90 88,30 Q70,26 52,30Z";
-    s += K.F(bark, "#9a7a58") + K.clip(bark, K.L("M60,40 Q57,140 59,240 M71,34 Q74,140 70,244 M82,36 Q79,140 84,244", "#7d6044", K.mini ? 1.6 : 1.3, .9) + K.F("M80,20 H100 V250 H80Z", "#86684a", .6) + (K.mini ? "" : K.speckle(50, 92, 40, 240, 7, "#b39472", .9, .7))) + K.outline(bark, K.FW);
+    // what it lives on (Jaime 12-30: no loose slab on a hook): the weathered snag of an old swamp cypress, its top broken off
+    // in a storm, its foot flaring into roots on a mossy hummock. In the room (K.bare) the Conservatory's own old tree
+    // stands behind it instead, so its roots cling to that.
+    // (its top is weathered round and mossy, with a little fern, never a sawn-off stump: the hub's reviewers, 12-30)
+    const bark = "M52,28 C51,18 57,12 63,16 C66,6 77,5 80,14 C86,12 91,20 89,28 C88,90 92,170 96,226 C102,238 116,242 126,248 L16,248 C26,242 40,238 46,226 C50,170 54,90 52,26Z";
+    if (!K.bare) { const hum = "M4,250 C14,238 40,232 70,232 C102,232 128,238 138,250Z";
+      s += K.F(hum, "#7f9e5a") + K.clip(hum, K.mini ? "" : K.speckle(4, 138, 232, 250, 5, "#9cba70", .9, .8)) + K.outline(hum, K.FW * .9);
+      s += K.F(bark, "#9a7a58") + K.clip(bark, K.L("M60,24 Q57,140 54,236 M71,14 Q74,140 70,246 M82,20 Q79,140 88,240 M46,230 Q36,240 26,246 M96,230 Q106,240 116,246", "#7d6044", K.mini ? 1.6 : 1.3, .9) + K.F("M80,0 H130 V250 H80Z", "#86684a", .6) + (K.mini ? "" : K.speckle(40, 110, 20, 246, 7, "#b39472", .9, .7))) + K.outline(bark, K.FW);
+      s += K.L("M54,24 C55,17 60,15 63,19 M67,13 C70,9 76,9 78,15", "#c9ab84", 1.4 * K.m, .9);
+      const cap = "M49,30 C50,21 57,17 63,21 C67,13 78,12 81,20 C88,18 93,25 91,32 C80,27 62,28 49,30Z";
+      s += K.F(cap, "#86ac5c") + K.L("M56,25 Q63,22 68,24 M74,20 Q80,19 85,24", "#a3c574", 1.4 * K.m, 1) + K.outline(cap, K.FW * .8);
+      s += K.stem([[84, 22], [92, 12], [100, 8]], 1.8, 1.4, "#6f9a58", { ow: K.FW * .5 }) + K.leaf([[86, 18], [92, 9], [99, 2]], 3.4, "#6f9a58", { shape: "lance", veins: 0, tex: false }) + K.leaf([[84, 20], [78, 10], [74, 3]], 3, "#7fa65a", { shape: "lance", veins: 0, tex: false }); }
     // the roots: flat silvery-green ribbons clinging in loose, roughly parallel runs down and across the bark
     const roots = [[[66, 104], [60, 126], [64, 152], [58, 182], [62, 206]], [[72, 104], [76, 130], [72, 160], [78, 190]], [[68, 100], [62, 80], [66, 58], [60, 42]], [[74, 102], [82, 88], [80, 66]], [[70, 108], [54, 118], [46, 132]], [[76, 108], [90, 116], [96, 128]]];
     roots.filter((_, i) => !K.mini || i < 4).forEach((r) => { s += K.stem(r, 4.2, 3, "#a9b89a", { band: "#c2cfb2", ow: K.FW * .7 }) + K.C(r[r.length - 1][0], r[r.length - 1][1], 1.6 * (K.mini ? 1.3 : 1), "#86ad5c"); });
@@ -939,8 +972,9 @@
     s += K.leaf([[fc[0] - 2, fc[1] + 2], [fc[0] - 20, fc[1] - 6], [fc[0] - 40, fc[1] - 4]], 13, PD, { shape: "ovate", light: PL, lightSide: 1, vein: PV, veins: 4, edgeHi: "#5e3c56", turn: -.3, map: (q) => [q[0], q[1] + (q[0] - fc[0]) * -.12] });
     s += K.leaf([[fc[0] + 2, fc[1] + 2], [fc[0] + 10, fc[1] - 30], [fc[0] + 14, fc[1] - 70]], 25, PL, { shape: "ovate", light: PLL, lightSide: -1, vein: PV, veins: 6, edgeHi: "#7a5470", turn: .12 });
     s += K.petal([fc[0] + 3, fc[1] + 5], 58, 22, 3.6, "#4a2e44", { shape: "lance", band: "#5e3a56", edge: false }) + K.petal([fc[0] - 3, fc[1] + 5], 118, 18, 3.2, "#4a2e44", { shape: "lance", band: "#5e3a56", edge: false });
-    const nW = K.mini ? 4 : 8; let wd = "";
-    for (let i = 0; i < nW; i++) { const x0 = fc[0] + 4 + i * 1.6, L = 100 + ((i * 37) % 21), w = ((i * 13) % 7) - 3, ex = x0 + 18 + i * 3 + w * 2, ey = fc[1] + 10 + L;
+    // (in the room, K.bare, the whiskers are shorter and fewer: at phone size the long ones read as a stray line)
+    const nW = K.mini ? (K.bare ? 3 : 4) : 8; let wd = "";
+    for (let i = 0; i < nW; i++) { const x0 = fc[0] + 4 + i * 1.6, L = (K.bare && K.mini ? 44 : 100) + ((i * 37) % 21), w = ((i * 13) % 7) - 3, ex = x0 + 18 + i * 3 + w * 2, ey = fc[1] + 10 + L;
       wd += `M${K.n(x0)},${K.n(fc[1] + 10)} C${K.n(x0 + 8 + w * 2)},${K.n(fc[1] + 10 + L * .35)} ${K.n(ex - w * 3)},${K.n(fc[1] + 10 + L * .7)} ${K.n(ex)},${K.n(ey)} q${K.n(w >= 0 ? 4 : -4)},3 ${K.n(w >= 0 ? 2 : -2)},-2 `; }
     s += K.L(wd, "#8a6a84", (K.mini ? 1.3 : .9) * K.m, .9);
     // the small drooping flowers, clustered (never a pair), maroon with green tips

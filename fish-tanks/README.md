@@ -7,8 +7,10 @@ has as many water squares as its number. Water is flat: inside a tank it fills f
 and every square of a tank's row fills together. Tap a square to fill its tank up to that row.
 Tap the top water row to lower it. Use Air (or right-click / long-press) to mark squares that stay dry.
 
-- Endless only (house rule, 2026-12-27: games that make their own puzzles have no ready-made levels): pick a size,
-  6×6, 8×8, 10×10 or 12×12, and a difficulty, Easy to Hard, and a fresh puzzle is made in your browser every time.
+- Endless only (house rule, 2026-12-27: games that make their own puzzles have no ready-made levels): the size,
+  6×6, 8×8, 10×10 or 12×12, and the difficulty, Easy to Hard, sit at the top while you play (no menu screen); a tap
+  opens that kind's puzzle where you left it, or a fresh one made in your browser. New makes a fresh one (asking first
+  if you've started).
 - Every puzzle has exactly one answer and can be solved by logic alone, without guessing.
 - Undo, restart, a timer, best times and counts per size and difficulty, and saved progress (in the browser).
 - Counts turn green when right and soft red when there's too much water (can be turned off).
