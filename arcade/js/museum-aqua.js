@@ -450,13 +450,13 @@ const DEEP_HOME_ALL = {
   loosejaw: ["midnight", 70, 4276, 76, 1, "swim"], goblinshark: ["midnight", 250, 4272, 150, 0, "swim"],
   footballfish: ["midnight", 92, 4396, 86, 1, "swim"], pigletsquid: ["midnight", 300, 4384, 58, 0, "drift"],
   dragonfish: ["midnight", 226, 4498, 190, 0, "swim"],
-  sixgill: ["midnight", 140, 4614, 176, 1, "swim"], bigfinsquid: ["midnight", 316, 4620, 92, 0, "drift"],
-  siphonophore: ["midnight", 212, 4710, 220, 0, "drift"],
+  sixgill: ["midnight", 140, 4614, 176, 1, "swim"], bigfinsquid: ["midnight", 330, 4680, 92, 0, "drift"],
+  siphonophore: ["midnight", 150, 4712, 200, 0, "drift"],
   // the trench (4800 - 5440): swimmers above, then the floor
   dumbo: ["trench", 104, 4898, 104, 1, "drift"], ratfish: ["trench", 270, 4918, 104, 0, "swim"],
   grenadier: ["trench", 120, 5040, 100, 1, "swim"], snailfish: ["trench", 296, 5058, 88, 0, "swim"],
   blobfish: ["trench", 196, 5166, 84, 0, "swim"], cuskeel: ["trench", 286, 5262, 120, 0, "swim"],
-  seapig: ["trench", 58, 5362, 62, 1, "walk"], batfish: ["trench", 128, 5378, 64, 1, "walk"], tubeworm: ["trench", 214, 5320, 70, 0, "sit"],
+  seapig: ["trench", 58, 5362, 62, 1, "walk"], batfish: ["trench", 128, 5378, 64, 1, "walk"], tubeworm: ["trench", 208, 5320, 70, 0, "sit"],
   yeticrab: ["trench", 286, 5374, 62, 0, "walk"], tripodfish: ["trench", 346, 5330, 80, 0, "sit"],
 };
 // only the creatures that are drawn have a spot (the rest are on their way: their spot simply stays open water)
