@@ -8,7 +8,7 @@
 (function () {
   "use strict";
   // ?burst=new: the new climax burst on trial (sunflower seeds, golden pollen and a few petals); read once at load, old flowers by default
-  const NEW_BURST = /[?&]burst=new(&|$)/.test(location.search);
+  const NEW_BURST = !/[?&]burst=old(&|$)/.test(location.search);   // Jaime chose the new burst 2026-12-30; ?burst=old shows the retired poof
   const $ = (id) => document.getElementById(id);
   const A = window.GS_ART, STORE = "garden-strands.v1";
   const Q = new URLSearchParams(location.search), DEMO = Q.get("demo");
@@ -475,6 +475,7 @@
     const pl = lastPlant, wp = $("win-plant"), esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
     wp.innerHTML = pl && pl.name ? `<span class="wp-art">${pl.svg(64)}</span><span class="wp-tx">${pl.fresh ? "A new plant:" : "An old favourite:"} <b>${esc(pl.name)}</b><small>${esc(pl.line)}</small></span>` : "";
     wp.hidden = !(pl && pl.name);
+    if (window.FIND_CARD && pl && pl.name) wp.querySelector(".wp-tx").appendChild(FIND_CARD.readButton(() => FIND_CARD.plant(pl)));   // its plaque, as in the museum (house/js/find-card.js)
   }
   function cardOverBoard() {
     const card = $("win-modal").querySelector(".win-card");

@@ -10,7 +10,7 @@
   const n = (v) => +(+v).toFixed(1);
   const G = () => window.PLANT_KIT.G;
   // ?burst=new: the new climax burst on trial (a whirl of leaves and tendrils); read once at load, old petal ring by default
-  const NEW_BURST = /[?&]burst=new(&|$)/.test(location.search);
+  const NEW_BURST = !/[?&]burst=old(&|$)/.test(location.search);   // Jaime chose the new burst 2026-12-30; ?burst=old shows the retired poof
 
   // ---------------------------------------------------------------- board geometry
   const S = 64, PADX = 46, PADT = 44, PADB = 92;
