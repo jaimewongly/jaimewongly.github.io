@@ -45,8 +45,8 @@
 
   // the drawing kit and the plant group files, in load order (add a group file here when it lands on main)
   // the same files and ?v= tags Vine Weaver and Hanagrams load, so the browser shares one copy
-  const FILES = [["sea-kit.js", "20261230"], ["plant-kit.js", "20261230cons2"], ["plant-study.js", "20261230redraw8"], ["plants.js", "20261230redraw3"],
-    ["plants-1.js", "20261230redraw8"], ["plants-2.js", "20261230redraw8"], ["plants-3.js", "20261230redraw8"], ["plants-4.js", "20261230redraw8"]];
+  const FILES = [["sea-kit.js", "20261230"], ["plant-kit.js", "20261230cons2"], ["plant-study.js", "20261230redraw9"], ["plants.js", "20261230redraw3"],
+    ["plants-1.js", "20261230redraw9"], ["plants-2.js", "20261230redraw9"], ["plants-3.js", "20261230redraw9"], ["plants-4.js", "20261230redraw9"]];
   const GLOBAL = { "sea-kit.js": "SEA_KIT", "plant-kit.js": "PLANT_KIT", "plant-study.js": "PLANT_STUDY", "plants.js": "PLANTS" };
   let game = null, loading = null;
   const base = (() => { const s = document.currentScript && document.currentScript.src; return s ? s.replace(/plant-reward\.js.*$/, "") : "../house/js/"; })();

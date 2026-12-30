@@ -858,26 +858,40 @@
   });
 
   // ================================================================== 22. Shamrock oxalis
-  // Oxalis: soft clover leaves of three heart-shaped leaflets on thin stalks, some marked with a darker band, folding
-  // down at night; small cream cup flowers with faint lilac veins. In a little terracotta pot.
+  // Oxalis triangularis, the purple shamrock (redrawn 2026-12-30, batch 9: out of its pot onto a cushion of moss on the
+  // forest floor): a loose dome of clover leaves on long slim stalks, each of three broad TRIANGULAR leaflets (the point at
+  // the stalk, the outer edge wide with a soft notch), deep plum with a rosy-violet blaze in the middle. One leaf has
+  // already folded its leaflets down for the night like a shut umbrella. Above them, little sprays of pale pink cup
+  // flowers, and a bud.
   add("oxalis", { name: "Shamrock oxalis", zone: "floor", size: "s", box: [120, 110],
     fact: "Every evening it folds its leaves down like little umbrellas, and every morning it opens them again." },
   (K) => {
-    const P0 = K.pot(60, 80, 50, 30, "terracotta"), by = P0.soilY, n = K.n;
-    let s = P0.soil;
-    const leaflet = (p, a, r, col, light) => { const R = (x, y) => K.pt([p[0] + x * Math.cos(rad(a)) - y * Math.sin(rad(a)), p[1] + x * Math.sin(rad(a)) + y * Math.cos(rad(a))]);
-      // a heart: point at the stalk, the notch outward
-      const d = `M${R(0, 0)} C${R(.4 * r, -.3 * r)} ${R(1.4 * r, -.9 * r)} ${R(1.55 * r, -.25 * r)} C${R(1.6 * r, .05 * r)} ${R(1.3 * r, .1 * r)} ${R(1.2 * r, 0)} C${R(1.3 * r, -.1 * r)} ${R(1.6 * r, -.05 * r)} ${R(1.55 * r, .25 * r)} C${R(1.4 * r, .9 * r)} ${R(.4 * r, .3 * r)} ${R(0, 0)}Z`;
-      return K.F(d, col) + K.clip(d, K.F(`M${R(0, 0)} L${R(2 * r, 0)} L${R(2 * r, -r)} L${R(0, -r)}Z`, light) + K.L(`M${R(.2 * r, 0)} L${R(1.1 * r, 0)}`, "#4f7a3c", .9 * K.m, .8)
-        + (K.mini ? "" : K.L(`M${R(.7 * r, -.5 * r)} Q${R(.9 * r, 0)} ${R(.7 * r, .5 * r)}`, "#5a8a46", 1.1, .6))) + K.outline(d, K.FW * .7); };
-    const clover = (top, k) => ["#6fa456", "#7aae5e", "#669c50"].map((c, i) => leaflet(top, -90 + (i - 1) * 120 + 0, 8.4 * k, c, "#93c47a")).join("");
-    const st = [[60, by, 40, 34, 1.15], [60, by, 82, 36, 1.1], [60, by, 60, 24, 1.2], [60, by, 22, 52, 1.05], [60, by, 98, 54, 1.05], [60, by, 48, 50, 1], [60, by, 72, 50, 1], [60, by, 30, 40, 1], [60, by, 90, 42, 1]];
-    st.forEach(([x, y, ex, ey]) => { s += K.L(`M${x},${y} Q${n((x + ex) / 2)},${n(ey + 14)} ${ex},${ey}`, K.INK, 2.6 * K.m, 1) + K.L(`M${x},${y} Q${n((x + ex) / 2)},${n(ey + 14)} ${ex},${ey}`, "#a3b878", 1.2 * K.m, 1); });
-    // two flowers on taller stalks, cream cups
-    s += K.L("M62,72 Q72,40 74,14 M58,72 Q48,44 44,22", K.INK, 2.4 * K.m, 1) + K.L("M62,72 Q72,40 74,14 M58,72 Q48,44 44,22", "#a3b878", 1.1 * K.m, 1);
-    st.forEach(([, , ex, ey, k]) => { s += clover([ex, ey], k); });
-    s += cup(K, 74, 15, 1.05, 8, { pet: "#f4e6d4", inner: "#e9d4c6", line: "#b9a0c8", mouth: "#eecf6a", base: "#7f9e4e" }) + cup(K, 44, 23, .95, -12, { pet: "#f4e6d4", inner: "#e9d4c6", line: "#b9a0c8", mouth: "#eecf6a", base: "#7f9e4e" });
-    return s + P0.front;
+    const X = 60, by = 106, n = K.n, Gd = window.PLANTS.bed(K, X, by, 56, 9, window.PLANTS.bed.MOSS), c0 = [X, by - 8];
+    const LC = ["#6a3a68", "#7e4b7c"], BLZ = "#b47aa6", VN = "#4e2a4e", STK = "#8f6276";
+    let s = Gd.back;
+    // a leaflet: a broad triangle from its point at the stalk out to a wide, softly notched outer edge
+    const leaflet = (p, a, r, col) => { const R = (x, y) => K.pt([p[0] + x * Math.cos(rad(a)) - y * Math.sin(rad(a)), p[1] + x * Math.sin(rad(a)) + y * Math.cos(rad(a))]);
+      const d = `M${R(0, 0)} C${R(.5 * r, -.32 * r)} ${R(1.1 * r, -.9 * r)} ${R(1.42 * r, -.78 * r)} C${R(1.62 * r, -.62 * r)} ${R(1.5 * r, -.16 * r)} ${R(1.3 * r, 0)} C${R(1.5 * r, .16 * r)} ${R(1.62 * r, .62 * r)} ${R(1.42 * r, .78 * r)} C${R(1.1 * r, .9 * r)} ${R(.5 * r, .32 * r)} ${R(0, 0)}Z`;
+      const blaze = `M${R(.12 * r, 0)} C${R(.5 * r, -.2 * r)} ${R(.9 * r, -.42 * r)} ${R(1.04 * r, -.3 * r)} L${R(.96 * r, 0)} L${R(1.04 * r, .3 * r)} C${R(.9 * r, .42 * r)} ${R(.5 * r, .2 * r)} ${R(.12 * r, 0)}Z`;
+      return K.F(d, col) + K.clip(d, K.F(blaze, BLZ, .9) + K.L(`M${R(.1 * r, 0)} L${R(1.24 * r, 0)}`, VN, .9 * K.m, .75)) + K.outline(d, K.FW * .7); };
+    const clover = (top, k, rot = 0) => [0, 1, 2].map((i) => leaflet(top, -90 + rot + (i - 1) * 120, 9.6 * k * (K.mini ? 1.08 : 1), LC[i % 2])).join("");
+    const stalk = (a, b, w = 1.25) => { const d = `M${c0[0] + a},${c0[1]} Q${n((c0[0] + a + b[0]) / 2)},${n(b[1] + 18)} ${n(b[0])},${n(b[1])}`; return K.L(d, K.INK, (w + 1.5) * K.m, 1) + K.L(d, STK, w * K.m, 1); };
+    // the leaves: [stalk foot offset, leaf centre, size, turn]
+    const LV = [[-4, [24, 62], 1, 8], [4, [98, 60], 1, -8], [-2, [40, 42], 1.06, 4], [2, [82, 44], 1.04, -6], [0, [61, 36], 1.08, 0], [-3, [36, 78], .9, 14], [3, [86, 80], .9, -12]];
+    // the flower stalks (behind the leaves) and the folded leaf
+    const FL = K.mini ? [[68, 2, 1.15, 10], [46, 8, 1.05, -16]] : [[62, 0, 1, 2], [78, 6, .95, 22], [44, 6, .95, -18]];
+    FL.forEach(([x, y, k], i) => { s += stalk(i % 2 ? -1 : 1, [x, y + 14 * k], 1.05); });
+    LV.forEach(([a, c]) => { s += stalk(a, c); });
+    // the folded leaf: its three leaflets hanging down from the stalk's tip, closed for the night
+    const fp = [108, 72]; s += stalk(5, fp);
+    [-14, 0, 14].forEach((dx, i) => { const t = [fp[0] + dx * .4, fp[1] + 15], q = K.sm([fp, [fp[0] + dx * .5 - 4, fp[1] + 8], t, [fp[0] + dx * .5 + 4, fp[1] + 8]]);
+      s += K.F(q, LC[i % 2]) + K.clip(q, K.F(`M${fp[0] - 1},${fp[1]} L${t[0]},${t[1]} L${fp[0] + 1},${fp[1]}Z`, BLZ, .7)) + K.outline(q, K.FW * .65); });
+    LV.forEach(([, c, k, rot]) => { s += clover(c, k, rot); });
+    // the flowers on top: pale pink cups with rosy veins and a yellow throat, and one closed bud
+    const FC = { pet: "#f3d3df", inner: "#e9bcd0", line: "#c98aab", mouth: "#eecf6a", base: "#8f6276", baseL: "#a87a8e" };
+    FL.forEach(([x, y, k, t]) => { s += cup(K, x, y + 14 * k, k, t, FC); });
+    if (!K.mini) s += stalk(2, [96, 22], 1) + K.petal([96, 23], -64, 9, 2.6, "#e2a8c2", { shape: "lance", ow: K.FW * .6 });
+    return s + Gd.front(20, 4, X);
   });
 
   // ================================================================== 23. African violet
