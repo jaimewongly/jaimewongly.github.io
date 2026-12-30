@@ -8,8 +8,10 @@
   'use strict';
   let ctx = null, master = null, enabled = true, winH = null;
 
-  // master volume, tuned to the shared loudness target (see the note above)
-  const VOLUME = 0.027;
+  // master volume, tuned to the house loudness targets (docs/playbooks/sound-and-music.md), measured with
+  // sound-lab/tools/volume-check (run.html?g=music-box and ?g=music-box-hard), 2026-12-29: a pin going in about -31,
+  // taps -35, Play about -28, the win show about -23. It was 0.027 (Orbit Cipher's), which left everything ~7 dB quiet.
+  const VOLUME = 0.064;
   // The loudness standard shared by all the games (hub notes: volume-standard.md): one master
   // volume, a gentle compressor so fanfares never get harsh, then a safety limiter for the peaks.
   function outChain(c, input) {
@@ -174,7 +176,7 @@
   }
 
   // loudness of each Sound Lab sound, matched to the sound it replaced
-  const LAB_LEVEL = { remove: 3.85, chime: 1.51, boop: 4.84, tap: 6.5 };
+  const LAB_LEVEL = { remove: 3.85, chime: 1.51, boop: 6.1, tap: 5.5 };
   // the win (js/winsound.js) and the Play key go through js/winfx.js into the master volume, so the sound switch
   // and limiter apply
   const WIN_GAIN = 3.4;
@@ -194,9 +196,11 @@
   }
   let winBuzz = [], playH = null;
 
-  // one music-box note in a voice: the tine, and a tiny tick of the pin catching it
+  // one music-box note in a voice: the tine, and a tiny tick of the pin catching it. Notes above C5 are eased down a
+  // little (the ear hears high notes louder), so the top of the comb never rings out sharper than the bottom.
+  const tilt = (f) => Math.min(1, Math.pow(LN.C5 / f, 0.4));
   function tine(v, at, f, vol, len = 1) {
-    v.bell({ at, f, vol, parts: TINE, len, wet: 0.4, lp: 7000 });
+    v.bell({ at, f, vol: vol * tilt(f), parts: TINE, len, wet: 0.4, lp: 7000 });
     v.noise({ at, f: 5200, dur: 0.012, vol: vol * 0.16, q: 2.5, attack: 0.001 });
   }
 
@@ -208,7 +212,7 @@
     // a pin goes in: that note, plucked (the sound heard most)
     pluck(row) {
       buzz('select');
-      lab(LAB_LEVEL.chime, (v) => tine(v, 0, freq(row), 0.085, 0.9));
+      lab(LAB_LEVEL.chime, (v) => tine(v, 0, freq(row), 0.1, 0.9));
     },
     // a pin comes out: a soft wooden tick and the note's ghost, a little lower and quieter
     remove(row) {

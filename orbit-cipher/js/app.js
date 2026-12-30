@@ -342,10 +342,14 @@
   function fitBoard() {
     const wrap = $("board-wrap"), top = wrap.getBoundingClientRect().top + scrollY;
     const side = matchMedia("(orientation: landscape) and (max-height: 520px), (min-width: 1000px) and (min-aspect-ratio: 5/4)").matches;
+    // a small phone held sideways keeps a tip row across the foot of the screen (style.css), so the dome leaves room for it
+    const tipRow = side && matchMedia("(orientation: landscape) and (max-height: 520px) and (max-width: 799px)").matches;
     const below = side ? 0 : [".hint-slot", "#console", ".tools"].reduce((n, s) => { const e = document.querySelector(s); const r = e ? e.getBoundingClientRect().height : 0; return n + (r > 0 ? r + 8 : 0); }, 0);
     const pad = parseFloat(getComputedStyle($("app")).paddingBottom) || 12;
-    const h = Math.max(180, innerHeight - top - below - pad - 6);
+    const slot = tipRow ? document.querySelector(".hint-slot").getBoundingClientRect().height + 6 : 0;
+    const h = Math.max(180, innerHeight - top - below - slot - pad - 6);
     wrap.style.setProperty("--fit-w", Math.floor(h) + "px");
+    $("play-screen").style.setProperty("--fit-w", Math.floor(h) + "px");   // the sideways tip floats at the dome's foot (style.css)
   }
   addEventListener("resize", () => { fitBoard(); drawWall(); });
 
@@ -580,20 +584,45 @@
 
   /* ---------- how to play ---------- */
   function howPicture() {
-    // a little two-ring ceiling: the striped planet one notch from home, and the lever that turns both rings
+    // a worked example: a two-ring ceiling with both planets one notch short of home, and lever 1, which turns both
+    // rings one notch onwards. The lever pulls, both rings turn, both planets land in their silhouettes; then it loops.
+    // (Reduced motion shows the solved picture.)
     const p = { n: [6, 6], goal: [1, 4], start: [0, 3], planets: ["striped", "moon"], levers: [[{ r: 0, s: 1 }, { r: 1, s: 1 }]] };
-    const g = ART.geometry(2);
+    const g = ART.geometry(2), pr = g.pr * 1.25, still = reduceMotion(), D = "4.8s";
+    const anim = (attr, values, times, extra = "") => still ? "" : `<animate attributeName="${attr}" values="${values}" keyTimes="${times}" dur="${D}" repeatCount="indefinite" ${extra}/>`;
+    const spin = still ? "" : `<animateTransform attributeName="transform" type="rotate" values="0 200 200;0 200 200;60 200 200;60 200 200" keyTimes="0;0.27;0.43;1" calcMode="spline" keySplines="0 0 1 1;0.45 0 0.25 1;0 0 1 1" dur="${D}" repeatCount="indefinite"/>`;
     let s = `<g transform="translate(-200 -200)">${ART.fresco(p)}`;
-    p.goal.forEach((k, i) => { const [x, y] = ART.at(g.radii[i], ART.angleOf(k, 6)); s += ART.silhouette(p.planets[i], x, y, g.pr, false); });
-    p.start.forEach((k, i) => { const [x, y] = ART.at(g.radii[i], ART.angleOf(k, 6)); s += ART.planet(p.planets[i], x, y, g.pr); });
+    p.goal.forEach((k, i) => {
+      const [x, y] = ART.at(g.radii[i], ART.angleOf(k, 6));
+      s += still ? ART.silhouette(p.planets[i], x, y, pr, true)
+        : `<g>${anim("opacity", "1;1;0;0;1", "0;0.43;0.44;0.93;1")}${ART.silhouette(p.planets[i], x, y, pr, false)}</g>` +
+          `<g opacity="0">${anim("opacity", "0;0;1;1;0", "0;0.43;0.44;0.93;1")}${ART.silhouette(p.planets[i], x, y, pr, true)}</g>`;
+    });
+    // the planets ride their rings: drawn at the start notch, the ring group turns one notch (60 degrees) onwards
+    p.start.forEach((k, i) => {
+      const [x, y] = ART.at(g.radii[i], ART.angleOf(still ? p.goal[i] : k, 6));
+      s += `<g>${anim("opacity", "0;1;1;0", "0;0.05;0.93;1")}<g>${spin}${ART.planet(p.planets[i], x, y, pr)}</g></g>`;
+    });
+    // a little gold ring pops round each planet as it lands
+    if (!still) p.goal.forEach((k, i) => {
+      const [x, y] = ART.at(g.radii[i], ART.angleOf(k, 6));
+      s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${pr}" fill="none" stroke="#f8dc8a" stroke-width="4" opacity="0">` +
+        anim("r", `${pr};${pr};${pr};${(pr * 2).toFixed(1)};${(pr * 2).toFixed(1)}`, "0;0.43;0.44;0.56;1") +
+        anim("opacity", "0;0;1;0;0", "0;0.43;0.44;0.56;1") + `</circle>`;
+    });
     s += ART.rim() + `</g>`;
-    const lv = ART.lever(0, p.levers[0], p.planets).replace(`<svg viewBox="0 0 96 92" aria-hidden="true">`, "").replace("</svg>", "");
-    return `<svg viewBox="-205 -205 640 410" aria-hidden="true">${s}<g transform="translate(248 -88) scale(1.9)">${lv}</g></svg>`;
+    let lv = ART.lever(0, p.levers[0], p.planets).replace(`<svg viewBox="0 0 96 92" aria-hidden="true">`, "").replace("</svg>", "");
+    lv = lv.replace(`<g class="lv-arm">`, `<g class="lv-arm" transform="rotate(-16 48 40)">` + (still ? "" :
+      `<animateTransform attributeName="transform" type="rotate" values="-16 48 40;-16 48 40;26 48 40;26 48 40;-16 48 40;-16 48 40" keyTimes="0;0.18;0.25;0.33;0.41;1" dur="${D}" repeatCount="indefinite"/>`));
+    return `<svg viewBox="-206 -206 600 412" aria-hidden="true">${s}<g transform="translate(222 -84) scale(1.75)">${lv}</g></svg>`;
   }
   $("how-pic").innerHTML = howPicture();
   const mark = (s) => `<svg viewBox="-12 -8 24 16" aria-hidden="true">${ART.turnMark(0, 0, s)}</svg>`;
   $("mk1").innerHTML = mark(1); $("mk2").innerHTML = mark(2); $("mkr").innerHTML = mark(-1);
-  function openHow() { if (show) show.finish(); $("how-modal").hidden = false; $("how-modal").querySelector(".card").scrollTop = 0; $("how-close").focus({ preventScroll: true }); }
+  // a planet beside its dotted silhouette, for step 1
+  $("mks").innerHTML = `<svg viewBox="-12 -13 60 26" aria-hidden="true">${ART.planet("striped", 0, 0, 10.5, 1.8)}<path d="M14.5 0h6.5M17.5 -3.6L21 0L17.5 3.6" fill="none" stroke="#7a4e32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<circle cx="35" cy="0" r="13.4" fill="#1f2a66" stroke="#7a4e32" stroke-width="1.6"/>${ART.silhouette("striped", 35, 0, 9.6, false)}</svg>`;
+  function openHow() { if (show) show.finish(); $("how-modal").hidden = false; $("how-modal").querySelector(".card").scrollTop = 0; const ex = $("how-pic").firstElementChild; if (ex && ex.setCurrentTime) ex.setCurrentTime(0); $("how-close").focus({ preventScroll: true }); }   // the worked example starts from the top
   function closeHow() { $("how-modal").hidden = true; }
   $("how-btn").onclick = openHow;
   $("how-modal").addEventListener("click", () => { $("how-modal").hidden = true; });   // a tap anywhere closes it

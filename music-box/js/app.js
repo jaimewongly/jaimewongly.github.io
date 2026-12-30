@@ -47,7 +47,7 @@
 
   /* ---------- game state ---------- */
   let game = null;   // { key, puzzle, pins, hist, hints, solved }
-  let geo = null, L = {}, show = null, playing = null, aspect = 0;
+  let geo = null, L = {}, show = null, playing = null, aspect = 0, scaleAt = 0;
   function persist() { if (game) { store.games[game.key] = game; saveStore(); } }
   const isGiven = (c, r) => game.puzzle.givens.some((q) => q[0] === c && q[1] === r);
 
@@ -85,6 +85,7 @@
     updateStatus();
     persist();
     makeAhead();
+    newDiffTip();
   }
   function openCurrent() {
     syncPickers();
@@ -96,8 +97,8 @@
   const el = (tag, attrs, parent) => { const n = document.createElementNS(SVGNS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
   function buildBoard() {
     const p = game.puzzle;
-    aspect = fitInfo().aspect;
-    const lay = ART.layers(p, game.pins, null, "mb", aspect);
+    const fi = fitInfo(); aspect = fi.aspect; scaleAt = fi.scale;
+    const lay = ART.layers(p, game.pins, null, "mb", aspect, scaleAt);
     geo = lay.g;
     board.setAttribute("viewBox", `0 0 ${geo.W} ${geo.H}`);
     board.innerHTML = `<defs>${lay.clip}</defs>`;
@@ -115,7 +116,73 @@
     L.fx = el("g", { class: "fx", "pointer-events": "none" }, board);
     drawPins();
     fitBoard();
+    placeSheet();
   }
+
+  /* ---------- the song sheet when the lid has no room to stand open ---------- */
+  // "lid": the lid stands open behind the box (its sheet is L.sheet). "card": held sideways, the lid's sheet sits under
+  // the buttons in the controls column. "tab": no room anywhere, so a little sheet tab on the box peeks at it (the
+  // same card, floating just above the box until the next tap off the drum).
+  const card = $("lid-card"), cardSvg = $("lid-svg");
+  let sheetMode = "lid", cardGeo = null, cardSheet = null;
+  function drawCard(h) {
+    cardGeo = { W: 400, lidH: h, card: true };
+    cardSvg.setAttribute("viewBox", `12 -1 376 ${h + 18}`);
+    cardSvg.innerHTML = ART.lid(cardGeo);
+    cardSheet = el("g", { class: "sheet" }, cardSvg);
+  }
+  function placeSheet() {
+    closePeek();
+    if (L.tab) { L.tab.remove(); L.tab = null; }
+    const ps = $("play-screen");
+    ps.classList.remove("has-card"); card.hidden = true; card.style.width = "";
+    if (geo.lidH) { sheetMode = "lid"; return; }
+    if (sideways()) {
+      // the height left under the buttons (on big screens the controls are one centred stack, so under the stack)
+      const tools = document.querySelector(".tools").getBoundingClientRect(), top = document.querySelector(".top").getBoundingClientRect();
+      const pad = parseFloat(getComputedStyle($("app")).paddingBottom) || 12;
+      const avail = innerWidth >= 1000 ? innerHeight - 40 - (tools.bottom - top.top) - 14 : innerHeight - pad - tools.bottom - 14;   // 6 px row gap, 8 to spare
+      const w = tools.width, hpx = Math.min(avail, w * 0.36, 170);
+      if (w && hpx >= 48) {
+        // a short strip gets a narrower card instead of a squashed one (its lid at least 60 units tall)
+        let h = Math.round((376 * hpx) / w - 18);
+        if (h < 60) { h = 60; card.style.width = Math.floor((hpx * 376) / (h + 18)) + "px"; }
+        sheetMode = "card"; drawCard(Math.min(128, h)); ps.classList.add("has-card"); card.hidden = false;
+        if (!show) writeSheet(false);
+        return;
+      }
+    }
+    sheetMode = "tab";
+    drawCard(96);
+    L.tab = document.createElementNS(SVGNS, "g"); L.tab.innerHTML = ART.sheetTab(geo);
+    board.insertBefore(L.tab, L.key);
+    if (!show) writeSheet(false);
+  }
+  const peeking = () => card.classList.contains("pop");
+  function openPeek() {
+    if (sheetMode !== "tab" || !cardGeo) return;
+    // just above the box, like the lid lifting; held sideways, at the foot of the controls column instead
+    // as wide as the header (or the controls column), so it covers the pickers cleanly instead of half of them
+    const side = sideways(), b = board.getBoundingClientRect(), c = document.querySelector(side ? ".tools" : ".top").getBoundingClientRect();
+    const w = Math.min(c.width, side ? 420 : 640), h = (w * (cardGeo.lidH + 18)) / 376;
+    card.classList.add("pop"); card.hidden = false;
+    card.style.width = w + "px"; card.style.left = c.left + (c.width - w) / 2 + "px";
+    card.style.top = (side ? Math.max(6, innerHeight - 10 - h) : Math.max(6, b.top + 8 - h)) + "px";
+    if (L.tab) L.tab.querySelector(".sheet-tab").classList.add("on");
+  }
+  function closePeek() {
+    if (!peeking()) return;
+    card.classList.remove("pop"); card.hidden = true; card.style.width = card.style.left = card.style.top = "";
+    if (L.tab) L.tab.querySelector(".sheet-tab").classList.remove("on");
+  }
+  // the peek stays open while you pin (it fills in as you go); any other tap closes it
+  document.addEventListener("pointerdown", (ev) => {
+    if (!peeking()) return;
+    const t = ev.target;
+    if (t.closest && (t.closest(".sheet-tab") || (t.closest("#board") && !t.closest(".key-btn")))) return;
+    closePeek();
+  }, true);
+  function toggleSheet() { if (show) return; Sfx.tap(); if (peeking()) closePeek(); else openPeek(); }
   let lastJudge = null;
   function drawPins(popAt) {
     const p = game.puzzle;
@@ -143,6 +210,7 @@
   }
   board.addEventListener("pointerdown", (ev) => {
     if (!game || show) return;
+    if (ev.target.closest && ev.target.closest(".sheet-tab")) { ev.preventDefault(); toggleSheet(); return; }
     const q = svgPoint(ev); if (!q) return;
     if (ev.target.closest && ev.target.closest(".key-btn")) return;   // the key has its own click
     const g = geo;
@@ -245,14 +313,16 @@
   function setShift(x) { L.roll.setAttribute("transform", `translate(${(-x).toFixed(2)} 0)`); }
   // pluck the teeth and send up a note as each beat reaches the comb
   // the tune written on the lid's sheet: all at once, or one beat at a time as the box plays it
+  // (the lid's own sheet, or the sheet card when the lid has no room: placeSheet)
   function writeSheet(animate, c) {
-    if (!L.sheet || !geo.lidH) return;
+    const T = sheetMode === "lid" ? (L.sheet && geo.lidH ? { g: geo, el: L.sheet } : null) : (cardSheet ? { g: cardGeo, el: cardSheet } : null);
+    if (!T) return;
     const p = game.puzzle;
-    if (c == null) { L.sheet.innerHTML = ""; if (!animate) game.pins.forEach((rows, k) => writeSheet(false, k)); return; }
-    const old = L.sheet.querySelector(`[data-c="${c}"]`);
+    if (c == null) { T.el.innerHTML = ""; if (!animate) game.pins.forEach((rows, k) => writeSheet(false, k)); return; }
+    const old = T.el.querySelector(`[data-c="${c}"]`);
     if (old) { if (animate && old.animate) old.animate([{ transform: "translateY(0)" }, { transform: "translateY(-6px)" }, { transform: "translateY(0)" }], { duration: 300, easing: "ease-out" }); return; }
-    const g = el("g", { "data-c": c }, L.sheet);
-    g.innerHTML = ART.sheetNote(geo, p, c, game.pins[c]);
+    const g = el("g", { "data-c": c }, T.el);
+    g.innerHTML = ART.sheetNote(T.g, p, c, game.pins[c]);
     if (animate && g.animate) g.animate([{ transform: "translateY(-10px)", opacity: 0 }, { transform: "translateY(0)", opacity: 1 }], { duration: 280, easing: "ease-out" });
   }
   function pluckFx(c, big, write) {
@@ -324,6 +394,7 @@
   }
   board.addEventListener("click", (ev) => { if (ev.target.closest && ev.target.closest(".key-btn")) { Sfx.tap(); playTune(); } });
   board.addEventListener("keydown", (ev) => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.closest && ev.target.closest(".key-btn")) { ev.preventDefault(); playTune(); } });
+  board.addEventListener("keydown", (ev) => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.closest && ev.target.closest(".sheet-tab")) { ev.preventDefault(); toggleSheet(); } });
 
   /* ---------- status ---------- */
   function updateStatus() {
@@ -356,7 +427,8 @@
     // held sideways the box shares the width with the controls column (470 px wide on big screens)
     const w = side ? (innerWidth >= 1000 ? innerWidth - 470 - 28 - 40 : innerWidth * 0.56)
       : Math.min(wrap.parentElement.clientWidth || innerWidth, innerWidth >= 700 && innerHeight >= 700 ? 680 : 560);
-    return { h, w, aspect: Math.max(0.55, Math.min(1.5, h / w)) };
+    const a = Math.max(0.55, Math.min(1.5, h / w));
+    return { h, w, aspect: a, scale: Math.min(w, h / a) / 400 };   // scale: screen px per board unit
   }
   // fit the box so the header, tip line and buttons all stay in view
   function fitBoard() {
@@ -365,7 +437,9 @@
   }
   addEventListener("resize", () => {
     // a new shape of screen: rows as tall as it has room for (never mid-show or mid-tune)
-    if (game && !show && !playing && Math.abs(fitInfo().aspect - aspect) > 0.03) buildBoard(); else fitBoard();
+    const f = fitInfo();
+    if (game && !show && !playing && (Math.abs(f.aspect - aspect) > 0.03 || Math.abs(f.scale / scaleAt - 1) > 0.06)) buildBoard();
+    else { fitBoard(); if (game && !show && !playing) placeSheet(); else closePeek(); }
     drawWall();
   });
 
@@ -421,7 +495,7 @@
   function win() {
     if (!game || !pending) return;
     const { hints } = pending; pending = null;
-    stopShow(); stopPlay(); Sfx.stopWin(); tip(""); L.hi.innerHTML = "";
+    stopShow(); stopPlay(); Sfx.stopWin(); tip(""); L.hi.innerHTML = ""; closePeek();
     writeSheet(true);   // a clean sheet: the show writes the tune onto it
     fillWinCard(hints);
     const toCard = () => { stopShow(); if (game && game.solved) { writeSheet(false); showWinCard(); Sfx.chime(); Sfx.buzz("success"); } };
@@ -445,6 +519,10 @@
     const GRACE = 1200;   // ms: taps and keys are ignored this long, then the "Tap to skip" chip shows
     const t0 = performance.now();
     const chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip"; chip.hidden = true;
+    if (sheetMode === "card") {   // held sideways with the sheet card: the chip sits in the (empty) tip line, off the card
+      const t = document.querySelector(".hint-slot").getBoundingClientRect(), col = document.querySelector(".tools").getBoundingClientRect();
+      chip.style.bottom = "auto"; chip.style.top = Math.round(t.top + t.height / 2 - 18) + "px"; chip.style.left = Math.round(col.left + col.width / 2) + "px";
+    }
     document.body.appendChild(chip);
     at(GRACE / 1000, () => { chip.hidden = false; });
     at(plan.end, toCard);
@@ -487,23 +565,98 @@
   function closeWinCard() { $("win-modal").hidden = true; }
 
   /* ---------- how to play ---------- */
-  function howPicture() {
-    // a little four-beat box: up a step, a leap down, the same note; one pin given, one placed, two to go
-    const p = { B: 4, K: 4, ch: [1, 1, 1, 1], sol: [[1], [2], [0], [0]], arrows: ["u", "D", "s"], counts: [2, 1, 1, 0], givens: [[0, 1]], name: "Little Tune" };
-    const pins = [[1], [2], [], []];
+  // A little box in the game's own art, without its front panel (the plate and key aren't part of the lesson).
+  function howBox(p, pins, id) {
     const j = Tune.judge(p, pins);
-    const b = ART.board(p, pins, { counts: j.counts, arrows: j.arrows }, "mbh");
-    return `<svg viewBox="-2 -2 ${b.g.W + 4} ${b.g.H + 4}" aria-hidden="true">${b.svg}</svg>`;
+    j.counts = j.counts.map((st, r) => (p.counts[r] === 0 && !pins.some((rows) => rows.includes(r)) ? "ok" : st));   // an empty 0 row is right from the start
+    const L = ART.layers(p, pins, { counts: j.counts, arrows: j.arrows }, id), isGiven = (c, r) => p.givens.some((q) => q[0] === c && q[1] === r);
+    return { L, j, isGiven, g: L.g };
+  }
+  // Page 1, a worked example that loops: a four-beat tune with one pin given. The pins go in one beat at a time and
+  // each tag turns gold as its beats are filled, then the finished tune holds and it starts again.
+  // (Reduced motion shows the finished picture.)
+  function howPicture() {
+    const p = { B: 4, K: 4, ch: [1, 1, 1, 1], sol: [[1], [3], [0], [0]], arrows: ["U", "D", "s"], counts: [2, 1, 0, 1], givens: [[0, 1]], name: "Little Tune" };
+    const steps = [[[1], [], [], []], [[1], [3], [], []], [[1], [3], [0], []], [[1], [3], [0], [0]]];
+    const still = reduceMotion(), D = 6.4, T = [0, 0.16, 0.36, 0.56, 1];   // when each picture starts (share of the loop)
+    const base = howBox(p, steps[3], "mbh1"), g = base.g;
+    let frames = "";
+    steps.forEach((pins, k) => {
+      const b = howBox(p, pins, "mbh1");
+      const inner = `<g clip-path="url(#mbh1-drum)">${ART.roll(g, p, pins, b.isGiven)}</g>${ART.drumEnds(g)}${b.L.counts}${b.L.arrows}`;
+      if (still) { if (k === 3) frames += inner; return; }
+      const a = T[k], z = T[k + 1], v = k === 0 ? "1;1;0;0;1" : k === 3 ? "0;0;1;1;0" : "0;0;1;0;0";
+      const kt = k === 0 ? `0;${z};${z + 0.001};0.999;1` : k === 3 ? `0;${a};${a + 0.001};0.97;1` : `0;${a};${a + 0.001};${z};1`;
+      frames += `<g opacity="${k === 0 ? 1 : 0}"><animate attributeName="opacity" values="${v}" keyTimes="${kt}" calcMode="discrete" dur="${D}s" repeatCount="indefinite"/>${inner}</g>`;
+    });
+    // a soft ring pops round each new pin as it goes in
+    let rings = "";
+    if (!still) [[1, 3], [2, 0], [3, 0]].forEach(([c, r], k) => {
+      const t = T[k + 1], x = g.cx(c), y = g.cy(r), R = g.pinR;
+      rings += `<circle cx="${x}" cy="${y}" r="${R}" fill="none" stroke="#fff4e0" stroke-width="3.5" opacity="0">` +
+        `<animate attributeName="r" values="${R};${R};${R * 2.1};${R * 2.1}" keyTimes="0;${t};${t + 0.08};1" dur="${D}s" repeatCount="indefinite"/>` +
+        `<animate attributeName="opacity" values="0;0;0.95;0;0" keyTimes="0;${t};${t + 0.005};${t + 0.08};1" dur="${D}s" repeatCount="indefinite"/></circle>`;
+    });
+    const H = g.panelTop + 4;
+    return `<svg viewBox="0 0 ${g.W} ${H}" aria-hidden="true"><defs>${base.L.clip}<clipPath id="mbh1-cut"><rect width="${g.W}" height="${H}"/></clipPath></defs>` +
+      `<g clip-path="url(#mbh1-cut)">${base.L.back}${frames}${rings}</g></svg>`;
+  }
+  // Page 2: what Medium and Hard add, finished, with each new piece pointed out. Hard: a chord beat (two pins; the
+  // tag on top goes by the higher one), a dot for no clue and a blank count. Medium: the same without the chord.
+  function howPicture2(hard) {
+    const p = hard
+      ? { B: 4, K: 5, ch: [1, 2, 1, 1], sol: [[1], [1, 3], [2], [2]], arrows: ["U", "d", null], counts: [null, 2, 2, 1, 0], givens: [[0, 1]], name: "" }
+      : { B: 4, K: 5, ch: [1, 1, 1, 1], sol: [[1], [3], [2], [2]], arrows: ["U", "d", null], counts: [null, 1, 2, 1, 0], givens: [[0, 1]], name: "" };
+    const b = howBox(p, p.sol, "mbh2"), g = b.g, L = b.L;
+    const H = (hard ? g.chordY + 16 : g.drumBot + 10);
+    // a gold outline round each thing the words below explain
+    const ring = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(w, h) / 2}" fill="none" stroke="#f8dc8a" stroke-width="3.5" stroke-dasharray="6 4"/>`;
+    let marks = ring(g.x0 + 3 * g.cw - 16, g.arrowY - 16, 32, 32) + ring(g.tagX - 19, g.cy(0) - 19, 38, 38);
+    if (hard) marks += ring(g.cx(1) - 24, g.cy(3) - 22, 48, g.chordY - g.cy(3) + 36);
+    return `<svg viewBox="0 0 ${g.W} ${H}" aria-hidden="true"><defs>${L.clip}<clipPath id="mbh2-cut"><rect width="${g.W}" height="${H}"/></clipPath></defs>` +
+      `<g clip-path="url(#mbh2-cut)">${L.back}<g clip-path="url(#mbh2-drum)">${L.roll}</g>${ART.drumEnds(g)}${ART.chordTags(g, p)}${L.counts}${L.arrows}${marks}</g></svg>`;
   }
   $("how-pic").innerHTML = howPicture();
   const mk = (code) => `<svg viewBox="-13 -11 26 22" aria-hidden="true"><rect x="-12" y="-10" width="24" height="20" rx="6" fill="#fff4e0" stroke="#7a4e32" stroke-width="1.8"/>${ART.glyph(code, 0, 0, 8.5, "#5a3a22")}</svg>`;
-  $("mk-u").innerHTML = mk("u"); $("mk-U").innerHTML = mk("U"); $("mk-s").innerHTML = mk("s");
-  $("mk-ch").innerHTML = `<svg viewBox="-13 -11 26 22" aria-hidden="true"><rect x="-11" y="-10" width="22" height="20" rx="6" fill="#fff4e0" stroke="#7a4e32" stroke-width="1.8"/>${ART.chordMark(-1, 0.5, 0.95)}</svg>`;
-  $("mk-dot").innerHTML = `<svg viewBox="-13 -11 26 22" aria-hidden="true"><circle r="4" fill="${ART.COL.woodLL}" stroke="#7a4e32" stroke-width="1.2"/></svg>`;
-  function openHow() { if (show) show.finish(); stopPlay(); tip(""); $("how-modal").hidden = false; $("how-modal").querySelector(".card").scrollTop = 0; $("how-close").focus({ preventScroll: true }); }
+  $("mk-u").innerHTML = mk("u"); $("mk-U").innerHTML = mk("U"); $("mk-s").innerHTML = mk("s"); $("mk-d").innerHTML = mk("d"); $("mk-D").innerHTML = mk("D");
+  // where to start: a 0 count with its row left empty
+  $("mk-start").innerHTML = `<svg viewBox="-15 -15 30 30" aria-hidden="true">${ART.countTag({ tagX: 0, cy: () => 0, rh: 30 }, 2, 0, "ok")}</svg>`;
+  $("mk-given").innerHTML = `<svg viewBox="-13 -11 26 22" aria-hidden="true">${ART.pin(0, 0, 6, 1, true)}</svg>`;
+  $("mk-ch").innerHTML = `<svg viewBox="-14 -12 28 24" aria-hidden="true"><rect x="-13" y="-11" width="26" height="22" rx="6" fill="#fff4e0" stroke="#7a4e32" stroke-width="1.8"/>${ART.chordMark(-1.2, 0.8, 1.18)}</svg>`;
+  // the dot as it looks in the top row: on the box's red velvet, between two tags
+  $("mk-dot").innerHTML = `<svg viewBox="-15 -11 30 22" aria-hidden="true"><rect x="-14" y="-10" width="28" height="20" rx="6" fill="${ART.COL.velvet}" stroke="#7a4e32" stroke-width="1.6"/><circle r="4" fill="${ART.COL.woodLL}" stroke="#7a4e32" stroke-width="1.2"/></svg>`;
+  $("mk-blank").innerHTML = `<svg viewBox="-15 -15 30 30" aria-hidden="true">${ART.countTag({ tagX: 0, cy: () => 0, rh: 30 }, 0, null, "")}</svg>`;
+  // page: 1 or 2; mode (page 2): "all" from the button, or "medium" / "hard" the first time that difficulty opens
+  function howPage(n, mode = "all") {
+    $("how-p1").hidden = n !== 1; $("how-p2").hidden = n !== 2;
+    if (n === 2) {
+      const hard = mode !== "medium";
+      $("how-title2").textContent = mode === "hard" ? "New on Hard" : mode === "medium" ? "New on Medium" : "Medium and Hard";
+      $("how-pic2").innerHTML = howPicture2(hard);
+      $("how-help2").textContent = mode === "hard" ? "Hard: 7 notes, 8 or 10 beats." : mode === "medium" ? "Medium: 6 notes, 8 or 10 beats." : "Medium: 6 notes. Hard: 7. Both 8 or 10 beats.";
+      document.querySelector(".how-new .how-hard").hidden = !hard;
+      document.querySelectorAll(".how-new li").forEach((li) => li.classList.toggle("new", mode === "hard" && li.classList.contains("how-hard")));
+      $("how-back").hidden = mode !== "all";
+    }
+    $("how-modal").querySelector(".card").scrollTop = 0;
+    const ex = $("how-pic").firstElementChild; if (n === 1 && ex && ex.setCurrentTime) ex.setCurrentTime(0);   // the worked example starts from the top
+    $(n === 1 ? "how-close" : "how-close2").focus({ preventScroll: true });
+  }
+  function openHow(page = 1, mode) { if (show) show.finish(); stopPlay(); tip(""); closePeek(); $("how-modal").hidden = false; howPage(page, mode); }
   function closeHow() { $("how-modal").hidden = true; }
-  $("how-btn").onclick = openHow;
-  $("how-modal").addEventListener("click", () => { $("how-modal").hidden = true; });   // a tap anywhere closes it
+  $("how-btn").onclick = () => openHow(1);
+  $("how-next").onclick = (ev) => { ev.stopPropagation(); Sfx.tap(); howPage(2); };
+  $("how-back").onclick = (ev) => { ev.stopPropagation(); Sfx.tap(); howPage(1); };
+  $("how-modal").addEventListener("click", () => { $("how-modal").hidden = true; });   // a tap anywhere else closes it
+  // the first time a Medium or Hard tune opens, page 2 says what that difficulty adds (once each; Hard covers Medium)
+  function newDiffTip() {
+    if (DEMO || !game || game.solved || !$("how-modal").hidden) return;
+    const d = game.puzzle.diff, seen = store.seenDiff || (store.seenDiff = {});
+    if (d === "easy" || seen[d]) return;
+    seen[d] = true; if (d === "hard") seen.medium = true;
+    saveStore();
+    openHow(2, d);
+  }
 
   /* ---------- buttons ---------- */
   function ask(text, yes) {
@@ -540,6 +693,7 @@
   /* ---------- the tune book: every finished tune, newest first; tap one to hear it ---------- */
   let bookPlay = null;
   function openBook() {
+    closePeek();
     stopPlay(); tip("");
     const list = store.book;
     $("book-sub").textContent = list.length ? `${list.length} ${list.length === 1 ? "tune" : "tunes"}` + (list.length >= BOOK_MAX ? ` (the newest ${BOOK_MAX} are kept)` : "") : "";
