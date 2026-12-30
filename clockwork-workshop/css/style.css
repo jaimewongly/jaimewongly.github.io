@@ -1,9 +1,9 @@
-/* Clockwork Workshop: layout and colours. A deep teal workshop wall, the pegboard in a wooden frame, a wooden shelf
+/* Clockwork Workshop: layout and colours. A clockmaker's room (claret wallpaper, a walnut bench; js/room.js), the pegboard in a walnut frame, a wooden shelf
    with the gear tray and the crank button, cream paper buttons, house brown outlines. (Built on Orbit Cipher's.) */
 :root {
   --ink: #7a4e32; --text: #5a4636; --muted: #8a6a55; --paper: #fffaf3; --ledge: #b98222;
   --accent: #f2c24f; --accent-ledge: #9c6a18; --accent-text: #4a2f1c;
-  --wall: #3f6b66; --font: Fredoka, "Trebuchet MS", system-ui, sans-serif;
+  --wall: #6a2c35; --font: Fredoka, "Trebuchet MS", system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
@@ -135,12 +135,12 @@ button { cursor: pointer; }
 .tool .hi { width: 20px; height: 20px; }
 
 /* ---------- pop-ups ---------- */
-.modal { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(28, 46, 43, 0.42); z-index: 10; }
+.modal { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(48, 20, 26, 0.45); z-index: 10; }
 .card {
   background: var(--paper); border: 3px solid var(--ink); border-radius: 22px; padding: 18px 20px;
   width: min(100%, 390px); box-shadow: inset 0 0 0 3px #fffaf3, inset 0 0 0 5px #d29f2e, 0 5px 0 #9c6a18; text-align: center; color: var(--text);
 }
-.card h2 { margin: 0 0 6px; font-weight: 600; color: #2f5d57; }
+.card h2 { margin: 0 0 6px; font-weight: 600; color: #8a3340; }
 .card p { margin: 5px 0; }
 .muted { color: var(--muted); }
 .card-btns { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
@@ -153,7 +153,7 @@ button { cursor: pointer; }
 .how-pic { display: flex; justify-content: center; }
 .how-pic svg { width: 100%; max-width: 300px; height: auto; display: block; max-height: 34dvh; }
 .how-ex figcaption { margin: 8px 0 0; font-size: 0.98rem; line-height: 1.32; color: var(--text); font-weight: 500; text-wrap: pretty; min-height: 3.9em; }
-.how-ex figcaption b { color: #2f5d57; }
+.how-ex figcaption b { color: #8a3340; }
 .how-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
 .how-foot .tool { flex: none; min-width: 84px; }
 .how-dots { display: flex; gap: 6px; } .how-dots span { width: 9px; height: 9px; border-radius: 50%; background: #e7cfa4; border: 1.5px solid var(--ink); }
@@ -239,7 +239,7 @@ button { cursor: pointer; }
   .hf .hf-btn { width: 40px; height: 40px; }
   .hf .hf-btn svg { width: 21px; height: 21px; }
   .hf .hf-plate { min-width: 0; padding: 5px 6px 6px; }
-  html .hf { --hf-size: 16.5px; --hf-size-tight: 16.5px; }
+  html .hf { --hf-size: 16.5px; --hf-size-tight: 16.5px; --hf-size-wide: 18px; }   /* a phone held sideways is over 700 wide: the wide title size would overflow */
   .hf .hf-orn { left: -12px; top: -12px; width: 28px; height: 28px; }
   .pickers { flex-wrap: nowrap; gap: 6px; }
   .seg { min-width: 0; padding: 2px 3px; box-shadow: 0 2px 0 #9c6a18; }

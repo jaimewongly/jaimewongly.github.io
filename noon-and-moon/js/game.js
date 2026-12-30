@@ -127,18 +127,26 @@
     const wrap = $("board-wrap");
     const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--gap")) || 3;
     wrap.style.minHeight = ""; document.documentElement.classList.remove("nm-tall");
-    const w = wrap.clientWidth - 4, h = wrap.clientHeight - 12;
-    const chrome = gap * 4.8 + 6 + (n - 1) * gap;
-    // a short screen (a small phone, or one turned sideways) leaves too little height for the board: rather than
-    // shrink it under the buttons, keep the squares a comfortable size and let the page scroll
+    // the window's arched top (style.css .board::before) sits above the board: keep room for it
+    const root = document.documentElement.style;
+    root.setProperty("--arch", "0px");
+    const w = wrap.clientWidth - 4, h0 = wrap.clientHeight - 12;
+    // the arch only takes room the board doesn't need: on a phone with too little height it shrinks, then goes
     const MIN = 28;
-    // a tablet (iPad) lets the squares grow well past phone size, with the board no wider than 800px
     const tablet = matchMedia("(min-width: 700px) and (min-height: 700px)").matches;
     const cap = tablet ? 120 : 64, ww = tablet ? Math.min(w, 800) : w;
+    const chrome = gap * 4.8 + 6 + (n - 1) * gap;
+    let arch = Math.round(Math.max(22, Math.min(64, Math.min(w, h0) * .11)));
+    if (!tablet) { const fit = Math.floor(Math.min(cap, (ww - chrome) / n)) * n + chrome; arch = Math.min(arch, Math.round(h0 - fit)); if (arch < 16) arch = 0; }
+    root.setProperty("--arch", arch + "px");
+    const h = h0 - arch;
+    // a short screen (a small phone, or one turned sideways) leaves too little height for the board: rather than
+    // shrink it under the buttons, keep the squares a comfortable size and let the page scroll
+    // a tablet (iPad) lets the squares grow well past phone size, with the board no wider than 800px
     const cell = Math.floor(Math.max(18, Math.min(cap, (ww - chrome) / n, Math.max((h - chrome) / n, MIN))));
     document.documentElement.style.setProperty("--cell", cell + "px");
-    const need = cell * n + chrome + 12;
-    if (need > h + 12) { wrap.style.minHeight = need + "px"; document.documentElement.classList.add("nm-tall"); }
+    const need = cell * n + chrome + 12 + arch;
+    if (need > h0 + 12) { wrap.style.minHeight = need + "px"; document.documentElement.classList.add("nm-tall"); }
   }
   window.addEventListener("resize", () => { if (n) fitBoard(); });
   // the house title plate settles once its font arrives: fit the board again then
@@ -602,7 +610,10 @@
   loadGame(cur.n, cur.diff);
   if (!S.seenHelp) { S.seenHelp = true; save(); $("help").showModal(); $("help").scrollTop = 0; }
   // for the smoke robot (tools/smoke/hooks.json): fill in the answer, so the win show plays
-  window.__nm = { solveIt() { const a = solution(); if (!a || done || sweeping) return 0; for (let i = 0; i < n * n; i++) grid[i] = a[i]; renderAll(); checkWin(); return 1; } };
+  window.__nm = { solveIt() { const a = solution(); if (!a || done || sweeping) return 0; for (let i = 0; i < n * n; i++) grid[i] = a[i]; renderAll(); checkWin(); return 1; },
+    // for screenshot tools: fill a share of the free squares with the answer (one slip if asked), no win
+    partial(f, slip) { const a = solution(); if (!a || done || sweeping) return 0; const fr = []; for (let i = 0; i < n * n; i++) if (givens[i] === -1) fr.push(i);
+      fr.slice(0, Math.round(fr.length * f)).forEach(i => { grid[i] = a[i]; }); if (slip) { const j = fr[fr.length - 1]; grid[j] = 1 - a[j]; } renderAll(); return 1; } };
 })();
 // the house soft tap for buttons that make no sound of their own (house-kit.js)
 if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tap());

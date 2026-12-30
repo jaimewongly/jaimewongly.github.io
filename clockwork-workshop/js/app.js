@@ -97,6 +97,7 @@
       const pop = el("g", { class: "pop" }, outer);
       const rot = el("g", { transform: `rotate(${(phase[i] || 0).toFixed(2)})` }, pop);
       rot.innerHTML = ART.gear(k, { crank });
+      pop.insertAdjacentHTML("beforeend", ART.gearShine(k, { crank }));
       let arm = null;
       if (crank) { arm = el("g", {}, pop); arm.innerHTML = ART.crankArm(); }
       gearEls[i] = { outer, pop, rot, arm, k };
@@ -104,15 +105,17 @@
     add("c", CRANK, true);
     p.pegs.forEach((_, i) => { if (game.place[i]) add(i, game.place[i]); });
     // an empty clock peg gets a dashed ring: a gear goes under this clock
-    p.pegs.forEach((g, i) => { if (g.clock && !game.place[i]) L.pegs.insertAdjacentHTML("beforeend", `<circle cx="${g.x * U}" cy="${g.y * U}" r="${(1.12 * U).toFixed(1)}" fill="none" stroke="#a87a52" stroke-width="3" stroke-dasharray="7 6"/>`); });
+    // (drawn over the gears, so a neighbour's teeth never hide it)
+    p.pegs.forEach((g, i) => { if (g.clock && !game.place[i]) L.dials.insertAdjacentHTML("beforeend", `<circle cx="${g.x * U}" cy="${g.y * U}" r="${(1.12 * U).toFixed(1)}" fill="none" stroke="#a87a52" stroke-width="3" stroke-dasharray="7 6" pointer-events="none"/>`); });
     // clock faces sit on their pegs whether or not a gear is behind them
+    const cs = ART.clockStyles(p);
     p.pegs.forEach((g, i) => {
       if (!g.clock) return;
       const d = el("g", { transform: `translate(${g.x * U} ${g.y * U})`, class: "clock", "data-i": i }, L.dials);
       const sh = el("g", { class: "shake" }, d);
-      sh.innerHTML = ART.dial(g.clock);
-      const hand = el("g", { class: "hand" }, sh); hand.innerHTML = ART.hand();
-      const pl = el("g", { transform: `scale(${tiny.toFixed(2)})` }, sh); pl.innerHTML = ART.plate(g.clock, SPEED[g.clock.k]);
+      sh.innerHTML = ART.dial(g.clock, null, cs[i]);
+      const hand = el("g", { class: "hand" }, sh); hand.innerHTML = ART.hand(cs[i]);
+      const pl = el("g", { transform: `scale(${tiny.toFixed(2)})` }, sh); pl.innerHTML = ART.plate(g.clock, SPEED[g.clock.k], ART.plateSpot(p, i, tiny));
       if (gearEls[i]) gearEls[i].hand = hand; else gearEls["h" + i] = { hand };
       gearEls[i] = gearEls[i] || { hand };
       gearEls[i].dial = d; gearEls[i].shake = sh; gearEls[i].hand = hand;
@@ -334,8 +337,9 @@
     const ppu = (board.getBoundingClientRect().width / (p.w * U + 2 * F + 8)) * U;
     const t = ppu > 0 ? Math.max(1, Math.min(1.5, 25 / ppu)) : 1;
     if (Math.abs(t - tiny) > 0.04) { tiny = t; if (!testing && !show) { if (game.solved) { drawAll(); finishedLook(); } else drawAll(); } }
+    drawWall();
   }
-  addEventListener("resize", () => { fitBoard(); drawWall(); });
+  addEventListener("resize", () => { fitBoard(); });
 
   /* ---------- pointer: tap a tray gear then a peg, or drag; tap a placed gear to lift it; tap the crank to test ---------- */
   function svgPoint(ev) {
@@ -685,24 +689,23 @@
   document.querySelectorAll("#diff-seg button").forEach((b) => { b.onclick = () => { if (b.dataset.diff !== store.diff || !game) switchTo({ diff: b.dataset.diff }); }; });
   window.addEventListener("pagehide", () => { persist(); });
 
-  /* ---------- the workshop wall behind everything: deep green-blue plaster with faint painted gears and bolts ---------- */
+  /* ---------- the clockmaker's room behind everything (js/room.js): wallpaper, the workbench under the tray, and
+     a window, clocks and a lamp wherever the screen has open wall ---------- */
   function drawWall() {
-    const w = innerWidth, h = innerHeight, svg = $("page-wall"), r = Gears.rng(777);
-    let s = `<rect width="${w}" height="${h}" fill="#3f6b66"/>`;
-    for (let i = 0; i < Math.ceil((w * h) / 90000) + 3; i++) {
-      const x = r() * w, y = r() * h, rr = 60 + r() * 90;
-      s += `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${rr.toFixed(0)}" ry="${(rr * 0.7).toFixed(0)}" fill="${i % 2 ? "#43716c" : "#3b6661"}"/>`;
-    }
-    const n = Math.ceil((w * h) / 26000);
-    for (let i = 0; i < n; i++) {
-      const x = r() * w, y = r() * h, t = r();
-      if (t < 0.45) {
-        const k = t < 0.15 ? "m" : "s", sc = (k === "m" ? 0.32 : 0.42) * (0.8 + r() * 0.4);
-        s += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${(r() * 90).toFixed(0)}) scale(${sc.toFixed(2)})"><path d="${ART.gearPath(k)}" fill="#4b7a74"/><circle r="${k === "m" ? 26 : 12}" fill="#3f6b66"/></g>`;
-      } else s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1.6 + t * 1.6).toFixed(2)}" fill="#5a8a82"/>`;
-    }
+    const w = innerWidth, h = innerHeight, svg = $("page-wall");
+    const rect = (q, m = 0) => { const e = document.querySelector(q); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: r.left - m, y: r.top - m, w: r.width + 2 * m, h: r.height + 2 * m } : null; };
+    const busy = [rect(".hf"), rect(".pickers"), rect("#board-wrap", 18), rect(".shelf"), rect(".tools")].filter(Boolean);
+    const side = matchMedia("(orientation: landscape) and (max-height: 520px), (min-width: 1000px) and (min-aspect-ratio: 5/4)").matches;
+    const shelf = rect(".shelf"), tools = rect(".tools");
+    let benchY = null;
+    if (shelf && !side) benchY = shelf.y - 20;
+    else if (tools && h - (tools.y + tools.h) > 56) benchY = h - Math.min(130, Math.max(44, (h - tools.y - tools.h) * 0.45));
+    // on a phone or a tall iPad the board hangs on two chains from a picture rail in the gap above it
+    const bw = rect("#board-wrap"), pk = rect(".pickers");
+    const hang = !side && bw && pk ? { top: pk.y + pk.h, y: bw.y + bw.h * 0.012, x0: bw.x + bw.w * 0.16, x1: bw.x + bw.w * 0.84 } : null;
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    svg.innerHTML = s;
+    const tight = [rect(".hf"), rect(".pickers"), rect("#board-wrap", 2), rect(".shelf"), rect(".tools")].filter(Boolean);
+    svg.innerHTML = ROOM.svg(w, h, busy, benchY, hang, tight, rect("#board-wrap"));
   }
   drawWall();
   $("orn").innerHTML = ART.ornament();

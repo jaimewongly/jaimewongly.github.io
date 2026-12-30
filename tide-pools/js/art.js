@@ -1,5 +1,5 @@
 /* Tide Pools art: the rock pools seen from above, the sky strip with the far sea, the rocks and their heights, the
- * shells, the hermit crab, the currents, the little fish and the tide stick. Flat fills, one outline colour
+ * shells, the crab, the currents, the little fish and the tide stick. Flat fills, one outline colour
  * (#7a4e32), round joins, no gradients. Everything is drawn in cell units (U = 100 a cell). */
 (function () {
   "use strict";
@@ -18,7 +18,6 @@
     { c: "#9fdccd", d: "#6dbca9" },   // a mint cone
     { c: "#f5d67a", d: "#d9b14c" },   // a yellow moon shell
   ];
-  const PLAIN = { c: "#e6cfa9", d: "#c7a77a" };   // the crab's everyday shell
   const CRAB = "#f27d55", CRAB_D = "#d95f3a";
 
   function rngOf(seed) {
@@ -129,26 +128,49 @@
     return `<g transform="scale(${k})"${op}>${s}</g>`;
   }
 
-  // the hermit crab, facing us, in its shell. look: a shell kind (0..3) or -1 for its everyday shell. mood: "", "happy", "wet"
+  // the crab, facing us. look: -1 his everyday self (no shell), or a shell kind (0..3) he tries on in the win. mood: "", "happy", "wet"
   function crab(look = -1, mood = "") {
-    const c = look < 0 ? PLAIN : SHELL[look % 4];
-    let back;
+    const c = SHELL[(look < 0 ? 0 : look) % 4];
+    let back = "";
     if (look === 1) back = `<path d="M0 6C-24 6 -36 -10 -34 -24C-32 -38 -18 -46 0 -46C18 -46 32 -38 34 -24C36 -10 24 6 0 6Z" fill="${c.c}" ${st(4)}/><path d="M0 2V-42M-11 2L-22 -36M11 2L22 -36M-21 -2L-31 -20M21 -2L31 -20" stroke="${c.d}" stroke-width="3.4" stroke-linecap="round"/>`;
     else if (look === 2) back = `<path d="M-26 4C-30 -14 -14 -36 6 -52C14 -36 30 -18 28 -2C26 6 10 10 -4 10C-14 10 -22 8 -26 4Z" fill="${c.c}" ${st(4)}/><path d="M-22 -6C-8 -4 10 -8 24 -14M-14 -20C-2 -20 10 -24 18 -30M-2 -34C4 -36 8 -38 10 -42" fill="none" stroke="${c.d}" stroke-width="3.4" stroke-linecap="round"/>`;
     else if (look === 3) back = `<circle cx="2" cy="-18" r="30" fill="${c.c}" ${st(4)}/><path d="M6 4C-12 4 -20 -8 -16 -22C-12 -36 6 -38 14 -28C20 -20 14 -10 6 -12C0 -13 -1 -20 4 -22" fill="none" stroke="${c.d}" stroke-width="3.6" stroke-linecap="round"/>`;
-    else back = `<path d="M-30 4C-36 -16 -22 -42 2 -44C24 -46 36 -28 32 -10C29 2 16 10 2 10C-12 10 -26 10 -30 4Z" fill="${c.c}" ${st(4)}/><path d="M-12 4C-22 -6 -16 -28 2 -28C16 -28 20 -14 12 -8C6 -4 0 -10 4 -14" fill="none" stroke="${c.d}" stroke-width="3.6" stroke-linecap="round"/>`;
+    else if (look === 0) back = `<path d="M-30 4C-36 -16 -22 -42 2 -44C24 -46 36 -28 32 -10C29 2 16 10 2 10C-12 10 -26 10 -30 4Z" fill="${c.c}" ${st(4)}/><path d="M-12 4C-22 -6 -16 -28 2 -28C16 -28 20 -14 12 -8C6 -4 0 -10 4 -14" fill="none" stroke="${c.d}" stroke-width="3.6" stroke-linecap="round"/>`;
     const eye = (x) => `<path d="M${x * 0.55} 0C${x * 0.6} -8 ${x} -12 ${x} -18" fill="none" stroke="${O}" stroke-width="7.5" stroke-linecap="round"/><path d="M${x * 0.55} 0C${x * 0.6} -8 ${x} -12 ${x} -18" fill="none" stroke="${CRAB}" stroke-width="3.6" stroke-linecap="round"/>` +
       `<ellipse cx="${x}" cy="-22" rx="7.5" ry="9" fill="${CREAM}" ${st(3)}/><ellipse cx="${x}" cy="-21.5" rx="4" ry="5.6" fill="#3a2418"/><circle cx="${x + 1.4}" cy="-24" r="1.5" fill="${CREAM}"/>`;
     const happy = mood === "happy";
     const mouth = happy ? `<path d="M-6 13Q0 20 6 13Z" fill="#b5473a" ${st(2.4)}/>` : `<path d="M-5 13Q0 17 5 13" fill="none" ${st(2.6)}/>`;
-    // the mittens: round, with a little notch line (no pointed claws)
-    const mitt = (x, up) => `<g transform="translate(${x} ${up ? 0 : 8}) rotate(${x < 0 ? -18 : 18})"><ellipse rx="10.5" ry="9" fill="${CRAB}" ${st(3.4)}/><path d="M${x < 0 ? -2 : 2} -8.5Q${x < 0 ? -1 : 1} -2 ${x < 0 ? -6 : 6} 1" fill="none" ${st(2.4)}/></g>`;
-    const legs = [-1, 1].map((k) => `<path d="M${k * 16} 22l${k * 8} 6M${k * 10} 25l${k * 4} 7" fill="none" stroke="${O}" stroke-width="6" stroke-linecap="round"/><path d="M${k * 16} 22l${k * 8} 6M${k * 10} 25l${k * 4} 7" fill="none" stroke="${CRAB_D}" stroke-width="2.6" stroke-linecap="round"/>`).join("");
-    return `<g class="crab-art">${back}${legs}` +
+    // the claws: an arm from the body's side with a round elbow, then a pincer: a round palm, a fat thumb that hooks
+    // over the top and a short inner finger, a narrow notch between their rounded tips. k = -1 left, 1 right (each
+    // side drawn, never flipped). up: held a little higher (happy). All flat fills.
+    const X = (k, n) => (k * n).toFixed(1);
+    const CX = 30, cy = (up) => (up ? -3 : 3);
+    const arm = (k, up) => {
+      const y = cy(up), d = `M${X(k, 19)} 11L${X(k, 26)} ${y + 15}L${X(k, CX)} ${y + 6}`;
+      return `<path d="${d}" fill="none" stroke="${O}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>` +
+        `<path d="${d}" fill="none" stroke="${CRAB}" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>` +
+        `<circle cx="${X(k, 26)}" cy="${y + 15}" r="4" fill="${CRAB}" ${st(2.8)}/>`;
+    };
+    const claw = (k, up) => {
+      const x = (n) => X(k, n);
+      const thumb = `<path d="M${x(9)} 0C${x(11)} -6 ${x(11)} -13 ${x(6)} -16C${x(3)} -18 ${x(-1)} -17 ${x(-2)} -15C${x(1)} -13 ${x(3)} -9 ${x(2)} -3Z" fill="${CRAB}" ${st(3)}/>`;
+      const finger = `<path d="M${x(-8.5)} -1C${x(-9.5)} -6 ${x(-7.5)} -11 ${x(-4.5)} -12.5C${x(-2.5)} -10 ${x(-2.4)} -6 ${x(-1.5)} -3Z" fill="${CRAB}" ${st(3)}/>`;
+      const palm = `<path d="M${x(-8)} 4C${x(-8)} -2 ${x(-4)} -5 ${x(1)} -5C${x(6)} -5 ${x(9)} -2 ${x(9)} 4C${x(9)} 9 ${x(5)} 12 ${x(0.5)} 12C${x(-4)} 12 ${x(-8)} 9 ${x(-8)} 4Z" fill="${CRAB}" ${st(3.2)}/>`;
+      return `<g transform="translate(${X(k, CX)} ${cy(up)}) rotate(${k * 22}) scale(0.9)">${thumb}${finger}${palm}</g>`;
+    };
+    // the walking legs: two a side fanning out, each a thigh, a round knee and a shin down to a rounded foot
+    const leg = (k, hx, hy, kx, ky, fx, fy) => {
+      const d = `M${X(k, hx)} ${hy}L${X(k, kx)} ${ky}L${X(k, fx)} ${fy}`;
+      return `<path d="${d}" fill="none" stroke="${O}" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round"/>` +
+        `<path d="${d}" fill="none" stroke="${CRAB}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` +
+        `<circle cx="${X(k, kx)}" cy="${ky}" r="3" fill="${CRAB}" ${st(2.4)}/>`;
+    };
+    const legs = [-1, 1].map((k) => leg(k, 17, 23, 29, 28, 33, 36) + leg(k, 10, 26, 19, 33, 20, 40)).join("");
+    return `<g class="crab-art">${back}${legs}${arm(-1, happy)}${arm(1, happy)}` +
       `<path d="M-22 14C-22 0 -12 -4 0 -4C12 -4 22 0 22 14C22 24 12 28 0 28C-12 28 -22 24 -22 14Z" fill="${CRAB}" ${st(4)}/>` +
       `<g transform="translate(0 2)">${eye(-10)}${eye(10)}</g>` +
       `<ellipse cx="-13" cy="12" rx="4" ry="2.6" fill="#ffb0c0"/><ellipse cx="13" cy="12" rx="4" ry="2.6" fill="#ffb0c0"/>${mouth}` +
-      `${mitt(-27, happy)}${mitt(27, happy)}` +
+      `${claw(-1, happy)}${claw(1, happy)}` +
       (mood === "wet" ? `<path d="M26 -30c3 5 5 8 5 11a5 5 0 0 1 -10 0c0 -3 2 -6 5 -11Z" fill="#9fd6ec" ${st(2.4)}/>` : "") + `</g>`;
   }
 
@@ -192,9 +214,9 @@
       `<g transform="translate(-6 22)"><path d="M-44 6C-44 -6 -24 -12 0 -12C24 -12 44 -6 44 6C44 16 24 18 0 18C-24 18 -44 16 -44 6Z" fill="${HOME.top}" ${st(3.5)}/></g>` +
       `<g transform="translate(-6 10) scale(0.82)">${crab(look, "happy")}</g></svg>`;
   }
-  // the header ornament: the crab peeking over the plate's corner
+  // the header ornament: the crab (no shell) peeking over the plate's corner
   function ornament() {
-    return `<svg viewBox="-40 -56 80 90" aria-hidden="true"><g class="orn-bob">${crab(0, "")}</g></svg>`;
+    return `<svg viewBox="-40 -56 80 90" aria-hidden="true"><g class="orn-bob"><g transform="translate(0 3) scale(0.88)">${crab(-1, "")}</g></g></svg>`;
   }
 
   window.ART = { U, M, SKY, O, SEA, SAND, rngOf, blob, geometry, seaColour, sky, sun, frame, water, ripples, pool, rock, badge, starfish, shell, crab, current, fish, sparkle, tideStick, thumb, ornament, SHELL };
