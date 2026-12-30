@@ -10,7 +10,7 @@
 .cv-p { position: absolute; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; display: block; line-height: 0; -webkit-tap-highlight-color: transparent; pointer-events: none; }
 .cv-p .hit { position: absolute; left: 16%; right: 16%; top: 4%; bottom: 0; pointer-events: auto; }
 .cv-sil { position: absolute; display: block; height: auto; pointer-events: none; filter: brightness(0); opacity: .13; }
-.cv-sil.lt { filter: brightness(0) invert(1); opacity: .2; }
+.cv-sil.lt { filter: brightness(0); opacity: .17; }
 .cv-p.cv-seed .hit { left: -10%; right: -10%; top: -10%; bottom: -10%; }
 .cv-p .mv { display: block; transform-origin: 50% 100%; }
 .cv-p .mv > img, .cv-p .mv > svg { display: block; width: 100%; height: auto; }
@@ -53,10 +53,14 @@ body:not(.mu-cards-big) .mu-cards .mu-wing .pic { display: flex; }
 @media (min-width: 560px) { .mu-wing .tx b { font-size: 19px !important; } .mu-wing .tx small { font-size: 13px !important; } .mu-wing .pic { width: 60px !important; height: 50px; } .mu-wing .pic > img, .mu-wing .pic > svg { width: 52px !important; height: 46px !important; } }
 /* the plaque's plant picture fits WHOLE whatever its shape (Jaime 12-30: the oxalis was cut off at the top): a grid item's
    percentage height has nothing to resolve against, so a tall picture grew past the frame and was clipped */
-.mu-card .art > img.cv-art { position: absolute; left: 8%; top: 6%; width: 84%; height: 88%; object-fit: contain; }
+.mu-card .art > img.cv-art { position: absolute; left: 3%; top: 3%; width: 94%; height: 94%; object-fit: contain; }
+.mu-card .art:has(> img.cv-art) { height: 196px; }
+@media (max-height: 600px) { .mu-card .art:has(> img.cv-art) { height: 140px; } }
 .mu-cell .art > img.cv-art { width: 100%; height: 100%; object-fit: contain; }
 .mu-still .cv-drop, .mu-still .cv-spark, .mu-still .cv-jet { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .cv-can.go .cv-can-b, svg.cv-bg .cv-sun.go { animation: none !important; }
   .cv-p:active .mv { transform: none; }
 }
+/* the plant plaques keep their picture and name at one height as you page through them (the fact gets room for 4 lines) */
+.mu-card:has(img.cv-art) .fact { min-height: 5.1em; }

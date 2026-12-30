@@ -57,23 +57,29 @@
   // terraces are low plants, so the baskets hanging from the great tree's limbs above them have room)
   const ORDER = {
     floor: ["bostonfern", "flytrap", "pitcher", "moss", "maidenhair", "caladium", "rafflesia", "sundew", "peacelily", "butterwort",
-      "cobralily", "oxalis", "rajah", "ladyslipper", "mimosa", "corpseflower", "africanviolet", "batflower", "zzplant", "pineapple", "sagopalm", "bonsai"],
+      "cobralily", "oxalis", "rajah", "ladyslipper", "mimosa", "corpseflower", "africanviolet", "batflower", "pineapple", "zzplant", "sagopalm", "bonsai"],
     under: ["alocasia", "calathea", "monstera", "anthurium", "strelitzia", "philodendron", "treefern", "heliconia", "banana", "gardenia",
       "torchginger", "camellia", "passionflower", "hibiscus", "cacao", "bleedingheart", "lemon", "coffee", "papaya", "plumeria", "mango",
-      "vanilla", "rubbertree", "jasmine", "fiddleleaf", "cinnamon", "kapok", "norfolkpine", "moneytree", "darwinorchid", "dancinglady",
+      "vanilla", "rubbertree", "jasmine", "fiddleleaf", "norfolkpine", "kapok", "cinnamon", "moneytree", "darwinorchid", "dancinglady",
       "begonia", "birdsnestfern", "christmascactus"],
     dry: ["goldenbarrel", "echeveria", "agave", "lithops", "saguaro", "haworthia", "bunnyear", "pricklypear", "mooncactus", "aloevera",
       "welwitschia", "resurrection", "stapelia", "kalanchoe", "snakeplant", "jadeplant", "desertrose", "dragonfruit", "ponytailpalm", "baobab", "dragontree", "olive"],
-    canopy: ["jadevine", "bamboo", "travellerspalm", "ginkgo", "fanpalm", "stranglerfig", "wollemi", "coconut"],
+    canopy: ["bamboo", "travellerspalm", "ginkgo", "fanpalm", "stranglerfig", "wollemi", "coconut"],
   };
   // the pond's planting (x of the plant's middle, its foot's depth below the water line)
-  const POND = { papyrus: [66, 70], lotus: [300, 84], bluelily: [104, 178], waterlily: [262, 200] };
+  const POND = { papyrus: [66, 70], lotus: [300, 84], bluelily: [100, 146], waterlily: [294, 150] };
+  // the games that grow plants for the glasshouse (the welcome card names them all, and its button takes you to one of
+  // them: a different one each day)
+  const GAMES = [["Hanagrams", "hanagrams"], ["Vine Weaver", "vine-weaver"], ["Garden Strands", "garden-strands"], ["Sliding Vines", "sliding-vines"], ["Word Square Garden", "word-square"]];
   // THE GREAT TREE (the room's spine, as the Bug Zoo's tree is): its limbs carry the epiphytes and the hanging plants.
   // where: "up" (the canopy's upper limbs), "low" (the canopy's lower limbs), "under" (the limbs over the understory),
   // "trunk" (on the trunk itself); side -1 left, 1 right; x of the plant's middle (or its hook); chain length
-  const TREE = { pothos: ["up", -1, 52, 8], tillandsia: ["up", -1, 128, 30], spanishmoss: ["up", 1, 262, 6], pearls: ["up", 1, 334, 16],
-    staghorn: ["trunk", 0, 0, 0], orchid: ["low", -1, 92, 0], bromeliad: ["low", 1, 300, 0], ghostorchid: ["trunk", 0, 0, 0],
-    hoya: ["under", -1, 74, 6], stringofhearts: ["under", 1, 318, 6], dancinglady: ["mid", 1, 268, 0], pitcher: ["floor", -1, 112, 0] };
+  // (the long low left limb and the short high right one carry the canopy's epiphytes, spread over both levels so no two
+  // pictures sit on each other; the jade vine drapes over the lower right limb, its flowers hanging down)
+  const TREE = { pothos: ["up", -1, 62, 2], orchid: ["up", -1, 108, 0], pearls: ["up", -1, 146, 2], tillandsia: ["up", 1, 326, 6],
+    bromeliad: ["low", -1, 104, 0], spanishmoss: ["low", 1, 240, 0], jadevine: ["low", 1, 332, 0],
+    staghorn: ["trunk", 0, 0, 0], ghostorchid: ["trunk", 0, 0, 0],
+    hoya: ["under", -1, 62, 6], stringofhearts: ["under", 1, 318, 6], dancinglady: ["mid", 1, 268, 0], pitcher: ["floor", 1, 282, 0] };
   const BIG = { rafflesia: 1.22 };   // drawn bigger in the room than its picture's own size
   const GROUND = { floor: "loam", under: "loam", dry: "sand", canopy: "loam" };
 
@@ -92,8 +98,10 @@
 
   // ---------------- the layout ----------------
   // the trunk runs up the middle; the terraces stand either side of it, left and right in turn
-  const DOME = 300, BASE = 64, TX = 195, LANE = [[8, 166], [224, 382]], STEP0 = 38, PK = 1.3, CROWN = 250;
-  const tcx = (y) => TX + 16 * Math.sin(y / 380 + .6) + 5 * Math.sin(y / 97);
+  const DOME = 300, BASE = 64, TX = 195, LANE = [[8, 166], [224, 382]], STEP0 = 38, PK = 1.3, CROWN = 336;
+  // the trunk's middle: a slow S (leaning left through the understory, right through the floor) with a little wobble
+  const tcx = (y) => TX - 34 * Math.sin((y - 1250) * Math.PI / 1250) * Math.min(1, Math.max(0, (y - 380) / 700)) + 4 * Math.sin(y / 97);
+  const FORK = DOME + 112;   // where the trunk forks into its three leaders, up into the dome
   function measure(list) {
     const have = new Set(list.map((it) => it.id)), zoneOf = {}; list.forEach((it) => { zoneOf[it.id] = it.zone; });
     const spots = {}, ledges = [], onTree = [];
@@ -115,7 +123,7 @@
         const Hv = Math.max(...take.map(vis)), inner = Math.min(...take.map(vis));
         // how high: clear the terrace in front in this lane (two down), and the one just below
         const p1 = ledges[ledges.length - 1], p2 = ledges[ledges.length - 2];
-        let ly = p1 ? Math.min(p1.y - Math.max(STEP0, p1.inner * .42), p2 ? p2.y - p2.Hv * .88 : Infinity) : 0;
+        let ly = p1 ? Math.min(p1.y - Math.max(STEP0, p1.inner * .42), p2 ? p2.y - p2.Hv * 1.1 : Infinity) : 0;
         if (first && p1) ly -= 34;   // room for the zone's sign, and a softer change of ground between zones
         if (ledges.length === 1) ly = Math.min(ly, p1.y - 44);
         const L = { zone: z, lane, x0, x1, y: ly, Hv, inner, ids: take, seed: R() * 1000, tilt: 12 + R() * 22, hump: 6 + R() * 12, soil: 5 + R() * 8, first };
@@ -125,6 +133,8 @@
         let x = lane ? x1 - gap * (.5 + R() * .5) : x0 + gap * (.5 + R() * .5);
         sorted.forEach((id, i) => { const wv = ws[i], cx = lane ? x - wv / 2 : x + wv / 2; x += (lane ? -1 : 1) * (wv + gap * (.8 + R() * .4));
           const [bw, bh] = boxOf(id), g = BIG[id] || 1; spots[id] = { cx, foot: 0, w: bw * K * g, h: bh * K * g, ff: footOf(id) / bh, kind: "bed", zone: z, ledge: ledges.length }; });
+        // nothing past the glass: a picture at the wall end comes in until its leaves clear the iron columns
+        take.forEach((id) => { const sp = spots[id], m = sp.w * .44; sp.cx = Math.max(14 + m, Math.min((stream ? x1 + 6 : W - 14) - m, sp.cx)); });
         ledges.push(L); lane = 1 - lane; first = false;
       } });
     // the ground line of a terrace at x: a mound (higher in its middle), a gentle slope down to the trunk, a soft wave
@@ -144,26 +154,30 @@
     // ---- the great tree: the trunk from the pond's back edge to the crown; limbs out to both sides
     const zU = zones.find((z) => z.id === "under"), zD = zones.find((z) => z.id === "dry");
     const zF = zones.find((z) => z.id === "floor");
-    const yLow = DOME + CROWN - 10, yUp = DOME + 70, yUnder = zU.y0 + 30;
+    const yUnder = zU.y0 + 30;
+    // uneven limbs: a long low one to the left, a short high one to the right, a lower pair under them; the two over the
+    // understory are the old tree's thickest
     const limbs = [
-      { key: "up", side: -1, y: yUp + 26, len: 186, rise: 64 }, { key: "up", side: 1, y: yUp - 4, len: 180, rise: 50 },
-      { key: "low", side: -1, y: yLow, len: 140, rise: 34 }, { key: "low", side: 1, y: yLow - 40, len: 150, rise: 40 },
-      { key: "under", side: -1, y: yUnder + 10, len: 150, rise: 40 }, { key: "under", side: 1, y: yUnder - 12, len: 150, rise: 34 },
+      { key: "up", side: -1, y: DOME + 176, len: 200, rise: 26 }, { key: "up", side: 1, y: DOME + 128, len: 140, rise: 50 },
+      { key: "low", side: -1, y: DOME + 346, len: 124, rise: 34 }, { key: "low", side: 1, y: DOME + 216, len: 168, rise: 14 },
+      { key: "under", side: -1, y: yUnder + 10, len: 156, rise: 40, thick: 1 }, { key: "under", side: 1, y: yUnder - 12, len: 150, rise: 34, thick: 1 },
       { key: "dry", side: 1, y: Math.round(zD.y0 * .45 + zD.y1 * .55), len: 76, rise: 34, stub: 1 },
       { key: "mid", side: 1, y: Math.round(zU.y0 * .7 + zU.y1 * .3), len: 110, rise: 38 },
       { key: "mid2", side: -1, y: Math.round(zU.y0 * .3 + zU.y1 * .7), len: 70, rise: 30, stub: 1 },
-      { key: "floor", side: -1, y: Math.round(zF.y0 * .55 + zF.y1 * .45), len: 130, rise: 36 },
+      { key: "floor", side: 1, y: Math.round(zF.y0 * .55 + zF.y1 * .45), len: 130, rise: 36 },
     ];
     // a limb's top (or underside) at x
     const limbY = (lb, x) => { const t = Math.max(0, Math.min(1, Math.abs(x - tcx(lb.y)) / lb.len)); return lb.y - lb.rise * Math.pow(t, 1.8); };
-    const limbW = (lb, x) => { const t = Math.max(0, Math.min(1, Math.abs(x - tcx(lb.y)) / lb.len)); return (lb.stub ? 14 : 24) * (1 - t * .72); };
+    const limbW = (lb, x) => { const t = Math.max(0, Math.min(1, Math.abs(x - tcx(lb.y)) / lb.len)); return (lb.stub ? 14 : lb.thick ? 34 : 24) * (1 - t * (lb.thick ? .66 : .72)); };
     onTree.forEach((id) => {
       const [where, side, x, ch] = TREE[id], [bw, bh] = boxOf(id), lb = limbs.find((q) => q.key === where && q.side === side);
       if (where === "trunk") {   // the ghost orchid's roots (box 70,105) cling to the trunk; the staghorn hangs on a nail in it
-        if (id === "ghostorchid") { const y = yLow + 120; spots[id] = { cx: tcx(y) + (bw / 2 - 70) * K, foot: y + (bh - 105) * K, w: bw * K, h: bh * K, ff: 1, kind: "trunk", zone: zoneOf[id] }; }
-        else { const y = yUp + 60, g = (PL(id).grow || 0) * K; spots[id] = { cx: tcx(y), foot: y + bh * K - g, top: y, beam: y, nail: 1, w: bw * K, h: bh * K, ff: 1, kind: "hang", zone: zoneOf[id] }; }
+        if (id === "ghostorchid") { const y = DOME + 430; spots[id] = { cx: tcx(y) + (bw / 2 - 70) * K, foot: y + (bh - 105) * K, w: bw * K, h: bh * K, ff: 1, kind: "trunk", zone: zoneOf[id] }; }
+        else { const y = DOME + 318, g = (PL(id).grow || 0) * K; spots[id] = { cx: tcx(y), foot: y + bh * K - g, top: y, beam: y, nail: 1, w: bw * K, h: bh * K, ff: 1, kind: "hang", zone: zoneOf[id] }; }
         return; }
       if (!lb) return;
+      if (id === "jadevine") {   // draped over the limb: its woody vine lies along the top, the flowers hang below
+        const top = limbY(lb, x) - limbW(lb, x) / 2 - 12 * K; spots[id] = { cx: x, foot: top + bh * K, w: bw * K, h: bh * K, ff: 1, kind: "drape", zone: zoneOf[id], limbTop: limbY(lb, x) - limbW(lb, x) / 2 + 3 }; return; }
       if (PL(id).hang) { const beam = limbY(lb, x) + limbW(lb, x) / 2, g = (PL(id).grow || 0) * K;
         spots[id] = { cx: x, foot: beam + ch + bh * K - g, top: beam + ch, beam, w: bw * K, h: bh * K, ff: 1, kind: "hang", zone: zoneOf[id] }; }
       else { const ff = footOf(id) / bh; spots[id] = { cx: x, foot: limbY(lb, x) - limbW(lb, x) / 2 + 3, w: bw * K, h: bh * K, ff, kind: "perch", zone: zoneOf[id] }; }
@@ -188,8 +202,8 @@
     return s;
   }
   // the zones' light: pale gold at the top, sandy for the Dry House, deeper greens down to the pond (the glass behind)
-  const SKY = { canopy: "#e2ebc6", dry: "#f3e1bd", under: "#d6e6cf", floor: "#c0d8c4", pond: "#a9cbbf" };
-  const MIST = { canopy: ["#d3e2b9", "#c3d7a6"], dry: ["#e7cf9f", "#dcbf8a"], under: ["#bcd6bd", "#aecbb0"], floor: ["#a6c6ae", "#98bca2"], pond: ["#8fbcaa", "#82b19f"] };
+  const SKY = { canopy: "#e2ebc6", dry: "#f3e1bd", under: "#dde8c6", floor: "#c0d8c4", pond: "#a9cbbf" };
+  const MIST = { canopy: ["#d3e2b9", "#c3d7a6"], dry: ["#e7cf9f", "#dcbf8a"], under: ["#c6d8b0", "#b6cc9e"], floor: ["#a6c6ae", "#98bca2"], pond: ["#8fbcaa", "#82b19f"] };
 
   function scene(M, o) {
     const H = M.H, R = rnd(4242); let s = "";
@@ -201,13 +215,20 @@
     s += glass(M) + mist(M, R);
     // the light pouring down from the dome (flat pale shafts)
     s += `<path d="M118,150 L196,150 L360,${DOME + 1500} L196,${DOME + 1500} Z M232,160 L262,160 L390,${DOME + 800} L346,${DOME + 900} Z M58,190 L92,182 L130,${DOME + 900} L40,${DOME + 860} Z" fill="#fbe9b8" opacity=".3"/>`;
-    s += dome() + crown(M, rnd(808), true);
+    s += dome("back") + crown(M, rnd(808), true) + dome("front");
     // the terraces, back (top) to front (bottom)
     const L = M.ledges;
+    // THE UNDERSTORY'S BANKS: its terraces pair up (per side), so each side reads as four or five big banks, not eight
+    // bands: the upper terrace of a pair is the bank (its face runs down past the lower one), the lower one only a mossy
+    // step on that face. Every other bank runs on behind the trunk; one bank half way up is a gap of open mist with a
+    // big mossy outcrop at the wall
+    { const k = [0, 0]; let majors = 0; L.forEach((l) => { l.minor = false; l.major = false; });
+      L.forEach((l, i) => { if (l.zone !== "under") return; const n = k[l.lane]++; if (n % 2 === 0 && L[i + 2] && L[i + 2].zone === "under") l.minor = true; else { l.major = true; l.cross = majors % 2 === 1; majors++; } });
+      const mj = L.filter((l) => l.major); const mid = mj[Math.floor(mj.length / 2)]; if (mid) mid.mist = true; }
     for (let i = L.length - 1; i >= 0; i--) { s += bank(L[i], M, i); if (L[i].zone === "dry" && (!L[i - 1] || L[i - 1].zone !== "dry")) s += parapet(M); }
     // the great tree up the middle, its limbs, and the leaves at their tips
-    s += tree(M) + crown(M, rnd(909), false);
-    s += waterfall(M) + pond(M) + fountain(M);
+    s += tree(M) + crown(M, rnd(909), false) + ladder(M);
+    s += waterfall(M) + pond(M) + pondRoots(M) + fountain(M);
     return `<svg class="cv-bg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMin meet">${s}</svg>`;
   }
   // the glasshouse wall behind: tall bays with round-arched heads, faint white-green iron
@@ -231,7 +252,7 @@
         else for (let j = 0; j < 4; j++) s += backLeaf(x + (R() - .5) * 20, yy + 50, -90 + (R() - .5) * 110, 40 + R() * 40, 11 + R() * 6, col); } });
     return s;
   }
-  function dome() {
+  function dome(part) {
     const cx = W / 2, r = 205, cy = DOME - 10, RY = .95;
     let s = `<path d="M-40,60 h80 M300,40 h70" stroke="#e8f3f5" stroke-width="10" stroke-linecap="round"/><path d="M-10,96 h60 M320,80 h50" stroke="#e8f3f5" stroke-width="7" stroke-linecap="round"/>`;
     const D = `M${cx - r},${cy} A${r},${r * RY} 0 0 1 ${cx + r},${cy} Z`;
@@ -244,15 +265,17 @@
     s += `<clipPath id="cvDome"><path d="${D}"/></clipPath><g clip-path="url(#cvDome)">
       <path d="M${cx - 60},0 L${cx - 10},0 L${cx + 70},${cy} L${cx - 10},${cy} Z M${cx + 40},0 L${cx + 62},0 L${cx + 150},${cy} L${cx + 112},${cy} Z" fill="#f6fbf7" opacity=".8"/>
       <path d="${ribs}" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="${ribs}" stroke="${IRON}" stroke-width="4.2" stroke-linecap="round"/>
-      <path d="${rings}" fill="none" stroke="${INK}" stroke-width="6.4"/><path d="${rings}" fill="none" stroke="${IRON}" stroke-width="3.8"/></g>
-      <path d="${D}" fill="none" stroke="${INK}" stroke-width="9"/><path d="${D}" fill="none" stroke="${IRON}" stroke-width="5.6"/>`;
+      <path d="${rings}" fill="none" stroke="${INK}" stroke-width="6.4"/><path d="${rings}" fill="none" stroke="${IRON}" stroke-width="3.8"/></g>`;
+    // the sun, peeping in at the top right (a plaything: tap it)
+    s += `<g class="cv-sun"><circle cx="338" cy="58" r="20" fill="#ffd97a" ${S(2.2)}/>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = Math.PI * i / 4; return `<path d="M${n1(338 + Math.cos(a) * 27)},${n1(58 + Math.sin(a) * 27)} L${n1(338 + Math.cos(a) * 34)},${n1(58 + Math.sin(a) * 34)}" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`; }).join("")}</g>`;
+    if (part === "back") return s;
+    // the front: the dome's arch, the lantern on top, the ring beam (over the crown's leaves)
+    s = `<path d="${D}" fill="none" stroke="${INK}" stroke-width="9"/><path d="${D}" fill="none" stroke="${IRON}" stroke-width="5.6"/>`;
     const ly = cy - r * RY;
     s += `<path d="M${cx - 22},${ly + 8} V${ly - 14} Q${cx},${ly - 34} ${cx + 22},${ly - 14} V${ly + 8} Z" fill="#e4f1ee" ${S(2.4)}/>
       <path d="M${cx - 8},${ly + 6} V${ly - 14} M${cx + 8},${ly + 6} V${ly - 14} M${cx - 22},${ly - 6} H${cx + 22}" stroke="${IRON2}" stroke-width="2"/>
       <path d="M${cx - 26},${ly - 12} Q${cx},${ly - 40} ${cx + 26},${ly - 12}" fill="none" ${S(3)}/><path d="M${cx},${ly - 30} V${ly - 46}" ${S(3)}/><circle cx="${cx}" cy="${ly - 49}" r="4.2" fill="${BRASS}" ${S(1.8)}/>
       <path d="M${cx - 26},${ly + 8} H${cx + 26}" ${S(3)}/>`;
-    // the sun, peeping in at the top right (a plaything: tap it)
-    s += `<g class="cv-sun"><circle cx="338" cy="58" r="20" fill="#ffd97a" ${S(2.2)}/>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = Math.PI * i / 4; return `<path d="M${n1(338 + Math.cos(a) * 27)},${n1(58 + Math.sin(a) * 27)} L${n1(338 + Math.cos(a) * 34)},${n1(58 + Math.sin(a) * 34)}" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`; }).join("")}</g>`;
     // the dome's foot: the ring beam the glasshouse hangs from, with brass bolts
     s += `<rect x="0" y="${cy - 2}" width="${W}" height="12" fill="${IRON}" ${S(2.4)}/>${[0, 1, 2, 3, 4, 5, 6].map((i) => `<circle cx="${30 + i * 55}" cy="${cy + 4}" r="2" fill="${BRASS}"/>`).join("")}`;
     // a scroll of ironwork under the beam (lace)
@@ -263,21 +286,30 @@
   // a terrace: its top (moss, loam or sand), its face (earth, a dry-stone wall, sandstone) running down out of sight
   const GCOL = {
     floor: { top: "#86ac5c", top2: "#9cbf6c", face: "#6f9a7e", leaf: ["#628c72", "#7fa78b"], rock: "#a89f90", rock2: "#c2baa9" },
-    under: { top: "#8db463", top2: "#a3c574", face: "#88ae92", leaf: ["#79a183", "#98bda0"], rock: "#b5a58c", rock2: "#cdbfa5" },
+    under: { top: "#8db463", top2: "#a3c574", face: "#8fae7c", leaf: ["#7e9c6a", "#a0bb88"], rock: "#b5a58c", rock2: "#cdbfa5" },
     dry: { top: "#e8cb92", top2: "#f1dbad", face: "#d6aa72", face2: "#c39461", rock: "#d4a06a", rock2: "#e6bc86" },
-    canopy: { top: "#8fb565", top2: "#a6c87a", face: "#b4c09b", face2: "#a3b08a", leaf: ["#a2b98a", "#c0d0a6"], rock: "#c9b48c", rock2: "#ddcaa4", kerb: 1 },
+    canopy: { top: "#8fb565", top2: "#a6c87a", face: "#b4c09b", face2: "#a3b08a", leaf: ["#a2b98a", "#c0d0a6"], rock: "#c9b48c", rock2: "#ddcaa4" },
   };
   function bank(L, M, i) {
-    const C = GCOL[L.zone], R = rnd(Math.round(L.seed * 97) + 11), g = (x) => M.groundY(L, x), L2 = M.ledges[i - 2];
+    const C = GCOL[L.zone], R = rnd(Math.round(L.seed * 97) + 11), g = (x) => M.groundY(L, x), L2 = M.ledges[L.major && M.ledges[i - 2] && M.ledges[i - 2].minor ? i - 4 : i - 2];
     const depth = L2 ? Math.max(46, L2.y - L.y + 30) : 170;   // down to just behind the terrace in front of it in this lane
-    const wallEnd = L.lane ? W + 6 : -6, innerX = TX + (L.lane ? -8 : 8), dir = L.lane ? -1 : 1;
+    const wallEnd = L.lane ? W + 6 : -6, innerX = tcx(L.y) + (L.lane ? -8 : 8) + (L.cross ? (L.lane ? -120 : 120) : 0), dir = L.lane ? -1 : 1;
+    if (L.minor) return step(L, M, C, R);
+    const bed = L.zone === "canopy" && L.ids.includes("coconut");   // the canopy's one raised palm bed, against the glass
     // the lip from the wall to the inner end, then a rounded end going down, then back along the bottom
     const top = []; for (let k = 0; k <= 12; k++) { const x = wallEnd + (innerX - wallEnd) * k / 12; top.push([x, g(Math.max(L.x0, Math.min(L.x1, x)))]); }
     const e = top[top.length - 1], body = top.concat([[e[0] + dir * 12, e[1] + 14], [e[0] + dir * 8, e[1] + depth * .6], [e[0] - dir * 6, e[1] + depth], [wallEnd, e[1] + depth]]);
-    let s = `<path d="${smooth(body, true)}" fill="${C.face}" ${S(2.2)}/>`;
+    let s = `<path d="${smooth(body, true)}" fill="${L.mist ? "#b4cc9e" : bed ? "#d3c19c" : C.face}" ${S(2.2)}/>`;
     // the face's texture: a dry-stone wall (understory), sandstone strata (dry), roots and pebbles (floor, canopy)
     const clipId = `cvB${i}`; let tex = "";
-    if (L.zone === "dry") {   // warm sandstone: a few darker patches and pebbles (no lines)
+    if (bed) {   // dressed stone blocks in courses, the joints staggered
+      for (let r = 0; r < 6; r++) { const yy = e[1] + 12 + r * 18; tex += `<path d="M-6,${n1(yy)} H${W + 6}" stroke="${INK}" stroke-width="1.4" opacity=".55"/>`;
+        for (let x = (r % 2) * 22 + 8; x < W; x += 44) tex += `<path d="M${n1(x)},${n1(yy)} v18" stroke="${INK}" stroke-width="1.4" opacity=".55"/>`; }
+      tex += `<path d="M-6,${n1(e[1] + 30)} H${W + 6}" stroke="#e6d7b6" stroke-width="3" opacity=".7"/>`; }
+    else if (L.mist) {   // open mist: pale fronds far behind, no earth
+      for (let k = 0; k < 7; k++) { const x = Math.min(wallEnd, innerX) + R() * Math.abs(innerX - wallEnd), yy = e[1] + 30 + R() * (depth - 30);
+        tex += backFrond(x, yy, -90 + (R() - .5) * 120, 40 + R() * 30, k % 2 ? "#b7d3b6" : "#aecbb0", R); } }
+    else if (L.zone === "dry") {   // warm sandstone: a few darker patches and pebbles (no lines)
       for (let k = 0; k < 4; k++) { const x = R() * W, yy = e[1] + 22 + R() * depth * .7; tex += `<path d="M${n1(x - 18)},${n1(yy)} q18,-8 36,0 q-18,6 -36,0Z" fill="${C.face2}" opacity=".6"/>`; }
       for (let k = 0; k < 2; k++) { const x = R() * W, yy = e[1] + 16 + R() * depth * .8; tex += `<ellipse cx="${n1(x)}" cy="${n1(yy)}" rx="${n1(3 + R() * 4)}" ry="2.2" fill="${C.rock2}"/>`; } }
     else {
@@ -294,12 +326,31 @@
     s += `<path d="${smooth(band, true)}" fill="${C.top}"/><path d="${smooth(top.map((p) => [p[0], p[1] - 3]), false)}" fill="none" ${S(2)}/>`;
     s += `<path d="${smooth(top.slice(1, -1).map((p, k) => [p[0], p[1] - 1 + (k % 2)]), false)}" fill="none" stroke="${C.top2}" stroke-width="2" stroke-linecap="round"/>`;
     // a rounded end stone where the terrace stops, a few boulders and tufts along the lip
-    if (C.kerb) { const kp = top.map((p) => [p[0], p[1] + 5]); s += `<path d="${smooth(kp, false)}" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="${smooth(kp, false)}" fill="none" stroke="#e4d3ae" stroke-width="7.4" stroke-linecap="round"/><path d="${smooth(kp.map((p) => [p[0], p[1] + 2]), false)}" fill="none" stroke="#c9b48c" stroke-width="2"/>`; }
+    if (bed) { const kp = top.map((p) => [p[0], p[1] + 5]); s += `<path d="${smooth(kp, false)}" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="${smooth(kp, false)}" fill="none" stroke="#e4d3ae" stroke-width="7.4" stroke-linecap="round"/><path d="${smooth(kp.map((p) => [p[0], p[1] + 2]), false)}" fill="none" stroke="#c9b48c" stroke-width="2"/>`; }
+    if (L.mist) {   // the big mossy outcrop at the wall end, breaking the banks' rhythm
+      const wx = L.lane ? W - 30 : 30, wy = e[1] + depth * .55, RK = { rock: "#a99f8c", rock2: "#c6bca8" };
+      s += boulder(wx + dir * 30, wy + 26, 20, RK, R) + boulder(wx, wy, 34, RK, R) + boulder(wx + dir * 44, wy + 40, 14, RK, R);
+      s += `<path d="M${n1(wx - 30)},${n1(wy - 20)} q14,-12 30,-10 q18,-2 30,10 q-30,-6 -60,0Z" fill="${MOSS}" ${S(1.6)}/>`;
+      for (let k = 0; k < 4; k++) s += backFrond(wx + dir * 6, wy - 18, (L.lane ? 200 : -20) + (L.lane ? 1 : -1) * k * 22, 34 + k * 4, "#5f8a46", R);
+      // the mist's reason: a brass mister on a pipe from the glass, puffing soft flat clouds over the bank
+      const my = e[1] + 26, mx = L.lane ? W - 60 : 60;
+      s += `<path d="M${L.lane ? W : 0},${my} H${mx}" ${S(6)}/><path d="M${L.lane ? W : 0},${my} H${mx}" stroke="${IRON2}" stroke-width="3.4"/><circle cx="${mx}" cy="${my}" r="5" fill="${BRASS}" ${S(1.8)}/>`;
+      [[-1, -4, 16], [-2, 10, 22], [0, 26, 18]].forEach(([dy, dx, r]) => { const cx = mx + dir * (dx + 12), cy = my + dy * 6 + 4; s += `<path d="M${cx - r},${cy + 4} a${r * .5},${r * .45} 0 0 1 ${r * .6},-${r * .5} a${r * .5},${r * .55} 0 0 1 ${r * .9},0 a${r * .45},${r * .45} 0 0 1 ${r * .5},${r * .5} Z" fill="#e4efe2" opacity=".85"/>`; }); }
     else if (L.zone !== "dry" && R() < .5) s += boulder(L.lane ? L.x1 - 10 - R() * 40 : L.x0 + 10 + R() * 40, e[1] + 4, 9 + R() * 4, C, R, true);
     if (L.zone === "dry") { const we = L.lane ? W - 10 : 10; s += rock(we, g(L.lane ? L.x1 : L.x0) + 22, 34 + R() * 14, 26 + R() * 10, R);
       if (R() < .6) s += rock(innerX - dir * (26 + R() * 10), e[1] + 20, 26 + R() * 10, 18 + R() * 6, R);
       if (L.first) for (let k = 0; k < 4; k++) { const x = L.x0 + 10 + R() * (L.x1 - L.x0 - 20); s += tuft(x, g(x) + 4, "floor", R); } }
     else for (let k = 0; k < 4; k++) { const x = L.x0 + 10 + R() * (L.x1 - L.x0 - 20); s += tuft(x, g(x) + 4, L.zone, R); }
+    return s;
+  }
+  // the lower terrace of an understory pair: a mossy step on the bank's face (no outline of its own, just the moss tread
+  // its plants stand on, a soft shadow under it, and a few tufts)
+  function step(L, M, C, R) {
+    const g = (x) => M.groundY(L, x), wallEnd = L.lane ? W + 6 : -6, innerX = TX + (L.lane ? -8 : 8);
+    const top = []; for (let k = 0; k <= 12; k++) { const x = wallEnd + (innerX - wallEnd) * k / 12; top.push([x, g(Math.max(L.x0, Math.min(L.x1, x)))]); }
+    const band = top.map((p) => [p[0], p[1] - 3]).concat(top.slice().reverse().map((p, k) => [p[0], p[1] + 7 + 2 * Math.sin(k)]));
+    let s = "";
+    for (let k = 0; k < 6; k++) { const x = L.x0 + 10 + R() * (L.x1 - L.x0 - 20); s += tuft(x, g(x) + 4, L.zone, R); }
     return s;
   }
   function boulder(x, y, r, C, R, low) {
@@ -340,33 +391,63 @@
   }
   // THE GREAT TREE: an old fig whose fluted trunk climbs the whole glasshouse from the pond's back edge to the crown
   const BARK = "#9a7656", BARK2 = "#7f5f43", BARK3 = "#b8956c", MOSS = "#86ac5c", MOSS2 = "#9cbf6c";
+  // a tapered branch along a centre line (half width w0 at its foot down to w1 at its tip), as one closed outline
+  function tapered(P, w0, w1) {
+    const n = P.length, A = [], B = [];
+    P.forEach((p, i) => { const q0 = P[Math.max(0, i - 1)], q1 = P[Math.min(n - 1, i + 1)], dx = q1[0] - q0[0], dy = q1[1] - q0[1], l = Math.hypot(dx, dy) || 1, w = w0 + (w1 - w0) * i / (n - 1);
+      A.push([p[0] - dy / l * w, p[1] + dx / l * w]); B.push([p[0] + dy / l * w, p[1] - dx / l * w]); });
+    return smooth(A.concat(B.reverse()), true);
+  }
+  const trunkHW = (M) => { const yTop = FORK, yBot = M.pondTop + 16;
+    // the old fig tapers: its foot nearly twice as wide as where it forks, flaring into buttresses at the very bottom
+    return (y) => { const t = Math.max(0, Math.min(1, (y - yTop) / (yBot - yTop))); return (14 + 20 * Math.pow(t, 1.1)) * (1 + .05 * Math.sin(y / 83) + .03 * Math.sin(y / 31)) + 26 * Math.pow(Math.max(0, (y - yBot + 180) / 180), 2.4); }; };
+  // the three leaders the trunk forks into, up into the dome (uneven: the middle one climbs highest, the right stays short)
+  function leaders() {
+    const x0 = tcx(FORK), F = FORK;
+    return [
+      [[[x0 - 6, F + 34], [x0 - 12, F - 8], [x0 - 38, F - 54], [x0 - 76, DOME - 16], [x0 - 98, DOME - 62]], 11, 3.6],
+      [[[x0 + 1, F + 34], [x0 + 3, F - 22], [x0 + 12, F - 74], [x0 + 16, DOME - 46], [x0 + 26, DOME - 118]], 12, 3.6],
+      [[[x0 + 8, F + 34], [x0 + 14, F - 4], [x0 + 40, F - 34], [x0 + 74, DOME + 6], [x0 + 96, DOME - 20]], 8.5, 3],
+      [[[x0 - 52, DOME - 6], [x0 - 70, DOME - 40], [x0 - 72, DOME - 90]], 4.4, 2.2],   // twigs off the leaders
+      [[[x0 + 14, DOME - 30], [x0 + 40, DOME - 60], [x0 + 64, DOME - 80]], 4.2, 2],
+    ];
+  }
+  const leaderArt = () => leaders().map(([P, w0, w1]) => `<path d="${tapered(P, w0, w1)}" fill="${BARK}" ${S(2.4)}/><path d="${smooth(P.slice(1).map((p) => [p[0] - w0 * .3, p[1]]), false)}" fill="none" stroke="${BARK3}" stroke-width="1.8" stroke-linecap="round"/>`).join("");
   function tree(M) {
-    const yTop = DOME + 30, yBot = M.pondTop + 16, hw = (y) => (15 + 22 * Math.pow(Math.max(0, (y - yTop) / (yBot - yTop)), .8)) * (1 + .06 * Math.sin(y / 83) + .04 * Math.sin(y / 31)) + 22 * Math.pow(Math.max(0, (y - yBot + 240) / 240), 2.2);
-    const Lp = [], Rp = []; for (let y = yTop; y <= yBot; y += 40) { Lp.push([tcx(y) - hw(y), y]); Rp.push([tcx(y) + hw(y), y]); }
+    const yTop = FORK, yBot = M.pondTop + 16, hw = trunkHW(M);
+    const Lp = [], Rp = []; for (let y = yTop - 4; y <= yBot; y += 30) { Lp.push([tcx(y) - hw(y), y]); Rp.push([tcx(y) + hw(y), y]); }
     Lp.push([tcx(yBot) - hw(yBot), yBot]); Rp.push([tcx(yBot) + hw(yBot), yBot]);
     let s = "";
-    // the buttress roots spreading into the pond's back bank
-    [[-1, 96, 16], [-1, 56, 28], [1, 62, 26], [1, 100, 14]].forEach(([sd, dx, dd]) => { const x = tcx(yBot), d = `M${n1(x + sd * 22)},${n1(yBot - 70)} C${n1(x + sd * 22)},${n1(yBot - 10)} ${n1(x + sd * dx * .7)},${n1(yBot)} ${n1(x + sd * dx)},${n1(yBot + dd)}`;
-      s += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="19" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${BARK}" stroke-width="14.4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${BARK3}" stroke-width="2" stroke-linecap="round" transform="translate(${-sd * 1.5},-2)"/>`; });
     // the limbs
     M.limbs.forEach((lb) => { const x0 = tcx(lb.y), sd = lb.side, A = [], B = [];
       for (let t = 0; t <= 1.0001; t += .1) { const x = x0 + sd * lb.len * t, y = M.limbY(lb, x), w = M.limbW(lb, x) / 2; A.push([x, y - w]); B.push([x, y + w]); }
       const e = A[A.length - 1], d = `M${n1(x0)},${n1(A[0][1] - 8)} ` + smooth(A, false).replace(/^M[^C]*/, "") + ` Q${n1(e[0] + sd * 4)},${n1((e[1] + B[B.length - 1][1]) / 2)} ${n1(B[B.length - 1][0])},${n1(B[B.length - 1][1])} ` + smooth(B.slice().reverse(), false).replace(/^M[^C]*/, "") + ` L${n1(x0)},${n1(B[0][1] + 10)}Z`;
-      s += `<path d="${d}" fill="${BARK}" ${S(2.4)}/><path d="${smooth(A.slice(1, -1).map((p) => [p[0], p[1] + 3.4]), false)}" fill="none" stroke="${BARK3}" stroke-width="2" stroke-linecap="round"/>`;
+      s += `<path d="${d}" fill="${BARK}" ${S(2.4)}/><path d="${smooth(B.slice(1, -1).map((p) => [p[0], p[1] - 3]), false)}" fill="none" stroke="${BARK2}" stroke-width="2.2" stroke-linecap="round" opacity=".8"/><path d="${smooth(A.slice(1, -1).map((p) => [p[0], p[1] + 3.4]), false)}" fill="none" stroke="${BARK3}" stroke-width="2" stroke-linecap="round"/>`;
       if (!lb.stub) { const mz = A.slice(1, -1).map((p) => [p[0], p[1] + 1]); s += `<path d="${smooth(mz, false)}" fill="none" stroke="${INK}" stroke-width="6.4" stroke-linecap="round"/><path d="${smooth(mz, false)}" fill="none" stroke="${MOSS}" stroke-width="4" stroke-linecap="round"/>`;
         for (let k = 2; k < B.length - 2; k += 2) s += `<path d="M${n1(B[k][0])},${n1(B[k][1] - 1)} q2,7 -1,${n1(10 + (k % 3) * 5)}" fill="none" stroke="${MOSS2}" stroke-width="2" stroke-linecap="round"/>`; } });
     const bodyS = smooth(Lp.concat(Rp.slice().reverse()), true);
     s += `<path d="${bodyS}" fill="${BARK}" ${S(2.6)}/>`;
-    // the fluting: carved ridges running up the trunk (a dark groove with a light ridge beside it), aerial roots, moss
-    let fl = "", hi = ""; [-.7, -.38, -.05, .3, .64].forEach((k, j) => { let d = ""; for (let y = yTop + 10; y <= yBot - 10; y += 30) { const x = tcx(y) + hw(y) * k + 3.4 * Math.sin(y / 61 + j * 1.7); d += (d ? " L" : "M") + `${n1(x)},${y}`; } fl += d + " "; hi += d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (m, x, y) => `${n1(+x + 2.4)},${y}`) + " "; });
-    s += `<path d="${hi}" fill="none" stroke="${BARK3}" stroke-width="2" stroke-linecap="round"/><path d="${fl}" fill="none" stroke="${BARK2}" stroke-width="2.4" stroke-linecap="round"/>`;
-    // a fig's aerial roots running down beside the trunk here and there, into the ground
-    for (let y = yTop + 200, j = 0; y < yBot - 300; y += 330 + (j % 3) * 60, j++) { const sd = j % 2 ? 1 : -1, l = 160 + (j % 3) * 50; let d = "";
-      for (let t = 0; t <= l; t += 20) { const yy = y + t; d += (d ? " L" : "M") + `${n1(tcx(yy) + sd * (hw(yy) - 3) + sd * 1.5 * Math.sin(t / 30))},${n1(yy)}`; }
-      s += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#b39069" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`; }
-    // aerial roots hanging from the limbs over the understory and down the trunk; moss cushions on the trunk
-    M.limbs.filter((lb) => lb.key === "under").forEach((lb) => { [.35, .6].forEach((t, k) => { const x = tcx(lb.y) + lb.side * lb.len * t, y = M.limbY(lb, x) + 5, l = 60 + k * 30;
-      s += `<path d="M${n1(x)},${n1(y)} q${lb.side * 3},${l / 2} ${lb.side * -2},${l}" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M${n1(x)},${n1(y)} q${lb.side * 3},${l / 2} ${lb.side * -2},${l}" fill="none" stroke="${BARK3}" stroke-width="1.8" stroke-linecap="round"/>`; }); });
+    // the fork: the leaders' feet again over the trunk's top, and the trunk's bark run up into them (no seam)
+    s += `<clipPath id="cvFork"><rect x="0" y="${DOME + 40}" width="${W}" height="${FORK - DOME}"/></clipPath><g clip-path="url(#cvFork)">${leaderArt()}</g>`;
+    { const y0 = FORK - 8, y1 = FORK + 44; let P = []; for (let y = y0; y <= y1; y += 4) P.push([tcx(y) - hw(y) + 2.2, y]); for (let y = y1; y >= y0; y -= 4) P.push([tcx(y) + hw(y) - 2.2, y]);
+      s += `<path d="M${pts(P).replace(/ /g, " L")}Z" fill="${BARK}"/>`; }
+    // the shady side: a soft darker band down the trunk's right
+    { let d = ""; for (let y = yTop + 6; y <= yBot - 30; y += 30) d += (d ? " L" : "M") + `${n1(tcx(y) + hw(y) * .62)},${y}`; s += `<path d="${d}" fill="none" stroke="${BARK2}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/>`; }
+    // the fluting: carved ridges that follow the trunk's taper and drift a little (never ruler-straight)
+    let fl = "", hi = ""; [-.7, -.36, .02, .34, .66].forEach((k, j) => { let d = ""; const y0 = yTop + 24 + j * 37 % 90, y1 = yBot - 40 - (j * 53) % 120;
+      for (let y = y0; y <= y1; y += 26) { const x = tcx(y) + hw(y) * k + 3.4 * Math.sin(y / 61 + j * 1.7); d += (d ? " L" : "M") + `${n1(x)},${y}`; }
+      fl += d + " "; hi += d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (m, x, y) => `${n1(+x + 2.4)},${y}`) + " "; });
+    s += `<path d="${hi}" fill="none" stroke="${BARK3}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="${fl}" fill="none" stroke="${BARK2}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    // THE BUTTRESSES: three fins flaring out of the foot (left, right and one towards us) and on into the ground
+    const x0 = tcx(yBot), ht = 190, fin = (d, ridge) => `<path d="${d}" fill="${BARK}" ${S(2.4)}/><path d="${ridge}" fill="none" stroke="${BARK3}" stroke-width="2.2" stroke-linecap="round"/>`;
+    s += fin(`M${n1(x0 - 22)},${n1(yBot - ht)} C${n1(x0 - 30)},${n1(yBot - 70)} ${n1(x0 - 70)},${n1(yBot - 14)} ${n1(x0 - 112)},${n1(yBot + 8)} Q${n1(x0 - 80)},${n1(yBot + 20)} ${n1(x0 - 34)},${n1(yBot + 16)} Z`,
+      `M${n1(x0 - 26)},${n1(yBot - ht + 30)} C${n1(x0 - 34)},${n1(yBot - 60)} ${n1(x0 - 66)},${n1(yBot - 8)} ${n1(x0 - 100)},${n1(yBot + 7)}`);
+    s += fin(`M${n1(x0 + 20)},${n1(yBot - ht + 20)} C${n1(x0 + 28)},${n1(yBot - 64)} ${n1(x0 + 62)},${n1(yBot - 12)} ${n1(x0 + 100)},${n1(yBot + 10)} Q${n1(x0 + 70)},${n1(yBot + 22)} ${n1(x0 + 30)},${n1(yBot + 16)} Z`,
+      `M${n1(x0 + 24)},${n1(yBot - ht + 50)} C${n1(x0 + 30)},${n1(yBot - 56)} ${n1(x0 + 58)},${n1(yBot - 6)} ${n1(x0 + 88)},${n1(yBot + 8)}`);
+    s += fin(`M${n1(x0)},${n1(yBot - 150)} C${n1(x0 - 6)},${n1(yBot - 60)} ${n1(x0 - 20)},${n1(yBot - 6)} ${n1(x0 - 30)},${n1(yBot + 20)} L${n1(x0 + 26)},${n1(yBot + 20)} C${n1(x0 + 16)},${n1(yBot - 6)} ${n1(x0 + 6)},${n1(yBot - 60)} ${n1(x0)},${n1(yBot - 150)} Z`,
+      `M${n1(x0 - 2)},${n1(yBot - 110)} C${n1(x0 - 3)},${n1(yBot - 50)} ${n1(x0 - 8)},${n1(yBot - 8)} ${n1(x0 - 14)},${n1(yBot + 16)}`);
+    s += `<path d="M${n1(x0 - 60)},${n1(yBot + 4)} q8,-5 16,-1 M${n1(x0 + 44)},${n1(yBot + 6)} q8,-5 16,0" fill="none" stroke="${MOSS}" stroke-width="3" stroke-linecap="round"/>`;
+    // (no aerial roots hanging off the limbs: at phone size they read as stray sticks)
     for (let y = yTop + 330, j = 0; y < yBot - 200; y += 620, j++) { const x = tcx(y) + (j % 2 ? -1 : 1) * hw(y) * .3;
       s += `<ellipse cx="${n1(x)}" cy="${n1(y)}" rx="7" ry="10" fill="${BARK2}" ${S(2)}/><ellipse cx="${n1(x)}" cy="${n1(y + 1)}" rx="3" ry="5" fill="#5f4430"/><path d="M${n1(x - 10)},${n1(y - 14)} q10,-6 20,0 M${n1(x - 10)},${n1(y + 14)} q10,6 20,0" fill="none" stroke="${BARK3}" stroke-width="1.8" stroke-linecap="round"/>`; }
     for (let y = yTop + 120, j = 0; y < yBot - 80; y += 210, j++) { const x = tcx(y) + (j % 2 ? 1 : -1) * hw(y) * .55;
@@ -375,10 +456,18 @@
     [[.38, -1], [.62, 1], [.84, -1]].forEach(([f, sd]) => { const y = yTop + (yBot - yTop) * f, x = tcx(y) + sd * (hw(y) - 2);
       for (let k = 0; k < 3; k++) { const yy = y + k * 9 - (k === 1 ? 2 : 0), w = 15 - k * 3; s += `<path d="M${n1(x)},${n1(yy)} q${sd * w},-5 ${sd * w * 1.1},3 q${-sd * w * .5},5 ${-sd * w * 1.1},2Z" fill="${k % 2 ? "#e6c99a" : "#d7b07c"}" ${S(1.5)}/>`; } });
     // a climbing vine spiralling up the trunk through the understory and the forest floor
-    { const y0 = M.limbs.find((l) => l.key === "under").y + 20, y1 = yBot - 40; let d = "", lv = "";
+    { const y0 = M.limbs.find((l) => l.key === "under").y + 20, y1 = yBot - 200; let d = "", lv = "";
       for (let y = y1, j = 0; y >= y0; y -= 12, j++) { const ph = Math.sin(j * .5), x = tcx(y) + hw(y) * .92 * ph; d += (d ? " L" : "M") + `${n1(x)},${y}`;
         if (j % 4 === 2 && Math.cos(j * .5) > -.2) lv += `<path transform="translate(${n1(x)} ${y}) rotate(${ph > 0 ? 50 : -50})" d="M0,0 C6,-4 7,-12 0,-16 C-7,-12 -6,-4 0,0Z" fill="#6e9a52" ${S(1.2)}/>`; }
       s += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#5f8a46" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>${lv}`; }
+    return s;
+  }
+  // two roots from the buttresses reaching down into the pond (drawn over the water)
+  function pondRoots(M) {
+    const yBot = M.pondTop + 16, x0 = tcx(yBot); let s = "";
+    [[[x0 - 104, yBot + 6], [x0 - 132, yBot + 22], [x0 - 150, yBot + 48], [x0 - 172, yBot + 66]], [[x0 + 94, yBot + 8], [x0 + 112, yBot + 30], [x0 + 120, yBot + 58]]].forEach((P) => {
+      const e = P[P.length - 1]; s += `<path d="${tapered(P, 7, 3)}" fill="${BARK}" ${S(2.2)}/><path d="${smooth(P.slice(0, -1).map((p) => [p[0] + 1, p[1] - 3]), false)}" fill="none" stroke="${BARK3}" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M${n1(e[0] - 16)},${n1(e[1] + 4)} q16,6 32,0" fill="none" stroke="#9fcfd0" stroke-width="2.4" stroke-linecap="round"/><path d="M${n1(e[0] - 9)},${n1(e[1] + 1)} q9,-3 18,0" fill="#6aa3ad"/>`; });
     return s;
   }
   // the crown: masses of fig leaves under the dome and round the upper limbs (back: a darker, quieter layer behind the
@@ -388,14 +477,25 @@
   function crown(M, R, back) {
     let s = "";
     const G = back ? ["#6d9450", "#5f8746", "#7da15a"] : ["#7fa85a", "#6e9a4e", "#94b96c"];
-    const spray = (cx, cy, rad, n) => { for (let k = 0; k < n; k++) { const a = R() * Math.PI * 2, d = Math.sqrt(R()) * rad, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * .7;
-      s += figLeaf(x, y, (Math.atan2(y - cy, x - cx) * 180 / Math.PI) + (R() - .5) * 60, 13 + R() * 6, G[k % 3]); } };
-    if (back) {   // under the dome, all along the top, and round the upper limbs
-      for (let x = -10; x <= W + 10; x += 40) spray(x, DOME + 6 + R() * 20, 34, 16);
-      for (let x = 60; x <= W - 60; x += 52) spray(x, DOME - 40 - 30 * Math.sin(Math.PI * x / W), 34, 14);
-    } else M.limbs.forEach((lb) => { if (lb.stub) { const x = tcx(lb.y) + lb.side * lb.len; spray(x, M.limbY(lb, x) - 4, 14, 6); return; }
-      const x = tcx(lb.y) + lb.side * lb.len; spray(x, M.limbY(lb, x) - 6, lb.key === "up" ? 30 : 22, lb.key === "up" ? 16 : 10); });
-    if (!back) return s;
+    const spray = (cx, cy, rad, n, g) => { for (let k = 0; k < n; k++) { const a = R() * Math.PI * 2, d = Math.sqrt(R()) * rad, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * .7;
+      s += figLeaf(x, y, (Math.atan2(y - cy, x - cx) * 180 / Math.PI) + (R() - .5) * 60, 13 + R() * 6, (g || G)[k % 3]); } };
+    if (!back) { M.limbs.forEach((lb) => { if (lb.stub) { const x = tcx(lb.y) + lb.side * lb.len; spray(x, M.limbY(lb, x) - 4, 14, 6); return; }
+      const x = tcx(lb.y) + lb.side * lb.len; spray(x, M.limbY(lb, x) - 6, lb.key === "up" ? 26 : 20, lb.key === "up" ? 12 : 9); }); return s; }
+    // THE CROWN under the dome: leafy masses round the three leaders' tips, uneven (heaviest high in the middle and out
+    // over the long left limb, lighter on the right), the leaders and twigs showing between them
+    const x0 = tcx(FORK), cl = [[x0 - 104, DOME - 74, 50], [x0 - 60, DOME - 30, 30], [x0 - 150, DOME - 18, 26], [x0 + 26, DOME - 132, 54], [x0 - 22, DOME - 94, 36],
+      [x0 + 66, DOME - 88, 28], [x0 + 102, DOME - 30, 34], [x0 + 70, DOME - 4, 18], [x0 - 44, DOME - 156, 22], [x0 + 142, DOME - 56, 16], [x0 - 120, DOME - 120, 20]];
+    const blob = (c, col, ow) => { let d = ""; const r = c[2]; for (let k = 0; k < 7; k++) { const a = Math.PI * 2 * k / 7 + c[0], rr = r * (.42 + .1 * Math.sin(k * 2.3 + c[1]));
+      d += `M${n1(c[0] + Math.cos(a) * r * .62 + rr)},${n1(c[1] + Math.sin(a) * r * .5)} a${n1(rr)},${n1(rr)} 0 1 0 ${n1(-2 * rr)},0 a${n1(rr)},${n1(rr)} 0 1 0 ${n1(2 * rr)},0 `; }
+      d += `M${n1(c[0] + r * .6)},${n1(c[1])} a${n1(r * .6)},${n1(r * .5)} 0 1 0 ${n1(-r * 1.2)},0 a${n1(r * .6)},${n1(r * .5)} 0 1 0 ${n1(r * 1.2)},0`;
+      return ow ? `<path d="${d}" fill="${INK}" stroke="${INK}" stroke-width="${ow}"/>` : `<path d="${d}" fill="${col}"/>`; };
+    // the far half of the crown (behind the leaders), then the leaders, then the near half
+    const far = cl.filter((c, i) => i % 2), near = cl.filter((c, i) => !(i % 2));
+    s += far.map((c) => blob(c, 0, 4.4)).join("") + far.map((c) => blob(c, "#5f8746")).join("");
+    for (let k = 0; k < 40; k++) { const c = far[k % far.length]; spray(c[0], c[1], c[2] * .8, 1, ["#6d9450", "#7da15a", "#6d9450"]); }
+    s += `</g>${leaderArt()}<g clip-path="url(#cvCrown)">`;
+    s += near.map((c) => blob(c, 0, 4.4)).join("") + near.map((c) => blob(c, "#7da15a")).join("");
+    for (let k = 0; k < 60; k++) { const c = near[k % near.length]; spray(c[0], c[1], c[2] * .85, 1, ["#94b96c", "#86ac5c", "#a3c574"]); }
     const cx = W / 2, r = 205, cy = DOME - 10, D = `M${cx - r},${cy} A${r},${r * .95} 0 0 1 ${cx + r},${cy} Z M0,${cy} H${W} V${DOME + 80} H0Z`;
     return `<clipPath id="cvCrown"><path d="${D}"/></clipPath><g clip-path="url(#cvCrown)">${s}</g>`;
   }
@@ -404,26 +504,33 @@
     const fl = M.ledges.filter((L) => L.zone === "floor" && L.lane === 1).slice(0, 3); if (!fl.length) return "";
     const top = fl[fl.length - 1].y - 34, bot = M.pondTop + 16, R = rnd(77), RK = { rock: "#a89f90", rock2: "#c2baa9" };
     let s = "";
-    // the water: a wide spill that breaks over a rock step at each terrace, swinging a little left and right
-    const ys = fl.map((L) => M.groundY(L, 340) + 2).sort((a, b) => a - b), xs = (y) => 336 + 6 * Math.sin(y / 60);
-    const Lp = [[xs(top) + 4, top + 10]], Rp = [[392, top + 10]];
-    ys.forEach((yy) => { Lp.push([xs(yy) + 2, yy - 6], [xs(yy) - 8, yy + 6]); Rp.push([392, yy - 6], [392, yy + 6]); });
-    Lp.push([xs(bot) - 10, bot + 10]); Rp.push([392, bot + 10]);
-    const d = `M${pts(Lp).replace(/ /g, " L")} L${pts(Rp.slice().reverse()).replace(/ /g, " L")}Z`;
+    // the water: a wide spill that pours over a curved lip at each terrace (each step a different drop and overhang),
+    // swinging a little left and right; the left edge is one smooth outline, never a staircase
+    const ys = fl.map((L) => M.groundY(L, 340) + 2).sort((a, b) => a - b), xs = (y) => 336 + 7 * Math.sin(y / 55);
+    const Lp = [[xs(top) + 6, top + 8]];
+    ys.forEach((yy, k) => { const o = [10, 2, 18][k % 3], dr = [8, 26, 6][k % 3]; Lp.push([xs(yy) + 4, yy - 10], [xs(yy) - o, yy - 2], [xs(yy) - o - 3, yy + dr]); });
+    Lp.push([xs(bot) - 12, bot + 10]);
+    const d = smooth(Lp, false) + ` L392,${bot + 10} L392,${top + 8} Z`;
     s += `<path d="${d}" fill="#7fb7bf" ${S(2.2)}/>`;
-    // flow lines of different lengths, each following the fall
-    let st = ""; for (let k = 0; k < 9; k++) { const f = k / 8; let y = top + 14 + R() * 30;
-      while (y < bot - 6) { const l = 16 + R() * 34, x = xs(y) - 4 + f * (386 - xs(y) + 2); st += `M${n1(x)},${n1(y)} q${n1((R() - .5) * 3)},${n1(l / 2)} 0,${n1(l)} `; y += l + 10 + R() * 22; } }
-    s += `<path d="${st}" fill="none" stroke="#c8e6e6" stroke-width="2" stroke-linecap="round"/>`;
-    // foam where it breaks over each step, and the splash where it meets the pond
-    ys.forEach((yy) => { const x = xs(yy) - 8; s += `<path d="M${n1(x)},${n1(yy + 6)} q5,-7 11,-1 q5,-8 11,-1 q6,-7 12,0 q6,-6 14,1 v6 h-48Z" fill="#e8f5f2" ${S(1.6)}/>`; });
+    s += `<clipPath id="cvFall"><path d="${d}"/></clipPath><g clip-path="url(#cvFall)">`;
+    // a darker shade down the inside, then flow lines of different lengths and weights, each following the fall
+    s += `<path d="${smooth(Lp.map((p) => [p[0] + 30, p[1]]), false)}" fill="none" stroke="#6aa8b2" stroke-width="14" opacity=".55"/>`;
+    let st = "", st2 = ""; for (let k = 0; k < 10; k++) { const f = k / 9; let y = top + 12 + R() * 40;
+      while (y < bot - 6) { const l = 10 + R() * 46, x = xs(y) - 6 + f * (386 - xs(y) + 4), bend = (R() - .5) * 5; const seg = `M${n1(x)},${n1(y)} q${n1(bend)},${n1(l / 2)} ${n1(bend * .4)},${n1(l)} `;
+        if (R() < .35) st2 += seg; else st += seg; y += l + 8 + R() * 30; } }
+    s += `<path d="${st}" fill="none" stroke="#c8e6e6" stroke-width="2" stroke-linecap="round"/><path d="${st2}" fill="none" stroke="#e2f3f2" stroke-width="3.2" stroke-linecap="round"/></g>`;
+    // foam where it pours over each lip, and the splash where it meets the pond
+    ys.forEach((yy, k) => { if (k % 3 === 1) return; const o = [10, 2, 18][k % 3], x = xs(yy) - o - 2, w = k % 3 ? 62 : 30; s += `<path d="M${n1(x)},${n1(yy + 2)} q4,-7 10,-2 q5,-8 11,-1 q6,-6 ${n1(w * .3)},0 q6,-5 ${n1(w * .4)},2 v5 Q${n1(x + w * .5)},${n1(yy + 10)} ${n1(x)},${n1(yy + 6)}Z" fill="#e8f5f2" ${S(1.6)}/>`; });
+    // a jutting rock half way down: the water parts round it, with foam at its head
+    { const yy = (ys[0] + bot) / 2 + 6, xr = xs(yy) + 26; s += boulder(xr, yy + 6, 13, RK, R);
+      s += `<path d="M${xr - 16},${yy - 4} q6,-7 12,-2 q6,-7 12,-1 q6,-5 10,2 q-16,4 -34,1Z" fill="#e8f5f2" ${S(1.4)}/><path d="M${xr - 10},${yy + 12} q-3,12 -1,22 M${xr + 12},${yy + 12} q4,12 2,22" fill="none" stroke="#e2f3f2" stroke-width="2.4" stroke-linecap="round"/>`; }
     s += `<path d="M${n1(xs(bot) - 34)},${bot + 12} q10,-14 22,-6 q8,-14 20,-4 q10,-12 22,-2 q10,-8 24,4 q-40,10 -88,8Z" fill="#e8f5f2" ${S(1.8)}/>`;
     for (let k = 0; k < 6; k++) s += `<circle cx="${n1(xs(bot) - 26 + R() * 70)}" cy="${n1(bot - 8 - R() * 14)}" r="${n1(1.6 + R() * 1.6)}" fill="#e8f5f2" ${S(1)}/>`;
     // the spring: a mossy outcrop at the top with a fern hanging off it, and stones down the left side
     s += boulder(372, top + 6, 30, RK, R) + boulder(340, top + 16, 18, RK, R);
     s += `<path d="M330,${top - 4} q20,-16 44,-14 q16,0 22,10 q-30,-4 -66,4Z" fill="${MOSS}" ${S(1.8)}/>`;
-    for (let k = 0; k < 5; k++) s += backFrond(338 + k * 3, top + 4, 110 - k * 18, 30 + k * 2, "#5f8a46", R);
-    ys.forEach((yy, k) => { s += boulder(xs(yy) - 12, yy + 4, 10 + k % 2 * 3, RK, R); });
+    for (let k = 0; k < 5; k++) s += backFrond(334 + k * 3, top + 4, 170 - k * 16, 26 + k * 2, "#5f8a46", R);
+    ys.forEach((yy, k) => { const o = [10, 2, 18][k % 3]; s += boulder(xs(yy) - o - 10, yy + 8 + k % 2 * 6, 9 + (k % 3) * 3, RK, R); });
     return s;
   }
   // the water garden: ONE pond across the whole floor (the waterfall pours into it), a back bank of stones, open water,
@@ -450,7 +557,7 @@
   // the Victorian fountain in the middle of the pond: a stone basin, a fluted pedestal, two bowls, water falling in arcs
   const FOUNT = { x: 184, d: 152 };
   function fountain(M) {
-    const x = FOUNT.x, y = M.pondTop + FOUNT.d, st = "#d9c7a4", st2 = "#bfa983", wat = "#a9d6e0";
+    const x = FOUNT.x, y = M.pondTop + FOUNT.d, st = "#b3a48f", st2 = "#94846f", wat = "#a9d6e0";
     let s = `<ellipse cx="${x}" cy="${y + 4}" rx="46" ry="7" fill="#8fc2c4" opacity=".8"/>`;
     // the basin's wall standing in the water
     s += `<path d="M${x - 40},${y - 10} V${y + 2} Q${x},${y + 12} ${x + 40},${y + 2} V${y - 10} Z" fill="${st}" ${S(2.2)}/><ellipse cx="${x}" cy="${y - 10}" rx="40" ry="6.5" fill="#7fb7bf" ${S(2.2)}/>`;
@@ -462,9 +569,19 @@
     s += `<path d="M${x - 4},${y - 56} C${x - 3},${y - 66} ${x - 6},${y - 72} ${x - 3},${y - 80} H${x + 3} C${x + 6},${y - 72} ${x + 3},${y - 66} ${x + 4},${y - 56} Z" fill="${st}" ${S(1.8)}/>`;
     s += `<path d="M${x - 16},${y - 84} Q${x},${y - 72} ${x + 16},${y - 84} Z" fill="${st}" ${S(1.8)}/><ellipse cx="${x}" cy="${y - 84}" rx="16" ry="3" fill="#7fb7bf" ${S(1.8)}/>`;
     s += `<path d="M${x},${y - 86} V${y - 96}" ${S(3)}/><circle cx="${x}" cy="${y - 99}" r="3.4" fill="${st}" ${S(1.6)}/>`;
-    // the water: a jet from the top, falling in arcs over each bowl's rim
-    const arcs = `M${x},${y - 100} Q${x - 10},${y - 112} ${x - 15},${y - 86} M${x},${y - 100} Q${x + 10},${y - 112} ${x + 15},${y - 86} M${x - 16},${y - 84} Q${x - 26},${y - 80} ${x - 29},${y - 56} M${x + 16},${y - 84} Q${x + 26},${y - 80} ${x + 29},${y - 56} M${x - 30},${y - 54} Q${x - 42},${y - 46} ${x - 40},${y - 12} M${x + 30},${y - 54} Q${x + 42},${y - 46} ${x + 40},${y - 12}`;
-    s += `<path d="${arcs}" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="${arcs}" fill="none" stroke="${wat}" stroke-width="3.6" stroke-linecap="round"/><path d="${arcs}" fill="none" stroke="#e2f3f2" stroke-width="1.2" stroke-linecap="round" transform="translate(-1 0)"/>`;
+    // the water: solid pale-blue shapes, never wire. A plume from the finial, a bell falling over the top bowl, and a
+    // sheet curtaining down from the lower bowl's rim into the basin, with a light streak in each
+    const W1 = "#9fd0da", W2 = "#d8eeee";
+    const sheet = (x0, y0, r0, r1, y1, bulge) => `M${x - r0},${y0} C${x - r0 - bulge},${y0 + 4} ${x - r1 - 2},${y1 - 18} ${x - r1},${y1} L${x - r1 + 7},${y1} C${x - r1 + 4},${y1 - 16} ${x - r0 - bulge * .3 + 4},${y0 + 8} ${x - r0 + 6},${y0 + 3} Z ` +
+      `M${x + r0},${y0} C${x + r0 + bulge},${y0 + 4} ${x + r1 + 2},${y1 - 18} ${x + r1},${y1} L${x + r1 - 7},${y1} C${x + r1 - 4},${y1 - 16} ${x + r0 + bulge * .3 - 4},${y0 + 8} ${x + r0 - 6},${y0 + 3} Z`;
+    const plume = `M${x},${y - 114} C${x + 7},${y - 112} ${x + 14},${y - 104} ${x + 15},${y - 86} L${x + 9},${y - 86} C${x + 8},${y - 98} ${x + 4},${y - 104} ${x},${y - 104} C${x - 4},${y - 104} ${x - 8},${y - 98} ${x - 9},${y - 86} L${x - 15},${y - 86} C${x - 14},${y - 104} ${x - 7},${y - 112} ${x},${y - 114} Z`;
+    s += `<path d="${plume}" fill="${W1}" ${S(1.8)}/><path d="M${x - 1.6},${y - 112} V${y - 100}" stroke="${W2}" stroke-width="2.4" stroke-linecap="round"/>`;
+    s += `<path d="${sheet(x, y - 84, 15, 28, y - 56, 8)}" fill="${W1}" ${S(1.8)}/>`;
+    s += `<path d="${sheet(x, y - 54, 29, 39, y - 10, 10)}" fill="${W1}" ${S(1.8)}/>`;
+    s += `<path d="M${x - 33},${y - 46} q-4,14 -3,28 M${x + 33},${y - 46} q4,14 3,28 M${x - 20},${y - 80} q-3,8 -4,16 M${x + 20},${y - 80} q3,8 4,16" fill="none" stroke="${W2}" stroke-width="2.2" stroke-linecap="round"/>`;
+    // the water standing in the bowls and the basin: solid, with a ripple, and a little splash where each curtain lands
+    [[y - 84, 13, 2.2], [y - 54, 26, 3.4], [y - 10, 37, 5.2]].forEach(([yy, rx, ry]) => { s += `<ellipse cx="${x}" cy="${yy + .6}" rx="${rx}" ry="${ry}" fill="#8fc8d2"/><path d="M${x - rx * .5},${yy + .4} q${rx * .5},${-ry * .5} ${rx},0" fill="none" stroke="${W2}" stroke-width="1.6" stroke-linecap="round"/>`; });
+    s += `<path d="M${x - 44},${y - 9} q3,-6 7,-1 q3,-5 6,1 M${x + 31},${y - 9} q3,-6 7,-1 q3,-5 6,1" fill="${W2}" ${S(1.3)}/>`;
     return `<g class="cv-fount">${s}</g>`;
   }
 
@@ -483,13 +600,28 @@
       s += `<path d="${sw}" fill="none" stroke="${INK}" stroke-width="4.2" stroke-linecap="round"/><path d="${sw}" fill="none" stroke="#5f8a46" stroke-width="2.2" stroke-linecap="round"/>${lv}`; }
     // the zones' brass signs, on the columns (left and right in turn)
     M.zones.forEach((z, i) => { const c = o.counts[z.id] || [0, 0], label = o.collection ? `${z.sign} · ${c[1]}` : `${z.sign} · ${c[0]} of ${c[1]}`;
-      if (z.id === "pond") { s += sign(16, M.pondTop + M.pondH - 34, label, z.id, "start"); return; }
-      const y = z.id === "canopy" ? DOME + 20 : z.y0 + 8; s += sign(tcx(y), y, label, z.id, "middle"); });
+      if (z.id === "pond") { s += sign(16, M.pondTop + M.pondH - 46, label, z.id, "start"); return; }
+      const y = z.id === "canopy" ? DOME + 20 : z.y0 + 8; s += sign(tcx(y) + (z.id === "floor" ? 34 : 0), y, label, z.id, "middle"); });
     // the pond's front rim: flagstones, then the tiled floor
     const y1 = M.pondTop + M.pondH, R = rnd(5);
     let st = ""; for (let x = -12; x < W; x += 40 + R() * 8) st += `<rect x="${n1(x)}" y="${y1 - 4}" width="${n1(38 + R() * 8)}" height="16" rx="6" fill="${R() < .5 ? "#cfc6b6" : "#c3baa8"}" ${S(2)}/>`;
-    s += st + base(H);
+    const lip = (x0, x1) => `<path d="M${x0},${y1 + 2} V${y1 - 14} Q${x0 + 4},${y1 - 22} ${x0 + 16},${y1 - 22} H${x1 - 16} Q${x1 - 4},${y1 - 22} ${x1},${y1 - 14} V${y1 + 2} Z" fill="#cfc6b6" ${S(2)}/><path d="M${x0 + 8},${y1 - 15} H${x1 - 10}" stroke="#e0d9cb" stroke-width="2.4" stroke-linecap="round"/>`;
+    s += st + lip(222, 296) + lip(318, 388) + potStack(262, y1 - 18) + base(H);
     return `<svg class="cv-fg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family='${FONT}' aria-hidden="true" preserveAspectRatio="xMidYMin meet">${s}</svg>`;
+  }
+  // a few garden things left about (scenery, never a plant): clay pots stacked by the pond with a trowel, and a wooden
+  // ladder leaning on the old tree in the understory
+  function potStack(x, y) {
+    const pot = (cx, by, w, h, a) => `<g transform="rotate(${a} ${cx} ${by})"><path d="M${cx - w / 2},${by - h} H${cx + w / 2} L${cx + w * .38},${by} H${cx - w * .38} Z" fill="#c9774f" ${S(2)}/><rect x="${cx - w / 2 - 2}" y="${by - h - 5}" width="${w + 4}" height="7" rx="2" fill="#d98a5f" ${S(2)}/><path d="M${cx - w * .3},${by - h + 6} V${by - 3}" stroke="#b5643f" stroke-width="2.4" stroke-linecap="round"/></g>`;
+    return pot(x, y, 26, 20, 0) + pot(x + 2, y - 22, 24, 18, -6) + pot(x + 26, y, 20, 15, 8) +
+      `<path d="M${x - 40},${y - 2} L${x - 20},${y - 9}" ${S(5)}/><path d="M${x - 40},${y - 2} L${x - 20},${y - 9}" stroke="#a87a4e" stroke-width="3" stroke-linecap="round"/><path d="M${x - 21},${y - 13} l14,-5 q6,4 0,10 l-14,5Z" fill="#b9c3c2" ${S(1.8)}/>`;
+  }
+  function ladder(M) {
+    const lb = M.limbs.find((l) => l.key === "mid2"); if (!lb) return "";
+    const yT = lb.y - 70, yB = lb.y + 150, x0 = tcx(yT) - 24, x1 = tcx(yB) - 70;
+    const rail = (dx) => `M${n1(x0 + dx)},${n1(yT)} L${n1(x1 + dx)},${n1(yB)}`; let r = "";
+    for (let k = 1; k < 8; k++) { const t = k / 8, xa = x0 + (x1 - x0) * t, ya = yT + (yB - yT) * t; r += `M${n1(xa)},${n1(ya)} h22 `; }
+    return `<path d="${rail(0)} ${rail(22)}" ${S(6.4)}/><path d="${rail(0)} ${rail(22)}" stroke="#c29a66" stroke-width="3.8" stroke-linecap="round"/><path d="${r}" ${S(5)}/><path d="${r}" stroke="#d4ad78" stroke-width="2.8" stroke-linecap="round"/>`;
   }
   const vineLeaf = (x, y, a) => `<path transform="translate(${n1(x)} ${n1(y)}) rotate(${a})" d="M0,0 C4,-3 6,-8 0,-12 C-6,-8 -4,-3 0,0Z" fill="#6e9a52" ${S(1.2)}/>`;
   // a brass sign on a bracket at the column: the zone's name and its count
@@ -500,12 +632,13 @@
       <rect x="${n1(x0 + 3)}" y="${y + 3}" width="${n1(w - 6)}" height="14" rx="3" fill="none" stroke="#cf9f45" stroke-width="1"/>
       <text x="${n1(x0 + w / 2)}" y="${y + 14.2}" font-size="10" font-weight="900" fill="${INK}" text-anchor="middle" letter-spacing=".7">${esc(text)}</text>${anchor === "middle" ? `<circle cx="${n1(x0 + 6)}" cy="${y + 10}" r="1.6" fill="${INK}"/><circle cx="${n1(x0 + w - 6)}" cy="${y + 10}" r="1.6" fill="${INK}"/>` : ""}</g>`;
   }
-  // the floor: warm encaustic tiles (a flower in each, no checkerboard)
+  // the floor: worn flagstone paving in two warm tones (irregular joints, no repeating tile)
   function base(H) {
-    const y = H - BASE; let s = `<rect x="0" y="${y}" width="${W}" height="${BASE}" fill="#e6d2ad"/><path d="M0,${y} H${W}" ${S(2.6)}/>`;
-    for (let x = 0; x < W; x += 39) for (let r = 0; r < 2; r++) { const cy = y + 18 + r * 30, cx = x + 19.5 + (r ? 19.5 : 0);
-      s += `<path d="M${cx},${cy - 9} l9,9 l-9,9 l-9,-9 Z" fill="#c98a68" opacity=".55"/><circle cx="${cx}" cy="${cy}" r="2.2" fill="#7fa65a" opacity=".8"/>`; }
-    return s;
+    const y = H - BASE, R = rnd(321); let s = `<rect x="0" y="${y}" width="${W}" height="${BASE}" fill="#dccbaa"/>`;
+    [[y + 2, 26], [y + 30, 32]].forEach(([yy, h], r) => { for (let x = -10 - r * 22; x < W; ) { const w = 44 + R() * 30;
+      s += `<rect x="${n1(x + 2)}" y="${n1(yy + 1)}" width="${n1(w - 4)}" height="${h - 3}" rx="5" fill="${R() < .5 ? "#e6d6b6" : "#d9c6a2"}" ${S(1.8)}/>`;
+      if (R() < .4) s += `<path d="M${n1(x + w * .3)},${n1(yy + h * .4)} q${n1(w * .15)},-3 ${n1(w * .3)},1" fill="none" stroke="#c4b08c" stroke-width="1.6" stroke-linecap="round"/>`; x += w; } });
+    return s + `<path d="M0,${y} H${W}" ${S(2.6)}/>`;
   }
 
   // ---------------- the seed spots (a plant not found yet) ----------------
@@ -523,7 +656,9 @@
     const curl = `<path d="M20,30 C20,22 22,16 26,14 C31,12 32,19 27,20 C24,21 24,17 26,17" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M20,30 C20,22 22,16 26,14 C31,12 32,19 27,20 C24,21 24,17 26,17" fill="none" stroke="#7fa65a" stroke-width="1.8" stroke-linecap="round"/><path d="M20,27 C15,24 12,25 11,27 C14,29 18,29 20,27Z" fill="#8fbf6a" ${S(1.3)}/>`;
     const broad = `<path d="M21,30 C21,25 21,22 21,19" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M21,30 C21,25 21,22 21,19" fill="none" stroke="#7fa65a" stroke-width="1.8"/><path d="M21,20 C13,8 4,13 4,18 C9,22 16,23 21,20Z M21,20 C27,6 37,9 38,14 C34,20 27,22 21,20Z" fill="#79ad5c" ${S(1.4)}/><path d="M21,20 L9,16 M21,20 L33,12" stroke="${INK}" stroke-width=".9" opacity=".6"/>`;
     const nub = `<path d="M14,30 C13,20 16,16 21,16 C26,16 29,20 28,30Z" fill="#86b06a" ${S(1.5)}/><path d="M21,17 V30 M17,19 C16,23 16,27 17,30 M25,19 C26,23 26,27 25,30" fill="none" stroke="#6b9452" stroke-width="1.1"/><circle cx="21" cy="15.4" r="2.2" fill="#f2a5b0" ${S(1)}/>`;
-    const shoot = zone === "floor" ? (i % 2 ? curl : sprout) : zone === "under" ? (i % 2 ? broad : sprout) : zone === "dry" ? nub : (i % 2 ? broad : sprout);
+        const ros = `<path d="M21,30 L13,18 L19,24 L21,12 L23,24 L29,18 Z" fill="#9cbf8a" ${S(1.4)}/><path d="M21,28 V16" stroke="#7fa06e" stroke-width="1.1"/>`;
+    const peb = `<ellipse cx="13" cy="29" rx="5" ry="3.2" fill="#d8c4a0" ${S(1.3)}/><ellipse cx="30" cy="30" rx="4" ry="2.6" fill="#c9b48c" ${S(1.2)}/><path d="M21,30 C21,26 21,24 22,21" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/><path d="M21,30 C21,26 21,24 22,21" fill="none" stroke="#86b06a" stroke-width="1.5" stroke-linecap="round"/><path d="M22,22 C19,18 15,19 15,21 C17,23 20,23 22,22Z" fill="#8fbf6a" ${S(1.2)}/>`;
+    const shoot = zone === "floor" ? (i % 2 ? curl : sprout) : zone === "under" ? (i % 2 ? broad : sprout) : zone === "dry" ? [nub, ros, peb][i % 3] : (i % 2 ? broad : sprout);
     return `<svg viewBox="0 0 44 40"><path d="M2,38 C6,29 14,26 22,26 C30,26 38,29 42,38Z" fill="${heap[0]}" ${S(1.8)}/><path d="M9,31 C14,28 30,28 35,31" fill="none" stroke="${heap[1]}" stroke-width="2.4" stroke-linecap="round"/>${shoot}${i % 5 === 0 ? STAKE : ""}</svg>`;
   }
 
@@ -555,9 +690,9 @@
       <span class="mv"><img src="${u}" alt="" loading="lazy" decoding="async"></span><span class="hit" style="bottom:${hb}%"></span></button>`;
   }
   function seedHtml(it, i, sp, H) {
-    const kind = sp.kind === "hang" ? "hang" : sp.kind === "pond" ? "pond" : "bed", w = kind === "pond" ? 40 : 36, ar = kind === "pond" ? 30 / 44 : 40 / 44;
-    const ground = sp.kind === "perch" || sp.kind === "trunk" ? "moss" : GROUND[sp.zone] || "loam";
-    const top = kind === "hang" ? sp.top : sp.foot - w * ar + (kind === "pond" ? 6 : 3), cx = sp.kind === "trunk" ? sp.cx - (boxOf(it.id)[0] / 2 - 70) * K + 10 : sp.cx;
+    const kind = sp.kind === "hang" ? "hang" : sp.kind === "pond" ? "pond" : "bed", w = kind === "pond" ? 42 : 40, ar = kind === "pond" ? 30 / 44 : 40 / 44;
+    const ground = sp.kind === "perch" || sp.kind === "trunk" || sp.kind === "drape" ? "moss" : GROUND[sp.zone] || "loam";
+    const top = kind === "hang" ? sp.top : (sp.kind === "drape" ? sp.limbTop : sp.foot) - w * ar + (kind === "pond" ? 6 : 3), cx = sp.kind === "trunk" ? sp.cx - (boxOf(it.id)[0] / 2 - 70) * K + 10 : sp.cx;
     const chain = kind === "hang" ? `<i class="cv-chain" aria-hidden="true" style="left:${pct(cx - 1.5, W)};top:${pct(sp.beam, H)};height:${pct(sp.top - sp.beam + 1, H)}"></i>` : "";
     // where it will grow: the plant's own shape as a faint shadow (a hint of what to look for), the seed in front
     const u = kind === "bed" ? roomUrl(it.id) : "";
@@ -568,7 +703,7 @@
   const CAN = `<svg viewBox="-34 -30 64 40"><g class="cv-can-b"><path d="M-14,-2 L-30,-20" stroke="${INK}" stroke-width="5.4" stroke-linecap="round"/><path d="M-14,-2 L-30,-20" stroke="#7fa3a0" stroke-width="3" stroke-linecap="round"/><ellipse cx="-31" cy="-21" rx="3.4" ry="5" transform="rotate(-40 -31 -21)" fill="#94b6b2" ${S(1.6)}/>
     <path d="M-16,8 V-14 Q0,-20 16,-14 V8 Z" fill="#7fa3a0" ${S(2.2)}/><path d="M-16,-6 Q0,-11 16,-6" fill="none" stroke="#6a8e8b" stroke-width="1.6"/><path d="M-8,-17 Q2,-30 12,-16" fill="none" ${S(3.4)}/><path d="M-8,-17 Q2,-30 12,-16" fill="none" stroke="#94b6b2" stroke-width="1.6"/><rect x="-16" y="6" width="32" height="4" rx="1.5" fill="#6a8e8b" ${S(1.6)}/></g></svg>`;
   function toys(M) {
-    const x = 352, y = M.pondTop + M.pondH - 2;
+    const x = 352, y = M.pondTop + M.pondH - 18;
     return `<button type="button" class="cv-toy cv-can" data-cv="can" aria-label="The watering can" style="left:${pct(x - 26, W)};top:${pct(y - 30, M.H)};width:${pct(52, W)}">${CAN}</button>`;
   }
 
@@ -582,13 +717,16 @@
     const key = (sp) => sp.foot + (sp.kind === "hang" ? 400 : sp.kind === "perch" || sp.kind === "trunk" ? 60 : 0);
     html += list.map((it, i) => [it, i]).filter(([it]) => M.spots[it.id]).sort((a, b) => key(M.spots[a[0].id]) - key(M.spots[b[0].id])).map(([it, i]) => plantHtml(it, i, M.spots[it.id], M.H)).join("");
     html += front(M, { counts: c, collection: coll }) + toys(M);
-    if (list.length && !list.some((it) => it.found)) html += `<div class="mu-welcome cv-welcome" style="left:${pct(45, W)};top:${pct(M.pondTop - 150, M.H)};width:${pct(300, W)}"><b>No plants here yet</b><span>Every plant you grow in the garden games comes to live in this glasshouse.</span><a href="#conservatory/all">The plant book${api.ICON.next}</a></div>`;
+    // the empty room's welcome card sits over the open water at the front of the pond (clear of the trunk, the waterfall,
+    // the fountain and every seed spot), and its button opens one of the plant games (a different one each day)
+    if (list.length && !list.some((it) => it.found)) { const g = GAMES[Math.floor(Date.now() / 864e5) % GAMES.length], names = GAMES.map((q) => q[0]);
+      html += `<div class="mu-welcome cv-welcome" style="left:${pct(22, W)};top:${pct(M.pondTop + 172, M.H)};width:${pct(290, W)}"><b>No plants here yet</b><span>Every plant you grow in ${esc(names.slice(0, -1).join(", "))} or ${esc(names[names.length - 1])} comes to live in this glasshouse.</span><a href="../${g[1]}/">Play ${esc(g[0])}${api.ICON.next}</a></div>`; }
     if (!list.length) html += `<p class="mu-welcome cv-welcome" style="left:${pct(45, W)};top:${pct(M.H - 420, M.H)};width:${pct(300, W)}"><b>The plants are on their way</b><span>Just a moment.</span></p>`;
     sc.style.removeProperty("--ar");
     sc.style.setProperty("--cvh", M.H / W);
     sc.innerHTML = html;
     sc.setAttribute("aria-label", `The Conservatory: a glasshouse garden from the water garden up to the glass dome. ${list.length} plants ${coll ? "on show" : `, ${list.filter((it) => it.found).length} grown`}.`);
-    $("mu-hint").innerHTML = `Tap a plant for its plaque.<span class="bt-links"><span class="cv-try">Try the fountain, the pond, the can and the sun too.</span><a class="mu-dig" href="#conservatory/all">The plant book${api.ICON.next}</a></span>`;
+    $("mu-hint").innerHTML = `Tap a plant for its plaque.<span class="bt-links"><span class="cv-try">Try the fountain, the pond, the can and the sun.</span><a class="mu-dig" href="#conservatory/all">The plant book${api.ICON.next}</a></span>`;
     $("mu-chips").innerHTML = ZONES.map((z, i) => `<button type="button" class="mu-chip${i ? "" : " on"}" data-sec="${i}">${esc(z.name)}</button>`).join("");
     $("mu-chips").setAttribute("aria-label", "The Conservatory's levels, from the pond up");
     const more = $("mu-more"); more.innerHTML = `<i aria-hidden="true"></i>Scroll up for more<i aria-hidden="true"></i>`; more.classList.add("bt-up");
@@ -677,5 +815,7 @@
 
   // the hall card's picture (a monstera), and the plaque/book art
   function thumb() { return art("monstera", true); }
-  window.MUSEUM_CONS = { draw, home, stop, click, art, thumb, ZONES, ORDER, measure, get on() { return !!room; } };
+  // a zone's name for the plaque's chip ("Water garden", "Forest floor", ...)
+  const zoneName = (id) => { const z = ZONES.find((q) => q.id === id); return z ? z.sign.charAt(0) + z.sign.slice(1).toLowerCase() : ""; };
+  window.MUSEUM_CONS = { draw, home, stop, click, art, thumb, zoneName, ZONES, ORDER, measure, get on() { return !!room; } };
 })();
