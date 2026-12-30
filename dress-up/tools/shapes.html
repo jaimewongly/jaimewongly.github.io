@@ -29,12 +29,16 @@ const FAV = [
   { id: "fav-sd", label: "Sundress", outfit: "sundress", nc: { n1: C.n1, n2: C.t1 }, fav: 1 },
   { id: "fav-ov", label: "Overalls with the striped tee", outfit: "tee-overalls", nc: { t1: C.t1, t2: "#7fa06f", n1: C.n1, n2: C.n2 }, fav: 1 },
 ];
-const looks = [...(q.get("nofav") ? [] : FAV), ...OUTFIT_CANDIDATES];
-const W = q.get("all") ? 92 : cols === 1 ? (+q.get("px") || 300) : 118;
+const only = q.get("only") ? q.get("only").split(",").map(Number) : null;
+const looks = [...(q.get("nofav") || only ? [] : FAV), ...OUTFIT_CANDIDATES.filter((o) => !only || only.includes(o.n))];
+// ?live=pin-,smock- shows the closet's own colourways whose ids start so (to check a shape after it went live)
+if (q.get("live")) { const pre = q.get("live").split(","), f0 = CLOSET.FRIENDS.find((f) => f.id === who[0]), p0 = f0.pieces.find((p) => p.marker === "OUTFIT");
+  looks.length = 0; for (const o of p0.options) if (pre.some((x) => o.id.startsWith(x))) looks.push(o); }
+const W = +q.get("px") || (q.get("all") ? 92 : cols === 1 ? 300 : 118);
 document.querySelector(".grid").style.gridTemplateColumns = `repeat(${q.get("all") ? 1 : cols},minmax(0,1fr))`;
 let h = "", n = 0;
 for (const o of looks) {
-  h += `<div class="card${o.fav ? " fav" : ""}"><h2><b>${o.fav ? "&#9825;" : ++n}</b>${o.label}</h2><div class="row">`;
+  h += `<div class="card${o.fav ? " fav" : ""}"><h2>${q.get("live") ? "" : `<b>${o.fav ? "&#9825;" : o.n || ++n}</b>`}${o.label}</h2><div class="row">`;
   for (const id of who) {
     const f = CLOSET.FRIENDS.find((x) => x.id === id); if (!f) continue;
     const sel = CLOSET.selOf(f);
