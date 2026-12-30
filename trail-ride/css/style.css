@@ -17,25 +17,6 @@ button { font-family: inherit; color: inherit; }
 .screen { flex: 1; min-height: 0; width: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; }
 .screen[hidden] { display: none; }
 
-/* ---------- the trail picker ---------- */
-#menu { overflow-y: auto; padding: 4px 16px 18px; gap: 12px; align-items: center; }
-.menu-art { width: 100%; max-width: 420px; border: 3px solid var(--O); border-radius: 22px; overflow: hidden; background: #f8c9a4; box-shadow: 0 4px 0 var(--sh); flex: none; }
-.menu-art svg { display: block; width: 100%; height: auto; }
-.menu-lead { margin: 2px 0 0; text-align: center; font-weight: 500; font-size: 16px; line-height: 1.35; color: #6f5a49; max-width: 340px; }
-.pick-group { width: 100%; max-width: 420px; }
-.pick-head { margin: 0 0 6px 4px; font-size: 14px; font-weight: 600; color: #8a7463; letter-spacing: .3px; }
-.seg { display: flex; gap: 8px; }
-.seg button {
-  flex: 1; min-height: 46px; padding: 6px 4px; border: 2.5px solid var(--O); border-radius: 15px; background: var(--paper);
-  box-shadow: 0 3px 0 var(--sh); font-size: 16px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-}
-.seg button small { font-size: 12px; font-weight: 500; color: #8a7463; }
-.seg button[aria-checked="true"] { background: #fbe3a0; box-shadow: 0 3px 0 #d9b767; }
-.seg button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--sh); }
-.seg-tall button { min-height: 56px; }
-.menu-go { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 420px; margin-top: 4px; }
-.menu-stats { margin: 0; font-size: 14px; color: #8a7463; font-weight: 500; text-align: center; min-height: 18px; }
-
 .btn {
   min-height: 48px; padding: 0 22px; border: 3px solid var(--O); border-radius: 24px; background: var(--paper); box-shadow: 0 3px 0 var(--sh);
   font-size: 17px; font-weight: 600; cursor: pointer;
@@ -43,15 +24,26 @@ button { font-family: inherit; color: inherit; }
 .btn-main { background: #e9784e; color: #fffaf3; box-shadow: 0 3px 0 #b8582f; }
 .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--sh); }
 .btn-main:active { box-shadow: 0 1px 0 #b8582f; }
-.btn:focus-visible, .seg button:focus-visible, .act:focus-visible, .k:focus-visible, .pill-set:focus-visible { outline: 3px solid var(--rust); outline-offset: 2px; }
+.btn:focus-visible, .tabs button:focus-visible, .newb:focus-visible, .act:focus-visible, .k:focus-visible, .pill-set:focus-visible { outline: 3px solid var(--rust); outline-offset: 2px; }
 
 /* ---------- the climb ---------- */
-.info { flex: none; display: flex; justify-content: center; gap: 8px; padding: 2px 10px 8px; }
-.pill { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; background: var(--paper); border: 2.5px solid var(--O); border-radius: 17px; box-shadow: 0 3px 0 var(--sh); font-weight: 600; font-size: 15px; white-space: nowrap; }
-.pill svg { width: 22px; height: 22px; flex: none; }
-.pill b { font-weight: 700; }
-.pill-set { cursor: pointer; }
-.pill.over b { color: var(--rust); }
+/* the top (2026-12-30, no trail picker screen): the word length and New, then the trail and the par and steps */
+.opts { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 82px; grid-template-areas: "len new" "diff tally"; align-items: center; gap: 7px 8px; width: 100%; max-width: 480px; margin: 0 auto; padding: 0 12px 8px; }
+#lenSeg { grid-area: len; } #diffSeg { grid-area: diff; }
+.tabs { display: flex; gap: 6px; }
+.tabs button { flex: 1; min-width: 0; height: 36px; padding: 0 4px; border: 2.5px solid var(--O); border-radius: 18px; background: var(--paper); box-shadow: 0 3px 0 var(--sh); font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.tabs button[aria-checked="true"] { background: #fbe3a0; box-shadow: 0 3px 0 #d9b767; }
+.tabs button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--sh); }
+.newb { grid-area: new; display: flex; align-items: center; justify-content: center; gap: 4px; height: 36px; padding: 0 8px; border: 2.5px solid var(--O); border-radius: 18px; background: var(--paper); box-shadow: 0 3px 0 var(--sh); font-size: 15px; font-weight: 600; cursor: pointer; }
+.newb svg { width: 17px; height: 17px; flex: none; }
+.newb:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--sh); }
+.tally { grid-area: tally; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.tally span { display: flex; align-items: center; gap: 4px; }
+.tally svg { width: 18px; height: 18px; flex: none; }
+.tally b { font-weight: 700; }
+#stepPill { color: #8a7463; font-weight: 500; }
+#stepPill b { color: var(--ink); }
+#stepPill.over b { color: var(--rust); }
 .scene-wrap { position: relative; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; border-top: 3px solid var(--O); border-bottom: 3px solid var(--O); background: #e3a577; scrollbar-width: none; overscroll-behavior: contain; }
 .scene-wrap::-webkit-scrollbar { display: none; }
 #scene { display: block; width: 100%; touch-action: manipulation; }
@@ -80,9 +72,11 @@ button { font-family: inherit; color: inherit; }
 @media (min-width: 700px) {
   .k { flex-basis: 46px; height: 54px; font-size: 22px; }
   .kb .row { gap: 7px; }
-  .pill { height: 38px; font-size: 17px; }
+  .tabs button, .newb { height: 40px; font-size: 17px; }
+  .opts { grid-template-columns: minmax(0, 1fr) 96px; max-width: 560px; }
+  .tally { font-size: 16px; }
 }
-@media (max-height: 640px) { .k { height: 40px; } .act { height: 38px; } .actions { margin-bottom: 6px; } .info { padding-bottom: 5px; } }
+@media (max-height: 640px) { .k { height: 40px; } .act { height: 38px; } .actions { margin-bottom: 6px; } .opts { padding-bottom: 6px; } .tabs button, .newb { height: 34px; } }
 
 /* the scene's moving parts */
 .tile.tap { cursor: pointer; }
@@ -154,6 +148,8 @@ button { font-family: inherit; color: inherit; }
 .set-row .ico-slot { width: 26px; display: grid; place-items: center; font-size: 19px; }
 .set-row .ico-slot svg { width: 24px; height: 24px; }
 .set-label { flex: 1; }
+.set-stats { margin: 12px 0 0; text-align: center; font-size: 14px; font-weight: 500; color: #8a7463; }
+.set-stats:empty { display: none; }
 .switch { width: 46px; height: 26px; border-radius: 13px; border: 2.5px solid var(--O); background: #e7d8c4; position: relative; flex: none; }
 .switch span { position: absolute; top: 2px; left: 2px; width: 17px; height: 17px; border-radius: 50%; background: #fff; border: 2px solid var(--O); transition: left .15s; }
 .set-row[aria-checked="true"] .switch { background: #8fdc9a; }
@@ -170,9 +166,10 @@ button { font-family: inherit; color: inherit; }
   .actions { gap: 8px; }
   .act { padding: 0 12px; gap: 5px; font-size: 15px; }
   .act svg { width: 22px; height: 22px; }
-  .info { gap: 5px; padding-left: 6px; padding-right: 6px; }
-  .pill { font-size: 13.5px; padding: 0 9px; gap: 4px; height: 32px; }
-  .pill svg { width: 19px; height: 19px; }
+  .opts { padding-left: 8px; padding-right: 8px; gap: 6px; grid-template-columns: minmax(0, 1fr) 74px; }
+  .tabs { gap: 5px; }
+  .tabs button, .newb { font-size: 14px; }
+  .tally { font-size: 13px; }
 }
 /* a phone turned sideways: the cliff on the left, the pills and keys beside it */
 @media (max-height: 500px) and (orientation: landscape) {
@@ -180,7 +177,7 @@ button { font-family: inherit; color: inherit; }
   .screen { max-width: 900px; }
   #play:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 8px; padding: 0 8px 6px; }
   #play .scene-wrap { grid-column: 1; grid-row: 1 / 3; }
-  #play .info { grid-column: 2; grid-row: 1; }
+  #play .opts { grid-column: 2; grid-row: 1; padding: 0 4px 6px; }
   #play .dock, #play .done { grid-column: 2; grid-row: 2; align-self: end; }
   .k { height: 38px; } .act { height: 36px; }
   .goal-peek { left: calc(8px + (100% - 24px) * 0.4651 / 2); }   /* over the cliff column */
