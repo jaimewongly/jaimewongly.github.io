@@ -2,9 +2,10 @@
 
   python arcade/tools/covers/render_covers.py all             every shown game in games.js -> arcade/img/<id>.jpg
   python arcade/tools/covers/render_covers.py marble-run ...  just these
-  python arcade/tools/covers/render_covers.py --boards        first re-capture the boards drawn live by a game's own
+  python arcade/tools/covers/render_covers.py --boards [ids]  first re-capture the boards drawn live by a game's own
                                                               tools/cover-board.html (Trail Ride, Ducks Ahoy!) and the
-                                                              ones taken from a game itself (Pocket Parlour)
+                                                              ones taken from a game itself (Pocket Parlour); with ids,
+                                                              only those games' boards
   --out DIR   write the covers somewhere else (to look before replacing)     --port N   (default 20610; the browser uses N+1)
 
 Serves the repo on 127.0.0.1, so covers.html reads every game's real code (?code=). Then run
@@ -19,7 +20,7 @@ import cdp
 from check_covers import games
 
 # boards a game draws live with its own code: the page, and the element to capture
-LIVE_BOARDS = {"trail-ride": ("trail-ride/tools/cover-board.html", "#board"), "bath-time": ("bath-time/tools/cover-board.html", "#board"), "orbit-cipher": ("orbit-cipher/tools/cover-board.html", "#board"), "snail-mail": ("snail-mail/tools/cover-board.html", "#board"), "music-box": ("music-box/tools/cover-board.html", "#board"), "rain-garden": ("rain-garden/tools/cover-board.html", "#board"), "shunting-yard": ("shunting-yard/tools/cover-board.html", "#board"), "raindrop-run": ("raindrop-run/tools/cover-board.html", "#board"), "tide-pools": ("tide-pools/tools/cover-board.html", "#board")}
+LIVE_BOARDS = {"trail-ride": ("trail-ride/tools/cover-board.html", "#board"), "bath-time": ("bath-time/tools/cover-board.html", "#board"), "orbit-cipher": ("orbit-cipher/tools/cover-board.html", "#board"), "snail-mail": ("snail-mail/tools/cover-board.html", "#board"), "music-box": ("music-box/tools/cover-board.html", "#board"), "rain-garden": ("rain-garden/tools/cover-board.html", "#board"), "shunting-yard": ("shunting-yard/tools/cover-board.html", "#board"), "raindrop-run": ("raindrop-run/tools/cover-board.html", "#board"), "tide-pools": ("tide-pools/tools/cover-board.html", "#board"), "clockwork-workshop": ("clockwork-workshop/tools/cover-board.html", "#board")}
 # boards taken from the game itself on a phone (390 x 844, 3x) through its own picture-capture switches (localhost only):
 # the page, the set-up script, and a script returning the board's [x, y, w, h] on the page
 GAME_BOARDS = {
@@ -76,6 +77,7 @@ def main():
             b.cmd("Emulation.setDeviceMetricsOverride", width=900, height=900, deviceScaleFactor=2, mobile=False)
             b.cmd("Emulation.setDefaultBackgroundColorOverride", color={"r": 0, "g": 0, "b": 0, "a": 0})
             for id, (page, sel) in LIVE_BOARDS.items():
+                if ids and id not in ids: continue   # with ids named, only their boards are re-captured
                 b.take_events(); b.cmd("Page.navigate", url=f"http://127.0.0.1:{port}/{page}")
                 ok = wait_ready(b); time.sleep(0.8)
                 r = b.js(f"(() => {{ const r = document.querySelector('{sel}').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }})()")
@@ -85,6 +87,7 @@ def main():
             b.cmd("Emulation.setDefaultBackgroundColorOverride")
             b.cmd("Emulation.setDeviceMetricsOverride", width=390, height=844, deviceScaleFactor=3, mobile=True)
             for id, (page, setup, rect) in GAME_BOARDS.items():
+                if ids and id not in ids: continue
                 b.take_events(); b.cmd("Page.navigate", url=f"http://127.0.0.1:{port}/{page}")
                 time.sleep(4); b.js(setup); time.sleep(1.5)
                 r = b.js(rect)
