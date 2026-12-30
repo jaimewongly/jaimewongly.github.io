@@ -246,8 +246,8 @@
   svg.addEventListener("lostpointercapture", () => endDrag());
 
   // ---------------------------------------------------------------- plants
-  // never handed out here: the flytrap's open trap reads as a toothy mouth on the big win card
-  const NOT_REWARD = ["flytrap"];
+  // every plant can be found here (Jaime likes the flytrap's spines, 2026-12-30)
+  const NOT_REWARD = [];
   function plantIds() {
     const ids = [];
     if (window.PLANTS) window.PLANTS.list.forEach((p) => { if (p.box && !NOT_REWARD.includes(p.id) && !ids.includes(p.id)) ids.push(p.id); });
