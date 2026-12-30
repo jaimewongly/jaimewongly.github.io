@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Garden Strands: puzzle check</title>
+<style>body { font: 14px/1.4 system-ui, sans-serif; background: #f6ecd6; color: #4a3020; padding: 16px; } pre { white-space: pre-wrap; }</style>
+</head><body>
+<h1>Garden Strands: puzzle check</h1>
+<p>Makes <code>?n=</code> puzzles per difficulty (default 60) and checks each one with GS.verify. tools/check_puzzles.py runs this
+page and then checks every puzzle again with its own independent code. <code>?all=1</code> tries every theme at every size.</p>
+<pre id="out">working...</pre>
+<script src="../js/themes.js"></script>
+<script src="../js/strands.js"></script>
+<script>
+(async function () {
+  const q = new URLSearchParams(location.search), n = +q.get("n") || 60, all = q.get("all") === "1";
+  const res = { puzzles: [], fails: [], ms: {}, themesFailing: [] };
+  const lines = [];
+  for (const diff of ["easy", "medium", "hard"]) {
+    let t = 0, worst = 0;
+    const count = all ? GS.count() : n;
+    for (let i = 0; i < count; i++) {
+      const s = performance.now();
+      const p = GS.make(diff, 1000 + i, all ? i : null);
+      const ms = performance.now() - s; t += ms; worst = Math.max(worst, ms);
+      if (!p) { res.fails.push(diff + " seed " + (1000 + i)); continue; }
+      if (all && p.theme !== i) res.themesFailing.push(diff + ": " + GS.themeData(i).clue);
+      const why = GS.verify(p);
+      if (why) res.fails.push(diff + " " + (1000 + i) + ": " + why);
+      res.puzzles.push(p);
+      if (i % 10 === 9) await new Promise((r) => setTimeout(r, 0));
+    }
+    res.ms[diff] = { avg: Math.round(t / count), worst: Math.round(worst) };
+    lines.push(diff + ": " + count + " made, avg " + res.ms[diff].avg + " ms, worst " + res.ms[diff].worst + " ms");
+  }
+  lines.push("fails: " + res.fails.length, ...res.fails.slice(0, 20));
+  if (all) lines.push("themes that could not be used: " + res.themesFailing.length, ...res.themesFailing);
+  document.getElementById("out").textContent = lines.join("\n");
+  window.__check = res;
+})();
+</script>
+</body></html>

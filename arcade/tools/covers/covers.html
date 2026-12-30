@@ -217,6 +217,7 @@ const CTHEME = {
   "shunting-yard": { w: "#c9e1ee", i: "#a1d0e8", m: lay("wagon", "tree") },   // card #bdd8e5
   "vine-weaver": { w: "#ddab92", i: "#d98e68", m: lay("leaf", "sprout") },   // card #d6a78f
   "rain-garden": { w: "#c7dfef", i: "#9fccea", m: lay("raindrop", "flower") },   // card #c0d8e8
+  "garden-strands": { w: "#d2e7c1", i: "#badf9a", m: lay("sprout", "flower") },   // card #cbe1b7
   "tide-pools": { w: "#f0dfc1", i: "#edcd97", m: lay("shell", "fish") },   // card #e9d6b4
   "paper-plane-post": { w: "#f5d6c2", i: "#f3bb95", m: lay("plane", "cloud") },   // card #f1d1bb
   "trench-lights": { w: "#c6d4e7", i: "#a1bbde", m: lay("jelly", "spark") },   // card #bbcadd
@@ -635,6 +636,7 @@ if (C === "hive-five") {
 //   sliding-vines  boards/sliding-vines.png: from sliding-vines/tools/cover-board.html (a Medium trellis with two rows reading words), 330 high at x 292
 //   word-square    boards/word-square.png: from word-square/tools/cover-board.html (a Medium bed with two rows and a column planted), 318 high at x 292
 //   tide-pools     boards/tide-pools.png: from tide-pools/tools/cover-board.html (a small Medium beach part way, the tide coming up), 330 high at x 292
+//   garden-strands boards/garden-strands.png: from garden-strands/tools/cover-board.html (a Medium plot part way: the golden spanning word, two vines, a word being traced), 330 high at x 292
 //   trench-lights  boards/trench-lights.png: from trench-lights/tools/cover-board.html (a Medium dive part way, a coelacanth drifting past, the aim guide banking off the wall), 330 high at x 292
 //   paper-plane-post boards/paper-plane-post.png: from paper-plane-post/tools/cover-board.html (Rooftops 3, the Glider riding the warm wind up to the open window), 316 high at x 290
 //   hanagrams      boards/hanagrams.png: from hanagrams/tools/cover-board.html (a Medium flower part way, two words green, on its blossom mat), 318 high at x 287
@@ -649,6 +651,7 @@ const NEWER = { "marble-run": [330, 270, 25], "stained-glass": [330, 270, 30, "s
   "shunting-yard": [330, 292, 26],
   "raindrop-run": [330, 292, 26],
   "tide-pools": [330, 292, 26],
+  "garden-strands": [330, 292, 26],
   "paper-plane-post": [316, 290, 28],
   "clockwork-workshop": [318, 287, 34],
   "trench-lights": [330, 292, 26],
@@ -884,6 +887,16 @@ if (NEWER[C]) {
         `<g transform="translate(0 -2)">${[0, 72, 144, 216, 288].map((a) => `<ellipse transform="rotate(${a - 90})" cx="7.5" cy="0" rx="7.5" ry="5.4" fill="#f3a0ae" stroke-width="2.4"/>`).join("")}<circle r="4" fill="#ffe08a" stroke-width="2.2"/></g>` +
         `<path d="M0 8V20" stroke="#5d8b3c" stroke-width="3.4"/><path d="M0 16C-7 10 -13 12 -14 15C-9 19 -4 18 0 16Z" fill="#6fa24f" stroke-width="2.2"/></g>`;
       castArt(CAST.rosie.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
+    } else if (C === "garden-strands") {
+      // Leelee (she hosts Comfy Clues, the Book Nook's crossword) holding up a seed packet in her right paw: a sunflower on it
+      const held = `<g transform="translate(166 174) rotate(-8) scale(1.35)" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round">` +
+        `<path d="M-17 -26H17L15 20H-15Z" fill="#f3dcae" stroke-width="4"/><path d="M-17 -26L-12 -31H12L17 -26Z" fill="#e2bd85" stroke-width="3.4"/>` +
+        `<rect x="-11" y="-20" width="22" height="22" rx="3" fill="#9cc2d8" stroke-width="2.6"/>` +
+        `<path d="M0 2V-6" stroke="#5d8a50" stroke-width="2.6"/>` +
+        [0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<ellipse cx="0" cy="-15.5" rx="2.4" ry="4" transform="rotate(${a} 0 -9)" fill="#f1c95e" stroke-width="1.6"/>`).join("") +
+        `<circle cx="0" cy="-9" r="3.6" fill="#8a5a3a" stroke-width="1.8"/>` +
+        `<path d="M-10 8H10M-8 13H8" stroke="#c9a06a" stroke-width="2.4"/>` + `</g>`;
+      castArt(CAST.leelee.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "tide-pools") {
       // Cheese, bare, on the beach with a little sand bucket in her right paw (a pink shell peeking over its rim)
       const B = "#7fcfc6", BD = "#5bb0a6";

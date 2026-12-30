@@ -313,4 +313,6 @@
     pieces: { skull: { parts: ["skull"] }, body: { parts: ["bodyPrint", "hindFar", "foreFar", "spine", "ribs", "hindNear", "foreNear"] },
       tail: { parts: ["fluke", "tail"] } },
   });
+  // the group's own helpers, shared with the later group files (bones-5.js ...)
+  K.g3 = { chevrons, skin, sail, foil, paddle, eyeRing };
 })();

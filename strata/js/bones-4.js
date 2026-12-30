@@ -368,4 +368,6 @@
     },
     pieces: { skull: { parts: ["neck", "skull"] }, shell: { parts: ["shell"] }, body: { parts: ["legFar", "foreFar", "legNear", "foreNear", "spine", "ribs", "pelvis"] }, tail: { parts: ["tail"] } },
   });
+  // the group's own helpers, shared with the later group files (bones-5.js ...)
+  K.g4 = { P2, unit, ivory, at, xp, xf, taper, back, scap, pelvis, hind, fore, pad, pillar, crest };
 })();

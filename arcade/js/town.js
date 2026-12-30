@@ -630,6 +630,7 @@
   const NEWS_DATA = [
     { game: "word-square", date: "2026-12-30" },
     { game: "sliding-vines", date: "2026-12-30" },
+    { game: "garden-strands", date: "2026-12-30" },
     { game: "vine-weaver", date: "2026-12-30" },
     { game: "hanagrams", date: "2026-12-30" },
     { game: "strata", date: "2026-12-30" },

@@ -31,10 +31,12 @@
 <script src="../js/bones-2.js"></script>
 <script src="../js/bones-3.js"></script>
 <script src="../js/bones-4.js"></script>
+<script src="../js/bones-5.js"></script>
+<script src="../js/bones-6.js"></script>
 <script src="../js/creatures.js"></script>
 <script>
   const q = new URLSearchParams(location.search), ids = (q.get("ids") || "").split(",").filter(Boolean), grp = q.get("group");
-  const GROUPS = { 1: ["alberto", "velo", "allo", "carno", "coelo", "compso", "micro", "archaeo"], 2: ["pachy", "iguano", "edmonto", "styraco", "proto", "borealo", "kentro", "therizino"], 3: ["spino", "diplo", "plateo", "dimetro", "ptera", "mosa", "plesio", "ichthyo"], 4: ["mammoth", "smilodon", "direwolf", "woollyrhino", "megatherium", "glyptodont", "shortbear", "megaloceros"] };
+  const GROUPS = { 1: ["alberto", "velo", "allo", "carno", "coelo", "compso", "micro", "archaeo"], 2: ["pachy", "iguano", "edmonto", "styraco", "proto", "borealo", "kentro", "therizino"], 3: ["spino", "diplo", "plateo", "dimetro", "ptera", "mosa", "plesio", "ichthyo"], 5: ["dasple", "giga", "baryonyx", "deinony", "ornitho", "chasmo", "centro", "pachyrhino", "corytho", "maia", "ourano", "patago", "quetzal", "elasmo", "deinosuchus"], 6: ["mastodon", "cavebear", "cavelion", "castoroides", "toxodon", "camara", "dilopho", "cerato", "megalo", "rhampho", "liopleuro", "herrera", "edapho", "lystro", "gorgonops"], 4: ["mammoth", "smilodon", "direwolf", "woollyrhino", "megatherium", "glyptodont", "shortbear", "megaloceros"] };
   const A = STRATA_ART, F = STRATA_FINDS;
   if (q.get("ref") !== "0") document.getElementById("ref").innerHTML = ["trex", "stego", "trike", "para", "ankylo", "brachio"].map((id) => `<div>${FOSSIL_ART.skeleton(id, FOSSIL_ART.DINO[id] ? Object.keys(FOSSIL_ART.DINO[id].pieces).map((p) => id + "-" + p) : [])}Hoodoo ${id}</div>`).join("");
   else document.getElementById("ref").remove();
