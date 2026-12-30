@@ -220,6 +220,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 12px; }
 }
 .menu[hidden] { display: none; }
 .menu-right { left: auto; right: 0; min-width: 196px; }
+#hintMenu { min-width: 196px; }   /* Hint is the first tool now (house order, 2026-12-30): its menu opens to the right */
 .menu button.used::after { content: ""; display: inline-block; width: 1em; height: 1em; margin-left: .25em; vertical-align: -0.12em; background: var(--tick) center / contain no-repeat; }   /* the house check icon (set in game.js) */
 mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .menu button { border: 0; background: none; text-align: left; padding: 10px 12px; min-height: 44px; border-radius: 10px; font-weight: 700; }

@@ -18,6 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
   <link rel="stylesheet" href="css/style.css?v=20261229drift">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <link rel="stylesheet" href="css/rework.css?v=20261230finds">
@@ -39,18 +40,15 @@
       <div class="hf-side hf-r"><button id="sound" class="hf-btn"></button></div>
     </header>
     <div class="theme-switch" role="radiogroup" aria-label="Tile theme">
+      <!-- house rule (consistency pass 2026-12-30): New at the left end of the theme row; score and best are info chips
+           in the status strip (no clock: a merge game has no solve to time), Undo beside them -->
+      <button id="new" class="btn hs-new" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
       <button class="theme-btn" data-theme="cupcake" role="radio"><img alt="">Cupcakes</button>
       <button class="theme-btn" data-theme="fish" role="radio"><img alt="">Sea Friends</button>
     </div>
     <div class="bar">
-      <div class="scores hf-scores">
-        <div class="score-box"><span class="label">Score</span><span id="score">0</span></div>
-        <div class="score-box"><span class="label">Best</span><span id="best">0</span></div>
-      </div>
-      <div class="actions">
-        <button id="undo" class="btn small" title="Undo (U or Ctrl+Z)"><i data-hi="undo"></i> Undo</button>
-        <button id="new" class="btn small primary">New game</button>
-      </div>
+      <div class="hs-strip"><div class="hs-left"><span class="hs-chip" id="prog"></span></div></div>
+      <button id="undo" class="btn small" title="Undo (U or Ctrl+Z)"><i data-hi="undo"></i> Undo</button>
     </div>
 
     <div id="play-area" class="play-area">
@@ -84,6 +82,7 @@
 
   <script src="../house/js/house-kit.js?v=20261229care" data-wake-hint="off"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="js/scene.js?v=20261220b"></script>
   <script src="../house/js/props.js?v=20261229fix"></script>
   <script src="js/scene2.js?v=20261229g11"></script>

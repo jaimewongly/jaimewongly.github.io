@@ -54,6 +54,11 @@
   ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, () => SND.unlock(), { once: true, capture: true }));
 
   const gameKey = () => (S.mode === "free" ? `free-${S.size}` : `orders-${S.diff}`);
+  // the house clock (house-clock.js, consistency pass 2026-12-30), Orders only: it pauses by itself while a sheet is
+  // open or the tab is away; the "Show the clock" switch can hide it. Bests: S.bestTimes[diff] (seconds); the time
+  // so far is saved with the order (t), so a box left and reopened carries on
+  if (!S.bestTimes || typeof S.bestTimes !== "object" || Array.isArray(S.bestTimes)) S.bestTimes = {};
+  const clock = HOUSE_CLOCK.make({ el: $("clock") });
 
   // ---------- the current game ----------
   // puzzle modes: puz (from the engine), pos[cookie] = spot or -1 (on the shelf)
@@ -116,6 +121,8 @@
       }
       fp = null; G = E.geo(puz.r, puz.c);
     }
+    clock.reset(0);
+    if (S.mode !== "free") { clock.best = S.bestTimes[S.diff] || null; clock.start((!fresh && saved && !saved.done && saved.t) || 0); }
     persist();
     setTimeout(prepareAhead, 400);
     buildBox(); buildShelf(); renderAll(true);
@@ -149,7 +156,7 @@
   function persist() {
     const k = gameKey();
     if (S.mode === "free") S.games[k] = { fp, box, hist: hist.slice(-100), friend, who: cur().cid, done };
-    else S.games[k] = { puz, pos, hist: hist.slice(-100), hints, friend: ordWait ? -1 : friend, who: ordWait || cur().cid, done };
+    else S.games[k] = { puz, pos, hist: hist.slice(-100), hints, friend: ordWait ? -1 : friend, who: ordWait || cur().cid, done, t: clock.sec };
     save();
   }
   addEventListener("pagehide", persist);
@@ -239,10 +246,9 @@
     $("modes").innerHTML = MODES.map((m) => `<button class="pm-card${S.mode === m.id ? " on" : ""}" role="radio" aria-checked="${S.mode === m.id}" data-mode="${m.id}"><span class="nm">${m.icon()}${m.name}</span><span class="ds">${m.ds}</span></button>`).join("");
     const free = S.mode === "free";
     $("opt-lbl").textContent = free ? "Box" : "Difficulty";
+    $("strip").hidden = free;
     $("opts").innerHTML = (free ? SIZES : DIFFS).map((v) => `<button class="tab${(free ? S.size : S.diff) === v ? " active" : ""}" data-opt="${v}" aria-pressed="${(free ? S.size : S.diff) === v}">${free ? SIZE_NAME[v] : DIFF_NAME[v]}</button>`).join("");
     $("card-meta").textContent = free ? `Make your own · ${SIZE_NAME[S.size]}` : DIFF_NAME[S.diff];
-    $("restart-btn").textContent = free ? "Clear" : "Restart";
-    $("new-btn").textContent = free ? "New order" : "New";
     $("new-btn").hidden = free;
     $("hint-btn").hidden = free;
     $("invite-btn").hidden = !free;
@@ -567,12 +573,19 @@
     sel = null; SND.back(); SND.buzz("light"); persist(); renderAll();
     setHint(fp ? "A fresh empty box. Undo brings your cookies back." : "Everything's back on the shelf. Undo brings it all back.", false);
   });
-  $("new-btn").addEventListener("click", () => {
-    if (celebrating) return;
+  // New (in the difficulty row): an order with cookies packed asks first in the house sheet
+  function newOrder() {
     if (S.mode === "orders") S.order[S.diff]++;
     delete S.games[gameKey()];
     save(); loadGame(true);
+  }
+  $("new-btn").addEventListener("click", () => {
+    if (celebrating) return;
+    if (!fp && !done && pos.some((p, k) => p >= 0 && puz.givens[k] === undefined)) { $("newask").returnValue = ""; $("newask").showModal(); return; }
+    newOrder();
   });
+  $("newask").addEventListener("close", () => { if ($("newask").returnValue === "yes" && !celebrating) newOrder(); });
+  $("newask").addEventListener("click", (e) => { if (e.target === $("newask")) $("newask").close(); });   // a tap around it keeps packing
   $("hint-btn").addEventListener("click", () => {
     if (done || celebrating) return;
     SND.hint();
@@ -758,6 +771,7 @@
   function win() {
     done = true; celebrating = true; sel = null; renderSel();
     S.served[S.diff]++;
+    { const t = clock.stop(), b = S.bestTimes[S.diff]; if (!b || t < b) S.bestTimes[S.diff] = t; clock.best = S.bestTimes[S.diff]; }
     persist(); renderAll();
     const F = cur();
     SND.win();
@@ -930,6 +944,7 @@
   $("help-btn").addEventListener("click", () => { fillHelp(); $("help").showModal(); $("help").scrollTop = 0; });
   $("help").addEventListener("click", () => $("help").close());   // a tap anywhere, on the sheet or around it, closes it
   $("help").addEventListener("close", () => { if (!S.seenHelp) { S.seenHelp = true; save(); } });
+  HOUSE_CLOCK.mountSwitch($("settings"), $("settings").querySelector("form"));   // "Show the clock", one switch for the whole arcade (above Done)
   $("settings-btn").addEventListener("click", () => { $("opt-mistakes").checked = S.opts.mistakes; $("opt-sound").checked = S.opts.sound; $("settings").showModal(); });
   $("opt-sound").addEventListener("change", (e) => { S.opts.sound = e.target.checked; SND.set(S.opts.sound); save(); });
   $("opt-mistakes").addEventListener("change", (e) => { S.opts.mistakes = e.target.checked; save(); builtFor = null; renderAll(true); });

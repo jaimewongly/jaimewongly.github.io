@@ -80,17 +80,15 @@ body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height
 .mode:focus-visible, .pill:focus-visible, .big-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 /* ---- score bar --------------------------------------------------------------------------------- */
-.stats {
-  display: flex; align-items: stretch; justify-content: center; gap: 6px; flex-wrap: wrap;
-  background: var(--paper); border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 3px 0 var(--shadow); padding: 6px 8px;
-}
-.stat { flex: 1 1 0; min-width: 64px; text-align: center; display: flex; flex-direction: column; justify-content: center; }
-.stat .l { font-size: 12.5px; color: var(--soft); font-weight: 500; }
-.stat .v { font-size: 22px; font-weight: 600; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; }
-.stat .v.small { font-size: 17px; }
-.stat + .stat { border-left: 2px dashed #e7d6ea; }
-.stat button.lvl { font: inherit; font-weight: 600; font-size: 18px; border: 2px solid var(--ink); border-radius: 12px; background: #fff;
-  padding: 3px 10px; min-height: 40px; cursor: pointer; color: var(--accent); }
+/* the house status strip (house-status.css, consistency pass 2026-12-30): flat cream info chips on the night sky */
+.stats { --hs-ink: var(--text); --hs-paper: var(--paper); --hs-line: var(--ink); justify-content: center; }
+.stats .hs-left { flex-wrap: wrap; justify-content: center; }
+.stats.with-bar { flex-wrap: wrap; row-gap: 6px; }
+.stats button.lvl { display: inline-flex; align-items: center; gap: 2px; font: inherit; font-weight: 600; font-size: 15px; border: 2.5px solid var(--ink); border-radius: 12px;
+  background: var(--paper); padding: 0 8px 0 10px; min-height: 36px; cursor: pointer; color: var(--accent); box-shadow: 0 2px 0 var(--shadow); }
+.stats button.lvl:active { transform: translateY(2px); box-shadow: none; }
+.stats button.lvl .ic { width: 16px; height: 16px; }
+.pill i[data-hi] { display: inline-flex; }
 .progress { flex-basis: 100%; height: 12px; border-radius: 8px; border: 2px solid var(--ink); background: #f3eaf7; overflow: hidden; margin-top: 2px; }
 .progress i { display: block; height: 100%; width: 0; background: #ff9fcf; border-right: 2px solid var(--ink); transition: width 0.25s ease; }
 .progress i.full { border-right: 0; background: #7fd6a4; }
@@ -296,9 +294,7 @@ body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height
   .mode b { font-size: 19px; }
   .mode small { font-size: 14px; }
   .mode .mi { font-size: 23px; }
-  .stat .l { font-size: 14.5px; }
-  .stat .v { font-size: 26px; }
-  .stat .v.small { font-size: 20px; }
+  .stats button.lvl { font-size: 17px; min-height: 40px; }
   .pill { font-size: 18px; min-height: 50px; padding: 0 20px; }
   .hintline { font-size: 18px; }
   .card { width: min(480px, 100%); }

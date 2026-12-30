@@ -254,8 +254,8 @@
     layer.style.setProperty("--horizon", horizon + "px");
     // things standing behind the bed: their feet a little below its top edge, so the bed is in front of them
     const back = r.top + 14;
-    // narrow screens: the back props fit in the gap between the score pills and the bed (or stay hidden if it's tiny)
-    const pills = document.querySelector(".status"), gap = r.top - (pills ? pills.getBoundingClientRect().bottom : 0);
+    // narrow screens: the back props fit in the gap between the status strip and the bed (or stay hidden if it's tiny)
+    const pills = document.querySelector(".hs-strip"), gap = r.top - (pills ? pills.getBoundingClientRect().bottom : 0);
     const s = roomy ? Math.min(1.5, Math.max(1, side / 180)) : Math.max(0.5, Math.min(0.86, (gap + 6) / 118));
     layer.classList.toggle("gd-snug", !roomy && gap < 40);
     if (roomy) {

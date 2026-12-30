@@ -78,18 +78,15 @@ h1 { margin: 0; font-size: clamp(28px, 6vw, 42px); font-weight: 600; color: var(
 /* ---------- tabs + status ---------- */
 .tabs { display: flex; gap: 8px; justify-content: center; margin: 10px 0 8px; }
 .tab { border: 2.5px solid var(--o); background: var(--cream); min-height: 44px; padding: 0 18px; border-radius: 14px;
-  font-size: 17px; font-weight: 500; color: var(--ink-soft); box-shadow: 0 3px 0 #dfd2b6; }
+  font-size: 17px; font-weight: 500; color: var(--ink-soft); box-shadow: 0 3px 0 #dfd2b6; white-space: nowrap; }
 .tab.active { background: #9bd583; color: #3d6b33; box-shadow: 0 3px 0 var(--leaf); }
 
-.status { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; }
-.pill { display: flex; align-items: center; gap: 6px; background: var(--cream); border: 2px solid var(--o); border-radius: 14px;
-  padding: 4px 14px 4px 6px; min-height: 40px; box-shadow: 0 3px 0 #dfd2b6; font-size: 18px; }
-.pill b { font-weight: 600; min-width: 2.4ch; font-variant-numeric: tabular-nums; }
-.pill .ico { width: 30px; height: 30px; display: grid; place-items: center; }
-.pill .ico svg { width: 30px; height: 30px; }
-.pill.best { padding-left: 14px; }
-.pill .lbl { color: var(--ink-soft); font-size: 15px; }
-.pill.new-best { background: #fff1c9; }
+/* New: the first thing in the size row, a cream pill like the tabs (consistency pass, 2026-12-30) */
+.tab-new { border: 2.5px solid var(--o); background: var(--cream); min-height: 44px; padding: 0 14px 0 10px; border-radius: 14px;
+  font-size: 17px; font-weight: 600; color: var(--ink); box-shadow: 0 3px 0 #dfd2b6; }
+.tab-new:active { transform: translateY(2px); box-shadow: 0 1px 0 #dfd2b6; }
+/* the house status strip (house-status.css): moles left on the left, the clock on the right */
+.hs-strip { --hs-ink: var(--ink); --hs-paper: var(--cream); --hs-line: var(--o); --hs-max: 560px; padding: 0 8px; margin-bottom: 6px; }
 
 /* ---------- board ---------- */
 .board-wrap { flex: 1; min-height: 0; overflow: auto; display: flex; padding: 2px 0 8px;
@@ -146,10 +143,10 @@ h1 { margin: 0; font-size: clamp(28px, 6vw, 42px); font-weight: 600; color: var(
 .mode-btn.active { background: var(--carrot); color: #fff; box-shadow: 0 3px 0 var(--carrot-deep); }
 .mode-btn#mode-flag.active { background: #c99560; box-shadow: 0 3px 0 #a87b52; }
 .hint { margin: 0; color: var(--ink-soft); font-size: 15px; max-width: 330px; text-align: center; }
-.new-btn, .btn { border: 0; min-height: 44px; padding: 0 20px; border-radius: 999px; font-size: 17px; font-weight: 500;
+.btn { border: 0; min-height: 44px; padding: 0 20px; border-radius: 999px; font-size: 17px; font-weight: 500;
   background: #fff; color: var(--ink); box-shadow: 0 3px 0 rgba(90,70,54,.16); }
 .btn.primary { background: var(--leaf); color: #fff; box-shadow: 0 3px 0 var(--leaf-deep); }
-.new-btn:active, .btn:active, .tab:active, .mode-btn:active { transform: translateY(2px); }
+.btn:active, .tab:active, .mode-btn:active { transform: translateY(2px); }
 
 /* ---------- end-of-game ribbon ---------- */
 .ribbon { position: fixed; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 5;
@@ -207,6 +204,10 @@ dialog h2 { margin: 0 0 6px; color: var(--carrot-deep); font-weight: 600; }
 dialog ul { padding-left: 20px; margin: 0 0 14px; line-height: 1.45; }
 dialog li { margin-bottom: 6px; }
 dialog form { text-align: center; }
+/* How to play's footer: the house "Show the clock" switch beside Let's dig!; the New ask's two buttons */
+dialog .how-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+dialog .ask-btns { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+dialog p { margin: 0; line-height: 1.4; }
 
 /* ---------- the harvest: a carrot top pops up out of every dug square ---------- */
 .cell .ctop { position: absolute; inset: 4px; border-radius: 18%; overflow: hidden; pointer-events: none; z-index: 1; }
@@ -234,20 +235,18 @@ dialog form { text-align: center; }
   .tag { font-size: 13px; }
   .tabs { gap: 5px; margin: 8px 0 6px; }
   .tab { padding: 0 12px; font-size: 15px; }
-  .status { gap: 6px; margin-bottom: 6px; }
-  .pill { font-size: 16px; padding-right: 10px; min-height: 36px; }
-  .pill .ico, .pill .ico svg { width: 26px; height: 26px; }
-  .pill.best { padding-left: 10px; }
+  .tab-new { padding: 0 10px 0 7px; font-size: 15px; }
   .hint { display: none; }
   .controls { gap: 8px; }
   .mode-btn { font-size: 16px; padding: 0 12px 0 6px; }
-  .new-btn { padding: 0 14px; font-size: 16px; }
   .r-art { width: 46px; height: 46px; }
   .r-text h2 { font-size: 18px; }
   .r-text p { font-size: 14px; }
 }
 @media (max-width: 400px) {
   .tag { display: none; }
+  .tab { padding: 0 9px; }   /* New shares the size row: the three sizes stay on one line each */
+  .tab-new { padding: 0 9px 0 6px; }
 }
 @media (max-width: 360px) {
   .tab { padding: 0 9px; font-size: 14px; }
@@ -312,16 +311,13 @@ html, body { touch-action: manipulation; }
 @media (min-width: 700px) and (min-height: 700px) {
   .tabs { gap: 10px; margin: 14px 0 10px; }
   .tab { min-height: 52px; padding: 0 22px; font-size: 20px; border-radius: 16px; }
-  .status { gap: 10px; margin-bottom: 10px; }
-  .pill { min-height: 48px; font-size: 21px; padding: 4px 16px 4px 8px; }
-  .pill.best { padding-left: 16px; }
-  .pill .ico, .pill .ico svg { width: 36px; height: 36px; }
-  .pill .lbl { font-size: 17px; }
+  .tab-new { min-height: 52px; padding: 0 20px 0 14px; font-size: 20px; border-radius: 16px; }
+  .hs-strip { margin-bottom: 10px; --hs-max: 640px; }
   .controls { gap: 16px; }
   .mode-btn { min-height: 52px; font-size: 20px; padding: 0 20px 0 10px; }
   .mode-btn .mico, .mode-btn .mico svg { width: 36px; height: 36px; }
   .hint { font-size: 17px; max-width: 420px; }
-  .new-btn, .btn { min-height: 52px; font-size: 20px; padding: 0 24px; }
+  .btn { min-height: 52px; font-size: 20px; padding: 0 24px; }
   .ribbon { width: min(640px, calc(100% - 32px)); padding: 16px 18px; bottom: max(16px, env(safe-area-inset-bottom)); }
   .r-art { width: 72px; height: 72px; }
   .r-text h2 { font-size: 25px; }
