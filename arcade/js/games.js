@@ -517,11 +517,11 @@ window.ARCADE_GAMES = [
       const r = st.rides | 0, g = st.gold | 0;
       return { stats: [r && `${r} trail${r === 1 ? "" : "s"}`, g && `${g} gold star${g === 1 ? "" : "s"}`], cont: !!(t && typeof t === "object" && !t.won && Array.isArray(t.words) && t.words.length > 1) }; } },
   // JAZZ JAM (2026-12-28, hidden until the hub launches it): a calm rhythm game in the museum's Jazz Lounge; Lion plays the
-  // double bass. 12 songs. Saves in jazz-jam-v1: best = { songId: { easy, hard } } stars, perfect = { songId: { easy, hard } }.
+  // double bass. 70 songs. Saves in jazz-jam-v1: best = { songId: { easy, hard } } stars, perfect = { songId: { easy, hard } }.
   { id: "jazz-jam", name: "Jazz Jam", url: "/jazz-jam/", img: "img/jazz-jam.jpg", saves: ["jazz-jam-"], blurb: "Play Lion's double bass with the house band: tap the notes as they slide down the strings, from slow walks to swing, bossa and a waltz.", color: "#c7cde6", tags: ["action", "cozy"],
     read: (s) => { const d = s.json("jazz-jam-v1"), b = d && d.best && typeof d.best === "object" ? Object.values(d.best) : [], p = d && d.perfect && typeof d.perfect === "object" ? Object.values(d.perfect) : [];
       const n = b.filter((x) => x && typeof x === "object" && (x.easy || x.hard)).length, g = p.filter((x) => x && typeof x === "object" && (x.easy || x.hard)).length;
-      return { stats: [n && `${n} of 12 songs`, g && `${g} Perfect take${g === 1 ? "" : "s"}`], cont: false }; } },
+      return { stats: [n && `${n} of 70 songs`, g && `${g} Perfect take${g === 1 ? "" : "s"}`], cont: false }; } },
   // Teatime Sums: was Patchwork Sums (renamed with the Teatime reskin, Jaime 2026-12-23); id and address unchanged
   {
     id: "patchwork-sums", name: "Teatime Sums", url: "/patchwork-sums/", img: "img/patchwork-sums.jpg", saves: ["bento."],
