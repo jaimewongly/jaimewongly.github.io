@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- New outfit shapes, for review: Jaime's two favourites, then each candidate from js/closet-candidates.js, on a
+     slim friend and a round one, in one colour. ?w=daisy,lion picks the friends, ?all=1 shows every friend (the
+     coverage check), ?cols=1 one card per row (big, for reviewers). -->
+<style>
+body{margin:0;font-family:Fredoka,"Segoe UI",system-ui,sans-serif;color:#7a4e32;background:#fdf3e7}
+h1{margin:12px 12px 0;text-align:center;font-size:22px;font-weight:600}
+.sub{margin:2px 14px 6px;text-align:center;font-size:12.5px;font-weight:500}
+.grid{display:grid;gap:8px;padding:6px 10px 12px}
+.card{background:#fffdf8;border:2.5px solid #7a4e32;border-radius:16px;padding:6px 6px 4px}
+.card.fav{background:#eef6e8}
+.card h2{margin:0 4px;font-size:15px;font-weight:600;line-height:1.15}.card h2 b{display:inline-block;min-width:22px;height:22px;line-height:22px;text-align:center;border-radius:11px;background:#7a4e32;color:#fffaf3;font-size:13px;margin-right:5px}
+.row{display:flex;justify-content:center;gap:2px;flex-wrap:wrap}
+.row svg{display:block;height:auto;overflow:visible}
+</style></head><body>
+<h1>New outfit shapes</h1>
+<p class="sub">Shapes only, all in one colour. Green cards are your two favourites, for comparison.</p>
+<div class="grid" id="out"></div>
+<script>window.ERRS = []; addEventListener("error", (e) => ERRS.push(e.message));</script>
+<script src="../../house/js/house-icons.js"></script><script src="../js/cast.js"></script><script src="../js/closet.js"></script>
+<script src="../js/closet-candidates.js"></script>
+<script>
+const q = new URLSearchParams(location.search), cols = +(q.get("cols") || 2);
+const who = q.get("all") ? CLOSET.FRIENDS.filter((f) => f.pieces.some((p) => p.marker === "OUTFIT")).map((f) => f.id) : (q.get("w") || "daisy,lion").split(",");
+const C = { n1: "#a9c99a", n2: "#8fb37f", t1: "#fff4dc", t2: "#f0dfbf" };
+const FAV = [
+  { id: "fav-sd", label: "Sundress", outfit: "sundress", nc: { n1: C.n1, n2: C.t1 }, fav: 1 },
+  { id: "fav-ov", label: "Overalls with the striped tee", outfit: "tee-overalls", nc: { t1: C.t1, t2: "#7fa06f", n1: C.n1, n2: C.n2 }, fav: 1 },
+];
+const looks = [...(q.get("nofav") ? [] : FAV), ...OUTFIT_CANDIDATES];
+const W = q.get("all") ? 92 : cols === 1 ? (+q.get("px") || 300) : 118;
+document.querySelector(".grid").style.gridTemplateColumns = `repeat(${q.get("all") ? 1 : cols},minmax(0,1fr))`;
+let h = "", n = 0;
+for (const o of looks) {
+  h += `<div class="card${o.fav ? " fav" : ""}"><h2><b>${o.fav ? "&#9825;" : ++n}</b>${o.label}</h2><div class="row">`;
+  for (const id of who) {
+    const f = CLOSET.FRIENDS.find((x) => x.id === id); if (!f) continue;
+    const sel = CLOSET.selOf(f);
+    for (const p of f.pieces) {
+      if (p.marker === "OUTFIT") { if (!p.options.includes(o)) p.options.push(o); sel[p.id] = o.id; }
+      else if (p.marker === "NECK" && p.options.some((x) => x.id === "none")) sel[p.id] = "none";   // shapes only: no neckwear
+    }
+    h += CLOSET.drawFriend(f, sel, "-10 -40 220 290", W).replace("<svg", `<svg width="${W}"`);
+  }
+  h += `</div></div>`;
+}
+document.getElementById("out").innerHTML = h;
+window.READY = true;
+</script></body></html>

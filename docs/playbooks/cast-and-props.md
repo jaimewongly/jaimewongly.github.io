@@ -39,6 +39,8 @@ same common item (a strawberry, a teacup) must look the same everywhere too.
 
 ## Outfits (the Dress-Up Closet)
 
+How to draw and fit a garment (anchors, layers, the favourites, the anatomy checklist): [clothes.md](clothes.md).
+
 The formula: pieces each friend already wears, in new solid colours; patterns only where a game already draws
 them. Saves go to the shared key `cozy.wardrobe`. A new shared hat, glasses or held item must be checked on every
 friend on one sheet (`dress-up/tools/sheet.html`, `check-tiles.html`); a hat that hides the eyes or the thing that
