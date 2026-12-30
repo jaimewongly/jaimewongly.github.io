@@ -34,6 +34,9 @@ h2 { margin: 14px 0 6px; font-weight: 600; } .row { display: flex; flex-wrap: wr
   h += sec("Don't splash: lantern and caterpillar", [item("lantern", ART.lantern()), item("lantern splashed", ART.lantern("splash")), item("caterpillar asleep", ART.caterpillar()), item("caterpillar splashed", ART.caterpillar("splash")), item("caterpillar awake (win)", ART.caterpillar("awake"))]);
   h += sec("Sky, clouds, sun, blooms, sparkles, drops, puddle", [item("clouds", ART.cloud(-50, -20) + ART.cloud(50, 26, "rain"), "-110 -60 220 120", true), item("happy cloud and the sun", ART.cloud(-50, 10, "happy") + ART.sun(55, -6), "-110 -60 220 120", true),
     item("garden blooms", [0, 1, 2, 3].map((v) => ART.bloom(-60 + v * 40, 10, v, 1.6)).join(""), "-100 -50 200 100", true), item("sparkles, drops, puddle", ART.sparkle(-70, -10, 14) + ART.sparkle(-40, 14, 9) + ART.drop(0, 0, 1.4) + ART.drop(28, 10, 1) + ART.puddle(70, 10, 1.2), "-100 -50 200 100", true)]);
+  // the board's own frame: the sky strip, the lawn bed in its flagstone kerb and the lily pond (a small garden)
+  const demo = { w: 3, h: 2, seed: 5 }, gvb = `${-ART.M} ${-ART.SKY - ART.M} ${300 + 2 * ART.M} ${200 + ART.SKY + ART.POND + 2 * ART.M}`;
+  h += sec("The garden's frame: sky strip, flagstone kerb, lily pond (and after the rain)", [item("frame", ART.sky(demo) + ART.ground(demo), gvb, true), item("frame, sunny sky", ART.sky(demo, true) + ART.ground(demo), gvb, true)]);
   h += sec("Win card picture and title ornament", [item("win card", ART.thumb().replace(/^<svg[^>]*>|<\/svg>$/g, ""), "-80 -86 160 150", true), item("ornament", ART.ornament().replace(/^<svg[^>]*>|<\/svg>$/g, ""), "-56 -34 112 92")]);
   out.innerHTML = h;
   document.title = "ready";

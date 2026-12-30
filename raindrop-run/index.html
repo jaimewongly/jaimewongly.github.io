@@ -106,29 +106,49 @@
     </div>
   </div>
 
+  <!-- How to play (2026-12-29): three short pages in the game's art, each one screen with no scrolling; a tap anywhere
+       but Next or Back closes it. Page 1 is a looping worked example; 2 the pieces; 3 the garden's own things. -->
   <div class="modal" id="how-modal" hidden>
     <div class="card how" role="dialog" aria-labelledby="how-title">
-      <h2 id="how-title">How to play</h2>
-      <p class="how-intro">Rain clouds hang over the garden, and the rain falls <b>straight down</b>. Set the pieces from your tray into empty spots so the water runs to <b>every flower</b>. Then press <b>Let it rain</b> and watch it go.</p>
-      <div class="how-pic" id="how-pic"></div>
-      <ul>
-        <li><b>Drag a piece</b> onto an empty spot, or tap it in the tray and then tap a spot. Tap a placed piece to pick it back up.</li>
-        <li>Each flower wants <b>one stream</b>. Two streams flood it, and a flower with none stays dry.</li>
-        <li><b>Don't splash</b> the paper lanterns or the sleeping caterpillars.</li>
-        <li>Rocks, buckets, and the back of a piece just stop the water. Water that runs off the edge or into the pond is fine.</li>
-        <li>Every puzzle can be solved, and every piece in the tray is needed. Water the garden on the first rain for three stars.</li>
-      </ul>
-      <h3>Help</h3>
-      <ul>
-        <li>If a rain goes wrong, the water shows where. Move a piece and try again: rain tries are free.</li>
-        <li><b>Hint</b> takes a wrong piece back, or puts one piece in its right spot.</li>
-      </ul>
-      <div class="card-btns"><button class="tool primary" id="how-close">Got it</button></div>
+      <div class="how-page" id="how-p1">
+        <h2 id="how-title">How to play</h2>
+        <figure class="how-ex">
+          <div class="how-pic" id="how-pic"></div>
+          <figcaption>A leaf turns the rain to the flower, so it misses the lantern.</figcaption>
+        </figure>
+        <ol class="how-steps">
+          <li><span class="how-n">1</span><span>Rain falls <b>straight down</b> from each cloud (the dotted drops show where). <b>Drag a piece</b> onto an empty spot to steer it. Water sent sideways <b>falls again</b> from the next spot.</span></li>
+          <li><span class="how-n">2</span><span>Each <b>flower</b> wants <b>exactly one stream</b>. Two flood it; none leaves it dry.</span></li>
+          <li><span class="how-n">3</span><span><b>Keep the rain off</b> the paper lanterns. Then press <b>Let it rain</b>. Tries are free.</span></li>
+        </ol>
+        <div class="how-foot"><p class="how-help">Every piece is needed.</p><button class="tool" id="how-next">The pieces</button><button class="tool primary" id="how-close">Got it</button></div>
+      </div>
+      <div class="how-page" id="how-p2" hidden>
+        <h2>The pieces</h2>
+        <ul class="how-grid" id="how-pieces"></ul>
+        <div class="how-foot"><p class="how-help">Tap a placed piece to pick it up.</p><button class="tool" id="how-next2">In the garden</button><button class="tool primary" id="how-close2">Got it</button></div>
+      </div>
+      <div class="how-page" id="how-p3" hidden>
+        <h2>In the garden</h2>
+        <ul class="how-grid" id="how-garden"></ul>
+        <div class="how-foot"><p class="how-help"><b>Hint</b> takes back a wrong piece or sets a right one.</p><button class="tool" id="how-back">Back</button><button class="tool primary" id="how-close3">Got it</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- the first time a piece or a garden thing turns up: its picture and one line (2026-12-29); a tap anywhere closes it -->
+  <div class="modal" id="new-modal" hidden>
+    <div class="card how new-card" role="dialog" aria-labelledby="new-title">
+      <h2 id="new-title">New in this garden</h2>
+      <ul class="how-grid how-list" id="new-list"></ul>
+      <div class="how-foot"><p class="how-help">It's in How to play too.</p><button class="tool primary" id="new-close">Got it</button></div>
     </div>
   </div>
 
   <script src="../house/js/house-kit.js?v=20261229care"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/trees.js?v=20261225c"></script>
+  <script src="../house/js/props.js?v=20261228cakes"></script>
   <script src="js/rain.js?v=1"></script>
   <script src="js/art.js?v=1"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
