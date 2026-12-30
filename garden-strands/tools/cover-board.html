@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Garden Strands: cover board</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>html, body { margin: 0; background: transparent; } #board { display: block; width: 470px; height: auto; overflow: visible; }</style></head>
+<body>
+<!-- The arcade cover's board picture (arcade/tools/covers/render_covers.py LIVE_BOARDS): a Medium plot part way, the
+     golden spanning word and two green vines grown, a word being traced. ?seed= and ?theme= pick another. -->
+<svg id="board"></svg>
+<script src="../../house/js/props.js"></script>
+<script src="../js/themes.js"></script>
+<script src="../js/strands.js"></script>
+<script src="../js/art.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), A = GS_ART;
+  const ti = GS_THEMES.findIndex((t) => t[0] === (q.get("clue") || "Down by the pond"));
+  const p = GS.make(q.get("diff") || "medium", +(q.get("seed") || 3), q.get("theme") != null ? +q.get("theme") : ti);
+  const CELL = 64, PAD = 26, R = 23, W = p.cols * CELL, H = p.rows * CELL;
+  const at = (i) => [(i % p.cols) * CELL + CELL / 2, Math.floor(i / p.cols) * CELL + CELL / 2];
+  const span = p.words.findIndex((w) => w.span), others = p.words.map((w, k) => k).filter((k) => k !== span);
+  const found = [span, others[0], others[2]], tr = p.words[others[1]].cells.slice(0, 3);
+  const own = new Array(p.letters.length).fill(-1); found.forEach((k) => p.words[k].cells.forEach((c) => { own[c] = k; }));
+  let s = A.bed(W, H, PAD, p.seed, true);
+  found.forEach((k) => { s += A.vine(p.words[k].cells.map(at), CELL, p.words[k].span); });
+  s += A.traceLine(tr.map(at), CELL);
+  p.letters.forEach((ch, i) => { const [x, y] = at(i); s += A.disc(x, y, R, ch, tr.includes(i) ? "pick" : own[i] >= 0 ? (p.words[own[i]].span ? "gold" : "vine") : "", false); });
+  const b = document.getElementById("board");
+  const M = PAD + PAD * 0.78 * 0.62 + 2;
+  b.setAttribute("viewBox", `${-M} ${-M} ${W + 2 * M} ${H + 2 * M}`);
+  b.innerHTML = s;
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { document.title = "ready"; });
+})();
+</script>
+</body>
+</html>

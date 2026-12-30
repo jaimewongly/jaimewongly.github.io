@@ -12,7 +12,7 @@ window.GS_ART = (function () {
     oak: "#c48e58", oakDark: "#a8743f", oakLight: "#d8a874", post: "#9e6c48",
     soil: "#6b4a30", soilDark: "#5a3d27", soilLight: "#7d5a3c",
     disc: "#f8ecd2", discRim: "#e9d6b0", ink: "#4a3020",
-    pick: "#f9d98a", trace: "#e8a33a",
+    pick: "#c4e0f2", trace: "#5f97c2",
     leaf: "#6e9a52", leafLight: "#97b872", leafDeep: "#4f7a45", vineDisc: "#cfe5a6", vineInk: "#2f4a22",
     gold: "#e0a83a", goldLight: "#f1c95e", goldDisc: "#f6d47a", goldInk: "#664214",
     hint: "#fff1b8",
@@ -126,11 +126,11 @@ window.GS_ART = (function () {
   }
 
   // ---------- the bed (board frame) and the soil
-  function bed(W, H, pad, seed) {
+  function bed(W, H, pad, seed, flat) {
     const r = rng(seed || 7);
     let s = "";
     const x0 = -pad, y0 = -pad, w = W + pad * 2, h = H + pad * 2, t = pad * 0.78;
-    s += `<rect x="${f(x0 + 4)}" y="${f(y0 + 7)}" width="${f(w)}" height="${f(h)}" rx="10" fill="#3f5a2a" opacity="0.5"/>`;   // a flat shadow on the wall
+    if (!flat) s += `<rect x="${f(x0 + 4)}" y="${f(y0 + 7)}" width="${f(w)}" height="${f(h)}" rx="10" fill="#3f5a2a" opacity="0.5"/>`;   // a flat shadow on the wall
     s += `<rect x="${f(x0)}" y="${f(y0)}" width="${f(w)}" height="${f(h)}" rx="10" fill="${C.oak}" stroke="${O}" stroke-width="3.5"/>`;
     // plank seams and grain on the four sides
     const seam = (x1, y1, x2, y2) => `<path d="M${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}" stroke="${C.oakDark}" stroke-width="2" stroke-linecap="round"/>`;

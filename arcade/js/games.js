@@ -64,6 +64,7 @@ window.ARCADE_ADDED = {
   "paper-plane-post": "2026-12-29",   // PAPER PLANE POST
   "trench-lights": "2026-12-29",   // TRENCH LIGHTS
   "strata": "2026-12-30",   // STRATA
+  "garden-strands": "2026-12-30",   // GARDEN STRANDS
   "just-a-splash": "2026-12-29",   // JUST A SPLASH
   "trail-ride": "2026-12-28",
 };
@@ -167,6 +168,7 @@ window.ARCADE_KIND = {
   "paper-plane-post": "Paper plane flinging",   // PAPER PLANE POST
   "trench-lights": "Bubble shooter",   // TRENCH LIGHTS
   "strata": "Block crumbler",   // STRATA
+  "garden-strands": "Word strands",   // GARDEN STRANDS
   "just-a-splash": "Pouring logic",   // JUST A SPLASH
 };
 
@@ -187,6 +189,7 @@ window.ARCADE_PLACE = {
   "patchwork-sums": "booknook", "kakuro": "booknook",
   "hive-five": "booknook",   // HIVE-FIVE: with Comfy Clues and Four's Company, Han's favourites
   "trail-ride": "booknook",   // TRAIL RIDE: the word ladder joins the other word games
+  "garden-strands": "booknook",   // GARDEN STRANDS: a word game, with the others in the Book Nook
   "marble-run": "cottage",   // MARBLE RUN: a toy-shelf contraption puzzle, with the other cottage toys
   "stained-glass": "castle",   // STAINED GLASS: the castle windows (Jaime, 2026-12-29)
   "clockwork-workshop": "castle",   // CLOCKWORK WORKSHOP: the castle's clockmaker's room, beside the windows
@@ -240,6 +243,7 @@ window.ARCADE_ORDER = [
   "fish-tanks",
   "trail-ride",   // TRAIL RIDE: top of the Book Nook (Jaime, 2026-12-29: "one of our best games ever")
   "hive-five",   // HIVE-FIVE: second in the Book Nook (Jaime, 2026-12-29)
+  "garden-strands",   // GARDEN STRANDS: third in the Book Nook, its garden green between Hive Five's honey and Teacup Cryptics' rose
   "teacup-cryptics",
   "sweet-sleuth",
   "little-constellations",
@@ -305,6 +309,13 @@ window.ARCADE_ORDER = [
 ];
 
 window.ARCADE_GAMES = [
+  // GARDEN STRANDS (2026-12-30): a plot of letters and a theme on its seed packet; trace the theme words snaking through
+  // the grid (every letter used once), and the one long spanning word from side to side. Endless (Easy 5x6, Medium 6x7,
+  // Hard 6x8). Saves in garden-strands.v1: grown = { easy: n, medium: n, hard: n } (plots finished), games = the plot in
+  // play for each difficulty (found = theme words grown). garden-strands.found: a plant per plot, for the Conservatory.
+  { id: "garden-strands", name: "Garden Strands", url: "/garden-strands/", img: "img/garden-strands.jpg", saves: ["garden-strands."], blurb: "A plot of letters with a theme on its seed packet. Trace the theme words woven through it until every letter blooms.", color: "#cbe1b7", tags: ["puzzle"],
+    read: (s) => { const d = s.json("garden-strands.v1") || {}, n = s.vals(d.grown).reduce((a, x) => a + (+x || 0), 0);
+      return { stats: [n && `${n} plot${n === 1 ? "" : "s"} grown`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.found) && g.found.length > 0) }; } },
   {
     id: "cookie-rush", name: "Cookie Rush", url: "/cookie-rush/", img: "img/cookie-rush.jpg", saves: ["cookierush."],
     blurb: "Mix, bake, ice and pack orders before closing.", color: "#ffc7a3", tags: ["action"],

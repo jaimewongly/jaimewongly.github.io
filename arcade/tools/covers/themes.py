@@ -85,6 +85,7 @@ T = {
   "orbit-cipher":    (218, 'lay("planet", "spark")', (50, 86), (40, 85)),   # the painted ceiling's lapis, washed light (the gold rim pops on it)
   "shunting-yard":   (200, 'lay("wagon", "tree")', (52, 86), (44, 82)),   # the Rocky Mountain sky behind the heritage line (A3, Jaime's pick 2026-12-30; the green yard pops on it)
   "rain-garden":     (204, 'lay("raindrop", "flower")', (56, 86), (46, 83)),   # the rain-washed sky over the garden (the green plot pops on it)
+  "garden-strands":  (92,  'lay("sprout", "flower")', (44, 83), (42, 80)),   # the garden's leaf green, washed light (the oak bed and dark soil pop on it)
   "tide-pools":      (38,  'lay("shell", "fish")', (62, 85), (55, 81)),   # the warm beach sand round the rock pools (the teal sea pops on it)
   "paper-plane-post": (24, 'lay("plane", "cloud")', (72, 86), (66, 84)),   # the warm peach of the Fair sky and the post office's coral (the blue street pops on it)
   "trench-lights":   (214, 'lay("jelly", "spark")', (40, 84), (34, 80)),   # the trench's deep blue, washed light (the dark board and its glowing lanterns pop on it)

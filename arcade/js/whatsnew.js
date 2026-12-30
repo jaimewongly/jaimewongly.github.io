@@ -4,6 +4,7 @@
  * Plain, warm words for players: no code words, no real people's names. A new update is one more line at the top. */
 window.ARCADE_WHATSNEW = [
   { date: "2026-12-30", items: [
+    "A new word game in the Book Nook: Garden Strands! Each plot of letters has a theme on its seed packet. Trace the theme words snaking through the grid until every letter is used, and find the long word that runs from one side to the other. Extra words you find earn hints. Easy, Medium and Hard, and at the end the whole plot bursts into flower.",
     "A new game by the Windmill: Strata! A cliff of rock bands stands at a lantern-lit dig at dusk. Tap two or more of the same rock touching and they crumble; everything above falls, and fossil pieces that reach the bottom fly into your fossil book. Gold seams, fault lines, thunder stones and crystals help along the way. Dig down from the Ice Age through the dinosaurs, with a woolly mammoth, a Velociraptor, a Spinosaurus and many more to rebuild, and every finished skeleton stands in the Dinosaur Hall's new Strata wing.",
   ] },
   { date: "2026-12-29", items: [

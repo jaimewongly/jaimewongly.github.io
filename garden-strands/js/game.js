@@ -101,7 +101,7 @@
     });
     if (hintSet && game.order) {
       const cells = p.words[game.hint].cells, [x, y] = geo.at(cells[0]);
-      d += `<circle cx="${x}" cy="${y - R - 7}" r="7" fill="${A.C.trace}" stroke="${A.O}" stroke-width="2.2"/>`;
+      d += `<circle cx="${x}" cy="${y - R - 7}" r="7" fill="#e8a33a" stroke="${A.O}" stroke-width="2.2"/>`;
       layers.trace.innerHTML = `<path d="M${cells.map((c) => geo.at(c).join(" ")).join("L")}" fill="none" stroke="${A.C.hint}" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round" opacity="0.9"/>`;
     } else layers.trace.innerHTML = "";
     layers.discs.innerHTML = d;
