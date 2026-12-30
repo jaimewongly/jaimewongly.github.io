@@ -18,7 +18,7 @@
     let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { s = null; }
     s = isObj(s) ? s : {};
     return { diff: ["easy", "medium", "hard"].includes(s.diff) ? s.diff : "medium", bg: ["cave", "amber", "bone"].includes(s.bg) ? s.bg : "cave",
-      sound: s.sound !== false, best: isObj(s.best) ? s.best : {}, cur: isObj(s.cur) ? s.cur : {}, tips: Array.isArray(s.tips) ? s.tips : [],
+      sound: s.sound !== false, shake: s.shake !== false, best: isObj(s.best) ? s.best : {}, cur: isObj(s.cur) ? s.cur : {}, tips: Array.isArray(s.tips) ? s.tips : [],
       taps: typeof s.taps === "number" ? s.taps : 0, helped: !!s.helped, freed: typeof s.freed === "number" ? s.freed : 0 };
   }
   let st = load();
@@ -35,7 +35,7 @@
   }
 
   // ---------- the dig in progress ----------
-  let board = null, dig = null, busy = false, cursor = null;
+  let board = null, dig = null, busy = false, cursor = null, run = 0;
   const KINDS = { easy: 4, medium: 5, hard: 5 };
   function newLayer(layer, carry) {
     const ea = eraAt(layer);
@@ -43,7 +43,7 @@
     const piece = F.pick(found, ea.era.id, Math.random, skip);
     const fossils = piece && !skip.includes(piece) ? [piece] : [];
     board = B.make({ cols: COLS, rows: ROWS, kinds: KINDS[st.diff], diff: st.diff, fossils, carry: carry || [], layer });
-    dig.layer = layer; dig.board = board;
+    dig.layer = layer; dig.board = board; run = 0; showRun();
     persist();
   }
   function startDig() { dig = { score: 0, layer: 0, board: null }; newLayer(0, []); }
@@ -51,7 +51,7 @@
   function restoreDig() {
     const c = st.cur[st.diff];
     if (c && c.board && Array.isArray(c.board.g) && c.board.g.length === ROWS) {
-      try { dig = { score: +c.score || 0, layer: +c.layer || 0, board: B.restore(c.board) }; board = dig.board; return; } catch (e) { /* damaged: a fresh dig */ }
+      try { dig = { score: +c.score || 0, layer: +c.layer || 0, board: B.restore(c.board) }; board = dig.board; run = 0; showRun(); return; } catch (e) { /* damaged: a fresh dig */ }
     }
     startDig();
   }
@@ -102,7 +102,7 @@
     for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) {
       const x = board.g[r][c]; if (!x || x.sp !== "fossil") continue;
       let under = 0; for (let rr = r + 1; rr < ROWS; rr++) if (board.g[rr][c]) under++;
-      const el = els.get(x.id); if (el) el.classList.toggle("near", under > 0 && under <= 2);
+      const el = els.get(x.id); if (el) { el.classList.toggle("near", under > 0 && under <= 2); el.classList.toggle("last", lastPiece(x.piece)); }
     }
   }
 
@@ -112,7 +112,7 @@
     $("eraName").textContent = ea.era.name;
     $("eraAgo").textContent = ea.era.ago;
     $("eraLayer").textContent = `Layer ${ea.n} of ${ea.of}` + (ea.next ? ` · next: ${ea.next.name}` : " · the bottom of the cliff") + (ea.cliff > 1 ? ` · cliff ${ea.cliff}` : "");
-    $("score").textContent = dig.score.toLocaleString();
+    if (!scoreAnim) $("score").textContent = dig.score.toLocaleString();
   }
 
   // ---------- the fossil book ----------
@@ -243,33 +243,147 @@
 
   // ---------- a move ----------
   const CRUMB = ["#eab676", "#a9a69e", "#f2e3c2", "#cf6e52", "#544840"];
-  function crumbs(cells) {
+  function crumbs(cells, big) {
     if (reduced()) return;
-    cells.slice(0, 18).forEach((c, i) => {
-      for (let k = 0; k < 2; k++) {
+    cells.slice(0, big ? 26 : 18).forEach((c, i) => {
+      for (let k = 0; k < (big ? 3 : 2); k++) {
         const d = document.createElement("i"); d.className = "crumb"; d.style.background = c.k >= 0 ? CRUMB[c.k] : "#9d7a5a";
         d.style.left = (8 + c.c * cell + cell / 2 - 4) + "px"; d.style.top = (8 + c.r * cell + cell / 2 - 4) + "px"; fx.appendChild(d);
         const dx = (Math.random() - 0.5) * cell * 1.4, dy = cell * (0.6 + Math.random());
-        d.animate([{ transform: "translate(0,0) rotate(0)", opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) rotate(${(Math.random() - 0.5) * 300}deg)`, opacity: 0 }], { duration: 520 + i * 6, easing: "cubic-bezier(.3,.6,.6,1)" }).onfinish = () => d.remove();
+        d.animate([{ transform: "translate(0,0) rotate(0) scale(1)", opacity: 1 }, { transform: `translate(${dx * 0.8}px, ${dy * 0.8}px) rotate(${(Math.random() - 0.5) * 240}deg) scale(.7)`, opacity: 1, offset: 0.75 }, { transform: `translate(${dx}px, ${dy}px) rotate(${(Math.random() - 0.5) * 300}deg) scale(0)`, opacity: 1 }], { duration: 520 + i * 6, easing: "cubic-bezier(.3,.6,.6,1)" }).onfinish = () => d.remove();
       }
     });
   }
-  function pointsPop(r, c, n, gold) {
-    const p = document.createElement("div"); p.className = "pts" + (gold ? " gold" : ""); p.textContent = "+" + n + (gold ? " x3" : "");
-    p.style.left = (8 + c * cell + cell / 2) + "px"; p.style.top = (8 + r * cell + cell / 2) + "px"; fx.appendChild(p);
-    p.animate([{ transform: "translate(-50%,-50%) scale(.6)", opacity: 0 }, { transform: "translate(-50%,-120%) scale(1)", opacity: 1, offset: 0.25 }, { transform: "translate(-50%,-220%) scale(1)", opacity: 0 }], { duration: reduced() ? 300 : 1100, easing: "ease-out" }).onfinish = () => p.remove();
+  function pointsPop(r, c, n, gold, best, runN) {
+    const p = document.createElement("div"); p.className = "pts" + (gold ? " gold" : "") + (best ? " best" : "");
+    p.innerHTML = (best ? `<i class="star">${GLINT}</i>` : "") + "+" + n.toLocaleString() + (runN ? ` <small>· run x${runN}</small>` : "");
+    p.style.left = cx(c) + "px"; p.style.top = cy(r) + "px"; fx.appendChild(p);
+    const s1 = n >= 500 ? 1.25 : n >= 150 ? 1.1 : 1;
+    p.animate([{ transform: "translate(-50%,-50%) scale(.6)", opacity: 0 }, { transform: `translate(-50%,-120%) scale(${s1})`, opacity: 1, offset: 0.2 }, { transform: `translate(-50%,-190%) scale(${s1})`, opacity: 1, offset: 0.78 }, { transform: `translate(-50%,-200%) scale(${s1 * 1.12})`, opacity: 1, offset: 0.86 }, { transform: `translate(-50%,-200%) scale(0)`, opacity: 1 }], { duration: reduced() ? 300 : 900, easing: "ease-out" }).onfinish = () => p.remove();
   }
   // a freed fossil flies from the bottom of the cliff up to the book button, which gives a little pop
+  // the piece pops out of its rock (a crack of matrix crumbs, rays behind it, a shimmer), hangs a moment, then flies
+  // to the fossil book with a trail of glints
   async function flyToTray(id, piece) {
     const el = els.get(id); const from = el ? el.getBoundingClientRect() : boardEl.getBoundingClientRect();
     if (el) { el.remove(); els.delete(id); }
-    const fl = document.createElement("div"); fl.className = "flyer"; fl.innerHTML = A.find(piece); document.body.appendChild(fl);
+    if (reduced()) { SND.reveal(); return; }
+    // the rock shell breaks
+    const r0 = boardEl.getBoundingClientRect(), fr = (from.top - r0.top) / cell, fc = (from.left - r0.left) / cell;
+    for (let k = 0; k < 10; k++) {
+      const d = document.createElement("i"); d.className = "crumb"; d.style.background = k % 3 ? "#b98a5e" : "#f1dcb4";
+      d.style.left = (8 + fc * cell + cell / 2 - 4) + "px"; d.style.top = (8 + fr * cell + cell / 2 - 4) + "px"; fx.appendChild(d);
+      const a = (k / 10) * Math.PI * 2, dx = Math.cos(a) * cell * 0.9, dy = Math.sin(a) * cell * 0.7 + cell * 0.4;
+      d.animate([{ transform: "translate(0,0)", opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) rotate(${(Math.random() - 0.5) * 300}deg)`, opacity: 0 }], { duration: 560, easing: "cubic-bezier(.2,.7,.5,1)" }).onfinish = () => d.remove();
+    }
+    const fl = document.createElement("div"); fl.className = "flyer"; fl.innerHTML = `<i class="rays">${RAYS}</i><span class="fly-art">${A.find(piece)}</span>`; document.body.appendChild(fl);
     const to = $("bookBtn").getBoundingClientRect();
     const x0 = from.left + from.width / 2 - 23, y0 = from.top + from.height / 2 - 23, x1 = to.left + to.width / 2 - 23, y1 = to.top + to.height / 2 - 23;
-    if (reduced()) { fl.remove(); return; }
-    await fl.animate([{ transform: `translate(${x0}px, ${y0}px) scale(1)` }, { transform: `translate(${(x0 + x1) / 2 - 40}px, ${(y0 + y1) / 2}px) scale(1.4)`, offset: 0.4 }, { transform: `translate(${x1}px, ${y1}px) scale(.45)`, opacity: 0.6 }],
-      { duration: 900, easing: "cubic-bezier(.4,.1,.4,1)" }).finished.catch(() => {});
+    const yUp = y0 - Math.max(40, cell * 1.3);
+    SND.reveal();
+    await fl.animate([{ transform: `translate(${x0}px, ${y0}px) scale(.6)` }, { transform: `translate(${x0}px, ${yUp}px) scale(1.75)`, offset: 0.55 }, { transform: `translate(${x0}px, ${yUp + 4}px) scale(1.6)` }],
+      { duration: 420, easing: "cubic-bezier(.3,1.5,.5,1)", fill: "forwards" }).finished.catch(() => {});
+    for (let i = 0; i < 3; i++) glint(x0 + 23 + (Math.random() - 0.5) * 70, yUp + 23 + (Math.random() - 0.5) * 60, 22, 700, document.body);
+    await wait(300);
+    fl.classList.add("go");
+    const mx = (x0 + x1) / 2 - 40, my = (yUp + y1) / 2;
+    const trail = setInterval(() => { const b = fl.getBoundingClientRect(); glint(b.left + b.width / 2, b.top + b.height / 2, 18, 600, document.body); }, 70);
+    await fl.animate([{ transform: `translate(${x0}px, ${yUp + 4}px) scale(1.6)` }, { transform: `translate(${mx}px, ${my}px) scale(1.2)`, offset: 0.45 }, { transform: `translate(${x1}px, ${y1}px) scale(.45)`, opacity: 0.7 }],
+      { duration: 720, easing: "cubic-bezier(.45,.05,.4,1)", fill: "forwards" }).finished.catch(() => {});
+    clearInterval(trail);
     fl.remove();
+  }
+  // flat rays behind a piece as it pops out of the rock
+  const RAYS = `<svg viewBox="-50 -50 100 100">${Array.from({ length: 10 }, (_, i) => `<path d="M0 0L-4.5 -44L4.5 -44Z" transform="rotate(${i * 36})" fill="${i % 2 ? "#ffe2a0" : "#fff1c8"}" stroke="#7a4e32" stroke-width="1.4" stroke-linejoin="round"/>`).join("")}<circle r="20" fill="#fff1c8"/></svg>`;
+
+  // ---------- the hook: dig runs, chain reactions, words, glints, the shake ----------
+  // A dig run: big crumbles (5+ blocks, or a chain reaction) one tap after another. Each tap in a run earns a quarter
+  // more per step, the crumble climbs in pitch and the cliff's rim warms up like lantern light. A small tap ends it,
+  // and every layer starts fresh (it is never counted across days).
+  const RUN_AT = 5;
+  // a little miner's pickaxe (Jaime 2026-12-30: a pickaxe, not a flame, on the dig-run chip)
+  const PICK = `<svg viewBox="0 0 20 24"><path d="M4.5 22.5L13 6.5" stroke="#7a4e32" stroke-width="5.2" stroke-linecap="round"/><path d="M4.5 22.5L13 6.5" stroke="#c98f5a" stroke-width="2.4" stroke-linecap="round"/>` +
+    `<path d="M1.8 10.2C5.6 3.2 13.6 1 19.2 6.6L17.6 8.6C13.2 5.4 7.6 6.4 4.4 11.6Z" fill="#a9b4bc" stroke="#7a4e32" stroke-width="1.8" stroke-linejoin="round"/>` +
+    `<path d="M6.4 7.4C9 5.4 12.4 4.6 15.4 5.6" fill="none" stroke="#dfe6ea" stroke-width="1.3" stroke-linecap="round"/><circle cx="12.4" cy="6.2" r="1.5" fill="#7a4e32"/></svg>`;
+  $("runIc").innerHTML = PICK;
+  function showRun(pop) {
+    const el = $("run"); if (!el) return;
+    el.hidden = run < 2; $("runN").textContent = "x" + run;
+    el.style.setProperty("--fl", Math.min(1, (run - 2) / 5)); el.dataset.lv = run >= 9 ? 4 : run >= 7 ? 3 : run >= 5 ? 2 : 1;
+    $("cliff").dataset.run = run >= 2 ? String(Math.min(5, run - 1)) : "";
+    const sc = 1 + Math.min(6, Math.max(0, run - 2)) * 0.05; el.style.transform = `scale(${sc})`;
+    if (pop && run >= 2 && !reduced()) el.animate([{ transform: "scale(.6)" }, { transform: `scale(${sc + 0.3})`, offset: 0.55 }, { transform: `scale(${sc})` }], { duration: 420, easing: "ease-out" });
+  }
+  const RUN_WORDS = { 3: "Rumbling!", 5: "Rockslide!", 7: "Landslide!", 9: "Earthquake!" };
+  function word(t, big) {
+    const w = $("word"); w.textContent = t; w.classList.toggle("big", !!big);
+    w.classList.remove("show"); void w.offsetWidth; w.classList.add("show");
+  }
+  // the score counts up instead of jumping, with a little pop when it's a big haul
+  let scoreAnim = 0;
+  function countScore(a, b) {
+    cancelAnimationFrame(scoreAnim); scoreAnim = 0; const el = $("score");
+    if (reduced() || b - a < 10) { el.textContent = b.toLocaleString(); return; }
+    const t0 = performance.now(), ms = Math.min(900, 300 + (b - a) / 4);
+    const step = (t) => { const p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(a + (b - a) * e).toLocaleString(); if (p < 1) scoreAnim = requestAnimationFrame(step); else { scoreAnim = 0; el.textContent = dig.score.toLocaleString(); } };
+    scoreAnim = requestAnimationFrame(step);
+    if (b - a >= 300) el.animate([{ transform: "scale(1)" }, { transform: "scale(1.25)", offset: 0.3 }, { transform: "scale(1)" }], { duration: 500, easing: "ease-out" });
+  }
+  function shake(power) {
+    if (!st.shake || reduced()) return;
+    const p = Math.min(5, power), cl = $("cliff");
+    cl.animate([{ transform: "translate(0,0)" }, { transform: `translate(${-p}px, ${p * 0.4}px)` }, { transform: `translate(${p * 0.8}px, ${-p * 0.3}px)` }, { transform: `translate(${-p * 0.4}px, 0)` }, { transform: "translate(0,0)" }], { duration: 260, easing: "ease-out" });
+  }
+  // a little four-point glint, like light catching a facet
+  const GLINT = `<svg viewBox="-8 -8 16 16"><path d="M0 -7Q1 -1 7 0Q1 1 0 7Q-1 1 -7 0Q-1 -1 0 -7Z" fill="#fffaf0" stroke="#7a4e32" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+  function glint(x, y, sz, ms, host, dx = 0, dy = 0) {
+    const g = document.createElement("i"); g.className = "glint" + ((host || fx) === document.body ? " fixed" : ""); g.innerHTML = GLINT;
+    g.style.width = g.style.height = sz + "px"; g.style.left = x - sz / 2 + "px"; g.style.top = y - sz / 2 + "px"; (host || fx).appendChild(g);
+    g.animate([{ transform: "scale(0) rotate(0)", opacity: 0 }, { transform: `translate(${dx / 2}px, ${dy / 2}px) scale(1) rotate(45deg)`, opacity: 1, offset: 0.45 }, { transform: `translate(${dx}px, ${dy}px) scale(0) rotate(90deg)`, opacity: 0 }],
+      { duration: ms || 900, easing: "ease-in-out" }).onfinish = () => g.remove();
+  }
+  const cx = (c) => 8 + c * cell + cell / 2, cy = (r) => 8 + r * cell + cell / 2;
+  function burst(r, c, n, rad, ms) { if (reduced()) return; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + Math.random() * 0.4; glint(cx(c) + Math.cos(a) * rad * 0.4, cy(r) + Math.sin(a) * rad * 0.4, cell * 0.42, ms || 700, null, Math.cos(a) * rad, Math.sin(a) * rad); } }
+  // a ring pushing out from a special that goes off in a chain reaction
+  function ring(r, c, sp) {
+    if (reduced()) return;
+    const d = document.createElement("i"); d.className = "ring " + sp; d.style.left = cx(c) + "px"; d.style.top = cy(r) + "px"; d.style.width = d.style.height = cell * (sp === "fault" ? 2.4 : 3.2) + "px"; fx.appendChild(d);
+    d.animate([{ transform: "translate(-50%,-50%) scale(.2)", opacity: 1 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: 0.9 }, { transform: "translate(-50%,-50%) scale(1.04)", opacity: 0 }], { duration: 460, easing: "ease-out" }).onfinish = () => d.remove();
+  }
+  // idle glints on the things worth having: gold seams, crystals, thunder stones and fossils (a last piece glints most)
+  setInterval(() => {
+    if (busy || reduced() || document.hidden || !board || document.querySelector("dialog[open]") || !$("win").hidden) return;
+    const shiny = [];
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const x = board.g[r][c]; if (!x) continue;
+      if (x.sp === "gold" || x.sp === "crystal" || x.sp === "thunder") shiny.push([r, c, 1]);
+      else if (x.sp === "fossil") shiny.push([r, c, lastPiece(x.piece) ? 3 : 1.5]); }
+    const pickOne = () => { const t = shiny.reduce((n, s) => n + s[2], 0) * Math.random(); let a = 0; for (const s of shiny) { a += s[2]; if (a >= t) return s; } return shiny[0]; };
+    for (let n = shiny.length > 2 && Math.random() < 0.4 ? 2 : 1; n > 0 && shiny.length; n--) { const [r, c] = pickOne(); glint(8 + c * cell + cell * (0.2 + Math.random() * 0.6), 8 + r * cell + cell * (0.15 + Math.random() * 0.4), cell * (0.36 + Math.random() * 0.12), 900); }
+    // a warm run: the rock itself catches the light now and then
+    if (run >= 3) { const r = Math.floor(Math.random() * ROWS), c = Math.floor(Math.random() * COLS); if (board.g[r][c]) glint(8 + c * cell + cell * 0.3, 8 + r * cell + cell * 0.25, cell * 0.34, 800); }
+  }, 850);
+  // is this piece the last one its creature still needs?
+  function lastPiece(piece) { const p = F.PIECE[piece]; if (!p || found[piece]) return false; return F.BY[p.set].pieces.filter((q) => !found[q.id]).length === 1; }
+
+  // the find card: the creature's skeleton so far, with how many pieces are left
+  let findT = 0;
+  function findCard(id, name, line, tease) {
+    const s = setInfo(id);
+    $("findArt").innerHTML = A.skeleton(id, s.c.pieces.filter((p) => found[p.id]).map((p) => p.id), { fade: true });
+    $("findName").textContent = name; $("findLine").textContent = line;
+    const f = $("find"); f.hidden = false; f.classList.toggle("tease", !!tease);
+    // below the cliff when there's room for it, otherwise just inside its top edge (never over the score)
+    const cr = $("cliff").getBoundingClientRect(); f.classList.toggle("inside", window.innerHeight - cr.bottom < 74);
+    if (!reduced()) f.animate([{ transform: "translate(-50%, 10px) scale(.85)", opacity: 0 }, { transform: "translate(-50%, 0) scale(1.04)", opacity: 1, offset: 0.6 }, { transform: "translate(-50%, 0) scale(1)", opacity: 1 }], { duration: 380, easing: "ease-out" });
+    clearTimeout(findT); findT = setTimeout(() => { f.hidden = true; }, tease ? 3200 : 2600);
+  }
+  // a new layer: if it holds the last piece of a creature (or a creature's very first), say so once
+  function layerTease() {
+    const ps = B.fossilsLeft(board);
+    const last = ps.find(lastPiece);
+    if (last) { const c = F.BY[F.PIECE[last].set]; findCard(c.id, c.name, "Last piece is in this layer!", true); SND.tease(0.1); return; }
+    const first = ps.find((p) => F.PIECE[p] && !found[p] && F.BY[F.PIECE[p].set].pieces.every((q) => !found[q.id]));
+    if (first) { const c = F.BY[F.PIECE[first].set]; findCard(c.id, "A new creature", "is buried in this layer", false); }
   }
 
   let winQueue = [];
@@ -277,22 +391,45 @@
     if (busy) return;
     const x = board.g[r][c]; if (!x) return;
     lightGroup(null);
+    const top = bestGroup(), topN = top ? top.g.length : 0;
     const res = B.tap(board, r, c);
     if (!res) { const el = els.get(x.id); if (el) { el.classList.remove("wiggle"); void el.offsetWidth; el.classList.add("wiggle"); } SND.nope(); return; }
-    busy = true; dropTip();
+    busy = true; dropTip(); clearHint();
     st.taps++;
-    dig.score += res.points;
-    // sounds for what happened
-    SND.crumble(res.size);
-    if (res.specials.includes("thunder")) SND.thunder();
+    // the dig run
+    const w0 = res.steps[0].cells.length, bigTap = w0 >= RUN_AT || res.chain > 1;
+    run = bigTap ? run + 1 : 0;
+    const runBonus = run >= 2 ? Math.round(res.points * 0.25 * Math.min(run - 1, 6)) : 0;
+    const was = dig.score;
+    dig.score += res.points + runBonus;
+    showRun(true); countScore(was, dig.score);
+    // sounds for what happened (the crumble she loves, climbing in a run)
+    const lift = run >= 2 ? Math.min(12, (run - 1) * 2) : 0;
+    SND.crumble(w0, lift);
+    if (run >= 2) SND.run(run);
+    if (x.sp === "thunder") SND.thunder();
     if (res.specials.includes("gold")) SND.gold();
-    if (res.specials.includes("fault")) SND.fault();
+    if (res.specials.includes("fault") && res.chain === 1) SND.fault();
     if (res.specials.includes("crystal")) SND.crystal();
     if (res.specials.includes("fall")) SND.fall();
-    pointsPop(r, c, res.points, res.specials.includes("gold"));
+    const best = B.isRock(x) && w0 >= 6 && w0 >= topN;   // the biggest group on the cliff: a small flourish
+    pointsPop(r, c, res.points + runBonus, res.specials.includes("gold"), best, runBonus ? run : 0);
+    if (best) burst(r, c, 6, cell * 1.4);
+    if (RUN_WORDS[run]) word(RUN_WORDS[run], run >= 7); else if (w0 >= 12 && res.chain === 1) word("Huge haul!", true);
+    if (w0 >= 10 || x.sp === "thunder") shake(w0 >= 14 ? 4 : 3);
     for (const step of res.steps) {
       if (step.kind === "crumble") {
-        crumbs(step.cells);
+        if (step.wave > 0) {
+          // the next wave of a chain reaction: a beat, a ring from each special that went off, a rumble a step higher
+          await wait(200);
+          // one ring per wave, from the middle of the specials that went off
+          if (step.from && step.from.length) { const fr = step.from, mr = fr.reduce((n, q) => n + q.r, 0) / fr.length, mc = fr.reduce((n, q) => n + q.c, 0) / fr.length; ring(mr, mc, fr.some((q) => q.sp === "thunder") ? "thunder" : "fault"); }
+          SND.chain(step.wave); SND.crumble(step.cells.length, Math.min(12, lift + step.wave * 2));
+          if (step.from && step.from.some((q) => q.sp === "fault")) SND.fault();
+          word(step.wave === 1 ? "Chain reaction!" : `Chain x${step.wave + 1}!`, step.wave >= 2);
+          shake(2 + step.wave);
+        }
+        crumbs(step.cells, step.wave > 0 || w0 >= 10);
         step.cells.forEach((q) => { const el = els.get(q.id); if (el) { el.classList.add("gone"); el.style.transform = pos(q.r, q.c) + " scale(.3)"; } });
         await wait(230);
         step.cells.forEach((q) => { const el = els.get(q.id); if (el) { el.remove(); els.delete(q.id); } });
@@ -303,7 +440,8 @@
         await wait(330);
         step.moves.forEach((m) => { const el = els.get(m.id); if (el) el.classList.remove("drop"); });
       } else if (step.kind === "free") {
-        await Promise.all(step.cells.map((q, i) => wait(i * 140).then(() => freePiece(q))));
+        if (res.freed.length >= 2 && step === res.steps.find((s) => s.kind === "free")) { word(res.freed.length === 2 ? "Double find!" : "Triple find!", true); shake(3); }
+        await Promise.all(step.cells.map((q, i) => wait(i * 260).then(() => freePiece(q))));
       } else if (step.kind === "add") {
         step.cells.forEach((q) => { const el = makeEl(q.cell); el.style.transition = "none"; el.style.transform = pos(-2, q.c); void el.offsetWidth; el.style.transition = ""; el.classList.add("drop"); el.style.transform = pos(q.r, q.c); });
         await wait(360);
@@ -319,13 +457,16 @@
   let freeN = 0;
   async function freePiece(q) {
     const isNew = !found[q.piece];
-    SND.pop();
     await flyToTray(q.id, q.piece);
+    SND.pop();
+    const p = F.PIECE[q.piece];
     if (isNew) {
       found[q.piece] = { at: today(), n: Date.now() + (freeN++) }; saveFound();
-      const p = F.PIECE[q.piece];
-      if (F.BY[p.set].pieces.every((pp) => found[pp.id])) winQueue.push(p.set);
-    } else dig.score += 250;   // everything found already: a spare piece is worth a bonus
+      const s = setInfo(p.set);
+      if (s.got === s.of) winQueue.push(p.set);
+      else if (s.of - s.got === 1) { findCard(p.set, s.c.name, "1 piece left!", true); SND.tease(0.25); }
+      else findCard(p.set, s.c.name, `${s.got} of ${s.of} pieces`, false);
+    } else { dig.score += 250; findCard(p.set, "A spare piece", "+250 for the museum", false); }   // everything found already
     st.freed++; save();
     updateTray();
     const bk = $("bookBtn"); bk.classList.remove("fresh"); void bk.offsetWidth; bk.classList.add("fresh");
@@ -342,7 +483,8 @@
     $("lcTitle").textContent = nx.cliff > ea.cliff ? "A fresh cliff!" : nx.era.id !== ea.era.id ? `Down to the ${nx.era.name}` : "Digging deeper";
     $("lcLine").textContent = n === 0 ? "Every block cleared!" : `${n} block${n === 1 ? "" : "s"} left over`;
     $("lcBonus").textContent = (bonus ? `Bonus +${bonus}` : "") + (carry.length ? `${bonus ? " · " : ""}the fossil comes down with you` : "");
-    $("layerCard").hidden = false; SND.layer();
+    $("layerCard").hidden = false; $("layerCard").classList.toggle("perfect", n === 0); SND.layer();
+    if (n === 0) { SND.perfect(0.35); if (!reduced()) { const lc = $("layerCard").getBoundingClientRect(); for (let i = 0; i < 10; i++) setTimeout(() => glint(lc.left + Math.random() * lc.width, lc.top + Math.random() * lc.height, 26, 900, document.body), 300 + i * 90); } }
     updateEra();
     // the rock that's left crumbles away as you dig down
     const rest = [...els.entries()].filter(([id]) => { const w = where(+id); return w && w[2].sp !== "fossil"; });
@@ -352,7 +494,7 @@
     newLayer(dig.layer + 1, carry);
     renderAll();
     busy = false;
-    maybeTip(); showHint();
+    maybeTip(); showHint(); layerTease();
   }
 
   // ---------- the win: a finished skeleton ----------
@@ -406,7 +548,8 @@
   $("helpBtn").addEventListener("click", openHelp);
   $("help").addEventListener("click", () => $("help").close());
   $("info").addEventListener("click", () => $("info").close());
-  $("setBtn").addEventListener("click", () => { $("optSound").checked = st.sound; $("settings").showModal(); });
+  $("setBtn").addEventListener("click", () => { $("optSound").checked = st.sound; $("optShake").checked = st.shake; $("settings").showModal(); });
+  $("optShake").addEventListener("change", () => { st.shake = $("optShake").checked; save(); if (st.shake) shake(3); });
   $("optSound").addEventListener("change", () => { st.sound = $("optSound").checked; SND.set(st.sound); save(); });
   $("newBtn").addEventListener("click", () => { if (busy) return; startDig(); renderAll(); fit(); $("settings").close(); showHint(); maybeTip(); });
   $("bookBtn").addEventListener("click", () => { SND.tap && SND.tap(); openBook(); });
@@ -425,7 +568,7 @@
   // ---------- start ----------
   SND.set(st.sound);
   drawScene(); paintSeg(); restoreDig(); renderAll();
-  requestAnimationFrame(() => { fit(); showHint(); setTimeout(maybeTip, 400); });
+  requestAnimationFrame(() => { fit(); showHint(); setTimeout(maybeTip, 400); setTimeout(() => { if (!$("help").open && !tipEl) layerTease(); }, 700); });
   let rz = 0;
   window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { drawScene(); fit(); }, 120); });
   window.addEventListener("house:insets", () => fit());
@@ -443,6 +586,11 @@
     // play the biggest group until the layer ends (for tests)
     async clearLayer() { const L = dig.layer; for (let i = 0; i < 200 && dig.layer === L; i++) { while (busy) await wait(50); if (dig.layer !== L) break; const g = bestGroup(); let t = g ? [g.r, g.c] : null; if (!t) { for (let r = 0; r < ROWS && !t; r++) for (let c = 0; c < COLS && !t; c++) if (board.g[r][c] && board.g[r][c].sp === "thunder") t = [r, c]; } if (!t) { await wait(2400); break; } await play(t[0], t[1]); } while (busy) await wait(50); return dig.layer; },
     board: () => board,
+    redraw() { renderAll(); fit(); nearMarks(); return 1; },
+    found: () => found,
+    setFound(f) { found = f; saveFound(); updateTray(); return 1; },
+    run: () => run,
     fresh() { startDig(); renderAll(); persist(); clearHint(); return 1; },   // a new dig at the top of the cliff (the cover picture)
+    tease() { layerTease(); return 1; },
   };
 })();
