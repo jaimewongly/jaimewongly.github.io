@@ -3,8 +3,8 @@
 A cozy nonogram (picture logic) puzzle game for the browser, made with [Phaser 3](https://phaser.io/).
 Each solved grid turns into a little pixel-art picture in full colour: fuzzy monster friends,
 snacks, cozy things, a Circus Day set, quick Pocket Pictures (5x5 and 8x8), a Garden Picnic,
-a Trail Days set of Western things and fossils, a Museum Wing, a Tea House and Town Seasons
-(73 puzzles so far).
+a Trail Days set of Western things and fossils, a Museum Wing, a Tea House, Town Seasons,
+Arcade Friends (the cast's faces), Around Town and a Snug Corner (97 puzzles so far).
 
 ## How to play
 
@@ -29,6 +29,10 @@ Progress is saved in your browser, so you can stop halfway through a puzzle and 
   ```
   python tools/check_puzzles.py
   ```
+
+- **10x10 is the biggest grid.** On a phone the squares of a bigger grid are too small to press
+  comfortably (Jaime, 2026-12-30: the old 15x15s were redrawn as 10x10s). The checker fails any
+  puzzle bigger than 10x10, so keep new pictures to 5x5, 8x8 or 10x10.
 
 - Sounds are made on the fly with the browser's Web Audio synthesizer, so there are no audio files.
 - No build step: it's plain JavaScript files served as a static site.

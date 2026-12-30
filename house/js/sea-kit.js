@@ -66,6 +66,9 @@
   }
   // a tapered limb (arms, tentacles, plumes): a closed shape along a smooth path, w0 wide at the root, w1 at the tip
   function taperD(pts, w0, w1) {
+    // too short for a limb (a caller's loop made 0 or 1 points, e.g. ivy on a short sideways screen): a dot, never a crash
+    if (!pts || pts.length < 2) { if (!pts || !pts.length) return ""; const [x, y] = pts[0], r = Math.max(w0, w1, .5) / 2;
+      return `M${n(x - r)},${n(y)} a${n(r)},${n(r)} 0 1,0 ${n(2 * r)},0 a${n(r)},${n(r)} 0 1,0 ${n(-2 * r)},0Z`; }
     const d = cr(pts, 4), L = [], R = [];
     d.forEach((p, i) => { const a = d[Math.max(0, i - 1)], b = d[Math.min(d.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, w = (w0 + (w1 - w0) * i / (d.length - 1)) / 2;
       L.push([p[0] - dy / l * w, p[1] + dx / l * w]); R.push([p[0] + dy / l * w, p[1] - dx / l * w]); });
