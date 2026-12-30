@@ -19,6 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
   <link rel="stylesheet" href="css/style.css?v=20261230pills">
   <style>
     /* with the dish menu button the header has four buttons: a touch smaller on phones so the plate keeps its one-line tag */
@@ -39,10 +40,11 @@
     <div class="pickers">
       <div class="seg" id="sizes" role="radiogroup" aria-label="Board size"></div>
       <div class="row2">
-        <button class="newbtn" id="newBtn" aria-label="New puzzle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg><span>New</span></button>
+        <!-- house rule (consistency pass 2026-12-30): New at the left end of the difficulty row, then one status strip -->
+        <button class="newbtn hs-new" id="newBtn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
         <div class="seg" id="diffs" role="radiogroup" aria-label="Difficulty"></div>
-        <div class="clock"><span class="timer" id="timer" aria-label="Time">0:00</span><span class="best" id="best"></span></div>
       </div>
+      <div class="hs-strip"><div class="hs-left"></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
     </div>
 
     <div class="play-area">
@@ -58,13 +60,14 @@
         <div class="helper" id="helper" aria-live="polite"></div>
         <div class="pad" id="pad"></div>
         <div class="tools">
-          <button class="tool" id="pencilBtn" aria-pressed="false"><span class="ico"><i data-hi="pencil"></i></span><span><span id="pencilName">Notes</span> <b id="pencilState">off</b></span></button>
-          <button class="tool" id="eraseBtn"><span class="ico"><i data-hi="sponge"></i></span><span>Erase</span></button>
           <button class="tool" id="undoBtn"><span class="ico"><i data-hi="undo"></i></span><span>Undo</span></button>
           <button class="tool" id="hintBtn"><span class="ico"><i data-hi="hint"></i></span><span>Hint</span></button>
+          <button class="tool" id="restartBtn"><span class="ico"><i data-hi="restart"></i></span><span>Restart</span></button>
+          <button class="tool" id="pencilBtn" aria-pressed="false"><span class="ico"><i data-hi="pencil"></i></span><span><span id="pencilName">Notes</span> <b id="pencilState">off</b></span></button>
+          <button class="tool" id="eraseBtn"><span class="ico"><i data-hi="sponge"></i></span><span>Erase</span></button>
           <button class="tool" id="checkBtn"><span class="ico"><i data-hi="check"></i></span><span>Check</span></button>
         </div>
-        <div class="tools small"><button class="tool" id="autoBtn" aria-pressed="true" title="Auto notes: the numbers each square's sums allow"><span>Auto notes <b id="autoState">on</b></span></button><button class="tool" id="restartBtn">Start over</button></div>
+        <div class="tools small"><button class="tool" id="autoBtn" aria-pressed="true" title="Auto notes: the numbers each square's sums allow"><span>Auto notes <b id="autoState">on</b></span></button></div>
       </aside>
     </div>
   </main>
@@ -95,7 +98,7 @@
         <li><b>Auto notes</b> show, in every empty square, the numbers its two sums still allow. Rule one out yourself with <b>Cross out</b> (or hold its number). Switch them off under the board for your own notes.</li>
       </ul>
       <p class="keys">Keys: 1–9 to fill · Shift + number or N for notes · arrows to move · Backspace to erase</p>
-      <div class="btn-row"><button class="primary" id="howClose">Let's play!</button></div>
+      <div class="btn-row how-foot"><button class="primary" id="howClose">Let's play!</button></div>
     </div>
   </div>
 
@@ -106,7 +109,7 @@
       <p>Your numbers and notes will be cleared. Undo can bring them back.</p>
       <div class="btn-row">
         <button class="ghost" id="askNo">Keep going</button>
-        <button class="primary" id="askYes">Start over</button>
+        <button class="primary" id="askYes">Restart</button>
       </div>
     </div>
   </div>
@@ -127,6 +130,7 @@
 
   <script src="../house/js/house-kit.js?v=20261229care"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="js/mascots.js?v=20261224nk"></script>
   <script src="js/dimsum.js?v=20261222d"></script>
   <script src="js/leelee.js?v=20261222brows"></script>
