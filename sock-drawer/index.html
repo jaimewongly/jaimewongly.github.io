@@ -28,53 +28,36 @@
   .hf-orn { left: -14px; top: -20px; width: 36px; height: 40px; }
   .hf-orn .sock { transform-box: fill-box; transform-origin: 50% 0; animation: hf-sway 3.8s ease-in-out infinite; }
 </style>
-<link rel="stylesheet" href="css/style.css?v=20261229fix">
+<link rel="stylesheet" href="css/style.css?v=20261230pills">
 </head>
 <body>
 <svg id="room" aria-hidden="true" preserveAspectRatio="none"></svg>
 <div id="app">
-  <!-- menu -->
-  <section id="menu" class="screen">
-    <header class="hf">
-      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="howBtnM" aria-label="How to play">?</button></div>
-      <h1 class="hf-plate"><span class="hf-name">Sock Drawer</span><span class="hf-tag">a Norinori logic puzzle</span><span class="hf-orn" aria-hidden="true"><svg viewBox="0 0 40 40"><g class="sock"><path d="M14 9h12v14.5c0 1.6.7 2.6 2.2 3.8 2.6 2.1 2.4 6.6-1.3 7.5-1.7.4-3.4-.1-5-1.3l-6.8-5.1A6 6 0 0 1 14 23.6Z" fill="#ff9fb8" stroke="#7a4e32" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 13.5h12M14 18h12" stroke="#fffdf8" stroke-width="2.4"/><path d="M14 9h12v2.6H14z" fill="#c79be0" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/></g><rect x="17" y="2.5" width="6" height="10" rx="1.6" fill="#e8b77a" stroke="#7a4e32" stroke-width="2"/><circle cx="20" cy="6.6" r="1.2" fill="#7a4e32"/></svg></span></h1>
-      <div class="hf-side hf-r"><button class="hf-btn snd" aria-label="Sound"><i data-hi="sound"></i></button></div>
-    </header>
-    <div class="hero"><svg class="line" id="heroLine" viewBox="0 0 390 80" preserveAspectRatio="none"></svg><div id="heroTumble"></div></div>
-    <p class="welcome">Help Tumble the raccoon sort the laundry: <b>2 socks</b> in every drawer, side by side as <b>a pair</b> in the same drawer, and pairs never <b>touching side by side</b>.</p>
-    <!-- just the size and the difficulty (every puzzle is freshly made, like Little Constellations) -->
-    <div class="opts">
-      <div class="pills" id="segSize" role="group" aria-label="Board size"><button data-v="6">6×6</button><button data-v="8">8×8</button><button data-v="10">10×10</button></div>
-      <div class="pills" id="segTier" role="group" aria-label="Difficulty"><button data-v="0">Gentle</button><button data-v="1">Tricky</button><button data-v="2">Tough</button></div>
-    </div>
-    <section class="panel" id="panel" aria-label="Play">
-      <div class="pbody">
-        <div class="stats"><div><b id="eSolved">0</b><span>solved</span></div><div><b id="eBest">–</b><span>best time</span></div><div><b id="eAvg">–</b><span>average</span></div></div>
-        <button class="btn wide" id="startEndless">Play a new puzzle</button>
-        <button class="btn ghost wide" id="carryEndless">Carry on with the one you started</button>
-        <p class="pnote">Every puzzle is brand new, with one answer you can reach by logic.</p>
-      </div>
-    </section>
-    <label class="opt"><input type="checkbox" id="optHl" checked> Show mix-ups in red</label>
-  </section>
-
   <!-- play -->
-  <section id="play" class="screen" hidden>
-    <header class="top">
-      <button class="icon" id="back" aria-label="Back to menu">‹</button>
-      <div class="chip" id="label"></div>
-      <div class="chip" id="pairs"></div>
-      <div class="chip" id="timer">0:00</div>
-    </header>
+  <section id="play" class="screen">
+    <!-- the top (2026-12-30, no menu screen): the size and the difficulty stay here while she plays, like Little
+         Constellations. A tap opens that kind's own puzzle just as she left it, or a fresh one. -->
+    <div class="head">
+      <header class="hf">
+        <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="howBtnTop" aria-label="How to play">?</button></div>
+        <h1 class="hf-plate"><span class="hf-name">Sock Drawer</span><span class="hf-tag">a Norinori logic puzzle</span><span class="hf-orn" aria-hidden="true"><svg viewBox="0 0 40 40"><g class="sock"><path d="M14 9h12v14.5c0 1.6.7 2.6 2.2 3.8 2.6 2.1 2.4 6.6-1.3 7.5-1.7.4-3.4-.1-5-1.3l-6.8-5.1A6 6 0 0 1 14 23.6Z" fill="#ff9fb8" stroke="#7a4e32" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 13.5h12M14 18h12" stroke="#fffdf8" stroke-width="2.4"/><path d="M14 9h12v2.6H14z" fill="#c79be0" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/></g><rect x="17" y="2.5" width="6" height="10" rx="1.6" fill="#e8b77a" stroke="#7a4e32" stroke-width="2"/><circle cx="20" cy="6.6" r="1.2" fill="#7a4e32"/></svg></span></h1>
+        <div class="hf-side hf-r"><button class="hf-btn" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.6h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9-2.6-.5v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8Z" fill="#e6d6ef" stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="#fffaf3" stroke="#7a4e32" stroke-width="1.6"/></svg></button></div>
+      </header>
+      <div class="opts">
+        <div class="pills" id="segSize" role="radiogroup" aria-label="Board size"><button data-v="6" role="radio">6×6</button><button data-v="8" role="radio">8×8</button><button data-v="10" role="radio">10×10</button></div>
+        <button class="newb" id="newBtn" aria-label="New puzzle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg><span>New</span></button>
+        <div class="pills" id="segTier" role="radiogroup" aria-label="Difficulty"><button data-v="0" role="radio">Gentle</button><button data-v="1" role="radio">Tricky</button><button data-v="2" role="radio">Tough</button></div>
+        <div class="clock"><span id="timer" aria-label="Time">0:00</span><span id="pairs"></span></div>
+      </div>
+    </div>
     <svg class="line" id="playLine" viewBox="0 0 390 80" preserveAspectRatio="none"></svg>
-    <div id="boardWrap"><svg id="board" role="grid" aria-label="Sock drawer puzzle"></svg></div>
+    <div id="boardWrap"><svg id="board" role="grid" aria-label="Sock drawer puzzle"></svg><p class="loading" id="loading" hidden>Folding fresh socks…</p></div>
     <div class="msg" id="msg"><div class="mascot" id="msgTumble"></div><div class="bub" id="bub">Tap a square for a sock. Tap again for a dot.</div></div>
     <svg class="corner" id="corner" viewBox="0 0 390 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
     <div class="tools">
       <button class="ib" id="undo" aria-label="Undo"><i data-hi="undo"></i></button>
       <button class="ib" id="restart" aria-label="Restart"><svg class="hi hi-restart" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.6 13.4A6.6 6.6 0 1 1 15.4 7" fill="none" stroke="#7a4e32" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.6 13.4A6.6 6.6 0 1 1 15.4 7" fill="none" stroke="#fffaf3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.2 3.4l6.6 2.4-4.6 5.2Z" fill="#fffaf3" stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
       <button class="ib" id="hint" aria-label="Hint"><i data-hi="hint"></i></button>
-      <button class="ib" id="howBtn" aria-label="How to play">?</button>
       <button class="ib snd" aria-label="Sound"><i data-hi="sound"></i></button>
     </div>
   </section>
@@ -95,10 +78,10 @@
       <div class="ovMascot pair" id="winTumble"></div>
       <h3 id="winTitle">All paired up!</h3>
       <p id="winText"></p>
-      <div class="row2"><button class="btn ghost" id="winMenu">Menu</button><button class="btn" id="winNext">Next puzzle</button></div>
+      <div class="row2"><button class="btn" id="winNext">Next puzzle</button></div>
       <button class="admire" id="winAdmire"><i data-hi="sparkle"></i> Admire it</button>
     </div>
-    <div class="admireBar" id="admireBar"><button class="btn ghost" id="barCard">Back</button><button class="btn ghost" id="barMenu">Menu</button><button class="btn" id="barNext">Next</button></div>
+    <div class="admireBar" id="admireBar"><button class="btn ghost" id="barCard">Back</button><button class="btn" id="barNext">Next</button></div>
   </div>
 
   <div class="ov" id="askOv" hidden><div class="ovc">
@@ -106,7 +89,14 @@
     <div class="row2"><button class="btn ghost" id="askNo">Keep going</button><button class="btn" id="askYes">Start over</button></div>
   </div></div>
 
-  <div class="ov" id="waitOv" hidden><div class="ovc"><div class="ovMascot spin" id="waitTumble"></div><h3>Folding fresh socks…</h3></div></div>
+  <div class="ov" id="setOv" hidden><div class="ovc">
+    <h3>Settings</h3>
+    <div class="setlist">
+      <label class="opt"><input type="checkbox" id="optSnd" checked> Sound</label>
+      <label class="opt"><input type="checkbox" id="optHl" checked> Show mix-ups in red</label>
+    </div>
+    <button class="btn" id="setDone">Done</button>
+  </div></div>
   <div id="toast"></div>
 </div>
 <script src="../house/js/house-kit.js?v=20261229care" data-wake-hint="off"></script>
@@ -117,7 +107,7 @@
 <script src="js/norinori.js?v=20261227qol"></script>
 <script src="js/audio.js?v=20261227wake"></script>
 <script src="js/wash.js?v=20261229fixd"></script>
-<script src="js/game.js?v=20261229fixc"></script>
+<script src="js/game.js?v=20261230pillsb"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
