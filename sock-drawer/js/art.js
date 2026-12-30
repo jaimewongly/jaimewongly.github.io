@@ -21,7 +21,7 @@ window.ART = (() => {
     { c: "#bfe1f8", k: "#6fa8de", cu: "#fffdf6", he: "#fffdf6", pat: "gingham" },          // 4 baby-blue gingham
     { c: "#7a7fde", k: "#fffdf6", cu: "#fffdf6", pat: "stars" },                          // 5 starry night (deep periwinkle)
     { c: "#ffd86a", k: "#fffaf0", cu: "#fff6dc", pat: "dots" },                           // 6 butter polka dots (no red)
-    { c: "#fff8ee", k: "#ff9a9a", ks: ["#ff9a9a", "#ffbf86", "#ffe680", "#a6e3a1", "#9ccdf2", "#c9b3f5"], cu: "#c9b3f5", toe: false, pat: "rainbow" } // 7 full rainbow
+    { c: "#fff8ee", k: "#ff9a9a", ks: ["#ff9a9a", "#ffbf86", "#ffe680", "#a6e3a1", "#9ccdf2", "#c9b3f5"], cu: "#ff9a9a", toe: false, pat: "rainbow" } // 7 full rainbow
   ];
   const LONE = { c: "#ece6f4", k: "#b9b0cc", pat: "plain" };
   // Pastel drawer linings for regions.
