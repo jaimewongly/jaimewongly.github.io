@@ -216,6 +216,7 @@ const CTHEME = {
   "tide-pools": { w: "#f0dfc1", i: "#edcd97", m: lay("shell", "fish") },   // card #e9d6b4
   "paper-plane-post": { w: "#f5d6c2", i: "#f3bb95", m: lay("plane", "cloud") },   // card #f1d1bb
   "music-box": { w: "#c6e5e7", i: "#a1dcde", m: lay("note", "dot") },   // card #c0e1e3
+  "clockwork-workshop": { w: "#c8e5df", i: "#a3dbd0", m: lay("gear", "dot") },   // card #bedfd8
 };
 // THEME-TABLE-END
 // the soft wall (before the cover system): the page's colour lightened, with white polka dots (as Cookie Box)
@@ -624,6 +625,7 @@ if (C === "hive-five") {
 //   rain-garden    boards/rain-garden.png: from rain-garden/tools/cover-board.html (a Medium 6x7 garden one can from solved), 330 high at x 285
 //   tide-pools     boards/tide-pools.png: from tide-pools/tools/cover-board.html (a small Medium beach part way, the tide coming up), 330 high at x 292
 //   paper-plane-post boards/paper-plane-post.png: from paper-plane-post/tools/cover-board.html (Rooftops 3, the Glider riding the warm wind up to the open window), 316 high at x 290
+//   clockwork-workshop boards/clockwork-workshop.png: from clockwork-workshop/tools/cover-board.html (a small Medium wall, two gears still to place), 318 square at x 287
 const NEWER = { "marble-run": [330, 270, 25], "stained-glass": [330, 270, 30, "shaped"], "jazz-jam": [392, 318, 26],
   "trail-ride": [330, 290, 25], "bath-time": [318, 287, 40, "shaped"], "orbit-cipher": [318, 280, 34, "shaped"], "snail-mail": [318, 287, 40, "shaped"],
   "music-box": [330, 292, 24, "shaped"],
@@ -631,7 +633,8 @@ const NEWER = { "marble-run": [330, 270, 25], "stained-glass": [330, 270, 30, "s
   "shunting-yard": [330, 292, 26],
   "raindrop-run": [330, 292, 26],
   "tide-pools": [330, 292, 26],
-  "paper-plane-post": [316, 290, 28] };
+  "paper-plane-post": [316, 290, 28],
+  "clockwork-workshop": [318, 287, 34] };
 const INK = O, LEAD = "#1f1a22";
 // a little four-colour pane of stained glass, held up in the friend's right paw (closet units)
 function pane() {
@@ -750,6 +753,11 @@ if (NEWER[C]) {
       await load(CODE + "shunting-yard/js/yard.js"); await load(CODE + "shunting-yard/js/art.js");
       const held = `<g transform="translate(164 206) rotate(-6) scale(1.6)">${ART.sideCar(0)}</g>`;
       castArt(MASCOTS.build(MASCOTS.A.conductor, "idle", { mood: "happy", noItem: true }).replace(/<\/svg>\s*$/, held + "</svg>"));
+    } else if (C === "clockwork-workshop") {
+      // Cheese, bare, holding up one of the workshop's little brass gears in his right paw
+      await load(CODE + "clockwork-workshop/js/gears.js"); await load(CODE + "clockwork-workshop/js/art.js");
+      const held = `<g transform="translate(166 186) rotate(-12) scale(0.42)">${ART.gear("m", { sw: 6 })}</g>`;
+      castArt(CAST.cheese.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "rain-garden") {
       // Hazel holding one of the garden's watering cans in her right paw, its spout tipped to pour
       await load(CODE + "rain-garden/js/garden.js"); await load(CODE + "rain-garden/js/art.js");

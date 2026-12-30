@@ -54,6 +54,7 @@ window.ARCADE_ADDED = {
   "stained-glass": "2026-12-29",
   "jazz-jam": "2026-12-29",
   "orbit-cipher": "2026-12-29",   // ORBIT CIPHER
+  "clockwork-workshop": "2026-12-29",   // CLOCKWORK WORKSHOP
   "shunting-yard": "2026-12-29",   // SHUNTING YARD
   "rain-garden": "2026-12-29",   // RAIN GARDEN
   "snail-mail": "2026-12-29",   // SNAIL MAIL
@@ -153,6 +154,7 @@ window.ARCADE_KIND = {
   "marble-run": "Contraption puzzle",   // MARBLE RUN
   "stained-glass": "Light and colour",   // STAINED GLASS
   "orbit-cipher": "Ring rotation",   // ORBIT CIPHER
+  "clockwork-workshop": "Gear train logic",   // CLOCKWORK WORKSHOP
   "shunting-yard": "Train shunting",   // SHUNTING YARD
   "rain-garden": "Water flow counting",   // RAIN GARDEN
   "snail-mail": "Tilt maze",   // SNAIL MAIL
@@ -180,6 +182,7 @@ window.ARCADE_PLACE = {
   "trail-ride": "booknook",   // TRAIL RIDE: the word ladder joins the other word games
   "marble-run": "cottage",   // MARBLE RUN: a toy-shelf contraption puzzle, with the other cottage toys
   "stained-glass": "castle",   // STAINED GLASS: the castle windows (Jaime, 2026-12-29)
+  "clockwork-workshop": "castle",   // CLOCKWORK WORKSHOP: the castle's clockmaker's room, beside the windows
   "orbit-cipher": "observatory",   // ORBIT CIPHER: the observatory's own painted ceiling
   "rain-garden": "windmill",   // RAIN GARDEN: a hillside flower garden, with the other garden games by the windmill
   "snail-mail": "windmill",   // SNAIL MAIL: the snails live in the garden by the windmill
@@ -251,6 +254,7 @@ window.ARCADE_ORDER = [
   "marble-run",   // MARBLE RUN
   "music-box",   // MUSIC BOX: beside Marble Run on the cottage shelf
   "stained-glass",   // STAINED GLASS
+  "clockwork-workshop",   // CLOCKWORK WORKSHOP: beside Stained Glass, the other castle puzzle
   "snail-mail",   // SNAIL MAIL: between two blues on the shelf (Teeny Golf's green is too close)
   "little-pinball",
   "raindrop-run",   // RAINDROP RUN: a rainy blue between Little Pinball's red and Parcel Post's caramel
@@ -486,6 +490,13 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("music-box-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0), b = Array.isArray(d.book) ? d.book.length : 0;
       return { stats: [n && `${n} solved`, b && `${b} in the tune book`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.hist) && g.hist.length > 0) }; } },
+  // CLOCKWORK WORKSHOP (2026-12-29): put gears from the tray on the pegboard's pegs so every clock turns its own way at its
+  // own speed, then turn the crank to test. Endless. Saves in clockwork-workshop-v1: stats = { "<size>-<diff>": { solved } },
+  // games = the wall in play for each size and difficulty (place = the gear on each peg, hist = undo steps).
+  { id: "clockwork-workshop", name: "Clockwork Workshop", url: "/clockwork-workshop/", img: "img/clockwork-workshop.jpg", saves: ["clockwork-workshop-"], blurb: "Put the gears on the pegs so every clock turns the right way at the right speed, then turn the crank.", color: "#bedfd8", tags: ["puzzle"],
+    read: (s) => { const d = s.json("clockwork-workshop-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
+      const n = st.reduce((a, x) => a + (x.solved | 0), 0);
+      return { stats: [n && `${n} ${n === 1 ? "wall" : "walls"} finished`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.place) && g.place.some(Boolean)) }; } },
   // ORBIT CIPHER (2026-12-29): pull brass levers to turn the painted rings of the observatory ceiling until every planet
   // sits in its silhouette (Jaime's idea, like an orrery puzzle). Endless. Saves in orbit-cipher-v1: stats = { "<size>-<diff>":
   // { solved, perfect } } (perfect = in the fewest presses), games = the orrery in play for each size and difficulty.
