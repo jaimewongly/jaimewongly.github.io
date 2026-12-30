@@ -259,7 +259,8 @@
   add("papaya", { name: "Papaya", zone: "under", size: "l",
     fact: "A papaya can grow from a seed to a fruiting tree in less than a year. Its seeds taste a bit like black pepper." },
   [230, 304], (K) => {
-    const P = K.pot(115, 256, 64, 46, "cream"), by = P.soilY, C = ["#5a9150", "#7db26a", "#3f6f3c"], CB = ["#4c8146", "#6a9c5c", "#386437"];
+    // (redrawn 2026-12-30, batch 3: planted in the ground, not a cream pot; bigger hand leaves and a fuller ring of fruit)
+    const Gd = window.PLANTS.bed(K, 115, 301, 100, 14, { litter: [[30, 295, -20], [196, 296, 200, "#b99a5a"], [160, 292, 160, "#8a6a3a"]] }), by = 264, C = ["#5a9150", "#7db26a", "#3f6f3c"], CB = ["#4c8146", "#6a9c5c", "#386437"];
     const crown = [115, 86];
     // one big palmate leaf: seven broad wavy lobes from one point, joined under one outline, with carved veins
     const LOBE = TB([[0, .12], [.18, .55], [.36, .9], [.46, .66], [.6, 1], [.78, .72], [.9, .4], [1, 0]]);
@@ -272,15 +273,15 @@
       const d = parts.map((p) => p[0]).join(" ");
       return K.unite(parts, K.OW * .42) + K.clip(d, K.carve(veins.join(" "), col[2], mix(col[1], "#fffdf8", .3), [.8, .8], K.mini ? 1.3 : 1, .85)); };
     const pet = (end) => K.stem([crown, K.lerp(crown, end, .5).map((v, i) => v - (i ? 8 : 0)), end], 3.2, 2.2, "#8fae68", { band: "#acc884" });
-    let s = P.soil;
-    const back = [[[72, 36], -124, 36, .8], [[160, 34], -58, 36, .8]], front = [[[42, 88], -172, 42, .75], [[188, 92], -8, 42, .75], [[76, 132], 138, 30, .7], [[156, 132], 42, 30, .7]];
+    let s = "";
+    const back = [[[70, 40], -124, 40, .8], [[160, 38], -58, 40, .8], [[116, 30], -90, 34, .8]], front = [[[52, 90], -172, 44, .75], [[178, 94], -8, 44, .75], [[70, 136], 138, 36, .7], [[162, 136], 42, 36, .7]];
     back.forEach(([e, a, R, t]) => { s += pet(e) + leafP(e, a, R, CB, t); });
     s += wood(K, [[[[115, by + 1], [114, 200], [116, 130], [115, crown[1] - 2]], 13, 9.4, "rings"]], BARK.green, { ringStep: 9 });
     // the fruit, snug round the trunk under the crown
     const pear = (t) => 1 + .16 * Math.cos(t);
-    [[102, 104, "#9fb350", "#bacb6c"], [128, 106, "#e99b38", "#f3bd5e"], [115, 116, "#eda23b", "#f5c262"], [101, 126, "#d6be48", "#e5d36c"], [129, 128, "#e88d36", "#f2ae58"]].forEach(([x, y, c, l]) => { s += fruit(K, [x, y], 8, 13, x < 115 ? 6 : -6, c, l, { shape: pear }); });
+    [[102, 102, "#9fb350", "#bacb6c"], [128, 104, "#8fae4a", "#acc664"], [115, 110, "#e99b38", "#f3bd5e"], [100, 122, "#d6be48", "#e5d36c"], [130, 124, "#eda23b", "#f5c262"], [115, 132, "#e88d36", "#f2ae58"], [101, 142, "#e99b38", "#f3bd5e"], [129, 144, "#d6be48", "#e5d36c"]].forEach(([x, y, c, l]) => { s += fruit(K, [x, y], 8, 13, x < 115 ? 6 : -6, c, l, { shape: pear }); });
     front.forEach(([e, a, R, t]) => { s += pet(e) + leafP(e, a, R, C, t); });
-    return s + P.front;
+    return Gd.back + `<g transform="translate(0 26)">${s}</g>` + Gd.front(26, 6, 115);
   });
 
   // ---------------------------------------------------------------- Mango

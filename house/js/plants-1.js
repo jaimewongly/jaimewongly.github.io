@@ -91,36 +91,40 @@
   });
 
   // ---------------------------------------------------------------- staghorn fern
-  // Platycerium: mounted on a wooden board, round shield fronds clasp it (one green, an older one turned tan), and long
-  // silvery-green antler fronds fork and fork again as they hang down. The board hangs from a wire.
+  // Platycerium (redrawn 2026-12-30, batch 3: it read as a plaque on a board): mounted the way it grows, on a slab of
+  // rough cork bark hung from a wire. Round shield fronds clasp the bark (an old one gone papery tan behind, a young green
+  // one in front), and the long antler fronds arch OUT and then hang DOWN, forking and forking again, felted silvery green.
   add("staghorn", { name: "Staghorn fern", zone: "canopy", size: "m", hang: true, box: [260, 176], fact: "It grows on tree trunks, not in soil. Its round shield leaves catch falling leaves and rain to feed it, and its long ones fork like a stag's antlers." }, (K) => {
-    // round 2: a big tan shield frond clasping the board (wavy-lobed top, netted veins), and flat antler fronds: a wide
-    // strap that forks, and forks again into pointed tips, splayed out to the sides and a little up; deep two-tone green
-    const cx = 130;
-    let s = hanger(K, cx, [[cx - 34, 30], [cx + 34, 30]]);
-    const bd = `M${cx - 38},30 H${cx + 38} Q${cx + 44},30 ${cx + 44},36 V112 Q${cx + 44},118 ${cx + 38},118 H${cx - 38} Q${cx - 44},118 ${cx - 44},112 V36 Q${cx - 44},30 ${cx - 38},30Z`;
-    s += K.F(bd, "#b98a58") + K.clip(bd, K.L(`M${cx - 44},46 C${cx - 20},44 ${cx},50 ${cx + 44},46 M${cx - 44},66 C${cx - 14},62 ${cx + 10},70 ${cx + 44},64`, "#9d7044", K.mini ? 1.4 : 1.1, .8) + K.F(`M${cx + 24},30 H${cx + 44} V118 H${cx + 24}Z`, "#a87a4a", .7)) + K.outline(bd, K.FW * .85);
+    const cx = 130, n = K.n;
+    let s = hanger(K, cx, [[cx - 22, 16], [cx + 20, 14]]);
+    // the cork-bark slab: an uneven outline, deep wavy fissures, a lighter side
+    const bark = K.sm([[cx - 30, 18], [cx - 8, 11], [cx + 24, 14], [cx + 36, 34], [cx + 31, 68], [cx + 38, 96], [cx + 29, 124], [cx + 4, 132], [cx - 26, 127], [cx - 37, 100], [cx - 31, 70], [cx - 38, 44]]);
+    const fis = [-24, -12, 0, 12, 24].map((o, i) => `M${n(cx + o)},${18 + (i % 2) * 4} C${n(cx + o + 5)},50 ${n(cx + o - 5)},84 ${n(cx + o + 3)},134`).join(" ");
+    s += K.F(bark, "#8a6a4a") + K.clip(bark, K.F(K.sm([[cx - 40, 10], [cx - 14, 8], [cx - 20, 40], [cx - 12, 80], [cx - 22, 140], [cx - 44, 140]]), "#a3825e", .8) + K.L(fis, "#5e4430", K.mini ? 2 : 1.8, .9) + (K.mini ? "" : K.L(fis, "#b8946a", .8, .6).replace("<path", `<path transform="translate(1.6,0)"`))
+      + (K.mini ? "" : K.L([-18, -6, 6, 18].map((o, i) => `M${n(cx + o)},${30 + i * 9} l3,7 M${n(cx + o + 2)},${80 + i * 7} l-3,8`).join(" "), "#c49c6c", 1.1, .8))) + K.outline(bark, K.FW * .9);
     // a shield frond: a broad plate, its top edge in big uneven wavy lobes, a few branching veins rising from a spread base
     const shield = (x, y, rx, ry, c, l, v, amp) => { const pts = []; for (let i = 0; i < 26; i++) { const t = Math.PI * 2 * i / 26, up = Math.sin(t) < -.1, w = 1 + (up ? amp * Math.sin(i * 1.7) * Math.sin(i * 1.7) : 0); pts.push([x + Math.cos(t) * rx * w, y + Math.sin(t) * ry * w]); }
-      const d = K.sm(pts); let vv = ""; [-.5, -.15, .2, .55].forEach((k, i) => { const bx = x + k * rx, tx = x + k * rx * 1.3; vv += `M${K.n(bx)},${K.n(y + ry * .7)} C${K.n(bx + 3)},${K.n(y)} ${K.n(tx - 3)},${K.n(y - ry * .4)} ${K.n(tx)},${K.n(y - ry * .85)} `;
-        if (!K.mini) vv += `M${K.n(bx + 1)},${K.n(y + ry * .1)} l${i % 2 ? 8 : -8},-9 M${K.n(tx - 1)},${K.n(y - ry * .45)} l${i % 2 ? -7 : 7},-7 `; });
+      const d = K.sm(pts); let vv = ""; [-.5, -.15, .2, .55].forEach((k, i) => { const bx = x + k * rx, tx = x + k * rx * 1.3; vv += `M${n(bx)},${n(y + ry * .7)} C${n(bx + 3)},${n(y)} ${n(tx - 3)},${n(y - ry * .4)} ${n(tx)},${n(y - ry * .85)} `;
+        if (!K.mini) vv += `M${n(bx + 1)},${n(y + ry * .1)} l${i % 2 ? 8 : -8},-9 M${n(tx - 1)},${n(y - ry * .45)} l${i % 2 ? -7 : 7},-7 `; });
       return K.F(d, c) + K.clip(d, K.F(`M${x - rx * 2},${y - ry * 2} H${x - rx * .1} V${y + ry * 2} H${x - rx * 2}Z`, l) + K.L(vv, v, K.mini ? 1.2 : .9, .8)) + K.outline(d, K.FW * .85); };
-    s += shield(cx - 2, 70, 50, 40, "#c9a56e", "#dcc08c", "#a8844e", .22);
-    // an antler: tapered straps, each child starting just inside its parent's end, all under one outline
-    const bend = (a, b) => { const m = K.lerp(a, b, .5), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, sg = dx > 0 ? -1 : 1; return [m[0] - dy / l * l * .1 * sg, m[1] + dx / l * l * .1 * sg]; };
+    s += shield(cx - 2, 68, 50, 40, "#c9a56e", "#dcc08c", "#a8844e", .28);
+    // an antler: tapered straps, each child starting just inside its parent's end, all under one outline, felted
+    const bend = (a, b) => { const m = K.lerp(a, b, .5), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, sg = dx > 0 ? -1 : 1; return [m[0] - dy / l * l * .12 * sg, m[1] + dx / l * l * .12 * sg]; };
     const antler = (segs, c) => { const parts = segs.map(([a, b, w0, w1]) => [K.taperD([a, bend(a, b), b], w0 * (K.mini ? 1.12 : 1), w1 * .8 * (K.mini ? 1.12 : 1)), c[0]]);
       let o = K.unite(parts, K.FW * .5); o += K.L(segs.map(([a, b]) => `M${K.pt(K.lerp(a, b, .05))} L${K.pt(K.lerp(a, b, .88))}`).join(" "), c[2], K.mini ? 1.3 : 1, .8);
-      if (!K.mini) o += K.L(segs.map(([a, b, w0]) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), o2 = w0 * .22; return `M${K.n(a[0] + dy / l * o2)},${K.n(a[1] - dx / l * o2)} L${K.n(K.lerp(a, b, .7)[0] + dy / l * o2 * .7)},${K.n(K.lerp(a, b, .7)[1] - dx / l * o2 * .7)}`; }).join(" "), c[1], 2.2, .8);
+      if (!K.mini) o += K.L(segs.map(([a, b, w0]) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), o2 = w0 * .22; return `M${n(a[0] + dy / l * o2)},${n(a[1] - dx / l * o2)} L${n(K.lerp(a, b, .7)[0] + dy / l * o2 * .7)},${n(K.lerp(a, b, .7)[1] - dx / l * o2 * .7)}`; }).join(" "), c[1], 2.4, .8);
       return o; };
-    const SA = ["#4a7f4c", "#6fa466", "#305c38"], SB = ["#3f7242", "#5f955a", "#2a5232"];
-    const X = (x) => cx - x;
-    const left = [[[X(12), 94], [X(62), 80], 30, 22], [[X(56), 82], [X(90), 52], 19, 14], [[X(56), 82], [X(98), 90], 19, 14],
-      [[X(87), 55], [X(96), 24], 12, 5], [[X(87), 55], [X(120), 40], 12, 5], [[X(95), 89], [X(124), 74], 12, 5], [[X(95), 89], [X(118), 110], 12, 5]];
-    s += antler(left, SB) + antler(left.map(([a, b, w0, w1]) => [[2 * cx - a[0], a[1] + 2], [2 * cx - b[0], b[1] + 2], w0, w1]), SA);
-    s += shield(cx, 100, 24, 14, "#7fa456", "#9cc06c", "#5a8040", .06);
+    const SA = ["#5b8a5a", "#82b07a", "#3a6442"], SB = ["#4c7a4e", "#6e9e68", "#30573a"], SC = ["#55845a", "#78a872", "#355f3e"];
+    // [start, end, w0, w1]: out from the bark, then arching over and hanging down, forking twice
+    const L = (sd, dy = 0) => { const X = (x) => cx + sd * x, Y = (y) => y + dy;
+      return [[[X(8), Y(98)], [X(56), Y(108)], 28, 21], [[X(52), Y(106)], [X(88), Y(100)], 18, 13], [[X(52), Y(108)], [X(80), Y(134)], 18, 13],
+        [[X(85), Y(100)], [X(122), Y(104)], 12, 5], [[X(85), Y(101)], [X(110), Y(128)], 12, 5], [[X(78), Y(132)], [X(98), Y(160)], 12, 5], [[X(78), Y(133)], [X(68), Y(166)], 12, 5]]; };
+    s += antler(L(-1), SB) + antler(L(1, 2).map(([a, b, w0, w1]) => [a, [b[0], b[1] - 2], w0, w1]), SA);
+    // one hanging straight down the middle, in front
+    s += antler([[[cx + 2, 104], [cx + 4, 136], 22, 16], [[cx + 3, 134], [cx - 10, 168], 13, 5], [[cx + 4, 134], [cx + 20, 166], 13, 5]], SC);
+    s += shield(cx, 106, 26, 16, "#7fa456", "#9cc06c", "#5a8040", .08);
     return s;
   });
-
   // ---------------------------------------------------------------- tree fern
   // Dicksonia: a tall shaggy trunk of old frond bases and brown fibre, a crown of huge arching fronds, two fiddleheads
   // unrolling in the middle. Standing in a ground bed with stones.
