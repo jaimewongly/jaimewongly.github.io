@@ -143,7 +143,7 @@
     phase = 'over'; shown = score;
     T.flippers.forEach((f) => { f.held = false; }); ptrs.clear();
     const isBest = score > save.best, old = save.best;
-    if (isBest) { save.best = score; keep(); }
+    if (isBest) { save.best = score; keep(); if (window.HOUSE_BESTS) HOUSE_BESTS.record('little-pinball', 'best', 'score', score); }
     chips(); say('');
     if (isBest) startBestShow(old); else { endCard(false, old); SND.close(); }
   }

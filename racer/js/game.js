@@ -1926,7 +1926,8 @@
     banner(r === 0 ? "First place! What a drive!" : `Finished ${ORD[r]}!`, 3.5, "yay");
     SND.fanfare(); buzz(80);
     finishRace.newBest = !auto && (!best[T.id] || player.finishT < best[T.id]);   // a best time for this track
-    if (finishRace.newBest) { best[T.id] = +player.finishT.toFixed(2); saveBest(); }
+    if (finishRace.newBest) { best[T.id] = +player.finishT.toFixed(2); saveBest(); if (window.HOUSE_BESTS) HOUSE_BESTS.record('racer', 'race:' + T.id, 'lap', best[T.id], T.name); }
+    if (!auto && r === 0) if (window.HOUSE_BESTS) HOUSE_BESTS.record('racer', 'win', 'event', 1, T.name);   // for the friends' letters
     MUSIC.hush();   // music: the fanfare has the finish to itself
   }
   const KIND = ["First place! What a drive!", "So close! A lovely second place.", "Third! Onto the podium you go.", "What a race! Fourth place.",

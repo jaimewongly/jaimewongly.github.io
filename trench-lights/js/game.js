@@ -84,7 +84,7 @@
   // the dive's score goes into the best for its difficulty
   function bank() {
     const b = save.best[S.diff] | 0, isNew = S.score > b;
-    if (isNew) save.best[S.diff] = S.score;
+    if (isNew) { save.best[S.diff] = S.score; if (window.HOUSE_BESTS) HOUSE_BESTS.record('trench-lights', 'best:' + S.diff, 'score', S.score, D().name); }
     store(); return isNew;
   }
 

@@ -151,7 +151,7 @@
     phase = 'show'; SAVE.game = null;
     const mine = G.scores[0] | 0;
     G.oldBest = SAVE.best; G.newBest = !G.duo && mine > 0 && (!SAVE.best || mine > SAVE.best);
-    if (G.newBest) SAVE.best = mine;
+    if (G.newBest) { SAVE.best = mine; if (window.HOUSE_BESTS) HOUSE_BESTS.record('bonk-a-clown', 'best', 'score', mine); }
     G.stats = { hits: S.hits, throws: S.throws };
     SAVE.games = (SAVE.games | 0) + 1; persist();
     const kind = G.duo ? 'duo' : G.newBest ? 'best' : 'close', d = SHOWS[kind];

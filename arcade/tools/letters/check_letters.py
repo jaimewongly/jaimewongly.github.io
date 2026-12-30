@@ -9,9 +9,13 @@ Fails (exit 1) when:
   - a "play" letter names a game id that isn't in arcade/js/games.js, or a "season" letter has no proper season;
   - {item} turns up outside an "outfit" letter, or an outfit letter's friend has no closet entry (W);
   - a letter has an exclamation mark or ends on a question;
+  - a "best" letter names a game that isn't in games.js (or "*"), has no proper kind (b: time, lap, strokes, score,
+    event), uses a placeholder its kind can't fill ({time} for time and lap, {score} for the rest, {game} only for
+    "*", {variant} only with a game's own best), or any other {placeholder};
   - a letter gift (dress-up/js/gifts.js) has no drawing in js/gift-art.js (rebuild it: make_gift_art.py) or comes from
     a friend who doesn't write.
-It also prints how many letters each friend has (the rule of thumb: eight or more)."""
+It also prints how many letters each friend has (the rule of thumb: eight or more), and their best letters.
+The robot test for the best letters is robot_best.py, beside this (it needs a browser)."""
 import collections, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -37,7 +41,8 @@ def main():
     paper = set(re.findall(r'^\s*F\.(\w+) = \{', art, re.M))
     order = set(re.findall(r'"(\w+)"', re.search(r'const ORDER = \[(.*?)\]', art).group(1)))
     game_ids = set(re.findall(r'\bid: "([^"]+)"', games))
-    per = collections.Counter()
+    per, best = collections.Counter(), collections.Counter()
+    KINDS = {"time": "{time}", "lap": "{time}", "strokes": "{score}", "score": "{score}", "event": "{score}"}
     for i, f, k, mid, t in letters:
         per[f] += 1
         for what, have in (("a sign-off", sign), ("stationery", paper), ("a place in ORDER", order)):
@@ -54,6 +59,22 @@ def main():
             fails.append(f"{i}: {{item}} outside an outfit letter")
         if k == "outfit" and f not in wardrobe:
             fails.append(f"{i}: outfit letter, but {f} has no closet entry in W")
+        holes = set(re.findall(r"\{[a-z]+\}", t + mid))
+        if k == "best":
+            best[f] += 1
+            g = re.search(r'g: "([^"]+)"', mid); b = re.search(r'b: "([^"]+)"', mid)
+            g, b = g and g.group(1), b and b.group(1)
+            if not g or (g != "*" and g not in game_ids):
+                fails.append(f"{i}: best letter game {g} is not in games.js")
+            if b not in KINDS:
+                fails.append(f"{i}: best letter with no proper kind (b: {b})")
+            else:
+                ok = {KINDS[b], "{variant}"} if g != "*" else {KINDS[b], "{game}"}
+                if g == "*" and b != "time":
+                    fails.append(f"{i}: an any-game best letter must be b: \"time\"")
+                fails += [f"{i}: {{{x[1:-1]}}} can't be filled in a {b} best letter" for x in sorted(holes - ok)]
+        else:
+            fails += [f"{i}: {x} in a {k} letter" for x in sorted(holes - {"{item}"})]
         if "!" in t or t.rstrip().endswith("?"):
             fails.append(f"{i}: an exclamation mark or a closing question")
     gifts = re.findall(r'\{ id: "(gift-[^"]+)", from: "([^"]+)"', open(os.path.join(JS, "..", "..", "dress-up", "js", "gifts.js"), encoding="utf-8").read())
@@ -66,6 +87,7 @@ def main():
     for f in sorted(paper - set(per)):
         fails.append(f"stationery for {f} but no letters")
     print(f"{len(letters)} letters, {len(gifts)} gifts, {len(per)} friends: " + ", ".join(f"{f} {n}" for f, n in sorted(per.items())))
+    print(f"{sum(best.values())} best letters: " + ", ".join(f"{f} {n}" for f, n in sorted(best.items())))
     thin = [f for f, n in per.items() if n < 8]
     if thin:
         print("fewer than eight letters: " + ", ".join(thin))

@@ -303,7 +303,11 @@
     phase = 'end'; SAVE.game = null;
     const mine = score(G.rolls[0]);
     G.newBest = typeof SAVE.best === 'number' && mine > SAVE.best; G.oldBest = SAVE.best;
-    if (typeof SAVE.best !== 'number' || mine > SAVE.best) SAVE.best = mine;
+    if (typeof SAVE.best !== 'number' || mine > SAVE.best) { SAVE.best = mine; if (window.HOUSE_BESTS) HOUSE_BESTS.record('roly-poly-lanes', 'best', 'score', mine); }
+    if (window.HOUSE_BESTS) {   // for the friends' letters
+      const xs = frames(G.rolls[0]).reduce((a, F) => a + F.marks.filter((m) => m === 'X').length, 0);
+      if (mine === 300) HOUSE_BESTS.record('roly-poly-lanes', 'perfect', 'event', 1); else if (xs >= 3) HOUSE_BESTS.record('roly-poly-lanes', 'strikes', 'event', xs);
+    }
     SAVE.games = (SAVE.games | 0) + 1; persist(); drawBoard();
     const nm = nameOf(G.friend);
     say(G.duo ? `${nm}: "Good game! That was fun."` : 'Ten frames, all done.');

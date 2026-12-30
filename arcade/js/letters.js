@@ -53,7 +53,34 @@
     if (l.k === "season") return l.s === season();
     if (l.k === "play") return l.g.some((g) => now - playedAt(g) < 7 * DAY);
     if (l.k === "outfit") return !!outfitItem(l.f);
+    if (l.k === "best") return !!bestFor(l, now);
     return true;
+  }
+  // ---------- her new bests (Jaime, 2026-12-30): "cozy.bests.v1", written by house/js/house-bests.js and the puzzle clock ----------
+  // { "<game>|<what>": { kind: time|lap|strokes|score|event, value, at, label } }. A best letter (k "best") fits when that
+  // game has an entry from the last week that's newer than the last best letter about the game (S.bests[game]).
+  // Letter fields: g, the game id ("*": any game with a clock); b, the kind; w, which best ("ace"; ending in ":" for a
+  // prefix, "race:"). {time} m:ss, {score} the number, {variant} the entry's label, {game} the game's name.
+  // No record, no best letters: they simply never come.
+  const gameName = (id) => { const g = (window.ARCADE_GAMES || []).find((x) => x.id === id); return g ? g.name : ""; };
+  const mss = (s) => { s = Math.max(0, Math.floor(+s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0"); };
+  function freshBests(now) {
+    const o = readJSON("cozy.bests.v1"), done = (S && S.bests) || {}, out = [];
+    if (!o || typeof o !== "object") return out;
+    for (const k of Object.keys(o)) {
+      const e = o[k], i = k.indexOf("|"); if (!e || i < 1) continue;
+      const game = k.slice(0, i), at = +e.at || 0, value = +e.value;
+      if (!(value > 0) || !(at > (done[game] || 0)) || now - at >= 7 * DAY || at > now + DAY) continue;
+      out.push({ game, what: k.slice(i + 1), kind: e.kind || "time", value, at, label: typeof e.label === "string" ? e.label : "" });
+    }
+    return out.sort((a, b) => b.at - a.at);
+  }
+  const bestFits = (l, e) => (l.g === "*" ? e.kind === "time" && !!gameName(e.game) : l.g === e.game) && (l.b || "time") === e.kind &&
+    (!l.w || (l.w.slice(-1) === ":" ? e.what.indexOf(l.w) === 0 : e.what === l.w)) && (l.t.indexOf("{variant}") < 0 || !!e.label);
+  function bestFor(l, now) { return freshBests(now).find((e) => bestFits(l, e)) || null; }
+  function bestText(t, e) {
+    return t.split("{time}").join(mss(e.value)).split("{score}").join(Math.round(e.value).toLocaleString("en-US"))
+      .split("{variant}").join(e.label).split("{game}").join(gameName(e.game) || "a puzzle");
   }
   function pick(now) {
     const recent = S.read.slice(-2).map((r) => r.f);
@@ -62,9 +89,13 @@
     const all = D.L.filter((l) => !S.sent[l.id] && eligible(l, now));
     if (!all.length) return null;
     let pool = all.filter((l) => recent.indexOf(l.f) < 0); if (!pool.length) pool = all;
-    const special = pool.filter((l) => l.k === "play" || l.k === "outfit");
+    const special = pool.filter((l) => l.k === "play" || l.k === "outfit" || l.k === "best");
     if (special.length && Math.random() < 0.5) {   // about half the time, a letter about her play, when there is one
-      special.sort((a, b) => (b.g ? Math.max(...b.g.map(playedAt)) : 0) - (a.g ? Math.max(...a.g.map(playedAt)) : 0));
+      // newest first; a best letter by the newest best, a game's own letters ahead of the any-game ones, ties shuffled
+      const when = (l) => l.k === "best" ? (bestFor(l, now) || { at: 0 }).at + (l.g === "*" ? 0 : 500) + Math.random() * 400
+        : l.g ? Math.max(...l.g.map(playedAt)) : 0;
+      const at = new Map(special.map((l) => [l, when(l)]));
+      special.sort((a, b) => at.get(b) - at.get(a));
       return special[0];
     }
     const plain = pool.filter((l) => l.k === "own" || l.k === "season"), from = plain.length ? plain : pool;
@@ -79,7 +110,9 @@
     return g ? g.id : null;
   }
   function deliver(l, now, gift) {
-    const t = l.t.split("{item}").join(l.k === "outfit" ? outfitItem(l.f) || "new" : "");
+    let t = l.t.split("{item}").join(l.k === "outfit" ? outfitItem(l.f) || "new" : "");
+    const be = l.k === "best" ? bestFor(l, now) : null;
+    if (be) { t = bestText(t, be); S.bests = S.bests || {}; S.bests[be.game] = be.at; }   // one best letter per new best
     S.wait = { id: l.id, f: l.f, at: now, t, ps: l.ps || "" };
     const g = gift === undefined ? (Math.random() < 0.2 ? giftFor(l.f) : null) : gift;   // about one letter in five
     if (g) S.wait.gift = g;
@@ -380,5 +413,7 @@
   window.COZY_LETTERS = { KEY, state: () => S, data: D, check, eligible: (id) => eligible(BY[id], Date.now()),
     deliver: (id, gift) => { S.wait = null; deliver(BY[id], Date.now(), gift === true ? giftFor(BY[id].f) : gift || null); if (envBtn) { envBtn.remove(); envBtn = null; } drawBoard(); },
     open: (id, o) => openLetter(id ? Object.assign({ id, f: BY[id].f, at: Date.now(), t: BY[id].t.split("{item}").join(outfitItem(BY[id].f) || "new"), ps: BY[id].ps || "" }) : S.wait, o || {}),
-    box: () => openBox(), close: () => closeDlg(true), file, openPresent, giftFor: (f) => giftFor(f) };
+    box: () => openBox(), close: () => closeDlg(true), file, openPresent, giftFor: (f) => giftFor(f),
+    // a best letter filled from an entry like { game, kind, value, label } (the sample sheets and checks)
+    bestText: (id, e) => bestText(BY[id].t, Object.assign({ game: BY[id].g, label: "" }, e)), freshBests: () => freshBests(Date.now()) };
 })();

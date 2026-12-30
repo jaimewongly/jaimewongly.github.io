@@ -281,7 +281,7 @@
     crash = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, t: 0 };
     SND.crash(); SND.buzz("light"); SND.hum(0, 0);
     const prev = S.bests[S.layout], isBest = score > prev, first = !S.rounds;
-    if (isBest) S.bests[S.layout] = score;
+    if (isBest) { S.bests[S.layout] = score; if (window.HOUSE_BESTS) HOUSE_BESTS.record('crossroads', 'best:' + S.layout, 'score', score, L.name); }
     S.rounds++;
     save(); hud();
     $("pause-btn").hidden = true;
