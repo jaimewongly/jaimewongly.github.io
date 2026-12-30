@@ -263,7 +263,7 @@ window.ART = (() => {
     }
     // the wall shelf, in the roomiest open spot of the wall (more than 12 px clear of everything), if there is one
     const clear = (x, y, bw, bh) => Math.min(x, w - x - bw, y, wt - 6 - y - bh, ...holes.map(([hx, hy, hw, hh]) => Math.max(hx - (x + bw), x - (hx + hw), hy - (y + bh), y - (hy + hh))));
-    let best = null; const sk = w < 360 ? 0.84 : 1, SW = SHELF_W * sk, SH = SHELF_H * sk;   // a little smaller on phones
+    let best = null; const sk = w < 500 ? 0.84 : 1, SW = SHELF_W * sk, SH = SHELF_H * sk;   // a little smaller on phones
     if (o.shelf !== false) for (let y = 4; y + SH < wt - 6; y += 2) for (let x = 4; x + SW < w - 4; x += 6) {
       const c = Math.min(clear(x, y, SW, SH), 40), score = c * 4 - Math.abs(x + SW / 2 - w * 0.5) * 0.05;
       if (c >= 14 && y < h * 0.55 && (!best || score > best[2])) best = [x, y, score];   // high on the wall, never down by the tip
