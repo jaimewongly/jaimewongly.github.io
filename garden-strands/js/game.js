@@ -54,7 +54,23 @@
   function validGame(g) {
     try { return g && g.p && Array.isArray(g.p.letters) && Array.isArray(g.p.words) && !GS.verify(g.p) && Array.isArray(g.found) && Array.isArray(g.bonus); } catch (e) { return false; }
   }
-  function persist() { if (game && !DEMO) { store.games[store.diff] = game; saveStore(); } }
+  // the house clock (house-clock.js, consistency pass 2026-12-30): TIME and this difficulty's BEST in the status strip.
+  // The seconds played are kept with the plot (game.t); the bests live in store.bestTimes[diff] (seconds).
+  if (!store.bestTimes || typeof store.bestTimes !== "object") store.bestTimes = {};
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: (sec) => { if (game && !game.solved) game.t = sec; } });
+  function clockBoard() {   // a plot opens: count on from its saved time
+    const b = store.bestTimes[store.diff]; clock.best = b > 0 ? b : null;
+    if (game.solved) clock.reset(game.t || 0); else clock.start(game.t > 0 ? game.t : 0);
+  }
+  function persist() {
+    if (!game) return;
+    if (game.solved && clock.running) {   // the win: the clock stops and the best for this difficulty may improve
+      const sec = clock.stop(); game.t = sec;
+      if (!DEMO && !(store.bestTimes[store.diff] <= sec)) store.bestTimes[store.diff] = sec;
+      clock.best = store.bestTimes[store.diff] || null;
+    } else if (!game.solved) game.t = clock.sec;
+    if (!DEMO) { store.games[store.diff] = game; saveStore(); }
+  }
   function openCurrent() {
     const g = store.games[store.diff];
     game = validGame(g) && !g.solved ? Object.assign(freshGame(g.p), g) : freshGame(newPuzzle(store.diff));
@@ -63,7 +79,7 @@
   }
   function startGame() {
     trace = []; tapMode = false;
-    buildBoard(); drawAll(); updateStatus(); syncPickers(); persist();
+    buildBoard(); drawAll(); updateStatus(); syncPickers(); clockBoard(); persist();
     requestAnimationFrame(fitBoard);
   }
   const earned = () => Math.floor(game.bonus.length / HINT_COST);
@@ -129,7 +145,7 @@
   function updateStatus() {
     const p = P(), n = p.words.length, got = game.found.length;
     $("clue").textContent = p.clue;
-    $("count").innerHTML = `<b>${got}</b> of <b>${n}</b> <span>theme words</span>`;
+    HOUSE_STATUS.chip($("count"), [["Theme words", `${got}/${n}`]]);
     const filled = game.bonus.length % HINT_COST, left = hintsLeft();
     $("hint-meter").innerHTML = (left > 0 ? `<span class="hint-n">${left}</span>` : "") + [0, 1, 2].map((k) => A.meterLeaf(k < filled)).join("");
     $("hint-btn").classList.toggle("ready", left > 0);
@@ -283,6 +299,7 @@
     stopShow(); Sfx.stopWin(); closeWinCard();
     Object.assign(game, { found: [], bonus: [], used: 0, hint: -1, order: false, log: [], solved: false });
     trace = []; tapMode = false;
+    if (!clock.running) clock.start(0);   // a grown plot dug over starts its clock again (an unfinished one keeps counting)
     Sfx.undo(); buildBoard(); drawAll(); updateStatus(); persist();
   }
   function newGame() {
@@ -512,14 +529,20 @@
   function openHow() { const d = $("help"); $("how-pic").innerHTML = A.howPic(); if (!d.open) d.showModal(); d.scrollTop = 0; }
   $("how-btn").addEventListener("click", openHow);
   $("help").addEventListener("click", () => $("help").close());
+  HOUSE_CLOCK.mountSwitch($("how-foot"), $("how-close"));   // "Show the clock", one switch for the whole arcade
 
   // ---------- buttons and keys
   $("undo-btn").onclick = undo;
   $("restart-btn").onclick = restart;
   $("hint-btn").onclick = hint;
-  $("new-btn").onclick = newGame;
+  // New asks first once the plot has words in it (house rule); a fresh or finished plot just changes
+  const inProgress = () => game && !game.solved && !show && game.log.length > 0;
+  $("new-btn").onclick = () => { if (inProgress()) { $("confirm-modal").hidden = false; $("confirm-no").focus(); } else newGame(); };
+  $("confirm-yes").onclick = () => { $("confirm-modal").hidden = true; newGame(); };
+  $("confirm-no").onclick = () => { $("confirm-modal").hidden = true; };
+  $("confirm-modal").addEventListener("click", (ev) => { if (ev.target === $("confirm-modal")) $("confirm-modal").hidden = true; });
   $("win-new-btn").onclick = newGame;
-  $("admire-btn").onclick = () => { closeWinCard(); showWord("In full bloom. New puzzle for another plot", "gold"); };
+  $("admire-btn").onclick = () => { closeWinCard(); showWord("In full bloom. New for another plot", "gold"); };
   $("win-modal").addEventListener("click", (ev) => { if (ev.target !== $("win-modal") || performance.now() - cardAt < 400) return; $("admire-btn").click(); });
   function syncSound() {
     Sfx.setEnabled(store.sound);
@@ -533,8 +556,9 @@
     b.onclick = () => { if (b.dataset.diff === store.diff) return; persist(); stopShow(); Sfx.stopWin(); closeWinCard(); store.diff = b.dataset.diff; saveStore(); openCurrent(); };
   });
   document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && !$("confirm-modal").hidden) { $("confirm-no").click(); return; }
     if (ev.key === "Escape" && !$("win-modal").hidden) { $("admire-btn").click(); return; }
-    if ($("help").open || !$("win-modal").hidden || show) return;
+    if ($("help").open || !$("win-modal").hidden || !$("confirm-modal").hidden || show) return;
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "z") { ev.preventDefault(); undo(); }
   });
   addEventListener("pagehide", () => persist());
