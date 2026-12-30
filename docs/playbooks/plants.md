@@ -166,3 +166,18 @@ Notes for the next pass:
 - the saguaro could take more carving beside its areole rows;
 - texture is still lighter than the coelacanth's dense scales. For the 100 plants, keep the carve and edge-band
   pairing on every leaf, and add a sparse fleck where a leaf is large and plain.
+
+## The plant book: one shared collection (2026-12-30)
+
+All five plant games (Hanagrams, Vine Weaver, Garden Strands, Sliding Vines, Word Square Garden) fill ONE shared
+collection, `plants.found` = `{ v: 1, found: [ids], at: { id: day }, from: { id: game } }`, through ONE helper:
+`house/js/plant-reward.js` (`PLANT_REWARD.init(game)`, `give(demo)`, `found()`, `collection()`). Rules:
+
+- A win always gives a plant the player hasn't got (no repeats until all 100); after 100, an old favourite, unsaved.
+- About 70% of a game's finds are its own kind (`KIND` in the helper: Hanagrams flowers, Vine Weaver vines/climbers/
+  hanging, Garden Strands floor/understory/ferns/carnivores, Sliding Vines trees and palms, Word Square the Dry House).
+  Every plant is in exactly one kind, and any game can find any plant, so no game is ever required.
+- **A new plant goes in `KIND` too** (else it is found only by the 30% "any" picks).
+- The old per-game keys (hanagrams.found etc.) are only read and merged in, never changed.
+- The museum reads `PLANT_REWARD.collection()` (read only); an unfound plant is a seed (its silhouette).
+  `museum.html?plants=all|none` for pictures. `plants.` is in move.js OTHER_SAVES (Move my progress).

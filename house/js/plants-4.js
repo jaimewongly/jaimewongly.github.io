@@ -174,33 +174,43 @@
   });
 
   // ================================================================== 5. Christmas cactus
-  // Schlumbergera: a jungle cactus with no spines: chains of flat green segments with soft scalloped edges arch out and
-  // down over the pot, and each chain ends in a hanging coral-red flower: a slim tube, two tiers of petals flared back,
-  // and the stamens reaching out. In a cream pot.
-  // a smooth flat segment (phylloclade): oblong, broadest near the top, a soft rounded shoulder, no teeth
-  const XS = (u) => u >= 1 ? 0 : .34 + .66 * Math.pow(Math.sin(Math.PI * Math.min(1, .2 + u * .86)), .55);
-  // the flower hangs from the tip: a slim tube, two petals swept back, a short skirt of petals forward, the stamens
+  // Schlumbergera (redrawn 2026-12-30): a jungle cactus with no spines. Its stems are chains of FLAT green segments,
+  // each an oblong pad with two rounded scallops down each side and a blunt end, joined end to end at a narrow waist.
+  // The chains rise from the pot and arch out and over, hanging down past the rim, and each tip carries a hanging
+  // cerise-red flower: a slim tube, an outer tier of petals swept right back, an inner tier flaring forward, and a
+  // tuft of cream stamens with the pink style reaching out. In a terracotta pot.
+  // a segment's half-width along it: narrow waist, two rounded scallops, a broad blunt end
+  let XSt = null; const XS = (u) => (XSt || (XSt = window.SEA_KIT.table([[0, .26], [.1, .5], [.24, .82], [.36, .64], [.52, .9], [.64, .74], [.8, 1], [.92, .86], [.98, .5], [1, 0]])))(u);   // lazy: some games load this file before sea-kit
   function xmasFlower(K, p, ang) {
     const a = rad(ang), T = [Math.cos(a), Math.sin(a)], W = (u, v) => [p[0] + T[0] * u - T[1] * v, p[1] + T[1] * u + T[0] * v];
-    const RED = "#d4524a", BAND = "#ec8a72", DEEP = "#bb4040";
-    let s = K.petal(W(13, 0), ang - 150, 12, 3.6, DEEP, { shape: "lance", band: RED, bandW: .45, bend: .12 }) + K.petal(W(13, 0), ang + 150, 12, 3.6, DEEP, { shape: "lance", band: RED, bandW: .45, bend: -.12 });
-    s += K.stem([p, W(7, 0), W(14, 0)], 2.6, 4.6, RED, { band: BAND });
-    s += K.petal(W(13, 0), ang - 28, 10, 4.2, RED, { shape: "elliptic", band: BAND, bandW: .5 }) + K.petal(W(13, 0), ang + 28, 10, 4.2, RED, { shape: "elliptic", band: BAND, bandW: .5 });
-    s += K.L(`M${K.pt(W(15, 0))} Q${K.pt(W(20, .6))} ${K.pt(W(24, .4))}`, "#b84a62", 1 * K.m, 1) + K.C(...W(24, .4), 1.2 * (K.mini ? 1.3 : 1), "#f2dcae");
+    const RED = "#d6455c", BAND = "#ee8a96", DEEP = "#b4344a";
+    // the outer tier, swept back past the tube
+    let s = K.petal(W(14, 0), ang - 152, 13, 3.8, DEEP, { shape: "lance", band: RED, bandW: .5, bend: .14 }) + K.petal(W(14, 0), ang + 152, 13, 3.8, DEEP, { shape: "lance", band: RED, bandW: .5, bend: -.14 });
+    // the calyx at the joint and the slim tube
+    s += K.stem([p, W(7, 0), W(15, 0)], 2.4, 4.6, RED, { band: BAND });
+    s += K.petal(W(15, 0), ang - 122, 10, 3.2, RED, { shape: "lance", band: BAND, bandW: .45, bend: .1 }) + K.petal(W(15, 0), ang + 122, 10, 3.2, RED, { shape: "lance", band: BAND, bandW: .45, bend: -.1 });
+    // the inner tier flaring forward, then the stamens and style
+    s += K.petal(W(15, 0), ang - 30, 12, 4, RED, { shape: "elliptic", band: BAND, bandW: .5 }) + K.petal(W(15, 0), ang + 30, 12, 4, RED, { shape: "elliptic", band: BAND, bandW: .5 }) + K.petal(W(15, 0), ang, 11, 3.6, BAND, { shape: "elliptic", band: "#f4aab0", bandW: .5 });
+    if (!K.mini) s += K.L(`M${K.pt(W(18, 0))} Q${K.pt(W(23, -1.2))} ${K.pt(W(27, -2))} M${K.pt(W(18, 0))} Q${K.pt(W(23, 1.2))} ${K.pt(W(27, 2))}`, "#efe0b8", .9, 1);
+    s += K.L(`M${K.pt(W(16, 0))} Q${K.pt(W(23, .5))} ${K.pt(W(30, .3))}`, "#c43a62", 1.1 * K.m, 1) + K.C(...W(30, .3), 1.3 * (K.mini ? 1.3 : 1), "#e46a8a");
     return s;
   }
   add("christmascactus", { name: "Christmas cactus", zone: "under", size: "m", box: [196, 150],
     fact: "It is a cactus from the rainforest, where it perches in tree branches. It flowers when the nights get long, just in time for winter." },
   (K) => {
-    const P0 = K.pot(98, 108, 56, 40, "terracotta"), by = P0.soilY, C = ["#5f9450", "#80b46a", "#3f6c3a"];
-    const seg = (b, ang, L) => { const a = rad(ang), e = [b[0] + Math.cos(a) * L, b[1] + Math.sin(a) * L];
-      return { s: K.leaf([b, K.lerp(b, e, .5), e], L * .32, C[0], { shape: XS, light: C[1], vein: C[2], veins: 0, tex: false, rw: .8, ew: .8 }), e: K.lerp(b, e, .94) }; };
-    const chain = (b, a0, turn, ns, L, fl) => { let p = b, a = a0, out = ""; for (let i = 0; i < ns; i++) { const g = seg(p, a, L * (1 - i * .05)); out += g.s; p = g.e; a += turn; } return out + (fl ? xmasFlower(K, p, a) : ""); };
+    const P0 = K.pot(98, 108, 56, 40, "terracotta"), by = P0.soilY, C = ["#5f9450", "#80b46a", "#3f6c3a"], CB = ["#4f8344", "#6ea25c", "#365f33"];
+    const seg = (b, ang, L, c) => { const a = rad(ang), e = [b[0] + Math.cos(a) * L, b[1] + Math.sin(a) * L];
+      return { s: K.leaf([b, K.lerp(b, e, .5), e], L * .34, c[0], { shape: XS, light: c[1], vein: c[2], veins: 0, tex: false, rw: .7, ew: .8, N: K.mini ? 14 : 30 }), e: K.lerp(b, e, .96) }; };
+    // a chain: up and out from the soil, then each segment turns a little more towards the ground (sd: which way)
+    const chain = (b, a0, turn, ns, L, c, fl, sd) => { let p = b, a = a0, out = ""; for (let i = 0; i < ns; i++) { const g = seg(p, a, L * (1 - i * .04), c); out += g.s; p = g.e; a += sd * turn * (1 + i * .25); }
+      return out + (fl ? xmasFlower(K, p, a - sd * turn * .5) : ""); };
     let s = P0.soil;
-    // a few long arching stems (never many short legs): [start angle, turn per segment, segments, length, flower]
-    [[-118, -12, 4, 19, 1], [-64, 12, 4, 19, 1], [-92, 6, 3, 19, 0], [-142, -16, 3, 18, 0]].forEach(([a, t, ns, L, fl], i) => { s += chain([94 + i * 3, by], a, t, ns, L, fl); });
-    [[-100, -10, 4, 19, 1], [-78, 14, 3, 19, 1], [-36, 18, 3, 18, 1]].forEach(([a, t, ns, L, fl], i) => { s += chain([94 + i * 4, by], a, t, ns, L, fl); });
-    return s + P0.front;
+    // back chains, a shade darker
+    [[-104, 16, 5, 17, 1, -1], [-76, 16, 5, 17, 1, 1], [-92, 8, 4, 16, 0, -1]].forEach(([a, t, ns, L, fl, sd], i) => { s += chain([92 + i * 6, by], a, t, ns, L, CB, fl, sd); });
+    s += P0.front;
+    // front chains spilling out over the rim on both sides and hanging down
+    [[-132, 17, 6, 17, 1, -1], [-48, 17, 6, 17, 1, 1], [-112, 13, 5, 17, 1, -1], [-68, 13, 5, 17, 1, 1], [-88, 10, 4, 16, 1, 1]].forEach(([a, t, ns, L, fl, sd], i) => { s += chain([86 + i * 6, by - 1], a, t, ns, L, C, fl, sd); });
+    return s;
   });
 
   // ================================================================== 6. Aloe vera
@@ -304,35 +314,44 @@
   // Lithops: little fat pairs of leaves that look like pebbles, sunk in grit to their flat tops. Each top has a
   // patterned window; the split between the two leaves runs front to back (a seam, never a mouth). One yellow daisy
   // comes up out of a split.
-  function lithop(K, cx, by, w, h, c) {
-    const n = K.n, rx = w / 2, ty = by - h;
-    // one plump body, gently domed, with a small dip where the seam meets the top; the seam runs only part way down
-    const d = `M${n(cx - rx)},${n(by)} C${n(cx - rx * 1.04)},${n(ty + h * .5)} ${n(cx - rx * .9)},${n(ty)} ${n(cx - rx * .45)},${n(ty)} C${n(cx - rx * .2)},${n(ty)} ${n(cx - rx * .08)},${n(ty + h * .06)} ${n(cx)},${n(ty + h * .14)}`
-      + ` C${n(cx + rx * .08)},${n(ty + h * .06)} ${n(cx + rx * .2)},${n(ty)} ${n(cx + rx * .45)},${n(ty)} C${n(cx + rx * .9)},${n(ty)} ${n(cx + rx * 1.04)},${n(ty + h * .5)} ${n(cx + rx)},${n(by)}Z`;
-    // the windows: a pale patch on each top, crossed by a few fine branching lines (like veins in a stone)
-    const win = (sd) => `M${n(cx + sd * rx * .1)},${n(ty + h * .2)} C${n(cx + sd * rx * .2)},${n(ty + h * .02)} ${n(cx + sd * rx * .7)},${n(ty + h * .02)} ${n(cx + sd * rx * .84)},${n(ty + h * .3)} C${n(cx + sd * rx * .6)},${n(ty + h * .42)} ${n(cx + sd * rx * .3)},${n(ty + h * .4)} ${n(cx + sd * rx * .1)},${n(ty + h * .2)}Z`;
-    let br = "";
-    if (!K.mini) [-1, 1].forEach((sd) => { const x = cx + sd * rx * .46, y = ty + h * .2; br += `M${n(x - sd * rx * .26)},${n(y + h * .02)} L${n(x)},${n(y)} L${n(x + sd * rx * .22)},${n(y - h * .1)} M${n(x)},${n(y)} L${n(x + sd * rx * .1)},${n(y + h * .14)} `; });
-    return K.F(d, c.side) + K.clip(d, K.F(`M${n(cx - rx - 2)},${n(ty - 2)} H${n(cx - rx * .2)} V${n(by + 2)} H${n(cx - rx - 2)}Z`, c.sideL) + K.F(win(-1), c.win2) + K.F(win(1), c.win) + K.L(br, c.line, .8, .8) + (K.mini ? "" : K.C(cx - rx * .55, ty + h * .2, .8, c.line, .8) + K.C(cx + rx * .38, ty + h * .26, .7, c.line, .8) + K.C(cx + rx * .66, ty + h * .16, .6, c.line, .7))) + K.outline(d, K.FW * .8)
-      + K.L(`M${n(cx)},${n(ty + h * .1)} L${n(cx)},${n(ty + h * .66)}`, K.INK, 1.6 * K.m, 1);
+  function lithop(K, cx, gy, rx, c, seed) {
+    // (redrawn 2026-12-30) seen from a little above: one short plump body sunk in the grit, its FLAT TOP an oval split
+    // front to back into two leaves by a fissure; each leaf top carries a darker see-through window marbled with paler
+    // islands and fine lines, round a paler rim. The fissure is a seam running away from us, never a mouth.
+    const n = K.n, ry = rx * .58, hs = rx * .42, ty = gy - hs;
+    const body = `M${n(cx - rx)},${n(ty)} A${n(rx)},${n(ry)} 0 0 1 ${n(cx + rx)},${n(ty)} L${n(cx + rx * .97)},${n(gy + 2)} L${n(cx - rx * .97)},${n(gy + 2)}Z`;
+    const top = `M${n(cx - rx)},${n(ty)} A${n(rx)},${n(ry)} 0 0 1 ${n(cx + rx)},${n(ty)} A${n(rx)},${n(ry)} 0 0 1 ${n(cx - rx)},${n(ty)}Z`;
+    const hs2 = (i) => { const x = Math.sin((i + seed * 13) * 78.233) * 43758.5; return x - Math.floor(x); };
+    // a window on each half: the half-oval pulled in towards its own middle, its inner edge following the fissure
+    const win = (sd) => { const q = []; for (let i = 0; i <= 16; i++) { const a = Math.PI * (sd > 0 ? -.5 + i / 16 : .5 + i / 16); q.push([cx + Math.cos(a) * rx * .76 + sd * rx * .06, ty + Math.sin(a) * ry * .7]); }
+      return K.sm(q.map(([x, y], i) => [x + (hs2(i + sd) - .5) * rx * .08, y])); };
+    let inner = K.F(`M${n(cx - rx - 2)},${n(ty - ry - 2)} H${n(cx)} V${n(gy + 4)} H${n(cx - rx - 2)}Z`, c.sideL);
+    inner += K.F(top, c.rim) + K.F(win(-1), c.win2) + K.F(win(1), c.win);
+    if (!K.mini) { let isl = "", ln = "";
+      for (let i = 0; i < 7; i++) { const sd = i % 2 ? 1 : -1, x = cx + sd * rx * (.2 + .5 * hs2(i)), y = ty + (hs2(i + 9) - .5) * ry * .9; isl += K.C(x, y, .7 + hs2(i + 4) * .9, c.rim, .95); }
+      for (const sd of [-1, 1]) { const x = cx + sd * rx * .45; ln += `M${n(x - sd * rx * .2)},${n(ty + ry * .25)} L${n(x)},${n(ty)} L${n(x + sd * rx * .16)},${n(ty - ry * .3)} M${n(x)},${n(ty)} L${n(x + sd * rx * .18)},${n(ty + ry * .2)} `; }
+      inner += isl + K.L(ln, c.line, .75, .8); }
+    // the fissure: a dark seam across the top from back to front, and on down the front of the body
+    inner += K.L(`M${n(cx)},${n(ty - ry)} Q${n(cx + rx * .04)},${n(ty)} ${n(cx)},${n(ty + ry)} L${n(cx)},${n(gy + 2)}`, K.INK, 1.5 * K.m, 1);
+    return K.F(body, c.side) + K.clip(body, inner) + K.outline(body, K.FW * .8) + K.outline(top, K.FW * .55);
   }
   add("lithops", { name: "Living stones", zone: "dry", size: "s", box: [176, 100],
     fact: "They hide in plain sight by looking exactly like pebbles. Each year a new pair of leaves grows up from inside the old pair." },
   (K) => {
-    const S = sand(K, 88, 96, 84, 16, { col: "#d8bf92" }), k = 1.4, X = (x) => 88 + (x - 70) * k, Y = (y) => 96 - (80 - y) * k;
+    const S = sand(K, 88, 96, 84, 14, { col: "#d8bf92" });
     let s = S.back;
-    const C1 = { side: "#b7967a", sideL: "#cdb08f", win: "#c9ab86", win2: "#d8bd98", line: "#8f6a52" }, C2 = { side: "#9c9a72", sideL: "#b4b28a", win: "#aeac80", win2: "#c2c096", line: "#6f6c48" }, C3 = { side: "#b48a86", sideL: "#c9a29c", win: "#c49e94", win2: "#d4b2a8", line: "#8a5e58" };
-    const L = (x, y, w, h, c) => lithop(K, X(x), Y(y), w * k, h * k, c);
-    // warm, varied stones; the windows a deeper see-through tone with a few dark specks
-    const C4 = { side: "#c4a06e", sideL: "#d6b788", win: "#9a7a52", win2: "#a8875e", line: "#6f5236" };
-    C1.win = "#86664c"; C1.win2 = "#927256"; C2.win = "#6c6a46"; C2.win2 = "#787650"; C3.win = "#7a5850"; C3.win2 = "#86645a"; C4.win = "#86683f"; C4.win2 = "#927448";
-    // one clump, back to front, heights and sizes varied; a lone small pair off to the side
-    s += L(54, 66, 26, 20, C2) + L(86, 64, 24, 22, C3);
-    s += L(70, 74, 32, 22, C1);
-    s += K.stem([[X(70), Y(58)], [X(70), Y(50)], [X(70.4), Y(44)]], 2.4, 2, "#a3a06a");
-    s += K.ring(X(70.4), Y(42), 12, 15, 3.4, "#f0c84a", { tilt: .5, rot: -90, shape: "lance", band: "#f6dd84", bandW: .45, ow: K.FW * .55 }) + `<ellipse cx="${K.n(X(70.4))}" cy="${K.n(Y(41.6))}" rx="4.8" ry="2.5" fill="#e09a3a" stroke="${K.INK}" stroke-width="${K.n(.8 * K.m)}"/>`;
-    s += L(96, 78, 22, 14, C4) + L(26, 80, 18, 11, C4);
-    s += S.front(80, 7) + S.pebbles([[8, 94, 3.4, "#c4b6a0"], [168, 94, 3.8, "#b9ab96"], [72, 94, 2.4, "#b9ab96"], [122, 95, 2.6, "#c4b6a0"]]);
+    // warm, varied stones: side, lit side, rim round the windows, the windows (two tones), their marbling lines
+    const C1 = { side: "#b08a6c", sideL: "#c6a284", rim: "#d6b994", win: "#8a6650", win2: "#96725a", line: "#6a4a36" };
+    const C2 = { side: "#8f9068", sideL: "#a6a67e", rim: "#c2c196", win: "#6c6c46", win2: "#7a7a52", line: "#4f5034" };
+    const C3 = { side: "#a8807c", sideL: "#bf9890", rim: "#d4b2a8", win: "#7a5650", win2: "#86625a", line: "#5e3e3a" };
+    const C4 = { side: "#bc9a68", sideL: "#d0b282", rim: "#e0c79a", win: "#8a6c42", win2: "#987a4c", line: "#6a5030" };
+    // one tight clump, back row first, then the front row lower and nearer
+    [[52, 70, 17, C2, 1], [89, 68, 18, C3, 2], [126, 71, 16, C4, 3]].forEach(([x, g, r, c, sd]) => { s += lithop(K, x, g, r, c, sd); });
+    // the yellow daisy rising from the fissure of the middle pair
+    s += K.stem([[89, 60], [89, 50], [89.4, 42]], 2.6, 2.2, "#a3a06a");
+    s += K.ring(89.4, 40, 13, 16, 3.4, "#f0c84a", { tilt: .45, rot: -90, shape: "lance", band: "#f6dd84", bandW: .45, ow: K.FW * .55 }) + `<ellipse cx="89.4" cy="39.6" rx="5.2" ry="2.5" fill="#e09a3a" stroke="${K.INK}" stroke-width="${K.n(.8 * K.m)}"/>`;
+    [[30, 84, 15, C4, 4], [66, 86, 19, C1, 5], [108, 86, 18, C2, 6], [146, 84, 15, C1, 7]].forEach(([x, g, r, c, sd]) => { s += lithop(K, x, g, r, c, sd); });
+    s += S.front(84, 6) + S.pebbles([[10, 94, 3.4, "#c4b6a0"], [166, 94, 3.8, "#b9ab96"], [156, 90, 2.4, "#c4b6a0"], [22, 90, 2.4, "#b9ab96"], [120, 95, 2.2, "#c4b6a0"]]);
     return s;
   });
 
@@ -500,29 +519,38 @@
   });
 
   // ================================================================== 18. Resurrection plant
-  // Selaginella lepidophylla: a flat rosette of lacy, fern-like green fronds that curls up into a dry brown ball and
-  // opens again in water. Shown half woken: green and open in the middle, the outer fronds still curled and tan. In a
-  // shallow dish of water and pebbles.
+  // Selaginella lepidophylla (redrawn 2026-12-30): its whole story in two plants side by side. On the left, a dry one
+  // curled up into a tight brown ball of rolled-in fronds, waiting on the sand; on the right, one that has had a drink,
+  // opened flat into a green rosette of lacy, branching fronds in a shallow dish of water.
   add("resurrection", { name: "Resurrection plant", zone: "dry", size: "s", box: [176, 100],
     fact: "When it dries out it curls into a brown ball and waits, for years if it has to. Add water and it opens green in a few hours." },
   (K) => {
-    const n = K.n, cx = 88, cy = 70;
-    const dish = `M40,80 C42,94 62,97 88,97 C114,97 134,94 136,80 Z`, rim = `M40,80 C40,74 62,71 88,71 C114,71 136,74 136,80 C136,85 114,88 88,88 C62,88 40,85 40,80Z`;
-    let s = `<ellipse cx="88" cy="97.6" rx="48" ry="2.4" fill="#5a3e2a" opacity=".16"/>` + K.F(dish, "#a9a194") + K.clip(dish, K.F("M110,70 H140 V100 H110Z", "#8f877b")) + K.outline(dish, K.OW * .75);
-    s += K.F(rim, "#7fb0b4") + K.outline(rim, K.FW * .85);
-    s += [[46, 80, 3], [130, 81, 2.8]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${n(r * .6)}" fill="#b9ab96" stroke="${K.INK}" stroke-width="${n(K.FW * .7)}"/>`).join("");
-    const fr = (a, L, col, light, vein, sq) => { const pts = arc([cx, cy], a, L, 10, 6).map(([x, y]) => [x, cy + (y - cy) * sq]);
-      return K.frond2(pts, { w: 9, n: Math.round(L / 7), depth: .46, lean: .6, col, light, vein }); };
-    // the outer ring still curled and tan (short, dry), the middle already open and green, all lying in a flat rosette
-    const ring = (as, L, c, sq) => as.map((a) => fr(a, L, c[0], c[1], c[2], sq)).join("");
-    // tan outer fronds curling up and inward (still half asleep), then the open green middle
-    const curlF = (a, L) => { const pts = arc([cx, cy], a, L, Math.cos(rad(a)) > 0 ? -150 : 150, 7).map(([x, y]) => [x, cy + (y - cy) * .6]);
-      return K.frond2(pts, { w: 8, n: 5, depth: .4, lean: .6, col: "#b4985e", light: "#c9b07a", vein: "#8a6e3e" }); };
-    s += [-160, -125, -55, -20].map((a) => curlF(a, 44)).join("");
-    s += ring([-172, -136, -90, -44, -8], 64, ["#4a7a41", "#679a52", "#36603a"], .48);
-    s += ring([164, 128, 52, 16], 58, ["#5b8e4c", "#80b064", "#3f6a3a"], .42);
-    s += ring([90, -112, -68], 34, ["#5b8e4c", "#80b064", "#3f6a3a"], .5);
-    s += [170, 10].map((a) => curlF(a, 36)).join("");
+    const n = K.n, S = sand(K, 88, 97, 86, 8);
+    let s = S.back;
+    // the shallow dish of water on the right
+    const dx = 112, dish = `M${dx - 54},80 C${dx - 52},94 ${dx - 32},97 ${dx},97 C${dx + 32},97 ${dx + 52},94 ${dx + 54},80 Z`, rim = `M${dx - 54},80 C${dx - 54},73 ${dx - 30},70 ${dx},70 C${dx + 30},70 ${dx + 54},73 ${dx + 54},80 C${dx + 54},86 ${dx + 30},89 ${dx},89 C${dx - 30},89 ${dx - 54},86 ${dx - 54},80Z`;
+    s += K.F(dish, "#a9a194") + K.clip(dish, K.F(`M${dx + 24},70 H${dx + 60} V100 H${dx + 24}Z`, "#8f877b")) + K.outline(dish, K.OW * .75);
+    s += K.F(rim, "#7fb0b4") + K.clip(rim, K.mini ? "" : K.L(`M${dx - 40},81 q6,-2 12,0 M${dx + 26},84 q6,-2 12,0`, "#a3cccd", 1, .9)) + K.outline(rim, K.FW * .85);
+    // the open rosette: lacy fronds lying flat (squashed for the view from above), each with two side branches
+    const cx = dx, cy = 76, sq = .46;
+    const lace = (pts, w, c) => K.frond2(pts.map(([x, y]) => [x, cy + (y - cy) * sq]), { w, n: Math.max(4, Math.round(K.along(pts, 20).len / 5)), depth: .58, lean: .55, col: c[0], light: c[1], vein: c[2], ow: K.FW * .4 });
+    const GR = [["#52864a", "#78ac62", "#36603a"], ["#64984f", "#8cbc6c", "#3f6a3a"]];
+    const frond = (a, L, c) => { const p = (u, aa, l) => [cx + Math.cos(rad(a)) * L * u + Math.cos(rad(aa)) * l, cy + Math.sin(rad(a)) * L * u + Math.sin(rad(aa)) * l];
+      let o = lace([p(.45, a, 0), p(.45, a + 38, L * .2), p(.45, a + 46, L * .36)], 5.4, c) + lace([p(.45, a, 0), p(.45, a - 38, L * .2), p(.45, a - 46, L * .36)], 5.4, c);
+      return o + lace([p(.08, a, 0), p(.5, a, 0), p(1, a + 6, 0)], 7, c); };
+    const list = [-168, -124, -80, -36, 8, 52, 96, 140].map((a, i) => [a, i % 2 ? 48 : 44, GR[i % 2]]);
+    list.sort((p, q) => Math.sin(rad(p[0])) - Math.sin(rad(q[0])));
+    list.forEach(([a, L, c]) => { s += frond(a, L, c); });
+    // the tight green middle, still a little curled
+    [-150, -90, -30, 30, 90, 150].forEach((a, i) => { s += lace([[cx, cy], [cx + Math.cos(rad(a)) * 9, cy + Math.sin(rad(a)) * 9], [cx + Math.cos(rad(a + 10)) * 17, cy + Math.sin(rad(a + 10)) * 17]], 5, ["#6a9e56", "#8fbe70", "#46733e"]); });
+    // the dry one on the left: a tight ball of fronds rolled inwards (a "rose of Jericho"): rings of curled frond
+    // backs, brown and dry, each with a scalloped edge, the innermost rolled tightest
+    const bx = 30, byy = 80, r = 19, TN = ["#a8844f", "#c4a26c", "#7f6136"], TL = ["#b8945e", "#d0b07a", "#8a6a3e"];
+    const lobe = (a, l, w, c) => { const base = [bx, byy + 2]; return K.petal(base, a, l, w, c[0], { shape: "round", band: c[1], bandK: .7, bandW: .62, ow: K.FW * .6, veins: K.mini ? 0 : 3, vein: c[2] }); };
+    s += `<ellipse cx="${bx}" cy="${byy + r * .82}" rx="${r}" ry="2" fill="#5a3e2a" opacity=".16"/>`;
+    const ring = (nP, l, w, rot, c) => { const L = []; for (let i = 0; i < nP; i++) L.push(rot + 360 * i / nP); L.sort((p, q) => Math.sin(rad(p)) - Math.sin(rad(q))); return L.map((a) => lobe(a, l, w, c)).join(""); };
+    s += ring(8, r, r * .62, -90, TN) + ring(6, r * .72, r * .5, -60, TL) + ring(4, r * .44, r * .36, -45, TN);
+    s += S.front(40, 4, 30);
     return s;
   });
 

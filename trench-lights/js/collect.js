@@ -233,8 +233,8 @@
     });
     const m = modal("tlcBook", `<section class="tlc-book" role="dialog" aria-labelledby="tlcBookH">
       <div class="tlc-top"><button type="button" class="btn" data-close>Back</button><h2 id="tlcBookH">Sea friends</h2></div>
-      <p class="tlc-count">${got} of ${all.length} found</p>
-      <p class="tlc-odds">A friend's bubble turns up about one layout in three, never three in a row without. Pop a match beside it, or drop it. Always someone new until you have them all.</p>
+      <p class="tlc-count">${got} of ${all.length} found here</p>
+      <p class="tlc-odds">${museum ? `The museum's aquarium has 100 sea friends: these ${all.length}, and ${100 - all.length} more from Two by Two. ` : ""}A friend's bubble turns up about one layout in three, never three in a row without. Pop a match beside it, or drop it. Always someone new until you have them all.</p>
       ${h}
       ${museum ? `<a class="btn tlc-museum" href="../arcade/museum.html#aquarium">See them in the museum's aquarium</a>` : ""}
       <div class="card-btns"><button type="button" class="btn primary" data-close>Back to the dive</button></div></section>`, "tlc-book-wrap");

@@ -15,6 +15,7 @@ One file of data and a shared kit; each group of drawings in its own file, so he
 | `trench-lights/js/creatures-3.js` | group 3, soft and shelled (13) |
 | `trench-lights/js/creatures-4.js` | group 4, the Sunlit Reef (14) and the Kelp Forest (8): the expansion to 100 (2026-12-30) |
 | `trench-lights/js/creatures-5.js` | group 5: the Open Ocean (8) and ten more from the deep; each friend brings its own data with its drawing |
+| `trench-lights/js/creatures-6.js` | group 6: the blue tang and the yellow boxfish (Sunlit Reef), the last two of the aquarium's 100 (11 Two by Two + 89 here) |
 | `trench-lights/js/collect.js` | the game side: the special bubble, the odds, the found moment, the card, the book |
 | `house/js/sea-kit.js` | `window.SEA_KIT`: the house sea style's drawing kit, shared by the deep-sea friends and museum-fish.js |
 | `trench-lights/tools/story-sheet.html` | the review sheet in the house style: big, in the bubble, the R2 reference. `?group=1`, `?ids=a,b` |

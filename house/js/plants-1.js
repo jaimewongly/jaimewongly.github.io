@@ -86,7 +86,7 @@
     [[-4, -126, 80, 50], [4, -54, 80, 50], [0, -92, 78, 22]].forEach(([bx, a, L, d]) => { s += frond(bx, a, L, d, FANB); });
     [[-6, -148, 78, 66], [6, -32, 78, 66], [-2, -110, 74, 38], [2, -72, 74, 38]].forEach(([bx, a, L, d]) => { s += frond(bx, a, L, d, FAN); });
     s += P.front;
-    s += frond(-12, -172, 66, 78, FAN) + frond(12, -8, 66, 78, FAN);
+    s += frond(-12, -170, 62, 44, FAN) + frond(12, -10, 62, 44, FAN);
     return s;
   });
 
@@ -412,29 +412,41 @@
   });
 
   // ---------------------------------------------------------------- Spanish moss
-  // Tillandsia usneoides: long grey-green festoons of tiny curly leaves draped over a short branch, which hangs on two
-  // wires. Each festoon is one soft tapering drape with curls in it, some loose strands beside.
+  // Tillandsia usneoides (redrawn 2026-12-30): long silvery grey-green FESTOONS draped over a short branch, which hangs
+  // on two wires. Silhouette first: each festoon is one soft tapering drape (a ribbon of tangled curly strands), its
+  // edge crinkled into little curls; some swing in loops from one point of the branch to another with more drapes
+  // hanging from the loop. A few loose strands beside. Back drapes a shade darker.
   add("spanishmoss", { name: "Spanish moss", zone: "canopy", size: "m", hang: true, box: [210, 190], fact: "Not a moss at all, but a cousin of the pineapple. It drapes over tree branches like a soft grey shawl and drinks from fog and rain." }, (K) => {
-    // round 3: thin wiry grey-green strands (each a fine inked line) in loose curly tangles of different lengths,
-    // some hanging, some draped in loops from one point of the branch to another, mostly air between them
     let s = hanger(K, 105, [[48, 34], [162, 30]]);
-    const GR = ["#a3b39a", "#8b9c84"];
-    // a curly strand: the path wanders down with small loops along it (a stretched coil)
-    const curl = (pts, r, w) => { const R = K.along(pts, 60), n = Math.max(12, Math.round(R.len / 2.2)), q = [];
-      for (let i = 0; i <= n; i++) { const u = i / n, a = R.at(u), ph = u * R.len / 9.5 * Math.PI * 2 + Math.sin(u * 7) * 1.4, rr = r * .75 * (u < .06 ? u / .06 : 1) * (.7 + .3 * Math.sin(u * 13));
-        q.push([a.p[0] + a.nm[0] * Math.cos(ph) * rr + a.T[0] * Math.sin(ph) * rr * .8, a.p[1] + a.nm[1] * Math.cos(ph) * rr + a.T[1] * Math.sin(ph) * rr * .8]); }
-      const d = K.sm(q, false); return K.L(d, K.INK, (K.mini ? 2.8 : 2.1) * w, 1) + K.L(d, GR[w > 1 ? 1 : 0], (K.mini ? 1.4 : 1) * w, 1); };
-    const hang = (x, y, L, sway, r) => curl([[x, y], [x + sway * .5, y + L * .4], [x - sway * .3, y + L * .75], [x + sway * .4, y + L]], r, 1);
-    const loop = (x0, x1, y, sag, r) => curl([[x0, y], [x0 + (x1 - x0) * .25, y + sag * .8], [(x0 + x1) / 2, y + sag], [x1 - (x1 - x0) * .25, y + sag * .8], [x1, y - 2]], r, 1);
+    const FR = ["#a9b7a2", "#c6d0bd", "#7c8b76"], BK = ["#8f9e88", "#a9b6a2", "#6c7a66"];
+    const hsh = (i) => { const x = Math.sin(i * 91.7 + 13.1) * 43758.5; return x - Math.floor(x); }, mix = PK.mix, off = (a, s, h) => [a.p[0] + a.nm[0] * s * h, a.p[1] + a.nm[1] * s * h];
+    // a drape along pts, w wide at the top (w1 at the end), its edges crinkled into small curls
+    const drape = (pts, w, w1, c, seed) => { const R = K.along(pts, 60), N = Math.max(16, Math.round(R.len / (K.mini ? 3.4 : 2.2))), A = [], B = [], fr = K.mini ? 4.6 : 3.2;
+      for (let i = 0; i <= N; i++) { const u = i / N, a = R.at(u), hw = (w + (w1 - w) * Math.pow(u, .55)) / 2, ph = u * R.len / fr;
+        A.push(off(a, 1, hw + Math.abs(Math.sin(ph + seed)) * (K.mini ? 1.8 : 1.6))); B.push(off(a, -1, hw + Math.abs(Math.sin(ph * 1.13 + seed * 2)) * (K.mini ? 1.8 : 1.6))); }
+      const e = R.at(1), tip = [e.p[0] + e.T[0] * 2, e.p[1] + e.T[1] * 2], d = K.sm(A.concat([tip], B.reverse()));
+      let inside = K.F("M" + R.P.map(K.pt).join(" L") + " L" + R.P.slice().reverse().map((q, i) => K.pt(off(R.at(1 - i / R.N), 1, w * 2))).join(" L") + "Z", c[1], .9);
+      // tangled curly strands inside: little loops in the dark and light tones running down the drape
+      if (!K.mini) { let dk = "", lt = ""; const n = Math.round(R.len / 5);
+        for (let i = 1; i < n; i++) { const u = i / n, a = R.at(u), hw = (w + (w1 - w) * Math.pow(u, .55)) / 2, k = (hsh(i + seed * 7) - .5) * 1.4, q = off(a, 1, k * hw), r = 1.4 + hsh(i * 3 + seed) * .8;
+          const arc1 = `M${K.n(q[0] - r)},${K.n(q[1])} q${K.n(r)},${K.n(r * 1.4)} ${K.n(r * 2)},0 q${K.n(-r * .4)},${K.n(-r)} ${K.n(-r)},${K.n(-r * .2)} `; if (i % 2) dk += arc1; else lt += arc1; }
+        inside += K.L(dk, c[2], .8, .85) + K.L(lt, mix(c[1], "#fffdf8", .35), .8, .85); }
+      return K.F(d, c[0]) + K.clip(d, inside) + K.outline(d, K.FW * (K.mini ? .6 : .5)); };
+    const strand = (pts, c) => { const d = K.sm(pts, false); return K.L(d, K.INK, K.mini ? 2.6 : 1.9, 1) + K.L(d, c[0], K.mini ? 1.3 : .9, 1); };
+    const hang = (x, y, L, sway, w, c, seed) => { const e = [x + sway * .4, y + L - 3]; return drape([[x, y], [x + sway * .5, y + L * .35], [x - sway * .3, y + L * .72], [x + sway * .4, y + L]], w, 1.4, c, seed); };
+    const loop = (x0, x1, y, sag, w, c, seed) => drape([[x0, y], [x0 + (x1 - x0) * .22, y + sag * .8], [(x0 + x1) / 2, y + sag], [x1 - (x1 - x0) * .22, y + sag * .8], [x1, y - 2]], w, w * .8, c, seed);
     const br = K.tubeD([[30, 38], [70, 32], [110, 36], [160, 30], [182, 28]], 11, 7.4);
-    // behind the branch: a few long strands and a loop, a shade darker
-    s += curl([[60, 36], [64, 80], [58, 120]], 2.2, 1.2) + curl([[136, 34], [132, 90], [140, 140]], 2.2, 1.2) + loop(84, 120, 38, 40, 2);
+    // behind the branch: darker drapes
+    s += hang(62, 36, 112, 8, 20, BK, 1) + hang(136, 33, 124, -8, 22, BK, 2) + hang(170, 30, 74, 6, 14, BK, 3) + hang(88, 38, 70, -5, 16, BK, 4);
     s += K.F(br, "#8a6446") + K.clip(br, K.F("M20,36 H200 V52 H20Z", "#76523a", .8) + K.L("M38,35 q10,-2 18,0 M64,32 l6,1 M96,35 q12,-3 24,0 M132,32 q10,-2 18,-2 M156,30 l6,-1", "#5e3e28", K.mini ? 1.4 : 1.1, .9) + (K.mini ? "" : `<ellipse cx="88" cy="34" rx="3" ry="1.8" fill="none" stroke="#5e3e28" stroke-width="1"/>`)) + K.outline(br, K.FW * .9);
     s += K.stem([[70, 32], [78, 20], [84, 16]], 4, 3, "#8a6446");
-    // in front: tangles of strands of different lengths, two or three from each point, and a few loops
-    [[40, 40, 118, 6], [44, 40, 84, -5], [38, 41, 60, 4], [96, 40, 150, -6], [100, 40, 104, 6], [92, 41, 70, -4], [146, 36, 112, 6], [150, 36, 76, -6], [176, 32, 64, 4], [172, 33, 40, -3]]
-      .forEach(([x, y, L, sw], i) => { if (K.mini && i % 3 === 2) return; s += hang(x, y, L, sw, 2.4); });
-    s += loop(44, 94, 42, 26, 2.2) + loop(104, 148, 40, 34, 2.2);
+    // the moss draped over the top of the branch, so it hangs FROM it
+    [[34, 32, 18], [92, 31, 22], [148, 27, 22]].forEach(([x, y, w], i) => { s += drape([[x, y + 3], [x + w * .5, y - 1], [x + w, y + 4]], 6, 5, FR, 9 + i); });
+    // in front: drapes of different lengths and two loops with drapes hanging from them, plus a few loose strands
+    s += loop(42, 96, 42, 26, 8, FR, 5) + loop(104, 150, 40, 34, 8, FR, 6);
+    s += hang(69, 66, 74, -6, 12, FR, 7) + hang(127, 72, 80, 7, 13, FR, 8);
+    [[40, 40, 128, 6, 18], [100, 40, 138, -7, 22], [156, 36, 110, 6, 18], [180, 32, 60, -4, 12]].forEach(([x, y, L, sw, w], i) => { s += hang(x, y, L, sw, w, FR, 11 + i); });
+    if (!K.mini) s += strand([[112, 40], [116, 70], [110, 100], [114, 120]], FR) + strand([[30, 40], [26, 62], [30, 84]], FR);
     return s;
   });
 

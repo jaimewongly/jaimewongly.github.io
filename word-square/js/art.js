@@ -106,29 +106,80 @@
   // an empty soil square: a small seed dimple
   function hole(x, y) { return `<ellipse cx="${x}" cy="${y + 2}" rx="11" ry="8" fill="${SOIL.fleck}"/><path d="M${x - 9} ${y - 2}a10 7 0 0 1 18 0" stroke="#9a6c48" stroke-width="2.4" fill="none" stroke-linecap="round"/>`; }
 
-  // ---------- the page wall: a flagstone patio with moss and clover between the stones ----------
+  // ---------- the page wall: a flagstone patio in a garden, seen from above ----------
+  // mixed warm flagstones with speckles and worn edges, moss and creeping thyme in the cracks, clover and daisies,
+  // fallen petals, terracotta pots round the edges and a lush flower bed along the foot. The stones keep close tones
+  // so the patio stays calmer than the bed.
   function wall(w, h, seed = 7) {
     const r = rngOf(seed);
     let s = `<rect width="${w}" height="${h}" fill="#7f9a4e"/>`;
-    const STONE = ["#d6a982", "#d1a37b", "#dbae88", "#cfa07a"];   // close tones, so the patio stays calm behind the bed
-    const cell = 104;
+    const STONE = ["#d6a982", "#d1a37b", "#dbae88", "#cfa07a", "#d8b08e", "#cba383", "#dfb48c"];
+    const cell = 104, stones = [];
     for (let y = -cell / 2, row = 0; y < h + cell; y += cell * 0.86, row++) {
       for (let x = (row % 2 ? -cell / 2 : 0) - 10; x < w + cell; x += cell) {
-        const cx = x + (r() - 0.5) * 14, cy = y + (r() - 0.5) * 12, n = 6 + ((r() * 3) | 0);
-        let d = "";
-        for (let k = 0; k < n; k++) {
-          const a = (k / n) * Math.PI * 2 + r() * 0.4, rr = cell * (0.4 + r() * 0.08);
-          d += `${k ? "L" : "M"}${f1(cx + Math.cos(a) * rr)} ${f1(cy + Math.sin(a) * rr * 0.9)}`;
+        const cx = x + (r() - 0.5) * 14, cy = y + (r() - 0.5) * 12, n = 6 + ((r() * 3) | 0), k = 0.4 + r() * 0.08;
+        let d = "", pts = [];
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2 + r() * 0.4, rr = cell * (k + r() * 0.06);
+          pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.9]);
         }
-        s += `<path d="${d}Z" fill="${STONE[(r() * STONE.length) | 0]}" stroke="#b88a60" stroke-width="1.8" stroke-linejoin="round"/>`;
-        if (r() < 0.4) s += `<path d="M${f1(cx - 14)} ${f1(cy + 4)}q10 -6 22 -2" stroke="#c4946a" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+        pts.forEach(([px, py], i) => { d += `${i ? "L" : "M"}${f1(px)} ${f1(py)}`; });
+        stones.push([cx, cy, pts]);
+        s += `<path d="${d}Z" fill="${STONE[(r() * STONE.length) | 0]}" stroke="#a87c55" stroke-width="2.2" stroke-linejoin="round"/>`;
+        // a lighter worn top face inset in the stone, so each flag has a little thickness
+        let d2 = "";
+        pts.forEach(([px, py], i) => { d2 += `${i ? "L" : "M"}${f1(cx + (px - cx) * 0.8 - 2)} ${f1(cy + (py - cy) * 0.8 - 3)}`; });
+        if (r() < 0.55) s += `<path d="${d2}Z" fill="#e2bb94" opacity="0.55"/>`;
+        // speckles, a crack or a worn dip
+        const t = r();
+        for (let q = 0; q < 4; q++) s += `<circle cx="${f1(cx + (r() - 0.5) * 60)}" cy="${f1(cy + (r() - 0.5) * 50)}" r="${f1(1.2 + r() * 1.4)}" fill="#b98c63"/>`;
+        if (t < 0.3) s += `<path d="M${f1(cx - 18)} ${f1(cy + 6)}l10 -6l8 4l12 -8" stroke="#b0835a" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+        else if (t < 0.5) s += `<path d="M${f1(cx - 14)} ${f1(cy + 4)}q10 -6 22 -2" stroke="#c4946a" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
       }
     }
-    // clover and little daisies in the cracks
-    for (let k = 0; k < Math.round((w * h) / 14000); k++) {
-      const x = r() * w, y = r() * h;
-      if (r() < 0.6) s += [0, 120, 240].map((a) => `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${a + r() * 20})"><path d="M0 0C-6 -4 -6 -12 0 -12C6 -12 6 -4 0 0Z" fill="#8cbc62" stroke="${O}" stroke-width="1.6"/></g>`).join("");
-      else s += flower(x, y, 7, 1);
+    // moss cushions and creeping thyme tucked against stone edges
+    for (const [cx, cy, pts] of stones) {
+      if (r() < 0.45) {
+        const [px, py] = pts[(r() * pts.length) | 0], mx = px + (px - cx) * 0.08, my = py + (py - cy) * 0.08, k = 0.7 + r() * 0.6;
+        s += `<path transform="translate(${f1(mx)} ${f1(my)}) scale(${f1(k)})" d="M-14 2q-2 -9 6 -10q2 -7 10 -5q7 -4 11 3q7 1 5 9q2 6 -5 8q-5 5 -12 2q-8 3 -12 -2q-6 -1 -3 -5z" fill="${r() < 0.5 ? "#6f8f3e" : "#89a94e"}" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>`;
+        if (r() < 0.5) for (let q = 0; q < 4; q++) s += `<circle cx="${f1(mx + (r() - 0.5) * 18 * k)}" cy="${f1(my + (r() - 0.5) * 12 * k)}" r="2" fill="${r() < 0.5 ? "#d6a6e0" : "#f6e3a0"}"/>`;
+      }
+    }
+    // clover, little daisies and fallen petals between the stones
+    for (let k = 0; k < Math.round((w * h) / 11000); k++) {
+      const x = r() * w, y = r() * h, t = r();
+      if (t < 0.5) s += [0, 120, 240].map((a) => `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${a + r() * 20})"><path d="M0 0C-6 -4 -6 -12 0 -12C6 -12 6 -4 0 0Z" fill="#8cbc62" stroke="${O}" stroke-width="1.6"/></g>`).join("");
+      else if (t < 0.75) s += flower(x, y, 7, r() < 0.7 ? 1 : 4);
+      else s += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="5" ry="3" transform="rotate(${f1(r() * 180)} ${f1(x)} ${f1(y)})" fill="${r() < 0.5 ? "#f3a0ae" : "#fbe7c6"}" stroke="${O}" stroke-width="1.2"/>`;
+    }
+    // terracotta pots, seen from above: a rim, dark soil and a plant
+    const pot = (x, y, k, kind) => {
+      let o = `<g transform="translate(${f1(x)} ${f1(y)}) scale(${f1(k)})"><ellipse cx="3" cy="5" rx="34" ry="32" fill="#5a3e2a" opacity="0.16"/><circle r="32" fill="#c9774a" stroke="${O}" stroke-width="3"/><circle r="25" fill="#6e4a30" stroke="#a85f38" stroke-width="3"/><path d="M-24 -14a28 28 0 0 1 20 -16" stroke="#e09a6c" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
+      if (kind === 0) { for (let i = 0; i < 6; i++) o += leaf(0, 0, i * 60 + 15, 24, 13); o += flower(0, 0, 11, 0) + flower(10, 8, 8, 2); }
+      else if (kind === 1) { for (let i = 0; i < 8; i++) o += `<g transform="rotate(${i * 45})"><path d="M0 0C-4 -8 -3 -18 0 -24C3 -18 4 -8 0 0Z" fill="#8aa66a" stroke="${O}" stroke-width="1.6"/></g>`; o += `<circle r="5" fill="#a98bd6" stroke="${O}" stroke-width="1.4"/>`; for (let i = 0; i < 5; i++) o += `<circle cx="${f1(Math.cos(i * 1.3) * 14)}" cy="${f1(Math.sin(i * 1.3) * 14)}" r="3.4" fill="#a98bd6" stroke="${O}" stroke-width="1.2"/>`; }
+      else { for (let i = 0; i < 5; i++) o += leaf(0, 0, i * 72 - 10, 22, 14, { c: "#5f8d4f", l: "#7aa865", d: "#46703d" }); o += flower(0, 0, 12, 4, 8); }
+      return o + `</g>`;
+    };
+    const pk = Math.max(0.95, Math.min(1.25, w / 480));
+    s += pot(26 * pk, h * 0.22, pk, 0) + pot(w - 30 * pk, h * 0.25, pk * 0.85, 1);
+    if (w > 600) s += pot(w * 0.08, h * 0.55, pk, 2) + pot(w * 0.92, h * 0.5, pk, 0) + pot(w * 0.12, h * 0.8, pk * 0.8, 1) + pot(w * 0.88, h * 0.82, pk * 0.85, 2);
+    // big leafy clumps spilling in from the sides (hosta and fern, seen from above), half off the screen
+    const clump = (x, y, k, fern) => {
+      let o = `<g transform="translate(${f1(x)} ${f1(y)}) scale(${f1(k)})">`;
+      const col = fern ? { c: "#6c9a48", l: "#86b45c", d: "#4f7f37" } : { c: "#5f8d4f", l: "#7fae62", d: "#46703d" };
+      for (let i = 0; i < 9; i++) o += leaf(0, 0, i * 40 + r() * 16, fern ? 46 : 40, fern ? 14 : 26, col);
+      return o + `</g>`;
+    };
+    for (let y = h * 0.3 + r() * 40, i = 0; y < h * 0.85; y += 170 + r() * 90, i++) s += clump(i % 2 ? w + 6 : -6, y, pk * (0.85 + r() * 0.3), i % 3 === 1) + clump(i % 2 ? -8 : w + 8, y + 80, pk * (0.75 + r() * 0.3), i % 3 !== 1);
+    // the flower bed along the foot: a soil edge with leafy clumps and blooms, seen from above
+    const fy = h - Math.min(96, h * 0.11);
+    let edge = `M-10 ${f1(fy)}`;
+    for (let x = -10; x < w + 30; x += 30) edge += `Q${f1(x + 15)} ${f1(fy - 10 - r() * 6)} ${f1(x + 30)} ${f1(fy)}`;
+    s += `<path d="${edge}V${h + 10}H-10Z" fill="#6e4a30" stroke="${O}" stroke-width="3"/>`;
+    for (let x = 4; x < w + 10; x += 22 + r() * 16) {
+      const y = fy + 10 + r() * 22, kind = (r() * 5) | 0;
+      for (let i = 0; i < 4; i++) s += leaf(x, y, i * 90 + r() * 40, 20 + r() * 6, 12);
+      if (kind < 4) s += flower(x + (r() - 0.5) * 6, y - 2, 9 + r() * 3, kind === 3 ? 3 : kind);
     }
     return s;
   }

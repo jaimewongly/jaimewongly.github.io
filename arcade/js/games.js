@@ -327,16 +327,16 @@ window.ARCADE_ORDER = [
 window.ARCADE_GAMES = [
   // SLIDING VINES (2026-12-30): letter vines hang from a pergola; slide each up or down until every row in the frame reads
   // a word. Endless (Easy 3 rows of 4, Medium 4 of 5, Hard 5 of 5), one answer each. Saves in sliding-vines-v1: stats =
-  // { <diff>: { solved, clean } } (clean = no hints), games = the trellis in play per difficulty; sliding-vines.found =
-  // the Conservatory plants won (house/js/plant-reward.js).
+  // { <diff>: { solved, clean } } (clean = no hints), games = the trellis in play per difficulty; the plants it
+  // finds go in the shared plant book plants.found (house/js/plant-reward.js; the old sliding-vines.found is merged in).
   { id: "sliding-vines", name: "Sliding Vines", url: "/sliding-vines/", img: "img/sliding-vines.jpg", saves: ["sliding-vines"], blurb: "Slide the letter vines up and down the garden trellis until every row across spells a word.", color: "#cfe0b8", tags: ["puzzle"],
     read: (s) => { const d = s.json("sliding-vines-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0), c = st.reduce((a, x) => a + (x.clean | 0), 0);
       return { stats: [n && `${n} solved`, c && `${c} with no hints`], cont: s.vals(d.games).some((g) => g && !g.solved && (g.moves | 0) > 0) }; } },
   // WORD SQUARE GARDEN (2026-12-30): plant the letter seeds in a garden bed so every row across and every column down is a
   // word (Easy 3x3, Medium 4x4, Hard 5x5 with little box hedges in the corners). Endless, one answer each. Saves in
-  // word-square-v1: stats = { <diff>: { solved, clean } }, games = the bed in play per difficulty; word-square.found =
-  // the Conservatory plants won (house/js/plant-reward.js).
+  // word-square-v1: stats = { <diff>: { solved, clean } }, games = the bed in play per difficulty; the plants it
+  // finds go in the shared plant book plants.found (house/js/plant-reward.js; the old word-square.found is merged in).
   { id: "word-square", name: "Word Square Garden", url: "/word-square/", img: "img/word-square.jpg", saves: ["word-square"], blurb: "Plant the letter seeds in the garden bed so every row across and every column down spells a word.", color: "#eac2b3", tags: ["puzzle"],
     read: (s) => { const d = s.json("word-square-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0), c = st.reduce((a, x) => a + (x.clean | 0), 0);
@@ -344,7 +344,7 @@ window.ARCADE_GAMES = [
   // GARDEN STRANDS (2026-12-30): a plot of letters and a theme on its seed packet; trace the theme words snaking through
   // the grid (every letter used once), and the one long spanning word from side to side. Endless (Easy 5x6, Medium 6x7,
   // Hard 6x8). Saves in garden-strands.v1: grown = { easy: n, medium: n, hard: n } (plots finished), games = the plot in
-  // play for each difficulty (found = theme words grown). garden-strands.found: a plant per plot, for the Conservatory.
+  // play for each difficulty (found = theme words grown). A plant per plot, in the shared plant book plants.found.
   { id: "garden-strands", name: "Garden Strands", url: "/garden-strands/", img: "img/garden-strands.jpg", saves: ["garden-strands."], blurb: "A plot of letters with a theme on its seed packet. Trace the theme words woven through it until every letter blooms.", color: "#cbe1b7", tags: ["puzzle"],
     read: (s) => { const d = s.json("garden-strands.v1") || {}, n = s.vals(d.grown).reduce((a, x) => a + (+x || 0), 0);
       return { stats: [n && `${n} plot${n === 1 ? "" : "s"} grown`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.found) && g.found.length > 0) }; } },
@@ -504,9 +504,10 @@ window.ARCADE_GAMES = [
   // VINE WEAVER (2026-12-30): drag one vine from its pot across a garden trellis, wrapping every peg once (a Hamiltonian
   // path): turn at the knots, end at the bud, no way across a missing slat. Endless (Easy 4x5, Medium 5x6, Hard 6x7). Each
   // finished trellis finds a plant for the Conservatory. Saves in vine-weaver.v1: wins = { diff: n }, best = { diff: ms },
-  // games = the trellis in play per difficulty ({ p, path, t, won }); vine-weaver.found = plant ids found.
+  // games = the trellis in play per difficulty ({ p, path, t, won }); its plants go in the shared plant book plants.found.
   { id: "vine-weaver", name: "Vine Weaver", url: "/vine-weaver/", img: "img/vine-weaver.jpg", saves: ["vine-weaver."], blurb: "Grow one leafy vine across the garden trellis, wrapping every peg once, and find a plant for the Conservatory.", color: "#e8ccb0", tags: ["puzzle"],
-    read: (s) => { const d = s.json("vine-weaver.v1") || {}, f = s.json("vine-weaver.found"), n = s.vals(d.wins).reduce((a, x) => a + (x | 0), 0), p = Array.isArray(f) ? f.length : 0;
+    read: (s) => { const d = s.json("vine-weaver.v1") || {}, f = s.json("plants.found"), old = s.json("vine-weaver.found"), n = s.vals(d.wins).reduce((a, x) => a + (x | 0), 0),
+      p = f && f.from && typeof f.from === "object" ? s.vals(f.from).filter((g) => g === "vine-weaver").length : Array.isArray(old) ? old.length : 0;
       return { stats: [n && `${n} trellis${n === 1 ? "" : "es"} woven`, p && `${p} plant${p === 1 ? "" : "s"} found`], cont: s.vals(d.games).some((g) => g && !g.won && Array.isArray(g.path) && g.path.length > 1) }; } },
   // RAIN GARDEN (2026-12-29): set down watering cans on a hillside garden; the water runs along the arrows and every
   // flower bed needs exactly its number of drops (Jaime's pick, version A "counting"). Endless. Saves in rain-garden-v1:
@@ -560,10 +561,10 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("music-box-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0), b = Array.isArray(d.book) ? d.book.length : 0;
       return { stats: [n && `${n} solved`, b && `${b} in the tune book`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.hist) && g.hist.length > 0) }; } },
-  // CLOCKWORK WORKSHOP (2026-12-29): put gears from the tray on the pegboard's pegs so every clock turns its own way at its
+  // CLOCKWORK WORKSHOP (2026-12-29): put gears from the tray on the pegboard's pegs so every clock turns at its
   // own speed, then turn the crank to test. Endless. Saves in clockwork-workshop-v1: stats = { "<size>-<diff>": { solved } },
   // games = the wall in play for each size and difficulty (place = the gear on each peg, hist = undo steps).
-  { id: "clockwork-workshop", name: "Clockwork Workshop", url: "/clockwork-workshop/", img: "img/clockwork-workshop.jpg", saves: ["clockwork-workshop-"], blurb: "Put the gears on the pegs so every clock turns the right way at the right speed, then turn the crank.", color: "#e3c6bf", tags: ["puzzle"],
+  { id: "clockwork-workshop", name: "Clockwork Workshop", url: "/clockwork-workshop/", img: "img/clockwork-workshop.jpg", saves: ["clockwork-workshop-"], blurb: "Put the gears on the pegs so every clock turns at the right speed, then turn the crank.", color: "#e2d6c1", tags: ["puzzle"],
     read: (s) => { const d = s.json("clockwork-workshop-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0);
       return { stats: [n && `${n} ${n === 1 ? "wall" : "walls"} finished`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.place) && g.place.some(Boolean)) }; } },
@@ -856,7 +857,7 @@ window.ARCADE_GAMES = [
   // time; green = right spot, gold = in a word through that tile, elsewhere. Endless generated flowers, each built
   // backward from its answer with the fewest swaps worked out exactly. Each bloom finds a plant for the Conservatory.
   // Saves in hanagrams-v1: stats = { "<diff>": { bloomed, perfect } }, games = the flower in play per difficulty;
-  // hanagrams.found = the plant ids found (for the Conservatory room).
+  // its plants go in the shared plant book plants.found (house/js/plant-reward.js).
   { id: "hanagrams", name: "Hanagrams", url: "/hanagrams/", img: "img/hanagrams.jpg", saves: ["hanagrams"], blurb: "Swap the mixed-up letters of a flower of crossing words until every word is right and it blooms.", color: "#cdddb0", tags: ["puzzle"],
     read: (s) => { const d = s.json("hanagrams-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.bloomed | 0), 0), f = st.reduce((a, x) => a + (x.perfect | 0), 0);

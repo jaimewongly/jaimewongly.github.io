@@ -30,10 +30,10 @@
   };
   ROOMS.lounge = { kind: null, name: "Jazz Lounge", sub: "the house band, live", hint: "During the house tunes, tap a friend for a solo. Tap Next for another song: every song you've played in Jazz Jam can be requested too." };
   // the Dinosaur Hall (2026-12-27): Hoodoo Digs' dinosaurs, fossils and gems, in a tall gallery (js/museum-dino.js)
-  ROOMS.dinohall = { kind: "fossil", name: "Dinosaur Hall", things: "finds", plaque: "The fossil book", game: "Hoodoo Digs", hint: "Tap a plate or a find for its plaque, and a finished skeleton to see it dance." };
-  // the Conservatory (2026-12-30): the house's plant drawings in a tall glasshouse (js/museum-conservatory.js). No game finds
-  // plants yet, so by default every plant is on show as the Conservatory's own collection (museum-data.js)
-  ROOMS.conservatory = { kind: "plant", name: "Conservatory", things: "plants", plaque: "The plant book", game: "the Conservatory", hint: "Tap a plant for its plaque." };
+  ROOMS.dinohall = { kind: "fossil", name: "Dinosaur Hall", things: "creatures", plaque: "The fossil book", game: "Hoodoo Digs", hint: "Tap a plate or a find for its plaque, and a finished skeleton to see it dance." };
+  // the Conservatory (2026-12-30): the house's plant drawings in a tall glasshouse (js/museum-conservatory.js). The five
+  // plant games fill ONE shared plant book (plants.found, house/js/plant-reward.js); a plant not grown yet is a seed
+  ROOMS.conservatory = { kind: "plant", name: "Conservatory", things: "plants", plaque: "The plant book", game: "the plant games", hint: "Tap a plant for its plaque." };
   const CV = window.MUSEUM_CONS;
   const ORDER = ["aquarium", "cafe", "bugzoo"];   // the collections (the Jazz Lounge's card comes after them)
   // the Bug Zoo's giant tree (update 2): js/museum-bugzoo.js runs the room (the old zoo below stays as its fallback)
@@ -53,8 +53,8 @@
     : `<img src="${esc(it.img)}" alt="" loading="lazy" decoding="async">`;
   function fossilArt(id, ghost) { try { return window.FOSSIL_ART ? window.FOSSIL_ART.find(id, { ghost }).replace(/^<svg /, ghost ? '<svg class="mu-ghost mu-fos" ' : '<svg class="mu-fos" ') : "<svg viewBox=\"0 0 10 10\"></svg>"; } catch (e) { return "<svg viewBox=\"0 0 10 10\"></svg>"; } }
   const countLine = (room) => { const c = D.count(ROOMS[room].kind);
-    if (room === "conservatory" && D.collection && D.collection()) return `${c.of} plants on show`;
-    if (room === "aquarium") { const d = D.count("deep"); if (d.of) return `sea friends ${c.got} of ${c.of} · the deep ${d.got} of ${d.of}`; }
+    if (room === "conservatory") return D.collection && D.collection() ? `${c.of} plants on show` : `${c.got} of ${c.of} grown`;
+    if (room === "aquarium") { const d = D.count("deep"); if (d.of) return `${c.got + d.got} of ${c.of + d.of} sea friends`; }
     return `${c.got} of ${c.of} ${ROOMS[room].things}`; };
   // the room's whole list: the aquarium shows the Trench Lights friends under its sea friends
   const roomList = (id) => id === "aquarium" ? D.shown("fish").concat(D.shown("deep")) : D.shown(ROOMS[id].kind);
@@ -222,7 +222,7 @@
     const cvNew = !isTried("conservatory", "visit"), pc = cnt.plant;
     $("mu-cards").innerHTML = (CV ? `<button type="button" class="mu-door-card mu-wing mu-cons-card" data-room="conservatory" aria-label="Go into the Conservatory, ${coll ? `${pc[1]} plants` : `${pc[0]} of ${pc[1]} grown`}${cvNew ? ", new" : ""}">
       <span class="pic" style="background:#cfe5d6">${CV.thumb()}</span><span class="tx"><b>Conservatory</b><small>${coll ? `${pc[1]} plants` : `${pc[0]} of ${pc[1]}`}</small></span>${cvNew ? `<i class="mu-new" aria-hidden="true">New</i>` : ""}</button>` : "")
-      + `<button type="button" class="mu-door-card mu-dino-card${CV ? " mu-wing" : ""}" data-room="dinohall" aria-label="Go into the Dinosaur Hall, ${fc[0]} of ${fc[1]} found${fresh ? ", new" : ""}">
+      + `<button type="button" class="mu-door-card mu-dino-card${CV ? " mu-wing" : ""}" data-room="dinohall" aria-label="Go into the Dinosaur Hall, ${fc[0]} of ${fc[1]} creatures found${fresh ? ", new" : ""}">
       <span class="pic">${skull}</span><span class="tx"><b>Dinosaur Hall</b><small>${CV ? "" : "the new wing · "}${fc[0]} of ${fc[1]} found</small></span>${CV ? "" : `<span class="go">Go in${A.ICON.next}</span>`}${fresh ? `<i class="mu-new" aria-hidden="true">New</i>` : ""}</button>`
       + ORDER.map((id) => `<button type="button" class="mu-door-card" data-room="${id}">
       <span class="pic" style="background:${{ aquarium: "#cfeaf7", cafe: "#ffe9c4", bugzoo: "#dcefc4" }[id]}">${{ aquarium: F.draw("clownfish"), cafe: cakeUrl(1) ? `<img src="${cakeUrl(1)}" alt="">` : "", bugzoo: `<img src="../beetle-match/img/beetles/golden.svg" alt="">` }[id]}</span><b>${ROOMS[id].name}</b><small>${id === "aquarium" ? `${cnt.fish[0]} of ${cnt.fish[1]}` : countLine(id).replace(/ of (\d+) .*/, " of $1")}<i> ${ROOMS[id].things}</i></small><span class="go">Go in${A.ICON.next}</span></button>`).join("")
@@ -270,10 +270,10 @@
     const c = D.count(R.kind), full = c.of > 0 && c.got >= c.of, dc = id === "aquarium" ? D.count("deep") : { of: 0 };
     $("mu-room").className = "mu-view mu-room-" + id;
     const cvColl = id === "conservatory" && D.collection && D.collection();
-    $("mu-all").innerHTML = cvColl ? `${A.ICON.plaque}<span class="t">${esc(R.plaque)}<small>${c.of} plants<i> in the Conservatory's own collection</i></small></span><span class="go">See all${A.ICON.next}</span>` : `${A.ICON.plaque}<span class="t">${esc(R.plaque)}<small>${dc.of ? `${c.got} of ${c.of}<i> in ${esc(R.game)}</i> · ${dc.got} of ${dc.of}<i> in Trench Lights</i>` : `${c.got} of ${c.of} found<i> in ${esc(R.game)}</i>`}</small></span><span class="go">See all${A.ICON.next}</span>`;
+    $("mu-all").innerHTML = cvColl ? `${A.ICON.plaque}<span class="t">${esc(R.plaque)}<small>${c.of} plants<i> in the Conservatory's own collection</i></small></span><span class="go">See all${A.ICON.next}</span>` : `${A.ICON.plaque}<span class="t">${esc(R.plaque)}<small>${dc.of ? `${c.got} of ${c.of}<i> in ${esc(R.game)}</i> · ${dc.got} of ${dc.of}<i> in Trench Lights</i>` : id === "dinohall" ? `${c.got} of ${c.of} creatures<i> from Hoodoo Digs and Strata</i>` : (R.kind === "plant" ? `${c.got} of ${c.of} grown<i> from the plant games</i>` : `${c.got} of ${c.of} found<i> in ${esc(R.game)}</i>`)}</small></span><span class="go">See all${A.ICON.next}</span>`;
     $("mu-hint").textContent = id === "aquarium" && calm() ? "Tap a sea friend for its plaque." : R.hint;
     sc.setAttribute("role", "group"); sc.setAttribute("aria-label", "The " + R.name);
-    if (id === "dinohall") { drawDinoHall(sc, c); return; }
+    if (id === "dinohall") { drawDinoHall(sc, c, D.creatures ? D.creatures().pieces : c); return; }
     if (id === "conservatory" && CV) { CV.draw(sc, { list, collection: !!cvColl, api: { isTried, tried, ICON: A.ICON, openCard: (i) => openCard({ type: "item", i }) } }); return; }
     if (id === "bugzoo" && BZ) { BZ.draw(sc, { list, failed: beetlesFailed, api: { isTried, tried, ICON: A.ICON, openCard: (i) => openCard({ type: "item", i }) } }); return; }
     if (id === "aquarium") {   // the dive (js/museum-aqua-life.js)
@@ -490,15 +490,15 @@
     requestAnimationFrame(step);
   }
 
-  function drawDinoHall(sc, c) {
+  function drawDinoHall(sc, c, pcs) {   // c: the creatures (of 100), pcs: every piece found (the welcome, the new bones)
     stopDino(); tried("dinohall", "visit");
-    const queue = c.got ? newBones() : [];
+    const queue = pcs.got ? newBones() : [];
     const r = MD.room({ sets: D.dinos(), list, hold: queue });
     sc.style.removeProperty("--ar");
     const wl = MD.WELCOME, pc = (v, of) => (100 * v / of).toFixed(2) + "%";
-    sc.innerHTML = r.svg + r.over + (c.got ? "" : `<div class="mu-welcome" style="left:${pc(wl.x, r.W)};top:${pc(wl.y, r.H)};width:${pc(wl.w, r.W)}">
+    sc.innerHTML = r.svg + r.over + (pcs.got ? "" : `<div class="mu-welcome" style="left:${pc(wl.x, r.W)};top:${pc(wl.y, r.H)};width:${pc(wl.w, r.W)}">
       <b>Nothing dug up yet</b><span>Bones you find in Hoodoo Digs will stand right here.</span><a href="../hoodoo-digs/">Play Hoodoo Digs${A.ICON.next}</a></div>`);
-    sc.setAttribute("aria-label", `The Dinosaur Hall. ${c.got} of ${c.of} finds on show.`);
+    sc.setAttribute("aria-label", `The Dinosaur Hall. ${c.got} of ${c.of} creatures complete.`);
     $("mu-hint").innerHTML = `${esc(ROOMS.dinohall.hint)} <a class="mu-dig" href="../hoodoo-digs/">Dig for more in Hoodoo Digs${A.ICON.next}</a>`;
     $("mu-chips").innerHTML = r.sections.map((q, i) => `<button type="button" class="mu-chip${i ? "" : " on"}" data-sec="${i}">${esc(q.name)}</button>`).join("");
     dino = { sections: r.sections, onScroll: () => dinoScroll() };
@@ -832,7 +832,7 @@
     }
     if (R.kind === "fossil") {   // the dinosaurs piece by piece, then the fossils and gems, each under its heading
       const first = list.findIndex((it) => it.group === "fossil");
-      head = (k) => k === 0 && list.length ? `<h2 class="mu-section">Dinosaurs</h2>` : k === first ? `<h2 class="mu-section">Fossils and gems</h2>` : "";
+      head = (k) => k === 0 && list.length ? `<h2 class="mu-section">Dinosaurs<small> from Hoodoo Digs, piece by piece</small></h2>` : k === first ? `<h2 class="mu-section">Fossils and gems<small> from Hoodoo Digs</small></h2>` : "";
     }
     if (R.kind === "plant") {   // the plant book: by where they live, from the pond up
       const Z = CV ? CV.ZONES : [], NAME = { pond: "Water garden", floor: "Forest floor", under: "Understory", canopy: "Canopy", dry: "Dry house" };
@@ -847,11 +847,22 @@
       head = (k) => k === 0 && got.length ? `<h2 class="mu-section">Found</h2>` : k === got.length && not.length ? `<h2 class="mu-section">Not found yet</h2>` : "";
       list = order.map((i) => list[i]); order = list.map((it, i) => i);
     }
-    $("mu-intro").textContent = R.kind === "plant" && D.collection && D.collection() ? `${c.of} plants in the Conservatory's own collection, from the water garden up to the Dry House. Tap one to read its plaque.`
-      : dc.of ? `${c.got} of ${c.of} sea friends found in ${R.game}, and ${dc.got} of ${dc.of} more from Trench Lights. Tap one to read its plaque.`
+    const cr = R.kind === "fossil" && D.creatures ? D.creatures() : null;
+    $("mu-intro").textContent = cr ? `${cr.got} of ${cr.of} creatures complete: ${cr.hoodoo.got} of ${cr.hoodoo.of} dinosaurs from Hoodoo Digs and ${cr.strata.got} of ${cr.strata.of} from Strata. Tap one to read its plaque.`
+      : R.kind === "plant" && D.collection && D.collection() ? `${c.of} plants in the Conservatory's own collection, from the water garden up to the Dry House. Tap one to read its plaque.`
+      : R.kind === "plant" ? `${c.got} of ${c.of} plants grown, from the water garden up to the Dry House. Each one comes from a plant game: Hanagrams, Vine Weaver, Garden Strands, Sliding Vines or Word Square Garden. The rest are still seeds. Tap one to read its plaque.`
+      : dc.of ? `${c.got + dc.got} of ${c.of + dc.of} sea friends found: ${c.got} of ${c.of} in ${R.game} and ${dc.got} of ${dc.of} in Trench Lights. Tap one to read its plaque.`
       : c.of ? `${c.got} of ${c.of} ${R.things} found in ${R.game}. Tap one to read its plaque.` : "Nothing here just yet.";
     $("mu-grid").innerHTML = order.map((i, k) => { const it = list[i];
-      return `${head(k)}<button type="button" class="mu-cell${it.found ? "" : " locked"}${it.deep ? " mu-deep" : ""}" data-i="${i}"><span class="art">${artOf(R.kind, it)}${it.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</span><b>${it.found ? esc(it.name) : "Not found yet"}</b></button>`; }).join("");
+      return `${head(k)}<button type="button" class="mu-cell${it.found ? "" : " locked"}${it.deep ? " mu-deep" : ""}" data-i="${i}"><span class="art">${artOf(R.kind, it)}${it.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</span><b>${it.found ? esc(it.name) : "Not found yet"}</b></button>`; }).join("") + (cr ? strataBook() : "");
+  }
+  // the fossil book's Strata wing: every Strata creature, its skeleton so far (a tap opens its plaque, as in the hall)
+  function strataBook() {
+    const sets = D.strata ? D.strata() : [], SA = window.STRATA_ART; if (!sets.length) return "";
+    return `<h2 class="mu-section">The Strata wing<small> from Strata, ${sets.filter((s) => s.complete).length} of ${sets.length} rebuilt</small></h2>` + sets.map((st) => {
+      let sk = ""; try { sk = SA ? SA.skeleton(st.id, st.pieces.filter((p) => p.found).map((p) => p.id), { ground: false }) : ""; } catch (e) { sk = ""; }
+      const lbl = st.got ? `${st.name}: ${st.got} of ${st.of} pieces${st.complete ? ", complete" : ""}` : "Not found yet";
+      return `<button type="button" class="mu-cell mu-strata-cell${st.got ? "" : " locked"}" data-strata="${esc(st.id)}" aria-label="${esc(lbl)}"><span class="art">${sk}${st.got ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</span><b>${st.got ? esc(st.name) : "Not found yet"}</b>${st.got && !st.complete ? `<small class="mu-pc">${st.got} of ${st.of}</small>` : ""}</button>`; }).join("");
   }
 
   function show() {
@@ -904,7 +915,7 @@
     }
     const R = ROOMS[route.room], it = list[card.i], bg = it.deep ? ({ reef: "#cdebf1", kelp: "#d5eadb", open: "#4a7fb2", twilight: "#3a6390", midnight: "#2c4b75", trench: "#3d5478" }[it.zone] || "#3a6390") : { fish: "#cfeaf7", cupcake: "#fff1dc", beetle: "#e7f1cf", fossil: "#f3e3c4", plant: "#e4ecd6" }[R.kind];
     return `<div class="art${it.found ? "" : " locked"}" style="background:${bg}">${it.deep && DP ? DP.draw(it.id) : artOf(R.kind, R.kind === "plant" ? Object.assign({}, it, { big: true }) : it)}${it.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</div>
-      <h2 id="mu-card-h">${it.found ? esc(it.name) : "Not found yet"}</h2>${it.found ? `<span class="from">${esc(it.from)}</span>` : ""}<span class="flo">${A.ICON.flourish}</span>
+      <h2 id="mu-card-h">${it.found ? esc(it.name) : it.plant ? "A seed" : "Not found yet"}</h2>${it.found ? `<span class="from">${esc(it.from)}</span>` : ""}<span class="flo">${A.ICON.flourish}</span>
       <p class="fact">${esc(it.found ? it.fact : it.how)}</p>${list.length > 1 ? nav(card.i + 1, list.length, "plaque") : ""}${close}`;
   }
   function openCard(c) {

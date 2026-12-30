@@ -1,5 +1,5 @@
-/* Clockwork Workshop: the clockmaker's room behind the game. A deep claret wallpaper with a little brass clock-and-gear
- * repeat, a walnut workbench under the gear tray with the clockmaker's tools on it (a loupe, springs, an oil can, a
+/* Clockwork Workshop: the clockmaker's room behind the game. A deep bronze-gold damask wallpaper over chestnut wainscot
+ * panelling (2026-12-30, replacing the claret clock-and-gear paper), a walnut workbench under the gear tray with the clockmaker's tools on it (a loupe, springs, an oil can, a
  * screwdriver), and, wherever the screen has open wall, a window onto the castle garden, a long regulator clock, a
  * shelf of finished clocks, a framed gear drawing and a hanging lamp. Flat fills, the one brown outline, no gradients.
  * ROOM.svg(w, h, busy, benchY) -> the whole wall as an SVG string in screen pixels. busy: rectangles {x,y,w,h} the
@@ -7,8 +7,12 @@
 window.ROOM = (function () {
   "use strict";
   const INK = "#7a4e32", f1 = (n) => Math.round(n * 10) / 10;
+  // the wallpaper: a deep bronze-gold damask (Jaime 2026-12-30 picked it over teal, royal blue, gold and navy: warm, and
+  // dark enough that the brass board frame and gears stand out from it)
+  const WALL = ["#6b5530", "#7f6840", "#584627", "#d9b467"];
   const C = {
-    paper: "#6a2c35", tone: "#914954", deep: "#5a232b", brass: "#e0a940", brassD: "#b98222", brassL: "#fbe39a",
+    paper: WALL[0], tone: WALL[1], deep: WALL[2], gilt: WALL[3],
+    chest: "#a0643a", chestD: "#84502f", chestL: "#bd8153", brass: "#e0a940", brassD: "#b98222", brassL: "#fbe39a",
     walnut: "#83452a", walnutD: "#6a3520", walnutL: "#a35a35", oak: "#c48e58", oakD: "#a8743f", oakL: "#d8a874",
     dial: "#fff4e0", steel: "#a3b3c0", steelL: "#d4dee6", steelD: "#7c8fa0", copper: "#d27a4a", copperL: "#f0a477",
     sky: "#bfe0ea", glass: "#d5e9ee", navy: "#2d3f7a", red: "#b5413a",
@@ -25,23 +29,47 @@ window.ROOM = (function () {
     return s + `<path d="M${f1(x)} ${f1(y)}V${f1(y - r * 0.55)}M${f1(x)} ${f1(y)}L${f1(x + r * 0.4)} ${f1(y + r * 0.12)}" stroke="${hand}" stroke-width="${f1(Math.max(1.6, r * 0.12))}" stroke-linecap="round"/>`;
   };
 
-  // ---------- the wallpaper: a half-drop repeat of a small clock rosette and a small gear, brass dots between ----------
+  // ---------- the wallpaper: a deep bronze-gold damask, tone on tone, half-drop: a tall flourish (a pointed centre leaf, curled
+  // side leaves, low leaves and a bud, after the Spider Solitaire damask back) with a gilt seed, small diamonds between ----------
+  const mirror = (d) => d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${-x},${y}`);
+  function damaskMed(x, y, k) {
+    const L = C.tone, G = C.paper;
+    const leaf = "M4,-2 C14,-17 31,-13 29,2 C28,11 18,13 14,6 C20,6 22,0 18,-3 C14,-6 8,-2 4,-2 Z";
+    const low = "M3,15 C10,10 21,14 21,23 C15,20 9,20 3,23 Z";
+    return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${k})">` +
+      `<path d="${leaf}" fill="${L}"/><path d="${mirror(leaf)}" fill="${L}"/><path d="${low}" fill="${L}"/><path d="${mirror(low)}" fill="${L}"/>` +
+      `<path d="M0,-46 C4.5,-41 4.5,-36 0,-33 C-4.5,-36 -4.5,-41 0,-46 Z" fill="${L}"/><circle cx="-7" cy="-36" r="2" fill="${L}"/><circle cx="7" cy="-36" r="2" fill="${L}"/>` +
+      `<path d="M0,-30 C11,-18 11,10 0,27 C-11,10 -11,-18 0,-30 Z" fill="${L}"/>` +
+      `<path d="M0,-19 C4.5,-10 4.5,6 0,17 C-4.5,6 -4.5,-10 0,-19 Z" fill="${G}"/><circle cx="0" cy="-1" r="3.2" fill="${C.gilt}"/>` +
+      `<circle cx="20" cy="0" r="2.4" fill="${G}"/><circle cx="-20" cy="0" r="2.4" fill="${G}"/><circle cx="0" cy="33" r="2.8" fill="${C.gilt}"/></g>`;
+  }
   function paper(w, h) {
-    const S = 58;
-    let s = `<rect width="${w}" height="${h}" fill="${C.paper}"/>`;
-    let ros = "", gears = "", dots = "", gold = "";
-    const G = gearD(11, 8);
-    for (let j = -1, row = 0; j * S < h + S; j++, row++) for (let i = -1; i * S < w + S; i++) {
-      const x = i * S + (row % 2 ? S / 2 : 0), y = j * S;
-      if ((i + row) % 2 === 0) {
-        ros += `M${f1(x - 10)} ${f1(y)}a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z`;
-        gold += `M${f1(x - 2.4)} ${f1(y)}a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0ZM${f1(x - 0.9)} ${f1(y - 7.6)}h1.8v3.2h-1.8ZM${f1(x - 0.9)} ${f1(y + 4.4)}h1.8v3.2h-1.8ZM${f1(x - 7.6)} ${f1(y - 0.9)}v1.8h3.2v-1.8ZM${f1(x + 4.4)} ${f1(y - 0.9)}v1.8h3.2v-1.8Z`;
-      } else gears += `<path transform="translate(${f1(x)} ${f1(y)}) rotate(${((i * 37 + row * 23) % 45)})" d="${G}"/>`;
-      dots += `M${f1(x + S / 4)} ${f1(y + S / 2 - 3)}l3 3l-3 3l-3 -3Z`;
+    const SX = 62, SY = 84, k = 0.72;
+    let s = `<rect width="${w}" height="${h}" fill="${C.paper}"/>`, m = "", dots = "";
+    for (let j = -1, row = 0; j * SY < h + SY; j++, row++) for (let i = -1; i * SX < w + SX; i++) {
+      const x = i * SX + (row % 2 ? SX / 2 : 0), y = j * SY;
+      m += damaskMed(x, y, k);
+      dots += `M${f1(x + SX / 2)} ${f1(y - 4)}l3.4 4l-3.4 4l-3.4 -4Z`;
     }
-    s += `<path d="${ros}" fill="${C.tone}"/><g fill="${C.tone}">${gears}</g>`;
-    s += `<g fill="${C.deep}">` + gears.replace(/d="[^"]*"/g, 'd="M-3.6 0a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0Z"') + `</g>`;
-    s += `<path d="${gold}" fill="#d29a4c"/><path d="${dots}" fill="#a8663f"/>`;
+    return s + m + `<path d="${dots}" fill="${C.deep}"/>`;
+  }
+
+  // ---------- the wainscot: chestnut panelling on the lower wall, an oak chair rail on top, raised panels ----------
+  function wainscot(w, top, bottom) {
+    const hgt = bottom - top;
+    if (hgt < 24) return "";
+    let s = `<rect x="-4" y="${f1(top)}" width="${w + 8}" height="${f1(hgt + 4)}" fill="${C.chest}"/>`;
+    const n = Math.max(2, Math.round(w / 92)), pw = w / n, py0 = top + 22, py1 = bottom - 14;
+    if (py1 - py0 >= 20) for (let i = 0; i < n; i++) {
+      const x = i * pw + 9, ww = pw - 18, hh = py1 - py0;
+      s += `<rect x="${f1(x)}" y="${f1(py0)}" width="${f1(ww)}" height="${f1(hh)}" rx="3" fill="${C.chestD}" stroke="${INK}" stroke-width="2"/>`;
+      s += `<rect x="${f1(x + 7)}" y="${f1(py0 + 7)}" width="${f1(ww - 14)}" height="${f1(Math.max(4, hh - 14))}" rx="2" fill="${C.chest}" stroke="${C.chestD}" stroke-width="1.6"/>`;
+      s += `<path d="M${f1(x + 10)} ${f1(py0 + 11)}H${f1(x + ww - 10)}" stroke="${C.chestL}" stroke-width="2" stroke-linecap="round"/>`;
+    }
+    // the chair rail: an oak moulding with a light top edge
+    s += `<rect x="-6" y="${f1(top - 4)}" width="${w + 12}" height="12" fill="${C.oak}" stroke="${INK}" stroke-width="2.4"/>`;
+    s += `<path d="M0 ${f1(top - 0.5)}H${w}" stroke="${C.oakL}" stroke-width="2" stroke-linecap="round"/>`;
+    s += `<rect x="-6" y="${f1(top + 8)}" width="${w + 12}" height="5" fill="${C.oakD}" stroke="${INK}" stroke-width="1.8"/>`;
     return s;
   }
 
@@ -191,12 +219,15 @@ window.ROOM = (function () {
   function svg(w, h, busy, benchY, hang, tight, board) {
     tight = tight || busy;
     let s = paper(w, h);
+    // the panelling: up to the chair rail, about a third of the open wall above the bench (or the foot of the screen)
+    const foot = benchY == null ? h : benchY, chair = foot - Math.max(70, Math.min(250, foot * 0.3));
+    s += wainscot(w, chair, foot + 4);
     if (hang && hang.y - hang.top > 14) s += rail(w, hang.top + Math.min(22, Math.max(6, (hang.y - hang.top) * 0.4)), hang);
     const taken = busy.slice();
     // the open-wall pieces, biggest first, each where it fits, nearest its favourite spot
     const order = [["window", 0.3, 0.12], ["regulator", 0.85, 0.3], ["shelf", 0.2, 0.18], ["drawing", 0.95, 0.3], ["lamp", 0.5, 0]];
     const placed = [];
-    const floor = benchY == null ? h : benchY;
+    const floor = chair - 10;   // the pieces hang on the wallpaper, above the chair rail (the long regulator may stand lower)
     order.forEach(([k, fx, fy]) => {
       const P = PIECES[k], sc0 = Math.min(1.25, Math.max(0.8, Math.min(w, h) / 700));
       // full size where it fits, else a little smaller (a narrow margin beside a tall iPad's board still gets a clock)
@@ -204,7 +235,8 @@ window.ROOM = (function () {
         const pw = P.w * sc, ph = P.h * sc;
         let best = null, bs = Infinity;
         const ys = P.top ? [0] : [];
-        if (!P.top) for (let y = 16; y + ph <= floor - 12 && y <= h * (P.maxY || 1); y += 12) ys.push(y);
+        const fl = k === "regulator" ? foot - 12 : floor;
+        if (!P.top) for (let y = 16; y + ph <= fl - 12 && y <= h * (P.maxY || 1); y += 12) ys.push(y);
         for (const y of ys) for (let x = 8; x + pw <= w - 8; x += 8) {
           const box = { x, y, w: pw, h: P.top ? ph * 0.62 : ph };
           if (taken.some((b) => hit(box, b, 12))) continue;

@@ -13,12 +13,12 @@
  *   hoodoodigs.v1      Hoodoo Digs, read through its own reader FOSSIL_FINDS.collection() (../hoodoo-digs/js/finds.js,
  *                      loaded by museum.html): the Dinosaur Hall shows the dinosaurs piece by piece, plus the fossils
  *                      and gems. The game's Western and lost-and-found finds stay in the game (Jaime, 2026-12-27).
- *   plants.found       (none yet: no game finds plants so far, 2026-12-30) The Conservatory's plants are the house's own
- *                      drawings, baked (js/museum-plants.js, window.MUSEUM_PLANTS). Until a game writes this
- *                      key ({ found: [plant ids] }), every plant is on show as "the Conservatory's own collection":
- *                      collection() is true, every plant counts as on show, and the views say how many, not "x of y found".
- *                      Test switches: museum.html?plants=none shows them all as not found (the silhouettes);
- *                      ?plants=all shows every one found as if a game had found it.
+ *   plants.found       The plant book (2026-12-30): { v: 1, found: [plant ids], at: { id: day }, from: { id: game id } },
+ *                      ONE shared collection the five plant games fill (Hanagrams, Vine Weaver, Garden Strands, Sliding
+ *                      Vines, Word Square Garden), read through ../house/js/plant-reward.js PLANT_REWARD.collection(), which
+ *                      also merges in the games' old per-game lists (read only). The plants are the house's own drawings,
+ *                      baked (js/museum-plants.js, window.MUSEUM_PLANTS). A plant not grown yet is a seed (its silhouette).
+ *                      Test switches: museum.html?plants=none shows them all as seeds; ?plants=all shows every one grown.
  *
  * THE SECRET-TIER RULE lives here and nowhere else (Jaime, 2026-12-24): the tiers past the 2048 tile are secret.
  * A secret one is not shown at all (no silhouette, no "?", not in the count) until the player has it. Once found
@@ -138,16 +138,26 @@
   }
   // ---- the Conservatory's plants ----
   const PLANT_ZONES = ["pond", "floor", "under", "canopy", "dry"];
-  function plantMode() { const m = /[?&]plants=(all|none)\b/.exec(location.search); if (m) return m[1];
-    const d = read("plants.found"); return d && Array.isArray(d.found) ? "game" : "collection"; }
-  const collection = () => plantMode() === "collection";
+  // always the games' collection now (2026-12-30): what isn't grown yet is a seed. ?plants=all|none for pictures and tests.
+  function plantMode() { const m = /[?&]plants=(all|none)\b/.exec(location.search); return m ? m[1] : "game"; }
+  const collection = () => false;   // (the old "Conservatory's own collection" mode, retired: kept so older callers still work)
+  const PLANT_GAMES = { hanagrams: "Hanagrams", "vine-weaver": "Vine Weaver", "garden-strands": "Garden Strands", "sliding-vines": "Sliding Vines", "word-square": "Word Square Garden" };
+  function plantBook() {
+    const R = window.PLANT_REWARD;
+    if (R && typeof R.collection === "function") { try { return R.collection(); } catch (e) { /* fall through */ } }
+    const d = read("plants.found");
+    return { found: d && Array.isArray(d.found) ? d.found.filter((x) => typeof x === "string") : [], at: (d && d.at) || {}, from: (d && d.from) || {} };
+  }
   function plantList() {
     const PL = window.MUSEUM_PLANTS; if (!PL) return [];   // the baked index (js/museum-plants.js)
-    const mode = plantMode(), d = read("plants.found"), got = new Set(d && Array.isArray(d.found) ? d.found.filter((x) => typeof x === "string") : []);
+    const mode = plantMode(), d = plantBook(), got = new Set(d.found), R = window.PLANT_REWARD;
+    const names = Object.values(PLANT_GAMES), all = names.slice(0, -1).join(", ") + " or " + names[names.length - 1];
     return PL.list.filter((p) => p && typeof p.id === "string" && typeof p.name === "string" && PLANT_ZONES.includes(p.zone))
-      .map((p) => ({ id: p.id, name: p.name, fact: p.fact || "", zone: p.zone, size: p.size, rare: !!p.rare, plant: true, secret: false,
-        found: mode === "all" || mode === "collection" || (mode === "game" && got.has(p.id)),
-        from: mode === "collection" ? "The Conservatory's own collection" : "Grown in the Conservatory", how: "Still a seed. It will grow here soon." }));
+      .map((p) => { const g = R && R.kindOf ? R.kindOf(p.id) : "", by = PLANT_GAMES[(d.from || {})[p.id]];
+        return { id: p.id, name: p.name, fact: p.fact || "", zone: p.zone, size: p.size, rare: !!p.rare, plant: true, secret: false,
+          found: mode === "all" || (mode === "game" && got.has(p.id)),
+          from: by ? `Found in ${by}${when((d.at || {})[p.id]) ? ", " + when(d.at[p.id]) : ""}` : "Grown in the Conservatory",
+          how: `Still a seed. It grows when you find it in a plant game: ${all}.${PLANT_GAMES[g] ? ` It turns up most in ${PLANT_GAMES[g]}.` : ""}` }; });
   }
   function shown(kind) {
     if (kind === "plant") return plantList();
@@ -158,12 +168,23 @@
     const got = beetleIds();
     return (beetles || []).map((b) => ({ ...b, found: got.has(b.id), secret: false, from: "Beetle Match", how: "Find its pair in Beetle Match." }));
   }
+  // the Dinosaur Hall counts CREATURES (2026-12-30, Jaime: every collection out of 100): Hoodoo Digs' 6 dinosaurs and
+  // Strata's creatures, each done when all its pieces are found. The pieces (and the fossils and gems) still show in
+  // the rooms. { got, of, hoodoo: { got, of }, strata: { got, of }, pieces: { got, of } (the old count, every find) }
+  function creatures() {
+    const dn = dinos(), st = strata(), fl = fossilList();
+    const h = { got: dn.filter((s) => s.complete).length, of: dn.length }, t = { got: st.filter((s) => s.complete).length, of: st.length };
+    return { got: h.got + t.got, of: h.of + t.of, hoodoo: h, strata: t,
+      pieces: { got: fl.filter((x) => x.found).length + st.reduce((n, s) => n + s.got, 0), of: fl.length + st.reduce((n, s) => n + s.of, 0) } };
+  }
   // "7 of 11": found and total of what is on show. Beetles count out of 100 even before the list has loaded.
+  // The fossils count creatures (creatures() above), not pieces.
   function count(kind) {
+    if (kind === "fossil") { const c = creatures(); return { got: c.got, of: c.of }; }
     if (kind === "beetle" && !beetles) return { got: Math.min(beetleIds().size, 100), of: 100 };
     const l = shown(kind);
     return { got: l.filter((x) => x.found).length, of: l.length };
   }
 
-  window.MUSEUM_DATA = { WIN, shown, count, setBeetles, tiers, dinos, strata, collection, PLANT_ZONES };
+  window.MUSEUM_DATA = { WIN, shown, count, creatures, setBeetles, tiers, dinos, strata, collection, PLANT_ZONES };
 })();

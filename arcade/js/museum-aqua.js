@@ -506,12 +506,12 @@ const SPLICE_HOME = {
   // the reef slope (0 - 900): the Sunlit Reef goes on down the reef wall to a sand channel
   reefkelp: {
     parrotfish: ["reef", 104, 92, 96, 1, "swim"], manta: ["reef", 276, 128, 150, 0, "swim"],
-    moorishidol: ["reef", 92, 222, 86, 1, "swim"],
-    spanishdancer: ["reef", 240, 286, 78, 0, "drift"], seahorse: ["reef", 52, 352, 54, 1, "drift"],
+    moorishidol: ["reef", 92, 222, 86, 1, "swim"], bluetang: ["reef", 186, 250, 84, 1, "swim"],
+    spanishdancer: ["reef", 262, 300, 78, 0, "drift"], seahorse: ["reef", 52, 352, 54, 1, "drift"],
     hawksbill: ["reef", 236, 410, 134, 0, "swim"],
     lionfish: ["reef", 104, 520, 92, 1, "swim"], mandarinfish: ["reef", 300, 532, 66, 0, "swim"],
     eagleray: ["reef", 214, 640, 150, 0, "swim"],
-    cuttlefish: ["reef", 110, 742, 96, 1, "swim"], seadragon: ["reef", 300, 730, 104, 0, "drift"],
+    cuttlefish: ["reef", 110, 742, 96, 1, "swim"], boxfish: ["reef", 210, 724, 58, 0, "swim"], seadragon: ["reef", 300, 730, 104, 0, "drift"],
     bobtail: ["reef", 62, 836, 52, 1, "drift"], frogfish: ["reef", 190, 838, 62, 0, "sit"], gardeneel: ["reef", 330, 826, 54, 0, "sit"],
     // the upper kelp forest (930 - 1540): golden-green kelp rising from rocky ledges
     garibaldi: ["kelp", 104, 1012, 70, 1, "swim"], kelpfish: ["kelp", 284, 1000, 112, 0, "swim"],

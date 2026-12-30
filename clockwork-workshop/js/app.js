@@ -266,7 +266,6 @@
     if (c) {
       const g = p.pegs[c.i], more = wrongClocks.length > 1 ? ` (${wrongClocks.length} clocks aren't right yet.)` : "";
       if (c.why === "still") return `${where(c.i)} isn't turning: its gear doesn't reach the crank's gears.${more}`;
-      if (c.why === "way") return `${where(c.i)} turns the wrong way. Its arrow shows the way it should go.${more}`;
       if (c.why === "fast") return `${where(c.i)} turns too fast: it wants ${SPEED[g.clock.k]}. Try a bigger gear.${more}`;
       if (c.why === "slow") return `${where(c.i)} turns too slowly: it wants ${SPEED[g.clock.k]}. Try a smaller gear.${more}`;
     }
@@ -633,22 +632,21 @@
     // gear(x, y, kind, resting angle, spin class): the resting angles put meshed teeth between each other
     const g = (x, y, k, a, spin, crank) => `<g transform="translate(${x} ${y}) rotate(${a})"><g class="${spin}">${ART.gear(k, { crank })}${crank ? ART.crankArm() : ""}</g></g>`;
     const bg = (w, h) => `<rect x="3" y="3" width="${w - 6}" height="${h - 6}" rx="16" fill="${COL.board}" stroke="${ART.INK}" stroke-width="4"/>`;
-    const arrowAt = (x, y, dir, r) => `<g transform="translate(${x} ${y})">${ART.wayArrow(dir, r, dir > 0 ? COL.way : COL.wayBack, 6)}</g>`;
     const tag = (x, y, t, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-27" y="-16" width="54" height="32" rx="16" fill="#f8e2a0" stroke="${ART.INK}" stroke-width="2.6"/><text y="8" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="22" fill="#4a2f1c">${t}</text></g>`;
-    // 1: the crank and a gear that touches it: they turn opposite ways
-    const p1 = `<svg viewBox="0 0 340 200">${bg(340, 200)}${g(90, 100, "m", 0, "sp-cw", true)}${g(250, 100, "m", 258.75, "sp-ccw")}${arrowAt(90, 100, 1, 98)}${arrowAt(250, 100, -1, 98)}</svg>`;
+    // 1: the crank and a gear that touches it: one turns the other
+    const p1 = `<svg viewBox="0 0 340 200">${bg(340, 200)}${g(90, 100, "m", 0, "sp-cw", true)}${g(250, 100, "m", 258.75, "sp-ccw")}</svg>`;
     // 2: sizes and speeds: a small gear turns twice as fast as the crank, a big one half as fast
     const p2 = `<svg viewBox="0 0 540 340">${bg(540, 340)}${g(130, 190, "m", 0, "sp-cw", true)}${g(130, 70, "s", 157.5, "sp-ccw2")}${g(370, 190, "l", 264.38, "sp-ccw5")}` +
       `${tag(205, 70, "x2", 1.5)}${tag(130, 290, "x1", 1.5)}${tag(370, 190, "x\u00bd", 1.6)}</svg>`;
-    // 3: a clock: its plate shows the way it must turn and how fast; a small gear behind turns it x2 the right way
+    // 3: a clock: its plate shows how fast it must turn; a small gear behind turns it x2
     const p3 = `<svg viewBox="0 0 340 200">${bg(340, 200)}${g(110, 110, "m", 0, "sp-cw", true)}${g(230, 110, "s", 247.5, "sp-ccw2")}` +
       `<g transform="translate(230 110)">${ART.dial({ dir: -1, k: "s" })}<g class="sp-ccw2">${ART.hand()}</g>${ART.plate({ dir: -1, k: "s" }, "x2")}</g></svg>`;
     return [p1, p2, p3];
   }
   const HOW = [
-    ["<b>Put gears</b> from the tray on the pegs: tap a gear, then a peg (or drag it). Gears that touch turn each other, <b>opposite ways</b>.", 0],
+    ["<b>Put gears</b> from the tray on the pegs: tap a gear, then a peg (or drag it). Gears that touch <b>turn each other</b>.", 0],
     ["<b>Small gears spin fast, big ones slow.</b> A small gear turns twice as fast as the crank (x2), a middle one the same (x1), a big one half as fast (x\u00bd).", 1],
-    ["Each <b>clock needs a gear under it</b>: the gear's size sets its speed, and the plate's arrow shows <b>which way</b> it must turn. Gears can't overlap. <b>Spare gears are fine.</b> Then <b>turn the crank</b>!", 2],
+    ["Each <b>clock needs a gear under it</b>: the gear's size sets its speed, and the plate shows <b>how fast</b> it must turn. Gears can't overlap. <b>Spare gears are fine.</b> Then <b>turn the crank</b>!", 2],
   ];
   function setHow(i) {
     howPage = Math.max(0, Math.min(HOW.length - 1, i));
