@@ -16,7 +16,7 @@ window.THEME = (() => {
     `<ellipse cx="${x}" cy="${y}" rx=".9" ry="1.3" fill="${O}"/><ellipse cx="${x + 4.2}" cy="${y}" rx=".9" ry="1.3" fill="${O}"/>` +
     `<ellipse cx="${x - 1.5}" cy="${y + 2.6}" rx="1.4" ry=".85" fill="#ffb0c0"/><ellipse cx="${x + 5.7}" cy="${y + 2.6}" rx="1.4" ry=".85" fill="#ffb0c0"/>` +
     `<path d="M${x + 1.3},${y + 2.1} q.8,.95 1.7,0" fill="none" stroke="${O}" stroke-width=".63" stroke-linecap="round"/>`;
-  const puff = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${O}" stroke-width=".6"/>`;
+  const puff = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fffaf3" stroke="${O}" stroke-width=".6"/>`;
   const wheel = x => `<circle cx="${x}" cy="-4.4" r="4.4" fill="#4f4466" stroke="${O}" stroke-width="${ow}"/><circle cx="${x}" cy="-4.4" r="1.6" fill="#ffd36b" stroke="${O}" stroke-width=".5"/>`;
   const toy = (pose, steam = true) =>
     (steam ? puff(-0.8, -33.4, 2.2) + puff(5, -33, 3) + puff(10.6, -30.6, 2.2) : "") +
@@ -87,61 +87,266 @@ window.THEME = (() => {
       </svg>`;
     },
 
-    // "Rocky Mountain meadow" (trial): snowy peaks, a turquoise lake and evergreens.
-    // Phone first: given the board's top (and the top of the open sky above it), the peaks rise into that band.
+    // "The Station waiting room" (glow-up 12, 2026-12-29): warm ochre wallpaper with a little wheel print, a walnut
+    // dado and an oak plank floor, an arched window looking out at the Rocky Mountain peaks the game had before,
+    // the station clock, a brass lantern on its bracket, and luggage and a fern on the floor where there's room.
+    // Phone first: every piece is placed into the wall the page leaves free (at.ui: the buttons, tabs and pills;
+    // at.board: the board), so nothing sits behind a button and no screen size gets a crowded or empty wall.
+    // Flat fills, the one outline, no gradients. Art only: it never changes the layout or what you can tap.
     scenery(w, h, at = {}) {
-      const bt = at.boardTop != null ? at.boardTop : h * 0.5;      // where the board starts
-      const st = at.skyTop != null ? at.skyTop : bt - 90;           // the top of the clear band above it
-      const band = Math.max(30, bt - st);
-      const wide = w > 600;
+      const B = at.board || { l: w * 0.05, t: h * 0.42, r: w * 0.95, b: h * 0.86 };
+      const ui = (at.ui || []).map(r => ({ l: r.l - 7, t: r.t - 7, r: r.r + 7, b: r.b + 7 }));
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+      const free = (r, extra = []) => !ui.some(u => hit(r, u)) && !extra.some(u => hit(r, u));
+      const phone = w < 600;
+      const WALL = "#d99a48", WALL_L = "#e7b25f", WALL_D = "#c3833a";
+      const WAL = ["#8a5a3a", "#74482d", "#9e6c48"], OAK = ["#c48e58", "#a8743f", "#d8a874"], BR = ["#c9a050", "#a8823a", "#e0bd72"];
+      const CREAM = "#fffaf3";
+      const floorH = clamp(Math.round(h * 0.045), 12, 46), floorY = h - floorH;
+      const rail = Math.round(clamp(B.b + 8, h * 0.5, floorY - 22));
+      const Bin = { l: B.l - 8, t: B.t - 8, r: B.r + 8, b: B.b + 8 };
+      const step = Math.max(6, Math.round(Math.max(w, h) / 90));
       let seed = 5;
       const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-      const cloud = (x, y, k) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0,0 c0,-3 4,-4 6,-2 c1,-3 6,-3 7,0 c3,0 4,4 0,4 h-11 c-2,0 -2,-2 -2,-2 Z" fill="#fff"/>`;
-      const pine = (x, y, k, col) =>
-        `<rect x="${x - .9 * k}" y="${y - 2.4 * k}" width="${1.8 * k}" height="${2.6 * k}" fill="#b08a63"/>` +
-        `<path d="M${x},${y - 15 * k} L${x + 4 * k},${y - 9.5 * k} H${x + 2.4 * k} L${x + 5.6 * k},${y - 5.4 * k} H${x + 3.6 * k} L${x + 7 * k},${y - 2 * k} H${x - 7 * k} L${x - 3.6 * k},${y - 5.4 * k} H${x - 5.6 * k} L${x - 2.4 * k},${y - 9.5 * k} H${x - 4 * k} Z" fill="${col}"/>`;
-      // a range of peaks: valley, peak, valley... Each snow cap follows its own mountain's two slopes
-      // down to the same depth, with a gently jagged lower edge.
-      const range = (base, top, low, n, col, snow) => {
-        const pts = [[-w * 0.05, low + (base - low) * 0.4]];
-        const step = w * 1.1 / n;
-        for (let i = 0; i < n; i++) {
-          const x = -w * 0.05 + step * (i + 0.5) + (rnd() - .5) * step * .25;
-          pts.push([x, top + rnd() * (low - top) * 0.45]);                       // a peak
-          pts.push([x + step * (0.45 + rnd() * .1), low + (base - low) * (0.2 + rnd() * .3)]);   // the valley after it
+
+      // ---- the wall: a half-drop wheel print, one tone lighter and one darker than the wall, no outline ----
+      const k = phone ? 1 : 1.25, T = 48 * k;
+      const wheel = (x, y) => `<circle cx="${x}" cy="${y}" r="${6.4 * k}" fill="none" stroke="${WALL_L}" stroke-width="${2.2 * k}"/>` +
+        `<circle cx="${x}" cy="${y}" r="${1.9 * k}" fill="${WALL_L}"/>` +
+        [0, 60, 120].map(a => { const c = Math.cos(a * Math.PI / 180) * 6 * k, s = Math.sin(a * Math.PI / 180) * 6 * k;
+          return `<path d="M${x - c},${y - s} L${x + c},${y + s}" stroke="${WALL_L}" stroke-width="${1.2 * k}"/>`; }).join("");
+      const gem = (x, y) => `<path d="M${x},${y - 3.6 * k} L${x + 3.6 * k},${y} L${x},${y + 3.6 * k} L${x - 3.6 * k},${y} Z" fill="${WALL_D}"/>`;
+      let s = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs>` +
+        `<pattern id="wp" width="${T}" height="${T}" patternUnits="userSpaceOnUse">${wheel(T / 4, T / 4)}${wheel(T * 3 / 4, T * 3 / 4)}${gem(T * 3 / 4, T / 4)}${gem(T / 4, T * 3 / 4)}</pattern></defs>` +
+        `<rect width="${w}" height="${h}" fill="${WALL}"/><rect width="${w}" height="${rail}" fill="url(#wp)"/>`;
+
+      // ---- the window: the biggest whole arched window (sill and all) that fits the free wall: above the board
+      //      it is centred on it; beside it, it takes the middle of the free wall. A phone with only a sliver of
+      //      wall above the board gets one standing behind the size tabs and pills, so every screen has a view. ----
+      const findWindow = (obst, maxW, low = 0.62) => {
+        let got = null, best = -1e9;
+        for (let ww = Math.floor(maxW); ww >= 76; ww -= 6) {
+          for (let y = 6; y < rail - 70; y += step) {
+            for (let x = 6; x + ww <= w - 6; x += step) {
+              const overX = x < B.r + 8 && x + ww > B.l - 8;
+              const foot = overX ? B.t - 14 : rail - 12;
+              for (const ratio of [1.45, 1.25, 1.05, 0.85, 0.7, 0.55]) {    // the tallest that fits here
+                const wh = Math.min(ww * ratio, foot - y);
+                if (wh < Math.max(70, ww * low)) break;
+                const r = { l: x - 4, t: y - 4, r: x + ww + 4, b: y + wh + 8 };
+                if (obst.some(u => hit(r, u)) || hit(r, Bin)) continue;
+                const sc = ww * 2 + Math.min(wh, ww * 1.2) * 0.6 - (overX ? Math.abs(x + ww / 2 - (B.l + B.r) / 2) * 0.35 : 0) - y * 0.04;
+                if (sc > best) { best = sc; got = { x, y, ww, wh, vis: wh }; }
+                break;
+              }
+            }
+          }
+          if (got && ww < got.ww - 60) break;   // smaller ones can't win now
         }
-        let d = `M${pts[0][0]},${base} L${pts[0][0]},${pts[0][1]}`, caps = "";
-        pts.slice(1).forEach(p => d += ` L${p[0]},${p[1]}`);
-        if (snow) for (let i = 1; i < pts.length - 1; i += 2) {
-          const [px, py] = pts[i], L = pts[i - 1], R = pts[i + 1];
-          const depth = Math.min(L[1], R[1]) - py, f = 0.3, cy = py + depth * f;
-          // where the cap's edge meets each slope, at the same height on both sides
-          const lx = px + (L[0] - px) * ((cy - py) / (L[1] - py)), rx = px + (R[0] - px) * ((cy - py) / (R[1] - py));
-          // the edge between snow and stone, drawn like a kid would: a few small zigzag teeth pointing down
-          const teeth = 3, tw = (rx - lx) / teeth, dz = Math.abs(tw) * 0.55;
-          let edge = "";
-          for (let j = teeth - 1; j >= 0; j--) edge += ` L${lx + tw * (j + 0.5)},${cy + dz} L${lx + tw * j},${cy}`;
-          caps += `<path d="M${px},${py} L${rx},${cy}${edge} Z" fill="#fff" stroke-linejoin="round"/>`;
-        }
-        return `<path d="${d} L${w * 1.05},${base} Z" fill="${col}"/>${caps}`;
+        return got;
       };
-      // phone: the far peaks reach most of the way up the band, the nearer ones stop just above the board
-      const farTop = bt - band * 0.88, nearTop = bt - band * 0.42;
-      const lake = wide ? h * 0.6 : bt + band * 0.6, meadowY = lake + (wide ? h * 0.04 : 12);
-      let s = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><rect width="${w}" height="${h}" fill="#e6f1f5"/>`;
-      s += cloud(w * .06, Math.min(h * .12, st + 10), wide ? 3 : 2) + cloud(w * .8, Math.min(h * .09, st), wide ? 2.4 : 1.6);
-      if (wide) s += range(lake, h * 0.28, h * 0.5, Math.max(4, Math.round(w / 220)), "#cfdbe6", true) + range(lake, h * 0.4, h * 0.54, Math.max(5, Math.round(w / 170)), "#bccbd9", true);
-      else s += range(lake, farTop, bt + 10, 3, "#cfdbe6", true) + range(lake, nearTop, bt + 26, 4, "#bccbd9", true);
-      // phone: a row of evergreens peeking up over the board's top edge, at the foot of the mountains
-      if (!wide) for (let x = 4 + rnd() * 8; x < w; x += 15 + rnd() * 22) s += pine(x, bt + 8, 1.35 + rnd() * .5, rnd() < .45 ? "#77ad85" : "#86b98f");
-      s += `<rect x="0" y="${lake - 2}" width="${w}" height="${meadowY - lake + 6}" fill="#a9ddd5"/>`;
-      s += `<path d="M0,${meadowY} C${w * .25},${meadowY - 6} ${w * .5},${meadowY - 4} ${w * .7},${meadowY} S${w},${meadowY - 3} ${w},${meadowY - 3} V${h} H0 Z" fill="#d9e9c9"/>`;
-      const ps = Math.max(1.2, Math.min(2.2, w / 300));
-      for (let x = 6 + rnd() * 10; x < w; x += 16 * ps + rnd() * 26 * ps) s += pine(x, meadowY + 6 + rnd() * 6, ps * (.85 + rnd() * .4), rnd() < .4 ? "#77ad85" : "#86b98f");
-      const yNear = Math.round(h * 0.9);
-      s += `<path d="M0,${yNear} C${w * .3},${yNear - 10} ${w * .6},${yNear - 8} ${w},${yNear - 2} V${h} H0 Z" fill="#c9e0b6"/>`;
-      for (let x = 10 + rnd() * 20; x < w; x += 40 + rnd() * 60) s += pine(x, yNear + 6 + rnd() * 4, 1.1 + rnd() * .3, "#77ad85");
+      let win = findWindow(ui, Math.min(phone ? 250 : 320, (B.r - B.l) * 0.64));
+      // (behind the tabs it is wider, so its frame and view show past both ends of the rows; a 320 phone has no
+      // room past the rows, so it keeps the clock and lantern instead)
+      if (!win && phone && w >= 360) win = findWindow(ui.filter((u, i) => (at.ui[i].k || "") === "hf"), Math.min(300, w * 0.8), 0.4);
+      const placed = [Bin];
+      if (win) { placed.push({ l: win.x - 12, t: win.y - 10, r: win.x + win.ww + 12, b: win.y + win.vis + 12 }); s += this.window(win, { WAL, OAK, CREAM, rnd }); }
+
+      // ---- the station clock and the lantern: the biggest spot left, near the window's sides ----
+      const near = win ? { x: win.x + win.ww / 2, y: win.y + Math.min(win.vis, win.ww) * 0.45 } : { x: w / 2, y: (B.t + 6) / 2 };
+      const spot = (sizes, bw, bh, prefer) => {
+        let got = null, sc0 = -1e9;
+        for (const z of sizes) {
+          const W2 = bw(z), H2 = bh(z);
+          for (let y = 6; y + H2 < rail - 6; y += step) for (let x = 6; x + W2 <= w - 6; x += step) {
+            const r = { l: x - 5, t: y - 5, r: x + W2 + 5, b: y + H2 + 5 };
+            if (!free(r, placed)) continue;
+            const sc = z * 3 - prefer(x + W2 / 2, y + H2 / 2) * 0.25;
+            if (sc > sc0) { sc0 = sc; got = { x, y, z, W2, H2 }; }
+          }
+          if (got) break;
+        }
+        if (got) placed.push({ l: got.x - 8, t: got.y - 8, r: got.x + got.W2 + 8, b: got.y + got.H2 + 8 });
+        return got;
+      };
+      const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
+      const cl = spot(phone ? [58, 52, 46, 40, 34] : [86, 76, 66, 56, 46], z => z, z => z * 1.2,
+        (cx, cy) => dist(cx, cy, win ? win.x - 0.3 * win.ww : near.x, near.y));
+      if (cl) s += this.clock(cl.x + cl.z / 2, cl.y + cl.z * 0.2 + cl.z / 2, cl.z / 2, { WAL, BR, CREAM });
+      const side = cl && win ? (cl.x + cl.z / 2 < near.x ? 1 : -1) : 1;
+      const lz = phone ? [44, 38, 32] : [60, 52, 44];
+      const ln = window.HOUSE_PROPS ? spot(lz, z => z * 0.95, z => z * 1.35,
+        (cx, cy) => dist(cx, cy, win ? near.x + side * (win.ww * 0.5 + 50) : w * 0.85, near.y)) : null;
+      if (ln) s += this.lantern(ln.x, ln.y, ln.z, { BR, OAK });
+      // the departures board, where the wall has room for it (iPads, sideways screens)
+      const db = spot(phone ? [110, 96] : [170, 150, 130, 112], z => z, z => z * 0.72,
+        (cx, cy) => dist(cx, cy, win ? near.x - side * (win.ww * 0.5 + 110) : w * 0.2, near.y));
+      if (db) s += this.departures(db.x, db.y + db.z * 0.1, db.z, { BR, CREAM });
+
+      // ---- the dado, the floor and its props ----
+      const pw = clamp(Math.round(w / Math.max(3, Math.round(w / (phone ? 70 : 110)))), 56, 130);
+      s += `<rect x="0" y="${rail}" width="${w}" height="${floorY - rail}" fill="${WAL[0]}"/>`;
+      for (let x = -((pw - (w % pw)) / 2); x < w; x += pw) {
+        const t = rail + 10, b = floorY - 9;
+        if (b - t > 10) s += `<rect x="${x + 6}" y="${t}" width="${pw - 12}" height="${b - t}" rx="2" fill="${WAL[2]}" stroke="${"#7a4e32"}" stroke-width="1.5"/>` +
+          `<path d="M${x + 10},${b - 3} H${x + pw - 10} V${t + 4}" fill="none" stroke="${WAL[0]}" stroke-width="2" stroke-linecap="round"/>`;
+      }
+      s += `<rect x="-2" y="${rail - 3}" width="${w + 4}" height="8" fill="${OAK[0]}" stroke="#7a4e32" stroke-width="2"/><path d="M0,${rail} H${w}" stroke="${OAK[2]}" stroke-width="1.5"/>`;
+      s += `<rect x="-2" y="${floorY - 6}" width="${w + 4}" height="7" fill="${WAL[1]}" stroke="#7a4e32" stroke-width="1.6"/>`;
+      // oak planks: two rows, the joins staggered (no long stripes)
+      s += `<rect x="0" y="${floorY}" width="${w}" height="${floorH}" fill="${OAK[0]}"/>`;
+      const rowH = floorH / 2, plank = phone ? 84 : 120;
+      for (let r = 0; r < 2; r++) {
+        const y0 = floorY + r * rowH;
+        if (r) s += `<path d="M0,${y0} H${w}" stroke="${OAK[1]}" stroke-width="1.4"/>`;
+        for (let x = (r ? plank / 2 : 14) + rnd() * 20; x < w; x += plank * (0.8 + rnd() * 0.4))
+          s += `<path d="M${x},${y0 + 2} V${y0 + rowH - 2}" stroke="${OAK[1]}" stroke-width="1.4" stroke-linecap="round"/>`;
+      }
+      s += `<path d="M0,${floorY} H${w}" stroke="#7a4e32" stroke-width="1.6"/>`;
+      // luggage and a fern, standing on the floor where nothing is in front of them
+      const onFloor = (pwid, ph, prefX) => {
+        let got = null, d0 = 1e9;
+        for (let x = 6; x + pwid <= w - 6; x += 4) {
+          const r = { l: x, t: floorY + 3 - ph, r: x + pwid, b: floorY + 3 };
+          if (!free(r, placed)) continue;
+          const d = Math.abs(x + pwid / 2 - prefX);
+          if (d < d0) { d0 = d; got = x; }
+        }
+        if (got != null) placed.push({ l: got - 10, t: floorY - ph, r: got + pwid + 10, b: floorY + 4 });
+        return got;
+      };
+      const lk = phone ? 1 : clamp(w / 900, 1.1, 1.5);
+      const lx = onFloor(64 * lk, 52 * lk, w * 0.1);
+      if (lx != null) s += this.luggage(lx + 32 * lk, floorY + 3, lk, { OAK, BR, CREAM });
+      if (window.HOUSE_PROPS) {
+        const fz = 56 * lk, fx = onFloor(fz * 0.9, fz * 0.95, w * 0.9);
+        if (fx != null) s += HOUSE_PROPS.svg("fern-pot", { x: fx + fz * 0.45, y: floorY + 3, size: fz, variant: 0 });
+      }
       return s + `</svg>`;
+    },
+
+    // the arched window: walnut frame, an oak keystone and sill, and the mountains outside
+    window(o, c) {
+      const { x, y, ww, wh, vis } = o, O = "#7a4e32";
+      // a round arch on a tall window; a lower window gets a flatter (segmental) arch, so its shape still holds
+      const ft = Math.max(6, Math.min(12, ww * 0.075)), H = ww / 2, R = Math.min(H, wh * 0.48), iR = Math.max(4, R - ft);
+      const arch = (l, t, wd, ht, r) => { const a = (wd * wd / 4 + r * r) / (2 * r);
+        return `M${l},${t + ht} V${t + r} A${a},${a} 0 0 1 ${l + wd},${t + r} V${t + ht} Z`; };
+      const ix = x + ft, iy = y + ft, iw = ww - 2 * ft, ih = wh - ft - (o.under ? 0 : ft);
+      const id = "wv" + Math.round(x) + "-" + Math.round(y);
+      // the view: sky, a cloud, two ranges of snowy peaks, a turquoise lake, a row of pines (the old meadow scene)
+      const seen = Math.min(ih, vis - ft - 4);                   // the part of the glass the board doesn't hide
+      const hz = iy + seen * 0.74;
+      let rs = 11;
+      const rr = () => (rs = (rs * 9301 + 49297) % 233280) / 233280;
+      const range = (top, low, n, col) => {
+        const stepX = iw * 1.2 / n; let d = `M${ix - iw * .1},${hz + 2} L${ix - iw * .1},${low}`, caps = "";
+        for (let i = 0; i < n; i++) {
+          const px = ix - iw * .1 + stepX * (i + .5) + (rr() - .5) * stepX * .2, py = top + rr() * (low - top) * .35;
+          const vx = px + stepX * .5, vy = low + rr() * (hz - low) * .3;
+          d += ` L${px},${py} L${vx},${vy}`;
+          const f = .32, cy = py + (low - py) * f, half = (stepX * .5) * f;
+          caps += `<path d="M${px},${py} L${px + half},${cy} L${px + half * .4},${cy + half * .5} L${px},${cy - 1} L${px - half * .4},${cy + half * .5} L${px - half},${cy} Z" fill="${c.CREAM}" stroke-linejoin="round"/>`;
+        }
+        return `<path d="${d} L${ix + iw * 1.1},${hz + 2} Z" fill="${col}"/>${caps}`;
+      };
+      const pine = (px, py, kk, col) => `<rect x="${px - .9 * kk}" y="${py - 2.4 * kk}" width="${1.8 * kk}" height="${2.6 * kk}" fill="#b08a63"/>` +
+        `<path d="M${px},${py - 15 * kk} L${px + 4 * kk},${py - 9.5 * kk} H${px + 2.4 * kk} L${px + 5.6 * kk},${py - 5.4 * kk} H${px + 3.6 * kk} L${px + 7 * kk},${py - 2 * kk} H${px - 7 * kk} L${px - 3.6 * kk},${py - 5.4 * kk} H${px - 5.6 * kk} L${px - 2.4 * kk},${py - 9.5 * kk} H${px - 4 * kk} Z" fill="${col}"/>`;
+      let v = `<rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" fill="#bfe0ea"/>`;
+      v += `<path transform="translate(${ix + iw * .14} ${iy + iR * .55}) scale(${iw / 70})" d="M0,0 c0,-3 4,-4 6,-2 c1,-3 6,-3 7,0 c3,0 4,4 0,4 h-11 c-2,0 -2,-2 -2,-2 Z" fill="${c.CREAM}"/>`;
+      v += range(iy + seen * .2, iy + seen * .56, 3, "#cfdbe6") + range(iy + seen * .38, iy + seen * .66, 4, "#a9bccd");
+      v += `<rect x="${ix}" y="${hz}" width="${iw}" height="${seen * .1}" fill="#8fd0c6"/>`;
+      v += `<rect x="${ix}" y="${hz + seen * .1}" width="${iw}" height="${ih}" fill="#a9cf92"/>`;
+      const pk = Math.max(1, iw / 110);
+      for (let px = ix + 4 + rr() * 6; px < ix + iw; px += 10 * pk + rr() * 12 * pk) v += pine(px, hz + seen * .1 + 3 + rr() * 4, pk * (.8 + rr() * .4), rr() < .45 ? "#5f9a72" : "#77ad85");
+      let g = `<defs><clipPath id="${id}"><path d="${arch(ix, iy, iw, ih, iR)}"/></clipPath></defs>`;
+      // the frame, then the glass view, then the glazing bars on top
+      g += `<path d="${arch(x, y, ww, wh, R)}" fill="${c.WAL[0]}" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>`;
+      g += `<g clip-path="url(#${id})">${v}</g>`;
+      const bar = Math.max(3, ft * .5), spring = iy + iR;
+      g += `<path d="M${x + H},${iy} V${iy + ih} M${ix},${spring} H${ix + iw}" stroke="${O}" stroke-width="${bar + 2.4}"/><path d="M${x + H},${iy} V${iy + ih} M${ix},${spring} H${ix + iw}" stroke="${c.WAL[2]}" stroke-width="${bar}"/>`;
+      g += `<path d="${arch(ix, iy, iw, ih, iR)}" fill="none" stroke="${O}" stroke-width="1.8"/>`;
+      // the keystone
+      const kw = ft * 1.5;
+      g += `<path d="M${x + H - kw / 2},${y - 3} H${x + H + kw / 2} L${x + H + kw * .34},${y + ft + 2} H${x + H - kw * .34} Z" fill="${c.OAK[0]}" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>`;
+      if (!o.under) g += `<rect x="${x - ft * .6}" y="${y + wh - ft * .4}" width="${ww + ft * 1.2}" height="${ft * .9}" rx="2" fill="${c.OAK[0]}" stroke="${O}" stroke-width="2"/>`;
+      return `<g class="sc-window">${g}</g>`;
+    },
+
+    // the station clock, hanging from a hook: walnut rim, cream face, the time it was when the page was drawn
+    clock(cx, cy, r, c) {
+      const O = "#7a4e32", now = new Date(), m = now.getMinutes(), hr = (now.getHours() % 12) + m / 60;
+      const hand = (a, len, wd) => { const t = (a - 90) * Math.PI / 180;
+        return `<path d="M${cx},${cy} L${cx + Math.cos(t) * len},${cy + Math.sin(t) * len}" stroke="${O}" stroke-width="${wd}" stroke-linecap="round"/>`; };
+      let g = `<path d="M${cx},${cy - r * 1.2} V${cy - r}" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>` +
+        `<circle cx="${cx}" cy="${cy - r * 1.24}" r="${Math.max(2.5, r * .1)}" fill="${c.BR[0]}" stroke="${O}" stroke-width="1.6"/>`;
+      g += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c.WAL[0]}" stroke="${O}" stroke-width="2.2"/>`;
+      g += `<circle cx="${cx}" cy="${cy}" r="${r * .82}" fill="${c.CREAM}" stroke="${O}" stroke-width="1.6"/>`;
+      for (let i = 0; i < 12; i++) {
+        const t = i * Math.PI / 6, a = r * (i % 3 ? .7 : .6), b = r * .76;
+        g += `<path d="M${cx + Math.sin(t) * a},${cy - Math.cos(t) * a} L${cx + Math.sin(t) * b},${cy - Math.cos(t) * b}" stroke="${O}" stroke-width="${i % 3 ? 1.3 : 2.2}" stroke-linecap="round"/>`;
+      }
+      g += hand(hr * 30, r * .42, Math.max(2, r * .09)) + hand(m * 6, r * .62, Math.max(1.6, r * .06));
+      g += `<circle cx="${cx}" cy="${cy}" r="${Math.max(2, r * .08)}" fill="${c.BR[0]}" stroke="${O}" stroke-width="1"/>`;
+      return `<g class="sc-clock">${g}</g>`;
+    },
+
+    // the departures board: hung on two short chains, a green board in a brass edge, a little engine on top and
+    // three rows of split-flap tiles (a line colour, the stop, the time). No letters: it reads by its shape.
+    departures(x, y, z, c) {
+      const O = "#7a4e32", bh = z * 0.6, G = "#3f6b55", GD = "#335a47";
+      let g = [x + z * .2, x + z * .8].map(cx => `<path d="M${cx},${y - z * .1} V${y}" stroke="${O}" stroke-width="2" stroke-dasharray="2.4 1.6"/>` +
+        `<circle cx="${cx}" cy="${y - z * .1}" r="2.2" fill="${c.BR[0]}" stroke="${O}" stroke-width="1.2"/>`).join("");
+      g += `<rect x="${x}" y="${y}" width="${z}" height="${bh}" rx="${z * .04}" fill="${G}" stroke="${O}" stroke-width="2.2"/>`;
+      g += `<rect x="${x + z * .035}" y="${y + z * .035}" width="${z * .93}" height="${bh - z * .07}" rx="${z * .025}" fill="none" stroke="${c.BR[0]}" stroke-width="${Math.max(1.2, z * .012)}"/>`;
+      // the little engine badge in the middle of the top
+      const ex = x + z / 2, ey = y + bh * .2, u = z / 120;
+      g += `<rect x="${ex - 11 * u}" y="${ey - 3 * u}" width="${15 * u}" height="${6.5 * u}" rx="${1.5 * u}" fill="${c.CREAM}"/>` +
+        `<rect x="${ex + 3 * u}" y="${ey - 7 * u}" width="${7 * u}" height="${10.5 * u}" rx="${1 * u}" fill="${c.CREAM}"/>` +
+        `<rect x="${ex - 8 * u}" y="${ey - 7.5 * u}" width="${3 * u}" height="${5 * u}" fill="${c.CREAM}"/>` +
+        `<circle cx="${ex - 6 * u}" cy="${ey + 4.6 * u}" r="${2.4 * u}" fill="${c.BR[2]}"/><circle cx="${ex + 1 * u}" cy="${ey + 4.6 * u}" r="${2.4 * u}" fill="${c.BR[2]}"/><circle cx="${ex + 7 * u}" cy="${ey + 4.6 * u}" r="${2.4 * u}" fill="${c.BR[2]}"/>`;
+      const fl = (fx, fy, fw, fh, col) => `<rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="${fw * .16}" fill="${col}"/><path d="M${fx},${fy + fh / 2} H${fx + fw}" stroke="${GD}" stroke-width="${Math.max(.8, fh * .1)}"/>`;
+      ["#ff8a76", "#6cbcae", "#ffd36b"].forEach((col, i) => {
+        const ry = y + bh * (.4 + i * .19), fh = bh * .13, fw = z * .062;
+        g += `<circle cx="${x + z * .11}" cy="${ry + fh / 2}" r="${fh * .42}" fill="${col}"/>`;
+        const n = [5, 4, 5][i];
+        for (let j = 0; j < n; j++) g += fl(x + z * .18 + j * fw * 1.18, ry, fw, fh, "#efe4cc");
+        for (let j = 0; j < 4; j++) g += fl(x + z * .62 + j * fw * 1.18 + (j > 1 ? fw * .5 : 0), ry, fw, fh, "#ffd36b");
+      });
+      return `<g class="sc-departures">${g}</g>`;
+    },
+
+    // a brass lantern on an iron wall bracket
+    lantern(x, y, z, c) {
+      const O = "#7a4e32", ax = x + z * .12, top = y + z * .1, arm = z * .52;
+      let g = `<rect x="${ax - z * .07}" y="${top - z * .06}" width="${z * .14}" height="${z * .3}" rx="2" fill="${c.OAK[0]}" stroke="${O}" stroke-width="1.6"/>`;
+      g += `<path d="M${ax},${top + z * .04} H${ax + arm} V${top + z * .14} M${ax},${top + z * .2} L${ax + arm * .55},${top + z * .04}" fill="none" stroke="${O}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+      g += `<path d="M${ax},${top + z * .04} H${ax + arm} V${top + z * .14} M${ax},${top + z * .2} L${ax + arm * .55},${top + z * .04}" fill="none" stroke="#4a4a48" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+      g += HOUSE_PROPS.svg("lantern", { x: ax + arm, y: top + z * .1 + z * 1.02, size: z, variant: 2 });
+      return `<g class="sc-lantern">${g}</g>`;
+    },
+
+    // two travel cases, stacked: a tan trunk and a teal case with a handle, brass corners and a cream label
+    luggage(cx, by, k, c) {
+      const O = "#7a4e32", sw = 1.8;
+      const kase = (x, y, w2, h2, col, dark, light) =>
+        `<rect x="${x}" y="${y}" width="${w2}" height="${h2}" rx="${3 * k}" fill="${col}" stroke="${O}" stroke-width="${sw}"/>` +
+        `<rect x="${x + 2 * k}" y="${y + h2 - 5 * k}" width="${w2 - 4 * k}" height="${3 * k}" fill="${dark}"/>` +
+        `<path d="M${x + 3 * k},${y + 3 * k} H${x + w2 * .45}" stroke="${light}" stroke-width="${1.6 * k}" stroke-linecap="round"/>` +
+        [x + w2 * .26, x + w2 * .74].map(sx => `<rect x="${sx - 2.4 * k}" y="${y}" width="${4.8 * k}" height="${h2}" fill="${dark}" stroke="${O}" stroke-width="${sw * .7}"/>` +
+          `<rect x="${sx - 3.2 * k}" y="${y + h2 * .42}" width="${6.4 * k}" height="${4.4 * k}" rx="${1 * k}" fill="${c.BR[0]}" stroke="${O}" stroke-width="${sw * .7}"/>`).join("");
+      const w1 = 62 * k, h1 = 26 * k, w2 = 46 * k, h2 = 19 * k;
+      let g = kase(cx - w1 / 2, by - h1, w1, h1, c.OAK[0], c.OAK[1], c.OAK[2]);
+      const tx = cx - w2 / 2 + 3 * k, ty = by - h1 - h2;
+      g += `<path d="M${cx - 7 * k},${ty + 1} V${ty - 5 * k} H${cx + 7 * k} V${ty + 1}" fill="none" stroke="${O}" stroke-width="${4.2 * k}" stroke-linejoin="round"/>` +
+        `<path d="M${cx - 7 * k},${ty + 1} V${ty - 5 * k} H${cx + 7 * k} V${ty + 1}" fill="none" stroke="#2f7f73" stroke-width="${1.8 * k}" stroke-linejoin="round"/>`;
+      g += `<rect x="${tx}" y="${ty}" width="${w2}" height="${h2}" rx="${3 * k}" fill="#3f9e90" stroke="${O}" stroke-width="${sw}"/>` +
+        `<rect x="${tx + 2 * k}" y="${ty + h2 - 4.4 * k}" width="${w2 - 4 * k}" height="${2.6 * k}" fill="#2f7f73"/>` +
+        `<path d="M${tx + 3 * k},${ty + 3 * k} H${tx + w2 * .4}" stroke="#6cbcae" stroke-width="${1.6 * k}" stroke-linecap="round"/>` +
+        `<rect x="${tx + w2 * .58}" y="${ty + h2 * .3}" width="${12 * k}" height="${8 * k}" rx="${1.4 * k}" fill="${c.CREAM}" stroke="${O}" stroke-width="${sw * .7}"/>` +
+        `<path d="M${tx + w2 * .58 + 3 * k},${ty + h2 * .3 + 3 * k} H${tx + w2 * .58 + 9 * k} M${tx + w2 * .58 + 3 * k},${ty + h2 * .3 + 5.4 * k} H${tx + w2 * .58 + 7 * k}" stroke="#d8c4a8" stroke-width="${1 * k}" stroke-linecap="round"/>`;
+      return `<g class="sc-luggage">${g}</g>`;
     },
 
     // title plate ornament: the engine on a little piece of track

@@ -771,7 +771,7 @@ window.ARCADE_GAMES = [
       const w = s.json("cozy.wardrobe"), n = w ? Object.keys(w).filter((k) => k !== "v" && w[k] && Object.keys(w[k]).length).length : 0;
       return { stats: [n && `${n} dressed`] };
     } },
-  { id: "kakuro", name: "Dim Sums", url: "/kakuro/", img: "img/kakuro.jpg", saves: ["kakuro."], blurb: "Number crosswords where every run adds up just right, served with dim sum.", color: "#bfdecf", tags: ["puzzle", "cozy"],
+  { id: "kakuro", name: "Dim Sums", url: "/kakuro/", img: "img/kakuro.jpg", saves: ["kakuro."], blurb: "Number crosswords where every run adds up just right, served with dim sum.", color: "#e7c5b6", tags: ["puzzle", "cozy"],
     read(s) {
       // endless only since 2026-12-27: wins counts every puzzle ever solved (an older save: its levels and Endless)
       const w = s.json("kakuro.wins");
