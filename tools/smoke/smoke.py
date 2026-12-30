@@ -816,7 +816,7 @@ def board_papers(b, base):
             n = by.get(x["id"])
             if n and (x["img"] != n["img"] or x["head"] != n["head"]): res["why"].append(f"{where}: the {x['id']} paper has {x['img']} / {x['head']!r}, not its own")
     check("live board", b.js(BOARD_WALK), list(by))
-    days = set(d["date"] for d in (b.js("window.townRereadNotes()") or []))
+    days = set(x for d in (b.js("window.townRereadNotes()") or []) for x in d.get("dates", [d["date"]]))
     b.js("(window.townReread(), 1)"); time.sleep(0.5)
     check("re-read", b.js(BOARD_WALK), [n["id"] for n in news if n["date"] in days])
     for e in b.take_events():

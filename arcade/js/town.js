@@ -639,14 +639,14 @@
     { game: "clockwork-workshop", date: "2026-12-29" },
     { game: "music-box", date: "2026-12-29" },
     { game: "orbit-cipher", date: "2026-12-29" },
-    { id: "snug-lunch-foods", game: "snug-lunch", date: "2026-12-29", head: "Three new lunches", line: "in Snug Lunch", note: "Pack a Vietnamese lunch with pho, banh mi and salad rolls, an Italian one with spaghetti, ravioli and tiramisu, and a Dessert box full of cake slices. 49 new foods to fit in." },
+    { id: "snug-lunch-foods", game: "snug-lunch", date: "2026-12-29", head: "Snug Lunch", line: "three new lunches", note: "Vietnamese, Italian and a Dessert box: 49 new foods to fit in." },
     { game: "jazz-jam", date: "2026-12-29" },
     { game: "stained-glass", date: "2026-12-29" },
-    { id: "rally-daydream", date: "2026-12-29", img: "img/news-daydream-cup.jpg", head: "The Daydream Cup", line: "four new races", note: "Four new races in Toot Toot Rally: climb Pancake Peaks, race seven laps round a giant pocket watch at Tick Tock Speedway, and ride the slides at Splash Slide Park. Then Up the Beanstalk, one long climb from the veggie patch to above the clouds.", links: [["Play Toot Toot Rally", "/racer/", "racer"]] },
+    { id: "rally-daydream", date: "2026-12-29", img: "img/news-daydream-cup.jpg", head: "The Daydream Cup", line: "four new races", note: "Pancake Peaks, Tick Tock Speedway, Splash Slide Park and one long climb Up the Beanstalk.", links: [["Play Toot Toot Rally", "/racer/", "racer"]] },
     { game: "marble-run", date: "2026-12-28" },
-    { id: "rally-cup", date: "2026-12-28", img: "img/news-hometown-cup.jpg", head: "The Hometown Cup", line: "at the Speedway", note: "The Hometown Cup is four new races: Around the Town, Hamster Hideaway, Hoodoo Badlands and Tiny in My Room, which races through your own decorated bedroom. Toot Toot Rally is on the games list now too.", links: [["Play Toot Toot Rally", "/racer/", "racer"]] },
-    { id: "monsters-glow", date: "2026-12-28", img: "img/galaxies.jpg", head: "New monsters", line: "in Many Monsters", note: "Many Monsters has grinning ember imps now, and the monster under the bed finds lost treasures from the other games.", links: [["Play Many Monsters", "/galaxies/", "galaxies"]] },
-    { id: "favs-10", date: "2026-12-28", img: "img/dress-up.jpg", head: "10 favourites", line: "in the Closet", note: "Pick up to ten favourite friends in the Dress-Up Closet, and they take turns around town.", links: [["Pick favourites", "/dress-up/"]] },
+    { id: "rally-cup", date: "2026-12-28", img: "img/news-hometown-cup.jpg", head: "The Hometown Cup", line: "four new races", note: "Around the Town, Hamster Hideaway, Hoodoo Badlands, and Tiny in My Room through your own bedroom.", links: [["Play Toot Toot Rally", "/racer/", "racer"]] },
+    { id: "monsters-glow", date: "2026-12-28", img: "img/galaxies.jpg", head: "Many Monsters", line: "new monsters", note: "Grinning ember imps, and the monster under the bed finds lost treasures from the other games.", links: [["Play Many Monsters", "/galaxies/", "galaxies"]] },
+    { id: "favs-10", date: "2026-12-28", img: "img/dress-up.jpg", head: "10 favourites", line: "in the Closet", note: "Pick up to ten favourite friends in the Closet, and they take turns around town.", links: [["Pick favourites", "/dress-up/"]] },
   ];
   const plusDays = (d, n) => { const t = new Date(d + "T12:00"); t.setDate(t.getDate() + n); return dayStr(t); };
   const NEW_NEWS = NEWS_DATA.map((n) => {
@@ -719,31 +719,33 @@
   const isGameCard = (n) => !!(n.g || (n.news && n.news.fresh));
   function paper(n, k) {
     const st = `--tilt:${TILT[k % TILT.length]}deg;--paper:${PAPER[k % PAPER.length]};--pin:${PIN[k % PIN.length]};--k:${k}`;
-    const card = (pic, head, line) => `<i class="pin"></i>${pic}<b>${esc(head)}</b><small>${esc(line)}</small>`;
+    const card = (pic, head, line, more) => `<i class="pin"></i>${pic}<b>${esc(head)}</b><small>${esc(line)}</small>${more ? `<span class="bn-tag" aria-hidden="true">Read more</span>` : ""}`;
     const img = (src, cls) => `<img${cls ? ` class="${cls}"` : ""} src="${src}" alt="" width="480" height="480" decoding="async">`;
     if (n.lots) return `<div class="bn bn-lots" style="${st}"><i class="pin"></i><b>and lots more!</b><small>Search the town to find them all</small></div>`;
     if (n.news) { const x = n.news;
-      if (x.note) return `<button type="button" class="bn bn-news" data-more="${k}" data-news="${x.id}" style="${st}" aria-label="${esc(x.head)}, ${esc(x.line)}: read more">${card(img(x.img), x.head, x.line)}</button>`;
+      if (x.note) return `<button type="button" class="bn bn-news bn-opens" data-more="${k}" data-news="${x.id}" style="${st}" aria-label="${esc(x.head)}, ${esc(x.line)}: read more">${card(img(x.img), x.head, x.line, 1)}</button>`;
       const [, u, gid] = x.links[0] || ["", "#"];
       return `<a class="bn bn-news" href="${u}" data-news="${x.id}"${gid ? ` data-ngame="${gid}"` : ""} style="${st}" aria-label="${esc(x.head)}, ${esc(x.line)}">${card(img(x.img), x.head, x.line)}</a>`; }
-    if (n.pal) return `<button type="button" class="bn bn-friend" data-more="${k}" style="${st}" aria-label="Say hello to ${esc(n.pal.name)}">${card(img(n.pal.img, "bn-face"), n.pal.name, "a new friend")}</button>`;
+    if (n.pal) return `<button type="button" class="bn bn-friend bn-opens" data-more="${k}" style="${st}" aria-label="Say hello to ${esc(n.pal.name)}">${card(img(n.pal.img, "bn-face"), n.pal.name, "a new friend", 1)}</button>`;
     if (n.upd) { const u = UPD[n.upd.id];
-      return `<button type="button" class="bn bn-upd-card" data-more="${k}" style="${st}" aria-label="${esc(u.head)}: read more">${card(img(n.upd.img), u.label || u.head, `in ${n.upd.name}`)}</button>`; }
+      return `<button type="button" class="bn bn-upd-card bn-opens" data-more="${k}" style="${st}" aria-label="${esc(u.head)}: read more">${card(img(n.upd.img), n.upd.name, (u.label || u.head).replace(/!$/, "").toLowerCase(), 1)}</button>`; }
     const g = n.g;
     return `<a class="bn" href="${g.url}${g.q || ""}" data-bid="${g.id}" style="${st}" aria-label="Play ${esc(g.name)}, ${esc(where(g))}">${card(g.speedway ? `<span class="bn-art">${T.icon("speedway", pick.speedway, 150, 116)}</span>` : img(g.img), g.name, where(g))}</a>`;
   }
-  let bMore = null;   // the notice whose bigger paper is open, or null
+  let bMore = null, bTall = 0;   // the notice whose bigger paper is open, or null; the board's tallest page so far
   function drawBoard() {
     const pg = bPages[bAt], many = bPages.length > 1;
-    const pals = pg.filter((n) => n.pal).length, games = pg.filter(isGameCard).length;
-    const sign = bMore && bMore.pal ? "New friend in town!" : !bMore && pg.length && games === pg.length ? "New games!" : pals && pals === pg.length ? (pals > 1 ? "New friends in town!" : "New friend in town!") : "New in town!";
+    // one banner for a whole posting day (re-read) or the whole board (the pop-up), so it doesn't change page to page
+    const days = bRe ? bRe[bAt].split(" ") : null, set = [].concat(...bPages.filter((p, i) => !bRe || bRe[i].split(" ").some((d) => days.includes(d))));
+    const pals = set.filter((n) => n.pal).length, games = set.filter(isGameCard).length;
+    const sign = bMore && bMore.pal ? "New friend in town!" : games === set.length ? "New games!" : pals === set.length ? (pals > 1 ? "New friends in town!" : "New friend in town!") : "New in town!";
     board.querySelector(".nb-sign b").textContent = sign;
     board.querySelector(".nb-sign").classList.toggle("long", sign.length > 12);
-    board.querySelector(".nb-sign small").textContent = bRe && bRe[bAt] ? `posted ${longDay(bRe[bAt])}` : "posted by the Town Hall";
+    board.querySelector(".nb-sign small").textContent = bRe && bRe[bAt] ? `posted ${dayRange(days)}` : "posted by the Town Hall";
     board.querySelector(".nb").classList.toggle("six", perPage() > 4);
-    const cork = board.querySelector(".nb-cork"), foot = board.querySelector(".nb-foot"), was = cork.offsetHeight;
+    const cork = board.querySelector(".nb-cork"), foot = board.querySelector(".nb-foot");
     cork.className = `nb-cork ${bMore ? "more" : `n${pg.length}`}`;
-    cork.style.minHeight = bMore && was ? `${was}px` : "";   // the bigger paper keeps the board its size, so it doesn't jump
+    cork.style.minHeight = bTall ? `${bTall}px` : "";   // the board keeps its tallest size: the arrows and the X never jump
     foot.hidden = false;
     if (bMore) {
       board.querySelector(".nb-notes").innerHTML = bMore.news ? newsPaper(bMore.news) : bMore.pal ? palPaper(bMore.pal) : updPaper(bMore.upd);
@@ -756,6 +758,7 @@
       foot.hidden = !foot.innerHTML;
     }
     cork.scrollTop = 0;   // a new page starts at its top
+    bTall = Math.max(bTall, cork.offsetHeight);
     board.classList.remove("turn"); void board.offsetWidth; board.classList.add("turn");
   }
   function boardDay() { put("arcade.board", newest); put("arcade.boardIds", BASE.filter((g) => ADDED[g.id] === newest).map((g) => g.id)); }
@@ -770,7 +773,7 @@
   function turnTo(n) { if (n >= 0 && n < bPages.length) { snd("page"); bAt = n; bMore = null; drawBoard(); } }
   function openBoard(re) {
     if (board) return false;
-    bRe = null; bBack = null; bMore = null;
+    bRe = null; bBack = null; bMore = null; bTall = 0;
     if (re) { if (!re.length) return false; bPages = re.map((n) => n.pg); bRe = re.map((n) => n.date); bAt = 0; bBack = document.activeElement; }
     else {
       const news = newsList(), cov = newsCovers(news), all = boardList().filter((g) => !cov.includes(g.id)), list = all.slice(0, 12);
@@ -829,19 +832,24 @@
   // lands here by itself. Re-reading changes no seen key (arcade.board, arcade.pals, arcade.updBoard, arcade.news).
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   function longDay(d) { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d || ""); return m ? `${+m[3]} ${MONTHS[+m[2] - 1]}` : ""; }
+  function dayRange(ds) {   // newest first in: "28 December", "27 and 28 December", "24 to 26 December"
+    const s = ds.slice().sort(), a = longDay(s[0]), b = longDay(s[s.length - 1]);
+    if (s.length === 1) return a;
+    const same = s[0].slice(0, 7) === s[s.length - 1].slice(0, 7), a1 = same ? a.split(" ")[0] : a;
+    return `${a1} ${s.length === 2 ? "and" : "to"} ${b}`;
+  }
   function rereadNotes() {
     const cov = NEW_NEWS.filter((n) => n.game).map((n) => n.game);
     const items = byDay(NEW_NEWS.map((n) => ({ news: n })).concat(
       NEW_PALS.map((pal) => ({ pal })),
       Object.keys(UPD).map((id) => BY.get(id)).filter((g) => g && !HIDDEN.includes(g.id)).map((upd) => ({ upd })),
       BASE.filter((g) => ADDED[g.id] > BOARD_FROM && !cov.includes(g.id)).map((g) => ({ g }))));
-    const days = [], groups = {};
-    items.forEach((n) => { const d = itemDay(n); if (!groups[d]) { groups[d] = []; days.push(d); } groups[d].push(n); });
-    const notes = [];
-    days.slice(0, 6).forEach((d) => pack(groups[d]).forEach((pg) => notes.push({ date: d, pg })));
-    return notes;
+    const days = [...new Set(items.map(itemDay))].slice(0, 6);
+    // one run, newest first, so no page is left with a lone card: a day's last notices share a page with the next
+    // day's, and that page says both days ("posted 27 and 28 December")
+    return pack(items.filter((n) => days.includes(itemDay(n)))).map((pg) => ({ date: [...new Set(pg.map(itemDay))].join(" "), pg }));
   }
-  window.townRereadNotes = () => rereadNotes().map((n) => ({ date: n.date, news: n.pg.filter((x) => x.news).map((x) => x.news.id) }));   // for the smoke robot
+  window.townRereadNotes = () => rereadNotes().map((n) => ({ date: n.date.split(" ")[0], dates: n.date.split(" "), news: n.pg.filter((x) => x.news).map((x) => x.news.id) }));   // for the smoke robot
   window.TOWN_NEWS = NEW_NEWS.map((n) => ({ id: n.id, date: n.date, game: n.game || "", img: n.img, head: n.head }));
   window.townReread = () => { buzz("select"); snd("board"); return openBoard(rereadNotes()); };
 

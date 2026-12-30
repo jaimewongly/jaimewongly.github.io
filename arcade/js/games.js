@@ -76,7 +76,7 @@ window.ARCADE_ADDED = {
 window.ARCADE_UPDATED = {
   "teeny-golf": { date: "2026-12-29", until: "2027-02-28", label: "New worlds!", head: "Four new worlds in Teeny Golf!",
     worlds: ["west", "fossil", "library", "attic"],   // the newest worlds, added 2026-12-29 (teeny-golf/js/game.js NEW_WAVES has the same lists; worlds 10 to 18 came on 2026-12-24)
-    note: "Tumbleweed Town, with Pepper in her cowboy hat; Fossil Hall, the museum's dinosaur hall after closing, with Camel in an explorer's hat; Storybook Library, the town library after hours, with Pickle in a red bow tie; and Rainy Day Attic, toys and toppling blocks up under the roof, with Blueberry in a knitted scarf.",
+    note: "Tumbleweed Town, Fossil Hall, Storybook Library and Rainy Day Attic, each with a friend dressed up for the trip.",   // the notice board's paper: two or three short lines
     fresh: (s) => {   // played a world from before the update, and none of the new ones yet
       const d = s.json("teeny-golf.v1"), ws = d && d.worlds && typeof d.worlds === "object" ? d.worlds : null;
       if (!ws || d.knew22) return false;   // knew22: first came after the newest world (teeny-golf/js/game.js)

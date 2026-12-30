@@ -392,6 +392,19 @@ button.bn { -webkit-appearance: none; appearance: none; margin: 0; }
 .nb-cork.more .nb-notes { grid-template-columns: 1fr; --cols: 1; }
 .nb-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; background: #fffaf3; border: 2.5px solid var(--ink); border-radius: 4px;
   box-shadow: 0 3px 0 rgba(122, 78, 50, .35); font: inherit; font-size: 14px; font-weight: 800; color: var(--ink); cursor: pointer; transform: rotate(-1.5deg); }
+.nb-notes > .bn.bn-opens { padding-bottom: 17px; }
+.bn-tag { position: absolute; right: -6px; bottom: -10px; padding: 2px 8px 3px; background: #ffe08a; border: 2.5px solid var(--ink); border-radius: 999px;
+  font-size: 11px; font-weight: 800; line-height: 1.1; color: var(--ink); transform: rotate(3deg); }   /* this card opens a bigger paper */
+.nb-foot > span { padding: 4px 12px 5px; background: #fffaf3; border: 2.5px solid var(--ink); border-radius: 4px; color: var(--ink); box-shadow: 0 2px 0 rgba(122, 78, 50, .35); }
+.nb-arrow:disabled { background: #ecd3b0; color: #b58a66; }
+/* the bigger paper: the picture on top, then the words and buttons, roomy for older eyes */
+.nb-cork.more .bn-pal { flex-direction: column; text-align: center; padding: 14px 14px 14px; gap: 8px; }
+.nb-cork.more .bn.bn-pal img { width: 46%; max-width: 170px; }
+.nb-cork.more .bn-pal > div { width: 100%; }
+.nb-cork.more .bn-pal b { font-size: 18px; }
+.nb-cork.more .bn-pal small { font-size: 14px; line-height: 1.4; }
+.nb-cork.more .bn-go { justify-content: center; }
+.nb-cork.more .bn-go a { min-height: 44px; font-size: 14px; padding: 4px 16px; }
 .nb-back:focus-visible { outline: 3px solid #8fd0f2; outline-offset: 2px; }
 /* "New friend in town!": one wide paper across the board, the friend on the left, the hello and two little links beside them */
 .bn-pal { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 10px; padding: 12px 10px 10px; text-align: left; cursor: default; }
@@ -427,7 +440,7 @@ button.bn { -webkit-appearance: none; appearance: none; margin: 0; }
 .nb-arrow { width: 44px; height: 34px; background: #fffaf3; border: 2.5px solid var(--ink); border-radius: 4px; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; padding: 0; }
 .nb-arrow[data-bpage="prev"] { transform: rotate(-2deg); }
 .nb-arrow[data-bpage="next"] { transform: rotate(2deg); }
-.nb-arrow:disabled { opacity: .45; cursor: default; }
+.nb-arrow:disabled { cursor: default; }
 .nb-hint { margin: 18px 0 0; padding: 6px 16px; background: var(--cream); border: 2.5px solid var(--ink); border-radius: 999px; box-shadow: 0 3px 0 #c9a27c; font-size: 13px; font-weight: 800; color: var(--ink); }
 .nb.turn .bn, .nb-dim .turn .bn { animation-name: nb-settle; }
 .nb:focus { outline: none; }
@@ -455,6 +468,10 @@ button.bn { -webkit-appearance: none; appearance: none; margin: 0; }
   .nb-foot { margin-top: 11px; }
   .nb-letter { margin: 0 4px; padding: 5px 8px 4px; font-size: 11px; }
   .nb-hint { margin-top: 12px; padding: 4px 12px; font-size: 12px; }
+  .nb-cork.more .bn.bn-pal img { width: 30%; max-width: 110px; }
+  .nb-cork.more .bn-pal b { font-size: 16px; }
+  .nb-cork.more .bn-pal small { font-size: 13px; line-height: 1.35; }
+  .nb-cork.more .bn-go a { min-height: 40px; }
 }
 /* a short screen (a phone held sideways): one row of papers, smaller */
 @media (max-height: 560px) and (orientation: landscape) {
