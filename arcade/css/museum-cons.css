@@ -32,7 +32,7 @@
 @keyframes cv-drop { 0% { opacity: 0; transform: translate(-50%, -50%); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + 34px)); } }
 .cv-jet { position: absolute; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; animation: cv-jet 1.2s ease-out forwards; }
 .cv-jet svg { display: block; width: 100%; height: auto; }
-@keyframes cv-jet { 0% { opacity: 0; transform: translate(-50%, -50%); } 15% { opacity: 1; } 45% { transform: translate(calc(-50% + var(--dx) * .5), calc(-50% - 22px)); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + 30px)); } }
+@keyframes cv-jet { 0% { opacity: 0; transform: translate(-50%, -50%); } 15% { opacity: 1; } 45% { transform: translate(calc(-50% + var(--dx) * .5), calc(-50% - var(--up, 22px))); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + 30px)); } }
 svg.cv-bg .cv-sun { transform-box: fill-box; transform-origin: 50% 50%; }
 svg.cv-bg .cv-sun.go { animation: cv-beam 1.2s ease-in-out; }
 @keyframes cv-beam { 0%, 100% { transform: scale(1) rotate(0deg); } 40% { transform: scale(1.14) rotate(20deg); } }
@@ -57,10 +57,31 @@ body:not(.mu-cards-big) .mu-cards .mu-wing .pic { display: flex; }
 .mu-card .art:has(> img.cv-art) { height: 196px; }
 @media (max-height: 600px) { .mu-card .art:has(> img.cv-art) { height: 140px; } }
 .mu-cell .art > img.cv-art { width: 100%; height: 100%; object-fit: contain; }
-.mu-still .cv-drop, .mu-still .cv-spark, .mu-still .cv-jet { animation-play-state: paused; }
+/* the running water (the waterfall, its splash, the fountain's trickle): dashes running down the streaks, foam swelling,
+   rings spreading. Paused while the page is hidden or the water is scrolled out of sight (.cv-off), still for reduced motion */
+svg.cv-bg .cv-w { transform-box: fill-box; transform-origin: 50% 50%; }
+svg.cv-bg .cv-fl { animation: cv-flow 1s linear infinite; }
+@keyframes cv-flow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: var(--p); } }
+svg.cv-bg .cv-foam { animation: cv-foam 2.6s ease-in-out infinite alternate; }
+@keyframes cv-foam { from { transform: translateY(0) scale(1, 1); } to { transform: translateY(-1px) scale(1.05, 1.16); } }
+svg.cv-bg .cv-bub { animation: cv-bub 1.6s ease-in-out infinite alternate; }
+@keyframes cv-bub { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-4px); opacity: .55; } }
+svg.cv-bg .cv-rip { animation: cv-rip 3.3s ease-out infinite; }
+@keyframes cv-rip { 0% { transform: scale(.45); opacity: 0; } 15% { opacity: 1; } 100% { transform: scale(1.35); opacity: 0; } }
+svg.cv-bg .cv-dr { animation: cv-dr 1.5s ease-in infinite; }
+@keyframes cv-dr { 0% { transform: translateY(0); opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(var(--fy)); opacity: 0; } }
+svg.cv-bg .cv-bob { transform-origin: 50% 100%; animation: cv-bob 1.8s ease-in-out infinite alternate; }
+@keyframes cv-bob { from { transform: scale(1, 1); } to { transform: scale(1.04, 1.08); } }
+.mu-still svg.cv-bg .cv-w, .cv-off svg.cv-bg .cv-w { animation-play-state: paused; }
+/* the fountain's big spray when tapped: a tall plume that shoots up and settles, and drops flung out in a fan */
+.cv-burst { position: absolute; transform: translate(-50%, -100%); pointer-events: none; opacity: 0; transform-origin: 50% 100%; animation: cv-burst 1.3s ease-out forwards; }
+.cv-burst svg { display: block; width: 100%; height: auto; }
+@keyframes cv-burst { 0% { opacity: 0; transform: translate(-50%, -100%) scale(.5, .2); } 18% { opacity: 1; } 40% { transform: translate(-50%, -100%) scale(1, 1.08); } 75% { opacity: 1; transform: translate(-50%, -100%) scale(1, .9); } 100% { opacity: 0; transform: translate(-50%, -100%) scale(.8, .4); } }
+.mu-still .cv-drop, .mu-still .cv-spark, .mu-still .cv-jet, .mu-still .cv-burst { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .cv-can.go .cv-can-b, svg.cv-bg .cv-sun.go { animation: none !important; }
   .cv-p:active .mv { transform: none; }
+  svg.cv-bg .cv-w { animation: none !important; }
 }
 /* the plant plaques keep their picture and name at one height as you page through them (the fact gets room for 4 lines) */
 .mu-card:has(img.cv-art) .fact { min-height: 5.1em; }

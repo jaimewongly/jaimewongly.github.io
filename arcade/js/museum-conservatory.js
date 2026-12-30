@@ -220,8 +220,8 @@
     const L = M.ledges;
     // THE UNDERSTORY'S BANKS: its terraces pair up (per side), so each side reads as four or five big banks, not eight
     // bands: the upper terrace of a pair is the bank (its face runs down past the lower one), the lower one only a mossy
-    // step on that face. Every other bank runs on behind the trunk; one bank half way up is a gap of open mist with a
-    // big mossy outcrop at the wall
+    // step on that face. Every other bank runs on behind the trunk; one bank half way up has a big mossy outcrop at the
+    // wall (it was a pale gap of open mist: Jaime 12-30 read it as a colouring accident)
     { const k = [0, 0]; let majors = 0; L.forEach((l) => { l.minor = false; l.major = false; });
       L.forEach((l, i) => { if (l.zone !== "under") return; const n = k[l.lane]++; if (n % 2 === 0 && L[i + 2] && L[i + 2].zone === "under") l.minor = true; else { l.major = true; l.cross = majors % 2 === 1; majors++; } });
       const mj = L.filter((l) => l.major); const mid = mj[Math.floor(mj.length / 2)]; if (mid) mid.mist = true; }
@@ -294,21 +294,18 @@
     const C = GCOL[L.zone], R = rnd(Math.round(L.seed * 97) + 11), g = (x) => M.groundY(L, x), L2 = M.ledges[L.major && M.ledges[i - 2] && M.ledges[i - 2].minor ? i - 4 : i - 2];
     const depth = L2 ? Math.max(46, L2.y - L.y + 30) : 170;   // down to just behind the terrace in front of it in this lane
     const wallEnd = L.lane ? W + 6 : -6, innerX = tcx(L.y) + (L.lane ? -8 : 8) + (L.cross ? (L.lane ? -120 : 120) : 0), dir = L.lane ? -1 : 1;
-    if (L.minor) return step(L, M, C, R);
+    if (L.minor) return step(L, M, C, R, i);
     const bed = L.zone === "canopy" && L.ids.includes("coconut");   // the canopy's one raised palm bed, against the glass
     // the lip from the wall to the inner end, then a rounded end going down, then back along the bottom
     const top = []; for (let k = 0; k <= 12; k++) { const x = wallEnd + (innerX - wallEnd) * k / 12; top.push([x, g(Math.max(L.x0, Math.min(L.x1, x)))]); }
     const e = top[top.length - 1], body = top.concat([[e[0] + dir * 12, e[1] + 14], [e[0] + dir * 8, e[1] + depth * .6], [e[0] - dir * 6, e[1] + depth], [wallEnd, e[1] + depth]]);
-    let s = `<path d="${smooth(body, true)}" fill="${L.mist ? "#b4cc9e" : bed ? "#d3c19c" : C.face}" ${S(2.2)}/>`;
+    let s = `<path d="${smooth(body, true)}" fill="${bed ? "#d3c19c" : C.face}" ${S(2.2)}/>`;
     // the face's texture: a dry-stone wall (understory), sandstone strata (dry), roots and pebbles (floor, canopy)
     const clipId = `cvB${i}`; let tex = "";
     if (bed) {   // dressed stone blocks in courses, the joints staggered
       for (let r = 0; r < 6; r++) { const yy = e[1] + 12 + r * 18; tex += `<path d="M-6,${n1(yy)} H${W + 6}" stroke="${INK}" stroke-width="1.4" opacity=".55"/>`;
         for (let x = (r % 2) * 22 + 8; x < W; x += 44) tex += `<path d="M${n1(x)},${n1(yy)} v18" stroke="${INK}" stroke-width="1.4" opacity=".55"/>`; }
       tex += `<path d="M-6,${n1(e[1] + 30)} H${W + 6}" stroke="#e6d7b6" stroke-width="3" opacity=".7"/>`; }
-    else if (L.mist) {   // open mist: pale fronds far behind, no earth
-      for (let k = 0; k < 7; k++) { const x = Math.min(wallEnd, innerX) + R() * Math.abs(innerX - wallEnd), yy = e[1] + 30 + R() * (depth - 30);
-        tex += backFrond(x, yy, -90 + (R() - .5) * 120, 40 + R() * 30, k % 2 ? "#b7d3b6" : "#aecbb0", R); } }
     else if (L.zone === "dry") {   // warm sandstone: a few darker patches and pebbles (no lines)
       for (let k = 0; k < 4; k++) { const x = R() * W, yy = e[1] + 22 + R() * depth * .7; tex += `<path d="M${n1(x - 18)},${n1(yy)} q18,-8 36,0 q-18,6 -36,0Z" fill="${C.face2}" opacity=".6"/>`; }
       for (let k = 0; k < 2; k++) { const x = R() * W, yy = e[1] + 16 + R() * depth * .8; tex += `<ellipse cx="${n1(x)}" cy="${n1(yy)}" rx="${n1(3 + R() * 4)}" ry="2.2" fill="${C.rock2}"/>`; } }
@@ -332,10 +329,7 @@
       s += boulder(wx + dir * 30, wy + 26, 20, RK, R) + boulder(wx, wy, 34, RK, R) + boulder(wx + dir * 44, wy + 40, 14, RK, R);
       s += `<path d="M${n1(wx - 30)},${n1(wy - 20)} q14,-12 30,-10 q18,-2 30,10 q-30,-6 -60,0Z" fill="${MOSS}" ${S(1.6)}/>`;
       for (let k = 0; k < 4; k++) s += backFrond(wx + dir * 6, wy - 18, (L.lane ? 200 : -20) + (L.lane ? 1 : -1) * k * 22, 34 + k * 4, "#5f8a46", R);
-      // the mist's reason: a brass mister on a pipe from the glass, puffing soft flat clouds over the bank
-      const my = e[1] + 26, mx = L.lane ? W - 60 : 60;
-      s += `<path d="M${L.lane ? W : 0},${my} H${mx}" ${S(6)}/><path d="M${L.lane ? W : 0},${my} H${mx}" stroke="${IRON2}" stroke-width="3.4"/><circle cx="${mx}" cy="${my}" r="5" fill="${BRASS}" ${S(1.8)}/>`;
-      [[-1, -4, 16], [-2, 10, 22], [0, 26, 18]].forEach(([dy, dx, r]) => { const cx = mx + dir * (dx + 12), cy = my + dy * 6 + 4; s += `<path d="M${cx - r},${cy + 4} a${r * .5},${r * .45} 0 0 1 ${r * .6},-${r * .5} a${r * .5},${r * .55} 0 0 1 ${r * .9},0 a${r * .45},${r * .45} 0 0 1 ${r * .5},${r * .5} Z" fill="#e4efe2" opacity=".85"/>`; }); }
+    }
     else if (L.zone !== "dry" && R() < .5) s += boulder(L.lane ? L.x1 - 10 - R() * 40 : L.x0 + 10 + R() * 40, e[1] + 4, 9 + R() * 4, C, R, true);
     if (L.zone === "dry") { const we = L.lane ? W - 10 : 10; s += rock(we, g(L.lane ? L.x1 : L.x0) + 22, 34 + R() * 14, 26 + R() * 10, R);
       if (R() < .6) s += rock(innerX - dir * (26 + R() * 10), e[1] + 20, 26 + R() * 10, 18 + R() * 6, R);
@@ -345,11 +339,22 @@
   }
   // the lower terrace of an understory pair: a mossy step on the bank's face (no outline of its own, just the moss tread
   // its plants stand on, a soft shadow under it, and a few tufts)
-  function step(L, M, C, R) {
-    const g = (x) => M.groundY(L, x), wallEnd = L.lane ? W + 6 : -6, innerX = TX + (L.lane ? -8 : 8);
+  function step(L, M, C, R, i) {
+    // it runs from the glass only to just past its innermost plant (a ledge on the bank's face, not a shelf to the trunk)
+    const mine = Object.values(M.spots).filter((sp) => sp.ledge === i && sp.kind === "bed");
+    const reach = mine.length ? (L.lane ? Math.min(...mine.map((sp) => sp.cx - sp.w * .3)) - 18 : Math.max(...mine.map((sp) => sp.cx + sp.w * .3)) + 18) : TX;
+    const g = (x) => M.groundY(L, x), wallEnd = L.lane ? W + 6 : -6, innerX = L.lane ? Math.max(TX - 8, reach) : Math.min(TX + 8, reach);
     const top = []; for (let k = 0; k <= 12; k++) { const x = wallEnd + (innerX - wallEnd) * k / 12; top.push([x, g(Math.max(L.x0, Math.min(L.x1, x)))]); }
     const band = top.map((p) => [p[0], p[1] - 3]).concat(top.slice().reverse().map((p, k) => [p[0], p[1] + 7 + 2 * Math.sin(k)]));
-    let s = "";
+    // (Jaime 12-30: its plants looked like they floated) a real tread: a soft shadow on the face under it, a strip of
+    // soil under the lip with roots, the moss on top, outlined along its lip and round its inner end
+    const e = top[top.length - 1], dir = L.lane ? -1 : 1;
+    const sh = top.map((p) => [p[0], p[1] + 4]).concat([[e[0] + dir * 6, e[1] + 14]], top.slice().reverse().map((p, k) => [p[0], p[1] + 20 + 3 * Math.sin(k * 1.3 + L.seed)]));
+    let s = `<path d="${smooth(sh, true)}" fill="#7d9c6c" opacity=".7"/>`;
+    const body = top.map((p) => [p[0], p[1] - 3]).concat([[e[0] + dir * 7, e[1] + 3]], top.slice().reverse().map((p, k) => [p[0], p[1] + 10 + 2 * Math.sin(k * 1.7 + L.seed)]));
+    s += `<path d="${smooth(body, true)}" fill="#6b4a34" ${S(2)}/><path d="${smooth(band, true)}" fill="${C.top}"/><path d="${smooth(top.map((p) => [p[0], p[1] - 3]), false)}" fill="none" ${S(2)}/>`;
+    s += `<path d="${smooth(top.slice(1, -1).map((p, k) => [p[0], p[1] - 1 + (k % 2)]), false)}" fill="none" stroke="${C.top2}" stroke-width="2" stroke-linecap="round"/>`;
+    for (let k = 0; k < 3; k++) { const x = L.x0 + R() * (L.x1 - L.x0), yy = g(x) + 9; s += `<path d="M${n1(x)},${n1(yy)} q${n1(3 + R() * 5)},${n1(6 + R() * 5)} ${n1(2 + R() * 8)},${n1(12 + R() * 8)}" fill="none" stroke="#8a6448" stroke-width="2.2" stroke-linecap="round"/>`; }
     for (let k = 0; k < 6; k++) { const x = L.x0 + 10 + R() * (L.x1 - L.x0 - 20); s += tuft(x, g(x) + 4, L.zone, R); }
     return s;
   }
@@ -515,17 +520,21 @@
     s += `<clipPath id="cvFall"><path d="${d}"/></clipPath><g clip-path="url(#cvFall)">`;
     // a darker shade down the inside, then flow lines of different lengths and weights, each following the fall
     s += `<path d="${smooth(Lp.map((p) => [p[0] + 30, p[1]]), false)}" fill="none" stroke="#6aa8b2" stroke-width="14" opacity=".55"/>`;
-    let st = "", st2 = ""; for (let k = 0; k < 10; k++) { const f = k / 9; let y = top + 12 + R() * 40;
-      while (y < bot - 6) { const l = 10 + R() * 46, x = xs(y) - 6 + f * (386 - xs(y) + 4), bend = (R() - .5) * 5; const seg = `M${n1(x)},${n1(y)} q${n1(bend)},${n1(l / 2)} ${n1(bend * .4)},${n1(l)} `;
-        if (R() < .35) st2 += seg; else st += seg; y += l + 8 + R() * 30; } }
-    s += `<path d="${st}" fill="none" stroke="#c8e6e6" stroke-width="2" stroke-linecap="round"/><path d="${st2}" fill="none" stroke="#e2f3f2" stroke-width="3.2" stroke-linecap="round"/></g>`;
+    // the flow: long streaks that follow the fall from the spring to the pond, their dashes running down (CSS moves the
+    // dash offset: .cv-w; reduced motion leaves them still, where they read as the old flow lines)
+    const edge = (y) => { for (let k = 1; k < Lp.length; k++) if (y <= Lp[k][1]) { const a = Lp[k - 1], b = Lp[k], t = (y - a[1]) / Math.max(1, b[1] - a[1]); return a[0] + (b[0] - a[0]) * t; } return Lp[Lp.length - 1][0]; };
+    for (let k = 0; k < 11; k++) { const f = .04 + k / 10.5, wob = R() * 6; let d2 = "";
+      for (let y = top + 8; y <= bot + 12; y += 9) { const x = edge(y) + 5 + f * (388 - edge(y) - 5) + 1.6 * Math.sin(y / 23 + wob); d2 += (d2 ? " L" : "M") + `${n1(x)},${y}`; }
+      const thick = k % 3 === 1, a1 = 12 + R() * 30, g1 = 18 + R() * 30, a2 = 8 + R() * 22, g2 = 22 + R() * 36, P = a1 + g1 + a2 + g2;
+      s += `<path class="cv-w cv-fl" d="${d2}" fill="none" stroke="${thick ? "#d3ebee" : "#c3e2e6"}" stroke-width="${thick ? 3.2 : 2}" stroke-linecap="round" stroke-dasharray="${n1(a1)} ${n1(g1)} ${n1(a2)} ${n1(g2)}" style="--p:-${n1(P)}px;animation-duration:${n1(P / (48 + R() * 22))}s;animation-delay:-${n1(R() * 2)}s"/>`; }
+    s += `</g>`;
     // foam where it pours over each lip, and the splash where it meets the pond
-    ys.forEach((yy, k) => { if (k % 3 === 1) return; const o = [10, 2, 18][k % 3], x = xs(yy) - o - 2, w = k % 3 ? 62 : 30; s += `<path d="M${n1(x)},${n1(yy + 2)} q4,-7 10,-2 q5,-8 11,-1 q6,-6 ${n1(w * .3)},0 q6,-5 ${n1(w * .4)},2 v5 Q${n1(x + w * .5)},${n1(yy + 10)} ${n1(x)},${n1(yy + 6)}Z" fill="#e8f5f2" ${S(1.6)}/>`; });
+    ys.forEach((yy, k) => { if (k % 3 === 1) return; const o = [10, 2, 18][k % 3], x = xs(yy) - o - 2, w = k % 3 ? 62 : 30; s += `<path class="cv-w cv-foam" style="animation-delay:-${n1(k * .7)}s" d="M${n1(x)},${n1(yy + 2)} q4,-7 10,-2 q5,-8 11,-1 q6,-6 ${n1(w * .3)},0 q6,-5 ${n1(w * .4)},2 v5 Q${n1(x + w * .5)},${n1(yy + 10)} ${n1(x)},${n1(yy + 6)}Z" fill="#d6ecec" ${S(1.6)}/>`; });
     // a jutting rock half way down: the water parts round it, with foam at its head
     { const yy = (ys[0] + bot) / 2 + 6, xr = xs(yy) + 26; s += boulder(xr, yy + 6, 13, RK, R);
-      s += `<path d="M${xr - 16},${yy - 4} q6,-7 12,-2 q6,-7 12,-1 q6,-5 10,2 q-16,4 -34,1Z" fill="#e8f5f2" ${S(1.4)}/><path d="M${xr - 10},${yy + 12} q-3,12 -1,22 M${xr + 12},${yy + 12} q4,12 2,22" fill="none" stroke="#e2f3f2" stroke-width="2.4" stroke-linecap="round"/>`; }
-    s += `<path d="M${n1(xs(bot) - 34)},${bot + 12} q10,-14 22,-6 q8,-14 20,-4 q10,-12 22,-2 q10,-8 24,4 q-40,10 -88,8Z" fill="#e8f5f2" ${S(1.8)}/>`;
-    for (let k = 0; k < 6; k++) s += `<circle cx="${n1(xs(bot) - 26 + R() * 70)}" cy="${n1(bot - 8 - R() * 14)}" r="${n1(1.6 + R() * 1.6)}" fill="#e8f5f2" ${S(1)}/>`;
+      s += `<path class="cv-w cv-foam" style="animation-delay:-.9s" d="M${xr - 16},${yy - 4} q6,-7 12,-2 q6,-7 12,-1 q6,-5 10,2 q-16,4 -34,1Z" fill="#d6ecec" ${S(1.4)}/><path d="M${xr - 10},${yy + 12} q-3,12 -1,22 M${xr + 12},${yy + 12} q4,12 2,22" fill="none" stroke="#d3ebee" stroke-width="2.4" stroke-linecap="round"/>`; }
+    s += `<path class="cv-w cv-foam" style="animation-delay:-1.6s" d="M${n1(xs(bot) - 34)},${bot + 12} q10,-14 22,-6 q8,-14 20,-4 q10,-12 22,-2 q10,-8 24,4 q-40,10 -88,8Z" fill="#d6ecec" ${S(1.8)}/>`;
+    for (let k = 0; k < 6; k++) s += `<circle class="cv-w cv-bub" style="animation-delay:-${n1(k * .45)}s" cx="${n1(xs(bot) - 26 + R() * 70)}" cy="${n1(bot - 8 - R() * 14)}" r="${n1(1.6 + R() * 1.6)}" fill="#d6ecec" ${S(1)}/>`;
     // the spring: a mossy outcrop at the top with a fern hanging off it, and stones down the left side
     s += boulder(372, top + 6, 30, RK, R) + boulder(340, top + 16, 18, RK, R);
     s += `<path d="M330,${top - 4} q20,-16 44,-14 q16,0 22,10 q-30,-4 -66,4Z" fill="${MOSS}" ${S(1.8)}/>`;
@@ -546,7 +555,8 @@
     // stones along the back edge
     for (let x = 6; x < 330; x += 26 + R() * 20) s += boulder(x, y0 + 14 + 4 * Math.sin(x / 40), 9 + R() * 6, { rock: "#b3aa9a", rock2: "#cdc5b5" }, R);
     // where the waterfall lands: foam and rings
-    s += `<ellipse cx="362" cy="${y0 + 22}" rx="30" ry="5" fill="none" stroke="#b6dde0" stroke-width="2.4"/><path d="M336,${y0 + 18} q6,-7 12,0 q7,-9 14,0 q7,-8 14,0 q6,-7 12,0 Q362,${y0 + 26} 336,${y0 + 18}Z" fill="#e3f2ef" ${S(1.6)}/>`;
+    for (let j = 0; j < 3; j++) s += `<ellipse class="cv-w cv-rip" style="animation-delay:-${n1(j * 1.1)}s" cx="362" cy="${y0 + 24}" rx="34" ry="6" fill="none" stroke="#b6dde0" stroke-width="2.4"/>`;
+    s += `<ellipse cx="362" cy="${y0 + 22}" rx="26" ry="4.4" fill="none" stroke="#b6dde0" stroke-width="2.4"/><path d="M336,${y0 + 18} q6,-7 12,0 q7,-9 14,0 q7,-8 14,0 q6,-7 12,0 Q362,${y0 + 26} 336,${y0 + 18}Z" fill="#d6ecec" ${S(1.6)}/>`;
     // reeds and rushes at the left edge
     for (let i = 0; i < 5; i++) { const xx = 14 + i * 7, yb = y1 - 30 - i * 8, ht = 60 + (i % 3) * 16;
       s += `<path d="M${xx},${yb} Q${xx + 4},${yb - ht * .6} ${xx + 9 + i},${yb - ht}" fill="none" stroke="${INK}" stroke-width="4.2" stroke-linecap="round"/><path d="M${xx},${yb} Q${xx + 4},${yb - ht * .6} ${xx + 9 + i},${yb - ht}" fill="none" stroke="#7fa65a" stroke-width="2.2" stroke-linecap="round"/>`;
@@ -554,34 +564,68 @@
     return s;
   }
 
-  // the Victorian fountain in the middle of the pond: a stone basin, a fluted pedestal, two bowls, water falling in arcs
+  // the Victorian fountain in the middle of the pond (Jaime 12-30: "even fancier"): a wide basin with a carved lip and
+  // panelled wall, lily pads and coins in its water; a baluster pedestal with stone leaves at its foot; two gadrooned
+  // bowls with scalloped rims; a stone lotus finial. The water always trickles: a little plume from the lotus, a sheet
+  // over each bowl's rim, thin strands from the scallops, rings where they land (all solid pale blue, never wire or glass;
+  // the light streaks run down by CSS, .cv-w). A tap is a big spray (play("fountain"))
   const FOUNT = { x: 184, d: 152 };
+  const FW = { w1: "#8fc8d4", w2: "#c6e5e8", pool: "#86c0cc", st: "#d0b68e", st2: "#a98c66", st3: "#e8d6b2" };
   function fountain(M) {
-    const x = FOUNT.x, y = M.pondTop + FOUNT.d, st = "#b3a48f", st2 = "#94846f", wat = "#a9d6e0";
-    let s = `<ellipse cx="${x}" cy="${y + 4}" rx="46" ry="7" fill="#8fc2c4" opacity=".8"/>`;
-    // the basin's wall standing in the water
-    s += `<path d="M${x - 40},${y - 10} V${y + 2} Q${x},${y + 12} ${x + 40},${y + 2} V${y - 10} Z" fill="${st}" ${S(2.2)}/><ellipse cx="${x}" cy="${y - 10}" rx="40" ry="6.5" fill="#7fb7bf" ${S(2.2)}/>`;
-    s += `<path d="M${x - 40},${y - 4} Q${x},${y + 6} ${x + 40},${y - 4}" fill="none" stroke="${st2}" stroke-width="2"/>`;
-    // the pedestal and the lower bowl
-    s += `<path d="M${x - 7},${y - 10} C${x - 5},${y - 26} ${x - 9},${y - 36} ${x - 5},${y - 48} H${x + 5} C${x + 9},${y - 36} ${x + 5},${y - 26} ${x + 7},${y - 10} Z" fill="${st}" ${S(2)}/><path d="M${x - 2},${y - 14} V${y - 44} M${x + 2.4},${y - 14} V${y - 44}" stroke="${st2}" stroke-width="1.4"/>`;
-    s += `<path d="M${x - 30},${y - 54} Q${x},${y - 34} ${x + 30},${y - 54} Z" fill="${st}" ${S(2)}/><ellipse cx="${x}" cy="${y - 54}" rx="30" ry="4.6" fill="#7fb7bf" ${S(2)}/>`;
-    // the upper stem, bowl and finial
-    s += `<path d="M${x - 4},${y - 56} C${x - 3},${y - 66} ${x - 6},${y - 72} ${x - 3},${y - 80} H${x + 3} C${x + 6},${y - 72} ${x + 3},${y - 66} ${x + 4},${y - 56} Z" fill="${st}" ${S(1.8)}/>`;
-    s += `<path d="M${x - 16},${y - 84} Q${x},${y - 72} ${x + 16},${y - 84} Z" fill="${st}" ${S(1.8)}/><ellipse cx="${x}" cy="${y - 84}" rx="16" ry="3" fill="#7fb7bf" ${S(1.8)}/>`;
-    s += `<path d="M${x},${y - 86} V${y - 96}" ${S(3)}/><circle cx="${x}" cy="${y - 99}" r="3.4" fill="${st}" ${S(1.6)}/>`;
-    // the water: solid pale-blue shapes, never wire. A plume from the finial, a bell falling over the top bowl, and a
-    // sheet curtaining down from the lower bowl's rim into the basin, with a light streak in each
-    const W1 = "#9fd0da", W2 = "#d8eeee";
-    const sheet = (x0, y0, r0, r1, y1, bulge) => `M${x - r0},${y0} C${x - r0 - bulge},${y0 + 4} ${x - r1 - 2},${y1 - 18} ${x - r1},${y1} L${x - r1 + 7},${y1} C${x - r1 + 4},${y1 - 16} ${x - r0 - bulge * .3 + 4},${y0 + 8} ${x - r0 + 6},${y0 + 3} Z ` +
-      `M${x + r0},${y0} C${x + r0 + bulge},${y0 + 4} ${x + r1 + 2},${y1 - 18} ${x + r1},${y1} L${x + r1 - 7},${y1} C${x + r1 - 4},${y1 - 16} ${x + r0 + bulge * .3 - 4},${y0 + 8} ${x + r0 - 6},${y0 + 3} Z`;
-    const plume = `M${x},${y - 114} C${x + 7},${y - 112} ${x + 14},${y - 104} ${x + 15},${y - 86} L${x + 9},${y - 86} C${x + 8},${y - 98} ${x + 4},${y - 104} ${x},${y - 104} C${x - 4},${y - 104} ${x - 8},${y - 98} ${x - 9},${y - 86} L${x - 15},${y - 86} C${x - 14},${y - 104} ${x - 7},${y - 112} ${x},${y - 114} Z`;
-    s += `<path d="${plume}" fill="${W1}" ${S(1.8)}/><path d="M${x - 1.6},${y - 112} V${y - 100}" stroke="${W2}" stroke-width="2.4" stroke-linecap="round"/>`;
-    s += `<path d="${sheet(x, y - 84, 15, 28, y - 56, 8)}" fill="${W1}" ${S(1.8)}/>`;
-    s += `<path d="${sheet(x, y - 54, 29, 39, y - 10, 10)}" fill="${W1}" ${S(1.8)}/>`;
-    s += `<path d="M${x - 33},${y - 46} q-4,14 -3,28 M${x + 33},${y - 46} q4,14 3,28 M${x - 20},${y - 80} q-3,8 -4,16 M${x + 20},${y - 80} q3,8 4,16" fill="none" stroke="${W2}" stroke-width="2.2" stroke-linecap="round"/>`;
-    // the water standing in the bowls and the basin: solid, with a ripple, and a little splash where each curtain lands
-    [[y - 84, 13, 2.2], [y - 54, 26, 3.4], [y - 10, 37, 5.2]].forEach(([yy, rx, ry]) => { s += `<ellipse cx="${x}" cy="${yy + .6}" rx="${rx}" ry="${ry}" fill="#8fc8d2"/><path d="M${x - rx * .5},${yy + .4} q${rx * .5},${-ry * .5} ${rx},0" fill="none" stroke="${W2}" stroke-width="1.6" stroke-linecap="round"/>`; });
-    s += `<path d="M${x - 44},${y - 9} q3,-6 7,-1 q3,-5 6,1 M${x + 31},${y - 9} q3,-6 7,-1 q3,-5 6,1" fill="${W2}" ${S(1.3)}/>`;
+    const x = FOUNT.x, y = M.pondTop + FOUNT.d, { st, st2, st3 } = FW;
+    let s = `<ellipse cx="${x}" cy="${y + 6}" rx="52" ry="8" fill="#8fc2c4" opacity=".8"/>`;
+    // a scalloped rim: the bowl's front edge as a run of little arcs (cx, cy: the rim's middle; rx, ry; n scallops; r)
+    const scal = (cy, rx, ry, n, r) => { let d = `M${n1(x - rx)},${n1(cy)}`; for (let i = 1; i <= n; i++) { const t = Math.PI - Math.PI * i / n; d += ` A${r},${r} 0 0 0 ${n1(x + Math.cos(t) * rx)},${n1(cy + Math.sin(t) * (ry + 2))}`; }
+      return d + ` A${rx},${ry + 2} 0 0 0 ${n1(x - rx)},${n1(cy)} Z`; };
+    // ---- the basin: its wall (carved panels), the thick lip, the water with lily pads and coins
+    s += `<path d="M${x - 50},${y - 12} V${y + 1} Q${x},${y + 14} ${x + 50},${y + 1} V${y - 12} Z" fill="${st}" ${S(2.2)}/>`;
+    for (let i = -2; i <= 2; i++) { const px = x + i * 18, yb = y + 1 + 12 * (1 - (i * 18 / 50) ** 2) - 3, yt = y - 4 + 6 * (1 - (i * 18 / 50) ** 2);
+      s += `<path d="M${n1(px - 6)},${n1(yb)} V${n1(yt + 3)} Q${n1(px)},${n1(yt - 2)} ${n1(px + 6)},${n1(yt + 3)} V${n1(yb)} Z" fill="${st2}" ${S(1.2)}/>`; }
+    s += `<path d="M${x - 51},${y - 11} Q${x},${y + 5} ${x + 51},${y - 11}" fill="none" ${S(5.4)}/><path d="M${x - 51},${y - 11} Q${x},${y + 5} ${x + 51},${y - 11}" fill="none" stroke="${st3}" stroke-width="3"/>`;
+    s += `<ellipse cx="${x}" cy="${y - 12}" rx="51" ry="8" fill="${st3}" ${S(2.2)}/><ellipse cx="${x}" cy="${y - 12}" rx="45" ry="5.8" fill="${FW.pool}" ${S(1.6)}/>`;
+    [[-34, -12.6], [30, -11.4]].forEach(([dx, dy], k) => { const px = x + dx, py = y + dy;
+      s += `<path d="M${px},${py} m-6.5,0 a6.5,2.6 0 1 0 13,0 a6.5,2.6 0 1 0 -13,0 Z" fill="#7fae5c" ${S(1.2)}/><path d="M${px},${py} l${k ? -5 : 5},-1.6" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/>`;
+      if (!k) s += `<path d="M${px + 1},${py - 1} q-2.4,-3 0,-6.4 q2.4,3.4 0,6.4Z" fill="#f2b8c4" ${S(1)}/>`; });
+    [[-14, -10.4], [12, -9.2], [21, -13.6]].forEach(([dx, dy]) => { s += `<ellipse cx="${x + dx}" cy="${y + dy}" rx="3.2" ry="1.6" fill="${BRASS}" stroke="${INK}" stroke-width="1"/>`; });
+    // ---- the pedestal: a plinth, a baluster with a knop, stone leaves curling up at its foot
+    s += `<path d="M${x - 9},${y - 16} C${x - 15},${y - 25} ${x - 13},${y - 34} ${x - 6},${y - 40} L${x - 4},${y - 46} H${x + 4} L${x + 6},${y - 40} C${x + 13},${y - 34} ${x + 15},${y - 25} ${x + 9},${y - 16} Z" fill="${st}" ${S(2)}/>`;
+    s += `<path d="M${x - 3},${y - 20} C${x - 6},${y - 28} ${x - 5},${y - 34} ${x - 2},${y - 40}" fill="none" stroke="${st3}" stroke-width="2" stroke-linecap="round"/>`;
+    [-1, 1].forEach((k) => { s += `<path d="M${x + k * 3},${y - 15} C${x + k * 12},${y - 18} ${x + k * 16},${y - 26} ${x + k * 13},${y - 31} C${x + k * 11},${y - 26} ${x + k * 8},${y - 22} ${x + k * 2},${y - 20} Z" fill="${st3}" ${S(1.4)}/>`; });
+    s += `<path d="M${x},${y - 14} C${x - 4},${y - 20} ${x - 3},${y - 27} ${x},${y - 31} C${x + 3},${y - 27} ${x + 4},${y - 20} ${x},${y - 14} Z" fill="${st3}" ${S(1.4)}/>`;
+    s += `<rect x="${x - 14}" y="${y - 18}" width="28" height="6" rx="2.5" fill="${st}" ${S(1.8)}/><ellipse cx="${x}" cy="${y - 46}" rx="7.5" ry="2.6" fill="${st3}" ${S(1.6)}/>`;
+    // ---- the lower bowl: gadrooned underneath, scalloped rim, its water
+    s += `<path d="M${x - 34},${y - 58} C${x - 30},${y - 47} ${x - 14},${y - 45} ${x},${y - 45} C${x + 14},${y - 45} ${x + 30},${y - 47} ${x + 34},${y - 58} Z" fill="${st}" ${S(2)}/>`;
+    for (let k = -3; k <= 3; k++) if (k) s += `<path d="M${x + k * 9.5},${y - 56} Q${x + k * 6.4},${y - 50} ${x + k * 3.6},${y - 46}" fill="none" stroke="${st2}" stroke-width="1.4" stroke-linecap="round"/>`;
+    s += `<path d="${scal(y - 58, 34, 5, 9, 4.4)}" fill="${st3}" ${S(1.8)}/><ellipse cx="${x}" cy="${y - 58}" rx="30" ry="4.2" fill="${FW.pool}" ${S(1.6)}/>`;
+    // ---- the upper stem (a knop), the upper bowl, the lotus finial
+    s += `<path d="M${x - 4},${y - 59} C${x - 6},${y - 65} ${x - 6},${y - 70} ${x - 3},${y - 78} H${x + 3} C${x + 6},${y - 70} ${x + 6},${y - 65} ${x + 4},${y - 59} Z" fill="${st}" ${S(1.8)}/><ellipse cx="${x}" cy="${y - 68}" rx="5.4" ry="2" fill="${st3}" ${S(1.4)}/>`;
+    s += `<path d="M${x - 19},${y - 86} C${x - 16},${y - 79} ${x - 8},${y - 77} ${x},${y - 77} C${x + 8},${y - 77} ${x + 16},${y - 79} ${x + 19},${y - 86} Z" fill="${st}" ${S(1.8)}/>`;
+    for (let k = -2; k <= 2; k++) if (k) s += `<path d="M${x + k * 7},${y - 85} Q${x + k * 4.6},${y - 81} ${x + k * 2.6},${y - 78}" fill="none" stroke="${st2}" stroke-width="1.2" stroke-linecap="round"/>`;
+    s += `<path d="${scal(y - 86, 19, 3, 6, 3.4)}" fill="${st3}" ${S(1.6)}/><ellipse cx="${x}" cy="${y - 86}" rx="16" ry="2.6" fill="${FW.pool}" ${S(1.4)}/>`;
+    s += `<path d="M${x - 2},${y - 87} V${y - 92} H${x + 2} V${y - 87}Z" fill="${st}" ${S(1.4)}/>`;
+    [[-1, 62, 13], [1, 62, 13], [-1, 38, 16], [1, 38, 16], [-1, 15, 18], [1, 15, 18]].forEach(([k, a, l]) => { s += `<path transform="translate(${x} ${y - 92}) rotate(${k * a})" d="M0,0 C-5.6,-3 -5,-${l * .7} 0,-${l} C5,-${l * .7} 5.6,-3 0,0Z" fill="${a > 50 ? st2 : a > 20 ? st : st3}" ${S(1.3)}/>`; });
+    s += `<path d="M${x},${y - 92} C${x - 5.4},${y - 97} ${x - 4.4},${y - 106} ${x},${y - 113} C${x + 4.4},${y - 106} ${x + 5.4},${y - 97} ${x},${y - 92}Z" fill="${st3}" ${S(1.4)}/><path d="M${x},${y - 96} V${y - 108}" stroke="${st}" stroke-width="1.4" stroke-linecap="round"/>`;
+    // ---- the water. A little plume out of the lotus bud, falling into the upper bowl
+    const W1 = FW.w1, W2 = FW.w2;
+    const fl = (d, w, P, t, dl) => `<path class="cv-w cv-fl" d="${d}" fill="none" stroke="${W2}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${n1(P * .22)} ${n1(P * .78)}" style="--p:-${P}px;animation-duration:${t}s;animation-delay:-${dl}s"/>`;
+    { let jet = ""; const tip = [x, y - 114];
+      [[-1, 9, 9], [-1, 15, 15], [1, 9, 9], [1, 15, 15]].forEach(([k, dx, dy]) => { jet += `M${tip[0]},${tip[1]} C${x + k * dx * .3},${tip[1] - 7} ${x + k * dx * .9},${tip[1] - 6} ${x + k * dx},${tip[1] + dy * .55} `; });
+      s += `<g class="cv-w cv-bob"><path d="${jet}" fill="none" stroke="${INK}" stroke-width="4.6" stroke-linecap="round"/><path d="${jet}" fill="none" stroke="${W1}" stroke-width="2.4" stroke-linecap="round"/><path d="M${x},${tip[1] + 1} V${tip[1] - 4}" stroke="${INK}" stroke-width="4.6" stroke-linecap="round"/><path d="M${x},${tip[1] + 1} V${tip[1] - 4}" stroke="${W1}" stroke-width="2.4" stroke-linecap="round"/></g>`;
+      [[-1, 9, 9], [-1, 15, 15], [1, 9, 9], [1, 15, 15]].forEach(([k, dx, dy], j) => { s += `<path class="cv-w cv-dr" style="--fy:${12 + dy}px;animation-delay:-${n1([0, .8, .4, 1.2][j])}s;animation-duration:${n1(1.3 + j * .1)}s" d="M${x + k * dx},${n1(tip[1] + dy * .55 + 2)} c1.7,2.5 1.9,3.5 1.9,4.1 a1.9,1.9 0 0 1 -3.8,0 c0,-.6 .2,-1.6 1.9,-4.1Z" fill="${W1}" stroke="${INK}" stroke-width="1"/>`; }); }
+    // the sheets over each bowl's rim, both sides (each a solid bell of water), with streaks running down them
+    const sheet = (y0, r0, r1, y1, bulge) => [-1, 1].map((k) => `M${x + k * r0},${y0} C${x + k * (r0 + bulge)},${y0 + 4} ${x + k * (r1 + 2)},${y1 - 18} ${x + k * r1},${y1} L${x + k * (r1 - 4.4)},${y1} C${x + k * (r1 - 4)},${y1 - 16} ${x + k * (r0 + bulge * .4 - 3)},${y0 + 7} ${x + k * (r0 - 3.6)},${y0 + 2.6} Z`).join(" ");
+    s += `<path d="${sheet(y - 86, 17.5, 26, y - 59, 5)}" fill="${W1}" ${S(1.6)}/>`;
+    s += `<path d="${sheet(y - 58, 32.5, 40, y - 13, 6)}" fill="${W1}" ${S(1.6)}/>`;
+    [-1, 1].forEach((k, j) => { s += fl(`M${x + k * 20.5},${y - 83} q${k * 3},6 ${k * 3.4},22`, 1.6, 16, .55, j * .2) + fl(`M${x + k * 35.5},${y - 54} q${k * 4},12 ${k * 2.6},38`, 1.8, 22, .7, j * .3); });
+    // drops trickling off the lower bowl's scallops in front of the pedestal, into the basin (each falls and fades, then
+    // the next: never a solid line)
+    [-22, -8, 7, 21].forEach((dx, j) => { const yt = y - 52 + 2.5 * (1 - (dx / 34) ** 2), yb = y - 12 + 5 * (1 - (dx / 45) ** 2);
+      s += `<path class="cv-w cv-dr" style="--fy:${n1(yb - yt - 3)}px;animation-delay:-${n1([.2, 1.1, .6, 1.5][j])}s;animation-duration:${n1(1.5 + j * .12)}s" d="M${x + dx},${n1(yt)} c2,3 2.2,4.2 2.2,5 a2.2,2.2 0 0 1 -4.4,0 c0,-.8 .2,-2 2.2,-5Z" fill="${W1}" stroke="${INK}" stroke-width="1.1"/>`;
+      s += `<g class="cv-w cv-rip" style="animation-delay:${n1(.85 * (1.5 + j * .12) - [.2, 1.1, .6, 1.5][j])}s;animation-duration:${n1(1.5 + j * .12)}s"><ellipse cx="${x + dx}" cy="${n1(yb + 1)}" rx="5" ry="1.4" fill="none" stroke="${INK}" stroke-width="2.6"/><ellipse cx="${x + dx}" cy="${n1(yb + 1)}" rx="5" ry="1.4" fill="none" stroke="${W2}" stroke-width="1.2"/></g>`; });
+    // rings where the sheets land in the lower bowl and the basin
+    [-1, 1].forEach((k, j) => { s += `<g class="cv-w cv-rip" style="animation-delay:-${n1(j * .9)}s"><ellipse cx="${x + k * 24}" cy="${y - 57.6}" rx="6" ry="1.4" fill="none" stroke="${INK}" stroke-width="2.6"/><ellipse cx="${x + k * 24}" cy="${y - 57.6}" rx="6" ry="1.4" fill="none" stroke="${W2}" stroke-width="1.2"/></g>`;
+      s += `<g class="cv-w cv-rip" style="animation-delay:-${n1(.4 + j * 1.1)}s"><ellipse cx="${x + k * 38}" cy="${y - 11}" rx="8" ry="2" fill="none" stroke="${INK}" stroke-width="2.6"/><ellipse cx="${x + k * 38}" cy="${y - 11}" rx="8" ry="2" fill="none" stroke="${W2}" stroke-width="1.2"/></g>`; });
+    s += `<path d="M${x - 48},${y - 12} q3,-6 7,-1 q3,-5 6,1 M${x + 35},${y - 12} q3,-6 7,-1 q3,-5 6,1" fill="${W2}" ${S(1.2)}/>`;
     return `<g class="cv-fount">${s}</g>`;
   }
 
@@ -606,6 +650,8 @@
     const y1 = M.pondTop + M.pondH, R = rnd(5);
     let st = ""; for (let x = -12; x < W; x += 40 + R() * 8) st += `<rect x="${n1(x)}" y="${y1 - 4}" width="${n1(38 + R() * 8)}" height="16" rx="6" fill="${R() < .5 ? "#cfc6b6" : "#c3baa8"}" ${S(2)}/>`;
     const lip = (x0, x1) => `<path d="M${x0},${y1 + 2} V${y1 - 14} Q${x0 + 4},${y1 - 22} ${x0 + 16},${y1 - 22} H${x1 - 16} Q${x1 - 4},${y1 - 22} ${x1},${y1 - 14} V${y1 + 2} Z" fill="#cfc6b6" ${S(2)}/><path d="M${x0 + 8},${y1 - 15} H${x1 - 10}" stroke="#e0d9cb" stroke-width="2.4" stroke-linecap="round"/>`;
+    { const sp = M.spots.waterlily; if (o.lily && sp) { const k = sp.w / 368, x0 = sp.cx - sp.w / 2, yb = sp.foot - sp.h * sp.ff + sp.h, P = (px, py) => `${n1(x0 + px * k)},${n1(yb - (235 - py) * k)}`;
+      s += `<path d="M${P(58, 225)} Q${P(140, 238)} ${P(250, 220)} Q${P(150, 256)} ${P(58, 225)} Z" fill="#6aa3ad"/><path d="M${P(58, 225)} Q${P(140, 238)} ${P(250, 220)}" fill="none" ${S(2)}/><path d="M${P(80, 236)} q${n1(30 * k)},-${n1(4 * k)} ${n1(60 * k)},0 M${P(190, 236)} q${n1(24 * k)},-${n1(4 * k)} ${n1(48 * k)},-${n1(2 * k)}" fill="none" stroke="#8fc2c4" stroke-width="2" stroke-linecap="round"/>`; } }
     s += st + lip(222, 296) + lip(318, 388) + potStack(262, y1 - 18) + base(H);
     return `<svg class="cv-fg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family='${FONT}' aria-hidden="true" preserveAspectRatio="xMidYMin meet">${s}</svg>`;
   }
@@ -716,7 +762,7 @@
     // back to front: higher feet are further back; hanging baskets in front of the leaves round them
     const key = (sp) => sp.foot + (sp.kind === "hang" ? 400 : sp.kind === "perch" || sp.kind === "trunk" ? 60 : 0);
     html += list.map((it, i) => [it, i]).filter(([it]) => M.spots[it.id]).sort((a, b) => key(M.spots[a[0].id]) - key(M.spots[b[0].id])).map(([it, i]) => plantHtml(it, i, M.spots[it.id], M.H)).join("");
-    html += front(M, { counts: c, collection: coll }) + toys(M);
+    html += front(M, { counts: c, collection: coll, lily: list.some((it) => it.id === "waterlily" && it.found) }) + toys(M);
     // the empty room's welcome card sits over the open water at the front of the pond (clear of the trunk, the waterfall,
     // the fountain and every seed spot), and its button opens one of the plant games (a different one each day)
     if (list.length && !list.some((it) => it.found)) { const g = GAMES[Math.floor(Date.now() / 864e5) % GAMES.length], names = GAMES.map((q) => q[0]);
@@ -753,6 +799,7 @@
     if (atBottom) room.opened = true;
     if (scrollY < 60) $("mu-more").hidden = true;
     const [b, k] = scale(), bar = chips.getBoundingClientRect().bottom, mid = (bar + innerHeight) / 2, sy = (mid - b.top) / k;
+    room.sc.classList.toggle("cv-off", b.top + (room.M.pondTop - 700) * k > innerHeight);   // the water out of sight: it rests
     let on = 0; room.M.zones.forEach((z, i) => { if (sy >= z.y0 && sy < z.y1) on = i; });
     if (sy < room.M.zones[ZONES.length - 1].y0) on = ZONES.length - 1;   // the dome: the top level's chip
     if (sy >= room.M.zones[0].y1) on = 0;
@@ -774,6 +821,10 @@
   const rest = {}, ready = (k, ms) => { const t = Date.now(); if ((rest[k] || 0) > t) return false; rest[k] = t + ms; return true; };
   const RING = `<svg viewBox="-20 -7 40 14"><ellipse rx="18" ry="5" fill="none" stroke="#f4f0e2" stroke-width="2.2"/></svg>`;
   const DROP = `<svg viewBox="-4 -6 8 11"><path d="M0,-5 C2.6,-1 3,1 3,2 A3,3 0 0 1 -3,2 C-3,1 -2.6,-1 0,-5Z" fill="#a9d6e0" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/></svg>`;
+  const JDROP = `<svg viewBox="-4 -6 8 11"><path d="M0,-5 C2.6,-1 3,1 3,2 A3,3 0 0 1 -3,2 C-3,1 -2.6,-1 0,-5Z" fill="${FW.w1}" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/></svg>`;
+  // the tapped fountain's plume: a tall column of water out of the lotus, opening into a crown that falls back over itself
+  const BURST = (() => { let d = "M0,0 V-78 "; [[-1, 12, 14], [-1, 24, 30], [1, 12, 14], [1, 24, 30], [-1, 5, 6], [1, 5, 6]].forEach(([k, dx, dy]) => { d += `M0,-78 C${k * dx * .3},-88 ${k * dx * .9},-87 ${k * dx},${-78 + dy} `; });
+    return `<svg viewBox="-30 -92 60 94" overflow="visible"><path d="${d}" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${FW.w1}" stroke-width="3.4" stroke-linecap="round"/><path d="M0,-8 V-70" stroke="${FW.w2}" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="6 9"/></svg>`; })();
   const SPARK = `<svg viewBox="-6 -6 12 12"><path d="M0,-5.5 Q1.3,-1.3 5.5,0 Q1.3,1.3 0,5.5 Q-1.3,1.3 -5.5,0 Q-1.3,-1.3 0,-5.5Z" fill="#fff6c8" stroke="${INK}" stroke-width=".9" stroke-linejoin="round"/></svg>`;
   function flash(el, c, ms) { el.classList.remove(c); void el.getBoundingClientRect(); el.classList.add(c); later(ms, () => el.classList.remove(c)); }
   function play(what, x, y) {
@@ -782,15 +833,18 @@
     else if (what === "can") { if (!ready("can", 1600)) return; r.api.tried("conservatory", "t-can"); snd("shloop"); const el = r.sc.querySelector(".cv-can"); if (el) flash(el, "go", 1500);
       if (!still) for (let j = 0; j < 5; j++) bit("cv-drop", x - 40 - j * 5, y - 6, 7, DROP, 1700, `animation-delay:${(.35 + j * .1).toFixed(2)}s;--dx:${-4 - j * 2}px`); }
     else if (what === "fountain") { if (!ready("fountain", 1400)) return; r.api.tried("conservatory", "t-fountain"); snd("plip"); const y0 = r.M.pondTop + FOUNT.d;
-      if (!still) for (let j = 0; j < 7; j++) bit("cv-jet", FOUNT.x + (j - 3) * 5, y0 - 100, 7, DROP, 1500, `animation-delay:${(j * .07).toFixed(2)}s;--dx:${(j - 3) * 9}px`);
-      [0, 1].forEach((j) => { if (!still || !j) bit("bt-ring", FOUNT.x + (j ? 30 : -30), y0 + 4, 40, RING, 1800, `animation-delay:${.5 + j * .2}s`); }); }
+      // the big spray: a tall plume shoots up out of the lotus and settles, drops fly out in a wide fan and fall into the
+      // basin and the pond, and rings spread round it
+      if (!still) { bit("cv-burst", FOUNT.x, y0 - 112, 60, BURST, 1400);
+        for (let j = 0; j < 12; j++) { const t = (j - 5.5) / 5.5; bit("cv-jet", FOUNT.x + t * 6, y0 - 118, j % 3 ? 6 : 8, JDROP, 1600, `animation-delay:${(.12 + (j % 4) * .08).toFixed(2)}s;--dx:${n1(t * 58)}px;--up:${n1(46 - 22 * Math.abs(t))}px`); } }
+      [0, 1, 2].forEach((j) => { if (!still || !j) bit("bt-ring", FOUNT.x + [-34, 34, 0][j], y0 + [4, 4, 14][j], 44, RING, 1900, `animation-delay:${.55 + j * .18}s`); }); }
     else if (what === "sun") { if (!ready("sun", 1500)) return; r.api.tried("conservatory", "t-sun"); snd("twinkle"); const el = r.sc.querySelector("svg.cv-bg .cv-sun"); if (el) flash(el, "go", 1300);
       if (!still) for (let j = 0; j < 6; j++) bit("cv-spark", 338 + Math.cos(j) * 46, 58 + Math.sin(j) * 40 + 10, 14, SPARK, 1500, `animation-delay:${(j * .12).toFixed(2)}s`); }
   }
   function region(x, y) {
     const M = room.M;
     if (Math.hypot(x - 338, y - 58) < 40) return "sun";
-    if (Math.abs(x - FOUNT.x) < 44 && y > M.pondTop + FOUNT.d - 104 && y < M.pondTop + FOUNT.d + 8) return "fountain";
+    if (Math.abs(x - FOUNT.x) < 50 && y > M.pondTop + FOUNT.d - 126 && y < M.pondTop + FOUNT.d + 10) return "fountain";
     if (y > M.pondTop + 22 && y < M.pondTop + M.pondH - 6 && x > 20 && x < W - 20) return "pond";
     return null;
   }
