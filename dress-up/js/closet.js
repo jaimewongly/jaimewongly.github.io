@@ -198,9 +198,12 @@
         { id: "none", label: "No satchel", f: "none" },
       ] },
     ] },
-    // Rosie is the teapot: her earlier colour drafts (Teacup Cryptics rounds 1 to 3) and two new designs
+    // Rosie is the teapot: her Strawberry patch (her usual since 2026-12-29), her earlier colour drafts (Teacup Cryptics rounds 1 to 3) and two new designs
     { id: "rosie", name: "Rosie", game: "Teacup Cryptics and The Usual, Please", pieces: [
       { id: "pot", label: "Teapot", marker: "PAT", crop: "-6 30 212 220", options: [
+        // (Jaime, 2026-12-29: "our best Rosie ever") the Strawberry patch is her usual look now, everywhere; the Rosebud
+        // pink she started in stays as an option, and anyone who saved another pot keeps it
+        { id: "berries", label: "Strawberry patch", f: "berries", c: { pt: "#fff6ea", ld: "#ee6a6a", kn: "#9fd8a8", pw: "#9fd8a8" } },
         { id: "pink", label: "Rosebud pink", f: "pink", c: { pt: "#fff6ea", ld: "#f7b2cc", kn: "#fff6ea", pw: "#f7b2cc" } },
         { id: "sage", label: "Rosebud sage", f: "sage", c: { pt: "#fff6ea", ld: "#cfe2c4", kn: "#f7b2cc", pw: "#cfe2c4" } },
         { id: "butter", label: "Rosebud butter", f: "butter", c: { pt: "#fff6ea", ld: "#fbe6a2", kn: "#f7b2cc", pw: "#fbe6a2" } },
@@ -209,7 +212,6 @@
         { id: "dots", label: "Pink polka dots", f: "dots", c: { pt: "#f7b2cc", ld: "#fff6ea", kn: "#f7b2cc", pw: "#fff6ea" } },
         { id: "hearts", label: "Mint hearts", f: "hearts", c: { pt: "#c6e8c8", ld: "#fff0b8", kn: "#f7b2cc", pw: "#fff6ea" } },
         { id: "stripes", label: "Cafe stripes", f: "stripes", c: { pt: "#fff6ea", ld: "#c4dcf2", kn: "#fbe6a2", pw: "#c4dcf2" } },
-        { id: "berries", label: "Strawberry patch", f: "berries", c: { pt: "#fff6ea", ld: "#ee6a6a", kn: "#9fd8a8", pw: "#9fd8a8" } },
       ] },
     ] },
   ];
@@ -677,27 +679,35 @@
     ...[["butter", "#f7d36e", "#e5bd4f", "sky", "#9fcbf0"], ["sage", "#a9c99a", "#8fb37f", "coral", "#ff9f8a"], ["navy", "#56709f", "#46608c", "butter", "#f7d36e"],
       ["coral", "#ff9f8a", "#ec8571", "mint", "#9fdcc6"], ["mustard", "#e0a53a", "#c78b26", "rose", "#f29bb0"], ["rose", "#f29bb0", "#df8399", "sky", "#9fcbf0"]]
       .map(([n, n1, n2, dn, t1]) => ["cardi-" + n, `Cardigan, ${n}, ${dn} sundress`, "cardigan", { n1, n2, t1, t2: "#fff4dc" }]),
+    // (Jaime, 2026-12-29, round 4: option A for every boys' slot) the berry, plum and burgundy colourways became ochre,
+    // warm stone and olive; the rose braces shirt became oat. Old saved ids move over (MOVED, below).
     // (2026-12-29) the boys' outfits Jaime picked, every one with long trousers, six colourways each. Trouser colours
-    // are darker than any friend's fur (indigo, slate teal, olive-grey, slate navy, burgundy); no butter or mustard on
+    // are darker than any friend's fur (indigo, slate teal, olive-grey, slate navy, charcoal); no butter or mustard on
     // the arms (yellow on yellow on Lion and Cheese), and no plain cream long sleeves (they vanish on the pale friends).
     ...[["sage", "#a9c99a", "#8fb37f", "indigo jeans", "#3f5d99", "#344e82"], ["brick", "#c2614a", "#a8503b", "slate jeans", "#4f6390", "#3e4f78"],
-      ["plum", "#9a7bb5", "#84659f", "olive jeans", "#7f8466", "#666b4f"], ["berry", "#c96a8a", "#a34866", "indigo jeans", "#3f5d99", "#344e82"],
-      ["teal", "#6fb3a8", "#579a8f", "burgundy jeans", "#9c4f5e", "#843f4d"], ["forest", "#6f9f6a", "#5a8756", "indigo jeans", "#3f5d99", "#344e82"]]
+      ["stone", "#8f8270", "#7a6e5e", "indigo jeans", "#3f5d99", "#344e82"], ["ochre", "#b07a1f", "#946516", "indigo jeans", "#3f5d99", "#344e82"],
+      ["teal", "#6fb3a8", "#579a8f", "olive jeans", "#7f8466", "#666b4f"], ["forest", "#6f9f6a", "#5a8756", "indigo jeans", "#3f5d99", "#344e82"]]
       .map(([n, n1, n2, pn, p1, p2]) => ["os-" + n, `Overshirt, ${n}, ${pn}`, "overshirt", { n1, n2, t1: "#fff4dc", p1, p2 }]),
     // the varsity's contrast sleeves (@t1@) have their own darker cuff band (@t2@), never the body colour
     ...[["sage", "#a9c99a", "#8fb37f", "oat", "#e2c99a", "#c9ae7c", "teal joggers", "#5f8f8c", "#3e6461"], ["navy", "#4f6390", "#3e4f78", "oat", "#e2c99a", "#c9ae7c", "olive joggers", "#7f8466", "#666b4f"],
       ["burgundy", "#9c4f5e", "#843f4d", "oat", "#e2c99a", "#c9ae7c", "indigo joggers", "#3f5d99", "#2f4878"], ["teal", "#5f8f8c", "#47716e", "brick", "#c2614a", "#a8503b", "slate joggers", "#4f6390", "#3e4f78"],
       ["sky", "#9fcbf0", "#7fb0e6", "navy", "#4f6390", "#3e4f78", "olive joggers", "#7f8466", "#666b4f"], ["brick", "#c2614a", "#a8503b", "oat", "#e2c99a", "#c9ae7c", "slate joggers", "#4f6390", "#3e4f78"]]
       .map(([n, n1, n2, sn, t1, t2, pn, p1, p2]) => ["vs-" + n, `Varsity jacket, ${n}, ${sn} sleeves, ${pn}`, "varsity", { n1, n2, t1, t2, p1, p2 }]),
-    ...[["khaki", "#c9ad86", "#b39670", "sky", "#9fcbf0", "olive cargos", "#7f8466", "#666b4f"], ["olive", "#8d8f55", "#77793f", "rose", "#f6c6cf", "slate cargos", "#4f6390", "#3e4f78"],
-      ["sage", "#a9c99a", "#8fb37f", "oat", "#e2c99a", "olive cargos", "#7f8466", "#666b4f"], ["brick", "#c2614a", "#a8503b", "mint", "#bfe3cf", "teal cargos", "#5f8f8c", "#3e6461"],
-      ["navy", "#4f6390", "#3e4f78", "oat", "#e2c99a", "olive cargos", "#7f8466", "#666b4f"], ["teal", "#5f8f8c", "#47716e", "lilac", "#c9b0e0", "burgundy cargos", "#9c4f5e", "#843f4d"]]
+    // (Jaime, 2026-12-29: "I like those tonal sets better") near-monochrome: the vest, a pale tint of it for the tee,
+    // the cargos at its dark end
+    ...[["olive", "#8d8f55", "#77793f", "pale olive", "#d9dcb8", "olive-grey cargos", "#6a6d52", "#55583f"], ["charcoal", "#6b7380", "#596170", "stone", "#dcd6cc", "slate cargos", "#3a4250", "#2e3540"],
+      ["teal", "#3f7f7a", "#336a66", "pale teal", "#d6ebe6", "deep teal cargos", "#2f5552", "#244442"], ["navy", "#4f6390", "#3e4f78", "pale blue", "#d3deee", "denim-slate cargos", "#5d7090", "#4a5b78"],
+      ["forest", "#5a8756", "#4a7046", "pale sage", "#d8e6cb", "deep olive cargos", "#5e6b4a", "#4b563a"], ["taupe", "#7a7066", "#665d54", "cream", "#fff4dc", "dark taupe cargos", "#5e554a", "#4b443a"]]
       .map(([n, n1, n2, tn, t1, pn, p1, p2]) => ["uv-" + n, `Utility vest, ${n}, ${tn} tee, ${pn}`, "utility", { n1, n2, t1, p1, p2 }]),
     // the shirt's rolled cuff (@t3@) is a darker shade of the shirt, not the braces' colour
     ...[["sage", "#6f9f6a", "#5a8756", "sky", "#bcdaf2", "#9cc3e6", "slate trousers", "#4f6390", "#3e4f78"], ["brick", "#c2614a", "#a8503b", "oat", "#e2c99a", "#c9ae7c", "indigo trousers", "#3f5d99", "#2f4878"],
-      ["navy", "#4f6390", "#3e4f78", "mint", "#bfe3cf", "#9fceb4", "olive trousers", "#7f8466", "#666b4f"], ["burgundy", "#9c4f5e", "#843f4d", "sky", "#bcdaf2", "#9cc3e6", "olive trousers", "#7f8466", "#666b4f"],
-      ["teal", "#5f8f8c", "#47716e", "rose", "#f6c6cf", "#eaa9b6", "slate trousers", "#4f6390", "#3e4f78"], ["red", "#d9655e", "#c04f49", "oat", "#e2c99a", "#c9ae7c", "indigo trousers", "#3f5d99", "#2f4878"]]
+      ["navy", "#4f6390", "#3e4f78", "mint", "#bfe3cf", "#9fceb4", "olive trousers", "#7f8466", "#666b4f"], ["ochre", "#b07a1e", "#946516", "sky", "#bcdaf2", "#9cc3e6", "olive trousers", "#7f8466", "#666b4f"],
+      ["teal", "#5f8f8c", "#47716e", "oat", "#dcc89c", "#c6b083", "slate trousers", "#4f6390", "#3e4f78"], ["red", "#d9655e", "#c04f49", "oat", "#e2c99a", "#c9ae7c", "indigo trousers", "#3f5d99", "#2f4878"]]
       .map(([n, n1, n2, sn, t1, t3, pn, p1, p2]) => ["br-" + n, `Braces, ${n}, ${sn} shirt, ${pn}`, "braces", { n1, n2, t1, t2: "#fff4dc", t3, p1, p2 }]),
+    // (Jaime, 2026-12-29) a white shirt: warm off-white, never #fff; a darker rolled cuff and buttons so it reads on the
+    // pale friends, and dark braces
+    ...[["white-denim", "denim blue", "#4f6f9c", "#3f5c85", "charcoal trousers", "#3a3f4a", "#2e323b"], ["white-ochre", "dark ochre", "#b07a1e", "#946516", "charcoal trousers", "#2e3440", "#232831"]]
+      .map(([n, bn, n1, n2, pn, p1, p2]) => ["br-" + n, `Braces, ${bn}, white shirt, ${pn}`, "braces", { n1, n2, t1: "#fbf6ec", t2: "#d8c9ae", t3: "#e3d8c4", p1, p2 }]),
   ].map(([id, label, key, nc, P]) => [id, label, key, P && P.n1 ? Object.assign({}, nc, { n1: P.n1 }) : nc, P && P.defs]);
   for (const f of FRIENDS) {
     if (f.id === "rosie") continue;
@@ -869,10 +879,10 @@
       "vest", "vest-red", "vest-tomato", "vest-mustard", "vest-green", "vest-sage", "vest-navy", "vest-grey", "vest-charcoal",
       "vest-redstripe", "vest-bluestripe",
       // the boys' outfits with long trousers (2026-12-29): overshirts, varsity jackets, utility vests, braces
-      "os-brick", "os-berry", "os-plum", "os-sage", "os-forest", "os-teal",
+      "os-brick", "os-ochre", "os-stone", "os-sage", "os-forest", "os-teal",
       "vs-burgundy", "vs-brick", "vs-sage", "vs-teal", "vs-sky", "vs-navy",
-      "uv-brick", "uv-khaki", "uv-olive", "uv-sage", "uv-teal", "uv-navy",
-      "br-red", "br-burgundy", "br-brick", "br-sage", "br-teal", "br-navy",
+      "uv-olive", "uv-charcoal", "uv-teal", "uv-navy", "uv-forest", "uv-taupe",
+      "br-red", "br-ochre", "br-brick", "br-sage", "br-teal", "br-navy", "br-white-denim", "br-white-ochre",
       // sundresses: plain, then dots, gingham, stripes, flowers
       "sd-tomato", "sd-coral", "sd-butter", "sd-mint", "sd-sage", "sd-sky", "sd-denim",
       "sd-cherry", "sd-skydots", "sd-navydots", "sd-lemonging", "sd-mintging", "sd-gingham", "sd-stripes", "sd-butterstripes",
@@ -1019,9 +1029,11 @@
   const saveFavs = () => { try { if (favs.length) ls.setItem(FAV, JSON.stringify(favs)); else ls.removeItem(FAV); } catch (e) { /* just this visit */ } };
   const saveOwn = () => { try { ls.setItem(OWN, JSON.stringify(own)); } catch (e) { /* ignore */ } };
   // the current choice for a piece (the usual look when nothing is saved, or the saved one no longer exists)
+  // colourways that were replaced (Jaime, 2026-12-29): a saved pick of an old id wears its replacement
+  const MOVED = { "os-berry": "os-ochre", "os-plum": "os-stone", "br-burgundy": "br-ochre", "uv-khaki": "uv-taupe", "uv-sage": "uv-forest", "uv-brick": "uv-charcoal" };
   function chosen(f, p) {
     const id = wardrobe[f.id] && wardrobe[f.id][p.id];
-    return p.options.find((o) => o.id === id) || usualOf(f, p);
+    return p.options.find((o) => o.id === id) || (MOVED[id] && p.options.find((o) => o.id === MOVED[id])) || usualOf(f, p);
   }
   function choose(f, p, o) {
     const w = Object.assign({}, wardrobe[f.id]);

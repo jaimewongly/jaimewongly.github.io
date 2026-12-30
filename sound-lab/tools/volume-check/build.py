@@ -28,6 +28,7 @@ G = {
  'orbit-cipher': dict(repo='orbit-cipher', files=['../house/js/winfx.js', 'js/winsound.js', 'js/sound.js']),
  'clockwork-workshop': dict(repo='clockwork-workshop', files=['../house/js/winfx.js', 'js/winsound.js', 'js/sound.js']),   # the bell win (2026-12-29)
  'stained-glass': dict(repo='stained-glass', files=['../house/js/winfx.js', 'js/winsound.js', 'js/sound.js']),
+ 'trench-lights': dict(repo='trench-lights', files=['js/sound.js']),   # Trench Lights (2026-12-29)
 }
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'games')
 shutil.rmtree(out, ignore_errors=True); os.makedirs(out)

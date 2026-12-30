@@ -70,8 +70,8 @@
     S.score = 0; S.round = 1; S.pend = []; S.fx = []; S.shock = []; S.falls = []; S.floats = []; S.fly = null; S.over = null; S.show = null; S.push = null;
     newLayout(); S.left = pushEvery(); S.cur = pick(); S.next = pick();
     S.phase = "aim"; S.arrive = { t0: S.t, dur: reduce ? 0.01 : 0.9 }; S.guideKey = "";
-    document.body.classList.remove("showing"); $("againBtn").hidden = true; $("menuBtn").hidden = false;
-    keep(); hud();
+    document.body.classList.remove("showing"); $("againBtn").hidden = true;
+    save.diff = diff; diffUI(); keep(); hud();
   }
   function resume() {
     const r = save.run; if (!r || !DIFF[r.diff] || !Array.isArray(r.rows)) return false;
@@ -132,7 +132,7 @@
   // ---------- aiming and firing ----------
   const clampAim = (a) => Math.max(-Math.PI + 0.13, Math.min(-0.13, a));
   function aimAt(x, y) { S.aim = clampAim(Math.atan2(Math.min(y - B.LY, -14), x - LX)); }
-  const blocked = () => $("help").open || !$("menu").hidden || !$("end").hidden;
+  const blocked = () => $("help").open || !$("end").hidden;
   const canAim = () => S.phase === "aim" && !S.fly && !S.push && !blocked();
   function fire() {
     if (!canAim()) return;
@@ -220,7 +220,7 @@
   }
 
   // ---------- the clear show: a fish of the trench eats the last lanterns ----------
-  const MOUTH = { angler: [30, 9], coelacanth: [40, 6], oarfish: [13, 3] };
+  const MOUTH = { angler: [24, 8], coelacanth: [21, 4], oarfish: [10, 4] };
   const SIZE = { angler: 1.55, coelacanth: 1.45, oarfish: 1.25 };
   const NAMES = { angler: "anglerfish", coelacanth: "coelacanth", oarfish: "oarfish" };
   function startClear(pops, drops, pts) {
@@ -236,19 +236,30 @@
     tg.forEach((p) => { if (p.k === G.BURST) p.k = 1; });
     const kind = KINDS[S.fishI % 3], dir = S.round % 2 ? 1 : -1;
     S.fishI++;
-    tg.sort((a, b) => (a.x - b.x) * dir);
-    const n = tg.length, LEAD = 0.7, T_IN = 1.4, T_EACH = Math.max(0.32, Math.min(0.62, 4.8 / n)), T_OUT = 1.8;
+    const n = tg.length, LEAD = 0.7, T_IN = 1.4, T_OUT = 1.8;
     const s = SIZE[kind], [mx, my] = MOUTH[kind];
     const ext = kind === "oarfish" ? 360 : 110;
     const enter = [dir > 0 ? view.x0 - ext * 0.4 : view.x1 + ext * 0.4, 300], exit = [dir > 0 ? view.x1 + ext * 0.9 : view.x0 - ext * 0.9, 330];
     // after the last lantern it comes to the middle of the trench to glow (the finale rings), then swims off
     const hold = [W / 2 - dir * 20, 250];
-    const wps = [enter].concat(tg.map((p) => [p.x, p.y - 6])).concat([hold, exit]);
-    const times = [LEAD]; tg.forEach((p, i) => times.push(LEAD + T_IN + i * T_EACH));
-    const lastAt = LEAD + T_IN + (n - 1) * T_EACH; times.push(lastAt + 0.9, lastAt + 0.9 + 1.0 + T_OUT);
-    tg.forEach((p, i) => { p.at = times[i + 1]; p.x0 = p.x; p.y0 = p.y; });
+    // one smooth sweep across the lanterns, the way it swims: three gentle stops (the middles of the first, middle
+    // and last thirds), a curve through them, and each lantern drifting into its mouth as it passes. No zigzags.
+    tg.sort((a2, b2) => (a2.x - b2.x) * dir);
+    const third = (i) => { const part = tg.slice(Math.floor((i * n) / 3), Math.max(Math.floor((i * n) / 3) + 1, Math.floor(((i + 1) * n) / 3)));
+      return [part.reduce((a2, p) => a2 + p.x, 0) / part.length, Math.max(G.cy(0) + ({ angler: 100, coelacanth: 56, oarfish: 70 })[kind], part.reduce((a2, p) => a2 + p.y, 0) / part.length - 4)]; };   // kept low enough that the fish never pokes into the ceiling
+    const stops = [third(0), third(1), third(2)];
+    for (let i = 1; i < 3; i++) if ((stops[i][0] - stops[i - 1][0]) * dir < 24) stops[i][0] = stops[i - 1][0] + 24 * dir;
+    const wps = [enter].concat(stops).concat([hold, exit]);
+    const sweep = Math.max(2.8, Math.min(5.2, 1.6 + n * 0.36)), t0s = LEAD + T_IN;
+    const times = [LEAD, t0s, t0s + sweep / 2, t0s + sweep];
+    const holdT = t0s + sweep + 1.1; times.push(holdT, holdT + 1.0 + T_OUT);
+    // when each is eaten: where it sits along the sweep, kept in order and a little apart
+    const xs = tg.map((p) => p.x * dir), x0 = Math.min(...xs), x1 = Math.max(...xs);
+    let prev = t0s - 0.3;
+    tg.forEach((p, i) => { const u = x1 > x0 ? (p.x * dir - x0) / (x1 - x0) : i / Math.max(1, n - 1);
+      p.at = Math.max(prev + 0.2, t0s - 0.15 + u * (sweep + 0.1)); prev = p.at; p.x0 = p.x; p.y0 = p.y; });
     const len = times[times.length - 1] + 0.3;
-    S.show = { kind, dir, s, mx, my, tg, wps, times, len, t0: S.t, eaten: 0, bonus, owed: bonus, per: Math.floor(bonus / n), pops: [], red: reduce, bub: Array.from({ length: 28 }, () => ({ on: false })), bubAt: 0 };
+    S.show = { kind, dir, s, mx, my, tg, wps, times, len, holdT, rot: 0, t0: S.t, eaten: 0, bonus, owed: bonus, per: Math.floor(bonus / n), pops: [], red: reduce, bub: Array.from({ length: 28 }, () => ({ on: false })), bubAt: 0 };
     S.phase = "show"; S.fly = null; S.fishBg = null;
     document.body.classList.add("showing");
     say("Layout clear!", `Supper time for the ${NAMES[kind]}`, 2.4);
@@ -330,13 +341,13 @@
       const dt = p.at - t;
       if (dt <= 0) { eaten++; gulp = Math.max(gulp, Math.max(0, 1 - (-dt) / 0.28));
         if (!p.done) { p.done = true; SND.gulp(i); const add = i === sh.tg.length - 1 ? sh.owed : Math.min(sh.owed, sh.per); sh.owed -= add;
-          sh.pops.push({ x: Math.max(36, Math.min(W - 36, p.x0 + ((i % 3) - 1) * 16)), y: Math.max(G.cy(0) + 8, p.y0 - 24 - (i % 2) * 14), text: "+" + fmt(add), big: i === sh.tg.length - 1, t0: t }); hud(); }
+          sh.pops.push({ x: Math.max(36, Math.min(W - 36, p.x0 + ((i % 3) - 1) * 16)), y: Math.max(G.cy(0) + 8, p.y0 - 34 - (i % 2) * 14), text: "+" + fmt(add), big: i === sh.tg.length - 1, t0: t }); hud(); }
         return; }
       const rise = p.rise ? Math.min(1, t / 1.2) : 1;
       const bob = Math.sin(t * 2 + i) * 3;
       let x = p.x0, y = p.y0 + bob + (p.rise ? (1 - rise) * 260 : -Math.min(1, t / 0.7) * 8);
       let sc = 1;
-      if (dt < 0.2) { const u = 1 - dt / 0.2; x += (f.x - x) * u; y += (f.y - y) * u; sc = 1 - u * 0.85; gulp = Math.max(gulp, u * 0.8); }
+      if (dt < 0.5) { const u = ease(1 - dt / 0.5); x += (f.x - x) * u; y += (f.y - y) * u; sc = 1 - u * 0.85; gulp = Math.max(gulp, u * 0.8); }
       c.save(); c.globalAlpha = p.rise ? rise : 1;
       ART.drawHalo(c, p.k, x, y, R * sc); ART.drawCell(c, p.k, x, y, R * sc, k * dpr);
       c.restore();
@@ -354,11 +365,13 @@
     for (let i = 0; i < Math.round(glow * 3); i++) { const u = ((t * 0.7 + i * 0.137) % 1), sx = f.x - sh.dir * (40 + u * 120) * sh.s * 0.8, sy = f.y + Math.sin(i * 2.3 + t * 2) * 18 * sh.s - u * 20;
       c.fillStyle = `rgba(255,230,150,${0.8 * (1 - u)})`; c.beginPath(); c.arc(sx, sy, 2.2 * (1 - u * 0.5), 0, Math.PI * 2); c.fill(); }
     // the finish: three rings of light from the full fish, then it swims away
-    const last = sh.tg[sh.tg.length - 1].at;
+    const last = sh.holdT - 0.9;
     for (let j = 0; j < 3; j++) { const u = (t - last - 0.9 - j * 0.3) / 0.8; if (u < 0 || u > 1) continue;
       c.fillStyle = `rgba(255,214,110,${0.14 * (1 - u)})`; c.beginPath(); c.arc(f.x, f.y, 20 + u * 90, 0, Math.PI * 2); c.fill();
       c.strokeStyle = `rgba(255,214,110,${0.9 * (1 - u)})`; c.lineWidth = 6 * (1 - u * 0.5); c.beginPath(); c.arc(f.x, f.y, 20 + u * 90, 0, Math.PI * 2); c.stroke(); }
-    const rot = Math.max(-0.38, Math.min(0.38, Math.atan(f.vy / (Math.abs(f.vx) < 1e-3 ? 1e-3 * sh.dir : f.vx))));
+    // it leans into the way it's swimming, eased, and always faces its swim direction (no flips)
+    const want = Math.max(-0.42, Math.min(0.42, Math.atan2(f.vy, Math.max(1e-3, f.vx * sh.dir)) * sh.dir));
+    sh.rot += (want - sh.rot) * 0.12; const rot = sh.rot;
     c.save(); c.translate(f.x, f.y); c.rotate(rot);
     ART.fish(c, sh.kind, -sh.mx * sh.s * sh.dir, -sh.my * sh.s, sh.s, S.t, sh.dir, glow, gulp);
     c.restore();
@@ -384,7 +397,7 @@
     $("eBest").textContent = isNew && S.score > 0 ? `A new best on ${d.name}!` : `Best on ${d.name}: ${fmt(save.best[S.diff] | 0)}`;
     $("ePic").src = endPic();
     $("end").hidden = false; cardAt = performance.now();
-    $("menuBtn").hidden = true; $("againBtn").hidden = true;
+    $("againBtn").hidden = true;
   }
   let cardAt = 0;
   function endPic() {
@@ -570,30 +583,19 @@
   });
 
   // ---------- the menu, the end card, How to play ----------
-  function smallPic(k2) {
-    return ART.pictureURL(null, 44, 44, (cc) => { cc.translate(22, 23); ART.halo(cc, ART.haloOf(k2), 14); ART.cell(cc, k2, 14); });
-  }
-  const DIVE_PIC = { easy: 1, medium: 3, hard: 4 };
-  function openMenu() {
-    $("dives").innerHTML = DIFFS.map((id) => { const d = DIFF[id], b = save.best[id] | 0;
-      return `<button class="dive${S.phase !== "menu" && S.diff === id && save.run ? " on" : ""}" data-d="${id}"><img src="${smallPic(DIVE_PIC[id])}" alt=""><span><b>${d.name}</b><small>${d.line}</small></span><span class="best">${b ? `<span>Best</span>${fmt(b)}` : ""}</span></button>`; }).join("");
-    const inRun = !!save.run && S.phase !== "menu" && S.phase !== "over";
-    $("mBack").hidden = !inRun;
-    $("mNote").textContent = inRun ? "Pick one to start a new dive. This dive's score counts for its best." : "Clear a layout and the next one drifts in. Your score carries on.";
-    $("menu").hidden = false;
-  }
-  $("dives").addEventListener("click", (e) => { const b = e.target.closest(".dive"); if (!b) return; SND.tap(); $("menu").hidden = true; startRun(b.dataset.d); });
-  $("mBack").addEventListener("click", () => { $("menu").hidden = true; });
-  $("menu").addEventListener("click", (e) => { if (e.target.id === "menu" && !$("mBack").hidden) $("menu").hidden = true; });
-  $("menuBtn").addEventListener("click", () => { if (S.show && skipper) return; openMenu(); });
+  // the difficulty pill at the top, like every other game: a tap starts a fresh dive on that difficulty
+  // (the dive given up still counts for its best, in startRun)
+  function diffUI() { document.querySelectorAll("#diffSeg button").forEach((b) => b.setAttribute("aria-checked", b.dataset.d === S.diff ? "true" : "false")); }
+  $("diffSeg").addEventListener("click", (e) => { const b = e.target.closest("button[data-d]"); if (!b || (S.show && skipper)) return;
+    if (b.dataset.d === S.diff && S.phase !== "over") return; SND.tap(); $("end").hidden = true; startRun(b.dataset.d); });
   $("againBtn").addEventListener("click", () => { SND.tap(); $("end").hidden = true; startRun(S.diff); });
   $("eAgain").addEventListener("click", () => { $("end").hidden = true; startRun(S.diff); });
-  $("eMenu").addEventListener("click", () => { $("end").hidden = true; S.phase = "menu"; openMenu(); });
   // a tap around the end card puts it away, so the last board can be looked at (Dive again stays in the corner)
   $("end").addEventListener("click", (e) => { if (e.target.id === "end" && performance.now() - cardAt > 400) { $("end").hidden = true; $("againBtn").hidden = false; } });
 
   let hp = 0, hpRaf = 0;
   function helpPage(i) {
+    $("marks-btn").setAttribute("aria-checked", ART.cb.marks ? "true" : "false");
     hp = Math.max(0, Math.min(2, i));
     document.querySelectorAll(".hp").forEach((s) => { s.hidden = +s.dataset.p !== hp; });
     document.querySelectorAll("#hpDots i").forEach((d, j) => d.classList.toggle("on", j === hp));
@@ -609,8 +611,12 @@
   $("helpBtn").addEventListener("click", openHelp);
   $("help").addEventListener("click", () => $("help").close());   // a tap anywhere closes it
   $("hpBack").addEventListener("click", (e) => { e.stopPropagation(); SND.tap(); helpPage(hp - 1); });
+  // the hidden colour-blind option: a little mark on every lantern
+  const cbSync = () => $("marks-btn").setAttribute("aria-checked", ART.cb.marks ? "true" : "false");
+  cbSync();
+  $("marks-btn").addEventListener("click", (e) => { e.stopPropagation(); SND.tap(); ART.setMarks(!ART.cb.marks); cbSync(); S.guideKey = ""; });
   $("hpNext").addEventListener("click", (e) => { e.stopPropagation(); SND.tap(); if (hp === 2) $("help").close(); else helpPage(hp + 1); });
-  $("help").addEventListener("close", () => { cancelAnimationFrame(hpRaf); if (S.phase === "menu" && $("end").hidden) openMenu(); });
+  $("help").addEventListener("close", () => { cancelAnimationFrame(hpRaf); });
 
   // the How to play pictures, drawn with the game's own art
   function drawHelp(i, t) {
@@ -675,7 +681,8 @@
   const first = !save.help && !q.has("nohelp");
   const qd = q.get("diff");
   if (qd && DIFF[qd]) startRun(qd, q.has("seed") ? +q.get("seed") : undefined);
-  else if (!resume()) { S.phase = "menu"; if (!first) openMenu(); }
+  else if (!resume()) startRun(DIFF[save.diff] ? save.diff : "easy");
+  diffUI();
   if (first) { save.help = 1; store(); openHelp(); }
   requestAnimationFrame(frame);
   document.addEventListener("visibilitychange", () => { if (document.hidden) keep(); });
@@ -689,7 +696,7 @@
     S, G,
     // a mid-dive moment with a fish drifting past and the aim guide showing
     demoMid(diff = "easy", seed = 7) {
-      $("menu").hidden = true; startRun(diff, seed); S.arrive = null;
+      startRun(diff, seed); S.arrive = null;
       for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + (ART.wob(i, 61) - 0.5) * 1.6; S.aim = a; const tr = G.trace(S.g, LX, B.LY, a); if (tr.cell) { S.fly = null; S.phase = "aim"; resolve(tr.cell[0], tr.cell[1], S.cur); S.cur = S.next; S.next = pick(); } }
       S.fx = []; S.falls = []; S.floats = []; S.push = null; if (S.phase === "settle") { doPush(); S.push = null; } say("");
       S.phase = "aim"; S.aim = -1.2; S.guideKey = "";
@@ -699,20 +706,20 @@
     },
     // a big drop: a gold cluster holds up a long hanging garden; the shot pops the gold and the rest tumbles
     demoDrop() {
-      $("menu").hidden = true; startRun("easy", 3); S.arrive = null;
+      startRun("easy", 3); S.arrive = null;
       demoBoard(["023302330", "....11..", "...2302..", "..3023..", "..20330..", "...32..."]);
       S.cur = 1; S.next = 2; S.fishBg = null;
       resolve(1, 6, 1);
       return true;
     },
     demoWin() {
-      $("menu").hidden = true; startRun("easy", 5); S.arrive = null;
+      startRun("easy", 5); S.arrive = null;
       demoBoard(["...11....", "...20....", "...302...", "...2.3..."]);
       S.cur = 1; resolve(0, 5, 1);
       return true;
     },
     demoEnd() {
-      $("menu").hidden = true; startRun("medium", 9); S.arrive = null; S.score = 4520; S.round = 3;
+      startRun("medium", 9); S.arrive = null; S.score = 4520; S.round = 3;
       for (let i = 0; i < 6; i++) G.push(S.g, S.dice, 5);
       hud(); lose(); return true;
     },

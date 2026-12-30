@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>fish compare</title>
+<style>body{margin:0;background:#efe6d6;font:600 15px sans-serif;color:#5a3c28}.row{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px}.row img{width:130px;height:130px;background:#1e3a67;border-radius:10px}h3{margin:8px 12px 0}</style>
+<h3>Two by Two sea friends (B, the game's set)</h3><div class="row" id="b"></div>
+<h3>Two by Two side-view set (A)</h3><div class="row" id="a"></div>
+<script src="../../double-bubble/js/art2.js"></script>
+<script>
+const T=TBT_ART; T.LINEUP.forEach(f=>{const i=new Image();i.src=T.url(f());b.appendChild(i);});
+T.A.forEach(f=>{const i=new Image();i.src=T.url(f());a.appendChild(i);});
+</script>
