@@ -168,11 +168,13 @@
   function showPicker() {
     stopShow();
     if (M) persist();
+    const cameBack = !!M;
     M = null; timerStart = 0;
     $("play").hidden = true; $("picker").hidden = false; $("backBtn").hidden = true; $("helpBtn").hidden = false; $("arcadeBtn").hidden = false;
     document.body.classList.remove("playing", "kb-scroll");
     drawPicker();
     window.scrollTo(0, 0);
+    if (cameBack) showNextUp();
   }
   function drawPicker() {
     const all = loadAll();
@@ -193,10 +195,55 @@
         <span class="pz-bar"><i style="width:${pct}%"></i></span>
       </button>`;
     }).join("");
+    drawNextUp();
   }
   $("puzzleList").addEventListener("click", (ev) => {
     const b = ev.target.closest(".pz-card");
     if (b) { sfx.select(); openPuzzle(+b.dataset.i); }
+  });
+
+  /* ---------------- the "Next puzzle" pill (2026-12-30) ---------------- */
+  // With 30 puzzles the list got long: the pill at its top opens the first unfinished puzzle in list order,
+  // a half-done one first ("Continue"). It hides once every puzzle is solved. Coming back from a puzzle, the list
+  // opens at that next one.
+  function nextUp() {
+    const all = loadAll();
+    let fresh = -1;
+    for (let i = 0; i < MODELS.length; i++) {
+      const m = MODELS[i], st = all[m.raw.id];
+      if (st && st.done) continue;
+      if (st && m.whites.some((k) => st.L[k])) return { i, carry: true };
+      if (fresh < 0) fresh = i;
+    }
+    return fresh < 0 ? null : { i: fresh, carry: false };
+  }
+  function drawNextUp() {
+    const nu = nextUp(), b = $("nextUp");
+    b.hidden = !nu;
+    if (!nu) return;
+    b.dataset.i = nu.i;
+    b.setAttribute("aria-label", `${nu.carry ? "Continue" : "Next puzzle"}: puzzle ${nu.i + 1}`);
+    b.innerHTML = `<span class="nu-label">${nu.carry ? "Continue" : "Next puzzle"}</span><span class="nu-num">${nu.i + 1}</span>`
+      + (window.HOUSE_ICONS ? HOUSE_ICONS.svg("arrow") : "");
+  }
+  // bring the next puzzle's card into view (instantly when coming back; smoothly after a tap) and give it a soft glow
+  function showNextUp(smooth) {
+    const nu = nextUp(); if (!nu) return null;
+    const card = $("puzzleList").querySelector(`.pz-card[data-i="${nu.i}"]`); if (!card) return null;
+    const r = card.getBoundingClientRect(), headH = document.querySelector(".top").getBoundingClientRect().bottom;
+    if (r.top < headH || r.bottom > innerHeight) card.scrollIntoView({ block: "center", behavior: smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
+    card.classList.remove("pz-glow"); void card.offsetWidth; card.classList.add("pz-glow");
+    return card;
+  }
+  let nextUpBusy = false;
+  $("nextUp").addEventListener("click", () => {
+    if (nextUpBusy) return;
+    const nu = nextUp(); if (!nu) return;
+    sfx.select();
+    const card = showNextUp(true);
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    nextUpBusy = true;
+    setTimeout(() => { nextUpBusy = false; if (card) card.classList.remove("pz-glow"); if (!$("picker").hidden) openPuzzle(nu.i); }, card && !calm ? 520 : 0);
   });
 
   function openPuzzle(idx) {

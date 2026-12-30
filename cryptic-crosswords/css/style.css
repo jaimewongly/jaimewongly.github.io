@@ -106,6 +106,22 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 12px; }
 .hello-big { font-family: var(--title); font-weight: 600; font-size: 20px; margin: 0 0 4px; }
 .hello-small { margin: 0; color: var(--ink-soft); font-size: 15px; line-height: 1.4; }
 .list-head { font-family: var(--title); font-weight: 600; font-size: 19px; margin: 22px 4px 10px; }
+/* the "Next puzzle" pill at the top of the list (a house pill with a press shadow and the house arrow) */
+.list-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 10px; margin: 22px 4px 10px; }
+.list-top .list-head { margin: 0; }
+.next-up {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 5px 12px 5px 16px; margin-bottom: 3px;
+  border-radius: 999px; border: 2.5px solid var(--ol); background: var(--rose); color: var(--ink);
+  font-family: var(--font); font-weight: 800; font-size: 16px; box-shadow: 0 3px 0 var(--ol); cursor: pointer;
+}
+.next-up:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ol); }
+.next-up[hidden] { display: none; }
+.next-up .nu-num { min-width: 26px; height: 26px; padding: 0 6px; border-radius: 99px; border: 2px solid var(--ol); background: var(--paper);
+  display: inline-grid; place-items: center; font-size: 13px; line-height: 1; }
+.next-up .hi { width: 20px; height: 20px; vertical-align: 0; }
+.pz-card.pz-glow { animation: pz-glow 1.4s ease-out; }
+@keyframes pz-glow { 0% { box-shadow: 0 0 0 0 var(--rose); } 25% { box-shadow: 0 0 0 6px var(--rose); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .pz-card.pz-glow { animation: none; box-shadow: 0 0 0 4px var(--rose); } }
 .puzzle-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
 .pz-card {
   position: relative; text-align: left;

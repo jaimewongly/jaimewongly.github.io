@@ -437,12 +437,25 @@
   }
   // the "Notice board" pill beside the bar's chip (Jaime, 2026-12-25): a drawn pin; a tap glides the town down to the
   // town notice board (#square), instantly with reduced motion
-  const BOARD_PILL = `<button type="button" class="chip sqgo" id="bar-board" aria-label="Go to the town notice board"><svg viewBox="0 0 20 24" width="15" height="18" aria-hidden="true"><path d="M10,13 V22" stroke="#7a4e32" stroke-width="2.6" stroke-linecap="round"/><path d="M5,3 H15 L13.5,8 C16.5,9 17,11 17,13 H3 C3,11 3.5,9 6.5,8 Z" fill="#f0745c" stroke="#7a4e32" stroke-width="2.4" stroke-linejoin="round"/><path d="M8,6 L7.4,8.6" stroke="#ffb3a6" stroke-width="1.6" stroke-linecap="round"/></svg><span class="sqgo-l">Notice board</span><span class="sqgo-s">Board</span></button>`;
+  const BOARD_PILL = `<button type="button" class="chip sqgo" id="bar-board" aria-label="Go to the town notice board"><svg viewBox="0 0 20 24" width="15" height="18" aria-hidden="true"><path d="M10,13 V22" stroke="#7a4e32" stroke-width="2.6" stroke-linecap="round"/><path d="M5,3 H15 L13.5,8 C16.5,9 17,11 17,13 H3 C3,11 3.5,9 6.5,8 Z" fill="#f0745c" stroke="#7a4e32" stroke-width="2.4" stroke-linejoin="round"/><path d="M8,6 L7.4,8.6" stroke="#ffb3a6" stroke-width="1.6" stroke-linecap="round"/></svg><span class="sqgo-l">Notice board</span><span class="sqgo-s">Board</span><span class="sqgo-mail" aria-hidden="true"><svg viewBox="0 0 26 20" width="25" height="19"><rect x="1.6" y="2.4" width="22.8" height="15.6" rx="3" fill="#fdf4e2" stroke="#7a4e32" stroke-width="2.2"/><path d="M2.6,3.6 L13,11.6 L23.4,3.6" fill="none" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/><circle cx="13" cy="11.4" r="3.6" fill="#e8705e" stroke="#7a4e32" stroke-width="1.6"/></svg></span></button>`;
   document.addEventListener("click", (e) => {
     if (!e.target.closest("#bar-board")) return;
     const sq = $("square"); if (!sq) return;
     buzz("select"); snd("tick");
-    sq.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    // glide so the board AND the whole mailbox beside or under it (js/letters.js) are in view, down to the post's foot.
+    // Board at the top when everything fits; when it doesn't (a phone, the mailbox under the board), go further down
+    // until the mailbox sits just above the bottom bar (Jaime, 2026-12-30)
+    const how = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    let sc = sq.parentElement; while (sc && sc !== document.body && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
+    if (!sc || sc === document.body) sc = document.scrollingElement || document.documentElement;
+    const win = sc === document.scrollingElement || sc === document.documentElement;
+    const view = win ? { top: 0, bottom: innerHeight } : sc.getBoundingClientRect();
+    const barEl = $("bar"), br = barEl ? barEl.getBoundingClientRect() : null;   // (no bar on wide screens: then the window's foot)
+    const low = Math.min(view.bottom, br && br.height ? br.top : innerHeight) - 6;
+    const sign = sq.querySelector(".sq-sign"), top = (sign || sq).getBoundingClientRect().top - (sign ? 8 : 0);
+    const mbs = document.querySelector("#sq-mailbox svg"), bottom = mbs ? mbs.getBoundingClientRect().bottom : sq.getBoundingClientRect().bottom;
+    const byTop = top - view.top, byBottom = bottom - low;   // how far to scroll for each
+    sc.scrollBy({ top: Math.max(byTop, byBottom), behavior: how });
   });
   function bar() {
     const last = lastPlayed();

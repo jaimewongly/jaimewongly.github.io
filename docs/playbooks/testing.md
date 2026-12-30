@@ -28,16 +28,29 @@ not only on localhost.
 
 ## The drift checks (static, no browser)
 
-Four read-only scripts in `tools/`, each printing PASS / WARN / FAIL per game ([DRIFT.md](DRIFT.md)):
+Five read-only scripts in `tools/`, each printing PASS / WARN / FAIL per game ([DRIFT.md](DRIFT.md)):
 
     python tools/check_house.py [folders]      # ../house/ files (no own copies), overflow clip, ?v= on every tag, no emoji, no vibrate/confirm
     python tools/check_versions.py [folders]   # since origin/main: CACHE moved, changed files' ?v= moved, tagged files in SHELL, games.js in 5 pages
     python tools/check_launch.py <id> | --all  # a launched game has cover recipe, cover, og, games.js entries, saves: prefixes, hook, paper, What's new
     python tools/check_wins.py [folders]       # GRACE = 1200, "Tap to skip" chip, How to play closes on any tap (WARN only)
+    python tools/check_collect.py [--list]     # museum finds: every id a game gives is in its museum room with art, unobtainable items,
+                                               # no repeated top-level const in reward modules, reward scripts ?v= tagged and in SHELL
 
 Every smoke run adds them to its report ("Drift checks"), for the games in that run; they report and never fail
 the run. `python tools/smoke/smoke.py --drift [--only <folders>]` runs only them. A new game should come out
 PASS on all four (check_wins may WARN for a short toast win).
+
+## The collecting check (any change to a game that gives museum finds, or to the museum)
+
+    python tools/smoke/collect.py [games] [--no-full]
+
+One headless browser: for each giving game (the five plant games, Beetle Match, Two by Two fish and cupcakes, Trench
+Lights, Strata, Hoodoo Digs) it wipes the saves, plays a win through the game's real saving path, checks a new id is
+saved and its find card shows, then opens the museum room and checks the find is shown as found. Then the same with
+the whole collection already found (no crash, nothing saved twice, a card still shows). Note: a plant game's `?demo=`
+pages never save, and Strata's, Hoodoo Digs' and Trench Lights' smoke `win` hooks play the show without giving a
+find, so the robot uses the games' own taps and digs instead.
 
 ## The friends check (any cast change, every launch)
 

@@ -26,6 +26,9 @@
 .hs-chip .hs-dot { width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: 0.5;
   align-self: center; margin: 0 3px; }
 .hs-clock { margin-left: auto; }
+/* the clock always reads in house ink on cream paper, whatever the game's wall or tint (reviewers, 2026-12-30) */
+.hs-chip.hs-clock, .hs-strip .hs-chip.hs-clock { color: #7a4e32; background: #fffaf3; }
+.hs-chip.hs-clock .hs-l { opacity: 0.85; }
 .hs-chip.hs-off, .hs-clock.hs-off { display: none; }
 @media (max-width: 360px) {
   .hs-chip { padding: 3px 7px 2px; gap: 3px; }

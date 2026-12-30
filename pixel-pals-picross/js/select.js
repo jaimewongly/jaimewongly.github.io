@@ -1,4 +1,12 @@
 // The puzzle picker: a wall of picture cards that stay a mystery until solved.
+// Puzzles come in themed sets, each with its own heading.
+const SELECT_SETS = [
+  { id: 'cozy', title: 'Cozy Friends', color: THEME.mintDark },
+  { id: 'circus', title: 'Circus Day', color: THEME.accent },
+  { id: 'pocket', title: 'Pocket Pictures', color: THEME.mintDark },
+  { id: 'treats', title: 'Garden Picnic', color: THEME.accent },
+  { id: 'trail', title: 'Trail Days', color: THEME.cardEdge },
+];
 class SelectScene extends Phaser.Scene {
   constructor() { super('Select'); }
 
@@ -17,6 +25,8 @@ class SelectScene extends Phaser.Scene {
     // Everything that scrolls lives in this container.
     const content = this.add.container(0, 0);
     this.content = content;
+    this.cards = {};
+    this.going = false;
 
     // The title lives in the house frame above the canvas; the cards start below it.
     const top = HUD.topBottom();
@@ -36,6 +46,15 @@ class SelectScene extends Phaser.Scene {
     content.add([pg, pill]);
     y += 48;
 
+    // The "Next puzzle" pill (2026-12-30): the first unfinished picture in wall order, a half-done one first
+    // ("Continue"). Gone once every picture is found.
+    const nu = this.nextUp(solved);
+    if (nu) {
+      this.nextBtn = this.makeNextButton(w / 2, y + 18, nu);
+      content.add(this.nextBtn);
+      y += 52;
+    }
+
     // Card grid.
     const pad = 16, gap = Math.min(16, w * 0.03);
     const cols = w < 520 ? 3 : w < 860 ? 4 : 6;
@@ -44,15 +63,7 @@ class SelectScene extends Phaser.Scene {
     const gridW = cols * cardW + (cols - 1) * gap;
     const x0 = (w - gridW) / 2;
 
-    // Puzzles come in themed sets, each with its own heading.
-    const SETS = [
-      { id: 'cozy', title: 'Cozy Friends', color: THEME.mintDark },
-      { id: 'circus', title: 'Circus Day', color: THEME.accent },
-      { id: 'pocket', title: 'Pocket Pictures', color: THEME.mintDark },
-      { id: 'treats', title: 'Garden Picnic', color: THEME.accent },
-      { id: 'trail', title: 'Trail Days', color: THEME.cardEdge },
-    ];
-    SETS.forEach((set) => {
+    SELECT_SETS.forEach((set) => {
       const list = PUZZLES.map((p, i) => ({ p, i })).filter(({ p }) => (p.set || 'cozy') === set.id);
       if (!list.length) return;
       const found = list.filter(({ p }) => solved[p.id]).length;
@@ -67,7 +78,9 @@ class SelectScene extends Phaser.Scene {
       list.forEach(({ p, i }, k) => {
         const cx = x0 + (k % cols) * (cardW + gap) + cardW / 2;
         const cy = y + Math.floor(k / cols) * (cardH + gap) + cardH / 2;
-        content.add(this.makeCard(p, i, cx, cy, cardW, cardH, !!solved[p.id]));
+        const card = this.makeCard(p, i, cx, cy, cardW, cardH, !!solved[p.id]);
+        this.cards[i] = card;
+        content.add(card);
       });
       y += Math.ceil(list.length / cols) * (cardH + gap) + 8;
     });
@@ -86,6 +99,86 @@ class SelectScene extends Phaser.Scene {
 
     this.setupScroll(y, h);
     if (data && data.scrollY) this.content.y = Phaser.Math.Clamp(data.scrollY, -this.maxScroll, 0);
+    // back from a puzzle (not the first visit, not a resize): the wall opens at the next unfinished picture
+    if (SelectScene.seen && !(data && 'scrollY' in data) && nu) this.bringIntoView(nu.i, false);
+    SelectScene.seen = true;
+  }
+
+  // the first unfinished puzzle in wall order (set by set), preferring one with squares already filled in
+  nextUp(solved) {
+    let fresh = null;
+    for (const set of SELECT_SETS) {
+      for (let i = 0; i < PUZZLES.length; i++) {
+        const p = PUZZLES[i];
+        if ((p.set || 'cozy') !== set.id || solved[p.id]) continue;
+        const b = Store.loadBoard(p.id);
+        if (b && Array.isArray(b.cells) && b.cells.some(row => Array.isArray(row) && row.some(v => v))) return { i, carry: true };
+        if (fresh === null) fresh = i;
+      }
+    }
+    return fresh === null ? null : { i: fresh, carry: false };
+  }
+
+  // scroll the wall so a card shows (smoothly after a tap, at once on the way back) and give it a little lift
+  bringIntoView(i, smooth) {
+    const card = this.cards[i]; if (!card) return null;
+    const { h } = viewSize(this), top = HUD.topBottom();
+    const half = card.height / 2, onScreen = card.y + this.content.y;
+    if (onScreen - half < top + 8 || onScreen + half > h - 8) {
+      const to = Phaser.Math.Clamp(-(card.y - (top + h) / 2), -this.maxScroll, 0);
+      if (smooth && !calmMotion()) this.tweens.add({ targets: this.content, y: to, duration: 320, ease: 'Sine.easeInOut' });
+      else this.content.y = to;
+    }
+    if (!calmMotion()) this.tweens.add({ targets: card, scale: 1.08, duration: 160, yoyo: true, delay: smooth ? 200 : 120, ease: 'Sine.easeOut' });
+    return card;
+  }
+
+  // a house pill: pink, brown outline, a brown press shadow, a cream number badge and the house arrow
+  makeNextButton(x, y, nu) {
+    const c = this.add.container(x, y);
+    const label = addText(this, 0, 0, nu.carry ? 'Continue' : 'Next puzzle', 16, THEME.ink, { fontStyle: '600' }).setOrigin(0, 0.5);
+    const num = addText(this, 0, 0, String(nu.i + 1), 13, THEME.ink, { fontStyle: '600' }).setOrigin(0.5);
+    const bw = Math.max(26, num.width + 12), aw = 20, gap = 8, padL = 18, padR = 12, H = 40;
+    const W = padL + label.width + gap + bw + gap + aw + padR;
+    const g = this.add.graphics();
+    const lx = -W / 2 + padL;
+    label.setPosition(lx, 0);
+    const bx = lx + label.width + gap + bw / 2;
+    num.setPosition(bx, 0);
+    const ax = bx + bw / 2 + gap;   // the arrow's left end
+    const draw = (dy) => {
+      g.clear();
+      if (!dy) g.fillStyle(hex(THEME.cardEdge)).fillRoundedRect(-W / 2, -H / 2 + 3, W, H, H / 2);
+      g.fillStyle(hex(THEME.accent)).fillRoundedRect(-W / 2, -H / 2 + dy, W, H, H / 2);
+      g.lineStyle(2, hex(THEME.cardEdge)).strokeRoundedRect(-W / 2, -H / 2 + dy, W, H, H / 2);
+      g.fillStyle(hex(THEME.card)).fillRoundedRect(bx - bw / 2, -13 + dy, bw, 26, 13);
+      g.lineStyle(1.5, hex(THEME.cardEdge)).strokeRoundedRect(bx - bw / 2, -13 + dy, bw, 26, 13);
+      // the house arrow: a cream tube with a brown outline, then its head
+      g.lineStyle(6, hex(THEME.cardEdge)).lineBetween(ax + 1, dy, ax + 12, dy);
+      g.lineStyle(3, hex(THEME.card)).lineBetween(ax + 1, dy, ax + 12, dy);
+      g.fillStyle(hex(THEME.card)).fillTriangle(ax + 10, dy - 6.5, ax + 19, dy, ax + 10, dy + 6.5);
+      g.lineStyle(1.8, hex(THEME.cardEdge)).strokeTriangle(ax + 10, dy - 6.5, ax + 19, dy, ax + 10, dy + 6.5);
+      g.fillStyle(hex(THEME.cardEdge)).fillCircle(ax + 1, dy, 3);
+      g.fillStyle(hex(THEME.card)).fillCircle(ax + 1, dy, 1.5);
+      label.y = dy; num.y = dy;
+    };
+    draw(0);
+    c.add([g, label, num]);
+    c.setSize(W, Math.max(44, H + 4));
+    c.setInteractive({ useHandCursor: true });
+    c.on('pointerdown', (ptr) => { c.pressed = onCanvas(ptr); if (c.pressed) draw(3); });
+    c.on('pointerout', () => { c.pressed = false; draw(0); });
+    c.on('pointerup', (ptr) => {
+      draw(0);
+      if (!c.pressed || !onCanvas(ptr) || this.going) return;
+      c.pressed = false;
+      if (this.dragged || ptr.y / DPR < HUD.topBottom()) return;   // hidden under the house frame
+      this.going = true;
+      Sfx.click();
+      this.bringIntoView(nu.i, true);
+      this.time.delayedCall(calmMotion() ? 0 : 560, () => this.scene.start('Play', { index: nu.i }));
+    });
+    return c;
   }
 
   makeCard(p, i, cx, cy, cw, ch, isSolved) {
