@@ -114,7 +114,7 @@ function start(sc, ctx) {
   sc.setAttribute("aria-label", `The Aquarium. ${got} of ${list.length} sea friends on show.`);
   const deepGame = !(window.ARCADE_HIDDEN || []).includes("trench-lights") && list.some((it) => it.deep);
   const more = `<br><a class="mu-dig" href="../double-bubble/">Find more in Two by Two${ctx.ICON.next}</a>${deepGame ? `<br><a class="mu-dig" href="../trench-lights/">Find deep-sea friends in Trench Lights${ctx.ICON.next}</a>` : ""}`;
-  const deepHint = deepGame ? (still ? " Down in the deep, tap the dark water to make their lights twinkle, and try the warm vents." : " Down in the deep, a tap on the dark water makes their little lights twinkle, and the warm vents puff.") : "";
+  const deepHint = deepGame ? " Tap the deep water to make the lights twinkle, and try the warm vents." : "";
   $("mu-hint").innerHTML = (still ? "Tap a sea friend for its plaque, and try the crab, the clam, the jellies and the chest." : "Tap a sea friend for its plaque. Tap the water to feed them, hold it and they gather round, and try the crab, the clam, the jellies and the chest.") + deepHint + " " + more;
   if (ctx.fillGems) ctx.fillGems();
   const fxl = sc.querySelector(".aq-fx");
@@ -357,13 +357,32 @@ function start(sc, ctx) {
     if (name === "vent") { const v = (A.VENTS || [])[+el.dataset.n || 0]; if (v) { puff(v[0], v[1] - 104 * v[2], 7, 40); wake(); } }
   }
   // flakes at the tap; the nearest few friends swim over for them
-  // in the deep wing, a tap on the water also makes the near friends' little lights twinkle (with reduced motion too: it
-  // is a soft fade, no movement)
+  // in the deep wing, a tap on the water sends a soft ring of light out from the finger (Jaime, 12-30: make it a clear,
+  // pretty moment): each friend's little lights brighten as the ring reaches it, with a tiny flat sparkle on each light,
+  // and the nearest few friends glow for a moment. Gentle, no flashing; with reduced motion it is a soft fade, no movement.
+  const ring = (cls, x, y, w, ms, wait = 0) => later(wait, () => { const el = document.createElement("i"); el.className = cls; el.setAttribute("aria-hidden", "true");
+    el.style.left = (100 * x / W).toFixed(2) + "%"; el.style.top = (100 * y / A.H).toFixed(2) + "%"; el.style.width = (100 * w / W).toFixed(2) + "%"; sc.appendChild(el); later(ms, () => el.remove()); });
+  function lightSpark(x, y, c) {
+    const el = document.createElement("i"); el.className = "aq-spark aq-lspark"; el.setAttribute("aria-hidden", "true");
+    el.style.left = (100 * x / W).toFixed(2) + "%"; el.style.top = (100 * y / A.H).toFixed(2) + "%";
+    el.innerHTML = `<svg viewBox="-6 -6 12 12"><path d="${SPARK}" fill="${c}"/></svg>`; sc.appendChild(el); later(1500, () => el.remove());
+  }
   function twinkle(x, y) {
-    let any = false;
-    actors.forEach((a) => { if (!a.deep || Math.hypot(a.x - x, (a.y - y) * 1.2) > 190 || !a.el.querySelector(".dk-lit")) return; any = true; on(a.el, "aq-blink", 1500); });
-    if (any) { fx("glow", false, "light"); tried("aquarium", "blink"); }
-    return any;
+    if (!ready("twinkle", 700)) return true;
+    ring("aq-ripple", x, y, 380, 1900); ring("aq-ripple aq-r2", x, y, 300, 1900, 220);
+    const box = sc.getBoundingClientRect(), kx = box.width / W, near = [];
+    let sparks = 0;
+    actors.forEach((a) => { if (!a.deep) return; const d = Math.hypot(a.x - x, (a.y - y) * 1.2); if (d > 230) return; near.push([d, a]);
+      const wait = still ? 0 : Math.round(d * 4.6), lit = a.el.querySelectorAll(".dk-lit");
+      if (!lit.length) return;
+      later(wait, () => { on(a.el, "aq-blink", 1700);
+        if (still) return;
+        Array.prototype.slice.call(lit, 0, 5).forEach((g, i) => { if (sparks > 26) return; sparks++; const r = g.getBoundingClientRect(); if (!r.width) return;
+          const sx = (r.left + r.width / 2 - box.left) / kx, sy = (r.top + r.height / 2 - box.top) / kx;
+          later(i * 70, () => lightSpark(sx, sy, ["#e9fdff", "#fff3c4", "#ffe3f2"][i % 3])); }); }); });
+    near.sort((p, q) => p[0] - q[0]).slice(0, 3).forEach(([d, a]) => later(still ? 0 : Math.round(d * 4.6), () => { on(a.el, "aq-glow", 1500); ring("aq-aura", a.x, a.y, a.w * 1.25, 1500); }));
+    if (near.length) { fx("glow", false, "light"); tried("aquarium", "blink"); }
+    return true;
   }
   function feed(x, y) {
     if (A.D0 && y > A.D0 + 40 && twinkle(x, y) && still) return;

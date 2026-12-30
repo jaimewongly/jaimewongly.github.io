@@ -532,6 +532,9 @@ body:not(.mu-cards-big) .mu-cards .mu-dino-card .pic, body:not(.mu-cards-big) .m
 .mu-room-dinohall .mu-hint { margin-bottom: 88px; line-height: 1.6; }   /* clear of the scroll pill */
 .mu-dig { display: inline-flex; align-items: center; gap: 2px; margin-top: 6px; height: 32px; padding: 0 9px 0 14px; border-radius: 16px; background: var(--yel); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); color: var(--ink); font-size: 13.5px; font-weight: 900; }
 .mu-dig svg { width: 13px; height: 13px; }
+/* the room's hint line, then each button on a line of its own below it, centred (Jaime, 12-30) */
+.mu-hint .mu-dig { display: flex; width: fit-content; margin: 8px auto 0; }
+.mu-hint br { display: none; }
 /* "Scroll down for more": a big yellow pill at the bottom left (clear of the Brachiosaurus's window), bobbing gently */
 .mu-more { position: fixed; z-index: 6; left: max(12px, calc(50% - min(50vw, 310px) + 12px)); bottom: calc(env(safe-area-inset-bottom) + 18px);
   display: inline-flex; align-items: center; gap: 9px; height: 46px; padding: 0 14px; border-radius: 23px; background: var(--yel); border: 2.5px solid var(--ink); box-shadow: 0 4px 0 var(--ink);

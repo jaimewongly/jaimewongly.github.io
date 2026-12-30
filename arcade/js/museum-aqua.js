@@ -595,6 +595,33 @@ function deepWing(o) {
   const ledge = (d) => F(d, "#4b556c") + L(d, INK, 2.2);
   s += ledge("M-8,3994 C30,3980 90,3982 150,3992 C168,3996 172,4004 158,4010 C110,4020 50,4024 -8,4022 Z") + pen(28, 3990, 30, "#f0a07c") + pen(54, 3987, 20, "#f6c58a") + pen(132, 3992, 24, "#c9a0e6");
   s += ledge("M398,4566 C350,4552 290,4554 248,4566 C236,4572 240,4580 254,4584 C300,4592 352,4592 398,4590 Z") + pen(272, 4564, 22, "#c9a0e6") + pen(340, 4558, 32, "#f0a07c") + pen(366, 4559, 20, "#f6c58a");
+  // ---- the midnight zone's features (Jaime, 12-30: "pretty featureless down there"): still dark and calm, but with far
+  // drifting jellies, marine snow, little sparkles of living light, rocky outcrops off the walls and a garden of glass
+  // sponges and sea lilies on them. All drawn once, with its own random seed (so nothing else in the dive moves). ----
+  const keepSeed = seed; seed = 3301;
+  // every deep friend's spot, drawn yet or not, so the scenery never sits under a future friend
+  const freeOf = (x, y, m) => !Object.keys(DEEP_HOME_ALL).some((id) => { const h = DEEP_HOME_ALL[id]; if (h[0] !== "midnight") return false; const w = h[3], hh = w * .62; return Math.abs(x - h[1]) < w / 2 + m && Math.abs(y - h[2]) < hh / 2 + m; });
+  // marine snow: a second, brighter drift of specks over the midnight water
+  s += F(`M0,3560 H${W} V4770 H0 Z`, "url(#aqSn2)", .55);
+  // far jellies drifting in the dark, flat soft shapes of several kinds (a bell with frills, a tall bell, a long chain)
+  const farJ = (x, y, k, kind) => G(`translate(${x} ${y}) scale(${k})`, kind === 0
+    ? F("M-20,0 C-20,-18 20,-18 20,0 C14,3 -14,3 -20,0 Z", "#4a6c96") + L("M-10,2 c-3,10 3,16 0,26 M0,2 c-3,12 3,18 0,30 M10,2 c3,10 -3,16 0,26", "#4a6c96", 2.4)
+    : kind === 1 ? F("M-11,4 C-14,-14 -8,-30 0,-30 C8,-30 14,-14 11,4 C6,7 -6,7 -11,4 Z", "#4a6c96") + L("M-6,6 c-2,12 2,22 -1,34 M0,6 v40 M6,6 c2,12 -2,22 1,34", "#4a6c96", 1.8)
+    : [0, 1, 2, 3, 4, 5].map((i) => `<ellipse cx="${r1(Math.sin(i * .9) * 4)}" cy="${i * 9}" rx="${5 - i * .4}" ry="4" fill="#4a6c96"/>`).join("") + L("M0,0 C6,20 -6,36 2,58", "#4a6c96", 1.4));
+  s += sheet(.3, "#4a6c96", [[46, 3640, .55, 1], [212, 3900, .5, 0], [356, 4000, .6, 2], [30, 4210, .5, 1], [190, 4380, .45, 0], [356, 4470, .55, 1], [280, 4700, .5, 2]].map(([x, y, k, t]) => farJ(x, y, k, t)).join(""));
+  // little sparkles of living light (four-point stars in a soft flat ring), in the gaps between the friends
+  const spk = (x, y, r, c) => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r * 2.2)}" fill="${c}" opacity=".14"/>` + F(`M${r1(x)},${r1(y - r)} Q${r1(x + r * .22)},${r1(y - r * .22)} ${r1(x + r)},${r1(y)} Q${r1(x + r * .22)},${r1(y + r * .22)} ${r1(x)},${r1(y + r)} Q${r1(x - r * .22)},${r1(y + r * .22)} ${r1(x - r)},${r1(y)} Q${r1(x - r * .22)},${r1(y - r * .22)} ${r1(x)},${r1(y - r)} Z`, c, .85);
+  const sparkC = ["#9ff3e6", "#ffd6ec", "#c9f0ff", "#d8f7a6", "#ffe8a8"];
+  for (let i = 0, m = 0; i < 300 && m < 18; i++) { const x = 34 + rnd() * 322, y = 3620 + rnd() * 1120; if (!freeOf(x, y, 6)) continue; s += `<g class="aq-spk">${spk(x, y, 2.6 + rnd() * 2.4, sparkC[m % 5])}</g>`; m++; }
+  // rocky outcrops jutting from the walls, with a glass-sponge garden and sea lilies on the bigger two
+  const outcrop = (d, top) => F(d, "#4b556c") + F(top, "#5b6680") + L(d, INK, 2.2);
+  s += outcrop("M398,3742 C376,3738 352,3746 344,3758 C338,3768 350,3776 366,3778 C380,3780 392,3784 398,3786 Z", "M398,3742 C376,3738 352,3746 344,3758 C360,3752 382,3750 398,3752 Z");
+  s += outcrop("M398,4078 C372,4072 340,4076 328,4086 C320,4094 332,4102 350,4104 C372,4106 388,4110 398,4112 Z", "M398,4078 C372,4072 340,4076 328,4086 C350,4082 378,4082 398,4086 Z")
+    + glassSponge(364, 4080, .72, "#dde7e4", "#b3c4bf") + seaLily(342, 4082, 34, "#d6c2e8", "#a98cc4") + glassSponge(386, 4082, .46, "#e6ecdc", "#bcc4ae");
+  s += outcrop("M-8,4494 C24,4486 70,4486 104,4494 C116,4498 116,4508 104,4512 C70,4520 24,4522 -8,4520 Z", "M-8,4494 C24,4486 70,4486 104,4494 C80,4496 30,4498 -8,4502 Z")
+    + seaLily(24, 4494, 42, "#e8c8a0", "#c9a070") + glassSponge(60, 4494, .8, "#dde7e4", "#b3c4bf") + glassSponge(86, 4496, .5, "#e6ecdc", "#bcc4ae") + seaLily(100, 4498, 26, "#f0b8b0", "#cf8a80");
+  s += outcrop("M-8,3700 C10,3696 26,3702 30,3712 C32,3722 20,3728 -8,3730 Z", "M-8,3700 C10,3696 26,3702 30,3712 C18,3708 4,3708 -8,3710 Z");
+  seed = keepSeed;
   zonePlate("midnight", 3570, 182, "THE MIDNIGHT ZONE", "1,000 TO 4,000 METRES DOWN");
   // ---- 6. the trench ----
   s += sideWall(4770, SILL, "#555a6c", "#464a5a", { dense: 1, plain: 1 });
