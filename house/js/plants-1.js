@@ -204,7 +204,7 @@
     const fl = [[-8, [64, 40], -100, "#f1e6cc", "#f8f0dc"], [2, [104, 22], -86, "#f1e6cc", "#f8f0dc"], [8, [146, 54], -70, "#f1e6cc", "#f8f0dc"], [-2, [80, 86], -96, "#d3dfae", "#e2ebc0"]];
     fl.forEach(([x0, t]) => { s += K.stem([[98 + x0, by], [98 + x0 + (t[0] - 98 - x0) * .2, (by + t[1]) / 2], t], 2.8, 2.1, "#6e9a5e"); });
     // the back leaves, darker
-    [[-6, -128, 128, 46, 14, 1, B], [6, -52, 128, 46, 14, -1, B], [-2, -104, 120, 24, 13, -1, B], [2, -76, 120, 24, 13, 1, B]].forEach((q) => { s += lf(...q); });
+    [[-6, -122, 120, 38, 14, 1, B], [6, -58, 120, 38, 14, -1, B], [-2, -104, 120, 24, 13, -1, B], [2, -76, 120, 24, 13, 1, B]].forEach((q) => { s += lf(...q); });
     // a spathe: the hood standing up from the stalk tip, its tip greening, the spadix in front of its lower half
     const spathe = (b, ang, L, W, col, light) => { const r0 = rad(ang), dd = [Math.cos(r0), Math.sin(r0)], rib = [b, [b[0] + dd[0] * L * .5, b[1] + dd[1] * L * .5], [b[0] + dd[0] * L, b[1] + dd[1] * L]];
       const S = K.leaf(rib, W, col, { shape: "ovate", light, lightSide: -1, vein: "#d3c6a0", veins: 3, tex: false, rib: "#d6c9a4",
@@ -213,7 +213,7 @@
       return S + K.F(sp, "#eadfa8") + K.clip(sp, K.speckle(b[0] - 20, b[0] + 20, b[1] - L, b[1] + 4, 2.4, "#cfc07a", .55, .9)) + K.outline(sp, K.FW * .7); };
     fl.forEach(([, t, a, col, light], i) => { s += spathe(t, a, i === 3 ? 30 : 42, i === 3 ? 9 : 12, col, light); });
     // the near leaves: a full fountain, arching out to both sides and over the ground
-    [[-10, -160, 104, 56, 14, 1, D], [10, -20, 104, 56, 14, -1, D], [-6, -138, 112, 52, 14.5, -1, D], [6, -42, 112, 52, 14.5, 1, D],
+    [[-10, -152, 96, 56, 14, 1, D], [10, -28, 96, 56, 14, -1, D], [-6, -134, 106, 46, 14.5, -1, D], [6, -46, 106, 46, 14.5, 1, D],
       [-2, -112, 104, 30, 13.5, 1, D], [2, -68, 104, 30, 13.5, -1, D], [0, -92, 96, 10, 13, 1, D]].forEach((q) => { s += lf(...q); });
     return s + Gd.front(24, 6, 98);
   });
