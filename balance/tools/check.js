@@ -28,15 +28,16 @@ window.SOLUTIONS = {
   "t-seesaw": [[0, 300, 560], [1, 395, 534], [2, 255, 534], [3, 395, 520]],
   "t-seesaw2": [[0, 300, 560], [1, 300, 534], [2, 364, 534], [3, 236, 534], [4, 428, 534]],
   "t-gravity2": [[2, 200, 560], [0, 300, 560], [1, 300, 440], [3, 300, 320]],
-  // chapter three, tricky stones (each step settles 1.5 s before the next: their towers take a moment longer)
-  c0: [[0, 296, 559], [1, 282, 489], [2, 296, 446], [3, 290, 398]],
+  // chapter three, tricky stones (each step settles 1.5 s before the next). Re-recorded 2026-12-30 with grip (game.js):
+  // c0 the coconut a touch left in the dip, c4 the moon nearer the middle, c6 the slab a touch right, c7 the moon and its coconut on the plank's right end
+  c0: [[0, 296, 559], [1, 282, 489], [2, 296, 446], [3, 288, 398]],
   c1: [[0, 300, 560], [2, 300, 528], [1, 300, 528, 4], [3, 300, 446]],
   c2: [[0, 235, 559], [1, 355, 559], [2, 295, 489], [3, 240, 463], [4, 340, 463], [5, 300, 414]],
   c3: [[0, 280, 558, 4], [1, 300, 461], [4, 390, 435], [2, 260, 436], [3, 260, 390]],
-  c4: [[0, 290, 559], [1, 285, 489], [2, 240, 464], [3, 240, 428], [4, 360, 423]],
+  c4: [[0, 290, 559], [1, 285, 489], [2, 255, 464], [3, 265, 408], [4, 385, 464]],
   c5: [[0, 300, 560], [1, 130, 535], [2, 430, 535], [3, 290, 464], [4, 180, 430], [5, 170, 374], [6, 340, 440], [7, 334, 392]],
-  c6: [[0, 326, 564], [1, 210, 520], [2, 390, 524], [3, 330, 502]],
-  c7: [[0, 235, 559], [1, 355, 559], [2, 295, 489], [3, 250, 463], [4, 340, 463], [5, 295, 420, 4], [6, 335, 322], [7, 335, 276], [8, 200, 392], [9, 220, 354]],
+  c6: [[0, 332, 564], [1, 210, 520], [2, 400, 524], [3, 322, 502]],
+  c7: [[0, 235, 559], [1, 355, 559], [2, 295, 489], [3, 190, 463], [4, 280, 463], [5, 235, 420, 4], [6, 267, 322], [7, 267, 276], [8, 385, 463], [9, 375, 407]],
 };
 // jitter: shift every placement by up to this many units at random, to see how forgiving a level is
 window.checkLevels = (only, jitter = 0) => {
@@ -124,4 +125,22 @@ window.tryLevel = (def, sol, jitter = 5, tries = 4) => {
   }
   LEVELS.base.pop();
   return res.join(" ") + " | naive " + nv + "/3";
+};
+
+// Grip (game.js, chapter three only) must undo the slow creep but never hold a stone on a steep face.
+// A small square set on a stone ramp: at 20 and 30 degrees it should (nearly) stay put, at 40 and 50 it must slide off.
+window.gripCheck = () => {
+  const B = window.__balance, out = [];
+  for (const deg of [20, 30, 40, 50]) {
+    const h = Math.tan(deg * Math.PI / 180) * 200;
+    LEVELS.base.push({ gravity: 1, name: "ramp", tip: "", grip: true, platform: [{ pts: [[200, 560], [400, 560 - h], [400, 560]] }], blocks: [{ k: "small" }] });
+    B.loadLevel("base", LEVELS.base.length - 1);
+    B.place(0, 278, 560 - h / 2 - 70, -deg * Math.PI / 180);
+    const b = B.blocks()[0].body, x0 = b.position.x; let ms = 0;
+    while (ms < 4000 && B.phase() === "play") { B.run(100); ms += 100; }
+    const slid = B.phase() === "lost" || Math.abs(b.position.x - x0) > 40;
+    out.push(`${deg} degrees: ${slid ? "slid off" : "stayed"} ${deg >= 40 === slid ? "ok" : "WRONG"}`);
+    LEVELS.base.pop();
+  }
+  return out;
 };

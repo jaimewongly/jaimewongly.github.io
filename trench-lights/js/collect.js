@@ -45,7 +45,7 @@
     const all = ready(); if (!all.length) return null;
     const left = all.filter((e) => !has(e.id));
     const pool = left.length ? left : all;
-    const w = (e) => (DP.TIERS[e.tier] || DP.TIERS.common).w;
+    const w = (e) => (e.w > 0 ? e.w : (DP.TIERS[e.tier] || DP.TIERS.common).w);   // e.w: a friend rarer than its tier (the giant squid)
     let r = Math.random() * pool.reduce((a, e) => a + w(e), 0);
     for (const e of pool) { r -= w(e); if (r <= 0) return e.id; }
     return pool[pool.length - 1].id;
@@ -193,7 +193,7 @@
 
   // ---------- a friend's card (the plaque) ----------
   const ZONE = {}; DP.ZONES.forEach((z) => { ZONE[z.id] = z.name; });
-  const NOTE = { twilight: "200 to 1,000 metres down", midnight: "1,000 to 4,000 metres down", trench: "the deep sea floor" };
+  const NOTE = { open: "the big blue, 0 to 200 metres down", twilight: "200 to 1,000 metres down", midnight: "1,000 to 4,000 metres down", trench: "the deep sea floor" };
   function modal(id, html, cls) {
     let m = $(id); if (m) m.remove();
     m = document.createElement("div"); m.className = "modal tlc-modal" + (cls ? " " + cls : ""); m.id = id; m.innerHTML = html; document.body.appendChild(m);
