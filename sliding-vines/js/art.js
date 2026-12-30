@@ -158,21 +158,79 @@
       + `<text x="${x}" y="${y + 19}" text-anchor="middle" font-family="Fredoka, 'Trebuchet MS', sans-serif" font-weight="600" font-size="54" fill="${ink}">${ch}</text>`;
   }
 
-  // ---------- the page wall: a honey-stone garden wall with ivy and climbing roses ----------
+  // ---------- the page wall: an old honey-stone garden wall in dappled sun ----------
+  // weathered blocks of mixed size and tone with chips and moss in the joints, wisteria swagged along the top,
+  // ivy and roses climbing the sides, leaf-shade dappling, a flower border at the foot, and on wide screens two
+  // arched openings looking out on the garden. Flat fills only; the wall stays a calm mid-tone behind the board.
   function wall(w, h, seed = 7) {
     const r = rngOf(seed);
-    let s = `<rect width="${w}" height="${h}" fill="#c89c62"/>`;
-    const STONE = ["#e2bf86", "#d9b177", "#e9cc98", "#d3a86d", "#dcb77f"];
-    for (let y = -10, row = 0; y < h + 40; row++) {
-      const sh = 40 + r() * 12;
-      for (let x = -((row * 37) % 60) - 20; x < w + 40;) {
-        const sw = 62 + r() * 58;
-        s += `<rect x="${f1(x + 2)}" y="${f1(y + 2)}" width="${f1(sw - 5)}" height="${f1(sh - 5)}" rx="${f1(10 + r() * 6)}" fill="${STONE[(r() * STONE.length) | 0]}" stroke="#b78a52" stroke-width="2"/>`;
-        if (r() < 0.35) s += `<path d="M${f1(x + 12 + r() * 20)} ${f1(y + sh - 14)}q10 -4 ${f1(14 + r() * 10)} 0" stroke="#c99a5e" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+    const MORTAR = "#b98d58", JOINT = "#a77a47";
+    let s = `<rect width="${w}" height="${h}" fill="${MORTAR}"/>`;
+    const STONE = ["#e2bf86", "#d9b177", "#e9cc98", "#d3a86d", "#dcb77f", "#e3b98c", "#cfae7e", "#e6c48f"];
+    const MOSS = ["#7f9a4a", "#6d8a3e", "#93ad57"];
+    const blocks = [];
+    for (let y = -14, row = 0; y < h + 40; row++) {
+      const sh = 34 + r() * 26;
+      for (let x = -((row * 41) % 70) - 24; x < w + 40;) {
+        const sw = (r() < 0.22 ? 40 + r() * 26 : 70 + r() * 80);
+        blocks.push([x, y, sw, sh]);
+        const bx = x + 2.5, by = y + 2.5, bw = sw - 5, bh = sh - 5, rad = 6 + r() * 9;
+        s += `<rect x="${f1(bx)}" y="${f1(by)}" width="${f1(bw)}" height="${f1(bh)}" rx="${f1(rad)}" fill="${STONE[(r() * STONE.length) | 0]}" stroke="${JOINT}" stroke-width="2"/>`;
+        // a lit upper lip on some stones, a worn shadow along the foot of others
+        const k = r();
+        if (k < 0.4) s += `<path d="M${f1(bx + rad)} ${f1(by + 4)}H${f1(bx + bw - rad)}" stroke="#f0d6a6" stroke-width="2.6" stroke-linecap="round"/>`;
+        else if (k < 0.7) s += `<path d="M${f1(bx + rad)} ${f1(by + bh - 4)}H${f1(bx + bw - rad)}" stroke="#c79c62" stroke-width="3" stroke-linecap="round"/>`;
+        // weathering: a hairline crack, a chipped corner or a few pits
+        const t = r();
+        if (t < 0.22) s += `<path d="M${f1(bx + bw * (0.3 + r() * 0.4))} ${f1(by + 3)}l${f1(-4 + r() * 8)} ${f1(bh * 0.35)}l${f1(6 - r() * 12)} ${f1(bh * 0.25)}" stroke="#b48650" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+        else if (t < 0.38) s += `<path d="M${f1(bx + bw - 3)} ${f1(by + bh - 14)}l-10 11h10z" fill="${MORTAR}"/>`;
+        else if (t < 0.6) for (let q = 0; q < 3; q++) s += `<circle cx="${f1(bx + 8 + r() * (bw - 16))}" cy="${f1(by + 7 + r() * (bh - 14))}" r="${f1(1.4 + r() * 1.4)}" fill="#c4975c"/>`;
         x += sw;
       }
       y += sh;
     }
+    // moss settled in the joints: little cushions where blocks meet
+    for (const [x, y, sw, sh] of blocks) {
+      if (r() < 0.2) {
+        const mx = x + sw * (0.2 + r() * 0.6), my = y + sh, c = MOSS[(r() * MOSS.length) | 0], k = 0.7 + r() * 0.6;
+        s += `<path d="M${f1(mx - 16 * k)} ${f1(my + 1)}q${f1(3 * k)} ${f1(-7 * k)} ${f1(8 * k)} ${f1(-5 * k)}q${f1(4 * k)} ${f1(-6 * k)} ${f1(9 * k)} ${f1(-2 * k)}q${f1(5 * k)} ${f1(-5 * k)} ${f1(9 * k)} ${f1(1 * k)}q${f1(6 * k)} ${f1(-2 * k)} ${f1(6 * k)} ${f1(6 * k)}z" fill="${c}" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>`;
+        if (r() < 0.5) s += `<circle cx="${f1(mx + 2)}" cy="${f1(my - 3 * k)}" r="1.6" fill="#f3d36b"/>`;
+      }
+    }
+    // dappled shade: soft leaf-shadow shapes thrown by the garden trees (flat, see-through)
+    const LS = "M0 0C6 -10 20 -12 30 0C20 12 6 10 0 0Z";
+    const dap = (x, y, k) => `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(r() * 360)}) scale(${f1(k)})" fill="#7d5a2f" opacity="0.12"><path d="${LS}"/><path d="${LS}" transform="rotate(120)"/><path d="${LS}" transform="rotate(240)"/><circle r="7"/></g>`;
+    for (let k = 0; k < Math.round((w * h) / 16000); k++) s += dap(r() * w, r() * h, 0.8 + r() * 0.9);
+    // sun spots: a few brighter coins of light
+    for (let k = 0; k < Math.round((w * h) / 22000); k++) s += `<ellipse cx="${f1(r() * w)}" cy="${f1(r() * h)}" rx="${f1(8 + r() * 16)}" ry="${f1(5 + r() * 9)}" fill="#fbe3b2" opacity="0.32"/>`;
+
+    // arched openings onto the garden (only where the screen leaves room beside the board)
+    const arch = (cx, cy, aw, ah) => {
+      const x0 = cx - aw / 2, x1 = cx + aw / 2, top = cy - ah / 2, bot = cy + ah / 2;
+      const d = `M${f1(x0)} ${f1(bot)}V${f1(top + aw / 2)}A${f1(aw / 2)} ${f1(aw / 2)} 0 0 1 ${f1(x1)} ${f1(top + aw / 2)}V${f1(bot)}Z`;
+      const id = `sv-arch-${Math.round(cx)}`;
+      let o = `<defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs>`;
+      o += `<path d="${d}" fill="#f4dcb2" stroke="${O}" stroke-width="10" stroke-linejoin="round"/>`;
+      o += `<g clip-path="url(#${id})"><rect x="${f1(x0)}" y="${f1(top)}" width="${f1(aw)}" height="${f1(ah)}" fill="#cfe3e6"/>`;
+      o += `<path d="M${f1(x0 + aw * 0.15)} ${f1(top + ah * 0.28)}q10 -12 22 -4q8 -8 18 0q8 2 6 8h-46z" fill="#eef1e6"/>`;
+      o += `<path d="M${f1(x0 - 4)} ${f1(top + ah * 0.62)}Q${f1(cx - aw * 0.2)} ${f1(top + ah * 0.48)} ${f1(cx + aw * 0.1)} ${f1(top + ah * 0.58)}T${f1(x1 + 4)} ${f1(top + ah * 0.55)}V${f1(bot)}H${f1(x0 - 4)}Z" fill="#9bbd6a" stroke="${O}" stroke-width="2"/>`;
+      o += `<path d="M${f1(x0 - 4)} ${f1(top + ah * 0.78)}Q${f1(cx)} ${f1(top + ah * 0.68)} ${f1(x1 + 4)} ${f1(top + ah * 0.76)}V${f1(bot)}H${f1(x0 - 4)}Z" fill="#7fa456" stroke="${O}" stroke-width="2"/>`;
+      for (let k = 0; k < 3; k++) { const tx = x0 + aw * (0.2 + k * 0.3), ty = top + ah * (0.6 + (k % 2) * 0.05); o += `<path d="M${f1(tx)} ${f1(ty + 14)}V${f1(ty)}" stroke="#8a5a36" stroke-width="4" stroke-linecap="round"/><circle cx="${f1(tx)}" cy="${f1(ty - 6)}" r="${f1(12 + (k % 2) * 4)}" fill="${k === 1 ? "#f3b8c4" : "#6f9a4a"}" stroke="${O}" stroke-width="2"/>`; }
+      for (let k = 0; k < 6; k++) o += `<circle cx="${f1(x0 + r() * aw)}" cy="${f1(top + ah * (0.82 + r() * 0.14))}" r="3" fill="${["#f3a0ae", "#ffe08a", "#c9a6e6"][k % 3]}" stroke="${O}" stroke-width="1.2"/>`;
+      o += `</g><path d="${d}" fill="none" stroke="#d9b07a" stroke-width="5" stroke-linejoin="round"/>`;
+      // the keystone and a sill
+      o += `<path d="M${f1(cx - 10)} ${f1(top - 6)}h20l-4 18h-12z" fill="#e9cc98" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`;
+      o += `<rect x="${f1(x0 - 12)}" y="${f1(bot - 2)}" width="${f1(aw + 24)}" height="14" rx="5" fill="#e2bf86" stroke="${O}" stroke-width="2.6"/>`;
+      // a pot of lavender on the sill
+      o += `<path d="M${f1(cx - 12)} ${f1(bot - 2)}l3 -18h18l3 18z" fill="#c9774a" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>`;
+      for (let k = -2; k <= 2; k++) o += `<path d="M${f1(cx + k * 4)} ${f1(bot - 20)}q${f1(k * 2)} -12 ${f1(k * 3)} -22" stroke="#6d8a3e" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="${f1(cx + k * 7)}" cy="${f1(bot - 40 + Math.abs(k) * 3)}" rx="3" ry="7" fill="#a98bd6" stroke="${O}" stroke-width="1.2"/>`;
+      return o;
+    };
+    if (w >= 700) {   // the board is a tall narrow trellis, so wide screens leave room at the sides
+      const side = (w - Math.min(w * 0.5, h * 0.4)) / 2;
+      if (side >= 160) { const aw = Math.min(150, side * 0.55), ah = aw * 1.55; s += arch(side / 2, h * 0.42, aw, ah) + arch(w - side / 2, h * 0.6, aw, ah); }
+    }
+
     // ivy trailing down from the top corners and climbing up from the bottom, with a few roses
     const trail = (x0, y0, dx, dy, n) => {
       let d = `M${x0} ${y0}`, x = x0, y = y0, out = "";
@@ -183,14 +241,40 @@
         const t = k / (n * 3);
         const lx = x0 + dx * n * t + (r() - 0.5) * 36, ly = y0 + dy * n * t + (r() - 0.5) * 20;
         out += ivy(lx, ly, r() * 360, 0.8 + r() * 0.4);
-        if (r() < 0.18) out += blossom(lx + 10, ly - 6, 10, 0);
+        if (r() < 0.22) out += blossom(lx + 10, ly - 6, 10, 0);
       }
       return out;
     };
+    // wisteria swagged along the top: a twisting woody vine with hanging lilac clusters
+    const wis = (x, y, len, k) => {
+      let o = "";
+      for (let i = 0; i < 7; i++) {
+        const t = i / 6, yy = y + t * len, rr = (1 - t * 0.6) * 7 * k;
+        o += `<circle cx="${f1(x + Math.sin(i * 1.7) * 3 * k)}" cy="${f1(yy)}" r="${f1(rr)}" fill="${i % 2 ? "#c3a6e3" : "#a98bd6"}" stroke="${O}" stroke-width="1.4"/>`;
+      }
+      return `<path d="M${f1(x)} ${f1(y - 8)}V${f1(y)}" stroke="#6d5a3a" stroke-width="2.4"/>` + o;
+    };
+    let sw = `M-20 ${f1(18 + r() * 10)}`, wx = -20, hang = [];
+    while (wx < w + 20) { const nx = wx + 70 + r() * 60, ny = 14 + r() * 26; sw += `Q${f1((wx + nx) / 2)} ${f1(ny + 30)} ${f1(nx)} ${f1(ny)}`; hang.push([(wx + nx) / 2, ny + 22]); wx = nx; }
+    s += `<path d="${sw}" fill="none" stroke="${O}" stroke-width="9" stroke-linecap="round"/><path d="${sw}" fill="none" stroke="#8a6a44" stroke-width="5" stroke-linecap="round"/>`;
+    for (const [hx, hy] of hang) {
+      s += ivy(hx - 16, hy - 8, 200 + r() * 40, 0.65) + ivy(hx + 18, hy - 10, 140 - r() * 40, 0.6);
+      for (let q = -1; q <= 1; q++) s += wis(hx + q * 16 + (r() - 0.5) * 6, hy + 4 + Math.abs(q) * -4, 34 + r() * 26, 0.85 + r() * 0.3);
+    }
     s += trail(-14, -10, 12, 80, Math.ceil(h / 160));
     s += trail(w + 14, -10, -12, 84, Math.ceil(h / 200));
     s += trail(10, h + 10, 14, -70, 3);
     s += trail(w - 10, h + 10, -14, -70, 3);
+
+    // a flower border at the foot of the wall: a soil strip with clumps of lavender, daisies and pinks
+    const fy = h - Math.min(64, h * 0.075);
+    s += `<path d="M-10 ${fy}Q${f1(w * 0.25)} ${fy - 8} ${f1(w * 0.5)} ${fy - 2}T${w + 10} ${fy - 4}V${h + 10}H-10Z" fill="#8a5d3a" stroke="${O}" stroke-width="3"/>`;
+    for (let x = 6; x < w; x += 26 + r() * 22) {
+      const kind = (r() * 3) | 0, by = fy + 2 + r() * 6;
+      s += `<path d="M${f1(x - 14)} ${f1(by)}q5 -26 14 -28q9 2 14 28z" fill="#6f9a4a" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><path d="M${f1(x)} ${f1(by - 2)}V${f1(by - 22)}" stroke="#4f7f37" stroke-width="2" stroke-linecap="round"/>`;
+      if (kind === 0) for (let q = -1; q <= 1; q++) s += `<ellipse cx="${f1(x + q * 7)}" cy="${f1(by - 34 + Math.abs(q) * 5)}" rx="3.6" ry="10" fill="#a98bd6" stroke="${O}" stroke-width="1.3"/>`;
+      else { s += blossom(x - 4, by - 28, 8, kind === 1 ? 1 : 0); if (r() < 0.6) s += blossom(x + 8, by - 18, 6.5, kind === 1 ? 0 : 2); }
+    }
     return s;
   }
 

@@ -318,12 +318,13 @@ body:not(.mu-cards-big) .mu-door-card small { font-size: 11.5px; }
   background: var(--cream); border: 2.5px solid var(--ink); cursor: pointer; position: relative;
 }
 .mu-cell:active { transform: translateY(2px); }
-.mu-cell .art { width: 104px; height: 84px; max-width: 100%; display: grid; place-items: center; position: relative; }
+.mu-cell .art { width: 104px; height: 84px; max-width: 100%; display: grid; grid-template: 100% / 100%; place-items: center; position: relative; }   /* the one track: a tall drawing's height: 100% fits the box (a T. rex leg spilled out of the book's cell) */
 .mu-cell .art > svg, .mu-cell .art > img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .mu-cell.locked .art > svg, .mu-cell.locked .art > img { filter: brightness(0); opacity: .28; }
 .mu-cell .art .mu-q { min-width: 24px; height: 24px; line-height: 20px; border-radius: 12px; font-size: 15px; border-width: 2px; }
 .mu-cell b { margin-top: 8px; font-size: 15px; font-weight: 900; line-height: 1.15; }
 .mu-cell.locked b { color: var(--soft); font-weight: 800; }
+.mu-cell .mu-pc { margin-top: 2px; font-size: 12.5px; font-weight: 700; color: var(--soft); }   /* the fossil book's Strata wing: pieces so far */
 @media (max-width: 340px) { .mu-grid { gap: 7px; } .mu-cell .art { width: 92px; height: 74px; } .mu-cell b { font-size: 14px; } }
 @media (min-width: 560px) { .mu-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; } .mu-intro { font-size: 16px; } }
 

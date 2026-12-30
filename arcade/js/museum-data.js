@@ -158,12 +158,23 @@
     const got = beetleIds();
     return (beetles || []).map((b) => ({ ...b, found: got.has(b.id), secret: false, from: "Beetle Match", how: "Find its pair in Beetle Match." }));
   }
+  // the Dinosaur Hall counts CREATURES (2026-12-30, Jaime: every collection out of 100): Hoodoo Digs' 6 dinosaurs and
+  // Strata's creatures, each done when all its pieces are found. The pieces (and the fossils and gems) still show in
+  // the rooms. { got, of, hoodoo: { got, of }, strata: { got, of }, pieces: { got, of } (the old count, every find) }
+  function creatures() {
+    const dn = dinos(), st = strata(), fl = fossilList();
+    const h = { got: dn.filter((s) => s.complete).length, of: dn.length }, t = { got: st.filter((s) => s.complete).length, of: st.length };
+    return { got: h.got + t.got, of: h.of + t.of, hoodoo: h, strata: t,
+      pieces: { got: fl.filter((x) => x.found).length + st.reduce((n, s) => n + s.got, 0), of: fl.length + st.reduce((n, s) => n + s.of, 0) } };
+  }
   // "7 of 11": found and total of what is on show. Beetles count out of 100 even before the list has loaded.
+  // The fossils count creatures (creatures() above), not pieces.
   function count(kind) {
+    if (kind === "fossil") { const c = creatures(); return { got: c.got, of: c.of }; }
     if (kind === "beetle" && !beetles) return { got: Math.min(beetleIds().size, 100), of: 100 };
     const l = shown(kind);
     return { got: l.filter((x) => x.found).length, of: l.length };
   }
 
-  window.MUSEUM_DATA = { WIN, shown, count, setBeetles, tiers, dinos, strata, collection, PLANT_ZONES };
+  window.MUSEUM_DATA = { WIN, shown, count, creatures, setBeetles, tiers, dinos, strata, collection, PLANT_ZONES };
 })();

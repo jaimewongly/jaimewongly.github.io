@@ -49,7 +49,9 @@
    * place[i] = the kind of gear on peg i, or null. Returns a report:
    *   dir[i] = +1 (clockwise) / -1 / 0 (still), jam = true if the crank's train is locked by an odd loop,
    *   jamEdges = the meshes in that loop's train, idle = placed pegs that don't turn, clocks = per clock peg
-   *   { i, why } where why is "" (right), "empty", "still", "way", "fast" or "slow"; ok = solved. */
+   *   { i, why } where why is "" (right), "empty", "still", "fast" or "slow"; ok = solved.
+   *   A clock only needs to turn at its own speed: either way round is fine (clock.dir is kept in the data, and saves
+   *   still carry it, but no rule reads it any more). */
   function run(p, place) {
     const n = p.pegs.length, C = n;   // node n = the crank
     const kind = (i) => (i === C ? CRANK : place[i]), pos = (i) => (i === C ? p.crank : p.pegs[i]);
@@ -84,7 +86,6 @@
       let why = "";
       if (!place[i]) why = "empty";
       else if (!dir[i]) why = "still";
-      else if (dir[i] !== pg.clock.dir) why = "way";
       else if (place[i] !== pg.clock.k) why = KINDS[place[i]].t < KINDS[pg.clock.k].t ? "fast" : "slow";
       clocks.push({ i, why });
     });
@@ -193,7 +194,7 @@
     p.pegs = pegs;
     const r0 = run(p, full);
     if (r0.jam || r0.idle.length) return null;   // an odd loop made by chance: try again
-    // clocks: on the gears at the ends of the train first, a mix of ways and speeds
+    // clocks: on the gears at the ends of the train first, a mix of speeds
     const deg = (i) => r0.adj.get(i).length;
     const cand = [...pegs.keys()].sort((a, b) => (deg(a) === 1 ? 0 : 1) - (deg(b) === 1 ? 0 : 1) || R() - 0.5);
     const nc = Math.min(D.clocks[size], pegs.length);
