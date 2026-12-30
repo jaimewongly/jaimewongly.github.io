@@ -215,7 +215,7 @@ const CTHEME = {
   "snail-mail": { w: "#d3e7c6", i: "#b9dea1", m: lay("snail", "leaf") },   // card #cbe0bd
   "orbit-cipher": { w: "#c9d7ed", i: "#a2bbe6", m: lay("planet", "spark") },   // card #c9d5e8
   "shunting-yard": { w: "#c9e1ee", i: "#a1d0e8", m: lay("wagon", "tree") },   // card #bdd8e5
-  "vine-weaver": { w: "#ddab92", i: "#d98e68", m: lay("leaf", "sprout") },   // card #d6a78f
+  "vine-weaver": { w: "#ebc7a3", i: "#e6a665", m: lay("leaf", "sprout") },   // card #e8ccb0
   "rain-garden": { w: "#c7dfef", i: "#9fccea", m: lay("raindrop", "flower") },   // card #c0d8e8
   "garden-strands": { w: "#d2e7c1", i: "#badf9a", m: lay("sprout", "flower") },   // card #cbe1b7
   "tide-pools": { w: "#f0dfc1", i: "#edcd97", m: lay("shell", "fish") },   // card #e9d6b4
@@ -710,7 +710,11 @@ const bbBow = (s) => {
 };
 // Rosie's teapot takes its colours and print from tokens (@pt@, @ld@, ...) and @PAT@, not baked in: fill them with her
 // home look, the Strawberry patch (arcade/js/rooms.js CAST_HOME.rosie, as in The Usual), or her body draws black.
-const HOME_LOOK = { rosie: { f: { PAT: "berries" }, c: { pt: "#fff6ea", ld: "#ee6a6a", kn: "#9fd8a8", pw: "#9fd8a8" } } };
+// Tumble's home look is his own denim overalls (closet.js OUTFITS overalls "denim", CAST_HOME.tumble's colours); his
+// home sock is left out where he holds something else.
+const HOME_LOOK = { rosie: { f: { PAT: "berries" }, c: { pt: "#fff6ea", ld: "#ee6a6a", kn: "#9fd8a8", pw: "#9fd8a8" } },
+  snowpig: { f: { NECK: "own" }, c: { rb: "#ebb54a" } },   // Snowball the white pig: his mustard bell ribbon (CAST_HOME.snowpig, without the pinwheel)
+  tumble: { f: { OUTFIT: "own" }, c: { ov: "#6f9fd8", ovp: "#5b88c2" } } };
 const homeSvg = (id) => {
   const c = CAST[id], h = HOME_LOOK[id] || {}, cols = Object.entries(h.c || {});
   const tint = (g) => { for (const [t, col] of cols) g = g.split(`@${t}@`).join(col); return g; };
@@ -824,15 +828,16 @@ if (NEWER[C]) {
         `<path d="M48 34C80 -4 130 -16 184 24" fill="none" stroke="${LD}" stroke-width="4" stroke-linecap="round"/><path d="M84 8L90 26M112 -4L120 22M142 -6L148 20M166 6L168 24" stroke="${LD}" stroke-width="3" stroke-linecap="round"/>`;
       castArt(CAST.gator.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/(<svg[^>]*>)/, "$1" + held));
     } else if (C === "vine-weaver") {
-      // Leelee, bare, holding up a little terracotta pot in her right paw with a young vine curling out of it (the game's own
-      // heart leaves and coral bud, drawn with the house plant kit)
+      // Snowball the white pig (2026-12-30: Leelee is Garden Strands' buddy, no doubled-up cover friends), in his home look
+      // (the mustard bell ribbon), holding up a little terracotta pot in his right paw with a young vine curling out of it
+      // (the game's own heart leaves and coral bud, drawn with the house plant kit)
       await load(CODE + "house/js/sea-kit.js"); await load(CODE + "house/js/plant-kit.js"); await load(CODE + "vine-weaver/js/art.js");
       const K = PLANT_KIT.hand({}), Gr = PLANT_KIT.G, pot = K.pot(0, -6, 30, 24, "terracotta");
       const vine = [[-2, -6], [3, -20], [-5, -32], [1, -46], [8, -52]];
       const held = `<g transform="translate(166 190) rotate(-6) scale(1.8)">` + pot.soil + K.stem(vine, 4.4, 3, "#5f8a45", { band: "#7ea95a" }) +
         VW_ART.heartLeaf([2, -18], -10, 13, Gr.leaf) + VW_ART.heartLeaf([-4, -31], -160, 12, Gr.deep) + VW_ART.heartLeaf([1, -44], -20, 10, Gr.lime) +
         K.petal([8, -52], -70, 13, 4.6, "#e0684a", { shape: "lance", band: "#f0946a" }) + pot.front + `</g>`;
-      castArt(CAST.leelee.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
+      castArt(homeSvg("snowpig").replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "hanagrams") {
       // Rosie (or ?buddy=), in her home Strawberry patch look, holding up a little sprig of cherry blossom in her right paw (the game's own blossoms)
       await load(CODE + "hanagrams/js/art.js");
@@ -891,12 +896,14 @@ if (NEWER[C]) {
         `<g transform="translate(0 -8)">${[0, 72, 144, 216, 288].map((a) => `<ellipse transform="rotate(${a - 90})" cx="7" cy="0" rx="7" ry="5" fill="#f3a0ae" stroke-width="2.4"/>`).join("")}<circle r="3.6" fill="#ffe08a" stroke-width="2.2"/></g></g>`;
       castArt(CAST.mabel.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "word-square") {
-      // Rosie, in her home Strawberry patch look, holding up a seed packet in her right paw: a cream packet with a pink flower on its front and a folded top
-      const held = `<g transform="translate(168 186) rotate(-8)" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round">` +
+      // Tumble (Rosie stays on Hanagrams: no doubled cover friends, Jaime 2026-12-30), in his home denim overalls, holding up a seed packet in her right paw: a cream packet with a pink flower on its front and a folded top
+      const held = `<g transform="translate(174 174) rotate(-8)" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round">` +
         `<path d="M-20 -34H20V22Q20 26 16 26H-16Q-20 26 -20 22Z" fill="#fbf1dc" stroke-width="4.5"/><path d="M-20 -34H20L16 -24H-16Z" fill="#e6c79a" stroke-width="3.5"/>` +
         `<g transform="translate(0 -2)">${[0, 72, 144, 216, 288].map((a) => `<ellipse transform="rotate(${a - 90})" cx="7.5" cy="0" rx="7.5" ry="5.4" fill="#f3a0ae" stroke-width="2.4"/>`).join("")}<circle r="4" fill="#ffe08a" stroke-width="2.2"/></g>` +
-        `<path d="M0 8V20" stroke="#5d8b3c" stroke-width="3.4"/><path d="M0 16C-7 10 -13 12 -14 15C-9 19 -4 18 0 16Z" fill="#6fa24f" stroke-width="2.2"/></g>`;
-      castArt(homeSvg("rosie").replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
+        `<path d="M0 8V20" stroke="#5d8b3c" stroke-width="3.4"/><path d="M0 16C-7 10 -13 12 -14 15C-9 19 -4 18 0 16Z" fill="#6fa24f" stroke-width="2.2"/></g>` +
+        // his paw over the packet's lower edge, so he grips it (Tumble's own paw colour)
+        `<ellipse cx="160" cy="199" rx="13" ry="11" fill="#7e7896" stroke="${INK}" stroke-width="4.5"/>`;
+      castArt(homeSvg(Q.get("buddy") || "tumble").replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "garden-strands") {
       // Leelee (she hosts Comfy Clues, the Book Nook's crossword) holding up a seed packet in her right paw: a sunflower on it
       const held = `<g transform="translate(166 174) rotate(-8) scale(1.35)" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round">` +

@@ -440,7 +440,9 @@
     const top = wrap.getBoundingClientRect().top + scrollY;
     const side = matchMedia("(orientation: landscape) and (max-height: 520px), (min-width: 1000px) and (min-aspect-ratio: 5/4)").matches;
     const tools = document.querySelector(".tools").getBoundingClientRect().height;
-    const below = side ? 0 : tools + 10;
+    // leave the flower border at the foot of the wall clear of the buttons (its height as drawn in art.js)
+    const border = side ? 0 : Math.round(Math.min(64, Math.max(40, innerWidth / 14)) * 1.15);
+    const below = side ? 0 : tools + 10 + border;
     const pad = parseFloat(getComputedStyle($("app")).paddingBottom) || 12;
     const vb = board.getAttribute("viewBox").split(" ").map(Number), aspect = vb[2] / vb[3];
     const h = Math.max(200, innerHeight - (side ? Math.max(8, top) : top) - below - pad - 4);

@@ -8,6 +8,7 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const A = window.VW_ART, GEN = window.VW_GEN;
+  { const kq = new URLSearchParams(location.search).get("knot"); if (kq === "1" || kq === "2") A.KNOT.style = +kq; }   // ?knot=1|2 compares the two knot looks
   const KEY = "vine-weaver.v1", FOUND = "vine-weaver.found", HELP = "vine-weaver.help";
   const DIFFS = ["easy", "medium", "hard"], DNAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
   const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -373,8 +374,8 @@
   $("winNewBtn").addEventListener("click", () => { if (cardReady()) start(diff, true); });
 
   // ---------------------------------------------------------------- the wall and the screen
-  // ?bg=a|b|c|d tries a backdrop option (the brick wall stays the default for now)
-  const BGQ = (() => { const v = new URLSearchParams(location.search).get("bg") || ""; return A.BG[v] ? v : ""; })();
+  // the greenhouse (b) is the backdrop (Jaime's pick, 2026-12-30); ?bg=a|c|d|brick shows the others for comparison
+  const BGQ = (() => { const v = new URLSearchParams(location.search).get("bg") || ""; return v === "brick" ? "" : A.BG[v] ? v : "b"; })();
   if (BGQ) { document.body.style.background = A.BG[BGQ].page; const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = A.BG[BGQ].theme; }
   let wallKey = "";
   function paintWall() {
