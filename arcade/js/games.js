@@ -60,6 +60,7 @@ window.ARCADE_ADDED = {
   "snail-mail": "2026-12-29",   // SNAIL MAIL
   "music-box": "2026-12-29",   // MUSIC BOX
   "raindrop-run": "2026-12-29",   // RAINDROP RUN
+  "tide-pools": "2026-12-29",   // TIDE POOLS
   "trail-ride": "2026-12-28",
 };
 
@@ -158,6 +159,7 @@ window.ARCADE_KIND = {
   "snail-mail": "Tilt maze",   // SNAIL MAIL
   "music-box": "Melody logic",   // MUSIC BOX
   "raindrop-run": "Water routing",   // RAINDROP RUN
+  "tide-pools": "Tide route planning",   // TIDE POOLS
 };
 
 // PLACE: where each game lives in the arcade town (town.html, Jaime approved 2026-12-23). Every game on the shelf
@@ -184,6 +186,7 @@ window.ARCADE_PLACE = {
   "snail-mail": "windmill",   // SNAIL MAIL: the snails live in the garden by the windmill
   "music-box": "cottage",   // MUSIC BOX: a wind-up music box on the cottage shelf, with the other toys
   "raindrop-run": "windmill",   // RAINDROP RUN: the rain garden by the windmill
+  "tide-pools": "harbour",   // TIDE POOLS: the rock pools by the harbour
   "jazz-jam": "fair",   // JAZZ JAM: the band plays at the Fairground (Jaime, 2026-12-29)
   "cookie-box": "bakery", "double-bubble-frosting": "bakery", "cake-stacks": "bakery", "sweet-sleuth": "bakery", "sunny-slice": "bakery",
   "snug-lunch": "bakery",
@@ -254,6 +257,7 @@ window.ARCADE_ORDER = [
   "parcel-post",
   "cake-stacks",
   "masyu",
+  "tide-pools",   // TIDE POOLS: its warm sand between Masyu's blue and Stuffy Sort's night teal
   "stuffy-sort",
   "balance",
   "rain-garden",   // RAIN GARDEN: first among the windmill gardens, beside Beetle Match
@@ -453,6 +457,14 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("raindrop-run-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0), p = st.reduce((a, x) => a + (x.perfect | 0), 0);
       return { stats: [n && `${n} solved`, p && `${p} on the first rain`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.pl) && g.pl.some(Boolean)) }; } },
+  // TIDE POOLS (2026-12-29): a hermit crab collects every shell among the rock pools and gets back to its home rock;
+  // every step the tide rises one and low rocks go under (currents on Medium and Hard). Endless. Saves in tide-pools-v1:
+  // stats = { "<size>-<diff>": { solved, par } } (par = home in the fewest steps), games = the beach in play for each
+  // size and difficulty (path = the crab's steps).
+  { id: "tide-pools", name: "Tide Pools", url: "/tide-pools/", img: "img/tide-pools.jpg", saves: ["tide-pools-"], blurb: "Every step the tide rises. Plan the hermit crab's route to every shell and back home before the rocks go under.", color: "#e9d6b4", tags: ["puzzle"],
+    read: (s) => { const d = s.json("tide-pools-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
+      const n = st.reduce((a, x) => a + (x.solved | 0), 0), p = st.reduce((a, x) => a + (x.par | 0), 0);
+      return { stats: [n && `${n} beach${n === 1 ? "" : "es"} cleared`, p && `${p} on par`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.path) && g.path.length > 0) }; } },
   // SNAIL MAIL (2026-12-29): tilt the garden after the rain and every snail slides at once, until it bumps into something;
   // get each one onto its own mailbox, and Camel the postman brings the letters. Endless. Saves in snail-mail-v1: stats =
   // { "<size>-<diff>": { solved, perfect } } (perfect = on par), games = the garden in play for each size and difficulty.
