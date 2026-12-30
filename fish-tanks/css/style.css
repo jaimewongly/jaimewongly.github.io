@@ -280,3 +280,32 @@ button:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
 @media (min-width: 700px) and (max-height: 500px) {
   .opts { grid-template-columns: auto auto auto auto; grid-template-areas: "new size diff clock"; justify-content: center; gap: 14px; max-width: none; margin-top: 8px; }
 }
+
+/* ---------- glow-up 2 (2026-12-30): the aquarium shop comes alive (js/sea.js draws it) ---------- */
+body { background: #d98660; }
+.sea-bg .ps-wall, .sea-bg .ps-low svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sea-bg .ps-low { position: absolute; left: 0; right: 0; top: 74%; bottom: 0; overflow: hidden; }
+.ps-rail { height: 14px; margin-top: -7px; background: #9e6c48; border-top: 3px solid var(--O); border-bottom: 3px solid var(--O); box-shadow: 0 3px 0 #74482d; }
+/* the hint line sits on a little cream plaque so it reads on the wallpaper */
+.status:not(:empty) { display: table; margin-left: auto; margin-right: auto; padding: 0 14px; line-height: 18px; min-height: 22px; border-radius: 999px;
+  background: var(--cream); border: 2px solid var(--O); color: var(--ink); }
+@media (max-width: 360px) { .status:not(:empty) { font-size: 13px; padding: 0 10px; } }
+/* move feedback: a splash at the surface, a ring round a clue that just came right */
+.board-svg .splash { transform-box: fill-box; transform-origin: 50% 100%; animation: splash .5s ease-out both; }
+@keyframes splash { 0% { transform: translateY(0) scale(.4); opacity: 0 } 25% { opacity: 1 } 100% { transform: translateY(var(--sy)) scale(1); opacity: 0 } }
+.board-svg .ping { transform-box: fill-box; transform-origin: 50% 50%; animation: ping .6s ease-out both; }
+@keyframes ping { 0% { transform: scale(.8); opacity: .9 } 100% { transform: scale(1.7); opacity: 0 } }
+.board-svg .fizz { animation: fizz 1s ease-in both; }
+@keyframes fizz { 0% { transform: translateY(0); opacity: 0 } 20% { opacity: 1 } 100% { transform: translateY(var(--fy)); opacity: 0 } }
+/* the win's finale: the tank lights come on and a burst of bubbles, shells and sea glass bursts from the board */
+.board-svg .lights { opacity: 0; }
+.board-svg.lit .lights { animation: lights-on .5s steps(3, end) both; }
+@keyframes lights-on { 0% { opacity: 0 } 100% { opacity: 1 } }
+.burst-sky { position: fixed; left: 0; top: 0; z-index: 9; pointer-events: none; overflow: visible; }
+.burst-sky .bb { transform-box: fill-box; transform-origin: 50% 50%; animation: big-bubble .55s ease-out both; opacity: 0; }
+@keyframes big-bubble { 0% { transform: scale(.2); opacity: 0 } 15% { opacity: 1 } 35% { transform: scale(1.1) } 50% { transform: scale(1) } 82% { transform: scale(1.12); opacity: 1 } 100% { transform: scale(1.35); opacity: 0 } }
+.burst-sky .bp { opacity: 0; animation: burst-out var(--t) cubic-bezier(.15,.8,.35,1) var(--d) both; }
+@keyframes burst-out { 0% { transform: translate(0, 0) scale(.5) rotate(0); opacity: 0 } 8% { opacity: 1 } 75% { opacity: 1 }
+  100% { transform: translate(var(--bx), var(--by)) scale(1) rotate(var(--br)); opacity: 0 } }
+/* the high side shelves only where the cabinet leaves them room */
+@media (max-width: 1099px) { .sea-bg .ps-hi { display: none; } }
