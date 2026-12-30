@@ -281,16 +281,16 @@
   const SL = { x: 96, y: 84, a: -50 };   // the torso's frame: drawn level round the hip socket, then tipped up
   const SL_SPINE = [[-6, -13], [26, -16], [56, -16], [80, -13]];
   const slw = (x, y) => xp(SL, x, y);
-  // a long low skull with a blunt tube of a snout, the long cheek prong hanging down, and a deep lower jaw
-  // whose bottom edge drops into the tall rounded flange of the ground sloths
+  // a short deep skull with a blunt round snout end, the long cheek prong hanging down, and a deep lower jaw
+  // that turns down at the front, its bottom edge dropping into the tall rounded flange of the ground sloths
   const SLOTH_SKULL = skullOf(
-    (k) => shape(k, "M4 6L7 -6L13 6Z") + teeth(k, 18, 6.4, 38, 5.8, 2.3, -1) +
-      shape(k, "M3 6L46 5C48 8 46.4 11 41 12C36 13 32.4 14 30.4 17C27 24 18 27.4 11 24C5 21 1 14 3 6Z") +
-      shadeLine(k, "M8 16Q16 23 26 18.4", 2.2) + suture(k, "M14 11Q24 12.4 34 10.4") + hole(k, 39, 8.6, 1.8, 1.1),
-    (k) => teeth(k, 18, 5.6, 38, 5, 2.3, 1) + taper(k, [[21, -2], [20.6, 4], [19.6, 9], [18.4, 13.6]], 6.6, 4.4, k.bone) +
-      shape(k, "M0 -2C0 -9 6 -12.4 14 -12.4L30 -10.4C36 -9.4 42 -8.4 47 -6.4C50 -5.2 51.4 -1.4 49.4 2C48 4 45 4.6 41 4.8L34 5.4C24 6.4 12 6.4 4 5.4C1 4.6 -0.6 1 0 -2Z") +
-      crest(k, "M2 -8.4Q7 -12.6 15 -12.6") + shadeLine(k, "M3 2Q20 4.4 40 3", 2.4) + shadeLine(k, "M30 -7.4Q40 -6.4 47 -4", 1.4) +
-      suture(k, "M9 -10Q14 -9 16 -6M33 -9.6Q35 -5 33 -1") + socket(k, 23, -4.6, 4, 4.2) + hole(k, 47.4, -1.4, 1.8, 2.2), 4, 6);
+    (k) => shape(k, "M4 6L7 -6L13 6Z") + teeth(k, 15, 6.4, 32, 5.8, 2.3, -1) +
+      shape(k, "M3 6L36 5.6C39 7 39.4 11 36.4 14C33.4 17 30 18 27.4 20C24 26 16 28.4 10 25.4C4 22 1 14 3 6Z") +
+      shadeLine(k, "M8 16Q15 23.4 24 19.4", 2.2) + suture(k, "M12 11Q22 12 31 10.4") + hole(k, 33.4, 10.6, 1.8, 1.1),
+    (k) => teeth(k, 15, 5.6, 32, 5, 2.3, 1) + taper(k, [[19, -2], [18.6, 4], [17.6, 9], [16.4, 13.4]], 6.6, 4.4, k.bone) +
+      shape(k, "M0 -3C0 -11 7 -15 15 -15C23 -15 30 -13 35 -10C39.4 -7.6 42.4 -4.6 42.4 -0.6C42.4 3.4 39.4 5.2 35.4 5.2L28 5.8C18 6.6 10 6.6 4 5.6C1 4.8 -0.6 1 0 -3Z") +
+      crest(k, "M2 -9.6Q7 -14.8 15 -15.2") + shadeLine(k, "M3 2Q18 4.4 34 3", 2.4) + shadeLine(k, "M28 -10Q36 -7.4 40 -3", 1.4) +
+      suture(k, "M9 -12Q14 -11 16 -7.6M29 -11Q31 -6 29 -1.6") + socket(k, 21, -6, 4, 4.4) + hole(k, 39.4, -2.6, 2, 2.6), 4, 6);
   // a big sloth hand: three long curved claws, round at the tips
   const slothHand = (k, w, dir, c) => [[0, 10, 1], [4, 12, 0.92], [8, 10, 0.8]].map(([o, L, s]) => {
     const x = w[0] + o * dir[1] * -1 * 0.5 + o * dir[0] * 0.2, y = w[1] + o * 0.3;
@@ -305,7 +305,7 @@
       torso: (k) => at(SL.x, SL.y, SL.a, back(k, SL_SPINE, 10, 11.5, [6, 6, 6.5, 6.5, 7, 7, 7.5, 8.5, 10, 11, 11], 0.3, 3) +
         ribs(k, SL_SPINE, [12, 20, 28, 36, 44, 52, 60, 68], [30, 38, 43, 46, 46, 44, 40, 34], 3.6) +
         scap(k, [56, -14], [76, -16], [74, 16], 9.6) + pelvis(k, { x: 0, y: 0, s: 1.7, a: -2 })),
-      legFar: (k) => hind(k, [102, 86], [112, 103], [101, 118], [113, 122], [[6, 3], [10, 3]], 13, true),
+      legFar: (k) => hind(k, [103, 86], [119, 100], [117, 118], [129, 122], [[6, 3], [10, 3]], 12.6, true),
       legNear: (k) => hind(k, [96, 84], [106, 103], [94, 119], [106, 122], [[6, 3], [10, 3]], 13.6),
       neck: (k) => chain(k, [slw(80, -13), slw(87, -12), [NK[0] + 4, NK[1] + 2]], 3, 11, 10, 0.4),
       skull: (k) => at(NK[0] + 1, NK[1] - 1, -12, SLOTH_SKULL(k)),

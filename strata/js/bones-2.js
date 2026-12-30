@@ -112,7 +112,7 @@
       // the near arm, with the famous thumb spike standing up from the wrist
       foreNear: (k) => bone(k, 159, 68, 162, 91, 8.4) + bone(k, 162, 91, 169, 108, 7) + digits(k, 169, 108, [[1, 10], [4, 9.4], [7, 7.6]], 2.8) +
         // the thumb: a short bone from the wrist, capped by the big cone of the spike, pointing forward and up
-        tube(k, "M169.4 106.6L173 102.4", 3.8) + spike(k, 172.4, 103.4, -48, 15, 8.8, k.plate, 0.6, true, 0.36),
+        tube(k, "M169.4 106.6L174 101", 4.6) + spike(k, 173.4, 102, -56, 21, 11.4, k.bone, 0.8, true, 0.34),
       neck: (k) => chain(k, [[162, 60], [172, 56], [183, 52]], 3, 9.4, 8.4, 0.7),
       skull: IGUANO_SKULL,
     },
