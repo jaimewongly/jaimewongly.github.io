@@ -125,7 +125,11 @@ the bubble needs a different shape (long ones).
     geometry: K.sm(pts) smooth path, K.cr, K.bez, K.resample, K.plen, K.lerp, K.table, K.ribbon(spine, hw), K.taperD, K.blotD (markings)
     K.mini, K.m (stroke multiplier), K.OW / K.FW (body / fin outline widths), K.INK, K.CREAM, K.BLUSH
 
-The museum plates (120 x 90) use `SEA_KIT.hand({ mini, k: .85 })` so strokes match at that size. The older kit
+The museum plates (120 x 90) use `SEA_KIT.hand({ mini, k: .85 })` so strokes match at that size. All 13 are redrawn in the house
+style (2026-12-30); museum-fish.js wraps the hand so its fins default to `dip: 0` (the kit's tiny scallop read as
+serrated at plate size). Every page that draws them loads the kit first: museum.html, jazz-jam's tools/bake.html and
+tools/band-sheet.html; the racer (scenery-sea.js, tieins.js) fetches house/js/sea-kit.js and runs it on the same
+stand-in window before museum-fish.js (both are in racer/sw.js SHELL and BORROWED). The older kit
 (`MUSEUM_DEEP.kit`: `fan`, `pec`, `eye`, `cheek`...) is the PREVIOUS style: don't use it for new or redrawn art.
 
 API: `list`, `ready()`, `get(id)`, `has(id)`, `box(id, mini)`, `draw(id, { w, h, mini, ghost, flip, cls })`,
