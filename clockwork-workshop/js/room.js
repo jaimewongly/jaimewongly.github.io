@@ -1,4 +1,4 @@
-/* Clockwork Workshop: the clockmaker's room behind the game. A peacock-teal damask wallpaper over chestnut wainscot
+/* Clockwork Workshop: the clockmaker's room behind the game. A deep bronze-gold damask wallpaper over chestnut wainscot
  * panelling (2026-12-30, replacing the claret clock-and-gear paper), a walnut workbench under the gear tray with the clockmaker's tools on it (a loupe, springs, an oil can, a
  * screwdriver), and, wherever the screen has open wall, a window onto the castle garden, a long regulator clock, a
  * shelf of finished clocks, a framed gear drawing and a hanging lamp. Flat fills, the one brown outline, no gradients.
@@ -7,8 +7,11 @@
 window.ROOM = (function () {
   "use strict";
   const INK = "#7a4e32", f1 = (n) => Math.round(n * 10) / 10;
+  // the wallpaper: a deep bronze-gold damask (Jaime 2026-12-30 picked it over teal, royal blue, gold and navy: warm, and
+  // dark enough that the brass board frame and gears stand out from it)
+  const WALL = ["#6b5530", "#7f6840", "#584627", "#d9b467"];
   const C = {
-    paper: "#2f5a66", tone: "#43737f", deep: "#264b56", gilt: "#c99a48",
+    paper: WALL[0], tone: WALL[1], deep: WALL[2], gilt: WALL[3],
     chest: "#a0643a", chestD: "#84502f", chestL: "#bd8153", brass: "#e0a940", brassD: "#b98222", brassL: "#fbe39a",
     walnut: "#83452a", walnutD: "#6a3520", walnutL: "#a35a35", oak: "#c48e58", oakD: "#a8743f", oakL: "#d8a874",
     dial: "#fff4e0", steel: "#a3b3c0", steelL: "#d4dee6", steelD: "#7c8fa0", copper: "#d27a4a", copperL: "#f0a477",
@@ -26,7 +29,7 @@ window.ROOM = (function () {
     return s + `<path d="M${f1(x)} ${f1(y)}V${f1(y - r * 0.55)}M${f1(x)} ${f1(y)}L${f1(x + r * 0.4)} ${f1(y + r * 0.12)}" stroke="${hand}" stroke-width="${f1(Math.max(1.6, r * 0.12))}" stroke-linecap="round"/>`;
   };
 
-  // ---------- the wallpaper: a peacock-teal damask, tone on tone, half-drop: a tall flourish (a pointed centre leaf, curled
+  // ---------- the wallpaper: a deep bronze-gold damask, tone on tone, half-drop: a tall flourish (a pointed centre leaf, curled
   // side leaves, low leaves and a bud, after the Spider Solitaire damask back) with a gilt seed, small diamonds between ----------
   const mirror = (d) => d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${-x},${y}`);
   function damaskMed(x, y, k) {

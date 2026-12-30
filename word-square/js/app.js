@@ -468,6 +468,7 @@
     pending = null;
     stopShow(); Sfx.stopWin(); tip("");
     fillWinCard();
+    PLANT_REWARD.ready().then(() => { if (game && game.solved) fillWinCard(); });   // the plant drawings may still be on their way
     const toCard = () => { stopShow(); if (game && game.solved) { finishedLook(); showWinCard(); Sfx.chime(); Sfx.buzz("success"); } };
     if (reduceMotion()) { finishedLook(); setTimeout(toCard, 900); return; }
     const n = runs.length, wordStep = 1.8 / n, words = 0.35, bloom = words + n * wordStep + 0.3, planks = bloom + 2.2, snail = planks + 0.5, glow = snail + 1.6, end = glow + 2.8;
@@ -518,8 +519,8 @@
     const across = runs.filter((ru) => ru.dir === "a").map((ru) => runWord(p, game.place, ru)), down = runs.filter((ru) => ru.dir === "d").map((ru) => runWord(p, game.place, ru));
     $("win-words").innerHTML = `<b>Across</b> ${across.join(" · ")}<br><b>Down</b> ${down.join(" · ")}`;
     $("win-info").textContent = `${runs.length} words` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : " · no hints");
-    $("win-plant").textContent = plant ? (plant.fresh ? `New in the Conservatory: ${plant.name}` : `A ${plant.name} came to visit`) : "";
-    $("win-plant").hidden = !plant;
+    $("win-plant").innerHTML = plant && plant.name ? `${plant.fresh ? "A new plant:" : "An old favourite:"} <b>${plant.name.replace(/[&<>]/g, "")}</b><small>${plant.line}</small>` : "";
+    $("win-plant").hidden = !(plant && plant.name);
     const st = store.stats[p.diff] || { solved: 1 };
     $("win-best").textContent = `${DIFF_NAME[p.diff]} gardens in bloom: ${st.solved}`;
   }
@@ -556,7 +557,7 @@
   const HOW = [
     () => ({ pic: miniBed(HSOL, "CAT      ") + seedRow("APETEN"), text: "<b>Tap a seed</b> in the tray, then <b>tap a square</b> in the bed to plant it. Or drag it there. Tap a planted seed to send it back." }),
     () => ({ pic: miniBed(HSOL, "CATAPE   "), text: "Make <b>every row across</b> and <b>every column down</b> read a word. A word's seeds turn <b>green</b> and a sprout comes up beside it." }),
-    () => ({ pic: miniBed(HSOL, HSOL), text: "Every seed planted and every line a word: the garden blooms. Each bed has <b>one answer</b>, and a few seeds may be planted for you." }),
+    () => ({ pic: miniBed(HSOL, HSOL), text: "Every seed planted and every line a word: the garden blooms. Each bed has <b>one answer</b>, and a few seeds may be planted for you. Every bed you solve finds a new <b>plant</b>, mostly cacti and succulents, and it grows in the museum <b>Conservatory</b>. All five plant games fill the same 100." }),
     () => ({ pic: hardPic(), text: "On <b>Hard</b>, little <b>box hedges</b> sit in some corners, like a mini crossword: words stop at a hedge. <b>Hint</b> takes back a seed in the wrong square, or plants a right one. Typing works too." }),
   ];
   // a Hard bed with its hedges, the top two rows planted (the same bed every time)

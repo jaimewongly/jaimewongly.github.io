@@ -175,13 +175,18 @@ window.ART = (function () {
     };
     s += ridge(h * .27, 46, C.far, null, 7);
     s += ridge(h * .33, 34, C.far2, null, 19);
-    // far groves: a soft scalloped line of distant blossom trees along the nearer range (merged puffs, one outline)
+    // far groves: a soft scalloped line of distant blossom trees peeking over the first green hill. Each puff sits on the
+    // hill's own crest, so the hill hides only their feet, following its curve (Jaime 2026-12-30: no flat band cutting
+    // them off). crest(x) re-traces the hill below with the same numbers.
     {
+      const crest = (() => { const q = rngOf(3), y0 = h * .4, amp = 30, seg = []; let x = -10, ys = y0;
+        while (x < w + 10) { const dx = 120 + q() * 160, cy = y0 - amp * (0.6 + q() * .6), ye = y0 + (q() - .5) * amp * .4; seg.push([x, dx, ys, cy, ye]); ys = ye; x += dx; }
+        return (X) => { const g = seg.find(([x0, dx]) => X >= x0 && X <= x0 + dx) || seg[seg.length - 1], t = Math.max(0, Math.min(1, (X - g[0]) / g[1]));
+          return (1 - t) * (1 - t) * g[2] + 2 * t * (1 - t) * g[3] + t * t * g[4]; }; })();
       const puffs = [];
-      for (let x = -10; x < w + 14; x += 7 + q2() * 6) puffs.push([x, h * .345 + Math.sin(x * .021) * h * .008 + q2() * 3, 5 + q2() * 3.5, q2() < .3]);
+      for (let x = -10; x < w + 14; x += 7 + q2() * 6) { const rr = 5 + q2() * 3.5; puffs.push([x, crest(x) + 1 + q2() * 2, rr, q2() < .3]); }
       s += puffs.map(([x, y, rr]) => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(rr + 1.4)}" fill="${O}"/>`).join("");
       s += puffs.map(([x, y, rr, dk]) => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(rr)}" fill="${dk ? C.treeD : C.tree}"/>`).join("");
-      s += `<rect x="-10" y="${n(h * .345)}" width="${n(w + 20)}" height="${n(h * .02)}" fill="${C.far2}"/>`;
     }
     // the temple on the far ridge, right
     const tx = w * .82, ty = h * .335;

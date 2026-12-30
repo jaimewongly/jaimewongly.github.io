@@ -125,6 +125,7 @@ body { overflow-x: clip; background: #7db3ad; color: var(--text); font-family: F
 .card h2 { margin: 2px 0 2px; font-weight: 600; color: var(--title); font-size: 24px; }
 .card p { margin: 4px 0; line-height: 1.35; }
 .win-name { font-weight: 600; font-size: 17px; color: #6a4a32; }
+.win-name small { display: inline-block; margin-top: 2px; font-weight: 500; font-size: 13px; color: #7a5a40; }
 .muted { color: #8a7463; font-size: 14px; }
 .win-plant { height: 150px; display: flex; align-items: flex-end; justify-content: center; margin: 0 auto 4px; width: 190px;
   background: #f1dfbd; border: 2.5px solid var(--ink); border-radius: 16px; padding: 6px 0 0; overflow: hidden; }
