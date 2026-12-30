@@ -320,7 +320,7 @@
     Sound.stopWin();
     sel = saved && saved.s != null ? saved.s : 40;
     const L = LEVELS.find((x) => x.key === lv);
-    $("playTitle").innerHTML = `${T.icon(L.em)} ${L.name} ${HOUSE_ICONS.svg("endless")} ${(E(lv).n || 0) + 1}`;
+    $("playTitle").innerHTML = `${T.icon(L.em)} ${L.name} ${T.icon("endless")} ${(E(lv).n || 0) + 1}`;
     // the win card shows this blend's own tea things: its tin beside a steaming china cup (friends stay off the win cards)
     $("winEmoji").innerHTML = T.winArt(lv);
     $("menu").classList.add("hidden");

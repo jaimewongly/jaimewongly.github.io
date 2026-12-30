@@ -541,7 +541,7 @@ window.ARCADE_GAMES = [
   // Teatime Sums: was Patchwork Sums (renamed with the Teatime reskin, Jaime 2026-12-23); id and address unchanged
   {
     id: "patchwork-sums", name: "Teatime Sums", url: "/patchwork-sums/", img: "img/patchwork-sums.jpg", saves: ["bento."],
-    blurb: "Killer Sudoku at a cozy tea table.", color: "#bbddd0", tags: ["puzzle"],
+    blurb: "Killer Sudoku at the tea shop counter: make every cage add up to its sum.", color: "#bbddd0", tags: ["puzzle"],
     read(s) {
       // endless only since 2026-12-27 (no ready-made puzzles): counts and best times live in bento.endless per blend
       const ends = s.vals(s.json("bento.endless")).filter((e) => e && typeof e === "object");

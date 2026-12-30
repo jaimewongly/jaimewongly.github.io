@@ -14,6 +14,8 @@
     chamomile: hi("chamomile", `${[0, 60, 120, 180, 240, 300].map((a) => `<ellipse cx="12" cy="5.6" rx="2.9" ry="4.2" fill="#fffaf3" transform="rotate(${a} 12 12)"/>`).join("")}<circle cx="12" cy="12" r="3.6" fill="#ffd45e"/>`),
     lemon: hi("lemon", `<circle cx="12" cy="12" r="9" fill="#ffd45e"/><circle cx="12" cy="12" r="6.2" fill="#fff3b8" stroke-width="1.2"/><path d="M12 6 V18 M6.8 9 L17.2 15 M6.8 15 L17.2 9" fill="none" stroke-width="1.2"/>`),
     cup: hi("cup", `<path d="M17 9 C22 8.5 22 15 16 15.5" fill="none" stroke-width="3.6"/><path d="M17 9 C22 8.5 22 15 16 15.5" fill="none" stroke="#e0b040" stroke-width="1.4"/><path d="M4 7 H18 C18 14 16 18 11 18 C6 18 4 14 4 7Z" fill="#fffdf8"/><path d="M5.6 9.4 H16.4" fill="none" stroke="#e0b040" stroke-width="1.3"/><circle cx="11" cy="13.4" r="1.9" fill="#ae4650" stroke="none"/><path d="M3 20.5 H19" fill="none"/>`),
+    // the endless mark beside the puzzle's name: the house infinity tube in the shop's antique gold (not the house lilac)
+    endless: `<svg class="hi hi-endless" viewBox="0 0 24 24" aria-hidden="true">${["#7a4e32|5.8", "#e0b040|2.6"].map((c) => `<path d="M12 12c-2.2-3-6.6-3.6-6.6 0s4.4 3 6.6 0 6.6-3.6 6.6 0-4.4 3-6.6 0Z" fill="none" stroke="${c.split("|")[0]}" stroke-width="${c.split("|")[1]}" stroke-linecap="round" stroke-linejoin="round"/>`).join("")}</svg>`,
     whisk: hi("whisk", `<path d="M3.5 13 H20.5 C20.5 18 17 21 12 21 C7 21 3.5 18 3.5 13Z" fill="#fffaf3"/><path d="M5.5 13 C7 10.5 17 10.5 18.5 13Z" fill="#a9dd9a"/><path d="M15 12 L20 3" fill="none" stroke-width="3.4"/><path d="M15 12 L20 3" fill="none" stroke="#e8b77a" stroke-width="1.4"/>`),
   };
   // Jingles the bear in her square glasses: her own cast drawing, as the Dress-Up Closet draws her
@@ -223,7 +225,7 @@
 
   window.THEME = {
     title: "Teatime Sums",
-    tagline: "A cozy Killer Sudoku at the tea table",
+    tagline: "Killer Sudoku at the tea shop counter",
     icon: (name) => ICONS[name] || window.HOUSE_ICONS.svg(name),
     // the tab icon: a little teacup
     favicon: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><g stroke='${O}' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'><path d='M23 12 C30 11 30 20 22 21' fill='none' stroke-width='5'/><path d='M23 12 C30 11 30 20 22 21' fill='none' stroke='#e0b040' stroke-width='2'/><path d='M5 9 H24 C24 19 21 25 14.5 25 C8 25 5 19 5 9Z' fill='#fffdf8'/><path d='M7.6 12.6 H21.4' fill='none' stroke='#e0b040' stroke-width='2'/><circle cx='14.5' cy='18.4' r='2.8' fill='#ae4650' stroke='none'/><path d='M4 28.5 H25' fill='none'/></g></svg>`,

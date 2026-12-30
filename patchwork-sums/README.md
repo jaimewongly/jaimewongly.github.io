@@ -1,6 +1,6 @@
 # Teatime Sums
 
-A cozy Killer Sudoku game for the browser, set at the counter of Rosie's tea shop (the shop from Spot of
+A Killer Sudoku game for the browser, set at the counter of Rosie's tea shop (the shop from Spot of
 Tea): the blend's tin, a puzzle book, a plant, a cookie and a steaming china cup. (It was first called
 Patchwork Sums; the address keeps that name.) The board is a patchwork: every cage is a stitched patch in
 one of four light tints, chosen so cages that touch never match (the tints mean nothing in the puzzle),
