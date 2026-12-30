@@ -188,7 +188,7 @@ function woodPlant(gold) {
   let flutes = ""; [-6, -2, 2, 6].forEach((fx) => { flutes += `<path d="M${fx},-14 L${r1(fx * .76)},-1" stroke="${D}" stroke-width="1.3" stroke-linecap="round"/>`; });
   return `<g transform="translate(0 -1)">
     <path d="M-1.6,-16 C-3,-20 -5,-22 -7,-23 M1.6,-16 C3,-19 5,-21 7,-22" fill="none" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/><path d="M-1.6,-16 C-3,-20 -5,-22 -7,-23 M1.6,-16 C3,-19 5,-21 7,-22" fill="none" stroke="${D}" stroke-width="1.6" stroke-linecap="round"/>
-    ${leaf("translate(-6 -22) rotate(-62)", 19, 7.6, .45)}${leaf("translate(6 -21) rotate(58)", 18, 7.2, .45)}${leaf("translate(0 -16)", 29, 10.5, .5)}
+    ${leaf("translate(-5 -18) rotate(-72)", 23, 8, .55)}${leaf("translate(5 -18) rotate(70)", 22, 7.6, .55)}${leaf("translate(0 -17)", 28, 10.5, .58)}
     <path d="${pot}" fill="${M}"/><path d="M4,-15 L11,-15 L8,0 L3,0 Z" fill="${D}" opacity=".55"/>${flutes}<path d="${pot}" fill="none" ${S(1.8)}/>
     <rect x="-13" y="-18.5" width="26" height="5" rx="2" fill="${M}" ${S(1.7)}/><path d="M-10.5,-16.8 H2" stroke="${L1}" stroke-width="1.3" stroke-linecap="round"/>
   </g>`;
@@ -345,6 +345,9 @@ const WIN = {
   // the Conservatory (2026-12-30): through the arch, a white-iron glasshouse full of light: arched panes, sun pouring in,
   // a palm and a monstera in the real plant drawings (house/js/plants.js), a hanging fern, the lily pool at the bottom
   conservatory(w, h) {
+    // a palm behind, its fronds fanning from the top left (flat, no outline: scenery behind the plants)
+    const backPalm = (w) => { let d = ""; [[-160, 54], [-128, 60], [-96, 50], [-60, 44], [-30, 40]].forEach(([a, L]) => { const t = a * Math.PI / 180, x0 = 4, y0 = 96, x1 = x0 + Math.cos(t) * -L, y1 = y0 + Math.sin(t) * L * .9;
+      d += `M${x0},${y0} Q${r1((x0 + x1) / 2)},${r1(Math.min(y0, y1) - 16)} ${r1(x1)},${r1(y1)} `; }); return `<path d="${d}" fill="none" stroke="#86b38a" stroke-width="7" stroke-linecap="round"/><path d="M4,96 V${h - 30}" stroke="#a88a66" stroke-width="5"/>`; };
     const PL = window.PLANTS, gy = h - 30, c = w / 2;
     const plant = (id, cx, foot, k) => { if (!PL || !PL.get(id)) return ""; const v = PL.view(id, { mini: true }), [x0, y0, vw, vh] = v.vb;
       return `<svg x="${r1(cx - vw * k / 2)}" y="${r1(foot - vh * k)}" width="${r1(vw * k)}" height="${r1(vh * k)}" viewBox="${x0} ${y0} ${vw} ${vh}" overflow="visible">${v.body}</svg>`; };
@@ -357,8 +360,8 @@ const WIN = {
       <path d="M0,58 Q${c},14 ${w},58" fill="none" stroke="#f3ead6" stroke-width="3.4"/><path d="M${c},20 V58" stroke="#f3ead6" stroke-width="2.4"/>
       ${rays}
       <path d="M-2,${gy - 40} C10,${gy - 60} 22,${gy - 58} 30,${gy - 40} Z M${w + 2},${gy - 46} C${w - 12},${gy - 66} ${w - 26},${gy - 60} ${w - 30},${gy - 44} Z" fill="#7fae7e"/>
-      ${L2(`M${r1(c + 14)},0 V30`, INK, 1.4)}${G(`translate(${r1(c + 14)} 30)`, `<path d="M-9,0 H9 L6,8 H-6 Z" fill="#c9a26a" ${S(1.4)}/><path d="M-8,3 C-14,10 -16,22 -14,30 M-3,6 C-6,14 -6,22 -4,28 M4,6 C6,14 8,22 6,30 M8,3 C14,10 16,20 15,26" fill="none" stroke="#5b8e4c" stroke-width="2.6" stroke-linecap="round"/>`)}
-      ${plant("strelitzia", w * .26, gy + 4, .3)}${plant("monstera", w * .74, gy + 4, .3)}
+      ${L2(`M${r1(c + 16)},0 V62`, INK, 1.4)}${G(`translate(${r1(c + 16)} 62)`, `<path d="M-9,0 H9 L6,8 H-6 Z" fill="#c9a26a" ${S(1.4)}/><path d="M-8,3 C-14,10 -16,22 -14,30 M-3,6 C-6,14 -6,22 -4,28 M4,6 C6,14 8,22 6,30 M8,3 C14,10 16,20 15,26" fill="none" stroke="#5b8e4c" stroke-width="2.6" stroke-linecap="round"/>`)}
+      ${backPalm(w)}${plant("strelitzia", w * .25, gy + 6, .36)}${plant("monstera", w * .74, gy + 6, .36)}
       <rect x="0" y="${gy}" width="${w}" height="${h - gy}" fill="#6aa3ad"/>${L2(`M4,${gy + 8} q8,-3 16,0 M${r1(w * .55)},${gy + 14} q8,-3 16,0`, "#8fc2c4", 1.6)}
       <ellipse cx="${r1(w * .3)}" cy="${gy + 9}" rx="9" ry="2.6" fill="#5b8f45" ${S(1.2)}/><ellipse cx="${r1(w * .78)}" cy="${gy + 6}" rx="7" ry="2.2" fill="#5b8f45" ${S(1.2)}/>
       <path d="M0,${gy} H${w}" ${S(2)}/><rect x="0" y="${h - 14}" width="${w}" height="14" fill="#c9b79c"/><path d="M0,${h - 14} H${w}" ${S(2)}/>${L2(`M${r1(w * .33)},${h - 14} V${h} M${r1(w * .7)},${h - 14} V${h}`, "#a99677", 1.2)}`;

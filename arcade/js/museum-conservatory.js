@@ -19,7 +19,7 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  const W = 390, K = .42, INK = "#7a4e32", IRON = "#f3ead6", IRON2 = "#ddd0b4", BRASS = "#e8c069", GOLD = "#e0b04a";
+  const W = 390, K = .5, INK = "#7a4e32", IRON = "#f3ead6", IRON2 = "#ddd0b4", BRASS = "#e8c069", GOLD = "#e0b04a";
   const FONT = 'ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", "Segoe UI", system-ui, sans-serif';
   const S = (w = 2.2) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
   const n1 = (v) => Math.round(v * 10) / 10;
@@ -37,7 +37,7 @@
     pond: [["waterlily"]],
     floor: [["moss", "bostonfern", "flytrap", "maidenhair"], ["pitcher", "caladium", "peacelily", "mimosa"]],
     under: [["begonia", "monstera", "calathea", "anthurium"], ["philodendron", "alocasia", "treefern", "strelitzia"]],
-    canopy: [["orchid", "bromeliad", "pothos", "staghorn"], ["pearls", "tillandsia", "spanishmoss"]],
+    canopy: [["orchid", "bromeliad", "jadevine", "staghorn"], ["pearls", "tillandsia", "ghostorchid", "spanishmoss", "pothos"]],
     dry: [["saguaro"]],
   };
   const X0 = 16, X1 = W - 16, ROOMW = X1 - X0, PACK = .74;   // a plant takes about this much of its box's width in a row
@@ -63,10 +63,14 @@
     const out = {};
     ZONES.forEach((z) => {
       const rows = (ROWS[z.id] || []).map((r) => r.filter((id) => have.has(id) && byZone[z.id].includes(id)));
-      const placed = new Set([].concat(...rows));
-      byZone[z.id].filter((id) => !placed.has(id)).forEach((id) => {   // pack the rest: a row with room, else a new row on top
-        const w = width(id); let r = rows.find((row) => row.reduce((a, q) => a + width(q), 0) + w <= ROOMW);
-        if (!r) { r = []; rows.push(r); } r.push(id); });
+      const placed = new Set([].concat(...rows)), rest = [];
+      byZone[z.id].filter((id) => !placed.has(id)).forEach((id) => {   // the rest: a hand row with room first
+        const w = width(id), r = rows.find((row) => row.reduce((a, q) => a + width(q), 0) + w <= ROOMW * .92);
+        if (r) r.push(id); else rest.push(id); });
+      // then new rows on top, as even as they can be (never one lonely plant on a long bed)
+      if (rest.length) { const tot = rest.reduce((a, id) => a + width(id), 0), nr = Math.ceil(tot / (ROOMW * .9)), per = tot / nr; let cur = [], acc = 0;
+        let made = 0; rest.forEach((id) => { const w = width(id); if (cur.length && made < nr - 1 && acc + w / 2 > per * (made + 1)) { rows.push(cur); cur = []; made++; } cur.push(id); acc += w; });
+        if (cur.length) rows.push(cur); }
       out[z.id] = rows.filter((r) => r.length);
     });
     return out;
@@ -79,10 +83,12 @@
     ZONES.slice().reverse().forEach((z) => {
       const zr = rows[z.id].slice().reverse();   // top row first
       const z0 = y; y += SIGN;
+      if (zr.length && z.id !== "canopy" && z.id !== "pond") y += Math.max(0, ...zr[0].map((id) => boxOf(id)[1] * K)) * .2;   // the top row's tops clear the sign
       const rs = zr.map((ids) => {
         const hs = ids.map((id) => boxOf(id)[1] * K), stand = ids.filter((id) => !window.PLANTS.get(id).hang), hangs = ids.filter((id) => window.PLANTS.get(id).hang);
         const hS = Math.max(0, ...stand.map((id) => boxOf(id)[1] * K)), hH = Math.max(0, ...hangs.map((id) => boxOf(id)[1] * K));
-        const h = Math.max(70, hS + (z.id === "pond" ? 10 : 22), hH + 34, Math.max(...hs) + 18);
+        const lap = z.id === "canopy" || z.id === "pond" ? 1 : .8;
+        const h = Math.max(64, hS * lap + (z.id === "pond" ? 10 : 20), hH + 34);
         const r = { ids, y0: y, y1: y + h, hasHang: hangs.length > 0 }; y += h;
         // left to right, spread evenly
         const ws = ids.map((id) => boxOf(id)[0] * K * PACK), free = ROOMW - ws.reduce((a, b) => a + b, 0), gap = free / (ids.length + 1);
@@ -117,11 +123,11 @@
     s += `<rect width="${W}" height="${H}" fill="#cfe5ec"/>`;
     M.zones.forEach((z) => { const [a, b] = TINT[z.id]; s += `<rect x="0" y="${z.y0}" width="${W}" height="${z.y1 - z.y0}" fill="${a}"/>`;
       // a few panes a shade deeper (scattered, never in stripes)
-      for (let y = z.y0; y < z.y1; y += 96) for (let x = 12; x < W - 12; x += 61) if (R() < .3) s += `<rect x="${x}" y="${y}" width="61" height="${Math.min(96, z.y1 - y)}" fill="${b}"/>`; });
+      });
     // the glass's iron: slim mullions and transoms, faint (it is glass, not a pattern)
-    let mull = ""; for (let x = 12; x <= W - 12; x += 61) mull += `M${x},${DOME - 20} V${H - BASE} `;
-    for (let y = DOME + 96; y < H - BASE; y += 96) mull += `M12,${y} H${W - 12} `;
-    s += `<path d="${mull}" stroke="${IRON}" stroke-width="2.2" opacity=".9"/>`;
+    let mull = ""; for (let x = 12; x <= W - 12; x += 91.5) mull += `M${x},${DOME - 20} V${H - BASE} `;
+    for (let y = DOME + 150; y < H - BASE; y += 150) mull += `M12,${y} H${W - 12} `;
+    s += `<path d="${mull}" stroke="${IRON}" stroke-width="1.8" opacity=".55"/>`;
     // the dome
     s += dome();
     // the light pouring down from the dome (flat pale shafts)
@@ -157,9 +163,16 @@
       <path d="M${cx - 26},${ly + 8} H${cx + 26}" ${S(3)}/>`;
     // the sun, peeping in at the top right (a plaything: tap it)
     s += `<g class="cv-sun"><circle cx="338" cy="58" r="20" fill="#ffd97a" ${S(2.2)}/>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = Math.PI * i / 4; return `<path d="M${n1(338 + Math.cos(a) * 27)},${n1(58 + Math.sin(a) * 27)} L${n1(338 + Math.cos(a) * 34)},${n1(58 + Math.sin(a) * 34)}" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`; }).join("")}</g>`;
+    // two palms reaching up into the dome from the sides (flat, behind), and vines trailing from the ring beam
+    const crown = (x, y, sd) => [[-150, 70], [-120, 80], [-90, 70], [-60, 78], [-30, 66], [-170, 54], [-10, 52]].map(([a, L]) => { const t = (sd > 0 ? a : -180 - a) * Math.PI / 180, x1 = x + Math.cos(t) * L, y1 = y + Math.sin(t) * L * .8;
+      return backLeaf(x, y, (Math.atan2(y1 - y, x1 - x) * 180 / Math.PI), L, 10, "#9cc3a2"); }).join("");
+    s += `<g clip-path="url(#cvDome)"><path d="M40,${cy} C44,${cy - 60} 52,${cy - 110} 64,${cy - 150}" fill="none" stroke="#b39876" stroke-width="7" stroke-linecap="round"/>${crown(64, cy - 150, 1)}
+      <path d="M${W - 36},${cy} C${W - 40},${cy - 50} ${W - 48},${cy - 90} ${W - 58},${cy - 124}" fill="none" stroke="#b39876" stroke-width="6" stroke-linecap="round"/>${crown(W - 58, cy - 124, -1)}</g>`;
+    let vn = ""; [[70, 60], [150, 90], [250, 74], [330, 52]].forEach(([x, L]) => { let d = `M${x},${cy + 8}`; for (let y = 0; y < L; y += 14) d += ` q${y % 28 ? 5 : -5},7 0,14`; vn += `<path d="${d}" fill="none" stroke="#5f8a46" stroke-width="2.2" stroke-linecap="round"/>`;
+      for (let y = 10; y < L; y += 14) vn += `<path transform="translate(${x + ((y / 14) % 2 ? 4 : -4)} ${cy + 8 + y}) rotate(${(y / 14) % 2 ? -40 : 40})" d="M0,0 C4,-3 6,-8 0,-12 C-6,-8 -4,-3 0,0Z" fill="#6e9a52" ${S(1.2)}/>`; });
     // the dome's foot: the ring beam the glasshouse hangs from
     s += `<rect x="0" y="${cy - 2}" width="${W}" height="12" fill="${IRON}" ${S(2.4)}/>${[0, 1, 2, 3, 4, 5, 6].map((i) => `<circle cx="${30 + i * 55}" cy="${cy + 4}" r="2" fill="${BRASS}"/>`).join("")}`;
-    return s;
+    return s + vn;
   }
 
   // a brass sign on a little bracket: the zone's name (and its count)
@@ -176,11 +189,12 @@
     // back leaves along every row (soft, outline-free, behind the plants)
     z.rows.forEach((r) => { const base = r.y1 - 10;
       if (z.id === "dry" || z.id === "pond") return;
-      for (let i = 0; i < 7; i++) { const x = 14 + R() * (W - 28), len = 40 + R() * 46, a = -90 + (R() - .5) * 90;
+      for (let i = 0; i < 9; i++) { const x = 14 + R() * (W - 28), len = 56 + R() * 64, a = -90 + (R() - .5) * 90;
         s += backLeaf(x, base, a, len, len * (z.id === "canopy" ? .16 : .26), i % 2 ? b1 : b2); } });
     if (z.id === "pond") s += pond(z);
     else if (z.id === "dry") s += dry(z, R);
-    else z.rows.forEach((r) => { s += z.id === "floor" ? bank(r, R) : z.id === "under" ? bed(r) : walk(r); });
+    else z.rows.forEach((r) => { s += z.id === "floor" ? bank(r, R) : z.id === "under" ? bed(r) : walk(r);
+      if (r.hasHang && z.id !== "canopy") s += `<rect x="0" y="${r.y0 + 2}" width="${W}" height="6" fill="${IRON}" ${S(2)}/>`; });
     // canopy: vines climbing the columns and swagging across
     if (z.id === "canopy") s += vines(z);
     // the zone's sign, at its top
@@ -191,7 +205,7 @@
   // the forest floor: a mossy earth bank under each row, a pebble or two
   function bank(r, R) {
     const y = r.y1 - 12, d = `M0,${y} C60,${y - 6} 120,${y + 4} 195,${y - 2} C270,${y - 8} 330,${y + 3} ${W},${y - 3} V${r.y1 + 8} H0 Z`;
-    let s = `<path d="${d}" fill="#8a6448" ${S(2.2)}/><path d="M0,${y} C60,${y - 6} 120,${y + 4} 195,${y - 2} C270,${y - 8} 330,${y + 3} ${W},${y - 3}" fill="none" stroke="#7fa65a" stroke-width="5" stroke-linecap="round"/>`;
+    let s = `<path d="${d}" fill="#9a7656" ${S(2)}/><path d="M0,${y} C60,${y - 6} 120,${y + 4} 195,${y - 2} C270,${y - 8} 330,${y + 3} ${W},${y - 3} V${y + 5} C330,${y + 8} 270,${y - 2} 195,${y + 4} C120,${y + 9} 60,${y} 0,${y + 6} Z" fill="#8fb565"/>`;
     for (let i = 0; i < 3; i++) { const x = 30 + R() * 330; s += `<ellipse cx="${n1(x)}" cy="${n1(y + 9)}" rx="${n1(5 + R() * 3)}" ry="3" fill="#b9ab96" ${S(1.4)}/>`; }
     return s;
   }
@@ -263,7 +277,6 @@
     const y = H - BASE; let s = `<rect x="0" y="${y}" width="${W}" height="${BASE}" fill="#e6d2ad"/><path d="M0,${y} H${W}" ${S(2.6)}/>`;
     for (let x = 0; x < W; x += 39) for (let r = 0; r < 2; r++) { const cy = y + 18 + r * 34, cx = x + 19.5 + (r ? 19.5 : 0);
       s += `<path d="M${cx},${cy - 9} l9,9 l-9,9 l-9,-9 Z" fill="#c98a68" opacity=".55"/><circle cx="${cx}" cy="${cy}" r="2.2" fill="#7fa65a" opacity=".8"/>`; }
-    s += `<rect x="145" y="${y + 24}" width="100" height="30" rx="8" fill="#b8643e" ${S(2.2)}/><rect x="152" y="${y + 30}" width="86" height="18" rx="5" fill="none" stroke="${GOLD}" stroke-width="1.8"/>`;
     return s;
   }
 
@@ -307,7 +320,8 @@
     room = { sc, list, api, M, t: [] };
     const c = counts(list);
     let html = scene(M, { counts: c, collection: coll }) + toys(M);
-    html += list.map((it, i) => M.spots[it.id] ? plantHtml(it, i, M.spots[it.id], M.H) : "").join("");
+    // back rows first, so a nearer row's plants stand in front of the row behind
+    html += list.map((it, i) => [it, i]).filter(([it]) => M.spots[it.id]).sort((a, b) => M.spots[a[0].id].foot - M.spots[b[0].id].foot).map(([it, i]) => plantHtml(it, i, M.spots[it.id], M.H)).join("");
     if (!list.length) html += `<p class="mu-welcome cv-welcome" style="left:${pct(45, W)};top:${pct(M.H - 420, M.H)};width:${pct(300, W)}"><b>The plants are on their way</b><span>Just a moment.</span></p>`;
     sc.style.removeProperty("--ar");
     sc.style.setProperty("--cvh", M.H / W);
