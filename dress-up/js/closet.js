@@ -538,11 +538,11 @@
       OUT.smock = inB(`<rect x="40" y="150" width="120" height="62" fill="@n1@"/>`);
       const SMK = "M60,186 H140 L156,221 C120,229 80,229 44,221 Z";
       const PUFF = "M83,162 C75,157 61,159 53,166 C45,173 45,183 51,188 C58,192 66,191 72,186 C77,180 80,172 83,162 Z";
-      const ticks = [72, 83, 93, 100, 107, 117, 128].map((x) => `M${x},190 v4`).join(" ");
+      const smocking = [91, 100, 109].map((x) => `<circle cx="${x}" cy="192.5" r="2.2" fill="${O}"/>`).join("");   // three smocking dots (a full row of ticks read as a ruler)
       const puffs = `<path d="${PUFF} ${mir(PUFF)}" fill="@n1@" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
         `<path d="M50,184 C57,189 65,189 72,183 ${mir("M50,184 C57,189 65,189 72,183")}" fill="none" stroke="${O}" stroke-width="3" stroke-linecap="round"/>` +
-        `<path d="M62,165 C59,170 58,176 59,182 M71,163 C69,168 68,174 69,180 ${mir("M62,165 C59,170 58,176 59,182 M71,163 C69,168 68,174 69,180")}" fill="none" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>`;
-      OUT["smock-skirt"] = offA(`<path d="${SMK}" fill="@n1@"/><path d="${ticks}" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>` +
+        `<path d="M66,164 C63,169 62,175 63,181 ${mir("M66,164 C63,169 62,175 63,181")}" fill="none" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>`;   // one gather crease a puff
+      OUT["smock-skirt"] = offA(`<path d="${SMK}" fill="@n1@"/>${smocking}` +
         edge("M140,186 L156,221 C120,229 80,229 44,221 L60,186")) + armL(SMK) +
         `<path d="M60,186 C80,188.5 120,188.5 140,186" fill="none" stroke="${O}" stroke-width="3" stroke-linecap="round"/>` + puffs;
       // the cardigan (@n1@, ribbing @n2@): long sleeves, open over a sundress (@t1@, its hem band @t2@), three buttons
@@ -598,14 +598,13 @@
     ...[["sky", "#7fb0e6"], ["cherry", "#e5534b"], ["mint", "#8fd0a8"], ["butter", "#f2c94c"], ["navy", "#56709f"], ["coral", "#f28a6b"], ["sage", "#a3b98a"], ["rose", "#f29bb0"]]
       .map(([n, c]) => ["cd-" + n, "Round-collar dress, " + n, "collar-dress", { n1: c }]),
     // (2026-12-29) the three shapes Jaime picked from the candidates, six colourways each
-    ...[["denim", "#6f9fd8", "#5b88c2", "cream", "#fff4dc"], ["tomato", "#ee8079", "#d9655e", "cream", "#fff4dc"], ["sage", "#a9c99a", "#8fb37f", "butter", "#f7d36e"],
-      ["mustard", "#ebb54a", "#d29a35", "sky", "#9fcbf0"], ["rose", "#f29bb0", "#df8399", "cream", "#fff4dc"], ["brown", "#a0714f", "#8a5f40", "mint", "#9fdcc6"]]
+    ...[["denim", "#6f9fd8", "#4f7ab3", "cream", "#fff4dc"], ["berry", "#c96a8a", "#a34866", "cream", "#fff4dc"], ["sage", "#a9c99a", "#7fa36e", "butter", "#f7d36e"],
+      ["mustard", "#ebb54a", "#c78b26", "sky", "#9fcbf0"], ["rose", "#f29bb0", "#d4708a", "cream", "#fff4dc"], ["navy", "#56709f", "#3f5680", "butter", "#f7d36e"]]
       .map(([n, n1, n2, tn, t1]) => ["pin-" + n, `Pinafore, ${n}, ${tn} tee`, "pinafore", { n1, n2, t1 }]),
-    ...[["coral", "#ff9f8a"], ["butter", "#f7d36e"], ["mint", "#9fdcc6"], ["sky", "#9fcbf0"], ["lilac", "#c9b0e0"]]
+    ...[["coral", "#ff9f8a"], ["butter", "#f7d36e"], ["mint", "#9fdcc6"], ["sky", "#9fcbf0"], ["rose", "#f29bb0"], ["lilac", "#c9b0e0"]]
       .map(([n, c]) => ["smock-" + n, "Smock dress, " + n, "smock", { n1: c }]),
-    ["smock-flowers", "Smock dress, little flowers", "smock", {}, pat("flowers", "psmf", "#fff4dc", "#ff9f8a")],
     ...[["butter", "#f7d36e", "#e5bd4f", "sky", "#9fcbf0"], ["sage", "#a9c99a", "#8fb37f", "coral", "#ff9f8a"], ["navy", "#56709f", "#46608c", "butter", "#f7d36e"],
-      ["coral", "#ff9f8a", "#ec8571", "mint", "#9fdcc6"], ["cream", "#f3e3c3", "#e2cda5", "tomato", "#ee6b5f"], ["rose", "#f29bb0", "#df8399", "sky", "#9fcbf0"]]
+      ["coral", "#ff9f8a", "#ec8571", "mint", "#9fdcc6"], ["mustard", "#e0a53a", "#c78b26", "rose", "#f29bb0"], ["rose", "#f29bb0", "#df8399", "sky", "#9fcbf0"]]
       .map(([n, n1, n2, dn, t1]) => ["cardi-" + n, `Cardigan, ${n}, ${dn} sundress`, "cardigan", { n1, n2, t1, t2: "#fff4dc" }]),
   ].map(([id, label, key, nc, P]) => [id, label, key, P && P.n1 ? Object.assign({}, nc, { n1: P.n1 }) : nc, P && P.defs]);
   for (const f of FRIENDS) {
@@ -761,9 +760,9 @@
       "sd-cherry", "sd-skydots", "sd-navydots", "sd-lemonging", "sd-mintging", "sd-gingham", "sd-stripes", "sd-butterstripes",
       "sd-redflowers", "sd-cherryflowers", "sd-flowers",
       // cardigans over a sundress, pinafores over a tee, smock dresses (2026-12-29)
-      "cardi-coral", "cardi-rose", "cardi-butter", "cardi-sage", "cardi-navy", "cardi-cream",
-      "pin-tomato", "pin-rose", "pin-mustard", "pin-sage", "pin-denim", "pin-brown",
-      "smock-coral", "smock-butter", "smock-mint", "smock-sky", "smock-lilac", "smock-flowers",
+      "cardi-coral", "cardi-rose", "cardi-butter", "cardi-mustard", "cardi-sage", "cardi-navy",
+      "pin-rose", "pin-berry", "pin-mustard", "pin-sage", "pin-denim", "pin-navy",
+      "smock-coral", "smock-rose", "smock-butter", "smock-mint", "smock-sky", "smock-lilac",
       // round-collar dresses
       "cd-cherry", "cd-coral", "cd-rose", "cd-butter", "cd-mint", "cd-sage", "cd-sky", "cd-navy"],
     WRIST: ["charmbeads", "shapes", "goldstar", "pearls"],
