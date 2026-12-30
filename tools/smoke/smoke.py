@@ -846,7 +846,7 @@ def drift_checks(only=None):
     if not os.path.exists(os.path.join(tools, "drift_lib.py")): return []
     sys.path.insert(0, tools)
     out = []
-    for name, kw in (("check_house", {}), ("check_versions", {}), ("check_launch", {}), ("check_wins", {})):
+    for name, kw in (("check_house", {}), ("check_versions", {}), ("check_launch", {}), ("check_wins", {}), ("check_collect", {})):
         buf = io.StringIO()
         try:
             mod = __import__(name)

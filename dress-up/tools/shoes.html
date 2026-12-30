@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shoes try-on</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- Shoes try-on: every friend in every shoe from js/shoes.js, drawn by the closet's own code (js/closet.js).
+     Pick a friend (or use the arrows), a style, a colour and what they wear on top, and check the fit.
+     ?sheet=1 is the contact sheet (a town lineup in boots, then every style and colourway);
+     ?sheet=all is the reviewers' sheet: every friend in every style, bare and under clothes. -->
+<style>
+:root{--ink:#7a4e32;--cream:#fdf3e7;--card:#fffdf8;--on:#f6c46a}
+*{box-sizing:border-box}
+body{margin:0;font-family:Fredoka,"Trebuchet MS",system-ui,sans-serif;color:var(--ink);background:var(--cream);-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:inherit;cursor:pointer}
+.app{max-width:520px;margin:0 auto;padding:10px 12px 28px}
+h1{margin:4px 0 2px;text-align:center;font-size:22px;font-weight:600}
+.sub{margin:0 0 8px;text-align:center;font-size:13px}
+.stage{position:relative;background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:6px 4px 2px}
+.stage svg{display:block;width:100%;height:auto}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
+.nav b{font-size:21px;font-weight:600;text-align:center;flex:1}
+.nav small{display:block;font-size:12.5px;font-weight:500;opacity:.85}
+.arrow{width:58px;height:50px;border-radius:16px;border:3px solid var(--ink);background:var(--card);font-size:24px;font-weight:600;line-height:1}
+.row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.chip{border:2.5px solid var(--ink);background:var(--card);border-radius:14px;padding:7px 11px;font-size:15px;font-weight:500}
+.chip.on{background:var(--on)}
+.chip:disabled{opacity:.4}
+.sw{display:flex;flex-direction:column;align-items:center;width:84px;padding:4px 2px 5px;border-radius:14px}
+.sw svg{width:64px;height:46px}
+.sw span{font-size:11.5px;line-height:1.15;text-align:center}
+.lbl{font-size:13px;font-weight:600;margin:10px 0 0;text-align:center}
+.faces{display:flex;gap:4px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x proximity}
+.face{flex:0 0 auto;width:58px;border:2.5px solid var(--ink);background:var(--card);border-radius:50%;padding:0;height:58px;overflow:hidden;scroll-snap-align:center}
+.face.on{background:var(--on)}
+.face svg{width:100%;height:100%;display:block}
+.note{font-size:12.5px;text-align:center;margin:4px 0;min-height:16px}
+/* sheets */
+.sheet{padding:14px;background:var(--cream)}
+.sheet h2{margin:6px 0 4px;font-size:22px;font-weight:600;text-align:center}
+.lineup{display:flex;flex-wrap:wrap;justify-content:center;background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:6px 4px}
+.lineup svg{display:block}
+.grid{display:grid;gap:8px;margin-top:10px}
+.cell{background:var(--card);border:2.5px solid var(--ink);border-radius:14px;text-align:center;font-size:12px;padding:3px 2px 4px}
+.cell svg{display:block;margin:0 auto}
+.rowlbl{font-size:13px;font-weight:600;align-self:center;text-align:right;padding-right:4px}
+</style></head><body>
+<script>window.__CLOSET_HEADLESS = 1; window.ERRS = []; addEventListener("error", (e) => ERRS.push(e.message));</script>
+<script src="../../house/js/house-icons.js"></script><script src="../js/cast.js"></script><script src="../js/closet.js"></script>
+<script src="../js/shoes.js"></script>
+<div id="root"></div>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), F = CLOSET.FRIENDS, $ = (id) => document.getElementById(id);
+  // what they wear on top: their usual look, or a closet outfit (to check the shoes sit under the hems)
+  const TOPS = [{ id: "usual", label: "Usual" }, { id: "os-teal", label: "Jeans" }, { id: "sd-coral", label: "Sundress" }, { id: "ov-denim", label: "Overalls" }, { id: "br-brick", label: "Trousers" }];
+  const outfitPiece = (f) => f.pieces.find((p) => p.marker === "OUTFIT");
+  // the friend, drawn by the closet, with the shoes put into their cast drawing first
+  function wearing(f, style, colour, top, vb, px) {
+    const C = CAST[f.id], orig = C.svg, sel = CLOSET.selOf(f), p = outfitPiece(f);
+    let hem = null;
+    if (p && top && top !== "usual") { const o = p.options.find((x) => x.id === top);
+      if (o) { sel[p.id] = o.id; if (!(window.OUTFITS || {})[o.outfit + "-skirt"]) hem = 221; } }
+    if (style && style !== "none" && SHOES.fits(f.id, style)) C.svg = SHOES.dress(orig, f.id, style, colour, { hem });
+    try { return CLOSET.drawFriend(f, sel, vb || "-10 -40 220 290", px || 300).replace("<svg", `<svg width="${px || 300}"`); }
+    finally { C.svg = orig; }
+  }
+  // one shoe on its own, for the colour swatches
+  const swatch = (style, colour) => `<svg viewBox="40 200 120 46">${SHOES.draw("daisy", style, colour)}</svg>`;
+
+  if (q.get("sheet")) return sheet(q.get("sheet"));
+
+  // ---------------- the try-on page ----------------
+  const st = { i: Math.max(0, F.findIndex((f) => f.id === q.get("f"))), style: q.get("s") || "cowboy", colour: null, top: "usual" };
+  $("root").innerHTML = `<div class="app"><h1>Shoes try-on</h1><p class="sub">Pick a friend, a shoe and a colour. Check the fit on everyone.</p>
+    <div class="faces" id="faces"></div>
+    <div class="nav"><button class="arrow" id="prev" aria-label="Previous friend">&lsaquo;</button><b id="name"></b><button class="arrow" id="next" aria-label="Next friend">&rsaquo;</button></div>
+    <div class="stage" id="stage"></div><p class="note" id="note"></p>
+    <p class="lbl">Shoes</p><div class="row" id="styles"></div>
+    <p class="lbl">Colour</p><div class="row" id="colours"></div>
+    <p class="lbl">On top</p><div class="row" id="tops"></div></div>`;
+  $("faces").innerHTML = F.map((f, i) => `<button class="face" data-i="${i}" aria-label="${f.name}">${CLOSET.drawFriend(f, CLOSET.selOf(f), f.head, 58)}</button>`).join("");
+  $("faces").onclick = (e) => { const b = e.target.closest(".face"); if (b) { st.i = +b.dataset.i; draw(); } };
+  $("prev").onclick = () => { st.i = (st.i + F.length - 1) % F.length; draw(); };
+  $("next").onclick = () => { st.i = (st.i + 1) % F.length; draw(); };
+  addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") $("prev").click(); if (e.key === "ArrowRight") $("next").click(); });
+  function draw() {
+    const f = F[st.i], cols = SHOES.colours[st.style];
+    if (!cols.some((c) => c.id === st.colour)) st.colour = cols[0].id;
+    const fit = SHOES.fits(f.id, st.style), a = SHOES.anchors[f.id] || {};
+    $("name").innerHTML = `${f.name}<small>${st.i + 1} of ${F.length}</small>`;
+    $("stage").innerHTML = wearing(f, st.style, st.colour, st.top, `${(f.dx || 0) - 20} -40 240 290`, 480);
+    $("note").textContent = fit ? "" : `No ${SHOES.styles.find((s) => s.id === st.style).label.toLowerCase()} for ${f.name}: ${a.note || "they don't suit these feet"}.`;
+    $("styles").innerHTML = SHOES.styles.map((s) => `<button class="chip${s.id === st.style ? " on" : ""}" data-s="${s.id}">${s.label}</button>`).join("");
+    $("colours").innerHTML = cols.map((c) => `<button class="chip sw${c.id === st.colour ? " on" : ""}" data-c="${c.id}">${swatch(st.style, c.id)}<span>${c.label}</span></button>`).join("");
+    const p = outfitPiece(f);
+    $("tops").innerHTML = TOPS.map((t) => `<button class="chip${t.id === st.top ? " on" : ""}" data-t="${t.id}"${t.id !== "usual" && !p ? " disabled" : ""}>${t.label}</button>`).join("");
+    for (const b of document.querySelectorAll(".face")) b.classList.toggle("on", +b.dataset.i === st.i);
+    const on = document.querySelector(".face.on"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "center" });
+  }
+  $("styles").onclick = (e) => { const b = e.target.closest("[data-s]"); if (b) { st.style = b.dataset.s; draw(); } };
+  $("colours").onclick = (e) => { const b = e.target.closest("[data-c]"); if (b) { st.colour = b.dataset.c; draw(); } };
+  $("tops").onclick = (e) => { const b = e.target.closest("[data-t]"); if (b && !b.disabled) { st.top = b.dataset.t; draw(); } };
+  draw();
+
+  // ---------------- sheets ----------------
+  function sheet(kind) {
+    document.body.className = "sheet";
+    let h = "";
+    if (kind === "feet") {
+      // a close-up of the feet, big: every colourway of one style (?s=) on one friend (?w=)
+      const f = F.find((x) => x.id === (q.get("w") || "daisy")), s = q.get("s") || "cowboy";
+      h += `<div class="grid" style="grid-template-columns:repeat(4,1fr)">` + SHOES.colours[s].map((c) => `<div class="cell">${wearing(f, s, c.id, q.get("t") || "usual", "40 190 120 56", 380)}${c.label}</div>`).join("") + `</div>`;
+    } else if (kind === "all") {
+      // every friend: boots, sneakers, flip-flops bare; boots under jeans, a sundress, overalls; then a feet close-up
+      const cols = [["cowboy", "tan", "usual"], ["sneaker", "cherry", "usual"], ["flipflop", "coral", "usual"], ["cowboy", "star", "os-teal"], ["cowboy", "heart", "sd-coral"], ["cowboy", "turquoise", "ov-denim"], ["sneaker", "sky", "br-brick"]];
+      const who = q.get("w") ? q.get("w").split(",") : F.map((f) => f.id);
+      h += `<div class="grid" style="grid-template-columns:64px repeat(${cols.length + 2},1fr)"><div></div>${cols.map(([s, c, t]) => `<div class="cell"><b>${s}</b><br>${t}</div>`).join("")}<div class="cell"><b>boot feet</b></div><div class="cell"><b>flip feet</b></div>`;
+      for (const id of who) { const f = F.find((x) => x.id === id); if (!f) continue;
+        h += `<div class="rowlbl">${f.name}</div>` + cols.map(([s, c, t]) => `<div class="cell">${wearing(f, s, c, t, "-10 -40 220 290", 150)}</div>`).join("") +
+          `<div class="cell">${wearing(f, "cowboy", "sunflower", "usual", "30 180 140 70", 200)}</div><div class="cell">${wearing(f, "flipflop", "hibiscus", "usual", "30 180 140 70", 200)}</div>`; }
+      h += "</div>";
+    } else {
+      // the town lineup, everyone in cowboy boots (each a different colourway), then every style and colourway
+      const B = SHOES.colours.cowboy;
+      h += `<h2>Everyone in cowboy boots</h2><div class="lineup">` + F.map((f, i) => wearing(f, "cowboy", B[i % B.length].id, "usual", `${(f.dx || 0) - 10} -40 220 290`, 196)).join("") + `</div>`;
+      const looks = []; let k = 0;
+      for (const s of SHOES.styles) for (const c of SHOES.colours[s.id]) { let f; do { f = F[(k++ * 5) % F.length]; } while (!SHOES.fits(f.id, s.id)); looks.push([s, c, f]); }
+      h += `<h2>Every style and colour</h2><div class="grid" style="grid-template-columns:repeat(6,1fr)">` +
+        looks.map(([s, c, f]) => `<div class="cell">${wearing(f, s.id, c.id, "usual", "14 92 172 158", 220)}<b>${s.label}</b><br>${c.label}</div>`).join("") + `</div>`;
+    }
+    $("root").innerHTML = h;
+  }
+})();
+</script>
+</body></html>
