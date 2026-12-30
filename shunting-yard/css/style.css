@@ -88,12 +88,25 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .stamp.new svg { animation: none; } }
 .win-thumb svg { width: min(100%, 280px); height: auto; display: block; margin: 0 auto 8px; }
 #win-info { font-weight: 600; font-size: 1.05rem; }
-.card.how { text-align: left; max-height: 90dvh; overflow: auto; }
-.how-intro { line-height: 1.4; }
-.card.how h3 { margin: 12px 0 4px; font-size: 1.05rem; font-weight: 600; }
-.card.how ul { padding-left: 20px; margin: 6px 0; line-height: 1.45; }
-.card.how .card-btns { justify-content: flex-end; }
-.how-pic svg { width: 100%; max-width: 330px; display: block; margin: 2px auto 6px; border: 2px solid #7a4e32; border-radius: 10px; }
+.card.how { text-align: left; max-height: calc(100dvh - 24px); overflow: auto; cursor: pointer; }
+.card.how h2 { margin-bottom: 2px; }
+.card.how h3 { margin: 0 0 6px; font-size: 1.08rem; font-weight: 600; color: #5a3a22; }
+#how-text { margin: 8px 0 0; line-height: 1.4; min-height: 5.6em; }
+.how-pic svg { width: 100%; height: auto; display: block; border: 2px solid #7a4e32; border-radius: 10px; }
+.how-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.how-foot .tool { min-width: 92px; }
+.how-dots { display: flex; gap: 7px; }
+.how-dots i { width: 10px; height: 10px; border-radius: 50%; background: #e8d6ae; border: 2px solid #7a4e32; }
+.how-dots i.on { background: #f2b632; }
+/* a phone held sideways: the picture on the left, the words on the right, so a page fits with no scrolling */
+@media (orientation: landscape) and (max-height: 520px) {
+  #how-modal { padding: 8px; }
+  .card.how { width: min(100%, 660px); padding: 12px 16px; display: grid; grid-template-columns: 1.15fr 1fr; column-gap: 14px; align-items: start;
+    grid-template-areas: "title title" "pic head" "pic text" "foot foot"; grid-template-rows: auto auto 1fr auto; }
+  .card.how h2 { grid-area: title; } .card.how h3 { grid-area: head; margin: 0; } .how-pic { grid-area: pic; } .how-foot { grid-area: foot; margin-top: 8px; }
+  #how-text { grid-area: text; margin-top: 4px; min-height: 0; font-size: 0.95rem; line-height: 1.35; }
+  .how-foot .tool { min-height: 40px; }
+}
 
 /* the "Tap to skip" chip during the win show */
 .skip-chip { position: fixed; left: 50%; bottom: max(72px, calc(env(safe-area-inset-bottom) + 64px)); transform: translateX(-50%); z-index: 9;
@@ -114,6 +127,9 @@ button { cursor: pointer; }
   .tool { font-size: 0.84rem; padding: 0 3px; min-height: 42px; }
   .tool .hi { width: 17px; height: 17px; }
   .hint-toast { font-size: 0.8rem; }
+  .card.how { padding: 14px 14px; }
+  .how-foot .tool { min-width: 78px; }
+  .how-dots { gap: 5px; }
 }
 /* short phones: everything a little tighter, so the dome stays as big as it can */
 @media (max-height: 600px) and (max-width: 520px) and (orientation: portrait) {
@@ -134,6 +150,7 @@ button { cursor: pointer; }
   .hint-toast { font-size: 1rem; }
   .card { width: min(100%, 440px); }
   .card.how { width: min(100%, 500px); }
+  #how-text { font-size: 1.08rem; }
 }
 /* a phone held sideways (and an iPad held sideways): the controls in a column on the left, the dome filling the
    height on the right */
