@@ -112,6 +112,7 @@
     const hold = new Set(queue);
     room = { sc, list, api, t: [], i: [], hold, zc: counts(list, hold) };
     const got = list.filter((it) => it.found).length;
+    room.empty = !got;   // no tapping tip over the welcome card and its Play button (Jaime, 2026-12-30)
     sc.style.removeProperty("--ar");
     let html = T.scene({ counts: room.zc });
     html += T.FLIES.map(fly).join("");
@@ -325,7 +326,7 @@
     const [, x, y] = left[(r.hn = (r.hn || 0) + 1) % left.length]; bit("mu-twk", x, y, 18, SPARK, 1700);
   }
   function tip() {
-    const r = room; if (!r) return; let seen = []; try { const v = JSON.parse(localStorage.getItem("cozy.museum.tips") || "null"); seen = Array.isArray(v) ? v : []; } catch (e) { seen = []; }
+    const r = room; if (!r || r.empty) return; let seen = []; try { const v = JSON.parse(localStorage.getItem("cozy.museum.tips") || "null"); seen = Array.isArray(v) ? v : []; } catch (e) { seen = []; }
     if (seen.indexOf("bugtree") >= 0) return;
     later(1400, () => { if (r.show || document.querySelector(".mu-modal:not([hidden])")) return; const p = bit("mu-tip bt-tip", 196, 2760, 0, "", 6500); if (!p) return; p.textContent = "Psst... try tapping around!"; later(6000, () => p.classList.add("bye"));
       try { localStorage.setItem("cozy.museum.tips", JSON.stringify(seen.concat("bugtree"))); } catch (e) { /* fine */ } });
