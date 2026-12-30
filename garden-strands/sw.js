@@ -2,7 +2,7 @@
  * It only looks after this game's own folder (plus its font and game engine). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "garden-strands-v";
-const CACHE = PREFIX + "15";
+const CACHE = PREFIX + "16";
 const CACHE = PREFIX + "14";
 const CACHE = PREFIX + "13";
 const CACHE = PREFIX + "12";

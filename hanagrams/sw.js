@@ -2,7 +2,7 @@
  * It only looks after this game's own folder (plus its font and the shared house files, the plant kit among them).
  * When online it always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "hanagrams-v";
-const CACHE = PREFIX + "18";
+const CACHE = PREFIX + "19";
 const CACHE = PREFIX + "17";
 const CACHE = PREFIX + "16";
 const CACHE = PREFIX + "15";
