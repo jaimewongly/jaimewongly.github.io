@@ -63,9 +63,12 @@ button:disabled { opacity: .45; cursor: default; }
 
 .making { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--muted); font-size: 17px; z-index: 1; }
 .making[hidden] { display: none; }
-.status { width: 100%; max-width: calc(var(--bw, 560px) + 20px); display: flex; align-items: baseline; gap: 10px; font-size: 14px; color: var(--muted); padding: 0 4px; }
-.timer { font-size: 18px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
-.left { margin-left: auto; text-align: right; }
+/* New at the left end of the difficulty row; the house status strip under the pickers (house-status.css) */
+.diff-row { display: flex; align-items: center; gap: 7px; }
+.diff-row .seg { flex: 1 1 auto; min-width: 0; }
+.diff-row .hs-new { min-height: 38px; padding: 0 13px 0 10px; }
+.hs-strip { --hs-max: max(calc(var(--bw, 560px) + 20px), min(100%, 420px)); --hs-ink: var(--text); --hs-paper: #f4f1e4; --hs-line: var(--btn-lip); padding: 0 2px; }
+.asktext { margin: 0; text-align: center; font-size: 16px; }
 
 .boardwrap { position: relative; width: calc(var(--bw, 560px) + 20px); height: calc(var(--bw, 560px) + 44px + var(--crew)); }
 .frame { position: absolute; inset: 0 0 6px 0; padding: calc(10px + var(--crew)) 10px 28px; background: var(--frame); border: 2.5px solid var(--outline); border-radius: 16px; box-shadow: 0 6px 0 var(--frame-lip); }
@@ -117,9 +120,9 @@ button:disabled { opacity: .45; cursor: default; }
     grid-template-rows: auto auto auto auto auto 1fr; column-gap: 40px; row-gap: 14px;
     justify-content: center; align-content: center; justify-items: stretch; padding: env(safe-area-inset-top) 24px max(24px, env(safe-area-inset-bottom));
   }
-  .top, .pickers, .status, .tools, .hint { grid-column: 1; }
+  .top, .pickers, .hs-strip, .tools, .hint { grid-column: 1; }
   .pickers { max-width: none; }
-  .status { max-width: none; padding: 0 2px; }
+  .hs-strip { --hs-max: none; }
   .tools { justify-content: flex-start; }
   .hint { text-align: left; font-size: 14px; min-height: 2.6em; }
   .boardwrap { grid-column: 2; grid-row: 1 / 7; align-self: center; }
@@ -168,7 +171,7 @@ button:disabled { opacity: .45; cursor: default; }
   .crew { left: 7px; right: 7px; }
   :root { --crew: 74px; }
   .silkline { left: 24px; right: 24px; font-size: 9.5px; }
-  .status { max-width: calc(var(--bw, 340px) + 14px); }
+  .hs-strip { --hs-max: max(calc(var(--bw, 340px) + 14px), min(100%, 420px)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -195,8 +198,6 @@ button:disabled { opacity: .45; cursor: default; }
   .app { max-width: 880px; gap: 12px; }
   .pickers { max-width: 600px; gap: 10px; }
   .seg button { padding: 8px 6px; font-size: 17.5px; }
-  .status { font-size: 16.5px; }
-  .timer { font-size: 21px; }
   .tools { gap: 10px; }
   .tools button { font-size: 18px; padding: 11px 20px; }
   .hint { font-size: 16px; }
@@ -215,8 +216,7 @@ button:disabled { opacity: .45; cursor: default; }
 html body {
   background: url("../img/traces.svg?v=2") 0 0 / 240px repeat, #f4f1e4;
 }
-/* the words sit on a little patch of clean paper, so no symbol or grid line runs behind them */
-.status > span:not(:empty) { background: #f4f1e4; border-radius: 8px; padding: 0 6px; }
+/* the tip sits on a little patch of clean paper, so no symbol or grid line runs behind it */
 .hint { width: fit-content; margin-left: auto; margin-right: auto; background: #f4f1e4; border-radius: 10px; padding: 2px 10px; }
 @media (min-width: 900px) and (min-height: 560px) and (orientation: landscape) { .hint { margin-left: 0; } }
 

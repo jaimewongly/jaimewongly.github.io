@@ -28,6 +28,7 @@
     .hf-orn { animation: hf-bob 3.6s ease-in-out infinite; width: 36px; height: 36px; left: -22px; top: -22px; }
     .hf-orn svg { width: 100%; height: 100%; }
   </style>
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
   <link rel="stylesheet" href="css/style.css?v=20261229drift">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='3' y='3' width='34' height='34' rx='8' fill='%232f6f4d' stroke='%237a4e32' stroke-width='2.4'/%3E%3Cpath d='M12 13v8h16v7' fill='none' stroke='%237a4e32' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M12 13v8h16v7' fill='none' stroke='%23f39a55' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%23f6c955' stroke='%237a4e32' stroke-width='1.8'/%3E%3Ccircle cx='28' cy='29' r='5' fill='%23f6c955' stroke='%237a4e32' stroke-width='1.8'/%3E%3C/svg%3E">
 </head>
@@ -41,14 +42,13 @@
 
     <div class="pickers">
       <div class="seg" id="sizes" role="group" aria-label="Board size"></div>
-      <div class="seg" id="diffs" role="group" aria-label="Difficulty"></div>
+      <!-- house rule (consistency pass 2026-12-30): New at the left end of the difficulty row, then one status strip -->
+      <div class="diff-row">
+        <button id="newBtn" class="primary hs-new" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
+        <div class="seg" id="diffs" role="group" aria-label="Difficulty"></div>
+      </div>
     </div>
-
-    <div class="status">
-      <span class="timer" id="timer">0:00</span>
-      <span class="best" id="best"></span>
-      <span class="left" id="left" aria-live="polite"></span>
-    </div>
+    <div class="hs-strip"><div class="hs-left"><span class="hs-chip" id="left" aria-live="polite"></span><span class="hs-chip" id="solved"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
 
     <div class="boardwrap" id="wrap">
       <p class="making" id="making" hidden>Etching a new board…</p>
@@ -60,10 +60,9 @@
     </div>
 
     <div class="tools">
-      <button id="undoBtn">Undo</button>
-      <button id="restartBtn">Restart</button>
-      <button id="hintBtn" class="pink"><i data-hi="hint"></i> Hint</button>
-      <button id="newBtn" class="primary">New puzzle</button>
+      <button id="undoBtn"><i data-hi="undo"></i>Undo</button>
+      <button id="hintBtn" class="pink"><i data-hi="hint"></i>Hint</button>
+      <button id="restartBtn"><i data-hi="restart"></i>Restart</button>
     </div>
     <p class="hint" id="tip" aria-live="polite">Drag from a pad to its matching pad · drag back to rewind · tap a trace to clear it</p>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -96,6 +95,18 @@
     </div>
   </div>
 
+  <!-- a new puzzle while this one has traces on it: ask first -->
+  <div class="overlay" id="newAsk" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="newAskTitle">
+      <h2 id="newAskTitle">Start a new puzzle?</h2>
+      <p class="asktext">The traces on this board will be cleared.</p>
+      <div class="row">
+        <button id="newNo">Keep playing</button>
+        <button id="newYes" class="primary">New puzzle</button>
+      </div>
+    </div>
+  </div>
+
   <!-- win -->
   <div class="overlay soft" id="win" hidden>
     <div class="dialog wincard" role="dialog" aria-modal="true" aria-labelledby="winTitle">
@@ -112,6 +123,7 @@
 
   <script src="../house/js/house-kit.js?v=20261229care" data-wake-hint="off"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="js/engine.js?v=20261221e"></script>
   <script src="js/art.js?v=20261221e"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
