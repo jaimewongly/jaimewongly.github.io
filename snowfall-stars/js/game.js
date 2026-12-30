@@ -50,7 +50,9 @@
 
   /* ---------- current game ---------- */
   let key, gkey, game, p, sol, board, undo = [], locked = false;
-  let elapsed = 0, lastTick = 0;
+  // the house clock (house-clock.js): it pauses by itself while the tab is hidden or a box is open, and the arcade's
+  // "Show the clock" switch can hide it. Saves keep milliseconds (game.ms, best times), as they always have.
+  const clock = HOUSE_CLOCK.make({ el: $('clock') });
 
   /* ---------- fresh windows from a Web Worker (big boards can take a few seconds),
      always one made ahead for each size and difficulty, kept so it's ready next visit too ---------- */
@@ -87,6 +89,7 @@
         renderPickers();
         $('making').hidden = false;
         $('newBtn').disabled = true; $('wrap').style.visibility = 'hidden';
+        clock.reset(0); clock.best = null; $('left').textContent = ''; $('solved').textContent = '';
         return;
       }
       S.endless[sd] = S.endlessNext[sd]; delete S.endlessNext[sd];
@@ -100,7 +103,7 @@
     game = S.games[gkey];
     sol = null;
     undo = []; locked = !!game.solved; tipMsg = null;
-    elapsed = game.ms || 0;
+    clock.reset((game.ms || 0) / 1000); if (!game.solved) clock.start();
     const px = layout();
     board = new StarBoard($('board'), p, { marks: S.settings.marks, px });
     if (game.m && game.m.length === p.N) for (let i = 0; i < p.N; i++) { board.stars[i] = game.m[i] === '1' ? 1 : 0; board.dots[i] = game.m[i] === '2' ? 1 : 0; }
@@ -118,7 +121,7 @@
     if (!game) return;
     let m = '';
     for (let i = 0; i < p.N; i++) m += board.stars[i] ? '1' : board.dots[i] ? '2' : '0';
-    game.m = m; game.ms = Math.round(elapsed);
+    game.m = m; if (!game.solved) game.ms = clock.sec * 1000;
     save();
   }
 
@@ -181,12 +184,12 @@
   const fmt = (ms) => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   function refresh() {
     const r = board.res, togo = p.n * p.k - r.placed;
-    $('timer').textContent = fmt(elapsed);
-    // "Best 1:12 · (endless) 4": the window you're on is the fourth at this size and difficulty
-    $('best').innerHTML = (S.best[key] ? 'Best ' + fmt(S.best[key]) + ' · ' : '') + HOUSE_ICONS.svg('endless') + ' ' + ((S.endlessDone[sizeDiff()] || 0) + (game.solved ? 0 : 1));
-    $('left').textContent = game.solved ? 'Window aglow!' : togo > 0 ? `${togo} star${togo === 1 ? '' : 's'} to go` : togo === 0 ? 'Not quite right yet' : `${-togo} too many`;
+    clock.best = S.best[key] ? S.best[key] / 1000 : null;
+    HOUSE_STATUS.chip($('solved'), [['Solved', S.endlessDone[sizeDiff()] || 0]]);
+    HOUSE_STATUS.chip($('left'), [['Stars', r.placed + '/' + p.n * p.k]]);
+    $('left').setAttribute('aria-label', game.solved ? 'Window aglow!' : togo > 0 ? `${togo} star${togo === 1 ? '' : 's'} to go` : togo === 0 ? 'Not quite right yet' : `${-togo} too many`);
     $('undoBtn').disabled = locked || !undo.length;
-    $('restartBtn').textContent = game.solved ? 'Play again' : 'Restart';
+    $('restartT').textContent = game.solved ? 'Play again' : 'Restart';
     $('restartBtn').disabled = winRunning;
     $('hintBtn').disabled = locked;
     soundIcon();
@@ -300,15 +303,9 @@
   $('hintBtn').addEventListener('click', hint);
 
   /* ---------- timer ---------- */
-  const running = () => !locked && !game.solved && !document.hidden && $('how').hidden && $('settings').hidden;
-  setInterval(() => {
-    const now = performance.now();
-    if (game && running() && lastTick) elapsed += now - lastTick;
-    lastTick = now;
-    if (game) $('timer').textContent = fmt(elapsed);
-  }, 250);
+  const running = () => !locked && !game.solved && clock.running;
   setInterval(() => { if (game && running()) persist(); }, 4000);
-  document.addEventListener('visibilitychange', () => { lastTick = performance.now(); if (document.hidden && game) persist(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && game) persist(); });
 
   /* ---------- moves ---------- */
   const stateOf = (i) => (board.stars[i] ? 1 : board.dots[i] ? 2 : 0);
@@ -356,7 +353,15 @@
     if (ch.length) commit(ch, { sound: () => { SND.peel(); SND.buzz('light'); } });
     hideToast();
   });
-  $('newBtn').addEventListener('click', nextWindow);
+  // New: straight away on an empty or finished window; with stars or dots on it, ask first (in the game's own box)
+  const hasProgress = () => game && !game.solved && !making && board && Array.from({ length: p.N }, (_, i) => stateOf(i)).some(Boolean);
+  $('newBtn').addEventListener('click', () => {
+    if (!hasProgress()) { nextWindow(); return; }
+    $('newAsk').hidden = false; $('newNo').focus();
+  });
+  $('newNo').addEventListener('click', () => { $('newAsk').hidden = true; });
+  $('newYes').addEventListener('click', () => { $('newAsk').hidden = true; nextWindow(); });
+  $('newAsk').addEventListener('click', (e) => { if (e.target.id === 'newAsk') $('newAsk').hidden = true; });
 
   /* ---------- pointer input ----------
      Tap: star. Long-press (touch or mouse): dot, then drag to dot more squares, straight along one row or column.
@@ -453,7 +458,7 @@
   });
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && $('how').hidden) { e.preventDefault(); $('undoBtn').click(); }
-    if (e.key === 'Escape') { if (!$('settings').hidden) closeSettings(); else if (!$('win').hidden) closeWin(); }
+    if (e.key === 'Escape') { if (!$('newAsk').hidden) $('newAsk').hidden = true; else if (!$('settings').hidden) closeSettings(); else if (!$('win').hidden) closeWin(); }
   });
 
   /* ---------- the win ----------
@@ -467,7 +472,8 @@
   function win() {
     if (game.solved) return;
     locked = true; game.solved = true; hideToast(); tipMsg = null;
-    const ms = Math.round(elapsed), prevBest = S.best[key], isBest = !prevBest || ms < prevBest;
+    const ms = Math.max(1, clock.stop()) * 1000, prevBest = S.best[key], isBest = !prevBest || ms < prevBest;
+    game.ms = ms; clock.reset(ms / 1000);   // the clock and the win card show the same time
     if (isBest) S.best[key] = ms;
     S.wins = (S.wins || 0) + 1;   // read by the Arcade page
     S.endlessDone[sizeDiff()] = (S.endlessDone[sizeDiff()] || 0) + 1;
@@ -683,7 +689,7 @@
 
   /* ---------- settings, sound, help ---------- */
   function openSettings() { $('optMarks').checked = S.settings.marks; $('optSound').checked = S.settings.sound; $('settings').hidden = false; $('setClose').focus(); }
-  function closeSettings() { $('settings').hidden = true; lastTick = performance.now(); }
+  function closeSettings() { $('settings').hidden = true; }
   $('setBtn').addEventListener('click', openSettings);
   $('setClose').addEventListener('click', closeSettings);
   $('settings').addEventListener('click', (e) => { if (e.target.id === 'settings') closeSettings(); });
@@ -695,7 +701,8 @@
   $('optSound').addEventListener('change', (e) => setSound(e.target.checked));
   function setSound(on) { S.settings.sound = on; SND.set(on); save(); soundIcon(); if (on) { SND.unlock(); SND.tick(); } }
   $('soundBtn').addEventListener('click', () => setSound(!S.settings.sound));
-  const openHow = () => HowTo.open(() => { S.settings.seenHow = true; save(); lastTick = performance.now(); svg.focus({ preventScroll: true }); });
+  const openHow = () => HowTo.open(() => { S.settings.seenHow = true; save(); svg.focus({ preventScroll: true }); });
+  HOUSE_CLOCK.mountSwitch($('setClose').parentNode.parentNode, $('setClose').parentNode);   // "Show the clock", one switch for the whole arcade
   $('helpBtn').addEventListener('click', openHow);
   $('setHow').addEventListener('click', () => { closeSettings(); openHow(); });
 

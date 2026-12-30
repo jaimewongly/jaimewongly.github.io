@@ -26,13 +26,14 @@ body { overflow-x: clip; background: #7db3ad; color: var(--text); font-family: F
 .seg { display: flex; background: var(--cream); border: 2.5px solid var(--ink); border-radius: 999px; box-shadow: 0 3px 0 var(--ledge); overflow: hidden; }
 .seg button { font: 500 14.5px Fredoka, sans-serif; padding: 6px 15px; color: #6b5040; background: none; border: 0; border-radius: 999px; cursor: pointer; min-height: 34px; }
 .seg button[aria-checked="true"] { background: var(--accent); color: var(--cream); font-weight: 600; }
-.status { display: flex; gap: 8px; align-items: center; justify-content: center; margin: 2px 0 6px; flex: none; }
+/* New at the left end of the difficulty row (house rule, consistency pass 2026-12-30); then the house status strip
+   (house-status.css): PEGS on the left, the clock on the right */
+.pickers .hs-new { flex: none; min-height: 40px; padding: 0 13px 0 9px; }
+.status.hs-strip { --hs-ink: var(--text); --hs-max: 380px; margin: 2px auto 6px; flex: none; }
 .chip { font: 500 13.5px Fredoka, sans-serif; background: var(--cream); border: 2.5px solid var(--ink); border-radius: 999px; padding: 3px 11px;
   box-shadow: 0 2px 0 var(--ledge); color: var(--text); display: inline-flex; gap: 5px; align-items: center; font-variant-numeric: tabular-nums; }
 .chip b { font-weight: 600; }
-.chip-btn { cursor: pointer; }
-.chip-btn:active { transform: translateY(2px); box-shadow: 0 0 0 var(--ledge); }
-.chip-btn svg { display: block; }
+.plants-btn #plantIc svg { display: block; }
 .say { font: 500 14px Fredoka, sans-serif; color: var(--cream); background: rgba(74, 46, 30, .82); border-radius: 12px; padding: 5px 12px;
   margin: 0 0 6px; text-align: center; flex: none; max-width: 360px; }
 .say b { color: #ffe08a; font-weight: 600; }
@@ -57,12 +58,15 @@ body { overflow-x: clip; background: #7db3ad; color: var(--text); font-family: F
 /* short phones: the rule line and the legend step aside so the pegs stay big enough to tap */
 @media (max-height: 700px) { .say { display: none; } .legend { margin-top: 4px; } }
 @media (max-height: 600px) { .legend { gap: 4px; margin-top: 4px; } .legend .chip { font-size: 11px; padding: 1px 7px 1px 3px; gap: 3px; } .legend svg { width: 17px; height: 17px; } .tools { margin-top: 6px; } .tool { padding: 6px 11px; min-height: 38px; } .pickers { margin: 2px 0 4px; } }
+/* Undo, Hint, Restart and the plants on one line (consistency pass 2026-12-30) */
+@media (max-width: 430px) { .tools { gap: 6px; flex-wrap: nowrap; } .tool { padding: 8px 11px; } }
 @media (max-width: 359px) {
+  .pickers .hs-new i[data-hi] { display: inline-flex; }   /* New is just its plus here: keep the plus */
   .tools { gap: 5px; flex-wrap: nowrap; }
   .tool { padding: 6px 9px; font-size: 13.5px; gap: 3px; }
   .tool i[data-hi] { display: none; }
   .seg button { padding: 6px 12px; }
-  .status { gap: 5px; } .chip { padding: 3px 8px; font-size: 13px; }
+  .chip { padding: 3px 8px; font-size: 13px; }
 }
 @media (min-width: 700px) and (min-height: 700px) {
   .seg button { font-size: 16.5px; padding: 7px 20px; }
@@ -149,6 +153,10 @@ body.admiring .legend, body.showing .legend { visibility: hidden; }
 .sheet .rules li { margin: 6px 0; line-height: 1.38; }
 .small-print { font-size: 14px; color: #6f5644; line-height: 1.38; margin: 8px 0; }
 .sheet form { text-align: center; margin-top: 12px; }
+.sheet .help-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.sheet .help-foot .hs-sw { margin-right: auto; }
+.ask-text { margin: 4px 0 0; text-align: center; font-size: 16px; line-height: 1.35; }
+.sheet .ask-btns { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
 .how-pic { display: flex; justify-content: center; margin: 4px 0; }
 .how-pic svg { display: block; width: 210px; height: auto; }
 .plant-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }

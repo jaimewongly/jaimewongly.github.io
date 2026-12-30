@@ -77,37 +77,28 @@
     persist();
     buildBoard();
     const a = analyze(); prevOk = a.ok; prevErr = a.err;
+    clock.reset(elapsed / 1000);
     renderChrome();
     setRunning(true);
   }
 
   function persist() {
+    if (clock.running && !done) elapsed = Math.max(elapsed, clock.sec * 1000);
     S.games[gk(n, diff)] = { p: puz, grid: grid.join(""), hist: hist.slice(-300), time: Math.round(elapsed), done, hints: hintCount };
     save();
   }
 
-  // ---------- timer ----------
-  let running = false, tickStart = 0, tickId = 0;
+  // ---------- timer: the house clock (house-clock.js, consistency pass 2026-12-30) ----------
+  // It also pauses by itself while the tab is hidden or a box is open; the "Show the clock" switch can hide it
+  // (the best still counts). elapsed stays in ms, as the saves always had it.
   const fmt = ms => { const s = Math.floor(ms / 1000), m = Math.floor(s / 60); return m + ":" + String(s % 60).padStart(2, "0"); };
-  function modalOpen() { return !$("help").hidden || !$("settings").hidden; }
+  function modalOpen() { return !$("help").hidden || !$("settings").hidden || !$("new-ask").hidden; }
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: s => { if (!done && n) elapsed = Math.max(elapsed, s * 1000); } });
   function setRunning(want) {
     const go = want && !done && !modalOpen() && !document.hidden;
-    if (go === running) return;
-    if (running) elapsed += performance.now() - tickStart;
-    running = go;
-    if (running) tickStart = performance.now();
-    clearInterval(tickId);
-    if (running) tickId = setInterval(showTime, 500);
-    showTime();
-    if (!running && n) persist();
-  }
-  const now = () => elapsed + (running ? performance.now() - tickStart : 0);
-  let lastShown = "";
-  function showTime() {
-    const t = HOUSE_ICONS.svg("timer") + " " + fmt(now());
-    if (t === lastShown) return;
-    lastShown = t;
-    $("timer").innerHTML = ART.ticket(t, 96, 32, done ? "ok" : "", false, 16);
+    if (go === clock.running) return;
+    if (go) clock.start(elapsed / 1000);
+    else { elapsed = Math.max(elapsed, clock.stop() * 1000); if (n) persist(); }
   }
   document.addEventListener("visibilitychange", () => setRunning(!document.hidden));
 
@@ -228,11 +219,10 @@
     $("sizes").innerHTML = SIZES.map(s => `<button class="tab" data-n="${s}" aria-pressed="${s === n}">${s}×${s}</button>`).join("");
     $("diffs").innerHTML = DIFFS.map(d => `<button class="tab" data-d="${d}" aria-pressed="${d === diff}">${DIFF_NAME[d]}</button>`).join("");
     const b = S.best[gk(n, diff)];
-    $("best").textContent = b ? fmt(b) : "–";
-    $("num").innerHTML = `${HOUSE_ICONS.svg("endless")} ${(S.endless[key(n, diff)] || 0) + (done ? 0 : 1)}`;
+    clock.best = b ? b / 1000 : null;
+    HOUSE_STATUS.chip($("num"), [["Solved", S.endless[key(n, diff)] || 0]]);
     $("undo-btn").disabled = !hist.length || done;
     $("hint-btn").disabled = done;
-    showTime();
   }
 
   // ---------- making moves ----------
@@ -531,6 +521,7 @@
     setRunning(false);
     const ms = Math.round(elapsed);
     done = true;
+    clock.reset(ms / 1000);   // the clock and the card show the same time
     const k = gk(n, diff);
     const prev = S.best[k], isBest = !prev || ms < prev;
     if (isBest) S.best[k] = ms;
@@ -848,7 +839,13 @@
   $("undo-btn").addEventListener("click", undo);
   $("hint-btn").addEventListener("click", hint);
   $("restart-btn").addEventListener("click", () => { clearFx(); restart(); });
-  $("new-btn").addEventListener("click", () => { clearFx(); setRunning(false); loadGame(n, diff, "new"); });
+  // New asks first in the house box, but only when the meadow has tents or grass of yours on it
+  $("new-btn").addEventListener("click", () => {
+    if (!done && grid && grid.some(v => v !== U)) openModal($("new-ask"));
+    else { clearFx(); setRunning(false); loadGame(n, diff, "new"); }
+  });
+  $("ask-yes").addEventListener("click", () => { $("new-ask").hidden = true; clearFx(); setRunning(false); loadGame(n, diff, "new"); });
+  HOUSE_CLOCK.mountSwitch($("settings-done").parentNode, $("settings-done"));   // "Show the clock", one switch for the whole arcade
   $("help-btn").addEventListener("click", () => openModal($("help")));
   $("balloon-btn").addEventListener("click", releaseBalloons);
   $("settings-btn").addEventListener("click", () => openModal($("settings")));
@@ -874,7 +871,7 @@
   // an edge. The meadow fills the free space under the tip (and tucks behind the bottom when there is none).
   (function scenery() {
     const sky = $("scene-sky"), md = $("meadow");
-    const UI = "header .hf-btn, .hf-plate, .bunting, .tab, .status, #bwrap, .controls .btn, .pip, .hint";
+    const UI = "header .hf-btn, .hf-plate, .bunting, .tab, .hs-chip, #bwrap, .controls .btn, .pip, .hint";
     let seed = 5; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     let mk = "";
     function paint() {

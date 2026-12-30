@@ -21,7 +21,7 @@
 
   /* ---------- saved data ---------- */
   function loadStore() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
-  const store = Object.assign({ diff: "easy", sound: true, games: {}, next: {}, stats: {} }, loadStore());
+  const store = Object.assign({ diff: "easy", sound: true, games: {}, next: {}, stats: {}, bestTimes: {} }, loadStore());
   function saveStore() { if (DEMO) return; try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) { /* full or blocked */ } }
   // place[cell] = the tray seed planted there (-1 none); a seed is in at most one cell; givens and hedges stay -1
   const okPlace = (p, a) => {
@@ -32,7 +32,7 @@
   {
     const obj = (v) => v && typeof v === "object" && !Array.isArray(v);
     if (!DIFF_NAME[store.diff]) store.diff = "easy";
-    ["games", "next", "stats"].forEach((k) => { if (!obj(store[k])) store[k] = {}; });
+    ["games", "next", "stats", "bestTimes"].forEach((k) => { if (!obj(store[k])) store[k] = {}; });
     store.sound = store.sound !== false;
     for (const k in store.next) if (!SQ.valid(store.next[k])) delete store.next[k];
     for (const k in store.games) {
@@ -41,7 +41,7 @@
       if (!okPlace(p, g.place)) g.place = new Array(p.n * p.n).fill(-1);
       g.hist = Array.isArray(g.hist) ? g.hist.filter((h) => okPlace(p, h)).slice(-300) : [];
       if (g.before && !okPlace(p, g.before)) g.before = null;
-      g.hints = g.hints | 0;
+      g.hints = g.hints | 0; g.t = g.t > 0 ? g.t : 0;
       g.solved = g.solved === true && full(p, g.place) && allWords(p, g.place);
     }
     for (const k in store.stats) { const s = store.stats[k]; if (!obj(s)) { delete store.stats[k]; continue; } s.solved = s.solved | 0; s.clean = s.clean | 0; }
@@ -88,7 +88,22 @@
   let game = null;   // { puzzle, place, hist, before, hints, solved }
   let geo = null, layers = {}, show = null, busy = false, selCell = -1, selSeed = -1, runs = [];
   const P = () => game.puzzle;
-  function persist() { if (game) { store.games[P().diff] = game; saveStore(); } }
+  // the house clock (house-clock.js, consistency pass 2026-12-30): TIME and this difficulty's BEST in the status strip.
+  // The seconds played are kept with the bed (game.t); the bests live in store.bestTimes[diff] (seconds).
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: (sec) => { if (game && !game.solved) game.t = sec; } });
+  function clockBoard() {   // a bed opens: count on from its saved time (a solved bed shows its time, stopped)
+    const b = store.bestTimes[P().diff]; clock.best = b > 0 ? b : null;
+    if (game.solved) clock.reset(game.t || 0); else clock.start(game.t || 0);
+  }
+  function persist() {
+    if (!game) return;
+    if (game.solved && clock.running) {   // the win: the clock stops and the best for this difficulty may improve
+      const sec = clock.stop(), d = P().diff; game.t = sec;
+      if (!(store.bestTimes[d] <= sec)) store.bestTimes[d] = sec;
+      clock.best = store.bestTimes[d];
+    } else if (!game.solved) game.t = clock.sec;
+    store.games[P().diff] = game; saveStore();
+  }
   function freshGame(p) { return { puzzle: p, place: new Array(p.n * p.n).fill(-1), hist: [], before: null, hints: 0, solved: false }; }
   let making = 0;
   function newGame() {
@@ -106,6 +121,7 @@
     stopShow(); Sfx.stopWin();
     $("win-modal").hidden = true;
     buildBoard();
+    clockBoard();
     if (game.solved) finishedLook();
     else if (!game.place.some((t) => t >= 0)) tip(store.played ? "" : "Tap a seed, then tap a square in the bed. Make every row and column a word.", 7000);
     else tip("");
@@ -372,8 +388,7 @@
   function updateStatus() {
     const p = P(), ok = runs.filter((ru) => full2(ru) && WordGrid.isWord(runWord(p, game.place, ru))).length;
     const planted = game.place.filter((t) => t >= 0).length;
-    $("word-count").innerHTML = `<svg viewBox="-20 -20 40 40" aria-hidden="true">${ART.sprout(0, 4, 1.3, 0)}</svg><span>Words <b>${game.solved ? runs.length : ok}</b>/${runs.length}</span>`;
-    $("planted").textContent = `${game.solved ? p.tray.length : planted}/${p.tray.length}`;
+    HOUSE_STATUS.chip($("prog"), [["Words", `${game.solved ? runs.length : ok}/${runs.length}`], ["Planted", `${game.solved ? p.tray.length : planted}/${p.tray.length}`]]);
     syncButtons();
   }
   function syncButtons() {
@@ -655,6 +670,7 @@
   }
   function openHow() { if (show) show.finish(); howAt = 0; drawHow(); $("how-modal").hidden = false; $("how-modal").querySelector(".card").scrollTop = 0; $("how-next").focus({ preventScroll: true }); }
   function closeHow() { $("how-modal").hidden = true; }
+  HOUSE_CLOCK.mountSwitch($("how-foot"), $("how-close"));   // "Show the clock", one switch for the whole arcade
   $("how-btn").onclick = openHow;
   $("how-next").addEventListener("click", (ev) => { ev.stopPropagation(); if (howAt < HOW.length - 1) { howAt++; drawHow(); Sfx.tap(); } else closeHow(); });
   $("how-back").addEventListener("click", (ev) => { ev.stopPropagation(); if (howAt > 0) { howAt--; drawHow(); Sfx.tap(); } });
@@ -685,7 +701,7 @@
     else { delete store.games[store.diff]; newGame(); }
   };
   $("win-new-btn").onclick = () => { closeWinCard(); delete store.games[store.diff]; newGame(); };
-  $("admire-btn").onclick = () => { closeWinCard(); tip("The garden in bloom. Tap New puzzle for a fresh bed.", 4000); };
+  $("admire-btn").onclick = () => { closeWinCard(); tip("The garden in bloom. Tap New for a fresh bed.", 4000); };
   $("win-modal").addEventListener("click", (ev) => {
     if (ev.target !== $("win-modal") || performance.now() - cardAt < 400) return;
     $("admire-btn").click();

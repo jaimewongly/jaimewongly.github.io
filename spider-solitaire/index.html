@@ -21,7 +21,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
-  <link rel="stylesheet" href="css/style.css?v=20261229fix">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
+  <link rel="stylesheet" href="css/style.css?v=20261230cons">
 </head>
 <body>
   <div class="page" id="page">
@@ -37,15 +38,11 @@
     <div class="pickers">
       <!-- how to play: two equal choices (the shared picker pattern), then the difficulty row -->
       <div class="pm-modes" id="modes" role="radiogroup" aria-label="How do you want to play?"></div>
-      <div class="optrow" id="diffRow"><span class="lb" id="diffLbl">Difficulty</span><div class="seg" id="diffs" role="group" aria-labelledby="diffLbl"></div></div>
+      <!-- house rule (consistency pass 2026-12-30): New at the left end of the difficulty row (Classic), then one status
+           strip; a Daily has no difficulty row, its Restart is in the tool row -->
+      <div class="optrow" id="diffRow"><span class="lb" id="diffLbl" hidden>Difficulty</span><button id="newBtn" class="newpill hs-new" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button><div class="seg" id="diffs" role="group" aria-labelledby="diffLbl"></div></div>
     </div>
-
-    <div class="status" id="status">
-      <span class="stat"><b id="score">500</b> score</span>
-      <span class="stat"><b id="moves">0</b> <span id="movesLbl">moves</span></span>
-      <span class="stat timer" id="timerWrap"><b id="timer">0:00</b></span>
-      <span class="stat right" id="daily"></span>
-    </div>
+    <div class="hs-strip" id="status"><div class="hs-left"><span class="hs-chip" id="prog"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
 
     <main class="mat" id="mat">
       <div class="scene" id="scene" aria-hidden="true"></div>
@@ -55,9 +52,9 @@
     <div class="foot">
       <div class="pile done" id="donePile" aria-label="Finished runs"></div>
       <div class="tools">
-        <button id="undoBtn"><span class="ic" data-ic="undo"></span>Undo</button>
-        <button id="hintBtn"><span class="ic ic-hint" data-ic="hint"></span>Hint</button>
-        <button id="newBtn" class="primary"><span class="ic" data-ic="deal"></span><span id="newLbl">New deal</span></button>
+        <button id="undoBtn"><i data-hi="undo"></i>Undo</button>
+        <button id="hintBtn"><i data-hi="hint"></i>Hint</button>
+        <button id="restartBtn" hidden><i data-hi="restart"></i>Restart</button>
       </div>
       <button class="pile stock" id="stock" aria-label="Deal a new row"></button>
     </div>
@@ -88,7 +85,6 @@
       <div class="setlabel">Card back</div>
       <div class="choices backs" id="backChoices" role="radiogroup" aria-label="Card back"></div>
       <label class="toggle"><input type="checkbox" id="optFour"> <span>Four-colour suits<small>Hearts red, diamonds orange, clubs green, spades navy: easier to tell apart on Hard</small></span></label>
-      <label class="toggle"><input type="checkbox" id="optTimer"> <span>Show the timer</span></label>
       <label class="toggle"><input type="checkbox" id="optSound"> <span>Sound</span></label>
       <div class="row">
         <button id="setHow">How to play</button>
@@ -124,7 +120,8 @@
   </div>
 
   <script src="../house/js/house-kit.js?v=20261229care" data-wake-hint="off"></script>
-  <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-icons.js?v=20261230consd"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="../house/js/props.js?v=20261229fix"></script>
   <script src="js/art.js?v=19"></script>
   <script src="js/engine.js?v=2"></script>
@@ -132,7 +129,7 @@
   <script src="js/winsound.js?v=1"></script>
   <script src="js/sound.js?v=20261227wake"></script>
   <script src="js/how.js?v=3"></script>
-  <script src="js/game.js?v=20261229fixb"></script>
+  <script src="js/game.js?v=20261230consb"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

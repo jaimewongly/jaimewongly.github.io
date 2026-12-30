@@ -271,8 +271,11 @@
   if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => sfx.tap());
 
   // ---------- state ----------
-  let st = null, timerId = 0;
-  const CLOCK = `<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="16" r="10" fill="#fff6e8" stroke="#c99560" stroke-width="2.4"/><path d="M15 10v6l4 2.5" stroke="#8a5a33" stroke-width="2.2" fill="none" stroke-linecap="round"/><rect x="12" y="3" width="6" height="3.4" rx="1.5" fill="#c99560"/></svg>`;
+  let st = null;
+  // the house clock (house-clock.js, consistency pass 2026-12-30): it starts with the first dig, pauses by itself
+  // while How to play or the tab is away, and the arcade's "Show the clock" switch can hide it. The best times are
+  // still saved in milliseconds per patch size (save.best), as before.
+  const clock = HOUSE_CLOCK.make({ el: $("clock") });
 
   function neighbours(i) {
     const { cols, rows } = st, r = (i / cols) | 0, c = i % cols, out = [];
@@ -303,7 +306,7 @@
     const cols = tall ? d.b : d.a, rows = tall ? d.a : d.b, n = cols * rows;
     st = { diff, cols, rows, n, total: d.moles, mole: new Uint8Array(n), adj: new Uint8Array(n),
       open: new Uint8Array(n), flag: new Uint8Array(n), placed: false, over: false, won: false, last: {}, opened: 0, flags: 0, start: 0, end: 0 };
-    clearInterval(timerId);
+    clock.reset(0);
     endShow();
     clearTimeout(sinkTimer);
     stopWin();
@@ -316,7 +319,6 @@
     bunnyEl.classList.remove("sad", "hop");
     document.getElementById("app").classList.remove("won");
     document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.diff === diff));
-    $("best").parentElement.classList.remove("new-best");
     updateStatus();
   }
 
@@ -360,7 +362,7 @@
     for (let i = 0; i < st.n; i++) st.adj[i] = neighbours(i).reduce((a, j) => a + st.mole[j], 0);
     st.placed = true;
     st.start = performance.now();
-    timerId = setInterval(updateTime, 100);
+    clock.start(0);
   }
 
   // ---------- actions ----------
@@ -466,17 +468,20 @@
     const m = Math.floor(s / 60), ss = Math.floor(s % 60);
     return `${m}:${String(ss).padStart(2, "0")}`;
   }
-  function elapsed() { return !st.placed ? 0 : (st.end || performance.now()) - st.start; }
-  function updateTime() { $("time").textContent = fmt(elapsed()); }
   function updateStatus() {
-    $("moles-left").textContent = st.total - st.flags;
+    HOUSE_STATUS.chip($("prog"), [["Moles", st.total - st.flags]]);
     const best = save.best[st.diff];
-    $("best").textContent = best ? fmt(best) : "--";
-    updateTime();
+    clock.best = best ? best / 1000 : null;
   }
 
   // ---------- endings ----------
-  function stopClock() { clearInterval(timerId); st.end = performance.now(); updateTime(); }
+  // the time of a patch: the wall time to the tenth, unless the clock was paused (How to play open, tab away),
+  // then the clock's own seconds
+  function stopClock() {
+    st.end = performance.now();
+    const cs = clock.stop(), wall = st.end - st.start;
+    st.time = wall - cs * 1000 < 1000 ? wall : cs * 1000 + (wall % 1000);
+  }
 
   function lose(i) {
     st.over = true;
@@ -499,7 +504,7 @@
     st.won = true;
     document.getElementById("app").classList.add("won");
     stopClock();
-    const time = st.end - st.start;
+    const time = st.time;
     for (let j = 0; j < st.n; j++) if (st.mole[j]) {
       if (!st.flag[j]) { st.flag[j] = 1; st.flags++; }
       st.cells[j].classList.remove("flag");
@@ -508,7 +513,7 @@
     }
     const prev = save.best[st.diff];
     const isBest = !prev || time < prev;
-    if (isBest) { save.best[st.diff] = Math.round(time); persist(); $("best").parentElement.classList.add("new-best"); }
+    if (isBest) { save.best[st.diff] = Math.round(time); persist(); }
     updateStatus();
     bunnyEl.classList.remove("hop"); void bunnyEl.offsetWidth; bunnyEl.classList.add("hop");
     sfx.win();
@@ -724,18 +729,25 @@
   document.addEventListener("keydown", (e) => {
     if (e.target.closest && e.target.closest("dialog")) return;
     if (e.key === "Tab" && e.shiftKey) return;
-    if (e.key.toLowerCase() === "n" && !e.ctrlKey && !e.metaKey && !e.altKey) newGame();
+    if (e.key.toLowerCase() === "n" && !e.ctrlKey && !e.metaKey && !e.altKey) askNew();
   });
 
   // ---------- buttons ----------
   document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => newGame(t.dataset.diff)));
-  $("restart").addEventListener("click", () => { buzz("light"); newGame(); });
+  // New (in the size row): a patch with digging done asks first in the house box; a fresh or finished one doesn't
+  function askNew() {
+    if (st && st.placed && !st.over) { if (!$("ask").open) $("ask").showModal(); return; }
+    buzz("light"); newGame();
+  }
+  $("restart").addEventListener("click", askNew);
+  $("ask").addEventListener("close", () => { if ($("ask").returnValue === "yes") { buzz("light"); newGame(); } $("ask").returnValue = ""; });
+  $("ask").addEventListener("click", (e) => { if (e.target === $("ask")) $("ask").close(); });   // a tap on the backdrop keeps digging
   $("again").addEventListener("click", () => { buzz("light"); newGame(); });
   $("next").addEventListener("click", () => buzz("light") || newGame(ORDER[Math.min(ORDER.indexOf(st.diff) + 1, ORDER.length - 1)]));
   // "Admire it": the card steps aside so the whole harvest can be looked at (and the moles tapped); "The result" brings it back
   $("admire").addEventListener("click", () => {
     $("ribbon").classList.remove("show");
-    const bar = document.querySelector(".controls").getBoundingClientRect();   // just above the Dig, Sign and New patch row
+    const bar = document.querySelector(".controls").getBoundingClientRect();   // just above the Dig and Sign row
     $("result").style.bottom = Math.max(12, innerHeight - bar.top + 8) + "px"; $("result").classList.add("show");
   });
   $("result").addEventListener("click", () => { $("result").classList.remove("show"); $("ribbon").classList.add("show"); });
@@ -754,8 +766,7 @@
 
   // ---------- start ----------
   bunnyEl.innerHTML = ART.bunny;
-  $("mole-ico").innerHTML = ART.mole(false);
-  $("clock-ico").innerHTML = CLOCK;
+  HOUSE_CLOCK.mountSwitch(document.querySelector("#how .how-foot"), document.querySelector("#how .how-foot .btn"));   // "Show the clock", one switch for the whole arcade
   $("dig-ico").innerHTML = ART.carrot();
   $("sign-ico").innerHTML = ART.sign;
   $("hint").textContent = matchMedia("(hover: hover)").matches
@@ -776,7 +787,7 @@
       if (st.mole[j] && neighbours(j).some((k) => st.open[k] && st.adj[k])) { toggleSign(j); signs++; }
     }
     st.start = performance.now() - 37400;
-    updateTime();
+    clock.start(37);
   } else {
     newGame();
     if (!localStorage.getItem(KEY + "-seen")) {

@@ -22,13 +22,13 @@ body[data-theme="fish"] { --board-bg: #5fb4d0; --cell-bg: #8ccfe3; --board-ledge
 .theme-btn img { width: 30px; height: 30px; }
 .theme-btn.on { background: #9bd583; color: #3d6b33; box-shadow: 0 3px 0 #7cc46a; }
 
-/* score chips and the two actions share one row */
-.bar { display: flex; align-items: stretch; justify-content: space-between; gap: 8px; }
-.scores.hf-scores { margin: 0; gap: 8px; justify-content: flex-start; }
-.score-box { flex-direction: row; align-items: baseline; gap: 6px; min-width: 0; padding: 0 10px; background: var(--cream); border: 2px solid var(--o); border-radius: 12px; box-shadow: 0 3px 0 var(--ledge); height: 44px; align-items: center; }
-.score-box .label { font-size: 10px; color: var(--ink-soft); }
-.score-box span:last-of-type { font-size: 18px; color: var(--o); }
-.actions { gap: 8px; }
+/* the house status strip (house-status.css, consistency pass 2026-12-30): score and best as one info chip, Undo beside it */
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bar .hs-strip { --hs-ink: var(--o); --hs-paper: var(--cream); --hs-line: var(--o); flex: 1; min-width: 0; }
+.bar .hs-left { position: relative; }
+/* New: the first thing in the theme row, a cream button (green there would read as a picked theme) */
+.theme-switch #new { flex: none; padding: 0 12px 0 9px; font-weight: 600; }
+.theme-btn { white-space: nowrap; }
 .btn, .btn.small { background: var(--cream); color: var(--o); border: 2.5px solid var(--o); border-radius: 14px; box-shadow: 0 3px 0 var(--ledge); padding: 0 12px; font-size: 15px; min-height: 44px; }
 .btn:active { box-shadow: 0 1px 0 var(--ledge); }
 .btn.primary { background: #9bd583; color: #3d6b33; box-shadow: 0 3px 0 #7cc46a; }
@@ -53,9 +53,6 @@ body[data-theme="fish"] { --board-bg: #5fb4d0; --cell-bg: #8ccfe3; --board-ledge
 .overlay .card, .how-card { background: var(--cream); border: 3px solid var(--o); border-radius: 18px; box-shadow: 0 5px 0 var(--ledge); }
 .toast { background: var(--cream); border: 2.5px solid var(--o); box-shadow: 0 3px 0 var(--ledge); color: var(--o); }
 /* round 2 of the mock */
-.score-box { flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 0 9px; min-width: 62px; }
-.score-box .label { font-size: 9.5px; line-height: 1.1; }
-.score-box span:last-of-type { font-size: 17px; line-height: 1.05; }
 .btn.small, #undo { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; padding: 0 11px; font-size: 15px; }
 /* the picture sits up and left a touch, so the number never covers a face */
 .tile .art { transform: translate(-3%, -5%) scale(0.95); }
@@ -63,11 +60,9 @@ body[data-theme="fish"] { --board-bg: #5fb4d0; --cell-bg: #8ccfe3; --board-ledge
 body[data-theme="fish"] .app::after { content: ""; position: fixed; left: 0; right: 0; bottom: 6px; height: 64px; pointer-events: none; z-index: -1;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 64'%3E%3Cg stroke='%237a4e32' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M40 50 C28 50 22 40 26 30 C30 20 46 18 54 26 C60 34 56 50 40 50 Z' fill='%23ffd9c2'/%3E%3Cpath d='M40 50 L33 26 M40 50 L42 22 M40 50 L52 28' fill='none'/%3E%3Cpath d='M330 22 L335 34 L348 35 L338 43 L342 56 L330 49 L318 56 L322 43 L312 35 L325 34 Z' fill='%23ffb07a'/%3E%3Ccircle cx='98' cy='52' r='5' fill='%23e8dcc0'/%3E%3Ccircle cx='272' cy='54' r='4' fill='%23e8dcc0'/%3E%3Cpath d='M226 54 C226 44 240 44 240 54 Z' fill='%23c5ecc9'/%3E%3C/g%3E%3C/svg%3E") center bottom / 390px 64px no-repeat; }
 
-/* small phones (320 wide): the score chips and the two buttons still fit on one row */
+/* small phones (320 wide): the theme row and the strip stay on one line each */
 @media (max-width: 359px) {
-  .bar, .scores.hf-scores, .actions { gap: 5px; }
-  .score-box { min-width: 50px; padding: 0 5px; }
-  .score-box span:last-of-type { font-size: 15px; }
+  .bar, .theme-switch { gap: 5px; }
   .btn, .btn.small { padding: 0 8px; font-size: 13.5px; }
   #undo { padding: 0 7px; }
 }
@@ -89,9 +84,6 @@ body[data-theme="fish"] .app::after { content: ""; position: fixed; left: 0; rig
   .theme-btn img { width: 38px; height: 38px; }
   .btn, .btn.small, .btn.small, #undo { font-size: 19px; min-height: 54px; padding: 0 16px; border-radius: 16px; }
   .btn svg { width: 23px; height: 23px; }
-  .score-box { height: 54px; min-width: 80px; }
-  .score-box .label { font-size: 12px; }
-  .score-box span:last-of-type { font-size: 22px; }
   .collection-box { padding: 9px 12px 12px; border-radius: 16px; }
   .collection-box h2 { font-size: 17px; }
   .collection { gap: 6px; }

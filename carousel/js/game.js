@@ -34,7 +34,9 @@
   S.opts = Object.assign(blank().opts, isObj(S.opts) ? S.opts : {});
   if (!Object.hasOwn(DIFFS, S.diff)) S.diff = "easy";
   // a damaged save: start those parts fresh, and drop any saved puzzle that can't be drawn
-  for (const k of ["games", "endless"]) if (!isObj(S[k])) S[k] = {};
+  for (const k of ["games", "endless", "bestTimes"]) if (!isObj(S[k])) S[k] = {};
+  // the house clock's bests (consistency pass 2026-12-30): seconds, one per difficulty
+  for (const k of Object.keys(S.bestTimes)) if (!Object.hasOwn(DIFFS, k) || !(S.bestTimes[k] > 0)) delete S.bestTimes[k];
   for (const [k, g] of Object.entries(S.games)) if (!isObj(g) || !/^rb\dx\d$/.test(g.shape) || typeof g.start !== "string" || !Array.isArray(g.hist)) delete S.games[k];
   for (const [k, e] of Object.entries(S.endless)) if (!isObj(e) || !(e.solved >= 0)) delete S.endless[k];
   // endless only now (Jaime, 2026-12-27): an old save's level progress, level boards and level stars are let go
@@ -280,6 +282,10 @@
   const queue = [];
   let picked = null;         // the spot of the horse picked by a tap (for the arrow buttons)
   const svg = $("svg");
+  // the house clock (house-clock.js): TIME and this difficulty's BEST; it pauses by itself while the tab is hidden or a
+  // sheet is open, and the seconds are kept with the board (games[..].t)
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: (s) => { if (G0 && !G0.done) { G0.t = s; if (s % 5 === 0) save(); } } });
+  addEventListener("pagehide", () => { if (G0 && !G0.done && clock.running) { G0.t = clock.sec; save(); } });
 
   const gameKey = () => "E-" + S.diff;
   const solvedAll = () => Object.values(S.endless).reduce((a, e) => a + (e.solved || 0), 0);
@@ -296,6 +302,9 @@
       S.games[gameKey()] = g; save();
     }
     G0 = g;
+    G0.t = Math.max(0, +G0.t || 0);
+    clock.best = S.bestTimes[S.diff] || null;
+    if (G0.done) clock.reset(G0.t); else clock.start(G0.t);
     stopShow();
     B = makeBoard(svg, G0.shape, G0.start);
     for (const [r, st] of G0.hist) for (let i = 0; i < Math.abs(st); i++) B.commit(r, Math.sign(st));
@@ -312,13 +321,12 @@
 
   // ---------- status ----------
   function updateStatus() {
-    $("spins").textContent = G0.spins;
-    $("par").textContent = G0.par;
-    $("num").textContent = S.endless[S.diff] ? S.endless[S.diff].solved : 0;
+    HOUSE_STATUS.chip($("spins"), [["Swipes", G0.spins], ["Fewest", G0.par]]);
+    HOUSE_STATUS.chip($("num"), [["Solved", S.endless[S.diff] ? S.endless[S.diff].solved : 0]]);
     $("undo-btn").disabled = !G0.hist.length || G0.done;
     $("restart-btn").disabled = !G0.hist.length;
     $("hint-btn").disabled = !!G0.done;
-    $("spins-pill").classList.toggle("over", G0.spins > G0.par && !G0.done);
+    $("spins").classList.toggle("over", G0.spins > G0.par && !G0.done);
     document.querySelectorAll(".mv").forEach((b) => { b.disabled = picked == null || !!G0.done; });
     renderPickers();
   }
@@ -331,7 +339,7 @@
     "Finish in the fewest swipes for three stars.",
   ];
   function tip() {
-    if (G0.done) { say("A rainbow of horses! Tap <b>Next</b> for another."); return; }
+    if (G0.done) { say("A rainbow of horses! Tap <b>New</b> for another."); return; }
     const i = !solvedAll() ? 0 : 1 + (G0.start.charCodeAt(1) % 4);   // a newcomer's first puzzle: how a ray moves
     say(TIPS[i]);
   }
@@ -526,6 +534,7 @@
   }
   function restart() {
     if (busy || !G0.hist.length) return;
+    if (G0.done) { G0.t = 0; clock.start(0); }   // a finished one played again: the clock starts afresh (otherwise it carries on)
     G0.hist = []; G0.spins = 0; G0.done = false;
     SND.tick();
     stopShow(); B.reset(G0.start); lastDone = B.refresh(); clearHint(); hideRibbon(); pick(null);
@@ -607,6 +616,9 @@
   }
   function win() {
     G0.done = true;
+    G0.t = clock.stop();
+    if (G0.t > 0 && !(S.bestTimes[S.diff] <= G0.t)) S.bestTimes[S.diff] = G0.t;
+    clock.best = S.bestTimes[S.diff] || null;
     pick(null);
     const st = stars();
     const e = S.endless[S.diff] || (S.endless[S.diff] = { solved: 0, three: 0 }); e.solved++; if (st === 3) e.three = (e.three || 0) + 1;
@@ -856,7 +868,7 @@
     rb.classList.add("show"); cardAt = performance.now();
   }
   function hideRibbon() { $("ribbon").classList.remove("show"); }
-  $("admire-btn").addEventListener("click", () => { hideRibbon(); say("A rainbow of horses! Tap <b>Next</b> for another."); showNext(true); });
+  $("admire-btn").addEventListener("click", () => { hideRibbon(); say("A rainbow of horses! Tap <b>New</b> for another."); showNext(true); });
   // a tap around the win card closes it, the same as Admire it (wins.md); a tap on the card or a button does what it did.
   // A tap in the card's first moment is ignored, so the tap that skipped the show never closes the card it brought.
   let cardAt = 0;
@@ -873,10 +885,15 @@
     startFresh();
   }
   $("next-btn").addEventListener("click", next);
+  // New (the left end of the difficulty row): asks first only when the board has swipes on it
   $("new-btn").addEventListener("click", () => {
     if (G0.done) { next(); return; }
+    if (G0.hist.length) { $("ask").showModal(); $("ask-no").focus(); return; }
     delete S.games[gameKey()]; save(); startFresh();
   });
+  $("ask-yes").addEventListener("click", () => { $("ask").close(); if (busy) return; delete S.games[gameKey()]; save(); startFresh(); });
+  $("ask-no").addEventListener("click", () => $("ask").close());
+  $("ask").addEventListener("click", (e) => { if (e.target === $("ask")) $("ask").close(); });   // a tap on the dimmed page keeps playing
   function startFresh() {
     if (S.diff === "hard") {
       $("board").classList.add("busy");
@@ -887,7 +904,6 @@
   // ---------- the difficulty tabs (endless only, like Little Constellations) ----------
   function renderPickers() {
     $("diffs").innerHTML = Object.entries(DIFFS).map(([k, d]) => `<button class="tab${S.diff === k ? " active" : ""}" data-diff="${k}" aria-pressed="${S.diff === k}">${d.name}</button>`).join("");
-    $("new-btn").innerHTML = G0 && G0.done ? "Next puzzle" : "New puzzle";
   }
   $("diffs").addEventListener("click", (e) => {
     const b = e.target.closest(".tab"); if (!b || busy || S.diff === b.dataset.diff) return;
@@ -935,6 +951,7 @@
   $("help").addEventListener("click", () => $("help").close());   // a tap anywhere, on the sheet or around it, closes it
   $("help").addEventListener("close", () => { stopDemo(); if (!S.seenHelp) { S.seenHelp = true; save(); } });
   $("settings-btn").addEventListener("click", () => { $("opt-sound").checked = S.opts.sound; $("settings").showModal(); });
+  HOUSE_CLOCK.mountSwitch($("settings"), $("settings").querySelector("form"));   // "Show the clock", one switch for the whole arcade
   $("opt-sound").addEventListener("change", (e) => { S.opts.sound = e.target.checked; SND.set(S.opts.sound); save(); });
 
   // ---------- go ----------

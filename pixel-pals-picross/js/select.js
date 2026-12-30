@@ -6,6 +6,9 @@ const SELECT_SETS = [
   { id: 'pocket', title: 'Pocket Pictures', color: THEME.mintDark },
   { id: 'treats', title: 'Garden Picnic', color: THEME.accent },
   { id: 'trail', title: 'Trail Days', color: THEME.cardEdge },
+  { id: 'museum', title: 'Museum Wing', color: THEME.mintDark },
+  { id: 'teahouse', title: 'Tea House', color: THEME.accent },
+  { id: 'seasons', title: 'Town Seasons', color: THEME.cardEdge },
 ];
 class SelectScene extends Phaser.Scene {
   constructor() { super('Select'); }

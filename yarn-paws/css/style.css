@@ -66,9 +66,12 @@ button:disabled { opacity: .45; cursor: default; }
 
 .making { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--muted); font-size: 17px; z-index: 1; }
 .making[hidden] { display: none; }
-.status { width: 100%; max-width: calc(var(--bw, 560px) + 20px); display: flex; align-items: baseline; gap: 10px; font-size: 14px; color: var(--muted); padding: 0 4px; }
-.timer { font-size: 18px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
-.left { margin-left: auto; text-align: right; }
+/* New at the left end of the difficulty row; the house status strip under the pickers (house-status.css) */
+.diff-row { display: flex; align-items: center; gap: 7px; }
+.diff-row .seg { flex: 1 1 auto; min-width: 0; }
+.diff-row .hs-new { min-height: 38px; padding: 0 13px 0 10px; }
+.hs-strip { --hs-max: calc(var(--bw, 560px) + 20px); --hs-ink: #8d6648; --hs-paper: #fffaf2; --hs-line: var(--btn-lip); padding: 0 2px; }
+.asktext { margin: 0; text-align: center; font-size: 16px; }
 
 .boardwrap { position: relative; width: calc(var(--bw, 560px) + 20px); height: calc(var(--bw, 560px) + 26px); }
 .frame { position: absolute; inset: 0 0 6px 0; padding: 10px; background: var(--frame); border-radius: 18px; box-shadow: 0 6px 0 var(--frame-lip); }
@@ -88,9 +91,9 @@ button:disabled { opacity: .45; cursor: default; }
     justify-content: center; align-content: center; justify-items: stretch;
     padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right));
   }
-  .top, .pickers, .status, .tools, .hint { grid-column: 1; }
+  .top, .pickers, .hs-strip, .tools, .hint { grid-column: 1; }
   .pickers { max-width: none; }
-  .status { max-width: none; padding: 0 2px; }
+  .hs-strip { --hs-max: none; }
   .tools { justify-content: flex-start; }
   .hint { text-align: left; font-size: 14px; min-height: 2.6em; }
   .boardwrap { grid-column: 2; grid-row: 1 / 7; align-self: center; }
@@ -139,7 +142,7 @@ button:disabled { opacity: .45; cursor: default; }
   .tools button { padding: 7px 12px; font-size: 14px; }
   .frame { padding: 7px; border-radius: 14px; }
   .boardwrap { width: calc(var(--bw, 340px) + 14px); height: calc(var(--bw, 340px) + 20px); }
-  .status { max-width: calc(var(--bw, 340px) + 14px); }
+  .hs-strip { --hs-max: calc(var(--bw, 340px) + 14px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -167,8 +170,6 @@ button:disabled { opacity: .45; cursor: default; }
   button { font-size: 18px; padding: 10px 20px; }
   .tools button { min-height: 50px; }
   .seg button { padding: 8px 6px; font-size: 17px; }
-  .status { font-size: 16.5px; }
-  .timer { font-size: 21px; }
   .hint { font-size: 15.5px; }
   .dialog h2 { font-size: 28px; }
   .wincard { width: min(470px, 100%); }
@@ -197,7 +198,6 @@ button:disabled .hi { opacity: .45; }
 /* the room's basket, fern and hoop step aside while Luigi's show plays along the floor */
 body:has(.yarnwin) #room .decor { visibility: hidden; }
 .hint { color: #8d6648; }
-.status { color: #8d6648; }
 
 /* comfier tap areas (2026-12-24): these small buttons look the same, but answer a finger a few pixels beyond their
    edge, so each is about 40px to tap */

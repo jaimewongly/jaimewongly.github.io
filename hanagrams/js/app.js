@@ -19,12 +19,12 @@
 
   /* ---------- saved data ---------- */
   function loadStore() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
-  const store = Object.assign({ diff: "easy", sound: true, games: {}, stats: {} }, loadStore());
+  const store = Object.assign({ diff: "easy", sound: true, games: {}, stats: {}, bestTimes: {} }, loadStore());
   function saveStore() { if (DEMO) return; try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) { /* full or blocked */ } }
   {
     const obj = (v) => v && typeof v === "object" && !Array.isArray(v);
     if (!DIFF_NAME[store.diff]) store.diff = "easy";
-    ["games", "stats"].forEach((k) => { if (!obj(store[k])) store[k] = {}; });
+    ["games", "stats", "bestTimes"].forEach((k) => { if (!obj(store[k])) store[k] = {}; });
     store.sound = store.sound !== false;
     for (const k in store.games) {
       const g = store.games[k];
@@ -50,7 +50,22 @@
   function freshGame(p) { return { key: p.diff, puzzle: p, path: [], hints: 0, solved: false }; }
   function newSeed() { return (Math.random() * 2 ** 31) >>> 0 || 7; }
   function make(diff, seed) { let p = null; for (let t = 0; t < 8 && !p; t++) p = HANA.make(diff, seed + t * 7919); return p; }
-  function persist() { if (game && !DEMO) { store.games[game.key] = game; saveStore(); } }
+  // the house clock (house-clock.js, consistency pass 2026-12-30): TIME and this difficulty's BEST in the status strip.
+  // The seconds played are kept with the flower (game.t); the bests live in store.bestTimes[diff] (seconds).
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: (sec) => { if (game && !game.solved) game.t = sec; } });
+  function clockBoard() {   // a flower opens: count on from its saved time (a bloomed one shows its time, stopped)
+    const b = store.bestTimes[P().diff]; clock.best = b > 0 ? b : null;
+    if (game.solved) clock.reset(game.t || 0); else clock.start(game.t > 0 ? game.t : 0);
+  }
+  function persist() {
+    if (!game) return;
+    if (game.solved && clock.running) {   // the win: the clock stops and the best for this difficulty may improve
+      const sec = clock.stop(), d = P().diff; game.t = sec;
+      if (!DEMO && !(store.bestTimes[d] <= sec)) store.bestTimes[d] = sec;
+      clock.best = store.bestTimes[d] || null;
+    } else if (!game.solved) game.t = clock.sec;
+    if (!DEMO) { store.games[game.key] = game; saveStore(); }
+  }
   function newGame() { startGame(freshGame(make(store.diff, newSeed()))); persist(); }
   function openCurrent() {
     syncPickers();
@@ -60,7 +75,7 @@
   function startGame(g) {
     stopShow(); Sfx.stopWin(); closeWinCard();
     game = g; cur = replay(g.puzzle, g.path); sel = null; busy = false;
-    buildBoard(); drawSapling(); updateStatus(); tip("");
+    buildBoard(); drawSapling(); updateStatus(); clockBoard(); tip("");
     if (game.solved) finishedLook();
   }
 
@@ -120,10 +135,8 @@
   }
   function updateStatus() {
     const p = P(), used = game.path.length, left = p.allow - used;
-    $("swaps-lab").textContent = left >= 0 ? "Swaps left" : "Extra swaps";
-    $("swaps").textContent = left >= 0 ? left : -left;
-    $("swaps").parentElement.classList.toggle("out", left < 0);
-    $("words").textContent = `${HANA.wordsDone(p, cur)}/${p.words.length}`;
+    HOUSE_STATUS.chip($("prog"), [[left >= 0 ? "Swaps left" : "Extra swaps", left >= 0 ? left : -left], ["Words", `${HANA.wordsDone(p, cur)}/${p.words.length}`]]);
+    $("prog").classList.toggle("out", left < 0);
     syncButtons();
   }
   function syncButtons() {
@@ -480,6 +493,7 @@
   }
   function openHow() { if (show) show.finish(); howAt = 0; drawHow(); $("how-modal").hidden = false; $("how-modal").querySelector(".card").scrollTop = 0; $("how-next").focus({ preventScroll: true }); }
   function closeHow() { $("how-modal").hidden = true; }
+  HOUSE_CLOCK.mountSwitch($("how-foot"));   // "Show the clock", one switch for the whole arcade, beside the colour-blind marks
   $("how-btn").onclick = openHow;
   $("how-next").addEventListener("click", (ev) => { ev.stopPropagation(); if (howAt < HOW.length - 1) { howAt++; drawHow(); Sfx.tap(); } else closeHow(); });
   $("how-back").addEventListener("click", (ev) => { ev.stopPropagation(); if (howAt > 0) { howAt--; drawHow(); Sfx.tap(); } });
@@ -514,7 +528,7 @@
     else { delete store.games[store.diff]; newGame(); }
   };
   $("win-new-btn").onclick = () => { closeWinCard(); delete store.games[store.diff]; newGame(); };
-  $("admire-btn").onclick = () => { closeWinCard(); tip("In full bloom! Tap New flower for the next one.", 4000); };
+  $("admire-btn").onclick = () => { closeWinCard(); tip("In full bloom! Tap New for the next one.", 4000); };
   $("win-modal").addEventListener("click", (ev) => {
     if (ev.target !== $("win-modal") || performance.now() - cardAt < 400) return;
     $("admire-btn").click();

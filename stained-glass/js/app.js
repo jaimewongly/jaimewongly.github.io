@@ -78,7 +78,7 @@
 
   /* ---------- game state ---------- */
   let game = null;   // { key, puzzle, states, undo, elapsed, solved, hints, winId }; Master: placed instead of states
-  let sim = null, angles = [], runStart = null, geo = null, design = null;
+  let sim = null, angles = [], geo = null, design = null;
   // Master (the player places the pieces): game.placed[k] = { ci, s } or null for tray piece k; game.undo holds
   // { k, before } (piece k as it was before the move). view is the board as an ordinary puzzle, for the light.
   let view = null, sel = -1;
@@ -86,18 +86,20 @@
   const pieceAt = (ci) => { if (!isM()) return -1; const k = game.placed.findIndex((pl) => pl && pl.ci === ci); return k; };
   const keyOf = () => `${store.size}-${store.diff}`;
 
-  /* ---------- timer ---------- */
-  function elapsed() { return game ? game.elapsed + (runStart ? performance.now() - runStart : 0) : 0; }
+  /* ---------- timer ----------
+   * The house clock (house-clock.js, consistency pass 2026-12-30) counts and shows TIME and this size + difficulty's
+   * BEST; it pauses by itself while the tab is hidden or any pop-up is open. The saves keep their old meaning:
+   * game.elapsed and store.best["<size>-<diff>"] are milliseconds. */
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: (sec) => { if (game && !game.solved && sec % 5 === 0) persist(); } });
+  function elapsed() { return game ? (clock.running ? clock.sec * 1000 : game.elapsed) : 0; }
   function fmt(ms) {
     const s = Math.floor(ms / 1000), m = Math.floor(s / 60), h = Math.floor(m / 60), ss = String(s % 60).padStart(2, "0");
     return h ? `${h}:${String(m % 60).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
   }
-  const modalOpen = () => [...document.querySelectorAll(".modal")].some((m) => !m.hidden);
-  function pauseTimer() { if (runStart && game) { game.elapsed += performance.now() - runStart; runStart = null; } }
-  function resumeTimer() { if (!runStart && game && !game.solved && document.visibilityState === "visible" && !modalOpen()) runStart = performance.now(); }
-  let shown = "";
-  setInterval(() => { const t = fmt(elapsed()); if (t !== shown) { shown = t; $("timer").textContent = t; } }, 250);
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") resumeTimer(); else { pauseTimer(); persist(); } });
+  // the clock pauses itself (pop-ups, a hidden tab); these only copy its seconds into the window being played
+  function pauseTimer() { if (game && clock.running) game.elapsed = clock.sec * 1000; }
+  function resumeTimer() { /* the house clock carries on by itself */ }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") { pauseTimer(); persist(); } });
   window.addEventListener("pagehide", () => { pauseTimer(); persist(); });
   function persist() {
     if (!game) return;
@@ -153,7 +155,7 @@
   async function newGame(seedIn) {
     const key = keyOf(), size = store.size, diff = store.diff;
     const seed = seedIn != null ? seedIn >>> 0 : (Math.random() * 2 ** 32) >>> 0;
-    pauseTimer(); stopShow(); Sfx.stopWin();
+    pauseTimer(); clock.reset(0); stopShow(); Sfx.stopWin();
     if (diff === "master" && seedIn == null && store.next[size]) {
       const p = store.next[size]; delete store.next[size];
       loadingFor = null; $("loading").hidden = true;
@@ -171,7 +173,7 @@
   }
   function startGame(saved) {
     game = saved;
-    runStart = null;
+    clock.reset(0);
     $("win-modal").hidden = true;
     stopShow(); Sfx.stopWin(); pendingWin = null;
     sel = -1; endDrag(true);
@@ -191,7 +193,7 @@
     else tip(firstTip());
     updateBest();
     persist();
-    resumeTimer();
+    if (game.solved) clock.reset((game.elapsed || 0) / 1000); else clock.start((game.elapsed || 0) / 1000);
   }
   function openCurrent() {
     syncPickers();
@@ -299,7 +301,8 @@
     }
     lastLit = new Set(sim.lit);
     const L = Glass.lanterns(p).length;
-    $("tally").textContent = `Lanterns lit: ${sim.lit.size} of ${L}`;
+    HOUSE_STATUS.chip($("tally"), [["Lanterns lit", `${sim.lit.size}/${L}`]]);
+    $("tally").setAttribute("aria-label", `Lanterns lit: ${sim.lit.size} of ${L}`);
     $("undo-btn").disabled = !game.undo.length || game.solved;
     $("restart-btn").disabled = game.solved || (isM() ? game.placed.every((pl) => !pl) : game.states.every((v, i) => v === game.puzzle.start[i]));
     $("hint-btn").disabled = game.solved;
@@ -368,7 +371,7 @@
     if (ci === "sun") { Sfx.peek(); tip("Sunlight comes in clear. A prism splits it into red, yellow and blue.", 4500); return; }
     if (ci < 0) return;
     const c = game.puzzle.cells[ci];
-    if (game.solved) { if (c === "M" || c[0] === "L" || pieceAt(ci) >= 0) tip("This window is finished. Tap New window for another.", 3500); return; }
+    if (game.solved) { if (c === "M" || c[0] === "L" || pieceAt(ci) >= 0) tip("This window is finished. Tap New for another.", 3500); return; }
     if (isM() && c === ".") { masterDown(ev, ci); return; }
     if (c === "M") { turn(game.puzzle.mirrors.indexOf(ci), false); return; }
     if (c[0] === "L") { Sfx.peek(); tip(lanternTip(ci), 5000); return; }
@@ -765,7 +768,7 @@
   // or reloading before the show starts never loses it
   let pendingWin = null;
   function record() {
-    pauseTimer();
+    game.elapsed = clock.stop() * 1000;
     game.solved = true;
     const t = game.elapsed, prev = store.best[game.key], isBest = !prev || t < prev;
     if (isBest) store.best[game.key] = t;
@@ -845,7 +848,7 @@
   let cardAt = 0;
   function showWinCard() { finishedLook(); $("win-modal").hidden = false; cardAt = performance.now(); cardOverBoard(); $("win-new-btn").focus(); }
   function closeWinCard() { $("win-modal").hidden = true; }
-  function updateBest() { const b = store.best[keyOf()]; $("best").textContent = b ? `Best ${fmt(b)}` : ""; }
+  function updateBest() { const b = store.best[keyOf()]; clock.best = b ? b / 1000 : null; }
 
   /* ---------- the Window gallery ---------- */
   function openGallery() {
@@ -906,6 +909,7 @@
     $("shapes-btn").setAttribute("aria-checked", String(store.shapes));
   }
   syncShapes();
+  HOUSE_CLOCK.mountSwitch($("how-btns"), $("how-close"));   // "Show the clock", one switch for the whole arcade
   $("shapes-btn").addEventListener("click", (ev) => {
     ev.stopPropagation();   // a tap anywhere else closes How to play; this one doesn't
     store.shapes = !store.shapes; cbSet(store.shapes); saveStore(); ART.setShapes(store.shapes); syncShapes();
@@ -926,7 +930,8 @@
     pauseTimer();
     $("confirm-no").focus();
   }
-  const inProgress = () => game && !game.solved && game.undo.length > 0;
+  // a window with any change from its start (a hint's turn too) asks before New
+  const inProgress = () => game && !game.solved && (game.undo.length > 0 || (isM() ? game.placed.some(Boolean) : game.states.some((v, i) => v !== game.puzzle.start[i])));
   $("undo-btn").onclick = undo;
   $("restart-btn").onclick = restart;
   $("hint-btn").onclick = hint;
@@ -942,7 +947,7 @@
     else { delete store.games[keyOf()]; newGame(); }
   };
   $("win-new-btn").onclick = () => { closeWinCard(); delete store.games[keyOf()]; newGame(); };
-  $("admire-btn").onclick = () => { closeWinCard(); tip("Your finished window. Tap New window for another.", 4000); };
+  $("admire-btn").onclick = () => { closeWinCard(); tip("Your finished window. Tap New for another.", 4000); };
   // like the house win cards (wins.md): a tap anywhere around the card closes it, the same as Admire it; a tap on the
   // card itself does nothing (a tap in the card's first moment is ignored too, so a tap meant for the show never closes it)
   $("win-modal").addEventListener("click", (ev) => {

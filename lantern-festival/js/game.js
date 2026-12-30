@@ -35,7 +35,10 @@
 
   /* ---------- current game ---------- */
   let key, game, p, board, undo = [], locked = false, lastPlaced = null;
-  let elapsed = 0, lastTick = 0;
+  // the house clock (house-clock.js): it pauses by itself while the tab is hidden or a box is open, and the arcade's
+  // "Show the clock" switch can hide it. Saves keep milliseconds (game.ms, best times), as they always have.
+  const clock = HOUSE_CLOCK.make({ el: $('clock') });
+  const elapsedMs = () => clock.sec * 1000;
   const N = () => p.n * p.n;
 
   /* ---------- fresh puzzles from a Web Worker, one made ahead for each board ---------- */
@@ -89,7 +92,7 @@
     game = g;
     p = Akari.parse(g.p);
     undo = []; locked = false; lastPlaced = null;
-    elapsed = g.ms || 0;
+    clock.reset(0); clock.start((g.ms || 0) / 1000);
     const px = layout();
     board = new LanternBoard($('board'), p, { marks: S.settings.marks, px });
     if (g.m && g.m.length === N()) for (let i = 0; i < N(); i++) { board.lamps[i] = g.m[i] === '1' ? 1 : 0; board.dots[i] = g.m[i] === '2' ? 1 : 0; }
@@ -105,16 +108,17 @@
   // while the first puzzle for a board is being made
   function loading(on) {
     $('making').hidden = !on;
-    if (on) { locked = true; elapsed = 0; layout(); $('hintBtn').disabled = true; }
+    if (on) { locked = true; clock.reset(0); clock.best = null; layout(); $('hintBtn').disabled = true; }
     $('board').style.visibility = on ? 'hidden' : '';
-    if (on) { renderPickers(); $('timer').textContent = '0:00'; $('best').textContent = ''; $('left').textContent = ''; }
+    if (on) { renderPickers(); $('left').textContent = ''; $('solved').textContent = ''; }
   }
 
   function persist() {
     if (!game || waiting) return;
     let m = '';
     for (let i = 0; i < N(); i++) m += board.lamps[i] ? '1' : board.dots[i] ? '2' : '0';
-    game.m = m; game.ms = Math.round(elapsed);
+    if (!game.solved) game.ms = elapsedMs();
+    game.m = m;
     save();
   }
 
@@ -152,9 +156,11 @@
   const fmt = (ms) => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   function refresh() {
     const r = board.res;
-    $('timer').textContent = fmt(elapsed);
-    $('best').innerHTML = (S.best[key] ? 'Best ' + fmt(S.best[key]) : '') + (S.best[key] ? ' · ' : '') + HOUSE_ICONS.svg('endless') + ' ' + ((S.endless[base()] || 0) + (game.solved ? 0 : 1));
-    $('left').textContent = game.solved ? 'Festival lit!' : r.dark === 0 ? 'Every square lit' : r.dark + (r.dark === 1 ? ' dark square' : ' dark squares');
+    clock.best = S.best[key] ? S.best[key] / 1000 : null;
+    const W = p.whites.length;
+    HOUSE_STATUS.chip($('left'), [['Lit', (W - r.dark) + '/' + W]]);
+    $('left').setAttribute('aria-label', game.solved ? 'Festival lit!' : r.dark === 0 ? 'Every square lit' : r.dark + (r.dark === 1 ? ' dark square' : ' dark squares'));
+    HOUSE_STATUS.chip($('solved'), [['Solved', S.endless[base()] || 0]]);
     $('undoBtn').disabled = locked || !undo.length;
     $('restartBtn').disabled = locked;
     $('hintBtn').disabled = locked || game.solved;
@@ -170,15 +176,9 @@
   }
 
   /* ---------- timer ---------- */
-  const running = () => !locked && !waiting && game && !game.solved && !document.hidden && $('how').hidden && $('settings').hidden;
-  setInterval(() => {
-    const now = performance.now();
-    if (running() && lastTick) elapsed += now - lastTick;
-    lastTick = now;
-    $('timer').textContent = fmt(elapsed);
-  }, 250);
+  const running = () => !locked && !waiting && game && !game.solved && clock.running;
   setInterval(() => { if (running()) persist(); }, 4000);
-  document.addEventListener('visibilitychange', () => { lastTick = performance.now(); if (document.hidden && game) persist(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && game) persist(); });
 
   /* ---------- moves ---------- */
   const stateOf = (i) => (board.lamps[i] ? 1 : board.dots[i] ? 2 : 0);
@@ -229,7 +229,15 @@
     for (let i = 0; i < N(); i++) if (stateOf(i)) ch.push([i, stateOf(i), 0]);
     if (ch.length) { SND.buzz('light'); commit(ch, { origin: null, sound: () => SND.unpomf() }); }
   });
-  $('newBtn').addEventListener('click', () => { closeWin(); start(true); });
+  // New: straight away on an empty or finished board; with lanterns or dots on it, ask first (in the game's own box)
+  const hasProgress = () => game && !game.solved && !waiting && p.whites.some((i) => stateOf(i));
+  $('newBtn').addEventListener('click', () => {
+    if (!hasProgress()) { closeWin(); start(true); return; }
+    $('newAsk').hidden = false; $('newNo').focus();
+  });
+  $('newNo').addEventListener('click', () => { $('newAsk').hidden = true; });
+  $('newYes').addEventListener('click', () => { $('newAsk').hidden = true; closeWin(); start(true); });
+  $('newAsk').addEventListener('click', (e) => { if (e.target.id === 'newAsk') $('newAsk').hidden = true; });
 
   /* ---------- hint: one gentle next step, no penalty ----------
      A wrong mark comes first: a lantern that isn't in the answer comes down, or a dot on a square
@@ -395,7 +403,7 @@
   });
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && $('how').hidden) { e.preventDefault(); $('undoBtn').click(); }
-    if (e.key === 'Escape') { if (!$('settings').hidden) closeSettings(); else if (!$('win').hidden) closeWin(); }
+    if (e.key === 'Escape') { if (!$('newAsk').hidden) $('newAsk').hidden = true; else if (!$('settings').hidden) closeSettings(); else if (!$('win').hidden) closeWin(); }
   });
 
   /* ---------- the win ---------- */
@@ -404,7 +412,8 @@
   function win() {
     if (locked || game.solved) return;
     locked = true; game.solved = true;
-    const ms = Math.round(elapsed), prevBest = S.best[key], isBest = !prevBest || ms < prevBest;
+    const ms = Math.max(1, clock.stop()) * 1000, prevBest = S.best[key], isBest = !prevBest || ms < prevBest;
+    game.ms = ms; clock.reset(ms / 1000);   // the clock and the win card show the same time
     if (isBest) S.best[key] = ms;
     S.wins = (S.wins || 0) + 1;   // read by the Arcade page
     S.endless[base()] = (S.endless[base()] || 0) + 1;
@@ -606,7 +615,7 @@
 
   /* ---------- settings, sound, help ---------- */
   function openSettings() { $('optMarks').checked = S.settings.marks; $('optSound').checked = S.settings.sound; $('settings').hidden = false; $('setClose').focus(); }
-  function closeSettings() { $('settings').hidden = true; lastTick = performance.now(); }
+  function closeSettings() { $('settings').hidden = true; }
   $('setBtn').addEventListener('click', openSettings);
   $('setClose').addEventListener('click', closeSettings);
   $('settings').addEventListener('click', (e) => { if (e.target.id === 'settings') closeSettings(); });
@@ -617,7 +626,8 @@
   $('optSound').addEventListener('change', (e) => { setSound(e.target.checked); });
   function setSound(on) { S.settings.sound = on; SND.set(on); save(); soundIcon(); if (on) { SND.unlock(); SND.tick(); } }
   $('soundBtn').addEventListener('click', () => setSound(!S.settings.sound));
-  const openHow = () => HowTo.open(() => { S.settings.seenHow = true; save(); lastTick = performance.now(); svg.focus({ preventScroll: true }); });
+  const openHow = () => HowTo.open(() => { S.settings.seenHow = true; save(); svg.focus({ preventScroll: true }); });
+  HOUSE_CLOCK.mountSwitch($('setClose').parentNode.parentNode, $('setClose').parentNode);   // "Show the clock", one switch for the whole arcade
   $('helpBtn').addEventListener('click', openHow);
   $('setHow').addEventListener('click', () => { closeSettings(); openHow(); });
 

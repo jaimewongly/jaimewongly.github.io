@@ -2,8 +2,9 @@
 
 A cozy nonogram (picture logic) puzzle game for the browser, made with [Phaser 3](https://phaser.io/).
 Each solved grid turns into a little pixel-art picture in full colour: fuzzy monster friends,
-snacks, cozy things, a Circus Day set, quick Pocket Pictures (5x5 and 8x8), a Garden Picnic
-and a Trail Days set of Western things and fossils (49 puzzles so far).
+snacks, cozy things, a Circus Day set, quick Pocket Pictures (5x5 and 8x8), a Garden Picnic,
+a Trail Days set of Western things and fossils, a Museum Wing, a Tea House and Town Seasons
+(73 puzzles so far).
 
 ## How to play
 

@@ -5,7 +5,7 @@
   const THEMES = window.FF_THEMES, tileFor = window.FF_tileFor;
   const $ = (id) => document.getElementById(id);
 
-  const boardEl = $("board"), tilesEl = $("tiles"), scoreEl = $("score"), bestEl = $("best");
+  const boardEl = $("board"), tilesEl = $("tiles"), progEl = $("prog");
   const overlay = $("overlay"), toastEl = $("toast"), collEl = $("collection");
 
   let state, history = [], nextId = 1, pending = null, settings;
@@ -117,14 +117,13 @@
     renderThemeButtons();
   }
   function setScore(add) {
-    scoreEl.textContent = state.score;
     if (state.score > settings.best) settings.best = state.score;
-    bestEl.textContent = settings.best;
+    HOUSE_STATUS.chip(progEl, [["Score", state.score], ["Best", settings.best]]);   // the house info chip (house-status.css)
     if (add) {
       const pop = document.createElement("span");
       pop.className = "score-pop";
       pop.textContent = "+" + add;
-      scoreEl.parentElement.appendChild(pop);
+      progEl.parentElement.appendChild(pop);
       setTimeout(() => pop.remove(), 800);
     }
     $("undo").disabled = history.length === 0;

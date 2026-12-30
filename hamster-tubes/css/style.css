@@ -65,13 +65,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .tab small { font-size: 12px; opacity: .85; margin-left: 3px; }
 .tab.active { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
 
-.status { display: flex; gap: 6px; justify-content: center; margin: 8px 0 2px; flex-wrap: wrap; }
-.pill { display: flex; align-items: center; gap: 6px; background: var(--cream); border-radius: 999px;
-  padding: 1px 10px; min-height: 32px; font-size: 16px; border: 2px solid #ecd9c6; }
-.pill b { font-weight: 600; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 4px; }
-.pill .lbl { color: var(--ink-soft); font-size: 14px; display: flex; align-items: center; }
-.pill svg { width: 17px; height: 17px; }
-.pill.all { background: #fff0cf; border-color: #e8c66a; }
+/* New at the left end of the difficulty row (house rule, consistency pass 2026-12-30), then the status strip */
+.optrow .hs-new { flex: none; min-height: 38px; padding: 0 13px 0 9px; }
+#app > .hs-strip { --hs-ink: var(--ink); width: min(100%, 460px); margin: 8px auto 2px; padding: 0 2px; flex-wrap: wrap; row-gap: 4px; }
+.hs-chip.all { --hs-paper: #fff0cf; }
+.ask { max-width: 360px; text-align: center; }
+.ask-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
 
 /* ---------- board: a play mat of tube tiles ---------- */
 .board-wrap { flex: 1; min-height: 0; display: flex; padding: 8px 0 6px; position: relative; }
@@ -189,7 +188,7 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
 
   .tab { min-height: 34px; padding: 0 8px; font-size: 14.5px; }
   .tab small { display: none; }
-  .pill { font-size: 15px; padding: 0 8px; min-height: 30px; }
+  .optrow .hs-new { min-height: 36px; }
   .btn { padding: 0 10px; font-size: 15.5px; gap: 4px; }
   .controls { gap: 6px; }
   .hint { font-size: 13.5px; }
@@ -228,8 +227,8 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
 @media (min-width: 700px) and (min-height: 700px) {
   .optrow { width: min(100%, 600px); }
   .tab { min-height: 42px; padding: 0 14px; font-size: 18px; }
-  .pill { font-size: 19px; min-height: 38px; padding: 1px 13px; }
-  .pill .lbl { font-size: 16px; }
+  .optrow .hs-new { min-height: 44px; }
+  #app > .hs-strip { width: min(100%, 600px); }
   .btn { min-height: 52px; padding: 0 18px; font-size: 19px; gap: 7px; }
   .btn svg { width: 23px; height: 23px; }
   .controls { gap: 10px; margin-top: 10px; }
@@ -247,7 +246,7 @@ kbd { font-family: inherit; background: #fff; border: 1.5px solid #e3c4a8; borde
   #app > .hf { grid-column: 1 / -1; grid-row: 1; }
   #app > .board-wrap { grid-column: 1; grid-row: 2 / -1; }
   #app > .optrow { grid-column: 2; grid-row: 3 / 5; }
-  #app > .status { grid-column: 2; grid-row: 5; margin-top: 14px; }
+  #app > .hs-strip { grid-column: 2; grid-row: 5; margin-top: 14px; }
   #app > .controls { grid-column: 2; grid-row: 6; margin-top: 14px; }
   #app > .hint { grid-column: 2; grid-row: 7; margin-top: 14px; }
   .optrow { width: 100%; }

@@ -102,6 +102,7 @@
     renderAll();
     renderChrome();
     if (done) { $("board").classList.add("won"); bowsAll(); }
+    clock.reset(elapsed / 1000);
     setRunning(true);
   }
 
@@ -122,31 +123,24 @@
 
   function persist() {
     if (!puz) return;
+    if (clock.running && !done) elapsed = Math.max(elapsed, clock.sec * 1000);
     S.games[gameKey] = { p: puz, parcels, hist: hist.slice(-200), time: Math.round(elapsed), done };
     save();
   }
 
-  // ---------- timer ----------
-  let running = false, tickStart = 0, tickId = 0;
+  // ---------- timer: the house clock (house-clock.js, consistency pass 2026-12-30) ----------
+  // It also pauses by itself while the tab is hidden or a sheet is open; the "Show the clock" switch can hide it
+  // (the best still counts). elapsed stays in ms, as the saves always had it.
   const fmt = ms => { const s = Math.floor(ms / 1000), m = Math.floor(s / 60); return m + ":" + String(s % 60).padStart(2, "0"); };
-  const modalOpen = () => !$("help").hidden || !$("settings").hidden;
+  const modalOpen = () => !$("help").hidden || !$("settings").hidden || !$("new-ask").hidden;
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: s => { if (!done && puz) elapsed = Math.max(elapsed, s * 1000); } });
   function setRunning(want) {
     const go = want && !done && !!puz && !modalOpen() && !document.hidden && $("loading").hidden;
-    if (go === running) { showTime(); return; }
-    if (running) elapsed += performance.now() - tickStart;
-    running = go;
-    if (running) tickStart = performance.now();
-    clearInterval(tickId);
-    if (running) tickId = setInterval(showTime, 500);
-    showTime();
-    if (!running && puz) persist();
+    if (go === clock.running) return;
+    if (go) clock.start(elapsed / 1000);
+    else { elapsed = Math.max(elapsed, clock.stop() * 1000); if (puz) persist(); }
   }
-  const now = () => elapsed + (running ? performance.now() - tickStart : 0);
-  function showTime() {
-    const t = $("timer");
-    t.innerHTML = HOUSE_ICONS.svg("timer") + " " + fmt(now());
-    t.classList.toggle("done", !!done);
-  }
+  const now = () => clock.running ? Math.max(elapsed, clock.sec * 1000) : elapsed;
   document.addEventListener("visibilitychange", () => setRunning(!document.hidden));
 
   // ---------- layout ----------
@@ -287,10 +281,11 @@
     $("sizes").innerHTML = SIZES.map(s => `<button class="tab" data-n="${s}" aria-pressed="${s === n}">${s}×${s}</button>`).join("");
     $("diffs").innerHTML = DIFFS.map(d => `<button class="tab" data-d="${d}" aria-pressed="${d === diff}">${DIFF_NAME[d]}</button>`).join("");
     const bk = bestKey();
-    $("best").textContent = S.best[bk] ? fmt(S.best[bk]) : "–";
-    $("num").textContent = String(Number(S.solved[bk]) || 0);
+    clock.best = S.best[bk] ? S.best[bk] / 1000 : null;
+    HOUSE_STATUS.chip($("num"), [["Solved", Number(S.solved[bk]) || 0]]);
     $("undo-btn").disabled = !hist.length || done;
     $("restart-btn").disabled = (!parcels.length && !hist.length) || done;
+    $("hint-btn").disabled = done;
     const sb = $("sound-btn");
     sb.innerHTML = HOUSE_ICONS.svg(S.opts.sound ? "sound" : "sound-off");
     sb.setAttribute("aria-pressed", String(!!S.opts.sound));
@@ -538,7 +533,7 @@
   });
   document.addEventListener("keydown", e => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !modalOpen()) { e.preventDefault(); undo(); }
-    if (e.key === "Escape") { ["help", "settings"].forEach(id => { if (!$(id).hidden) closeModal($(id)); }); if (!$("win").hidden) admire(); }
+    if (e.key === "Escape") { ["help", "settings", "new-ask"].forEach(id => { if (!$(id).hidden) closeModal($(id)); }); if (!$("win").hidden) admire(); }
   });
 
   // ---------- Camel's hint ----------
@@ -630,7 +625,7 @@
     done = true;
     const t = Math.round(now());
     setRunning(false);
-    elapsed = t;
+    elapsed = t; clock.reset(t / 1000);   // the clock and the card show the same time
     const bk = bestKey(), prev = S.best[bk];
     const isBest = !prev || t < prev;
     if (isBest) S.best[bk] = t;
@@ -638,7 +633,6 @@
     S.wins = (S.wins || 0) + 1;   // every sheet ever wrapped (read by the Arcade page)
     persist();
     renderChrome();
-    showTime();
     $("foot").classList.add("won");
     $("tag").hidden = true;
     clearTimeout(poseT);
@@ -841,7 +835,14 @@
   $("diffs").addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (b && b.dataset.d !== diff) loadGame(n, b.dataset.d); });
   $("undo-btn").addEventListener("click", undo);
   $("restart-btn").addEventListener("click", restart);
-  $("new-btn").addEventListener("click", () => loadGame(n, diff, "new"));
+  // New asks first in the house box, but only when the sheet has parcels of yours on it
+  $("new-btn").addEventListener("click", () => {
+    if (puz && !done && parcels.length) openModal($("new-ask"));
+    else loadGame(n, diff, "new");
+  });
+  $("ask-yes").addEventListener("click", () => { $("new-ask").hidden = true; loadGame(n, diff, "new"); });
+  $("hint-btn").addEventListener("click", giveHint);
+  HOUSE_CLOCK.mountSwitch($("settings-done").parentNode, $("settings-done"));   // "Show the clock", one switch for the whole arcade
   $("help-btn").addEventListener("click", () => openModal($("help")));
   $("settings-btn").addEventListener("click", () => openModal($("settings")));
 
