@@ -220,7 +220,7 @@
   }
 
   // ---------- the clear show: a fish of the trench eats the last lanterns ----------
-  const MOUTH = { angler: [24, 8], coelacanth: [30, 0], oarfish: [8, 3] };
+  const MOUTH = { angler: [24, 8], coelacanth: [21, 4], oarfish: [10, 4] };
   const SIZE = { angler: 1.55, coelacanth: 1.45, oarfish: 1.25 };
   const NAMES = { angler: "anglerfish", coelacanth: "coelacanth", oarfish: "oarfish" };
   function startClear(pops, drops, pts) {
@@ -246,7 +246,7 @@
     // and last thirds), a curve through them, and each lantern drifting into its mouth as it passes. No zigzags.
     tg.sort((a2, b2) => (a2.x - b2.x) * dir);
     const third = (i) => { const part = tg.slice(Math.floor((i * n) / 3), Math.max(Math.floor((i * n) / 3) + 1, Math.floor(((i + 1) * n) / 3)));
-      return [part.reduce((a2, p) => a2 + p.x, 0) / part.length, Math.max(G.cy(0) + ({ angler: 74, coelacanth: 52, oarfish: 64 })[kind], part.reduce((a2, p) => a2 + p.y, 0) / part.length - 4)]; };   // kept low enough that the fish never pokes into the ceiling
+      return [part.reduce((a2, p) => a2 + p.x, 0) / part.length, Math.max(G.cy(0) + ({ angler: 100, coelacanth: 56, oarfish: 70 })[kind], part.reduce((a2, p) => a2 + p.y, 0) / part.length - 4)]; };   // kept low enough that the fish never pokes into the ceiling
     const stops = [third(0), third(1), third(2)];
     for (let i = 1; i < 3; i++) if ((stops[i][0] - stops[i - 1][0]) * dir < 24) stops[i][0] = stops[i - 1][0] + 24 * dir;
     const wps = [enter].concat(stops).concat([hold, exit]);
@@ -341,7 +341,7 @@
       const dt = p.at - t;
       if (dt <= 0) { eaten++; gulp = Math.max(gulp, Math.max(0, 1 - (-dt) / 0.28));
         if (!p.done) { p.done = true; SND.gulp(i); const add = i === sh.tg.length - 1 ? sh.owed : Math.min(sh.owed, sh.per); sh.owed -= add;
-          sh.pops.push({ x: Math.max(36, Math.min(W - 36, p.x0 + ((i % 3) - 1) * 16)), y: Math.max(G.cy(0) + 8, p.y0 - 24 - (i % 2) * 14), text: "+" + fmt(add), big: i === sh.tg.length - 1, t0: t }); hud(); }
+          sh.pops.push({ x: Math.max(36, Math.min(W - 36, p.x0 + ((i % 3) - 1) * 16)), y: Math.max(G.cy(0) + 8, p.y0 - 34 - (i % 2) * 14), text: "+" + fmt(add), big: i === sh.tg.length - 1, t0: t }); hud(); }
         return; }
       const rise = p.rise ? Math.min(1, t / 1.2) : 1;
       const bob = Math.sin(t * 2 + i) * 3;

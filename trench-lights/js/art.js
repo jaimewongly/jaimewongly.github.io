@@ -15,6 +15,23 @@ window.TL_ART = (() => {
     { name: "violet", body: "#9a6cf0", tint: "#cfb8fa", frill: "#b592f5", ink: "#3c1f7a", halo: "160,120,245" },
     { name: "pearl", body: "#e8d7ad", tint: "#f8eed6", frill: "#f0e2c1", ink: "#6a5226", halo: "245,225,180" },
   ];
+  // deep-sea palette trials (Jaime, 2026-12-29): ?pal=a / b / c previews one; DEFAULT_PAL picks the live one ("now" = the set above)
+  const DEFAULT_PAL = "now";
+  const PALETTES = {
+    a: { name: "Bioluminescence", body: ["#3fd9ef", "#2fc28f", "#8a6cf2", "#ec5fb4", "#c8ec58", "#e4efff"] },
+    b: { name: "Moon jelly & coral", body: ["#ff8a66", "#ffb43d", "#86d6a8", "#4fc9e0", "#7f93f2", "#f6c9d0"] },
+    c: { name: "Abyss glow", body: ["#5a63e6", "#3fd3cd", "#5fae3a", "#df5f9c", "#f2d36a", "#efe3c6"] },
+    d: { name: "Abyss glow + lime", body: ["#6a5ce8", "#3fd3cd", "#c8ec58", "#df5f9c", "#f2d36a", "#efe2c2"] },
+  };
+  (() => {
+    let pick = DEFAULT_PAL;
+    try { const q = new URLSearchParams(location.search).get("pal"); if (q && PALETTES[q.toLowerCase()]) pick = q.toLowerCase(); } catch (e) { /* no location */ }
+    const P = PALETTES[pick]; if (!P) return;
+    const hx = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const mix = (h, to, k) => hx(h).map((v) => Math.round(v + (to - v) * k));
+    const css = (v) => "#" + v.map((x) => x.toString(16).padStart(2, "0")).join("");
+    P.body.forEach((h, k) => { Object.assign(COL[k], { body: h, tint: css(mix(h, 255, 0.55)), frill: css(mix(h, 255, 0.3)), ink: css(mix(h, 0, 0.62)), halo: mix(h, 255, 0.15).join(",") }); });
+  })();
   const MARKS = ["heart", "star", "diamond", "moon", "triangle", "drop"];
   const ROCK = 6, BURST = 7, RAINBOW = 8;
 
@@ -441,7 +458,7 @@ window.TL_ART = (() => {
     ell(c, cx - gap - 4 * k, y + 5.2 * k, 3.6 * k, 2.4 * k); c.fillStyle = CHEEK; c.fill();
     ell(c, cx + gap + 4 * k, y + 5.2 * k, 3.6 * k, 2.4 * k); c.fillStyle = CHEEK; c.fill();
     if (mouth === "smile") {
-      if (m > 0.08) { ell(c, cx, y + 6 * k, (1.6 + 1.6 * m) * k, (1.8 + 2 * m) * k); c.fillStyle = "#c9675f"; c.fill(); c.lineWidth = 1.8; c.strokeStyle = O; c.stroke(); }
+      if (m > 0.08) { ell(c, cx, y + 5.6 * k, (1.3 + 0.9 * m) * k, (1.5 + 1.1 * m) * k); c.fillStyle = "#c9675f"; c.fill(); c.lineWidth = 1.8; c.strokeStyle = O; c.stroke(); }
       else { c.beginPath(); c.moveTo(cx - 2.8 * k, y + 3.4 * k); c.quadraticCurveTo(cx, y + 6.6 * k, cx + 2.8 * k, y + 3.4 * k); c.lineWidth = 2; c.strokeStyle = O; c.lineCap = "round"; c.stroke(); }
     }
   }
@@ -500,34 +517,33 @@ window.TL_ART = (() => {
     // a lobed fin: a fleshy stalk swelling into a rounded paddle with a soft fringe of rays
     const lobe = (fx, fy, ang, L) => { c.save(); c.translate(fx, fy); c.rotate(ang);
       const path = () => { c.beginPath(); c.moveTo(0, -4); c.bezierCurveTo(L * 0.35, -4.5, L * 0.55, -9, L * 0.9, -8); c.quadraticCurveTo(L * 1.35, 0, L * 0.9, 8); c.bezierCurveTo(L * 0.55, 9, L * 0.35, 4.5, 0, 4); c.closePath(); };
-      inside(c, path, FIN, () => { ell(c, L * 0.42, 0, L * 0.2, 2.6); c.fillStyle = PATCH; c.fill();
-        c.strokeStyle = PATCH; c.lineWidth = 1.4; [-5, 0, 5].forEach((dy) => { c.beginPath(); c.moveTo(L * 0.72, dy * 0.6); c.lineTo(L * 1.18, dy * 1.2); c.stroke(); }); });
+      inside(c, path, FIN, () => { ell(c, L * 0.85, 0, L * 0.24, 4.2); c.fillStyle = PATCH; c.fill(); });
       c.restore(); };
     // the three-lobed tail: two big lobes and the little middle tuft
     c.save(); c.translate(-44, 0); c.rotate(sw);
-    rayFin(c, () => { c.beginPath(); c.moveTo(4, -5); c.quadraticCurveTo(-6, -10, -18, -22); c.quadraticCurveTo(-16, -9, -10, -2); c.closePath(); }, FIN, PATCH, [2, -4], [[-15, -18], [-11, -10]]);
-    rayFin(c, () => { c.beginPath(); c.moveTo(4, 5); c.quadraticCurveTo(-6, 10, -18, 22); c.quadraticCurveTo(-16, 9, -10, 2); c.closePath(); }, FIN, PATCH, [2, 4], [[-15, 18], [-11, 10]]);
+    rayFin(c, () => { c.beginPath(); c.moveTo(4, -5); c.quadraticCurveTo(-6, -10, -18, -22); c.quadraticCurveTo(-16, -9, -10, -2); c.closePath(); }, FIN, PATCH, [2, -4], []);
+    rayFin(c, () => { c.beginPath(); c.moveTo(4, 5); c.quadraticCurveTo(-6, 10, -18, 22); c.quadraticCurveTo(-16, 9, -10, 2); c.closePath(); }, FIN, PATCH, [2, 4], []);
     inside(c, () => { c.beginPath(); c.moveTo(-6, -3.5); c.lineTo(-17, -3.5); c.quadraticCurveTo(-25, 0, -17, 3.5); c.lineTo(-6, 3.5); c.closePath(); }, BODY, () => { ell(c, -17, 0, 4, 1.6); c.fillStyle = PATCH; c.fill(); });
     c.restore();
     lobe(-22, -15, -2.3 + sw, 16);   // second dorsal
     lobe(-22, 15, 2.3 - sw, 16);     // anal fin
     lobe(4, 17, 2.0 - sw * 2, 15);   // pelvic
+    lobe(14, 14, 2.2 + sw * 2, 13);   // pectoral, tucked behind the body
     // first dorsal: a fan with rays
-    rayFin(c, () => { c.beginPath(); c.moveTo(-6, -19); c.lineTo(-12, -34); c.quadraticCurveTo(0, -37, 9, -20); c.closePath(); }, FIN, PATCH, [0, -20], [[-9, -31], [-3, -33], [4, -27]]);
+    rayFin(c, () => { c.beginPath(); c.moveTo(-6, -19); c.lineTo(-12, -34); c.quadraticCurveTo(0, -37, 9, -20); c.closePath(); }, FIN, PATCH, [0, -20], [[-3, -32]]);
     // the chunky body with a lighter belly and pale speckles (gold when it glows)
-    const body = () => { c.beginPath(); c.moveTo(42, -1); c.bezierCurveTo(41, -19, 18, -23, -6, -21); c.bezierCurveTo(-30, -19, -45, -8, -47, 0);
-      c.bezierCurveTo(-45, 8, -30, 19, -6, 21); c.bezierCurveTo(18, 23, 41, 16, 42, -1); c.closePath(); };
+    const body = () => { c.beginPath(); c.moveTo(43, 0); c.bezierCurveTo(44, -22, 20, -25, -6, -22); c.bezierCurveTo(-30, -19, -45, -8, -47, 0);
+      c.bezierCurveTo(-45, 8, -30, 19, -6, 22); c.bezierCurveTo(20, 25, 44, 20, 43, 0); c.closePath(); };
     inside(c, body, BODY, () => {
       c.beginPath(); c.moveTo(-50, 9); c.quadraticCurveTo(0, 15, 46, 4); c.lineTo(46, 30); c.lineTo(-50, 30); c.closePath(); c.fillStyle = BELLY; c.fill();
-      const sp = [[-32, -7, 2.4], [-25, 5, 2], [-17, -13, 2.6], [-12, 1, 2.2], [-6, 12, 1.8], [-2, -8, 2.4], [6, 3, 2], [10, -15, 2], [16, 11, 1.6], [-37, 3, 1.8], [-21, -2, 1.6], [3, -16, 1.6]];
+      const sp = [[-33, -4, 3], [-24, 7, 2.8], [-18, -12, 3.4], [-8, 0, 3], [-4, -15, 2.6], [0, 13, 2.6], [5, -5, 2.4], [-14, 13, 2.2], [-38, 5, 2.2]];
       const lit = glow > 1.2;
       sp.forEach(([a, b, r]) => { if (glow > 0.2) { c.beginPath(); c.arc(a, b, r + 1.5 + glow * 0.5, 0, TAU); c.fillStyle = `rgba(255,240,200,${Math.min(0.22, 0.06 * glow)})`; c.fill(); }
         c.beginPath(); c.arc(a, b, r + (glow > 2 ? 0.4 : 0), 0, TAU); c.fillStyle = lit ? "#ffe9a3" : "#e3ebf8"; c.fill(); });
-      // the gill line
-      c.beginPath(); c.moveTo(18, -16); c.quadraticCurveTo(12, 0, 18, 16); c.strokeStyle = FIN; c.lineWidth = 2; c.stroke();
+      // the gill line, soft and short, behind the face
+      c.beginPath(); c.moveTo(9, -15); c.quadraticCurveTo(5, -4, 8, 6); c.strokeStyle = PATCH; c.lineWidth = 2.2; c.stroke();
     });
-    lobe(9, 9, 2.5 + sw * 2, 13);   // pectoral
-    houseFace(c, 25, -5, 6.6, 1.12, "smile", gulp);
+    houseFace(c, 21, -4, 8.5, 1.45, "smile", gulp);
     c.restore();
   }
 
@@ -552,13 +568,13 @@ window.TL_ART = (() => {
         if (glow > 0.2) { c.fillStyle = `rgba(220,235,255,${Math.min(0.3, 0.08 * glow)})`; c.beginPath(); c.arc(a, b, 4 + glow * 1.2, 0, TAU); c.fill(); } }
     });
     // the head: a rounded snout, its pale cheek, and the tall red plume
-    const pl = [[-0.95, 26], [-1.2, 33], [-1.45, 29], [-1.7, 22]];
-    pl.forEach(([a, L], i) => { const ang = a + Math.sin(t * 1.8 + i) * 0.08, ex = -2 + Math.cos(ang) * L, ey = -8 + Math.sin(ang) * L;
-      c.beginPath(); c.moveTo(-2, -8); c.quadraticCurveTo(-2 + Math.cos(ang + 0.4) * L * 0.6, -8 + Math.sin(ang + 0.4) * L * 0.6, ex, ey);
+    const pl = [[-0.95, 26], [-1.2, 33], [-1.45, 29], [-1.7, 22]], PX = 0, PY = -14;
+    pl.forEach(([a, L], i) => { const ang = a + Math.sin(t * 1.8 + i) * 0.08, ex = PX + Math.cos(ang) * L, ey = PY + Math.sin(ang) * L;
+      c.beginPath(); c.moveTo(PX, PY); c.quadraticCurveTo(PX + Math.cos(ang + 0.4) * L * 0.6, PY + Math.sin(ang + 0.4) * L * 0.6, ex, ey);
       c.strokeStyle = O; c.lineWidth = 3.2 + FW * 2; c.stroke(); c.strokeStyle = i % 2 ? RED2 : RED; c.lineWidth = 3.2; c.stroke(); });
-    glowDot(c, -2 + Math.cos(-1.2) * 33, -8 + Math.sin(-1.2) * 33, 3, "255,140,120", glow);
-    inside(c, () => ell(c, 4, 0, 16, 12), SILVER, () => { ell(c, 6, 8, 15, 6); c.fillStyle = PALE; c.fill(); });
-    houseFace(c, 7, -2.5, 4.8, 0.82, "smile", gulp);
+    glowDot(c, PX + Math.cos(-1.2) * 33, PY + Math.sin(-1.2) * 33, 3, "255,140,120", glow);
+    inside(c, () => ell(c, 7, -1, 21, 17), "#bfcde0", () => { ell(c, 9, 12, 20, 8); c.fillStyle = PALE; c.fill(); });
+    houseFace(c, 10, -2, 7.5, 1.15, "smile", gulp);
     c.restore();
   }
   const FISH = { angler, coelacanth, oarfish };
@@ -571,6 +587,6 @@ window.TL_ART = (() => {
     return cv.toDataURL("image/png");
   }
 
-  return { COL, MARKS, ROCK, BURST, RAINBOW, O, cb, setMarks, lantern, burst, rainbow, rock, cell, halo, haloOf, drawCell, drawHalo, sprite,
+  return { COL, PALETTES, MARKS, ROCK, BURST, RAINBOW, O, cb, setMarks, lantern, burst, rainbow, rock, cell, halo, haloOf, drawCell, drawHalo, sprite,
     scene, water, line, snow, ventRings, launcher, cradle, swapArrows, fish, FISH, coral, vent, cucumber, snail, seastar, pictureURL, wob };
 })();
