@@ -284,7 +284,7 @@
     const d = S.e.d, last = S.e.di === S.e.n.deliveries.length - 1;
     $("dPic").innerHTML = envelopeSvg(stars);
     $("dTitle").textContent = "Delivered!";
-    $("dInfo").textContent = `${S.throws} ${S.throws === 1 ? "throw" : "throws"} · par ${d.par}`;
+    $("dInfo").textContent = `${S.throws} ${S.throws === 1 ? "throw" : "throws"} · par ${d.par}` + (S.throws === 1 && d.par > 1 ? " · straight in!" : S.throws < d.par ? " · under par!" : "");
     const b = save.best[d.id];
     $("dBest").textContent = prevBest != null && S.throws < prevBest ? `A new best! (was ${prevBest})` : `Best: ${b} ${b === 1 ? "throw" : "throws"}`;
     $("dNext").textContent = last ? (nextHood() ? "Next neighbourhood" : "Neighbourhoods") : "Next delivery";
@@ -440,7 +440,7 @@
     }
     cx.save(); cx.globalAlpha = alpha; cx.translate(x, y); cx.rotate(a);
     if (face < 0) cx.scale(1, -1);   // a plane flying left is drawn mirrored top to bottom (it rotated half a turn), so its top stays up
-    ART.plane(cx, kind, 46, flap);
+    ART.plane(cx, kind, 60, flap);
     cx.restore();
   }
   function drawAim() {

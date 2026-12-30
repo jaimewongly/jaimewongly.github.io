@@ -432,17 +432,18 @@ window.PPP_ART = (() => {
   // ---------- wind ribbons and hoops ----------
   // a ribbon: three dashed lines along its path, flowing the way the wind blows (warm air is peach, breezes cream)
   function ribbon(c, R, t, glow) {
-    const pts = R.r.pts, col = R.r.warm ? "#ffcf9e" : "#f7fbf8", hw = R.hw;
+    const pts = R.r.pts, col = R.r.warm ? "#f6b57a" : "#fffaf3", hw = R.hw;
     c.save(); c.lineCap = "round"; c.lineJoin = "round";
     // the band, very faint, so you can see where the wind is
-    c.globalAlpha = glow ? 0.26 : 0.16; c.lineWidth = hw * 2; c.strokeStyle = R.r.warm ? "#ffd9b0" : "#ffffff";
-    c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke();
+    const path = () => { c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); };
+    c.globalAlpha = glow ? 0.2 : 0.12; c.lineWidth = hw * 2 + 6; c.strokeStyle = R.r.warm ? "#e8a36b" : "#7fb4cf"; path(); c.stroke();
+    c.globalAlpha = glow ? 0.42 : 0.32; c.lineWidth = hw * 2; c.strokeStyle = R.r.warm ? "#ffd9b0" : "#fffaf3"; path(); c.stroke();
     c.globalAlpha = 0.9;
     [-0.55, 0, 0.55].forEach((off, j) => {
       c.beginPath();
       R.segs.forEach((g, i) => { const nx = -g.ty * hw * off, ny = g.tx * hw * off; if (!i) c.moveTo(g.ax + nx, g.ay + ny); c.lineTo(g.bx + nx, g.by + ny); });
       c.setLineDash([16, 22]); c.lineDashOffset = -t * (R.s > 700 ? 90 : 60) - j * 13;
-      c.lineWidth = 3.2; c.strokeStyle = col; c.stroke();
+      c.lineWidth = 4; c.strokeStyle = col; c.stroke();
     });
     c.setLineDash([]); c.restore();
   }
