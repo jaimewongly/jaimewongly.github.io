@@ -51,4 +51,10 @@ All of it lives in `arcade/`. Every file's top comment is its full API; read it 
 - The aquarium goes on under the deep's shelf with the Trench Lights friends (twilight, midnight, the trench): their spots are
   `DEEP_HOME_ALL` in `arcade/js/museum-aqua.js`, their drawings the game's own `trench-lights/js/creatures*.js`
   ([sea-creatures.md](sea-creatures.md)).
+- **Every collection counts out of 100** (Jaime, 2026-12-30; the Cafe's cupcakes are 11): the Aquarium 100 (11 Two by
+  Two sea friends + 89 Trench Lights friends; the two secret Two by Two tiers add on top once found, by the secret-tier
+  rule), the Bug Zoo 100 beetles, the Conservatory 100 plants, and the Dinosaur Hall 100 CREATURES (Hoodoo Digs' 6
+  dinosaurs + Strata's 94, each counted when all its pieces are found: `MUSEUM_DATA.creatures()`; the pieces, fossils
+  and gems still show inside the hall and its book). Hall cards, statues, room signs and the books all use `count()`.
+  Adding a creature to a game changes the total: keep it at 100 or tell Jaime.
 - Plaques reuse the menu-page look. Bug Zoo bugs live behind glass (that's the one place bugs are welcome).
