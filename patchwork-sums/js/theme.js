@@ -82,23 +82,138 @@
   // the puzzle book (navy cover, burgundy ribbon) with the pencil on top; x from 70 to 156, standing on y = 84
   const book = `<path d="M76,62 H150 C154,62 156,64 156,68 V84 H76 C72,84 70,82 70,78 V68 C70,64 72,62 76,62 Z" fill="#2f4479"/><path d="M84,67 H156 V79 H84 C80,79 80,67 84,67 Z" fill="#fffaf3"/><path d="M92,73 H150" stroke="#d9cdb8" stroke-width="1.5"/><path d="M132,79 V100 L137,95 L142,100 V79 Z" fill="#ae4650"/>` +
     `<g transform="translate(84 54) rotate(-4)"><path d="M0,0 H50 V8 H0 Z" fill="#ebc452"/><path d="M50,0 L62,4 L50,8 Z" fill="#f6dfc0"/><path d="M-8,0 H0 V8 H-8 Z" fill="#e59aa3"/></g>`;
-  // The shop counter the game sits at, drawn 375 wide (the counter runs on past both edges). On a phone only its two
-  // ends show past the buttons, so the blend's tin stands at the left end and the cup at the right. Matcha (the
-  // Master blend) brings out the dragon kettle in place of the plant.
-  const scene = (key) => {
+  // ---------- the tea shop around the board (glow-up 2, 2026-12-29) ----------
+  // The board stays plain and calm (the old quilt board was too busy to read); the patchwork lives in the room:
+  // the patchwork tea cosy on the counter's teapot. Teapots from the house prop collection (house/js/props.js).
+  const LINEN = "#fbf4e4";
+  const PR = (name, o) => (window.HOUSE_PROPS ? window.HOUSE_PROPS.svg(name, o) : "");
+  const OAK = "#c48e58", OAK2 = "#a8743f", OAK3 = "#d8a874";
+  // a wall shelf from x0 to x1, its top at y, on two little brackets
+  const shelf = (x0, x1, y, brackets) => brackets.map((bx) => `<path d="M${bx - 4},${y + 6} H${bx + 4} V${y + 10} C${bx + 4},${y + 15} ${bx - 1},${y + 19} ${bx - 4},${y + 19} Z" fill="${OAK2}" ${S(1.8)}/>`).join("") +
+    `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="7" rx="1.5" fill="${OAK}" ${S(2)}/><path d="M${x0 + 2},${y + 2.2} H${x1 - 2}" stroke="${OAK3}" stroke-width="1.4" stroke-linecap="round"/>`;
+  // the shop window: an arched sash with a view of the hills, tied-back curtains and a sill. cx = middle, top = the arch's top, y1 = the sill
+  const shopWindow = (cx, top, y1, w) => {
+    const x0 = cx - w / 2, x1 = cx + w / 2, r = w / 2, spring = top + r;
+    const arch = `M${x0},${y1} V${spring} A${r},${r} 0 0 1 ${x1},${spring} V${y1} Z`;
+    const glass = `M${x0 + 6},${y1 - 4} V${spring} A${r - 6},${r - 6} 0 0 1 ${x1 - 6},${spring} V${y1 - 4} Z`;
+    const curtain = (side) => {
+      const ox = side < 0 ? x0 - 7 : x1 + 7, ix = side < 0 ? x0 + 15 : x1 - 15, tie = y1 - 30;
+      return `<path d="M${ox},${spring - 14} H${ix} C${ix},${tie - 22} ${ox + side * -4},${tie - 6} ${ox + side * -3},${tie} C${ox + side * -8},${tie + 12} ${ox + side * -2},${y1 - 6} ${ox},${y1 + 2} Z" fill="#ae4650" ${S(2)}/>` +
+        `<path d="M${ox + side * -6},${spring - 6} C${ox + side * -9},${tie - 20} ${ox + side * -6},${tie - 8} ${ox + side * -5},${tie - 3}" fill="none" stroke="#c76470" stroke-width="2" stroke-linecap="round"/>` +
+        `<rect x="${ox + side * -3 - 5}" y="${tie - 3}" width="10" height="6" rx="3" fill="${GOLD}" ${S(1.6)}/>`;
+    };
+    return `<path d="${arch}" fill="#f7ecd2" ${S(2.2)}/>` +
+      `<clipPath id="${uid}glass"><path d="${glass}"/></clipPath><g clip-path="url(#${uid}glass)">` +
+      `<rect x="${x0}" y="${top}" width="${w}" height="${y1 - top}" fill="#bfe0e2"/>` +
+      `<path d="M${x0 + 14},${top + 26} h18 a5,5 0 0 0 -9,-5 a6,6 0 0 0 -9,5 Z" fill="#eef6f2"/>` +
+      `<path d="M${x0},${y1 - 30} C${cx - 28},${y1 - 46} ${cx + 4},${y1 - 44} ${x1},${y1 - 28} V${y1} H${x0} Z" fill="#a5c891"/>` +
+      `<path d="M${x0},${y1 - 16} C${cx - 12},${y1 - 34} ${cx + 22},${y1 - 26} ${x1},${y1 - 20} V${y1} H${x0} Z" fill="#7fae6e"/>` +
+      `</g><path d="${glass}" fill="none" ${S(2)}/>` +
+      `<path d="M${cx},${top + 6} V${y1 - 4} M${x0 + 6},${spring + 8} H${x1 - 6}" fill="none" stroke="${O}" stroke-width="5.4" stroke-linecap="round"/>` +
+      `<path d="M${cx},${top + 6} V${y1 - 4} M${x0 + 6},${spring + 8} H${x1 - 6}" fill="none" stroke="#f7ecd2" stroke-width="2.6" stroke-linecap="round"/>` +
+      curtain(-1) + curtain(1) +
+      `<path d="M${x0 - 10},${spring - 18} H${x1 + 10}" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M${x0 - 10},${spring - 18} H${x1 + 10}" stroke="${GOLD}" stroke-width="2" stroke-linecap="round"/>` +
+      `<circle cx="${x0 - 12}" cy="${spring - 18}" r="3.4" fill="${GOLD}" ${S(1.6)}/><circle cx="${x1 + 12}" cy="${spring - 18}" r="3.4" fill="${GOLD}" ${S(1.6)}/>` +
+      `<rect x="${x0 - 9}" y="${y1}" width="${w + 18}" height="7" rx="2" fill="#f7ecd2" ${S(2)}/>`;
+  };
+  // a patch of fabric with a small print (little dots, florets or sprigs; never stripes, checks or gingham), clipped to d
+  let cosyN = 0, uid = "ts_";   // uid keeps the ids of each drawn copy apart (the menu and the game both draw the shop)
+  const patch = (d, base, print, kind) => {
+    const id = uid + "p" + (cosyN++);
+    let dots = "";
+    for (let y = -46; y < 4; y += 7) for (let x = -34; x < 34; x += 8) {
+      const px = x + ((y / 7) & 1 ? 4 : 0), py = y;
+      dots += kind === 0 ? `<circle cx="${px}" cy="${py}" r="1.15" fill="${print}"/>`
+        : kind === 1 ? [0, 72, 144, 216, 288].map((a) => `<circle cx="${px}" cy="${py - 1.1}" r=".9" fill="${print}" transform="rotate(${a} ${px} ${py})"/>`).join("")
+        : `<path d="M${px - 1.8},${py + .8} C${px - 1},${py - 1.4} ${px + 1},${py - 1.4} ${px + 1.8},${py - .8}" fill="none" stroke="${print}" stroke-width="1.1" stroke-linecap="round"/>`;
+    }
+    return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${base}"/><g clip-path="url(#${id})">${dots}</g>`;
+  };
+  // a stack of folded patchwork quilts (the menu's high shelf): each fold is four printed patches with stitched seams
+  const quilts = () => {
+    const cols = [["#e59aa3", "#fff1ea", 1], ["#a9cbe0", "#fffaf0", 0], ["#f6d77a", "#fffaf0", 1], ["#a9cfa0", "#5f9a58", 2]];
+    let out = "";
+    [0, 1, 2].forEach((k) => {
+      const y = -11 * (k + 1), x0 = -24 + k * 1.5, w = 48 - k * 3, pw = w / 4;
+      for (let j = 0; j < 4; j++) {
+        const c = cols[(j + k) % 4];
+        out += patch(`M${x0 + j * pw},${y} h${pw} v11 h${-pw} Z`, c[0], c[1], c[2]);
+      }
+      out += `<path d="${[1, 2, 3].map((j) => `M${x0 + j * pw},${y + 2} v7`).join(" ")}" stroke="${O}" stroke-width="1.2" stroke-dasharray="2 1.8" stroke-linecap="round"/>` +
+        `<rect x="${x0}" y="${y}" width="${w}" height="11" rx="4.5" fill="none" ${S(2)}/>`;
+    });
+    return out;
+  };
+  // the teapot in its patchwork tea cosy: a quilted dome of four printed patches with stitched seams and a gold pompom,
+  // the spout and handle poking out. Stands on 0,0, x from -36 to 34.
+  const cosyPot = () => {
+    return `<path d="M-22,-10 C-30,-12 -32,-20 -36,-26" fill="none" stroke="${O}" stroke-width="7.4" stroke-linecap="round"/><path d="M-22,-10 C-30,-12 -32,-20 -36,-26" fill="none" stroke="${CHINA}" stroke-width="3.6" stroke-linecap="round"/>` +
+      tube("M23,-24 C35,-24 36,-8 23,-8", CHINA, 3, 7.2) +
+      `<path d="M-18,-2 H18 L16,1 H-16 Z" fill="${CHINA}" ${S(1.8)}/>` +
+      patch("M-30,-50 H0 C-2,-36 -2,-28 -1,-19 C-10,-19.6 -20,-18.4 -30,-16 Z", "#e59aa3", "#fff1ea", 1) +
+      patch("M0,-50 H30 V-16 C20,-18.4 10,-19.6 1,-19 C2,-28 2,-36 0,-50 Z", "#f6d77a", "#fffaf0", 0) +
+      patch("M-30,-16 C-20,-18.4 -10,-19.6 -1,-19 C-1.4,-12 -1,-6 0,4 H-30 Z", "#a9cfa0", "#5f9a58", 2) +
+      patch("M30,-16 C20,-18.4 10,-19.6 1,-19 C1.4,-12 1,-6 0,4 H30 Z", "#a9cbe0", "#fffaf0", 1);
+  };
+  const cosy = () => {
+    const dome = "M-25,-2 C-27,-24 -16,-40 0,-40 C16,-40 27,-24 25,-2 Z";
+    const id = uid + "dome";
+    const inner = cosyPot();
+    // the spout, handle and foot first, then the four patches clipped to the dome
+    const cut = inner.indexOf("<clipPath");
+    return inner.slice(0, cut) + `<clipPath id="${id}"><path d="${dome}"/></clipPath><g clip-path="url(#${id})">${inner.slice(cut)}</g>` +
+      `<path d="M0,-40 C-2,-28 -2,-14 0,-2 M-26,-17 C-12,-21 12,-21 26,-17" fill="none" stroke="${O}" stroke-width="1.5" stroke-dasharray="3 2.6" stroke-linecap="round"/>` +
+      `<path d="${dome}" fill="none" ${S(2.2)}/><path d="M-25,-2 H25" ${S(2.2)}/>` +
+      `<circle cx="0" cy="-42.5" r="5" fill="${GOLD}" ${S(2)}/><path d="M-2,-44 l1.5,1.5 M1.6,-43.4 l.6,2" stroke="${GOLD2}" stroke-width="1.1" stroke-linecap="round"/>`;
+  };
+  // The tea shop behind the game, drawn 375 wide with the counter top at y = 100 (the counter, shelves and wallpaper run on
+  // past both edges, so a wider screen shows more shop). On a phone only the strip round Start over shows: the window at
+  // the left (its top behind the buttons), the shelf with the blend's tin and a teapot at the right, and on the counter the
+  // patchwork-cosy teapot, the cookie and the cup. The window and shelves are the "wall" group: game.js lowers the strip, or
+  // leaves the wall out, when a long helper bubble pushes Start over down onto them; the "mid" group (the cosy teapot and
+  // the cup, right under the button) goes too when even that is not enough. Matcha (the Master blend) puts the dragon kettle on the shelf.
+  let sceneN = 0;
+  const scene = (key, tall) => {
     const t = TINS[key] || TINS.easy, L = (window.THEME.levels.find((x) => x.key === key) || window.THEME.levels[0]);
     const master = key === "master";
-    return `<svg viewBox="0 0 375 150" aria-hidden="true">
+    uid = "ts" + (sceneN++) + "_";
+    // the menu has room for more wall: a high shelf with the folded quilts and more teapots
+    const high = tall ? `${shelf(-420, 795, -66, [-300, -120, 30, 345, 500, 680])}
+  ${PR("teapot", { x: -20, y: -66, size: 36, variant: 2 })}
+  <g transform="translate(46 -66) scale(1.35)">${quilts()}</g>
+  ${PR("teapot", { x: 116, y: -66, size: 42, variant: 0 })}
+  ${PR("posy", { x: 160, y: -66, size: 36, variant: 2 })}
+  ${PR("teapot", { x: 204, y: -66, size: 42, variant: 1 })}
+  ${PR("teacup", { x: 246, y: -66, size: 32, variant: 2 })}
+  <g transform="translate(310 -66) scale(1.35)">${quilts()}</g>
+  ${PR("teapot", { x: 364, y: -66, size: 34, variant: 0 })}` : "";
+    return `<svg viewBox="0 ${tall ? -116 : -60} 375 ${tall ? 266 : 210}" aria-hidden="true">${high}
+  <g class="wall">${shelf(-420, -8, 36, [-330, -170, -30])}
+  ${PR("teapot", { x: -36, y: 36, size: 38, variant: 1 })}
+  ${PR("posy", { x: -80, y: 36, size: 34, variant: 1 })}
+  ${PR("teapot", { x: -126, y: 36, size: 40, variant: 0 })}
+  ${PR("mug", { x: -172, y: 36, size: 30, variant: 1 })}
+  ${shopWindow(58, 16, 94, 84)}
+  ${shelf(262, 800, 52, [284, 362, 560, 700])}
+  <g transform="translate(290 52)">${tin(t[0], L.em, t[1])}</g>
+  ${master ? `<g transform="translate(352 52) scale(.78)">${dragonPot()}</g>` : PR("teapot", { x: 332, y: 52, size: 36, variant: 2 })}
+  ${master ? "" : PR("teapot", { x: 368, y: 52, size: 30, variant: 1 })}
+  ${PR("teacup", { x: 404, y: 52, size: 28, variant: 1 })}
+  ${PR("teapot", { x: 420, y: 52, size: 38, variant: 0 })}
+  ${PR("posy", { x: 466, y: 52, size: 34, variant: 0 })}
+  ${PR("teapot", { x: 512, y: 52, size: 40, variant: 1 })}</g>
   <rect x="-2000" y="100" width="4375" height="50" fill="#b9794a"/>
   <rect x="-2000" y="100" width="4375" height="9" fill="#fbf1dc"/>
   <path d="M-2000,109 H2375" stroke="${O}" stroke-width="2"/>
   <path d="M-2000,100 H2375" stroke="${O}" stroke-width="2"/>
-  <g transform="translate(31 100) scale(1.36)">${tin(t[0], L.em, t[1])}</g>
-  ${master ? `<g transform="translate(103 100) scale(1.12)">${dragonPot()}</g>` : `<g transform="translate(40 100) scale(1.12) translate(0 -84)" ${G}>${plant}</g>`}
-  <g transform="translate(${master ? 78 : 62} 100) scale(${master ? 0.92 : 1}) translate(0 -84)" ${G}>${book}</g>
-  <g transform="translate(250 100) scale(1.1)">${cookie}</g>
-  <g transform="translate(327 100)">${chinaCup()}</g>
-  <path d="M327,50 C319,43 335,37 327,29 C322,24 325,19 328,17" fill="none" stroke="#d9c7a3" stroke-width="2.6" stroke-linecap="round"/>
+  ${PR("posy", { x: 26, y: 100, size: 30, variant: 2 })}
+  <g class="mid"><g transform="translate(146 100)">${cosy()}</g>
+  <g transform="translate(234 100)">${chinaCup()}</g></g>
+  <g transform="translate(330 100) scale(1.05)">${cookie}</g>
+  ${PR("cake-stand", { x: -70, y: 100, size: 44, variant: 0 })}
+  ${PR("tea-bowl", { x: -140, y: 100, size: 30, variant: 0 })}
+  ${PR("cookie", { x: 410, y: 100, size: 30, variant: 0 })}
+  ${PR("teacup", { x: 470, y: 100, size: 34, variant: 0 })}
 </svg>`;
   };
 
@@ -150,16 +265,9 @@
 
     // the shop counter behind the game: scene(blend key) draws it with that blend's tin
     scene,
-    // The cages are patches: four light tints per blend, so cages that touch never share one. The tints mean nothing
-    // in the puzzle. Each stays very light (the pencil notes and the numbers must stay crisp) and the four differ in
-    // hue AND a little in lightness, so they also tell apart for colour-blind players. game.js makes the deeper
-    // shade of each for the row, column and box highlight.
-    patches: {
-      easy: ["#d3eccf", "#fdf0b8", "#f9dccb", "#dce8f4"],     // Mint: mint leaf, butter, peach, sky
-      medium: ["#fdeaa6", "#fffaf0", "#d9ebcb", "#f8d9c8"],   // Chamomile: its yellow heart, white petals, stem green, peach
-      hard: ["#fdee9c", "#deedc0", "#f9d9c4", "#dde9f3"],     // Lemon: lemon, lime, peach, sky
-      expert: ["#d9e2f1", "#f8e6c2", "#f3d9d2", "#dcecd6"],   // Earl Grey: grey-blue, milky tea, dusty rose, bergamot green
-      master: ["#cfe8bb", "#faedc0", "#f3dccb", "#dbe9e6"],   // Matcha: matcha, cream, tea-bowl clay, pale celadon
-    },
+    // The board's squares (game.js still takes four per blend, one per cage colour). Since glow-up 2 (2026-12-29) every
+    // cage is the same plain linen: the old quilt board's tints and prints made it hard to read, so the patchwork lives
+    // in the room instead. game.js makes the deeper shade for the row, column and box highlight.
+    patches: Object.fromEntries(["easy", "medium", "hard", "expert", "master"].map((k) => [k, Array(4).fill(LINEN)])),
   };
 })();

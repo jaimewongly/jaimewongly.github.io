@@ -16,6 +16,10 @@ same common item (a strawberry, a teacup) must look the same everywhere too.
 - **Never draw a cast friend from scratch** in a game. Load `../dress-up/js/visit.js`, or for a few fixed friends,
   bake their usual look with a small bake tool in the game's `tools/` (Bath Time's `bake-friends.html`).
 - Names are fixed; take them from `closet.js`. Check `tools/smoke/friends.py` after any change.
+- **Visiting friends wear their closet outfits (Jaime's rule, 2026-12-29).** Any game where friends come by
+  (customers, guests, players, a visitor at the counter) draws them live through `visit.js` in the outfit the player
+  picked in the Dress-Up Closet. A baked usual look is only a stand-in until visit.js loads (Beetle Match and Snug
+  Lunch do this). Just a Splash first shipped with baked looks only, and Jaime noticed.
 - **Retired friends: never use them in new work.** **Mochi**, the orange cat, retired 2026-12-24 (Jaime prefers Luigi): use Luigi or Lenteja instead. Old files and tools may still mention Mochi for old saves; that's not a sign she's in the cast. (A new golf world nearly shipped with her as caddie on 2026-12-29.)
 
 ## Size and shape (the house body)
@@ -38,6 +42,8 @@ same common item (a strawberry, a teacup) must look the same everywhere too.
   Shared ids make chin lines and paws vanish when two friends are on one page.
 
 ## Outfits (the Dress-Up Closet)
+
+How to draw and fit a garment (anchors, layers, the favourites, the anatomy checklist): [clothes.md](clothes.md).
 
 The formula: pieces each friend already wears, in new solid colours; patterns only where a game already draws
 them. Saves go to the shared key `cozy.wardrobe`. A new shared hat, glasses or held item must be checked on every

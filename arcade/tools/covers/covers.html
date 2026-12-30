@@ -161,7 +161,7 @@ const CTHEME = {
   "circuit-trace": { w: "#c8e5df", i: "#a3dbd0", m: lay("chip", "pad") },   // card #b8e0d8
   "fish-tanks": { w: "#bfe1ee", i: "#95d3e9", m: lay("fish", "bubble") },   // card #c0dde8
   "hive-five": { w: "#f7e3a8", i: "#efd087", T: 150, m: [["flower", 36, 38, 0, .9], ["spark", 110, 34, 0, .8], ["dot", 74, 76], ["flower", 108, 108, 20, .8], ["spark", 38, 114, 0, .7]] },   // card #f7e3a1
-  "teacup-cryptics": { w: "#eaada9", i: "#e7847e", m: lay("cup", "leaf") },   // card #e7b9b6
+  "teacup-cryptics": { w: "#eba896", i: "#df927e", m: lay("cup", "leaf") },   // card #e8bcb0
   "sweet-sleuth": { w: "#edd5c5", i: "#e7ba9d", m: lay("bonbon", "star") },   // card #e8cdba
   "little-constellations": { w: "#7a6caa", i: "#887bb6", g: "#a397cc", T: 140, m: [["spark", 32, 34, 0, 1], ["dot", 98, 26, 0, 1, "g"], ["star", 104, 96, 12, .8], ["dot", 30, 108], ["spark", 70, 70, 0, .55, "g"], ["dot", 120, 58, 0, .7]] },   // card #d4c8ea  DARK
   "sparkle-swap": { w: "#cdd6f3", i: "#a4b5ef", m: lay("gem", "spark") },   // card #c2cbeb
@@ -178,7 +178,7 @@ const CTHEME = {
   "mole-pop": { w: "#c9e1ab", i: "#b4d391", m: lay("clover", "sprout", "flower") },   // card #cae3b5
   "fours-company": { w: "#f8d9b9", i: "#f9c28b", m: lay("four", "heart") },   // card #f4d1af
   "galaxies": { w: "#f4cdcf", i: "#f0a3a8", m: lay("imp", "swirl") },   // card #efc3c6
-  "patchwork-sums": { w: "#d5e4c8", i: "#bddaa4", m: lay("button", "stitch") },   // card #cddfbe
+  "patchwork-sums": { w: "#568c77", i: "#7fae98", T: 140, m: lay("cup", "flower") },   // card #bbddd0  DARK
   "little-pinball": { w: "#f6d1cb", i: "#f3aba0", m: lay("star", "marble") },   // card #f0c8c2
   "parcel-post": { w: "#ebcdb2", i: "#e7b488", m: lay("stamp", "bow") },   // card #e9caaf
   "cake-stacks": { w: "#f7eeba", i: "#f8e78c", m: lay("cake", "cherry") },   // card #f4e9a9
@@ -202,7 +202,7 @@ const CTHEME = {
   "carousel": { w: "#cfdaf2", i: "#a7bcec", m: lay("star", "bulb") },   // card #c6d1ec
   "balloon-heights": { w: "#cbe7f1", i: "#a2d8ec", m: lay("balloon", "cloud") },   // card #c1e0eb
   "carrot-patch": { w: "#cae5bd", i: "#aede96", m: lay("carrot", "clover") },   // card #c5e1b7
-  "kakuro": { w: "#c9e3d6", i: "#a6d9bf", m: lay("dumpling", "leaf") },   // card #bfdecf
+  "kakuro": { w: "#a8452f", i: "#bc5940", g: "#e3ab5c", T: 136, m: lay("dumpling", "leaf") },   // card #e7c5b6  DARK
   "double-bubble-frosting": { w: "#f5d0de", i: "#f2a6c2", m: lay("cupcake", "heart") },   // card #f1c6d6
   "marble-run": { w: "#e4d1eb", i: "#d4ace2", m: lay("gear", "marble", "bell") },   // card #e0cae7
   "stained-glass": { w: "#cfd5ed", i: "#a9b5e5", m: lay("pane", "gem") },   // card #c8cfea
@@ -217,6 +217,7 @@ const CTHEME = {
   "tide-pools": { w: "#f0dfc1", i: "#edcd97", m: lay("shell", "fish") },   // card #e9d6b4
   "paper-plane-post": { w: "#f5d6c2", i: "#f3bb95", m: lay("plane", "cloud") },   // card #f1d1bb
   "trench-lights": { w: "#c6d4e7", i: "#a1bbde", m: lay("jelly", "spark") },   // card #bbcadd
+  "just-a-splash": { w: "#b4505b", i: "#c4666f", g: "#e39a9c", T: 136, m: lay("cup", "raindrop") },   // card #e6a7ae  DARK
   "music-box": { w: "#c6e5e7", i: "#a1dcde", m: lay("note", "dot") },   // card #c0e1e3
   "clockwork-workshop": { w: "#6a2c35", i: "#86414b", g: "#b87a3e", T: 136, m: lay("gear", "dot") },   // card #e3c6bf  DARK
 };
@@ -628,6 +629,7 @@ if (C === "hive-five") {
 //   tide-pools     boards/tide-pools.png: from tide-pools/tools/cover-board.html (a small Medium beach part way, the tide coming up), 330 high at x 292
 //   trench-lights  boards/trench-lights.png: from trench-lights/tools/cover-board.html (a Medium dive part way, a coelacanth drifting past, the aim guide banking off the wall), 330 high at x 292
 //   paper-plane-post boards/paper-plane-post.png: from paper-plane-post/tools/cover-board.html (Rooftops 3, the Glider riding the warm wind up to the open window), 316 high at x 290
+//   just-a-splash  boards/just-a-splash.png: from just-a-splash/tools/cover-board.html (a Medium order part way, one jug pouring into another, Capy at the counter), 330 high at x 292
 //   clockwork-workshop boards/clockwork-workshop.png: from clockwork-workshop/tools/cover-board.html (a small Medium wall, two gears still to place), 318 square at x 287
 const NEWER = { "marble-run": [330, 270, 25], "stained-glass": [330, 270, 30, "shaped"], "jazz-jam": [392, 318, 26],
   "trail-ride": [330, 290, 25], "bath-time": [318, 287, 40, "shaped"], "orbit-cipher": [318, 280, 34, "shaped"], "snail-mail": [318, 287, 40, "shaped"],
@@ -639,6 +641,8 @@ const NEWER = { "marble-run": [330, 270, 25], "stained-glass": [330, 270, 30, "s
   "paper-plane-post": [316, 290, 28],
   "clockwork-workshop": [318, 287, 34],
   "trench-lights": [330, 292, 26] };
+  "just-a-splash": [330, 292, 26],
+  "clockwork-workshop": [318, 287, 34] };
 const INK = O, LEAD = "#1f1a22";
 // a little four-colour pane of stained glass, held up in the friend's right paw (closet units)
 function pane() {
@@ -791,6 +795,14 @@ if (NEWER[C]) {
         `<path d="M40 40C44 0 90 -30 140 -26C176 -22 196 4 192 34C182 22 168 22 160 32C150 18 132 18 124 30C112 16 92 16 84 30C74 18 52 20 40 40Z" fill="${L}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>` +
         `<path d="M48 34C80 -4 130 -16 184 24" fill="none" stroke="${LD}" stroke-width="4" stroke-linecap="round"/><path d="M84 8L90 26M112 -4L120 22M142 -6L148 20M166 6L168 24" stroke="${LD}" stroke-width="3" stroke-linecap="round"/>`;
       castArt(CAST.gator.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/(<svg[^>]*>)/, "$1" + held));
+    } else if (C === "just-a-splash") {
+      // Pepper, bare, holding up a little glass jug of tea in her right paw (the game's own glass and tea colours)
+      const held = `<g transform="translate(164 214) rotate(-8)" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round">` +
+        `<path d="M-14 -40C-30 -42 -32 -14 -14 -14" fill="none" stroke-width="10"/><path d="M-14 -40C-30 -42 -32 -14 -14 -14" fill="none" stroke="#c4d6d2" stroke-width="4.5"/>` +
+        `<path d="M-16 -48H14L22 -54L19 -42L16 0Q15 4 11 4H-11Q-15 4 -16 0Z" fill="#e4eeea" stroke-width="4.5"/>` +
+        `<path d="M-15.4 -24H15.6L16 0Q15 4 11 4H-11Q-15 4 -16 0Z" fill="#c8742c" stroke-width="3"/><path d="M-14 -24H14" stroke="#e09a52" stroke-width="3.5"/>` +
+        `<path d="M-9 -42V-30" stroke="#fbfaf2" stroke-width="4"/></g>`;
+      castArt(CAST.pepper.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "paper-plane-post") {
       // Skunky, bare, holding up a folded paper plane in his right paw, ready to throw (its nose up and out)
       const held = `<g transform="translate(158 206) rotate(-40) scale(1.3)" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round">` +

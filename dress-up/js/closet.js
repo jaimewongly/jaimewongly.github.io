@@ -898,7 +898,9 @@
       if (o.f && p.marker) frags[p.marker] = o.f;
       if (o.head && p.marker) direct[p.marker] = sharedHead(f, o.head);
       if (o.neck && p.marker) direct[p.marker] = sharedNeck(f, o);
-      if (o.outfit && p.marker) { direct[p.marker] = sharedOutfit(o); if (/^sundress/.test(o.outfit)) skirt = sharedOutfit({ outfit: o.outfit + "-skirt", nc: o.nc }); }
+      // an outfit with an "-skirt" layer (the sundress, and any garment that reaches past the body: a flared skirt, puff
+      // sleeves) draws that layer too, over the body and legs; docs/playbooks/clothes.md
+      if (o.outfit && p.marker) { direct[p.marker] = sharedOutfit(o); if ((window.OUTFITS || {})[o.outfit + "-skirt"]) skirt = underChin(C.svg, "@OUTFIT@", sharedOutfit({ outfit: o.outfit + "-skirt", nc: o.nc })); }
       if (o.face && p.marker) direct[p.marker] = f.hatT ? `<g transform="${f.hatT}">${glasses(f, o.face)}</g>` : glasses(f, o.face);
       if (o.c) for (const [t, col] of Object.entries(o.c)) s = s.split(`@${t}@`).join(col);
       if (o.wrist) wrist = WRIST[o.wrist] || "";

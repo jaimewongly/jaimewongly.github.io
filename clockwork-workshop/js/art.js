@@ -112,29 +112,31 @@ window.ART = (function () {
     const key = JSON.stringify([p.w, p.h, p.crank, p.pegs, p.answer, f1(sc)]);
     if (spotCache[key]) return spotCache[key];
     const ans = p.answer || [], w = PW * sc, h = PH * sc, off = DIAL + PH * 0.62, F = 0.62 * U, out = {}, plates = [];
-    const spots = [[0, -off], [0, off], [-(DIAL + PW * 0.42), -DIAL * 0.75], [DIAL + PW * 0.42, -DIAL * 0.75]];
+    // (the last two, low to a side, only win when every other spot would sit on something)
+    const spots = [[0, -off], [0, off], [-(DIAL + PW * 0.42), -DIAL * 0.75], [DIAL + PW * 0.42, -DIAL * 0.75], [-(DIAL + PW * 0.42), DIAL * 0.75], [DIAL + PW * 0.42, DIAL * 0.75]];
     const clocks = p.pegs.map((g, i) => (g.clock ? i : -1)).filter((i) => i >= 0);
     clocks.forEach((i) => {
       const g = p.pegs[i], discs = [];
       p.pegs.forEach((q, j) => {
         if (j === i) return;
-        if (ans[j]) discs.push([q.x * U, q.y * U, (KR[ans[j]] + 0.15) * U + 5]);
+        if (ans[j]) discs.push([q.x * U, q.y * U, (KR[ans[j]] + 0.15) * U + 8]);
         if (q.clock) discs.push([q.x * U, q.y * U, DIAL + 4]);
-        else discs.push([q.x * U, q.y * U, 0.24 * U * sc + 9]);   // a bare peg: the plate keeps clear of it too
+        else discs.push([q.x * U, q.y * U, 0.24 * U * sc + 12, 4]);   // a bare peg: the plate keeps well clear of it (a plate over a spare peg hides it)
       });
-      discs.push([p.crank.x * U, p.crank.y * U, (KR.m + 0.15) * U + 5]);
+      discs.push([p.crank.x * U, p.crank.y * U, (KR.m + 0.15) * U + 5, 3]);   // the crank draws over plates: a plate under it would be hidden
       let best = spots[0], bs = Infinity, bb = null;
       spots.forEach(([dx, dy], n) => {
         const cx = g.x * U + dx * sc, cy = g.y * U + dy * sc, box = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
         let bad = n * 0.5;   // ties: above first
-        discs.forEach(([x, y, r]) => {   // how deep each disc reaches into the plate
+        discs.forEach(([x, y, r, wt = 1]) => {   // how deep each disc reaches into the plate
           const nx = Math.max(box[0], Math.min(x, box[2])), ny = Math.max(box[1], Math.min(y, box[3])), d = Math.hypot(nx - x, ny - y);
-          if (d < r) bad += r - d + 10;
+          if (d < r) bad += (r - d + 10) * wt;
         });
         plates.forEach((b) => { if (box[0] < b[2] + 4 && b[0] < box[2] + 4 && box[1] < b[3] + 4 && b[1] < box[3] + 4) bad += 400; });
         const own = Math.hypot(dx * sc, dy * sc);
         clocks.forEach((j) => { if (j !== i && Math.hypot(cx - p.pegs[j].x * U, cy - p.pegs[j].y * U) < own + 6) bad += 300; });
-        bad += Math.max(0, -F - box[0], box[2] - p.w * U - F, -F - 2 - box[1], box[3] - p.h * U - F) * 4;   // off the frame
+        const out = Math.max(0, -F - box[0], box[2] - p.w * U - F, -F - 2 - box[1], box[3] - p.h * U - F);
+        bad += out * 4 + (n >= 4 && out > 0 ? 1000 : 0);   // off the frame (the two low side spots: never)
         if (bad < bs) { bs = bad; best = [dx, dy]; bb = box; }
       });
       out[i] = best; plates.push(bb);

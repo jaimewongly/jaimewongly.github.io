@@ -611,12 +611,12 @@
   // a new puzzle after an open dome: the new painted ceiling slides shut over the sky
   function closeDome() {
     fillSky();
-    drawDome();
+    drawDome(); drawNotes();   // the gaps ride in on the shutters, and are there the moment the new puzzle shows
     const h = splitDome(); if (!h) return;
     setOpen(h, 1);
     Sfx.close();
     const rafs = [];
-    tween(800, (x) => setOpen(h, 1 - easeIO(x)), rafs).then(() => { if (!game || show) return; layers.stars.innerHTML = ""; layers.real.innerHTML = ""; drawDome(); });
+    tween(800, (x) => setOpen(h, 1 - easeIO(x)), rafs).then(() => { if (!game || show) return; layers.stars.innerHTML = ""; layers.real.innerHTML = ""; drawDome(); drawNotes(); });
   }
 
   function win() {

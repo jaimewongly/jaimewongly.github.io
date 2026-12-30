@@ -17,6 +17,7 @@ a better way, update the playbook in the same branch.
 | [wins.md](wins.md) | Win shows: length, 1.2 s grace and tap-to-skip, winfx.js, win cards |
 | [sound-and-music.md](sound-and-music.md) | The output chain, loudness targets, measuring, phone audio, music |
 | [cast-and-props.md](cast-and-props.md) | Cast drawings, sizes, the closet, outfits, visits, the prop collection |
+| [clothes.md](clothes.md) | Drawing closet clothes: body anchors, layers, fit, why the favourites work, adding a garment |
 | [art-review.md](art-review.md) | The Mr. Picky process: stand-ins, briefs, contact sheets of every option, second reviewer |
 | [puzzles-and-words.md](puzzles-and-words.md) | Endless generators, one-answer checks, hand-made sets, word lists |
 | [town-and-museum.md](town-and-museum.md) | Town places, rooms, museum halls, seasons |

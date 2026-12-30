@@ -7,8 +7,8 @@ html, body, button, a, input, select, textarea, label { touch-action: manipulati
   /* ---- theme colours: Dim Sums, the bamboo steamer look (Jaime's pick, 2026-12-21) ---- */
   --ink: #7a4e32;            /* house outline brown */
   --ink-soft: #8a6a55;
-  --bg: #f3efe0;             /* picnic cream under the gingham */
-  --bg-check: rgba(198, 228, 211, 0.6); /* jade gingham stripes (where two cross, they deepen) */
+  --bg: #f3efe0;             /* the cream of the stat boxes */
+  --wall: #a8452f;           /* the teahouse wall: persimmon lacquer under a coin-lattice print (img/wallpaper.svg; glow-up 10) */
   --paper: #fffaf0;
   --accent: #3f9a85;         /* title, chosen card, primary buttons: jade-teal */
   --accent-dark: #2f7d6b;
@@ -35,7 +35,10 @@ html, body { margin: 0; min-height: 100%; }
 /* the house overflow clip: a win never widens the page (game-ui.md) */
 html { overflow-x: hidden; overscroll-behavior: none; }
 body { overflow-x: clip; }
-body { background-color: var(--bg); background-image: linear-gradient(90deg, var(--bg-check) 50%, transparent 50%), linear-gradient(var(--bg-check) 50%, transparent 50%); background-size: 48px 48px; background-attachment: fixed; -webkit-tap-highlight-color: transparent; }
+body { background-color: var(--wall); background-image: url("../img/wallpaper.svg?v=20261229tea"); background-size: 72px 72px; background-attachment: fixed; -webkit-tap-highlight-color: transparent; }
+/* the teahouse (js/scene.js): a shelf of steamers and teapots, a moon window and lanterns, behind everything */
+#tearoom { position: fixed; left: 0; top: 0; z-index: 0; pointer-events: none; display: block; }
+#menu, #play { position: relative; z-index: 1; }
 button { font-family: inherit; color: inherit; cursor: pointer; }
 .hidden { display: none !important; }
 [hidden] { display: none !important; }
@@ -94,7 +97,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 #play { padding-top: max(2px, calc(env(safe-area-inset-top) + min(20px, env(safe-area-inset-top) * 100))); padding-bottom: calc(18px + env(safe-area-inset-bottom)); }   /* house top spacing, as for #menu */
 .play-area { display: flex; gap: 22px; justify-content: center; align-items: flex-start; }
 .boardcol { display: flex; flex-direction: column; align-items: center; }
-.board-wrap { --size: min(600px, calc(100vh - 150px), 58vw); padding: 3px; background: var(--line); border-radius: 14px; box-shadow: 0 5px 0 #dcbd86; }
+.board-wrap { --size: min(600px, calc(100vh - 150px), 58vw); padding: 3px; background: var(--line); border-radius: 14px; box-shadow: 0 0 0 3.5px #e6c088, 0 0 0 5.5px var(--ink); }
 .board {
   --n: 8; --cs: calc(var(--size) / var(--n));
   width: var(--size); height: var(--size);
@@ -142,12 +145,12 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .notes span { display: flex; align-items: center; justify-content: center; }
 /* auto notes: the same tiny grid, a touch lighter so the numbers you place stay the loud ones */
 .notes.auto { inset: 6% 10% 7%; row-gap: 1px; line-height: 1.05; color: #8f6f58; font-weight: 600; font-variant-numeric: tabular-nums; font-size: max(8px, calc(var(--cs) * 0.25)); }
-.notes.auto.many { color: #a48870; font-weight: 500; }   /* 7 or more still possible: says little, so it steps back */
-.notes.auto.few { color: #7a5039; font-size: max(9px, calc(var(--cs) * 0.28)); }   /* 3 or fewer: the squares worth reading, a step up */
+.notes.auto.many { color: #ad937d; font-weight: 500; }   /* 7 or more still possible: says little, so it steps back */
+.notes.auto.few { color: #5e3a26; font-weight: 700; font-size: max(9px, calc(var(--cs) * 0.28)); }   /* 3 or fewer: the squares worth reading, a step up */
 /* on the highlighted squares every tier goes one step darker */
 .cell.w.sel .notes.auto, .cell.w.inrun .notes.auto, .cell.w.cross .notes.auto { color: #7a5039; }
 .cell.w.sel .notes.auto.many, .cell.w.inrun .notes.auto.many, .cell.w.cross .notes.auto.many { color: #8f6f58; }
-.cell.w.sel .notes.auto.few, .cell.w.inrun .notes.auto.few, .cell.w.cross .notes.auto.few { color: #6a4330; }
+.cell.w.sel .notes.auto.few, .cell.w.inrun .notes.auto.few, .cell.w.cross .notes.auto.few { color: #52311f; }
 #pencilName { white-space: nowrap; }
 @media (max-width: 360px) { .auto-on #pencilBtn { font-size: 0.7rem; } }   /* "Cross out" keeps to one line on small phones */
 #autoBtn[aria-pressed="true"] { background: var(--accent-soft); }   /* the jade chip tint, not the Notes blue */
@@ -158,7 +161,11 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 @keyframes wave { 0% { background: var(--paper); } 40% { background: #dff1e4; transform: scale(0.92); } 100% { background: #f1f9f2; } }
 .board.won .cell.clue span { color: var(--ok); }
 
-.tip { margin: 10px 4px 0; min-height: 2.6em; max-width: var(--size, 600px); width: 100%; text-align: center; font-size: 0.92rem; color: var(--ink-soft); line-height: 1.3; }
+.tip { box-sizing: border-box; margin: 10px 4px 0; min-height: 2.6em; max-width: var(--size, 600px); width: 100%; text-align: center; font-size: 0.92rem; color: #fbe8c8; font-weight: 500; line-height: 1.3;
+  /* a little walnut placard under the board, so the hint reads on the patterned wall */
+  display: flex; align-items: center; justify-content: center; padding: 0 10px; position: relative; z-index: 0; }
+.tip::before { content: ""; position: absolute; inset: 4px 0 0; z-index: -1; background: #6a3a22; border: 2px solid var(--ink); border-radius: 10px; }
+.tip:empty { visibility: hidden; }
 
 /* side panel */
 .side { width: 310px; display: flex; flex-direction: column; gap: 12px; }
@@ -253,7 +260,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 }
 
 /* ---------------- overlays ---------------- */
-.overlay { position: fixed; inset: 0; z-index: 20; background: rgba(74, 48, 30, 0.32); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.overlay { position: fixed; inset: 0; z-index: 20; background: rgba(120, 66, 28, 0.2); display: flex; align-items: center; justify-content: center; padding: 16px; }
 .card { background: var(--paper); border: 3px solid var(--ink); border-radius: 22px; padding: 18px 20px; max-width: 460px; width: 100%; max-height: calc(100vh - 32px); overflow: auto;
   box-shadow: 0 6px 0 var(--ink); animation: rise 0.3s ease-out; }
 @keyframes rise { from { transform: translateY(20px) scale(0.96); opacity: 0; } }
