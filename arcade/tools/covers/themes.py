@@ -47,7 +47,7 @@ T = {
   "mole-pop":        (92,  'lay("clover", "sprout", "flower")', {"w": "#c9e1ab", "i": "#b4d391"}, (45, 80)),
   "fours-company":   (30,  'lay("four", "heart")', (82, 85), (75, 82)),   # Four's Company: its orange category banner and gold tiles
   "galaxies":        (356, 'lay("imp", "swirl")', (64, 88), (58, 85)),
-  "patchwork-sums": (92,  'lay("button", "stitch")', (34, 84), (34, 81)),   # Teatime Sums: tea-tin sage
+  "patchwork-sums": (157, 'lay("cup", "flower")', {"w": "#568c77", "i": "#7fae98", "T": 140, "dark": 1}, (34, 80)),   # Teatime Sums glow-up 13: the tea shop's jade teacup wallpaper (dark: the board is cream)
   "little-pinball": (8,   'lay("star", "marble")', (70, 88), (60, 85)),   # its red-and-cream cabinet
   "parcel-post": (28,  'lay("stamp", "bow")', (58, 81), (56, 80)),   # kraft-paper caramel
   "cake-stacks": (51,  'lay("cake", "cherry")', (80, 85), (78, 81)),   # butter-cream, the game's own yellow (clear of Little Pinball's cherry)
