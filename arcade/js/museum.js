@@ -811,7 +811,7 @@
       const starts = {}; let k0 = sea.length; deep.forEach((g, j) => { if (g.length) starts[k0] = zones[j].name; k0 += g.length; });
       const sub = (k) => `<h3 class="mu-section mu-sub">${esc(starts[k])}</h3>`;
       head = (k) => k === 0 && sea.length ? `<h2 class="mu-section">Sea friends<small> from Two by Two</small></h2>`
-        : k === sea.length && starts[k] ? `<h2 class="mu-section">Deep-sea friends<small> from Trench Lights</small></h2>${sub(k)}` : starts[k] ? sub(k) : "";
+        : k === sea.length && starts[k] ? `<h2 class="mu-section">Sea friends<small> from Trench Lights</small></h2>${sub(k)}` : starts[k] ? sub(k) : "";
       if (firstDeep < 0) head = () => "";
     }
     if (R.kind === "fossil") {   // the dinosaurs piece by piece, then the fossils and gems, each under its heading

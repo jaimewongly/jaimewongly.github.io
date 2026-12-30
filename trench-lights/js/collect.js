@@ -1,7 +1,7 @@
 /* Trench Lights: the deep-sea friends you collect (2026-12-29, Jaime's idea). Now and then a special bubble hangs among
  * the lanterns with a tiny deep-sea friend inside. Pop a match right next to it, or drop it with the lanterns it hangs
  * from (or clear the layout), and the friend is found: a short moment ("New!" and its name; a tap on it opens its
- * card, a tap anywhere else carries on), then it lives in your collection (Deep-sea friends, from the dive menu or the
+ * card, a tap anywhere else carries on), then it lives in your collection (Sea friends, from the dive menu or the
  * little book button) and in the museum's aquarium, deep under the shelf.
  *
  * The odds are fair and shown in the book: a special bubble turns up on about one layout in three, and never more than
@@ -232,7 +232,7 @@
       h += `</div>`;
     });
     const m = modal("tlcBook", `<section class="tlc-book" role="dialog" aria-labelledby="tlcBookH">
-      <div class="tlc-top"><button type="button" class="btn" data-close>Back</button><h2 id="tlcBookH">Deep-sea friends</h2></div>
+      <div class="tlc-top"><button type="button" class="btn" data-close>Back</button><h2 id="tlcBookH">Sea friends</h2></div>
       <p class="tlc-count">${got} of ${all.length} found</p>
       <p class="tlc-odds">A friend's bubble turns up about one layout in three, never three in a row without. Pop a match beside it, or drop it. Always someone new until you have them all.</p>
       ${h}
@@ -254,14 +254,14 @@
       if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "tlcMenuBtn"; b.className = "tlc-row";
         const btns = menuCard.querySelector(".card-btns"); menuCard.insertBefore(b, btns || null);
         b.addEventListener("click", () => { tap(); book(); }); }
-      b.innerHTML = `${ICON}<span><b>Deep-sea friends</b><small>${got} of ${all.length} found</small></span>${nNew ? `<i class="tlc-new dot">New!</i>` : ""}`;
+      b.innerHTML = `${ICON}<span><b>Sea friends</b><small>${got} of ${all.length} found</small></span>${nNew ? `<i class="tlc-new dot">New!</i>` : ""}`;
     }
     const bar = document.querySelector(".stage .bar");
     if (bar) {
       let b = $("tlcBarBtn");
-      if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "tlcBarBtn"; b.className = "btn icon tlc-bar"; b.title = "Deep-sea friends";
+      if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "tlcBarBtn"; b.className = "btn icon tlc-bar"; b.title = "Sea friends";
         bar.insertBefore(b, bar.firstChild); b.addEventListener("click", () => { tap(); book(); }); }
-      b.setAttribute("aria-label", `Deep-sea friends, ${got} of ${all.length} found${nNew ? ", new" : ""}`);
+      b.setAttribute("aria-label", `Sea friends, ${got} of ${all.length} found${nNew ? ", new" : ""}`);
       b.innerHTML = ICON + (nNew ? `<i class="tlc-pip" aria-hidden="true"></i>` : "");
     }
   }
