@@ -226,6 +226,12 @@
     board: (v) => { v.noise({ f: 2600, to: 1400, q: 0.8, dur: 0.16, vol: 0.09, attack: 0.03 }); v.bell({ at: 0.12, f: N.G5, vol: 0.06, parts: INST.marimba, len: 0.35 }); },
     page: (v) => v.noise({ f: 3400, to: 1300, q: 0.9, dur: 0.14, vol: 0.12, attack: 0.025 }),
     boardClose: (v) => v.noise({ filter: "lowpass", f: 2400, to: 900, dur: 0.1, vol: 0.15, attack: 0.02 }),
+    // letters from friends (js/letters.js): the wax seal lifting (a soft paper slide, a little crack, two music-box
+    // notes); the mailbox's door opening (a small tin clink and a wooden knock); a letter filed into it (a swish and
+    // the door shutting, then the flag going down with a soft tick)
+    letter: (v) => { v.noise({ f: 2800, to: 1700, q: 0.8, dur: 0.16, vol: 0.07, attack: 0.03 }); v.noise({ at: 0.05, f: 900, q: 1.4, dur: 0.035, vol: 0.12, attack: 0.002 }); v.bell({ at: 0.14, f: N.E6, vol: 0.045, parts: INST.musicBox, len: 0.5, wet: 0.3 }); v.bell({ at: 0.27, f: N.B5, vol: 0.04, parts: INST.musicBox, len: 0.6, wet: 0.3 }); },
+    mailbox: (v) => { v.bell({ f: 1480, vol: 0.04, parts: [[1, 1, 0.22], [2.63, 0.4, 0.1], [4.2, 0.15, 0.05]], wet: 0.2 }); v.noise({ at: 0.03, filter: "lowpass", f: 600, to: 240, dur: 0.1, vol: 0.13, attack: 0.004 }); v.bell({ at: 0.1, f: N.G5, vol: 0.05, parts: INST.kalimba, len: 0.3, wet: 0.2 }); },
+    file: (v) => { v.noise({ f: 1500, to: 3200, q: 0.7, dur: 0.12, vol: 0.06, attack: 0.03 }); v.noise({ at: 0.1, filter: "lowpass", f: 520, to: 200, dur: 0.1, vol: 0.14, attack: 0.004 }); v.bell({ at: 0.1, f: 1320, vol: 0.03, parts: [[1, 1, 0.18], [2.63, 0.4, 0.08]], wet: 0.2 }); v.tone({ at: 0.34, f: 900, to: 620, glide: 0.05, dur: 0.06, vol: 0.05, type: "triangle", lp: 3000 }); },
     // the first tap in town, when it hit nothing else with a sound: a small kalimba hello, up a fifth
     hello: (v) => { v.bell({ f: N.C5, vol: 0.08, parts: INST.kalimba, wet: 0.25 }); v.bell({ at: 0.09, f: N.G5, vol: 0.08, parts: INST.kalimba, wet: 0.25 }); },
     // the sound switched back on: the house Glock Pair
@@ -251,7 +257,7 @@
   // how loud each sound plays into the master (set by measuring, see VOLUME)
   const LEVEL = {
     castle: 0.66, observatory: 0.574, windmill: 0.969, booknook: 0.702, bakery: 0.669, clock: 0.468, cottage: 0.457, fair: 0.412, station: 0.959, harbour: 0.686, museum: 0.526,
-    open: 0.65, close: 1.12, game: 0.775, tick: 1.49, heartOn: 0.362, heartOff: 0.94, swap: 0.579, reset: 0.37, board: 0.675, page: 0.842, boardClose: 1.22, hello: 0.35, soundOn: 0.354,
+    open: 0.65, close: 1.12, game: 0.775, tick: 1.49, heartOn: 0.362, heartOff: 0.94, swap: 0.579, reset: 0.37, board: 0.675, page: 0.842, boardClose: 1.22, hello: 0.35, soundOn: 0.354, letter: 0.7, mailbox: 0.75, file: 0.8,
   };
   // the chime: the place sounds' loudness or a touch under (its loudest 100 ms level with the Town Square's ding-dong)
   const CHIME_LEVEL = 0.32;
