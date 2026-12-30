@@ -26,6 +26,7 @@
     .hf .hf-orn .mascot { display: block; width: 44px; height: 40px; }
     .hf .hf-orn .mascot svg { width: 100%; height: 100%; overflow: visible; }
   </style>
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
   <link rel="stylesheet" href="css/style.css?v=20261230pills">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%2368c9d3'/%3E%3Cellipse cx='20' cy='27' rx='12' ry='5' fill='%23f6d58e'/%3E%3Cpath d='M20 27 Q19 18 22 12' stroke='%23a8743f' stroke-width='3' fill='none'/%3E%3Cpath d='M22 12 q-8 -2 -11 4 M22 12 q8 -3 11 3 M22 12 q-3 -7 -9 -6 M22 12 q4 -7 10 -5' stroke='%2350b36a' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
@@ -45,13 +46,14 @@
           <button class="tab" data-size="8" role="radio" aria-checked="false">8×8</button>
           <button class="tab" data-size="10" role="radio" aria-checked="false">10×10</button>
         </div>
-        <button class="new-btn" id="new-btn" aria-label="New lagoon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
+        <!-- house rule (consistency pass 2026-12-30): New at the left end of the difficulty row, then one status strip -->
+        <button class="new-btn hs-new" id="new-btn" aria-label="New lagoon"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
         <div class="tabs diffs" role="radiogroup" aria-label="Difficulty">
           <button class="tab active" data-diff="Easy" role="radio" aria-checked="true">Easy</button>
           <button class="tab" data-diff="Medium" role="radio" aria-checked="false">Medium</button>
           <button class="tab" data-diff="Hard" role="radio" aria-checked="false">Hard</button>
         </div>
-        <div class="clock"><span class="timer" id="timer" aria-label="Time">0:00</span><span class="best" id="best"></span></div>
+        <div class="hs-strip"><div class="hs-left"></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
       </div>
       <div id="board-wrap">
         <div id="board"></div>
@@ -59,11 +61,12 @@
       </div>
       <div class="host"><span class="host-capy" id="host-capy" aria-hidden="true"></span><p id="status" class="status">Tap a square to make it sea. Tap again for an island dot.</p></div>
       <nav class="toolbar">
-        <button class="tool" id="undo-btn"><svg viewBox="0 0 24 24"><path d="M9 7 L4 12 L9 17 M4 12 H14 a6 6 0 0 1 0 12" transform="translate(0 -3)"/></svg><span>Undo</span></button>
-        <button class="tool" id="redo-btn"><svg viewBox="0 0 24 24"><path d="M15 7 L20 12 L15 17 M20 12 H10 a6 6 0 0 0 0 12" transform="translate(0 -3)"/></svg><span>Redo</span></button>
-        <button class="tool" id="hint-btn"><svg viewBox="0 0 24 24"><path d="M9 18 h6 M10 21 h4 M12 3 a6 6 0 0 0 -3.5 10.9 V16 h7 v-2.1 A6 6 0 0 0 12 3z"/></svg><span>Hint</span></button>
-        <button class="tool" id="check-btn" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M5 12 L10 17 L19 7"/></svg><span>Checks</span></button>
-        <button class="tool" id="reset-btn"><svg viewBox="0 0 24 24"><path d="M4 12 a8 8 0 1 0 2.5 -5.8 M4 4 v5 h5"/></svg><span>Restart</span></button>
+        <button class="tool" id="undo-btn"><i data-hi="undo"></i><span>Undo</span></button>
+        <button class="tool" id="hint-btn"><i data-hi="hint"></i><span>Hint</span></button>
+        <button class="tool" id="reset-btn"><i data-hi="restart"></i><span>Restart</span></button>
+        <!-- (the house set has no Redo icon yet: this one keeps its own drawn arrow) -->
+        <button class="tool" id="redo-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7 L20 12 L15 17 M20 12 H10 a6 6 0 0 0 0 12" transform="translate(0 -3)"/></svg><span>Redo</span></button>
+        <button class="tool" id="check-btn" aria-pressed="true"><i data-hi="check"></i><span>Checks</span></button>
       </nav>
     </section>
   </div>
@@ -121,6 +124,7 @@
 
   <script src="../house/js/house-kit.js?v=20261229care" data-wake-hint="off"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="js/horizon.js?v=20261225shallows"></script>
   <script src="js/gen.js?v=20261229fastb"></script>
   <script src="js/mascots.js?v=20261222brows"></script>

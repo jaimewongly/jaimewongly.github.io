@@ -12,7 +12,7 @@ This is the placeholder build: plain cream-and-tan art while the theme, host fri
 - **Tap a clue** to jump to its run and see every set of numbers that makes its total. Sets the
   numbers already in the run rule out are crossed out, and the helper says which numbers every set left shares.
 - **Notes** pencil in maybe-numbers; placing a number clears it from the notes in both its runs.
-- **Undo**, **Erase**, **Start over**.
+- **Undo**, **Erase**, **Restart**.
 - **Hint** fills in one square that logic forces, and says why (for example, "4 across can only use
   1 or 3, 7 down can only use 1, 2 or 4, so it's 1"). If a number on the board is wrong, it points at that first.
 - **Check** circles any wrong numbers for a moment. No penalty.

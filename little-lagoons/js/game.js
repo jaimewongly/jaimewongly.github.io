@@ -153,18 +153,18 @@
   const isWaiting = () => waitingFor !== null && waitingFor === curKey();
   // while a fresh lagoon is being made, the board makes way for a little note (the top stays, so she can switch)
   function showWaiting() {
-    stopShow(); stopWin(); clearInterval(timerId);
+    stopShow(); stopWin(); clock.reset(0);
     P = null; won = false;
     syncTabs();
     $("#win").hidden = true;
     $("#play").classList.add("waiting"); $("#loading").hidden = false;
-    $("#timer").textContent = fmtTime(0); $("#best").textContent = "";
+    clock.best = null;
     $("#status").className = "status"; $("#status").textContent = "Just a moment: a brand new lagoon, with one answer you can reach by logic.";
   }
   // under the clock: this kind's best time so far
   function showBest() {
     const b = P && E(keyOf(P.w, P.difficulty)).best;
-    $("#best").textContent = b != null ? "best " + fmtTime(b) : "";
+    clock.best = b != null ? b : null;
   }
   function openEndless(k, fresh) {
     const e = E(k);
@@ -195,7 +195,11 @@
 
 
   // ---------- playing ----------
-  let P = null, grid = [], cells = [], undo = [], redo = [], won = false, seconds = 0, hints = 0, timerId = null;
+  let P = null, grid = [], cells = [], undo = [], redo = [], won = false, seconds = 0, hints = 0;
+  // the house clock (house-clock.js): it pauses by itself while the tab is hidden or a sheet is open (How to play
+  // is a plain overlay, so it is named here), and the arcade's "Show the clock" switch can hide it
+  const clock = HOUSE_CLOCK.make({ el: $("#clock"), pauseSel: "#how",
+    onTick: (s) => { if (won || !P) return; seconds = s; if (s % 5 === 0) saveProgress(); } });
   const board = $("#board");
 
   function openPuzzle(p) {
@@ -271,16 +275,7 @@
   }
   if (window.ResizeObserver) new ResizeObserver(() => drawRim()).observe(board);
 
-  function startTimer() {
-    clearInterval(timerId);
-    $("#timer").textContent = fmtTime(seconds);
-    timerId = setInterval(() => {
-      if (won || document.hidden || !$("#play").classList.contains("active")) return;
-      seconds++;
-      $("#timer").textContent = fmtTime(seconds);
-      if (seconds % 5 === 0) saveProgress();
-    }, 1000);
-  }
+  function startTimer() { clock.reset(seconds); clock.start(); }
 
   function saveProgress() {
     if (!P || won) return;
@@ -529,7 +524,7 @@
 
   function win() {
     won = true;
-    clearInterval(timerId);
+    seconds = clock.stop();
     const e = E(keyOf(P.w, P.difficulty));
     const firstBest = e.best == null || seconds < e.best;
     e.n = (e.n || 0) + 1; e.best = e.best == null ? seconds : Math.min(e.best, seconds); e.cur = null;
@@ -1012,6 +1007,7 @@
     $("#set-done").focus();
   }
   const closeSettings = () => { $("#settings").hidden = true; };
+  HOUSE_CLOCK.mountSwitch($("#settings .set-card"), $("#settings .set-card > .row"));   // "Show the clock", one switch for the whole arcade
   ["#hf-set"].forEach((s) => $(s).addEventListener("click", openSettings));
   $("#set-done").addEventListener("click", closeSettings);
   $("#settings").addEventListener("click", (e) => { if (e.target.id === "settings") closeSettings(); });

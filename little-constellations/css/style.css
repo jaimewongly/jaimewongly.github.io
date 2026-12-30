@@ -62,9 +62,13 @@ h1 { font-family: var(--font-title); font-size: 1.5rem; margin: 0; font-weight: 
 }
 .seg button[aria-checked="true"] { background: var(--accent); color: var(--accent-text); font-weight: 600; }
 
-.status { display: flex; align-items: baseline; gap: 14px; min-height: 22px; font-size: 0.95rem; color: var(--muted); }
-.timer { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text); font-size: 1.15rem; }
-.group-note { margin-left: auto; }
+/* the size row, then New at the left end of the difficulty row (house rule, 2026-12-30), then the house status
+   strip (house-status.css): Show group's count on the left, the clock on the right */
+.diff-row { display: flex; flex: 1 1 auto; gap: 8px; align-items: center; }   /* wide: beside the sizes, as before */
+.diff-row .hs-new { min-height: 44px; padding: 0 14px 0 11px; }
+.hs-strip { --hs-ink: var(--text); --hs-paper: var(--surface); --hs-line: var(--line); }
+.card.how .how-foot { justify-content: space-between; align-items: center; }
+.card.how .hs-sw { color: var(--muted); }
 
 /* ---------- board ---------- */
 #board-wrap {
@@ -185,18 +189,18 @@ h1 { font-family: var(--font-title); font-size: 1.5rem; margin: 0; font-weight: 
 
 @media (max-width: 520px) {
   #app { padding-left: 8px; padding-right: 8px; }
-  .seg { flex-basis: 100%; }
+  .seg, .diff-row { flex-basis: 100%; }
   .title-row { gap: 4px; }
   h1 { font-size: 1.2rem; line-height: 1.05; }
   .tag { font-size: 0.76rem; line-height: 1.2; margin-top: 2px; white-space: nowrap; }
   .mascot { width: 40px; height: 40px; }
-  .tools { display: grid; grid-template-columns: repeat(5, auto); gap: 5px; justify-content: stretch; }
+  .tools { display: grid; grid-template-columns: repeat(4, auto); gap: 5px; justify-content: stretch; }
   .tool { padding: 0 2px; font-size: 0.9rem; white-space: nowrap; }
 }
 
 @media (max-width: 369px) { .tag { white-space: normal; } }
-/* the smallest phones (320 px): the five tools fit across; "Show group" and "New puzzle" go onto two lines
-   rather than widen the page */
+/* the smallest phones (320 px): the four tools fit across; "Show group" goes onto two lines rather than widen
+   the page */
 @media (max-width: 359px) {
   .tools { gap: 4px; }
   .tool { white-space: normal; line-height: 1.05; }
@@ -222,8 +226,6 @@ html .hf { --hf-size-tight: clamp(15px, calc((100vw - 228px) / 9.4), 17px); --hf
   .top, .tools { max-width: 820px; }
   #board-wrap { width: min(100%, 820px, var(--fit-h, calc(100dvh - 340px))); }
   .seg button { min-height: 46px; font-size: 1.1rem; }
-  .status { font-size: 1.08rem; }
-  .timer { font-size: 1.3rem; }
   .tool { min-height: 52px; padding: 0 22px; font-size: 1.15rem; }
   .tools { gap: 10px; }
   .hint-slot { height: 34px; }

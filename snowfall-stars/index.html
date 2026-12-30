@@ -28,6 +28,7 @@
     .hf-orn .hi { width: 100%; height: 100%; }
     @keyframes hf-turn { to { transform: rotate(360deg); } }
   </style>
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
   <link rel="stylesheet" href="css/style.css?v=20261229drift">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-0.5 -0.5 1 1'%3E%3Cpath d='M-0.062 -0.32Q0 -0.42 0.062 -0.32L0.118 -0.23Q0.147 -0.183 0.202 -0.17L0.305 -0.144Q0.418 -0.116 0.343 -0.026L0.275 0.055Q0.239 0.098 0.243 0.153L0.25 0.259Q0.259 0.376 0.15 0.332L0.052 0.292Q0 0.271 -0.052 0.292L-0.15 0.332Q-0.259 0.376 -0.25 0.259L-0.243 0.153Q-0.239 0.098 -0.275 0.055L-0.343 -0.026Q-0.418 -0.116 -0.305 -0.144L-0.202 -0.17Q-0.147 -0.183 -0.118 -0.23Z' fill='%23a6d4f4' stroke='%237a4e32' stroke-width='.07' stroke-linejoin='round'/%3E%3Ccircle cx='-.08' cy='-.02' r='.03' fill='%237a4e32'/%3E%3Ccircle cx='.08' cy='-.02' r='.03' fill='%237a4e32'/%3E%3C/svg%3E">
 </head>
@@ -42,14 +43,13 @@
 
     <div class="pickers">
       <div class="seg" id="sizes" role="group" aria-label="Window size"></div>
-      <div class="seg" id="diffs" role="group" aria-label="Difficulty"></div>
+      <!-- house rule (consistency pass 2026-12-30): New at the left end of the difficulty row, then one status strip -->
+      <div class="diff-row">
+        <button id="newBtn" class="primary hs-new" aria-label="New window"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
+        <div class="seg" id="diffs" role="group" aria-label="Difficulty"></div>
+      </div>
     </div>
-
-    <div class="status">
-      <span class="timer" id="timer">0:00</span>
-      <span class="best" id="best"></span>
-      <span class="left" id="left" aria-live="polite"></span>
-    </div>
+    <div class="hs-strip"><div class="hs-left"><span class="hs-chip" id="left" aria-live="polite"></span><span class="hs-chip" id="solved"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
 
     <div class="boardwrap" id="wrap">
       <p class="making" id="making" hidden>Making a new window…</p>
@@ -58,10 +58,9 @@
     </div>
 
     <div class="tools">
-      <button id="undoBtn">Undo</button>
-      <button id="restartBtn">Restart</button>
-      <button id="hintBtn"><i data-hi="hint"></i> Hint</button>
-      <button id="newBtn" class="primary">New window</button>
+      <button id="undoBtn"><i data-hi="undo"></i>Undo</button>
+      <button id="hintBtn"><i data-hi="hint"></i>Hint</button>
+      <button id="restartBtn"><i data-hi="restart"></i><span id="restartT">Restart</span></button>
     </div>
     <div class="notes">
       <p class="hint" id="rule"></p>
@@ -97,6 +96,18 @@
     </div>
   </div>
 
+  <!-- a new window while this one has stars on it: ask first -->
+  <div class="overlay" id="newAsk" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="newAskTitle">
+      <h2 id="newAskTitle">Start a new window?</h2>
+      <p class="asktext">The stars and dots on this one will be wiped off.</p>
+      <div class="row">
+        <button id="newNo">Keep playing</button>
+        <button id="newYes" class="primary">New window</button>
+      </div>
+    </div>
+  </div>
+
   <!-- win -->
   <div class="overlay soft" id="win" hidden>
     <div class="dialog wincard" role="dialog" aria-modal="true" aria-labelledby="winTitle">
@@ -113,6 +124,7 @@
 
   <script src="../house/js/house-kit.js?v=20261229care" data-insets="off" data-wake-hint="off"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="js/art.js?v=20261223face"></script>
   <script src="js/pom.js?v=20261224r2"></script>
   <script src="js/engine.js?v=5"></script>

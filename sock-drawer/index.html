@@ -28,6 +28,7 @@
   .hf-orn { left: -14px; top: -20px; width: 36px; height: 40px; }
   .hf-orn .sock { transform-box: fill-box; transform-origin: 50% 0; animation: hf-sway 3.8s ease-in-out infinite; }
 </style>
+<link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
 <link rel="stylesheet" href="css/style.css?v=20261230pills">
 </head>
 <body>
@@ -45,9 +46,12 @@
       </header>
       <div class="opts">
         <div class="pills" id="segSize" role="radiogroup" aria-label="Board size"><button data-v="6" role="radio">6×6</button><button data-v="8" role="radio">8×8</button><button data-v="10" role="radio">10×10</button></div>
-        <button class="newb" id="newBtn" aria-label="New puzzle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg><span>New</span></button>
-        <div class="pills" id="segTier" role="radiogroup" aria-label="Difficulty"><button data-v="0" role="radio">Gentle</button><button data-v="1" role="radio">Tricky</button><button data-v="2" role="radio">Tough</button></div>
-        <div class="clock"><span id="timer" aria-label="Time">0:00</span><span id="pairs"></span></div>
+        <!-- house rule (consistency pass 2026-12-30): New at the left end of the difficulty row, then one status strip -->
+        <div class="diff-row">
+          <button class="newb hs-new" id="newBtn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
+          <div class="pills" id="segTier" role="radiogroup" aria-label="Difficulty"><button data-v="0" role="radio">Gentle</button><button data-v="1" role="radio">Tricky</button><button data-v="2" role="radio">Tough</button></div>
+        </div>
+        <div class="hs-strip"><div class="hs-left"><span class="hs-chip" id="pairs"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
       </div>
     </div>
     <svg class="line" id="playLine" viewBox="0 0 390 80" preserveAspectRatio="none"></svg>
@@ -56,8 +60,8 @@
     <svg class="corner" id="corner" viewBox="0 0 390 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
     <div class="tools">
       <button class="ib" id="undo" aria-label="Undo"><i data-hi="undo"></i></button>
-      <button class="ib" id="restart" aria-label="Restart"><svg class="hi hi-restart" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.6 13.4A6.6 6.6 0 1 1 15.4 7" fill="none" stroke="#7a4e32" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.6 13.4A6.6 6.6 0 1 1 15.4 7" fill="none" stroke="#fffaf3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.2 3.4l6.6 2.4-4.6 5.2Z" fill="#fffaf3" stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
       <button class="ib" id="hint" aria-label="Hint"><i data-hi="hint"></i></button>
+      <button class="ib" id="restart" aria-label="Restart"><i data-hi="restart"></i></button>
       <button class="ib snd" aria-label="Sound"><i data-hi="sound"></i></button>
     </div>
   </section>
@@ -101,6 +105,7 @@
 </div>
 <script src="../house/js/house-kit.js?v=20261229care" data-wake-hint="off"></script>
 <script src="../house/js/house-icons.js?v=20261224"></script>
+<script src="../house/js/house-clock.js?v=20261230cons"></script>
 <script src="../house/js/props.js?v=20261229fix"></script>
 <script src="js/mascots.js?v=20261224r2"></script>
 <script src="js/art.js?v=20261229fixe"></script>
