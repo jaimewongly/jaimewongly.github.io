@@ -21,6 +21,7 @@ a better way, update the playbook in the same branch.
 | [art-review.md](art-review.md) | The Mr. Picky process: stand-ins, briefs, contact sheets of every option, second reviewer |
 | [puzzles-and-words.md](puzzles-and-words.md) | Endless generators, one-answer checks, hand-made sets, word lists |
 | [town-and-museum.md](town-and-museum.md) | Town places, rooms, museum halls, seasons |
+| [sea-creatures.md](sea-creatures.md) | The 47 deep-sea friends of Trench Lights: the kit, natural shapes, tiers and zones, the odds, the review checklist |
 | [app-handoff.md](app-handoff.md) | Web first as the beta, then the app hand-off through cozy-arcade-app |
 | [golf-and-racer.md](golf-and-racer.md) | Why the racer track recipe works, and the matching Teeny Golf world recipe |
 | [DRIFT.md](DRIFT.md) | Where games still do the same job differently, with the fix and cheap checks |

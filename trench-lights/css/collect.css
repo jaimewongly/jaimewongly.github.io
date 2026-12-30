@@ -1,0 +1,69 @@
+/* Trench Lights: the deep-sea friends (js/collect.js): the found moment, a friend's card, the book, the menu row */
+
+/* ---------- the moment ---------- */
+.tlc-moment { position: absolute; inset: 0; z-index: 12; display: grid; place-items: center; background: rgba(10, 20, 40, .28); animation: tlc-fade .25s ease-out; }
+.tlc-moment.bye { opacity: 0; transition: opacity .25s ease-in; }
+.tlc-m-in { display: flex; flex-direction: column; align-items: center; gap: 6px; transform: translateY(-6%); }
+.tlc-m-friend { position: relative; width: min(210px, 56vw); aspect-ratio: 1; border: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.tlc-m-friend::before { content: ""; position: absolute; inset: 4%; border-radius: 50%; background: rgba(255, 240, 190, .13); box-shadow: 0 0 0 14px rgba(255, 240, 190, .07); animation: tlc-fade .6s ease-out .2s both; }
+.tlc-m-art { position: relative; z-index: 1; width: 86%; height: 86%; display: grid; place-items: center; animation: tlc-grow .7s cubic-bezier(.2, 1.5, .4, 1) .12s both; }
+.tlc-m-art svg { display: block; max-width: 100%; max-height: 100%; width: 100%; height: auto; }
+.tlc-m-bub { position: absolute; inset: 0; border-radius: 50%; border: 3px solid #7a4e32; background: rgba(205, 233, 248, .18); box-shadow: inset 0 0 0 5px rgba(232, 246, 255, .55); animation: tlc-pop .5s ease-out .1s both; }
+.tlc-m-bub::before { content: ""; position: absolute; left: 16%; top: 12%; width: 26%; height: 12%; border-top: 5px solid #fffdf8; border-radius: 50% 50% 0 0; transform: rotate(-30deg); }
+.tlc-m-words { display: flex; flex-direction: column; align-items: center; gap: 3px; background: #fffaf3; border: 3px solid #7a4e32; border-radius: 18px; padding: 6px 16px 8px; box-shadow: 0 4px 0 #0f1f3f; animation: tlc-up .4s ease-out .35s both; }
+.tlc-m-name { font-size: 22px; font-weight: 600; color: #2f6f9e; line-height: 1.1; text-align: center; }
+.tlc-m-words small { font-size: 13px; color: #8a6a55; }
+.tlc-new { display: inline-block; background: #ffc93d; color: #5a3a12; border: 2px solid #7a4e32; border-radius: 999px; padding: 1px 10px; font-size: 15px; font-weight: 600; }
+.tlc-new.again { background: #cfe9f7; color: #2f5f86; }
+.tlc-new.small { font-size: 12px; padding: 0 7px; vertical-align: middle; }
+.tlc-new.dot { position: absolute; top: -7px; right: -5px; font-size: 11.5px; padding: 0 6px; font-style: normal; }
+@keyframes tlc-fade { from { opacity: 0; } }
+@keyframes tlc-pop { 0% { transform: scale(.35); opacity: 1; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1.3); opacity: 0; } }
+@keyframes tlc-grow { 0% { transform: scale(.25); } 100% { transform: scale(1); } }
+@keyframes tlc-up { 0% { transform: translateY(12px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.tlc-moment.still, .tlc-moment.still * { animation: none !important; }
+.tlc-moment.still .tlc-m-bub { opacity: 0; }
+
+/* ---------- a friend's card ---------- */
+.tlc-modal { z-index: 30; }
+.tlc-c-art { border: 2.5px solid #7a4e32; border-radius: 16px; height: 170px; display: grid; place-items: center; padding: 10px; margin: 2px 0 6px; }
+.tlc-c-art svg { display: block; max-width: 100%; max-height: 100%; width: 100%; height: 100%; }
+.z-twilight .tlc-art, .tlc-c-art.z-twilight { background: #3a6390; }
+.z-midnight .tlc-art, .tlc-c-art.z-midnight { background: #2c4b75; }
+.z-trench .tlc-art, .tlc-c-art.z-trench { background: #3d5478; }
+.tlc-c-where { font-size: 14px !important; font-weight: 600; color: #8a6a55; margin: 0 0 6px !important; }
+.tlc-c-fact { line-height: 1.3; }
+.tlc-nav { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 8px; font-size: 14.5px; color: #8a6a55; }
+.tlc-nav .btn.icon { width: 42px; min-height: 40px; }
+
+/* ---------- the book ---------- */
+.tlc-book-wrap { place-items: start center; overflow: auto; padding: 12px 10px calc(16px + env(safe-area-inset-bottom)); }
+.tlc-book { width: min(520px, 100%); background: #fffaf3; border: 3px solid #7a4e32; border-radius: 22px; box-shadow: 0 5px 0 #0f1f3f; padding: 12px 12px 14px; animation: card-in .3s ease-out; }
+.tlc-top { display: flex; align-items: center; gap: 10px; }
+.tlc-top h2 { margin: 0; font-size: 22px; font-weight: 600; color: #2f6f9e; }
+.tlc-count { margin: 10px auto 4px; width: fit-content; padding: 3px 14px; border: 2.5px solid #7a4e32; border-radius: 999px; background: #fff1c9; font-size: 15px; font-weight: 600; }
+.tlc-odds { margin: 6px 4px 4px; font-size: 13.5px; line-height: 1.3; color: #8a6a55; text-align: center; }
+.tlc-zone { margin: 14px 2px 8px; font-size: 17px; font-weight: 600; color: #2f6f9e; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.tlc-zone small { font-size: 12.5px; font-weight: 500; color: #8a6a55; }
+.tlc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.tlc-cell { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px 8px; border: 2.5px solid #7a4e32; border-radius: 16px; background: #eef4fb; box-shadow: 0 3px 0 #e3cdb4; font: inherit; color: inherit; cursor: pointer; }
+.tlc-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 #e3cdb4; }
+.tlc-cell.missing { cursor: default; background: #f3eee6; box-shadow: none; }
+.tlc-art { width: 100%; height: 66px; border-radius: 11px; display: grid; place-items: center; padding: 4px; box-sizing: border-box; }
+.tlc-art svg { display: block; max-width: 100%; max-height: 100%; width: 100%; height: 100%; }
+.tlc-cell b { font-size: 13.5px; font-weight: 600; line-height: 1.12; text-align: center; color: #5a4636; }
+.tlc-cell.missing b { color: #8a6a55; font-weight: 500; }
+.tlc-cell small { font-size: 11.5px; color: #8a6a55; margin-top: -3px; }
+.tlc-museum { display: flex; width: fit-content; margin: 14px auto 0; text-decoration: none; font-size: 15px; }
+
+/* ---------- the menu row and the little book button ---------- */
+.tlc-row { position: relative; display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 10px; width: 100%; margin-top: 10px; text-align: left; border: 2.5px solid #7a4e32; border-radius: 16px;
+  padding: 8px 12px 8px 8px; background: #fff1c9; box-shadow: 0 3px 0 #e3cdb4; min-height: 58px; font: inherit; color: inherit; cursor: pointer; }
+.tlc-row:active { transform: translateY(2px); box-shadow: 0 1px 0 #e3cdb4; }
+.tlc-row svg { width: 44px; height: 44px; display: block; }
+.tlc-row b { display: block; font-size: 18px; font-weight: 600; color: #2f6f9e; }
+.tlc-row small { display: block; font-size: 13.5px; color: #8a6a55; }
+.tlc-bar { position: relative; }
+.tlc-bar svg { width: 30px !important; height: 30px !important; }
+.btn.icon i.tlc-pip, .tlc-pip { position: absolute; top: 2px; right: 2px; width: 11px !important; height: 11px !important; box-sizing: border-box; border-radius: 50%; background: #ffc93d; border: 2px solid #7a4e32; }
+@media (prefers-reduced-motion: reduce) { .tlc-book { animation: none; } }

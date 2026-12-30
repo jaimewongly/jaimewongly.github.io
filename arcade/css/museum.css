@@ -309,6 +309,10 @@ body:not(.mu-cards-big) .mu-door-card small { font-size: 11.5px; }
 .mu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .mu-section { grid-column: 1 / -1; justify-self: center; margin: 6px 0 -2px; padding: 3px 14px 4px; border-radius: 999px; font-size: 15px; font-weight: 900; background: var(--cream); border: 2.5px solid var(--ink); }
 .mu-section:first-child { margin-top: 0; }
+.mu-section small { font-size: 12px; font-weight: 700; opacity: .75; }
+.mu-section.mu-sub { font-size: 13px; padding: 2px 12px 3px; background: #dbe8f5; border-width: 2px; margin-top: 0; }
+/* a deep-sea friend's cell: deep water behind it */
+.mu-cell.mu-deep .art { background: #3a6390; border-radius: 12px; padding: 4px; box-sizing: border-box; }
 .mu-cell {
   display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8px 6px 10px; min-width: 0; border-radius: 14px;
   background: var(--cream); border: 2.5px solid var(--ink); cursor: pointer; position: relative;
