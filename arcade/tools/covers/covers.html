@@ -708,6 +708,16 @@ const bbBow = (s) => {
   }
   return s.split("@NECK@").join("");
 };
+// Rosie's teapot takes its colours and print from tokens (@pt@, @ld@, ...) and @PAT@, not baked in: fill them with her
+// home look, the Strawberry patch (arcade/js/rooms.js CAST_HOME.rosie, as in The Usual), or her body draws black.
+const HOME_LOOK = { rosie: { f: { PAT: "berries" }, c: { pt: "#fff6ea", ld: "#ee6a6a", kn: "#9fd8a8", pw: "#9fd8a8" } } };
+const homeSvg = (id) => {
+  const c = CAST[id], h = HOME_LOOK[id] || {}, cols = Object.entries(h.c || {});
+  const tint = (g) => { for (const [t, col] of cols) g = g.split(`@${t}@`).join(col); return g; };
+  let s = tint(c.svg);
+  for (const [m, key] of Object.entries(h.f || {})) s = s.split(`@${m}@`).join(tint((c.frags && c.frags[m] && c.frags[m][key]) || ""));
+  return s;
+};
 const castArt = (s) => art(s, 2, 236, 165, 239.25, "z-index:3");   // a cast drawing lower left on the shelf at 0.825 px a closet unit
 if (NEWER[C]) {
   const [h, cx, top, cls] = NEWER[C];
@@ -824,12 +834,12 @@ if (NEWER[C]) {
         K.petal([8, -52], -70, 13, 4.6, "#e0684a", { shape: "lance", band: "#f0946a" }) + pot.front + `</g>`;
       castArt(CAST.leelee.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "hanagrams") {
-      // Rosie (or ?buddy=), bare, holding up a little sprig of cherry blossom in her right paw (the game's own blossoms)
+      // Rosie (or ?buddy=), in her home Strawberry patch look, holding up a little sprig of cherry blossom in her right paw (the game's own blossoms)
       await load(CODE + "hanagrams/js/art.js");
       const BUD = Q.get("buddy") || "rosie";
       const held = `<g transform="translate(166 200) rotate(-14) scale(1.5)">${ART.branch([[0, 22], [2, 4], [8, -16], [16, -30]], 6, 2.4, 3.2, false)}` +
         `${ART.leaf(6, -6, 16, 60, 2.4)}${ART.blossom(16, -32, 13, 8, { lw: 2.6 })}${ART.blossom(-2, -10, 11, 30, { lw: 2.4, deep: true })}${ART.bud(10, -14, 4.2, 50, 2.2)}</g>`;
-      castArt(CAST[BUD].svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
+      castArt(homeSvg(BUD).replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "just-a-splash") {
       // Pepper, bare, holding up a little glass jug of tea in her right paw (the game's own glass and tea colours)
       const held = `<g transform="translate(164 214) rotate(-8)" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round">` +
@@ -881,12 +891,12 @@ if (NEWER[C]) {
         `<g transform="translate(0 -8)">${[0, 72, 144, 216, 288].map((a) => `<ellipse transform="rotate(${a - 90})" cx="7" cy="0" rx="7" ry="5" fill="#f3a0ae" stroke-width="2.4"/>`).join("")}<circle r="3.6" fill="#ffe08a" stroke-width="2.2"/></g></g>`;
       castArt(CAST.mabel.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "word-square") {
-      // Rosie, bare, holding up a seed packet in her right paw: a cream packet with a pink flower on its front and a folded top
+      // Rosie, in her home Strawberry patch look, holding up a seed packet in her right paw: a cream packet with a pink flower on its front and a folded top
       const held = `<g transform="translate(168 186) rotate(-8)" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round">` +
         `<path d="M-20 -34H20V22Q20 26 16 26H-16Q-20 26 -20 22Z" fill="#fbf1dc" stroke-width="4.5"/><path d="M-20 -34H20L16 -24H-16Z" fill="#e6c79a" stroke-width="3.5"/>` +
         `<g transform="translate(0 -2)">${[0, 72, 144, 216, 288].map((a) => `<ellipse transform="rotate(${a - 90})" cx="7.5" cy="0" rx="7.5" ry="5.4" fill="#f3a0ae" stroke-width="2.4"/>`).join("")}<circle r="4" fill="#ffe08a" stroke-width="2.2"/></g>` +
         `<path d="M0 8V20" stroke="#5d8b3c" stroke-width="3.4"/><path d="M0 16C-7 10 -13 12 -14 15C-9 19 -4 18 0 16Z" fill="#6fa24f" stroke-width="2.2"/></g>`;
-      castArt(CAST.rosie.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
+      castArt(homeSvg("rosie").replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "garden-strands") {
       // Leelee (she hosts Comfy Clues, the Book Nook's crossword) holding up a seed packet in her right paw: a sunflower on it
       const held = `<g transform="translate(166 174) rotate(-8) scale(1.35)" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round">` +
