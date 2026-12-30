@@ -329,9 +329,9 @@
       pelvis: (k) => shape(k, "M98 72C100 67 112 66 116 70C115 75 110 78 104 78C99 77 97 75 98 72Z") + hole(k, 107, 73.4, 1.8, 1.4),
       legFar: (k) => bone(k, 110, 75, 112, 87, 3.6, k.far) + bone(k, 112, 87, 108, 97, 3, k.far) + digits(k, 108, 97, [[-3, 5], [0, 5.6], [2.6, 5]], 1.3, k.far),
       legNear: (k) => bone(k, 106, 76, 104, 89, 3.8) + bone(k, 104, 89, 98, 99, 3.2) + digits(k, 98, 99, [[-4, 5], [-1, 6], [2, 5.4]], 1.4),
-      neck: (k) => chain(k, [[138, 64], [150, 68], [162, 74]], 4, 6.4, 5.4, 0.4),
+      neck: (k) => chain(k, [[138, 64], [154, 74], [170, 84]], 5, 6.4, 5.4, 0.4),
       // the long low head with a pointed, toothless tip, and long teeth that lean forward
-      skull: (k) => put(165, 77, 0, 1, skullOf(
+      skull: (k) => put(173, 87, 6, 1, skullOf(
         (k2) => [8, 14, 20, 26, 32].map((x, i) => spike(k2, x, 0.6, -58 - i * 3, 5.4 - i * 0.3, 2, k2.ghost ? k2.bone : "#fffaf0", 0, false, 0.4)).join("") +
           shape(k2, "M-1 0L44 -0.4C47 0.6 46 2.4 43 2.6L4 4C0 4 -2 2 -1 0Z") + shadeLine(k2, "M3 2.6Q22 2.4 42 1.2", 1.2),
         (k2) => [6, 12, 18, 24, 30].map((x, i) => spike(k2, x, -0.4, 52 + i * 3, 6.4 - i * 0.4, 2.2, k2.ghost ? k2.bone : "#fffaf0", 0, false, 0.4)).join("") +
@@ -375,7 +375,7 @@
 
   // ======================= Edaphosaurus: a sail with little crossbars on its spines, a barrel body and a tiny head =======================
   const DM = (n) => reuse("dimetro", n), EDA_BACK = [[80, 86], [116, 81], [152, 86]];
-  const EDA_SAIL = [6, 15, 27, 38, 46, 51, 51, 46, 38, 27, 15, 6];
+  const EDA_SAIL = [20, 32, 41, 47, 51, 53, 53, 51, 47, 41, 32, 20];
   A.add("edapho", {
     toe: 125,
     order: ["legFar", "foreFar", "tail", "sail", "spine", "ribs", "pelvis", "legNear", "foreNear", "neck", "skull"],

@@ -261,7 +261,7 @@
       (k) => teeth(k, 195, 58.6, 218, 57.8, 1.3, 1) +
         // the head and its crest in one outline, like an old helmet: the crest rises straight up from the short beak;
         // the long nose passages loop up inside it
-        shape(k, "M191 45C188 32 196 20 209 19C222 18 230 27 230 38L229 47Z") + `<path d="M196 42Q194 30 202 25Q211 21 219 24Q225 28 225 38L224 44" fill="none" stroke="${k.bone2}" stroke-width="2.6" stroke-linecap="round"/>` +
+        shape(k, "M197 46C196 31 207 22 220 22C233 22 242 31 241 47Z") + `<path d="M202 43Q202 30 212 27Q222 25 230 29Q236 34 236 44" fill="none" stroke="${k.bone2}" stroke-width="2.6" stroke-linecap="round"/>` +
         shape(k, "M182 50C182 43.4 189 40.4 198 40.6L214 42.6C222 44 228 46 234 48L242 47.6C249 47.6 252 51 252 55.4C252 60 248 62.4 243 62L224 60.4L198 61C188 61.4 182 57 182 50Z") +
         shape(k, "M234 48L242 47.6C249 47.6 252 51 252 55.4C252 60 248 62.4 243 62L234 61.2C238 57 238 52 234 48Z", k.bone2) +
         shadeLine(k, "M187 55.4Q204 58.4 222 56.8") + suture(k, "M206 44Q208 49 205 54") +
