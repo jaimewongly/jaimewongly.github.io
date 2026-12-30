@@ -1,0 +1,546 @@
+/* Garden Strands: the page. Endless generated plots (js/strands.js), three sizes by difficulty.
+ * Save: "garden-strands.v1" { sound, diff, seenHow, games: { easy: game, ... }, grown: { easy: n }, recent: [theme...] }
+ *   game = { p: puzzle, found: [word index...], bonus: [word...], used: hints used, hint: word index | -1,
+ *            order: shown the hinted word's order, log: [["w", i] | ["b", word]], solved }
+ * "garden-strands.found" { found: { plantId: { at: "YYYY-MM-DD" } } }: a plant for every plot grown (the Conservatory).
+ * Test hooks: window.__gs (demoWin, solveAll, traceWord...). ?demo=mid|span&diff=&seed= opens a set plot part-solved. */
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const A = window.GS_ART, STORE = "garden-strands.v1", PLANTS_KEY = "garden-strands.found";
+  const Q = new URLSearchParams(location.search), DEMO = Q.get("demo");
+  const DIFFS = ["easy", "medium", "hard"];
+  const HINT_COST = 3;
+
+  function loadStore() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
+  const store = Object.assign({ sound: true, diff: "medium", seenHow: false, games: {}, grown: {}, recent: [] }, loadStore());
+  if (!DIFFS.includes(store.diff)) store.diff = "medium";
+  if (!store.games || typeof store.games !== "object") store.games = {};
+  if (!store.grown || typeof store.grown !== "object") store.grown = {};
+  if (!Array.isArray(store.recent)) store.recent = [];
+  function saveStore() { if (DEMO) return; try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) { /* full or blocked */ } }
+
+  // ---------- the word list (unpacked once, on first use)
+  let WORDS = null;
+  function words() {
+    if (WORDS) return WORDS;
+    WORDS = new Set();
+    const s = window.GS_WORDS || "", DIG = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    let prev = "", i = 0;
+    while (i < s.length) {
+      const k = DIG.indexOf(s[i++]); let j = i;
+      while (j < s.length && s[j] >= "a" && s[j] <= "z") j++;
+      prev = prev.slice(0, k) + s.slice(i, j); i = j;
+      WORDS.add(prev.toUpperCase());
+    }
+    return WORDS;
+  }
+
+  // ---------- game state
+  let game = null, geo = null, show = null;
+  const P = () => game.p;
+  function newPuzzle(diff) {
+    const T = window.GS_THEMES.length, avoid = new Set(store.recent.slice(-Math.min(60, T - 10)));
+    let ti = Math.floor(Math.random() * T);
+    for (let k = 0; k < 40 && avoid.has(ti); k++) ti = Math.floor(Math.random() * T);
+    const p = GS.make(diff, (Math.random() * 1e9) | 0, ti) || GS.make(diff, (Math.random() * 1e9) | 0);
+    store.recent.push(p.theme); store.recent = store.recent.slice(-80);
+    return p;
+  }
+  const freshGame = (p) => ({ p, found: [], bonus: [], used: 0, hint: -1, order: false, log: [], solved: false });
+  function validGame(g) {
+    try { return g && g.p && Array.isArray(g.p.letters) && Array.isArray(g.p.words) && !GS.verify(g.p) && Array.isArray(g.found) && Array.isArray(g.bonus); } catch (e) { return false; }
+  }
+  function persist() { if (game && !DEMO) { store.games[store.diff] = game; saveStore(); } }
+  function openCurrent() {
+    const g = store.games[store.diff];
+    game = validGame(g) && !g.solved ? Object.assign(freshGame(g.p), g) : freshGame(newPuzzle(store.diff));
+    if (!Array.isArray(game.log)) game.log = [];
+    startGame();
+  }
+  function startGame() {
+    trace = []; tapMode = false;
+    buildBoard(); drawAll(); updateStatus(); syncPickers(); persist();
+    requestAnimationFrame(fitBoard);
+  }
+  const earned = () => Math.floor(game.bonus.length / HINT_COST);
+  const hintsLeft = () => earned() - game.used;
+  const owner = () => { const o = new Array(P().letters.length).fill(-1); game.found.forEach((wi) => P().words[wi].cells.forEach((c) => { o[c] = wi; })); return o; };
+
+  // ---------- the board
+  const board = $("board"), wrap = $("board-wrap");
+  const CELL = 64, PAD = 26, R = 23;
+  let layers = {};
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function buildBoard() {
+    const p = P(), W = p.cols * CELL, H = p.rows * CELL;
+    geo = { W, H, at: (i) => [(i % p.cols) * CELL + CELL / 2, Math.floor(i / p.cols) * CELL + CELL / 2] };
+    board.setAttribute("viewBox", `${-PAD - 6} ${-PAD - 6} ${W + PAD * 2 + 14} ${H + PAD * 2 + 16}`);
+    board.innerHTML = "";
+    layers = {};
+    ["bed", "vines", "petals", "trace", "discs", "fx"].forEach((k) => { layers[k] = el("g", { class: "layer-" + k }, board); });
+    layers.bed.innerHTML = A.bed(W, H, PAD, p.seed);
+    board.setAttribute("aria-label", `A plot of ${p.rows} by ${p.cols} letters`);
+  }
+  function drawAll() {
+    const p = P(), own = owner(), picked = new Set(trace);
+    let v = "";
+    game.found.forEach((wi) => { const w = p.words[wi]; v += `<g data-w="${wi}">${A.vine(w.cells.map(geo.at), CELL, w.span)}</g>`; });
+    layers.vines.innerHTML = v;
+    const hintSet = game.hint >= 0 && !game.found.includes(game.hint) ? new Set(p.words[game.hint].cells) : null;
+    let d = "";
+    p.letters.forEach((ch, i) => {
+      const [x, y] = geo.at(i), wi = own[i];
+      const st = picked.has(i) ? "pick" : wi >= 0 ? (p.words[wi].span ? "gold" : "vine") : "";
+      d += `<g class="cellg" data-i="${i}">${A.disc(x, y, R, ch, st, hintSet && hintSet.has(i) && wi < 0)}</g>`;
+    });
+    if (hintSet && game.order) {
+      const cells = p.words[game.hint].cells, [x, y] = geo.at(cells[0]);
+      d += `<circle cx="${x}" cy="${y - R - 7}" r="7" fill="${A.C.trace}" stroke="${A.O}" stroke-width="2.2"/>`;
+      layers.trace.innerHTML = `<path d="M${cells.map((c) => geo.at(c).join(" ")).join("L")}" fill="none" stroke="${A.C.hint}" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round" opacity="0.9"/>`;
+    } else layers.trace.innerHTML = "";
+    layers.discs.innerHTML = d;
+    drawTrace();
+  }
+  function drawTrace() {
+    const old = layers.trace.querySelector(".tr"); if (old) old.remove();
+    if (trace.length > 1) { const g = el("g", { class: "tr" }, layers.trace); g.innerHTML = A.traceLine(trace.map(geo.at), CELL); }
+    // the picked discs
+    layers.discs.querySelectorAll(".cellg").forEach((g) => {
+      const i = +g.dataset.i, want = trace.includes(i);
+      if (want !== g.classList.contains("on")) {
+        g.classList.toggle("on", want);
+        const own = owner()[i], p = P();
+        g.innerHTML = A.disc(...geo.at(i), R, p.letters[i], want ? "pick" : own >= 0 ? (p.words[own].span ? "gold" : "vine") : "", !want && own < 0 && game.hint >= 0 && !game.found.includes(game.hint) && p.words[game.hint].cells.includes(i));
+      }
+    });
+    showWord();
+  }
+
+  // ---------- the status: seed packet, word tag, hint meter
+  function updateStatus() {
+    const p = P(), n = p.words.length, got = game.found.length;
+    $("clue").textContent = p.clue;
+    $("count").innerHTML = `<b>${got}</b> of <b>${n}</b> <span>theme words</span>`;
+    const filled = game.bonus.length % HINT_COST, left = hintsLeft();
+    $("hint-meter").innerHTML = (left > 0 ? `<span class="hint-n">${left}</span>` : "") + [0, 1, 2].map((k) => A.meterLeaf(k < filled)).join("");
+    $("hint-btn").classList.toggle("ready", left > 0);
+    $("hint-btn").setAttribute("aria-label", left > 0 ? `Hint (${left} ready)` : `Hint (${filled} of ${HINT_COST} leaves)`);
+    $("undo-btn").disabled = !!show || (!trace.length && !game.log.length) || game.solved;
+    $("restart-btn").disabled = !!show || (!game.log.length && !game.used);
+    $("hint-btn").disabled = !!show || game.solved;
+  }
+  let tagTimer = 0;
+  function showWord(msg, kind) {
+    const t = $("word-tag");
+    clearTimeout(tagTimer);
+    if (msg) {
+      t.textContent = msg; t.className = "word-tag say " + (kind || "");
+      tagTimer = setTimeout(() => showWord(), 1700);
+      return;
+    }
+    const s = trace.map((i) => P().letters[i]).join("");
+    t.textContent = s; t.className = "word-tag" + (s ? " live" : "");
+  }
+
+  // ---------- tracing: drag across letters, or tap them one by one
+  let trace = [], tapMode = false, drag = null;
+  function cellAt(ev, strict) {
+    const pt = board.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+    const m = board.getScreenCTM(); if (!m) return -1;
+    const q = pt.matrixTransform(m.inverse()), p = P();
+    const c = Math.floor(q.x / CELL), r = Math.floor(q.y / CELL);
+    if (c < 0 || r < 0 || c >= p.cols || r >= p.rows) return -1;
+    const i = r * p.cols + c, [x, y] = geo.at(i);
+    // while dragging, only count a letter once the finger is near its middle, so a diagonal never grabs a side square
+    if (strict && Math.hypot(q.x - x, q.y - y) > CELL * 0.4) return -1;
+    return i;
+  }
+  const adj = (a, b) => { const c = P().cols; return a !== b && Math.abs((a % c) - (b % c)) <= 1 && Math.abs(Math.floor(a / c) - Math.floor(b / c)) <= 1; };
+  const free = (i) => owner()[i] < 0;
+  function extend(i) {
+    if (i < 0) return;
+    const last = trace[trace.length - 1];
+    if (i === last) return;
+    if (trace.length > 1 && i === trace[trace.length - 2]) { trace.pop(); Sfx.unpick(); drawTrace(); return; }
+    if (!free(i) || trace.includes(i) || (trace.length && !adj(last, i))) return;
+    trace.push(i); Sfx.pick(trace.length - 1); drawTrace();
+  }
+  const hold = window.HOUSE_KIT && HOUSE_KIT.hold ? HOUSE_KIT.hold({ end: (cancelled) => endDrag(cancelled) }) : null;
+  board.addEventListener("pointerdown", (ev) => {
+    if (show || game.solved || ev.button > 0) return;
+    if (hold && !hold.start(ev)) return;
+    const i = cellAt(ev, false);
+    if (i < 0 || !free(i)) { drag = null; if (hold) hold.clear(); return; }
+    ev.preventDefault();
+    try { board.setPointerCapture(ev.pointerId); } catch (e) { /* fine */ }
+    const cont = tapMode && trace.length > 0 && (i === trace[trace.length - 1] || adj(trace[trace.length - 1], i) || trace.includes(i));
+    drag = { start: i, moved: false, wasTap: cont, x: ev.clientX, y: ev.clientY };
+    if (cont) return;   // a tap that carries on a tap-by-tap word decides on lift
+    tapMode = false; trace = []; extend(i);
+  });
+  board.addEventListener("pointermove", (ev) => {
+    if (!drag) return;
+    if (!drag.moved && Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) < 8) return;
+    if (!drag.moved) { drag.moved = true; if (drag.wasTap) { tapMode = false; if (!trace.includes(drag.start)) { trace = []; extend(drag.start); } else trace = trace.slice(0, trace.indexOf(drag.start) + 1); drawTrace(); } }
+    extend(cellAt(ev, true));
+  });
+  function endDrag(cancelled) {
+    if (!drag) return;
+    const d = drag; drag = null;
+    if (cancelled) { trace = []; tapMode = false; drawTrace(); return; }
+    if (!d.moved) { tapAt(d.start, d.wasTap); return; }
+    submit();
+  }
+  board.addEventListener("pointerup", () => { if (hold) hold.clear(); endDrag(false); });
+  board.addEventListener("pointercancel", () => { if (hold) hold.cancel(); else endDrag(true); });
+  function tapAt(i, wasTap) {
+    if (!wasTap) { tapMode = true; drawTrace(); updateStatus(); return; }   // the first tap of a tap-by-tap word (already added)
+    const last = trace[trace.length - 1];
+    if (i === last) { submit(); return; }
+    if (trace.includes(i)) { trace = trace.slice(0, trace.indexOf(i) + 1); Sfx.unpick(); drawTrace(); return; }
+    if (trace.length && adj(last, i)) { trace.push(i); Sfx.pick(trace.length - 1); drawTrace(); updateStatus(); return; }
+    trace = []; extend(i); tapMode = true; updateStatus();
+  }
+
+  function submit() {
+    const p = P(), path = trace.slice();
+    trace = []; tapMode = false;
+    const s = path.map((i) => p.letters[i]).join("");
+    if (path.length < 4) { drawTrace(); if (path.length > 1) { Sfx.nope(); showWord("Words need 4 letters or more", "soft"); } updateStatus(); return; }
+    // a theme word: grows on its own squares (a near-copy traced through a twin letter snaps to the word's own squares)
+    const wi = p.words.findIndex((w, k) => w.w === s && !game.found.includes(k));
+    if (wi >= 0) { lockWord(wi); return; }
+    if (p.words.some((w) => w.w === s) || game.bonus.includes(s)) { Sfx.nope(); drawTrace(); showWord("Found that one already", "soft"); return; }
+    if (words().has(s)) {
+      game.bonus.push(s); game.log.push(["b", s]);
+      const full = game.bonus.length % HINT_COST === 0;
+      Sfx.bonus(full); drawTrace(); updateStatus(); persist();
+      showWord(full ? `${s}: a hint is ready` : `${s}: a hint leaf`, "good");
+      $("hint-btn").classList.remove("grow"); void $("hint-btn").offsetWidth; $("hint-btn").classList.add("grow");
+      return;
+    }
+    Sfx.nope(); drawTrace(); showWord("Not in the word list", "soft");
+    wiggle(path);
+  }
+  function wiggle(path) {
+    path.forEach((i) => { const g = layers.discs.querySelector(`.cellg[data-i="${i}"]`); if (g) { g.classList.remove("wobble"); void g.getBBox(); g.classList.add("wobble"); } });
+  }
+  function lockWord(wi) {
+    const p = P(), w = p.words[wi];
+    game.found.push(wi); game.log.push(["w", wi]);
+    if (game.hint === wi) { game.hint = -1; game.order = false; }
+    drawAll();
+    const g = layers.vines.querySelector(`[data-w="${wi}"]`);
+    if (g) g.classList.add("grow-in");
+    w.cells.forEach((c, k) => { const d = layers.discs.querySelector(`.cellg[data-i="${c}"]`); if (d) { d.style.animationDelay = (k * 0.045).toFixed(2) + "s"; d.classList.add("pop"); } });
+    if (w.span) Sfx.gold(); else Sfx.vine(w.w.length);
+    showWord(w.span ? `${w.w}: the spanning word!` : w.w, w.span ? "gold" : "good");
+    updateStatus(); persist();
+    if (game.found.length === p.words.length) win();
+  }
+
+  // ---------- hint, undo, restart
+  function hint() {
+    if (show || game.solved) return;
+    if (hintsLeft() <= 0) {
+      const need = HINT_COST - (game.bonus.length % HINT_COST);
+      Sfx.nope(); showWord(`Find ${need} more ${need === 1 ? "word" : "words"} outside the theme for a hint`, "soft");
+      return;
+    }
+    const p = P();
+    if (game.hint >= 0 && !game.found.includes(game.hint)) {
+      if (game.order) { showWord("Follow the dotted line from the orange dot", "soft"); return; }
+      game.order = true;
+    } else {
+      // the next theme word, top-left first; the spanning word last
+      const left = p.words.map((w, k) => k).filter((k) => !game.found.includes(k));
+      left.sort((a, b) => (p.words[a].span - p.words[b].span) || (Math.min(...p.words[a].cells) - Math.min(...p.words[b].cells)));
+      game.hint = left[0]; game.order = false;
+    }
+    game.used++;
+    trace = []; Sfx.hint(); drawAll(); updateStatus(); persist();
+    showWord(game.order ? "Its first letter has the orange dot" : "A theme word is ringed", "good");
+  }
+  function undo() {
+    if (show || game.solved) return;
+    if (trace.length) { trace.pop(); Sfx.undo(); drawTrace(); updateStatus(); return; }
+    const last = game.log.pop(); if (!last) return;
+    if (last[0] === "w") game.found = game.found.filter((k) => k !== last[1]);
+    else { const k = game.bonus.lastIndexOf(last[1]); if (k >= 0) game.bonus.splice(k, 1); }
+    Sfx.undo(); drawAll(); updateStatus(); persist();
+    showWord(last[0] === "w" ? "The vine is back in the soil" : "One hint leaf taken back", "soft");
+  }
+  function restart() {
+    stopShow(); Sfx.stopWin(); closeWinCard();
+    Object.assign(game, { found: [], bonus: [], used: 0, hint: -1, order: false, log: [], solved: false });
+    trace = []; tapMode = false;
+    Sfx.undo(); buildBoard(); drawAll(); updateStatus(); persist();
+  }
+  function newGame() {
+    stopShow(); Sfx.stopWin(); closeWinCard();
+    game = freshGame(newPuzzle(store.diff));
+    startGame();
+  }
+
+  // ---------- the win show: the vines flower across the plot
+  // 1. every vine stretches and its buds swell, word by word; 2. the buds open into flowers along each vine in turn;
+  // 3. the spanning word's sunflowers open from one side to the other; 4. seedlings sprout in the gaps all over the
+  // plot and open too, in a wave from the golden vine outward. About 9 s at every size; 1.2 s of grace, then a tap skips.
+  let cardAt = 0;
+  function plantReward() {
+    const list = (window.PLANTS && PLANTS.list) || [];
+    if (!list.length) return null;
+    let got = {};
+    try { const d = JSON.parse(localStorage.getItem(PLANTS_KEY)); if (d && d.found && typeof d.found === "object") got = d.found; } catch (e) { got = {}; }
+    const fresh = list.filter((pl) => !got[pl.id]);
+    const pick = (fresh.length ? fresh : list)[Math.floor(Math.random() * (fresh.length || list.length))];
+    if (!got[pick.id]) got[pick.id] = { at: new Date().toISOString().slice(0, 10) };
+    if (!DEMO) try { localStorage.setItem(PLANTS_KEY, JSON.stringify({ found: got })); } catch (e) { /* ignore */ }
+    return pick;
+  }
+  function win() {
+    game.solved = true;
+    store.grown[store.diff] = (store.grown[store.diff] || 0) + 1;
+    const plant = plantReward();
+    persist();
+    playShow();
+    fillWinCard(plant);
+  }
+  function stopShow() {
+    if (!show) return;
+    show.timers.forEach(clearTimeout); show.anims.forEach((a) => { try { a.cancel(); } catch (e) { /* gone */ } });
+    document.removeEventListener("pointerdown", show.skip, true); document.removeEventListener("keydown", show.skip, true);
+    if (show.chip) show.chip.remove();
+    layers.fx.innerHTML = ""; layers.petals.innerHTML = "";
+    show = null;
+  }
+  function swallowNextClick() {
+    const eat = (e) => { e.stopPropagation(); e.preventDefault(); document.removeEventListener("click", eat, true); };
+    document.addEventListener("click", eat, true);
+    setTimeout(() => document.removeEventListener("click", eat, true), 500);
+  }
+  const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function playShow() {
+    const p = P(), timers = [], anims = [];
+    const at = (s, fn) => timers.push(setTimeout(fn, s * 1000));
+    const order = game.found.filter((k) => !p.words[k].span), span = p.words.findIndex((w) => w.span);
+    const lite = reduced();
+    // timings (seconds) are the same at every size: more words just step faster
+    const bloom = 0.5, per = Math.min(0.7, 3.2 / Math.max(1, order.length)), gold = bloom + per * order.length + 0.3, meadow = gold + 1.9, end = meadow + 2.6;
+    const plan = { bloom, words: order.map((k, j) => bloom + j * per), gold, meadow, end };
+    Sfx.win(plan);
+    // build every flower once (a fixed pool), parked where it ends up, hidden until its moment
+    const fx = layers.fx; fx.innerHTML = ""; layers.petals.innerHTML = "";
+    const pool = [];
+    const add = (x, y, inner, t, dur, kind, under) => {
+      const outer = el("g", { transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})` }, under ? layers.petals : fx);
+      const g = el("g", { class: "fl", style: "opacity:0" }, outer); g.innerHTML = inner;
+      pool.push({ g, t, dur, kind });
+    };
+    const r = A.rng(p.seed + 11);
+    order.forEach((k, j) => {
+      const w = p.words[k], col = A.BLOOMS[j % A.BLOOMS.length];
+      w.cells.forEach((c, q) => {
+        const [x, y] = geo.at(c), t = plan.words[j] + q * (per / w.cells.length);
+        add(x, y, A.petalRing(R, col[0], 8, r() * 45, col[1]), t, 0.6, "spin", true);
+        if (q) { const [ax, ay] = geo.at(w.cells[q - 1]); add((ax + x) / 2, (ay + y) / 2, A.leaf(0, 6, (r() - 0.5) * 60, 15, 7, A.C.leaf, A.C.leafLight, 1.5), t + 0.1, 0.45, "pop"); }
+      });
+    });
+    const sw = p.words[span], sc = sw.cells.slice().sort((a, b) => geo.at(a)[0] - geo.at(b)[0] || geo.at(a)[1] - geo.at(b)[1]);
+    sc.forEach((c, q) => { const [x, y] = geo.at(c); add(x, y, A.petalRing(R, A.C.goldLight, 12, 0, "#f8e3a0"), gold + q * (1.2 / sc.length), 0.7, "spin", true); });
+    // seedlings in the gaps between four discs, opening in a wave out from the golden vine
+    const mid = sw.cells.map(geo.at);
+    for (let rr = 1; rr < p.rows; rr++) for (let cc = 1; cc < p.cols; cc++) {
+      const x = cc * CELL, y = rr * CELL, dist = Math.min(...mid.map(([mx, my]) => Math.hypot(mx - x, my - y))) / CELL;
+      const col = A.BLOOMS[(rr * 3 + cc) % A.BLOOMS.length];
+      add(x, y, A.flower(9.5, col[0], col[1], r() * 72, 1.4), meadow + Math.min(1.6, dist * 0.32) + r() * 0.15, 0.55, "pop");
+    }
+    if (lite) {   // reduced motion: everything simply fades in at its moment
+      pool.forEach((it) => at(Math.min(it.t, 3), () => { it.g.style.opacity = 1; }));
+    } else {
+      pool.forEach((it) => at(it.t, () => {
+        const kf = it.kind === "spin"
+          ? [{ opacity: 0, transform: "scale(0.2) rotate(-60deg)" }, { opacity: 1, transform: "scale(1.15) rotate(8deg)", offset: 0.7 }, { opacity: 1, transform: "scale(1) rotate(0deg)" }]
+          : [{ opacity: 0, transform: "scale(0.2)" }, { opacity: 1, transform: "scale(1.2)", offset: 0.65 }, { opacity: 1, transform: "scale(1)" }];
+        const a = it.g.animate(kf, { duration: it.dur * 1000, easing: "ease-out", fill: "forwards" });
+        anims.push(a);
+      }));
+      // each vine gives a small happy sway as it flowers; the golden vine last
+      order.forEach((k, j) => at(plan.words[j], () => { const v = layers.vines.querySelector(`[data-w="${k}"]`); if (v) anims.push(v.animate([{ transform: "translateY(0)" }, { transform: "translateY(-3px)" }, { transform: "translateY(0)" }], { duration: 600, easing: "ease-in-out" })); }));
+      at(gold, () => { const v = layers.vines.querySelector(`[data-w="${span}"]`); if (v) anims.push(v.animate([{ transform: "translateY(0)" }, { transform: "translateY(-4px)" }, { transform: "translateY(0)" }], { duration: 800, easing: "ease-in-out", iterations: 2 })); });
+    }
+    showWord(`${sw.w}`, "gold");
+    const GRACE = 1200;   // ms: taps and keys are ignored this long, then the "Tap to skip" chip shows
+    const t0 = performance.now();
+    const chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip"; chip.hidden = true;
+    document.body.appendChild(chip);
+    at(GRACE / 1000, () => { chip.hidden = false; });
+    const toCard = () => {
+      const keep = pool.map((it) => it.g);
+      stopShowKeep(keep);
+      Sfx.chime(); showWinCard();
+    };
+    at(end + 0.3, toCard);
+    const finish = () => { Sfx.stopWin(); pool.forEach((it) => { it.g.getAnimations().forEach((a) => a.finish()); it.g.style.opacity = 1; }); toCard(); };
+    const skip = (ev) => {
+      if (ev.type === "keydown" && !["Enter", " ", "Escape"].includes(ev.key)) return;
+      if (performance.now() - t0 < GRACE) { if (ev.type === "pointerdown") { ev.preventDefault(); swallowNextClick(); } return; }
+      ev.preventDefault(); ev.stopPropagation();
+      if (ev.type === "pointerdown" || ev.key === " " || ev.key === "Enter") swallowNextClick();
+      finish();
+    };
+    show = { timers, anims, skip, finish, chip };
+    updateStatus();
+    document.addEventListener("pointerdown", skip, true);
+    document.addEventListener("keydown", skip, true);
+  }
+  // end the show but keep the flowers on the plot (Admire it shows the plot in bloom)
+  function stopShowKeep(keep) {
+    if (!show) return;
+    show.timers.forEach(clearTimeout);
+    keep.forEach((g) => { g.getAnimations().forEach((a) => { try { a.finish(); } catch (e) { /* done */ } }); g.style.opacity = 1; });
+    document.removeEventListener("pointerdown", show.skip, true); document.removeEventListener("keydown", show.skip, true);
+    if (show.chip) show.chip.remove();
+    show = null;
+    updateStatus();
+  }
+  function fillWinCard() {
+    const p = P(), sw = p.words.find((w) => w.span), n = p.words.length, extra = game.bonus.length, h = game.used;
+    $("win-thumb").innerHTML = A.winThumb(sw.w);
+    $("win-info").textContent = `${n} theme words` + (extra ? ` · ${extra} more found` : "") + (h ? ` · ${h} ${h === 1 ? "hint" : "hints"}` : "");
+    const g = store.grown[store.diff] || 0, nm = { easy: "Easy", medium: "Medium", hard: "Hard" }[store.diff];
+    $("win-best").textContent = `${p.clue}. Plots grown on ${nm}: ${g}`;
+  }
+  function cardOverBoard() {
+    const card = $("win-modal").querySelector(".win-card");
+    card.style.translate = "";
+    if (!card.offsetWidth) return;
+    const o = card.offsetParent ? card.offsetParent.getBoundingClientRect() : { left: 0, top: 0 };
+    const b = board.getBoundingClientRect(), w = card.offsetWidth, hh = card.offsetHeight;
+    if (!b.height || hh > innerHeight - 16) return;
+    const x = Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2));
+    const y = Math.max(8, Math.min(innerHeight - hh - 8, b.top + b.height / 2 - hh / 2));
+    card.style.translate = `${Math.round(x - o.left - card.offsetLeft)}px ${Math.round(y - o.top - card.offsetTop)}px`;
+  }
+  addEventListener("resize", cardOverBoard);
+  function showWinCard() { $("win-modal").hidden = false; cardAt = performance.now(); cardOverBoard(); $("win-new-btn").focus({ preventScroll: true }); }
+  function closeWinCard() { $("win-modal").hidden = true; }
+
+  // ---------- fit the plot so the header and buttons stay in view
+  function fitBoard() {
+    if (!geo) return;
+    const top = wrap.getBoundingClientRect().top + scrollY;
+    const side = matchMedia("(orientation: landscape) and (max-height: 520px), (min-width: 1000px) and (min-aspect-ratio: 5/4)").matches;
+    const tools = document.querySelector(".tools").getBoundingClientRect().height;
+    const below = side ? 0 : tools + 10;
+    const pad = parseFloat(getComputedStyle($("app")).paddingBottom) || 12;
+    const vb = board.getAttribute("viewBox").split(" ").map(Number), aspect = vb[2] / vb[3];
+    const h = Math.max(200, innerHeight - (side ? Math.max(8, top) : top) - below - pad - 4);
+    wrap.style.setProperty("--fit-w", Math.floor(h * aspect) + "px");
+  }
+  addEventListener("resize", () => { fitBoard(); drawWall(); });
+
+  // ---------- how to play
+  function openHow() { const d = $("help"); $("how-pic").innerHTML = A.howPic(); if (!d.open) d.showModal(); d.scrollTop = 0; }
+  $("how-btn").addEventListener("click", openHow);
+  $("help").addEventListener("click", () => $("help").close());
+
+  // ---------- buttons and keys
+  $("undo-btn").onclick = undo;
+  $("restart-btn").onclick = restart;
+  $("hint-btn").onclick = hint;
+  $("new-btn").onclick = newGame;
+  $("win-new-btn").onclick = newGame;
+  $("admire-btn").onclick = () => { closeWinCard(); showWord("In full bloom. New puzzle for another plot", "gold"); };
+  $("win-modal").addEventListener("click", (ev) => { if (ev.target !== $("win-modal") || performance.now() - cardAt < 400) return; $("admire-btn").click(); });
+  function syncSound() {
+    Sfx.setEnabled(store.sound);
+    const b = $("sound-btn");
+    b.setAttribute("aria-pressed", String(store.sound)); b.setAttribute("aria-label", store.sound ? "Sound on" : "Sound off"); b.title = store.sound ? "Sound on" : "Sound off";
+  }
+  $("sound-btn").onclick = () => { store.sound = !store.sound; saveStore(); syncSound(); if (store.sound) Sfx.tap(); };
+  syncSound();
+  function syncPickers() { document.querySelectorAll("#diff-seg button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.diff === store.diff))); }
+  document.querySelectorAll("#diff-seg button").forEach((b) => {
+    b.onclick = () => { if (b.dataset.diff === store.diff) return; persist(); stopShow(); Sfx.stopWin(); closeWinCard(); store.diff = b.dataset.diff; saveStore(); openCurrent(); };
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && !$("win-modal").hidden) { $("admire-btn").click(); return; }
+    if ($("help").open || !$("win-modal").hidden || show) return;
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "z") { ev.preventDefault(); undo(); }
+  });
+  addEventListener("pagehide", () => persist());
+
+  // ---------- the wall
+  function drawWall() {
+    const w = innerWidth, h = innerHeight, svg = $("page-wall");
+    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    svg.innerHTML = A.wall(w, h);
+  }
+  drawWall();
+  $("orn").innerHTML = A.ornament();
+  $("packet-pic").innerHTML = A.packetPic();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitBoard(); if (game) drawAll(); });
+
+  // ---------- start
+  if (DEMO) {
+    store.seenHow = true;
+    if (DIFFS.includes(Q.get("diff"))) store.diff = Q.get("diff");
+    const p = GS.make(store.diff, +(Q.get("seed") || 7), Q.get("theme") != null ? +Q.get("theme") : null);
+    game = freshGame(p);
+    const nw = p.words.length, span = p.words.findIndex((w) => w.span);
+    if (DEMO === "mid" || DEMO === "span") {
+      const others = p.words.map((w, k) => k).filter((k) => k !== span);
+      const take = others.slice(0, Math.max(1, Math.floor(others.length / 2)));
+      if (DEMO === "span") take.push(span);
+      take.forEach((k) => { game.found.push(k); game.log.push(["w", k]); });
+      const extra = ["TEAS", "REST", "NOTE"].slice(0, +(Q.get("bonus") || 2));
+      extra.forEach((s) => { game.bonus.push(s); game.log.push(["b", s]); });
+    }
+    syncPickers(); startGame();
+    if (Q.get("trace")) { const left = p.words.map((w, k) => k).filter((k) => !game.found.includes(k)); if (left.length) { trace = p.words[left[0]].cells.slice(0, Math.max(2, p.words[left[0]].cells.length - 2)); drawTrace(); } }
+    void nw;
+  } else {
+    openCurrent();
+    if (!store.seenHow) { openHow(); store.seenHow = true; saveStore(); }
+  }
+
+  // ---------- test hooks (the smoke robot, the checker and the console)
+  function traceWord(k) {   // trace a word's own squares through the real submit
+    const w = P().words[k]; trace = w.cells.slice(); submit();
+  }
+  window.__gs = {
+    get game() { return game; }, store, hint, undo, restart, newGame, traceWord, words,
+    solveAll() { P().words.forEach((w, k) => { if (!game.found.includes(k)) traceWord(k); }); return 1; },
+    demoWin() {
+      if (!game || game.solved) return 0;
+      if ($("help").open) $("help").close();
+      const left = P().words.map((w, k) => k).filter((k) => !game.found.includes(k));
+      left.slice(0, -1).forEach((k) => { game.found.push(k); game.log.push(["w", k]); });
+      drawAll(); updateStatus();
+      traceWord(left[left.length - 1]);
+      return 1;
+    },
+    // a touch drag over a word's squares through the real pointer handlers; throws if the word did not lock in
+    touchTrace() {
+      if ($("help").open) $("help").close();
+      const k = P().words.findIndex((w, j) => !game.found.includes(j));
+      if (k < 0) return 0;
+      const cells = P().words[k].cells, pt = (c) => { const g = layers.discs.querySelector(`.cellg[data-i="${c}"] circle:last-of-type`), r = g.getBoundingClientRect(); return { clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 }; };
+      const base = { pointerId: 9, pointerType: "touch", isPrimary: true, button: 0, bubbles: true, cancelable: true };
+      board.dispatchEvent(new PointerEvent("pointerdown", Object.assign({}, base, pt(cells[0]))));
+      cells.slice(1).forEach((c) => board.dispatchEvent(new PointerEvent("pointermove", Object.assign({}, base, pt(c)))));
+      board.dispatchEvent(new PointerEvent("pointerup", Object.assign({}, base, pt(cells[cells.length - 1]))));
+      if (!game.found.includes(k)) throw new Error("a touch drag over a theme word did not lock it in");
+      return 1;
+    },
+  };
+})();
+// the house soft tap for buttons that make no sound of their own (house-kit.js)
+if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => Sfx.tap());
