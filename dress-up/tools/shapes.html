@@ -11,7 +11,7 @@ h1{margin:12px 12px 0;text-align:center;font-size:22px;font-weight:600}
 .grid{display:grid;gap:8px;padding:6px 10px 12px}
 .card{background:#fffdf8;border:2.5px solid #7a4e32;border-radius:16px;padding:6px 6px 4px}
 .card.fav{background:#eef6e8}
-.card h2{margin:0 4px;font-size:15px;font-weight:600;line-height:1.15}.card h2 b{display:inline-block;min-width:22px;height:22px;line-height:22px;text-align:center;border-radius:11px;background:#7a4e32;color:#fffaf3;font-size:13px;margin-right:5px}
+.card h2{margin:0 4px;font-size:15px;font-weight:600;line-height:1.15}.card h2 b{display:inline-block;min-width:22px;height:22px;line-height:22px;text-align:center;border-radius:11px;background:#7a4e32;color:#fffaf3;font-size:13px;margin-right:5px;padding:0 7px;box-sizing:border-box;white-space:nowrap}
 .row{display:flex;justify-content:center;gap:2px;flex-wrap:wrap}
 .row svg{display:block;height:auto;overflow:visible}
 </style></head><body>
@@ -34,6 +34,14 @@ const looks = [...(q.get("nofav") || only ? [] : FAV), ...OUTFIT_CANDIDATES.filt
 // ?live=pin-,smock- shows the closet's own colourways whose ids start so (to check a shape after it went live)
 if (q.get("live")) { const pre = q.get("live").split(","), f0 = CLOSET.FRIENDS.find((f) => f.id === who[0]), p0 = f0.pieces.find((p) => p.marker === "OUTFIT");
   looks.length = 0; for (const o of p0.options) if (pre.some((x) => o.id.startsWith(x))) looks.push(o); }
+// ?recolour=1 (or =pin-,uv-mono) shows the colour candidates (closet-candidates.js COLOUR_CANDIDATES), labelled with
+// the colourway each would replace; ?orig=1 puts that live colourway before them
+if (q.get("recolour")) { const pre = q.get("recolour") === "1" ? [""] : q.get("recolour").split(","), f0 = CLOSET.FRIENDS.find((f) => f.id === who[0]), p0 = f0.pieces.find((p) => p.marker === "OUTFIT");
+  looks.length = 0; let last = "";
+  for (const o of COLOUR_CANDIDATES) if (pre.some((x) => o.replaces.startsWith(x) || o.id.includes(x))) {
+    const live = p0.options.find((x) => x.id === o.replaces);
+    if (q.get("orig") && live && o.replaces !== last) looks.push(Object.assign({}, live, { label: "Now: " + live.label, n: "now" }));
+    last = o.replaces; looks.push(Object.assign({}, o, { n: (live ? o.replaces + " " : "") + o.opt })); } }
 const W = +q.get("px") || (q.get("all") ? 92 : cols === 1 ? 300 : 118);
 document.querySelector(".grid").style.gridTemplateColumns = `repeat(${q.get("all") ? 1 : cols},minmax(0,1fr))`;
 let h = "", n = 0;
@@ -51,5 +59,6 @@ for (const o of looks) {
   h += `</div></div>`;
 }
 document.getElementById("out").innerHTML = h;
+if (q.get("recolour")) { document.querySelector("h1").textContent = "New colours for the live shapes"; document.querySelector(".sub").textContent = "Candidates only: none of these is in the closet yet."; }
 window.READY = true;
 </script></body></html>

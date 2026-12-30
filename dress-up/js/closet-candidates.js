@@ -88,4 +88,9 @@
   window.OUTFIT_CANDIDATES = [
     [4, "cand-wrap", "Wrap dress"], [5, "cand-hoodie", "Hoodie"], [6, "cand-swingcoat", "Swing coat"],
   ].map(([n, id, label]) => ({ n, id, label, outfit: id, nc: C }));
+  // COLOUR candidates for the live shapes go here, shown with shapes.html?recolour=1 (&orig=1 puts the live colourway
+  // first): rows of { id, replaces (the live id), opt, label, outfit, nc }. Round 4 (2026-12-29) is resolved: Jaime
+  // kept the dress colours, took option A for every boys' slot, the tonal utility sets and white-shirt braces 1 and 4
+  // (all in closet.js now).
+  window.COLOUR_CANDIDATES = [];
 })();
