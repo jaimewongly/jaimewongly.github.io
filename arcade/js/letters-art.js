@@ -2,7 +2,8 @@
  * seal or sticker, and the mailbox that stands beside the town notice board. All flat SVG in the house look: one
  * #7a4e32 outline, flat fills, no gradients, never pure white. Original designs, not copies of any game's art.
  * The stationery round Jaime approved ("no complaints", round 2) is the reference for Baba, Rosie, Mabel, Hazel,
- * Leelee and Capy; the other six follow the same recipe (a themed ground, a scatter, a writing panel, corner stamps).
+ * Leelee and Capy; the other six follow the same recipe (a themed ground, a scatter, a writing panel, corner stamps),
+ * and so do the nine who joined on 2026-12-30 (Pip, Pudding, Snowball, Lenteja, Luigi, Daisy, Skunky, Pickle, Camel).
  * The letter's words are HTML laid over the paper (js/letters.js), so they stay crisp and wrap on any phone; the
  * paper is drawn at the size the words need, in a fixed 380-unit width (PW) scaled to the page.
  * window.LETTERS_ART = { FRIENDS, paper(id, wPx, hPx), envelope(id), seal(id, size), mailbox(flagUp), inset(id) } */
@@ -13,10 +14,13 @@
   const nid = (p) => `lt${p}${++uid}`;
   const at = (x, y, svg, rot = 0) => `<g transform="translate(${(+x).toFixed(1)},${(+y).toFixed(1)}) rotate(${rot})">${svg}</g>`;
   function rnd(seed) { let s = seed; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
-  // a scatter over the ground, kept off the writing panel by avoid(x, y)
-  function scatter(W, H, n, seed, fn, avoid) {
-    const r = rnd(seed); let out = "", tries = 0;
-    while (n > 0 && tries < 4000) { tries++; const x = r() * W, y = r() * H; if (avoid && avoid(x, y)) continue; out += at(x, y, fn(r), (r() * 60 - 30).toFixed(0)); n--; }
+  // a scatter over the ground, kept off the writing panel by avoid(x, y); gap (optional) keeps motifs that far apart
+  function scatter(W, H, n, seed, fn, avoid, gap = 0) {
+    const r = rnd(seed), pts = []; let out = "", tries = 0;
+    while (n > 0 && tries < 4000) { tries++; const x = r() * W, y = r() * H; if (avoid && avoid(x, y)) continue;
+      if (gap && pts.some(([px, py]) => (px - x) * (px - x) + (py - y) * (py - y) < gap * gap)) continue;
+      if (gap) pts.push([x, y]);
+      out += at(x, y, fn(r), (r() * 60 - 30).toFixed(0)); n--; }
     return out;
   }
   const outside = (W, H, m) => (x, y) => x > m && x < W - m && y > m && y < H - m;
@@ -97,9 +101,54 @@
     hoof: (s = 1) => sc(s, `<ellipse cx="-2" cy="0" rx="1.6" ry="2.2" fill="#c98a5e"/><ellipse cx="2" cy="0" rx="1.6" ry="2.2" fill="#c98a5e"/>`),
     bandana: (s = 1) => sc(s, `<path d="M-18 -12 L18 -12 L0 14 Z" fill="#e2574c" stroke="${O}" stroke-width="${SW / s}" stroke-linejoin="round"/><circle cx="-8" cy="-7" r="1.4" fill="#fbe4c8"/><circle cx="4" cy="-7" r="1.4" fill="#fbe4c8"/><circle cx="-2" cy="0" r="1.4" fill="#fbe4c8"/><circle cx="10" cy="-6" r="1.2" fill="#fbe4c8"/><circle cx="0" cy="7" r="1.2" fill="#fbe4c8"/>`),
     post: (s = 1) => sc(s, `<rect x="-2" y="-16" width="4" height="22" fill="#b07a4a" stroke="${O}" stroke-width="${1.3 / s}"/><path d="M-1 -16 H14 L17 -12 L14 -8 H-1Z" fill="#e8c48a" stroke="${O}" stroke-width="${1.3 / s}" stroke-linejoin="round"/>`),
+    // ---- the nine new papers' motifs (2026-12-30) ----
+    handbell: (s = 1) => sc(s, `<path d="M-3 -12 C-8 -18 -1 -19 0 -13 C1 -19 8 -18 3 -12" fill="none" stroke="${O}" stroke-width="${3.6 / s}" stroke-linecap="round"/><path d="M-3 -12 C-8 -18 -1 -19 0 -13 C1 -19 8 -18 3 -12" fill="none" stroke="#e8705e" stroke-width="${2 / s}" stroke-linecap="round"/><circle cy="10" r="2.6" fill="#c9922f" stroke="${O}" stroke-width="${1.1 / s}"/><path d="M-8 6 C-8 -3 -5 -10 0 -10 C5 -10 8 -3 8 6 L11 9 H-11 Z" fill="#f6d06a" stroke="${O}" stroke-width="${SW / s}" stroke-linejoin="round"/><path d="M-4 -4 C-4 -6 -3 -7 -2 -7.6" fill="none" stroke="#fbecc0" stroke-width="${1.6 / s}" stroke-linecap="round"/>`),
+    spoon: (s = 1) => sc(s, `<rect x="-1.3" y="-4" width="2.6" height="15" rx="1.3" fill="#dfe3e8" stroke="${O}" stroke-width="${1.1 / s}"/><ellipse cy="-8" rx="3.6" ry="4.8" fill="#dfe3e8" stroke="${O}" stroke-width="${1.2 / s}"/><path d="M-1.4 -10 C-1.6 -8 -1.2 -6.6 -0.4 -5.8" fill="none" stroke="#fbf6ea" stroke-width="${1 / s}" stroke-linecap="round"/>`),
+    // one of the Carrot Patch moles, peeking out of his hill (a game-only character, not a cast friend)
+    mole: (s = 1) => sc(s, `<path d="M-15 9 C-13 -3 13 -3 15 9 Z" fill="#8c6342" stroke="${O}" stroke-width="${SW / s}" stroke-linejoin="round"/><path d="M-8 6 C-8 -9 8 -9 8 6 Z" fill="#7d6a66" stroke="${O}" stroke-width="${SW / s}" stroke-linejoin="round"/><circle cx="-3.2" cy="-1.6" r="1.2" fill="#3e2a20"/><circle cx="3.2" cy="-1.6" r="1.2" fill="#3e2a20"/><ellipse cy="1.4" rx="2.4" ry="1.7" fill="#f3a6b2" stroke="${O}" stroke-width="${0.9 / s}"/><circle cx="-5" cy="2" r="1.2" fill="#ffb0c0" opacity=".8"/><circle cx="5" cy="2" r="1.2" fill="#ffb0c0" opacity=".8"/><path d="M-14 9 C-10 4 10 4 14 9 Z" fill="#8c6342" stroke="${O}" stroke-width="${1.3 / s}" stroke-linejoin="round"/><ellipse cx="-6" cy="5.4" rx="2.6" ry="1.6" fill="#f3b8b0" stroke="${O}" stroke-width="${0.9 / s}"/><ellipse cx="6" cy="5.4" rx="2.6" ry="1.6" fill="#f3b8b0" stroke="${O}" stroke-width="${0.9 / s}"/>`),
+    // a snail climbing straight up: foot flat on the left (against whatever it climbs), head and eye-stalks leading, shell outside
+    snailUp: (s = 1) => sc(s, `<path d="M-4.6 -12.6 L-6.6 -20 M-1.2 -12.6 L0.6 -19.6" stroke="${O}" stroke-width="${1.4 / s}" stroke-linecap="round"/><circle cx="-6.6" cy="-20" r="1.3" fill="${O}"/><circle cx="0.6" cy="-19.6" r="1.3" fill="${O}"/><path d="M-6 13 V-9 C-6 -15.5 1 -15.5 1 -9 V13 C1 14.6 -6 14.6 -6 13 Z" fill="#e9cfa3" stroke="${O}" stroke-width="${1.4 / s}" stroke-linejoin="round"/><circle cx="4.6" cy="2.6" r="7.6" fill="#d7955c" stroke="${O}" stroke-width="${SW / s}"/><path d="M4.6 -1.4 a4 4 0 1 1 -3.5 2 a2 2 0 1 1 2 2" stroke="${O}" stroke-width="${1.1 / s}" fill="none"/>`),
+    duck: (s = 1) => sc(s, `<path d="M-11 0 L-14 -4 L-9 -2 Z" fill="#f6d06a" stroke="${O}" stroke-width="${1.2 / s}" stroke-linejoin="round"/><path d="M-11 1 C-11 -4 -4 -4 1 -2 C2 -6 4 -10 8 -10 C12 -10 14 -7 13 -3 C12 0 11 1 12 3 C12 8 6 10 0 10 C-7 10 -11 7 -11 1Z" fill="#f6d06a" stroke="${O}" stroke-width="${SW / s}" stroke-linejoin="round"/><path d="M13 -6 L18 -4.6 L13 -2.6 Z" fill="#f0904c" stroke="${O}" stroke-width="${1.1 / s}" stroke-linejoin="round"/><circle cx="9.2" cy="-6.4" r="1.2" fill="${O}"/><path d="M-4 2 C-1 6 4 6 6 2" fill="none" stroke="${O}" stroke-width="${1.1 / s}" stroke-linecap="round"/>`),
+    buoy: (s = 1) => sc(s, `<path d="M-10 0 A10 10 0 1 0 10 0 A10 10 0 1 0 -10 0 M-5 0 A5 5 0 1 0 5 0 A5 5 0 1 0 -5 0Z" fill="#fbf1dc" fill-rule="evenodd"/><circle r="7.5" fill="none" stroke="#e8705e" stroke-width="5" stroke-dasharray="5.89 5.89" transform="rotate(-22)"/><circle r="10" fill="none" stroke="${O}" stroke-width="${SW / s}"/><circle r="5" fill="none" stroke="${O}" stroke-width="${1.3 / s}"/>`),
+    fish: (s = 1, f = "#f6b07a") => sc(s, `<path d="M6 0 L12 -5 L12 5 Z" fill="${f}" stroke="${O}" stroke-width="${1.2 / s}" stroke-linejoin="round"/><ellipse cx="-1" cy="0" rx="8" ry="5" fill="${f}" stroke="${O}" stroke-width="${1.3 / s}"/><circle cx="-4.5" cy="-1" r="1" fill="${O}"/>`),
+    crest: (w = 9, c = "#d9edf7") => `<path d="M${-w} 0 Q${-w / 2} ${-w * 0.55} 0 0 Q${w / 2} ${-w * 0.55} ${w} 0" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`,
+    lighthouse: (s = 1) => sc(s, `<path d="M-7 14 L-5 -8 H5 L7 14 Z" fill="#fbf1dc" stroke="${O}" stroke-width="${SW / s}" stroke-linejoin="round"/><path d="M-6.4 6 L6.4 6 L6.9 12 L-6.9 12 Z M-5.6 -3 L5.6 -3 L5.9 1 L-5.9 1 Z" fill="#e8705e"/><path d="M-7 14 L-5 -8 H5 L7 14 Z" fill="none" stroke="${O}" stroke-width="${SW / s}" stroke-linejoin="round"/><rect x="-6.5" y="-11" width="13" height="3" rx="1" fill="#7a4e32"/><rect x="-4" y="-17" width="8" height="6" fill="#f8dc8c" stroke="${O}" stroke-width="${1.2 / s}"/><path d="M-5.5 -17 L0 -22 L5.5 -17 Z" fill="#e8705e" stroke="${O}" stroke-width="${1.2 / s}" stroke-linejoin="round"/><rect x="-1.6" y="7" width="3.2" height="5" rx="1.4" fill="#5a3a26"/>`),
+    flake: (r = 6, c = "#f6efe4") => { let p = ""; for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, x = Math.cos(a) * r, y = Math.sin(a) * r, bx = Math.cos(a) * r * 0.55, by = Math.sin(a) * r * 0.55, q = r * 0.28;
+      p += `M0 0 L${x.toFixed(1)} ${y.toFixed(1)} M${bx.toFixed(1)} ${by.toFixed(1)} L${(bx + Math.cos(a + 0.8) * q).toFixed(1)} ${(by + Math.sin(a + 0.8) * q).toFixed(1)} M${bx.toFixed(1)} ${by.toFixed(1)} L${(bx + Math.cos(a - 0.8) * q).toFixed(1)} ${(by + Math.sin(a - 0.8) * q).toFixed(1)} `; }
+      return `<path d="${p}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/>`; },
+    bonbon: (s = 1, f = "#f3a6b2") => sc(s, `<path d="M-6 0 L-13 -5 L-12 0 L-13 5 Z M6 0 L13 -5 L12 0 L13 5 Z" fill="${f}" stroke="${O}" stroke-width="${1.2 / s}" stroke-linejoin="round"/><ellipse rx="7" ry="5.5" fill="${f}" stroke="${O}" stroke-width="${1.4 / s}"/><path d="M-3 -2.5 C-1 -3.6 1 -3.6 3 -2.5" fill="none" stroke="#fbf1dc" stroke-width="${1.4 / s}" stroke-linecap="round"/>`),
+    chocBox: (s = 1, f = "#e9a3ad") => sc(s, `<rect x="-14" y="-8" width="28" height="16" rx="3" fill="${f}" stroke="${O}" stroke-width="${SW / s}"/><path d="M-2.2 -8 V8 M2.2 -8 V8" stroke="#f6d77a" stroke-width="${1.6 / s}"/><path d="M0 -8 V8" stroke="#f6d77a" stroke-width="${2.8 / s}"/><path d="M0 -8 C-8 -15 -11 -8 0 -8 C11 -8 8 -15 0 -8Z" fill="#f6d77a" stroke="${O}" stroke-width="${1.2 / s}" stroke-linejoin="round"/><circle cy="-8" r="2" fill="#f6d77a" stroke="${O}" stroke-width="${1.1 / s}"/>`),
+    glassPane: (s = 1) => sc(s, `<path d="M-10 13 V-4 A10 10 0 0 1 10 -4 V13 Z" fill="#8fc7e8"/><path d="M0 -14 A10 10 0 0 1 10 -4 V3 H0Z" fill="#f6c94c"/><path d="M-10 3 H0 V13 H-10Z" fill="#e8705e"/><path d="M0 3 H10 V13 H0Z" fill="#8fbf72"/><path d="M0 -14 V13 M-10 3 H10" stroke="${O}" stroke-width="${1.6 / s}"/><path d="M-10 13 V-4 A10 10 0 0 1 10 -4 V13 Z" fill="none" stroke="${O}" stroke-width="${2.2 / s}" stroke-linejoin="round"/>`),
+    balloon: (s = 1, f = "#e8705e", g = "#f6d77a") => sc(s, `<path d="M-4.5 11 L-3.5 15 M4.5 11 L3.5 15" stroke="${O}" stroke-width="${1 / s}"/><path d="M0 -14 C9 -14 13 -7 13 -1 C13 5 6 9 4.5 11 H-4.5 C-6 9 -13 5 -13 -1 C-13 -7 -9 -14 0 -14Z" fill="${f}"/><path d="M0 -14 C4 -14 5 -6 5 -1 C5 5 3 9 2 11 H-2 C-3 9 -5 5 -5 -1 C-5 -6 -4 -14 0 -14Z" fill="${g}"/><path d="M0 -14 C9 -14 13 -7 13 -1 C13 5 6 9 4.5 11 H-4.5 C-6 9 -13 5 -13 -1 C-13 -7 -9 -14 0 -14Z" fill="none" stroke="${O}" stroke-width="${SW / s}" stroke-linejoin="round"/><rect x="-3.6" y="15" width="7.2" height="5" rx="1.3" fill="#c99a62" stroke="${O}" stroke-width="${1.2 / s}"/>`),
+    pinwheel: (s = 1) => sc(s, `<path d="M0 0 V22" stroke="${O}" stroke-width="${2.6 / s}" stroke-linecap="round"/><path d="M0 0 V22" stroke="#c99a62" stroke-width="${1.2 / s}" stroke-linecap="round"/>${["#e8705e", "#8fc7e8", "#f6d77a", "#8fbf72"].map((c, i) => `<path d="M0 0 L0 -11 C5 -11 7 -6 0 0Z" fill="${c}" stroke="${O}" stroke-width="${1.2 / s}" stroke-linejoin="round" transform="rotate(${i * 90 + 15})"/>`).join("")}<circle r="1.8" fill="#fbf1dc" stroke="${O}" stroke-width="${1 / s}"/>`),
+    sugar: (s = 1) => sc(s, `<path d="M-5 -2 L-2 -5 H6 V3 L3 6 H-5Z" fill="#f4efe6" stroke="${O}" stroke-width="${1.2 / s}" stroke-linejoin="round"/><path d="M-5 -2 H3 V6 M3 -2 L6 -5" fill="none" stroke="${O}" stroke-width="${1 / s}" stroke-linejoin="round"/>`),
+    bow: (s = 1, f = "#f2a0b2") => sc(s, `<path d="M-2 -1 L-11 -7 C-13 -3 -13 3 -11 7 L-2 1Z M2 -1 L11 -7 C13 -3 13 3 11 7 L2 1Z" fill="${f}" stroke="${O}" stroke-width="${1.3 / s}" stroke-linejoin="round"/><rect x="-3" y="-3.5" width="6" height="7" rx="2" fill="${f}" stroke="${O}" stroke-width="${1.3 / s}"/>`),
+    saucerCup: (s = 1, f = "#f2b8c2") => sc(s, `<ellipse cy="8" rx="13" ry="3.4" fill="#f4efe6" stroke="${O}" stroke-width="${1.3 / s}"/><path d="M-8 -4 H8 L6.5 5 C6 7 -6 7 -6.5 5 Z" fill="${f}" stroke="${O}" stroke-width="${1.4 / s}" stroke-linejoin="round"/><path d="M8 -2 C13 -2 13 4 7 4" fill="none" stroke="${O}" stroke-width="${1.4 / s}"/><circle cx="-1" cy="0.5" r="1.4" fill="#fbf1dc"/><circle cx="3" cy="2" r="1" fill="#fbf1dc"/>`),
+    scone: (s = 1) => sc(s, `<ellipse cy="9" rx="14" ry="3.6" fill="#f4efe6" stroke="${O}" stroke-width="${1.3 / s}"/><path d="M-10 8 C-11 2 -10 -3 -7 -4 C-3 -5 3 -5 7 -4 C10 -3 11 2 10 8 Z" fill="#e2b56f" stroke="${O}" stroke-width="${SW / s}" stroke-linejoin="round"/><path d="M-7 -3.6 C-8 -7 -4 -9 -1 -8 C1 -11 6 -10 6 -6.6 C9 -6 8.6 -3 7 -3.6 C3 -2.6 -3 -2.6 -7 -3.6Z" fill="#f6ecd8" stroke="${O}" stroke-width="${1.2 / s}" stroke-linejoin="round"/><path d="M-1.6 -6.4 C-1.6 -8.6 2.6 -8.6 2.6 -6.2 C2.6 -4.6 -1.6 -4.4 -1.6 -6.4Z" fill="#e2574c" stroke="${O}" stroke-width="${1 / s}"/><path d="M-7 3 C-3 4.4 3 4.4 7 3" fill="none" stroke="#c9924e" stroke-width="${1.2 / s}" stroke-linecap="round"/>`),
+    yarn: (s = 1, f = "#6f9fd8", d = "#5683bd", tail) => sc(s, `${tail ? `<path d="M6 6 C11 11 14 4 19 9" fill="none" stroke="${O}" stroke-width="${3.4 / s}" stroke-linecap="round"/><path d="M6 6 C11 11 14 4 19 9" fill="none" stroke="${f}" stroke-width="${1.8 / s}" stroke-linecap="round"/>` : ""}<circle r="9" fill="${f}" stroke="${O}" stroke-width="${SW / s}"/><path d="M-8 -4 C-2 -6 4 -3 8 3 M-7 2 C-2 -1 3 2 5 7 M-3 -8 C2 -5 5 0 6 6 M-9 -0 C-6 4 -3 7 0 9" fill="none" stroke="${d}" stroke-width="${1.2 / s}" stroke-linecap="round"/>`),
+    needles: (s = 1) => sc(s, `<path d="M-12 10 L10 -12 M12 10 L-10 -12" stroke="${O}" stroke-width="${3.4 / s}" stroke-linecap="round"/><path d="M-12 10 L10 -12 M12 10 L-10 -12" stroke="#d9a46c" stroke-width="${1.8 / s}" stroke-linecap="round"/><circle cx="10.5" cy="-12.5" r="2.6" fill="#e8705e" stroke="${O}" stroke-width="${1.1 / s}"/><circle cx="-10.5" cy="-12.5" r="2.6" fill="#f6d77a" stroke="${O}" stroke-width="${1.1 / s}"/>`),
+    paw: (s = 1, f = "#f6d9cf") => sc(s, `<ellipse cy="2" rx="4" ry="3.4" fill="${f}"/><circle cx="-4.6" cy="-3" r="1.7" fill="${f}"/><circle cx="-1.6" cy="-5.4" r="1.7" fill="${f}"/><circle cx="1.6" cy="-5.4" r="1.7" fill="${f}"/><circle cx="4.6" cy="-3" r="1.7" fill="${f}"/>`),
+    bowtie: (s = 1, f = "#7fb6e8") => sc(s, `<path d="M-2 -2 L-12 -7 L-12 7 L-2 2Z M2 -2 L12 -7 L12 7 L2 2Z" fill="${f}" stroke="${O}" stroke-width="${1.4 / s}" stroke-linejoin="round"/><rect x="-3" y="-3.5" width="6" height="7" rx="1.6" fill="${f}" stroke="${O}" stroke-width="${1.3 / s}"/>`),
+    carrot: (s = 1) => sc(s, `<path d="M-1 -9 C-5 -15 -6 -18 -4 -19 C-2 -17 -1 -14 0 -10 C0 -15 1 -19 3 -20 C4 -17 3 -13 1 -9 C3 -13 6 -16 8 -16 C8 -13 5 -10 2 -8Z" fill="#7cb46b" stroke="${O}" stroke-width="${1.1 / s}" stroke-linejoin="round"/><path d="M-5 -8 C-2 -10 3 -10 5 -8 C5 0 2 10 0 14 C-2 10 -5 0 -5 -8Z" fill="#f3934c" stroke="${O}" stroke-width="${SW / s}" stroke-linejoin="round"/><path d="M-4 -3 L-1.6 -3 M2 1 L4 1 M-3 5 L-1 5" stroke="${O}" stroke-width="${1 / s}" stroke-linecap="round"/>`),
+    cookie: (s = 1, f = "#dfa65e") => sc(s, `<path d="M0 -9 C5 -9 9 -5 9 0 C9 5 5 9 0 9 C-5 9 -9 5 -9 0 C-9 -5 -5 -9 0 -9Z" fill="${f}" stroke="${O}" stroke-width="${SW / s}"/><circle cx="-3.5" cy="-3" r="1.5" fill="#6b4a2a"/><circle cx="3" cy="-4" r="1.3" fill="#6b4a2a"/><circle cx="2.5" cy="3" r="1.5" fill="#6b4a2a"/><circle cx="-3" cy="3.5" r="1.2" fill="#6b4a2a"/><circle cx="0" cy="-0.5" r="1" fill="#6b4a2a"/>`),
+    sprinkle: (c) => `<path d="M-2.6 0 H2.6" stroke="${O}" stroke-width="4" stroke-linecap="round"/><path d="M-2.6 0 H2.6" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`,
+    flag: (s = 1) => { let sq = ""; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) if ((r + c) % 2) sq += `<rect x="${c * 4}" y="${-14 + r * 4}" width="4" height="4" fill="#5a3a26"/>`;
+      return sc(s, `<path d="M0 -14 V14" stroke="${O}" stroke-width="${2.4 / s}" stroke-linecap="round"/><rect x="0" y="-14" width="16" height="12" fill="#f6efe4"/>${sq}<rect x="0" y="-14" width="16" height="12" fill="none" stroke="${O}" stroke-width="${1.3 / s}"/>`); },
+    plane: (s = 1, f = "#f6efe4") => sc(s, `<path d="M-12 2 L13 -7 L-3 6 Z" fill="${f}" stroke="${O}" stroke-width="${1.3 / s}" stroke-linejoin="round"/><path d="M-3 6 L13 -7 L-1 10 Z" fill="#dcd4c6" stroke="${O}" stroke-width="${1.3 / s}" stroke-linejoin="round"/>`),
+    ammonite: (s = 1, f = "#efe0c0") => sc(s, `<circle r="9" fill="${f}" stroke="${O}" stroke-width="${SW / s}"/><path d="M0 0 C0 -2 2.4 -2 2.4 0 C2.4 3 -2.4 3.4 -3.4 0 C-4.4 -4 0 -6.6 3.6 -5 C7.6 -3 7.6 3 4.6 5.8" fill="none" stroke="${O}" stroke-width="${1.1 / s}" stroke-linecap="round"/><path d="M6.4 -6.2 L4.6 -4.4 M8.6 -1.6 L6.2 -1.2 M8.4 3.4 L6.2 2.4 M5.6 7.2 L4.4 5.2 M1 8.8 L1 6.6 M-3.8 8.2 L-2.8 6.2 M-7.6 4.6 L-5.6 3.6" stroke="${O}" stroke-width="${0.9 / s}" stroke-linecap="round" opacity=".7"/>`),
+    fern: (s = 1, c = "#efe3c8") => { let p = "M0 12 C1 4 0 -4 -1 -12"; for (let i = 0; i < 6; i++) { const y = 9 - i * 3.6, w = 7 - i * 0.9; p += ` M${(-i * 0.15).toFixed(1)} ${y} C${-w * 0.5} ${y - 2} ${-w} ${y - 2} ${-w} ${y - 3.4} M${(-i * 0.15).toFixed(1)} ${y} C${w * 0.5} ${y - 2} ${w} ${y - 2} ${w} ${y - 3.4}`; }
+      return sc(s, `<path d="${p}" fill="none" stroke="${c}" stroke-width="${1.5 / s}" stroke-linecap="round"/>`); },
+    shell: (s = 1, f = "#f3c9a8") => sc(s, `<path d="M0 8 L-9 -2 C-8 -8 8 -8 9 -2 Z" fill="${f}" stroke="${O}" stroke-width="${1.4 / s}" stroke-linejoin="round"/><path d="M0 8 L-5 -6 M0 8 L0 -7 M0 8 L5 -6" stroke="${O}" stroke-width="${0.9 / s}"/><path d="M-3 8 H3 L2 10 H-2Z" fill="${f}" stroke="${O}" stroke-width="${1.1 / s}" stroke-linejoin="round"/>`),
+    bone: (s = 1, f = "#f6ecd8") => sc(s, `<path d="M-9 -4.5 C-12 -6.5 -10.5 -10.5 -7.5 -8.5 C-7 -11.5 -2.5 -11 -4 -7 L5.5 3 C9 1.5 11.5 5.5 8.6 7.4 C10.5 10 6.5 12 5 9 L-4.5 -1 C-8 1 -11.5 -2.5 -9 -4.5Z" fill="${f}" stroke="${O}" stroke-width="${1.4 / s}" stroke-linejoin="round"/>`),
+    digBrush: (s = 1) => sc(s, `<rect x="-2" y="-16" width="4" height="18" rx="2" fill="#c98a4e" stroke="${O}" stroke-width="${1.3 / s}"/><rect x="-3.4" y="1" width="6.8" height="3" fill="#b9c3cf" stroke="${O}" stroke-width="${1.1 / s}"/><path d="M-4 4 H4 L5 13 C2 14 -2 14 -5 13 Z" fill="#e9cf8f" stroke="${O}" stroke-width="${1.3 / s}" stroke-linejoin="round"/><path d="M-2 6 L-2.4 12 M0 6 V12.6 M2 6 L2.4 12" stroke="#c9a96a" stroke-width="${0.9 / s}"/>`),
+    specs: (s = 1) => sc(s, `<circle cx="-6" r="5" fill="#e3f0f4" stroke="${O}" stroke-width="${SW / s}"/><circle cx="6" r="5" fill="#e3f0f4" stroke="${O}" stroke-width="${SW / s}"/><path d="M-1.4 -1 C-0.6 -2.4 0.6 -2.4 1.4 -1 M-11 -1 L-14 -3 M11 -1 L14 -3" fill="none" stroke="${O}" stroke-width="${1.4 / s}" stroke-linecap="round"/><path d="M-8 -2.4 L-6.6 -3.4 M4 -2.4 L5.4 -3.4" stroke="#fbf6ea" stroke-width="${1.2 / s}" stroke-linecap="round"/>`),
+    pebble: (s = 1, f = "#b6bec6") => sc(s, `<ellipse rx="4.5" ry="3" fill="${f}" stroke="${O}" stroke-width="${1.1 / s}"/>`),
+    stamp: (s = 1, f = "#8fc7e8", pic = "dune") => sc(s, `<path d="${scallopRect(-11, -13, 22, 26, 1.6)}" fill="#fbf3e2" stroke="${O}" stroke-width="${1.2 / s}"/><rect x="-7.5" y="-9.5" width="15" height="19" fill="${f}"/>${pic === "dune" ? `<circle cx="2.5" cy="-3" r="3" fill="#f8dc8c"/><path d="M-7.5 9.5 V3 C-4 0 0 1 2 3 C4 1.4 6 1.4 7.5 2.4 V9.5Z" fill="#e2b56f"/>` : pic === "heart" ? `<path d="M0 6 C-8 0 -5 -6 0 -2.6 C5 -6 8 0 0 6Z" fill="#e8705e"/>` : `<circle cy="0" r="4.4" fill="#f6d77a"/>`}<rect x="-7.5" y="-9.5" width="15" height="19" fill="none" stroke="${O}" stroke-width="${1 / s}"/>`),
+    postmark: (s = 1, c = "#9a6a48") => sc(s, `<circle r="9" fill="none" stroke="${c}" stroke-width="${1.5 / s}" opacity=".75"/><circle r="6" fill="none" stroke="${c}" stroke-width="${1 / s}" opacity=".6"/><path d="M10 -3 C14 -5 17 -1 21 -3 C25 -5 28 -1 32 -3 M10 1 C14 -1 17 3 21 1 C25 -1 28 3 32 1 M10 5 C14 3 17 7 21 5 C25 3 28 7 32 5" fill="none" stroke="${c}" stroke-width="${1.3 / s}" stroke-linecap="round" opacity=".7"/>`),
+    parcel: (s = 1, f = "#d9b27a") => sc(s, `<rect x="-13" y="-9" width="26" height="18" rx="2" fill="${f}" stroke="${O}" stroke-width="${SW / s}"/><path d="M-13 0 H13 M0 -9 V9" stroke="#f3e6c8" stroke-width="${1.8 / s}"/><path d="M0 -9 C-5 -15 -9 -11 0 -9 C9 -11 5 -15 0 -9Z" fill="none" stroke="#f3e6c8" stroke-width="${1.8 / s}"/><path d="M0 -9 C-5 -15 -9 -11 0 -9 C9 -11 5 -15 0 -9Z" fill="none" stroke="${O}" stroke-width="${0.9 / s}"/>`),
   };
 
-  // ---------- the twelve papers ----------
+  // ---------- the papers ----------
   // Each paper is drawn in PW units across. ins: the writing panel's edges from the paper's edge (units);
   // pad: the words' room inside the panel (units). line: the dotted lines' colour. min: the least height/width.
   const PW = 380;
@@ -237,7 +286,141 @@
     panel: (W, H, b) => `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="16" fill="#fdf3e4" stroke="${O}" stroke-width="2"/><rect x="${b.x + 7}" y="${b.y + 7}" width="${b.w - 14}" height="${b.h - 14}" rx="11" fill="none" stroke="#d9a47c" stroke-width="2" stroke-dasharray="7 3.5" stroke-linecap="round"/>`,
     over: (W, H, b) => at(b.x + 10, b.y + 8, M.horseshoe(1.3), -18) + at(b.x + b.w - 30, b.y + b.h - 14, `${at(-12, 0, M.boot(1.05, "#c4794a", "#e8b04a"))}${at(10, 3, M.boot(1.05, "#b56a3f", "#e8b04a"), 6)}`) };
 
-  const ORDER = ["baba", "capy", "jingles", "leelee", "rosie", "tumble", "pepper", "hazel", "cheese", "mabel", "lion", "blueberry"];
+  // ---------- the nine who joined on 2026-12-30 (ids are the closet's: snowball = Pudding, snowpig = Snowball, gator = Pickle) ----------
+  // Their scatters keep a little space between motifs (scatter's gap), so nothing clumps.
+  F.pip = { name: "Pip", line: "#9cc6e2", ins: [36, 30, 44, 30], pad: [40, 22, 52, 22], min: 1.18,
+    env: { body: "#86bde0", flap: "#74b0d6", liner: (r) => r() < 0.6 ? M.crest(5, "#d9edf7") : M.bubble(2), seal: "sticker", col: "#d6ecf7", motif: () => at(-1, 1, M.duck(0.92)) },
+    bg: (W, H) => {
+      // the harbour: open water with wave crests and a few little fish, the waves heaping up along the bottom
+      let waves = `M-2 ${H - 22}`; const n = Math.round(W / 34), d = (W + 4) / n;
+      for (let i = 0; i < n; i++) waves += ` q${d / 4} -9 ${d / 2} 0 q${d / 4} 9 ${d / 2} 0`;
+      waves += ` L${W + 2} ${H + 2} L-2 ${H + 2} Z`;
+      const fishCols = ["#f6b07a", "#f6d77a", "#f3a6b2"];
+      return frame(W, H, "#6aa8d4") + scatter(W, H, Math.round(W * H / 2600), 43, (r) => r() < 0.64 ? M.crest(6 + r() * 5) : (r() < 0.5 ? M.bubble(1.8 + r() * 1.8) : M.fish(0.72, fishCols[Math.floor(r() * 3)])), (x, y) => (x > 24 && x < W - 24 && y > 24) || y > H - 28, 17) +
+        `<path d="${waves}" fill="#5893c4" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>` + [0.18, 0.5, 0.82].map((u) => at(W * u, H - 10, M.crest(8, "#9ccbe8"))).join("");
+    },
+    panel: (W, H, b) => {
+      const rope = (w, c, extra = "") => `<rect x="${b.x + 8}" y="${b.y + 8}" width="${b.w - 16}" height="${b.h - 16}" rx="12" fill="none" stroke="${c}" stroke-width="${w}"${extra}/>`;
+      return `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="18" fill="#fbf6e8" stroke="${O}" stroke-width="2"/>` + rope(5.6, O) + rope(3.4, "#e6c48e") + rope(3.4, "#c39456", ` stroke-dasharray="2.4 3.2"`);
+    },
+    over: (W, H, b) => at(b.x + 6, b.y + 6, M.buoy(1.5), -10) + at(b.x + b.w - 24, b.y + b.h - 22, M.lighthouse(1.45)) + at(b.x + 32, b.y + b.h - 10, M.duck(1.3)) };
+
+  F.snowball = { name: "Pudding", line: "#d9bfa5", ins: [34, 30, 34, 30], pad: [46, 24, 50, 40], min: 1.18,
+    env: { body: "#b98a64", flap: "#aa7b56", liner: (r) => r() < 0.6 ? M.flake(3.4) : M.dot(1.4, "#f6efe4"), seal: "wax", col: "#8f5b3c", motif: () => M.flake(8.5, "#fbecc0") },
+    bg: (W, H) => {
+      // the sweet shop in the snow: cocoa paper, falling snowflakes and wrapped sweets
+      const cols = ["#8fd3bd", "#f6d77a", "#8fc7e8", "#f3c08a"];
+      return frame(W, H, "#a8744f") + scatter(W, H, Math.round(W * H / 2500), 47, (r) => r() < 0.58 ? M.flake(4 + r() * 3) : (r() < 0.6 ? M.bonbon(0.68, cols[Math.floor(r() * 4)]) : M.dot(1.6, "#d9b391")), outside(W, H, 26), 18);
+    },
+    // the writing panel is the lid of a box of chocolates, its ribbon tied across the top and down the left side
+    panel: (W, H, b) => `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="16" fill="#fbf3e6" stroke="${O}" stroke-width="2"/>` +
+      `<path d="M${b.x + 22} ${b.y + 1} V${b.y + b.h - 1} M${b.x + 1} ${b.y + 17} H${b.x + b.w - 1}" stroke="${O}" stroke-width="12.4"/><path d="M${b.x + 22} ${b.y + 2} V${b.y + b.h - 2} M${b.x + 2} ${b.y + 17} H${b.x + b.w - 2}" stroke="#ee8a7c" stroke-width="9"/>` +
+      `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="16" fill="none" stroke="${O}" stroke-width="2"/>`,
+    over: (W, H, b) => at(b.x + 22, b.y + 17, M.bow(1.75, "#ee8a7c")) + at(b.x + b.w - 30, b.y + 4, M.glassPane(1.3), 8) +
+      at(b.x + b.w - 32, b.y + b.h - 14, M.chocBox(1.35, "#a9dcc9")) + at(b.x + 54, b.y + b.h - 10, M.bonbon(1.15, "#f6d77a"), -14) };
+
+  F.snowpig = { name: "Snowball", line: "#a9bce6", ins: [98, 30, 30, 30], pad: [34, 24, 52, 24], min: 1.3,
+    env: { body: "#bccbf0", flap: "#aabde8", liner: (r) => r() < 0.6 ? M.puff(0.35, "#eef2fb") : M.dot(1.5, "#eef2fb"), seal: "sticker", col: "#eef2fb", motif: () => at(0, -3, M.balloon(0.82)) },
+    bg: (W, H) => {
+      // a periwinkle-blue morning sky with clouds and two far-off balloons; his own balloon at the top holds the panel on its ropes
+      const cx = W / 2, by = 86;
+      return frame(W, H, "#b3c6ef") + scatter(W, H, Math.round(W * H / 4200), 53, (r) => r() < 0.6 ? M.puff(0.6 + r() * 0.45, "#eef2fb") : M.dot(1.6, "#dde6f8"), (x, y) => (x > 24 && x < W - 24 && y > 90) || (Math.abs(x - cx) < 58 && y < 104), 30) +
+        at(52, 40, M.balloon(0.75, "#8fbf72", "#fbf1dc"), -6) + at(W - 26, H * 0.55, M.balloon(0.7, "#8fc7e8", "#f6d77a"), 5) +
+        `<path d="M${cx - 6} ${by} L72 ${by + 12} M${cx + 6} ${by} L${W - 72} ${by + 12}" stroke="${O}" stroke-width="1.6" stroke-linecap="round"/>` +
+        at(cx, 40, M.balloon(2.3, "#e8705e", "#f6d77a"));
+    },
+    panel: (W, H, b) => `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="18" fill="#fbf7ee" stroke="${O}" stroke-width="2"/><rect x="${b.x + 7}" y="${b.y + 7}" width="${b.w - 14}" height="${b.h - 14}" rx="12" fill="none" stroke="#d3ddf5" stroke-width="2"/>`,
+    over: (W, H, b) => [b.x + 42, b.x + b.w - 42].map((x) => `<circle cx="${x}" cy="${b.y}" r="4" fill="#f6d77a" stroke="${O}" stroke-width="1.5"/>`).join("") +
+      at(b.x + b.w - 26, b.y + b.h - 34, M.pinwheel(1.35), 8) + at(b.x + 30, b.y + b.h - 26, M.handbell(1.35), -10) };
+
+  F.lenteja = { name: "Lenteja", line: "#c9c9a8", ins: [36, 44, 36, 44], pad: [36, 16, 48, 16], min: 1.18,
+    env: { body: "#c6d3bd", flap: "#b8c7ae", liner: (r) => r() < 0.5 ? M.spoon(0.5) : M.sugar(0.55), seal: "wax", col: "#d79a82", motif: () => at(0, -1, M.saucerCup(0.82, "#fbe9dc")) },
+    bg: (W, H) => {
+      // a sage tablecloth with china cups, teaspoons and sugar cubes; the writing panel is a brass tea tray
+      const cups = ["#a9d1ee", "#f6e3b4", "#fbf1e4", "#b5dcc4"];
+      return frame(W, H, "#c3d1b8") + scatter(W, H, Math.round(W * H / 4200), 59, (r) => { const k = r(); return k < 0.42 ? M.saucerCup(0.86, cups[Math.floor(r() * 4)]) : k < 0.72 ? M.sugar(0.85) : M.spoon(0.85); }, outside(W, H, 34), 26);
+    },
+    panel: (W, H, b) => {
+      const my = b.y + b.h / 2;
+      // the tray's brass rim, with a D-shaped handle on each side that is part of the rim (k: -1 left, 1 right)
+      const handle = (x0, k) => `<path d="M${x0} ${my - 20} C${x0 + k * 26} ${my - 20} ${x0 + k * 26} ${my + 20} ${x0} ${my + 20} Z" fill="#e2bd6e" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><path d="M${x0 + k * 3} ${my - 9} C${x0 + k * 14} ${my - 9} ${x0 + k * 14} ${my + 9} ${x0 + k * 3} ${my + 9} Z" fill="#c3d1b8" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>`;
+      return handle(b.x + 1, -1) + handle(b.x + b.w - 1, 1) + `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="20" fill="#e2bd6e" stroke="${O}" stroke-width="2"/><rect x="${b.x + 9}" y="${b.y + 9}" width="${b.w - 18}" height="${b.h - 18}" rx="13" fill="#fbf6ec" stroke="${O}" stroke-width="1.6"/><rect x="${b.x + 4}" y="${b.y + 4}" width="${b.w - 8}" height="${b.h - 8}" rx="16" fill="none" stroke="#f2d897" stroke-width="1.6"/>`;
+    },
+    over: (W, H, b) => at(b.x + 14, b.y + 14, M.bow(1.35, "#f2a0b2"), -16) + at(b.x + b.w - 34, b.y + b.h - 24, M.saucerCup(1.4, "#a9d1ee")) + at(b.x + b.w - 70, b.y + b.h - 18, M.sugar(1.1)) + at(b.x + b.w - 60, b.y + b.h - 28, M.sugar(0.95), 12) + at(b.x + 34, b.y + b.h - 22, M.scone(1.3)) };
+
+  F.luigi = { name: "Luigi", line: "#e6a497", ins: [32, 30, 32, 30], pad: [42, 28, 54, 28], min: 1.18,
+    env: { body: "#e2867a", flap: "#d97568", liner: (r) => r() < 0.55 ? M.note(0.55, "#fbe3d6") : M.paw(0.55, "#fbe9dc"), seal: "sticker", col: "#fbe3a0", motif: () => at(0, 1, M.bowtie(1.25, "#7fb6e8")) },
+    bg: (W, H) => {
+      const yarns = [["#fbf1dc", "#e2cfa8"], ["#8fb8e8", "#6f9fd8"], ["#f6d77a", "#e0b04a"], ["#8fd3bd", "#6fbfa5"]];
+      return frame(W, H, "#d96f62") + scatter(W, H, Math.round(W * H / 3400), 61, (r) => { const k = r(); if (k < 0.45) { const y = yarns[Math.floor(r() * 4)]; return M.yarn(0.62 + r() * 0.25, y[0], y[1], true); } return k < 0.78 ? M.note(0.85 + r() * 0.2, "#fbe3d6") : M.paw(0.95, "#f3b3a8"); }, outside(W, H, 28), 22);
+    },
+    // a blanket stitch in blue yarn runs round the writing panel: a run along the inside, each stitch reaching to the edge
+    panel: (W, H, b) => {
+      const i = 12, x0 = b.x + i, x1 = b.x + b.w - i, y0 = b.y + i, y1 = b.y + b.h - i; let d = "";
+      for (let x = x0 + 9; x < x1 - 6; x += 13) d += `M${x.toFixed(1)} ${y0} V${b.y + 3} M${x.toFixed(1)} ${y1} V${b.y + b.h - 3} `;
+      for (let y = y0 + 9; y < y1 - 6; y += 13) d += `M${x0} ${y.toFixed(1)} H${b.x + 3} M${x1} ${y.toFixed(1)} H${b.x + b.w - 3} `;
+      return `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="14" fill="#fbf4e6" stroke="${O}" stroke-width="2"/><path d="${d}" stroke="#7fa9dc" stroke-width="2.2" stroke-linecap="round"/><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="3" fill="none" stroke="#7fa9dc" stroke-width="2.2"/>`;
+    },
+    over: (W, H, b) => at(b.x + 12, b.y + 10, M.bowtie(1.45, "#7fb6e8"), -14) +
+      `<path d="M${b.x + b.w - 44} ${b.y + b.h - 12} C${b.x + b.w - 70} ${b.y + b.h - 2} ${b.x + b.w - 80} ${b.y + b.h - 26} ${b.x + b.w - 100} ${b.y + b.h - 14} C${b.x + b.w - 112} ${b.y + b.h - 8} ${b.x + b.w - 118} ${b.y + b.h - 12} ${b.x + b.w - 124} ${b.y + b.h - 18}" fill="none" stroke="#6f9fd8" stroke-width="2.4" stroke-linecap="round"/>` +
+      at(b.x + b.w - 32, b.y + b.h - 24, `${at(-2, -12, M.needles(1.05))}${M.yarn(1.6)}`) + at(b.x + 28, b.y + b.h - 26, M.note(1.9, "#e8705e"), -8) + at(b.x + 50, b.y + b.h - 34, M.note(1.5, "#7fa9dc"), 10) };
+
+  F.daisy = { name: "Daisy", line: "#bcd28a", ins: [30, 30, 66, 30], pad: [38, 24, 36, 24], min: 1.18,
+    env: { body: "#d6e9a8", flap: "#c6dd8f", liner: (r) => r() < 0.6 ? M.blossom(0.42, "#fbf6ea") : M.carrot(0.5), seal: "sticker", col: "#fdf3e2", motif: () => at(1, 2, M.carrot(0.82), 28) },
+    bg: (W, H) => {
+      // a spring meadow of daisies, and along the bottom the carrot patch: carrot tops, a mole peeking from his hill, a snail
+      const g = H - 36; let soil = `M-2 ${g}`; const n = Math.round(W / 44), d = (W + 4) / n;
+      for (let i = 0; i < n; i++) soil += ` q${d / 2} ${i % 2 ? 5 : -5} ${d} 0`;
+      soil += ` L${W + 2} ${H + 2} L-2 ${H + 2} Z`;
+      let carrots = ""; [0, 1, 2, 4, 5, 6].forEach((i) => { carrots += at(26 + i * (W - 52) / 6, g + 2, M.carrot(1.05), (i % 2 ? 6 : -6)); });
+      return frame(W, H, "#d3e6a2") + scatter(W, H, Math.round(W * H / 3800), 67, (r) => { const k = r(); return k < 0.5 ? M.blossom(0.72 + r() * 0.3, "#fbf6ea") : k < 0.78 ? M.clover(0.8, "#f4f0e0") : M.tuft(0.9, "#9cc576"); }, (x, y) => (x > 24 && x < W - 24 && y > 24) || y > g - 26, 22) +
+        carrots + `<path d="${soil}" fill="#b98a5e" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>` +
+        [[0.12, 14], [0.33, 20], [0.86, 18]].map(([u, y]) => at(W * u, g + y, M.pebble(0.8, "#d6b48c"))).join("") + at(26 + 3 * (W - 52) / 6, g + 4, M.mole(1.15)) + at(W * 0.68, g + 6, M.snail(1.35));
+    },
+    panel: (W, H, b) => `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="18" fill="#fbf8e6" stroke="${O}" stroke-width="2"/><rect x="${b.x + 8}" y="${b.y + 8}" width="${b.w - 16}" height="${b.h - 16}" rx="12" fill="none" stroke="#f3a65a" stroke-width="3.4" stroke-dasharray="0.1 9" stroke-linecap="round"/>`,
+    over: (W, H, b) => at(b.x + b.w - 14, b.y + 18, M.carrot(1.45), 38) + at(b.x + 12, b.y + 12, M.blossom(1.6, "#fbf6ea")) + at(b.x + 36, b.y + 6, M.blossom(1.15, "#fbf6ea")) };
+
+  F.skunky = { name: "Skunky", line: "#a8bde0", ins: [46, 42, 46, 42], pad: [42, 20, 48, 20], min: 1.18,
+    env: { body: "#7f9fcc", flap: "#7090c0", liner: (r) => M.sprinkle(["#f3a6b2", "#f6d77a", "#8fd3bd", "#fbf1dc", "#e8705e"][Math.floor(r() * 5)]), seal: "wax", col: "#ef8a80", motif: () => M.cookie(0.82) },
+    bg: (W, H) => {
+      // the lid of a cookie tin: a cream lid scattered with sprinkles and cookies, a cobalt rim all round
+      const cols = ["#f3a6b2", "#f6d77a", "#8fd3bd", "#8fc7e8", "#e8705e"];
+      return frame(W, H, "#f3e6cb") + scatter(W, H, Math.round(W * H / 1900), 71, (r) => r() < 0.84 ? M.sprinkle(cols[Math.floor(r() * 5)]) : M.cookie(0.62), outside(W, H, 38), 12) +
+        `<rect x="8" y="8" width="${W - 16}" height="${H - 16}" rx="14" fill="none" stroke="${O}" stroke-width="16"/><rect x="8" y="8" width="${W - 16}" height="${H - 16}" rx="14" fill="none" stroke="#5b7fb4" stroke-width="12.4"/><rect x="6.5" y="6.5" width="${W - 16}" height="${H - 16}" rx="14" fill="none" stroke="#86a6d4" stroke-width="2.4"/><rect x="16.5" y="16.5" width="${W - 33}" height="${H - 33}" rx="8" fill="none" stroke="${O}" stroke-width="1.6"/>`;
+    },
+    panel: (W, H, b) => `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="12" fill="#fdf8ec" stroke="${O}" stroke-width="2"/><rect x="${b.x + 7}" y="${b.y + 7}" width="${b.w - 14}" height="${b.h - 14}" rx="8" fill="none" stroke="#b5c7e6" stroke-width="1.8" stroke-dasharray="8 5"/>`,
+    over: (W, H, b) => at(b.x + b.w - 24, b.y + 2, M.flag(1.75), 12) + at(b.x + 16, b.y + 6, M.plane(1.45), -14) +
+      at(b.x + b.w - 34, b.y + b.h - 10, `${at(-20, 2, M.cookie(1.3))}${at(0, 6, M.cookie(1.4))}${at(-8, -12, M.cookie(1.3))}`) };
+
+  F.gator = { name: "Pickle", line: "#c9bd98", ins: [44, 30, 32, 30], pad: [40, 24, 50, 44], min: 1.18,
+    env: { body: "#cbbf92", flap: "#bdb083", liner: (r) => r() < 0.5 ? M.ammonite(0.38, "#e9dcb6") : M.fern(0.5, "#8f845f"), seal: "sticker", col: "#efe2bf", motif: () => M.ammonite(1.0, "#d9b978") },
+    // khaki stone with fossils pressed into it: ammonites, fern prints and pebbles
+    bg: (W, H) => frame(W, H, "#c2b98c") + scatter(W, H, Math.round(W * H / 3300), 73, (r) => { const k = r(); return k < 0.38 ? M.ammonite(0.72, "#e3d5ad") : k < 0.72 ? M.fern(0.9, "#8f845f") : M.pebble(0.9, "#d8cfae"); }, outside(W, H, 28), 26),
+    // the writing panel is his field notebook: spiral rings along the top, a red margin line down the left
+    panel: (W, H, b) => {
+      let holes = "", rings = ""; const n = Math.floor((b.w - 30) / 24);
+      for (let i = 0; i <= n; i++) { const x = b.x + 15 + i * (b.w - 30) / n; holes += `<circle cx="${x.toFixed(1)}" cy="${b.y + 9}" r="2.8" fill="#8f845f"/>`;
+        rings += `<path d="M${x.toFixed(1)} ${b.y + 9} V${b.y - 9}" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M${x.toFixed(1)} ${b.y + 9} V${b.y - 9}" stroke="#d0d5da" stroke-width="2.6" stroke-linecap="round"/>`; }
+      return `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="10" fill="#f8f1e1" stroke="${O}" stroke-width="2"/><path d="M${b.x + 32} ${b.y + 20} V${b.y + b.h - 6}" stroke="#e8a090" stroke-width="1.8"/>` + holes + rings;
+    },
+    over: (W, H, b) => at(b.x + b.w - 22, b.y + b.h - 22, M.digBrush(1.4), 35) + at(b.x + b.w - 54, b.y + b.h - 12, M.ammonite(1.25, "#e3d5ad")) + at(b.x + 54, b.y + b.h - 10, M.bone(1.45, "#e6d8b2"), -8) };
+
+  F.camel = { name: "Camel", line: "#d9bd90", ins: [38, 32, 38, 32], pad: [44, 24, 50, 24], min: 1.18,
+    env: { body: "#dcb886", flap: "#cfa870", liner: (r) => r() < 0.5 ? M.postmark(0.34) : M.stamp(0.36, ["#8fc7e8", "#f6d77a", "#8fd3bd"][Math.floor(r() * 3)], "sun"), seal: "stamp", col: "#8fc7e8", motif: () => at(0, -1, M.stamp(1.3, "#8fc7e8", "dune")) },
+    bg: (W, H) => {
+      // brown parcel paper tied with twine, the post's stamps and postmarks all over it
+      const cols = ["#8fc7e8", "#f6c9d0", "#8fd3bd", "#f6d77a"], pics = ["dune", "sun", "dune", "heart"];
+      const tw = (d) => `<path d="${d}" fill="none" stroke="${O}" stroke-width="4.8" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#f3e6c8" stroke-width="2.6" stroke-linecap="round"/>`;
+      return frame(W, H, "#d6af78") + scatter(W, H, Math.round(W * H / 3800), 79, (r) => { const k = r(); return k < 0.35 ? M.postmark(0.75) : k < 0.72 ? M.stamp(0.72, cols[Math.floor(r() * 4)], pics[Math.floor(r() * 4)]) : M.dot(1.5, "#c49a62"); }, (x, y) => (x > 26 && x < W - 26 && y > 26 && y < H - 26) || Math.abs(x - W / 2) < 18 || Math.abs(y - H / 2) < 18, 30) +
+        tw(`M${W / 2} -4 V${H + 4}`) + tw(`M-4 ${H / 2} H${W + 4}`);
+    },
+    // the writing panel is a parcel label, with a thin red line and a thin blue line inside its edge
+    panel: (W, H, b) => `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="8" fill="#fbf4e4" stroke="${O}" stroke-width="2"/><rect x="${b.x + 6}" y="${b.y + 6}" width="${b.w - 12}" height="${b.h - 12}" rx="5" fill="none" stroke="#d9705e" stroke-width="1.5"/><rect x="${b.x + 10}" y="${b.y + 10}" width="${b.w - 20}" height="${b.h - 20}" rx="3" fill="none" stroke="#6f93c4" stroke-width="1.5"/>`,
+    over: (W, H, b) => at(b.x + b.w / 2, b.y - 1, `<path d="M0 0 C-12 -14 -22 -4 0 0 C22 -4 12 -14 0 0Z" fill="none" stroke="${O}" stroke-width="4.8" stroke-linejoin="round"/><path d="M0 0 C-12 -14 -22 -4 0 0 C22 -4 12 -14 0 0Z" fill="none" stroke="#f3e6c8" stroke-width="2.6" stroke-linejoin="round"/><path d="M0 0 L-9 13 M0 0 L8 14" stroke="${O}" stroke-width="4.8" stroke-linecap="round"/><path d="M0 0 L-9 13 M0 0 L8 14" stroke="#f3e6c8" stroke-width="2.6" stroke-linecap="round"/><circle r="3.2" fill="#f3e6c8" stroke="${O}" stroke-width="1.4"/>`) +
+      at(b.x + b.w - 22, b.y + 20, M.stamp(1.5, "#8fc7e8", "dune"), 6) + at(b.x + b.w - 54, b.y + 24, M.postmark(1.05), -6) +
+      at(b.x + b.w - 32, b.y + b.h - 18, M.parcel(1.35)) + at(b.x + 26, b.y + b.h - 22, M.stamp(1.15, "#f6d77a", "sun"), -8) };
+
+  const ORDER = ["baba", "capy", "jingles", "leelee", "rosie", "tumble", "pepper", "hazel", "cheese", "mabel", "lion", "blueberry", "pip", "snowball", "snowpig", "lenteja", "luigi", "daisy", "skunky", "gator", "camel"];
 
   // the paper itself, drawn to fit wPx by hPx of page: returns an <svg> sized to fill its box
   function paper(id, wPx, hPx) {
@@ -254,6 +437,7 @@
     const e = F[id].env;
     const inner = e.seal === "wax"
       ? `<path d="${(() => { let p = ""; for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, rr = i % 2 ? 17 : 20; p += (i ? "L" : "M") + (Math.cos(a) * rr).toFixed(1) + " " + (Math.sin(a) * rr).toFixed(1); } return p + "Z"; })()}" fill="${e.col}" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/><circle r="12.5" fill="none" stroke="${O}" stroke-width="1" opacity=".5"/>${e.motif()}`
+      : e.seal === "stamp" ? e.motif()   // a postage stamp, perforated edge and all (Camel)
       : `<circle r="19" fill="${e.col}" stroke="${O}" stroke-width="${SW}"/><circle r="15.5" fill="none" stroke="${O}" stroke-width=".9" stroke-dasharray="2 3" opacity=".5"/>${e.motif()}`;
     return { svg: `<svg viewBox="-22 -22 44 44" width="${size}" height="${size}" aria-hidden="true">${inner}</svg>`, g: inner };
   }
@@ -285,6 +469,7 @@
 
   // ---------- the mailbox ----------
   // A rural mailbox on a wooden post, door at the front (left), a coral flag on the near side. flagUp: a letter waits.
+  // The snail climbs the post's right side head up, its foot against the wood and its shell outside (Jaime, 2026-12-30).
   // The flag is its own group (.mb-flag) turning on its pivot, so letters.js can raise and lower it.
   function mailbox() {
     const b = "#8ec9dc", bd = "#76b7cd", lid = "#b4dde9", cid = nid("m");
@@ -298,7 +483,7 @@
       <path d="M62 98 V112 M69 124 V142 M62 150 V157" stroke="#a97c48" stroke-width="1.6" stroke-linecap="round"/>
       <path d="M58 100 C49 107 51 118 59 122 C51 128 51 139 59 145 C53 150 54 156 58 160" fill="none" stroke="#6ea95f" stroke-width="2" stroke-linecap="round"/>
       ${at(52, 108, M.leaf(0.85, "#8fbf72"), -55)}${at(53, 131, M.leaf(0.8, "#a5cf8f"), -65)}${at(54, 153, M.leaf(0.7, "#8fbf72"), -60)}${at(59, 120, M.blossom(0.62, "#f6b8c4"))}${at(58, 143, M.blossom(0.55, "#fbe7a1"))}
-      ${at(73, 132, M.snail(0.62), -90)}
+      ${at(80.2, 131, M.snailUp(0.74))}
       <rect x="38" y="82" width="64" height="9" rx="3" fill="#b8874f" stroke="${O}" stroke-width="2.2"/>
       <path d="M30 34 H106 A16 16 0 0 1 122 50 V86 H30 Z" fill="${b}"/>
       <g clip-path="url(#${cid})"><path d="M30 34 H106 A16 16 0 0 1 122 50 V44 H30Z" fill="${lid}"/><path d="M110 34 C117 38 122 44 122 50 V86 H113 C117 70 117 50 110 34Z" fill="#7fbdd3"/><path d="M30 79 H122 V86 H30Z" fill="#6fa9c4"/></g><path d="M30 79 H122" stroke="${O}" stroke-width="1.2" opacity=".55"/>

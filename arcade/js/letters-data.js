@@ -11,7 +11,9 @@
 (function () {
   "use strict";
   const SIGN = { baba: "Baba", capy: "Capy", jingles: "Love, Jingles", leelee: "Leelee", rosie: "Love, Rosie", tumble: "Tumble", pepper: "Pepper",
-    hazel: "Love, Hazel", cheese: "Cheese", mabel: "Mabel", lion: "Your friend, Lion", blueberry: "Blueberry" };
+    hazel: "Love, Hazel", cheese: "Cheese", mabel: "Mabel", lion: "Your friend, Lion", blueberry: "Blueberry",
+    // the nine who joined on 2026-12-30 (ids are the closet's: "snowball" is Pudding the polar bear, "snowpig" is Snowball the pig, "gator" is Pickle)
+    pip: "Pip", snowball: "Pudding", snowpig: "Snowball", lenteja: "Lenteja", luigi: "Warmly, Luigi", daisy: "Love, Daisy", skunky: "Skunky", gator: "Pickle", camel: "Camel" };
   // the closet's colour names (dress-up/js/closet.js), as they read in a sentence
   const W = {
     baba: { p: "neck", n: { red: "red", yellow: "yellow", sky: "sky blue", forest: "forest green", dots: "polka dot" } },
@@ -23,6 +25,12 @@
     pepper: { p: "neck", n: { red: "red", sky: "sky blue", mint: "mint", mustard: "mustard" } },
     hazel: { p: "flowers", n: { pink: "pink", white: "white", yellow: "yellow", coral: "coral" } },
     lion: { p: "crown", n: { gold: "gold", silver: "silver", rose: "rose gold" } },
+    pip: { p: "ball", n: { coral: "coral", sky: "sky blue", mint: "mint", butter: "butter yellow", red: "red" } },
+    snowball: { p: "scarf", n: { coral: "coral", sky: "sky blue", mint: "mint", red: "red", mustard: "mustard" } },
+    snowpig: { p: "ribbon", n: { mustard: "mustard", red: "red", coral: "coral", mint: "mint", sky: "sky blue", navy: "navy" } },
+    luigi: { p: "bowtie", n: { sky: "sky blue", navy: "navy", red: "red", mint: "mint", butter: "butter yellow" } },
+    daisy: { p: "neck", n: { red: "red gingham", sky: "sky gingham", meadow: "meadow gingham", butter: "butter gingham", navy: "navy gingham" } },
+    camel: { p: "cap", n: { sky: "sky blue", red: "tomato red", mint: "mint", mustard: "mustard" } },
   };
   const L = [
     // ---------------- Baba: dry, few words, exact times; trains one letter in three, reading and tea the rest ----------------
@@ -163,6 +171,108 @@
     { id: "blueberry-dawn", f: "blueberry", k: "season", s: "summer", t: "Hot out on the trail, so we started at dawn. From the lookout I can see the river shining and someone's little boat on it. I had a long drink at the trough after." },
     { id: "blueberry-ridge", f: "blueberry", k: "season", s: "autumn", t: "From the ridge today I could see every tree in the valley turning, yellow on our side and red on the far side. I took the long way home just to keep looking. The ranch had apples waiting." },
     { id: "blueberry-shoes", f: "blueberry", k: "own", t: "New shoes from the farrier this week, and they fit just right. From the gate I can see where the trail starts, and I've been looking at it all morning. Going up first thing tomorrow." },
+    // ---------------- Pip: a cheerful seal, sporty, plain words; ends on what he balanced on his nose today ----------------
+    { id: "pip-harbour", f: "pip", k: "own", t: "Swam out to the harbour wall and back before breakfast. One of the fishing boats was just coming in, and the skipper threw me a sprat, which I caught first try. Balanced on my nose today: an empty teacup, for nearly a minute." },
+    { id: "pip-tent", f: "pip", k: "own", t: "Helped Jingles put the big tent up again. My job is holding the rope and clapping, and I did both very well. Balanced on my nose today: Jingles's hat, which he says I can keep for a bit." },
+    { id: "pip-stones", f: "pip", k: "play", g: ["balance"], t: "Someone stacked the stones on Wobble Rock this week and not one of them fell. I tried a stack of my own beside it and got to four. Balanced on my nose today: the fifth stone, just for a second." },
+    { id: "pip-ducks", f: "pip", k: "play", g: ["bath-time"], t: "Found three rubber ducks in the harbour this week, tucked in behind the boats, just the way you hid them. I brought all three home in one go. Balanced on my nose today: the smallest duck." },
+    { id: "pip-lanterns", f: "pip", k: "play", g: ["trench-lights"], t: "Swam down to the trench this week, after you'd lit the lanterns. It was very quiet and very blue, and a little glowing fish followed me most of the way back up. Balanced on my nose today: nothing. I was still thinking about the fish." },
+    { id: "pip-ice", f: "pip", k: "season", s: "winter", t: "The harbour has ice round the edges, so I slide in instead of diving. It's quicker, and much more fun. Balanced on my nose today: a snowball, until it melted." },
+    { id: "pip-summer", f: "pip", k: "season", s: "summer", t: "The water is warm all the way down now, and I've been swimming from breakfast until tea. Capy floated by this afternoon and we didn't say much, which was nice. Balanced on my nose today: a slice of watermelon." },
+    { id: "pip-spring", f: "pip", k: "season", s: "spring", t: "Rain all week, which a seal doesn't mind at all. I lay on the harbour steps and let it come down. Balanced on my nose today: a paper boat Daisy folded for me." },
+    { id: "pip-autumn", f: "pip", k: "season", s: "autumn", t: "Windy on the harbour today, and the waves were the good bouncy kind. I rode them in until the lighthouse came on. Balanced on my nose today: a red leaf, which kept blowing off." },
+    { id: "pip-ball", f: "pip", k: "outfit", t: "I've been carrying the {item} ball you picked everywhere I go. Balanced on my nose today: that one, all the way round the harbour and back." },
+
+    // ---------------- Pudding: a gentle polar bear who keeps the sweet shop and makes stained glass; ends on the shop window ----------------
+    { id: "pudding-early", f: "snowball", k: "own", t: "Opened the shop early this morning, since it was cold enough to keep the chocolates firm without trying. Mabel came in and took a very long time choosing, which I like in a customer. In the shop window this week: peppermint creams." },
+    { id: "pudding-glass", f: "snowball", k: "own", t: "I've been learning glass in the evenings, cutting little coloured panes and fitting them together. My first one is a snowflake, a bit lopsided, and it's hanging in the kitchen window anyway. In the shop window this week: hazelnut truffles." },
+    { id: "pudding-sleuth", f: "snowball", k: "play", g: ["sweet-sleuth"], t: "You worked out the right chocolates for my customers this week, every box. Lion came back to say his was the best he'd had all year, and I told him I'd had help. In the shop window this week: a tower of orange creams." },
+    { id: "pudding-stars", f: "snowball", k: "play", g: ["snowfall-stars"], t: "You put the stars back in the snowy sky this week, and the nights have been lovely and clear since. I sat out on the step in my scarf until very late. In the shop window this week: little star-shaped shortbreads." },
+    { id: "pudding-windows", f: "snowball", k: "play", g: ["stained-glass"], t: "I hear you lit up the glass windows this week, every colour in its place. I went and stood in the light for a while, and it fell across the floor in little squares. In the shop window this week: a jar of coloured boiled sweets, to match." },
+    { id: "pudding-snow", f: "snowball", k: "season", s: "winter", t: "Snow at last, the deep kind, and I walked all the way to the station in it just because I could. Baba gave me a cup of tea for my trouble. In the shop window this week: hot chocolate in little tins." },
+    { id: "pudding-hot", f: "snowball", k: "season", s: "summer", t: "Far too warm for a polar bear, so I've been keeping the shop door shut and the blinds down. I eat my lunch in the cold room, next to the chocolates. In the shop window this week: lemon ices, while they last." },
+    { id: "pudding-snowdrops", f: "snowball", k: "season", s: "spring", t: "The snow has gone off the hills, which always makes me a little sad. Hazel brought me a pot of snowdrops for the counter, and that helped. In the shop window this week: violet creams." },
+    { id: "pudding-fudge", f: "snowball", k: "season", s: "autumn", t: "The first cold mornings are back, and my scarf is out again. Everyone wants something warm now, so I've been making fudge all week. In the shop window this week: maple fudge, cut in squares." },
+    { id: "pudding-scarf", f: "snowball", k: "outfit", t: "I've worn the {item} scarf you chose every day this week, indoors and out. Rosie says it suits me. In the shop window this week: every box tied with a {item} ribbon, to match." },
+
+    // ---------------- Snowball: the balloon-riding pig, breezy and good-humoured; ends on how high he got today ----------------
+    { id: "snowpig-sunrise", f: "snowpig", k: "own", t: "Took the balloon up at sunrise with a flask of cocoa. The whole town was still asleep except Baba and his first train. Highest today: level with the top of the lighthouse." },
+    { id: "snowpig-pinwheel", f: "snowpig", k: "own", t: "Lent Daisy the balloon basket to carry her carrots this morning, so I stayed on the ground and mended my pinwheel instead. It spins much better now. Highest today: the top step of the bandstand, which still counts." },
+    { id: "snowpig-lofty", f: "snowpig", k: "play", g: ["balloon-heights"], t: "Somebody flew every balloon at its proper height this week. I went up to have a look, and they were all lined up like beads on a string. Highest today: just above the tallest one, so I could see them all." },
+    { id: "snowpig-booth", f: "snowpig", k: "play", g: ["bonk-a-clown"], t: "The booth was busy this week, and you sent a great many clowns ducking back down. I've given them all a day off to rest their hats. Highest today: on a ladder, painting the booth sign." },
+    { id: "snowpig-gust", f: "snowpig", k: "season", s: "winter", t: "Too windy for the balloon today, so I helped Pepper tie the blimp down instead. We held on to a rope each and laughed a lot. Highest today: about a foot off the ground, when the wind gusted." },
+    { id: "snowpig-evening", f: "snowpig", k: "season", s: "summer", t: "Long, still evenings are the best for ballooning. I drifted out over the lagoon and waved to Capy, who waved back without opening his eyes. Highest today: above the windmill sails." },
+    { id: "snowpig-showers", f: "snowpig", k: "season", s: "spring", t: "Took the balloon up between showers and came down a bit wet. From up there, every garden in town had something new coming up. Highest today: just under a rain cloud, which was close enough." },
+    { id: "snowpig-apples", f: "snowpig", k: "season", s: "autumn", t: "The trees look best from above this time of year, all copper and gold. I dropped a bag of apples down to Daisy as I went over. Highest today: above the hill behind the arcade." },
+    { id: "snowpig-ribbon", f: "snowpig", k: "outfit", t: "The {item} ribbon you picked for my bell has been up in the balloon twice this week. The bell rings whenever the wind catches it, which is a nice way to know where the wind is. Highest today: above the treetops, ringing." },
+
+    // ---------------- Lenteja: a Persian cat, elegant and particular, secretly soft; always puts one thing back where it belongs ----------------
+    { id: "lenteja-sugar", f: "lenteja", k: "own", t: "Helped Rosie in the tea shop this afternoon. Someone had put the sugar bowl on the cake stand and a cake on the windowsill. I put both back where they belong, and Rosie gave me the last scone." },
+    { id: "lenteja-sheep", f: "lenteja", k: "own", t: "Brushed my coat for an hour this morning, and it rained the minute I stepped outside. I came home looking like a sheep. I've put the brush back where it belongs and I'm not speaking to the weather." },
+    { id: "lenteja-helmet", f: "lenteja", k: "own", t: "Wore the round diving helmet at the aquarium today and watched the fish through the glass while they watched me. Neither of us blinked first. I put the helmet back where it belongs, polished." },
+    { id: "lenteja-tidy", f: "lenteja", k: "play", g: ["spot-of-tea"], t: "You tidied the tea shop for Rosie this week, and I must say you did it properly. The teacups are all facing the same way, which is how I like them. I only had to put one spoon back where it belongs." },
+    { id: "lenteja-fours", f: "lenteja", k: "play", g: ["fours-company"], t: "I hear you've been sorting the groups of four this week. I tried one over breakfast and got three groups right before I lost patience. I put the newspaper back where it belongs, folded." },
+    { id: "lenteja-stove", f: "lenteja", k: "season", s: "winter", t: "Too cold to go out, so I've taken the warm spot by the stove before anyone else could. Luigi asked to share it and I let him, eventually. Someone moved my cushion, and I put it back where it belongs." },
+    { id: "lenteja-cool", f: "lenteja", k: "season", s: "summer", t: "Far too hot for this much fur, so I've been sitting under the tea shop counter, where the floor is cool. Rosie steps round me very kindly. I put the fan back where it belongs: pointing at me." },
+    { id: "lenteja-jars", f: "lenteja", k: "season", s: "spring", t: "Spring cleaning at the tea shop this week, which I enjoyed more than I let on. Every jar has its label facing out now. I put the tea tins back where they belong, in order of colour." },
+    { id: "lenteja-leaves", f: "lenteja", k: "season", s: "autumn", t: "The leaves keep blowing in through the tea shop door and settling on the rug. I sweep them out and they blow straight back in. I've put the broom back where it belongs and decided the leaves are decoration." },
+
+    // ---------------- Luigi: the dapper host of the Yarn Paws kittens; ends on tonight's tune on his music box ----------------
+    { id: "luigi-chairs", f: "luigi", k: "own", t: "The kittens found a new ball of yarn this morning and had it round every chair leg by ten. I've left it there, since they seem so proud of it. Tonight's tune on the music box: a slow waltz." },
+    { id: "luigi-shelf", f: "luigi", k: "own", t: "Had Lenteja over for tea, and she rearranged my bookshelf while I was making it. I must admit it looks better. Tonight's tune on the music box: a lullaby, for the kittens." },
+    { id: "luigi-yarn", f: "luigi", k: "play", g: ["yarn-paws"], t: "You untangled the yarn for the kittens this week, every thread. They tangled it straight back up, of course, but they enjoyed it very much. Tonight's tune on the music box: a little march, for the tidying." },
+    { id: "luigi-tune", f: "luigi", k: "play", g: ["music-box"], t: "I hear you pinned a tune onto the music box drum this week. I wound it up after supper and the kittens sat still for the whole thing, which never happens. Tonight's tune on the music box: yours, again." },
+    { id: "luigi-picture", f: "luigi", k: "play", g: ["picross"], t: "Someone filled in a picture at Pixel Pals this week, square by square. I showed it to the kittens and they all agreed it was a fish. Tonight's tune on the music box: a sea shanty." },
+    { id: "luigi-fort", f: "luigi", k: "season", s: "winter", t: "Snow outside, so the kittens and I have built a fort out of cushions by the fire. I'm told I'm not allowed in without the password. Tonight's tune on the music box: a winter carol, very softly." },
+    { id: "luigi-porch", f: "luigi", k: "season", s: "summer", t: "Warm evenings, so I've moved my chair out onto the porch with a glass of lemonade. The kittens chase the fireflies and never catch one. Tonight's tune on the music box: something slow, for the dusk." },
+    { id: "luigi-rain", f: "luigi", k: "season", s: "spring", t: "The kittens saw their first rain this week and sat at the window watching it for an hour. I sat with them, and it was very good rain. Tonight's tune on the music box: a little one about puddles." },
+    { id: "luigi-scarf", f: "luigi", k: "season", s: "autumn", t: "I've knitted my first scarf of the season, a bit too long. The kittens have claimed the far end of it and come with me everywhere now. Tonight's tune on the music box: a waltz for three." },
+    { id: "luigi-bowtie", f: "luigi", k: "outfit", t: "I've worn the {item} bow tie you picked to every supper this week. The kittens keep trying to untie it, which I take as a compliment. Tonight's tune on the music box: something smart, to match." },
+
+    // ---------------- Daisy: the bunny of the carrot patch, bright and busy, cheerful at chess; the moles always say hello ----------------
+    { id: "daisy-first-carrot", f: "daisy", k: "own", t: "Pulled the first big carrot of the year this morning, and it took both paws and a sit-down. It's on the kitchen table now, too handsome to eat. The moles say hello." },
+    { id: "daisy-lion", f: "daisy", k: "own", t: "Played Lion at chess again and won, which I think surprised us both. He shook my paw very nicely and asked for a rematch on Sunday. The moles say hello." },
+    { id: "daisy-patch", f: "daisy", k: "play", g: ["carrot-patch"], t: "Somebody kept the moles in line in the carrot patch this week. Not one carrot went missing, which has never happened before. The moles say hello, a little grumpily." },
+    { id: "daisy-snails", f: "daisy", k: "play", g: ["snail-mail"], t: "I hear you got every snail home this week, tipping the garden this way and that. One of them stopped by my patch on the way and ate half a lettuce leaf. The moles say hello." },
+    { id: "daisy-chess", f: "daisy", k: "play", g: ["chess-pals"], t: "You beat me at chess this week, fair and square. I've been practising with the moles, but they will only move in straight lines. The moles say hello." },
+    { id: "daisy-soup", f: "daisy", k: "season", s: "winter", t: "The patch is asleep under the snow, so I've been in the kitchen making carrot soup by the potful. Pudding came for a bowl and stayed for three. The moles say hello from somewhere warm." },
+    { id: "daisy-planting", f: "daisy", k: "season", s: "spring", t: "Planting day. I put in six rows of carrots and one row of radishes, just to see. The moles say hello, and they've already found the radishes." },
+    { id: "daisy-early", f: "daisy", k: "season", s: "summer", t: "Up at five to water the patch before the sun got high. By nine I was in the hammock with a book. The moles say hello from the shade." },
+    { id: "daisy-harvest", f: "daisy", k: "season", s: "autumn", t: "Harvest week, so there are carrots on every shelf, chair and windowsill. I've been giving them away by the basket. The moles say hello, and would like it known that they helped." },
+    { id: "daisy-neck", f: "daisy", k: "outfit", t: "I wore the {item} neckerchief you picked to the market on Saturday. Two friends asked where I got it, so I told them. The moles say hello." },
+
+    // ---------------- Skunky: the baker who races the Cookie Tin, quick and cheerful; always signs off in a rush ----------------
+    { id: "skunky-dropped", f: "skunky", k: "own", t: "Baked a double batch of oat cookies this morning and dropped one batch on the way to the shop. The birds were very happy about it. Got to go: the second batch is nearly done." },
+    { id: "skunky-pickle", f: "skunky", k: "own", t: "Raced Pickle round the speedway this morning and won by a nose, mine. He says his glasses fogged up, and I'm letting him have that one. Got to go: I promised him a rematch." },
+    { id: "skunky-boxes", f: "skunky", k: "play", g: ["cookie-box"], t: "You packed the cookie boxes for my regulars this week, and every friend got exactly the right ones. Lion even sent me a thank-you note. Got to go: more orders came in." },
+    { id: "skunky-track", f: "skunky", k: "play", g: ["racer"], t: "Saw you out on the track this week. The Cookie Tin and I took the hairpin a bit fast trying to keep up, and I'm still finding crumbs in the engine. Got to go: there's a race at four." },
+    { id: "skunky-planes", f: "skunky", k: "play", g: ["paper-plane-post"], t: "Somebody got every paper plane to the right door this week. One sailed in through the bakery window with a note from Camel, so it's been a good week for post. Got to go: I'm folding one back." },
+    { id: "skunky-ginger", f: "skunky", k: "season", s: "winter", t: "Gingerbread season, so the whole street smells of my kitchen. I've iced a little kart on every one. Got to go: the next tray is ready." },
+    { id: "skunky-dawn", f: "skunky", k: "season", s: "summer", t: "Too hot to bake in the afternoons, so I've been baking at dawn and racing in the evenings. Both went well this week, mostly. Got to go: the track's cool enough now." },
+    { id: "skunky-clean", f: "skunky", k: "season", s: "spring", t: "Gave the Cookie Tin a spring clean and found three cookies under the seat, all still good. Got to go: I'm taking her out for a lap." },
+    { id: "skunky-pumpkin", f: "skunky", k: "season", s: "autumn", t: "Pumpkin cookies this week, and the first batch came out the size of plates. People seem to like them better that way. Got to go: I'm making them all big now." },
+
+    // ---------------- Pickle: the alligator who digs fossils and plays chess; careful and modest, always gives the exact size ----------------
+    { id: "pickle-fern", f: "gator", k: "own", t: "Found a fossil fern in the cliff by the river this morning, the whole leaf, 14 centimetres from end to end. I brushed it clean and wrapped it in my scarf to carry home. It's on the mantelpiece now, where I can see it from my chair." },
+    { id: "pickle-knight", f: "gator", k: "own", t: "Lion beat me on Tuesday with a knight I never saw coming. I wrote the whole game down in my notebook, two and a half pages of it. I'll find where I went wrong eventually." },
+    { id: "pickle-digs", f: "gator", k: "play", g: ["hoodoo-digs"], t: "You dug out some fine bones at Hoodoo Digs this week. I measured the biggest one with my tape: 62 centimetres, and not a chip on it. It's going to the museum with a very careful label." },
+    { id: "pickle-rain", f: "gator", k: "play", g: ["raindrop-run"], t: "Rain all week, and you kept the drops running where they should. I stood under my big leaf and watched them go by, each one about the size of a pea. A very good week for rain." },
+    { id: "pickle-starfish", f: "gator", k: "play", g: ["double-bubble"], t: "I hear you paired up the sea friends this week. I went down to the harbour afterwards and found a starfish on the steps, about the size of my hand. I left him where he was." },
+    { id: "pickle-table", f: "gator", k: "season", s: "winter", t: "Too cold for digging, so I've been cleaning last summer's finds at the kitchen table. The smallest is a shell 8 millimetres across, and the biggest is still a mystery. I've given it a name while I think." },
+    { id: "pickle-washed", f: "gator", k: "season", s: "spring", t: "The spring rain has washed a new bit of the hoodoos clean. I went out with my brush and found a shell the size of a teacup, sitting right on top. Sometimes the ground does the work for you." },
+    { id: "pickle-brush", f: "gator", k: "season", s: "summer", t: "Hot and dry out at the hoodoos, so I dig early and nap in the shade by noon. My hat has a new brush tucked in the band, 20 centimetres long and very soft. I'm fond of it already." },
+    { id: "pickle-light", f: "gator", k: "season", s: "autumn", t: "The light goes low and gold over the hoodoos in autumn, and every bump in the rock looks like a fossil. Most of them aren't. I found one that was, about the length of my thumb." },
+
+    // ---------------- Camel: the post camel, unhurried and observant; tells you one parcel he delivered and his guess at what's inside ----------------
+    { id: "camel-string", f: "camel", k: "own", t: "Long round today, from the station out to the lagoon and back over the hill. Delivered: a long, thin parcel to Lion. I think it's a new string for his bass." },
+    { id: "camel-rain", f: "camel", k: "own", t: "Rain all morning, so I tucked every parcel under my coat and got wetter than they did. Delivered: a soft, round parcel to Capy. I think it's a hat he can wear in the water." },
+    { id: "camel-windmill", f: "camel", k: "own", t: "Took the long way past the windmill so I could watch the sails go round. Nobody was waiting on anything urgent, so I didn't hurry. Delivered: a squashy parcel to Tumble. I think it's socks, again." },
+    { id: "camel-sorted", f: "camel", k: "play", g: ["parcel-post"], t: "Somebody sorted the parcels and loaded my satchel this week, every one in the right order. I finished the round an hour early and had a lie-down by the well. Delivered: a heavy little box to Baba. I think it's books." },
+    { id: "camel-snow", f: "camel", k: "season", s: "winter", t: "Snow on the roads, so the round took twice as long and I sang most of the way. Delivered: a box with air holes in the lid to Mabel. I think it's a house for a beetle." },
+    { id: "camel-hot", f: "camel", k: "season", s: "summer", t: "Hot, which suits me fine. I can go all day without a drink, though Rosie made me have a cup of tea at the shop anyway. Delivered: a flat parcel to Pepper. I think it's a new map for the blimp." },
+    { id: "camel-bulbs", f: "camel", k: "season", s: "spring", t: "Every garden in town is getting seeds in the post this week, and my satchel rattles when I walk. Delivered: a paper bag to Hazel. I know it's bulbs, because one fell out." },
+    { id: "camel-scarecrow", f: "camel", k: "season", s: "autumn", t: "Wind on the hill today, so I walked with my head down and nearly handed a parcel to a scarecrow. Delivered, to the right friend this time: a tin to Skunky. I think it's sprinkles." },
+    { id: "camel-cap", f: "camel", k: "outfit", t: "I've worn the {item} cap you picked on every round this week. Pip says it makes me look very official. Delivered: a parcel to Pudding that smelled of chocolate. I think it's chocolate." },
   ];
   window.LETTERS_DATA = { SIGN, W, L };
 })();

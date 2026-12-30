@@ -48,10 +48,10 @@
   }
   function pick(now) {
     const recent = S.read.slice(-2).map((r) => r.f);
-    let all = D.L.filter((l) => !S.sent[l.id] && eligible(l, now));
-    if (!all.length) {   // every letter that fits has been sent: start again with the oldest, never a play or outfit one twice
-      all = D.L.filter((l) => (l.k === "own" || l.k === "season") && eligible(l, now)).sort((a, b) => (S.sent[a.id] || 0) - (S.sent[b.id] || 0)).slice(0, 12);
-    }
+    // a letter is never sent twice (Jaime, 2026-12-30: a repeat breaks the spell). When every letter that fits now has
+    // been sent, nothing comes: the flag stays down, no message. New letters arrive with later updates.
+    const all = D.L.filter((l) => !S.sent[l.id] && eligible(l, now));
+    if (!all.length) return null;
     let pool = all.filter((l) => recent.indexOf(l.f) < 0); if (!pool.length) pool = all;
     const special = pool.filter((l) => l.k === "play" || l.k === "outfit");
     if (special.length && Math.random() < 0.5) {   // about half the time, a letter about her play, when there is one
@@ -63,7 +63,7 @@
     const r = Math.random() * sum; return from[w.findIndex((x) => x > r)] || from[0];
   }
   function deliver(l, now) {
-    const t = l.t.replace("{item}", l.k === "outfit" ? outfitItem(l.f) || "new" : "");
+    const t = l.t.split("{item}").join(l.k === "outfit" ? outfitItem(l.f) || "new" : "");
     S.wait = { id: l.id, f: l.f, at: now, t, ps: l.ps || "" };
     S.sent[l.id] = now; S.next = 0; save();
   }
@@ -84,8 +84,11 @@
   let envBtn = null;
   function drawBoard(anim) {
     const w = S && S.wait;
-    mb.classList.toggle("up", !!w);
-    mb.setAttribute("aria-label", w ? "Mailbox, with its flag up: a new letter is on the board. Tap to see your letters." : "Mailbox: tap to read your letters again.");
+    const kept = !!(S && S.read && S.read.length);
+    mb.classList.toggle("up", !!w);      // the flag: a new letter waits on the board
+    mb.classList.toggle("has", kept);    // the letter corner in the door: only when letters are kept inside
+    mb.setAttribute("aria-label", (w ? "Mailbox, with its flag up: a new letter is pinned on the notice board. " : "Mailbox. ") +
+      (kept ? "Tap to read your letters again." : "It's empty for now: letters you've read are kept here."));
     if (w && !envBtn) {
       envBtn = document.createElement("button");
       envBtn.type = "button"; envBtn.className = "sq-env" + (anim ? " arrive" : ""); envBtn.id = "sq-letter";
@@ -94,7 +97,23 @@
       const photos = $(".sq-photos", cork);
       (photos || cork.firstChild).insertAdjacentElement(photos ? "afterend" : "beforebegin", envBtn);
     } else if (!w && envBtn) { envBtn.remove(); envBtn = null; }
+    pill();
   }
+  // the bottom bar's "Notice board" pill (town.js BOARD_PILL) wears a small drawn envelope while a letter waits; the very
+  // first time one ever waits, the pill gives one soft wiggle (once per device, never again). town.js redraws the bar,
+  // so the label is put back whenever it does.
+  function pill() {
+    const w = !!(S && S.wait), b = document.getElementById("bar-board");
+    document.body.classList.toggle("lt-wait", w);
+    if (!b) return;
+    b.setAttribute("aria-label", w ? "Go to the town notice board: a letter from a friend is waiting there" : "Go to the town notice board");
+    if (w && !S.hinted && !still()) {
+      S.hinted = 1; save();
+      setTimeout(() => { const p = document.getElementById("bar-board"); if (p) { p.classList.add("lt-wiggle"); const off = (e) => { if (e.target === p) { p.classList.remove("lt-wiggle"); p.removeEventListener("animationend", off); } }; p.addEventListener("animationend", off); } }, 1400);
+    }
+  }
+  const barEl = document.getElementById("bar");
+  if (barEl && window.MutationObserver) new MutationObserver(() => { const b = document.getElementById("bar-board"); if (b && document.body.classList.contains("lt-wait") && !/letter/.test(b.getAttribute("aria-label") || "")) pill(); }).observe(barEl, { childList: true });
 
   // ---------- one dialog at a time ----------
   let dlg = null, back = null, skip = null, view = null;   // view: { kind: "letter"|"box", rec, from }
@@ -270,6 +289,6 @@
   // for the checks and the contact sheets (not used by the page itself)
   window.COZY_LETTERS = { KEY, state: () => S, data: D, check, eligible: (id) => eligible(BY[id], Date.now()),
     deliver: (id) => { S.wait = null; deliver(BY[id], Date.now()); if (envBtn) { envBtn.remove(); envBtn = null; } drawBoard(); },
-    open: (id, o) => openLetter(id ? Object.assign({ id, f: BY[id].f, at: Date.now(), t: BY[id].t.replace("{item}", outfitItem(BY[id].f) || "new"), ps: BY[id].ps || "" }) : S.wait, o || {}),
+    open: (id, o) => openLetter(id ? Object.assign({ id, f: BY[id].f, at: Date.now(), t: BY[id].t.split("{item}").join(outfitItem(BY[id].f) || "new"), ps: BY[id].ps || "" }) : S.wait, o || {}),
     box: () => openBox(), close: () => closeDlg(true), file };
 })();

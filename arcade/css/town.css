@@ -110,6 +110,16 @@ body { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom)); }
 .chip.sqgo svg { flex: none; }
 .chip.sqgo .sqgo-s { display: none; }
 .chip.sqgo:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+/* a letter waiting on the board (js/letters.js sets body.lt-wait): a small drawn envelope with a wax-seal dot sits on the
+   pill's top corner. No count. Gone once the letter is read. The first time ever, the pill gives one soft wiggle. */
+.chip.sqgo { position: relative; }
+.chip.sqgo .sqgo-mail { display: none; position: absolute; right: -8px; top: -13px; width: 25px; height: 19px; transform: rotate(8deg); pointer-events: none; }
+.chip.sqgo .sqgo-mail svg { display: block; }
+body.lt-wait .chip.sqgo .sqgo-mail { display: block; animation: sqgo-mail-in .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes sqgo-mail-in { from { transform: rotate(8deg) scale(.3); opacity: 0; } to { transform: rotate(8deg); opacity: 1; } }
+.chip.sqgo.lt-wiggle { animation: sqgo-wiggle .9s ease-in-out; }
+@keyframes sqgo-wiggle { 0%, 100% { transform: none; } 15% { transform: rotate(-5deg); } 32% { transform: rotate(4deg); } 50% { transform: rotate(-3deg); } 68% { transform: rotate(2deg); } 84% { transform: rotate(-1deg); } }
+@media (prefers-reduced-motion: reduce) { body.lt-wait .chip.sqgo .sqgo-mail, .chip.sqgo.lt-wiggle { animation: none; } }
 .bar .chip.keep small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; }
 
 /* ---------- sheets ---------- */
@@ -658,12 +668,12 @@ body.sq-open { overflow: hidden; }
    The mailbox beside the notice board (under it on a phone, at its side when there's room), the one pinned envelope
    on the cork, the letter on its friend's paper, and the mailbox's letters. Flat fills, the one outline. */
 .sq.has-mb { flex-direction: column; align-items: center; }
-.mb { position: relative; display: block; align-self: center; width: 138px; height: 184px; margin: -2px 0 18px; padding: 0; border: 0; background: none; cursor: pointer;
+.mb { position: relative; display: block; align-self: center; width: 138px; height: 184px; margin: -8px 0 18px; padding: 0; border: 0; background: none; cursor: pointer;
   transform: translateX(min(112px, calc(50vw - 80px))); -webkit-tap-highlight-color: transparent; }
 .mb svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .mb .mb-flag { transform-box: view-box; transform-origin: 108px 70px; transform: rotate(-90deg); transition: transform .55s cubic-bezier(.4, 1.6, .5, 1); }
 .mb.up .mb-flag { transform: rotate(0deg); }
-.mb .mb-peek { opacity: 0; transition: opacity .3s; } .mb.up .mb-peek { opacity: 1; }
+.mb .mb-peek { opacity: 0; transition: opacity .3s; } .mb.has .mb-peek { opacity: 1; }   /* only when read letters are kept inside */
 .mb:active svg { transform: translateY(2px); }
 .mb.bump svg { animation: mb-bump .42s ease-out; }
 @keyframes mb-bump { 0%, 100% { transform: none; } 35% { transform: translateY(2px) scaleY(.97); } 70% { transform: translateY(-1px); } }
@@ -697,6 +707,9 @@ body.sq-open { overflow: hidden; }
 .lt-paper[data-f="hazel"] .lt-words { --dot: #dcb873; } .lt-paper[data-f="leelee"] .lt-words { --dot: #9cc7ab; } .lt-paper[data-f="capy"] .lt-words { --dot: #86c4bf; }
 .lt-paper[data-f="jingles"] .lt-words { --dot: #e9a08f; } .lt-paper[data-f="tumble"] .lt-words { --dot: #bba7d6; } .lt-paper[data-f="pepper"] .lt-words { --dot: #9cc3e3; }
 .lt-paper[data-f="cheese"] .lt-words { --dot: #9cc7d6; } .lt-paper[data-f="lion"] .lt-words { --dot: #d9bf7a; } .lt-paper[data-f="blueberry"] .lt-words { --dot: #e3a98a; }
+.lt-paper[data-f="pip"] .lt-words { --dot: #9cc6e2; } .lt-paper[data-f="snowball"] .lt-words { --dot: #d9bfa5; } .lt-paper[data-f="snowpig"] .lt-words { --dot: #a9bce6; }
+.lt-paper[data-f="lenteja"] .lt-words { --dot: #c9c9a8; } .lt-paper[data-f="luigi"] .lt-words { --dot: #e6a497; } .lt-paper[data-f="daisy"] .lt-words { --dot: #bcd28a; }
+.lt-paper[data-f="skunky"] .lt-words { --dot: #a8bde0; } .lt-paper[data-f="gator"] .lt-words { --dot: #c9bd98; } .lt-paper[data-f="camel"] .lt-words { --dot: #d9bd90; }
 .lt-foot { display: flex; justify-content: center; margin-top: 14px; }
 .lt-btn { min-width: 200px; height: 46px; padding: 0 20px; border-radius: 14px; background: var(--yel); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 #5e3a24;
   font: inherit; font-size: 16px; font-weight: 900; color: var(--ink); cursor: pointer; }
@@ -711,10 +724,16 @@ body.sq-open { overflow: hidden; }
 @media (min-width: 600px) { .lt-stage { width: min(440px, 100%); } .lt-words { --lh: 30px; font-size: 18px; } }
 /* the mailbox's letters: the What's new paper, a row of seals, then each letter newest first */
 .lb-list { padding: 6px 10px 10px; }
-.lb-seals { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 2px; padding: 6px 0 8px; margin: 0 -6px 4px; border-bottom: 2px dashed #e3c9a6; }
-.lb-seal { flex: none; display: flex; flex-direction: column; align-items: center; gap: 1px; width: 58px; padding: 4px 0 3px; border: 2.5px solid #ead7bb; border-radius: 12px; background: #fbf0de;
+/* the seal row: up to all 21 friends, seven to a row on a phone (three neat rows), fewer where it's narrow; each stays a
+   finger-sized button with the friend's name under the seal */
+.lb-seals { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 2px; padding: 6px 0 8px; margin: 0 -8px 4px; border-bottom: 2px dashed #e3c9a6; }
+.lb-seal { flex: none; display: flex; flex-direction: column; align-items: center; gap: 1px; width: calc((100% - 12px) / 7); min-width: 36px; max-width: 58px; min-height: 48px; box-sizing: border-box; padding: 4px 0 3px; border: 2px solid transparent; border-radius: 10px; background: none;
   font: inherit; font-size: 11px; font-weight: 800; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.lb-seal svg { display: block; }
+.lb-seal svg { display: block; width: 30px; height: 30px; }
+.lb-seal span { display: block; font-size: 9.5px; letter-spacing: -.25px; line-height: 1.15; white-space: nowrap; }
+@media (max-width: 359px) { .lb-seals { gap: 3px 0; margin: 0 -12px 4px; } .lb-seal { min-width: 33px; } .lb-seal svg { width: 27px; height: 27px; } .lb-seal span { font-size: 8px; letter-spacing: -.35px; } }
+.lb-seal:active { background: #fbf0de; }
+@media (min-width: 600px) { .lb-seal svg { width: 34px; height: 34px; } .lb-seal span { font-size: 10.5px; } }
 .lb-seal.on { background: #fff1c4; border-color: var(--ink); }
 .lb-seal:focus-visible, .lb-row:focus-visible { outline: 3px solid #8fd0f2; outline-offset: 1px; }
 .lb-row { display: flex; align-items: center; gap: 10px; width: 100%; margin: 0; padding: 10px 4px; border: 0; border-bottom: 2px dashed #e3c9a6; background: none; text-align: left;
