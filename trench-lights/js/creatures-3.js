@@ -77,7 +77,7 @@
         [head, HD, K.F("M10,42 C20,46 34,48 50,44 V60 H10Z", LT)]]))}
       ${K.L("M44,22 C46,30 46,42 44,50", DK, 1.6 * K.m, .9)}
       ${lights.map(([x, y]) => K.glow(x, y, mini ? 1.9 : 1.3, BL, BC)).join("")}
-      ${tipL.map(([x, y, sz]) => K.glow(x, y, (mini ? 2.3 : 1.9) * sz, BL, BC)).join("")}
+      ${tipL.map(([x, y, sz]) => { const r = (mini ? 2.3 : 1.9) * sz; return `<g class="dk-lit">${K.C(x, y, r * 1.8, BL, .32)}</g>${K.Co(x, y, r, BC, 1 * K.m)}`; }).join("")}
       ${K.eye(35, 34, 3, "#e6c79a")}${K.blush(40, 42, 2.4)}${K.smile(27, 41.5, 3.2)}`;
   }
 
@@ -120,9 +120,9 @@
     const mantle = "M62,1 C70,1 76,18 76,42 C76,62 74,76 72,82 L52,82 C50,76 48,62 48,42 C48,18 54,1 62,1Z";
     const finL = "M54,14 C42,6 24,2 14,6 C8,10 10,22 20,30 C30,38 42,42 50,44Z", finR = "M70,14 C82,6 100,2 110,6 C116,10 114,22 104,30 C94,38 82,42 74,44Z";
     const head = "M50,76 C46,88 52,98 62,100 C72,98 78,88 74,76Z";
-    const big = len > 150, ey = 104 + (len - 100) * .06, xs = mini ? [34, 47, 62, 77, 90] : [26, 38, 50, 62, 74, 86, 98];
-    const arms = xs.map((ex, i) => { const N = xs.length, bx = 55 + i * 14 / (N - 1), ty = len - [10, 2, 8, 0, 4, 9, 1, 7][i] * (big ? 1 : .6), pts = [[bx, 92], [bx + (ex - bx) * .7, ey - 3], [ex, ey + 6]];
-      for (let y = ey + 16; y < ty; y += 14) pts.push([ex + (ex - 62) * .04 * (y - ey) / 12 + Math.sin(y / 18 + i) * (big ? 2.4 : 1.6), y]);
+    const big = len > 150, ey = 104 + (len - 100) * .06, xs = mini ? [30, 46, 62, 78, 94] : [22, 36, 50, 62, 74, 88, 102];
+    const arms = xs.map((ex, i) => { const N = xs.length, bx = 55 + i * 14 / (N - 1), ty = len - [10, 2, 8, 0, 4, 9, 1, 7][i] * (big ? 1 : .6), pts = [[bx, 92], [bx + (ex - bx) * .62, ey - 5], [ex, ey], [ex, ey + 10]];
+      for (let y = ey + 24; y < ty; y += 14) pts.push([ex + (ex - 62) * .04 * (y - ey) / 12 + Math.sin(y / 18 + i) * (big ? 2.4 : 1.6), y]);
       pts.push([ex + (ex - 62) * .04 * (ty - ey) / 12, ty]);
       return [K.taperD(pts, mini ? 8.4 : 7.2, mini ? 3.6 : 2.6), ARM]; });
     const finIn = (s) => `${K.F(s < 0 ? "M0,26 C20,40 40,44 60,44 V50 H0Z" : "M124,26 C104,40 84,44 64,44 V50 H124Z", LT)}${K.L(s < 0 ? "M20,14 C30,22 40,28 50,32 M18,22 C28,30 38,34 48,38" : "M104,14 C94,22 84,28 74,32 M106,22 C96,30 86,34 76,38", RIB, 1.3 * K.m, .7)}`;
@@ -171,7 +171,7 @@
   function siphonophore(K) {
     const mini = K.mini, ST = "#ec8656", FD = "#e8664e", TN = "#f6aebc", BD = "#f58aa0", S = mini ? 1.3 : 1.55;
     const at = mini ? (u) => { const a = Math.PI * (1.05 + 1.4 * u); return [62 + 38 * Math.cos(a), 62 + 34 * Math.sin(a)]; }
-      : (u) => [22 + u * 272, 64 + 32 * Math.sin(Math.PI * (2.1 * u - .15))];
+      : (u) => [36 + u * 250, 70 + 38 * Math.sin(Math.PI * (2 * u - .15))];
     const tan = (u) => { const a = at(Math.max(0, u - .01)), b = at(Math.min(1, u + .01)); return Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; };
     const sp = []; for (let u = 0; u <= 1.001; u += mini ? .05 : .04) sp.push(at(u));
     const bellU = mini ? [.11, .19, .27] : [.075, .125, .175, .225], us = mini ? [.46, .7, .94] : [.3, .45, .6, .76, .92], tl = mini ? .5 : 1;
@@ -246,7 +246,7 @@
   //      fan peeking out behind, three short bent legs, and big pale-gold fur-cloud arms from the lower front (it farms
   //      snacks in the fur) ending in pink mitten pincers ----
   function yeticrab(K) {
-    const mini = K.mini, SH = "#efe3c8", SHD = "#dccaa6", SHL = "#f8efdb", FZ = "#f1dca4", FZD = "#e2c88a", CL = "#f2a7a0", CLD = "#e58a86";
+    const mini = K.mini, SH = "#efe3c8", SHD = "#dccaa6", SHL = "#f8efdb", FZ = "#f3e7cb", FZD = "#e2d3b0", CL = "#f2a7a0", CLD = "#e58a86";
     // a broad flat oval shell, a short pointed rostrum, the tail tucked under with its fan just peeking out behind
     const shell = "M50,46 C50,35 64,29 82,29 C102,29 114,37 114,47 C114,56 104,62 84,62 C64,62 50,57 50,46Z";
     const ros = "M53,41 C49,42 46,43 43,44.5 C46,46 49,47 53,48Z";
@@ -260,12 +260,13 @@
     const claw = (x, y, a, fill) => { const up = turn([[x + 2, y - 1.5], [x - 4, y - 5.5], [x - 11, y - 4], [x - 12, y - 1.6], [x - 5, y - .6]], a, x, y), lo = turn([[x + 2, y + 1.5], [x - 4, y + 5], [x - 10, y + 3.6], [x - 11, y + 1.4], [x - 5, y + .6]], a, x, y);
       return K.P(K.sm(up), fill) + K.P(K.sm(lo), fill); };
     const leg = (pts) => K.taper(pts, mini ? 12 : 10.5, mini ? 10 : 8.6, SH);
-    const far = [[60, 44], [46, 33], [22, 30]], near = [[62, 55], [44, 64], [18, 62]];
-    return `${K.P(tail, SHD)}${claw(22, 30, -6, CLD)}${K.P(fur(far, mini ? 17 : 15, mini ? 14 : 12), FZD)}
+    const farU = [[66, 37], [59, 32], [51, 27]], far = [[51, 27], [25, 22]], nearU = [[62, 56], [54, 61], [47, 67]], near = [[47, 67], [18, 63]];
+    const upper = (pts, fill) => K.taper(pts, mini ? 9 : 7.4, mini ? 8 : 6.6, fill);
+    return `${K.P(tail, SHD)}${upper(farU, SHD)}${claw(25, 22, -8, CLD)}${K.P(fur(far, mini ? 16 : 14, mini ? 13 : 11), FZD)}${upper(nearU, SH)}
       ${leg([[96, 58], [101, 63], [102, 70]])}
       ${K.unite([[ros, SH], [shell, SH, `${K.F("M40,52 C60,62 100,62 120,50 V70 H40Z", SHD)}${K.F("M64,34 C74,30 94,30 106,37 C94,36 76,36 64,39Z", SHL)}${K.bands(["M74,30 C71,40 72,52 76,62", "M90,29.5 C88,40 89,52 92,62"], SHD, 1.8, .8)}${K.skin(58, 112, 36, 58, 5, "#e2d0ac", .9)}`]])}
       ${leg([[70, 59], [67, 65], [68, 71]])}${leg([[84, 60], [84, 66], [86, 72]])}
-      ${claw(18, 62, 4, CL)}${K.P(fur(near, mini ? 20 : 18, mini ? 16 : 14), FZ)}
+      ${claw(18, 63, 6, CL)}${K.P(fur(near, mini ? 19 : 17, mini ? 15 : 13), FZ)}
       ${K.eye(58, 39, 2.7, "#e2c48a")}${K.blush(63, 47, 2.6)}${K.smile(53, 48, 3.2)}`;
   }
 
@@ -306,7 +307,7 @@
     bigfinsquid: { box: [124, 214], art: (K) => bigfinsquid(K, 210), mini: { box: [124, 146], art: (K) => bigfinsquid(K, 142) } },
     atolla: { box: [124, 100], art: (K) => atolla(K) },
     crownjelly: { box: [100, 132], art: (K) => crownjelly(K), mini: { box: [100, 108], art: (K) => crownjelly(K) } },
-    siphonophore: { box: [304, 156], art: (K) => siphonophore(K), mini: { box: [122, 120], art: (K) => siphonophore(K) } },
+    siphonophore: { box: [290, 172], art: (K) => siphonophore(K), mini: { box: [122, 120], art: (K) => siphonophore(K) } },
     seaangel: { box: [90, 112], art: (K) => seaangel(K) },
     seapig: { box: [124, 84], art: (K) => seapig(K) },
     nautilus: { box: [124, 104], art: (K) => nautilus(K) },
