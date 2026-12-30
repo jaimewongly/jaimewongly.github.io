@@ -216,5 +216,44 @@
 
   }
 
+  // ---- the second gifts (2026-12-30): the wrist ones shown whole, as rings seen a little from above ----
+  // Leelee: the jade bangle, thick and glossy, its red silk tassel hanging from a knot
+  {
+    R["gift-jade"] = { k: 0.68, svg: `<ellipse cx="50" cy="46" rx="30" ry="15" fill="none" stroke="${O}" stroke-width="13"/><ellipse cx="50" cy="46" rx="30" ry="15" fill="none" stroke="#5fae8c" stroke-width="8"/>` +
+      `<path d="M27,38 C35,33 46,31.5 56,32" fill="none" stroke="#a6dcc2" stroke-width="2.6" stroke-linecap="round"/><path d="M44,58.6 C52,59.6 62,58 70,54" fill="none" stroke="#4a9474" stroke-width="2" stroke-linecap="round"/>` +
+      `<path d="M58,61 V66" stroke="${O}" stroke-width="2"/><circle cx="58" cy="67.6" r="3.4" fill="#d9483f" ${ol(2)}/>` +
+      `<path d="M54.4,70.4 L52.6,86 H63.4 L61.6,70.4 Z" fill="#d9483f" ${ol(2.2)}/><path d="M56.4,73 V84 M59.6,73 V84" stroke="#a8322c" stroke-width="1.2"/><path d="M54,74 H62" stroke="#e8bd4f" stroke-width="2"/>` };
+  }
+  // Tumble: the button bracelet, its string tied in a loop, five odd buttons on it
+  {
+    const btn = (x, y, c, r) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${r}" fill="${c}" ${ol(2)}/><circle cx="${f1(x - r * 0.3)}" cy="${f1(y)}" r="${f1(r * 0.17)}" fill="${O}"/><circle cx="${f1(x + r * 0.3)}" cy="${f1(y)}" r="${f1(r * 0.17)}" fill="${O}"/>`;
+    const C = ["#ee8079", "#ebb54a", "#6f9fd8", "#8fd3bd", "#cdbde3"];
+    R["gift-buttons"] = { k: 0.8, svg: `<ellipse cx="50" cy="48" rx="30" ry="16" fill="none" stroke="${O}" stroke-width="2.4"/>` +
+      ring(50, 48, 30, 16, 5, -Math.PI / 2 + 0.3).map((p) => btn(p.x, p.y, C[p.i], 6.4 + (p.y - 32) / 32 * 1.6)).join("") };
+  }
+  // Luigi: the pincushion bracelet, a tomato on a cream elastic band, three pins in it
+  {
+    const pin = (a, c) => { const r = a * Math.PI / 180, x2 = 50 + Math.sin(r) * 21, y2 = 42 - Math.cos(r) * 21;
+      return `<path d="M50,42 L${f1(x2)},${f1(y2)}" stroke="${O}" stroke-width="2" stroke-linecap="round"/><circle cx="${f1(x2)}" cy="${f1(y2)}" r="3" fill="${c}" ${ol(1.6)}/>`; };
+    R["gift-pincushion"] = { k: 0.85, svg: `<ellipse cx="50" cy="58" rx="26" ry="12" fill="none" stroke="${O}" stroke-width="10"/><ellipse cx="50" cy="58" rx="26" ry="12" fill="none" stroke="#e8d6b8" stroke-width="5.4"/>` +
+      `<ellipse cx="50" cy="58" rx="26" ry="12" fill="none" stroke="#d4bf9c" stroke-width="5.4" stroke-dasharray="1.4 3"/>` +
+      pin(-40, "#f7d36e") + pin(6, "#7fb6e8") + pin(42, "#fbf1dc") +
+      `<ellipse cx="50" cy="46" rx="15" ry="12" fill="#e5534b" ${ol(2.6)}/><path d="M42,36 C39,43 39,50 42,57 M58,36 C61,43 61,50 58,57 M50,34.6 V58" fill="none" stroke="#b83a34" stroke-width="1.6"/>` +
+      `<path d="M43,35 L50,38.6 L57,35 L53,31.6 L50,33.4 L47,31.6 Z" fill="#6fbf5f" ${ol(1.8)}/>` };
+  }
+
+  // Baba: the moon clip shown whole, the crescent and its star on top of the silver clip, the clip's bar standing clear below
+  {
+    R["gift-moonclip"] = { k: 0.8, svg: `<rect x="22" y="70" width="56" height="9" rx="4.5" fill="#cfd6de" ${ol(2.6)}/><path d="M28,74.5 H72" stroke="#eef1f4" stroke-width="2" stroke-linecap="round"/>` +
+      `<path d="M44,70 L46,64 H54 L56,70 Z" fill="#cfd6de" ${ol(2.2)}/>` +
+      `<path d="M52,12 A26,26 0 1 0 72.8,50 A20.8,20.8 0 1 1 52,12 Z" fill="#f2c94c" ${ol(3)}/><path d="M34,28 C30,36 30,46 34,54" fill="none" stroke="#fbe39a" stroke-width="3" stroke-linecap="round"/>` +
+      `<path d="M70,14 L72.6,20.8 L79.6,21.2 L74.2,25.6 L76,32.4 L70,28.4 L64,32.4 L65.8,25.6 L60.4,21.2 L67.4,20.8 Z" fill="#fbecc0" ${ol(2)}/>` };
+  }
+  // Snowball: the pinwheel big, on a short stick
+  {
+    R["gift-pinwheel"] = `<path d="M50,46 L52,92" stroke="${O}" stroke-width="6" stroke-linecap="round"/><path d="M50,46 L52,92" stroke="#c99a62" stroke-width="3" stroke-linecap="round"/>` +
+      `<g transform="translate(50 42) scale(3)">${["#e8705e", "#8fc7e8", "#f6d77a", "#8fbf72"].map((c, i) => `<path d="M0 0 L0 -11 C5 -11 7 -6 0 0Z" fill="${c}" stroke="${O}" stroke-width=".9" stroke-linejoin="round" transform="rotate(${i * 90 + 15})"/>`).join("")}<circle r="1.9" fill="#fbf1dc" stroke="${O}" stroke-width=".8"/></g>`;
+  }
+
   window.GIFT_REVEAL = R;
 })();
