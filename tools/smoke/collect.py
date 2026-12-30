@@ -21,7 +21,6 @@ sys.path.insert(0, HERE)
 import cdp  # noqa: E402
 from smoke import REPO, SHUT_DIALOGS, free_port, start_server  # noqa: E402
 
-WAIT = "(ms) => new Promise((ok) => setTimeout(ok, ms))"
 # poll(expr): resolves to the first truthy value of expr, or 0 after `sec` seconds
 POLL = """((f, sec) => new Promise((ok) => { const t0 = Date.now(); (function go() { let v = 0; try { v = f(); } catch (e) { v = 0; }
   if (v) return ok(v); if (Date.now() - t0 > sec * 1000) return ok(0); setTimeout(go, 150); })(); }))"""
@@ -99,7 +98,9 @@ GAMES = [
            const w = (ms) => new Promise((ok) => setTimeout(ok, ms));
            // taps() only tries plain rock groups; when only a crystal or thunder block can move, tap that (as a player would)
            const any = async () => { for (let r = 0; r < 9; r++) for (let c = 0; c < 8; c++) if (__strata.group(r, c) > 0) { await __strata.tap(r, c); await w(900); return; } await w(900); };
-           for (let i = 0; i < 80 && __strata.state().found === n0 && f.hidden; i++) { const s0 = __strata.state().score; await __strata.taps(3); if (__strata.state().score === s0) await any(); }
+           // (the card also shows "A new creature is buried in this layer" as a layer starts: that one doesn't count)
+           const freed = () => __strata.state().found !== n0 || (!f.hidden && /spare/i.test(f.textContent));
+           for (let i = 0; i < 80 && !freed(); i++) { const s0 = __strata.state().score; await __strata.taps(3); if (__strata.state().score === s0) await any(); }
            return 1; })()""",
          card="#find:not([hidden])", full_card="#find:not([hidden])", sec=6, full_js="""(async () => {
            const ids = STRATA_FINDS.collection().sets.flatMap((s) => s.pieces.map((p) => p.id)), f = {};
