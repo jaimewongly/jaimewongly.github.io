@@ -74,7 +74,7 @@ window.ARCADE_ADDED = {
 // the "id@date"s closed), both until the until day. fresh(s) uses the same safe helper as read() below.
 // A future big update is one more line here.
 window.ARCADE_UPDATED = {
-  "teeny-golf": { date: "2026-12-29", until: "2027-02-28", label: "New worlds!", head: "Four new worlds in Teeny Golf!",
+  "teeny-golf": { date: "2026-12-29", until: "2027-02-28", label: "New worlds!", head: "Four new Teeny Golf worlds!",
     worlds: ["west", "fossil", "library", "attic"],   // the newest worlds, added 2026-12-29 (teeny-golf/js/game.js NEW_WAVES has the same lists; worlds 10 to 18 came on 2026-12-24)
     note: "Tumbleweed Town, Fossil Hall, Storybook Library and Rainy Day Attic, each with a friend dressed up for the trip.",   // the notice board's paper: two or three short lines
     fresh: (s) => {   // played a world from before the update, and none of the new ones yet

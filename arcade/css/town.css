@@ -374,6 +374,10 @@ body.board-open { overflow: hidden; }
 /* notices: small cards, several to a page (Jaime, 2026-12-29): four to a phone page (two by two), six on an iPad
    (three by two). Every card is a picture, a short title and one short line; the words never spill off the paper */
 button.bn { -webkit-appearance: none; appearance: none; margin: 0; }
+/* the pager sits at the board's bottom on every page, full or not */
+.nb-cork { display: flex; flex-direction: column; }
+.nb-cork > .nb-notes { flex: 1 0 auto; align-content: start; }
+.nb-cork.more > .nb-notes { flex: 0 0 auto; }
 .nb-notes > .bn:not(.bn-pal) { min-height: 0; }
 .nb-notes > .bn:not(.bn-pal) b, .nb-notes > .bn:not(.bn-pal) small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; max-width: 100%; }
 .nb-notes > .bn:not(.bn-pal) small { font-size: 11.5px; }
@@ -392,8 +396,8 @@ button.bn { -webkit-appearance: none; appearance: none; margin: 0; }
 .nb-cork.more .nb-notes { grid-template-columns: 1fr; --cols: 1; }
 .nb-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; background: #fffaf3; border: 2.5px solid var(--ink); border-radius: 4px;
   box-shadow: 0 3px 0 rgba(122, 78, 50, .35); font: inherit; font-size: 14px; font-weight: 800; color: var(--ink); cursor: pointer; transform: rotate(-1.5deg); }
-.nb-notes > .bn.bn-opens { padding-bottom: 17px; }
-.bn-tag { position: absolute; right: -6px; bottom: -10px; padding: 2px 8px 3px; background: #ffe08a; border: 2.5px solid var(--ink); border-radius: 999px;
+.nb-notes > .bn.bn-opens { padding-bottom: 30px; }
+.bn-tag { position: absolute; right: 6px; bottom: 6px; padding: 2px 8px 3px; background: #ffe08a; border: 2.5px solid var(--ink); border-radius: 999px;
   font-size: 11px; font-weight: 800; line-height: 1.1; color: var(--ink); transform: rotate(3deg); }   /* this card opens a bigger paper */
 .nb-foot > span { padding: 4px 12px 5px; background: #fffaf3; border: 2.5px solid var(--ink); border-radius: 4px; color: var(--ink); box-shadow: 0 2px 0 rgba(122, 78, 50, .35); }
 .nb-arrow:disabled { background: #ecd3b0; color: #b58a66; }
@@ -468,7 +472,8 @@ button.bn { -webkit-appearance: none; appearance: none; margin: 0; }
   .nb-foot { margin-top: 11px; }
   .nb-letter { margin: 0 4px; padding: 5px 8px 4px; font-size: 11px; }
   .nb-hint { margin-top: 12px; padding: 4px 12px; font-size: 12px; }
-  .nb-cork.more .bn.bn-pal img { width: 30%; max-width: 110px; }
+  .nb-x { right: -4px; top: -8px; }   /* a small phone: the X clear of the corner and the sign */
+  .nb-cork.more .bn.bn-pal img { width: 38%; max-width: 130px; }
   .nb-cork.more .bn-pal b { font-size: 16px; }
   .nb-cork.more .bn-pal small { font-size: 13px; line-height: 1.35; }
   .nb-cork.more .bn-go a { min-height: 40px; }

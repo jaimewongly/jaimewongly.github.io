@@ -579,7 +579,7 @@
   const BASE = (window.ARCADE_GAMES || []).filter((g) => !HIDDEN.includes(g.id) && !g.soon && ADDED[g.id]).map((g) => (speedHome(g) ? SPEED : BY.get(g.id) || g))
     .concat(!SPEED_LISTED && T.speedwayOn && T.speedwayOn() && ADDED[SPEED.id] ? [SPEED] : []);   // the Speedway's racer (before it was on the games list)
   const newest = BASE.reduce((m, g) => (ADDED[g.id] > m ? ADDED[g.id] : m), "");
-  const where = (g) => { if (g.speedway) return "at the new Speedway"; const p = T.PLACES[PLACE[g.id]]; return p && PLACE[g.id] !== "clock" ? `at the ${p.name}` : "in the Town Square"; };
+  const where = (g) => { if (g.speedway) return "at the Speedway"; const p = T.PLACES[PLACE[g.id]]; return p && PLACE[g.id] !== "clock" ? `at the ${p.name}` : "in the Town Square"; };
   const PAPER = ["#fffaf3", "#fff1c4", "#ffe1e6", "#dff1fb"], PIN = ["#f0745c", "#8fd0f2", "#ffd166", "#9fe0b8", "#f9aebd"], TILT = [-3, 2.5, 2, -2.5, -2, 3];
   let board = null, bPages = [], bAt = 0, bRe = null, bBack = null;   // bRe: the posting dates when re-reading (the town square board)
   // "New friend in town!" (Jaime, 2026-12-24): when a friend moves in, the same board carries one more kind of paper, with
@@ -645,7 +645,7 @@
     { id: "rally-daydream", date: "2026-12-29", img: "img/news-daydream-cup.jpg", head: "The Daydream Cup", line: "four new races", note: "Pancake Peaks, Tick Tock Speedway, Splash Slide Park and one long climb Up the Beanstalk.", links: [["Play Toot Toot Rally", "/racer/", "racer"]] },
     { game: "marble-run", date: "2026-12-28" },
     { id: "rally-cup", date: "2026-12-28", img: "img/news-hometown-cup.jpg", head: "The Hometown Cup", line: "four new races", note: "Around the Town, Hamster Hideaway, Hoodoo Badlands, and Tiny in My Room through your own bedroom.", links: [["Play Toot Toot Rally", "/racer/", "racer"]] },
-    { id: "monsters-glow", date: "2026-12-28", img: "img/galaxies.jpg", head: "Many Monsters", line: "new monsters", note: "Grinning ember imps, and the monster under the bed finds lost treasures from the other games.", links: [["Play Many Monsters", "/galaxies/", "galaxies"]] },
+    { id: "monsters-glow", date: "2026-12-28", img: "img/galaxies.jpg", head: "Many Monsters", line: "new ember imps", note: "Grinning ember imps, and the monster under the bed finds lost treasures from the other games.", links: [["Play Many Monsters", "/galaxies/", "galaxies"]] },
     { id: "favs-10", date: "2026-12-28", img: "img/dress-up.jpg", head: "10 favourites", line: "in the Closet", note: "Pick up to ten favourite friends in the Closet, and they take turns around town.", links: [["Pick favourites", "/dress-up/"]] },
   ];
   const plusDays = (d, n) => { const t = new Date(d + "T12:00"); t.setDate(t.getDate() + n); return dayStr(t); };
