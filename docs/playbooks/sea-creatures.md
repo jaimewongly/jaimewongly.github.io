@@ -9,15 +9,16 @@ One file of data and a shared kit; each group of drawings in its own file, so he
 
 | File | What is in it |
 |---|---|
-| `trench-lights/js/creatures.js` | `window.MUSEUM_DEEP`: the kit, the data table of all 47 (`LIST`), the API, and group 0's drawings |
+| `trench-lights/js/creatures.js` | `window.MUSEUM_DEEP`: the kit, the data table of them all (`LIST`, 69 since 2026-12-30), the API, and group 0's drawings |
 | `trench-lights/js/creatures-1.js` | group 1, sharks and big fish (13) |
 | `trench-lights/js/creatures-2.js` | group 2, glowing and strange small fish (13) |
 | `trench-lights/js/creatures-3.js` | group 3, soft and shelled (13) |
+| `trench-lights/js/creatures-4.js` | group 4, the Sunlit Reef (14) and the Kelp Forest (8): the expansion to 100 (2026-12-30) |
 | `trench-lights/js/collect.js` | the game side: the special bubble, the odds, the found moment, the card, the book |
 | `house/js/sea-kit.js` | `window.SEA_KIT`: the house sea style's drawing kit, shared by the deep-sea friends and museum-fish.js |
 | `trench-lights/tools/story-sheet.html` | the review sheet in the house style: big, in the bubble, the R2 reference. `?group=1`, `?ids=a,b` |
 | `trench-lights/tools/creatures.html` | the contact sheet: every drawn creature big (deep water and card), at its aquarium size, in the bubble, as a silhouette. `?group=2`, `?ids=a,b`, `?todo=1` |
-| `arcade/js/museum-aqua.js` | the aquarium's deep wing: `DEEP_HOME_ALL` (each creature's spot), the zones' scenery |
+| `arcade/js/museum-aqua.js` | the aquarium: `DEEP_HOME_ALL` (the deep friends' spots), `SPLICES` + `SPLICE_HOME` (stretches of water slotted into the old scene, e.g. `reefkelp`, spots in the splice's own units), the zones' scenery |
 
 A creature with no drawing yet is simply left out everywhere (the game never offers it, the aquarium leaves its spot
 as open water, counts are "of the drawn ones"). So each drawing can land on its own.
@@ -141,7 +142,8 @@ of a friend not found yet (its glows left out).
 
 - **tier**: `common` (weight 6), `uncommon` (3), `rare` (1). Showpieces are rare: the coelacanth, the oarfish, the
   big sharks, the nautilus, the bigfin squid, the siphonophore. About half are common or uncommon in each zone.
-- **zone**, where it really lives (and lives in the aquarium): `twilight` 200 to 1,000 m, `midnight` 1,000 to
+- **zone**, where it really lives (and lives in the aquarium): `reef` the sunlit coral reef, `kelp` the kelp forest
+  (both live in the `reefkelp` splice, under the museum's own reef and above its own kelp), `twilight` 200 to 1,000 m, `midnight` 1,000 to
   4,000 m, `trench` the deep floor and its vents.
 - **size**: small, medium, large, long (above).
 - A new creature not on the brief's list: say so in your report and pick a real deep-sea animal.
@@ -168,3 +170,12 @@ only. For each creature:
 5. **Not serrated**: smooth fin edges. **Teeth follow the jaw**, few and neat. **No fake beaks**, no second eye.
 6. House rules: one outline colour, flat fills, no pure white, no blur, glows flat and inside the box; fits its
    aquarium spot; a 4x zoom shows no fill crossing an outline.
+
+## Adding a stretch of water to the aquarium (SPLICES)
+
+The aquarium is one tall scene. Never move the old drawing: add a splice in `arcade/js/museum-aqua.js`,
+`{ id, at, h, draw }`. The old scene is cut at `at` (old units) and everything below moves down by `h`; `draw(o)`
+returns `{ s }` drawn in the splice's own units (0 at its top). Its friends' spots go in `SPLICE_HOME[id]` (also
+in its own units). `Y(y)` turns an old y into the new one; everything `MUSEUM_AQUA` hands out is in new units.
+Cover the seams with a rock band or match the water colour exactly at both edges. The Open Ocean is meant to be
+the next splice, at `at: 1530` (the kelp's floor, above The Deep and the Twilight Zone).

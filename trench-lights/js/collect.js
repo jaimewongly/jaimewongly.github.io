@@ -193,7 +193,7 @@
 
   // ---------- a friend's card (the plaque) ----------
   const ZONE = {}; DP.ZONES.forEach((z) => { ZONE[z.id] = z.name; });
-  const NOTE = { twilight: "200 to 1,000 metres down", midnight: "1,000 to 4,000 metres down", trench: "the deep sea floor" };
+  const NOTE = { reef: "the sunny shallows", kelp: "cool green water by the shore", twilight: "200 to 1,000 metres down", midnight: "1,000 to 4,000 metres down", trench: "the deep sea floor" };
   function modal(id, html, cls) {
     let m = $(id); if (m) m.remove();
     m = document.createElement("div"); m.className = "modal tlc-modal" + (cls ? " " + cls : ""); m.id = id; m.innerHTML = html; document.body.appendChild(m);
