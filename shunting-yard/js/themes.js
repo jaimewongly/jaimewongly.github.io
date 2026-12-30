@@ -271,9 +271,8 @@ window.RAIL_THEMES = function (K) {
     }
     function churn(x) { return T(x, 0, path("M-4 0 V-9 Q-4 -11 -2.4 -12 V-14 H2.4 V-12 Q4 -11 4 -9 V0 Z", "#c9c0ae", 1.4) + rect(-3, -16, 6, 2.2, "#a59c8a", 1.1, 0.8) + line("M-4 -5 H4", "#a59c8a", 1)); }
     function goods(x, y) {
-      let s = churn(0) + churn(9.5);
-      s += rect(16, -9, 30, 4.4, "#8a5c3c", 1.4, 1) + circ(21, -2.4, 2.6, IRON, 1.1) + circ(41, -2.4, 2.6, IRON, 1.1) + line("M46 -7 L54 -18", IRON, 2) +
-        rect(18, -20, 14, 11, "#7a2f35", 1.4, 1.2) + line("M18 -15 H32", "#d6ae5a", 0.9) + rect(33, -17, 10, 8, "#b88a52", 1.3, 1);
+      let s = "";
+      s += rect(17, -14, 26, 14, "#8a5c3c", 1.5, 1.2) + line("M17 -7 H43 M30 -14 V0", "#6a4a30", 1) + rect(21, -21, 18, 7, "#7a5236", 1.4, 1);
       s += rect(60, -10, 15, 10, "#8a5c3c", 1.4, 2) + line("M60 -6 H75", "#6a4a30", 0.9) + path("M58 -9 C59 -16 76 -16 77 -9 Z", "#55723f", 1.3) +
         circ(62.5, -12.5, 1.6, "#b8473f") + circ(67, -14.5, 1.6, "#d9a74a") + circ(71.5, -12.5, 1.6, "#b8473f") + circ(66, -11, 1.4, "#ecdcbc");
       return T(x, y, s);
@@ -300,7 +299,7 @@ window.RAIL_THEMES = function (K) {
       s += dots(r, 10, [10, 180, 390, p.H - 14], ["#c9b26a", "#e9dcc0"], 1.1);
       // the platelayers' hut and a stack of old sleepers between the lower sidings; a hedge along the foot of the yard
       if (!p.two) {
-        s += T(40, 306, rect(-14, -16, 28, 16, BRICK, 1.6) + bricks(-14, -16, 28, 16, 41) + path("M-17 -15 L0 -25 L17 -15 Z", SLATE, 1.6) + rect(-4, -11, 8, 11, GREEN, 1.3, 1) + rect(6, -24, 4, 7, BRICK, 1.2));
+        s += T(40, 306, rect(-14, -16, 28, 16, "#6e5440", 1.6) + line("M-14 -11 H14 M-14 -6 H14", "#5a4434", 0.9) + path("M-17 -15 L0 -25 L17 -15 Z", SLATE, 1.6) + rect(-4, -11, 8, 11, GREEN, 1.3, 1) + rect(6, -24, 3, 6, IRON, 1) + lamp(20, 0, "#f2d38a", 0.6));
         if (!p.tt) s += T(150, 304, rect(-16, -5, 32, 5, "#6e4c36", 1.3, 1) + rect(-14, -10, 28, 5, "#7a5638", 1.3, 1) + rect(-12, -15, 24, 5, "#6e4c36", 1.3, 1));
       }
       s += path(`M-20 ${p.H - 8} C40 ${p.H - 16} 110 ${p.H - 12} 170 ${p.H - 15} C240 ${p.H - 18} 320 ${p.H - 11} 420 ${p.H - 15} L420 ${p.H + 20} L-20 ${p.H + 20} Z`, "#6f8a4c", 1.6);
@@ -327,7 +326,7 @@ window.RAIL_THEMES = function (K) {
       s += rect(-10, h * 0.835 - 9, w + 20, 14, "#cdb894", 2.4) + line(`M-10 ${f1(h * 0.835 - 2)} H${w + 10}`, "#b8a27a", 1.4);
       const board = (x, y, text, c) => T(x, y, rect(-54, -13, 108, 26, c, 2.2, 5) + rect(-50, -9.5, 100, 19, "none", 0, 3, `stroke="${CREAMY}" stroke-width="1.4"`) +
         `<text x="0" y="4.8" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="12" letter-spacing="0.8" fill="${CREAMY}">${text}</text>`);
-      s += board(Math.max(w * 0.17, 62), h * 0.885, "PLATFORM 1", GREEN) + board(Math.min(w * 0.83, w - 62), h * 0.885, "GOODS YARD", "#2e4f78");
+      s += board(Math.max(w * 0.17, 62), h * 0.885, "PLATFORM 1", GREEN) + board(Math.min(w * 0.83, w - 62), h * 0.885, "GOODS YARD", GREEN);
       return s;
     }
     function countryArt(RY) {
@@ -427,7 +426,7 @@ window.RAIL_THEMES = function (K) {
       if (!p.two && !p.tt) s += T(110, 300, rect(-30, -2, 60, 4, "#6f6a6e", 1) + rect(-16, -12, 32, 9, TIMBER, 1.5, 1) + discWheel(-10, 3.4, "#2c2a2c", "#8e3a2c").replace(/cy="-3.4"/g, 'cy="-1"') + discWheel(10, 3.4, "#2c2a2c", "#8e3a2c").replace(/cy="-3.4"/g, 'cy="-1"') + line("M0 -12 V-20 M-8 -20 H8", "#3a3436", 1.8));
       if (!p.two) {
         const cx = p.tt ? 34 : 92, cy = p.tt ? 412 : 404;
-        s += T(cx, cy, rect(-24, -16, 48, 16, TIMBER, 1.6, 1) + line("M-24 -11 H24 M-24 -6 H24", TIMBER_D, 1) + path("M-20 -16 C-16 -26 -6 -30 2 -28 C10 -30 18 -24 20 -16 Z", "#3a3436", 1.6) +
+        s += T(cx, cy, path("M-20 -18 C-16 -25 -6 -28 2 -26 C10 -28 18 -23 20 -18 Z", "#3a3436", 1.6) + rect(-24, -19, 48, 19, "#a0784e", 1.8, 1) + line("M-24 -13 H24 M-24 -7 H24 M-12 -19 V0 M0 -19 V0 M12 -19 V0", TIMBER_D, 1.1) + rect(-26, -21, 52, 3, TIMBER_D, 1.2, 1) +
           circ(-8, -21, 1.4, "#55505a") + circ(4, -24, 1.2, "#55505a") + circ(12, -19, 1.3, "#55505a") + rect(-28, -2, 6, 2, TIMBER_D) + (p.tt ? "" : lamp(36, 0, "#f6d06a", 0.8, "#3a3436")));
       }
       s += path(`M-20 ${p.H - 6} L30 ${p.H - 14} L80 ${p.H - 9} L140 ${p.H - 16} L200 ${p.H - 10} L260 ${p.H - 15} L330 ${p.H - 8} L420 ${p.H - 14} L420 ${p.H + 20} L-20 ${p.H + 20} Z`, "#9a8a52", 1.6);
@@ -445,7 +444,6 @@ window.RAIL_THEMES = function (K) {
     function page(w, h) {
       const r = K.rng(4242);
       let s = rect(0, 0, w, h, "#e9a85c");
-      s += circ(w * 0.72, h * 0.3, 92, "#efb86a") + circ(w * 0.72, h * 0.3, 64, "#f3c879") + circ(w * 0.72, h * 0.3, 42, "#f7d68e", 2.4);
       const ridge = (y0, amp, step, fill, snow, seed) => {
         const rr = K.rng(seed);
         let d = `M-20 ${h}`, tops = "", up = true;
@@ -573,7 +571,7 @@ window.RAIL_THEMES = function (K) {
       let cor = "";
       for (let x = -26; x < 30; x += 4) cor += `M${x} 12 V104 `;
       return path("M-30 8 H38 L46 18 V98 L38 108 H-30 Z", "#7f8f8c", 2) + line(cor, "#6c7c7a", 1) +
-        rect(28, 26, 20, 64, RENDER, 2, 1) + rect(-30, 38, 66, 40, "#4a3a34") + rect(-30, 38, 66, 6, "#8a9a96") + line("M-30 40 H36 M-30 42 H36", "#6c7c7a", 0.8) +
+        rect(28, 26, 20, 64, RENDER, 2, 1) + rect(-30, 38, 66, 40, "#5e4636") + rect(-30, 38, 66, 6, "#8a9a96") + line("M-30 40 H36 M-30 42 H36", "#6c7c7a", 0.8) +
         rect(31, 36, 6, 44, "#8a6a4a", 1.6, 1) + line("M-30 38 H36 V78 H-30", O, 1.6) + rect(30, 28, 16, 6, NAVY, 1.2, 1) +
         path("M-30 8 H38 L46 18", "none", 0, `stroke="${O}" stroke-width="2"`);
     }
