@@ -24,7 +24,7 @@ def main():
             pass
     handler = functools.partial(Quiet, directory=ROOT)
     fails = []
-    with socketserver.TCPServer(("127.0.0.1", 0), handler) as srv:
+    with socketserver.ThreadingTCPServer(("127.0.0.1", 0), handler) as srv:   # threaded: a page asks for many files at once
         port = srv.server_address[1]
         base = f"http://127.0.0.1:{port}"
         threading.Thread(target=srv.serve_forever, daemon=True).start()
