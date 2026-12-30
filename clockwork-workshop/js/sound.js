@@ -231,9 +231,9 @@
 
     // the win sound, timed to the show (js/winsound.js); a skip or a new puzzle stops it (a quick fade)
     win(plan) {
-      // haptics on the show's strong beats: the start, the clocks striking, the cuckoo clock landing, two cuckoos
+      // haptics on the show's strong beats: the start, the clocks striking, the bell landing, its three strikes
       winBuzz.forEach(clearTimeout);
-      winBuzz = [['medium', 0.02], ['medium', plan.chime], ['light', plan.drop + 0.7], ['light', plan.cuckoos[0]], ['light', plan.cuckoos[2]]].map(([k, at]) => buzz(k, at));
+      winBuzz = [['medium', 0.02], ['medium', plan.chime], ['light', plan.drop + 0.7]].concat(plan.strikes.map((t) => ['light', t])).map(([k, at]) => buzz(k, at));
       const c = ensure(); if (!c || !master || !window.WinSound) return;
       if (winH) { winH.stop(); winH = null; }
       winH = window.WinSound.play(c, master, WIN_GAIN, plan);

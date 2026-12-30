@@ -1,5 +1,5 @@
 /* Clockwork Workshop: the wall, the tray, placing gears (tap or drag), the crank test, saving, hints and the win show
- * (every clock strikes twelve together, a cuckoo pops out of its clock, the gears glint). */
+ * (every clock strikes twelve together, the workshop bell strikes three, the gears glint). */
 (function () {
   "use strict";
   const SVGNS = "http://www.w3.org/2000/svg";
@@ -80,7 +80,7 @@
     board.setAttribute("viewBox", `${-F - 4} ${-F - 4} ${w + 2 * F + 8} ${h + 2 * F + 8}`);
     board.innerHTML = "";
     L = {};
-    ["wall", "pegs", "gears", "dials", "crank", "ghosts", "marks", "fx", "cuckoo"].forEach((n) => { L[n] = el("g", { class: "l-" + n }, board); });
+    ["wall", "pegs", "gears", "dials", "crank", "ghosts", "marks", "fx", "bell"].forEach((n) => { L[n] = el("g", { class: "l-" + n }, board); });
     L.wall.innerHTML = ART.wall(p.w, p.h);
     drawAll();
   }
@@ -215,7 +215,14 @@
   function hint() {
     if (!game || game.solved || testing) return;
     const p = P(), a = p.answer;
-    const wrong = game.place.map((k, i) => (k && k !== a[i] ? i : -1)).filter((i) => i >= 0);
+    // wrong: a gear of the wrong size on an answer peg, or a spare that gets in the answer's way (it overlaps an
+    // answer gear, or it jams the train). A spare that's in nobody's way stays: spare gears are fine.
+    const inTheWay = (i) => {
+      const cfg = a.slice(); cfg[i] = game.place[i];
+      if (a.some((k, j) => k && j !== i && Gears.touch(p.pegs[i], game.place[i], p.pegs[j], k) === 2)) return true;
+      return !Gears.run(p, cfg).ok;
+    };
+    const wrong = game.place.map((k, i) => (k && (a[i] ? k !== a[i] : inTheWay(i)) ? i : -1)).filter((i) => i >= 0);
     game.hints++;
     if (wrong.length) {
       const i = wrong[0], g = p.pegs[i];
@@ -227,7 +234,7 @@
     }
     // the next missing gear along the answer's train, nearest the crank first
     const miss = a.map((k, i) => (k && !game.place[i] ? i : -1)).filter((i) => i >= 0);
-    if (!miss.length) { game.hints--; tip("Every gear is in its place. Turn the crank!", 3000); $("crank-btn").classList.add("nudge"); setTimeout(() => $("crank-btn").classList.remove("nudge"), 1800); return; }
+    if (!miss.length) { game.hints--; tip("Every gear it needs is in place. Turn the crank!", 3000); $("crank-btn").classList.add("nudge"); setTimeout(() => $("crank-btn").classList.remove("nudge"), 1800); return; }
     const touchesTrain = (i) => [{ x: p.crank.x, y: p.crank.y, k: CRANK }].concat(p.pegs.map((g, j) => ({ x: g.x, y: g.y, k: game.place[j] })).filter((g) => g.k))
       .some((g) => Gears.touch(p.pegs[i], a[i], g, g.k) === 1);
     const d2c = (i) => (p.pegs[i].x - p.crank.x) ** 2 + (p.pegs[i].y - p.crank.y) ** 2;
@@ -263,8 +270,6 @@
       if (c.why === "fast") return `${where(c.i)} turns too fast: it wants ${SPEED[g.clock.k]}. Try a bigger gear.${more}`;
       if (c.why === "slow") return `${where(c.i)} turns too slowly: it wants ${SPEED[g.clock.k]}. Try a smaller gear.${more}`;
     }
-    if (r.idle.length) return r.idle.length === 1 ? "Every clock is right, but one gear isn't turning. Every gear must turn." : `Every clock is right, but ${r.idle.length} gears aren't turning. Every gear must turn.`;
-    if (!r.used) { const n = ORDER.reduce((s, k) => s + r.left[k], 0); return `Every clock is right! But ${n === 1 ? "one gear is" : n + " gears are"} still in the tray: every gear must be used.`; }
     return "";
   }
   function stopTest() { if (testing) { cancelAnimationFrame(testing.raf); testing = null; } }
@@ -288,7 +293,8 @@
         if (c.why) { const sh = gearEls[c.i] && gearEls[c.i].shake; if (sh) { sh.classList.remove("shake-no"); void sh.getBoundingClientRect(); sh.classList.add("shake-no"); } }
       });
       if (r.jam) r.jamEdges.forEach(([a, b]) => { const A = a === n ? p.crank : p.pegs[a], B = b === n ? p.crank : p.pegs[b]; marks.push({ x: ((A.x + B.x) / 2) * U, y: ((A.y + B.y) / 2) * U, ok: false }); });
-      else r.idle.forEach((i) => { if (!p.pegs[i].clock) { const g = p.pegs[i]; marks.push({ x: g.x * U, y: g.y * U, ok: false }); } });
+      // a clock that isn't turning: cross the gears that don't reach the crank, so the gap in the train shows
+      else if (r.clocks.some((c) => c.why === "still")) r.idle.forEach((i) => { if (!p.pegs[i].clock) { const g = p.pegs[i]; marks.push({ x: g.x * U, y: g.y * U, ok: false }); } });
       drawMarks();
       const text = verdict(r);
       const about = r.clocks.find((c) => c.why === "empty") || (!r.jam && r.clocks.find((c) => c.why));
@@ -445,8 +451,8 @@
 
   /* ---------- the win show ----------
    * The crank turns twice and every gear with it; every clock hand comes round to twelve at the same moment and all
-   * the clocks chime together; a cuckoo clock drops in on its chain over the wall, its doors open and the cuckoo pops
-   * out three times; glints run round the gears. 1.2 s of grace, then a tap skips to the end. */
+   * the clocks chime a quarter phrase together; the brass workshop bell comes down on its chain over the wall and its
+   * little hammer strikes it three times; glints run round the gears. 1.2 s of grace, then a tap skips to the end. */
   let cardAt = 0;
   function record() {
     game.solved = true;
@@ -469,29 +475,55 @@
     document.addEventListener("click", eat, true);
     setTimeout(() => document.removeEventListener("click", eat, true), 600);
   }
-  // the cuckoo clock: built once, hung from the top of the frame
-  function hangCuckoo(down) {
-    const p = P(), cx = (p.w * U) / 2, s = Math.min(1.75, Math.max(1.2, p.w / 8));
-    L.cuckoo.innerHTML = "";
-    const swing = el("g", { class: "ck-swing" + (down ? " ck-drop" : "") }, L.cuckoo);
-    const place = el("g", { transform: `translate(${cx} ${(100 * s - F + 6).toFixed(1)}) scale(${s.toFixed(2)})` }, swing);
-    const parts = ART.cuckoo();
-    const chain = el("path", { d: `M0 -88V${(-100 - 6 / s).toFixed(1)}`, stroke: "#b98222", "stroke-width": 3, "stroke-dasharray": "5 4" }, place);
-    void chain;
-    const body = el("g", {}, place); body.innerHTML = parts.body;
-    // the bird lives in the doorway: drawn over the body but clipped to the doorway's shape until it leans out
-    const cid = "ck-clip-" + Math.random().toString(36).slice(2, 7);
-    const defs = el("defs", {}, place); defs.innerHTML = `<clipPath id="${cid}"><path d="M-17 -12L-17 -44A17 17 0 0 1 17 -44L17 -12Z"/></clipPath>`;
-    const inDoor = el("g", { "clip-path": `url(#${cid})` }, place);
-    const bird2 = el("g", { class: "ck-bird" }, inDoor); bird2.innerHTML = parts.bird; bird2.style.transform = "translate(0px, 40px)";
-    const doors = el("g", { class: "ck-doors" }, place);
-    doors.innerHTML = parts.doorL + parts.doorR;
-    return { swing, bird: bird2, doors, inDoor };
+  // the workshop bell: built once, hung on its chain from the top of the wall, over a spot that hides no clock
+  function bellSpot() {
+    const p = P(), w = p.w * U, h = p.h * U, B = ART.BELL_BOX, s = Math.min(1.5, Math.max(1.0, (p.w / 8) * 0.85));
+    const clocks = p.pegs.filter((g) => g.clock).map((g) => ({ x: g.x * U, y: g.y * U, r: ART.DIAL + 0.95 * U }));
+    let best = null;
+    for (let cx = -B.x0 * s; cx <= w - B.x1 * s; cx += U / 4) {
+      for (let cy = 12 - B.y0 * s; cy <= h - 6 - B.y1 * s; cy += U / 4) {
+        const L0 = cx + B.x0 * s, R0 = cx + B.x1 * s, T0 = cy + B.y0 * s, D0 = cy + B.y1 * s;
+        let hit = 0;
+        clocks.forEach((c) => {
+          const dx = Math.max(0, Math.max(L0 - c.x, c.x - R0)), dy = Math.max(0, Math.max(T0 - c.y, c.y - D0)), d = Math.hypot(dx, dy);
+          if (d < c.r) hit += c.r - d;
+          // the chain above the stand mustn't cross a clock either
+          const cd = Math.abs(c.x - cx); if (c.y < T0 + c.r && cd < c.r * 0.8) hit += c.r * 0.8 - cd;
+        });
+        const score = hit * 100 + (cy + B.y0 * s) * 0.4 + Math.abs(cx - w / 2) * 0.25;
+        if (!best || score < best.score) best = { cx, cy, s, score };
+      }
+    }
+    return best || { cx: w / 2, cy: 12 - B.y0 * s, s };
   }
-  function popBird(ck, out) {
-    // out: the bird rises out of the doorway (leaning forward over its sill); back: it drops inside again
-    ck.inDoor.removeAttribute("clip-path");
-    ck.bird.style.transform = out ? "translate(0px, -4px) scale(1.3)" : "translate(0px, 40px)";
+  function hangBell() {
+    const { cx, cy, s } = bellSpot(), p = P();
+    L.bell.innerHTML = "";
+    // the bell comes in from behind the top of the frame: everything is clipped to the wall
+    const cid = "bl-clip-" + Math.random().toString(36).slice(2, 7);
+    el("defs", {}, L.bell).innerHTML = `<clipPath id="${cid}"><rect x="0" y="0" width="${p.w * U}" height="${p.h * U}"/></clipPath>`;
+    const clip = el("g", { "clip-path": `url(#${cid})` }, L.bell);
+    const swing = el("g", { class: "bl-swing" }, clip);
+    const place = el("g", { transform: `translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(${s.toFixed(2)})` }, swing);
+    const parts = ART.bell();
+    // the chain: brass links from the top of the wall down to the eye
+    const top = -cy / s - 4, links = [];
+    for (let y = -87, k = 0; y > top; y -= 7, k++) links.push(k % 2 ? `<rect x="-1.6" y="${(y - 6).toFixed(1)}" width="3.2" height="8" rx="1.6" fill="#b98222" stroke="${ART.INK}" stroke-width="1.4"/>` : `<ellipse cx="0" cy="${(y - 2).toFixed(1)}" rx="3.4" ry="4.6" fill="none" stroke="#b98222" stroke-width="2.4"/>`);
+    el("g", {}, place).innerHTML = links.join("");
+    el("g", {}, place).innerHTML = parts.frame;
+    const rings = el("g", { class: "bl-rings" }, place); rings.innerHTML = parts.rings;
+    const bellG = el("g", { class: "bl-bell" }, place); bellG.innerHTML = parts.bell;
+    const hammer = el("g", { class: "bl-hammer" }, place); hammer.innerHTML = parts.hammer;
+    // down it comes (a bounce on the chain), all the way from above the wall
+    const fall = cy + ART.BELL_BOX.y1 * s + 10;
+    swing.animate([{ transform: `translateY(${-fall}px)` }, { transform: "translateY(8px)", offset: 0.6 }, { transform: "translateY(-4px)", offset: 0.8 }, { transform: "translateY(0px)" }],
+      { duration: 1100, easing: "cubic-bezier(.3, 1.1, .5, 1)", fill: "both" });
+    return { swing, bell: bellG, hammer, rings, fall };
+  }
+  function liftBell(b) { b.swing.animate([{ transform: "translateY(0px)" }, { transform: `translateY(${-b.fall}px)` }], { duration: 700, easing: "ease-in", fill: "both" }); }
+  // one strike: the mallet draws back and taps (contact at the strike's time), the bell swings, the arcs step out
+  function strikeBell(b) {
+    [[b.hammer, "tap"], [b.bell, "ring"], [b.rings, "spread"]].forEach(([e, c]) => { e.classList.remove(c); void e.getBoundingClientRect(); e.classList.add(c); });
   }
   function finishedLook() {
     stopTest();
@@ -501,7 +533,7 @@
     const p = P();
     marks = p.pegs.map((g) => (g.clock ? { x: g.x * U + 0.62 * U, y: g.y * U + 0.62 * U, ok: true } : null)).filter(Boolean);
     drawMarks();
-    L.cuckoo.innerHTML = "";   // the cuckoo clock only visits for the show, so the finished wall is all in view
+    L.bell.innerHTML = "";   // the bell only visits for the show, so the finished wall is all in view
     drawTray(); drawGhosts(null);
   }
   function win() {
@@ -511,8 +543,8 @@
     if (reduceMotion()) { finishedLook(); setTimeout(toCard, 900); return; }
     const p = P(), r = Gears.run(p, game.place), dirs = r.dir, clocks = p.pegs.map((g, i) => (g.clock ? i : -1)).filter((i) => i >= 0);
     const gearIds = Object.keys(gearEls).filter((i) => gearEls[i].rot);
-    // the plan (seconds): the crank's two turns, the chime, the cuckoo drop, three cuckoos, the glints, the end
-    const plan = { turn: 3.0, chime: 3.05, drop: 3.5, doors: 4.4, cuckoos: [4.6, 5.25, 5.9], glints: 4.0, end: 8.0 };
+    // the plan (seconds): the crank's two turns, the clocks' chime, the bell's drop, its three strikes, the glints, the end
+    const plan = { turn: 3.0, chime: 3.05, drop: 3.5, strikes: [4.6, 5.25, 5.9], glints: 4.0, end: 8.0 };
     plan.clocks = clocks.length;
     Sfx.win(plan);
     const timers = [], rafs = [], at = (s, fn) => timers.push(setTimeout(fn, s * 1000));
@@ -536,14 +568,11 @@
       });
       drawMarks();
     });
-    let ck = null;
-    at(plan.drop, () => { ck = hangCuckoo(true); });
-    at(plan.end - 0.8, () => { if (ck) { ck.swing.classList.remove("ck-drop"); ck.swing.classList.add("ck-up"); } });   // and goes back up
-    at(plan.doors, () => { if (ck) ck.doors.classList.add("open"); });
-    plan.cuckoos.forEach((t, k) => {
-      at(t, () => { if (ck) popBird(ck, true); });
-      if (k < plan.cuckoos.length - 1) at(t + 0.42, () => { if (ck) ck.bird.style.transform = "translate(0px, 8px)"; });
-    });
+    let bl = null;
+    at(plan.drop, () => { bl = hangBell(); });
+    at(plan.end - 0.8, () => { if (bl) liftBell(bl); });   // and goes back up
+    // the hammer's tap lands on each strike (its swing starts 0.2 s before)
+    plan.strikes.forEach((t) => at(t - 0.2, () => { if (bl) strikeBell(bl); }));
     // glints: one after another round the gears, each at a tooth tip
     const R0 = P().pegs.length;
     gearIds.forEach((id, k) => {
@@ -583,7 +612,7 @@
   }
   function fillWinCard() {
     const p = P(), hints = game.hints | 0, n = store.stats[game.key] ? store.stats[game.key].solved : 1;
-    const gears = ORDER.reduce((s, k) => s + p.tray[k], 0), clocks = p.pegs.filter((g) => g.clock).length;
+    const gears = game.place.filter(Boolean).length, clocks = p.pegs.filter((g) => g.clock).length;
     $("win-thumb").innerHTML = thumb();
     $("win-info").textContent = `${DIFF_NAME[p.diff]} · ${gears} gears, ${clocks} ${clocks === 1 ? "clock" : "clocks"}` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : "");
     $("win-best").textContent = `Walls finished on ${DIFF_NAME[p.diff]}, ${SIZE_NAME[p.size].toLowerCase()}: ${n}`;
@@ -617,9 +646,9 @@
     return [p1, p2, p3];
   }
   const HOW = [
-    ["<b>Put every gear</b> from the tray on a peg: tap a gear, then a peg (or drag it). Gears that touch turn each other, <b>opposite ways</b>.", 0],
+    ["<b>Put gears</b> from the tray on the pegs: tap a gear, then a peg (or drag it). Gears that touch turn each other, <b>opposite ways</b>.", 0],
     ["<b>Small gears spin fast, big ones slow.</b> A small gear turns twice as fast as the crank (x2), a middle one the same (x1), a big one half as fast (x\u00bd).", 1],
-    ["Each <b>clock needs a gear under it</b>: the gear's size sets its speed, and the plate's arrow shows <b>which way</b> it must turn. Gears can't overlap and <b>every gear must turn</b>. Then <b>turn the crank</b>!", 2],
+    ["Each <b>clock needs a gear under it</b>: the gear's size sets its speed, and the plate's arrow shows <b>which way</b> it must turn. Gears can't overlap. <b>Spare gears are fine.</b> Then <b>turn the crank</b>!", 2],
   ];
   function setHow(i) {
     howPage = Math.max(0, Math.min(HOW.length - 1, i));
