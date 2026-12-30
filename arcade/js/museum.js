@@ -193,7 +193,7 @@
     $("mu-back-t").textContent = !r ? "Town" : route.all ? r.name : "Museum";
     back.setAttribute("href", !r ? "town.html" + G.q : "#" + (route.all ? route.room : ""));
     back.setAttribute("aria-label", !r ? "Back to the town" : route.all ? `Back to the ${r.name}` : "Back to the museum's hall");
-    $("mu-h").textContent = !r ? "Museum" : route.all ? r.plaque : r.name; $("mu-h").classList.toggle("mu-h-long", route.room === "lounge"); $("mu-h").classList.toggle("mu-h-dino", route.room === "dinohall" && !route.all);
+    $("mu-h").textContent = !r ? "Museum" : route.all ? r.plaque : r.name; $("mu-h").classList.toggle("mu-h-long", route.room === "lounge" || (route.room === "conservatory" && !route.all)); $("mu-h").classList.toggle("mu-h-dino", route.room === "dinohall" && !route.all);
     $("mu-sub").textContent = !r ? "your collections, on show" : r.sub || countLine(route.room);
     const mk = $("mu-mark"); mk.innerHTML = A.ICON.museum;   // inside a room, the little museum is a way back to the hall
     if (r) { mk.removeAttribute("aria-hidden"); mk.setAttribute("role", "link"); mk.setAttribute("tabindex", "0"); mk.setAttribute("aria-label", "Back to the museum's hall"); mk.classList.add("mu-tap"); }

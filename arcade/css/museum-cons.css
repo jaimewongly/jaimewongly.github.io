@@ -10,6 +10,7 @@
 .cv-p { position: absolute; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; display: block; line-height: 0; -webkit-tap-highlight-color: transparent; pointer-events: none; }
 .cv-p .hit { position: absolute; left: 16%; right: 16%; top: 4%; bottom: 0; pointer-events: auto; }
 .cv-sil { position: absolute; display: block; height: auto; pointer-events: none; filter: brightness(0); opacity: .13; }
+.cv-sil.lt { filter: brightness(0) invert(1); opacity: .2; }
 .cv-p.cv-seed .hit { left: -10%; right: -10%; top: -10%; bottom: -10%; }
 .cv-p .mv { display: block; transform-origin: 50% 100%; }
 .cv-p .mv > img, .cv-p .mv > svg { display: block; width: 100%; height: auto; }

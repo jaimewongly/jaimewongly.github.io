@@ -36,7 +36,7 @@
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
   });
   // the room's no-pot picture: which ground each plant grows from, and whether that picture differs from the mini at all
-  const MOSS = ["orchid", "bromeliad"];
+  const MOSS = ["orchid", "bromeliad", "dancinglady", "pitcher"];
   window.bareOf = (id) => { const p = window.PLANTS.get(id) || {}; return p.zone === "pond" ? "water" : p.zone === "dry" ? "sand" : MOSS.includes(id) ? "moss" : "loam"; };
   window.differs = (id) => { const P = window.PLANTS, hangs = !!(P.get(id) || {}).hang; const strip = (t) => t.replace(/(id="|url\(#|href="#)[^")]*/g, "");
     return strip(P.view(id, { mini: true }).body) !== strip(P.view(id, { mini: true, bare: window.bareOf(id), hangs }).body); };
