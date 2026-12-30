@@ -19,8 +19,10 @@ each room with its own calm colours and its own music voices. No timers, no live
   none); a turn that would bump something shifts the piece to the nearest spot where it fits. Tap a tray piece to
   drop it near the middle; drag a piece back to the tray to put it away.
 - **Fan:** its breeze is a pale dashed box (112 x 52 units) drawn exactly where it acts. A marble touching the box
-  is pushed along it with the same strength everywhere in the box, up to the breeze's own speed: no sweet spot. A
-  picked or dragged fan shows its box brighter, so it can be lined up before dropping. Dark walnut with brass bolts = fixed parts of the level; chunky honey wood or teal metal with a blue working
+  is pushed along it with the same strength everywhere in the box, up to the breeze's own speed: no sweet spot; still arrowheads at
+  its far end show the way it blows. A picked or dragged fan shows its box brighter, so it can be lined up before
+  dropping. A turn that had to shift a piece remembers where it was put, so turning back returns it there. A marble
+  that barely moves for 1.5 s (pinned by a breeze, say) ends the run. Dark walnut with brass bolts = fixed parts of the level; chunky honey wood or teal metal with a blue working
   edge and screws = your pieces.
 - **Running:** Go turns into Stop. After a run the marble's dotted trail stays on the board until a piece moves; a run
   that misses keeps every piece where it was and says how many bells rang. The seesaw's green marble rings bells too.

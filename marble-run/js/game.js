@@ -297,15 +297,15 @@
   function landingView(k, rot, L) {
     if (!L) return "";
     let h = "";
-    const G = `stroke="#4f8fb0" stroke-width="1.4" stroke-dasharray="4 5" opacity=".7"`;
+    const G = `stroke="#4a8fb8" stroke-width="1.2" opacity=".5"`;
     if (L.guide[0] >= 0) h += `<path d="M${L.guide[0]} 0V${P.FLOOR}" ${G}/>`;
     if (L.guide[1] >= 0) h += `<path d="M0 ${L.guide[1]}H${P.W}" ${G}/>`;
     if (L.blocked) {
       // where the finger is: a soft red outline and a faded piece, then a dotted line to where it will really go
-      h += halo(k, L.want.x, L.want.y, rot, "#e0574b", 0.4) + `<g transform="translate(${L.want.x} ${L.want.y})" opacity=".38">${A.piece(k, pieceView({ k, rot }, -1))}</g>`;
+      h += halo(k, L.want.x, L.want.y, rot, "#d9534a", 0.34) + `<g transform="translate(${L.want.x} ${L.want.y})" opacity=".38">${A.piece(k, pieceView({ k, rot }, -1))}</g>`;
       h += `<path d="M${L.want.x} ${L.want.y}L${L.x} ${L.y}" stroke="#e0574b" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="0.1 6.5" opacity=".9"/>`;
     }
-    h += halo(k, L.x, L.y, rot, "#4f8fb0", 0.16) + `<g transform="translate(${L.x} ${L.y})" opacity=".92">${A.piece(k, Object.assign(pieceView({ k, rot }, -1), { live: true }))}</g>`;
+    h += halo(k, L.x, L.y, rot, "#4a8fb8", 0.26) + `<g transform="translate(${L.x} ${L.y})" opacity=".92">${A.piece(k, Object.assign(pieceView({ k, rot }, -1), { live: true }))}</g>`;
     return h;
   }
   let drag = null;
@@ -356,7 +356,7 @@
       return;
     }
     if (d.at) {
-      if (d.from >= 0) { const p = placed[d.from]; p.x = d.at.x; p.y = d.at.y; sel = d.from; }
+      if (d.from >= 0) { const p = placed[d.from]; p.x = d.at.x; p.y = d.at.y; p.home = null; sel = d.from; }
       else { placed.push({ k: d.k, x: d.at.x, y: d.at.y, rot: 0 }); sel = placed.length - 1; }
       SND.place(); edited(true);
     } else if (d.from >= 0 && (!overBoard(e.clientX, e.clientY) || overTray(e.clientX, e.clientY))) {
@@ -386,11 +386,12 @@
     if (!p) { SND.nope(); toast("Tap a piece on the board first"); return; }
     const T = P.TURNS[p.k];
     if (T < 2) { SND.nope(); toast("A funnel always points down"); return; }
-    const rot = ((p.rot + dir) % T + T) % T, os = others(sel), q = { k: p.k, x: p.x, y: p.y, rot };
-    // turned, it may bump into something: then it shifts to the nearest spot where it fits
+    // turned, it may bump into something: then it shifts to the nearest spot where it fits. It remembers where it
+    // was put (home), so turning on round never makes it drift: each turn is tried at home first.
+    const home = p.home || { x: p.x, y: p.y }, rot = ((p.rot + dir) % T + T) % T, os = others(sel), q = { k: p.k, x: home.x, y: home.y, rot };
     const at = P.fits(lv, q, os) ? q : P.place(lv, q, os, true);
     if (!at) { SND.nope(); toast("No room to turn it here. Drag it somewhere roomier."); return; }
-    p.rot = rot; p.x = at.x; p.y = at.y;
+    p.rot = rot; p.x = at.x; p.y = at.y; p.home = at.x === home.x && at.y === home.y ? null : home;
     SND.turn(dir); edited();
   }
   function moveSel(dc, dr) {
@@ -400,7 +401,7 @@
     for (let s = 10; s <= 160; s += 2) {
       const q = { k: p.k, x: p.x + dc * s, y: p.y + dr * s, rot: p.rot };
       if (q.x < 0 || q.x > P.W || q.y < 0 || q.y > P.FLOOR) break;
-      if (P.fits(lv, q, os)) { p.x = q.x; p.y = q.y; SND.place(); edited(); return; }
+      if (P.fits(lv, q, os)) { p.x = q.x; p.y = q.y; p.home = null; SND.place(); edited(); return; }
     }
     SND.nope();
   }

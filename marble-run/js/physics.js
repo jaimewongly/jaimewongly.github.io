@@ -37,7 +37,7 @@
   const cx = (c) => 20 + c * CELL, cy = (r) => 20 + r * CELL;
   // the fan's breeze, in the fan's own frame (it blows along +x): a rectangle from S0 to S0 + LEN out, HW either side
   // of its centre line. A marble touching it gets A of push along the breeze until it moves at V along it.
-  const FAN = { S0: 16, LEN: 112, HW: 26, A: 1500, V: 420 };
+  const FAN = { S0: 16, LEN: 112, HW: 26, A: 2600, V: 420 };
   const rot = (k, x, y) => { const [c, s] = DIR[k & 7]; return [x * c - y * s, x * s + y * c]; };
 
   // the chute's quarter-pipe, as a polyline (radius 56 around (28,-28), from its left top down round to its right bottom)
@@ -395,6 +395,8 @@
       // resting: slow and touching something for half a second; on the bench: done a moment after landing
       const sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
       if (touched && sp < 7) b.rest += DT; else b.rest = 0;
+      // stuck: hardly moved in 1.5 s (say, a breeze pinning it against a wall) counts as resting too
+      if (b.tick % 360 === 0) { if (b.pin && Math.abs(b.x - b.pin[0]) + Math.abs(b.y - b.pin[1]) < 6) b.rest = 1; b.pin = [b.x, b.y]; }
       if (b.rest > 0.5 || (b.bench && Wd.t - b.bench > 1.4) || b.y > H + 30) { b.state = "rest"; ev(Wd, "stop", { ball: b.id, bench: !!b.bench }); }
     }
     const maxT = Wd.won ? Wd.wonAt + 3 : 40;

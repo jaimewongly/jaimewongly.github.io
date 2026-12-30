@@ -214,12 +214,14 @@ window.MR_ART = (() => {
         // pushes (MR_PHYS.FAN): a marble touching the pale box is blown along it, evenly all across, so what you see
         // is what it does. Brighter while the fan is picked or being dragged (o.live) and while it blows (o.blowing).
         const spin = o.blowing ? " mr-spin-fast" : "", F = (window.MR_PHYS && window.MR_PHYS.FAN) || { S0: 16, LEN: 112, HW: 26 };
-        const x0 = F.S0, x1 = F.S0 + F.LEN, hw = F.HW, fo = o.blowing ? 0.42 : o.live ? 0.34 : 0.22;
-        const flow = [-hw / 2, 0, hw / 2].map((y) => `M${x0 + 8} ${y}H${x1 - 12}`).join("") +
-          [-hw / 2, 0, hw / 2].map((y) => `M${x1 - 19} ${y - 6}L${x1 - 12} ${y}L${x1 - 19} ${y + 6}`).join("");
+        const x0 = F.S0, x1 = F.S0 + F.LEN, hw = F.HW, fo = o.blowing ? 0.42 : o.live ? 0.32 : 0.24;
+        const flow = [-hw / 2, 0, hw / 2].map((y) => `M${x0 + 8} ${y}H${x1 - 22}`).join("");
+        // still arrowheads at the far end, in every state, so the push's direction shows even when the fan is idle
+        const heads = [-hw / 2, 0, hw / 2].map((y) => `M${x1 - 19} ${y - 6}L${x1 - 11} ${y}L${x1 - 19} ${y + 6}`).join("");
         return `<g transform="rotate(${t * 45})"><g class="breeze${o.blowing ? " on" : ""}${o.live ? " live" : ""}">` +
           `<rect x="${x0}" y="${-hw}" width="${F.LEN}" height="${2 * hw}" rx="9" fill="${BLUE_L}" fill-opacity="${fo}" stroke="${BLUE}" stroke-width="${o.live ? 2.2 : 1.8}" stroke-dasharray="7 5" stroke-opacity="${o.live || o.blowing ? 0.95 : 0.7}"/>` +
-          `<path class="bz-flow" d="${flow}" fill="none" stroke="${BLUE}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8" opacity="${o.live || o.blowing ? 0.75 : 0.5}"/></g>` +
+          `<path class="bz-flow" d="${flow}" fill="none" stroke="${BLUE}" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="10 8" opacity="${o.live || o.blowing ? 0.75 : 0.5}"/>` +
+          `<path d="${heads}" fill="none" stroke="${BLUE}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="${o.live || o.blowing ? 0.9 : 0.7}"/></g>` +
           `<rect x="-17" y="-16" width="11" height="32" rx="4" fill="${HONEY}" stroke="${O}" stroke-width="2.2"/>` +
           `<circle cx="2" cy="0" r="16" fill="#bfe6d2" stroke="${O}" stroke-width="2.4"/><circle cx="2" cy="0" r="11.5" fill="${CREAM}" stroke="${O}" stroke-width="1.4"/>` +
           `<g class="mr-blades${spin}" style="transform-origin:2px 0px"><path d="M2 0Q-4 -12 4 -13Q7 -7 2 0ZM2 0Q14 -4 13 4Q7 5 2 0ZM2 0Q-2 12 -8 6Q-5 1 2 0Z" fill="${BLUE}" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/></g>` +
