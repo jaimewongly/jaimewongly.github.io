@@ -226,7 +226,7 @@
     // the win sound, timed to the show (js/winsound.js); a skip or a new puzzle stops it (a quick fade)
     win(plan) {
       winBuzz.forEach(clearTimeout);
-      winBuzz = [['medium', 0.02], ['light', plan.bloom + 0.1], ['light', plan.beam + 0.1], ['medium', plan.glow + 0.2]].map(([k, at]) => buzz(k, at));
+      winBuzz = [['medium', 0.02], ['light', plan.bloom + 0.1], ['light', plan.beam + 0.1], ['light', plan.run], ['medium', plan.climax]].map(([k, at]) => buzz(k, at));
       const c = ensure(); if (!c || !master || !window.WinSound) return;
       if (winH) { winH.stop(); winH = null; }
       winH = window.WinSound.play(c, master, WIN_GAIN, plan);

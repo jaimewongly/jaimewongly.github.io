@@ -1,6 +1,7 @@
 /* Sliding Vines: letter vines hang from a pergola; slide each one up or down until every row across the frame reads a
  * word. Puzzles come from the shared word-grid maker (house/js/wordgrid.js): each has exactly one answer. Saving,
- * hints, undo and the win show (the rows ring out, the vines blossom from the top down, fireflies rise) live here. */
+ * hints, undo and the win show (one build to one finale: the rows ring, the vines blossom, the light warms and
+ * fireflies gather, the rows hop faster and faster, then every row leaps at once as blossoms burst) live here. */
 (function () {
   "use strict";
   const SVGNS = "http://www.w3.org/2000/svg";
@@ -335,9 +336,10 @@
   addEventListener("resize", () => { fitBoard(); drawWall(); });
 
   /* ---------- the win show ---------- */
-  // Every row rings out in turn, top to bottom, and its letters hop. Then the vines blossom: flowers open at every leaf,
-  // from the beam down, vine by vine. Buds open along the beam, the light turns golden and fireflies drift up out of
-  // the trellis. The same length at every size. 1.2 s of grace, then a tap skips to the end.
+  // One build to one finale: every row rings out in turn while the light starts turning golden and fireflies gather;
+  // the vines blossom vine by vine, buds open along the beam, the rows hop faster and faster, and at THE climax every
+  // row leaps at once as blossoms burst out of the trellis. The same length at every size. 1.2 s of grace, then a tap
+  // skips to the end.
   let pending = null, cardAt = 0, reward = null;
   function record() {
     game.solved = true;
@@ -350,6 +352,7 @@
   function stopShow() {
     if (!show) return;
     show.timers.forEach(clearTimeout);
+    (show.anims || []).forEach((a) => { try { a.cancel(); } catch (e) { /* gone */ } });
     document.removeEventListener("pointerdown", show.skip, true);
     document.removeEventListener("keydown", show.skip, true);
     if (show.chip) show.chip.remove();
@@ -379,27 +382,27 @@
   function hideOut(j, fade) {
     vineG(j).querySelectorAll('.tl[data-out="1"]').forEach((t) => { if (fade) t.classList.add("fade-out"); else t.style.display = "none"; });
   }
-  function beamBlooms(still) {
+  function beamBlooms(still, span = 0.7) {
     const { W } = geo, n = Math.max(4, Math.round(W / 70));
     let s = "";
     for (let k = 0; k < n; k++) {
       const x = 24 + (k * (W - 48)) / (n - 1), y = ART.BEAM - 30 + (k % 2) * 8;
-      s += `<g transform="translate(${x.toFixed(0)} ${y})"><g class="${still ? "" : "bloom-in"}" style="animation-delay:${(k * 0.09).toFixed(2)}s">${ART.blossom(0, 0, 12, k % 4)}</g></g>`;
+      s += `<g transform="translate(${x.toFixed(0)} ${y})"><g class="${still ? "" : "bloom-in"}" style="animation-delay:${(k * span / (n - 1)).toFixed(2)}s">${ART.blossom(0, 0, 12, k % 4)}</g></g>`;
     }
     return s;
   }
-  function fireflies(still) {
+  function fireflies(still, t0 = 0, t1 = 0) {
     const p = P(), r = ART.rngOf(p.seed + 77), { W, H } = geo;
     let s = "";
     for (let k = 0; k < 12; k++) {
       // in the gaps between the vines (and at the sides), never on a letter
       // over the trellis below the frame, in the gaps between the vines: never on a letter
       const x = ART.P + (k % (p.len + 1)) * ART.U + (r() - 0.5) * 6, w = geo.win, y = w.y + w.h + 30 + r() * Math.max(10, H - 60 - (w.y + w.h + 30));
-      s += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><g class="${still ? "ff-still" : "ff-rise"}" style="animation-delay:${(k * 0.18).toFixed(2)}s"><g class="ff-bob" style="animation-delay:${(-r() * 2).toFixed(2)}s">${ART.firefly(0, 0, 1.7)}</g></g></g>`;
+      s += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><g class="${still ? "ff-still" : "ff-rise"}" style="animation-delay:${(t1 ? t0 + (t1 - t0) * Math.pow(k / 11, 0.85) : k * 0.18).toFixed(2)}s"><g class="ff-bob" style="animation-delay:${(-r() * 2).toFixed(2)}s">${ART.firefly(0, 0, 1.7)}</g></g></g>`;
     }
     return s;
   }
-  const warmRect = () => `<g class="warm"><rect x="-14" y="-8" width="${geo.W + 28}" height="${geo.H + 14}" fill="#ffc860" opacity="0.2"/></g>`;
+  const warmRect = (op = 0.2) => `<g class="warm"><rect x="-14" y="-8" width="${geo.W + 28}" height="${geo.H + 14}" fill="#ffc860" opacity="${op}"/></g>`;
   function finishedLook() {
     stopShow();
     placeAll(); drawTiles();
@@ -407,6 +410,14 @@
     P().vines.forEach((_, j) => { vineG(j).querySelector(".blooms").innerHTML = bloomHTML(j, 0, 0, true); hideOut(j, false); });
     layers.fx.innerHTML = warmRect() + beamBlooms(true) + fireflies(true);
     updateStatus();
+  }
+  // a bob that grows smoothly (one animation): each swing a little bigger and quicker than the last
+  function rampBob(secs, px0, px1, ms0, ms1) {
+    const kf = [{ transform: "translateY(0px)", offset: 0 }], tot = secs * 1000;
+    let t = 0;
+    while (t < tot - 1) { const u = t / tot, ms = ms0 + (ms1 - ms0) * u, px = px0 + (px1 - px0) * u; kf.push({ transform: `translateY(${(-px).toFixed(1)}px)`, offset: Math.min(1, (t + ms / 2) / tot) }); t += ms; kf.push({ transform: "translateY(0px)", offset: Math.min(1, t / tot) }); }
+    kf[kf.length - 1].offset = 1;
+    return kf.filter((k, i) => i === 0 || k.offset > kf[i - 1].offset || i === kf.length - 1);
   }
   function win() {
     if (!game || !pending) return;
@@ -418,11 +429,14 @@
     if (reduceMotion()) { finishedLook(); setTimeout(toCard, 900); return; }
 
     const p = P();
-    // the timing: the rows ring (one every 0.42 s at any size), the vines bloom, then the golden light and fireflies
-    const rowStep = 1.7 / p.rows, rows = 0.35, bloom = rows + p.rows * rowStep + 0.3, vineStep = 2.0 / p.len, beamAt = bloom + 2.6, glow = beamAt + 0.8, end = glow + 3.0;
-    const plan = { rows, rowStep, n: p.rows, bloom, vineStep, len: p.len, beam: beamAt, glow, end };
+    // ONE build to ONE finale (Jaime, 12-30: no false endings). Every beat starts before the last one ends; the golden
+    // light and the fireflies start at once and only ever grow; the rows hop faster and faster in the run-up; THE
+    // climax: every row leaps at once, every bloom swells and a burst of blossoms blows out of the trellis on the
+    // biggest chord; a short settle, then the card. The same length at every size.
+    const rowStep = 1.5 / p.rows, rows = 0.3, bloom = 1.5, vineStep = 2.6 / p.len, beamAt = 3.4, run = 4.5, climax = 6.6, glow = 0.2, end = 8.2;
+    const plan = { rows, rowStep, n: p.rows, bloom, vineStep, len: p.len, beam: beamAt, glow, run, climax, end };
     Sfx.win(plan);
-    const timers = [], at = (s, fn) => timers.push(setTimeout(fn, s * 1000));
+    const timers = [], at = (s, fn) => timers.push(setTimeout(fn, s * 1000)), anims = [];
     // 1. each row rings out in turn
     for (let i = 0; i < p.rows; i++) at(rows + i * rowStep, () => ringRow(i));
     // 2. the vines blossom from the beam down, one after another (each vine sways as it blooms)
@@ -432,15 +446,31 @@
       const g = vineG(j).querySelector(".vine-in"); g.classList.remove("sway"); void g.getBoundingClientRect(); g.classList.add("sway");
     }));
     // 3. buds open all along the beam
-    at(beamAt, () => { el("g", {}, layers.fx).innerHTML = beamBlooms(false); });
-    // 4. the golden light and the fireflies
-    at(glow, () => {
-      const w = el("g", {}, layers.fx); w.innerHTML = warmRect();
-      w.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1400, fill: "forwards" });
-      el("g", {}, layers.fx).innerHTML = fireflies(false);
+    at(beamAt, () => { el("g", {}, layers.fx).innerHTML = beamBlooms(false, 1.4); });
+    // the golden light and the fireflies: from the first moment, only ever growing until the climax
+    const w = el("g", {}, layers.fx); w.innerHTML = warmRect(0.34);
+    const c = climax / end;
+    anims.push(w.animate([{ opacity: 0 }, { opacity: 0.3, offset: c * 0.6 }, { opacity: 0.55, offset: c * 0.97 }, { opacity: 1, offset: c + 0.03 }, { opacity: 0.6 }], { duration: end * 1000, fill: "forwards" }));
+    el("g", {}, layers.fx).innerHTML = fireflies(false, 0.8, climax - 1.2);
+    // a burst of blossoms, built once and parked under the word rows until the climax (they blow down and out, never over the words)
+    const bw = geo.win, bx = bw.x + bw.w / 2, by = bw.y + bw.h + 22, rr = ART.rngOf(p.seed + 5), burst = el("g", {}, layers.fx);
+    burst.innerHTML = Array.from({ length: 44 }, (_, k) => `<g transform="translate(${bx.toFixed(0)} ${by.toFixed(0)})"><g class="bb" style="opacity:0">${ART.blossom(0, 0, 14 + rr() * 8, k % 4)}</g></g>`).join("");
+    // under the build: the letters start to bob, gently and then more (added on top of their hops)
+    const kfL = rampBob(climax - 2.2, 1.5, 5, 700, 360);
+    at(2.2, () => $("board").querySelectorAll(".tl").forEach((tl, q) => { if (tl.style.display === "none") return; anims.push(tl.animate(kfL, { duration: (climax - 2.2) * 1000, delay: (q % 5) * 50, easing: "ease-in-out", composite: "add" })); }));
+    // 4. the run-up: the rows hop faster and faster
+    let t = run, gap = 0.36, k = 0;
+    while (t < climax - 0.12) { const i = k % p.rows; at(t, () => ringRow(i)); t += gap; gap = Math.max(0.1, gap * 0.85); k++; }
+    // 5. THE CLIMAX: every row leaps at once, every bloom swells, the blossoms burst out
+    at(climax, () => {
+      for (let i = 0; i < p.rows; i++) ringRow(i);
+      $("board").querySelectorAll(".tl").forEach((t) => { if (t.style.display === "none") return; t.style.transformBox = "fill-box"; t.style.transformOrigin = "50% 100%"; anims.push(t.animate([{ transform: "none" }, { transform: "translateY(-26px) scale(1.18)", offset: 0.35 }, { transform: "translateY(2px) scale(1.04, .94)", offset: 0.7 }, { transform: "none" }], { duration: 760, easing: "ease-out" })); });
+      $("board").querySelectorAll(".blooms .bloom-in").forEach((b) => anims.push(b.animate([{ transform: "scale(1)" }, { transform: "scale(1.35) rotate(10deg)", offset: 0.35 }, { transform: "scale(1)" }], { duration: 700, easing: "ease-out" })));
+      burst.querySelectorAll(".bb").forEach((b, q) => {
+        const a = -0.5 + (q / 43) * (Math.PI + 1.0) + (rr() - 0.5) * 0.2, d = 130 + rr() * 220, dx = Math.cos(a) * d, dy = Math.sin(a) * d;
+        anims.push(b.animate([{ opacity: 0, transform: "translate(0px, 0px) scale(.3)" }, { opacity: 1, transform: `translate(${(dx * 0.7).toFixed(0)}px, ${(dy * 0.7).toFixed(0)}px) scale(1.1) rotate(90deg)`, offset: 0.35 }, { opacity: 0, transform: `translate(${dx.toFixed(0)}px, ${(dy + 70).toFixed(0)}px) scale(.8) rotate(200deg)` }], { duration: 1500, easing: "ease-out", fill: "forwards" }));
+      });
     });
-    // 5. one last wave of hops through every word
-    for (let i = 0; i < p.rows; i++) at(glow + 1.6 + i * 0.12, () => ringRow(i));
     const GRACE = 1200;   // ms: taps and keys are ignored this long, then the "Tap to skip" chip shows
     const t0 = performance.now();
     const chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip"; chip.hidden = true;
@@ -458,7 +488,7 @@
       if (ev.type === "pointerdown" || ev.key === " " || ev.key === "Enter") swallowNextClick();
       finish();
     };
-    show = { timers, skip, finish, chip };
+    show = { timers, skip, finish, chip, anims };
     syncButtons();
     document.addEventListener("pointerdown", skip, true);
     document.addEventListener("keydown", skip, true);

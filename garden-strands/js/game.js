@@ -319,14 +319,25 @@
     setTimeout(() => document.removeEventListener("click", eat, true), 500);
   }
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // a bob that grows smoothly (one animation): each swing a little bigger and quicker than the last
+  function rampBob(secs, px0, px1, ms0, ms1) {
+    const kf = [{ transform: "translateY(0px)", offset: 0 }], tot = secs * 1000;
+    let t = 0;
+    while (t < tot - 1) { const u = t / tot, ms = ms0 + (ms1 - ms0) * u, px = px0 + (px1 - px0) * u; kf.push({ transform: `translateY(${(-px).toFixed(1)}px)`, offset: Math.min(1, (t + ms / 2) / tot) }); t += ms; kf.push({ transform: "translateY(0px)", offset: Math.min(1, t / tot) }); }
+    kf[kf.length - 1].offset = 1;
+    return kf.filter((k, i) => i === 0 || k.offset > kf[i - 1].offset || i === kf.length - 1);
+  }
   function playShow() {
     const p = P(), timers = [], anims = [];
     const at = (s, fn) => timers.push(setTimeout(fn, s * 1000));
     const order = game.found.filter((k) => !p.words[k].span), span = p.words.findIndex((w) => w.span);
     const lite = reduced();
     // timings (seconds) are the same at every size: more words just step faster
-    const bloom = 0.5, per = Math.min(0.7, 3.2 / Math.max(1, order.length)), gold = bloom + per * order.length + 0.3, meadow = gold + 1.9, end = meadow + 2.6;
-    const plan = { bloom, words: order.map((k, j) => bloom + j * per), gold, meadow, end };
+    // ONE build to ONE finale (Jaime, 12-30: no false endings): the vines flower one after another while the seedlings
+    // start popping up between them and a warm light swells; the golden word's sunflowers open one by one as the run-up;
+    // THE climax: the whole plot leaps at once and petals burst out of the golden word; a short settle; the card.
+    const bloom = 0.4, per = Math.min(0.55, 2.8 / Math.max(1, order.length)), meadow = bloom + 1.0, gold = bloom + per * order.length, climax = gold + 2.6, end = climax + 1.6;
+    const plan = { bloom, words: order.map((k, j) => bloom + j * per), gold, meadow, climax, end };
     Sfx.win(plan);
     // build every flower once (a fixed pool), parked where it ends up, hidden until its moment
     const fx = layers.fx; fx.innerHTML = ""; layers.petals.innerHTML = "";
@@ -348,13 +359,13 @@
       });
     });
     const sw = p.words[span], sc = sw.cells.slice().sort((a, b) => geo.at(a)[0] - geo.at(b)[0] || geo.at(a)[1] - geo.at(b)[1]);
-    sc.forEach((c, q) => { const [x, y] = geo.at(c); add(x, y, A.petalRing(R * 0.88, A.C.goldLight, 12, 0, "#f8e3a0"), gold + q * (1.2 / sc.length), 0.7, "spin", true); });
+    sc.forEach((c, q) => { const [x, y] = geo.at(c); add(x, y, A.petalRing(R * 0.88, A.C.goldLight, 12, 0, "#f8e3a0"), gold + (climax - gold - 0.2) * Math.pow(q / Math.max(1, sc.length - 1), 0.75), 0.6, "spin", true); });
     // seedlings in the gaps between four discs, opening in a wave out from the golden vine
     const mid = sw.cells.map(geo.at);
     for (let rr = 1; rr < p.rows; rr++) for (let cc = 1; cc < p.cols; cc++) {
       const x = cc * CELL, y = rr * CELL, dist = Math.min(...mid.map(([mx, my]) => Math.hypot(mx - x, my - y))) / CELL;
       const col = WIN_BLOOMS[(rr + cc) % WIN_BLOOMS.length];
-      add(x, y, A.flower(8, col[0], col[1], r() * 72, 1.4), meadow + Math.min(1.6, dist * 0.32) + r() * 0.15, 0.55, "pop", true);
+      add(x, y, A.flower(11, col[0], col[1], r() * 72, 1.4), meadow + (climax - 0.4 - meadow) * Math.min(1, Math.sqrt(r() * 0.85 + Math.min(1, dist * 0.08) * 0.15)), 0.55, "pop", true);
     }
     if (lite) {   // reduced motion: everything simply fades in at its moment
       pool.forEach((it) => at(Math.min(it.t, 3), () => { it.g.style.opacity = 1; }));
@@ -362,7 +373,7 @@
       pool.forEach((it) => at(it.t, () => {
         const kf = it.kind === "spin"
           ? [{ opacity: 0, transform: "scale(0.2) rotate(-60deg)" }, { opacity: 1, transform: "scale(1.15) rotate(8deg)", offset: 0.7 }, { opacity: 1, transform: "scale(1) rotate(0deg)" }]
-          : [{ opacity: 0, transform: "scale(0.2)" }, { opacity: 1, transform: "scale(1.2)", offset: 0.65 }, { opacity: 1, transform: "scale(1)" }];
+          : [{ opacity: 0, transform: "scale(0.2)" }, { opacity: 1, transform: "scale(1.45)", offset: 0.6 }, { opacity: 1, transform: "scale(1)" }];
         const a = it.g.animate(kf, { duration: it.dur * 1000, easing: "ease-out", fill: "forwards" });
         anims.push(a);
       }));
@@ -370,6 +381,38 @@
       order.forEach((k, j) => at(plan.words[j], () => { const v = layers.vines.querySelector(`[data-w="${k}"]`); if (v) anims.push(v.animate([{ transform: "translateY(0)" }, { transform: "translateY(-3px)" }, { transform: "translateY(0)" }], { duration: 600, easing: "ease-in-out" })); }));
       at(gold, () => { const v = layers.vines.querySelector(`[data-w="${span}"]`); if (v) anims.push(v.animate([{ transform: "translateY(0)" }, { transform: "translateY(-4px)" }, { transform: "translateY(0)" }], { duration: 800, easing: "ease-in-out", iterations: 2 })); });
     }
+    // the warm light, the run-up and THE CLIMAX (fixed pieces, built once: the glow and a burst of petals)
+    const extra = [];
+    const glow = el("rect", { x: -PAD - 6, y: -PAD - 6, width: geo.W + PAD * 2 + 14, height: geo.H + PAD * 2 + 16, rx: 18, fill: "#ffc860", opacity: 0, class: "win-glow" }, fx);
+    fx.prepend(glow);
+    const cx = mid.reduce((a, q) => a + q[0], 0) / mid.length, cy = mid.reduce((a, q) => a + q[1], 0) / mid.length, burst = [];
+    if (!lite) for (let k = 0; k < 30; k++) {
+      const outer = el("g", { transform: `translate(${cx.toFixed(1)} ${cy.toFixed(1)})` }, fx), g = el("g", { style: "opacity:0" }, outer), a = (k / 30) * 6.283 + r() * 0.2, d = 120 + r() * 170;
+      g.innerHTML = A.flower(11 + r() * 5, WIN_BLOOMS[k % 3][0], WIN_BLOOMS[k % 3][1], r() * 72, 1.3);
+      burst.push({ outer, g, dx: Math.cos(a) * d, dy: Math.sin(a) * d });
+    }
+    // petals drift down over the plot from early on, more and more of them as the climax nears (built once)
+    const drift = [];
+    if (!lite) for (let k = 0; k < 34; k++) {
+      const x = 10 + r() * (geo.W - 20), outer = el("g", { transform: `translate(${x.toFixed(1)} ${-PAD})` }, fx), g = el("g", { style: "opacity:0" }, outer);
+      g.innerHTML = A.flower(8 + r() * 4, WIN_BLOOMS[k % 3][0], WIN_BLOOMS[k % 3][1], r() * 72, 1.2);
+      drift.push(outer);
+      const t = 0.6 + (climax - 0.9) * Math.sqrt((k + 0.5) / 34), sw = (k % 2 ? 1 : -1) * (14 + r() * 16), fall = geo.H + PAD * 1.5;
+      at(t, () => extra.push(g.animate([{ opacity: 0, transform: "translate(0px, 0px) rotate(0deg)" }, { opacity: 1, transform: `translate(${sw.toFixed(0)}px, ${(fall * 0.12).toFixed(0)}px) rotate(40deg)`, offset: 0.1 }, { opacity: 1, transform: `translate(${(-sw).toFixed(0)}px, ${(fall * 0.6).toFixed(0)}px) rotate(160deg)`, offset: 0.6 }, { opacity: 0, transform: `translate(${(sw * 0.5).toFixed(0)}px, ${fall.toFixed(0)}px) rotate(260deg)` }], { duration: 3200, easing: "linear", fill: "forwards" })));
+    }
+    const c = climax / end;
+    if (!lite) {
+      extra.push(glow.animate([{ opacity: 0 }, { opacity: 0.1, offset: c * 0.6 }, { opacity: 0.17, offset: c * 0.97 }, { opacity: 0.3, offset: c + 0.03 }, { opacity: 0.1 }], { duration: end * 1000, fill: "forwards" }));
+      // under the build: the discs start to bob, gently and then more (added on top of everything else)
+      const kfD = rampBob(climax - 1.8, 1.5, 5, 700, 360);
+      at(1.8, () => layers.discs.querySelectorAll(".cellg").forEach((d, q) => { d.style.transformBox = "fill-box"; d.style.transformOrigin = "center"; extra.push(d.animate(kfD, { duration: (climax - 1.8) * 1000, delay: (q % 5) * 50, easing: "ease-in-out", composite: "add" })); }));
+      at(climax, () => {
+        pool.forEach((it) => extra.push(it.g.animate([{ transform: "scale(1)" }, { transform: "scale(1.35) rotate(10deg)", offset: 0.35 }, { transform: "scale(0.95)", offset: 0.7 }, { transform: "scale(1)" }], { duration: 720, easing: "ease-out" })));
+        layers.discs.querySelectorAll(".cellg").forEach((d) => { d.style.transformBox = "fill-box"; d.style.transformOrigin = "center"; extra.push(d.animate([{ transform: "none" }, { transform: "translateY(-7px) scale(1.12)", offset: 0.35 }, { transform: "none" }], { duration: 640, easing: "ease-out" })); });
+        burst.forEach((b) => extra.push(b.g.animate([{ opacity: 0, transform: "translate(0px, 0px) scale(.3)" }, { opacity: 1, transform: `translate(${(b.dx * 0.7).toFixed(0)}px, ${(b.dy * 0.7).toFixed(0)}px) scale(1.1) rotate(90deg)`, offset: 0.35 }, { opacity: 0, transform: `translate(${b.dx.toFixed(0)}px, ${(b.dy + 60).toFixed(0)}px) scale(.8) rotate(200deg)` }], { duration: 1500, easing: "ease-out", fill: "forwards" })));
+        const v = layers.vines.querySelector(`[data-w="${span}"]`); if (v) extra.push(v.animate([{ transform: "translateY(0)" }, { transform: "translateY(-6px)" }, { transform: "translateY(0)" }], { duration: 700, easing: "ease-out" }));
+      });
+    } else glow.setAttribute("opacity", "0.1");
     showWord(`${sw.w}`, "gold");
     const GRACE = 1200;   // ms: taps and keys are ignored this long, then the "Tap to skip" chip shows
     const t0 = performance.now();
@@ -377,6 +420,8 @@
     document.body.appendChild(chip);
     at(GRACE / 1000, () => { chip.hidden = false; });
     const toCard = () => {
+      extra.forEach((a) => { try { a.cancel(); } catch (e) { /* gone */ } }); extra.length = 0;
+      glow.setAttribute("opacity", "0.1"); burst.forEach((b) => b.outer.remove()); drift.forEach((d) => d.remove());
       const keep = pool.map((it) => it.g);
       stopShowKeep(keep);
       Sfx.chime(); showWinCard();
