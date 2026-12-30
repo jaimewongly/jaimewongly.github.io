@@ -538,8 +538,8 @@
     const f = S.fishBg;
     if (!reduce) f.x += f.dir * f.sp / 60;
     const band = fishBand(); if (band) f.y += (Math.max(band[0], Math.min(band[1], f.y)) - f.y) * 0.02;   // drift down out of the way as rows push
-    const want = S.phase === "over" || !band ? 0 : aiming || S.fly ? 0.2 : 0.42;   // fainter while a shot is lined up or flying
-    f.a = (f.a == null ? 0 : f.a); f.a += Math.max(-1 / 30, Math.min(1 / 60, want - f.a));   // a soft shape far behind the play; gone when a dive ends
+    const want = S.phase === "over" || !band ? 0 : aiming || S.fly ? 0.3 : 0.42;   // a touch fainter while a shot is lined up or flying
+    f.a = (f.a == null ? 0 : f.a); f.a += Math.max(S.phase === "over" || !band ? -1 / 30 : -1 / 120, Math.min(1 / 120, want - f.a));   // a slow, soft change (Jaime, 12-30: no odd fading on each shot)   // a soft shape far behind the play; gone when a dive ends
     if (f.a <= 0) return;
     c.save(); c.globalAlpha = f.a;
     ART.fish(c, f.kind, f.x, f.y + Math.sin(S.t * 0.6) * 6, f.s, reduce ? 0 : S.t, f.dir, 0.6, 0);

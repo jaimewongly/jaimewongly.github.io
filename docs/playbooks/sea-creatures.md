@@ -77,6 +77,22 @@ the game follows; if its mouth moves, update `SPEC[kind].mouth` in art.js.
   step lighter (the anglerfish is plum, not black) and keep strong flat markings.
 - Not on any list: sea spiders, sea butterflies (house rule: no spiders or butterflies), isopods, anything gory.
 
+## Lessons from Jaime's first look (2026-12-30)
+
+- **One joined animal.** A soft-bodied friend (an octopus, a squid) is ONE outline: the mantle flows into the webbed
+  arms as a single path, never a head shape laid on a skirt shape (that read as "a fish attached to a fish"). Fins and
+  ears go behind the body so their roots tuck under its outline.
+- **Teeth follow the jaw.** Use `teethOn(cubic, n, len, inward)`: each tooth stands on the curved jaw line and points
+  along its normal into the mouth, evenly spaced. Never a straight row of teeth set at an angle to a curved mouth.
+- **No second eye.** Anything on a face that looks like an eye (a nostril dot) is left out or made unmistakable; the
+  barreleye's friendly eye lives in its green tube eye under the dome.
+- **No beaks by accident.** A pointed taper at the head reads as a beak; long fish get a rounded head and a small mouth.
+- **Dull real colouring must not be boring.** Keep the true look but make it a beauty: a richer base, a warm accent
+  (bronze-gold fin rims, a coloured eye ring), a hint of sheen in flat bands, irregular flecks (never even polka dots),
+  and the animal's signature features made bold (the coelacanth's lobed fins and three-lobed tail).
+- **Long ones curve.** A long ribbon is drawn in a graceful S along its spine (offset along the normals so it keeps
+  its width on the bends), not a straight bar.
+
 ## The kit (`MUSEUM_DEEP.kit`)
 
     INK CREAM CH SW n          colours, the stroke width, a rounder (one decimal)

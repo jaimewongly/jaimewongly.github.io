@@ -587,8 +587,8 @@ window.TL_ART = (() => {
   // Until the picture is ready (the first frame or two) the older drawings above stand in.
   const SPEC = {
     angler: { id: "anglerfish", w: 104, mouth: [36, 66], at: [24, 8], wave: [2.2, 3, 3.2], lights: [[21, 15, 5]], rgb: "255,214,110" },
-    coelacanth: { id: "coelacanth", w: 132, mouth: [11, 53], at: [21, 4], wave: [2.6, 3.4, 2.4], lights: [[56, 38, 4], [78, 52, 4], [98, 36, 4], [118, 48, 3.4]], rgb: "220,235,255" },
-    oarfish: { id: "oarfish", w: 290, mouth: [17, 64], at: [10, 4], wave: [5, 7.5, 1.7], lights: [], rgb: "255,150,130" },
+    coelacanth: { id: "coelacanth", w: 132, mouth: [11, 53], at: [21, 4], wave: [2.6, 3.4, 2.4], lights: [[52, 36, 4], [84, 34, 4], [110, 40, 3.6], [70, 48, 3.4]], rgb: "220,235,255" },
+    oarfish: { id: "oarfish", w: 290, mouth: [13, 75], at: [10, 4], wave: [5, 7.5, 1.7], lights: [], rgb: "255,150,130" },
   };
   const baked = {};
   function bake(kind) {
@@ -603,9 +603,33 @@ window.TL_ART = (() => {
     im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(DP.draw(sp.id).replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"'));
     return null;
   }
+  // Drawn see-through (the faint fish far behind the play), the overlapping slices would double up into flickering
+  // stripes as the wave moves (Jaime, 12-30: "like he was being redrawn"), so then it is drawn solid on a scratch canvas
+  // and laid down once at the wanted opacity.
+  let scratch = null;
   function fish(c, kind, x, y, s, t, dir, glow = 0, gulp = 0) {
     const b = SPEC[kind] && bake(kind);
-    if (!b) { FISH[kind](c, x, y, s, t, dir, glow, gulp); return; }
+    if (!b) { if (SPEC[kind] && window.MUSEUM_DEEP && window.MUSEUM_DEEP.has(SPEC[kind].id)) return; FISH[kind](c, x, y, s, t, dir, glow, gulp); return; }
+    const a = c.globalAlpha;
+    if (a < 0.999 && c.canvas && c.getTransform) {
+      const cw = c.canvas.width, ch = c.canvas.height;
+      if (!scratch) scratch = document.createElement("canvas");
+      if (scratch.width !== cw || scratch.height !== ch) { scratch.width = cw; scratch.height = ch; }
+      // only the fish's own patch of the canvas is cleared and copied (its box, plus room for the wave and the gulp)
+      const sp = SPEC[kind], fw = (b.bw + 2 * b.m) * b.k, fh = (b.bh + 2 * b.m) * b.k, X0 = -sp.at[0] - (sp.mouth[0] + b.m) * b.k, Y0 = sp.at[1] - (sp.mouth[1] + b.m) * b.k, pad = sp.wave[0] + 8;
+      const M = c.getTransform().translate(x, y).scale(-s * dir, s), xs = [], ys = [];
+      [[X0 - pad, Y0 - pad], [X0 + fw + pad, Y0 - pad], [X0 - pad, Y0 + fh + pad], [X0 + fw + pad, Y0 + fh + pad]].forEach(([px, py]) => { xs.push(M.a * px + M.c * py + M.e); ys.push(M.b * px + M.d * py + M.f); });
+      const rx = Math.max(0, Math.floor(Math.min(...xs))), ry = Math.max(0, Math.floor(Math.min(...ys))), rw = Math.min(cw, Math.ceil(Math.max(...xs))) - rx, rh = Math.min(ch, Math.ceil(Math.max(...ys))) - ry;
+      if (rw <= 0 || rh <= 0) return;
+      const sc = scratch.getContext("2d"); sc.setTransform(1, 0, 0, 1, 0, 0); sc.clearRect(rx, ry, rw, rh);
+      sc.setTransform(c.getTransform()); sc.globalAlpha = 1;
+      fishSolid(sc, b, kind, x, y, s, t, dir, glow, gulp);
+      c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = a; c.drawImage(scratch, rx, ry, rw, rh, rx, ry, rw, rh); c.restore();
+      return;
+    }
+    fishSolid(c, b, kind, x, y, s, t, dir, glow, gulp);
+  }
+  function fishSolid(c, b, kind, x, y, s, t, dir, glow, gulp) {
     const sp = SPEC[kind], { cv, k, bw, bh, m } = b, [A, ph, sp2] = sp.wave;
     const fw = (bw + 2 * m) * k, fh = (bh + 2 * m) * k;
     // in the flipped frame the picture faces left as drawn; its mouth goes on (-at.x, at.y)
@@ -613,7 +637,10 @@ window.TL_ART = (() => {
     const sx = (px) => X0 + (px + m) * k, sy = (py) => Y0 + (py + m) * k;
     c.save(); c.translate(x, y); c.scale(-s * dir, s);
     const g = 1 + gulp * 0.05; if (g !== 1) { c.translate(-sp.at[0], sp.at[1]); c.scale(g, g); c.translate(sp.at[0], -sp.at[1]); }
-    const N = kind === "oarfish" ? 96 : 40, head = (sp.mouth[0] + m) / (bw + 2 * m);
+    // a slice every two or three device pixels, so the wave bends smoothly with no steps along the outline
+    // (Jaime, 12-30: the oarfish looked "chopped up into a bunch of tiny pieces" with 96 fixed slices)
+    const tf = c.getTransform ? c.getTransform() : { a: s, b: 0 }, pxW = fw * Math.hypot(tf.a, tf.b);
+    const N = Math.max(40, Math.min(kind === "oarfish" ? 220 : 110, Math.round(pxW / 2.5))), head = (sp.mouth[0] + m) / (bw + 2 * m);
     for (let j = 0; j < N; j++) {
       const u0 = j / N, u = (j + 0.5) / N, d = Math.max(0, (u - head) / (1 - head));
       const dy = A * Math.pow(d, kind === "oarfish" ? 0.9 : 1.6) * Math.sin(t * sp2 * 2 - d * ph);
