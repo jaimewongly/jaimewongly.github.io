@@ -140,33 +140,32 @@
       `<ellipse cx="${x}" cy="-22" rx="7.5" ry="9" fill="${CREAM}" ${st(3)}/><ellipse cx="${x}" cy="-21.5" rx="4" ry="5.6" fill="#3a2418"/><circle cx="${x + 1.4}" cy="-24" r="1.5" fill="${CREAM}"/>`;
     const happy = mood === "happy";
     const mouth = happy ? `<path d="M-6 13Q0 20 6 13Z" fill="#b5473a" ${st(2.4)}/>` : `<path d="M-5 13Q0 17 5 13" fill="none" ${st(2.6)}/>`;
-    // the claws: an arm from the body's side with a round elbow, then a pincer held up: a round palm, a big outer
-    // finger and a smaller inner one with a little gap between their (rounded) tips, a knuckle line at the wrist.
-    // k = -1 left, 1 right; drawn for each side (never flipped). up: held higher (happy)
+    // the claws: an arm from the body's side with a round elbow, then a pincer: a round palm, a fat thumb that hooks
+    // over the top and a short inner finger, a narrow notch between their rounded tips. k = -1 left, 1 right (each
+    // side drawn, never flipped). up: held a little higher (happy). All flat fills.
     const X = (k, n) => (k * n).toFixed(1);
+    const CX = 30, cy = (up) => (up ? -3 : 3);
     const arm = (k, up) => {
-      const ey = up ? 10 : 16, wy = up ? -2 : 6;
-      const d = `M${X(k, 18)} 13L${X(k, 28)} ${ey}L${X(k, 32)} ${wy}`;
+      const y = cy(up), d = `M${X(k, 19)} 11L${X(k, 26)} ${y + 15}L${X(k, CX)} ${y + 6}`;
       return `<path d="${d}" fill="none" stroke="${O}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>` +
         `<path d="${d}" fill="none" stroke="${CRAB}" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>` +
-        `<circle cx="${X(k, 28)}" cy="${ey}" r="4.2" fill="${CRAB}" ${st(2.8)}/>`;
+        `<circle cx="${X(k, 26)}" cy="${y + 15}" r="4" fill="${CRAB}" ${st(2.8)}/>`;
     };
     const claw = (k, up) => {
       const x = (n) => X(k, n);
-      const fingers = `<path d="M${x(0)} -3C${x(2)} -9 ${x(1)} -14 ${x(2)} -16Q${x(3.5)} -19.5 ${x(6.5)} -18C${x(10.5)} -15.5 ${x(12)} -9 ${x(9)} -1Z" fill="${CRAB}" ${st(3)}/>` +
-        `<path d="M${x(-9)} -1C${x(-10)} -7 ${x(-7.5)} -11 ${x(-4.5)} -13Q${x(-1.5)} -15 ${x(-1.2)} -12C${x(-1.5)} -9 ${x(-2)} -6 ${x(-1)} -3Z" fill="${CRAB}" ${st(3)}/>`;
-      const palm = `<path d="M${x(-9)} 4C${x(-9)} -2 ${x(-5)} -5 ${x(0)} -5C${x(6)} -5 ${x(10)} -2 ${x(10)} 4C${x(10)} 10 ${x(5)} 13 ${x(0)} 13C${x(-5)} 13 ${x(-9)} 10 ${x(-9)} 4Z" fill="${CRAB}" ${st(3.2)}/>`;
-      const marks = `<ellipse cx="${x(3.5)}" cy="1" rx="3" ry="2.2" fill="#f8a07e"/><path d="M${x(-4)} 9Q${x(0.5)} 11 ${x(5)} 9" fill="none" stroke="${CRAB_D}" stroke-width="2.4" stroke-linecap="round"/>`;
-      return `<g transform="translate(${X(k, 34)} ${up ? -10 : -2}) rotate(${k * 14})">${fingers}${palm}${marks}</g>`;
+      const thumb = `<path d="M${x(9)} 0C${x(11)} -6 ${x(11)} -13 ${x(6)} -16C${x(3)} -18 ${x(-1)} -17 ${x(-2)} -15C${x(1)} -13 ${x(3)} -9 ${x(2)} -3Z" fill="${CRAB}" ${st(3)}/>`;
+      const finger = `<path d="M${x(-8.5)} -1C${x(-9.5)} -6 ${x(-7.5)} -11 ${x(-4.5)} -12.5C${x(-2.5)} -10 ${x(-2.4)} -6 ${x(-1.5)} -3Z" fill="${CRAB}" ${st(3)}/>`;
+      const palm = `<path d="M${x(-8)} 4C${x(-8)} -2 ${x(-4)} -5 ${x(1)} -5C${x(6)} -5 ${x(9)} -2 ${x(9)} 4C${x(9)} 9 ${x(5)} 12 ${x(0.5)} 12C${x(-4)} 12 ${x(-8)} 9 ${x(-8)} 4Z" fill="${CRAB}" ${st(3.2)}/>`;
+      return `<g transform="translate(${X(k, CX)} ${cy(up)}) rotate(${k * 22}) scale(0.9)">${thumb}${finger}${palm}</g>`;
     };
-    // the walking legs: two a side, each a thigh, a round knee and a shin down to a rounded foot
+    // the walking legs: two a side fanning out, each a thigh, a round knee and a shin down to a rounded foot
     const leg = (k, hx, hy, kx, ky, fx, fy) => {
       const d = `M${X(k, hx)} ${hy}L${X(k, kx)} ${ky}L${X(k, fx)} ${fy}`;
       return `<path d="${d}" fill="none" stroke="${O}" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round"/>` +
-        `<path d="${d}" fill="none" stroke="${CRAB_D}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` +
-        `<circle cx="${X(k, kx)}" cy="${ky}" r="3" fill="${CRAB_D}" ${st(2.4)}/>`;
+        `<path d="${d}" fill="none" stroke="${CRAB}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` +
+        `<circle cx="${X(k, kx)}" cy="${ky}" r="3" fill="${CRAB}" ${st(2.4)}/>`;
     };
-    const legs = [-1, 1].map((k) => leg(k, 17, 21, 26, 25, 28, 33) + leg(k, 10, 25, 16, 30, 16, 37)).join("");
+    const legs = [-1, 1].map((k) => leg(k, 17, 23, 29, 28, 33, 36) + leg(k, 10, 26, 19, 33, 20, 40)).join("");
     return `<g class="crab-art">${back}${legs}${arm(-1, happy)}${arm(1, happy)}` +
       `<path d="M-22 14C-22 0 -12 -4 0 -4C12 -4 22 0 22 14C22 24 12 28 0 28C-12 28 -22 24 -22 14Z" fill="${CRAB}" ${st(4)}/>` +
       `<g transform="translate(0 2)">${eye(-10)}${eye(10)}</g>` +
@@ -217,7 +216,7 @@
   }
   // the header ornament: the crab (no shell) peeking over the plate's corner
   function ornament() {
-    return `<svg viewBox="-40 -56 80 90" aria-hidden="true"><g class="orn-bob">${crab(-1, "")}</g></svg>`;
+    return `<svg viewBox="-40 -56 80 90" aria-hidden="true"><g class="orn-bob"><g transform="translate(0 3) scale(0.88)">${crab(-1, "")}</g></g></svg>`;
   }
 
   window.ART = { U, M, SKY, O, SEA, SAND, rngOf, blob, geometry, seaColour, sky, sun, frame, water, ripples, pool, rock, badge, starfish, shell, crab, current, fish, sparkle, tideStick, thumb, ornament, SHELL };
