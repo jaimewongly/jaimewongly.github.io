@@ -611,6 +611,9 @@
   // its re-read page); a player who has already opened that game doesn't get it. small: a short paper with a smaller
   // picture. A link's third item is the game it opens (it then counts as opened). Test: ?board=demo&news=1.
   const NEW_NEWS = [
+    { id: "paper-plane-post", game: "paper-plane-post", date: "2026-12-29", until: "2027-02-05", img: "img/paper-plane-post.jpg",
+      head: "Paper Plane Post is here!", note: "The post goes out by paper plane now! Fold a Dart, a Glider or a Looper, pull back and let go, and send each letter through a friend's open window. Ride the wind ribbons, thread the hoops, and loop over the rooftops. Eighteen deliveries over the Rooftops, the Fair and the Harbour.",
+      links: [["Play Paper Plane Post", "/paper-plane-post/", "paper-plane-post"]] },
     { id: "tide-pools", game: "tide-pools", date: "2026-12-29", until: "2027-02-05", img: "img/tide-pools.jpg",
       head: "Tide Pools is here!", note: "A little hermit crab is collecting shells in the rock pools by the Harbour. Every step it takes, the tide rises one, and the low rocks go under. Plan a route to every shell and back to its home rock in time. Endless puzzles, every one can be solved, and a par to beat.",
       links: [["Play Tide Pools", "/tide-pools/", "tide-pools"]] },
@@ -727,6 +730,11 @@
     }
     return pages;
   }
+  // long papers (news, friends, updates) a few to a page (Jaime, 2026-12-29: 13 papers on one day made one tall
+  // scroller, and the ones far down, like Clockwork Workshop, were easy to miss): page them, two to a page on a phone
+  // (two fit a 390x844 board without scrolling), four on a tall screen like an iPad
+  const longPer = () => (innerHeight >= 1000 && innerWidth >= 700 ? 4 : 2);
+  function longPages(items) { const per = longPer(), pages = []; for (let i = 0; i < items.length; i += per) pages.push(items.slice(i, i + per)); return pages; }
   function paper(n, k) {
     const st = `--tilt:${TILT[k % TILT.length]}deg;--paper:${PAPER[k % PAPER.length]};--pin:${PIN[k % PIN.length]};--k:${k}`;
     if (n.more != null) return `<button type="button" class="bn bn-more" data-bpage="next" style="${st}"><i class="pin"></i><b>...and ${n.more} more new game${n.more === 1 ? "" : "s"}!</b>
@@ -753,6 +761,7 @@
     const cork = board.querySelector(".nb-cork");
     cork.className = `nb-cork ${big ? "big" : "small"} n${pg.length}`;
     board.querySelector(".nb-notes").innerHTML = pg.map(paper).join("");
+    cork.scrollTop = 0;   // a new page starts at its top
     board.querySelector(".nb-foot").innerHTML = many
       ? `<button type="button" class="nb-arrow" data-bpage="prev" aria-label="Page before"${bAt ? "" : " disabled"}>&#9664;</button><span>Page ${bAt + 1} of ${bPages.length}</span><button type="button" class="nb-arrow" data-bpage="next" aria-label="Next page"${bAt < bPages.length - 1 ? "" : " disabled"}>&#9654;</button>`
       : `<div class="nb-letter"><i class="pin"></i><svg viewBox="0 0 30 22" width="30" height="22" aria-hidden="true"><rect x="1.5" y="1.5" width="27" height="19" rx="3" fill="#ffd9a0" stroke="#7a4e32" stroke-width="2.5"/><path d="M2.5 3 L15 12.5 L27.5 3" fill="none" stroke="#7a4e32" stroke-width="2.5" stroke-linejoin="round"/><circle cx="15" cy="12.5" r="3" fill="#f0745c" stroke="#7a4e32" stroke-width="1.8"/></svg><span>Welcome back! Find them in town, or search for them up top.</span></div>`;
@@ -774,7 +783,7 @@
     else {
     const news = newsList(), cov = newsCovers(news), list = boardList().filter((g) => !cov.includes(g.id));
     const pals = news.map((n) => ({ news: n })).concat(palList().map((pal) => ({ pal })), updList().map((upd) => ({ upd }))); if (!list.length && !pals.length) return false;
-    bPages = !list.length ? [pals] : pals.length && list.length <= 2 ? [pals.concat(list.map((g) => ({ g })))] : boardPages(list).concat(pals.length ? [pals] : []); bAt = 0;
+    bPages = !list.length ? longPages(pals) : pals.length && list.length <= 2 ? longPages(pals.concat(list.map((g) => ({ g })))) : boardPages(list).concat(longPages(pals)); bAt = 0;
     }
     board = document.createElement("div");
     // the dialog is the whole dimmed overlay, not the board: the app (cozy-arcade-app's app-bridge.js) pads a dialog
@@ -823,20 +832,26 @@
   // Re-reading changes no seen key (arcade.board, arcade.pals, arcade.updBoard).
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   function longDay(d) { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d || ""); return m ? `${+m[3]} ${MONTHS[+m[2] - 1]}` : ""; }
+  // A notice is one day's news, one friend, one update or one day's games; the latest 6 notices, each on as many
+  // pages as it needs (a day of news is paged like the live board).
   function rereadNotes() {
-    const notes = [];
+    const groups = [];   // { date, pages }
     const nDays = {};
     NEW_NEWS.forEach((n) => (nDays[n.date] = nDays[n.date] || []).push({ news: n }));
-    Object.keys(nDays).forEach((d) => notes.push({ date: d, pg: nDays[d] }));
+    Object.keys(nDays).forEach((d) => groups.push({ date: d, pages: longPages(nDays[d]) }));
     const cov = NEW_NEWS.filter((n) => n.game).map((n) => n.game);
-    NEW_PALS.forEach((p) => notes.push({ date: p.date || "", pg: [{ pal: p }] }));
-    Object.keys(UPD).forEach((id) => { const g = BY.get(id); if (g && !HIDDEN.includes(id)) notes.push({ date: UPD[id].date, pg: [{ upd: g }] }); });
+    NEW_PALS.forEach((p) => groups.push({ date: p.date || "", pages: [[{ pal: p }]] }));
+    Object.keys(UPD).forEach((id) => { const g = BY.get(id); if (g && !HIDDEN.includes(id)) groups.push({ date: UPD[id].date, pages: [[{ upd: g }]] }); });
     const days = {};
     BASE.forEach((g) => { const d = ADDED[g.id]; if (d > BOARD_FROM && !cov.includes(g.id)) (days[d] = days[d] || []).push(g); });
-    Object.keys(days).forEach((d) => boardPages(days[d]).forEach((pg) => notes.push({ date: d, pg })));
-    notes.sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : 0));   // a stable sort: on one day, the news, the friend, then the update, then the games
-    return notes.slice(0, 6);
+    Object.keys(days).forEach((d) => groups.push({ date: d, pages: boardPages(days[d]) }));
+    groups.sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : 0));   // a stable sort: on one day, the news, the friend, then the update, then the games
+    const notes = [];
+    groups.slice(0, 6).forEach((gr) => gr.pages.forEach((pg) => notes.push({ date: gr.date, pg })));
+    return notes;
   }
+  window.townRereadNotes = () => rereadNotes().map((n) => ({ date: n.date, news: n.pg.filter((x) => x.news).map((x) => x.news.id) }));   // for the smoke robot
+  window.TOWN_NEWS = NEW_NEWS.map((n) => ({ id: n.id, date: n.date, game: n.game || "", img: n.img, head: n.head }));
   window.townReread = () => { buzz("select"); snd("board"); return openBoard(rereadNotes()); };
 
   // ---------- the clock tower's chime (Jaime approved, 2026-12-27) ----------

@@ -90,6 +90,7 @@ const SH = {   // the shape kit: each about 30px across, centred on 0,0, in one 
   cake: (c, w) => `<rect x="-11" y="-3" width="22" height="13" rx="2" fill="${c}"/><path d="M-11 3 H11" stroke="${w}" stroke-width="1.8"/><circle cy="-8" r="3.6" fill="${c}"/>`,
   cloud: (c) => `<path d="M-13 6 H13 A6 6 0 0 0 11 -5 A8 8 0 0 0 -4 -7 A6 6 0 0 0 -13 6 Z" fill="${c}"/>`,
   blimp: (c, w) => `<ellipse cx="-2" cy="-2" rx="12" ry="7" fill="${c}"/><path d="M8 -2 L15 -9 L15 5 Z" fill="${c}"/><rect x="-6" y="5" width="8" height="4" rx="1.5" fill="${c}"/><path d="M-12 -2 H8" stroke="${w}" stroke-width="1.6"/>`,
+  plane: (c, w) => `<path d="M-14 3 L14 -9 L-3 10 Z" fill="${c}"/><path d="M14 -9 L-5 4 L-6 11" fill="none" stroke="${w}" stroke-width="1.6" stroke-linejoin="round"/>`,
   stones: (c) => `<g fill="${c}"><ellipse cy="8" rx="11" ry="4.2"/><ellipse cy="0" rx="8" ry="3.6"/><ellipse cy="-7" rx="5.5" ry="3"/></g>`,
   beetle: (c, w) => `<path d="M-8 0 L-13 -3 M-8 5 L-13 6 M-7 10 L-11 13 M8 0 L13 -3 M8 5 L13 6 M7 10 L11 13 M-2 -12 L-5 -16 M2 -12 L5 -16" stroke="${c}" stroke-width="2" stroke-linecap="round"/><circle cy="-9" r="4.5" fill="${c}"/><ellipse cy="3" rx="8" ry="9.5" fill="${c}"/><path d="M0 -5 V12" stroke="${w}" stroke-width="1.6"/>`,
   spade: (c) => `<path d="M0 -12 C-4 -6 -12 -2 -12 4 C-12 9 -5 10 -2 6 L-4 12 H4 L2 6 C5 10 12 9 12 4 C12 -2 4 -6 0 -12 Z" fill="${c}"/>`,
@@ -159,7 +160,7 @@ const CTHEME = {
   "circuit-trace": { w: "#c8e5df", i: "#a3dbd0", m: lay("chip", "pad") },   // card #b8e0d8
   "fish-tanks": { w: "#bfe1ee", i: "#95d3e9", m: lay("fish", "bubble") },   // card #c0dde8
   "hive-five": { w: "#f7e3a8", i: "#efd087", T: 150, m: [["flower", 36, 38, 0, .9], ["spark", 110, 34, 0, .8], ["dot", 74, 76], ["flower", 108, 108, 20, .8], ["spark", 38, 114, 0, .7]] },   // card #f7e3a1
-  "teacup-cryptics": { w: "#f5d1de", i: "#f1a7c2", m: lay("cup", "tile") },   // card #f0c7d6
+  "teacup-cryptics": { w: "#eaada9", i: "#e7847e", m: lay("cup", "leaf") },   // card #e7b9b6
   "sweet-sleuth": { w: "#edd5c5", i: "#e7ba9d", m: lay("bonbon", "star") },   // card #e8cdba
   "little-constellations": { w: "#7a6caa", i: "#887bb6", g: "#a397cc", T: 140, m: [["spark", 32, 34, 0, 1], ["dot", 98, 26, 0, 1, "g"], ["star", 104, 96, 12, .8], ["dot", 30, 108], ["spark", 70, 70, 0, .55, "g"], ["dot", 120, 58, 0, .7]] },   // card #d4c8ea  DARK
   "sparkle-swap": { w: "#cdd6f3", i: "#a4b5ef", m: lay("gem", "spark") },   // card #c2cbeb
@@ -213,6 +214,7 @@ const CTHEME = {
   "shunting-yard": { w: "#dae7c5", i: "#c6df9f", m: lay("wagon", "dot") },   // card #d0dfb9
   "rain-garden": { w: "#c7dfef", i: "#9fccea", m: lay("raindrop", "flower") },   // card #c0d8e8
   "tide-pools": { w: "#f0dfc1", i: "#edcd97", m: lay("shell", "fish") },   // card #e9d6b4
+  "paper-plane-post": { w: "#f5d6c2", i: "#f3bb95", m: lay("plane", "cloud") },   // card #f1d1bb
   "music-box": { w: "#c6e5e7", i: "#a1dcde", m: lay("note", "dot") },   // card #c0e1e3
   "clockwork-workshop": { w: "#c8e5df", i: "#a3dbd0", m: lay("gear", "dot") },   // card #bedfd8
 };
@@ -622,6 +624,7 @@ if (C === "hive-five") {
 //   music-box      boards/music-box.png: from music-box/tools/cover-board.html (an 8-beat Medium tune two thirds pinned, lid open), 330 high at x 292
 //   rain-garden    boards/rain-garden.png: from rain-garden/tools/cover-board.html (a Medium 6x7 garden one can from solved), 330 high at x 285
 //   tide-pools     boards/tide-pools.png: from tide-pools/tools/cover-board.html (a small Medium beach part way, the tide coming up), 330 high at x 292
+//   paper-plane-post boards/paper-plane-post.png: from paper-plane-post/tools/cover-board.html (Rooftops 3, the Glider riding the warm wind up to the open window), 316 high at x 290
 //   clockwork-workshop boards/clockwork-workshop.png: from clockwork-workshop/tools/cover-board.html (a small Medium wall, two gears still to place), 318 square at x 287
 const NEWER = { "marble-run": [330, 270, 25], "stained-glass": [330, 270, 30, "shaped"], "jazz-jam": [392, 318, 26],
   "trail-ride": [330, 290, 25], "bath-time": [318, 287, 40, "shaped"], "orbit-cipher": [318, 280, 34, "shaped"], "snail-mail": [318, 287, 40, "shaped"],
@@ -630,6 +633,7 @@ const NEWER = { "marble-run": [330, 270, 25], "stained-glass": [330, 270, 30, "s
   "shunting-yard": [330, 292, 26],
   "raindrop-run": [330, 292, 26],
   "tide-pools": [330, 292, 26],
+  "paper-plane-post": [316, 290, 28],
   "clockwork-workshop": [318, 287, 34] };
 const INK = O, LEAD = "#1f1a22";
 // a little four-colour pane of stained glass, held up in the friend's right paw (closet units)
@@ -783,6 +787,14 @@ if (NEWER[C]) {
         `<path d="M40 40C44 0 90 -30 140 -26C176 -22 196 4 192 34C182 22 168 22 160 32C150 18 132 18 124 30C112 16 92 16 84 30C74 18 52 20 40 40Z" fill="${L}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>` +
         `<path d="M48 34C80 -4 130 -16 184 24" fill="none" stroke="${LD}" stroke-width="4" stroke-linecap="round"/><path d="M84 8L90 26M112 -4L120 22M142 -6L148 20M166 6L168 24" stroke="${LD}" stroke-width="3" stroke-linecap="round"/>`;
       castArt(CAST.gator.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/(<svg[^>]*>)/, "$1" + held));
+    } else if (C === "paper-plane-post") {
+      // Skunky, bare, holding up a folded paper plane in his right paw, ready to throw (its nose up and out)
+      const held = `<g transform="translate(158 206) rotate(-40) scale(1.3)" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round">` +
+        `<path d="M-6 2 L78 -4 L8 18 Z" fill="#e8d6bd" stroke-width="4"/>` +
+        `<path d="M-6 2 L78 -4 L4 -20 Z" fill="#fbefd9" stroke-width="4.5"/>` +
+        `<path d="M10 -10 L60 -6" stroke="#e8836b" stroke-width="3.5"/>` +
+        `<path d="M-6 2 L78 -4" stroke-width="3"/></g>`;
+      castArt(CAST.skunky.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "tide-pools") {
       // Cheese, bare, on the beach with a little sand bucket in her right paw (a pink shell peeking over its rim)
       const B = "#7fcfc6", BD = "#5bb0a6";

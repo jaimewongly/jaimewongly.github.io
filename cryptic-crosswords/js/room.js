@@ -1,11 +1,11 @@
-/* Teacup Cryptics: the tea room behind the page (glow-up 7, 2026-12-29).
- * A flat apricot wall with a sparse print of teacups and sprigs, wall shelves of house china and books
+/* Teacup Cryptics: the tea room behind the page (glow-up 7, 2026-12-29; colour pass glow-up 8).
+ * A terracotta-rose wall papered with teacups, teapots and mint sprigs (behind every card), bunting either side of the title, wall shelves of house china and books
  * (house/js/props.js) placed only in open wall, clear of every control and line of text, a celadon wainscot with
  * arched panels under a cream chair rail, and honey floorboards where there's room. Art only: it never moves,
  * covers or resizes anything; game.js calls TeaRoom.draw() whenever the layout changes. */
 (function () {
   const O = "#7a4e32";
-  const R = { wall: "#fcebd9", wain: "#cfe3d3", panel: "#c1d9c6", panelLine: "#a3c4ab", rail: "#fff1dc", railDark: "#e8d0ad",
+  const R = { wall: "#eba896", wain: "#cfe3d3", panel: "#c1d9c6", panelLine: "#a3c4ab", rail: "#fff1dc", railDark: "#e8d0ad",
     floor: "#e7b57d", floorDark: "#c98f55", shelf: "#dda36a", shelfLip: "#c58a52" };
   const f1 = (v) => (+v).toFixed(1);
   const propAt = (name, variant, x, y, size) => window.HOUSE_PROPS ? HOUSE_PROPS.svg(name, { x, y, size, variant }) : "";
@@ -22,32 +22,39 @@
     g += `<path d="M${f1(l + 3 * k)} ${f1(y + 2.8 * k)} H${f1(l + w - 3 * k)}" stroke="#eabd88" stroke-width="${f1(1.6 * k)}" stroke-linecap="round"/>`;
     return g;
   }
-  // the print on the wall: a teacup, a sprig, a little teapot and a few dots, far apart in soft lines. Each motif is
-  // drawn on its own and only where it sits wholly in open wall, so none peeks out from behind a card or the screen edge.
-  const MOTIFS = [
-    [22, 26, 28, 24, `<g transform="rotate(-8 12 12)"><path d="M2 6 h20 c0 8 -4 12 -10 12 s-10 -4 -10 -12z" fill="#f7dcc4"/><path d="M22 8 c5 0 5 7 0 7"/><path d="M-1 20 h26"/></g>`],
-    [116, 30, 24, 24, `<g transform="rotate(12 12 12)"><path d="M10 22 C10 12 12 6 16 2"/><path d="M12 13 c-5 -1 -7 -4 -7 -7 c4 0 6 3 7 7z" fill="#f4e0c8"/><path d="M14 8 c4 -2 7 -1 8 2 c-3 2 -6 1 -8 -2z" fill="#f4e0c8"/></g>`],
-    [96, 104, 32, 22, `<g transform="rotate(-6 14 10)"><path d="M4 10 c0 -6 4 -9 10 -9 s10 3 10 9 c0 6 -4 9 -10 9 s-10 -3 -10 -9z" fill="#f7dcc4"/><path d="M24 9 c4 -1 6 -4 7 -7 M4 7 c-4 0 -4 7 0 8 M11 0 h6"/></g>`],
-    [37, 121, 6, 6, `<circle cx="3" cy="3" r="3" fill="#f1d3b4" stroke="none"/>`],
-    [157, 77, 5, 5, `<circle cx="2.5" cy="2.5" r="2.5" fill="#f1d3b4" stroke="none"/>`],
-    [68, 68, 4, 4, `<circle cx="2" cy="2" r="2" fill="#f1d3b4" stroke="none"/>`]];
-  function print(w, top, end, open) {
-    const P = 180, y0 = end - 150 - Math.ceil((end - 150 - top) / P) * P;   // the rows end above the rail
-    let g = `<g fill="none" stroke="#ecc8a6" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">`;
-    for (let ty = y0; ty < end; ty += P) for (let tx = 0; tx < w; tx += P) for (const [mx, my, mw, mh, d] of MOTIFS) {
-      const x = tx + mx, y = ty + my;
-      if (y < top || y + mh > end - 8 || open(x - 2, y - 2, mw + 4, mh + 4) < 8) continue;
-      g += `<g transform="translate(${x} ${y})">${d}</g>`;
-    }
-    return g + `</g>`;
+  // the print on the wall (glow-up 8): a wallpaper tile behind everything, cards and shelves sit on top of it. Two
+  // columns 60px apart: teacups and teapots in one, mint sprigs and dots in the other, so even the narrow strips of wall
+  // beside the board on a phone show the print.
+  const PRINT = { tone: "#df927e", leaf: "#b5d6b6", dot: "#f3c2b0" };   // one-tone flat silhouettes, no outlines (like the cover's)
+  const T = PRINT.tone;
+  const CUP = `<path d="M2 6 h20 c0 8 -4 12 -10 12 s-10 -4 -10 -12z" fill="${T}"/><path d="M21 8.5 c5 0 5 6.5 0 6.5" fill="none" stroke="${T}" stroke-width="3" stroke-linecap="round"/><rect x="-1" y="18.5" width="26" height="3.4" rx="1.7" fill="${T}"/>`;
+  const POT = `<ellipse cx="14" cy="13" rx="10" ry="8.5" fill="${T}"/><rect x="9" y="2.6" width="10" height="3.6" rx="1.8" fill="${T}"/><circle cx="14" cy="1.6" r="2.2" fill="${T}"/>` +
+    `<path d="M22 12 L31 4.5 L32.5 6.5 L25.5 17 Z" fill="${T}" stroke="${T}" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 8.5 c-6 0 -6 9 0 9" fill="none" stroke="${T}" stroke-width="3" stroke-linecap="round"/><rect x="6" y="20" width="16" height="3" rx="1.5" fill="${T}"/>`;
+  const SPRIG = `<path d="M10 22 C10 12 12 6 16 2" fill="none" stroke="${T}" stroke-width="2" stroke-linecap="round"/><path d="M12 13 c-5 -1 -7 -4 -7 -7 c4 0 6 3 7 7z" fill="${PRINT.leaf}"/><path d="M14 8 c4 -2 7 -1 8 2 c-3 2 -6 1 -8 -2z" fill="${PRINT.leaf}"/>`;
+  function pattern(id, oy) {
+    const m = (x, y, r, d) => `<g transform="translate(${x} ${y}) rotate(${r} 12 11)">${d}</g>`;
+    return `<defs><pattern id="${id}" width="120" height="120" patternUnits="userSpaceOnUse" patternTransform="translate(2 ${f1(oy || 0)})">` +
+      m(2, 8, -8, CUP) + m(0, 70, 6, POT) + m(64, 36, 12, SPRIG) + m(62, 96, -14, SPRIG) +
+      `<g fill="${PRINT.dot}"><circle cx="44" cy="24" r="2.6"/><circle cx="104" cy="84" r="2.6"/><circle cx="44" cy="100" r="2"/><circle cx="104" cy="12" r="2"/></g>` +
+      `</pattern></defs>`;
   }
-
+  // the bunting strung from each side of the screen to the title plate, in the wall behind the header buttons
+  const FLAGS = ["#c6e8c8", "#fff0b8", "#fffaf3", "#ffdcb5"];
+  function bunting(x0, x1, y0, y1, sag, start) {
+    const n = Math.max(2, Math.round(Math.abs(x1 - x0) / 22)), pt = (t) => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + sag * 4 * t * (1 - t)];
+    let g = `<path d="M${f1(x0)} ${f1(y0)} Q${f1((x0 + x1) / 2)} ${f1((y0 + y1) / 2 + sag * 2)} ${f1(x1)} ${f1(y1)}" fill="none" stroke="${O}" stroke-width="1.6"/>`;
+    for (let i = 0; i < n; i++) {
+      const [ax, ay] = pt((i + 0.15) / n), [bx, by] = pt((i + 0.85) / n), cx = (ax + bx) / 2, cy = (ay + by) / 2 + 13;
+      g += `<path d="M${f1(ax)} ${f1(ay)} L${f1(bx)} ${f1(by)} L${f1(cx)} ${f1(cy)} Z" fill="${FLAGS[(i + start) % FLAGS.length]}" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    }
+    return g;
+  }
   // the room, w x h. o: top (where the wall starts), wainTop, floorTop (left off when past h), holes ([x, y, w, h] to keep clear)
   function room(w, h, o) {
     const holes = o.holes || [], top = o.top || 44;
     const wt = Math.round(o.wainTop), ft = Math.round(o.floorTop);
     const gap = (x, y, bw, bh) => Math.min(x + 8, w - x - bw + 8, y - top, ...holes.map(([hx, hy, hw, hh]) => Math.max(hx - (x + bw), x - (hx + hw), hy - (y + bh), y - (hy + hh))));
-    let g = `<rect width="${w}" height="${h}" fill="${R.wall}"/>@@PRINT@@`;   // the print goes in last, clear of the shelves too
+    let g = `${pattern("tcPrint", 0)}<rect width="${w}" height="${h}" fill="${R.wall}"/><rect width="${w}" height="${Math.min(h, wt)}" fill="url(#tcPrint)"/>`;
     if (wt < h) {
       g += `<rect x="-4" y="${wt}" width="${w + 8}" height="${Math.max(0, Math.min(h, ft) - wt + 4)}" fill="${R.wain}"/>`;
       const ph = Math.min(ft, h) - wt - 26, np = Math.max(1, Math.round(w / 76)), step = w / np;
@@ -95,8 +102,7 @@
       placed.push(best.box);
       g += shelf(best.x, best.y, best.k, n + (o.set || 0));
     }
-    const open = (x, y, bw, bh) => Math.min(gap(x, y, bw, bh), ...placed.map(([px, py2, pw2, ph2]) => Math.max(px - (x + bw), x - (px + pw2), py2 - (y + bh), y - (py2 + ph2))));
-    return g.replace("@@PRINT@@", print(w, top, Math.min(h, wt), open)) + `</g>`;
+    return g + `</g>`;
   }
 
   // lay the room out for the screen as it is now
@@ -127,7 +133,29 @@
     el.setAttribute("viewBox", `0 0 ${W} ${Math.round(total)}`);
     el.style.width = W + "px"; el.style.height = Math.round(total) + "px";
     el.innerHTML = room(W, Math.round(total), { top, wainTop, floorTop, holes, set: playing ? 0 : 2 });
+    head();
   }
+  // the header band is solid wall (the page scrolls under it), so it carries the same print, lined up with the page's,
+  // and the bunting strung from each side to the title plate
+  let headY = null;
+  function head() {
+    const t = document.querySelector(".top"), plate = document.querySelector(".top .hf-plate"); if (!t || !plate) return;
+    let hs = document.getElementById("headRoom");
+    if (!hs) { hs = document.createElementNS("http://www.w3.org/2000/svg", "svg"); hs.id = "headRoom"; hs.setAttribute("aria-hidden", "true"); t.prepend(hs); }
+    const tr = t.getBoundingClientRect(), pr = plate.getBoundingClientRect(), w = Math.round(tr.width), h = Math.round(tr.height);
+    headY = Math.round(tr.top + scrollY);
+    const py = pr.top - tr.top, gap = 8, ys = Math.max(2, py - 18), ye = py + 7;
+    let g = pattern("tcHeadPrint", -headY) + `<rect width="${w}" height="${h}" fill="${R.wall}"/><rect width="${w}" height="${h}" fill="url(#tcHeadPrint)"/>`;
+    if (pr.left > 60) g += bunting(-2, pr.left + gap, ys, ye, 7, 0);
+    if (w - pr.right > 60) g += bunting(pr.right - gap, w + 2, ye, ys, 7, 2);
+    hs.setAttribute("viewBox", `0 0 ${w} ${h}`); hs.setAttribute("width", w); hs.setAttribute("height", h);
+    hs.innerHTML = g;
+  }
+  addEventListener("scroll", () => {   // keep the header's print lined up with the page's as the page scrolls under it
+    const t = document.querySelector(".top"), p = document.querySelector("#tcHeadPrint"); if (!t || !p || headY == null) return;
+    const y = Math.round(t.getBoundingClientRect().top + scrollY); if (y === headY) return;
+    headY = y; p.setAttribute("patternTransform", `translate(2 ${-y})`);
+  }, { passive: true });
   function draw() { cancelAnimationFrame(raf); raf = requestAnimationFrame(paint); }
   addEventListener("resize", draw);
   addEventListener("load", draw);
