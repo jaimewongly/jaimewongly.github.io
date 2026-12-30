@@ -784,11 +784,14 @@ def museum_motion(b, base):
 # ---------------------------------------------------------------- the notice board shows every paper
 # 13 papers on one day (2026-12-29) made one tall scroller and Jaime missed Clockwork Workshop's. On the live board
 # (?board=show) and in Re-read the notices, page by page: every news paper (town.js NEW_NEWS) shows exactly once (in
-# Re-read: every one dated on a day the re-read shows), with its own picture and heading, and no page holds more than
-# 4 long papers.
+# Re-read: every one dated on a day the re-read shows), with its own picture and heading. Since 2026-12-29 every notice
+# is a small card: no page holds more than 4 (a phone), no big paper sits on a page, and no card's words spill out.
 BOARD_WALK = """(() => { const b = document.getElementById('board'); if (!b) return null; const seen = [], why = [];
-  for (let i = 0; i < 60; i++) { const longs = b.querySelectorAll('.bn-pal').length; if (longs > 4) why.push(`page ${i + 1} has ${longs} long papers`);
-    b.querySelectorAll('.bn-news').forEach((x) => { const a = x.querySelector('a[data-news]'); seen.push({ id: a && a.dataset.news, head: (x.querySelector('b') || {}).textContent, img: x.querySelector('img') ? x.querySelector('img').getAttribute('src') : null }); });
+  for (let i = 0; i < 60; i++) { const cards = b.querySelectorAll('.nb-notes > .bn').length, big = b.querySelectorAll('.nb-notes > .bn-pal').length;
+    if (cards > 4) why.push(`page ${i + 1} has ${cards} notices (4 fit a phone page)`); if (big) why.push(`page ${i + 1} has a big paper on it`);
+    b.querySelectorAll('.nb-notes > .bn').forEach((x) => { const r = x.getBoundingClientRect(); x.querySelectorAll('b, small').forEach((t) => { const q = t.getBoundingClientRect();
+      if (q.left < r.left - 1 || q.right > r.right + 1 || q.bottom > r.bottom + 1 || t.scrollHeight > t.clientHeight + 4) why.push(`page ${i + 1}: the words "${t.textContent}" spill out`); }); });
+    b.querySelectorAll('.bn-news').forEach((x) => { seen.push({ id: x.dataset.news, head: (x.querySelector('b') || {}).textContent, img: x.querySelector('img') ? x.querySelector('img').getAttribute('src') : null }); });
     const n = b.querySelector('.nb-foot [data-bpage=next]:not([disabled])'); if (!n) break; n.click(); }
   b.querySelector('[data-bclose]').click(); return { seen, why }; })()"""
 
