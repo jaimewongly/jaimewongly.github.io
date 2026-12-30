@@ -155,9 +155,11 @@
   function knot(x, y) {
     const tw = (d, w) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 2.6}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#e2bd73" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
     const bx = x + 9.5, by = y + 9.5;
-    return tw(`M${x},${y} m-13,0 a13,13 0 1,0 26,0 a13,13 0 1,0 -26,0`, 2.8)
+    const ring = `M${x},${y} m-13,0 a13,13 0 1,0 26,0 a13,13 0 1,0 -26,0`;
+    return `<path d="${ring}" fill="none" stroke="${INK}" stroke-width="5.8"/><path d="${ring}" fill="none" stroke="#c99a52" stroke-width="3.2"/>`
       + `<path d="M${x - 10.4},${y - 4} A11 11 0 0 1 ${x + 4},${y - 10.4}" fill="none" stroke="#b8903f" stroke-width="1.2"/>`
-      + tw(`M${bx},${by} q7,-5 7,2 q-1,5 -7,-2 M${bx},${by} q-5,7 2,7 q5,-1 -2,-7 M${bx},${by} l4,9 M${bx},${by} l9,4`, 2.1);
+      + tw(`M${bx},${by} q9,-6 9,2.5 q-1.5,6 -9,-2.5 M${bx},${by} q-6,9 2.5,9 q6,-1.5 -2.5,-9 M${bx},${by} l5,11 M${bx},${by} l11,5`, 2.5)
+      + `<circle cx="${bx}" cy="${by}" r="2.6" fill="${INK}"/>`;
   }
   function pegs(P, g) {
     let s = "";
