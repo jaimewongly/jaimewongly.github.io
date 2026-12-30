@@ -32,11 +32,17 @@
     });
   }
 
+  // the font sheet loads without holding back the first paint (index.html), so wait for it before asking for the font
+  const css = document.getElementById('font-css');
+  const sheetReady = (!css || css.sheet) ? Promise.resolve() : Promise.race([
+    new Promise(r => { css.addEventListener('load', r); css.addEventListener('error', r); }),
+    new Promise(r => setTimeout(r, 4000)),
+  ]);
   const fontReady = document.fonts
-    ? Promise.race([
+    ? sheetReady.then(() => Promise.race([
         Promise.all([document.fonts.load('400 20px "Fredoka"'), document.fonts.load('600 20px "Fredoka"')]),
         new Promise(r => setTimeout(r, 2500)),
-      ])
+      ]))
     : Promise.resolve();
   fontReady.then(startGame, startGame);
 })();

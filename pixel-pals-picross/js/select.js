@@ -9,6 +9,9 @@ const SELECT_SETS = [
   { id: 'museum', title: 'Museum Wing', color: THEME.mintDark },
   { id: 'teahouse', title: 'Tea House', color: THEME.accent },
   { id: 'seasons', title: 'Town Seasons', color: THEME.cardEdge },
+  { id: 'friends', title: 'Arcade Friends', color: THEME.mintDark },
+  { id: 'town', title: 'Around Town', color: THEME.accent },
+  { id: 'snug', title: 'Snug Corner', color: THEME.cardEdge },
 ];
 class SelectScene extends Phaser.Scene {
   constructor() { super('Select'); }
@@ -81,7 +84,9 @@ class SelectScene extends Phaser.Scene {
       list.forEach(({ p, i }, k) => {
         const cx = x0 + (k % cols) * (cardW + gap) + cardW / 2;
         const cy = y + Math.floor(k / cols) * (cardH + gap) + cardH / 2;
-        const card = this.makeCard(p, i, cx, cy, cardW, cardH, !!solved[p.id]);
+        // an empty frame holder now, its picture drawn a moment later (see fillCards): the wall opens at once
+        const card = this.add.container(cx, cy);
+        card.slot = { p, i, cw: cardW, ch: cardH, solved: !!solved[p.id] };
         this.cards[i] = card;
         content.add(card);
       });
@@ -105,6 +110,40 @@ class SelectScene extends Phaser.Scene {
     // back from a puzzle (not the first visit, not a resize): the wall opens at the next unfinished picture
     if (SelectScene.seen && !(data && 'scrollY' in data) && nu) this.bringIntoView(nu.i, false);
     SelectScene.seen = true;
+    this.fillCards();
+  }
+
+  // Speed (2026-12-30): drawing all the cards at once held the first screen back for a second or more on a phone.
+  // The wall, its headings and the Next pill show first; the next frame draws the cards on screen, then the rest
+  // follow a few per frame, nearest the view first. The finished wall is the same picture as before.
+  fillCards() {
+    const left = Object.values(this.cards).filter(c => c.slot);
+    this.lazyLeft = left.length;
+    const { h } = viewSize(this);
+    const near = (c) => Math.abs(c.y + this.content.y - h / 2);
+    const onScreen = (c) => { const y = c.y + this.content.y, half = c.slot.ch / 2; return y + half > 0 && y - half < h; };
+    let first = true;
+    const tick = () => {
+      if (first) { first = false; left.filter(c => c.slot && onScreen(c)).forEach(c => this.fillCard(c)); return; }
+      const t0 = performance.now();
+      do {
+        let best = null;
+        for (const c of left) if (c.slot && (!best || near(c) < near(best))) best = c;
+        if (!best) { this.events.off('update', tick); return; }
+        this.fillCard(best);
+      } while (performance.now() - t0 < 40);
+    };
+    if (this.lazyLeft) {
+      this.events.on('update', tick);
+      this.events.once('shutdown', () => this.events.off('update', tick));
+    }
+  }
+
+  fillCard(c) {
+    const s = c.slot; if (!s) return;
+    c.slot = null;
+    this.makeCard(s.p, s.i, 0, 0, s.cw, s.ch, s.solved, c);
+    this.lazyLeft--;
   }
 
   // the first unfinished puzzle in wall order (set by set), preferring one with squares already filled in
@@ -125,6 +164,7 @@ class SelectScene extends Phaser.Scene {
   // scroll the wall so a card shows (smoothly after a tap, at once on the way back) and give it a little lift
   bringIntoView(i, smooth) {
     const card = this.cards[i]; if (!card) return null;
+    this.fillCard(card);
     const { h } = viewSize(this), top = HUD.topBottom();
     const half = card.height / 2, onScreen = card.y + this.content.y;
     if (onScreen - half < top + 8 || onScreen + half > h - 8) {
@@ -184,8 +224,8 @@ class SelectScene extends Phaser.Scene {
     return c;
   }
 
-  makeCard(p, i, cx, cy, cw, ch, isSolved) {
-    const c = this.add.container(cx, cy);
+  makeCard(p, i, cx, cy, cw, ch, isSolved, into) {
+    const c = into || this.add.container(cx, cy);
     const g = this.add.graphics();
     // the gallery wall (Mr. Picky's glow-up): a solved picture hangs in a gold frame with a brass name plate;
     // one still to find waits in a plain wooden frame (the old faint grid and "?") with a cream size card

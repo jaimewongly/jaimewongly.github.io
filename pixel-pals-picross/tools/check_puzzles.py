@@ -2,6 +2,8 @@
 
 For each picture this makes sure that:
   * every row is the same width and every letter has a colour in the palette;
+  * it is no bigger than 10x10 (Jaime's rule, 2026-12-30: on a phone the squares of a
+    bigger grid are too small to press comfortably, so 15x15s were redrawn and never come back);
   * the puzzle can be solved from the clue numbers using logic alone
     (no guessing), which also proves it has exactly one answer.
 
@@ -12,6 +14,7 @@ import sys
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parent.parent / "js" / "puzzles.js"
+MAX_SIDE = 10   # Jaime: 10x10 max, tiles too small on a phone
 
 
 def load_puzzles():
@@ -105,6 +108,8 @@ def main():
         widths = {len(r) for r in rows}
         if len(widths) != 1:
             problems.append(f"rows have different widths {sorted(widths)}")
+        if len(rows) > MAX_SIDE or max(widths) > MAX_SIDE:
+            problems.append(f"too big ({max(widths)}x{len(rows)}): Jaime: 10x10 max, tiles too small on a phone")
         for ch in set("".join(rows)) - {"."}:
             if ch not in p["palette"]:
                 problems.append(f"letter {ch!r} has no colour")

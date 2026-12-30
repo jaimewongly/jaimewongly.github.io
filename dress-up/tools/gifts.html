@@ -4,7 +4,7 @@
 <!-- A contact sheet for the letter gifts (js/gifts.js): each gift worn by every friend who has its slot.
      ?only=gift-book,gift-monocle   just those gifts;  ?show=HAT:cap-navy,FACE:round   any closet option instead
      ?friends=tumble,hazel   just those friends;  ?big=1   bigger cells (?big=260: that many px);  ?crop=face   head-and-shoulders crop
-     ?cards=1   one card per gift, worn by the friend who sends it -->
+     ?cards=1   one card per gift, worn by the friend who sends it;  ?wrap=1   just the second gifts (the themed-box ones) -->
 <style>
 body{margin:0;padding:10px;font-family:Fredoka,"Segoe UI",system-ui,sans-serif;color:#7a4e32;background:#fdf3e7}
 h1{margin:0 0 6px;font-size:20px;color:#c0567a}
@@ -18,32 +18,32 @@ h1{margin:0 0 6px;font-size:20px;color:#c0567a}
 </style></head><body>
 <h1 id="t">Letter gifts</h1>
 <div id="out"></div>
-<script src="../../house/js/house-icons.js"></script><script src="../js/cast.js"></script><script src="../js/gifts.js"></script><script src="../js/closet.js"></script>
+<script src="../../house/js/house-icons.js"></script><script src="../js/cast.js"></script><script src="../js/gifts.js"></script><script src="../js/shoes.js"></script><script src="../js/closet.js"></script>
 <script>
 const Q = new URLSearchParams(location.search), C = window.CLOSET;
 const only = (Q.get("only") || "").split(",").filter(Boolean), fr = (Q.get("friends") || "").split(",").filter(Boolean);
 const friends = C.FRIENDS.filter((f) => !fr.length || fr.includes(f.id));
 if (Q.get("big")) document.body.style.setProperty("--w", (+Q.get("big") > 1 ? +Q.get("big") : 150) + "px");
-const MK = { Head: "HAT", Glasses: "FACE", Neck: "NECK", Wrist: "WRIST", "In paw": "ITEM" };
+const MK = { Head: "HAT", Glasses: "FACE", Neck: "NECK", Wrist: "WRIST", "In paw": "ITEM", Feet: "FEET" };
 let rows = [];
 if (Q.get("show")) rows = Q.get("show").split(",").map((s) => { const [m, id] = s.split(":"); return { marker: m, id, label: id, from: "" }; });
-else rows = (window.LETTER_GIFTS || []).filter((g) => !only.length || only.includes(g.id)).map((g) => ({ marker: MK[g.slot], id: g.id, label: g.label, from: g.from }));
+else rows = (window.LETTER_GIFTS || []).filter((g) => (!only.length || only.includes(g.id)) && (!Q.get("wrap") || g.wrap)).map((g) => ({ marker: MK[g.slot], id: g.id, label: g.label, from: g.from }));
 if (Q.get("cards")) {
   const BY = Object.fromEntries(C.FRIENDS.map((f) => [f.id, f]));
   document.getElementById("t").textContent = "Letter gifts: a present from each friend";
   document.getElementById("out").className = "cards";
   document.getElementById("out").innerHTML = rows.map((r) => {
-    const f = BY[r.from], p = f && f.pieces.find((x) => x.marker === r.marker), o = p && p.options.find((x) => x.id === r.id);
+    const f = BY[r.from], p = f && f.pieces.find((x) => x.marker === r.marker), o = p && p.options.find((x) => x.id === r.id || x.gift === r.id);
     if (!o) return "";
     const sel = {}; for (const q of f.pieces) sel[q.id] = C.usualOf(f, q).id; sel[p.id] = o.id;
     const vb = r.marker === "ITEM" && r.id === "gift-balloon" ? `${f.dx - 10} -10 230 250` : `${f.dx - 10} -20 220 250`;
-    return `<div class="card">${C.drawFriend(f, sel, vb, 180)}${r.label}<small>from ${f.name} · ${({ HAT: "Head", FACE: "Glasses", NECK: "Neck", WRIST: "Wrist", ITEM: "In paw" })[r.marker]}</small></div>`;
+    return `<div class="card">${C.drawFriend(f, sel, vb, 180)}${r.label}<small>from ${f.name} · ${({ HAT: "Head", FACE: "Glasses", NECK: "Neck", WRIST: "Wrist", ITEM: "In paw", FEET: "Feet" })[r.marker]}</small></div>`;
   }).join("");
 } else {
 const crop = (f) => Q.get("crop") === "face" ? `${f.dx - 10} -10 220 220` : `${f.dx - 20} -30 240 280`;
 document.getElementById("out").innerHTML = rows.map((r) => `<div class="row"><div class="lab">${r.label}<small>${r.from ? "from " + r.from : r.marker}</small></div>` +
   friends.map((f) => {
-    const p = f.pieces.find((x) => x.marker === r.marker), o = p && p.options.find((x) => x.id === r.id);
+    const p = f.pieces.find((x) => x.marker === r.marker), o = p && p.options.find((x) => x.id === r.id || x.gift === r.id);
     if (!o) return `<div class="c x">${f.name}<br>(none)</div>`;
     const sel = C.selOf(f); for (const q of f.pieces) sel[q.id] = C.usualOf(f, q).id; sel[p.id] = o.id;
     return `<div class="c">${C.drawFriend(f, sel, crop(f), 84)}${f.name}</div>`;
