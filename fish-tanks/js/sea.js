@@ -12,7 +12,7 @@
   const bubbles = (x, y, n, dx) => { let s = ""; for (let i = 0; i < n; i++) s += `<circle class="sea-rise" style="--d:-${(i * 0.9).toFixed(1)}s" cx="${x + (i % 2 ? dx : -dx)}" cy="${y}" r="${2.2 + (i % 3)}" fill="#e4f6f8" stroke="${O}" stroke-width="1.2"/>`; return s; };
 
   // ---- the wallpaper print, in a half-drop repeat so no line of motifs runs straight ----
-  const WALL = "#d98660", INK = "#b85636", LITE = "#f2b48c", CRM = "#f6d6b4";
+  const WALL = "#d98660", INK = "#ab4a2e", LITE = "#f4bb94", CRM = "#f8dcbd";
   const shell = (x, y, s, col) => {          // a fan shell, ribs in the wall colour
     const q = 11 * s;
     return `<path d="M${x - q} ${y} A${q} ${q} 0 0 1 ${x + q} ${y} Q${x} ${y + q * 0.5} ${x - q} ${y} Z" fill="${col}"/>` +
@@ -30,8 +30,8 @@
     shell(112, 120, 1.45, INK) + tinyFish(46, 40, 0.34, CRM, true) + sprig(36, 150, 1.2, LITE) + ring(140, 58, 3.2, CRM) + ring(132, 48, 2, CRM) +
     tinyFish(110, 66, 0.28, INK, false);
   const wall = `<svg class="ps-wall" width="100%" height="100%" style="left:0;top:0">
-    <defs><pattern id="ftWall" width="224" height="112" patternUnits="userSpaceOnUse">
-      <rect width="224" height="112" fill="${WALL}"/><g transform="scale(.7)">${tileA}
+    <defs><pattern id="ftWall" width="192" height="96" patternUnits="userSpaceOnUse">
+      <rect width="192" height="96" fill="${WALL}"/><g transform="scale(.6)">${tileA}
       <g transform="translate(160 80)">${tileB}</g><g transform="translate(160 -80)">${tileB}</g></g>
     </pattern></defs><rect width="100%" height="100%" fill="url(#ftWall)"/></svg>`;
 

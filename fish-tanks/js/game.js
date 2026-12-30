@@ -525,15 +525,22 @@
   function finale() {
     if (!G || !G.done || !G.svg) return;
     G.svg.classList.add("lit");
-    const r = G.svg.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    const span = Math.max(innerWidth, innerHeight) * 0.6, O = A.O;
-    // first a big bubble swells in the middle of the board and pops: two rings spread from where it was
-    const bigR = Math.min(r.width, r.height) * 0.2;
-    let h = `<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)})"><g class="bb"><circle r="${bigR.toFixed(1)}" fill="#d4f4f7" stroke="${O}" stroke-width="4"/><path d="M${(-bigR * 0.6).toFixed(1)} ${(-bigR * 0.2).toFixed(1)} A${(bigR * 0.65).toFixed(1)} ${(bigR * 0.65).toFixed(1)} 0 0 1 ${(-bigR * 0.15).toFixed(1)} ${(-bigR * 0.62).toFixed(1)}" fill="none" stroke="#f4fbfb" stroke-width="5" stroke-linecap="round"/></g></g>`;
-    // the pieces burst out sideways and down round the board, clear of the header and the pills
+    // the tanks' own rectangle on screen: the burst stays inside it, so it never covers a clue tag
+    const m = G.svg.getScreenCTM(), S = +G.svg.dataset.s, ox = +G.svg.dataset.ox, oy = +G.svg.dataset.oy;
+    const tx = m.a * ox + m.e, ty = m.d * oy + m.f, tw = m.a * S * G.N, th = m.d * S * G.N;
+    const cx = tx + tw / 2, cy = ty + th / 2, span = Math.max(tw, th) * 0.75, O = A.O, f1 = n => n.toFixed(1);
+    // first a big bubble swells in the middle of the tanks, two little ones riding on it, and pops
+    const bigR = Math.min(tw, th) * 0.22;
+    let h = `<defs><clipPath id="burstClip"><rect x="${f1(tx)}" y="${f1(ty)}" width="${f1(tw)}" height="${f1(th)}"/></clipPath></defs><g clip-path="url(#burstClip)">` +
+      `<g transform="translate(${f1(cx)} ${f1(cy)})"><g class="bb"><circle r="${f1(bigR)}" fill="#8fdbe6" stroke="${O}" stroke-width="5"/><circle r="${f1(bigR * 0.78)}" fill="none" stroke="#b9ebf1" stroke-width="${f1(bigR * 0.08)}"/>` +
+      `<path d="M${f1(-bigR * 0.6)} ${f1(-bigR * 0.2)} A${f1(bigR * 0.65)} ${f1(bigR * 0.65)} 0 0 1 ${f1(-bigR * 0.15)} ${f1(-bigR * 0.62)}" fill="none" stroke="#f4fbfb" stroke-width="${f1(Math.max(5, bigR * 0.12))}" stroke-linecap="round"/>` +
+      `<circle cx="${f1(bigR * 0.42)}" cy="${f1(-bigR * 0.5)}" r="${f1(bigR * 0.08)}" fill="#f4fbfb"/>` +
+      `<circle cx="${f1(bigR * 0.9)}" cy="${f1(-bigR * 0.95)}" r="${f1(bigR * 0.16)}" fill="#d4f4f7" stroke="${O}" stroke-width="2.5"/>` +
+      `<circle cx="${f1(bigR * 1.2)}" cy="${f1(-bigR * 1.32)}" r="${f1(bigR * 0.09)}" fill="#d4f4f7" stroke="${O}" stroke-width="2"/></g></g>`;
+    // then the pieces burst out across the tanks
     const N = 32;
     for (let i = 0; i < N; i++) {
-      const a = -0.35 + (i / N) * (Math.PI + 0.7) + Math.random() * 0.12, d = span * (0.4 + Math.random() * 0.5);
+      const a = (i / N) * Math.PI * 2 + Math.random() * 0.15, d = span * (0.35 + Math.random() * 0.4);
       const bx = Math.cos(a) * d, by = Math.sin(a) * d * 0.85, rot = (Math.random() - 0.5) * 540;
       const t = (1.1 + Math.random() * 0.5).toFixed(2), dl = 470 + Math.floor(Math.random() * 120), k = i % 3, sz = 24 + Math.random() * 20;
       let piece;
@@ -548,6 +555,7 @@
       // the wrapper keeps the piece where it starts; only the inner group travels (wins.md: never rest at 0,0)
       h += `<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)})"><g class="bp" style="--bx:${bx.toFixed(1)}px;--by:${by.toFixed(1)}px;--br:${rot.toFixed(0)}deg;--t:${t}s;--d:${dl}ms">${piece}</g></g>`;
     }
+    h += `</g>`;
     document.querySelectorAll(".burst-sky").forEach(f => f.remove());
     const W = document.documentElement.clientWidth, H = innerHeight;
     document.body.insertAdjacentHTML("beforeend", `<svg class="burst-sky" aria-hidden="true" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${h}</svg>`);

@@ -8,13 +8,13 @@ window.ART = (() => {
   const WATER = "#45b3c8";        // flat deep aqua
   const WATER_LINE = "#1f6f80";   // wavy surface line
   const CREST = "#a6e6ee";        // thin pale crest just under the surface line
-  const GLASS = "#b8ddd5";        // empty tank cell
+  const GLASS = "#9dd4c4";        // empty tank cell
   // clear aquarium glass, tinted tank to tank, well apart from the water
-  const GLASS_TINTS = ["#b8ddd5", "#cfcbe4", "#d2dfb0", "#e8cdc2", "#e4d3a0"];
+  const GLASS_TINTS = ["#9dd4c4", "#c8c1e4", "#c4d98e", "#b4d0ea", "#e8cf8c"];
   const LIGHT = "#8fdbe6";        // the light patterns on the water when the tank lights come on (the win)
   const GRAVEL = ["#e8806a", "#4fa8d0", "#f7d98a", "#9a80d8", "#c99a68", "#5fc48a"];
   let boardN = 0;
-  const GRID = "#8fb5b1";         // thin lines inside a tank
+  const GRID = "#7aa29e";         // thin lines inside a tank
   const AIR = "#a8743f";          // the little "air" cross
   const SAND = "#e8c98a";         // the strip of sand along every tank's floor
   const SAND_LINE = "#d9a95a";
@@ -93,7 +93,7 @@ window.ART = (() => {
     return `<path d="${body} L${x + S} ${y + S + .5} L${x} ${y + S + .5} Z" fill="${fill}"/>` +
       `<svg x="${x}" y="${y}" width="${S}" height="${S}" viewBox="${x} ${y} ${S} ${S}" overflow="hidden"><g class="wave">` +
       `<path d="${w}" transform="translate(0 ${S * 0.07})" fill="none" stroke="${CREST}" stroke-width="${S * 0.05}" stroke-linecap="round"/>` +
-      `<path d="${w}" fill="none" stroke="${WATER_LINE}" stroke-width="${S * 0.05}" stroke-linecap="round"/></g></svg>`;
+      `<path d="${w}" fill="none" stroke="${WATER_LINE}" stroke-width="${S * 0.062}" stroke-linecap="round"/></g></svg>`;
   };
 
   function board(regions, water, opts = {}) {
@@ -181,7 +181,7 @@ window.ART = (() => {
           thin += `<path d="M${x + 4} ${y + S} H${x + S - 4}" stroke="${col}"/>`;
       }
     }
-    s += `<g stroke-width="${S * 0.03}" stroke-linecap="round" stroke-dasharray="${S * 0.08} ${S * 0.08}">${thin}</g>`;
+    s += `<g stroke-width="${S * (C >= 10 ? 0.042 : 0.032)}" stroke-linecap="round" stroke-dasharray="${S * 0.08} ${S * 0.08}">${thin}</g>`;
 
     // tank floors: sand along the bottom of every tank, with a plant, pebbles or a shell here and there.
     // They sit low and to the side, clear of the air marks, and show through water and air alike.
