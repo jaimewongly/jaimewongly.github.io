@@ -1,6 +1,7 @@
 // Paper Plane Post: the flight model. Fixed steps, pure functions, shared by the game and the bench (tools/bench.js).
-// World units, y UP, the ground at y = 0. A paper plane is a glider: lift grows with speed, so a hard throw climbs
-// (and, past a point, loops), a soft one stalls, drops its nose and dives. Each plane style only changes the numbers.
+// World units, y UP, the ground at y = 0. A paper plane is a glider: lift grows with speed, so a hard throw climbs in
+// a round arc and noses over forwards, a soft one dips, and every swoop dies away into a steady glide (never a whip,
+// a tail slide or a loop it was not asked for). The drawn nose eases after the path. Each plane only changes numbers.
 (function (root) {
   "use strict";
   const G = 520;            // gravity, units/s^2
@@ -10,16 +11,38 @@
 
   // the plane styles. v0: the speed it glides at; glide: how far it goes for each unit it sinks; lp: how strongly lift
   // follows speed (2 = a real paper plane, 1 = the dart's stiff, flat flight); damp: how much it resists pitching (a
-  // straight flier); wind / ride: how hard a wind ribbon pushes it along and turns it to follow; min/max: throw speeds.
+  // straight flier); cap: the most extra lift a fast throw gets (so a hard throw arcs up instead of whipping over);
+  // stall / vf: below stall x v0 the nose drops forward, and a climb never bleeds below vf x v0 (a round top, no tail
+  // slide); kp / up: how firmly it settles back onto its glide after a dip (up: after a climb), so the swoops die away;
+  // wmax / rmin: the tightest it ever turns (rad/s, and the smallest radius); hd: extra drag above v0 (hard throws
+  // settle sooner); nk: how quickly the drawn nose follows the path; wind / ride: how hard a wind ribbon pushes it
+  // along and turns it to follow; min/max: throw speeds.
   const PLANES = {
-    dart:   { v0: 330, glide: 5.2, lp: 1.2, damp: 1.5, wind: 0.12, ride: 0.06, min: 170, max: 760, loop: false },
-    glider: { v0: 200, glide: 11,  lp: 2,   damp: 0.3, wind: 1,   ride: 0.8,    min: 100, max: 370, loop: false },
-    looper: { v0: 235, glide: 7.5, lp: 2,   damp: 0.35, wind: 0.45, ride: 0.2,  min: 110, max: 540, loop: true },
+    dart:   { v0: 330, glide: 5.2, lp: 1.2, damp: 1.5,  cap: 1.5, stall: 0.62, vf: 0.42, kp: 0.25, up: 0.3,  wmax: 2.2, rmin: 90, hd: 0.25, nk: 18,
+      wind: 0.12, ride: 0.06, min: 170, max: 760, loop: false },
+    glider: { v0: 200, glide: 11,  lp: 1.5,   damp: 0.3,  cap: 1.6, stall: 0.66, vf: 0.45, kp: 0.7,  up: 0.1 , wmax: 2.6, rmin: 55, hd: 0.6,  nk: 12,
+      wind: 1, ride: 0.8, min: 100, max: 400, hb: 1.0, loop: false },
+    looper: { v0: 235, glide: 7.5, lp: 2,   damp: 0.35, cap: 1.7, stall: 0.64, vf: 0.42, kp: 0.6,  up: 0.2,  wmax: 3.0, rmin: 60, hd: 0.4,  nk: 16,
+      wind: 0.45, ride: 0.2, min: 110, max: 540, loop: true },
   };
   const LOOP = { T: 0.95, CLIMB: 80 };   // the Looper's trick: one full loop in T seconds that also climbs CLIMB units
+  const HOOP = { T: 0.16 };              // a hoop's boost blends in over this long (no snap)
+  const WIND = { TURN: 3.4 };            // the fastest a wind ribbon turns a plane, radians a second
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const wrap = (a) => { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
+  const smooth = (k) => k * k * (3 - 2 * k);
+  // the loop's turning: it eases in over the first fifth, turns at a steady rate (a round loop), and eases out over the
+  // last fifth. Returns [how far round, 0..1; the turning rate, per unit of k]
+  const LOOP_EASE = 0.2;
+  function loopTurn(k) {
+    const a = LOOP_EASE, c = 1 / (1 - a);
+    if (k < a) return [c * k * k / (2 * a), c * k / a];
+    if (k > 1 - a) return [1 - c * (1 - k) * (1 - k) / (2 * a), c * (1 - k) / a];
+    return [c * (a / 2 + k - a), c];
+  }
+  // extra lift past the glide speed grows, then levels off softly at cap (smooth, the same slope at q = 1)
+  const liftOf = (q, P) => { const x = Math.pow(q, P.lp); return x <= 1 ? x : 1 + (P.cap - 1) * Math.tanh((x - 1) / (P.cap - 1)); };
 
   // ---------- the level: solids as convex polygons (counter-clockwise), water, the window ----------
   function rect(x, y, w, h) { return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]; }
@@ -73,13 +96,18 @@
   function throwPlane(kind, x, y, ang, power) {
     const P = PLANES[kind], sp = P.min + (P.max - P.min) * clamp(power, 0, 1);
     const vx = Math.cos(ang) * sp, vy = Math.sin(ang) * sp;
-    return { kind, x, y, vx, vy, face: vx < -1 ? -1 : 1, mode: "fly", t: 0, om: 0, loops: P.loop ? 1 : 0, lt: 0, hoops: [],
+    const face = vx < -1 ? -1 : 1;
+    return { kind, x, y, vx, vy, face, mode: "fly", t: 0, om: 0, loops: P.loop ? 1 : 0, lt: 0, hoops: [], boost: null,
+      nose: Math.atan2(vy, vx * face), nw: 0,   // the drawn nose (its climb angle, in the plane's own facing), eased after the path
       ribbon: -1, surf: null, from: [x, y], rest: null, end: null, path: [[x, y]] };
   }
   function startLoop(S) {
     if (S.mode !== "fly" || S.loops <= 0) return false;
     const P = PLANES[S.kind], s = Math.hypot(S.vx, S.vy);
-    S.loops--; S.mode = "loop"; S.lt = 0; S.ls = Math.max(s, P.v0 * 1.3); S.lg = Math.atan2(S.vy, S.vx);
+    const e = Math.atan2(S.vy, S.vx * S.face);
+    // one smooth turn all the way round that ends on a gentle exit heading (so it never snaps straight when it comes out)
+    S.loops--; S.mode = "loop"; S.lt = 0; S.l0 = s; S.ls = Math.max(s, P.v0 * 1.3); S.lg = e;
+    S.lx = clamp(e, -0.25, 0.45); S.boost = null;
     return true;
   }
 
@@ -144,14 +172,21 @@
     }
   }
 
+  // the wind at a point: strongest on the ribbon's middle line, fading to nothing at its edge with no kink (so a plane
+  // eases in and out), and its direction blends round the ribbon's bends instead of turning at a corner
   function windAt(L, x, y) {
     let best = null;
     L.ribbons.forEach((R, ri) => {
+      let dmin = 1e9, sx = 0, sy = 0, sw = 0;
       for (const g of R.segs) {
         const t = clamp(((x - g.ax) * g.tx + (y - g.ay) * g.ty) / g.L, 0, 1);
         const cx = g.ax + (g.bx - g.ax) * t, cy = g.ay + (g.by - g.ay) * t, d = Math.hypot(x - cx, y - cy);
-        if (d < R.hw && (!best || d < best.d)) best = { d, k: 1 - (d / R.hw) * (d / R.hw), tx: g.tx, ty: g.ty, s: R.s, ri };
+        if (d < dmin) dmin = d;
+        if (d < R.hw * 1.6) { const w = Math.exp(-d / (R.hw * 0.35)); sx += g.tx * w; sy += g.ty * w; sw += w; }
       }
+      if (dmin >= R.hw || !sw || (best && dmin >= best.d)) return;
+      const u = dmin / R.hw, tl = Math.hypot(sx, sy) || 1;
+      best = { d: dmin, k: (1 - u * u) * (1 - u * u), tx: sx / tl, ty: sy / tl, s: R.s, ri };
     });
     return best;
   }
@@ -164,39 +199,54 @@
     const ox = S.x, oy = S.y;
     if (S.mode === "fly" || S.mode === "loop") {
       if (S.mode === "fly") {
-        const s = Math.max(1, Math.hypot(S.vx, S.vy)), ux = S.vx / s, uy = S.vy / s;
-        const nx = -uy * S.face, ny = ux * S.face;
-        const q = s / P.v0;
-        let lift = G * Math.pow(q, P.lp);
-        if (s < 40) lift *= s / 40;
-        const drag = (G / P.glide) * q * q;
-        // the turning part (lift plus gravity across the path) is softened by damp: a stiff plane flies straighter
-        const w = windAt(L, S.x, S.y);
+        // work in the plane's own facing: e is its climb angle (up is positive, whichever way it flies)
+        const s = Math.max(1, Math.hypot(S.vx, S.vy)), e = Math.atan2(S.vy, S.vx * S.face), c = Math.cos(e);
+        const q = s / P.v0, w = windAt(L, S.x, S.y);
         S.ribbon = w ? w.ri : -1;
         // in a wind ribbon the wind takes over from the plane's own lift (the more it rides, the more it just follows)
         const hand = w ? 1 - w.k * P.ride : 1;
-        const an = (lift - G * ny) / (1 + P.damp) * hand, at = (-drag - G * uy) * hand;
-        let ax = at * ux + an * nx, ay = at * uy + an * ny;
-        const g0 = Math.atan2(S.vy, S.vx);
-        S.vx += ax * dt; S.vy += ay * dt;
+        let lift = liftOf(q, P); if (s < 40) lift *= s / 40;
+        // across the path: lift against gravity. While climbing the spare lift fades as the climb steepens, so a steep
+        // throw arcs over forwards instead of curling onto its back
+        let an = G * (lift * (e > 0 ? c : 1) - c) / (1 + P.damp);
+        const eg = -Math.atan(1 / P.glide);                                         // its own glide slope
+        // a slow plane drops its nose, gently, and stops pushing it down once it is diving (a soft swoop, not a plunge)
+        const st = Math.max(0, 1 - q / P.stall) * clamp((e - eg + 0.25) / 0.35, 0, 1);
+        an -= G * st * (1.2 * st * Math.max(0, e > 0 ? c : 0) + 2 * clamp((e - 0.6) / 0.6, 0, 1));
+        // and it settles back onto its glide
+        an -= P.kp * (e - eg) * s * (e < eg ? 1 : P.up);
+        const wm = Math.min(P.wmax, s / P.rmin);
+        const om = clamp(an / s, -wm, wm) * hand;
+        // along the path: drag (more of it when thrown hard) and gravity; a climb eases off before the plane stops dead
+        let at = (-(G / P.glide) * q * q * (1 + P.hd * Math.max(0, q - 1)) - G * Math.sin(e));
+        if (at < 0 && e > 0) at *= clamp((s - P.vf * P.v0) / (0.35 * P.v0), 0, 1);
+        at *= hand;
+        const s2 = Math.max(5, s + at * dt), e2 = e + om * dt;
+        S.vx = Math.cos(e2) * s2 * S.face; S.vy = Math.sin(e2) * s2;
         if (w) {   // ride the ribbon: the wind holds the plane up and carries it at its own speed and heading (the glider all the way)
-          const z = Math.min(1, P.ride * 7 * w.k * dt);
+          let z = Math.min(1, P.ride * 9 * w.k * dt);
+          // the wind bends its path round a curve, never a corner: at most WIND.TURN radians a second
+          const h0 = Math.atan2(S.vy, S.vx), dh = Math.abs(wrap(Math.atan2(S.vy + (w.ty * w.s - S.vy) * z, S.vx + (w.tx * w.s - S.vx) * z) - h0));
+          if (dh > WIND.TURN * dt) z *= WIND.TURN * dt / dh;
           S.vx += (w.tx * w.s - S.vx) * z; S.vy += (w.ty * w.s - S.vy) * z;
         }
-        S.om = wrap(Math.atan2(S.vy, S.vx) - g0) / dt * S.face;
+        if (S.boost) {   // a hoop's push, blended in
+          const B = S.boost; B.t += dt; const z = Math.min(1, dt / Math.max(dt, HOOP.T - B.t + dt));
+          S.vx += (B.vx - S.vx) * z; S.vy += (B.vy - S.vy) * z; if (B.t >= HOOP.T) S.boost = null;
+        }
+        S.om = wrap(Math.atan2(S.vy, S.vx * S.face) - e) / dt;
         if (S.t > MAX_T || Math.hypot(S.vx, S.vy) < 12) { S.mode = "flutter"; S.t2 = 0; }
       } else {
         S.lt += dt;
-        const k = Math.min(1, S.lt / LOOP.T), e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);
-        const a = S.lg + TAU * e * S.face;
-        S.vx = Math.cos(a) * S.ls; S.vy = Math.sin(a) * S.ls + LOOP.CLIMB / LOOP.T * 1.0;
-        if (k >= 1) {
-          // it comes out of the loop on its old heading, never steeper than a gentle climb or dive
-          const el = S.face > 0 ? wrap(S.lg) : wrap(Math.PI - S.lg), ga = S.face > 0 ? clamp(el, -0.25, 0.45) : Math.PI - clamp(el, -0.25, 0.45);
-          S.vx = Math.cos(ga) * S.ls; S.vy = Math.sin(ga) * S.ls; S.mode = "fly"; S.om = 0;
-          ev.push("loop-end");
-        }
+        const k = Math.min(1, S.lt / LOOP.T), [ez, er] = loopTurn(k);
+        const el = S.lg + (TAU + S.lx - S.lg) * ez, sp = S.l0 + (S.ls - S.l0) * smooth(Math.min(1, k * 4));
+        // it climbs CLIMB in all, gone at both ends
+        const up = LOOP.CLIMB / LOOP.T * er;   // the climb follows the turning, so the loop stays round
+        S.vx = Math.cos(el) * sp * S.face; S.vy = Math.sin(el) * sp + up;
+        S.om = (TAU + S.lx - S.lg) * er / LOOP.T;
+        if (k >= 1) { S.vx = Math.cos(S.lx) * S.ls * S.face; S.vy = Math.sin(S.lx) * S.ls; S.mode = "fly"; S.om = 0; ev.push("loop-end"); }
       }
+      noseStep(S, P, dt);
     } else if (S.mode === "flutter") {
       S.t2 += dt;
       S.vx *= Math.exp(-1.6 * dt);
@@ -241,14 +291,22 @@
         const lat = Math.abs(-(bx - o.x) * dy + (by - o.y) * dx);
         if (da < 0 && db >= 0 && lat < (o.r || 30)) {
           S.hoops.push(k);
-          const s = Math.hypot(S.vx, S.vy), want = Math.max(s, P.v0 * 1.45 + 110);
+          const s = Math.hypot(S.vx, S.vy), want = Math.max(s, P.v0 * (P.hb || 1.45) + 110);
           let ux = S.vx / s + dx, uy = S.vy / s + dy; const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
-          S.vx = ux * want; S.vy = uy * want; if (S.mode === "loop") { S.ls = want; } S.om = 0;
+          if (S.mode === "loop") { S.ls = want; S.l0 = Math.max(S.l0, want); } else S.boost = { vx: ux * want, vy: uy * want, t: 0 };
           ev.push("hoop");
         }
       }
     }
     if (S.x < -120 || S.x > L.W + 120) { S.mode = "out"; ev.push("out"); }
+  }
+  // the drawn nose: a critically damped spring toward the climb angle (it never snaps, whatever the path does)
+  function noseStep(S, P, dt) {
+    let e = Math.atan2(S.vy, S.vx * S.face);
+    if (S.mode === "loop") { const k = Math.min(1, S.lt / LOOP.T); e = S.lg + (TAU + S.lx - S.lg) * loopTurn(k)[0]; }
+    // it follows the path's own turning too (so it never lags behind in a loop), but any sudden change is smoothed out
+    const err = wrap(e - S.nose), k = P.nk, ed = clamp(S.om, -8, 8);
+    S.nw += (k * k * err + 2 * k * (ed - S.nw)) * dt; S.nose = wrap(S.nose + S.nw * dt);
   }
   function rest(S, ev) { S.mode = "rest"; S.vx = S.vy = 0; S.rest = [S.x, S.y + 4]; ev.push("rest"); }
 
@@ -265,6 +323,6 @@
     return { end: S.mode, x: S.x, y: S.y, rest: S.rest, path: S.path, hoops: S.hoops.length };
   }
 
-  const API = { G, DT, MAX_T, PLANES, LOOP, build, throwPlane, startLoop, step, simulate, windAt, shapesOf, clamp, wrap };
+  const API = { G, DT, MAX_T, PLANES, LOOP, HOOP, WIND, liftOf, build, throwPlane, startLoop, step, simulate, windAt, shapesOf, clamp, wrap };
   if (typeof module !== "undefined" && module.exports) module.exports = API; else root.PPP_PHYS = API;
 })(typeof window !== "undefined" ? window : this);
