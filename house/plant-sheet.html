@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plants in the house style (Storybook naturalist)</title>
+<!-- Every plant is drawn at ONE scale (so outlines match and sizes compare): big at 1.1 px a unit, the miniature
+     at .3 (about 70 px tall for a tall plant). ?zoom=2 draws everything bigger (for the 4x checks).
+     The plant style study sheet: each plant big on the conservatory card colour and as the 70 px miniature (and at
+     2x), beside the Storybook coelacanth (the sea style reference). ?ids=a,b  ?ref=0 hides the coelacanth.
+     ?cols=N sets the columns. Stills only. -->
+<style>
+  body { margin: 0; padding: 14px; background: #fbf1dd; font-family: Fredoka, "Segoe UI", sans-serif; color: #5a3a26; }
+  h1 { font-size: 20px; margin: 0 0 10px; }
+  .grid { display: grid; gap: 10px; }
+  .it { background: #fffaf3; border: 3px solid #7a4e32; border-radius: 16px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .it b { font-size: 15px; text-align: center; }
+  .big { background: #e4ecd6; border-radius: 12px; height: 268px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; }
+  .big svg { max-width: 96%; max-height: 96%; }
+  .low { display: flex; gap: 10px; align-items: flex-end; justify-content: center; background: #f1e6cc; border-radius: 12px; padding: 6px; min-height: 80px; }
+  .ref .big { background: #cfe8f3; align-items: center; }
+</style>
+</head>
+<body>
+<h1>Conservatory plants: Storybook naturalist (style study)</h1>
+<div class="grid" id="g"></div>
+<script src="js/sea-kit.js"></script>
+<script src="js/plant-kit.js"></script>
+<script src="js/plant-study.js"></script>
+<script src="../trench-lights/js/creatures.js"></script>
+<script>
+(function () {
+  const S = window.PLANT_STUDY, q = new URLSearchParams(location.search), want = q.get("ids") ? q.get("ids").split(",") : null;
+  const Z = +(q.get("zoom") || 1), g = document.getElementById("g"); g.style.gridTemplateColumns = `repeat(${q.get("cols") || 3}, ${300 * Z}px)`;
+  if (Z !== 1) document.querySelectorAll(".big").forEach(() => 0), document.head.insertAdjacentHTML("beforeend", `<style>.big{height:${268 * Z}px}</style>`);
+  let h = S.list.filter((e) => !want || want.includes(e.id)).map((e) => { const [w, hh] = S.box(e.id), k = 70 / Math.max(w, hh);
+    return `<div class="it"><b>${e.name}</b><div class="big">${S.draw(e.id, { k: 1.1 * Z })}</div><div class="low">${S.draw(e.id, { mini: true, k: .3 })}${S.draw(e.id, { mini: true, k: .6 })}</div></div>`; }).join("");
+  const D = window.MUSEUM_DEEP;
+  if (q.get("ref") !== "0" && D && D.has("coelacanth")) h += `<div class="it ref"><b>Reference: Storybook coelacanth</b><div class="big">${D.draw("coelacanth", { w: 270, h: 140 })}</div><div class="low">${D.draw("coelacanth", { w: 70, h: 70, mini: true })}${D.draw("coelacanth", { w: 140, h: 140, mini: true })}</div></div>`;
+  g.innerHTML = h;
+})();
+</script>
+</body>
+</html>

@@ -465,7 +465,7 @@ const DEEP_HOME_ALL = {
   grenadier: ["trench", 120, 5040, 100, 1, "swim"], snailfish: ["trench", 296, 5058, 88, 0, "swim"],
   blobfish: ["trench", 196, 5166, 84, 0, "swim"], cuskeel: ["trench", 286, 5262, 120, 0, "swim"],
   seapig: ["trench", 58, 5362, 62, 1, "walk"], batfish: ["trench", 128, 5378, 64, 1, "walk"], tubeworm: ["trench", 208, 5320, 70, 0, "sit"],
-  yeticrab: ["trench", 286, 5374, 62, 0, "walk"], tripodfish: ["trench", 346, 5330, 80, 0, "sit"],
+  yeticrab: ["trench", 286, 5374, 62, 0, "walk"], tripodfish: ["trench", 330, 5330, 80, 0, "sit"],
   // group 5: the sea toad and the flytrap anemone each on a ledge off the trench wall (drawn in deepWing)
   seatoad: ["trench", 350, 4970, 62, 0, "walk"], hagfish: ["trench", 200, 4986, 120, 1, "swim"], lizardfish: ["trench", 96, 5112, 120, 1, "swim"],
   chickenmonster: ["trench", 304, 5162, 84, 0, "swim"], flytrap: ["trench", 60, 5268, 54, 1, "sit"],

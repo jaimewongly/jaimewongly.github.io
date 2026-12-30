@@ -413,7 +413,7 @@
     flowerhat: { data: D("open", "uncommon", "medium", "Flower Hat Jelly", "Wears its tentacles curled up all over its bell, like a hat covered in flowers, and their tips shine pink and green."),
       box: [116, 130], art: (K) => flowerhat(S(K), 130), mini: { box: [116, 116], art: (K) => flowerhat(S(K), 104) } },
     // the extra deep
-    giantsquid: { data: D("midnight", "rare", "long", "Giant Squid", "Has the biggest eyes of any animal, as big as dinner plates. Nobody took a picture of a living one in the deep until 2004.", { w: .5 }),
+    giantsquid: { data: D("twilight", "rare", "long", "Giant Squid", "Has the biggest eyes of any animal, as big as dinner plates. Nobody took a picture of a living one in the deep until 2004.", { w: .5 }),
       box: [320, 116], art: (K) => giantsquid(S(K), false), mini: { box: [156, 104], art: (K) => giantsquid(S(K), true) } },
     strawberrysquid: { data: D("twilight", "uncommon", "medium", "Strawberry Squid", "Speckled with tiny lights like a strawberry's seeds. One eye is big for looking up, the other small for looking down."),
       box: [100, 128], art: (K) => strawberry(S(K), 128), mini: { box: [100, 112], art: (K) => strawberry(S(K), 112) } },
@@ -429,7 +429,7 @@
       box: [176, 58], art: (K) => lizardfish(S(K)) },
     flytrap: { data: D("trench", "common", "small", "Venus Flytrap Anemone", "Looks just like the plant it is named after. It opens wide to catch bits drifting by, then folds shut."),
       box: [100, 122], art: (K) => flytrap(S(K)) },
-    greenlandshark: { data: D("midnight", "rare", "large", "Greenland Shark", "May live for 400 years, longer than any other animal with a backbone. It swims very slowly through icy water."),
+    greenlandshark: { data: D("twilight", "rare", "large", "Greenland Shark", "May live for 400 years, longer than any other animal with a backbone. It swims very slowly through icy water."),
       box: [222, 82], art: (K) => greenland(S(K)) },
     hagfish: { data: D("trench", "common", "medium", "Hagfish", "Has no jaws and four little hearts, and it can tie itself in a knot to wriggle free."),
       box: [190, 56], art: (K) => hagfish(S(K), false), mini: { box: [120, 64], art: (K) => hagfish(S(K), true) } },
