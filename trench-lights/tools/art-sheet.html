@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Trench Lights: every drawing, large</title>
+<style>html, body { margin: 0; background: #e9dfcf; font-family: Fredoka, sans-serif; } canvas { display: block; }</style></head>
+<body>
+<!-- The art review sheet: every lantern colour, the two specials and the stone large and at play size, the three fish
+     (still and mid-gulp, lit up), the launcher and the shell, and every piece of scenery. -->
+<canvas id="cv"></canvas>
+<script src="../js/grid.js"></script>
+<script src="../js/art.js"></script>
+<script>
+(function () {
+  const ART = TL_ART, W = 1400, H = 1500, dpr = 1;
+  const cv = document.getElementById("cv"); cv.width = W; cv.height = H; const c = cv.getContext("2d");
+  c.fillStyle = "#e9dfcf"; c.fillRect(0, 0, W, H);
+  const label = (t, x, y) => { c.fillStyle = "#5a4636"; c.font = "600 18px Fredoka, sans-serif"; c.textAlign = "center"; c.fillText(t, x, y); };
+  const panel = (x, y, w, h) => { c.fillStyle = "#1e3a67"; c.beginPath(); c.roundRect(x, y, w, h, 16); c.fill(); c.strokeStyle = "#7a4e32"; c.lineWidth = 3; c.stroke(); };
+  // the lanterns, large and at play size
+  panel(20, 20, 1360, 230);
+  const kinds = [0, 1, 2, 3, 4, 5, 8, 7, 6], names = ["coral heart", "gold star", "green diamond", "blue moon", "orchid triangle", "pearl drop", "rainbow", "burst", "stone"];
+  kinds.forEach((k, i) => {
+    const x = 90 + i * 150;
+    c.save(); c.translate(x, 110); ART.drawHalo(c, k, 0, 0, 52); ART.cell(c, k, 52, 0.3); c.restore();
+    c.save(); c.translate(x, 205); ART.drawHalo(c, k, 0, 0, 20); ART.cell(c, k, 20, 0.3); c.restore();
+    label(names[i], x, 272);
+  });
+  // a tight cluster, so the frills and light read together
+  panel(20, 290, 520, 260);
+  const G = TL_GRID, g = { rows: [[0, 1, 2, 3, 4, 5, 0, 1, 2], [3, 4, 5, 0, 1, 2, 3, 4, null], [5, 0, 8, 2, 6, 4, 5, 0, 1], [2, 3, 7, 0, 1, 2, 3, 4, null]], par: 0 };
+  c.save(); c.translate(40, 305); c.scale(1.25, 1.25);
+  for (let p = 0; p < 2; p++) G.each(g, (r, cc, v) => { const x = G.cx(g, r, cc), y = G.cy(r); if (!p) ART.drawHalo(c, v, x, y, 20); });
+  c.restore();
+  c.save(); c.translate(40, 305); c.scale(1.25, 1.25); G.each(g, (r, cc, v) => { c.save(); c.translate(G.cx(g, r, cc), G.cy(r)); ART.cell(c, v, 20, 0.3); c.restore(); }); c.restore();
+  // launcher and shell
+  panel(560, 290, 300, 260);
+  c.save(); c.translate(560, 290); c.scale(1.6, 1.6); ART.launcher(c, 110, 80, -1.2); c.save(); c.translate(110, 80); ART.halo(c, ART.COL[1].halo, 20); ART.lantern(c, 1, 20); c.restore();
+  ART.cradle(c, 40, 108); c.save(); c.translate(40, 100); ART.halo(c, ART.COL[3].halo, 14); ART.lantern(c, 3, 14); c.restore(); ART.swapArrows(c, 68, 82, 0.8); c.restore();
+  c.save(); label("", 0, 0); c.restore(); c.fillStyle = "#5a4636"; c.font = "600 18px Fredoka, sans-serif"; c.textAlign = "center"; c.fillText("launcher, next shell, swap", 710, 572);
+  // scenery props
+  panel(880, 290, 500, 260);
+  c.save(); c.translate(880, 290); c.scale(1.5, 1.5);
+  ART.coral(c, 40, 150, 1, "#ff8a7a", "255,170,150"); ART.vent(c, 120, 150, 1); ART.cucumber(c, 200, 150, 1); ART.snail(c, 260, 150, 1.2); ART.seastar(c, 300, 150, 1.2);
+  c.restore();
+  label("coral, vent with tube worms, sea cucumber, snail, sea star", 1130, 572);
+  // the three fish: drifting (dim light), and in the clear show (mid-gulp, lit up)
+  panel(20, 600, 1360, 380);
+  ART.fish(c, "angler", 190, 760, 2.6, 0.4, 1, 0.6, 0);
+  ART.fish(c, "coelacanth", 640, 760, 2.4, 0.4, 1, 0.6, 0);
+  ART.fish(c, "oarfish", 1290, 720, 1.6, 0.4, 1, 0.6, 0, 300);
+  label("anglerfish (footballfish)", 190, 1010); label("coelacanth", 640, 1010); label("oarfish", 1100, 1010);
+  panel(20, 1060, 1360, 380);
+  ART.fish(c, "angler", 190, 1230, 2.6, 1.2, -1, 4, 1);
+  ART.fish(c, "coelacanth", 640, 1230, 2.4, 1.2, -1, 4, 1);
+  ART.fish(c, "oarfish", 860, 1200, 1.6, 1.2, -1, 4, 1, 300);
+  label("in the clear show: facing the other way, full glow, mid-gulp", 700, 1470);
+  document.title = "ready";
+})();
+</script>
+</body>
+</html>

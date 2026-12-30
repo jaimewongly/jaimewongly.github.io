@@ -62,6 +62,7 @@ window.ARCADE_ADDED = {
   "raindrop-run": "2026-12-29",   // RAINDROP RUN
   "tide-pools": "2026-12-29",   // TIDE POOLS
   "paper-plane-post": "2026-12-29",   // PAPER PLANE POST
+  "trench-lights": "2026-12-29",   // TRENCH LIGHTS
   "trail-ride": "2026-12-28",
 };
 
@@ -162,6 +163,7 @@ window.ARCADE_KIND = {
   "raindrop-run": "Water routing",   // RAINDROP RUN
   "tide-pools": "Tide route planning",   // TIDE POOLS
   "paper-plane-post": "Paper plane flinging",   // PAPER PLANE POST
+  "trench-lights": "Bubble shooter",   // TRENCH LIGHTS
 };
 
 // PLACE: where each game lives in the arcade town (town.html, Jaime approved 2026-12-23). Every game on the shelf
@@ -190,6 +192,7 @@ window.ARCADE_PLACE = {
   "raindrop-run": "windmill",   // RAINDROP RUN: the rain garden by the windmill
   "tide-pools": "harbour",   // TIDE POOLS: the rock pools by the harbour
   "paper-plane-post": "harbour",   // PAPER PLANE POST: the town's post goes out by paper plane from the harbour
+  "trench-lights": "harbour",   // TRENCH LIGHTS: the deep sea trench past the harbour, where the lantern lights glow
   "jazz-jam": "fair",   // JAZZ JAM: the band plays at the Fairground (Jaime, 2026-12-29)
   "cookie-box": "bakery", "double-bubble-frosting": "bakery", "cake-stacks": "bakery", "sweet-sleuth": "bakery", "sunny-slice": "bakery",
   "snug-lunch": "bakery",
@@ -240,6 +243,7 @@ window.ARCADE_ORDER = [
   "noon-and-moon",
   "orbit-cipher",   // ORBIT CIPHER: with the other observatory puzzles
   "paper-plane-post",   // PAPER PLANE POST: a warm peach between Orbit Cipher's blue and Teeny Golf's green, by the other flick games
+  "trench-lights",   // TRENCH LIGHTS: the deep blue bubble shooter, by the other aim-and-flick games
   "teeny-golf",
   "racer",   // Toot Toot Rally (on the list 2026-12-28): next to the other action games
   "jazz-jam",   // JAZZ JAM: first at the Fairground (Jaime, 2026-12-29)
@@ -461,6 +465,14 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("raindrop-run-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0), p = st.reduce((a, x) => a + (x.perfect | 0), 0);
       return { stats: [n && `${n} solved`, p && `${p} on the first rain`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.pl) && g.pl.some(Boolean)) }; } },
+  // TRENCH LIGHTS (2026-12-29): a bubble shooter in a deep sea trench. Aim a glowing jellyfish lantern, bank it off
+  // the rock walls, match three to pop them; lanterns left hanging drop. Rows push down every few shots. Endless
+  // generated layouts on Easy, Medium or Hard (the aim guide fades with difficulty); clearing one plays a fish's supper.
+  // Saves in trench-lights.save (v1): best = { easy, medium, hard } scores, run = the dive in progress. Sound in trench-lights.sound.
+  { id: "trench-lights", name: "Trench Lights", url: "/trench-lights/", img: "img/trench-lights.jpg", saves: ["trench-lights."], blurb: "Aim glowing lanterns in a deep sea trench. Bank off the rock walls, match three, and drop whole clusters into the deep.", color: "#bbcadd", tags: ["action"],
+    read: (s) => { const d = s.json("trench-lights.save") || {}, b = d.best && typeof d.best === "object" ? d.best : {};
+      const top = Math.max(0, ...["easy", "medium", "hard"].map((k) => (typeof b[k] === "number" ? b[k] : 0)));
+      return { stats: [top && `Best ${top.toLocaleString("en-US")}`], cont: !!(d.run && typeof d.run === "object") }; } },
   // PAPER PLANE POST (2026-12-29): fold a paper plane (Dart, Glider or Looper) and flick it across town to post a letter
   // through a friend's open window. Three neighbourhoods of six deliveries. Saves in paperplane.save (v1): best[delivery id]
   // = fewest throws; stars from par (3 at par, 2 at one over, 1 delivered). Sound in paperplane.sound.

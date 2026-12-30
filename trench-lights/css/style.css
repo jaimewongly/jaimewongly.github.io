@@ -1,0 +1,104 @@
+/* Trench Lights: the deep sea trench on a canvas, with the house header and cards over it. Flat fills, the house
+   brown outline, no gradients. The lanterns' light is flat see-through rings, drawn on the canvas. */
+:root {
+  --outline: #7a4e32; --ink: #5a4636; --ink-soft: #8a6a55; --cream: #fffaf3;
+  --ledge: #e3cdb4; --deep: #1e3a67; --deep2: #152a50; --accent: #2f7fb8; --accent-ledge: #1f5f8f; --gold: #ffc93d;
+}
+.hf { --hf-title: #2f6f9e; --hf-tag: #6f7f8f; --hf-shadow: #0f1f3f; }
+.hf .hf-btn { box-shadow: 0 3px 0 #0f1f3f; }
+.hf .hf-orn { left: -24px; top: -16px; width: 36px; height: 36px; }
+.hf .hf-orn svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.hf .hf-orn .bob { animation: orn-bob 4.5s ease-in-out infinite; transform-origin: 50% 50%; }
+@keyframes orn-bob { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(0, -3px); } }
+@media (prefers-reduced-motion: reduce) { .hf .hf-orn .bob { animation: none; } }
+.hf-plate { overflow: visible; }
+.hf { padding-top: max(26px, calc(env(safe-area-inset-top) + 26px)); }
+.hf .sound-btn svg { stroke: #5a4636; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hf .sound-btn .spk { fill: #fffaf3; }
+.hf .sound-btn .mute { display: none; stroke: #e0574b; }
+.hf .sound-btn[aria-pressed="false"] .waves { display: none; }
+.hf .sound-btn[aria-pressed="false"] .mute { display: inline; }
+
+* { box-sizing: border-box; }
+html { overflow-x: hidden; overscroll-behavior: none; height: 100%; }
+body { margin: 0; height: 100dvh; overflow: hidden; overflow-x: clip; font-family: "Fredoka", "Segoe UI", system-ui, sans-serif; color: var(--ink);
+  background: var(--deep); -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; touch-action: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+.page { height: 100dvh; display: flex; flex-direction: column; }
+.page > .hf { flex: none; }
+
+/* ---------- the stage ---------- */
+.stage { position: relative; flex: 1; min-height: 0; margin: 4px 0 0; border-top: 3px solid var(--outline); overflow: hidden; touch-action: none; }
+#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.hud { position: absolute; left: 8px; right: 8px; top: 7px; display: flex; gap: 6px; justify-content: space-between; align-items: center; pointer-events: none; max-width: 640px; margin: 0 auto; }
+.pill { background: var(--cream); border: 2px solid var(--outline); border-radius: 999px; padding: 3px 11px; font-size: 15px; font-weight: 500; box-shadow: 0 2px 0 #0f1f3f; white-space: nowrap; min-width: 0; }
+.pill.score { font-weight: 600; min-width: 64px; text-align: center; font-variant-numeric: tabular-nums; }
+.pill.push { display: inline-flex; align-items: center; gap: 5px; transition: background .25s; }
+.pill.push .pips { display: inline-flex; gap: 2px; }
+.pill.push .pips i { width: 7px; height: 7px; border-radius: 50%; background: #ffc93d; border: 1.5px solid var(--outline); display: block; }
+.pill.push .pips i.off { background: #d8cfc2; }
+.pill.push.soon { background: #ffd9c9; }
+.say { position: absolute; left: 50%; top: 46px; transform: translateX(-50%); max-width: calc(100% - 24px); text-align: center; pointer-events: none;
+  background: var(--cream); border: 2.5px solid var(--outline); border-radius: 16px; padding: 4px 14px; font-size: 18px; font-weight: 600; box-shadow: 0 3px 0 #0f1f3f;
+  transition: opacity .35s; color: #2f6f9e; }
+.say small { display: block; font-size: 14px; font-weight: 500; color: var(--ink-soft); }
+.say:empty { opacity: 0; }
+.bar { position: absolute; right: 0; bottom: 0; padding: 0 10px calc(10px + env(safe-area-inset-bottom)); display: flex; gap: 8px; align-items: flex-end; pointer-events: none; }
+.bar > * { pointer-events: auto; }
+.btn { border: 2.5px solid var(--outline); min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 16.5px; font-weight: 500;
+  background: var(--cream); color: var(--ink); box-shadow: 0 3px 0 var(--ledge); display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.stage .btn { box-shadow: 0 3px 0 #0f1f3f; }
+.btn.icon { width: 46px; padding: 0; }
+.btn.icon i, .btn.icon svg { width: 24px; height: 24px; display: block; }
+.btn.primary { background: var(--accent); color: #fffaf3; box-shadow: 0 3px 0 var(--accent-ledge); font-weight: 600; }
+.btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
+.btn.primary:active:not(:disabled) { box-shadow: 0 1px 0 var(--accent-ledge); }
+.btn:disabled { opacity: .45; }
+.btn:focus-visible, .dive:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+@media (max-width: 359px) { .pill { font-size: 13.5px; padding: 2px 8px; } .pill.push .pips i { width: 6px; height: 6px; } .btn.icon { width: 44px; } }
+
+/* ---------- the cards ---------- */
+.modal { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(10, 20, 40, .5); }
+.card { position: relative; width: min(350px, 100%); max-height: calc(100dvh - 32px); overflow: auto; background: var(--cream); border: 3px solid var(--outline);
+  border-radius: 22px; box-shadow: 0 5px 0 #0f1f3f; padding: 14px 16px 16px; text-align: center; animation: card-in .35s ease-out; }
+@keyframes card-in { 0% { transform: translateY(14px) scale(.94); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .card { animation: none; } }
+.card h2 { margin: 4px 0 4px; font-size: 24px; font-weight: 600; color: #2f6f9e; }
+.card p { margin: 4px 0; font-size: 16px; }
+.card .muted { color: var(--ink-soft); font-size: 14.5px; line-height: 1.25; }
+.card-pic { display: flex; justify-content: center; }
+.card-pic img { display: block; width: 132px; height: 96px; }
+.card-btns { display: flex; gap: 8px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+.skip-chip { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 15; pointer-events: none;
+  background: var(--cream); border: 2px solid var(--outline); border-radius: 999px; padding: 4px 14px; font-size: 14px; box-shadow: 0 2px 0 #0f1f3f; }
+
+/* the dives */
+.dives { display: grid; gap: 9px; margin-top: 10px; }
+.dive { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 10px; text-align: left; border: 2.5px solid var(--outline); border-radius: 16px;
+  padding: 8px 12px 8px 8px; background: #eef4fb; box-shadow: 0 3px 0 var(--ledge); min-height: 62px; }
+.dive:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
+.dive img { width: 44px; height: 44px; display: block; }
+.dive b { display: block; font-size: 19px; font-weight: 600; color: #2f6f9e; }
+.dive small { display: block; font-size: 13.5px; color: var(--ink-soft); line-height: 1.2; }
+.dive .best { font-size: 13.5px; font-weight: 600; color: var(--ink); text-align: right; line-height: 1.15; }
+.dive .best span { display: block; font-weight: 500; color: var(--ink-soft); font-size: 12px; }
+.dive.on { background: #fff1c9; }
+
+/* ---------- How to play ---------- */
+dialog.sheet { border: 3px solid var(--outline); border-radius: 22px; background: var(--cream); color: var(--ink); padding: 12px 14px 14px; width: min(380px, calc(100% - 20px));
+  max-height: calc(100dvh - 20px); overflow: auto; box-shadow: 0 5px 0 #0f1f3f; }
+dialog.sheet::backdrop { background: rgba(10, 20, 40, .5); }
+dialog.sheet h2 { margin: 0 0 8px; text-align: center; font-size: 22px; font-weight: 600; color: #2f6f9e; }
+.hp { text-align: center; }
+.hp-pic { width: 100%; height: auto; display: block; border: 2.5px solid var(--outline); border-radius: 14px; background: #1e3a67; }
+.hp h3 { margin: 8px 0 2px; font-size: 18px; font-weight: 600; color: #2f6f9e; }
+.hp p { margin: 2px 0 4px; font-size: 15px; line-height: 1.3; min-height: 4em; }
+.hp-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+.hp-nav .btn { min-width: 92px; }
+.dots { display: inline-flex; gap: 6px; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--outline); background: var(--cream); display: block; }
+.dots i.on { background: var(--gold); }
+@media (max-height: 640px) { .hp p { font-size: 14px; min-height: 0; } dialog.sheet h2 { font-size: 20px; margin-bottom: 4px; } }
+
+body.showing .hud, body.showing #menuBtn { visibility: hidden; }

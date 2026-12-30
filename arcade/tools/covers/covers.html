@@ -90,6 +90,7 @@ const SH = {   // the shape kit: each about 30px across, centred on 0,0, in one 
   cake: (c, w) => `<rect x="-11" y="-3" width="22" height="13" rx="2" fill="${c}"/><path d="M-11 3 H11" stroke="${w}" stroke-width="1.8"/><circle cy="-8" r="3.6" fill="${c}"/>`,
   cloud: (c) => `<path d="M-13 6 H13 A6 6 0 0 0 11 -5 A8 8 0 0 0 -4 -7 A6 6 0 0 0 -13 6 Z" fill="${c}"/>`,
   blimp: (c, w) => `<ellipse cx="-2" cy="-2" rx="12" ry="7" fill="${c}"/><path d="M8 -2 L15 -9 L15 5 Z" fill="${c}"/><rect x="-6" y="5" width="8" height="4" rx="1.5" fill="${c}"/><path d="M-12 -2 H8" stroke="${w}" stroke-width="1.6"/>`,
+  jelly: (c, w) => `<path d="M-11 3 A11 12 0 0 1 11 3 Z" fill="${c}"/><path d="M-9 3 a2.2 3 0 0 0 4.4 0 a2.2 3 0 0 0 4.4 0 a2.2 3 0 0 0 4.4 0 a2.2 3 0 0 0 4.4 0 Z" fill="${c}"/><path d="M-5 -4 A6 6 0 0 1 2 -7" fill="none" stroke="${w}" stroke-width="1.8" stroke-linecap="round"/>`,
   plane: (c, w) => `<path d="M-14 3 L14 -9 L-3 10 Z" fill="${c}"/><path d="M14 -9 L-5 4 L-6 11" fill="none" stroke="${w}" stroke-width="1.6" stroke-linejoin="round"/>`,
   stones: (c) => `<g fill="${c}"><ellipse cy="8" rx="11" ry="4.2"/><ellipse cy="0" rx="8" ry="3.6"/><ellipse cy="-7" rx="5.5" ry="3"/></g>`,
   beetle: (c, w) => `<path d="M-8 0 L-13 -3 M-8 5 L-13 6 M-7 10 L-11 13 M8 0 L13 -3 M8 5 L13 6 M7 10 L11 13 M-2 -12 L-5 -16 M2 -12 L5 -16" stroke="${c}" stroke-width="2" stroke-linecap="round"/><circle cy="-9" r="4.5" fill="${c}"/><ellipse cy="3" rx="8" ry="9.5" fill="${c}"/><path d="M0 -5 V12" stroke="${w}" stroke-width="1.6"/>`,
@@ -215,6 +216,7 @@ const CTHEME = {
   "rain-garden": { w: "#c7dfef", i: "#9fccea", m: lay("raindrop", "flower") },   // card #c0d8e8
   "tide-pools": { w: "#f0dfc1", i: "#edcd97", m: lay("shell", "fish") },   // card #e9d6b4
   "paper-plane-post": { w: "#f5d6c2", i: "#f3bb95", m: lay("plane", "cloud") },   // card #f1d1bb
+  "trench-lights": { w: "#c6d4e7", i: "#a1bbde", m: lay("jelly", "spark") },   // card #bbcadd
   "music-box": { w: "#c6e5e7", i: "#a1dcde", m: lay("note", "dot") },   // card #c0e1e3
   "clockwork-workshop": { w: "#6a2c35", i: "#86414b", g: "#b87a3e", T: 136, m: lay("gear", "dot") },   // card #e3c6bf  DARK
 };
@@ -624,6 +626,7 @@ if (C === "hive-five") {
 //   music-box      boards/music-box.png: from music-box/tools/cover-board.html (an 8-beat Medium tune two thirds pinned, lid open), 330 high at x 292
 //   rain-garden    boards/rain-garden.png: from rain-garden/tools/cover-board.html (a Medium 6x7 garden one can from solved), 330 high at x 285
 //   tide-pools     boards/tide-pools.png: from tide-pools/tools/cover-board.html (a small Medium beach part way, the tide coming up), 330 high at x 292
+//   trench-lights  boards/trench-lights.png: from trench-lights/tools/cover-board.html (a Medium dive part way, a coelacanth drifting past, the aim guide banking off the wall), 330 high at x 292
 //   paper-plane-post boards/paper-plane-post.png: from paper-plane-post/tools/cover-board.html (Rooftops 3, the Glider riding the warm wind up to the open window), 316 high at x 290
 //   clockwork-workshop boards/clockwork-workshop.png: from clockwork-workshop/tools/cover-board.html (a small Medium wall, two gears still to place), 318 square at x 287
 const NEWER = { "marble-run": [330, 270, 25], "stained-glass": [330, 270, 30, "shaped"], "jazz-jam": [392, 318, 26],
@@ -634,7 +637,8 @@ const NEWER = { "marble-run": [330, 270, 25], "stained-glass": [330, 270, 30, "s
   "raindrop-run": [330, 292, 26],
   "tide-pools": [330, 292, 26],
   "paper-plane-post": [316, 290, 28],
-  "clockwork-workshop": [318, 287, 34] };
+  "clockwork-workshop": [318, 287, 34],
+  "trench-lights": [330, 292, 26] };
 const INK = O, LEAD = "#1f1a22";
 // a little four-colour pane of stained glass, held up in the friend's right paw (closet units)
 function pane() {
@@ -795,6 +799,19 @@ if (NEWER[C]) {
         `<path d="M10 -10 L60 -6" stroke="#e8836b" stroke-width="3.5"/>` +
         `<path d="M-6 2 L78 -4" stroke-width="3"/></g>`;
       castArt(CAST.skunky.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
+    } else if (C === "trench-lights") {
+      // Pip, bare, holding up a little fishing pole in her right paw with one of the trench's glowing lanterns hanging
+      // from its tip, like an anglerfish's lure (the gold lantern with its star, and its light as flat rings)
+      const held = `<g stroke="${INK}" stroke-linejoin="round" stroke-linecap="round">` +
+        `<path d="M162 212 C170 150 190 70 222 24" fill="none" stroke-width="9"/><path d="M162 212 C170 150 190 70 222 24" fill="none" stroke="#c9925a" stroke-width="4.5"/>` +
+        `<path d="M222 24 Q229 36 228 50" fill="none" stroke-width="2.5"/>` +
+        `<g transform="translate(228 70)"><circle r="34" fill="#ffc93d" opacity=".16" stroke="none"/><circle r="27" fill="#ffc93d" opacity=".22" stroke="none"/>` +
+        `<path d="M-15 4 a4 5.4 0 0 0 7.5 0 a4 5.4 0 0 0 7.5 0 a4 5.4 0 0 0 7.5 0 a4 5.4 0 0 0 7.5 0 Z" fill="#ffd970" stroke-width="3"/>` +
+        `<path d="M-18.6 4 A18.6 20 0 0 1 18.6 4 Z" fill="#ffc93d" stroke-width="3.6"/>` +
+        `<path d="M-12 4 A12 12.5 0 0 1 12 4 Z" fill="#ffe9a3" stroke="none"/>` +
+        `<path d="M0 -10.5 L1.9 -5.6 L7 -5.4 L3 -2.2 L4.4 2.8 L0 0 L-4.4 2.8 L-3 -2.2 L-7 -5.4 L-1.9 -5.6 Z" fill="#8a5a08" stroke="none"/>` +
+        `<ellipse cx="-9" cy="-8" rx="3.8" ry="2" transform="rotate(-48 -9 -8)" fill="#fffaf0" stroke="none"/></g></g>`;
+      castArt(CAST.pip.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "tide-pools") {
       // Cheese, bare, on the beach with a little sand bucket in her right paw (a pink shell peeking over its rim)
       const B = "#7fcfc6", BD = "#5bb0a6";
