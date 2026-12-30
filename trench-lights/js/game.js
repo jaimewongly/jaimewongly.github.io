@@ -17,7 +17,7 @@
   const TOP = -64, BOTTOM = B.FLOOR + 36;
   const SPEED = 1100;   // board units a second
   const PACE = Math.max(1, Math.min(20, +(q.get("pace") || 1)));   // test switch: run the clock faster (robot play-throughs)
-  const POP_FOR_BURST = 7, DROP_FOR_RAINBOW = 8;   // how big a moment earns a special
+  const POP_FOR_BURST = 7, DROP_FOR_RAINBOW = 8;   // how big a moment earns a special (one shot can earn both)
   const KINDS = ["angler", "coelacanth", "oarfish"];
   const DIFF = {
     easy: { name: "Easy", cols: 4, depth: 5, push: 9, minPush: 7, guide: "full", line: "Four colours and the full aim guide" },
@@ -173,16 +173,20 @@
     if (pops.length) { const n = Math.min(10, pops.length); for (let i = 0; i < n; i++) setTimeout(() => SND.pop(pops.length, i), i * 45); }
     if (drops.length) setTimeout(() => SND.drop(drops.length), 120);
     if (pts) floatText(kind === G.BURST ? [{ x: lx, y: ly }] : pops.concat(drops), (kind === G.BURST ? "Burst! +" : "+") + fmt(pts), drops.length >= 5 || kind === G.BURST);
-    // specials for big moments: a burst for six popped at once, a rainbow for five dropped at once
+    // specials for big moments: a burst for POP_FOR_BURST popped at once, a rainbow for DROP_FOR_RAINBOW dropped at
+    // once. A shot that does both earns both: the rainbow comes next, the burst after it.
     const plain = kind < G.ROCK;   // a special's own pops and drops never earn another special
-    let got = null;
-    if (plain && pops.length >= POP_FOR_BURST) got = earn(G.BURST);
-    else if (plain && drops.length >= DROP_FOR_RAINBOW) got = earn(G.RAINBOW);
-    const first = got != null && !save.said[got]; if (got != null) save.said[got] = 1;
-    if (drops.length >= 5) {
-      SND.big();
-      say("Big drop!", got === G.RAINBOW ? (first ? "A rainbow lantern is next: it matches any colour" : "A rainbow lantern is next") : `${drops.length} lanterns into the deep`, first ? 2.6 : 1.6);
-    } else if (got === G.BURST) say("A burst lantern!", first ? "It pops everything near where it lands" : "", first ? 2.6 : 1.4);
+    const gotR = plain && drops.length >= DROP_FOR_RAINBOW, gotB = plain && pops.length >= POP_FOR_BURST;
+    if (gotR) earn(G.RAINBOW);
+    if (gotB) earn(G.BURST);
+    const firstR = gotR && !save.said[G.RAINBOW], firstB = gotB && !save.said[G.BURST];
+    if (gotR) save.said[G.RAINBOW] = 1;
+    if (gotB) save.said[G.BURST] = 1;
+    const into = `${drops.length} lanterns into the deep`;
+    if (gotR && gotB) { SND.big(); say("Big drop!", `${into}: a rainbow lantern is next, then a burst`, 2.6); }
+    else if (gotR) { SND.big(); say("Big drop!", `${into}: ${firstR ? "a rainbow lantern is next, it matches any colour" : "a rainbow lantern is next"}`, firstR ? 2.8 : 2); }
+    else if (gotB) { if (drops.length >= 5) SND.big(); say("A burst lantern!", drops.length >= 5 ? `${into}, and a burst is next` : firstB ? "It pops everything near where it lands" : "", firstB ? 2.6 : 1.6); }
+    else if (drops.length >= 5) { SND.big(); say("Big drop!", into, 1.6); }
     refreshColours();
     // the push, every few shots
     S.left--;
@@ -199,7 +203,7 @@
   }
   function doPush() {
     if (S.phase === "over" || S.phase === "show" || S.phase === "menu") return;
-    G.push(S.g, S.dice, D().cols, { rock: 0 });
+    G.push(S.g, S.dice, D().cols, { rock: 0, palette: G.colours(S.g) });   // only colours still on the board (Jaime)
     S.push = { t0: S.t, dur: reduce ? 0.01 : 0.42 }; S.left = pushEvery(); SND.push();
     refreshColours();
     if (G.lowest(S.g) >= G.LIMIT) { setTimeout(lose, 450); S.phase = "settle"; hud(); return; }
