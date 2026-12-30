@@ -124,7 +124,7 @@
     box: [0, 0, 240, 130], toe: 125, order: MAMMAL_ORDER,
     parts: {
       // a thick tail resting on the ground
-      tail: (k) => chain(k, [[22, 118], [32, 112], [44, 98], [56, 72]], 8, 8.6, 8, 0.2),
+      tail: (k) => chain(k, [[36, 118], [42, 110], [48, 96], [56, 74]], 6, 10, 8.4, 0.2),
       spine: (k) => back(k, BEAV_SPINE, 8.6, 9.6, [4, 4.5, 5, 5.5, 5.5, 5.5, 6, 7, 8, 8.6, 8, 7], 0.3),
       ribs: (k) => ribs(k, BEAV_SPINE, [90, 98, 106, 114, 122, 130, 138], [30, 36, 40, 40, 38, 32, 25], 3.2),
       scap: (k) => scap(k, [132, 52], [150, 57], [148, 78], 7.6),
@@ -204,8 +204,8 @@
       shadeLine(k, "M3 3Q24 1.6 48 -4", 1.4),
     (k) => teeth(k, 4, 0, 34, -6.4, 2.2, 1) + teeth(k, 41, -7.4, 51, -8, 2.2, 1) +
       // the two thin crests running along the top of the snout, the far one just showing behind
-      shape(k, "M1 -21C6 -32 26 -36 40 -20C36 -19.6 34 -20 32 -21C24 -28 12 -27 5 -20Z", k.bone2) +
-      shape(k, "M5 -19C10 -30 30 -33 44 -16C40 -15.4 38 -15.8 36 -17C28 -25 16 -24.4 9 -18Z") + shadeLine(k, "M12 -23Q22 -29 34 -23", 1.4) +
+      shape(k, "M5 -20C11 -29 32 -32 46 -16C42 -15.6 40 -16 38 -17C30 -24 18 -24 9 -19Z", k.bone2) +
+      shape(k, "M9 -18C15 -27 36 -29 50 -13C46 -12.4 44 -12.8 42 -14C34 -21 22 -21.4 13 -17Z") + shadeLine(k, "M17 -21Q28 -26 40 -19", 1.4) +
       shape(k, "M-6 -10C-5 -17 1 -21 9 -21L24 -19C36 -17.6 46 -15 52 -12C53 -10 52 -8 49 -7.4L41 -7L38 -9.4L35 -6.6L2 0.2C-3 -1 -6.6 -5 -6 -10Z") +
       shadeLine(k, "M-2 -4Q12 -2.4 30 -5", 1.8) + suture(k, "M-1 -16Q3 -19.6 9 -20M14 -19Q16 -12 13 -6") +
       socket(k, 3, -13, 3, 3.8) + fen(k, "M15 -12C16.6 -16 24 -16.6 29 -15C30 -12 27.4 -9.6 23 -9.4C18 -9.4 14.6 -10 15 -12Z") +
@@ -329,9 +329,9 @@
       pelvis: (k) => shape(k, "M98 72C100 67 112 66 116 70C115 75 110 78 104 78C99 77 97 75 98 72Z") + hole(k, 107, 73.4, 1.8, 1.4),
       legFar: (k) => bone(k, 110, 75, 112, 87, 3.6, k.far) + bone(k, 112, 87, 108, 97, 3, k.far) + digits(k, 108, 97, [[-3, 5], [0, 5.6], [2.6, 5]], 1.3, k.far),
       legNear: (k) => bone(k, 106, 76, 104, 89, 3.8) + bone(k, 104, 89, 98, 99, 3.2) + digits(k, 98, 99, [[-4, 5], [-1, 6], [2, 5.4]], 1.4),
-      neck: (k) => chain(k, [[138, 64], [148, 66], [158, 69]], 4, 6.4, 5.4, 0.4),
+      neck: (k) => chain(k, [[138, 64], [150, 68], [162, 74]], 4, 6.4, 5.4, 0.4),
       // the long low head with a pointed, toothless tip, and long teeth that lean forward
-      skull: (k) => put(160, 71, -6, 1, skullOf(
+      skull: (k) => put(165, 77, 0, 1, skullOf(
         (k2) => [8, 14, 20, 26, 32].map((x, i) => spike(k2, x, 0.6, -58 - i * 3, 5.4 - i * 0.3, 2, k2.ghost ? k2.bone : "#fffaf0", 0, false, 0.4)).join("") +
           shape(k2, "M-1 0L44 -0.4C47 0.6 46 2.4 43 2.6L4 4C0 4 -2 2 -1 0Z") + shadeLine(k2, "M3 2.6Q22 2.4 42 1.2", 1.2),
         (k2) => [6, 12, 18, 24, 30].map((x, i) => spike(k2, x, -0.4, 52 + i * 3, 6.4 - i * 0.4, 2.2, k2.ghost ? k2.bone : "#fffaf0", 0, false, 0.4)).join("") +
@@ -385,7 +385,7 @@
       sail: (k) => sail(k, EDA_BACK, EDA_SAIL, 3, 0.04, 5) + EDA_SAIL.map((h, i) => {
         const p = along(EDA_BACK, (i + 0.5) / EDA_SAIL.length);
         let out = "";
-        for (let y = 12; y < h - 6; y += 13) { const x = p.x - y * 0.04, w = 2.8 - y * 0.015; out += tube(k, `M${f(x - w)} ${f(p.y - y + 1)}L${f(x + w)} ${f(p.y - y - 1)}`, 1.5); }
+        for (let y = 14 + (i % 3) * 5, j = 0; y < h - 8; y += 16, j++) { const x = p.x - y * 0.04, sd = j % 2 ? 1 : -1; out += tube(k, `M${f(x)} ${f(p.y - y)}l${f(sd * 3.4)} ${f(-1.6)}`, 1.5); }
         return out; }).join(""),
       spine: (k) => chain(k, EDA_BACK, 9, 8.6, 8.6, 0.3),
       // a wide barrel of a body for a plant-eater's long gut
@@ -438,10 +438,11 @@
       spine: (k) => chain(k, GOR_BACK, 8, 9, 9, 0.8),
       ribs: (k) => ribs(k, GOR_BACK, [80, 88, 96, 104, 112, 120, 128, 134], [17, 22, 25, 26, 26, 24, 20, 15], 2.8),
       pelvis: (k) => shape(k, "M72 74C74 67 88 66 94 71C93 79 87 83 81 83C74 82 71 79 72 74Z") + shadeLine(k, "M75 78Q82 81 90 76", 1.8),
-      legFar: (k) => leg(k, [90, 77], [100, 98], [95, 118], [107, 122], 8.6, true),
-      legNear: (k) => leg(k, [83, 79], [93, 100], [87, 120], [99, 124], 8.8),
-      foreFar: (k) => leg(k, [141, 79], [134, 98], [138, 118], [148, 122], 8, true),
-      foreNear: (k) => leg(k, [135, 81], [127, 100], [131, 120], [141, 124], 8.2) +
+      // half-sprawling: knees and elbows turned out, so the legs look short and bent from the side
+      legFar: (k) => leg(k, [90, 77], [105, 90], [102, 117], [114, 122], 8.6, true),
+      legNear: (k) => leg(k, [83, 79], [99, 93], [95, 119], [107, 124], 8.8),
+      foreFar: (k) => leg(k, [141, 79], [127, 90], [130, 117], [140, 122], 8, true),
+      foreNear: (k) => leg(k, [135, 81], [120, 93], [123, 119], [133, 124], 8.2) +
         shape(k, "M126 70C130 66 138 67 140 71L139 82C137 84 134 84 133 82Z") + shadeLine(k, "M131 71L136 80", 1.3),
       neck: (k) => chain(k, [[140, 70], [150, 70], [158, 72]], 3, 9, 8.6, 0.4),
       skull: (k) => put(161, 78, 4, 1, skullOf(
