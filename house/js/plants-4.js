@@ -166,18 +166,24 @@
   add("mooncactus", { name: "Moon cactus", zone: "dry", size: "s", box: [84, 138],
     fact: "The colourful top has no green to make food, so it rides on a green cactus that cooks for both of them." },
   (K) => {
-    const P0 = K.pot(42, 106, 46, 32, "celadon"), by = P0.soilY;
-    let s = P0.soil;
-    // the green stock: a three-angled column with wavy edges and soft areoles on the angles
-    const stk = K.sm([[33.5, by + 1], [34, 86], [32.6, 76], [34, 66], [33, 56], [51, 56], [52, 66], [50.6, 76], [52, 86], [50.5, by + 1]]);
-    s += K.F(stk, "#6d9a4f") + K.clip(stk, K.F("M42,40 L42,110 L30,110 L30,40Z", "#86b266") + K.L("M42.2,58 L42.6,104", "#4f7a3c", 1.2 * K.m, .9) + "") + K.outline(stk, K.FW * .85);
-    [66, 78, 90].forEach((y, i) => { s += areole(K, [i % 2 ? 51.6 : 33.4, y], i % 2 ? -.3 : Math.PI + .3, 2.4, { n: 2, nm: 1, spread: .4, col: "#e6d49a", wool: false }); });
-    // the grafted ball
-    s += globe(K, 42, 38, 22, 19, { n: 8, tilt: .42, col: "#e0623e", light: "#f08a5e", groove: "#9c3c2a", ridge: "#f6a77c", sp: .34, scal: .04, crown: "#f2b28a", crownL: "#f8d2b4", crownW: .16,
+    // (redrawn 2026-12-30, batch 4) out of the little pot and into the dry house's sand: a taller green three-angled
+    // stock (Hylocereus) with wavy edges and woolly areoles, and on top the grafted ball, bigger and bolder, with a
+    // little pup budding from its side and a pink cup flower opening on its crown, as they do in early summer
+    const S = sand(K, 42, 136, 38, 9), by = 130;
+    let s = S.back;
+    // the green stock: a three-angled column with wavy edges, the near angle down its middle
+    const stk = K.sm([[32.5, by + 1], [33.4, 116], [31.8, 104], [33.4, 92], [32, 80], [33.2, 70], [50.8, 70], [52, 80], [50.6, 92], [52.2, 104], [50.6, 116], [51.5, by + 1]]);
+    s += K.F(stk, "#6d9a4f") + K.clip(stk, K.F("M42,50 L42,140 L28,140 L28,50Z", "#86b266") + K.L("M42.2,72 L42.6,128", "#4f7a3c", 1.2 * K.m, .9)) + K.outline(stk, K.FW * .85);
+    [80, 92, 104, 116].forEach((y, i) => { s += areole(K, [i % 2 ? 51.6 : 32.6, y], i % 2 ? -.3 : Math.PI + .3, 2.4, { n: 2, nm: 1, spread: .4, col: "#e6d49a", wool: false }); });
+    const ball = (cx, cy, rx, ry, n) => globe(K, cx, cy, rx, ry, { n, tilt: .42, col: "#e0623e", light: "#f08a5e", groove: "#9c3c2a", ridge: "#f6a77c", sp: .34, scal: .04, crown: "#f2b28a", crownL: "#f8d2b4", crownW: .16,
       spine: (p, dir, fs) => areole(K, p, dir + .3, 3 * fs, { n: 3, nm: 2, spread: .6, col: "#e9cfa0", w: .9, wool: false }) });
+    // the ball, then a little pup budding low on its front
+    s += ball(42, 46, 25, 22, 8) + ball(58, 60, 7, 6.2, 6);
     // the graft collar where the ball sits on the stock
-    s += K.P("M33.6,57.4 Q42,61.4 50.4,57.4 L50,54.6 Q42,57.6 34,54.6Z", "#5f8a44", K.FW * .7);
-    return s + P0.front;
+    s += K.P("M33.2,71.4 Q42,75.4 50.8,71.4 L50.4,68.4 Q42,71.6 33.6,68.4Z", "#5f8a44", K.FW * .7);
+    // a pink cup flower opening from the crown
+    s += cup(K, 46, 26, 1.3, 10, { pet: "#f2a2b2", inner: "#ea8aa0", line: "#c86a82", mouth: "#f0d06a", base: "#e0623e", baseL: "#f08a5e" });
+    return s + S.front(14, 3, 42);
   });
 
   // ================================================================== 5. Christmas cactus
@@ -226,28 +232,32 @@
   add("aloevera", { name: "Aloe vera", zone: "dry", size: "m", box: [150, 214],
     fact: "Its leaves are full of a cool, clear gel. People have kept a pot by the kitchen window for burns for thousands of years." },
   (K) => {
-    const P0 = K.pot(75, 166, 64, 44, "terracotta"), by = P0.soilY, C = ["#77997f", "#a2c0a2", "#57785f"];
-    const lf = (a, L, droop, W, ls) => { const rib = arc([75 + Math.cos(rad(a)) * 3, by], a, L, droop, 5);
-      return K.leaf(rib, W, C[0], { shape: "lance", light: C[1], lightSide: ls, vein: C[2], veins: 0, rib: false, tex: false, edgeK: .78,
-        inside: (S) => { if (K.mini) return ""; let t = ""; for (let i = 0; i < 6; i++) { const u = .18 + i * .11, A = S.R.at(u), v = (i % 2 ? .35 : -.3) * W * PK.PROF.lance(u);
+    // (redrawn 2026-12-30, batch 4) out of the pot and into the dry house's sand: a bigger, fuller rosette of thick,
+    // upright grey-green leaves that taper to a point, soft pale flecks and little pale teeth along the edges, two
+    // young pups budding up beside it (the way aloes spread), and a tall spike of hanging yellow tube flowers
+    const S = sand(K, 75, 212, 72, 10, {}), by = 204, C = ["#77997f", "#a2c0a2", "#57785f"], CB = ["#688a70", "#8fae90", "#4c6c54"];
+    const lf = (x, a, L, droop, W, ls, c = C) => { const rib = arc([x + Math.cos(rad(a)) * 3, by], a, L, droop, 5);
+      return K.leaf(rib, W, c[0], { shape: "lance", light: c[1], lightSide: ls, vein: c[2], veins: 0, rib: false, tex: false, edgeK: .78,
+        inside: (Sh) => { if (K.mini) return ""; let t = ""; for (let i = 0; i < 6; i++) { const u = .18 + i * .11, A = Sh.R.at(u), v = (i % 2 ? .35 : -.3) * W * PK.PROF.lance(u);
           t += `<ellipse cx="${K.n(A.p[0] + A.nm[0] * v)}" cy="${K.n(A.p[1] + A.nm[1] * v)}" rx="1.4" ry=".75" transform="rotate(${K.n(A.ang)} ${K.n(A.p[0] + A.nm[0] * v)} ${K.n(A.p[1] + A.nm[1] * v)})" fill="#e3ead0" opacity=".85"/>`; }
-          // the soft pale nubs on the edges
-          for (let i = 0; i < 7; i++) { const u = .2 + i * .1, A = S.R.at(u); for (const sd of [1, -1]) { const hw = (sd > 0 ? S.hwA(u) : S.hwB(u)) * .94; t += K.C(A.p[0] + A.nm[0] * sd * hw, A.p[1] + A.nm[1] * sd * hw, .8, "#d9e2b8", .95); } }
+          for (let i = 0; i < 7; i++) { const u = .2 + i * .1, A = Sh.R.at(u); for (const sd of [1, -1]) { const hw = (sd > 0 ? Sh.hwA(u) : Sh.hwB(u)) * .94; t += K.C(A.p[0] + A.nm[0] * sd * hw, A.p[1] + A.nm[1] * sd * hw, .8, "#d9e2b8", .95); } }
           return t; } }); };
-    let s = P0.soil;
+    let s = S.back;
     // the flower spike from the heart of the rosette, behind the leaves
-    s += K.stem([[76, by], [77, 110], [80, 52], [82, 22]], 3, 2.2, "#7f9a5c", { band: "#9cb576" });
-    // the raceme: buds at the top (green-tipped, pointing up), open yellow tubes hanging below
+    s += K.stem([[76, by], [77, 140], [80, 70], [83, 26]], 3.2, 2.2, "#7f9a5c", { band: "#9cb576" });
     const tube = (x, y, a, k, col, band) => { const e = [x + Math.cos(rad(a)) * 10 * k, y + Math.sin(rad(a)) * 10 * k];
       return K.stem([[x, y], K.lerp([x, y], e, .5), e], 1.8 * k, 3.6 * k, col, { band, ow: K.FW * .6 }) + K.C(e[0], e[1], 1.2 * k, "#d8d68a"); };
-    // alternate flowers, each on its own little stalk off the spike, hanging as a slim bell (no wheat-ear packing)
-    s += tube(82.6, 20, -86, .7, "#d98a4a", "#eaa66a");
-    const fl = K.mini ? [[0, -1], [2, 1], [4, -1]] : [[0, -1], [1, 1], [2, -1], [3, 1], [4, -1], [5, 1]];
-    fl.forEach(([i, sd]) => { const x = 82.4 - i * .3, y = 26 + i * 8, e = [x + sd * 7, y + 1.5];
-      s += K.L(`M${x},${y} Q${K.n(x + sd * 4)},${K.n(y - 1.5)} ${K.n(e[0])},${K.n(e[1])}`, "#7f9a5c", 1.2 * K.m, 1) + tube(e[0], e[1], 90 + sd * 12, 1.15, i < 1 ? "#e39a44" : "#efb43e", "#f6d47a"); });
-    s += lf(-104, 92, 14, 12.5, 1) + lf(-78, 96, -14, 12.5, -1) + lf(-128, 78, 30, 12.5, 1) + lf(-52, 80, -30, 12.5, -1);
-    s += lf(-150, 62, 40, 12, 1) + lf(-30, 64, -40, 12, -1) + lf(-96, 70, 6, 13.5, 1) + lf(-84, 66, -8, 13.5, -1);
-    return s + P0.front;
+    s += tube(83.4, 24, -86, .7, "#d98a4a", "#eaa66a") + tube(83, 30, -110, .7, "#d98a4a", "#eaa66a");
+    const fl = K.mini ? [[0, -1], [2, 1], [4, -1], [6, 1]] : [[0, -1], [1, 1], [2, -1], [3, 1], [4, -1], [5, 1], [6, -1], [7, 1]];
+    fl.forEach(([i, sd]) => { const x = 83 - i * .3, y = 32 + i * 7.4, e = [x + sd * 7, y + 1.5];
+      s += K.L(`M${x},${y} Q${K.n(x + sd * 4)},${K.n(y - 1.5)} ${K.n(e[0])},${K.n(e[1])}`, "#7f9a5c", 1.2 * K.m, 1) + tube(e[0], e[1], 90 + sd * 12, 1.15, i < 2 ? "#e39a44" : "#efb43e", "#f6d47a"); });
+    // the back leaves, a shade darker, then the front ring
+    s += lf(75, -104, 104, 14, 13.5, 1, CB) + lf(75, -76, 108, -14, 13.5, -1, CB) + lf(75, -128, 90, 30, 13.5, 1, CB) + lf(75, -52, 92, -30, 13.5, -1, CB);
+    s += lf(75, -152, 70, 40, 13, 1) + lf(75, -28, 72, -40, 13, -1) + lf(75, -96, 80, 6, 14.5, 1) + lf(75, -84, 76, -8, 14.5, -1) + lf(75, -120, 70, 16, 14, -1) + lf(75, -60, 70, -16, 14, 1);
+    // the pups: two small rosettes budding up from the sand beside the mother
+    const pup = (x, k, sd) => lf(x, -120, 34 * k, 18, 8 * k, 1) + lf(x, -60, 34 * k, -18, 8 * k, -1) + lf(x, -90 + sd * 6, 40 * k, 0, 8.6 * k, sd);
+    s += pup(20, 1, 1) + pup(130, .9, -1);
+    return s + S.front(24, 4, 75) + S.front(12, 3, 20) + S.front(11, 3, 130);
   });
 
   // ================================================================== 7. Agave
@@ -658,16 +668,31 @@
   add("jadeplant", { name: "Jade plant", zone: "dry", size: "m", box: [176, 160],
     fact: "It can live for a hundred years and is often handed down in families. A broken-off leaf will root and start a new one." },
   (K) => {
-    const P0 = K.pot(88, 128, 92, 30, "bowl"), by = P0.soilY, C = ["#5f9a5a", "#86bc76", "#447a44"];
-    let s = P0.soil;
+    // (redrawn 2026-12-30, batch 4) out of the bowl and planted in the dry house's sand like the old shrubs of the South
+    // African hills: a thick, swollen, wrinkled trunk with knobbly forking branches, plump jade pads in crossed pairs at
+    // every tip (red-edged where the sun hits), and its winter flowers: little domes of pale pink stars
+    const S = sand(K, 88, 158, 84, 10, {}), by = 152, C = ["#5f9a5a", "#86bc76", "#447a44"], CB = ["#4f8a4e", "#72a866", "#3a6a3c"];
+    let s = S.back;
     const TR = "#8a7a52", TRL = "#a3946a";
     const br = (pts, w0, w1) => K.stem(pts, w0, w1, TR, { band: TRL });
-    s += br([[86, by + 2], [84, 100], [88, 80]], 19, 13) + br([[86, 92], [64, 76], [46, 66]], 10, 6) + br([[88, 86], [110, 70], [130, 62]], 10, 6) + br([[88, 82], [92, 60], [90, 40]], 9, 5.4) + br([[70, 80], [58, 56], [60, 38]], 5.4, 3.6) + br([[112, 72], [126, 50], [124, 34]], 5.4, 3.6);
-    const pair = (c, a, L) => { let t = ""; for (const sd of [1, -1]) { const aa = a + sd * 58, e = [c[0] + Math.cos(rad(aa)) * L, c[1] + Math.sin(rad(aa)) * L];
-      t += K.leaf([c, K.lerp(c, e, .5), e], L * .32, C[0], { shape: "elliptic", light: C[1], lightSide: sd, vein: C[2], veins: 0, rib: false, tex: false, edgeHi: "#c86a5a", ew: 1.4, edgeK: .9 }); } return t; };
-    const tip = (c, a) => { const B = (d) => [c[0] + Math.cos(rad(a)) * d, c[1] + Math.sin(rad(a)) * d]; return pair(B(-8), a, 21) + pair(B(-2), a + 90, 18) + pair(B(4), a, 14); };
-    s += tip([46, 66], -150) + tip([130, 62], -30) + tip([90, 40], -90) + tip([60, 38], -110) + tip([124, 34], -70) + tip([72, 76], -170) + tip([106, 72], -10);
-    return s + P0.front;
+    // the trunk: swollen at the foot, with wrinkle rings
+    const tr = K.sm([[70, by + 2], [74, 134], [76, 116], [80, 100], [96, 100], [100, 116], [102, 134], [106, by + 2]]);
+    s += K.F(tr, TR) + K.clip(tr, K.F("M92,90 H110 V160 H92Z", "#7a6a46") + K.L("M76,140 Q88,136 100,140 M78,124 Q88,121 98,124 M80,110 Q88,108 96,110", "#6f5f3e", K.mini ? 1.4 : 1, .8)) + K.outline(tr, K.FW * .9);
+    const BR = [[[84, 104], [64, 90], [44, 80]], [[92, 102], [114, 86], [134, 76]], [[88, 102], [92, 76], [90, 54]], [[70, 94], [58, 70], [60, 50]], [[116, 86], [128, 64], [126, 46]], [[64, 90], [50, 84], [26, 84]], [[118, 84], [140, 82], [158, 84]]];
+    BR.forEach((p, i) => { s += br(p, i < 3 ? 11 : 7, i < 3 ? 6.4 : 4); });
+    const pair = (c, a, L, Cc) => { let t = ""; for (const sd of [1, -1]) { const aa = a + sd * 58, e = [c[0] + Math.cos(rad(aa)) * L, c[1] + Math.sin(rad(aa)) * L];
+      t += K.leaf([c, K.lerp(c, e, .5), e], L * .34, Cc[0], { shape: "elliptic", light: Cc[1], lightSide: sd, vein: Cc[2], veins: 0, rib: false, tex: false, edgeHi: "#c86a5a", ew: 1.5, edgeK: .9 }); } return t; };
+    const tip = (c, a, Cc) => { const B = (d) => [c[0] + Math.cos(rad(a)) * d, c[1] + Math.sin(rad(a)) * d]; return pair(B(-9), a, 21, Cc) + pair(B(-3), a + 90, 18, Cc) + pair(B(3), a, 14, Cc); };
+    // back tips darker, front tips brighter
+    s += tip([44, 80], -150, CB) + tip([134, 76], -30, CB) + tip([26, 84], 180, CB) + tip([158, 84], 0, CB);
+    s += tip([90, 54], -90, C) + tip([60, 50], -112, C) + tip([126, 46], -68, C) + tip([74, 90], -170, C) + tip([106, 86], -10, C);
+    // the flower domes: pale pink five-pointed stars on short stalks above the tips
+    const star = (c, r) => K.ring(c[0], c[1], 5, r, r * .42, "#f4cfd2", { tilt: .9, rot: -90, shape: "lance", band: "#f9e4e2", bandK: .6, edge: false, ow: K.FW * .4 }) + K.C(c[0], c[1], r * .24, "#d47884");
+    const dome = (c) => { let o = K.stem([[c[0], c[1] + 9], [c[0], c[1] + 3]], 1.8, 1.4, "#8a7a52", { ow: K.FW * .5 });
+      (K.mini ? [[0, -2, 6], [-7, 3, 5.4], [7, 3, 5.4]] : [[-8, 2, 5], [0, -2, 5.2], [8, 2, 5], [-4, 6, 4.6], [4, 6, 4.6]]).forEach(([dx, dy, r]) => { o += star([c[0] + dx, c[1] + dy], r); });
+      return o; };
+    s += dome([90, 30]) + dome([60, 28]) + dome([126, 24]) + dome([30, 64]) + dome([154, 66]);
+    return s + S.front(20, 4, 88);
   });
 
   // ================================================================== 22. Shamrock oxalis
@@ -724,19 +749,24 @@
   add("kalanchoe", { name: "Kalanchoe", zone: "dry", size: "s", box: [140, 128],
     fact: "One plant can hold hundreds of tiny flowers at once, and they last for weeks. It is a succulent dressed up for a party." },
   (K) => {
-    const P0 = K.pot(70, 92, 58, 34, "indigo"), by = P0.soilY, C = ["#3f7550", "#5f9967", "#2f5a3e"];
+    // (redrawn 2026-12-30, batch 4) out of the pot and into the dry house's sand, and fuller: a low mound of thick,
+    // glossy, scallop-edged leaves in crossed pairs (the back ones darker), and five flat-topped domes of tiny
+    // four-petalled flowers held up on stalks, the buds at their edges still closed
+    const S = sand(K, 70, 126, 66, 9, {}), by = 120, C = ["#3f7550", "#5f9967", "#2f5a3e"], CB = ["#346644", "#4f8558", "#264c34"];
     const SC = (u) => u >= 1 ? 0 : (.3 + .7 * Math.pow(Math.sin(Math.PI * Math.min(1, .15 + u * .88)), .6)) * (1 - .07 * Math.abs(Math.sin(u * Math.PI * 5)));
-    let s = P0.soil;
-    // the flower stalks first
-    const heads = [[48, 46], [72, 40], [96, 48]];
-    heads.forEach(([x, y]) => { s += K.stem([[70, by], [(70 + x) / 2, by - 30], [x, y + 4]], 3, 2.2, "#6f9a58"); });
-    const lf = (a, L, ls, droop) => K.leaf(arc([70 + Math.cos(rad(a)) * 2, by], a, L, droop, 4), L * .34, C[0], { shape: SC, light: C[1], lightSide: ls, vein: C[2], veins: 4 });
-    s += lf(-128, 36, 1, 10) + lf(-52, 36, -1, -10) + lf(-102, 30, 1, 4) + lf(-78, 30, -1, -4) + lf(-160, 32, 1, 16) + lf(-20, 32, -1, -16) + lf(-90, 24, 1, 0);
-    // flower heads: little four-petalled flowers in a dome, back ones darker
+    let s = S.back;
+    const heads = [[34, 50], [56, 34], [82, 30], [106, 44], [70, 52]];
+    heads.forEach(([x, y]) => { s += K.stem([[70 + (x - 70) * .2, by - 4], [(70 + x) / 2, by - 34], [x, y + 5]], 3, 2.2, "#6f9a58"); });
+    const lf = (x, a, L, ls, droop, c = C) => K.leaf(arc([x + Math.cos(rad(a)) * 2, by], a, L, droop, 4), L * .36, c[0], { shape: SC, light: c[1], lightSide: ls, vein: c[2], veins: 4 });
+    s += lf(70, -116, 36, 1, 8, CB) + lf(70, -64, 36, -1, -8, CB) + lf(56, -140, 34, 1, 14, CB) + lf(84, -40, 34, -1, -14, CB);
     const flower = (x, y, r, col) => K.ring(x, y, 4, r, r * .66, col, { tilt: .8, rot: -45, shape: "obovate", band: "#f8b276", bandW: .5, ow: K.FW * .5 }) + K.C(x, y, r * .2, "#f0cc56");
-    heads.forEach(([x, y]) => { const pts = K.mini ? [[-6, 0], [6, 0], [0, -2], [-3, 4], [4, 4]] : [[-10, 0], [-5, -3], [1, -4], [7, -2], [11, 1], [-7, 4], [-1, 2], [5, 3], [-3, 7], [3, 7]];
-      pts.forEach(([dx, dy], i) => { s += flower(x + dx, y + dy, K.mini ? 5.6 : 4.4, i < (K.mini ? 3 : 5) ? "#e8743a" : "#f08a44"); }); });
-    return s + P0.front;
+    const bud = (x, y, r) => `<ellipse cx="${K.n(x)}" cy="${K.n(y)}" rx="${K.n(r * .5)}" ry="${K.n(r * .7)}" fill="#e0703e" stroke="${K.INK}" stroke-width="${K.n(K.FW * .5)}"/>`;
+    heads.forEach(([x, y], h) => { const pts = K.mini ? [[-6, 0], [6, 0], [0, -3], [-3, 4], [4, 4]] : [[-11, 1], [-6, -3], [0, -5], [6, -3], [11, 1], [-8, 5], [-2, 2], [4, 3], [9, 6], [-4, 8], [2, 8]];
+      if (!K.mini) [[-15, 4], [15, 5], [-10, -6], [10, -6]].forEach(([dx, dy]) => { s += bud(x + dx, y + dy, 4); });
+      pts.forEach(([dx, dy], i) => { s += flower(x + dx, y + dy, K.mini ? 5.6 : 4.6, i < (K.mini ? 3 : 5) ? (h % 2 ? "#e2683a" : "#e8743a") : "#f08a44"); }); });
+    // the front leaves over the stalk bases
+    s += lf(70, -150, 34, 1, 16) + lf(70, -30, 34, -1, -16) + lf(64, -104, 30, 1, 4) + lf(76, -78, 30, -1, -4) + lf(50, -170, 28, 1, 14) + lf(90, -10, 28, -1, -14) + lf(70, -90, 24, 1, 0);
+    return s + S.front(18, 3, 70);
   });
 
   // ================================================================== 25. Wax plant
