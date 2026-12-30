@@ -276,7 +276,7 @@
     if (h) say = h <= T ? "That rock is under the tide now." : `That rock goes under as the tide rises to ${T + 1}. The crab needs a rock taller than that.`;
     else if (p.cur[n] !== "." && p.cur[n] === Tide.BACK[d]) say = "That current flows the other way: the crab can't swim against it.";
     else if (p.cur[n] !== ".") say = "That current would carry the crab to a rock that's going under.";
-    else say = "That's open water: hermit crabs don't swim.";
+    else say = "That's open water: this crab doesn't swim.";
     tip(say, 3200);
     wobble(n);
   }

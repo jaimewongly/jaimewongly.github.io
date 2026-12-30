@@ -1,6 +1,6 @@
 /* Tide Pools: the rules, the puzzle maker and the solver.
  *
- * The rules. A grid of rocks (each with a height) and open water. A hermit crab starts on its home rock, the highest.
+ * The rules. A grid of rocks (each with a height) and open water. A crab starts on its home rock, the highest.
  * Every step the crab takes, the tide rises one level. A rock whose height is at or below the tide is under water. The
  * crab steps to a rock next to it (up, down, left or right), and the tide rises as it lands, so it can only land on a
  * rock taller than the tide after the step: with the tide at T, rocks of height T + 1 go under with the next step
