@@ -18,6 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
     /* Big Top Meadow: the plain house plate over the bunting, with one small pennant waving at its corner */
@@ -45,13 +46,9 @@
   <div id="app">
     <!-- the top: just the size and the difficulty, like Little Constellations (endless only, 2026-12-27) -->
     <nav class="tabs" id="sizes" aria-label="Board size"></nav>
-    <nav class="tabs small" id="diffs" aria-label="Difficulty"></nav>
-
-    <div class="status">
-      <div class="timer" id="timer" title="Time" aria-label="Time"></div>
-      <div class="pill" id="best-pill"><span class="lbl">best</span> <b id="best">–</b></div>
-      <div class="pill"><span class="lbl">show</span> <b id="num">1</b></div>
-    </div>
+    <!-- house rule (consistency pass 2026-12-30): New at the left end of the difficulty row, then one status strip -->
+    <div class="tabs small diffrow"><button class="tab hs-new" id="new-btn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button><nav class="tabs small" id="diffs" aria-label="Difficulty"></nav></div>
+    <div class="hs-strip" id="strip"><div class="hs-left"><span class="hs-chip" id="num"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
 
     <main class="board-wrap" id="board-wrap">
       <div class="bwrap" id="bwrap"></div>
@@ -64,9 +61,8 @@
 
     <div class="controls" id="controls">
       <button class="btn" id="undo-btn" aria-label="Undo"><i data-hi="undo"></i><span class="bt"> Undo</span></button>
-      <button class="btn" id="hint-btn"><i data-hi="hint"></i> Hint</button>
-      <button class="btn" id="restart-btn">Restart</button>
-      <button class="btn" id="new-btn">New show</button>
+      <button class="btn" id="hint-btn"><i data-hi="hint"></i>Hint</button>
+      <button class="btn" id="restart-btn"><i data-hi="restart"></i>Restart</button>
       <button class="btn round balloon" id="balloon-btn" aria-label="Release balloons" title="Balloons!"><i data-hi="balloon"></i></button>
     </div>
 
@@ -85,7 +81,7 @@
       <div class="rules" id="rules"></div>
       <p class="small-print">Every puzzle has exactly one answer, and you can always reach it by logic alone. No guessing needed.</p>
       <p class="small-print"><b><i data-hi="hint"></i> Hint</b> puts one square right for you: it fixes a mistake first, or shows a square the rules decide.</p>
-      <p class="small-print"><b><i data-hi="endless"></i> New show</b> makes a brand-new one every time, still with one answer and no guessing. Each size and difficulty keeps its own best time.</p>
+      <p class="small-print"><b><i data-hi="plus"></i> New</b> makes a brand-new one every time, still with one answer and no guessing. Each size and difficulty keeps its own best time.</p>
       <button class="btn primary" data-close>Let's go!</button>
     </div>
   </div>
@@ -100,7 +96,16 @@
         <span><b>Show mistakes</b>: tickets turn green when a row or column is just right and red when it has too many tents; touching tents turn pink.</span></label>
       <label class="toggle"><input type="checkbox" id="opt-sound"><span class="knob"></span>
         <span><b>Sound</b>: soft pops, rustles and a little circus tune.</span></label>
-      <button class="btn primary" data-close>Done</button>
+      <button class="btn primary" id="settings-done" data-close>Done</button>
+    </div>
+  </div>
+
+  <!-- New, when the meadow has tents or grass of yours on it -->
+  <div class="modal" id="new-ask" role="dialog" aria-modal="true" aria-labelledby="ask-title" hidden>
+    <div class="sheet ask">
+      <h2 id="ask-title">Start a new show?</h2>
+      <p>The tents and grass on this meadow will be cleared away.</p>
+      <div class="wbtns"><button class="btn" data-close>Keep playing</button><button class="btn primary" id="ask-yes">New show</button></div>
     </div>
   </div>
 
@@ -120,6 +125,7 @@
 
   <script src="../house/js/house-kit.js?v=20261229care"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="../house/js/trees.js?v=20261225"></script>
   <script src="js/mascots.js?v=20261223ruff"></script>
   <script src="js/art.js?v=20261229fixb"></script>
