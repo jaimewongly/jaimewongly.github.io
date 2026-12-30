@@ -165,7 +165,7 @@
     drawMarks();
   }
   // big: the win show's close-up (the crab grows on its home rock so its new shell can be seen)
-  function crabSize(big) { if (big) board.insertBefore(layers.crab, layers.fx); const g = layers.crab.querySelector(".crab-g"); g.setAttribute("transform", big ? "translate(2 -24) scale(1.3)" : "translate(4 0) scale(0.82)"); }
+  function crabSize(big) { if (big) board.insertBefore(layers.crab, layers.fx); const g = layers.crab.querySelector(".crab-g"); g.setAttribute("transform", big ? "translate(12 -30) scale(1.24)" : "translate(4 0) scale(0.82)"); }
   function placeCrab(i, look, mood) {
     const [x, y] = geo.at(i);
     layers.crab.querySelector(".crab-pos").style.transform = `translate(${x}px, ${y}px)`;
