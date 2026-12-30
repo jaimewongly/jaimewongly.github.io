@@ -300,6 +300,7 @@
     G.ask = pick(T[G.pack].asks);
     $("menu").hidden = true; $("game").hidden = false;
     closeEnd();
+    if (window.SETTING) SETTING.show(G.pack);
     drawStrip(); hintLine(); fit();
     window.scrollTo(0, 0);
     if (!S.seenHelp) openHelp();
@@ -318,6 +319,7 @@
     if (G) persist();
     if (show) show.skip();
     closeEnd(); G = null;
+    if (window.SETTING) SETTING.hide();
     $("game").hidden = true; $("menu").hidden = false; drawMenu(); window.scrollTo(0, 0);
   }
   $("menuBtn").addEventListener("click", toMenu);
@@ -391,6 +393,8 @@
       if (!(b.ok && (!a.ok || b.cell >= a.cell + 3))) { trayK = 0.6; search(); }
     }
     fitCap = 999; fitGrow = 0;
+    // the lunch's table and the things on it, laid out round the box as it is now
+    if (window.SETTING) SETTING.place();
   }
   window.addEventListener("resize", () => { if (G && !drag && !kb) fit(); drawPhotos(); });
 
@@ -412,6 +416,7 @@
     $("undoBtn").disabled = !G.undo.length || G.won;
     $("clearBtn").disabled = !G.pieces.some((p) => p.on) || G.won;
     $("hintBtn").disabled = G.won;
+    if (window.SETTING) SETTING.check();
   }
 
   // ---------------- moves ----------------

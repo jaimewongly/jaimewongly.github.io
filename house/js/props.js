@@ -1373,3 +1373,309 @@
     },
   });
 })();
+
+/* ---------- group L: the lunch table (tea bowl, drink glass, squeeze bottle, balloon, onggi, steamer, cactus,
+ * herb bowl, bread basket, oil bottle, cake stand) ----------
+ * Drawn for Snug Lunch's table settings (2026-12-29): a few small things on the table round each kind of lunch, so the
+ * Italian lunch sits by a bread basket and the dim sum by a steamer. Side view, standing on the base point like every
+ * prop; flat fills, light from the upper left, no faces, no labels with words or brands, never pure white. */
+(function () {
+  "use strict";
+  const H = window.HOUSE_PROPS, O = H.P.O;
+  const r1 = (n) => Math.round(n * 100) / 100;
+  const floor = (rx) => `<ellipse cx="0" cy="-.3" rx="${rx}" ry="1.5" fill="#5a3e2a" opacity=".14"/>`;
+  // a five-petal blossom of five round dots round a centre (for painted china and the cactus flower)
+  const blossom = (x, y, r, c, mid) => [0, 72, 144, 216, 288].map((a) => { const t = (a - 90) * Math.PI / 180; return `<circle cx="${r1(x + Math.cos(t) * r)}" cy="${r1(y + Math.sin(t) * r)}" r="${r1(r * .72)}" fill="${c}"/>`; }).join("") + `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r * .55)}" fill="${mid}"/>`;
+
+  // ---------- the tea bowl: a squat handleless bowl of tea ----------
+  const BOWLS = [
+    { b: "#a9c9b4", s: "#8db29a", l: "#c4dccb", tea: "#b8c36a", teaL: "#cfd88a", deco: "wave", dc: "#6f9a80" },        // celadon, green tea
+    { b: "#e0c29a", s: "#c9a47a", l: "#efd8b8", tea: "#d68f2e", teaL: "#eab05a", deco: "band", dc: "#a8764e" },        // pale clay, honey-amber barley tea
+    { b: "#f2ead8", s: "#dcd0b6", l: "#fbf5e8", tea: "#e8cf80", teaL: "#f2dfa0", deco: "plum", dc: "#7d97b5" },        // cream porcelain, pale jasmine tea
+  ];
+  H.add("tea-bowl", {
+    variants: 3, line: 1.6,
+    about: "a squat handleless tea bowl, wider than tall, on a little foot ring (celadon with green tea, pale clay with honey-amber barley tea, cream porcelain with a blue blossom and pale jasmine tea)",
+    source: "new (2026-12-29), for Snug Lunch's tables; glazes from the house mug and teacup",
+    draw(v, k) {
+      const { ol, ink } = k, c = BOWLS[v];
+      const body = "M-13,-17 C-13,-9.4 -9.4,-3.6 -5,-2.8 H5 C9.4,-3.6 13,-9.4 13,-17 Z";
+      let s = floor(12) + `<path d="M-5,-3.2 L-5.6,0 H5.6 L5,-3.2 Z" fill="${c.s}" ${ol(1.2)}/>` + `<path d="${body}" fill="${c.b}"/>` +
+        `<path d="M13,-17 C13,-9.4 9.4,-3.6 5,-2.8 H2.8 C6.8,-4.4 9.6,-9.4 9.8,-17 Z" fill="${c.s}"/>`;
+      if (c.deco === "wave") s += `<path d="M-11.4,-11.6 C-9,-13.8 -7,-9.6 -4.4,-11.6 C-2,-13.6 0,-9.6 2.6,-11.6 C5,-13.6 7,-9.6 9.6,-11.6 C10.4,-12.2 11,-12.2 11.6,-11.8" ${ink(c.dc, 1.2)}/>`;
+      if (c.deco === "band") s += `<path d="M-12.8,-14.2 C-6,-12.6 6,-12.6 12.8,-14.2" ${ink(c.dc, 1.4)}/>`;
+      if (c.deco === "plum") s += blossom(-4, -9.6, 1.9, c.dc, "#e8b33a") + blossom(2.6, -7.6, 1.2, c.dc, "#e8b33a");
+      s += `<path d="M-10.6,-13.6 C-10.2,-10 -8.6,-7 -6.4,-5.4" ${ink(c.l, 1.5)}/>` +
+        `<path d="${body}" fill="none" ${ol()}/>` +
+        `<ellipse cx="0" cy="-17" rx="13" ry="3" fill="${c.l}" ${ol(1.4)}/>` +
+        `<ellipse cx="0" cy="-16.7" rx="10.8" ry="2.1" fill="${c.tea}"/><path d="M-7,-17.2 C-4.6,-18 -2,-18.1 .4,-17.9" ${ink(c.teaL, 1)}/>`;
+      return s;
+    },
+  });
+
+  // ---------- the drink glass: a tumbler with a drink in it ----------
+  const GLASS = { b: "#dfeceb", s: "#c6dad9", l: "#f1f7f5", base: "#d2e3e2" };
+  const DRINKS = [
+    { name: "orange juice", c: "#f2a83a", s: "#dc8f28", l: "#f8c46a", top: -24, garnish: "orange" },
+    { name: "lemonade", c: "#f4e08a", s: "#e2c96a", l: "#f9eeb0", top: -23, ice: true, straw: "#e9846f", garnish: "lemon" },
+    { name: "watermelon cooler", c: "#f2938c", s: "#e07870", l: "#f8b4ae", top: -23, ice: true, straw: "#8fd3bd", garnish: "melon" },
+    { name: "strawberry milkshake", c: "#f6c8c8", s: "#e8aeb0", l: "#fbdcda", top: -28, straw: "#8fd3bd", garnish: "cream" },
+    { name: "iced coffee with condensed milk", c: "#6e4630", s: "#5a3826", l: "#8a5a3a", top: -22, ice: true, milk: "#f1e2c2", spoon: true },
+  ];
+  // the glass's inner wall at height y: it narrows from 10.4 at the rim (-30) to 8 at the foot (-1.6)
+  const gx = (y, inset) => r1(10.4 - (y + 30) / 28.4 * 2.4 - inset);
+  H.add("drink-glass", {
+    variants: 5, line: 1.6,
+    about: "a glass tumbler with a drink: orange juice with an orange slice, lemonade with ice and a lemon, a pink watermelon cooler with ice and a watermelon wedge, a strawberry milkshake with cream and a cherry, an iced coffee over condensed milk with a long spoon",
+    source: "new (2026-12-29), for Snug Lunch's tables",
+    draw(v, k) {
+      const { ol, ink } = k, d = DRINKS[v];
+      const glass = "M-10.4,-30 L-8,-1.6 C-7.9,-.6 -7.2,0 -6.2,0 H6.2 C7.2,0 7.9,-.6 8,-1.6 L10.4,-30 Z";
+      const top = d.top, bot = -3.4;
+      const liquid = (y0, y1, f) => `<path d="M${-gx(y0, 1.2)},${y0} L${-gx(y1, 1.2)},${y1} H${gx(y1, 1.2)} L${gx(y0, 1.2)},${y0} Z" fill="${f}"/>`;
+      let s = floor(10.5);
+      // the straw or spoon stands in the drink, behind the glass's front
+      if (d.straw) s += `<path d="M1.6,-6 L5,-33.6 Q5.4,-36 7.6,-36.6 L11.6,-37.6" fill="none" stroke="${O}" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M1.6,-6 L5,-33.6 Q5.4,-36 7.6,-36.6 L11.6,-37.6" fill="none" stroke="${d.straw}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>`;
+      if (d.spoon) s += `<path d="M2.4,-6 L6.6,-37" fill="none" stroke="${O}" stroke-width="3" stroke-linecap="round"/><path d="M2.4,-6 L6.6,-37" fill="none" stroke="#c9c4cc" stroke-width="1.4" stroke-linecap="round"/>`;
+      s += `<path d="${glass}" fill="${GLASS.b}"/>`;
+      if (d.milk) s += liquid(top, -9, d.c) + liquid(-9, bot, d.milk) + `<path d="M${-gx(-9, 1.2)},-9 H${gx(-9, 1.2)}" ${ink(d.s, .8)}/>`;
+      else s += liquid(top, bot, d.c);
+      s += `<path d="M${gx(top, 4)},${top} L${gx(bot, 3.6)},${bot} H${gx(bot, 1.2)} L${gx(top, 1.2)},${top} Z" fill="${d.milk ? d.s : d.s}" opacity="${d.milk ? .55 : 1}"/>`;
+      // ice cubes bobbing at the top
+      if (d.ice) s += [[-4.4, top - .4, -14], [2, top + .6, 10], [-1, top + 4.6, 24]].map(([x, y, r], i) => `<rect x="${r1(x - 2.8)}" y="${r1(y - 2.8)}" width="5.6" height="5.6" rx="1.4" transform="rotate(${r} ${x} ${y})" fill="#eef5f3" opacity="${i === 2 ? .75 : 1}" ${ol(.8)}/>`).join("");
+      s += `<ellipse cx="0" cy="${top}" rx="${gx(top, 1.2)}" ry="1.5" fill="${d.l}"/>`;
+      if (d.ice) s += [[-4.4, top - .4, -14], [2, top + .6, 10]].map(([x, y, r]) => `<rect x="${r1(x - 2.8)}" y="${r1(y - 2.8)}" width="5.6" height="5.6" rx="1.4" transform="rotate(${r} ${x} ${y})" fill="#eef5f3" ${ol(.8)}/>`).join("");
+      // the glass's thick foot, its shine and its outline, then the rim
+      s += `<path d="M-7.85,-3.2 L-8,-1.6 C-7.9,-.6 -7.2,0 -6.2,0 H6.2 C7.2,0 7.9,-.6 8,-1.6 L7.85,-3.2 Z" fill="${GLASS.base}"/><path d="M-7.6,-3.3 H7.6" ${ink(GLASS.s, .9)}/>` +
+        `<path d="M-8.4,-26.4 L-6.6,-6.4" ${ink(GLASS.l, 1.6)}/><path d="M-5.6,-26.6 L-5.2,-21.6" ${ink(GLASS.l, 1)}/>` +
+        `<path d="${glass}" fill="none" ${ol()}/><ellipse cx="0" cy="-30" rx="10.4" ry="2.1" fill="none" ${ol(1.2)}/>`;
+      if (d.garnish === "orange" || d.garnish === "lemon" || d.garnish === "lime") {
+        const g = { orange: ["#f2a83a", "#f8cf88", "#dc8f28"], lemon: ["#f2d45a", "#f8e8a0", "#d9b83a"], lime: ["#8cbc52", "#d6e8a8", "#6e9a3e"] }[d.garnish];
+        // a slice cut to the middle, sat over the rim
+        s += `<g transform="translate(-8.6 -29.4) rotate(-18)"><path d="M-5.6,0 A5.6,5.6 0 0 1 5.6,0 Z" fill="${g[0]}" ${ol(1.1)}/><path d="M-4.2,-.1 A4.2,4.2 0 0 1 4.2,-.1 Z" fill="${g[1]}"/>` +
+          `<path d="M0,-.2 L0,-3.8 M0,-.2 L-2.8,-2.6 M0,-.2 L2.8,-2.6" ${ink(g[2], .6)}/></g>`;
+      }
+      if (d.garnish === "melon") {
+        // a little watermelon wedge over the rim: green rind, pale band, pink flesh, three seeds
+        s += `<g transform="translate(-8.4 -29.6) rotate(-14)"><path d="M-6,0 A6,6 0 0 0 6,0 Z" transform="scale(1 -1)" fill="#6e9a3e" ${ol(1.1)}/>` +
+          `<path d="M-4.9,-.1 A4.9,4.9 0 0 1 4.9,-.1 Z" fill="#e8f0c8"/><path d="M-4.1,-.1 A4.1,4.1 0 0 1 4.1,-.1 Z" fill="#f2786e"/>` +
+          `<ellipse cx="-1.8" cy="-1.6" rx=".45" ry=".7" fill="#4a3a30"/><ellipse cx=".4" cy="-2.6" rx=".45" ry=".7" fill="#4a3a30"/><ellipse cx="2.2" cy="-1.3" rx=".45" ry=".7" fill="#4a3a30"/></g>`;
+      }
+      if (d.garnish === "cream") {
+        s += `<path d="M-9.4,-29.6 C-10.4,-33.6 -6.6,-36 -4,-35 C-3,-38.4 2.6,-38.8 3.8,-35.4 C6.8,-36.4 10.6,-33.8 9.4,-29.6 C3,-28.2 -3,-28.2 -9.4,-29.6 Z" fill="#fbf1e1" ${ol(1.3)}/>` +
+          `<path d="M-6.8,-31.6 C-5.6,-32.8 -4,-33 -2.6,-32.6 M1,-33.6 C2.4,-34.4 4,-34 5,-33" ${ink("#ead8be", 1)}/>` +
+          `<path d="M.2,-38 C.6,-40 1.8,-40.6 3,-40.8" fill="none" stroke="#6e8a3e" stroke-width="1" stroke-linecap="round"/><circle cx="0" cy="-37.6" r="2.4" fill="#c8323c" ${ol(1)}/><path d="M-1.2,-38.4 C-.9,-39 -.4,-39.2 0,-39.2" ${ink("#e87a80", .7)}/>`;
+      }
+      return s;
+    },
+  });
+
+  // ---------- the squeeze bottle: a plain diner sauce bottle ----------
+  const SQUEEZE = [["#d9574a", "#b8443a", "#e8806f", "#c04a3e"], ["#e8b33a", "#c99a2a", "#f2cc6a", "#d6a22e"]];
+  H.add("squeeze-bottle", {
+    variants: 2, line: 1.6,
+    about: "a plain diner squeeze bottle with a pointed nozzle cap (tomato red, mustard yellow); no label words",
+    source: "new (2026-12-29), for Snug Lunch's comfort-food table",
+    draw(v, k) {
+      const { ol, ink } = k, [b, s2, l, cap] = SQUEEZE[v];
+      const body = "M-6.8,-23.6 C-6.8,-26.4 -5,-27.6 -3.4,-27.6 H3.4 C5,-27.6 6.8,-26.4 6.8,-23.6 V-2.6 C6.8,-1 5.6,0 4,0 H-4 C-5.6,0 -6.8,-1 -6.8,-2.6 Z";
+      return floor(7.6) + `<path d="${body}" fill="${b}"/><path d="M6.8,-23.6 V-2.6 C6.8,-1 5.6,0 4,0 H2.6 C3.8,-.6 4.4,-1.8 4.4,-3.6 V-23 C4.4,-25 3.8,-26.6 2.6,-27.6 H3.4 C5,-27.6 6.8,-26.4 6.8,-23.6 Z" fill="${s2}"/>` +
+        `<path d="M-4.8,-22.6 V-6" ${ink(l, 1.6)}/><path d="M-6.4,-3.4 H6.4" ${ink(s2, .9)}/>` +
+        `<path d="${body}" fill="none" ${ol()}/>` +
+        // a cream oval label with a little drop on it (no words)
+        `<ellipse cx="0" cy="-13.4" rx="4.6" ry="5.4" fill="#f4e6cf" ${ol(1.1)}/><path d="M0,-17 C1.6,-14.8 2.4,-13.6 2.4,-12.4 C2.4,-11 1.3,-10.2 0,-10.2 C-1.3,-10.2 -2.4,-11 -2.4,-12.4 C-2.4,-13.6 -1.6,-14.8 0,-17 Z" fill="${b}"/>` +
+        `<rect x="-4.6" y="-30.8" width="9.2" height="3.6" rx="1" fill="${cap}" ${ol(1.3)}/><path d="M-3,-28.6 H3" ${ink(l, .8)}/>` +
+        `<path d="M-2.8,-30.8 L-.7,-37.6 H.7 L2.8,-30.8 Z" fill="${cap}" ${ol(1.3)}/><path d="M-1.4,-31.6 L-.4,-35.4" ${ink(l, .8)}/>`;
+    },
+  });
+
+  // ---------- the balloon: a fair balloon tied to a little weight ----------
+  const BALLOONS = [["#e9846f", "#d0664f", "#f4a892"], ["#8fb8d8", "#6f98bd", "#b4d0e6"], ["#e8b33a", "#cc962a", "#f2cc6a"]];
+  H.add("balloon", {
+    variants: 3, line: 1.6,
+    about: "a round party balloon with a knot, its string tied to a little cloth sandbag on the table (coral, sky blue, marigold)",
+    source: "new (2026-12-29), for Snug Lunch's fair-food table",
+    draw(v, k) {
+      const { ol, ink } = k, [b, s2, l] = BALLOONS[v];
+      const shape = "M0,-40 C5.6,-40 9.2,-35.4 9.2,-30.2 C9.2,-24.8 4.8,-20.6 0,-19.8 C-4.8,-20.6 -9.2,-24.8 -9.2,-30.2 C-9.2,-35.4 -5.6,-40 0,-40 Z";
+      return floor(5) + `<path d="M0,-18.4 C-1.8,-15 1.8,-11.6 0,-8.2 C-1.2,-6.2 .4,-5.4 0,-4.4" fill="none" stroke="${O}" stroke-width=".9" stroke-linecap="round"/>` +
+        `<path d="M-4,-.9 C-4.4,-3 -3,-4.4 -1.2,-4.8 L-1.6,-5.8 H1.6 L1.2,-4.8 C3,-4.4 4.4,-3 4,-.9 C3.8,-.2 3.2,0 2.4,0 H-2.4 C-3.2,0 -3.8,-.2 -4,-.9 Z" fill="#b9855a" ${ol(1.1)}/>` +
+        `<path d="M-1.6,-4.9 H1.6" stroke="${b}" stroke-width="1.3" stroke-linecap="round"/><path d="M-2.6,-3.2 C-3,-2.4 -3,-1.6 -2.8,-1" ${ink("#d0a378", .8)}/>` +
+        `<path d="${shape}" fill="${b}"/><path d="M9.2,-30.2 C9.2,-24.8 4.8,-20.6 0,-19.8 C3,-21.6 5.8,-25 6.2,-29.6 C6.6,-33.8 5,-37.4 2.6,-39.6 C6.6,-38.6 9.2,-34.8 9.2,-30.2 Z" fill="${s2}"/>` +
+        `<path d="M-5.8,-31.6 C-5.6,-34.4 -4,-36.6 -1.8,-37.4" ${ink(l, 1.8)}/>` +
+        `<path d="${shape}" fill="none" ${ol()}/><path d="M-1.6,-18.2 L0,-20.2 L1.6,-18.2 Z" fill="${b}" ${ol(1.1)}/>`;
+    },
+  });
+
+  // ---------- the onggi: a Korean earthenware crock with its lid ----------
+  H.add("onggi", {
+    variants: 1, line: 1.6,
+    about: "a round brown earthenware crock (onggi) with a thick rolled rim, a wide lid and a finger-swiped wave band round its shoulder",
+    source: "new (2026-12-29), for Snug Lunch's Korean BBQ table",
+    draw(v, k) {
+      const { ol, ink } = k, b = "#8a5a3a", s2 = "#6e4630", l = "#a8764e";
+      const body = "M-8.6,-25.2 C-14.4,-23.8 -16.4,-18 -15.6,-12.6 C-15,-7.2 -11.4,-2.2 -7.6,-.6 C-7,-.2 -6.4,0 -5.6,0 H5.6 C6.4,0 7,-.2 7.6,-.6 C11.4,-2.2 15,-7.2 15.6,-12.6 C16.4,-18 14.4,-23.8 8.6,-25.2 Z";
+      let wave = "M-14.4,-18.4";
+      for (let i = 0; i < 8; i++) { const x0 = -14.4 + i * 3.6; wave += ` Q${r1(x0 + 1.8)},${i % 2 ? -16.4 : -20.4} ${r1(x0 + 3.6)},-18.4`; }
+      return floor(14) + `<path d="${body}" fill="${b}"/>` +
+        `<path d="M8.6,-25.2 C14.4,-23.8 16.4,-18 15.6,-12.6 C15,-7.2 11.4,-2.2 7.6,-.6 C7,-.2 6.4,0 5.6,0 H3.6 C8.4,-2.6 12,-7.6 12.4,-13 C12.8,-18 11.2,-22.6 7.4,-25 Z" fill="${s2}"/>` +
+        `<path d="M-12.8,-14 C-13.2,-10.6 -12.4,-7.4 -10.8,-5" ${ink(l, 1.8)}/>` +
+        `<path d="${wave}" ${ink("#c8a07a", 1)}/>` +
+        `<path d="${body}" fill="none" ${ol()}/>` +
+        `<rect x="-10" y="-28.4" width="20" height="3.8" rx="1.9" fill="${l}" ${ol(1.3)}/><path d="M-8,-27.4 H5" ${ink("#c08e62", .8)}/>` +
+        `<path d="M-12.4,-27.8 C-12.4,-32.6 12.4,-32.6 12.4,-27.8 Z" fill="${b}" ${ol(1.3)}/><path d="M-8.4,-29.4 C-5.4,-31 -1.8,-31.2 1.4,-31.2" ${ink(l, 1.1)}/>` +
+        `<ellipse cx="0" cy="-31.6" rx="3.6" ry="1.6" fill="${s2}" ${ol(1.1)}/>`;
+    },
+  });
+
+  // ---------- the bamboo steamer: two baskets and a lid ----------
+  H.add("steamer", {
+    variants: 1, line: 1.6,
+    about: "a stack of two round bamboo steamer baskets with a domed woven lid, bound with cane at each rim",
+    source: "new (2026-12-29), for Snug Lunch's dim sum table; colours from the steamer-tray box",
+    draw(v, k) {
+      const { ol, ink } = k, b = "#e3c08a", s2 = "#c99a5e", l = "#f0d6a6", band = "#b9874e";
+      const tier = (y0, y1) => `<path d="M-16,${y0} V${y1 - 2} C-16,${y1 - .8} -15,${y1} -13.6,${y1} H13.6 C15,${y1} 16,${y1 - .8} 16,${y1 - 2} V${y0} Z" fill="${b}" ${ol()}/>` +
+        `<path d="M12,${y0 + .6} V${y1 - .4} M13.6,${y0 + .6} V${y1 - .6}" ${ink(s2, 1.2)}/><path d="M-13.6,${y0 + 2} V${y1 - 2}" ${ink(l, 1.4)}/>` +
+        `<rect x="-16.6" y="${y0 - .2}" width="33.2" height="2.8" rx="1.2" fill="${band}" ${ol(1.1)}/>` +
+        [-9, -1, 7].map((x) => `<path d="M${x},${y0 + .4} v1.8" ${ink("#8a6a3e", .8)}/>`).join("");
+      return floor(16) + tier(-9.6, 0) + tier(-19.2, -9.6) +
+        `<path d="M-15.4,-19.2 C-15.4,-25.4 -8.4,-27.8 0,-27.8 C8.4,-27.8 15.4,-25.4 15.4,-19.2 Z" fill="${b}" ${ol()}/>` +
+        `<path d="M-10,-20 C-8.6,-23.4 -5,-25.4 -1,-25.8 M10.6,-20 C9.6,-23 7.6,-24.6 5,-25.4" ${ink(s2, .9)}/><path d="M-12.6,-21.4 C-11.6,-23.6 -9.6,-25 -7,-25.8" ${ink(l, 1.2)}/>` +
+        `<rect x="-16" y="-20.4" width="32" height="2.6" rx="1.2" fill="${band}" ${ol(1.1)}/>` +
+        `<path d="M-3.4,-27.6 C-3.4,-30 3.4,-30 3.4,-27.6 Z" fill="${band}" ${ol(1.1)}/>`;
+    },
+  });
+
+  // ---------- the cactus: a little potted cactus in flower ----------
+  H.add("cactus", {
+    variants: 1, line: 1.6,
+    about: "a little column cactus with two arms and a coral flower, in a terracotta pot",
+    source: "new (2026-12-29), for Snug Lunch's taco table",
+    draw(v, k) {
+      const { ol, ink } = k, g = "#6e9a52", gd = "#4f7a45", gl = "#97b872", [t, td, tl] = H.P.terracotta;
+      const cactus = "M-4,-15 V-30.4 C-4,-35.6 4,-35.6 4,-30.4 V-15 Z";
+      const armL = "M-3.8,-20.6 H-6.6 C-8.4,-20.6 -9.6,-21.8 -9.6,-23.6 V-27.4 C-9.6,-29.6 -6.6,-29.6 -6.6,-27.4 V-23.8 H-3.8 Z";
+      const armR = "M3.8,-23.4 H6.4 C8.2,-23.4 9.4,-24.6 9.4,-26.4 V-29 C9.4,-31.2 6.4,-31.2 6.4,-29 V-26.6 H3.8 Z";
+      return floor(9.5) + `<path d="${armL}" fill="${g}" ${ol(1.3)}/><path d="${armR}" fill="${g}" ${ol(1.3)}/>` +
+        `<path d="${cactus}" fill="${g}"/><path d="M1.6,-15 V-31 C1.6,-33 .8,-34 0,-34.4 C2.6,-34.4 4,-32.8 4,-30.4 V-15 Z" fill="${gd}"/><path d="M-2.2,-17 V-30.6" ${ink(gl, 1.2)}/>` +
+        `<path d="${cactus}" fill="none" ${ol()}/>` +
+        [[-1.4, -27], [1.2, -23], [-1.2, -19.4], [1.4, -30.6], [-7.8, -25.8], [7.8, -27.4]].map(([x, y]) => `<path d="M${x},${y} l.6,-.6" ${ink("#efe4cc", .7)}/>`).join("") +
+        blossom(0, -35.4, 1.8, "#e9846f", "#f2cc6a") +
+        `<path d="M-8.6,-15 L-6.8,-1.2 C-6.6,-.4 -6,0 -5.2,0 H5.2 C6,0 6.6,-.4 6.8,-1.2 L8.6,-15 Z" fill="${t}" ${ol()}/>` +
+        `<path d="M5.6,-14.4 L4.4,-1 H5.2 C6,0 6.6,-.4 6.8,-1.2 L8.4,-14.4 Z" fill="${td}"/>` +
+        `<rect x="-10" y="-18" width="20" height="3.8" rx="1" fill="${tl}" ${ol(1.3)}/><path d="M-8.4,-16.6 H4" ${ink("#eab090", .9)}/>`;
+    },
+  });
+
+  // ---------- the herb bowl: a bowl of fresh herbs with a lime wedge ----------
+  H.add("herb-bowl", {
+    variants: 1, line: 1.6,
+    about: "a blue-rimmed bowl heaped with fresh herb sprigs (basil, mint and long leaves) and a lime wedge",
+    source: "new (2026-12-29), for Snug Lunch's Vietnamese table",
+    draw(v, k) {
+      const { ol, ink } = k;
+      const leaf = (x, y, a, l, w, f, rib) => `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M0,0 C${-w},${r1(-l * .3)} ${r1(-w * .8)},${r1(-l * .8)} 0,${-l} C${r1(w * .8)},${r1(-l * .8)} ${w},${r1(-l * .3)} 0,0 Z" fill="${f}" ${ol(.9)}/><path d="M0,-.6 V${r1(-l + 1.4)}" ${ink(rib, .6)}/></g>`;
+      const G1 = "#6e9a52", G2 = "#4f7a45", G3 = "#97b872", RIB = "#3d6b33";
+      let s = floor(15);
+      // the herbs, back to front
+      s += leaf(-7, -11, -40, 12, 3.4, G2, "#2f5a2a") + leaf(6, -11, 38, 12.6, 3.4, G2, "#2f5a2a") + leaf(0, -11, -4, 16, 3.2, G1, RIB) +
+        leaf(-3, -11, -22, 13, 4.6, G3, G1) + leaf(3.4, -11, 18, 13.4, 4.4, G1, RIB) + leaf(-10, -11, -62, 9, 3.6, G3, G1) + leaf(10, -11, 64, 9, 3.4, G1, RIB);
+      // the lime wedge tucked in at the right
+      s += `<g transform="translate(9 -13) rotate(28)"><path d="M-5,0 A5,5 0 0 1 5,0 Z" fill="#8cbc52" ${ol(1.1)}/><path d="M-3.8,-.1 A3.8,3.8 0 0 1 3.8,-.1 Z" fill="#d6e8a8"/><path d="M0,-.2 V-3.2 M0,-.2 L-2.4,-2.2 M0,-.2 L2.4,-2.2" ${ink("#6e9a3e", .55)}/></g>`;
+      // the bowl and its foot
+      s += `<path d="M-5.4,-1.6 L-6,0 H6 L5.4,-1.6 Z" fill="#dcd0b6" ${ol(1.2)}/>` +
+        `<path d="M-15.6,-12.6 C-14.8,-5.4 -8.4,-1.4 0,-1.4 C8.4,-1.4 14.8,-5.4 15.6,-12.6 Z" fill="#f2ead8" ${ol()}/>` +
+        `<path d="M15.4,-12 C14.6,-5.6 8.4,-1.6 0,-1.6 C6,-2.6 10.8,-6.4 11.8,-12 Z" fill="#dcd0b6"/>` +
+        `<path d="M-15.2,-11 C-8,-8.6 8,-8.6 15.2,-11" ${ink("#7d97b5", 1.6)}/>` +
+        `<path d="M-12.6,-9.4 C-11.4,-6.4 -9,-4.4 -6,-3.4" ${ink("#fbf5e8", 1.3)}/>` +
+        `<path d="M-15.6,-12.6 C-8,-14 8,-14 15.6,-12.6" fill="none" ${ol(1.2)}/>`;
+      return s;
+    },
+  });
+
+  // ---------- the bread basket: a baguette and a roll on a linen napkin ----------
+  H.add("bread-basket", {
+    variants: 1, line: 1.6,
+    about: "a low woven basket lined with a plain linen napkin, holding a baguette and a round roll",
+    source: "new (2026-12-29), for Snug Lunch's Italian table; the weave after sword-fern's basket",
+    draw(v, k) {
+      const { ol, ink } = k, w = "#d9a868", wd = "#b9874e", wl = "#ecc890", crust = "#d99a52", crustD = "#b8783a", crustL = "#eab874";
+      let s = floor(16);
+      // the baguette leaning back, then the roll in front of it
+      s += `<g transform="translate(2 -18) rotate(-24)"><rect x="-15" y="-4" width="30" height="8" rx="4" fill="${crust}" ${ol()}/><path d="M-12,2.4 H12" ${ink(crustD, 1)}/>` +
+        [-9, -3, 3, 9].map((x) => `<path d="M${x - 1.6},-1.6 L${x + 1.4},1" ${ink(crustL, 1.4)}/>`).join("") + `</g>`;
+      s += `<path d="M-13,-13 C-13,-19.6 -9.4,-22 -5.4,-22 C-1.4,-22 2.2,-19.6 2.2,-13 Z" fill="${crust}" ${ol()}/><path d="M-1,-13.4 C-.2,-17 -1.4,-19.8 -3.4,-21.2 C.4,-20.6 2.2,-17.6 2.2,-13.4 Z" fill="${crustD}"/>` +
+        `<path d="M-9.4,-19.2 C-8.2,-17.6 -6.4,-17.4 -4.8,-18.6 M-6.2,-21.6 C-5.6,-20 -4.4,-19.2 -3,-19.4" ${ink(crustL, 1)}/>`;
+      // the napkin's corners over the rim
+      s += `<path d="M-16.6,-13 L-19.4,-6.4 L-12.4,-12.4 Z M16.6,-13 L19.6,-5.6 L12,-12.4 Z" fill="#efe4cc" ${ol(1.2)}/>`;
+      s += `<path d="M-15.8,-12.6 L-13,-1.6 C-12.7,-.5 -12,0 -11,0 H11 C12,0 12.7,-.5 13,-1.6 L15.8,-12.6 Z" fill="${w}" ${ol()}/>` +
+        `<path d="M10.4,-12.4 L9,-.2 H11 C12,0 12.7,-.5 13,-1.6 L15.6,-12.4 Z" fill="${wd}"/>` +
+        [-4.4, -8].map((y) => `<path d="M${-15 + (12.6 + y) * .25},${y} H${15 - (12.6 + y) * .25}" ${ink(wd, .8)}/>`).join("") +
+        [-10, -6, -2, 2, 6].map((x, i) => [[-12, -8.4], [-8, -4.6], [-4.2, -.8]].map(([y0, y1], j) => `<path d="M${r1(x + (i + j) % 2 * 2 + .4)},${y0 + .6} L${r1(x + (i + j) % 2 * 2 + .8)},${y1 - .4}" ${ink(wl, .9)}/>`).join("")).join("") +
+        `<rect x="-17" y="-15" width="34" height="3.4" rx="1.7" fill="${wl}" ${ol(1.3)}/><path d="M-14,-13.3 H12" ${ink(w, .8)}/>`;
+      return s;
+    },
+  });
+
+  // ---------- the oil bottle: olive oil with a cork and a sprig label ----------
+  H.add("oil-bottle", {
+    variants: 1, line: 1.6,
+    about: "a clear glass bottle of golden olive oil with a cork and a plain cream label with two olives and a leaf (no words)",
+    source: "new (2026-12-29), for Snug Lunch's Italian table",
+    draw(v, k) {
+      const { ol, ink } = k;
+      const bottle = "M-6.4,-19.6 C-6.4,-22.6 -2.8,-24 -2.4,-26.4 V-32 H2.4 V-26.4 C2.8,-24 6.4,-22.6 6.4,-19.6 V-2 C6.4,-.8 5.6,0 4.4,0 H-4.4 C-5.6,0 -6.4,-.8 -6.4,-2 Z";
+      return floor(7.5) + `<path d="${bottle}" fill="#e6eee4"/>` +
+        `<path d="M-5.8,-18.6 C-5.8,-20.4 -4.6,-21.4 -3.6,-22 H3.6 C4.6,-21.4 5.8,-20.4 5.8,-18.6 V-2.2 C5.8,-1.2 5.2,-.6 4.2,-.6 H-4.2 C-5.2,-.6 -5.8,-1.2 -5.8,-2.2 Z" fill="#e8c24a"/>` +
+        `<path d="M5.8,-18.6 V-2.2 C5.8,-1.2 5.2,-.6 4.2,-.6 H2.4 C3.4,-1.4 3.8,-2.6 3.8,-4 V-18 C3.8,-19.6 3.2,-21.2 2.4,-22 H3.6 C4.6,-21.4 5.8,-20.4 5.8,-18.6 Z" fill="#cfa632"/>` +
+        `<ellipse cx="0" cy="-21.9" rx="3.6" ry=".8" fill="#f2d670"/>` +
+        `<path d="M-4.6,-18 V-4" ${ink("#f6e3a0", 1.3)}/><path d="M-1,-31 V-25.6" ${ink("#f4f8f2", 1)}/>` +
+        `<path d="${bottle}" fill="none" ${ol()}/>` +
+        `<rect x="-5" y="-15.4" width="10" height="9" rx="1.4" fill="#f4e6cf" ${ol(1.1)}/>` +
+        // two olives and a leaf on the label
+        `<path d="M-.2,-12.4 C1,-14.4 3,-14.8 3.8,-14.2 C3,-12.8 1.4,-12.2 -.2,-12.4 Z" fill="#7d8f55"/>` +
+        `<ellipse cx="-1.6" cy="-9.8" rx="1.9" ry="2.3" fill="#5a6a3a"/><ellipse cx="1.8" cy="-9.4" rx="1.7" ry="2.1" fill="#7d8f45"/><path d="M-2.4,-10.8 l.5,-.5" ${ink("#8a9a5a", .6)}/>` +
+        `<rect x="-2.2" y="-35.6" width="4.4" height="4.4" rx="1" fill="#c9a47a" ${ol(1.1)}/><path d="M-1,-34.6 V-32.4" ${ink("#ddbe96", .8)}/>`;
+    },
+  });
+
+  // ---------- the salsa bowl: a terracotta bowl of tomato salsa with a tortilla chip ----------
+  H.add("salsa-bowl", {
+    variants: 1, line: 1.6,
+    about: "a low terracotta bowl of chunky tomato salsa with a tortilla chip dipped in it",
+    source: "new (2026-12-29), for Snug Lunch's taco table",
+    draw(v, k) {
+      const { ol, ink } = k, [t, td, tl] = H.P.terracotta;
+      const chip = (x, r) => `<g transform="translate(${x} -12) rotate(${r})"><path d="M-5.4,1 Q-1,-6 1.4,-10.4 Q3.6,-4 5.4,1 Z" fill="#eec46a" ${ol(1.2)}/><path d="M1.2,-6 L2.6,0" ${ink("#d9a648", .9)}/><circle cx="-1" cy="-3" r=".5" fill="#d9a648"/></g>`;
+      return floor(14) + chip(4, 28) +
+        `<ellipse cx="0" cy="-12.4" rx="12.6" ry="2.8" fill="#d9573c" ${ol(1.3)}/>` +
+        `<circle cx="-6" cy="-12.6" r="1.1" fill="#b8402c"/><circle cx="-1.4" cy="-11.6" r="1" fill="#f2e6c8"/><circle cx="3" cy="-12.8" r="1.1" fill="#8cbc52"/><circle cx="7" cy="-12" r="1" fill="#b8402c"/><circle cx="1" cy="-13.6" r=".9" fill="#e9846f"/>` +
+        `<path d="M-14,-12.6 C-13.4,-5.4 -8,-2.2 0,-2.2 C8,-2.2 13.4,-5.4 14,-12.6 C9,-10.6 -9,-10.6 -14,-12.6 Z" fill="${t}" ${ol()}/>` +
+        `<path d="M13.8,-12.4 C13.2,-5.6 8,-2.4 0,-2.4 C5.6,-3.4 9.6,-6.6 10.6,-11.6 Z" fill="${td}"/><path d="M-11.4,-9.6 C-10.4,-6.8 -8,-4.8 -5.4,-4" ${ink(tl, 1.3)}/>` +
+        `<path d="M-5,-2.6 L-5.6,0 H5.6 L5,-2.6 Z" fill="${td}" ${ol(1.2)}/>`;
+    },
+  });
+
+  // ---------- the cake stand: a footed stand with a little frosted cake ----------
+  H.add("cake-stand", {
+    variants: 1, line: 1.6,
+    about: "a mint footed cake stand holding a little round layer cake in pink frosting with cream drips and a strawberry",
+    source: "new (2026-12-29), for Snug Lunch's dessert table; mint from the bakery-box rim, the strawberry is the house strawberry",
+    draw(v, k) {
+      const { ol, ink } = k, m = "#a8dcc8", md = "#7fbfa9", ml = "#c4e8da";
+      let s = floor(9);
+      // the stand: a foot, a stem and the plate
+      s += `<path d="M-8,0 C-8,-2.6 -4.4,-3.6 -2.2,-4 V-10.6 H2.2 V-4 C4.4,-3.6 8,-2.6 8,0 Z" fill="${m}" ${ol()}/><path d="M1,-10.4 V-4.2 C3.6,-3.6 6,-2.6 6.6,-1" ${ink(md, 1)}/>` +
+        `<path d="M-18,-12.6 C-18,-10.8 -10,-9.8 0,-9.8 C10,-9.8 18,-10.8 18,-12.6 C18,-13.6 -18,-13.6 -18,-12.6 Z" fill="${m}" ${ol()}/>` +
+        `<path d="M-17.4,-12.2 C-10,-11.2 10,-11.2 17.4,-12.2" ${ink(ml, 1)}/>`;
+      // the cake: pink sides, a cream top dripping over, a strawberry on top
+      s += `<path d="M-11,-26.6 V-13.6 H11 V-26.6 Z" fill="#f6c8c8" ${ol()}/><path d="M7.6,-26.4 V-13.8 H10.8 V-26.4 Z" fill="#e8aeb0"/>` +
+        `<path d="M-11,-20 H11" ${ink("#fbf1e1", 1.4)}/><path d="M-9.6,-24 V-16" ${ink("#fbdcda", 1.3)}/>` +
+        `<path d="M-11.4,-26.6 C-11.4,-29.6 11.4,-29.6 11.4,-26.6 V-24.4 C10.6,-22.8 9.6,-22.8 9.2,-24.2 C8.6,-25.6 7.6,-25.2 7.2,-23.4 C6.8,-21.6 5.4,-21.6 5,-23.6 C4.6,-25 3.4,-25 3,-24 C2.4,-22.6 1.2,-22.8 .8,-24.2 C.4,-25.4 -1,-25.4 -1.4,-23.8 C-1.8,-22 -3.4,-22 -3.8,-23.8 C-4.2,-25.2 -5.4,-25.2 -5.8,-24.2 C-6.4,-22.8 -7.6,-22.8 -8,-24.2 C-8.4,-25.4 -9.6,-25.4 -10.2,-24 C-10.6,-23.2 -11.2,-23.4 -11.4,-24.4 Z" fill="#fbf1e1" ${ol(1.2)}/>` +
+        `<path d="M-6.4,-27.8 C-3,-28.6 1,-28.6 4.4,-28.2" ${ink("#fffaf0", 1)}/>` +
+        H.svg("strawberry", { x: 0, y: -27, size: 12 });
+      return s;
+    },
+  });
+})();

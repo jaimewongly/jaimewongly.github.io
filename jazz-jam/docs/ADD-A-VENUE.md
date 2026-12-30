@@ -33,7 +33,7 @@ The look id is the crate's band look (`lookOf()` in game.js: the genre id when `
    - `front`: the stage front, y 380 to 414. `over`: things standing on the stage edge.
    - `drapes: false, valance: false`: drop the lounge's drapes, valance and top rail.
 
-   **What shows:** the game shows y 48 to 404, but on a phone only about y 150 to 404, and the band covers the
+   **What shows:** the game shows y 48 to 404, but on a phone only about y 140 to 404 (anything higher, like a lantern string under the top beam, is seen only on wide screens), and the band covers the
    middle. So a venue lives at the sides (x 0 to 90 and 300 to 390), in the strip above the back row's heads
    (y 150 to 200) and on the stage front. Put the things that say "this is the place" there.
 
@@ -84,6 +84,11 @@ The look id is the crate's band look (`lookOf()` in game.js: the genre id when `
 | Idol Pop | Starlight Stage | A dark LED-panel wall whose pink hearts beat on the beat, a pink arch with heart lights that chase, sparkles, pastel confetti at the sides at groove 4. |
 | Emo | The Basement | Brick wall, a low ceiling pipe with fairy lights, the Sad Socks banner, posters (Late Bus, Soft Static, two picture-only), a combo amp and a floor lamp; the songs' violet wash is off here. |
 | Chiptune | Pixel Arcade | A pixel skyline whose windows blink on the beat, pixel stars and moon, two unbranded arcade cabinets (pixel icons, a heart that hops on the beat), a block stage front. |
+| Ballads | Lantern Roof Garden | A moonlit rooftop: a vine-wrapped pergola, paper lanterns that glow in turn on the beat, the town's rooftops and a water tower, planters, fireflies blinking on the beat. |
+| Latin | Sunset Plaza | A plaza bandstand at dusk: cream posts and a scalloped terracotta canopy, papel picado that flutters on the beat, terracotta houses with arched windows, the low sun, potted palms, a painted-tile stage front. |
+| Rockabilly | Comet Diner | A fifties diner: teal wall over a cherry panel, a "COMET" sign in flat neon tubes with a comet tail that flicks on the beat, a jukebox whose bubble tubes change colour, a soda counter and stools, an atomic clock. No checkerboard. |
+| Metalcore | The Steel Yard | A warehouse: rust columns, braces and beam, steel-teal factory windows, cool blue LED bars on the beat, an extractor fan whose blades turn on the beat, road cases, a crowd barrier, cold-spark fountains at groove 4. The songs' red pulse turns ice blue here. |
+| Pop | Studio Seven | A TV studio: an arch of LED cells chasing mint, butter and coral, a flat light grid overhead, a camera crane (drawn in `top`, over the beams, so they never wash it out) and a pedestal camera, an ON AIR light on the beat, the studio screen as the board. |
 
 ## The museum
 

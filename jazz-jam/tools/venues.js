@@ -245,4 +245,252 @@
       front: blocks + L("M-4,380 H394", INK, 3.4),
     };
   })();
+  // ================= BALLADS: Lantern Roof Garden =================
+  // a rooftop garden at night: a wooden pergola with vines, paper lanterns strung across (they glow on the beat),
+  // the moon and the town's rooftops behind, planters with flowers, a few fireflies
+  (function () {
+    const SKY = "#262a4e", FAR = "#30345a", FAR2 = "#2b2f52", WOOD = "#8a6448", WOOD2 = "#6e4e3a", LEAF = "#3d6b5a", LEAF2 = "#4f8a6a";
+    // a round paper lantern hanging at (x, y)
+    const lantern = (x, y, r, f, sw = 1.8) => R(f1(x - r * .4), f1(y - r * .95), f1(r * .8), f1(r * .3), "#4a3a36", 1, 1.2)
+      + `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${f1(r * .82)}" fill="${f}" ${S(sw)}/>`
+      + L(`M${f1(x - r * .45)},${f1(y - r * .72)} Q${f1(x - r * .8)},${y} ${f1(x - r * .45)},${f1(y + r * .72)} M${f1(x + r * .45)},${f1(y - r * .72)} Q${f1(x + r * .8)},${y} ${f1(x + r * .45)},${f1(y + r * .72)}`, "#c0705a", 1.1)
+      + R(f1(x - r * .35), f1(y + r * .7), f1(r * .7), f1(r * .26), "#4a3a36", 1, 1.2);
+    function lanterns(x0, y0, x1, y1, sag, n, r, layer) {
+      const mx = (x0 + x1) / 2, my = (y0 + y1) / 2 + sag * 2;
+      const at = (t) => [(1 - t) ** 2 * x0 + 2 * (1 - t) * t * mx + t * t * x1, (1 - t) ** 2 * y0 + 2 * (1 - t) * t * my + t * t * y1];
+      let base = L(`M${x0},${y0} Q${mx},${my} ${x1},${y1}`, INK, 1.6), a = "", b = "";
+      for (let i = 0; i < n; i++) {
+        const [x, y] = at((i + 0.5) / n), cx = f1(x), cy = f1(y + r + 2);
+        base += L(`M${cx},${f1(y)} V${f1(cy - r * .9)}`, INK, 1.3) + lantern(cx, cy, r, i % 2 ? "#a8604e" : "#a88a4e");
+        const lit = lantern(cx, cy, r, i % 2 ? "#f09a70" : "#f0c860");
+        if ((i + layer) % 2) b += lit; else a += lit;
+      }
+      return base + cls("jv-a", a) + cls("jv-b", b);
+    }
+    const stars = (ids) => ids.map(([x, y, r]) => spark(x, y, r, "#e8dcc0", 1.1)).join("");
+    // the town's rooftops: [x, w, top]
+    let roofs = "", wins = "";
+    [[-6, 44, 236], [38, 40, 256], [104, 52, 230], [160, 40, 248], [206, 50, 226], [262, 36, 250], [300, 46, 238], [346, 50, 252]].forEach(([x, w, t], i) => {
+      roofs += R(x, t, w, 300 - t, i % 2 ? FAR : FAR2, 0, 2);
+      for (let y = t + 10; y < 290; y += 16) for (let wx = x + 8; wx + 7 < x + w - 4; wx += 14) if ((wx * 3 + y * 7 + i) % 5 === 0) wins += R(wx, y, 7, 8, "#a88a4e", 1, 0);
+    });
+    roofs += R(326, 196, 34, 30, FAR, 4, 2) + L("M330,226 L326,238 M356,226 L360,238 M343,226 V238", INK, 2.2) + P("M322,198 L343,184 L364,198 Z", FAR2, 2);   // a water tower
+    // vines up a pergola post
+    const vine = (x, y0, y1) => { let s = L(`M${x},${y0} C${x - 8},${y0 + 40} ${x + 8},${y0 + 80} ${x},${y0 + 120} S${x - 6},${y1 - 30} ${x},${y1}`, "#2c5143", 2.6);
+      for (let y = y0 + 12, k = 0; y < y1; y += 22, k++) s += `<ellipse cx="${x + (k % 2 ? 6 : -6)}" cy="${y}" rx="6" ry="3.6" fill="${k % 3 ? LEAF2 : LEAF}" ${S(1.3)} transform="rotate(${k % 2 ? -30 : 30} ${x + (k % 2 ? 6 : -6)} ${y})"/>`;
+      return s; };
+    const flower = (x, y, f) => [0, 72, 144, 216, 288].map((a) => `<circle cx="${f1(x + 3.4 * Math.cos(a * Math.PI / 180))}" cy="${f1(y + 3.4 * Math.sin(a * Math.PI / 180))}" r="2.6" fill="${f}" ${S(1)}/>`).join("") + `<circle cx="${x}" cy="${y}" r="1.8" fill="#ffe08a" ${S(.8)}/>`;
+    const bush = (x, y, w) => { let s = ""; for (let k = 0; k < 5; k++) s += `<circle cx="${f1(x + w * (k + .5) / 5)}" cy="${y - (k % 2 ? 8 : 2)}" r="${f1(w / 6.5 + (k % 2) * 2)}" fill="${k % 2 ? LEAF2 : LEAF}" ${S(1.6)}/>`; return s; };
+    const planter = (x, w, fl) => bush(x + 2, 344, w - 4) + fl + R(x, 344, w, 36, WOOD, 3, 2.2) + L(`M${x + 4},356 H${x + w - 4}`, WOOD2, 1.6);
+    const fl = (pts) => pts.map(([x, y, f]) => flower(x, y, f)).join("");
+    const fern = (x, y) => [-50, -25, 0, 25, 50].map((a, k) => `<ellipse cx="${x}" cy="${y - 15}" rx="4" ry="15" fill="${k % 2 ? LEAF : LEAF2}" ${S(1.4)} transform="rotate(${a} ${x} ${y})"/>`).join("");
+    const fireflies = (pts) => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="#ffe08a" ${S(1.2)}/>`).join("");
+    const back = R(0, 0, 390, 380, SKY, 0, 0)
+      + cls("jv-tw", stars([[120, 70, 3.4], [276, 54, 3.8], [360, 120, 3.2], [40, 176, 3], [222, 112, 2.8]]))
+      + P("M58,180 a17,17 0 1 0 18,24 a13,13 0 1 1 -18,-24 Z", "#f6e3b0", 2)
+      + roofs + cls("jv-tw", wins)
+      + R(-4, 290, 398, 90, "#4a3e52", 0, 2.2) + R(-4, 286, 398, 10, "#6a5a70", 3, 2.2)
+      + R(4, 20, 18, 362, WOOD, 3, 2.4) + R(368, 20, 18, 362, WOOD, 3, 2.4) + vine(22, 60, 340) + vine(368, 80, 330)
+      + lanterns(-6, 156, 196, 160, 10, 5, 9, 0) + lanterns(194, 160, 396, 156, 10, 5, 9, 1)
+      + planter(24, 66, fl([[36, 334, "#ff9fb2"], [58, 328, "#fff1dc"], [78, 336, "#ff9fb2"]]))
+      + fern(318, 346) + fern(340, 346)
+      + planter(300, 66, fl([[352, 332, "#fff1dc"], [362, 338, "#ff9fb2"]]))
+      + cls("jv-a", fireflies([[40, 302], [82, 270], [312, 296], [354, 266]])) + cls("jv-b", fireflies([[62, 286], [28, 254], [338, 282], [370, 300]]));
+    const pot = (x, f1c, f2c) => P(`M${x - 13},366 H${x + 13} L${x + 10},382 H${x - 10} Z`, "#c0704a", 2) + R(x - 15, 362, 30, 6, "#d0805a", 2, 1.8)
+      + bush(x - 14, 362, 28) + flower(x - 6, 352, f1c) + flower(x + 7, 354, f2c);
+    G.ballad.venue = {
+      drapes: false, valance: false, back,
+      top: R(-4, 18, 398, 22, WOOD, 3, 2.4) + L("M8,29 H382", WOOD2, 1.8) + [60, 130, 195, 260, 330].map((x) => R(x - 5, 14, 10, 30, WOOD2, 2, 2)).join("")
+        + lanterns(26, 42, 195, 42, 14, 6, 8, 0) + lanterns(195, 42, 364, 42, 14, 6, 8, 1),
+      board: `<g transform="translate(195 112)">${L("M-46,-70 V-24 M46,-70 V-24", INK, 2.4)}${R(-74, -24, 148, 48, WOOD, 8, 2.4)}${T(0, -8, "UNDER THE MOON", 8.5, "#ffe0b0", { ls: 1.6, w: 800 })}${T(0, 12, "", 14, CRM, { id: "muJzName", w: 800 })}</g>`,
+      riser: RISER(WOOD, L("M92,309 H298", "#c9a87a", 2.4) + L("M96,334 H294 M96,358 H294", WOOD2, 1.4)),
+      front: R(-4, 380, 398, 34, WOOD2, 0, 2.6) + L("M-4,384 H394", WOOD, 2.4),
+      over: pot(26, "#ff9fb2", "#fff1dc") + pot(364, "#fff1dc", "#ffe08a"),
+    };
+  })();
+
+  // ================= LATIN: Sunset Plaza =================
+  // a town plaza's bandstand at sunset: terracotta rooftops and arched windows, the sun going down, papel picado
+  // strung across (it flutters on the beat), a scalloped bandstand canopy on painted posts, potted palms, painted tiles
+  (function () {
+    const SKY = "#6e3434", SKY2 = "#8e4636", SUN = "#d88a44", WALL = "#a86a52", WALL2 = "#8e5848", ROOF = "#b8503a", TC = "#c0663e", TC2 = "#9a4e32";
+    const PP = ["#7fd3c8", "#ffd45e", "#ff9fb2", "#ffad5c", "#8fdc9a"];
+    // one papel picado flag, cut-outs in the sky's colour
+    const flag = (x, y, w, h, f, hole) => { const q = w / 4;
+      return P(`M${x},${y} H${x + w} V${y + h - 4} L${f1(x + w - q / 2)},${y + h} L${f1(x + w - q)},${y + h - 4} L${f1(x + w - 1.5 * q)},${y + h} L${f1(x + w - 2 * q)},${y + h - 4} L${f1(x + q * 1.5)},${y + h} L${f1(x + q)},${y + h - 4} L${f1(x + q / 2)},${y + h} L${x},${y + h - 4} Z`, f, 1.5)
+        + P(`M${f1(x + w / 2)},${f1(y + h * .28)} L${f1(x + w * .68)},${f1(y + h * .48)} L${f1(x + w / 2)},${f1(y + h * .68)} L${f1(x + w * .32)},${f1(y + h * .48)} Z`, hole, 0)
+        + `<circle cx="${f1(x + w * .22)}" cy="${f1(y + h * .2)}" r="1.6" fill="${hole}"/><circle cx="${f1(x + w * .78)}" cy="${f1(y + h * .2)}" r="1.6" fill="${hole}"/><circle cx="${f1(x + w * .22)}" cy="${f1(y + h * .74)}" r="1.4" fill="${hole}"/><circle cx="${f1(x + w * .78)}" cy="${f1(y + h * .74)}" r="1.4" fill="${hole}"/>`; };
+    function picado(x0, y0, x1, y1, sag, n, w, h, hole, k0 = 0) {
+      const mx = (x0 + x1) / 2, my = (y0 + y1) / 2 + sag * 2;
+      const at = (t) => [(1 - t) ** 2 * x0 + 2 * (1 - t) * t * mx + t * t * x1, (1 - t) ** 2 * y0 + 2 * (1 - t) * t * my + t * t * y1];
+      let a = "", b = "";
+      for (let i = 0; i < n; i++) {
+        const [x, y] = at((i + 0.5) / n), cx = f1(x), cy = f1(y), f = PP[(i + k0) % PP.length], fg = flag(f1(cx - w / 2), cy, w, h, f, hole);
+        a += `<g transform="rotate(${i % 2 ? -5 : 4} ${cx} ${cy})">${fg}</g>`; b += `<g transform="rotate(${i % 2 ? 4 : -5} ${cx} ${cy})">${fg}</g>`;
+      }
+      return cls("jv-a", a) + cls("jv-b", b) + L(`M${x0},${y0} Q${mx},${my} ${x1},${y1}`, INK, 1.6);
+    }
+    // a house with a terracotta roof and arched windows: [x, w, top]
+    let town = "", lit = ["", ""];
+    [[-10, 70, 222], [60, 56, 244], [118, 44, 232], [228, 48, 236], [276, 58, 246], [330, 70, 220]].forEach(([x, w, t], i) => {
+      town += R(x, t, w, 320 - t, i % 2 ? WALL : WALL2, 0, 2.2) + P(`M${x - 5},${t + 2} L${x + w / 2},${t - 16} L${x + w + 5},${t + 2} Z`, ROOF, 2.2) + L(`M${x - 2},${t - 2} H${x + w + 2}`, TC2, 1.4);
+      for (let wx = x + 10; wx + 12 < x + w - 4; wx += 22) { const wn = (yy, f) => P(`M${wx},${yy + 16} V${yy + 6} A6,6 0 0 1 ${wx + 12},${yy + 6} V${yy + 16} Z`, f, 1.6);
+        town += wn(t + 16, "#4a2e36"); if ((wx + i) % 3 === 0) lit[(wx + i) % 2] += wn(t + 16, "#f0c060"); }
+    });
+    // a potted palm standing on the stage floor at x
+    const leaf = (cx, cy, ang, len, f) => { const a = ang * Math.PI / 180, ex = cx + Math.cos(a) * len, ey = cy + Math.sin(a) * len + len * .22, px = -Math.sin(a), py = Math.cos(a), mx = (cx + ex) / 2, my = (cy + ey) / 2 - len * .12;
+      return P(`M${f1(cx)},${f1(cy)} Q${f1(mx + px * 9)},${f1(my + py * 9 - 6)} ${f1(ex)},${f1(ey)} Q${f1(mx - px * 4)},${f1(my - py * 4)} ${f1(cx)},${f1(cy)} Z`, f, 1.8); };
+    const palm = (x, top) => { const c = [x, top];
+      return L(`M${x},346 C${x - 4},${top + 60} ${x + 5},${top + 30} ${x},${top}`, INK, 9) + L(`M${x},346 C${x - 4},${top + 60} ${x + 5},${top + 30} ${x},${top}`, "#a07a52", 5.4)
+        + [[200, 44, "#3d7a56"], [230, 40, "#4f8a5a"], [320, 40, "#4f8a5a"], [345, 44, "#3d7a56"], [270, 30, "#5a9a62"], [160, 36, "#4f8a5a"], [20, 36, "#4f8a5a"]].map(([a, l, f]) => leaf(c[0], c[1], a, l, f)).join("")
+        + P(`M${x - 17},350 H${x + 17} L${x + 13},380 H${x - 13} Z`, TC, 2.2) + R(x - 20, 344, 40, 9, "#d07a4e", 3, 2) + L(`M${x - 14},364 H${x + 14}`, TC2, 1.6); };
+    const back = R(0, 0, 390, 380, SKY, 0, 0)
+      + P("M-10,150 C60,140 120,156 195,146 C270,138 330,152 400,144 V320 H-10 Z", SKY2, 0)
+      + `<circle cx="195" cy="262" r="32" fill="${SUN}" ${S(2.2)}/>`
+      + P("M48,96 h30 a8,8 0 0 0 -10,-10 a10,10 0 0 0 -16,2 a7,7 0 0 0 -4,8 Z", "#c0707a", 1.6) + P("M300,74 h36 a8,8 0 0 0 -10,-10 a11,11 0 0 0 -18,2 a7,7 0 0 0 -8,8 Z", "#c0707a", 1.6)
+      + town + cls("jv-a", lit[0]) + cls("jv-b", lit[1])
+      + R(-4, 300, 398, 80, "#6b3e36", 0, 2.2) + R(-4, 296, 398, 9, "#d07a4e", 2, 2)
+            + picado(-6, 150, 196, 156, 10, 7, 22, 26, SKY, 0) + picado(194, 156, 396, 150, 10, 7, 22, 26, SKY, 3)
+      + palm(42, 232) + palm(350, 228);
+    // the bandstand posts and the scalloped canopy
+    const post = (x) => R(x, 40, 18, 342, "#d8c4a4", 3, 2.4) + R(x - 3, 40, 24, 12, TC, 3, 2.2) + R(x - 3, 370, 24, 12, TC, 3, 2.2) + L(`M${x + 9},60 V360`, "#b8a284", 1.6);
+    let scal = `M-4,40 H394 V46`; for (let x = 394; x > -4; x -= 26) scal += ` A13,10 0 0 1 ${x - 26},46`; scal += " Z";
+    let tiles = ""; for (let x = -4, k = 0; x < 394; x += 26, k++) tiles += R(x + 2, 386, 22, 22, "#f0dcc0", 2, 1.6) + P(`M${x + 13},${389} L${x + 20},397 L${x + 13},405 L${x + 6},397 Z`, k % 2 ? "#3a8f86" : "#4a6aa8", 1.2) + `<circle cx="${x + 13}" cy="397" r="2.2" fill="#ffd45e" ${S(.8)}/>`;
+    G.latin.venue = {
+      drapes: false, valance: false, back,
+      top: post(4) + post(368) + R(-4, 16, 398, 26, ROOF, 3, 2.4) + P(scal, TC, 2.2) + L("M-4,27 H394", "#d07a4e", 2) + picado(22, 50, 195, 52, 8, 6, 18, 22, SKY, 1) + picado(195, 52, 368, 50, 8, 6, 18, 22, SKY, 4),
+      board: `<g transform="translate(195 112)">${R(-76, -26, 152, 50, TC, 8, 2.4)}${R(-69, -19, 138, 36, "#f0dcc0", 5, 1.6)}${T(0, -6, "EN LA PLAZA", 8.5, TC2, { ls: 1.8, w: 800 })}${T(0, 11, "", 13, "#5b3b30", { id: "muJzName", w: 800 })}</g>`,
+      riser: RISER(TC, L("M92,309 H298", "#ffd45e", 2.4) + L("M96,336 H294 M96,362 H294", TC2, 1.4)),
+      front: R(-4, 380, 398, 34, TC2, 0, 2.6) + tiles,
+    };
+  })();
+
+  // ================= ROCKABILLY: Comet Diner =================
+  // a fifties diner stage: a teal wall over cherry panelling with a chrome rail, a sign in flat neon tubes, a
+  // jukebox whose bubble tubes change colour on the beat, a soda counter with stools, an atomic clock, gold records
+  (function () {
+    const WALL = "#244448", PANEL = "#6a2430", CHR = "#cfd3da", CHR2 = "#9aa0aa", RED = "#b83a44";
+    const tube = (d, c, w = 3) => L(d, INK, w + 2.6) + L(d, c, w);
+    const jbox = (x) => {   // a jukebox 70 wide, standing on the floor at x
+      const arch = (inset, top) => `M${x + inset},380 V${top + 34 - inset} A${35 - inset},${34 - inset} 0 0 1 ${x + 70 - inset},${top + 34 - inset} V380`;
+      return P(arch(0, 226) + " Z", "#6e2430", 2.4) + L(arch(6, 226), INK, 7) + L(arch(6, 226), CHR2, 3.6)
+        + L(arch(16, 226), INK, 8) + L(arch(16, 226), "#7a5a36", 4.6)
+        + cls("jv-a", L(arch(16, 226), "#d8844a", 4.6)) + cls("jv-b", L(arch(16, 226), "#d8b45a", 4.6))
+        + R(x + 22, 270, 26, 30, "#1e3436", 3, 1.8) + `<circle cx="${x + 30}" cy="292" r="9" fill="${BLK}" ${S(1.4)}/><circle cx="${x + 30}" cy="292" r="2.6" fill="#ff9fb2" ${S(.8)}/><circle cx="${x + 42}" cy="294" r="8" fill="${BLK}" ${S(1.4)}/>`
+        + R(x + 22, 306, 26, 7, CHR, 2, 1.4) + [0, 1, 2, 3].map((k) => R(x + 24 + k * 6, 308, 4, 3, "#ff9fb2", .6, 0)).join("")
+        + R(x + 22, 320, 26, 44, "#5a1e28", 3, 1.8) + [0, 1, 2].map((r) => [0, 1, 2].map((c) => `<circle cx="${x + 28 + c * 7}" cy="${330 + r * 11}" r="2" fill="${CHR2}"/>`).join("")).join("");
+    };
+    // an atomic starburst clock
+    const clock = (x, y) => [0, 45, 90, 135, 180, 225, 270, 315].map((a) => { const r = a % 90 ? 18 : 24, ex = f1(x + r * Math.cos(a * Math.PI / 180)), ey = f1(y + r * Math.sin(a * Math.PI / 180));
+      return L(`M${x},${y} L${ex},${ey}`, INK, 3.6) + L(`M${x},${y} L${ex},${ey}`, "#c9a24e", 1.6) + `<circle cx="${ex}" cy="${ey}" r="2.6" fill="#ffd45e" ${S(1.2)}/>`; }).join("")
+      + `<circle cx="${x}" cy="${y}" r="10" fill="#f0e2c8" ${S(2)}/>` + L(`M${x},${y} V${y - 7} M${x},${y} L${x + 5},${y + 2}`, INK, 1.8);
+    const record = (x, y) => R(x - 20, y - 22, 40, 44, "#3a2a2e", 3, 2) + `<circle cx="${x}" cy="${y - 2}" r="14" fill="#e0b84e" ${S(1.6)}/><circle cx="${x}" cy="${y - 2}" r="9" fill="none" stroke="#b8902e" stroke-width="1.2"/><circle cx="${x}" cy="${y - 2}" r="3.4" fill="${RED}" ${S(1)}/>` + R(x - 12, y + 14, 24, 4, "#cfc0a0", 1, 0);
+    const shake = (x) => P(`M${x - 8},284 H${x + 8} L${x + 5},308 H${x - 5} Z`, "#ffc0cc", 1.8) + `<ellipse cx="${x}" cy="283" rx="9" ry="4" fill="#fff1dc" ${S(1.6)}/>` + L(`M${x + 2},282 L${x + 6},266`, "#ff7a6b", 2.4) + `<circle cx="${x - 2}" cy="278" r="3" fill="${RED}" ${S(1.2)}/>` + R(x - 6, 308, 12, 4, CHR, 1, 1.2);
+    const stool = (x) => L(`M${x},356 V378`, INK, 5) + L(`M${x},356 V378`, CHR, 2.6) + R(x - 10, 377, 20, 4, CHR, 2, 1.4) + R(x - 14, 344, 28, 12, RED, 6, 2.2) + L(`M${x - 10},349 H${x + 10}`, "#d8606a", 1.6);
+    const back = R(0, 0, 390, 380, WALL, 0, 0) + R(-4, 248, 398, 132, PANEL, 0, 2.2) + R(-4, 243, 398, 7, CHR2, 3, 2.2)
+      + record(46, 186) + clock(354, 212)
+      + spark(98, 150, 5, "#8fdcc8", 1.2) + spark(296, 148, 5, "#8fdcc8", 1.2)
+      + jbox(6)
+      + R(294, 312, 100, 70, "#2e5a5e", 0, 2.2) + R(290, 306, 104, 9, CHR, 3, 2)
+      + shake(318) + P("M346,306 C346,282 382,282 382,306 Z", "#d8e4e8", 1.8) + P("M352,306 L372,306 L364,296 Z", "#e0a05a", 1.4) + R(362, 278, 6, 5, CHR, 1.5, 1.2)
+      + stool(322) + stool(372);
+    // the neon sign, in flat tubes, over the beams (dims with the room at groove 0 and 1)
+    const neon = `<g class="jv-name"><text x="186" y="192" font-size="27" font-weight="800" fill="none" stroke="${INK}" stroke-width="6" stroke-linejoin="round" text-anchor="middle" letter-spacing="3">COMET</text>`
+      + `<text x="186" y="192" font-size="27" font-weight="800" fill="none" stroke="#ff9fb2" stroke-width="2.8" stroke-linejoin="round" text-anchor="middle" letter-spacing="3">COMET</text>`
+      + tube("M268,170 L271,163 L274,170 L281,171 L276,176 L278,183 L271,179 L264,183 L266,176 L261,171 Z", "#ffe08a", 2.4)
+      + cls("jv-a", tube("M282,176 Q298,186 312,182", "#8fdcc8", 2.6)) + cls("jv-b", tube("M282,176 Q300,190 320,188", "#ffe08a", 2.6)) + `</g>`;
+    let lightsF = "", la = "", lb = "";
+    for (let k = 0; k < 13; k++) { const x = 15 + k * 30; lightsF += `<circle cx="${x}" cy="399" r="4" fill="#5a2e36" ${S(1.4)}/>`; const l = `<circle cx="${x}" cy="399" r="4" fill="${k % 2 ? "#fff1dc" : "#ff9fb2"}" ${S(1.4)}/>`; if (k % 2) lb += l; else la += l; }
+    G.rockabilly.venue = {
+      drapes: false, valance: false, back,
+      top: R(-4, 18, 398, 22, CHR, 3, 2.4) + L("M-4,30 H394", RED, 3) + neon,
+      board: `<g transform="translate(195 112)">${R(-76, -26, 152, 50, CHR, 25, 2.4)}${R(-68, -19, 136, 36, "#1e3436", 18, 1.6)}${T(0, -6, "ON THE JUKEBOX", 8.5, "#8fdcc8", { ls: 1.6, w: 800 })}${T(0, 11, "", 13, "#ffc0cc", { id: "muJzName", w: 800 })}</g>`,
+      riser: RISER("#8a5c40", L("M92,309 H298", CHR, 2.6) + [104, 150, 196, 242, 288].map((x) => `<circle cx="${x}" cy="320" r="2.2" fill="${CHR}" ${S(1)}/>`).join("")),
+      front: R(-4, 380, 398, 34, "#6e4a34", 0, 2.6) + L("M-4,384 H394", CHR, 3.4) + lightsF + cls("jv-a", la) + cls("jv-b", lb),
+    };
+  })();
+
+  // ================= METALCORE: The Steel Yard =================
+  // a cold warehouse gig: riveted steel columns and a beam, tall factory windows with moonlit panes, cool blue LED
+  // bars that flash on the beat, road cases, an extractor fan whose blades turn on the beat, a crowd barrier, and
+  // cold smoke jets at groove 4
+  (function () {
+    const WALL = "#1a2030", STL = "#4a5466", STL2 = "#3a4252", PANE = "#1e3a4e", PANE2 = "#2e5a6e", RUST = "#9a5a3a", BLU = "#5ab0f0", ICE = "#a8e4f4";
+    const column = (x) => R(x, -4, 26, 388, RUST, 0, 2.4) + R(x + 8, -4, 10, 388, "#7a4630", 0, 0) + L(`M${x + 8},-4 V384 M${x + 18},-4 V384`, INK, 1.6)
+      + [60, 140, 220, 300].map((y) => `<circle cx="${x + 4}" cy="${y}" r="1.8" fill="#c08a5a"/><circle cx="${x + 22}" cy="${y}" r="1.8" fill="#c08a5a"/>`).join("");
+    const win = (x, y, w, h, cols, rows) => { let s = R(x, y, w, h, STL2, 2, 2.4); const pw = (w - 6) / cols, ph = (h - 6) / rows;
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) s += R(f1(x + 3 + c * pw + 1.5), f1(y + 3 + r * ph + 1.5), f1(pw - 3), f1(ph - 3), (c * 5 + r * 3) % 7 === 1 ? PANE2 : PANE, 1, 0);
+      return s; };
+    const ledbar = (x, y, n, k0) => { let s = R(x, y, n * 12 + 4, 10, BLK, 2, 2), a = "", b = ""; for (let i = 0; i < n; i++) { s += R(x + 3 + i * 12, y + 2.5, 10, 5, "#2a3a5a", 1, 0); const c = R(x + 3 + i * 12, y + 2.5, 10, 5, (i + k0) % 2 ? ICE : BLU, 1, 0); if ((i + k0) % 2) b += c; else a += c; } return s + cls("jv-a", a) + cls("jv-b", b); };
+    const rcase = (x, y, w, h) => R(x, y, w, h, "#262a34", 3, 2.2) + [[x, y], [x + w - 8, y], [x, y + h - 8], [x + w - 8, y + h - 8]].map(([cx, cy]) => R(cx, cy, 8, 8, "#8a94a6", 1.5, 1.2)).join("") + R(x + w / 2 - 9, y + h / 2 - 3, 18, 6, "#8a94a6", 2, 1.2);
+    const blades = (x, y, r, a0) => [0, 90, 180, 270].map((a) => `<path d="M${x},${y} Q${f1(x + r * .9 * Math.cos((a + a0 - 30) * Math.PI / 180))},${f1(y + r * .9 * Math.sin((a + a0 - 30) * Math.PI / 180))} ${f1(x + r * Math.cos((a + a0) * Math.PI / 180))},${f1(y + r * Math.sin((a + a0) * Math.PI / 180))} Q${f1(x + r * .5 * Math.cos((a + a0 + 20) * Math.PI / 180))},${f1(y + r * .5 * Math.sin((a + a0 + 20) * Math.PI / 180))} ${x},${y} Z" fill="#6a7486" ${S(1.6)}/>`).join("");
+    const fan = (x, y) => `<circle cx="${x}" cy="${y}" r="26" fill="${STL2}" ${S(2.4)}/><circle cx="${x}" cy="${y}" r="21" fill="#141a26" ${S(1.6)}/>` + cls("jv-a", blades(x, y, 19, 0)) + cls("jv-b", blades(x, y, 19, 45)) + `<circle cx="${x}" cy="${y}" r="4" fill="#8a94a6" ${S(1.4)}/>`;
+    const brace = (x0, x1, y0, y1) => L(`M${x0},${y0} L${x1},${y1} M${x0},${y1} L${x1},${y0}`, INK, 6.4) + L(`M${x0},${y0} L${x1},${y1} M${x0},${y1} L${x1},${y0}`, RUST, 3.4);
+    const back = R(0, 0, 390, 380, WALL, 0, 0)
+      + win(118, 52, 154, 88, 6, 3)
+      + win(30, 96, 58, 128, 3, 5) + ledbar(30, 230, 5, 0)
+      + brace(26, 92, 248, 304) + brace(298, 364, 248, 304)
+      + fan(330, 174) + ledbar(302, 212, 5, 1)
+      + rcase(28, 316, 62, 64) + rcase(36, 292, 46, 24) + R(48, 280, 22, 12, BLK, 2, 1.8) + cls("jv-a", R(52, 283, 14, 6, ICE, 1, 1)) + cls("jv-b", R(52, 283, 14, 6, BLU, 1, 1))
+      + R(302, 322, 32, 58, RUST, 3, 2.2) + L("M302,338 H334 M302,364 H334", "#7a4630", 2.2)
+      + rcase(336, 330, 30, 50)
+      + column(0) + column(364);
+    // a cold-spark fountain: a box on the floor and sparks thrown up from it
+    const sparks = (x, k) => R(x - 10, 370, 20, 12, BLK, 2, 2) + R(x - 4, 366, 8, 5, "#8a94a6", 1, 1.4)
+      + [[0, 14, 5], [-4, 30, 4.6], [4, 46, 4.4], [-3, 62, 4], [5, 78, 3.6], [-6, 94, 3.4], [2, 110, 3]].map(([dx, dy, r], i) => spark(x + (k ? -dx : dx), 364 - dy - (k ? 8 : 0), r, i % 2 ? ICE : "#e8f4f8", 1.3)).join("");
+    G.metalcore.venue = {
+      drapes: false, valance: false, back,
+      top: R(-4, 18, 398, 24, RUST, 0, 2.4) + L("M-4,23 H394 M-4,37 H394", INK, 1.6) + [20, 70, 120, 170, 220, 270, 320, 370].map((x) => `<circle cx="${x}" cy="30" r="2" fill="#8a94a6"/>`).join("")
+        + ledbar(130, 40, 11, 0)
+        + `<text class="jv-name" x="195" y="197" font-size="23" font-weight="800" fill="#a8d8f0" stroke="${INK}" stroke-width="3.4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" letter-spacing="1.5">HOLLOW HALO</text>`,
+      board: `<g transform="translate(195 112)">${L("M-56,-72 V-26 M56,-72 V-26", "#8a94a6", 2)}${R(-78, -26, 156, 50, BLK, 4, 2.4)}${R(-71, -19, 142, 36, "#141a26", 2, 1.6)}${T(0, -6, "NOW PLAYING", 8.5, BLU, { ls: 1.8, w: 800 })}${T(0, 11, "", 13, ICE, { id: "muJzName", w: 800 })}</g>`,
+      riser: RISER("#2a303c", L("M92,309 H298", "#8a94a6", 2.4) + [104, 150, 196, 242, 288].map((x) => `<circle cx="${x}" cy="318" r="2" fill="#8a94a6" ${S(1)}/>`).join("")),
+      front: R(-4, 380, 398, 34, "#202634", 0, 2.6) + L("M-4,383 H394", "#6a7486", 3),
+      // the crowd barrier along the front, and cold smoke at groove 4
+      over: R(-4, 386, 398, 16, "#3a4252", 0, 2.4) + L("M-4,388 H394", "#a8b0be", 3) + [6, 54, 102, 150, 198, 246, 294, 342, 390].map((x) => R(x - 3, 386, 6, 22, "#8a94a6", 1, 1.6)).join("")
+        + cls("jv-g4", cls("jv-a", sparks(40, 0) + sparks(350, 1)) + cls("jv-b", sparks(40, 1) + sparks(350, 0))),
+    };
+  })();
+
+  // ================= POP: Studio Seven =================
+  // a TV studio show: a chunky LED arch whose cells chase mint, butter and coral on the beat, a flat light grid
+  // overhead, a camera crane and a pedestal camera, an ON AIR light, the studio screen for the song name
+  (function () {
+    const WALL = "#1e2a44", CELL0 = "#24384a", MINT = "#8fdcc8", BUT = "#ffd45e", CORAL = "#ff9a7a", CAM = "#2a303e";
+    // the arch: square cells along a portal (two posts and an elliptical top)
+    const pts = []; for (let y = 366; y > 128; y -= 21) pts.push([14, y]);
+    for (let t = 0; t <= 1.0001; t += 1 / 18) { const a = Math.PI * (1 - t); pts.push([f1(195 + 181 * Math.cos(a)), f1(128 - 98 * Math.sin(a))]); }
+    for (let y = 128 + 21; y <= 370; y += 21) pts.push([376, y]);
+    let arch = "", aa = "", ab = ""; const CS = [MINT, BUT, CORAL];
+    pts.forEach(([x, y], i) => { arch += R(f1(x - 7), f1(y - 7), 14, 14, CELL0, 3, 1.6); const c = R(f1(x - 7), f1(y - 7), 14, 14, CS[Math.floor(i / 2) % 3], 2.4, 1.6); if (i % 2) ab += c; else aa += c; });
+    const archBand = L(`M14,380 V128 A181,98 0 0 1 376,128 V380`, INK, 24) + L(`M14,380 V128 A181,98 0 0 1 376,128 V380`, "#3a4668", 20);
+    // a camera crane at the left, a pedestal camera at the right
+    const camL = R(20, 362, 60, 14, "#3a4252", 3, 2) + `<circle cx="30" cy="378" r="4" fill="${BLK}" ${S(1.2)}/><circle cx="70" cy="378" r="4" fill="${BLK}" ${S(1.2)}/>`
+      + R(46, 246, 8, 118, "#8a94a6", 2, 2) + L("M12,276 L92,214", INK, 8) + L("M12,276 L92,214", "#6a7486", 4.4) + R(4, 270, 18, 20, "#3a4252", 3, 2) + `<circle cx="50" cy="245" r="5" fill="#8a94a6" ${S(1.6)}/>`
+      + R(76, 196, 30, 22, CAM, 4, 2) + L("M80,212 H100", MINT, 2) + R(104, 200, 9, 14, "#3a4252", 2, 1.6) + R(82, 190, 12, 6, CAM, 2, 1.4) + cls("jv-tw", `<circle cx="84" cy="207" r="3" fill="#ff6a5a" ${S(1)}/>`);
+    const camR = L("M343,300 L322,378 M343,300 L364,378 M343,300 V378", INK, 5) + L("M343,300 L322,378 M343,300 L364,378 M343,300 V378", "#8a94a6", 2.4) + R(326, 372, 34, 6, "#3a4252", 2, 1.4)
+      + R(318, 258, 50, 40, CAM, 5, 2.2) + L("M324,290 H362", MINT, 2.4) + R(302, 264, 18, 28, "#3a4252", 3, 2) + `<ellipse cx="302" cy="278" rx="4" ry="10" fill="#4a6aa8" ${S(1.4)}/>` + R(332, 246, 26, 12, "#3a4252", 3, 1.8) + L("M366,272 L382,268 M366,286 L382,290", INK, 3)
+      + cls("jv-tw", `<circle cx="360" cy="266" r="3.2" fill="#ff6a5a" ${S(1)}/>`);
+    const onair = R(296, 156, 64, 28, "#8a3034", 5, 2.2) + T(328, 175, "ON AIR", 13, "#c87a6a", { w: 800, ls: 1 }) + cls("jv-a", T(328, 175, "ON AIR", 13, "#ffd0b8", { w: 800, ls: 1 }));
+    const burst = (x, y, r, f) => P([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => { const a = (k * 36 - 90) * Math.PI / 180, rr = k % 2 ? r * .5 : r; return `${k ? "L" : "M"}${f1(x + rr * Math.cos(a))},${f1(y + rr * Math.sin(a))}`; }).join(" ") + " Z", f, 1.8);
+    const back = R(0, 0, 390, 380, WALL, 0, 0)
+      + cls("jv-a", burst(62, 120, 12, "#3a4a78") + burst(330, 110, 9, "#3a4a78")) + cls("jv-b", burst(62, 120, 8, "#4a5a8a") + burst(330, 110, 13, "#4a5a8a"))
+      + R(-4, 316, 398, 64, "#26324e", 0, 2.2) + L("M-4,316 H394", "#3a4668", 2)
+      + camR + onair;
+    // the flat light grid overhead
+    let grid = R(-4, 14, 398, 6, "#8a94a6", 1.5, 1.8) + R(-4, 38, 398, 6, "#8a94a6", 1.5, 1.8), ga = "", gb = "";
+    for (let x = 0; x <= 390; x += 39) grid += R(x - 2, 14, 4, 30, "#8a94a6", 1, 1.4);
+    for (let k = 0; k < 10; k++) { const x = 19.5 + k * 39; grid += `<circle cx="${x}" cy="29" r="5.4" fill="#4a5470" ${S(1.4)}/>`; const l = `<circle cx="${x}" cy="29" r="5.4" fill="${k % 2 ? BUT : "#fff1dc"}" ${S(1.4)}/>`; if (k % 2) gb += l; else ga += l; }
+    let cellsF = "", fa = "", fb = "";
+    for (let k = 0; k < 20; k++) { const x = 4 + k * 20; cellsF += R(x, 386, 12, 8, CELL0, 2, 1.4); const c = R(x, 386, 12, 8, CS[Math.floor(k / 2) % 3], 2.4, 1.4); if (k % 2) fb += c; else fa += c; }
+    G.pop.venue = {
+      drapes: false, valance: false, back,
+      // (the crane camera sits over the beams, clear of the band, so the light never washes it out)
+      top: camL + archBand + arch + cls("jv-a", aa) + cls("jv-b", ab) + grid + cls("jv-a", ga) + cls("jv-b", gb)
+        + `<text class="jv-name" x="195" y="197" font-size="23" font-weight="800" fill="#ffd45e" stroke="${INK}" stroke-width="3.4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" letter-spacing="1.5">GLITTER PAWS</text>`,
+      board: `<g transform="translate(195 112)">${R(-80, -28, 160, 54, "#3a4252", 6, 2.4)}${R(-72, -21, 144, 40, "#141c30", 3, 1.6)}${T(0, -7, "LIVE IN STUDIO", 8.5, MINT, { ls: 1.8, w: 800 })}${T(0, 11, "", 13, BUT, { id: "muJzName", w: 800 })}</g>`,
+      riser: RISER("#2e6e7a", L("M92,309 H298", MINT, 2.4) + L("M96,340 H294", "#285e68", 1.6)),
+      front: R(-4, 380, 398, 34, "#25304e", 0, 2.6) + L("M-4,384 H394", "#8a94a6", 2.4) + cellsF + cls("jv-a", fa) + cls("jv-b", fb),
+    };
+  })();
 })();
