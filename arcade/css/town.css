@@ -370,7 +370,46 @@ body.board-open { overflow: hidden; }
 .bn-more { justify-content: center; min-height: 118px; }
 .bn-more b { color: #f0745c; font-size: 13px; }
 .bn-more svg { margin-top: 8px; }
-.bn-lots { cursor: default; }
+.bn-lots { cursor: default; justify-content: center; }
+/* notices: small cards, several to a page (Jaime, 2026-12-29): four to a phone page (two by two), six on an iPad
+   (three by two). Every card is a picture, a short title and one short line; the words never spill off the paper */
+button.bn { -webkit-appearance: none; appearance: none; margin: 0; }
+/* the pager sits at the board's bottom on every page, full or not */
+.nb-cork { display: flex; flex-direction: column; }
+.nb-cork > .nb-notes { flex: 1 0 auto; align-content: start; }
+.nb-cork.more > .nb-notes { flex: 0 0 auto; }
+.nb-notes > .bn:not(.bn-pal) { min-height: 0; }
+.nb-notes > .bn:not(.bn-pal) b, .nb-notes > .bn:not(.bn-pal) small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; max-width: 100%; }
+.nb-notes > .bn:not(.bn-pal) small { font-size: 11.5px; }
+.bn img.bn-face { object-fit: contain; background: #fff1d6; padding: 4px 0 0; box-sizing: border-box; }   /* a new friend: their whole self */
+.nb.six { width: min(640px, 100%); }
+.nb.six .nb-notes > .bn:not(.bn-pal) b { font-size: 16px; }
+.nb.six .nb-notes > .bn:not(.bn-pal) small { font-size: 13px; }
+.nb.six .nb-cork.more .nb-notes { width: 100%; max-width: 500px; margin: 0 auto; }   /* the bigger paper on an iPad: not stretched thin */
+.nb.six .bn-pal small { font-size: 14px; }
+.nb.six .bn-pal b { font-size: 18px; }
+.nb-cork.n1 .nb-notes { grid-template-columns: minmax(0, 50%); justify-content: center; }   /* a lone card sits in the middle */
+.nb.six .nb-cork.n1 .nb-notes { grid-template-columns: minmax(0, 33%); }
+.nb.six .nb-notes { grid-template-columns: repeat(3, 1fr); gap: 18px 14px; }
+/* a card with more to say opens its bigger paper across the board, with a way back */
+.nb-cork.more { display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; }
+.nb-cork.more .nb-notes { grid-template-columns: 1fr; --cols: 1; }
+.nb-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; background: #fffaf3; border: 2.5px solid var(--ink); border-radius: 4px;
+  box-shadow: 0 3px 0 rgba(122, 78, 50, .35); font: inherit; font-size: 14px; font-weight: 800; color: var(--ink); cursor: pointer; transform: rotate(-1.5deg); }
+.nb-notes > .bn.bn-opens { padding-bottom: 30px; }
+.bn-tag { position: absolute; right: 6px; bottom: 6px; padding: 2px 8px 3px; background: #ffe08a; border: 2.5px solid var(--ink); border-radius: 999px;
+  font-size: 11px; font-weight: 800; line-height: 1.1; color: var(--ink); transform: rotate(3deg); }   /* this card opens a bigger paper */
+.nb-foot > span { padding: 4px 12px 5px; background: #fffaf3; border: 2.5px solid var(--ink); border-radius: 4px; color: var(--ink); box-shadow: 0 2px 0 rgba(122, 78, 50, .35); }
+.nb-arrow:disabled { background: #ecd3b0; color: #b58a66; }
+/* the bigger paper: the picture on top, then the words and buttons, roomy for older eyes */
+.nb-cork.more .bn-pal { flex-direction: column; text-align: center; padding: 14px 14px 14px; gap: 8px; }
+.nb-cork.more .bn.bn-pal img { width: 46%; max-width: 170px; }
+.nb-cork.more .bn-pal > div { width: 100%; }
+.nb-cork.more .bn-pal b { font-size: 18px; }
+.nb-cork.more .bn-pal small { font-size: 14px; line-height: 1.4; }
+.nb-cork.more .bn-go { justify-content: center; }
+.nb-cork.more .bn-go a { min-height: 44px; font-size: 14px; padding: 4px 16px; }
+.nb-back:focus-visible { outline: 3px solid #8fd0f2; outline-offset: 2px; }
 /* "New friend in town!": one wide paper across the board, the friend on the left, the hello and two little links beside them */
 .bn-pal { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 10px; padding: 12px 10px 10px; text-align: left; cursor: default; }
 .bn.bn-pal img { flex: none; width: 34%; max-width: 120px; aspect-ratio: 157 / 220; object-fit: contain; border: 0; border-radius: 0; background: none; }
@@ -405,7 +444,7 @@ body.board-open { overflow: hidden; }
 .nb-arrow { width: 44px; height: 34px; background: #fffaf3; border: 2.5px solid var(--ink); border-radius: 4px; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; padding: 0; }
 .nb-arrow[data-bpage="prev"] { transform: rotate(-2deg); }
 .nb-arrow[data-bpage="next"] { transform: rotate(2deg); }
-.nb-arrow:disabled { opacity: .45; cursor: default; }
+.nb-arrow:disabled { cursor: default; }
 .nb-hint { margin: 18px 0 0; padding: 6px 16px; background: var(--cream); border: 2.5px solid var(--ink); border-radius: 999px; box-shadow: 0 3px 0 #c9a27c; font-size: 13px; font-weight: 800; color: var(--ink); }
 .nb.turn .bn, .nb-dim .turn .bn { animation-name: nb-settle; }
 .nb:focus { outline: none; }
@@ -433,6 +472,11 @@ body.board-open { overflow: hidden; }
   .nb-foot { margin-top: 11px; }
   .nb-letter { margin: 0 4px; padding: 5px 8px 4px; font-size: 11px; }
   .nb-hint { margin-top: 12px; padding: 4px 12px; font-size: 12px; }
+  .nb-x { right: -4px; top: -8px; }   /* a small phone: the X clear of the corner and the sign */
+  .nb-cork.more .bn.bn-pal img { width: 38%; max-width: 130px; }
+  .nb-cork.more .bn-pal b { font-size: 16px; }
+  .nb-cork.more .bn-pal small { font-size: 13px; line-height: 1.35; }
+  .nb-cork.more .bn-go a { min-height: 40px; }
 }
 /* a short screen (a phone held sideways): one row of papers, smaller */
 @media (max-height: 560px) and (orientation: landscape) {

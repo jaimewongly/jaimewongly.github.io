@@ -49,12 +49,14 @@ cache. **Re-run it after every cover change.** Never hand-make one, and don't us
 - Copy the markup of the card above it exactly; check the peeking easter egg on the page still works.
 - Commit message names the card and the new counts ("Marble Run card first in Logic (28; All 57)").
 
-## 4. Notice-board paper (town)
+## 4. Notice-board notice (town)
 
-Every new game, every new friend and every big update gets a proper paper, not only the automatic tile:
-a `NEW_NEWS` entry in `arcade/js/town.js` (picture, headline, two or three short lines, a play button, shown about
-5 weeks). Field list in [launch-a-game.md](launch-a-game.md). Check with `town.html?board=demo&news=1`.
-New friends use the friends' papers (`NEW_PALS`) with a dress-up button.
+Every new game, every new friend and every big update gets a notice: a **small card** (picture, short title, one
+short line), four to a phone page, never a big paper filling the board (Jaime, 2026-12-29). A new game is one line in
+`NEWS_DATA` in `arcade/js/town.js`: `{ game: "<id>", date: "<day>" },`. Other news adds `img`, `head`, `line`, and a
+`note` + `links` only if there is more to say (a tap then opens the bigger paper). Details in
+[launch-a-game.md](launch-a-game.md) "Notice-board notices". Check with `town.html?board=demo&news=1`.
+New friends are `NEW_PALS` (their card opens their paper with a dress-up button).
 
 ## When the look changes
 

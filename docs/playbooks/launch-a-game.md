@@ -50,7 +50,7 @@ Do all of these. Missing one has happened before (no notice paper, no portfolio 
 | 3 | Unhide: delete the `ARCADE_HIDDEN.push` line | `arcade/js/games.js` |
 | 4 | `ARCADE_ADDED["<id>"] = "<launch day>"` (drives the "New games!" board) | `arcade/js/games.js` |
 | 5 | Check its town place and its order within the place | `ARCADE_PLACE`, `ARCADE_ORDER` |
-| 6 | **Notice-board paper**: a `NEW_NEWS` entry with `game: "<id>"`, `date`, `until` (about 5 weeks), `img`, `head` "<Name> is here!", a short `note`, and a play link | `arcade/js/town.js` |
+| 6 | **Notice-board notice**: one line at the top of `NEWS_DATA`, `{ game: "<id>", date: "<launch day>" },`. It is a small card (cover, name, where it lives; a tap plays), several to a page: see "Notice-board notices" below | `arcade/js/town.js` |
 | 7 | **What's new** line at the top, under today's date, in plain warm words | `arcade/js/whatsnew.js` |
 | 8 | Museum sign, if the game belongs to a hall (Jazz Jam's lounge sign, shown once the game is out of `ARCADE_HIDDEN`) | `arcade/museum.html`, `arcade/js/museum.js` |
 | 9 | Cast: if the game is a friend's new home, the closet's home-game entry | `dress-up/js/closet.js`, `dress-up/tools/build_visit.py` |
@@ -60,6 +60,25 @@ Do all of these. Missing one has happened before (no notice paper, no portfolio 
 | 13 | **Portfolio card**, first in its kind group, counts bumped | [covers-og-portfolio.md](covers-og-portfolio.md) |
 | 14 | Handbook: add the game to `games.md` (and `cast.md` if a buddy changed) | `arcade-handbook` |
 | 15 | Tell Jaime it's live in one short message with the link; say once if something needs her own ears or eyes | |
+
+## Notice-board notices: small cards, several to a page
+
+Jaime, 2026-12-29: "When you see a notice board, there's lots of things that fit at once, not gigantic ones that
+take up the whole board." Every notice is a **small pinned card**: a little picture, a short title (about 3 words)
+and one short line (about 4 words). Four fit a phone page (two by two), six an iPad page. Never a big paper that
+fills the board.
+
+- **Adding one is one line** at the top of `NEWS_DATA` in `arcade/js/town.js` (newest first):
+  - a new game: `{ game: "tide-pools", date: "2026-12-29" },` (picture, title and "at the Harbour" come from games.js;
+    it stays up about 5 weeks; add `until:` to change that)
+  - other news: `{ id: "favs-10", date: "2026-12-28", img: "img/dress-up.jpg", head: "10 favourites", line: "in the Closet", note: "...", links: [["Pick favourites", "/dress-up/"]] },`
+- A tap on a game's card plays it. Give a `note` only when there is more to say: then the tap opens a bigger paper
+  with that text and its `links` buttons, and "Back to the board".
+- The board packs the pages itself: each posting day's notices fill a page until it holds 4, then the next page
+  starts (the Page N of M arrows). New friends (`NEW_PALS`) and big updates (`ARCADE_UPDATED` in games.js) get the
+  same small card, with their bigger paper behind it.
+- Check: `town.html?board=demo&news=1` (the notices) or `?board=show`, at 390x844, 320x568 and an iPad; the
+  smoke's board-papers check fails a page with more than 4 cards, a big paper on a page, or words spilling out.
 
 ## games.js is the master list
 

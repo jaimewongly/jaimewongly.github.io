@@ -74,9 +74,9 @@ window.ARCADE_ADDED = {
 // the "id@date"s closed), both until the until day. fresh(s) uses the same safe helper as read() below.
 // A future big update is one more line here.
 window.ARCADE_UPDATED = {
-  "teeny-golf": { date: "2026-12-29", until: "2027-02-28", label: "New worlds!", head: "Four new worlds in Teeny Golf!",
+  "teeny-golf": { date: "2026-12-29", until: "2027-02-28", label: "New worlds!", head: "Four new Teeny Golf worlds!",
     worlds: ["west", "fossil", "library", "attic"],   // the newest worlds, added 2026-12-29 (teeny-golf/js/game.js NEW_WAVES has the same lists; worlds 10 to 18 came on 2026-12-24)
-    note: "Tumbleweed Town, with Pepper in her cowboy hat; Fossil Hall, the museum's dinosaur hall after closing, with Camel in an explorer's hat; Storybook Library, the town library after hours, with Pickle in a red bow tie; and Rainy Day Attic, toys and toppling blocks up under the roof, with Blueberry in a knitted scarf.",
+    note: "Tumbleweed Town, Fossil Hall, Storybook Library and Rainy Day Attic, each with a friend dressed up for the trip.",   // the notice board's paper: two or three short lines
     fresh: (s) => {   // played a world from before the update, and none of the new ones yet
       const d = s.json("teeny-golf.v1"), ws = d && d.worlds && typeof d.worlds === "object" ? d.worlds : null;
       if (!ws || d.knew22) return false;   // knew22: first came after the newest world (teeny-golf/js/game.js)
@@ -541,7 +541,7 @@ window.ARCADE_GAMES = [
   // Teatime Sums: was Patchwork Sums (renamed with the Teatime reskin, Jaime 2026-12-23); id and address unchanged
   {
     id: "patchwork-sums", name: "Teatime Sums", url: "/patchwork-sums/", img: "img/patchwork-sums.jpg", saves: ["bento."],
-    blurb: "Killer Sudoku at a cozy tea table.", color: "#bbddd0", tags: ["puzzle"],
+    blurb: "Killer Sudoku at the tea shop counter: make every cage add up to its sum.", color: "#bbddd0", tags: ["puzzle"],
     read(s) {
       // endless only since 2026-12-27 (no ready-made puzzles): counts and best times live in bento.endless per blend
       const ends = s.vals(s.json("bento.endless")).filter((e) => e && typeof e === "object");
@@ -775,7 +775,7 @@ window.ARCADE_GAMES = [
       return { stats: [n && `${n} solved`] };
     } },
   // Sweet Sleuth (2026-12-23): a chocolate code-breaker at Pudding's shop; progress: boxes guessed, a game in progress
-  { id: "sweet-sleuth", name: "Sweet Sleuth", url: "/sweet-sleuth/", img: "img/sweet-sleuth.jpg", saves: ["sweet-sleuth."], blurb: "Work out which chocolates the customer picked, and in what order, from the stars on each box.", color: "#e8cdba", tags: ["puzzle", "cozy"],
+  { id: "sweet-sleuth", name: "Sweet Sleuth", url: "/sweet-sleuth/", img: "img/sweet-sleuth.jpg", saves: ["sweet-sleuth."], blurb: "Work out which chocolates the customer picked, and in what order, from the stars on each box.", color: "#e8d4ba", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("sweet-sleuth.v1"), n = d && d.wins ? s.vals(d.wins).reduce((a, v) => a + (+v || 0), 0) : 0;
       const going = !!(d && d.games && s.vals(d.games).some((g) => g && !g.done && g.guesses && g.guesses.length));

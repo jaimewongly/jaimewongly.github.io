@@ -11,7 +11,7 @@ FAIL  no cover recipe in arcade/tools/covers/covers.html; no arcade/img/<id>.jpg
       no row in arcade/tools/covers/themes.py (its cover wall and card colour; check_covers only sees covers.html).
       A cast friend's home game (dress-up/tools/build_visit.py ARCADE) that isn't a games.js id: a "dress-up cast" row.
 WARN  og-image.jpg older than the cover (remake it from the cover with arcade/tools/og/make_og.py);
-      for that same fresh game, no NEW_NEWS paper in town.js (papers sometimes come down early).
+      for that same fresh game, no NEWS_DATA notice in town.js (papers sometimes come down early).
       A cast friend whose home game is hidden. No portfolio card linking the game's folder, or a chip count in
       projects.html that doesn't match its cards (only when the portfolio clone sits beside this repo's main checkout,
       or COZY_PORTFOLIO points at it; it's another repo, so the fix is made there by hand).
@@ -90,7 +90,7 @@ def check(folder, gid, ctx):
     fresh = day >= BOARD_START and (datetime.date.today() - datetime.date.fromisoformat(day)).days <= FRESH_DAYS
     if fresh:   # papers come down before their last day sometimes, so a missing one is a WARN
         if not re.search(r'game:\s*"' + q + r'"', ctx["news"]):
-            warns.append("no NEW_NEWS paper")
+            warns.append("no NEWS_DATA notice")
         if ctx["name"].get(gid, "\0") not in ctx["whatsnew"]:
             fails.append("no What's new line")
     return fails, warns
@@ -106,7 +106,7 @@ def context():
     with open(os.path.join(REPO, "tools", "smoke", "hooks.json"), encoding="utf-8") as f:
         ctx["hooks"] = {k for k in json.load(f) if not k.startswith("_")}
     town = read(os.path.join(REPO, "arcade", "js", "town.js"))
-    i = town.find("NEW_NEWS = [")
+    i = town.find("NEWS_DATA = [")
     ctx["news"] = town[i:town.find("\n  ];", i)] if i >= 0 else ""
     ctx["whatsnew"] = read(os.path.join(REPO, "arcade", "js", "whatsnew.js"))
     body = src[src.find("ARCADE_GAMES"):]

@@ -16,8 +16,9 @@ All of it lives in `arcade/`. Every file's top comment is its full API; read it 
 
 ## The notice board and What's new
 
-- `NEW_NEWS` in town.js: big papers for new games and big news (field list in [launch-a-game.md](launch-a-game.md)).
-  `NEW_PALS`: papers for new friends. `ARCADE_UPDATED` in games.js: a "New in town!" paper and tile ribbon for a
+- `NEWS_DATA` in town.js: one line per notice, shown as small cards, four to a phone page (since 2026-12-29; field
+  list in [launch-a-game.md](launch-a-game.md) "Notice-board notices"). A card with a `note` opens a bigger paper.
+  `NEW_PALS`: cards for new friends. `ARCADE_UPDATED` in games.js: a "New in town!" card and tile ribbon for a
   big update to a known game.
 - Papers are never shown on a first visit, run until their `until` day (about 5 weeks), and are seen once closed.
 - `arcade/js/whatsnew.js`: newest day first, plain warm sentences for players, no code words, no real people's

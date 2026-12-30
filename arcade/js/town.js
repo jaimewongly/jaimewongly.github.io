@@ -570,8 +570,8 @@
   // and frame do nothing, so a near-miss never closes it. Closing counts the whole board as seen (pages not turned
   // too); those games keep "New!" on their tiles. It comes back only when a newer game is added.
   // First visit: nothing (everything is new then, and every tile says New!). A returning visitor from before the
-  // board sees the last 3 weeks' games they haven't opened. Up to 4 fit as big papers; past that, pages of six: five
-  // papers and a "...and N more new games!" paper that turns the page; at most the newest 12, then "and lots more!".
+  // board sees the last 3 weeks' games they haven't opened, at most the newest 12, then "and lots more!". Every
+  // notice is a small card, four to a page on a phone (see "notices: small cards" below).
   // Keys: arcade.board (the newest added date this device has been shown), arcade.lastVisit (today, every visit).
   const ADDED = window.ARCADE_ADDED || {};
   const BOARD_FROM = "2026-12-21";   // games.js dates every game from before the board to this day
@@ -579,13 +579,13 @@
   const BASE = (window.ARCADE_GAMES || []).filter((g) => !HIDDEN.includes(g.id) && !g.soon && ADDED[g.id]).map((g) => (speedHome(g) ? SPEED : BY.get(g.id) || g))
     .concat(!SPEED_LISTED && T.speedwayOn && T.speedwayOn() && ADDED[SPEED.id] ? [SPEED] : []);   // the Speedway's racer (before it was on the games list)
   const newest = BASE.reduce((m, g) => (ADDED[g.id] > m ? ADDED[g.id] : m), "");
-  const where = (g) => { if (g.speedway) return "at the new Speedway"; const p = T.PLACES[PLACE[g.id]]; return p && PLACE[g.id] !== "clock" ? `at the ${p.name}` : "in the Town Square"; };
+  const where = (g) => { if (g.speedway) return "at the Speedway"; const p = T.PLACES[PLACE[g.id]]; return p && PLACE[g.id] !== "clock" ? `at the ${p.name}` : "in the Town Square"; };
   const PAPER = ["#fffaf3", "#fff1c4", "#ffe1e6", "#dff1fb"], PIN = ["#f0745c", "#8fd0f2", "#ffd166", "#9fe0b8", "#f9aebd"], TILT = [-3, 2.5, 2, -2.5, -2, 3];
-  let board = null, bPages = [], bAt = 0, bRe = null, bBack = null, bWide = false;   // bRe: the posting dates when re-reading (the town square board)
+  let board = null, bPages = [], bAt = 0, bRe = null, bBack = null;   // bRe: the posting dates when re-reading (the town square board)
   // "New friend in town!" (Jaime, 2026-12-24): when a friend moves in, the same board carries one more kind of paper, with
   // their face, a hello and where to find them. It is all in this list; a friend is on the board until their last day,
   // on the board's own rules: never on a first visit, and once it has been closed it is seen (arcade.pals: the ids seen).
-  // With two new games or fewer the friend shares their page; with more, the friend has the last page.
+  // The friend is a small card (their face, their name) among that day's notices; a tap opens their bigger paper.
   // (Snowball the white pig's id is "snowpig": "snowball" is the polar bear, shown as Pudding.)
   const NEW_PALS = [
     { id: "blueberry", name: "Blueberry", date: "2026-12-27", until: "2027-02-03", img: "img/friends/party-blueberry.png",
@@ -605,72 +605,56 @@
     return NEW_PALS.filter((p) => !seen.includes(p.id) && now <= p.until);
   }
   function palsSeen() { put("arcade.pals", NEW_PALS.map((p) => p.id)); }
-  // News papers (Jaime, 2026-12-28): a proper paper for big news, on the friends' rules (never on a first visit, until
-  // its last day, seen once the board is closed; arcade.news: the ids seen). They go first, before friends and updates.
-  // A paper with game: is that game's announcement, so the auto "New games!" tile for it stays off the board (and off
-  // its re-read page); a player who has already opened that game doesn't get it. small: a short paper with a smaller
-  // picture. A link's third item is the game it opens (it then counts as opened). Test: ?board=demo&news=1.
-  const NEW_NEWS = [
-    { id: "trench-lights", game: "trench-lights", date: "2026-12-29", until: "2027-02-05", img: "img/trench-lights.jpg",
-      head: "Trench Lights is here!", note: "Past the Harbour, down in a deep sea trench, glowing lanterns hang from the rock. Aim one, bank it off the walls and match three to pop them. Lanterns left hanging drop into the deep. Clear a layout and a fish of the trench swims in for supper: an anglerfish, a coelacanth or an oarfish.",
-      links: [["Play Trench Lights", "/trench-lights/", "trench-lights"]] },
-    { id: "just-a-splash", game: "just-a-splash", date: "2026-12-29", until: "2027-02-05", img: "img/just-a-splash.jpg",
-      head: "Just a Splash is here!", note: "A new counter at the tea shop! A friend orders an exact number of cups, but the jugs have no marks. Fill them at the tap, pour one into another and tip them out in the sink until one holds just the right amount. Endless orders, every one can be served, and a best to beat.",
-      links: [["Play Just a Splash", "/just-a-splash/", "just-a-splash"]] },
-    { id: "paper-plane-post", game: "paper-plane-post", date: "2026-12-29", until: "2027-02-05", img: "img/paper-plane-post.jpg",
-      head: "Paper Plane Post is here!", note: "The post goes out by paper plane now! Fold a Dart, a Glider or a Looper, pull back and let go, and send each letter through a friend's open window. Ride the wind ribbons, thread the hoops, and loop over the rooftops. Eighteen deliveries over the Rooftops, the Fair and the Harbour.",
-      links: [["Play Paper Plane Post", "/paper-plane-post/", "paper-plane-post"]] },
-    { id: "tide-pools", game: "tide-pools", date: "2026-12-29", until: "2027-02-05", img: "img/tide-pools.jpg",
-      head: "Tide Pools is here!", note: "A little crab is collecting shells in the rock pools by the Harbour. Every step it takes, the tide rises one, and the low rocks go under. Plan a route to every shell and back to its home rock in time. Endless puzzles, every one can be solved, and a par to beat.",
-      links: [["Play Tide Pools", "/tide-pools/", "tide-pools"]] },
-    { id: "shunting-yard", game: "shunting-yard", date: "2026-12-29", until: "2027-02-05", img: "img/shunting-yard.jpg",
-      head: "Baba's Rail Yard is here!", note: "Baba has a yard engine at the Station. Fetch the freight cars from the sidings, leave some behind, and sort the train into the order on the station board, then off it goes to town. Endless puzzles, every one can be solved, and a ticket stamp for each yard you do on par.",
-      links: [["Play Baba's Rail Yard", "/shunting-yard/", "shunting-yard"]] },
-    { id: "rain-garden", game: "rain-garden", date: "2026-12-29", until: "2027-02-05", img: "img/rain-garden.jpg",
-      head: "Rain Garden is here!", note: "A new puzzle in the garden by the Windmill. Set down watering cans and follow the water downhill along the little arrows: every flower bed needs exactly its number of drops. Get them all just right and the rain comes, the whole garden blooms, and a rainbow comes out over the hill.",
-      links: [["Play Rain Garden", "/rain-garden/", "rain-garden"]] },
-    { id: "raindrop-run", game: "raindrop-run", date: "2026-12-29", until: "2027-02-05", img: "img/raindrop-run.jpg",
-      head: "Raindrop Run is here!", note: "Rain clouds over the garden by the Windmill! Set leaves, gutters and clay splitters into the garden, then let it rain and watch the water run. Every flower wants exactly one stream, and the paper lanterns and the sleeping caterpillar must stay dry. Endless puzzles, and every one has just one answer.",
-      links: [["Play Raindrop Run", "/raindrop-run/", "raindrop-run"]] },
-    { id: "snail-mail", game: "snail-mail", date: "2026-12-29", until: "2027-02-05", img: "img/snail-mail.jpg",
-      head: "Snail Mail is here!", note: "It has just rained in the garden by the Windmill, and the snails are out. Tilt the whole garden and every snail slides at once, until it bumps into a stone, a pot or a friend. Get each one home to its own mailbox, and Camel the postman brings the letters. Endless puzzles, and every one can be solved.",
-      links: [["Play Snail Mail", "/snail-mail/", "snail-mail"]] },
-    { id: "clockwork-workshop", game: "clockwork-workshop", date: "2026-12-29", until: "2027-02-05", img: "img/clockwork-workshop.jpg",
-      head: "Clockwork Workshop is here!", note: "A clockmaker's wall in the Castle is half built. Put the gears on the pegs so every clock turns the right way at the right speed, then turn the crank: every clock strikes at once and the cuckoo pops out. Endless walls, and every one has exactly one answer.",
-      links: [["Play Clockwork Workshop", "/clockwork-workshop/", "clockwork-workshop"]] },
-    { id: "music-box", game: "music-box", date: "2026-12-29", until: "2027-02-05", img: "img/music-box.jpg",
-      head: "Music Box is here!", note: "A music box in the Cottage has lost its pins. Read the little arrows and the note counts, pin the tune back onto the drum, then wind the key and hear it play. Every tune you finish goes in your tune book.",
-      links: [["Play Music Box", "/music-box/", "music-box"]] },
-    { id: "orbit-cipher", game: "orbit-cipher", date: "2026-12-29", until: "2027-02-05", img: "img/orbit-cipher.jpg",
-      head: "Orbit Cipher is here!", note: "Look up at the Observatory's painted ceiling. Pull the brass levers to turn its rings until every planet sits in its silhouette, and the dome slides open on the real night sky. Endless puzzles, and every one can be solved.",
-      links: [["Play Orbit Cipher", "/orbit-cipher/", "orbit-cipher"]] },
-    { id: "snug-lunch-foods", game: "snug-lunch", date: "2026-12-29", until: "2027-02-05", img: "img/snug-lunch.jpg",
-      head: "Three new lunches in Snug Lunch!", note: "Pack a Vietnamese lunch with pho, banh mi and salad rolls, an Italian one with spaghetti, ravioli and tiramisu, and a Dessert box full of cake slices. 49 new foods to fit in.",
-      links: [["Play Snug Lunch", "/snug-lunch/", "snug-lunch"]] },
-    { id: "jazz-jam", game: "jazz-jam", date: "2026-12-29", until: "2027-02-05", img: "img/jazz-jam.jpg",
-      head: "Jazz Jam is here!", note: "Lion picks up his double bass at the Fairground. Tap the notes as they slide down the strings, keep the groove going and the whole band joins in. 70 songs in 16 record crates, from jazz club and country to metal, idol pop, funk and disco, lo-fi and chiptune, and the band dresses up for every genre.",
-      links: [["Play Jazz Jam", "/jazz-jam/", "jazz-jam"]] },
-    { id: "stained-glass", game: "stained-glass", date: "2026-12-29", until: "2027-02-05", img: "img/stained-glass.jpg",
-      head: "Stained Glass is here!", note: "Pudding found his glass-maker's spectacles. Turn the mirrors to bounce the sunbeam through jewel-coloured glass, mix the light, and light every lantern. Every window you finish is yours to keep in the gallery.",
-      links: [["Play Stained Glass", "/stained-glass/", "stained-glass"]] },
-    { id: "marble-run", game: "marble-run", date: "2026-12-28", until: "2027-02-04", img: "img/marble-run.jpg",
-      head: "Marble Run is here!", note: "Three rooms to play in: the Workshop, the Clock Tower and the Saloon. Set ramps, springs, fans and seesaws to ring every bell, and fill your marble jar.",
-      links: [["Play Marble Run", "/marble-run/", "marble-run"]] },
-    // the racer's seventh cup, one big paper (its own id, so players who read the Hometown one still get it)
-    { id: "rally-daydream", date: "2026-12-29", until: "2027-02-05", img: "img/news-daydream-cup.jpg",
-      head: "The Daydream Cup is here!", note: "Four new races in Toot Toot Rally: climb Pancake Peaks, race seven laps round a giant pocket watch at Tick Tock Speedway, and ride the slides at Splash Slide Park. Then Up the Beanstalk, one long climb from the veggie patch to above the clouds.",
-      links: [["Play Toot Toot Rally", "/racer/", "racer"]] },
-    // the racer's new cup (update 2), one big paper; it took over the short "on the games list" one (id rally-list)
-    { id: "rally-cup", date: "2026-12-28", until: "2027-02-04", img: "img/news-hometown-cup.jpg",
-      head: "A new cup at the Speedway!", note: "The Hometown Cup is four new races: Around the Town, Hamster Hideaway, Hoodoo Badlands and Tiny in My Room, which races through your own decorated bedroom. Toot Toot Rally is on the games list now too.",
-      links: [["Play Toot Toot Rally", "/racer/", "racer"]] },
-    { id: "monsters-glow", date: "2026-12-28", until: "2027-02-04", img: "img/galaxies.jpg",
-      head: "The monsters got a glow-up!", note: "Many Monsters has grinning ember imps now, and the monster under the bed finds lost treasures from the other games.",
-      links: [["Play Many Monsters", "/galaxies/", "galaxies"]] },
-    { id: "favs-10", small: true, date: "2026-12-28", until: "2027-02-04", img: "img/dress-up.jpg",
-      head: "Up to 10 favourites", note: "Pick up to ten favourite friends in the Dress-Up Closet, and they take turns around town.",
-      links: [["Pick favourites", "/dress-up/"]] },
+  // ---------- notices: small cards, several to a page (Jaime, 2026-12-29) ----------
+  // "When you see a notice board, there's lots of things that fit at once, not gigantic ones that take up the whole
+  // board." Every notice is a small pinned card like the first "New games!" papers: a little picture, a short title and
+  // one short line. Four to a page on a phone (two by two), six on an iPad. A tap opens it: a game notice goes straight
+  // to its game; a notice with more to say (a note) opens its bigger paper on the board, with a way back.
+  // News notices run on the friends' rules: never on a first visit, until their last day, seen once the board is closed
+  // (arcade.news: the ids seen). A notice with game: is that game's own, so the automatic card for it stays off the
+  // board; a player who has already opened that game doesn't get it.
+  //
+  // ADD A NOTICE: one line at the TOP of this list (newest first). The board packs them itself: the newest day's
+  // notices fill a page until it holds 4, then the next page starts. Fields:
+  //   game  the game it is about. For a new game that is all it needs: id, picture, title (the game's name) and line
+  //         (where it lives in town) all come from games.js.
+  //   date  the day it is posted (YYYY-MM-DD). until: its last day (leave it out for about 5 weeks).
+  //   id    only when it isn't the game's id (a second notice for one game, or no game).
+  //   img, head, line   the picture, the short title (about 3 words) and the one short line (about 4 words).
+  //   note  only if there is more to say: then a tap opens a bigger paper with this text and its buttons.
+  //   links [["Button words", "/url/", "game-id it opens"]]: the bigger paper's buttons, and where a tap goes when there
+  //         is no note (default: Play <game>).
+  //   e.g.  { game: "tide-pools", date: "2026-12-29" },
+  //         { id: "favs-10", date: "2026-12-28", img: "img/dress-up.jpg", head: "10 favourites", line: "in the Closet", note: "...", links: [["Pick favourites", "/dress-up/"]] },
+  // Test: town.html?board=demo&news=1 (these notices), ?board=show (every notice).
+  const NEWS_DATA = [
+    { game: "trench-lights", date: "2026-12-29" },
+    { game: "just-a-splash", date: "2026-12-29" },
+    { game: "paper-plane-post", date: "2026-12-29" },
+    { game: "tide-pools", date: "2026-12-29" },
+    { game: "shunting-yard", date: "2026-12-29" },
+    { game: "rain-garden", date: "2026-12-29" },
+    { game: "raindrop-run", date: "2026-12-29" },
+    { game: "snail-mail", date: "2026-12-29" },
+    { game: "clockwork-workshop", date: "2026-12-29" },
+    { game: "music-box", date: "2026-12-29" },
+    { game: "orbit-cipher", date: "2026-12-29" },
+    { id: "snug-lunch-foods", game: "snug-lunch", date: "2026-12-29", head: "Snug Lunch", line: "three new lunches", note: "Vietnamese, Italian and a Dessert box: 49 new foods to fit in." },
+    { game: "jazz-jam", date: "2026-12-29" },
+    { game: "stained-glass", date: "2026-12-29" },
+    { id: "rally-daydream", date: "2026-12-29", img: "img/news-daydream-cup.jpg", head: "The Daydream Cup", line: "four new races", note: "Pancake Peaks, Tick Tock Speedway, Splash Slide Park and one long climb Up the Beanstalk.", links: [["Play Toot Toot Rally", "/racer/", "racer"]] },
+    { game: "marble-run", date: "2026-12-28" },
+    { id: "rally-cup", date: "2026-12-28", img: "img/news-hometown-cup.jpg", head: "The Hometown Cup", line: "four new races", note: "Around the Town, Hamster Hideaway, Hoodoo Badlands, and Tiny in My Room through your own bedroom.", links: [["Play Toot Toot Rally", "/racer/", "racer"]] },
+    { id: "monsters-glow", date: "2026-12-28", img: "img/galaxies.jpg", head: "Many Monsters", line: "new ember imps", note: "Grinning ember imps, and the monster under the bed finds lost treasures from the other games.", links: [["Play Many Monsters", "/galaxies/", "galaxies"]] },
+    { id: "favs-10", date: "2026-12-28", img: "img/dress-up.jpg", head: "10 favourites", line: "in the Closet", note: "Pick up to ten favourite friends in the Closet, and they take turns around town.", links: [["Pick favourites", "/dress-up/"]] },
   ];
+  const plusDays = (d, n) => { const t = new Date(d + "T12:00"); t.setDate(t.getDate() + n); return dayStr(t); };
+  const NEW_NEWS = NEWS_DATA.map((n) => {
+    const g = n.game ? BY.get(n.game) : null;
+    return Object.assign({}, n, { id: n.id || n.game, until: n.until || plusDays(n.date, 38), img: n.img || (g ? g.img : ""), head: n.head || (g ? g.name : ""),
+      line: n.line || (g ? where(g) : ""), links: n.links || (g ? [[`Play ${g.name}`, `${g.url}${g.q || ""}`, g.id]] : []),
+      fresh: !!(g && ADDED[g.id] === n.date) });   // fresh: the game itself is new that day (a "New games!" card)
+  });
   const newsGame = (n) => (n.game ? BY.get(n.game) : null);
   function newsList() {
     if (q.get("board") === "demo") return q.get("news") ? NEW_NEWS.slice() : [];
@@ -682,15 +666,16 @@
   }
   function newsSeenIds() { let seen = []; try { const v = json("arcade.news"); if (Array.isArray(v)) seen = v; } catch (e) { /* none */ } return seen; }
   function newsSeen() { put("arcade.news", NEW_NEWS.map((n) => n.id)); }
-  // the games whose own paper covers them: off the auto tiles while that paper is up or has been seen
+  // the games whose own notice covers them: off the auto cards while that notice is up or has been seen
   function newsCovers(showing) {
     const now = dayStr(new Date()), seen = newsSeenIds();
     return NEW_NEWS.filter((n) => n.game && (showing.includes(n) || seen.includes(n.id) || now <= n.until)).map((n) => n.game);
   }
-  const newsPaper = (n, k) => `<div class="bn bn-pal bn-upd bn-news${n.small ? " bn-sm" : ""}" style="--tilt:${k % 2 ? 1.5 : -1.5}deg;--paper:${n.small ? "#dff1fb" : "#fff1c4"};--pin:${n.small ? "#8fd0f2" : "#f0745c"};--k:${k}"><i class="pin"></i><img src="${n.img}" alt="" width="480" height="480" decoding="async">
+  // the bigger papers, opened from a card that has more to say
+  const newsPaper = (n) => `<div class="bn bn-pal bn-upd bn-news-big" style="--tilt:-1deg;--paper:#fff1c4;--pin:#f0745c"><i class="pin"></i><img src="${n.img}" alt="" width="480" height="480" decoding="async">
       <div><b>${esc(n.head)}</b><small>${esc(n.note)}</small><span class="bn-go">${n.links.map(([t, u, gid]) => `<a href="${u}" data-news="${n.id}"${gid ? ` data-ngame="${gid}"` : ""}>${esc(t)}</a>`).join("")}</span></div></div>`;
   // "New in town: 9 new worlds in Teeny Golf!" (Jaime, 2026-12-25): a big update to a game this player already knows
-  // (games.js ARCADE_UPDATED) pins one paper, on the friends' rules: never on a first visit, only to someone whose save
+  // (games.js ARCADE_UPDATED) pins one notice, on the friends' rules: never on a first visit, only to someone whose save
   // shows they haven't tried the new part, until its last day, and once the board is closed it is seen
   // (arcade.updBoard: the "id@date"s seen). Test: ?board=demo&upd=1.
   const UPD = window.ARCADE_UPDATED || {};
@@ -706,10 +691,10 @@
     return all.filter((g) => { const u = UPD[g.id]; if (seen.includes(updKey(g.id)) || now > u.until) return false; try { return !!u.fresh(S); } catch (e) { return false; } });
   }
   function updsSeen() { put("arcade.updBoard", Object.keys(UPD).map(updKey)); }
-  const updPaper = (g, k) => { const u = UPD[g.id];
-    return `<div class="bn bn-pal bn-upd" style="--tilt:${k % 2 ? 1.5 : -1.5}deg;--paper:#fff1c4;--pin:#f0745c;--k:${k}"><i class="pin"></i><img src="${g.img}" alt="" width="480" height="480" decoding="async">
+  const updPaper = (g) => { const u = UPD[g.id];
+    return `<div class="bn bn-pal bn-upd" style="--tilt:-1deg;--paper:#fff1c4;--pin:#f0745c"><i class="pin"></i><img src="${g.img}" alt="" width="480" height="480" decoding="async">
       <div><b>${esc(u.head)}</b><small>${esc(u.note)}</small><span class="bn-go"><a href="${g.url}${g.q || ""}" data-upd="${g.id}">Play ${esc(g.name)}</a></span></div></div>`; };
-  const palPaper = (p, k) => `<div class="bn bn-pal" style="--tilt:${k % 2 ? 1.5 : -1.5}deg;--paper:#fffaf3;--pin:#ffd166;--k:${k}"><i class="pin"></i><img src="${p.img}" alt="" width="157" height="220" decoding="async">
+  const palPaper = (p) => `<div class="bn bn-pal" style="--tilt:-1deg;--paper:#fffaf3;--pin:#ffd166"><i class="pin"></i><img src="${p.img}" alt="" width="157" height="220" decoding="async">
       <div><b>Say hello to ${esc(p.name)}!</b><small>${esc(p.hello)}</small><span class="bn-go">${p.links.map(([t, u]) => `<a href="${u}" data-pal="${p.id}">${esc(t)}</a>`).join("")}</span></div></div>`;
   function boardList() {
     if (q.get("board") === "demo") return BASE.slice().sort((a, b) => (ADDED[b.id] > ADDED[a.id] ? 1 : ADDED[b.id] < ADDED[a.id] ? -1 : 0)).slice(0, +(q.get("n") || (q.get("upd") || q.get("news") ? 0 : 4)));   // ?board=demo&upd=1: the update's page alone
@@ -725,52 +710,55 @@
     let ids = []; try { const v = json("arcade.boardIds"); if (Array.isArray(v)) ids = v; } catch (e) { /* none */ }
     return BASE.filter((g) => (ADDED[g.id] > cut || (seen && ADDED[g.id] === cut && !ids.includes(g.id))) && !played(g)).sort((a, b) => (ADDED[b.id] > ADDED[a.id] ? 1 : ADDED[b.id] < ADDED[a.id] ? -1 : 0));
   }
-  function boardPages(list) {
-    const shown = list.slice(0, 12), extra = list.length > 12;
-    if (shown.length <= 4 && !extra) return [shown.map((g) => ({ g }))];
-    const pages = []; let i = 0;
-    for (;;) {
-      const rem = shown.length - i;
-      if (rem + (extra ? 1 : 0) <= 6) { const pg = shown.slice(i).map((g) => ({ g })); if (extra) pg.push({ lots: true }); pages.push(pg); break; }
-      const pg = shown.slice(i, i + 5).map((g) => ({ g })); pg.push({ more: list.length - (i + 5) }); pages.push(pg); i += 5;
-    }
-    return pages;
-  }
-  // long papers (news, friends, updates) a few to a page (Jaime, 2026-12-29: 13 papers on one day made one tall
-  // scroller, and the ones far down, like Clockwork Workshop, were easy to miss): page them, two to a page on a phone
-  // (two fit a 390x844 board without scrolling), four on a tall screen like an iPad
-  const longPer = () => (innerHeight >= 1000 && innerWidth >= 700 ? 4 : 2);
-  function longPages(items) { const per = longPer(), pages = []; for (let i = 0; i < items.length; i += per) pages.push(items.slice(i, i + per)); return pages; }
+  // Every notice is one item: { news }, { pal }, { upd }, { g } (a new game with no notice of its own) or { lots }.
+  // On one day: the news first (in list order), then a friend, an update, then that day's other new games.
+  const itemDay = (n) => (n.news ? n.news.date : n.pal ? n.pal.date || "" : n.upd ? UPD[n.upd.id].date : n.g ? ADDED[n.g.id] || "" : "");
+  const byDay = (items) => items.map((n, i) => [n, i]).sort((a, b) => { const x = itemDay(a[0]), y = itemDay(b[0]); return x < y ? 1 : x > y ? -1 : a[1] - b[1]; }).map((p) => p[0]);
+  const perPage = () => (innerWidth >= 700 && innerHeight >= 900 ? 6 : 4);   // two by two on a phone, three by two on an iPad
+  function pack(items) { const per = perPage(), pages = []; for (let i = 0; i < items.length; i += per) pages.push(items.slice(i, i + per)); return pages.length ? pages : [[]]; }
+  const isGameCard = (n) => !!(n.g || (n.news && n.news.fresh));
   function paper(n, k) {
     const st = `--tilt:${TILT[k % TILT.length]}deg;--paper:${PAPER[k % PAPER.length]};--pin:${PIN[k % PIN.length]};--k:${k}`;
-    if (n.more != null) return `<button type="button" class="bn bn-more" data-bpage="next" style="${st}"><i class="pin"></i><b>...and ${n.more} more new game${n.more === 1 ? "" : "s"}!</b>
-      <svg viewBox="0 0 46 22" width="46" height="22" aria-hidden="true"><path d="M3 11 H35 M27 3 L37 11 L27 19" fill="none" stroke="#7a4e32" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><small>tap to turn the page</small></button>`;
-    if (n.news) return newsPaper(n.news, k);
-    if (n.pal) return palPaper(n.pal, k);
-    if (n.upd) return updPaper(n.upd, k);
-    if (n.lots) return `<div class="bn bn-more bn-lots" style="${st}"><i class="pin"></i><b>and lots more!</b><small>Search the town to find them all</small></div>`;
+    const card = (pic, head, line, more) => `<i class="pin"></i>${pic}<b>${esc(head)}</b><small>${esc(line)}</small>${more ? `<span class="bn-tag" aria-hidden="true">Read more</span>` : ""}`;
+    const img = (src, cls) => `<img${cls ? ` class="${cls}"` : ""} src="${src}" alt="" width="480" height="480" decoding="async">`;
+    if (n.lots) return `<div class="bn bn-lots" style="${st}"><i class="pin"></i><b>and lots more!</b><small>Search the town to find them all</small></div>`;
+    if (n.news) { const x = n.news;
+      if (x.note) return `<button type="button" class="bn bn-news bn-opens" data-more="${k}" data-news="${x.id}" style="${st}" aria-label="${esc(x.head)}, ${esc(x.line)}: read more">${card(img(x.img), x.head, x.line, 1)}</button>`;
+      const [, u, gid] = x.links[0] || ["", "#"];
+      return `<a class="bn bn-news" href="${u}" data-news="${x.id}"${gid ? ` data-ngame="${gid}"` : ""} style="${st}" aria-label="${esc(x.head)}, ${esc(x.line)}">${card(img(x.img), x.head, x.line)}</a>`; }
+    if (n.pal) return `<button type="button" class="bn bn-friend bn-opens" data-more="${k}" style="${st}" aria-label="Say hello to ${esc(n.pal.name)}">${card(img(n.pal.img, "bn-face"), n.pal.name, "a new friend", 1)}</button>`;
+    if (n.upd) { const u = UPD[n.upd.id];
+      return `<button type="button" class="bn bn-upd-card bn-opens" data-more="${k}" style="${st}" aria-label="${esc(u.head)}: read more">${card(img(n.upd.img), n.upd.name, (u.label || u.head).replace(/!$/, "").toLowerCase(), 1)}</button>`; }
     const g = n.g;
-    // one look for announcements (Jaime, 2026-12-29): on a board that also has big papers, a new game gets a big paper too
-    if (bWide && !g.speedway) return newsPaper({ id: `auto-${g.id}`, head: `${g.name} is here!`, note: `${g.blurb || ""} Find it ${where(g)}.`.trim(), img: g.img,
-      links: [[`Play ${g.name}`, `${g.url}${g.q || ""}`, g.id]] }, k);
-    return `<a class="bn" href="${g.url}${g.q || ""}" data-bid="${g.id}" style="${st}" aria-label="Play ${esc(g.name)}, ${esc(where(g))}"><i class="pin"></i>${g.speedway ? `<span class="bn-art">${T.icon("speedway", pick.speedway, 150, 116)}</span>` : `<img src="${g.img}" alt="" width="480" height="480" decoding="async">`}<b>${esc(g.name)}</b><small>${esc(where(g))}</small></a>`;
+    return `<a class="bn" href="${g.url}${g.q || ""}" data-bid="${g.id}" style="${st}" aria-label="Play ${esc(g.name)}, ${esc(where(g))}">${card(g.speedway ? `<span class="bn-art">${T.icon("speedway", pick.speedway, 150, 116)}</span>` : img(g.img), g.name, where(g))}</a>`;
   }
+  let bMore = null, bTall = 0;   // the notice whose bigger paper is open, or null; the board's tallest page so far
   function drawBoard() {
-    const pg = bPages[bAt], longs = pg.filter((n) => n.pal || n.upd || n.news).length;   // friends, updates and news: the long papers
-    bWide = longs > 0 && pg.every((n) => n.pal || n.upd || n.news || (n.g && !n.g.speedway));   // new games beside them get long papers too
-    const big = (bRe ? pg.length <= 4 : bPages.length === 1 && pg.length <= 4) || bWide || pg.every((n) => n.pal || n.upd || n.news), many = bPages.length > 1;
-    const pals = pg.filter((n) => n.pal).length, wide = bWide ? pg.length : longs;   // friends, updates and news: the long papers
-    board.querySelector(".nb-sign").classList.toggle("long", wide === pg.length);
-    board.querySelector(".nb-foot").hidden = !many && wide === pg.length;   // the letter is about the games
-    board.querySelector(".nb-sign b").textContent = !wide ? "New games!" : pals === pg.length ? (pals > 1 ? "New friends in town!" : "New friend in town!") : "New in town!";
-    board.querySelector(".nb-sign small").textContent = bRe && bRe[bAt] ? `posted ${longDay(bRe[bAt])}` : "posted by the Town Hall";
-    const cork = board.querySelector(".nb-cork");
-    cork.className = `nb-cork ${big ? "big" : "small"} n${pg.length}`;
-    board.querySelector(".nb-notes").innerHTML = pg.map(paper).join("");
+    const pg = bPages[bAt], many = bPages.length > 1;
+    // one banner for a whole posting day (re-read) or the whole board (the pop-up), so it doesn't change page to page
+    const days = bRe ? bRe[bAt].split(" ") : null, set = [].concat(...bPages.filter((p, i) => !bRe || bRe[i].split(" ").some((d) => days.includes(d))));
+    const pals = set.filter((n) => n.pal).length, games = set.filter(isGameCard).length;
+    const sign = bMore && bMore.pal ? "New friend in town!" : games === set.length ? "New games!" : pals === set.length ? (pals > 1 ? "New friends in town!" : "New friend in town!") : "New in town!";
+    board.querySelector(".nb-sign b").textContent = sign;
+    board.querySelector(".nb-sign").classList.toggle("long", sign.length > 12);
+    board.querySelector(".nb-sign small").textContent = bRe && bRe[bAt] ? `posted ${dayRange(days)}` : "posted by the Town Hall";
+    board.querySelector(".nb").classList.toggle("six", perPage() > 4);
+    const cork = board.querySelector(".nb-cork"), foot = board.querySelector(".nb-foot");
+    cork.className = `nb-cork ${bMore ? "more" : `n${pg.length}`}`;
+    cork.style.minHeight = bTall ? `${bTall}px` : "";   // the board keeps its tallest size: the arrows and the X never jump
+    foot.hidden = false;
+    if (bMore) {
+      board.querySelector(".nb-notes").innerHTML = bMore.news ? newsPaper(bMore.news) : bMore.pal ? palPaper(bMore.pal) : updPaper(bMore.upd);
+      foot.innerHTML = `<button type="button" class="nb-back" data-bback><svg viewBox="0 0 30 22" width="26" height="19" aria-hidden="true"><path d="M27 11 H7 M15 3 L5 11 L15 19" fill="none" stroke="#7a4e32" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to the board</button>`;
+    } else {
+      board.querySelector(".nb-notes").innerHTML = pg.map(paper).join("");
+      foot.innerHTML = many
+        ? `<button type="button" class="nb-arrow" data-bpage="prev" aria-label="Page before"${bAt ? "" : " disabled"}>&#9664;</button><span>Page ${bAt + 1} of ${bPages.length}</span><button type="button" class="nb-arrow" data-bpage="next" aria-label="Next page"${bAt < bPages.length - 1 ? "" : " disabled"}>&#9654;</button>`
+        : games === pg.length ? `<div class="nb-letter"><i class="pin"></i><svg viewBox="0 0 30 22" width="30" height="22" aria-hidden="true"><rect x="1.5" y="1.5" width="27" height="19" rx="3" fill="#ffd9a0" stroke="#7a4e32" stroke-width="2.5"/><path d="M2.5 3 L15 12.5 L27.5 3" fill="none" stroke="#7a4e32" stroke-width="2.5" stroke-linejoin="round"/><circle cx="15" cy="12.5" r="3" fill="#f0745c" stroke="#7a4e32" stroke-width="1.8"/></svg><span>Welcome back! Find them in town, or search for them up top.</span></div>` : "";
+      foot.hidden = !foot.innerHTML;
+    }
     cork.scrollTop = 0;   // a new page starts at its top
-    board.querySelector(".nb-foot").innerHTML = many
-      ? `<button type="button" class="nb-arrow" data-bpage="prev" aria-label="Page before"${bAt ? "" : " disabled"}>&#9664;</button><span>Page ${bAt + 1} of ${bPages.length}</span><button type="button" class="nb-arrow" data-bpage="next" aria-label="Next page"${bAt < bPages.length - 1 ? "" : " disabled"}>&#9654;</button>`
-      : `<div class="nb-letter"><i class="pin"></i><svg viewBox="0 0 30 22" width="30" height="22" aria-hidden="true"><rect x="1.5" y="1.5" width="27" height="19" rx="3" fill="#ffd9a0" stroke="#7a4e32" stroke-width="2.5"/><path d="M2.5 3 L15 12.5 L27.5 3" fill="none" stroke="#7a4e32" stroke-width="2.5" stroke-linejoin="round"/><circle cx="15" cy="12.5" r="3" fill="#f0745c" stroke="#7a4e32" stroke-width="1.8"/></svg><span>Welcome back! Find them in town, or search for them up top.</span></div>`;
+    bTall = Math.max(bTall, cork.offsetHeight);
     board.classList.remove("turn"); void board.offsetWidth; board.classList.add("turn");
   }
   function boardDay() { put("arcade.board", newest); put("arcade.boardIds", BASE.filter((g) => ADDED[g.id] === newest).map((g) => g.id)); }
@@ -778,18 +766,21 @@
   function closeBoard() {
     if (!board) return;
     if (!bRe) boardSeen();   // re-reading never counts as seeing: a pop-up still to come still pops up
-    const b = board; board = null; bRe = null; document.body.classList.remove("board-open");
+    const b = board; board = null; bRe = null; bMore = null; document.body.classList.remove("board-open");
     b.classList.add("out"); setTimeout(() => b.remove(), 220);
     if (bBack && document.contains(bBack)) bBack.focus({ preventScroll: true }); bBack = null;
   }
+  function turnTo(n) { if (n >= 0 && n < bPages.length) { snd("page"); bAt = n; bMore = null; drawBoard(); } }
   function openBoard(re) {
     if (board) return false;
-    bRe = null; bBack = null;
+    bRe = null; bBack = null; bMore = null; bTall = 0;
     if (re) { if (!re.length) return false; bPages = re.map((n) => n.pg); bRe = re.map((n) => n.date); bAt = 0; bBack = document.activeElement; }
     else {
-    const news = newsList(), cov = newsCovers(news), list = boardList().filter((g) => !cov.includes(g.id));
-    const pals = news.map((n) => ({ news: n })).concat(palList().map((pal) => ({ pal })), updList().map((upd) => ({ upd }))); if (!list.length && !pals.length) return false;
-    bPages = !list.length ? longPages(pals) : pals.length && list.length <= 2 ? longPages(pals.concat(list.map((g) => ({ g })))) : boardPages(list).concat(longPages(pals)); bAt = 0;
+      const news = newsList(), cov = newsCovers(news), all = boardList().filter((g) => !cov.includes(g.id)), list = all.slice(0, 12);
+      const items = byDay(news.map((n) => ({ news: n })).concat(palList().map((pal) => ({ pal })), updList().map((upd) => ({ upd })), list.map((g) => ({ g }))));
+      if (!items.length) return false;
+      if (all.length > 12) items.push({ lots: true });   // at most the newest 12 new games, then "and lots more!"
+      bPages = pack(items); bAt = 0;
     }
     board = document.createElement("div");
     // the dialog is the whole dimmed overlay, not the board: the app (cozy-arcade-app's app-bridge.js) pads a dialog
@@ -808,7 +799,10 @@
       const t = e.target;
       if (t.closest("[data-bclose]") || !t.closest(".nb")) { e.preventDefault(); buzz("light"); snd("boardClose"); closeBoard(); return; }
       const pgb = t.closest("[data-bpage]");
-      if (pgb) { e.preventDefault(); buzz("light"); snd("page"); const n = bAt + (pgb.dataset.bpage === "prev" ? -1 : 1); if (n >= 0 && n < bPages.length) { bAt = n; drawBoard(); } return; }
+      if (pgb) { e.preventDefault(); buzz("light"); turnTo(bAt + (pgb.dataset.bpage === "prev" ? -1 : 1)); return; }
+      const mb = t.closest("[data-more]");   // a notice with more to say: its bigger paper
+      if (mb) { e.preventDefault(); buzz("select"); snd("page"); bMore = bPages[bAt][+mb.dataset.more] || null; if (bMore) drawBoard(); return; }
+      if (t.closest("[data-bback]")) { e.preventDefault(); buzz("light"); snd("page"); bMore = null; drawBoard(); return; }
       const na = t.closest("a[data-news]");
       if (na) { buzz("select"); snd("game"); if (na.dataset.ngame) { tapped[na.dataset.ngame] = Date.now(); put("arcade.played", tapped); } if (!bRe) boardSeen(); return; }   // on to the game
       if (t.closest("a[data-pal]")) { buzz("select"); snd("game"); if (!bRe) boardSeen(); return; }   // the link goes on
@@ -823,8 +817,8 @@
   }
   document.addEventListener("keydown", (e) => {
     if (!board) return;
-    if (e.key === "Escape") { e.stopImmediatePropagation(); snd("boardClose"); closeBoard(); }
-    else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const n = bAt + (e.key === "ArrowLeft" ? -1 : 1); if (n >= 0 && n < bPages.length) { snd("page"); bAt = n; drawBoard(); } }
+    if (e.key === "Escape") { e.stopImmediatePropagation(); if (bMore) { snd("page"); bMore = null; drawBoard(); return; } snd("boardClose"); closeBoard(); }
+    else if (e.key === "ArrowRight" || e.key === "ArrowLeft") turnTo(bAt + (e.key === "ArrowLeft" ? -1 : 1));
     else if (e.key === "Tab") {   // keep the keys inside the board while it's up
       const f = [...board.querySelectorAll("a, button:not([disabled])")]; if (!f.length) return;
       const i = f.indexOf(document.activeElement);
@@ -832,31 +826,30 @@
     }
   }, true);
   addEventListener("pagehide", () => { if (board && !bRe) boardSeen(); });
-  // "Re-read the notices" (Jaime, 2026-12-25), from the town square board (town-board.js): the board's own pages again,
-  // whether or not they were seen and whatever their last day: each day's "New games!", each new friend and each big
-  // update, newest first, at most the latest 6. It is all from the same lists, so a future notice lands here by itself.
-  // Re-reading changes no seen key (arcade.board, arcade.pals, arcade.updBoard).
+  // "Re-read the notices" (Jaime, 2026-12-25), from the town square board (town-board.js): the notices again, whether
+  // or not they were seen and whatever their last day, newest day first, the latest 6 posting days. Each day gets its
+  // own pages (four cards to a phone page) under "posted <day>". It is all from the same lists, so a future notice
+  // lands here by itself. Re-reading changes no seen key (arcade.board, arcade.pals, arcade.updBoard, arcade.news).
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   function longDay(d) { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d || ""); return m ? `${+m[3]} ${MONTHS[+m[2] - 1]}` : ""; }
-  // A notice is one day's news, one friend, one update or one day's games; the latest 6 notices, each on as many
-  // pages as it needs (a day of news is paged like the live board).
-  function rereadNotes() {
-    const groups = [];   // { date, pages }
-    const nDays = {};
-    NEW_NEWS.forEach((n) => (nDays[n.date] = nDays[n.date] || []).push({ news: n }));
-    Object.keys(nDays).forEach((d) => groups.push({ date: d, pages: longPages(nDays[d]) }));
-    const cov = NEW_NEWS.filter((n) => n.game).map((n) => n.game);
-    NEW_PALS.forEach((p) => groups.push({ date: p.date || "", pages: [[{ pal: p }]] }));
-    Object.keys(UPD).forEach((id) => { const g = BY.get(id); if (g && !HIDDEN.includes(id)) groups.push({ date: UPD[id].date, pages: [[{ upd: g }]] }); });
-    const days = {};
-    BASE.forEach((g) => { const d = ADDED[g.id]; if (d > BOARD_FROM && !cov.includes(g.id)) (days[d] = days[d] || []).push(g); });
-    Object.keys(days).forEach((d) => groups.push({ date: d, pages: boardPages(days[d]) }));
-    groups.sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : 0));   // a stable sort: on one day, the news, the friend, then the update, then the games
-    const notes = [];
-    groups.slice(0, 6).forEach((gr) => gr.pages.forEach((pg) => notes.push({ date: gr.date, pg })));
-    return notes;
+  function dayRange(ds) {   // newest first in: "28 December", "27 and 28 December", "24 to 26 December"
+    const s = ds.slice().sort(), a = longDay(s[0]), b = longDay(s[s.length - 1]);
+    if (s.length === 1) return a;
+    const same = s[0].slice(0, 7) === s[s.length - 1].slice(0, 7), a1 = same ? a.split(" ")[0] : a;
+    return `${a1} ${s.length === 2 ? "and" : "to"} ${b}`;
   }
-  window.townRereadNotes = () => rereadNotes().map((n) => ({ date: n.date, news: n.pg.filter((x) => x.news).map((x) => x.news.id) }));   // for the smoke robot
+  function rereadNotes() {
+    const cov = NEW_NEWS.filter((n) => n.game).map((n) => n.game);
+    const items = byDay(NEW_NEWS.map((n) => ({ news: n })).concat(
+      NEW_PALS.map((pal) => ({ pal })),
+      Object.keys(UPD).map((id) => BY.get(id)).filter((g) => g && !HIDDEN.includes(g.id)).map((upd) => ({ upd })),
+      BASE.filter((g) => ADDED[g.id] > BOARD_FROM && !cov.includes(g.id)).map((g) => ({ g }))));
+    const days = [...new Set(items.map(itemDay))].slice(0, 6);
+    // one run, newest first, so no page is left with a lone card: a day's last notices share a page with the next
+    // day's, and that page says both days ("posted 27 and 28 December")
+    return pack(items.filter((n) => days.includes(itemDay(n)))).map((pg) => ({ date: [...new Set(pg.map(itemDay))].join(" "), pg }));
+  }
+  window.townRereadNotes = () => rereadNotes().map((n) => ({ date: n.date.split(" ")[0], dates: n.date.split(" "), news: n.pg.filter((x) => x.news).map((x) => x.news.id) }));   // for the smoke robot
   window.TOWN_NEWS = NEW_NEWS.map((n) => ({ id: n.id, date: n.date, game: n.game || "", img: n.img, head: n.head }));
   window.townReread = () => { buzz("select"); snd("board"); return openBoard(rereadNotes()); };
 
