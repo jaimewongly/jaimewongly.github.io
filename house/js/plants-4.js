@@ -180,7 +180,7 @@
   // cerise-red flower: a slim tube, an outer tier of petals swept right back, an inner tier flaring forward, and a
   // tuft of cream stamens with the pink style reaching out. In a terracotta pot.
   // a segment's half-width along it: narrow waist, two rounded scallops, a broad blunt end
-  const XS = window.SEA_KIT.table([[0, .26], [.1, .5], [.24, .82], [.36, .64], [.52, .9], [.64, .74], [.8, 1], [.92, .86], [.98, .5], [1, 0]]);
+  let XSt = null; const XS = (u) => (XSt || (XSt = window.SEA_KIT.table([[0, .26], [.1, .5], [.24, .82], [.36, .64], [.52, .9], [.64, .74], [.8, 1], [.92, .86], [.98, .5], [1, 0]])))(u);   // lazy: some games load this file before sea-kit
   function xmasFlower(K, p, ang) {
     const a = rad(ang), T = [Math.cos(a), Math.sin(a)], W = (u, v) => [p[0] + T[0] * u - T[1] * v, p[1] + T[1] * u + T[0] * v];
     const RED = "#d6455c", BAND = "#ee8a96", DEEP = "#b4344a";
