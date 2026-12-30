@@ -19,23 +19,36 @@
   }
 
   // ---------------------------------------------------------------- 1. Boston fern
-  // Nephrolepis exaltata: a fountain of long arching fronds that cascade well below the rim, each one rib with many short
-  // blunt leaflets in pairs (overlapping, under ONE outline per frond: a scalloped ribbon, never a hairy scribble); one
-  // fiddlehead tucked low in the crown. A terracotta pot.
+  // Nephrolepis exaltata (redrawn 2026-12-30, batch 9: out of its pot onto the forest floor, where it grows wild in
+  // wet woods and on stream banks): a big FOUNTAIN of long sword-like fronds from one clump, the tall middle ones
+  // standing up and arching over, the outer ones bowing right down until their tips touch the moss. Each frond a
+  // feather ribbon of short blunt leaflets under ONE outline (never a hairy scribble). Two fiddleheads uncurling in the
+  // crown, and the fern's wiry runners creeping out over the bed, one with a baby fern starting at its end.
   add("bostonfern", "Boston fern", [250, 216], (K) => {
-    // round 2, silhouette first: nine big arching fronds from one clear crown, each a feather ribbon with lobed edges
-    // (K.frond2), the back ones a shade darker, two spilling over the rim and down the pot, one fiddlehead
-    const P = K.pot(125, 120, 72, 58, "terracotta"), by = P.soilY, cx = 125;
-    const fr = (bx, a, L, droop, back, ls, w = 8.4) => K.frond2(arc([cx + bx, by - 1], a, L, droop, 8), { w, n: Math.round(L / 7.2), depth: .5, lean: .6,
-      col: back ? PK.G.fernBack[0] : PK.G.fern[0], light: back ? PK.G.fernBack[1] : PK.G.fern[1], vein: back ? PK.G.fernBack[2] : PK.G.fern[2], lightSide: ls });
-    let s = P.soil;
-    s += [[-5, -126, 112, 80, 1], [5, -54, 112, 80, -1], [-2, -102, 104, 54, 1], [2, -78, 104, 54, -1]].map(([bx, a, L, d, ls]) => fr(bx, a, L, d, 1, ls)).join("");
-    s += K.fiddlehead([cx - 1, by], [cx - 2, by - 18], 5.4, PK.G.fern[1], { dir: 1, groove: PK.G.fern[2] });
-    s += [[-6, -152, 104, 92, 1], [6, -28, 104, 92, -1], [-1, -114, 90, 66, -1], [1, -66, 90, 66, 1]].map(([bx, a, L, d, ls]) => fr(bx, a, L, d, 0, ls)).join("");
-    s += P.front;
-    // two fronds spilling over the front of the rim and cascading down beside the pot
-    s += fr(-14, -172, 92, 104, 0, 1, 7.8) + fr(14, -8, 92, 104, 0, -1, 7.8);
-    return s;
+    const cx = 125, by = 212, Gd = window.PLANTS.bed(K, cx, by, 108, 12, { litter: [[20, 208, -18], [232, 209, 196, "#b99a5a"], [196, 205, 160]] }), c0 = by - 9;
+    const FR = PK.G.fern, FB = PK.G.fernBack, FL = ["#6a9c4e", "#8fbe68", "#45723a"];
+    // a frond as an arch: up out of the crown, over its high point, and down to its tip (dx across, H how high, ty the
+    // tip's height); its leaflets counted from its length
+    const fr = (bx, dx0, H0, ty, tone, ls, w = 8.6) => { const dx = dx0 * .86, H = H0 * .9, b = [cx + bx, c0], P = [b, [b[0] + dx * .22, c0 - H], [b[0] + dx * .8, c0 - H * 1.08], [b[0] + dx, ty]], pts = [];
+      for (let i = 0; i <= 10; i++) { const t = i / 10, u = 1 - t; pts.push([0, 1].map((j) => u * u * u * P[0][j] + 3 * u * u * t * P[1][j] + 3 * u * t * t * P[2][j] + t * t * t * P[3][j])); }
+      let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      return K.frond2(pts, { w, n: Math.round(L / 7), depth: .5, lean: .6, col: tone[0], light: tone[1], vein: tone[2], lightSide: ls }); };
+    let s = Gd.back;
+    // the runners (stolons): thin wiry stems creeping over the bed, a baby fern at the end of the right one
+    const run = (pts) => K.stem(pts, 1.8, 1.3, "#8a6a44", { ow: K.FW * .5 });
+    s += run([[cx - 8, by - 6], [cx - 40, by - 4], [cx - 70, by - 6], [cx - 92, by - 3]]) + run([[cx + 8, by - 6], [cx + 44, by - 3], [cx + 72, by - 7], [cx + 90, by - 5]]);
+    s += K.frond2([[cx + 90, by - 5], [cx + 86, by - 16], [cx + 80, by - 24]], { w: 4.4, n: 5, depth: .45, col: FL[0], light: FL[1], vein: FL[2] })
+      + K.frond2([[cx + 90, by - 5], [cx + 96, by - 14], [cx + 104, by - 19]], { w: 4, n: 4, depth: .45, col: FL[0], light: FL[1], vein: FL[2], lightSide: -1 });
+    // the back fronds (a shade darker): tall, standing up behind
+    s += [[-5, -98, 150, 72, 1], [5, 98, 150, 72, -1], [-2, -54, 178, 40, 1], [2, 54, 178, 40, -1]]
+      .map(([bx, dx, H, ty, ls]) => fr(bx, dx, H, ty, FB, ls)).join("");
+    // the front fronds: arching out and over, the outermost bowing down to the moss
+    s += [[-6, -108, 116, 140, 1], [6, 108, 116, 140, -1], [-3, -82, 148, 96, -1], [3, 82, 148, 96, 1], [0, -4, 180, 36, -1]]
+      .map(([bx, dx, H, ty, ls]) => fr(bx, dx, H, ty, FR, ls)).join("");
+    s += [[-10, -106, 56, 198, 1], [10, 106, 56, 198, -1]].map(([bx, dx, H, ty, ls]) => fr(bx, dx, H, ty, FL, ls, 8)).join("");
+    // the fiddleheads, uncurling at the foot of the crown
+    s += K.fiddlehead([cx - 8, c0 + 2], [cx - 22, c0 - 24], K.mini ? 6 : 5.4, FL[1], { dir: -1, groove: FL[2] }) + K.fiddlehead([cx + 8, c0 + 2], [cx + 20, c0 - 18], K.mini ? 5.2 : 4.6, FL[1], { dir: 1, groove: FL[2] });
+    return s + Gd.front(26, 6, cx);
   });
 
   // ---------------------------------------------------------------- 2. Monstera
