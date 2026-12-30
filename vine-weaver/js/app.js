@@ -286,10 +286,13 @@
   }
 
   // ---------------------------------------------------------------- the win
-  // The vine leafs out from the pot to the bud, blooms open along it, the bud bursts, blossoms drift down; then the
-  // card. Same length at every size: a bigger trellis steps faster. 1.2 s grace, then a tap skips to the end.
+  // ONE build to ONE finale (Jaime, 12-30: no false endings). The vine leafs out from the pot to the bud while
+  // blossoms start drifting down (more and more of them) and a warm light swells; a ripple of light runs up the
+  // blooms into the bud; THE climax: the bud bursts, every bloom and leaf leaps at once and a ring of petals blows
+  // out; a short settle, then the card. Same length at every size: a bigger trellis steps faster. 1.2 s grace,
+  // then a tap skips to the end.
   const GRACE = 1200;
-  const GROW = 3.2, BURST = 3.45, FALL = 3.9, CARD = 6.4;
+  const GROW = 3.4, BURST = 4.5, FALL = 0.9, CARD = 6.1;
   let cardAt = 0, winInfo = null;
   function win() {
     won = true; pause(); hintTo = -1; trailTo = null; drag = null;
@@ -312,6 +315,18 @@
     draw();
     const at = (s, fn) => show.timers.push(setTimeout(fn, s * 1000));
     at(BURST, () => { if (show) { show.burst = true; $("gTop").innerHTML = ""; } });
+    // the warm light: swells from the start, peaks on the climax, eases in the settle
+    const glow = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    Object.entries({ x: -20, y: -20, width: g.W + 40, height: g.H + 40, fill: "#ffc860", opacity: 0, class: "win-glow" }).forEach(([k, v]) => glow.setAttribute(k, v));
+    host.prepend(glow);
+    const c = BURST / CARD;
+    show.anims = [];
+    show.anims.push(glow.animate([{ opacity: 0 }, { opacity: 0.1, offset: c * 0.6 }, { opacity: 0.18, offset: c * 0.97 }, { opacity: 0.32, offset: c + 0.03 }, { opacity: 0.12 }], { duration: CARD * 1000, fill: "forwards" }));
+    // the run-up: a ripple of light runs up the blooms from the pot into the bud, faster and faster
+    const fl = [...host.querySelectorAll(".wp.flower, .wp.leaf")], runT = GROW + 0.05, runL = BURST - runT - 0.1;
+    fl.forEach((el, i) => show.anims.push(el.animate([{ transform: "scale(1)" }, { transform: "scale(1.22)" }, { transform: "scale(1)" }], { duration: 380, delay: (runT + runL * Math.pow(i / Math.max(1, fl.length - 1), 0.8)) * 1000, easing: "ease-out" })));
+    // THE CLIMAX: every bloom and leaf leaps at once
+    fl.forEach((el) => show.anims.push(el.animate([{ transform: "scale(1)" }, { transform: "scale(1.4) rotate(-8deg)", offset: 0.35 }, { transform: "scale(.95)", offset: 0.7 }, { transform: "scale(1)" }], { duration: 720, delay: BURST * 1000, easing: "ease-out" })));
     // sound and buzzes
     const flowers = [...host.querySelectorAll(".wp.flower")].map((el) => parseFloat(el.style.animationDelay) || 0);
     try {
@@ -319,7 +334,7 @@
       if (c && SND.isOn() && window.WinSound) show.h = WinSound.play(c, SND.out(), SND.WIN_GAIN, { flowers, grow: GROW, burst: BURST, fall: FALL });
     } catch (e) { /* no sound: the show goes on */ }
     SND.buzz("medium");
-    [1.1, 2.2, BURST].forEach((t) => SND.buzz("light", t));
+    [1.1, 2.2, GROW].forEach((t) => SND.buzz("light", t)); SND.buzz("medium", BURST);
     at(CARD, () => finish(false));
     show.timers.push(setTimeout(() => { if (show) $("skipChip").hidden = false; }, GRACE));
     document.addEventListener("pointerdown", skip, true);
@@ -336,6 +351,7 @@
   function stopShow() {
     if (!show) return;
     show.timers.forEach(clearTimeout);
+    (show.anims || []).forEach((a) => { try { a.cancel(); } catch (e) { /* gone */ } });
     if (show.h) { try { show.h.stop(); } catch (e) { /* ignore */ } }
     show = null; $("skipChip").hidden = true; document.body.classList.remove("showing");
     document.removeEventListener("pointerdown", skip, true);
@@ -345,6 +361,8 @@
     if (!show) return;
     if (skipped && show.h) { try { show.h.stop(); } catch (e) { /* ignore */ } show.h = null; }
     show.timers.forEach(clearTimeout); show.timers = [];
+    (show.anims || []).forEach((a) => { try { a.cancel(); } catch (e) { /* gone */ } });
+    const gl = $("gWin").querySelector(".win-glow"); if (gl) gl.setAttribute("opacity", "0.12");
     $("gWin").classList.add("done"); $("gTop").innerHTML = "";
     show.burst = true;
     $("skipChip").hidden = true; document.body.classList.remove("showing");
