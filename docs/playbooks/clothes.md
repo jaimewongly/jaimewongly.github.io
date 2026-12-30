@@ -154,3 +154,8 @@ for anything on the arms or legs of the yellow, brown and blue friends; a tonal 
 depths, and brown tonal sets vanish on the brown cast; a white shirt (`#fbf6ec`, never `#fff`) needs dark braces and a
 darker cuff (`#e3d8c4`) to read on the pale friends. When Jaime picks, the rows move into `OUTFIT_SHARED` under the
 replaced ids' places in `ORDER.OUTFIT` (new ids), and the replaced rows go.
+
+Her picks (2026-12-29): the dress colours stay as they were; every boys' slot took option A (overshirt ochre, warm
+stone, teal with olive jeans; braces dark ochre, teal with an oat shirt); the six tonal utility sets replaced the
+live six; white-shirt braces 1 (denim blue) and 4 (dark ochre) were added. Saved picks of a removed id wear its
+replacement through `MOVED` beside `chosen()` in closet.js; add to it whenever a colourway id goes away.
