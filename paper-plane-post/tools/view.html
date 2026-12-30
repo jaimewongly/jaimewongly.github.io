@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Paper Plane Post · delivery viewer</title>
+<style>body{margin:0;background:#fffaf3;font:13px monospace;color:#5a4636}canvas{display:block}</style></head>
+<body>
+<!-- The whole delivery at once with a fan of throws drawn over it: ?d=<id>&k=<plane>&from=x,y. Green paths
+     deliver, grey ones don't. For designing deliveries; the game never loads this page. -->
+<canvas id="cv"></canvas><pre id="out"></pre>
+<script src="../../house/js/trees.js"></script>
+<script src="../../house/js/house-icons.js"></script>
+<script src="../js/physics.js"></script>
+<script src="../js/levels.js"></script>
+<script src="../js/friends.js"></script>
+<script src="../js/art.js"></script>
+<script src="bench.js"></script>
+<script>
+  const q = new URLSearchParams(location.search), d = PPB.find(q.get("d") || "roofs-1"), kind = q.get("k") || d.fav, P = PPP_PHYS, ART = PPP_ART;
+  const L = P.build(d); L.look = PPP_LEVELS.find((n) => n.deliveries.includes(d)).look;
+  const from = q.get("from") ? q.get("from").split(",").map(Number) : d.start;
+  const x0 = -140, x1 = d.w + 60, y0 = -60, y1 = 560, k = Math.min(1, 1500 / (x1 - x0));
+  const cv = document.getElementById("cv"), c = cv.getContext("2d");
+  cv.width = (x1 - x0) * k; cv.height = (y1 - y0) * k;
+  function draw() {
+    c.setTransform(k, 0, 0, -k, -x0 * k, y1 * k);
+    const cam = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+    ART.back(c, L, cam, 0);
+    L.ribbons.forEach((R) => ART.ribbon(c, R, 0, true));
+    (d.deco || []).forEach((o) => { if (o.k !== "far" && o.k !== "wheel") ART.deco(c, o, L.look, 0); });
+    d.solids.forEach((s) => ART.solid(c, s, L.look, d.win, 0));
+    ART.windowBack(c, d.win, { t: 0 }); ART.windowFriend(c, d.win, d.friend, { t: 0 }); ART.windowFront(c, d.win, L.look, { t: 0 });
+    ART.ground(c, L, cam);
+    L.hoops.forEach((o) => { ART.hoop(c, o, "back", false, 0); ART.hoop(c, o, "front", false, 0); });
+    let ins = 0, n = 0;
+    const angs = (q.get("a") || "-20,-5,10,25,40,55,70").split(",").map(Number), pows = (q.get("p") || "0.1,0.25,0.4,0.55,0.7,0.85,1").split(",").map(Number);
+    for (const a of angs) for (const p of pows) {
+      const r = P.simulate(L, kind, from[0], from[1], a * Math.PI / 180, p, { path: true, loopAt: q.get("loop") ? +q.get("loop") : null }); n++;
+      if (r.end === "in") ins++;
+      c.beginPath(); r.path.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+      c.lineWidth = r.end === "in" ? 3 : 1.4; c.strokeStyle = r.end === "in" ? "#2e9b4f" : "rgba(90,70,54,0.35)"; c.stroke();
+    }
+    document.getElementById("out").textContent = `${d.id} ${kind}: ${ins}/${n} in`;
+    document.title = "drawn";
+  }
+  setTimeout(draw, 400);
+</script>
+</body></html>

@@ -611,6 +611,9 @@
   // its re-read page); a player who has already opened that game doesn't get it. small: a short paper with a smaller
   // picture. A link's third item is the game it opens (it then counts as opened). Test: ?board=demo&news=1.
   const NEW_NEWS = [
+    { id: "paper-plane-post", game: "paper-plane-post", date: "2026-12-29", until: "2027-02-05", img: "img/paper-plane-post.jpg",
+      head: "Paper Plane Post is here!", note: "The post goes out by paper plane now! Fold a Dart, a Glider or a Looper, pull back and let go, and send each letter through a friend's open window. Ride the wind ribbons, thread the hoops, and loop over the rooftops. Eighteen deliveries over the Rooftops, the Fair and the Harbour.",
+      links: [["Play Paper Plane Post", "/paper-plane-post/", "paper-plane-post"]] },
     { id: "tide-pools", game: "tide-pools", date: "2026-12-29", until: "2027-02-05", img: "img/tide-pools.jpg",
       head: "Tide Pools is here!", note: "A little crab is collecting shells in the rock pools by the Harbour. Every step it takes, the tide rises one, and the low rocks go under. Plan a route to every shell and back to its home rock in time. Endless puzzles, every one can be solved, and a par to beat.",
       links: [["Play Tide Pools", "/tide-pools/", "tide-pools"]] },

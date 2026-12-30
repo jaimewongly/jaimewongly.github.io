@@ -4,6 +4,7 @@
  * Plain, warm words for players: no code words, no real people's names. A new update is one more line at the top. */
 window.ARCADE_WHATSNEW = [
   { date: "2026-12-29", items: [
+    "A new game by the Harbour: Paper Plane Post! Pick a paper plane, pull back and let go, and post each letter through a friend's open window. The Dart flies fast and straight, the Glider floats and rides the wind, and the Looper loops the loop when you tap. Eighteen deliveries over the Rooftops, the Fair and the Harbour, with a little show when a neighbourhood is done.",
     "A new puzzle by the Harbour: Tide Pools! Guide a little crab over the rocks to every shell and back to its home rock. Every step, the tide rises one and the low rocks go under, so plan the route before the path floods. Easy, Medium and Hard, with currents to ride on the harder beaches, and at the end the tide goes out at sunset.",
     "A new puzzle at the Castle: Clockwork Workshop! Put gears on a pegboard wall so every clock turns its own way at its own speed (a small gear spins fast, a big one slow), then turn the crank to test. When they're all right, every clock strikes together and the cuckoo pops out. Easy, Medium and Hard, on a small or a big wall.",
     "A new puzzle at the Station: Baba's Rail Yard! Baba drives the yard engine. Fetch freight cars out of the dead-end sidings and leave others behind until the train matches the station board, then wave it off to town. Easy, Medium and Hard, a turntable on the hardest yard, and a ticket stamp for every yard you solve on par.",
