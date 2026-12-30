@@ -431,11 +431,20 @@ window.TL_ART = (() => {
     [[-16, -10], [-6, -18], [-20, 4], [8, -20]].forEach(([a, b]) => { c.beginPath(); c.arc(a, b, 2.2, 0, TAU); c.fillStyle = "#5f8f9c"; c.fill(); });
     // side fin
     c.save(); c.translate(-4, 6); c.rotate(0.5 + sw * 2); ell(c, -6, 0, 9, 5); fillLine(c, "#2f5866", lw); c.restore();
-    // the mouth: a wide soft smile (a little rounder when it gulps), no teeth
+    // the mouth: a wide, slightly open grin with neat cream needle teeth (it opens wider when it gulps)
     const m = gulp;
-    c.beginPath(); c.moveTo(14, 8); c.quadraticCurveTo(24, 16 + m * 6, 32, 6 - m * 2); c.strokeStyle = O; c.lineWidth = lw * 1.1; c.stroke();
-    if (m > 0.05) { ell(c, 26, 9, 5 * m + 1, 5 * m + 0.5); fillLine(c, "#2a3440", lw * 0.8); }
-    c.beginPath(); c.arc(20, 2, 3.2, 0, TAU); c.fillStyle = "rgba(255,176,192,0.55)"; c.fill();
+    const q = (p0, p1, p2, u) => [(1 - u) * (1 - u) * p0[0] + 2 * u * (1 - u) * p1[0] + u * u * p2[0], (1 - u) * (1 - u) * p0[1] + 2 * u * (1 - u) * p1[1] + u * u * p2[1]];
+    const A = [11, 5], C = [34, 2 - m * 3], UP = [23, 9 - m * 2], LO = [24, 19 + m * 10];
+    const mouth = () => { c.beginPath(); c.moveTo(A[0], A[1]); c.quadraticCurveTo(UP[0], UP[1], C[0], C[1]); c.quadraticCurveTo(LO[0], LO[1], A[0], A[1]); c.closePath(); };
+    mouth(); c.fillStyle = "#2a3440"; c.fill();
+    c.save(); mouth(); c.clip();
+    const tooth = (p0, p1, p2, u, down, len) => { const [tx, ty] = q(p0, p1, p2, u); c.beginPath(); c.moveTo(tx - 1.7, ty + (down ? -1 : 1)); c.lineTo(tx, ty + (down ? len : -len)); c.lineTo(tx + 1.7, ty + (down ? -1 : 1)); c.closePath();
+      c.fillStyle = "#f3e8cc"; c.fill(); c.strokeStyle = O; c.lineWidth = lw * 0.45; c.stroke(); };
+    [0.16, 0.34, 0.52, 0.7, 0.86].forEach((u, i) => tooth(A, UP, C, u, true, 4.2 + (i % 2) * 1.3));
+    [0.24, 0.44, 0.62, 0.8].forEach((u, i) => tooth(C, LO, A, u, false, 3.8 + (i % 2) * 1.2));
+    c.restore();
+    mouth(); c.strokeStyle = O; c.lineWidth = lw * 1.1; c.stroke();
+    c.beginPath(); c.arc(9, -1, 3, 0, TAU); c.fillStyle = "rgba(255,176,192,0.55)"; c.fill();
     eye(c, 16, -8, 6, 7.5, 0.8);
     // the lure: a stalk from the forehead with the light at its tip
     const lx = 40 + Math.sin(t * 1.4) * 2, ly = -40 + Math.cos(t * 1.7) * 2;
