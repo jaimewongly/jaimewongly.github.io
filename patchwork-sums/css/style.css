@@ -198,7 +198,7 @@ body.no-rowcol .cell.line::before, body.no-rowcol .cell.inbox::before { backgrou
   font-variant-numeric: tabular-nums;
 }
 .cell .sum.over { color: var(--bad); }
-.cell .sum.ok { color: #2f7a4f; background: #dcefd2; box-shadow: 0 0 0 1.2px #6fa874; }   /* a cage that adds up: a green tab, never the digits' teal */
+.cell .sum.ok { color: #2f7a4f; background: #dcefd2; }   /* a cage that adds up: a green tab, never the digits' teal */
 .cell .sum.pop { animation: pop 0.5s; }
 @keyframes pop { 40% { transform: scale(1.5); } }
 /* notes: a 3x3 of small numbers inside the stitching; in a cage's first square they sit under the sum's tab */
