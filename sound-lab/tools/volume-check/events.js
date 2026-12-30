@@ -158,3 +158,9 @@ EVENTS['trench-lights'] = { setup: () => SND.set(true), events: [
   ['pop x8', 'other', () => { const b = __vt; for (let i = 0; i < 8; i++) { __vt = b + i * 0.045; SND.pop(8, i); } }], ['pop one', 'other', () => SND.pop(1, 0)],
   ['drop 6', 'other', () => SND.drop(6)], ['gulp', 'other', () => SND.gulp(2)], ['shoot', 'other', () => SND.shoot()], ['land', 'other', () => SND.land()], ['tap', 'other', () => SND.tap()],
 ]};
+
+// Clockwork Workshop: the place clunk (heard most) and the win show (the bell, 2026-12-29)
+EVENTS['clockwork-workshop'] = { setup: () => Sfx.setEnabled(true), events: [
+  ['warm-up (ignore)', 'other', () => Sfx.tap()], ['place', 'main', () => Sfx.place()], ['win card chime', 'other', () => Sfx.chime()],
+  ['win show', 'big', () => Sfx.win({ turn: 3.0, chime: 3.05, drop: 3.5, doors: 4.4, strikes: [4.6, 5.25, 5.9], cuckoos: [4.6, 5.25, 5.9], glints: 4.0, end: 8.0, clocks: 3 }), 3],
+]};

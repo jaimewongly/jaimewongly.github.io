@@ -9,8 +9,9 @@ game's own solver or gear rules (<code>Gears.solve</code>, <code>Gears.run</code
 every way to put the tray gears on the pegs (pegs in the opposite order to the game's solver, each peg empty or any
 size, clocks included), checks overlap and the wall's edge with its own geometry, and works out every gear's speed by
 following the teeth from the crank (speed of a meshed gear = minus the other's speed x their teeth ratio). A loop that
-disagrees jams. Exactly one way must make every clock turn its own way at its own speed with every gear used and
-turning, and it must be the puzzle's answer. The empty wall must not be solved. <code>?n=200</code> sets how many per
+disagrees jams. Spare gears are allowed, so it counts the LEAN ways: every clock turns its own way at its own speed,
+and taking any one non-clock gear off breaks that. Exactly one lean way may exist, and it must be the puzzle's answer;
+the tray holds it plus 0-2 spares. The empty wall must not be solved. <code>?n=200</code> sets how many per
 difficulty and size.</p>
 <pre id="out">running...</pre>
 <script src="../js/gears.js"></script>
@@ -44,12 +45,12 @@ difficulty and size.</p>
       }
     }
     for (const [a, b] of E) if (w[a] !== null && Math.abs(w[b] + w[a] * T[g[a].k] / T[g[b].k]) > 1e-9) return { ok: false, why: "jam" };
-    if (w.some((v) => v === null)) return { ok: false, why: "idle" };
+    // a gear that doesn't turn is fine (a spare): only the clocks count
     for (let i = 0; i < p.pegs.length; i++) {
       const c = p.pegs[i].clock; if (!c) continue;
       if (!pl[i]) return { ok: false, why: "clock empty" };
       const v = w[idx[i]];
-      if (Math.sign(v) !== c.dir || Math.abs(Math.abs(v) - WANT[c.k]) > 1e-9) return { ok: false, why: "clock wrong" };
+      if (v === null || Math.sign(v) !== c.dir || Math.abs(Math.abs(v) - WANT[c.k]) > 1e-9) return { ok: false, why: "clock wrong" };
     }
     return { ok: true };
   }
@@ -66,8 +67,14 @@ difficulty and size.</p>
       nodes++;
       if (found.length > 1) return;
       if (i < 0) {
-        if (left.s || left.m || left.l) return;
-        if (simulate(p, pl).ok) found.push(pl.map((k) => k || "-").join(""));
+        if (!simulate(p, pl).ok) return;
+        // lean: taking any one non-clock gear off breaks it
+        for (let j = 0; j < n; j++) {
+          if (!pl[j] || p.pegs[j].clock) continue;
+          const k = pl[j]; pl[j] = null; const still = simulate(p, pl).ok; pl[j] = k;
+          if (still) return;
+        }
+        found.push(pl.map((k) => k || "-").join(""));
         return;
       }
       go(i - 1);   // this peg left empty
@@ -82,7 +89,7 @@ difficulty and size.</p>
   }
   let bad = 0;
   for (const diff of ["easy", "medium", "hard"]) for (const size of ["small", "big"]) {
-    const t0 = performance.now(); let worst = 0, fails = 0, gearsN = [], pegsN = [], clocksN = [], nodesA = [], nodesB = [], mbad = 0;
+    const t0 = performance.now(); let worst = 0, fails = 0, gearsN = [], spareN = [], pegsN = [], clocksN = [], nodesA = [], nodesB = [], mbad = 0;
     for (let i = 0; i < N; i++) {
       const seed = (i * 2654435761 + diff.length * 977 + size.length * 31) >>> 0;
       const t1 = performance.now();
@@ -93,18 +100,19 @@ difficulty and size.</p>
       const want = p.answer.map((k) => k || "-").join("");
       const emptyOk = simulate(p, p.pegs.map(() => null)).ok;
       const tray = p.tray.s + p.tray.m + p.tray.l, used = p.answer.filter(Boolean).length;
-      if (B.found.length !== 1 || B.found[0] !== want || emptyOk || tray !== used) {
+      const fullOk = simulate(p, p.answer).ok;
+      if (B.found.length !== 1 || B.found[0] !== want || emptyOk || !fullOk || tray < used || tray - used > 2) {
         bad++; mbad++;
         lines.push(`BAD ${diff} ${size} seed ${seed}: second solver found ${B.found.length} (${B.found.join(" | ")}), want ${want}; empty wall solved ${emptyOk}; tray ${tray} vs answer ${used}`);
       }
-      gearsN.push(tray); pegsN.push(p.pegs.length); clocksN.push(p.pegs.filter((g) => g.clock).length);
+      gearsN.push(used); spareN.push(tray - used); pegsN.push(p.pegs.length); clocksN.push(p.pegs.filter((g) => g.clock).length);
     }
     const avg = (a) => (a.reduce((x, y) => x + y, 0) / Math.max(1, a.length)).toFixed(1);
     const rng = (a) => `${Math.min(...a)}-${Math.max(...a)}`;
-    lines.unshift(`${diff} ${size}: ${N} puzzles, ${fails} failed to make, ${mbad} bad; gears ${rng(gearsN)} (avg ${avg(gearsN)}), pegs ${rng(pegsN)}, clocks ${rng(clocksN)}; ` +
+    lines.unshift(`${diff} ${size}: ${N} puzzles, ${fails} failed to make, ${mbad} bad; answer gears ${rng(gearsN)} (avg ${avg(gearsN)}), spares ${rng(spareN)} (avg ${avg(spareN)}), pegs ${rng(pegsN)}, clocks ${rng(clocksN)}; ` +
       `game solver nodes avg ${avg(nodesA)}, second solver nodes avg ${avg(nodesB)}; ${((performance.now() - t0) / N).toFixed(1)} ms each (both solvers), slowest make ${worst.toFixed(0)} ms`);
   }
-  lines.unshift(bad ? `${bad} BAD PUZZLES (not exactly one answer, or the empty wall is solved)` : "ALL GOOD: every puzzle has exactly one answer, uses every tray gear, and the empty wall is not solved");
+  lines.unshift(bad ? `${bad} BAD PUZZLES (not exactly one answer, or the empty wall is solved)` : "ALL GOOD: every puzzle has exactly one lean answer (every other working wall is it plus spares), the tray holds it plus 0-2 spares, and the empty wall is not solved");
   out.textContent = lines.join("\n");
   document.title = bad ? "check: BAD" : "check: OK";
 })();

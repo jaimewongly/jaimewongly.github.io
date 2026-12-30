@@ -1,5 +1,5 @@
 /* Clockwork Workshop art: flat drawings in SVG strings. One wall unit is U = 40 drawing units.
- * Gears (three sizes, all the same tooth size), the crank, pegs, clock faces, the pegboard wall, the cuckoo clock
+ * Gears (three sizes, all the same tooth size), the crank, pegs, clock faces, the pegboard wall, the workshop bell
  * for the win, and the little pictures for How to play. House style: flat fills, one brown outline, no gradients. */
 window.ART = (function () {
   "use strict";
@@ -208,40 +208,53 @@ window.ART = (function () {
     return s;
   }
 
-  // the cuckoo clock for the win: a little wooden house with a clock face, two doors and a bird on a spring.
-  // Parts are returned separately so the doors can swing and the bird can pop out. Centred on 0,0 at the face.
-  function cuckoo() {
-    const body = `<path d="M-56 -30L-56 74L56 74L56 -30Z" fill="#8a4b2c" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
-      `<path d="M-48 -22L-48 66L48 66L48 -22Z" fill="none" stroke="#b9703f" stroke-width="3"/>` +
-      // the gable behind the doorway, then the roof: two slopes with a little carved ridge
-      `<path d="M-60 -18L0 -74L60 -18Z" fill="#8a4b2c" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
-      `<path d="M-74 -22L0 -88L74 -22L62 -14L0 -70L-62 -14Z" fill="#b5413a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
-      `<circle cx="0" cy="-92" r="7" fill="#e8b443" stroke="${INK}" stroke-width="2.4"/>` +
-      // the doorway above the face
-      `<path d="M-17 -12L-17 -44A17 17 0 0 1 17 -44L17 -12Z" fill="#4a2f1c" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>` +
-      // the face
-      `<circle cx="0" cy="26" r="30" fill="${COL.dial}" stroke="${INK}" stroke-width="3"/>` +
-      [0, 1, 2, 3].map((i) => { const t = (i / 4) * 2 * Math.PI; return `<path d="M${f1(23 * Math.sin(t))} ${f1(26 - 23 * Math.cos(t))}L${f1(27 * Math.sin(t))} ${f1(26 - 27 * Math.cos(t))}" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`; }).join("") +
-      `<path d="M0 26L0 6M0 26L12 30" stroke="${COL.hand}" stroke-width="3.4" stroke-linecap="round"/><circle cx="0" cy="26" r="4" fill="#f2c24f" stroke="${INK}" stroke-width="1.8"/>` +
-      // carved leaves under the house, and the two pine-cone weights on chains
-      `<path d="M-40 74Q-20 92 0 78Q20 92 40 74Z" fill="#8cae5a" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>` +
-      `<path d="M-22 78V120M22 78V108" stroke="#b98222" stroke-width="2.4" stroke-dasharray="4 3"/>` +
-      `<path d="M-29 120Q-22 112 -15 120L-15 138Q-22 146 -29 138Z" fill="#7d4f30" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>` +
-      `<path d="M15 108Q22 100 29 108L29 126Q22 134 15 126Z" fill="#7d4f30" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`;
-    const doorL = `<path d="M-17 -12L-17 -44A17 17 0 0 1 0 -61L0 -12Z" fill="#e0a940" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><circle cx="-5" cy="-30" r="2.4" fill="${INK}"/>`;
-    const doorR = `<path d="M17 -12L17 -44A17 17 0 0 0 0 -61L0 -12Z" fill="#e0a940" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><circle cx="5" cy="-30" r="2.4" fill="${INK}"/>`;
-    // the bird, facing the player: a round body with a cream belly patch, one small beak, tall-oval eyes
-    const bird = `<path d="M-4 0V-26" stroke="#b98222" stroke-width="3"/>` +
-      `<path d="M-15 -36Q-24 -30 -20 -22L-11 -28Z" fill="#8a5a36" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>` +
-      `<path d="M15 -36Q24 -30 20 -22L11 -28Z" fill="#8a5a36" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>` +
-      `<ellipse cx="0" cy="-34" rx="15" ry="14" fill="#b5643a" stroke="${INK}" stroke-width="2.6"/>` +
-      `<ellipse cx="0" cy="-29" rx="8" ry="7" fill="#f8e2c0"/>` +
-      `<ellipse cx="-5.5" cy="-39" rx="3.6" ry="4.6" fill="${COL.cream}"/><ellipse cx="5.5" cy="-39" rx="3.6" ry="4.6" fill="${COL.cream}"/>` +
-      `<ellipse cx="-5.5" cy="-38.6" rx="2" ry="3" fill="#3a2414"/><ellipse cx="5.5" cy="-38.6" rx="2" ry="3" fill="#3a2414"/>` +
-      `<path d="M-4 -34L0 -28L4 -34Z" fill="#f2c24f" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>` +
-      `<circle cx="-10" cy="-33" r="2.4" fill="#ffb0c0"/><circle cx="10" cy="-33" r="2.4" fill="#ffb0c0"/>` +
-      `<path d="M-3 -48Q0 -55 3 -48" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;
-    return { body, doorL, doorR, bird };
+  // the workshop bell for the win (2026-12-29, in place of the cuckoo clock): a brass bell hung in a little walnut
+  // bell stand from a brass eye, and a small felt-capped mallet hinged on the right post that taps the bell's side.
+  // Parts are returned separately so the bell can swing, the mallet can tap and the sound arcs can step outwards.
+  // Centred on 0,0 between the posts; the eye the chain hooks into is at 0,-80. BOX is its size, arcs included.
+  const BELL_BOX = { x0: -100, x1: 100, y0: -88, y1: 76 };
+  function bell() {
+    const BR = "#e0a940", BRD = "#b98222", BRL = "#fbe39a", WAL = "#a35a35", WALL = "#c47a48", OAK = "#d8a874", OAKD = "#a8743f";
+    const post = (x) => `<path d="M${x - 6} -58L${x + 6} -58L${x + 5} 62L${x - 5} 62Z" fill="${WAL}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
+      `<path d="M${x - 2} -52V56" stroke="${WALL}" stroke-width="2.4" stroke-linecap="round"/>` +
+      `<ellipse cx="${x}" cy="-30" rx="9" ry="5" fill="${WALL}" stroke="${INK}" stroke-width="2.4"/>` +
+      `<ellipse cx="${x}" cy="34" rx="9" ry="5" fill="${WALL}" stroke="${INK}" stroke-width="2.4"/>`;
+    const frame =
+      // the brass eye on its little plate: the chain hooks in here
+      `<rect x="-13" y="-75" width="26" height="8" rx="3" fill="${BR}" stroke="${INK}" stroke-width="2.4"/>` +
+      `<circle cx="0" cy="-80" r="7" fill="none" stroke="${INK}" stroke-width="6.4"/><circle cx="0" cy="-80" r="7" fill="none" stroke="${BR}" stroke-width="3"/>` +
+      // the two turned posts and the base, with a small brass plate
+      post(-62) + post(62) +
+      `<rect x="-80" y="58" width="160" height="18" rx="5" fill="${WAL}" stroke="${INK}" stroke-width="3"/>` +
+      `<path d="M-74 63H74" stroke="${WALL}" stroke-width="3" stroke-linecap="round"/>` +
+      `<rect x="-22" y="63" width="44" height="9" rx="3" fill="${BR}" stroke="${INK}" stroke-width="2"/><path d="M-14 67.5H14" stroke="${BRD}" stroke-width="1.8" stroke-linecap="round"/>` +
+      // the beam across the top
+      `<rect x="-76" y="-70" width="152" height="15" rx="6" fill="${WAL}" stroke="${INK}" stroke-width="3"/>` +
+      `<path d="M-68 -65H68" stroke="${WALL}" stroke-width="3" stroke-linecap="round"/>` +
+      `<circle cx="-62" cy="-62.5" r="3" fill="${BR}" stroke="${INK}" stroke-width="1.6"/><circle cx="62" cy="-62.5" r="3" fill="${BR}" stroke="${INK}" stroke-width="1.6"/>`;
+    // the bell (it swings from its yoke under the beam, at 0,-55)
+    const bellArt =
+      `<rect x="-9" y="-56" width="18" height="11" rx="3" fill="${BRD}" stroke="${INK}" stroke-width="2.4"/>` +
+      `<path d="M-16 -46Q-31 -46 -31 -24L-32 6Q-33 22 -44 29Q-47 36 -38 36L38 36Q47 36 44 29Q33 22 32 6L31 -24Q31 -46 16 -46Z" fill="${BR}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
+      // a flat shine down the left side (like the gears' flat shine), and the two bands round the bell
+      `<path d="M-20 -38Q-24 -34 -24 -22L-25 4Q-25 14 -30 22L-22 22Q-18 12 -18 2L-17 -24Q-17 -34 -20 -38Z" fill="${BRL}"/>` +
+      `<path d="M-30 -22Q0 -16 30 -22" fill="none" stroke="${BRD}" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<path d="M-38 24Q0 32 38 24" fill="none" stroke="${BRD}" stroke-width="2.6" stroke-linecap="round"/>`;
+    // the mallet: a handle hinged on the right post (57,-16), a short wooden head with a red felt cap that meets
+    // the bell's side when the mallet hangs straight (app.js tilts it away at rest)
+    const hammer =
+      `<path d="M57 -16L45 12" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M57 -16L45 12" stroke="${OAK}" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<rect x="38" y="10" width="14" height="17" rx="4" fill="${OAK}" stroke="${INK}" stroke-width="2.4"/><path d="M48 13V24" stroke="${OAKD}" stroke-width="2" stroke-linecap="round"/>` +
+      `<rect x="33.5" y="11" width="7" height="15" rx="3.5" fill="#b5413a" stroke="${INK}" stroke-width="2.4"/>` +
+      `<circle cx="57" cy="-16" r="4.5" fill="${BR}" stroke="${INK}" stroke-width="2"/>`;
+    // sound arcs: three a side, outside the posts, each further one thinner; app.js shows them one after another
+    const arcs = [76, 87, 98].map((x, k) => {
+      const w = [3.6, 2.8, 2].map((v) => v)[k], h = 18 + k * 6;
+      // a thin brown edge under the cream, so the arcs show on bare pegboard as well as over a gear
+      const d = `M${x} ${-4 - h}Q${x + 9} 6 ${x} ${16 + h}M${-x} ${-4 - h}Q${-x - 9} 6 ${-x} ${16 + h}`;
+      return `<g class="bl-arc bl-arc${k}"><path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 2.6}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff4e0" stroke-width="${w}" stroke-linecap="round"/></g>`;
+    }).join("");
+    return { frame, bell: bellArt, hammer, rings: arcs };
   }
 
   // the header ornament: a little gold gear that turns slowly
@@ -298,5 +311,5 @@ window.ART = (function () {
     return { svg: s, viewBox: `${-F - 4} ${-F - 4} ${p.w * U + 2 * F + 8} ${p.h * U + 2 * F + 8}` };
   }
 
-  return { phases, scene, clockStyles, plateSpot, gearShine, CASES, U, INK, COL, KR, KT, DIAL, gearPath, gear, crankArm, peg, wayArrow, dial, plate, hand, mark, glint, wall, cuckoo, ornament, chipGear };
+  return { phases, scene, clockStyles, plateSpot, gearShine, CASES, U, INK, COL, KR, KT, DIAL, gearPath, gear, crankArm, peg, wayArrow, dial, plate, hand, mark, glint, wall, bell, BELL_BOX, ornament, chipGear };
 })();
