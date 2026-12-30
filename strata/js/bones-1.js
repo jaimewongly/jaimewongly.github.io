@@ -308,9 +308,10 @@
     // the hind wings: each leg stretched back, its feathers angled back and down; the far pair a step higher
     legFar: (k) => microLeg(k, [109, 65], [100, 70], [84, 71], [70, 70], 150, 172, true),
     legNear: (k) => microLeg(k, [106, 66], [96, 77], [80, 82], [66, 85], 128, 156),
-    // the front wings spread up and out: arm bones on the leading edge, separate flight feathers fanning back from them
-    wingFar: (k) => featherWing(k, [146, 58], [156, 45], [170, 37], [187, 30], [3, 186, 196, 16, 20, 3], [5, 202, 236, 24, 34, 3.2], [[5, -2.4], [4.4, 0.6]], true),
-    wing: (k) => featherWing(k, [147, 61], [153, 47], [166, 37], [184, 29], [3, 180, 192, 18, 22, 3.2], [5, 198, 232, 26, 38, 3.4], [[5.4, -2.6], [5, 0.6], [3.6, 3]]),
+    // the front wings spread up and out from the shoulder (over the front ribs, behind the neck), separate flight
+    // feathers fanning back over the ribs
+    wingFar: (k) => featherWing(k, [137, 57], [145, 44], [159, 35], [176, 28], [3, 186, 196, 16, 20, 3], [5, 202, 236, 24, 34, 3.2], [[5, -2.4], [4.4, 0.6]], true),
+    wing: (k) => featherWing(k, [136, 60], [141, 46], [154, 36], [172, 28], [3, 180, 192, 18, 22, 3.2], [5, 198, 232, 26, 38, 3.4], [[5.4, -2.6], [5, 0.6], [3.6, 3]]),
     neck: (k) => chain(k, [[146, 58], [158, 54], [169, 51], [179, 50]], 4, 7.4, 6, 0.6),
     skull: at(5, 1, skullOf((k) => teeth(k, 183, 52, 205, 50.2, 1.5, -1) + shape(k, "M178 52L206.6 49.6C210 50 210 52 207.4 53C200 55.6 189 56.4 183 55.6C179.6 55.2 177.4 53.6 178 52Z") +
         shadeLine(k, "M182.4 54.4Q194 55.2 205 52.4", 1.2),
@@ -330,7 +331,7 @@
 
   // ======================= Archaeopteryx: a pigeon-like stance, wing half open, a long tail of paired feathers =======================
   A.add("archaeo", {
-    pose: "fly", box: [-12, 6, 252, 124],
+    pose: "fly", box: [-12, -6, 252, 136],
     order: ["tailFeathers", "wingFar", "legFar", "tail", "spine", "ribs", "pelvis", "legNear", "wing", "neck", "skull"],
     parts: {
       // the famous frond tail: a pair of separate feathers on each of its many tail bones, longest at the tip
@@ -346,10 +347,10 @@
       // the legs tucked under: thigh forward, shin back, the foot bone down, toes curled
       legFar: (k) => bone(k, 108, 73, 118, 85, 6, k.far) + bone(k, 118, 85, 112, 98, 4.8, k.far) + bone(k, 112, 98, 115, 106, 3.2, k.far, true) + digits(k, 115, 106, [[7, 1.4], [5.4, 4.4]], 1.5, k.far),
       legNear: (k) => bone(k, 103, 74, 110, 89, 6.6) + bone(k, 110, 89, 99, 101, 5.2) + bone(k, 99, 101, 101, 111, 3.4, null, true) + digits(k, 101, 111, [[8, 1.4], [6.6, 4.6], [-3, 3.6]], 1.6),
-      // the wing half open, reaching forward and down from the shoulder: secondaries along the forearm, the long primaries
-      // fanning from the hand, and the three free fingers with their round nubs at the front; the far wing a sliver behind
-      wingFar: (k) => featherWing(k, [139, 58], [136, 69], [157, 76], [176, 73], [3, 170, 176, 18, 22, 3], [4, 160, 146, 28, 36, 3.2], [[5.4, -2.4], [5.6, 0.8]], true),
-      wing: (k) => featherWing(k, [141, 62], [135, 76], [157, 84], [178, 81], [3, 168, 174, 20, 26, 3.2], [5, 160, 140, 30, 42, 3.4], [[6.4, -3], [7, 0.6], [5.4, 4]]),
+      // the wing half open, lifted up and back from the shoulder, clear of the legs: secondaries along the forearm, the long
+      // primaries fanning from the hand, and the three free fingers with their round nubs at the front; the far wing a sliver behind
+      wingFar: (k) => featherWing(k, [138, 56], [134, 43], [151, 33], [166, 26], [3, 192, 200, 18, 22, 3], [4, 204, 226, 26, 36, 3.2], [[5.4, -2.4], [5.6, 0.8]], true),
+      wing: (k) => featherWing(k, [139, 60], [131, 47], [147, 37], [163, 29], [3, 188, 198, 20, 26, 3.2], [5, 200, 228, 30, 42, 3.4], [[6.4, -3], [7, 0.6], [5.4, 4]]),
       neck: (k) => chain(k, [[140, 58], [150, 51], [159, 47], [168, 46.6]], 4, 7.2, 5.8, 0.5),
       skull: at(1, -1.4, skullOf((k) => teeth(k, 177, 53.4, 197, 51.6, 1.4, -1) + shape(k, "M172 53.4L198.6 51C201.6 51.4 201.6 53.4 199 54.4C192 57 182 57.6 176.6 56.8C173 56.4 171.4 55 172 53.4Z") +
           shadeLine(k, "M176.4 55.4Q187 56.4 197 53.6", 1.2),
