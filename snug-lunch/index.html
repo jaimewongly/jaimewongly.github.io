@@ -22,11 +22,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
-  <link rel="stylesheet" href="css/style.css?v=20261227qol">
+  <link rel="stylesheet" href="css/style.css?v=20261229fixb">
   <link rel="icon" id="favicon" href="data:,">
 </head>
 <body>
   <div class="wall" id="wall" aria-hidden="true"></div>
+  <!-- while packing: the lunch's own table and a few things on it (js/setting.js) -->
+  <div class="setting" id="setting" aria-hidden="true" hidden></div>
   <header class="hf">
     <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="helpBtn" aria-label="How to play" title="How to play">?</button></div>
     <h1 class="hf-plate"><span class="hf-name">Snug Lunch</span><span class="hf-tag">a cozy packing puzzle</span><span class="hf-orn" id="orn" aria-hidden="true"></span></h1>
@@ -144,9 +146,11 @@
   <script src="js/levels.js?v=20261224e"></script>
   <script src="js/pool.js?v=20261228fixc"></script>
   <script src="js/art.js?v=20261228fix"></script>
+  <script src="../house/js/props.js?v=20261229fix"></script>
+  <script src="js/setting.js?v=20261229set"></script>
   <script src="js/friends.js?v=20261224e"></script>
   <script src="js/wins.js?v=20261224e"></script>
-  <script src="js/game.js?v=20261229fix"></script>
+  <script src="js/game.js?v=20261229fixc"></script>
   <script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
