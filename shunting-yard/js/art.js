@@ -23,6 +23,39 @@ window.ART = (function () {
     orange: { c: "#f0964b", d: "#d37831", l: "#f7c08d", mark: "square", name: "orange" },
     purple: { c: "#9473c8", d: "#7656ab", l: "#bfa8e3", mark: "diamond", name: "purple" },
   };
+  /* ---------- the themes ----------
+   * Jaime (2026-12-29): "it's sort of giving toy train, like toddler toy box kind of thing... maybe we could see a reskin
+   * of it that's a bit more grown up but still nice". Each theme is the whole look: the liveries of the cars and the
+   * engine, the yard's ground and scenery, the track, the buffers, plates and turntable, the win's countryside, the page
+   * wall and the page colours. The drawings for A, B and C live in js/themes.js. ?theme=A (B, C, now) shows one;
+   * DEFAULT_THEME is the one everybody sees. Gameplay, sizes and hit areas are the same in every theme. */
+  const DEFAULT_THEME = "A";
+  const NOW = {
+    name: "Now: the toy train set",
+    track: { edge: O, bed: "#e8d6ae", sleeper: "#b07f55", dash: "4.2 5", rail: "#86766c" },
+    bay: "#9c8463", plaque: { bg: CREAM, edge: O, ink: "#5a3a22" },
+    pit: { floor: "#d9c39a", ring: "#86766c", hub: "#86766c" },
+    bridge: { deck: "#b07f55", rail: "#86766c", end: "#8a5c3c" },
+    button: { plate: "#f2cf72", ring: "#f8e2a0", ink: "#5a3a22" },
+    signal: { post: "#5a4a5e", arm: "#e8655c", lampOff: "#e8655c" },
+    puff: CREAM,
+    country: { sky: "#cfe8f0", sun: "#ffd36b", far: "#b8d993", near: "#a3cf80", water: "#8cc6df", ripple: "#d9eef6", bank: "#d9c39a", sleeper: "#b07f55", rail: "#86766c", stone: "#cbb99a",
+      platform: "#e2cfae", wall: "#f6e7cc", roof: "#b8704a", door: "#8a5c3c", glass: "#bfe0ea", fence: "#a9744f", post: "#c08a5e", flowers: ["#fffaf3", "#ffd36b", "#f7a8a0"], stem: "#4f9a50", flowerMid: "#f2c24f" },
+    how: { grass: "#cfe3a6", pad: "#bcd690", padEdge: "#9fbd78", label: "#5a6a42", sign: "#2f5e4e", signLine: "#4b7d69", lampOff: "#3f6b55", buffer: "#e8655c" },
+  };
+  const K = { O, CREAM, W, H, ROWS, TT_ROW, f1: (n) => +n.toFixed(1), bearIn: (...a) => bearIn(...a), rng: (n) => window.Yard.rng(n), id: (p) => id(p) };
+  const THEMES = Object.assign({ now: NOW }, window.RAIL_THEMES ? window.RAIL_THEMES(K) : {});
+  const THEME_ID = (() => { let q = null; try { q = new URLSearchParams(location.search).get("theme"); } catch (e) { /* no page address */ } return THEMES[q] ? q : DEFAULT_THEME; })();
+  const TH = Object.assign({}, NOW, THEMES[THEME_ID]);
+  ["track", "plaque", "pit", "bridge", "button", "signal", "country", "how"].forEach((k) => { TH[k] = Object.assign({}, NOW[k], THEMES[THEME_ID][k]); });
+  if (TH.cars) for (const n in CAR_LOOK) Object.assign(CAR_LOOK[n], TH.cars[n]);
+  // the page's own colours (the header, the station board, the board's ledge), set before the first paint
+  try {
+    const R = document.documentElement.style;
+    for (const k in TH.css || {}) R.setProperty(k, TH.css[k]);
+    document.querySelectorAll(".hf").forEach((h) => { for (const k in TH.hf || {}) h.style.setProperty(k, TH.hf[k]); });
+    const m = document.querySelector('meta[name="theme-color"]'); if (m && TH.css && TH.css["--wall"]) m.setAttribute("content", TH.css["--wall"]);
+  } catch (e) { /* no page */ }
   const look = (ci) => CAR_LOOK[window.Yard.CARS[ci]];
   // the colour-blind marks: one arcade-wide setting, off unless a player turned it on (How to play has the switch)
   const MARKS_KEY = "cozy.colour-marks";
@@ -126,8 +159,9 @@ window.ART = (function () {
   // a freight car: a box van with a lighter roof, a roof walk and the shape mark (kept upright by the caller)
   function car(ci) {
     const k = look(ci);
+    if (TH.car) return TH.car(k);
     return `<rect x="-22.5" y="-2.2" width="3" height="4.4" rx="1" fill="#5a4a5e" stroke="${O}" stroke-width="1"/><rect x="19.5" y="-2.2" width="3" height="4.4" rx="1" fill="#5a4a5e" stroke="${O}" stroke-width="1"/>` +
-      `<rect x="-20" y="-13" width="40" height="26" rx="4.5" fill="${k.d}" stroke="${O}" stroke-width="2"/>` +
+      `<rect class="cbody" x="-20" y="-13" width="40" height="26" rx="4.5" fill="${k.d}" stroke="${O}" stroke-width="2"/>` +
       `<rect x="-17" y="-10" width="34" height="20" rx="3" fill="${k.c}"/>` +
       `<path d="M-14 -6.5 H14 M-14 6.5 H14" stroke="${k.l}" stroke-width="2" stroke-linecap="round"/>` +
       `<rect x="-6.5" y="-3.4" width="13" height="6.8" rx="1.6" fill="${k.l}" stroke="${k.d}" stroke-width="1.3"/>`;   // the roof hatch
@@ -151,10 +185,11 @@ window.ART = (function () {
   // the engine from above: front to the left (-x). Red boiler with yellow bands, chimney and dome, teal footplate and an
   // open teal cab at the back; the head (Baba) is added by the caller so it stays upright on the curves.
   function engine() {
+    if (TH.engine) return TH.engine();
     return `<rect x="-27" y="-9" width="4" height="18" rx="1.5" fill="#4f4466" stroke="${O}" stroke-width="1.4"/>` +
       `<circle cx="-26.5" cy="-6" r="2" fill="#ffd36b" stroke="${O}" stroke-width="1"/><circle cx="-26.5" cy="6" r="2" fill="#ffd36b" stroke="${O}" stroke-width="1"/>` +
       `<rect x="22.5" y="-2.2" width="3" height="4.4" rx="1" fill="#5a4a5e" stroke="${O}" stroke-width="1"/>` +
-      `<rect x="-24" y="-13.5" width="47" height="27" rx="5" fill="#3f9e90" stroke="${O}" stroke-width="2"/>` +
+      `<rect class="cbody" x="-24" y="-13.5" width="47" height="27" rx="5" fill="#3f9e90" stroke="${O}" stroke-width="2"/>` +
       `<rect x="-22" y="-9.5" width="28" height="19" rx="9" fill="#ff7a6b" stroke="${O}" stroke-width="1.8"/>` +
       `<rect x="-11" y="-9.5" width="3" height="19" fill="#ffd36b"/><rect x="0" y="-9.5" width="3" height="19" fill="#ffd36b"/>` +
       `<rect x="-22" y="-9.5" width="28" height="19" rx="9" fill="none" stroke="${O}" stroke-width="1.8"/>` +
@@ -210,6 +245,7 @@ window.ART = (function () {
   }
   // the tunnel the train leaves by: a grassy hill on the left edge with a stone arch
   function tunnel(front) {
+    if (front && TH.tunnel) return TH.tunnel();
     if (front) {
       // a grassy hill over the left end of the main line, with a whole stone portal facing the yard
       return `<path d="M-30 12 C-4 4 30 8 44 24 C52 34 52 82 44 92 C30 108 -4 110 -30 102 Z" fill="#9fca7f" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>` +
@@ -223,24 +259,31 @@ window.ART = (function () {
   }
   function signal(up) {
     // a semaphore by the tunnel: red arm out = wait; arm raised and the green lamp lit = off you go
-    return `<g class="signal" transform="translate(28 0)"><path d="M44 46 V12" stroke="#5a4a5e" stroke-width="3" stroke-linecap="round"/>` +
-      `<rect x="39" y="44" width="10" height="5" rx="1.5" fill="#5a4a5e" stroke="${O}" stroke-width="1.2"/>` +
-      `<g class="sig-arm" style="transform-box:view-box;transform-origin:72px 16px;transform:rotate(${up ? -40 : 0}deg)"><rect x="44" y="13" width="20" height="6" rx="2" fill="#e8655c" stroke="${O}" stroke-width="1.4"/><rect x="56" y="14.6" width="3" height="2.8" fill="${CREAM}"/></g>` +
-      `<circle class="sig-lamp" cx="44" cy="25" r="3.4" fill="${up ? "#7fd36b" : "#e8655c"}" stroke="${O}" stroke-width="1.3"/></g>`;
+    const S = TH.signal;
+    return `<g class="signal" transform="translate(${S.dx == null ? 28 : S.dx} 0)"><path d="M44 46 V12" stroke="${S.post}" stroke-width="3" stroke-linecap="round"/>` + (S.finial ? `<circle cx="44" cy="10.5" r="2.2" fill="${S.finial}" stroke="${O}" stroke-width="1"/>` : "") +
+      `<rect x="39" y="44" width="10" height="5" rx="1.5" fill="${S.post}" stroke="${O}" stroke-width="1.2"/>` +
+      `<g class="sig-arm" style="transform-box:view-box;transform-origin:72px 16px;transform:rotate(${up ? -40 : 0}deg)"><rect x="44" y="13" width="20" height="6" rx="${S.armRx == null ? 2 : S.armRx}" fill="${S.arm}" stroke="${O}" stroke-width="1.4"/><rect x="56" y="14.6" width="3" height="2.8" fill="${S.armBand || CREAM}"/></g>` +
+      `<circle class="sig-lamp" cx="44" cy="25" r="3.4" fill="${up ? "#7fd36b" : S.lampOff}" stroke="${O}" stroke-width="1.3"/></g>`;
   }
   // the gravel bed, the sleepers and the two rails for a set of routes (shared parts simply line up)
   function track(ds, maskId) {
+    const T = TH.track;
     const all = (stroke, w, extra = "") => ds.map((d) => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${w}" ${extra}/>`).join("");
     return `<g stroke-linecap="butt" stroke-linejoin="round">` +
-      all(O, 25) + all("#e8d6ae", 22) +
-      all("#b07f55", 19, `stroke-dasharray="4.2 5"`) +
+      all(T.edge, 25) + all(T.bed, 22) + (T.stones ? `<defs><pattern id="${maskId}p" width="13" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="2.5" r="1" fill="${T.stones}"/><circle cx="8.5" cy="1.5" r="0.8" fill="${T.stones}"/><circle cx="5.5" cy="7" r="1.1" fill="${T.stones}"/><circle cx="11" cy="8.5" r="0.9" fill="${T.stones}"/>${T.stones2 ? `<circle cx="10" cy="4.5" r="0.9" fill="${T.stones2}"/><circle cx="1.5" cy="9" r="0.8" fill="${T.stones2}"/>` : ""}</pattern>` +
+        `<mask id="${maskId}b" maskUnits="userSpaceOnUse" x="-600" y="-60" width="1200" height="520">${all("#fff", 21)}</mask></defs><rect x="-600" y="-60" width="1200" height="520" fill="url(#${maskId}p)" mask="url(#${maskId}b)"/>` : "") +
+      all(T.sleeper, 19, `stroke-dasharray="${T.dash}"`) +
       `<defs><mask id="${maskId}" maskUnits="userSpaceOnUse" x="-600" y="-60" width="1200" height="520">${all("#fff", 13.6)}${all("#000", 9.2)}</mask></defs>` +
-      `<g mask="url(#${maskId})">${all("#86766c", 13.6)}</g></g>`;
+      `<g mask="url(#${maskId})">${all(T.rail, 13.6)}</g>` +
+      (T.railTop ? `<defs><mask id="${maskId}t" maskUnits="userSpaceOnUse" x="-600" y="-60" width="1200" height="520">${all("#fff", 12.2)}${all("#000", 10.6)}</mask></defs><g mask="url(#${maskId}t)">${all(T.railTop, 12.2)}</g>` : "") + `</g>`;
   }
   // everything that never moves, for one layout
   function yardGround(geo, seed = 7) {
     const r = window.Yard.rng(seed), L = geo.L;
-    let s = meadow(r, geo.H);
+    let s = "";
+    if (TH.scenery) s += TH.scenery(geo, r);
+    else {
+    s += meadow(r, geo.H);
     // the top strip: a soft hill line and a few trees behind the main line
     s += `<path d="M-20 34 C40 18 90 26 140 22 C200 16 250 26 300 20 C340 16 380 22 420 18 L420 -20 L-20 -20 Z" fill="#bcd98f"/>`;
     if (window.HOUSE_TREES) [[96, 34, "oak", 0.12], [128, 30, "pine", 0.6], [214, 32, "apple", 0.3], [246, 30, "oak", 0.8], [372, 30, "pine", 0.2]].forEach(([x, y, k, l]) => { s += HOUSE_TREES.svg(k, x, y, 0.72, l, { line: 2.6 }); });
@@ -251,8 +294,9 @@ window.ART = (function () {
     s += goodsCorner(two ? 150 : 232, two ? 314 : 410);
     if (T) s += two ? T.svg("oak", 50, 318, 0.8, 0.45, { line: 2.4 }) + T.svg("shrub", 290, 326, 0.85, 0.7, { line: 2.4 })
       : T.svg("shrub", 22, 420, 0.75, 0.6, { line: 2.4 }) + T.svg("shrub", 372, 424, 0.8, 0.3, { line: 2.4 });
+    }
     // the turntable pit goes under the track
-    geo.sidings.forEach((sd) => { if (sd.pit) s += `<circle cx="${sd.pit.x}" cy="${sd.pit.y}" r="${sd.pit.r + 2}" fill="#d9c39a" stroke="${O}" stroke-width="2.2"/><circle cx="${sd.pit.x}" cy="${sd.pit.y}" r="${sd.pit.r - 4}" fill="none" stroke="#86766c" stroke-width="2.4"/><circle cx="${sd.pit.x}" cy="${sd.pit.y}" r="5" fill="#86766c" stroke="${O}" stroke-width="1.4"/>`; });
+    geo.sidings.forEach((sd) => { if (sd.pit) s += pit(sd.pit.x, sd.pit.y, sd.pit.r); });
     // the track, each piece drawn once (so the sleepers never double up): the main line and U-turn, siding 1 straight on,
     // the ladder's first curve and its diagonal, then each lower siding's curve and straight (the turntable's own bit of
     // rail rides on its bridge)
@@ -270,33 +314,46 @@ window.ART = (function () {
     geo.sidings.forEach((sd) => {
       if (sd.isTT) return;
       s += `<g class="bays" data-s="${sd.i}" style="transform-box:fill-box">`;
-      for (let k = 0; k < sd.cap; k++) { const p = sd.route.at(sd.slot(k)); s += `<rect class="bay" data-s="${sd.i}" x="${f1(p.x - 20)}" y="${f1(p.y - 13)}" width="40" height="26" rx="4.5" fill="none" stroke="#9c8463" stroke-width="1.6" stroke-dasharray="4 3.4"/>`; }
+      for (let k = 0; k < sd.cap; k++) { const p = sd.route.at(sd.slot(k)); s += `<rect class="bay" data-s="${sd.i}" x="${f1(p.x - 20)}" y="${f1(p.y - 13)}" width="40" height="26" rx="4.5" fill="none" stroke="${TH.bay}" stroke-width="1.6" stroke-dasharray="4 3.4"/>`; }
       s += `</g>`;
-      s += `<g transform="translate(${f1(sd.end - 4)} ${sd.y})"><rect x="-6" y="-14" width="8" height="28" rx="2" fill="#e8655c" stroke="${O}" stroke-width="1.8"/><circle cx="2.5" cy="-7" r="2.6" fill="#ffd36b" stroke="${O}" stroke-width="1.2"/><circle cx="2.5" cy="7" r="2.6" fill="#ffd36b" stroke="${O}" stroke-width="1.2"/></g>`;
+      s += `<g transform="translate(${f1(sd.end - 4)} ${sd.y})">${bufferStop()}</g>`;
       s += plaque(sd.end - 21, sd.y, sd.i + 1);
     });
     return s;
   }
+  // the turntable's round pit (the theme may draw its own lining)
+  function pit(x, y, r) {
+    if (TH.pitDraw) return TH.pitDraw(x, y, r);
+    const P = TH.pit;
+    return `<circle cx="${x}" cy="${y}" r="${r + 2}" fill="${P.floor}" stroke="${O}" stroke-width="2.2"/><circle cx="${x}" cy="${y}" r="${r - 4}" fill="none" stroke="${P.ring}" stroke-width="2.4"/><circle cx="${x}" cy="${y}" r="5" fill="${P.hub}" stroke="${O}" stroke-width="1.4"/>`;
+  }
+  // a buffer stop at the end of a siding, facing right (its face at x = 2)
+  function bufferStop() {
+    if (TH.buffer) return TH.buffer();
+    return `<rect x="-6" y="-14" width="8" height="28" rx="2" fill="#e8655c" stroke="${O}" stroke-width="1.8"/><circle cx="2.5" cy="-7" r="2.6" fill="#ffd36b" stroke="${O}" stroke-width="1.2"/><circle cx="2.5" cy="7" r="2.6" fill="#ffd36b" stroke="${O}" stroke-width="1.2"/>`;
+  }
   // a little number plate for a siding
   function plaque(x, y, n) {
-    return `<g transform="translate(${f1(x)} ${f1(y)})"><rect x="-8.5" y="-9" width="17" height="18" rx="4" fill="${CREAM}" stroke="${O}" stroke-width="1.8"/>` +
-      `<text x="0" y="5" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="13" fill="#5a3a22">${n}</text></g>`;
+    const P = TH.plaque;
+    return `<g transform="translate(${f1(x)} ${f1(y)})"><rect x="-8.5" y="-9" width="17" height="18" rx="${P.rx == null ? 4 : P.rx}" fill="${P.bg}" stroke="${P.edge}" stroke-width="1.8"/>` + (P.inner ? `<rect x="-6.6" y="-7.1" width="13.2" height="14.2" rx="${P.rx == null ? 2.6 : Math.max(0, P.rx - 1.4)}" fill="none" stroke="${P.inner}" stroke-width="0.9"/>` : "") +
+      `<text x="0" y="5" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="13" fill="${P.ink}">${n}</text></g>`;
   }
   // the turntable's bridge (it turns): a wooden deck with its own two rails
   function bridge(len) {
-    const h = len / 2;
-    return `<rect x="${-h}" y="-11" width="${len}" height="22" rx="3" fill="#b07f55" stroke="${O}" stroke-width="2"/>` +
-      `<path d="M${-h + 2} -5 H${h - 2} M${-h + 2} 5 H${h - 2}" stroke="#86766c" stroke-width="2.2"/>` +
-      `<rect x="${-h - 3}" y="-13" width="5" height="26" rx="1.5" fill="#8a5c3c" stroke="${O}" stroke-width="1.6"/><rect x="${h - 2}" y="-13" width="5" height="26" rx="1.5" fill="#8a5c3c" stroke="${O}" stroke-width="1.6"/>`;
+    const h = len / 2, B = TH.bridge;
+    return `<rect x="${-h}" y="-11" width="${len}" height="22" rx="3" fill="${B.deck}" stroke="${O}" stroke-width="2"/>` + (B.planks ? `<path d="${Array.from({ length: Math.floor(len / 6) }, (_, k) => `M${f1(-h + 4 + k * 6)} -10 V10`).join(" ")}" stroke="${B.planks}" stroke-width="1"/>` : "") +
+      `<path d="M${-h + 2} -5 H${h - 2} M${-h + 2} 5 H${h - 2}" stroke="${B.rail}" stroke-width="2.2"/>` +
+      `<rect x="${-h - 3}" y="-13" width="5" height="26" rx="1.5" fill="${B.end}" stroke="${O}" stroke-width="1.6"/><rect x="${h - 2}" y="-13" width="5" height="26" rx="1.5" fill="${B.end}" stroke="${O}" stroke-width="1.6"/>`;
   }
   // the turntable's button: a round brass plate with two curved arrows
   function turnButton() {
-    return `<circle r="17" fill="#f2cf72" stroke="${O}" stroke-width="2.4"/><circle r="12.5" fill="none" stroke="#f8e2a0" stroke-width="1.6"/>` +
-      `<path d="M-8 -3 A8.5 8.5 0 0 1 6.5 -5.5 M8 3 A8.5 8.5 0 0 1 -6.5 5.5" fill="none" stroke="#5a3a22" stroke-width="2.6" stroke-linecap="round"/>` +
-      `<path d="M3.5 -9.5 L8.5 -5 L2.5 -2.5 Z M-3.5 9.5 L-8.5 5 L-2.5 2.5 Z" fill="#5a3a22" stroke="#5a3a22" stroke-width="1" stroke-linejoin="round"/>`;
+    const B = TH.button;
+    return `<circle r="17" fill="${B.plate}" stroke="${O}" stroke-width="2.4"/><circle r="12.5" fill="none" stroke="${B.ring}" stroke-width="1.6"/>` +
+      `<path d="M-8 -3 A8.5 8.5 0 0 1 6.5 -5.5 M8 3 A8.5 8.5 0 0 1 -6.5 5.5" fill="none" stroke="${B.ink}" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<path d="M3.5 -9.5 L8.5 -5 L2.5 -2.5 Z M-3.5 9.5 L-8.5 5 L-2.5 2.5 Z" fill="${B.ink}" stroke="${B.ink}" stroke-width="1" stroke-linejoin="round"/>`;
   }
   // a puff of steam (the yard's and the countryside's)
-  const puff = (r) => `<circle r="${r}" fill="${CREAM}" stroke="${O}" stroke-width="1.4"/>`;
+  const puff = (r) => `<circle r="${r}" fill="${TH.puff}" stroke="${O}" stroke-width="1.4"/>`;
 
   /* ---------- the station board's tiles ---------- */
   function badge(ci, size = 30) {
@@ -305,7 +362,9 @@ window.ART = (function () {
       `<g>${tileMark(ci, 8.2, 1.6)}</g></svg>`;
   }
   // a tiny side view of the engine for the board's left end
-  function boardEngine(size = 34) { return `<svg viewBox="-25 -34 50 36" width="${size}" height="${f1(size * 36 / 50)}" aria-hidden="true">${toyL("idle")}</svg>`; }
+  function boardEngine(size = 34) { return `<svg viewBox="-25 -34 50 36" width="${size}" height="${f1(size * 36 / 50)}" aria-hidden="true">${sideEngine("idle")}</svg>`; }
+  // the side-view engine facing left (the theme's own, or Choo-Choo Circuit's toy engine)
+  const sideEngine = (pose) => (TH.side ? TH.side(pose) : toyL(pose));
 
   /* ---------- the countryside (the win) and the side-view train ---------- */
   // Choo-Choo Circuit's wooden toy engine (slitherlink/js/art.js), with Baba in the open cab: facing right, wheels on
@@ -357,6 +416,7 @@ window.ART = (function () {
   // a freight car from the side, in the toy engine's units (wheels on y = 0, 40 long): a box van with a sliding door
   function sideCar(ci) {
     const k = look(ci);
+    if (TH.sideCar) return TH.sideCar(k);
     return `<rect x="-20.5" y="-8.4" width="41" height="3.6" rx="1.4" fill="#4f4466" stroke="${O}" stroke-width="${ow}"/>` +
       `<rect x="-19" y="-27" width="38" height="19" rx="1.6" fill="${k.c}" stroke="${O}" stroke-width="${ow}"/>` +
       `<rect x="-20.4" y="-29.6" width="40.8" height="3.4" rx="1.5" fill="${k.d}" stroke="${O}" stroke-width="${ow}"/>` +
@@ -370,7 +430,7 @@ window.ART = (function () {
   // board's order reading left to right
   const SIDE_P = 44.5;
   function sideTrain(cars, pose = "tada") {
-    let s = `<g class="side-engine">${toyL(pose)}</g>`;
+    let s = `<g class="side-engine">${sideEngine(pose)}</g>`;
     cars.forEach((ci, k) => { s += `<g class="side-car" transform="translate(${f1(23.6 + 21.5 + k * SIDE_P)} 0)">${sideCar(ci)}</g>`; });
     return s;
   }
@@ -380,7 +440,9 @@ window.ART = (function () {
   const RAIL_Y = 262;
   function countryside(h = H) {
     const CY = cyOf(h);
-    let s = `<rect x="-40" y="-40" width="${W + 80}" height="${H + 80}" fill="#cfe8f0"/><g transform="translate(0 ${CY})">`;
+    let s = `<rect x="-40" y="-40" width="${W + 80}" height="${H + 80}" fill="${TH.country.sky}"/><g transform="translate(0 ${CY})">`;
+    // a theme may draw its own countryside (the rail at RAIL_Y, the town station on the left where the train stops)
+    if (TH.countryArt) return s + TH.countryArt(RAIL_Y, CY, h) + `</g>`;
     s += `<circle cx="318" cy="66" r="26" fill="#ffd36b" stroke="${O}" stroke-width="2"/>`;
     s += `<g class="clouds">` + [[70, 54, 1.4], [196, 34, 1.1], [372, 110, 1.2]].map(([x, y, k]) => `<path transform="translate(${x} ${y}) scale(${k})" d="${CLOUD}" fill="${CREAM}" stroke="${O}" stroke-width="${f1(1.6 / k)}"/>`).join("") + `</g>`;
     s += `<path d="M-40 196 C20 150 90 160 140 178 C190 140 270 146 320 172 C360 150 410 160 440 170 L440 400 L-40 400 Z" fill="#b8d993" stroke="${O}" stroke-width="2"/>`;
@@ -433,13 +495,14 @@ window.ART = (function () {
   }
   function ornament() {
     // a little engine puffing on the plate's corner
+    if (TH.side) return `<svg viewBox="-26 -40 52 44" aria-hidden="true"><g class="orn-bob">${TH.side("idle")}</g><g class="orn-puff">${`<g transform="translate(-14 -33)">${puff(3.4)}</g><g transform="translate(-20 -38)">${puff(2.4)}</g>`}</g></svg>`;
     return `<svg viewBox="-26 -40 52 44" aria-hidden="true"><g class="orn-bob">${toy("idle")}</g><g class="orn-puff">${`<g transform="translate(14 -33)">${puff(3.4)}</g><g transform="translate(20 -38)">${puff(2.4)}</g>`}</g></svg>`;
   }
   // the win card's picture: the finished train from the side
   function thumb(cars) {
     const n = cars.length, w = 50 + n * SIDE_P;
-    return `<svg viewBox="-27 -36 ${f1(w + 4)} 40" aria-hidden="true"><path d="M-27 0.4 H${f1(w - 23)}" stroke="#86766c" stroke-width="1.6"/>${sideTrain(cars, "tada")}</svg>`;
+    return `<svg viewBox="-27 -36 ${f1(w + 4)} 40" aria-hidden="true"><path d="M-27 0.4 H${f1(w - 23)}" stroke="${TH.country.rail}" stroke-width="1.6"/>${sideTrain(cars, "tada")}</svg>`;
   }
 
-  return { O, W, H, P, CAR, ENG, GAP, Y0, CAR_LOOK, look, geometry, carOffset, trainLen, car, carMark, mark, tileMark, marksOn, setMarks, engine, babaHead, yardGround, tunnel, signal, bridge, turnButton, plaque, puff, badge, boardEngine, toy, sideCar, sideTrain, SIDE_P, countryside, SIDE, sideFit, ticket, ornament, thumb, sampler, f1, toyL, CAB_X };
+  return { theme: THEME_ID, THEMES, pal: TH.how, country: TH.country, pageWall: TH.page || null, sideEngine, trackSvg: (ds) => track(ds, id("how")), yardBay: TH.bay, pit, bufferStop, O, W, H, P, CAR, ENG, GAP, Y0, CAR_LOOK, look, geometry, carOffset, trainLen, car, carMark, mark, tileMark, marksOn, setMarks, engine, babaHead, yardGround, tunnel, signal, bridge, turnButton, plaque, puff, badge, boardEngine, toy, sideCar, sideTrain, SIDE_P, countryside, SIDE, sideFit, ticket, ornament, thumb, sampler, f1, toyL, CAB_X };
 })();
