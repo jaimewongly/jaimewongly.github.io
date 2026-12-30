@@ -1,5 +1,5 @@
 // The aquarium shop behind the game (glow-up 2, 2026-12-30: out of the pale palette, it comes alive). A warm
-// terracotta wallpaper printed with fan shells, little fish and weed sprigs (a half-drop repeat, tone on tone, no
+// butter-yellow wallpaper (other looks: ?wall=, below) printed with shells, starfish and weed sprigs (a half-drop repeat, tone on tone, no
 // stripes), a walnut chair rail with panelled wainscot below it, and a long walnut shelf along the bottom with a bag
 // of fish food, a goldfish bowl, a fern and a tank filter (its little green light breathes, its air line bubbles).
 // Where there's room beside the board (iPad, desktop) a high shelf on each side holds a small tank of its own, and a
@@ -12,7 +12,19 @@
   const bubbles = (x, y, n, dx) => { let s = ""; for (let i = 0; i < n; i++) s += `<circle class="sea-rise" style="--d:-${(i * 0.9).toFixed(1)}s" cx="${x + (i % 2 ? dx : -dx)}" cy="${y}" r="${2.2 + (i % 3)}" fill="#e4f6f8" stroke="${O}" stroke-width="1.2"/>`; return s; };
 
   // ---- the wallpaper print, in a half-drop repeat so no line of motifs runs straight ----
-  const WALL = "#d98660", INK = "#ab4a2e", LITE = "#f4bb94", CRM = "#f8dcbd";
+  // Several looks (2026-12-30, after the brick red): ?wall=<name> picks one; the default is the first key of WALLS.
+  // Each is a flat ground with three tones of print: INK (deeper), LITE (lighter), CRM (lightest, never white).
+  const WALLS = {
+    butter:     { WALL: "#f5cd5a", INK: "#d99a2e", LITE: "#f9df93", CRM: "#fcefc6", print: "beach", k: 0.7 },   // the default
+    seaglass:   { WALL: "#9fd0b0", INK: "#6aa884", LITE: "#c6e6cf", CRM: "#e6f3e2", print: "glass" },
+    periwinkle: { WALL: "#93a8ec", INK: "#6b80d4", LITE: "#c3cff7", CRM: "#e5eafc", print: "shop" },
+    peach:      { WALL: "#f9b896", INK: "#e98d68", LITE: "#fdd0b8", CRM: "#fee6d8", print: "shop" },
+    sand:       { WALL: "#e6c595", INK: "#c39a5f", LITE: "#f2dab2", CRM: "#f9ebd1", print: "beach" },
+    terracotta: { WALL: "#d98660", INK: "#ab4a2e", LITE: "#f4bb94", CRM: "#f8dcbd", print: "shop" },   // glow-up 2's first wall
+  };
+  const pick = (() => { try { return new URLSearchParams(location.search).get("wall"); } catch (e) { return null; } })();
+  const W = WALLS[pick] || WALLS[Object.keys(WALLS)[0]];
+  const { WALL, INK, LITE, CRM } = W;
   const shell = (x, y, s, col) => {          // a fan shell, ribs in the wall colour
     const q = 11 * s;
     return `<path d="M${x - q} ${y} A${q} ${q} 0 0 1 ${x + q} ${y} Q${x} ${y + q * 0.5} ${x - q} ${y} Z" fill="${col}"/>` +
@@ -22,16 +34,37 @@
   const tinyFish = (x, y, s, col, flip) => `<g transform="translate(${x} ${y}) scale(${(flip ? -1 : 1) * s} ${s}) translate(-44 -50)"><path d="${fishPath}" fill="${col}"/><circle cx="66" cy="48" r="5" fill="${WALL}"/></g>`;
   const sprig = (x, y, s, col) => `<path d="M${x} ${y} C${x - 6 * s} ${y - 8 * s} ${x + 5 * s} ${y - 15 * s} ${x - 1 * s} ${y - 24 * s} M${x + 1 * s} ${y} C${x + 7 * s} ${y - 6 * s} ${x + 4 * s} ${y - 12 * s} ${x + 9 * s} ${y - 16 * s}" stroke="${col}" stroke-width="${3.4 * s}" stroke-linecap="round" fill="none"/>`;
   const ring = (x, y, r, col) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${col}" stroke-width="1.8"/>`;
+  const star = (x, y, r, col, rot) => {      // a plump five-armed starfish, a dot of wall colour in its middle
+    let d = "";
+    for (let i = 0; i < 10; i++) {
+      const a = (rot + i * 36) * Math.PI / 180, rr = i % 2 ? r * 0.58 : r;
+      d += (i ? "L" : "M") + (x + rr * Math.sin(a)).toFixed(1) + " " + (y - rr * Math.cos(a)).toFixed(1) + " ";
+    }
+    return `<path d="${d}Z" fill="${col}" stroke="${col}" stroke-width="${r * 0.42}" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="${r * 0.16}" fill="${WALL}"/>`;
+  };
+  const pebble = (x, y, rx, ry, col, rot) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${col}" transform="rotate(${rot} ${x} ${y})"/>`;
+  const shard = (x, y, s, col, rot) =>        // a worn piece of sea glass: an odd five-sided chip, corners rubbed round
+    `<path d="M${x - 8 * s} ${y - 2 * s} L${x - 2 * s} ${y - 7 * s} L${x + 8 * s} ${y - 4 * s} L${x + 6 * s} ${y + 5 * s} L${x - 5 * s} ${y + 6 * s} Z" fill="${col}" stroke="${col}" stroke-width="${2.4 * s}" stroke-linejoin="round" transform="rotate(${rot} ${x} ${y})"/>`;
   // one 160 x 160 tile; the second copy is turned about (other motifs face the other way) so the print never reads as a dot grid
-  const tileA =
-    shell(38, 52, 1.7, CRM) + tinyFish(118, 34, 0.36, INK, false) + sprig(124, 140, 1.4, INK) + ring(76, 96, 4, LITE) + ring(84, 86, 2.4, LITE) +
-    tinyFish(44, 128, 0.32, LITE, true);
-  const tileB =
-    shell(112, 120, 1.45, INK) + tinyFish(46, 40, 0.34, CRM, true) + sprig(36, 150, 1.2, LITE) + ring(140, 58, 3.2, CRM) + ring(132, 48, 2, CRM) +
-    tinyFish(110, 66, 0.28, INK, false);
+  const PRINTS = {
+    shop: [   // fan shells, little fish and weed sprigs (the glow-up's own print)
+      shell(38, 52, 1.7, CRM) + tinyFish(118, 34, 0.36, INK, false) + sprig(124, 140, 1.4, INK) + ring(76, 96, 4, LITE) + ring(84, 86, 2.4, LITE) +
+      tinyFish(44, 128, 0.32, LITE, true),
+      shell(112, 120, 1.45, INK) + tinyFish(46, 40, 0.34, CRM, true) + sprig(36, 150, 1.2, LITE) + ring(140, 58, 3.2, CRM) + ring(132, 48, 2, CRM) +
+      tinyFish(110, 66, 0.28, INK, false)],
+    beach: [  // a beachcomber's print: fan shells, starfish, a pebble and a weed sprig, no loose dots
+      shell(42, 52, 1.6, CRM) + star(118, 40, 11, INK, 8) + pebble(84, 104, 6, 4, LITE, 20) + star(40, 126, 8, LITE, -14) + sprig(124, 146, 1.2, INK),
+      shell(112, 116, 1.4, INK) + star(46, 44, 9, INK, 22) + tinyFish(112, 60, 0.3, LITE, false)],
+    glass: [  // sea glass, shells and a little fish, the green of a bottle worn smooth
+      shard(40, 50, 1.6, CRM, 15) + shell(118, 40, 1.3, INK) + shard(80, 100, 0.9, LITE, -30) + ring(92, 88, 2.4, LITE) +
+      tinyFish(44, 128, 0.32, INK, true) + sprig(126, 148, 1.2, LITE),
+      shell(112, 120, 1.45, CRM) + shard(46, 42, 1.1, INK, 40) + tinyFish(110, 66, 0.3, LITE, false) + ring(140, 58, 3.2, CRM) +
+      shard(30, 146, 0.8, LITE, -10) + star(140, 150, 7, INK, 12)],
+  };
+  const [tileA, tileB] = PRINTS[W.print] || PRINTS.shop, K = W.k || 0.6;   // K: how big the print is drawn
   const wall = `<svg class="ps-wall" width="100%" height="100%" style="left:0;top:0">
-    <defs><pattern id="ftWall" width="192" height="96" patternUnits="userSpaceOnUse">
-      <rect width="192" height="96" fill="${WALL}"/><g transform="scale(.6)">${tileA}
+    <defs><pattern id="ftWall" width="${320 * K}" height="${160 * K}" patternUnits="userSpaceOnUse">
+      <rect width="${320 * K}" height="${160 * K}" fill="${WALL}"/><g transform="scale(${K})">${tileA}
       <g transform="translate(160 80)">${tileB}</g><g transform="translate(160 -80)">${tileB}</g></g>
     </pattern></defs><rect width="100%" height="100%" fill="url(#ftWall)"/></svg>`;
 
