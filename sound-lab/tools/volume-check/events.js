@@ -153,3 +153,9 @@ EVENTS['stained-glass'] = { setup: () => Sfx.setEnabled(true), events: [
   ['win card chime', 'other', () => Sfx.chime()],
   ['win show', 'big', () => { const n = 10, step = 0.28, light = n * step; Sfx.win({ waves: n, step, light, transom: light + 0.3, shimmer: light + 1.2, end: light + 2.9 }); }, 3],
 ]};
+
+// Clockwork Workshop: the place clunk (heard most) and the win show (the bell, 2026-12-29)
+EVENTS['clockwork-workshop'] = { setup: () => Sfx.setEnabled(true), events: [
+  ['warm-up (ignore)', 'other', () => Sfx.tap()], ['place', 'main', () => Sfx.place()], ['win card chime', 'other', () => Sfx.chime()],
+  ['win show', 'big', () => Sfx.win({ turn: 3.0, chime: 3.05, drop: 3.5, doors: 4.4, strikes: [4.6, 5.25, 5.9], cuckoos: [4.6, 5.25, 5.9], glints: 4.0, end: 8.0, clocks: 3 }), 3],
+]};
