@@ -11,18 +11,19 @@
 (function () {
   "use strict";
   // the drawing kit and the plant group files, in load order (add a group file here when it lands on main)
-  const FILES = ["sea-kit.js", "plant-kit.js", "plants.js", "plants-2.js", "plants-4.js"];
-  const V = "1";
+  // the same files and ?v= tags Vine Weaver and Hanagrams load, so the browser shares one copy
+  const FILES = [["sea-kit.js", "20261230"], ["plant-kit.js", "20261230"], ["plants.js", "20261230cons"], ["plants-1.js", "20261230cons"],
+    ["plants-2.js", "20261230cons"], ["plants-3.js", "20261230cons"], ["plants-4.js", "20261230cons"]];
   let key = null, loading = null;
   const base = (() => { const s = document.currentScript && document.currentScript.src; return s ? s.replace(/plant-reward\.js.*$/, "") : "../house/js/"; })();
   function load() {
     if (loading) return loading;
-    loading = FILES.reduce((pr, f) => pr.then(() => new Promise((ok) => {
+    loading = FILES.reduce((pr, [f, v]) => pr.then(() => new Promise((ok) => {
       if (f === "plants.js" && window.PLANTS) return ok();
       if (f === "sea-kit.js" && window.SEA_KIT) return ok();
       if (f === "plant-kit.js" && window.PLANT_KIT) return ok();
       const s = document.createElement("script");
-      s.src = base + f + "?v=" + V; s.async = false;
+      s.src = base + f + "?v=" + v; s.async = false;
       s.onload = ok; s.onerror = ok;   // a missing group file just means fewer plants
       document.head.appendChild(s);
     })), Promise.resolve());
