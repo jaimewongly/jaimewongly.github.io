@@ -120,3 +120,8 @@ body[data-theme="fish"] .app::after { content: ""; position: fixed; left: 0; rig
   /* the win card comes up under the right-hand column, so the whole win show on the board stays in view */
   .tbt-card { left: auto !important; margin-left: 0 !important; width: 420px !important; right: calc((100vw - var(--board) - 452px) / 2) !important; }
 }
+
+/* the new-friend moment: a tap on it opens its plaque (house/js/find-card.js), as in Trench Lights */
+.toast.tap { pointer-events: auto; cursor: pointer; }
+.toast span small { display: block; font-size: 12.5px; font-weight: 600; color: #a07a5c; line-height: 1.1; }
+.mini.can-read { cursor: pointer; }

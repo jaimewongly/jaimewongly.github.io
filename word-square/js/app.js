@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   // ?burst=new: the new climax burst on trial (the snail races a loop round the board on a sparkly trail); read once at load, old flowers by default
-  const NEW_BURST = /[?&]burst=new(&|$)/.test(location.search);
+  const NEW_BURST = !/[?&]burst=old(&|$)/.test(location.search);   // Jaime chose the new burst 2026-12-30; ?burst=old shows the retired poof
   const SVGNS = "http://www.w3.org/2000/svg";
   const STORE = "word-square-v1";
   const $ = (id) => document.getElementById(id);
@@ -600,6 +600,7 @@
     $("win-info").textContent = `${runs.length} words` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : " · no hints");
     $("win-plant").innerHTML = plant && plant.name ? `${plant.fresh ? "A new plant:" : "An old favourite:"} <b>${plant.name.replace(/[&<>]/g, "")}</b><small>${plant.line}</small>` : "";
     $("win-plant").hidden = !(plant && plant.name);
+    if (window.FIND_CARD && plant && plant.name) $("win-plant").appendChild(FIND_CARD.readButton(() => FIND_CARD.plant(plant)));   // its plaque, as in the museum (house/js/find-card.js)
     const st = store.stats[p.diff] || { solved: 1 };
     $("win-best").textContent = `${DIFF_NAME[p.diff]} gardens in bloom: ${st.solved}`;
   }

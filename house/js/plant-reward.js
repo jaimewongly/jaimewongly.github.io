@@ -47,6 +47,10 @@
   // the same files and ?v= tags Vine Weaver and Hanagrams load, so the browser shares one copy
   const FILES = [["sea-kit.js", "20261230"], ["plant-kit.js", "20261230cons2"], ["plant-study.js", "20261230redraw7"], ["plants.js", "20261230redraw3"],
     ["plants-1.js", "20261230redraw7"], ["plants-2.js", "20261230redraw7"], ["plants-3.js", "20261230redraw7"], ["plants-4.js", "20261230redraw7"]];
+  const FILES = [["sea-kit.js", "20261230"], ["plant-kit.js", "20261230cons2"], ["plant-study.js", "20261230redraw5"], ["plants.js", "20261230redraw3"],
+    ["plants-1.js", "20261230redraw5"], ["plants-2.js", "20261230redraw5"], ["plants-3.js", "20261230redraw5"], ["plants-4.js", "20261230redraw5"]];
+  const FILES = [["sea-kit.js", "20261230"], ["plant-kit.js", "20261230cons2"], ["plant-study.js", "20261230redraw6"], ["plants.js", "20261230redraw3"],
+    ["plants-1.js", "20261230redraw6"], ["plants-2.js", "20261230redraw6"], ["plants-3.js", "20261230redraw6"], ["plants-4.js", "20261230redraw6"]];
   const GLOBAL = { "sea-kit.js": "SEA_KIT", "plant-kit.js": "PLANT_KIT", "plant-study.js": "PLANT_STUDY", "plants.js": "PLANTS" };
   let game = null, loading = null;
   const base = (() => { const s = document.currentScript && document.currentScript.src; return s ? s.replace(/plant-reward\.js.*$/, "") : "../house/js/"; })();

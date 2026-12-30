@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   // ?burst=new: the new climax burst on trial (a swirl of whole sakura and petals); read once at load, old poof by default
-  const NEW_BURST = /[?&]burst=new(&|$)/.test(location.search);
+  const NEW_BURST = !/[?&]burst=old(&|$)/.test(location.search);   // Jaime chose the new burst 2026-12-30; ?burst=old shows the retired poof
   const SVGNS = "http://www.w3.org/2000/svg";
   const STORE = "hanagrams-v1", MARKS = "cozy.colour-marks";
   const $ = (id) => document.getElementById(id);
@@ -436,6 +436,7 @@
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
     $("win-found").innerHTML = plant && plant.name ? `${plant.fresh ? "A new plant:" : "An old favourite:"} <b class="plant-name">${esc(plant.name)}</b><br><small>${esc(plant.line)}</small>` : "";
     $("win-found").hidden = !(plant && plant.name);
+    if (window.FIND_CARD && plant && plant.name) $("win-found").appendChild(FIND_CARD.readButton(() => FIND_CARD.plant(plant)));   // its plaque, as in the museum (house/js/find-card.js)
   }
   function cardOverBoard() {
     const card = $("win-modal").querySelector(".win-card");
