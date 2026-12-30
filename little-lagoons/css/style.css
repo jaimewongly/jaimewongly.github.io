@@ -64,35 +64,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes wave-l { 0%,100% { transform: rotate(0) } 50% { transform: rotate(-14deg) } }
 @keyframes wave-r { 0%,100% { transform: rotate(0) } 50% { transform: rotate(12deg) } }
 
-/* the home screen (endless only, 2026-12-27): the difficulty tabs, then one panel with the counts and the play button */
-.panel { flex: none; display: flex; flex-direction: column; margin: 4px 4px auto; padding: 12px 8px 0; border-radius: 22px;
-  background: var(--cream); border: 3px solid var(--line); }
-.endless-panel { padding: 0 4px 12px; overflow-y: auto; }
-.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.stat { background: var(--cream); border: 3px solid var(--line); border-radius: 14px; padding: 9px 4px; text-align: center; box-shadow: 0 3px 0 var(--line); }
-.stat b { display: block; font-size: 22px; font-weight: 600; }
-.stat i { font-style: normal; font-size: 13px; color: var(--ink-soft); }
-.carry { display: block; width: 100%; margin-top: 10px; min-height: 46px; border: 3px solid var(--line); border-radius: 16px; background: var(--cream);
-  font-family: inherit; font-size: 16px; font-weight: 600; color: var(--ink); cursor: pointer; box-shadow: 0 3px 0 var(--line); }
-.carry[hidden] { display: none; }
-.panel-note { margin: 10px 4px 0; text-align: center; font-size: 13.5px; color: var(--ink-soft); }
-.tabs { display: flex; gap: 8px; justify-content: center; margin: 4px 0 14px; }
-.tabs.sizes { margin-bottom: 8px; }
+/* ---------- the top: the size and the difficulty, always there while she plays (2026-12-30, no menu screen) ---------- */
+.tabs { display: flex; gap: 8px; justify-content: center; }
 .tab { border: 3px solid var(--line); background: var(--cream); padding: 9px 20px; border-radius: 999px; font-size: 18px;
   font-weight: 500; color: var(--ink); box-shadow: 0 3px 0 var(--line); }
 .tab.active { background: var(--sea-2); color: #fff; }
 
-.endless { border: 3px solid var(--line); width: 100%; margin: 12px 0 0; padding: 13px 16px; border-radius: 18px; color: #fff; text-align: center; align-items: center; cursor: pointer;
-  background: var(--sea-2); box-shadow: 0 4px 0 var(--line);
-  display: flex; flex-direction: column; gap: 2px; font-family: inherit; transition: transform .12s; }
-.endless #endless-title { font-size: 20px; font-weight: 600; }
-.endless .sub { font-size: 14px; opacity: .9; }
-.endless .sub:empty { display: none; }
-.endless:hover { transform: translateY(-2px); }
-.endless:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--line); }
-.endless.waiting { cursor: progress; animation: tide 1.6s ease-in-out infinite; }
-@keyframes tide { 0%,100% { opacity: 1 } 50% { opacity: .72 } }
-@media (prefers-reduced-motion: reduce) { .endless.waiting { animation: none; } }
 .pill { border: 3px solid var(--line); background: var(--coral); color: #fff; font-weight: 600; font-size: 18px; padding: 8px 22px;
   border-radius: 999px; box-shadow: 0 4px 0 var(--line); }
 .pill:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--line); }
@@ -100,10 +77,31 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* finger-sized (44px) */
 .tab, .pill { min-height: 44px; }
 
+/* the sizes on top; under them New, the difficulties and the clock */
+.opts { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; grid-template-areas: "size size size" "new diff clock";
+  align-items: center; gap: 8px 6px; width: 100%; max-width: 560px; margin: 0 auto 16px; }   /* (room under it for the gull on the shore) */
+.opts .sizes { grid-area: size; }
+.opts .diffs { grid-area: diff; flex-wrap: nowrap; gap: 6px; }
+.opts .tab { min-height: 42px; padding: 0 12px; font-size: 16px; }
+.new-btn { grid-area: new; justify-self: start; display: inline-flex; align-items: center; gap: 3px; min-height: 42px; padding: 0 11px 0 7px;
+  border: 3px solid var(--line); border-radius: 999px; background: var(--cream); font-size: 16px; font-weight: 600; color: var(--ink); box-shadow: 0 3px 0 var(--line); }
+.new-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; }
+.new-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+.clock { grid-area: clock; justify-self: end; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }
+.timer { font-size: 18px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.clock .best { font-size: 12.5px; color: var(--ink-soft); white-space: nowrap; }
+.clock .best:empty { display: none; }
+/* while a fresh lagoon is being made: a little note where the board goes */
+.loading { margin: 0; padding: 22px 26px; border-radius: 18px; background: var(--cream); border: 3px solid var(--line); box-shadow: 0 5px 0 var(--line);
+  font-size: 18px; font-weight: 600; color: var(--sea-deep); animation: tide 1.6s ease-in-out infinite; }
+@keyframes tide { 0%,100% { opacity: 1 } 50% { opacity: .72 } }
+@media (prefers-reduced-motion: reduce) { .loading { animation: none; } }
+#play.waiting #board { display: none; }
+#play.waiting .toolbar, #play.waiting .new-btn { opacity: .45; pointer-events: none; }
+.ask-card { max-width: 360px; text-align: center; }
+.ask-card p { font-size: 17px; margin: 4px 0 18px; }
+
 /* ---------- play ---------- */
-.play-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-.q-btn { font-family: inherit; font-size: 22px; font-weight: 600; line-height: 1; }
-#play-set, .q-btn { color: var(--ink); flex: none; }
 /* Settings: sound, volume and rule checks */
 .set-card { max-width: 360px; }
 .set-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 4px; font-size: 18px;
@@ -118,12 +116,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
 .icon-btn svg, .tool svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4;
   stroke-linecap: round; stroke-linejoin: round; }
-/* the level name sits on a small plate, like the house header's */
-.play-title { flex: 0 1 auto; margin: 0 auto; padding: 4px 18px 6px; text-align: center; font-size: 22px; font-weight: 600; line-height: 1.1; color: var(--sea-deep);
-  background: var(--cream); border: 3px solid var(--line); border-radius: 16px; box-shadow: 0 3px 0 var(--line); }
-.play-title .sub { font-size: 14px; font-weight: 400; color: var(--ink-soft); }
-.timer { flex: none; text-align: right; font-size: 18px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
-
 #board-wrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
 #board { display: grid; gap: 3px; padding: 8px; border-radius: 18px; background: #f9e7c3; border: 3px solid var(--line);
   box-shadow: 0 5px 0 var(--line); touch-action: none; user-select: none; -webkit-user-select: none; position: relative; }
@@ -256,8 +248,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ---------- iPad and other tablets (2026-12-23): bigger squares (js sizeBoard reads --cell-max), comfier text ---------- */
 @media (min-width: 700px) and (min-height: 700px) {
   #board-wrap { --cell-max: 116; }
-  .play-title { font-size: 26px; padding: 5px 24px 7px; }
-  .play-title .sub { font-size: 16px; }
   .timer { font-size: 21px; }
   .host { max-width: 600px; }
   .host .status { font-size: 18px; }
@@ -265,9 +255,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .toolbar { gap: 12px; }
   .tool { min-height: 60px; min-width: 80px; flex-basis: 104px; font-size: 17px; }
   .tool svg { width: 28px; height: 28px; }
-  .tab { font-size: 20px; padding: 10px 26px; }
-  .stat b { font-size: 26px; }
-  .stat i, .panel-note { font-size: 15.5px; }
+  .opts .tab, .new-btn { font-size: 19px; min-height: 46px; }
+  .opts .tab { padding: 0 22px; }
+  .clock .best { font-size: 14.5px; }
   .win-card h2 { font-size: 30px; }
   .win-card p { font-size: 18px; }
 }
@@ -283,10 +273,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (max-width: 600px) { .horizon { --hz: 24vh; } .hz-island { right: 3vw !important; } }
 @media (prefers-reduced-motion: reduce) { .horizon * { animation: none !important; } }
 
-/* the smallest phones: the clock keeps its room beside the ? button, the title gives a little instead */
-@media (max-width: 359px) {
-  .play-head { gap: 6px; }
-  .play-title { padding: 4px 10px 6px; font-size: 19px; }
+/* the smallest phones: New is just its plus sign, and the pills draw in */
+@media (max-width: 360px) {
+  .screen { padding-left: 10px; padding-right: 10px; }
+  .new-btn span { display: none; }
+  .new-btn { padding: 0; width: 42px; justify-content: center; }
+  .opts .tab { padding: 0 9px; font-size: 15px; }
+}
+/* a short phone held upright: the board keeps a good size and the page scrolls a little instead (as on its side) */
+@media (orientation: portrait) and (max-height: 640px) {
+  html { overflow-x: hidden; overflow-y: auto; }
+  body { overflow: clip; height: auto; min-height: 100%; }
+  #app, .screen { height: auto; min-height: 100dvh; }
+  #board-wrap { flex: 1 0 300px; }
+  .opts { margin-bottom: 28px; }
 }
 
 /* a phone held sideways: too short for everything on one screen (the board ran under
@@ -295,6 +295,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   html { overflow-x: hidden; overflow-y: auto; }
   body { overflow: clip; height: auto; min-height: 100%; }
   #app, .screen { height: auto; min-height: 100dvh; }
-  .endless-panel { overflow: visible; }
   #board-wrap { flex: none; height: calc(100dvh - 24px); }
+}
+/* a phone on its side: everything on one line above the board */
+@media (min-width: 700px) and (max-height: 500px) {
+  .opts { grid-template-columns: auto auto auto auto; grid-template-areas: "new size diff clock"; justify-content: center; gap: 14px; max-width: none; margin-bottom: 30px; }
 }

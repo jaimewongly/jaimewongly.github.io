@@ -31,50 +31,31 @@
 </head>
 <body>
   <div id="app">
-    <!-- Home: the difficulty, then play -->
-    <section id="home" class="screen active">
+    <!-- Playing (no menu screen since 2026-12-30): the size and the difficulty stay at the top while she plays, like
+         Little Constellations; a tap opens that kind's own lagoon just as she left it, or a fresh one -->
+    <section id="play" class="screen active">
       <header class="hf">
         <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="hf-help" aria-label="How to play" title="How to play">?</button></div>
         <h1 class="hf-plate"><span class="hf-name">Little Lagoons</span><span class="hf-tag">an islands &amp; pools puzzle</span><span class="hf-orn" aria-hidden="true"><span class="mascot" id="home-mascot"></span></span></h1>
         <div class="hf-side hf-r"><button class="hf-btn" id="hf-set" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
       </header>
-      <!-- the top: just the size and the difficulty, like Little Constellations (endless only, 2026-12-27; a size of its own 2026-12-29) -->
-      <div class="tabs sizes" role="group" aria-label="Board size">
-        <button class="tab active" data-size="6" aria-pressed="true">6×6</button>
-        <button class="tab" data-size="8" aria-pressed="false">8×8</button>
-        <button class="tab" data-size="10" aria-pressed="false">10×10</button>
-      </div>
-      <div class="tabs" role="group" aria-label="Difficulty">
-        <button class="tab active" data-diff="Easy" aria-pressed="true">Easy</button>
-        <button class="tab" data-diff="Medium" aria-pressed="false">Medium</button>
-        <button class="tab" data-diff="Hard" aria-pressed="false">Hard</button>
-      </div>
-      <section class="panel" aria-label="Play">
-        <div class="endless-panel" id="endless-panel">
-          <div class="stats"><div class="stat"><b id="e-found">0</b><i>found</i></div><div class="stat"><b id="e-best">–</b><i>best time</i></div></div>
-          <button class="endless" id="endless-btn"><span id="endless-title">Play a new lagoon</span><span class="sub" id="endless-sub"></span></button>
-          <button class="carry" id="carry-btn" hidden>Carry on with the one you started</button>
-          <p class="panel-note">Every lagoon is brand new, with one answer you can reach by logic.</p>
+      <div class="opts">
+        <div class="tabs sizes" role="radiogroup" aria-label="Board size">
+          <button class="tab active" data-size="6" role="radio" aria-checked="true">6×6</button>
+          <button class="tab" data-size="8" role="radio" aria-checked="false">8×8</button>
+          <button class="tab" data-size="10" role="radio" aria-checked="false">10×10</button>
         </div>
-      </section>
-    </section>
-
-    <!-- Playing -->
-    <section id="play" class="screen">
-      <header class="play-head">
-        <button class="icon-btn" id="back-btn" aria-label="Back to the menu">
-          <svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" /></svg>
-        </button>
-        <div class="play-title">
-          <div id="play-name">Easy 1</div>
-          <div id="play-sub" class="sub">5 × 5</div>
+        <button class="new-btn" id="new-btn" aria-label="New lagoon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
+        <div class="tabs diffs" role="radiogroup" aria-label="Difficulty">
+          <button class="tab active" data-diff="Easy" role="radio" aria-checked="true">Easy</button>
+          <button class="tab" data-diff="Medium" role="radio" aria-checked="false">Medium</button>
+          <button class="tab" data-diff="Hard" role="radio" aria-checked="false">Hard</button>
         </div>
-        <div class="timer" id="timer">0:00</div>
-        <button class="icon-btn q-btn" id="play-help" aria-label="How to play" title="How to play">?</button>
-        <button class="icon-btn" id="play-set" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
-      </header>
+        <div class="clock"><span class="timer" id="timer" aria-label="Time">0:00</span><span class="best" id="best"></span></div>
+      </div>
       <div id="board-wrap">
         <div id="board"></div>
+        <p class="loading" id="loading" hidden>Charting a new lagoon…</p>
       </div>
       <div class="host"><span class="host-capy" id="host-capy" aria-hidden="true"></span><p id="status" class="status">Tap a square to make it sea. Tap again for an island dot.</p></div>
       <nav class="toolbar">
@@ -97,6 +78,15 @@
         <button class="pill ghost" id="win-look">Admire it</button>
         <button class="pill" id="win-next">Next lagoon</button>
       </div>
+    </div>
+  </div>
+
+  <!-- a new lagoon while one is under way asks first -->
+  <div id="new-ask" class="overlay" hidden>
+    <div class="card ask-card" role="dialog" aria-modal="true" aria-labelledby="new-title">
+      <h2 id="new-title">Start a new lagoon?</h2>
+      <p>The sea and dots on this one will be cleared.</p>
+      <div class="row"><button class="pill ghost" id="new-no">Keep playing</button><button class="pill" id="new-yes">New lagoon</button></div>
     </div>
   </div>
 
