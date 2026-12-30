@@ -7,7 +7,14 @@
  *  - tap the mailbox: every letter read so far, newest first, to read again. A row of seals filters to one friend.
  * Timing: the first letter comes on the first visit; after that the next one arrives a random 3 to 5 days after the last
  * was read. No counts, no streaks, no "you've been away". The letters themselves are js/letters-data.js.
- * Saved on this device as localStorage "cozy.letters.v1": { next, wait, read: [...newest last], sent: {id: when} }.
+ * Presents (Jaime, 2026-12-30): about one letter in five comes with a present from that friend, a closet accessory
+ * (dress-up/js/gifts.js; each arrives only once, so a friend with none left just writes). On the board it is an ivory
+ * box with a red ribbon tied to the envelope; under the opened letter, "Tap the present": the bow unties, the lid
+ * lifts off and the gift itself comes up out of the box, drawn big (js/gift-art.js, the closet's own drawing). It is
+ * the friend's for keeps once opened, or once the letter is filed unopened (COZY_GIFTS.give). In the mailbox a letter
+ * that came with one wears a little gift tag, and reading it again shows the present already open.
+ * Saved on this device as localStorage "cozy.letters.v1": { next, wait, read: [...newest last], sent: {id: when} }
+ * (wait and read records carry gift: the gift's id, and wait carries op: 1 once the present is opened).
  * Sounds and buzzes go through the town's (js/town-sound.js, the town's sound switch; cozyHaptic). */
 (function () {
   "use strict";
@@ -23,6 +30,8 @@
   const X = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6,6 L18,18 M18,6 L6,18" stroke="#7a4e32" stroke-width="3" stroke-linecap="round"/></svg>`;
   const BY = {}; D.L.forEach((l) => { BY[l.id] = l; });
   const NAME = (f) => A.F[f].name;
+  const G = window.COZY_GIFTS, GA = window.COZY_GIFT_ART || {};
+  const GIFT = {}; ((G && G.list()) || []).forEach((g) => { if (GA[g.id]) GIFT[g.id] = g; });
 
   // ---------- the save ----------
   function load() { try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && typeof s === "object") return s; } catch (e) { /* a fresh start */ } return null; }
@@ -62,16 +71,26 @@
     let sum = 0; const w = from.map((l) => (sum += l.k === "season" ? 2 : 1));
     const r = Math.random() * sum; return from[w.findIndex((x) => x > r)] || from[0];
   }
-  function deliver(l, now) {
+  // a present from this friend that hasn't come yet (and isn't already on its way in a letter): null if none is left
+  function giftFor(f) {
+    if (!G) return null;
+    const coming = (S.read || []).concat(S.wait ? [S.wait] : []).map((r) => r.gift).filter(Boolean);
+    const g = G.byFriend(f).find((x) => GIFT[x.id] && !G.has(x.id) && coming.indexOf(x.id) < 0);
+    return g ? g.id : null;
+  }
+  function deliver(l, now, gift) {
     const t = l.t.split("{item}").join(l.k === "outfit" ? outfitItem(l.f) || "new" : "");
     S.wait = { id: l.id, f: l.f, at: now, t, ps: l.ps || "" };
+    const g = gift === undefined ? (Math.random() < 0.2 ? giftFor(l.f) : null) : gift;   // about one letter in five
+    if (g) S.wait.gift = g;
     S.sent[l.id] = now; S.next = 0; save();
   }
   function check() {
     const now = Date.now();
-    if (!S) { S = { v: 1, next: 0, wait: null, read: [], sent: {} }; deliver(BY["baba-rain-book"], now); return; }   // the first letter: on the first visit
+    if (!S) { S = { v: 1, next: 0, wait: null, read: [], sent: {} }; deliver(BY["baba-rain-book"], now, null); return; }   // the first letter: on the first visit
     S.read = Array.isArray(S.read) ? S.read : []; S.sent = S.sent || {};
     if (S.wait && !BY[S.wait.id]) S.wait = null;
+    if (S.wait && S.wait.gift && !GIFT[S.wait.gift]) delete S.wait.gift;
     if (!S.wait && now >= (S.next || 0)) { const l = pick(now); if (l) deliver(l, now); }
   }
 
@@ -92,8 +111,10 @@
     if (w && !envBtn) {
       envBtn = document.createElement("button");
       envBtn.type = "button"; envBtn.className = "sq-env" + (anim ? " arrive" : ""); envBtn.id = "sq-letter";
-      envBtn.innerHTML = `<i class="pin"></i>${A.envelope(w.f, "from " + esc(NAME(w.f)))}`;
-      envBtn.setAttribute("aria-label", `A letter from ${NAME(w.f)}. Tap to open it.`);
+      envBtn.innerHTML = `<i class="pin"></i>${A.envelope(w.f, "from " + esc(NAME(w.f)))}` +
+        (w.gift ? `<i class="sq-rib" aria-hidden="true"></i><svg class="sq-gift" viewBox="0 8 100 90" aria-hidden="true">${A.giftBox()}</svg>` : "");
+      envBtn.classList.toggle("with-gift", !!w.gift);
+      envBtn.setAttribute("aria-label", `A letter from ${NAME(w.f)}${w.gift ? ", with a present tied to it" : ""}. Tap to open it.`);
       const photos = $(".sq-photos", cork);
       (photos || cork.firstChild).insertAdjacentElement(photos ? "afterend" : "beforebegin", envBtn);
     } else if (!w && envBtn) { envBtn.remove(); envBtn = null; }
@@ -137,12 +158,32 @@
   // ---------- a letter on its paper ----------
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const dayOf = (ms) => { const d = new Date(ms); return `${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+  // "A storybook, from Baba": the gift's name as a caption
+  function giftName(id) {
+    const l = GIFT[id].label, low = l.charAt(0).toLowerCase() + l.slice(1);
+    if (/s$/.test(l.split(",")[0])) return l;   // goggles
+    if (/^knitting/i.test(l)) return "Some " + low;
+    return (/^[aeiou]/i.test(l) ? "An " : "A ") + low;
+  }
+  function giftHtml(rec) {
+    if (!rec.gift || !GIFT[rec.gift]) return "";
+    const g = GIFT[rec.gift], art = GA[g.id], open = !!(rec.op || rec.r);
+    return `<div class="lt-gift${open ? " open" : ""}" data-gift="${g.id}">
+      <div class="lt-item" aria-hidden="true"><svg viewBox="${art.box}">${art.svg}</svg></div>
+      <button type="button" class="lt-pres" data-pres aria-label="${open ? esc(giftName(g.id)) + ", from " + esc(NAME(rec.f)) : "A present from " + esc(NAME(rec.f)) + ". Tap to open it."}"${open ? " disabled" : ""}><svg viewBox="0 0 100 100" aria-hidden="true">${A.giftBox()}</svg></button>
+      <p class="lt-tap"${open ? " hidden" : ""}>Tap the present</p>
+      <p class="lt-cap"${open ? "" : " hidden"}>${esc(giftName(g.id))}, from ${esc(NAME(rec.f))}</p></div>`;
+  }
+  function footHtml(rec, fromList) {
+    const tryOn = rec.gift && GIFT[rec.gift] && (rec.op || rec.r) ? `<button type="button" class="lt-btn lt-try" data-try>Try it on</button>` : "";
+    return tryOn + (fromList ? `<button type="button" class="lt-btn lt-back" data-back>Back to letters</button>` : `<button type="button" class="lt-btn${tryOn ? " lt-back" : ""}" data-file>Put it in the mailbox</button>`);
+  }
   function letterHtml(rec, fromList) {
     const f = rec.f;
     return `<div class="lt-stage" tabindex="-1">
       <h2 class="sr-only" id="lt-h">A letter from ${esc(NAME(f))}</h2>
       <div class="lt-paper" data-f="${f}"><div class="lt-words"><p>${esc(rec.t)}</p><p class="lt-sign">${esc(D.SIGN[f])}</p>${rec.ps ? `<p class="lt-ps">P.S. ${esc(rec.ps.replace(/^P\.S\.\s*/, ""))}</p>` : ""}</div></div>
-      <div class="lt-foot">${fromList ? `<button type="button" class="lt-btn lt-back" data-back>Back to letters</button>` : `<button type="button" class="lt-btn" data-file>Put it in the mailbox</button>`}</div>
+      ${giftHtml(rec)}<div class="lt-foot">${footHtml(rec, fromList)}</div>
       <button type="button" class="nb-x lt-x" data-x aria-label="Close the letter">${X}</button></div>`;
   }
   // size the words' room, then draw the paper behind them at exactly that size
@@ -180,7 +221,7 @@
     const ox = pr.left - sr.left + pr.width / 2, oy = pr.top - sr.top + pr.height / 2;
     stage.style.transformOrigin = `${ox}px ${oy}px`;
     const T = (y) => `translate(${(cx - sr.left - ox).toFixed(1)}px, ${(y - sr.top - oy).toFixed(1)}px) scale(${s.toFixed(3)})`;
-    const foot = $(".lt-foot", stage), xb = $(".lt-x", stage), anims = [];
+    const foot = $(".lt-foot", stage), xb = $(".lt-x", stage), gb = $(".lt-gift", stage), anims = [];
     const go = (node, kf, opt) => { const a = node.animate(kf, Object.assign({ fill: "both", easing: "ease-out" }, opt)); anims.push(a); return a; };
     stage.classList.add("opening");
     envs.forEach((n) => go(n, [{ opacity: 0, transform: "translateY(18px) scale(.92)" }, { opacity: 1, transform: "none" }], { duration: 300 }));
@@ -191,19 +232,60 @@
     go(stage, [{ transform: T(inY) }, { transform: T(outY) }], { delay: 720, duration: 440, easing: "ease-in-out", fill: "forwards" });
     envs.forEach((n) => go(n, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(70px)" }], { delay: 1180, duration: 380, easing: "ease-in", fill: "forwards" }));
     const grow = go(stage, [{ transform: T(outY) }, { transform: "none" }], { delay: 1180, duration: 540, easing: "cubic-bezier(.3,.8,.3,1)", fill: "forwards" });
-    [foot, xb].forEach((n) => go(n, [{ opacity: 0 }, { opacity: 1 }], { delay: 1620, duration: 220 }));
+    [foot, xb, gb].filter(Boolean).forEach((n) => go(n, [{ opacity: 0 }, { opacity: 1 }], { delay: 1620, duration: 220 }));
     const tSeal = setTimeout(() => { snd("letter"); buzz("light"); }, 420), tOut = setTimeout(() => snd("page"), 780);
     const done = () => { clearTimeout(tSeal); clearTimeout(tOut); anims.forEach((a) => { try { a.cancel(); } catch (x) { /* gone */ } }); envs.forEach((n) => n.remove()); stage.classList.remove("opening"); skip = null; };
     skip = () => { anims.forEach((a) => { try { a.finish(); } catch (x) { /* gone */ } }); done(); };
     grow.onfinish = () => { if (skip) done(); };
   }
 
+  // ---------- the present: the bow unties, the lid lifts off, the gift comes up out of the box ----------
+  function openPresent() {
+    const w = S.wait, el = dlg && $(".lt-gift", dlg);
+    if (!w || !w.gift || w.op || !el) return;
+    w.op = 1; if (G) G.give(w.gift); save();
+    const pres = $(".lt-pres", el), item = $(".lt-item", el), tap = $(".lt-tap", el), cap = $(".lt-cap", el);
+    pres.disabled = true; pres.setAttribute("aria-label", `${giftName(w.gift)}, from ${NAME(w.f)}`);
+    snd("open"); buzz("success");
+    const show = () => {
+      el.classList.add("open"); tap.hidden = true; cap.hidden = false;
+      $(".lt-foot", dlg).innerHTML = footHtml(w, false);
+      const t = $("[data-try]", dlg); if (t) t.focus({ preventScroll: true });
+      el.scrollIntoView({ block: "nearest", behavior: still() ? "auto" : "smooth" });
+      const f = $(".lt-foot", dlg); if (f) setTimeout(() => f.scrollIntoView({ block: "nearest", behavior: still() ? "auto" : "smooth" }), still() ? 0 : 420);
+    };
+    if (still()) { show(); return; }
+    const bow = $(".gb-bow", pres), lid = $(".gb-lid", pres), o = { fill: "both", easing: "ease-out" };
+    [bow, lid].forEach((n) => { n.style.transformBox = "fill-box"; n.style.transformOrigin = "50% 100%"; });
+    // the bow loosens and slips away, then the lid lifts and sets down to the side (no flips)
+    bow.animate([{ opacity: 1, transform: "none" }, { opacity: 1, transform: "scale(1.18, .8)", offset: 0.35 }, { opacity: 0, transform: "translate(-6px, -18px) scale(.7) rotate(-24deg)" }], Object.assign({ duration: 420 }, o));
+    lid.animate([{ transform: "none" }, { transform: "translate(0, -30px) rotate(-6deg)", offset: 0.55 }, { transform: "translate(-46px, 44px) rotate(-18deg)", opacity: 1, offset: 0.92 }, { transform: "translate(-46px, 44px) rotate(-18deg)", opacity: 0 }], Object.assign({ delay: 360, duration: 760 }, o));
+    setTimeout(() => {
+      el.classList.add("open", "rising"); tap.hidden = true;
+      item.animate([{ opacity: 0, transform: "translateY(46%) scale(.35)" }, { opacity: 1, transform: "translateY(-6%) scale(1.06)", offset: 0.7 }, { opacity: 1, transform: "none" }], { duration: 620, easing: "cubic-bezier(.3,.9,.4,1)", fill: "both" })
+        .onfinish = () => { el.classList.remove("rising"); show(); };
+      snd("letter");
+    }, 820);
+  }
+  // "Try it on": the closet opens on the friend who sent it (the letter is filed first, so nothing is left on the board)
+  function tryOn(rec) {
+    try { const k = "dressup.v1", o = readJSON(k) || {}; o.friend = rec.f; localStorage.setItem(k, JSON.stringify(o)); } catch (e) { /* the closet opens on its last friend */ }
+    if (S.wait && S.wait === rec) fileNow();
+    location.href = "../dress-up/";
+  }
+
   // ---------- filing: the board's envelope flies into the mailbox and the flag drops ----------
-  function file() {
-    const w = S.wait; if (!w) return;
+  // the save part of filing: the letter moves into the mailbox, and a present it carried is hers now, opened or not
+  function fileNow() {
+    const w = S.wait; if (!w) return null;
     const now = Date.now();
-    S.read.push({ id: w.id, f: w.f, at: w.at, r: now, t: w.t, ps: w.ps });
+    if (w.gift && G) G.give(w.gift);
+    S.read.push(Object.assign({ id: w.id, f: w.f, at: w.at, r: now, t: w.t, ps: w.ps }, w.gift ? { gift: w.gift } : {}));
     S.wait = null; S.next = now + Math.round((3 + Math.random() * 2) * DAY); save();
+    return w;
+  }
+  function file() {
+    if (!fileNow()) return;
     const from = envBtn;
     closeDlg(true); back = null;
     const finish = () => { if (envBtn) { envBtn.remove(); envBtn = null; } drawBoard(); snd("file"); buzz("light"); mb.classList.remove("bump"); void mb.offsetWidth; mb.classList.add("bump"); };
@@ -212,7 +294,7 @@
       const a = from.getBoundingClientRect(), m = $(".mb-svg", mb).getBoundingClientRect();
       if (a.bottom < 0 || a.top > innerHeight || m.top > innerHeight || m.bottom < 0) { finish(); return; }
       const c = document.createElement("div"); c.className = "lt-fly"; c.setAttribute("aria-hidden", "true");
-      c.innerHTML = from.querySelector(".lt-env").outerHTML;
+      c.innerHTML = from.querySelector(".lt-env").outerHTML + (from.querySelector(".sq-gift") ? `<i class="sq-rib"></i>${from.querySelector(".sq-gift").outerHTML}` : "");
       c.style.cssText = `left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`;
       document.body.appendChild(c); from.style.visibility = "hidden";
       const tx = m.left + m.width * (30 / 132) - (a.left + a.width / 2), ty = m.top + m.height * (66 / 176) - (a.top + a.height / 2);
@@ -232,7 +314,7 @@
     const friends = A.ORDER.filter((f) => read.some((r) => r.f === f));
     const list = read.filter((r) => !only || r.f === only);
     const seals = friends.length > 1 ? `<div class="lb-seals" role="group" aria-label="Show one friend's letters">${friends.map((f) => `<button type="button" class="lb-seal${only === f ? " on" : ""}" data-only="${f}" aria-pressed="${only === f}" aria-label="${esc(NAME(f))}'s letters">${A.seal(f, 38)}<span>${esc(NAME(f))}</span></button>`).join("")}</div>` : "";
-    const rows = list.length ? list.map((r) => `<button type="button" class="lb-row" data-read="${r.r}">${A.seal(r.f, 34)}<span class="lb-tx"><b>${esc(NAME(r.f))}<small>${esc(dayOf(r.at))}</small></b><span class="lb-snip">${esc(r.t)}</span></span></button>`).join("")
+    const rows = list.length ? list.map((r) => `<button type="button" class="lb-row" data-read="${r.r}">${A.seal(r.f, 34)}<span class="lb-tx"><b>${esc(NAME(r.f))}${r.gift && GIFT[r.gift] ? `<svg class="lb-gift" viewBox="4 14 92 84" width="19" height="17" aria-hidden="true">${A.giftBox()}</svg>` + `<span class="sr-only">, with a present</span>` : ""}<small>${esc(dayOf(r.at))}</small></b><span class="lb-snip">${esc(r.t)}</span></span></button>`).join("")
       : `<p class="lb-empty">When a friend writes, their envelope is pinned on the notice board. Once you've read a letter, it's kept here to read again.</p>`;
     return `<div class="wn lb" tabindex="-1">
       <h2 class="sq-sign wn-sign" id="lb-h"><b>Letters</b><small>from your friends</small></h2>
@@ -258,6 +340,8 @@
     if (skip) { skip(); skip = null; if (!e.target.closest("button")) return; }   // a tap during the opening shows the letter at once
     const t = e.target;
     if (t.closest("[data-file]")) { file(); return; }
+    if (t.closest("[data-pres]")) { openPresent(); return; }
+    if (t.closest("[data-try]")) { buzz("select"); if (view && view.rec) tryOn(view.rec); return; }
     if (t.closest("[data-back]")) { buzz("light"); snd("page"); openBox(); return; }
     if (t.closest("[data-x]") || t === dlg) {
       buzz("light"); snd("boardClose");
@@ -288,7 +372,7 @@
 
   // for the checks and the contact sheets (not used by the page itself)
   window.COZY_LETTERS = { KEY, state: () => S, data: D, check, eligible: (id) => eligible(BY[id], Date.now()),
-    deliver: (id) => { S.wait = null; deliver(BY[id], Date.now()); if (envBtn) { envBtn.remove(); envBtn = null; } drawBoard(); },
+    deliver: (id, gift) => { S.wait = null; deliver(BY[id], Date.now(), gift === true ? giftFor(BY[id].f) : gift || null); if (envBtn) { envBtn.remove(); envBtn = null; } drawBoard(); },
     open: (id, o) => openLetter(id ? Object.assign({ id, f: BY[id].f, at: Date.now(), t: BY[id].t.split("{item}").join(outfitItem(BY[id].f) || "new"), ps: BY[id].ps || "" }) : S.wait, o || {}),
-    box: () => openBox(), close: () => closeDlg(true), file };
+    box: () => openBox(), close: () => closeDlg(true), file, openPresent, giftFor: (f) => giftFor(f) };
 })();

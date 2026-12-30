@@ -6,7 +6,7 @@
  * and so do the nine who joined on 2026-12-30 (Pip, Pudding, Snowball, Lenteja, Luigi, Daisy, Skunky, Pickle, Camel).
  * The letter's words are HTML laid over the paper (js/letters.js), so they stay crisp and wrap on any phone; the
  * paper is drawn at the size the words need, in a fixed 380-unit width (PW) scaled to the page.
- * window.LETTERS_ART = { FRIENDS, paper(id, wPx, hPx), envelope(id), seal(id, size), mailbox(flagUp), inset(id) } */
+ * window.LETTERS_ART = { FRIENDS, paper(id, wPx, hPx), envelope(id), seal(id, size), mailbox(flagUp), inset(id), giftBox(), giftTag(px) } */
 (function () {
   "use strict";
   const O = "#7a4e32", SW = 1.6;
@@ -346,13 +346,13 @@
       const handle = (x0, k) => `<path d="M${x0} ${my - 20} C${x0 + k * 26} ${my - 20} ${x0 + k * 26} ${my + 20} ${x0} ${my + 20} Z" fill="#e2bd6e" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><path d="M${x0 + k * 3} ${my - 9} C${x0 + k * 14} ${my - 9} ${x0 + k * 14} ${my + 9} ${x0 + k * 3} ${my + 9} Z" fill="#c3d1b8" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>`;
       return handle(b.x + 1, -1) + handle(b.x + b.w - 1, 1) + `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="20" fill="#e2bd6e" stroke="${O}" stroke-width="2"/><rect x="${b.x + 9}" y="${b.y + 9}" width="${b.w - 18}" height="${b.h - 18}" rx="13" fill="#fbf6ec" stroke="${O}" stroke-width="1.6"/><rect x="${b.x + 4}" y="${b.y + 4}" width="${b.w - 8}" height="${b.h - 8}" rx="16" fill="none" stroke="#f2d897" stroke-width="1.6"/>`;
     },
-    over: (W, H, b) => at(b.x + 14, b.y + 14, M.bow(1.35, "#f2a0b2"), -16) + at(b.x + b.w - 34, b.y + b.h - 24, M.saucerCup(1.4, "#a9d1ee")) + at(b.x + b.w - 70, b.y + b.h - 18, M.sugar(1.1)) + at(b.x + b.w - 60, b.y + b.h - 28, M.sugar(0.95), 12) + at(b.x + 34, b.y + b.h - 22, M.scone(1.3)) };
+    over: (W, H, b) => at(b.x + 16, b.y + 16, M.spoon(1.5), -40) + at(b.x + b.w - 34, b.y + b.h - 24, M.saucerCup(1.4, "#a9d1ee")) + at(b.x + b.w - 70, b.y + b.h - 18, M.sugar(1.1)) + at(b.x + b.w - 60, b.y + b.h - 28, M.sugar(0.95), 12) + at(b.x + 34, b.y + b.h - 22, M.scone(1.3)) };
 
   F.luigi = { name: "Luigi", line: "#e6a497", ins: [32, 30, 32, 30], pad: [42, 28, 54, 28], min: 1.18,
     env: { body: "#e2867a", flap: "#d97568", liner: (r) => r() < 0.55 ? M.note(0.55, "#fbe3d6") : M.paw(0.55, "#fbe9dc"), seal: "sticker", col: "#fbe3a0", motif: () => at(0, 1, M.bowtie(1.25, "#7fb6e8")) },
     bg: (W, H) => {
       const yarns = [["#fbf1dc", "#e2cfa8"], ["#8fb8e8", "#6f9fd8"], ["#f6d77a", "#e0b04a"], ["#8fd3bd", "#6fbfa5"]];
-      return frame(W, H, "#d96f62") + scatter(W, H, Math.round(W * H / 3400), 61, (r) => { const k = r(); if (k < 0.45) { const y = yarns[Math.floor(r() * 4)]; return M.yarn(0.62 + r() * 0.25, y[0], y[1], true); } return k < 0.78 ? M.note(0.85 + r() * 0.2, "#fbe3d6") : M.paw(0.95, "#f3b3a8"); }, outside(W, H, 28), 22);
+      return frame(W, H, "#d96f62") + scatter(W, H, Math.round(W * H / 3400), 61, (r) => { const k = r(); if (k < 0.45) { const y = yarns[Math.floor(r() * 4)]; return M.yarn(0.62 + r() * 0.25, y[0], y[1]); } return k < 0.78 ? M.note(0.85 + r() * 0.2, "#fbe3d6") : M.paw(0.95, "#fbe3d6"); }, outside(W, H, 28), 22);
     },
     // a blanket stitch in blue yarn runs round the writing panel: a run along the inside, each stitch reaching to the edge
     panel: (W, H, b) => {
@@ -499,5 +499,26 @@
     </svg>`;
   }
 
-  window.LETTERS_ART = { F, ORDER, PW, paper, inset, seal: (id, size) => seal(id, size).svg, envelope, envParts, EW, EH, mailbox };
+  // ---------- a present that comes with a letter (Jaime, 2026-12-30: option B, an ivory box with a red ribbon) ----------
+  // Drawn in a 100 x 100 box, the base's foot at y 94. Its parts are their own groups, so letters.js can untie the bow
+  // (.gb-bow), lift the lid off (.gb-lid) and leave the open base (.gb-base, with the box's inside, .gb-in, showing).
+  const RED = "#e5534b", RED2 = "#c4463e", IVORY = "#fbf1dc", IVORY2 = "#efdcb8";
+  function giftBox() {
+    const base = `<g class="gb-base"><rect x="15" y="48" width="70" height="46" rx="3" fill="${IVORY}" stroke="${O}" stroke-width="3"/><path d="M74 50.5 V91.5" stroke="${IVORY2}" stroke-width="8"/>` +
+      `<rect x="15" y="48" width="70" height="46" rx="3" fill="none" stroke="${O}" stroke-width="3"/>` +
+      `<path class="gb-in" d="M16.5 49.5 H83.5 V58 C70 55 30 55 16.5 58 Z" fill="#d9b48a" stroke="${O}" stroke-width="2" stroke-linejoin="round" opacity="0"/>` +
+      `<rect x="44" y="48" width="12" height="46" fill="${RED}" stroke="${O}" stroke-width="2.4"/></g>`;
+    const lid = `<g class="gb-lid"><rect x="9" y="33" width="82" height="17" rx="3" fill="${IVORY}" stroke="${O}" stroke-width="3"/><path d="M12 46.5 H88" stroke="${IVORY2}" stroke-width="3"/>` +
+      `<rect x="9" y="33" width="82" height="17" rx="3" fill="none" stroke="${O}" stroke-width="3"/><rect x="44" y="33" width="12" height="17" fill="${RED}" stroke="${O}" stroke-width="2.4"/></g>`;
+    const loop = (k) => `<path d="M50 32 C${50 + k * 8} 17 ${50 + k * 30} 13 ${50 + k * 29} 25 C${50 + k * 28} 33 ${50 + k * 12} 35 50 32 Z" fill="${RED}" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>` +
+      `<path d="M${50 + k * 8} 28 C${50 + k * 13} 23 ${50 + k * 19} 21 ${50 + k * 23} 23" fill="none" stroke="${RED2}" stroke-width="2.2" stroke-linecap="round"/>`;
+    const tail = (k) => `<path d="M50 33 L${50 + k * 13} 46 L${50 + k * 9} 45 L${50 + k * 10} 50 L${50 - k * 1} 36 Z" fill="${RED2}" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    const bow = `<g class="gb-bow">${tail(-1)}${tail(1)}${loop(-1)}${loop(1)}<rect x="44.5" y="27" width="11" height="10" rx="3.4" fill="${RED}" stroke="${O}" stroke-width="2.4"/></g>`;
+    return base + lid + bow;
+  }
+  // a small luggage-style gift tag, for the mailbox's list (a letter that came with a present)
+  const giftTag = (px = 18) => `<svg class="lb-gift" viewBox="0 0 24 24" width="${px}" height="${px}" aria-hidden="true"><path d="M3 9 L9 3 H20 V21 H9 Z" transform="rotate(-20 12 12)" fill="${IVORY}" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>` +
+    `<circle cx="9.6" cy="11" r="1.7" transform="rotate(-20 12 12)" fill="none" stroke="${O}" stroke-width="1.4"/><path d="M13 9 H17 M13 13 H17 M11.5 17 H17" transform="rotate(-20 12 12)" stroke="${RED}" stroke-width="2" stroke-linecap="round"/></svg>`;
+
+  window.LETTERS_ART = { F, ORDER, PW, paper, inset, seal: (id, size) => seal(id, size).svg, envelope, envParts, EW, EH, mailbox, giftBox, giftTag };
 })();
