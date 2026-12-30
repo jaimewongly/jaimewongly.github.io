@@ -21,6 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <link rel="stylesheet" href="css/style.css?v=20261230fin2">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='3' y='3' width='34' height='34' rx='8' fill='%23f1dfbd' stroke='%237a4e32' stroke-width='2.5'/%3E%3Cpath d='M11 30 V20 H29 V11' fill='none' stroke='%235f8a45' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='29' cy='11' r='4.5' fill='%23e0684a' stroke='%237a4e32' stroke-width='1.6'/%3E%3C/svg%3E">
@@ -36,18 +37,16 @@
       </button></div>
     </header>
 
+    <!-- house rule (consistency pass 2026-12-30): New at the left end of the difficulty row, then one status strip -->
     <div class="pickers">
+      <button class="tool primary hs-new" id="newBtn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
       <div class="seg" id="diffSeg" role="radiogroup" aria-label="Difficulty">
         <button data-diff="easy" role="radio">Easy</button>
         <button data-diff="medium" role="radio">Medium</button>
         <button data-diff="hard" role="radio">Hard</button>
       </div>
     </div>
-    <div class="status">
-      <span class="chip" id="pegChip">Pegs <b id="pegN">1 / 30</b></span>
-      <span class="chip" id="timeChip">0:00</span>
-      <button class="chip chip-btn" id="plantsBtn" aria-label="Your plants"><span id="plantIc"></span><b id="plantN">0</b> <span id="plantWord">plants</span></button>
-    </div>
+    <div class="hs-strip status"><div class="hs-left"><span class="hs-chip" id="pegN"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
     <div class="say" id="say">Wrap <b>every peg once</b>. The vine can't cross itself.</div>
 
     <main class="board-wrap" id="boardWrap">
@@ -60,9 +59,9 @@
 
     <nav class="tools">
       <button class="tool" id="undoBtn"><i data-hi="undo"></i> Undo</button>
-      <button class="tool" id="restartBtn">Restart</button>
       <button class="tool" id="hintBtn"><i data-hi="hint"></i> Hint</button>
-      <button class="tool primary" id="newBtn">New trellis</button>
+      <button class="tool" id="restartBtn"><i data-hi="restart"></i> Restart</button>
+      <button class="tool plants-btn" id="plantsBtn" aria-label="Your plants"><span id="plantIc"></span><b id="plantN">0</b> <span id="plantWord">plants</span></button>
     </nav>
   </div>
 
@@ -95,7 +94,13 @@
     </ol>
     <p class="small-print">The pegs you can reach next are ringed in gold. Drag back along the vine (or tap Undo) to take it back. <b>Hint</b> shows the next right peg, and first trims the vine back if it went the wrong way. Every trellis has exactly one answer.</p>
     <p class="small-print">Every trellis you finish finds a new plant, mostly vines and climbers, and it grows in the museum <b>Conservatory</b>. All five plant games fill the same 100 plants, so play the ones you love.</p>
-    <form method="dialog"><button class="tool primary">Let's grow</button></form>
+    <form method="dialog" class="help-foot" id="helpFoot"><button class="tool primary" id="helpClose">Let's grow</button></form>
+  </dialog>
+
+  <!-- New with a vine on the trellis asks first (house rule, consistency pass 2026-12-30) -->
+  <dialog id="askNew" class="sheet" aria-labelledby="askNewText">
+    <p id="askNewText" class="ask-text">Start a new trellis? This vine will be lost.</p>
+    <form method="dialog" class="ask-btns"><button class="tool" value="no">Keep playing</button><button class="tool primary" value="yes" id="askNewYes">Yes</button></form>
   </dialog>
 
   <dialog id="plants" class="sheet" aria-labelledby="plantsTitle">
@@ -107,6 +112,7 @@
 
   <script src="../house/js/house-kit.js?v=20261229care"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="../house/js/sea-kit.js?v=20261230"></script>
   <script src="../house/js/plant-kit.js?v=20261230cons2"></script>
   <script src="../house/js/plant-study.js?v=20261230cons2"></script>
