@@ -475,6 +475,7 @@
     const pl = lastPlant, wp = $("win-plant"), esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
     wp.innerHTML = pl && pl.name ? `<span class="wp-art">${pl.svg(64)}</span><span class="wp-tx">${pl.fresh ? "A new plant:" : "An old favourite:"} <b>${esc(pl.name)}</b><small>${esc(pl.line)}</small></span>` : "";
     wp.hidden = !(pl && pl.name);
+    if (window.FIND_CARD && pl && pl.name) wp.querySelector(".wp-tx").appendChild(FIND_CARD.readButton(() => FIND_CARD.plant(pl)));   // its plaque, as in the museum (house/js/find-card.js)
   }
   function cardOverBoard() {
     const card = $("win-modal").querySelector(".win-card");

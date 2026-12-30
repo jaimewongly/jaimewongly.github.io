@@ -436,6 +436,7 @@
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
     $("win-found").innerHTML = plant && plant.name ? `${plant.fresh ? "A new plant:" : "An old favourite:"} <b class="plant-name">${esc(plant.name)}</b><br><small>${esc(plant.line)}</small>` : "";
     $("win-found").hidden = !(plant && plant.name);
+    if (window.FIND_CARD && plant && plant.name) $("win-found").appendChild(FIND_CARD.readButton(() => FIND_CARD.plant(plant)));   // its plaque, as in the museum (house/js/find-card.js)
   }
   function cardOverBoard() {
     const card = $("win-modal").querySelector(".win-card");

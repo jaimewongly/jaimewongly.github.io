@@ -600,6 +600,7 @@
     $("win-info").textContent = `${runs.length} words` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : " · no hints");
     $("win-plant").innerHTML = plant && plant.name ? `${plant.fresh ? "A new plant:" : "An old favourite:"} <b>${plant.name.replace(/[&<>]/g, "")}</b><small>${plant.line}</small>` : "";
     $("win-plant").hidden = !(plant && plant.name);
+    if (window.FIND_CARD && plant && plant.name) $("win-plant").appendChild(FIND_CARD.readButton(() => FIND_CARD.plant(plant)));   // its plaque, as in the museum (house/js/find-card.js)
     const st = store.stats[p.diff] || { solved: 1 };
     $("win-best").textContent = `${DIFF_NAME[p.diff]} gardens in bloom: ${st.solved}`;
   }
