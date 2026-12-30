@@ -55,6 +55,7 @@ T = {
   "stuffy-sort": (192, '[["sstar", 36, 40, -8, 1.1, "g"], ["cross", 100, 30, 0, .8], ["smoon", 104, 100, 0, 1.05, "g"], ["cross", 36, 106, 0, .8], ["sstar", 68, 72, 14, .7, "g"]]', {"w": "#356a78", "i": "#5d8d9a", "g": "#cdbf8f", "T": 136, "dark": 1}, (46, 82)),
   "balance": (164, 'lay("stones", "shell")', (42, 85), (40, 82)),   # Wobble Rock: its sea
   "beetle-match":    (100, 'lay("beetle", "leaf")', (42, 83), (40, 80)),
+  "strata":          (20,  'lay("ammonite", "bone")', {"w": "#f2c1a1", "i": "#dc9468"}, (52, 80)),   # the dusk sky over the lantern-lit cave dig (the rock bands pop on it)
   "hoodoo-digs":     (192, 'lay("hoodoo", "ammonite", "bone")', {"w": "#d4ecf1", "i": "#b5dce6"}, (48, 82)),   # the badlands sky, hoodoos and fossils
   "picross":         (36,  'lay("pixheart", "pencil")', {"w": "#f2e4cf", "i": "#e6d0b0"}, (62, 82)),   # the game's paper, pixel hearts and pencils
   "slitherlink":     (158, 'lay("engine", "puff")', (40, 84), (40, 80)),
