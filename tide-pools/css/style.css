@@ -42,7 +42,7 @@ button { cursor: pointer; }
 
 .pickers { display: flex; flex-wrap: wrap; gap: 8px; }
 .seg { display: flex; flex: 1 1 auto; background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 3px; gap: 2px; box-shadow: 0 3px 0 var(--ledge); }
-.seg button { flex: 1; min-height: 38px; border: 0; background: transparent; border-radius: 999px; font-size: 0.95rem; font-weight: 500; padding: 0 6px; white-space: nowrap; }
+.seg button { flex: 1; min-height: 40px; border: 0; background: transparent; border-radius: 999px; font-size: 0.95rem; font-weight: 500; padding: 0 6px; white-space: nowrap; }
 .seg button[aria-checked="true"] { background: var(--accent); color: var(--accent-text); font-weight: 600; box-shadow: inset 0 0 0 2px var(--ink); }
 
 /* the status line: a little wooden garden sign */
@@ -148,9 +148,10 @@ button { cursor: pointer; }
 .how-page svg { width: 100%; max-width: 300px; max-height: min(42dvh, 240px); display: block; margin: 4px auto 6px; }
 .how-page p { line-height: 1.38; margin: 4px 0; text-align: center; text-wrap: balance; }
 .how-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
-.how-nav .tool { min-width: 88px; }
+.how-nav .tool { min-width: 0; padding: 0 16px; flex: 0 0 auto; }
+.how-dots { flex: 0 1 auto; min-width: 0; }
 .how-nav .tool:disabled { visibility: hidden; }
-.how-dots { display: flex; gap: 6px; }
+.how-dots { display: flex; gap: 5px; }
 .how-dots i { width: 10px; height: 10px; border-radius: 5px; border: 2px solid var(--ink); background: var(--paper); }
 .how-dots i.on { background: var(--accent-ledge); }
 .how-close { font-size: 0.85rem; margin: 8px 0 0; }
@@ -165,13 +166,13 @@ button { cursor: pointer; }
   .pickers { flex-wrap: nowrap; gap: 6px; }
   #size-seg { flex: 0 1 auto; } #diff-seg { flex: 1 1 auto; }
   .seg { min-width: 0; padding: 3px 4px; }
-  .seg button { font-size: 0.86rem; padding: 0 8px; min-height: 36px; }
+  .seg button { font-size: 0.86rem; padding: 0 8px; min-height: 40px; }
   .tools { display: grid; grid-template-columns: repeat(3, 1fr) 1.4fr; gap: 6px; }
   .tool { padding: 0 6px; font-size: 0.92rem; white-space: nowrap; }
 }
 @media (max-width: 369px) {
   .hf .hf-tag { display: none; }
-  .seg button { font-size: 0.78rem; min-height: 34px; padding: 0 5px; }
+  .seg button { font-size: 0.78rem; min-height: 40px; padding: 0 5px; }
   .status { font-size: 0.85rem; padding: 1px 14px; min-height: 0; gap: 12px; } .status b { font-size: 0.98rem; }
   .tool { font-size: 0.84rem; padding: 0 3px; min-height: 42px; }
   .tool .hi { width: 17px; height: 17px; }

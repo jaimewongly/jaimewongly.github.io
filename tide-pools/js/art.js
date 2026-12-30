@@ -9,7 +9,7 @@
   // the sea, from a low tide (light) to a high one (deeper), in flat steps
   const SEA = ["#a8e0da", "#9bd9d6", "#8ed1d2", "#82c8ce", "#76bfca", "#6bb6c6"];
   const SEA_FAR = "#7cc3cc", RIPPLE = "#c9eee8", SAND = "#efd7a6", SAND_D = "#e0c088";
-  const ROCK = { side: "#9c8b7b", top: ["#bdae9d", "#cbbda9", "#d9ccb8"], spot: "#ab9b8a" };
+  const ROCK = { side: "#9c8b7b", top: ["#ab9a88", "#c6b8a4", "#e0d5c3"], spot: "#ab9b8a" };
   const HOME = { side: "#b58e5c", top: "#e8cb94", spot: "#d6b47a" };
   const NEXT = { side: "#8fb4b4", top: "#c2e2dc", spot: "#a9d2cc" };
   const SHELL = [
@@ -156,9 +156,9 @@
   const ROT = { N: -90, E: 0, S: 90, W: 180 };
   function current(d, i = 0) {
     const r = rngOf(i * 53 + 1);
-    let s = `<g transform="rotate(${ROT[d]})"><rect x="-44" y="-36" width="88" height="72" rx="30" fill="#b8e6e2" opacity="0.8"/>`;
-    [-20, 0, 20].forEach((y, k) => { s += `<path class="flow" d="M-38 ${y + (r() - 0.5) * 4}q10 -6 20 0t20 0t20 0" fill="none" stroke="#e9f8f5" stroke-width="4" stroke-linecap="round" stroke-dasharray="14 10" style="animation-delay:${(-k * 0.3).toFixed(1)}s"/>`; });
-    s += `<path d="M14 -18L32 0L14 18" fill="none" stroke="${O}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 -18L32 0L14 18" fill="none" stroke="${CREAM}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    let s = `<g transform="rotate(${ROT[d]})"><rect x="-44" y="-36" width="88" height="72" rx="30" fill="#bfeae4" stroke="#4f9fb0" stroke-width="3"/>`;
+    [-20, 0, 20].forEach((y, k) => { s += `<path class="flow" d="M-38 ${y + (r() - 0.5) * 4}q10 -6 20 0t20 0t20 0" fill="none" stroke="#5fb3c4" stroke-width="4" stroke-linecap="round" stroke-dasharray="14 10" style="animation-delay:${(-k * 0.3).toFixed(1)}s"/>`; });
+    s += `<path d="M6 -22L28 0L6 22" fill="none" stroke="${O}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 -22L28 0L6 22" fill="none" stroke="#ffd45e" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>`;
     return s + `</g>`;
   }
 

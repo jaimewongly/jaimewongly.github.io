@@ -165,7 +165,7 @@
     drawMarks();
   }
   // big: the win show's close-up (the crab grows on its home rock so its new shell can be seen)
-  function crabSize(big) { if (big) board.insertBefore(layers.crab, layers.fx); const g = layers.crab.querySelector(".crab-g"); g.setAttribute("transform", big ? "translate(2 -16) scale(1.3)" : "translate(4 0) scale(0.82)"); }
+  function crabSize(big) { if (big) board.insertBefore(layers.crab, layers.fx); const g = layers.crab.querySelector(".crab-g"); g.setAttribute("transform", big ? "translate(2 -24) scale(1.3)" : "translate(4 0) scale(0.82)"); }
   function placeCrab(i, look, mood) {
     const [x, y] = geo.at(i);
     layers.crab.querySelector(".crab-pos").style.transform = `translate(${x}px, ${y}px)`;
@@ -179,7 +179,7 @@
     let out = "";
     Tide.moves(p, s.at, s.T).forEach((m) => {
       const [x, y] = geo.at(m.to);
-      out += `<circle class="ring" cx="${x}" cy="${y}" r="45" fill="none" stroke="${ART.O}" stroke-width="8" opacity="0.55"/><circle class="ring" cx="${x}" cy="${y}" r="45" fill="none" stroke="#fffaf3" stroke-width="4.5" stroke-dasharray="9 9" stroke-linecap="round"/>`;
+      out += `<circle class="ring" cx="${x}" cy="${y}" r="46" fill="none" stroke="${ART.O}" stroke-width="10" opacity="0.6"/><circle class="ring" cx="${x}" cy="${y}" r="46" fill="none" stroke="#fffaf3" stroke-width="6" stroke-dasharray="10 8" stroke-linecap="round"/>`;
       const n = Tide.nb(p, s.at, m.d);
       if (n !== m.to) { const [cx, cy] = geo.at(n); out += `<rect class="ring" x="${cx - 44}" y="${cy - 38}" width="88" height="76" rx="30" fill="none" stroke="#fffaf3" stroke-width="4" stroke-dasharray="7 9" stroke-linecap="round"/>`; }
     });
@@ -235,7 +235,7 @@
   function afterStep(got, sunk) {
     const p = P(), s = state();
     updateStatus();
-    if (s.won) { record(); setTimeout(win, reduceMotion() ? 100 : 420); return; }
+    if (s.won) { record(); syncButtons(); setTimeout(win, reduceMotion() ? 100 : 420); return; }
     // gentle words when the tide has won from here (never a game over: undo is free)
     const lost = p.shells.findIndex((c, k) => !(s.mask & (1 << k)) && p.hts[c] <= s.T + 1);
     if (stuck()) { Sfx.fail(); tip("The water's all around the crab! Undo a step or two and try another way.", 0, true); placeCrab(s.at, -1, "wet"); return; }
@@ -341,7 +341,8 @@
     g.innerHTML = `<circle cx="${x}" cy="${y}" r="47" fill="none" stroke="${ART.O}" stroke-width="15"/><circle cx="${x}" cy="${y}" r="47" fill="none" stroke="#ffd45e" stroke-width="9"/>`;
     setTimeout(() => g.remove(), 3400);
     Sfx.hint();
-    const left = `From here it's ${sol.n} ${sol.n === 1 ? "step" : "steps"} to finish.`;
+    const nextShell = sol.path.find((c) => p.shells.includes(c) && !(s.mask & Tide.shellBit(p, c)));
+    const left = (nextShell != null ? `Next shell: the one on rock ${p.hts[nextShell]}${p.hts[nextShell] - s.T <= 4 ? `, which goes under soon` : ""}. ` : "Every shell is found: head home. ") + `${sol.n} ${sol.n === 1 ? "step" : "steps"} to finish.`;
     tip(back ? `Hint: the tide would win from there, so the crab went back ${back} ${back === 1 ? "step" : "steps"}. Scuttle to the gold ring next. ${left}` : `Hint: scuttle to the gold ring next. ${left}`, 6000);
     updateStatus(); persist();
   }
@@ -455,7 +456,7 @@
     const p = P(), T = state().T, kinds = [...new Set(p.kinds)];
     // the shells it tries: up to three, the keeper last
     const tryList = kinds.filter((k) => k !== game.look).slice(0, 2).concat([game.look]);
-    const out = 0.9, fishAt = out + 2.3, tries = tryList.map((_, k) => fishAt + 0.7 + k * 0.8), pick = tries[tries.length - 1] + 0.25, sunset = pick + 1.0, end = sunset + 3.2;
+    const out = 0.5, fishAt = out + 2.3, tries = tryList.map((_, k) => fishAt + 0.7 + k * 0.8), pick = tries[tries.length - 1] + 0.25, sunset = pick + 1.0, end = sunset + 3.2;
     const plan = { out, fish: fishAt, tries, pick, sunset, end };
     Sfx.win(plan);
     const timers = [], at = (s, fn) => timers.push(setTimeout(fn, s * 1000));
@@ -464,6 +465,7 @@
     // 1. the crab cheers on its home rock
     placeCrab(p.home, -1, "happy");
     hop.classList.remove("hop", "ride"); void hop.getBoundingClientRect(); hop.classList.add("cheer");
+    { const [x, y] = geo.at(p.home), s = el("g", {}, layers.fx); s.innerHTML = [[-44, -40, 9], [44, -36, 8], [0, -66, 8]].map(([dx, dy, rr], q) => `<g class="tw" style="animation-delay:${(q * 0.1).toFixed(2)}s">${ART.sparkle(x + dx, y + dy, rr)}</g>`).join(""); }
     // 2. the tide goes out: the same length at every height (more levels drain a little faster)
     const stepT = 1.9 / Math.max(1, T);
     for (let k = 1; k <= T; k++) at(out + k * stepT, () => { drawAll(false, T - k); placeCrab(p.home, -1, "happy"); layers.marks.innerHTML = ""; });
@@ -523,7 +525,7 @@
     $("win-stars").innerHTML = [0, 1, 2].map((k) => HOUSE_ICONS.svg(k < st ? "star" : "star-empty")).join("");
     $("win-stars").setAttribute("aria-label", `${st} of 3 stars`);
     $("win-info").textContent = `Home in ${n} steps (par ${p.par})` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : "");
-    $("win-best").textContent = n <= p.par ? "Right on par: the fewest steps there are." : `Par is ${p.par}. There's a shorter way round, if you'd like to look.`;
+    $("win-best").textContent = n <= p.par ? "Right on par: the fewest steps there are." : n <= p.par + 2 ? `Just ${n - p.par} over par. So close to the fewest steps!` : `Par is ${p.par}. There's a shorter way round, if you'd like to look.`;
   }
   // the win card sits over the middle of the beach
   function cardOverBoard() {
@@ -553,10 +555,12 @@
       text: "<b>Tap a rock next to the crab</b> (or swipe) to scuttle there. Pick up <b>every shell</b>, then come back to the <b>home rock</b> with the starfish." }),
     () => ({ pic: sv("-10 -10 340 166", `${label(75, 150, "tide 0")}${label(247, 150, "tide 3")}` + `<g>${sea(150, 120, 0.1)}${cellPic(75, 60, 4, 3, "dry")}</g>` + arrow(156, 166, 60) + `<g transform="translate(172 0)">${sea(150, 120, 0.6)}${cellPic(75, 60, 4, 3, "under")}</g>`),
       text: "Every step, the <b>tide rises one</b>. Each rock's number is its height: once the tide reaches it, the rock is <b>under the water</b>." }),
-    () => ({ pic: sv("-10 -10 340 140", sea(320, 120, 0.35) + cellPic(60, 60, 5, 6, "dry") + crabAt(60, 60) + cellPic(160, 60, 6, 3, "next") + cellPic(260, 60, 7, 8, "dry") + `<g transform="translate(150 -2)">${label(10, 0, "")}</g>`),
+    () => ({ pic: sv("-10 -10 340 166", sea(320, 120, 0.35) + cellPic(60, 60, 5, 6, "dry") + crabAt(60, 60) + cellPic(160, 60, 6, 3, "next") + cellPic(260, 60, 7, 8, "dry") + label(160, 150, "tide 2")),
       text: "With the tide at 2, rocks of height 3 get <b>ripples</b>: they go under with the next step, so the crab <b>can't step onto them</b>. Be off them in time!" }),
-    () => ({ pic: sv("-10 -10 240 140", sea(220, 120, 0.4) + cellPic(60, 60, 8, 14, "dry", "", true) + crabAt(60, 60, -1, "happy") + `<g transform="translate(160 60)">${ART.tideStick(9, 14).replace("<svg", '<svg x="-26" y="-44" width="52" height="88"')}</g>`),
-      text: "The <b>home rock</b> is the highest: get back before the tide reaches its number. <b>Par</b> is the fewest steps. <b>Undo</b> is free, and <b>Hint</b> shows the next step." }),
+    () => ({ pic: sv("-10 -10 240 166", sea(220, 120, 0.4) + cellPic(60, 60, 8, 14, "dry", "", true) + crabAt(60, 60, -1, "happy") + `<g transform="translate(160 60)">${ART.tideStick(9, 14).replace("<svg", '<svg x="-26" y="-44" width="52" height="88"')}</g>` + label(160, 142, "tide stick")),
+      text: "The <b>home rock</b> is the highest: get back before the tide reaches its number. The tide stick counts your steps; <b>par</b> is the fewest. <b>Undo</b> is free, and <b>Hint</b> shows the next step." }),
+    () => ({ pic: sv("-10 -10 340 166", sea(320, 120, 0.2) + cellPic(60, 60, 11, 3, "dry", `<g transform="translate(16 14)">${ART.shell(3, 0.95)}</g>`) + cellPic(160, 60, 12, 9, "dry") + crabAt(160, 60) + cellPic(260, 60, 13, 12, "dry", `<g transform="translate(16 14)">${ART.shell(1, 0.95)}</g>`) + label(60, 150, "first!") + label(260, 150, "can wait")),
+      text: "<b>The trick:</b> each number is a countdown. <b>Low rocks go under first</b>, so fetch their shells early; tall rocks can wait. Plan the order, then take the shortest way." }),
     () => ({ pic: currentPic(), text: "On Medium and Hard, arrows in the water are <b>currents</b>. Step in and it carries the crab to the rock at its end, all in <b>one step</b>. Never against the arrow." }),
   ];
   function currentPic() {
