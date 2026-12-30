@@ -567,16 +567,19 @@
     for (let j = 0; j < LEVELS.length; j++) if (chOpen(LEVELS[j].ch) && !S.done[LEVELS[j].id]) return j;
     return -1;
   }
+  // a bonus star only where a level can really be done with fewer pieces than the tray holds
+  const hasBonus = (l) => !!l.bonus && l.bonus < Object.values(l.tray).reduce((a, b) => a + b, 0);
   let cardAt = 0;
   $("done").addEventListener("click", (e) => { if (performance.now() - cardAt < 380) { e.stopPropagation(); e.preventDefault(); } }, true);
   function showCard() {
     const r = winShow.res || { earned: false, bonusN: 1 };
     $("dock").hidden = true; $("done").hidden = false; $("admireBack").hidden = true;
     $("doneTitle").textContent = `${lv.name}: done!`;
-    $("doneStars").innerHTML = `<div class="st"><svg viewBox="-28 -28 56 56">${A.star(24, "#ffe9a0")}<g transform="translate(0 2) scale(.62)">${A.bellShape()}</g></svg>Every bell</div>` +
-      `<div class="st"><svg viewBox="-28 -28 56 56">${A.star(24, r.earned || (S.done[lv.id] && S.done[lv.id].bonus) ? "#ffd45e" : "#f4ede2")}</svg>Bonus</div>`;
+    const real = hasBonus(lv);
+    $("doneStars").innerHTML = `<div class="st"><svg viewBox="-28 -28 56 56">${A.star(24, "#ffe9a0")}<g transform="translate(0 2) scale(.62)">${A.bellShape()}</g></svg>Every bell</div>` + (!real ? "" :
+      `<div class="st"><svg viewBox="-28 -28 56 56">${A.star(24, r.earned || (S.done[lv.id] && S.done[lv.id].bonus) ? "#ffd45e" : "#f4ede2")}</svg>Bonus</div>`);
     const got = S.done[lv.id] && S.done[lv.id].bonus;
-    $("doneLine").textContent = r.earned ? `And the bonus star, with ${placed.length} piece${placed.length === 1 ? "" : "s"}.` :
+    $("doneLine").textContent = !real ? "Every bell rang." : r.earned ? `And the bonus star, with ${placed.length} piece${placed.length === 1 ? "" : "s"}.` :
       got ? "You have this level's bonus star already." : `The bonus star is for ringing them all with ${r.bonusN} piece${r.bonusN === 1 ? "" : "s"} or fewer. Just for fun.`;
     const nw = $("doneNew");
     const news = [];
@@ -639,7 +642,7 @@
       return `<section class="chapter ch-${c.room}${open ? "" : " locked"}"><div class="ch-head"><div class="ch-art">${roomThumb(c.room)}</div><div><h2>${c.name}</h2><p>${d} of ${ls.length} done</p></div></div>` +
         `<div class="lv-grid">${ls.map((l, j) => {
           const i = LEVELS.indexOf(l), dn = S.done[l.id];
-          return `<button class="lv${dn ? " lv-done" : ""}${i === nx && open && !dn ? " next" : ""}" data-i="${i}" ${open ? "" : " disabled"} aria-label="Level ${j + 1}, ${l.name}${open ? "" : ", locked"}${dn ? ", done" : ""}${dn && dn.bonus ? ", bonus star" : ""}"><b>${j + 1}</b><span class="lv-marks">${dn ? tick : ""}${dn && dn.bonus ? `<svg viewBox="-12 -12 24 24">${A.star(10)}</svg>` : ""}</span></button>`;
+          return `<button class="lv${dn ? " lv-done" : ""}${i === nx && open && !dn ? " next" : ""}" data-i="${i}" ${open ? "" : " disabled"} aria-label="Level ${j + 1}, ${l.name}${open ? "" : ", locked"}${dn ? ", done" : ""}${dn && dn.bonus && hasBonus(l) ? ", bonus star" : ""}"><b>${j + 1}</b><span class="lv-marks">${dn ? tick : ""}${dn && dn.bonus && hasBonus(l) ? `<svg viewBox="-12 -12 24 24">${A.star(10)}</svg>` : ""}</span></button>`;
         }).join("")}</div>` +
         (open ? "" : `<div class="ch-lock">${PADLOCK}<span>Finish ${c.need} levels in ${prev.name.replace(/^The /, "the ")} to open this room. ${chDone(prev.id)} of ${c.need} so far.</span></div>`) + `</section>`;
     }).join("");

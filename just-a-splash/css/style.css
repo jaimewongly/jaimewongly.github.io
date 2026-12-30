@@ -1,9 +1,10 @@
-/* Just a Splash: layout and colours. A deep rose wallpaper (cream teacups and tea sprigs) round the tea shop,
-   cream paper buttons with wooden ledges, a tea-rose main button, house brown outlines. */
+/* Just a Splash: layout and colours. The page colours are the default theme's (B, the greenhouse: fern green, a
+   marigold main button); art.js sets another theme's over these for ?theme= previews. Cream paper buttons with wooden
+   ledges, house brown outlines. */
 :root {
   --ink: #7a4e32; --text: #5a4636; --muted: #8a6a55; --paper: #fffaf3; --ledge: #b98c5a;
-  --accent: #f5b3ad; --accent-ledge: #b9596a; --accent-text: #5a1f26;
-  --wall: #b4505b; --font: Fredoka, "Trebuchet MS", system-ui, sans-serif;
+  --accent: #f3c96a; --accent-ledge: #b98d36; --accent-text: #3a2a14;
+  --wall: #4f7b47; --title: #3f7a45; --title-shadow: #d2e8c4; --font: Fredoka, "Trebuchet MS", system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
@@ -105,12 +106,12 @@ button { cursor: pointer; }
 .tool .hi { width: 20px; height: 20px; }
 
 /* ---------- pop-ups ---------- */
-.modal { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(70, 30, 36, 0.4); z-index: 10; }
+.modal { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(40, 52, 32, 0.4); z-index: 10; }
 .card {
   background: var(--paper); border: 3px solid var(--ink); border-radius: 22px; padding: 18px 20px;
   width: min(100%, 390px); box-shadow: 0 5px 0 var(--ledge); text-align: center; color: var(--text);
 }
-.card h2 { margin: 0 0 6px; font-weight: 600; color: #b4505b; }
+.card h2 { margin: 0 0 6px; font-weight: 600; color: var(--title); }
 .card p { margin: 5px 0; }
 .muted { color: var(--muted); }
 .card-btns { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }

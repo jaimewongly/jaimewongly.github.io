@@ -3,7 +3,7 @@
  * always fetches the newest files first and quietly refreshes the copy. It also keeps the Dress-Up Closet's friend drawings
  * (../dress-up/js/visit.js), so the friends at the counter wear their closet outfits offline too. */
 const PREFIX = "just-a-splash-v";
-const CACHE = PREFIX + "3";
+const CACHE = PREFIX + "6";
 const SHELL = [ "./", "index.html", "../house/css/house-base.css", "../house/css/house-frame.css", "css/style.css", "js/splash.js", "js/worker.js", "js/friends.js", "js/art.js", "js/app.js", "js/sound.js", "js/winsound.js", "../house/js/house-icons.js", "../house/js/house-kit.js", "../house/js/props.js", "../house/js/winfx.js", "../dress-up/js/visit.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;

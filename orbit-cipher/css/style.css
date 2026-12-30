@@ -168,13 +168,9 @@ button { cursor: pointer; }
 .how-foot .tool { flex: none; padding: 0 20px; }
 .how-mark svg { width: 24px; height: 16px; vertical-align: -3px; display: inline-block; }
 .how-mark.how-sil svg { width: 55px; height: 24px; vertical-align: -7px; }
-/* the two pages (How to play, Tricks): a title row with the button to the other page */
-.how-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
-.card.how .how-head h2 { margin: 0; }
-.how-head .how-tab { flex: none; min-height: 40px; padding: 0 12px; font-size: 0.92rem; gap: 5px; box-shadow: 0 3px 0 #b98222; }
-.how-tab svg { width: 11px; height: 11px; }
-.how-steps.tricks { gap: 5px; } .how-steps.tricks li { font-size: 0.93rem; line-height: 1.28; }
-.how-mark.how-gap svg { width: 22px; height: 25px; vertical-align: -7px; }
+.how-mark.how-gap svg { width: 50px; height: 24px; vertical-align: -7px; }
+.how-foot #how-close { margin-left: auto; }
+.card.how .how-help { margin: 9px 0 0 !important; }
 /* the "Show gaps" switch: a cream pill with a little track and knob that slides to gold when on */
 .notes-sw { flex: 1; justify-content: flex-start; gap: 9px; padding: 0 12px; font-weight: 600; }
 .notes-sw .sw { flex: none; position: relative; width: 38px; height: 22px; border-radius: 11px; background: #d9d0c2; border: 2px solid var(--ink); }
@@ -182,15 +178,9 @@ button { cursor: pointer; }
 .notes-sw[aria-checked="true"] .sw { background: #f2cf72; }
 .notes-sw[aria-checked="true"] .sw::after { transform: translateX(16px); background: #c4473d; }
 #board .note { pointer-events: none; }
-.lever .lv-count.set { background: #f2cf72; }   /* a lever the helper counts as set */
-.lever .lv-key { position: absolute; left: 50%; top: -20px; width: 42px; height: 26px; margin-left: -21px; pointer-events: none; }
-.lever .lv-count.set { font-size: 0.84rem; min-width: 2.1em; }
-.lever .lv-key svg { display: block; width: 100%; height: 100%; }
-.lever.point .lv-key { display: none; }
-.how-mark.how-key svg { width: 28px; height: 17px; vertical-align: -3px; }
-/* short phones: a smaller example picture, so both pages fit one screen */
-@media (max-height: 600px) and (orientation: portrait) { .how-pic svg { max-width: 236px; } #how-p2 .how-pic svg { max-width: 214px; } .modal .card.how { padding-top: 12px; padding-bottom: 12px; } .how-steps.tricks li { font-size: 0.9rem; } }
-@media (orientation: landscape) and (max-height: 520px) { .modal .card.how { padding: 8px 16px 9px; } .how-head { margin-bottom: 2px; } .how-steps { gap: 3px; } .how-head .how-tab { min-height: 40px; font-size: 0.84rem; padding: 0 10px; } .how-steps.tricks { gap: 3px; } .how-steps.tricks li { font-size: 0.86rem; line-height: 1.22; } .how-mark.how-gap svg { width: 18px; height: 20px; vertical-align: -5px; } }
+/* short phones: a smaller example picture, so the card fits one screen */
+@media (max-height: 680px) and (orientation: portrait) { .how-pic svg { max-width: 214px; } .modal .card.how { padding-top: 12px; padding-bottom: 12px; } .how-steps { gap: 5px; } .how-steps li { font-size: 0.92rem; line-height: 1.26; } }
+@media (orientation: landscape) and (max-height: 520px) { .modal .card.how { padding: 8px 16px 9px; } .how-steps { gap: 3px; } .how-mark.how-gap svg { width: 44px; height: 21px; vertical-align: -6px; } .card.how .how-help { margin-top: 5px !important; } }
 
 /* the "Tap to skip" chip during the win show */
 .skip-chip { position: fixed; left: 50%; bottom: max(72px, calc(env(safe-area-inset-bottom) + 64px)); transform: translateX(-50%); z-index: 9;
@@ -292,7 +282,7 @@ button { cursor: pointer; }
   .card.how { width: min(100%, 640px); }
   .how-page { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); column-gap: 18px; align-items: center; }
   .how-page > * { grid-column: 2; }
-  .how-page > .how-ex { grid-column: 1; grid-row: 1 / span 4; margin: 0; }
+  .how-page > .how-ex { grid-column: 1; grid-row: 1 / span 5; margin: 0; }
   .how-pic svg { max-width: 260px; }
   .card.how { padding: 10px 16px 12px; }
   .card.how h2 { font-size: 1.3rem; margin-bottom: 4px; }

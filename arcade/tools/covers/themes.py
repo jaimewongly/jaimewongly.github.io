@@ -87,7 +87,7 @@ T = {
   "tide-pools":      (38,  'lay("shell", "fish")', (62, 85), (55, 81)),   # the warm beach sand round the rock pools (the teal sea pops on it)
   "paper-plane-post": (24, 'lay("plane", "cloud")', (72, 86), (66, 84)),   # the warm peach of the Fair sky and the post office's coral (the blue street pops on it)
   "trench-lights":   (214, 'lay("jelly", "spark")', (40, 84), (34, 80)),   # the trench's deep blue, washed light (the dark board and its glowing lanterns pop on it)
-  "just-a-splash":   (354, 'lay("cup", "raindrop")', {"w": "#b4505b", "i": "#c4666f", "g": "#e39a9c", "T": 136, "dark": 1}, (56, 78)),   # the game's own raspberry page wall with its teacups (the sage shop wall and the tea pop on it)
+  "just-a-splash":   (105, 'lay("leaf", "cup")', {"w": "#4f7b47", "i": "#64935a", "g": "#8fbe7e", "T": 136, "dark": 1}, (45, 80)),   # the greenhouse theme's fern-green botanical page (Jaime's pick 2026-12-29); the cream window and the tea pop on it
   "music-box":       (182, 'lay("note", "dot")', (40, 84), (38, 82)),   # the teal velvet wall, washed light (the walnut box and brass drum pop on it)
   "clockwork-workshop": (12, 'lay("gear", "dot")', {"w": "#6a2c35", "i": "#86414b", "g": "#b87a3e", "T": 136, "dark": 1}, (40, 82)),   # the clockmaker's claret wallpaper with its gears (2026-12-29 art pass; the tan pegboard and brass pop on it)
 }

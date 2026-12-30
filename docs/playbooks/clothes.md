@@ -51,6 +51,16 @@ arms), then the `-skirt` layer (unclipped), the neck piece, the head again, and 
 - **One idea per garment, readable at 90 px.** A pocket, a bow, drawstrings: one or two details that name the
   garment. Rows of small marks or lines read as stripes, rulers or ric-rac at phone size (gather ticks on skirt tiers
   did, and a single seam line across a skirt read as a stripe).
+- **Trousers** (Jaime, 2026-12-29: boys' options need real long trousers, not shorts). The body has no legs, so a
+  top must end at the waist (about y 198) to leave the trousers about 40% of the body. They go in the `-skirt`
+  layer (arms in front): two legs from the waist, the outer edge a little past the body's side, a hem just above
+  the foot lobes (about y 226 to 228, feet still showing below), and a V notch at the inseam so two legs read. Give
+  them a colour darker than any friend's fur (khaki vanished on the tan and brown friends). One naming detail each:
+  one deep turn-up cuff (jeans), a tapered ribbed ankle band (joggers), a flap pocket on each outer thigh (cargos),
+  a full-length crease (pressed trousers). `trousers(kind)` in closet.js's outfit block draws all four.
+- **Sleeves go on top of the body layer.** Where the arm meets the body the two shapes overlap, so a body fill drawn
+  after the sleeves paints that corner of the arm in the body colour (Jaime saw the tee "bleeding into the sleeves"
+  on the overshirt and the varsity jacket). In the outfit slot draw `inBody(...)` first, then `sleeves(...)`.
 - **Layering:** draw the under layer first, in its own tokens (`@t1@`, `@t2@`), then the top layer over it.
   `tee-overalls` is the striped tee plus `OUT.overalls`. The cardigan candidate is the sundress skirt plus the cardigan
   fronts, both in the `-skirt` layer, so the cardigan hangs over the skirt.
@@ -122,3 +132,30 @@ is.
 The first set (2026-12-29), all scored 8 or more by both reviewers: pinafore over a tee, puff-sleeve smock dress,
 cardigan over a sundress, wrap dress, hoodie, swing coat. Tried and dropped: a tiered skirt (seams read as stripes,
 gather ticks as a ruler, wavy seams as ric-rac) and a poncho (with the arms under it, it read as a cape, bib or napkin).
+
+Jaime picked the first three ("these are really cute"); they are in the closet now (`pinafore`, `smock`,
+`cardigan`), six colourways each. On the way in, the smock's row of gather ticks became three smocking dots and its
+puffs one crease each (a full row of ticks read as a ruler). Still waiting: 4 wrap dress, 5 hoodie, 6 swing coat.
+
+The second set (2026-12-29), boy-leaning, every one with long trousers: 7 overshirt over a tee with cuffed jeans,
+8 varsity jacket with joggers, 9 utility vest with cargo trousers, 10 braces and a shirt with pressed trousers.
+Jaime picked all four; they are in the closet now (`overshirt`, `varsity`, `utility`, `braces`, six colourways
+each, with the sleeve fix above). First drafts failed review because the tops hung to the hips and the trousers read as shorts (10 read as
+lederhosen); see Trousers above.
+
+### Colour candidates (round 4, 2026-12-29)
+
+Jaime asked for fresh colours in place of rose, lilac, berry and burgundy (the burgundy varsity stays), utility sets
+"closer to a monochrome look", and braces with a white shirt. They live in `closet-candidates.js` as
+`COLOUR_CANDIDATES` (each names the live id it would replace) and show with `shapes.html?recolour=1` (add `&orig=1`
+for the live colourway beside them; `?recolour=uv-mono,br-white` for one group). The live `os-plum` is purple too, so
+it has options as well. Lessons from four review rounds: no twin of a live colourway of the same shape; dark shades
+for anything on the arms or legs of the yellow, brown and blue friends; a tonal utility set is one hue at three
+depths, and brown tonal sets vanish on the brown cast; a white shirt (`#fbf6ec`, never `#fff`) needs dark braces and a
+darker cuff (`#e3d8c4`) to read on the pale friends. When Jaime picks, the rows move into `OUTFIT_SHARED` under the
+replaced ids' places in `ORDER.OUTFIT` (new ids), and the replaced rows go.
+
+Her picks (2026-12-29): the dress colours stay as they were; every boys' slot took option A (overshirt ochre, warm
+stone, teal with olive jeans; braces dark ochre, teal with an oat shirt); the six tonal utility sets replaced the
+live six; white-shirt braces 1 (denim blue) and 4 (dark ochre) were added. Saved picks of a removed id wear its
+replacement through `MOVED` beside `chosen()` in closet.js; add to it whenever a colourway id goes away.
