@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6dfc6">
+  <title>Hanagrams</title>
+  <meta name="description" content="Hanagrams: a flower of crossing words with every letter mixed up. Swap two letters at a time until each word is right and the flower blooms. Endless flowers, Easy to Hard.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hanagrams">
+  <meta property="og:description" content="Swap the mixed-up letters of a flower of crossing words until every word is right and it blooms.">
+  <meta property="og:url" content="https://jaimewongly.github.io/hanagrams/">
+  <meta property="og:image" content="https://jaimewongly.github.io/hanagrams/og-image.jpg?v=20261230a">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hanagrams">
+  <meta name="twitter:description" content="Swap the mixed-up letters of a flower of crossing words until every word is right and it blooms.">
+  <meta name="twitter:image" content="https://jaimewongly.github.io/hanagrams/og-image.jpg?v=20261230a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
+  <style>
+    /* Hanagrams: a cherry-blossom pink title on the cream plate; one blossom sways on the plate's corner */
+    .hf { --hf-title: #ad4560; --hf-shadow: #e8c1a6; --hf-tag: #8a6a55; }
+    .hf .hf-orn { left: -24px; top: -22px; width: 44px; height: 44px; }
+    @media (max-width: 380px) { .hf .hf-orn { left: -20px; top: -18px; width: 36px; height: 36px; } }
+    .hf-plate { overflow: visible; }
+    .hf .sound-btn svg { stroke: #5a4636; } .hf .sound-btn .spk { fill: #fffaf3; } .hf .sound-btn .mute { stroke: #e0574b; }
+  </style>
+  <link rel="stylesheet" href="css/style.css?v=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-22 -22 44 44'%3E%3Cg fill='%23f5bccb' stroke='%237a4e32' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath id='p' d='M0,0 C-7,-3 -12,-13 -5,-19 Q-2,-20 0,-17 Q2,-20 5,-19 C12,-13 7,-3 0,0Z'/%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3C/g%3E%3Ccircle r='4.5' fill='%23d6607f' stroke='%237a4e32' stroke-width='1.6'/%3E%3C/svg%3E">
+</head>
+<body>
+  <svg class="page-wall" id="page-wall" aria-hidden="true"></svg>
+  <div class="drifts" id="drifts" aria-hidden="true"></div>
+  <div id="app">
+    <section id="play-screen" class="screen">
+      <header class="top">
+        <div class="hf">
+          <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="icon-btn hf-btn" id="how-btn" aria-label="How to play">?</button></div>
+          <h1 class="hf-plate"><span class="hf-name">Hanagrams</span><span class="hf-tag">swap the letters into bloom</span><span class="hf-orn" aria-hidden="true" id="orn"></span></h1>
+          <div class="hf-side hf-r"><button class="icon-btn sound-btn hf-btn" id="sound-btn" aria-pressed="true" aria-label="Sound on">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+          </button></div>
+        </div>
+        <div class="pickers">
+          <div class="seg" id="diff-seg" role="radiogroup" aria-label="Difficulty">
+            <button data-diff="easy" role="radio">Easy</button>
+            <button data-diff="medium" role="radio">Medium</button>
+            <button data-diff="hard" role="radio">Hard</button>
+          </div>
+        </div>
+        <div class="status">
+          <svg id="sapling" viewBox="0 0 90 104" aria-hidden="true"></svg>
+          <span class="swaps"><span id="swaps-lab">Swaps left</span> <b id="swaps">0</b></span>
+          <span class="words">Words <b id="words">0/0</b></span>
+        </div>
+      </header>
+
+      <main id="board-wrap">
+        <svg id="board" role="img" aria-label="The flower of letter tiles"></svg>
+      </main>
+      <div class="hint-slot"><div id="hint-toast" class="hint-toast" role="status" aria-live="polite" hidden></div></div>
+
+      <nav class="tools">
+        <button class="tool" id="undo-btn"><i data-hi="undo"></i> Undo</button>
+        <button class="tool" id="hint-btn"><i data-hi="hint"></i> Hint</button>
+        <button class="tool primary" id="new-btn">New flower</button>
+      </nav>
+    </section>
+  </div>
+  <svg class="storm" id="storm" aria-hidden="true"></svg>
+
+  <!-- ============ pop-ups ============ -->
+  <div class="modal" id="win-modal" hidden>
+    <div class="card win-card" role="dialog" aria-labelledby="win-title">
+      <div class="win-thumb" id="win-thumb"></div>
+      <h2 id="win-title">In full bloom!</h2>
+      <p id="win-info"></p>
+      <p id="win-best" class="muted"></p>
+      <p id="win-found" class="found"></p>
+      <div class="card-btns">
+        <button class="tool" id="admire-btn">Admire it</button>
+        <button class="tool primary" id="win-new-btn">Next flower</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="confirm-modal" hidden>
+    <div class="card" role="dialog" aria-labelledby="confirm-text">
+      <p id="confirm-text"></p>
+      <div class="card-btns">
+        <button class="tool" id="confirm-no">Keep playing</button>
+        <button class="tool primary" id="confirm-yes">Yes</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="how-modal" hidden>
+    <div class="card how" role="dialog" aria-labelledby="how-title">
+      <h2 id="how-title">How to play</h2>
+      <div class="how-page" id="how-page"></div>
+      <div class="how-nav">
+        <button class="tool" id="how-back">Back</button>
+        <span class="how-dots" id="how-dots" aria-hidden="true"></span>
+        <button class="tool primary" id="how-next">Next</button>
+      </div>
+      <div class="how-foot"><button class="cb-sw" id="marks-btn" role="switch" aria-checked="false"><span class="sw" aria-hidden="true"></span>Colour-blind marks</button></div>
+      <p class="how-close muted">Tap anywhere else to close</p>
+    </div>
+  </div>
+
+  <script src="../house/js/house-kit.js?v=20261229care"></script>
+  <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/sea-kit.js?v=20261230"></script>
+  <script src="../house/js/plant-kit.js?v=20261230"></script>
+  <script src="../house/js/plants.js?v=20261230"></script>
+  <script src="../house/js/plant-study.js?v=20261230"></script>
+  <script src="js/words.js?v=1"></script>
+  <script src="js/petal.js?v=1"></script>
+  <script src="js/art.js?v=1"></script>
+  <script src="../house/js/winfx.js?v=20261224"></script>
+  <script src="js/winsound.js?v=1"></script>
+  <script src="js/sound.js?v=1"></script>
+  <script src="js/app.js?v=1"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>
