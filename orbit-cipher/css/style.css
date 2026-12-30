@@ -47,17 +47,15 @@ button { cursor: pointer; }
 .seg button { flex: 1; min-height: 38px; border: 0; background: transparent; border-radius: 999px; font-size: 0.95rem; font-weight: 500; padding: 0 6px; white-space: nowrap; }
 .seg button[aria-checked="true"] { background: var(--accent); color: var(--accent-text); font-weight: 600; box-shadow: inset 0 0 0 2px var(--ink); }
 
-/* the status line: a brass plaque with a stud at each end */
-.status { display: flex; align-items: baseline; gap: 14px; min-height: 22px; font-size: 0.95rem; position: relative;
-  padding: 3px 22px; background: #f2cf72; color: #4a2f1c; border: 2px solid var(--ink); border-radius: 999px;
-  box-shadow: inset 0 0 0 2px #f8e2a0, 0 3px 0 #9c6a18; }
-.status b { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1.08rem; }
-.fewest { font-weight: 500; }
-.chart-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; padding: 0 2px; border: 0; background: transparent; color: inherit; font: 500 1em Fredoka, sans-serif; cursor: pointer; touch-action: manipulation; }
-.status > * { white-space: nowrap; }
-@media (max-width: 360px) { .chart-btn .ct-word { display: none; } }
-.chart-btn { position: relative; } .chart-btn::after { content: ""; position: absolute; inset: -11px -8px; }   /* a 40 px tall tap area round the plaque's words */
+/* New at the left end of the picker row (house rule, consistency pass 2026-12-30): the brass main button */
+.pickers .hs-new { flex: none; min-height: 44px; padding: 0 14px 0 10px; align-self: center; }
+/* the house status strip under the pickers (house-status.css): PRESSES · FEWEST on the left, the clock on the right */
+.top .hs-strip { --hs-ink: #4a2f1c; padding: 0 2px; flex-wrap: wrap; row-gap: 4px; }   /* a narrow column: the clock takes its own line rather than overlap */
+.how-foot { flex-wrap: wrap; }
+/* the Star chart button: the last one in the tool row (it opens the chart) */
+.chart-btn { gap: 5px; touch-action: manipulation; }
 .chart-btn b { font-weight: 700; } .chart-btn svg { width: 1.15em; height: 1.15em; }
+@media (max-width: 520px) { .chart-btn .ct-word { display: none; } }
 .chart-card { max-width: 440px; }
 /* on phones the chart sits at the top, over the header and the status plaque, so its edge never cuts through a line of text */
 @media (max-width: 520px) and (orientation: portrait) { #chart-modal { align-items: start; padding-top: max(10px, calc(env(safe-area-inset-top) + 6px)); } }
@@ -65,9 +63,6 @@ button { cursor: pointer; }
 .chart-cell { padding: 0; border: 0; background: transparent; font: 600 0.82rem Fredoka, sans-serif; color: #5a3a22; touch-action: manipulation; }
 .chart-cell:disabled { color: #a08a72; } .chart-cell svg { display: block; width: 100%; height: auto; border-radius: 10px; border: 2px solid #7a4e32; overflow: hidden; }
 .chart-tip { font-size: 0.82rem; }
-.status::before, .status::after { content: ""; position: absolute; top: 50%; width: 6px; height: 6px; margin-top: -4px; border-radius: 50%;
-  background: #b98222; border: 1.5px solid #7a4e32; }
-.status::before { left: 7px; } .status::after { right: 7px; }
 
 /* ---------- board ---------- */
 #board-wrap { position: relative; width: min(100%, 560px, var(--fit-w, 100%)); min-width: min(100%, 180px); }
@@ -193,13 +188,12 @@ button { cursor: pointer; }
   #size-seg { flex: 0 1 auto; } #diff-seg { flex: 1 1 auto; }
   .seg { min-width: 0; padding: 3px 4px; }
   .seg button { font-size: 0.86rem; padding: 0 6px; min-height: 36px; }
-  .tools { display: grid; grid-template-columns: repeat(3, 1fr) 1.4fr; gap: 6px; }
+  .tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .tool { padding: 0 6px; font-size: 0.92rem; white-space: nowrap; }
   .console { gap: 4px; padding: 7px 6px 5px; }
 }
 @media (max-width: 369px) {
   .seg button { font-size: 0.76rem; min-height: 34px; padding: 0 4px; }
-  .status { font-size: 0.85rem; padding: 1px 20px; min-height: 0; gap: 10px; } .status b { font-size: 0.98rem; }
   .tool { font-size: 0.84rem; padding: 0 3px; min-height: 42px; }
   .tool .hi { width: 17px; height: 17px; }
   .hint-toast { font-size: 0.8rem; }
@@ -226,7 +220,6 @@ button { cursor: pointer; }
   .card { width: min(100%, 440px); }
   .card.how { width: min(100%, 500px); }
   .win-thumb svg { width: 160px; }
-  .status { font-size: 1.12rem; }
 }
 /* a phone held sideways (and an iPad held sideways): the controls in a column on the left, the dome filling the
    height on the right */
@@ -246,6 +239,9 @@ button { cursor: pointer; }
   .hf .hf-tag { display: none; }
   .hint-slot { min-height: 26px; }
   .console { padding-top: 6px; padding-bottom: 4px; }
+  /* the Star chart button joins the tool row: just its star and count here, all on one row (2026-12-30) */
+  .chart-btn .ct-word { display: none; }
+  .tools { flex-wrap: nowrap; }
 }
 /* small phones held sideways (568x320, 667x375): the dome takes about half the width, the left column packs into one
    screen (header, pickers on one row, plaque, levers, buttons) and the tip floats over the foot of the dome */
@@ -264,7 +260,6 @@ button { cursor: pointer; }
   .seg { min-width: 0; padding: 2px 3px; box-shadow: 0 2px 0 #b98222; }
   #size-seg { flex: 0 1 auto; } #diff-seg { flex: 1 1 auto; }
   .seg button { min-height: 40px; min-width: 40px; font-size: 0.8rem; padding: 0 4px; }
-  .status { font-size: 0.85rem; padding: 1px 20px; gap: 10px; min-height: 0; } .status b { font-size: 0.98rem; }
   .chart-btn .ct-word { display: none; }
   #play-screen > .console { grid-row: 2; gap: 4px; padding: 5px 8px 4px; }
   #play-screen > .tools { grid-row: 3; }

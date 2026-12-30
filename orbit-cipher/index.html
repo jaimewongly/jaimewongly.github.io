@@ -21,6 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
     /* Orbit Cipher: a royal-blue title on the cream plate; a little ringed planet bobs on the plate's corner */
@@ -45,6 +46,8 @@
           </button></div>
         </div>
         <div class="pickers">
+          <!-- house rule (consistency pass 2026-12-30): New at the left end of the picker row, then one status strip -->
+          <button class="tool primary hs-new" id="new-btn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
           <div class="seg" id="size-seg" role="radiogroup" aria-label="How many rings">
             <button data-size="small" role="radio">3 rings</button>
             <button data-size="large" role="radio">4 rings</button>
@@ -55,11 +58,7 @@
             <button data-diff="hard" role="radio">Hard</button>
           </div>
         </div>
-        <div class="status">
-          <span class="presses">Presses <b id="presses">0</b></span>
-          <span class="fewest" id="fewest"></span>
-          <button id="chart-btn" class="chart-btn" aria-label="Star chart"></button>
-        </div>
+        <div class="hs-strip"><div class="hs-left"><span class="hs-chip" id="presses"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
       </header>
 
       <main id="board-wrap">
@@ -70,9 +69,9 @@
 
       <nav class="tools">
         <button class="tool" id="undo-btn"><i data-hi="undo"></i> Undo</button>
-        <button class="tool" id="restart-btn">Restart</button>
         <button class="tool" id="hint-btn"><i data-hi="hint"></i> Hint</button>
-        <button class="tool primary" id="new-btn">New puzzle</button>
+        <button class="tool" id="restart-btn"><i data-hi="restart"></i> Restart</button>
+        <button class="tool chart-btn" id="chart-btn" aria-label="Star chart"></button>
       </nav>
     </section>
   </div>
@@ -127,13 +126,14 @@
       </ol>
       <p class="how-help">Stuck? Tap a planet to see its levers, or tap Hint. Undo is free.</p>
       <!-- the gaps on the planets: on unless switched off here (saved) -->
-      <div class="how-foot"><button class="tool notes-sw" id="gaps-btn" role="switch" aria-checked="true" aria-label="Show gaps on the planets"><span class="sw" aria-hidden="true"></span>Show gaps</button><button class="tool primary" id="how-close">Got it</button></div>
+      <div class="how-foot" id="how-foot"><button class="tool notes-sw" id="gaps-btn" role="switch" aria-checked="true" aria-label="Show gaps on the planets"><span class="sw" aria-hidden="true"></span>Show gaps</button><button class="tool primary" id="how-close">Got it</button></div>
      </div>
     </div>
   </div>
 
   <script src="../house/js/house-kit.js?v=20261229care"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="js/orrery.js?v=6"></script>
   <script src="js/art.js?v=6"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
