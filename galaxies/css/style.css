@@ -98,6 +98,8 @@ body {
 .wa-window { width: 56px; height: 71px; }
 .wa-portrait { display: none !important; width: 80px; height: 63px; margin-top: 6px; }
 @media (min-width: 370px) { .wallart-a { display: flex; } }
+/* phones: New made the difficulty row longer, so the window is a little smaller and sits a touch higher, clear of Hard */
+@media (max-width: 699px) { .wallart-a { right: 0; top: -8px; } .wa-window { width: 42px; height: 53px; } }
 button { font: inherit; color: inherit; cursor: pointer; }
 
 #app {
@@ -125,12 +127,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .tab.active { background: var(--accent); color: var(--cream); box-shadow: 0 3px 0 var(--accent-deep); }
 .tabs.small .tab.active { background: var(--accent-2); box-shadow: 0 3px 0 var(--accent-2-deep); }
 
-.status { display: flex; gap: 8px; justify-content: center; margin: 10px 0 4px; }
-.pill { display: flex; align-items: center; gap: 6px; background: var(--cream); border-radius: 999px;
-  padding: 2px 12px; min-height: 34px; font-size: 17px; border: 2px solid var(--outline); box-shadow: 0 3px 0 var(--wall-shadow); }
-.pill b { font-weight: 600; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 4px; }
-.pill .lbl { color: var(--ink-soft); font-size: 14px; }
-.pill.new-best { background: #fff1c9; border-color: #e8c66a; }
+/* New, at the left end of the difficulty row (house rule, consistency pass 2026-12-30): a cream pill like the tabs */
+.diffline { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
+.diffline .tabs { flex-wrap: nowrap; }
+.tab.hs-new { padding: 0 12px 0 9px; }
+/* the house status strip under the pickers: SOLVED on the left, the clock on the right (house-status.css) */
+.hs-strip { --hs-ink: var(--ink); width: min(100%, 480px); margin: 8px auto 4px; }
 
 /* ---------- board ---------- */
 .board-wrap { flex: 1; min-height: 0; display: flex; padding: 4px 0 8px; }
@@ -279,12 +281,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .toggle { display: flex; gap: 12px; align-items: flex-start; margin: 12px 0; font-size: 17px; cursor: pointer; }
 .toggle input { width: 22px; height: 22px; accent-color: var(--accent); margin-top: 2px; flex: none; }
 .toggle small { display: block; font-size: 14px; color: var(--ink-soft); }
+/* "Start a new puzzle?" (only asked when the board has monsters on it) */
+.sheet.ask { width: min(92vw, 360px); text-align: center; }
+.sheet .ask-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.sheet .hs-sw { display: flex; margin: 6px 0 0; }
 
 /* ---------- small screens ---------- */
 @media (max-width: 520px) {
   .tab { padding: 0 10px; font-size: 15px; min-height: 36px; }
-  .status { margin: 8px 0 2px; gap: 6px; }
-  .pill { font-size: 16px; padding: 1px 9px; min-height: 32px; }
+  .hs-strip { margin: 6px auto 2px; }
+  .tab.hs-new { padding: 0 9px 0 7px; }
   .controls { gap: 6px; }
   .btn { padding: 0 8px; font-size: 15.5px; }
   .hint { font-size: 13.5px; margin-top: 6px; }
@@ -309,11 +315,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
    choices and buttons grow with it ---------- */
 .side { display: contents; }   /* the two side groups only change the layout on an iPad on its side */
 @media (min-width: 700px) and (min-height: 700px) {
-  .optrow { width: min(100%, 580px); }
+  .optrow { width: min(100%, 660px); }
   .optrow .lb { flex-basis: 86px; font-size: 16px; }
   .tab { min-height: 44px; padding: 0 16px; font-size: 18.5px; }
-  .pill { font-size: 19px; min-height: 40px; padding: 2px 14px; }
-  .pill .lbl { font-size: 16px; }
+  .hs-strip { width: min(100%, 580px); }
   .btn { min-height: 52px; padding: 0 18px; font-size: 19px; }
   .btn svg { width: 24px; height: 24px; }
   .controls { gap: 10px; }
@@ -338,7 +343,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
   .side-l .optrow { flex-direction: column; align-items: flex-start; gap: 6px; }
   .side-l .optrow .lb { flex: none; }
-  .side-l .status { justify-content: flex-start; flex-wrap: wrap; }
+  .side-l .diffline { flex-wrap: wrap; }
   .board-wrap { grid-column: 2; grid-row: 2; }
   .side-l { grid-column: 1; grid-row: 2 / 4; }
   .side-r { grid-column: 3; grid-row: 2 / 4; }
@@ -351,6 +356,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 /* very narrow phones (320px): the four buttons fit one row, so they never land on the board */
 @media (max-width: 360px) {
+  .optrow { justify-content: center; }
+  .optrow .lb { display: none; }   /* New and three difficulties fill the row: the row labels step out */
   .controls { gap: 4px; flex-wrap: nowrap; }
   .controls .btn { padding: 0 6px; font-size: 14.5px; white-space: nowrap; }
 }

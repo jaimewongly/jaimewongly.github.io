@@ -19,6 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
     .hf { --hf-ink: #3a1d18; --hf-plate: #fff6ea; --hf-title: #b8402f; --hf-shadow: #161d38; --hf-tag: #7d625a; --hf-icon: #3a2622; --hf-size-tight: 18px; }
@@ -40,13 +41,10 @@
 
     <div class="side side-l">
     <div class="optrow"><span class="lb" id="size-lbl">Size</span><nav class="tabs" id="sizes" aria-labelledby="size-lbl"></nav><span class="wallart wallart-a" aria-hidden="true"></span></div>
-    <div class="optrow"><span class="lb" id="diff-lbl">Difficulty</span><nav class="tabs small" id="diffs" aria-labelledby="diff-lbl"></nav></div>
+    <!-- house rule (consistency pass 2026-12-30): New at the left end of the difficulty row, then one status strip -->
+    <div class="optrow"><span class="lb" id="diff-lbl">Difficulty</span><div class="diffline"><button class="tab hs-new" id="new-btn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button><nav class="tabs small" id="diffs" aria-labelledby="diff-lbl"></nav></div></div>
 
-    <div class="status">
-      <div class="pill" title="Time"><span class="lbl"><i data-hi="timer"></i></span><b id="time">0:00</b></div>
-      <div class="pill best" id="best-pill"><span class="lbl">best</span><b id="best">–</b></div>
-      <div class="pill num"><span class="lbl" id="num-lbl">solved</span><b id="num">0</b></div>
-    </div>
+    <div class="hs-strip" id="status"><div class="hs-left"><span class="hs-chip" id="num"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
     </div>
 
     <main class="board-wrap" id="board-wrap">
@@ -56,10 +54,9 @@
     <div class="side side-r">
     <div class="wallart wallart-b" aria-hidden="true"></div>
     <div class="controls">
-      <button class="btn" id="undo-btn"><i data-hi="undo"></i> Undo</button>
-      <button class="btn" id="hint-btn"><i data-hi="hint"></i> Hint</button>
-      <button class="btn" id="restart-btn">Restart</button>
-      <button class="btn" id="new-btn">New puzzle</button>
+      <button class="btn" id="undo-btn"><i data-hi="undo"></i>Undo</button>
+      <button class="btn" id="hint-btn"><i data-hi="hint"></i>Hint</button>
+      <button class="btn" id="restart-btn"><i data-hi="restart"></i>Restart</button>
     </div>
     <p class="hint" id="hint" aria-live="polite"></p>
     </div>
@@ -91,11 +88,18 @@
     <label class="toggle"><input type="checkbox" id="opt-sound"> <span>Sound<small>Soft little sounds as you play.</small></span></label>
     <label class="toggle"><input type="checkbox" id="opt-mirror"> <span>Mirror helper<small>Filling a square also fills its match on the other side of the face.</small></span></label>
     <label class="toggle"><input type="checkbox" id="opt-mistakes"> <span>Show missing twins<small>A pink dot marks a square with no twin straight across its face: another monster is in the way, or the twin would be off the board.</small></span></label>
-    <form method="dialog"><button class="btn primary">Done</button></form>
+    <form method="dialog" id="settings-done"><button class="btn primary">Done</button></form>
+  </dialog>
+
+  <dialog id="new-ask" class="sheet ask">
+    <h2>Start a new puzzle?</h2>
+    <p>This board will be cleared away.</p>
+    <form method="dialog" class="ask-btns"><button class="btn" value="no">Keep playing</button><button class="btn primary" value="yes">New puzzle</button></form>
   </dialog>
 
   <script src="../house/js/house-kit.js?v=20261229care"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="js/art.js?v=20261229fixc"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
   <script src="js/winsound.js?v=20261224win"></script>
