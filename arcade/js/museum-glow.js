@@ -188,7 +188,7 @@ function woodPlant(gold) {
   let flutes = ""; [-6, -2, 2, 6].forEach((fx) => { flutes += `<path d="M${fx},-14 L${r1(fx * .76)},-1" stroke="${D}" stroke-width="1.3" stroke-linecap="round"/>`; });
   return `<g transform="translate(0 -1)">
     <path d="M-1.6,-16 C-3,-20 -5,-22 -7,-23 M1.6,-16 C3,-19 5,-21 7,-22" fill="none" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/><path d="M-1.6,-16 C-3,-20 -5,-22 -7,-23 M1.6,-16 C3,-19 5,-21 7,-22" fill="none" stroke="${D}" stroke-width="1.6" stroke-linecap="round"/>
-    ${leaf("translate(-5 -18) rotate(-72)", 23, 8, .55)}${leaf("translate(5 -18) rotate(70)", 22, 7.6, .55)}${leaf("translate(0 -17)", 28, 10.5, .58)}
+    ${leaf("translate(-4 -17) rotate(-58)", 18, 6.6, .5)}${leaf("translate(5 -15) rotate(62)", 14, 5.4, .45)}${leaf("translate(1 -17) rotate(10)", 29, 10.5, .58)}
     <path d="${pot}" fill="${M}"/><path d="M4,-15 L11,-15 L8,0 L3,0 Z" fill="${D}" opacity=".55"/>${flutes}<path d="${pot}" fill="none" ${S(1.8)}/>
     <rect x="-13" y="-18.5" width="26" height="5" rx="2" fill="${M}" ${S(1.7)}/><path d="M-10.5,-16.8 H2" stroke="${L1}" stroke-width="1.3" stroke-linecap="round"/>
   </g>`;
@@ -400,7 +400,7 @@ function jazzDoor(x0, x1, top, bot) {
     <path d="${archD(x0, x1, top, bot)}" fill="none" ${S(2.4)}/>
     <circle cx="${cx}" cy="${r1(top + r + 4)}" r="${r1(r * .62)}" fill="#f6cf8a" ${S(1.8)}/>${note(r1(cx - 1.4), r1(top + r + 8.6), .62)}
     <circle cx="${r1(x1 - 5)}" cy="${r1(bot - (bot - top) * .36)}" r="1.9" fill="${GOLD}" ${S(1.1)}/>
-    <rect x="${r1(cx - 15)}" y="${top - 24}" width="30" height="13" rx="3.5" fill="${INK}"/><rect x="${r1(cx - 15)}" y="${top - 25.5}" width="30" height="13" rx="3.5" fill="${BRASS}" ${S(1.6)}/>${T(cx, top - 15.6, "JAZZ", 7.6, { ls: ".6" })}
+    <rect x="${r1(cx - 19)}" y="${top - 27}" width="38" height="16" rx="3.5" fill="${INK}"/><rect x="${r1(cx - 19)}" y="${top - 28.5}" width="38" height="16" rx="3.5" fill="${BRASS}" ${S(1.6)}/>${T(cx, top - 16.6, "JAZZ", 9.4, { ls: ".6" })}
     ${note(r1(cx + 13), top - 28, .5)}
     <rect x="${r1(x0 - 3)}" y="${bot - 2}" width="${w + 6}" height="6" rx="1.5" fill="${MARBLE}" ${S(1.8)}/>`;
 }

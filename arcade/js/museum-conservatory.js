@@ -19,7 +19,7 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  const W = 390, K = .5, INK = "#7a4e32", IRON = "#f3ead6", IRON2 = "#ddd0b4", BRASS = "#e8c069", GOLD = "#e0b04a";
+  const W = 390, K = .5, INK = "#7a4e32", IRON = "#4f6f5f", IRON2 = "#7f9e8c", BRASS = "#e8c069", GOLD = "#e0b04a";
   const FONT = 'ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", "Segoe UI", system-ui, sans-serif';
   const S = (w = 2.2) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
   const n1 = (v) => Math.round(v * 10) / 10;
@@ -30,8 +30,8 @@
     { id: "pond", name: "Pond", sign: "WATER GARDEN" },
     { id: "floor", name: "Floor", sign: "FOREST FLOOR" },
     { id: "under", name: "Understory", sign: "UNDERSTORY" },
-    { id: "canopy", name: "Canopy", sign: "CANOPY" },
     { id: "dry", name: "Dry house", sign: "DRY HOUSE" },
+    { id: "canopy", name: "Canopy", sign: "CANOPY" },
   ];
   const ROWS = {
     pond: [["waterlily"]],
@@ -40,6 +40,7 @@
     canopy: [["orchid", "bromeliad", "jadevine", "staghorn"], ["pearls", "tillandsia", "ghostorchid", "spanishmoss", "pothos"]],
     dry: [["saguaro"]],
   };
+  const ZK = { pond: 1.4, dry: 1.2 }, kz = (z) => K * (ZK[z] || 1);
   const X0 = 16, X1 = W - 16, ROOMW = X1 - X0, PACK = .74;   // a plant takes about this much of its box's width in a row
 
   // ---------------- the drawings, as pictures (one still image each: cheap to scroll) ----------------
@@ -59,9 +60,8 @@
     const byZone = {}; ZONES.forEach((z) => { byZone[z.id] = []; });
     list.forEach((it) => { if (byZone[it.zone]) byZone[it.zone].push(it.id); });
     const have = new Set(list.map((it) => it.id)), hang = (id) => !!(window.PLANTS.get(id) || {}).hang;
-    const width = (id) => boxOf(id)[0] * K * PACK;
     const out = {};
-    ZONES.forEach((z) => {
+    ZONES.forEach((z) => { const width = (id) => boxOf(id)[0] * kz(z.id) * PACK;
       const rows = (ROWS[z.id] || []).map((r) => r.filter((id) => have.has(id) && byZone[z.id].includes(id)));
       const placed = new Set([].concat(...rows)), rest = [];
       byZone[z.id].filter((id) => !placed.has(id)).forEach((id) => {   // the rest: a hand row with room first
@@ -76,19 +76,19 @@
     return out;
   }
   // the heights, top to bottom: the dome, then the zones from the Dry House down to the pond, then the floor
-  const DOME = 330, SIGN = 40, BASE = 70;
+  const DOME = 300, SIGN = 40, BASE = 70;
   function measure(list) {
     const rows = layout(list), zones = [], spots = {};
     let y = DOME;
     ZONES.slice().reverse().forEach((z) => {
       const zr = rows[z.id].slice().reverse();   // top row first
-      const z0 = y; y += SIGN;
+      const z0 = y; y += SIGN; const K = kz(z.id);
       if (zr.length && z.id !== "canopy" && z.id !== "pond") y += Math.max(0, ...zr[0].map((id) => boxOf(id)[1] * K)) * .2;   // the top row's tops clear the sign
       const rs = zr.map((ids) => {
         const hs = ids.map((id) => boxOf(id)[1] * K), stand = ids.filter((id) => !window.PLANTS.get(id).hang), hangs = ids.filter((id) => window.PLANTS.get(id).hang);
         const hS = Math.max(0, ...stand.map((id) => boxOf(id)[1] * K)), hH = Math.max(0, ...hangs.map((id) => boxOf(id)[1] * K));
         const lap = z.id === "canopy" || z.id === "pond" ? 1 : .8;
-        const h = Math.max(64, hS * lap + (z.id === "pond" ? 10 : 20), hH + 34);
+        const h = Math.max(z.id === "pond" ? 170 : 64, hS * lap + (z.id === "pond" ? 30 : 20), hH + 34);
         const r = { ids, y0: y, y1: y + h, hasHang: hangs.length > 0 }; y += h;
         // left to right, spread evenly
         const ws = ids.map((id) => boxOf(id)[0] * K * PACK), free = ROOMW - ws.reduce((a, b) => a + b, 0), gap = free / (ids.length + 1);
@@ -114,8 +114,9 @@
   }
   // a seeded random, so the scenery is the same on every visit
   function rnd(seed) { let s = seed % 2147483647 || 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
-  const TINT = { dry: ["#f4e2c2", "#efd8b0"], canopy: ["#dcece4", "#d2e6dc"], under: ["#d3e6db", "#c9dfd2"], floor: ["#cbdfd1", "#c1d8c8"], pond: ["#c8dcd6", "#bdd4ce"] };
-  const BACKG = { dry: ["#e6cf9e", "#d8bf8a"], canopy: ["#b6d2bb", "#a7c8ad"], under: ["#a9c9ae", "#99bea0"], floor: ["#9cc0a1", "#8fb595"], pond: ["#a3c4b4", "#94b9a8"] };
+  // light at the top, shade at the bottom: pale gold-green canopy, the sandy gallery, then deeper greens down to the pond
+  const TINT = { canopy: ["#eef3dc", "#e4edd0"], dry: ["#f4e2c2", "#efd8b0"], under: ["#d4e6d2", "#c9dfc8"], floor: ["#bcd6be", "#b1ceb4"], pond: ["#b5d0c6", "#a9c7bc"] };
+  const BACKG = { canopy: ["#c9dcb4", "#bcd3a6"], dry: ["#e6cf9e", "#d8bf8a"], under: ["#a9c9a6", "#9bbf98"], floor: ["#8fb592", "#84ab88"], pond: ["#a3c4b4", "#94b9a8"] };
 
   function scene(M, o) {
     const H = M.H, R = rnd(4242); let s = "";
@@ -125,13 +126,13 @@
       // a few panes a shade deeper (scattered, never in stripes)
       });
     // the glass's iron: slim mullions and transoms, faint (it is glass, not a pattern)
-    let mull = ""; for (let x = 12; x <= W - 12; x += 91.5) mull += `M${x},${DOME - 20} V${H - BASE} `;
-    for (let y = DOME + 150; y < H - BASE; y += 150) mull += `M12,${y} H${W - 12} `;
-    s += `<path d="${mull}" stroke="${IRON}" stroke-width="1.8" opacity=".55"/>`;
+    let mull = ""; for (let x = 12 + 45.75; x < W - 12; x += 45.75) mull += `M${n1(x)},${DOME} V${H - BASE} `;
+    for (let y = DOME + 64; y < H - BASE; y += 64) mull += `M12,${y} H${W - 12} `;
+    s += `<path d="${mull}" stroke="${IRON}" stroke-width="1.4" opacity=".32"/>`;
     // the dome
     s += dome();
     // the light pouring down from the dome (flat pale shafts)
-    s += `<path d="M120,150 L196,150 L330,${DOME + 900} L190,${DOME + 900} Z M230,160 L262,160 L390,${DOME + 620} L340,${DOME + 700} Z M60,190 L92,182 L120,${DOME + 640} L40,${DOME + 600} Z" fill="#fff6d6" opacity=".3"/>`;
+    s += `<path d="M120,150 L196,150 L340,${DOME + 1100} L190,${DOME + 1100} Z M230,160 L262,160 L390,${DOME + 620} L340,${DOME + 700} Z M60,190 L92,182 L120,${DOME + 640} L40,${DOME + 600} Z" fill="#fff3c8" opacity=".42"/>`;
     // the zones: back leaves, beds, signs
     M.zones.forEach((z) => { s += zoneArt(z, M, o, R); });
     // the iron frame over it all: columns at both sides with capitals at each zone line, and girders with brackets
@@ -142,32 +143,31 @@
   }
 
   function dome() {
-    const cx = W / 2, r = 205, cy = DOME - 10;
+    const cx = W / 2, r = 205, cy = DOME - 10, RY = .95;
     // outside: the sky and two flat clouds
     let s = `<path d="M-40,60 h80 M300,40 h70" stroke="#e8f3f5" stroke-width="10" stroke-linecap="round"/><path d="M-10,96 h60 M320,80 h50" stroke="#e8f3f5" stroke-width="7" stroke-linecap="round"/>`;
-    const D = `M${cx - r},${cy} A${r},${r * .82} 0 0 1 ${cx + r},${cy} Z`;
+    const D = `M${cx - r},${cy} A${r},${r * RY} 0 0 1 ${cx + r},${cy} Z`;
     s += `<path d="${D}" fill="#e4f1ee"/>`;
+    // the panes between the ribs, in two soft tones of glass
+    let panes = ""; for (let i = 0; i < 12; i++) { const a0 = Math.PI * i / 12, a1 = Math.PI * (i + 1) / 12, P = (a, k) => `${n1(cx - Math.cos(a) * r * k)},${n1(cy - Math.sin(a) * r * RY * k)}`;
+      panes += `<path d="M${cx},${n1(cy - r * RY + 22)} L${P(a0, 1)} L${P(a1, 1)} Z" fill="${i % 2 ? "#d6ebe6" : "#e9f4ef"}"/>`; }
+    s += `<clipPath id="cvDome0"><path d="${D}"/></clipPath><g clip-path="url(#cvDome0)">${panes}</g>`;
     // the ribs, fanning from the lantern
-    let ribs = ""; for (let i = 1; i < 12; i++) { const a = Math.PI * i / 12; ribs += `M${cx},${cy - r * .82 + 22} L${n1(cx - Math.cos(a) * r)},${n1(cy - Math.sin(a) * r * .82)} `; }
-    const rings = [.45, .72].map((k) => `M${n1(cx - r * k)},${cy - .5} A${n1(r * k)},${n1(r * .82 * k)} 0 0 1 ${n1(cx + r * k)},${cy - .5}`).join(" ");
+    let ribs = ""; for (let i = 1; i < 12; i++) { const a = Math.PI * i / 12; ribs += `M${cx},${cy - r * RY + 22} L${n1(cx - Math.cos(a) * r)},${n1(cy - Math.sin(a) * r * RY)} `; }
+    const rings = [.45, .72].map((k) => `M${n1(cx - r * k)},${cy - .5} A${n1(r * k)},${n1(r * RY * k)} 0 0 1 ${n1(cx + r * k)},${cy - .5}`).join(" ");
     s += `<clipPath id="cvDome"><path d="${D}"/></clipPath><g clip-path="url(#cvDome)">
       <path d="M${cx - 60},0 L${cx - 10},0 L${cx + 70},${cy} L${cx - 10},${cy} Z M${cx + 40},0 L${cx + 62},0 L${cx + 150},${cy} L${cx + 112},${cy} Z" fill="#f6fbf7" opacity=".8"/>
-      <path d="${ribs}" stroke="${INK}" stroke-width="4.6" stroke-linecap="round"/><path d="${ribs}" stroke="${IRON}" stroke-width="2.4" stroke-linecap="round"/>
-      <path d="${rings}" fill="none" stroke="${INK}" stroke-width="4.2"/><path d="${rings}" fill="none" stroke="${IRON}" stroke-width="2.2"/></g>
-      <path d="${D}" fill="none" stroke="${INK}" stroke-width="6.4"/><path d="${D}" fill="none" stroke="${IRON}" stroke-width="3.4"/>`;
+      <path d="${ribs}" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="${ribs}" stroke="${IRON}" stroke-width="4.2" stroke-linecap="round"/>
+      <path d="${rings}" fill="none" stroke="${INK}" stroke-width="6.4"/><path d="${rings}" fill="none" stroke="${IRON}" stroke-width="3.8"/></g>
+      <path d="${D}" fill="none" stroke="${INK}" stroke-width="9"/><path d="${D}" fill="none" stroke="${IRON}" stroke-width="5.6"/>`;
     // the lantern on top, with its brass finial
-    const ly = cy - r * .82;
+    const ly = cy - r * RY;
     s += `<path d="M${cx - 22},${ly + 8} V${ly - 14} Q${cx},${ly - 34} ${cx + 22},${ly - 14} V${ly + 8} Z" fill="#e4f1ee" ${S(2.4)}/>
       <path d="M${cx - 8},${ly + 6} V${ly - 14} M${cx + 8},${ly + 6} V${ly - 14} M${cx - 22},${ly - 6} H${cx + 22}" stroke="${IRON2}" stroke-width="2"/>
       <path d="M${cx - 26},${ly - 12} Q${cx},${ly - 40} ${cx + 26},${ly - 12}" fill="none" ${S(3)}/><path d="M${cx},${ly - 30} V${ly - 46}" ${S(3)}/><circle cx="${cx}" cy="${ly - 49}" r="4.2" fill="${BRASS}" ${S(1.8)}/>
       <path d="M${cx - 26},${ly + 8} H${cx + 26}" ${S(3)}/>`;
     // the sun, peeping in at the top right (a plaything: tap it)
     s += `<g class="cv-sun"><circle cx="338" cy="58" r="20" fill="#ffd97a" ${S(2.2)}/>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = Math.PI * i / 4; return `<path d="M${n1(338 + Math.cos(a) * 27)},${n1(58 + Math.sin(a) * 27)} L${n1(338 + Math.cos(a) * 34)},${n1(58 + Math.sin(a) * 34)}" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`; }).join("")}</g>`;
-    // two palms reaching up into the dome from the sides (flat, behind), and vines trailing from the ring beam
-    const crown = (x, y, sd) => [[-150, 70], [-120, 80], [-90, 70], [-60, 78], [-30, 66], [-170, 54], [-10, 52]].map(([a, L]) => { const t = (sd > 0 ? a : -180 - a) * Math.PI / 180, x1 = x + Math.cos(t) * L, y1 = y + Math.sin(t) * L * .8;
-      return backLeaf(x, y, (Math.atan2(y1 - y, x1 - x) * 180 / Math.PI), L, 10, "#9cc3a2"); }).join("");
-    s += `<g clip-path="url(#cvDome)"><path d="M40,${cy} C44,${cy - 60} 52,${cy - 110} 64,${cy - 150}" fill="none" stroke="#b39876" stroke-width="7" stroke-linecap="round"/>${crown(64, cy - 150, 1)}
-      <path d="M${W - 36},${cy} C${W - 40},${cy - 50} ${W - 48},${cy - 90} ${W - 58},${cy - 124}" fill="none" stroke="#b39876" stroke-width="6" stroke-linecap="round"/>${crown(W - 58, cy - 124, -1)}</g>`;
     let vn = ""; [[70, 60], [150, 90], [250, 74], [330, 52]].forEach(([x, L]) => { let d = `M${x},${cy + 8}`; for (let y = 0; y < L; y += 14) d += ` q${y % 28 ? 5 : -5},7 0,14`; vn += `<path d="${d}" fill="none" stroke="#5f8a46" stroke-width="2.2" stroke-linecap="round"/>`;
       for (let y = 10; y < L; y += 14) vn += `<path transform="translate(${x + ((y / 14) % 2 ? 4 : -4)} ${cy + 8 + y}) rotate(${(y / 14) % 2 ? -40 : 40})" d="M0,0 C4,-3 6,-8 0,-12 C-6,-8 -4,-3 0,0Z" fill="#6e9a52" ${S(1.2)}/>`; });
     // the dome's foot: the ring beam the glasshouse hangs from
@@ -262,7 +262,7 @@
   // the white iron frame: two columns, a girder with brackets at every zone line
   function frame(M) {
     let s = "";
-    const col = (x) => `<rect x="${x - 6}" y="${DOME}" width="12" height="${M.H - BASE - DOME}" fill="${IRON}" ${S(2.2)}/><path d="M${x - 2},${DOME + 4} V${M.H - BASE - 4}" stroke="#fffaf0" stroke-width="1.6" opacity=".9"/>`;
+    const col = (x) => `<rect x="${x - 6}" y="${DOME}" width="12" height="${M.H - BASE - DOME}" fill="${IRON}" ${S(2.2)}/><path d="M${x - 2},${DOME + 4} V${M.H - BASE - 4}" stroke="${IRON2}" stroke-width="2" opacity=".9"/>`;
     s += col(6) + col(W - 6);
     M.zones.forEach((z, i) => { if (z.id === "pond") return; const y = z.y1;
       s += `<rect x="0" y="${y - 4}" width="${W}" height="8" fill="${IRON}" ${S(2.2)}/>`;
