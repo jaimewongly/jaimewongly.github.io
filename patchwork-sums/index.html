@@ -18,49 +18,35 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 9 H24 C24 19 21 25 14.5 25 C8 25 5 19 5 9Z' fill='%23fffdf8' stroke='%237a4e32' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M7.6 12.6 H21.4' fill='none' stroke='%23e0b040' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='14.5' cy='18.4' r='2.8' fill='%23ae4650'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
   <link rel="stylesheet" href="css/style.css?v=20261229glow" />
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224" />
 </head>
 <body>
-  <!-- ============ MENU ============ -->
-  <main id="menu" class="screen">
-    <header class="hf">
-      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="howBtn" aria-label="How to play" title="How to play">?</button></div>
-      <h1 class="hf-plate"><span class="hf-name" id="gameName">Teatime Sums</span><span class="hf-tag">Killer Sudoku over tea</span><span class="hf-orn mascot" aria-hidden="true"></span></h1>
-      <div class="hf-side hf-r"><button class="hf-btn" id="soundBtnMenu" aria-label="Sound on or off" title="Sound"></button></div>
-    </header>
-
-    <!-- the top: just the blend (the difficulty), like Little Constellations (endless only, 2026-12-27) -->
-    <nav class="levels" id="levels" aria-label="Blend (difficulty)"></nav>
-    <section class="panel" aria-label="Play">
-      <div id="endlessPanel">
-        <div class="stats"><div class="stat"><b id="eSolved">0</b><i>solved</i></div><div class="stat"><b id="eBest">–</b><i>best time</i></div></div>
-        <button class="endless" id="endlessBtn"><span id="endlessTitle">Play a new puzzle</span><span class="sub" id="endlessSub"></span></button>
-        <button class="carry" id="carryBtn" hidden>Carry on with the one you started</button>
-        <p class="panel-note">Every puzzle is brand new, with one answer you can reach by logic.</p>
-      </div>
-    </section>
-
-    <footer class="menu-foot">
-      <button class="ghost" id="rowColBtn">Highlight row &amp; column: on</button>
-    </footer>
-    <div class="scene scene-menu" aria-hidden="true"></div>
-  </main>
-
   <!-- ============ PLAY ============ -->
-  <main id="play" class="screen hidden">
-    <header class="hf hf-play">
-      <div class="hf-side hf-l"><button class="hf-btn" id="backBtn" aria-label="Back to menu" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="hf-btn" id="helpBtn2" aria-label="How to play" title="How to play">?</button></div>
-      <h1 class="hf-plate"><span class="hf-name" id="playTitle">Mint #1</span><span class="hf-tag"><span id="timer">0:00</span></span></h1>
+  <main id="play" class="screen">
+    <header class="hf">
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="helpBtn2" aria-label="How to play" title="How to play">?</button></div>
+      <h1 class="hf-plate"><span class="hf-name" id="gameName">Teatime Sums</span><span class="hf-tag">Killer Sudoku over tea</span><span class="hf-orn mascot" aria-hidden="true"></span></h1>
       <div class="hf-side hf-r"><button class="hf-btn" id="soundBtn" aria-label="Sound on or off" title="Sound"><i data-hi="sound"></i></button></div>
     </header>
-
+    <!-- no menu screen since the consistency pass (2026-12-30): the blends stay at the top while she plays, like Dim
+         Sums. A tap opens that blend's own puzzle just as she left it, or a fresh one; New (first in the row) makes a
+         fresh one and asks first when the board has numbers on it. Then the house status strip with the clock. -->
+    <div class="pickers">
+      <div class="row2">
+        <button class="newbtn hs-new" id="newBtn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
+        <div class="seg" id="levels" role="radiogroup" aria-label="Blend (difficulty)"></div>
+      </div>
+      <div class="hs-strip"><div class="hs-left"><span class="hs-chip" id="solved"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
+    </div>
     <div class="play-area">
       <div class="board-wrap">
         <div class="board" id="board">
           <div class="cells" id="cells"></div>
           <svg class="cages" id="cageSvg" viewBox="0 0 900 900" preserveAspectRatio="none" aria-hidden="true"></svg>
         </div>
+        <div class="loading" id="loading" hidden></div>
       </div>
 
       <aside class="side">
@@ -74,14 +60,15 @@
 
         <div class="pad" id="pad"></div>
         <div class="tools">
-          <button class="tool" id="pencilBtn" aria-pressed="false"><span class="ico"><i data-hi="pencil"></i></span><span>Notes <b id="pencilState">off</b></span></button>
-          <button class="tool" id="eraseBtn"><span class="ico"><i data-hi="sponge"></i></span><span>Erase</span></button>
           <button class="tool" id="undoBtn"><span class="ico"><i data-hi="undo"></i></span><span>Undo</span></button>
           <button class="tool" id="hintBtn"><span class="ico"><i data-hi="hint"></i></span><span>Hint</span></button>
+          <button class="tool" id="restartBtn"><span class="ico"><i data-hi="restart"></i></span><span>Restart</span></button>
+          <button class="tool" id="pencilBtn" aria-pressed="false"><span class="ico"><i data-hi="pencil"></i></span><span>Notes <b id="pencilState">off</b></span></button>
+          <button class="tool" id="eraseBtn"><span class="ico"><i data-hi="sponge"></i></span><span>Erase</span></button>
           <button class="tool" id="checkBtn"><span class="ico"><i data-hi="check"></i></span><span>Check</span></button>
         </div>
         <div class="tools small">
-          <button class="tool" id="restartBtn">Start over</button>
+          <button class="tool" id="rowColBtn">Row &amp; column: on</button>
         </div>
       </aside>
     </div>
@@ -97,19 +84,29 @@
       <div class="btn-row">
         <button class="primary" id="nextBtn">Next puzzle</button>
         <button class="ghost" id="admireBtn">Admire it</button>
-        <button class="ghost" id="winMenuBtn">Menu</button>
       </div>
     </div>
   </div>
 
-  <!-- Start over asks first: a house sheet, not the browser's own confirm() -->
+  <!-- Restart asks first: a house sheet, not the browser's own confirm() -->
   <div class="overlay hidden" id="askOverlay">
     <div class="card ask" role="dialog" aria-modal="true" aria-labelledby="askTitle">
       <h2 id="askTitle">Start this puzzle over?</h2>
       <p>Your numbers and notes will be cleared. Undo can bring them back.</p>
       <div class="btn-row">
         <button class="ghost" id="askNo">Keep going</button>
-        <button class="primary" id="askYes">Start over</button>
+        <button class="primary" id="askYes">Restart</button>
+      </div>
+    </div>
+  </div>
+  <!-- New with numbers on the board asks first too -->
+  <div class="overlay hidden" id="newOverlay">
+    <div class="card ask" role="dialog" aria-modal="true" aria-labelledby="newTitle">
+      <h2 id="newTitle">Start a new puzzle?</h2>
+      <p>This puzzle and its numbers will be put away.</p>
+      <div class="btn-row">
+        <button class="ghost" id="newNo">Keep going</button>
+        <button class="primary" id="newYes">New puzzle</button>
       </div>
     </div>
   </div>
@@ -124,13 +121,14 @@
         <li>Try <b>Notes</b> to pencil in maybe-numbers, and tap a square to see the sums its cage can make. Clashes turn red, and <b>Undo</b> is always there.</li>
       </ul>
       <p class="keys">Keys: 1–9 to fill · N for notes · arrows to move · Backspace to erase</p>
-      <div class="btn-row"><button class="primary" id="howClose">Let's play!</button></div>
+      <div class="btn-row how-foot"><button class="primary" id="howClose">Let's play!</button></div>
     </div>
   </div>
 
 
   <script src="../house/js/house-kit.js?v=20261229care"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="js/gen.js?v=20261229cap"></script>
   <script src="../house/js/props.js?v=20261229fix"></script>
   <script src="js/theme.js?v=20261230tidyb"></script>

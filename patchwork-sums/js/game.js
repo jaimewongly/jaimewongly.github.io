@@ -44,7 +44,6 @@
   let sel = 40;
   let pencil = false;
   let seconds = 0;
-  let timerId = null;
   let won = false;
   let flags = new Set(), flagTimer = 0;   // squares Check or Hint has circled for a moment
   let hinted = -1, hints = 0, tip = "";    // the square a hint just filled, hints used on this puzzle, the bear's message
@@ -94,27 +93,27 @@
     if (goodP(p) && WANT[lv] && (!extra || stash(lv).length < WANT[lv])) setStash(lv, stash(lv).concat([p]));
     if (waitingFor === lv && goodP(p)) {
       waitingFor = null;
-      if (!$("menu").classList.contains("hidden") && level === lv) openEndless(lv, true);
-      else renderEndless();
-    } else if (!$("menu").classList.contains("hidden")) renderEndless();
+      if (level === lv) openEndless(lv, true);
+    }
     if (!extra) fill();
   }
-  function renderEndless() {
-    const e = E(level), wait = waitingFor === level, L = LEVELS.find((x) => x.key === level);
-    const btn = $("endlessBtn");
-    btn.classList.toggle("waiting", wait);
-    const started = goodP(e.cur) && store.get("save-endless-" + level, null);
-    $("endlessTitle").textContent = wait ? T.making : `Play a new ${L ? L.name : ""} ${T.puzzleWord}`;
-    $("endlessSub").textContent = wait ? (level === "expert" || level === "master" ? "The trickiest ones can take a minute or two the first time" : "Just a moment") : "";
-    $("carryBtn").hidden = wait || !started;
-    $("eSolved").textContent = e.n || 0; $("eBest").textContent = e.best ? fmt(e.best) : "–";
+  // while a fresh puzzle is brewing, the board makes way for a little note (the blends stay, so she can switch)
+  function showWaiting() {
+    endWinShow(); save();
+    cur = null; won = false; clock.reset(0); clock.best = null;
+    syncLevels();
+    $("winOverlay").classList.add("hidden");
+    $("play").classList.add("waiting");
+    $("loading").textContent = T.making + (level === "expert" || level === "master" ? " The trickiest ones can take a minute or two the first time." : "");
+    $("loading").hidden = false;
     fill();
   }
   function openEndless(lv, fresh) {
     const e = E(lv);
+    if (lv !== waitingFor) waitingFor = null;
     if (fresh || !goodP(e.cur)) {
       const s = stash(lv);
-      if (!s.length) { waitingFor = lv; renderEndless(); return; }
+      if (!s.length) { waitingFor = lv; showWaiting(); return; }
       e.cur = s.shift(); setStash(lv, s);
       store.del("save-endless-" + lv);
       setE(lv, e);
@@ -129,24 +128,38 @@
     return m + ":" + String(r).padStart(2, "0");
   }
 
-  // the menu: just the blend (the difficulty) to pick, then play (endless only, like Little Constellations)
-  function renderMenu() {
-    const lv = $("levels");
-    lv.innerHTML = "";
+  // the top: the five blends (the difficulty), always there while she plays (consistency pass, 2026-12-30: no menu
+  // screen). A tap keeps the puzzle she is on, just as it is, and opens that blend's own puzzle where she left it,
+  // or a fresh one; nothing is lost, so nothing needs asking.
+  function syncLevels() {
+    const box = $("levels");
+    box.innerHTML = "";
     LEVELS.forEach((L) => {
-      // from Chamomile up the maker never leaves a one-square cage (js/gen.js classify), so the grid starts empty
-      const noGivens = L.key !== "easy";
       const b = document.createElement("button");
-      b.className = "level" + (L.key === level ? " on" : "");
-      b.innerHTML = `<span class="em">${T.icon(L.em)}</span><span class="nm">${L.name}</span><span class="df">${L.diff}</span>${noGivens ? `<span class="ng">${T.noGivens}</span>` : ""}`;
+      b.className = L.key === level ? "on" : "";
+      b.innerHTML = `${L.name}<small>${L.diff}</small>`;
       b.setAttribute("aria-pressed", L.key === level);
-      b.onclick = () => { level = L.key; store.set("level", level); renderMenu(); };
-      lv.appendChild(b);
+      b.onclick = () => switchTo(L.key);
+      box.appendChild(b);
     });
-    $("soundBtnMenu").innerHTML = HOUSE_ICONS.svg(Sound.on ? "sound" : "sound-off");
-    document.querySelectorAll(".scene-menu").forEach((el) => { el.innerHTML = T.scene(level, true); });   // the chosen blend's tin on the counter
-    renderEndless();
+    HOUSE_STATUS.chip($("solved"), [["Solved", E(level).n || 0]]);
   }
+  function switchTo(lv) {
+    if (lv === level && (cur || waitingFor === lv)) return;
+    endWinShow(); save();
+    level = lv; store.set("level", level);
+    closeNew();
+    openEndless(lv, false);
+  }
+  // New: a fresh puzzle of this blend; a board with numbers or notes on it asks first
+  const underWay = () => cur && !won && (vals.some((v) => v) || notes.some((v) => v));
+  function askNew() {
+    if (waitingFor === level) return;
+    if (underWay()) { $("newOverlay").classList.remove("hidden"); $("newNo").focus(); }
+    else openEndless(level, true);
+  }
+  function closeNew() { $("newOverlay").classList.add("hidden"); }
+  function newNow() { closeNew(); openEndless(level, true); }
 
   // ---------- board building ----------
   // Every cage is a patch in one of FOUR tints. Two cages that share a side never get the same tint (a map can
@@ -319,12 +332,13 @@
     clearTimeout(flagTimer); flags.clear(); hinted = -1; tip = "";
     Sound.stopWin();
     sel = saved && saved.s != null ? saved.s : 40;
-    const L = LEVELS.find((x) => x.key === lv);
-    $("playTitle").innerHTML = `${T.icon(L.em)} ${L.name} ${T.icon("endless")} ${(E(lv).n || 0) + 1}`;
+    level = lv;
+    syncLevels();
+    clock.best = E(lv).best || null;   // this blend's best time (the same save as before)
+    $("play").classList.remove("waiting"); $("loading").hidden = true;
+    $("winOverlay").classList.add("hidden");
     // the win card shows this blend's own tea things: its tin beside a steaming china cup (friends stay off the win cards)
     $("winEmoji").innerHTML = T.winArt(lv);
-    $("menu").classList.add("hidden");
-    $("play").classList.remove("hidden");
     buildBoard();
     render();
     startTimer();
@@ -336,27 +350,11 @@
     store.set("save-" + sk(), { v: vals, n: notes, t: seconds, s: sel, h: hints, id: cur.solution.join("").slice(0, 27) });
   }
 
-  function startTimer() {
-    clearInterval(timerId);
-    $("timer").textContent = fmt(seconds);
-    timerId = setInterval(() => {
-      if (document.hidden || won || !$("howOverlay").classList.contains("hidden")) return;
-      seconds++;
-      $("timer").textContent = fmt(seconds);
-      if (seconds % 5 === 0) save();
-    }, 1000);
-  }
-
-  function toMenu() {
-    endWinShow();
-    save();
-    clearInterval(timerId);
-    $("play").classList.add("hidden");
-    $("winOverlay").classList.add("hidden");
-    $("menu").classList.remove("hidden");
-    history.replaceState(null, "", location.pathname);
-    renderMenu();
-  }
+  // the house clock (house-clock.js): it pauses by itself while the tab is hidden or How to play / an ask is open,
+  // and the arcade's "Show the clock" switch can hide it; the seconds are still saved with the board (t)
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), pauseSel: "#howOverlay, #askOverlay, #newOverlay",
+    onTick: (s) => { if (won || !cur) return; seconds = s; if (s % 5 === 0) save(); } });
+  function startTimer() { clock.reset(seconds); clock.start(); }
 
   // ---------- actions ----------
   function pushUndo() {
@@ -450,8 +448,7 @@
     if (won) return;
     pushUndo();
     quiet(); flags.clear();
-    vals.fill(0); notes.fill(0);
-    seconds = 0;
+    vals.fill(0); notes.fill(0);   // the clock carries on (house rule: Restart keeps the time, New starts it at 0:00)
     Sound.buzz("light");
     render(); save();
   }
@@ -500,13 +497,14 @@
   function checkWin() {
     if (vals.some((v, i) => v !== cur.solution[i])) return;
     won = true;
-    clearInterval(timerId);
+    seconds = clock.stop();
     clearTimeout(flagTimer); flags.clear(); tip = "";
     const e = E(cur.level), firstBest = !e.best || seconds < e.best;
     if (firstBest) e.best = seconds;
     e.n = (e.n || 0) + 1; e.cur = null;
     setE(cur.level, e);
     store.del("save-" + sk());
+    clock.best = e.best; HOUSE_STATUS.chip($("solved"), [["Solved", e.n]]);
     sel = null;
     render();
     // the finish: the numbers hop in a sweep across the board, then the cuckoo clock chimes, and stars and confetti
@@ -533,14 +531,14 @@
     // the cuckoo clock (js/cuckoo.js) drops in at the top of the board and rocks to the chime; on the hour bell
     // the bird springs out and the stars and confetti burst with it; the card opens once the clock has hopped
     // away, and the rain falls on behind it
-    const clock = window.Cuckoo.run({ board, chimeAt: 1500 });
+    const cuckoo = window.Cuckoo.run({ board, chimeAt: 1500 });
     winLater(1500, chime);
-    winLater(clock.hourAt, () => burst(clock.door()));
+    winLater(cuckoo.hourAt, () => burst(cuckoo.door()));
     // haptics along the clock's own moments (the chime's beats and the heavy hour bell are in Sound.play("win")):
     // it lands on the board, the bird bows "cuck" and "oo", the doors snap shut
-    winLater(clock.landAt, () => { Sound.buzz("medium"); Sound.play("land"); });   // and a soft wooden thump to hear
-    [clock.cuckAt, clock.ooAt, clock.shutAt].forEach((at) => winLater(at, () => { Sound.buzz("light"); if (at === clock.shutAt) Sound.play("shut"); }));   // the doors click as they shut
-    winLater(clock.end, openCard);
+    winLater(cuckoo.landAt, () => { Sound.buzz("medium"); Sound.play("land"); });   // and a soft wooden thump to hear
+    [cuckoo.cuckAt, cuckoo.ooAt, cuckoo.shutAt].forEach((at) => winLater(at, () => { Sound.buzz("light"); if (at === cuckoo.shutAt) Sound.play("shut"); }));   // the doors click as they shut
+    winLater(cuckoo.end, openCard);
     winSkip = () => {
       chime();
       board.classList.add("skipped");   // the finish jumps to its end
@@ -923,7 +921,7 @@
   // clear of the button: lower the strip a little (the counter is thick enough to lose some), and if that is not
   // enough, leave the wall pieces out and show only the counter.
   function fitScene() {
-    const el = document.querySelector(".scene-play"), svg = el && el.querySelector("svg"), btn = $("restartBtn");
+    const el = document.querySelector(".scene-play"), svg = el && el.querySelector("svg"), btn = $("rowColBtn");
     if (!svg || !btn || getComputedStyle(el).display === "none") return;
     el.style.removeProperty("--drop"); el.classList.remove("tight", "tighter");
     const r = svg.getBoundingClientRect(), k = r.height / 210, wallTop = r.top + 72 * k, under = btn.getBoundingClientRect().bottom + 4;
@@ -949,10 +947,10 @@
   }
 
   document.addEventListener("keydown", (e) => {
-    // Escape closes How to play on the menu too
     if (!$("howOverlay").classList.contains("hidden")) { if (e.key === "Escape") { $("howOverlay").classList.add("hidden"); store.set("seenHow", true); } return; }
     if (!$("askOverlay").classList.contains("hidden")) { if (e.key === "Escape") closeAsk(); return; }
-    if ($("play").classList.contains("hidden")) return;
+    if (!$("newOverlay").classList.contains("hidden")) { if (e.key === "Escape") closeNew(); return; }
+    if (!cur) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); doUndo(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const m = /^Digit([1-9])$/.exec(e.code) || /^Numpad([1-9])$/.exec(e.code);
@@ -971,7 +969,6 @@
   function toggleSound() {
     const on = Sound.toggle();
     $("soundBtn").innerHTML = HOUSE_ICONS.svg(on ? "sound" : "sound-off");
-    $("soundBtnMenu").innerHTML = HOUSE_ICONS.svg(on ? "sound" : "sound-off");
   }
 
   function applyTheme() {
@@ -979,7 +976,7 @@
     document.querySelector(".mascot").innerHTML = T.ornament;   // the little teacup on the title plate's corner
     document.querySelector("#winOverlay h2").textContent = T.winHeading;
     $("buddy").innerHTML = T.mascot("h");                        // the helper: Jingles, beside her speech bubble
-    document.querySelectorAll(".scene").forEach((el) => { el.innerHTML = T.scene(level, el.classList.contains("scene-menu")); });
+    document.querySelectorAll(".scene").forEach((el) => { el.innerHTML = T.scene(level); });
     $("howClose").textContent = T.howClose;
     const icon = document.querySelector("link[rel=icon]");
     if (icon) icon.href = "data:image/svg+xml," + encodeURIComponent(T.favicon);
@@ -995,42 +992,40 @@
     $("askNo").onclick = closeAsk;
     $("askYes").onclick = restartNow;
     $("askOverlay").addEventListener("click", (e) => { if (e.target.id === "askOverlay") closeAsk(); });
-    $("backBtn").onclick = toMenu;
-    $("winMenuBtn").onclick = toMenu;
+    $("newBtn").onclick = askNew;
+    $("newNo").onclick = closeNew;
+    $("newYes").onclick = newNow;
+    $("newOverlay").addEventListener("click", (e) => { if (e.target.id === "newOverlay") closeNew(); });
     $("admireBtn").onclick = () => $("winOverlay").classList.add("hidden");
     $("nextBtn").onclick = () => {
       $("winOverlay").classList.add("hidden");
-      openEndless(cur.level, true); if (waitingFor) toMenu();
+      openEndless(level, true);
     };
-    $("endlessBtn").onclick = () => { if (waitingFor !== level) openEndless(level, true); };
-    $("carryBtn").onclick = () => openEndless(level, false);
     const openHow = () => { $("howOverlay").classList.remove("hidden"); $("howOverlay").querySelector(".card").scrollTop = 0; };
-    $("howBtn").onclick = openHow;
     $("helpBtn2").onclick = openHow;
+    HOUSE_CLOCK.mountSwitch($("howClose").parentNode, $("howClose"));   // "Show the clock", one switch for the whole arcade
     $("hintBtn").onclick = hint;
     $("checkBtn").onclick = check;
     // How to play closes on a tap anywhere: the card itself, its button, or the dimmed page around it (Escape too)
     $("howOverlay").addEventListener("click", () => { $("howOverlay").classList.add("hidden"); store.set("seenHow", true); });
     $("soundBtn").onclick = toggleSound;
-    $("soundBtnMenu").onclick = toggleSound;
 
     // row & column highlight (on by default)
     const showRowCol = () => {
       const on = store.get("rowcol", true);
       document.body.classList.toggle("no-rowcol", !on);
-      $("rowColBtn").textContent = "Highlight row & column: " + (on ? "on" : "off");
+      $("rowColBtn").textContent = "Row & column: " + (on ? "on" : "off");
     };
     $("rowColBtn").onclick = () => { store.set("rowcol", !store.get("rowcol", true)); showRowCol(); };
     showRowCol();
     $("soundBtn").innerHTML = HOUSE_ICONS.svg(Sound.on ? "sound" : "sound-off");
-    $("soundBtnMenu").innerHTML = HOUSE_ICONS.svg(Sound.on ? "sound" : "sound-off");
     window.addEventListener("pagehide", save);
     document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
 
     // a link like #endless-easy carries on with that blend's puzzle in progress
     const me = /^#endless-([a-z]+)$/.exec(location.hash);
-    if (me && LEVELS.some((x) => x.key === me[1]) && goodP(E(me[1]).cur)) { level = me[1]; openEndless(me[1], false); }
-    else renderMenu();
+    if (me && LEVELS.some((x) => x.key === me[1])) level = me[1];
+    openEndless(level, false);   // this blend's puzzle just as she left it, or a fresh one
     setTimeout(fill, 2500);   // make the next puzzles once the page has settled
     if (!store.get("seenHow", false)) openHow();
   }
