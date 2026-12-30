@@ -34,6 +34,16 @@ should look like a page from the same storybook field guide as the coelacanth.
 
   Lines go one step darker or lighter than the fill, never cream on mid-green. The texture must not go busy at 70 px:
   the kit drops it in the miniature.
+
+  **The woodblock layer (round 2: this is what turned stickers into field-guide plates).** Fish get a dark scale arc
+  with a light arc inside it. Plants get the same pairing, and `K.leaf` and `K.petal` draw it for you:
+  - **carved veins:** every side vein is a dark groove with a light ridge one unit beside it (`K.carve`). Cactus
+    ribs and lily-pad ribs get the same treatment;
+  - **the inked edge band:** a light line just inside the leaf's edge (`K.edgeBand`), on petals too. Turn it off with
+    `f.edge: false`;
+  - **banding:** light stripes down stems (`f.band`), inner bands on petals and sepals.
+
+  The miniature keeps the grooves and the edge band but drops the ridges.
 - **Mid-tone true colours with one accent.** Greens come from `PLANT_KIT.G` (`fern`, `fernBack`, `leaf`, `deep`,
   `sage`, `lime`: fill, light half, vein). The accent is the flower or the trap: orange and blue on the
   bird-of-paradise, red on the pitcher rims.
@@ -53,6 +63,12 @@ The old house ferns failed in four ways:
 
 The rules that fix them:
 
+0. **Silhouette first (round 2, the fix that worked).** Draw a fern frond as ONE tapering feather ribbon whose edge is
+   cut into leaflet lobes: `K.frond2`. The lobes alternate (never in pairs, or they read as a row of legs), lean
+   towards the tip, and are cut about halfway to the rib. Inside, draw a carved vein to each lobe tip, the light half
+   and the rib. Use about nine big arching fronds from one clear crown: back fronds a shade darker, two spilling over
+   the rim. At 70 px this reads as a fountain of feathers, not fuzz. Use `K.frond` (separate leaflets) only for ferns
+   whose leaflets really are spaced apart.
 1. **One outline per frond, not per leaflet.** `K.frond` joins every leaflet and the rib under ONE outer outline (an
    outline-coloured underlay, then all the fills). The leaflets are lance-shaped, broad enough to overlap at their
    bases and slightly pointed, so the frond reads as a feathery ribbon. Avoid blunt round leaflets in a regular row:
@@ -83,6 +99,16 @@ The rules that fix them:
   - no orchid "whiskers";
   - don't pair two round flowers side by side on a top, or they become eyes;
   - spine dots stay staggered and sparse, never a polka-dot grid.
+- DO keep the Venus flytrap's spines (Jaime likes them). Draw them as fine green lines of uneven length on a
+  dull red trap with veins, with longer, paler spines in the miniature.
+- DO draw water plants from a low 3/4 view with no outlined oval pool round them: a pool plus a pad reads as a dish.
+  Show a tall upturned rim, open water with ripples, and something upright (the bud). Seat lily flowers at the water
+  line, not on lollipop stalks. In the miniature, tilt the pad more towards the viewer and make the flower bigger.
+- DO draw cactus flowers on the crown only, as side-view cups (a green base, a flared cream cup with a scalloped rim,
+  a yellow mouth). Round discs read as buttons or eyes.
+- DO give pale flowers enough colour to hold up on cream: the moth orchid is lilac with plum veins. Keep the lip
+  one step darker than the petals, not near-black, with lilac side lobes. A dark lip with yellow lobes reads as a
+  face at 70 px.
 - DON'T use too much pink. Keep it to an accent, like the orchid's plum lip and blush veins.
 - DON'T add gloss streaks, vertical stripes, or anything near pure white.
 
@@ -95,6 +121,11 @@ The rules that fix them:
                                       obovate, petal, round, heart; f.turn (one half narrower); f.map (a point function)
     K.leaf(rib, W, col, f)            a whole leaf: f.light half, f.veins (pinnate) or f.parallel (strap leaves), f.rib,
                                       f.vein, the woodblock fleck and fine veins (f.tex: false turns them off), f.inside
+    K.frond2(rachis, f)               THE fern frond (round 2): one feather ribbon with alternate leaflet lobes cut into
+                                      its edge; f: w, n, depth, lean, prof, col, light, vein, lightSide
+    K.carve(d, col, hi, T)            a carved line: dark groove plus a light ridge shifted by T (dropped in the mini)
+    K.edgeBand(S, col, light, f)      the inked light band inside a leaf's edge (leaf and petal draw it; f.edge: false)
+    K.mix(a, b, t)                    mix two colours (for highlight tones)
     K.frond(rachis, f)                a fern frond under one outline: n, len(u), wk, ang, pinna ("lance"), col, light, vein
     K.fiddlehead(base, top, r, col)   a crozier coil
     K.petal(base, ang, len, w, col, f)   one petal (f.band inner band, f.veins); K.ring(cx, cy, n, len, w, col, f) radial
@@ -122,8 +153,16 @@ plant on:
    - grows from its soil, nothing stuck on or floating;
    - a 4x zoom shows no fill crossing an outline.
 
-Study scores, round 4 (2026-12-30): Mr. Picky 7.5 overall (monstera 8.5, pitcher plant 8, bird-of-paradise 8),
-independent 7. The flytrap was weakest (5.5 to 6) before its last bristle fix. Open notes for the next pass:
-- the water lily reads as a dish at 70 px (try a taller crop);
-- the orchid washes out small on cream;
-- the saguaro arms want to be longer.
+Study scores, round 2 (2026-12-30), after two fix rounds:
+- Mr. Picky 8.7 overall: monstera 9, bird-of-paradise 9, orchid 8.5, saguaro 8.5, fern 8, pitcher 8, flytrap 8,
+  water lily 8.
+- Independent reviewer 8 overall: monstera 9, saguaro 8.5, the rest 8, except the flytrap at 7. It reads the
+  small red traps as faintly mouth-like and says the plant is too low to hold up at 70 px.
+
+Notes for the next pass:
+- flytrap: keep the spines, but make the leaves taller and the rosette bigger in the miniature, and add more
+  green contrast to the trap rims;
+- the lily flower still sits low on the pad's rim at 70 px;
+- the saguaro could take more carving beside its areole rows;
+- texture is still lighter than the coelacanth's dense scales. For the 100 plants, keep the carve and edge-band
+  pairing on every leaf, and add a sparse fleck where a leaf is large and plain.

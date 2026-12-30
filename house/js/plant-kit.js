@@ -56,6 +56,10 @@
     sage: ["#6a9478", "#90b89a", "#4b725a"], lime: ["#8fb855", "#b2d27a", "#62893b"],
   };
 
+  // mix two #rrggbb colours (t = 0 a .. 1 b): for the woodblock highlight tones
+  function mix(a, b, t) { const h = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), A = h(a), B = h(b);
+    return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""); }
+
   function hand(o = {}) {
     const K = Object.assign({}, SK.hand(o));
     const mini = K.mini, m = K.m, INK = K.INK, LW = K.FW * .82;
@@ -109,13 +113,57 @@
       if (f.inside) inside += typeof f.inside === "function" ? f.inside(S) : f.inside;
       if (f.parallel) inside += L(parallelD(S, mini ? Math.ceil(f.parallel * .5) : f.parallel), f.vein || INK, (mini ? 1.1 : .8) * (f.vw || 1), .7);
       const nv = f.veins == null ? 5 : f.veins, nvm = mini ? Math.ceil(nv * .55) : nv;
-      if (nvm) inside += L(veinD(S, nvm, f), f.vein || INK, (mini ? 1.25 : .95) * (f.vw || 1), .8);
+      if (nvm) { const a = S.R.at(.5), tq = S.map([a.p[0] + a.T[0] * 1.15, a.p[1] + a.T[1] * 1.15]), t0 = S.map(a.p);
+        inside += carve(veinD(S, nvm, f), f.vein || INK, mix(col, f.light || "#fffdf8", .8), [tq[0] - t0[0], tq[1] - t0[1]], (mini ? 1.25 : 1.05) * (f.vw || 1), .85); }
       // woodblock texture (big only): fine in-between veins, and a calm fleck field in the light tone
       if (!mini && nv && f.tex !== false) inside += L(veinD(S, nv, Object.assign({}, f, { v0: (f.v0 != null ? f.v0 : .1) + (.76 / nv) * .5, reach: (f.reach || .84) * .62 })), f.vein || INK, .6, .45);
       if (!mini && f.tex !== false && f.light) { const xs = S.A.concat(S.B).map((q) => S.map(q)), x0 = Math.min(...xs.map((q) => q[0])), x1 = Math.max(...xs.map((q) => q[0])), y0 = Math.min(...xs.map((q) => q[1])), y1 = Math.max(...xs.map((q) => q[1]));
         inside += speckle(x0, x1, y0, y1, f.fleck || 5.2, f.light, .62, .55); }
       if (f.rib !== false) inside += L(midribD(S), f.rib || f.vein || INK, (mini ? 1.6 : 1.25) * (f.rw || 1), .95);
+      if (f.edge !== false) inside += edgeBand(S, col, f.light, f);
       return F(S.d, col) + clip(S.d, inside) + outline(S.d, (f.ow || LW));
+    }
+
+    // ---------- the woodblock layer (the plant answer to the fish's scale arcs) ----------
+    // carve(d, col, hi, T): a carved line: the dark groove (col) with a light ridge (hi) beside it, shifted by T
+    // ([dx, dy], about 1 unit), like the light arc inside each fish scale. The ridge is left out in the miniature.
+    const carve = (d, col, hi, T, w = .95, op = .85) => (mini ? "" : `<path d="${d}" fill="none" stroke="${hi}" stroke-width="${n(w * .8)}" stroke-linecap="round" opacity="${n(op * .9)}" transform="translate(${n(T[0])},${n(T[1])})"/>`) + L(d, col, w * (mini ? 1.3 : 1), op);
+    // the inked edge band: a lighter line just inside the leaf's edge (both halves, stopping short of base and tip)
+    function edgeBand(S, col, light, f = {}) {
+      const k = f.edgeK || (mini ? .74 : .83), a = [], b = [];
+      for (let i = 0; i <= 22; i++) { const u = .08 + .82 * i / 22, q = S.R.at(u); a.push(S.map(off(q, 1, S.hwA(u) * k))); b.push(S.map(off(q, -1, S.hwB(u) * k))); }
+      const ls = f.lightSide || 1, hiDark = f.edgeHi || mix(col, light || "#fffdf8", .62), hiLight = mix(light || col, "#fffdf8", .38);
+      const w = (mini ? 1.15 : .95) * (f.ew || 1);
+      return L(sm(a, false), ls > 0 && light ? hiLight : hiDark, w, .85) + L(sm(b, false), ls < 0 && light ? hiLight : hiDark, w, .85);
+    }
+    // the inked band inside any closed outline given as points: the points pulled k of the way from c
+    const insetLine = (pts, c, k, col, w = .95, op = .85) => L(sm(pts.map((q) => lerp(c, q, k)), false), col, w * (mini ? 1.2 : 1), op);
+
+    // a fern frond, SILHOUETTE FIRST (round 2): one tapering feather ribbon whose edge is cut into leaflet lobes
+    // (alternate, leaning to the tip, never a row of legs), one outline; inside, a carved vein to each lobe tip, the
+    // light half, the rib. f: w (half width), n (lobes a side), depth (how deep the cuts go), lean, prof, col, light, vein
+    function frond2(rachis, f = {}) {
+      const R = along(rachis, 90), nL = Math.max(4, Math.round((f.n || 14) * (mini ? .5 : 1))), dep = (f.depth || .52) * (mini ? .55 : 1);
+      const prof = f.prof || table([[0, .3], [.12, .78], [.35, 1], [.62, .9], [.84, .55], [1, 0]]), W = (f.w || 8) * (mini ? 1.18 : 1), lean = f.lean != null ? f.lean : .55;
+      const col = f.col || G.fern[0], light = f.light || G.fern[1], vein = f.vein || G.fern[2], u0 = .04;
+      const side = (s) => { const pts = [], tips = []; const sh = s > 0 ? 0 : .5;
+        for (let i = 0; i < nL; i++) { const un = u0 + (.97 - u0) * (i + sh) / (nL + .5), ut = u0 + (.97 - u0) * (i + sh + .62) / (nL + .5);
+          const an = R.at(un), at = R.at(Math.min(.985, ut)), hn = W * prof(un) * (1 - dep), ht = W * prof(Math.min(1, ut));
+          const tip = [at.p[0] + at.nm[0] * s * ht + at.T[0] * ht * lean, at.p[1] + at.nm[1] * s * ht + at.T[1] * ht * lean];
+          pts.push(off(an, s, hn)); pts.push(lerp(off(an, s, hn), tip, .55).map((v, j) => v + at.nm[j] * s * ht * .12)); pts.push(tip); tips.push([at, tip]); }
+        return { pts, tips }; };
+      const A = side(1), B = side(-1), e = R.at(1), tip = [e.p[0] + e.T[0] * 2, e.p[1] + e.T[1] * 2];
+      const d = sm([R.at(0).p].concat(A.pts, [tip], B.pts.slice().reverse()));
+      let inside = "";
+      const ls = f.lightSide || 1, hp = [];
+      for (let i = 0; i <= 30; i++) hp.push(R.at(i / 30).p); for (let i = 30; i >= 0; i--) { const a = R.at(i / 30); hp.push(off(a, ls, W * 1.6 + 2)); }
+      inside += F("M" + hp.map(pt).join(" L") + "Z", light);
+      // carved leaflet veins: from the rib out to each lobe tip (a groove and a light ridge)
+      const vd = (T) => T.map(([a, t]) => `M${pt(a.p)} Q${pt(lerp(a.p, t, .5).map((v, j) => v - a.T[j] * 1.2))} ${pt(lerp(a.p, t, .82))}`).join(" ");
+      const hiTone = mix(col, light, .75), hiL = mix(light, "#fffdf8", .4), Tsh = [R.at(.5).T[0] * 1, R.at(.5).T[1] * 1];
+      if (!mini) { inside += carve(vd(ls > 0 ? B.tips : A.tips), vein, hiTone, Tsh, .85, .8) + carve(vd(ls > 0 ? A.tips : B.tips), vein, hiL, Tsh, .85, .7); }
+      inside += L(sm(R.P.filter((_, i) => i % 6 === 0 && i <= R.N * .95), false), vein, mini ? 1.5 : 1.3, .95);
+      return F(d, col) + clip(d, inside) + outline(d, f.ow || LW * .9);
     }
 
     // ---------- ferns ----------
@@ -169,6 +217,8 @@
       const nv = f.veins == null ? 0 : (mini ? Math.ceil(f.veins / 2) : f.veins);
       if (nv) { let v = ""; for (let i = 0; i < nv; i++) { const s = (i + .5) / nv * 2 - 1, pts = []; for (let j = 0; j <= 8; j++) { const u = .08 + .72 * j / 8, q = S.R.at(u); pts.push(S.map(off(q, 1, s * S.hwA(u) * .62))); } v += sm(pts, false) + " "; }
         inside += L(v, f.vein || INK, mini ? 1.1 : .8, .6); }
+      // the woodblock edge band on petals too (big only: a small petal stays clean)
+      if (!mini && f.edge !== false && len > 9) inside += edgeBand(S, col, null, { edgeHi: f.edgeHi || mix(col, "#fffdf8", .5), edgeK: .8, ew: .85 });
       return F(S.d, col) + clip(S.d, inside) + outline(S.d, f.ow || LW * .9);
     }
     // n petals round a centre; f.tilt squashes the flower to a 3/4 view (petals drawn back to front)
@@ -229,8 +279,8 @@
       return { soil, front, top: y, soilY: sy };
     }
 
-    return Object.assign(K, { tubeD, along, leafShape, halfD, veinD, parallelD, midribD, leaf, frond, fiddlehead, petal, ring, stem, speckle, ribs, pot, PROF, G, POTS });
+    return Object.assign(K, { mix, carve, edgeBand, insetLine, frond2, tubeD, along, leafShape, halfD, veinD, parallelD, midribD, leaf, frond, fiddlehead, petal, ring, stem, speckle, ribs, pot, PROF, G, POTS });
   }
 
-  window.PLANT_KIT = { hand, PROF, G };
+  window.PLANT_KIT = { hand, PROF, G, mix };
 })();
