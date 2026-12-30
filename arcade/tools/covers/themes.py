@@ -30,7 +30,7 @@ T = {
   "circuit-trace": (168, 'lay("chip", "pad")', (36, 84), (40, 80)),
   "fish-tanks":      (196, 'lay("fish", "bubble")', (58, 84), None),
   "hive-five":       (46,  '[["flower", 36, 38, 0, .9], ["spark", 110, 34, 0, .8], ["dot", 74, 76], ["flower", 108, 108, 20, .8], ["spark", 38, 114, 0, .7]]', {"w": "#f7e3a8", "i": "#efd087", "T": 150}, (85, 80)),
-  "teacup-cryptics": (3,   'lay("cup", "leaf")', (60, 79), (50, 81)),   # glow-up 8: the terracotta-rose tea-room wall (3, kept 20+ deg from Sweet Sleuth)
+  "teacup-cryptics": (13,  'lay("cup", "leaf")', {"w": "#eba896", "i": "#df927e"}, (55, 80)),   # the game's own terracotta-rose wall and print tone (nits 12-29: hue 3 read pinker than the game)
   "sweet-sleuth": (24,  'lay("bonbon", "star")', (52, 85), (50, 82)),
   "little-constellations": (262, '[["spark", 32, 34, 0, 1], ["dot", 98, 26, 0, 1, "g"], ["star", 104, 96, 12, .8], ["dot", 30, 108], ["spark", 70, 70, 0, .55, "g"], ["dot", 120, 58, 0, .7]]', {"w": "#7a6caa", "i": "#887bb6", "g": "#a397cc", "T": 140, "dark": 1}, (45, 85)),
   "sparkle-swap":    (226, 'lay("gem", "spark")', (62, 88), (50, 84)),

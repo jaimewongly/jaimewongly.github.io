@@ -506,20 +506,43 @@ window.PPP_ART = (() => {
   }
   // draw one far thing whole, at one flat strength, or not at all: never where it would sit on a ribbon, a hoop, the
   // window or the launch roof, on the sun or a near cloud's outline, or with most of it off the edge of the view
-  const spots = { sun: null, clouds: [], cam: null };
-  function faded(c, L, x0, y0, r, base, fn) {
+  const spots = { sun: null, clouds: [], cam: null, drawn: [] };
+  function faded(c, L, x0, y0, r, base, fn, avoid) {
     const cam = spots.cam;
-    if (cam && (x0 < cam.x + r * 0.2 || x0 > cam.x + cam.w - r * 0.2)) return;
+    if (cam && (x0 < cam.x + r * 0.2 || x0 > cam.x + cam.w - r * 0.2)) return false;
     const ok = (x, y) => {
       if (y - r < 240 || (cam && y + r > cam.y + cam.h * 0.9)) return false;   // above the far roofs, below the HUD
       if (clearAt(L, x, y, r) < 0.5) return false;
       if (spots.sun && Math.hypot(x - spots.sun[0], y - spots.sun[1]) < r + 56) return false;
       for (const [cx0, cy0, cw] of spots.clouds) if (x > cx0 - cw * 0.5 - r * 0.6 && x < cx0 + cw * 0.5 + r * 0.6 && y > cy0 - r * 0.6 && y < cy0 + cw * 0.5 + r * 0.6) return false;
       const m = spots.mark; if (m && Math.hypot(x - m[0], y - m[1]) < m[2] + r) return false;
+      if (avoid && spots.drawn.some(([dx, dy, dr]) => Math.hypot(x - dx, y - dy) < dr + r + 24)) return false;   // an extra keeps off the others
       return true;
     };
     const step = cam ? cam.h * 0.11 : 60;
-    for (const dy of [0, step, -step, 2 * step, -2 * step]) if (ok(x0, y0 + dy)) { c.save(); c.globalAlpha = base; fn(x0, y0 + dy); c.restore(); return; }
+    for (const dy of [0, step, -step, 2 * step, -2 * step]) if (ok(x0, y0 + dy)) { c.save(); c.globalAlpha = base; fn(x0, y0 + dy); c.restore(); spots.drawn.push([x0, y0 + dy, r]); return true; }
+    return false;
+  }
+  // a little more sky for a delivery whose sky reads bare (nits 12-29). A pale far cloud (far clouds sit behind
+  // everything, like the others), and one more flying thing at the first of its spots (fractions of the view, sliding
+  // at a tenth of the camera's pace) where it fits whole by the same rules as the rest. It keeps its spot while it
+  // fits there, so it never hops while showing; only once that spot is no good does it look again.
+  const EXTRA = {
+    "roofs-3": { cloud: [0.9, 0.62, 230], k: "kite", s: 0.8, col: "#6dbf8e", at: [[0.92, 0.8], [0.9, 0.88], [0.95, 0.7], [0.78, 0.66]] },
+    "fair-4": { k: "balloon", s: 1.05, cols: ["#6dbf8e", "#fff1d8"], at: [[0.24, 0.66], [0.56, 0.62], [0.16, 0.52], [0.86, 0.58], [0.4, 0.5], [0.12, 0.84]] },
+  };
+  const extraPick = new WeakMap();
+  function extra(c, L, cam, t, Lk) {
+    const e = EXTRA[L.d && L.d.id]; if (!e || !e.k) return;
+    const put = (n) => {
+      const [fx, fy] = e.at[n], x = cam.x * 0.9 + cam.w * fx, y = cam.y + cam.h * fy;
+      return e.k === "kite"
+        ? faded(c, L, x, y - 20 * e.s, 50 * e.s, 0.8, (x, y) => { c.translate(x, y + 20 * e.s); c.scale(e.s, e.s); kite(c, 0, 0, e.col, Lk.sky, t, 5); }, true)
+        : faded(c, L, x, y + Math.sin(t * 0.7 + 3) * 4, 36 * e.s, 0.8, (x, y) => hotAir(c, x, y, e.s, e.cols, Lk.sky), true);
+    };
+    const pick = extraPick.get(L);
+    if (pick != null && put(pick)) return;
+    for (let n = 0; n < e.at.length; n++) if (n !== pick && put(n)) { extraPick.set(L, n); return; }
   }
   const SKY = {
     roofs: { sun: "#ffe08a", ray: "#f6c65b", balloons: [["#e8836b", "#ffd166"], ["#6dbf8e", "#fff1d8"], ["#5fa8d3", "#ffd166"]], kites: ["#e8836b", "#5fa8d3", "#ffd166"] },
@@ -635,6 +658,7 @@ window.PPP_ART = (() => {
     if (!part) {
       const fc = fade(Lk.cloud, Lk.sky, 0.5);
       for (let i = 0; i < 8; i++) farCloud(c, strip(cam, i * 190 + rnd(i + 40) * 80, 0.12, 1520, 4, t), Y(0.34 + (i % 4) * 0.15 + rnd(i + 3) * 0.06), 150 + rnd(i + 7) * 120, fc);
+      const ex = EXTRA[L.d && L.d.id]; if (ex && ex.cloud) farCloud(c, cam.x * 0.88 + cam.w * ex.cloud[0], Y(ex.cloud[1]), ex.cloud[2], fc);
       spots.sun = null; spots.cam = null; spots.mark = landmarkAt(L);
       const sy = Y(0.8), m = spots.mark;
       for (const f of [0.82, 0.18]) {
@@ -645,6 +669,7 @@ window.PPP_ART = (() => {
       return;
     }
     const far = (x, y, r, fn) => faded(c, L, x, y, r, 0.8, fn);
+    spots.drawn = [];
     if (L.look === "roofs") {
       [0, 1, 2, 3].forEach((i) => { const cols = Sk.balloons[i % 3], x = strip(cam, 120 + i * 260, 0.18, 1040, 5, t), y = Y([0.6, 0.78, 0.44, 0.68][i]) + Math.sin(t * 0.7 + i) * 4, k = [1.2, 0.95, 1.05, 1.1][i]; far(x, y, 36 * k, (x, y) => hotAir(c, x, y, k, cols, Lk.sky)); });
       [0, 1, 2, 3].forEach((i) => { const col = Sk.kites[i % 3], x = strip(cam, 230 + i * 250, 0.3, 1000, 0, t), y = Y([0.7, 0.5, 0.8, 0.6][i]); far(x, y - 20, 50, (x, y) => kite(c, x, y + 20, col, Lk.sky, t, i)); });
@@ -654,6 +679,7 @@ window.PPP_ART = (() => {
     } else if (L.look === "harbour") {
       for (let i = 0; i < 14; i++) { const x = strip(cam, i * 90 + rnd(i + 20) * 50, 0.25 + (i % 2) * 0.1, 1260, 14 + i * 2, t), y = Y(0.38 + ((i * 7) % 10) * 0.048) + Math.sin(t * 0.9 + i) * 5, k = 1 + rnd(i + 5) * 0.6; far(x, y, 22 * k, (x, y) => gull(c, x, y, k, t, i)); }
     }
+    extra(c, L, cam, t, Lk);
   }
   // details on the far skyline (same layer and spacing as back()'s): bunting and pigeons on aerials over the roofs,
   // a far wheel, string lights and pennants over the fair's tents, a distant sea with sails and a lighthouse
