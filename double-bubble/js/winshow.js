@@ -5,7 +5,7 @@
  *             takes the middle, a bubble carries up a crown, pops, and the ring swims a lap of honour.
  * Everything is a Web Animation with its own delay, so the whole show can be paused and stepped (TBT_WIN.seek) for recording.
  * Flat shapes, one outline colour, no blur or glow. Ids are not used at all (no clips), so nothing can clash.
- *   TBT_WIN.play({ theme, arts, minis, board, title, text, buttons: [[label, cls, fn]] })   TBT_WIN.clear()
+ *   TBT_WIN.play({ theme, arts, minis, board, title, text, buttons: [[label, cls, fn]], find })   find: an element for the card (the find strip)   TBT_WIN.clear()
  */
 window.TBT_WIN = (() => {
   "use strict";
@@ -93,6 +93,7 @@ window.TBT_WIN = (() => {
       background:#fffaf3;border:3px solid ${O};border-radius:18px;box-shadow:0 5px 0 #dfd2b6;padding:12px 14px 14px;text-align:center;color:${O}`);
     c.innerHTML = `<h2 style="margin:0 0 4px;font-size:22px">${o.title}</h2><p style="margin:0 0 10px;font-size:15px;line-height:1.3;color:#a07a5c">${o.text}</p><div class="btns" style="display:flex;gap:8px;justify-content:center"></div>`;
     for (const [label, cls, fn] of o.buttons) { const b = el("button"); b.className = "btn " + cls; b.textContent = label; b.onclick = fn; c.lastChild.appendChild(b); }
+    if (o.find) { o.find.style.margin = "0 auto 10px"; c.insertBefore(o.find, c.lastChild); }   // the new find's strip (house/js/find-card.js): a tap opens its plaque
     c.classList.add("tbt-card"); layer.appendChild(c);
     A(c, [{ translate: "0 150%" }, { translate: "0 0" }], at, 450, POP);
     return c;

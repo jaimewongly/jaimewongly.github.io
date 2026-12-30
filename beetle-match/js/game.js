@@ -606,12 +606,21 @@
     $("endArt").innerHTML = G.play === "duo" ? headSvg(G.friend) : ART.beetle("golden");
     $("endTitle").textContent = "Every beetle found!";
     $("endSub").textContent = (G.play === "duo" ? `You found ${mine}, ${n} found ${theirs}.${mine === theirs ? " A tie!" : ""}` : `All ${z.pairs} pairs, in ${G.moves} moves.`) +
-      (fresh ? ` ${fresh === 1 ? "A new beetle is" : fresh + " new beetles are"} in your beetle case.` : "");
+      (fresh && !window.FIND_CARD ? ` ${fresh === 1 ? "A new beetle is" : fresh + " new beetles are"} in your beetle case.` : "");
+    // the new beetles as find cards: a tap on one opens its plaque, the museum's own words (house/js/find-card.js)
+    const old = c.querySelector(".fc-strip"); if (old) old.remove();
+    if (fresh && window.FIND_CARD) $("endSub").after(FIND_CARD.strip(G.fresh.map(findItem)));
     c.hidden = false; cardAt = performance.now();
     const r = $("board").getBoundingClientRect(); c.style.top = Math.max(110, r.top + r.height / 2 + window.scrollY) + "px";
     $("miniNext").hidden = true;
     SND.chime(); SND.buzz("success", 0.05);
     $("nextBtn").focus({ preventScroll: true });
+  }
+  // a beetle as the museum's Bug Zoo plaque shows it: its picture, name, where it was found and its line
+  function findItem(id) {
+    const b = ART.info(id);
+    return { name: b.name, fact: b.line || "", art: ART.beetle(id), snug: true, bg: "#e7f1cf", eyebrow: "New in your beetle case",
+      from: FIND_CARD.foundIn("Beetle Match"), hall: "Now on show in the museum's Bug Zoo too." };
   }
   function closeEnd() { $("endCard").hidden = true; $("miniNext").hidden = true; }
   $("admireBtn").addEventListener("click", () => { closeEnd(); $("miniNext").hidden = false; });
