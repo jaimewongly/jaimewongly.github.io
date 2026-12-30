@@ -86,7 +86,7 @@ T = {
   "rain-garden":     (204, 'lay("raindrop", "flower")', (56, 86), (46, 83)),   # the rain-washed sky over the garden (the green plot pops on it)
   "tide-pools":      (38,  'lay("shell", "fish")', (62, 85), (55, 81)),   # the warm beach sand round the rock pools (the teal sea pops on it)
   "music-box":       (182, 'lay("note", "dot")', (40, 84), (38, 82)),   # the teal velvet wall, washed light (the walnut box and brass drum pop on it)
-  "clockwork-workshop": (168, 'lay("gear", "dot")', (36, 84), (34, 81)),   # the workshop's teal wall, washed light (the tan pegboard and brass gears pop on it)
+  "clockwork-workshop": (12, 'lay("gear", "dot")', {"w": "#6a2c35", "i": "#86414b", "g": "#b87a3e", "T": 136, "dark": 1}, (40, 82)),   # the clockmaker's claret wallpaper with its gears (2026-12-29 art pass; the tan pegboard and brass pop on it)
 }
 # games drawn by their own tools/tile.html: none since 2026-12-29 (all 57 are recipes in covers.html)
 OWN = {}

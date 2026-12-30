@@ -10,17 +10,25 @@
 </style></head>
 <body>
 <!-- Every drawing in the game, large, for the art review: the three gears and the crank, a clock face each way with its
-     plate, the marks, the pegs, the cuckoo clock (doors shut, open, bird out) and the header ornament. -->
-<div class="row" id="r1"></div><div class="row" id="r2"></div><div class="row" id="r3"></div>
+     plate, the four clock cases, the room pieces and bench tools (js/room.js), the marks, the pegs, the cuckoo clock (doors shut, open, bird out) and the header ornament. -->
+<div class="row" id="r1"></div><div class="row" id="r2"></div><div class="row" id="r3"></div><div class="row" id="r4"></div><div class="row" id="r5"></div>
 <script src="../js/gears.js"></script>
 <script src="../js/art.js"></script>
+<script src="../../house/js/props.js"></script>
+<script src="../../house/js/trees.js"></script>
+<script src="../js/room.js"></script>
 <script>
 (function () {
   const fig = (row, w, h, vb, inner, cap) => { document.getElementById(row).insertAdjacentHTML("beforeend", `<figure><svg width="${w}" height="${h}" viewBox="${vb}">${inner}</svg><figcaption>${cap}</figcaption></figure>`); };
   fig("r1", 130, 130, "-52 -52 104 104", ART.gear("s"), "small gear (8 teeth)");
   fig("r1", 220, 220, "-92 -92 184 184", ART.gear("m"), "middle gear (16)");
   fig("r1", 380, 380, "-172 -172 344 344", ART.gear("l"), "big gear (32)");
-  fig("r1", 220, 220, "-92 -92 184 184", ART.gear("m", { crank: true }) + ART.crankArm(), "the crank");
+  fig("r1", 220, 220, "-92 -92 184 184", ART.gear("m", { crank: true }) + ART.gearShine("m", { crank: true }) + ART.crankArm(), "the crank");
+  ["s", "m", "l"].forEach((k) => { document.querySelector("#r1 figure:nth-child(" + ({ s: 1, m: 2, l: 3 })[k] + ") svg").insertAdjacentHTML("beforeend", ART.gearShine(k)); });
+  [0, 1, 2, 3].forEach((st) => fig("r4", 150, 150, "-40 -40 80 80", ART.dial({ dir: 1, k: "s" }, null, st) + `<g transform="rotate(${st * 70 + 20})">${ART.hand(st)}</g>`, ["brass bezel", "walnut ring", "copper rope", "steel, screwed"][st]));
+  const RB = "background:#6a2c35";
+  Object.keys(ROOM.PIECES).forEach((k) => { const P = ROOM.PIECES[k]; document.getElementById("r5").insertAdjacentHTML("beforeend", `<figure><svg style="${RB}" width="${P.w * 1.2}" height="${(P.h + 24) * 1.2}" viewBox="-6 -14 ${P.w + 12} ${P.h + 26}">${P.draw()}</svg><figcaption>${k}</figcaption></figure>`); });
+  Object.keys(ROOM.TOOLS).forEach((k) => fig("r5", 140, 100, "-36 -40 72 46", ROOM.TOOLS[k](0, 0), "bench: " + k));
   fig("r2", 170, 190, "-60 -86 120 134", ART.dial({ dir: 1, k: "s" }) + ART.hand() + ART.plate({ dir: 1, k: "s" }, "x2"), "clock: clockwise x2");
   fig("r2", 170, 190, "-60 -86 120 134", `<g transform="rotate(0)">${ART.gear("s")}</g>` + ART.dial({ dir: -1, k: "m" }) + `<g transform="rotate(130)">${ART.hand()}</g>` + ART.plate({ dir: -1, k: "m" }, "x1"), "on a small gear: anticlockwise x1");
   fig("r2", 170, 190, "-60 -86 120 134", ART.dial({ dir: 1, k: "l" }) + `<g transform="rotate(250)">${ART.hand()}</g>` + ART.plate({ dir: 1, k: "l" }, "x\u00bd"), "clockwise x\u00bd");
