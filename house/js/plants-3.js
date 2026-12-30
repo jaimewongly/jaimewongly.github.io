@@ -1060,33 +1060,68 @@
   });
 
   // ---------------------------------------------------------------- Norfolk Island pine
-  // Araucaria heterophylla: a straight trunk with perfectly level tiers of soft bottlebrush branches, five to a whorl,
-  // each tip turning up a little; a leader standing straight on top. The classic living Christmas tree.
+  // Araucaria heterophylla (redrawn 2026-12-30, batch 9, after Jaime: her mom grows two giant ones): a straight trunk
+  // and level TIERS of branches, five to a whorl, spaced evenly up it with the trunk showing between them; each whorl
+  // turned a fifth on from the one below. Each branch is a long arm held nearly level, its tip curving up, and along it
+  // MANY soft bottlebrush branchlets, the "fingers": needled ropes leaning out towards the tip, some hanging a little,
+  // some rising, each curling up at its end. The tiers shorten to a straight top shoot. Back branches darker, the ones
+  // reaching towards us brighter.
   add("norfolkpine", { name: "Norfolk Island pine", zone: "under", size: "l",
     fact: "Its branches grow in neat tiers, one tier a year, so you can roughly count its age. Many people use one as a living Christmas tree." },
   [220, 310], (K) => {
-    // (redrawn 2026-12-30, batch 8) out of the pot and growing in the ground, taller: seven level whorls up a straight
-    // trunk, each one a real ring of branches seen from the side: a long brush out to each side with its tip turning
-    // up, shorter, brighter brushes reaching towards us under them and darker ones behind (so the tiers read round, not flat), the
-    // soft needled branchlets hanging from each like a comb; the leader on top with its first little whorl; a skirt
-    // of fallen brown branchlets round its foot
-    const X = 110, by = 302, Gd = ground(K, X, 308, 98, 12, { litter: [[22, 303, -20, "#8a6a3a"], [196, 304, 200, "#a07a44"]] });
-    const C = ["#5e9a58", "#80b674", "#41723f"], CB = ["#4f8a4c", "#6ca563", "#3a6538"], CF = ["#67a460", "#8cc07c", "#46783f"];
-    const brush = (p, a, L, c, ls, up = 14, w = 6.2) => K.frond2(arc(p, a, L, Math.cos(rad(a)) < 0 ? up : -up, 6), { w, n: Math.round(L / 4.2), depth: .5, lean: .7, col: c[0], light: c[1], vein: c[2], lightSide: ls, ow: K.FW * .6,
-      prof: TB([[0, .6], [.3, 1], [.8, .9], [1, .4]]) });
+    const X = 110, by = 302, Gd = ground(K, X, 308, 98, 12, { litter: [[22, 303, -20, "#8a6a3a"], [196, 304, 200, "#a07a44"]] }), mini = K.mini;
+    const C = ["#4f8f48", "#6faa5c", "#356b34"], CB = ["#3f7640", "#548c4f", "#2c5a2e"], CF = ["#5c9c52", "#80b868", "#3d7438"];
+    // one finger: a soft needled rope from b heading a degrees, l long, w wide, its end curling by curl degrees. The
+    // edge is a soft saw of needles leaning towards the tip. Returns { d, sp (its spine) }
+    const finger = (b, a, l, w, curl) => { const sp = [b]; let p = b, an = a; for (let i = 0; i < 4; i++) { an += curl / 4; p = go(p, an, l / 4); sp.push(p); }
+      const R = K.along(sp, 24), N = Math.max(3, Math.round(l / (mini ? 3.6 : 1.6))), A = [], B = [], tw = mini ? .25 : .32;
+      const prof = (u) => u < .25 ? .62 + 1.5 * u : 1 - .55 * Math.pow((u - .25) / .75, 1.6);
+      for (let i = 0; i <= N; i++) { const u = .02 + .93 * i / N, q = R.at(u), h = w / 2 * prof(u), t = (i % 2 ? tw : -tw * .3), lean = i % 2 ? .7 : 0;
+        A.push([q.p[0] + q.nm[0] * (h + t) + q.T[0] * lean, q.p[1] + q.nm[1] * (h + t) + q.T[1] * lean]);
+        B.push([q.p[0] - q.nm[0] * (h + (i % 2 ? -tw * .3 : tw)) + q.T[0] * (i % 2 ? 0 : .7), q.p[1] - q.nm[1] * (h + (i % 2 ? -tw * .3 : tw)) + q.T[1] * (i % 2 ? 0 : .7)]); }
+      const e = R.at(1), tip = [e.p[0] + e.T[0] * w * .3, e.p[1] + e.T[1] * w * .3];
+      return { d: K.sm(A.concat([tip], B.reverse())), sp: R }; };
+    // one branch: from the trunk at y, sd (+1 right, -1 left), its true length L, seen at proj (how much of it lies
+    // across the picture) and dep (towards us +, away -). An arm nearly level, tip turning up, fingers all along it
+    // under ONE outline; a light streak down each upper finger
+    // a bunch of fingers as ONE silhouette (silhouette first, as the ferns taught): one ink outline round the lot, then
+    // each finger's fill in turn edged in a darker green, so the fingers show without a hairy scribble of ink
+    const bunch = (fs, sd) => { const ow = K.FW * (mini ? .55 : .48);
+      let o = fs.map((f) => `<path d="${f.d}" fill="${K.INK}" stroke="${K.INK}" stroke-width="${K.n(ow * 2)}" stroke-linejoin="round"/>`).join("");
+      fs.forEach((f) => { o += K.F(f.d, f.col) + (mini ? "" : K.L(f.d, f.seam, .75, .9) + (f.sp ? K.L((() => { const P = [.1, .4, .72].map((u) => { const a = f.sp.at(u); return [a.p[0] - a.nm[0] * .7 * sd, a.p[1] - a.nm[1] * .7 * sd]; });
+        return `M${K.pt(P[0])} Q${K.pt(P[1])} ${K.pt(P[2])}`; })(), f.hl, .85, .8) : "")); });
+      return o; };
+    const branch = (y, sd, L, proj, dep, c) => {
+      const Lp = L * proj, up = L * .13, pts = [];
+      for (let i = 0; i <= 8; i++) { const u = i / 8; pts.push([X + sd * Lp * u, y + 2.2 * Math.sin(Math.PI * u * .9) * L / 70 + dep * 4 * u - up * u * u * u]); }
+      const R = K.along(pts, 40), hl = mix(c[1], "#fffdf8", .28), mid = mix(c[0], c[1], .55);
+      const step = (mini ? 9 : 6.2) / Math.max(.6, proj) * (dep < -.2 ? 1.2 : 1), n = Math.max(4, Math.round(L / step)), Lf = Math.min(25, 11 + L * .15), W = mini ? 5.6 : 3.9;
+      const seed = y * 3 + sd * 7 + Math.round(dep * 10), back = [], front = [];
+      // fingers all along the arm, alternately rising (behind it, sunlit) and hanging (in front, out and a little
+      // down), every one leaning out towards the tip and curling up at its end
+      for (let i = 0; i < n; i++) { const u = .08 + .88 * (i + .5) / n, q = R.at(u), j = hash(seed + i * 1.7), k = (1 - .38 * u) * (.82 + .3 * j);
+        if (i % 2) back.push(Object.assign(finger(q.p, q.ang - sd * (30 + 8 * j), Lf * k * .7, W * .92, -sd * 10), { col: u < .32 ? mix(c[0], c[1], .45) : c[1], seam: c[0], hl }));
+        else front.push(Object.assign(finger(q.p, q.ang + sd * (28 + 8 * j), Lf * k, W, -sd * (38 + 8 * j)), { col: c[0], seam: c[2], hl: mid })); }
+      const e = R.at(1), arm = { d: K.taperD(pts, mini ? 4 : 3.4, mini ? 2.4 : 2), col: c[0], seam: c[2] };
+      const tip = Object.assign(finger(e.p, e.ang, Lf * .6, W, -sd * 16), { col: c[1], seam: c[0], hl });
+      return bunch(back.concat([arm], front.reverse(), [tip]), sd); };
     let s = Gd.back;
-    // fallen branchlets, dry and brown, on the litter
-    if (!K.mini) s += brush([40, by - 2], -6, 26, ["#9a7650", "#b08a5e", "#6a4a30"], 1, 0, 3.6) + brush([178, by - 1], -172, 22, ["#8a6644", "#a07a52", "#6a4a30"], 1, 0, 3.4);
-    const tiers = [[248, 96], [212, 86], [178, 74], [146, 62], [116, 50], [88, 38], [62, 28]];
-    // the back branches of each whorl, angled up behind the trunk (darker)
-    tiers.forEach(([y, L]) => { s += brush([X, y], -150, L * .62, CB, 1) + brush([X, y], -30, L * .62, CB, -1) + brush([X, y - 2], -96, L * .3, CB, 1, 4); });
-    s += wood(K, [[[[X, by + 1], [X, 180], [X, 40]], 13, 3.4]], BARK.brown);
-    // the side branches, long and level, tips turning up
-    tiers.forEach(([y, L]) => { s += brush([X, y], -176, L, C, 1) + brush([X, y], -4, L, C, -1); });
-    // the front branches, reaching out towards us below the side ones: shorter, a brighter green
-    tiers.forEach(([y, L], i) => { if (i > 5) return; s += brush([X, y + 2], i % 2 ? 168 : 12, L * .56, CF, i % 2 ? 1 : -1, 10, 6.6); });
-    // the leader and its first little whorl
-    s += brush([X, 44], -90, 30, C, 1, 0) + brush([X, 40], -150, 12, C, 1, 4, 5) + brush([X, 40], -30, 12, C, -1, 4, 5);
+    // fallen branchlets, dry and brown, lying on the litter
+    if (!mini) [[34, by - 3, -8, 20], [172, by - 2, 186, 18], [146, by - 4, -4, 12]].forEach(([x, y, a, l]) => { const f = finger([x, y], a, l, 3.4, 0); s += K.F(f.d, "#a07a4e") + K.outline(f.d, K.FW * .45); });
+    // the tiers: [y, branch length]; each whorl of five turned 36 degrees from the one below
+    const tiers = [[262, 94], [218, 82], [177, 69], [139, 56], [105, 43], [76, 30]];
+    const whorl = (i) => [0, 1, 2, 3, 4].map((k) => { const th = rad(i * 36 + k * 72 + 8); return { sd: Math.cos(th) >= 0 ? 1 : -1, proj: Math.max(.5, Math.abs(Math.cos(th))), dep: Math.sin(th) }; });
+    const all = tiers.map(([y, L], i) => whorl(i).map((b) => Object.assign({ y, L }, b)));
+    const draw = (b, c) => branch(b.y, b.sd, b.L, b.proj, b.dep, c);
+    // the back branches of every whorl, bottom tier first, behind the trunk
+    all.forEach((w) => w.filter((b) => b.dep < -.3).sort((a, b) => a.dep - b.dep).forEach((b) => { s += draw(b, CB); }));
+    s += wood(K, [[[[X, by + 1], [X, 180], [X, 58]], 12, 3.2]], BARK.brown);
+    // the side branches, then the ones reaching towards us (brightest, lowest), tier by tier from the bottom
+    all.forEach((w) => { w.filter((b) => b.dep >= -.3).sort((a, b) => a.dep - b.dep).forEach((b) => { s += draw(b, b.dep > .5 ? CF : C); }); });
+    // the top shoot: a straight slim leader brush, a few short fingers rising off it
+    const lead = finger([X, 78], -90, 44, mini ? 4.4 : 3.1, 0), C2 = { col: C[1], seam: C[0], hl: mix(C[1], "#fffdf8", .28) };
+    const side = mini ? [] : [[56, -124, 8], [52, -56, 8], [44, -120, 6], [41, -60, 6]].map(([y, a, l]) => Object.assign(finger([X, y], a, l, 2.6, a < -90 ? 14 : -14), C2));
+    s += bunch(([]).concat(side, [Object.assign(lead, C2)]), 1);
     return s + Gd.front(24, 5, X);
   });
 
