@@ -82,7 +82,8 @@ window.THEME = (() => {
 
   // ---------- the monsters' bedroom: the board is the quilt on a bed, and somebody lives under it ----------
   const QUILT = "#6a3a32", STITCH = "#ea9a45", DARK = "#1a0f0c", WOOD = "#5a3d35", WOOD_LINE = "#4a312a", SILL = "#f6ebdd";
-  const SKY = "#3b2a4a", MOON = "#f3d58a", SOCK = "#4a8a8e";
+  const SKY = "#41609a", SKY_DEEP = "#35507f", MOON = "#f3d58a", SOCK = "#4a8a8e";
+  const GOLD = "#d9a84a", GOLD_DEEP = "#a8782c", CURTAIN = "#c44a3b", CURTAIN_DEEP = "#9f3529", PILLOW = "#f3e0bb", PILLOW_2 = "#eed39e", FRAME = "#efe0c6";
   const UB = { fill: "#c44a3b", deep: "#9f3529", belly: "#d9705d" };   // the imp under the bed: brick red
   // The bed's front, w x h px, drawn under the quilt's drop: the scalloped hem, the two legs, the dark gap, and the
   // imp peeking out of it (two eyes that follow your finger, two clawed paws on the floor) with a lost sock.
@@ -111,9 +112,9 @@ window.THEME = (() => {
       `<g transform="translate(${mx} ${h - 6}) scale(${k.toFixed(3)})"><g class="ub-paws">${lfPaw(-25)}${lfPaw(25)}</g><g class="ub-lfp"></g></g>` +
       // what he found on his last win, left on the floor beside him (lfSpot)
       (find ? `<g class="ub-find" transform="translate(${(mx + LF_DX * k).toFixed(1)} ${(h - 6 + 3 * k).toFixed(1)}) scale(${(1.1 * k).toFixed(3)})">${findSvg(find)}</g>` : "") +
-      [0, 1].map(i => { const x = i ? w - leg - 2 : 2; return `<rect x="${x}" y="${gy - 4}" width="${leg}" height="${h - gy + 2.6}" rx="4" fill="${WOOD}" stroke="${O}" stroke-width="2.4"/><path d="M${x + leg * .32} ${gy + 6}V${h - 7}" stroke="${WOOD_LINE}" stroke-width="2" stroke-linecap="round"/>`; }).join("") +
+      [0, 1].map(i => { const x = i ? w - leg - 2 : 2; return `<rect x="${x}" y="${gy - 4}" width="${leg}" height="${h - gy + 2.6}" rx="4" fill="${WOOD}" stroke="${O}" stroke-width="2.4"/><path d="M${x + leg * .32} ${gy + 9}V${h - 7}" stroke="${WOOD_LINE}" stroke-width="2" stroke-linecap="round"/><rect x="${x + 1.2}" y="${gy + 1}" width="${leg - 2.4}" height="4.4" rx="1.6" fill="${GOLD}" stroke="${O}" stroke-width="1.6"/>`; }).join("") +
       `<path d="M1.5 -3H${w - 1.5}V${hem - 5}${scal}Z" fill="${QUILT}" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>` +
-      `<path d="M8 ${hem - 8.5}H${w - 8}" stroke="${STITCH}" stroke-width="1.8" stroke-dasharray="5 4" stroke-linecap="round"/>` +
+      `<path d="M8 ${hem - 8.5}H${w - 8}" stroke="${GOLD}" stroke-width="1.8" stroke-dasharray="5 4" stroke-linecap="round"/>` +
       `<rect class="ub-hit" x="${mx - 40 * k}" y="${gy}" width="${80 * k}" height="${h - gy}" fill="#fff" opacity="0"/>` +
       `<rect class="sock-hit" x="${sx + leg - 20 * k}" y="${gy}" width="${40 * k}" height="${h - gy}" fill="#fff" opacity="0"/>` +
       `</svg>`;
@@ -237,13 +238,56 @@ window.THEME = (() => {
   const lfPuff = (x, y, s) => `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})" d="M-13 4a6 6 0 0 1 3-10 8 8 0 0 1 15-2 6 6 0 0 1 8 7 4 4 0 0 1 0 5Z" fill="#f4ecdc" stroke="${O}" stroke-width="${(2.2 / Math.max(s, .3)).toFixed(2)}" stroke-linejoin="round"/>`;
   const lf = { FINDS, findSvg, DX: LF_DX, monster: lfMonster, arm: lfArm, tip: lfTip, eye: lfEye, paw: lfPaw, upPaw: lfUpPaw, star: lfStar, ticks: lfTicks, puff: lfPuff };
 
-  // the bedroom window: night outside, a crescent moon and three stars
+  // the bedroom window: night outside, a crescent moon and three stars, brick curtains tied back with gold
+  const curtain = (sx) => `<g transform="translate(30 0) scale(${sx} 1) translate(-30 0)"><path d="M5 5H19Q17 18 12 30Q16 34 15 44Q12 55 5 60Z" fill="${CURTAIN}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>` +
+    `<path d="M10 9Q10 20 8 30M9 38Q10 48 8 56" stroke="${CURTAIN_DEEP}" stroke-width="1.6" fill="none" stroke-linecap="round"/>` +
+    `<rect x="5" y="31" width="12" height="4.6" rx="2.3" fill="${GOLD}" stroke="${O}" stroke-width="1.6"/></g>`;
   const windowArt = () => `<svg class="wa-window" viewBox="0 0 60 76" aria-hidden="true">` +
-    `<rect x="4" y="3" width="52" height="62" rx="5" fill="${WOOD}" stroke="${O}" stroke-width="2.4"/><rect x="10" y="9" width="40" height="50" rx="2.5" fill="${SKY}" stroke="${O}" stroke-width="2"/>` +
-    `<circle cx="34" cy="26" r="8.5" fill="${MOON}"/><circle cx="30.4" cy="23.6" r="7.4" fill="${SKY}"/>` +
-    `<path d="M18 19l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1ZM41 43l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8ZM21 46l.6 1.3 1.3.6-1.3.6-.6 1.3-.6-1.3-1.3-.6 1.3-.6Z" fill="${MOON}"/>` +
-    `<path d="M30 9v50M10 34h40" stroke="${WOOD}" stroke-width="4"/><path d="M28 9v50M32 9v50M10 32h40M10 36h40" stroke="${O}" stroke-width="1.2"/>` +
-    `<rect x="1.5" y="64" width="57" height="8" rx="3" fill="${SILL}" stroke="${O}" stroke-width="2.4"/></svg>`;
+    `<rect x="6" y="6" width="48" height="58" rx="5" fill="${FRAME}" stroke="${O}" stroke-width="2.4"/><rect x="11" y="11" width="38" height="48" rx="2.5" fill="${SKY}" stroke="${O}" stroke-width="2"/>` +
+    `<path d="M12 50q8-5 15-1t21-2V58H12Z" fill="${SKY_DEEP}"/>` +
+    `<circle cx="35" cy="24" r="7.5" fill="${MOON}"/><circle cx="31.8" cy="21.8" r="6.5" fill="${SKY}"/>` +
+    `<path d="M22 19l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9ZM38 44l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8ZM24 47l.6 1.3 1.3.6-1.3.6-.6 1.3-.6-1.3-1.3-.6 1.3-.6Z" fill="${MOON}"/>` +
+    `<path d="M30 11v48M11 35h38" stroke="${FRAME}" stroke-width="3.6"/><path d="M28.2 11v48M31.8 11v48M11 33.2h38M11 36.8h38" stroke="${O}" stroke-width="1.1"/>` +
+    curtain(1) + curtain(-1) +
+    `<rect x="2" y="2" width="56" height="4.4" rx="2.2" fill="${GOLD}" stroke="${O}" stroke-width="1.8"/>` +
+    `<rect x="2.5" y="63" width="55" height="8" rx="3" fill="${SILL}" stroke="${O}" stroke-width="2.4"/></svg>`;
+  // The headboard, w x h px, standing behind the top of the board (the quilt): two posts with gold knobs, an arched
+  // panel with a gold moon, and two pillows peeking over the quilt's top edge. It sits behind the board, so its bottom
+  // (and the pillows' lower halves) are hidden by the quilt.
+  // Where the space above the middle is tight (h < 34), it is a slim rail between two posts, and the posts may rise to
+  // ph at the corners, where nothing sits above them.
+  function headboard(w, h, ph = h) {
+    h = Math.max(0, h); const slim = h < 34; if (slim) { if (ph < 12) return ""; } else ph = h;
+    const H = ph + 14, pw = Math.round(Math.min(16, Math.max(10, w * .04))), kr = slim ? Math.min(pw * .62, ph * .3) : pw * .62, top = kr * 1.6, pt = Math.min(top + 3, h * .4), mid = w / 2;
+    const post = (x) => `<rect x="${x}" y="${top}" width="${pw}" height="${H - top + 2}" rx="3" fill="${WOOD}" stroke="${O}" stroke-width="2.4"/>` +
+      `<path d="M${x + pw * .32} ${top + 6}V${H}" stroke="${WOOD_LINE}" stroke-width="1.8" stroke-linecap="round"/>` +
+      `<circle cx="${x + pw / 2}" cy="${top - kr * .4}" r="${kr}" fill="${GOLD}" stroke="${O}" stroke-width="2"/><path d="M${x + pw / 2 - kr * .45} ${top - kr * .75}a${kr * .5} ${kr * .5} 0 0 1 ${kr * .5}-${kr * .3}" stroke="#f3d58a" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+    const a = pw - 1, b = w - pw + 1, py = pt, rise = Math.min(12, h * .18);
+    if (slim) { const ry = h >= 8 ? ph - h * .55 : H;
+      return `<svg class="headboard-art" width="${w}" height="${H}" viewBox="0 0 ${w} ${H}" aria-hidden="true">` +
+        (ry < H ? `<rect x="${a}" y="${ry}" width="${b - a}" height="${H - ry}" fill="${WOOD}" stroke="${O}" stroke-width="2.2"/>` +
+        `<path d="M${a + 6} ${ry + 4}H${b - 6}" stroke="${WOOD_LINE}" stroke-width="1.6" stroke-linecap="round"/>` : "") + post(0) + post(w - pw) + `</svg>`; }
+    let o = `<svg class="headboard-art" width="${w}" height="${H}" viewBox="0 0 ${w} ${H}" aria-hidden="true">` +
+      `<path d="M${a} ${H}V${py + rise}C${a + w * .18} ${py + rise} ${mid - w * .16} ${py} ${mid} ${py}S${b - w * .18} ${py + rise} ${b} ${py + rise}V${H}Z" fill="${WOOD}" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` +
+      `<path d="M${a + 9} ${H}V${py + rise + 8}C${a + w * .2} ${py + rise + 8} ${mid - w * .15} ${py + 7} ${mid} ${py + 7}S${b - w * .2} ${py + rise + 8} ${b - 9} ${py + rise + 8}V${H}" fill="none" stroke="${WOOD_LINE}" stroke-width="2" stroke-linejoin="round"/>`;
+    const plh = Math.min(38, Math.max(20, h * .58)), pwid = Math.min(w * .36, 150), py2 = H - plh + 2;
+    const room = py2 - (py + 8);   // the panel's height between its top trim and the pillows' tops
+    if (room > 16) { const r = Math.min(10, (room - 4) / 2.1), cy = py + 8 + room / 2;
+      o += `<circle cx="${mid}" cy="${cy}" r="${r}" fill="${GOLD}" stroke="${O}" stroke-width="1.8"/><circle cx="${mid - r * .42}" cy="${cy - r * .3}" r="${r * .84}" fill="${WOOD}"/>` +
+        [[-1, 2.6], [1, 2]].map(([sx, k]) => `<path transform="translate(${mid + sx * (r * 2.6)} ${cy + (sx < 0 ? -r * .2 : r * .35)}) scale(${(k * .9).toFixed(2)})" d="M0-2.4l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7Z" fill="${GOLD}"/>`).join(""); }
+    o += post(0) + post(w - pw);
+    // two pillows, their tops peeking over the quilt
+    o += [[mid - pwid - 6, PILLOW], [mid + 6, PILLOW_2]].map(([x, c]) => `<path d="M${x + 6} ${py2 + 3}Q${x + pwid / 2} ${py2 - 3} ${x + pwid - 6} ${py2 + 3}Q${x + pwid + 2} ${py2 + plh / 2} ${x + pwid - 4} ${py2 + plh}H${x + 4}Q${x - 2} ${py2 + plh / 2} ${x + 6} ${py2 + 3}Z" fill="${c}" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>` +
+      `<path d="M${x + 12} ${py2 + 7}Q${x + pwid / 2} ${py2 + 3} ${x + pwid - 12} ${py2 + 7}" stroke="${c === PILLOW ? "#e0c999" : "#dcb97c"}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`).join("");
+    return o + `</svg>`;
+  }
+  // fireflies drifting on the wall: flat little beetles with a gold tail (no glow), slowly blinking
+  const fireflies = () => [[6, 24, 0, ""], [94, 30, 1.7, ""], [5, 62, 3.1, " ff-wide"], [95, 66, .9, " ff-wide"]].map(([x, y, d, c]) =>
+    `<svg class="ff${c}" style="left:${x}%;top:${y}%;animation-delay:-${d}s" viewBox="-10 -12 20 24" aria-hidden="true">` +
+    `<circle class="ff-tail" cy="5" r="5.6" fill="#d3d97a" stroke="${O}" stroke-width="1.3"/>` +
+    `<path d="M0-6.5C-5-6.5-6.2-1.5-5.4 2.6-4.6 4.4-2 4.6 0 3.4 2 4.6 4.6 4.4 5.4 2.6 6.2-1.5 5-6.5 0-6.5Z" fill="#4a3a4e" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>` +
+    `<path d="M0-6v9" stroke="${O}" stroke-width="1"/><circle cy="-8.4" r="2.6" fill="#4a3a4e" stroke="${O}" stroke-width="1.3"/>` +
+    `<path d="M-1.2-10.5Q-2.6-13-4-12.6M1.2-10.5Q2.6-13 4-12.6" stroke="${O}" stroke-width="1" fill="none" stroke-linecap="round"/></svg>`).join("");
   // a small imp head (title plate, win card, favicon, portrait): drawn round (0, 0) = the middle of its bottom edge, 72 wide
   const head = (c, blink) => [1, -1].map(s => `<path transform="scale(${s} 1)" d="M-14-40Q-14-48-26-53-22-46-24-38Z" fill="${c.deep}" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>`).join("") +
     `<path d="M-36 6V-20a36 24 0 0 1 72 0V6Z" fill="${c.fill}" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` +
@@ -256,7 +300,7 @@ window.THEME = (() => {
   const portrait = (cols) => { const c = (cols && cols.length ? cols : [0, 1, 2]).map(i => colours[i % colours.length]); while (c.length < 3) c.push(c[c.length - 1]);
     const mini = (cc, x, y, s) => `<g transform="translate(${x} ${y}) scale(${s * .3})">${head(cc)}</g>`;
     return `<svg class="wa-portrait" viewBox="0 0 84 66" aria-hidden="true"><path d="M42 3v6" stroke="${O}" stroke-width="2" stroke-linecap="round"/>` +
-    `<rect x="4" y="8" width="76" height="54" rx="5" fill="${WOOD}" stroke="${O}" stroke-width="2.4"/>` +
+    `<rect x="4" y="8" width="76" height="54" rx="5" fill="${GOLD}" stroke="${O}" stroke-width="2.4"/><rect x="8" y="12" width="68" height="46" rx="3" fill="none" stroke="${GOLD_DEEP}" stroke-width="1.6"/>` +
     `<rect x="12" y="16" width="60" height="38" rx="2" fill="${SILL}" stroke="${O}" stroke-width="1.8"/>` +
     mini(c[1], 27, 52, .82) + mini(c[2], 57, 52, .82) + mini(c[0], 42, 53, 1) + `</svg>`; };
   // a few clawed footprints across the floorboards, in the outline colour (the floor fades them down)
@@ -265,7 +309,7 @@ window.THEME = (() => {
 
   return {
     name: "Many Monsters",
-    room: { bed, bedGeom, windowArt, portrait, prints, quilt: QUILT, lf },
+    room: { bed, bedGeom, windowArt, portrait, prints, headboard, fireflies, quilt: QUILT, lf },
     tag: "a spin-symmetry puzzle",
     colours,
     textures,
