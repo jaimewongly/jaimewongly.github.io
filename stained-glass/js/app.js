@@ -16,6 +16,13 @@
   const store = Object.assign({ size: "medium", diff: "easy", sound: true, games: {}, best: {}, gallery: [], next: {} }, loadStore());
   const DEMO = new URLSearchParams(location.search).get("demo");   // test pages never save
   // small phones and phones held sideways get the slim gold frame, so the glass is as big as it ever was
+  // the colour-blind shapes: one arcade-wide setting, "cozy.colour-marks" = "on", off by default. An old save that had
+  // this game's own switch on turns the shared one on, once.
+  const CB_KEY = "cozy.colour-marks";
+  const cbGet = () => { try { return localStorage.getItem(CB_KEY); } catch (e) { return null; } };
+  const cbSet = (on) => { if (DEMO) return; try { localStorage.setItem(CB_KEY, on ? "on" : "off"); } catch (e) { /* blocked */ } };
+  if (cbGet() === null && store.shapes === true) cbSet(true);
+  store.shapes = cbGet() === "on";
   if (DEMO && new URLSearchParams(location.search).get("shapes") === "1") store.shapes = true;   // test pages: ?shapes=1
   ART.setShapes(store.shapes === true);
   const slimFrame = () => innerWidth < 360 || innerHeight < 700;
@@ -29,7 +36,6 @@
     if (!obj(store.games)) store.games = {};
     if (!obj(store.best)) store.best = {};
     if (!Array.isArray(store.gallery)) store.gallery = [];
-    store.shapes = store.shapes === true;   // colour-blind shapes: off unless the player turned them on
     store.gallery = store.gallery.filter((d) => obj(d) && Number.isInteger(d.w) && Number.isInteger(d.h) && Array.isArray(d.colours) &&
       d.colours.length === d.w * d.h && Array.isArray(d.tones) && d.tones.length === 3 && typeof d.frame === "string");
     store.gallery.forEach((d) => { if (!Array.isArray(d.glyphs) || d.glyphs.length !== d.colours.length || !Array.isArray(d.gcol) || d.gcol.length !== d.colours.length) { delete d.glyphs; delete d.gcol; } });
@@ -901,13 +907,12 @@
   $("how-pic").innerHTML = howPicture();
   // the colour-blind shapes switch (in How to play): saved, off by default, redraws everything that shows a colour
   function syncShapes() {
-    $("shapes-btn").setAttribute("aria-pressed", String(store.shapes));
-    $("shapes-state").textContent = store.shapes ? "On" : "Off";
+    $("shapes-btn").setAttribute("aria-checked", String(store.shapes));
   }
   syncShapes();
   $("shapes-btn").addEventListener("click", (ev) => {
     ev.stopPropagation();   // a tap anywhere else closes How to play; this one doesn't
-    store.shapes = !store.shapes; saveStore(); ART.setShapes(store.shapes); syncShapes();
+    store.shapes = !store.shapes; cbSet(store.shapes); saveStore(); ART.setShapes(store.shapes); syncShapes();
     drawKey(); $("how-pic").innerHTML = howPicture();
     if (game && !show) { buildBoard(); render(false); if (game.solved && design) finishedLook(); }
   });
