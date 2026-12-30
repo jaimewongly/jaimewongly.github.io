@@ -20,7 +20,7 @@
 
   /* ---------- saved data ---------- */
   function loadStore() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
-  const store = Object.assign({ size: "small", diff: "easy", sound: true, games: {}, next: {}, stats: {} }, loadStore());
+  const store = Object.assign({ size: "small", diff: "easy", sound: true, games: {}, next: {}, stats: {}, bestTimes: {} }, loadStore());
   function saveStore() { if (DEMO) return; try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) { /* full or blocked */ } }
   const okPl = (p, pl) => Array.isArray(pl) && pl.length === p.w * p.h && pl.every((t, i) => t === "" || (Rain.isPiece(t) && p.cells[i] === "."));
   const countOf = (p, pl, t) => (p.tray[t] | 0) - pl.filter((x) => x === t).length;
@@ -29,7 +29,7 @@
     const obj = (v) => v && typeof v === "object" && !Array.isArray(v);
     if (!Rain.SIZES[store.size]) store.size = "small";
     if (!DIFF_NAME[store.diff]) store.diff = "easy";
-    ["games", "next", "stats"].forEach((k) => { if (!obj(store[k])) store[k] = {}; });
+    ["games", "next", "stats", "bestTimes"].forEach((k) => { if (!obj(store[k])) store[k] = {}; });
     store.sound = store.sound !== false;
     for (const k in store.next) if (!Rain.valid(store.next[k])) delete store.next[k];
     for (const k in store.games) {
@@ -38,8 +38,10 @@
       if (!okPl(p, g.pl) || ORDER.some((t) => countOf(p, g.pl, t) < 0)) g.pl = new Array(p.w * p.h).fill("");
       if (!Array.isArray(g.hist) || !g.hist.every((h) => okPl(p, h))) g.hist = [];
       g.tries = g.tries | 0; g.hints = g.hints | 0;
+      g.t = Math.max(0, +g.t || 0);   // the seconds on the clock so far (consistency pass 2026-12-30)
       g.solved = g.solved === true && Rain.wins(p, g.pl);
     }
+    for (const k in store.bestTimes) if (!(store.bestTimes[k] > 0)) delete store.bestTimes[k];
     for (const k in store.stats) { const s = store.stats[k]; if (!obj(s)) { delete store.stats[k]; continue; } s.solved = s.solved | 0; s.perfect = s.perfect | 0; }
     // the first gardens' lessons (2026-12-29): a new player starts at the first; someone who has already watered
     // gardens has met everything, so the lessons are skipped for them
@@ -95,12 +97,15 @@
   /* ---------- game state ---------- */
   let game = null;   // { key, puzzle, pl, hist, tries, hints, solved }
   let geo = null, layers = {}, show = null, busy = false, sel = null, shown = null, raining = null;
-  function persist() { if (game) { store.games[game.key] = game; saveStore(); } }
-  function freshGame(p) { return { key: `${p.size}-${p.diff}`, puzzle: p, pl: new Array(p.w * p.h).fill(""), hist: [], tries: 0, hints: 0, solved: false }; }
+  function persist() { if (game) { if (!game.solved && clock.running) game.t = clock.sec; store.games[game.key] = game; saveStore(); } }
+  function freshGame(p) { return { key: `${p.size}-${p.diff}`, puzzle: p, pl: new Array(p.w * p.h).fill(""), hist: [], tries: 0, hints: 0, solved: false, t: 0 }; }
+  // the house clock (house-clock.js): TIME and this size + difficulty's BEST; it pauses by itself while the tab is
+  // hidden or a pop-up is open, and the seconds are kept with the garden (bests in store.bestTimes["<size>-<diff>"])
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: (sec) => { if (game && !game.solved) { game.t = sec; if (sec % 5 === 0) persist(); } } });
   let making = 0;
   function newGame() {
     const k = keyOf(), mine = ++making;
-    stopShow(); stopRain(); Sfx.stopWin();
+    stopShow(); stopRain(); Sfx.stopWin(); clock.reset(0);
     const p = store.next[k], L = lessonNow();
     delete store.next[k];
     if (p && Rain.valid(p) && lessonOf(p) === L) { startGame(freshGame(p)); return; }
@@ -113,6 +118,8 @@
     stopShow(); stopRain(); Sfx.stopWin();
     $("win-modal").hidden = true;
     buildBoard();
+    clock.best = store.bestTimes[game.key] || null;
+    if (game.solved) clock.reset(game.t || 0); else clock.start(game.t || 0);
     if (game.solved) finishedLook();
     else tip(game.pl.some(Boolean) || game.tries ? "" : LESSON_TIP[lessonOf(game.puzzle)] || "Drag the pieces into the garden, then press Let it rain.", lessonOf(game.puzzle) != null ? 0 : 6000);
     renderTray(); updateStatus();
@@ -528,8 +535,7 @@
   /* ---------- status ---------- */
   function updateStatus() {
     const p = game.puzzle, n = p.cells.split("F").length - 1, k = shown ? Object.values(shown.drink).filter((x) => x === 1).length : game.solved ? n : 0;
-    $("flower-count").innerHTML = `<svg viewBox="-16 -18 32 34" aria-hidden="true">${ART.bloom(0, 4, 0, 1.25)}</svg><span><b>${k}</b>/${n} watered</span>`;
-    $("tries").textContent = game.tries;
+    HOUSE_STATUS.chip($("flower-count"), [["Watered", `${k}/${n}`], ["Rains", game.tries]]);
     syncButtons();
   }
   function syncButtons() {
@@ -583,6 +589,9 @@
     const s = store.stats[game.key] || (store.stats[game.key] = { solved: 0, perfect: 0 });
     const n = game.tries, perfect = n <= 1;
     s.solved++; if (perfect) s.perfect++;
+    game.t = clock.stop();
+    if (game.t > 0 && !(store.bestTimes[game.key] <= game.t)) store.bestTimes[game.key] = game.t;
+    clock.best = store.bestTimes[game.key] || null;
     if (lessonOf(game.puzzle) != null && lessonOf(game.puzzle) >= store.learn) store.learn = lessonOf(game.puzzle) + 1;
     persist();
     pending = { n, perfect };
@@ -800,6 +809,7 @@
   function openHow(page = 1) { if (show) show.finish(); $("new-modal").hidden = true; $("how-modal").hidden = false; howPage(page); }
   function closeHow() { $("how-modal").hidden = true; setTimeout(newTips, 0); }
   $("how-btn").onclick = () => openHow(1);
+  HOUSE_CLOCK.mountSwitch($("how-sws1"));   // "Show the clock", one switch for the whole arcade
   $("how-next").onclick = (ev) => { ev.stopPropagation(); howPage(2); };
   $("how-next2").onclick = (ev) => { ev.stopPropagation(); howPage(3); };
   $("how-back").onclick = (ev) => { ev.stopPropagation(); howPage(1); };
@@ -856,7 +866,7 @@
     else { delete store.games[keyOf()]; newGame(); }
   };
   $("win-new-btn").onclick = () => { closeWinCard(); delete store.games[keyOf()]; newGame(); };
-  $("admire-btn").onclick = () => { closeWinCard(); tip("The whole garden is in bloom. Tap New puzzle for another.", 4000); };
+  $("admire-btn").onclick = () => { closeWinCard(); tip("The whole garden is in bloom. Tap New for another.", 4000); };
   // a tap anywhere around the win card closes it, the same as Admire it (wins.md); a tap on the card does nothing
   $("win-modal").addEventListener("click", (ev) => {
     if (ev.target !== $("win-modal") || performance.now() - cardAt < 400) return;
@@ -890,7 +900,7 @@
    board sits in it; house trees (trees.js) stand on the hedge line and flower clumps (props.js) on the lawn. Everything
    is placed at runtime only where nothing is: never behind a button, the pickers, the sign, the tip, the tray or the
    board, never cut by the screen's edge. Flat fills, one outline, no stripes. */
-  const SCENE_UI = ".hf-btn, .hf-plate, .seg, .status, #board-wrap, .hint-slot, .hint-toast:not([hidden]), .tray, .rain-btn, .tools .tool";   // (the tip's slot is kept clear even while it's empty)
+  const SCENE_UI = ".hf-btn, .hf-plate, .seg, .hs-new, .hs-chip, #board-wrap, .hint-slot, .hint-toast:not([hidden]), .tray, .rain-btn, .tools .tool";   // (the tip's slot is kept clear even while it's empty)
   let wallKey = "";
   function drawWall() {
     const w = innerWidth, h = innerHeight, svg = $("page-wall");

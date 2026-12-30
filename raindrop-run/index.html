@@ -21,6 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
     /* Raindrop Run: a rain-blue title on the cream plate; a little cloud lets a drop fall on the plate's corner */
@@ -46,6 +47,8 @@
           </button></div>
         </div>
         <div class="pickers">
+          <!-- house rule (consistency pass 2026-12-30): New at the left end of the picker row, then one status strip -->
+          <button class="tool primary hs-new" id="new-btn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
           <div class="seg" id="size-seg" role="radiogroup" aria-label="Garden size">
             <button data-size="small" role="radio">Small</button>
             <button data-size="big" role="radio">Big</button>
@@ -56,10 +59,7 @@
             <button data-diff="hard" role="radio">Hard</button>
           </div>
         </div>
-        <div class="status">
-          <span class="flower-count" id="flower-count"></span>
-          <span>Rains <b id="tries">0</b></span>
-        </div>
+        <div class="hs-strip"><div class="hs-left"><span class="hs-chip" id="flower-count"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
       </header>
 
       <main id="board-wrap">
@@ -73,9 +73,8 @@
 
       <nav class="tools">
         <button class="tool" id="undo-btn"><i data-hi="undo"></i> Undo</button>
-        <button class="tool" id="clear-btn">Clear</button>
         <button class="tool" id="hint-btn"><i data-hi="hint"></i> Hint</button>
-        <button class="tool primary" id="new-btn">New puzzle</button>
+        <button class="tool" id="clear-btn"><i data-hi="restart"></i> Restart</button>
       </nav>
     </section>
   </div>
@@ -121,7 +120,7 @@
           <li><span class="how-n">2</span><span>Each <b>flower</b> wants <b>exactly one stream</b>. Two flood it; none leaves it dry.</span></li>
           <li><span class="how-n">3</span><span><b>Keep the rain off</b> the paper lanterns. Then press <b>Let it rain</b>. Tries are free.</span></li>
         </ol>
-        <div class="how-foot"><p class="how-help">Every piece is needed.</p><button class="tool" id="how-next">The pieces</button><button class="tool primary" id="how-close">Got it</button></div>
+        <div class="how-foot" id="how-foot1"><p class="how-help">Every piece is needed.</p><div class="how-sws" id="how-sws1"></div><button class="tool" id="how-next">The pieces</button><button class="tool primary" id="how-close">Got it</button></div>
       </div>
       <div class="how-page" id="how-p2" hidden>
         <h2>The pieces</h2>
@@ -147,6 +146,7 @@
 
   <script src="../house/js/house-kit.js?v=20261229care"></script>
   <script src="../house/js/house-icons.js?v=20261224"></script>
+  <script src="../house/js/house-clock.js?v=20261230cons"></script>
   <script src="../house/js/trees.js?v=20261225c"></script>
   <script src="../house/js/props.js?v=20261228cakes"></script>
   <script src="js/rain.js?v=2"></script>
