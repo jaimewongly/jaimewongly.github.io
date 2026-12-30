@@ -152,42 +152,58 @@
   // ---------------------------------------------------------------- 4. Pitcher plant
   // Nepenthes: broad leaves arching out, each midrib running on into a tendril that holds up a long speckled pitcher with
   // a ridged red rim (the peristome) round a dark mouth, and an upright lid. A cream glazed pot.
-  function pitcher(K, cx, top, H, Wm, f = {}) {
-    const BODY = "#a7c45a", LT = "#c4da80", SP = "#b8433a", RIM = "#c2463f", RIMD = "#8e2f2f", LID = "#9dbc54";
-    const x = (k) => cx + k * Wm, y = (k) => top + k * H;
-    const d = K.sm([[x(-.42), y(.03)], [x(-.3), y(.2)], [x(-.36), y(.44)], [x(-.56), y(.68)], [x(-.48), y(.92)], [x(-.04), y(1)], [x(.42), y(.94)], [x(.56), y(.72)], [x(.42), y(.46)], [x(.32), y(.22)], [x(.44), y(.03)], [x(0), y(.07)]]);
-    const half = `M${K.n(cx)},${K.n(top - 2)} H${K.n(x(-.8))} V${K.n(y(1.1))} H${K.n(cx)}Z`;
-    const inside = K.F(half, LT) + K.speckle(x(-.5), x(.5), y(.34), y(.98), 4.2, SP, .85, .75) + K.speckle(x(-.4), x(.4), y(.12), y(.34), 6.5, SP, .65, .5)
-      + K.L(`M${K.n(x(-.07))},${K.n(y(.16))} C${K.n(x(-.1))},${K.n(y(.5))} ${K.n(x(-.12))},${K.n(y(.7))} ${K.n(x(-.08))},${K.n(y(.95))} M${K.n(x(.07))},${K.n(y(.16))} C${K.n(x(.1))},${K.n(y(.5))} ${K.n(x(.12))},${K.n(y(.7))} ${K.n(x(.08))},${K.n(y(.95))}`, "#86a43f", K.mini ? 1.4 : 1.1, .9);
-    let s = K.F(d, BODY) + K.clip(d, inside) + K.outline(d, K.FW);
-    // the lid, standing up behind the mouth
-    // the lid: a hood hinged at the back of the rim, leaning up and out over the mouth
-    const sd = f.lid || 1, lidD = K.sm([[x(.34 * sd), y(.02)], [x(.5 * sd), y(-.08)], [x(.46 * sd), y(-.2)], [x(.18 * sd), y(-.27)], [x(-.18 * sd), y(-.22)], [x(-.36 * sd), y(-.12)], [x(-.12 * sd), y(-.06)], [x(.14 * sd), y(-.01)]]);
-    s = K.F(lidD, LID) + K.clip(lidD, K.speckle(x(-.5), x(.5), y(-.3), y(0), 3.6, "#c86a52", .7, .7)) + K.outline(lidD, K.FW * .9) + s;
-    const rx = Wm * .44, ry = Wm * .15, cy = y(.05);
-    s += `<ellipse cx="${K.n(cx)}" cy="${K.n(cy)}" rx="${K.n(rx)}" ry="${K.n(ry)}" fill="${RIM}" stroke="${K.INK}" stroke-width="${K.n(K.FW * .9)}"/>`;
-    let rd = ""; const nr = K.mini ? 8 : 18; for (let i = 0; i < nr; i++) { const a = Math.PI * 2 * i / nr; rd += `M${K.n(cx + Math.cos(a) * rx * .7)},${K.n(cy + Math.sin(a) * ry * .62)} L${K.n(cx + Math.cos(a) * rx * .97)},${K.n(cy + Math.sin(a) * ry * .95)} `; }
-    s += K.L(rd, RIMD, K.mini ? 1.2 : .8, .85) + `<ellipse cx="${K.n(cx)}" cy="${K.n(cy)}" rx="${K.n(rx * .62)}" ry="${K.n(ry * .5)}" fill="#3e2a20"/>`;
-    return s;
-  }
   add("pitcher", "Pitcher plant", [226, 214], (K) => {
-    const P = K.pot(108, 158, 58, 52, "ochre"), by = P.soilY, Gl = PK.G.leaf;
-    const lf = (rib, W, ls) => K.leaf(rib, W, Gl[0], { shape: "elliptic", light: Gl[1], lightSide: ls, vein: Gl[2], veins: 6 });
-    const tendril = (pts) => K.stem(pts, 2.4, 1.6, "#7f9f4c");
-    // each leaf: base -> tip, then the tendril carries on from the tip, then the pitcher
-    const Ls = [
-      { rib: [[106, by], [92, 112], [76, 82]], W: 10, ls: 1, t: [[72, 76], [62, 72], [56, 80], [56, 88]], p: [56, 90, 34, 15, { lid: -1 }] },
-      { rib: [[110, by], [128, 114], [150, 92]], W: 10.5, ls: -1, t: [[154, 86], [162, 84], [166, 92]], p: [166, 94, 30, 14] },
-      { rib: [[104, by + 1], [74, 142], [42, 136]], W: 12.5, ls: 1, t: [[38, 136], [28, 142], [24, 154], [28, 158]], p: [28, 158, 46, 21, { lid: -1 }] },
-      { rib: [[112, by + 1], [146, 140], [180, 130]], W: 13, ls: -1, t: [[184, 129], [196, 134], [200, 146], [198, 150]], p: [198, 150, 50, 22] },
-    ];
-    let s = P.soil;
-    // each tendril runs on from its leaf tip and down behind its pitcher, which hangs from it
-    Ls.forEach((l) => { const tip = l.rib[2], dir = [tip[0] - l.rib[1][0], tip[1] - l.rib[1][1]], k = 4 / Math.hypot(...dir), [cx, top, H, Wm] = l.p, sd = tip[0] > cx ? 1 : -1;
-      s += tendril([[tip[0] - dir[0] * k, tip[1] - dir[1] * k]].concat(l.t.slice(0, -1), [[cx + sd * Wm * .2, top + H * .3], [cx, top + H * .55]])); });
-    Ls.forEach((l) => { s += lf(l.rib, l.W, l.ls); });
-    s += P.front;
-    Ls.forEach((l) => { s += pitcher(K, ...l.p); });
+    // (redrawn 2026-12-30, batch 7) out of its pot and onto a cushion of wet moss, the way Nepenthes grows: a low
+    // rosette of glossy strap leaves whose midribs run on into tendrils carrying the round-bellied LOWER pitchers that
+    // sit on the moss (two fringed wings down their fronts, one blushed red), and a young climbing stem with the slim
+    // funnel-shaped UPPER pitchers, each hanging from the curl of its tendril. Every pitcher: a ribbed red rim (the
+    // peristome) round a dark mouth, the lid held up over it, speckled walls.
+    const PLs = window.PLANTS, Gd = PLs.bed(K, 113, 210, 106, 13, PLs.bed.MOSS), Gl = PK.G.leaf, n = K.n;
+    const tab = (T) => (v) => { for (let i = 1; i < T.length; i++) if (v <= T[i][0]) { const [a, x] = T[i - 1], [b, y] = T[i]; return x + (y - x) * (v - a) / (b - a); } return T[T.length - 1][1]; };
+    const LOW = tab([[0, .64], [.12, .54], [.32, .58], [.52, .84], [.72, 1], [.86, .92], [.96, .58], [1, .1]]), UP = tab([[0, .86], [.1, .72], [.32, .58], [.62, .5], [.82, .42], [.94, .28], [1, .06]]);
+    const jug = (cx, bot, H, W, f = {}) => {
+      const prof = f.low ? LOW : UP, top = bot - H, A = [], B = [], k = K.mini ? 12 : 20;
+      for (let i = 0; i <= k; i++) { const v = i / k, w = W * prof(v), y = top + v * H; A.push([cx - w, y]); B.push([cx + w, y]); }
+      const d = K.sm(A.concat(B.slice().reverse())), c = f.col || (f.low ? ["#9fbd56", "#bcd47c", "#a8433a"] : ["#c2cd72", "#d6df98", "#b8663e"]);
+      const rx = W * prof(0) * 1.06, ry = rx * .3, sd = f.lid || 1;
+      // the lid first (it stands up behind the mouth, hinged at the back of the rim)
+      let s = K.petal([cx + sd * rx * .35, top - ry * .2], -90 + sd * 46, H * (f.low ? .24 : .28), rx * .62, f.lidCol || c[0], { shape: "ovate", edge: false, ow: K.FW * .8,
+        inside: K.mini ? "" : K.speckle(cx - rx * 2, cx + rx * 2, top - H * .5, top, 3.4, c[2], .6, .6) });
+      let inside = K.F(`M${n(cx)},${n(top - 2)} H${n(cx - W * 1.4)} V${n(bot + 2)} H${n(cx)}Z`, c[1]);
+      // the speckles: irregular blotches, thicker low down
+      const hsh = (i) => { const x = Math.sin(i * 78.233 + cx * 1.7) * 43758.5; return x - Math.floor(x); }, nb = K.mini ? 7 : 22;
+      for (let i = 0; i < nb; i++) { const v = .14 + .82 * Math.sqrt(hsh(i)), w = W * prof(v), x = cx + (hsh(i + 50) * 2 - 1) * w * .9, y = top + v * H, r = (K.mini ? 1.6 : 1.1) + hsh(i + 90) * (K.mini ? 1 : 1.3);
+        inside += `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(r * 1.3)}" ry="${n(r)}" fill="${c[2]}" opacity=".8"/>`; }
+      if (f.low) { // the two wings: raised ridges down the front, with a soft fringe
+        let wg = "", fr = ""; for (const s2 of [-1, 1]) { const pts = []; for (let i = 0; i <= 10; i++) { const v = .14 + .66 * i / 10; pts.push([cx + s2 * W * prof(v) * .32, top + v * H]); }
+          wg += K.sm(pts, false) + " "; if (!K.mini) pts.slice(1, -1).forEach((q, i) => { if (i % 2) return; fr += `M${K.pt(q)} l${n(s2 * 2.4)},${n(-1)} `; }); }
+        inside += K.L(wg, "#6f8a3a", K.mini ? 1.4 : 1.1, .9) + K.L(fr, "#6f8a3a", .8, .8); }
+      inside += K.L(`M${n(cx - W * .62)},${n(top + H * .2)} Q${n(cx - W * .7)},${n(top + H * .6)} ${n(cx - W * .5)},${n(top + H * .92)}`, K.mix(c[1], "#fffdf8", .3), K.mini ? 1.2 : .9, .7);
+      s += K.F(d, c[0]) + K.clip(d, inside) + K.outline(d, K.FW);
+      // the peristome: a red ribbed ring round the dark mouth
+      const cy = top + ry * .2;
+      s += `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(rx)}" ry="${n(ry)}" fill="${f.rim || "#c2463f"}" stroke="${K.INK}" stroke-width="${n(K.FW * .9)}"/>`;
+      let rd = ""; const nr = K.mini ? 8 : 20; for (let i = 0; i < nr; i++) { const a = Math.PI * 2 * i / nr; rd += `M${n(cx + Math.cos(a) * rx * .7)},${n(cy + Math.sin(a) * ry * .62)} L${n(cx + Math.cos(a) * rx * .97)},${n(cy + Math.sin(a) * ry * .95)} `; }
+      return s + K.L(rd, "#8e2f2f", K.mini ? 1.2 : .8, .85) + `<ellipse cx="${n(cx)}" cy="${n(cy + ry * .08)}" rx="${n(rx * .62)}" ry="${n(ry * .5)}" fill="#3e2a20"/>`;
+    };
+    const lf = (rib, W, ls) => K.leaf(rib, W, Gl[0], { shape: "lance", light: Gl[1], lightSide: ls, vein: Gl[2], veins: 5, slant: .2 });
+    const tendril = (pts) => K.stem(pts, 2.2, 1.5, "#7f9f4c");
+    // a little coil at the end of a tendril that has not made a pitcher yet
+    const coil = (p, dir) => { let d = `M${K.pt(p)}`; for (let i = 1; i <= 14; i++) { const t = i / 14, a = t * Math.PI * 2.6 * dir, r = 4.2 * (1 - t * .6); d += ` L${n(p[0] + Math.sin(a) * r * dir)},${n(p[1] + 4.2 - Math.cos(a) * r)}`; } return K.L(d, K.INK, 2.6 * K.m, 1) + K.L(d, "#7f9f4c", 1.3 * K.m, 1); };
+    let s = Gd.back;
+    // the climbing stem and its leaves, tendrils and upper pitchers (behind the rosette)
+    s += K.stem([[108, 198], [100, 160], [110, 118], [128, 80], [142, 44]], 4.2, 2.4, "#7f9f4c", { band: "#9cba66" });
+    s += tendril([[64, 106], [64, 124], [62, 146], [54, 158], [46, 156]]) + tendril([[172, 74], [176, 92], [178, 116], [184, 126], [186, 122]]);
+    s += lf([[110, 118], [88, 108], [66, 106]], 8.5, 1) + lf([[128, 80], [150, 72], [170, 74]], 8.5, -1) + lf([[101, 158], [122, 150], [140, 152]], 7.5, -1) + lf([[140, 50], [126, 34], [118, 22]], 6, 1);
+    s += coil([141, 152], 1) + coil([117, 21], -1);
+    s += jug(46, 156, 40, 11, { lid: -1 }) + jug(186, 124, 36, 10);
+    // the rosette: tendrils first (they run on from the leaf tips down to the bottoms of the lower pitchers)
+    s += tendril([[56, 178], [44, 186], [36, 202], [34, 206]]) + tendril([[170, 182], [186, 190], [194, 204], [196, 206]]) + tendril([[136, 192], [142, 200], [144, 207]]);
+    s += lf([[110, 199], [92, 176], [80, 150]], 10, 1) + lf([[114, 199], [134, 178], [150, 160]], 10, -1);
+    s += lf([[108, 198], [84, 184], [58, 178]], 12, 1) + lf([[116, 198], [142, 186], [170, 184]], 12, -1) + lf([[114, 199], [124, 192], [136, 194]], 7, -1);
+    s += jug(34, 207, 44, 15, { low: 1, lid: -1, col: ["#b8564a", "#cc705c", "#8a3030"], lidCol: "#a8a050", rim: "#9e3434" }) + jug(196, 207, 40, 13, { low: 1 }) + jug(146, 209, 22, 7.5, { low: 1 });
+    // moss tucked round the lower pitchers' feet
+    s += Gd.front(20, 4, 34) + Gd.front(18, 4, 196) + Gd.front(12, 3, 146) + Gd.front(26, 5, 112);
     return s;
   });
 
@@ -322,25 +338,33 @@
   // and bend up, soft woodblock rib bands, cream areoles in neat rows, and small cream flower cups on the tips. Standing
   // in a mound of desert sand with pebbles (the conservatory's dry bed).
   add("saguaro", "Saguaro cactus", [170, 236], (K) => {
-    const BODY = "#6f9a5a", LT = "#86b06c", RD = "#527b45", AR = "#f1e4bf";
-    const mound = "M4,232 C10,214 48,204 85,204 C122,204 160,214 166,232Z";
-    let s = `<ellipse cx="85" cy="232.6" rx="80" ry="2.4" fill="#5a3e2a" opacity=".16"/>` + K.F(mound, "#dcbc84") + K.clip(mound, K.L("M20,222 Q50,214 84,214 M100,220 Q130,218 150,226", "#c9a56c", 1.4, .8) + (K.mini ? "" : K.speckle(6, 164, 206, 232, 6, "#c4a06a", .7, .7))) + K.outline(mound, K.OW * .8);
-    const trunk = { pts: [[85, 222], [85, 130], [84.4, 42]], w: 28 }, armL = { pts: [[74, 140], [60, 142], [51, 132], [48.6, 108], [48.6, 66]], w: 14.5 }, armR = { pts: [[96, 118], [110, 120], [118, 108], [120, 84], [120, 58]], w: 13.5 };
-    const all = [trunk, armL, armR], parts = all.map((p) => [K.tubeD(p.pts, p.w, p.w * .96), BODY]);
+    // (redrawn 2026-12-30, batch 7) an older saguaro in the dry house's sand: the tall pleated column has grown three
+    // arms (a long one low on the left, a young one higher up, one on the right), each leaving on a short elbow and
+    // turning up; deep carved pleats with light ridges, rows of woolly areoles each with a little star of spines, cream
+    // flower cups on the crown and the arm tips; a few pebbles and a tuft of dry desert grass at its foot
+    const BODY = "#6f9a5a", LT = "#86b06c", RD = "#527b45", AR = "#f1e4bf", n = K.n;
+    const Gd = window.PLANTS.bed(K, 85, 234, 81, 14, { col: "#dcbc84", light: "#ead1a0", fleck: "#c4a06a" });
+    let s = Gd.back;
+    // the grass tuft behind (right of the foot)
+    [[-60, 22], [-76, 26], [-96, 20], [-112, 16], [-48, 16]].forEach(([a, L], i) => { s += K.petal([136, 226], a, L, 2.2, i % 2 ? "#b8a65a" : "#a8964a", { shape: "lance", edge: false, ow: K.FW * .55 }); });
+    const trunk = { pts: [[85, 228], [85, 130], [84.4, 40]], w: 28 }, armL = { pts: [[74, 156], [58, 158], [48, 146], [45, 120], [45, 86]], w: 14.5 },
+      armL2 = { pts: [[75, 104], [66, 104], [61, 96], [60, 78]], w: 10.5 }, armR = { pts: [[96, 124], [112, 126], [121, 112], [123, 88], [123, 62]], w: 13.5 };
+    const all = [trunk, armL, armL2, armR], parts = all.map((p) => [K.tubeD(p.pts, p.w, p.w * .96), BODY]);
     s += K.unite(parts, K.OW * .5);
-    [1, 2, 0].forEach((pi) => { const p = all[pi], R = K.along(p.pts, 60), nr = pi ? (K.mini ? 1 : 2) : (K.mini ? 2 : 3), d = parts[pi][0], u0 = pi ? .12 : .02;
+    [1, 2, 3, 0].forEach((pi) => { const p = all[pi], R = K.along(p.pts, 60), nr = pi ? (K.mini ? 1 : 2) : (K.mini ? 2 : 3), d = parts[pi][0], u0 = pi ? .12 : .02;
       const sp = R.P, lit = sp.map((q, i) => { const a = R.at(i / R.N); return [q[0] - a.nm[0] * p.w * .9, q[1] - a.nm[1] * p.w * .9]; });
       let inside = K.F("M" + sp.concat(lit.reverse()).map(K.pt).join(" L") + "Z", LT, .85);
       const line = (k) => { const q = []; for (let j = 0; j <= 30; j++) { const u = u0 + (1 - u0) * j / 30, a = R.at(Math.min(1, u)); q.push([a.p[0] + a.nm[0] * k * p.w * .5, a.p[1] + a.nm[1] * k * p.w * .5]); }
         const e = R.at(1); q.push([e.p[0] + e.T[0] * p.w * .42 * Math.cos(k * 1.2) + e.nm[0] * k * p.w * .3, e.p[1] + e.T[1] * p.w * .42 * Math.cos(k * 1.2) + e.nm[1] * k * p.w * .3]); return q; };
       for (let i = -nr; i <= nr; i++) { const k = Math.sin(i / (nr + 1) * Math.PI / 2);
-        if (!K.mini) inside += K.L(K.sm(line(k + .09), false), "#9cc282", .85 * (1 - Math.abs(k) * .3), .8);
-        inside += K.L(K.sm(line(k), false), RD, (K.mini ? 1.4 : 1.15) * (1 - Math.abs(k) * .25), .85);
-        if (i < nr) { const q = line(Math.sin((i + .5) / (nr + 1) * Math.PI / 2)), st = Math.max(2, Math.round(30 * (K.mini ? 26 : 17) / R.len));
-          for (let j = 3 + (i & 1) * 2; j < 29; j += st) inside += K.C(q[j][0], q[j][1], K.mini ? 1.3 : 1.1, AR, 1); } }
+        if (!K.mini) inside += K.L(K.sm(line(k + .1), false), "#9cc282", 1 * (1 - Math.abs(k) * .3), .85);
+        inside += K.L(K.sm(line(k), false), RD, (K.mini ? 1.5 : 1.3) * (1 - Math.abs(k) * .25), .9);
+        if (i < nr) { const q = line(Math.sin((i + .5) / (nr + 1) * Math.PI / 2)), st = Math.max(2, Math.round(30 * (K.mini ? 26 : 15) / R.len));
+          for (let j = 3 + (i & 1) * 2; j < 29; j += st) { inside += K.C(q[j][0], q[j][1], K.mini ? 1.3 : 1.1, AR, 1);
+            if (!K.mini) inside += K.L(`M${n(q[j][0] - 2.2)},${n(q[j][1] - .8)} L${n(q[j][0] + 2.2)},${n(q[j][1] + .8)} M${n(q[j][0] - .8)},${n(q[j][1] - 2.2)} L${n(q[j][0] + .8)},${n(q[j][1] + 2.2)}`, "#e9dcb4", .55, .9); } } }
       s += K.clip(d, inside); });
-    // round 2: the flowers sit on the crown of the column only, as small cream CUPS seen from the side (a green
-    // ovary base, a flared cup of petals with a scalloped rim, a yellow heart in the mouth): never round discs
+    // the flowers: small cream CUPS seen from the side (a green ovary base, a flared cup with a scalloped rim, a yellow
+    // heart), on the crown and the arm tips only: never round discs
     const cup = (x, y, k = 1, tl = 0) => { const r = tl * Math.PI / 180, R = (q) => [x + (q[0] * Math.cos(r) - q[1] * Math.sin(r)) * k, y + (q[0] * Math.sin(r) + q[1] * Math.cos(r)) * k];
       const base = K.sm([[-2.6, 0], [-3, -3], [-2.2, -6], [2.2, -6], [3, -3], [2.6, 0], [0, 1.4]].map(R));
       const cupD = K.sm([[-2.4, -5.6], [-4.6, -9], [-6.8, -12.6], [-4.8, -13.4], [-2.4, -12.4], [0, -13.8], [2.4, -12.4], [4.8, -13.4], [6.8, -12.6], [4.6, -9], [2.4, -5.6]].map(R));
@@ -351,7 +375,9 @@
         + K.F(base, "#7f9e4e") + K.clip(base, K.F(K.sm([[-2.6, 0], [-3, -3], [-2.2, -6], [0, -6], [0, 1]].map(R)), "#93b25e")) + K.outline(base, K.FW * .7); };
     const top = 42 - 14;
     s += cup(76.4, top + 5.4, 1.3, -36) + cup(92.6, top + 5.6, 1.3, 34) + cup(84.4, top + 1.4, 1.42, 0);
-    s += [[40, 222, 4.4], [132, 224, 3.8], [118, 214, 2.6], [56, 212, 2.4]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${K.n(r * .62)}" fill="#b9ab96" stroke="${K.INK}" stroke-width="${K.n(K.FW * .7)}"/>`).join("");
+    s += cup(44, 86 - 12, 1.05, -20) + cup(124, 62 - 11, 1.05, 18);
+    s += Gd.front(24, 5, 85);
+    s += [[30, 230, 4.4], [140, 231, 3.8], [118, 226, 2.6], [52, 227, 2.4]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${K.n(r * .62)}" fill="#b9ab96" stroke="${K.INK}" stroke-width="${K.n(K.FW * .7)}"/>`).join("");
     return s;
   });
 
