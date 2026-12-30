@@ -506,7 +506,7 @@
       const mir = (d) => d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${+(200 - x).toFixed(2)},${y}`);   // left to right
       let N = 0; const uid = (s) => "cn" + s + (++N);
       const SHORT = [36, 163, 65, 197], LONG = [33, 180, 62, 205];
-      const sleeves = (c, cuff, band) => {
+      const sleeves = (c, cuff, band, bc) => {   // bc: the cuff band's colour (default @n2@); a darker shade of the sleeve itself
         const [x1, y1, x2, y2] = cuff, id = uid("a");
         const zone = (k) => { const ux = (x2 - x1), uy = (y2 - y1), L = Math.hypot(ux, uy), nx = uy / L, ny = -ux / L;
           const a = [x1 + nx * k, y1 + ny * k], b = [x2 + nx * k, y2 + ny * k];
@@ -515,7 +515,7 @@
           return `M${(x1 + nx - ux * .3).toFixed(1)},${(y1 + ny - uy * .3).toFixed(1)} L${(x2 + nx + ux * .3).toFixed(1)},${(y2 + ny + uy * .3).toFixed(1)}`; };
         const Z = zone(0), B = band ? zone(band) : "";
         return `<defs><clipPath id="${id}"><path d="${ARMS}"/></clipPath></defs><g clip-path="url(#${id})">` +
-          `<path d="${Z} ${mir(Z)}" fill="${c}"/>` + (band ? `<path d="${Z} ${mir(Z)}" fill="@n2@"/><path d="${B} ${mir(B)}" fill="${c}"/>` +
+          `<path d="${Z} ${mir(Z)}" fill="${c}"/>` + (band ? `<path d="${Z} ${mir(Z)}" fill="${bc || "@n2@"}"/><path d="${B} ${mir(B)}" fill="${c}"/>` +
             `<path d="${line(band)} ${mir(line(band))}" stroke="${O}" stroke-width="2.6"/>` : "") +
           `<path d="${line(0)} ${mir(line(0))}" stroke="${O}" stroke-width="4"/></g>` + SEAM;
       };
@@ -594,7 +594,7 @@
 
     // 8. Varsity jacket, joggers: the body in one colour, long sleeves in the under colour (@t1@) with ribbed cuffs, a
     // ribbed band at the hips, a row of snaps down the middle and a round patch on the chest.
-    OUT["varsity"] = inB(`<rect x="40" y="150" width="120" height="60" fill="@n1@"/>`) + sleeves("@t1@", LONG, 6);   // body first: the contrast sleeves stay clean up to the shoulder seam
+    OUT["varsity"] = inB(`<rect x="40" y="150" width="120" height="60" fill="@n1@"/>`) + sleeves("@t1@", LONG, 6, "@t2@");   // body first: the contrast sleeves stay clean up to the shoulder seam
     {
       const JK = "M40,150 H160 V199 C130,202 70,202 40,199 Z", RIB = "M40,193 C70,196 130,196 160,193 V199 C130,202 70,202 40,199 Z";   // a waist-length jacket
       OUT["varsity-skirt"] = trousers("jogger") + offA(inB(`<path d="${JK}" fill="@n1@"/><path d="${RIB}" fill="@n2@"/>` +
@@ -618,7 +618,7 @@
 
     // 10. Braces and a shirt, pressed trousers: a short-sleeved shirt (@t1@) with its sleeves rolled once and a button
     // placket, braces (@n1@) from the shoulders to buttons on the trousers' high waistband.
-    OUT["braces"] = sleeves("@t1@", SHORT, 6) + inB(`<rect x="40" y="150" width="120" height="60" fill="@t1@"/>` +
+    OUT["braces"] = sleeves("@t1@", SHORT, 6, "@t3@") + inB(`<rect x="40" y="150" width="120" height="60" fill="@t1@"/>` +
       [176, 186, 196].map((y) => `<circle cx="100" cy="${y}" r="2.2" fill="@t2@" stroke="${O}" stroke-width="1.5"/>`).join(""));
     OUT["braces-skirt"] = trousers("press") + inB(
       `<path d="M81,201 L77,156 M119,201 L123,156" stroke="${O}" stroke-width="11" stroke-linecap="round"/><path d="M81,201 L77,156 M119,201 L123,156" stroke="@n1@" stroke-width="6.4" stroke-linecap="round"/>` +
@@ -680,22 +680,24 @@
     // (2026-12-29) the boys' outfits Jaime picked, every one with long trousers, six colourways each. Trouser colours
     // are darker than any friend's fur (indigo, slate teal, olive-grey, slate navy, burgundy); no butter or mustard on
     // the arms (yellow on yellow on Lion and Cheese), and no plain cream long sleeves (they vanish on the pale friends).
-    ...[["sage", "#a9c99a", "#8fb37f", "indigo jeans", "#3f5d99", "#344e82"], ["rust", "#d9825b", "#c06c47", "slate jeans", "#4f6390", "#3e4f78"],
-      ["sky", "#9fcbf0", "#7fb0e6", "olive jeans", "#7f8466", "#666b4f"], ["berry", "#c96a8a", "#a34866", "indigo jeans", "#3f5d99", "#344e82"],
+    ...[["sage", "#a9c99a", "#8fb37f", "indigo jeans", "#3f5d99", "#344e82"], ["brick", "#c2614a", "#a8503b", "slate jeans", "#4f6390", "#3e4f78"],
+      ["plum", "#9a7bb5", "#84659f", "olive jeans", "#7f8466", "#666b4f"], ["berry", "#c96a8a", "#a34866", "indigo jeans", "#3f5d99", "#344e82"],
       ["teal", "#6fb3a8", "#579a8f", "burgundy jeans", "#9c4f5e", "#843f4d"], ["forest", "#6f9f6a", "#5a8756", "indigo jeans", "#3f5d99", "#344e82"]]
       .map(([n, n1, n2, pn, p1, p2]) => ["os-" + n, `Overshirt, ${n}, ${pn}`, "overshirt", { n1, n2, t1: "#fff4dc", p1, p2 }]),
-    ...[["sage", "#a9c99a", "#8fb37f", "cream", "#efd9a8", "teal joggers", "#5f8f8c", "#3e6461"], ["navy", "#4f6390", "#3e4f78", "cream", "#efd9a8", "olive joggers", "#7f8466", "#666b4f"],
-      ["burgundy", "#9c4f5e", "#843f4d", "cream", "#efd9a8", "indigo joggers", "#3f5d99", "#2f4878"], ["teal", "#5f8f8c", "#47716e", "rust", "#d9825b", "slate joggers", "#4f6390", "#3e4f78"],
-      ["sky", "#9fcbf0", "#7fb0e6", "navy", "#4f6390", "olive joggers", "#7f8466", "#666b4f"], ["rust", "#d9825b", "#c06c47", "cream", "#efd9a8", "slate joggers", "#4f6390", "#3e4f78"]]
-      .map(([n, n1, n2, sn, t1, pn, p1, p2]) => ["vs-" + n, `Varsity jacket, ${n}, ${sn} sleeves, ${pn}`, "varsity", { n1, n2, t1, p1, p2 }]),
-    ...[["khaki", "#c9ad86", "#b39670", "sky", "#9fcbf0", "olive cargos", "#7f8466", "#666b4f"], ["olive", "#8d8f55", "#77793f", "rust", "#e0896a", "slate cargos", "#4f6390", "#3e4f78"],
-      ["sage", "#a9c99a", "#8fb37f", "sky", "#9fcbf0", "olive cargos", "#7f8466", "#666b4f"], ["rust", "#d9825b", "#c06c47", "sky", "#9fcbf0", "teal cargos", "#5f8f8c", "#3e6461"],
-      ["navy", "#4f6390", "#3e4f78", "rust", "#e0896a", "olive cargos", "#7f8466", "#666b4f"], ["teal", "#5f8f8c", "#47716e", "lilac", "#c9b0e0", "burgundy cargos", "#9c4f5e", "#843f4d"]]
+    // the varsity's contrast sleeves (@t1@) have their own darker cuff band (@t2@), never the body colour
+    ...[["sage", "#a9c99a", "#8fb37f", "oat", "#e2c99a", "#c9ae7c", "teal joggers", "#5f8f8c", "#3e6461"], ["navy", "#4f6390", "#3e4f78", "oat", "#e2c99a", "#c9ae7c", "olive joggers", "#7f8466", "#666b4f"],
+      ["burgundy", "#9c4f5e", "#843f4d", "oat", "#e2c99a", "#c9ae7c", "indigo joggers", "#3f5d99", "#2f4878"], ["teal", "#5f8f8c", "#47716e", "brick", "#c2614a", "#a8503b", "slate joggers", "#4f6390", "#3e4f78"],
+      ["sky", "#9fcbf0", "#7fb0e6", "navy", "#4f6390", "#3e4f78", "olive joggers", "#7f8466", "#666b4f"], ["brick", "#c2614a", "#a8503b", "oat", "#e2c99a", "#c9ae7c", "slate joggers", "#4f6390", "#3e4f78"]]
+      .map(([n, n1, n2, sn, t1, t2, pn, p1, p2]) => ["vs-" + n, `Varsity jacket, ${n}, ${sn} sleeves, ${pn}`, "varsity", { n1, n2, t1, t2, p1, p2 }]),
+    ...[["khaki", "#c9ad86", "#b39670", "sky", "#9fcbf0", "olive cargos", "#7f8466", "#666b4f"], ["olive", "#8d8f55", "#77793f", "rose", "#f6c6cf", "slate cargos", "#4f6390", "#3e4f78"],
+      ["sage", "#a9c99a", "#8fb37f", "oat", "#e2c99a", "olive cargos", "#7f8466", "#666b4f"], ["brick", "#c2614a", "#a8503b", "mint", "#bfe3cf", "teal cargos", "#5f8f8c", "#3e6461"],
+      ["navy", "#4f6390", "#3e4f78", "oat", "#e2c99a", "olive cargos", "#7f8466", "#666b4f"], ["teal", "#5f8f8c", "#47716e", "lilac", "#c9b0e0", "burgundy cargos", "#9c4f5e", "#843f4d"]]
       .map(([n, n1, n2, tn, t1, pn, p1, p2]) => ["uv-" + n, `Utility vest, ${n}, ${tn} tee, ${pn}`, "utility", { n1, n2, t1, p1, p2 }]),
-    ...[["sage", "#8fb37f", "#7fa36e", "sky", "#bcdaf2", "slate trousers", "#4f6390", "#3e4f78"], ["rust", "#d9825b", "#c06c47", "cream", "#efd9a8", "indigo trousers", "#3f5d99", "#2f4878"],
-      ["navy", "#4f6390", "#3e4f78", "mint", "#bfe3cf", "olive trousers", "#7f8466", "#666b4f"], ["burgundy", "#9c4f5e", "#843f4d", "sky", "#bcdaf2", "olive trousers", "#7f8466", "#666b4f"],
-      ["teal", "#5f8f8c", "#47716e", "rose", "#f6c6cf", "slate trousers", "#4f6390", "#3e4f78"], ["red", "#d9655e", "#c04f49", "sky", "#bcdaf2", "indigo trousers", "#3f5d99", "#2f4878"]]
-      .map(([n, n1, n2, sn, t1, pn, p1, p2]) => ["br-" + n, `Braces, ${n}, ${sn} shirt, ${pn}`, "braces", { n1, n2, t1, t2: "#fff4dc", p1, p2 }]),
+    // the shirt's rolled cuff (@t3@) is a darker shade of the shirt, not the braces' colour
+    ...[["sage", "#6f9f6a", "#5a8756", "sky", "#bcdaf2", "#9cc3e6", "slate trousers", "#4f6390", "#3e4f78"], ["brick", "#c2614a", "#a8503b", "oat", "#e2c99a", "#c9ae7c", "indigo trousers", "#3f5d99", "#2f4878"],
+      ["navy", "#4f6390", "#3e4f78", "mint", "#bfe3cf", "#9fceb4", "olive trousers", "#7f8466", "#666b4f"], ["burgundy", "#9c4f5e", "#843f4d", "sky", "#bcdaf2", "#9cc3e6", "olive trousers", "#7f8466", "#666b4f"],
+      ["teal", "#5f8f8c", "#47716e", "rose", "#f6c6cf", "#eaa9b6", "slate trousers", "#4f6390", "#3e4f78"], ["red", "#d9655e", "#c04f49", "oat", "#e2c99a", "#c9ae7c", "indigo trousers", "#3f5d99", "#2f4878"]]
+      .map(([n, n1, n2, sn, t1, t3, pn, p1, p2]) => ["br-" + n, `Braces, ${n}, ${sn} shirt, ${pn}`, "braces", { n1, n2, t1, t2: "#fff4dc", t3, p1, p2 }]),
   ].map(([id, label, key, nc, P]) => [id, label, key, P && P.n1 ? Object.assign({}, nc, { n1: P.n1 }) : nc, P && P.defs]);
   for (const f of FRIENDS) {
     if (f.id === "rosie") continue;
@@ -802,19 +804,19 @@
     const [wx, wy] = pt(0.5).map(Number);
     const strap = (c) => `<path d="M37,185 Q46,194 58,192" fill="none" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M37,185 Q46,194 58,192" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`;
     // the strap is clipped to the arm, so it wraps round it instead of poking out past the outline; the whole watch sits
-    // a little nearer the paw than the bracelets, below a long sleeve's cuff
+    // a little nearer the paw than the bracelets, but clear of a paw or hoof
     const ARM = "M84,159 C66,157 50,167 40,181 C34,190 28,196 30,204 C32,212 42,214 46,208 C50,203 54,196 60,190 Z";
-    const near = (g) => `<g transform="translate(-5 6)">${g}</g>`;
+    const near = (g) => `<g transform="translate(-2 2.5)">${g}</g>`;
     const onArm = (c) => `<defs><clipPath id="wcl"><path d="${ARM}"/></clipPath></defs><g clip-path="url(#wcl)">${near(turn(strap(c)))}</g>`;
     const round = (strapC, rim) => onArm(strapC) + near(turn(`<circle cx="${wx}" cy="${wy}" r="5.6" fill="${rim}" stroke="${O}" stroke-width="1.8"/><circle cx="${wx}" cy="${wy}" r="3.6" fill="#fff4dc"/>` +
       `<path d="M${wx},${wy} V${(wy - 2.6).toFixed(1)} M${wx},${wy} H${(wx + 2).toFixed(1)}" stroke="${O}" stroke-width="1.1" stroke-linecap="round"/>`));
-    const sporty = (strapC, screen) => onArm(strapC) + near(turn(`<rect x="${(wx - 5.2).toFixed(1)}" y="${(wy - 5.2).toFixed(1)}" width="10.4" height="10.4" rx="2.6" fill="#57535f" stroke="${O}" stroke-width="1.8"/>` +
-      `<rect x="${(wx - 3.2).toFixed(1)}" y="${(wy - 3.2).toFixed(1)}" width="6.4" height="6.4" rx="1.2" fill="${screen}"/>`));
+    const sporty = (strapC, screen) => onArm(strapC) + near(turn(`<rect x="${(wx - 4.7).toFixed(1)}" y="${(wy - 4.7).toFixed(1)}" width="9.4" height="9.4" rx="2.4" fill="#57535f" stroke="${O}" stroke-width="1.8"/>` +
+      `<rect x="${(wx - 2.8).toFixed(1)}" y="${(wy - 2.8).toFixed(1)}" width="5.6" height="5.6" rx="1.1" fill="${screen}"/>`));
     WRIST["watch-leather"] = round("#a0714f", "#e8bd4f");
-    WRIST["watch-gold"] = round("#e8bd4f", "#e8bd4f");
+    WRIST["watch-gold"] = round("#c99a3a", "#c99a3a");   // antique brass: plain gold vanished on Lion and Cheese
     WRIST["watch-silver"] = round("#9aa6b8", "#c3cbd6");
     WRIST["watch-sporty-red"] = sporty("#e5534b", "#9fdcc6");
-    WRIST["watch-sporty-blue"] = sporty("#5b88c2", "#f7d36e");
+    WRIST["watch-sporty-green"] = sporty("#5fa07a", "#f7d36e");
     // (batch 14) the matching necklace: the same flower, heart and star, a little bigger, on the necklace string
     if (window.NECKS) {
       const nx = (t) => [(1 - t) * (1 - t) * 72 + 2 * (1 - t) * t * 100 + t * t * 128, (1 - t) * (1 - t) * 160 + 2 * (1 - t) * t * 188 + t * t * 160];
@@ -832,7 +834,7 @@
       { id: "goldstar", label: "Gold bangle", wrist: "goldstar" }, { id: "pearls", label: "Pearl bracelet", wrist: "pearls" },
       { id: "watch-leather", label: "Watch, brown leather", wrist: "watch-leather" }, { id: "watch-gold", label: "Watch, gold", wrist: "watch-gold" },
       { id: "watch-silver", label: "Watch, silver", wrist: "watch-silver" }, { id: "watch-sporty-red", label: "Sporty watch, red", wrist: "watch-sporty-red" },
-      { id: "watch-sporty-blue", label: "Sporty watch, blue", wrist: "watch-sporty-blue" }] });
+      { id: "watch-sporty-green", label: "Sporty watch, green", wrist: "watch-sporty-green" }] });
   }
   const SLOT = { HAT: 1, FACE: 2, NECK: 3, OUTFIT: 4, WRIST: 4.5, ITEM: 5 };
   for (const f of FRIENDS) f.pieces = f.pieces.map((p, i) => [p, i]).sort((a, b) => ((SLOT[a[0].marker] || 0) - (SLOT[b[0].marker] || 0)) || a[1] - b[1]).map(([p]) => p);
@@ -867,10 +869,10 @@
       "vest", "vest-red", "vest-tomato", "vest-mustard", "vest-green", "vest-sage", "vest-navy", "vest-grey", "vest-charcoal",
       "vest-redstripe", "vest-bluestripe",
       // the boys' outfits with long trousers (2026-12-29): overshirts, varsity jackets, utility vests, braces
-      "os-rust", "os-berry", "os-sage", "os-forest", "os-teal", "os-sky",
-      "vs-burgundy", "vs-rust", "vs-sage", "vs-teal", "vs-sky", "vs-navy",
-      "uv-rust", "uv-khaki", "uv-olive", "uv-sage", "uv-teal", "uv-navy",
-      "br-red", "br-burgundy", "br-rust", "br-sage", "br-teal", "br-navy",
+      "os-brick", "os-berry", "os-plum", "os-sage", "os-forest", "os-teal",
+      "vs-burgundy", "vs-brick", "vs-sage", "vs-teal", "vs-sky", "vs-navy",
+      "uv-brick", "uv-khaki", "uv-olive", "uv-sage", "uv-teal", "uv-navy",
+      "br-red", "br-burgundy", "br-brick", "br-sage", "br-teal", "br-navy",
       // sundresses: plain, then dots, gingham, stripes, flowers
       "sd-tomato", "sd-coral", "sd-butter", "sd-mint", "sd-sage", "sd-sky", "sd-denim",
       "sd-cherry", "sd-skydots", "sd-navydots", "sd-lemonging", "sd-mintging", "sd-gingham", "sd-stripes", "sd-butterstripes",
@@ -881,7 +883,7 @@
       "smock-coral", "smock-rose", "smock-butter", "smock-mint", "smock-sky", "smock-lilac",
       // round-collar dresses
       "cd-cherry", "cd-coral", "cd-rose", "cd-butter", "cd-mint", "cd-sage", "cd-sky", "cd-navy"],
-    WRIST: ["charmbeads", "shapes", "goldstar", "pearls", "watch-leather", "watch-gold", "watch-silver", "watch-sporty-red", "watch-sporty-blue"],
+    WRIST: ["charmbeads", "shapes", "goldstar", "pearls", "watch-leather", "watch-gold", "watch-silver", "watch-sporty-red", "watch-sporty-green"],
     ITEM: ["held-blimp", "held-letter", "held-wand", "held-yarn", "held-lantern", "held-teacup-cream", "held-teacup-mint", "held-teacup-sky", ...ALL_COOKIES.map((o) => o.id)],
   };
   const COLOURS = ["red", "tomato", "ruby", "cherry", "coral", "rose", "rosebud", "pink", "peach", "butter", "yellow", "lemon", "mustard",
