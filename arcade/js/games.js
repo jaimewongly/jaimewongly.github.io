@@ -852,7 +852,7 @@ window.ARCADE_GAMES = [
   // out, until one holds exactly the order (Master: two orders in two jugs). Endless, Easy/Medium/Hard/Master. Saves in
   // just-a-splash-v1: stats = { "<diff>": { served, fewest } } (fewest = served in the fewest pours), games = the order
   // in play for each difficulty.
-  { id: "just-a-splash", name: "Just a Splash", url: "/just-a-splash/", img: "img/just-a-splash.jpg", saves: ["just-a-splash-"], blurb: "Fill, pour and tip out unmarked jugs to serve exactly what each friend orders at the tea shop counter.", color: "#e4a0a6", tags: ["puzzle"],
+  { id: "just-a-splash", name: "Just a Splash", url: "/just-a-splash/", img: "img/just-a-splash.jpg", saves: ["just-a-splash-"], blurb: "Fill, pour and tip out unmarked jugs to serve exactly what each friend orders at the tea shop counter.", color: "#e6a7ae", tags: ["puzzle"],
     read: (s) => { const d = s.json("just-a-splash-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.served | 0), 0), f = st.reduce((a, x) => a + (x.fewest | 0), 0);
       return { stats: [n && `${n} served`, f && `${f} in the fewest pours`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.path) && g.path.length > 0) }; } },

@@ -7,7 +7,7 @@
   const O = "#7a4e32", CREAM = "#fffaf3";
   const f1 = (n) => Math.round(n * 10) / 10;
   const st = (w = 4) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
-  const GLASS = "#eef0e4", GLASS_RIM = "#cfd8cc", GLEAM = "#fbfaf2";   // clear glass: a faint cream, so an empty jug looks empty
+  const GLASS = "#e4eeea", GLASS_RIM = "#c4d6d2", GLEAM = "#f8fbf6";   // clear glass: a faint cream, so an empty jug looks empty
 
   // the drinks: body colour, the lighter surface, a darker tone, hot ones steam
   const DRINK = {
