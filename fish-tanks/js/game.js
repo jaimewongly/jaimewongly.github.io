@@ -34,19 +34,23 @@
 
   const fmt = s => { s = Math.floor(s); const m = Math.floor(s / 60); return `${m}:${String(s % 60).padStart(2, "0")}`; };
 
-  // ---------- menu: just the size and the difficulty, then play (endless only, like Little Constellations) ----------
+  // ---------- the top: the size and the difficulty, always there while she plays (like Little Constellations) ----------
+  // (2026-12-30: there is no menu screen any more.) A tap keeps the puzzle she is on, just as it is, and opens the
+  // other board's own puzzle where she left it, or a fresh one; nothing is lost, so nothing needs asking.
   function tabs(el, items, cur, pick) {
     el.innerHTML = items.map(([v, label]) =>
-      `<button class="tab${v === cur ? " active" : ""}" role="tab" aria-selected="${v === cur}" data-v="${v}">${label}</button>`).join("");
+      `<button class="tab${v === cur ? " active" : ""}" role="radio" aria-checked="${v === cur}" data-v="${v}">${label}</button>`).join("");
     el.querySelectorAll("button").forEach(b => b.onclick = () => pick(b.dataset.v));
   }
-  function showMenu() {
-    stopTimer();
-    stopShow();
-    $("play").hidden = true; $("menu").hidden = false; $("win").hidden = true;
-    tabs($("sizeTabs"), SIZES.map(s => [s, `${s}×${s}`]), save.size, v => { save.size = v; store(); showMenu(); });
-    tabs($("diffTabs"), DIFFS, save.diff, v => { save.diff = v; store(); showMenu(); });
-    renderEndless();
+  function syncTabs() {
+    tabs($("sizeTabs"), SIZES.map(s => [s, `${s}×${s}`]), save.size, v => switchTo({ size: v }));
+    tabs($("diffTabs"), DIFFS, save.diff, v => switchTo({ diff: v }));
+  }
+  function switchTo(change) {
+    if (G && !G.done) saveProgress();
+    Object.assign(save, change); store();
+    $("newAsk").hidden = true;
+    openEndless(save.size, save.diff, false);
   }
 
   // ---------- a fresh puzzle every time ----------
@@ -71,23 +75,24 @@
     const k = bk(n, d);
     making = null;
     if (goodP(p, n)) { save.ready[k] = p; store(); }
-    if (waitingFor === k) { waitingFor = null; if (!$("menu").hidden && save.size === String(n) && save.diff === d) openEndless(String(n), d, true); else renderEndless(); }
-    else if (!$("menu").hidden) renderEndless();
+    if (waitingFor === k) { waitingFor = null; if (save.size === String(n) && save.diff === d) openEndless(String(n), d, true); }
     fill(save.size, save.diff);   // keep the board she's on ready
   }
-  function renderEndless() {
-    const e = E(save.size, save.diff), k = bk(save.size, save.diff), wait = waitingFor === k;
-    $("endlessBtn").classList.toggle("waiting", wait);
-    $("endlessTitle").textContent = wait ? "Filling new tanks…" : "Play a new puzzle";
-    $("endlessSub").textContent = wait ? "Just a moment" : "";
-    $("carryBtn").hidden = wait || !(goodP(e.cur, +save.size) && save.progress["endless-" + k]);
-    $("eSolved").textContent = e.n || 0; $("eBest").textContent = e.best ? fmt(e.best) : "–";
-    fill(save.size, save.diff);
+  const isWaiting = () => waitingFor !== null && waitingFor === bk(save.size, save.diff);
+  // while a fresh puzzle is being made, the board makes way for a little note (the top stays, so she can switch)
+  function showWaiting() {
+    stopTimer(); endWin();
+    syncTabs();
+    $("win").hidden = true; $("play").classList.remove("won"); $("play").classList.add("waiting");
+    $("loading").hidden = false;
+    $("timer").textContent = fmt(0); $("best").textContent = "";
+    status("");
   }
   function openEndless(n, d, fresh) {
     const e = E(n, d), k = bk(n, d);
+    if (k !== waitingFor) waitingFor = null;
     if (fresh || !goodP(e.cur, +n)) {
-      if (!goodP(save.ready[k], +n)) { waitingFor = k; renderEndless(); fill(n, d); return; }
+      if (!goodP(save.ready[k], +n)) { waitingFor = k; G = null; showWaiting(); fill(n, d); return; }
       e.cur = save.ready[k]; delete save.ready[k];
       delete save.progress["endless-" + k];
       store();
@@ -95,8 +100,16 @@
     }
     openPuzzle(n, d, e.cur);
   }
-  $("endlessBtn").onclick = () => { if (waitingFor !== bk(save.size, save.diff)) openEndless(save.size, save.diff, true); };
-  $("carryBtn").onclick = () => openEndless(save.size, save.diff, false);
+  // New: a fresh puzzle of this kind; a puzzle with water or air marks in it asks first
+  const underWay = () => G && !G.done && (G.air.size > 0 || Object.keys(G.tanks).some(t => G.level[t] <= G.tanks[t].bot));
+  $("newBtn").onclick = () => {
+    if (isWaiting()) return;
+    if (underWay()) { $("newAsk").hidden = false; $("newNo").focus(); }
+    else openEndless(save.size, save.diff, true);
+  };
+  $("newNo").onclick = () => { $("newAsk").hidden = true; };
+  $("newYes").onclick = () => { $("newAsk").hidden = true; delete save.progress[G.k]; store(); openEndless(save.size, save.diff, true); };
+  $("newAsk").addEventListener("click", e => { if (e.target.id === "newAsk") $("newAsk").hidden = true; });
 
   // ---------- a puzzle ----------
   let G = null; // current game
@@ -117,16 +130,23 @@
     for (const t in tanks) G.level[t] = tanks[t].bot + 1;
     if (saved) { Object.assign(G.level, saved.lv); G.air = new Set(Array.isArray(saved.air) ? saved.air : []); G.elapsed = saved.t || 0; }
     save.size = n; save.diff = d; store();
+    syncTabs();
     $("board").classList.remove("settled");
-    $("menu").hidden = true; $("play").hidden = false; $("win").hidden = true; $("play").classList.remove("won");
-    $("pTitle").innerHTML = `${DIFFS.find(x => x[0] === d)[1]} · ${HOUSE_ICONS.svg("endless")} ${num}`;
-    $("pSub").textContent = `${N} × ${N}`;
+    $("loading").hidden = true; $("play").classList.remove("waiting");
+    $("win").hidden = true; $("play").classList.remove("won");
+    showBest();
     setMode("water");
     render({});
     G.prevOk = okSets();
     updateTools();
     $("timer").textContent = fmt(G.elapsed);
     $("board").classList.remove("locked"); status(saved ? "Welcome back! Your tanks are just as you left them." : "Tap a square to fill its tank up to there."); startTimer();
+  }
+
+  // under the clock: this kind's best time so far
+  function showBest() {
+    const best = E(G.n, G.d).best;
+    $("best").textContent = best ? `best ${fmt(best)}` : "";
   }
 
   function waterGrid(level = G.level) {
@@ -352,10 +372,9 @@
   };
   document.addEventListener("keydown", e => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); }
-    if (e.key === "Escape") { ["howto", "settings", "resetAsk"].forEach(id => $(id).hidden = true); stopHowto(); }
+    if (e.key === "Escape") { ["howto", "settings", "resetAsk", "newAsk"].forEach(id => $(id).hidden = true); stopHowto(); }
   });
-  $("backBtn").onclick = () => { if (G && !G.done) saveProgress(); showMenu(); };
-  $("mascot").onclick = () => { const m = $("mascot"); m.classList.remove("hop"); void m.offsetWidth; m.classList.add("hop"); if (!$("play").hidden) { if (!G.done) saveProgress(); showMenu(); } };
+  $("mascot").onclick = () => { const m = $("mascot"); m.classList.remove("hop"); void m.offsetWidth; m.classList.add("hop"); };
 
   // ---------- timer ----------
   let tick = null, lastT = 0;
@@ -441,6 +460,7 @@
     e.n = (e.n || 0) + 1; e.cur = null;
     delete save.progress[G.k];
     store();
+    fill(G.n, G.d);   // the next one starts being made now
     updateTools();
     render({}, { allOk: true });
     status("");
@@ -536,7 +556,7 @@
     return rm ? 500 : 1500 + 1100 + 300;
   }
   $("admireBtn").onclick = () => { $("win").hidden = true; $("play").classList.remove("won"); status("All done! Every fish has a home."); };
-  $("nextBtn").onclick = () => { openEndless(G.n, G.d, true); if (waitingFor) showMenu(); };
+  $("nextBtn").onclick = () => openEndless(G.n, G.d, true);
 
   // ---------- sound ----------
   save.sound ??= true;
@@ -559,7 +579,7 @@
   $("resetNo").onclick = () => { $("resetAsk").hidden = true; };
   $("resetYes").onclick = () => {
     save.progress = {}; save.endless = {}; store();
-    $("resetAsk").hidden = true; showMenu();
+    $("resetAsk").hidden = true; G = null; openEndless(save.size, save.diff, false);
   };
   $("resetAsk").addEventListener("click", e => { if (e.target.id === "resetAsk") $("resetAsk").hidden = true; });
   $("settings").addEventListener("click", e => { if (e.target.id === "settings") $("settings").hidden = true; });
@@ -645,7 +665,7 @@
 
   // ---------- start ----------
   $("mascot").innerHTML = A.fish("coral", "happy");
-  showMenu();
+  openEndless(save.size, save.diff, false);   // straight into her last kind of puzzle, resumed if she had one going
   if (!save.seenHow) openHowto();
 })();
 // the house soft tap for buttons that make no sound of their own (house-kit.js)
