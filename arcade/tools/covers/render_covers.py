@@ -24,6 +24,10 @@ LIVE_BOARDS = {"trail-ride": ("trail-ride/tools/cover-board.html", "#board"), "b
 # boards taken from the game itself on a phone (390 x 844, 3x) through its own picture-capture switches (localhost only):
 # the page, the set-up script, and a script returning the board's [x, y, w, h] on the page
 GAME_BOARDS = {
+    # Strata (2026-12-30): a Medium cliff two crumbles in (fossil pieces and specials in the rock)
+    "strata": ("strata/", """(async () => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); __strata.bg('cave'); let q = +(new URLSearchParams(location.search).get('seed') || 11); Math.random = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }; __strata.fresh(); await __strata.taps(2);
+      document.querySelectorAll('.tip, .hint, .pts, .hand, .hot, .crack').forEach(e => e.remove()); return true; })()""",
+     """(() => { const r = document.getElementById('cliff').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; })()"""),
     # Pocket Parlour (2026-12-29, Jaime: the whole table, pockets and rails, not cut off): the upright phone table mid-game
     "billiards": ("billiards/", """(() => { __bl.startClear(15); document.querySelectorAll('dialog[open]').forEach(d => d.close());
       const T = __bl.T, at = {0: [.22, .55], 1: [.55, .28], 3: [.62, .7], 5: [.78, .3], 6: [.86, .52], 8: [.6, .42], 9: [.66, .52], 11: [.47, .8], 12: [.35, .22]};

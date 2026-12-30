@@ -1,0 +1,122 @@
+/* Strata: every prehistoric creature there is to dig up, the eras, the fair odds, and the collection reader.
+ * Pure data and one reader: no page logic, no drawing (drawings: bones.js + bones-N.js), so other places can load it.
+ *
+ * THE DATA HOOK (the museum's Dinosaur Hall reads it):
+ *   <script src="../strata/js/creatures.js"></script>
+ *   const c = STRATA_FINDS.collection();   // reads this device's save; never writes
+ *   c.sets  -> [{ id, name, era, line, complete, got, of, pieces: [{ id, name, found, at }] }]   drawn creatures only
+ *   c.count -> { found, total }   (pieces)
+ * Save key "strata.found": { found: { pieceId: { at: "YYYY-MM-DD" } } }. A damaged save reads as an empty collection.
+ *
+ * Adding a creature (toward 100): one line in LIST (id with no "-", name, era, a short true fact, its pieces), then its
+ * drawing in a group file. Until it is drawn (STRATA_ART.has(id)), it is left out everywhere. */
+window.STRATA_FINDS = (() => {
+  "use strict";
+  const KEY = "strata.found";
+
+  // the eras, top of the cliff to the bottom; layers: how many layers of each a cliff has
+  const ERAS = [
+    { id: "iceage", name: "Ice Age", ago: "10,000 to 2.5 million years ago", short: "10,000 years", layers: 2 },
+    { id: "cretaceous", name: "Cretaceous", ago: "66 to 145 million years ago", short: "66 million years", layers: 4 },
+    { id: "jurassic", name: "Jurassic", ago: "145 to 201 million years ago", short: "145 million years", layers: 2 },
+    { id: "triassic", name: "Triassic", ago: "201 to 252 million years ago", short: "201 million years", layers: 1 },
+    { id: "permian", name: "Permian", ago: "252 to 299 million years ago", short: "252 million years", layers: 1 },
+  ];
+
+  // [piece id, its name]; the piece's full name is "<creature> <name>"
+  const C = (id, name, era, line, pieces, extra) => Object.assign({ id, name, era, line, pieces: pieces.map(([p, n]) => ({ id: id + "-" + p, part: p, name: name + " " + n })) }, extra || {});
+  const SK = ["skull", "skull"], BODY = ["body", "ribs"], TAIL = ["tail", "tail"], LEGS = ["legs", "legs"];
+  const LIST = [
+    // ---- Ice Age (not dinosaurs: they lived long after them) ----
+    C("mammoth", "Woolly mammoth", "iceage", "Not a dinosaur: it lived 65 million years after them. Some were still alive when the pyramids were built.", [SK, ["tusks", "tusks"], BODY, LEGS]),
+    C("smilodon", "Sabre-toothed cat", "iceage", "Smilodon's two long top teeth grew up to 28 cm. Over 2,000 have been found in the tar pits of Los Angeles.", [SK, BODY, LEGS]),
+    C("direwolf", "Dire wolf", "iceage", "Yes, it was real! A big, heavy wolf of the Ice Age, about the size of the biggest grey wolves today.", [SK, BODY, LEGS]),
+    C("woollyrhino", "Woolly rhino", "iceage", "A shaggy rhino with a long flat front horn that it may have used to sweep snow off the grass.", [SK, BODY, LEGS]),
+    C("megatherium", "Giant ground sloth", "iceage", "Megatherium was as big as an elephant. It could stand up on its back legs to pull down leafy branches.", [SK, ["arms", "arms"], BODY, LEGS]),
+    C("glyptodont", "Glyptodont", "iceage", "A giant armadillo cousin as big as a small car, under a domed shell of over a thousand bony tiles.", [SK, ["shell", "shell"], BODY, TAIL]),
+    C("shortbear", "Short-faced bear", "iceage", "One of the biggest bears ever: standing up, it was over 3 metres tall, with long legs for running.", [SK, BODY, LEGS]),
+    C("megaloceros", "Irish elk", "iceage", "Not just Irish, and not an elk: a giant deer whose antlers spread up to 3.6 metres, the widest of any deer ever.", [SK, ["antlers", "antlers"], BODY, LEGS]),
+    // ---- Cretaceous ----
+    C("alberto", "Albertosaurus", "cretaceous", "Alberta's own tyrannosaur, named after the province. A whole family of them was found together at Dry Island.", [SK, BODY, TAIL, LEGS]),
+    C("velo", "Velociraptor", "cretaceous", "Really only about the size of a turkey, and covered in feathers. The movies made it much bigger.", [SK, BODY, TAIL, LEGS]),
+    C("borealo", "Borealopelta", "cretaceous", "Found by a miner near Fort McMurray, Alberta, so well kept you can still see its armour and its reddish colour.", [SK, ["armour", "armour"], BODY, TAIL]),
+    C("styraco", "Styracosaurus", "cretaceous", "Up to six long spikes stood round its frill. It lived in Alberta, and its name means 'spiked lizard'.", [SK, BODY, TAIL]),
+    C("edmonto", "Edmontosaurus", "cretaceous", "Named after the rocks near Edmonton, Alberta. Its beak was backed by hundreds of little grinding teeth.", [SK, BODY, TAIL, LEGS]),
+    C("pachy", "Pachycephalosaurus", "cretaceous", "The top of its skull was a solid dome of bone, about 25 cm thick: a built-in helmet.", [SK, BODY, TAIL, LEGS]),
+    C("spino", "Spinosaurus", "cretaceous", "Longer than a T. rex, with a tall sail on its back. It waded in rivers and caught fish with a crocodile-like snout.", [SK, ["sail", "sail"], BODY, TAIL, LEGS]),
+    C("iguano", "Iguanodon", "cretaceous", "It had a spiky thumb. The first scientists to find one put the spike on its nose by mistake.", [SK, BODY, TAIL, LEGS]),
+    C("ptera", "Pteranodon", "cretaceous", "Not a dinosaur but a flying reptile. Its wings spread about 6 metres, and its name means 'wings and no teeth'.", [SK, ["wings", "wings"], BODY], { pose: "fly" }),
+    C("mosa", "Mosasaurus", "cretaceous", "A giant sea lizard, not a dinosaur, as long as a school bus. Its closest living cousins may be monitor lizards.", [SK, BODY, ["flippers", "flippers"], TAIL], { pose: "swim" }),
+    C("carno", "Carnotaurus", "cretaceous", "Its name means 'meat-eating bull', for the two horns over its eyes. Its arms were even tinier than a T. rex's.", [SK, BODY, TAIL, LEGS]),
+    C("therizino", "Therizinosaurus", "cretaceous", "It had the longest finger bones of any animal ever, yet it was a gentle giant that ate plants.", [SK, ["arms", "arms"], BODY, LEGS]),
+    C("micro", "Microraptor", "cretaceous", "A crow-sized dinosaur with four wings, one on each arm and leg. Its feathers were glossy black, like a crow's.", [SK, ["wings", "wings"], BODY], { pose: "fly" }),
+    C("proto", "Protoceratops", "cretaceous", "About the size of a sheep. Its skulls in the desert may have started old stories of griffins.", [SK, BODY, TAIL]),
+    // ---- Jurassic ----
+    C("diplo", "Diplodocus", "jurassic", "One of the longest dinosaurs ever, about 26 metres from nose to tail, and most of that is neck and tail.", [SK, ["neck", "neck"], BODY, TAIL, LEGS]),
+    C("allo", "Allosaurus", "jurassic", "The big meat-eater of its day, about 80 million years before T. rex, with a little bony horn in front of each eye.", [SK, BODY, TAIL, LEGS]),
+    C("archaeo", "Archaeopteryx", "jurassic", "Feathered wings like a bird, but a long bony tail like a dinosaur. It was about the size of a raven.", [SK, ["wings", "wings"], BODY], { pose: "fly" }),
+    C("compso", "Compsognathus", "jurassic", "One of the smallest dinosaurs, about the size of a chicken. One was found with a lizard in its tummy: its last lunch.", [SK, BODY, TAIL]),
+    C("kentro", "Kentrosaurus", "jurassic", "Stegosaurus's smaller cousin from Africa. Its back plates turn into long spikes down its tail.", [SK, ["plates", "plates and spikes"], BODY, TAIL]),
+    C("plesio", "Plesiosaurus", "jurassic", "Not a dinosaur: a sea reptile that 'flew' through the water on four flippers. Mary Anning found the first one.", [SK, BODY, ["flippers", "flippers"], TAIL], { pose: "swim" }),
+    C("ichthyo", "Ichthyosaurus", "jurassic", "A sea reptile shaped like a dolphin. Its babies were born alive in the sea instead of hatching from eggs.", [SK, BODY, TAIL], { pose: "swim" }),
+    // ---- Triassic ----
+    C("coelo", "Coelophysis", "triassic", "One of the very first dinosaurs. A Coelophysis skull has even been to space, on a space shuttle in 1998.", [SK, BODY, TAIL]),
+    C("plateo", "Plateosaurus", "triassic", "One of the first big long-necked plant-eaters. It walked on its back legs, and over a hundred have been found.", [SK, BODY, TAIL, LEGS]),
+    // ---- Permian ----
+    C("dimetro", "Dimetrodon", "permian", "Older than the dinosaurs and not one at all: it's a closer cousin of mammals, like us, than of any dinosaur.", [SK, ["sail", "sail"], BODY, TAIL]),
+  ];
+  const BY = Object.fromEntries(LIST.map((c) => [c.id, c]));
+  const PIECE = {}; LIST.forEach((c) => c.pieces.forEach((p) => { PIECE[p.id] = Object.assign({ set: c.id }, p); }));
+  const drawn = (id) => !window.STRATA_ART || window.STRATA_ART.has(id);
+  const live = () => LIST.filter((c) => drawn(c.id));
+  const eraOf = (id) => ERAS.find((e) => e.id === id) || ERAS[0];
+
+  // ---------- the save (the game writes it; the museum only reads) ----------
+  const isObj = (o) => o && typeof o === "object" && !Array.isArray(o);
+  const DATE = /^\d{4}-\d{2}-\d{2}$/;
+  function readFound(storage) {
+    const out = {};
+    try {
+      const s = JSON.parse((storage || window.localStorage).getItem(KEY) || "null"), raw = isObj(s) && isObj(s.found) ? s.found : {};
+      for (const [id, v] of Object.entries(raw)) if (PIECE[id]) out[id] = { at: isObj(v) && typeof v.at === "string" && DATE.test(v.at) ? v.at : "" };
+    } catch (e) { /* damaged: an empty collection */ }
+    return out;
+  }
+  function collection(storage) {
+    const found = readFound(storage);
+    const sets = live().map((c) => {
+      const pieces = c.pieces.map((p) => ({ id: p.id, name: p.name, part: p.part, found: !!found[p.id], at: found[p.id] ? found[p.id].at : "" }));
+      const got = pieces.filter((p) => p.found).length;
+      return { id: c.id, name: c.name, era: c.era, line: c.line, pose: c.pose || "stand", complete: got === pieces.length, got, of: pieces.length, pieces };
+    });
+    const total = sets.reduce((n, s) => n + s.of, 0), have = sets.reduce((n, s) => n + s.got, 0);
+    return { found, sets, count: { found: have, total } };
+  }
+
+  // ---------- fair odds: which piece the next fossil block holds ----------
+  // Always a piece not found yet (no droughts, no repeats) while any are left. At most two creatures are "on the go"
+  // at once, and a started one is favoured, so skeletons fill up one by one; the layer's era is favoured, but any era
+  // is fine when its own are all found. Once everything is found, any piece turns up again (it adds to the score).
+  // found: { pieceId: ... }, era: era id, rnd: () => 0..1, skip: piece ids already on the board
+  function pick(found, era, rnd, skip) {
+    const no = new Set(skip || []), r = rnd || Math.random;
+    const sets = live();
+    const open = sets.map((c) => ({ c, left: c.pieces.filter((p) => !found[p.id] && !no.has(p.id)), got: c.pieces.filter((p) => found[p.id]).length })).filter((x) => x.left.length);
+    if (!open.length) { const all = sets.flatMap((c) => c.pieces).filter((p) => !no.has(p.id)); return all.length ? all[Math.floor(r() * all.length)].id : null; }
+    const started = open.filter((x) => x.got > 0);
+    let pool;
+    if (started.length >= 2) pool = started;                                    // finish one of these first
+    else {
+      const w = open.map((x) => (x.got > 0 ? 3 : 1) * (x.c.era === era ? 4 : 1));   // started ones 3x, this era 4x
+      let t = w.reduce((a, b) => a + b, 0) * r();
+      for (let i = 0; i < open.length; i++) { t -= w[i]; if (t <= 0) return open[i].left[Math.floor(r() * open[i].left.length)].id; }
+      pool = open;
+    }
+    const pw = pool.map((x) => (x.c.era === era ? 3 : 1) * (1 + x.got));
+    let t = pw.reduce((a, b) => a + b, 0) * r();
+    for (let i = 0; i < pool.length; i++) { t -= pw[i]; if (t <= 0) return pool[i].left[Math.floor(r() * pool[i].left.length)].id; }
+    const x = pool[pool.length - 1]; return x.left[0].id;
+  }
+
+  return { KEY, ERAS, LIST, BY, PIECE, live, eraOf, readFound, collection, pick };
+})();

@@ -352,8 +352,9 @@ function start(sc, ctx) {
     const snd = { crab: "crab", clam: "clam", seahorse: "curl", helmet: "helmet", jelly: "jelly", lantern: "glow", ship: "port", chest: "chest", vent: "helmet" }[name];
     fx(snd);
     on(el, "aq-on", rests[name] - 200);
-    if (name === "helmet") { puff(250, 1438, 7, 46); wake(); }
-    if (name === "chest") { puff(96, 2166, 6, 30); wake(); }
+    const Y = A.Y || ((v) => v);   // old scene units to new (the aquarium grew: museum-aqua.js SPLICES)
+    if (name === "helmet") { puff(250, Y(1438), 7, 46); wake(); }
+    if (name === "chest") { puff(96, Y(2166), 6, 30); wake(); }
     if (name === "vent") { const v = (A.VENTS || [])[+el.dataset.n || 0]; if (v) { puff(v[0], v[1] - 104 * v[2], 7, 40); wake(); } }
   }
   // flakes at the tap; the nearest few friends swim over for them
