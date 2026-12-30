@@ -256,6 +256,10 @@ button { font: inherit; color: inherit; }
 @media (max-width: 370px) {
   .btn { font-size: 14px; padding: 4px 7px; }
   .optrow .lb { display: none; }
+  .optrow, .optrow .tabs { gap: 4px; }   /* small phones: New and all four gardens still in one row */
+  .optrow .tab { font-size: 12.5px; padding: 2px 5px 3px; }
+  .optrow .tab small { font-size: 10px; }
+  .optrow .tab-new { padding: 2px 6px 3px; }
   .controls { gap: 4px; }
   .hf { --hf-tag-tight: 9.6px; } /* the tagline still fits beside two buttons on a side */
 }
