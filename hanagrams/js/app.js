@@ -1,6 +1,7 @@
 /* Hanagrams ("Petal Swap"): the board, tap-tap and drag swaps, the colours, saving, undo, hints, How to play and the
- * win show (the tiles pop in a wave from the middle, the blossom mat opens a second ring of petals, the sapling
- * flowers, the big branches burst into blossom and a storm of petals sweeps the screen). Each flower bloomed finds a
+ * win show (one build to one finale: the tiles pop in a wave, the mat opens a second ring of petals, the sapling and
+ * the big branches flower while petals drift in thicker and thicker and the light warms, then every tile leaps at
+ * once as petals burst from the flower's heart). Each flower bloomed finds a
  * plant for the museum Conservatory (saved in hanagrams.found for the room to show later). For B. */
 (function () {
   "use strict";
@@ -295,7 +296,9 @@
     document.removeEventListener("pointerdown", show.skip, true);
     document.removeEventListener("keydown", show.skip, true);
     if (show.chip) show.chip.remove();
-    $("storm").innerHTML = "";
+    if (show.glow) show.glow.remove();
+    (show.anims || []).forEach((a) => { try { a.cancel(); } catch (e) { /* gone */ } });
+    $("storm").innerHTML = ""; $("storm").style.opacity = "";
     show = null;
     syncButtons();
   }
@@ -321,7 +324,11 @@
     const toCard = () => { stopShow(); if (game && game.solved) { finishedLook(); showWinCard(); Sfx.chime(); Sfx.buzz("success"); } };
     if (reduceMotion()) { finishedLook(); setTimeout(toCard, 900); return; }
 
-    const plan = { ripple: 0, mat: 1.45, sap: 2.25, tree: 3.0, storm: 4.4, end: 8.6 };
+    // ONE build to ONE finale (Jaime, 12-30: no false endings). Every beat starts before the last one ends, the warm
+    // light and the drifting petals start at once and only ever grow, and everything peaks together at the climax:
+    // every tile leaps at once, the flower swells and a burst of petals blows out of its heart on the biggest chord.
+    // Then a short settle (the petals blow away, the light eases) and the card.
+    const plan = { ripple: 0, mat: 0.85, sap: 1.55, tree: 2.0, treeLen: 2.9, drift: 0.35, climax: 6.2, end: 7.9 };
     Sfx.win(plan);
     const timers = [], at = (s, fn) => timers.push(setTimeout(fn, s * 1000));
     // 1. every tile pops, in a wave from the flower's middle (a bigger flower steps faster: the same length)
@@ -329,26 +336,38 @@
     const far = Math.max(...tiles.map((t) => { const [x, y] = cellXY(+t.dataset.i); return Math.hypot(x + U / 2 - mid[0], y + U / 2 - mid[1]); })) || 1;
     tiles.forEach((t) => {
       const [x, y] = cellXY(+t.dataset.i), d = Math.hypot(x + U / 2 - mid[0], y + U / 2 - mid[1]) / far;
-      at(plan.ripple + 0.1 + d * 1.1, () => t.querySelector(".ti").animate([{ transform: "scale(1)" }, { transform: "scale(1.16) rotate(-4deg)" }, { transform: "scale(1)" }], { duration: 420, easing: "ease-out" }));
+      at(plan.ripple + 0.1 + d * 1.0, () => t.querySelector(".ti").animate([{ transform: "scale(1)" }, { transform: "scale(1.16) rotate(-4deg)" }, { transform: "scale(1)" }], { duration: 420, easing: "ease-out" }));
     });
-    // 2. the mat opens a second ring of petals behind the first
+    // 2. the mat opens a second ring of petals behind the first (while the wave is still running)
     at(plan.mat, () => {
       const back = board.querySelector(".mat-back"), inn = board.querySelector(".mat-back-in");
-      if (back) back.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, fill: "forwards" });
-      if (inn) inn.animate([{ transform: "scale(.55) rotate(-24deg)" }, { transform: "scale(1.06) rotate(3deg)" }, { transform: "scale(1)" }], { duration: 900, easing: "ease-out" });
-      const front = board.querySelector(".mat-front");
-      if (front) front.animate([{ transform: "scale(1)" }, { transform: "scale(1.05)" }, { transform: "scale(1)" }], { duration: 700, easing: "ease-out" });
+      if (back) back.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, fill: "forwards" });
+      if (inn) inn.animate([{ transform: "scale(.55) rotate(-24deg)" }, { transform: "scale(1.06) rotate(3deg)" }, { transform: "scale(1)" }], { duration: 1100, easing: "ease-out" });
     });
     // 3. the sapling flowers
-    at(plan.sap, () => { $("sapling").innerHTML = ART.sapling(p.words.length, p.words.length, { all: true }); $("sapling").querySelectorAll(".sap-b").forEach((b, q) => { b.style.animationDelay = (q * 0.06) + "s"; b.classList.add("open-now"); }); });
-    // 4. the big branches burst into blossom, one flower after another
+    at(plan.sap, () => { $("sapling").innerHTML = ART.sapling(p.words.length, p.words.length, { all: true }); $("sapling").querySelectorAll(".sap-b").forEach((b, q) => { b.style.animationDelay = (q * 0.09) + "s"; b.classList.add("open-now"); }); });
+    // 4. the big branches burst into blossom, one flower after another, right up to the climax's run-up
     const late = wallLate();
-    late.forEach((g, k) => at(plan.tree + k * (1.4 / Math.max(1, late.length)), () => {
+    late.forEach((g, k) => at(plan.tree + k * (plan.treeLen / Math.max(1, late.length)), () => {
       g.setAttribute("opacity", "1");
       const inn = g.querySelector(".late-in"); if (inn) inn.animate([{ transform: "scale(.2) rotate(-40deg)" }, { transform: "scale(1.2)" }, { transform: "scale(1)" }], { duration: 520, easing: "ease-out" });
     }));
-    // 5. a storm of petals sweeps across the screen (a fixed pool: built once, each frame only moves them)
-    at(plan.storm, () => storm(plan.end - plan.storm - 0.2));
+    // 5. the run-up: the tiles start to sway, faster and faster, as the light swells
+    at(plan.tree + plan.treeLen, () => tiles.forEach((t, k) => {
+      const a = t.querySelector(".ti").animate([{ transform: "rotate(0deg)" }, { transform: "rotate(-3deg)" }, { transform: "rotate(3deg)" }, { transform: "rotate(0deg)" }], { duration: 420, delay: (k % 5) * 30, iterations: Math.max(1, Math.floor((plan.climax - plan.tree - plan.treeLen) / 0.42)), easing: "ease-in-out" });
+      show && show.anims.push(a);
+    }));
+    // 6. THE CLIMAX: every tile leaps at once, the whole flower swells, and petals burst out of its heart
+    at(plan.climax, () => {
+      tiles.forEach((t) => t.querySelector(".ti").animate([{ transform: "scale(1)" }, { transform: "scale(1.34) rotate(-6deg)", offset: 0.35 }, { transform: "scale(0.96) rotate(2deg)", offset: 0.7 }, { transform: "scale(1)" }], { duration: 760, easing: "ease-out" }));
+      board.querySelectorAll(".mat-front, .mat-back-in").forEach((m) => m.animate([{ transform: "scale(1)" }, { transform: "scale(1.12)", offset: 0.35 }, { transform: "scale(1)" }], { duration: 820, easing: "ease-out" }));
+      $("sapling").animate([{ transform: "scale(1)" }, { transform: "scale(1.18) rotate(-3deg)", offset: 0.35 }, { transform: "scale(1)" }], { duration: 760, easing: "ease-out" });
+    });
+    // the warm light and the petals: from the first moment, only ever growing until the climax
+    const glow = document.createElement("div"); glow.className = "win-glow"; document.body.appendChild(glow);
+    const c = plan.climax / plan.end;
+    glow.animate([{ opacity: 0 }, { opacity: 0.1, offset: c * 0.6 }, { opacity: 0.17, offset: c * 0.97 }, { opacity: 0.3, offset: Math.min(0.99, c + 0.025) }, { opacity: 0.08 }], { duration: plan.end * 1000, fill: "forwards", easing: "linear" });
+    at(plan.drift, () => storm(plan));
     const GRACE = 1200;   // ms: taps and keys are ignored this long, then the "Tap to skip" chip shows
     const t0 = performance.now();
     const chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip"; chip.hidden = true;
@@ -366,24 +385,40 @@
       if (ev.type === "pointerdown" || ev.key === " " || ev.key === "Enter") swallowNextClick();
       finish();
     };
-    show = { timers, skip, finish, chip, raf: 0 };
+    show = { timers, skip, finish, chip, glow, anims: [], raf: 0 };
     syncButtons();
     document.addEventListener("pointerdown", skip, true);
     document.addEventListener("keydown", skip, true);
   }
-  function storm(secs) {
-    const svg = $("storm"), w = innerWidth, h = innerHeight, r = ART.rngOf((P().seed | 0) + 5), N = innerWidth > 700 ? 300 : 200;
-    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    const pool = Array.from({ length: N }, (_, k) => ({
-      x0: -40 - r() * w * 1.1, y0: -80 + r() * h * 0.95, vx: w * (0.24 + r() * 0.16), vy: h * (0.05 + r() * 0.1), wob: 20 + r() * 40, ph: r() * 6.28, spin: (r() - .5) * 540, size: 9 + r() * 9, deep: k % 3 === 0,
-    }));
+  // the petals: one fixed pool, built once. A stream drifts in from the first moment, thicker and thicker until the
+  // climax; then a burst blows out of the flower's heart, and in the settle the lot fades away. Each frame only moves them.
+  function storm(plan) {
+    const svg = $("storm"), w = innerWidth, h = innerHeight, r = ART.rngOf((P().seed | 0) + 5), N = innerWidth > 700 ? 300 : 210;
+    svg.setAttribute("viewBox", `0 0 ${w} ${h}`); svg.style.opacity = "";
+    const bb = board.getBoundingClientRect(), cx = bb.left + bb.width / 2, cy = bb.top + bb.height / 2;
+    const t1 = plan.climax - plan.drift, BURST = Math.round(N * 0.38);
+    const pool = Array.from({ length: N }, (_, k) => {
+      const size = 9 + r() * 9, deep = k % 3 === 0, spin = (r() - .5) * 540, ph = r() * 6.28;
+      if (k < BURST) {   // the burst: out of the heart, fast, slowing, then falling
+        const a = r() * 6.283, v = 380 + r() * 520;
+        return { burst: true, ts: t1 + r() * 0.12, x0: cx, y0: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, wob: 10 + r() * 20, ph, spin: spin * 1.6, size, deep };
+      }
+      const ts = t1 * Math.sqrt(r()), top = r() < 0.45;   // more and more of them as the climax nears
+      return { ts, x0: top ? r() * w * 0.8 : -30, y0: top ? -30 : -40 + r() * h * 0.8, vx: w * (0.24 + r() * 0.16) * 1.25, vy: h * (0.05 + r() * 0.1) * 1.25 + (top ? 40 : 0), wob: 20 + r() * 40, ph, spin, size, deep };
+    });
     svg.innerHTML = pool.map((q) => `<g class="sp" display="none"><g transform="scale(${n(q.size / 9)})">${ART.loosePetal(0, 0, 9, 0, q.deep ? ART.C.pet2 : ART.C.pet, 1.3)}</g></g>`).join("");
-    const els = [...svg.querySelectorAll(".sp")], t0 = performance.now();
+    const els = [...svg.querySelectorAll(".sp")], t0 = performance.now(), secs = plan.end - plan.drift;
+    const fade = svg.animate([{ opacity: 1 }, { opacity: 1, offset: (plan.climax + 0.9 - plan.drift) / secs }, { opacity: 0 }], { duration: secs * 1000, fill: "forwards" });
+    if (show) show.anims.push(fade);
     const frame = (now) => {
       if (!show) return;
       const t = (now - t0) / 1000;
       els.forEach((e, k) => {
-        const q = pool[k], tt = t * 1.25, x = q.x0 + q.vx * tt, y = q.y0 + q.vy * tt + Math.sin(tt * 2.2 + q.ph) * q.wob;
+        const q = pool[k], tt = t - q.ts;
+        if (tt < 0) { e.setAttribute("display", "none"); return; }
+        let x, y;
+        if (q.burst) { const d = (1 - Math.exp(-2.4 * tt)) / 2.4; x = q.x0 + q.vx * d + Math.sin(tt * 3 + q.ph) * q.wob * Math.min(1, tt); y = q.y0 + q.vy * d + 70 * tt * tt; }
+        else { x = q.x0 + q.vx * tt; y = q.y0 + q.vy * tt + Math.sin(tt * 2.7 + q.ph) * q.wob; }
         if (x < -30 || x > w + 30 || y > h + 30) { e.setAttribute("display", "none"); return; }
         e.setAttribute("display", "inline"); e.setAttribute("transform", `translate(${n(x)} ${n(y)}) rotate(${n(q.spin * tt + q.ph * 50)})`);
       });
