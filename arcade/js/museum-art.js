@@ -198,6 +198,63 @@
       <path d="M99,${c - 2.6} L101.6,${c} L99,${c + 2.6} L96.4,${c} Z" fill="${B}"/>`;
     return `<g>${half}</g><g transform="translate(390 0) scale(-1 1)">${half}</g>`;
   }
+  // one statue, its base's middle at x, y, at size k
+  function statueAt(key, x, y, k, counts, done) {
+    const GL = window.MUSEUM_GLOW, [kind, name] = STATUE[key], c = counts[kind] || [0, 0];   // c[0] null: a count with no "found" (the Conservatory's own collection)
+    return `<g class="mu-statue" data-statue="${key}">${GL.statue(x, +y.toFixed(1), key, (() => { try { return GL.FIG[key](); } catch (e) { return ""; } })(), !!done[kind], name, c[0], c[1], +k.toFixed(3))}</g>`;
+  }
+  // a red runner with gold edging, as a four-cornered floor shape: [x, y] top-left, top-right, bottom-right, bottom-left
+  function runnerShape(q, inset) {
+    const [a, b, c, d] = q, mid = (p, r, t) => [p[0] + (r[0] - p[0]) * t, p[1] + (r[1] - p[1]) * t];
+    const P2 = (pts) => pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+    return `<path d="${P2(q)} Z" fill="#e0564a" ${S(2.4)}/>${inset(mid, P2, a, b, c, d)}`;
+  }
+  const HALL_STYLES = ["a", "b", "c"], HALL_DEFAULT = "b";
+  const FLOORS = {
+    a(L, end, D, deep, counts, done) {   // the aisle: statues either side of the runner, roped in on two sides
+      const mid = L.arches[2], cx = (mid[2] + mid[3]) / 2, rt = Math.min(24, (mid[3] - mid[2]) / 2 - 6), rb = rt + 16 * deep, rEnd = end + 4, y0 = FLOOR + 4;
+      const edge = (y, s) => cx + s * (rt + (rb - rt) * (y - y0) / (rEnd - y0));
+      const runner = runnerShape([[cx - rt, y0], [cx + rt, y0], [cx + rb, rEnd], [cx - rb, rEnd]], () => `<path d="M${cx - rt + 5},${FLOOR + 6} L${cx - rb + 6},${rEnd} M${cx + rt - 5},${FLOOR + 6} L${cx + rb - 6},${rEnd}" fill="none" stroke="${GOLD}" stroke-width="2.4"/>`);
+      const k = .9 * Math.min(1, deep), sy = FLOOR + .79 * D, ry = FLOOR + .985 * D, by = FLOOR + .4 * D, pk = .74 * Math.min(1, deep), bk = pk * .8;
+      const xl = +(edge(ry, -1) - 11).toFixed(1), xr = +(edge(ry, 1) + 11).toFixed(1), xlb = +(edge(by, -1) - 9).toFixed(1), xrb = +(edge(by, 1) + 9).toFixed(1);
+      const GL = window.MUSEUM_GLOW, side = GL.ropeLine([[xlb, +by.toFixed(1), bk], [xl, +ry.toFixed(1), pk]], pk) + GL.ropeLine([[xrb, +by.toFixed(1), bk], [xr, +ry.toFixed(1), pk]], pk);
+      const sts = [["fish", 6 + (xl - 6) * .24], ["cupcake", 6 + (xl - 6) * .72], ["plant", xr + (385 - xr) / 6], ["beetle", xr + (385 - xr) / 2], ["skull", xr + (385 - xr) * 5 / 6]].map(([key, x]) => statueAt(key, x, sy, k, counts, done)).join("");
+      const front = GL.ropeLine([[6, +ry.toFixed(1)], [+((6 + xl) / 2).toFixed(1), +ry.toFixed(1)], [xl, +ry.toFixed(1)]], pk) + GL.ropeLine([[xr, +ry.toFixed(1)], [+((xr * 2 + 385) / 3).toFixed(1), +ry.toFixed(1)], [+((xr + 385 * 2) / 3).toFixed(1), +ry.toFixed(1)], [385, +ry.toFixed(1)]], pk);
+      return runner + side + sts + front;
+    },
+    b(L, end, D, deep, counts, done) {   // the gallery: a runner across the doors, the statues up on a long plinth behind a closed rope
+      const y0 = FLOOR + 7, y1 = FLOOR + 7 + Math.max(16, .12 * D + 4);
+      const runner = runnerShape([[-4, y0], [394, y0], [394, y1], [-4, y1]], () => `<path d="M-4,${y0 + 4} H394 M-4,${(y1 - 4).toFixed(1)} H394" fill="none" stroke="${GOLD}" stroke-width="2"/>${Array.from({ length: 13 }, (_, i) => `<path d="M${15 + i * 30},${((y0 + y1) / 2 - 2.6).toFixed(1)} l3.2,2.6 l-3.2,2.6 l-3.2,-2.6 Z" fill="${GOLD}"/>`).join("")}`);
+      const k = .93 * Math.min(1, deep), sy = FLOOR + .76 * D + 6 * Math.min(1, deep), top = sy - 13 * k, face = sy + 4 * k, bot = sy + 20 * k, x0 = 28, x1 = 362;
+      const stage = `<ellipse cx="195" cy="${(bot + 2).toFixed(1)}" rx="192" ry="5" fill="#5a3e2a" opacity=".12"/>
+        <path d="M${x0 + 8},${top.toFixed(1)} H${x1 - 8} L${x1},${face.toFixed(1)} H${x0} Z" fill="#c9a77e" ${S(2.2)}/>
+        <rect x="${x0}" y="${face.toFixed(1)}" width="${x1 - x0}" height="${(bot - face).toFixed(1)}" fill="#efe4cc" ${S(2.2)}/>
+        <path d="M${x0},${(face + 3).toFixed(1)} H${x1}" stroke="${WOOD}" stroke-width="2.6"/>
+        ${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="${(x0 + 8 + i * 53.6).toFixed(1)}" y="${(face + 6.5).toFixed(1)}" width="45" height="${Math.max(3, bot - face - 10).toFixed(1)}" rx="2" fill="#e9dbbd" stroke="#dccaa6" stroke-width="1"/>`).join("")}`;
+      const sts = [["fish", 61], ["cupcake", 128], ["plant", 195], ["beetle", 262], ["skull", 329]].map(([key, x]) => statueAt(key, x, sy, k, counts, done)).join("");
+      const ry = +(FLOOR + .985 * D).toFixed(1), pk = .62 * Math.min(1, deep);
+      const ropes = window.MUSEUM_GLOW.ropeLine([34, 114.5, 195, 275.5, 356].map((x) => [x, ry]), pk);   // open at both ends: the way past the plinth to the runner
+      return runner + stage + sts + ropes;
+    },
+    c(L, end, D, deep, counts, done) {   // the round rug: the statues in an arc in front of it, behind an arc of ropes
+      const cx = 190, cy = FLOOR + .3 * D, rx = 86, ry = Math.max(16, .17 * D);
+      const rug = `<ellipse cx="${cx}" cy="${cy.toFixed(1)}" rx="${rx}" ry="${ry.toFixed(1)}" fill="#e0564a" ${S(2.4)}/>
+        <ellipse cx="${cx}" cy="${cy.toFixed(1)}" rx="${rx - 8}" ry="${(ry - 5).toFixed(1)}" fill="none" stroke="${GOLD}" stroke-width="2.4"/>
+        <ellipse cx="${cx}" cy="${cy.toFixed(1)}" rx="${rx * .42}" ry="${(ry * .42).toFixed(1)}" fill="#c94a40" stroke="${GOLD}" stroke-width="2"/>
+        ${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = i * Math.PI / 4; return `<circle cx="${(cx + Math.cos(a) * rx * .66).toFixed(1)}" cy="${(cy + Math.sin(a) * ry * .66).toFixed(1)}" r="2.4" fill="${GOLD}"/>`; }).join("")}`;
+      const k = .97 * Math.min(1, deep), spots = [["fish", 38, .64], ["skull", 342, .64], ["cupcake", 108, .76], ["beetle", 272, .76], ["plant", 190, .84]];
+      const sts = spots.map(([key, x, f]) => statueAt(key, x, FLOOR + f * D, k * (.94 + .08 * f), counts, done)).join("");
+      const pk = .7 * Math.min(1, deep), rp = [[6, .76], [74, .86], [150, .97], [230, .97], [306, .86], [384, .76]].map(([x, f]) => [x, +(FLOOR + f * D).toFixed(1)]);
+      return rug + sts + window.MUSEUM_GLOW.ropeLine(rp, pk);
+    },
+  };
+  // the second entrance (?entrance=2): the runner and the four statues as they were
+  function oldFloor(L, end, D, deep, counts, done) {
+    const mid = L.arches[2], cx = (mid[2] + mid[3]) / 2, rt0 = Math.min(24, (mid[3] - mid[2]) / 2 - 6), rb = rt0 + 16 * deep, rEnd = end + 4;
+    const runner = `<path d="M${cx - rt0},${FLOOR + 4} H${cx + rt0} L${cx + rb},${rEnd} H${cx - rb} Z" fill="#e0564a" ${S(2.4)}/><path d="M${cx - rt0 + 5},${FLOOR + 6} L${cx - rb + 6},${rEnd} M${cx + rt0 - 5},${FLOOR + 6} L${cx + rb - 6},${rEnd}" fill="none" stroke="${GOLD}" stroke-width="2.4"/>`;
+    const k = 1.1 * (L.sk || 1) * Math.min(1, deep), sy = FLOOR + .81 * D, ry = FLOOR + .96 * D, pk = +(.74 * Math.min(1, deep)).toFixed(3);
+    return runner + L.statues.map(([key, x]) => statueAt(key, x, sy, k, counts, done)).join("") + L.ropes.map((xs) => window.MUSEUM_GLOW.ropeLine(xs.map((x) => [x, +ry.toFixed(1)]), pk)).join("");
+  }
   function hall(o) {
     const GL = window.MUSEUM_GLOW, L = LAYOUTS[o.layout] || LAYOUTS[1], done = o.done || {}, counts = o.counts || {};
     const end = Math.round(Math.max(END_MIN, Math.min(END, o.end || END))), D = end - FLOOR, deep = D / (END - FLOOR);
@@ -219,19 +276,17 @@
       + (L.door ? GL.jazzDoor(L.door[0], L.door[1], ATOP + 58, FLOOR) : "");
     const doors = L.arches.map(([k, , x0, x1]) => `<path class="mu-tap mu-door" data-room="${k}" role="button" tabindex="0" aria-label="${label[k]}" d="${arch(x0 - 5, x1 + 5, ATOP - 5, FLOOR)}" fill="transparent"/>`).join("")
       + (L.door ? `<path class="mu-tap mu-door" data-room="lounge" role="button" tabindex="0" aria-label="${label.lounge}" d="M${L.door[0] - 5},${FLOOR} V${ATOP + 28} H${L.door[1] + 5} V${FLOOR} Z" fill="transparent"/>` : "");
-    // the runner: from the middle arch's door down the whole floor
-    const mid = L.arches[2], cx = (mid[2] + mid[3]) / 2, rt0 = Math.min(24, (mid[3] - mid[2]) / 2 - 6), rb = rt0 + (L.door ? 8 : 16) * deep, rEnd = end + 4;
-    const runner = `<path d="M${cx - rt0},${FLOOR + 4} H${cx + rt0} L${cx + rb},${rEnd} H${cx - rb} Z" fill="#e0564a" ${S(2.4)}/><path d="M${cx - rt0 + 5},${FLOOR + 6} L${cx - rb + 6},${rEnd} M${cx + rt0 - 5},${FLOOR + 6} L${cx + rb - 6},${rEnd}" fill="none" stroke="${GOLD}" stroke-width="2.4"/>`;
-    // the four statues along the front, behind the ropes; on a shallow floor they shrink to fit
-    const k = +(1.1 * (L.sk || 1) * Math.min(1, deep)).toFixed(3), sy = FLOOR + .81 * D, ry = FLOOR + .96 * D, pk = +(.74 * Math.min(1, deep)).toFixed(3);
-    const statues = L.statues.map(([key, x]) => { const [kind, name] = STATUE[key], c = counts[kind] || [0, 0];
-      return `<g class="mu-statue" data-statue="${key}">${GL.statue(x, sy, key, (() => { try { return GL.FIG[key](); } catch (e) { return ""; } })(), !!done[kind], name, c[0], c[1], k)}</g>`; }).join("");   // c[0] null: a count with no "found" (the Conservatory's own collection)
-    const ropes = L.ropes.map((xs) => GL.ropeLine(xs.map((x) => [x, +ry.toFixed(1)]), pk)).join("");
+    // the floor: the rug, the statues and the ropes, in one of three arrangements (2026-12-30, Jaime: with five statues the
+    // runner led straight into the middle one). a: the runner up to the middle arch, the statues either side of it
+    // behind ropes that turn and run along the runner; b: a runner across the hall along the arch doors, the statues on a
+    // long raised plinth in front, behind one closed rope; c: a round rug, the statues in an arc in front of it behind
+    // an arc of ropes. ?hall=a|b|c picks one (HALL_DEFAULT otherwise: b, the one both reviewers rated best); ?entrance=2 keeps its own old floor.
+    const floorArt = L.door ? FLOORS[HALL_STYLES.includes(o.hall) ? o.hall : HALL_DEFAULT](L, end, D, deep, counts, done) : oldFloor(L, end, D, deep, counts, done);
     return `<svg class="mu-hall" viewBox="0 ${TOP} 390 ${end - TOP}" font-family='${FONT}' role="img" aria-label="The museum's entrance hall">
       ${GL.FILTERS}
       ${wall}${person(68, "Baba")}${person(195, "Carley")}${person(322, "Han")}${arches}
       ${GL.marbleFloor(FLOOR, end + 4)}<path d="M0,${FLOOR} H390" ${S(3)}/>${L.arches.map(([, , x0, x1]) => `<rect x="${(x0 - 3).toFixed(1)}" y="${FLOOR - 2}" width="${x1 - x0 + 6}" height="6" rx="1.5" fill="${MARBLE}" ${S(1.8)}/>`).join("")}
-      ${runner}${statues}${ropes}
+      ${floorArt}
       ${doors}
     </svg>`.replace(/(\d\.\d)00/g, "$1");
   }
@@ -624,5 +679,5 @@
     flourish: `<svg viewBox="0 0 120 14" width="120" height="14" aria-hidden="true"><path d="M8,7 H46 M74,7 H112" fill="none" stroke="${GOLD2}" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="7" r="2" fill="${GOLD2}"/><circle cx="116" cy="7" r="2" fill="${GOLD2}"/><path d="M60,1.500 L66,7 L60,12.500 L54,7 Z" fill="${CREAM}" ${S(1.6)}/><circle cx="49.500" cy="7" r="1.600" fill="${GOLD2}"/><circle cx="70.500" cy="7" r="1.600" fill="${GOLD2}"/></svg>`.replace(/(\d\.\d)00/g, "$1"),
   };
 
-  window.MUSEUM_ART = { hall, portrait, framed, frame, PEOPLE, OUTFITS, DRINKS, TREATS, table, stand, cafeRoom, CAFE, tankRoom, tankFront, TANK, zooRoom, ZOO, ICON, HALL: { TOP, END, END_MIN, W: 390, LAYOUTS } };
+  window.MUSEUM_ART = { HALL_STYLES, hall, portrait, framed, frame, PEOPLE, OUTFITS, DRINKS, TREATS, table, stand, cafeRoom, CAFE, tankRoom, tankFront, TANK, zooRoom, ZOO, ICON, HALL: { TOP, END, END_MIN, W: 390, LAYOUTS } };
 })();
