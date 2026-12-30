@@ -1,4 +1,4 @@
-/* Shoes for the Dress-Up Closet: cowboy boots, sneakers and flip-flops, drawn on each friend's two standing feet.
+/* Shoes for the Dress-Up Closet: cowboy boots and low-top sneakers, drawn on each friend's two standing feet.
  *
  * The recipe is Jazz Jam's country-band boots (jazz-jam/tools/genre-art.js, shoes()): each foot is the round lobe at
  * the bottom of the house body, and each shoe is drawn side-on with its toe pointing outward, the left one mirrored.
@@ -7,12 +7,12 @@
  * under the shoes) passes opts.hem, and the boot shaft is cut there, so it tucks under that hem too.
  *
  * API (window.SHOES):
- *   styles               [{ id, label }]                      cowboy, sneaker, flipflop
+ *   styles               [{ id, label }]                      cowboy, sneaker (flip-flops were tried and dropped, Jaime 2026-12-30)
  *   colours[styleId]     [{ id, label, ... }]                 the colourways of each style (the first is the default)
  *   anchors[friendId]    { feet: [[x, y], [x, y]], k, at, fits, note }
  *                        feet: each foot's centre x and ground y, in the friend's own body frame (the frame of the
  *                        cast drawing's @NECK@ / @OUTFIT@ slots, so Skunky and Hazel, drawn bigger, need nothing extra);
- *                        k: the shoe's scale; at: where it goes in the cast drawing; fits: the styles that suit the feet
+ *                        k: the shoe's scale (ks: per style); at: where it goes in the cast drawing; fits: the styles that suit the feet
  *   fits(friendId, styleId)  true if that style suits that friend's feet (Blueberry's hooves take boots only)
  *   draw(friendId, styleId, colourId, opts)  an SVG fragment of both shoes, in the friend's body frame.
  *                        opts.hem: cut everything above this y (a top that ends at the body's hem covers the boot shaft)
@@ -27,22 +27,22 @@
   // ---------------- the friends' feet ----------------
   // Every house-body friend stands on two round lobes at the bottom of the body: centres about x 78 and 122, ground
   // (the lobe's outline bottom) about y 238, each lobe about 38 wide. Measured from each drawing in tools/shoes.html.
-  const HOUSE = { feet: [[78, 238], [122, 238]], k: 1, fits: ["cowboy", "sneaker", "flipflop"] };
+  const HOUSE = { feet: [[78, 238], [122, 238]], k: 1, fits: ["cowboy", "sneaker"] };
   const A = {
     tumble: { note: "raccoon; lavender feet, covered" },
     capy: { note: "brown feet patches, covered" },
     baba: {}, daisy: {}, jingles: {}, pip: { note: "seal; standing lobes like the rest" },
-    leelee: { note: "panda; the black feet show around flip-flops" },
+    leelee: {},
     mabel: {}, snowball: {}, lion: {}, gator: {}, luigi: {}, lenteja: {}, snowpig: {}, cheese: {}, pepper: {},
     hazel: { note: "drawn bigger (Tile Garden); same body frame, nothing extra" },
     skunky: { note: "drawn bigger (Tile Garden); same body frame, nothing extra" },
-    // hooves: all one colour; boots cover the whole hoof and read right. Sneakers and flip-flops on a hoof don't.
+    // hooves: all one colour; boots cover the whole hoof and read right. Sneakers on a hoof don't.
     blueberry: { fits: ["cowboy"], note: "hooves: boots only" },
-    // camel: padded two-toed feet (the split line is under the shoe); flip-flops show the split, which reads as toes
+    // camel: padded two-toed feet; the split line hides under the shoe
     camel: { note: "padded feet; the toe split hides under boots and sneakers" },
     // Rosie the teapot: two little oval feet under her pot (drawn before the pot, which hides most of them), so her
     // shoes go on top of the pot's bottom edge, smaller
-    rosie: { feet: [[80, 242], [120, 242]], k: 0.7, at: /@FACE@/, fits: ["cowboy", "sneaker"],
+    rosie: { feet: [[80, 242], [120, 242]], k: 0.7, ks: { sneaker: 0.86 }, at: /@FACE@/, fits: ["cowboy", "sneaker"],
       note: "teapot: small oval feet; smaller shoes, over the pot's bottom edge" },
   };
   const anchors = {};
@@ -69,14 +69,8 @@
       { id: "mustard", label: "Mustard and brown", body: "#ebb54a", trim: "#8a5c40", sole: CRM, lace: "#8a5c40" },
       { id: "charcoal", label: "Charcoal and red", body: "#4a4448", trim: "#e5534b", sole: CRM, lace: CRM },
     ],
-    flipflop: [
-      { id: "coral", label: "Coral", strap: "#ff8466", sole: "#f3dcb4" },
-      { id: "lagoon", label: "Lagoon", strap: "#3fa6a0", sole: CRM },
-      { id: "sunny", label: "Sunny", strap: "#ffc94a", sole: "#4f9e94" },
-      { id: "hibiscus", label: "Hibiscus", strap: "#ee4e5c", sole: "#ffe08a", flower: "#ff9ab5" },
-    ],
   };
-  const styles = [{ id: "cowboy", label: "Cowboy boots" }, { id: "sneaker", label: "Sneakers" }, { id: "flipflop", label: "Flip-flops" }];
+  const styles = [{ id: "cowboy", label: "Cowboy boots" }, { id: "sneaker", label: "Sneakers" }];
 
   // ---------------- the drawings: one right foot, toe to +x, ground at y 0, foot centre at x 0 ----------------
   // (the lobe it covers runs from x -18 to 18 and up to about y -22)
@@ -112,30 +106,20 @@
       `<circle cx="3" cy="-8.2" r="3.8" fill="${c.concho}" ${S(1.8)}/><circle cx="3" cy="-8.2" r="1.2" fill="${INK}"/>`;
     return s;
   }
-  // the sneaker: a canvas high-top on a thick rubber sole, a rubber toe cap, a tongue, laces up the front and a round
-  // ankle patch
-  const SNK = "M-19,-27 C-12,-29 -5,-29 0,-27.5 C2,-30.5 7,-30.5 8,-26.5 C13,-21 22,-12.5 31,-8.5 C36.5,-6 37,0 31.5,0 L-17,0 C-20,0 -21,-3 -20.5,-7 Z";
+  // the sneaker: a low-top (Jaime, 2026-12-30: half the high-top's height, low on the small feet) on a rubber sole,
+  // with a rubber toe cap and laces over the instep; its top is wide and rounded (Jaime: about 1.5x), to hug the round foot
+  const SNK = "M-21.5,-13 C-12,-16.5 7,-17 15,-13.8 C23,-11.2 30.5,-8.6 33.5,-6.2 C37.5,-3.5 37,0 31.5,0 L-18.5,0 C-21.5,0 -22.5,-2.5 -22.3,-6 Z";
   function sneaker(c, n) {
     let s = `<defs><clipPath id="shc${n}"><path d="${SNK}"/></clipPath></defs><path d="${SNK}" fill="${c.body}"/><g clip-path="url(#shc${n})">`;
-    s += `<path d="M23,-6.5 C23,-10.5 26,-12.5 30,-11.5 L46,-8 V0 Z" fill="${c.sole}"/><path d="M23,-6.5 C23,-10.5 26,-12.5 30,-11.5 L40,-9" fill="none" ${S(2)}/>`;   // toe cap
-    s += `<rect x="-30" y="-6.5" width="80" height="10" fill="${c.sole}"/><path d="M-30,-6.5 H50" stroke="${INK}" stroke-width="2.2"/>`;   // sole
-    s += `<path d="M-30,-3.2 H50" stroke="${c.trim}" stroke-width="1.8"/>`;   // the sole's coloured line
+    s += `<path d="M21,-4.6 C21,-8 24,-9.6 28,-8.6 L46,-5 V0 Z" fill="${c.sole}"/><path d="M21,-4.6 C21,-8 24,-9.6 28,-8.6 L40,-6.2" fill="none" ${S(1.8)}/>`;   // toe cap
+    s += `<rect x="-30" y="-4.6" width="80" height="8" fill="${c.sole}"/><path d="M-30,-4.6 H50" stroke="${INK}" stroke-width="2"/>`;   // sole
+    s += `<path d="M-30,-2.2 H50" stroke="${c.trim}" stroke-width="1.5"/>`;   // the sole's coloured line
+    s += `<path d="M-30,-18 H-13 C-11.5,-12 -11.5,-8 -13,-4.6 H-30 Z" fill="${c.trim}"/><path d="M-13,-18 C-11.5,-12 -11.5,-8 -13,-4.6" fill="none" ${S(1.8)}/>`;   // heel tab
     s += `</g><path d="${SNK}" fill="none" ${S(3)}/>`;
-    s += `<path d="M0,-27.5 C1.5,-22 1,-17 -1,-13" fill="none" ${S(2)}/>`;   // the tongue's edge
-    s += `<circle cx="-10" cy="-17" r="4.4" fill="${c.trim}" ${S(1.8)}/>`;   // ankle patch
-    for (const [x, y] of [[4.5, -22], [10, -17.5], [15.5, -13.5]]) s += `<path d="M${x - 3.2},${y - 2.6} L${x + 3.2},${y + 2.6} M${x - 3.2},${y + 2.6} L${x + 3.2},${y - 2.6}" stroke="${c.lace}" stroke-width="2" stroke-linecap="round"/>`;
+    for (const [x, y] of [[4, -13.6], [10.5, -12.6]]) s += `<path d="M${x - 2.6},${y - 2} L${x + 2.6},${y + 2} M${x - 2.6},${y + 2} L${x + 2.6},${y - 2}" stroke="${c.lace}" stroke-width="1.9" stroke-linecap="round"/>`;
     return s;
   }
-  // the flip-flop: a flat sole under the bare foot and a thong strap from the toe post over the foot
-  function flipflop(c, n) {
-    const SOLE = "M-17.5,-2.5 C-18.5,-5 -16.5,-6 -14,-6 H21 C27,-6 29,-3.5 28,-0.5 C27,2 24,3 20,3 H-14 C-17,3 -17.5,1 -17.5,-2.5 Z";
-    let s = `<path d="${SOLE}" fill="${c.sole}" ${S(2.6)}/>`;
-    s += `<path d="M13,-6 C8,-12 1,-16.5 -8,-18 M13,-6 C11,-10 9,-12.5 6,-15" fill="none" stroke="${INK}" stroke-width="6.4" stroke-linecap="round"/>`;
-    s += `<path d="M13,-6 C8,-12 1,-16.5 -8,-18 M13,-6 C11,-10 9,-12.5 6,-15" fill="none" stroke="${c.strap}" stroke-width="3.4" stroke-linecap="round"/>`;
-    s += c.flower ? flower(12.5, -6.5, 5, c.flower, "#ffd45a") : `<circle cx="13" cy="-6" r="2.6" fill="${c.strap}" ${S(1.6)}/>`;
-    return s;
-  }
-  const DRAW = { cowboy, sneaker, flipflop };
+  const DRAW = { cowboy, sneaker };
 
   const fits = (id, style) => anchorOf(id).fits.includes(style);
   function draw(id, style, colour, opts) {
@@ -143,8 +127,9 @@
     const a = anchorOf(id), list = colours[style] || colours.cowboy, c = list.find((x) => x.id === colour) || list[0], fn = DRAW[style] || cowboy;
     const n = "s" + (++uid).toString(36);
     let s = "";
+    const k = (a.ks && a.ks[style]) || a.k;
     a.feet.forEach(([x, y], i) => { const dir = i ? 1 : -1;
-      s += `<g transform="translate(${x} ${y}) scale(${dir * a.k} ${a.k})">${fn(c, n + i)}</g>`; });
+      s += `<g transform="translate(${x} ${y}) scale(${dir * k} ${k})">${fn(c, n + i)}</g>`; });
     if (opts.hem != null) s = `<defs><clipPath id="shh${n}"><rect x="-60" y="${opts.hem}" width="320" height="200"/></clipPath></defs><g clip-path="url(#shh${n})">${s}</g>`;
     return `<g class="shoes">${s}</g>`;
   }

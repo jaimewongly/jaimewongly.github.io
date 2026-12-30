@@ -105,18 +105,27 @@ h1{margin:4px 0 2px;text-align:center;font-size:22px;font-weight:600}
   function sheet(kind) {
     document.body.className = "sheet";
     let h = "";
-    if (kind === "feet") {
+    if (kind === "hems") {
+      // the hem check: cowboy boots under one colourway of every outfit shape, on every friend (?w= picks friends)
+      const who = q.get("w") ? q.get("w").split(",") : F.map((f) => f.id);
+      const f0 = F.find((f) => outfitPiece(f)), keys = [];
+      for (const o of outfitPiece(f0).options) if (o.outfit && !keys.some((k) => k.outfit === o.outfit)) keys.push(o);
+      h += `<div class="grid" style="grid-template-columns:64px repeat(${keys.length},1fr)"><div></div>` + keys.map((o) => `<div class="cell">${o.outfit}</div>`).join("");
+      for (const id of who) { const f = F.find((x) => x.id === id), p = f && outfitPiece(f); if (!p) continue;
+        h += `<div class="rowlbl">${f.name}</div>` + keys.map((o) => `<div class="cell">${p.options.some((x) => x.id === o.id) ? wearing(f, "cowboy", "rodeo", o.id, "40 170 120 76", +q.get("px") || 120) : "-"}</div>`).join(""); }
+      h += "</div>";
+    } else if (kind === "feet") {
       // a close-up of the feet, big: every colourway of one style (?s=) on one friend (?w=)
       const f = F.find((x) => x.id === (q.get("w") || "daisy")), s = q.get("s") || "cowboy";
       h += `<div class="grid" style="grid-template-columns:repeat(4,1fr)">` + SHOES.colours[s].map((c) => `<div class="cell">${wearing(f, s, c.id, q.get("t") || "usual", "40 190 120 56", 380)}${c.label}</div>`).join("") + `</div>`;
     } else if (kind === "all") {
-      // every friend: boots, sneakers, flip-flops bare; boots under jeans, a sundress, overalls; then a feet close-up
-      const cols = [["cowboy", "tan", "usual"], ["sneaker", "cherry", "usual"], ["flipflop", "coral", "usual"], ["cowboy", "star", "os-teal"], ["cowboy", "heart", "sd-coral"], ["cowboy", "turquoise", "ov-denim"], ["sneaker", "sky", "br-brick"]];
+      // every friend: boots and sneakers bare; boots under jeans, a sundress, overalls; then a feet close-up
+      const cols = [["cowboy", "tan", "usual"], ["sneaker", "cherry", "usual"], ["cowboy", "star", "os-teal"], ["cowboy", "heart", "sd-coral"], ["cowboy", "turquoise", "ov-denim"], ["sneaker", "sky", "br-brick"]];
       const who = q.get("w") ? q.get("w").split(",") : F.map((f) => f.id);
-      h += `<div class="grid" style="grid-template-columns:64px repeat(${cols.length + 2},1fr)"><div></div>${cols.map(([s, c, t]) => `<div class="cell"><b>${s}</b><br>${t}</div>`).join("")}<div class="cell"><b>boot feet</b></div><div class="cell"><b>flip feet</b></div>`;
+      h += `<div class="grid" style="grid-template-columns:64px repeat(${cols.length + 1},1fr)"><div></div>${cols.map(([s, c, t]) => `<div class="cell"><b>${s}</b><br>${t}</div>`).join("")}<div class="cell"><b>boot feet</b></div>`;
       for (const id of who) { const f = F.find((x) => x.id === id); if (!f) continue;
         h += `<div class="rowlbl">${f.name}</div>` + cols.map(([s, c, t]) => `<div class="cell">${wearing(f, s, c, t, "-10 -40 220 290", 150)}</div>`).join("") +
-          `<div class="cell">${wearing(f, "cowboy", "sunflower", "usual", "30 180 140 70", 200)}</div><div class="cell">${wearing(f, "flipflop", "hibiscus", "usual", "30 180 140 70", 200)}</div>`; }
+          `<div class="cell">${wearing(f, "cowboy", "sunflower", "usual", "30 180 140 70", 200)}</div>`; }
       h += "</div>";
     } else {
       // the town lineup, everyone in cowboy boots (each a different colourway), then every style and colourway
