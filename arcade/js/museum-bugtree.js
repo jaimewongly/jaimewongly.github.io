@@ -20,7 +20,17 @@
  *   TOYS      the playthings' own small pictures: [{ id, x, y, w, h, svg, label }] in scene units */
 (function () {
   "use strict";
-  const INK = "#7a4e32", W = 390, H = 2960;
+  const INK = "#7a4e32", W = 390, HO = 2960;
+  // ---- the tree grows (update 3, 2026-12-30: room for 100 beetles). The scene is still DRAWN in the first tree's
+  // coordinates (0..HO); remap() then opens a gap at each GAPS height, moving everything below it down, and the
+  // things that grow across a gap (the trunk, the big limb, the far trees, the soil) simply grow longer. What fills a
+  // gap is drawn in the NEW coordinates and wrapped in NS() so remap() leaves it alone. Y(old y) -> new y.
+  const GAPS = [[640, 560], [1545, 620], [1960, 240], [2550, 110]];
+  const Y = (y) => { let o = y; for (const [g, d] of GAPS) if (y > g) o += d; return o; };
+  // a new y back to the old drawing's y (null: inside a gap, where the old drawing has nothing)
+  const INV = (y) => { let o = y; for (const [g, d] of GAPS) { const at = Y(g); if (y > at + d) o -= d; else if (y > at) return null; } return o; };
+  const H = Y(HO);
+  const NS = (svg) => `<!--N-->${svg}<!--/N-->`;
   const r1 = (n) => Math.round(n * 10) / 10;
   const S = (w = 2.5) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
   let UID = 0; const uid = (p) => "bt" + p + (++UID);
@@ -44,10 +54,10 @@
 
   // ---------------- the zones (y: where each starts; foot: where its view ends, climbing up) ----------------
   const ZONES = [
-    { id: "roots", name: "Roots", sign: "THE ROOTS", y: 2062, foot: H },
-    { id: "floor", name: "Forest floor", sign: "FOREST FLOOR", y: 1772, foot: 2140 },
-    { id: "trunk", name: "Trunk", sign: "THE TRUNK", y: 1000, foot: 1790 },
-    { id: "top", name: "Treetop", sign: "TREETOP", y: 0, foot: 1010 },
+    { id: "roots", name: "Roots", sign: "THE ROOTS", y: Y(2062), foot: H },
+    { id: "floor", name: "Forest floor", sign: "FOREST FLOOR", y: Y(1772), foot: Y(2140) },
+    { id: "trunk", name: "Trunk", sign: "THE TRUNK", y: Y(1000), foot: Y(1790) },
+    { id: "top", name: "Treetop", sign: "TREETOP", y: 0, foot: Y(1010) },
   ];
 
   // ---------------- the tree's shape ----------------
@@ -134,12 +144,45 @@
     burying: ["roots", 78, 2470, 40, 70, 90, "den"], "acorn-weevil": ["roots", 252, 2470, 38, -70, null, "den"],
     ironclad: ["roots", 272, 2600, 44, 0, null, "soil"], "desert-blue": ["roots", 106, 2600, 42, -8, null, "soil"],
     trilobite: ["roots", 44, 2716, 42, 8, null, "soil"], diving: ["roots", 252, 2880, 44, 74, 90, "water"], whirligig: ["roots", 128, 2836, 32, 0, null, "water"],
+    // ---- update 3: forty more, in the grown tree's own coordinates (the 8th item, true)
+    // the new treetop (14): flower and leaf beetles on the new clumps, two on the new branches
+    "rose-chafer": ["top", 54, 692, 40, -10, null, "leaf", true], dogbane: ["top", 94, 714, 34, 15, null, "leaf", true], "flower-gralli": ["top", 196, 714, 42, 0, null, "leaf", true],
+    checkered: ["top", 304, 690, 34, 10, null, "leaf", true], asparagus: ["floor", 306, 3362, 32, -12, null, "moss", true],
+    rosemary: ["floor", 314, 3246, 34, 10, null, "moss", true], headlight: ["top", "NL1", .55, 34, 0, null, "bark", true], lily: ["floor", 366, 3146, 32, 0, null, "moss", true],
+    figeater: ["top", 56, 982, 40, -8, null, "leaf", true], calligrapher: ["top", 196, 962, 32, 12, null, "leaf", true], malachite: ["top", "NR2", .34, 30, 0, null, "bark", true], "tortoise-palmetto": ["top", 94, 864, 36, 0, null, "leaf", true],
+    "tortoise-green": ["top", 332, 1076, 38, 0, null, "leaf", true], "tortoise-spotted": ["top", 300, 1100, 34, 10, null, "leaf", true],
+    // the new stretch of trunk (13): wood borers and longhorns, a hollow for the hermit, three on the new branches
+    titan: ["trunk", 196, 2162, 52, 0, null, "bark", true], wallace: ["trunk", 168, 2246, 44, -6, null, "bark", true], "golden-jewel": ["trunk", 228, 2236, 34, 10, null, "bark", true],
+    hermit: ["trunk", 196, 2342, 34, 0, null, "den", true], musk: ["trunk", 168, 2430, 38, -8, null, "bark", true], elderberry: ["trunk", 226, 2468, 36, 8, null, "bark", true],
+    sabertooth: ["trunk", 176, 2584, 44, -4, null, "bark", true], "bearded-weevil": ["trunk", 218, 2604, 32, 10, null, "bark", true],
+    "easter-egg-weevil": ["trunk", 172, 2342, 30, -6, null, "bark", true], "diamond-weevil": ["trunk", "NSR2", .5, 34, 0, null, "bark", true],
+    tamamushi: ["trunk", "NSL", .5, 34, 0, null, "bark", true], "golden-stag": ["trunk", "NSR", .52, 38, 0, null, "bark", true], "eastern-hercules": ["trunk", "NSL2", .48, 42, 0, null, "bark", true],
+    // the new patch of forest floor (8), with a puddle for the reed beetle
+    manticora: ["floor", 36, 3166, 40, 20, null, "moss", true], "splendid-tiger": ["floor", 100, 3184, 32, -30, null, "moss", true], "fog-basking": ["floor", 296, 3174, 36, 0, null, "moss", true],
+    "hairy-jewel": ["floor", 356, 3204, 34, 10, null, "moss", true], reed: ["floor", 80, 3254, 30, 12, null, "water", true], bess: ["floor", 332, 3304, 36, -14, null, "moss", true],
+    "ground-golden": ["floor", 30, 3334, 34, 10, null, "moss", true], oil: ["floor", 98, 3344, 32, -10, null, "moss", true],
+    // the roots (2 in the soil) and the spring (3 more swimmers)
+    "june-ten-lined": ["roots", 92, 4024, 40, -10, null, "soil", true], minotaur: ["roots", 300, 4030, 40, 0, null, "den", true],
+    "sunburst-diving": ["roots", 76, 4406, 38, -20, null, "water", true], screech: ["roots", 186, 4414, 36, 10, null, "water", true], "silver-water": ["roots", 322, 4398, 40, 20, null, "water", true],
   };
-  // where a beetle actually is: [x, y, size, turn]
-  function spot(id) {
+  // the grown tree's new branches (new coordinates)
+  const NLIMB = {
+    NL1: [[188, 784], [150, 754], [112, 732], [58, 702]], NR1: [[190, 884], [230, 852], [272, 830], [332, 806]],
+    NL2: [[190, 1062], [150, 1032], [112, 1012], [60, 990]], NR2: [[192, 1150], [236, 1124], [278, 1104], [330, 1086]],
+    NSL: [[150, 2204], [104, 2184], [60, 2154], [14, 2124]], NSR: [[244, 2424], [290, 2404], [330, 2384], [376, 2356]], NSL2: [[148, 2642], [104, 2626], [60, 2604], [16, 2580]], NSR2: [[244, 2700], [292, 2684], [332, 2668], [378, 2640]],
+  };
+  // where a beetle actually is: [x, y, size, turn]. A spot marked NEW (its 8th item) is in the grown tree's coordinates.
+  function spotOld(id) {
     const s = SPOTS[id]; if (!s) return null;
+    if (s[7]) { const q = spot(id), y = INV(q[1]); return y == null ? null : [q[0], y, q[2], q[3]]; }
     if (typeof s[1] === "string") { const p = LIMB[s[1]], q = bez(p, s[2]); return [q[0], q[1], s[3], along(p, s[2]) + s[4]]; }
     return [s[1], s[2], s[3], s[4]];
+  }
+  function spot(id) {
+    const s = SPOTS[id]; if (!s) return null;
+    if (s[7] && typeof s[1] === "string") { const p = NLIMB[s[1]], q = bez(p, s[2]); return [q[0], q[1], s[3], along(p, s[2]) + s[4]]; }
+    if (s[7]) return [s[1], s[2], s[3], s[4]];
+    const q = spotOld(id); return [q[0], Y(q[1]), q[2], q[3]];
   }
 
   // ---------------- drawing helpers (each returns svg text) ----------------
@@ -224,7 +267,8 @@
   const glow = (x, y, s = 1) => circ(x, y, 12 * s, "#ffe878") .replace("/>", ' opacity=".16"/>') + circ(x, y, 7 * s, "#ffe878").replace("/>", ' opacity=".3"/>') + circ(x, y, 2.8 * s, "#fff4a8");
   const sparkle = (x, y, k, col) => path(`M${r1(x)},${r1(y - k * 1.6)} Q${r1(x + k * .25)},${r1(y - k * .25)} ${r1(x + k * 1.6)},${r1(y)} Q${r1(x + k * .25)},${r1(y + k * .25)} ${r1(x)},${r1(y + k * 1.6)} Q${r1(x - k * .25)},${r1(y + k * .25)} ${r1(x - k * 1.6)},${r1(y)} Q${r1(x - k * .25)},${r1(y - k * .25)} ${r1(x)},${r1(y - k * 1.6)}Z`, col);
   // is a point clear of every beetle (and of the welcome card)?
-  const clear = (x, y, pad) => Object.keys(SPOTS).every((id) => { const q = spot(id); return Math.hypot(q[0] - x, q[1] - y) > q[2] * .5 + pad; });
+  const clear = (x, y, pad) => Object.keys(SPOTS).every((id) => { const q = spotOld(id); return !q || Math.hypot(q[0] - x, q[1] - y) > q[2] * .5 + pad; });   // old coordinates
+  const clearN = (x, y, pad) => Object.keys(SPOTS).every((id) => { const q = spot(id); return Math.hypot(q[0] - x, q[1] - y) > q[2] * .5 + pad; });       // new coordinates
 
   // ---------------- round 2: texture, all flat (Jaime: "we need more texture", seen big) ----------------
   // a flat leaf silhouette, no outline (for the far, quiet layers): x, y its stalk end, ang radians (0 = up)
@@ -344,6 +388,12 @@
     s += mass(2, [[66, 1742, 16], [90, 1752, 12], [44, 1750, 12]], 460) + mass(2, [[146, 1748, 13], [130, 1756, 10]], 461) + mass(2, [[252, 1752, 12], [236, 1758, 9]], 462) + mass(2, [[338, 1746, 15], [316, 1756, 11]], 463);
     [[24, 1766, 46, -.3], [112, 1766, 36, .2], [76, 1768, 30, -.1], [268, 1768, 30, .25], [356, 1764, 42, -.25], [300, 1770, 26, .1]].forEach(([x, y, l, a], i) => { s += silFern(x, y, l, a, i % 2 ? N.mark : "#76a876"); });
     [[60, 1738], [246, 1744], [340, 1732]].forEach(([x, y]) => { s += `<use href="#btWDap" transform="translate(${x} ${y}) scale(.7)"/>`; });
+    // (update 3) the wood beside the new stretch of trunk: middle and near crowns, vines and dapples, in the grown tree's coordinates
+    { let t = mass(1, [[30, 2240, 20], [12, 2252, 14], [50, 2252, 12]], 470) + mass(1, [[364, 2190, 20], [382, 2202, 14], [346, 2200, 12]], 471) + mass(1, [[362, 2560, 18], [344, 2570, 12]], 472) + mass(1, [[34, 2470, 18], [52, 2480, 12]], 473);
+      t += mass(2, [[70, 2330, 22], [92, 2322, 16], [52, 2342, 14]], 474) + mass(2, [[300, 2290, 22], [322, 2284, 18], [282, 2300, 14]], 475) + mass(2, [[296, 2650, 20], [316, 2642, 14]], 476) + mass(2, [[66, 2690, 18], [84, 2682, 12]], 477);
+      t += vine(1, 18, 2262, 2400, 478) + vine(1, 374, 2214, 2350, 479) + vine(2, 78, 2350, 2470, 480) + vine(2, 310, 2312, 2440, 481) + vine(2, 40, 2700, 2760, 482);
+      [[100, 2230], [270, 2260], [40, 2400], [356, 2470], [110, 2560], [276, 2560], [60, 2620], [330, 2700]].forEach(([x, y]) => { t += `<use href="#btWDap" transform="translate(${x} ${y}) scale(.8)"/>`; });
+      s += NS(t); }
     return s;
   }
   // a knot in the bark: a lens of darker wood with a ring, the grain bending round it
@@ -419,6 +469,49 @@
       ${line(`M${x},${y} m0,-4 a4,4 0 1 1 -4,4 a8,8 0 0 1 8,-8 a12,12 0 0 1 12,12 a16,16 0 0 1 -16,16`, INK, 2)}<g class="bt-gleam">${sparkle(x - 9, y - 11, 3.2, "#fffdf6")}</g>`, "The ammonite");
   }
   snail(); shrooms(); acorn(); worm(); moon(); ammonite();
+  TOYS.forEach((t) => { t.y = Y(t.y); });   // (each toy's own picture keeps the old coordinates in its viewBox)
+
+  // ---------------- the growing: move the old drawing's y values to the grown tree's ----------------
+  // A small shape (under 60 tall) moves as one piece; a long one (the trunk, a limb, a far tree) stretches across the gap.
+  const NUM = /-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g;
+  const shiftOf = (y) => Y(y) - y;
+  function remapD(d) {
+    const tk = d.match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) || []; const N = { M: 2, L: 2, T: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, A: 7, Z: 0 };
+    const segs = []; let i = 0, cmd = "", x = 0, y = 0, sx = 0, sy = 0;
+    while (i < tk.length) {
+      if (/[a-zA-Z]/.test(tk[i])) cmd = tk[i++]; else if (cmd === "M") cmd = "L"; else if (cmd === "m") cmd = "l";
+      const C = cmd.toUpperCase(), rel = cmd !== C, n = N[C]; if (n == null) return d;
+      if (!n) { segs.push(["Z"]); x = sx; y = sy; continue; }
+      const a = tk.slice(i, i + n).map(Number); i += n; if (a.length < n || a.some(isNaN)) return d;
+      if (C === "H") { x = rel ? x + a[0] : a[0]; segs.push(["L", x, y]); continue; }
+      if (C === "V") { y = rel ? y + a[0] : a[0]; segs.push(["L", x, y]); continue; }
+      if (C === "A") { const ex = rel ? x + a[5] : a[5], ey = rel ? y + a[6] : a[6]; segs.push(["A", a[0], a[1], a[2], a[3], a[4], ex, ey]); x = ex; y = ey; continue; }
+      const pts = []; for (let k = 0; k < n; k += 2) pts.push(rel ? [x + a[k], y + a[k + 1]] : [a[k], a[k + 1]]);
+      segs.push([C, ...pts.flat()]); [x, y] = pts[pts.length - 1]; if (C === "M") { sx = x; sy = y; }
+    }
+    const ys = []; segs.forEach((g) => { if (g[0] === "A") ys.push(g[7]); else for (let k = 2; k < g.length; k += 2) ys.push(g[k]); });
+    if (!ys.length) return d;
+    const lo = Math.min(...ys), hi = Math.max(...ys), dy = hi - lo < 60 ? shiftOf(ys[0]) : null;
+    const m = (v) => r1(dy == null ? Y(v) : v + dy);
+    return segs.map((g) => g[0] === "Z" ? "Z" : g[0] === "A" ? `A${g[1]},${g[2]} ${g[3]} ${g[4]} ${g[5]} ${r1(g[6])},${m(g[7])}`
+      : g[0] + g.slice(1).map((v, k) => (k % 2 ? m(v) : r1(v))).reduce((o, v, k) => o + (k ? (k % 2 ? "," : " ") : "") + v, "")).join(" ");
+  }
+  const attr = (t, k) => { const m = new RegExp(`\\s${k}="([^"]*)"`).exec(t); return m ? m[1] : null; };
+  const setA = (t, k, v) => t.replace(new RegExp(`(\\s${k}=")[^"]*(")`), `$1${v}$2`);
+  function remapTag(t) {
+    const name = (/^<(\w+)/.exec(t) || [])[1]; let dy = null;
+    if (name === "circle" || name === "ellipse") { const cy = +attr(t, "cy"); dy = shiftOf(cy); t = setA(t, "cy", r1(cy + dy)); }
+    else if (name === "rect") { const y0 = +attr(t, "y"), h = +attr(t, "height"); if (!isNaN(y0) && !isNaN(h)) { if (h < 60) { dy = shiftOf(y0); t = setA(t, "y", r1(y0 + dy)); } else { t = setA(setA(t, "y", r1(Y(y0))), "height", r1(Y(y0 + h) - Y(y0))); } } }
+    else if (name === "text") { const ty = +attr(t, "y"); dy = shiftOf(ty); t = setA(t, "y", r1(ty + dy)); }
+    if (name === "path" || name === "clipPath") { const d = attr(t, "d"); if (d && !attr(t, "transform")) t = setA(t, "d", remapD(d)); }
+    const tr = attr(t, "transform");
+    if (tr) t = setA(t, "transform", tr.replace(/translate\(\s*(-?[\d.]+)[ ,]+(-?[\d.]+)\s*\)/, (q, a, b) => `translate(${a} ${r1(Y(+b))})`)
+      .replace(/rotate\(\s*(-?[\d.]+)[ ,]+(-?[\d.]+)[ ,]+(-?[\d.]+)\s*\)/, (q, a, b, c) => `rotate(${a} ${b} ${r1(+c + (dy == null ? shiftOf(+c) : dy))})`));
+    return t;
+  }
+  function remap(svg) {
+    return svg.split(/(<!--N-->[\s\S]*?<!--\/N-->|<pattern[\s\S]*?<\/pattern>|<g id="btWDap">[\s\S]*?<\/g>)/).map((part, k) => k % 2 ? part : part.replace(/<\w+\b[^>]*>/g, remapTag)).join("");
+  }
 
   // ---------------- the scene ----------------
   function scene(o = {}) {
@@ -463,14 +556,28 @@
     [[40, 1990], [380, 2032], [128, 1860], [268, 2036]].forEach(([x, y]) => { s += blossom(x, y, 3.4, "#fffdf8", "#f3e6cc"); });
     // ferns at the edges
     s += fern(6, 1830, 66, .35) + fern(388, 1846, 58, -.5) + fern(376, 1770, 40, -.2, "#7fbf72", "#67a85e");
+    // (update 3) the new patch of floor: moss, a little rain puddle with reeds and a lily pad, leaves, pebbles, clover, ferns
+    { let t = ""; [[60, 3200, 60, 18], [340, 3240, 60, 20], [200, 3330, 80, 16], [40, 3360, 50, 14]].forEach(([x, y, a, b]) => { t += ell(x, y, a, b, MOSS2); });
+      // the puddle
+      { const px = 66, py = 3258, id = uid("pd"); t += ell(px, py + 2, 56, 18, "#7aab55") + `<clipPath id="${id}"><ellipse cx="${px}" cy="${py}" rx="50" ry="15"/></clipPath>` + ell(px, py, 50, 15, WATER) + `<g clip-path="url(#${id})">${ell(px + 14, py + 10, 46, 10, WATER2)}${line(`M${px - 34},${py - 4} q8,-3 16,0 M${px + 4},${py - 7} q7,-3 14,0`, FOAM, 1.8)}</g>` + ell(px, py, 50, 15, "none", 2.4);
+        t += ell(px + 14, py + 1, 16, 7, "#7fbf68", 2) + path(`M${px + 14},${py + 1} L${px + 30},${py - 2} L${px + 28},${py + 3}Z`, WATER) + line(`M${px + 14},${py + 1} L${px + 8},${py - 4}`, "#5f9e4f", 1.3);
+        [[22, 34, -.15], [30, 44, .1], [114, 40, .2], [106, 30, -.1]].forEach(([x, h, a]) => { const d = `M${x},${py + 4} q${r1(a * 20)},${-h / 2} ${r1(a * 30)},${-h}`; t += line(d, INK, 5) + line(d, "#86b85a", 2.6) + ell(x + a * 30, py + 4 - h + 6, 3, 7, "#a0703e", 1.6); }); }
+      [[150, 3180, 2.1, "#f2c86a", "#ddb04e"], [254, 3220, -.8, "#e7795e", "#cf6250"], [14, 3290, .4, "#f2b35c", "#de9444"], [372, 3340, -1.6, "#f2c86a", "#ddb04e"], [130, 3300, 1.2, "#e7795e", "#cf6250"], [262, 3360, .6, "#f2b35c", "#de9444"]]
+        .forEach(([x, y, a, f, d]) => { if (clearN(x, y - 8, 4)) t += leaf(x, y, 20, a, f, d, .5); });
+      [[140, 3150, 5, 4], [380, 3170, 5, 3.5], [8, 3220, 4, 3], [266, 3310, 6, 4], [140, 3360, 4, 3]].forEach(([x, y, a, b]) => { if (clearN(x, y, 4)) t += pebble(x, y, a, b); });
+      [[70, 3150], [270, 3150], [380, 3270], [150, 3240], [16, 3380], [250, 3270]].forEach(([x, y]) => { if (clearN(x, y, 6)) t += grassTuft(x, y, 5); });
+      [[120, 3210], [376, 3236], [250, 3180], [60, 3320]].forEach(([x, y]) => { if (clearN(x, y, 5)) t += blossom(x, y, 3.4, "#fffdf8", "#f3e6cc"); });
+      [[136, 3270], [276, 3200], [362, 3360]].forEach(([x, y]) => { if (!clearN(x, y, 6)) return; [0, 2.1, 4.2].forEach((a) => { t += circ(x + Math.cos(a - 1.57) * 3.4, y + Math.sin(a - 1.57) * 3.4, 3.2, "#7fbf68", 1.2); }); t += line(`M${x},${y + 2} l1,6`, "#5f9e4f", 1.3); });
+      t += fern(2, 3240, 56, .4) + fern(390, 3270, 60, -.45) + mushroom(140, 3330, 12, "#e8a05c", "#cf8644");
+      s += NS(t); }
 
     // ---- the soil (the cutaway), layer by layer
     const top = `M-10,${GROUND} C40,${GROUND - 4} 90,${GROUND + 4} 140,${GROUND} C200,${GROUND - 4} 260,${GROUND + 4} 320,${GROUND} C350,${GROUND - 2} 380,${GROUND + 2} 400,${GROUND}`;
-    s += path(`${top} V${H + 10} H-10Z`, SOIL[0], 3);
+    s += path(`${top} V${HO + 10} H-10Z`, SOIL[0], 3);
     s += path("M-10,2258 C50,2248 100,2268 160,2258 C230,2246 290,2266 400,2252 V2970 H-10Z", SOIL[1], 2.6);
     s += path("M-10,2508 C60,2498 120,2518 200,2504 C270,2492 330,2514 400,2502 V2970 H-10Z", SOIL[2], 2.6);
     s += path("M-10,2690 C50,2678 90,2696 140,2686 C200,2676 250,2694 300,2686 C340,2680 370,2690 400,2684 V2970 H-10Z", SOIL[3], 2.6);
-    s += `<rect x="-10" y="${GROUND}" width="${W + 20}" height="${H - GROUND + 10}" fill="url(#btpSoil)"/>`;
+    s += `<rect x="-10" y="${GROUND}" width="${W + 20}" height="${HO - GROUND + 10}" fill="url(#btpSoil)"/>`;
     // the strata: thin broken bands inside each layer
     { const r = rnd(37); [[2120, "#b37b51"], [2196, "#b37b51"], [2330, "#bd8a5f"], [2420, "#bd8a5f"], [2580, "#cb9d72"], [2640, "#cb9d72"]].forEach(([y0, col]) => {
       for (let x = -10 + r() * 30; x < 400; ) { const len = 40 + r() * 80, pts = []; for (let xx = x; xx < Math.min(400, x + len); xx += 8) pts.push([xx, y0 + 4 * Math.sin(xx / 47 + y0) + r() * 1.5]);
@@ -480,7 +587,7 @@
       for (let i = 0; i < 4; i++) { const px = x + (r() - .5) * 26, py = y + (r() - .5) * 12; if (clear(px, py, 5)) s += pebble(px, py, 2.6 + r() * 2.4, 2 + r() * 1.6, i % 2 ? "#e2d8cb" : "#d3c6b6", "#bcae9c"); } });
     // the bedrock: a bed of faceted stones (the spring's cave is cut into it, drawn over them)
     { const r = rnd(41), P0 = POOL; let k = 0;
-      for (let y = 2704; y < H + 14; y += 22) for (let x = -12 + (Math.round(y / 22) % 2) * 17 + r() * 8; x < 402; x += 30 + r() * 10) {
+      for (let y = 2704; y < HO + 14; y += 22) for (let x = -12 + (Math.round(y / 22) % 2) * 17 + r() * 8; x < 402; x += 30 + r() * 10) {
         if (x > P0.x0 + 12 && x < P0.x1 - 12 && y > P0.top + 12 && y < P0.bot - 8) continue;
         const sh = ["#cfc3b5", "#c6b9a9", "#d6cbbe"][k % 3]; k++;
         s += rock(x + (r() - .5) * 6, y + (r() - .5) * 4, 14 + r() * 4, 9.5 + r() * 2.5, 900 + k, { base: sh, dark: "#b8aa98", light: "#e2d9ce", line: "#a39282", lw: 1.5, crack: r() > .8 }); } }
@@ -495,11 +602,18 @@
     s += den(112, 2190, 62, 30);   // the dung beetles' den
     s += den(84, 2470, 52, 28);    // the burying beetle's
     s += den(272, 2470, 58, 30);   // the acorn weevil's, with its acorn (TOYS)
+    // (update 3) the new band of soil: the minotaur beetle's deep burrow (with its stash of snacks), the June beetle's chamber
+    { let t = den(300, 4030, 40, 24) + den(92, 4026, 42, 24);
+      [[332, 4044, 3.4], [338, 4036, 3], [326, 4050, 2.8]].forEach(([x, y, k]) => { t += circ(x, y, k, "#9a6a44", 1.4); });
+      { const r = rnd(43); for (let x = -10 + r() * 30; x < 400;) { const len = 40 + r() * 80, pts = []; for (let xx = x; xx < Math.min(400, x + len); xx += 8) pts.push([xx, 4062 + 4 * Math.sin(xx / 47) + r() * 1.5]);
+        if (pts.length > 1) t += line(poly(pts, false), "#cb9d72", 1.8); x += len + 14 + r() * 40; } }
+      [[160, 3990, 4, 3], [220, 4010, 5, 3.5], [24, 3996, 4, 3], [370, 4000, 5, 3.5], [200, 4060, 3, 2.4]].forEach(([x, y, a, b]) => { if (clearN(x, y, 5)) t += pebble(x, y, a, b); });
+      s += NS(t); }
     // the spring: a cave in the bedrock, half full of clear water, with a clean waterline (no rocks over the water)
     { const P = POOL, cave = `M${P.x0},${P.bot - 30} C${P.x0},${P.top + 10} ${P.x0 + 60},${P.top} 195,${P.top} C${P.x1 - 60},${P.top} ${P.x1},${P.top + 10} ${P.x1},${P.bot - 30} C${P.x1},${P.bot - 6} ${P.x1 - 40},${P.bot} 195,${P.bot} C${P.x0 + 40},${P.bot} ${P.x0},${P.bot - 6} ${P.x0},${P.bot - 30}Z`, id = uid("cv");
       s += path(cave, "#5e3b28") + `<clipPath id="${id}"><path d="${cave}"/></clipPath><g clip-path="url(#${id})">`;
       s += path(`M${P.x0 - 4},${P.top + 4} H${P.x1 + 4} V${P.top + 22} C300,${P.top + 30} 90,${P.top + 30} ${P.x0 - 4},${P.top + 22}Z`, "#4d3021");
-      [[96, 2786], [150, 2780], [236, 2781], [292, 2788], [124, 2783], [262, 2784]].forEach(([x, y], k) => { const h = 7 + (k % 3) * 3; s += path(`M${x - 5},${y - 6} L${x + 5},${y - 6} L${x + .6},${y + h} L${x - .6},${y + h}Z`, "#6e4a35", 1.4); });
+      [[96, 2786], [150, 2780], [236, 2781], [292, 2788], [124, 2783], [262, 2784]].forEach(([x, y], k) => { const h = 7 + (k % 3) * 3; s += path(`M${x - 4},${y - 6} C${x - 4},${y + h * .5} ${x - 3.4},${y + h} ${x},${y + h} C${x + 3.4},${y + h} ${x + 4},${y + h * .5} ${x + 4},${y - 6}Z`, "#6e4a35", 1.4); });   // rounded root tips (no points: they read as teeth)
       s += line(`M${P.x0 + 30},${P.top + 26} l18,-3 l12,4 M${P.x1 - 70},${P.top + 24} l16,3 l14,-4 M${P.x0 + 8},${P.top + 52} l10,8 M${P.x1 - 8},${P.top + 48} l-9,10`, "#7a5440", 1.6);
       s += `<rect x="${P.x0 - 4}" y="${P.line}" width="${P.x1 - P.x0 + 8}" height="${P.bot - P.line + 4}" fill="${WATER}"/>`;
       s += ell(195, P.bot + 6, 150, 34, WATER2);
@@ -532,6 +646,10 @@
     // ---- the two side branches (drawn first, so they grow out from behind the trunk's edge), each ending in a leafy tuft
     s += leaf(18, 1092, 30, -1.1, LEAF, LEAF2) + leaf(22, 1094, 26, -.3, LEAF3, LEAF) + limb(LIMB.SL, 24, 7) + clump([[16, 1078, 16], [34, 1068, 12]], LEAF, LEAF2, LEAF3, 2.6);
     s += leaf(372, 1452, 30, 1.2, LEAF, LEAF2) + leaf(370, 1450, 26, .4, LEAF3, LEAF) + limb(LIMB.SR, 22, 7) + clump([[378, 1440, 16], [360, 1432, 11]], LEAF, LEAF2, LEAF3, 2.6);
+    s += NS(leaf(14, 2126, 30, -1.1, LEAF, LEAF2) + leaf(18, 2128, 26, -.3, LEAF3, LEAF) + limb(NLIMB.NSL, 24, 7) + clump([[12, 2112, 16], [30, 2102, 12]], LEAF, LEAF2, LEAF3, 2.6)
+      + leaf(374, 2356, 30, 1.2, LEAF, LEAF2) + leaf(372, 2354, 26, .4, LEAF3, LEAF) + limb(NLIMB.NSR, 22, 7) + clump([[380, 2344, 16], [362, 2336, 11]], LEAF, LEAF2, LEAF3, 2.6)
+      + leaf(376, 2642, 30, 1.2, LEAF, LEAF2) + leaf(374, 2640, 26, .4, LEAF3, LEAF) + limb(NLIMB.NSR2, 22, 7) + clump([[382, 2630, 16], [364, 2622, 11]], LEAF, LEAF2, LEAF3, 2.6)
+      + leaf(16, 2582, 30, -1.1, LEAF, LEAF2) + leaf(20, 2584, 26, -.3, LEAF3, LEAF) + limb(NLIMB.NSL2, 24, 7) + clump([[14, 2568, 16], [32, 2558, 12]], LEAF, LEAF2, LEAF3, 2.6));
     // ---- the trunk: bark, a shady side, a sunny edge, long grooves; it flares into its three root buttresses
     const TD = trunkD(), tid = uid("t");
     s += `<clipPath id="${tid}"><path d="${TD}"/></clipPath>` + path(TD, BARK) + `<g clip-path="url(#${tid})">`;
@@ -555,6 +673,17 @@
     { const rr = rnd(5); [.22, .36, .5, .63, .78, .9].forEach((f, k) => { let y = 900 + rr() * 60;
       while (y < GROUND - 20) { const len = 70 + rr() * 110; const pts = []; for (let yy = y; yy < Math.min(GROUND - 4, y + len); yy += 5) { const [a, b] = edgeAt(yy); pts.push([a + (b - a) * f + 3 * Math.sin(yy / 18 + k), yy]); }
         if (pts.length > 1) s += line(poly(pts, false), f > .62 ? GROOVE2 : GROOVE, 2.2); y += len + 16 + rr() * 30; } }); }
+    // (update 3) the new stretch of trunk gets its own bark marks, knots, moss and lichen
+    { const g0 = Y(1545) + 4, g1 = g0 + 612, E0 = edgeAt(1545), r = rnd(19); let t = "";
+      for (let i = 0, n = 0; i < 160 && n < 30; i++) { const y = g0 + r() * (g1 - g0), x = E0[0] + (E0[1] - E0[0]) * (.08 + r() * .84); if (!clearN(x, y, 4)) continue; n++;
+        t += line(`M${r1(x - 4)},${r1(y)} q4,${r1(1.5 + r() * 2)} 8,${r1(-1 + r() * 2)}`, x > E0[0] + (E0[1] - E0[0]) * .62 ? GROOVE2 : GROOVE, 1.4); }
+      [.14, .29, .43, .57, .7, .84].forEach((f, k) => { let y = g0 + r() * 60; while (y < g1 - 20) { const len = 26 + r() * 50, x0 = E0[0] + (E0[1] - E0[0]) * f, pts = [];
+        for (let yy = y; yy < Math.min(g1, y + len); yy += 5) pts.push([x0 + 2.5 * Math.sin(yy / 15 + k * 2), yy]);
+        if (pts.length > 1 && clearN(x0, y + len / 2, 2)) t += line(poly(pts, false), f > .62 ? GROOVE2 : GROOVE, 1.6); y += len + 40 + r() * 60; } });
+      [[150, 2200, 5], [240, 2290, 4.5], [156, 2510, 5], [244, 2610, 5], [200, 2700, 4]].forEach(([x, y, k]) => { if (clearN(x, y, k * 2.6)) t += knot(x, y, k); });
+      [[E0[0] + 16, 2300, 22], [E0[0] + 15, 2520, 20], [E0[1] - 16, 2380, 20], [E0[1] - 15, 2600, 18]].forEach(([x, y, w], k) => { if (clearN(x, y, w * .4)) t += mossPatch(x, y, w, 540 + k); });
+      [[150, 2140, 5], [242, 2150, 4.5], [214, 2400, 5], [148, 2610, 4.5], [206, 2500, 4]].forEach(([x, y, k]) => { if (clearN(x, y, k + 4)) t += lichen(x, y, k); });
+      s += NS(t); }
     // moss at the buttresses' feet
     s += "</g>" + line(trunkEdge(), INK, 3);
     [[48, GROUND], [84, GROUND], [176, GROUND], [214, GROUND], [312, GROUND], [346, GROUND]].forEach(([x, y]) => { s += grassTuft(x, y + 2, 4.5, "#8fbf66"); });
@@ -562,6 +691,11 @@
     [[176, 1088, 9, 12], [238, 1656, 8, 10], [150, 1474, 6, 8], [244, 1980, 7, 9]].forEach(([x, y, a, b]) => { s += ell(x, y, a + 4, b + 4, BARK3, 2.4) + ell(x, y, a, b, "#5b3826", 2.2); });
     { const x = 198, y = 1240, id = uid("h"); s += ell(x, y, 34, 42, BARK3, 2.8) + `<clipPath id="${id}"><ellipse cx="${x}" cy="${y + 2}" rx="26" ry="34"/></clipPath>` + ell(x, y + 2, 26, 34, "#4e2f20") + `<g clip-path="url(#${id})">${ell(x - 8, y - 8, 22, 30, "#3f2619")}</g>` + ell(x, y + 2, 26, 34, "none", 2.6);
       s += line(`M${x - 30},${y - 18} q-6,10 -4,22 M${x + 31},${y - 12} q5,10 2,24`, GROOVE, 2); }
+    // (update 3) the hermit beetle's hollow and two more knotholes on the new stretch
+    { const x = 196, y = 2344, id = uid("h2"); let t = ell(x, y, 26, 31, BARK3, 2.8) + `<clipPath id="${id}"><ellipse cx="${x}" cy="${y + 2}" rx="19" ry="24"/></clipPath>` + ell(x, y + 2, 19, 24, "#4e2f20") + `<g clip-path="url(#${id})">${ell(x - 6, y - 6, 16, 22, "#3f2619")}</g>` + ell(x, y + 2, 19, 24, "none", 2.6);
+      t += line(`M${x - 23},${y - 13} q-5,8 -3,17 M${x + 24},${y - 9} q4,8 1,18`, GROOVE, 2);
+      [[232, 2188, 7, 9], [156, 2346, 6, 8], [202, 2470, 6, 8]].forEach(([a, b, c, d]) => { if (clearN(a, b, 10)) t += ell(a, b, c + 4, d + 4, BARK3, 2.4) + ell(a, b, c, d, "#5b3826", 2.2); });
+      s += NS(t); }
     // shelf fungus: right (the Hercules beetle's ledge) and left (the Atlas beetle's)
     const shelf = (x, y, w, dir) => { const d = `M${x},${y - 8} C${x + dir * w * .5},${y - 16} ${x + dir * w},${y - 10} ${x + dir * w},${y - 2} C${x + dir * w},${y + 8} ${x + dir * w * .4},${y + 10} ${x},${y + 8}Z`, id = uid("f");
       return path(d, "#f3dcb0") + `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${path(`M${x},${y + 1} C${x + dir * w * .5},${y - 2} ${x + dir * w},${y} ${x + dir * w + dir * 2},${y + 1} V${y + 14} H${x}Z`, "#e9a86a")}</g>` + path(d, "none", 2.4) + line(`M${x + dir * w * .25},${y - 9} q${dir * w * .3},-3 ${dir * w * .55},2`, "#d99a5c", 1.6); };
@@ -572,7 +706,13 @@
       .forEach(([x, y, a], i) => { s += leaf(x, y + 30, 34, a, i % 2 ? BACK : "#5fa86c", BACK2); });
     const BC = [[20, 420, 100], [110, 330, 88], [200, 300, 92], [290, 330, 88], [380, 420, 100], [0, 610, 110], [390, 620, 110], [110, 560, 110], [280, 560, 110], [195, 470, 110],
       [50, 800, 110], [340, 800, 110], [195, 760, 120], [120, 900, 80], [270, 900, 80], [195, 930, 60], [30, 930, 60], [360, 930, 60], [100, 690, 80], [290, 690, 80]];
-    s += clump(BC, BACK, BACK2, null, 3, "btpLeafB");
+    // (update 3) the back crown is drawn once in the grown tree's coordinates: the old circles moved, new ones in the gap
+    const GBC = [[0, 700, 110], [100, 690, 100], [195, 660, 100], [290, 690, 100], [390, 700, 110], [40, 820, 110], [150, 800, 100], [250, 800, 100], [360, 820, 110],
+      [0, 960, 110], [110, 940, 110], [200, 920, 100], [290, 940, 110], [390, 960, 110], [60, 1080, 110], [195, 1060, 110], [330, 1080, 110], [0, 1190, 100], [390, 1190, 100], [120, 1190, 90], [270, 1190, 90]];
+    s += NS(clump(BC.map(([x, y, r]) => [x, Y(y), r]).concat(GBC), BACK, BACK2, null, 3, "btpLeafB"));
+    { const r3 = rnd(78); let t = "", n = 0; for (let i = 0; i < 600 && n < 26; i++) { const x = r3() * 390, y = 660 + r3() * 540, a = r3() * 6.28;
+      if (!clearN(x, y, 24) || [[56, 702], [332, 806], [60, 990], [330, 1086], [196, 716], [196, 962], [304, 690], [92, 862]].some(([cx, cy]) => Math.hypot(cx - x, cy - y) < 62)) continue; n++;
+      t += leaf(x, y, 21, a, "#6cb877", "#57a265", .44) + leaf(x, y, 18, a + .8, "#62ad6e", BACK, .44); } s += NS(t); }
     // little sprigs all over the back crown, so it reads as leaves, not a lawn
     { const r3 = rnd(77); let n = 0; for (let i = 0; i < 800 && n < 30; i++) { const x = r3() * 390, y = 280 + r3() * 640, a = r3() * 6.28;
       if (!BC.slice(0, 13).some(([cx, cy, cr]) => Math.hypot(x - cx, y - cy) < cr - 22) || !clear(x, y, 22)) continue; n++;
@@ -583,6 +723,7 @@
       for (let i = 1; i < 6; i++) { const t = i / 6, u = 1 - t, xx = u * u * u * x + 3 * u * u * t * (x + 14) + 3 * u * t * t * (x - 14) + t * t * t * (x + 6), yy = u * u * u * y0 + 3 * u * u * t * (y0 + 80) + 3 * u * t * t * (y0 + 160) + t * t * t * y1;
         s += leaf(xx, yy, 15, (i % 2 ? 1 : -1) * 1.9, LEAF3, LEAF); } });
     s += limb(LIMB.UL, 22, 10) + limb(LIMB.UR, 22, 10) + limb(LIMB.L, 44, 18) + limb(LIMB.R, 44, 18) + limb(LIMB.C, 56, 16);
+    s += NS(limb(NLIMB.NL1, 26, 10) + limb(NLIMB.NR1, 26, 10) + limb(NLIMB.NL2, 26, 10) + limb(NLIMB.NR2, 26, 10));
     // the top twig climbs out of the crown into the night, for the firefly
     s += leaf(205, 214, 24, -.9, LEAF, LEAF2) + leaf(206, 232, 22, .9, LEAF3, LEAF) + limb(LIMB.TW, 10, 5, { lw: 2.4 });
     const FC = [
@@ -595,13 +736,21 @@
       [[282, 902, 44], [322, 920, 36], [248, 926, 28]],
     ];
     FC.forEach((cs) => { s += clump(cs, LEAF, LEAF2, LEAF3, 3, "btpLeafF"); });
+    { const NFC = [
+        [[50, 690, 42], [88, 678, 32], [28, 722, 30], [84, 718, 32]], [[304, 688, 34], [334, 700, 26], [278, 702, 22]], [[196, 718, 36], [166, 734, 26], [226, 736, 26]],
+        [[338, 796, 42], [302, 784, 30], [362, 826, 30], [306, 822, 30]], [[94, 862, 32], [66, 872, 24], [120, 876, 20]], [[196, 962, 30], [222, 980, 22], [170, 980, 22]],
+        [[56, 984, 42], [92, 972, 32], [30, 1012, 30], [90, 1010, 32]], [[332, 1080, 42], [298, 1068, 30], [358, 1108, 30], [302, 1104, 32]]];
+      let t = ""; NFC.forEach((cs) => { t += clump(cs, LEAF, LEAF2, LEAF3, 3, "btpLeafF"); });
+      [[28, 676], [112, 668], [14, 740], [120, 734], [262, 698], [340, 672], [178, 696], [228, 700], [290, 770], [376, 800], [374, 846], [62, 852], [128, 862], [176, 960], [232, 966],
+        [24, 960], [112, 962], [14, 1030], [120, 1018], [292, 1050], [366, 1060], [366, 1118], [280, 1124]].forEach(([x, y], i) => { if (!clearN(x, y, 6)) return; t += blossom(x, y, 5); if (i % 2 && clearN(x + 11, y + 6, 6)) t += blossom(x + 11, y + 6, 4, "#fff1d6", "#f3d7a8"); });
+      s += NS(t); }
     // blossoms in little sprays (none under a beetle)
     [[40, 420], [120, 452], [26, 470], [318, 418], [362, 478], [268, 476], [150, 312], [250, 322], [196, 268], [20, 680], [120, 700], [362, 676], [272, 712],
       [96, 870], [140, 900], [300, 878], [250, 914], [190, 400], [140, 610], [250, 606], [60, 600], [330, 590], [110, 380], [280, 386]].forEach(([x, y], i) => {
       if (!clear(x, y, 6)) return; s += blossom(x, y, 5); if (i % 2 && clear(x + 11, y + 6, 6)) s += blossom(x + 11, y + 6, 4, "#fff1d6", "#f3d7a8"); });
 
     // the firefly beetle's own light, behind its tail (flat see-through rings)
-    { const q = spot("firefly"); s += glow(q[0], q[1] + q[2] * .3, 1.5); }
+    { const q = spotOld("firefly"); s += glow(q[0], q[1] + q[2] * .3, 1.5); }
     // ---- the floor's log (the snail and the tortoise-teddy's), lying along the right
     { const lg = "M262,1934 C262,1922 274,1920 282,1920 H368 C378,1920 384,1926 384,1934 C384,1942 378,1948 368,1948 H282 C272,1948 262,1946 262,1934Z", id = uid("lg");
       s += `<clipPath id="${id}"><path d="${lg}"/></clipPath>` + path(lg, BARK) + `<g clip-path="url(#${id})"><rect x="258" y="1937" width="130" height="16" fill="${BARK2}"/>${line("M290,1928 H340 M300,1942 H360 M272,1932 H284 M318,1934 H332 M348,1928 H362", GROOVE, 1.8)}${line("M278,1946 H296 M330,1945 H352 M306,1938 H318", GROOVE2, 1.6)}<g transform="rotate(90 342 1933)">${knot(342, 1933, 3)}</g>${mossPatch(296, 1921, 26, 77)}</g>` + path(lg, "none", 2.6);
@@ -612,19 +761,20 @@
     s += line("M150,946 L156,980 M240,946 L234,980", INK, 2.2) + sign(195, 990, `TREETOP · ${cnt("top")}`);
     s += sign(195, 1756, `THE TRUNK · ${cnt("trunk")}`);
     { const w = sign(195, 2002, `FOREST FLOOR · ${cnt("floor")}`); s += w; }
-    s += sign(195, H - 24, `THE ROOTS · ${cnt("roots")}`);
-    return `<svg class="mu-bg bt-bg" viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg>`;
+    s += sign(195, HO - 24, `THE ROOTS · ${cnt("roots")}`);
+    return `<svg class="mu-bg bt-bg" viewBox="0 0 ${W} ${H}" aria-hidden="true">${remap(s)}</svg>`;
   }
 
   // the background under each beetle, for its not-found shade
   const SHADE = { leaf: "#3f8558", bark: "#6e4630", sky: "#55639a", moss: "#6f9a4e", soil: "#8e5a3a", den: "#5e3b28", water: "#5aa3bb" };
   const shadeAt = (id) => SHADE[(SPOTS[id] || [])[6]] || SHADE.bark;
   // where the welcome sits when no beetle is found yet (on the first screen, the soil above the spring, clear of beetles)
-  const WELCOME = { x: 70, y: 2640, w: 250, h: 92 };
+  const WELCOME = { x: 70, y: Y(2640), w: 250, h: 92 };
   // the front fireflies (light dots that slowly glow), in the crown and the night: [x, y, size]
   // (never on the wood: a light dot on a branch read as a shine, round 2)
   const offWood = (x, y) => ["C", "L", "R", "UL", "UR", "SL", "SR"].every((k) => { for (let t = 0; t <= 1; t += .05) { const q = bez(LIMB[k], t); if (Math.hypot(q[0] - x, q[1] - y) < 30) return false; } return true; }) && !(y > 900 && x > xl(y) - 16 && x < xr(y) + 16);
-  const FLIES = []; { const r = rnd(91); for (let i = 0; i < 120 && FLIES.length < 12; i++) { const x = 14 + r() * 362, y = 200 + r() * 1000; if (!clear(x, y, 14) || !offWood(x, y) || FLIES.some(([a, b]) => Math.hypot(a - x, b - y) < 60)) continue; FLIES.push([r1(x), r1(y), r1(.8 + r() * .3)]); } }
+  const FLIES = []; { const r = rnd(91); for (let i = 0; i < 120 && FLIES.length < 12; i++) { const x = 14 + r() * 362, y = 200 + r() * 1000; if (!clear(x, y, 14) || !offWood(x, y) || FLIES.some(([a, b]) => Math.hypot(a - x, b - y) < 60)) continue; FLIES.push([r1(x), r1(y), r1(.8 + r() * .3)]); } FLIES.forEach((f) => { f[1] = Y(f[1]); }); }
 
-  window.MUSEUM_BUGTREE = { W, H, ZONES, SPOTS, spot, scene, TOYS, POOL, WELCOME, FLIES, shadeAt, LIMB };
+  const POOLN = { x0: POOL.x0, x1: POOL.x1, top: Y(POOL.top), line: Y(POOL.line), bot: Y(POOL.bot) };
+  window.MUSEUM_BUGTREE = { W, H, Y, ZONES, SPOTS, spot, scene, TOYS, POOL: POOLN, WELCOME, FLIES, shadeAt, LIMB };
 })();

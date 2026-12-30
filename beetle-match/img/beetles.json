@@ -478,5 +478,325 @@
   "silhouette": "flat",
   "svg": "beetles/trilobite.svg",
   "face": true
+ },
+ {
+  "id": "tamamushi",
+  "name": "Tamamushi jewel beetle",
+  "line": "Its wing cases decorated a shrine in Japan 1,300 years ago.",
+  "silhouette": "long",
+  "svg": "beetles/tamamushi.svg",
+  "face": true
+ },
+ {
+  "id": "hairy-jewel",
+  "name": "Hairy jewel beetle",
+  "line": "Wears tufts of fluffy wax, like it rolled through a snowdrift.",
+  "silhouette": "fuzzy",
+  "svg": "beetles/hairy-jewel.svg",
+  "face": true
+ },
+ {
+  "id": "golden-jewel",
+  "name": "Golden jewel beetle",
+  "line": "Once crawled out of an old wooden staircase after 51 years inside.",
+  "silhouette": "long",
+  "svg": "beetles/golden-jewel.svg",
+  "face": true
+ },
+ {
+  "id": "tortoise-green",
+  "name": "Green tortoise beetle",
+  "line": "Sits flat on a mint leaf and simply vanishes.",
+  "silhouette": "flat",
+  "svg": "beetles/tortoise-green.svg",
+  "face": true
+ },
+ {
+  "id": "tortoise-spotted",
+  "name": "Spotted tortoise beetle",
+  "line": "Clamps its clear little brim to a leaf when it wants some peace.",
+  "silhouette": "flat",
+  "svg": "beetles/tortoise-spotted.svg",
+  "face": true
+ },
+ {
+  "id": "tortoise-palmetto",
+  "name": "Palmetto tortoise beetle",
+  "line": "Holds on with about 60,000 tiny sticky foot hairs.",
+  "silhouette": "flat",
+  "svg": "beetles/tortoise-palmetto.svg",
+  "face": true
+ },
+ {
+  "id": "titan",
+  "name": "Titan beetle",
+  "line": "One of the biggest beetles in the world, about as long as a banana.",
+  "silhouette": "big",
+  "svg": "beetles/titan.svg",
+  "face": true
+ },
+ {
+  "id": "wallace",
+  "name": "Wallace's longhorn",
+  "line": "Its feelers stretch more than twice as long as its body.",
+  "silhouette": "long",
+  "svg": "beetles/wallace.svg",
+  "face": true
+ },
+ {
+  "id": "musk",
+  "name": "Musk beetle",
+  "line": "Smells sweetly of roses, which is unusual for a beetle.",
+  "silhouette": "long",
+  "svg": "beetles/musk.svg",
+  "face": true
+ },
+ {
+  "id": "elderberry",
+  "name": "Elderberry borer",
+  "line": "Lives on elderberry bushes and nowhere else at all.",
+  "silhouette": "long",
+  "svg": "beetles/elderberry.svg",
+  "face": true
+ },
+ {
+  "id": "sabertooth",
+  "name": "Sabertooth longhorn",
+  "line": "Carries a pair of jaws like garden shears.",
+  "silhouette": "horned",
+  "svg": "beetles/sabertooth.svg",
+  "face": true
+ },
+ {
+  "id": "golden-stag",
+  "name": "Golden stag beetle",
+  "line": "A little stag beetle that glints gold and green in the Australian sun.",
+  "silhouette": "horned",
+  "svg": "beetles/golden-stag.svg",
+  "face": true
+ },
+ {
+  "id": "eastern-hercules",
+  "name": "Eastern Hercules beetle",
+  "line": "Turns darker when the air is damp, like a little weather report.",
+  "silhouette": "horned",
+  "svg": "beetles/eastern-hercules.svg",
+  "face": true
+ },
+ {
+  "id": "minotaur",
+  "name": "Minotaur beetle",
+  "line": "Digs a burrow over a metre deep, then fills it with snacks.",
+  "silhouette": "horned",
+  "svg": "beetles/minotaur.svg",
+  "face": true
+ },
+ {
+  "id": "manticora",
+  "name": "Giant tiger beetle",
+  "line": "Named after a beast of legend, and mostly jaws.",
+  "silhouette": "horned",
+  "svg": "beetles/manticora.svg",
+  "face": true
+ },
+ {
+  "id": "diamond-weevil",
+  "name": "Diamond weevil",
+  "line": "Sparkles with tiny scales that work like real crystals.",
+  "silhouette": "snouted",
+  "svg": "beetles/diamond-weevil.svg",
+  "face": true
+ },
+ {
+  "id": "easter-egg-weevil",
+  "name": "Easter egg weevil",
+  "line": "So hard-shelled that birds and lizards give up on it.",
+  "silhouette": "snouted",
+  "svg": "beetles/easter-egg-weevil.svg",
+  "face": true
+ },
+ {
+  "id": "bearded-weevil",
+  "name": "Bearded weevil",
+  "line": "Wears a fluffy ginger beard on the end of its long nose.",
+  "silhouette": "snouted",
+  "svg": "beetles/bearded-weevil.svg",
+  "face": true
+ },
+ {
+  "id": "flower-gralli",
+  "name": "Gralli flower beetle",
+  "line": "Wears a little forked horn, like a tuning fork.",
+  "silhouette": "horned",
+  "svg": "beetles/flower-gralli.svg",
+  "face": true
+ },
+ {
+  "id": "hermit",
+  "name": "Hermit beetle",
+  "line": "Lives in hollow old trees and smells of ripe apricots.",
+  "silhouette": "broad",
+  "svg": "beetles/hermit.svg",
+  "face": true
+ },
+ {
+  "id": "rose-chafer",
+  "name": "Rose chafer",
+  "line": "Flies with its wing cases shut, and naps in the roses.",
+  "silhouette": "broad",
+  "svg": "beetles/rose-chafer.svg",
+  "face": true
+ },
+ {
+  "id": "figeater",
+  "name": "Figeater beetle",
+  "line": "Loves ripe figs so much they named it after them.",
+  "silhouette": "broad",
+  "svg": "beetles/figeater.svg",
+  "face": true
+ },
+ {
+  "id": "june-ten-lined",
+  "name": "Ten-lined June beetle",
+  "line": "Hisses softly when held, like a tiny kettle.",
+  "silhouette": "fan-feelered",
+  "svg": "beetles/june-ten-lined.svg",
+  "face": true
+ },
+ {
+  "id": "rosemary",
+  "name": "Rosemary beetle",
+  "line": "Striped purple and green, and lives in the herb garden.",
+  "silhouette": "round",
+  "svg": "beetles/rosemary.svg",
+  "face": true
+ },
+ {
+  "id": "asparagus",
+  "name": "Asparagus beetle",
+  "line": "Cream squares, an orange edge, and a great love of asparagus.",
+  "silhouette": "slim",
+  "svg": "beetles/asparagus.svg",
+  "face": true
+ },
+ {
+  "id": "calligrapher",
+  "name": "Calligrapher beetle",
+  "line": "Looks as if someone doodled on it with a fine pen.",
+  "silhouette": "oval",
+  "svg": "beetles/calligrapher.svg",
+  "face": true
+ },
+ {
+  "id": "lily",
+  "name": "Lily beetle",
+  "line": "Squeaks when you pick it up, so please be gentle.",
+  "silhouette": "slim",
+  "svg": "beetles/lily.svg",
+  "face": true
+ },
+ {
+  "id": "dogbane",
+  "name": "Dogbane beetle",
+  "line": "Shimmers green, gold and copper as it turns about.",
+  "silhouette": "round",
+  "svg": "beetles/dogbane.svg",
+  "face": true
+ },
+ {
+  "id": "malachite",
+  "name": "Scarlet malachite beetle",
+  "line": "Puffs out little red balloons when it is worried.",
+  "silhouette": "slim",
+  "svg": "beetles/malachite.svg",
+  "face": true
+ },
+ {
+  "id": "splendid-tiger",
+  "name": "Splendid tiger beetle",
+  "line": "Runs so fast its eyes blur, so it stops now and then to look.",
+  "silhouette": "slim",
+  "svg": "beetles/splendid-tiger.svg",
+  "face": true
+ },
+ {
+  "id": "ground-golden",
+  "name": "Golden ground beetle",
+  "line": "In German it is called the goldsmith.",
+  "silhouette": "slim",
+  "svg": "beetles/ground-golden.svg",
+  "face": true
+ },
+ {
+  "id": "fog-basking",
+  "name": "Fog-basking beetle",
+  "line": "Does a headstand in the morning fog to drink the drips.",
+  "silhouette": "leggy",
+  "svg": "beetles/fog-basking.svg",
+  "face": true
+ },
+ {
+  "id": "oil",
+  "name": "Violet oil beetle",
+  "line": "Its wing cases are far too short to cover its tummy.",
+  "silhouette": "round",
+  "svg": "beetles/oil.svg",
+  "face": true
+ },
+ {
+  "id": "bess",
+  "name": "Bess beetle",
+  "line": "Lives in a log with its family, and they squeak to chat.",
+  "silhouette": "long",
+  "svg": "beetles/bess.svg",
+  "face": true
+ },
+ {
+  "id": "headlight",
+  "name": "Headlight beetle",
+  "line": "Two little green lamps on its shoulders light the way at night.",
+  "silhouette": "long",
+  "svg": "beetles/headlight.svg",
+  "face": true
+ },
+ {
+  "id": "checkered",
+  "name": "Ornate checkered beetle",
+  "line": "Dressed in red and navy, and found snoozing in flowers.",
+  "silhouette": "slim",
+  "svg": "beetles/checkered.svg",
+  "face": true
+ },
+ {
+  "id": "silver-water",
+  "name": "Great silver water beetle",
+  "line": "Carries a silver bubble of air under its tummy.",
+  "silhouette": "paddling",
+  "svg": "beetles/silver-water.svg",
+  "face": true
+ },
+ {
+  "id": "screech",
+  "name": "Screech beetle",
+  "line": "Squeaks loudly when picked up, which is how it got its name.",
+  "silhouette": "paddling",
+  "svg": "beetles/screech.svg",
+  "face": true
+ },
+ {
+  "id": "sunburst-diving",
+  "name": "Sunburst diving beetle",
+  "line": "Swims in desert streams, wearing little yellow suns.",
+  "silhouette": "paddling",
+  "svg": "beetles/sunburst-diving.svg",
+  "face": true
+ },
+ {
+  "id": "reed",
+  "name": "Reed beetle",
+  "line": "Lives on the water lilies and reeds at the edge of the pond.",
+  "silhouette": "slim",
+  "svg": "beetles/reed.svg",
+  "face": true
  }
 ]
