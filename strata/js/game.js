@@ -237,7 +237,10 @@
     if (mv) { e.preventDefault(); cursor = cursor || [ROWS - 1, 0]; cursor = [Math.max(0, Math.min(ROWS - 1, cursor[0] + mv[0])), Math.max(0, Math.min(COLS - 1, cursor[1] + mv[1]))]; showCursor(); lightGroup(cursor); }
     else if ((e.key === "Enter" || e.key === " ") && cursor) { e.preventDefault(); play(cursor[0], cursor[1]); }
   });
-  boardEl.addEventListener("focus", () => { if (!cursor) cursor = [ROWS - 1, 0]; showCursor(); });
+  // the keyboard cursor shows only for keyboard play: a tap also focuses the cliff, and then it is just a stray white
+  // outline on the bottom-left block (Jaime 2026-12-30)
+  boardEl.addEventListener("focus", () => { if (!boardEl.matches(":focus-visible")) return; if (!cursor) cursor = [ROWS - 1, 0]; showCursor(); });
+  boardEl.addEventListener("pointerdown", () => { cursorEl.hidden = true; });
   boardEl.addEventListener("blur", () => { cursorEl.hidden = true; });
   function showCursor() { cursorEl.hidden = false; cursorEl.style.transform = pos(cursor[0], cursor[1]); }
 
