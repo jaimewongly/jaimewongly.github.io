@@ -119,7 +119,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes blink { 0%, 93%, 100% { transform: scaleY(1) } 96% { transform: scaleY(.12) } }
 
 /* ---------- option rows (size and difficulty) ---------- */
-.optrow { display: flex; align-items: center; gap: 8px; width: min(100%, 480px); margin: 8px auto 0; }
+/* the rows carry no Size / Difficulty words now (the pills say what they are, like the other puzzles): centred */
+.optrow { display: flex; align-items: center; justify-content: center; gap: 8px; width: min(100%, 480px); margin: 8px auto 0; }
 .optrow .lb { flex: 0 0 70px; font-size: 13.5px; font-weight: 600; color: var(--on-wall); }
 .tabs { display: flex; gap: 6px; justify-content: flex-start; margin: 0; flex-wrap: wrap; }
 .tab { border: 2px solid var(--outline); background: var(--cream); min-height: 38px; padding: 0 13px; border-radius: 999px;
