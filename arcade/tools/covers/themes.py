@@ -93,7 +93,7 @@ T = {
   "hanagrams":       (82, 'lay("blossom", "blossom")', {"w": "#c9d8a2", "i": "#eea4b6", "T": 150}, (40, 78)),   # the game's spring-grass sage with pink blossoms (reviews 12-30: warmer green, pink only on the mat and blossoms)
   "just-a-splash":   (105, 'lay("leaf", "cup")', {"w": "#4f7b47", "i": "#64935a", "g": "#8fbe7e", "T": 136, "dark": 1}, (45, 80)),   # the greenhouse theme's fern-green botanical page (Jaime's pick 2026-12-29); the cream window and the tea pop on it
   "music-box":       (182, 'lay("note", "dot")', (40, 84), (38, 82)),   # the teal velvet wall, washed light (the walnut box and brass drum pop on it)
-  "clockwork-workshop": (193, 'lay("gear", "dot")', {"w": "#2f5a66", "i": "#43737f", "g": "#c99a48", "T": 136, "dark": 1}, (36, 82)),   # the clockmaker's peacock-teal damask wall (2026-12-30 redraw, replacing the claret; the tan pegboard and brass pop on it)
+  "clockwork-workshop": (38, 'lay("gear", "dot")', {"w": "#6b5530", "i": "#7f6840", "g": "#d9b467", "T": 136, "dark": 1}, (36, 82)),   # the clockmaker's deep bronze-gold damask wall (Jaime picked it 2026-12-30 over teal, blue, gold and navy)
   "sliding-vines":   (86,  'lay("leaf", "flower")', (42, 83), (40, 80)),   # the leafy green of the vines and the hedge behind the trellis (the cedar pergola and cream letters pop on it)
   "word-square":     (16,  'lay("sprout", "seed")', (64, 85), (56, 81)),   # the terracotta flagstone patio round the raised bed (the cedar bed pops on it)
 }
