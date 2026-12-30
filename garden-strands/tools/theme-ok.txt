@@ -1,0 +1,9 @@
+# Everyday theme words missing from the big lists (proper names like months and planets, newer food words).
+april june july august october november december january february venus saturn jupiter neptune uranus pluto
+chai crouton eclair gouda macaron matcha monstera nori rosehip repot wonton yoyo udon earlgrey
+anemone aster baguette barista beanie beanstalk bonsai bracken bramble brie brioche chamomile chutney crumpet cumin
+dalmatian fedora fennel foxglove gnocchi hawthorn hummus kale lasagna latte mesa miso mocha naan narwhal orca oregano
+peeler penne pita quince ramen ravioli samba scallion seagull sesame shallot starling sunhat teal teddy thrush turmeric
+tutu wasabi limpet strudel sandpiper
+coriander pesto parmesan sandbox smoothie dahlia albatross osprey arugula romaine zucchini dandelion
+teeny
