@@ -129,7 +129,10 @@ window.TL_GRID = (() => {
   }
 
   // ---------- the push: a fresh row on top ----------
+  // opt.palette: the colours the new row may use (the game passes the colours still on the board, so a nearly
+  // cleared board never gets a colour back that's already gone). Without it, any of nCol.
   function push(g, dice, nCol, opt = {}) {
+    const pal = opt.palette && opt.palette.length ? opt.palette : null;
     g.par ^= 1;
     const row = new Array(COLS).fill(null);
     g.rows.unshift(row);
@@ -137,7 +140,7 @@ window.TL_GRID = (() => {
       const below = get(g, 1, shifted(g, 0) ? c : Math.max(0, c - 1));
       if (c > 0 && dice() < 0.42) row[c] = row[c - 1];
       else if (below != null && below < ROCK && dice() < 0.3) row[c] = below;
-      else row[c] = Math.floor(dice() * nCol);
+      else row[c] = pal ? pal[Math.floor(dice() * pal.length)] : Math.floor(dice() * nCol);
     }
     if (opt.rock && dice() < opt.rock) { const c = 1 + Math.floor(dice() * (width(g, 0) - 2)); row[c] = ROCK; }
   }
