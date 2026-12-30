@@ -411,6 +411,14 @@
     layers.fx.innerHTML = warmRect() + beamBlooms(true) + fireflies(true);
     updateStatus();
   }
+  // a bob that grows smoothly (one animation): each swing a little bigger and quicker than the last
+  function rampBob(secs, px0, px1, ms0, ms1) {
+    const kf = [{ transform: "translateY(0px)", offset: 0 }], tot = secs * 1000;
+    let t = 0;
+    while (t < tot - 1) { const u = t / tot, ms = ms0 + (ms1 - ms0) * u, px = px0 + (px1 - px0) * u; kf.push({ transform: `translateY(${(-px).toFixed(1)}px)`, offset: Math.min(1, (t + ms / 2) / tot) }); t += ms; kf.push({ transform: "translateY(0px)", offset: Math.min(1, t / tot) }); }
+    kf[kf.length - 1].offset = 1;
+    return kf.filter((k, i) => i === 0 || k.offset > kf[i - 1].offset || i === kf.length - 1);
+  }
   function win() {
     if (!game || !pending) return;
     const { moves } = pending; pending = null;
@@ -444,11 +452,11 @@
     anims.push(w.animate([{ opacity: 0 }, { opacity: 0.3, offset: c * 0.6 }, { opacity: 0.55, offset: c * 0.97 }, { opacity: 1, offset: c + 0.03 }, { opacity: 0.6 }], { duration: end * 1000, fill: "forwards" }));
     el("g", {}, layers.fx).innerHTML = fireflies(false, 0.8, climax - 1.2);
     // a burst of blossoms, built once and parked under the word rows until the climax (they blow down and out, never over the words)
-    const bw = geo.win, bx = bw.x + bw.w / 2, by = bw.y + bw.h + 6, rr = ART.rngOf(p.seed + 5), burst = el("g", {}, layers.fx);
+    const bw = geo.win, bx = bw.x + bw.w / 2, by = bw.y + bw.h + 22, rr = ART.rngOf(p.seed + 5), burst = el("g", {}, layers.fx);
     burst.innerHTML = Array.from({ length: 44 }, (_, k) => `<g transform="translate(${bx.toFixed(0)} ${by.toFixed(0)})"><g class="bb" style="opacity:0">${ART.blossom(0, 0, 14 + rr() * 8, k % 4)}</g></g>`).join("");
     // under the build: the letters start to bob, gently and then more (added on top of their hops)
-    const bobL = (from, to, px, ms) => at(from, () => $("board").querySelectorAll(".tl").forEach((tl, q) => { if (tl.style.display === "none") return; anims.push(tl.animate([{ transform: "translateY(0px)" }, { transform: `translateY(${-px}px)` }, { transform: "translateY(0px)" }], { duration: ms, delay: (q % 5) * 60, iterations: Math.ceil((to - from) * 1000 / ms), easing: "ease-in-out", composite: "add" })); }));
-    bobL(2.4, 4.0, 2, 660); bobL(4.0, run, 3.5, 520); bobL(run, climax, 5, 380);
+    const kfL = rampBob(climax - 2.2, 1.5, 5, 700, 360);
+    at(2.2, () => $("board").querySelectorAll(".tl").forEach((tl, q) => { if (tl.style.display === "none") return; anims.push(tl.animate(kfL, { duration: (climax - 2.2) * 1000, delay: (q % 5) * 50, easing: "ease-in-out", composite: "add" })); }));
     // 4. the run-up: the rows hop faster and faster
     let t = run, gap = 0.36, k = 0;
     while (t < climax - 0.12) { const i = k % p.rows; at(t, () => ringRow(i)); t += gap; gap = Math.max(0.1, gap * 0.85); k++; }

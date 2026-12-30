@@ -465,6 +465,14 @@
     layers.fx.innerHTML = warmRect() + snailAt("") + fireflies(true);
     updateStatus();
   }
+  // a bob that grows smoothly (one animation): each swing a little bigger and quicker than the last
+  function rampBob(secs, px0, px1, ms0, ms1) {
+    const kf = [{ transform: "translateY(0px)", offset: 0 }], tot = secs * 1000;
+    let t = 0;
+    while (t < tot - 1) { const u = t / tot, ms = ms0 + (ms1 - ms0) * u, px = px0 + (px1 - px0) * u; kf.push({ transform: `translateY(${(-px).toFixed(1)}px)`, offset: Math.min(1, (t + ms / 2) / tot) }); t += ms; kf.push({ transform: "translateY(0px)", offset: Math.min(1, t / tot) }); }
+    kf[kf.length - 1].offset = 1;
+    return kf.filter((k, i) => i === 0 || k.offset > kf[i - 1].offset || i === kf.length - 1);
+  }
   function win() {
     if (!game || !pending) return;
     pending = null;
@@ -476,7 +484,7 @@
     // light, the fireflies and the snail start early and only ever grow; the words ring faster and faster in the
     // run-up; THE climax: every seed leaps at once, every flower swells and a burst of flowers blows out of the bed on
     // the biggest chord; a short settle, then the card. The same length at every size.
-    const n = runs.length, wordStep = 1.6 / n, words = 0.3, bloom = 1.9, planks = 3.0, snail = 1.0, glow = 0.2, run = 4.9, climax = 7.0, end = 8.6;
+    const n = runs.length, wordStep = 1.6 / n, words = 0.3, bloom = 1.9, planks = 2.5, snail = 1.0, glow = 0.2, run = 4.9, climax = 7.0, end = 8.6;
     const plan = { words, wordStep, n, bloom, planks, snail, glow, run, climax, end };
     Sfx.win(plan);
     const timers = [], at = (s, fn) => timers.push(setTimeout(fn, s * 1000)), anims = [];
@@ -503,16 +511,16 @@
     let t = run, gap = 0.4, k = 0;
     while (t < climax - 0.12) { const ru = runs[k % n]; at(t, () => ring(ru)); t += gap; gap = Math.max(0.09, gap * 0.88); k++; }
     // under the build: the seeds start to bob, gently and then more (added on top of their hops)
-    const bobT = (from, to, px, ms) => at(from, () => layers.tiles.querySelectorAll(".cell .tile").forEach((g, q) => anims.push(g.animate([{ transform: "translateY(0px)" }, { transform: `translateY(${-px}px)` }, { transform: "translateY(0px)" }], { duration: ms, delay: (q % 4) * 70, iterations: Math.ceil((to - from) * 1000 / ms), easing: "ease-in-out", composite: "add" }))));
-    bobT(1.9, 3.4, 3, 640); bobT(3.4, run, 4.5, 520); bobT(run, climax, 6, 380);
+    const kfT = rampBob(climax - 1.9, 2, 6, 700, 360);
+    at(1.9, () => layers.tiles.querySelectorAll(".cell .tile").forEach((g, q) => anims.push(g.animate(kfT, { duration: (climax - 1.9) * 1000, delay: (q % 4) * 60, easing: "ease-in-out", composite: "add" }))));
     // 5. THE CLIMAX: every seed leaps at once, every flower swells, the flowers burst out
     at(climax, () => {
       runs.forEach((ru) => ring(ru, true));
       layers.tiles.querySelectorAll(".cell .tile").forEach((g) => anims.push(g.animate([{ transform: "none" }, { transform: "translateY(-14px) scale(1.24)", offset: 0.35 }, { transform: "translateY(1px) scale(.97)", offset: 0.7 }, { transform: "none" }], { duration: 760, easing: "ease-out" })));
       $("board").querySelectorAll(".bloom-in").forEach((b) => anims.push(b.animate([{ transform: "scale(1)" }, { transform: "scale(1.25) rotate(8deg)", offset: 0.35 }, { transform: "scale(1)" }], { duration: 700, easing: "ease-out" })));
       burst.querySelectorAll(".bb").forEach((b, q) => {
-        const a = (q / 26) * 6.283 + rr() * 0.3, d = 120 + rr() * 170, dx = Math.cos(a) * d, dy = Math.sin(a) * d;
-        anims.push(b.animate([{ opacity: 0, transform: "translate(0px, 0px) scale(.3)" }, { opacity: 1, transform: `translate(${(dx * 0.7).toFixed(0)}px, ${(dy * 0.7).toFixed(0)}px) scale(1.1) rotate(90deg)`, offset: 0.35 }, { opacity: 0, transform: `translate(${dx.toFixed(0)}px, ${(dy + 70).toFixed(0)}px) scale(.8) rotate(200deg)` }], { duration: 1500, easing: "ease-out", fill: "forwards" }));
+        const a = (q / 26) * 6.283 + rr() * 0.3, d = 170 + rr() * 150, dx = Math.cos(a) * d, dy = Math.sin(a) * d;
+        anims.push(b.animate([{ opacity: 0, transform: `translate(${(dx * 0.35).toFixed(0)}px, ${(dy * 0.35).toFixed(0)}px) scale(.3)` }, { opacity: 1, transform: `translate(${(dx * 0.85).toFixed(0)}px, ${(dy * 0.85).toFixed(0)}px) scale(1.1) rotate(90deg)`, offset: 0.35 }, { opacity: 0, transform: `translate(${dx.toFixed(0)}px, ${(dy + 70).toFixed(0)}px) scale(.8) rotate(200deg)` }], { duration: 1500, easing: "ease-out", fill: "forwards" }));
       });
     });
     const GRACE = 1200;   // ms: taps and keys are ignored this long, then the "Tap to skip" chip shows

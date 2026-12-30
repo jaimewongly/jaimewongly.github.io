@@ -326,6 +326,14 @@
     setTimeout(() => document.removeEventListener("click", eat, true), 500);
   }
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // a bob that grows smoothly (one animation): each swing a little bigger and quicker than the last
+  function rampBob(secs, px0, px1, ms0, ms1) {
+    const kf = [{ transform: "translateY(0px)", offset: 0 }], tot = secs * 1000;
+    let t = 0;
+    while (t < tot - 1) { const u = t / tot, ms = ms0 + (ms1 - ms0) * u, px = px0 + (px1 - px0) * u; kf.push({ transform: `translateY(${(-px).toFixed(1)}px)`, offset: Math.min(1, (t + ms / 2) / tot) }); t += ms; kf.push({ transform: "translateY(0px)", offset: Math.min(1, t / tot) }); }
+    kf[kf.length - 1].offset = 1;
+    return kf.filter((k, i) => i === 0 || k.offset > kf[i - 1].offset || i === kf.length - 1);
+  }
   function playShow() {
     const p = P(), timers = [], anims = [];
     const at = (s, fn) => timers.push(setTimeout(fn, s * 1000));
@@ -403,8 +411,8 @@
     if (!lite) {
       extra.push(glow.animate([{ opacity: 0 }, { opacity: 0.1, offset: c * 0.6 }, { opacity: 0.17, offset: c * 0.97 }, { opacity: 0.3, offset: c + 0.03 }, { opacity: 0.1 }], { duration: end * 1000, fill: "forwards" }));
       // under the build: the discs start to bob, gently and then more (added on top of everything else)
-      const bobD = (from, to, px, ms) => at(from, () => layers.discs.querySelectorAll(".cellg").forEach((d, q) => { d.style.transformBox = "fill-box"; d.style.transformOrigin = "center"; extra.push(d.animate([{ transform: "translateY(0px)" }, { transform: `translateY(${-px}px)` }, { transform: "translateY(0px)" }], { duration: ms, delay: (q % 5) * 60, iterations: Math.ceil((to - from) * 1000 / ms), easing: "ease-in-out", composite: "add" })); }));
-      bobD(1.8, gold, 2.5, 640); bobD(gold, gold + 1.3, 3.5, 500); bobD(gold + 1.3, climax, 5, 380);
+      const kfD = rampBob(climax - 1.8, 1.5, 5, 700, 360);
+      at(1.8, () => layers.discs.querySelectorAll(".cellg").forEach((d, q) => { d.style.transformBox = "fill-box"; d.style.transformOrigin = "center"; extra.push(d.animate(kfD, { duration: (climax - 1.8) * 1000, delay: (q % 5) * 50, easing: "ease-in-out", composite: "add" })); }));
       at(climax, () => {
         pool.forEach((it) => extra.push(it.g.animate([{ transform: "scale(1)" }, { transform: "scale(1.35) rotate(10deg)", offset: 0.35 }, { transform: "scale(0.95)", offset: 0.7 }, { transform: "scale(1)" }], { duration: 720, easing: "ease-out" })));
         layers.discs.querySelectorAll(".cellg").forEach((d) => { d.style.transformBox = "fill-box"; d.style.transformOrigin = "center"; extra.push(d.animate([{ transform: "none" }, { transform: "translateY(-7px) scale(1.12)", offset: 0.35 }, { transform: "none" }], { duration: 640, easing: "ease-out" })); });
