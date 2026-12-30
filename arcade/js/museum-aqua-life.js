@@ -370,6 +370,9 @@ function start(sc, ctx) {
   function twinkle(x, y) {
     if (!ready("twinkle", 700)) return true;
     ring("aq-ripple", x, y, 380, 1900); ring("aq-ripple aq-r2", x, y, 300, 1900, 220);
+    if (!still) { sparkle(x, y, true);
+      // little living lights wink on round the ring as it passes
+      for (let i = 0; i < 9; i++) { const ang = i * 2.39 + Math.random() * .5, rr = 40 + (i % 3) * 45 + Math.random() * 20; later(Math.round(rr * 4.6), () => lightSpark(clamp(x + Math.cos(ang) * rr, 12, W - 12), y + Math.sin(ang) * rr * .9, ["#bff7ee", "#ffe3a8", "#ffd6ec"][i % 3])); } }
     const box = sc.getBoundingClientRect(), kx = box.width / W, near = [];
     let sparks = 0;
     actors.forEach((a) => { if (!a.deep) return; const d = Math.hypot(a.x - x, (a.y - y) * 1.2); if (d > 230) return; near.push([d, a]);
@@ -385,7 +388,7 @@ function start(sc, ctx) {
     return true;
   }
   function feed(x, y) {
-    if (A.D0 && y > A.D0 + 40 && twinkle(x, y) && still) return;
+    if (A.D0 && y > A.D0 + 40) { twinkle(x, y); return; }   // down in the deep a tap is the lights' moment (no flakes)
     if (still || L.show || x < 10 || x > W - 10 || y < 16 || y > (A.SILL || 2232) - 6 || food().length > 14) return;
     bit("mu-shaker", clamp(x, 30, W - 30), y - 34, 0, 0, 1.5);
     for (let j = 0; j < 5; j++) bit("mu-flake f" + (j % 3), clamp(x + (j - 2) * 13 + (Math.random() - .5) * 8, 14, W - 14), y - 20 + Math.random() * 6, 0, 12 + Math.random() * 5, 9, .3 + j * .09);

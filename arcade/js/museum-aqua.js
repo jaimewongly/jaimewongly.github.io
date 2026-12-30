@@ -612,15 +612,15 @@ function deepWing(o) {
   // little sparkles of living light (four-point stars in a soft flat ring), in the gaps between the friends
   const spk = (x, y, r, c) => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r * 2.2)}" fill="${c}" opacity=".14"/>` + F(`M${r1(x)},${r1(y - r)} Q${r1(x + r * .22)},${r1(y - r * .22)} ${r1(x + r)},${r1(y)} Q${r1(x + r * .22)},${r1(y + r * .22)} ${r1(x)},${r1(y + r)} Q${r1(x - r * .22)},${r1(y + r * .22)} ${r1(x - r)},${r1(y)} Q${r1(x - r * .22)},${r1(y - r * .22)} ${r1(x)},${r1(y - r)} Z`, c, .85);
   const sparkC = ["#9ff3e6", "#ffd6ec", "#c9f0ff", "#d8f7a6", "#ffe8a8"];
-  for (let i = 0, m = 0; i < 300 && m < 18; i++) { const x = 34 + rnd() * 322, y = 3620 + rnd() * 1120; if (!freeOf(x, y, 6)) continue; s += `<g class="aq-spk">${spk(x, y, 2.6 + rnd() * 2.4, sparkC[m % 5])}</g>`; m++; }
+  for (let i = 0, m = 0; i < 300 && m < 12; i++) { const x = 34 + rnd() * 322, y = 3620 + rnd() * 1120; if (!freeOf(x, y, 6)) continue; s += `<g class="aq-spk">${spk(x, y, 2.6 + rnd() * 2.4, sparkC[m % 5])}</g>`; m++; }
   // rocky outcrops jutting from the walls, with a glass-sponge garden and sea lilies on the bigger two
   const outcrop = (d, top) => F(d, "#4b556c") + F(top, "#5b6680") + L(d, INK, 2.2);
-  s += outcrop("M398,3742 C376,3738 352,3746 344,3758 C338,3768 350,3776 366,3778 C380,3780 392,3784 398,3786 Z", "M398,3742 C376,3738 352,3746 344,3758 C360,3752 382,3750 398,3752 Z");
+  s += outcrop("M398,3742 C376,3738 352,3746 344,3758 C338,3768 350,3776 366,3778 C380,3780 392,3784 398,3786 Z", "M398,3742 C376,3738 352,3746 344,3758 C360,3752 382,3750 398,3752 Z") + glassSponge(372, 3746, .5, "#dde7e4", "#b3c4bf") + pen(356, 3752, 18, "#f0a07c");
   s += outcrop("M398,4078 C372,4072 340,4076 328,4086 C320,4094 332,4102 350,4104 C372,4106 388,4110 398,4112 Z", "M398,4078 C372,4072 340,4076 328,4086 C350,4082 378,4082 398,4086 Z")
     + glassSponge(364, 4080, .72, "#dde7e4", "#b3c4bf") + seaLily(342, 4082, 34, "#d6c2e8", "#a98cc4") + glassSponge(386, 4082, .46, "#e6ecdc", "#bcc4ae");
   s += outcrop("M-8,4494 C24,4486 70,4486 104,4494 C116,4498 116,4508 104,4512 C70,4520 24,4522 -8,4520 Z", "M-8,4494 C24,4486 70,4486 104,4494 C80,4496 30,4498 -8,4502 Z")
     + seaLily(24, 4494, 42, "#e8c8a0", "#c9a070") + glassSponge(60, 4494, .8, "#dde7e4", "#b3c4bf") + glassSponge(86, 4496, .5, "#e6ecdc", "#bcc4ae") + seaLily(100, 4498, 26, "#f0b8b0", "#cf8a80");
-  s += outcrop("M-8,3700 C10,3696 26,3702 30,3712 C32,3722 20,3728 -8,3730 Z", "M-8,3700 C10,3696 26,3702 30,3712 C18,3708 4,3708 -8,3710 Z");
+  s += outcrop("M-8,3700 C10,3696 26,3702 30,3712 C32,3722 20,3728 -8,3730 Z", "M-8,3700 C10,3696 26,3702 30,3712 C18,3708 4,3708 -8,3710 Z") + pen(12, 3700, 18, "#c9a0e6");
   seed = keepSeed;
   zonePlate("midnight", 3570, 182, "THE MIDNIGHT ZONE", "1,000 TO 4,000 METRES DOWN");
   // ---- 6. the trench ----
