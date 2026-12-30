@@ -399,7 +399,7 @@ window.ARCADE_GAMES = [
   {
     id: "teacup-cryptics", name: "Teacup Cryptics", url: "/cryptic-crosswords/", img: "img/teacup-cryptics.jpg", saves: ["teacup-cryptics-"],
     fresh: "2026-12-27T23:45-06:00",   // 10 new cryptics (word-levels)
-    blurb: "Cozy cryptic crosswords. Every clue explains itself.", color: "#f0c7d6", tags: ["puzzle", "cozy"],
+    blurb: "Cozy cryptic crosswords. Every clue explains itself.", color: "#e7b9b6", tags: ["puzzle", "cozy"],
     read(s) {
       const all = s.vals(s.json("teacup-cryptics-progress-v1"));
       const done = all.filter((p) => p && p.done).length;
