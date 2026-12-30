@@ -228,7 +228,7 @@
         if (float) s += [cx - w * 0.22, cx + w * 0.22].map((rx) => `<rect x="${(rx - 1.6).toFixed(1)}" y="${(top + h * 0.5).toFixed(1)}" width="3.2" height="${(ay1 - top - h * 0.5).toFixed(1)}" fill="${GL.BRASS}" ${GL.S(1.2)}/>`).join("");
         else s += `<ellipse cx="${cx.toFixed(1)}" cy="${(ay1 - .6).toFixed(1)}" rx="${(w * 0.36).toFixed(1)}" ry="2.6" fill="#3a2a1a" opacity=".3"/>`;
         s += `<g class="ms-sk" data-set="${st.id}">${sk.replace(/^<svg /, `<svg x="${(cx - w / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" `)}</g>`;
-        s += GL.plinthL(x0 + 2, x1 - 2, ay1, st.name.length > 15 ? st.name.replace(/^(Woolly|Giant|Short-faced|Sabre-toothed)\s/, "") : st.name, st.got, st.of);
+        s += GL.plinthL(x0 + 2, x1 - 2, ay1, st.name, st.got, st.of);
         const label = esc(`${st.name}: ${st.got} of ${st.of} pieces found${st.complete ? ", complete" : ""}`);
         over += `<button type="button" class="mu-dino" data-strata="${st.id}" aria-label="${label}" style="left:${P(x0, W)};top:${P(ay0 + SH, H)};width:${P(x1 - x0, W)};height:${P(ay1 + 28 - ay0, H)}"></button>`;
       });

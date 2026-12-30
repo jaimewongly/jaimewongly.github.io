@@ -115,7 +115,7 @@ window.STRATA_SCENE = (() => {
     [[-100, 2], [-30, -2], [36, 0], [100, 3]].forEach(([dx, dy]) => { s += `<circle cx="${f(cx + dx * k)}" cy="${f(gy + dy * k + 6)}" r="${f(2.2 * k)}" fill="#8a644c"/>`; });
     // a brush and a little pick resting on the dirt, and an oil lantern lighting the dig
     s += `<g transform="translate(${f(cx + 6 * k)} ${f(gy + 10 * k)}) rotate(-8) scale(${f(k)})"><rect x="-22" y="-2.6" width="30" height="5.2" rx="2.4" fill="#c08f5c" ${ol(1.6)}/><path d="M8 -4.6H20Q24 0 20 4.6H8Z" fill="#e8c27a" ${ol(1.6)}/><path d="M12 -3.6V3.6M16 -3.6V3.6" stroke="${O}" stroke-width="1"/></g>`;
-    s += `<g transform="translate(${f(cx - 126 * k)} ${f(gy + 10 * k)}) rotate(-58) scale(${f(k * 0.8)})"><rect x="-3" y="-66" width="6" height="66" rx="2" fill="#c08f5c" ${ol(2)}/><path d="M-22 -60Q0 -74 22 -60L19 -56Q0 -66 -19 -56Z" fill="#8e8a84" ${ol(2)}/></g>`;
+    if (W < 600) s += `<g transform="translate(${f(cx - 126 * k)} ${f(gy + 10 * k)}) rotate(-58) scale(${f(k * 0.8)})"><rect x="-3" y="-66" width="6" height="66" rx="2" fill="#c08f5c" ${ol(2)}/><path d="M-22 -60Q0 -74 22 -60L19 -56Q0 -66 -19 -56Z" fill="#8e8a84" ${ol(2)}/></g>`;
     s += oilLamp(cx + 132 * k, gy + 8 * k, 1.05 * k);
     return s;
   }

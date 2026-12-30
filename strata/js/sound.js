@@ -149,7 +149,7 @@ window.SND = (() => {
 
   // loudness of each sound. The crumble is the sound heard most; its recipe and level start from Hoodoo Digs' measured
   // hammer (-33/-30), the piece pop from its found ding, the win tune from its measured win level (-22).
-  const LAB_LEVEL = { tap: 1.8, pick: 3.0, crumble: 2.7, pop: 1.2, nope: 3.0, gold: 1.5, fault: 2.2, fall: 2.6, thunder: 2.2, crystal: 1.6, set: 3.0, layer: 1.6, win: 1.99, drop: 2.6, clack: 3.4, chime: 1.9 };
+  const LAB_LEVEL = { tap: 3.6, pick: 3.0, crumble: 2.27, pop: 1.2, nope: 6.3, gold: 1.5, fault: 2.2, fall: 2.6, thunder: 2.2, crystal: 1.6, set: 3.0, layer: 1.6, win: 1.99, drop: 2.6, clack: 3.4, chime: 1.9 };
   function buzz(kind, at = 0) {
     if (!window.cozyHaptic) return;
     const ms = Math.round((0.01 + at) * 1000);
@@ -220,7 +220,7 @@ window.SND = (() => {
     fall() { buzz("light"); lab(LAB_LEVEL.fall, (v) => { for (let i = 0; i < 6; i++) tri(v, { at: 0.12 + i * 0.07, f: 260 - i * 18, to: 160, dur: 0.07, vol: 0.07, lp: 1000 }); }); },
     thunder() { buzz("medium"); lab(LAB_LEVEL.thunder, (v) => { v.noise({ filter: "lowpass", f: 600, to: 120, glide: 0.7, dur: 0.8, vol: 0.13, attack: 0.01 }); tri(v, { f: 110, to: 55, dur: 0.4, vol: 0.14, lp: 400 }); }); },
     crystal() { lab(LAB_LEVEL.crystal, (v) => [LN.E6, LN.B6, LN.E7].forEach((fq, i) => v.bell({ at: i * 0.05, f: fq, vol: 0.04, parts: LINST.celesta, wet: 0.45 }))); },
-    set() { lab(LAB_LEVEL.set, (v) => { tri(v, { f: 300, to: 180, dur: 0.18, vol: 0.09, lp: 900 }); v.noise({ filter: "bandpass", f: 700, dur: 0.12, vol: 0.04, q: 2 }); }); },
+    setStone() { lab(LAB_LEVEL.set, (v) => { tri(v, { f: 300, to: 180, dur: 0.18, vol: 0.09, lp: 900 }); v.noise({ filter: "bandpass", f: 700, dur: 0.12, vol: 0.04, q: 2 }); }); },
     // a layer dug through: a little rising run
     layer(at = 0.05) { buzz("success", at); lab(LAB_LEVEL.layer, (v) => [LN.D5, LN.F5, LN.A5, LN.D6].forEach((fq, i) => v.bell({ at: i * 0.1, f: fq, vol: 0.06, parts: LINST.glock, wet: 0.3 })), at); },
     chime(at = 0.05) { buzz("success", at); lab(LAB_LEVEL.chime, (v) => { v.bell({ f: LN.A5, vol: 0.06, parts: LINST.glock, wet: 0.3 }); v.bell({ at: 0.08, f: LN.D6, vol: 0.06, parts: LINST.glock, wet: 0.3 }); }, at); },

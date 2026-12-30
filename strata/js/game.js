@@ -297,7 +297,7 @@
         await wait(230);
         step.cells.forEach((q) => { const el = els.get(q.id); if (el) { el.remove(); els.delete(q.id); } });
       } else if (step.kind === "tick") { step.ids.forEach(redrawCell); }
-      else if (step.kind === "set") { step.cells.forEach((q) => redrawCell(q.id)); SND.set(); }
+      else if (step.kind === "set") { step.cells.forEach((q) => redrawCell(q.id)); SND.setStone(); }
       else if (step.kind === "fall" || step.kind === "shift") {
         step.moves.forEach((m) => { const el = els.get(m.id); if (el) { el.classList.add("drop"); el.style.transform = pos(m.r, m.c); } });
         await wait(330);

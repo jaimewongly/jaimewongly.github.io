@@ -84,19 +84,20 @@
   });
 
   // ===================== Iguanodon: big and heavy, a spiky thumb =====================
+  // long and fairly low, tapering to a small toothless beak; cheek teeth behind it
   const IGUANO_SKULL = skullOf(
-    (k) => teeth(k, 196, 60.4, 216, 59.6, 1.8, -1) + shape(k, "M188 60L230 58.6C234 61 232 66 227 67.4L202 70C193 70.4 186 66 188 60Z") + shadeLine(k, "M193 66.4Q208 67.6 226 64", 1.8) +
-      shape(k, "M226 59L234 58.6C235 62 233 65.6 229.6 66.6Z", k.bone2),
-    (k) => teeth(k, 197, 59.4, 216, 58.6, 1.8, 1) +
-      shape(k, "M180 50C179 38 186 31 198 30.6L222 33.4C230 34.6 235 39 237 45L238.6 54C238.6 57 236.6 58.6 234 58.6L200 61C188 61 180 58 180 50Z") +
-      shape(k, "M230 58L238.4 57C239 52 238 47.6 236 44.6Z", k.bone2) +
-      shadeLine(k, "M185 55.4Q200 58.6 216 57.4L232 55") + suture(k, "M186 40Q193 35 201 35.6M204 34.6Q207 44 204 53M217 36Q220 45 217 53") +
-      `<path d="M188 32.6Q206 31.4 226 35.4" fill="none" stroke="${k.O}" stroke-width="1.3" stroke-linecap="round"/>` +
-      socket(k, 196.6, 46, 4, 4.8) + hole(k, 210, 48, 2.6, 1.6, -8) + hole(k, 229, 44.6, 4.4, 2.6, 30) + hole(k, 186, 47, 2.4, 3.4), 190, 60);
+    (k) => teeth(k, 197, 60.4, 220, 59.2, 1.8, -1) + shape(k, "M188 60L236 57.6C239.4 59.4 237.6 62.8 233 63.8L202 67.4C193 67.8 186 64.6 188 60Z") + shadeLine(k, "M193 64Q210 65 230 61.6", 1.8) +
+      shape(k, "M228 58.2L238 57.6C239 60 237 62.6 233.4 63.4L228 63.6Z", k.bone2),
+    (k) => teeth(k, 198, 59.6, 220, 58.4, 1.8, 1) +
+      shape(k, "M179 50C178 42 184 37 194 36.4L214 38C226 39.6 236 44 243 50.4C245.4 52.6 244.6 55.6 241.6 56.2L228 58.4L200 61C188 61 179 57.6 179 50Z") +
+      shape(k, "M234 46.6C238 47.8 241 49 243 50.4C245.4 52.6 244.6 55.6 241.6 56.2L232 57.6C235 54 235.6 50 234 46.6Z", k.bone2) +
+      shadeLine(k, "M185 55.4Q204 58.4 222 57.4L236 55.4") + suture(k, "M186 41Q192 37.4 200 37.8M204 37.4Q207 45 204 53M218 39.4Q221 46 218 53") +
+      `<path d="M188 37.6Q208 36.6 230 42" fill="none" stroke="${k.O}" stroke-width="1.3" stroke-linecap="round"/>` +
+      socket(k, 196.6, 46.4, 4, 4.6) + hole(k, 211, 48.6, 2.6, 1.6, -8) + hole(k, 233, 49, 4.4, 2, 22) + hole(k, 186, 47.6, 2.4, 3.2), 190, 60);
   const IGU_HAND = (k, x, y, c, gy) => digits(k, x, y, [[5, gy - y - 1], [9, gy - y], [12, gy - y - 0.4]], 2.8, c) +
     shape(k, `M${f(x - 3)} ${f(gy - 1)}C${f(x - 2)} ${f(gy - 4.6)} ${f(x + 12)} ${f(gy - 4.6)} ${f(x + 15)} ${f(gy - 0.6)}Q${f(x + 6)} ${f(gy + 1)} ${f(x - 3)} ${f(gy - 1)}Z`, c);
   A.add("iguano", {
-    box: [0, 0, 240, 130], toe: 124,
+    box: [0, 0, 248, 130], toe: 124,
     order: ["legFar", "foreFar", "tail", "spine", "ribs", "pelvis", "legNear", "foreNear", "neck", "skull"],
     parts: {
       tail: (k) => chain(k, [[4, 94], [38, 81], [74, 68], [104, 58]], 12, 3.4, 11.4, 0.9) + tube(k, "M28 82Q62 66 98 52", 1.2),
@@ -111,7 +112,7 @@
       // the near arm, with the famous thumb spike standing up from the wrist
       foreNear: (k) => bone(k, 159, 68, 162, 91, 8.4) + bone(k, 162, 91, 169, 108, 7) + digits(k, 169, 108, [[1, 10], [4, 9.4], [7, 7.6]], 2.8) +
         // the thumb: a short bone from the wrist, capped by the big cone of the spike, pointing forward and up
-        tube(k, "M169.4 106.6L173 102.4", 3.8) + spike(k, 172.4, 103.4, -48, 15, 8.8, k.plate, 0.6, true, 0.26),
+        tube(k, "M169.4 106.6L173 102.4", 3.8) + spike(k, 172.4, 103.4, -48, 15, 8.8, k.plate, 0.6, true, 0.36),
       neck: (k) => chain(k, [[162, 60], [172, 56], [183, 52]], 3, 9.4, 8.4, 0.7),
       skull: IGUANO_SKULL,
     },
@@ -322,7 +323,7 @@
     const [sx, sy] = s;
     return bone(k, sx, sy, sx + 10, sy + 26, 6.4, c) + bone(k, sx + 10, sy + 26, sx + 28, sy + 38, 5.4, c) +
       digits(k, sx + 28, sy + 38, [[7, 3], [7, 6], [5, 7]], 2.6, c) +
-      claw(k, sx + 34, sy + 40, 8, 17.4, 7, 2, c) + claw(k, sx + 35, sy + 43.6, 4.6, 17.4, 6.8, 2, c) + claw(k, sx + 32, sy + 44.6, 1.4, 14, 6.4, 1.6, c);
+      claw(k, sx + 34, sy + 40, 9, 31, 7.8, 9, c) + claw(k, sx + 35, sy + 43.6, 3.6, 31, 7.4, 9, c) + claw(k, sx + 32, sy + 44.6, -1.4, 27, 7, 8, c);
   };
   A.add("therizino", {
     box: [0, -26, 240, 156], toe: 124,
@@ -341,8 +342,8 @@
       neck: (k) => chain(k, [[140, 32], [150, 18], [158, 6], [166, -4], [172, -8]], 7, 9, 6.4, 0.6),
       skull: THERI_SKULL,
       scapula: (k) => shape(k, "M126 32C129 28 136 30 140 34L150 50C150 53 147 54 145 52L128 38C125 36 124 34 126 32Z") + shadeLine(k, "M130 34L145 49", 1.4),
-      armFar: (k) => theriArm(k, [150, 50], k.far),
-      arm: (k) => theriArm(k, [144, 50], k.bone),
+      armFar: (k) => theriArm(k, [151, 46], k.far),
+      arm: (k) => theriArm(k, [145, 46], k.bone),
     },
     pieces: { skull: { parts: ["neck", "skull"] }, arms: { parts: ["armFar", "scapula", "arm"] },
       body: { parts: ["tail", "spine", "ribs", "belly"] }, legs: { parts: ["legFar", "pelvis", "legNear"] } },

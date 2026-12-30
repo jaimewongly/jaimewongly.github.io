@@ -128,7 +128,7 @@
 
   // ---------------- Plateosaurus: up on its back legs, a mid-length neck, grasping hands with a big thumb ----------------
   // upright on straight back legs, the back tilted up to the shoulders, a heavy body (not a slim runner like Coelophysis)
-  const PLAT_BACK = [[106, 58], [128, 48], [150, 41]], PLAT_NECK = [[150, 41], [161, 32], [171, 25], [180, 21]];
+  const PLAT_BACK = [[106, 58], [128, 48], [150, 41]], PLAT_NECK = [[150, 41], [163, 30], [175, 21], [186, 15]];
   const PLAT_SKULL = skullOf((k) => teeth(k, 194, 40.4, 211, 38.8, 1.8, -1) + shape(k, "M186 41L212 38.6C214.6 40 213 43 209 43.6L192 45.4C187 45.6 184.6 43.6 186 41Z") + shadeLine(k, "M190 43.6Q200 44 210 41.6", 1.4),
         (k) => teeth(k, 193, 39.8, 213, 37.4, 1.9, 1) + shape(k, "M182 35C182 29 188 25.6 195 26C201 26.4 207 28.6 212 31L215 33.6C217 35.6 216 37.8 213 38L190 41C185 41 182 39 182 35Z") +
           shadeLine(k, "M186 38.4Q198 39.6 212 36.4", 1.5) + suture(k, "M187 29Q191 27 196 27.4M199 28.6Q201 33 199 37") +
@@ -146,12 +146,12 @@
       ribs: (k) => ribs(k, PLAT_BACK, [113, 120, 127, 134, 141, 147], [28, 35, 39, 38, 34, 27], 3.4),
       pelvis: (k) => bone(k, 116, 62, 114, 82, 4.8) + shape(k, "M108 83C111 80 118 80 120 83C118 86 110 86 108 83Z") + bone(k, 108, 63, 98, 78, 4.2) +
         shape(k, "M96 56C100 48 118 46 128 52C127 60 118 64 108 64C100 64 95 61 96 56Z") + shadeLine(k, "M99 59Q110 62 124 55", 2) + suture(k, "M110 49Q112 55 110 62"),
-      legFar: (k) => leg(k, [120, 62], [127, 90], [122, 113], [137, 122], 11, true),
-      legNear: (k) => leg(k, [112, 62], [118, 91], [112, 115], [128, 123], 11),
-      armFar: (k) => bone(k, 150, 52, 155, 70, 5.4, k.far) + bone(k, 155, 70, 163, 79, 4.4, k.far) + platHand(k, 163, 79, k.far),
-      armNear: (k) => bone(k, 144, 54, 148, 73, 5.6) + bone(k, 148, 73, 157, 82, 4.6) + platHand(k, 157, 82),
-      neck: (k) => neckRibs(k, PLAT_NECK, 6, 11, 6.4) + chain(k, PLAT_NECK, 6, 11, 6.4, 0.5),
-      skull: (k) => `<g transform="translate(-6 -15)">${PLAT_SKULL(k)}</g>`,
+      legFar: (k) => leg(k, [120, 62], [134, 88], [133, 112], [148, 121], 11, true),
+      legNear: (k) => leg(k, [112, 62], [110, 91], [98, 113], [113, 123], 11),
+      armFar: (k) => bone(k, 154, 48, 163, 64, 5.4, k.far) + bone(k, 163, 64, 175, 70, 4.4, k.far) + platHand(k, 175, 70, k.far),
+      armNear: (k) => bone(k, 148, 51, 156, 69, 5.6) + bone(k, 156, 69, 167, 77, 4.6) + platHand(k, 167, 77),
+      neck: (k) => neckRibs(k, PLAT_NECK, 7, 11, 6.4) + chain(k, PLAT_NECK, 7, 11, 6.4, 0.5),
+      skull: (k) => `<g transform="translate(0 -21)">${PLAT_SKULL(k)}</g>`,
     },
     pieces: { skull: { parts: ["neck", "skull"] }, body: { parts: ["spine", "ribs", "armFar", "armNear"] },
       tail: { parts: ["tail"] }, legs: { parts: ["legFar", "pelvis", "legNear"] } },
