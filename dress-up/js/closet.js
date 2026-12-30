@@ -952,9 +952,9 @@
         `<circle r="7.5" fill="#8a5f40" ${ol(2)}/>` + [[-2.5, -2], [2.5, -2], [0, 2.5], [-3.5, 2], [3.5, 2], [0, -4.4]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".9" fill="#5c3d28"/>`).join("");
       GIFT_FIT["gift-sunflower"] = "ear";
       // Pip: a cream sailor's hat with a navy band
-      H["gift-sailor"] = `<path d="M62,74 C58,56 76,42 100,42 C124,42 142,56 138,74 Z" fill="#fbf6ec" ${ol()}/>` +
+      H["gift-sailor"] = `<g transform="translate(0 -6)"><path d="M62,74 C58,56 76,42 100,42 C124,42 142,56 138,74 Z" fill="#fbf6ec" ${ol()}/>` +
         `<path d="M51,70 C72,62 128,62 149,70 L146,86 C126,78 74,78 54,86 Z" fill="#fbf6ec" ${ol()}/>` +
-        `<path d="M51.5,72.5 C72,64.5 128,64.5 148.5,72.5" fill="none" stroke="#56709f" stroke-width="3.4"/>`;
+        `<path d="M51.5,72.5 C72,64.5 128,64.5 148.5,72.5" fill="none" stroke="#56709f" stroke-width="3.4"/></g>`;
       GIFT_FIT["gift-sailor"] = "cap";
       // Pudding: a knitted bobble hat with a turned-up cuff
       H["gift-beanie"] = `<path d="M56,78 C50,50 72,34 100,34 C128,34 150,50 144,78 Z" fill="#e5534b" ${ol()}/>` +
@@ -1012,7 +1012,7 @@
         `<path d="M161,197 C166,200 176,200 181,197" fill="none" stroke="#e5534b" stroke-width="3.4" stroke-linecap="round"/>` +
         `<path d="M171,199 C167,204 165,207 166,210 M171,199 C175,204 177,206 178,209" fill="none" stroke="#e5534b" stroke-width="2.2" stroke-linecap="round"/></g>`);
       // Luigi: knitting on two needles, a mint square and its yarn
-      P["gift-knitting"] = atPaw(`<g transform="translate(-8 8)"><g transform="translate(168 200) scale(1.2) translate(-168 -200)"><path d="M150,160 L188,214" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M150,160 L188,214" stroke="#c9cfd8" stroke-width="2.2" stroke-linecap="round"/><circle cx="149" cy="158.5" r="3.4" fill="#ff8466" ${ol(1.8)}/>` +
+      P["gift-knitting"] = atPaw(`<g transform="translate(-16 16)"><g transform="translate(168 200) scale(1.2) translate(-168 -200)"><path d="M150,160 L188,214" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M150,160 L188,214" stroke="#c9cfd8" stroke-width="2.2" stroke-linecap="round"/><circle cx="149" cy="158.5" r="3.4" fill="#ff8466" ${ol(1.8)}/>` +
         `<path d="M160,170 L190,164 L193,190 C186,194 172,195 164,193 Z" fill="#8fd3bd" ${ol(3)}/>` +
         [[168, 176], [176, 175], [184, 173], [169, 185], [177, 184], [185, 182]].map(([x, y]) => `<path d="M${x - 2.4},${y - 2} L${x},${y + 2} L${x + 2.4},${y - 2}" fill="none" stroke="#5fae95" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`).join("") +
         `<path d="M155,168 L197,160" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M155,168 L197,160" stroke="#c9cfd8" stroke-width="2.2" stroke-linecap="round"/><circle cx="198.5" cy="159.7" r="3.4" fill="#ff8466" ${ol(1.8)}/>` +
