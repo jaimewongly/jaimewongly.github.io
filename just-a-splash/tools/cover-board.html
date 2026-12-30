@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Just a Splash: cover board</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>html, body { margin: 0; background: transparent; } #board { display: block; width: 520px; height: auto; overflow: visible; }</style></head>
+<body>
+<!-- The arcade cover's board picture (arcade/tools/covers/render_covers.py LIVE_BOARDS): a Medium order part way through,
+     one jug caught mid-pour into another, the friend at the counter with the order bubble. ?seed= picks another. -->
+<svg id="board"></svg>
+<script src="../../house/js/props.js"></script>
+<script src="../js/splash.js"></script>
+<script src="../js/friends.js"></script>
+<script src="../js/art.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), f1 = ART.f1;
+  // the first Medium order from ?seed= on with three jugs, a drink with colour, and a pour from one jug into another next
+  let p, path, a, mv;
+  for (let seed = +(q.get("seed") || 21); ; seed++) {
+    p = Splash.generate("medium", seed, ["capy"]);
+    if (p.caps.length !== 3 || p.start.some((x) => x) || !["tea", "lemonade", "pinkmilk"].includes(p.drink)) continue;
+    const k = p.sol.findIndex((m, i) => i >= 2 && m[0] === "p" && +m[2] > +m[1] + 0 && +m[1] > 0);
+    if (k < 0) continue;
+    path = p.sol.slice(0, k); a = Splash.replay(p, path).a; mv = p.sol[k];
+    if (a.filter(Boolean).length >= 2) break;
+  }
+  const jugs = p.kinds.map((k, i) => ART.jug(k, p.caps[i])), maxT = Math.max(...jugs.map((g) => g.T));
+  const L = ART.layout(3, false, 340, maxT), D = ART.DRINK[p.drink];
+  const i = +mv[1], j = +mv[2], m = Math.min(a[i], p.caps[j] - a[j]), ai = a[i] - m * 0.5, aj = a[j] + m * 0.5;
+  const raw = SPLASH_FRIENDS[q.get("friend") || "capy"];
+  const friend = raw.replace(/<svg\b([^>]*?)\sviewBox="([^"]*)"/, (x, at, vb) => `<svg x="180" y="${L.C + 8 - 240}" width="240" height="290" viewBox="${vb}" overflow="visible"`);
+  let out = `<defs><clipPath id="shop"><rect x="0" y="0" width="${L.W}" height="${L.H}" rx="18"/></clipPath></defs>`;
+  out += `<rect x="-10" y="-10" width="${L.W + 20}" height="${L.H + 20}" rx="26" fill="#8a5a3a" stroke="${ART.O}" stroke-width="5"/>`;
+  out += `<g clip-path="url(#shop)">${ART.scene(L)}${friend}${ART.bubble(300, L.C - 250, p.orders[0], p.drink, false, 270)}${ART.counter(L)}${ART.urn(L, p.drink, false)}${ART.sink(L)}${ART.cup(300, L.C + 52, p.drink, 0)}</g>`;
+  const surf = (g, deg, f) => { const y = g.yb + (g.yt - g.yb) * f; if (!deg) return y; const t = deg * Math.PI / 180, [lx, ly] = g.lip; return ly - lx * Math.sin(t) + (y - ly) * Math.cos(t); };
+  const jugAt = (k, x, y, deg, amt) => {
+    const g = jugs[k], rot = deg ? ` transform="rotate(${deg} ${g.lip[0]} ${g.lip[1]})"` : "", sy = surf(g, deg, amt / p.caps[k]);
+    return `<g transform="translate(${f1(x)} ${f1(y)})"><defs><clipPath id="c${k}"><path d="${g.cav}"${rot}/></clipPath></defs><g${rot}>${g.back}</g>` +
+      (amt ? `<g clip-path="url(#c${k})"><rect x="-260" width="520" y="${f1(sy)}" height="520" fill="${D.c}"/><rect x="-260" width="520" y="${f1(sy)}" height="7" fill="${D.top}"/></g>` : "") + `<g${rot}>${g.front}</g></g>`;
+  };
+  p.caps.forEach((c, k) => {
+    const amt = k === i ? ai : k === j ? aj : a[k];
+    out += `<g><rect x="${L.slots[k] - 50}" y="${L.tagY}" width="100" height="42" rx="21" fill="${ART.CREAM}" stroke="${ART.O}" stroke-width="4"/><text x="${L.slots[k]}" y="${L.tagY + 31}" text-anchor="middle" font-family="Fredoka, sans-serif" fill="#4a2f1c"><tspan font-weight="700" font-size="30">${Math.round(amt)}</tspan><tspan font-weight="500" font-size="22" fill="#7a5a44">/${c}</tspan></text></g>`;
+  });
+  p.caps.forEach((c, k) => { if (k !== i) out += jugAt(k, L.slots[k], L.base, 0, k === j ? aj : a[k]); });
+  const g = jugs[i], gj = jugs[j], lip = [L.slots[j] - 6, L.base - gj.T - 30];
+  out += jugAt(i, lip[0] - g.lip[0], lip[1] - g.lip[1], 62, ai);
+  out += ART.stream(lip[0], lip[1], lip[0], L.base + surf(gj, 0, aj / p.caps[j]), p.drink);
+  const b = document.getElementById("board");
+  b.setAttribute("viewBox", `-14 ${L.C - 310} ${L.W + 28} ${L.H - L.C + 324}`);
+  b.innerHTML = out;
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { document.title = "ready"; });
+})();
+</script>
+</body>
+</html>

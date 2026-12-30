@@ -62,6 +62,7 @@ window.ARCADE_ADDED = {
   "raindrop-run": "2026-12-29",   // RAINDROP RUN
   "tide-pools": "2026-12-29",   // TIDE POOLS
   "paper-plane-post": "2026-12-29",   // PAPER PLANE POST
+  "just-a-splash": "2026-12-29",   // JUST A SPLASH
   "trail-ride": "2026-12-28",
 };
 
@@ -162,6 +163,7 @@ window.ARCADE_KIND = {
   "raindrop-run": "Water routing",   // RAINDROP RUN
   "tide-pools": "Tide route planning",   // TIDE POOLS
   "paper-plane-post": "Paper plane flinging",   // PAPER PLANE POST
+  "just-a-splash": "Pouring logic",   // JUST A SPLASH
 };
 
 // PLACE: where each game lives in the arcade town (town.html, Jaime approved 2026-12-23). Every game on the shelf
@@ -193,6 +195,7 @@ window.ARCADE_PLACE = {
   "jazz-jam": "fair",   // JAZZ JAM: the band plays at the Fairground (Jaime, 2026-12-29)
   "cookie-box": "bakery", "double-bubble-frosting": "bakery", "cake-stacks": "bakery", "sweet-sleuth": "bakery", "sunny-slice": "bakery",
   "snug-lunch": "bakery",
+  "just-a-splash": "bakery",   // JUST A SPLASH: the tea shop counter, with Rosie's other tea games
   "spot-of-tea": "bakery", "the-usual": "bakery",   // Rosie's tea shop sits with the other sweet shops (its chocolates are Sweet Sleuth's)
   "hamster-tubes": "cottage", "sock-drawer": "cottage", "yarn-paws": "cottage", "stuffy-sort": "cottage", "picross": "cottage",
   "dress-up": "cottage",
@@ -222,6 +225,7 @@ window.ARCADE_ORDER = [
   "snug-lunch",
   "spot-of-tea",
   "the-usual",
+  "just-a-splash",   // JUST A SPLASH: next to the other tea shop games
   "hamster-tubes",
   "little-lagoons",
   "toy-box",
@@ -843,6 +847,15 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("spotoftea.v1"), n = d && typeof d.count === "number" && d.count > 0 ? Math.floor(d.count) : 0;
       return { stats: [n && `${n} shop${n === 1 ? "" : "s"} tidied`], cont: !!(d && d.cur && typeof d.cur === "object") }; } },
   // The Usual, Please (launched 2026-12-25). Rosie keeps the tea counter in her Strawberry patch, and is on the cover. Saves in theusual.v1: served = cups served, runs.shop = the eight in progress (i = cups done; endless only since 2026-12-27, older saves had runs.day / runs.slow).
+  // JUST A SPLASH (2026-12-29): the classic water-jug puzzle at a tea shop counter. A friend orders an exact number of
+  // cups; fill unmarked jugs from the tap, pour one into another (until it's full or the other is empty) and tip them
+  // out, until one holds exactly the order (Master: two orders in two jugs). Endless, Easy/Medium/Hard/Master. Saves in
+  // just-a-splash-v1: stats = { "<diff>": { served, fewest } } (fewest = served in the fewest pours), games = the order
+  // in play for each difficulty.
+  { id: "just-a-splash", name: "Just a Splash", url: "/just-a-splash/", img: "img/just-a-splash.jpg", saves: ["just-a-splash-"], blurb: "Fill, pour and tip out unmarked jugs to serve exactly what each friend orders at the tea shop counter.", color: "#ebc2c6", tags: ["puzzle"],
+    read: (s) => { const d = s.json("just-a-splash-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
+      const n = st.reduce((a, x) => a + (x.served | 0), 0), f = st.reduce((a, x) => a + (x.fewest | 0), 0);
+      return { stats: [n && `${n} served`, f && `${f} in the fewest pours`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.path) && g.path.length > 0) }; } },
   { id: "the-usual", name: "The Usual, Please", url: "/the-usual/", img: "img/the-usual.jpg", saves: ["theusual."], blurb: "Find each friend's favourite tea tin on Rosie's shelf of look-alikes, then scoop, pour and steep.", color: "#f2dea6", tags: ["puzzle", "cozy"],
     read: (s) => { const d = s.json("theusual.v1"), n = d && typeof d.served === "number" && d.served > 0 ? Math.floor(d.served) : 0, r = d && d.runs && typeof d.runs === "object" ? d.runs : {};
       return { stats: [n && `${n} cup${n === 1 ? "" : "s"} served`], cont: [r.shop, r.day, r.slow].some((x) => x && typeof x === "object" && x.i % 8 > 0) }; } },
