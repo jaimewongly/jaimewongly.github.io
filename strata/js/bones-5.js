@@ -261,11 +261,13 @@
       (k) => teeth(k, 195, 58.6, 218, 57.8, 1.3, 1) +
         // the crest: a tall, thin, rounded half-dish of hollow bone (like a cassowary's), rising from the top of the snout
         // and leaning back over the eyes; the nose passages loop up through it, and its rim is thicker bone
-        // the head and crest in one outline: the snout's top sweeps up into the crest, a tall thin rounded half-dish of
-        // hollow bone (like a cassowary's) over the eyes; the nose passages loop up through it
-        shape(k, "M186 60C181 56 181 46 187 41C186 28 193 15 206 11C219 8 228 14 230 24C232 32 234 40 241 45.6C247 46.4 252 50 252 55.4C252 60 248 62.4 243 62L224 60.4L198 61C192 61.2 188 61 186 60Z") +
-        `<path d="M190 37C190 27 196 18 206 14.6" fill="none" stroke="${k.bone2}" stroke-width="2.4" stroke-linecap="round"/>` +
-        `<path d="M237 50Q229 41 226.6 29Q223 18 213 19Q205 22 207 32Q209 40 216 44" fill="none" stroke="${k.hole}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>` +
+        // the crest: a tall, thin, rounded half-disc of hollow bone (like a cassowary's) standing on top of the skull,
+        // its front edge sweeping up from the snout; the eye and jaw sit below it and the duckbill reaches out in front.
+        // The nose passages loop up through it.
+        shape(k, "M199 44C196 31 200 17 211 11.6C221 7 230 13 232 23C233.4 31 236 38 241 46Z") +
+        `<path d="M201.4 38C200.4 29 204 19.4 211.6 15.4" fill="none" stroke="${k.bone2}" stroke-width="2.2" stroke-linecap="round"/>` +
+        `<path d="M236 46Q229.6 38 228 28Q225.6 18.6 217 19Q209.6 21 210.6 30Q211.6 38 218 43" fill="none" stroke="${k.hole}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>` +
+        shape(k, "M182 50C182 43.4 189 40.4 198 40.6L214 42.6C222 44 228 46 234 48L242 47.6C249 47.6 252 51 252 55.4C252 60 248 62.4 243 62L224 60.4L198 61C188 61.4 182 57 182 50Z") +
         shape(k, "M234 48L242 47.6C249 47.6 252 51 252 55.4C252 60 248 62.4 243 62L234 61.2C238 57 238 52 234 48Z", k.bone2) +
         shadeLine(k, "M187 55.4Q204 58.4 222 56.8") + suture(k, "M206 44Q208 49 205 54") +
         socket(k, 197, 48, 3.8, 4.2) + hole(k, 230, 52, 2.4, 1.3, 8) + hole(k, 186, 49, 2, 3), 188, 59)),
