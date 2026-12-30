@@ -5,6 +5,8 @@
  * plant for the museum Conservatory, in the one shared plant book (house/js/plant-reward.js: plants.found). For B. */
 (function () {
   "use strict";
+  // ?burst=new: the new climax burst on trial (a swirl of whole sakura and petals); read once at load, old poof by default
+  const NEW_BURST = /[?&]burst=new(&|$)/.test(location.search);
   const SVGNS = "http://www.w3.org/2000/svg";
   const STORE = "hanagrams-v1", MARKS = "cozy.colour-marks";
   const $ = (id) => document.getElementById(id);
@@ -390,6 +392,10 @@
     const t1 = plan.climax - plan.drift, BURST = Math.round(N * 0.5);
     const pool = Array.from({ length: N }, (_, k) => {
       const size = 9 + r() * 9, deep = k % 3 === 0, spin = (r() - .5) * 540, ph = r() * 6.28;
+      if (k < BURST && NEW_BURST) {   // the new burst: whole flowers and petals spiral out of the heart in three arms
+        const arm = k % 3, v = 220 + r() * 680, flower = k % 3 === 1;
+        return { burst: true, swirl: true, ts: t1 + r() * 0.08, x0: cx, y0: cy, a0: arm * 2.094 + (r() - .5) * 0.3, v, wob: 0, ph, spin: spin * 0.8, size: flower ? 17 + r() * 8 : size + 3, deep, flower };
+      }
       if (k < BURST) {   // the burst: out of the heart, fast, slowing, then falling
         const a = r() * 6.283, v = 380 + r() * 520;
         return { burst: true, ts: t1 + r() * 0.12, x0: cx, y0: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, wob: 10 + r() * 20, ph, spin: spin * 1.6, size, deep };
@@ -397,7 +403,7 @@
       const ts = t1 * Math.pow(r(), 0.55), top = r() < 0.45;   // more and more of them as the climax nears
       return { ts, x0: top ? r() * w * 0.8 : -30, y0: top ? -30 : -40 + r() * h * 0.8, vx: w * (0.24 + r() * 0.16) * 1.25, vy: h * (0.05 + r() * 0.1) * 1.25 + (top ? 40 : 0), wob: 20 + r() * 40, ph, spin, size, deep };
     });
-    svg.innerHTML = pool.map((q) => `<g class="sp" display="none"><g transform="scale(${n(q.size / 9)})">${ART.loosePetal(0, 0, 9, 0, q.deep ? ART.C.pet2 : ART.C.pet, 1.3)}</g></g>`).join("");
+    svg.innerHTML = pool.map((q) => `<g class="sp" display="none">${q.flower ? ART.blossom(0, 0, q.size * 0.62, 0, { lw: 1.3, deep: q.deep }) : `<g transform="scale(${n(q.size / 9)})">${ART.loosePetal(0, 0, 9, 0, q.deep ? ART.C.pet2 : ART.C.pet, 1.3)}</g>`}</g>`).join("");
     const els = [...svg.querySelectorAll(".sp")], t0 = performance.now(), secs = plan.end - plan.drift;
     const fade = svg.animate([{ opacity: 1 }, { opacity: 1, offset: (plan.climax + 0.9 - plan.drift) / secs }, { opacity: 0 }], { duration: secs * 1000, fill: "forwards" });
     if (show) show.anims.push(fade);
@@ -408,7 +414,10 @@
         const q = pool[k], tt = t - q.ts;
         if (tt < 0) { e.setAttribute("display", "none"); return; }
         let x, y;
-        if (q.burst) { const d = (1 - Math.exp(-2.4 * tt)) / 2.4; x = q.x0 + q.vx * d + Math.sin(tt * 3 + q.ph) * q.wob * Math.min(1, tt); y = q.y0 + q.vy * d + 70 * tt * tt; }
+        if (q.swirl) {   // a spiral arm: the farther out, the further round (so the arms keep their curl), and the whole swirl turns
+          const d = (1 - Math.exp(-2.2 * tt)) / 2.2, rad = q.v * d, a = q.a0 + rad / 140 + d * 2.6;
+          x = q.x0 + Math.cos(a) * rad; y = q.y0 + Math.sin(a) * rad + 55 * tt * tt;
+        } else if (q.burst) { const d = (1 - Math.exp(-2.4 * tt)) / 2.4; x = q.x0 + q.vx * d + Math.sin(tt * 3 + q.ph) * q.wob * Math.min(1, tt); y = q.y0 + q.vy * d + 70 * tt * tt; }
         else { x = q.x0 + q.vx * tt; y = q.y0 + q.vy * tt + Math.sin(tt * 2.7 + q.ph) * q.wob; }
         if (x < -30 || x > w + 30 || y > h + 30) { e.setAttribute("display", "none"); return; }
         e.setAttribute("display", "inline"); e.setAttribute("transform", `translate(${n(x)} ${n(y)}) rotate(${n(q.spin * tt + q.ph * 50)})`);
