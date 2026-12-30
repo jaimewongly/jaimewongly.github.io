@@ -215,6 +215,7 @@ const CTHEME = {
   "snail-mail": { w: "#d3e7c6", i: "#b9dea1", m: lay("snail", "leaf") },   // card #cbe0bd
   "orbit-cipher": { w: "#c9d7ed", i: "#a2bbe6", m: lay("planet", "spark") },   // card #c9d5e8
   "shunting-yard": { w: "#c9e1ee", i: "#a1d0e8", m: lay("wagon", "tree") },   // card #bdd8e5
+  "vine-weaver": { w: "#ddab92", i: "#d98e68", m: lay("leaf", "sprout") },   // card #d6a78f
   "rain-garden": { w: "#c7dfef", i: "#9fccea", m: lay("raindrop", "flower") },   // card #c0d8e8
   "garden-strands": { w: "#d2e7c1", i: "#badf9a", m: lay("sprout", "flower") },   // card #cbe1b7
   "tide-pools": { w: "#f0dfc1", i: "#edcd97", m: lay("shell", "fish") },   // card #e9d6b4
@@ -636,6 +637,7 @@ if (C === "hive-five") {
 //   paper-plane-post boards/paper-plane-post.png: from paper-plane-post/tools/cover-board.html (Rooftops 3, the Glider riding the warm wind up to the open window), 316 high at x 290
 //   hanagrams      boards/hanagrams.png: from hanagrams/tools/cover-board.html (a Medium flower part way, two words green, on its blossom mat), 318 high at x 287
 //   strata         boards/strata.png: a fresh Medium cliff from the game at the lantern-lit cave dig (render_covers.py GAME_BOARDS), 330 high at x 292
+//   vine-weaver    boards/vine-weaver.png: from vine-weaver/tools/cover-board.html (a Medium 5x6 trellis, the vine two thirds of the way, the bud waiting), 330 high at x 292
 //   just-a-splash  boards/just-a-splash.png: from just-a-splash/tools/cover-board.html (a Medium tea order part way, a big pour from one jug into another, Capy at the counter), 330 high at x 292
 //   clockwork-workshop boards/clockwork-workshop.png: from clockwork-workshop/tools/cover-board.html (a small Medium wall, two gears still to place), 318 square at x 287
 const NEWER = { "marble-run": [330, 270, 25], "stained-glass": [330, 270, 30, "shaped"], "jazz-jam": [392, 318, 26],
@@ -651,6 +653,7 @@ const NEWER = { "marble-run": [330, 270, 25], "stained-glass": [330, 270, 30, "s
   "trench-lights": [330, 292, 26],
   "strata": [330, 292, 26],
   "just-a-splash": [330, 292, 26],
+  "vine-weaver": [330, 292, 26],
   "hanagrams": [318, 287, 34, "shaped"] };
 const INK = O, LEAD = "#1f1a22";
 // a little four-colour pane of stained glass, held up in the friend's right paw (closet units)
@@ -804,6 +807,16 @@ if (NEWER[C]) {
         `<path d="M40 40C44 0 90 -30 140 -26C176 -22 196 4 192 34C182 22 168 22 160 32C150 18 132 18 124 30C112 16 92 16 84 30C74 18 52 20 40 40Z" fill="${L}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>` +
         `<path d="M48 34C80 -4 130 -16 184 24" fill="none" stroke="${LD}" stroke-width="4" stroke-linecap="round"/><path d="M84 8L90 26M112 -4L120 22M142 -6L148 20M166 6L168 24" stroke="${LD}" stroke-width="3" stroke-linecap="round"/>`;
       castArt(CAST.gator.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/(<svg[^>]*>)/, "$1" + held));
+    } else if (C === "vine-weaver") {
+      // Leelee, bare, holding up a little terracotta pot in her right paw with a young vine curling out of it (the game's own
+      // heart leaves and coral bud, drawn with the house plant kit)
+      await load(CODE + "house/js/sea-kit.js"); await load(CODE + "house/js/plant-kit.js"); await load(CODE + "vine-weaver/js/art.js");
+      const K = PLANT_KIT.hand({}), Gr = PLANT_KIT.G, pot = K.pot(0, -6, 30, 24, "terracotta");
+      const vine = [[-2, -6], [3, -20], [-5, -32], [1, -46], [8, -52]];
+      const held = `<g transform="translate(166 190) rotate(-6) scale(1.8)">` + pot.soil + K.stem(vine, 4.4, 3, "#5f8a45", { band: "#7ea95a" }) +
+        VW_ART.heartLeaf([2, -18], -10, 13, Gr.leaf) + VW_ART.heartLeaf([-4, -31], -160, 12, Gr.deep) + VW_ART.heartLeaf([1, -44], -20, 10, Gr.lime) +
+        K.petal([8, -52], -70, 13, 4.6, "#e0684a", { shape: "lance", band: "#f0946a" }) + pot.front + `</g>`;
+      castArt(CAST.leelee.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "hanagrams") {
       // Rosie (or ?buddy=), bare, holding up a little sprig of cherry blossom in her right paw (the game's own blossoms)
       await load(CODE + "hanagrams/js/art.js");

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Vine Weaver: puzzle check</title>
+<style>body { font: 14px/1.4 system-ui, sans-serif; margin: 20px; } pre { white-space: pre-wrap; }</style></head>
+<body>
+<h1>Vine Weaver: puzzle check</h1>
+<p>Makes trellises at every difficulty and proves each one with a second, separate solver: a plain search over every
+path from the pot that visits each peg once along the slats, turning at every knot and saving the bud for last (pruned
+only by "the pegs left must still join up"), which must find exactly one that ends on the bud, and that one must be the puzzle's own answer.
+It also checks the answer itself: every step along a slat, no peg twice, a turn at every knot. Add <code>?n=100</code> to
+choose how many per difficulty.</p>
+<pre id="out">running...</pre>
+<script src="../js/gen.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), N = +q.get("n") || 40;
+  const out = document.getElementById("out"), lines = [];
+  // the independent solver: every Hamiltonian path from start, checked against the rules only at the end
+  function brute(p) {
+    const { C, R, start, end } = p, n = C * R;
+    const gap = new Set(p.gaps.map(([a, b]) => Math.min(a, b) + "-" + Math.max(a, b)));
+    const nb = (i) => { const r = Math.floor(i / C), c = i % C, L = [];
+      if (r > 0) L.push(i - C); if (r < R - 1) L.push(i + C); if (c > 0) L.push(i - 1); if (c < C - 1) L.push(i + 1);
+      return L.filter((j) => !gap.has(Math.min(i, j) + "-" + Math.max(i, j))); };
+    const knots = new Set(p.knots), used = new Array(n).fill(false), path = [start];
+    const sols = [];
+    const dir = (a, b) => (b - a === 1 || a - b === 1 ? "h" : "v");
+    const rulesOk = (pt) => {
+      if (pt[pt.length - 1] !== end) return false;
+      for (let i = 1; i < pt.length - 1; i++) if (knots.has(pt[i]) && dir(pt[i - 1], pt[i]) === dir(pt[i], pt[i + 1])) return false;
+      return !knots.has(start) || dir(start, pt[1]) === "h";   // the vine arrives at the first peg going up
+    };
+    const joined = (h, left) => {   // are the free pegs all reachable from the tip?
+      if (!left) return true;
+      const seen = new Set([h]), st = [h]; let got = 0;
+      while (st.length) { const v = st.pop(); for (const u of nb(v)) if (!used[u] && !seen.has(u)) { seen.add(u); got++; st.push(u); } }
+      return got === left;
+    };
+    let steps = 0;
+    (function go(h, left) {
+      if (sols.length > 1 || ++steps > 5e7) return;
+      if (!left) { if (rulesOk(path)) sols.push(path.slice()); return; }
+      for (const u of nb(h)) {
+        if (used[u]) continue;
+        if (u === end && left > 1) continue;   // the bud is the last peg
+        if (path.length > 1 && knots.has(h) && dir(path[path.length - 2], h) === dir(h, u)) continue;   // turn at a knot
+        used[u] = true; path.push(u);
+        if (joined(u, left - 1)) go(u, left - 1);
+        path.pop(); used[u] = false;
+      }
+    })((used[start] = true, start), n - 1);
+    return { n: sols.length, sol: sols[0], steps };
+  }
+  function answerOk(p) {
+    const { C, sol } = p, n = p.C * p.R;
+    if (sol.length !== n || new Set(sol).size !== n || sol[0] !== p.start || sol[n - 1] !== p.end) return "not every peg once";
+    const gap = new Set(p.gaps.map(([a, b]) => Math.min(a, b) + "-" + Math.max(a, b)));
+    for (let i = 1; i < n; i++) {
+      const a = sol[i - 1], b = sol[i], d = Math.abs(a - b);
+      if (!(d === C || (d === 1 && Math.floor(a / C) === Math.floor(b / C)))) return "a step off the slats";
+      if (gap.has(Math.min(a, b) + "-" + Math.max(a, b))) return "a step over a gap";
+    }
+    return "";
+  }
+  let bad = 0;
+  for (const diff of ["easy", "medium", "hard"]) {
+    const t0 = performance.now(); let worst = 0, ks = [], gs = [], fails = 0, maxSteps = 0;
+    for (let i = 0; i < N; i++) {
+      const seed = (i * 2654435761 + diff.length * 977) >>> 0, t1 = performance.now();
+      const p = VW_GEN.make(diff, seed);
+      worst = Math.max(worst, performance.now() - t1);
+      if (!p) { fails++; lines.push(`FAIL ${diff} seed ${seed}: no puzzle`); continue; }
+      ks.push(p.knots.length); gs.push(p.gaps.length);
+      const why = answerOk(p);
+      if (why) { bad++; lines.push(`BAD ${diff} seed ${seed}: the answer has ${why}`); continue; }
+      const b = brute(p); maxSteps = Math.max(maxSteps, b.steps);
+      if (b.n !== 1) { bad++; lines.push(`BAD ${diff} seed ${seed}: ${b.n} answers`); continue; }
+      if (b.sol.join() !== p.sol.join()) { bad++; lines.push(`BAD ${diff} seed ${seed}: the one answer isn't the puzzle's own`); }
+    }
+    const avg = (a) => a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : "-";
+    lines.push(`${diff} ${VW_GEN.SIZES[diff].C}x${VW_GEN.SIZES[diff].R}: ${N} made, ${fails} failed; knots avg ${avg(ks)} (${Math.min(...ks)}-${Math.max(...ks)}), gaps avg ${avg(gs)}; slowest make ${worst.toFixed(0)} ms; brute force up to ${maxSteps} steps; ${((performance.now() - t0) / 1000).toFixed(1)} s`);
+  }
+  lines.push(bad ? `${bad} BAD` : "ALL GOOD: every trellis has exactly one answer, and it's the puzzle's own.");
+  out.textContent = lines.join("\n");
+  document.title = bad ? "BAD" : "ALL GOOD";
+})();
+</script>
+</body>
+</html>
