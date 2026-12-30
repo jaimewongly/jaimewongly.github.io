@@ -386,9 +386,11 @@
   function stopDances() { Object.keys(dances).forEach((id) => { const q = dances[id]; cancelAnimationFrame(q.raf); q.stop(); delete dances[id]; }); }
   function dinoDance(sc, id) {
     if (drop || dances[id]) return;
-    const g = sc.querySelector(`.md-sk[data-set="${id}"]`), st = D.dinos().find((q) => q.id === id); if (!g || !st) return;
+    // a Hoodoo Digs skeleton (.md-sk), or one in the Strata wing (.ms-sk), which dances the same way
+    const g = sc.querySelector(`.md-sk[data-set="${id}"]`) || sc.querySelector(`.ms-sk[data-set="${id}"]`);
+    const st = D.dinos().find((q) => q.id === id) || (D.strata ? D.strata().find((q) => q.id === id) : null); if (!g || !st) return;
     const still = calm(), b = g.getBBox(), cx = b.x + b.width / 2, foot = b.y + b.height;
-    const sp = MD.SPOT[id], k = sp ? sp[1] / 240 : 1, sh = (id === "brachio" ? 146 : 130) * k;   // the skeleton's height, the Brachiosaurus without his long neck
+    const sp = MD.SPOT[id], k = sp ? sp[1] / 240 : 1, sh = sp ? (id === "brachio" ? 146 : 130) * k : b.height;   // the skeleton's height, the Brachiosaurus without his long neck
     const jaw = g.querySelector("g.fd-jaw"), mjaw = g.querySelector("mask g[data-hx]");   // the jaw, and its copy in the bone texture's mask
     const hinge = jaw ? `${jaw.dataset.hx} ${jaw.dataset.hy}` : "0 0";
     const set = (y, r, open) => { g.setAttribute("transform", y || r ? `translate(0 ${(-y).toFixed(2)}) rotate(${r.toFixed(2)} ${cx.toFixed(1)} ${foot.toFixed(1)})` : "");
@@ -811,7 +813,7 @@
       const starts = {}; let k0 = sea.length; deep.forEach((g, j) => { if (g.length) starts[k0] = zones[j].name; k0 += g.length; });
       const sub = (k) => `<h3 class="mu-section mu-sub">${esc(starts[k])}</h3>`;
       head = (k) => k === 0 && sea.length ? `<h2 class="mu-section">Sea friends<small> from Two by Two</small></h2>`
-        : k === sea.length && starts[k] ? `<h2 class="mu-section">Deep-sea friends<small> from Trench Lights</small></h2>${sub(k)}` : starts[k] ? sub(k) : "";
+        : k === sea.length && starts[k] ? `<h2 class="mu-section">Sea friends<small> from Trench Lights</small></h2>${sub(k)}` : starts[k] ? sub(k) : "";
       if (firstDeep < 0) head = () => "";
     }
     if (R.kind === "fossil") {   // the dinosaurs piece by piece, then the fossils and gems, each under its heading
@@ -824,7 +826,7 @@
       head = (k) => k === 0 && got.length ? `<h2 class="mu-section">Found</h2>` : k === got.length && not.length ? `<h2 class="mu-section">Not found yet</h2>` : "";
       list = order.map((i) => list[i]); order = list.map((it, i) => i);
     }
-    $("mu-intro").textContent = dc.of ? `${c.got} of ${c.of} sea friends found in ${R.game}, and ${dc.got} of ${dc.of} deep-sea friends in Trench Lights. Tap one to read its plaque.`
+    $("mu-intro").textContent = dc.of ? `${c.got} of ${c.of} sea friends found in ${R.game}, and ${dc.got} of ${dc.of} more from Trench Lights. Tap one to read its plaque.`
       : c.of ? `${c.got} of ${c.of} ${R.things} found in ${R.game}. Tap one to read its plaque.` : "Nothing here just yet.";
     $("mu-grid").innerHTML = order.map((i, k) => { const it = list[i];
       return `${head(k)}<button type="button" class="mu-cell${it.found ? "" : " locked"}${it.deep ? " mu-deep" : ""}" data-i="${i}"><span class="art">${artOf(R.kind, it)}${it.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</span><b>${it.found ? esc(it.name) : "Not found yet"}</b></button>`; }).join("");
@@ -869,7 +871,15 @@
         <p class="fact">${esc(st.line)}</p><ul class="mu-pieces">${st.pieces.map((p) => `<li class="${p.found ? "got" : ""}"><span>${esc(p.name.replace(st.name + " ", "").replace(/^./, (ch) => ch.toUpperCase()))}</span><i>${p.found ? "found" : "not found yet"}</i></li>`).join("")}</ul>
         ${st.got < st.of ? `<p class="fact mu-small">Dig for the rest in Hoodoo Digs.</p>` : ""}${nav(n + 1, sets.length, "dinosaur")}${close}`;
     }
-    const R = ROOMS[route.room], it = list[card.i], bg = it.deep ? ({ open: "#4a7fb2", twilight: "#3a6390", midnight: "#2c4b75", trench: "#3d5478" }[it.zone] || "#3a6390") : { fish: "#cfeaf7", cupcake: "#fff1dc", beetle: "#e7f1cf", fossil: "#f3e3c4" }[R.kind];
+    if (card.type === "strata") {   // a Strata creature (the Strata wing): its skeleton so far, its era, its pieces
+      const sets = D.strata(), n = sets.findIndex((q) => q.id === card.set), st = sets[n]; if (!st) return close;
+      const E = window.STRATA_FINDS && window.STRATA_FINDS.eraOf(st.era);
+      let sk = ""; try { sk = window.STRATA_ART.skeleton(st.id, st.pieces.filter((p) => p.found).map((p) => p.id)); } catch (e) { sk = ""; }
+      return `<div class="art" style="background:#f3e3c4">${sk}</div><p class="eyebrow">${esc(E ? E.name + ", " + E.ago : "")}</p><h2 id="mu-card-h">${esc(st.name)}</h2><span class="from">${st.got} of ${st.of} pieces${st.complete ? " · complete" : ""}</span><span class="flo">${A.ICON.flourish}</span>
+        <p class="fact">${esc(st.line)}</p><ul class="mu-pieces">${st.pieces.map((p) => `<li class="${p.found ? "got" : ""}"><span>${esc(p.name.replace(st.name + " ", "").replace(/^./, (ch) => ch.toUpperCase()))}</span><i>${p.found ? "found" : "not found yet"}</i></li>`).join("")}</ul>
+        ${st.got < st.of ? `<p class="fact mu-small">Dig for the rest in Strata.</p>` : ""}${nav(n + 1, sets.length, "creature")}${close}`;
+    }
+    const R = ROOMS[route.room], it = list[card.i], bg = it.deep ? ({ reef: "#cdebf1", kelp: "#d5eadb", open: "#4a7fb2", twilight: "#3a6390", midnight: "#2c4b75", trench: "#3d5478" }[it.zone] || "#3a6390") : { fish: "#cfeaf7", cupcake: "#fff1dc", beetle: "#e7f1cf", fossil: "#f3e3c4" }[R.kind];
     return `<div class="art${it.found ? "" : " locked"}" style="background:${bg}">${it.deep && DP ? DP.draw(it.id) : artOf(R.kind, it)}${it.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</div>
       <h2 id="mu-card-h">${it.found ? esc(it.name) : "Not found yet"}</h2>${it.found ? `<span class="from">${esc(it.from)}</span>` : ""}<span class="flo">${A.ICON.flourish}</span>
       <p class="fact">${esc(it.found ? it.fact : it.how)}</p>${list.length > 1 ? nav(card.i + 1, list.length, "plaque") : ""}${close}`;
@@ -891,6 +901,7 @@
     if (!card) return;
     if (card.type === "person") { const n = NAMES.length; openCard({ type: "person", name: NAMES[(NAMES.indexOf(card.name) + d + n) % n] }); }
     else if (card.type === "dino") { const sets = D.dinos(), n = sets.length, i = sets.findIndex((q) => q.id === card.set); openCard({ type: "dino", set: sets[(i + d + n) % n].id }); }
+    else if (card.type === "strata") { const sets = D.strata(), n = sets.length, i = sets.findIndex((q) => q.id === card.set); openCard({ type: "strata", set: sets[(i + d + n) % n].id }); }
     else { const n = list.length; openCard({ type: "item", i: (card.i + d + n) % n }); }
   }
 
@@ -960,6 +971,7 @@
     if (el.closest("#mu-more")) { buzz("select"); dinoJump(1); return; }
     const dz = route.room === "dinohall" && !route.all ? el.closest("[data-dance]") : null; if (dz) { dinoDance($("mu-scene"), dz.dataset.dance); return; }
     const dn = el.closest("[data-dino]"); if (dn) { buzz("select"); openCard({ type: "dino", set: dn.dataset.dino }); return; }
+    const sn = el.closest("[data-strata]"); if (sn) { buzz("select"); openCard({ type: "strata", set: sn.dataset.strata }); return; }
     if (el.closest("#mu-jzplay")) { buzz("select"); return; }   // the link opens Jazz Jam
     if (el.closest("#mu-all")) { buzz("select"); go(route.room + "/all"); return; }
     const toy = route.room === "cafe" && !route.all ? el.closest("[data-play]") : null; if (toy) { cafePlay($("mu-scene"), toy.getAttribute("data-play")); return; }
