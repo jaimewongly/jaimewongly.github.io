@@ -707,6 +707,14 @@ def main():
                          ok=False, why=[f"the robot could not check the museum's motion: {str(e)[:160]}"])
             results.append(r)
             print(f"[museum] arcade museum-motion: {'pass' if r['ok'] else 'FAIL ' + '; '.join(r['why'])}", flush=True)
+            try:
+                if b is None: b = cdp.Browser(exe, cfg["cdp_port"] or free_port())
+                r = board_papers(b, base)
+            except Exception as e:
+                r = dict(path="arcade", size="iphone", hook="board-papers", shots=[], nodes=[], frames=None, overflow=0, errors=[], failed=[],
+                         ok=False, why=[f"the robot could not check the notice board: {str(e)[:160]}"])
+            results.append(r)
+            print(f"[board] arcade board-papers: {'pass' if r['ok'] else 'FAIL ' + '; '.join(r['why'])}", flush=True)
     finally:
         if b: b.close()
         if srv: srv.shutdown(); srv.server_close()
@@ -766,6 +774,52 @@ def museum_motion(b, base):
             if e.get("method") == "Runtime.exceptionThrown":
                 x = e["params"]["exceptionDetails"]
                 res["why"].append(f"museum {room}: uncaught " + ((x.get("exception") or {}).get("description") or x.get("text", "?")).split(chr(10))[0][:160])
+    b.cmd("Page.navigate", url=f"{base}/__smoke_blank__"); time.sleep(0.3)
+    b.js("(() => { try { localStorage.clear(); } catch (e) {} return 1; })()")
+    b.take_events()
+    res["ok"] = not res["why"]
+    return res
+
+
+# ---------------------------------------------------------------- the notice board shows every paper
+# 13 papers on one day (2026-12-29) made one tall scroller and Jaime missed Clockwork Workshop's. On the live board
+# (?board=show) and in Re-read the notices, page by page: every news paper (town.js NEW_NEWS) shows exactly once (in
+# Re-read: every one dated on a day the re-read shows), with its own picture and heading, and no page holds more than
+# 4 long papers.
+BOARD_WALK = """(() => { const b = document.getElementById('board'); if (!b) return null; const seen = [], why = [];
+  for (let i = 0; i < 60; i++) { const longs = b.querySelectorAll('.bn-pal').length; if (longs > 4) why.push(`page ${i + 1} has ${longs} long papers`);
+    b.querySelectorAll('.bn-news').forEach((x) => { const a = x.querySelector('a[data-news]'); seen.push({ id: a && a.dataset.news, head: (x.querySelector('b') || {}).textContent, img: x.querySelector('img') ? x.querySelector('img').getAttribute('src') : null }); });
+    const n = b.querySelector('.nb-foot [data-bpage=next]:not([disabled])'); if (!n) break; n.click(); }
+  b.querySelector('[data-bclose]').click(); return { seen, why }; })()"""
+
+
+def board_papers(b, base):
+    res = dict(path="arcade", size="iphone", hook="board-papers", shots=[], nodes=[], frames=None, overflow=0, errors=[], failed=[], why=[])
+    b.cmd("Emulation.setDeviceMetricsOverride", width=390, height=844, deviceScaleFactor=1, mobile=True)
+    b.cmd("Page.navigate", url=f"{base}/__smoke_blank__"); time.sleep(0.5)
+    b.js("(() => { try { localStorage.clear(); } catch (e) {} return 1; })()")
+    b.cmd("Page.navigate", url=f"{base}/arcade/town.html?board=show"); time.sleep(3)
+    news = b.js("window.TOWN_NEWS || null")
+    if not news:
+        res["why"].append("town.js has no window.TOWN_NEWS"); res["ok"] = False; return res
+    by = {n["id"]: n for n in news}
+    def check(where, walk, want):
+        if not walk: res["why"].append(f"{where}: the board did not open"); return
+        res["why"].extend(f"{where}: {w}" for w in walk["why"])
+        ids = [x["id"] for x in walk["seen"] if not str(x["id"]).startswith("auto-")]
+        for i in want:
+            if ids.count(i) != 1: res["why"].append(f"{where}: the {i} paper shows {ids.count(i)} times (want once)")
+        for x in walk["seen"]:
+            n = by.get(x["id"])
+            if n and (x["img"] != n["img"] or x["head"] != n["head"]): res["why"].append(f"{where}: the {x['id']} paper has {x['img']} / {x['head']!r}, not its own")
+    check("live board", b.js(BOARD_WALK), list(by))
+    days = set(d["date"] for d in (b.js("window.townRereadNotes()") or []))
+    b.js("(window.townReread(), 1)"); time.sleep(0.5)
+    check("re-read", b.js(BOARD_WALK), [n["id"] for n in news if n["date"] in days])
+    for e in b.take_events():
+        if e.get("method") == "Runtime.exceptionThrown":
+            x = e["params"]["exceptionDetails"]
+            res["why"].append("board: uncaught " + ((x.get("exception") or {}).get("description") or x.get("text", "?")).split(chr(10))[0][:160])
     b.cmd("Page.navigate", url=f"{base}/__smoke_blank__"); time.sleep(0.3)
     b.js("(() => { try { localStorage.clear(); } catch (e) {} return 1; })()")
     b.take_events()

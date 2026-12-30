@@ -1,6 +1,6 @@
 /* Teacup Cryptics: cosy, flat, warm. Outline brown #7a4e32, no gradients or gloss. */
 :root {
-  --bg: #fcebd9;   /* glow-up 7: the tea room's apricot wall */
+  --bg: #eba896;   /* glow-up 8: the tea room's terracotta-rose wall (was a pale apricot) */
   --paper: #fffaf3;
   --ink: #5b3a26;
   --ink-soft: #8a6650;
@@ -46,6 +46,7 @@ button:disabled { cursor: default; }
    print of teacups and sprigs, shelves of house china and books in open wall only, a celadon wainscot with arched
    panels, and a floor where there's room. On phones and standing iPads the keys are the wainscot. */
 #room { position: absolute; left: 0; top: 0; width: 100%; height: 0; display: block; z-index: -1; pointer-events: none; }
+#headRoom { position: absolute; left: 0; top: 0; display: block; pointer-events: none; z-index: 0; }   /* glow-up 8: the header's print and bunting */
 
 /* ---------- house header: the shared house title plate (css/house-frame.css) ---------- */
 .top {
@@ -54,8 +55,8 @@ button:disabled { cursor: default; }
 }
 @media (min-width: 700px) { .top { padding-top: max(4px, calc(env(safe-area-inset-top) + min(9px, env(safe-area-inset-top) * 100))); } }
 .top .hf {
-  --hf-title: #c95f86; --hf-tag: var(--ink-soft); --hf-icon: var(--ink); --hf-shadow: #ecd3bd;
-  padding-bottom: 10px;
+  --hf-title: #c95f86; --hf-tag: var(--ink-soft); --hf-icon: var(--ink); --hf-shadow: #cc8a74;
+  padding-bottom: 10px; position: relative; z-index: 1;
 }
 .top .hf-plate { cursor: pointer; }
 .top .hf-orn { width: 40px; height: 40px; left: -24px; top: -24px; }
@@ -149,7 +150,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 12px; }
 }
 .clue-nav svg { width: 20px; height: 20px; fill: none; stroke: var(--ol); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .clue-now {
-  border: 2.5px solid var(--ol); border-radius: 14px; background: var(--peach-soft);
+  border: 2.5px solid var(--ol); border-radius: 14px; background: #fff1c9;   /* glow-up 8: a butter clue card */
   text-align: left; padding: 6px 12px; min-height: 52px; display: flex; align-items: center; gap: 8px;
   font-size: 16px; line-height: 1.3;
 }
@@ -206,6 +207,9 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 12px; }
   border: 2.5px solid var(--ol); background: var(--paper); font-weight: 800; font-size: 15px;
 }
 .tool-main { background: var(--mint); }
+#checkBtn { background: var(--butter); }   /* glow-up 8: the tools are a set of tea-room colours */
+#revealBtn { background: var(--peach); }
+#hintBtn { background: #d3e5f1; }
 .tool:disabled { opacity: 1; background: #e6f2e6; border-color: #cbb5a5; color: #b9a191; }   /* faded but solid: the wall never shows through */
 .tool:disabled .ico { opacity: 0.45; }
 .menu-wrap { position: relative; }
@@ -276,7 +280,7 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
   .has-kb .play-wrap { flex: 1; min-height: 0; }
   .has-kb .lists { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
   /* the clue lists sit on a cream card, so they read the same over the wall */
-  .lists { background: var(--paper); border: 2.5px solid var(--ol); border-radius: 16px; padding: 4px 6px 2px; }
+  .lists { background: #fff5e2; border: 2.5px solid var(--ol); border-radius: 16px; padding: 4px 6px 2px; }
   .lists .list-col h3 { margin-bottom: 2px; }
   .has-kb .play-wrap { padding-bottom: 6px; }
   .has-kb #play { padding-top: 8px; }
@@ -323,7 +327,7 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
   .key { height: 38px; }
 }
 @media (max-width: 899px) and (max-height: 620px) and (orientation: portrait) {
-  .has-kb .lists { background: none; border: 0; padding: 0; }   /* too short for the clue card: the lists sit as before */
+  .has-kb .lists { border: 0; padding: 0 4px; border-radius: 12px; }   /* too short for the clue card's border: the lists keep its colour, no extra height, so they read the same over the papered wall */
   .has-kb .grid-box { padding: 2px; border-width: 2px; }
 }
 
@@ -333,7 +337,7 @@ mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1p
   .board-col { flex: none; }
   .lists {
     width: 400px; grid-template-columns: 1fr 1fr; max-height: calc(100vh - 110px); overflow-y: auto;
-    background: var(--paper); border: 2.5px solid var(--ol); border-radius: 18px; padding: 14px;
+    background: #fff5e2; border: 2.5px solid var(--ol); border-radius: 18px; padding: 14px;
   }
   #play { padding-top: 18px; }
 }

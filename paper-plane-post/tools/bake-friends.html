@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Paper Plane Post · bake the friends</title>
+<style>body{font-family:system-ui,sans-serif;margin:16px;color:#5a4636;background:#fffaf3}textarea{width:100%;height:200px;font:11px monospace}.row{display:flex;flex-wrap:wrap;gap:8px}.row div{width:90px;font-size:12px}</style>
+</head>
+<body>
+<h1>Bake the friends</h1>
+<p>Draws the friends who wait at the windows the way the Dress-Up Closet draws them (their usual look, empty paws), so the
+game doesn't load the whole closet. Serve the repo, open this page in a private window (no saved outfits), and copy the
+text below over <code>js/friends.js</code>. Re-bake after a closet redraw. The list is every <code>friend:</code> in js/levels.js.</p>
+<div class="row" id="look"></div>
+<textarea id="out" readonly>Loading the closet...</textarea>
+<script src="../js/levels.js"></script>
+<script>
+  const IDS = [...new Set(PPP_LEVELS.flatMap((n) => n.deliveries.map((d) => d.friend)))];
+  const s = document.createElement("script"); s.src = "../../dress-up/js/visit.js";
+  s.onload = () => COZY_VISIT.ready.then(() => {
+    const raw = localStorage.getItem("cozy.wardrobe"), w = { v: 2 }; for (const k of IDS) w[k] = { hand: "none" };
+    localStorage.setItem("cozy.wardrobe", JSON.stringify(w));
+    const art = {}; for (const k of IDS) art[k] = COZY_VISIT.drawFriend(k).replace(/\s+/g, " ");
+    if (raw === null) localStorage.removeItem("cozy.wardrobe"); else localStorage.setItem("cozy.wardrobe", raw);
+    document.getElementById("look").innerHTML = IDS.map((k) => `<div>${art[k]}<br>${k}</div>`).join("");
+    document.getElementById("out").value =
+      "// The friends at the windows as the Dress-Up Closet draws them (their usual look, empty paws), baked from\n" +
+      "// ../dress-up/js/visit.js by tools/bake-friends.html. Re-bake after a closet redraw.\n" +
+      "window.PPP_FRIENDS = " + JSON.stringify(art) + ";\n";
+    document.title = "baked";
+  });
+  document.head.appendChild(s);
+</script>
+</body>
+</html>

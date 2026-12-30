@@ -30,7 +30,7 @@ T = {
   "circuit-trace": (168, 'lay("chip", "pad")', (36, 84), (40, 80)),
   "fish-tanks":      (196, 'lay("fish", "bubble")', (58, 84), None),
   "hive-five":       (46,  '[["flower", 36, 38, 0, .9], ["spark", 110, 34, 0, .8], ["dot", 74, 76], ["flower", 108, 108, 20, .8], ["spark", 38, 114, 0, .7]]', {"w": "#f7e3a8", "i": "#efd087", "T": 150}, (85, 80)),
-  "teacup-cryptics": (338, 'lay("cup", "tile")', (64, 89), (58, 86)),
+  "teacup-cryptics": (3,   'lay("cup", "leaf")', (60, 79), (50, 81)),   # glow-up 8: the terracotta-rose tea-room wall (3, kept 20+ deg from Sweet Sleuth)
   "sweet-sleuth": (24,  'lay("bonbon", "star")', (52, 85), (50, 82)),
   "little-constellations": (262, '[["spark", 32, 34, 0, 1], ["dot", 98, 26, 0, 1, "g"], ["star", 104, 96, 12, .8], ["dot", 30, 108], ["spark", 70, 70, 0, .55, "g"], ["dot", 120, 58, 0, .7]]', {"w": "#7a6caa", "i": "#887bb6", "g": "#a397cc", "T": 140, "dark": 1}, (45, 85)),
   "sparkle-swap":    (226, 'lay("gem", "spark")', (62, 88), (50, 84)),
@@ -85,6 +85,7 @@ T = {
   "shunting-yard":   (84,  'lay("wagon", "dot")', (42, 84), (38, 80)),   # the yard's meadow green (its freight cars on the wallpaper)
   "rain-garden":     (204, 'lay("raindrop", "flower")', (56, 86), (46, 83)),   # the rain-washed sky over the garden (the green plot pops on it)
   "tide-pools":      (38,  'lay("shell", "fish")', (62, 85), (55, 81)),   # the warm beach sand round the rock pools (the teal sea pops on it)
+  "paper-plane-post": (24, 'lay("plane", "cloud")', (72, 86), (66, 84)),   # the warm peach of the Fair sky and the post office's coral (the blue street pops on it)
   "music-box":       (182, 'lay("note", "dot")', (40, 84), (38, 82)),   # the teal velvet wall, washed light (the walnut box and brass drum pop on it)
   "clockwork-workshop": (12, 'lay("gear", "dot")', {"w": "#6a2c35", "i": "#86414b", "g": "#b87a3e", "T": 136, "dark": 1}, (40, 82)),   # the clockmaker's claret wallpaper with its gears (2026-12-29 art pass; the tan pegboard and brass pop on it)
 }
