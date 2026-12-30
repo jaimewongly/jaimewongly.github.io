@@ -1043,7 +1043,7 @@
       N["gift-medal"] = `<path d="M84,158 L96,180 H104 L116,158 L108,157 L100,172 L92,157 Z" fill="#7f6aa8" ${ol(2.2)}/><path d="M88,158 L98,177 M112,158 L102,177" stroke="#e8bd4f" stroke-width="1.4"/>` +
         `<circle cx="100" cy="187" r="10" fill="#f2c94c" ${ol(2.4)}/><circle cx="100" cy="187" r="7" fill="none" stroke="#d9a93a" stroke-width="1.4"/>` +
         `<path d="M94.6,190 L93.8,183 L97.4,186 L100,181.6 L102.6,186 L106.2,183 L105.4,190 Z" fill="#e0a83a" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/><circle cx="100" cy="188.2" r="1" fill="#ef7f8f"/>`;
-      // Lenteja: a cameo brooch on a rose velvet ribbon: a cream cat's head on rose, in a gold beaded frame
+      // Lenteja: a cameo choker, a rose velvet ribbon with a cameo: a cream cat's head on rose, in a gold beaded frame
       N["gift-cameo"] = `<path d="M70,158 Q100,184 130,158" fill="none" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M70,158 Q100,184 130,158" fill="none" stroke="#e79aa6" stroke-width="4" stroke-linecap="round"/>` +
         `<ellipse cx="100" cy="178" rx="8.6" ry="10.4" fill="#e8bd4f" ${ol(2.2)}/>` + [...Array(14)].map((_, i) => { const a = i * Math.PI / 7; return `<circle cx="${(100 + Math.cos(a) * 7.4).toFixed(1)}" cy="${(178 + Math.sin(a) * 9.2).toFixed(1)}" r=".8" fill="#c99a3a"/>`; }).join("") +
         `<ellipse cx="100" cy="178" rx="5.8" ry="7.4" fill="#d9707e" ${ol(1.4)}/>` +
@@ -1128,9 +1128,12 @@
           `<rect x="172" y="173" width="7" height="6" rx="1.6" fill="#f6ead0" ${ol(1.6)}/><rect x="182" y="174" width="7" height="6" rx="1.6" transform="rotate(14 185.5 177)" fill="#f6ead0" ${ol(1.6)}/>` +
           `<path d="M181,168 C177,163 185,160 181,154" fill="none" stroke="#e9e1d6" stroke-width="2.6" stroke-linecap="round"/>` +
           `<path d="${fl}" stroke="#fbf1dc" stroke-width="1.8" stroke-linecap="round"/></g>`); }
-      // Snowball: a pinwheel on a stick, its four sails in the town's colours
-      P["gift-pinwheel"] = atPaw(`<path d="M168,214 L172,148" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M168,214 L172,148" stroke="#c99a62" stroke-width="2.4" stroke-linecap="round"/>` +
-        `<g transform="translate(172 146) scale(1.9)">${["#e8705e", "#8fc7e8", "#f6d77a", "#8fbf72"].map((c, i) => `<path d="M0 0 L0 -11 C5 -11 7 -6 0 0Z" fill="${c}" stroke="${O}" stroke-width="1.3" stroke-linejoin="round" transform="rotate(${i * 90 + 15})"/>`).join("")}<circle r="1.9" fill="#fbf1dc" stroke="${O}" stroke-width="1.1"/></g>`);
+      // Snowball: a balloon pilot's brass compass, its lid open, the needle pointing north
+      P["gift-compass"] = atPaw(`<g transform="translate(168 200) scale(1.2) translate(-168 -200)"><path d="M168,194 C171,190 175,189 178,190" fill="none" stroke="${O}" stroke-width="4.6" stroke-linecap="round"/><path d="M168,194 C171,190 175,189 178,190" fill="none" stroke="#e0b04a" stroke-width="2" stroke-linecap="round"/>` +
+        `<rect x="180" y="173.6" width="6" height="4.4" rx="1.2" fill="#c99a3a" ${ol(1.8)}/><ellipse cx="183" cy="168.4" rx="13" ry="6.4" fill="#e0b04a" ${ol(2.8)}/><ellipse cx="183" cy="168.4" rx="9" ry="3.8" fill="#c99a3a"/>` +
+        `<circle cx="183" cy="190" r="13" fill="#e0b04a" ${ol(3)}/><circle cx="183" cy="190" r="9.4" fill="#fbf1dc" ${ol(2)}/>` +
+        `<path d="M183,182.6 L185.4,190 L180.6,190 Z" fill="#e5534b" stroke="${O}" stroke-width="1" stroke-linejoin="round"/><path d="M183,197.4 L185.4,190 L180.6,190 Z" fill="#8fc7e8" stroke="${O}" stroke-width="1" stroke-linejoin="round"/>` +
+        `<circle cx="183" cy="190" r="1.3" fill="${O}"/></g>`);
       // Daisy: a little watering can, held by its side handle, the spout and its rose pointing away, a daisy on it
       P["gift-wateringcan"] = atPaw(`<g transform="translate(168 200) scale(1.15) translate(-168 -200)"><path d="M196,196 L214,176" stroke="${O}" stroke-width="7.4" stroke-linecap="round"/><path d="M196,196 L214,176" stroke="#8fd3bd" stroke-width="3.6" stroke-linecap="round"/>` +
         `<path d="M210.6,172.2 L219.6,179.4 L216.4,183 L208,175.8 Z" fill="#5fae95" ${ol(2.2)}/>` +
@@ -1166,7 +1169,7 @@
     else if (marker === "WRIST") { if (!WRIST[g.id]) continue; o.wrist = g.id; }
     else { if (!window.HELD || !HELD[g.id]) continue; o.held = g.id; o.f = "none";
       if (g.id === "gift-balloon") o.crop = `${f.paw[0] - 62} ${f.paw[1] - 126} 120 120`;
-      if (g.id === "gift-lilybrella" || g.id === "gift-pinwheel") o.crop = `${f.paw[0] - 52} ${f.paw[1] - 110} 120 120`; }
+      if (g.id === "gift-lilybrella") o.crop = `${f.paw[0] - 52} ${f.paw[1] - 110} 120 120`; }
     p.options.push(o);
   }
   const giftOpen = (o) => !o.gift || !window.COZY_GIFTS || COZY_GIFTS.has(o.gift);

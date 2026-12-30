@@ -172,7 +172,7 @@
   // near boot in front, the far one a step behind; ground at y 0, about 80 wide
   function pair(style, colour) {
     const list = colours[style] || colours.cowboy, c = list.find((x) => x.id === colour) || list[0], fn = DRAW[style] || cowboy, n = "p" + (++uid).toString(36);
-    return `<g transform="translate(-18 -4) scale(1.2)">${fn(c, n + "a")}</g><g transform="translate(14 0) scale(1.2)">${fn(c, n + "b")}</g>`;
+    return `<g transform="translate(-16 -22) scale(1.2)">${fn(c, n + "a")}</g><g transform="translate(10 0) scale(1.2)">${fn(c, n + "b")}</g>`;
   }
   const fits = (id, style) => anchorOf(id).fits.includes(style);
   function draw(id, style, colour, opts) {

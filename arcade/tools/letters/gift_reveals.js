@@ -242,17 +242,11 @@
       `<path d="M43,35 L50,38.6 L57,35 L53,31.6 L50,33.4 L47,31.6 Z" fill="#6fbf5f" ${ol(1.8)}/>` };
   }
 
-  // Baba: the moon clip shown whole, the crescent and its star on top of the silver clip, the clip's bar standing clear below
+  // Baba: the moon clip shown whole, the crescent and its star on the silver clip, the clip's bar showing behind it at a slant
   {
-    R["gift-moonclip"] = { k: 0.8, svg: `<rect x="22" y="70" width="56" height="9" rx="4.5" fill="#cfd6de" ${ol(2.6)}/><path d="M28,74.5 H72" stroke="#eef1f4" stroke-width="2" stroke-linecap="round"/>` +
-      `<path d="M44,70 L46,64 H54 L56,70 Z" fill="#cfd6de" ${ol(2.2)}/>` +
+    R["gift-moonclip"] = { k: 0.8, svg: `<g transform="rotate(-24 50 62)"><rect x="18" y="60" width="64" height="9" rx="4.5" fill="#cfd6de" ${ol(2.6)}/><path d="M24,64.5 H76" stroke="#eef1f4" stroke-width="2" stroke-linecap="round"/><circle cx="76" cy="64.5" r="2.4" fill="#9aa6b8"/></g>` +
       `<path d="M52,12 A26,26 0 1 0 72.8,50 A20.8,20.8 0 1 1 52,12 Z" fill="#f2c94c" ${ol(3)}/><path d="M34,28 C30,36 30,46 34,54" fill="none" stroke="#fbe39a" stroke-width="3" stroke-linecap="round"/>` +
       `<path d="M70,14 L72.6,20.8 L79.6,21.2 L74.2,25.6 L76,32.4 L70,28.4 L64,32.4 L65.8,25.6 L60.4,21.2 L67.4,20.8 Z" fill="#fbecc0" ${ol(2)}/>` };
-  }
-  // Snowball: the pinwheel big, on a short stick
-  {
-    R["gift-pinwheel"] = `<path d="M50,46 L52,92" stroke="${O}" stroke-width="6" stroke-linecap="round"/><path d="M50,46 L52,92" stroke="#c99a62" stroke-width="3" stroke-linecap="round"/>` +
-      `<g transform="translate(50 42) scale(3)">${["#e8705e", "#8fc7e8", "#f6d77a", "#8fbf72"].map((c, i) => `<path d="M0 0 L0 -11 C5 -11 7 -6 0 0Z" fill="${c}" stroke="${O}" stroke-width=".9" stroke-linejoin="round" transform="rotate(${i * 90 + 15})"/>`).join("")}<circle r="1.9" fill="#fbf1dc" stroke="${O}" stroke-width=".8"/></g>`;
   }
 
   window.GIFT_REVEAL = R;

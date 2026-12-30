@@ -515,7 +515,7 @@
   const shade = (hex, k) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
   function giftBox(id) {
     const e = id && F[id] && RIBBON[id] ? F[id].env : null;
-    const fill = e ? e.body : IVORY, r1 = e ? RIBBON[id] : RED, r2 = e ? shade(r1, 0.84) : RED2;
+    const fill = e ? e.flap : IVORY, r1 = e ? RIBBON[id] : RED, r2 = e ? shade(r1, 0.84) : RED2;
     // the wrapping paper's pattern: the friend's envelope liner, scattered over a face and clipped to it
     const paper = (x, y, w, h, n, seed) => { if (!e) return ""; const r = rnd(seed), c = nid("g"); let g = "";
       for (let i = 0; i < n; i++) g += at(x + 3 + r() * (w - 6), y + 3 + r() * (h - 6), sc(1.15, e.liner(r)), (r() * 60 - 30).toFixed(0));
