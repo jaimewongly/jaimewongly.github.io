@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Vine Weaver: cover board</title>
+<style>html, body { margin: 0; background: transparent; } #board { display: block; width: 520px; height: auto; }</style></head>
+<body>
+<!-- The arcade cover's board picture (arcade/tools/covers/render_covers.py LIVE_BOARDS): a Medium 5x6 trellis with the
+     vine about two thirds of the way, a few blooms already open along it, the bud still waiting. ?seed= picks another. -->
+<svg id="board" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../house/js/sea-kit.js"></script>
+<script src="../../house/js/plant-kit.js"></script>
+<script src="../js/gen.js"></script>
+<script src="../js/art.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), seed = +(q.get("seed") || 31);
+  const P = VW_GEN.make(q.get("diff") || "medium", seed), g = VW_ART.geo(P), path = P.sol.slice(0, Math.round(P.sol.length * 0.66));
+  const next = VW_GEN.grid(P.C, P.R)[path[path.length - 1]].filter((c) => c === P.sol[path.length]);
+  const svg = document.getElementById("board");
+  svg.setAttribute("viewBox", `0 0 ${g.W} ${g.H}`);
+  let flowers = "";
+  for (let j = 2; j < path.length - 1; j += 4) { const [x, y] = g.at(path[j]); flowers += VW_ART.bloom(x + (j % 2 ? -12 : 13), y - 13, 13, j / 4); }
+  svg.innerHTML = VW_ART.back(P, g) + VW_ART.glows(g, next) + VW_ART.pegs(P, g) + VW_ART.vine(P, g, path) + VW_ART.front(P, g) + VW_ART.bud(P, g) + flowers;
+  document.title = "ready";
+})();
+</script>
+</body>
+</html>

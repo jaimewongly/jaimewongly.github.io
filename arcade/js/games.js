@@ -57,6 +57,7 @@ window.ARCADE_ADDED = {
   "clockwork-workshop": "2026-12-29",   // CLOCKWORK WORKSHOP
   "shunting-yard": "2026-12-29",   // SHUNTING YARD
   "rain-garden": "2026-12-29",   // RAIN GARDEN
+  "vine-weaver": "2026-12-30",   // VINE WEAVER
   "snail-mail": "2026-12-29",   // SNAIL MAIL
   "music-box": "2026-12-29",   // MUSIC BOX
   "raindrop-run": "2026-12-29",   // RAINDROP RUN
@@ -160,6 +161,7 @@ window.ARCADE_KIND = {
   "clockwork-workshop": "Gear train logic",   // CLOCKWORK WORKSHOP
   "shunting-yard": "Train shunting",   // SHUNTING YARD
   "rain-garden": "Water flow counting",   // RAIN GARDEN
+  "vine-weaver": "Vine path puzzle",   // VINE WEAVER
   "snail-mail": "Tilt maze",   // SNAIL MAIL
   "music-box": "Melody logic",   // MUSIC BOX
   "raindrop-run": "Water routing",   // RAINDROP RUN
@@ -192,6 +194,7 @@ window.ARCADE_PLACE = {
   "clockwork-workshop": "castle",   // CLOCKWORK WORKSHOP: the castle's clockmaker's room, beside the windows
   "orbit-cipher": "observatory",   // ORBIT CIPHER: the observatory's own painted ceiling
   "rain-garden": "windmill",   // RAIN GARDEN: a hillside flower garden, with the other garden games by the windmill
+  "vine-weaver": "windmill",   // VINE WEAVER: a garden trellis on a brick wall, with the other garden games by the windmill
   "snail-mail": "windmill",   // SNAIL MAIL: the snails live in the garden by the windmill
   "music-box": "cottage",   // MUSIC BOX: a wind-up music box on the cottage shelf, with the other toys
   "raindrop-run": "windmill",   // RAINDROP RUN: the rain garden by the windmill
@@ -275,6 +278,7 @@ window.ARCADE_ORDER = [
   "tide-pools",   // TIDE POOLS: its warm sand between Masyu's blue and Stuffy Sort's night teal
   "stuffy-sort",
   "balance",
+  "vine-weaver",   // VINE WEAVER: the garden trellis, just before Rain Garden
   "rain-garden",   // RAIN GARDEN: first among the windmill gardens, beside Beetle Match
   "beetle-match",
   "strata",   // STRATA: next to Hoodoo Digs, the other fossil game (before it: its warm wall sits clear of Pixel Pals' paper)
@@ -458,6 +462,13 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("shunting-yard-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0), p = st.reduce((a, x) => a + (x.perfect | 0), 0);
       return { stats: [n && `${n} trains sent`, p && `${p} on par`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.moves) && g.moves.length > 0) }; } },
+  // VINE WEAVER (2026-12-30): drag one vine from its pot across a garden trellis, wrapping every peg once (a Hamiltonian
+  // path): turn at the knots, end at the bud, no way across a missing slat. Endless (Easy 4x5, Medium 5x6, Hard 6x7). Each
+  // finished trellis finds a plant for the Conservatory. Saves in vine-weaver.v1: wins = { diff: n }, best = { diff: ms },
+  // games = the trellis in play per difficulty ({ p, path, t, won }); vine-weaver.found = plant ids found.
+  { id: "vine-weaver", name: "Vine Weaver", url: "/vine-weaver/", img: "img/vine-weaver.jpg", saves: ["vine-weaver."], blurb: "Grow one leafy vine across the garden trellis, wrapping every peg once, and find a plant for the Conservatory.", color: "#e6beb3", tags: ["puzzle"],
+    read: (s) => { const d = s.json("vine-weaver.v1") || {}, f = s.json("vine-weaver.found"), n = s.vals(d.wins).reduce((a, x) => a + (x | 0), 0), p = Array.isArray(f) ? f.length : 0;
+      return { stats: [n && `${n} trellis${n === 1 ? "" : "es"} woven`, p && `${p} plant${p === 1 ? "" : "s"} found`], cont: s.vals(d.games).some((g) => g && !g.won && Array.isArray(g.path) && g.path.length > 1) }; } },
   // RAIN GARDEN (2026-12-29): set down watering cans on a hillside garden; the water runs along the arrows and every
   // flower bed needs exactly its number of drops (Jaime's pick, version A "counting"). Endless. Saves in rain-garden-v1:
   // stats = { "<size>-<diff>": { solved, clean } } (clean = no hints), games = the garden in play for each size and difficulty.

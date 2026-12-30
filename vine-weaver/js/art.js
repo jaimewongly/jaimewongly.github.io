@@ -176,7 +176,7 @@
   // an open morning glory: five broad petals joined into a round face, a pale star, a cream throat
   const BLOOMS = [["#e0684a", "#f0946a", "#f7c8a0"], ["#6f9bd1", "#98bbe3", "#dbe8f4"], ["#e8964e", "#f3b877", "#f8dcb2"], ["#6f9bd1", "#98bbe3", "#dbe8f4"]];
   function bloom(x, y, R, ci) {
-    const k = kit(), [c0, c1, c2] = BLOOMS[((ci % BLOOMS.length) + BLOOMS.length) % BLOOMS.length];
+    const k = kit(), [c0, c1, c2] = BLOOMS[(((ci | 0) % BLOOMS.length) + BLOOMS.length) % BLOOMS.length];
     let s = "";
     for (let i = 0; i < 5; i++) s += k.petal([x, y], -90 + i * 72, R, R * .62, c0, { shape: "round", band: c1, bandK: .7, bandW: .62, edge: false, ow: R > 14 ? 2 : 1.6 });
     let rays = ""; for (let i = 0; i < 5; i++) { const a = (-54 + i * 72) * Math.PI / 180; rays += `M${x},${y} L${n(x + Math.cos(a) * R * .82)},${n(y + Math.sin(a) * R * .82)} `; }
@@ -225,7 +225,7 @@
     const [x, y] = g.at(to), [fx, fy] = g.at(from), dx = Math.sign(x - fx), dy = Math.sign(y - fy);
     const ax = fx + dx * 22, ay = fy + dy * 22, bx = x - dx * 22, by = y - dy * 22;
     const head = `M${bx - dx * 8 - dy * 6},${by - dy * 8 - dx * 6} L${bx},${by} L${bx - dx * 8 + dy * 6},${by - dy * 8 + dx * 6}`;
-    return `<g class="hint-mark"><circle cx="${x}" cy="${y}" r="21" fill="#dcefb6" stroke="#4f8a3d" stroke-width="3" stroke-dasharray="6 5"/>
+    return `<g class="hint-mark"><circle cx="${x}" cy="${y}" r="20" fill="none" stroke="#4f8a3d" stroke-width="3.6" stroke-dasharray="6 5"/>
       <path d="M${ax},${ay} L${bx},${by}" stroke="#4f8a3d" stroke-width="3.4" stroke-dasharray="2 7" stroke-linecap="round"/>
       <path d="${head}" fill="none" stroke="#4f8a3d" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   }

@@ -419,6 +419,7 @@
       return 1;
     },
     state: () => ({ diff, C: P.C, R: P.R, path: path.slice(), sol: P.sol.slice(), knots: P.knots.slice(), gaps: P.gaps.slice(), won, next: nextCells() }),
+    xy(i) { const [x, y] = g.at(i), m = svg.getScreenCTM(), p = new DOMPoint(x, y).matrixTransform(m); return [p.x, p.y]; },
     play: (cells) => { cells.forEach((c) => { if (canGo(c)) extend(c); }); return path.length; },
   };
 })();
