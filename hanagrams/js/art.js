@@ -181,7 +181,9 @@ window.ART = (function () {
       for (let x = -10; x < w + 14; x += 7 + q2() * 6) puffs.push([x, h * .345 + Math.sin(x * .021) * h * .008 + q2() * 3, 5 + q2() * 3.5, q2() < .3]);
       s += puffs.map(([x, y, rr]) => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(rr + 1.4)}" fill="${O}"/>`).join("");
       s += puffs.map(([x, y, rr, dk]) => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(rr)}" fill="${dk ? C.treeD : C.tree}"/>`).join("");
-      s += `<rect x="-10" y="${n(h * .345)}" width="${n(w + 20)}" height="${n(h * .02)}" fill="${C.far2}"/>`;
+      // the groves run down behind the first green hill (it hides their foot), so no band cuts them off (Jaime 2026-12-30:
+      // "a scalloped edge ... being cut off by part of the hill")
+      s += `<rect x="-10" y="${n(h * .345)}" width="${n(w + 20)}" height="${n(h * .1)}" fill="${C.tree}"/>`;
     }
     // the temple on the far ridge, right
     const tx = w * .82, ty = h * .335;
