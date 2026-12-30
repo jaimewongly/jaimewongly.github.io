@@ -35,5 +35,20 @@
     const v = view(id, { mini: !!o.mini, k: o.sk }), [, , w, h] = v.vb, k = o.k || Math.min((o.w || w) / w, (o.h || h) / h);
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v.vb.join(" ")}" width="${Math.round(w * k)}" height="${Math.round(h * k)}">${v.body}</svg>`;
   }
-  window.PLANTS = { list, add, get, draw, view, svg };
+  // bed(K, cx, by, rx, hh, f): a low mound of forest floor or bog moss for plants that grow straight from the ground
+  // (the same bed as the sundew's in plants-2.js, shared here for the plants redrawn in batch 3, 2026-12-30).
+  // back = the mound (draw first), front(w, h, cx) = a lip drawn over the plant's base. f: col, light, fleck, litter
+  // [[x, y, angle, colour?]] (fallen leaves on it)
+  function bed(K, cx, by, rx, hh, f = {}) {
+    const n = K.n, rad = (a) => a * Math.PI / 180, col = f.col || "#7a5a40", lt = f.light || "#93714f", fk = f.fleck || "#9a7a58", x0 = cx - rx, x1 = cx + rx, top = by - hh;
+    const d = `M${n(x0)},${n(by)} C${n(x0 + rx * .14)},${n(top + hh * .1)} ${n(cx - rx * .45)},${n(top)} ${n(cx)},${n(top)} C${n(cx + rx * .45)},${n(top)} ${n(x1 - rx * .14)},${n(top + hh * .1)} ${n(x1)},${n(by)}Z`;
+    const litter = (f.litter || []).map(([x, y, a, c]) => { const e = [x + Math.cos(rad(a)) * 7, y + Math.sin(rad(a)) * 7]; return K.F(K.leafShape([[x, y], K.lerp([x, y], e, .5), e], 2.6, { shape: "elliptic", N: 8 }).d, c || "#a88a4e"); }).join("");
+    const back = `<ellipse cx="${n(cx)}" cy="${n(by + .6)}" rx="${n(rx * .98)}" ry="2.4" fill="#5a3e2a" opacity=".16"/>` + K.F(d, col)
+      + K.clip(d, K.F(`M${n(x0)},${n(top - 2)} H${n(cx + rx * .1)} V${n(top + hh * .45)} H${n(x0)}Z`, lt, .7) + (K.mini ? "" : K.speckle(x0, x1, top, by, 5.4, fk, .8, .7)) + litter) + K.outline(d, K.OW * .8);
+    const front = (w, h, c = cx) => { const t = `M${n(c - w)},${n(by)} C${n(c - w * .7)},${n(by - h)} ${n(c - w * .3)},${n(by - h * 1.08)} ${n(c)},${n(by - h * 1.08)} C${n(c + w * .3)},${n(by - h * 1.08)} ${n(c + w * .7)},${n(by - h)} ${n(c + w)},${n(by)}`;
+      return K.F(t + "Z", col) + K.clip(t + "Z", K.mini ? "" : K.speckle(c - w, c + w, by - h * 1.1, by, 5.4, fk, .8, .7)) + K.L(t, K.INK, K.FW * .6, .9); };
+    return { back, front, top };
+  }
+  bed.MOSS = { col: "#7d9a4c", light: "#98b464", fleck: "#b2c97a" };
+  window.PLANTS = { list, add, get, draw, view, svg, bed };
 })();
