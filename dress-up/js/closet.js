@@ -897,8 +897,8 @@
     if (f.pieces.some((p) => p.id === "feet")) continue;
     const options = [{ id: "none", label: "Bare feet", f: "none" }];
     for (const st of SHOES.styles) if (SHOES.fits(f.id, st.id)) for (const c of SHOES.colours[st.id])
-      options.push({ id: `${st.id}-${c.id}`, label: `${st.id === "cowboy" ? "Cowboy boots" : "Sneakers"}, ${c.label.charAt(0).toLowerCase() + c.label.slice(1)}`, shoe: [st.id, c.id] });
-    f.pieces.push({ id: "feet", label: "Feet", marker: "FEET", crop: `${(f.dx || 0) + 34} 176 132 76`, options });
+      options.push({ id: `${st.id}-${c.id}`, label: c.tile || `${st.id === "cowboy" ? "Cowboy boots" : "Sneakers"}, ${c.label.charAt(0).toLowerCase() + c.label.slice(1)}`, shoe: [st.id, c.id] });
+    f.pieces.push({ id: "feet", label: "Feet", marker: "FEET", crop: `${(f.dx || 0) + 46} 196 108 52`, options });   // close on the feet, so the decals read on a tile
   }
   // ---------------- letter gifts (2026-12-30): one accessory from each friend, sent in a letter ----------------
   // The list and what has arrived are in js/gifts.js (window.LETTER_GIFTS, window.COZY_GIFTS). Every gift is an option
