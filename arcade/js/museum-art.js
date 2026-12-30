@@ -233,7 +233,7 @@
         ${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="${(x0 + 8 + i * 53.6).toFixed(1)}" y="${(face + 6.5).toFixed(1)}" width="45" height="${Math.max(3, bot - face - 10).toFixed(1)}" rx="2" fill="#e9dbbd" stroke="#dccaa6" stroke-width="1"/>`).join("")}`;
       const sts = [["fish", 61], ["cupcake", 128], ["plant", 195], ["beetle", 262], ["skull", 329]].map(([key, x]) => statueAt(key, x, sy, k, counts, done)).join("");
       const ry = +(FLOOR + .985 * D).toFixed(1), pk = .62 * Math.min(1, deep);
-      const ropes = window.MUSEUM_GLOW.ropeLine([34, 114.5, 195, 275.5, 356].map((x) => [x, ry]), pk);   // open at both ends: the way past the plinth to the runner
+      const ropes = window.MUSEUM_GLOW.ropeLine([7, 82.2, 157.4, 232.6, 307.8, 383].map((x) => [x, ry]), pk);   // wall to wall in front of the plinth (Jaime 2026-12-30: the rope should reach both sides)
       return runner + stage + sts + ropes;
     },
     c(L, end, D, deep, counts, done) {   // the round rug: the statues in an arc in front of it, behind an arc of ropes
