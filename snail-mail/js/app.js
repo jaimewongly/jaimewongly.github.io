@@ -101,17 +101,18 @@
     const p = game.puzzle;
     geo = ART.geometry(p);
     board.setAttribute("viewBox", geo.vb);
-    board.innerHTML = `<defs><clipPath id="sm-garden"><rect x="0" y="0" width="${geo.W}" height="${geo.H}"/></clipPath></defs>`;
+    board.innerHTML = `<defs><clipPath id="sm-camel"><rect x="0" y="0" width="0" height="0"/></clipPath></defs>`;
     layers = {};
     layers.ground = el("g", { class: "ground" }, board);
     layers.ground.innerHTML = ART.ground(p);
+    layers.rainbow = el("g", { class: "rainbow-layer" }, board);   // the win's rainbow: on the lawn, behind every piece, its feet under the frame
     layers.mats = el("g", { class: "mats" }, board);
     layers.trail = el("g", { class: "trails" }, board);
     layers.things = el("g", { class: "things" }, board);
     layers.boxes = el("g", { class: "boxes" }, board);
     layers.snails = el("g", { class: "snails" }, board);
     layers.fx = el("g", { class: "fx" }, board);
-    layers.camel = el("g", { class: "camel-layer", "clip-path": "url(#sm-garden)" }, board);
+    layers.camel = el("g", { class: "camel-layer", "clip-path": "url(#sm-camel)" }, board);
     layers.frame = el("g", { class: "frame" }, board);
     layers.top = el("g", { class: "top-fx" }, board);
     layers.frame.innerHTML = ART.frame(p);
@@ -297,7 +298,7 @@
     layers.top && layers.top.querySelectorAll(".hint-arrow").forEach((e) => e.remove());
     if (!dir) return;
     const g = el("g", { class: "hint-arrow" }, layers.top), rot = { right: 0, down: 90, left: 180, up: 270 }[dir];
-    g.innerHTML = `<g transform="translate(${geo.W / 2} ${geo.H / 2}) rotate(${rot})"><path d="M-46 -16H10V-40L52 0 10 40V16H-46Z" fill="#fff4e0" fill-opacity="0.78" stroke="#7a4e32" stroke-width="5" stroke-linejoin="round"/></g>`;
+    g.innerHTML = `<g transform="translate(${geo.W / 2} ${geo.H / 2}) rotate(${rot})"><path d="M-46 -16H10V-40L52 0 10 40V16H-46Z" fill="#fff4e0" stroke="#7a4e32" stroke-width="5" stroke-linejoin="round"/></g>`;
     setTimeout(() => g.remove(), 1500);
   }
 
@@ -347,8 +348,9 @@
     const vb = geo.vb.split(" ").map(Number), aspect = vb[2] / vb[3];
     const h = Math.max(160, innerHeight - (side ? Math.max(8, top) : top) - below - pad - 6);
     wrap.style.setProperty("--fit-w", Math.floor(h * aspect) + "px");
+    drawWall();   // the garden beyond the planter fills whatever space the garden leaves
   }
-  addEventListener("resize", () => { fitBoard(); drawWall(); });
+  addEventListener("resize", fitBoard);
 
   /* ---------- the win show ---------- */
   // Every snail hops for joy in turn, then Camel the postman pops up from the bottom of the garden with his satchel and
@@ -373,6 +375,7 @@
     document.removeEventListener("pointerdown", show.skip, true);
     document.removeEventListener("keydown", show.skip, true);
     if (show.chip) show.chip.remove();
+    wrap.classList.remove("winning");
     show = null;
   }
   function swallowNextClick() {
@@ -388,27 +391,69 @@
     });
   }
   const easeOut = (x) => 1 - Math.pow(1 - x, 3);
-  // where Camel stands: the bottom third with the fewest mailboxes under him
-  function camelSpot() {
-    const p = game.puzzle, spots = [0.22, 0.5, 0.78].map((f) => f * geo.W);
-    const near = (x) => p.homes.filter((c) => { const [hx, hy] = geo.at(c); return Math.abs(hx - x) < 110 && hy > geo.H - 230; }).length;
-    return spots.reduce((b, x) => (near(x) < near(b) ? x : b), spots[1]);
-  }
+  // Camel's box at full size (garden units). His drawing fills x 19-81% of it and, standing, shows from his cap (22%
+  // down) to the ground (86% down: the rest stays hidden below the ground line).
   const CAMEL_K = 1.2, CAMEL_W = 240 * CAMEL_K, CAMEL_H = 290 * CAMEL_K;
-  function camel(x) {
+  const CAMEL_SHOW_W = CAMEL_W * 0.64, CAMEL_SHOW_H = CAMEL_H * (0.86 - 0.2) + 8;
+  // Where Camel stands (polish 2026-12-29: he used to pop up inside the garden and cover its bottom cells). Now he
+  // never covers a cell. Upright, he pops up out of the lawn under the garden (the garden scene), his feet at the
+  // arrows. Where that is too short he pops up from the bottom of the screen below the garden, or beside it on the
+  // left when the phone or iPad is held sideways, kept clear of the "Tap to skip" chip. He shrinks to fit a short
+  // space. Every number is in the garden's own units, so the letters still fly from his satchel to the mailboxes.
+  function camelPlace() {
+    const vb = geo.vb.split(" ").map(Number), r = wrap.getBoundingClientRect(), k = r.width / vb[2] || 1;
+    const ux = (px) => vb[0] + (px - r.left) / k, uy = (py) => vb[1] + (py - r.top) / k;
+    const gap = 6 / k, frameL = vb[0], frameB = vb[1] + vb[3], wide = (innerWidth - 8) / k / CAMEL_SHOW_W;
+    const side = matchMedia("(orientation: landscape) and (max-height: 520px), (min-width: 1000px) and (min-aspect-ratio: 5/4)").matches;
+    const fit = (ground) => Math.min(1, (ground - frameB - gap) / CAMEL_SHOW_H, wide);
+    const lawn = uy($("tilt-pad").getBoundingClientRect().top + 6), bottom = uy(innerHeight);
+    let pl;
+    const under = uy(document.querySelector(".tools").getBoundingClientRect().bottom + 4);
+    const sideLawn = Math.min(1, (bottom - under) / CAMEL_SHOW_H, (r.left - 10) / k / CAMEL_SHOW_W);
+    if (!side && fit(lawn) >= 0.62) pl = { s: fit(lawn), ground: lawn, side: false };
+    else if (side && sideLawn >= 0.42) pl = { s: sideLawn, ground: bottom, side: true, lawn: true };
+    else {
+      const below = { s: fit(bottom), ground: bottom, side: false };
+      const left = { s: Math.min(1, (r.left - 10) / k / CAMEL_SHOW_W, (innerHeight - 8) / k / CAMEL_SHOW_H), ground: bottom, side: true };
+      pl = left.s > below.s + 0.05 ? left : below;
+    }
+    let s = Math.max(0.3, pl.s), half = (CAMEL_SHOW_W * s) / 2;
+    let cx = pl.side ? frameL - gap - 30 / k - half : geo.W / 2;   // sideways: his letters clear of the board's rim
+    // upright with a lawn: the "Tap to skip" chip sits on the lawn's right, just above the arrows (never on a button),
+    // and Camel stands clear of it
+    let chip = null;
+    const padTop = $("tilt-pad").getBoundingClientRect().top;
+    if (!side && padTop - r.bottom >= 44) {
+      chip = { right: 12, bottom: innerHeight - padTop + 8 };
+      const c0 = ux(innerWidth - 12 - 150);
+      if (cx + half > c0) cx = Math.max(ux(4) + half, c0 - half);
+    }
+    if (pl.ground > uy(innerHeight - 104) && !pl.lawn && !chip) {   // clear of the skip chip (fixed, bottom middle, about 140 px wide)
+      const c0 = ux(innerWidth / 2 - 74), c1 = ux(innerWidth / 2 + 74), lo = ux(4) + half, hi = Math.min(ux(innerWidth - 4) - half, pl.side ? frameL - gap - half : Infinity);
+      if (cx + half > c0 && cx - half < c1) { const a = c0 - half, b = c1 + half; cx = a >= lo ? (b <= hi && b - cx < cx - a ? b : a) : b <= hi ? b : cx;
+        if (cx === a || cx === b || pl.side) { /* placed */ } else { s = Math.max(0.3, Math.min(s, (c0 - ux(4)) / CAMEL_SHOW_W)); half = (CAMEL_SHOW_W * s) / 2; cx = c0 - half; }   // a narrow phone: a little smaller, left of the chip
+      }
+    }
+    const clip = pl.side ? { x: ux(0) - 50, y: uy(0), w: frameL - gap - ux(0) + 50, h: pl.ground - uy(0) }
+      : { x: ux(0) - 50, y: frameB + gap, w: innerWidth / k + 100, h: pl.ground - frameB - gap };
+    return { s, cx, ground: pl.ground, clip, chip };
+  }
+  function camel(pl) {
     if (!window.CAMEL_ART) return null;
+    const c = board.querySelector("#sm-camel rect");
+    if (c) { c.setAttribute("x", pl.clip.x.toFixed(1)); c.setAttribute("y", pl.clip.y.toFixed(1)); c.setAttribute("width", Math.max(0, pl.clip.w).toFixed(1)); c.setAttribute("height", Math.max(0, pl.clip.h).toFixed(1)); }
     const g = el("g", { class: "camel" }, layers.camel);
     const inner = window.CAMEL_ART.replace(/<svg[^>]*>/, (m) => m.replace(/\swidth="[^"]*"/, "").replace(/\sheight="[^"]*"/, ""));
-    g.innerHTML = inner;
-    const s = g.querySelector("svg");
-    if (s) { s.setAttribute("x", (x - CAMEL_W / 2).toFixed(1)); s.setAttribute("y", "0"); s.setAttribute("width", CAMEL_W.toFixed(1)); s.setAttribute("height", CAMEL_H.toFixed(1)); s.setAttribute("viewBox", "-20 -40 240 290"); s.setAttribute("overflow", "visible"); }
+    g.innerHTML = inner.replace(/fill="#fff"/g, 'fill="#fffaf3"');   // eye shines cream, never pure white
+    const s = g.querySelector("svg"), w = CAMEL_W * pl.s, h = CAMEL_H * pl.s;
+    if (s) { s.setAttribute("x", (pl.cx - w / 2).toFixed(1)); s.setAttribute("y", "0"); s.setAttribute("width", w.toFixed(1)); s.setAttribute("height", h.toFixed(1)); s.setAttribute("viewBox", "-20 -40 240 290"); s.setAttribute("overflow", "visible"); }
     return g;
   }
-  // Camel's height: 0 hidden below the garden, 1 standing with his satchel in view
-  const camelY = (x) => geo.H + 8 - x * (CAMEL_H * 0.86);
+  // Camel's height: 0 hidden below the ground line, 1 standing with his satchel in view
+  const camelY = (pl, x) => pl.ground + 8 * pl.s - x * (CAMEL_H * pl.s * 0.86);
   function finishedLook() {
     stopShow();
-    layers.camel.innerHTML = ""; layers.top.innerHTML = ""; layers.fx.innerHTML = "";
+    layers.camel.innerHTML = ""; layers.top.innerHTML = ""; layers.rainbow.innerHTML = ""; layers.fx.innerHTML = "";
     homeWas = [];
     markHomes(false);
     game.puzzle.homes.forEach((c, i) => { const b = layers.boxes.querySelector(`.box[data-i="${i}"]`); if (b) b.innerHTML = ART.mailbox(i, 1, true); });
@@ -437,14 +482,14 @@
       const inner = snailEl(i).querySelector(".sn-in"); inner.classList.remove("hop", "squish"); void inner.getBoundingClientRect(); inner.classList.add("hop");
       const [x, y] = geo.at(p.homes[i]); const s = el("g", { class: "pop-in" }, layers.fx); s.innerHTML = `<g>${ART.sparkle(x - 30, y - 44, 8)}</g><g>${ART.sparkle(x + 34, y - 40, 6)}</g>`;
     }));
-    // 2. Camel pops up from the bottom of the garden
-    const cx = camelSpot();
+    // 2. Camel pops up from the bottom of the screen, below (or beside) the garden
+    const pl = camelPlace(), cx = pl.cx;
     let cam = null;
-    at(camelIn, () => { cam = camel(cx); if (!cam) return; cam.setAttribute("transform", `translate(0 ${camelY(0).toFixed(1)})`); tween(650, (x) => cam && cam.setAttribute("transform", `translate(0 ${camelY(easeOut(x)).toFixed(1)})`), rafs); });
+    at(camelIn, () => { cam = camel(pl); if (!cam) return; cam.setAttribute("transform", `translate(0 ${camelY(pl, 0).toFixed(1)})`); tween(650, (x) => cam && cam.setAttribute("transform", `translate(0 ${camelY(pl, easeOut(x)).toFixed(1)})`), rafs); });
     // 3. a letter flies from his satchel into each mailbox
     letters.forEach((t, i) => at(t, () => {
       const [hx, hy] = geo.at(p.homes[i]), tx = hx + 31, ty = hy - 30;
-      const sx = cx + 40 * CAMEL_K, sy = camelY(1) + CAMEL_H * 0.76;
+      const sx = cx + 40 * CAMEL_K * pl.s, sy = camelY(pl, 1) + CAMEL_H * pl.s * 0.76;
       const g = el("g", { class: "letter" }, layers.top);
       g.innerHTML = ART.envelope(i);
       const peak = Math.min(sy, ty) - 120;
@@ -460,7 +505,7 @@
       });
     }));
     // 4. Camel ducks away; the sun comes out and the puddles and leaves sparkle
-    at(camelOut, () => { const c = cam; if (!c) return; tween(550, (x) => c.setAttribute("transform", `translate(0 ${camelY(1 - x * x).toFixed(1)})`), rafs).then(() => c.remove()); });
+    at(camelOut, () => { const c = cam; if (!c) return; tween(550, (x) => c.setAttribute("transform", `translate(0 ${camelY(pl, 1 - x * x).toFixed(1)})`), rafs).then(() => c.remove()); });
     at(sunAt, () => {
       const s = el("g", { class: "sun sun-in" }, layers.top); s.innerHTML = `<g transform="translate(${geo.W + ART.M - 26} ${-ART.M + 8}) scale(0.72)">${ART.sun(0, 0)}</g>`;
       const r = ART.rngOf((p.seed | 0) + 5), g = el("g", { class: "twinkles" }, layers.fx);
@@ -470,7 +515,7 @@
     });
     // 5. the rainbow arches over the garden, band by band, then fades
     at(rainbow, () => {
-      const g = el("g", { class: "rainbow" }, layers.top);
+      const g = el("g", { class: "rainbow" }, layers.rainbow);
       ART.rainbowBands(p).forEach((b, k2) => {
         const o = el("path", { d: b.d, fill: "none", stroke: "#7a4e32", "stroke-width": 10, "stroke-linecap": "round" }, g);
         const c = el("path", { d: b.d, fill: "none", stroke: b.c, "stroke-width": 6.5, "stroke-linecap": "round" }, g);
@@ -484,6 +529,7 @@
     const GRACE = 1200;   // ms: taps and keys are ignored this long, then the "Tap to skip" chip shows
     const t0 = performance.now();
     const chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip"; chip.hidden = true;
+    if (pl.chip) Object.assign(chip.style, { left: "auto", right: pl.chip.right + "px", bottom: pl.chip.bottom + "px", transform: "none" });
     document.body.appendChild(chip);
     at(GRACE / 1000, () => { chip.hidden = false; });
     at(end + 0.6, toCard);
@@ -499,6 +545,7 @@
       finish();
     };
     show = { timers, rafs, skip, finish, chip };
+    wrap.classList.add("winning");   // Camel, his letters and the rainbow show over the buttons below the garden
     document.addEventListener("pointerdown", skip, true);
     document.addEventListener("keydown", skip, true);
   }
@@ -597,6 +644,45 @@
   document.querySelectorAll("#diff-seg button").forEach((b) => { b.onclick = () => { if (b.dataset.diff !== store.diff || !game) switchTo({ diff: b.dataset.diff }); }; });
   window.addEventListener("pagehide", () => { snap(); persist(); });
 
+  // the sky after the rain behind the header (glow-up 2026-12-29): a flat pale sky, far hills along its foot, and
+  // cream house clouds only where they touch no button, picker or sign
+  function sky(w) {
+    const st = document.querySelector(".status"); if (!st) return "";
+    const side = matchMedia("(orientation: landscape) and (max-height: 520px), (min-width: 1000px) and (min-aspect-ratio: 5/4)").matches;
+    const wr = wrap.getBoundingClientRect(), r = Garden.rng(77);
+    const foot = side ? st.getBoundingClientRect().bottom + 10 : Math.max(st.getBoundingClientRect().bottom + 10, wr.top + 4);
+    if (foot < 60) return "";
+    const hx1 = side ? wr.left + 10 : w + 4;   // sideways the hills stop behind the garden's rim
+    const yAt = (x) => foot - 16 + Math.sin(x / 70 + 1.3) * 6 + Math.sin(x / 31) * 2.5;
+    let hill = `M-4 ${foot + 30}L-4 ${yAt(-4).toFixed(1)}`; for (let x = 0; x <= hx1; x += 8) hill += `L${x} ${yAt(x).toFixed(1)}`; hill += `L${hx1} ${foot + 30}Z`;
+    let out = `<rect width="${w}" height="${(foot + 20).toFixed(0)}" fill="#d9edf0"/><path d="${hill}" fill="#bfdea8" stroke="#7a4e32" stroke-width="2.5" stroke-linejoin="round"/>`;
+    const busy = [...document.querySelectorAll(".hf-btn, .hf-plate, .seg, .status")].map((e) => e.getBoundingClientRect()).filter((b) => b.width);
+    const free = (x, y, cw, ch) => x > 2 && x + cw < w - 2 && y > 2 && y + ch < foot - 18 && busy.every((b) => x + cw + 6 < b.left || x - 6 > b.right || y + ch + 5 < b.top || y - 5 > b.bottom);
+    // two cloud shapes, the first try big, then smaller ones
+    const CL = ["M-30 0Q-30 -14 -14 -13Q-6 -28 10 -20Q30 -20 30 0Z", "M-31 0Q-33 -11 -21 -12Q-17 -24 -4 -21Q4 -30 16 -21Q31 -22 30 0Z"];
+    let n = 0;
+    for (let k = 0; k < 260 && n < Math.max(3, Math.round(w / 200)); k++) {
+      const cw = (n === 0 && k < 120 ? 66 + r() * 24 : 30 + r() * 26), ch = cw * 32 / 66, x = r() * (w - cw), y = 4 + r() * Math.max(1, foot - 26 - ch);
+      if (!free(x, y, cw, ch)) continue;
+      busy.push({ left: x - 16, right: x + cw + 16, top: y - 8, bottom: y + ch + 8 }); n++;
+      out += `<svg x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${cw.toFixed(0)}" height="${ch.toFixed(0)}" viewBox="-33 -30 66 32"><path d="${CL[n % 2]}" fill="#fffaf3" stroke="#7a4e32" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+    }
+    return out;
+  }
+
+  // the garden beyond the planter, in the spare space under the garden (upright) or under the buttons (sideways)
+  function scene(w, h) {
+    if (!geo) return "";
+    const side = matchMedia("(orientation: landscape) and (max-height: 520px), (min-width: 1000px) and (min-aspect-ratio: 5/4)").matches;
+    const wr = wrap.getBoundingClientRect(), pad = $("tilt-pad").getBoundingClientRect(), tools = document.querySelector(".tools").getBoundingClientRect();
+    let x0 = 0, x1 = w, y0, y1;
+    if (side) { y0 = tools.bottom + 6; y1 = h - 4; if (wr.left < 160) return ""; }   // the lawn runs on behind the garden
+    else { y0 = wr.bottom + 4; y1 = pad.top - 2; }
+    const band = y1 - y0;
+    if (band < 44 || x1 - x0 < 160) return "";
+    return ART.meadow(x0, y0, x1 - x0, band, h);
+  }
+
   /* ---------- the wall: a damp garden lawn with fallen leaves and a few raindrops ---------- */
   function drawWall() {
     const w = innerWidth, h = innerHeight, svg = $("page-wall"), r = Garden.rng(5151);
@@ -608,10 +694,11 @@
     const n = Math.ceil((w * h) / 9000);
     for (let i = 0; i < n; i++) {
       const x = r() * w, y = r() * h, t = r();
-      if (t < 0.4) s += `<g opacity="0.55">${ART.leaf(x, y, r() * 180, ART.LEAF_COLS[Math.floor(r() * 4)], 0.8 + r() * 0.4)}</g>`;
+      if (t < 0.4) s += ART.leaf(x, y, r() * 180, ART.WALL_LEAVES[Math.floor(r() * 4)], 0.8 + r() * 0.4, "#a9a372");   // solid, softly coloured (no see-through)
       else if (t < 0.7) s += `<path transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(0.55)" d="M0-10C4 -4.5 7.5-0.5 7.5 3.2A7.5 7.5 0 0 1-7.5 3.2C-7.5-0.5-4-4.5 0-10Z" fill="#b9d8e6"/>`;
       else s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1.4 + t * 1.4).toFixed(2)}" fill="#b6d3a4"/>`;
     }
+    s += sky(w) + scene(w, h);
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
     svg.innerHTML = s;
   }
