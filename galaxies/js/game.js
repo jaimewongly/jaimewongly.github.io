@@ -1224,15 +1224,31 @@
   $("floor").innerHTML = TH.room.prints();
   document.querySelector(".room").insertAdjacentHTML("beforeend", TH.room.fireflies());
   // its one big eye follows your finger, wherever it is on the screen
-  let ubRaf = 0, ubAt = null, ubRest = 0;
+  // looking up (your finger is nearly always above him), his sly lids lift and the pupils rise a little less, so
+  // they stay in the open part of the eye instead of sliding up under the lids
+  let ubRaf = 0, ubAt = null, ubRest = 0, lidGo = 0, lidRaf = 0;
+  function ubLids() {
+    lidRaf = 0;
+    const lid = BED.querySelector(".ub-lid");
+    if (!lid) return;
+    let u = lid.u || 0;   // kept on the lid itself, so a redrawn bed starts from his usual look
+    u += (lidGo - u) * .28;
+    if (Math.abs(lidGo - u) < .01) u = lidGo; else lidRaf = requestAnimationFrame(ubLids);
+    lid.u = u; lid.setAttribute("d", TH.room.lf.lids(u));
+  }
   function ubLook() {
     ubRaf = 0;
     const lk = BED.querySelector(".ub-look"), eye = BED.querySelector(".ub-eye");
     if (!lk || !bedH) return;
-    if (!ubAt) { lk.style.transform = ""; return; }
-    const r = eye.getBoundingClientRect(), dx = ubAt[0] - (r.left + r.width / 2), dy = ubAt[1] - (r.top + r.height / 2);
-    const L = Math.hypot(dx, dy) || 1, s = Math.min(1, L / 50) * 5.2 / L;
-    lk.style.transform = `translate(${(dx * s).toFixed(2)}px, ${(dy * s).toFixed(2)}px)`;
+    let tx = 0, ty = 0;
+    if (ubAt) {
+      const r = eye.getBoundingClientRect(), dx = ubAt[0] - (r.left + r.width / 2), dy = ubAt[1] - (r.top + r.height / 2);
+      const L = Math.hypot(dx, dy) || 1, near = Math.min(1, L / 50), s = near * 5.2 / L;
+      tx = dx * s; ty = dy * s * (dy < 0 ? .72 : 1);
+      lidGo = Math.max(0, -dy / L) * near;
+    } else lidGo = 0;
+    lk.style.transform = ubAt ? `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px)` : "";
+    if (!lidRaf && lidGo !== (BED.querySelector(".ub-lid")?.u || 0)) lidRaf = requestAnimationFrame(ubLids);
   }
   const ubSee = ev => { ubAt = [ev.clientX, ev.clientY]; clearTimeout(ubRest); if (!ubRaf) ubRaf = requestAnimationFrame(ubLook); };
   const ubAway = () => { clearTimeout(ubRest); ubRest = setTimeout(() => { ubAt = null; ubLook(); }, 1200); };
