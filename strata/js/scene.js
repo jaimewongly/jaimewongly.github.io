@@ -201,5 +201,7 @@ window.STRATA_SCENE = (() => {
   const ornament = () => svg(ammonite(20, 20, 15, "#f2dcb0", "#c98d5a") + `<circle cx="20" cy="20" r="15" fill="none" ${ol(2)}/>`);
   const favicon = () => svg(`<rect x="2" y="2" width="36" height="36" rx="9" fill="#eab676" ${ol(2.4)}/>` + ammonite(20, 20, 12, "#f8eed6", "#b67a44") + `<circle cx="20" cy="20" r="12" fill="none" ${ol(2)}/>`);
   const museumIcon = () => svg(`<path d="M5 15L20 6L35 15Z" fill="#e3a473" ${ol(2)}/><rect x="7" y="15" width="26" height="15" fill="#f7dcb6" ${ol(2)}/><path d="M13 17V28M20 17V28M27 17V28" stroke="${O}" stroke-width="2"/><rect x="4" y="30" width="32" height="5" rx="1.5" fill="#e3a473" ${ol(2)}/>`);
-  return { ROCKS, block, special, backdrop, BACKDROPS, ornament, favicon, museumIcon, lamp, oilLamp, SPARK };
+  // the fossil book on the bar: a brown field book with a bone on its cover
+  const bookIcon = () => svg(`<path d="M8 7h21a3 3 0 0 1 3 3v21a2 2 0 0 1-2 2H10a3 3 0 0 1-3-3V9a2 2 0 0 1 1-2Z" fill="#c8613d" ${ol(2)}/><path d="M11 7v26" stroke="${O}" stroke-width="2"/><rect x="29" y="11" width="4" height="18" rx="1" fill="#f7dcb6" ${ol(1.4)}/><path d="M16.5 17.5a2 2 0 1 1 2.5-2.5L24 20a2 2 0 1 1-2.5 2.5Z" fill="#f7e8c8" ${ol(1.6)}/>`);
+  return { ROCKS, block, special, backdrop, BACKDROPS, ornament, favicon, museumIcon, bookIcon, lamp, oilLamp, SPARK };
 })();

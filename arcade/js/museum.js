@@ -869,6 +869,14 @@
         <p class="fact">${esc(st.line)}</p><ul class="mu-pieces">${st.pieces.map((p) => `<li class="${p.found ? "got" : ""}"><span>${esc(p.name.replace(st.name + " ", "").replace(/^./, (ch) => ch.toUpperCase()))}</span><i>${p.found ? "found" : "not found yet"}</i></li>`).join("")}</ul>
         ${st.got < st.of ? `<p class="fact mu-small">Dig for the rest in Hoodoo Digs.</p>` : ""}${nav(n + 1, sets.length, "dinosaur")}${close}`;
     }
+    if (card.type === "strata") {   // a Strata creature (the Strata wing): its skeleton so far, its era, its pieces
+      const sets = D.strata(), n = sets.findIndex((q) => q.id === card.set), st = sets[n]; if (!st) return close;
+      const E = window.STRATA_FINDS && window.STRATA_FINDS.eraOf(st.era);
+      let sk = ""; try { sk = window.STRATA_ART.skeleton(st.id, st.pieces.filter((p) => p.found).map((p) => p.id)); } catch (e) { sk = ""; }
+      return `<div class="art" style="background:#f3e3c4">${sk}</div><p class="eyebrow">${esc(E ? E.name + ", " + E.ago : "")}</p><h2 id="mu-card-h">${esc(st.name)}</h2><span class="from">${st.got} of ${st.of} pieces${st.complete ? " · complete" : ""}</span><span class="flo">${A.ICON.flourish}</span>
+        <p class="fact">${esc(st.line)}</p><ul class="mu-pieces">${st.pieces.map((p) => `<li class="${p.found ? "got" : ""}"><span>${esc(p.name.replace(st.name + " ", "").replace(/^./, (ch) => ch.toUpperCase()))}</span><i>${p.found ? "found" : "not found yet"}</i></li>`).join("")}</ul>
+        ${st.got < st.of ? `<p class="fact mu-small">Dig for the rest in Strata.</p>` : ""}${nav(n + 1, sets.length, "creature")}${close}`;
+    }
     const R = ROOMS[route.room], it = list[card.i], bg = it.deep ? ({ twilight: "#3a6390", midnight: "#2c4b75", trench: "#3d5478" }[it.zone] || "#3a6390") : { fish: "#cfeaf7", cupcake: "#fff1dc", beetle: "#e7f1cf", fossil: "#f3e3c4" }[R.kind];
     return `<div class="art${it.found ? "" : " locked"}" style="background:${bg}">${it.deep && DP ? DP.draw(it.id) : artOf(R.kind, it)}${it.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</div>
       <h2 id="mu-card-h">${it.found ? esc(it.name) : "Not found yet"}</h2>${it.found ? `<span class="from">${esc(it.from)}</span>` : ""}<span class="flo">${A.ICON.flourish}</span>
@@ -891,6 +899,7 @@
     if (!card) return;
     if (card.type === "person") { const n = NAMES.length; openCard({ type: "person", name: NAMES[(NAMES.indexOf(card.name) + d + n) % n] }); }
     else if (card.type === "dino") { const sets = D.dinos(), n = sets.length, i = sets.findIndex((q) => q.id === card.set); openCard({ type: "dino", set: sets[(i + d + n) % n].id }); }
+    else if (card.type === "strata") { const sets = D.strata(), n = sets.length, i = sets.findIndex((q) => q.id === card.set); openCard({ type: "strata", set: sets[(i + d + n) % n].id }); }
     else { const n = list.length; openCard({ type: "item", i: (card.i + d + n) % n }); }
   }
 
@@ -960,6 +969,7 @@
     if (el.closest("#mu-more")) { buzz("select"); dinoJump(1); return; }
     const dz = route.room === "dinohall" && !route.all ? el.closest("[data-dance]") : null; if (dz) { dinoDance($("mu-scene"), dz.dataset.dance); return; }
     const dn = el.closest("[data-dino]"); if (dn) { buzz("select"); openCard({ type: "dino", set: dn.dataset.dino }); return; }
+    const sn = el.closest("[data-strata]"); if (sn) { buzz("select"); openCard({ type: "strata", set: sn.dataset.strata }); return; }
     if (el.closest("#mu-jzplay")) { buzz("select"); return; }   // the link opens Jazz Jam
     if (el.closest("#mu-all")) { buzz("select"); go(route.room + "/all"); return; }
     const toy = route.room === "cafe" && !route.all ? el.closest("[data-play]") : null; if (toy) { cafePlay($("mu-scene"), toy.getAttribute("data-play")); return; }

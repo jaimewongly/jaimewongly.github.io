@@ -3,6 +3,9 @@
  * { t: "sentence", app: true } for something only the App Store app has, which the website never shows.
  * Plain, warm words for players: no code words, no real people's names. A new update is one more line at the top. */
 window.ARCADE_WHATSNEW = [
+  { date: "2026-12-30", items: [
+    "A new game by the Windmill: Strata! A cliff of rock bands stands at a lantern-lit dig at dusk. Tap two or more of the same rock touching and they crumble; everything above falls, and fossil pieces that reach the bottom fly into your fossil book. Gold seams, fault lines, thunder stones and crystals help along the way. Dig down from the Ice Age through the dinosaurs, with a woolly mammoth, a Velociraptor, a Spinosaurus and many more to rebuild, and every finished skeleton stands in the Dinosaur Hall's new Strata wing.",
+  ] },
   { date: "2026-12-29", items: [
     "A new game by the Harbour: Trench Lights! Down in a deep sea trench, glowing jellyfish lanterns hang from the rock. Aim one, bank it off the walls, and match three to pop them; any left hanging drop into the deep for big points. Big combos earn a burst lantern or a rainbow lantern, and the rows push down every few shots. Endless layouts on Easy, Medium or Hard, and when you clear one, an anglerfish, a coelacanth or an oarfish swims in for a lantern supper.",
     "A new puzzle at the tea shop: Just a Splash! A friend at the counter orders an exact number of cups of tea, hot chocolate, lemonade or strawberry milk, and the jugs have no marks. Fill them at the tap, pour one into another and tip them out in the sink until one holds just the right amount. Easy, Medium, Hard and Master (two orders at once), and when it's served the shop's lights come on.",

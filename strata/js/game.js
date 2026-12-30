@@ -1,4 +1,4 @@
-/* Strata: the page. Draws the cliff (board.js decides), runs taps, falls, freed fossils flying to the tray, layers and
+/* Strata: the page. Draws the cliff (board.js decides), runs taps, falls, freed fossils flying to the fossil book, layers and
  * eras, the win show for a finished skeleton, and the saves.
  * Saves: "strata.found" (the collection, creatures.js reads it) and "strata.v1" (settings, best scores, each
  * difficulty's dig in progress, which tips were seen). Test hooks on window.__strata (demoWin, state, tap, clearLayer). */
@@ -62,11 +62,11 @@
   function fit() {
     const W = Math.min(window.innerWidth, 760), H = window.innerHeight;
     const top = $("cliff").getBoundingClientRect().top + window.scrollY;
-    const trayH = $("tray").offsetHeight || 150;
+    const trayH = 0;
     const wide = W >= 700;
-    const byW = wide ? (Math.min(W - 20, 560) - 22) / COLS : (W - 86) / COLS;   // phones: room for the cave walls either side
+    const byW = wide ? (Math.min(W - 20, 560) - 22) / COLS : (W - 60) / COLS;   // phones: a little room for the cave walls either side
     const byH = (H - top - trayH - 26 - parseFloat(getComputedStyle(document.body).getPropertyValue("--sab") || 0)) / ROWS;
-    cell = Math.max(30, Math.min(wide ? 62 : 48, Math.floor(Math.min(byW, byH))));
+    cell = Math.max(30, Math.min(wide ? 62 : 52, Math.floor(Math.min(byW, byH))));
     document.documentElement.style.setProperty("--cell", cell + "px");
     boardEl.style.setProperty("--cols", COLS); boardEl.style.setProperty("--rows", ROWS);
     placeAll(false);
@@ -112,33 +112,24 @@
     $("score").textContent = dig.score.toLocaleString();
   }
 
-  // ---------- Today's finds ----------
-  let focusSet = null;
+  // ---------- the fossil book ----------
   function setInfo(id) { const c = F.BY[id]; const got = c.pieces.filter((p) => found[p.id]).length; return { c, got, of: c.pieces.length, need: c.pieces.filter((p) => !found[p.id]) }; }
-  function chooseFocus() {
-    if (focusSet && F.BY[focusSet] && A.has(focusSet)) return focusSet;
-    const live = F.live();
-    const started = live.map((c) => setInfo(c.id)).filter((s) => s.got > 0 && s.got < s.of).sort((a, b) => b.got / b.of - a.got / a.of);
-    if (started.length) return started[0].c.id;
-    const era = eraAt(dig.layer).era.id, open = live.filter((c) => c.era === era && setInfo(c.id).got < c.pieces.length);
-    return (open[0] || live.find((c) => setInfo(c.id).got < c.pieces.length) || live[0]).id;
-  }
+  // the book button on the bar counts the pieces found; the book lists every creature by era (Jaime, 2026-12-30: no
+  // big finds tray on screen, it cluttered the dig; the book keeps track instead)
   function updateTray() {
-    const id = chooseFocus(), s = setInfo(id);
-    $("cardArt").innerHTML = A.skeleton(id, s.c.pieces.filter((p) => found[p.id]).map((p) => p.id), { ground: false });
-    $("cardName").textContent = s.c.name;
-    const needs = s.need.map((p) => p.part === "body" ? "ribs" : p.part);
-    $("cardLine").textContent = s.got === s.of ? "Complete! It's in the Dinosaur Hall." : s.got === 0 ? `0 of ${s.of} pieces · lived in the ${F.eraOf(s.c.era).name}` : `${s.got} of ${s.of} pieces · needs the ${needs.length > 2 ? needs.slice(0, 2).join(", ") + "..." : needs.join(" and ")}`;
-    $("cardDots").innerHTML = s.c.pieces.map((p) => `<i class="${found[p.id] ? "on" : ""}"></i>`).join("");
-    $("card").setAttribute("aria-label", `${s.c.name}: ${s.got} of ${s.of} pieces found. Tap for its card.`);
-    const t = today(), mine = Object.keys(found).filter((pid) => found[pid].at === t).sort((a, b) => (found[b].n || 0) - (found[a].n || 0));
-    const slots = []; const show = mine.length > 4 ? mine.slice(0, 3) : mine.slice(0, 4);
-    show.forEach((pid) => { const p = F.PIECE[pid], c = F.BY[p.set], got = c.pieces.filter((q) => found[q.id]).length;
-      slots.push(`<div class="slot" data-p="${pid}"><div class="s-art">${A.find(pid)}</div><span>${esc(shortName(c.name))} ${got}/${c.pieces.length}</span></div>`); });
-    if (mine.length > 4) slots.push(`<div class="slot more"><span>+${mine.length - 3}</span><span>more</span></div>`);
-    while (slots.length < 4) slots.push(`<div class="slot empty"></div>`);
-    $("slots").innerHTML = slots.join("");
+    const live = F.live(), got = live.reduce((n, c) => n + c.pieces.filter((p) => found[p.id]).length, 0), of = live.reduce((n, c) => n + c.pieces.length, 0);
+    $("bookN").textContent = got ? String(got) : ""; $("bookN").hidden = !got;
+    $("bookBtn").setAttribute("aria-label", `The fossil book: ${got} of ${of} pieces found`);
   }
+  function renderBook() {
+    const live = F.live(), done = live.filter((c) => c.pieces.every((p) => found[p.id])).length;
+    const got = live.reduce((n, c) => n + c.pieces.filter((p) => found[p.id]).length, 0), of = live.reduce((n, c) => n + c.pieces.length, 0);
+    $("bookSum").textContent = `${got} of ${of} pieces found · ${done} of ${live.length} skeletons rebuilt`;
+    $("bookList").innerHTML = F.ERAS.map((e) => { const cs = live.filter((c) => c.era === e.id); if (!cs.length) return "";
+      return `<h3>${esc(e.name)} <small>${esc(e.ago)}</small></h3><div class="book-grid">${cs.map((c) => { const n = c.pieces.filter((p) => found[p.id]).length, full = n === c.pieces.length;
+        return `<button class="bk${full ? " full" : ""}${n ? "" : " none"}" data-set="${c.id}" aria-label="${esc(c.name)}: ${n} of ${c.pieces.length} pieces${full ? ", rebuilt" : ""}"><span class="bk-art">${A.skeleton(c.id, c.pieces.filter((p) => found[p.id]).map((p) => p.id), { ground: full })}</span><b>${esc(c.name)}</b><span class="dots">${c.pieces.map((p) => `<i class="${found[p.id] ? "on" : ""}"></i>`).join("")}</span></button>`; }).join("")}</div>`; }).join("");
+  }
+  function openBook() { renderBook(); $("book").showModal(); $("book").scrollTop = 0; }
   const shortName = (n) => { const w = n.split(" "); const s = w[w.length - 1]; return s.length > 7 ? s.slice(0, 6) + "." : s; };
 
   // a creature's card
@@ -265,15 +256,15 @@
     p.style.left = (8 + c * cell + cell / 2) + "px"; p.style.top = (8 + r * cell + cell / 2) + "px"; fx.appendChild(p);
     p.animate([{ transform: "translate(-50%,-50%) scale(.6)", opacity: 0 }, { transform: "translate(-50%,-120%) scale(1)", opacity: 1, offset: 0.25 }, { transform: "translate(-50%,-220%) scale(1)", opacity: 0 }], { duration: reduced() ? 300 : 1100, easing: "ease-out" }).onfinish = () => p.remove();
   }
-  // a freed fossil flies from the bottom of the cliff into its slot in the tray
+  // a freed fossil flies from the bottom of the cliff up to the book button, which gives a little pop
   async function flyToTray(id, piece) {
     const el = els.get(id); const from = el ? el.getBoundingClientRect() : boardEl.getBoundingClientRect();
     if (el) { el.remove(); els.delete(id); }
     const fl = document.createElement("div"); fl.className = "flyer"; fl.innerHTML = A.find(piece); document.body.appendChild(fl);
-    const to = $("slots").getBoundingClientRect();
-    const x0 = from.left + from.width / 2 - 23, y0 = from.top + from.height / 2 - 23, x1 = to.left + 26 - 23, y1 = to.top + 29 - 23;
+    const to = $("bookBtn").getBoundingClientRect();
+    const x0 = from.left + from.width / 2 - 23, y0 = from.top + from.height / 2 - 23, x1 = to.left + to.width / 2 - 23, y1 = to.top + to.height / 2 - 23;
     if (reduced()) { fl.remove(); return; }
-    await fl.animate([{ transform: `translate(${x0}px, ${y0}px) scale(1)` }, { transform: `translate(${(x0 + x1) / 2 + 30}px, ${Math.min(y0, y1) - 50}px) scale(1.35)`, offset: 0.45 }, { transform: `translate(${x1}px, ${y1}px) scale(.9)` }],
+    await fl.animate([{ transform: `translate(${x0}px, ${y0}px) scale(1)` }, { transform: `translate(${(x0 + x1) / 2 - 40}px, ${(y0 + y1) / 2}px) scale(1.4)`, offset: 0.4 }, { transform: `translate(${x1}px, ${y1}px) scale(.45)`, opacity: 0.6 }],
       { duration: 900, easing: "cubic-bezier(.4,.1,.4,1)" }).finished.catch(() => {});
     fl.remove();
   }
@@ -329,12 +320,12 @@
     await flyToTray(q.id, q.piece);
     if (isNew) {
       found[q.piece] = { at: today(), n: Date.now() + (freeN++) }; saveFound();
-      const p = F.PIECE[q.piece]; focusSet = p.set;
+      const p = F.PIECE[q.piece];
       if (F.BY[p.set].pieces.every((pp) => found[pp.id])) winQueue.push(p.set);
     } else dig.score += 250;   // everything found already: a spare piece is worth a bonus
     st.freed++; save();
     updateTray();
-    const sl = $("slots").querySelector(`[data-p="${q.piece}"]`); if (sl) sl.classList.add("fresh");
+    const bk = $("bookBtn"); bk.classList.remove("fresh"); void bk.offsetWidth; bk.classList.add("fresh");
   }
 
   // ---------- the end of a layer ----------
@@ -415,7 +406,8 @@
   $("setBtn").addEventListener("click", () => { $("optSound").checked = st.sound; $("settings").showModal(); });
   $("optSound").addEventListener("change", () => { st.sound = $("optSound").checked; SND.set(st.sound); save(); });
   $("newBtn").addEventListener("click", () => { if (busy) return; startDig(); renderAll(); fit(); $("settings").close(); showHint(); maybeTip(); });
-  $("card").addEventListener("click", () => openInfo(chooseFocus()));
+  $("bookBtn").addEventListener("click", () => { SND.tap && SND.tap(); openBook(); });
+  $("bookList").addEventListener("click", (e) => { const b = e.target.closest("[data-set]"); if (b) openInfo(b.dataset.set); });
   $("help").addEventListener("close", () => { if (!st.helped) { st.helped = true; save(); } });
 
   // How to play: a small picture of a group crumbling, and every special with its picture
@@ -423,7 +415,7 @@
   $("specials").innerHTML = ["gold", "fault", "fall", "thunder", "crystal", "set"].map((k) => `<li><i>${S.special(k)}</i><span><b>${TIPS[k][1]}.</b> ${TIPS[k][2]}</span></li>`).join("") +
     `<li><i>${S.special("iron")}</i><span><b>Ironstone.</b> Too hard to crumble. Only a Thunder stone breaks it.</span></li>`;
   $("orn").innerHTML = `<span class="orn-spin">${S.ornament()}</span>`;
-  $("hallIc").innerHTML = S.museumIcon();
+  $("hallIc").innerHTML = S.museumIcon(); $("bookIc").innerHTML = S.bookIcon();
   try { $("favicon").href = "data:image/svg+xml," + encodeURIComponent(S.favicon()); } catch (e) { /* keep the blank icon */ }
   if (window.HOUSE_KIT && HOUSE_KIT.tapSound) HOUSE_KIT.tapSound(() => SND.tap());
 

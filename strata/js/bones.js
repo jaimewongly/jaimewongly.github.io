@@ -164,7 +164,7 @@ window.STRATA_ART = (() => {
     return out;
   }
   // a soft print in the stone (feathers, a wing membrane, skin): a flat pale shape with no outline, drawn under bones
-  const imprint = (k, d, c) => k.ghost ? "" : `<path d="${d}" fill="${c || "#e9d6ae"}" opacity=".55"/>`;
+  const imprint = (k, d, c) => k.ghost ? "" : `<path d="${d}" fill="${c || "#e2cfa6"}"/>`;
   // a fan of feather prints from a bone line: n feathers along pts, each length L pointing at angle a (degrees)
   function feathers(k, pts, n, L, a, c) {
     if (k.ghost) return "";
@@ -172,7 +172,7 @@ window.STRATA_ART = (() => {
     for (let i = 0; i < n; i++) {
       const p = along(pts, (i + 0.5) / n), t = ((a + i * 1.5) * Math.PI) / 180, len = L * (0.75 + 0.25 * Math.sin((i / n) * Math.PI));
       const ex = p.x + Math.cos(t) * len, ey = p.y + Math.sin(t) * len;
-      out += `<path d="M${f(p.x)} ${f(p.y)}Q${f((p.x + ex) / 2 + 2)} ${f((p.y + ey) / 2 - 2)} ${f(ex)} ${f(ey)}" fill="none" stroke="${c || "#dcc49a"}" stroke-width="3.4" stroke-linecap="round" opacity=".7"/>`;
+      out += `<path d="M${f(p.x)} ${f(p.y)}Q${f((p.x + ex) / 2 + 2)} ${f((p.y + ey) / 2 - 2)} ${f(ex)} ${f(ey)}" fill="none" stroke="${c || "#d8c194"}" stroke-width="3.4" stroke-linecap="round"/>`;
     }
     return out;
   }

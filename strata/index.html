@@ -30,7 +30,7 @@
   <header class="hf">
     <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="helpBtn" aria-label="How to play" title="How to play">?</button></div>
     <h1 class="hf-plate"><span class="hf-name">Strata</span><span class="hf-tag">crumble the cliff, free the fossils</span><span class="hf-orn" id="orn" aria-hidden="true"></span></h1>
-    <div class="hf-side hf-r"><button class="hf-btn" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
+    <div class="hf-side hf-r"><button class="hf-btn book-btn" id="bookBtn" aria-label="The fossil book" title="The fossil book"><span id="bookIc"></span><i class="book-n" id="bookN"></i></button><button class="hf-btn" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
   </header>
 
   <main id="game">
@@ -49,13 +49,6 @@
       <div class="hint" id="hint" hidden><span id="hintTxt"></span></div>
       <i class="cursor" id="cursor" hidden></i>
     </div>
-    <section class="tray" id="tray" aria-label="Today's finds">
-      <div class="tray-top"><b>Today's finds</b><a class="hall" id="hallBtn" href="../arcade/museum.html#dinohall"><span class="hall-ic" id="hallIc"></span>to the Dinosaur Hall</a></div>
-      <div class="tray-row">
-        <button class="card" id="card" aria-label="The skeleton you're working on"><div class="card-art" id="cardArt"></div><div class="card-txt"><b id="cardName"></b><span id="cardLine"></span></div><span class="dots" id="cardDots"></span></button>
-        <div class="slots" id="slots"></div>
-      </div>
-    </section>
   </main>
 
   <div class="layer-card" id="layerCard" hidden><b id="lcTitle"></b><span id="lcLine"></span><span id="lcBonus"></span></div>
@@ -85,12 +78,21 @@
     <form method="dialog"><button class="btn primary">Back to the dig</button></form>
   </dialog>
 
+  <!-- the fossil book: every creature, its pieces found and still to find; a finished one is mounted -->
+  <dialog id="book" class="sheet book" aria-labelledby="bookTitle">
+    <h2 id="bookTitle">The fossil book</h2>
+    <p class="book-sum" id="bookSum"></p>
+    <div id="bookList"></div>
+    <a class="hall" href="../arcade/museum.html#dinohall"><span class="hall-ic" id="hallIc"></span>See them in the Dinosaur Hall</a>
+    <form method="dialog"><button class="btn primary">Back to the dig</button></form>
+  </dialog>
+
   <dialog id="help" class="sheet" aria-labelledby="helpTitle">
     <h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2>
     <div class="how" id="how" aria-hidden="true"></div>
     <ol class="rules">
       <li><b>Tap 2 or more touching rocks of the same kind</b> to crumble them. The rock above falls down, and empty columns close up. Bigger groups score much more.</li>
-      <li><b>Free the fossils:</b> clear the rock under a fossil until it reaches the <b>bottom</b> of the cliff. It pops into Today's finds.</li>
+      <li><b>Free the fossils:</b> clear the rock under a fossil until it reaches the <b>bottom</b> of the cliff. It flies into your fossil book.</li>
       <li>When no group is left, you <b>dig down</b> to the next layer, through the Ice Age, the Cretaceous, the Jurassic, the Triassic and the Permian. Fewer rocks left over earns a bonus. A fossil still stuck comes down with you.</li>
       <li>Find every piece of a creature to rebuild its skeleton for the museum's Dinosaur Hall.</li>
     </ol>
