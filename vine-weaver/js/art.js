@@ -1,7 +1,7 @@
-/* Vine Weaver: the drawings. A garden brick wall with ivy and a potting bench, a wooden trellis of pegs on a plaster
+/* Vine Weaver: the drawings. A greenhouse (glass, honey timber bars, ivy, a potting bench; the old brick wall is ?bg=brick), a wooden trellis of pegs on a plaster
  * panel, the vine (a tapered stem with heart leaves), knots, the bud, and the pieces of the win show.
  * Everything is flat SVG in the house plant style (house/js/plant-kit.js): one outline #7a4e32, no gradients.
- * window.VW_ART = { geo, wall, back, pegs, front, bud, vine, glows, hintMark, trail, winPieces, bloom, plantSvg, icon } */
+ * window.VW_ART = { KNOT, knot, geo, wall, back, pegs, front, bud, vine, glows, hintMark, trail, winPieces, bloom, plantSvg, icon } */
 (function () {
   "use strict";
   const INK = "#7a4e32";
@@ -113,7 +113,7 @@
     return s;
   }
   // the bench at the foot, with the last two plants found (style: wood | stone | lawn | dusk)
-  function benchArt(w, h, plants, style) {
+  function benchArt(w, h, plants, style, box) {
     let s = "";
     const by = h - 76;
     if (style === "lawn") {
@@ -124,7 +124,7 @@
       s += `<rect x="0" y="${by}" width="${w}" height="18" fill="#c9a774" stroke="${INK}" stroke-width="2.5"/><path d="M8,${by + 6} H${w - 8}" stroke="#dcc08e" stroke-width="2" stroke-dasharray="54 30"/>
             <rect x="0" y="${by + 18}" width="${w}" height="${h - by}" fill="#8f6a46"/><path d="M0,${by + 18} H${w}" stroke="${INK}" stroke-width="2.5"/>`;
       for (let x = -20, i = 0; x < w; x += 62, i++) s += `<rect x="${x + 3 + (i % 2) * 10}" y="${by + 24}" width="54" height="22" rx="5" fill="#9e7850" stroke="${INK}" stroke-width="1.4" opacity=".8"/>`;
-    } else {
+    } else {   // wood, glass (the greenhouse's honey-timber bench) or dusk
       const top = style === "dusk" ? "#6e4c3a" : "#9b6a43", leg = style === "dusk" ? "#5e4030" : "#8a5c3a", hi = style === "dusk" ? "#82604a" : "#ad7b50";
       s += `<rect x="0" y="${by}" width="${w}" height="16" fill="${top}"/><path d="M0,${by} H${w} M0,${by + 16} H${w}" stroke="${INK}" stroke-width="2.5"/>
           <path d="M8,${by + 8} H${w - 8}" stroke="${hi}" stroke-width="2" stroke-dasharray="40 26"/>
@@ -132,6 +132,16 @@
           <rect x="22" y="${by + 16}" width="14" height="86" fill="${leg}" stroke="${INK}" stroke-width="2.5"/><rect x="${w - 36}" y="${by + 16}" width="14" height="86" fill="${leg}" stroke="${INK}" stroke-width="2.5"/>`;
     }
     const spread = Math.min(w / 2 - 50, 330);
+    if (style === "glass" && box) {
+      // the greenhouse floor plants stand where they can be seen: in the side margins beside the board when there is
+      // room (tablets), else hard against the screen edges so they peek out round the legend chips (phones)
+      const mL = box.x0, mR = w - box.x1, wide = Math.min(mL, mR) >= 80;
+      const ht = wide ? Math.min(170, Math.max(120, Math.min(mL, mR) * 1.3)) : (w < 360 ? 84 : 96);
+      const xs = wide ? [mL / 2, w - mR / 2] : [w < 360 ? 22 : 28, w - (w < 360 ? 22 : 28)];
+      (plants || []).slice(0, 2).forEach((id, i) => { s += plantG(id, xs[i], by + 2, ht); });
+      if (wide && window.HOUSE_PROPS) s += HOUSE_PROPS.svg("cactus", { x: Math.min(mL - 14, mL / 2 + ht * .42), y: by + 3, size: 44 }) + HOUSE_PROPS.svg("cactus", { x: Math.max(box.x1 + 14, w - mR / 2 - ht * .42), y: by + 3, size: 38, variant: 1 });
+      return s;
+    }
     (plants || []).slice(0, 2).forEach((id, i) => { s += plantG(id, w / 2 + (i ? spread : -spread), by + (style === "lawn" ? 12 : 2), w > 700 ? 120 : 90); });
     return s;
   }
@@ -161,7 +171,16 @@
     // outside: clouds high up, a hedge and fruit trees low down
     [[w * .14, 122, 30], [w * .9, 128, 34]].forEach(([x, y, r]) => { s += `<path d="M${n(x - r)},${y} a${r * .5},${r * .42} 0 0 1 ${n(r * .8)},-${n(r * .3)} a${r * .5},${r * .55} 0 0 1 ${n(r * .9)},-${n(r * .1)} a${r * .4},${r * .4} 0 0 1 ${n(r * .5)},${n(r * .4)}Z" fill="#c6e0d8"/>`; });
     const hy = box ? box.y0 + 40 : h * .3;
+    // fruit trees over the hedge in the side margins (when there are margins to see them in)
+    if (box && Math.min(box.x0, w - box.x1) >= 70) [box.x0 / 2, w - (w - box.x1) / 2].forEach((x, i) => {
+      const ty0 = hy - 70 - i * 14, r = Math.min(52, box.x0 * .45);
+      s += `<rect x="${n(x - 5)}" y="${n(ty0)}" width="10" height="80" fill="#8a6a4a"/><circle cx="${n(x)}" cy="${n(ty0)}" r="${n(r)}" fill="#6aa56e"/><circle cx="${n(x - r * .5)}" cy="${n(ty0 + r * .25)}" r="${n(r * .62)}" fill="#6aa56e"/><circle cx="${n(x + r * .5)}" cy="${n(ty0 + r * .2)}" r="${n(r * .6)}" fill="#6aa56e"/>`;
+      for (let j = 0; j < 7; j++) s += `<circle cx="${n(x + (rnd(j + i * 9) - .5) * r * 1.6)}" cy="${n(ty0 + (rnd(j + 30 + i * 9) - .55) * r * 1.1)}" r="4.2" fill="${i ? "#e8a33a" : "#e0705a"}"/>`;
+    });
     s += `<path d="M0,${hy} ${Array.from({ length: Math.ceil(w / 40) + 1 }, (_, i) => `q20,-${16 + (i % 3) * 5} 40,0`).join(" ")} V${h} H0Z" fill="#5d9a72"/>`;
+    // blossom dots and leaf ticks in the hedge
+    for (let i = 0; i < w / 30 * Math.max(1, (h - hy) / 300); i++) { const x = 10 + (i * 30) % w + rnd(i + 70) * 14, y = hy + 10 + rnd(i + 80) * (h - hy - 100); s += `<circle cx="${n(x)}" cy="${n(y)}" r="3.6" fill="${["#f1dfbd", "#e8a3a0", "#f0c66a"][i % 3]}"/>`; }
+    for (let i = 0; i < w / 26 * Math.max(1, (h - hy) / 300); i++) { const x = 6 + (i * 26) % w + rnd(i + 120) * 12, y = hy + 16 + rnd(i + 140) * (h - hy - 100); s += `<path d="M${n(x)},${n(y)} q5,-6 10,0" fill="none" stroke="#4d8762" stroke-width="2" stroke-linecap="round"/>`; }
     // glints on the glass
     for (let i = 0; i < w / 60; i++) { const x = 20 + i * 60 + rnd(i) * 20, y = 80 + rnd(i + 3) * 60; s += `<path d="M${n(x)},${n(y)} l12,-22 l5,0 l-12,22Z M${n(x + 10)},${n(y + 4)} l6,-11 l3,0 l-6,11Z" fill="#9ccbc4" opacity=".6"/>`; }
     // the iron-and-wood glazing: mullions, a transom, arches at the top
@@ -174,7 +193,7 @@
     s += bars;
     // brackets holding the trellis to the bars
     if (box) [box.x0 + 30, box.x1 - 30].forEach((x) => { s += `<rect x="${n(x - 9)}" y="${n(box.y0 - 26)}" width="18" height="36" rx="4" fill="#4a4a48" stroke="${INK}" stroke-width="2"/><circle cx="${n(x)}" cy="${n(box.y0 - 15)}" r="3" fill="#8a8478"/>`; });
-    return s + boardIvy(w, h, box) + benchArt(w, h, plants, "wood");
+    return s + boardIvy(w, h, box) + benchArt(w, h, plants, "glass", box);
   }
 
   // c) a sunny garden: sky, a clipped hedge with roses, a wooden pergola the trellis hangs from, the lawn
@@ -308,15 +327,23 @@
     const k = kit();
     return `<circle cx="${x}" cy="${y + 2}" r="10" fill="#5a3a26" opacity=".18"/>` + k.Co(x, y, 9.5, "#8b5a3c", 2.4) + `<circle cx="${n(x - 2.4)}" cy="${n(y - 2.6)}" r="4.2" fill="#a8714b"/>`;
   }
-  // a knot: twine wound twice round the peg and tied off in a little bow at its lower right
-  function knot(x, y) {
-    const tw = (d, w) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 2.6}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#e2bd73" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-    const bx = x + 9.5, by = y + 9.5;
-    const ring = `M${x},${y} m-13,0 a13,13 0 1,0 26,0 a13,13 0 1,0 -26,0`;
-    return `<path d="${ring}" fill="none" stroke="${INK}" stroke-width="5.8"/><path d="${ring}" fill="none" stroke="#c99a52" stroke-width="3.2"/>`
-      + `<path d="M${x - 10.4},${y - 4} A11 11 0 0 1 ${x + 4},${y - 10.4}" fill="none" stroke="#b8903f" stroke-width="1.2"/>`
-      + tw(`M${bx},${by} q9,-6 9,2.5 q-1.5,6 -9,-2.5 M${bx},${by} q-6,9 2.5,9 q6,-1.5 -2.5,-9 M${bx},${by} l5,11 M${bx},${by} l11,5`, 2.5)
-      + `<circle cx="${bx}" cy="${by}" r="2.6" fill="${INK}"/>`;
+  // a knot (Jaime 2026-12-30: no bigger than a plain peg). Two looks, picked by KNOT.style (?knot=1|2):
+  //  1) the peg itself in twine tan, bound with a crossed twine wrap (the cross carries it without colour)
+  //  2) a plain peg with a small twine bow tied on its side
+  const KNOT = { style: 1 };   // K1 shipped (both reviewers 2026-12-30)
+  const twine = (d, w) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 2.4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#efd59a" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  function knot(x, y, style) {
+    const st = style || KNOT.style, k = kit();
+    if (st === 1) {
+      return `<circle cx="${x}" cy="${y + 2}" r="10" fill="#5a3a26" opacity=".18"/>` + k.Co(x, y, 9.5, "#c08a3c", 2.4)
+        + `<circle cx="${n(x - 2.4)}" cy="${n(y - 2.6)}" r="3.4" fill="#d6a456"/>`
+        + twine(`M${n(x - 6.2)},${n(y - 6.2)} L${n(x + 6.2)},${n(y + 6.2)} M${n(x + 6.2)},${n(y - 6.2)} L${n(x - 6.2)},${n(y + 6.2)}`, 2.8);
+    }
+    const bx = x + 8, by = y - 1;
+    return peg(x, y)
+      + twine(`M${n(x + 3)},${n(y - 8.6)} A9 9 0 0 1 ${bx},${by}`, 2)
+      + twine(`M${bx},${by} q7.5,-7.5 8.5,0 q-1,6 -8.5,0 M${bx},${by} q-7.5,-7.5 -8.5,0 q1,6 8.5,0 M${bx},${by} l-3,9 M${bx},${by} l4.5,8.5`, 2.2)
+      + `<circle cx="${bx}" cy="${by}" r="2.8" fill="#efd59a" stroke="${INK}" stroke-width="1.5"/>`;
   }
   function pegs(P, g) {
     let s = "";
@@ -442,7 +469,7 @@
   // ---------------------------------------------------------------- small pictures
   function icon(kind) {
     const k = kit(), sv = (inner) => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${inner}</svg>`;
-    if (kind === "knot") return sv(`<circle cx="12" cy="12" r="6.5" fill="#8b5a3c" stroke="${INK}" stroke-width="2"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="${INK}" stroke-width="4"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="#e2bd73" stroke-width="2"/><path d="M18,18 q4,-3 4,1 q-1,3 -4,-1 M18,18 q-3,4 1,4 q3,-1 -1,-4" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><path d="M18,18 q4,-3 4,1 q-1,3 -4,-1 M18,18 q-3,4 1,4 q3,-1 -1,-4" fill="none" stroke="#e2bd73" stroke-width="1.3" stroke-linecap="round"/>`);
+    if (kind === "knot") return `<svg viewBox="-3 -3 30 30" width="22" height="22" aria-hidden="true">${knot(12, 12)}</svg>`;
     if (kind === "bud") return sv(k.petal([12, 21.5], -90, 18, 6.2, "#e0684a", { shape: "lance", band: "#f0946a" }));
     if (kind === "gap") return sv(`<path d="M1,12 H8 M16,12 H23" stroke="${INK}" stroke-width="5.4" stroke-linecap="butt"/><path d="M1,12 H7.4 M16.6,12 H23" stroke="#e2c394" stroke-width="2.4"/><circle cx="10" cy="12" r="1.6" fill="${INK}"/><circle cx="14" cy="12" r="1.6" fill="${INK}"/>`);
     if (kind === "next") return sv(`<circle cx="12" cy="12" r="10" fill="#fde49a" stroke="#e0b24e" stroke-width="1.6"/><circle cx="12" cy="12" r="6" fill="#8b5a3c" stroke="${INK}" stroke-width="2"/>`);
@@ -451,5 +478,5 @@
     return "";
   }
 
-  window.VW_ART = { geo, rounded, heartLeaf, wall, scene, BG, back, pegs, front, bud, bloom, vine, vinePts, glows, hintMark, trail, winPieces, plantSvg, plantG, plantBox, icon };
+  window.VW_ART = { KNOT, knot, geo, rounded, heartLeaf, wall, scene, BG, back, pegs, front, bud, bloom, vine, vinePts, glows, hintMark, trail, winPieces, plantSvg, plantG, plantBox, icon };
 })();

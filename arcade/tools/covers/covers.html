@@ -215,7 +215,7 @@ const CTHEME = {
   "snail-mail": { w: "#d3e7c6", i: "#b9dea1", m: lay("snail", "leaf") },   // card #cbe0bd
   "orbit-cipher": { w: "#c9d7ed", i: "#a2bbe6", m: lay("planet", "spark") },   // card #c9d5e8
   "shunting-yard": { w: "#c9e1ee", i: "#a1d0e8", m: lay("wagon", "tree") },   // card #bdd8e5
-  "vine-weaver": { w: "#ddab92", i: "#d98e68", m: lay("leaf", "sprout") },   // card #d6a78f
+  "vine-weaver": { w: "#ebc7a3", i: "#e6a665", m: lay("leaf", "sprout") },   // card #e8ccb0
   "rain-garden": { w: "#c7dfef", i: "#9fccea", m: lay("raindrop", "flower") },   // card #c0d8e8
   "garden-strands": { w: "#d2e7c1", i: "#badf9a", m: lay("sprout", "flower") },   // card #cbe1b7
   "tide-pools": { w: "#f0dfc1", i: "#edcd97", m: lay("shell", "fish") },   // card #e9d6b4
@@ -710,7 +710,8 @@ const bbBow = (s) => {
 };
 // Rosie's teapot takes its colours and print from tokens (@pt@, @ld@, ...) and @PAT@, not baked in: fill them with her
 // home look, the Strawberry patch (arcade/js/rooms.js CAST_HOME.rosie, as in The Usual), or her body draws black.
-const HOME_LOOK = { rosie: { f: { PAT: "berries" }, c: { pt: "#fff6ea", ld: "#ee6a6a", kn: "#9fd8a8", pw: "#9fd8a8" } } };
+const HOME_LOOK = { rosie: { f: { PAT: "berries" }, c: { pt: "#fff6ea", ld: "#ee6a6a", kn: "#9fd8a8", pw: "#9fd8a8" } },
+  snowpig: { f: { NECK: "own" }, c: { rb: "#ebb54a" } } };   // Snowball the white pig: his mustard bell ribbon (CAST_HOME.snowpig, without the pinwheel)
 const homeSvg = (id) => {
   const c = CAST[id], h = HOME_LOOK[id] || {}, cols = Object.entries(h.c || {});
   const tint = (g) => { for (const [t, col] of cols) g = g.split(`@${t}@`).join(col); return g; };
@@ -824,15 +825,16 @@ if (NEWER[C]) {
         `<path d="M48 34C80 -4 130 -16 184 24" fill="none" stroke="${LD}" stroke-width="4" stroke-linecap="round"/><path d="M84 8L90 26M112 -4L120 22M142 -6L148 20M166 6L168 24" stroke="${LD}" stroke-width="3" stroke-linecap="round"/>`;
       castArt(CAST.gator.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/(<svg[^>]*>)/, "$1" + held));
     } else if (C === "vine-weaver") {
-      // Leelee, bare, holding up a little terracotta pot in her right paw with a young vine curling out of it (the game's own
-      // heart leaves and coral bud, drawn with the house plant kit)
+      // Snowball the white pig (2026-12-30: Leelee is Garden Strands' buddy, no doubled-up cover friends), in his home look
+      // (the mustard bell ribbon), holding up a little terracotta pot in his right paw with a young vine curling out of it
+      // (the game's own heart leaves and coral bud, drawn with the house plant kit)
       await load(CODE + "house/js/sea-kit.js"); await load(CODE + "house/js/plant-kit.js"); await load(CODE + "vine-weaver/js/art.js");
       const K = PLANT_KIT.hand({}), Gr = PLANT_KIT.G, pot = K.pot(0, -6, 30, 24, "terracotta");
       const vine = [[-2, -6], [3, -20], [-5, -32], [1, -46], [8, -52]];
       const held = `<g transform="translate(166 190) rotate(-6) scale(1.8)">` + pot.soil + K.stem(vine, 4.4, 3, "#5f8a45", { band: "#7ea95a" }) +
         VW_ART.heartLeaf([2, -18], -10, 13, Gr.leaf) + VW_ART.heartLeaf([-4, -31], -160, 12, Gr.deep) + VW_ART.heartLeaf([1, -44], -20, 10, Gr.lime) +
         K.petal([8, -52], -70, 13, 4.6, "#e0684a", { shape: "lance", band: "#f0946a" }) + pot.front + `</g>`;
-      castArt(CAST.leelee.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
+      castArt(homeSvg("snowpig").replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "hanagrams") {
       // Rosie (or ?buddy=), in her home Strawberry patch look, holding up a little sprig of cherry blossom in her right paw (the game's own blossoms)
       await load(CODE + "hanagrams/js/art.js");
