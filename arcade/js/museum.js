@@ -9,12 +9,14 @@
  * secret-tier rule. Of its own it stores only which playthings have been tried (cozy.museum.found) and which rooms
  * have shown their one-time tip (cozy.museum.tips). The café's guest, the friend serving, the drink and the treat are a
  * new draw on every visit. The aquarium (the dive, update 2) is drawn by js/museum-aqua.js and lives in
- * js/museum-aqua-life.js: here it only opens and closes, and hands over its taps. */
+ * js/museum-aqua-life.js: here it only opens and closes, and hands over its taps. Under its deep shelf the aquarium goes on
+ * down with the deep-sea friends found in Trench Lights (MUSEUM_DATA.shown("deep"), drawn by MUSEUM_DEEP): the room's
+ * list is the sea friends, then the deep-sea friends, and its count line gives both. */
 (function () {
   "use strict";
   const G = window.COZY_MUSEUM || { on: false, q: "" };
   if (!G.on) return;   // the gate is already sending this visitor to the town
-  const D = window.MUSEUM_DATA, A = window.MUSEUM_ART, F = window.MUSEUM_FISH;
+  const D = window.MUSEUM_DATA, A = window.MUSEUM_ART, F = window.MUSEUM_FISH, DP = window.MUSEUM_DEEP;
   const $ = (id) => document.getElementById(id);
   const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -40,12 +42,16 @@
     if (CAKE_URL[i] === undefined) { try { CAKE_URL[i] = window.FF_STICKERS.cupcake[i]() || ""; } catch (e) { CAKE_URL[i] = ""; } }
     return CAKE_URL[i];
   };
-  const artOf = (kind, it) => kind === "fish" ? F.draw(it.id)
+  const artOf = (kind, it) => it.deep ? (DP ? DP.draw(it.id, { mini: it.size === "long" }) : "<svg viewBox=\"0 0 10 10\"></svg>") : kind === "fish" ? F.draw(it.id)
     : kind === "cupcake" ? (cakeUrl(it.tier - 1) ? `<img src="${cakeUrl(it.tier - 1)}" alt="">` : "<svg viewBox=\"0 0 10 10\"></svg>")
     : kind === "fossil" ? fossilArt(it.id, !it.found)
     : `<img src="${esc(it.img)}" alt="" loading="lazy" decoding="async">`;
   function fossilArt(id, ghost) { try { return window.FOSSIL_ART ? window.FOSSIL_ART.find(id, { ghost }).replace(/^<svg /, ghost ? '<svg class="mu-ghost mu-fos" ' : '<svg class="mu-fos" ') : "<svg viewBox=\"0 0 10 10\"></svg>"; } catch (e) { return "<svg viewBox=\"0 0 10 10\"></svg>"; } }
-  const countLine = (room) => { const c = D.count(ROOMS[room].kind); return `${c.got} of ${c.of} ${ROOMS[room].things}`; };
+  const countLine = (room) => { const c = D.count(ROOMS[room].kind);
+    if (room === "aquarium") { const d = D.count("deep"); if (d.of) return `sea friends ${c.got} of ${c.of} · the deep ${d.got} of ${d.of}`; }
+    return `${c.got} of ${c.of} ${ROOMS[room].things}`; };
+  // the room's whole list: the aquarium shows the Trench Lights friends under its sea friends
+  const roomList = (id) => id === "aquarium" ? D.shown("fish").concat(D.shown("deep")) : D.shown(ROOMS[id].kind);
 
   // a thing not found yet, in a scene: its shape in one flat colour (no "?" here; the book and the card keep theirs)
   const urlOf = (kind, it) => kind === "fish" ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(F.draw(it.id).replace(/^<svg(?![^>]*xmlns)/, '<svg xmlns="http://www.w3.org/2000/svg"'))
@@ -201,13 +207,14 @@
   function drawHall() {
     // each collection's count, for the statues (wood until complete, then gold) and the cards
     const cnt = {}, done = {}; ["fish", "cupcake", "beetle", "fossil"].forEach((k) => { const c = D.count(k); cnt[k] = [c.got, c.of]; done[k] = c.of > 0 && c.got >= c.of; });
+    const dc = D.count("deep"); if (dc.of) { cnt.fish = [cnt.fish[0] + dc.got, cnt.fish[1] + dc.of]; done.fish = done.fish && dc.got >= dc.of; }   // the aquarium: its sea friends and the deep
     const fresh = !isTried("dinohall", "visit"), fc = cnt.fossil;
     // the Dinosaur Hall's wide card first, with a "New" tag until the first visit (as the Lounge's had)
     const skull = (() => { try { return window.FOSSIL_ART ? window.FOSSIL_ART.find("trex-skull") : ""; } catch (e) { return ""; } })();
     $("mu-cards").innerHTML = `<button type="button" class="mu-door-card mu-dino-card" data-room="dinohall" aria-label="Go into the Dinosaur Hall, ${fc[0]} of ${fc[1]} found${fresh ? ", new" : ""}">
       <span class="pic">${skull}</span><span class="tx"><b>Dinosaur Hall</b><small>the new wing · ${fc[0]} of ${fc[1]} found</small></span><span class="go">Go in${A.ICON.next}</span>${fresh ? `<i class="mu-new" aria-hidden="true">New</i>` : ""}</button>`
       + ORDER.map((id) => `<button type="button" class="mu-door-card" data-room="${id}">
-      <span class="pic" style="background:${{ aquarium: "#cfeaf7", cafe: "#ffe9c4", bugzoo: "#dcefc4" }[id]}">${{ aquarium: F.draw("clownfish"), cafe: cakeUrl(1) ? `<img src="${cakeUrl(1)}" alt="">` : "", bugzoo: `<img src="../beetle-match/img/beetles/golden.svg" alt="">` }[id]}</span><b>${ROOMS[id].name}</b><small>${countLine(id).replace(/ of (\d+) .*/, " of $1")}<i> ${ROOMS[id].things}</i></small><span class="go">Go in${A.ICON.next}</span></button>`).join("")
+      <span class="pic" style="background:${{ aquarium: "#cfeaf7", cafe: "#ffe9c4", bugzoo: "#dcefc4" }[id]}">${{ aquarium: F.draw("clownfish"), cafe: cakeUrl(1) ? `<img src="${cakeUrl(1)}" alt="">` : "", bugzoo: `<img src="../beetle-match/img/beetles/golden.svg" alt="">` }[id]}</span><b>${ROOMS[id].name}</b><small>${id === "aquarium" ? `${cnt.fish[0]} of ${cnt.fish[1]}` : countLine(id).replace(/ of (\d+) .*/, " of $1")}<i> ${ROOMS[id].things}</i></small><span class="go">Go in${A.ICON.next}</span></button>`).join("")
       + (L ? `<button type="button" class="mu-door-card mu-jz-card" data-room="lounge" aria-label="Go into the Jazz Lounge${isTried("lounge", "visit") ? "" : ", new"}">
       <span class="pic" style="background:#26305c">${L.thumb()}</span><b>Lounge</b><small>live jazz</small><span class="go">Go in${A.ICON.next}</span>${isTried("lounge", "visit") ? "" : `<i class="mu-new" aria-hidden="true">New</i>`}</button>` : "");
     const layout = +((/[?&]entrance=(\d)/.exec(location.search) || [])[1] || 1);
@@ -247,10 +254,10 @@
     if (!$("mu-jzgo").children.length) $("mu-jzgo").insertAdjacentHTML("beforeend", A.ICON.next);
     $("mu-chips").hidden = id !== "dinohall" && !(id === "bugzoo" && BZ); $("mu-more").hidden = true;
     if (id === "lounge") { list = []; $("mu-hint").textContent = R.hint; sc.setAttribute("role", "group"); drawLounge(sc); return; }
-    list = D.shown(R.kind);
-    const c = D.count(R.kind), full = c.of > 0 && c.got >= c.of;
+    list = roomList(id);
+    const c = D.count(R.kind), full = c.of > 0 && c.got >= c.of, dc = id === "aquarium" ? D.count("deep") : { of: 0 };
     $("mu-room").className = "mu-view mu-room-" + id;
-    $("mu-all").innerHTML = `${A.ICON.plaque}<span class="t">${esc(R.plaque)}<small>${c.got} of ${c.of} found<i> in ${esc(R.game)}</i></small></span><span class="go">See all${A.ICON.next}</span>`;
+    $("mu-all").innerHTML = `${A.ICON.plaque}<span class="t">${esc(R.plaque)}<small>${dc.of ? `${c.got} of ${c.of}<i> in ${esc(R.game)}</i> · ${dc.got} of ${dc.of}<i> in Trench Lights</i>` : `${c.got} of ${c.of} found<i> in ${esc(R.game)}</i>`}</small></span><span class="go">See all${A.ICON.next}</span>`;
     $("mu-hint").textContent = id === "aquarium" && calm() ? "Tap a sea friend for its plaque." : R.hint;
     sc.setAttribute("role", "group"); sc.setAttribute("aria-label", "The " + R.name);
     if (id === "dinohall") { drawDinoHall(sc, c); return; }
@@ -794,9 +801,19 @@
   let tank = null;
   function stopTank() { if (tank) { tank.stop(); tank = null; } }
   function drawList() {
-    const R = ROOMS[route.room], c = D.count(R.kind);
-    list = D.shown(R.kind);
+    const R = ROOMS[route.room], c = D.count(R.kind), dc = route.room === "aquarium" ? D.count("deep") : { of: 0 };
+    list = roomList(route.room);
     let order = list.map((it, i) => i), head = () => "";
+    if (dc.of) {   // the aquarium: the sea friends, then the deep-sea friends by depth (as they live in the tank)
+      const zones = DP ? DP.ZONES : [], firstDeep = list.findIndex((it) => it.deep);
+      const sea = order.filter((i) => !list[i].deep), deep = zones.map((z) => order.filter((i) => list[i].deep && list[i].zone === z.id));
+      list = sea.concat(...deep).map((i) => list[i]); order = list.map((it, i) => i);
+      const starts = {}; let k0 = sea.length; deep.forEach((g, j) => { if (g.length) starts[k0] = zones[j].name; k0 += g.length; });
+      const sub = (k) => `<h3 class="mu-section mu-sub">${esc(starts[k])}</h3>`;
+      head = (k) => k === 0 && sea.length ? `<h2 class="mu-section">Sea friends<small> from Two by Two</small></h2>`
+        : k === sea.length && starts[k] ? `<h2 class="mu-section">Deep-sea friends<small> from Trench Lights</small></h2>${sub(k)}` : starts[k] ? sub(k) : "";
+      if (firstDeep < 0) head = () => "";
+    }
     if (R.kind === "fossil") {   // the dinosaurs piece by piece, then the fossils and gems, each under its heading
       const first = list.findIndex((it) => it.group === "fossil");
       head = (k) => k === 0 && list.length ? `<h2 class="mu-section">Dinosaurs</h2>` : k === first ? `<h2 class="mu-section">Fossils and gems</h2>` : "";
@@ -807,9 +824,10 @@
       head = (k) => k === 0 && got.length ? `<h2 class="mu-section">Found</h2>` : k === got.length && not.length ? `<h2 class="mu-section">Not found yet</h2>` : "";
       list = order.map((i) => list[i]); order = list.map((it, i) => i);
     }
-    $("mu-intro").textContent = c.of ? `${c.got} of ${c.of} ${R.things} found in ${R.game}. Tap one to read its plaque.` : "Nothing here just yet.";
+    $("mu-intro").textContent = dc.of ? `${c.got} of ${c.of} sea friends found in ${R.game}, and ${dc.got} of ${dc.of} deep-sea friends in Trench Lights. Tap one to read its plaque.`
+      : c.of ? `${c.got} of ${c.of} ${R.things} found in ${R.game}. Tap one to read its plaque.` : "Nothing here just yet.";
     $("mu-grid").innerHTML = order.map((i, k) => { const it = list[i];
-      return `${head(k)}<button type="button" class="mu-cell${it.found ? "" : " locked"}" data-i="${i}"><span class="art">${artOf(R.kind, it)}${it.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</span><b>${it.found ? esc(it.name) : "Not found yet"}</b></button>`; }).join("");
+      return `${head(k)}<button type="button" class="mu-cell${it.found ? "" : " locked"}${it.deep ? " mu-deep" : ""}" data-i="${i}"><span class="art">${artOf(R.kind, it)}${it.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</span><b>${it.found ? esc(it.name) : "Not found yet"}</b></button>`; }).join("");
   }
 
   function show() {
@@ -851,8 +869,8 @@
         <p class="fact">${esc(st.line)}</p><ul class="mu-pieces">${st.pieces.map((p) => `<li class="${p.found ? "got" : ""}"><span>${esc(p.name.replace(st.name + " ", "").replace(/^./, (ch) => ch.toUpperCase()))}</span><i>${p.found ? "found" : "not found yet"}</i></li>`).join("")}</ul>
         ${st.got < st.of ? `<p class="fact mu-small">Dig for the rest in Hoodoo Digs.</p>` : ""}${nav(n + 1, sets.length, "dinosaur")}${close}`;
     }
-    const R = ROOMS[route.room], it = list[card.i], bg = { fish: "#cfeaf7", cupcake: "#fff1dc", beetle: "#e7f1cf", fossil: "#f3e3c4" }[R.kind];
-    return `<div class="art${it.found ? "" : " locked"}" style="background:${bg}">${artOf(R.kind, it)}${it.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</div>
+    const R = ROOMS[route.room], it = list[card.i], bg = it.deep ? ({ twilight: "#3a6390", midnight: "#2c4b75", trench: "#3d5478" }[it.zone] || "#3a6390") : { fish: "#cfeaf7", cupcake: "#fff1dc", beetle: "#e7f1cf", fossil: "#f3e3c4" }[R.kind];
+    return `<div class="art${it.found ? "" : " locked"}" style="background:${bg}">${it.deep && DP ? DP.draw(it.id) : artOf(R.kind, it)}${it.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</div>
       <h2 id="mu-card-h">${it.found ? esc(it.name) : "Not found yet"}</h2>${it.found ? `<span class="from">${esc(it.from)}</span>` : ""}<span class="flo">${A.ICON.flourish}</span>
       <p class="fact">${esc(it.found ? it.fact : it.how)}</p>${list.length > 1 ? nav(card.i + 1, list.length, "plaque") : ""}${close}`;
   }

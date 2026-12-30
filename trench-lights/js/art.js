@@ -579,7 +579,52 @@ window.TL_ART = (() => {
     c.restore();
   }
   const FISH = { angler, coelacanth, oarfish };
-  function fish(c, kind, x, y, s, t, dir, glow, gulp) { FISH[kind](c, x, y, s, t, dir, glow, gulp); }
+  // ---------- the fish as the museum's specimen plates (2026-12-30, Jaime: "the very pretty side-profile ones") ----------
+  // The trench's three fish are the very same drawings as the museum's and the book's: js/creatures.js (MUSEUM_DEEP)
+  // draws each as SVG once; it is baked to a canvas and drawn here in thin upright slices, each nudged up or down a
+  // little, so the body swims in a wave (the oarfish ripples all along, the others wag their back halves). The mouth
+  // sits on game.js's MOUTH point, so the eating sweep lines up; gulp opens it, glow lights the lure or the spots.
+  // Until the picture is ready (the first frame or two) the older drawings above stand in.
+  const SPEC = {
+    angler: { id: "anglerfish", w: 104, mouth: [36, 66], at: [24, 8], wave: [2.2, 3, 3.2], lights: [[21, 15, 5]], rgb: "255,214,110" },
+    coelacanth: { id: "coelacanth", w: 132, mouth: [11, 53], at: [21, 4], wave: [2.6, 3.4, 2.4], lights: [[56, 38, 4], [78, 52, 4], [98, 36, 4], [118, 48, 3.4]], rgb: "220,235,255" },
+    oarfish: { id: "oarfish", w: 290, mouth: [17, 64], at: [10, 4], wave: [5, 7.5, 1.7], lights: [], rgb: "255,150,130" },
+  };
+  const baked = {};
+  function bake(kind) {
+    if (baked[kind] !== undefined) return baked[kind];
+    const sp = SPEC[kind], DP = window.MUSEUM_DEEP;
+    if (!DP || !DP.has(sp.id)) return null;   // no kit yet: try again next frame
+    baked[kind] = null;
+    const [bw, bh] = DP.box(sp.id), m = DP.MARGIN, k = sp.w / (bw + 2 * m), R = 4.2;
+    const im = new Image();
+    im.onload = () => { const cv = document.createElement("canvas"); cv.width = Math.ceil((bw + 2 * m) * k * R); cv.height = Math.ceil((bh + 2 * m) * k * R);
+      cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); baked[kind] = { cv, k, bw, bh, m }; };
+    im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(DP.draw(sp.id).replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"'));
+    return null;
+  }
+  function fish(c, kind, x, y, s, t, dir, glow = 0, gulp = 0) {
+    const b = SPEC[kind] && bake(kind);
+    if (!b) { FISH[kind](c, x, y, s, t, dir, glow, gulp); return; }
+    const sp = SPEC[kind], { cv, k, bw, bh, m } = b, [A, ph, sp2] = sp.wave;
+    const fw = (bw + 2 * m) * k, fh = (bh + 2 * m) * k;
+    // in the flipped frame the picture faces left as drawn; its mouth goes on (-at.x, at.y)
+    const X0 = -sp.at[0] - (sp.mouth[0] + m) * k, Y0 = sp.at[1] - (sp.mouth[1] + m) * k;
+    const sx = (px) => X0 + (px + m) * k, sy = (py) => Y0 + (py + m) * k;
+    c.save(); c.translate(x, y); c.scale(-s * dir, s);
+    const g = 1 + gulp * 0.05; if (g !== 1) { c.translate(-sp.at[0], sp.at[1]); c.scale(g, g); c.translate(sp.at[0], -sp.at[1]); }
+    const N = kind === "oarfish" ? 96 : 40, head = (sp.mouth[0] + m) / (bw + 2 * m);
+    for (let j = 0; j < N; j++) {
+      const u0 = j / N, u = (j + 0.5) / N, d = Math.max(0, (u - head) / (1 - head));
+      const dy = A * Math.pow(d, kind === "oarfish" ? 0.9 : 1.6) * Math.sin(t * sp2 * 2 - d * ph);
+      const sx0 = Math.floor(u0 * cv.width), sw = Math.ceil(cv.width / N) + 1;
+      c.drawImage(cv, sx0, 0, Math.min(sw, cv.width - sx0), cv.height, X0 + (sx0 / cv.width) * fw, Y0 + dy, (Math.min(sw, cv.width - sx0) / cv.width) * fw, fh);
+    }
+    // its mouth opening as it gulps (the anglerfish's toothy grin is already open)
+    if (gulp > 0.08 && kind !== "angler") { ell(c, sx(sp.mouth[0]) + 1, sy(sp.mouth[1]), (1.6 + 1.6 * gulp), (1.4 + 2 * gulp)); c.fillStyle = "#8a4048"; c.fill(); c.lineWidth = 1.6; c.strokeStyle = O; c.stroke(); }
+    if (glow > 0.05) sp.lights.forEach(([lx, ly, r]) => glowDot(c, sx(lx), sy(ly), r * k, sp.rgb, glow));
+    c.restore();
+  }
 
   // a picture of one lantern as an SVG-free data picture (How to play, the end card)
   function pictureURL(kinds, w, h, place) {

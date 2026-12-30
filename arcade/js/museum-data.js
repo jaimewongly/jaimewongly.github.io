@@ -4,6 +4,10 @@
  *   fins-frosting-v1   Two by Two: settings.found = { fish: n, cupcake: n }, the highest tier reached in each theme
  *                      (every tier below it counts as found). Tier 1 is the "2" tile, tier 11 the "2048" tile.
  *   beetlematch.v1     Beetle Match: found = [beetle ids]
+ *   trench-lights.found  Trench Lights: { v: 1, found: [creature ids], at: { id: "YYYY-MM-DD" } }. The creatures (names,
+ *                      facts, tiers, depth zones and drawings) are the game's own: ../trench-lights/js/creatures.js
+ *                      (window.MUSEUM_DEEP, loaded by museum.html). Only the ones already drawn are shown or counted.
+ *                      Test switch: museum.html?deep=all shows every one as found (for pictures; nothing is saved).
  *   hoodoodigs.v1      Hoodoo Digs, read through its own reader FOSSIL_FINDS.collection() (../hoodoo-digs/js/finds.js,
  *                      loaded by museum.html): the Dinosaur Hall shows the dinosaurs piece by piece, plus the fossils
  *                      and gems. The game's Western and lost-and-found finds stay in the game (Jaime, 2026-12-27).
@@ -107,8 +111,23 @@
         how: /^geode-/.test(it.id) ? `Crack open a geode in Hoodoo Digs.${bestSite(F, def) ? ` Geodes turn up most at ${bestSite(F, def)}.` : ""}` : `Dig for it in Hoodoo Digs.${bestSite(F, def) ? ` It turns up most at ${bestSite(F, def)}.` : ""}` }); });
     return out;
   }
+  // ---- the deep-sea friends (Trench Lights): the aquarium's deeper zones ----
+  const TIER_HOW = { common: "", uncommon: " It turns up now and then.", rare: " It's rare, so it turns up less often." };
+  function deepIds() {
+    if (/[?&]deep=all\b/.test(location.search)) return null;   // every one found (pictures only)
+    const d = read("trench-lights.found");
+    return new Set(d && Array.isArray(d.found) ? d.found.filter((b) => typeof b === "string") : []);
+  }
+  function deepList() {
+    const DP = window.MUSEUM_DEEP; if (!DP) return [];
+    const got = deepIds(), d = read("trench-lights.found"), at = d && d.at && typeof d.at === "object" ? d.at : {};
+    return DP.ready().map((e) => ({ id: e.id, name: e.name, fact: e.fact, tier: e.tier, zone: e.zone, size: e.size, deep: true, secret: false,
+      found: !got || got.has(e.id), from: `Found in Trench Lights${when(at[e.id]) ? ", " + when(at[e.id]) : ""}`,
+      how: `Pop its special bubble in Trench Lights.${TIER_HOW[e.tier] || ""}` }));
+  }
   function shown(kind) {
     if (kind === "fossil") return fossilList();
+    if (kind === "deep") return deepList();
     if (kind === "fish") return tierList(FISH, tiers().fish, "fish", " (Sea Friends)");
     if (kind === "cupcake") return tierList(CAKES, tiers().cupcake, "cupcake", " (Cupcakes)");
     const got = beetleIds();

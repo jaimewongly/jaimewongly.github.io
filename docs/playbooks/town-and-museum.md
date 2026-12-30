@@ -47,4 +47,7 @@ All of it lives in `arcade/`. Every file's top comment is its full API; read it 
   `SHELL`.
 - A game that belongs to a hall gets a sign or link there, hidden while the game is in `ARCADE_HIDDEN` (Jazz Jam's
   lounge sign: `#mu-jzplay` in museum.html, shown by museum.js).
+- The aquarium goes on under the deep's shelf with the Trench Lights friends (twilight, midnight, the trench): their spots are
+  `DEEP_HOME_ALL` in `arcade/js/museum-aqua.js`, their drawings the game's own `trench-lights/js/creatures*.js`
+  ([sea-creatures.md](sea-creatures.md)).
 - Plaques reuse the menu-page look. Bug Zoo bugs live behind glass (that's the one place bugs are welcome).
