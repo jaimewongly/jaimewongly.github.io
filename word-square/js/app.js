@@ -1,7 +1,8 @@
 /* Word Square Garden: plant the letter seeds from the seed tray in the garden bed so that every row across and every
  * column down reads a word (a double word square; Hard has little box hedges in the corners, like a mini crossword).
  * Puzzles come from the shared word-grid maker (house/js/wordgrid.js): each has exactly one answer. Saving, hints,
- * undo, dragging and the win show (sprouts by every word, the bed bursts into flowers, a snail, fireflies) live here. */
+ * undo, dragging and the win show (one build to one finale: sprouts, flowers, a snail and fireflies building to one
+ * big leap of every seed) live here. */
 (function () {
   "use strict";
   const SVGNS = "http://www.w3.org/2000/svg";
@@ -402,10 +403,10 @@
   addEventListener("resize", () => { fitBoard(); drawWall(); });
 
   /* ---------- the win show ---------- */
-  // A sprout rings beside every word, rows then columns. Then the whole bed bursts into flowers in a wave from the
-  // top-left corner, a flower opening round every seed. The sprouts on the planks bloom, a snail slides along the
-  // bottom plank, the light turns golden and fireflies drift up. The same length at every size. 1.2 s of grace,
-  // then a tap skips to the end.
+  // One build to one finale: a sprout rings beside every word while the light starts turning golden, fireflies gather
+  // and a snail sets off along the bottom plank; the bed bursts into flowers in a wave, the plank sprouts bloom, the
+  // words ring faster and faster, and at THE climax every seed leaps at once as flowers burst out of the bed. The
+  // same length at every size. 1.2 s of grace, then a tap skips to the end.
   let pending = null, cardAt = 0, reward = null;
   function record() {
     game.solved = true;
@@ -418,6 +419,7 @@
   function stopShow() {
     if (!show) return;
     show.timers.forEach(clearTimeout);
+    (show.anims || []).forEach((a) => { try { a.cancel(); } catch (e) { /* gone */ } });
     document.removeEventListener("pointerdown", show.skip, true);
     document.removeEventListener("keydown", show.skip, true);
     if (show.chip) show.chip.remove();
@@ -439,20 +441,20 @@
     }
     return s;
   }
-  function plankBlooms(still) {
-    return runs.map((ru, k) => { const [x, y] = spotOf(ru); return `<g transform="translate(${x} ${y})"><g class="${still ? "" : "bloom-in"}" style="animation-delay:${(k * 0.07).toFixed(2)}s">${ART.leaf(0, 0, -160, 24, 13)}${ART.leaf(0, 0, -20, 24, 13)}${ART.flower(0, 0, 17, k % 5)}</g></g>`; }).join("");
+  function plankBlooms(still, step = 0.07) {
+    return runs.map((ru, k) => { const [x, y] = spotOf(ru); return `<g transform="translate(${x} ${y})"><g class="${still ? "" : "bloom-in"}" style="animation-delay:${(k * step).toFixed(2)}s">${ART.leaf(0, 0, -160, 24, 13)}${ART.leaf(0, 0, -20, 24, 13)}${ART.flower(0, 0, 17, k % 5)}</g></g>`; }).join("");
   }
-  function fireflies(still) {
+  function fireflies(still, t0 = 0, t1 = 0) {
     const p = P(), r = ART.rngOf(p.seed + 77), { W, H } = geo;
     let s = "";
     for (let k = 0; k < 10; k++) {
       // on the lines between the squares (and the planks), never on a letter
       const x = ART.B + (k % (p.n + 1)) * ART.U + (r() - 0.5) * 6, y = H * 0.55 + r() * (H * 0.45 - ART.B);   // the lower bed, so they never drift up over the header
-      s += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><g class="${still ? "ff-still" : "ff-rise"}" style="animation-delay:${(k * 0.18).toFixed(2)}s"><g class="ff-bob" style="animation-delay:${(-r() * 2).toFixed(2)}s">${ART.firefly(0, 0, 1.6)}</g></g></g>`;
+      s += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><g class="${still ? "ff-still" : "ff-rise"}" style="animation-delay:${(t1 ? t0 + (t1 - t0) * Math.sqrt(k / 9) : k * 0.18).toFixed(2)}s"><g class="ff-bob" style="animation-delay:${(-r() * 2).toFixed(2)}s">${ART.firefly(0, 0, 1.6)}</g></g></g>`;
     }
     return s;
   }
-  const warmRect = () => `<rect x="-10" y="-10" width="${geo.W + 20}" height="${geo.H + 20}" rx="18" fill="#ffc860" opacity="0.18"/>`;
+  const warmRect = (op = 0.18) => `<rect x="-10" y="-10" width="${geo.W + 20}" height="${geo.H + 20}" rx="18" fill="#ffc860" opacity="${op}"/>`;
   const snailAt = (cls) => `<g transform="translate(${geo.W * 0.5} ${geo.H - ART.B / 2 + 4})"><g class="${cls}">${ART.snail(0, 0, 0.9)}</g></g>`;
   function finishedLook() {
     stopShow();
@@ -470,25 +472,44 @@
     fillWinCard();
     const toCard = () => { stopShow(); if (game && game.solved) { finishedLook(); showWinCard(); Sfx.chime(); Sfx.buzz("success"); } };
     if (reduceMotion()) { finishedLook(); setTimeout(toCard, 900); return; }
-    const n = runs.length, wordStep = 1.8 / n, words = 0.35, bloom = words + n * wordStep + 0.3, planks = bloom + 2.2, snail = planks + 0.5, glow = snail + 1.6, end = glow + 2.8;
-    const plan = { words, wordStep, n, bloom, planks, snail, glow, end };
+    // ONE build to ONE finale (Jaime, 12-30: no false endings). Every beat starts before the last one ends; the golden
+    // light, the fireflies and the snail start early and only ever grow; the words ring faster and faster in the
+    // run-up; THE climax: every seed leaps at once, every flower swells and a burst of flowers blows out of the bed on
+    // the biggest chord; a short settle, then the card. The same length at every size.
+    const n = runs.length, wordStep = 1.6 / n, words = 0.3, bloom = 1.5, planks = 3.1, snail = 1.0, glow = 0.2, run = 5.4, climax = 7.0, end = 8.6;
+    const plan = { words, wordStep, n, bloom, planks, snail, glow, run, climax, end };
     Sfx.win(plan);
-    const timers = [], at = (s, fn) => timers.push(setTimeout(fn, s * 1000));
+    const timers = [], at = (s, fn) => timers.push(setTimeout(fn, s * 1000)), anims = [];
+    const ring = (ru, big) => ru.cells.forEach((c, q) => { const g = layers.tiles.querySelector(`.cell[data-i="${c}"] .tile`); if (g) { g.style.animationDelay = big ? "0s" : (q * 0.05).toFixed(2) + "s"; g.classList.remove("plop"); void g.getBoundingClientRect(); g.classList.add("plop"); } });
     // 1. every word rings in turn: its seeds hop and its sprout pops
     runs.forEach((ru, k) => at(words + k * wordStep, () => {
-      ru.cells.forEach((c, q) => { const g = layers.tiles.querySelector(`.cell[data-i="${c}"] .tile`); if (g) { g.style.animationDelay = (q * 0.05).toFixed(2) + "s"; g.classList.remove("plop"); void g.getBoundingClientRect(); g.classList.add("plop"); } });
+      ring(ru);
       const sp = layers.sprouts.children[k]; if (sp && sp.firstChild) { sp.firstChild.classList.remove("pop"); void sp.getBoundingClientRect(); sp.firstChild.classList.add("pop"); }
     }));
-    // 2. the bed bursts into flowers from the top-left corner
-    at(bloom, () => { layers.flowers.innerHTML = flowersHTML(false); });
-    // 3. the sprouts on the planks open into flowers
-    at(planks, () => { layers.sprouts.innerHTML = plankBlooms(false); });
-    // 4. a snail slides along the bottom plank
-    at(snail, () => { el("g", {}, layers.fx).innerHTML = snailAt("snail-in"); });
-    // 5. golden light and fireflies
-    at(glow, () => {
-      const w = el("g", {}, layers.fx); w.innerHTML = warmRect(); w.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1400, fill: "forwards" });
-      el("g", {}, layers.fx).innerHTML = fireflies(false);
+    // 2. the bed bursts into flowers from the top-left corner (while the last words still ring)
+    at(bloom, () => { layers.flowers.innerHTML = flowersHTML(false, 2.0); });
+    // 3. the sprouts on the planks open into flowers, one after another
+    at(planks, () => { layers.sprouts.innerHTML = plankBlooms(false, 1.6 / Math.max(1, n)); });
+    // the golden light, the fireflies and the snail: from the start, only ever growing until the climax
+    const w = el("g", {}, layers.fx); w.innerHTML = warmRect(0.3);
+    const c = climax / end;
+    anims.push(w.animate([{ opacity: 0 }, { opacity: 0.3, offset: c * 0.6 }, { opacity: 0.55, offset: c * 0.97 }, { opacity: 1, offset: c + 0.03 }, { opacity: 0.6 }], { duration: end * 1000, fill: "forwards" }));
+    at(snail, () => { const sn = el("g", {}, layers.fx); sn.innerHTML = snailAt("snail-in"); const s1 = sn.querySelector(".snail-in"); if (s1) { s1.style.animationDuration = "4.5s"; } });
+    el("g", {}, layers.fx).innerHTML = fireflies(false, 0.8, climax - 1.4);
+    // a burst of flowers, built once and parked in the middle of the bed until the climax
+    const rr = ART.rngOf(P().seed + 5), burst = el("g", {}, layers.fx);
+    burst.innerHTML = Array.from({ length: 26 }, (_, k) => `<g transform="translate(${(geo.W / 2).toFixed(0)} ${(geo.H / 2).toFixed(0)})"><g class="bb" style="opacity:0">${ART.flower(0, 0, 15 + rr() * 8, k % 5)}</g></g>`).join("");
+    // 4. the run-up: the words ring faster and faster
+    let t = run, gap = 0.34, k = 0;
+    while (t < climax - 0.12) { const ru = runs[k % n]; at(t, () => ring(ru)); t += gap; gap = Math.max(0.09, gap * 0.86); k++; }
+    // 5. THE CLIMAX: every seed leaps at once, every flower swells, the flowers burst out
+    at(climax, () => {
+      runs.forEach((ru) => ring(ru, true));
+      $("board").querySelectorAll(".bloom-in").forEach((b) => anims.push(b.animate([{ transform: "scale(1)" }, { transform: "scale(1.25) rotate(8deg)", offset: 0.35 }, { transform: "scale(1)" }], { duration: 700, easing: "ease-out" })));
+      burst.querySelectorAll(".bb").forEach((b, q) => {
+        const a = (q / 26) * 6.283 + rr() * 0.3, d = 120 + rr() * 170, dx = Math.cos(a) * d, dy = Math.sin(a) * d;
+        anims.push(b.animate([{ opacity: 0, transform: "translate(0px, 0px) scale(.3)" }, { opacity: 1, transform: `translate(${(dx * 0.7).toFixed(0)}px, ${(dy * 0.7).toFixed(0)}px) scale(1.1) rotate(90deg)`, offset: 0.35 }, { opacity: 0, transform: `translate(${dx.toFixed(0)}px, ${(dy + 70).toFixed(0)}px) scale(.8) rotate(200deg)` }], { duration: 1500, easing: "ease-out", fill: "forwards" }));
+      });
     });
     const GRACE = 1200;   // ms: taps and keys are ignored this long, then the "Tap to skip" chip shows
     const t0 = performance.now();
@@ -507,7 +528,7 @@
       if (ev.type === "pointerdown" || ev.key === " " || ev.key === "Enter") swallowNextClick();
       finish();
     };
-    show = { timers, skip, finish, chip };
+    show = { timers, skip, finish, chip, anims };
     syncButtons();
     document.addEventListener("pointerdown", skip, true);
     document.addEventListener("keydown", skip, true);

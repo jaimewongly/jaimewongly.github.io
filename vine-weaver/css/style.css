@@ -94,14 +94,14 @@ body { overflow-x: clip; background: #7db3ad; color: var(--text); font-family: F
 .wp { opacity: 0; transform-box: fill-box; transform-origin: center; animation-fill-mode: both; animation-timing-function: cubic-bezier(.3, 1.5, .5, 1); }
 .wp.leaf, .wp.flower { animation-name: vw-grow; animation-duration: .45s; }
 .wp.burst { animation-name: vw-burst; animation-duration: .8s; }
-.wp.puff { animation-name: vw-puff; animation-duration: 1.6s; animation-timing-function: ease-out; }
+.wp.puff { animation-name: vw-puff; animation-duration: 1.4s; animation-timing-function: ease-out; }
 .wp.fall { animation-name: vw-fall; animation-duration: 2.6s; animation-timing-function: linear; }
 .done .wp.leaf, .done .wp.flower, .done .wp.burst { animation: none; opacity: 1; }
 .done .wp.puff, .done .wp.fall { animation: none; opacity: 0; }
 @keyframes vw-grow { from { opacity: 0; transform: scale(.1); } 60% { opacity: 1; } to { opacity: 1; transform: scale(1); } }
 @keyframes vw-burst { 0% { opacity: 0; transform: scale(.2) rotate(-40deg); } 50% { opacity: 1; transform: scale(1.2) rotate(6deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
 @keyframes vw-puff { 0% { opacity: 0; transform: rotate(var(--a)) translateY(0) scale(.4); } 15% { opacity: 1; }
-  60% { opacity: 1; transform: rotate(var(--a)) translateY(-46px) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-58px) scale(.8); } }
+  60% { opacity: 1; transform: rotate(var(--a)) translateY(calc(var(--d, 46px) * -1)) scale(1.1); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--d, 46px) * -1.3)) scale(.8); } }
 @keyframes vw-fall { 0% { opacity: 0; transform: translate(0, 0) rotate(0); } 8% { opacity: 1; } 50% { transform: translate(var(--sway), calc(var(--fall) * .5)) rotate(120deg); }
   92% { opacity: 1; } 100% { opacity: 0; transform: translate(0, var(--fall)) rotate(240deg); } }
 @media (prefers-reduced-motion: reduce) {

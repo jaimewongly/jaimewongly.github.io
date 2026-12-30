@@ -403,7 +403,7 @@
         const a = r() * 6.283, v = 380 + r() * 520;
         return { burst: true, ts: t1 + r() * 0.12, x0: cx, y0: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, wob: 10 + r() * 20, ph, spin: spin * 1.6, size, deep };
       }
-      const ts = t1 * Math.sqrt(r()), top = r() < 0.45;   // more and more of them as the climax nears
+      const ts = t1 * Math.pow(r(), 0.7), top = r() < 0.45;   // more and more of them as the climax nears
       return { ts, x0: top ? r() * w * 0.8 : -30, y0: top ? -30 : -40 + r() * h * 0.8, vx: w * (0.24 + r() * 0.16) * 1.25, vy: h * (0.05 + r() * 0.1) * 1.25 + (top ? 40 : 0), wob: 20 + r() * 40, ph, spin, size, deep };
     });
     svg.innerHTML = pool.map((q) => `<g class="sp" display="none"><g transform="scale(${n(q.size / 9)})">${ART.loosePetal(0, 0, 9, 0, q.deep ? ART.C.pet2 : ART.C.pet, 1.3)}</g></g>`).join("");
