@@ -4,7 +4,9 @@ A word ladder up a Western cliff. Turn the start word (at the ranch) into the go
 changing one letter at a time; every step must be a real word. Endless: every trail is made fresh, with no levels,
 no daily and no streaks. In the Book Nook with the other word games.
 
-- **Settings:** word length 3, 4 or 5, and the trail: Easy (par 3), Medium (par 4 to 5), Hard (par 6 to 7).
+- **The top:** word length 3, 4 or 5, and the trail: Easy (par 3), Medium (par 4 to 5), Hard (par 6 to 7). There is
+  no trail picker screen (2026-12-30): the pills stay above the cliff while you ride, and a tap opens that kind's own
+  trail just where you left it, or a fresh one. New rides out on a fresh trail (asking first if you've made steps).
 - **Par** is the shortest path over the friendly words, found by a breadth-first search (`js/ladder.js`). Meeting par
   earns the gold sheriff's star; finishing over par still plants the flag, with no star.
 - **Words** (`js/words.js`, made by `tools/build_words.py` from lists already in this repo): starts, goals and par
@@ -22,7 +24,8 @@ no daily and no streaks. In the Book Nook with the other word games.
 - **Sound:** `js/sound.js` (Hoodoo Digs' engine and master volume; every sound has its cozyHaptic). Music:
   `js/music.js`, an original boom-chick trail tune (twang guitar, then harmonica), its level matched to Four's
   Company's band (both about -44 dB RMS in a rendered sample).
-- **Saves:** localStorage `trailride.v1` (settings, the trail being ridden, trails ridden and gold stars) and
+- **Saves:** localStorage `trailride.v1` (settings, the trail being ridden, one parked trail per other kind, trails
+  ridden and gold stars) and
   `trailride.music`.
 - **Test handles:** `TRAIL.demoWin(len, diff, over)` plays a whole win (the smoke robot's hook);
   `TRAIL.demoClimb(len, diff, made)` stops part way up.

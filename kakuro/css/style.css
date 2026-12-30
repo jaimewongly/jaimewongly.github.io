@@ -38,7 +38,7 @@ body { overflow-x: clip; }
 body { background-color: var(--wall); background-image: url("../img/wallpaper.svg?v=20261229tea"); background-size: 72px 72px; background-attachment: fixed; -webkit-tap-highlight-color: transparent; }
 /* the teahouse (js/scene.js): a shelf of steamers and teapots, a moon window and lanterns, behind everything */
 #tearoom { position: fixed; left: 0; top: 0; z-index: 0; pointer-events: none; display: block; }
-#menu, #play { position: relative; z-index: 1; }
+#play { position: relative; z-index: 1; }
 button { font-family: inherit; color: inherit; cursor: pointer; }
 .hidden { display: none !important; }
 [hidden] { display: none !important; }
@@ -47,46 +47,35 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .hf { --hf-ink: var(--ink); --hf-title: var(--accent-dark); --hf-tag: var(--ink-soft); --hf-icon: var(--ink); --hf-shadow: #e2c690; }
 .hf-orn { left: -18px; top: -40px; width: 72px; height: 57px; animation: hf-bob 3.4s ease-in-out infinite; }
 .hf-orn svg { width: 100%; height: 100%; display: block; }
-.hf-play { padding-top: 6px; padding-bottom: 8px; }
-.hf-play .hf-name { --hf-size: 21px; --hf-size-wide: 25px; --hf-size-tight: 18px; }
-.hf-play .hf-tag { font-variant-numeric: tabular-nums; font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .hf-orn { animation: none; } }
 
-/* ---------------- menu ---------------- */
-#menu { max-width: 760px; margin: 0 auto; padding: 22px 14px calc(40px + env(safe-area-inset-bottom)); }
-/* house top spacing (2026-12-23): under a notch or status bar the header clears the safe area (the menu's tall
-   steamer ornament pokes 40px above the plate, so its plate sits a little lower, like the app does); with no inset
-   (desktop, a phone browser tab) nothing moves */
-#menu { padding-top: max(22px, calc(env(safe-area-inset-top) + min(28px, env(safe-area-inset-top) * 100))); }
-@media (min-width: 700px) {
-  #menu { padding-top: max(22px, calc(env(safe-area-inset-top) + min(24px, env(safe-area-inset-top) * 100))); }
-}
-/* the top: just the size and the difficulty, one pill row each (endless only since 2026-12-27) */
-.pickers { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 16px; }
+/* ---------------- the top: the size and the difficulty, always there while she plays (2026-12-30, no menu screen) ---------------- */
+/* the sizes on top; under them New, the difficulties and the clock */
+.pickers { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 12px auto 10px; max-width: 640px; }
 .pickers .seg { justify-content: center; }
-
-.panel { margin-top: 16px; padding: 12px 12px 14px; border: 3px solid var(--ink); border-radius: 22px; background: var(--paper); }
+.row2 { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; width: 100%; }
+#diffs { flex-wrap: nowrap; }
+.newbtn { justify-self: start; display: inline-flex; align-items: center; gap: 3px; min-height: 40px; padding: 0 12px 0 8px; border: 2.5px solid var(--ink);
+  border-radius: 999px; background: var(--paper); font-weight: 600; font-size: 0.92rem; box-shadow: 0 2px 0 var(--ink); }
+.newbtn svg { width: 18px; height: 18px; }
+.newbtn:active { transform: translateY(2px); box-shadow: 0 0 0 var(--ink); }
+/* the clock sits on a little paper card, so it reads on the patterned wall */
+.clock { justify-self: end; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; padding: 3px 9px; min-width: 52px;
+  background: var(--paper); border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: 0 2px 0 var(--ink); }
+.clock .timer { font-weight: 600; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.clock .best { font-size: 0.72rem; color: var(--ink-soft); white-space: nowrap; }
+.clock .best:empty { display: none; }
+/* while a fresh puzzle is being made: a little note where the board goes */
+.loading { margin: 0; width: var(--size); height: var(--size); display: grid; place-items: center; padding: 20px; text-align: center; border-radius: 11px;
+  background: var(--paper); font-size: 1.1rem; font-weight: 600; color: var(--accent-dark); animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.7; } }
+@media (prefers-reduced-motion: reduce) { .loading { animation: none; } }
+#play.waiting #board { display: none; }
+#play.waiting .side, #play.waiting #newBtn { opacity: 0.45; pointer-events: none; }
 
 .seg { display: flex; flex-wrap: wrap; gap: 6px; }
 .seg button { min-height: 40px; padding: 4px 12px; border: 2.5px solid var(--ink); border-radius: 999px; background: var(--paper); font-weight: 600; font-size: 0.92rem; box-shadow: 0 2px 0 var(--ink); }
 .seg button.on { background: var(--accent); color: #fff; }
-.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
-.stat { background: var(--bg); border: 3px solid var(--ink); border-radius: 14px; padding: 8px 4px; text-align: center; }
-.stat b { display: block; font-size: 1.35rem; font-weight: 600; }
-.stat i { font-style: normal; font-size: 0.82rem; color: var(--ink-soft); }
-.bigbtn { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; margin-top: 12px; padding: 12px 16px;
-  background: var(--accent); color: #fff; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 4px 0 var(--ink); font: inherit; transition: transform 0.12s; }
-.bigbtn > span:first-child { font-weight: 600; font-size: 1.2rem; }
-.bigbtn .sub { font-size: 0.85rem; }
-.bigbtn .sub:empty { display: none; }
-.bigbtn:hover { transform: translateY(-2px); }
-.bigbtn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
-.bigbtn.waiting { cursor: progress; animation: pulse 1.6s ease-in-out infinite; }
-@keyframes pulse { 50% { opacity: 0.75; } }
-.carry { display: block; width: 100%; margin-top: 10px; min-height: 46px; border: 3px solid var(--ink); border-radius: 16px; background: var(--paper);
-  font: inherit; font-weight: 600; box-shadow: 0 3px 0 var(--ink); }
-.panel-note { margin: 10px 4px 0; text-align: center; font-size: 0.85rem; color: var(--ink-soft); }
-
 .ghost, .primary { min-height: 44px; border: 3px solid var(--ink); border-radius: 999px; padding: 8px 18px; font-size: 1rem; font-weight: 600;
   background: var(--paper); box-shadow: 0 3px 0 var(--ink); }
 .primary { background: var(--accent); color: #fff; }
@@ -94,10 +83,12 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 
 /* ---------------- play ---------------- */
 #play { max-width: 1040px; margin: 0 auto; padding: 2px 12px 18px; }
-#play { padding-top: max(2px, calc(env(safe-area-inset-top) + min(20px, env(safe-area-inset-top) * 100))); padding-bottom: calc(18px + env(safe-area-inset-bottom)); }   /* house top spacing, as for #menu */
+/* house top spacing (2026-12-23): under a notch or status bar the header clears the safe area (the tall steamer ornament
+   pokes 40px above the plate, so the plate sits a little lower, like the app does); with no inset nothing moves */
+#play { padding-top: max(22px, calc(env(safe-area-inset-top) + min(28px, env(safe-area-inset-top) * 100))); padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
 .play-area { display: flex; gap: 22px; justify-content: center; align-items: flex-start; }
 .boardcol { display: flex; flex-direction: column; align-items: center; }
-.board-wrap { --size: min(600px, calc(100vh - 150px), 58vw); padding: 3px; background: var(--line); border-radius: 14px; box-shadow: 0 0 0 3.5px #e6c088, 0 0 0 5.5px var(--ink); }
+.board-wrap { --size: min(600px, max(240px, calc(100vh - 260px)), 58vw); padding: 3px; background: var(--line); border-radius: 14px; box-shadow: 0 0 0 3.5px #e6c088, 0 0 0 5.5px var(--ink); }
 .board {
   --n: 8; --cs: calc(var(--size) / var(--n));
   width: var(--size); height: var(--size);
@@ -203,9 +194,9 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 /* ---------------- phones and narrow screens ---------------- */
 @media (max-width: 820px), (orientation: portrait) and (max-width: 1100px) {   /* phones, and iPads held upright: board above, keypad below */
   #play { padding-left: 8px; padding-right: 8px; padding-bottom: max(14px, env(safe-area-inset-bottom));
-    padding-top: calc(env(safe-area-inset-top) + min(20px, env(safe-area-inset-top) * 100)); }
+    padding-top: max(22px, calc(env(safe-area-inset-top) + min(28px, env(safe-area-inset-top) * 100))); }
   .play-area { flex-direction: column; align-items: center; gap: 8px; }
-  .board-wrap { --size: min(calc(100vw - 22px), 600px, max(300px, calc(100vh - 360px)), max(300px, calc(100vh - 404px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))); padding: 2.5px; border-radius: 12px; }
+  .board-wrap { --size: min(calc(100vw - 22px), 600px, max(300px, calc(100vh - 480px)), max(300px, calc(100vh - 524px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))); padding: 2.5px; border-radius: 12px; }
   .board { border-radius: 9px; gap: 1px; }
   .tip { margin-top: 6px; min-height: 2.5em; font-size: 0.86rem; }
   .side { width: min(100%, 600px); gap: 8px; }
@@ -227,7 +218,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 /* upright: a big board with the keypad under it, both the same width */
 @media (min-width: 700px) and (min-height: 900px) and (orientation: portrait) {
   /* the keypad grows with the board, so the height left for the board is what's left after the header, tip and panel */
-  .play-area { --tab: min(calc(100vw - 40px), 880px, calc((100dvh - 470px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 1.1)); gap: 12px; }
+  .play-area { --tab: min(calc(100vw - 40px), 880px, calc((100dvh - 530px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 1.1)); gap: 12px; }
   .board-wrap { --size: var(--tab); padding: 3px; border-radius: 14px; }
   .board { border-radius: 11px; gap: 1.5px; }
   .tip { max-width: var(--tab); font-size: 1.05rem; }
@@ -242,21 +233,26 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 /* on its side, on a big iPad: a bigger board beside a wider panel */
 @media (min-width: 821px) and (min-height: 900px) and (orientation: landscape) {
   #play { max-width: 1200px; }
-  .board-wrap { --size: min(720px, calc(100dvh - 180px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), calc(100vw - 420px)); }
+  .board-wrap { --size: min(720px, calc(100dvh - 290px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), calc(100vw - 420px)); }
   .side { width: 340px; }
   .helper { font-size: 1.05rem; }
   .tool { min-height: 54px; font-size: 0.92rem; }
   .tip { font-size: 1rem; }
 }
-/* the menu on a tablet: bigger pickers and buttons */
+/* on a tablet: bigger pickers and buttons */
 @media (min-width: 700px) and (min-height: 700px) {
-  .pickers { gap: 12px; }
-  .panel { padding: 16px 16px 18px; }
-  .seg button { min-height: 46px; font-size: 1.05rem; padding: 4px 16px; }
-  .bigbtn > span:first-child { font-size: 1.4rem; }
-  .bigbtn .sub { font-size: 1rem; }
-  .panel-note { font-size: 1rem; }
+  .pickers { gap: 10px; }
+  .seg button, .newbtn { min-height: 46px; font-size: 1.05rem; padding: 4px 16px; }
+  .newbtn { padding: 0 16px 0 10px; }
+  .clock .timer { font-size: 1.2rem; }
+  .clock .best { font-size: 0.85rem; }
   .ghost, .primary { min-height: 50px; font-size: 1.12rem; }
+}
+/* wide and short (a phone on its side, a laptop): everything on one line above the board */
+@media (min-width: 700px) and (max-height: 699px) {
+  .pickers { flex-direction: row; justify-content: center; gap: 14px; margin: 8px auto; max-width: none; }
+  .row2 { display: contents; }
+  .newbtn { order: -1; }
 }
 
 /* ---------------- overlays ---------------- */
@@ -303,7 +299,14 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 
 /* the narrowest phones (320px): the title's tagline fits, so the page isn't wider than the screen */
 @media (max-width: 345px) {
-  #menu .hf:has(#menuBtn) .hf-tag { white-space: normal; }
+  #play .hf:has(#menuBtn) .hf-tag { white-space: normal; }
+}
+/* the smallest phones: New is just its plus sign, and the pills draw in */
+@media (max-width: 360px) {
+  .newbtn span { display: none; }
+  .newbtn { padding: 0; width: 40px; justify-content: center; }
+  .seg button { padding: 4px 10px; }
+  .row2 { gap: 6px; }
 }
 /* the "across / down" tabs look the same, but an unseen margin makes each at least 40px tall to tap */
 .rtab { position: relative; }

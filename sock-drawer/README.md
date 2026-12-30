@@ -16,8 +16,10 @@ Tap a square for a sock, tap again for a dot, again to clear. Drag to paint seve
 `h` hints.
 
 ## Puzzles
-Endless only: freshly made puzzles in 6×6, 8×8 or 10×10, Gentle, Tricky or Tough. The menu holds just those two
-pickers above the Play button.
+Endless only: freshly made puzzles in 6×6, 8×8 or 10×10, Gentle, Tricky or Tough. There is no menu screen
+(2026-12-30): the size and difficulty pills stay at the top while you play. A tap opens that kind's own puzzle just as
+you left it (each size and difficulty keeps one), or a fresh one; New makes a fresh one, asking first if the board has
+socks or dots on it. The red mix-ups switch lives in Settings.
 
 ## How it works
 - `js/norinori.js`: the solver, grader and generator. Every puzzle is checked to have exactly one

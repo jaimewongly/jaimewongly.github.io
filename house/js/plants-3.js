@@ -259,7 +259,8 @@
   add("papaya", { name: "Papaya", zone: "under", size: "l",
     fact: "A papaya can grow from a seed to a fruiting tree in less than a year. Its seeds taste a bit like black pepper." },
   [230, 304], (K) => {
-    const P = K.pot(115, 256, 64, 46, "cream"), by = P.soilY, C = ["#5a9150", "#7db26a", "#3f6f3c"], CB = ["#4c8146", "#6a9c5c", "#386437"];
+    // (redrawn 2026-12-30, batch 3: planted in the ground, not a cream pot; bigger hand leaves and a fuller ring of fruit)
+    const Gd = window.PLANTS.bed(K, 115, 301, 100, 14, { litter: [[30, 295, -20], [196, 296, 200, "#b99a5a"], [160, 292, 160, "#8a6a3a"]] }), by = 264, C = ["#5a9150", "#7db26a", "#3f6f3c"], CB = ["#4c8146", "#6a9c5c", "#386437"];
     const crown = [115, 86];
     // one big palmate leaf: seven broad wavy lobes from one point, joined under one outline, with carved veins
     const LOBE = TB([[0, .12], [.18, .55], [.36, .9], [.46, .66], [.6, 1], [.78, .72], [.9, .4], [1, 0]]);
@@ -272,15 +273,15 @@
       const d = parts.map((p) => p[0]).join(" ");
       return K.unite(parts, K.OW * .42) + K.clip(d, K.carve(veins.join(" "), col[2], mix(col[1], "#fffdf8", .3), [.8, .8], K.mini ? 1.3 : 1, .85)); };
     const pet = (end) => K.stem([crown, K.lerp(crown, end, .5).map((v, i) => v - (i ? 8 : 0)), end], 3.2, 2.2, "#8fae68", { band: "#acc884" });
-    let s = P.soil;
-    const back = [[[72, 36], -124, 36, .8], [[160, 34], -58, 36, .8]], front = [[[42, 88], -172, 42, .75], [[188, 92], -8, 42, .75], [[76, 132], 138, 30, .7], [[156, 132], 42, 30, .7]];
+    let s = "";
+    const back = [[[70, 40], -124, 40, .8], [[160, 38], -58, 40, .8], [[116, 30], -90, 34, .8]], front = [[[52, 90], -172, 44, .75], [[178, 94], -8, 44, .75], [[70, 136], 138, 36, .7], [[162, 136], 42, 36, .7]];
     back.forEach(([e, a, R, t]) => { s += pet(e) + leafP(e, a, R, CB, t); });
     s += wood(K, [[[[115, by + 1], [114, 200], [116, 130], [115, crown[1] - 2]], 13, 9.4, "rings"]], BARK.green, { ringStep: 9 });
     // the fruit, snug round the trunk under the crown
     const pear = (t) => 1 + .16 * Math.cos(t);
-    [[102, 104, "#9fb350", "#bacb6c"], [128, 106, "#e99b38", "#f3bd5e"], [115, 116, "#eda23b", "#f5c262"], [101, 126, "#d6be48", "#e5d36c"], [129, 128, "#e88d36", "#f2ae58"]].forEach(([x, y, c, l]) => { s += fruit(K, [x, y], 8, 13, x < 115 ? 6 : -6, c, l, { shape: pear }); });
+    [[102, 102, "#9fb350", "#bacb6c"], [128, 104, "#8fae4a", "#acc664"], [115, 110, "#e99b38", "#f3bd5e"], [100, 122, "#d6be48", "#e5d36c"], [130, 124, "#eda23b", "#f5c262"], [115, 132, "#e88d36", "#f2ae58"], [101, 142, "#e99b38", "#f3bd5e"], [129, 144, "#d6be48", "#e5d36c"]].forEach(([x, y, c, l]) => { s += fruit(K, [x, y], 8, 13, x < 115 ? 6 : -6, c, l, { shape: pear }); });
     front.forEach(([e, a, R, t]) => { s += pet(e) + leafP(e, a, R, C, t); });
-    return s + P.front;
+    return Gd.back + `<g transform="translate(0 26)">${s}</g>` + Gd.front(26, 6, 115);
   });
 
   // ---------------------------------------------------------------- Mango
@@ -622,20 +623,30 @@
   add("sagopalm", { name: "Sago palm (cycad)", zone: "floor", size: "m",
     fact: "Cycads like this were already old when the dinosaurs were young. It grows one new ring of fronds a year, all at once, like opening an umbrella." },
   [240, 196], (K) => {
-    const P = K.pot(120, 150, 70, 44, "indigo"), by = P.soilY, C = ["#3f7a50", "#5c9767", "#2c5a3a"], CB = ["#346a44", "#4f8559", "#244c31"], NW = ["#7fae5c", "#9cc878", "#5a8a40"];
-    const top = [120, by - 30];
+    // (redrawn 2026-12-30, batch 4) out of its pot and grown in the ground like an old garden cycad: a taller, stout,
+    // shaggy trunk of diamond-shaped old leaf bases, a full crown of stiff glossy feather fronds (an older ring arching
+    // down behind, the newer ring standing up and out in front), and in the middle of the crown a female plant's
+    // golden felted seed head with its big orange seeds peeping out
+    const Gd = window.PLANTS.bed(K, 120, 194, 112, 12, { litter: [[22, 189, -20], [216, 190, 200, "#b99a5a"], [186, 187, 160, "#8a6a3a"]] }), by = 186;
+    const C = ["#3f7a50", "#5c9767", "#2c5a3a"], CB = ["#346a44", "#4f8559", "#244c31"];
+    const top = [120, by - 50];
     const fr = (a, L, droop, c, ls) => K.frond2(arc(top, a, L, droop, 8), { w: 10, n: Math.round(L / 5.6), depth: .82, lean: .75, col: c[0], light: c[1], vein: c[2], lightSide: ls, ow: K.FW * .62,
       prof: TB([[0, .3], [.12, .8], [.5, 1], [.85, .7], [1, .2]]) });
-    let s = P.soil;
-    [[-150, 80, 50, CB, 1], [-30, 80, 50, CB, -1], [-118, 76, 26, CB, 1], [-62, 76, 26, CB, -1]].forEach(([a, L, d, c, ls]) => { s += fr(a, L, d, c, ls); });
-    // the shaggy trunk of old leaf bases
-    const tr = K.sm([[103, by + 2], [101, by - 12], [104, by - 28], [112, by - 34], [128, by - 34], [136, by - 28], [139, by - 12], [137, by + 2]]);
-    let tin = K.F(`M95,${by - 40} H118 V${by + 4} H95Z`, "#8a6a48");
-    for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) { const x = 104 + c * 8 + (r % 2 ? 4 : 0), y = by - 4 - r * 8; tin += K.L(`M${x - 4},${y} L${x},${y - 5} L${x + 4},${y}`, "#5f4630", K.mini ? 1.2 : 1, .85); }
+    let s = Gd.back;
+    // the older ring, behind and arching down
+    [[-160, 92, 70, CB, 1], [-20, 92, 70, CB, -1], [-136, 86, 44, CB, 1], [-44, 86, 44, CB, -1], [-112, 80, 24, CB, 1], [-68, 80, 24, CB, -1]].forEach(([a, L, d, c, ls]) => { s += fr(a, L, d, c, ls); });
+    // the shaggy trunk of old leaf bases, a little wider at the foot
+    const tr = K.sm([[98, by + 2], [100, by - 16], [102, by - 36], [106, by - 52], [134, by - 52], [138, by - 36], [140, by - 16], [142, by + 2]]);
+    let tin = K.F(`M92,${by - 60} H116 V${by + 4} H92Z`, "#8a6a48");
+    for (let r = 0; r < 7; r++) for (let c = 0; c < 6; c++) { const x = 100 + c * 8 + (r % 2 ? 4 : 0), y = by - 2 - r * 8; tin += K.L(`M${x - 4},${y} L${x},${y - 5} L${x + 4},${y}`, "#5f4630", K.mini ? 1.2 : 1, .85); }
     s += K.F(tr, "#7a5c40") + K.clip(tr, tin) + K.outline(tr, K.FW * .85);
-    [[-90, 46, 6, NW, 1], [-104, 42, 10, NW, -1], [-76, 42, 10, NW, 1]].forEach(([a, L, d, c, ls]) => { s += fr(a, L, d, c, ls); });
-    [[-172, 86, 70, C, 1], [-8, 86, 70, C, -1], [-140, 78, 40, C, -1], [-40, 78, 40, C, 1]].forEach(([a, L, d, c, ls]) => { s += fr(a, L, d, c, ls); });
-    return s + P.front;
+    // the newer ring in front, standing up and out
+    [[-176, 88, 66, C, 1], [-4, 88, 66, C, -1], [-148, 84, 36, C, -1], [-32, 84, 36, C, 1], [-122, 74, 14, C, 1], [-58, 74, 14, C, -1]].forEach(([a, L, d, c, ls]) => { s += fr(a, L, d, c, ls); });
+    // the golden seed head: a felted dome of seed leaves, orange seeds tucked in round its rim
+    const sh = K.sm([[98, top[1] + 4], [101, top[1] - 5], [109, top[1] - 11], [120, top[1] - 13], [131, top[1] - 11], [139, top[1] - 5], [142, top[1] + 4]]);
+    s += K.F(sh, "#c9a15a") + K.clip(sh, K.F(`M120,${top[1] - 20} H144 V${top[1] + 6} H120Z`, "#b38a48") + (K.mini ? "" : K.L(`M106,${top[1] - 2} Q110,${top[1] - 12} 116,${top[1] - 15} M114,${top[1]} Q118,${top[1] - 10} 122,${top[1] - 16} M124,${top[1]} Q126,${top[1] - 10} 130,${top[1] - 14} M132,${top[1] - 1} Q134,${top[1] - 8} 136,${top[1] - 10}`, "#a07a3c", 1, .8))) + K.outline(sh, K.FW * .8);
+    (K.mini ? [[106, top[1] + 2], [120, top[1] + 3], [134, top[1] + 2]] : [[103, top[1] + 2], [110, top[1] + 4], [117, top[1] + 3], [124, top[1] + 4], [131, top[1] + 3], [138, top[1] + 2]]).forEach(([x, y]) => { s += `<ellipse cx="${x}" cy="${y}" rx="${K.mini ? 3.4 : 2.8}" ry="${K.mini ? 2.6 : 2.2}" fill="#e07a3a" stroke="${K.INK}" stroke-width="${K.n(K.FW * .6)}"/>`; });
+    return s + Gd.front(30, 6, 120);
   });
 
   // ---------------------------------------------------------------- Wollemi pine

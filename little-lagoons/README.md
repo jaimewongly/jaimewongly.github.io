@@ -23,8 +23,9 @@ island square: as soon as the sea is exactly right, you win.
 - **Hint** points out a square you got wrong, or fills in one blank square for you.
 - **Undo / Redo** (also `Ctrl+Z` / `Ctrl+Y`) and **Restart**.
 
-Pick a size (6 x 6, 8 x 8 or 10 x 10) and a difficulty and play: every lagoon is made fresh in your browser, a
-new one every time (endless only, house rule 2026-12-27: games that make their own puzzles have no ready-made
+The size (6 x 6, 8 x 8 or 10 x 10) and the difficulty sit at the top while you play (no menu screen since 2026-12-30;
+a tap opens that kind's lagoon where you left it, and New makes a fresh one, asking first if you've started). Every
+lagoon is made fresh in your browser, a new one every time (endless only, house rule 2026-12-27: games that make their own puzzles have no ready-made
 levels; the size got its own picker 2026-12-29). Each size and difficulty keeps its own board in progress, best
 time and count, saved in your browser. Older saves keep their counts and best times under each difficulty's
 usual size (Easy 6 x 6, Medium 8 x 8, Hard 10 x 10).

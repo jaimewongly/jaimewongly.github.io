@@ -2,7 +2,7 @@
  * It only looks after this game's own folder (plus its font and game engine). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "garden-strands-v";
-const CACHE = PREFIX + "8";
+const CACHE = PREFIX + "10";
 const SHELL = [ "./", "index.html", "../house/css/house-base.css", "../house/css/house-frame.css", "css/style.css", "js/themes.js", "js/words.js", "js/strands.js", "js/art.js", "js/game.js", "js/sound.js", "js/winsound.js", "../house/js/house-icons.js", "../house/js/house-kit.js", "../house/js/winfx.js", "../house/js/props.js", "../house/js/plants.js", "../house/js/plants-2.js", "../house/js/plants-4.js", "../house/js/plant-reward.js", "../house/js/find-card.js", "../house/js/sea-kit.js", "../house/js/plant-kit.js", "../house/js/plant-study.js", "../house/js/plants-1.js", "../house/js/plants-3.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;

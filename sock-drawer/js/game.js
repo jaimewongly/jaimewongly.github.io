@@ -22,19 +22,18 @@
   const okPacked = (p) => isObj(p) && Number.isInteger(p.n) && typeof p.r === "string" && typeof p.s === "string" && p.r.length === p.n * p.n && p.s.length === p.n * p.n;
   for (const k of Object.keys(save.slots)) {
     const sl = save.slots[k];
-    if (!isObj(sl) || typeof sl.st !== "string" || (k === "E" && !okPacked(sl.packed))) delete save.slots[k];
+    if (!isObj(sl) || typeof sl.st !== "string" || !okPacked(sl.packed)) delete save.slots[k];
   }
+  const slotOf = (n, tier) => "E" + n + "-" + tier;   // one saved puzzle per size and difficulty (like the best keys)
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* private mode */ } };
   // pairs always share a drawer now (Jaime, 2026-12-27). A puzzle saved half-sorted from before, whose answer has a
   // pair across two drawers, can't be finished under the new rule, so it is let go and a fresh one is made. Counts,
   // best times and every drawer ever sorted stay.
-  {
-    const sl = save.slots.E;
-    if (sl) {
-      const P = N.unpack36(sl.packed), n = P.n;
-      const split = P.sol.some((v, i) => v && [i + 1, i + n].some((j) => j < n * n && (j !== i + 1 || i % n < n - 1) && P.sol[j] && P.reg[j] !== P.reg[i]));
-      if (split) { delete save.slots.E; store(); }
-    }
+  for (const k of Object.keys(save.slots)) {
+    const sl = save.slots[k];
+    const P = N.unpack36(sl.packed), n = P.n;
+    const split = P.sol.some((v, i) => v && [i + 1, i + n].some((j) => j < n * n && (j !== i + 1 || i % n < n - 1) && P.sol[j] && P.reg[j] !== P.reg[i]));
+    if (split) { delete save.slots[k]; store(); }
   }
   // endless only now (Jaime, 2026-12-27: no Laundry days or Daily sock in games that make their own puzzles): an
   // old save's level and daily progress and its mode are let go quietly. The endless basket, its counts and best
@@ -47,7 +46,15 @@
       old = true;
     }
     for (const k of ["done", "daily", "dailyPuzzle", "mode"]) if (k in save) { delete save[k]; old = true; }
-    for (const k of Object.keys(save.slots)) if (k !== "E") { delete save.slots[k]; old = true; }
+    // one saved puzzle per size and difficulty since 2026-12-30 (the pills stay at the top while she plays): the old
+    // single "E" slot moves to its own kind's place, so the puzzle she had going opens just as she left it
+    for (const k of Object.keys(save.slots)) {
+      if (k === "E") {
+        const sl = save.slots.E, to = slotOf(sl.n, sl.tier);
+        delete save.slots.E; old = true;
+        if ([6, 8, 10].includes(sl.n) && [0, 1, 2].includes(sl.tier) && !save.slots[to]) save.slots[to] = sl;
+      } else if (!/^E(6|8|10)-[012]$/.test(k)) { delete save.slots[k]; old = true; }
+    }
     for (const k of Object.keys(save.best)) if (k[0] !== "E") { delete save.best[k]; old = true; }
     if (old) store();
   }
@@ -103,8 +110,8 @@
     }
     cur.colors = colorRegions(G, P.n);
     cur.prev = analyse();
-    show("play");
-    $("label").textContent = o.label;
+    $("board").style.visibility = ""; $("loading").hidden = true;
+    save.size = o.n; save.tier = o.tier; store(); syncPills();
     say(resume ? "Welcome back! Your socks are where you left them." : (save.wins < 2 ? "Tip: both socks of a pair go in the same drawer." : opener()), "idle");
     render(); sizeBoard(); resumeClock();
     persist();
@@ -129,7 +136,7 @@
   const opener = () => ["Tap a square for a sock. Tap again for a dot.", "Two socks in every drawer, please!", "Pairs side by side are fine. Pairs touching is a mix-up!", "Tip: both socks of a pair go in the same drawer."][Math.floor(Math.random() * 4)];
   function persist() {
     if (!cur) return;
-    save.slots[cur.slot] = { r: cur.packed.r, st: cur.st.join(""), ms: cur.ms + (tStart ? Date.now() - tStart : 0), hints: cur.hints, won: cur.won, packed: cur.packed, kind: cur.kind, label: cur.label, n: cur.n, tier: cur.tier };
+    save.slots[cur.slot] = { r: cur.packed.r, st: cur.st.join(""), ms: cur.ms + (tStart ? Date.now() - tStart : 0), hints: cur.hints, won: cur.won, packed: cur.packed, kind: cur.kind, label: `${cur.n}×${cur.n} · ${TIER_NAMES[cur.tier]}`, n: cur.n, tier: cur.tier };
     store();
   }
 
@@ -261,7 +268,6 @@
     return g;
   }
   function sizeBoard() {
-    if (!cur) return;
     const wrap = $("boardWrap"), svg = $("board"), play = $("play");
     play.classList.remove("snug"); wrap.style.height = "";
     svg.style.width = svg.style.height = "10px";
@@ -283,19 +289,11 @@
   // an upright phone, runs along the bottom elsewhere, and the soap bubbles keep clear of everything you can see
   function drawRoom() {
     const el = $("room"); if (!el) return;
-    const W = innerWidth, H = innerHeight, holes = [], menu = !$("menu").hidden;
+    const W = innerWidth, H = innerHeight, holes = [];
     const add = (q) => document.querySelectorAll(q).forEach((e) => { if (e.closest("[hidden]") || getComputedStyle(e).visibility === "hidden") return; const r = e.getBoundingClientRect(); if (r.width && r.height) holes.push([r.left, r.top, r.width, r.height]); });
     let ft, o = {};
-    if (menu) {
-      add("#menu .hf, #menu .hero, #menu .welcome, #menu .opts, #menu .panel, #menu .opt");
-      const last = $("optHl").closest(".opt").getBoundingClientRect().bottom, free = H - last;
-      ft = H - Math.max(24, Math.min(46, free - 30));
-      // the laundry corner stands on the menu's floor too, when there is room under the last line
-      const ch = Math.min(112, ft + 14 - last - 14);
-      if (ch >= 72) o.corner = [Math.max(14, (W - 392) / 2), ft + 14 - ch, Math.min(W - 28, 392), ch];
-      o.wainTop = last + 8;
-    } else {
-      add("#play .top > *, #playLine, #board, #msg > *, #play .tools > *, #corner");
+    {
+      add("#play .hf, #play .opts > *, #playLine, #board, #loading, #msg > *, #play .tools > *, #corner");
       const grid = getComputedStyle($("play")).display === "grid", tools = $("play").querySelector(".tools").getBoundingClientRect();
       if (grid) {
         // sideways: the chest of drawers stands on the floor, and the laundry corner gets the free floor of the side column
@@ -312,8 +310,8 @@
     el.setAttribute("viewBox", `0 0 ${W} ${H}`);
     el.innerHTML = A.room(W, H, ft, holes, o);
   }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (cur && !$("play").hidden) sizeBoard(); else drawRoom(); });
-  window.addEventListener("resize", () => { sizeBoard(); if (cur && !$("play").hidden) drawLine(cur.prev || analyse()); else drawRoom(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => sizeBoard());
+  window.addEventListener("resize", () => { sizeBoard(); if (cur) drawLine(cur.prev || analyse()); });
 
   // ---------- Tumble's speech ----------
   function say(text, mood = "idle") {
@@ -421,7 +419,7 @@
   // keyboard: arrows move, space/enter cycles, x or . places a dot, z / ctrl+z undoes, h hints
   const kbd = { on: false, r: 0, c: 0 };
   document.addEventListener("keydown", (e) => {
-    if (!cur || $("play").hidden || !$("howOv").hidden || !$("askOv").hidden || !$("winOv").hidden) return;
+    if (!cur || !$("howOv").hidden || !$("askOv").hidden || !$("setOv").hidden || !$("winOv").hidden) return;
     const n = cur.P.n, mv = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
     if (mv) { e.preventDefault(); kbd.on = true; kbd.r = (kbd.r + mv[0] + n) % n; kbd.c = (kbd.c + mv[1] + n) % n; render(); return; }
     if (e.key === "z" || e.key === "Z" || e.key === "Backspace") { e.preventDefault(); undo(); return; }
@@ -635,70 +633,70 @@
     document.body.appendChild(layer);
     setTimeout(() => layer.remove(), end * 1000 + 200);
   }
-  $("winMenu").onclick = () => { hideWin(); goMenu(); };
   const hideWin = () => { SD_WASH.stop(); $("winOv").hidden = true; $("winOv").classList.remove("admiring"); $("playLine").style.visibility = ""; $("play").classList.remove("won"); };
   $("winAdmire").onclick = () => { $("winOv").classList.add("admiring"); AU.play("tap"); $("barCard").focus(); };
   $("barCard").onclick = () => { $("winOv").classList.remove("admiring"); AU.play("tap"); $("winAdmire").focus(); };
-  $("barMenu").onclick = () => $("winMenu").click();
   $("barNext").onclick = () => $("winNext").click();
   $("winNext").onclick = () => {
     hideWin();
     playEndless(cur.n, cur.tier, true);
   };
 
-  // ---------- screens ----------
-  function show(id) {
-    ["menu", "play"].forEach((s) => { $(s).hidden = s !== id; });
-    if (id === "menu") pauseClock();
-    window.scrollTo(0, 0);
-    requestAnimationFrame(() => drawRoom());
-  }
-  function goMenu() { endWinShow(); persist(); pauseClock(); cur = null; show("menu"); drawMenu(); }
-  $("back").onclick = goMenu;
-
+  // ---------- the top: the size and difficulty pills, always there while she plays (2026-12-30, no menu screen) ----------
+  // Like Little Constellations: a tap keeps the puzzle she is on just as it is, and opens the other kind's own puzzle
+  // where she left it, or a fresh one. Nothing is lost, so nothing needs asking. New makes a fresh one of this kind.
+  let req = 0;   // the latest puzzle asked for; a fresh puzzle that arrives after she has moved on waits for next time
   async function playEndless(n, tier, fresh) {
-    save.size = n; save.tier = tier; store();
-    const s = save.slots.E;
-    if (!fresh && s && s.n === n && s.tier === tier && !s.won) {
-      return startGame({ slot: "E", kind: "endless", label: `${n}×${n} · ${TIER_NAMES[tier]}`, packed: s.packed, n, tier });
-    }
+    const my = ++req, k = slotOf(n, tier), s = save.slots[k];
+    save.size = n; save.tier = tier; store(); syncPills();
+    if (!fresh && s && !s.won) return startGame({ slot: k, kind: "endless", packed: s.packed, n, tier });
     const p = takeAhead(n, tier);
-    const wait = setTimeout(() => { $("waitTumble").innerHTML = tumbleSvg("happy", { basket: true }); $("waitOv").hidden = false; }, 120);
+    const wait = setTimeout(() => { if (my === req) showWaiting(); }, 120);
     const packed = await p;
-    clearTimeout(wait); $("waitOv").hidden = true;
-    delete save.slots.E;
-    startGame({ slot: "E", kind: "endless", label: `${n}×${n} · ${TIER_NAMES[tier]}`, packed, n, tier });
+    clearTimeout(wait);
+    if (my !== req) { const ak = n + "-" + tier; if (!ahead[ak]) ahead[ak] = Promise.resolve(packed); return; }
+    delete save.slots[k];
+    startGame({ slot: k, kind: "endless", packed, n, tier });
     prefetch(n, tier);
   }
-  function drawMenu() {
-    $("heroTumble").innerHTML = tumbleSvg("happy", { basket: true });
-    const hl = $("heroLine"), HW = lineW(hl), q = HW / 390;
-    hl.innerHTML = A.clothesline(HW, [{ x: 70 * q, pair: A.PAIRS[3] }, { x: 70 * q + 30, pair: A.PAIRS[3], flip: true }, { x: 318 * q - 30, pair: A.PAIRS[5] }, { x: 318 * q, pair: A.PAIRS[5], flip: true }]);
-    $("optHl").checked = save.hl;
-    drawSnd();
-    drawPick();
+  // while a fresh puzzle is being made: a little line where the board goes (the top stays, so she can switch)
+  function showWaiting() {
+    endWinShow(); hideWin(); pauseClock(); persist(); cur = null;
+    $("board").style.visibility = "hidden"; $("board").innerHTML = ""; $("loading").hidden = false;
+    $("timer").textContent = fmt(0); $("pairs").textContent = "";
+    $("undo").disabled = $("hint").disabled = true;
+    drawLine({ pairs: [] }); drawRoom();
   }
-  function drawSnd() { document.querySelectorAll(".snd").forEach((b) => { b.classList.toggle("muted", !save.sound); b.innerHTML = HOUSE_ICONS.svg(save.sound ? "sound" : "sound-off"); b.setAttribute("aria-label", save.sound ? "Sound on" : "Sound off"); }); }
-  document.querySelectorAll(".snd").forEach((b) => b.onclick = () => { save.sound = !save.sound; AU.setOn(save.sound); store(); drawSnd(); if (save.sound) AU.play("tap"); });
-  $("optHl").onchange = (e) => { save.hl = e.target.checked; store(); };
+  function switchTo(n, tier) {
+    if (n === save.size && tier === save.tier) return;
+    if (cur && !cur.won) { pauseClock(); persist(); }
+    playEndless(n, tier, false);
+  }
+  function syncPills() {
+    $("segSize").querySelectorAll("button").forEach((b) => { const on = +b.dataset.v === save.size; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+    $("segTier").querySelectorAll("button").forEach((b) => { const on = +b.dataset.v === save.tier; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+  }
+  $("segSize").onclick = (e) => { const b = e.target.closest("button"); if (b) switchTo(+b.dataset.v, save.tier); };
+  $("segTier").onclick = (e) => { const b = e.target.closest("button"); if (b) switchTo(save.size, +b.dataset.v); };
+  // New: a fresh puzzle of this kind; a board with socks or dots on it asks first
+  $("newBtn").onclick = () => {
+    if (!cur) return;   // one is already being made
+    if (!cur.won && cur.st.some((v) => v)) ask("Start a new puzzle?", "The socks and dots on this board will be put away.", "New puzzle", () => playEndless(save.size, save.tier, true));
+    else playEndless(save.size, save.tier, true);
+  };
 
-  // ---------- the size and difficulty pills, then the Play button (endless only, like Little Constellations) ----------
-  function drawPick() {
-    const key = "E" + save.size + "-" + save.tier, e = (save.ends || {})[key], bt = save.best[key], s = save.slots.E;
-    $("segSize").querySelectorAll("button").forEach((b) => { const on = +b.dataset.v === save.size; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
-    $("segTier").querySelectorAll("button").forEach((b) => { const on = +b.dataset.v === save.tier; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
-    $("eSolved").textContent = e ? e[0] : 0;
-    $("eBest").textContent = bt ? fmt(bt) : "–";
-    $("eAvg").textContent = e && e[0] ? fmt(e[1] / e[0]) : "–";
-    const going = s && !s.won;
-    $("carryEndless").hidden = !going;
-    if (going) $("carryEndless").textContent = s.n === save.size && s.tier === save.tier ? "Carry on with the one you started" : `Carry on with your ${s.n}×${s.n} ${TIER_NAMES[s.tier]}`;
-    prefetch(save.size, save.tier);
+  function drawSnd() {
+    document.querySelectorAll(".snd").forEach((b) => { b.classList.toggle("muted", !save.sound); b.innerHTML = HOUSE_ICONS.svg(save.sound ? "sound" : "sound-off"); b.setAttribute("aria-label", save.sound ? "Sound on" : "Sound off"); });
+    $("optSnd").checked = save.sound;
   }
-  $("segSize").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; save.size = +b.dataset.v; store(); drawPick(); };
-  $("segTier").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; save.tier = +b.dataset.v; store(); drawPick(); };
-  $("startEndless").onclick = () => playEndless(save.size, save.tier, true);
-  $("carryEndless").onclick = () => { const s = save.slots.E; if (s) playEndless(s.n, s.tier, false); };
+  const setSound = (on) => { save.sound = on; AU.setOn(save.sound); store(); drawSnd(); if (save.sound) AU.play("tap"); };
+  document.querySelectorAll(".snd").forEach((b) => b.onclick = () => setSound(!save.sound));
+  $("optSnd").onchange = (e) => setSound(e.target.checked);
+  // Settings: the sound and the red mix-ups (which used to sit under the menu)
+  $("optHl").onchange = (e) => { save.hl = e.target.checked; store(); if (cur) render(); };
+  $("setBtn").onclick = () => { $("optHl").checked = save.hl; drawSnd(); $("setOv").hidden = false; $("setDone").focus(); };
+  $("setDone").onclick = () => { $("setOv").hidden = true; };
+  $("setOv").addEventListener("click", (e) => { if (e.target.id === "setOv") $("setOv").hidden = true; });
 
   // ---------- ask ----------
   let askCb = null;
@@ -759,13 +757,13 @@
   };
   // a tap anywhere closes it, the card included (Next still steps through), and so does Escape
   $("howOv").addEventListener("click", closeHow);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeHow(); });
-  $("howBtn").onclick = openHow; $("howBtnM").onclick = openHow;
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeHow(); $("setOv").hidden = true; $("askOv").hidden = true; } });
+  $("howBtnTop").onclick = openHow;
 
   // the smoke robot's win hook (tools/smoke/hooks.json): puts the open drawer's answer on the board, which wins it
   window.__socks = {
     solveIt() {
-      if (!cur || cur.won || $("play").hidden) return 0;
+      if (!cur || cur.won) return 0;
       cur.P.sol.forEach((v, i) => { cur.st[i] = v ? S : E; });
       afterChange(true);
       return 1;
@@ -773,11 +771,11 @@
   };
 
   // ---------- start ----------
-  drawMenu();
-  show("menu");
+  drawSnd(); syncPills();
+  playEndless(save.size, save.tier, false);   // straight into her last kind of puzzle, just as she left it
   if (!save.seenHow) openHow();
   // let tests drive the game
   // playSeed(n, tier, seed): the same puzzle every time, made here at once (for the tools/ pages)
-  const playSeed = (n, tier, seed) => startGame({ slot: "E", kind: "endless", label: `${n}×${n} · ${TIER_NAMES[tier]}`, packed: N.pack36(N.generate(n, tier, seed)), n, tier });
+  const playSeed = (n, tier, seed) => { ++req; startGame({ slot: slotOf(n, tier), kind: "endless", packed: N.pack36(N.generate(n, tier, seed)), n, tier }); };
   window.SD_DEBUG = { get cur() { return cur; }, change: (list) => { const b = snapshot(); list.forEach(([i, v]) => { cur.st[i] = v; }); cur.hist.push(b); afterChange(); }, playEndless, playSeed, analyse: () => analyse(), win: () => win(), save: () => save };
 })();
