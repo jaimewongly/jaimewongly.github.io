@@ -230,9 +230,13 @@ window.ART = (function () {
   // foot tucked under, a stub of a tail, and both chunky front paws out in front under his chin. A simple face.
   // look: "" asleep | "splash" woken with a start | "awake" (the win: awake and happy)
   function caterpillar(look = "") {
-    const FUR = "#8983aa", FUR_D = "#6f6992", FUR_L = "#a29dbf", SNOUT = "#d2a77c", EAR = "#c9b3cc", PAD = "#5d5779";
+    // (round 4: warm black-bear fur with no blue in it, a lighter muzzle, a bolder dark outline and a warm patch of
+    // light behind him, so he stands out from the blue tiles)
+    const FUR = "#4e3c37", FUR_D = "#3b2d29", FUR_L = "#6e5751", SNOUT = "#e8c79c", EAR = "#d9a58f", PAD = "#9c8076";
+    const ol = (w = 3) => `stroke="#24160f" stroke-width="${f1(w * 1.25)}" stroke-linejoin="round" stroke-linecap="round"`;
     let s = ground1();
-    s += `<path d="M-44 36C-46 26 -32 22 -18 24C-6 20 14 20 28 22C40 21 47 28 43 36Z" fill="#7fae62" ${ol(2.4)}/>`;
+    s += `<ellipse cx="2" cy="10" rx="42" ry="30" fill="#5f6588"/><ellipse cx="2" cy="12" rx="34" ry="22" fill="#8a7f86"/>`;
+    s += `<path d="M-44 36C-46 26 -32 22 -18 24C-6 20 14 20 28 22C40 21 47 28 43 36Z" fill="#9ccc7c" ${ol(2.2)}/>`;
     s += `<path d="M-30 33l7 -3l4 4l-7 2zM30 33l7 -2l2 5l-7 1z" fill="#d79a52" ${ol(1.4)}/>`;
     s += `<g transform="translate(3 -1)">`;
     // the haunch and the back foot tucked under it
@@ -240,7 +244,7 @@ window.ART = (function () {
     s += `<path d="M22 30C20 24 26 22 34 23C40 24 42 29 38 31H24Z" fill="${FUR}" ${ol(2.2)}/>`;
     // the body: a shoulder hump behind the head, the back sloping down to the rump
     s += `<path d="M-22 28C-26 12 -16 -8 -2 -13C8 -16 18 -12 26 -6C34 0 41 8 41 18C41 25 38 29 32 29Z" fill="${FUR}" ${ol(2.6)}/>`;
-    s += `<path d="M-12 -6C-6 -11 4 -13 12 -11" fill="none" stroke="${FUR_L}" stroke-width="4" stroke-linecap="round"/>`;
+    s += `<path d="M-10 -2C-4 -7 4 -9 12 -7" fill="none" stroke="${FUR_L}" stroke-width="4" stroke-linecap="round"/>`;
     s += `<path d="M24 26C20 18 22 10 30 6" fill="none" stroke="${FUR_D}" stroke-width="2.6" stroke-linecap="round"/>`;
     s += `<circle cx="42" cy="12" r="4" fill="${FUR}" ${ol(2)}/>`;
     // the two front paws out in front, chunky, toes to the front
@@ -253,15 +257,15 @@ window.ART = (function () {
     s += `<circle cx="${hx - 4}" cy="${hy - 13}" r="6.4" fill="${FUR}" ${ol(2.4)}/><circle cx="${hx - 4}" cy="${hy - 13}" r="3" fill="${EAR}"/>`;
     s += `<ellipse cx="${hx}" cy="${hy}" rx="15" ry="13.5" fill="${FUR}" ${ol(2.6)}/>`;
     s += `<path d="M${hx - 13} ${hy + 4}C${hx - 18} ${hy + 4} ${hx - 21} ${hy + 8} ${hx - 19} ${hy + 12}C${hx - 16} ${hy + 15} ${hx - 8} ${hy + 15} ${hx - 4} ${hy + 12}Z" fill="${SNOUT}" ${ol(2.2)}/>`;
-    s += `<ellipse cx="${hx - 19}" cy="${hy + 7.5}" rx="3" ry="2.4" fill="#4a3a44"/>`;
+    s += `<ellipse cx="${hx - 19}" cy="${hy + 7.5}" rx="3" ry="2.4" fill="#1e1412"/>`;
     if (look === "splash") {
-      s += `<circle cx="${hx - 4}" cy="${hy - 2}" r="3.6" fill="#fffaf2" ${ol(1.6)}/><circle cx="${hx - 4.6}" cy="${hy - 1.6}" r="1.6" fill="#4a2f1c"/>`;
+      s += `<circle cx="${hx - 4}" cy="${hy - 2}" r="3.6" fill="#fffaf2" ${ol(1.6)}/><circle cx="${hx - 4.6}" cy="${hy - 1.6}" r="1.6" fill="#1e1412"/>`;
       s += splash(hx + 2, hy - 20);
     } else if (look === "awake") {
-      s += `<ellipse cx="${hx - 4}" cy="${hy - 2}" rx="2.2" ry="3" fill="#4a2f1c"/><path d="M${hx - 14} ${hy + 13}q3 2 6 0" fill="none" stroke="#4a2f1c" stroke-width="1.6" stroke-linecap="round"/>`;
+      s += `<ellipse cx="${hx - 4}" cy="${hy - 2}" rx="2.2" ry="3" fill="#1e1412"/><path d="M${hx - 14} ${hy + 13}q3 2 6 0" fill="none" stroke="#1e1412" stroke-width="1.6" stroke-linecap="round"/>`;
       s += `<ellipse cx="${hx + 4}" cy="${hy + 4}" rx="3.2" ry="2" fill="#ffb0c0"/>`;
     } else {
-      s += `<path d="M${hx - 8} ${hy - 2}Q${hx - 4} ${hy + 1.4} ${hx} ${hy - 2}" fill="none" stroke="#4a2f1c" stroke-width="2.2" stroke-linecap="round"/>`;
+      s += `<path d="M${hx - 8} ${hy - 2}Q${hx - 4} ${hy + 1.4} ${hx} ${hy - 2}" fill="none" stroke="#1e1412" stroke-width="2.2" stroke-linecap="round"/>`;
       s += `<ellipse cx="${hx + 4}" cy="${hy + 4}" rx="3.2" ry="2" fill="#ffb0c0"/>`;
     }
     s += `</g>`;

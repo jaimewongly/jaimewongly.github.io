@@ -45,6 +45,12 @@
   const doneCount = () => Object.keys(S.mm.done).length;
   const marbleOpen = (m) => m.at === 0 || S.owned.includes(m.id) || doneCount() >= m.at;
   const openSkins = () => A.MARBLES.filter(marbleOpen).map((m) => m.id);
+  // what streams through a machine: the factory's glass colours with every special marble from the jar mixed in
+  function streamSkins() {
+    const sp = openSkins(), g = ["ruby"].concat(A.GLASS), out = [];
+    for (let i = 0; i < Math.max(g.length, sp.length - 1); i++) { out.push(g[i % g.length]); if (sp[i + 1]) out.push(sp[i + 1]); }
+    return out;
+  }
   if (!marbleOpen(A.MARBLES.find((m) => m.id === S.marble))) S.marble = "ruby";
   const flDone = (f) => LEVELS.filter((l) => l.floor === f && S.mm.done[l.id]).length;
   const flOpen = (f) => { const x = FLOORS.find((y) => y.id === f); return !x.need || flDone(f - 1) >= x.need; };
@@ -143,7 +149,7 @@
   }
   // the heap in the sweet jar, from the marbles in the collection
   function heapSvg() {
-    const h = L.cells[0], x = G.cx(h.c), y = G.cy(h.r), mir = h.out === "W" ? -1 : 1, sk = openSkins();
+    const h = L.cells[0], x = G.cx(h.c), y = G.cy(h.r), mir = h.out === "W" ? -1 : 1, sk = streamSkins();
     return A.HEAP.map(([hx, hy], k) => `<g transform="translate(${f1(x + mir * hx * SC)} ${f1(y + hy * SC)})">${A.marble(sk[k % sk.length], k * 50, 8)}</g>`).join("");
   }
   function drawMarbles() {
@@ -178,7 +184,7 @@
     introT = setTimeout(() => { if (!$("play").hidden && !S.seenHelp) { S.seenHelp = true; save(); openHelp(); } }, 250);
   }
   // tips for the first three machines only
-  const TIPS = ["Tap the glowing part to turn it, until the marbles reach the jar.", "Marbles that miss just roll away and come back round from the sweet jar.", "Fill every jar to finish the machine."];
+  const TIPS = ["Tap the glowing part to turn it.", "Misses roll away and come back round.", "Fill every jar to finish the machine."];
   function tip(t) { $("hintLine").textContent = t !== undefined ? t : TIPS[lvI] || ""; }
 
   // ---------------------------------------------------------------- turning a gap
@@ -251,7 +257,7 @@
       spawnT -= dt;
       if (spawnT <= 0 && marbles.length < 80 && (!path.done || room)) {
         spawnT = EVERY;
-        const sk = openSkins();
+        const sk = streamSkins();
         marbles.push({ d: 0, skin: sk[skinI++ % sk.length], spin: 0 });
       }
     }
@@ -520,8 +526,8 @@
       openLevel(n - 1);
       state = LV.solvedState(L); path = buildPath();
       jarN = G.jx.map(() => CAP - 2); jarRes = jarN.slice();
-      jarIn = G.jx.map((x, j) => A.jarSlots(x, G.jarTop).slice(0, CAP - 2).map(([sx, sy], k) => ({ x: sx, y: sy, skin: openSkins()[(k + j) % openSkins().length], spin: k * 40 })));
-      marbles = []; for (let d = path.total - 10; d > 0; d -= SPEED * EVERY) marbles.push({ d, skin: openSkins()[marbles.length % openSkins().length], spin: d });
+      jarIn = G.jx.map((x, j) => A.jarSlots(x, G.jarTop).slice(0, CAP - 2).map(([sx, sy], k) => ({ x: sx, y: sy, skin: streamSkins()[(k * 3 + j) % streamSkins().length], spin: k * 40 })));
+      marbles = []; for (let d = path.total - 10; d > 0; d -= SPEED * EVERY) marbles.push({ d, skin: streamSkins()[marbles.length % streamSkins().length], spin: d });
       drawBoard(); drawMarbles();
     },
     // a machine part way: some gaps fixed, the stream running and getting stuck at the next gap
@@ -532,8 +538,8 @@
       gaps.slice(0, fixed).forEach((i) => { state[i] = L.cells[i].out; });
       path = buildPath();
       jarN = G.jx.map(() => fill); jarRes = jarN.slice();
-      jarIn = G.jx.map((x, j) => A.jarSlots(x, G.jarTop).slice(0, fill).map(([sx, sy], k) => ({ x: sx, y: sy, skin: openSkins()[(k + j) % openSkins().length], spin: k * 40 })));
-      marbles = []; for (let d = path.total - 4; d > 0; d -= SPEED * EVERY) marbles.push({ d, skin: openSkins()[marbles.length % openSkins().length], spin: d });
+      jarIn = G.jx.map((x, j) => A.jarSlots(x, G.jarTop).slice(0, fill).map(([sx, sy], k) => ({ x: sx, y: sy, skin: streamSkins()[(k * 3 + j) % streamSkins().length], spin: k * 40 })));
+      marbles = []; for (let d = path.total - 4; d > 0; d -= SPEED * EVERY) marbles.push({ d, skin: streamSkins()[marbles.length % streamSkins().length], spin: d });
       drawBoard(); drawMarbles();
     },
     // pretend machines are done (pictures of the menu and the jar)
