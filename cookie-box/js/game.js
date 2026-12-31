@@ -905,6 +905,7 @@
     const n = fp ? S.freeServed : S.served[S.diff];
     $("r-sub").textContent = fp ? `${F.name} ate every cookie${met ? " and " + wishOf().loved : ""}. ${n} ${n === 1 ? "box" : "boxes"} shared.`
       : `${F.name} loves it. ${n} ${DIFF_NAME[S.diff].toLowerCase()} ${n === 1 ? "order" : "orders"} packed${hints ? `, with ${hints} ${hints === 1 ? "hint" : "hints"}` : ""}.`;
+    if (fp) HOUSE_CLOCK.bestLine($("r-best"), null, null); else clock.bestLine($("r-best"));   // the house "New best time!" line (orders only)
     const r = $("box").getBoundingClientRect();
     $("ribbon").style.setProperty("--rx", Math.round(r.left + r.width / 2) + "px");
     $("ribbon").style.setProperty("--ry", Math.round(Math.min(innerHeight - 90, Math.max(90, r.top + r.height / 2))) + "px");
