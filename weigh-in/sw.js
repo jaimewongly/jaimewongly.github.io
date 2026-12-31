@@ -3,7 +3,7 @@
  * all 100 of them, kept at install).
  * When online it always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "weigh-in-v";
-const CACHE = PREFIX + "6";
+const CACHE = PREFIX + "7";
 const SHELL = [ "./", "index.html", "../house/css/house-base.css", "../house/css/house-frame.css", "../house/css/house-status.css", "css/style.css", "js/logic.js", "themes/beetles.js", "themes/gourd-kit.js", "themes/gourds.js", "../house/js/props.js", "../house/js/trees.js", "js/art.js", "js/app.js", "js/sound.js", "js/winsound.js", "../house/js/house-kit.js", "../house/js/house-icons.js", "../house/js/house-clock.js", "../house/js/winfx.js", "../beetle-match/img/beetles.json" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;

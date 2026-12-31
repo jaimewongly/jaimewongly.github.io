@@ -403,59 +403,119 @@
   });
 
   // ======================= chocolate =======================
-  const CHOC = { dark: ["#5e3624", "#48281a", "#7a4a32"], milk: ["#b07448", "#91593a", "#c98d5a"] };
+  // Sweet Sleuth's round 3 chocolates (2026-12-31), turned into 3/4 view with no faces. Shell colours, finishes and the
+  // fluted paper cup are copied from sweet-sleuth/js/truffles.js (SH) and the cup() in sweet-sleuth/js/game.js.
+  const SHELL = {
+    white: { b: "#f5e6c6", d: "#e3cba1", hi: "#fff6e4", fl: "#e9d5ae" },
+    dark: { b: "#55301f", d: "#3d2014", hi: "#8b5a40", fl: "#47271a" },
+    blond: { b: "#d49448", d: "#b0712e", hi: "#f3c886", fl: "#c2803a" },
+  };
+  let chocN = 0;
+  const chRnd = (seed) => { let a = seed >>> 0; return () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; }; };
+  const chFlecks = (seed, n, x0, y0, x1, y1, cols, r0, r1) => {
+    const r = chRnd(seed); let s = "";
+    for (let i = 0; i < n; i++) s += `<circle cx="${f2(x0 + r() * (x1 - x0))}" cy="${f2(y0 + r() * (y1 - y0))}" r="${f2(r0 + r() * (r1 - r0))}" fill="${cols[i % cols.length]}"/>`;
+    return s;
+  };
+  const chCrystal = (x, y, s, a, c) => `<path d="M0,${f2(-s)} L${f2(s * .8)},0 L0,${f2(s * .9)} L${f2(-s * .75)},0Z" fill="${c}" transform="translate(${f2(x)} ${f2(y)}) rotate(${a})"/>`;
+  // a filled shape with its inside details clipped to it, then its outline on top
+  const chBody = (d, fill, inside, k, w) => {
+    const id = "hpchoc" + (++chocN);
+    return `<defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs><path d="${d}" fill="${fill}"/><g clip-path="url(#${id})">${inside}</g><path d="${d}" fill="none" ${k.ol(w)}/>`;
+  };
+  // the paper cup, in the game's own 46 x 24.8 units; back = the frilled rim and the well inside, front = the pleated wall
+  function chCup(w) {
+    const cx = 23, cy = 7.6, rx = 21.6, ry = 6.4, bx = 16.6, by = 22.4;
+    const fr = (t) => 1 + .04 * Math.abs(Math.cos(t * 13));
+    const pt = (t) => f2(cx + Math.cos(t) * rx * fr(t)) + "," + f2(cy + Math.sin(t) * ry * fr(t));
+    let rim = "", front = "", inPl = "", pl = "";
+    for (let i = 0; i <= 156; i++) rim += (i ? "L" : "M") + pt(i / 156 * Math.PI * 2);
+    for (let i = 0; i <= 78; i++) front += (i ? "L" : "M") + pt(Math.PI - i / 78 * Math.PI);
+    const ix = rx - 2.2, iy = ry - 1.1, fx = 8.4, fy = 1.6, fcy = cy + 3.2;
+    for (let i = 1; i < 12; i++) { const a = Math.PI + i / 12 * Math.PI; inPl += `M${f2(cx + Math.cos(a) * ix * .96)},${f2(cy + Math.sin(a) * iy * .96)} L${f2(cx + Math.cos(a) * fx)},${f2(fcy + Math.sin(a) * fy * .6)} `; }
+    for (let i = 1; i < 14; i++) { const a = Math.PI * (1 - i / 14); pl += `M${f2(cx + Math.cos(a) * rx)},${f2(cy + Math.sin(a) * ry + .8)} L${f2(cx + Math.cos(a) * bx)},${f2(by - 2.5 + Math.sin(a) * 2.2)} `; }
+    const wall = `${front}L${cx + bx},${by - 2.2} Q${cx},${by + 2.2} ${cx - bx},${by - 2.2}Z`;
+    const ln = (c, sw) => `fill="none" stroke="${c}" stroke-width="${f2(sw)}" stroke-linecap="round"`;
+    const back = `<path d="${rim}Z" fill="#fff4e2" stroke="${O}" stroke-width="${f2(w)}" stroke-linejoin="round"/>` +
+      `<ellipse cx="${cx}" cy="${cy}" rx="${f2(ix)}" ry="${f2(iy)}" fill="#e6cda3" stroke="#c9a677" stroke-width="${f2(w * .62)}"/>` +
+      `<path d="M${f2(cx - ix + .6)},${cy - .2} C${cx - 13},${f2(cy - iy - .6)} ${cx + 13},${f2(cy - iy - .6)} ${f2(cx + ix - .6)},${cy - .2} C${cx + 12},${cy - 3} ${cx - 12},${cy - 3} ${f2(cx - ix + .6)},${cy - .2}Z" fill="#d4b285"/>` +
+      `<path d="${inPl}" ${ln("#cfac7e", w * .62)}/><ellipse cx="${cx}" cy="${f2(fcy)}" rx="${fx}" ry="${fy}" fill="#f2dfbd" stroke="#d2b083" stroke-width="${f2(w * .62)}"/>`;
+    const fw = `<path d="${wall}" fill="#f6e2c0"/>` +
+      `<path d="M${f2(cx + rx * .62)},${f2(cy + ry * .8)} L${cx + rx},${cy + .4} L${cx + bx},${by - 2.2} L${f2(cx + bx * .6)},${by - .6}Z" fill="#ecd1a6"/>` +
+      `<path d="${pl}" ${ln("#d6b385", w * .7)}/>` +
+      `<path d="M${cx - rx + 1.6},${cy + 2.6} Q${cx},${f2(cy + ry + 5.4)} ${cx + rx - 1.6},${cy + 2.6}" ${ln("#fff4e2", w * .75)}/>` +
+      `<path d="${wall}" fill="none" stroke="${O}" stroke-width="${f2(w)}" stroke-linejoin="round"/>`;
+    return [back, fw];
+  }
+  // move an absolute M/L/C/Q path from truffles.js's 60 x 60 box into this one: (x - 30) * sx + ox, (y - cy) * sy + oy
+  const chMap = (d, sx, sy, cy, ox, oy) => d.replace(/(-?\d*\.?\d+)[ ,](-?\d*\.?\d+)/g, (m, x, y) => `${f2((+x - 30) * sx + ox)},${f2((+y - cy) * sy + oy)}`);
   function chocolate(v, k) {
+    const L = k.line;
     if (v === 0) {
-      // a dark truffle sitting IN a fluted gold paper cup (2026-12-27: the cup's front is drawn over the truffle's foot,
-      // so the paper wraps all the way round it, with no chocolate showing between the pleats)
-      const D = CHOC.dark, cy = -18.4, r = 12.6;
-      const ball = blob(0, cy, r, r * .96, .03, 4);
-      const RIM = "M-14.6,-12.6 Q-12.6,-10.4 -10.6,-12.4 Q-8.4,-10.2 -6,-12.2 Q-3.2,-10 0,-12 Q3.2,-10 6,-12.2 Q8.4,-10.2 10.6,-12.4 Q12.6,-10.4 14.6,-12.6";
-      const CUP = RIM + " L11.4,0 H-11.4Z";
-      let s = `<path d="${ball}" fill="${D[0]}"/>` +
-        `<path d="${crescent(0, cy, r, r * .96, -30, 120, 1.3)}" fill="${D[1]}"/>` +
-        `<path d="${crescent(0, cy, r * .86, r * .82, 190, 255, 1.5)}" fill="${D[2]}"/>` +
-        // milk chocolate piped across the top in loops, and a gloss
-        `<path d="M-8.4,-24.6 C-6.4,-29 -4.4,-23.2 -2.4,-27.2 C-.4,-31.2 1.6,-23.4 3.6,-27.4 C5.6,-31 7.4,-25 9,-27" fill="none" stroke="${O}" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>` +
-        `<path d="M-8.4,-24.6 C-6.4,-29 -4.4,-23.2 -2.4,-27.2 C-.4,-31.2 1.6,-23.4 3.6,-27.4 C5.6,-31 7.4,-25 9,-27" ${k.ink("#c98d5a", 1.6)}/>` +
-        `<path d="M-9.4,-17 C-9.6,-19.4 -9,-21 -8,-22.2" ${k.ink(GLEAM, 1.1)} opacity=".55"/>` +
-        `<path d="${ball}" fill="none" ${k.ol(1.6)}/>`;
-      // the cup's front: one continuous paper wall over the truffle's foot, pleats, a shaded right side and the frilled rim
-      s += `<path d="${CUP}" fill="#c9a050"/>` +
-        `<path d="M6,-12.2 Q8.4,-10.2 10.6,-12.4 Q12.6,-10.4 14.6,-12.6 L11.4,0 H4.6Z" fill="#a8823a"/>` +
-        `<path d="M-10.6,-11.2 L-8.6,-1 M-6,-10.8 L-4.6,-1 M0,-10.6 V-1 M6,-10.8 L4.6,-1 M10.6,-11.2 L8.6,-1" ${k.ink("#a8823a", 1)}/>` +
-        `<path d="M-13.2,-11.6 L-10.4,-1.6" ${k.ink("#e0bd72", 1)}/>` +
-        `<path d="${CUP}" fill="none" ${k.ol(1.4)}/>` +
-        `<path d="${RIM}" fill="none" stroke="#e0bd72" stroke-width="1" stroke-linecap="round" transform="translate(0 1.1)"/>`;
-      return s;
+      // a cocoa truffle sitting down in the deep fluted paper cup: hand-rolled and a little lumpy, cocoa powder settled
+      // on top, a flake of gold leaf. Drawn in truffles.js units (scale .7) so the finish matches the game exactly
+      const S = SHELL.dark, CS = 32 / 46, [back, front] = chCup(L / CS);
+      let d = "";
+      for (let i = 0; i <= 120; i++) { const t = i / 120 * Math.PI * 2, r = 17.5 + .9 * Math.cos(t * 5) + .4 * Math.sin(t * 9); d += (i ? " L" : "M") + f2(30 + Math.cos(t) * r) + "," + f2(32.5 + Math.sin(t) * r); }
+      d += "Z";
+      const ball = chBody(d, S.b,
+        `<path d="M8,28 C14,23 19,26 24,23.5 C29,21 33,25 38,22.5 C43,20 47,25 52,26 V0 H8Z" fill="#8f5d3d"/>` +
+        chFlecks(121, 30, 10, 14, 50, 28, ["#a87a58", "#7a4a2e", "#b88a66"], .45, .8) +
+        chFlecks(122, 14, 12, 30, 48, 50, ["#7a4a2e", "#6b3e29"], .4, .7) +
+        `<path d="M15.4,40 C14.6,35.6 15.4,31.6 18,28.6 C17.4,32 17.6,36 18.6,40Z" fill="${S.hi}"/>` +
+        `<path d="M42,44 C40,46.6 36.4,48.6 32,49 C35.4,47.6 38.4,46 40.6,43.4Z" fill="#6e4029"/>`, k, L / .7) +
+        `<path d="M26.6,16.4 L31.4,13.8 L35.8,15.6 L35,19.6 L30.4,20.8 L27.2,19.6Z" fill="#e2b23e" ${k.ol(L * .65)}/>` +
+        `<path d="M30.4,20.8 L35,19.6 L35.8,15.6 L32.4,17.6Z" fill="#c49128"/><path d="M28.8,16.6 L31.6,15.4" ${k.ink("#f8e09a", 1.1)}/>` +
+        `<circle cx="23.4" cy="19.4" r=".6" fill="#e2b23e"/><circle cx="38" cy="21.4" r=".5" fill="#e2b23e"/>`;
+      return `<g transform="translate(-16 -17.3) scale(${f2(CS)})">${back}</g>` +
+        `<g transform="translate(0 -18) scale(.7) translate(-30 -32.5)">${ball}</g>` +
+        `<g transform="translate(-16 -17.3) scale(${f2(CS)})">${front}</g>`;
     }
     if (v === 1) {
-      // a square milk-chocolate bonbon: top, front and side faces, caramel drizzle and salt flakes
-      const M = CHOC.milk;
-      const top = "M-15,-19 L8,-19 L15,-26.4 L-8,-26.4Z", front = "M-15,-19 H8 V0 H-15Z", side = "M8,-19 L15,-26.4 V-7.4 L8,0Z";
-      let s = `<path d="${front}" fill="${M[0]}"/><path d="${side}" fill="${M[1]}"/><path d="${top}" fill="${M[2]}"/>` +
-        // a moulded ridge round the front face
-        `<path d="M-12.6,-3 V-16.6 H5.6" ${k.ink("#c98d5a", 1.4)}/><path d="M5.6,-16.6 V-2.4 H-12.6" ${k.ink(M[1], 1.4)}/>` +
-        // caramel drizzled across the top, two drips down the front
-        `<path d="M-12,-20.6 L-4,-25.4 L-3,-20.4 L4.6,-25.6 L5.8,-20.6 L11.6,-24.6" ${k.ink("#e8b860", 1.6)}/>` +
-        `<path d="M-3,-20.4 V-15.6 M5.8,-20.6 V-17.2" ${k.ink("#e8b860", 1.6)}/>` +
-        `<path d="M-8.8,-23.4 l1.4,-.4 l.4,1.2 l-1.4,.4Z M1,-23.8 l1.2,-.6 l.6,1.1 l-1.2,.6Z M8.6,-22 l1.3,-.2 l.2,1.2 l-1.3,.2Z" fill="${GLEAM}" stroke="#d8c8a8" stroke-width=".5"/>` +
-        `<path d="${front}" fill="none" ${k.ol(1.6)}/><path d="${side}" fill="none" ${k.ol(1.6)}/><path d="${top}" fill="none" ${k.ol(1.6)}/>`;
-      return s;
+      // salted caramel: a blond (caramelised) chocolate square seen from above at an angle, a dark caramel drizzle
+      // corner to corner across the top and down the front, sea-salt flakes
+      const S = SHELL.blond;
+      const top = "M-15.4,-10.6 C-15.4,-11.8 -14.6,-12.4 -13.6,-12.4 L-7.2,-24.6 C-6.6,-25.6 -6,-26 -5,-26 H13.6 C15,-26 15.8,-25 15.2,-23.8 L9.4,-12.4 C8.8,-11.2 8,-10.6 7,-10.6Z";
+      const front = "M-15.4,-10.6 H7 V-1.6 C7,-.6 6.4,0 5.4,0 H-13.8 C-14.8,0 -15.4,-.6 -15.4,-1.6Z";
+      const side = "M7,-10.6 C8,-10.6 8.8,-11.2 9.4,-12.4 L15.2,-23.8 V-14.6 C15.2,-13.6 14.8,-12.6 14.2,-11.8 L8.6,-1 C8.2,-.4 7.6,0 7,0Z";
+      const drz = "M-20,-15.5 L20,-34.5 M-20,-8.5 L20,-27.5 M-20,-1.5 L20,-20.5";
+      return chBody(front, S.d, chFlecks(13, 8, -15, -10, 7, 0, [S.fl, "#9c6026"], .35, .6) +
+          `<path d="M-.8,-11 V-5.6 M-13,-11 V-8" ${k.ink("#8a4a1e", 2.8)}/><path d="M-.8,-11 V-5.6 M-13,-11 V-8" ${k.ink("#b8692c", 1.3)}/>`, k) +
+        chBody(side, "#9a5e26", chFlecks(14, 5, 7, -24, 15, 0, ["#8a521f"], .35, .55), k) +
+        chBody(top, S.b, chFlecks(11, 22, -16, -26, 16, -10, [S.fl, S.d, "#e0a75c"], .35, .65) +
+          `<path d="${drz}" ${k.ink("#8a4a1e", 3)}/><path d="${drz}" ${k.ink("#b8692c", 1.4)}/>` +
+          `<path d="M-12.6,-12.2 L-6.6,-23.4 C-6.4,-23.8 -6,-24 -5.4,-24.2 L-11.2,-12.4Z" fill="${S.hi}"/>`, k) +
+        chCrystal(-7, -14.6, 1.6, 20, "#fbf2e2") + chCrystal(6.6, -23.2, 1.5, -15, "#fbf2e2") + chCrystal(4.4, -14.4, 1.3, 40, "#f3e5cc") + chCrystal(-1.6, -22.6, 1.1, 10, "#fbf2e2") +
+        `<path d="M-6.4,-15 L-5.4,-15.6" stroke="#fffaf0" stroke-width=".6" stroke-linecap="round"/>`;
     }
-    // a chocolate heart lying flat, with its thickness, a cream drizzle and a gloss
-    const D = CHOC.dark;
-    const HT = "M0,-6 C-11,-10.6 -17.4,-15.6 -17.4,-21.6 C-17.4,-26.6 -13,-29.4 -8.6,-29.4 C-5,-29.4 -2.2,-27.6 0,-25 C2.2,-27.6 5,-29.4 8.6,-29.4 C13,-29.4 17.4,-26.6 17.4,-21.6 C17.4,-15.6 11,-10.6 0,-6Z";
-    let s = extrude(HT, 0, 5, D[1], "#6a3e28", 1.6, 8);
-    s += `<path d="M-15.4,-22 C-15.4,-25.4 -12.6,-27.4 -9.4,-27.4 C-6.6,-27.4 -4.4,-26 -2.4,-23.4 C-5.4,-25 -9,-25.4 -11.6,-24 C-13.4,-23 -14.6,-21.8 -15.4,-20.4Z" fill="${D[2]}"/>` +
-      `<path d="M-11.6,-17.6 L-6.4,-24.6 L-3.4,-14.6 L2.4,-24.4 L5.4,-12.2 L10.6,-22.6 L12.6,-18.4" ${k.ink("#f4e6cf", 1.3)}/>` +
-      `<path d="M-12.4,-23 C-11.6,-24.4 -10.4,-25 -9,-25.2" ${k.ink(GLEAM, 1.1)} opacity=".7"/>`;
+    // rose water: a white chocolate heart lying flat, with its thickness, the moulded inner heart, a dried-rose
+    // cocoa-butter splash and a rosebud with two leaves in the top dip
+    const S = SHELL.white, sx = .74, sy = .48, OY = -15.2;
+    const HEART = "M30,51 C15,42 8,34 8,24 C8,16 14,11 20.5,11 C25,11 28,14 30,18 C32,14 35,11 39.5,11 C46,11 52,16 52,24 C52,34 45,42 30,51Z";
+    const HT = chMap(HEART, sx, sy, 31, 0, OY);
+    const inner = (dx, dy) => chMap(HEART, sx * .5, sy * .5, 31, dx, OY + .5 + dy);
+    const dots = [[44.5, 33, 1.6], [47.6, 29.4, .9], [41.4, 38.8, 1.1], [46.4, 37.2, .6], [38.2, 43.4, .8], [43.8, 41.6, .5], [15.4, 33.6, .7], [18.6, 37.4, 1], [13.4, 29.6, .5]]
+      .map(([x, y, r]) => `<ellipse cx="${f2((x - 30) * sx)}" cy="${f2((y - 31) * sy + OY)}" rx="${f2(r * sx)}" ry="${f2(r * sy)}" fill="#c98a7e"/>`).join("");
+    let s = extrude(HT, 0, 4.6, S.d, S.b, L, 8);
+    const id = "hpchoc" + (++chocN);
+    s += `<defs><clipPath id="${id}"><path d="${HT}"/></clipPath></defs><g clip-path="url(#${id})">${dots}` +
+      `<path d="${inner(.4, .4)}" ${k.ink("#d8bb8e", 1.4)}/><path d="${inner(-.4, -.4)}" ${k.ink("#fff4e0", .9)}/>` +
+      `<path d="M-13.2,-15.2 C-14,-18.4 -12.6,-21.2 -9.4,-22.6 C-11,-20.8 -11.6,-18.4 -11.4,-15.2Z" fill="${S.hi}"/></g>` +
+      `<path d="${HT}" fill="none" ${k.ol()}/>`;
+    // the rosebud (truffles.js's, at .72) in the top dip
+    s += `<g transform="translate(0 -22.4) scale(.72)">` +
+      `<path d="M-4.5,1 C-9,-1.5 -13,0 -14,2.6 C-10.5,4 -7,3.4 -4.5,1Z M4.5,1 C9,-1.5 13,0 14,2.6 C10.5,4 7,3.4 4.5,1Z" fill="#7f9a58" ${k.ol(L * .9)}/>` +
+      `<path d="M-5.5,1.6 L-11.5,2.4 M5.5,1.6 L11.5,2.4" ${k.ink("#5f7b3e", .9)}/>` +
+      `<circle r="5.4" fill="#c97b78" ${k.ol(L * 1.1)}/>` +
+      `<path d="M-1.8,.6 C-2.4,-2.4 1.8,-3 2.2,-.4 C2.4,1.8 -.6,2.6 -1.4,.8 M-3.6,-1.4 C-2,-4.6 3.4,-4.6 4,-.8" ${k.ink("#9c4f52", 1.2)}/>` +
+      `<path d="M-3.4,-.8 C-3.2,-2.6 -2,-3.6 -.6,-3.9 C-1.6,-2.9 -2.2,-1.9 -2.4,-.6Z" fill="#e2a8a0"/></g>` +
+      chCrystal(-6, -10.6, 1, 30, "#c97b78") + chCrystal(6.4, -18.4, .9, -20, "#b8696a");
     return s;
   }
   H.add("chocolate", {
     variants: 3, line: 1.6,
-    about: "a fancy chocolate (3: dark truffle piped with milk chocolate in a gold cup, square milk bonbon with caramel and salt, dark heart with a cream drizzle)",
-    source: "sweet-sleuth/js/truffles.js (truffle, salted caramel, the moulds), faces removed, in 3/4 view",
+    about: "a fancy chocolate (3: cocoa truffle with gold leaf in a deep fluted paper cup, salted caramel square with a caramel drizzle and sea salt, white rose-water heart with a rosebud)",
+    source: "sweet-sleuth/js/truffles.js round 3 (truffle, caramel, rose) and the paper cup in sweet-sleuth/js/game.js cup(), faces removed, in 3/4 view",
     draw(v, k) { return chocolate(v, k); },
   });
 

@@ -195,6 +195,8 @@ class RushScene extends Phaser.Scene {
     if (rug !== 'sage') add('rug-' + rug, A.rugStyled(352, 446, rug), 352, 446);
     if (board !== 'chalk') add('board-' + board, A.boardStyled(board), 190, 140);
     if (sign !== 'plain') { add('sign-open-' + sign, A.signStyled(true, sign), 96, 64); add('sign-closed-' + sign, A.signStyled(false, sign), 96, 64); }
+    const ct = decorLook('counter');
+    if (ct.id !== 'sage') { add('cart-sticks-' + ct.id, A.cart(276, ct), 276, 84); add('cart-drinks-' + ct.id, A.cart(130, ct), 130, 84); add('warmer-' + ct.id, A.warmer(ct), 256, 100); }
     if (cloth !== 'none') add('cloth-' + cloth, A.cloth(SIDE_X - COUNTER_X, cloth), SIDE_X - COUNTER_X, 44);
     if (plant !== 'basil') ['radio', 'space', 'none'].forEach(r => add('shelf-' + r + '-' + plant, A.shelf(r === 'none' ? false : r === 'radio' ? true : 'space', plant), 170, 92));
     add('cup-' + cups.id, A.cup(cups, true), 34, 48);
@@ -338,6 +340,7 @@ class RushScene extends Phaser.Scene {
     // Flat bands, edge to edge (so wide phones have no gaps). The wall, with a tiled wainscot under a rail:
     g.fillStyle(hex(WL.wall)).fillRect(x0, v.y - 10, ww, WALL_Y + 10 - v.y);
     // (2026-12-31 makeover: the ovens' fires are the room's light: two flat rings of warm light on the wall round each)
+    if (WL.glow) OVENS.slice(0, this.nOvens).forEach(o => { g.fillStyle(hex(WL.glow[0])).fillEllipse(o.x, o.y - 30, 280, 250); g.fillStyle(hex(WL.glow[1])).fillEllipse(o.x, o.y - 30, 236, 200); });
     if (WL.id === 'butter') OVENS.slice(0, this.nOvens).forEach(o => { g.fillStyle(0xf4e5c6).fillEllipse(o.x, o.y - 30, 280, 250); g.fillStyle(0xf8ecd2).fillEllipse(o.x, o.y - 30, 236, 200); });
     g.fillStyle(hex(WL.band)).fillRect(x0, 164, ww, WALL_Y - 164);
     if (WL.id === 'butter') {
@@ -349,6 +352,8 @@ class RushScene extends Phaser.Scene {
       for (let x = Math.floor(x0 / TS) * TS; x < x1; x += TS) g.lineBetween(x, 165, x, WALL_Y);
       g.lineStyle(2.5, 0xd88a62);
       for (let x = Math.floor(x0 / TS) * TS, i = 0; x < x1; x += TS, i++) { const y = 165 + (i % 3) * TS; g.lineBetween(x + 6, y + 7, x + 13, y + 7); }
+    } else if (WL.dado) {
+      drawOps(g, PIZZA_ART.dadoOps(WL, x0, x1, 165, WALL_Y));
     } else {
       g.lineStyle(3, hex(WL.tile)).lineBetween(x0, 210, x1, 210);
       for (let r = 0; r < 2; r++) for (let x = Math.floor(x0 / 96) * 96 + (r ? 48 : 0); x < x1; x += 96) g.lineBetween(x, 167 + r * 45, x, 209 + r * 46);
@@ -356,9 +361,11 @@ class RushScene extends Phaser.Scene {
     g.fillStyle(hex(A.woodLight)).fillRect(x0, 154, ww, 11);
     g.lineStyle(3, OLN).lineBetween(x0, 154, x1, 154).lineBetween(x0, 165, x1, 165);
     // the floor: big quiet tiles, with a little tomato diamond where every other set of corners meets
+    const T = 142, fx0 = Math.floor(x0 / T) * T + 20;
+    if (FL.style) drawOps(g, PIZZA_ART.floorOps(FL, x0, x1, WALL_Y, bottom, 1, fx0, WALL_Y + T - 30));
+    else {
     g.fillStyle(hex(FL.floor)).fillRect(x0, WALL_Y, ww, bottom - WALL_Y);
     g.lineStyle(2.5, hex(FL.line));
-    const T = 142, fx0 = Math.floor(x0 / T) * T + 20;
     for (let y = WALL_Y + T - 30; y < bottom; y += T) g.lineBetween(x0, y, x1, y);
     for (let x = fx0; x < x1; x += T) g.lineBetween(x, WALL_Y + 3, x, bottom);
     g.fillStyle(hex(FL.dot));
@@ -366,19 +373,22 @@ class RushScene extends Phaser.Scene {
       if ((i + j) % 2) continue;
       g.fillPoints([{ x, y: y - 9 }, { x: x + 9, y }, { x, y: y + 9 }, { x: x - 9, y }], true);
     }
+    }
     // the counter along the back wall, for the ovens: a top, and a front with a towel and a cutter hung on it
     g.fillStyle(hex(A.woodLight)).fillRect(COUNTER_X, WALL_Y, x1 - COUNTER_X, 20);
     // (2026-12-31 makeover: a wood top over an olive-painted front, with little panels)
-    g.fillStyle(0x9aa982).fillRect(COUNTER_X, WALL_Y + 20, SIDE_X - COUNTER_X, 32);   // (second pass: a calmer sage)
-    g.lineStyle(2.5, 0x848f6a);
+    const CT = decorLook('counter');   // (its colour from the decor shop: sage paint first)
+    g.fillStyle(hex(CT.front)).fillRect(COUNTER_X, WALL_Y + 20, SIDE_X - COUNTER_X, 32);   // (second pass: a calmer sage)
+    g.lineStyle(2.5, hex(CT.panel));
     for (let x = COUNTER_X + 14; x + 90 < SIDE_X; x += 104) g.strokeRoundedRect(x, WALL_Y + 26, 90, 20, 4);
+    if (CT.vein) { g.lineStyle(2, hex(CT.vein)); for (let x = COUNTER_X + 14; x + 90 < SIDE_X; x += 104) g.lineBetween(x + 12, WALL_Y + 42, x + 40, WALL_Y + 31).lineBetween(x + 52, WALL_Y + 40, x + 78, WALL_Y + 30); }
     g.lineStyle(3, hex(A.woodDark)).lineBetween(COUNTER_X, WALL_Y + 20, SIDE_X, WALL_Y + 20);
     // ...and round the corner, the dough counter down the right side: a top of sage glazed tiles, and an olive front
-    g.fillStyle(0xb7bf94).fillRect(SIDE_X, WALL_Y + 20, x1 - SIDE_X, bottom - WALL_Y - 20);
-    g.lineStyle(2.5, 0xa0a97c);
+    g.fillStyle(hex(CT.top)).fillRect(SIDE_X, WALL_Y + 20, x1 - SIDE_X, bottom - WALL_Y - 20);
+    g.lineStyle(2.5, hex(CT.topLine));
     for (let y = WALL_Y + 20 + 62; y < bottom; y += 62) g.lineBetween(SIDE_X, y, x1, y);
     for (let x = SIDE_X + 62; x < x1; x += 62) g.lineBetween(x, WALL_Y + 22, x, bottom);
-    g.fillStyle(0x9aa982).fillRect(SIDE_X - 7, WALL_Y + 52, 7, bottom - WALL_Y - 52);
+    g.fillStyle(hex(CT.front)).fillRect(SIDE_X - 7, WALL_Y + 52, 7, bottom - WALL_Y - 52);
     g.lineStyle(LINE, OLN).lineBetween(x0, WALL_Y, x1, WALL_Y).lineBetween(COUNTER_X, WALL_Y + 52, SIDE_X - 7, WALL_Y + 52)
       .lineBetween(COUNTER_X, WALL_Y, COUNTER_X, WALL_Y + 52).lineBetween(SIDE_X - 7, WALL_Y + 52, SIDE_X - 7, bottom);
     g.lineStyle(3, hex(A.woodDark)).lineBetween(SIDE_X, WALL_Y + 53, SIDE_X, bottom);
@@ -416,7 +426,7 @@ class RushScene extends Phaser.Scene {
     this.add.image(1253, 140, plant !== 'basil' ? 'shelf-' + shelf + '-' + plant : shelf === 'none' ? 'shelf' : 'shelf-' + shelf).setDisplaySize(176, 95).setDepth(1);
     // the warming rack stands here, under the shelf (between days too: the price tags for this corner hang in
     // front of it)
-    this.add.image(PASS.x, PASS.foot, 'warmer').setOrigin(0.5, 1).setDisplaySize(PASS.w, PASS.h).setDepth(1);
+    this.add.image(PASS.x, PASS.foot, decorLook('counter').id === 'sage' ? 'warmer' : 'warmer-' + decorLook('counter').id).setOrigin(0.5, 1).setDisplaySize(PASS.w, PASS.h).setDepth(1);
     this.drawPhotoString();
     this.buildSides();
 
@@ -495,7 +505,7 @@ class RushScene extends Phaser.Scene {
   // crate of tomatoes and a sack of flour keep their places), and the drink machine's cart on the right (one cup spot
   // under each nozzle). They stand in front of the oven counter, behind the topping tables.
   buildSides() {
-    const cart = (key, c) => this.add.image((c.x0 + c.x1) / 2, CART_Y, key).setOrigin(0.5, 0).setDisplaySize(c.x1 - c.x0, 84).setDepth(3.4);
+    const ct = decorLook('counter').id, cart = (key, c) => this.add.image((c.x0 + c.x1) / 2, CART_Y, ct === 'sage' ? key : key + '-' + ct).setOrigin(0.5, 0).setDisplaySize(c.x1 - c.x0, 84).setDepth(3.4);
     cart('cart-sticks', STICK_CART); cart('cart-drinks', DRINK_CART);
     this.drinkImg = this.add.image(DRINKS.x, STAND, 'drinks-' + this.nCups + '-k').setOrigin(0.5, 1).setDisplaySize(DRINKS.w, DRINKS.h).setDepth(3.5);
     this.drinkImg.bw = DRINKS.w; this.drinkImg.bh = DRINKS.h;
@@ -2202,3 +2212,16 @@ window.__pizza = {
     return 1;
   },
 };
+
+// Paints a pattern's flat shapes (see PIZZA_ART.floorOps / dadoOps) on a Phaser graphics.
+function drawOps(g, ops) {
+  ops.forEach(q => {
+    switch (q[0]) {
+      case 'r': g.fillStyle(hex(q[5])).fillRect(q[1], q[2], q[3], q[4]); break;
+      case 'p': { const pts = []; for (let i = 0; i < q[1].length; i += 2) pts.push({ x: q[1][i], y: q[1][i + 1] }); g.fillStyle(hex(q[2])).fillPoints(pts, true); break; }
+      case 'c': g.fillStyle(hex(q[4])).fillCircle(q[1], q[2], q[3]); break;
+      case 'l': g.lineStyle(q[5], hex(q[6])).lineBetween(q[1], q[2], q[3], q[4]); break;
+      case 'rr': g.lineStyle(q[7], hex(q[6])).strokeRoundedRect(q[1], q[2], q[3], q[4], q[5]); break;
+    }
+  });
+}

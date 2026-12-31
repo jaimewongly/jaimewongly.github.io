@@ -120,35 +120,45 @@ const DECOR = [
   { id: 'floor', name: 'Floor', chip: 'Floor', looks: [
     { id: 'peach', name: 'Stone tiles', price: 0, floor: '#e8dbbf', line: '#d3c29e', dot: '#a3ad7c' },   // (2026-12-31 makeover: calm stone, so the pizzas carry the colour; second pass: paler cream)
     { id: 'walnut', name: 'Walnut tiles', price: 0, floor: '#b9845a', line: '#a3714b', dot: '#f3c86a' },
-    { id: 'mint', name: 'Mint tiles', price: 250, floor: '#86c39c', line: '#72ae88', dot: '#fff3dc' },
-    { id: 'sky', name: 'Sky tiles', price: 250, floor: '#86b3d8', line: '#729fc6', dot: '#fff3dc' },
-    { id: 'lilac', name: 'Lilac tiles', price: 300, floor: '#ad97cf', line: '#9a83be', dot: '#fff3dc' },
+    { id: 'mint', name: 'Green terrazzo', price: 250, style: 'terrazzo', floor: '#7d9f86', line: '#6a8c75', dot: '#efe2c2', chips: ['#efe2c2', '#efe2c2', '#e6d3ae', '#e6d3ae', '#c46a43', '#5b7d66', '#5b7d66', '#d9a441'] },
+    { id: 'sky', name: 'Blue majolica', price: 250, style: 'majolica', floor: '#efe2c4', line: '#d4c3a0', ink: '#4f7db0', dot: '#e0a646' },
+    { id: 'lilac', name: 'Plum herringbone', price: 300, style: 'herring', floor: '#a88a9b', line: '#977888', dot: '#efe2c2', planks: ['#ad8fa0', '#a68897', '#b296a6', '#aa8c9c'] },   // (2026-12-31: a lighter, calmer plum behind the counters)
   ] },
   { id: 'wall', name: 'Walls', chip: 'Walls', looks: [
     { id: 'butter', name: 'Plaster and terracotta', price: 0, wall: '#f0e2c5', band: '#c46a43', tile: '#a5532f' },   // (2026-12-31: cream plaster over glazed terracotta tiles)
-    { id: 'sage', name: 'Sage tiles', price: 0, wall: '#9fcb9b', band: '#e4f1dc', tile: '#b8d9b0' },
-    { id: 'rose', name: 'Rose', price: 300, wall: '#eba79c', band: '#fbe6df', tile: '#eebcb1' },
-    { id: 'mint', name: 'Mint', price: 300, wall: '#8fd0bf', band: '#dff3ec', tile: '#acdccf' },
-    { id: 'sky', name: 'Sky', price: 300, wall: '#9cc3e6', band: '#e5f0fa', tile: '#b3cfea' },
+    { id: 'sage', name: 'Sage and green tile', price: 0, wall: '#b9c39c', band: '#7f9c70', tile: '#68855c', glint: '#a2bd8f', dado: 'glaze', glow: ['#c3cba8', '#ccd3b3'] },
+    { id: 'rose', name: 'Dusty rose and brick', price: 300, wall: '#d7a194', band: '#e0c9a6', tile: '#b8603f', bricks: ['#b8603f', '#c46a43', '#a9553a', '#bd6646'], dado: 'brick', glow: ['#ddae9f', '#e3baab'] },
+    { id: 'mint', name: 'Olive plaster', price: 300, wall: '#a5a66d', band: '#efe2c2', tile: '#8c9a62', dot: '#c46a43', dado: 'panel', glow: ['#afb07a', '#b8b987'] },
+    { id: 'sky', name: 'Mediterranean blue', price: 300, wall: '#6f96bd', band: '#f0e4c8', tile: '#4f7db0', line: '#c9b99a', dot: '#e0a646', dado: 'azulejo', glow: ['#7ea2c4', '#8daecc'] },
   ] },
   { id: 'rug', name: 'Rug', chip: 'Rug', looks: [
     { id: 'sage', name: 'Basil rug', price: 0 },
-    { id: 'apricot', name: 'Apricot rug', price: 0 },
-    { id: 'dots', name: 'Rosy dots', price: 200 },
-    { id: 'hearts', name: 'Sky hearts', price: 250 },
-    { id: 'flowers', name: 'Butter daisies', price: 300 },
+    { id: 'apricot', name: 'Woven jute', price: 0 },
+    { id: 'dots', name: 'Terracotta kilim', price: 200 },
+    { id: 'hearts', name: 'Indigo flatweave', price: 250 },
+    { id: 'flowers', name: 'Saffron kilim', price: 300 },
   ] },
   { id: 'cloth', name: 'Counter cloth', chip: 'Cloth', looks: [
     { id: 'none', name: 'Plain sage', price: 0 },   // (2026-12-31: the counter front is sage-painted now, not bare wood)
     { id: 'tomato', name: 'Tomato scallops', price: 200 },
-    { id: 'mint', name: 'Mint dots', price: 250 },
+    { id: 'mint', name: 'Olive sprigs', price: 250 },
     { id: 'lace', name: 'Cream lace', price: 300 },
+  ] },
+  // (2026-12-31, Jaime: "can somebody customize the counter color as well?") The oven counter's painted front, the
+  // dough counter's tiled top and the side carts. front / panel: the front and its panel mouldings; top / topLine:
+  // the dough counter's tiles. (Old saves have no pick here, so they get the first: the sage it always was.)
+  { id: 'counter', name: 'Counter', chip: 'Counter', looks: [
+    { id: 'sage', name: 'Sage paint', price: 0, front: '#9aa982', panel: '#848f6a', top: '#b7bf94', topLine: '#a0a97c' },
+    { id: 'walnut', name: 'Walnut', price: 250, front: '#8d5d3b', panel: '#6e4428', top: '#cfae86', topLine: '#b8946a' },
+    { id: 'marble', name: 'Cream marble', price: 300, front: '#e2d5ba', panel: '#c4b18c', top: '#ebe1cb', topLine: '#d2c2a0', vein: '#c9b896' },
+    { id: 'terracotta', name: 'Terracotta', price: 250, front: '#c46a43', panel: '#a5532f', top: '#dfa47f', topLine: '#c98862' },
+    { id: 'navy', name: 'Navy blue', price: 300, front: '#3f5a80', panel: '#2e4567', top: '#e3d8bf', topLine: '#c9b99a' },
   ] },
   { id: 'board', name: 'Menu board', chip: 'Menu', looks: [
     { id: 'chalk', name: 'Green chalk', price: 0 },
     { id: 'navy', name: 'Night chalk', price: 200 },
     { id: 'cream', name: 'Cream card', price: 250 },
-    { id: 'rose', name: 'Rose board', price: 250 },
+    { id: 'rose', name: 'Wine board', price: 250 },
   ] },
   { id: 'sign', name: 'Sign', chip: 'Sign', looks: [
     { id: 'plain', name: 'Little sign', price: 0 },
@@ -164,15 +174,15 @@ const DECOR = [
   ] },
   { id: 'bulbs', name: 'Light colours', chip: 'Lights', looks: [
     { id: 'rainbow', name: 'Amber glow', price: 0, cols: ['#f2c66a', '#f6d68a', '#eab452', '#f6d68a', '#f2c66a'] },
-    { id: 'bright', name: 'Rainbow', price: 0, cols: ['#e5534b', '#ffd166', '#8fd3bd', '#9cc9ea', '#f6a05a'] },
+    { id: 'bright', name: 'Market colours', price: 0, cols: ['#d9573f', '#f2c25a', '#8fa65e', '#5b82b8', '#e8894a'] },
     { id: 'gold', name: 'Warm gold', price: 200, cols: ['#ffd166', '#f6c35a', '#ffe19a', '#f6a05a', '#ffd166'] },
-    { id: 'pastel', name: 'Pastels', price: 250, cols: ['#f8b3a6', '#c9a8e0', '#c9eadd', '#cfe3f6', '#ffe7a8'] },
-    { id: 'pizza', name: 'Pizza party', price: 250, cols: ['#e5534b', '#ffd466', '#6fbf73', '#ffd466', '#e5534b'] },
+    { id: 'pastel', name: 'Amber and terracotta', price: 250, cols: ['#d98552', '#f2c66a', '#c4623e', '#f6d68a', '#e0a646'] },
+    { id: 'pizza', name: 'Pizza party', price: 250, cols: ['#e5534b', '#ffd466', '#7fa85a', '#ffd466', '#e5534b'] },
   ] },
   { id: 'cups', name: 'Glasses & plates', chip: 'Glasses', looks: [
     { id: 'cream', name: 'Cream', price: 0, cup: '#fffaf3', band: '#c2553a', plate: '#fffaf3', rim: '#c2553a' },
-    { id: 'sky', name: 'Sky', price: 200, cup: '#d9ebf8', band: '#7fb0d6', plate: '#eef6fc', rim: '#7fb0d6' },
-    { id: 'mint', name: 'Mint', price: 200, cup: '#dcf1e6', band: '#72bea5', plate: '#effaf4', rim: '#72bea5' },
+    { id: 'sky', name: 'Cobalt', price: 200, cup: '#e4e8ef', band: '#3f64a3', plate: '#f1ede3', rim: '#3f64a3' },
+    { id: 'mint', name: 'Olive', price: 200, cup: '#ebebd8', band: '#7d8c4c', plate: '#f3eedf', rim: '#7d8c4c' },
     { id: 'gold', name: 'Gold rim', price: 350, cup: '#fff4d6', band: '#eeb23c', plate: '#fffaf0', rim: '#eeb23c' },
   ] },
   { id: 'hat', name: 'Lion\'s hat', chip: 'Hat', chef: true, looks: [
@@ -184,9 +194,9 @@ const DECOR = [
   ] },
   { id: 'apron', name: 'Lion\'s apron', chip: 'Apron', chef: true, looks: [
     { id: 'cream', name: 'Cream', price: 0, fill: '#fffaf3', trim: '#dfd2b6', heart: '#e5534b' },
-    { id: 'tomato', name: 'Tomato', price: 250, fill: '#f08a80', trim: '#c9433c', heart: '#fffaf3' },
-    { id: 'mint', name: 'Mint', price: 250, fill: '#c9eadd', trim: '#72bea5', heart: '#e5534b' },
-    { id: 'sky', name: 'Sky', price: 250, fill: '#cfe3f6', trim: '#7fb0d6', heart: '#ffd166' },
+    { id: 'tomato', name: 'Tomato', price: 250, fill: '#d9634e', trim: '#a83c2e', heart: '#fffaf3' },
+    { id: 'mint', name: 'Olive', price: 250, fill: '#a9b07a', trim: '#7d8c4c', heart: '#e5534b' },
+    { id: 'sky', name: 'Saffron', price: 250, fill: '#e5b45a', trim: '#b98234', heart: '#c9433c' },
     { id: 'denim', name: 'Denim', price: 350, fill: '#7f9fc6', trim: '#5f7fa8', heart: '#ffd166' },
   ] },
 ];

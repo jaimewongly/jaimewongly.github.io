@@ -25,9 +25,21 @@
   };
   const PALE = { leelee: true };   // dark eye patches: the X is sewn in pale thread
 
-  // a bold X stitch, sized for shelf reading: two thick strokes with a soft dent under them
-  const xStitch = (cx, cy, r, c) => `<g class="xs"><ellipse cx="${cx}" cy="${cy}" rx="${r * 1.08}" ry="${r * 1.18}" fill="${T}" opacity=".16"/>` +
-    `<path d="M${cx - r},${cy - r * 1.08} L${cx + r},${cy + r * 1.08} M${cx + r},${cy - r * 1.08} L${cx - r},${cy + r * 1.08}" stroke="${c}" stroke-width="6.2" stroke-linecap="round"/></g>`;
+  // the X stitch (Jaime's pick 2026-12-31, "B bolder dashes"): each arm is three short round-ended dashes in the face-seam
+  // style at about 1.5x the seam weight, in the outline brown (cream on a dark eye patch); the two middle dashes cross
+  // as one small tidy centre stitch. No dent or shadow behind it.
+  const f2 = (n) => Math.round(n * 100) / 100;
+  // sw: thread width, d: dash body, gv: the gap you see (round caps eat sw); defaults sized for the shelf plushies
+  function xStitch(cx, cy, pale, sw = 3.8, d = 5, gv = 3.4) {
+    const c = pale ? "#efe4cc" : O, g = gv + sw, ux = 1 / Math.hypot(1, 1.08), uy = 1.08 / Math.hypot(1, 1.08);
+    let o = `<g class="xs">`;
+    for (const sx of [1, -1]) {   // the under arm first, the top arm over it
+      const dx = ux * sx, dy = uy;
+      for (let j = -1; j <= 1; j++) { const c0 = j * (d + g) - d / 2, c1 = c0 + d;
+        o += `<path d="M${f2(cx + dx * c0)},${f2(cy + dy * c0)} L${f2(cx + dx * c1)},${f2(cy + dy * c1)}" stroke="${c}" stroke-width="${sw}" stroke-linecap="round"/>`; }
+    }
+    return o + `</g>`;
+  }
 
   // a patch sewn over the right foot's sole (the paw pads hide under it): one square of felt, two big tack stitches
   const patch = (c) => `<g transform="rotate(-7 124 221)"><rect x="110" y="208.5" width="28" height="25" rx="4" fill="${c}" stroke="${O}" stroke-width="3.6" stroke-linejoin="round"/>` +
@@ -45,24 +57,29 @@
   // a loose thread trailing off the left foot, under the tag, ending in a little knot
   const thread = () => { const d = "M58,233 C50,238 46,231 40,235 C33,240 37,248 28,248"; return `<path d="${d}" fill="none" stroke="${O}" stroke-width="5.4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#e3d3ab" stroke-width="2.6" stroke-linecap="round"/><circle cx="27" cy="248" r="4" fill="#e3d3ab" stroke="${O}" stroke-width="2.2"/>`; };
 
-  const isLight = (f) => /^#(fff|ffffff|fffaf2|fffaf3)$/i.test(f || "");
+  const isLight = (f) => /^#(fff|ffffff|fffaf0|fffaf2|fffaf3|fdfcf7)$/i.test(f || "");
   // svg: a plushie drawing (bow tie already scaled, @BOW@ still in it). Returns the worn copy.
   function spooky(svgStr, id) {
     const doc = new DOMParser().parseFromString(svgStr, "image/svg+xml"), svg = doc.documentElement;
     if (svg.nodeName !== "svg") return svgStr;
     const add = (parent, html) => { const g = doc.createElementNS(SVGNS, "g"); parent.appendChild(g); g.innerHTML = html; };
-    const thr = PALE[id] ? "#efe4cc" : T;
     // 1. one eye (the viewer's right) X-stitched shut, sewn right where the eye is
     const pupils = [...svg.querySelectorAll("ellipse")].filter((e) => e.getAttribute("fill") === O && +e.getAttribute("ry") >= 9);
     if (pupils.length) {
       const p = pupils.sort((a, b) => +b.getAttribute("cx") - +a.getAttribute("cx"))[0], par = p.parentNode;
       const ex = +p.getAttribute("cx"), ey = +p.getAttribute("cy");
-      [...par.children].forEach((c) => {   // the eye's white and its shine go too
+      [...svg.querySelectorAll("circle,ellipse")].forEach((c) => {   // the eye's white (even a second white drawn under a mask, Tumble's) and its shine go too
         if (c === p || !/^(circle|ellipse)$/.test(c.nodeName)) return;
         if (isLight(c.getAttribute("fill")) && Math.hypot(+c.getAttribute("cx") - ex, +c.getAttribute("cy") - ey) < 12) c.remove();
       });
       p.remove();
-      add(par, xStitch(ex, ey, 9.6, thr));
+      // lashes and lids drawn at the sewn eye go too (Leelee's white lash, Camel's lid and lashes, the cats' side lash); seams are dashed, so they stay
+      svg.querySelectorAll("path").forEach((el) => {
+        const st = el.getAttribute("stroke"); if (!(st === "#fffaf2" || (st === O && /^(none)?$/.test(el.getAttribute("fill") || ""))) || el.getAttribute("stroke-dasharray")) return;
+        const subs = (el.getAttribute("d") || "").trim().split(/(?=M)/).filter((sd) => { const m = sd.match(/^M([\d.]+),([\d.]+)/); return !(m && Math.hypot(+m[1] - ex, +m[2] - ey) < 16); });
+        if (subs.length) el.setAttribute("d", subs.join(" ").trim()); else el.remove();
+      });
+      add(par, xStitch(ex, ey, PALE[id]));
     } else {
       // closed, curved eyes (Capy, Jingles): find the right eye's arc, take it out, and sew the X over it
       let best = null;
@@ -80,7 +97,7 @@
       if (best) {
         const rest = best.subs.filter((_, k) => k !== best.k).join(" ").trim(), par = best.el.parentNode;
         if (rest) best.el.setAttribute("d", rest); else best.el.remove();
-        add(par, xStitch((best.x1 + best.x2) / 2, best.y1 + (best.qy - best.y1) * 0.35, 9.6, thr));
+        add(par, xStitch((best.x1 + best.x2) / 2, best.y1 + (best.qy - best.y1) * 0.35, PALE[id]));
       }
     }
     // 2 and 3. the wear on the body (in the plushie's own frame: feet at y 222, arms from the shoulders)
@@ -353,7 +370,7 @@
       `<ellipse cx="20" cy="27" rx="6.4" ry="4.8" fill="#d2a77c"/><path d="M17.4,24.6 Q20,23.4 22.6,24.6 Q21,27 20,27 Q19,27 17.4,24.6 Z" fill="#4a3a44"/>` +
       `<circle cx="10.5" cy="27" r="2.2" fill="#ffb0c0"/><circle cx="29.5" cy="27" r="2.2" fill="#ffb0c0"/>` +
       `<ellipse cx="14" cy="20.5" rx="1.9" ry="2.8" fill="${O}"/>`;
-    s += worn ? `<path d="M23.6,17.6 L28.4,23.2 M28.4,17.6 L23.6,23.2" stroke="${T}" stroke-width="2.6" stroke-linecap="round"/><path d="M34.6,24 q3,2 1.6,5.4 q-1,2.4 1.4,4" fill="none" stroke="${T}" stroke-width="1.5" stroke-linecap="round"/>`
+    s += worn ? xStitch(26, 20.4, false, 1.5, 1.4, 1.1) + `<path d="M34.6,24 q3,2 1.6,5.4 q-1,2.4 1.4,4" fill="none" stroke="${T}" stroke-width="1.5" stroke-linecap="round"/>`
       : `<ellipse cx="26" cy="20.5" rx="1.9" ry="2.8" fill="${O}"/>`;
     return s + `</svg>`;
   }
