@@ -46,7 +46,8 @@ window.HowTo = (() => {
     const s = STEPS[i], p = Akari.parse(s.g), svg = $('howBoard');
     board = new LanternBoard(svg, p, { px: 46 });
     ov = document.createElementNS(NS, 'g'); svg.appendChild(ov);
-    $('howText').innerHTML = s.text;
+    // in Lantern Manor the lanterns are candles ("hang a lantern" becomes "light a candle")
+    $('howText').innerHTML = Art.theme === 'manor' ? s.text.replace(/hang a lantern/g, 'light a candle').replace(/lantern/g, 'candle') : s.text;
     $('howDots').innerHTML = STEPS.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('');
     $('howBack').disabled = i === 0;
     $('howNext').textContent = i === STEPS.length - 1 ? 'Let’s play!' : 'Next';

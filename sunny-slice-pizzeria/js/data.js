@@ -118,14 +118,14 @@ const UPGRADES = [
 // look ids are short and stay the same forever (they're saved).
 const DECOR = [
   { id: 'floor', name: 'Floor', chip: 'Floor', looks: [
-    { id: 'peach', name: 'Terracotta tiles', price: 0, floor: '#dea67b', line: '#c98f64', dot: '#f8e4bd' },
+    { id: 'peach', name: 'Stone tiles', price: 0, floor: '#dcc59f', line: '#c8ad84', dot: '#a3ad7c' },   // (2026-12-31 makeover: calm stone, so the pizzas carry the colour)
     { id: 'walnut', name: 'Walnut tiles', price: 0, floor: '#b9845a', line: '#a3714b', dot: '#f3c86a' },
     { id: 'mint', name: 'Mint tiles', price: 250, floor: '#86c39c', line: '#72ae88', dot: '#fff3dc' },
     { id: 'sky', name: 'Sky tiles', price: 250, floor: '#86b3d8', line: '#729fc6', dot: '#fff3dc' },
     { id: 'lilac', name: 'Lilac tiles', price: 300, floor: '#ad97cf', line: '#9a83be', dot: '#fff3dc' },
   ] },
   { id: 'wall', name: 'Walls', chip: 'Walls', looks: [
-    { id: 'butter', name: 'Terracotta', price: 0, wall: '#bf6f4c', band: '#f4e6ca', tile: '#e0c9a2' },
+    { id: 'butter', name: 'Plaster and terracotta', price: 0, wall: '#f0e2c5', band: '#c46a43', tile: '#a5532f' },   // (2026-12-31: cream plaster over glazed terracotta tiles)
     { id: 'sage', name: 'Sage tiles', price: 0, wall: '#9fcb9b', band: '#e4f1dc', tile: '#b8d9b0' },
     { id: 'rose', name: 'Rose', price: 300, wall: '#eba79c', band: '#fbe6df', tile: '#eebcb1' },
     { id: 'mint', name: 'Mint', price: 300, wall: '#8fd0bf', band: '#dff3ec', tile: '#acdccf' },

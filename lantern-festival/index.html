@@ -22,7 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261231fix">
   <link rel="stylesheet" href="../house/css/house-status.css?v=20261230best">
-  <link rel="stylesheet" href="css/style.css?v=20261230fix">
+  <link rel="stylesheet" href="css/style.css?v=20261231fix">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
     /* Lantern Festival: the same cream plate, hung on the night sky like a festival sign */
@@ -35,6 +35,7 @@
 </head>
 <body>
   <svg class="lights" id="lights" aria-hidden="true"></svg>
+  <svg class="room" id="room" aria-hidden="true"></svg>
   <div class="sky" id="sky" aria-hidden="true"></div>
   <main class="app" id="app">
     <header class="hf">
@@ -54,6 +55,11 @@
       <div class="diff-row">
         <button id="newBtn" class="primary hs-new" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
         <div class="seg" id="diffs" role="group" aria-label="Difficulty"></div>
+        <!-- the look switch (house rule "Theme toggles"): the festival by day, Lantern Manor by night -->
+        <div class="seg theme-seg" id="themes" role="radiogroup" aria-label="Which look">
+          <button data-theme="festival" role="radio" aria-checked="true" aria-label="Lantern Festival, the paper lanterns" title="Lantern Festival"></button>
+          <button data-theme="manor" role="radio" aria-checked="false" aria-label="Lantern Manor, the haunted manor" title="Lantern Manor"></button>
+        </div>
       </div>
     </div>
 
@@ -133,13 +139,15 @@
   <script src="../house/js/house-icons.js?v=20261230consd"></script>
   <script src="../house/js/house-clock.js?v=20261230bestb"></script>
   <script src="js/art.js?v=20261222dusk"></script>
+  <script src="../house/js/props.js?v=20261229fix"></script>
+  <script src="js/manor.js?v=20261231manor"></script>
   <script src="js/engine.js?v=20261223hint"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
   <script src="js/winsound.js?v=20261224win"></script>
   <script src="js/sound.js?v=20261227wake"></script>
-  <script src="js/board.js?v=20261222"></script>
-  <script src="js/how.js?v=20261229drift"></script>
-  <script src="js/game.js?v=20261230fixb"></script>
+  <script src="js/board.js?v=20261231fixb"></script>
+  <script src="js/how.js?v=20261231fixd"></script>
+  <script src="js/game.js?v=20261231fixc"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

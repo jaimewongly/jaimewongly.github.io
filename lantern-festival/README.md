@@ -52,4 +52,15 @@ Everything is drawn in code as flat SVG in `js/art.js`, in a flat retro chibi st
 outline, dot eyes and pink cheeks. `tools/style-sheet.html` shows the pieces and the win;
 `tools/colour-options.html` shows the square colours that were compared ("Warm cream" was chosen).
 
+## Lantern Manor (the spooky look, 2026-12-31)
+
+A switch at the right end of the New + difficulty row (house rule "Theme toggles") turns the festival into
+Lantern Manor: a candlelit teal parlour where walls are old furniture with paper number tags, lamps are brass
+chambersticks, lit squares are a rug with a diamond, and faint ghosts hide in the dark squares (shutting their eyes
+next to the light). The room below has a grandfather clock, a moon window and a ghost asleep in the fireplace.
+`js/manor.js` draws it all; art.js's `wall()` and `lantern()` hand over to it while `Art.theme` is `'manor'`.
+The first visit opens the festival; after that the last pick (`settings.theme` in the save). The puzzle, saves and
+the festival's win are unchanged. The manor's win: the last candle catches, a wave of light rolls across the board,
+the windows glow gold, then the ghosts float out the moon window one by one, the last one waving from the sill.
+
 Plain HTML, CSS and JavaScript, no build step. Play locally with `python -m http.server` in this folder.

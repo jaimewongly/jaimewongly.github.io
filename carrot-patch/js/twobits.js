@@ -46,6 +46,10 @@
    ${sing > 0.15 ? `<ellipse cx="20" cy="29.4" rx="${(1.6 + sing * 1.3).toFixed(2)}" ry="${(1.2 + sing * 2.2).toFixed(2)}" fill="#e8687f" stroke="${O}" stroke-width="1.4"/>` : `<path d="M17.4 28.2 C18.8 30.4 21.2 30.4 22.6 28.2" fill="none" stroke="${O}" stroke-width="1.5" stroke-linecap="round"/>`}
    <path d="${NOSE}" fill="${C.nose}" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/></g>`;
   }
+  // by night (js/night.js) the two that pop up are little ghosts in witch's hats: the same moves, other art
+  const N = () => window.NIGHT && NIGHT.on() ? NIGHT : null;
+  const popArt = (r, sing, look) => (N() ? N().popped(r, sing, look) : popped(r, sing, look));
+  const hatArt = (x, y, rot) => (N() ? N().hat(x, y, rot) : hat(x, y, rot));
   function riseAt(t, at) {                           // up with a spring on its note; both drop together
     if (t < at) return 0;
     if (t >= T_DROP) return RISE * (1 - easeIn(clamp((t - T_DROP) / 0.13)));
@@ -170,7 +174,7 @@
         if (!q.up) { q.up = true; q.m.svg.style.visibility = "hidden"; }
         const sing = q.d === 0 ? pulse(t, T_TWO, 0.22) : pulse(t, T_BITS, 0.6);
         const look = t > T_BITS + 0.25 && t < T_DROP ? (q.d === 0 ? 0.9 : -0.9) : 0;
-        q.g.innerHTML = popped(rise, sing, look) + hat(20, 8.6 - rise, q.d === 0 ? -6 : 6);
+        q.g.innerHTML = popArt(rise, sing, look) + hatArt(20, 8.6 - rise, q.d === 0 ? -6 : 6);
       } else if (q.up || t >= T_DROP) {
         if (q.up) { q.up = false; q.m.svg.style.visibility = ""; }
         if (q.hatOn) continue;
@@ -179,8 +183,8 @@
         if (k >= 1) {
           q.hatOn = true; q.pop.remove(); q.pop = null;
           if (!r.hatted) { r.hatted = true; if (r.o.buzz) r.o.buzz("light"); if (r.o.thud) r.o.thud("hat"); }   // the hats land on their heads (both on this frame: one tap)
-          q.m.svg.insertAdjacentHTML("beforeend", hat(20, 9.9, q.d === 0 ? -6 : 6));
-        } else q.g.innerHTML = hat(20 + sway * 5, lerp(8.6 - RISE, 9.9, easeIO(k)), (q.d === 0 ? -6 : 6) + sway * 22);
+          q.m.svg.insertAdjacentHTML("beforeend", hatArt(20, 9.9, q.d === 0 ? -6 : 6));
+        } else q.g.innerHTML = hatArt(20 + sway * 5, lerp(8.6 - RISE, 9.9, easeIO(k)), (q.d === 0 ? -6 : 6) + sway * 22);
       }
       // and they are snoring again
       if (!r.zzz[q.d] && t >= T_DROP + 0.75 + q.d * 0.14) { r.zzz[q.d] = true; r.o.zzz(q.m.i); }
@@ -225,5 +229,5 @@
     }
   }
 
-  window.TwoBits = { start, stop, T_END };
+  window.TwoBits = { start, stop, T_END, hat: hatArt };
 })();

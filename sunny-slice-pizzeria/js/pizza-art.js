@@ -57,23 +57,42 @@ const PIZZA_ART = {};
     for (let i = 0; i < 36; i++) { const a = i / 36 * Math.PI * 2, q = r + wave * Math.cos(n * a); d += (i ? 'L' : 'M') + f(q * Math.sin(a)) + ',' + f(-q * Math.cos(a)); }
     return d + 'Z';
   };
+  // (2026-12-31 wood-fired makeover: real-ingredient colours, a cupped pepperoni, a sliced mushroom, a torn basil leaf;
+  // each still one chunky outlined shape, so it reads at play size)
   const TOP = {
-    pepperoni: (w) => circ(0, 0, 14.5, '#e2594a', w)
-      + [[-5, -5], [5.5, -2], [-2, 6.5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#c2423a"/>`).join(''),
-    // a flat cap and a stubby stem
-    mushroom: (w) => P('M-5.5,0 L-6.5,10 C-6.5,15.5 6.5,15.5 6.5,10 L5.5,0 Z', '#fff6e6', w)
-      + P('M-15.5,1 C-16,-15.5 16,-15.5 15.5,1 C15.5,5 9,4.5 5.5,2.5 L-5.5,2.5 C-9,4.5 -15.5,5 -15.5,1 Z', '#d9b08a', w)
-      + `<circle cx="-6.5" cy="-5" r="2.5" fill="#bf9470"/><circle cx="4.5" cy="-7" r="2" fill="#bf9470"/>`,
-    // a dark olive ring with a wide, clear hole
-    olive: (w) => circ(0, 0, 13.5, '#5f5670', w) + circ(0, 0, 6.4, '#fff3c9', w * 0.8),
-    // a ring of green pepper: three soft lobes round an open middle
-    pepper: (w) => `<path d="${lobes(14.2, 2.3, 3)} M5.6,0 A5.6,5.6 0 1 0 -5.6,0 A5.6,5.6 0 1 0 5.6,0Z" fill="#6cc25a" fill-rule="evenodd"/>`
-      + L(lobes(14.2, 2.3, 3), w) + `<circle cx="0" cy="0" r="5.6" fill="none" ${st(w * 0.8)}/>`,
-    // a chunky wedge of pineapple, a warmer yellow than the cheese, scored criss-cross
-    pineapple: (w) => P('M-13,-15 A28,28 0 0 1 15,13 L1,13 A14,14 0 0 0 -13,-1 Z', '#ffbf2f', w)
-      + `<path d="M-6,-6 L-2,-14 M0,1 L8,-7 M6,7 L14,3" fill="none" stroke="#e58a1c" stroke-width="2.6" stroke-linecap="round"/>`,
-    basil: (w) => P('M-14,11 C-16,-5 -3,-16 14,-13 C16,3 5,15 -14,11Z', '#6fbf73', w)
-      + `<path d="M-10.5,8 L8.5,-9 M-3,1.5 L-3.5,-5.5 M2.5,-3.5 L8,-2.5" fill="none" stroke="#4f9a57" stroke-width="2.4" stroke-linecap="round"/>`,
+    // cured pepperoni: a deep crimson disc with a darker cupped rim, little fat spots and a glossy sheen
+    pepperoni: (w) => circ(0, 0, 14.5, '#a8352a', 0)
+      + `<circle cx="0" cy="0" r="11.2" fill="none" stroke="#7c2219" stroke-width="2.6"/>`
+      + [[-4.5, -4.5, 2.4, 1.5], [4.5, -1.5, 2, 1.3], [-1.5, 5.4, 2.2, 1.4], [6, 6, 1.4, 1], [-6.9, 2.2, 1.4, 1]].map(([x, y, a, b]) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="#e7a48d"/>`).join('')
+      + L('M-8.6,-5 Q-6.2,-9.2 -1.6,-10', 2.4, '#d6705a') + `<circle cx="2.6" cy="-10" r="1.3" fill="#e08a72"/>`
+      + circ(0, 0, 14.5, 'none', w),
+    // a slice of mushroom: pale flesh, a brown cap skin round the top, gills under the cap, a stem
+    mushroom: (w) => {
+      const d = 'M-15,1.5 Q-15.8,-13.5 0,-14.2 Q15.8,-13.5 15,1.5 Q10.5,3.6 5.1,2.7 L5.7,12 Q0,15.6 -5.7,12 L-5.1,2.7 Q-10.5,3.6 -15,1.5Z';
+      return `<path d="${d}" fill="#ecd9b2"/>`
+        + L('M-13.4,-0.4 Q-13.8,-11.2 0,-12.1 Q13.8,-11.2 13.4,-0.4', 3.8, '#8a5e3c')
+        + L('M-9.6,0.6 L-8,-4.6 M-4.8,1.6 L-4,-5.6 M0,1.8 L0,-6.2 M4.8,1.6 L4,-5.6 M9.6,0.6 L8,-4.6', 1.4, '#b8956a')
+        + L('M-1.8,4.5 L-2,10', 1.6, '#d8c094')
+        + `<path d="${d}" fill="none" ${st(w)}/>`;
+    },
+    // a black olive ring, with a sheen
+    olive: (w) => `<path d="M13,0 A13,12 0 1 1 -13,0 A13,12 0 1 1 13,0Z M5,0 A5,4.4 0 1 0 -5,0 A5,4.4 0 1 0 5,0Z" fill="#3b2c34" fill-rule="evenodd" ${st(w)}/>`
+      + L('M-8.6,-5.6 Q-3.8,-9.8 3,-9.4', 2.2, '#86707c'),
+    // a ring of green pepper: three soft lobes, a paler inside wall and a little roasted blister
+    pepper: (w) => `<path d="${lobes(14.2, 2.2, 3)} ${lobes(8.6, 1.6, 3)}" fill="#3f7d31" fill-rule="evenodd" ${st(w)}/>`
+      + `<path d="${lobes(10.4, 1.8, 3)}" fill="none" stroke="#8dbb64" stroke-width="2.2"/>`
+      + `<circle cx="-9.4" cy="-6.2" r="1.9" fill="#29461f"/>` + L('M-2.6,-13 Q2.6,-13.4 7,-10.6', 1.8, '#92c26c'),
+    // a wedge of pineapple: golden flesh, a deeper rind edge and its fibres
+    pineapple: (w) => `<path d="M-13,-15 A28,28 0 0 1 15,13 L1,13 A14,14 0 0 0 -13,-1 Z" fill="#f2b734"/>`
+      + L('M-12.2,-11.6 A24.6,24.6 0 0 1 11.6,12.2', 3, '#cc8526')
+      + L('M-8,-5 L-5,-10 M-2,1.4 L3.6,-5.4 M4,7.6 L10,4.6', 1.8, '#d8962e')
+      + `<circle cx="5.6" cy="-2.6" r="1.4" fill="#a86a24"/>`
+      + P('M-13,-15 A28,28 0 0 1 15,13 L1,13 A14,14 0 0 0 -13,-1 Z', 'none', w),
+    // a torn fresh basil leaf: a midrib, veins and a sheen
+    basil: (w) => `<path d="M-14,11 C-16,-5 -3,-16 14,-13 C16,3 5,15 -14,11Z" fill="#3f7a34"/>`
+      + L('M-10.5,8 Q0,-1 11,-10', 1.8, '#28501f') + L('M-4.6,2.6 L-5.4,-4.4 M1.4,-2 L1.6,-8.6 M-1.6,0.4 L4.2,3.6 M5,-5.4 L9.6,-2.6', 1.3, '#28501f')
+      + L('M-9.4,-2.6 Q-4,-10 4.4,-11.4', 2.2, '#7cae5f')
+      + P('M-14,11 C-16,-5 -3,-16 14,-13 C16,3 5,15 -14,11Z', 'none', w),
   };
   PIZZA_ART.toppingBody = (id, w = 3) => TOP[id](w);
   PIZZA_ART.topping = (id) => svg(64, 64, '-20 -20 40 40', TOP[id](3));
@@ -95,25 +114,70 @@ const PIZZA_ART = {};
   }
   PIZZA_ART.shapePath = shapePath; PIZZA_ART.shapeCentre = shapeCentre;
   // body only (so icons can reuse it); sw = outline width in these units
+  // (2026-12-31 wood-fired makeover) A Neapolitan pie: a puffed rim (leopard-spotted once baked), real tomato sauce,
+  // and melted mozzarella pools that run together over most of the top, the sauce peeking out at the gaps and the
+  // edge. Raw and baked share one layout, so the oven's fade from one to the other looks like the cheese melting.
+  // Halves and quarters are the same pie, cut: the crust only shows round the curved edge.
+  const seeded = (seed) => { let a = seed >>> 0; return () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; }; };
+  // a soft round blob (n bumps, jit = how lumpy), as a closed path
+  const blob = (x0, y0, r, q, n = 9, jit = 0.28) => {
+    const pts = [];
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, rr = r * (1 - jit / 2 + q() * jit); pts.push([x0 + Math.cos(a) * rr, y0 + Math.sin(a) * rr]); }
+    let d = `M${f((pts[n - 1][0] + pts[0][0]) / 2)},${f((pts[n - 1][1] + pts[0][1]) / 2)}`;
+    pts.forEach((p, i) => { const p2 = pts[(i + 1) % n]; d += ` Q${f(p[0])},${f(p[1])} ${f((p[0] + p2[0]) / 2)},${f((p[1] + p2[1]) / 2)}`; });
+    return d + 'Z';
+  };
+  PIZZA_ART.blob = blob;
+  // the cheese: one big pool in the middle and a ring of pools round it that run into it (made once, used by every pizza)
+  const CHEESE = (() => {
+    const q = seeded(29), R = 72, pools = [blob(0, 0, R * 0.5, q, 11, 0.22)];
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + 0.3 + (q() - 0.5) * 0.35, rr = R * (0.53 + q() * 0.05), br = R * (0.19 + q() * 0.05);
+      pools.push(blob(Math.cos(a) * rr, Math.sin(a) * rr, br, q, 8, 0.34));
+    }
+    return pools.join(' ');
+  })();
+  const PIE = {
+    raw: { crust: '#f0d9aa', crustLine: '#d8b47a', sauce: '#cf5434', sauceDark: '#a83c24', cheese: '#f9eed2', cheeseEdge: '#e6d2a8', shine: '#fffaf0' },
+    baked: { crust: '#dea562', crustLine: '#b87a3c', sauce: '#bd3f27', sauceDark: '#8c2a18', cheese: '#f7e1ac', cheeseEdge: '#dfb56a', shine: '#fff3d4' },
+  };
   PIZZA_ART.pizzaBody = function (size, baked, sw = 7.5) {
-    const Rr = 72, [cx, cy] = shapeCentre(size, Rr), d = shapePath(size, Rr), id = uid('pz');
-    // a few flat toasted spots (baked) or pale shreds (raw), at fixed places round the circle
-    const spots = [[-0.42, -0.34, 7], [0.36, -0.42, 5.5], [0.42, 0.22, 7], [-0.2, 0.42, 6], [0.02, -0.04, 5], [-0.5, 0.12, 5]]
-      .map(([x, y, r]) => baked
-        ? `<circle cx="${f(cx + x * Rr)}" cy="${f(cy + y * Rr)}" r="${r}" fill="${C.cheeseSpot}"/>`
-        : `<path d="M${f(cx + x * Rr - 6)},${f(cy + y * Rr)} l12,${x > 0 ? 4 : -4}" stroke="#f6dc9a" stroke-width="4" stroke-linecap="round"/>`).join('');
-    if (!baked) {
-      // not baked yet: pale dough, a ring of sauce, and a pale blanket of shredded cheese (it turns golden in the oven)
-      const sh = [[-0.44, -0.3], [0.34, -0.44], [0.46, 0.2], [-0.22, 0.44], [0.04, -0.06], [-0.52, 0.14], [0.14, 0.5], [0.6, -0.14], [-0.1, -0.6], [0.2, -0.2], [-0.3, 0.1], [0.5, 0.45], [-0.6, -0.1], [0.0, 0.28], [0.3, 0.05], [-0.25, -0.2], [0.55, -0.4], [-0.45, 0.4]]
-        .map(([x, y], k) => `<path d="M-6,0 L6,0" transform="translate(${f(cx + x * 0.92 * Rr)} ${f(cy + y * 0.92 * Rr)}) rotate(${(k * 53) % 180})" stroke="#fff6d8" stroke-width="4" stroke-linecap="round"/>`).join('');
-      return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="#efcf93"/>`
-        + `<g clip-path="url(#${id})"><circle cx="${f(cx)}" cy="${f(cy)}" r="${Rr * 0.83}" fill="#e9785c"/><circle cx="${f(cx)}" cy="${f(cy)}" r="${Rr * 0.74}" fill="#ffe9a6"/>${sh}</g>`
-        + `<path d="${d}" fill="none" ${st(sw)}/>`;
+    const Rr = 72, [cx, cy] = shapeCentre(size, Rr), d = shapePath(size, Rr), id = uid('pz'), K = baked ? PIE.baked : PIE.raw, q = seeded(11);
+    let s = `<circle r="${Rr}" fill="${K.crust}"/>`;
+    // the sauce, a little uneven where it meets the rim
+    s += `<path d="${blob(0, 0, Rr * 0.8, q, 16, 0.05)}" fill="${K.sauce}" stroke="${K.crustLine}" stroke-width="2.4"/>`;
+    for (let i = 0; i < 18; i++) { const a = q() * Math.PI * 2, r = Rr * (0.58 + q() * 0.2); s += `<circle cx="${f(Math.cos(a) * r)}" cy="${f(Math.sin(a) * r)}" r="${f(1.4 + q() * 1.4)}" fill="${K.sauceDark}"/>`; }
+    // the mozzarella: its pools drawn twice, a shade bigger in a deeper cream first, so the melted edge shows
+    s += `<path d="${CHEESE}" fill="${K.cheeseEdge}" stroke="${K.cheeseEdge}" stroke-width="5" stroke-linejoin="round"/><path d="${CHEESE}" fill="${K.cheese}"/>`;
+    // the sauce peeking through where the pools didn't quite meet
+    [[-0.24, 0.34, 7.2], [0.4, -0.06, 6.4], [-0.02, -0.26, 5.4], [0.18, 0.52, 5.6]].forEach(([x, y, r]) => { s += `<path d="${blob(x * Rr, y * Rr, r, q, 6, 0.4)}" fill="${K.sauce}" stroke="${K.cheeseEdge}" stroke-width="1.6"/>`; });
+    if (baked) {
+      // golden-brown spots where the cheese caught in the fire
+      [[-0.28, -0.16, 5], [0.2, 0.3, 4.4], [0.36, -0.3, 3.6], [-0.42, 0.3, 4], [0.05, -0.5, 3.4], [0.52, 0.08, 3], [-0.1, 0.12, 3]].forEach(([x, y, r], i) => {
+        s += `<path d="${blob(x * Rr, y * Rr, r, q, 7, 0.5)}" fill="#e3a650"/>`;
+        if (i % 2 === 0) s += `<circle cx="${f(x * Rr + r * 0.4)}" cy="${f(y * Rr + r * 0.3)}" r="1.4" fill="#b97434"/>`;
+      });
+    }
+    // a few flecks of oregano
+    [[-0.18, -0.3], [0.3, 0.1], [-0.36, 0.08], [0.1, 0.42], [0.44, -0.18], [-0.06, 0.24]].forEach(([x, y]) => { s += `<circle cx="${f(x * Rr)}" cy="${f(y * Rr)}" r="1.5" fill="#6d7a3a"/>`; });
+    // the glaze: one pale curved stroke and one dot on the cheese
+    s += `<path d="M${f(-Rr * 0.4)},${f(-Rr * 0.06)} Q${f(-Rr * 0.38)},${f(-Rr * 0.34)} ${f(-Rr * 0.12)},${f(-Rr * 0.42)}" fill="none" stroke="${K.shine}" stroke-width="4" stroke-linecap="round"/>`
+      + `<circle cx="${f(Rr * 0.02)}" cy="${f(-Rr * 0.44)}" r="2.4" fill="${K.shine}"/>`;
+    if (baked) {
+      // the leopard-spotted rim: little clusters of char, a few toasty blisters, and a crisp shine along the top
+      for (let i = 0; i < 26; i++) {
+        const a = (i / 26) * Math.PI * 2 + q() * 0.18, r = Rr * (0.86 + q() * 0.08), x = Math.cos(a) * r, y = Math.sin(a) * r;
+        if (i % 3 === 0) s += `<path d="${blob(x, y, 4.2, q, 6, 0.5)}" fill="#c47d3c"/>`;
+        s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(1.6 + q() * 1.5)}" fill="#4a2818"/>`;
+        if (i % 2) s += `<circle cx="${f(x + 3.4 * Math.cos(a + 1.6))}" cy="${f(y + 3.4 * Math.sin(a + 1.6))}" r="1.3" fill="#6a3c22"/>`;
+      }
+      s += `<path d="M${f(-Rr * 0.9)},${f(-Rr * 0.12)} Q${f(-Rr * 0.82)},${f(-Rr * 0.62)} ${f(-Rr * 0.4)},${f(-Rr * 0.84)}" fill="none" stroke="#f2cd8e" stroke-width="3.2" stroke-linecap="round"/>`;
+    } else {
+      // a dusting of flour on the raw rim
+      for (let i = 0; i < 14; i++) { const a = q() * Math.PI * 2, r = Rr * (0.86 + q() * 0.08); s += `<circle cx="${f(Math.cos(a) * r)}" cy="${f(Math.sin(a) * r)}" r="1.5" fill="#fbf0d8"/>`; }
     }
     return `<clipPath id="${id}"><path d="${d}"/></clipPath>`
-      + `<path d="${d}" fill="${baked ? C.crust : C.crustRaw}"/>`
-      + `<g clip-path="url(#${id})"><circle cx="${f(cx)}" cy="${f(cy)}" r="${Rr * 0.83}" fill="${baked ? C.sauce : C.sauceRaw}"/>`
-      + `<circle cx="${f(cx)}" cy="${f(cy)}" r="${Rr * 0.75}" fill="${baked ? C.cheese : C.cheeseRaw}"/>${spots}</g>`
+      + `<g clip-path="url(#${id})"><g transform="translate(${f(cx)} ${f(cy)})">${s}</g></g>`
       + `<path d="${d}" fill="none" ${st(sw)}/>`;
   };
   PIZZA_ART.pizza = (size, baked) => svg(160, 160, '-80 -80 160 160', PIZZA_ART.pizzaBody(size, baked));
@@ -145,17 +209,41 @@ const PIZZA_ART = {};
   // stubby chimney, standing on little feet. The body is 232 x 150 from y 22; the big window
   // (19,76 194x80) is painted live by the game. tier 0-2 = Hotter Ovens level: a firebox drawer
   // slides in between the feet, and the game lights flames in it.
+  // (2026-12-31 wood-fired makeover) Now a brick dome oven: a brick flue with a copper cap, the dome laid in brick
+  // courses, a cream stone arch round its mouth with the fire burning at the back (the room's light), and a stone
+  // hearth on a plinth with a log store. The baking floor (19,76 194x80) is still painted live by the game, and
+  // opts.body (the '-hot' blink) warms the bricks. With Hotter Ovens the log store becomes a firebox for the flames.
   PIZZA_ART.oven = function (tier = 0, opts = {}) {
-    const knob = (x) => circ(x, 40, 10.5, C.butter, 3.5) + L(`M${x},40 L${x},33`, 3.2);
-    let s = R(22, 170, 30, 14, 5, C.woodDark) + R(180, 170, 30, 14, 5, C.woodDark);
-    if (tier >= 1) s += R(70, 164, 92, 19, 7, '#7b4a3c');
-    s += R(104, 6, 24, 20, 4, C.cream) + R(97, 2, 38, 10, 5, C.basilDoor)     // the chimney and its cap
-      + R(2, 22, 228, 150, 18, opts.body || C.cream)                           // the enamel body
-      + knob(26) + knob(206)
-      + R(11, 56, 210, 109, 14, C.basilDoor)                                   // the door
-      + R(60, 60, 112, 10, 5, C.cream, 3.2)                                    // its handle
-      + R(19, 76, 194, 80, 10, opts.window || '#8d6f5e');                      // the window (the game paints over it)
-    if (opts.flames) s += [96, 116, 136].map(x => `<g transform="translate(${x - 10} 152)">${inner(PIZZA_ART.flame(0))}</g>`).join('');
+    const id = uid('ov'), brick = opts.body ? '#dc8462' : '#b9603c', mortar = opts.body ? '#c06a4c' : '#984a2c', hi = opts.body ? '#eea486' : '#cf7c55';
+    const dome = 'M6,168 L6,112 C6,50 54,22 116,22 C178,22 226,50 226,112 L226,168 Z';
+    let s = R(104, 4, 24, 26, 3, '#a65434', 3.4) + R(98, 1, 36, 9, 4.5, '#c98a52', 3.2)   // the flue and its copper cap
+      + L('M106,14 L126,14 M106,22 L126,22', 2, '#8a4428');
+    s += `<clipPath id="${id}"><path d="${dome}"/></clipPath><path d="${dome}" fill="${brick}"/><g clip-path="url(#${id})">`;
+    for (let r = 0; r < 8; r++) {
+      const y = 36 + r * 17;
+      s += L(`M0,${y} L232,${y}`, 2, mortar);
+      for (let x = (r % 2) * 17 - 6; x < 232; x += 34) s += L(`M${x},${y} L${x},${y + 17}`, 2, mortar);
+    }
+    s += `</g><path d="${dome}" fill="none" ${st(4)}/>`;
+    s += L('M22,96 C24,66 44,44 74,34', 4, hi) + `<circle cx="86" cy="31" r="2.4" fill="${hi}"/>`;
+    // the stone arch, its keystone, and the dark mouth with the fire at the back
+    s += P('M12,166 L12,86 C12,56 46,41 116,41 C186,41 220,56 220,86 L220,166 Z', '#ead7b2', 3.4)
+      + L('M24,62 L15,57 M208,62 L217,57 M62,46 L60,41 M170,46 L172,41', 2.2, '#cdb48a')
+      + P('M107,36 L125,36 L122,49 L110,49 Z', '#ead7b2', 3)
+      + P('M17,160 L17,88 C17,60 50,49 116,49 C182,49 215,60 215,88 L215,160 Z', '#3a2219', 3.4)
+      + `<path d="M30,80 C28,68 38,62 44,56 C46,64 52,64 54,58 C60,52 66,54 72,50 L160,50 C166,54 172,52 178,58 C180,64 186,64 188,56 C194,62 204,68 202,80 Z" fill="#d86e2c"/>`
+      + `<path d="M48,80 C48,70 56,66 62,60 C64,66 70,66 74,60 C80,56 88,56 94,52 C100,58 108,58 116,52 C124,58 132,58 138,52 C144,56 152,56 158,60 C162,66 168,66 170,60 C176,66 184,70 184,80 Z" fill="#f0a23e"/>`
+      + `<path d="M74,80 C76,72 84,70 90,66 C96,70 104,70 108,64 C114,70 122,70 128,66 C132,70 140,72 142,80 Z" fill="#f8d27a"/>`;
+    s += R(19, 76, 194, 80, 10, opts.window || '#5e4034');                   // the baking floor (the game paints over it)
+    // the hearth stone and the plinth under it, with its log store (or, with Hotter Ovens, a firebox for the flames)
+    s += R(4, 156, 224, 14, 5, '#ddc59c', 3.4)
+      + R(10, 168, 212, 16, 3, '#a65434', 3.4) + L('M44,169 L44,183 M188,169 L188,183', 2, '#8a4428')
+      + R(62, 168, 108, 17, 5, '#3a2219', 3);
+    if (tier >= 1) s += `<path d="M70,184 C72,178 80,176 86,174 C92,177 100,177 104,173 C110,177 120,177 126,173 C132,176 140,177 146,174 C152,176 160,178 162,184 Z" fill="#a8482a"/>`;
+    else [[80, 177], [98, 178], [116, 177], [134, 178], [152, 177], [89, 172], [107, 172], [125, 172], [143, 172]].forEach(([x, y]) => {
+      s += circ(x, y, 6.4, '#c8945c', 2.4) + `<circle cx="${x}" cy="${y}" r="2.6" fill="none" stroke="#a07040" stroke-width="1.4"/>`;
+    });
+    if (opts.flames) s += [96, 116, 136].map(x => `<g transform="translate(${x - 10} 158)">${inner(PIZZA_ART.flame(0))}</g>`).join('');
     return svg(232, 186, '0 0 232 186', s);
   };
   // A flame for the firebox: 20 x 28, orange with a yellow heart. Two frames, so it can flicker.
@@ -170,18 +258,24 @@ const PIZZA_ART = {};
   // each ball of dough is a full-size thing to tap.)
   PIZZA_ART.maker = function (w = 264, gap = 88) {
     const d = w - 264, m = w / 2, rx = gap > 88 ? [31, 36, 32] : [33, 36, 39];
-    const s = `<rect x="2" y="12" width="${w - 4}" height="100" rx="16" fill="${C.woodDark}" ${st()}/>`
-      + R(2, 2, w - 4, 100, 16, '#e8c591')
-      + [m - gap, m, m + gap].map((x, i) => `<ellipse cx="${x}" cy="52" rx="${rx[i]}" ry="${31 + i * 2}" fill="#fdf2dc"/>`).join('')
-      + [[m - gap / 2 - 2, 30], [m + gap / 2, 34], [m - gap / 2 + 2, 80], [m + gap / 2 + 2, 84]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${C.cream}"/>`).join('')
+    // (2026-12-31 makeover: a cream marble slab, softly veined, on an oak edge, with flour dusted where the dough sits)
+    const id = uid('mb');
+    const s = `<rect x="2" y="12" width="${w - 4}" height="100" rx="16" fill="#a8703f" ${st()}/>`
+      + `<clipPath id="${id}"><rect x="2" y="2" width="${w - 4}" height="100" rx="16"/></clipPath>`
+      + `<rect x="2" y="2" width="${w - 4}" height="100" rx="16" fill="#ebe1cb"/>`
+      + `<g clip-path="url(#${id})">${L(`M-4,70 C40,58 70,86 120,72 C170,58 200,84 ${w + 4},64`, 2.6, '#d6c7a8')}${L(`M30,-4 C44,30 36,60 60,108`, 1.6, '#d6c7a8')}${L(`M${w - 40},-4 C${w - 60},40 ${w - 30},70 ${w - 50},108`, 1.6, '#cdb48a')}</g>`
+      + `<rect x="2" y="2" width="${w - 4}" height="100" rx="16" fill="none" ${st()}/>`
+      + [m - gap, m, m + gap].map((x, i) => `<ellipse cx="${x}" cy="52" rx="${rx[i]}" ry="${31 + i * 2}" fill="#f8f0de"/>`).join('')
+      + [[m - gap / 2 - 2, 30], [m + gap / 2, 34], [m - gap / 2 + 2, 80], [m + gap / 2 + 2, 84]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#f8f0de"/>`).join('')
       // the rolling pin, lying along the top edge
-      + R(150 + d, 10, 12, 8, 4, C.woodDark, 3) + R(238 + d, 10, 12, 8, 4, C.woodDark, 3) + R(160 + d, 7, 80, 14, 7, C.wood, 3.2);
+      + R(150 + d, 10, 12, 8, 4, '#8a5a32', 3) + R(238 + d, 10, 12, 8, 4, '#8a5a32', 3) + R(160 + d, 7, 80, 14, 7, '#d8a674', 3.2) + L(`M${168 + d},11 L${200 + d},11`, 2, '#ecc490');
     return svg(w, 114, `0 0 ${w} 114`, s);
   };
   // A ball of dough: 64 x 54 (the game draws it at three sizes)
   PIZZA_ART.ball = (k = 1) => svg(Math.round(64 * k), Math.round(54 * k), `0 0 ${Math.round(64 * k)} ${Math.round(54 * k)}`,
-    ell(32 * k, 28 * k, 32 * k - 4, 27 * k - 5, '#f4dca6', 4)
-    + `<path d="M${f(15 * k)},${f(23 * k)} Q${f(19 * k)},${f(14 * k)} ${f(29 * k)},${f(12 * k)}" fill="none" stroke="#fff4d8" stroke-width="4" stroke-linecap="round"/>`);
+    ell(32 * k, 28 * k, 32 * k - 4, 27 * k - 5, '#f1d59e', 4)
+    + `<path d="M${f(10 * k)},${f(34 * k)} Q${f(32 * k)},${f(48 * k)} ${f(54 * k)},${f(34 * k)}" fill="none" stroke="#e2bf82" stroke-width="3" stroke-linecap="round"/>`
+    + `<path d="M${f(15 * k)},${f(23 * k)} Q${f(19 * k)},${f(14 * k)} ${f(29 * k)},${f(12 * k)}" fill="none" stroke="#fbefd4" stroke-width="4" stroke-linecap="round"/><circle cx="${f(36 * k)}" cy="${f(11.5 * k)}" r="${f(2 * k)}" fill="#fbefd4"/>`);
   PIZZA_ART.BALLS = { 1: 0.7, 2: 0.86, 4: 1 };
 
   // Things that keep a place on the counter until a dough board is bought for it:
@@ -216,25 +310,28 @@ const PIZZA_ART = {};
   // Topping table: 250 x 276, seen from the front. The pizza sits on the round board at (125,48);
   // the tubs of toppings fill the rest (the game sets them out), above a plain front ledge.
   PIZZA_ART.table = function () {
-    const s = `<path d="M2,20 L2,258 Q2,274 18,274 L232,274 Q248,274 248,258 L248,20 Z" fill="${C.woodDark}" ${st()}/>`
-      + R(2, 2, 246, 264, 16, C.wood)
-      + circ(125, 48, 43, C.woodLight) + `<circle cx="125" cy="48" r="35" fill="none" stroke="${C.wood}" stroke-width="3"/>`;
+    // (2026-12-31 makeover: an oak butcher block, planked, with an olive-wood board for the pizza)
+    const s = `<path d="M2,20 L2,258 Q2,274 18,274 L232,274 Q248,274 248,258 L248,20 Z" fill="#8a5a32" ${st()}/>`
+      + R(2, 2, 246, 264, 16, '#c8945c', 0)
+      + L('M33,4 L33,264 M64,4 L64,264 M95,4 L95,264 M126,4 L126,264 M157,4 L157,264 M188,4 L188,264 M219,4 L219,264', 2.2, '#b37f4b')
+      + R(2, 2, 246, 264, 16, 'none')
+      + circ(125, 48, 43, '#dcb47e') + `<circle cx="125" cy="48" r="35" fill="none" stroke="#bf9462" stroke-width="3"/>` + L('M96,30 Q104,18 118,14', 3, '#ecc996');
     return svg(250, 276, '0 0 250 276', s);
   };
   // A topping tub: w x (h + 4). The toppings are heaped in it by the game.
   PIZZA_ART.bin = (w, h) => svg(w, h + 4, `0 0 ${w} ${h + 4}`,
-    `<rect x="1.75" y="5" width="${w - 3.5}" height="${h - 2.75}" rx="13" fill="${C.ledge}" ${st(3.2)}/>`
-    + R(1.75, 1.75, w - 3.5, h - 4, 13, C.cream, 3.2) + `<rect x="7" y="7" width="${w - 14}" height="${h - 14.5}" rx="8" fill="${C.sand}"/>`);
+    `<rect x="1.75" y="5" width="${w - 3.5}" height="${h - 2.75}" rx="13" fill="#cdb995" ${st(3.2)}/>`
+    + R(1.75, 1.75, w - 3.5, h - 4, 13, '#f1e6cf', 3.2) + `<rect x="7" y="7" width="${w - 14}" height="${h - 14.5}" rx="8" fill="#dccaa6"/>`);
   PIZZA_ART.BINS = [[74, 78], [114, 78], [74, 104], [114, 150]];
 
   // Trash: 64 x 92. A small step bin for the floor, in a quiet sage.
   PIZZA_ART.trash = function () {
-    const a = '#b9cfae', b = '#97b48d';
+    const a = '#b4b8a2', b = '#90957e';   // (2026-12-31: a galvanised pail)
     const s = R(48, 80, 13, 7, 3, b, 3)
       + P('M10,30 L15,82 Q16,88 22,88 L42,88 Q48,88 49,82 L54,30 Z', a)
       + L('M21,42 L23,76 M32,42 L32,76 M43,42 L41,76', 3, b)
       + R(4, 20, 56, 13, 6.5, a)
-      + R(23, 10, 18, 11, 5.5, C.cream);
+      + R(23, 10, 18, 11, 5.5, '#c8945c');
     return svg(64, 92, '0 0 64 92', s);
   };
 
@@ -278,12 +375,14 @@ const PIZZA_ART = {};
   // The room's fittings (the wall, floor and counter are flat bands the game paints edge to edge)
   // =====================================================================
   // The front door: 110 x 160, with a round window.
+  // (2026-12-31 makeover: an arched oak door in a stone surround, planked, with iron straps, a round window and a brass knob)
   PIZZA_ART.door = function () {
-    const s = R(3, 3, 104, 157, 13, C.woodDark)
-      + R(12, 12, 86, 148, 7, C.wood)
-      + circ(55, 50, 25, '#cfe8f3') + L('M55,25 L55,75 M30,50 L80,50', 3)
-      + R(26, 92, 58, 52, 7, C.woodLight, 3)
-      + circ(86, 84, 5.5, C.butter, 3);
+    const s = P('M3,160 L3,54 C3,22 26,3 55,3 C84,3 107,22 107,54 L107,160 Z', '#e2cda4', 3.5)
+      + P('M12,160 L12,58 C12,30 31,13 55,13 C79,13 98,30 98,58 L98,160 Z', '#a8703f', 3.5)
+      + L('M33,20 L33,158 M55,14 L55,30 M55,74 L55,158 M77,20 L77,158', 2.4, '#8a5a32')
+      + R(14, 96, 82, 9, 3, '#6e5a4a', 2.6) + R(14, 132, 82, 9, 3, '#6e5a4a', 2.6)
+      + circ(55, 52, 21, '#d8e4cf', 3.4) + L('M55,31 L55,73 M34,52 L76,52', 3) + L('M42,46 Q45,38 52,36', 2.6, '#f3f1e4')
+      + circ(86, 118, 5.5, '#d9a441', 3);
     return svg(110, 160, '0 0 110 160', s);
   };
   // The hanging sign: 86 x 52 (the word is real text, put on by the game)
@@ -295,14 +394,16 @@ const PIZZA_ART = {};
     const row = (y, size, price) => {
       const k = size === 4 ? 0.14 : size === 2 ? 0.155 : 0.18;
       return `<g transform="translate(46 ${y}) scale(${k})">${PIZZA_ART.pizzaBody(size, true, 3 / k)}</g>`
-        + `<path d="M70,${y} h44" stroke="#dbeee2" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="2 7"/>`
-        + `<text x="150" y="${y + 6.5}" font-family="Fredoka, 'Trebuchet MS', sans-serif" font-weight="600" font-size="19" text-anchor="end" fill="#fffaf3">${price}</text>`;
+        + `<path d="M70,${y} h44" stroke="#c9d6c4" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="2 7"/>`
+        + `<text x="150" y="${y + 6.5}" font-family="Fredoka, 'Trebuchet MS', sans-serif" font-weight="600" font-size="19" text-anchor="end" fill="#f3e8d2">${price}</text>`;
     };
-    const s = R(3, 3, 184, 134, 12, C.wood, 4)
-      + R(13, 13, 164, 114, 6, '#5f9479', 3)
-      + `<text x="95" y="38" font-family="Fredoka, 'Trebuchet MS', sans-serif" font-weight="600" font-size="19" text-anchor="middle" fill="#fffaf3" letter-spacing="2">MENU</text>`
+    // (2026-12-31 makeover: a deep green slate in an oak frame, with a chalk-dust smudge)
+    const s = R(3, 3, 184, 134, 12, '#a8703f', 4) + L('M16,8 L174,8', 2.4, '#c8945c')
+      + R(13, 13, 164, 114, 6, '#3f5247', 3)
+      + `<ellipse cx="150" cy="114" rx="16" ry="4.5" fill="#4d6155"/>`
+      + `<text x="95" y="38" font-family="Fredoka, 'Trebuchet MS', sans-serif" font-weight="600" font-size="19" text-anchor="middle" fill="#f3e8d2" letter-spacing="2">MENU</text>`
       + row(60, 1, 5) + row(84, 2, 9) + row(109, 4, 16)
-      + `<path d="M24,24 l6,3 M24,30 l4,-1 M166,24 l-6,3 M166,30 l-4,-1" fill="none" stroke="#dbeee2" stroke-width="2.4" stroke-linecap="round"/>`;
+      + `<path d="M24,24 l6,3 M24,30 l4,-1 M166,24 l-6,3 M166,30 l-4,-1" fill="none" stroke="#c9d6c4" stroke-width="2.4" stroke-linecap="round"/>`;
     return svg(190, 140, '0 0 190 140', s);
   };
 
@@ -311,14 +412,15 @@ const PIZZA_ART = {};
   PIZZA_ART.shelf = function (radio, plant) {
     const jar = (x, w, h, fill, lid, extra = '') => R(x, 70 - h, w, h, 7, fill, 3) + R(x + 3, 70 - h - 8, w - 6, 9, 4, lid, 3) + extra;
     const s = (plant && plant !== 'basil' ? `<g transform="translate(6 6)">${inner(PIZZA_ART.plant(plant))}</g>`
-      : jar(14, 30, 38, '#f6a093', C.cream, `<rect x="19" y="46" width="20" height="12" rx="3" fill="${C.cream}"/>`))   // tomato sauce
-      + jar(52, 28, 46, C.cream, C.mint, `<circle cx="66" cy="42" r="6" fill="${C.butter}"/>`)                                 // flour
-      + (radio ? '' : jar(88, 26, 32, '#c7e3a5', C.cream))                                                                     // herbs
+      : P('M20,70 L20,44 Q20,36 26,34 L26,24 L34,24 L34,34 Q40,36 40,44 L40,70 Z', '#d2b64a', 3) + R(24, 18, 12, 8, 3, '#8a5a32', 2.6)
+        + `<rect x="23" y="48" width="14" height="12" rx="2" fill="#f3e8d2"/>` + L('M24,40 L24,64', 2, '#e8d27a'))   // olive oil (2026-12-31)
+      + jar(52, 28, 46, '#f3e8d2', '#8c9a62', `<circle cx="66" cy="42" r="6" fill="#d9a441"/>`)                                // flour
+      + (radio ? '' : jar(88, 26, 32, '#a6b07a', '#c8945c'))                                                                   // dried herbs
       // a little basil pot, or the Cozy Radio once it's bought
       + (radio === 'space' ? '' : radio ? `<g transform="translate(92 6) scale(0.47)">${PIZZA_ART.inner(PIZZA_ART.radio())}</g>`
-        : P('M126,46 L156,46 L152,70 L130,70 Z', '#e9a070', 3)
+        : P('M126,46 L156,46 L152,70 L130,70 Z', '#c46a43', 3)
         + P('M141,46 C132,44 128,34 132,26 C140,28 143,36 141,46Z', C.basil, 3) + P('M141,46 C150,44 155,35 151,27 C143,29 139,37 141,46Z', '#86cf6c', 3))
-      + R(4, 70, 162, 11, 5, C.wood)
+      + R(4, 70, 162, 11, 5, '#a8703f')
       + P('M22,81 L22,90 M148,81 L148,90', 'none', 3.5);
     return svg(170, 92, '0 0 170 92', s);
   };
@@ -328,10 +430,19 @@ const PIZZA_ART = {};
   const sprig = (x, y) => `<g transform="translate(${f(x)} ${f(y)})">`
     + [-58, 0, 58].map(a => `<path transform="rotate(${a}) translate(0 -4)" d="M0,0 C-11,-8 -11,-24 0,-32 C11,-24 11,-8 0,0Z" fill="${C.rugDark}"/>`).join('')
     + `<circle cx="0" cy="0" r="4.5" fill="${C.cream}"/></g>`;
-  const rugBody = (w, h) => R(2, 2, w - 4, h - 4, 30, C.rugEdge)
-    + `<rect x="13" y="13" width="${w - 26}" height="${h - 26}" rx="20" fill="${C.rug}" ${st(3)}/>`
-    + `<rect x="25" y="25" width="${w - 50}" height="${h - 50}" rx="12" fill="none" stroke="${C.cream}" stroke-width="3.5" stroke-dasharray="12 10" stroke-linecap="round"/>`
-    + (h > 200 ? [h * 0.3, h * 0.5, h * 0.7].map(y => sprig(w / 2, y)).join('') : sprig(w / 2, h / 2));
+  // (2026-12-31 makeover: a woven olive rug with a cream border of little terracotta diamonds, and three
+  // diamond medallions down the middle; the first rug keeps its 'sage' id)
+  const dia = (x, y, r, fill) => `<path d="M${f(x)},${f(y - r)} L${f(x + r)},${f(y)} L${f(x)},${f(y + r)} L${f(x - r)},${f(y)} Z" fill="${fill}"/>`;
+  const medal = (x, y) => dia(x, y, 30, '#a6b07a') + dia(x, y, 19, '#efe2c2') + dia(x, y, 11, '#c46a43') + `<circle cx="${f(x)}" cy="${f(y)}" r="3.4" fill="#efe2c2"/>`
+    + [[-44, 0], [44, 0], [0, -44], [0, 44]].map(([dx, dy]) => dia(x + dx, y + dy, 6, '#a6b07a')).join('');
+  const rugBody = (w, h) => {
+    let s = R(2, 2, w - 4, h - 4, 22, '#efe2c2');
+    for (let x = 36; x < w - 24; x += 34) s += dia(x, 12, 5, '#c46a43') + dia(x, h - 12, 5, '#c46a43');
+    for (let y = 44; y < h - 30; y += 34) s += dia(12, y, 5, '#c46a43') + dia(w - 12, y, 5, '#c46a43');
+    s += `<rect x="22" y="22" width="${w - 44}" height="${h - 44}" rx="12" fill="#8c9a62" ${st(3)}/>`
+      + `<rect x="34" y="34" width="${w - 68}" height="${h - 68}" rx="7" fill="none" stroke="#a6b07a" stroke-width="3.5"/>`;
+    return s + (h > 200 ? [h * 0.28, h * 0.5, h * 0.72].map(y => medal(w / 2, y)).join('') : medal(w / 2, h / 2));
+  };
   PIZZA_ART.rug = (w, h) => svg(w, h, `0 0 ${w} ${h}`, rugBody(w, h));
 
   // The runner behind the counter, where Lion stands: any size.
@@ -357,10 +468,11 @@ const PIZZA_ART = {};
   // The warming rack: 256 x 100. A little hot cupboard in the ovens' enamel and basil, with two warm
   // glass bays. The game draws the waiting pizzas in the bays.
   PIZZA_ART.warmer = function () {
-    const bay = (x) => R(x, 14, 108, 64, 8, '#ffe7a8', 3.2) + L(`M${x + 9},70 h90`, 3, '#eeb85a');
-    const s = R(24, 88, 28, 10, 4, C.woodDark, 3) + R(204, 88, 28, 10, 4, C.woodDark, 3)
-      + R(2, 2, 252, 88, 16, C.cream)
-      + R(9, 7, 238, 78, 13, C.basilDoor)
+    // (2026-12-31 makeover: an oak hot cupboard with an olive face and two warm stone bays)
+    const bay = (x) => R(x, 14, 108, 64, 8, '#f6dca0', 3.2) + L(`M${x + 9},70 h90`, 3, '#e3b862');
+    const s = R(24, 88, 28, 10, 4, '#8a5a32', 3) + R(204, 88, 28, 10, 4, '#8a5a32', 3)
+      + R(2, 2, 252, 88, 16, '#a8703f')
+      + R(9, 7, 238, 78, 13, '#7f8c58')
       + bay(16) + bay(132);
     return svg(256, 100, '0 0 256 100', s);
   };
@@ -462,8 +574,8 @@ const PIZZA_ART = {};
   // =====================================================================
   // A cart: w x 84, a deep counter top (things stand on it in two rows) and a front panel in the counter's woods.
   PIZZA_ART.cart = (w = 272) => svg(w, 84, `0 0 ${w} 84`,
-    R(10, 36, w - 20, 46, 8, C.wood) + L(`M22,58 h${w - 44}`, 3, C.woodDark)
-    + R(2, 2, w - 4, 40, 9, C.woodLight) + L(`M12,32 h${w - 24}`, 2.6, C.ledge));
+    R(10, 36, w - 20, 46, 8, '#7f8c58') + L(`M22,58 h${w - 44}`, 3, '#6a7648')
+    + R(2, 2, w - 4, 40, 9, '#d8a674') + L(`M12,32 h${w - 24}`, 2.6, '#c08a55'));
   // Drink-machine spots: where each cup stands, from the machine's middle (1, 2 or 3 cups).
   // (2026-12-27: a little closer together, so the machine fits on its own cart by the dough boards.)
   PIZZA_ART.CUP_X = { 1: [0], 2: [-24, 24], 3: [-35, 0, 35] };
@@ -472,17 +584,20 @@ const PIZZA_ART = {};
   // (their bottoms at y 106).
   PIZZA_ART.drinkMachine = function (n = 1, w = 132) {
     const m = w / 2, xs = PIZZA_ART.CUP_X[n].map(x => m + x), X = (x) => f(m + x - 66);
-    let s = R(16, 60, w - 32, 48, 5, C.mintLight, 3.4)   // the back, behind the cups
-      + R(10, 4, w - 20, 70, 16, C.mint, 4)
-      + R(20, 12, w - 40, 30, 10, C.cream, 3.2)
-      // the sign: a lemonade with a straw, and three bubbles
-      + `<g transform="translate(${X(0)} 0)">`
-      + P('M56,18 L76,18 L73,37 L59,37 Z', C.butter, 2.6) + L('M69,18 L74,11', 2.6) + R(55, 16, 22, 5, 2.5, C.cream, 2.4)
-      + circ(87, 24, 3, C.cream, 2.2) + circ(93, 32, 2.4, C.cream, 2.2) + circ(41, 27, 3, C.cream, 2.2) + circ(35, 34, 2.2, C.cream, 2.2) + `</g>`
-      + R(12, 48, w - 24, 12, 6, C.mintDark, 3.2);
-    xs.forEach(x => { s += R(x - 6, 56, 12, 12, 3, C.cream, 3); });
+    // (2026-12-31 makeover: a big glass jar of lemonade with lemon slices, on an oak stand with a brass tap bar)
+    const id = uid('lj'), jar = `M${18},14 Q18,6 26,6 L${w - 26},6 Q${w - 18},6 ${w - 18},14 L${w - 16},46 Q${w - 16},54 ${w - 24},54 L24,54 Q16,54 16,46 Z`;
+    let s = R(16, 60, w - 32, 48, 5, '#e6d6b4', 3.4)   // the stand's back, behind the cups
+      + R(8, 50, w - 16, 14, 4, '#a8703f', 3.4)
+      + `<clipPath id="${id}"><path d="${jar}"/></clipPath><path d="${jar}" fill="#e8eee0"/>`
+      + `<g clip-path="url(#${id})"><rect x="0" y="18" width="${w}" height="40" fill="#f3cf62"/>`
+      + [[m - 22, 34], [m + 16, 40], [m - 2, 28]].map(([x, y]) => circ(x, y, 8, '#f8e39a', 2.2) + L(`M${x},${y - 6} L${x},${y + 6} M${x - 6},${y} L${x + 6},${y}`, 1.4, '#e3b84a')).join('')
+      + `<circle cx="${m + 30}" cy="26" r="3.6" fill="#7a9a4a"/></g>`
+      + `<path d="${jar}" fill="none" ${st(3.6)}/>` + L('M26,14 L26,44', 3, '#fbf6ea')
+      + R(m - 26, 1, 52, 9, 4, '#c8945c', 3)
+      + R(12, 48, w - 24, 12, 6, '#d9a441', 3.2);
+    xs.forEach(x => { s += R(x - 6, 56, 12, 12, 3, '#d9a441', 3); });
     // the drip tray, with its grille
-    s += R(2, 104, w - 4, 12, 6, C.cream, 3.4) + L(`M16,110 h${w - 32}`, 2.6, C.ledge);
+    s += R(2, 104, w - 4, 12, 6, '#c8945c', 3.4) + L(`M16,110 h${w - 32}`, 2.6, '#a8703f');
     return svg(w, 118, `0 0 ${w} 118`, s);
   };
   // A cup of lemonade: 34 x 48, the cup's colours from the decor shop (look: { cup, band }). full: with its lid
@@ -509,12 +624,15 @@ const PIZZA_ART = {};
   // STICK_OVEN: its size, its window (x, y, w, h) and its knob (x, y, r), for the game's live drawing.
   PIZZA_ART.STICK_OVEN = { w: 102, h: 116, win: [10, 16, 82, 52], knob: [28, 89, 12] };
   PIZZA_ART.stickOven = () => svg(102, 116, '0 0 102 116',
-    R(14, 106, 18, 8, 3, C.woodDark, 3) + R(70, 106, 18, 8, 3, C.woodDark, 3)
-    + R(3, 4, 96, 104, 16, C.tomato, 4)
-    + R(10, 16, 82, 52, 9, '#8d6f5e', 3.4)
+    R(14, 106, 18, 8, 3, '#8a5a32', 3) + R(70, 106, 18, 8, 3, '#8a5a32', 3)
+    + R(3, 4, 96, 104, 16, '#b9603c', 4)   // (2026-12-31: laid in brick, like the big ovens)
+    + L('M5,40 L97,40 M5,74 L97,74 M30,74 L30,106 M72,74 L72,106 M5,12 L97,12', 2, '#984a2c')
+    + R(3, 4, 96, 104, 16, 'none', 4)
+    + R(7, 13, 88, 58, 11, '#ead7b2', 3)
+    + R(10, 16, 82, 52, 9, '#5e4034', 3.4)
     + `<g opacity=".5">${stick(51, 29, -3, 0.96, C.crustRaw)}${stick(51, 42, 2, 0.96, C.crustRaw)}${stick(51, 55, -1, 0.96, C.crustRaw)}</g>`
-    + circ(28, 89, 12, C.butter, 3.4) + L('M28,89 L28,80', 3)
-    + R(47, 80, 45, 18, 8, C.cream, 3) + stick(69.5, 89, 0, 0.6));
+    + circ(28, 89, 12, '#d9a441', 3.4) + L('M28,89 L28,80', 3)
+    + R(47, 80, 45, 18, 8, '#f3e8d2', 3) + stick(69.5, 89, 0, 0.6));
   // A plate of breadsticks: 64 x 40 (look: { plate, rim } from the decor shop).
   PIZZA_ART.sticksPlate = (look) => svg(64, 40, '0 0 64 40',
     ell(32, 26, 29, 11, look.plate, 3.2) + `<ellipse cx="32" cy="26" rx="21" ry="6.5" fill="none" stroke="${look.rim}" stroke-width="2.4"/>`
