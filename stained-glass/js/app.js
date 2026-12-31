@@ -779,17 +779,17 @@
     if (store.gallery.length > 300) store.gallery.length = 300;
     game.winId = entry.id;
     persist();
-    pendingWin = { entry, bestText: isBest ? (prev ? "A new best time!" : `Your first ${SIZE_NAME[store.size]} ${DIFF_NAME[store.diff]} window!`) : `Best: ${fmt(prev)}` };
+    pendingWin = { entry, winT: t, prevBest: prev || null };   // prevBest: this size + difficulty's best (ms) before this win
   }
   function win() {
     if (!game || !pendingWin) return;
-    const { entry, bestText } = pendingWin; pendingWin = null;
+    const { entry, winT, prevBest } = pendingWin; pendingWin = null;
     sel = -1; endDrag(true); drawSpots();
     render(false);
     tip("");
     stopShow(); Sfx.stopWin();
     updateBest();
-    fillWinCard(entry, bestText);
+    fillWinCard(entry, winT, prevBest);
     const toCard = () => { stopShow(); if (game.winId === entry.id) { showWinCard(); Sfx.chime(); Sfx.buzz("success"); } };
     if (reduceMotion()) { finishedLook(); setTimeout(toCard, 900); return; }
 
@@ -825,12 +825,12 @@
     document.addEventListener("pointerdown", skip, true);
     document.addEventListener("keydown", skip, true);
   }
-  function fillWinCard(entry, bestText) {
+  function fillWinCard(entry, winT, prevBest) {
     const n = entry.hints || 0;
     $("win-thumb").innerHTML = ART.thumb(entry);
     $("win-name").textContent = `${entry.name}, No. ${entry.no || store.gallery.length}`;
     $("win-time").textContent = `Time: ${fmt(entry.ms)}` + (n ? ` · ${n} ${n === 1 ? "hint" : "hints"}` : "");
-    $("win-best").textContent = bestText;
+    HOUSE_CLOCK.bestLine($("win-best"), winT / 1000, prevBest ? prevBest / 1000 : null);   // the house "New best time!" line, only on a real new best
   }
   // the win card sits over the middle of the board
   function cardOverBoard() {
