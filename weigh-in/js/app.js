@@ -191,7 +191,12 @@
     items.forEach((it, i) => {
       const b = document.createElement("button"); b.className = "wi"; b.dataset.i = i;
       b.innerHTML = `<img src="${it.src}" alt=""><span class="slot"></span>`;
-      b.onclick = () => { if (!show && !game.solved) pick(i); };
+      // a tap on a written number rubs it out (one Undo) and picks that spot; a tap on the picture picks it
+      b.onclick = (ev) => {
+        if (show || game.solved) return;
+        if (ev.target.closest(".slot") && game.vals[i]) { game.undo.push(game.vals.slice()); game.vals[i] = 0; game.sel = i; afterMove("clear"); return; }
+        pick(i);
+      };
       box.appendChild(b);
     });
     syncCard();
