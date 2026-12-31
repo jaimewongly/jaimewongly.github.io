@@ -646,10 +646,10 @@
     persist();
     family = [...new Set(col)].slice(0, 3);   // for the portrait on the wall (shown from the next puzzle on; not saved)
     SND.win();
-    showWonBoard(false, newBest && prevBest, find);
+    showWonBoard(false, newBest ? prevBest : null, find);
   }
 
-  function showWonBoard(instant, newBest, find) {
+  function showWonBoard(instant, prevBest, find) {   // prevBest: the board's best before a new best (ms), else null
     $("board").classList.add("won");
     look(null);
     el.eye.forEach(e => e.classList.remove("sel", "pick", "hop"));
@@ -683,7 +683,8 @@
     const subs = TH.words.winSubs;
     let sub = `${subs[Math.floor(Math.random() * subs.length)]} ${fmt(elapsed)}`;
     if (hintsUsed) sub += hintsUsed === 1 ? ", with 1 hint" : `, with ${hintsUsed} hints`;
-    if (newBest) sub += ` <span class="nb">New best!</span>`;
+    const bl = prevBest ? HOUSE_CLOCK.bestHTML(elapsed / 1000, prevBest / 1000) : "";   // the house "New best time!" line
+    if (bl) sub += "<br>" + bl;
     $("r-title").textContent = TH.words.winTitle;
     $("r-sub").innerHTML = sub;
     if (instant) return;
