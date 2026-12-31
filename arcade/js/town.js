@@ -343,15 +343,13 @@
     fwCache.set(key, pr); pr.catch(() => fwCache.delete(key));
     return pr;
   }
-  function walkers(K) {
-    const map = $("map"), wrap = map.parentNode, svg = map.querySelector("svg.town-map");
-    const old = wrap.querySelector(".fw"); if (old) old.remove();
-    const gs = svg ? [...svg.querySelectorAll(".friend")] : []; if (!gs.length) return;
-    const wr = wrap.getBoundingClientRect(), ctm = svg.getScreenCTM(), sc = ctm ? Math.hypot(ctm.a, ctm.b) : 1;
-    if (!(sc > 0) || !wr.width) return;
-    const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1)), rim = FW_RIM * K * sc * dpr, pad = Math.ceil(rim) + 2, padC = pad / dpr;
-    const dimEl = svg.querySelector("#twInk .sn-dim"), dim = dimEl ? dimEl.getAttribute("values").trim().split(/[\s,]+/).map(Number) : null;
-    const lay = document.createElement("div"); lay.className = "fw"; lay.setAttribute("aria-hidden", "true");
+  // Where they stand and how far they walk are kept in MAP units (the town art's own space), and turned into screen
+  // pixels through the map's current transform each time the map changes size (a window resized, made full screen or
+  // not, a phone turned): so at any window size they stay on the spot the art puts them, never in the sea or on the
+  // Speedway (Jaime, 2026-12-31: in a smaller laptop window they had stayed where the full-screen map had put them).
+  // A resize moves them at once without restarting their walk; the outlines are redrawn crisp a moment after it settles.
+  let fwNow = null;   // the walking layer on show: { lay, st, list: [{ g, box, bob, rect: [x, y, w, h] in map units, walk }], K, dim }
+  function fwKeyframes(sc, K, list) {
     // the step-bob and sway, shared: ten steps each way, a little hop in each pause
     const A = (2.5 * K * sc).toFixed(2), hop = (2.6 * K * sc).toFixed(2), kf = [];
     const at = (p, y, r) => kf.push(`${(p * 100).toFixed(2)}%{transform:translateY(${y}px) rotate(${r}deg);animation-timing-function:ease-in-out}`);
@@ -359,23 +357,75 @@
     [.41, .91].forEach((c) => { at(c - .025, 0, 0); at(c, -hop, 0); at(c + .025, 0, 0); });
     at(1, 0, 0);
     let css = `@keyframes fw-b{${kf.join("")}}`;
+    list.forEach((f) => {
+      const D = (f.walk * sc).toFixed(1);
+      css += `@keyframes fw-x${f.n}{0%{transform:translateX(0);animation-timing-function:ease-in-out}32%{transform:translateX(${D}px)}50%{transform:translateX(${D}px);animation-timing-function:ease-in-out}82%{transform:translateX(0)}100%{transform:translateX(0)}}`;
+    });
+    return css;
+  }
+  // the map's transform now: map units -> pixels inside the map's wrapper (null while the map has no size)
+  function fwView(svg, wrap) {
+    const ctm = svg && svg.isConnected ? svg.getScreenCTM() : null, wr = wrap.getBoundingClientRect(), sc = ctm ? Math.hypot(ctm.a, ctm.b) : 0;
+    if (!(sc > 0) || !wr.width) return null;
+    return { sc, pt: (x, y) => [ctm.a * x + ctm.c * y + ctm.e - wr.left, ctm.b * x + ctm.d * y + ctm.f - wr.top] };
+  }
+  const fwDpr = () => Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+  // lay every walker on its map spot for the map's current size; redraw: their outlines too, at that size
+  function fwPlace(redraw) {
+    const F = fwNow; if (!F || !F.lay.isConnected) return;
+    const v = fwView(F.svg, F.lay.parentNode); if (!v) return;
+    const dpr = fwDpr(), rim = FW_RIM * F.K * v.sc * dpr, pad = Math.ceil(rim) + 2, padC = pad / dpr;
+    F.list.forEach((f) => {
+      const [x, y, w, h] = f.rect, [l, t] = v.pt(x, y), [r, b] = v.pt(x + w, y + h), W = r - l, H = b - t;
+      Object.assign(f.box.style, { left: `${(l - padC).toFixed(1)}px`, top: `${(t - padC).toFixed(1)}px`, width: `${(W + 2 * padC).toFixed(1)}px`, height: `${(H + 2 * padC).toFixed(1)}px` });
+      if (!redraw) return;
+      fwCanvas(f.g, Math.round(W * dpr), Math.round(H * dpr), pad, rim, F.dim).then((cv) => {
+        if (fwNow !== F || !F.lay.isConnected) return;
+        const old = f.bob.querySelector("canvas"), c = cv.isConnected ? fwCopy(cv) : cv;
+        if (old) old.replaceWith(c); else f.bob.appendChild(c);
+        f.g.setAttribute("display", "none");
+      }).catch(() => { if (!f.bob.querySelector("canvas")) f.box.remove(); });
+    });
+    F.st.textContent = fwKeyframes(v.sc, F.K, F.list);   // new walk lengths; the running walks carry on where they are
+    F.sc = v.sc;
+  }
+  function walkers(K) {
+    const map = $("map"), wrap = map.parentNode, svg = map.querySelector("svg.town-map");
+    const old = wrap.querySelector(".fw"); if (old) old.remove();
+    fwNow = null;
+    const gs = svg ? [...svg.querySelectorAll(".friend")] : []; if (!gs.length) return;
+    const ctm = svg.getScreenCTM(), inv = ctm && ctm.inverse();
+    if (!fwView(svg, wrap) || !inv) return;
+    const dimEl = svg.querySelector("#twInk .sn-dim"), dim = dimEl ? dimEl.getAttribute("values").trim().split(/[\s,]+/).map(Number) : null;
+    const lay = document.createElement("div"); lay.className = "fw"; lay.setAttribute("aria-hidden", "true");
+    const toMap = (x, y) => [inv.a * x + inv.c * y + inv.e, inv.b * x + inv.d * y + inv.f], list = [];
     gs.forEach((g, n) => {
       const el = g.firstElementChild, r = el && el.getBoundingClientRect(); if (!r || !r.width) return;
-      const D = ((+g.dataset.walk || 0) * sc).toFixed(1), delay = `${(-(n * 3.7) % FW_LOOP).toFixed(1)}s`;
-      css += `@keyframes fw-x${n}{0%{transform:translateX(0);animation-timing-function:ease-in-out}32%{transform:translateX(${D}px)}50%{transform:translateX(${D}px);animation-timing-function:ease-in-out}82%{transform:translateX(0)}100%{transform:translateX(0)}}`;
+      const [x0, y0] = toMap(r.left, r.top), [x1, y1] = toMap(r.right, r.bottom);   // its box, in map units
+      const delay = `${(-(n * 3.7) % FW_LOOP).toFixed(1)}s`;
       const box = document.createElement("div"); box.className = "fw-x";
-      box.style.cssText = `left:${(r.left - wr.left - padC).toFixed(1)}px;top:${(r.top - wr.top - padC).toFixed(1)}px;width:${(r.width + 2 * padC).toFixed(1)}px;height:${(r.height + 2 * padC).toFixed(1)}px;animation-name:fw-x${n};animation-delay:${delay}`;
+      box.style.cssText = `animation-name:fw-x${n};animation-delay:${delay}`;
       const bob = document.createElement("div"); bob.className = "fw-b"; bob.style.animationDelay = delay;
       box.appendChild(bob); lay.appendChild(box);
-      fwCanvas(g, Math.round(r.width * dpr), Math.round(r.height * dpr), pad, rim, dim).then((cv) => {
-        if (!lay.isConnected) return;
-        bob.appendChild(cv.isConnected ? fwCopy(cv) : cv);
-        g.setAttribute("display", "none");
-      }).catch(() => box.remove());
+      list.push({ g, n, box, bob, rect: [x0, y0, x1 - x0, y1 - y0], walk: +g.dataset.walk || 0 });
     });
-    const st = document.createElement("style"); st.textContent = css; lay.appendChild(st);
+    const st = document.createElement("style"); lay.appendChild(st);
     wrap.appendChild(lay);
+    fwNow = { lay, st, svg, list, K, dim, sc: 0 };
+    fwPlace(true);
+    fwWatch(map, wrap);
   }
+  // the map changing size: move the walkers at once (each frame), redraw their outlines once it has settled
+  let fwRO = null, fwT = 0, fwRaf = 0;
+  function fwResized() {
+    if (!fwRaf) fwRaf = requestAnimationFrame(() => { fwRaf = 0; fwPlace(false); });
+    clearTimeout(fwT); fwT = setTimeout(() => { if (fwNow && fwNow.lay.isConnected) { const v = fwView(fwNow.svg, fwNow.lay.parentNode); if (v && Math.abs(v.sc - fwNow.sc) > 1e-3) fwPlace(true); else fwPlace(false); } }, 220);
+  }
+  function fwWatch(map, wrap) {
+    if (fwRO || !("ResizeObserver" in window)) return;
+    try { fwRO = new ResizeObserver(fwResized); fwRO.observe(map); fwRO.observe(wrap); } catch (e) { fwRO = null; }
+  }
+  addEventListener("resize", fwResized);
   // a canvas already shown elsewhere (the same friend at the same size, drawn again): a copy of it
   function fwCopy(cv) { const c = document.createElement("canvas"); c.width = cv.width; c.height = cv.height; c.getContext("2d").drawImage(cv, 0, 0); return c; }
   // the map off screen (scrolled down to the notice board): every moving bit on it pauses
