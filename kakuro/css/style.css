@@ -249,6 +249,14 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
   .pickers .hs-strip { flex-basis: 100%; --hs-max: 760px; }
   .row2 { display: contents; }
 }
+/* on its side, any tablet or laptop (2026-12-31): the whole board, its tip and the keypad fit the height with no scrolling.
+   The pickers go on one line to give the board more room, and the board is sized by the height left under them. */
+@media (min-width: 821px) and (min-height: 700px) and (orientation: landscape) {
+  .pickers { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px 14px; margin: 8px auto; max-width: none; }
+  .pickers .hs-strip { flex-basis: 100%; --hs-max: 760px; }
+  .row2 { display: contents; }
+  .board-wrap { --size: max(300px, min(720px, calc(100dvh - 300px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), calc(100vw - 420px))); }
+}
 
 /* ---------------- overlays ---------------- */
 .overlay { position: fixed; inset: 0; z-index: 20; background: rgba(120, 66, 28, 0.2); display: flex; align-items: center; justify-content: center; padding: 16px; }
