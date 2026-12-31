@@ -9,7 +9,7 @@ window.ART = (function () {
   const ol = (w = 3) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
   const f1 = (n) => Math.round(n * 10) / 10;
   const WATER = "#8fc6f0", WATER_D = "#5f9fd6", PUDDLE = "#cfe7f8";
-  const BOARD = "#c6df9e", TILE = "#e3f1d1", TILE_LIP = "#cfe5b4", TILE_FIX = "#dcebc6", TILE_FIX_LIP = "#c2d9a3", TILE_LINE = "#b6d391";
+  const BOARD = "#a97c52", TILE = "#cbe7a6", TILE_LIP = "#93c46c", TILE_FIX = "#bfdd9a", TILE_FIX_LIP = "#86b862", TILE_LINE = "#82b35e";   // G2 (2026-12-31): deeper turf squares set in soil
   const SOIL = "#c98f5e", SOIL_D = "#a87148", SOIL_LIP = "#b07a4c", LEAF = "#7cc46a", LEAF_D = "#5ea94f", LEAF_L = "#a6dc8c";
   const PETALS = [["#ff9fb2", "#ffd45e"], ["#ffd45e", "#f08a6e"], ["#f08a6e", "#ffe7a3"], ["#f5a85a", "#fff0c8"]];
   // a piece's colours: [body, groove, light]. Glow-up 2026-12-29: dry pieces are their own full colours (no washed-out
@@ -35,7 +35,10 @@ window.ART = (function () {
   }
   // an empty spot in the garden: a dashed "plant here" outline, and now and then a tuft of grass or a clover
   function slot(v = 0) {
-    let s = tile(TILE, true) + `<rect x="-34" y="-35" width="68" height="64" rx="10" fill="none" stroke="#c4dda6" stroke-width="2.2" stroke-dasharray="6 7" stroke-linecap="round"/>`;
+    let s = tile(TILE, true) + `<rect x="-34" y="-35" width="68" height="64" rx="10" fill="none" stroke="#a3cf80" stroke-width="2.2" stroke-dasharray="6 7" stroke-linecap="round"/>`;
+    // a dew glint on some squares: a small cream four-point spark (never blue, so it is never read as a raindrop; G2)
+    const dv = Math.imul(Math.abs(v | 0) + 11, 2654435761) >>> 0;
+    if (dv % 5 === 2) { const [x, y] = [[26, -26], [-27, 24], [25, 22], [-26, -25]][(dv >>> 3) % 4]; s += `<path transform="translate(${x} ${y})" d="M0 -7Q1.2 -1.2 7 0Q1.2 1.2 0 7Q-1.2 1.2 -7 0Q-1.2 -1.2 0 -7Z" fill="#fffaf3" stroke="#82b35e" stroke-width="1.5" stroke-linejoin="round"/>`; }
     const tuft = [[-30, 33], [28, 33], [30, -27]][v % 3];
     if (v % 4 === 1) s += `<path d="M${tuft[0] - 4} ${tuft[1]}Q${tuft[0] - 5} ${tuft[1] - 6} ${tuft[0] - 7} ${tuft[1] - 8}M${tuft[0]} ${tuft[1]}V${tuft[1] - 9}M${tuft[0] + 4} ${tuft[1]}Q${tuft[0] + 5} ${tuft[1] - 6} ${tuft[0] + 7} ${tuft[1] - 8}" fill="none" stroke="#8fc070" stroke-width="2.6" stroke-linecap="round"/>`;
     else if (v % 4 === 3) { const [x, y] = [[26, 30], [-28, -28], [-30, 30]][v % 3]; s += [0, 120, 240].map((a) => `<circle cx="${f1(x + Math.cos(a * Math.PI / 180) * 3.6)}" cy="${f1(y + Math.sin(a * Math.PI / 180) * 3.6)}" r="3.4" fill="#a6d48a" stroke="#7fb262" stroke-width="1.4"/>`).join(""); }
@@ -285,6 +288,8 @@ window.ART = (function () {
     const W = p.w * U, H = p.h * U, r = rngOf((p.seed | 0) + 17);
     let s = pond(p);
     s += `<rect x="-8" y="-8" width="${W + 16}" height="${H + 16}" rx="18" fill="${BOARD}" ${ol(3)}/>`;
+    // the soil between the turf squares: a few crumbs where four squares meet (G2)
+    for (let y = 1; y < p.h; y++) for (let x = 1; x < p.w; x++) if (r() < 0.5) s += `<circle cx="${x * U + (r() - 0.5) * 3}" cy="${y * U + (r() - 0.5) * 3}" r="2.6" fill="#8a6040"/>`;
     s += stones(W, H, r);
     return s;
   }
@@ -405,6 +410,21 @@ window.ART = (function () {
   // the title plate's ornament: a little cloud with a raindrop falling from it
   function ornament() { return `<svg viewBox="-56 -34 112 92" aria-hidden="true"><g class="orn-bob">${cloud(0, 0)}<g class="orn-drop">${drop(0, 36, 1.15)}</g></g></svg>`; }
 
-  return { O, U, M, SKY, POND, T, WATER, WATER_D, PUDDLE, PETALS, COL, VEC, rngOf, tile, slot, tileRim, piece, trayPiece, rock, flowerBed, lantern, caterpillar, splash, drop, puddle,
+
+  // the windmill on the hill behind the hedge (Windmill Garden; G2 2026-12-31): a plastered tower with a light and a
+  // shade side and stone courses, a shingled cap, four lattice sails, a braced door, a lit window with a flower box.
+  // Stands on (0, 0), about 120 tall.
+  function windmill() {
+    let s = `<ellipse cx="0" cy="1" rx="30" ry="4" fill="#8fb878"/>`;
+    s += `<path d="M-24 0L-16 -70H16L24 0Z" fill="#efe4cf" ${ol(2.6)}/><path d="M-24 0L-16 -70H-6L-10 0Z" fill="#f8f0e0"/><path d="M10 0L8 -70H16L24 0Z" fill="#d9c9ac"/><path d="M-24 0L-16 -70H16L24 0Z" fill="none" ${ol(2.6)}/>`;
+    s += `<path d="M-21.5 -22H21.5M-19 -46H19" stroke="#c9b693" stroke-width="1.6" stroke-linecap="round"/><path d="M-12 -34h6M6 -58h6M-14 -10h5" stroke="#c9b693" stroke-width="1.6" stroke-linecap="round"/>`;
+    s += `<path d="M-7 0V-14A7 7 0 0 1 7 -14V0Z" fill="#a8743f" ${ol(2.2)}/><path d="M-4 -3L4 -12" stroke="#8a5a3a" stroke-width="1.6"/><path d="M-7 -7h3" stroke="#e0bd72" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="-6" r="1.2" fill="#e0bd72"/>`;
+    s += `<rect x="-5" y="-50" width="10" height="11" rx="5" fill="#ffe08a" ${ol(2)}/><path d="M0 -50V-39" stroke="${O}" stroke-width="1.4"/><rect x="-8" y="-39" width="16" height="5" rx="1.5" fill="#c48e58" ${ol(1.8)}/><circle cx="-4" cy="-40.5" r="2" fill="#ff9fb2" ${ol(1.2)}/><circle cx="1" cy="-41" r="2" fill="#ffd45e" ${ol(1.2)}/><circle cx="5" cy="-40.5" r="2" fill="#ff9fb2" ${ol(1.2)}/>`;
+    s += `<path d="M-20 -68Q0 -100 20 -68Z" fill="#e8806b" ${ol(2.6)}/><path d="M-12 -77Q0 -94 4 -92" fill="none" stroke="#f3a593" stroke-width="2.4" stroke-linecap="round"/><path d="M-15 -73Q0 -80 15 -73M-9 -82Q0 -87 9 -82" fill="none" stroke="#c9604c" stroke-width="1.5"/>`;
+    const blade = (a) => `<g transform="rotate(${a})"><path d="M0 0V-46" ${ol(2.4)}/><rect x="1.5" y="-46" width="12" height="32" rx="1" fill="#fffaf3" ${ol(1.8)}/><path d="M1.5 -38h12M1.5 -30h12M1.5 -22h12M7.5 -46v32" stroke="#b98c5a" stroke-width="1.2"/></g>`;
+    s += `<g class="mill-sails" transform="translate(0 -74)"><g>${blade(20)}${blade(110)}${blade(200)}${blade(290)}</g><circle r="5" fill="#f2c66d" ${ol(2.2)}/><circle r="1.6" fill="${O}"/></g>`;
+    return s;
+  }
+  return { windmill, O, U, M, SKY, POND, T, WATER, WATER_D, PUDDLE, PETALS, COL, VEC, rngOf, tile, slot, tileRim, piece, trayPiece, rock, flowerBed, lantern, caterpillar, splash, drop, puddle,
     cloud, geometry, sky, ground, pond, streamPath, splitBranches, stopSpot, SY, sparkle, sun, bloom, rainbowBands, thumb, ornament };
 })();
