@@ -741,8 +741,9 @@
       .map(([n, n1, n2, tn, t1]) => ["pin-" + n, `Pinafore, ${n}, ${tn} tee`, "pinafore", { n1, n2, t1 }]),
     ...[["coral", "#ff9f8a"], ["butter", "#f7d36e"], ["mint", "#9fdcc6"], ["sky", "#9fcbf0"], ["rose", "#f29bb0"], ["lilac", "#c9b0e0"]]
       .map(([n, c]) => ["smock-" + n, "Smock dress, " + n, "smock", { n1: c }]),
-    // (2026-12-31) the patissier apron, over a rose tee: cream cloth, a deeper cream pocket, walnut strap and ties
-    ["apron", "Patissier apron", "apron", { n1: "#f6ead2", n2: "#ead7b4", w: "#8a5f40", t1: "#e99aa6" }],
+    // (2026-12-31) the patissier apron, over a soft honey-gold tee (Jaime: one of the apron's own colours, not rose; cream
+    // or ivory would vanish into Pudding's white fur): cream cloth, a deeper cream pocket, walnut strap and ties
+    ["apron", "Patissier apron", "apron", { n1: "#f6ead2", n2: "#ead7b4", w: "#8a5f40", t1: "#e4b25a" }],
     ...[["butter", "#f7d36e", "#e5bd4f", "sky", "#9fcbf0"], ["sage", "#a9c99a", "#8fb37f", "coral", "#ff9f8a"], ["navy", "#56709f", "#46608c", "butter", "#f7d36e"],
       ["coral", "#ff9f8a", "#ec8571", "mint", "#9fdcc6"], ["mustard", "#e0a53a", "#c78b26", "rose", "#f29bb0"], ["rose", "#f29bb0", "#df8399", "sky", "#9fcbf0"]]
       .map(([n, n1, n2, dn, t1]) => ["cardi-" + n, `Cardigan, ${n}, ${dn} sundress`, "cardigan", { n1, n2, t1, t2: "#fff4dc" }]),

@@ -2,22 +2,16 @@
 // 2026-12-27): every puzzle is a fresh one at the chosen size and difficulty, like Little Constellations.
 (() => {
   "use strict";
-  const X = window.Galaxies, TH = window.THEME;
+  // The look (2026-12-31): Lantern Graveyard (the default) or Firefly Bayou, from art.js. TH is the one in use.
+  const X = window.Galaxies, THEMES = window.THEMES;
+  let TH = THEMES[THEMES.DEFAULT];
   const SIZES = [5, 7, 10], DIFFS = ["easy", "medium", "hard"];
   const DIFF_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
   const KEY = "galaxies:v1";
-  const U = 10, M = 3;              // board units: one square is 10, with a little frame round the outside
-  const NCOL = TH.colours.length, NTEX = TH.textures.length;
+  const U = 10, M = 0;              // board units: one square is 10 (features may reach past the edge, over the wall)
+  const NCOL = TH.colours.length;
   const $ = id => document.getElementById(id);
   const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  // the working name, used everywhere from one place
-  document.title = `${TH.name} · ${TH.tag}`;
-  $("game-name").textContent = TH.name;
-  $("game-tag").textContent = TH.tag;
-  $("ornament").innerHTML = TH.ornament();
-  $("r-art").innerHTML = TH.ribbonArt();
-  $("favicon").href = TH.favicon;
 
   // ---------- saved state ----------
   const blank = () => ({ cur: { n: 5, diff: "easy" }, games: {}, best: {}, endless: {},
@@ -44,6 +38,8 @@
   Object.keys(S.best).forEach(k => { if (!k.startsWith("endless-")) delete S.best[k]; });
   if (!SIZES.includes(S.cur.n)) S.cur.n = 5;
   if (!DIFFS.includes(S.cur.diff)) S.cur.diff = "easy";
+  if (!THEMES[S.theme] || !THEMES.order.includes(S.theme)) S.theme = THEMES.DEFAULT;   // the first visit is always the Graveyard
+  TH = THEMES[S.theme];
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private browsing: play on without saving */ } };
 
   SND.set(S.opts.sound);
@@ -55,7 +51,9 @@
   const bestKey = (n, d) => `endless-${sd(n, d)}`;
 
   // ---------- the current game ----------
-  let n, diff, G, P, sol, own, coreOf, col, tex, hist, done, busy = false, hintsUsed;
+  let n, diff, G, P, sol, own, coreOf, col, hist, done, busy = false, hintsUsed;
+  const undressed = new Set();   // during the win show: monsters still waiting for their dress-up beat
+  const popAt = new Map();   // monster -> when its hide re-popped at the win (so a redraw keeps the pop running)
   let el = {};
 
   // A new player's very first puzzle (5x5 Easy) is hand-picked to teach: a 3 by 3 monster with its eye in the middle of a square,
@@ -94,8 +92,8 @@
     for (let d = 0; d < D; d++) X.core(P, d).forEach(i => { coreOf[i] = d; });
     own = Int16Array.from(coreOf);
     if (g.own && g.own.length === N) for (let i = 0; i < N; i++) own[i] = coreOf[i] >= 0 ? coreOf[i] : g.own[i];
-    col = X.colourise({ w: n, h: n, dots: P.dots, solution: sol }, NCOL);
-    tex = col.map((c, d) => (d * 2 + c + (g.idx >= 0 ? g.idx : 0)) % NTEX);
+    col = X.colourise({ w: n, h: n, dots: P.dots, solution: sol }, NCOL);   // also each monster's type (neighbours differ)
+    undressed.clear();
     hist = g.hist || []; done = !!g.done; hintsUsed = g.hints || 0;
     fullNoted = own.every(v => v >= 0);   // a saved full board says "so close" only after a new move
     elapsed = g.time || 0;
@@ -135,114 +133,82 @@
 
   // ---------- drawing the board ----------
   const eyeXY = d => [P.dots[d].x * U / 2, P.dots[d].y * U / 2];
-  // is the board point (x, y) inside monster d's own (finished) squares?
-  const inside = (d, x, y) => { const c = Math.floor(x / U), r = Math.floor(y / U);
-    return c >= 0 && r >= 0 && c < n && r < n && sol[r * n + c] === d; };
-  // Faces: each monster gets an eye style and a mouth, fixed by the puzzle (so redraws never change them) and
-  // spread out: the style least used next door, then least used on the board, ties settled by a hash of the eye.
-  // A mouth is only offered if it stays inside the monster (clear of the wall's own width, .45, or the edge's, .67).
-  let eyeOf = [], mouthOf = [], liftOf = [];
-  function assignFaces() {
-    const D = P.dots.length, near = Array.from({ length: D }, () => new Set());
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-      const a = sol[r * n + c];
-      if (c < n - 1 && sol[r * n + c + 1] !== a) { near[a].add(sol[r * n + c + 1]); near[sol[r * n + c + 1]].add(a); }
-      if (r < n - 1 && sol[(r + 1) * n + c] !== a) { near[a].add(sol[(r + 1) * n + c]); near[sol[(r + 1) * n + c]].add(a); }
-    }
-    const choose = (d, opts, mine, salt) => {
-      const used = new Array(Math.max(...opts) + 1).fill(0);
-      mine.forEach(v => { if (v !== undefined) used[v]++; });
-      let best = opts[0], bs = Infinity;
-      for (const o of opts) {
-        let s = used[o];
-        near[d].forEach(e => { if (mine[e] === o) s += 100; });
-        s += (hashStr(`${salt}-${o}-${P.dots[d].x}-${P.dots[d].y}-${n}`) % 1000) / 1000;
-        if (s < bs) { bs = s; best = o; }
-      }
-      return best;
-    };
-    eyeOf = new Array(D); mouthOf = new Array(D); liftOf = new Array(D);
-    for (let d = 0; d < D; d++) {
-      const [x, y] = eyeXY(d);
-      eyeOf[d] = choose(d, TH.eyes.map((_, i) => i), eyeOf, "eye");
-      // the smallest lift (if any) that lets each mouth fit, in steps of .05
-      liftOf[d] = TH.mouths.map(m => { for (let up = 0; up <= m.lift + 1e-9; up += .05) {
-        const yy = y + m.low - up + .45;   // the board's own edge line is thicker (1.3): keep .67 clear of it
-        if ([-m.half, 0, m.half].every(dx => inside(d, x + dx, yy)) && yy + .22 < n * U) return +up.toFixed(2); } return -1; });
-      let fits = TH.mouths.map((_, i) => i).filter(i => liftOf[d][i] >= 0);
-      if (!fits.length) { const i = TH.mouths.reduce((b, m, i) => m.low - m.lift < TH.mouths[b].low - TH.mouths[b].lift ? i : b, 0); fits = [i]; liftOf[d][i] = TH.mouths[i].lift; }
-      mouthOf[d] = choose(d, fits, mouthOf, "mouth");
-    }
-  }
-  // the mouth as it rests (.shut) and wide open (.open, only seen while the monsters chomp and cheer on a win)
-  const mouthSvg = d => { const up = liftOf[d][mouthOf[d]], mo = TH.mouths[mouthOf[d]], m = `<g class="shut">${mo.svg}</g><g class="open">${mo.open}</g>`;
-    return up > 0 ? `<g transform="translate(0 ${-up})">${m}</g>` : m; };
-  // about one monster in three gets horns or wings, but only if they fit inside its own (finished) shape
-  function extraFor(d, x, y) {
-    const pick = hashStr(`x-${d}-${P.dots[d].x}-${P.dots[d].y}-${n}`) % 9;
-    if (pick > 2) return "";
-    const order = [0, 1, 2].map(k => TH.extras[(pick + k) % 3]);
-    const ex = order.find(e => e.needs.every(([dx, dy]) => inside(d, x + dx, y + dy)));
-    return ex ? `<g class="extra">${ex.svg(TH.colours[col[d]])}</g>` : "";
-  }
-  // the unsure face: worried brows, a wide wobbly mouth and a sweat drop (shown by .face.unsure in style.css)
+  // Each monster is one creature of its type (TH.species[col[d]]: neighbours are always different types), drawn by
+  // art.js from the squares it has so far: its body, then its features (over every body), then its face and eyes
+  // (their own layers, so they can blink, look at your finger, chomp and cheer). Nothing here looks at the answer.
+  // the unsure face: a wide wobbly mouth and a sweat drop (shown by .face.unsure in style.css)
   const HMM = `<g class="hmm"><path class="brow" d="M-2.7-3.5-.8-4.25M2.7-3.5.8-4.25"/><path class="wob" d="M-2.2 4q.55-.85 1.1 0t1.1 0t1.1 0t1.1 0"/><path class="drop" d="M3.75-3.3q-.95 1.35-.95 1.95a.95.95 0 0 0 1.9 0q0-.6-.95-1.95Z"/></g>`;
+  const specOf = d => TH.species[col[d] % TH.species.length];
   function buildBoard() {
-    const W = n * U + 2 * M, svg = $("svg"), D = P.dots.length;
-    svg.setAttribute("viewBox", `${-M} ${-M} ${W} ${W}`);
-    let defs = "", cells = "", grid = "", faces = "", eyes = "", flashes = "", bads = "";
-    const made = new Set();
-    for (let d = 0; d < D; d++) {
-      const id = `tx-${col[d]}-${tex[d]}`;
-      if (!made.has(id)) { made.add(id); defs += TH.textures[tex[d]](TH.colours[col[d]]).replace('id="ID"', `id="${id}"`); }
-    }
+    const W = n * U, svg = $("svg"), D = P.dots.length;
+    svg.setAttribute("viewBox", `0 0 ${W} ${W}`);
+    let grid = "", faces = "", eyes = "", flashes = "", bads = "";
     for (let k = 0; k < n * n; k++) {
       const r = Math.floor(k / n), c = k % n;
-      cells += `<rect class="cell" data-k="${k}" x="${c * U}" y="${r * U}" width="${U + .05}" height="${U + .05}"/>`;
       flashes += `<rect class="flash" data-k="${k}" x="${c * U + .8}" y="${r * U + .8}" width="${U - 1.6}" height="${U - 1.6}" rx="2"/>`;
       bads += `<circle class="bad" data-k="${k}" cx="${c * U + U / 2}" cy="${r * U + U / 2}" r="1" opacity="0"/>`;
     }
-    for (let i = 1; i < n; i++) grid += `M${i * U} 0V${n * U}M0 ${i * U}H${n * U}`;
-    assignFaces();
+    for (let i = 1; i < n; i++) grid += `M${i * U} .6V${n * U - .6}M.6 ${i * U}H${n * U - .6}`;
     for (let d = 0; d < D; d++) {
-      const [x, y] = eyeXY(d);
-      faces += `<g class="face" data-d="${d}" transform="translate(${x} ${y})"><g class="fin">${extraFor(d, x, y)}<ellipse class="cheek" cx="-3.2" cy="2.5" rx="1.05" ry=".65"/><ellipse class="cheek" cx="3.2" cy="2.5" rx="1.05" ry=".65"/>${mouthSvg(d)}</g>${HMM}</g>`;
+      const [x, y] = eyeXY(d), sp = specOf(d);
+      faces += `<g class="face" data-d="${d}" transform="translate(${x} ${y})"><g class="marks"></g><g class="fin"><g class="shut">${TH.mouthSvg(sp)}</g><g class="open">${TH.openSvg(sp)}</g></g><g class="mute">${TH.shutSvg(sp)}</g>${HMM}</g>`;
       // every eye blinks on its own little timer
       const dur = 5 + ((d * 37) % 23) / 5, delay = -((d * 53) % 47) / 5;
-      eyes += `<g class="eye" data-d="${d}" transform="translate(${x} ${y})"><circle class="selring" r="3.7"/><g class="lid" style="animation-duration:${dur}s;animation-delay:${delay}s">${TH.eyes[eyeOf[d]].svg(TH.colours[col[d]])}</g></g>`;
+      eyes += `<g class="eye" data-d="${d}" transform="translate(${x} ${y})"><circle class="selring" r="3.7"/><g class="lid" style="animation-duration:${dur}s;animation-delay:${delay}s">${TH.eyesSvg(sp, sp.light, sp.fill)}</g></g>`;
     }
-    svg.innerHTML = `<defs>${defs}</defs><rect class="frame" x="${-M}" y="${-M}" width="${W}" height="${W}"/><g>${cells}</g><path class="grid" d="${grid}"/><g class="blobs"><path class="nick" id="nicks"/><g id="hems"></g></g><g>${flashes}</g><g>${bads}</g><path class="walls" id="walls"/><rect class="edge" x="0" y="0" width="${n * U}" height="${n * U}"/><g>${faces}</g><g>${eyes}</g>`;
+    svg.innerHTML = `<rect class="field" width="${W}" height="${W}"/><path class="grid" d="${grid}"/><g id="bodies"></g><g id="feats"></g><g>${flashes}</g><g>${bads}</g><g>${faces}</g><g>${eyes}</g>`;
     const pick = (sel, attr, len) => { const a = new Array(len); svg.querySelectorAll(sel).forEach(x => a[+x.dataset[attr]] = x); return a; };
-    el = { cell: pick(".cell", "k", n * n), flash: pick(".flash", "k", n * n), bad: pick(".bad", "k", n * n),
-      face: pick(".face", "d", D), eye: pick(".eye", "d", D), walls: $("walls"), nicks: $("nicks"), hems: $("hems") };
+    el = { flash: pick(".flash", "k", n * n), bad: pick(".bad", "k", n * n), face: pick(".face", "d", D), eye: pick(".eye", "d", D), bodies: $("bodies"), feats: $("feats") };
     el.look = el.eye.map(e => e.querySelector(".look"));
-    el.skin = el.eye.map(e => e.querySelector(".skin"));
+    el.skins = el.eye.map(e => [...e.querySelectorAll(".skin")]);
+    el.brow = el.eye.map(e => e.querySelector(".brow"));
+    el.marks = el.face.map(g => g.querySelector(".marks"));
     $("board").classList.remove("won");
     fitBoard();
   }
+  // every monster's body and features, from the squares painted so far. full: finished (its own colour, all its
+  // features, its own mouth, its full hide); otherwise growing (the light tint, its top feature, a shut mouth). At the
+  // win each hide re-pops on its dress-up beat.
+  function drawBodies(fin) {
+    const D = P.dots.length, cells = Array.from({ length: D }, () => []);
+    for (let k = 0; k < n * n; k++) if (own[k] >= 0) cells[own[k]].push([k % n, Math.floor(k / n)]);
+    const boxes = P.dots.map(dt => TH.faceBox(dt, U, 0, 0));
+    let b = "", o = "";
+    for (let d = 0; d < D; d++) {
+      const full = done || !!(fin && fin[d]), pa = popAt.get(d), age = pa == null ? -1 : performance.now() - pa;
+      const r = TH.creature(specOf(d), cells[d], P.dots[d], U, 0, 0, full, boxes.filter((_, j) => j !== d), { hide: full, pop: age >= 0 && age < 420 ? age : -1, id: `hd${d}` });
+      b += r.body; o += r.over;
+    }
+    el.bodies.innerHTML = b; el.feats.innerHTML = o;
+  }
 
   const TABLET = matchMedia("(min-width: 700px) and (min-height: 700px)");
-  // The bed under the board (2026-12-25): the board is the quilt, its drop hangs behind the buttons, and the bed's
-  // front (hem, dark gap, the monster under the bed) sits at the very bottom, reaching into the home-bar space.
-  // It only appears where it costs the board at most 9% of its size; on short screens it hides and nothing moves.
-  const SHORT = matchMedia("(max-height: 620px)"), BED = $("bed"), DROP = $("drop");
-  // the headboard behind the top of the quilt (2026-12-29 glow-up): art only, sized to the space above the board
-  const HEAD = document.createElement("div"); HEAD.className = "headboard"; HEAD.setAttribute("aria-hidden", "true"); $("app").prepend(HEAD);
-  let headKey = "";
+  // The crypt (or the dock) under the board: the lawn (or the water) sits in its wall, the churchyard (or the swamp)
+  // stands behind the buttons, and the crypt's front with the monster in its door is at the very bottom, reaching
+  // into the home-bar space. It only appears where it costs the board at most 9% of its size; on short screens it
+  // hides and nothing moves. (The old bed's layout, with new art.)
+  const SHORT = matchMedia("(max-height: 620px)"), BED = $("bed"), ROOM = document.querySelector(".room");
+  // the wall round the board (behind it), and the ivy, crows or posts on it (in front)
+  const FRAME = document.createElement("div"); FRAME.className = "bframe"; FRAME.setAttribute("aria-hidden", "true"); $("app").prepend(FRAME);
+  const FOVER = document.createElement("div"); FOVER.className = "bframe-over"; FOVER.setAttribute("aria-hidden", "true"); $("app").appendChild(FOVER);
+  // the scenery behind everything: the churchyard (or swamp) behind the buttons, the moon, the boughs across the top
+  const YARD = document.createElement("div"); YARD.className = "yard"; ROOM.appendChild(YARD);
+  const MOONEL = document.createElement("div"); MOONEL.className = "moon"; ROOM.appendChild(MOONEL);
+  const TOPEL = document.createElement("div"); TOPEL.className = "topart"; ROOM.prepend(TOPEL);
+  let frameKey = "", yardKey = "", topKey = "";
   const WIDE = matchMedia("(min-width: 700px) and (min-height: 700px) and (orientation: landscape)");
-  const BED_GAP = 10;   // between the buttons and the bed's hem (.bed-on .bed margin-top in style.css)
-  let bedH = 0, padBottom = 0, bubble = false, bedKey = "", tier = 2;
-  // how round a growing monster is, by the size of a square on screen: full, gentler (no hem), or square
-  const ROUND = [{ r: 0, top: 0, hem: 0 }, { r: 1.2, top: 3.4, hem: 0 }, { r: 1.8, top: 4.2, hem: .55 }];
+  const BED_GAP = 10;   // between the buttons and the crypt's top (.bed-on .bed margin-top in style.css)
+  const frameW = () => TABLET.matches ? 17 : 12;   // the wall round the board, each side
+  let bedH = 0, padBottom = 0, bubble = false, bedKey = "";
   function fitBoard() {
     if (!n) return;
-    const wrap = $("board-wrap"), body = document.body, tip = $("hint");
-    // measure the room as it is with no bed, then decide
+    const wrap = $("board-wrap"), body = document.body, tip = $("hint"), FR = frameW();
+    // measure the room as it is with no crypt, then decide
     body.classList.remove("bed-on", "bubble"); BED.style.height = "0"; tip.style.cssText = "";
     const padB = padBottom = parseFloat(getComputedStyle($("app")).paddingBottom) || 0;
-    // where the tip sits under the buttons it becomes the under-bed monster's speech bubble, so its line is free for the bed
+    // where the tip sits under the buttons it becomes the lurker's speech bubble, so its line is free for the crypt
     const tipH = WIDE.matches || !tip.offsetHeight ? 0 : tip.offsetHeight + (parseFloat(getComputedStyle(tip).marginTop) || 0);
-    const w = wrap.clientWidth - 10, h = wrap.clientHeight - 16;
+    const w = wrap.clientWidth - 10 - 2 * FR, h = wrap.clientHeight - 16 - 2 * FR;
     const cap = TABLET.matches ? Math.min(820, n * 110 + 180) : n * 70 + 80;   // iPad: the board grows to fill the screen
     let bw = Math.floor(Math.max(200, Math.min(w, h, cap))), nb = 0;
     if (!SHORT.matches && bw > 200) {
@@ -253,47 +219,58 @@
     body.classList.toggle("bed-on", nb > 0); body.classList.toggle("bubble", bubble);
     BED.style.height = nb + "px";
     document.documentElement.style.setProperty("--bw", bw + "px");
-    const t = bw / (n * U + 2 * M) * U, nt = t >= 30 ? 2 : t >= 22 ? 1 : 0;
-    if (nt !== tier) { tier = nt; if (G && el.cell && el.cell.length === n * n) renderAll(); }
+    document.documentElement.style.setProperty("--fr", FR + "px");
     placeScene();
   }
-  // line the room up with the board: the quilt's drop, the bed's front, the speech bubble and where the floor starts
+  // line the scenery up with the board: the wall round it, the crypt, the speech bubble, the churchyard, the moon
   function placeScene() {
-    const a = $("app").getBoundingClientRect(), b = $("board").getBoundingClientRect();
-    let floor = SHORT.matches ? innerHeight * .7 : b.top + b.height * .62;   // no bed: the quilt lies half on the floor
+    const a = $("app").getBoundingClientRect(), b = $("board").getBoundingClientRect(), FR = frameW(), W = innerWidth, H = innerHeight;
+    if (!b.width) return;
+    let floor = SHORT.matches ? H * .7 : b.top + b.height * .62;
+    const cr = document.querySelector(".controls").getBoundingClientRect();
     if (bedH) {
-      const bwid = Math.round(b.width), key = bwid + "x" + bedH + bubble + lfFloor;
+      const bwid = Math.round(b.width), key = TH.id + bwid + "x" + bedH + bubble + lfFloor;
       if (key !== bedKey) { bedKey = key; BED.innerHTML = TH.room.bed(bwid, bedH, bubble, lfFloor); }
-      const bd = BED.getBoundingClientRect(), top = b.bottom - 24;
-      DROP.style.cssText = `left:${(b.left - a.left).toFixed(1)}px;width:${b.width.toFixed(1)}px;top:${(top - a.top).toFixed(1)}px;height:${Math.max(0, bd.top - top + 3).toFixed(1)}px`;
-      floor = bd.top + Math.min(16, bedH * .2);
-      // the drape's one row of appliqué: only in the free band between the board and the buttons
-      const c = $("controls") || document.querySelector(".controls"), cr = c.getBoundingClientRect(), free = cr.top - b.bottom - 6;
-      DROP.style.setProperty("--band", (free >= 16 ? 18 : 0) + "px"); DROP.style.setProperty("--band-top", Math.max(0, (free - 18) / 2 + 3).toFixed(1) + "px");
-      if (bubble) {   // the tip, as the monster's speech bubble: clear of the home bar at the very bottom
-        const g = TH.room.bedGeom(bwid, bedH, true), left = b.left + g.mx + (lfFloor ? (LF.DX + 15) : 37) * g.k + 13, right = b.right - g.leg - 5;
+      const bd = BED.getBoundingClientRect();
+      floor = bd.top;
+      if (bubble) {   // the tip, as the lurker's speech bubble: clear of the home bar at the very bottom
+        const g = TH.room.bedGeom(bwid, bedH, true), off = g.bubbleOff ? g.bubbleOff(!!lfFloor) : (lfFloor ? (LF.DX + 15) : 37) * g.k;
+        const left = b.left + g.mx + off + 13, right = b.right - g.leg - 5;
         const bottom = bd.bottom - (padBottom >= 20 ? 19 : 8), topB = Math.min(bd.top + g.gy + 3, bottom - 52);
         $("hint").style.cssText = `left:${(left - a.left).toFixed(1)}px;width:${(right - left).toFixed(1)}px;top:${(topB - a.top).toFixed(1)}px;height:${(bottom - topB).toFixed(1)}px`;
         fitTip();
       }
     }
     document.documentElement.style.setProperty("--floor-y", Math.round(floor) + "px");
-    // the headboard fills the space between whatever sits above the board and the board's top edge (never over it);
-    // its two posts may rise higher at the corners, where nothing sits above them
-    let lim = a.top + 8, plim = a.top + 8;
-    for (const e of document.querySelectorAll(".hf-plate, .hf-orn, .hf-btn, .hs-strip .hs-chip, .optrow")) { const r = e.getBoundingClientRect();
-      if (!r.height || r.bottom > b.top + 1) continue;
-      if (r.right > b.left && r.left < b.right) lim = Math.max(lim, r.bottom);
-      if ((r.right > b.left && r.left < b.left + 24) || (r.left < b.right && r.right > b.right - 24)) plim = Math.max(plim, r.bottom); }
-    const cap = TABLET.matches ? 96 : 66, hh = Math.round(Math.min(cap, b.top - lim - 4)), ph = Math.round(Math.max(hh, Math.min(cap, hh + 44, b.top - plim - 14)));
-    const hw = Math.round(b.width), hk = hw + "x" + hh + "x" + ph;
-    if (hk !== headKey) { headKey = hk; HEAD.innerHTML = TH.room.headboard(hw, hh, ph); }
-    const hTop = Math.max(hh, hh < 34 ? ph : hh);
-    // the fireflies on the wall keep well clear of every button, pill, word and the bed (they drift a few px)
-    const ui = [...document.querySelectorAll(".hf-plate, .hf-orn, .hf-btn, .tab, .optrow .lb, .hs-chip, .btn, .hint, .wallart svg, #board")].map(e => e.getBoundingClientRect()).filter(r => r.width);
+    // the wall round the board, and what sits on it
+    const fw = Math.round(b.width) + 2 * FR, fk = TH.id + fw + "x" + FR;
+    if (fk !== frameKey) { frameKey = fk; FRAME.innerHTML = TH.room.frame(fw, FR); FOVER.innerHTML = TH.room.frameOver(fw, FR); }
+    const fl = (b.left - a.left - FR).toFixed(1), ft = (b.top - a.top - FR).toFixed(1);
+    FRAME.style.cssText = FOVER.style.cssText = `left:${fl}px;top:${ft}px`;
+    // the moon, in the free space left of the size row (hidden where there is none)
+    const sr = $("sizes").getBoundingClientRect(), free = sr.left - 6, mw = Math.min(TABLET.matches ? 92 : 70, free - 10);
+    let moonX = null;
+    if (mw >= 44 && sr.width) { const mh = mw * 62 / 96, ml = Math.max(4, (free - mw) / 2 + 2);
+      MOONEL.style.cssText = `left:${ml.toFixed(1)}px;top:${(sr.top + sr.height / 2 - mh / 2).toFixed(1)}px;width:${mw.toFixed(1)}px;height:${mh.toFixed(1)}px`;
+      moonX = ml + mw * .57;
+    } else MOONEL.style.cssText = "display:none";
+    if (!MOONEL.firstChild || MOONEL.dataset.t !== TH.id) { MOONEL.innerHTML = TH.room.moonArt(); MOONEL.dataset.t = TH.id; }
+    // the churchyard (or swamp): its ground where the buttons stand (or just above the crypt beside the board on an
+    // iPad on its side), down to the crypt's top; the board hides whatever reaches up behind it
+    const k = Math.max(.85, Math.min(1.6, W / 390));
+    const bottom = bedH ? floor : H;
+    const below = cr.top > b.bottom - 4 && cr.top < bottom;
+    let base = below ? cr.top + 6 : Math.min(bottom - 14, b.bottom + 54 * k);
+    base = Math.min(base, bottom - 14);
+    const gy = Math.round(bottom - base), yh = Math.round(gy + 128 * k), yk = [TH.id, W, yh, gy, k.toFixed(2), moonX == null ? "" : Math.round(moonX)].join();
+    if (yk !== yardKey) { yardKey = yk; YARD.innerHTML = TH.room.yard(W, yh, k, gy, moonX); }
+    YARD.style.cssText = `top:${(bottom - yh).toFixed(1)}px`;
+    const tk = TH.id + W;
+    if (tk !== topKey) { topKey = tk; TOPEL.innerHTML = TH.room.top ? TH.room.top(W, Math.max(.9, Math.min(1.5, W / 390))) : ""; }
+    // the crows (or fireflies) on the sky keep well clear of every button, pill, word and the board (they drift a few px)
+    const ui = [...document.querySelectorAll(".hf-plate, .hf-orn, .hf-btn, .tab, .theme-seg, .hs-chip, .btn, .hint, .wallart svg, .moon, .bframe")].map(e => e.getBoundingClientRect()).filter(r => r.width);
     for (const f of document.querySelectorAll(".room .ff")) { f.style.visibility = ""; const r = f.getBoundingClientRect(); if (!r.width) continue;
-      if (ui.some(u => r.right + 22 > u.left && r.left - 22 < u.right && r.bottom + 22 > u.top && r.top - 22 < u.bottom) || r.top + 22 > parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--floor-y"))) f.style.visibility = "hidden"; }
-    HEAD.style.cssText = `left:${(b.left - a.left).toFixed(1)}px;top:${(b.top - a.top - hTop).toFixed(1)}px`;
+      if (ui.some(u => r.right + 18 > u.left && r.left - 18 < u.right && r.bottom + 18 > u.top && r.top - 18 < u.bottom) || r.bottom + 10 > bottom - yh + 40 * k) f.style.visibility = "hidden"; }
   }
   window.addEventListener("resize", fitBoard);
   if (window.ResizeObserver) new ResizeObserver(fitBoard).observe($("board-wrap"));
@@ -328,55 +305,20 @@
   // words now say what a dot really means: "no twin across the eye", not "wrong square".
   const broken = k => { const d = own[k]; if (d < 0) return false; const m = X.mirror(P, k, d); return m < 0 || (own[m] >= 0 && own[m] !== d); };
 
-  // The blob walls round every monster's squares, as one path (w), the quilt-coloured corner nicks and the wobbly
-  // hems: `at(c, r)` is a square's monster (-1 empty, -2 off the board). Used by the board and the How to play
-  // pictures; `allSides` also walls the board's own edge (for a picture that spins).
-  function blobWalls(n, at, grown, R, fillOf, allSides) {
-    const f = v => +v.toFixed(2);
-    let w = "", nick = "", hems = "";
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-      const k = r * n + c, d = at(c, r);
-      if (d < 0) continue;
-      const x = c * U, y = r * U, T = at(c, r - 1) !== d, B = at(c, r + 1) !== d, L = at(c - 1, r) !== d, Rt = at(c + 1, r) !== d;
-      const rt = grown[d] ? R.r : R.top, rb = R.r;
-      const tl = T && L ? rt : 0, tr = T && Rt ? rt : 0, br = B && Rt ? rb : 0, bl = B && L ? rb : 0;
-      if (tl) { nick += `M${x} ${y}h${tl}a${tl} ${tl} 0 0 0 ${-tl} ${tl}Z`; w += `M${x} ${f(y + tl)}a${tl} ${tl} 0 0 1 ${tl} ${-tl}`; }
-      if (tr) { nick += `M${x + U} ${y}v${tr}a${tr} ${tr} 0 0 0 ${-tr} ${-tr}Z`; w += `M${f(x + U - tr)} ${y}a${tr} ${tr} 0 0 1 ${tr} ${tr}`; }
-      if (br) { nick += `M${x + U} ${y + U}h${-br}a${br} ${br} 0 0 0 ${br} ${-br}Z`; w += `M${x + U} ${f(y + U - br)}a${br} ${br} 0 0 1 ${-br} ${br}`; }
-      if (bl) { nick += `M${x} ${y + U}v${-bl}a${bl} ${bl} 0 0 0 ${bl} ${bl}Z`; w += `M${f(x + bl)} ${y + U}a${bl} ${bl} 0 0 1 ${-bl} ${-bl}`; }
-      if (T && (allSides || r > 0)) w += `M${f(x + tl)} ${y}H${f(x + U - tr)}`;
-      if (L && (allSides || c > 0)) w += `M${x} ${f(y + tl)}V${f(y + U - bl)}`;
-      if (Rt && (allSides || c < n - 1)) w += `M${x + U} ${f(y + tr)}V${f(y + U - br)}`;
-      if (B && (allSides || r < n - 1)) {
-        if (R.hem && r < n - 1 && at(c, r + 1) === -1) {
-          const q = f((U - bl - br) / 4), wave = `M${f(x + bl)} ${y + U}q${q} ${R.hem * 2} ${q * 2} 0q${q} ${R.hem * 2} ${q * 2} 0`;
-          w += wave; hems += `<path d="${wave}Z" fill="${fillOf[k]}"/>`;
-        } else w += `M${f(x + bl)} ${y + U}H${f(x + U - br)}`;
-      }
-    }
-    return { w, nick, hems };
-  }
-
   function renderAll() {
     const { fin, unsure, ready } = finished();
-    const fillOf = new Array(n * n);
-    for (let k = 0; k < n * n; k++) {
-      const d = own[k];
-      el.cell[k].style.fill = fillOf[k] = d < 0 ? "" : done ? `url(#tx-${col[d]}-${tex[d]})` : fin[d] ? TH.colours[col[d]].fill : TH.colours[col[d]].light;
-      el.bad[k].setAttribute("opacity", S.opts.mistakes && !done && broken(k) ? "1" : "0");
-    }
-    // Walls round every monster's squares (wherever the neighbour is another monster or still empty), drawn as a
-    // blob: outer corners are rounded, a monster that hasn't been grown yet has a domed head, and a bottom edge
-    // over an empty square gets a wobbly hem. Shape only, and only from the squares painted so far: nothing here
-    // looks at the answer. Corners show the quilt underneath (.nick); hems are painted in the monster's colour.
-    const grown = new Array(P.dots.length).fill(false);
-    for (let i = 0; i < n * n; i++) if (own[i] >= 0 && coreOf[i] < 0) grown[own[i]] = true;
-    const { w, nick, hems } = blobWalls(n, (c, r) => c < 0 || r < 0 || c >= n || r >= n ? -2 : own[r * n + c], grown, ROUND[tier], fillOf);
-    el.walls.setAttribute("d", w);
-    el.nicks.setAttribute("d", nick);
-    el.hems.innerHTML = hems;
-    el.face.forEach((f, d) => { f.classList.toggle("on", done || fin[d]); f.classList.toggle("unsure", !done && !fin[d] && unsure[d]); });
-    el.skin.forEach((k, d) => { if (k) k.style.fill = done || fin[d] ? TH.colours[col[d]].fill : TH.colours[col[d]].light; });
+    for (let k = 0; k < n * n; k++) el.bad[k].setAttribute("opacity", S.opts.mistakes && !done && broken(k) ? "1" : "0");
+    drawBodies(fin);
+    el.face.forEach((f, d) => {
+      const full = done || fin[d], sp = specOf(d);
+      f.classList.toggle("on", full); f.classList.toggle("unsure", !full && unsure[d]);
+      if (f._full !== full) {   // a finished monster's eyelids, brow and marks take its own colour
+        f._full = full;
+        el.marks[d].innerHTML = TH.marksSvg(sp, full);
+        el.skins[d].forEach(s => { s.style.fill = full ? sp.fill : sp.light; });
+        if (el.brow[d]) el.brow[d].style.fill = full ? sp.deep : sp.fill;
+      }
+    });
     const left = own.reduce((a, v) => a + (v < 0 ? 1 : 0), 0);
     $("svg").setAttribute("aria-label", `Puzzle board, ${n} by ${n}, with ${P.dots.length} monsters. ${left} squares still to fill.`);
     $("undo-btn").disabled = !hist.length || done;
@@ -487,7 +429,7 @@
   function look(p) {
     el.eye.forEach((e, d) => {
       let dx = 0, dy = 0;
-      if (p) { const [x, y] = eyeXY(d); dx = p.x - x; dy = p.y - y; const L = Math.hypot(dx, dy) || 1, s = Math.min(1, L / 6) * TH.eyes[eyeOf[d]].look / L; dx *= s; dy *= s; }
+      if (p) { const [x, y] = eyeXY(d); dx = p.x - x; dy = p.y - y; const L = Math.hypot(dx, dy) || 1, s = Math.min(1, L / 6) * TH.eyes[col[d] % TH.eyes.length].look / L; dx *= s; dy *= s; }
       el.look[d].style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`;
     });
   }
@@ -655,24 +597,29 @@
     el.eye.forEach(e => e.classList.remove("sel", "pick", "hop"));
     el.face.forEach(g => g.classList.remove("hop", "yawn"));
     const D = P.dots.length;
-    // each monster puts on its own fur, scales or stripes, one after another
+    // each monster's fur, scales or stripes pop again, one after another
     const order = [...Array(D).keys()].sort((a, b) => (P.dots[a].y + P.dots[a].x) - (P.dots[b].y + P.dots[b].x));
     const dress = d => {
-      for (let k = 0; k < n * n; k++) if (own[k] === d) el.cell[k].style.fill = `url(#tx-${col[d]}-${tex[d]})`;
+      if (undressed.delete(d)) { popAt.set(d, performance.now()); drawBodies(null); }
       el.face[d].classList.add("on");
       if (!instant && !reduced()) { const e = el.eye[d]; e.classList.remove("cheer"); void e.getBBox(); e.classList.add("cheer"); }
     };
     stopWinShow();
     const show = !instant && !reduced();
-    if (!show) { renderAll(); order.forEach(dress); }
+    if (!show) { undressed.clear(); renderAll(); order.forEach(dress); }
     else {
       // paint the finished look over the light tints step by step
       const was = done; done = false; renderAll(); done = was;
+      P.dots.forEach((_, d) => undressed.add(d));
       winShow = { timers: [], skip: null };
+      // the scenery cheers too (art only): the lanterns flare and the mist rolls back, or the fireflies rise and the
+      // moon's reflection ripples, for the same 2 s as the monsters' stomp
+      document.body.classList.remove("winfx"); void document.body.offsetWidth; document.body.classList.add("winfx");
+      winShow.timers.push(setTimeout(() => document.body.classList.remove("winfx"), 2100));
       // the dressing-up takes the same time on every size (as the busiest 5x5 board): more monsters dress quicker
       const STEP = D > 1 ? Math.min(120, 720 / (D - 1)) : 0;
       order.forEach((d, i) => winShow.timers.push(setTimeout(() => dress(d), STEP * i)));
-      winShow.timers.push(setTimeout(renderAll, STEP * (D - 1) + 140));
+      winShow.timers.push(setTimeout(() => { undressed.clear(); renderAll(); }, STEP * (D - 1) + 140));
       // and they all react together, in time with Monster Stomp: a chomp on each of its three stomps, a big open
       // mouth for its roar, wings flapping all the while; then they rest (about 1.8 s, a hair apart)
       el.face.forEach((f, d) => { f.classList.remove("react"); f.style.setProperty("--rd", `${(hashStr(`r-${d}`) % 5) * 12}ms`); });
@@ -709,7 +656,8 @@
       if (performance.now() - t0 < GRACE) return;
       ev.preventDefault(); ev.stopPropagation();
       winShow.timers.forEach(clearTimeout);
-      renderAll();   // done is set, so every square gets its finished texture
+      undressed.clear(); document.body.classList.remove("winfx");
+      popAt.clear(); renderAll();   // done is set, so every monster shows its hide, no pops left
       el.face.forEach(f => { f.classList.add("on"); f.classList.remove("react"); });
       if (ev.type === "pointerdown" || ev.key === " " || ev.key === "Enter") swallowClick();
       toCard();
@@ -812,7 +760,7 @@
   // puffs, then the card comes up (about 4 s). A different find each win, in turn; the save remembers which have been
   // found (S.lf). Without the bed (short screens) he peeks up from the bottom edge with it instead; with reduced
   // motion he simply fades in and out holding it. A tap skips straight to the card, as before.
-  const LF = TH.room.lf, NS_SVG = "http://www.w3.org/2000/svg";
+  let LF = TH.room.lf; const NS_SVG = "http://www.w3.org/2000/svg";
   let lfRun = null, lfFloor = null;
   function pickFind() {
     if (!isObj(S.lf)) S.lf = { n: 0, found: {} };
@@ -970,10 +918,12 @@
   }
   function lfSay(run) {
     if (run.said) return; run.said = true;
-    say(run.bed ? `Found it: ${run.find.name}! It's by the bed for you.` : `Found it: ${run.find.name}!`, 9000);
+    say(run.bed ? `Found it: ${run.find.name}! It's ${TH.id === "bayou" ? "on the dock" : "by the crypt"} for you.` : `Found it: ${run.find.name}!`, 9000);
   }
   function stopWinShow() {
     lfStop(false);
+    document.body.classList.remove("winfx");
+    undressed.clear();
     if (!winShow) return;
     winShow.timers.forEach(clearTimeout);
     if (winShow.chip) winShow.chip.remove();
@@ -1052,42 +1002,37 @@
   // A little board: n squares a side; mons: { eye: [x, y] in half squares like P.dots, cells: extra [c, r] squares,
   // col, look (eye style), fin (filled in), lift (raise the mouth clear of the edge), face ("on" smiles, "unsure" wobbles), mouth, sel (chosen) };
   // dots: [c, r] squares with a pink dot; over: extra drawing (rings, lines); spin: { angle, x, y } turns the monster.
-  const HR = { r: 1.8, top: 4.2, hem: .55 };
+  const MH = 3;   // the help pictures keep a little margin, so features at the edge still show
   const cen = (c, r) => [c * U + U / 2, r * U + U / 2];
+  let miniN = 0;
   function miniBoard(b) {
-    const N = b.n, W = N * U, own = new Array(N * N).fill(-1), fillOf = new Array(N * N).fill(""), grown = [];
+    const N = b.n, W = N * U, cells = b.mons.map(() => []), own = new Array(N * N).fill(-1);
     b.mons.forEach((m, d) => {
       const [ex, ey] = m.eye, core = new Set();
       for (const c of new Set([Math.floor((ex - 1) / 2), Math.ceil((ex - 1) / 2)]))
         for (const r of new Set([Math.floor((ey - 1) / 2), Math.ceil((ey - 1) / 2)])) core.add(r * N + c);
-      const tint = TH.colours[m.col][m.fin ? "fill" : "light"];
-      [...core, ...(m.cells || []).map(([c, r]) => r * N + c)].forEach(k => { own[k] = d; fillOf[k] = tint; });
-      grown[d] = (m.cells || []).some(([c, r]) => !core.has(r * N + c));
+      [...core, ...(m.cells || []).map(([c, r]) => r * N + c)].forEach(k => { if (own[k] < 0) { own[k] = d; cells[d].push([k % N, Math.floor(k / N)]); } });
     });
-    const at = (c, r) => c < 0 || r < 0 || c >= N || r >= N ? -2 : own[r * N + c];
-    const { w, nick, hems } = blobWalls(N, at, grown, b.spin ? Object.assign({}, HR, { hem: 0 }) : HR, fillOf, !!b.spin);
-    let cells = "", grid = "", faces = "", eyes = "", dots = "";
-    own.forEach((d, k) => { if (d >= 0) cells += `<rect x="${(k % N) * U}" y="${Math.floor(k / N) * U}" width="${U + .05}" height="${U + .05}" fill="${fillOf[k]}"/>`; });
-    for (let i = 1; i < N; i++) grid += `M${i * U} 0V${W}M0 ${i * U}H${W}`;
+    const boxes = b.mons.map(m => TH.faceBox({ x: m.eye[0], y: m.eye[1] }, U, 0, 0));
+    let grid = "", bodies = "", over = "", faces = "", eyes = "", dots = "";
+    for (let i = 1; i < N; i++) grid += `M${i * U} .6V${W - .6}M.6 ${i * U}H${W - .6}`;
     (b.dots || []).forEach(([c, r]) => { const [x, y] = cen(c, r); dots += `<circle class="bad" cx="${x}" cy="${y}" r="1"/>`; });
     b.mons.forEach((m, d) => {
-      const x = m.eye[0] * U / 2, y = m.eye[1] * U / 2, C = TH.colours[m.col];
-      if (m.face) {
-        const mo = TH.mouths[m.mouth || 0];
-        faces += `<g class="face ${m.face}" transform="translate(${x} ${y})"><g class="fin"><ellipse class="cheek" cx="-3.2" cy="2.5" rx="1.05" ry=".65"/><ellipse class="cheek" cx="3.2" cy="2.5" rx="1.05" ry=".65"/><g transform="translate(0 ${m.lift ? -mo.lift : 0})"><g class="shut">${mo.svg}</g></g></g>${HMM}</g>`;
-      }
-      eyes += `<g class="eye${m.sel ? " sel" : ""}" transform="translate(${x} ${y})"><circle class="selring" r="3.7"/><g class="lid" style="animation-delay:${-d * 1.7}s">${TH.eyes[m.look || 0].svg({ fill: m.fin ? C.fill : C.light })}</g></g>`;
+      const x = m.eye[0] * U / 2, y = m.eye[1] * U / 2, sp = TH.species[m.col % TH.species.length], full = !!m.fin;
+      const r = TH.creature(sp, cells[d], { x: m.eye[0], y: m.eye[1] }, U, 0, 0, full, boxes.filter((_, j) => j !== d), { id: `mh${++miniN}` });
+      bodies += r.body; over += r.over;
+      faces += `<g class="face ${m.face || ""}" transform="translate(${x} ${y})"><g class="marks">${TH.marksSvg(sp, full)}</g><g class="fin"><g class="shut">${TH.mouthSvg(sp)}</g></g><g class="mute">${TH.shutSvg(sp)}</g>${HMM}</g>`;
+      eyes += `<g class="eye${m.sel ? " sel" : ""}" transform="translate(${x} ${y})"><circle class="selring" r="3.7"/><g class="lid" style="animation-delay:${-d * 1.7}s">${TH.eyesSvg(sp, full ? sp.fill : sp.light, full ? sp.deep : sp.fill)}</g></g>`;
     });
     const rot = b.spin ? ` transform="rotate(${b.spin.angle} ${b.spin.x} ${b.spin.y})"` : "";
-    return `<svg class="hb-svg" viewBox="${-M} ${-M} ${W + 2 * M} ${W + 2 * M}"><rect class="frame" x="${-M}" y="${-M}" width="${W + 2 * M}" height="${W + 2 * M}"/>`
-      + `<rect width="${W}" height="${W}" style="fill:var(--ground)"/><g class="spin"${rot}>${cells}</g><path class="grid" d="${grid}"/>`
-      + `<g class="spin"${rot}><path class="nick" d="${nick}"/>${hems}${dots}<path class="walls" d="${w}"/></g>`
-      + `<rect class="edge" width="${W}" height="${W}"/>${b.over || ""}${faces}<g class="spin"${rot}>${eyes}</g></svg>`;
+    return `<svg class="hb-svg" viewBox="${-MH} ${-MH} ${W + 2 * MH} ${W + 2 * MH}"><rect class="frame" x="${-MH}" y="${-MH}" width="${W + 2 * MH}" height="${W + 2 * MH}"/>`
+      + `<rect width="${W}" height="${W}" class="field"/><path class="grid" d="${grid}"/>`
+      + `<g class="spin"${rot}>${bodies}${over}${dots}</g>${b.over || ""}<g class="spin"${rot}>${faces}${eyes}</g></svg>`;
   }
   // a ring round a square, and a line from one square's middle to another point (through the eye)
   const ring = (c, r) => `<rect class="how-ring" x="${c * U + 1.5}" y="${r * U + 1.5}" width="${U - 3}" height="${U - 3}" rx="2"/>`;
   const link = (a, b) => `<path class="how-link" d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}"/>`;
-  const HAND = `<g transform="rotate(-28)"><rect x="-1.9" y="-.4" width="3.8" height="11" rx="1.9" fill="#fffdf8" stroke="${TH.outline}" stroke-width=".55"/><path d="M-.9 1.1h1.8" stroke="${TH.outline}" stroke-width=".35" stroke-linecap="round" opacity=".5"/></g>`;
+  const HAND = `<g transform="rotate(-28)"><rect x="-1.9" y="-.4" width="3.8" height="11" rx="1.9" fill="#fffdf8" stroke="#2a2034" stroke-width=".55"/><path d="M-.9 1.1h1.8" stroke="#2a2034" stroke-width=".35" stroke-linecap="round" opacity=".5"/></g>`;
 
   // page 1: the little 4x4 from the old help, its monsters growing in turn (the two one-square ones smile from the start)
   const GOAL = [   // eye, squares beyond the eye's own, colour, eye style, mouth, when it is grown (0: ready-made)
@@ -1105,7 +1050,7 @@
     over: pair < 0 ? "" : PAIRS[pair].map(([c, r]) => ring(c, r)).join("") + link(cen(...PAIRS[pair][0]), cen(...PAIRS[pair][1])) });
   // page 4: a monster takes a square whose twin is another monster's, then grows down to one whose twin would be off the board
   const DOTS = [{ cells: [], dots: [] }, { cells: [[1, 1]], dots: [[1, 1]], over: ring(3, 1) + link(cen(1, 1), cen(3, 1)) },
-    { cells: [[1, 1], [2, 2], [2, 3]], dots: [[1, 1], [2, 3]], over: ring(3, 1) + link(cen(1, 1), cen(3, 1)) + link(cen(2, 3), [25, -M + .9]) }];
+    { cells: [[1, 1], [2, 2], [2, 3]], dots: [[1, 1], [2, 3]], over: ring(3, 1) + link(cen(1, 1), cen(3, 1)) + link(cen(2, 3), [25, -MH + .9]) }];
   const dotsBoard = f => ({ n: 4, dots: DOTS[f].dots, over: DOTS[f].over,
     mons: [{ eye: [5, 3], cells: DOTS[f].cells, col: 0, look: 0 }, { eye: [7, 2], cells: [], col: 3, look: 2 }] });
   // page 6: a pointer taps an eye, drags out two squares, taps one more, then taps one to clear it
@@ -1157,7 +1102,7 @@
     const pg = PAGES[page], figs = pg.figs(frame);
     if (fresh) {
       stageEl.innerHTML = `<div class="how-figs n${figs.length}">` + figs.map(f => `<figure class="hb-fig"><div class="hb">${miniBoard(f.b)}`
-        + (pg.hand ? `<svg class="hb-hand" viewBox="${-M} ${-M} ${f.b.n * U + 2 * M} ${f.b.n * U + 2 * M}"><g class="hand">${HAND}</g></svg>` : "")
+        + (pg.hand ? `<svg class="hb-hand" viewBox="${-MH} ${-MH} ${f.b.n * U + 2 * MH} ${f.b.n * U + 2 * MH}"><g class="hand">${HAND}</g></svg>` : "")
         + `</div><figcaption></figcaption></figure>`).join("") + `</div>`;
     }
     stageEl.querySelectorAll(".hb-fig").forEach((fig, i) => {
@@ -1215,15 +1160,46 @@
   $("opt-mistakes").addEventListener("change", e => { S.opts.mistakes = e.target.checked; save(); renderAll(); });
   $("opt-mirror").addEventListener("change", e => { S.opts.mirror = e.target.checked; save(); });
 
-  // ---------- the bedroom: wall art, the monster under the bed, a lost sock, a sleepy yawn ----------
+  // ---------- the scenery: the wall art, the monster under things, a lost sock, a sleepy yawn ----------
   let family = null, hung;
   function hangArt() {
-    const key = family ? family.join() : "";
+    const key = TH.id + (family ? family.join() : "");
     if (key === hung) return; hung = key;
-    document.querySelectorAll(".wallart").forEach(a => { a.innerHTML = TH.room.windowArt() + TH.room.portrait(family); });
+    document.querySelectorAll(".wallart").forEach(a => { a.innerHTML = TH.room.moonArt() + TH.room.portrait(family); });
   }
-  $("floor").innerHTML = TH.room.prints();
-  document.querySelector(".room").insertAdjacentHTML("beforeend", TH.room.fireflies());
+  // ---------- the two looks (house rule "Theme toggles", 2026-12-31) ----------
+  // The two-way pill at the right end of the size row: Lantern Graveyard (the default, and always the first visit)
+  // or Firefly Bayou, remembered in this game's own save. Switching keeps the puzzle; only the art changes.
+  function applyTheme() {
+    TH = THEMES[S.theme] || THEMES[THEMES.DEFAULT]; LF = TH.room.lf;
+    const root = document.documentElement;
+    root.dataset.theme = TH.id;
+    for (const k in TH.css) root.style.setProperty(k, TH.css[k]);
+    const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = TH.sky;
+    document.title = `${TH.name} · ${TH.tag}`;
+    $("game-name").textContent = TH.name; $("game-tag").textContent = TH.tag;
+    $("ornament").innerHTML = TH.ornament(); $("r-art").innerHTML = TH.ribbonArt(); $("favicon").href = TH.favicon;
+    document.querySelectorAll("#theme-seg button").forEach(b => b.setAttribute("aria-checked", String(b.dataset.theme === TH.id)));
+    document.querySelectorAll(".room .ff").forEach(e => e.remove());
+    ROOM.insertAdjacentHTML("beforeend", TH.room.decor());
+    hangArt();
+  }
+  document.querySelectorAll("#theme-seg button").forEach(b => {
+    const th = THEMES[b.dataset.theme]; if (th) b.innerHTML = th.icon;
+    b.addEventListener("click", () => {
+      if (b.dataset.theme === S.theme || !THEMES[b.dataset.theme]) return;
+      SND.tap(); stopWinShow(); stopEyeRain();
+      S.theme = b.dataset.theme; save(); applyTheme();
+      if (G) { buildBoard(); renderAll(); if (done) $("board").classList.add("won"); look(null); if (sel >= 0) select(sel); }
+      fitBoard();
+    });
+  });
+  $("theme-seg").addEventListener("keydown", ev => {   // the arrow keys move between the two, as a radio group does
+    if (!/^Arrow(Left|Right|Up|Down)$/.test(ev.key)) return; ev.preventDefault();
+    const bs = [...document.querySelectorAll("#theme-seg button")], i = bs.findIndex(b => b.dataset.theme === S.theme), nb = bs[(i + 1) % bs.length];
+    nb.click(); nb.focus();
+  });
+  applyTheme();
   // its one big eye follows your finger, wherever it is on the screen
   // looking up (your finger is nearly always above him), his sly lids lift and the pupils rise a little less, so
   // they stay in the open part of the eye instead of sliding up under the lids

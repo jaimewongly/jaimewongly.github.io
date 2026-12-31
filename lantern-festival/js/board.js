@@ -25,9 +25,13 @@
     build() {
       const { n, cells } = this.p, svg = this.svg;
       svg.innerHTML = '';
-      svg.classList.add('lfboard'); svg.classList.remove('dusk');
+      svg.classList.add('lfboard'); svg.classList.remove('dusk', 'mwin');
       svg.setAttribute('viewBox', `${-PAD} ${-PAD} ${n + 2 * PAD} ${n + 2 * PAD}`);
       svg.appendChild(el('rect', { x: -PAD, y: -PAD, width: n + 2 * PAD, height: n + 2 * PAD, rx: 0.42, class: 'panel' }));
+      // the spooky look (js/manor.js) adds a carved wood rim; the festival adds nothing here
+      const rim = Art.panelExtra ? Art.panelExtra(n, PAD) : '';
+      if (rim) svg.appendChild(el('g', { class: 'rim' }, rim));
+      this.manor = !!rim;
       const gTiles = el('g'), gLamps = el('g', { class: 'lamps' });
       this.sq = []; this.lampEl = []; this.wallEl = []; this.lampState = [];
       const G = Art.GEO, h = 0.5 - G.gap;
@@ -36,12 +40,15 @@
         if (cells[i] === Akari.WHITE) {
           const g = el('g', { class: 'sq', transform: tf, 'data-i': i });
           g.appendChild(el('rect', { class: 'tile', x: -h, y: -h, width: 2 * h, height: 2 * h, rx: G.rx }));
+          // manor only: the rug's diamond and, on some squares, a faint ghost (drawn under the dot)
+          const ex = this.manor ? Art.tileExtra(r, c) : '';
+          if (ex) { g.insertAdjacentHTML('beforeend', ex); if (g.querySelector('.ghost')) g.classList.add('haunt'); }
           g.appendChild(el('circle', { class: 'dot', r: 0.085 }));
           gTiles.appendChild(g); this.sq[i] = g;
           const lg = el('g', { class: 'lamp', transform: tf }); gLamps.appendChild(lg); this.lampEl[i] = lg;
         } else {
           const g = el('g', { class: 'wall', transform: tf, 'data-i': i });
-          g.innerHTML = Art.wall(cells[i] <= 4 ? cells[i] : null, '', { sw: this.sw });
+          g.innerHTML = Art.wall(cells[i] <= 4 ? cells[i] : null, '', { sw: this.sw, i, n });
           gTiles.appendChild(g); this.wallEl[i] = g; this.wallEl[i]._st = '';
         }
       }
@@ -76,6 +83,11 @@
             this.prevLit[i] = lit ? 1 : 0;
           }
           g.classList.toggle('dotted', !!this.dots[i] && !this.lamps[i]);
+          if (this.manor && !lit) {
+            // a ghost next to a lit square squeezes its eyes shut
+            const r = (i / n) | 0, c = i % n, on = (j) => res.lit[j] > 0 && cells[j] === Akari.WHITE;
+            g.classList.toggle('shy', (r > 0 && on(i - n)) || (r < n - 1 && on(i + n)) || (c > 0 && on(i - 1)) || (c < n - 1 && on(i + 1)));
+          }
           const lg = this.lampEl[i];
           const st = !this.lamps[i] ? '' : this.joy ? 'joy' : (this.marks && res.conflict[i]) ? 'oops' : 'lit';
           if (st !== (this.lampState[i] || '')) {
@@ -100,9 +112,9 @@
         } else if (this.wallEl[i] && cells[i] <= 4) {
           const ws = this.marks || this.joy ? (res.wall[i] === 'short' ? '' : res.wall[i]) : '';
           const shown = cells[i] === 0 && ws === 'ok' ? '' : ws;
-          if (shown !== this.wallEl[i]._st) { this.wallEl[i]._st = shown; this.wallEl[i].innerHTML = Art.wall(cells[i], shown, { sw: this.sw }); }
+          if (shown !== this.wallEl[i]._st) { this.wallEl[i]._st = shown; this.wallEl[i].innerHTML = Art.wall(cells[i], shown, { sw: this.sw, i, n }); }
         } else if (this.wallEl[i] && this.wallEl[i]._st === null) {
-          this.wallEl[i]._st = ''; this.wallEl[i].innerHTML = Art.wall(null, '', { sw: this.sw });
+          this.wallEl[i]._st = ''; this.wallEl[i].innerHTML = Art.wall(null, '', { sw: this.sw, i, n });
         }
       }
       return res;
@@ -110,7 +122,7 @@
 
     /* a lantern's drawing; after the win the board is at dusk and each lantern glows */
     lampArt(st) {
-      return this.dusk ? Art.lanternGlow() + Art.lantern(st, { sw: this.sw, glow: false }) : Art.lantern(st, { sw: this.sw });
+      return this.dusk && !this.manor ? Art.lanternGlow() + Art.lantern(st, { sw: this.sw, glow: false }) : Art.lantern(st, { sw: this.sw });
     }
 
     setCursor(i) {
