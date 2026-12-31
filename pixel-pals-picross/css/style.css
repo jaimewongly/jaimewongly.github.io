@@ -13,7 +13,7 @@ button { font-family: inherit; }
 
 /* house frame: Pixel Pals pink, a little pixel heart on the plate's corner */
 .hf { --hf-title: #ec5f86; --hf-shadow: #e8c9b6; --hf-size-tight: 22px; }
-.hf .hf-orn { left: auto; right: -14px; top: -15px; width: 30px; height: 30px; }
+.hf .hf-orn { left: -14px; right: auto; top: -15px;   /* house rule: on the LEFT of the plate */ width: 30px; height: 30px; }
 .hf .hf-orn svg { animation: hf-bob 2.8s ease-in-out infinite; }
 .hf .hf-btn .hi { width: 23px; height: 23px; }
 
