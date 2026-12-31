@@ -541,12 +541,13 @@ window.ARCADE_GAMES = [
       return { stats: [n && `${n} of 18 delivered`], cont: n > 0 && n < 18 }; } },
   // TIDE POOLS (2026-12-29): a crab collects every shell among the rock pools and gets back to its home rock;
   // every step the tide rises one and low rocks go under (currents on Medium and Hard). Endless. Saves in tide-pools-v1:
-  // stats = { "<size>-<diff>": { solved, par } } (par = home in the fewest steps), games = the beach in play for each
+  // stats = { "<size>-<diff>": { solved, par } } (par = home in the fewest steps; no longer shown since 2026-12-30, no
+  // scoring), games = the beach in play for each
   // size and difficulty (path = the crab's steps).
   { id: "tide-pools", name: "Tide Pools", url: "/tide-pools/", img: "img/tide-pools.jpg", saves: ["tide-pools-"], blurb: "Every step the tide rises. Plan the crab's route to every shell and back home before the rocks go under.", color: "#e9d6b4", tags: ["puzzle"],
     read: (s) => { const d = s.json("tide-pools-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
-      const n = st.reduce((a, x) => a + (x.solved | 0), 0), p = st.reduce((a, x) => a + (x.par | 0), 0);
-      return { stats: [n && `${n} beach${n === 1 ? "" : "es"} cleared`, p && `${p} on par`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.path) && g.path.length > 0) }; } },
+      const n = st.reduce((a, x) => a + (x.solved | 0), 0);
+      return { stats: [n && `${n} beach${n === 1 ? "" : "es"} cleared`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.path) && g.path.length > 0) }; } },
   // SNAIL MAIL (2026-12-29): tilt the garden after the rain and every snail slides at once, until it bumps into something;
   // get each one onto its own mailbox, and Camel the postman brings the letters. Endless. Saves in snail-mail-v1: stats =
   // { "<size>-<diff>": { solved, perfect } } (perfect = on par; no longer shown since 2026-12-30, no scoring), games = the
