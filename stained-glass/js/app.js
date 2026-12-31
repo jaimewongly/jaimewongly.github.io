@@ -353,7 +353,10 @@
     // a phone held sideways puts the board in its own column beside the controls (css), so it can use the full height
     const side = matchMedia("(orientation: landscape) and (max-height: 520px)").matches;
     const under = side && isM() && !$("tray").hidden ? $("tray").getBoundingClientRect().height + 8 : 0;   // sideways: the tray sits under the window
-    const h = side ? Math.max(200, innerHeight - top - pad - 4 - under) : Math.max(200, innerHeight - top - below - pad - 4);
+    // an iPad held sideways (2026-12-31): the controls stand in the left column (css), the window takes the height below the header
+    const wide = matchMedia("(min-width: 1000px) and (min-aspect-ratio: 5/4) and (min-height: 700px)").matches;
+    const h = wide ? Math.max(200, innerHeight - $("play-screen").getBoundingClientRect().top - scrollY - pad - 6)
+      : side ? Math.max(200, innerHeight - top - pad - 4 - under) : Math.max(200, innerHeight - top - below - pad - 4);
     const fp = ART.framePad();
     $("play-screen").style.setProperty("--board-h", Math.round(h) + "px");
     let w = h * (geo.vw + 28) / (geo.vh + 6 + fp.top + fp.bottom);

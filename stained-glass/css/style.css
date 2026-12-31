@@ -279,3 +279,15 @@ body { background: #5e3a26; }
   #play-screen.is-master > .tray { grid-column: 2; grid-row: 1 / span 4; align-self: start; margin-top: calc(var(--board-h, 300px) + 8px); justify-self: center;
     max-width: calc(100vw - 24px); }
 }
+/* an iPad held sideways (2026-12-31, like Word Square): the controls in a column on the left, the window filling the height on
+   the right (app.js fits it). Phones never reach this. */
+@media (min-width: 1000px) and (min-aspect-ratio: 5/4) and (min-height: 700px) {
+  #play-screen { display: grid; max-width: 1240px; margin: 0 auto; grid-template-columns: 500px auto; grid-template-rows: 1fr auto auto auto auto auto 1fr;
+    column-gap: 32px; row-gap: 16px; align-items: center; align-content: center; justify-content: center; }
+  #play-screen > .top { grid-column: 1; grid-row: 2; max-width: none; }
+  #play-screen > #board-wrap { grid-column: 2; grid-row: 1 / span 7; align-self: center; width: var(--fit-w, 300px); margin-block: 0; }
+  #play-screen > .hint-slot { grid-column: 1; grid-row: 3; }
+  #play-screen > .key { grid-column: 1; grid-row: 4; justify-self: center; }
+  #play-screen > .tray { grid-column: 1; grid-row: 5; justify-self: center; }
+  #play-screen > .tools { grid-column: 1; grid-row: 6; max-width: none; flex-wrap: wrap; justify-content: center; }
+}
