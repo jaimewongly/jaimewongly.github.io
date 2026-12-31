@@ -43,12 +43,12 @@
   }
 
   // Deductions anyone can make: number counts, two lines per dot, and no small closed loops.
-  // Changes st in place. Returns false if the position is impossible.
-  function propagate(T, clues, st) {
+  // Changes st in place. Returns false if the position is impossible. `rounds` stops early (a quick look ahead).
+  function propagate(T, clues, st, rounds = Infinity) {
     const { E, V, ends, vEdges, cEdges } = T;
     let changed = true;
     const par = new Int32Array(V), ecount = new Int32Array(V);
-    while (changed) {
+    while (changed && rounds-- > 0) {
       changed = false;
       // numbers
       for (let k = 0; k < clues.length; k++) {
@@ -112,7 +112,10 @@
 
   const unknowns = st => { let u = 0; for (let i = 0; i < st.length; i++) if (st[i] < 0) u++; return u; };
 
-  // level 1: plain deductions. level 2: also "if this were a line, something breaks" one step ahead.
+  // level 1: plain deductions. level 2: also a quick look ahead, the way a person spots a pattern: "if this were a
+  // line (or not), a number or dot right beside it breaks within two quick steps". (2026-12-31, no guessing: the
+  // look ahead used to run the whole board to a contradiction, which is trial and error; now it is kept short.)
+  const PEEK = 2;
   function solve(clues, n, level = 2, start) {
     const T = topo(n), st = start ? Int8Array.from(start) : new Int8Array(T.E).fill(-1);
     if (!propagate(T, clues, st)) return { solved: false, st, bad: true };
@@ -124,7 +127,7 @@
           if (st[e] >= 0) continue;
           for (const val of [1, 0]) {
             const t = Int8Array.from(st); t[e] = val;
-            if (!propagate(T, clues, t)) {
+            if (!propagate(T, clues, t, PEEK)) {
               st[e] = 1 - val;
               if (!propagate(T, clues, st)) return { solved: false, st, bad: true };
               progress = true; break;
@@ -203,14 +206,14 @@
 
   function makePuzzle(n, diff, seed) {
     const T = topo(n);
-    for (let attempt = 0; attempt < 30; attempt++) {
+    for (let attempt = 0; attempt < 400; attempt++) {
       const R = rng(seed * 31 + attempt * 7919 + n * 131 + 1);
       const { st: sol, inside } = makeLoop(n, R);
       const clues = new Int8Array(n * n);
       for (let k = 0; k < n * n; k++) { let on = 0; for (const e of T.cEdges[k]) on += sol[e]; clues[k] = on; }
       // some loops can't be worked out step by step even with every number showing: those would come
       // out as a full board that needs guessing, so try another loop
-      if (!solve(clues, n, LEVEL[diff]).solved && attempt < 29) continue;
+      if (!solve(clues, n, LEVEL[diff]).solved) continue;   // (never hand out a board that needs guessing)
       const order = [...Array(n * n).keys()];
       for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
       const minKeep = diff === "easy" ? Math.ceil(n * n * EASY_KEEP) : 0;
