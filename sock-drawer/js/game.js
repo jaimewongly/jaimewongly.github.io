@@ -757,7 +757,7 @@
   };
   const ghostAt = (r, c) => `<rect x="${6 + c * 44 + 4}" y="${6 + r * 44 + 4}" width="36" height="36" rx="8" fill="none" stroke="#7a4e32" stroke-width="3" stroke-dasharray="6 5"/>`;
   const HOW = [
-    { text: "Every drawer gets exactly <b>2 socks</b>.", steps: [
+    { text: "Every drawer gets exactly <b>2 socks</b>. Tap a square for a sock, tap again for a <b>dot</b> (no sock here).", steps: [
       [{}], [{ "0,0": { t: "sock", pair: A.LONE, mood: "idle", tilt: -6 } }],
       [pk({}, 0, 0, "h", 0)], [Object.assign(pk({}, 0, 0, "h", 0), { "1,0": { t: "dot" }, "1,1": { t: "dot" } })]] },
     { text: "Every sock sits right <b>next to its partner</b>.", steps: [
