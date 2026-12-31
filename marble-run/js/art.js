@@ -37,10 +37,14 @@ window.MR_ART = (() => {
     { id: "ringed", name: "Ringed Planet", at: 21 },
     { id: "galaxy", name: "Starry Night", at: 24 },
   ];
+  // the factory's plain glass marbles: every machine streams these, mixed with the special marbles in the player's jar,
+  // so the stream is always colourful (Jaime, 2026-12-31)
+  const GLASS = { "g-blue": ["#5b9bd5", "#4680b8"], "g-green": ["#6cc17a", "#4fa25e"], "g-sun": ["#f5c84c", "#dba92e"], "g-pink": ["#f08cb0", "#d66d93"], "g-plum": ["#a98ad8", "#8a6bbc"], "g-orange": ["#f39a5b", "#d97d3e"] };
   let mid = 0;
   function marble(skin, spin = 0, r = 10) {
     const id = "mc" + (++mid), k = r / 9;
     let fill = "#e0574b", pat = "";
+    if (GLASS[skin]) { fill = GLASS[skin][0]; pat = `<path d="M9 -2A9 9 0 0 1 -2 9A11 11 0 0 0 9 -2Z" fill="${GLASS[skin][1]}"/>`; }
     switch (skin) {
       case "blueeye": fill = "#dceff6"; pat = `<path d="M-10 1Q-4 -6 0 0Q4 6 10 -1Q4 4 0 1Q-5 -4 -10 1Z" fill="#3f7fc0"/><path d="M-6 -1Q-2 -3 0 0Q2 3 6 1" fill="none" stroke="#8cc3ec" stroke-width="1.4" stroke-linecap="round"/>`; break;
       case "greeneye": fill = "#e5f4df"; pat = `<path d="M-1 -10Q6 -4 0 0Q-6 4 1 10Q-4 4 -1 0Q4 -5 -1 -10Z" fill="#4f9a5e"/><path d="M-2 -6Q2 -3 0 0Q-2 3 2 6" fill="none" stroke="#f3d56a" stroke-width="1.4" stroke-linecap="round"/>`; break;
@@ -200,5 +204,5 @@ window.MR_ART = (() => {
     return `<svg viewBox="-40 -48 80 80">${PARTS.lolly().svg}</svg>`;
   }
 
-  return { O, C, PY, MARBLES, marble, jar, part, PARTS, HEAP, frame, socket, badge, bigJar, jarSlots, JAR_W, JAR_H, ledge, wrapped, star, sparkle, floorIcon };
+  return { O, C, PY, MARBLES, GLASS: Object.keys(GLASS), marble, jar, part, PARTS, HEAP, frame, socket, badge, bigJar, jarSlots, JAR_W, JAR_H, ledge, wrapped, star, sparkle, floorIcon };
 })();

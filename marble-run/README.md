@@ -27,8 +27,9 @@ come back round from the sweet jar). A machine is done when every jar is full. N
   the machine from the sweet jar to the jars with rising bell notes, the banner "The machine works!" drops in with
   confetti from every jar and the win tune, then the finale (the parts sway, the jars hop, a big burst). Then the card:
   Next machine, Play again, Machines, and a close button to admire the machine.
-- **The marble jar:** nine marbles, a new one every three machines; every open marble streams through the machines,
-  and the chosen one sits on the title sign.
+- **The marble jar:** nine marbles, a new one every three machines. The stream mixes the factory's six plain glass
+  colours (`A.GLASS`) with every special marble from the jar, so it is colourful from machine 1, win included; the
+  chosen marble sits on the title sign.
 - **Saves:** localStorage `marblerun.v1`, `{ v: 3, sound, marble, owned, mm: { done: { m1: 1 } }, last, seenHelp }`,
   and `marblerun.music`. An old Marble Run save (no `v: 3`) keeps every marble it had earned (into `owned`), the chosen
   marble and sound; its old level progress and builds are dropped (those levels are gone).
