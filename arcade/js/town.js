@@ -286,7 +286,9 @@
   // page is hidden, a sheet is open or the map is scrolled off screen (the map's own moving bits pause then too:
   // body.map-off). They take no taps: the places' tap areas are unchanged. If a canvas can't be made, that friend just
   // stands on the map as before.
-  const FW_LOOP = 16, fwCache = new Map();
+  // FW_RIM: the canvas rim's reach, in map units. The map's #twInk (blur .65 then a steep alpha cut) lands about .5 out,
+  // so .5 matches a standing friend (.95 came out about twice as heavy on iPhone, 2026-12-30)
+  const FW_LOOP = 16, FW_RIM = .5, fwCache = new Map();
   // anything else in the friend's group (the April Fools glasses, js/town-holiday.js): an SVG file of just those, in
   // the friend's own box, drawn over the picture before it is outlined
   function fwExtras(g, W, H) {
@@ -347,7 +349,7 @@
     const gs = svg ? [...svg.querySelectorAll(".friend")] : []; if (!gs.length) return;
     const wr = wrap.getBoundingClientRect(), ctm = svg.getScreenCTM(), sc = ctm ? Math.hypot(ctm.a, ctm.b) : 1;
     if (!(sc > 0) || !wr.width) return;
-    const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1)), rim = .95 * K * sc * dpr, pad = Math.ceil(rim) + 2, padC = pad / dpr;
+    const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1)), rim = FW_RIM * K * sc * dpr, pad = Math.ceil(rim) + 2, padC = pad / dpr;
     const dimEl = svg.querySelector("#twInk .sn-dim"), dim = dimEl ? dimEl.getAttribute("values").trim().split(/[\s,]+/).map(Number) : null;
     const lay = document.createElement("div"); lay.className = "fw"; lay.setAttribute("aria-hidden", "true");
     // the step-bob and sway, shared: ten steps each way, a little hop in each pause
