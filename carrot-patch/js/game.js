@@ -14,6 +14,10 @@
   const DEMO = params.has("demo");
 
   const $ = (id) => document.getElementById(id);
+  // by night (js/night.js, the Pumpkin Patch look) the carrots are pumpkins, the moles are ghosts and the grass is leaves
+  const night = () => !!(window.NIGHT && NIGHT.on());
+  const WD = () => night() ? { mole: "ghost", moles: "ghosts", Moles: "Ghosts", carrot: "pumpkin", carrots: "pumpkins", grass: "leaves" }
+    : { mole: "mole", moles: "moles", Moles: "Moles", carrot: "carrot", carrots: "carrots", grass: "grass" };
   const boardEl = $("board"), wrap = $("wrap"), bunnyEl = $("bunny");
 
   // ---------- saved stuff ----------
@@ -316,6 +320,7 @@
     build();
     layout();
     hideRibbon();
+    card = null;
     bunnyEl.classList.remove("sad", "hop");
     document.getElementById("app").classList.remove("won");
     document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.diff === diff));
@@ -332,7 +337,7 @@
       const h = ((i * 2654435761) >>> 0) % 7;
       b.className = "cell v" + (h % 4) + " p" + h + ((r + c) % 2 ? " alt" : "");   // p0..p6: which leafy top the plot has (art only)
       b.dataset.i = i;
-      b.setAttribute("aria-label", `Row ${r + 1}, column ${c + 1}: grass`);
+      b.setAttribute("aria-label", `Row ${r + 1}, column ${c + 1}: ${WD().grass}`);
       const t = document.createElement("span");
       t.className = "t";
       b.appendChild(t);
@@ -451,14 +456,15 @@
       b.classList.remove("flag");
       if (n) { t.className = "t n" + n; t.textContent = n; }
       else { t.className = "t"; t.innerHTML = ((i * 2654435761) >>> 0) % 5 === 0 ? ART.sprout : ""; }
-      b.setAttribute("aria-label", where + (n ? `${n} mole${n > 1 ? "s" : ""} nearby` : "carrot, no moles nearby"));
+      const w = WD();
+      b.setAttribute("aria-label", where + (n ? `${n} ${n > 1 ? w.moles : w.mole} nearby` : `${w.carrot}, no ${w.moles} nearby`));
       if (delay >= 0) { b.style.setProperty("--d", delay + "ms"); b.classList.add("pop"); }
     } else if (st.flag[i]) {
       t.innerHTML = ART.sign;
       b.setAttribute("aria-label", where + "shh sign");
     } else {
       t.innerHTML = "";
-      b.setAttribute("aria-label", where + "grass");
+      b.setAttribute("aria-label", where + WD().grass);
     }
   }
 
@@ -469,12 +475,14 @@
     return `${m}:${String(ss).padStart(2, "0")}`;
   }
   function updateStatus() {
-    HOUSE_STATUS.chip($("prog"), [["Moles", st.total - st.flags]]);
+    HOUSE_STATUS.chip($("prog"), [[WD().Moles, st.total - st.flags]]);
+    $("prog").title = night() ? "Sleeping ghosts without a sign" : "Sleeping moles without a sign";
     const best = save.best[st.diff];
     clock.best = best ? best / 1000 : null;
   }
 
   // ---------- endings ----------
+  let card = null;   // the end card's words and art, so a switch of look (js/night.js) can redraw it
   // the time of a patch: the wall time to the tenth, unless the clock was paused (How to play open, tab away),
   // then the clock's own seconds
   function stopClock() {
@@ -496,7 +504,9 @@
     boardEl.classList.remove("shake"); void boardEl.offsetWidth; boardEl.classList.add("shake");
     bunnyEl.classList.add("sad");
     sfx.lose();
-    showRibbon("lose", "Oops! You woke a mole.", "It's a bit grumpy, but it'll nap again soon. Try another patch?", ART.mole(true));
+    card = () => night() ? ["lose", "Oops! You woke a ghost.", "It's a bit startled, but it'll drift back to sleep soon. Try another patch?", ART.mole(true)]
+      : ["lose", "Oops! You woke a mole.", "It's a bit grumpy, but it'll nap again soon. Try another patch?", ART.mole(true)];
+    showRibbon(...card());
   }
 
   function win(from) {
@@ -520,13 +530,14 @@
     confetti();
     const carrots = st.n - st.total;
     // the card's words go in now, while it is still off screen, so Daisy knows how tall it will be (js/twobits.js)
-    fillRibbon("win", "Harvest complete!", `${carrots} carrots in ${fmt(time)}s, and every mole still snoozing.`, ART.carrot());
+    card = () => ["win", night() ? "Pumpkins picked!" : "Harvest complete!", `${carrots} ${WD().carrots} in ${fmt(time)}s, and every ${WD().mole} still snoozing.`, ART.carrot()];
+    fillRibbon(...card());
     HOUSE_CLOCK.bestLine($("r-best"), time / 1000, prev ? prev / 1000 : null);   // the house "New best time!" line, only on a new best
-    const card = () => { $("ribbon").className = "ribbon show win"; sinkTops(); };
+    const up = () => { $("ribbon").className = "ribbon show win"; sinkTops(); };
     harvest(from == null ? 0 : from);
-    if (reducedMotion.matches) card();
+    if (reducedMotion.matches) up();
     else {
-      startShow(card, HARVEST_MS);
+      startShow(up, HARVEST_MS);
       // the surprise that plays along with the harvest: "two bits!" (two moles pop up on the tune's last two notes)
       if (window.TwoBits) TwoBits.start({ cells: st.cells, mole: st.mole, cols: st.cols, board: boardEl, ribbon: $("ribbon"),
         zzz: (j) => { const b = st.cells[j]; if (!b) return; bubble(b, "z", "z1"); bubble(b, "z", "z2"); bubble(b, "Z", "z3"); },
@@ -770,10 +781,40 @@
   HOUSE_CLOCK.mountSwitch(document.querySelector("#how .how-foot"), document.querySelector("#how .how-foot .btn"));   // "Show the clock", one switch for the whole arcade
   $("dig-ico").innerHTML = ART.carrot();
   $("sign-ico").innerHTML = ART.sign;
-  $("hint").textContent = matchMedia("(hover: hover)").matches
-    ? "Click to dig. Right-click to plant a \u201cshh\u201d sign on a sleeping mole."
-    : "Tap to dig. Long-press to plant a \u201cshh\u201d sign on a sleeping mole.";
+  function drawHint() {
+    $("hint").textContent = (matchMedia("(hover: hover)").matches ? "Click to dig. Right-click" : "Tap to dig. Long-press") +
+      ` to plant a \u201cshh\u201d sign on a sleeping ${WD().mole}.`;
+  }
+  drawHint();
   drawSound();
+
+  // a switch of look (js/night.js) mid-patch: the same puzzle, every square, the card and the words redrawn in the new art.
+  // Only the drawing changes; nothing in the patch, the clock or the save is touched.
+  window.CP_restyle = function () {
+    if (!st) return;
+    for (let i = 0; i < st.n; i++) {
+      const b = st.cells[i], t = b.firstChild;
+      if (b.classList.contains("mole") || b.classList.contains("boom")) {
+        const h = t.querySelector(".m-hat"), rot = h ? +(/rotate\(([-\d.]+)\)/.exec(h.getAttribute("transform")) || [0, 0])[1] : null;
+        t.innerHTML = ART.mole(b.classList.contains("boom"));
+        const svg = t.querySelector("svg");
+        if (h && svg && window.TwoBits && TwoBits.hat) svg.insertAdjacentHTML("beforeend", TwoBits.hat(20, 9.9, rot));
+      } else if (st.open[i] && !st.adj[i]) { if (t.querySelector("svg")) t.innerHTML = ART.sprout; }
+      else if (b.classList.contains("flag") || (st.flag[i] && !st.open[i])) t.innerHTML = ART.sign;
+      const top = b.querySelector(".ctop"); if (top) top.innerHTML = ART.carrotTop;
+      const r = (i / st.cols) | 0, c = i % st.cols, w = WD(), n = st.adj[i];
+      if (!b.classList.contains("mole") && !b.classList.contains("boom")) b.setAttribute("aria-label", `Row ${r + 1}, column ${c + 1}: ` +
+        (st.open[i] ? (n ? `${n} ${n > 1 ? w.moles : w.mole} nearby` : `${w.carrot}, no ${w.moles} nearby`) : st.flag[i] ? "shh sign" : w.grass));
+    }
+    if (card) {
+      const cls = $("ribbon").className, best = $("r-best").cloneNode(true), res = $("result").classList.contains("show");
+      fillRibbon(...card());
+      $("ribbon").className = cls; $("r-best").replaceWith(best); $("result").classList.toggle("show", res);
+    }
+    $("dig-ico").innerHTML = ART.carrot();
+    drawHint();
+    updateStatus();
+  };
 
   // for the smoke robot: dig every carrot of a fresh patch, so the harvest win plays as it really does
   window.__carrot = { demoWin() { newGame(); dig(Math.floor(st.rows / 2) * st.cols + Math.floor(st.cols / 2)); for (let j = 0; j < st.n && !st.over; j++) if (!st.mole[j] && !st.open[j]) dig(j); return st.won ? 1 : 0; } };
