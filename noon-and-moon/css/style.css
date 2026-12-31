@@ -180,7 +180,6 @@ h1 { margin: 0; font-size: clamp(28px, 6vw, 42px); font-weight: 600; color: var(
 .r-text { flex: 1; min-width: 0; }
 .r-title { font-size: 24px; font-weight: 600; color: var(--sun-deep); line-height: 1.1; }
 .r-sub { font-size: 15px; color: var(--ink-soft); }
-.r-sub .nb { color: #c98a00; font-weight: 600; }
 
 /* ---------- dialogs ---------- */
 .sheet { border: 3px solid var(--outline); border-radius: 24px; background: var(--cream); color: var(--ink);
