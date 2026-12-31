@@ -369,6 +369,60 @@
   addEventListener("pointermove", dragMove, { passive: false });
   addEventListener("pointerup", dragEnd);
   addEventListener("pointercancel", dragEnd);
+  /* ---------- hold a picture to see it bigger (2026-12-31) ---------- */
+  // Press and hold a picture on the card or on a scale (about 350 ms, finger still) and a big copy of it pops up in a
+  // bubble above it, with its name; it goes away when the finger lifts, and that lift does nothing else. A quick tap,
+  // a drag (moving 6 px ends the look and the drag goes on as before) and a scroll all work exactly as they did.
+  const PEEK_MS = 350;
+  let peek = null;   // { id, x0, y0, i, from, timer, el }
+  function peekDown(ev) {
+    if (!game || show || ev.button > 0) return;
+    peekEnd();
+    const w = ev.target.closest(".wi"), s = w ? null : ev.target.closest(".sc-item");
+    if (!w && !s) return;
+    const i = +(w || s).dataset.i;
+    if (!items[i] || !items[i].src) return;
+    peek = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, i, from: w ? w.querySelector("img") || w : s, el: null };
+    peek.timer = setTimeout(peekShow, PEEK_MS);
+  }
+  function peekShow() {
+    if (!peek) return;
+    if (show || gliding || (drag && drag.on)) { peekEnd(); return; }
+    const it = items[peek.i], r = peek.from.getBoundingClientRect(), el = document.createElement("div");
+    el.className = "peek"; el.setAttribute("aria-hidden", "true");
+    el.innerHTML = `<img src="${it.src}" alt=""><span></span>`;
+    el.querySelector("span").textContent = it.name;
+    document.body.appendChild(el);
+    const bw = el.offsetWidth, bh = el.offsetHeight, m = 8, cx = r.left + r.width / 2;
+    const x = Math.max(m, Math.min(innerWidth - bw - m, cx - bw / 2));
+    let y = r.top - bh - 12;
+    const below = y < m;
+    if (below) y = Math.min(innerHeight - bh - m, r.bottom + 12);
+    Object.assign(el.style, { left: x + "px", top: y + "px" });
+    el.style.setProperty("--tail", Math.max(22, Math.min(bw - 22, cx - x)) + "px");
+    el.classList.toggle("below", below);
+    peek.el = el;
+  }
+  function peekEnd(ev) {
+    if (!peek || (ev && ev.pointerId !== peek.id)) return;
+    clearTimeout(peek.timer);
+    if (peek.el) {
+      peek.el.remove();
+      if (ev && ev.type === "pointerup" && !(drag && drag.on)) eatDragClick();   // the lift after a look picks nothing
+    }
+    peek = null;
+  }
+  function peekMove(ev) {
+    if (peek && ev.pointerId === peek.id && Math.hypot(ev.clientX - peek.x0, ev.clientY - peek.y0) >= DRAG_PX) peekEnd();
+  }
+  ["items", "pages"].forEach((id) => {
+    $(id).addEventListener("pointerdown", peekDown);
+    $(id).addEventListener("contextmenu", (ev) => { if (ev.target.closest(".wi, .sc-item")) ev.preventDefault(); });   // no long-press menu over a picture
+  });
+  addEventListener("pointermove", peekMove, { passive: true });
+  addEventListener("pointerup", peekEnd);
+  addEventListener("pointercancel", peekEnd);
+  addEventListener("blur", () => peekEnd());
   function afterMove(kind, n) {
     if (kind === "set") Sfx.set(n); else if (kind === "clear") Sfx.clear();
     const ag = agreeList();
