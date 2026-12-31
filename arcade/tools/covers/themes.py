@@ -95,7 +95,8 @@ T = {
   "music-box":       (182, 'lay("note", "dot")', (40, 84), (38, 82)),   # the teal velvet wall, washed light (the walnut box and brass drum pop on it)
   "clockwork-workshop": (38, 'lay("gear", "dot")', {"w": "#6b5530", "i": "#7f6840", "g": "#d9b467", "T": 136, "dark": 1}, (36, 82)),   # the clockmaker's deep bronze-gold damask wall (Jaime picked it 2026-12-30 over teal, blue, gold and navy)
   "sliding-vines":   (86,  'lay("leaf", "flower")', (42, 83), (40, 80)),   # the leafy green of the vines and the hedge behind the trellis (the cedar pergola and cream letters pop on it)
-  "word-square":     (16,  'lay("sprout", "seed")', (64, 85), (56, 81)),   # the terracotta flagstone patio round the raised bed (the cedar bed pops on it)
+  "word-square":     (16,  'lay("sprout", "seed")', (64, 85), (56, 81)),
+  "seating-plan":    (140, 'lay("leaf", "dot")', (26, 82), (24, 80)),   # SEATING PLAN: the dining room's sage wallpaper with its sprigs, washed light (the cream cloth and the warm room pop on it)   # the terracotta flagstone patio round the raised bed (the cedar bed pops on it)
 }
 # games drawn by their own tools/tile.html: none since 2026-12-29 (all 57 are recipes in covers.html)
 OWN = {}

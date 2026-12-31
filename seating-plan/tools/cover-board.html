@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Seating Plan: cover board</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,700&display=block" rel="stylesheet">
+<style>html, body { margin: 0; background: transparent; } #board { display: block; width: 520px; height: auto; }
+  .pc-name { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-weight: 700; }</style></head>
+<body>
+<!-- The arcade cover's board picture (arcade/tools/covers/render_covers.py LIVE_BOARDS): a Medium long-table dinner part
+     way, four place cards at their seats with the candles lit and two still waiting on the sideboard. ?seed= picks another. -->
+<svg id="board" viewBox="-2 -2 394 444"></svg>
+<script src="../../dress-up/js/visit.js"></script>
+<script src="../js/plan.js"></script>
+<script src="../js/art.js"></script>
+<script src="../js/friends.js"></script>
+<script>
+(async function () {
+  const q = new URLSearchParams(location.search);
+  const p = SEAT.make(q.get("shape") || "long", q.get("diff") || "medium", +(q.get("seed") || 21)), P = SEAT.plan(p.shape, p.n, p.opt);
+  await PHOTOS.need(p.ids);
+  let s = `<defs><clipPath id="room"><rect x="0" y="0" width="390" height="440" rx="12"/></clipPath></defs><g clip-path="url(#room)">` + ART.room(P);
+  P.seats.forEach((st) => { s += ART.plate(st.x, st.y); });
+  P.candles.forEach(([x, y]) => { s += ART.candle(x, y, false); });
+  const seated = p.n - 2, wait = [];
+  for (let f = 0; f < p.n; f++) {
+    const st = P.seats[p.sol[f]], id = p.ids[f];
+    if (f < seated) s += `<g transform="translate(${st.x + st.ox * P.cardOut} ${st.y + st.oy * P.cardOut - 2})">${ART.card(id, SEAT.NAME[id], PHOTOS.get(id), f)}</g>`;
+    else wait.push(f);
+  }
+  wait.forEach((f, k) => { const id = p.ids[f]; s += `<g transform="translate(${195 + (k - (wait.length - 1) / 2) * 46} ${ART.TRAY.y + ART.TRAY.h / 2 - 1})">${ART.card(id, SEAT.NAME[id], PHOTOS.get(id), 20 + f)}</g>`; });
+  s += `</g><rect x="0" y="0" width="390" height="440" rx="12" fill="none" stroke="#7a4e32" stroke-width="3"/>`;
+  document.getElementById("board").innerHTML = s;
+  await (document.fonts ? document.fonts.ready : Promise.resolve());
+  setTimeout(() => { document.title = "ready"; }, 300);
+})();
+</script>
+</body>
+</html>

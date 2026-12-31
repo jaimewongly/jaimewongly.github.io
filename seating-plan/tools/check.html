@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Seating Plan: puzzle check</title>
+<style>body { font: 14px/1.4 system-ui, sans-serif; margin: 20px; } pre { white-space: pre-wrap; }</style></head>
+<body>
+<h1>Seating Plan: puzzle check</h1>
+<p>Makes dinners for every table shape and difficulty and proves each one with a second, separate solver: it tries
+every way to seat the friends (all n! of them, no shortcuts) and exactly one must make every wish come true, the
+maker's own answer. <code>?n=500</code> sets how many per difficulty (spread over the table shapes).</p>
+<pre id="out">running...</pre>
+<script src="../js/plan.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), N = +q.get("n") || 120;
+  const out = document.getElementById("out"), lines = [];
+  // every seating, in plain order (Heap's algorithm), checked against every wish with the plain rule
+  function brute(p) {
+    const P = SEAT.plan(p.shape, p.n, p.opt), n = p.n, pos = [...Array(n).keys()], c = new Array(n).fill(0);
+    let count = 0, which = null;
+    const test = () => { if (p.wishes.every((w) => SEAT.holds(P, w, pos))) { count++; which = pos.slice(); } };
+    test();
+    let i = 0;
+    while (i < n) {
+      if (c[i] < i) { const j = i % 2 ? c[i] : 0; [pos[j], pos[i]] = [pos[i], pos[j]]; test(); c[i]++; i = 0; } else { c[i] = 0; i++; }
+    }
+    return { count, which };
+  }
+  let bad = 0;
+  const results = {};
+  for (const diff of SEAT.DIFFS) {
+    const shapes = SEAT.SHAPES.filter((s) => SEAT.SIZES[s][diff]);
+    const t0 = performance.now(); let worst = 0, fails = 0;
+    const per = {};
+    for (let i = 0; i < N; i++) {
+      const shape = shapes[i % shapes.length], seed = (i * 2654435761 + diff.length * 977 + 13) >>> 0;
+      const t1 = performance.now(); let p;
+      try { p = SEAT.make(shape, diff, seed); } catch (e) { fails++; lines.push(`FAIL ${diff} ${shape} seed ${seed}: ${e.message}`); continue; }
+      worst = Math.max(worst, performance.now() - t1);
+      const b = brute(p);
+      const ok = b.count === 1 && b.which.every((v, k) => v === p.sol[k]) && SEAT.valid(p);
+      if (!ok) { bad++; lines.push(`BAD ${diff} ${shape} seed ${seed}: ${b.count} seatings`); }
+      const s = per[shape] || (per[shape] = { n: 0, wishes: [], kinds: {}, friends: [] });
+      s.n++; s.wishes.push(p.wishes.length); s.friends.push(p.n);
+      p.wishes.forEach((w) => { s.kinds[w.t] = (s.kinds[w.t] || 0) + 1; });
+    }
+    const avg = (a) => (a.reduce((x, y) => x + y, 0) / Math.max(1, a.length)).toFixed(1);
+    const rng = (a) => `${Math.min(...a)}-${Math.max(...a)}`;
+    lines.unshift(`${diff}: ${N} dinners, ${fails} failed to make, avg ${((performance.now() - t0) / N).toFixed(0)} ms each (with the proof), slowest make ${worst.toFixed(0)} ms`);
+    for (const k in per) { const s = per[k]; lines.splice(1, 0, `   ${k}: ${s.n} made, friends ${rng(s.friends)}, wishes ${rng(s.wishes)} (avg ${avg(s.wishes)}), kinds ${JSON.stringify(s.kinds)}`); }
+    results[diff] = { made: N - fails, fails };
+  }
+  lines.unshift(bad ? `${bad} BAD` : "ALL GOOD: every dinner has exactly one seating, the maker's own");
+  out.textContent = lines.join("\n");
+  window.__check = { bad, results, text: out.textContent };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Seating Plan: art sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Playfair+Display:ital,wght@1,700&display=block" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 14px; background: #efe6d2; font: 600 14px Fredoka, sans-serif; color: #7a4e32; }
+  .grid { display: grid; grid-template-columns: repeat(var(--cols, 4), 300px); gap: 14px; }
+  .cell b { display: block; margin: 0 0 4px; }
+  svg { width: 300px; height: auto; display: block; border: 2px solid #7a4e32; border-radius: 8px; background: #fff; }
+  .pc-name { font-family: "Playfair Display", serif; font-style: italic; font-weight: 700; }
+</style></head>
+<body>
+<div class="grid" id="g"></div>
+<script src="../js/plan.js"></script>
+<script src="../js/art.js"></script>
+<script src="../../dress-up/js/visit.js"></script>
+<script src="../js/friends.js"></script>
+<script>
+(async function () {
+  // ?set=shapes (default): every table shape, mid-puzzle and solved; ?set=sizes: every shape at every size
+  const q = new URLSearchParams(location.search), set = q.get("set") || "shapes";
+  const list = [];
+  if (set === "sizes") {
+    for (const shape of SEAT.SHAPES) for (let n = 4; n <= 8; n++) {
+      const d = SEAT.DIFFS.find((d) => SEAT.SIZES[shape][d] && SEAT.SIZES[shape][d].includes(n)); if (!d) continue;
+      for (let opt = 0; opt < SEAT.PLAN_OPTS[shape](n); opt++) list.push({ shape, n, opt, seat: "all", title: `${shape} ${n} opt ${opt}` });
+    }
+  } else {
+    [["long", "hard"], ["round", "hard"], ["corner", "hard"], ["two", "hard"]].forEach(([shape, diff], i) => {
+      const p = SEAT.make(shape, diff, 40 + i);
+      list.push({ p, seat: "half", title: `${shape} mid` }, { p, seat: "win", title: `${shape} served` });
+    });
+  }
+  const ids = SEAT.CAST.map((c) => c[0]);
+  await PHOTOS.need(ids);
+  const g = document.getElementById("g");
+  let uid = 0;
+  for (const it of list) {
+    const p = it.p || { shape: it.shape, n: it.n, opt: it.opt, ids: ids.slice(it.n, it.n * 2), sol: [...Array(it.n).keys()] };
+    const P = SEAT.plan(p.shape, p.n, p.opt);
+    let s = ART.room(P);
+    const win = it.seat === "win";
+    P.seats.forEach((st, i) => { s += ART.plate(st.x, st.y); if (win) s += ART.dish(st.x, st.y, i); });
+    P.stands.forEach((st) => { if (win) s += ART.pie(st.x, st.y, st.r - 5) + ART.steam(st.x, st.y - 14); });
+    P.candles.forEach(([x, y]) => { if (win) s += ART.candleLight(x, y); s += ART.candle(x, y, win); });
+    const seated = it.seat === "half" ? Math.ceil(p.n / 2) : p.n;
+    const tray = [];
+    for (let f = 0; f < p.n; f++) {
+      const id = p.ids[f], name = SEAT.NAME[id], st = P.seats[p.sol[f]];
+      if (f < seated || win) {
+        if (win) { const k = 17 + 6; s += `<g transform="translate(${st.x + st.ox * k} ${st.y + st.oy * k}) scale(0.58)">${ART.card(id, name, PHOTOS.get(id), uid++)}</g>`; }
+        else s += `<g transform="translate(${st.x} ${st.y - 2})">${ART.card(id, name, PHOTOS.get(id), uid++)}</g>`;
+      } else tray.push(f);
+    }
+    tray.forEach((f, k) => { const id = p.ids[f]; const x = 195 + (k - (tray.length - 1) / 2) * 46; s += `<g transform="translate(${x} 394)">${ART.card(id, SEAT.NAME[id], PHOTOS.get(id), uid++)}</g>`; });
+    const d = document.createElement("div"); d.className = "cell";
+    d.innerHTML = `<b>${it.title}</b><svg viewBox="0 0 390 440">${s}</svg>`;
+    g.appendChild(d);
+  }
+  window.__sheetDone = true;
+})();
+</script>
+</body>
+</html>

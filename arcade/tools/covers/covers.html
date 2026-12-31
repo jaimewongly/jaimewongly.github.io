@@ -227,6 +227,7 @@ const CTHEME = {
   "clockwork-workshop": { w: "#6b5530", i: "#7f6840", g: "#d9b467", T: 136, m: lay("gear", "dot") },   // card #e2d6c1  DARK
   "sliding-vines": { w: "#d6e6c1", i: "#c1de9c", m: lay("leaf", "flower") },   // card #cfe0b8
   "word-square": { w: "#f1cdc0", i: "#eead96", m: lay("sprout", "seed") },   // card #eac2b3
+  "seating-plan": { w: "#c5ddcd", i: "#a3d2b2", m: lay("leaf", "dot") },   // card #c0d8c8
 };
 // THEME-TABLE-END
 // the soft wall (before the cover system): the page's colour lightened, with white polka dots (as Cookie Box)
@@ -643,6 +644,7 @@ if (C === "hive-five") {
 //   strata         boards/strata.png: a fresh Medium cliff from the game at the lantern-lit cave dig (render_covers.py GAME_BOARDS), 330 high at x 292
 //   vine-weaver    boards/vine-weaver.png: from vine-weaver/tools/cover-board.html (a Medium 5x6 trellis, the vine two thirds of the way, the bud waiting), 330 high at x 292
 //   just-a-splash  boards/just-a-splash.png: from just-a-splash/tools/cover-board.html (a Medium tea order part way, a big pour from one jug into another, Capy at the counter), 330 high at x 292
+//   seating-plan   boards/seating-plan.png: from seating-plan/tools/cover-board.html (a Medium long-table dinner part way, four cards seated, two waiting on the sideboard), 330 high at x 292
 //   clockwork-workshop boards/clockwork-workshop.png: from clockwork-workshop/tools/cover-board.html (a small Medium wall, two gears still to place), 318 square at x 287
 const NEWER = { "marble-run": [330, 270, 25], "stained-glass": [330, 270, 30, "shaped"], "jazz-jam": [392, 318, 26],
   "trail-ride": [330, 290, 25], "bath-time": [318, 287, 40, "shaped"], "orbit-cipher": [318, 280, 34, "shaped"], "snail-mail": [318, 287, 40, "shaped"],
@@ -660,7 +662,8 @@ const NEWER = { "marble-run": [330, 270, 25], "stained-glass": [330, 270, 30, "s
   "vine-weaver": [330, 292, 26],
   "hanagrams": [318, 287, 34, "shaped"],
   "sliding-vines": [330, 292, 24],
-  "word-square": [318, 292, 34] };
+  "word-square": [318, 292, 34],
+  "seating-plan": [330, 292, 26] };
 const INK = O, LEAD = "#1f1a22";
 // a little four-colour pane of stained glass, held up in the friend's right paw (closet units)
 function pane() {
@@ -844,6 +847,13 @@ if (NEWER[C]) {
       const BUD = Q.get("buddy") || "rosie";
       const held = `<g transform="translate(166 200) rotate(-14) scale(1.5)">${ART.branch([[0, 22], [2, 4], [8, -16], [16, -30]], 6, 2.4, 3.2, false)}` +
         `${ART.leaf(6, -6, 16, 60, 2.4)}${ART.blossom(16, -32, 13, 8, { lw: 2.6 })}${ART.blossom(-2, -10, 11, 30, { lw: 2.4, deep: true })}${ART.bud(10, -14, 4.2, 50, 2.2)}</g>`;
+      castArt(homeSvg(BUD).replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
+    } else if (C === "seating-plan") {
+      // Lion (or ?buddy=), in his home look, holding up one of the game's place cards on its little brass stand in his right paw
+      await load(CODE + "seating-plan/js/art.js");
+      const BUD = Q.get("buddy") || "lion";
+      const pip = CAST.pip ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(CAST.pip.svg.replace(/@[A-Z]+@/g, "").replace(/viewBox="[^"]*"/, 'viewBox="22 26 156 156"')) : null;
+      const held = `<g transform="translate(166 178) rotate(-8) scale(1.6)">${ART.card("pip", "Pip", pip, "cv")}</g>`;
       castArt(homeSvg(BUD).replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "just-a-splash") {
       // Pepper, bare, holding up a little glass jug of tea in her right paw (the game's own glass and tea colours)

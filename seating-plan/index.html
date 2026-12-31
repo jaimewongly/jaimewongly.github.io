@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#dfe9d8">
+  <title>Seating Plan</title>
+  <meta name="description" content="Seating Plan: friends are coming to dinner and each has a wish. Put every place card at the right seat until everyone is happy. Endless dinners, Easy to Hard.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Seating Plan">
+  <meta property="og:description" content="Friends are coming to dinner and every one has a wish. Set out the place cards so everyone is happy, then dinner is served.">
+  <meta property="og:url" content="https://jaimewongly.github.io/seating-plan/">
+  <meta property="og:image" content="https://jaimewongly.github.io/seating-plan/og-image.jpg?v=20261230">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Seating Plan">
+  <meta name="twitter:description" content="Friends are coming to dinner and every one has a wish. Set out the place cards so everyone is happy, then dinner is served.">
+  <meta name="twitter:image" content="https://jaimewongly.github.io/seating-plan/og-image.jpg?v=20261230">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
+  <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
+  <style>
+    /* Seating Plan: a deep sage title on the cream plate; a lit candle flickers on the plate's corner */
+    .hf { --hf-title: #4f7d52; --hf-shadow: #c9dcc0; --hf-tag: #8a6a55; }
+    .hf .hf-orn { left: -18px; top: -24px; width: 36px; height: 44px; }
+    @media (max-width: 380px) { .hf .hf-orn { left: -14px; top: -20px; width: 28px; height: 36px; } }
+    .hf-plate { overflow: visible; }
+    .hf .sound-btn svg { stroke: #5a4636; } .hf .sound-btn .spk { fill: #fffaf3; } .hf .sound-btn .mute { stroke: #e0574b; }
+  </style>
+  <link rel="stylesheet" href="css/style.css?v=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='7' y='9' width='26' height='22' rx='3' fill='%23fcf4e5' stroke='%237a4e32' stroke-width='2.4'/%3E%3Ccircle cx='20' cy='17' r='5' fill='%23f3dfb8' stroke='%23d9a441' stroke-width='1.8'/%3E%3Cpath d='M12 26h16' stroke='%237a4e32' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M9 34h22' stroke='%23e4b452' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+  <svg class="page-wall" id="page-wall" aria-hidden="true"></svg>
+  <div id="app">
+    <section id="play-screen" class="screen">
+      <header class="top">
+        <div class="hf">
+          <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="icon-btn hf-btn" id="how-btn" aria-label="How to play">?</button></div>
+          <h1 class="hf-plate"><span class="hf-name">Seating Plan</span><span class="hf-tag">a seat for every wish</span><span class="hf-orn" aria-hidden="true" id="orn"></span></h1>
+          <div class="hf-side hf-r"><button class="icon-btn sound-btn hf-btn" id="sound-btn" aria-pressed="true" aria-label="Sound on">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+          </button></div>
+        </div>
+        <!-- house rule (consistency pass 2026-12-30): the size row (here the table), then the difficulty row with New first, then one status strip -->
+        <div class="pickers">
+          <div class="seg" id="shape-seg" role="radiogroup" aria-label="Table">
+            <button data-shape="long" role="radio">Long</button>
+            <button data-shape="round" role="radio">Round</button>
+            <button data-shape="corner" role="radio">Corner</button>
+            <button data-shape="two" role="radio">Two tables</button>
+          </div>
+        </div>
+        <div class="pickers">
+          <button class="tool primary hs-new" id="new-btn" aria-label="New dinner"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
+          <div class="seg" id="diff-seg" role="radiogroup" aria-label="Difficulty">
+            <button data-diff="easy" role="radio">Easy</button>
+            <button data-diff="medium" role="radio">Medium</button>
+            <button data-diff="hard" role="radio">Hard</button>
+          </div>
+        </div>
+        <div class="hs-strip"><div class="hs-left"><span class="hs-chip" id="prog"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
+      </header>
+
+      <main id="board-wrap">
+        <svg id="board" viewBox="0 0 390 440" role="img" aria-label="The dining room: the table, its seats, and the place cards waiting on the sideboard"></svg>
+        <div class="served" id="served" hidden>
+          <div class="served-title" id="served-title">Dinner is served</div>
+          <button class="tool primary" id="next-btn">Next dinner</button>
+        </div>
+      </main>
+      <div class="hint-slot"><div id="hint-toast" class="hint-toast" role="status" aria-live="polite" hidden></div></div>
+
+      <section class="wishes-box" aria-label="Their wishes">
+        <div class="wishes-head" id="wishes-head">Their wishes</div>
+        <div class="wishes" id="wishes"></div>
+      </section>
+
+      <nav class="tools">
+        <button class="tool" id="undo-btn"><i data-hi="undo"></i> Undo</button>
+        <button class="tool" id="hint-btn"><i data-hi="hint"></i> Hint</button>
+        <button class="tool" id="restart-btn"><i data-hi="restart"></i> Restart</button>
+      </nav>
+    </section>
+  </div>
+
+  <!-- ============ pop-ups ============ -->
+  <div class="modal" id="confirm-modal" hidden>
+    <div class="card" role="dialog" aria-labelledby="confirm-text">
+      <p id="confirm-text"></p>
+      <div class="card-btns">
+        <button class="tool" id="confirm-no">Keep playing</button>
+        <button class="tool primary" id="confirm-yes">Yes</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="how-modal" hidden>
+    <div class="card how" role="dialog" aria-labelledby="how-title">
+      <h2 id="how-title">How to play</h2>
+      <p class="how-intro">Friends are coming to dinner, and every one of them has a <b>wish</b> about where they sit.</p>
+      <div class="how-pic" id="how-pic"></div>
+      <ul>
+        <li><b>Tap a place card</b> on the sideboard, <b>then tap a seat</b> to put it there. You can drag cards too. Tap a card at the table to move it, or put it back on the sideboard.</li>
+        <li><b>Next to</b> means side by side round the same table (round a corner counts). Two seats facing each other across a bare end are <b>across</b>, not next to.</li>
+        <li><b>By the window</b> and <b>by the door</b> are the seats closest to them, along the back wall. <b>At an end</b> is a seat at the end of a table.</li>
+        <li>A wish turns green with a tick when it comes true. Tap a wish to see the seats it is about. Make <b>every wish come true</b> and dinner is served. There is always exactly one way.</li>
+      </ul>
+      <h3>Help</h3>
+      <ul>
+        <li><b>Hint</b> puts one place card in its right seat.</li>
+        <li><b>Undo</b> takes back a move, so trying things out is free.</li>
+      </ul>
+      <div class="card-btns how-btns"><div class="how-sws" id="how-sws"><button class="cb-sw" id="mistakes-btn" role="switch" aria-checked="false"><span class="sw" aria-hidden="true"></span>Show broken wishes</button></div><button class="tool primary" id="how-close">Got it</button></div>
+    </div>
+  </div>
+
+  <script src="../house/js/house-kit.js?v=20261229care"></script>
+  <script src="../house/js/house-icons.js?v=20261230consd"></script>
+  <script src="../house/js/house-clock.js?v=20261230bestsc"></script>
+  <script src="js/plan.js?v=1"></script>
+  <script src="js/art.js?v=1"></script>
+  <script src="js/friends.js?v=1"></script>
+  <script src="../house/js/winfx.js?v=20261224"></script>
+  <script src="js/winsound.js?v=1"></script>
+  <script src="js/sound.js?v=1"></script>
+  <script src="js/app.js?v=1"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

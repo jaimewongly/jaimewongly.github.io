@@ -36,6 +36,7 @@ NO_AROUND = {
     "fish-tanks": "the card is an inline panel under the board, so nothing is covered and there is no backdrop",
     "racer": "the race ends on a results screen (podium and list), not a card over the track",
     "sunny-slice-pizzeria": "the day ends on a Phaser results card (Next day / Shop / Home), not a finished board",
+    "seating-plan": "the Dinner is served card sits on the empty sideboard inside the room, covering nothing, so there is nothing to admire around it",
     "sweet-sleuth": "already closes on a tap on its backdrop (#card, e.target check), the same as Admire it",
 }
 WIN_BTN = re.compile(r"btn|button|new|again|next|admire|share|all\b|play|close-?btn|thumb|name", re.I)   # the card's own buttons

@@ -23,6 +23,8 @@
 // lines below; delete an id here to bring that game back. Hidden games get no tile, no chip count, no search
 // result and no offline pre-load.
 window.ARCADE_HIDDEN = ["lets-go-fishing", "moss-and-pip", "snack-snake", "cookie-rush", "cozy-kitchen"];  // cookie-rush and cozy-kitchen retired by Jaime 2026-12-21 (cozy-kitchen: "not polished enough ... now that we have Cookie Box"); their pages stay online
+// SEATING PLAN (seatingplan branch, 2026-12-30): hidden until the hub launches it (cover buddy, share picture, portfolio card). Delete this line to reveal it.
+window.ARCADE_HIDDEN.push("seating-plan");
 
 
 // ADDED: the day each game joined the arcade (YYYY-MM-DD), for the town's "New games!" notice board (Jaime, 2026-12-24).
@@ -169,6 +171,7 @@ window.ARCADE_KIND = {
   "rain-garden": "Water flow counting",   // RAIN GARDEN
   "vine-weaver": "Vine path puzzle",   // VINE WEAVER
   "snail-mail": "Tilt maze",   // SNAIL MAIL
+  "seating-plan": "Seating logic",   // SEATING PLAN
   "music-box": "Melody logic",   // MUSIC BOX
   "raindrop-run": "Water routing",   // RAINDROP RUN
   "tide-pools": "Tide route planning",   // TIDE POOLS
@@ -208,6 +211,7 @@ window.ARCADE_PLACE = {
   "rain-garden": "windmill",   // RAIN GARDEN: a hillside flower garden, with the other garden games by the windmill
   "vine-weaver": "windmill",   // VINE WEAVER: a garden trellis on a brick wall, with the other garden games by the windmill
   "snail-mail": "windmill",   // SNAIL MAIL: the snails live in the garden by the windmill
+  "seating-plan": "cottage",   // SEATING PLAN: a dinner party in the cottage dining room (friends round the table at home; the Bakery is for shops and baking)
   "music-box": "cottage",   // MUSIC BOX: a wind-up music box on the cottage shelf, with the other toys
   "raindrop-run": "windmill",   // RAINDROP RUN: the rain garden by the windmill
   "tide-pools": "harbour",   // TIDE POOLS: the rock pools by the harbour
@@ -283,6 +287,7 @@ window.ARCADE_ORDER = [
   "patchwork-sums",
   "marble-run",   // MARBLE RUN
   "music-box",   // MUSIC BOX: beside Marble Run on the cottage shelf
+  "seating-plan",   // SEATING PLAN: with the other cottage games
   "stained-glass",   // STAINED GLASS
   "clockwork-workshop",   // CLOCKWORK WORKSHOP: beside Stained Glass, the other castle puzzle
   "snail-mail",   // SNAIL MAIL: between two blues on the shelf (Teeny Golf's green is too close)
@@ -553,6 +558,13 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("snail-mail-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0), p = st.reduce((a, x) => a + (x.perfect | 0), 0);
       return { stats: [n && `${n} solved`, p && `${p} on par`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.moves) && g.moves.length > 0) }; } },
+  // SEATING PLAN (2026-12-30): friends come to dinner, each with a wish (next to, not next to, across from, by the window,
+  // by the door, at an end); set out the place cards so every wish comes true. Endless, generated, one answer each.
+  // Saves in seating-plan-v1: stats = { "<shape>-<diff>": { solved } }, bestTimes, games = the dinner in play for each.
+  { id: "seating-plan", name: "Seating Plan", url: "/seating-plan/", img: "img/seating-plan.jpg", saves: ["seating-plan-"], blurb: "Friends are coming to dinner, and every one has a wish. Set out the place cards so everyone is happy.", color: "#c0d8c8", tags: ["puzzle"],
+    read: (s) => { const d = s.json("seating-plan-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
+      const n = st.reduce((a, x) => a + (x.solved | 0), 0);
+      return { stats: [n && `${n} ${n === 1 ? "dinner" : "dinners"} served`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.seat) && g.seat.some((f) => f >= 0)) }; } },
   // MUSIC BOX (2026-12-29): pin a tune to a music-box drum from arrow tags (up or down a step, a leap, the same note)
   // and note counts; then the box plays it. Endless. Saves in music-box-v1: stats = { "<size>-<diff>": { solved } },
   // book = the finished tunes (newest first), games = the drum in play for each size and difficulty.
