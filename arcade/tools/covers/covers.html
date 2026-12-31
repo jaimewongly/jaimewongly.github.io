@@ -228,6 +228,7 @@ const CTHEME = {
   "sliding-vines": { w: "#d6e6c1", i: "#c1de9c", m: lay("leaf", "flower") },   // card #cfe0b8
   "word-square": { w: "#f1cdc0", i: "#eead96", m: lay("sprout", "seed") },   // card #eac2b3
   "seating-plan": { w: "#c5ddcd", i: "#a3d2b2", m: lay("leaf", "dot") },   // card #c0d8c8
+  "weigh-in": { w: "#d1e9c3", i: "#b6e29d", m: lay("beetle", "flower") },   // card #c7e0b8
 };
 // THEME-TABLE-END
 // the soft wall (before the cover system): the page's colour lightened, with white polka dots (as Cookie Box)
@@ -645,6 +646,7 @@ if (C === "hive-five") {
 //   vine-weaver    boards/vine-weaver.png: from vine-weaver/tools/cover-board.html (a Medium 5x6 trellis, the vine two thirds of the way, the bud waiting), 330 high at x 292
 //   just-a-splash  boards/just-a-splash.png: from just-a-splash/tools/cover-board.html (a Medium tea order part way, a big pour from one jug into another, Capy at the counter), 330 high at x 292
 //   seating-plan   boards/seating-plan.png: from seating-plan/tools/cover-board.html (a Medium long-table dinner part way, four cards seated, two waiting on the sideboard), 330 high at x 292
+//   weigh-in       boards/weigh-in.png: from arcade/tools/covers/weigh-in-board.html (the Beetle Weigh-In summer fair: the show tent and two scales on the linen cloth, a Medium show part way), 330 high at x 292
 //   clockwork-workshop boards/clockwork-workshop.png: from clockwork-workshop/tools/cover-board.html (a small Medium wall, two gears still to place), 318 square at x 287
 const NEWER = { "marble-run": [330, 270, 25], "stained-glass": [330, 270, 30, "shaped"], "jazz-jam": [392, 318, 26],
   "trail-ride": [330, 290, 25], "bath-time": [318, 287, 40, "shaped"], "orbit-cipher": [318, 280, 34, "shaped"], "snail-mail": [318, 287, 40, "shaped"],
@@ -663,7 +665,8 @@ const NEWER = { "marble-run": [330, 270, 25], "stained-glass": [330, 270, 30, "s
   "hanagrams": [318, 287, 34, "shaped"],
   "sliding-vines": [330, 292, 24],
   "word-square": [318, 292, 34],
-  "seating-plan": [330, 292, 26] };
+  "seating-plan": [330, 292, 26],
+  "weigh-in": [330, 292, 26] };
 const INK = O, LEAD = "#1f1a22";
 // a little four-colour pane of stained glass, held up in the friend's right paw (closet units)
 function pane() {
@@ -841,6 +844,16 @@ if (NEWER[C]) {
         VW_ART.heartLeaf([2, -18], -10, 13, Gr.leaf) + VW_ART.heartLeaf([-4, -31], -160, 12, Gr.deep) + VW_ART.heartLeaf([1, -44], -20, 10, Gr.lime) +
         K.petal([8, -52], -70, 13, 4.6, "#e0684a", { shape: "lance", band: "#f0946a" }) + pot.front + `</g>`;
       castArt(homeSvg("snowpig").replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
+    } else if (C === "weigh-in") {
+      // Snowball the white pig, the show's judge (Jaime, 2026-12-31: Weigh-In's cover friend), in exactly the look he
+      // wears on the app's island loading screen: the closet's cream overalls (OUTFITS.overalls, "Overalls, cream"), his
+      // bell ribbon in sky blue and his paper pinwheel. The belly circle goes under the overalls, as in the closet.
+      const c = CAST.snowpig, fr = c.frags || {};
+      const ov = (window.OUTFITS && OUTFITS.overalls || "").split("@n1@").join("#f3e3c3").split("@n2@").join("#e2cda5");
+      let s = c.svg.replace("@OUTFIT@", ov).replace("@NECK@", (fr.NECK && fr.NECK.own) || "").replace("@FACE@", "").replace("@HAT@", "")
+        .replace("@ITEM@", (fr.ITEM && fr.ITEM.pinwheel) || "");
+      s = s.split("@rb@").join("#7fb6e8").replace(/<ellipse cx="100" cy="(?:204|199|198)" rx="\d+" ry="\d+" fill="#[0-9a-f]{6}"\/>/g, "");
+      castArt(s);
     } else if (C === "hanagrams") {
       // Rosie (or ?buddy=), in her home Strawberry patch look, holding up a little sprig of cherry blossom in her right paw (the game's own blossoms)
       await load(CODE + "hanagrams/js/art.js");

@@ -580,7 +580,7 @@ window.ARCADE_GAMES = [
   // WEIGH-IN (2026-12-31): balance scales tip left, right or balance; work out every entrant's weight (all different).
   // Two fairs: Beetles (summer, the default) and Gourds (autumn). Endless, generated, one answer each.
   // Saves in weigh-in-v1: stats = { "<theme>-<diff>": { solved } }, bestTimes, games = the card in play for each.
-  { id: "weigh-in", name: "Weigh-In", url: "/weigh-in/", img: "img/weigh-in.jpg", saves: ["weigh-in-"], blurb: "Read the balance scales and work out what every prize beetle or giant gourd weighs.", color: "#d3e6c1", tags: ["puzzle"],
+  { id: "weigh-in", name: "Weigh-In", url: "/weigh-in/", img: "img/weigh-in.jpg", saves: ["weigh-in-"], blurb: "Read the balance scales and work out what every prize beetle or giant gourd weighs.", color: "#c7e0b8", tags: ["puzzle"],
     read: (s) => { const d = s.json("weigh-in-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0);
       return { stats: [n && `${n} weighed in`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.vals) && g.vals.some((v) => v > 0)) }; } },
