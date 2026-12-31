@@ -21,7 +21,10 @@
  * Seasonal cards and postcards (2026-12-30, js/letters-cards.js) share this slot: the first piece of mail due in a new
  * town season is that season's card (S.cardSeason remembers whose turn it was), and about one in six is a postcard from a
  * place she has played. A card comes in the friend's envelope and opens with a lift and a fade; a postcard is pinned
- * picture side up and turns over with a shuffle (no flips). Neither brings a present. */
+ * picture side up and turns over with a shuffle (no flips). Neither brings a present.
+ * Holiday cards (js/letters-holidays.js, the rule is written up there): while a holiday's window is open it has one
+ * turn (Halloween: one a week of October); its card goes ahead of all other mail, and may come early, before the 3 to
+ * 5 day wait is over, when the board is empty and the last mail was read 20 hours ago or more (S.hol keeps the turns). */
 (function () {
   "use strict";
   const A = window.LETTERS_ART, D = window.LETTERS_DATA;
@@ -68,6 +71,7 @@
   }
   function eligible(l, now) {
     if (l.k === "season") return l.s === season();
+    if (l.k === "card" && l.hol) { const k = LC.holTurn(l.s, new Date(now)); return !!k && (S.hol || {})[l.s] !== k; }
     if (l.k === "play") return l.g.some((g) => now - playedAt(g) < 7 * DAY);
     if (l.k === "outfit") return !!outfitItem(l.f);
     if (l.k === "best") return !!bestFor(l, now);
@@ -101,12 +105,24 @@
     return t.split("{time}").join(mss(e.value)).split("{score}").join(Math.round(e.value).toLocaleString("en-US"))
       .split("{variant}").join(e.label).split("{game}").join(gameName(e.game) || "a puzzle");
   }
+  // the holiday card due now (its window open and its turn not yet had), holidays in LC.HOL_ORDER; null if none
+  function dueHol(now) {
+    if (!LC || !LC.hols || !LC.hols.length) return null;
+    for (const h of LC.HOL_ORDER) {
+      const c = canSend(LC.hols.filter((l) => l.s === h), (l) => eligible(l, now));
+      if (c.length) return firstOf(c) || c[Math.floor(Math.random() * c.length)];
+    }
+    return null;
+  }
+  const EARLY = 20 * 36e5;   // a holiday card may skip the wait, but never lands within 20 hours of the last mail read
   function pick(now) {
     const recent = S.read.slice(-2).map((r) => r.f);
     // a letter is never sent twice (Jaime, 2026-12-30: a repeat breaks the spell) until she has had EVERY piece of its
     // kind: then that kind may loop from the beginning (js/letters-loop.js; seasonal cards loop season by season). When
     // nothing that fits now is left, nothing comes: the flag stays down, no message.
     if (LC) {
+      // a holiday card goes ahead of everything (the season's card then comes with the next mail)
+      const hol = dueHol(now); if (hol) return hol;
       // the season's card is the first mail of a new season (one card a season, when one is left to send)
       const cards = canSend(LC.cards, (l) => eligible(l, now));
       if (cards.length) return firstOf(cards) || cards[Math.floor(Math.random() * cards.length)];
@@ -151,20 +167,25 @@
     const be = l.k === "best" ? bestFor(l, now) : null;
     if (be) { t = bestText(t, be); S.bests = S.bests || {}; S.bests[be.game] = be.at; }   // one best letter per new best
     S.wait = { id: l.id, f: l.f, at: now, t, ps: l.ps || "" };
-    if (l.k === "card") S.cardSeason = LC.seasonKey(new Date(now));
+    if (l.k === "card" && l.hol) { S.hol = S.hol && typeof S.hol === "object" ? S.hol : {}; S.hol[l.s] = LC.holTurn(l.s, new Date(now)); t = LC.fill(t, new Date(now), true); S.wait.t = t; }
+    else if (l.k === "card") S.cardSeason = LC.seasonKey(new Date(now));
     if (l.k === "card" || l.k === "post") { gift = null; if (LC) LC.ready(); }   // the friends' drawings, ready for the opening
     const g = gift === undefined ? (Math.random() < 0.2 ? giftFor(l.f) : null) : gift;   // about one letter in five
     if (g) S.wait.gift = g;
     if (LP) LP.mark(S, l, LP.items(POOL, l), now); else S.sent[l.id] = now;
     S.next = 0; save();
   }
-  function check() {
-    const now = Date.now();
+  function check(at) {
+    const now = +at || Date.now();   // at: the checks' own clock
     if (!S) { S = { v: 1, next: 0, wait: null, read: [], sent: {} }; deliver(BY["baba-rain-book"], now, null); return; }   // the first letter: on the first visit
     S.read = Array.isArray(S.read) ? S.read : []; S.sent = S.sent || {};
     if (S.wait && !BY[S.wait.id]) S.wait = null;
     if (S.wait && S.wait.gift && !GIFT[S.wait.gift]) delete S.wait.gift;
     if (!S.wait && now >= (S.next || 0)) { const l = pick(now); if (l) deliver(l, now); }
+    else if (!S.wait && LC) {   // a holiday card may come early (js/letters-holidays.js)
+      const last = S.read.length ? +S.read[S.read.length - 1].r || 0 : 0;
+      if (now - last >= EARLY) { const h = dueHol(now); if (h) deliver(h, now); }
+    }
   }
 
   // ---------- the mailbox and the pinned envelope ----------
@@ -454,7 +475,7 @@
     const friends = A.ORDER.filter((f) => read.some((r) => r.f === f));
     const list = read.filter((r) => !only || r.f === only);
     const seals = friends.length > 1 ? `<div class="lb-seals" role="group" aria-label="Show one friend's letters">${friends.map((f) => `<button type="button" class="lb-seal${only === f ? " on" : ""}" data-only="${f}" aria-pressed="${only === f}" aria-label="${esc(NAME(f))}'s letters">${A.seal(f, 38)}<span>${esc(NAME(f))}</span></button>`).join("")}</div>` : "";
-    const rows = list.length ? list.map((r) => `<button type="button" class="lb-row" data-read="${r.r}">${A.seal(r.f, 34)}<span class="lb-tx"><b>${esc(NAME(r.f))}${kindOf(r) ? `<i class="lb-kind">${kindOf(r) === "post" ? "postcard" : "card"}</i>` : ""}${r.gift && GIFT[r.gift] ? `<svg class="lb-gift" viewBox="4 14 92 84" width="19" height="17" aria-hidden="true">${boxOf(r)}</svg>` + `<span class="sr-only">, with a present</span>` : ""}<small>${esc(dayOf(r.at))}</small></b><span class="lb-snip">${esc(r.t)}</span></span></button>`).join("")
+    const rows = list.length ? list.map((r) => `<button type="button" class="lb-row" data-read="${r.r}">${A.seal(r.f, 34)}<span class="lb-tx"><b>${esc(NAME(r.f))}${kindOf(r) ? `<i class="lb-kind">${kindOf(r) === "post" ? "postcard" : "card"}</i>` : ""}${r.gift && GIFT[r.gift] ? `<svg class="lb-gift" viewBox="4 14 92 84" width="19" height="17" aria-hidden="true">${boxOf(r)}</svg>` + `<span class="sr-only">, with a present</span>` : ""}<small>${esc(dayOf(r.at))}</small></b><span class="lb-snip">${esc(LC && LC.fill ? LC.fill(r.t, new Date(r.at)) : r.t)}</span></span></button>`).join("")
       : `<p class="lb-empty">When a friend writes, their envelope is pinned on the notice board. Once you've read a letter, it's kept here to read again.</p>`;
     return `<div class="wn lb" tabindex="-1">
       <h2 class="sq-sign wn-sign" id="lb-h"><b>Letters</b><small>from your friends</small></h2>
@@ -513,7 +534,7 @@
   drawBoard(false);
 
   // for the checks and the contact sheets (not used by the page itself)
-  window.COZY_LETTERS = { KEY, state: () => S, data: D, check, eligible: (id) => eligible(BY[id], Date.now()),
+  window.COZY_LETTERS = { KEY, state: () => S, data: D, check, eligible: (id, at) => eligible(BY[id], +at || Date.now()), dueHol: (at) => dueHol(+at || Date.now()),
     deliver: (id, gift) => { S.wait = null; deliver(BY[id], Date.now(), gift === true ? giftFor(BY[id].f) : gift || null); if (envBtn) { envBtn.remove(); envBtn = null; } drawBoard(); },
     open: (id, o) => openLetter(id ? Object.assign({ id, f: BY[id].f, at: Date.now(), t: BY[id].t.split("{item}").join(outfitItem(BY[id].f) || "new"), ps: BY[id].ps || "" }) : S.wait, o || {}),
     box: () => openBox(), close: () => closeDlg(true), file, openPresent, giftFor: (f) => giftFor(f), turn: () => turnCard(), kindOf,

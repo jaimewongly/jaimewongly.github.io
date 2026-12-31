@@ -18,7 +18,8 @@
  * postcard turns over with a shuffle (the picture side slides out to the side and tucks under the back). No flips.
  * Flat fills, one #7a4e32 outline, no gradients, never pure white.
  *
- * window.LETTERS_CARDS = { cards, posts, list, BY, season(d), eligibleCard(l, d), placeGames(l), ready(),
+ * Holiday cards (js/letters-holidays.js) are cards too (hol: true), in hols; their rule is written up there.
+ * window.LETTERS_CARDS = { cards, posts, hols, holTurn(s, d), fill(text, d, keepTown), HOL_ORDER, townName(), list, BY, season(d), eligibleCard(l, d), placeGames(l), ready(),
  *   cardFront(rec), cardInside(rec), postFront(rec), postBack(rec, address), pin(rec), cardOverlay(card), ADDRESS }
  * rec: { id, f, at, t, ps } (a delivered piece, as letters.js keeps it) or the entry itself. */
 (function () {
@@ -117,7 +118,12 @@
   ];
   cards.forEach((c) => { c.k = "card"; });
   posts.forEach((p) => { p.k = "post"; });
-  const list = cards.concat(posts), BY = {};
+  // the holiday cards (js/letters-holidays.js, loaded just before this): cards too, each holiday its own group
+  const HOL = window.LETTERS_HOLIDAYS || null, hols = HOL ? HOL.cards : [];
+  hols.forEach((c) => { c.k = "card"; c.hol = true; });
+  const fill = (t, d, keepTown) => (HOL ? HOL.fill(t, d, keepTown) : String(t));
+  const holTurn = (s, d = new Date()) => (HOL ? HOL.turn(s, d) : null);
+  const list = cards.concat(posts, hols), BY = {};
   list.forEach((l) => { BY[l.id] = l; });
 
   // ---------- when ----------
@@ -192,6 +198,7 @@
     winter: { wall: "#e6eef5", dot: "#d6e2ec", win: "#cfdff0", rib: "#7f9fc4", page: "#f7f8f6", ink: "#6f8fb4", motifs: [() => M.flake(), () => M.star(7, "#f3e3a8")] },
     christmas: { wall: "#f3e4dc", dot: "#ead2c6", win: "#c9d8ea", rib: "#d9534b", page: "#fdf6ec", ink: "#b84b45", motifs: [M.holly, () => M.star(8)] },
   };
+  if (HOL) Object.assign(LOOK, HOL.LOOK);
   // a scatter of motifs over the inside cover, on an offset grid with a small turn each (never rows of stripes)
   function wallpaper(look, W, H, seed) {
     let s = seed, out = ""; const r = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
@@ -213,10 +220,10 @@
       `<text x="${cx}" y="${y + h / 2 + size * 0.34 - 4}" text-anchor="middle" font-family='${FONT}' font-size="${size}" font-weight="900" fill="${O}">${esc(text)}</text></g>`;
   }
   // the friend and the greeting over a card's front scene (680 x 480)
-  function cardOverlay(card) {
-    const me = card.me || { cx: 340, feet: 458, h: 270 }, L = LOOK[card.s];
+  function cardOverlay(card, when) {
+    const me = card.me || { cx: 340, feet: 458, h: 270 }, L = LOOK[card.s], g = fill(card.greet, when);
     return `<ellipse cx="${me.cx}" cy="${me.feet + 2}" rx="${me.h * 0.26}" ry="${me.h * 0.035}" fill="${O}" opacity=".18"/>` +
-      friend(card.f, me.cx, me.feet, me.h) + ribbon(340, 22, card.greet, L.rib);
+      friend(card.f, me.cx, me.feet, me.h) + ribbon(340, 22, g, L.rib, g.length > 20 ? 26 : 31);
   }
   const img = (src, x, y, w, h, keep = "xMidYMid slice") => `<image href="${base()}${src}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${keep}"/>`;
   const entry = (rec) => BY[rec.id] || rec;
@@ -226,11 +233,12 @@
     const c = entry(rec), id = nid("f");
     return `<svg class="lc-svg" viewBox="-6 -6 692 498" aria-hidden="true"><rect x="2" y="8" width="680" height="480" rx="20" fill="#5e3a24" opacity=".28"/>` +
       `<clipPath id="${id}"><rect width="680" height="480" rx="20"/></clipPath><g clip-path="url(#${id})"><rect width="680" height="480" fill="${LOOK[c.s].win}"/>` +
-      img(`card-${c.scene}.webp`, 0, 0, 680, 480) + cardOverlay(c) + `</g><rect x="1.5" y="1.5" width="677" height="477" rx="19" fill="none" ${ol(5)}/></svg>`;
+      img(`card-${c.scene}.webp`, 0, 0, 680, 480) + cardOverlay(c, new Date(rec.at || Date.now())) + `</g><rect x="1.5" y="1.5" width="677" height="477" rx="19" fill="none" ${ol(5)}/></svg>`;
   }
   // ---------- a card, open: the inside cover above the fold, the note below ----------
   function cardInside(rec) {
-    const c = entry(rec), L = LOOK[c.s], A = window.LETTERS_ART, cw = nid("w"), aw = nid("a");
+    const c = entry(rec), L = LOOK[c.s], A = window.LETTERS_ART, cw = nid("w"), aw = nid("a"), when = new Date(rec.at || Date.now());
+    const gin = fill(c.greetIn || c.greet, when);   // an April Fools' card lets the joke out inside
     // the arched window: the friend from the knees up, in the season's light
     const arch = "M232 330 V170 A108 108 0 0 1 448 170 V330 Z";
     const top = `<svg class="lc-svg lc-top" viewBox="0 0 680 480" aria-hidden="true"><clipPath id="${cw}"><path d="M0 480 V20 Q0 0 20 0 H660 Q680 0 680 20 V480Z"/></clipPath>` +
@@ -239,15 +247,17 @@
       `<clipPath id="${aw}"><path d="${arch}"/></clipPath><g clip-path="url(#${aw})"><rect x="200" y="40" width="280" height="320" fill="${L.win}"/>` +
       img(`card-${c.scene}.webp`, -60, -10, 800, 565, "xMidYMid slice").replace(/x="-60"/, 'x="-60" opacity=".55"') +
       `<rect x="200" y="40" width="280" height="320" fill="${L.win}" opacity=".3"/>` + friend(c.f, 340, 396, 330) + `</g>` +
-      `<path d="${arch}" fill="none" ${ol(3.5)}/>` + ribbon(340, 352, c.greet, L.rib, 28) +
+      `<path d="${arch}" fill="none" ${ol(3.5)}/>` + ribbon(340, 352, gin, L.rib, gin.length > 20 ? 24 : 28) +
       `<path d="M0 478 H680" stroke="${O}" stroke-width="2.4" stroke-dasharray="3 9" stroke-linecap="round" opacity=".8"/></svg>`;
     const corner = (r) => `<svg class="lc-corner" viewBox="-24 -24 48 48" style="transform:rotate(${r}deg)" aria-hidden="true">${at(0, 0, 1.25, L.motifs[0]())}</svg>`;
-    const sign = (window.LETTERS_DATA && window.LETTERS_DATA.SIGN[c.f]) || "";
+    const sign = c.sign || (window.LETTERS_DATA && window.LETTERS_DATA.SIGN[c.f]) || "";
     const ps = rec.ps || c.ps;
+    // Arcade Day: the whole cast signs, a row of every friend's seal under the note
+    const all = c.all && A && A.seal ? `<p class="lc-all" style="display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px;margin:6px 0 0">${A.ORDER.map((f) => A.seal(f, 26)).join("")}</p>` : "";
     return `<div class="lc-inside" style="--page:${L.page};--line:${L.ink}">${top}` +
       `<div class="lc-page"><i class="lc-c tl">${corner(0)}</i><i class="lc-c tr">${corner(90)}</i><i class="lc-c bl">${corner(-90)}</i><i class="lc-c br">${corner(180)}</i>` +
-      `<div class="lc-words"><p>${esc(rec.t || c.t)}</p><p class="lc-sign">${esc(sign)}</p>${ps ? `<p class="lc-ps">P.S. ${esc(String(ps).replace(/^P\.S\.\s*/, ""))}</p>` : ""}</div>` +
-      (A && A.seal ? `<span class="lc-seal">${A.seal(c.f, 46)}</span>` : "") + `</div></div>`;
+      `<div class="lc-words"><p>${esc(fill(rec.t || c.t, when))}</p><p class="lc-sign">${esc(sign)}</p>${ps ? `<p class="lc-ps">P.S. ${esc(String(ps).replace(/^P\.S\.\s*/, ""))}</p>` : ""}${all}</div>` +
+      (A && A.seal && !c.all ? `<span class="lc-seal">${A.seal(c.f, 46)}</span>` : "") + `</div></div>`;
   }
 
   // ---------- a postcard: the picture side ----------
@@ -325,6 +335,7 @@
   // on the notice board: a postcard pinned picture side up (cards come in the friend's own envelope)
   const pin = (rec) => postFront(rec, { small: true }).replace('class="lc-svg"', 'class="lt-env lc-pin"');
 
-  window.LETTERS_CARDS = { cards, posts, list, BY, LOOK, ADDRESS, season, seasonKey, eligibleCard, placeGames, ready, friend,
+  window.LETTERS_CARDS = { cards, posts, hols, list, BY, LOOK, ADDRESS, season, seasonKey, eligibleCard, placeGames, ready, friend, holTurn, fill,
+    HOL_ORDER: HOL ? HOL.ORDER : [], townName: () => (HOL ? HOL.town() : ""),
     cardFront, cardInside, cardOverlay, postFront, postBack, pin };
 })();

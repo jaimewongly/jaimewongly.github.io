@@ -17,6 +17,10 @@
 <script src="card-scenes-a.js"></script>
 <script src="card-scenes-b.js"></script>
 <script src="card-scenes-c.js"></script>
+<script src="../../../house/js/props.js"></script>
+<script src="card-scenes-h.js"></script>
+<script src="../../js/town-name.js"></script>
+<script src="../../js/letters-holidays.js"></script>
 <script src="../../js/letters-cards.js"></script>
 <script>
 (async function () {
@@ -24,7 +28,7 @@
   try { await window.COZY_VISIT.ready; } catch (e) { /* friends missing */ }
   for (const id of Object.keys(S)) {
     if (only.length && only.indexOf(id) < 0) continue;
-    const sc = S[id], card = LC && LC.cards.find((c) => c.scene === id);
+    const sc = S[id], card = LC && LC.list.find((c) => c.scene === id);
     const fig = document.createElement("figure");
     let over = "";
     if (LC && card) over = LC.cardOverlay(card);

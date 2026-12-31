@@ -5,7 +5,7 @@
                                                                      # or ids: post-moon,card-spring-daisy)
     python arcade/tools/letters/make_letter_art.py --survey out/    # a sheet of crop choices per postcard (to pick SPOT)
 
-Card fronts: the scenes drawn in card-scenes-a.js / -b.js / -c.js (680 x 480), baked at 1.5x to card-<scene>.webp.
+Card fronts: the scenes drawn in card-scenes-a.js / -b.js / -c.js / -h.js (the holiday cards) (680 x 480), baked at 1.5x to card-<scene>.webp.
 The friend and the greeting are NOT baked: letters-cards.js lays them over live, so a friend wears their closet outfit.
 Postcard pictures: each place's own art, taken from the game with one headless Edge:
   racer:<track>     a Toot Toot Rally course at its card spot (racer/tools/card_shots.py SPOTS; card-shot.js empties
@@ -44,7 +44,7 @@ def posts():
 
 def scenes():
     out = []
-    for n in ("card-scenes-a.js", "card-scenes-b.js", "card-scenes-c.js"):
+    for n in ("card-scenes-a.js", "card-scenes-b.js", "card-scenes-c.js", "card-scenes-h.js"):
         p = os.path.join(HERE, n)
         if os.path.exists(p): out += re.findall(r'S\["([a-z0-9-]+)"\]\s*=', open(p, encoding="utf-8").read())
     return out

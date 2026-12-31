@@ -17,7 +17,13 @@ Fails (exit 1) when:
   - the loop (js/letters-loop.js) isn't wired: missing from town.html (before letters.js) or the arcade SHELL, or
     letters.js choosing or marking mail without it (a raw "!S.sent[" or "S.sent[l.id] = now" outside the fallback);
   - postcards aren't addressed to the town mailbox by default (ADDRESS[0] must be "mailbox", Jaime's pick B);
-  - a season has fewer than four seasonal cards, or a friend sends two cards in one season.
+  - a season has fewer than four seasonal cards, or a friend sends two cards in one season;
+  - the holiday cards (js/letters-holidays.js) break a rule: an id used twice, an unknown friend or holiday, a missing
+    baked front, a friend sending two cards for one holiday, fewer than eight Halloween cards, a window that isn't a
+    real date, a religious word anywhere (no crosses, angels, temples, deities...), a scary word on a Halloween card,
+    a placeholder other than {town} (and {animal}, Lunar New Year only), the Lunar New Year table not covering this
+    year and the ten after it (each date a real late-January / February day, the animals in their twelve-year order),
+    the town's name written out instead of read from js/town-name.js, or the file not loaded just before letters-cards.js (town.html) or not in SHELL.
 It also prints how many letters each friend has (the rule of thumb: eight or more), and their best letters.
 The robot test for the best letters is robot_best.py, beside this (it needs a browser)."""
 import collections, os, re, sys
@@ -29,6 +35,81 @@ JS = os.path.join(HERE, "..", "..", "js")
 def read(name):
     with open(os.path.join(JS, name), encoding="utf-8") as f:
         return f.read()
+
+
+RELIGIOUS = r"\b(christ|jesus|god|gods|church|chapel|temple|temples|shrine|angel|angels|nativity|manger|menorah|hanukkah|chanukah|diwali|easter|pray|prayer|prayers|holy|bless|blessed|blessing|saint|heaven|heavenly|deity|deities|buddha|buddhist|cross|crosses|altar|incense|worship|spirit|spirits|devil|demon|demons|hell)\b"
+SCARY = r"\b(blood|bloody|gore|gory|skull|skulls|skeleton|zombie|zombies|dead|death|kill|killed|scream|screaming|coffin|grave|graves|graveyard|cemetery|monster|monsters|witch|witches|knife|terrified|horror|fangs?)\b"
+ANIMALS = ["Rat", "Ox", "Tiger", "Rabbit", "Dragon", "Snake", "Horse", "Goat", "Monkey", "Rooster", "Dog", "Pig"]
+
+
+def holidays(seen, sign, paper, town, sw, imgs):
+    """the holiday cards (js/letters-holidays.js): see the list at the top"""
+    import datetime
+    fails = []
+    p = os.path.join(JS, "letters-holidays.js")
+    if not os.path.exists(p): return ["js/letters-holidays.js is missing"]
+    src = read("letters-holidays.js")
+    wins = dict(re.findall(r'^\s{4}(\w+): \{ name: "[^"]+", (.*?) \},?$', src, re.M))
+    if not wins: fails.append("letters-holidays.js: no holiday windows found (has the format changed?)")
+    for h, rest in wins.items():
+        w = re.search(r'win: \["(\d\d)-(\d\d)", "(\d\d)-(\d\d)"\]', rest); lu = re.search(r'lunar: \[(-?\d+), (-?\d+)\]', rest)
+        if w:
+            for m, d in ((w.group(1), w.group(2)), (w.group(3), w.group(4))):
+                try: datetime.date(2028, int(m), int(d))
+                except ValueError: fails.append(f"holiday {h}: {m}-{d} is not a real date")
+        elif lu:
+            if not int(lu.group(1)) <= 0 <= int(lu.group(2)): fails.append(f"holiday {h}: its lunar window must include the day itself")
+        else: fails.append(f"holiday {h}: no window")
+    order = re.findall(r'"(\w+)"', re.search(r'const ORDER = \[(.*?)\]', src).group(1))
+    if sorted(order) != sorted(wins): fails.append(f"holiday ORDER {order} doesn't list every holiday once")
+    # the Lunar New Year table: this year and the ten after it, real dates, the animals in order
+    lny = {int(y): (m, d, a) for y, m, d, a in re.findall(r'(\d{4}): \["(\d\d)-(\d\d)", "(\w+)"\]', src)}
+    this = datetime.date.today().year
+    for y in range(this, this + 11):
+        if y not in lny: fails.append(f"Lunar New Year table has no {y}"); continue
+        m, d, a = lny[y]
+        try: day = datetime.date(y, int(m), int(d))
+        except ValueError: fails.append(f"Lunar New Year {y}: {m}-{d} is not a real date"); continue
+        if not (datetime.date(y, 1, 20) <= day <= datetime.date(y, 2, 21)): fails.append(f"Lunar New Year {y}: {m}-{d} is outside Jan 20 to Feb 21")
+        if a != ANIMALS[(y - 2020) % 12]: fails.append(f"Lunar New Year {y}: the {a} should be the {ANIMALS[(y - 2020) % 12]}")
+    # the cards
+    cards = re.findall(r'\{ id: "(card-hol-[^"]+)", f: "([^"]+)", s: "(\w+)", scene: "([^"]+)", greet: "([^"]+)"(.*?)t: "((?:[^"\\]|\\.)*)"(.*?)\},', src, re.S)
+    if len(cards) < 10: fails.append(f"only {len(cards)} holiday cards found (has the format changed?)")
+    per = collections.defaultdict(list)
+    for i, f, h, sc, greet, mid, t, tail in cards:
+        if i in seen: fails.append(f"{i}: id used twice")
+        seen.add(i)
+        per[h].append(f)
+        if h not in wins: fails.append(f"{i}: unknown holiday {h}")
+        if f not in sign or f not in paper: fails.append(f"{i}: friend {f} has no sign-off or stationery")
+        if "!" in t or t.rstrip().endswith("?"): fails.append(f"{i}: an exclamation mark or a closing question")
+        if not os.path.exists(os.path.join(imgs, f"card-{sc}.webp")): fails.append(f"{i}: no baked front (make_letter_art.py --only card-{sc})")
+        words = " ".join([greet, t, mid, tail])
+        for w in sorted(set(x.lower() for x in re.findall(RELIGIOUS, words, re.I))): fails.append(f"{i}: a religious word ({w})")
+        if h == "halloween":
+            for w in sorted(set(x.lower() for x in re.findall(SCARY, words, re.I))): fails.append(f"{i}: a scary word for Halloween ({w})")
+        for x in sorted(set(re.findall(r"\{[a-z]+\}", words))):
+            if x != "{town}" and not (x == "{animal}" and h == "lunar"): fails.append(f"{i}: {x} can't be filled here")
+    for h, fs in per.items():
+        fails += [f"{h}: {f} sends two cards" for f, n in collections.Counter(fs).items() if n > 1]
+    for h in wins:
+        if not per[h]: fails.append(f"{h}: no cards")
+    if len(per["halloween"]) < 8: fails.append(f"halloween: only {len(per['halloween'])} cards (eight or more)")
+    # the scenes themselves: no religious words in their names or notes
+    scenes = open(os.path.join(HERE, "card-scenes-h.js"), encoding="utf-8").read() if os.path.exists(os.path.join(HERE, "card-scenes-h.js")) else ""
+    for w in sorted(set(x.lower() for x in re.findall(RELIGIOUS, re.sub(r"no crosses, angels, temples or deities", "", scenes), re.I))): fails.append(f"card-scenes-h.js: a religious word ({w})")
+    # the town's name comes from js/town-name.js (she can rename the town): never written out in the mail
+    tn = os.path.join(JS, "town-name.js")
+    name = re.search(r'DEFAULT = "([^"]+)"', open(tn, encoding="utf-8").read()) if os.path.exists(tn) else None
+    if not name: fails.append("js/town-name.js (COZY_TOWN) is missing")
+    else:
+        for n in ("letters.js", "letters-cards.js", "letters-data.js", "letters-loop.js", "letters-holidays.js"):
+            if name.group(1) in read(n): fails.append(f"{n}: the town's name is written out (use {{town}}: COZY_TOWN.get())")
+    if "COZY_TOWN" not in src: fails.append("letters-holidays.js: {town} must read COZY_TOWN.get() (js/town-name.js)")
+    if not re.search(r'letters-holidays\.js\?v=[^"]+"></script>\s*<script src="js/letters-cards\.js', town): fails.append("town.html: letters-holidays.js must load just before letters-cards.js")
+    if '"js/letters-holidays.js"' not in sw: fails.append("sw.js SHELL is missing js/letters-holidays.js")
+    print(f"{len(cards)} holiday cards: " + ", ".join(f"{h} {len(per[h])}" for h in order))
+    return fails
 
 
 def main():
@@ -128,6 +209,7 @@ def main():
     for sn in ("spring", "summer", "autumn", "winter", "christmas"):
         if len(by_season[sn]) < 4: fails.append(f"{sn}: only {len(by_season[sn])} seasonal cards (four or more)")
         fails += [f"{sn}: {f} sends two cards" for f, n in collections.Counter(by_season[sn]).items() if n > 1]
+    fails += holidays(seen, sign, paper, town, sw, imgs)
     print(f"{sum(1 for p in pieces if p[0].startswith('card-'))} seasonal cards, {sum(1 for p in pieces if p[0].startswith('post-'))} postcards")
     print(f"{len(letters)} letters, {len(gifts)} gifts, {len(per)} friends: " + ", ".join(f"{f} {n}" for f, n in sorted(per.items())))
     print(f"{sum(best.values())} best letters: " + ", ".join(f"{f} {n}" for f, n in sorted(best.items())))
