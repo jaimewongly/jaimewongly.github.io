@@ -8,18 +8,19 @@
     page: '#e8f1fb', snow: '#ffffff',
     card: '#fbf8f3',                                // the painted inside of the window frame
     wood: '#c08a62', woodDeep: '#a8744e', sill: '#b07a52',
-    ice: '#a6d4f4', iceDeep: '#7dbbe8', iceLine: '#ffffff', shine: '#ffffff',
+    ice: '#8ccbf5', iceDeep: '#5fb0ee', iceLine: '#ffffff', shine: '#ffffff',
     backing: '#ffffff',                             // the snowy white edge round each star
     oops: '#ff9fb4', oopsDeep: '#f07d96', oopsLine: '#ffe3ea',
     joy: '#fff6d6', joyDeep: '#ffe49a', joyLine: '#f2b43a',
     cheek: '#ffb0c0', cheekOops: '#ffd6de',
-    dot: '#6f86ad',
+    dot: '#4d5f8f',
     grid: 'rgba(255, 255, 255, .85)',
     over: '#e8576b',
     pipFull: '#8fc8f0',
     scarf: '#e8576b', penguin: '#4f5b8c', belly: '#fff6ec', beak: '#ffad5c', muff: '#ffb7c5',
     // frosted panes in soft winter tints; lightness varies too, so neighbours differ for colour-blind players
-    regions: ['#cfe4f7', '#e4d8f6', '#cbeee0', '#f8dbe6', '#d8ddfb', '#c3e6f0', '#f4eed6', '#eaf2fc', '#ead5ee', '#d4ecd3'],
+    // glow-up 2026-12-31 b (twilight): deeper tints so the patches read at a glance on the darker page
+    regions: ['#c4dcf6', '#d3c0f2', '#a8e2c8', '#f5bfd1', '#bcc4f6', '#a3dde6', '#f1dfa8', '#dfe8f6', '#e3c2e9', '#c3e3b6'],
     // the same panes lit warm from inside, for the win
     glow: ['#ffe2a2', '#ffd59c', '#ffe9b6', '#ffd9ad', '#ffe6b0', '#ffd3a0', '#fff0c4', '#ffeec0', '#ffdcb6', '#ffe8a8'],
   };
@@ -87,6 +88,7 @@
     const fill = state === 'oops' ? C.oops : state === 'joy' ? C.joy : C.ice;
     let s = `<path d="${d}" fill="${fill}" stroke="${O}" stroke-width="${f(sw * 1.2)}" stroke-linejoin="round"/>`;
     if (state === 'plain') return s;
+    s = `<path d="${d}" fill="${C.backing}" stroke="${C.backing}" stroke-width="${f(sw * 3.6)}" stroke-linejoin="round"/>` + s;
     s += face(state, r / 0.4, sw * 0.68, r * 0.09, true);
     if (state === 'joy') s += sparkleO(r * 0.78, -r * 0.74, r * 0.2, '#fff', sw * 0.5);
     return s;
@@ -98,7 +100,7 @@
   /* A star pip for the row / column counters. state: 'empty' | 'full' | 'over' */
   function pip(state = 'empty', opt = {}) {
     const sw = opt.sw || 0.09, d = puffyPath(0.44, 0.55);
-    if (state === 'empty') return `<path d="${d}" fill="#fff" stroke="${O}" stroke-width="${sw}" stroke-linejoin="round" opacity=".55"/>`;
+    if (state === 'empty') return `<path d="${d}" fill="#e3ebf6" stroke="#a88a76" stroke-width="${sw}" stroke-linejoin="round"/>`;
     const fill = state === 'over' ? C.over : C.pipFull;
     return `<path d="${d}" fill="${fill}" stroke="${O}" stroke-width="${sw}" stroke-linejoin="round"/>`;
   }
@@ -171,10 +173,10 @@
         const a = (i / k) * Math.PI / 2, ma = ((i - 0.5) / k) * Math.PI / 2, rr = R * (i % 2 ? 0.8 : 1);
         d += `Q${f(x + sx * Math.cos(ma) * rr * 0.86)} ${f(y + sy * Math.sin(ma) * rr * 0.86)} ${f(x + sx * Math.cos(a) * R)} ${f(y + sy * Math.sin(a) * R)}`;
       }
-      return `<path d="${d}Z" fill="#fff" opacity=".78" stroke="#b9d3ec" stroke-width="0.03" stroke-linejoin="round"/>` +
+      return `<path d="${d}Z" fill="#fff" opacity=".72" stroke="#b9d3ec" stroke-width="0.03" stroke-linejoin="round"/>` +
         `<path d="M${x} ${y}L${f(x + sx * R * 0.55)} ${y}Q${f(x + sx * R * 0.5)} ${f(y + sy * R * 0.5)} ${x} ${f(y + sy * R * 0.55)}Z" fill="#fff" opacity=".85"/>`;
     };
-    const R = 0.8 + 0.07 * n;
+    const R = 0.62 + 0.05 * n;
     let s = `<g class="frost">` + drift(0, n, 1, -1, R) + drift(n, n, -1, -1, R * 0.8) + drift(0, 0, 1, 1, R * 0.48) + drift(n, 0, -1, 1, R * 0.6);
     // the sprinkle: about three soft dots a pane, placed by a fixed seed so a window always looks the same
     let seed = 7 + n;
@@ -225,13 +227,51 @@
         `<path d="M${f(xa + bh * .4)} ${f(y + bh * .78)} H${f(xb - bh * .4)}" stroke="#d6e6f6" stroke-width="${f(bh * .22)}" stroke-linecap="round"/>`;
     };
     s += bumps(x0 - t * 0.25, x1 + t * 0.25, y0 - t * 0.45, t * 0.95);
+    s += garland(x0 + t * 0.2, x1 - t * 0.2, y0 + t * 0.28, t, sw);
     s += bumps(sx + t * 0.1, sx + sW - t * 0.1, sy - t * 0.55, t * 0.8);
+    // a strand of lights draped along the front of the sill (Christmas, 2026-12-31 b)
+    {
+      const xa = sx + sh * 0.6, xb = sx + sW - sh * 0.6, k = Math.max(4, Math.round((xb - xa) / (t * 4.2))), w = (xb - xa) / k, y = sy + sh * 0.3, r = t * 0.36;
+      let d = `M${f(xa)} ${f(y)}`;
+      for (let i = 0; i < k; i++) d += ` Q${f(xa + w * (i + 0.5))} ${f(y + sh * 0.5)} ${f(xa + w * (i + 1))} ${f(y)}`;
+      s += `<path d="${d}" fill="none" stroke="#3a3348" stroke-width="${f(sw * 0.6)}"/>`;
+      for (let i = 0; i < k; i++) {
+        const bx = xa + w * (i + 0.5), by = y + sh * 0.12, [c, lit] = XB[(i + 2) % XB.length];
+        s += `<circle cx="${f(bx)}" cy="${f(by + r)}" r="${f(r)}" fill="${c}" stroke="${O}" stroke-width="${f(sw * 0.45)}"/><circle class="xb" style="animation-delay:-${f((i * 0.71) % 2.4)}s" cx="${f(bx - r * 0.2)}" cy="${f(by + r * 0.8)}" r="${f(r * 0.5)}" fill="${lit}"/>`;
+      }
+    }
     // a pine sprig with two berries tucked in the sill snow (right end)
     const px = sx + sW - t * 3.2, py = sy - t * .35;
     s += `<g transform="translate(${f(px)} ${f(py)}) scale(${f(t * .9)})">` +
       `<path d="M-1.6 .2 Q0 -.4 1.8 -.2" fill="none" stroke="#7a5a3a" stroke-width=".16" stroke-linecap="round"/>` +
       [-1.3, -.8, -.3, .2, .7, 1.2].map((q, i) => `<path d="M${q} ${f(-.1 - q * .05)} l${i % 2 ? .3 : -.3} -.5" stroke="#5f9a5a" stroke-width=".2" stroke-linecap="round"/><path d="M${q} ${f(-.1 - q * .05)} l${i % 2 ? -.2 : .25} .4" stroke="#4f8a4c" stroke-width=".18" stroke-linecap="round"/>`).join("") +
       `<circle cx="-.2" cy=".1" r=".26" fill="#e8576b" stroke="${O}" stroke-width=".08"/><circle cx=".25" cy=".22" r=".22" fill="#e8576b" stroke="${O}" stroke-width=".08"/><circle cx="-.28" cy=".02" r=".07" fill="#ffd6de"/></g>`;
+    return s;
+  }
+
+  /* Christmas (glow-up 2026-12-31 b): a pine garland swagged across the top rail with a red bow at each hook and a
+     coloured light at the foot of every swag; each light's bright centre twinkles (.xb in style.css). Stays on the
+     frame, clear of the panes. */
+  const XB = [['#e8434f', '#ffb3a8'], ['#f2b43a', '#fff1b8'], ['#3f9a62', '#c8f5cf'], ['#4f8ad8', '#cfeaff'], ['#d9609e', '#ffd3ee']];
+  function garland(xa, xb, y, t, sw) {
+    const k = Math.max(3, Math.round((xb - xa) / (t * 4.6))), w = (xb - xa) / k, dip = t * 0.5;
+    let d = `M${f(xa)} ${f(y)}`;
+    for (let i = 0; i < k; i++) d += ` Q${f(xa + w * (i + 0.5))} ${f(y + dip * 2)} ${f(xa + w * (i + 1))} ${f(y)}`;
+    let s = `<path d="${d}" fill="none" stroke="${O}" stroke-width="${f(t * 0.8)}" stroke-linecap="round"/>` +
+      `<path d="${d}" fill="none" stroke="#3f7f5a" stroke-width="${f(t * 0.58)}" stroke-linecap="round"/>` +
+      `<path d="${d}" fill="none" stroke="#5f9f6e" stroke-width="${f(t * 0.12)}" stroke-linecap="round" stroke-dasharray="${f(t * 0.18)} ${f(t * 0.22)}"/>`;
+    for (let i = 0; i < k; i++) {
+      const bx = xa + w * (i + 0.5), by = y + dip + t * 0.18, [c, lit] = XB[i % XB.length], rx = t * 0.34, ry = t * 0.46;
+      s += `<rect x="${f(bx - rx * 0.55)}" y="${f(by - t * 0.06)}" width="${f(rx * 1.1)}" height="${f(t * 0.16)}" rx="${f(t * 0.04)}" fill="#4a4258"/>` +
+        `<ellipse cx="${f(bx)}" cy="${f(by + ry + t * 0.06)}" rx="${f(rx)}" ry="${f(ry)}" fill="${c}" stroke="${O}" stroke-width="${f(sw * 0.55)}"/>` +
+        `<ellipse class="xb" style="animation-delay:-${f((i * 0.83) % 2.4)}s" cx="${f(bx - rx * 0.15)}" cy="${f(by + ry + t * 0.02)}" rx="${f(rx * 0.5)}" ry="${f(ry * 0.6)}" fill="${lit}"/>`;
+    }
+    for (let i = 0; i <= k; i++) {
+      const bx = xa + w * i, r = t * 0.3;
+      s += `<g transform="translate(${f(bx)} ${f(y)})"><path d="M0 0 L${f(-r * 1.3)} ${f(-r * 0.7)} L${f(-r * 1.3)} ${f(r * 0.7)} Z M0 0 L${f(r * 1.3)} ${f(-r * 0.7)} L${f(r * 1.3)} ${f(r * 0.7)} Z" fill="#e8434f" stroke="${O}" stroke-width="${f(sw * 0.5)}" stroke-linejoin="round"/>` +
+        `<path d="M0 0 L${f(-r * 0.7)} ${f(r * 1.6)} M0 0 L${f(r * 0.7)} ${f(r * 1.6)}" stroke="${O}" stroke-width="${f(r * 0.62)}" stroke-linecap="round"/><path d="M0 0 L${f(-r * 0.7)} ${f(r * 1.6)} M0 0 L${f(r * 0.7)} ${f(r * 1.6)}" stroke="#e8434f" stroke-width="${f(r * 0.36)}" stroke-linecap="round"/>` +
+        `<circle r="${f(r * 0.45)}" fill="#c9343f" stroke="${O}" stroke-width="${f(sw * 0.45)}"/></g>`;
+    }
     return s;
   }
 

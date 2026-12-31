@@ -295,15 +295,102 @@ window.ART = (function () {
       `<path d="M13.6,-6 h4.6 v3.6" fill="none" stroke="${O}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.6,-6 h4.6 v3.6" fill="none" stroke="#c9a050" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>` +
       `</g>`;
   }
+  // Backdrop pass (2026-12-31): a glasshouse, a potting bench and a garden wall with climbing roses
+  // a little glasshouse: a cream-framed glass house with a pitched roof, panes catching the light, pots on its shelf;
+  // stands on (0, 0), about 64 wide and 58 tall
+  function glasshouse() {
+    const F = "#f4ecda", G = "#cfe6ea", GL = "#e8f4f2";
+    let s = `<rect x="-32" y="-30" width="64" height="30" fill="${G}" stroke="${O}" stroke-width="2.2"/>`;
+    s += `<path d="M-35 -30L0 -58L35 -30Z" fill="${G}" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    s += `<path d="M-26 -36L-8 -50M10 -44L18 -38M-24 -24l8 -8M14 -22l6 -6" stroke="${GL}" stroke-width="2.4" stroke-linecap="round"/>`;
+    // potted plants inside on the staging, seen through the glass
+    [[-22, "#7cc46a"], [-12, "#ff9fb2"], [12, "#ffd45e"], [22, "#7cc46a"]].forEach(([x, c]) => { s += `<circle cx="${x}" cy="-14" r="4.2" fill="${c}" stroke="${O}" stroke-width="1.3"/><path d="M${x - 3.4} -10h6.8l-1 5h-4.8Z" fill="#d98a5e" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>`; });
+    s += `<path d="M-30 -5H30" stroke="${O}" stroke-width="1.4"/>`;
+    // the frame: glazing bars, the ridge and the door
+    s += `<path d="M-16 -30V0M16 -30V0M-32 -15H-8M8 -15H32M-17 -43L-17 -30M17 -43L17 -30M0 -58V-30" fill="none" stroke="${F}" stroke-width="3.4" stroke-linecap="round"/>`;
+    s += `<path d="M-16 -30V0M16 -30V0M-32 -15H-8M8 -15H32M-17 -43L-17 -30M17 -43L17 -30M0 -58V-30" fill="none" stroke="${O}" stroke-width="0.9" stroke-linecap="round" opacity="0.55"/>`;
+    s += `<rect x="-8" y="-24" width="16" height="24" fill="${GL}" stroke="${O}" stroke-width="1.8"/><path d="M0 -24V0" stroke="${F}" stroke-width="2.4"/><circle cx="4" cy="-11" r="1.3" fill="#c9a050"/>`;
+    s += `<path d="M-35 -30L0 -58L35 -30" fill="none" stroke="${F}" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-35 -30L0 -58L35 -30" fill="none" stroke="${O}" stroke-width="1.2" stroke-linejoin="round" opacity="0.6"/>`;
+    s += `<rect x="-34" y="-2" width="68" height="5" rx="2" fill="#c9a27a" stroke="${O}" stroke-width="1.8"/><circle cx="0" cy="-60" r="2.6" fill="#e0bd72" stroke="${O}" stroke-width="1.4"/>`;
+    return s;
+  }
+  // a potting bench: a slatted wooden table with pots of seedlings on top and a sack and a pot stack underneath;
+  // stands on (0, 0), about 56 wide and 44 tall
+  function pottingBench() {
+    let s = `<path d="M-24 0V-22M24 0V-22M-20 0V-20M20 0V-20" stroke="${O}" stroke-width="4.4" stroke-linecap="round"/><path d="M-24 0V-22M24 0V-22" stroke="${COL.woodDk}" stroke-width="2.2" stroke-linecap="round"/>`;
+    s += `<rect x="-22" y="-9" width="44" height="3.6" rx="1.5" fill="${COL.wood}" stroke="${O}" stroke-width="1.5"/>`;
+    s += `<path d="M-15 -9c-1 -6 1 -10 6 -10s7 4 6 10Z" fill="#e6d5b0" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 -9h10l-1 -4h-8Z M9 -13h8l-1 -3h-6Z" fill="#d98a5e" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>`;
+    s += `<rect x="-28" y="-26" width="56" height="5.4" rx="2" fill="${COL.woodLt}" stroke="${O}" stroke-width="1.8"/>`;
+    [[-17, COL.leaf], [-4, "#ff9fb2"], [10, COL.leaf]].forEach(([x, c], k) => {
+      s += `<path d="M${x - 5} -36h10l-1.4 10h-7.2Z" fill="#d98a5e" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/><rect x="${x - 5.8}" y="-37.6" width="11.6" height="3" rx="1" fill="#e9a274" stroke="${O}" stroke-width="1.3"/>`;
+      s += k === 1 ? `<path d="M${x} -38v-4" stroke="${COL.leafDk}" stroke-width="1.6"/><circle cx="${x}" cy="-44" r="3.4" fill="${c}" stroke="${O}" stroke-width="1.3"/><circle cx="${x}" cy="-44" r="1.2" fill="#ffd45e"/>`
+        : `<path d="M${x} -38c-4 -2 -6 -6 -5 -8c3 0 5 3 5 8c0 -5 2 -8 5 -8c1 2 -1 6 -5 8Z" fill="${c}" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>`;
+    });
+    s += `<path d="M18 -27l2 -6h6l-1 6Z" fill="#9cc4d8" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>`;
+    return s;
+  }
+  // a mellow brick garden wall along a hill's crest (f gives the crest's height), coping on top, climbing roses on it
+  function roseWall(w, f, r, hgt) {
+    const step = 10, pts = [];
+    for (let x = -10; x <= w + 10; x += step) pts.push([x, f(x)]);
+    const top = pts.map(([x, y]) => `${f1(x)},${f1(y - hgt)}`).join(" L"), foot = pts.slice().reverse().map(([x, y]) => `${f1(x)},${f1(y + 4)}`).join(" L");
+    let s = `<path d="M${top} L${foot} Z" fill="#e0a487" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`;
+    // brick joints: short offset dashes in two courses, a shade of the wall (not a stripe pattern: uneven lengths)
+    let j = "";
+    for (let c = 0; c < 2; c++) for (let x = (c ? 8 : 0) + r() * 6; x < w + 10; x += 15 + r() * 8) { const y = f(x) - hgt * (0.32 + c * 0.34); j += `M${f1(x)},${f1(y - 2.6)}v5.2`; }
+    s += `<path d="${j}" stroke="#c98c70" stroke-width="1.4" stroke-linecap="round"/>`;
+    s += `<path d="M${pts.map(([x, y]) => `${f1(x)},${f1(y - hgt)}`).join(" L")}" fill="none" stroke="${O}" stroke-width="7.6" stroke-linecap="round"/><path d="M${pts.map(([x, y]) => `${f1(x)},${f1(y - hgt)}`).join(" L")}" fill="none" stroke="#efe2c6" stroke-width="4.4" stroke-linecap="round"/>`;
+    // the climbing roses: a curling green vine over the wall's face with roses and leaves along it, in loose clumps
+    for (let x0 = 10 + r() * 30; x0 < w - 10; x0 += 46 + r() * 50) {
+      const len = 24 + r() * 26;
+      let v = "", fl = "";
+      for (let t = 0; t <= len; t += 4) { const x = x0 + t, y = f(x) - hgt * (0.35 + 0.35 * Math.sin(t / 7 + x0)); v += (t ? " L" : "M") + f1(x) + "," + f1(y); }
+      s += `<path d="${v}" fill="none" stroke="${O}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="${v}" fill="none" stroke="${COL.leafDk}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+      for (let t = 2; t <= len; t += 7 + r() * 4) {
+        const x = x0 + t, y = f(x) - hgt * (0.35 + 0.35 * Math.sin(t / 7 + x0));
+        if (r() < 0.45) fl += `<ellipse cx="${f1(x + 2)}" cy="${f1(y - 3)}" rx="3" ry="1.8" transform="rotate(-30 ${f1(x + 2)} ${f1(y - 3)})" fill="${COL.leaf}" stroke="${O}" stroke-width="1.1"/>`;
+        else { const c = ["#f0748a", "#ff9fb2", "#e85a6e", "#fff0c8"][(r() * 4) | 0]; fl += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${hgt > 28 ? 5 : 4.2}" fill="${c}" stroke="${O}" stroke-width="1.3"/><path d="M${f1(x - 1.4)},${f1(y - 0.4)}q1.4 -1.6 2.8 0" fill="none" stroke="${shade(c)}" stroke-width="1.1" stroke-linecap="round"/>`; }
+      }
+      s += fl;
+    }
+    return s;
+  }
   function wall(w, h, busy = []) {
     const r = rnd(1234 + Math.round(w) * 7 + Math.round(h));
-    let s = `<rect width="${w}" height="${h}" fill="${COL.sky}"/>`;
+    let s = `<rect width="${w}" height="${h}" fill="#bfdfee"/>`;
     // each hill's crest as a gentle wave, sampled so trees and flowers can stand right on it
     const crest = (y0, amp, ph, waves) => (x) => y0 + amp * Math.sin((x / w) * Math.PI * waves + ph);
     const big = w >= 700 && h >= 700, waves = Math.max(1.6, w / 380);
     const H1 = crest(h * 0.3, h * 0.03, 0.7, waves), H2 = crest(h * 0.5, h * 0.028, 2.3, waves * 0.8), H3 = crest(h * 0.72, h * 0.022, 4.2, waves * 1.1);
     const hill = (f, col) => { let d = `M0,${f1(h)}`; for (let x = 0; x <= w + 10; x += 10) d += ` L${f1(x)},${f1(f(x))}`; return `<path d="${d} L${f1(w)},${f1(h)} Z" fill="${col}"/>`; };
     const fits = (l, t, rr, b) => l >= 3 && rr <= w - 3 && t >= 3 && b <= h - 2 && !busy.some((o) => l < o.r && rr > o.l && t < o.b && b > o.t);
+    // backdrop pass (2026-12-31): a paler sky low down behind a bumpy cloud-bank edge, a soft far bank along the top
+    // (flat fills), then clouds and the sun in the open sky, where they are seen whole
+    {
+      const bumpy = (y0, a, step) => { let d = `M-20,${f1(h)} V${f1(y0)}`; for (let x = -20; x < w + 20;) { const bw = step + r() * step; d += ` Q${f1(x + bw / 2)},${f1(y0 - a - r() * a)} ${f1(x + bw)},${f1(y0 + r() * 5)}`; x += bw; } return d + ` V${f1(h)} Z`; };
+      s += `<path d="${bumpy(Math.max(60, h * 0.17), 14, 60)}" fill="${COL.sky}"/>`;
+      let d = `M-20,0 V${f1(Math.min(46, h * 0.06))}`;
+      for (let x = -20; x < w + 20;) { const bw = 50 + r() * 50; d += ` Q${f1(x + bw / 2)},${f1(Math.min(46, h * 0.06) + 14 + r() * 14)} ${f1(x + bw)},${f1(Math.min(46, h * 0.06) - r() * 4)}`; x += bw; }
+      s += `<path d="${d} V0 Z" fill="#d3e9f3"/>`;
+      const fitsS = (l, t, rr, b) => l >= 3 && rr <= w - 3 && t >= 3 && b <= h - 2 && !busy.some((o) => l < o.r && rr > o.l && t < o.b && b > o.t);
+      const k = w >= 700 ? 1.4 : 1;
+      for (let t = 0; t < 80; t++) {   // the sun, half behind a cloud
+        const sx = 30 + r() * (w - 80), sy = 26 + r() * Math.max(10, h * 0.22);
+        if (!fitsS(sx - 30 * k, sy - 28 * k, sx + 48 * k, sy + 22 * k)) continue;
+        s += `<g transform="translate(${f1(sx)} ${f1(sy)}) scale(${k})">`;
+        for (let a = 0; a < 8; a++) { const tt = (a * Math.PI) / 4 - 0.2, c = Math.cos(tt), n = Math.sin(tt); s += `<path d="M${f1(c * 21)},${f1(n * 21)} L${f1(c * 27)},${f1(n * 27)}" stroke="#f5c242" stroke-width="3" stroke-linecap="round"/>`; }
+        s += `<circle r="16" fill="#f9d35a" stroke="${O}" stroke-width="2.2"/><path d="M-9,-5 a10,10 0 0 1 7,-6" fill="none" stroke="#fde9a6" stroke-width="2.6" stroke-linecap="round"/>`;
+        s += cloud(16, 18, 46, PAPER) + `</g>`;
+        busy.push({ l: sx - 34 * k, t: sy - 32 * k, r: sx + 52 * k, b: sy + 26 * k });
+        break;
+      }
+      for (let n = 0, t = 0; n < Math.ceil(w / (w >= 700 ? 220 : 260)) && t < 200; t++) {
+        const cw = (w >= 700 ? 84 : 58) * (0.8 + r() * 0.4), cx = cw / 2 + 4 + r() * (w - cw - 8), cy = 20 + r() * Math.max(10, h * 0.42);
+        if (!fitsS(cx - cw / 2 - 16, cy - cw * 0.45 - 6, cx + cw / 2 + 16, cy + 6)) continue;
+        s += `<g class="rg-drift${n % 2 ? " b" : ""}">${cloud(cx, cy, cw, PAPER)}</g>`;
+        busy.push({ l: cx - cw / 2 - 26, t: cy - cw * 0.45 - 14, r: cx + cw / 2 + 26, b: cy + 14 }); n++;
+      }
+    }
     s += hill(H1, COL.hill1);
     // the far ridge: a loose row of house trees
     if (window.HOUSE_TREES) {
@@ -316,7 +403,37 @@ window.ART = (function () {
         s += HOUSE_TREES.svg(["oak", "apple", "pine", "blossom", "oak", "poplar", "birch"][(r() * 7) | 0], x, y, ts, r());
       }
     }
-    s += hill(H2, COL.hill2) + hill(H3, COL.hill3);
+    s += hill(H2, COL.hill2);
+    // a row of round hedge bushes along the middle hill's crest (a band, so it may pass behind the garden)
+    for (let x = -6 + r() * 10; x < w + 20; x += (big ? 30 : 20) + r() * 14) {
+      const br = (big ? 16 : 11) * (0.8 + r() * 0.4), y = H2(x) - br * 0.15;
+      s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(br)}" fill="${r() < 0.5 ? "#7fb862" : "#8cc26c"}" stroke="${O}" stroke-width="2"/>`;
+      if (r() < 0.3) s += daisy(x - br * 0.2, y - br * 0.3, big ? 0.7 : 0.5, r() < 0.5 ? "#ffd0da" : PAPER);
+    }
+    s += `<path d="M0,${f1(h)} ${Array.from({ length: Math.ceil(w / 10) + 2 }, (_, i) => `L${f1(i * 10)},${f1(H2(i * 10) + (big ? 12 : 8))}`).join(" ")} L${f1(w)},${f1(h)} Z" fill="${COL.hill2}" stroke="${O}" stroke-width="2"/>`;
+    // on the middle hill: the glasshouse and the potting shed (house prop), each where it is seen whole
+    {
+      const k = big ? 2.1 : 1;
+      for (const [what, wd, ht] of [["glass", 70, 62], ["shed", 54, 54]]) {
+        for (let t = 0; t < 120; t++) {
+          const kk = k * (t < 40 ? 1 : t < 80 ? 0.85 : 0.72), x = 8 + (wd * kk) / 2 + r() * (w - wd * kk - 16), y = H2(x) + 6 * kk;
+          if (!fits(x - (wd * kk) / 2 - 4, y - ht * kk - 4, x + (wd * kk) / 2 + 4, y + 2)) continue;
+          busy.push({ l: x - (wd * kk) / 2 - 10, t: y - ht * kk - 6, r: x + (wd * kk) / 2 + 10, b: y + 4 });
+          s += what === "glass" ? `<g transform="translate(${f1(x)} ${f1(y)}) scale(${f1(kk)})">${glasshouse()}</g>`
+            : (window.HOUSE_PROPS ? HOUSE_PROPS.svg("shed", { x, y: y + 2, size: 54 * kk }) : "");
+          break;
+        }
+      }
+    }
+    s += hill(H3, COL.hill3);
+    s += roseWall(w, H3, r, big ? 34 : 24);
+    // little daisies and tufts dotted over the near hills, where nothing sits in front of them
+    for (let n = 0, t = 0; n < Math.round((w * h) / (big ? 16000 : 8000)) && t < 900; t++) {
+      const x = 8 + r() * (w - 16), lo = Math.min(H2(x) + 22, h - 10), y = lo + r() * Math.max(0, h - 10 - lo);
+      if (Math.abs(y - H3(x)) < 30 || !fits(x - 8, y - 12, x + 8, y + 2)) continue;
+      s += r() < 0.7 ? tuft(x, y, big ? 1.2 : 0.9) : daisy(x, y - 4, big ? 1 : 0.75, ["#fffaf3", "#ffd0da", "#fff0b0"][(r() * 3) | 0]);
+      n++;
+    }
     // the flower border along the foot: tulips, wildflowers, the odd sunflower, and one rain barrel
     const items = [];
     const sz = big ? 54 : 34;
@@ -326,9 +443,11 @@ window.ART = (function () {
       const foot = Math.max(H3(w / 2) + 30, h - (big ? 60 : 40));
       const bs = big ? 1.5 : 1.1, at = tryPut(36 * bs, 36 * bs, foot, h - 6, 300);
       if (at) items.push([at[1], barrel(at[0], at[1], bs)]);
+      const pb = tryPut(58 * bs, 48 * bs, foot, h - 6, 300) || (h > w ? tryPut(58 * bs, 48 * bs, H3(w / 2) + 48 * bs, h - 4, 300) : null);
+      if (pb) items.push([pb[1], `<g transform="translate(${f1(pb[0])} ${f1(pb[1])}) scale(${f1(bs)})">${pottingBench()}</g>`]);
       if (window.HOUSE_PROPS) {
         const n = Math.min(18, Math.round(w / (big ? 70 : 52)));
-        const kinds = [["tulips", 0], ["wildflowers", 0], ["seed-crate", 0], ["tulips", 2], ["wildflowers", 1], ["sunflower", 0], ["wheelbarrow", 0], ["tulips", 1], ["wildflowers", 2]];
+        const kinds = [["tulips", 0], ["wildflowers", 0], ["watering-can", 0], ["seed-crate", 0], ["tulips", 2], ["wildflowers", 1], ["sunflower", 0], ["wheelbarrow", 0], ["tulips", 1], ["wildflowers", 2]];
         for (let i = 0; i < n; i++) {
           const [name, v] = kinds[i % kinds.length], size = sz * (name === "sunflower" ? 1.2 : 1);
           // on an upright phone the foot is the button row: the flowers stand in the gap above it instead

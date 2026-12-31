@@ -756,6 +756,19 @@
       commit(changes);
       return 1;
     },
+    // for screenshot tools: put a share of the answer's stars on (and dots on some empty squares), no win
+    partial(f = 0.5) {
+      if (!game || game.solved || locked) return 0;
+      const r = StarEngine.solve(p);
+      if (!r.solved) return 0;
+      const st = [], em = [];
+      for (let i = 0; i < p.N; i++) (r.st[i] === StarEngine.STAR ? st : em).push(i);
+      const changes = [];
+      st.slice(0, Math.round(st.length * f)).forEach((i) => changes.push([i, stateOf(i), 1]));
+      em.filter((i, k) => k % 3 === 0).slice(0, Math.round(em.length * f * 0.4)).forEach((i) => changes.push([i, stateOf(i), 2]));
+      commit(changes);
+      return 1;
+    },
   };
   start();
   if (!S.settings.seenHow) openHow();

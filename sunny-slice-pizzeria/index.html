@@ -98,6 +98,20 @@
       body.pad-title #rotate .rot-card { display: flex; flex-direction: row; align-items: center; gap: 30px; background: #fffaf3; border: 4px solid #7a4e32; border-radius: 28px;
         box-shadow: 0 6px 0 #7a4e32; padding: 34px 48px; width: 600px; max-width: calc(100% - 48px); box-sizing: border-box; text-align: left; }
     }
+    /* How to play: the house sheet (the ? on the front door and on the pause card). It scrolls on its own, as the
+       page itself never scrolls (help check, 2026-12-31) */
+    #help { border: 3px solid #7a4e32; border-radius: 24px; background: #fffaf3; color: #7a4e32; box-sizing: border-box;
+      max-width: min(560px, calc(100% - 24px)); max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      padding: 14px 18px 16px; box-shadow: 0 6px 0 #dfd2b6; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+      font: 400 16px "Fredoka", "Trebuchet MS", sans-serif; -webkit-user-select: none; user-select: none; }
+    #help::backdrop { background: rgba(90, 62, 42, .45); }
+    #help h2 { margin: 0 0 4px; color: #b9523a; font-weight: 600; font-size: 24px; outline: none; }
+    #help .rules { padding-left: 22px; margin: 8px 0; display: grid; gap: 7px; line-height: 1.35; }
+    #help b { font-weight: 600; }
+    #help .small-print { font-size: 14px; color: #a98263; margin: 8px 0; line-height: 1.35; }
+    #help form { text-align: center; margin-top: 10px; }
+    #help .ok { font: 600 20px "Fredoka", "Trebuchet MS", sans-serif; color: #6b4426; background: #f2bd55; border: 3px solid #7a4e32;
+      border-radius: 18px; padding: 8px 28px; box-shadow: 0 4px 0 #cf9536; cursor: pointer; }
     #loading { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; text-align: center; padding: 20px; background: #eedcbc;
       font: 600 22px "Fredoka", "Trebuchet MS", sans-serif; color: #7a4e32; }
   </style>
@@ -106,16 +120,31 @@
   <div id="loading">Warming up the oven…</div>
   <div id="game"></div>
   <div id="rotate"><a class="rot-arcade" data-arcade href="https://jaimewongly.github.io/arcade/" aria-label="Back to the arcade"></a><div class="rot-card"><div class="phone" id="rotatePhone"></div><span>Turn your <span class="on-phone">phone</span><span class="on-pad">iPad</span> sideways<br>to run the kitchen!</span></div></div>
+  <dialog id="help" aria-labelledby="helpTitle">
+    <h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2>
+    <ol class="rules">
+      <li><b>Customers</b> line up with an order: a pizza (a <b>quarter, half or whole</b>), toppings, a lemonade or breadsticks. Their <b>hearts</b> show how long they'll wait.</li>
+      <li><b>Make a pizza:</b> tap a ball of dough the size they want, tap a <b>table</b> to set it down, tap the toppings they asked for, then tap the pizza and tap an <b>oven</b>. Ding! Tap it in the oven to take it out, then tap the customer to serve it.</li>
+      <li>Every tap happens right away, so roll the next dough while one bakes. An oven holds four quarters. A pizza left in too long <b>burns</b> and goes in the bin. The <b>warming rack</b> holds dough and pizzas, and nothing burns there.</li>
+      <li><b>Lemonade:</b> tap the jar and it fills a glass by itself. A full glass waits happily, so pour ahead. <b>Breadsticks</b> (from day 3): tap the little oven, and they bake and plate themselves. They never burn.</li>
+      <li>From day 4 an order can be up to <b>three things</b>. Tap the customer to hand over everything that's ready.</li>
+      <li>Each order pays its price, plus a <b>tip</b> when it's quick. Happy customers in a row make a <b>Hot Streak</b> for a little extra, and new toppings pay more. Try to reach the day's <b>goal</b>. After a tough day, tomorrow is a little quieter.</li>
+      <li>Some days a <b>crowd</b> arrives halfway, and later on a <b>food critic</b> visits: impatient, but tips big.</li>
+      <li>Between days, tap a <b>tag</b> in the kitchen to upgrade it, or visit the <b>Kitchen Shop</b> for more. <b>Decorate</b> changes how the pizzeria looks (nothing plays differently), and you can swap looks freely.</li>
+    </ol>
+    <p class="small-print">Pause with the round button in the kitchen, or P, Esc or the space bar on a keyboard.</p>
+    <form method="dialog"><button class="ok">Let's cook</button></form>
+  </dialog>
   <script src="../house/js/house-kit.js?v=20261231fixb"></script>
   <script src="../house/js/house-icons.js?v=20261230consd"></script>
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
-  <script src="js/core.js?v=20261230soft"></script>
+  <script src="js/core.js?v=20261231fix"></script>
   <script src="js/data.js?v=20261231decor"></script>
   <script src="js/pizza-art.js?v=20261231decorb"></script>
   <script src="js/pizza-cast.js?v=20261231fixd"></script>
-  <script src="js/title.js?v=20261231fixb"></script>
+  <script src="js/title.js?v=20261231fixe"></script>
   <script src="js/shop.js?v=20261231decord"></script>
-  <script src="js/rush.js?v=20261231decorc"></script>
+  <script src="js/rush.js?v=20261231fixc"></script>
   <script src="js/main.js?v=20261225turn"></script>
 <script>document.getElementById('rotatePhone').innerHTML = PIZZA_ART.sunny();</script>
 <script>if (/[?&]shot=/.test(location.search)) document.write('<script src="tools/shots.js"><\/script>');</script>
