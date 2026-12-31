@@ -7,7 +7,7 @@
  * Win: a small stepped podium at dusk. The gourds roll in, lightest first, and hop onto weathered wooden steps (2nd left,
  * 3rd right, the rest lower) as strings of lanterns light one by one; the champion hops onto the grand stand in the
  * middle, under a plum velvet canopy with a harvest garland, grows GIANT there in a ring of warm light, and the red
- * 1st-prize rosette is pinned to the front of its stand as the moon brightens and the leaves come down.
+ * 1st-prize rosette is pinned onto the giant itself as the moon brightens and the leaves come down.
  * The fields are the same as themes/beetles.js (its header lists them); items may carry rare: true (seldom picked). */
 (function () {
   "use strict";
@@ -219,17 +219,31 @@
   }
 
   // the prize: a big RED rosette with gold "1st" lettering (Sunville's first prize is red, a nod to Canadian fairs)
-  function rosette(x, y, r, label = true) {
+  // rot tilts the head (the tails still hang straight down); tl shortens the tails; label "small" letters it from r 11
+  function rosette(x, y, r, label = true, rot = 0, tl = 1) {
     const k = r / 17, red = "#d23f3a", redD = "#a92e2e", gold = "#f6c84c";
-    const tail = (sg) => `<path d="M${f(x + sg * 3 * k)} ${f(y + r * 0.4)}L${f(x + sg * 17 * k)} ${f(y + r + 40 * k)}L${f(x + sg * 9 * k)} ${f(y + r + 33 * k)}L${f(x + sg * 3 * k)} ${f(y + r + 44 * k)}L${f(x - sg * 4 * k)} ${f(y + r * 0.4)}Z" fill="${sg < 0 ? red : redD}" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    const tail = (sg) => `<path d="M${f(x + sg * 3 * k)} ${f(y + r * 0.4)}L${f(x + sg * 17 * k)} ${f(y + r + 40 * k * tl)}L${f(x + sg * 9 * k)} ${f(y + r + 33 * k * tl)}L${f(x + sg * 3 * k)} ${f(y + r + 44 * k * tl)}L${f(x - sg * 4 * k)} ${f(y + r * 0.4)}Z" fill="${sg < 0 ? red : redD}" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/>`;
     let s = tail(-1) + tail(1), p = "";
+    if (rot) s += `<g transform="rotate(${rot} ${f(x)} ${f(y)})">`;
     for (let i = 0; i < 32; i++) { const a = (i * Math.PI) / 16, rr = i % 2 ? r : r * 0.86; p += (i ? "L" : "M") + f(x + Math.cos(a) * rr) + " " + f(y + Math.sin(a) * rr); }
     s += `<path d="${p}Z" fill="${red}" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/>`;
     s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.7)}" fill="${redD}" stroke="${OL}" stroke-width="1.6"/>`;
     s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.56)}" fill="${red}" stroke="${gold}" stroke-width="${f(Math.max(1.4, r * 0.07))}"/>`;
-    if (label && r >= 14) s += `<text x="${f(x)}" y="${f(y + r * 0.2)}" text-anchor="middle" font-size="${f(r * 0.56)}" font-weight="700" fill="${gold}" stroke="${OL}" stroke-width="${f(Math.max(0.6, r * 0.035))}" paint-order="stroke">1st</text>`;
+    if (label && r >= (label === "small" ? 11 : 14)) s += `<text x="${f(x)}" y="${f(y + r * 0.2)}" text-anchor="middle" font-size="${f(r * 0.56)}" font-weight="700" fill="${gold}" stroke="${OL}" stroke-width="${f(Math.max(0.6, r * 0.035))}" paint-order="stroke">1st</text>`;
+    if (rot) s += `</g>`;
     return s;
   }
+  // where the rosette pins onto each giant: [x, y] of its centre in the gourd's 100 x 100 box, its radius in stage px,
+  // the tilt of its head and how long its tails hang (made by weigh-in/tools/ribbon-fit.html, which fits the whole
+  // rosette inside each body, clear of the outline and any leaf or curl in front, near chest height a little off-centre)
+  const PIN = {
+    pumpkin: [59.5, 55, 16, 9, 1], white: [59, 60.5, 16, -10, 0.8], golden: [52, 54.5, 16, -10, 1], jarrahdale: [54.5, 62, 16, 9, 0.8], cinderella: [60, 66.5, 16, -10, 0.62],
+    knucklehead: [58, 51.5, 16, -10, 1], jackbelittle: [59, 70, 14, 9, 0.62], turban: [55, 57.5, 16, 9, 1], acorn: [57, 53, 16, -10, 1], delicata: [59.5, 69, 13, 9, 0.62],
+    butternut: [49.5, 51.5, 14, 9, 1], spaghetti: [59, 63.5, 16, -10, 0.8], hubbard: [56.5, 48, 16, 9, 1], kabocha: [59, 60.5, 16, -10, 0.8], carnival: [55.5, 54, 16, -10, 1],
+    red: [57.5, 48.5, 16, 9, 1], cheese: [60, 66.5, 16, -10, 0.62], crookneck: [46.5, 58.5, 14, -10, 1], swan: [40, 64, 12, -10, 1], bottle: [50, 38, 16, 9, 1],
+    apple: [58.5, 57.5, 16, -10, 1], pear: [50.5, 46.5, 16, 9, 1], spoon: [50, 54, 16, -10, 1], lunar: [55.5, 61.5, 16, 9, 0.8], spinning: [52.5, 54, 16, -10, 1],
+    wartyyellow: [56, 56, 16, -10, 1], bicolor: [51, 45.5, 16, 9, 1], dumpling: [52, 62, 16, 9, 0.8], egg: [56, 53, 16, -10, 1], warty: [57.5, 54, 16, -10, 1]
+  }, PIN_ANY = [56, 55, 14, -8, 0.8];
   // the champion's show stand: a low wooden plinth with a plum velvet skirt, a gold braid and a scalloped hem
   function stand(cx, top, foot, w = 150) {
     const L = cx - w / 2, wood = "#8a5a3c", woodL = "#a8714a", gold = "#e2b04f";
@@ -253,8 +267,8 @@
    * Same contract as the beetles' win (themes/beetles.js). A small stepped podium at dusk: weathered wooden steps for
    * the runners-up (2nd left, 3rd right, the rest lower and further out) and, in the middle, the champion's grand stand
    * under a plum velvet canopy hung with lanterns. The gourds roll in, lightest first, and hop up onto their steps; the
-   * champion hops onto the grand stand, then grows GIANT there, settles with a wobble, and the red rosette is pinned to
-   * the front of its stand. The scarecrow (and his crow) stands on his own at the back left; hay bales, jack-o'-lanterns,
+   * champion hops onto the grand stand, then grows GIANT there, settles with a wobble, and the red rosette is pinned onto
+   * the giant itself. The scarecrow (and his crow) stands on his own at the back left; hay bales, jack-o'-lanterns,
    * mist, bare trees and falling leaves round it all. No numbers on the podium. */
   // a weathered wooden step: grey-brown planks, a lit cap, nail heads, a dark skirting at its foot
   function crate(x, top, w, ground) {
@@ -416,9 +430,13 @@
     // the small one in the same spot
     const G = 168, big = (BY[last.src] && BY[last.src].big) || last.src;
     s += `<g transform="translate(${gx} ${f(p1.top + 3)})"><g class="wv-giant" style="opacity:0"><image href="${big}" x="${-G / 2}" y="${f(-G * 0.97)}" width="${G}" height="${G}"/></g></g>`;
-    // the rosette is pinned to the stand's velvet skirt, right under the giant
-    s += `<g transform="translate(${gx} ${standTop + 21})"><g class="wv-ros" style="opacity:0">${rosette(0, 0, 16)}` +
-      `<circle cx="0" cy="-14.8" r="2.3" fill="#f6c84c" stroke="${OL}" stroke-width="1.1"/></g></g>`;
+    // the rosette is pinned onto the giant itself, on its front at chest height (Jaime, 2026-12-31: "since the gourd is
+    // getting so large, let's put the ribbon right on it"); PIN says where it fits wholly inside each gourd's body
+    const pin = PIN[(BY[last.src] || {}).id] || PIN_ANY, [pu, pv, pr, prot, ptl] = pin;
+    const rx = gx + ((pu - 50) * G) / 100, ry = p1.top + 3 - G * 0.97 + (pv * G) / 100, rk = pr / 16;
+    s += `<g transform="translate(${f(rx)} ${f(ry)})"><g class="wv-ros" style="opacity:0">` +
+      `<circle cx="1.6" cy="2.4" r="${f(pr * 1.02)}" fill="#3a2418" opacity="0.28"/>${rosette(0, 0, pr, "small", prot, ptl)}` +
+      `<circle cx="${f(Math.sin((prot * Math.PI) / 180) * 14.8 * rk)}" cy="${f(-Math.cos((prot * Math.PI) / 180) * 14.8 * rk)}" r="${f(2.3 * Math.max(0.8, rk))}" fill="#f6c84c" stroke="${OL}" stroke-width="1.1"/></g></g>`;
     // leaves: a few drifting down all along, then a flurry for the finale
     const cols = ["#e8963a", "#c8582c", "#e2b04f", "#b9692e"];
     const tRos0 = 0.35 + n * (3.0 / n) + 0.55 + 1.75;
@@ -471,7 +489,7 @@
       wing.style.transformOrigin = "0px -10px";
       wing.animate([0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => ({ opacity: k < 8 ? 1 : 0, transform: `scaleY(${k % 2 ? -0.5 : 1})` })), { duration: 1150 });
     });
-    // the champion grows GIANT on its grand stand, wobbles, and the rosette is pinned to the front of the stand
+    // the champion grows GIANT on its grand stand, wobbles, and the rosette is pinned onto it
     const tGrow = 0.35 + n * step + 0.55, tRos = tGrow + 1.75, end = tRos + 2.0;
     beats.push(tGrow + 1.3);
     at(tGrow, () => {

@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#263256">
+  <meta name="theme-color" content="#232a4a">
   <title>Many Monsters · a spin-symmetry puzzle</title>
-  <meta name="description" content="Many Monsters: a cozy logic puzzle. Split the board into grinning imps: every monster has exactly one face, and looks the same when you spin it halfway round its eye. Every puzzle has exactly one answer.">
+  <meta name="description" content="Many Monsters: a cozy logic puzzle. Split the moonlit graveyard into little monsters: every monster has exactly one face, and looks the same when you spin it halfway round its eye. Every puzzle has exactly one answer.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Many Monsters · a spin-symmetry puzzle">
-  <meta property="og:description" content="Split the board into grinning imps that look the same when spun halfway round their face.">
+  <meta property="og:description" content="Split the moonlit graveyard into little monsters that look the same when spun halfway round their face.">
   <meta property="og:url" content="https://jaimewongly.github.io/galaxies/">
   <meta property="og:image" content="https://jaimewongly.github.io/galaxies/og-image.jpg?v=20261229">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Many Monsters: a puzzle board split into grinning two-eyed imps">
+  <meta property="og:image:alt" content="Many Monsters: a puzzle board split into grinning monsters">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,11 +22,11 @@
   <link rel="stylesheet" href="../house/css/house-status.css?v=20261230best">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
-    .hf { --hf-ink: #3a1d18; --hf-plate: #fff6ea; --hf-title: #b8402f; --hf-shadow: #161d38; --hf-tag: #7d625a; --hf-icon: #3a2622; --hf-size-tight: 18px; }
+    .hf { --hf-ink: var(--outline); --hf-plate: var(--cream); --hf-title: var(--title); --hf-shadow: var(--hf-shadow); --hf-tag: var(--hf-tag); --hf-icon: var(--ink); --hf-size-tight: 18px; }
     .hf .hf-orn { left: -26px; top: -24px; width: 40px; height: 34px; }
     .hf .hf-orn svg { width: 40px; height: 34px; display: block; overflow: visible; }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=20261230best">
+  <link rel="stylesheet" href="css/style.css?v=20261231spooky">
   <link rel="icon" id="favicon" href="data:,">
 </head>
 <body>
@@ -40,7 +40,8 @@
     </header>
 
     <div class="side side-l">
-    <div class="optrow"><nav class="tabs" id="sizes" aria-label="Board size"></nav><span class="wallart wallart-a" aria-hidden="true"></span></div>
+    <!-- house rule "Theme toggles" (2026-12-31): the two looks, a two-way pill at the right end of the row under the title -->
+    <div class="optrow"><nav class="tabs" id="sizes" aria-label="Board size"></nav><div class="theme-seg" id="theme-seg" role="radiogroup" aria-label="Which look"><button data-theme="graveyard" role="radio" aria-checked="true" aria-label="Lantern Graveyard" title="Lantern Graveyard"></button><button data-theme="bayou" role="radio" aria-checked="false" aria-label="Firefly Bayou" title="Firefly Bayou"></button></div></div>
     <!-- house rule (consistency pass 2026-12-30): New at the left end of the difficulty row, then one status strip -->
     <div class="optrow"><div class="diffline"><button class="tab hs-new" id="new-btn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button><nav class="tabs small" id="diffs" aria-label="Difficulty"></nav></div></div>
 
@@ -100,12 +101,14 @@
   <script src="../house/js/house-kit.js?v=20261231fixb"></script>
   <script src="../house/js/house-icons.js?v=20261230consd"></script>
   <script src="../house/js/house-clock.js?v=20261230bestb"></script>
-  <script src="js/art.js?v=20261230impeye"></script>
+  <script src="../house/js/props.js?v=20261229fix"></script>
+  <script src="../house/js/trees.js?v=20261225c"></script>
+  <script src="js/art.js?v=20261231spookyb"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
   <script src="js/winsound.js?v=20261224win"></script>
   <script src="js/sound.js?v=20261227lf"></script>
   <script src="js/engine.js?v=20261221h"></script>
-  <script src="js/game.js?v=20261230bestb"></script>
+  <script src="js/game.js?v=20261231spookyc"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
