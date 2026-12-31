@@ -416,8 +416,8 @@ button.bn { -webkit-appearance: none; appearance: none; margin: 0; }
 .nb-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; background: #fffaf3; border: 2.5px solid var(--ink); border-radius: 4px;
   box-shadow: 0 3px 0 rgba(122, 78, 50, .35); font: inherit; font-size: 14px; font-weight: 800; color: var(--ink); cursor: pointer; transform: rotate(-1.5deg); }
 .nb-notes > .bn.bn-opens { padding-bottom: 30px; }
-.bn-tag { position: absolute; right: 6px; bottom: 6px; padding: 2px 8px 3px; background: #ffe08a; border: 2.5px solid var(--ink); border-radius: 999px;
-  font-size: 11px; font-weight: 800; line-height: 1.1; color: var(--ink); transform: rotate(3deg); }   /* this card opens a bigger paper */
+.bn-tag { position: absolute; left: 50%; bottom: 7px; translate: -50% 0; padding: 2px 8px 3px; background: #ffe08a; border: 2.5px solid var(--ink); border-radius: 999px;
+  font-size: 11px; font-weight: 800; line-height: 1.1; color: var(--ink); white-space: nowrap; }   /* this card opens a bigger paper; it rides its paper's tilt, centred under the photo */
 .nb-foot > span { padding: 4px 12px 5px; background: #fffaf3; border: 2.5px solid var(--ink); border-radius: 4px; color: var(--ink); box-shadow: 0 2px 0 rgba(122, 78, 50, .35); }
 .nb-arrow:disabled { background: #ecd3b0; color: #b58a66; }
 /* the bigger paper: the picture on top, then the words and buttons, roomy for older eyes */
