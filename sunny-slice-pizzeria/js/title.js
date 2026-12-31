@@ -222,8 +222,9 @@ class TitleScene extends Phaser.Scene {
 
     addCoinPill(this, W - 110, 50).setDepth(5);
     addArcadeButton(this, 50, 50).setDepth(5);
-    addMuteButton(this, 120, 50).setDepth(5);
-    addMusicButton(this, 190, 50).setDepth(5);
+    addHelpButton(this, 120, 50).setDepth(5);
+    addMuteButton(this, 190, 50).setDepth(5);
+    addMusicButton(this, 260, 50).setDepth(5);
   }
 
   // "Start over" asks first: it's the one thing here that can't be undone.

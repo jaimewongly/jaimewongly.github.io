@@ -864,6 +864,14 @@ function hiIcon(scene, x, y, name, px) {
 }
 ['music', 'sound', 'sound-off', 'lock', 'fire', 'arcade'].forEach((n) => { HI_IMG[n] = new Image(); HI_IMG[n].src = HOUSE_ICONS.url(n, 128); });
 
+// How to play: the house sheet in index.html (#help), opened by a round "?" button. A tap anywhere closes it.
+function openHelp() { const d = document.getElementById('help'); if (!d || d.open) return; d.showModal(); d.scrollTop = 0; }
+(function () { const d = document.getElementById('help'); if (d) d.addEventListener('click', () => d.close()); })();
+function helpOpen() { const d = document.getElementById('help'); return !!(d && d.open); }
+function addHelpButton(scene, x, y) {
+  return addButton(scene, x, y, 56, 56, '?', { round: true, size: 32, onClick: openHelp });
+}
+
 // Back to the arcade: the same little cabinet button every one of Jaime's games has, top-left.
 function addArcadeButton(scene, x, y) {
   const b = addButton(scene, x, y, 56, 56, '', { round: true, onClick: () => { location.href = 'https://jaimewongly.github.io/arcade/'; } });
