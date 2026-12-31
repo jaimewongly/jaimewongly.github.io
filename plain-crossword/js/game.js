@@ -889,14 +889,22 @@
   (function () {
     const book = $("book"); if (!window.HAN_PHOTO || !book) return;
     const el = document.createElement("div"); el.className = "han-photo"; el.setAttribute("aria-hidden", "true"); book.appendChild(el);
-    let drawnW = 0;
+    let drawnW = 0, nudge = 0;
     const place = () => {
-      const r = book.getBoundingClientRect(), room = r.left - 10;     // the cover sticks out 8px left of the page
-      let w = Math.min(innerWidth >= 700 ? 50 : 38, room - 12);
+      // Jaime: "WAY too small!" A proper photo, about 56px on phones and 84px on iPads. Where the wall left of the book
+      // is a little narrow for that (tall phones, where the book fills the width), the book steps up to 12px right
+      // (never more than the wall on its right can spare) so the photo keeps its size without touching it.
+      const r = book.getBoundingClientRect(), big = innerWidth >= 700, want = big ? 84 : 56;
+      const left0 = r.left - nudge, right0 = innerWidth - r.right + nudge - 2;      // Lee leans 2px past the book's right
+      const room0 = left0 - 10;                                                       // the cover sticks out 8px left of the page
+      const n = Math.max(0, Math.min(12, want + 8 - room0, right0 - 24));
+      if (n !== nudge) { nudge = n; book.style.translate = n ? n + "px 0" : ""; }
+      const room = room0 + nudge;
+      let w = Math.min(want, room - 8);
       if (!document.body.classList.contains("playing") || w < 26) { el.style.display = "none"; return; }
       el.style.display = "";
       if (Math.round(w) !== drawnW) { drawnW = Math.round(w); el.innerHTML = HAN_PHOTO.svg("nail", drawnW); }
-      const gap = Math.max(6, Math.min(22, (room - drawnW) / 2));
+      const gap = Math.max(4, Math.min(22, (room - drawnW) / 2));
       el.style.left = Math.round(-8 - gap - drawnW) + "px"; el.style.top = "4px";
     };
     const later = () => requestAnimationFrame(place);

@@ -55,6 +55,8 @@ button { font: inherit; color: inherit; }
 /* Han's photo: a honey-hex frame standing on the skep's floor line, in front of its lower left (js/han-photo.js) */
 .han-photo { position: absolute; left: -1px; bottom: 0; width: 40px; pointer-events: none; }
 .han-photo svg { display: block; width: 100%; height: auto; }
+/* ...or, where the wall beside the board has room (most screens), hanging there on its nail, big (placed by game.js) */
+.han-photo.wall { bottom: auto; width: auto; z-index: 1; } .han-photo.wall svg { width: auto; }
 
 .board-wrap { position: relative; flex: 1 1 auto; min-height: 200px; margin: 2px 8px 0; }
 #board { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }

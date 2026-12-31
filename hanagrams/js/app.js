@@ -661,6 +661,21 @@
     const seg = document.getElementById("diff-seg"), above = seg ? seg.getBoundingClientRect().bottom : s.top - 40;
     const big = innerWidth >= 700, k = 48 / 46;               // the frame's box is 46 x 48
     let w = big ? 40 : 32, x, base;
+    // big first (Jaime: "WAY too small!"): standing on the grass in the bottom-left corner of the meadow, between the
+    // flower and the Undo/Hint/Restart row, where the scene has room for a proper photo
+    const wrap = document.getElementById("board-wrap"), tools = document.querySelector(".tools");
+    if (wrap && tools) {
+      const b = wrap.getBoundingClientRect(), t = tools.getBoundingClientRect();
+      const tall = t.top - b.bottom + b.height * 0.12 - 10, gw = Math.floor(Math.min(big ? 80 : 58, tall / k));
+      if (t.top > b.bottom - 4 && t.left < b.right && t.right > b.left && gw >= 40) {
+        const gx = Math.max(b.left, s.left, 4) + (big ? 10 : 4), gb = t.top - (big ? 10 : 6);
+        if (Math.round(gw) !== drawnW) { drawnW = Math.round(gw); el.innerHTML = HAN_PHOTO.svg("petal", drawnW); }
+        el.style.display = ""; el.classList.add("meadow");
+        el.style.left = Math.round(gx - s.left) + "px"; el.style.top = Math.round(gb - s.top - drawnW * k) + "px";
+        return;
+      }
+    }
+    el.classList.remove("meadow");
     const clockOn = c.width > 0 && getComputedStyle(clock).display !== "none" && getComputedStyle(clock).visibility !== "hidden";
     if (clockOn && c.top >= l.bottom - 2) {                    // the clock on its own row: stand on its top edge
       w = Math.min(w, (c.top - above - 4) / k); x = Math.max(c.left, l.right) + 10; base = c.top + 1;
@@ -673,7 +688,7 @@
     el.style.left = Math.round(x - s.left) + "px"; el.style.top = Math.round(base - s.top - drawnW * k) + "px";
   };
   const later = () => requestAnimationFrame(place);
-  addEventListener("resize", later); if (window.ResizeObserver) { const ro = new ResizeObserver(later); [strip, clock, left].forEach((e) => ro.observe(e)); }
+  addEventListener("resize", later); if (window.ResizeObserver) { const ro = new ResizeObserver(later); [strip, clock, left, document.getElementById("board-wrap")].forEach((e) => e && ro.observe(e)); }
   if (window.MutationObserver) new MutationObserver(later).observe(clock, { attributes: true, attributeFilter: ["hidden", "style", "class"] });
   place(); setTimeout(place, 400);
 })();
