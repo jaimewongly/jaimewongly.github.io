@@ -22,38 +22,69 @@ window.ART = (() => {
   const f = (x) => +x.toFixed(2);
   const sw = (screenPx, px) => f(screenPx * 40 / Math.max(12, px));   // a screen width in tile units
 
-  // the arms of one tile as path pieces (corners bend round in a quarter circle)
-  function arms(mask) {
+  // ---------- the tubes (glow-up 2026-12-31): glossy plastic with a light stripe and a shade side, screw-ring clips
+  // where a tube meets the next tile, and a moulded hub where three or four tubes meet. Light from the top-left. ----------
+  const T = { body: "#f3f7fc", hi: "#fffdf8", sh: "#d5e2f1", ring: "#c9d7ec", ringHi: "#e6eef9", screw: "#9fb3cf" };
+  const L = { body: "#ffd89a", hi: "#fff2d2", sh: "#f2b866", ring: "#f4ad62", ringHi: "#ffd08f", screw: "#c98238" };
+  // the arms of one tile: a corner bends round in a quarter circle about the shared tile corner
+  function armsG(mask) {
     const d = [0, 1, 2, 3].filter((k) => mask & (1 << k));
     if (d.length === 2 && (d[1] - d[0]) % 2 === 1) {
       const [a, b] = d, pa = MID[a], pb = MID[b];
-      const cx = pa[0] === 20 ? pb[0] : pa[0], cy = pa[1] === 20 ? pb[1] : pa[1];   // the shared tile corner
+      const cx = pa[0] === 20 ? pb[0] : pa[0], cy = pa[1] === 20 ? pb[1] : pa[1];
       const cross = (pa[0] - cx) * (pb[1] - cy) - (pa[1] - cy) * (pb[0] - cx);
-      return [`M${pa[0]} ${pa[1]} A20 20 0 0 ${cross > 0 ? 1 : 0} ${pb[0]} ${pb[1]}`];
+      return { bend: { cx, cy, sweep: cross > 0 ? 1 : 0, pa, pb }, d };
     }
-    return d.map((k) => `M20 20 L${MID[k][0]} ${MID[k][1]}`);
+    return { d };
   }
-  // the coupler ring where a tube meets the next tile
-  function rings(mask, fill, w) {
+  // a stripe running along the tube, `off` units from its centre line (negative = towards the light, up/left)
+  function stripe(mask, off, col, w) {
+    const a = armsG(mask);
+    if (a.bend) {
+      const { cx, cy, sweep, pa, pb } = a.bend;
+      // light comes from the top-left: on a bend round the bottom-right corner the outside faces the light
+      const out = (cx + cy) >= 40 ? -1 : 1, r = 20 + off * out;
+      const p = (q) => [f(cx + (q[0] - cx) * r / 20), f(cy + (q[1] - cy) * r / 20)];
+      const A = p(pa), B = p(pb);
+      return `<path d="M${A[0]} ${A[1]} A${f(r)} ${f(r)} 0 0 ${sweep} ${B[0]} ${B[1]}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="butt"/>`;
+    }
     let s = "";
-    for (let k = 0; k < 4; k++) {
-      if (!(mask & (1 << k))) continue;
-      const along = k % 2 === 0, x = MID[k][0], y = MID[k][1];
-      const rw = along ? W + 4 : 5, rh = along ? 5 : W + 4;
-      const rx = k === 1 ? 40 - rw + 1.2 : k === 3 ? -1.2 : x - rw / 2;
-      const ry = k === 2 ? 40 - rh + 1.2 : k === 0 ? -1.2 : y - rh / 2;
-      s += `<rect x="${f(rx)}" y="${f(ry)}" width="${rw}" height="${rh}" rx="1.6" fill="${fill}" stroke="${O}" stroke-width="${w}"/>`;
+    for (const k of a.d) {
+      const horiz = k % 2 === 1, e = MID[k];
+      const x1 = horiz ? 20 : 20 + off, y1 = horiz ? 20 + off : 20, x2 = horiz ? e[0] : e[0] + off, y2 = horiz ? e[1] + off : e[1];
+      s += `<path d="M${f(x1)} ${f(y1)} L${f(x2)} ${f(y2)}" stroke="${col}" stroke-width="${w}" stroke-linecap="${a.d.length === 1 ? "round" : "butt"}"/>`;
     }
     return s;
   }
-  // the tube part of a tile, in its own group so it can turn while a house on top stays upright
   function tubes(mask, lit, px) {
-    const w = sw(1.5, px), p = arms(mask).join(" ");
-    const tc = lit ? C.tubeLit : C.tube, rc = lit ? C.ringLit : C.ring;
-    return `<g class="tb">` +
-      `<path d="${p}" fill="none" stroke="${O}" stroke-width="${f(W + 2 * w)}" stroke-linecap="round" stroke-linejoin="round"/>` +
-      `<path d="${p}" fill="none" stroke="${tc}" stroke-width="${W}" stroke-linecap="round" stroke-linejoin="round"/>` +
-      rings(mask, rc, w) + `</g>`;
+    const w = sw(1.5, px), C = lit ? L : T, a = armsG(mask);
+    const p = a.bend ? `M${a.bend.pa[0]} ${a.bend.pa[1]} A20 20 0 0 ${a.bend.sweep} ${a.bend.pb[0]} ${a.bend.pb[1]}` : a.d.map((k) => `M20 20 L${MID[k][0]} ${MID[k][1]}`).join(" ");
+    let s = `<g class="tb">`;
+    s += `<path d="${p}" fill="none" stroke="${O}" stroke-width="${f(W + 2 * w)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    s += `<path d="${p}" fill="none" stroke="${C.body}" stroke-width="${W}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    // shade side (bottom/right), then the shine stripe and a thin second glint (top/left)
+    s += stripe(mask, 3.9, C.sh, 3.4) + stripe(mask, -3.1, C.hi, 2.4) + stripe(mask, -0.6, C.hi, 0.7);
+    // a hub where three or four tubes meet: a moulded junction box with its own shine
+    if (!a.bend && a.d.length >= 3) {
+      s += `<rect x="11.2" y="11.2" width="17.6" height="17.6" rx="5" fill="${C.body}" stroke="${O}" stroke-width="${w}"/>` +
+        `<path d="M14 23.5 V15.6 Q14 14 15.6 14 H23.5" fill="none" stroke="${C.hi}" stroke-width="1.9" stroke-linecap="round"/>` +
+        `<path d="M26 16.5 V24.4 Q26 26 24.4 26 H16.5" fill="none" stroke="${C.sh}" stroke-width="1.9" stroke-linecap="round"/>` +
+        `<circle cx="20" cy="20" r="2.1" fill="${C.ring}" stroke="${O}" stroke-width="${f(w * .7)}"/>`;
+    }
+    // screw-ring clips where a tube meets the next tile: a ring with a lit band and two screw heads
+    for (let k = 0; k < 4; k++) {
+      if (!(mask & (1 << k))) continue;
+      const along = k % 2 === 0, x = MID[k][0], y = MID[k][1];
+      const rw = along ? W + 5 : 6, rh = along ? 6 : W + 5;
+      const rx = k === 1 ? 40 - rw + 1.2 : k === 3 ? -1.2 : x - rw / 2;
+      const ry = k === 2 ? 40 - rh + 1.2 : k === 0 ? -1.2 : y - rh / 2;
+      s += `<rect x="${f(rx)}" y="${f(ry)}" width="${rw}" height="${rh}" rx="1.8" fill="${C.ring}" stroke="${O}" stroke-width="${w}"/>`;
+      if (along) s += `<path d="M${f(rx + 1.6)} ${f(ry + 1.9)} H${f(rx + rw - 1.6)}" stroke="${C.ringHi}" stroke-width="1.3" stroke-linecap="round"/>` +
+        `<circle cx="${f(rx + 2.6)}" cy="${f(ry + rh / 2 + .6)}" r=".95" fill="${C.screw}"/><circle cx="${f(rx + rw - 2.6)}" cy="${f(ry + rh / 2 + .6)}" r=".95" fill="${C.screw}"/>`;
+      else s += `<path d="M${f(rx + 1.9)} ${f(ry + 1.6)} V${f(ry + rh - 1.6)}" stroke="${C.ringHi}" stroke-width="1.3" stroke-linecap="round"/>` +
+        `<circle cx="${f(rx + rw / 2 + .6)}" cy="${f(ry + 2.6)}" r=".95" fill="${C.screw}"/><circle cx="${f(rx + rw / 2 + .6)}" cy="${f(ry + rh - 2.6)}" r=".95" fill="${C.screw}"/>`;
+    }
+    return s + `</g>`;
   }
 
   // a little hamster house; the hamster in the doorway naps until its tube is joined to the bowl
