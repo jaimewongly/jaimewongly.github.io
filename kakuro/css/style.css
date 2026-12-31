@@ -352,3 +352,8 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 /* the "across / down" tabs look the same, but an unseen margin makes each at least 40px tall to tap */
 .rtab { position: relative; }
 .rtab::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); }
+/* the status strip (2026-12-31 stripc): the counters and the clock sit together in the middle with an even gap, instead of
+   snapped to the two far edges with a hole between them (this game only; house-status.css is unchanged) */
+.hs-strip { justify-content: center; gap: 4px 8px; }
+.hs-strip .hs-clock { margin-left: 0; }
+.hs-strip .hs-left:empty { display: none; }   /* iPad: Auto-notes lives by the keypad, so the lone clock centres true */
