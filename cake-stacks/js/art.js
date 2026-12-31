@@ -86,7 +86,8 @@ window.ART = (() => {
   // (house props, js props.js) in open wall, a sage wainscot with arched panels under a cream chair rail, and, where
   // there's room, honey floorboards with plants standing on them. game.js drawRoom lays it out per screen.
   const ROOM = { wall: "#fcecd8", wain: "#cfe0c6", panel: "#c2d7b9", panelLine: "#a6c19c", rail: "#fff1dc", railDark: "#e8d0ad",
-    floor: "#e7b57d", floorDark: "#c98f55", shelf: "#dda36a", shelfLip: "#c58a52" };
+    floor: "#e7b57d", floorDark: "#c98f55", shelf: "#dda36a", shelfLip: "#c58a52",
+    tile: "#e0edd7", grout: "#f4ecdc", tileShade: "#c7d9bc" };   // glow-up A: the pistachio tiles
   const f1 = v => (+v).toFixed(1);
   let uid = 0;
   // the sprinkles jar: a glass jar of rainbow sprinkles with a strawberry lid, standing on (0,0) in a 40 box
@@ -111,33 +112,76 @@ window.ART = (() => {
     if (name !== "jar" && !window.HOUSE_PROPS) return "";
     return `<svg viewBox="-21 -41 42 42" aria-hidden="true" overflow="visible">${propAt(name, v, 0, 0, 40)}</svg>`;
   }
-  // a wall shelf, its top at (x, y), k = its scale (150k wide, its props 40k tall), holding `set`
+  // a wall shelf, its top at (x, y), k = its scale (150k wide, its props 40k tall), holding `set`. Glow-up A
+  // (2026-12-31): an oak plank with a lit top and a grain stroke, on two scroll brackets, its flat shadow on the tiles.
   const SHELVES = [[["cake-stand", 0], ["teapot", 0], ["cupcake", 2]], [["cake-roll", 2], ["posy", 0], ["teacup", 1]], [["jar", 0], ["cake-slice", 6], ["cupcake", 1]]];
   function shelf(x, y, k, set) {
-    const w = 150 * k, l = x - w / 2, sw = f1(Math.max(1.6, 2.2 * k));
-    let g = "";
-    for (const bx of [l + w * 0.2, l + w * 0.8]) g += `<path d="M${f1(bx - 5 * k)} ${f1(y + 8 * k)} h${f1(10 * k)} v${f1(2 * k)} q${f1(-1 * k)} ${f1(6 * k)} ${f1(-7 * k)} ${f1(7.5 * k)} h${f1(-3 * k)} z" fill="${ROOM.shelfLip}" stroke="${O}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+    const w = 150 * k, l = x - w / 2, sw = f1(Math.max(1.6, 2 * k)), K = (n) => f1(n * k);
+    let g = `<rect x="${f1(l + 6 * k)}" y="${f1(y + 9 * k)}" width="${f1(w - 6 * k)}" height="${K(7)}" rx="${K(3)}" fill="${ROOM.tileShade}"/>`;
+    for (const bx of [l + w * 0.18, l + w * 0.82]) g += `<path d="M${f1(bx - 4 * k)} ${f1(y + 8 * k)} h${K(8)} v${K(3)} q0 ${K(9)} ${K(-10)} ${K(11)} q${K(-3)} ${K(-5)} ${K(3)} ${K(-7)} z" fill="${ROOM.shelfLip}" stroke="${O}" stroke-width="${sw}" stroke-linejoin="round"/>` +
+      `<circle cx="${f1(bx)}" cy="${f1(y + 13 * k)}" r="${K(1.3)}" fill="${O}"/>`;
     const props = SHELVES[set % SHELVES.length];
     props.forEach(([n, v], i) => { g += propAt(n, v, x + (i - 1) * 46 * k, y + 0.6 * k, 40 * k); });
-    g += `<rect x="${f1(l)}" y="${f1(y)}" width="${f1(w)}" height="${f1(8 * k)}" rx="${f1(2.4 * k)}" fill="${ROOM.shelf}" stroke="${O}" stroke-width="${sw}"/>`;
-    g += `<path d="M${f1(l + 3 * k)} ${f1(y + 2.8 * k)} H${f1(l + w - 3 * k)}" stroke="#eabd88" stroke-width="${f1(1.6 * k)}" stroke-linecap="round"/>`;
+    g += `<rect x="${f1(l)}" y="${f1(y)}" width="${f1(w)}" height="${K(8)}" rx="${K(2.4)}" fill="${ROOM.shelf}" stroke="${O}" stroke-width="${sw}"/>`;
+    g += `<path d="M${f1(l + 3 * k)} ${f1(y + 2.6 * k)} H${f1(l + w - 3 * k)}" stroke="#eec08c" stroke-width="${K(1.6)}" stroke-linecap="round"/>` +
+      `<path d="M${f1(l + w * 0.3)} ${f1(y + 5.4 * k)} q${K(8)} ${K(-1)} ${K(16)} 0" fill="none" stroke="${ROOM.shelfLip}" stroke-width="${K(1.2)}" stroke-linecap="round"/>`;
     return g;
   }
-  // the print on the wall: a cupcake, a slice, a cookie and a sprinkle or two, far apart in soft lines
-  const PRINT = `<g fill="none" stroke="#e3be98" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
-    <g transform="translate(20 22) rotate(-10)"><path d="M4 15 h18 l-2.5 10 h-13z" fill="#f3dcc0"/><path d="M8.5 15 l1 10 M13 15 v10 M17.5 15 l-1 10"/><path d="M2.5 15.5 c-1.5 -3 1 -5 3.5 -4.5 c0 -3.5 3 -5 5 -4 c1.5 -2.5 5.5 -2 6.5 .5 c3 -.5 5 2 4.5 4.5 c2.5 .5 2.5 3.5 .5 3.5 z" fill="#fdf0e0"/><circle cx="13.5" cy="3.6" r="2.6" fill="#eeb8a0"/></g>
-    <g transform="translate(104 86) rotate(8)"><path d="M2 19 L27 23 L25 4 Z" fill="#f9e0bb"/><path d="M7 16.5 L26 19.6" stroke="#ecc79a" stroke-width="2.4"/><path d="M25 4 Q30.5 13.5 27 23" stroke="#dcab7a" stroke-width="3"/></g>
-    <g transform="translate(112 18) rotate(14)"><circle cx="11" cy="11" r="10" fill="#f1d3a8"/><path d="M6 8 l1 1 M13 5 l1 1 M14 13 l1 1 M7 14 l1 1"/></g>
-    <g transform="translate(30 104) rotate(-8)"><path d="M0 10 C0 2 22 2 22 10 C22 14 0 14 0 10Z" fill="#fbe2c6"/><path d="M2 10 h18 M4 6 q3 -3 6 0 q3 -3 6 0"/></g>
-  </g>`;
+  // the wall's tiles, glow-up A (2026-12-31): pistachio squares with cream grout, a lit top edge and a shade edge on each,
+  // and now and then a hand-painted rose tile; from y0 to y1, w wide
+  function tiles(w, y0, y1) {
+    const ts = 26, x0 = (w % ts) / 2 - ts;
+    let g = `<rect y="${f1(y0)}" width="${w}" height="${f1(Math.max(0, y1 - y0))}" fill="${ROOM.grout}"/>`;
+    for (let y = y0 + 3, r = 0; y < y1; y += ts, r++) for (let x = x0, c = 0; x < w; x += ts, c++) {
+      g += `<rect x="${f1(x + 1.5)}" y="${f1(y + 1.5)}" width="${ts - 3}" height="${f1(Math.min(ts - 3, y1 - y - 1.5))}" rx="3" fill="${ROOM.tile}"/>` +
+        `<path d="M${f1(x + 4)} ${f1(y + 3.4)} h${ts - 10}" stroke="#ebf4e4" stroke-width="2" stroke-linecap="round"/>`;
+      if (y + ts - 4 < y1) g += `<path d="M${f1(x + ts - 3.4)} ${f1(y + 5)} v${ts - 9}" stroke="#c9dcbf" stroke-width="1.6" stroke-linecap="round"/>`;
+      if ((r * 7 + c * 3) % 11 === 4 && y + ts - 2 < y1) {   // a painted rose tile
+        const cx = x + ts / 2, cy = y + ts / 2;
+        g += `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="4.6" fill="#f2b8c4"/><path d="M${f1(cx - 2)} ${f1(cy)} q2 -3 4 0 q-2 2.6 -4 0" fill="none" stroke="#e48aa0" stroke-width="1.2"/>` +
+          `<path d="M${f1(cx - 9)} ${f1(cy + 5)} q4 -1 5 -4 M${f1(cx + 9)} ${f1(cy - 5)} q-4 1 -5 4" stroke="#9cbf8a" stroke-width="1.6" stroke-linecap="round" fill="none"/>`;
+      }
+    }
+    // a cream tile cap along the top
+    g += `<rect x="-4" y="${f1(y0 - 4)}" width="${w + 8}" height="8" rx="3" fill="${ROOM.rail}" stroke="${O}" stroke-width="2"/><path d="M0 ${f1(y0 + 1.6)} H${w}" stroke="${ROOM.railDark}" stroke-width="1.4"/>`;
+    return g;
+  }
+  // the counter as a display table, glow-up A: an honey-oak top with planks, a lit and a shade bevel, a blue enamel tray
+  // with a cream piped edge, a pink scalloped valance and two turned legs down to legB. Board-relative: L, T, w, h the
+  // counter; cx0, cy0, cw, ch the cloth (the tray)
+  function table(bw, bh, L, T, w, h, cx0, cy0, cw, ch, legB) {
+    let t = `<svg width="${f1(bw)}" height="${f1(bh)}" viewBox="0 0 ${f1(bw)} ${f1(bh)}" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">`;
+    const vb = T + h - 4, leg = Math.max(0, legB - vb - 34);
+    if (legB > vb + 24) for (const lx of [L + 18, L + w - 18]) t += `<path d="M${f1(lx - 6)} ${f1(vb)} h12 v8 q5 4 0 8 v${f1(leg)} q6 6 0 12 l-2 6 h-8 l-2 -6 q-6 -6 0 -12 v${f1(-leg)} q-5 -4 0 -8z" fill="#d39b62" stroke="${O}" stroke-width="2"/><path d="M${f1(lx - 2)} ${f1(vb + 18)} v${f1(Math.max(0, legB - vb - 36))}" stroke="#e8b882" stroke-width="2"/>`;
+    t += `<rect x="${f1(L + 8)}" y="${f1(vb - 2)}" width="${f1(w - 16)}" height="12" fill="#c98c52" stroke="${O}" stroke-width="2"/>`;
+    const n = Math.max(1, Math.round((w - 24) / 22)), sw = (w - 24) / n;
+    let sc = `M${f1(L + 12)} ${f1(vb + 8)}`;
+    for (let i = 0; i < n; i++) sc += ` a${f1(sw / 2)} ${f1(sw / 2.2)} 0 0 0 ${f1(sw)} 0`;
+    t += `<path d="${sc} V${f1(vb + 4)} H${f1(L + 12)}Z" fill="#f6a9bb" stroke="${O}" stroke-width="2"/>`;
+    for (let i = 0; i < n; i++) t += `<circle cx="${f1(L + 12 + sw * (i + .5))}" cy="${f1(vb + 12)}" r="1.8" fill="#fffaf3"/>`;
+    t += `<rect x="${f1(L)}" y="${f1(T)}" width="${f1(w)}" height="${f1(h)}" rx="18" fill="#e2a86c" stroke="${O}" stroke-width="3"/>`;
+    t += `<path d="M${f1(L + 6)} ${f1(T + h - 30)} V${f1(T + 22)} Q${f1(L + 6)} ${f1(T + 6)} ${f1(L + 22)} ${f1(T + 6)} H${f1(L + w - 30)}" fill="none" stroke="#efc08a" stroke-width="5"/>`;
+    t += `<path d="M${f1(L + w - 6)} ${f1(T + 30)} V${f1(T + h - 22)} Q${f1(L + w - 6)} ${f1(T + h - 6)} ${f1(L + w - 22)} ${f1(T + h - 6)} H${f1(L + 30)}" fill="none" stroke="#c98c52" stroke-width="5"/>`;
+    for (const y of [T + h * .34, T + h * .67]) t += `<path d="M${f1(L + 3)} ${f1(y)} H${f1(cx0 - 6)} M${f1(cx0 + cw + 6)} ${f1(y)} H${f1(L + w - 3)}" stroke="#c98c52" stroke-width="2"/>`;
+    for (const [x, y0, y1] of [[L + w * .28, T + 3, cy0 - 6], [L + w * .7, T + 3, cy0 - 6], [L + w * .45, cy0 + ch + 6, T + h - 3]]) if (y1 > y0) t += `<path d="M${f1(x)} ${f1(y0)} V${f1(y1)}" stroke="#c98c52" stroke-width="2"/>`;
+    for (const [x, y, l] of [[L + w * .17, T + 16, 34], [L + w * .66, T + 30, 40], [L + 8, T + h * .5, 26], [L + w - 36, T + h * .5 + 20, 22], [L + w * .4, T + h - 18, 44]]) t += `<path d="M${f1(x)} ${f1(y)} q${l / 2} -3 ${l} 0" fill="none" stroke="#cf955a" stroke-width="1.4"/>`;
+    t += `<ellipse cx="${f1(L + w - 30)}" cy="${f1(T + h * .2)}" rx="5" ry="2.6" fill="none" stroke="#c98c52" stroke-width="1.5"/>`;
+    const ring = (x, y) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="5.4" fill="#fff4e0" stroke="${O}" stroke-width="1.5"/>`;
+    for (let x = cx0 + 4; x <= cx0 + cw - 4; x += 10.5) t += ring(x, cy0 - 3) + ring(x, cy0 + ch + 3);
+    for (let y = cy0 + 6; y <= cy0 + ch - 6; y += 10.5) t += ring(cx0 - 3, y) + ring(cx0 + cw + 3, y);
+    t += `<rect x="${f1(cx0)}" y="${f1(cy0)}" width="${f1(cw)}" height="${f1(ch)}" rx="12" fill="#a9c9d1" stroke="${O}" stroke-width="2.5"/>`;
+    t += `<rect x="${f1(cx0 + 3)}" y="${f1(cy0 + 3)}" width="${f1(cw - 6)}" height="${f1(ch - 6)}" rx="9" fill="none" stroke="#c4dde3" stroke-width="2"/>`;
+    return t + `</svg>`;
+  }
   // The room behind the page, w x h. o: wainTop, floorTop (the floor is left off when it's past h), holes (boxes to keep
   // clear: [x, y, w, h]), top (where the wall starts, under the awning), shelves (how many, at most).
   function room(w, h, o = {}) {
     const R = ROOM, holes = o.holes || [], top = o.top || 44;
     const wt = Math.round(o.wainTop != null ? o.wainTop : h * 0.7), ft = Math.round(o.floorTop != null ? o.floorTop : h + 20);
-    const pid = "csWall" + (++uid), period = 176, py = (((wt - 150) % period) + period) % period;   // the print's rows end above the rail
-    let g = `<defs><pattern id="${pid}" width="${period}" height="${period}" y="${f1(py)}" patternUnits="userSpaceOnUse">${PRINT}</pattern></defs>`;
-    g += `<rect width="${w}" height="${h}" fill="${R.wall}"/><rect y="${top}" width="${w}" height="${Math.max(0, wt - top - 8)}" fill="url(#${pid})"/>`;
+    // glow-up A (2026-12-31): a pistachio tiled splashback from o.tileTop (under the pickers) down to the rail
+    let g = `<rect width="${w}" height="${h}" fill="${R.wall}"/>`;
+    const tt = Math.round(o.tileTop != null ? o.tileTop : top);
+    if (wt - tt > 20) g += tiles(w, tt, wt);
     // the wainscot: arched panels under a cream chair rail
     g += `<rect x="-4" y="${wt}" width="${w + 8}" height="${Math.max(0, Math.min(h, ft) - wt + 4)}" fill="${R.wain}"/>`;
     const ph = Math.min(ft, h) - wt - 26, pw = 76, np = Math.max(1, Math.round(w / pw)), step = w / np;
@@ -187,5 +231,5 @@ window.ART = (() => {
     return g + `</g>`;
   }
 
-  return { NAME, TAG, FROST, cake, mascot, clue, ruleRow, corner, jar, room, ROOM };
+  return { NAME, TAG, FROST, cake, mascot, clue, ruleRow, corner, jar, room, table, ROOM };
 })();
