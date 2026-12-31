@@ -573,8 +573,8 @@ window.ARCADE_GAMES = [
   // { solved, perfect } } (perfect = in the fewest presses), games = the orrery in play for each size and difficulty.
   { id: "orbit-cipher", name: "Orbit Cipher", url: "/orbit-cipher/", img: "img/orbit-cipher.jpg", saves: ["orbit-cipher-"], blurb: "Pull the brass levers to turn the painted rings, and line every planet up with its silhouette.", color: "#c9d5e8", tags: ["puzzle"],
     read: (s) => { const d = s.json("orbit-cipher-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
-      const n = st.reduce((a, x) => a + (x.solved | 0), 0), p = st.reduce((a, x) => a + (x.perfect | 0), 0);
-      return { stats: [n && `${n} solved`, p && `${p} perfect`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.presses) && g.presses.length > 0) }; } },
+      const n = st.reduce((a, x) => a + (x.solved | 0), 0);
+      return { stats: [n && `${n} solved`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.presses) && g.presses.length > 0) }; } },
   // STAINED GLASS (2026-12-28): turn mirrors to send sunlight through coloured panes and light every lantern. Endless.
   // Saves in stained-glass-v1: gallery = finished windows, games = the board in play for each size and difficulty.
   { id: "stained-glass", name: "Stained Glass", url: "/stained-glass/", img: "img/stained-glass.jpg", saves: ["stained-glass-"], blurb: "Turn the mirrors, mix the light, and light every lantern in a garden window.", color: "#c8cfea", tags: ["puzzle"],
