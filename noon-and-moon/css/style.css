@@ -397,7 +397,10 @@ body { overflow-x: clip; }
 .nm-scene { display: none; }
 body { background: url("../img/sky-gold.svg?v=1") 60px 30px / 520px 520px repeat fixed,
   url("../img/sky-stars.svg?v=1") 0 0 / 240px 240px repeat fixed,
-  linear-gradient(#0c1224, #141c36 60%, #1c2546) fixed; background-color: #10172a; }
+  #121a31; }
+/* one flat midnight navy all the way down (2026-12-31 f): no gradient, so the bottom never looks un-coloured; the page
+   itself is the same navy, so overscroll and the safe areas match too */
+html { background: #121a31; }
 
 /* the status strip (2026-12-31 e): SOLVED and the clock sit together in the middle with an even gap, instead of
    snapped to the two far edges with a hole between them (this game only; house-status.css is unchanged) */
