@@ -190,6 +190,15 @@ body.lt-wait .chip.sqgo .sqgo-mail { display: block; animation: sqgo-mail-in .45
 .row h3 { margin: 0 0 6px; font-size: 15px; font-weight: 900; }
 .row h3 small { font-size: 11.5px; font-weight: 800; color: var(--soft); margin-left: 6px; }
 /* Edit town's place tabs: one sideways-scrolling row that stays at the top of the sheet */
+/* Edit town's name box (js/town-name.js) */
+.tname { padding-bottom: 8px; }
+.tn input { width: 100%; height: 46px; border: 2.5px solid var(--ink); border-radius: 14px; background: #fff7e8; box-shadow: 0 3px 0 var(--ink); padding: 0 14px;
+  font: inherit; font-size: 18px; font-weight: 900; color: var(--ink); outline: 0; -webkit-appearance: none; appearance: none; }
+.tn input::placeholder { color: #b39478; }
+.tn input:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
+.tname { margin-bottom: 8px; }
+.tn-hint { display: flex; justify-content: space-between; gap: 8px; margin: 7px 2px 0; font-size: 11.5px; font-weight: 800; color: var(--soft); }
+.tn-ok { flex: none; color: #4f9a5a; opacity: 0; transition: opacity .25s; } .tn-ok.on { opacity: 1; }
 .etabs { position: sticky; top: 0; z-index: 2; display: flex; gap: 7px; overflow-x: auto; margin: 0 -14px 4px; padding: 6px 14px 10px; background: var(--cream);
   scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-padding: 0 14px; border-bottom: 2px solid #f0e2cf; }
 .etabs::-webkit-scrollbar { display: none; }

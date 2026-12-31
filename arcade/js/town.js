@@ -356,8 +356,12 @@
         <div class="opts${four ? " c4" : ""}" role="radiogroup" aria-label="${esc(placeName(id))}">${list.map((e) => `<button type="button" class="o${e.id === cur ? " on" : ""}" role="radio" aria-checked="${e.id === cur}" data-swap="${id}" data-v="${e.id}">${e.id === cur ? `<span class="ck">${CHECK}</span>` : ""}${T.icon(id, e.id, four ? 64 : 80, four ? 64 : 74)}<b>${esc(e.name)}</b></button>`).join("")}</div></section>`;
     }).join("");
     const title = only ? `Swap the ${T.PLACES[only].name}` : "Edit town";
+    // the town's name (js/town-name.js; Jaime, 2026-12-30): first in Edit town, saved as you type; empty means Sunville
+    const TN = window.COZY_TOWN, nameRow = only || !TN ? "" : `<section class="row tname"><h3><label for="tn-in">Town name</label><small>on the sign by the mailbox</small></h3>
+        <div class="tn"><input id="tn-in" type="text" maxlength="${TN.MAX}" value="${esc(TN.get())}" placeholder="${esc(TN.DEFAULT)}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></div>
+        <p class="tn-hint"><span>Up to ${TN.MAX} letters. Empty goes back to ${esc(TN.DEFAULT)}.</span><b class="tn-ok" aria-live="polite"></b></p></section>`;
     return `<div class="sh">${BRUSH(24)}<div><h2 id="sheet-h">${esc(title)}</h2><p>The games inside stay the same.</p></div><button type="button" class="x" data-close aria-label="Close">${X}</button></div>
-      ${tabs}${rows}<p class="saved">Saved on this phone, like your outfits.</p>${only ? "" : `<p class="saved move"><a href="move.html">Move my progress</a> to the app or another device</p>`}${only ? "" : `<button type="button" class="chip reset" data-reset>Back to the first town</button>`}<button type="button" class="chip done" data-close>Done</button>`;
+      ${nameRow}${tabs}${rows}<p class="saved">Saved on this phone, like your outfits.</p>${only ? "" : `<p class="saved move"><a href="move.html">Move my progress</a> to the app or another device</p>`}${only ? "" : `<button type="button" class="chip reset" data-reset>Back to the first town</button>`}<button type="button" class="chip done" data-close>Done</button>`;
   }
 
   let sheetKind = null, sheetArg = null, spotPlace = null, lastFocus = null, jumpLock = 0;
@@ -547,6 +551,12 @@
   });
   $("fav-btn").addEventListener("click", () => { snd("open"); openSheet(wide() ? "place" : "favs", "clock"); });
   $("edit-btn").addEventListener("click", () => { snd("open"); openSheet("edit", null); });
+  // Edit town's name box: save as she types (cleaned: trimmed, no emojis, 16 at most); Done on the keyboard just closes it
+  document.addEventListener("input", (e) => { if (e.target.id !== "tn-in" || !window.COZY_TOWN) return;
+    const c = window.COZY_TOWN.clean(e.target.value); if (c !== e.target.value.trim()) e.target.value = c; window.COZY_TOWN.set(c);
+    const ok = document.querySelector(".tn-ok"); if (ok) { ok.textContent = "Saved"; ok.classList.add("on"); clearTimeout(ok._t); ok._t = setTimeout(() => ok.classList.remove("on"), 1400); } });
+  document.addEventListener("keydown", (e) => { if (e.target.id === "tn-in" && e.key === "Enter") { e.preventDefault(); e.target.blur(); } });
+  document.addEventListener("focusout", (e) => { if (e.target.id === "tn-in") e.target.value = window.COZY_TOWN.clean(e.target.value) || window.COZY_TOWN.DEFAULT; });
   $("q").addEventListener("input", search);
   $("q-clear").addEventListener("click", () => { snd("close"); $("q").value = ""; search(); $("q").focus(); });
   let wasWide = wide();
