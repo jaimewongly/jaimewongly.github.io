@@ -70,7 +70,7 @@
   const POND = { papyrus: [66, 70], lotus: [300, 84], bluelily: [100, 146], waterlily: [294, 150] };
   // the games that grow plants for the glasshouse (the welcome card names them all, and its button takes you to one of
   // them: a different one each day)
-  const GAMES = [["Hanagrams", "hanagrams"], ["Vine Weaver", "vine-weaver"], ["Garden Strands", "garden-strands"], ["Sliding Vines", "sliding-vines"], ["Word Square Garden", "word-square"]];
+  const GAMES = [["Hanagrams", "hanagrams"], ["Vine Weaver", "vine-weaver"], ["Garden Strands", "garden-strands"], ["Hedge Slide", "sliding-vines"], ["Word Square Garden", "word-square"]];
   // THE GREAT TREE (the room's spine, as the Bug Zoo's tree is): its limbs carry the epiphytes and the hanging plants.
   // where: "up" (the canopy's upper limbs), "low" (the canopy's lower limbs), "under" (the limbs over the understory),
   // "trunk" (on the trunk itself); side -1 left, 1 right; x of the plant's middle (or its hook); chain length

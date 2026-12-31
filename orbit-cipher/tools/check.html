@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Orbit Cipher: puzzle check</title>
+<head><meta charset="utf-8"><title>Moon Dials: puzzle check</title>
 <style>body { font: 14px/1.4 system-ui, sans-serif; margin: 20px; } pre { white-space: pre-wrap; }</style></head>
 <body>
-<h1>Orbit Cipher: puzzle check</h1>
+<h1>Moon Dials: puzzle check</h1>
 <p>Makes orreries at every difficulty and size and proves each one with a second, separate solver. Lever presses add up in
 any order, so a way home is just how many times each lever is pulled: this checker tries every count for every lever
 (up to the lever's own cycle) and keeps the smallest total that brings every planet home. That total must equal the
@@ -62,7 +62,7 @@ and the saved-game check accepts it. Add <code>?n=200</code> to choose how many 
   }
   lines.unshift(bad ? `${bad} PROBLEMS` : "ALL GOOD: every orrery solvable, every fewest-presses count proved by brute force");
   out.textContent = lines.join("\n");
-  document.title = bad ? "Orbit Cipher check: PROBLEMS" : "Orbit Cipher check: ALL GOOD";
+  document.title = bad ? "Moon Dials check: PROBLEMS" : "Moon Dials check: ALL GOOD";
 })();
 </script>
 </body>

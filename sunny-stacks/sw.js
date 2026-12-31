@@ -1,8 +1,8 @@
-/* Sunny Stacks offline helper: keeps a copy of this game on the device so it plays with no internet.
+/* Letter Links offline helper: keeps a copy of this game on the device so it plays with no internet.
  * It only looks after this game's own folder (plus its font and game engine). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "sunny-stacks-v";
-const CACHE = PREFIX + "43";
+const CACHE = PREFIX + "44";
 const SHELL = [ "./", "../house/css/house-base.css", "../house/css/house-frame.css", "css/style.css", "custom-words.txt", "fonts/caveat-600.woff2", "fonts/nunito.woff2", "fonts/special-elite.woff2", "img/meadow-clouds.svg", "img/meadow-hills.svg", "img/meadow-sun.svg", "index.html", "js/board.js", "js/dictionary.js", "js/game.js", "js/hidewords.js", "../house/js/house-icons.js", "../house/js/house-kit.js", "js/sound.js", "js/stamped.js", "js/sunny.js", "../house/js/winfx.js", "js/winsound.js", "words/common.txt", "words/rare.txt", "js/meadow.js", "../house/js/props.js", "../house/js/props-more.js", "../house/js/trees.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;

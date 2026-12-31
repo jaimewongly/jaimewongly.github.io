@@ -1,4 +1,4 @@
-/* Sliding Vines: letter vines hang from a pergola; slide each one up or down until every row across the frame reads a
+/* Hedge Slide: letter vines hang from a pergola; slide each one up or down until every row across the frame reads a
  * word. Puzzles come from the shared word-grid maker (house/js/wordgrid.js): each has exactly one answer. Saving,
  * hints, undo and the win show (one build to one finale: the rows ring, the vines blossom, the light warms and
  * fireflies gather, the rows hop faster and faster, then every row leaps at once as blossoms burst) live here. */

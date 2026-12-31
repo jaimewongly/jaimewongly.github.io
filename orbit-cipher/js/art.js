@@ -1,4 +1,4 @@
-/* Orbit Cipher: every drawing, as SVG strings. Flat fills, the one house outline (#7a4e32), no gradients or glows.
+/* Moon Dials: every drawing, as SVG strings. Flat fills, the one house outline (#7a4e32), no gradients or glows.
  * The board is a painted ceiling seen from below: a royal night-blue dome with gold-leaf stars inside a gilded rim,
  * gold-leaf ring tracks with notches, a painted planet riding each track and a dotted silhouette where it belongs.
  * Under it all is the real night sky, which shows when the dome slides open at the win. */

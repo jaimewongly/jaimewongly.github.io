@@ -907,7 +907,7 @@
     const cr = R.kind === "fossil" && D.creatures ? D.creatures() : null;
     $("mu-intro").textContent = cr ? `${cr.got} of ${cr.of} creatures complete: ${cr.hoodoo.got} of ${cr.hoodoo.of} dinosaurs from Hoodoo Digs and ${cr.strata.got} of ${cr.strata.of} from Strata. Tap one to read its plaque.`
       : R.kind === "plant" && D.collection && D.collection() ? `${c.of} plants in the Conservatory's own collection, from the water garden up to the Dry House. Tap one to read its plaque.`
-      : R.kind === "plant" ? `${c.got} of ${c.of} plants grown, from the water garden up to the Dry House. Each one comes from a plant game: Hanagrams, Vine Weaver, Garden Strands, Sliding Vines or Word Square Garden. The rest are still seeds. Tap one to read its plaque.`
+      : R.kind === "plant" ? `${c.got} of ${c.of} plants grown, from the water garden up to the Dry House. Each one comes from a plant game: Hanagrams, Vine Weaver, Garden Strands, Hedge Slide or Word Square Garden. The rest are still seeds. Tap one to read its plaque.`
       : dc.of ? `${c.got + dc.got} of ${c.of + dc.of} sea friends found: ${c.got} of ${c.of} in ${R.game} and ${dc.got} of ${dc.of} in Trench Lights. Tap one to read its plaque.`
       : c.of ? `${c.got} of ${c.of} ${R.things} found in ${R.game}. Tap one to read its plaque.` : "Nothing here just yet.";
     $("mu-grid").innerHTML = order.map((i, k) => { const it = list[i];
