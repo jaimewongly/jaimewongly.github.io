@@ -198,7 +198,7 @@
     chips($("playChips"), [["solo", "Just me"], ["duo", "With a friend"]], S.play);
     chips($("modeChips"), [["scuttle", "Scuttle"], ["classic", "Classic"]], S.mode);
     $("modeNote").textContent = S.mode === "scuttle" ? "Every few misses, two hiding spots wiggle and scuttle to swap places. Watch closely!" : "The hiding spots stay put. Remember where each beetle is.";
-    $("playNote").textContent = S.play === "duo" ? "Take turns with your friend. Find a pair and you go again." : "Just you and the beetles. Find every pair in as few moves as you can.";
+    $("playNote").textContent = S.play === "duo" ? "Take turns with your friend. Find a pair and you go again." : "Just you and the beetles. Find every pair, at your own pace.";
     $("sizes").innerHTML = Object.entries(SIZES).map(([k, z]) => {
       const one = coverFor(Object.keys(SIZES).indexOf(k))(), cells = Array.from({ length: z.a * z.b }, () => `<i>${ART.cover(one)}</i>`).join("");
       return `<button class="size" data-z="${k}"><span class="sz-grid" style="--c:${z.b};--r:${z.a}">${cells}</span><span class="sz-name">${z.name}</span><span class="sz-n">${z.pairs} pairs</span></button>`;
