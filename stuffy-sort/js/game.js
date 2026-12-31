@@ -412,6 +412,9 @@
     const r = stage.getBoundingClientRect(), k = scaleK(), sy = window.scrollY, w = document.documentElement.clientWidth;
     const h = Math.max(document.documentElement.scrollHeight, window.innerHeight);
     const g = { w, h, k, cx: Math.round(r.left + (W * k) / 2), top: Math.round(r.top + sy + L.cb * k), floor: Math.round(r.top + sy + (L.fb + 11) * k) };
+    // phones: the floor between the trunk and the buttons gets a rug and a few sewing bits (js/attic.js rugArt)
+    const ctl = document.querySelector(".controls");
+    if (!L.SIDE && ctl) g.rug = { k: Math.round(k * 1000) / 1000, x: Math.round(r.left), w: Math.round(W * k), y0: Math.round(r.top + sy + (L.binTop + L.binH) * k), y1: Math.round(ctl.getBoundingClientRect().top + sy) };
     const key = JSON.stringify(g);
     if (key === roomKey) return;
     roomKey = key; roomEl.style.height = h + "px"; roomEl.innerHTML = ATTIC.room(g);

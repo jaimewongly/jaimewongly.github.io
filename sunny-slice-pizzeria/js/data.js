@@ -32,14 +32,14 @@ const DOUGH_TIME = { 1: 1.5, 2: 2.2, 4: 3 };   // seconds for the dough maker, b
 const LEVEL_OFF = 16;
 // The first four days bring the kitchen in a piece at a time (quicker than most cooking games do): day 1 is plain
 // pizzas and drinks, day 2 adds toppings, day 3 the breadsticks, and from day 4 orders can be up to three things.
-const TUTOR_TIPS = ['Tap ¼ on the dough maker for a pizza, and the drink machine for a drink!',
+const TUTOR_TIPS = ['Tap ¼ on the dough maker for a pizza, and the lemonade jar for a drink!',
   'New today: toppings! Set the dough on a table, then tap what they asked for.',
   'New today: breadsticks! Tap the little oven: they plate themselves.',
   'From today, an order can be up to three things. Tap the customer to hand over all that\'s ready!'];
 const DAY_TIPS = ['Happy customers in a row make a Hot Streak!', 'New toppings from the shop make orders pay more.',
   'Keep an eye on the ovens: a burnt pizza goes in the bin.', 'Dough and pizzas can wait on the warming rack: nothing burns there.', 'A little busier than yesterday. You\'ve got this, Lion!',
   'Every tap happens right away: roll the next dough while one bakes!', 'An oven holds four quarters: bake two pizzas at once!',
-  'Pour drinks before they\'re asked for: a full cup waits happily.', 'Breadsticks never burn: keep the little oven going.'];
+  'Pour drinks before they\'re asked for: a full glass waits happily.', 'Breadsticks never burn: keep the little oven going.'];
 const DAY_NAMES = ['Lunch Crowd', 'Rainy Day', 'Picnic Party', 'Market Day', 'Sunny Saturday', 'Movie Night', 'Game Night', 'Garden Party', 'Sleepover Supper', 'Harvest Fair'];
 
 // Drinks and breadsticks: what they pay, and how long they take (before upgrades).
@@ -100,7 +100,7 @@ const UPGRADES = [
   { id: 'table', tab: 'kitchen', name: 'More Tables', icon: 'table', prices: [100, 250], desc: ['A second topping table.', 'A third topping table!'] },
   { id: 'topSpeed', tab: 'kitchen', name: 'Speedy Toppings', icon: 'topspeed', prices: [90, 220, 500], desc: ['Bigger scoops: topping is 35% faster.', 'Topping pro: topping is three times as fast.', 'Topping star: toppings land almost at once!'] },
   { id: 'tray', tab: 'kitchen', name: 'Serving Tray', icon: 'tray', prices: [200], desc: ['Carry two pizzas at once.'] },
-  { id: 'cups', tab: 'sides', name: 'More Cups', icon: 'cups', prices: [150, 400], desc: ['A second cup under the drink machine.', 'A third cup!'] },
+  { id: 'cups', tab: 'sides', name: 'More Glasses', icon: 'cups', prices: [150, 400], desc: ['A second glass under the lemonade jar.', 'A third glass!'] },
   { id: 'pour', tab: 'sides', name: 'Quick Pour', icon: 'pour', prices: [120, 350], desc: ['Drinks pour 30% faster.', 'Drinks pour more than twice as fast.'] },
   { id: 'plates', tab: 'sides', name: 'Breadstick Tray', icon: 'plates', prices: [180, 450], desc: ['A bigger tray: each bake fills two plates.', 'The biggest tray: each bake fills three plates!'] },
   { id: 'stickSpeed', tab: 'sides', name: 'Speedy Breadsticks', icon: 'stickspeed', prices: [140, 380], desc: ['Breadsticks bake 30% faster.', 'Breadsticks bake twice as fast.'] },
@@ -118,7 +118,7 @@ const UPGRADES = [
 // look ids are short and stay the same forever (they're saved).
 const DECOR = [
   { id: 'floor', name: 'Floor', chip: 'Floor', looks: [
-    { id: 'peach', name: 'Stone tiles', price: 0, floor: '#dcc59f', line: '#c8ad84', dot: '#a3ad7c' },   // (2026-12-31 makeover: calm stone, so the pizzas carry the colour)
+    { id: 'peach', name: 'Stone tiles', price: 0, floor: '#e8dbbf', line: '#d3c29e', dot: '#a3ad7c' },   // (2026-12-31 makeover: calm stone, so the pizzas carry the colour; second pass: paler cream)
     { id: 'walnut', name: 'Walnut tiles', price: 0, floor: '#b9845a', line: '#a3714b', dot: '#f3c86a' },
     { id: 'mint', name: 'Mint tiles', price: 250, floor: '#86c39c', line: '#72ae88', dot: '#fff3dc' },
     { id: 'sky', name: 'Sky tiles', price: 250, floor: '#86b3d8', line: '#729fc6', dot: '#fff3dc' },
@@ -139,7 +139,7 @@ const DECOR = [
     { id: 'flowers', name: 'Butter daisies', price: 300 },
   ] },
   { id: 'cloth', name: 'Counter cloth', chip: 'Cloth', looks: [
-    { id: 'none', name: 'Bare wood', price: 0 },
+    { id: 'none', name: 'Plain sage', price: 0 },   // (2026-12-31: the counter front is sage-painted now, not bare wood)
     { id: 'tomato', name: 'Tomato scallops', price: 200 },
     { id: 'mint', name: 'Mint dots', price: 250 },
     { id: 'lace', name: 'Cream lace', price: 300 },
@@ -169,7 +169,7 @@ const DECOR = [
     { id: 'pastel', name: 'Pastels', price: 250, cols: ['#f8b3a6', '#c9a8e0', '#c9eadd', '#cfe3f6', '#ffe7a8'] },
     { id: 'pizza', name: 'Pizza party', price: 250, cols: ['#e5534b', '#ffd466', '#6fbf73', '#ffd466', '#e5534b'] },
   ] },
-  { id: 'cups', name: 'Cups & plates', chip: 'Cups', looks: [
+  { id: 'cups', name: 'Glasses & plates', chip: 'Glasses', looks: [
     { id: 'cream', name: 'Cream', price: 0, cup: '#fffaf3', band: '#c2553a', plate: '#fffaf3', rim: '#c2553a' },
     { id: 'sky', name: 'Sky', price: 200, cup: '#d9ebf8', band: '#7fb0d6', plate: '#eef6fc', rim: '#7fb0d6' },
     { id: 'mint', name: 'Mint', price: 200, cup: '#dcf1e6', band: '#72bea5', plate: '#effaf4', rim: '#72bea5' },
