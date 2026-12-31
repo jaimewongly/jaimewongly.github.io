@@ -57,7 +57,7 @@ R = {
     'little-constellations': {"flat": [0, 0.8]},
     'little-lagoons': {"compose": 1, "go": []},
     'little-pinball': {"compose": 1, "go": []},
-    'marble-run': {"compose": 1, "go": ["t:^Play", "t:^Got it"]},
+    'marble-run': {"compose": 1, "go": ["t:^Play", "t:^Let's play"]},
     'masyu': {"compose": 1, "go": []},
     'mole-pop': {"go": ["t:^Play"], "page": 1},
     'music-box': {"compose": 1, "bcrop": [0, 0, 0, 0.09]},
