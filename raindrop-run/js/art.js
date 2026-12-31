@@ -194,25 +194,34 @@ window.ART = (function () {
     }
     return s;
   }
-  // the candle lantern on a flat stone (keep it dry). A warm pool of light on the floor. look: "" | "splash" (put out)
+  // the candle lantern on a flat stone (keep it dry). look: "" | "splash" (put out)
   function lantern(look = "") {
-    const out = look === "splash";
+    // (2026-12-31 round 3: a clearer lantern: a brass carriage lantern with a hanging ring, a peaked cap, glass panes
+    // framed by brass posts and bars, a candle with its flame inside and a stepped base; warm light pools under it)
+    const out = look === "splash", B = "#d9a93e", BD = "#a87a2a", BL = "#f0cf7c";
     let s = ground1();
-    if (!out) s += `<ellipse cx="0" cy="30" rx="34" ry="9" fill="#5f6a7e"/><ellipse cx="0" cy="30" rx="22" ry="5.6" fill="#8a7f6a"/>`;
-    s += `<rect x="-24" y="24" width="48" height="12" rx="5" fill="#7f8db2" ${ol(2.4)}/><path d="M-18 28h10" stroke="#a3b1d4" stroke-width="2.4" stroke-linecap="round"/>`;
-    const d = out ? `translate(4 2) rotate(7)` : "";
-    s += `<g class="lan" transform="${d}">`;
-    // the handle ring, the cap, the glass with the candle in it, the base
-    s += `<path d="M-8 -36Q0 -48 8 -36" fill="none" ${ol(3)}/>`;
-    s += `<path d="M-16 -26L-10 -36H10L16 -26Z" fill="#4a5a80" ${ol(2.4)}/>`;
-    s += `<rect x="-14" y="-26" width="28" height="40" rx="3" fill="${out ? "#c9d2e4" : "#ffe9a8"}" ${ol(2.4)}/>`;
-    s += `<path d="M-14 -6H14M0 -26V14" stroke="#4a5a80" stroke-width="2.6"/>`;
-    s += `<rect x="-5" y="0" width="10" height="13" rx="2" fill="#fffaf3" ${ol(1.6)}/>`;
-    if (out) s += `<path d="M0 -2q-4 -6 0 -10q4 -4 0 -9" fill="none" stroke="#e6eaf2" stroke-width="2.2" stroke-linecap="round"/>`;
-    else s += `<path d="M0 -1C-5 -6 -4 -12 0 -18C4 -12 5 -6 0 -1Z" fill="#ff9a3c" ${ol(1.6)}/><path d="M0 -4C-2 -7 -2 -10 0 -12C2 -10 2 -7 0 -4Z" fill="#ffe08a"/>`;
-    s += `<rect x="-17" y="14" width="34" height="9" rx="3" fill="#4a5a80" ${ol(2.4)}/><path d="M-10 -22l-2 8" stroke="#fff6d8" stroke-width="2.4" stroke-linecap="round"/>`;
+    if (!out) s += `<ellipse cx="0" cy="31" rx="36" ry="9" fill="#6a6478"/><ellipse cx="0" cy="31" rx="24" ry="5.6" fill="#9a8a6e"/>`;
+    s += `<g class="lan" transform="${out ? "translate(4 2) rotate(7)" : ""}">`;
+    // the ring and the cap
+    s += `<circle cx="0" cy="-38.5" r="5" fill="none" stroke="${O}" stroke-width="6"/><circle cx="0" cy="-38.5" r="5" fill="none" stroke="${B}" stroke-width="2.6"/>`;
+    s += `<path d="M-6 -33H6L4 -36H-4Z" fill="${BD}" ${ol(2)}/>`;
+    s += `<path d="M0 -34L-21 -22H21Z" fill="${B}" ${ol(2.6)}/><path d="M0 -34L-21 -22H-6Z" fill="${BL}"/><path d="M0 -34L-21 -22H21Z" fill="none" ${ol(2.6)}/>`;
+    s += `<rect x="-19" y="-23" width="38" height="5" rx="2" fill="${BD}" ${ol(2.2)}/>`;
+    // the glass, lit warm (or dark once the candle is out), the candle and its flame
+    s += `<rect x="-15" y="-18" width="30" height="32" fill="${out ? "#8f9cba" : "#ffe7a3"}" ${ol(2.4)}/>`;
+    if (!out) s += `<rect x="-11" y="-14" width="22" height="24" fill="#fff3c8"/>`;
+    s += `<rect x="-4.5" y="0" width="9" height="14" rx="1.5" fill="#fffaf3" ${ol(1.6)}/><path d="M-4.5 3h9" stroke="#e9dcc4" stroke-width="1.4"/>`;
+    if (out) s += `<path d="M0 -1q-4 -5 0 -9q4 -4 0 -9" fill="none" stroke="#e6eaf2" stroke-width="2.2" stroke-linecap="round"/>`;
+    else s += `<path d="M0 -1C-5.5 -5 -4.5 -11 0 -16C4.5 -11 5.5 -5 0 -1Z" fill="#ff9a3c" ${ol(1.6)}/><path d="M0 -4C-2.2 -6.5 -2 -9 0 -11.5C2 -9 2.2 -6.5 0 -4Z" fill="#ffe08a"/>`;
+    // the brass frame: corner posts, a middle bar across the glass, little rivets
+    s += `<rect x="-19" y="-19" width="6" height="35" rx="2" fill="${B}" ${ol(2.2)}/><rect x="13" y="-19" width="6" height="35" rx="2" fill="${B}" ${ol(2.2)}/>`;
+    s += `<path d="M-13 -2H-5M5 -2H13" stroke="${O}" stroke-width="4.2" stroke-linecap="round"/><path d="M-13 -2H-5M5 -2H13" stroke="${B}" stroke-width="1.8" stroke-linecap="round"/>`;
+    s += `<path d="M-16 -15v26" stroke="${BL}" stroke-width="1.6" stroke-linecap="round"/>`;
+    // the stepped base and its feet
+    s += `<rect x="-20" y="14" width="40" height="7" rx="2" fill="${B}" ${ol(2.4)}/><rect x="-16" y="21" width="32" height="6" rx="2" fill="${BD}" ${ol(2.2)}/>`;
+    s += `<path d="M-14 27v3M14 27v3" stroke="${O}" stroke-width="4" stroke-linecap="round"/>`;
     s += `</g>`;
-    if (out) s += splash(-2, -10);
+    if (out) s += splash(-2, -12);
     return s;
   }
   // Baba, the black bear (Choo-Choo Circuit's conductor, here without his cap), curled up asleep for the winter on a bed
