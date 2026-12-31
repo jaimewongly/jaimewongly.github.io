@@ -563,7 +563,7 @@ window.ARCADE_GAMES = [
   // SEATING PLAN (2026-12-30): friends come to dinner, each with a wish (next to, not next to, across from, by the window,
   // by the door, at an end); set out the place cards so every wish comes true. Endless, generated, one answer each.
   // Saves in seating-plan-v1: stats = { "<shape>-<diff>": { solved } }, bestTimes, games = the dinner in play for each.
-  { id: "seating-plan", name: "Seating Plan", url: "/seating-plan/", img: "img/seating-plan.jpg", saves: ["seating-plan-"], blurb: "Friends are coming to dinner, and every one has a wish. Set out the place cards so everyone is happy.", color: "#c0d8c8", tags: ["puzzle"],
+  { id: "seating-plan", name: "Seating Plan", url: "/seating-plan/", img: "img/seating-plan.jpg", saves: ["seating-plan-"], blurb: "Friends are coming to dinner, and every one has a wish. Set out the place cards so everyone is happy.", color: "#e3d3bb", tags: ["puzzle"],
     read: (s) => { const d = s.json("seating-plan-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0);
       return { stats: [n && `${n} ${n === 1 ? "dinner" : "dinners"} served`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.seat) && g.seat.some((f) => f >= 0)) }; } },
