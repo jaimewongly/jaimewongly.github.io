@@ -1022,7 +1022,7 @@ window.ARCADE_GAMES = [
       return { stats: [n && `${n} puzzle${n === 1 ? "" : "s"} solved`] }; } },
   { id: "crossroads", name: "Beep Beep Crossing", url: "/crossroads/", img: "img/crossroads.jpg", saves: ["crossroads:"], blurb: "Tap the traffic to stop and go, and keep the town's crossings safe.", color: "#dfe7b1", tags: ["action"],
     read: (s) => { const d = s.json("crossroads:v1"), b = d && d.bests ? Math.max(0, ...s.vals(d.bests).filter((x) => typeof x === "number")) : 0; return { stats: [b && `Best ${b}`] }; } },
-  { id: "galaxies", name: "Many Monsters", url: "/galaxies/", img: "img/galaxies.jpg", saves: ["galaxies:"], blurb: "Split the board into grinning imps that match when spun round.", color: "#efc3c6", tags: ["puzzle"],
+  { id: "galaxies", name: "Many Monsters", url: "/galaxies/", img: "img/galaxies.jpg", saves: ["galaxies:"], blurb: "Split the board into grinning imps that match when spun round.", color: "#bfc4e3", tags: ["puzzle"],
     // endless only since 2026-12-27: wins counts every puzzle solved (an old save's numbered ones were folded in)
     read: (s) => { const d = s.json("galaxies:v1") || {}, n = +d.wins || (d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0);
       return { stats: [n && `${n} puzzle${n === 1 ? "" : "s"} solved`] }; } },

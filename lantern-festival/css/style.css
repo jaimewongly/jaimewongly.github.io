@@ -224,9 +224,118 @@ html .hf { --hf-size-tight: clamp(18px, calc((100vw - 228px) / 7.6), 22px); }
   .side-l .seg { flex-wrap: wrap; border-radius: 22px; }
   .side-l .seg button { padding: 6px 11px; font-size: 15.5px; }
   .side-l .hs-strip { --hs-max: none; }
-  .side-l .diff-row { justify-content: flex-end; }
+  .side-l .diff-row { justify-content: flex-end; flex-wrap: wrap; row-gap: 10px; }
+  .side-l .diff-row > * { flex: none; }
+  .side-l .diff-row { column-gap: 6px; }
+  .side-l #diffs button { padding: 6px 9px; }
   .boardwrap { grid-column: 2; grid-row: 2; }
   .side-r .tools { display: grid; grid-template-columns: 1fr 1fr; }
   .side-r .tools button { white-space: nowrap; padding: 10px 12px; font-size: 17px; }
   .side-r .hint { text-align: left; }
 }
+
+/* ---------- the look switch (house rule "Theme toggles", 2026-12-31): festival lantern | manor candle ----------
+   At the right end of the New + difficulty row. The picked look is filled in the accent with a 3px ledge, the other is cream. */
+.theme-seg { flex: none; gap: 3px; padding: 3px; background: var(--card); border-color: var(--outline); }
+.theme-seg button { width: 38px; padding: 4px 0 5px; display: grid; place-items: center; border-radius: 999px; }
+.theme-seg button svg { width: 25px; height: 25px; display: block; overflow: visible; pointer-events: none; }
+.theme-seg button[aria-checked="true"] { background: var(--accent); box-shadow: inset 0 0 0 2px var(--outline), 0 3px 0 var(--accent-ledge, #b88a2a); }
+.theme-seg button[aria-checked="false"] svg { opacity: .78; }
+.theme-seg button::after { inset: -7px -1px; }
+@media (max-width: 420px) {
+  .diff-row { gap: 6px; }
+  .diff-row .hs-new { padding: 0 11px 0 8px; }
+  .theme-seg button { width: 33px; }
+  .theme-seg button svg { width: 22px; height: 22px; }
+}
+@media (max-width: 369px) {
+  .seg button { padding: 5px 7px; font-size: 13px; }
+  .diff-row .hs-new { padding: 0 9px 0 6px; font-size: 14px; }
+  .theme-seg button { width: 30px; }
+}
+@media (min-width: 700px) and (min-height: 700px) {
+  .theme-seg button { width: 48px; padding: 6px 0 7px; }
+  .theme-seg button svg { width: 30px; height: 30px; }
+}
+
+/* ---------- Lantern Manor: the spooky look (js/manor.js). A candlelit teal parlour at night. ---------- */
+body[data-theme="manor"] {
+  --text: #f2e6cc;
+  --muted: #a9c4cc;
+  --surface: #2a4854;
+  --surface-line: #5a8494;
+  --accent: #f0a85a;
+  --accent-ledge: #a8682a;
+  --accent-text: #3a2a2a;
+  --coral: #2c5a6a;
+  --panel: #162a31;
+  --sq-dark: #22404b;
+  --sq-lit: #f4d79c;
+  --sq-wave: #fff1cc;
+  --dot-dark: #8fb0ba;
+  --dot-lit: #c9915a;
+  /* flat teal wall with a quiet diamond wallpaper (no stripes) */
+  background: #1f3640 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Cpath d='M17 13.4 L20.6 17 L17 20.6 L13.4 17 Z M0 -3.6 L3.6 0 L0 3.6 L-3.6 0 Z M34 -3.6 L37.6 0 L34 3.6 L30.4 0 Z M0 30.4 L3.6 34 L0 37.6 L-3.6 34 Z M34 30.4 L37.6 34 L34 37.6 L30.4 34 Z' fill='%23233d48'/%3E%3C/svg%3E") repeat fixed;
+}
+body[data-theme="manor"] button:hover { border-color: #7aa6b6; }
+body[data-theme="manor"] .seg { background: rgba(22, 42, 49, .7); }
+body[data-theme="manor"] .theme-seg { background: var(--card); border-color: #7a4e32; }
+body[data-theme="manor"] .hs-strip { --hs-ink: #f2e6cc; --hs-paper: rgba(22, 42, 49, .7); }
+body[data-theme="manor"] .hf { --hf-title: #2c5a6a; --hf-shadow: #0f1d23; --hf-tag: #6a7f86; }
+/* the plate's ornament: a little chamberstick on the corner, its flame flickering (no string, no sway) */
+body[data-theme="manor"] .hf-orn { left: -14px; top: -26px; width: 36px; height: 40px; animation: none; }
+body[data-theme="manor"] .hf-orn .hf-string { display: none; }
+body[data-theme="manor"] .hf-orn svg { top: 0; width: 36px; height: 40px; overflow: visible; }
+body[data-theme="manor"] .hf-orn .cflame { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker 2.6s ease-in-out infinite; }
+@keyframes flicker { 0%, 100% { transform: scale(1, 1); } 30% { transform: scale(.92, 1.08) rotate(-3deg); } 60% { transform: scale(1.05, .95) rotate(2deg); } }
+body[data-theme="manor"] .lights .bulb { animation: none; }
+body[data-theme="manor"] .overlay { background: rgba(15, 29, 35, .6); }
+body[data-theme="manor"] .overlay.soft { background: rgba(15, 29, 35, .25); }
+body[data-theme="manor"] .dialog button.primary { background: var(--accent); }
+body[data-theme="manor"] .toggle input { accent-color: #2c5a6a; }
+body[data-theme="manor"] .howtext b { color: #2c5a6a; }
+body[data-theme="manor"] .howdots i.on { background: #2c5a6a; }
+
+/* the room under the board: fixed to the bottom of the screen, behind everything, only where there is space */
+.room { position: fixed; left: 0; bottom: 0; width: 100%; pointer-events: none; z-index: 0; display: none; }
+body[data-theme="manor"] .room.fits { display: block; }
+body[data-theme="manor"] .app { position: relative; z-index: 1; }
+.room .mhalo { opacity: 0; transition: opacity .8s ease; }
+.room .mfan { transition: fill .8s ease; }
+.room .mface { transition: fill .8s ease; }
+.room .mflame { opacity: 0; transition: opacity .4s ease; }
+.room.glow .mhalo { opacity: .5; }
+.room.glow .mfan { fill: #f4d79c; }
+.room.glow .mface { fill: #fbe6b4; }
+.room.glow .mflame { opacity: 1; }
+.room .mpend { transform-box: view-box; transform-origin: 36px 43px; animation: pend 2.4s ease-in-out infinite alternate; }
+@keyframes pend { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+
+/* the board: rug squares with a little diamond; faint ghosts in the dark that hide from the light */
+.lfboard .motif { fill: #294b57; transition: fill .28s ease calc(var(--d, 0) * 30ms), opacity .28s ease; }
+.lfboard .sq.lit .motif { fill: #e9b46a; }
+.lfboard .sq.dotted .motif, .lfboard .sq.haunt:not(.lit) .motif { opacity: 0; }
+.lfboard .ghost { opacity: 1; transition: opacity .35s ease calc(var(--d, 0) * 30ms); }
+.lfboard .ghost .gb { fill: #2c4d5a; }
+.lfboard .ghost .g-open { fill: #1a323b; }
+.lfboard .ghost .g-shy { stroke: #4a7686; display: none; }
+.lfboard .sq.shy .ghost .g-shy { display: inline; }
+.lfboard .sq.shy .ghost .g-open { display: none; }
+.lfboard .sq.lit .ghost, .lfboard .sq.dotted .ghost { opacity: 0; }
+.lfboard .sq.lit .ghost { transition-delay: 0s; }
+/* the manor win: one wave of light rolls out from the last candle; each ghost drifts up off its square as it passes */
+.lfboard.mwin .sq .tile { animation: mwave .75s ease calc(var(--wd, 0) * 60ms) both; }
+@keyframes mwave { 0% { fill: var(--sq-lit); } 40% { fill: var(--sq-wave); } 100% { fill: var(--sq-lit); } }
+.lfboard.mwin .sq.haunt:not(.fsrc) .ghost { animation: grise 1.3s ease-out calc(var(--wd, 0) * 60ms + 120ms) both; }
+.lfboard.mwin .sq.haunt .ghost .gb { fill: #e6eee9; }
+.lfboard.mwin .sq.haunt .ghost .g-open, .lfboard.mwin .sq.haunt .ghost .g-shy { display: none; }
+@keyframes grise { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: .85; } 100% { opacity: 0; transform: translateY(-0.7px); } }
+.lfboard.mwin .lamp.flare .inner, .lfboard .lamp.catch .inner { animation: flare .55s cubic-bezier(.3, 1.5, .5, 1); }
+.mghost { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
+.mghost svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.mghost .bob { animation: bob 1.8s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes bob { from { transform: translateY(-1.5px); } to { transform: translateY(1.5px); } }
+.mghost .pg-arm { transform-box: fill-box; }
+.mghost .pg-armR { transform-origin: 0% 50%; }
+.mghost.waving .pg-armR { animation: wave .36s ease-in-out infinite alternate; }
+@keyframes wave { from { transform: rotate(10deg) translateY(1px); } to { transform: rotate(-60deg) translateY(-3px); } }

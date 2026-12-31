@@ -15,6 +15,30 @@
   const txt = (x, y, t, size, o = {}) => `<text x="${x}" y="${y}" font-family='${FONT}' font-size="${size}" font-weight="${o.w || 900}" fill="${o.fill || INK}" text-anchor="${o.a || "middle"}"${o.ls ? ` letter-spacing="${o.ls}"` : ""}>${t}</text>`;
   const img = (url, x, y, w, o = {}) => `<image href="${url}" x="${x}" y="${y}" width="${w}" height="${o.h || w}"${o.tf ? ` transform="${o.tf}"` : ""}/>`;
   const arch = (x0, x1, top, bot) => { const r = (x1 - x0) / 2; return `M${x0},${bot} V${top + r} A${r},${r} 0 0 1 ${x1},${top + r} V${bot} Z`; };
+  // Marble veins that behave like real marble (Jaime, 2026-12-31: "actually touching stuff, not floating wiggles"):
+  // every vein runs from one edge of the slab to another, each branch forks off a vein and runs on to an edge, and the
+  // thin gold vein forks off a grey one. Drawn inside the slab's clip, so every end meets an edge. x, y, w, h: the
+  // slab's box; o.clip: the slab's own shape (default the box); o.every: one main vein per this many units of width.
+  let veinN = 0;
+  function veins(x, y, w, h, seed, o = {}) {
+    let s = (seed * 9301 + 49297) % 233280; const r = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+    const id = "muVein" + (veinN++), n = Math.max(1, Math.round(w / (o.every || 64))), grey = [], gold = [];
+    const run = (h * (o.slant || 4.2)), f = (v) => v.toFixed(1);
+    const line = (x0, y0, x1, y1) => { const k = 3, pts = [[x0, y0]];   // a slightly wandering line in k steps
+      for (let i = 1; i < k; i++) pts.push([x0 + (x1 - x0) * i / k + (r() - .5) * run * .25, y0 + (y1 - y0) * i / k + (r() - .5) * h * .12]);
+      pts.push([x1, y1]); return pts; };
+    const d = (pts) => "M" + pts.map((p) => f(p[0]) + "," + f(p[1])).join(" L");
+    for (let i = 0; i < n; i++) {
+      const dir = r() < .5 ? -1 : 1, x0 = x + (i + .15 + r() * .7) * w / n, len = run * (.8 + r() * .7);
+      const main = line(x0, y - 2, x0 + dir * len, y + h + 2); grey.push(d(main));
+      const at = main[1 + Math.floor(r() * 2)], up = r() < .4;   // a branch off a bend of the main vein, on to the top or bottom edge
+      grey.push(d(line(at[0], at[1], at[0] + dir * run * (.5 + r() * .6), up ? y - 2 : y + h + 2)));
+      if (i % 2 === (seed % 2)) { const g = main[2], gu = r() < .5;   // a gold vein forks off this one
+        gold.push(d(line(g[0], g[1], g[0] - dir * run * (.6 + r() * .5), gu ? y - 2 : y + h + 2))); }
+    }
+    return `<clipPath id="${id}">${o.clip || `<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`}</clipPath><g clip-path="url(#${id})" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="${grey.join(" ")}" stroke="${o.vein || VEIN}" stroke-width="${o.w || 1.5}"/>${gold.length ? `<path d="${gold.join(" ")}" stroke="${o.gold || "#d0aa52"}" stroke-width="${(o.w || 1.5) * .72}"/>` : ""}</g>`;
+  }
   // a plain dark shape of whatever is inside (the hall's glimpses). #muSil is the one flat-colour filter, in museum.html.
   const sil = (inner, op) => `<g filter="url(#muSil)" opacity="${op}">${inner}</g>`;
   const BEETLE = (id) => `../beetle-match/img/beetles/${id}.svg`;
@@ -298,7 +322,7 @@
     return `<g transform="translate(${x} ${y}) scale(${k})">
       <path d="M-4,6 V36 H4 V6Z" fill="${BRASS}" ${S(2.2)}/><path d="M-22,44 C-20,34 20,34 22,44 Z" fill="${BRASS}" ${S(2.2)}/>
       <path d="M-46,0 v5 C-46,20 46,20 46,5 v-5 Z" fill="#efe4d2" ${S(2.3)}/><ellipse cx="0" cy="0" rx="46" ry="12.5" fill="${MARBLE}" ${S(2.3)}/>
-      <path d="M-34,-1 l9,4 M22,6 l10,-3" stroke="${VEIN}" stroke-width="1.6" stroke-linecap="round"/>
+      ${veins(-46, -12.5, 92, 25, 7, { clip: `<ellipse cx="0" cy="0" rx="46" ry="12.5"/>`, every: 40, slant: 1.4, w: 1.4 })}<ellipse cx="0" cy="0" rx="46" ry="12.5" fill="none" ${S(2.3)}/>
       <g transform="translate(-22 -2) scale(.7)">${treat ? pl : ""}
         <mask id="muBiteMask" maskUnits="userSpaceOnUse" x="-40" y="-44" width="80" height="60"><rect x="-40" y="-44" width="80" height="60" fill="#fff"/><g id="muBites" fill="#000"></g></mask>
         <g id="muCafeFood" data-play="food" class="mu-play"><circle cx="0" cy="-7" r="23" fill="transparent"/><g class="mu-food-in"><g mask="url(#muBiteMask)">${food}</g></g></g>
@@ -366,6 +390,32 @@
     const special = `<g transform="translate(${WX - 1} ${WY + WH + 13})"><rect x="0" y="2.500" width="86" height="42" rx="5" fill="${INK}"/><rect x="0" y="0" width="86" height="42" rx="5" fill="${WOOD2}" ${S(2.2)}/><rect x="5" y="5" width="76" height="32" rx="2.500" fill="#6b4a3a" ${S(1.6)}/>
       ${txt(43, 15, "TODAY", 7.500, { fill: "#f6cf8a", ls: "1.6" })}
       ${dn.length > 1 ? txt(43, 24.500, dn[0], 8, { fill: "#fff1dc", ls: ".6" }) + txt(43, 33, dn.slice(1).join(" "), 8, { fill: "#fff1dc", ls: ".6" }) : txt(43, 30, dn[0] || "TEA", 11, { fill: "#fff1dc", ls: ".8" })}</g>`;
+    // o.arch (Icing on Top is out): in place of the window and the chalk board, an archway through to the patisserie.
+    // Through it: the lit Pudding & Co. vitrine, its middle door and a little of the doors either side, two shelves
+    // of cakes (the page fills #muArchCakes from Icing on Top's own drawings). A tap on it walks on to the cabinet.
+    const AX0 = 287, AX1 = 373, AT = 150, AM = (AX0 + AX1) / 2, IVO = "#f2e7d1", WAL = "#7e5236", WALR = "#9c6c48", BR = "#c49a48", BRL = "#e2c27a";
+    const archway = !o.arch ? "" : `<g data-play="arch" class="mu-play mu-arch"><path d="${arch(AX0 - 12, AX1 + 12, AT - 12, 404)}" fill="transparent"/>
+      <path d="${arch(AX0 - 11, AX1 + 11, AT - 11, 404)}" fill="${WOOD2}" ${S(2.4)}/><path d="${arch(AX0 - 5.5, AX1 + 5.5, AT - 5.5, 404)}" fill="none" stroke="${GOLD}" stroke-width="2.2"/>
+      <clipPath id="muClipArch"><path d="${arch(AX0, AX1, AT, 404)}"/></clipPath>
+      <g clip-path="url(#muClipArch)"><rect x="${AX0}" y="${AT}" width="${AX1 - AX0}" height="${404 - AT}" fill="${IVO}"/>
+        <path d="M${AM - 13},${AT + 26} L${AM + 13},${AT + 26} L${AM + 44},${AT + 120} L${AM - 44},${AT + 120} Z" fill="#fff6dc" opacity=".7"/>
+        <path d="M${AM},${AT} V${AT + 14}" stroke="${INK}" stroke-width="3.4"/><path d="M${AM},${AT} V${AT + 14}" stroke="${BR}" stroke-width="1.6"/>
+        <path d="M${AM - 13},${AT + 26} Q${AM - 13},${AT + 12} ${AM},${AT + 12} Q${AM + 13},${AT + 12} ${AM + 13},${AT + 26} Z" fill="${BR}" ${S(1.8)}/><circle cx="${AM}" cy="${AT + 28}" r="3.4" fill="#fff0c0" ${S(1.3)}/>
+        <path d="M${AX0 - 4},${AT + 46} Q${AM},${AT + 30} ${AX1 + 4},${AT + 46} V${AT + 56} H${AX0 - 4} Z" fill="${WAL}" ${S(2)}/>
+        <rect x="${AX0 - 4}" y="${AT + 56}" width="${AX1 - AX0 + 8}" height="20" fill="${WAL}" ${S(2)}/>
+        <text x="${AM}" y="${AT + 70.5}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" font-size="10.5" fill="${BRL}">Pudding &amp; Co.</text>
+        <rect x="${AX0 - 4}" y="${AT + 76}" width="${AX1 - AX0 + 8}" height="6" fill="${WALR}" ${S(1.6)}/>
+        <rect x="${AX0 - 4}" y="${AT + 82}" width="${AX1 - AX0 + 8}" height="${404 - AT - 82}" fill="${WAL}"/>
+        <rect x="${AX0 - 4}" y="${AT + 88}" width="${AX1 - AX0 + 8}" height="${404 - AT - 88}" fill="#f6eedd" ${S(1.8)}/>
+        ${[AT + 138, AT + 196].map((y, k) => `<rect x="${AX0 - 4}" y="${y}" width="${AX1 - AX0 + 8}" height="8" fill="${MARBLE}" ${S(1.6)}/>${veins(AX0 - 4, y, AX1 - AX0 + 8, 8, 11 + k, { every: 44, w: 1.2 })}<path d="M${AX0 - 4},${y + 8} H${AX1 + 4}" stroke="${BR}" stroke-width="2"/>`).join("")}
+        <g id="muArchCakes"></g>
+        ${[AM - 26, AM + 26].map((x) => `<rect x="${x - 4}" y="${AT + 88}" width="8" height="${404 - AT - 88}" fill="${WAL}" ${S(1.6)}/><path d="M${x},${AT + 90} V404" stroke="${BR}" stroke-width="1.4"/>`).join("")}
+        <path d="M${AM - 18},${AT + 108} L${AM - 8},${AT + 96} M${AM - 17},${AT + 118} L${AM - 12},${AT + 112}" stroke="#fbf6ec" stroke-width="2.6" stroke-linecap="round" opacity=".7"/>
+        ${[[AM - 26, -1], [AM + 26, 1]].map(([x, sd]) => `<g transform="translate(${x + sd * 8} ${AT + 196})"><path d="M0,-11 C3,-8 3,-4 2,0 C3,4 3,8 0,11 C-3,8 -3,4 -2,0 C-3,-4 -3,-8 0,-11 Z" fill="${BRL}" ${S(1.2)}/></g>`).join("")}
+      </g>
+      <path d="${arch(AX0, AX1, AT, 404)}" fill="none" ${S(2.4)}/>
+      <path d="M${AM - 8},${AT - 13} H${AM + 8} L${AM + 6},${AT + 5} H${AM - 6} Z" fill="${WOOD2}" ${S(2.2)}/><path d="M${AM - 3},${AT - 7} H${AM + 3}" stroke="${GOLD}" stroke-width="2" stroke-linecap="round"/>
+      ${[AX0 - 11, AX1 + 1].map((x) => `<rect x="${x - 2}" y="${AT + 38}" width="14" height="8" rx="2" fill="${GOLD}" ${S(1.8)}/>`).join("")}</g>`;
     // the pink pendant lamp (the one glimpsed from the hall), hanging between the menu and the shelf
     const lamp = `<g class="mu-sway" style="transform-origin:167px 16px"><path d="M167,16 V84" ${S(2)}/><path d="M149,104 C149,76 185,76 185,104 Z" fill="#f39a8b" ${S(2.4)}/><circle cx="167" cy="107" r="4.500" fill="#ffe08a" ${S(1.8)}/></g>`;
     const CY = 404;   // the counter top
@@ -382,7 +432,7 @@
     const counter = `<g>
       <rect x="-4" y="${CY + 12}" width="398" height="86" fill="${WOOD}"/><path d="M-4,${CY + 24} H394" stroke="${BRASS}" stroke-width="2.6"/>
       ${[20, 112, 204, 296].map((x) => `<rect x="${x}" y="${CY + 34}" width="76" height="50" rx="6" fill="${WOOD2}" ${S(2.2)}/><rect x="${x + 8}" y="${CY + 42}" width="60" height="34" rx="3" fill="none" stroke="#8a5c40" stroke-width="2"/>`).join("")}
-      <rect x="-6" y="${CY}" width="402" height="14" rx="4" fill="${MARBLE}" ${S(2.6)}/><path d="M30,${CY + 7} l14,3 M150,${CY + 5} l12,4 M250,${CY + 9} l16,-4 M340,${CY + 6} l12,3" stroke="${VEIN}" stroke-width="1.6" stroke-linecap="round"/>
+      <rect x="-6" y="${CY}" width="402" height="14" rx="4" fill="${MARBLE}" ${S(2.6)}/>${veins(-6, CY, 402, 14, 3, { clip: `<rect x="-6" y="${CY}" width="402" height="14" rx="4"/>`, every: 80 })}<rect x="-6" y="${CY}" width="402" height="14" rx="4" fill="none" ${S(2.6)}/>
       ${dome}
       <g transform="translate(132 ${CY})"><rect x="-22" y="-22" width="44" height="22" rx="4" fill="#f39a8b" ${S(2.4)}/><path d="M-18,-22 L-12,-40 H12 L18,-22 Z" fill="#f6b3a6" ${S(2.4)}/><rect x="-9" y="-36" width="18" height="9" rx="2" fill="#fff1dc" ${S(1.8)}/>
         <g fill="${CREAM}" stroke="${INK}" stroke-width="1.4"><circle cx="-12" cy="-15" r="2.6"/><circle cx="-4" cy="-15" r="2.6"/><circle cx="4" cy="-15" r="2.6"/><circle cx="12" cy="-15" r="2.6"/><circle cx="-12" cy="-7.5" r="2.6"/><circle cx="-4" cy="-7.5" r="2.6"/><circle cx="4" cy="-7.5" r="2.6"/></g><rect x="8.5" y="-10" width="8" height="5" rx="1.5" fill="${GOLD}" ${S(1.4)}/><path d="M22,-12 h5 v-8" fill="none" ${S(2.2)}/><circle cx="27" cy="-22" r="2.8" fill="${GOLD}" ${S(1.6)}/></g>
@@ -413,7 +463,7 @@
       <path d="M0,344 H390" stroke="#ecd0a8" stroke-width="3"/>
       <rect x="0" y="0" width="390" height="16" fill="${WOOD}"/><path d="M0,16 H390" ${S(2.5)}/><path d="M0,10 H390" stroke="${BRASS}" stroke-width="2.4"/>
       ${got >= CAFE.bunting ? flags : ""}
-      ${menu}${lamp}${shelf}${win}${special}
+      ${menu}${lamp}${shelf}${o.arch ? archway : win + special}
       <rect x="${cx - 9}" y="${cy - 9 + 3}" width="${cw + 18}" height="${ch + 18}" rx="12" fill="${INK}"/>
       <rect x="${cx - 9}" y="${cy - 9}" width="${cw + 18}" height="${ch + 18}" rx="12" fill="${GOLD}" ${S(2.6)}/>
       <rect x="${cx - 4.5}" y="${cy - 4.5}" width="${cw + 9}" height="${ch + 9}" rx="8" fill="none" stroke="${GOLD2}" stroke-width="2.4" stroke-linecap="round" stroke-dasharray=".1 5"/>
@@ -679,5 +729,5 @@
     flourish: `<svg viewBox="0 0 120 14" width="120" height="14" aria-hidden="true"><path d="M8,7 H46 M74,7 H112" fill="none" stroke="${GOLD2}" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="7" r="2" fill="${GOLD2}"/><circle cx="116" cy="7" r="2" fill="${GOLD2}"/><path d="M60,1.500 L66,7 L60,12.500 L54,7 Z" fill="${CREAM}" ${S(1.6)}/><circle cx="49.500" cy="7" r="1.600" fill="${GOLD2}"/><circle cx="70.500" cy="7" r="1.600" fill="${GOLD2}"/></svg>`.replace(/(\d\.\d)00/g, "$1"),
   };
 
-  window.MUSEUM_ART = { HALL_STYLES, hall, portrait, framed, frame, PEOPLE, OUTFITS, DRINKS, TREATS, table, stand, cafeRoom, CAFE, tankRoom, tankFront, TANK, zooRoom, ZOO, ICON, HALL: { TOP, END, END_MIN, W: 390, LAYOUTS } };
+  window.MUSEUM_ART = { veins, HALL_STYLES, hall, portrait, framed, frame, PEOPLE, OUTFITS, DRINKS, TREATS, table, stand, cafeRoom, CAFE, tankRoom, tankFront, TANK, zooRoom, ZOO, ICON, HALL: { TOP, END, END_MIN, W: 390, LAYOUTS } };
 })();
