@@ -119,6 +119,39 @@ function topLayout(size, n) { return size === 1 && n >= 3 ? TOP_SPOTS['1x3'] : T
 const SHAPE_CENTRE = { 4: [0, 0], 2: [0, 0.32], 1: [-0.42, 0.42] };
 
 function ovenWindow(o) { return { x: o.x - 97, y: o.y - 21, w: 194, h: 80 }; }
+// An arched mouth as points (for the ovens' fire-lit mouths): straight sides from the bottom up to the springline,
+// then a half-ellipse over the top.
+function archPts(cx, spring, rx, ry, bot, n = 24) {
+  const pts = [{ x: cx - rx, y: bot }];
+  for (let i = 0; i <= n; i++) { const t = Math.PI * i / n; pts.push({ x: cx - Math.cos(t) * rx, y: spring - Math.sin(t) * ry }); }
+  pts.push({ x: cx + rx, y: bot });
+  return pts;
+}
+// Flat fire tongues, as points: base y, half width, height, how many tongues (each a soft point, the tallest in
+// the middle so the fire fills the dome's curve)
+function firePts(cx, by, hw, h, n) {
+  const pts = [{ x: cx - hw, y: by }], m = n * 8;
+  for (let i = 0; i <= m; i++) {
+    const x = -1 + 2 * i / m, u = (i % 8) / 8, k = Math.floor(i / 8), env = Math.sqrt(Math.max(0, 1 - x * x)) * (0.8 + 0.2 * Math.sin(k * 2.3 + 1));
+    const tip = Math.pow(1 - Math.abs(2 * u - 1), 0.8);
+    pts.push({ x: cx + x * hw, y: by - h * env * (0.45 + 0.55 * tip) });
+  }
+  pts.push({ x: cx + hw, y: by });
+  return pts;
+}
+// A breadstick twist (as PIZZA_ART.stickBody draws it, simplified for the live oven): a capsule of dough in col,
+// with its spiral; k (0-1) is how baked it is: the tips brown and the glaze glint shows once it's golden.
+function twist(q, x, y, s, col, rot, k) {
+  const c = Math.cos(rot), sn = Math.sin(rot), P = (a, b) => ({ x: x + (a * c - b * sn) * s, y: y + (a * sn + b * c) * s });
+  const cap = [];
+  for (let i = 0; i <= 10; i++) { const t = -Math.PI / 2 + Math.PI * i / 10; cap.push(P(20 + 6 * Math.cos(t), 6 * Math.sin(t))); }
+  for (let i = 0; i <= 10; i++) { const t = Math.PI / 2 + Math.PI * i / 10; cap.push(P(-20 + 6 * Math.cos(t), 6 * Math.sin(t))); }
+  q.fillStyle(col).fillPoints(cap, true);
+  q.lineStyle(2, lerpColor(0xe6cfa2, 0xc98a3e, k));
+  [-14, -5, 4, 13].forEach(xx => { const a = P(xx + 3, -5.5), b = P(xx - 3, 5.5); q.lineBetween(a.x, a.y, b.x, b.y); });
+  if (k > 0.6) { q.lineStyle(1.8, 0xf6d99a); const a = P(-14, -3), b = P(13, -3); q.lineBetween(a.x, a.y, b.x, b.y); }
+  q.lineStyle(2.4, OLN).strokePoints(cap, true);
+}
 
 // Break a line of words in two near the middle, so a short last word is never left on its own.
 function balanced(str, max) {
@@ -336,8 +369,8 @@ class RushScene extends Phaser.Scene {
     // the counter along the back wall, for the ovens: a top, and a front with a towel and a cutter hung on it
     g.fillStyle(hex(A.woodLight)).fillRect(COUNTER_X, WALL_Y, x1 - COUNTER_X, 20);
     // (2026-12-31 makeover: a wood top over an olive-painted front, with little panels)
-    g.fillStyle(0x7f8c58).fillRect(COUNTER_X, WALL_Y + 20, SIDE_X - COUNTER_X, 32);
-    g.lineStyle(2.5, 0x6a7648);
+    g.fillStyle(0x9aa982).fillRect(COUNTER_X, WALL_Y + 20, SIDE_X - COUNTER_X, 32);   // (second pass: a calmer sage)
+    g.lineStyle(2.5, 0x848f6a);
     for (let x = COUNTER_X + 14; x + 90 < SIDE_X; x += 104) g.strokeRoundedRect(x, WALL_Y + 26, 90, 20, 4);
     g.lineStyle(3, hex(A.woodDark)).lineBetween(COUNTER_X, WALL_Y + 20, SIDE_X, WALL_Y + 20);
     // ...and round the corner, the dough counter down the right side: a top of sage glazed tiles, and an olive front
@@ -345,7 +378,7 @@ class RushScene extends Phaser.Scene {
     g.lineStyle(2.5, 0xa0a97c);
     for (let y = WALL_Y + 20 + 62; y < bottom; y += 62) g.lineBetween(SIDE_X, y, x1, y);
     for (let x = SIDE_X + 62; x < x1; x += 62) g.lineBetween(x, WALL_Y + 22, x, bottom);
-    g.fillStyle(0x7f8c58).fillRect(SIDE_X - 7, WALL_Y + 52, 7, bottom - WALL_Y - 52);
+    g.fillStyle(0x9aa982).fillRect(SIDE_X - 7, WALL_Y + 52, 7, bottom - WALL_Y - 52);
     g.lineStyle(LINE, OLN).lineBetween(x0, WALL_Y, x1, WALL_Y).lineBetween(COUNTER_X, WALL_Y + 52, SIDE_X - 7, WALL_Y + 52)
       .lineBetween(COUNTER_X, WALL_Y, COUNTER_X, WALL_Y + 52).lineBetween(SIDE_X - 7, WALL_Y + 52, SIDE_X - 7, bottom);
     g.lineStyle(3, hex(A.woodDark)).lineBetween(SIDE_X, WALL_Y + 53, SIDE_X, bottom);
@@ -1179,7 +1212,7 @@ class RushScene extends Phaser.Scene {
         }
         const free = this.cups.find(q => !q.state);
         if (free) { free.state = 'pour'; free.t = 0; Sfx.pour(); Sfx.buzz('light'); return 'done'; }
-        return this.cups.some(q => q.state === 'pour') ? '~Still pouring!' : '~Every cup is full!';
+        return this.cups.some(q => q.state === 'pour') ? '~Still pouring!' : '~Every glass is full!';
       }
       case 'sticks': {
         // The breadstick oven. A tap bakes a tray: when it's done the breadsticks go onto plates by themselves (as
@@ -1214,7 +1247,7 @@ class RushScene extends Phaser.Scene {
         if (refuse) { this.customerSays(c, refuse); Sfx.buzz('light'); return 'refused'; }
         // nothing of theirs is ready yet: say what's missing
         if (wantPizza) return 'My paws are empty!';
-        if (c.got.drinks < c.drinks) return this.cups.some(q => q.state === 'pour') ? '~Their drink is pouring!' : 'Tap the drink machine first!';
+        if (c.got.drinks < c.drinks) return this.cups.some(q => q.state === 'pour') ? '~Their drink is pouring!' : 'Tap the lemonade jar first!';
         if (c.got.sticks < c.sticks) return this.stick.baking ? '~The breadsticks are baking!' : 'Bake some breadsticks first!';
         return 'done';
       }
@@ -1402,7 +1435,7 @@ class RushScene extends Phaser.Scene {
     o.add([g, zone]);
     o.add(addText(this, 640, 152, 'New at the pizzeria!', 44, THEME.red, { fontStyle: '600' }).setOrigin(0.5));
     const rows = [
-      ['drinks-1', 132, 118, 'A drink machine: tap it, and it fills a cup by itself.'],
+      ['drinks-1', 132, 118, 'A lemonade jar: tap it, and it fills a glass by itself.'],
       ['stickoven', 112, 116, 'A breadstick oven (from day 3): tap it, and the\nbreadsticks bake and plate themselves. They never burn.'],
       ['order', 0, 0, 'Orders can be up to three things now. Tap the\ncustomer to hand over everything that\'s ready.'],
       ['decor', 0, 0, 'More upgrades in the Shop, and a Decor shop between\ndays (tap Decorate) to make the pizzeria yours!'],
@@ -1888,7 +1921,7 @@ class RushScene extends Phaser.Scene {
     const wantsDrink = W.some(c => c.got.drinks < c.drinks), wantsSticks = W.some(c => c.got.sticks < c.sticks);
     const sideReady = W.some(c => (c.got.drinks < c.drinks && this.cups.some(q => q.state === 'ready')) || (c.got.sticks < c.sticks && this.stick.ready > 0));
     if (sideReady && !H.some(p => p.cooked >= this.bakeTime)) h = 'Tap the customer to hand it over!';
-    else if (wantsDrink && !this.cups.some(q => q.state) && !H.length) h = 'Tap the drink machine: it pours by itself.';
+    else if (wantsDrink && !this.cups.some(q => q.state) && !H.length) h = 'Tap the lemonade jar: it pours by itself.';
     else if (wantsSticks && !this.stick.baking && !this.stick.ready && !H.length) h = 'Tap the little oven to bake breadsticks.';
     if (h) { if (this.hint.text !== h) this.hint.setText(h); return; }
     if (this.dayN > 2) { if (this.hint.text) this.hint.setText(''); return; }
@@ -1953,17 +1986,24 @@ class RushScene extends Phaser.Scene {
       const w = ovenWindow(o), unit = w.w / 4;
       w.x += shake;
       const frame = hot ? RED : ready ? GREEN : 0;
-      const glass = !any ? 0x5e4034 : allBurnt ? 0x5d4a44 : hot ? 0xf9a35f : 0xffcb62;
+      const glass = !any ? 0x3f281e : allBurnt ? 0x5d4a44 : hot ? 0xf6a160 : 0xf8c463;
       const dark = !any || allBurnt;
-      // (the window is a kept picture for each look it has)
-      this.shape('win' + o.x, 'win-' + frame + '-' + glass + '-' + dark, { x: -3, y: -3, w: w.w + 6, h: w.h + 6 }, (q, X, Y) => {
-        q.fillStyle(frame || glass).fillRoundedRect(X, Y, w.w, w.h, 10);
-        if (frame) q.fillStyle(glass).fillRoundedRect(X + 7, Y + 7, w.w - 14, w.h - 14, 5);
-        // the baking stone, marked off in four places
-        const sy = Y + w.h - (frame ? 12 : 9);
+      // (the mouth is a kept picture for each look it has)
+      // (2026-12-31 second pass: an open arched mouth, not a box window. Its fire burns at the back, a green or red
+      // ring round the arch says ready or burning, and the floor inside glows amber while it bakes.)
+      this.shape('win' + o.x, 'mouth-' + frame + '-' + glass + '-' + dark, { x: -12, y: -40, w: w.w + 24, h: w.h + 46 }, (q, X, Y) => {
+        const cx = X + w.w / 2, sp = Y + 18, by = Y + w.h;
+        if (frame) q.fillStyle(frame).fillPoints(archPts(cx, sp, w.w / 2 + 6, 50, by + 2), true);
+        q.fillStyle(glass).fillPoints(archPts(cx, sp, w.w / 2, 44, by), true);
+        // the fire at the back, in three flat layers (dull embers once it's all burnt)
+        const fire = dark && any ? [0x8a3e26, 0xa8482a, 0xc0603a] : [0xd86e2c, 0xf0a23e, 0xf8d27a];
+        [[84, 40, 7], [64, 30, 5], [38, 18, 3]].forEach(([hw, h, n], k) => q.fillStyle(fire[k]).fillPoints(firePts(cx, Y + 22, hw, h, n), true));
+        // the hearth floor, marked off in four places
+        const sy = by - 9;
         q.lineStyle(3, dark ? 0x6f5548 : 0xe9a23c).lineBetween(X + 12, sy, X + w.w - 12, sy);
         for (let k = 1; k < 4; k++) q.lineBetween(X + k * unit, sy - 5, X + k * unit, sy);
-        q.lineStyle(3.5, OLN).strokeRoundedRect(X, Y, w.w, w.h, 10);
+        q.lineStyle(3.6, OLN).strokePoints(archPts(cx, sp, w.w / 2, 44, by), true);
+        if (frame) q.lineStyle(3, OLN).strokePoints(archPts(cx, sp, w.w / 2 + 6, 50, by + 2), true);
       }, w.x, w.y, 2, g);
       if (hot) {
         const big = CALM ? 37 : 35 + Math.abs(Math.sin(this.clock * 9)) * 5;
@@ -2039,12 +2079,13 @@ class RushScene extends Phaser.Scene {
       const cx = q.x, bot = CUP_BOT, X = (lx) => cx + (lx - 17) * CUP_K, Y = (ly) => bot + (ly - 48) * CUP_K;
       if (q.state === 'ready' || (up && i === 0)) { this.fx('cup' + i, 'cup-' + look.id, cx, bot - CUP_H / 2, 3.6).setDisplaySize(CUP_W, CUP_H); return; }
       if (q.state !== 'pour') return;
-      const k = Math.min(1, q.t / this.pourTime), lvl = 46 - k * 33;
-      const xl = (y) => 8 - 3 * (46 - y) / 34, xr = (y) => 26 + 3 * (46 - y) / 34;
-      f.fillStyle(hex(PIZZA_ART.GLASS)).fillPoints([{ x: X(5), y: Y(12) }, { x: X(29), y: Y(12) }, { x: X(26), y: Y(46) }, { x: X(8), y: Y(46) }], true);
-      if (k > 0) f.fillStyle(hex(PIZZA_ART.LEMONADE)).fillPoints([{ x: X(xl(lvl)), y: Y(lvl) }, { x: X(xr(lvl)), y: Y(lvl) }, { x: X(26), y: Y(46) }, { x: X(8), y: Y(46) }], true);
-      f.fillStyle(hex(look.band)).fillPoints([{ x: X(6.4), y: Y(26) }, { x: X(27.6), y: Y(26) }, { x: X(27), y: Y(34) }, { x: X(7), y: Y(34) }], true);
-      f.lineStyle(3.2, OLN).strokePoints([{ x: X(5), y: Y(12) }, { x: X(29), y: Y(12) }, { x: X(26), y: Y(46) }, { x: X(8), y: Y(46) }], true);
+      // (2026-12-31 second pass: a glass tumbler; the lemonade rises in it, and the lemon and mint go on once it's full)
+      const k = Math.min(1, q.t / this.pourTime), lvl = 43 - k * (43 - PIZZA_ART.LEMON_TOP);
+      const gb = PIZZA_ART.GLASS_BODY.map(([a, b]) => ({ x: X(a), y: Y(b) })), ga = PIZZA_ART.glassAt;
+      f.fillStyle(hex(PIZZA_ART.GLASS)).fillPoints(gb, true);
+      if (k > 0) f.fillStyle(hex(PIZZA_ART.LEMONADE)).fillPoints([{ x: X(ga(lvl)[0] + 0.6), y: Y(lvl) }, { x: X(ga(lvl)[1] - 0.6), y: Y(lvl) }, { x: X(26.8), y: Y(43) }, { x: X(7.2), y: Y(43) }], true);
+      f.fillStyle(0xd6e6dd).fillRect(X(7.5), Y(42), 19 * CUP_K, 4 * CUP_K);
+      f.lineStyle(3, OLN).strokePoints(gb, true);
       // the stream, from the nozzle down into the cup
       const ny = NOZZLE_Y, wob = CALM ? 0 : Math.sin(this.clock * 30) * 0.8, sw = 2.6 * CUP_K;
       f.fillStyle(hex(PIZZA_ART.LEMONADE)).fillRect(cx - sw + wob, ny, 2 * sw, Y(lvl) - ny);
@@ -2055,13 +2096,15 @@ class RushScene extends Phaser.Scene {
       if (B) {
         const k = Math.min(1, B.t / B.total), shade = Math.round(k * 40), col = lerpColor(hex(PIZZA_ART.C.crustRaw), hex(PIZZA_ART.C.crust), shade / 40);
         // (a kept picture for each of 40 shades as the sticks turn golden)
-        this.shape('stickwin', 'stickwin-' + shade, { x: -3, y: -3, w: W.w + 6, h: W.h + 6 }, (q, X, Y) => {
-          q.fillStyle(0xffcb62).fillRoundedRect(X, Y, W.w, W.h, 9);
-          [[13, -3], [26, 2], [39, -1]].forEach(([yy, dx]) => {
-            q.fillStyle(col).fillRoundedRect(X + 14 + dx, Y + yy - 5.5, W.w - 28, 11, 5.5);
-            q.lineStyle(2.6, OLN).strokeRoundedRect(X + 14 + dx, Y + yy - 5.5, W.w - 28, 11, 5.5);
-          });
-          q.lineStyle(3.4, OLN).strokeRoundedRect(X, Y, W.w, W.h, 9);
+        // (2026-12-31 second pass: the little brick oven's arched mouth, glowing, with three twists turning golden)
+        const SM = PIZZA_ART.STICK_MOUTH, ox = W.x - SO.win[0], oy = W.y - SO.win[1];
+        this.shape('stickwin', 'stickmouth-' + shade, { x: -6, y: -6, w: W.w + 12, h: W.h + 12 }, (q, X, Y) => {
+          const cx = X - W.x + ox + (SM.x0 + SM.x1) / 2, Yl = (v) => Y - W.y + oy + v, Xl = (v) => X - W.x + ox + v;
+          q.fillStyle(0xf8c463).fillPoints(archPts(cx, Yl(SM.spring), (SM.x1 - SM.x0) / 2, SM.spring - SM.top, Yl(SM.bot)), true);
+          q.fillStyle(0xd86e2c).fillPoints(firePts(cx, Yl(44), 32, 20, 4), true);
+          q.fillStyle(0xf0a23e).fillPoints(firePts(cx, Yl(44), 18, 11, 3), true);
+          [[50, -3], [58, 2], [64, -1]].forEach(([yy, rot]) => twist(q, Xl(51), Yl(yy), 0.82, col, rot * Math.PI / 180, shade / 40));
+          q.lineStyle(3.2, OLN).strokePoints(archPts(cx, Yl(SM.spring), (SM.x1 - SM.x0) / 2, SM.spring - SM.top, Yl(SM.bot)), true);
         }, W.x, W.y, 3.55, sd);
         dial(u, STICK_KNOB.x, STICK_KNOB.y, STICK_KNOB.r, k, GREEN, 'knob');
       }
