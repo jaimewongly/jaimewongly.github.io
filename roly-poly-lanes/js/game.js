@@ -41,10 +41,11 @@
   if (typeof SAVE.sound !== 'boolean') SAVE.sound = true;
   SND.set(SAVE.sound);
   window.HOUSE_KIT && HOUSE_KIT.tapSound(() => SND.tap());
-  // trick lanes (trick.js), behind ?trick=1 while they are tried out. SAVE.trick = { at: world id, last: lane,
+  // trick lanes (trick.js): the game itself since 2026-12-30. The old ten-frame game is kept for now behind ?classic=1
+  // (no menu link). SAVE.trick = { at: world id, last: lane,
   // best: { <world>: [fewest balls per lane, 0 = not cleared] }, done: { <world>: true once every lane is cleared } }.
   // The ten-frame saves (best, games, game) are left exactly as they are.
-  const TK = window.TRICK, TRICK_ON = !!TK && /[?&]trick=1(&|$)/.test(location.search);
+  const TK = window.TRICK, TRICK_ON = !!TK && !/[?&]classic=1(&|$)/.test(location.search);
   let TG = null;   // the trick lane being played: { w, i, C (its course), balls, mask, seed, T (the lane's clock), stars, was }
   if (TRICK_ON) {
     const t = SAVE.trick && typeof SAVE.trick === 'object' && !Array.isArray(SAVE.trick) ? SAVE.trick : {};
@@ -315,7 +316,7 @@
   function endShow() {
     if (!show) return;
     const kind = show.kind; show = null; $('skip').classList.remove('on');
-    if (kind === 'end') endCard(); else if (kind === 'clear' || kind === 'world') laneCard(); else tidy();
+    if (kind === 'end') endCard(); else if (kind === 'clear' || kind === 'world') { if (TG) laneCard(); } else if (G) tidy();
   }
   function endGame() {
     phase = 'end'; SAVE.game = null;
@@ -630,7 +631,7 @@
   $('optSound').addEventListener('change', (e) => { SND.set(e.target.checked); SAVE.sound = e.target.checked; persist(); if (e.target.checked) SND.tap(); });
   $('newBtn').addEventListener('click', () => { $('settings').close(); SAVE.game = null; persist(); SND.rumble(0); menu(); });
 
-  // ---------------- trick lanes (behind ?trick=1 while they are tried out) ----------------
+  // ---------------- trick lanes (the default; ?classic=1 plays the old ten frames) ----------------
   // A world of nine lanes (trick.js), each a little puzzle: knock every pin down. There is no failing and no score
   // to chase (Jaime, 2026-12-30: stars and pars stress her in most games): roll as many balls as it takes, the lane
   // counts as cleared, and the card says gently how many balls it took ("Cleared in 2"), like golf's par line.
@@ -745,10 +746,12 @@
     roll(shot) { if (phase === 'aim') { aim.x = shot.x; roll(shot); } },
     manual(on) { manual = on; }, tick(dt) { update(dt); render(); },
   };
-  // for the test robot (tools/smoke/hooks.json): play one of the shows ('strike', 'spare' or 'end'), in a fresh solo game if none is on
+  // for the test robot (tools/smoke/hooks.json): play one of the shows, in a fresh lane or solo game if none is on.
+  // Trick lanes have only 'clear' and 'world'; the ten-frame shows ('strike', 'spare', 'end') belong to ?classic=1
+  // (a strike show in trick mode used to end in tidy() with no ten-frame game, and crash).
   window.__bowl.showNow = (kind = 'strike') => {
     if (show || !SHOWS[kind]) return false;
-    if (TRICK_ON) { if (!TG) startLane(0); if (kind === 'clear' || kind === 'world') { TG.balls = 1; TG.stars = 3; TG.mask = 0; TG.firstAll = kind === 'world'; } startShow(kind); return true; }
+    if (TRICK_ON) { if (kind !== 'clear' && kind !== 'world') return false; if (!TG) startLane(0); if (kind === 'clear' || kind === 'world') { TG.balls = 1; TG.stars = 3; TG.mask = 0; TG.firstAll = kind === 'world'; } startShow(kind); return true; }
     if (!G) newGame(false); startShow(kind); return true;
   };
   // trick lanes, for the lane robot and the picture sheet (tools/trick_bench.py)
