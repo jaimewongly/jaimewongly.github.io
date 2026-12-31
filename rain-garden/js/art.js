@@ -268,9 +268,9 @@ window.ART = (function () {
   // standing on the plot's foot (the win card's picture, and short phones with no sky band)
   function rainbowBands(p, sky) {
     const W = p.C * CELL, H = p.R * CELL, bw = 5;
-    // in the sky the arch stands clear of Hazel, who peeks over the plot's top-right corner
-    const cx = sky ? (W - 92) / 2 + 4 : W / 2;
-    const base = sky ? PAD : H + PAD, rx0 = sky ? (W - 92) / 2 - 4 : W / 2 - 4, ry0 = sky ? sky + PAD - 2 : H + PAD + 8;
+    // in the sky the arch spans the whole band, standing behind the palm house
+    const cx = W / 2;
+    const base = sky ? PAD : H + PAD, rx0 = W / 2 - 4, ry0 = sky ? sky + PAD - 2 : H + PAD + 8;
     return RAINBOW.map((c, i) => {
       const rx = rx0 - i * bw, ry = ry0 - i * bw;
       const d = `M${f1(cx - rx)},${f1(base)} A${f1(rx)},${f1(ry)} 0 0 1 ${f1(cx + rx)},${f1(base)}`;
@@ -291,6 +291,76 @@ window.ART = (function () {
       `<circle cx="${S(-4)}" cy="${S(-11)}" r="${S(10)}" fill="#f2a66e" stroke="${O}" stroke-width="2.2"/>` +
       `<path d="M${S(-4)},${S(-11)} m${S(-1.5)},0 a${S(1.5)},${S(1.5)} 0 1 1 ${S(3)},0 a${S(3.5)},${S(3.5)} 0 1 1 ${S(-6.5)},0 a${S(5.5)},${S(5.5)} 0 1 1 ${S(11)},${S(1)}" fill="none" stroke="${O}" stroke-width="2" stroke-linecap="round"/>` +
       `</g>`;
+  }
+
+  // ---------- the botanical garden's centrepiece (sky band over the plot, 2026-12-31) ----------
+  // A Victorian glass palm house glowing warm from inside: a domed centre with a cupola, two curved-roof wings, palms
+  // seen through the glass. Base centre on (0, 0); about 156 wide and 84 tall (draw it scaled).
+  let palmN = 0;
+  function palmHouse() {
+    const id = "rg-palm-" + (++palmN), F = "#fff6e6", G = "#ffcf73", GL = "#ffe3a0";
+    const wing = (sx) => `M${30 * sx},-4 L${76 * sx},-4 L${76 * sx},-22 A46,20 0 0 ${sx > 0 ? 0 : 1} ${30 * sx},-42 Z`;
+    const centre = `M-30,-4 L-30,-46 A30,28 0 0 1 30,-46 L30,-4 Z`;
+    const glass = wing(-1) + " " + wing(1) + " " + centre;
+    // a soft warm glow round the whole house (one flat, see-through shape)
+    let s = `<ellipse cx="0" cy="-30" rx="90" ry="40" fill="${COL.flyGlow}" opacity="0.26"/>`;
+    s += `<clipPath id="${id}"><path d="${glass}"/></clipPath>`;
+    s += `<path d="${glass}" fill="${G}"/>`;
+    // inside: palm fronds in the dome, round shrubs in the wings, a lighter band of lamplight
+    let inn = `<path d="M-80,-24 H80 V-14 H-80Z" fill="${GL}"/>`;
+    const palm = (x, y, h, k) => {
+      let o = `<path d="M${x},-4 Q${x + 2 * k},${y + h * 0.5} ${x},${y}" fill="none" stroke="#7a5a44" stroke-width="3.4" stroke-linecap="round"/>`;
+      [[-1, -0.4], [-1, 0.25], [1, -0.4], [1, 0.25], [0.15, -1]].forEach(([dx, dy]) => {
+        o += `<path d="M${x},${y} q${f1(dx * 9 * k)},${f1(dy * 9 * k - 4)} ${f1(dx * 17 * k)},${f1(dy * 12 * k + 4)}" fill="none" stroke="#3f6a4c" stroke-width="${f1(4.6 * k)}" stroke-linecap="round"/>`;
+      });
+      return o;
+    };
+    inn += palm(-8, -52, 50, 1.1) + palm(11, -44, 42, 0.95);
+    [[-62, -14, 9], [-46, -12, 8], [48, -13, 9], [63, -12, 8], [-20, -10, 7], [22, -10, 7]].forEach(([x, y, r]) => { inn += `<circle cx="${x}" cy="${y}" r="${r}" fill="#4f7a58"/>`; });
+    [[-52, -18], [56, -17], [-24, -15]].forEach(([x, y], k) => { inn += `<circle cx="${x}" cy="${y}" r="2.6" fill="${["#ff9fb2", "#fff1c4", "#f6a07a"][k]}"/>`; });
+    s += `<g clip-path="url(#${id})">${inn}</g>`;
+    // the white ironwork: wall bars on the wings, ribs on the curved roofs and the dome, a band round the drum
+    let bars = "";
+    for (const sx of [-1, 1]) {
+      for (let x = 39; x < 76; x += 9) bars += `M${x * sx},-4 V${f1(-22 - 20 * Math.sqrt(Math.max(0, 1 - ((x - 30) / 46) ** 2)))}`;
+      bars += `M${30 * sx},-22 H${76 * sx}`;
+      for (const t of [0.3, 0.6]) { const a = (t * Math.PI) / 2; bars += `M${f1((30 + 46 * Math.cos(a)) * sx)},${f1(-22 - 20 * Math.sin(a))} L${30 * sx},-22`; }
+    }
+    for (const x of [-20, -10, 0, 10, 20]) bars += `M${x},-4 V-46`;
+    bars += `M-30,-24 H30 M-30,-46 H30`;
+    for (const rx of [10, 20]) bars += `M${-rx},-46 A${rx},28 0 0 1 ${rx},-46`;
+    bars += `M0,-46 V-74`;
+    s += `<path d="${bars}" fill="none" stroke="${F}" stroke-width="2" stroke-linecap="round"/>`;
+    s += `<path d="${glass}" fill="none" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    s += `<path d="M-30,-46 H30" stroke="${O}" stroke-width="2"/><rect x="-33" y="-49" width="66" height="5" rx="2" fill="${F}" stroke="${O}" stroke-width="1.8"/>`;
+    // the cupola and its finial
+    s += `<path d="M-8,-72 V-80 A8,6 0 0 1 8,-80 V-72 Z" fill="${G}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><path d="M0,-72 V-85" stroke="${F}" stroke-width="1.6"/><path d="M-8,-72 V-80 A8,6 0 0 1 8,-80 V-72 Z" fill="none" stroke="${O}" stroke-width="2"/>`;
+    s += `<rect x="-11" y="-74" width="22" height="4" rx="2" fill="${F}" stroke="${O}" stroke-width="1.6"/><path d="M0,-86 V-92" stroke="${O}" stroke-width="2.2" stroke-linecap="round"/><circle cx="0" cy="-93" r="2.6" fill="#e0bd72" stroke="${O}" stroke-width="1.4"/>`;
+    // the arched doors and the cream plinth
+    s += `<path d="M-8,-4 V-17 A8,8 0 0 1 8,-17 V-4 Z" fill="#c98a4a" stroke="${O}" stroke-width="1.8"/><path d="M0,-4 V-25" stroke="${O}" stroke-width="1.4"/>`;
+    s += `<rect x="-80" y="-5" width="160" height="7" rx="2.5" fill="#e6d0dc" stroke="${O}" stroke-width="2"/>`;
+    return s;
+  }
+  // a wisteria tree: a twisting trunk, a round crown, and lilac flower trails hanging under it; base on (0, 0), ~56 tall
+  function wisteria(k = 1, r = Math.random) {
+    let s = `<path d="M-2,0 C-6,-10 4,-16 -1,-28 L5,-28 C9,-17 2,-10 6,0 Z" fill="#7a5a44" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`;
+    s += `<path d="M0,-58 c17,0 26,11 24,24 c-1,9 -10,13 -24,13 c-13,0 -23,-4 -24,-13 c-2,-13 7,-24 24,-24Z" fill="#5c8160" stroke="${O}" stroke-width="2.2"/>`;
+    s += `<path d="M4,-22 c9,0 17,-4 18,-11 c-6,3 -12,2 -16,-2Z" fill="#4a6e50"/>`;
+    // lilac blossom: three soft clumps over the crown's lower half, then long trails hanging below it
+    const LIL = ["#c9a3e6", "#b48ad8", "#dcc0f0"];
+    s += `<path d="M-22,-30 c0,-7 9,-9 13,-5 c4,-5 13,-3 13,3 c5,-3 13,0 12,6 c0,4 -4,6 -8,5 c-10,3 -22,3 -30,-1 c-3,-2 -3,-6 0,-8Z" fill="${LIL[0]}" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    s += `<path d="M6,-46 c3,-5 11,-4 12,1 c4,1 4,7 -1,8 c-4,2 -10,1 -12,-2 c-3,-1 -2,-6 1,-7Z" fill="${LIL[2]}" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>`;
+    [[-19, -25, 16], [-12, -23, 22], [-5, -22, 15], [2, -22, 21], [9, -23, 14], [16, -25, 19], [22, -28, 12]].forEach(([x, y, h], i) => {
+      s += `<path d="M${x - 3.2},${y} Q${x - 3.2},${y + h * 0.65} ${x},${y + h} Q${x + 3.2},${y + h * 0.65} ${x + 3.2},${y} Z" fill="${LIL[(i + 1) % 3]}" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>`;
+    });
+    return `<g transform="scale(${k})">${s}</g>`;
+  }
+  // a garden lamp post with a glowing lantern head; base on (0, 0), ~40 tall
+  function lampPost() {
+    return `<circle cx="0" cy="-34" r="11" fill="${COL.flyGlow}" opacity="0.45"/>` +
+      `<path d="M0,0 V-27" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M0,0 V-27" stroke="#6a4a6e" stroke-width="2.4" stroke-linecap="round"/>` +
+      `<path d="M-5,-27 H5 L6,-39 H-6 Z" fill="${COL.window}" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><path d="M0,-28 V-38" stroke="#d98f3a" stroke-width="1.3"/>` +
+      `<path d="M-8,-39 H8 L0,-46 Z" fill="#6a4a6e" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="0" cy="-47.5" r="1.8" fill="#e0bd72" stroke="${O}" stroke-width="1.2"/>`;
   }
 
   // ---------- the page wall: a hillside garden under a summer sky ----------
@@ -523,5 +593,5 @@ window.ART = (function () {
     return plot(p, o.seed) + brook(p) + L.water + L.arrows + L.beds + L.cans + L.marks;
   }
 
-  return { layers, picture, O, PAPER, COL, CELL, PAD, RIM, BROOK, cell, shade, barrel, drop, flower, daisy, bed, bedMarks, can, canIcon, arrow, plot, tuft, brook, streamPts, streams, cloud, rain, rainbowBands, rainbow, snail, wall, ornament, thumb, bloomOf, check, rnd, RAINBOW, firefly, star };
+  return { layers, picture, O, PAPER, COL, CELL, PAD, RIM, BROOK, cell, shade, barrel, drop, flower, daisy, bed, bedMarks, can, canIcon, arrow, plot, tuft, brook, streamPts, streams, cloud, rain, rainbowBands, rainbow, snail, wall, palmHouse, wisteria, lampPost, ornament, thumb, bloomOf, check, rnd, RAINBOW, firefly, star };
 })();

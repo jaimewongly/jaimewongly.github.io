@@ -125,8 +125,8 @@
   /* ---------- drawing ---------- */
   const el = (tag, attrs, parent) => { const n = document.createElementNS(SVGNS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
   let layers = {}, vb = null, SKY = 0;
-  // a sky band over the plot when the screen is tall enough: idle clouds drift there, Hazel peeks over the plot's top
-  // edge, and the win's rain clouds and rainbow live there (short phones keep every bit of height for the garden)
+  // a sky band over the plot when the screen is tall enough: idle clouds drift there, the botanical garden's glowing
+  // palm house stands behind the plot's top edge, and the win's rain clouds and rainbow live there (short phones keep every bit of height for the garden)
   const skyFor = () => (innerHeight >= 700 ? 70 : 0);
   function buildBoard() {
     const p = game.puzzle, W = p.C * CELL, H = p.R * CELL;
@@ -135,21 +135,12 @@
     board.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
     board.innerHTML = `<defs><clipPath id="rg-foot"><rect x="${vb.x - 40}" y="${vb.y - 80}" width="${vb.w + 80}" height="${vb.h + 80}"/></clipPath></defs>`;
     layers = {};
-    ["far", "sky", "skyBow", "hazel", "plot", "brook", "water", "bow", "arrows", "beds", "cans", "marks", "fx", "win", "peek"].forEach((k) => { layers[k] = el("g", { class: k }, board); });
+    ["sky", "skyBow", "far", "plot", "brook", "water", "bow", "arrows", "beds", "cans", "marks", "fx", "win"].forEach((k) => { layers[k] = el("g", { class: k }, board); });
     layers.plot.innerHTML = ART.plot(p, p.g.length * 31 + p.beds.length);
     layers.brook.innerHTML = ART.brook(p);
     idleSky();
     horizon();
     wallSoon();
-    // Hazel peeks in, a silent visitor (her picture is the house's baked party look): over the plot's top edge when
-    // there's a sky band, else up over the brook's far bank
-    if (SKY) {
-      const hw = 84;
-      layers.hazel.innerHTML = `<image class="peek" href="img/hazel.png" x="${W - hw - 2}" y="${-RIM - 55}" width="${hw}" height="${hw}"/>`;
-    } else {
-      const hw = 54;   // sitting on the far bank, all of her in view
-      layers.peek.innerHTML = `<image class="peek" href="img/hazel.png" x="${W + RIM - hw + 6}" y="${H + 2 * RIM + 50 + 14 - 5 - RIM - hw}" width="${hw}" height="${hw}"/>`;
-    }
     fitBoard();
   }
   // two small cream clouds drifting slowly across the top of the sky band while you play
@@ -159,18 +150,18 @@
     layers.sky.innerHTML = `<g class="drift a"><g transform="translate(${(W * 0.16).toFixed(0)} ${-RIM - 49})">${ART.cloud(0, 0, Math.min(78, W * 0.24), COL.cloud, ART.O)}</g></g>` +
       `<g class="drift b"><g transform="translate(${(W * 0.52).toFixed(0)} ${-RIM - 55})">${ART.cloud(0, 0, Math.min(60, W * 0.18), COL.cloud, ART.O)}</g></g>`;
   }
-  // the garden's far edge: a few house trees and a shrub standing behind the top wall, clear of Hazel's corner
+  // the garden's far edge (evening, 2026-12-31): the botanical garden's palm house glowing warm in the middle, lamp
+  // posts either side, wisteria trees at the ends, a few fireflies; the rainbow and the win's clouds pass behind it
   function horizon() {
     layers.far.innerHTML = "";
-    if (!SKY || !window.HOUSE_TREES) return;
-    const W = game.puzzle.C * CELL, r = ART.rnd(game.puzzle.C * 13 + 5), y = -RIM + 13;   // the trunks stand behind the wall
-    const kinds = ["apple", "poplar", "oak", "blossom", "birch", "pine"];
-    const n = W >= 400 ? 5 : W >= 340 ? 4 : 3, span = W - 120;
-    let s = "";
-    for (let k = 0; k < n; k++) {
-      const x = 14 + (span * (k + 0.2 + r() * 0.5)) / n, kind = kinds[k % kinds.length];
-      s += HOUSE_TREES.svg(kind, x, y, 1.12, r());
-    }
+    if (!SKY) return;
+    const W = game.puzzle.C * CELL, y = -RIM + 7, r = ART.rnd(game.puzzle.C * 13 + 5), mid = W / 2;
+    const at = (x, yy, k, svg) => `<g transform="translate(${x.toFixed(1)} ${yy.toFixed(1)}) scale(${k})">${svg}</g>`;
+    const k = 0.86, half = 80 * k, wx = Math.max(20, mid - half - 66), lx = (wx + 24 + mid - half) / 2;
+    let s = at(wx, y + 4, 1, ART.wisteria(1)) + at(W - wx, y + 4, 1, `<g transform="scale(-1 1)">${ART.wisteria(0.92)}</g>`);
+    s += at(lx, y + 2, 1, ART.lampPost()) + at(W - lx, y + 2, 1, ART.lampPost());
+    s += at(mid, y, k, ART.palmHouse());
+    for (let n = 0, t = 0; n < 4 && t < 40; t++) { const x = 8 + r() * (W - 16); if (Math.abs(x - mid) < half + 6) continue; s += ART.firefly(x, -RIM - 58 - r() * 12, 0.9, r() * 4); n++; }
     layers.far.innerHTML = s;
   }
   // the cans whose water is shown (a can still pouring isn't, until its stream reaches the brook)
@@ -529,7 +520,7 @@
     layers.win.innerHTML = ""; layers.bow.innerHTML = ""; layers.skyBow.innerHTML = "";
     // the sky dims a little under the clouds (a flat blue-grey veil over the plot)
     const veil = el("rect", { x: -RIM, y: -RIM, width: W + 2 * RIM, height: H + 2 * RIM, rx: 16, fill: "#5e4a72", opacity: 0 }, layers.win);
-    const flowersG = el("g", {}, layers.win), rainG = el("g", {}, layers.win), bowG = SKY ? layers.skyBow : layers.bow, snailG = el("g", {}, layers.win), cloudG = el("g", {}, SKY ? layers.skyBow.parentNode.insertBefore(document.createElementNS(SVGNS, "g"), layers.hazel) : layers.win);
+    const flowersG = el("g", {}, layers.win), rainG = el("g", {}, layers.win), bowG = SKY ? layers.skyBow : layers.bow, snailG = el("g", {}, layers.win), cloudG = el("g", {}, SKY ? layers.skyBow.parentNode.insertBefore(document.createElementNS(SVGNS, "g"), layers.plot) : layers.win);
     // three long flat clouds roll in from the sides
     const cy0 = SKY ? -PAD - 4 : 8, cw = SKY ? 0.34 : 0.4;
     const clouds = [{ x: W * 0.17, y: cy0 - 4, w: W * cw, from: -W * 0.55 }, { x: W * 0.5, y: cy0 - 16, w: W * (cw + 0.06), from: W * 1.6 }, { x: W * 0.83, y: cy0, w: W * (cw - 0.04), from: W * 1.75 }];
