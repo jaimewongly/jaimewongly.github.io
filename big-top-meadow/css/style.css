@@ -185,8 +185,10 @@ button { font: inherit; color: inherit; }
 @media (max-width: 480px) { .podium { width: 50px; height: 15px; left: -1px; } .pip-spot { margin-bottom: 7px; } }
 @media (min-width: 700px) and (min-height: 700px) { .podium { width: 74px; height: 22px; left: -2px; } .pip-spot { margin-bottom: 11px; } }
 /* the rails under the win parade: two brown rails on wooden ties. They're laid left to right ahead of the train
-   (fix 2026-12-30: they used to blink in and out), taken up behind its last wagon as it chugs off (game.js) */
-.lane .rails { position: absolute; left: 0; right: 0; height: 8px; z-index: -1; animation: rails-lay .9s cubic-bezier(.3,.6,.4,1) both;
+   (fix 2026-12-30: they used to blink in and out), taken up behind its last wagon as it chugs off (game.js).
+   Fix 2 (2026-12-30): they sit before the train in the lane (no negative z-index) on their own layer, like the
+   train, so iPhone Safari never drops them from the zero-height lane's layer partway through the show */
+.lane .rails { position: absolute; left: 0; right: 0; height: 8px; will-change: transform; transform: translateZ(0); animation: rails-lay .9s cubic-bezier(.3,.6,.4,1) both;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Crect x='3.5' y='0.7' width='6' height='6.6' rx='1' fill='%23c99560' stroke='%237a4e32' stroke-width='1.4'/%3E%3Cpath d='M0 1.6H14M0 6.4H14' stroke='%237a4e32' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 14px 8px repeat-x; }
 .lane .rails.laid { animation: none; }
 @keyframes rails-lay { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }

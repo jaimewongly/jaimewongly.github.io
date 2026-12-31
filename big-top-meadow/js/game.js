@@ -606,7 +606,7 @@
     $("next-btn").focus();
   }
   function placeCard() {
-    const card = $("win").querySelector(".wincard"), run = $("lane").firstChild;
+    const card = $("win").querySelector(".wincard"), run = $("lane").querySelector(".runner");
     card.style.top = card.style.left = "";
     winOverBoard();
     // lift the card if it would sit on top of the parked train
@@ -716,7 +716,7 @@
     // the rails it runs on (glow-up 2026-12-29: art only, so the parade never floats in the sky); laid just before it
     const rails = document.createElement("div"); rails.className = lay ? "rails" : "rails laid";
     rails.style.top = `${Math.round((parseFloat(runner.style.top) || -6) + parseFloat(runner.style.height) * 82 / 86 - 1)}px`;
-    lane.appendChild(rails);
+    lane.insertBefore(rails, runner);   // under the train by order, not a negative z-index
     const band = runner.getBoundingClientRect();
     pipAside(band.top - 6, band.bottom + 6);
     return { lane, runner, rails, tw, vw, laneLeft: lane.getBoundingClientRect().left, parkX: Math.max(6, (vw - tw) / 2) };
