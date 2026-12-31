@@ -340,7 +340,7 @@
     showT.forEach(clearTimeout); showT = [];
     if (skipOff) { skipOff(); skipOff = null; }
   }
-  function winCard(isBest, prev) {
+  function winCard(prev) {   // prev: this board's best (seconds) before this win; 0 on a first one
     if (G.owed) { delete G.owed; save(); }
     // the game's own piece, a matched pair of tiles from this board's set (friends stay off the win cards: Jaime, 2026-12-27)
     const pair = A.tile(S.set, S.look, 0);
@@ -348,7 +348,7 @@
     $("win-title").textContent = "The garden bloomed!";
     $("win-what").textContent = D.LAYOUTS[G.layout].name;
     $("win-time").textContent = fmt(G.elapsed);
-    $("win-best").textContent = isBest ? (prev ? "A new best time!" : "Your first time on the board!") : `Best: ${fmt(prev)}`;
+    HOUSE_CLOCK.bestLine($("win-best"), Math.floor(G.elapsed), prev || null);   // the house "New best time!" line, only on a real new best
     openModal("win", $("next-btn"));
     placeWinCard();
   }
@@ -356,7 +356,7 @@
   function owedCard(g) {
     if (G !== g || !G.won || !G.owed) return;
     if (!$("help").hidden || !$("settings").hidden) { setTimeout(() => owedCard(g), 300); return; }
-    winCard(G.owed.isBest, G.owed.prev);
+    winCard(G.owed.prev);
   }
   function win() {
     G.won = true; stopTimer(); busy = true; sel = -1;
@@ -377,7 +377,7 @@
       // How to play or Settings opened during the show: the card waits until it is closed
       if (!$("help").hidden || !$("settings").hidden) { showT.push(setTimeout(card, 300)); return; }
       busy = false;
-      winCard(isBest, prev);
+      winCard(prev);
       SND.buzz("success");   // the very end of the show
     };
     if (still) return card(); // reduced motion: the bloomed garden stands still and the card comes at once
