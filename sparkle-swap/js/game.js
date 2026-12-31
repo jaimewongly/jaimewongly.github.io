@@ -64,6 +64,8 @@
     const L = s.levels;
     if (!Number.isInteger(L.level) || L.level < 1 || L.level > LEVELS) { L.level = 1; L.save = null; L.score = 0; L.movesLeft = lvMoves(1); }
     if (!Number.isInteger(L.unlocked) || L.unlocked < 1 || L.unlocked > LEVELS) L.unlocked = Math.max(1, L.level);
+    // stars[n] > 0 = level n done. No stars are shown since 2026-12-30 (Jaime: more fun to just play and experiment);
+    // an old save's 1-3 are kept as they were and just read as done.
     if (!obj(L.stars)) L.stars = {};
     if (!obj(s.daily.best)) s.daily.best = {};
     return s;
@@ -585,25 +587,23 @@
     celebrating = skip;
     return ended;
   }
-  const starsHtml = (n) => `<span class="stars" aria-label="${n} of 3 stars">${[1, 2, 3].map((i) => GEMS.icon(i <= n ? "star" : "starOff")).join("")}</span>`;
+  const doneHtml = () => `<span class="done-mark" aria-hidden="true">${HOUSE_ICONS.svg("check")}</span>`;
 
   async function levelDone(party) {
     const m = S.levels, n = m.level;
-    const stars = m.extra === 0 ? 3 : m.extra === 1 ? 2 : 1;
-    m.stars[n] = Math.max(m.stars[n] || 0, stars);
+    m.stars[n] = m.stars[n] || 1;   // done (extra moves taken or not, it's the same)
     m.unlocked = Math.max(m.unlocked, Math.min(LEVELS, n + 1));
     if (party !== false) S.owed = "levels";   // the card is owed until it shows (a reload mid-show brings it back)
     save();
     say(`Level ${n} done! Lovely sparkling.`);
     if (party !== false) { busy = true; await celebrate(); busy = false; }
-    const msg = (stars === 3 ? "You made it with moves to spare!" : stars === 2 ? "You made it, with a few extra moves." : "You made it! Practice makes it sparkle.") +
-      `<br>Score: <b>${fmt(m.score)}</b>`;
+    const msg = `You made it!<br>Score: <b>${fmt(m.score)}</b>`;
     const btns = [];
     if (n < LEVELS) btns.push([`Next level ${GEMS.icon("arrow")}`, () => { m.level = n + 1; resetMode("levels"); openMode("levels"); }]);
     else btns.push(["Back to level 1", () => { m.level = 1; resetMode("levels"); openMode("levels"); }]);
     btns.push(["Admire the board", () => { say(n < LEVELS ? "Lovely board! Tap any gem when you're ready for the next level." : "All 30 levels done. Wow!"); }, "plain"]);
     btns.push(["Play it again", () => { resetMode("levels"); openMode("levels"); }, "plain"]);
-    showResult(`Level ${n} complete!`, starsHtml(stars) + msg, btns, true);
+    showResult(`Level ${n} complete!`, doneHtml() + msg, btns, true);
     if (S.owed) { S.owed = null; save(); }
   }
   function outOfMoves() {
@@ -869,8 +869,8 @@
     if (busy) return;
     const m = S.levels;
     $("lvgrid").innerHTML = Array.from({ length: LEVELS }, (_, k) => {
-      const n = k + 1, st = m.stars[n] || 0;
-      return `<button class="lv${n === m.level ? " cur" : ""}" data-n="${n}" ${n > m.unlocked ? "disabled" : ""} aria-label="Level ${n}${st ? `, ${st} stars` : ""}">${n}<small>${[1, 2, 3].map((i) => (i <= st ? GEMS.icon("star") : "")).join("")}</small></button>`;
+      const n = k + 1, dn = m.stars[n] > 0;
+      return `<button class="lv${n === m.level ? " cur" : ""}" data-n="${n}" ${n > m.unlocked ? "disabled" : ""} aria-label="Level ${n}${dn ? ", done" : ""}">${n}<small>${dn ? HOUSE_ICONS.svg("check") : ""}</small></button>`;
     }).join("");
     for (const b of $("lvgrid").querySelectorAll(".lv")) b.onclick = () => {
       const n = +b.dataset.n; closeModal($("levels")); SND.tap();
@@ -887,7 +887,7 @@
     const go = () => { resetMode(S.mode); openMode(S.mode); };
     if ((m.score === 0 && !(S.mode === "daily" && m.done)) || (S.mode === "zen" && m.over)) return go();
     const what = { zen: "Start a new board?", levels: `Start level ${S.levels.level} again?`, daily: "Start today's board over?" }[S.mode];
-    const note = S.mode === "zen" ? `Your best score (${fmt(Math.max(m.best, m.score))}) is kept.` : S.mode === "daily" ? "Your best score today is kept." : "Your stars are kept.";
+    const note = S.mode === "zen" ? `Your best score (${fmt(Math.max(m.best, m.score))}) is kept.` : S.mode === "daily" ? "Your best score today is kept." : "Your finished levels are kept.";
     showResult(what, note, [["Yes, start over", go], ["Keep playing", () => {}, "plain"]], false);
   };
   $("hint-btn").onclick = () => { if (busy) return; SND.tap(); showHint(true); };
