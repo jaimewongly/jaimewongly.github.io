@@ -335,7 +335,12 @@
     const open = [...Array(p.B).keys()].filter((c) => game.pins[c].length < p.ch[c]);
     if (!open.length) return;
     const full = (c) => c >= 0 && c < p.B && game.pins[c].length === p.ch[c];
-    const c = open.find((k) => full(k - 1) || full(k + 1)) ?? open[0];
+    let c = open.find((k) => full(k - 1) || full(k + 1)) ?? open[0];
+    // better: a beat the clues settle for sure, in the fewest rounds of logic
+    if (Tune.logic) for (let pass = 1, found = false; pass <= 2 * p.B && !found; pass++) {
+      const { cand } = Tune.logic(p, pass, game.pins);
+      for (const k of open) if (cand[k] && cand[k].length === 1) { c = k; found = true; break; }
+    }
     const r = p.sol[c].find((x) => !game.pins[c].includes(x));
     game.hints++;
     apply(c, game.pins[c].slice(), game.pins[c].concat(r).sort((a, b) => a - b), "hinted");
