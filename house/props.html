@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<!-- The house prop collection, side by side for Mr. Picky: every prop and variant at small, medium and large sizes,
-     on a light wall and a dark one. Not linked from the games; open it straight from the repo. -->
+<!-- The house prop collection, side by side for Mr. Picky and for helpers starting a new scene: every prop and
+     variant by day (a light wall) and by night (a dark one, drawn with { night: true }), at 40 and 96 px.
+     Not linked from the games; open it straight from the repo. ?only=name1,name2 shows just those props. -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>House props</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
@@ -8,32 +9,37 @@
   body { margin: 0; padding: 18px; font-family: Fredoka, system-ui, sans-serif; background: #efe4cc; color: #5a3e2a; }
   h1 { margin: 0 0 4px; font-size: 1.5rem; color: #7a4e32; }
   .note { margin: 0 0 16px; font-size: .9rem; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
   .card { background: #f5ecd6; border: 2px solid #7a4e32; border-radius: 14px; padding: 10px 12px; }
   .card h2 { margin: 0; font-size: 1.05rem; color: #7a4e32; }
   .card .src { font-size: .72rem; opacity: .8; margin: 2px 0 6px; }
+  .tag { display: inline-block; font-size: .66rem; padding: 0 6px; border-radius: 8px; background: #3f3a33; color: #efe4cc; margin-left: 6px; vertical-align: 2px; }
+  .lbl { font-size: .68rem; width: 100%; margin: 0 0 -4px; opacity: .75; }
   .row { display: flex; align-items: flex-end; gap: 10px; padding: 8px; border-radius: 10px; flex-wrap: wrap; }
-  .row.light { background: #ece0c4; } .row.dark { background: #3f3a33; margin-top: 6px; }
+  .row.day { background: #ece0c4; } .row.night { background: #2f3440; margin-top: 6px; color: #d8cdb4; }
   .row svg { overflow: visible; }
   .sizes { display: flex; align-items: flex-end; gap: 6px; }
 </style></head>
 <body>
 <h1>House props</h1>
-<p class="note">house/js/props.js: one drawing per common item. Each card: every variant at 20, 40 and 96 px, on a light wall and a dark one.</p>
+<p class="note">house/js/props.js: one drawing per common item. Each card: every variant at 40 and 96 px, by day and by night
+  (<code>{ night: true }</code>). A dark tag marks props with their own night colouring; the rest look the same after dark.</p>
 <div class="grid" id="grid"></div>
 <script src="js/props.js"></script>
 <script>
   const P = window.HOUSE_PROPS, grid = document.getElementById("grid");
-  const one = (n, v, size) => `<svg width="${size}" height="${size}" viewBox="-20 -40 40 40">${P.svg(n, { variant: v })}</svg>`;
+  const only = (new URLSearchParams(location.search).get("only") || "").split(",").filter(Boolean);
+  const one = (n, v, size, night) => `<svg width="${size}" height="${size}" viewBox="-20 -40 40 40">${P.svg(n, { variant: v, night })}</svg>`;
   for (const n of P.names()) {
+    if (only.length && !only.includes(n)) continue;
     const i = P.info(n);
     let rows = "";
-    for (const bg of ["light", "dark"]) {
-      let r = "";
-      for (let v = 0; v < i.variants; v++) r += `<div class="sizes">${one(n, v, 20)}${one(n, v, 40)}${one(n, v, 96)}</div>`;
-      rows += `<div class="row ${bg}">${r}</div>`;
+    for (const night of [false, true]) {
+      let r = `<div class="lbl">${night ? "night" : "day"}</div>`;
+      for (let v = 0; v < i.variants; v++) r += `<div class="sizes">${one(n, v, 40, night)}${one(n, v, 96, night)}</div>`;
+      rows += `<div class="row ${night ? "night" : "day"}">${r}</div>`;
     }
-    grid.insertAdjacentHTML("beforeend", `<div class="card"><h2>${n}</h2><div class="src">${i.about}${i.source ? " · from " + i.source : ""}</div>${rows}</div>`);
+    grid.insertAdjacentHTML("beforeend", `<div class="card"><h2>${n}${i.night ? `<span class="tag">night</span>` : ""}</h2><div class="src">${i.about}${i.source ? " · from " + i.source : ""}</div>${rows}</div>`);
   }
 </script>
 </body></html>
