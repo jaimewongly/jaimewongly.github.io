@@ -211,6 +211,42 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
   .combo.xl { font-size: 0.78rem; }
 }
 
+/* ---------------- phones: the whole game fits the screen, no scrolling (phone glow-up, 2026-12-31) ---------------- */
+/* the Auto notes switch moves up into the status strip, left of the clock (index.html moves it on narrow screens),
+   the keypad and tools draw in a touch, and the board takes whatever height is left (never under 220px) */
+@media (max-width: 600px) {
+  .hs-left #autoBtn { position: relative; min-height: 26px; padding: 2px 10px; border-width: 2px; border-radius: 10px; box-shadow: 0 2px 0 var(--ink);
+    font-size: 0.78rem; font-weight: 600; flex-direction: row; white-space: nowrap; }
+  .hs-left #autoBtn::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); }
+  .tools.small:empty { display: none; }
+  .play-area { --kb: 478px; }   /* everything but the board, measured at 390x844 */
+  .pickers { margin: 6px auto 4px; gap: 6px; }
+  .play-area { gap: 6px; }
+  .tip { margin-top: 4px; min-height: 2.4em; font-size: 0.82rem; line-height: 1.2; }
+  .side { gap: 6px; }
+  .helper { min-height: 0; height: 96px; overflow-y: auto; overscroll-behavior: contain; }   /* a set height: a run with many ways scrolls inside, the page never moves */
+  .pad { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+  .pad button { aspect-ratio: 0.95; padding: 0; min-width: 0; }
+  .tool { min-height: 40px; padding: 3px 2px; }
+  .board-wrap { --size: min(calc(100vw - 22px), 600px, max(214px, calc(100dvh - var(--kb) - env(safe-area-inset-top) - env(safe-area-inset-bottom)))); }
+}
+/* short phones (an SE, a small Android): smaller pills, text-only tools, a slimmer helper */
+@media (max-width: 600px) and (max-height: 760px) {
+  .play-area { --kb: 402px; }   /* everything but the board, measured at 375x667 and 360x640 */
+  .pickers { margin: 4px auto 3px; gap: 5px; }
+  .seg button, .newbtn { min-height: 32px; }
+  .newbtn { width: auto; }
+  .hf-orn { display: none; }   /* the steamer over the plate steps aside, so the header can sit higher */
+  #play { padding-top: calc(env(safe-area-inset-top) + 8px); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .tip { min-height: 2.3em; font-size: 0.78rem; }
+  .tip::before { inset: 2px 0 0; }
+  .helper { height: 76px; padding: 4px 8px; font-size: 0.86rem; }
+  .helper-head { margin-bottom: 3px; }
+  .pad button { aspect-ratio: 1.1; font-size: 1.25rem; }
+  .tool .ico { display: none; }
+  .tool { min-height: 34px; justify-content: center; }
+}
+
 /* ---------------- iPad and other tablets (2026-12-23) ---------------- */
 /* upright: a big board with the keypad under it, both the same width */
 @media (min-width: 700px) and (min-height: 900px) and (orientation: portrait) {
