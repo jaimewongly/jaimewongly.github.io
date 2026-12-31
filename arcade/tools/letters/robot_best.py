@@ -11,6 +11,7 @@ already sent, so the next letter must be a best letter when a fresh best is in "
   4. a best older than a week, or no "cozy.bests.v1" at all, brings no best letter.
 Exit 1 on any failure."""
 import functools, http.server, json, os, socketserver, sys, threading, time
+FIXED = int(time.mktime((2026, 12, 22, 12, 0, 0, 0, 0, -1)))   # the page's fixed clock (seconds)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools", "smoke"))
@@ -32,6 +33,10 @@ def main():
         b = Browser(find_browser(), port=9463)
         try:
             b.cmd("Page.enable"); b.cmd("Runtime.enable")
+            # the page's clock: fixed to Dec 22, 2026, noon (outside every holiday window, so no holiday card takes the slot)
+            b.cmd("Page.addScriptToEvaluateOnNewDocument", source="""(() => { const RD = Date, off = %d - RD.now();
+              function FD(...a) { if (!(this instanceof FD)) return new RD(RD.now() + off).toString(); return a.length ? new RD(...a) : new RD(RD.now() + off); }
+              FD.prototype = RD.prototype; FD.now = () => RD.now() + off; FD.UTC = RD.UTC; FD.parse = RD.parse; window.Date = FD; })();""" % (FIXED * 1000))
             b.cmd("Page.navigate", url=base + "/arcade/town.html"); time.sleep(3)   # a warm-up visit: a cold first load can trip
             b.take_events()
             b.cmd("Page.navigate", url=base + "/arcade/sw.js"); time.sleep(1)
@@ -42,12 +47,12 @@ def main():
 
             # this season's card already came (js/letters-cards.js seasonKey), so a season's card never takes the slot
             def season_key():
-                t = time.localtime(); md = t.tm_mon * 100 + t.tm_mday
+                t = time.localtime(FIXED); md = t.tm_mon * 100 + t.tm_mday
                 sn = "spring" if 320 <= md <= 620 else "summer" if 621 <= md <= 921 else "autumn" if 922 <= md <= 1220 else "winter"
                 return f"{t.tm_year - (1 if sn == 'winter' and t.tm_mon < 4 else 0)}-{sn}"
 
             def run(bests, sent_extra=None, state=None):
-                now = int(time.time() * 1000)
+                now = FIXED * 1000
                 st = state or {"v": 1, "next": 0, "wait": None, "read": [], "sent": dict(plain, **(sent_extra or {})), "cardSeason": season_key()}
                 setup = "localStorage.clear();" + f"localStorage.setItem('cozy.letters.v1', {json.dumps(json.dumps(st))});"
                 if bests is not None:

@@ -1536,7 +1536,9 @@ class RushScene extends Phaser.Scene {
     Music.setFast(false);
     this.ended = true;
     const d = this.day;
-    const stars = this.earned >= d.goal ? 3 : this.earned >= d.goal * 0.6 ? 2 : 1;
+    // how the day went, from the same numbers the old 1-3 stars used (no stars on show since 2026-12-30): 3 = goal
+    // met, 2 = at least 60% of it, 1 = less. It still sets tomorrow's busyness, the chef's mood and the sounds.
+    const stars = this.earned >= d.goal ? 3 : this.earned >= d.goal * 0.6 ? 2 : 1, met = stars === 3;
     const demo = this.demoDay;
     if (!demo) Save.addCoins(this.earned);
     // the run moves on to tomorrow (saved now, so closing the game here carries on from the next day)
@@ -1546,14 +1548,24 @@ class RushScene extends Phaser.Scene {
     const chef = addChef(this, 392, 556, 1.0, stars >= 2 ? 'happy' : 'wait', stars === 3 ? [4, ['pepperoni', 'basil', 'mushroom']] : null);
     o.add(chef);
     const X = 760;
-    o.add(addText(this, X, 170, stars === 3 ? 'Great job, Chef Lion!' : stars === 2 ? 'Nice work!' : 'Phew, what a day!', 40, THEME.red, { fontStyle: '600' }).setOrigin(0.5));
-    // the stars pop in one at a time
-    for (let i = 0; i < 3; i++) {
-      const sz = i === 1 ? 74 : 64, st = addStar(this, X - 72 + i * 72, 240, sz, i < stars);
-      o.add(st);
-      if (i < stars && !CALM) {
-        st.setDisplaySize(1, 1).setVisible(false);
-        this.tweens.add({ targets: st, displayWidth: sz, displayHeight: sz, delay: 350 + i * 380, duration: 340, ease: 'Back.Out', onStart: () => { st.setVisible(true); Sfx.coin(i); Sfx.buzz(stars === 3 && i === 2 ? 'success' : 'light'); } });
+    o.add(addText(this, X, 170, met ? 'Goal met!' : 'What a day, Chef Lion!', 40, THEME.red, { fontStyle: '600' }).setOrigin(0.5));
+    if (met) {
+      // goal met: three gold coins pop in one at a time (where the stars used to)
+      for (let i = 0; i < 3; i++) {
+        const sz = i === 1 ? 70 : 60, cn = addCoin(this, X - 72 + i * 72, 240, sz);
+        o.add(cn);
+        if (!CALM) {
+          cn.setDisplaySize(1, 1).setVisible(false);
+          this.tweens.add({ targets: cn, displayWidth: sz, displayHeight: sz, delay: 350 + i * 380, duration: 340, ease: 'Back.Out', onStart: () => { cn.setVisible(true); Sfx.coin(i); Sfx.buzz(i === 2 ? 'success' : 'light'); } });
+        }
+      }
+    } else {
+      // not this time: a kind word instead, with the same little pop and coin sound for each part of the day
+      const kind = addText(this, X, 240, 'Every pizza made someone smile.', 26, THEME.ink, { fontStyle: '600' }).setOrigin(0.5);
+      o.add(kind);
+      if (!CALM) {
+        kind.setScale(0.2).setAlpha(0);
+        this.tweens.add({ targets: kind, scale: 1, alpha: 1, delay: 350, duration: 340, ease: 'Back.Out', onStart: () => { Sfx.coin(0); Sfx.buzz('light'); } });
       }
     }
     // the day in three chips: customers, coins, best streak
@@ -1570,7 +1582,7 @@ class RushScene extends Phaser.Scene {
     stat(X, 176, 'coin', this.earned + ' / ' + d.goal);
     stat(X + 176, 160, 'fire', 'best x' + this.bestStreak);
     // a day that fell well short of its goal costs nothing: tomorrow comes anyway, and it's a little quieter
-    if (stars === 1) o.add(addText(this, X, 378, 'A tough one! Tomorrow will be a little quieter.', 19, THEME.inkSoft).setOrigin(0.5));
+    if (stars === 1) o.add(addText(this, X, 378, 'Tomorrow will be a little quieter.', 19, THEME.inkSoft).setOrigin(0.5));
     else if (this.lost) o.add(addText(this, X, 378, this.lost + (this.lost === 1 ? ' customer' : ' customers') + ' left hungry', 19, THEME.inkSoft).setOrigin(0.5));
     // on to the shop (the kitchen with its price tags), and from there to tomorrow
     o.add(addButton(this, X, 438, 300, 64, 'Next day ›', {
@@ -1588,7 +1600,7 @@ class RushScene extends Phaser.Scene {
       o.add([rg, rb]);
       if (!CALM) this.time.delayedCall(350 + stars * 380 + 300, () => this.recordShow(best0, this.earned));
     }
-    Sfx.buzz('medium');   // the day is done: the card comes up (then a tap for each star as it pops in)
+    Sfx.buzz('medium');   // the day is done: the card comes up (then a tap for each coin as it pops in)
     if (CALM && stars === 3) Sfx.buzz('success', 0.5);
     if (stars === 3) { Sfx.win(); confetti(this, [THEME.red, THEME.sun, THEME.mint, THEME.card, THEME.sky]); } else Sfx.yay();
     if (stars >= 2 && !CALM) this.tweens.add({ targets: chef, y: chef.y - 14, duration: 320, yoyo: true, repeat: -1, repeatDelay: 500, ease: 'Sine.Out' });
