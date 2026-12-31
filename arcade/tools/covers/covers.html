@@ -859,16 +859,15 @@ if (NEWER[C]) {
       castArt(s);
     } else if (C === "icing-on-top") {
       // Pudding (closet id snowball), the patissier of Pudding & Co. (Jaime, 2026-12-31: the cover friend), standing proud
-      // beside his cake. All closet pieces: the denim pinafore over a cream tee (OUTFIT "pin-denim"; the closet has no
-      // apron, and the pinafore's bib and straps are the nearest thing) drawn by the closet itself (visit.js), his scarf
-      // off, and Pepper's "Chef's hat, ribbon" (CAST.pepper.frags.HAT, the closet's chef hats, made for the house head)
-      const hat = (CAST.pepper.frags.HAT || {})[Q.get("hat") || "chef-ribbon"] || "";
-      localStorage.setItem("cozy.wardrobe", JSON.stringify({ snowball: { scarf: "none", outfit: Q.get("look") || "pin-denim" } }));
+      // beside his cake, all in closet pieces drawn by the closet itself (visit.js): the Patissier apron over a rose tee
+      // (OUTFIT "apron", made for him and now everyone's), his scarf off, and the chef's hat with the ribbon band (Pepper's
+      // "Chef's hat, ribbon", which Pudding can pick in the closet too). ?look= and ?hat= try other closet ids.
+      localStorage.setItem("cozy.wardrobe", JSON.stringify({ v: 2, snowball: { scarf: "none", outfit: Q.get("look") || "apron", head: Q.get("hat") || "chef-ribbon" } }));
       localStorage.removeItem("cozy.favourites");
       await load(CODE + "dress-up/js/visit.js"); await COZY_VISIT.ready;
       const s = COZY_VISIT.drawFriend("snowball", { viewBox: "0 -40 200 290" });
       localStorage.removeItem("cozy.wardrobe");
-      castArt(s.replace(/<\/svg>\s*$/, hat + "</svg>"));
+      castArt(s);
     } else if (C === "hanagrams") {
       // Rosie (or ?buddy=), in her home Strawberry patch look, holding up a little sprig of cherry blossom in her right paw (the game's own blossoms)
       await load(CODE + "hanagrams/js/art.js");
