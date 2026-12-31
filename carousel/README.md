@@ -17,7 +17,7 @@ Play: https://jaimewongly.github.io/carousel/
 - **Controls:** swipe the rainbow, or tap a horse and use the band (left/right) and ray (in/out) arrows under the
   board; arrow keys too. Undo, Restart, and Hint (an arrow on the board for the first swipe of a shortest answer;
   if you've wandered far, the quickest way back onto a known route).
-- **Stars:** the win ribbon shows three for the fewest swipes, two for a few more, one otherwise.
+- **No stars** (since 2026-12-30): the win ribbon shows a check and the swipe count; the fewest is only used by Hint.
 - **Art:** name, colours and the horse drawing live in `js/art.js`; page colours at the top of `css/style.css`.
   The fairground sky's clouds, bunting and balloons are placed round the real layout by `js/sky.js`.
   The display name is `THEME.name`; if it changes, also update `<title>` and the og tags in `index.html`.
