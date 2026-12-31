@@ -143,6 +143,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .board-wrap { flex: 1; min-height: 0; display: flex; padding: 4px 0 8px; }
 .board { margin: auto; position: relative; background: var(--ground); border: 3px solid var(--outline); border-radius: 6px; padding: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .board svg { display: block; width: var(--bw, 300px); height: var(--bw, 300px); cursor: pointer; overflow: visible; } /* features may reach out over the wall */
+/* the board sits close under the status row, not centred (Jaime, 2026-12-31: the gap above it was an accident, and
+   the low board hid the gate, crypt and boardwalk); the free room goes below it, where the scene shows. Not on an
+   iPad on its side, where the board fills the middle column. */
+@media not all and (min-width: 700px) and (min-height: 700px) and (orientation: landscape) { .board { margin: calc(var(--fr, 12px) + 4px) auto auto; } }
 .board.won svg { cursor: default; }
 .board.busy::after { content: "Making a new puzzle…"; position: absolute; inset: 0; display: grid; place-items: center; border-radius: 15px;
   background: var(--cream); color: var(--ink-soft); font-size: 18px; opacity: .9; z-index: 4; }
@@ -212,6 +216,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .flash.on { animation: flash 1.6s ease-out; }
 .flash.bad { fill: var(--oops); }
 @keyframes flash { 0%, 60% { opacity: .65; } 100% { opacity: 0; } }
+/* the win's dress-up beat: each finished monster's hide pops again (it is already on during play) */
+.hpop { animation: hpop .4s ease-out both; }
+@keyframes hpop { 0% { opacity: 0; } 100% { opacity: 1; } }
 
 /* ---------- controls ---------- */
 .controls { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
