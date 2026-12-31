@@ -1,14 +1,14 @@
 /* Holiday cards (Jaime, 2026-12-30): folded cards from friends for the holidays she picked, a kind of seasonal card
  * (js/letters-cards.js draws them the same way: a baked front with the friend standing in it live, the inside cover and
  * the note). No religious themes anywhere, and Halloween stays cute.
- *   arcadeday  Arcade Day, the town's birthday (Dec 27, the app's launch day): one card the whole cast signs
+ *   arcadeday  Arcade Day, the town's birthday (Dec 27, the app's launch day): a different friend hosts each year, the whole cast signs
  *   newyear    New Year's, fireworks and a fresh start
  *   lunar      Lunar New Year: lanterns, dumplings, red envelopes, the year's animal (cultural only); dates in LNY
  *   valentine  Valentine's Day, the friendship kind
  *   fools      April Fools' Day: the front pretends to be something else, the inside lets the joke out
  *   earth      Earth Day: gardens and tree planting
  *   harvest    Harvest Thanks, mid-October (for Canada, the US and everywhere): a harvest table among friends
- *   halloween  the Halloween SEASON, all of October: eight cards, about one a week
+ *   halloween  the Halloween SEASON, all of October: twenty cards, about one a week (four Octobers' worth)
  *
  * WHEN THEY COME (the rule; js/letters.js follows it):
  *  - Each holiday has a window (WIN below, the town's own clock): a one-day holiday from 3 days before to 3 days after
@@ -25,7 +25,7 @@
  *  - The season's card still comes once a season: a holiday never takes its turn, it only goes first; the season's
  *    card comes with the next mail after it (the Christmas card still comes Dec 21 to Jan 6, around New Year's).
  *  - Each holiday is its own loop group ("card:<holiday>", js/letters-loop.js): nothing of it repeats until every
- *    card of that holiday has come; then from the beginning. The Halloween eight take two Octobers to see them all.
+ *    card of that holiday has come; then from the beginning. The Halloween twenty take four Octobers to see them all.
  * Saved with the letters (cozy.letters.v1) as S.hol = { "<holiday>": "<turn>" } (turn: "2027", or "2027-w2" for a
  * Halloween week).
  *
@@ -120,7 +120,41 @@
       t: "Planted six little oaks along the lane today, one for every acorn I buried last autumn and forgot about. Daisy brought the watering can and the moles brought nothing, but they watched very kindly. In fifty years there'll be shade all the way to the windmill." },
     { id: "card-hol-harvest-camel", f: "camel", s: "harvest", scene: "hol-harvest-camel", greet: "Harvest thanks",
       t: "Delivered: four pies, two loaves, a basket of apples and one enormous squash, all to the same long table in the orchard. Everyone brought something, and everyone stayed until the lanterns came on. Thankful for good friends and a full table." },
-    // Halloween: eight, about one a week through October
+    { id: "card-hol-arcadeday-rosie", f: "rosie", s: "arcadeday", scene: "hol-arcadeday-rosie", greet: "Happy Birthday, {town}", sign: "Rosie, and all of us", all: true,
+      t: "We held {town}'s birthday tea outside the shop this year, with every teapot I own and two I borrowed. Skunky brought a cake as tall as the door, and Baba poured for an hour without spilling a drop. Everyone has signed this card, so it's rather crowded. Happy birthday to our town." },
+    { id: "card-hol-arcadeday-capy", f: "capy", s: "arcadeday", scene: "hol-arcadeday-capy", greet: "Happy Birthday, {town}", sign: "Capy, and all of us", all: true,
+      t: "...and then we had {town}'s birthday party at the lagoon, with the cake on a raft so everyone could reach it. Mostly it drifted. Pip kept pushing it back. Everyone signed the card, some of them with wet paws. Happy birthday to our town." },
+    { id: "card-hol-arcadeday-jingles", f: "jingles", s: "arcadeday", scene: "hol-arcadeday-jingles", greet: "Happy Birthday, {town}", sign: "Jingles, and all of us", all: true,
+      t: "Pip and I put the big tent up for {town}'s birthday, and this time it stayed up all evening. I juggled three cupcakes and only dropped the one I was going to eat anyway. Everybody has signed this card, even Pip, with his nose. Happy birthday to our town." },
+    { id: "card-hol-newyear-snowball", f: "snowball", s: "newyear", scene: "hol-newyear-snowball", greet: "Happy New Year",
+      t: "Kept the shop open until midnight, with cocoa on the counter for anyone walking home from the fireworks. Nineteen cups by my count, and Jingles had three of them. In the shop window this week: gold-dusted truffles, for the new year." },
+    { id: "card-hol-newyear-pip", f: "pip", s: "newyear", scene: "hol-newyear-pip", greet: "Happy New Year",
+      t: "Every boat in the harbour sounded its horn at midnight, and the fireworks went up right over the lighthouse. Balanced on my nose for the whole countdown: a party hat. It stayed on for the cheer, too. Happy New Year from the pier." },
+    { id: "card-hol-lunar-skunky", f: "skunky", s: "lunar", scene: "hol-lunar-skunky", greet: "Happy Lunar New Year",
+      t: "Baked almond cookies and little pineapple tarts all week for the Year of the {animal}, and wrapped them in red paper with gold string. Leelee showed me how to fold the corners. Got to go, the second tray is nearly done." },
+    { id: "card-hol-lunar-camel", f: "camel", s: "lunar", scene: "hol-lunar-camel", greet: "Year of the {animal}",
+      t: "Delivered: thirty bags of mandarins, a box of red envelopes and one very long paper dragon, carried in three trips. Every door on the lane has a lantern up for the Year of the {animal}. Wishing you a lucky, happy year." },
+    { id: "card-hol-valentine-hazel", f: "hazel", s: "valentine", scene: "hol-valentine-hazel", greet: "Happy Valentine's Day",
+      t: "Planted a heart of crocus bulbs in the garden last autumn and forgot all about it, as usual. This morning, there it was, purple and gold. I'm counting it as a valentine from my past self, and sending you this one from my present self." },
+    { id: "card-hol-valentine-luigi", f: "luigi", s: "valentine", scene: "hol-valentine-luigi", greet: "To a dear friend",
+      t: "The kittens made valentines at the kitchen table all afternoon, one for every friend in town and one for the music box. There is glitter on everything, mostly on them. Tonight's tune on the music box: a slow waltz, for friends." },
+    { id: "card-hol-fools-tumble", f: "tumble", s: "fools", scene: "hol-fools-tumble", greet: "Lost: one sock", greetIn: "April Fools'",
+      t: "April Fools'. It isn't lost at all, I'm wearing it, and its pair is on my other foot. I put up eleven posters before breakfast, and Mabel has already been round twice to help me look. I'll tell her soon. Happy first of April." },
+    { id: "card-hol-fools-gator", f: "gator", s: "fools", scene: "hol-fools-gator", greet: "Spotted at the pond", greetIn: "April Fools'",
+      t: "April Fools'. It was me the whole time, behind the reeds, holding up a garden hose with a sock on the end. I practised the wave for a week and wrote every step down in my notebook. Daisy believed it for nearly an hour." },
+    { id: "card-hol-earth-daisy", f: "daisy", s: "earth", scene: "hol-earth-daisy", greet: "Happy Earth Day",
+      t: "Planted a whole new row today: carrots, radishes, and one sunflower for the moles, who asked nicely. I've started a compost heap behind the shed, and the moles are very proud of it. Happy Earth Day from the patch." },
+    { id: "card-hol-earth-mabel", f: "mabel", s: "earth", scene: "hol-earth-mabel", greet: "Happy Earth Day",
+      t: "Field note: sowed a strip of wildflowers along the hedge today, for the beetles, and built them a little house of logs and pinecones. Two ladybirds moved in before I had even finished the roof. I've written them both down." },
+    { id: "card-hol-earth-pip", f: "pip", s: "earth", scene: "hol-earth-pip", greet: "Happy Earth Day",
+      t: "Tidied the whole beach this morning with a bucket and a long stick: bottle caps, string, and one boot, which turned out to be Baba's. Balanced on my nose afterwards: the empty bucket, for a full minute. The sand looks lovely." },
+    { id: "card-hol-harvest-lion", f: "lion", s: "harvest", scene: "hol-harvest-lion", greet: "Harvest thanks",
+      t: "Made pumpkin soup in the biggest pot in town, enough for everyone and a second bowl for Jingles. Somebody asked if I'd grown the pumpkins myself. I told them a lion has many talents. Thankful for full bowls and good company." },
+    { id: "card-hol-harvest-hazel", f: "hazel", s: "harvest", scene: "hol-harvest-hazel", greet: "Harvest thanks",
+      t: "Gathered hazelnuts all week and filled nine baskets, then remembered where I'd hidden last year's, which made eleven. I've shared them all round town. Thankful for friends who don't mind nuts in everything." },
+    { id: "card-hol-harvest-baba", f: "baba", s: "harvest", scene: "hol-harvest-baba", greet: "Harvest thanks",
+      t: "The 3:10 harvest special came in with cars of apples, pumpkins and squash, and I had every crate unloaded by 4:45. Then we all had pie on the platform at 5. Thankful for a full train and a quiet track home." },
+    // Halloween: twenty, about one a week through October (four Octobers to see them all)
     { id: "card-hol-halloween-luigi", f: "luigi", s: "halloween", scene: "hol-halloween-luigi", greet: "Happy Halloween",
       t: "The kittens have chosen their costumes: two ghosts, a pumpkin and a ball of yarn, which was nobody's idea but has stuck. Tonight's tune on the music box: something spooky, played softly, so nobody gets frightened." },
     { id: "card-hol-halloween-skunky", f: "skunky", s: "halloween", scene: "hol-halloween-skunky", greet: "Trick or treat",
@@ -137,6 +171,31 @@
       t: "Someone keeps turning the pumpkin by the tea shop door to face the wall, so I keep turning it back to the street, where it belongs. I'm going to the party as a cat. It's a very good costume, everyone says so." },
     { id: "card-hol-halloween-mabel", f: "mabel", s: "halloween", scene: "hol-halloween-mabel", greet: "Hello, October",
       t: "Field note: a snail on the porch pumpkin this evening, going slowly round it twice, which I'm counting as trick-or-treating. The pumpkin lanterns were lit all along the garden path by six. I'm dressing up as a toadstool." },
+    { id: "card-hol-halloween-jingles", f: "jingles", s: "halloween", scene: "hol-halloween-jingles", greet: "Happy Halloween",
+      t: "Led the costume parade down the high street this evening, with my drum and my best hat. Pip went as a pumpkin and I went as a slightly bigger pumpkin. Nobody fell over, which is a first for a parade of ours." },
+    { id: "card-hol-halloween-pepper", f: "pepper", s: "halloween", scene: "hol-halloween-pepper", greet: "Sweet swap",
+      t: "Held a sweet swap on the parlour porch after trick-or-treating. I traded two toffees for one peppermint, which was a bad trade, and I'd make it again. Anyway, the best costume was Cheese, dressed as a wedge of cheese." },
+    { id: "card-hol-halloween-leelee", f: "leelee", s: "halloween", scene: "hol-halloween-leelee", greet: "Happy Halloween",
+      t: "Led the lantern walk along the bamboo path tonight, forty little lanterns bobbing in a line. Lion carried the biggest one, then asked someone to hold it for him. Pumpkin dumplings for everyone at the end.",
+      ps: "A clue for you: it grins on the step and glows all night (7)." },
+    { id: "card-hol-halloween-capy", f: "capy", s: "halloween", scene: "hol-halloween-capy", greet: "Happy Halloween",
+      t: "...and then we bobbed for apples at the lagoon, which is a little bit cheating, because the apples float right up to you. I got four. A crab got one. Happy Halloween from the water." },
+    { id: "card-hol-halloween-snowball", f: "snowball", s: "halloween", scene: "hol-halloween-snowball", greet: "Happy Halloween",
+      t: "Dressed the shop window up as a haunted house this week, with marshmallow ghosts in every room and a chocolate cat on the roof. Nobody was frightened, but everyone was hungry. In the shop window this week: pumpkin fudge." },
+    { id: "card-hol-halloween-blueberry", f: "blueberry", s: "halloween", scene: "hol-halloween-blueberry", greet: "Moonlit hayride",
+      t: "Pulled the hay wagon up the trail and back three times tonight, under a moon as big as a pumpkin. Everyone sang the whole way, mostly the same song. Lanterns on every fence post, and the trail clear all the way home." },
+    { id: "card-hol-halloween-rosie", f: "rosie", s: "halloween", scene: "hol-halloween-rosie", greet: "Happy Halloween",
+      t: "Every teapot in the shop is wearing a little knitted pumpkin cosy this week, and the meringues have come out shaped like ghosts. Spiced apple tea in my cup today, with cinnamon. Do come by in your costume." },
+    { id: "card-hol-halloween-lion", f: "lion", s: "halloween", scene: "hol-halloween-lion", greet: "Happy Halloween",
+      t: "Judged the pumpkin carving in the square today. Forty pumpkins and forty winners, because I could not choose, and a lion is always fair. Mine had a crown carved in it, naturally. It was not in the contest." },
+    { id: "card-hol-halloween-hazel", f: "hazel", s: "halloween", scene: "hol-halloween-hazel", greet: "Happy Halloween",
+      t: "Hung tiny lanterns all through the oak by my door, one on every branch. I'd planned to fill the hollow with acorns for trick-or-treaters, then forgot where the hollow was, so they're in a basket on the step. Happy Halloween from the oak." },
+    { id: "card-hol-halloween-gator", f: "gator", s: "halloween", scene: "hol-halloween-gator", greet: "Happy Halloween",
+      t: "Raced a hollowed-out pumpkin across the pond this afternoon. I had a steering plan written in my notebook, which the pumpkin did not read. Came second of three, and the pumpkin was very good about it." },
+    { id: "card-hol-halloween-camel", f: "camel", s: "halloween", scene: "hol-halloween-camel", greet: "Happy Halloween",
+      t: "Delivered: nine costumes, one cape, two pairs of cardboard wings and a box of face paint, all before the trick-or-treating started. The post office has a pumpkin on every step this week. Happy Halloween." },
+    { id: "card-hol-halloween-baba", f: "baba", s: "halloween", scene: "hol-halloween-baba", greet: "Happy Halloween",
+      t: "Ran the 6:30 lantern special tonight, with a jack-o'-lantern on the engine's lamp and a little one in every carriage window. Back in the station by 7:15. Then cocoa, at 7:20, which is when I like it." },
   ];
 
   // ---------- the inside covers: each holiday's colours and motifs ----------
