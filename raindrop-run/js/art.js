@@ -37,7 +37,12 @@ window.ART = (function () {
   }
   // an empty spot: a dashed "set a piece here" outline, and now and then a crystal chip or a pebble or a drip mark
   function slot(v = 0) {
-    let s = tile(TILE, true) + `<rect x="-34" y="-35" width="68" height="64" rx="10" fill="none" stroke="#6f8cc4" stroke-width="2.2" stroke-dasharray="6 7" stroke-linecap="round"/>`;
+    // (2026-12-31: a hollow carved into the stone, in place of the old dashed outline: a darker socket with a shadow
+    // under its top edge and a lit lip along its bottom, so it reads as "a piece sits in here")
+    let s = tile(TILE, true) + `<rect x="-33" y="-34" width="66" height="62" rx="11" fill="#30477a"/>` +
+      `<path d="M-33 -23V-23Q-33 -34 -22 -34H22Q33 -34 33 -23" fill="none" stroke="#24375f" stroke-width="5" stroke-linecap="round"/>` +
+      `<path d="M-27 28H27" stroke="#5d79b0" stroke-width="3" stroke-linecap="round"/>` +
+      `<rect x="-33" y="-34" width="66" height="62" rx="11" fill="none" stroke="#24375f" stroke-width="1.6"/>`;
     const dv = Math.imul(Math.abs(v | 0) + 11, 2654435761) >>> 0;
     // a tiny crystal glint in a corner (lilac or gold, never blue, so it is never read as a drip)
     if (dv % 5 === 2) { const [x, y] = [[27, -27], [-27, 25], [27, 24], [-27, -27]][(dv >>> 3) % 4]; s += `<path transform="translate(${x} ${y})" d="M0 -10Q1.6 -1.6 10 0Q1.6 1.6 0 10Q-1.6 1.6 -10 0Q-1.6 -1.6 0 -10Z" fill="${(dv >>> 6) % 2 ? "#c8b6f2" : "#ffd27a"}" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>`; }
