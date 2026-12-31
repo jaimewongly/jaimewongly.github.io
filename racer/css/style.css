@@ -104,6 +104,16 @@ body[data-device="desk"] .touch-only { display: none; }
 body:not([data-steer="tilt"]) .tilt-only { display: none; }
 
 .menu-card { width: min(760px, 100%); }
+/* iPad: the driver picker floats over the start line, a size up (js/game.js padGrid; iPad wave 1, 2026-12-31) */
+body.pad-grid #menu { background: rgba(255, 246, 230, .15); }
+body.pad-grid .menu-card { zoom: 1.28; width: min(760px, 100%); }
+@media (orientation: portrait) {
+  body.pad-grid .menu-card { zoom: 1.32; width: 560px; margin: 125px auto auto; }
+  body.pad-grid .menu-body { flex-direction: column; align-items: stretch; }
+  body.pad-grid .kartcol { flex-basis: auto; display: grid; grid-template-columns: 130px 1fr; column-gap: 14px; align-items: center; }
+  body.pad-grid .kartcol > * { grid-column: 2; }
+  body.pad-grid #preview { grid-column: 1; grid-row: 1 / span 4; }
+}
 .menu-head { display: flex; align-items: center; gap: 10px; }
 .menu-head h1 { flex: 1; margin: 0; text-align: center; font-size: 30px; font-weight: 600; }
 .menu-head h1 small { font-size: 13px; font-weight: 500; opacity: .7; display: block; margin-top: -4px; }
