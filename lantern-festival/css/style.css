@@ -300,6 +300,9 @@ body[data-theme="manor"] .howdots i.on { background: #2c5a6a; }
 .room { position: fixed; left: 0; bottom: 0; width: 100%; pointer-events: none; z-index: 0; display: none; }
 body[data-theme="manor"] .room.fits { display: block; }
 body[data-theme="manor"] .app { position: relative; z-index: 1; }
+/* phones, the day look: the festival street (js/festscene.js) behind the board */
+html.lf-phone .room.fits { display: block; }
+html.lf-phone .app { z-index: 1; }
 .room .mhalo { opacity: 0; transition: opacity .8s ease; }
 .room .mglow { opacity: 0; transition: opacity .8s ease; }
 .room .mface { transition: fill .8s ease; }

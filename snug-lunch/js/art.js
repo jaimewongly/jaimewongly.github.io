@@ -265,91 +265,151 @@ window.ART = (() => {
     for (let i = 0; i < ny; i++) d += `q-9 ${fx(-sy / 2)} 0 ${fx(-sy)}`;
     return d + "Z";
   }
-  // returns { inner, gx, gy, w, h }: the frame drawing in its own units, the grid's top-left at (gx, gy)
+  // returns { inner, gx, gy, w, h, bh }: the frame drawing in its own units, the grid's top-left at (gx, gy); bh is the
+  // box body's height (anything below it, like the bento's chopsticks, lies on the table)
+  // The glow-up (2026-12-31): each box in its own material, with a shade side (bottom and right), a lit edge (top and
+  // left) and a detail or two on the rim. Texture stays on the rim, never in the squares the foods go in.
   function frameArt(pack, cols, rows, liner) {
     const cw = cols * 100, ch = rows * 100, FW = 7;
     let o = "", M, W, H;
-    if (pack === "bento") {
+    // the body: the shade colour, the main colour over it (short by t on the right and bottom), the outline on top
+    const body = (r, fill, shade, t = 20) => R_(4, 4, W - 8, H - 8, r, shade, 0) + R_(4, 4, W - 8 - t, H - 8 - t, r, fill, 0);
+    const edge = (r) => R_(4, 4, W - 8, H - 8, r, "none", FW);
+    // the lit edge: a short bright stroke round the top-left corner, then a dot
+    const lit = (r, c, i = 24, sw = 6) => `<path d="M${i} ${fx(Math.min(r + 70, H * .32))} V${fx(r * .7 + i)} Q${i} ${i} ${fx(r * .7 + i)} ${i} H${fx(Math.min(W * .42, 170))}" fill="none" stroke="${c}" stroke-width="${sw}"/>` + C_(Math.min(W * .42, 170) + 22, i, sw * .62, c);
+    const liner0 = (fill, pad, rx, extra = "") => liner ? liner(M, fill, pad, rx) : R_(M - pad, M - pad, cw + 2 * pad, ch + 2 * pad, rx, fill) + extra;
+    const flower5 = (cx, cy, r, fill, mid, sw = 1.6) => [0, 72, 144, 216, 288].map((a) => { const t = (a - 90) * Math.PI / 180, x = cx + Math.cos(t) * r, y = cy + Math.sin(t) * r;
+      return `<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(r * .74)}" ry="${fx(r * .56)}" transform="rotate(${a} ${fx(x)} ${fx(y)})" fill="${fill}" stroke="${O}" stroke-width="${sw}"/>`; }).join("") + C_(cx, cy, r * .38, mid);
+    if (pack === "bento") {   // red lacquer, a gold inner rim, a gold sakura sprig, a worn chip; chopsticks on a mint rest
       M = 46; W = cw + 2 * M; H = ch + 2 * M;
-      o = R_(4, 4, W - 8, H - 8, 44, "#d9574c", FW) + R_(15, 15, W - 30, H - 30, 34, "none", 4, "#ee8a80");
-      o += liner ? liner(M, "#fff1d6", 12, 22) : R_(M - 12, M - 12, cw + 24, ch + 24, 22, "#fff1d6");
-      const bx = W - 62, by = H - 20;
-      for (let k = 0; k < 5; k++) { const a = (-90 + 72 * k) * Math.PI / 180; o += C_(bx + 7.5 * Math.cos(a), by + 7.5 * Math.sin(a), 5.6, "#ffd3dc"); }
-      o += C_(bx, by, 3.4, "#ffd466");
-      const y = H + 12;
-      o += R_(70, y + 4, W - 110, 11, 5.5, "#e8b77e") + R_(70, y + 24, W - 110, 11, 5.5, "#e8b77e") + R_(40, y - 4, 44, 48, 16, "#8fd3bd");
+      o = body(44, "#d9574c", "#b9463d", 22) + lit(44, "#ef8a7f", 24, 7) + edge(44);
+      // the gold rim, its shade along the bottom and its light round the top-left
+      o += liner ? R_(25, 25, W - 50, H - 50, 30, "none", 5, "#e8c069") : R_(25, 25, W - 50, H - 50, 30, "#e8c069", 3.4);
+      o += `<path d="M30 ${H - 92} V${H - 52} Q30 ${H - 30} 52 ${H - 30} H${W - 52} Q${W - 30} ${H - 30} ${W - 30} ${H - 52} V${H - 92}" fill="none" stroke="#c99a3e" stroke-width="5"/>`;
+      o += `<path d="M34 70 V58 Q34 34 58 34" fill="none" stroke="#f6dc98" stroke-width="3"/>`;
+      o += liner0("#fff1d6", 12, 22, `<path d="M${M - 8} ${M + 6} Q${M - 8} ${M - 8} ${M + 6} ${M - 8} H${W - M - 6} Q${W - M + 8} ${M - 8} ${W - M + 8} ${M + 6}" fill="none" stroke="#f4dcb6" stroke-width="7"/>`);
+      // maki-e: a gold sakura sprig on the bottom-right of the lacquer
+      o += `<path d="M${W - 92} ${H - 14} q14 -4 30 -14 q10 -7 22 -8" fill="none" stroke="#c99a3e" stroke-width="2.6"/>` + flower5(W - 62, H - 26, 6.4, "#f3d27e", "#e98b80") + flower5(W - 40, H - 35, 4.6, "#f3d27e", "#e98b80");
+      // wear: a little chip on the bottom-left corner (the dark undercoat), and a rubbed spot of the gold rim
+      o += `<path d="M14 ${H - 62} q6 -2 8 4 q-4 4 -9 1z" fill="#7c3a30"/><path d="M60 ${H - 28} h18" stroke="#f6dc98" stroke-width="2.4"/>`;
+      // the chopsticks: red lacquer handles with a gold band and wood tips, the tips on a little mint ceramic rest
+      const len = W - 84, tilt = (d) => fx(d * 300 / Math.max(300, len));
+      const stick = (y, d) => `<g transform="rotate(${tilt(d)} 60 ${y})">` +
+        `<path d="M44 ${y - 6} L${W - 40} ${y - 2.2} Q${W - 36} ${y} ${W - 40} ${y + 2.2} L44 ${y + 6} Q38 ${y} 44 ${y - 6}Z" fill="#e6b47c" stroke="${O}" stroke-width="4"/>` +
+        `<path d="M44 ${y - 6} L170 ${y - 4.4} L170 ${y + 4.4} L44 ${y + 6} Q38 ${y} 44 ${y - 6}Z" fill="#d9574c" stroke="${O}" stroke-width="4"/>` +
+        `<path d="M150 ${y - 4.6} v9.2" stroke="#e8c069" stroke-width="6"/><path d="M54 ${y - 2.4} H140" stroke="#ef8a7f" stroke-width="2.4"/>` +
+        `<path d="M190 ${y - 1.4} H${W - 92}" stroke="#f3d3a6" stroke-width="2"/></g>`;
+      const rx = W - 108, ry = H;
+      o += R_(rx + 6, ry + 6, 34, 50, 16, "#7a4e32", 0, O, ' opacity=".14"');
+      o += R_(rx, ry, 32, 50, 15, "#8fd3bd", 4) + `<path d="M${rx + 24} ${ry + 8} Q${rx + 27} ${ry + 25} ${rx + 24} ${ry + 42}" fill="none" stroke="#6fb8a2" stroke-width="5"/>` +
+        `<path d="M${rx + 7} ${ry + 10} Q${rx + 5} ${ry + 18} ${rx + 7} ${ry + 26}" fill="none" stroke="#c6efe2" stroke-width="3"/>` +
+        [0, 72, 144, 216, 288].map((a) => { const t = (a - 90) * Math.PI / 180; return C_(rx + 16 + Math.cos(t) * 3.4, ry + 41 + Math.sin(t) * 3.4, 2.6, "#f6c9c2"); }).join("") + C_(rx + 16, ry + 41, 1.4, "#e8c069");
+      o += stick(H + 34, -1.2) + stick(H + 20, -2.6);
       H += 64;
-    } else if (pack === "comfort") {
+      return { inner: `<g stroke-linejoin="round" stroke-linecap="round">${o}</g>`, gx: M, gy: M, w: W, h: H, bh: H - 64 };
+    } else if (pack === "comfort") {   // a mint melamine diner tray: hand holes, a chrome glint, little atomic sparkles
       M = 58; W = cw + 2 * M; H = ch + 2 * M;
-      o = R_(4, 4, W - 8, H - 8, 50, "#8fd3bd", FW) + R_(17, 17, W - 34, H - 34, 38, "none", 4, "#72bea5");
-      for (const x of [24, W - 24 - 14]) o += R_(x, H / 2 - 44, 14, 88, 7, "#72bea5", 0);
-      o += liner ? liner(M, "#fffaf3", 14, 12) : R_(M - 14, M - 14, cw + 28, ch + 28, 12, "#fffaf3") + R_(M - 6, M - 6, cw + 12, ch + 12, 6, "none", 3, "#f6c9c2");
-    } else if (pack === "fair") {
+      o = body(50, "#8fd3bd", "#6fbea5") + lit(50, "#bfeadb") + edge(50) + R_(17, 17, W - 34, H - 34, 38, "none", 4, "#72bea5");
+      for (const x of [24, W - 24 - 14]) o += R_(x, H / 2 - 44, 14, 88, 7, "#4f9a84", 3) + R_(x + 3, H / 2 - 38, 4, 30, 2, "#3f8571", 0);
+      const spark = (x, y, r, c) => `<path d="M${x} ${y - r} Q${x + r * .2} ${y - r * .2} ${x + r} ${y} Q${x + r * .2} ${y + r * .2} ${x} ${y + r} Q${x - r * .2} ${y + r * .2} ${x - r} ${y} Q${x - r * .2} ${y - r * .2} ${x} ${y - r}Z" fill="${c}"/>`;
+      for (const [x, y, r] of [[W / 2 - 34, 33, 9], [W / 2, 30, 6], [W / 2 + 30, 34, 8], [W / 2 - 22, H - 34, 7], [W / 2 + 18, H - 32, 9]]) o += spark(Math.round(x), Math.round(y), r, "#fffaf3");
+      o += liner0("#fffaf3", 14, 12, R_(M - 6, M - 6, cw + 12, ch + 12, 6, "none", 3, "#f6c9c2"));
+    } else if (pack === "fair") {   // a kraft snack tray: folded corners, stamped stars, a ticket tucked in one corner
       M = 54; W = cw + 2 * M; H = ch + 2 * M;
-      o = R_(4, 4, W - 8, H - 8, 26, "#e3bd8a", FW);
-      o += `<path d="M8 8L${M - 16} ${M - 16}M${W - 8} 8L${W - M + 16} ${M - 16}M8 ${H - 8}L${M - 16} ${H - M + 16}M${W - 8} ${H - 8}L${W - M + 16} ${H - M + 16}" fill="none" stroke="#c99560" stroke-width="3"/>`;
+      o = body(26, "#e3bd8a", "#c99d68") + lit(26, "#f2d6ac", 22, 5);
+      // the folded corners, each a darker flap
+      for (const [x, y, sx, sy] of [[8, 8, 1, 1], [W - 8, 8, -1, 1], [8, H - 8, 1, -1], [W - 8, H - 8, -1, -1]]) o += `<path d="M${x} ${y} L${x + sx * (M - 16)} ${y + sy * (M - 16)} L${x + sx * (M - 16)} ${y + sy * 14} Z" fill="#d4a874"/>`;
+      o += edge(26);
+      o += `<path d="M8 8L${M - 16} ${M - 16}M${W - 8} 8L${W - M + 16} ${M - 16}M8 ${H - 8}L${M - 16} ${H - M + 16}M${W - 8} ${H - 8}L${W - M + 16} ${H - M + 16}" fill="none" stroke="#a97a48" stroke-width="3"/>`;
       o += liner ? liner(M, "#fffaf3", 16, 8) : `<path d="${scallop(M - 16, M - 16, W - M + 16, H - M + 16, 30)}" fill="#fffaf3" stroke="${O}" stroke-width="4.5"/>`;
-      [["#ee6c5e", W / 2 - 40], ["#ffd466", W / 2], ["#8fd3bd", W / 2 + 40]].forEach(([c, x]) => { o += `<path d="${star(x, 20, 10.5, 5.2)}" fill="${c}"/>`; });
-    } else if (pack === "kbbq") {   // an old-school steel lunch tin, with a spoon and chopsticks below
+      [["#ee6c5e", W / 2 - 40], ["#ffd466", W / 2], ["#8fd3bd", W / 2 + 40]].forEach(([c, x]) => { o += `<path d="${star(x, 22, 11.5, 5.6)}" fill="${c}" stroke="${O}" stroke-width="2"/>`; });
+      // a ride ticket tucked under the bottom-left corner
+      o += `<g transform="rotate(-14 52 ${H - 26})"><path d="M26 ${H - 38} h52 a5 5 0 0 0 0 10 v4 a5 5 0 0 0 0 10 h-52 a5 5 0 0 0 0 -10 v-4 a5 5 0 0 0 0 -10z" fill="#ee6c5e" stroke="${O}" stroke-width="3"/>` +
+        `<path d="M38 ${H - 31} v16" stroke="#f6a79c" stroke-width="2.4" stroke-dasharray="3 3"/><path d="${star(60, H - 23, 7, 3.4)}" fill="#ffd466"/></g>`;
+    } else if (pack === "kbbq") {   // an old-school steel lunch tin: latches, a glint, a spoon and chopsticks below
       M = 52; W = cw + 2 * M; H = ch + 2 * M;
-      o = R_(4, 4, W - 8, H - 8, 40, "#d9d6df", FW) + R_(15, 15, W - 30, H - 30, 30, "none", 4, "#f1eff5") + R_(24, 24, W - 48, H - 48, 24, "none", 3, "#bdb9c6");
-      o += liner ? liner(M, "#fff6e6", 12, 18) : R_(M - 12, M - 12, cw + 24, ch + 24, 18, "#fff6e6");
+      o = body(40, "#d9d6df", "#b4b0be") + lit(40, "#f4f3f8", 22, 6) + edge(40) + R_(24, 24, W - 48, H - 48, 24, "none", 3, "#bdb9c6");
+      for (const x of [3, W - 15]) o += R_(x, H / 2 - 24, 12, 48, 5, "#bdb9c6", 3.4) + R_(x + 3, H / 2 - 18, 3, 20, 1.5, "#eceaf0", 0);
+      o += `<path d="M${W - 70} 30 l22 0 M${W - 58} 40 l14 0" stroke="#f4f3f8" stroke-width="4"/>`;
+      o += liner0("#fff6e6", 12, 18);
+      const bh = H;
       if (UTENSILS === "a") {
         // a little place setting below the tin: a spoon (head and handle one piece, on a slight tilt), a gap, then
-        // a pair of chopsticks on a slight tilt the other way. Nothing touches.
-        const y = H + 30, sp = `<g transform="rotate(-5 70 ${fx(y)})"><rect x="88" y="${fx(y - 4.5)}" width="${fx(Math.min(150, W * 0.3))}" height="9" rx="4.5" fill="#d9d6df" stroke="${O}" stroke-width="4.5"/>` +
-          `<ellipse cx="66" cy="${fx(y)}" rx="27" ry="17" fill="#d9d6df" stroke="${O}" stroke-width="4.5"/><ellipse cx="64" cy="${fx(y - 1)}" rx="16" ry="9" fill="#efedf3"/></g>`;
-        const c0 = 88 + Math.min(150, W * 0.3) + 34, cl = W - 26 - c0;
-        const ch2 = `<g transform="rotate(3 ${fx(c0)} ${fx(y)})"><rect x="${fx(c0)}" y="${fx(y - 12)}" width="${fx(cl)}" height="8" rx="4" fill="#d9d6df" stroke="${O}" stroke-width="4.5"/>` +
-          `<rect x="${fx(c0)}" y="${fx(y + 4)}" width="${fx(cl)}" height="8" rx="4" fill="#d9d6df" stroke="${O}" stroke-width="4.5"/></g>`;
-        o += sp + ch2;
+        // a pair of chopsticks on a slight tilt the other way. Nothing touches. Each lies on its own flat shadow.
+        const y = H + 30, hl = Math.min(150, W * 0.3);
+        const sp = (dx, dy, sh) => `<g transform="translate(${dx} ${dy}) rotate(-5 70 ${fx(y)})"${sh ? ' opacity=".14"' : ""}><rect x="88" y="${fx(y - 4.5)}" width="${fx(hl)}" height="9" rx="4.5" fill="${sh ? O : "#d9d6df"}"${sh ? "" : ` stroke="${O}" stroke-width="4.5"`}/>` +
+          `<ellipse cx="66" cy="${fx(y)}" rx="27" ry="17" fill="${sh ? O : "#d9d6df"}"${sh ? "" : ` stroke="${O}" stroke-width="4.5"`}/>${sh ? "" : `<ellipse cx="64" cy="${fx(y - 1)}" rx="16" ry="9" fill="#efedf3"/>`}</g>`;
+        const c0 = 88 + hl + 34, cl = W - 26 - c0;
+        const cs = (dx, dy, sh) => `<g transform="translate(${dx} ${dy}) rotate(3 ${fx(c0)} ${fx(y)})"${sh ? ' opacity=".14"' : ""}>` + [y - 12, y + 4].map((yy) => `<rect x="${fx(c0)}" y="${fx(yy)}" width="${fx(cl)}" height="8" rx="4" fill="${sh ? O : "#d9d6df"}"${sh ? "" : ` stroke="${O}" stroke-width="4.5"`}/>`).join("") + `</g>`;
+        o += sp(4, 5, true) + cs(4, 5, true) + sp(0, 0) + cs(0, 0);
         H += 66;
       }
-    } else if (pack === "dimsum") {   // a bamboo steamer tray: woven rim, a paper liner with little steam holes
+      return { inner: `<g stroke-linejoin="round" stroke-linecap="round">${o}</g>`, gx: M, gy: M, w: W, h: H, bh };
+    } else if (pack === "dimsum") {   // a bamboo steamer tray: a cane ring lashed at intervals, a plain paper liner
       M = 56; W = cw + 2 * M; H = ch + 2 * M;
-      o = R_(4, 4, W - 8, H - 8, 40, "#e3c08a", FW) + R_(17, 17, W - 34, H - 34, 30, "none", 4, "#f0d6a8");
-      o += R_(27, 27, W - 54, H - 54, 22, "none", 3.5, "#c99560", ' stroke-dasharray="14 10"');
-      o += liner ? liner(M, "#fff6e2", 14, 16) : R_(M - 14, M - 14, cw + 28, ch + 28, 16, "#fff6e2");
-      if (!liner) for (let y = M + 20; y < M + ch; y += 50) for (let x = M + 20 + (((y - M) / 50) % 2) * 25; x < M + cw; x += 50) o += C_(x, y, 2.6, "#efdfbf");
-    } else if (pack === "taco") {   // a painted terracotta tray, little tile flowers round the rim
+      o = body(40, "#e3c08a", "#c99d63") + lit(40, "#f3dcb2", 22, 6) + edge(40) + R_(17, 17, W - 34, H - 34, 30, "none", 4, "#f0d6a8");
+      o += R_(27, 27, W - 54, H - 54, 22, "none", 4.5, "#b9874e");
+      const lash = (x, y, v) => v ? R_(x - 4, y - 9, 8, 18, 3, "#9c6c3c", 0) + `<path d="M${x - 4} ${y - 3} h8 M${x - 4} ${y + 3} h8" stroke="#c99560" stroke-width="1.6"/>`
+        : R_(x - 9, y - 4, 18, 8, 3, "#9c6c3c", 0) + `<path d="M${x - 3} ${y - 4} v8 M${x + 3} ${y - 4} v8" stroke="#c99560" stroke-width="1.6"/>`;
+      const nx = Math.max(2, Math.round((W - 120) / 110)), ny = Math.max(2, Math.round((H - 120) / 110));
+      for (let k = 0; k <= nx; k++) { const x = 60 + (W - 120) * k / nx; o += lash(Math.round(x), 27, true) + lash(Math.round(x), H - 27, true); }
+      for (let k = 1; k < ny; k++) { const y = 60 + (H - 120) * k / ny; o += lash(27, Math.round(y), false) + lash(W - 27, Math.round(y), false); }
+      o += liner0("#fff6e2", 14, 16);
+    } else if (pack === "taco") {   // a painted terracotta tray: tile flowers round the rim, a big tile at each corner
       M = 54; W = cw + 2 * M; H = ch + 2 * M;
-      o = R_(4, 4, W - 8, H - 8, 34, "#e07a52", FW) + R_(16, 16, W - 32, H - 32, 26, "none", 4, "#f2a07f");
+      o = body(34, "#e07a52", "#c4603c") + lit(34, "#f2a07f", 22, 6) + edge(34);
       const flower = (cx, cy, c) => { let g = ""; for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; g += C_(cx + 5.5 * Math.cos(a), cy + 5.5 * Math.sin(a), 4, c); } return g + C_(cx, cy, 2.6, "#fffaf3"); };
-      const n = Math.max(2, Math.round((W - 120) / 90));
-      for (let k = 0; k <= n; k++) { const x = 60 + (W - 120) * k / n, c = k % 2 ? "#8fd3bd" : "#ffd466"; o += flower(x, 29, c) + flower(x, H - 29, c); }
-      o += liner ? liner(M, "#fffaf3", 14, 12) : R_(M - 14, M - 14, cw + 28, ch + 28, 12, "#fffaf3") + R_(M - 6, M - 6, cw + 12, ch + 12, 6, "none", 3, "#ffd466", ' stroke-dasharray="10 9"');
-    } else if (pack === "viet") {   // a jade lacquer tray with a gold line and little gold lotus dots round the rim
+      const tile = (cx, cy) => R_(cx - 15, cy - 15, 30, 30, 5, "#fbeee0", 3) + [0, 1, 2, 3].map((k) => { const a = k * Math.PI / 2 + Math.PI / 4; return `<ellipse cx="${fx(cx + 6.5 * Math.cos(a))}" cy="${fx(cy + 6.5 * Math.sin(a))}" rx="5.6" ry="3.6" transform="rotate(${k * 90 + 45} ${fx(cx + 6.5 * Math.cos(a))} ${fx(cy + 6.5 * Math.sin(a))})" fill="#5b84b8"/>`; }).join("") + C_(cx, cy, 3.4, "#ffd466");
+      const n = Math.max(2, Math.round((W - 160) / 90));
+      for (let k = 0; k <= n; k++) { const x = 80 + (W - 160) * k / n, c = k % 2 ? "#8fd3bd" : "#ffd466"; o += flower(x, 29, c) + flower(x, H - 29, c); }
+      for (const [x, y] of [[29, 29], [W - 29, 29], [29, H - 29], [W - 29, H - 29]]) o += tile(x, y);
+      o += liner0("#fffaf3", 14, 12, R_(M - 6, M - 6, cw + 12, ch + 12, 6, "none", 3, "#ffd466", ' stroke-dasharray="10 9"'));
+    } else if (pack === "viet") {   // a jade lacquer tray: a gold line, gold lotus round the rim, pearl lotus at the corners
       M = 54; W = cw + 2 * M; H = ch + 2 * M;
-      o = R_(4, 4, W - 8, H - 8, 32, "#5f9a8a", FW) + R_(16, 16, W - 32, H - 32, 24, "none", 3.5, "#e8c060");
-      const lotus = (cx, cy) => { let g = ""; for (let k = 0; k < 3; k++) { const a = (-90 + (k - 1) * 40) * Math.PI / 180; g += `<ellipse cx="${fx(cx + 5 * Math.cos(a))}" cy="${fx(cy + 5 * Math.sin(a))}" rx="2.6" ry="5" transform="rotate(${(k - 1) * 40} ${fx(cx + 5 * Math.cos(a))} ${fx(cy + 5 * Math.sin(a))})" fill="#e8c060"/>`; } return g; };
-      const n = Math.max(2, Math.round((W - 120) / 100));
-      for (let k = 0; k <= n; k++) { const x = 60 + (W - 120) * k / n; o += lotus(x, 34) + lotus(x, H - 26); }
-      o += liner ? liner(M, "#fbf6ea", 14, 14) : R_(M - 14, M - 14, cw + 28, ch + 28, 14, "#fbf6ea");
-    } else if (pack === "italian") {   // a lemon-yellow majolica platter: a blue line, little lemons round the rim
+      o = body(32, "#5f9a8a", "#4a8070") + lit(32, "#86bcae", 22, 6) + edge(32) + R_(16, 16, W - 32, H - 32, 24, "none", 3.5, "#e8c060");
+      const lotus = (cx, cy, c = "#e8c060", k0 = 1) => { let g = ""; for (let k = 0; k < 3; k++) { const a = (-90 + (k - 1) * 40) * Math.PI / 180; g += `<ellipse cx="${fx(cx + 5 * k0 * Math.cos(a))}" cy="${fx(cy + 5 * k0 * Math.sin(a))}" rx="${fx(2.6 * k0)}" ry="${fx(5 * k0)}" transform="rotate(${(k - 1) * 40} ${fx(cx + 5 * k0 * Math.cos(a))} ${fx(cy + 5 * k0 * Math.sin(a))})" fill="${c}"/>`; } return g; };
+      const n = Math.max(2, Math.round((W - 160) / 100));
+      for (let k = 0; k <= n; k++) { const x = 80 + (W - 160) * k / n; o += lotus(x, 34) + lotus(x, H - 26); }
+      for (const [x, y] of [[33, 36], [W - 33, 36], [33, H - 24], [W - 33, H - 24]]) o += lotus(x, y, "#f3ecdc", 1.7) + `<path d="M${fx(x - 9)} ${fx(y + 3)} H${fx(x + 9)}" stroke="#f3ecdc" stroke-width="2.4"/>`;
+      o += liner0("#fbf6ea", 14, 14);
+    } else if (pack === "italian") {   // a lemon-yellow majolica platter: a blue line, little lemons, a lemon branch at two corners
       M = 54; W = cw + 2 * M; H = ch + 2 * M;
-      o = R_(4, 4, W - 8, H - 8, 40, "#f2d488", FW) + R_(16, 16, W - 32, H - 32, 30, "none", 4, "#5b84b8");
-      const lem = (cx, cy) => `<ellipse cx="${fx(cx)}" cy="${fx(cy)}" rx="7" ry="5" fill="#ffd23a" stroke="${O}" stroke-width="2.4"/><ellipse cx="${fx(cx + 6)}" cy="${fx(cy - 5)}" rx="4" ry="2" transform="rotate(-30 ${fx(cx + 6)} ${fx(cy - 5)})" fill="#7cb862"/>`;
-      const n = Math.max(2, Math.round((W - 120) / 100));
-      for (let k = 0; k <= n; k++) { const x = 60 + (W - 120) * k / n; o += lem(x, 32) + lem(x, H - 30); }
-      o += liner ? liner(M, "#fffaf3", 14, 16) : R_(M - 14, M - 14, cw + 28, ch + 28, 16, "#fffaf3") + R_(M - 6, M - 6, cw + 12, ch + 12, 8, "none", 3, "#8fb8d8", ' stroke-dasharray="10 9"');
-    } else if (pack === "dessert") {   // a mint bakery box with a paper doily, little sprinkles round the rim
+      o = body(40, "#f2d488", "#ddb862") + lit(40, "#fae8b6", 22, 6) + edge(40) + R_(16, 16, W - 32, H - 32, 30, "none", 4, "#5b84b8");
+      const lem = (cx, cy, k = 1) => `<ellipse cx="${fx(cx)}" cy="${fx(cy)}" rx="${fx(7 * k)}" ry="${fx(5 * k)}" fill="#ffd23a" stroke="${O}" stroke-width="2.4"/><ellipse cx="${fx(cx + 6 * k)}" cy="${fx(cy - 5 * k)}" rx="${fx(4 * k)}" ry="${fx(2 * k)}" transform="rotate(-30 ${fx(cx + 6 * k)} ${fx(cy - 5 * k)})" fill="#7cb862"/>`;
+      const n = Math.max(2, Math.round((W - 200) / 100));
+      for (let k = 0; k <= n; k++) { const x = 100 + (W - 200) * k / n; o += lem(x, 32) + lem(x, H - 30); }
+      const branch = (x, y, s) => `<g transform="translate(${fx(x)} ${fx(y)}) scale(${s} 1)"><path d="M-18 6 Q0 0 18 -8" fill="none" stroke="#8a5a3a" stroke-width="2.6"/>` +
+        `<ellipse cx="-4" cy="-3" rx="8" ry="3.6" transform="rotate(-40 -4 -3)" fill="#7cb862" stroke="${O}" stroke-width="1.8"/><ellipse cx="12" cy="-12" rx="7" ry="3.2" transform="rotate(-10 12 -12)" fill="#5fa04e" stroke="${O}" stroke-width="1.8"/>` +
+        `<ellipse cx="6" cy="6" rx="8.4" ry="6" fill="#ffd23a" stroke="${O}" stroke-width="2.4"/><ellipse cx="4" cy="4" rx="3" ry="1.6" fill="#fff0a8"/></g>`;
+      o += branch(42, 40, 1) + branch(W - 42, H - 40, -1);
+      o += liner0("#fffaf3", 14, 16, R_(M - 6, M - 6, cw + 12, ch + 12, 8, "none", 3, "#8fb8d8", ' stroke-dasharray="10 9"'));
+    } else if (pack === "dessert") {   // a mint bakery box: folded corner tabs, a pink ribbon bow, sprinkles, a paper doily
       M = 54; W = cw + 2 * M; H = ch + 2 * M;
-      o = R_(4, 4, W - 8, H - 8, 30, "#9fd6c2", FW) + R_(16, 16, W - 32, H - 32, 22, "none", 4, "#c4e8da");
+      o = body(30, "#9fd6c2", "#7fbfa9") + lit(30, "#c4e8da", 22, 6) + edge(30);
+      for (const [x, y, sx, sy] of [[12, 12, 1, 1], [W - 12, 12, -1, 1], [12, H - 12, 1, -1], [W - 12, H - 12, -1, -1]]) o += `<path d="M${x + sx * 4} ${y + sy * 18} L${x + sx * 18} ${y + sy * 4}" stroke="#6fae98" stroke-width="3"/>`;
       const cols = ["#f6b8c4", "#ffd466", "#fffaf3", "#8fb8d8"], n = Math.max(3, Math.round((W - 100) / 44));
-      for (let k = 0; k <= n; k++) { const x = 50 + (W - 100) * k / n, c = cols[k % 4]; o += R_(x - 6, 30 - 2.5 + (k % 2) * 2, 12, 5, 2.5, c, 0, O, ` transform="rotate(${k % 2 ? 30 : -30} ${fx(x)} 30)"`) + R_(x - 6, H - 30 - 2.5 - (k % 2) * 2, 12, 5, 2.5, cols[(k + 2) % 4], 0, O, ` transform="rotate(${k % 2 ? -30 : 30} ${fx(x)} ${fx(H - 30)})"`); }
+      for (let k = 0; k <= n; k++) { const x = 50 + (W - 100) * k / n, c = cols[k % 4]; if (Math.abs(x - W / 2) < 40) continue; o += R_(x - 6, 30 - 2.5 + (k % 2) * 2, 12, 5, 2.5, c, 0, O, ` transform="rotate(${k % 2 ? 30 : -30} ${fx(x)} 30)"`) + R_(x - 6, H - 30 - 2.5 - (k % 2) * 2, 12, 5, 2.5, cols[(k + 2) % 4], 0, O, ` transform="rotate(${k % 2 ? -30 : 30} ${fx(x)} ${fx(H - 30)})"`); }
+      // the bow, on the top rim
+      const bx = W / 2;
+      o += `<path d="M${bx} 24 C${bx - 10} 8 ${bx - 34} 8 ${bx - 32} 24 C${bx - 30} 38 ${bx - 10} 32 ${bx} 24Z M${bx} 24 C${bx + 10} 8 ${bx + 34} 8 ${bx + 32} 24 C${bx + 30} 38 ${bx + 10} 32 ${bx} 24Z" fill="#f6b8c4" stroke="${O}" stroke-width="3"/>` +
+        `<path d="M${bx - 4} 28 L${bx - 14} 46 M${bx + 4} 28 L${bx + 14} 46" stroke="${O}" stroke-width="8"/><path d="M${bx - 4} 28 L${bx - 14} 46 M${bx + 4} 28 L${bx + 14} 46" stroke="#f6b8c4" stroke-width="3.6"/>` +
+        `<path d="M${bx - 26} 20 q6 -4 12 0 M${bx + 14} 20 q6 -4 12 0" fill="none" stroke="#fbd6de" stroke-width="2.4"/>` + R_(bx - 7, 17, 14, 14, 5, "#ee8fa3", 3);
       o += liner ? liner(M, "#fffaf3", 16, 8) : `<path d="${scallop(M - 16, M - 16, W - M + 16, H - M + 16, 30)}" fill="#fffaf3" stroke="${O}" stroke-width="4.5"/>`;
-    } else if (pack === "picnic") {   // a wicker basket lined with a cloth
+    } else if (pack === "picnic") {   // a wicker hamper: a bold weave on the rim, two leather straps, a cloth liner
       M = 60; W = cw + 2 * M; H = ch + 2 * M;
-      o = R_(4, 4, W - 8, H - 8, 38, "#dcab6a", FW) + R_(16, 16, W - 32, H - 32, 28, "none", 6, "#bf8a47", ' stroke-dasharray="20 13"');
-      o += R_(28, 28, W - 56, H - 56, 20, "none", 6, "#bf8a47", ' stroke-dasharray="20 13" stroke-dashoffset="16"');
-      o += liner ? liner(M, "#fffaf3", 16, 14) : R_(M - 16, M - 16, cw + 32, ch + 32, 14, "#fffaf3") + R_(M - 7, M - 7, cw + 14, ch + 14, 7, "none", 3, "#9bd583", ' stroke-dasharray="10 9"');
-    } else {   // breakfast: a wooden tray with a linen napkin
+      o = body(38, "#dcab6a", "#bf8a47") + lit(38, "#ecc488", 10, 4) + edge(38);
+      o += R_(16, 16, W - 32, H - 32, 28, "none", 7, "#b07a3c", ' stroke-dasharray="20 13"');
+      o += R_(28, 28, W - 56, H - 56, 20, "none", 7, "#b07a3c", ' stroke-dasharray="20 13" stroke-dashoffset="16"');
+      for (const x of [W * .28, W * .72]) o += R_(x - 10, -2, 20, M - 4, 4, "#a8693f", 3.4) + R_(x - 13, M - 26, 26, 18, 4, "none", 3.4, "#e8c069") + `<path d="M${fx(x)} ${M - 24} v14" stroke="#e8c069" stroke-width="3"/>`;
+      o += liner0("#fffaf3", 16, 14, R_(M - 7, M - 7, cw + 14, ch + 14, 7, "none", 3, "#9bd583", ' stroke-dasharray="10 9"'));
+    } else {   // breakfast: a wooden bed tray with hand holes, a little grain on the rim, a linen napkin
       M = 58; W = cw + 2 * M; H = ch + 2 * M;
-      o = R_(4, 4, W - 8, H - 8, 34, "#e8b77e", FW) + R_(17, 17, W - 34, H - 34, 24, "none", 4, "#c99560");
-      for (const x of [23, W - 23 - 15]) o += R_(x, H / 2 - 46, 15, 92, 7.5, "#c99560", 0);
-      o += liner ? liner(M, "#fffaf3", 14, 10) : R_(M - 14, M - 14, cw + 28, ch + 28, 10, "#fffaf3") + R_(M - 5, M - 5, cw + 10, ch + 10, 5, "none", 3, "#9cc9ea", ' stroke-dasharray="10 9"');
+      o = body(34, "#e8b77e", "#cf9d64") + lit(34, "#f6d3a6", 22, 6) + edge(34) + R_(17, 17, W - 34, H - 34, 24, "none", 4, "#c99560");
+      for (const x of [23, W - 23 - 15]) o += R_(x, H / 2 - 46, 15, 92, 7.5, "#a8754a", 3);
+      o += `<g fill="none" stroke="#d29f68" stroke-width="2.6"><path d="M${W * .3} 30 q${W * .1} -5 ${W * .22} 0"/><path d="M${W * .45} ${H - 30} q${W * .1} -5 ${W * .2} 0"/></g>`;
+      o += liner0("#fffaf3", 14, 10, R_(M - 5, M - 5, cw + 10, ch + 10, 5, "none", 3, "#9cc9ea", ' stroke-dasharray="10 9"'));
     }
-    return { inner: `<g stroke-linejoin="round" stroke-linecap="round">${o}</g>`, gx: M, gy: M, w: W, h: H };
+    return { inner: `<g stroke-linejoin="round" stroke-linecap="round">${o}</g>`, gx: M, gy: M, w: W, h: H, bh: H };
   }
   // the liner under an odd-shaped box's cells: each cell's square, widened by `pad` where it faces outside, joined into
   // one shape with one outline (drawn twice: the outline, then the fill over its inner half)
@@ -371,14 +431,13 @@ window.ART = (() => {
   const isRect = (b) => b.cells.size === b.w * b.h && new Set(b.region.values()).size === 1;
   function frameOf(level) {
     const b = level.box, pk = THEMES[level.pack] ? level.pack : "bento";
-    // (the lunch tin is always drawn here, so its utensils follow UTENSILS)
-    const F = isRect(b) && pk !== "kbbq" && FRAMES[pk] && FRAMES[pk][b.w + "x" + b.h];
+    const F = null;   // (since the 2026-12-31 glow-up every box is drawn here; the old drawn files in art/boxes are no longer used)
     if (F) return { inner: F.inner, vb: F.vb, gx: F.gx, gy: F.gy, w: F.vb[2], h: F.vb[3], file: true };
     const A = frameArt(pk, b.w, b.h, isRect(b) ? null : cellLiner(b));
     return Object.assign(A, { vb: [0, 0, A.w, A.h] });
   }
   // where the grid sits in the box picture, in 100 units a cell: the whole picture's box, with the grid at (0, 0)
-  function boxGeom(level) { const F = frameOf(level); return { x: -F.gx, y: -F.gy, w: F.w, h: F.h }; }
+  function boxGeom(level) { const F = frameOf(level); return { x: -F.gx, y: -F.gy, w: F.w, h: F.h, bh: F.bh || F.h }; }
   function box(level, opts) {
     opts = opts || {};
     const b = level.box, F = frameOf(level), T = THEMES[level.pack] || THEMES.bento;
@@ -400,7 +459,7 @@ window.ART = (() => {
       const t = PZ.turned(p.fp, p.r);
       foods += piece(p.food, p.fp, p.r, "bx-food").replace("<svg ", `<svg x="${p.x * 100}" y="${p.y * 100}" width="${t.w * 100}" height="${t.h * 100}" `);
     }
-    return `<svg class="${opts.cls || "box-art"}" viewBox="${-F.gx} ${-F.gy} ${F.w} ${F.h}" xmlns="http://www.w3.org/2000/svg" overflow="visible" aria-hidden="true">` +
+    return `<svg class="${opts.cls || "box-art"}" data-bh="${F.bh || F.h}" data-gy="${F.gy}" viewBox="${-F.gx} ${-F.gy} ${F.w} ${F.h}" xmlns="http://www.w3.org/2000/svg" overflow="visible" aria-hidden="true">` +
       `<g transform="translate(${-F.gx - F.vb[0]} ${-F.gy - F.vb[1]})">${inner}</g>` +
       (dots ? `<path d="${dots}" fill="none" stroke="${T.rimDeep}" stroke-width="3.5" stroke-dasharray="11 9" stroke-dashoffset="-4" stroke-linecap="round" opacity=".38"/>` : "") +
       (walls ? `<path d="${walls}" stroke="${O}" stroke-width="15" stroke-linecap="round" fill="none"/><path d="${walls}" stroke="${T.rim}" stroke-width="7" stroke-linecap="round" fill="none"/>` : "") +

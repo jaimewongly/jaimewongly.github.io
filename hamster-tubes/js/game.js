@@ -150,7 +150,8 @@
     const wrap = $("board-wrap"), cs = getComputedStyle($("board"));
     const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--gap")) || 2;
     const frame = 2 * (parseFloat(cs.paddingLeft) + 3);
-    const w = wrap.clientWidth - 6, h = wrap.clientHeight - 18;
+    const ws = getComputedStyle(wrap), padY = parseFloat(ws.paddingTop) + parseFloat(ws.paddingBottom);   // iPad upright keeps wall over the cage for the shelf
+    const w = wrap.clientWidth - 6, h = wrap.clientHeight - padY - 4;
     const fit = Math.min((w - frame - (BW - 1) * gap) / BW, (h - frame - (BH - 1) * gap) / BH);
     const cell = Math.floor(Math.max(20, Math.min(matchMedia("(min-width: 700px) and (min-height: 700px)").matches ? 150 : 80, fit)));   // 20: a 9×9 still fits a small phone without covering the buttons
     document.documentElement.style.setProperty("--cell", cell + "px");
