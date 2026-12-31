@@ -1,4 +1,4 @@
-// Sunny Stacks sounds: all made with the Web Audio API, no sound files.
+// Letter Links sounds: all made with the Web Audio API, no sound files.
 // Kept low and soft: wooden toks, a front-desk bell for words, a soft boop, a
 // wooden clock and a stamp-and-ding. Sound is on by default; the choice is saved.
 (function () {

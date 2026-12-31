@@ -1342,7 +1342,7 @@ const SWAPS_A = (() => {
       { id: "crossword", name: "Crossword cottage", tie: "Comfy Clues", draw: crosswordCottage },
       { id: "bookmobile", name: "Book bus", draw: bookmobile },
       { id: "tree", name: "Tree library", draw: treeLibrary },
-      { id: "blocks", name: "Letter blocks", tie: "Sunny Stacks", draw: letterBlocks },
+      { id: "blocks", name: "Letter blocks", tie: "Letter Links", draw: letterBlocks },
       { id: "kiosk", name: "Story kiosk", draw: storyKiosk },
       { id: "pencil", name: "Pencil post", draw: pencilPost },
       { id: "school", name: "Schoolhouse", tie: "Teatime Sums", draw: schoolhouse },

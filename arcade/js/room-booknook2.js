@@ -548,7 +548,7 @@
           `<circle cx="${X(4)}" cy="186" r="3.2" fill="#c9a050" ${LS(1.2)}/><path d="M${X(23)},188 V198" stroke="#b8643e" stroke-width="1.4"/><path d="M${X(21)},197 H${X(25)} L${X(25.6)},206 H${X(20.4)}Z" fill="#b8643e" ${LS(1.1)}/><path d="M${X(21)},199 H${X(25)}" stroke="#d4a843" stroke-width="1"/>`; }).join("");
     // the hanging plant from the beam, spilling down past the window
     s += R.refined.hangingBasket({ x: 132, y: 44, len: 90, top: 16 });
-    // the sill: Sunny Stacks' letter tiles, a mug left there, a tiny pot
+    // the sill: Letter Links' letter tiles, a mug left there, a tiny pot
     s += `<rect x="16" y="276" width="154" height="9" rx="2" fill="#d8a874" ${LS(1.8)}/><rect x="16" y="285" width="154" height="5" fill="#a8743f"/>`;
     ["R", "E", "A", "D"].forEach((L, i) => {
       const x = 70 + i * 16, rot = [-6, 4, -3, 6][i];

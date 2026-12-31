@@ -20,7 +20,7 @@
       me: { x: 96, feet: 414, h: 128 }, t: "The flower beds are full of words this week, all strung together through the tulips. I found four before lunch and had my sandwiches by the sunflowers." },
     { id: "post-chess-pals", f: "lion", g: ["chess-pals"], src: "game:chess-pals", title: "The Chess Garden", where: "at the chess table",
       me: { x: 96, feet: 414, h: 128 }, t: "A quiet game at the chess table with Daisy this morning. She opened with her knights, as a good cook starts with the onions. I let her win the second one, very gracefully." },
-    { id: "post-sunny-stacks", f: "lion", g: ["sunny-stacks"], src: "game:sunny-stacks", title: "Sunny Stacks", where: "in the sunny meadow",
+    { id: "post-sunny-stacks", f: "lion", g: ["sunny-stacks"], src: "game:sunny-stacks", title: "Letter Links", where: "in the sunny meadow",
       me: { x: 96, feet: 414, h: 128 }, t: "The word tiles were warm from the sun when I arrived, and I stacked them until tea. A good word is like a good sauce: it takes a little patience. A lovely spot." },
     { id: "post-carrot-patch", f: "daisy", g: ["carrot-patch"], src: "game:carrot-patch", title: "The Carrot Patch", where: "at the carrot patch",
       me: { x: 584, feet: 414, h: 128 }, t: "Back at the carrot patch, with the scarecrow keeping watch over the sunflowers. Dug up the fattest carrot of the year this morning. The moles say hello." },

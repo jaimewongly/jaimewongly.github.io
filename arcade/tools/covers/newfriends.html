@@ -29,7 +29,7 @@ const st = (fill, extra = "") => `fill="${fill}" stroke="${O}" stroke-width="${S
 
 // each prop function gets x(), y() (percent of the base width / height -> base pixels) and u() (percent of width)
 const PROPS = {
-  // Sunny Stacks: round glasses and an open storybook over the paw that held the chess piece
+  // Letter Links: round glasses and an open storybook over the paw that held the chess piece
   book_glasses: (x, y, u) => `
     <g ${st("none")}><circle cx="${x(36.1)}" cy="${y(37.9)}" r="${u(8.5)}"/><circle cx="${x(61.4)}" cy="${y(37.9)}" r="${u(8.5)}"/>
       <path d="M${x(44.6)} ${y(37.4)} Q${x(48.75)} ${y(35.4)} ${x(52.9)} ${y(37.4)}"/></g>
@@ -346,7 +346,7 @@ async function kitSvg(k) {
 }
 
 const ITEMS = [
-  ["Sunny Stacks", "Lion, round glasses and a storybook (approved)", "lion", "book_glasses"],
+  ["Letter Links", "Lion, round glasses and a storybook (approved)", "lion", "book_glasses"],
   ["Tiki Getaway", "Capy in the big tiki mask, tied on with straps", "kit", "tiki"],
   ["Wobble Rock", "Pip without the ball, a bigger stone stack (approved)", "kit", "stones"],
   ["Breezy Blimp", "Pepper, pilot goggles, belly", "kit", "goggles"],

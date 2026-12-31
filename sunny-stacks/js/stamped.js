@@ -1,4 +1,4 @@
-/* Sunny Stacks' win surprise: stamped! An ink pad slides up under the win card, a big wooden library
+/* Letter Links' win surprise: stamped! An ink pad slides up under the win card, a big wooden library
  * stamp drops onto it, swings up over the card and thumps down on the win sound's own thump. The card
  * squashes and springs back, and is left with a crooked red "WELL SPELLED!" mark beside Sunny.
  * Flat house style, drawn in code. It floats over the card and never catches a tap.

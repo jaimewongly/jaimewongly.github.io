@@ -1,4 +1,4 @@
-/* Sliding Vines win sound: "Trellis in Bloom". One build to one finale: a warm glass chord swells under it all, a
+/* Hedge Slide win sound: "Trellis in Bloom". One build to one finale: a warm glass chord swells under it all, a
  * rising bell for each row, a rustle and a plucked note for each vine as it blossoms, a sprinkle for the beam's buds,
  * bells climbing faster in the run-up, THE big chord as every row leaps, then a few falling bells as it settles.
  * WinSound.play(ctx, dest, gain, plan) plays it through WinFX (house/js/winfx.js) and returns WinFX's handle, whose
