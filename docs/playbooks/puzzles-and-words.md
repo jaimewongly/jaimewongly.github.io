@@ -5,7 +5,7 @@
 | Kind | Examples | Layout |
 |---|---|---|
 | **Generated** (the game makes its own boards) | Little Constellations (the pattern), Stained Glass, Yarn Paws, Little Lagoons | **Endless only.** Only difficulty and size pickers at the top, plus the usual round header buttons. No level list, no daily, no streaks |
-| **Hand-made sets** | the crosswords, Pixel Pals Picross, Four's Company, Marble Run, Wobble Rock | A numbered list; "Next puzzle" goes to the next unfinished one |
+| **Hand-made sets** | the crosswords, Pixel Pals Picross, Four's Company, Marble Machine, Wobble Rock | A numbered list; "Next puzzle" goes to the next unfinished one |
 
 Why endless-only: levels and dailies in a generated game feel like a made-up to-do list and crowd the top bar.
 Changing an old game to endless keeps its save keys, so nobody loses progress.
