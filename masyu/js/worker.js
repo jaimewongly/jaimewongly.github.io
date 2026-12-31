@@ -1,5 +1,5 @@
 // Makes puzzles off the main thread so the page never freezes while the solver checks them.
-importScripts("engine.js?v=20261221");
+importScripts("engine.js?v=20261231ng");
 self.onmessage = (e) => {
   const { id, n, diff, seed } = e.data;
   let p = null, s = seed;

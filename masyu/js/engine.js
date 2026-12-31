@@ -320,8 +320,10 @@
   const LEVELS = {
     // logic: how clever the solving must be; extra: share of the removable beads put back to make it gentler
     easy: { logic: 0, extra: 0.3 },
-    medium: { logic: 1, extra: 0.15 },
-    hard: { logic: 2, extra: 0 },
+    // (2026-12-31, no guessing: every level is solved by the rules alone, never "what if I drew this line";
+    // Medium and Hard are harder by having fewer beads. Before, most Medium/Hard boards needed what-if steps.)
+    medium: { logic: 0, extra: 0.12 },
+    hard: { logic: 0, extra: 0 },
   };
 
   // make one puzzle. Returns { n, beads, solution } or null if this loop didn't work out.
