@@ -949,22 +949,22 @@
     // laid again whenever a tip comes or goes)
     const hit = hitIn(busy), hitLow = hitIn(solid);
     const O = ART.O, big = w >= 700;
-    // the grotto (Drip Drop, 2026-12-31): a dark blue cave. Back: rock walls in two shades closing in from both sides,
+    // the grotto (Drip Drop, 2026-12-31): a dark cave, its outer rock a deep violet (depth pass: the blue board stands out from it). Back: rock walls in two shades closing in from both sides,
     // the cave roof with its stalactites, a few crystal glints. Middle: the cave floor at the board's foot, with
     // stalagmites, crystal clusters, cave mushrooms and a lantern or two with a warm pool of light. Flat fills only.
-    let s = `<rect width="${w}" height="${h}" fill="#1b2a4a"/>`;
+    let s = `<rect width="${w}" height="${h}" fill="#1c1830"/>`;
     // the far rock walls: two bumpy bands down each side, the nearer one outlined
     const wallBand = (side, reach, col, line) => {
       let d = side < 0 ? `M-10 -10` : `M${w + 10} -10`;
       for (let y = -10; y <= h + 40; y += 46) { const x = side < 0 ? reach * (0.55 + r() * 0.45) : w - reach * (0.55 + r() * 0.45); d += `L${x.toFixed(0)} ${y}`; }
       d += side < 0 ? `L-10 ${h + 40}Z` : `L${w + 10} ${h + 40}Z`;
-      return `<path d="${d}" fill="${col}"${line ? ` stroke="#14203a" stroke-width="2" stroke-linejoin="round"` : ""}/>`;
+      return `<path d="${d}" fill="${col}"${line ? ` stroke="#120f22" stroke-width="2" stroke-linejoin="round"` : ""}/>`;
     };
-    s += wallBand(-1, w * 0.3, "#22335a") + wallBand(1, w * 0.3, "#22335a") + wallBand(-1, w * 0.13, "#2c3d63", 1) + wallBand(1, w * 0.13, "#2c3d63", 1);
+    s += wallBand(-1, w * 0.3, "#28213f") + wallBand(1, w * 0.3, "#28213f") + wallBand(-1, w * 0.13, "#382d52", 1) + wallBand(1, w * 0.13, "#382d52", 1);
     // strata lines and crystal glints on the walls (small, flat, where nothing sits in front)
     for (let k = 0; k < Math.round(h / 34); k++) {
       const x = r() < 0.5 ? 4 + r() * w * 0.1 : w - 4 - r() * w * 0.1, y = r() * h;
-      s += `<path d="M${(x - 8).toFixed(0)} ${y.toFixed(0)}q8 -4 16 0" fill="none" stroke="#3a4b73" stroke-width="2" stroke-linecap="round"/>`;
+      s += `<path d="M${(x - 8).toFixed(0)} ${y.toFixed(0)}q8 -4 16 0" fill="none" stroke="#4a3d68" stroke-width="2" stroke-linecap="round"/>`;
     }
     // the sparkles (bigger, 2026-12-31: Jaime loves them): four-point stars in three sizes, a few with a tiny one beside
     const sparkle = (x, y, rr, col) => `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" d="M0 ${-rr}Q${(rr * 0.16).toFixed(1)} ${(-rr * 0.16).toFixed(1)} ${rr} 0Q${(rr * 0.16).toFixed(1)} ${(rr * 0.16).toFixed(1)} 0 ${rr}Q${(-rr * 0.16).toFixed(1)} ${(rr * 0.16).toFixed(1)} ${-rr} 0Q${(-rr * 0.16).toFixed(1)} ${(-rr * 0.16).toFixed(1)} 0 ${-rr}Z" fill="${col}"/>`;
@@ -981,11 +981,11 @@
       const rh = big ? 34 : 24;
       let d = `M-10 -10H${w + 10}V${rh}`;
       for (let x = w + 10; x > -10;) { const bw = 30 + r() * 40; d += `Q${(x - bw / 2).toFixed(0)} ${(rh + 8 + r() * 12).toFixed(0)} ${(x - bw).toFixed(0)} ${rh}`; x -= bw; }
-      s += `<path d="${d}Z" fill="#14203a"/>`;
+      s += `<path d="${d}Z" fill="#120f22"/>`;
       for (let k = 0, t = 0; k < Math.ceil(w / 70) && t < 200; t++) {
         const x = 10 + r() * (w - 20), len = (big ? 40 : 24) + r() * (big ? 50 : 34), wd = len * 0.32;
         if (hit(x - wd, 0, x + wd, rh + len, 6)) continue;
-        s += `<path d="M${(x - wd).toFixed(1)} ${rh - 6}L${x.toFixed(1)} ${(rh + len).toFixed(1)}L${(x + wd).toFixed(1)} ${rh - 6}Z" fill="#3a4b73" stroke="#14203a" stroke-width="2" stroke-linejoin="round"/><path d="M${(x - wd * 0.5).toFixed(1)} ${rh}L${(x - 1).toFixed(1)} ${(rh + len * 0.7).toFixed(1)}" stroke="#4d6190" stroke-width="2.4" stroke-linecap="round"/>`;
+        s += `<path d="M${(x - wd).toFixed(1)} ${rh - 6}L${x.toFixed(1)} ${(rh + len).toFixed(1)}L${(x + wd).toFixed(1)} ${rh - 6}Z" fill="#4a3d68" stroke="#120f22" stroke-width="2" stroke-linejoin="round"/><path d="M${(x - wd * 0.5).toFixed(1)} ${rh}L${(x - 1).toFixed(1)} ${(rh + len * 0.7).toFixed(1)}" stroke="#5d4f80" stroke-width="2.4" stroke-linecap="round"/>`;
         busy.push({ left: x - wd - 6, right: x + wd + 6, top: 0, bottom: rh + len + 6 }); k++;
       }
     }
@@ -993,16 +993,16 @@
     {
       let d = `M-10 ${h + 10}V${hz}`;
       for (let x = -10; x < w + 10;) { const bw = 24 + r() * 30; d += `Q${(x + bw / 2).toFixed(0)} ${(hz - 8 - r() * 8).toFixed(0)} ${(x + bw).toFixed(0)} ${hz}`; x += bw; }
-      s += `<path d="${d}V${h + 10}Z" fill="#2c3d63" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`;
-      s += `<path d="M-10 ${hz + 8}H${w + 10}" stroke="#3a4b73" stroke-width="3" stroke-linecap="round" opacity="0"/>`;
+      s += `<path d="${d}V${h + 10}Z" fill="#382d52" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`;
+      s += `<path d="M-10 ${hz + 8}H${w + 10}" stroke="#4a3d68" stroke-width="3" stroke-linecap="round" opacity="0"/>`;
       for (let k = 0; k < Math.ceil((w * (h - hz)) / 2600); k++) {
         const tx = r() * w, ty = hz + 10 + r() * (h - hz - 14);
         if (hitLow(tx - 6, ty - 4, tx + 6, ty + 4, 2)) continue;
-        s += `<ellipse cx="${tx.toFixed(0)}" cy="${ty.toFixed(0)}" rx="${(3 + r() * 3).toFixed(1)}" ry="2.4" fill="#3a4b73"/>`;
+        s += `<ellipse cx="${tx.toFixed(0)}" cy="${ty.toFixed(0)}" rx="${(3 + r() * 3).toFixed(1)}" ry="2.4" fill="#4a3d68"/>`;
       }
     }
     // stalagmites standing on the floor line, only where they are seen whole
-    const stalag = (x, y, k) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(2)})"><path d="M-16 0C-14 -14 -8 -34 -3 -52Q0 -56 3 -52C8 -34 14 -14 16 0Z" fill="#56688f" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/><path d="M-9 -4C-8 -16 -5 -30 -2 -44" fill="none" stroke="#7588b0" stroke-width="3.4" stroke-linecap="round"/><path d="M5 -14l3 4M2 -30l3 3" stroke="#3e4f78" stroke-width="2" stroke-linecap="round"/><path d="M8 0C9 -8 12 -14 14 -18C17 -12 20 -6 20 0Z" fill="#4d5f87" stroke="${O}" stroke-width="2" stroke-linejoin="round"/></g>`;
+    const stalag = (x, y, k) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(2)})"><path d="M-16 0C-14 -14 -8 -34 -3 -52Q0 -56 3 -52C8 -34 14 -14 16 0Z" fill="#6a5a8c" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/><path d="M-9 -4C-8 -16 -5 -30 -2 -44" fill="none" stroke="#8a7aae" stroke-width="3.4" stroke-linecap="round"/><path d="M5 -14l3 4M2 -30l3 3" stroke="#4d4070" stroke-width="2" stroke-linecap="round"/><path d="M8 0C9 -8 12 -14 14 -18C17 -12 20 -6 20 0Z" fill="#5f5080" stroke="${O}" stroke-width="2" stroke-linejoin="round"/></g>`;
     for (let t = 0, n = 0; t < 80 && n < Math.ceil(w / 160); t++) {
       const k = (side ? 1.3 : 1) * (0.8 + r() * 0.5), x = 20 + r() * (w - 40), y = hz + 2;
       if (hit(x - 18 * k, y - 58 * k, x + 22 * k, y, 12)) continue;
@@ -1010,7 +1010,7 @@
       busy.push({ left: x - 20 * k, right: x + 24 * k, top: y - 60 * k, bottom: y + 4 });
     }
     // the stepping stones (as before, now slate): from the pool's foot across the floor
-    const stone = (px, py, rx, ry, k) => `<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${["#56688f", "#4d5f87", "#5c6e96"][k % 3]}" stroke="${O}" stroke-width="2.4"/><path d="M${(px - rx * 0.5).toFixed(1)} ${(py - ry * 0.2).toFixed(1)}q${(rx * 0.3).toFixed(1)} ${(-ry * 0.45).toFixed(1)} ${(rx * 0.7).toFixed(1)} ${(-ry * 0.5).toFixed(1)}" fill="none" stroke="#7588b0" stroke-width="2.4" stroke-linecap="round"/>`;
+    const stone = (px, py, rx, ry, k) => `<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${["#6a5a8c", "#5f5080", "#726296"][k % 3]}" stroke="${O}" stroke-width="2.4"/><path d="M${(px - rx * 0.5).toFixed(1)} ${(py - ry * 0.2).toFixed(1)}q${(rx * 0.3).toFixed(1)} ${(-ry * 0.45).toFixed(1)} ${(rx * 0.7).toFixed(1)} ${(-ry * 0.5).toFixed(1)}" fill="none" stroke="#8a7aae" stroke-width="2.4" stroke-linecap="round"/>`;
     const vb = geo ? geo.vb.split(" ").map(Number) : [-22, 0, 544, 1], ux = br.width / vb[2];
     const bW = vb[2] + 2 * vb[0], pondL = br.left + (-6 - vb[0]) * ux, pondR = br.left + (bW + 6 - vb[0]) * ux;
     let pathFrom = br.left;
@@ -1041,7 +1041,7 @@
       const C = [["#8fe8f2", "#c8f4fa", "#5fbfd6"], ["#c8b6f2", "#e4dafa", "#9f8ad6"], ["#f4a6d0", "#fbd2e8", "#d67fae"]][v % 3];
       return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(2)})">` + [[-9, 22, -12], [0, 32, 0], [10, 18, 14]].map(([dx, hh, rot]) =>
         `<g transform="translate(${dx} 0) rotate(${rot})"><path d="M-5 0L-5 ${-hh + 6}L0 ${-hh}L5 ${-hh + 6}L5 0Z" fill="${C[0]}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><path d="M-5 ${-hh + 6}L0 ${-hh}V0H-5Z" fill="${C[1]}"/><path d="M5 ${-hh + 6}L0 ${-hh}V0H5Z" fill="${C[2]}"/><path d="M-5 0L-5 ${-hh + 6}L0 ${-hh}L5 ${-hh + 6}L5 0Z" fill="none" stroke="${O}" stroke-width="2" stroke-linejoin="round"/></g>`).join("") +
-        `<ellipse cx="0" cy="1" rx="17" ry="4" fill="#3a4b73" stroke="${O}" stroke-width="2"/></g>`;
+        `<ellipse cx="0" cy="1" rx="17" ry="4" fill="#4a3d68" stroke="${O}" stroke-width="2"/></g>`;
     };
     const mushrooms = (x, y, k) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(2)})"><path d="M-8 0V-12M7 0V-8" stroke="${O}" stroke-width="6" stroke-linecap="round"/><path d="M-8 0V-12M7 0V-8" stroke="#efe3cc" stroke-width="3" stroke-linecap="round"/>` +
       `<path d="M-19 -11Q-8 -28 3 -11Z" fill="#7fd0c6" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="-11" cy="-16" r="1.8" fill="#e4f8f4"/><circle cx="-4" cy="-19" r="1.5" fill="#e4f8f4"/>` +
@@ -1063,7 +1063,7 @@
     for (let k = 0, t = 0; k < Math.ceil(w / (big ? 260 : 330)) && t < 300; t++) {
       const kk = big ? 1.3 : 1, cx = 20 + r() * (w - 40), cy = 30 + r() * Math.max(0, Math.min(hz - 120, h * 0.4));
       if (hit(cx - 22 * kk, cy - 20 * kk, cx + 22 * kk, cy + 30 * kk, 14)) continue;
-      s += `<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(${kk})"><path d="M-16 -14H16L3 18Q0 22 -3 18Z" fill="#3a4b73" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/><path d="M-10 -12L-2 12" stroke="#4d6190" stroke-width="3" stroke-linecap="round"/><path d="M-22 -14H22" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>` +
+      s += `<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(${kk})"><path d="M-16 -14H16L3 18Q0 22 -3 18Z" fill="#4a3d68" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/><path d="M-10 -12L-2 12" stroke="#5d4f80" stroke-width="3" stroke-linecap="round"/><path d="M-22 -14H22" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>` +
         `<path d="M0 25C3 29 4 31 4 32.5A4 4 0 0 1 -4 32.5C-4 31 -3 29 0 25Z" fill="${ART.WATER}" stroke="${O}" stroke-width="1.6"/></g>`;
       busy.push({ left: cx - 40, right: cx + 40, top: cy - 30, bottom: cy + 44 }); k++;
     }

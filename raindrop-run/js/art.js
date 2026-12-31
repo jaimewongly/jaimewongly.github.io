@@ -12,7 +12,7 @@ window.ART = (function () {
   const f1 = (n) => Math.round(n * 10) / 10;
   const WATER = "#5fd3ee", WATER_D = "#2f9fc0", PUDDLE = "#9be6f5";
   // the cave: dark slate tiles with a deeper lip, set in darker rock
-  const BOARD = "#1d2b4c", TILE = "#33466e", TILE_LIP = "#26375c", TILE_FIX = "#2d3f66", TILE_FIX_LIP = "#22325a", TILE_LINE = "#465b8c";
+  const BOARD = "#22325a", TILE = "#3a5386", TILE_LIP = "#2b416c", TILE_FIX = "#34497a", TILE_FIX_LIP = "#283c66", TILE_LINE = "#5470a6";
   const LEAF = "#7cc46a", LEAF_D = "#5ea94f", LEAF_L = "#a6dc8c";
   // the cave flowers' crystal petals and their middles (four colours)
   const PETALS = [["#8fe8f2", "#ffe08a"], ["#f4a6d0", "#fff0c8"], ["#c8b6f2", "#ffe08a"], ["#ffd27a", "#fff3d6"]];
@@ -37,7 +37,7 @@ window.ART = (function () {
   }
   // an empty spot: a dashed "set a piece here" outline, and now and then a crystal chip or a pebble or a drip mark
   function slot(v = 0) {
-    let s = tile(TILE, true) + `<rect x="-34" y="-35" width="68" height="64" rx="10" fill="none" stroke="#5f78ab" stroke-width="2.2" stroke-dasharray="6 7" stroke-linecap="round"/>`;
+    let s = tile(TILE, true) + `<rect x="-34" y="-35" width="68" height="64" rx="10" fill="none" stroke="#6f8cc4" stroke-width="2.2" stroke-dasharray="6 7" stroke-linecap="round"/>`;
     const dv = Math.imul(Math.abs(v | 0) + 11, 2654435761) >>> 0;
     // a tiny crystal glint in a corner (lilac or gold, never blue, so it is never read as a drip)
     if (dv % 5 === 2) { const [x, y] = [[27, -27], [-27, 25], [27, 24], [-27, -27]][(dv >>> 3) % 4]; s += `<path transform="translate(${x} ${y})" d="M0 -10Q1.6 -1.6 10 0Q1.6 1.6 0 10Q-1.6 1.6 -10 0Q-1.6 -1.6 0 -10Z" fill="${(dv >>> 6) % 2 ? "#c8b6f2" : "#ffd27a"}" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>`; }
@@ -298,11 +298,11 @@ window.ART = (function () {
     const W = p.w * U, H = p.h * U, r = rngOf((p.seed | 0) + 17);
     let s = pond(p);
     s += `<rect x="-8" y="-8" width="${W + 16}" height="${H + 16}" rx="18" fill="${BOARD}" ${ol(3)}/>`;
-    for (let y = 1; y < p.h; y++) for (let x = 1; x < p.w; x++) if (r() < 0.5) s += `<circle cx="${x * U + (r() - 0.5) * 3}" cy="${y * U + (r() - 0.5) * 3}" r="2.6" fill="#2e3f66"/>`;
+    for (let y = 1; y < p.h; y++) for (let x = 1; x < p.w; x++) if (r() < 0.5) s += `<circle cx="${x * U + (r() - 0.5) * 3}" cy="${y * U + (r() - 0.5) * 3}" r="2.6" fill="#30477a"/>`;
     s += stones(W, H, r);
     return s;
   }
-  const STONE = [["#56688f", "#6f82ab"], ["#4d5f87", "#6578a2"], ["#5c6e96", "#7588b0"]];
+  const STONE = [["#6f86b6", "#8ea3cf"], ["#667db0", "#8399c8"], ["#7890bf", "#97abd6"]];
   // a frame of rough cave stones laid along the board's edge, a square stone at each corner, crystals between a few
   function stones(W, H, r) {
     const A = -19, B = 0, th = B - A;
@@ -313,7 +313,7 @@ window.ART = (function () {
       let q = `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="6" fill="${c}" ${ol(2.4)}/>`;
       q += hor ? `<path d="M${f1(x + 5)} ${f1(y + 4)}H${f1(x + w * 0.55)}" stroke="${l}" stroke-width="2.6" stroke-linecap="round"/>`
         : `<path d="M${f1(x + 4)} ${f1(y + 5)}V${f1(y + h * 0.55)}" stroke="${l}" stroke-width="2.6" stroke-linecap="round"/>`;
-      if (k % 4 === 1) q += hor ? `<circle cx="${f1(x + w * 0.78)}" cy="${f1(y + h * 0.6)}" r="1.6" fill="#3e4f78"/>` : `<circle cx="${f1(x + w * 0.6)}" cy="${f1(y + h * 0.75)}" r="1.6" fill="#3e4f78"/>`;
+      if (k % 4 === 1) q += hor ? `<circle cx="${f1(x + w * 0.78)}" cy="${f1(y + h * 0.6)}" r="1.6" fill="#4f6493"/>` : `<circle cx="${f1(x + w * 0.6)}" cy="${f1(y + h * 0.75)}" r="1.6" fill="#3e4f78"/>`;
       return q;
     };
     const run = (from, to, place) => {
