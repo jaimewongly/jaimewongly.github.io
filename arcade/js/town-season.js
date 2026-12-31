@@ -53,7 +53,7 @@
   const season = SEASONS.includes(q.get("season")) ? q.get("season") : seasonOf(now);
   // New Year's Eve (Jaime, 2026-12-30): all of Dec 31 to 2am on Jan 1 by the device's clock, the town sky is night for
   // the fireworks (js/town-nye.js). Test: ?nye=1 forces them on, ?nye=0 off.
-  const nyeAt = (d) => (d.getMonth() === 11 && d.getDate() === 31) || (d.getMonth() === 0 && d.getDate() === 1 && d.getHours() < 2);
+  const nyeAt = (d) => (d.getMonth() === 11 && d.getDate() === 31 && d.getHours() >= 17) || (d.getMonth() === 0 && d.getDate() === 1 && d.getHours() < 2);
   const nyeNow = q.get("nyeat") && !isNaN(new Date(q.get("nyeat"))) ? new Date(q.get("nyeat")) : now;   // ?nyeat=2026-12-31T20:00 a test clock
   const nye = q.get("nye") === "1" ? true : q.get("nye") === "0" ? false : nyeAt(nyeNow);
   const time = TIMES.includes(q.get("time")) ? q.get("time") : q.get("night") === "1" || nye ? "night" : timeOf(now, season);

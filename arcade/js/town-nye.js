@@ -1,5 +1,5 @@
 /* Cozy Arcade town: New Year's Eve fireworks (Jaime, 2026-12-30).
- * By the device's own clock, all of Dec 31 and on until 2am on Jan 1, every year: the town sky turns night
+ * By the device's own clock, from 5pm on Dec 31 (sunset; Jaime 2026-12-31) on until 2am on Jan 1, every year: the town sky turns night
  * (town-season.js S.nye) and gentle flat fireworks burst over the town, one or two at a time every few seconds.
  * A tap on empty sky launches one (with a soft "pof" if the town's sound is on). At midnight a bigger finale of about
  * 20 seconds, then back to the gentle pace; from midnight a small "Happy New Year!" banner hangs in the sky.
