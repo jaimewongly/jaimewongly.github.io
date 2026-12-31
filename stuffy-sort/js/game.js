@@ -29,23 +29,38 @@
   const HEART = (location.search.match(/[?&]heart=(\w+)/) || [])[1] || "two";
   const JAR_COOKIES = ["jamSwirl", "chocChip", "pbCross", "chocDip-scallop"];   // Jaime's four: they read as cookies at a glance
   const COOKIE_KEYS = JAR_COOKIES;
+  // the look (house theme toggle, 2026-12-31): "cute" is the bedtime bookcase, always the first visit; "attic" is the
+  // attic at midnight (js/attic.js). The last pick is kept in its own key; the puzzle and its save don't change.
+  const LOOK_KEY = "stuffy-sort-look";
+  let LOOK = (() => { try { return window.ATTIC && localStorage.getItem(LOOK_KEY) === "attic" ? "attic" : "cute"; } catch (e) { return "cute"; } })();
+  const ATT = () => LOOK === "attic";
   // one plushie: the baked drawing, its bow tie in the puzzle's colour, every id made unique for this copy
+  const BASE = {};
+  function plushBase(id) {
+    const k = LOOK + ":" + id;
+    if (!BASE[k]) {
+      // a bigger bow tie (Jaime: the colours were hard to see at shelf size); it grows from under the chin
+      let s = PLUSH[id].replace(/(<path d="M100,170 L78,157[\s\S]*?<circle cx="100" cy="170"[^>]*><\/circle>)/, '<g transform="translate(100 168) scale(1.32) translate(-100 -168)">$1</g>');
+      if (ATT()) s = ATTIC.spooky(s, id);   // worn: an X-stitched eye, a patch or stuffing, a pin or a loose thread
+      BASE[k] = s;
+    }
+    return BASE[k];
+  }
   function plushSvg(p) {
     const n = ++UID;
-    return PLUSH[p.id]
-      // a bigger bow tie (Jaime: the colours were hard to see at shelf size); it grows from under the chin
-      .replace(/(<path d="M100,170 L78,157[\s\S]*?<circle cx="100" cy="170"[^>]*><\/circle>)/, '<g transform="translate(100 168) scale(1.32) translate(-100 -168)">$1</g>')
+    return plushBase(p.id)
       .replace(/@BOW@/g, COL[p.tie])
       .replace(/id="([^"]+)"/g, `id="$1-s${n}"`).replace(/url\(#([^)]+)\)/g, `url(#$1-s${n})`).replace(/href="#([^"]+)"/g, `href="#$1-s${n}"`)
       .replace(/<svg /, '<svg aria-hidden="true" focusable="false" ');
   }
   // a ghost seat: a soft plushie-shaped space, no ears (Jaime's pick), dashed outer edge
-  const GHOST = (() => {
+  const GHOSTS = {};
+  const ghostSvg = () => GHOSTS[LOOK] || (GHOSTS[LOOK] = ((line, fill) => {
     const sh = [`<ellipse cx="100" cy="114" rx="68" ry="60"/>`, `<ellipse cx="54" cy="188" rx="15" ry="26" transform="rotate(28 54 188)"/>`,
       `<ellipse cx="146" cy="188" rx="15" ry="26" transform="rotate(-28 146 188)"/>`, `<ellipse cx="100" cy="202" rx="46" ry="42"/>`,
       `<circle cx="58" cy="238" r="17"/>`, `<circle cx="142" cy="238" r="17"/>`].join("");
-    return `<svg viewBox="${VB.join(" ")}" aria-hidden="true"><g class="gl" fill="none" stroke="${OAK.ghostLine}" stroke-width="9" stroke-dasharray="16 13" stroke-linecap="round">${sh}</g><g class="gf" fill="${OAK.ghostFill}">${sh}</g></svg>`;
-  })();
+    return `<svg viewBox="${VB.join(" ")}" aria-hidden="true"><g class="gl" fill="none" stroke="${line}" stroke-width="9" stroke-dasharray="16 13" stroke-linecap="round">${sh}</g><g class="gf" fill="${fill}">${sh}</g></svg>`;
+  })(ATT() ? "#6f6792" : OAK.ghostLine, ATT() ? "#463e60" : OAK.ghostFill));
 
   // rule chip icons (flat, outlined)
   const sv = (w, inner, h = 20) => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${inner}</svg>`;
@@ -138,11 +153,12 @@
     // on a wide screen (desktop) the toy bin stands beside the bookcase instead of under it, so everything can be bigger
     const SIDE = window.innerWidth >= 700 && window.innerWidth > window.innerHeight * 1.15;
     const perRow = SIDE ? 3 : N() <= 8 ? 4 : 6, binRows = Math.ceil(N() / perRow), BW = SIDE ? 72 : N() <= 8 ? 64 : 50, BH = (BW * VB[3]) / VB[2], bgpx = ((GROUND - VB[1]) / VB[3]) * BH;
-    const binGap = SIDE ? 12 : 8, binX = SIDE ? W + 10 : 10, binW = SIDE ? perRow * (BW + binGap) + 22 : W - 20;
+    const chair = ATT() && !SIDE;   // the attic: a rocking chair stands beside the trunk, so the trunk is a little narrower
+    const binGap = SIDE ? 12 : 8, binX = SIDE ? W + 10 : 10, binW = SIDE ? perRow * (BW + binGap) + 22 : W - 20 - (chair ? 52 : 0);
     const binTop = SIDE ? inTop : fb + (TREATS === "bin" ? 74 : 22), binRowH = Math.ceil(BH * 0.8) + 10, binH = binRows * binRowH + 18;
     const H = SIDE ? Math.max(fb + 14, binTop + binH + 6) : binTop + binH + 6, SW = SIDE ? binX + binW + 4 : W;
     const shelfY = (s) => { const rowTop = inTop + s * rowH; return { rowTop, faceY: rowTop + rowH - frontH - faceH }; };
-    L = { rows, PW, PH, gpx, faceH, frontH, rowH, ct, cb, inTop, panelBot, fb, perRow, binRows, BW, BH, bgpx, binTop, binRowH, binH, H, shelfY, SIDE, binX, binW, binGap, SW };
+    L = { rows, PW, PH, gpx, faceH, frontH, rowH, ct, cb, inTop, panelBot, fb, perRow, binRows, BW, BH, bgpx, binTop, binRowH, binH, H, shelfY, SIDE, binX, binW, binGap, SW, chair };
   }
   function seatXY(s, k) { const { faceY } = L.shelfY(s); const cx = x0 + SEATW * (k + 0.5); return { x: cx - L.PW / 2, y: faceY + 3 - L.gpx, w: L.PW, h: L.PH }; }
   function binXY(i) {
@@ -310,13 +326,13 @@
   let plEls = [], ghostEls = [], chipEls = [], numEls = [];
   function build() {
     layout();
-    stage.innerHTML = caseSvg() + (TREATS ? treatsSvg() : "");
+    stage.innerHTML = ATT() ? ATTIC.caseSvg(L, W, x0, x1) + ATTIC.nook(L, W) : caseSvg() + (TREATS ? treatsSvg() : "");
     stage.style.height = L.H + "px"; stage.style.width = L.SW + "px";
     plEls = []; ghostEls = []; chipEls = []; numEls = [];
     for (let s = 0; s < L.rows; s++) {
       ghostEls[s] = [];
       for (let k = 0; k < 4; k++) {
-        const g = document.createElement("button"); g.className = "ghost"; g.innerHTML = GHOST;
+        const g = document.createElement("button"); g.className = "ghost"; g.innerHTML = ghostSvg();
         g.setAttribute("aria-label", named(`Empty seat on shelf ${s + 1}`));
         const p = seatXY(s, k); Object.assign(g.style, { left: p.x + "px", top: p.y + "px", width: p.w + "px", height: p.h + "px" });
         g.addEventListener("click", () => { if (sel !== null) moveTo(sel, s, k); else say("Tap a plushie first, then tap a seat.", "tip"); });
@@ -333,7 +349,7 @@
       });
       stage.appendChild(pl);
     }
-    if (GLOW) { const b = ++BUILT; requestAnimationFrame(() => flourishes(b)); }
+    if (GLOW && !ATT()) { const b = ++BUILT; requestAnimationFrame(() => flourishes(b)); }
     puz.plushies.forEach((p, i) => {
       const el = document.createElement("div"); el.className = "pl"; el.tabIndex = 0; el.setAttribute("role", "button");
       el.innerHTML = plushSvg(p); el.dataset.i = i;
@@ -386,6 +402,19 @@
     stage.style.transform = `scale(${k})`;
     wrap.style.height = L.H * k + "px";
     stage.dataset.k = k;
+    drawRoom();
+  }
+  // the attic's room (wall, rafters, hanging lantern, floor) is one page-size picture behind everything
+  const roomEl = document.createElement("div"); roomEl.id = "room"; roomEl.setAttribute("aria-hidden", "true"); document.body.prepend(roomEl);
+  let roomKey = "";
+  function drawRoom() {
+    if (!ATT() || !L) { roomEl.innerHTML = ""; roomKey = ""; return; }
+    const r = stage.getBoundingClientRect(), k = scaleK(), sy = window.scrollY, w = document.documentElement.clientWidth;
+    const h = Math.max(document.documentElement.scrollHeight, window.innerHeight);
+    const g = { w, h, k, cx: Math.round(r.left + (W * k) / 2), top: Math.round(r.top + sy + L.cb * k), floor: Math.round(r.top + sy + (L.fb + 11) * k) };
+    const key = JSON.stringify(g);
+    if (key === roomKey) return;
+    roomKey = key; roomEl.style.height = h + "px"; roomEl.innerHTML = ATTIC.room(g);
   }
   const inBin = (pt) => (L.SIDE ? pt.x > W + 2 : pt.y > L.binTop - 8);
   window.addEventListener("resize", () => {   // crossing between phone and desktop shapes moves the toy bin
@@ -640,13 +669,20 @@
   const feltHeart = (c, k = 1.15) => `<path d="${heartP(0, 0, k)}" fill="${c}" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><path d="${heartP(0, 0, k * 0.6)}" fill="none" stroke="${O}" stroke-width="1" stroke-dasharray="1.6 1.6" opacity=".7"/>`;
   const feltStar = (c, k = 1) => `<path d="${starP(k)}" fill="${c}" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/><path d="${starP(k * 0.55)}" fill="none" stroke="#fffaf3" stroke-width="1" stroke-dasharray="1.6 1.6"/>`;
   const COLS = ["#ff8fb0", "#f5bf4f", "#8cc98a", "#7fb6e8", "#ff8466"];
+  // the attic win: the same show, sewn from the attic's scraps (brass, plum, oatmeal, moon blue, rust felt)
+  const ACOLS = ["#e0bd72", "#b99abb", "#e6d3a8", "#9fb3d6", "#d08a68"];
+  const moonP = (k) => `M${3 * k},${-11 * k} A${11 * k},${11 * k} 0 1 0 ${10 * k},${5 * k} A${8.5 * k},${8.5 * k} 0 0 1 ${3 * k},${-11 * k} Z`;
+  const feltMoon = (c, k = 1) => `<path d="${moonP(k)}" fill="${c}" stroke="${O}" stroke-width="1.7" stroke-linejoin="round"/><path d="${moonP(k * 0.66)}" fill="none" stroke="${O}" stroke-width="1" stroke-dasharray="1.6 1.6" opacity=".7" transform="translate(${-1.2 * k} ${0.6 * k})"/>`;
+  const sewButton = (c) => `<circle r="10.5" fill="${c}" stroke="${O}" stroke-width="1.8"/><circle r="7" fill="none" stroke="${O}" stroke-width="1" opacity=".55"/><g fill="${O}"><circle cx="-2.4" cy="-2.4" r="1.4"/><circle cx="2.4" cy="-2.4" r="1.4"/><circle cx="-2.4" cy="2.4" r="1.4"/><circle cx="2.4" cy="2.4" r="1.4"/></g>`;
+  const charm = (k, hk) => ATT() ? (k % 2 ? feltMoon(ACOLS[k % ACOLS.length], hk * 0.78) : feltStar(ACOLS[k % ACOLS.length], hk / 1.15)) : feltHeart(COLS[k % COLS.length], hk);
   function confetti(shape) {
     const box = $("confetti"); box.innerHTML = "";
     if (reduced()) return;
     if (shape === "party") {   // lots of felt hearts, with cookies tumbling down among them
       for (let k = 0; k < 130; k++) {
         const cookie = TREATS && k % 3 === 2, d = document.createElement("div");
-        const inner = cookie ? uniq(COOKIES[COOKIE_KEYS[k % COOKIE_KEYS.length]]).replace("<svg ", '<svg width="100%" height="100%" ') : `<svg viewBox="-12 -12 24 24" width="100%" height="100%">${feltHeart(COLS[k % COLS.length])}</svg>`;
+        const inner = cookie && ATT() ? `<svg viewBox="-12 -12 24 24" width="100%" height="100%">${sewButton(ACOLS[(k >> 1) % ACOLS.length])}</svg>`
+          : cookie ? uniq(COOKIES[COOKIE_KEYS[k % COOKIE_KEYS.length]]).replace("<svg ", '<svg width="100%" height="100%" ') : `<svg viewBox="-12 -12 24 24" width="100%" height="100%">${charm(k, 1.15)}</svg>`;
         d.className = "drop" + (cookie ? " ck" : "");
         d.style.cssText = `left:${Math.random() * 100}vw;--dx:${(Math.random() - 0.5) * 140}px;--r:${(Math.random() - 0.5) * 540}deg;animation-duration:${2.6 + Math.random() * 2.2}s;animation-delay:${Math.random() * 2.4}s`;
         d.innerHTML = inner; box.appendChild(d);
@@ -680,7 +716,7 @@
       run() {
         const run = RUN, ord = order(), step = 170, ok = () => won && run === RUN;
         ord.forEach((i, k) => setTimeout(() => { if (!ok()) return; const el = plEls[i]; el.classList.remove("pop1"); void el.offsetWidth; el.classList.add("pop1");
-          const t = topOf(i); fx(`<svg viewBox="-12 -12 24 24">${feltHeart(COLS[k % COLS.length])}</svg>`, t.x - 11, t.y - 14, "rise"); play("squeak", k); if (k && k % 2 === 0) buzz("light"); }, step * k));   // a soft tap on every second squeak (340 ms apart)
+          const t = topOf(i); fx(`<svg viewBox="-12 -12 24 24">${charm(k, 1.15)}</svg>`, t.x - 11, t.y - 14, "rise"); play("squeak", k); if (k && k % 2 === 0) buzz("light"); }, step * k));   // a soft tap on every second squeak (340 ms apart)
         const fin = step * ord.length + 250;
         setTimeout(() => {   // the finale
           if (!ok()) return;
@@ -689,8 +725,9 @@
           // a garland of felt hearts on a string, dropped in across the top of the bookcase
           const y0 = L.cb + 4, sag = 22, n = 11; let hearts = "";
           for (let k = 0; k < n; k++) { const x = 14 + ((W - 28) * (k + 0.5)) / n, tt = (x - 14) / (W - 28), y = y0 + 4 * sag * tt * (1 - tt);
-            hearts += `<g transform="translate(${x.toFixed(1)} ${(y + 9).toFixed(1)})"><g class="hang" style="animation-delay:${(k % 4) * 0.15}s">${feltHeart(COLS[k % COLS.length], 0.95)}</g></g>`; }
-          fx(`<svg viewBox="0 0 ${W} 80" width="${W}" height="80"><path d="M10,${y0} Q${W / 2},${y0 + 2 * sag} ${W - 10},${y0}" fill="none" stroke="${O}" stroke-width="2"/>${hearts}<circle cx="10" cy="${y0}" r="3.5" fill="${OAK.carve}" stroke="${O}" stroke-width="1.6"/><circle cx="${W - 10}" cy="${y0}" r="3.5" fill="${OAK.carve}" stroke="${O}" stroke-width="1.6"/></svg>`, 0, 0, "garland", { width: W + "px", height: "80px" });
+            hearts += `<g transform="translate(${x.toFixed(1)} ${(y + 9).toFixed(1)})"><g class="hang" style="animation-delay:${(k % 4) * 0.15}s">${charm(k, 0.95)}</g></g>`; }
+          const nail = ATT() ? "#c9a050" : OAK.carve;
+          fx(`<svg viewBox="0 0 ${W} 80" width="${W}" height="80"><path d="M10,${y0} Q${W / 2},${y0 + 2 * sag} ${W - 10},${y0}" fill="none" stroke="${O}" stroke-width="2"/>${hearts}<circle cx="10" cy="${y0}" r="3.5" fill="${nail}" stroke="${O}" stroke-width="1.6"/><circle cx="${W - 10}" cy="${y0}" r="3.5" fill="${nail}" stroke="${O}" stroke-width="1.6"/></svg>`, 0, 0, "garland", { width: W + "px", height: "80px" });
           confetti("party");
         }, fin);
         return fin + 900;
@@ -774,8 +811,31 @@
   const drawSnd = () => { sndBtn.innerHTML = HOUSE_ICONS.svg(SND.on ? "sound" : "sound-off"); sndBtn.setAttribute("aria-pressed", String(SND.on)); };
   sndBtn.addEventListener("click", () => { SND.on = !SND.on; save.sound = SND.on; persist(); drawSnd(); if (SND.on) play("tap"); });
   drawSnd();
-  // the title ornament: a little plushie bear head with a bow tie
-  $("orn").innerHTML = `<svg viewBox="0 0 40 40"><circle cx="10" cy="10" r="6" fill="#c99a6a" stroke="${O}" stroke-width="2.4"/><circle cx="30" cy="10" r="6" fill="#c99a6a" stroke="${O}" stroke-width="2.4"/><circle cx="20" cy="20" r="13" fill="#c99a6a" stroke="${O}" stroke-width="2.4"/><ellipse cx="20" cy="24" rx="5.5" ry="4" fill="#fbe7cf"/><circle cx="20" cy="22.6" r="1.4" fill="${O}"/><circle cx="15" cy="18" r="1.6" fill="${O}"/><circle cx="25" cy="18" r="1.6" fill="${O}"/><circle cx="12" cy="23" r="2" fill="#ffb0c0"/><circle cx="28" cy="23" r="2" fill="#ffb0c0"/><path d="M20,35 L13,31 L13,39 Z M20,35 L27,31 L27,39 Z" fill="${COL.red}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="35" r="2.2" fill="${DARK.red}" stroke="${O}" stroke-width="1.6"/></svg>`;
+  // the title ornament: a little plushie bear head with a bow tie (in the attic: Baba, worn)
+  const ORN_CUTE = `<svg viewBox="0 0 40 40"><circle cx="10" cy="10" r="6" fill="#c99a6a" stroke="${O}" stroke-width="2.4"/><circle cx="30" cy="10" r="6" fill="#c99a6a" stroke="${O}" stroke-width="2.4"/><circle cx="20" cy="20" r="13" fill="#c99a6a" stroke="${O}" stroke-width="2.4"/><ellipse cx="20" cy="24" rx="5.5" ry="4" fill="#fbe7cf"/><circle cx="20" cy="22.6" r="1.4" fill="${O}"/><circle cx="15" cy="18" r="1.6" fill="${O}"/><circle cx="25" cy="18" r="1.6" fill="${O}"/><circle cx="12" cy="23" r="2" fill="#ffb0c0"/><circle cx="28" cy="23" r="2" fill="#ffb0c0"/><path d="M20,35 L13,31 L13,39 Z M20,35 L27,31 L27,39 Z" fill="${COL.red}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="35" r="2.2" fill="${DARK.red}" stroke="${O}" stroke-width="1.6"/></svg>`;
+  // ---------- the look switch (house rule "Theme toggles"): a two-button pill at the end of the difficulty row ----------
+  const lookBtns = [...document.querySelectorAll(".tlook[data-look]")];
+  if (window.ATTIC) lookBtns.forEach((b) => { b.innerHTML = ATTIC.babaHead(b.dataset.look === "attic"); b.addEventListener("click", () => setLook(b.dataset.look)); });
+  else { const sg = document.querySelector(".tseg"); if (sg) sg.hidden = true; }
+  function applyLook() {
+    document.body.classList.toggle("look-attic", ATT());
+    lookBtns.forEach((b) => b.setAttribute("aria-checked", String(b.dataset.look === LOOK)));
+    $("orn").innerHTML = ATT() ? ATTIC.babaHead(true) : ORN_CUTE;
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = ATT() ? ATTIC.C.wall : "#4a5582";
+  }
+  // switching keeps the puzzle: only the drawings change (seats, rule marks and hints stay as they were)
+  function setLook(l) {
+    if (l === LOOK || !window.ATTIC || !puz) return;
+    LOOK = l; try { localStorage.setItem(LOOK_KEY, l); } catch (e) { /* private mode */ }
+    play("tap");
+    const chipCls = chipEls.map((row) => row.map((c) => c.className)), hinted = plEls.map((e) => e.classList.contains("hint"));
+    if (won) { RUN++; endSkip(); $("confetti").innerHTML = ""; }   // mid-show: the show ends, as a tap to skip would
+    applyLook(); build(); draw();
+    chipEls.forEach((row, s) => row.forEach((c, ri) => { if (chipCls[s] && chipCls[s][ri]) c.className = chipCls[s][ri]; }));
+    plEls.forEach((e, i) => e.classList.toggle("hint", !!hinted[i]));
+    if (won && $("ribbon").hidden && !$("msg").querySelector("[data-a]")) { $("ribbon").hidden = false; cardAt = performance.now(); }
+  }
+  applyLook();
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && sel !== null) { sel = null; draw(); say(""); }
     if ((e.ctrlKey || e.metaKey) && e.key === "z") { e.preventDefault(); $("undo").click(); }
@@ -803,5 +863,5 @@
     puz.solution.forEach((s, j) => { place[j] = s; seat[j] = used[s]++; });
     draw(); setTimeout(() => win(true), 380);
   }
-  window.__STUFFY = { get puz() { return puz; }, get place() { return place; }, moveTo, start, hint, demoWin, WIN_FX, chipInner, save, persist };   // tests and the lab
+  window.__STUFFY = { get puz() { return puz; }, get place() { return place; }, moveTo, start, hint, demoWin, WIN_FX, chipInner, save, persist, setLook, get look() { return LOOK; } };   // tests and the lab
 })();

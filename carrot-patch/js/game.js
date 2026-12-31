@@ -644,6 +644,8 @@
   function hideRibbon() { $("ribbon").className = "ribbon"; $("result").classList.remove("show"); }
 
   function confetti() {
+    // by night the pumpkins filling the squares are the show: no falling pumpkins on top (Jaime, 2026-12-31)
+    if (night()) return;
     const box = $("confetti");
     for (let k = 0; k < 18; k++) {
       const d = document.createElement("div");

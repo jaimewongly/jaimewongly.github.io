@@ -256,3 +256,37 @@ body.bg-felt #msg, body.bg-blocks #msg, body.bg-stitched #msg { color: #fff3d6; 
 .skip-chip { position: fixed; z-index: 60; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); pointer-events: none;
   font-size: 14px; font-weight: 500; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 2px 12px; opacity: .92; }
 .skip-chip[hidden] { display: none; }
+
+/* ---------- the look switch (house rule "Theme toggles", 2026-12-31): Baba's head, cute or worn ---------- */
+@media (max-width: 699px), (max-height: 699px) { .bar { gap: 6px; padding-left: 6px; padding-right: 6px; } }
+.tseg { display: flex; flex: none; box-sizing: border-box; height: 34px; padding: 2px; gap: 2px; background: var(--paper);
+  border: 2.5px solid var(--ink); border-radius: 999px; box-shadow: 0 3px 0 var(--ledge); }
+.tseg[hidden] { display: none; }
+.tlook { width: 31px; height: 100%; box-sizing: border-box; border: 0; padding: 0; border-radius: 999px; background: transparent; cursor: pointer;
+  display: grid; place-items: center; position: relative; }
+.tlook::after { content: ""; position: absolute; inset: -4px -1px; }
+.tlook svg { width: 23px; height: 23px; display: block; pointer-events: none; }
+.tlook[aria-checked="false"] svg { opacity: .72; }
+.tlook[aria-checked="true"] { background: #f9d9a8; box-shadow: inset 0 0 0 2px var(--ink), 0 3px 0 #d9a066; height: calc(100% - 3px); }
+.tlook:focus-visible { outline: 3px dashed var(--ink); outline-offset: 2px; }
+@media (max-width: 359px) { .tseg { padding: 1.5px; gap: 1px; } .tlook { width: 26px; } .tlook svg { width: 19px; height: 19px; } }
+@media (min-width: 700px) and (min-height: 700px) { .tseg { height: 42px; padding: 3px; } .tlook { width: 44px; } .tlook svg { width: 30px; height: 30px; } }
+
+/* ---------- THE ATTIC AT MIDNIGHT (body.look-attic, js/attic.js): the room is a page-size picture (#room) ---------- */
+#room { position: absolute; left: 0; top: 0; width: 100%; z-index: -1; pointer-events: none; overflow: hidden; }
+#room svg { display: block; }
+body.look-attic, body.look-attic.bg-stitched { background: #2d2a47; }
+body.look-attic .hf { --hf-title: #6e4f86; --hf-shadow: #1f1c33; }
+body.look-attic #msg { color: #f3e6cf; }
+body.look-attic #msg .say { box-shadow: 0 3px 0 #1f1c33; }
+body.look-attic .ribbon h2, body.look-attic dialog#how h2, body.look-attic #how h2, body.look-attic dialog#ask h2 { color: #6e4f86; }
+body.look-attic #stage .chip:not(.bad):not(.ok):not(.lit) { background: #8f6447; border-color: #4a3226; box-shadow: inset 0 2px 0 #6e4a36; }
+body.look-attic #stage.holding .ghost:not(.full) svg .gf { fill: #574d78; }
+body.look-attic #stage .num { background: #8f6447; }
+@media (prefers-reduced-motion: no-preference) {
+  body.look-attic #stage .motes circle { animation: mote 7s ease-in-out infinite; }
+  body.look-attic #stage .motes circle:nth-child(2) { animation-delay: -2.3s; animation-duration: 8.5s; }
+  body.look-attic #stage .motes circle:nth-child(3) { animation-delay: -4.1s; animation-duration: 6.2s; }
+  body.look-attic #stage .motes circle:nth-child(4) { animation-delay: -1.2s; animation-duration: 9s; }
+}
+@keyframes mote { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(5px, -6px); } }
