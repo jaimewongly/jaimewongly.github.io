@@ -756,6 +756,7 @@
   //         { id: "favs-10", date: "2026-12-28", img: "img/dress-up.jpg", head: "10 favourites", line: "in the Closet", note: "...", links: [["Pick favourites", "/dress-up/"]] },
   // Test: town.html?board=demo&news=1 (these notices), ?board=show (every notice).
   const NEWS_DATA = [
+    { game: "seating-plan", date: "2026-12-30" },
     { game: "word-square", date: "2026-12-30" },
     { game: "sliding-vines", date: "2026-12-30" },
     { game: "garden-strands", date: "2026-12-30" },
