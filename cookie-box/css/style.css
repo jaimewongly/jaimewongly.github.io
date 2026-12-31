@@ -9,8 +9,8 @@ html, body, button, a, input, select, textarea, label { touch-action: manipulati
   --ink-soft: #85705f;
   --outline: #7a4e32;
   --cream: #fffaf3;
-  --accent: #d9668a;          /* raspberry: picked things, primary buttons */
-  --accent-deep: #b84d71;
+  --accent: #c63f56;          /* cherry-raspberry (round 2, pick R): picked things, primary buttons */
+  --accent-deep: #982c41;
   --page: #fdeee2;
   --page-dot: #f9dfcc;
   --shadow: #ecd2bd;
@@ -29,7 +29,7 @@ html, body { margin: 0; }
 body {
   font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   color: var(--ink);
-  background-color: #fbe6de;   /* glow-up A: plain pink plaster; the counter at the bottom is #wall (js/art.js wall) */
+  background-color: #fbf3e6;   /* round 2 (pick R): warm cream, under the wallpaper drawn by js/art.js wall */
   -webkit-tap-highlight-color: transparent;
   min-height: 100dvh;
 }
@@ -54,7 +54,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pm-card.on { background: var(--accent); box-shadow: 0 3px 0 var(--accent-deep); color: #fff; }
 .pm-card.on .ds { color: #fff; opacity: .92; }
 .pm-card.on::after { content: ""; position: absolute; top: 6px; right: 7px; width: 17px; height: 17px; border-radius: 50%;
-  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23b84d71' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat; }
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23982c41' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat; }
 /* narrow phones: each card is as wide as its name, and the tick sits on the corner as a badge */
 @media (max-width: 420px) {
   .pm-card { padding: 5px 9px; }
@@ -106,6 +106,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* order card */
 .card { position: relative; z-index: 1; margin: 0 2px; padding-top: 8px !important; background: var(--cream); border: 2.5px solid var(--outline); border-radius: 16px; padding: 6px 8px 7px; box-shadow: 0 4px 0 var(--shadow); }
 .card::before { content: ""; position: absolute; top: -9px; left: 50%; width: 46px; height: 14px; margin-left: -23px; background: #ffd6e2; border: 2px solid var(--outline); border-radius: 4px; transform: rotate(-3deg); }
+/* the friend's two round paws on the card's top edge (round 2: Lion's peeking paws from the app icon), placed by js/game.js setPaws */
+.paws { position: absolute; z-index: 2; pointer-events: none; line-height: 0; }
+.paws[hidden] { display: none; }
+.paws svg { display: block; overflow: visible; }
+.paws.in svg { animation: pawsUp .34s .38s cubic-bezier(.3,1.4,.5,1) both; }
+@keyframes pawsUp { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: 1; transform: none; } }
 .card h2 { display: flex; justify-content: space-between; gap: 8px; margin: 0 4px 2px; font-size: 13px; font-weight: 600; color: #a07a62; letter-spacing: .4px; text-transform: uppercase; }
 .card h2 span:last-child { text-transform: none; letter-spacing: 0; }
 .clues { list-style: none; margin: 0; padding: 0; }
@@ -374,7 +380,7 @@ body.free .friend { cursor: pointer; }
 }
 /* iPad standing up: one tall column */
 @media (min-width: 700px) and (min-height: 1000px) and (orientation: portrait) {
-  .play, .pm-modes, .optrow, .hs-strip { width: min(720px, calc(100vw - 64px)); }
+  .play, .pm-modes, .optrow, .hs-strip { width: min(820px, calc(100vw - 96px)); }   /* 820 (was 720): bigger on the big iPads */
   .play { flex-direction: column; max-width: none; gap: 0; }
   .order { width: auto; }
   .packing { flex: none; }

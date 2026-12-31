@@ -356,12 +356,13 @@ window.ART = (function () {
     return s;
   }
   // the order card: the cake to make, flat from above, its flavour named, held by a brass clip (drawn from its top middle)
-  function orderCard(p, list, w = 84, h = 104) {
-    const S = shop(), F = flav(p), r = 25, k = r / 104;
+  function orderCard(p, list, w = 100, h = 111) {
+    // the cake fills about 80% of the card's inner width (cakeTop is 200 across); the name sits in two lines under it
+    const S = shop(), F = flav(p), r = 38, k = r / 100;
     let s = `<rect x="${-w / 2}" y="3" width="${w}" height="${h}" rx="8" fill="#00000022"/><rect x="${-w / 2}" y="0" width="${w}" height="${h}" rx="8" fill="${S.card}" stroke="${OL}" stroke-width="2.2"/>`;
     s += `<rect x="${-w / 2 + 4}" y="4" width="${w - 8}" height="${h - 8}" rx="6" fill="none" stroke="${S.cardLine || S.accent}" stroke-width="1.6"/>`;
-    s += `<g transform="translate(0 41) scale(${f2(k)})">${cakeTop(p, list, { edge: 4.5 })}</g>`;
-    s += `<text y="${h - 22}" text-anchor="middle" class="oc-t">${F.lines[0].replace("&", "&amp;")}</text><text y="${h - 10}" text-anchor="middle" class="oc-t">${F.lines[1].replace("&", "&amp;")}</text>`;
+    s += `<g transform="translate(0 ${f2(7 + r)}) scale(${f2(k)})">${cakeTop(p, list, { edge: 4.5 })}</g>`;
+    s += `<text y="${h - 18}" text-anchor="middle" class="oc-t">${F.lines[0].replace("&", "&amp;")}</text><text y="${h - 7}" text-anchor="middle" class="oc-t">${F.lines[1].replace("&", "&amp;")}</text>`;
     // the clip: a little brass bulldog clip over the card's top edge
     s += `<path d="M-9 -9h18l2 15h-22z" fill="${S.brass}" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/>` + line("M-6 -4h12", S.brassL, 1.4) + `<path d="M-6 -9q6 -9 12 0" fill="none" stroke="${OL}" stroke-width="1.8"/>`;
     return s;
