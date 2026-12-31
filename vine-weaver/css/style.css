@@ -165,3 +165,7 @@ body.admiring .legend, body.showing .legend { visibility: hidden; }
 .plant-cell .pc-art svg { max-height: 64px; max-width: 86px; }
 .plant-cell.none { background: #eadcc2; color: #a08a74; border-style: dashed; }
 .plant-cell.none .pc-art { font-size: 26px; color: #c9b48c; align-items: center; }
+/* the status strip (2026-12-31 stripc): the pills and the clock sit together in the middle with an even gap,
+   instead of snapped to the two far edges with a hole between them (this game only; house-status.css is unchanged) */
+.hs-strip { justify-content: center; gap: 4px 8px; }
+.hs-strip .hs-clock { margin-left: 0; }
