@@ -105,6 +105,7 @@
     // the pickers above the board are only drawn now, so measure again: on the first visit the board
     // was sized as if they weren't there and pushed the buttons below the fold on laptops
     const px2 = layout(); if (px2 !== px) board.setPx(px2);
+    if (S.settings.seenHow) firstTip();   // a first visit shows it once How to play closes
   }
 
   // while the first puzzle for a board is being made
@@ -152,9 +153,11 @@
      shows while a hint explains itself. In the manor the board stands on the parlour floor in front of the hearth: the
      room (window, ghost portrait, clock, bookcase) fills the space between the status strip and the board, and its floor
      runs on down under the board and the buttons. When space is short the room shrinks before the board does; the board
-     keeps 7x7 squares of at least 42px, and only below that does the room give way to the plain wall. */
+     keeps 7x7 squares of at least 42px, and only below that does the room give way to the plain wall.
+     The day look (Jaime's option A "festival street", 2026-12-31, js/festscene.js) works the same way, but its board never
+     shrinks for the scene: the festival street takes only what the board leaves, down to a lantern garland on small phones. */
   let phoneRoom = null;
-  const ROOM_TALL = 160, ROOM_MIN = 64, ROOM_LEAST = 48, ROOM_OVER = 8, ROOM_GAP = 4, MIN_CELL = 42;
+  const ROOM_TALL = 160, ROOM_MIN = 64, ROOM_LEAST = 48, ROOM_OVER = 8, ROOM_GAP = 4, MIN_CELL = 42, FEST_LEAST = 24;
   function phoneLayout(W) {
     const vh = window.innerHeight, wrap = $('wrap'), app = $('app');
     wrap.style.marginTop = '';
@@ -163,11 +166,11 @@
     const below = gap + document.querySelector('.tools').offsetHeight + padB;   // the buttons and the floor under them
     const bwMax = Math.min(W - 16, 600), bwMin = Math.min(bwMax, Math.ceil(MIN_CELL * (7 + 2 * LanternBoard.PAD)));
     let bw = Math.max(bwMin, Math.min(bwMax, vh - (strip.bottom + sy) - gap - below)), Hv = 0;
+    const both = vh - (strip.bottom + sy) - ROOM_GAP + ROOM_OVER - below;   // the room (or the street) and the board share this
     if (Art.theme === 'manor') {
-      const both = vh - (strip.bottom + sy) - ROOM_GAP + ROOM_OVER - below;   // the room and the board share this
       if (both - bwMax >= ROOM_MIN) { bw = bwMax; Hv = Math.min(ROOM_TALL, both - bwMax); }
       else if (both - bwMin >= ROOM_LEAST) { bw = Math.max(bwMin, Math.min(bwMax, both - ROOM_MIN)); Hv = both - bw; }
-    }
+    } else if (window.FESTSCENE && both - Math.floor(bw) >= FEST_LEAST) Hv = Math.min(ROOM_TALL, both - Math.floor(bw));
     bw = Math.floor(bw); Hv = Math.floor(Hv);
     document.documentElement.style.setProperty('--bw', bw + 'px');
     document.documentElement.style.setProperty('--tip-y', Math.round(strip.bottom - app.getBoundingClientRect().top + 2) + 'px');
@@ -179,24 +182,26 @@
     drawRoom();
     return bw / (S.settings.size + 2 * LanternBoard.PAD);
   }
-  /* Lantern Manor's room (js/manor.js): on an iPad, fixed to the bottom of the screen in the space left under the game */
+  /* Lantern Manor's room (js/manor.js): on an iPad, fixed to the bottom of the screen in the space left under the game.
+     On phones, both looks: the manor's parlour or the festival street (js/festscene.js) behind the board. */
   let roomKey = '';
   function drawRoom() {
     const el = $('room');
-    if (Art.theme !== 'manor') { el.classList.remove('fits'); roomKey = ''; return; }
     const W = document.documentElement.clientWidth, H = window.innerHeight;
     if (!TABLET.matches) {
       if (!phoneRoom) { el.classList.remove('fits'); roomKey = ''; return; }
       const top = phoneRoom.top - window.scrollY, h = Math.max(H, document.documentElement.scrollHeight) - phoneRoom.top;
       el.classList.add('fits');
       el.style.top = top + 'px'; el.style.height = h + 'px';
-      const k = 'p' + W + 'x' + h + 'x' + phoneRoom.Hv;
+      const t = document.querySelector('.tools').getBoundingClientRect(), tools = { left: Math.round(t.left), right: Math.round(t.right), bottom: Math.round(t.bottom - top) };
+      const k = Art.theme + W + 'x' + h + 'x' + phoneRoom.Hv + (Art.theme === 'manor' ? '' : 'x' + tools.left + 'x' + tools.bottom);
       if (k === roomKey) return;
       roomKey = k;
       el.setAttribute('viewBox', `0 0 ${W} ${h}`);
-      el.innerHTML = MANOR.phoneRoom(W, h, phoneRoom.Hv);
+      el.innerHTML = Art.theme === 'manor' ? MANOR.phoneRoom(W, h, phoneRoom.Hv) : FESTSCENE.phoneScene(W, h, phoneRoom.Hv, tools);
       return;
     }
+    if (Art.theme !== 'manor') { el.classList.remove('fits'); roomKey = ''; return; }
     el.style.top = '';
     const free = H - $('app').getBoundingClientRect().bottom + 14;
     const h = Math.round(Math.min(TABLET.matches ? 210 : 170, free));
@@ -305,7 +310,7 @@
     $('newAsk').hidden = false; $('newNo').focus();
   });
   $('newNo').addEventListener('click', () => { $('newAsk').hidden = true; });
-  $('newYes').addEventListener('click', () => { $('newAsk').hidden = true; closeWin(); start(true); });
+  $('newYes').addEventListener('click', () => { $('newAsk').hidden = true; if (hasProgress()) firstTips.done(game.p); closeWin(); start(true); });
   $('newAsk').addEventListener('click', (e) => { if (e.target.id === 'newAsk') $('newAsk').hidden = true; });
 
   /* ---------- hint: one gentle next step, no penalty ----------
@@ -318,18 +323,56 @@
     if (solFor !== p) { solFor = p; const r = Akari.solve(p, 3); sol = r.solved ? r.st : null; }
     return sol;
   }
+  // the hint's words: lanterns at the festival, candles in the manor
+  const LW = () => (Art.theme === 'manor' ? 'candle' : 'lantern');
   const HINT_WHY = {
-    'number needs all': 'That number needs a lantern here.',
-    'only light': 'Only a lantern here can light that square.',
-    'shared neighbours': 'Those two numbers share a lantern here.',
+    'number needs all': () => `That number needs a ${LW()} here.`,
+    'only light': () => `Only a ${LW()} here can light that square.`,
+    'shared neighbours': () => `Those two numbers share a ${LW()} here.`,
   };
   let tipT = 0;
-  function tip(msg) {
+  function tip(msg, ms = 3200) {
     const t = $('tip');
     if (t.dataset.base == null) t.dataset.base = t.textContent;
+    t.style.transition = ''; t.style.opacity = '';   // a hint during the tip's last fade still shows
     t.textContent = msg; t.classList.add('on');
     clearTimeout(tipT);
-    tipT = setTimeout(() => { t.textContent = t.dataset.base; t.classList.remove('on'); }, 3200);
+    tipT = setTimeout(() => { t.textContent = t.dataset.base; t.classList.remove('on'); }, ms);
+  }
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only"), adapted: #tip also
+     carries the hint's explanations, so after the 3rd game only its STATIC text goes (a blank line keeps its place
+     on an iPad) and hints still show. On phones the static tip shows as the status-strip popup when a game starts,
+     for the first 3 games only. Counted per game won, or left for a New one with lanterns on it. */
+  const NO_TIP = '\u00a0';
+  const firstTips = (function (KEY) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      const t = $('tip');
+      const blank = () => { t.dataset.base = NO_TIP; if (!t.classList.contains('on')) t.textContent = NO_TIP; t.style.transition = ''; t.style.opacity = ''; };
+      if (!fade || t.classList.contains('on') || document.documentElement.classList.contains('lf-phone')) { blank(); return; }
+      t.style.transition = 'opacity .9s ease'; t.style.opacity = '0';
+      setTimeout(() => { if (!t.classList.contains('on')) blank(); else { t.dataset.base = NO_TIP; t.style.transition = ''; t.style.opacity = ''; } }, 950);
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })('lantern-festival.tips');
+  // phones: the static tip pops up on the status strip as a game starts (the hint's own popup), first 3 games only
+  function firstTip() {
+    if (!firstTips.on || !document.documentElement.classList.contains('lf-phone') || HowTo.isOpen || !game || waiting || game.solved) return;
+    const t = $('tip'); if (t.classList.contains('on')) return;
+    tip(LOOK[S.settings.theme].tip, 5200);
   }
   function pulse(i) {
     const n = p.n, r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
@@ -350,19 +393,19 @@
     let i, a, msg;
     const wrongLamps = mine.filter((j) => A[j] !== 1);
     const wrongDots = p.whites.filter((j) => board.dots[j] && !board.lamps[j] && A[j] === 1);
-    if (wrongLamps.length) { i = nearest(wrongLamps); a = 0; msg = 'That lantern doesn’t belong there, so it came down.'; }
-    else if (wrongDots.length) { i = nearest(wrongDots); a = 0; msg = 'That square needs a lantern after all, so the dot is gone.'; }
+    if (wrongLamps.length) { i = nearest(wrongLamps); a = 0; msg = Art.theme === 'manor' ? 'That candle doesn’t belong there, so it went out.' : 'That lantern doesn’t belong there, so it came down.'; }
+    else if (wrongDots.length) { i = nearest(wrongDots); a = 0; msg = `That square needs a ${LW()} after all, so the dot is gone.`; }
     else {
       const given = [];
       for (const j of p.whites) if (board.lamps[j]) given.push([j, 1]); else if (board.dots[j]) given.push([j, 2]);
       const r = Akari.solve(p, 3, { given, trace: true }), why = {};
       const forced = [];
       if (!r.bad) for (const t of r.trace) if (t.lv > 0 && t.v === 1 && !board.lamps[t.cell] && !(t.cell in why)) { why[t.cell] = t.why; forced.push(t.cell); }
-      if (forced.length) { i = nearest(forced); msg = HINT_WHY[why[i]] || 'A lantern has to go here.'; }
+      if (forced.length) { i = nearest(forced); msg = HINT_WHY[why[i]] ? HINT_WHY[why[i]]() : `A ${LW()} has to go here.`; }
       else {
         const left = p.whites.filter((j) => A[j] === 1 && !board.lamps[j]);
         if (!left.length) return;
-        i = nearest(left); msg = 'A lantern goes here.';
+        i = nearest(left); msg = `A ${LW()} goes here.`;
       }
       a = 1;
     }
@@ -485,6 +528,7 @@
     game.ms = ms; clock.reset(ms / 1000);   // the clock and the win card show the same time
     if (isBest) S.best[key] = ms;
     S.wins = (S.wins || 0) + 1;   // read by the Arcade page
+    firstTips.done(game.p);
     S.endless[base()] = (S.endless[base()] || 0) + 1;
     persist(); refresh();
     const n = p.n, last = lastPlaced ?? p.whites.find((i) => board.lamps[i]);
@@ -799,7 +843,7 @@
   $('optSound').addEventListener('change', (e) => { setSound(e.target.checked); });
   function setSound(on) { S.settings.sound = on; SND.set(on); save(); soundIcon(); if (on) { SND.unlock(); SND.tick(); } }
   $('soundBtn').addEventListener('click', () => setSound(!S.settings.sound));
-  const openHow = () => HowTo.open(() => { S.settings.seenHow = true; save(); svg.focus({ preventScroll: true }); });
+  const openHow = () => HowTo.open(() => { S.settings.seenHow = true; save(); svg.focus({ preventScroll: true }); firstTip(); });
   HOUSE_CLOCK.mountSwitch($('setClose').parentNode.parentNode, $('setClose').parentNode);   // "Show the clock", one switch for the whole arcade
   $('helpBtn').addEventListener('click', openHow);
   $('setHow').addEventListener('click', () => { closeSettings(); openHow(); });
@@ -817,7 +861,12 @@
     document.querySelector('.hf-tag').textContent = L.tag;
     document.title = L.name;
     const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', L.bar);
-    const tipEl = $('tip'); tipEl.dataset.base = L.tip; if (!tipEl.classList.contains('on')) tipEl.textContent = L.tip;
+    const tipEl = $('tip'), base = firstTips.on ? L.tip : NO_TIP;
+    tipEl.dataset.base = base; if (!tipEl.classList.contains('on')) tipEl.textContent = base;
+    const ws = t === 'manor' ? 'candles' : 'lanterns';
+    document.querySelector('#newAsk .asktext').textContent = t === 'manor' ? "This board's candles will be put out." : "This board's lanterns will be taken down.";
+    $('making').textContent = t === 'manor' ? 'Setting out new candles…' : 'Folding new lanterns…';
+    document.querySelector('#optMarks + span small').textContent = `Pink ${ws} when two see each other; green or red numbers`;
     $('board').setAttribute('aria-label', t === 'manor' ? 'Puzzle board. Arrow keys move, Space lights a candle, D puts a dot.' : 'Puzzle board. Arrow keys move, Space hangs a lantern, D puts a dot.');
     $('themes').querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.theme === t)));
     decorate();
@@ -845,6 +894,7 @@
     L.setAttribute('viewBox', `0 0 ${w} 44`);
     L.innerHTML = Art.lightString(-10, 2, w + 10, 2, { sag: 6, gap: 26, r: 3.2, lanterns: 4 });
     L.querySelectorAll('.bk').forEach((c, k) => { c.classList.add('bulb'); c.style.animationDelay = (k * 0.74 % 2.8).toFixed(2) + 's'; });
+    drawRoom();
   }
   window.addEventListener('resize', decorate);
 

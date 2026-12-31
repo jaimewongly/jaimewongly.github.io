@@ -51,6 +51,38 @@
   // the current game
   let n, diff, puz, givens, grid, hist, elapsed, done, hints, sol;
   let cells = [], focusIdx = 0, sweeping = false, tickStart = 0;
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+     Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+     Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+     that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+     After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+     display, so nothing around it moves. */
+  const firstTips = (function (KEY, SEL) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!fade) { el.style.visibility = "hidden"; return; }
+        el.style.transition = "opacity .9s ease";
+        el.style.opacity = "0";
+        setTimeout(() => { if (el.matches(SEL)) el.style.visibility = "hidden"; else el.style.opacity = ""; }, 950);   // a feedback line came in meanwhile: keep it
+      });
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })("sunmoon:tips", "#hint");
+
 
   // fresh: a new puzzle; without it, a saved game for this size and difficulty carries on
   function loadGame(nn, dd, anew) {
@@ -58,6 +90,7 @@
     n = nn; diff = dd; S.cur = { n, diff };
     const k = gk(n, diff), saved = S.games[k];
     const usable = saved && !saved.done && Array.isArray(saved.grid) && typeof saved.p === "string" && saved.p.length === n * n;
+    if (anew && usable && Array.isArray(saved.hist) && saved.hist.length) firstTips.done(saved.p);   // New leaves this one unfinished
     if (!anew && usable) {
       puz = saved.p; grid = saved.grid.slice(); hist = Array.isArray(saved.hist) ? saved.hist : []; elapsed = saved.time || 0; done = false; hints = saved.hints || 0;
     } else {
@@ -189,7 +222,7 @@
     const best = S.best[gk(n, diff)];
     clock.best = best ? best / 1000 : null;
     HOUSE_STATUS.chip($("num"), [["Solved", S.endless[key(n, diff)] || 0]]);
-    $("hint").style.visibility = hist.length > 6 ? "hidden" : "";
+    $("hint").style.visibility = hist.length > 6 || !firstTips.on ? "hidden" : "";
   }
 
   // ---------- moves ----------
@@ -388,6 +421,7 @@
   function checkWin() {
     if (!B.isFull(grid) || !B.check(grid, n).ok) return;
     done = true;
+    firstTips.done(puz);
     elapsed = Math.max(elapsed, clock.stop() * 1000); clock.reset(elapsed / 1000);   // the clock and the card show the same time
     const k = gk(n, diff);
     const prev = S.best[k], t = Math.round(elapsed), isBest = !prev || t < prev;

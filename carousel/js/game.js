@@ -333,7 +333,42 @@
     document.querySelectorAll(".mv").forEach((b) => { b.disabled = picked == null || !!G0.done; });
     renderPickers();
   }
-  function say(t) { $("hint").innerHTML = t; }
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+     Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+     Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+     that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+     After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+     display, so nothing around it moves. */
+  const firstTips = (function (KEY, SEL) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!fade) { el.style.visibility = "hidden"; return; }
+        el.style.transition = "opacity .9s ease";
+        el.style.opacity = "0";
+        setTimeout(() => { if (el.matches(SEL)) el.style.visibility = "hidden"; else el.style.opacity = ""; }, 950);   // a feedback line came in meanwhile: keep it
+      });
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })("merry-rounds:tips", "#hint.tipline");
+  // feedback lines always show; the TIPS lines (tip()) are tips, for the first 3 games only
+  function say(t, isTip) {
+    const h = $("hint"), off = !!isTip && !firstTips.on;
+    h.innerHTML = t; h.classList.toggle("tipline", !!isTip); h.style.visibility = off ? "hidden" : ""; if (!off) h.style.opacity = "";
+  }
   const TIPS = [
     "Make a rainbow: every band one colour. <b>Swipe a horse outwards</b> to move its whole ray out one band.",
     "<b>Swipe along a band</b> to slide its horses round. One leaving an end comes back in at the other.",
@@ -344,7 +379,7 @@
   function tip() {
     if (G0.done) { say("A rainbow of horses! Tap <b>New</b> for another."); return; }
     const i = !solvedAll() ? 0 : 1 + (G0.start.charCodeAt(1) % 4);   // a newcomer's first puzzle: how a ray moves
-    say(TIPS[i]);
+    say(TIPS[i], true);
   }
 
   // ---------- fitting the board to the screen ----------
@@ -622,6 +657,7 @@
     clock.best = S.bestTimes[S.diff] || null;
     pick(null);
     const e = S.endless[S.diff] || (S.endless[S.diff] = { solved: 0, three: 0 }); e.solved++;
+    firstTips.done(G0.start);
     $("board").classList.add("won");
     say("A rainbow of horses! Tap <b>Next</b> for another.");
     show();
@@ -891,7 +927,7 @@
     if (G0.hist.length) { $("ask").showModal(); $("ask-no").focus(); return; }
     delete S.games[gameKey()]; save(); startFresh();
   });
-  $("ask-yes").addEventListener("click", () => { $("ask").close(); if (busy) return; delete S.games[gameKey()]; save(); startFresh(); });
+  $("ask-yes").addEventListener("click", () => { $("ask").close(); if (busy) return; firstTips.done(G0.start); delete S.games[gameKey()]; save(); startFresh(); });
   $("ask-no").addEventListener("click", () => $("ask").close());
   $("ask").addEventListener("click", (e) => { if (e.target === $("ask")) $("ask").close(); });   // a tap on the dimmed page keeps playing
   function startFresh() {

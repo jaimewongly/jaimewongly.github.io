@@ -9,6 +9,38 @@
   const U = 10, M = 5;              // board units: one square is 10, with a margin round the outside for easy tapping
   const $ = id => document.getElementById(id);
   const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+     Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+     Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+     that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+     After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+     display, so nothing around it moves. */
+  const firstTips = (function (KEY, SEL) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      if (!SEL) return;   // no element to hide: the static text is just not written once firstTips.on is false
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!fade) { el.style.visibility = "hidden"; return; }
+        el.style.transition = "opacity .9s ease";
+        el.style.opacity = "0";
+        setTimeout(() => { if (el.matches(SEL)) el.style.visibility = "hidden"; else el.style.opacity = ""; }, 950);   // a feedback line came in meanwhile: keep it
+      });
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })("slitherlink:tips", null);
 
   // the working name, used everywhere from one place
   document.title = `${TH.name} · ${TH.tag}`;
@@ -302,7 +334,7 @@
     else if (deg.some(d => d > 2)) t = "A peg can only have two pieces of track: one in and one out.";
     else if (clues.some((q, k) => q >= 0 && clueOn[k] > q)) t = "One of the numbers has too much track round it.";
     else if (hasClosedLoop()) t = "That loop is closed, but every number needs exactly its count. Try opening it up.";
-    else if (!P.some(v => v === 1)) t = TH.words.startTip;
+    else if (!P.some(v => v === 1)) t = firstTips.on ? TH.words.startTip : "";
     else t = TIPS[Math.floor(hist.length / 6) % TIPS.length];
     $("hint").textContent = t;
   }
@@ -484,6 +516,7 @@
     const lines = Int8Array.from(P, v => v === 1 ? 1 : 0);
     if (!X.isValidLoop(T, clues, lines)) return;
     done = true; tipOverride = ""; clearTimeout(tipTimer);
+    firstTips.done(G);
     // tidy up: crosses go away so the loop shows clean
     for (let e = 0; e < T.E; e++) if (P[e] === 2) P[e] = 0;
     elapsed = Math.max(elapsed, clock.stop() * 1000); clock.reset(elapsed / 1000);   // the clock and the card show the same time
@@ -827,7 +860,7 @@
     if (!done && P && P.some(v => v)) { SND.tap(); $("new-ask").returnValue = ""; $("new-ask").showModal(); }
     else next();
   });
-  $("new-ask").addEventListener("close", () => { if ($("new-ask").returnValue === "yes") next(); });
+  $("new-ask").addEventListener("close", () => { if ($("new-ask").returnValue === "yes") { firstTips.done(G); next(); } });
   $("next-btn").addEventListener("click", next);
   // the card (and the big engine on it) goes away; the little engine pops back on the track and ambles round
   $("admire-btn").addEventListener("click", () => { SND.tap(); hideRibbon(); if (done && !$("runner-layer").firstChild) startRunner(false, "amble"); });

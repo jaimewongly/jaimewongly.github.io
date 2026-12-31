@@ -77,6 +77,8 @@
   const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: s => { if (puz && !done && !loading && s % 5 === 0) persist(); } });
 
   async function loadGame(dd, fresh) {
+    // a board left unfinished for a new one counts as a game (tips: first 3 games only)
+    if (fresh && puz && !done && !loading && (cur.some((m, i) => m !== puz.start[i]) || pins.some(Boolean))) firstTips.done(seed);
     diff = dd; S.diff = diff;
     const setDims = (w, h) => { BW = w; BH = h; n = w === h ? w : { w, h }; };
     const ticket = ++loadTicket;
@@ -326,8 +328,42 @@
     "The snack bowl always sits the right way round. Tap it for a little treat.",
   ];
   let tipTimer = 0, tipN = 0;
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+     Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+     Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+     that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+     After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+     display, so nothing around it moves. */
+  const firstTips = (function (KEY, SEL) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!fade) { el.style.visibility = "hidden"; return; }
+        el.style.transition = "opacity .9s ease";
+        el.style.opacity = "0";
+        setTimeout(() => { if (el.matches(SEL)) el.style.visibility = "hidden"; else el.style.opacity = ""; }, 950);   // a feedback line came in meanwhile: keep it
+      });
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })("hamstertubes:tips", "#hint.tipline");
   function setHint(t, kind) {
     const h = $("hint"); h.textContent = t; h.classList.toggle("kind", !!kind);
+    // the tip lines are tips (first 3 games only); feedback lines always show
+    const tip = TIPS.includes(t), off = tip && !firstTips.on;
+    h.classList.toggle("tipline", tip); h.style.visibility = off ? "hidden" : ""; if (!off) h.style.opacity = "";
     clearTimeout(tipTimer);
     if (!done) tipTimer = setTimeout(() => { if (!done) setHint(TIPS[1 + (tipN++ % (TIPS.length - 1))]); }, kind ? 7000 : 20000);
   }
@@ -358,6 +394,7 @@
     clock.best = S.bestTimes[bestKey()] || null;
     S.endless[diff] = (S.endless[diff] || 0) + 1;
     S.wins = (S.wins || 0) + 1;
+    firstTips.done(seed);
     focusI = -1;
     persist();
     celebrate();

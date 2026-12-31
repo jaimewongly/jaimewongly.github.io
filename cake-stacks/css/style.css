@@ -369,3 +369,12 @@ body::before { content: none; }
 .hint { color: #7a604c; }
 /* the tip sits on a cream card, so it reads the same over the wall or the wainscot */
 @media (min-height: 621px) { .hint:not(:empty) { background: var(--cream); border: 2px solid #ecd9c6; border-radius: 12px; padding: 2px 10px; width: fit-content; display: flex; align-items: center; justify-content: center; } }
+
+/* glow-up A (2026-12-31, Jaime: "looks awesome"): the counter is an oak display table drawn by js/art.js table (a blue
+   enamel tray with a cream piped edge, a pink scalloped valance, turned legs); .counter and .cloth only measure it now.
+   The cells get a glaze stroke. */
+.board > .table { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: visible; pointer-events: none; }
+.board > .table svg { display: block; overflow: visible; }
+.counter, .cloth { visibility: hidden; }
+.cell:not(.given) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='3.2' y='3.2' width='33.6' height='33.6' rx='6' fill='none' stroke='%23c4dbe2' stroke-width='1.3'/%3E%3Cpath d='M7 15 V10 Q7 7 10 7 H16' fill='none' stroke='%23f8fcfc' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='7' r='1.1' fill='%23f8fcfc'/%3E%3Cg fill='%23aecdd6'%3E%3Ccircle cx='0' cy='0' r='4.4'/%3E%3Ccircle cx='40' cy='0' r='4.4'/%3E%3Ccircle cx='0' cy='40' r='4.4'/%3E%3Ccircle cx='40' cy='40' r='4.4'/%3E%3C/g%3E%3C/svg%3E"); background-size: 100% 100%; }
+.board:not(.won) .cell:not(.given):not(.pick):not(.err):not(.same):not(.drop) { box-shadow: inset 0 0 0 1.5px var(--cell-edge), inset 0 -3px 0 #c3dbe1, inset 2px 2px 0 #eef6f7; }

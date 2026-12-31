@@ -66,7 +66,7 @@
     clock.best = store.bestTimes[game.key] || null;
     if (game.solved) clock.reset(game.t || 0); else clock.start(game.t || 0);
     if (game.solved) finishedLook();
-    else tip(game.place.some(Boolean) ? "" : "Put the tray gears on the pegs, then turn the crank.");
+    else tip(game.place.some(Boolean) || !firstTips.on ? "" : "Put the tray gears on the pegs, then turn the crank.", 0, true);
     syncPickers(); fitBoard();
   }
   function openCurrent() {
@@ -325,9 +325,41 @@
   }
 
   /* ---------- messages ---------- */
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+     Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+     Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+     that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+     After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+     display, so nothing around it moves. */
+  const firstTips = (function (KEY, SEL) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!fade) { el.style.visibility = "hidden"; return; }
+        el.style.transition = "opacity .9s ease";
+        el.style.opacity = "0";
+        setTimeout(() => { if (el.matches(SEL)) el.style.visibility = "hidden"; else el.style.opacity = ""; }, 950);   // a feedback line came in meanwhile: keep it
+      });
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })("clockwork-workshop-tips", "#hint-toast.tipline");
   let tipTimer = 0;
-  function tip(text, ms = 0) {
+  function tip(text, ms = 0, isTip = false) {   // isTip: the opening how-to line (first 3 games only)
     const t = $("hint-toast");
+    t.classList.toggle("tipline", isTip); t.style.visibility = ""; t.style.opacity = "";
     clearTimeout(tipTimer);
     if (!text) { t.hidden = true; return; }
     t.textContent = text; t.hidden = false;
@@ -462,6 +494,7 @@
   let cardAt = 0;
   function record() {
     game.solved = true;
+    firstTips.done(game.puzzle);
     const s = store.stats[game.key] || (store.stats[game.key] = { solved: 0 });
     s.solved++;
     store.made = (store.made | 0) + 1;
@@ -697,7 +730,7 @@
   $("sound-btn").onclick = () => { store.sound = !store.sound; saveStore(); syncSound(); if (store.sound) Sfx.tap(); };
   syncSound();
   $("new-btn").onclick = () => {
-    if (inProgress()) ask("Start a new wall? This one will be lost.", () => { delete store.games[keyOf()]; newGame(); });
+    if (inProgress()) ask("Start a new wall? This one will be lost.", () => { firstTips.done(game.puzzle); delete store.games[keyOf()]; newGame(); });
     else { delete store.games[keyOf()]; newGame(); }
   };
   $("win-new-btn").onclick = () => { closeWinCard(); delete store.games[keyOf()]; newGame(); };

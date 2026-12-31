@@ -350,3 +350,16 @@ body { overflow-x: clip; }
 /* small tabs look the same, but an unseen margin makes each one at least 40px tall to tap */
 .tab { position: relative; }
 .tab::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); }
+
+/* glow-up A (2026-12-31, Jaime loves the peach, gentle blue and green): a sunrise sky in flat bands behind (js/art.js
+   sunrise), three built far balloons, flat clouds, and the board's rim a woven wicker basket with a padded leather top,
+   a rope and two sandbags (js/art.js rim). The cells get a lit edge only. */
+.sky .sunrise { position: absolute; inset: 0; }
+.sky .sunrise svg { display: block; }
+.sky .far svg * { vector-effect: non-scaling-stroke; }
+.frame { background: none; border-color: transparent; box-shadow: none; }
+.frame::before { display: none; }
+.frame .rim { position: absolute; left: -7px; top: -7px; pointer-events: none; }
+.frame .rim svg { display: block; overflow: visible; }
+.cell:not(.given) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' preserveAspectRatio='none'%3E%3Cpath d='M5 4.6 H35' stroke='%23ffffff' stroke-opacity='.75' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); background-size: 100% 100%; }
+.board:not(.won) .cell:not(.given):not(.pick):not(.err):not(.same):not(.off):not(.drop) { box-shadow: inset 0 0 0 1.5px var(--cell-edge), inset 0 -3px 0 #d3ebea; }

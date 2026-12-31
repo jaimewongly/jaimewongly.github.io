@@ -286,6 +286,37 @@
   $('diffs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || +b.dataset.suits === S.settings.suits) return; SND.tap(); switchTo(() => (S.settings.suits = +b.dataset.suits)); });
 
   /* ---------- the hint line ---------- */
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+     Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+     Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+     that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+     After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+     display, so nothing around it moves. */
+  const firstTips = (function (KEY, SEL) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!fade) { el.style.visibility = "hidden"; return; }
+        el.style.transition = "opacity .9s ease";
+        el.style.opacity = "0";
+        setTimeout(() => { if (el.style.opacity === "0") el.style.visibility = "hidden"; }, 950);
+      });
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })('spider-solitaire.tips', '#tip.first-tip');
   const TIPS = [
     'Tip: turning over face-down cards matters most, so free them first.',
     'Tip: an empty column is precious. Use it to untangle a mixed-up run.',
@@ -299,7 +330,9 @@
   function tipLine() {
     const t = $('tip');
     let text = tipMsg, cls = tipCls;
-    if (!text) { cls = ''; text = S.wins > 0 ? TIPS[tipK % TIPS.length] : CONTROLS; }
+    // the controls line and the rotating tips are static: only for the first 3 games; messages always show
+    if (!text) { cls = firstTips.on ? 'first-tip' : ''; text = !firstTips.on ? '' : S.wins > 0 ? TIPS[tipK % TIPS.length] : CONTROLS; }
+    else t.style.opacity = t.style.visibility = '';
     if (t.innerHTML !== text) t.innerHTML = text;   // messages are our own text, with drawn icons in them
     t.className = 'tip' + (cls ? ' ' + cls : '');
   }
@@ -414,7 +447,7 @@
   $('newBtn').addEventListener('click', freshDeal);
   $('restartBtn').addEventListener('click', freshDeal);
   $('cfNo').addEventListener('click', () => ($('confirm').hidden = true));
-  $('cfYes').addEventListener('click', () => { $('confirm').hidden = true; start({ fresh: true }); });
+  $('cfYes').addEventListener('click', () => { $('confirm').hidden = true; if (!isDaily()) firstTips.done(g); start({ fresh: true }); });   // a new deal leaves this one unfinished (a Daily restart is the same deal)
   $('confirm').addEventListener('click', (e) => { if (e.target.id === 'confirm') $('confirm').hidden = true; });
   $('stock').addEventListener('click', () => { SND.unlock(); deal(); });
   function shakePile(id) { const el = $(id); el.querySelectorAll('.mini').forEach((m) => { m.classList.remove('shakeit'); }); el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }], { duration: 300 }); }
@@ -541,7 +574,7 @@
     const st = stat(), score = g.score, t = Math.round(ms);
     const isBest = score > (st.best || 0), isFast = !st.fastest || t < st.fastest, prevFast = st.fastest || null;   // prevFast: the card's time line
     st.won++; if (isBest) st.best = score; if (isFast) st.fastest = t;
-    S.wins++;
+    S.wins++; firstTips.done(g);
     // a Daily is filed under the day it was dealt for (gkey), even when it's finished after midnight
     if (isDaily()) { const dk = gkey.startsWith('daily-') ? gkey.slice(6) : today(), prev = S.dailyDone[dk]; S.dailyDone[dk] = { score: Math.max(score, prev ? prev.score : 0), ms: Math.min(t, prev ? prev.ms : Infinity) }; }
     persist(); renderPickers(); refresh();

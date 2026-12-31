@@ -71,6 +71,7 @@
   let cells = [], hEls = [], vEls = [], offTimer = 0;
 
   async function loadGame(nn, dd, fresh) {
+    if (fresh && progress()) firstTips.done(seed);   // a sky left unfinished for a new one
     n = nn; diff = dd; S.cur = { n, diff };
     const ticket = ++loadTicket;
     // a saved game is only used when it's whole (a damaged one is set aside and a fresh sky made)
@@ -165,6 +166,13 @@
     // the status chips sit just inside the two pennants on the rim's top corners (each takes 38px of the rim's width)
     const rim = n * cell + (n - 1) * Math.round(cell * SG) + 32;
     $("strip").style.setProperty("--hs-max", Math.max(200, rim - 76) + "px");
+    // glow-up A (2026-12-31): the wicker basket rim, drawn to the frame's measured size
+    const fr = $("board").querySelector(".frame");
+    if (fr && ART.rim) {
+      let el = fr.querySelector(".rim");
+      if (!el) { el = document.createElement("span"); el.className = "rim"; fr.insertBefore(el, fr.firstChild); }
+      el.innerHTML = ART.rim(fr.offsetWidth, fr.offsetHeight);
+    }
   }
   window.addEventListener("resize", fitBoard);
   window.addEventListener("load", fitBoard);
@@ -564,8 +572,42 @@
     "Follow a chain of gusts: three in a row means the last balloon is at least 3 high.",
   ];
   let tipTimer = 0, tipIdx = 0;
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+     Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+     Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+     that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+     After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+     display, so nothing around it moves. */
+  const firstTips = (function (KEY, SEL) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!fade) { el.style.visibility = "hidden"; return; }
+        el.style.transition = "opacity .9s ease";
+        el.style.opacity = "0";
+        setTimeout(() => { if (el.matches(SEL)) el.style.visibility = "hidden"; else el.style.opacity = ""; }, 950);   // a feedback line came in meanwhile: keep it
+      });
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })("balloonheights:tips", "#hint.tipline");
   function setHint(t, kind, ms = 6000) {
     const h = $("hint"); h.textContent = t; h.classList.toggle("kind", !!kind);
+    // the TIPS lines are tips (first 3 games only); feedback lines always show
+    const tip = TIPS.includes(t), off = tip && !firstTips.on;
+    h.classList.toggle("tipline", tip); h.style.visibility = off ? "hidden" : ""; if (!off) h.style.opacity = "";
     clearTimeout(tipTimer);
     if (kind) tipTimer = setTimeout(() => { if (!done) setHint(TIPS[1 + (tipIdx++ % 3)]); }, ms);
   }
@@ -581,6 +623,7 @@
     if (isBest) S.best[bk] = t;
     S.endless[key(n, diff)] = (S.endless[key(n, diff)] || 0) + 1;
     S.wins = (S.wins || 0) + 1;   // read by the Arcade page
+    firstTips.done(seed);
     pick = -1;
     persist();
     celebrate(() => showRibbon(t, prev));
@@ -764,8 +807,8 @@
   // a button, a pill or the board), and the countryside along the bottom
   (function clouds() {
     const sky = $("sky"), md = $("meadow");
-    const BAL = [[26, 3], [30, 11], [22, 5], [24, 8], [26, 2], [20, 14], [18, 7], [16, 9], [22, 4], [28, 12]];   // [width px, pattern seed]
-    const CLD = [74, 56, 88, 62, 80];
+    const BAL = [34, 30, 22];               // glow-up A (2026-12-31): three built far balloons, peach, mint and butter (width px)
+    const CLD = [52, 60, 70, 56, 64];       // and long flat clouds (base length px)
     const UI = "header .hf-btn, .hf-plate, .hf-orn, .tab, .hs-chip, .board .frame, .pad .key, .controls .btn, .host, .hint, .ribbon.show";
     // a tiny repeatable random, so the same screen size always gets the same sky
     let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -780,22 +823,37 @@
       const fits = (x, y, w, h) => x >= 4 && y >= 4 && x + w <= W - 4 && y + h <= meadowTop && !busy.some(o => x < o.r && x + w > o.l && y < o.b && y + h > o.t);
       seed = 7 + Math.round(W) * 31 + Math.round(H);
       const spot = (w, h, tries) => { for (let k = 0; k < tries; k++) { const x = rnd() * (W - w), y = rnd() * (meadowTop - h); if (fits(x, y, w, h)) return [x, y]; } return null; };
-      let html = ""; const clouds = [];
-      const nC = W >= 700 ? 4 : 2, nB = W >= 700 && H >= 700 ? 9 : W >= 700 ? 7 : 5;
-      for (let i = 0, n = 0; i < BAL.length && n < nB; i++) {
-        const w = Math.round(BAL[i][0] * big), h = w * 38 / 28, at = spot(w, h + 16, 1500);   // + room for its bob
-        if (!at) continue; n++;
+      const clouds = [], balloons = [];
+      const nC = W >= 700 ? 5 : 4;
+      const fr = frame && frame.getBoundingClientRect(), hz = meadowTop + 8;
+      let html = `<span class="sunrise">${ART.sunrise(W, H, fr ? fr.top : H * 0.25, fr ? fr.height : H * 0.4, hz)}</span>`;
+      for (let i = 0; i < BAL.length; i++) {
+        const w = Math.round(BAL[i] * big), h = w * 48 / 40, at = spot(w, h + 16, 1500);   // + room for its bob
+        if (!at) continue;
         busy.push({ l: at[0] - gap, t: at[1] - gap * 0.7, r: at[0] + w + gap, b: at[1] + h + 16 + gap * 0.7 });
-        html += `<span class="far" style="left:${at[0].toFixed(0)}px;top:${(at[1] + 16).toFixed(0)}px;width:${w}px;animation-delay:-${i * 3}s">${ART.far(BAL[i][1])}</span>`;
+        balloons.push({ l: at[0] - 10, t: at[1], r: at[0] + w + 10, b: at[1] + h + 20 });
+        html += `<span class="far" style="left:${at[0].toFixed(0)}px;top:${(at[1] + 16).toFixed(0)}px;width:${w}px;animation-delay:-${i * 3}s">${ART.farBuilt(i)}</span>`;
       }
+      // glow-up A: the flat clouds are part of the backdrop, so (as in the mock) they may pass behind a pill or a button;
+      // they keep clear of the board, the title, the far balloons and each other, and take the spot that hides least
+      const keep = [...document.querySelectorAll(".hf-plate, .host")].map(e => e.getBoundingClientRect()).filter(r => r.width).map(r => ({ l: r.left - 6, t: r.top - 6, r: r.right + 6, b: r.bottom + 6 }));
+      keep.push(...balloons);
+      if (fr) keep.push({ l: fr.left - 12, t: fr.top - 40, r: fr.right + 12, b: fr.bottom + 12 });
+      const hid = (x, y, w, h) => busy.reduce((a, o) => a + Math.max(0, Math.min(x + w, o.r) - Math.max(x, o.l)) * Math.max(0, Math.min(y + h, o.b) - Math.max(y, o.t)), 0);
       for (let i = 0, n = 0; i < CLD.length && n < nC; i++) {
-        const w = CLD[i] * (big > 1 ? 1.3 : phone ? 0.75 : 1), h = w * 32 / 66;
-        let at = null;
-        for (let k = 0; k < 30 && !at; k++) { const c = spot(w + 24, h + 4, 100); if (c && !clouds.some(([l, r]) => c[0] < r && c[0] + w + 24 > l)) at = c; }   // clouds spread across, never stacked in a column
+        const w = Math.round(CLD[i] * (big > 1 ? 1.4 : 1)) + 30, h = 27;
+        let at = null, best = Infinity;
+        for (let k = 0; k < 600; k++) {
+          const x = rnd() * (W - w - 8) + 4, y = rnd() * (hz - 60 - h) + 4;
+          if (keep.some(o => x < o.r && x + w > o.l && y < o.b && y + h > o.t)) continue;
+          if (clouds.some(([l, r, t, b]) => x < r && x + w > l && y < b + 40 && y + h > t - 40)) continue;   // spread out, never stacked
+          const c = hid(x, y, w, h) + Math.abs(y - (hz - 60) * (i % 2 ? 0.35 : 0.7)) * 2;
+          if (c < best) { best = c; at = [x, y]; }
+        }
         if (!at) continue; n++;
-        busy.push({ l: at[0] - gap - 10, t: at[1] - gap, r: at[0] + w + 24 + gap, b: at[1] + h + gap });
-        clouds.push([at[0] - 30, at[0] + w + 54]);
-        html += `<span class="cl" style="left:${(at[0] + 12).toFixed(0)}px;top:${at[1].toFixed(0)}px;animation-duration:${14 + i * 3}s;animation-delay:-${i * 4}s">${ART.cloud(Math.round(w))}</span>`;
+        keep.push({ l: at[0] - gap, t: at[1] - gap, r: at[0] + w + gap, b: at[1] + h + gap });
+        clouds.push([at[0] - 20, at[0] + w + 20, at[1], at[1] + h]);
+        html += `<span class="cl" style="left:${at[0].toFixed(0)}px;top:${at[1].toFixed(0)}px;animation-duration:${14 + i * 3}s;animation-delay:-${i * 4}s">${ART.cloudFlat(Math.round(w - 30))}</span>`;
       }
       sky.innerHTML = html;
     }

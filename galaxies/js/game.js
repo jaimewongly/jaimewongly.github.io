@@ -67,10 +67,45 @@
     for (;;) { const pz = X.generate(nn, nn, dd, seed); if (pz) return pz; seed = (seed + 7919) >>> 0; }
   }
 
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+     Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+     Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+     that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+     After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+     display, so nothing around it moves. */
+  const firstTips = (function (KEY, SEL) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      if (!SEL) return;   // no element to hide: callers gate the text with firstTips.on
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!fade) { el.style.visibility = "hidden"; return; }
+        el.style.transition = "opacity .9s ease";
+        el.style.opacity = "0";
+        setTimeout(() => { if (el.matches(SEL)) el.style.visibility = "hidden"; else el.style.opacity = ""; }, 950);   // a feedback line came in meanwhile: keep it
+      });
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })("galaxies:tips", null);
+  const tipId = g => JSON.stringify(g.dots);   // one puzzle counts once for firstTips
+
   // open the game for this size and difficulty: carry on a saved one, or make a fresh puzzle
   function loadGame(nn, dd, fresh) {
     n = nn; diff = dd; S.cur = { n, diff };
     const k = gameKey(n, diff), saved = S.games[k];
+    if (fresh && isObj(saved) && !saved.done && Array.isArray(saved.dots) && saved.hist && saved.hist.length) firstTips.done(tipId(saved));   // New leaves this one unfinished
     const carry = !fresh && isObj(saved) && Array.isArray(saved.sol) && saved.sol.length === n * n && Array.isArray(saved.dots) && saved.dots.length > 0 && !saved.done;
     hideRibbon(); stopEyeRain();
     if (carry) return start(saved);
@@ -337,7 +372,7 @@
     "Stuck? Hint fills in a square you can be sure of.",
   ];
   let tipOverride = "", tipTimer = 0, fullNoted = false;
-  function say(msg, ms = 3200) { tipOverride = msg; clearTimeout(tipTimer); tipTimer = setTimeout(() => { tipOverride = ""; if (G) renderAll(); }, ms); $("hint").textContent = msg; fitTip(); }
+  function say(msg, ms = 3200) { tipOverride = msg; clearTimeout(tipTimer); tipTimer = setTimeout(() => { tipOverride = ""; if (G) renderAll(); }, ms); $("hint").textContent = msg; $("hint").style.visibility = ""; fitTip(); }
   // the speech bubble has a fixed size: a longer tip steps its letters down a little rather than spilling out of it
   function fitTip() {
     const h = $("hint"); h.style.fontSize = "";
@@ -346,16 +381,19 @@
   }
   function updateTip(fin, unsure, ready) {
     if (tipOverride) return;
-    let t;
+    let t, how = false;
     const anyPainted = own.some((v, k) => v >= 0 && coreOf[k] < 0);
     if (done) t = "Solved! Tap New for another.";
     else if (isTeach(G) && !fin[0]) t = "Tip: the top-left face is in the middle of a square, so grow that monster the same amount on every side.";
     else if (isTeach(G)) t = "Lovely! Every face is the exact centre of its monster, even when it sits on a line.";
-    else if (!anyPainted) t = ready.some(Boolean) ? "Some little monsters are happy already. Tap another face to start." : TH.words.startTip;
+    else if (!anyPainted) t = ready.some(Boolean) ? "Some little monsters are happy already. Tap another face to start." : TH.words.startTip, how = true;
     else if (S.opts.mistakes && own.some((v, k) => broken(k))) t = "Pink dot: that square's twin across the face is blocked or off the board.";
     else if (own.every(v => v >= 0)) t = "So close! The monsters without a smile need another look.";
     else if (unsure.some(Boolean)) t = "Wobbly mouth: balanced, but not the right shape yet.";
-    else t = TIPS[Math.floor(hist.length / 6) % TIPS.length];
+    else t = TIPS[Math.floor(hist.length / 6) % TIPS.length], how = true;
+    // the how-to lines (start line, rotating tips) show for your first 3 games only; the bubble hides while it would
+    // hold just those, but still comes for feedback (pink dot, so close, solved...). visibility, so nothing moves.
+    $("hint").style.visibility = how && !firstTips.on ? "hidden" : "";
     if ($("hint").textContent !== t) { $("hint").textContent = t; fitTip(); }
   }
 
@@ -579,6 +617,7 @@
   function checkWin() {
     if (!own.every(v => v >= 0) || !finished().solved) return;
     done = true; tipOverride = ""; clearTimeout(tipTimer);
+    firstTips.done(tipId(G));
     elapsed = Math.max(elapsed, clock.stop() * 1000); clock.reset(elapsed / 1000);   // the clock and the card show the same time
     const bk = bestKey(n, diff), prevBest = S.best[bk], newBest = !prevBest || elapsed < prevBest;
     if (newBest) S.best[bk] = Math.round(elapsed);

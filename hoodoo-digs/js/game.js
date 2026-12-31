@@ -61,8 +61,41 @@
   // ---------------- a dig ----------------
   // G: the wall (see dig.js) plus what this visit has seen: seen (finds glimpsed), wobbled (the meter passed 3/4)
   let G = null, busy = false, token = 0;
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+     Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+     Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+     that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+     After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+     display, so nothing around it moves. */
+  const firstTips = (function (KEY, SEL) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      if (!SEL) return;   // no element to hide: callers gate the text with firstTips.on
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!fade) { el.style.visibility = "hidden"; return; }
+        el.style.transition = "opacity .9s ease";
+        el.style.opacity = "0";
+        setTimeout(() => { if (el.matches(SEL)) el.style.visibility = "hidden"; else el.style.opacity = ""; }, 950);   // a feedback line came in meanwhile: keep it
+      });
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })("hoodoodigs.tips", null);
+  // (the dig's opening line and the brushing line are the how-to tips; the counts and finds lines always show)
   const maxP = () => D.maxOf(G);
-  function startDig() { S.dig = D.make(S.site, S.size, S.found); save(); openDig(); }
+  function startDig() { if (S.dig && S.dig.hits) firstTips.done(S.dig); S.dig = D.make(S.site, S.size, S.found); save(); openDig(); }   // a new dig leaves a started one unfinished
   const glimpsed = (i) => { const q = G.finds[i]; for (let j = 0; j < q.h; j++) for (let k = 0; k < q.w; k++) if (G.hp[(q.y + j) * G.cols + q.x + k] <= 0) return true; return false; };
   function openDig() {
     G = S.dig; G.seen = G.finds.map((_, i) => glimpsed(i)); G.wobbled = G.crack >= maxP() * 0.75;
@@ -73,7 +106,7 @@
     $("board").style.setProperty("--cols", G.cols); $("board").style.setProperty("--rows", G.rows);
     $("board").classList.remove("tumbling", "rubble"); $("meter").classList.remove("tipped");
     drawTools(); render(); drawMeter(); drawTray();
-    hint(G.hits ? "Carry on digging. Every find is still where you left it." : "Tap the rock to dig. Uncover a find all the way to keep it.");
+    hint(G.hits ? "Carry on digging. Every find is still where you left it." : firstTips.on ? "Tap the rock to dig. Uncover a find all the way to keep it." : idleHint());
     window.scrollTo(0, 0);
     if (!S.seenHelp) openHelp();
   }
@@ -209,6 +242,7 @@
     if (!G || busy) return;
     busy = true; clearTimeout(hintT); $("cursor").hidden = true;
     const g = G, t = token, site = G.site;
+    firstTips.done(g);
     const keptIdx = g.finds.map((_, i) => i).filter((i) => D.isOpen(g, i));
     const lost = g.finds.length - keptIdx.length;
     // a geode opens to a colour, new colours first
@@ -252,7 +286,7 @@
       const el = $("clean"), art = $("cleanArt"), cv = $("dust");
       $("cleanCount").textContent = n > 1 ? `${i + 1} of ${n}` : "";
       $("cleanName").textContent = ""; $("cleanLine").textContent = ""; $("cleanNew").hidden = true; $("cleanNext").hidden = true;
-      $("cleanTip").textContent = "Swipe to brush the dust away. Tap to skip.";
+      $("cleanTip").textContent = firstTips.on ? "Swipe to brush the dust away. Tap to skip." : "";
       const geo = o.from === "geode";
       art.innerHTML = A.find(geo ? "geode" : o.id); art.className = "clean-art";
       $("cleanNext").textContent = i + 1 < n ? "Next find" : "All clean";

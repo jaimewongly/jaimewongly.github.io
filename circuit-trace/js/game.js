@@ -214,19 +214,53 @@
     'Tip: the little printed letter beside a pad tells you its partner.',
     'Tip: you can play with the keyboard too: arrows and Space.',
   ];
+  $('tip').classList.add('tipline');   // the page opens on the how-to line
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+     Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+     Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+     that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+     After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+     display, so nothing around it moves. */
+  const firstTips = (function (KEY, SEL) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!fade) { el.style.visibility = "hidden"; return; }
+        el.style.transition = "opacity .9s ease";
+        el.style.opacity = "0";
+        setTimeout(() => { if (el.matches(SEL)) el.style.visibility = "hidden"; else el.style.opacity = ""; }, 950);   // a feedback line came in meanwhile: keep it
+      });
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })("circuit-trace.tips", "#tip.tipline");
   let tipN = 0, tipHappy = -1;
   function tip(happy, bare) {
-    let t;
+    let t, isTip = false;   // the how-to line and the TIPS are tips (first 3 games only); the rest is feedback
     const drawn = board.paths.some((P) => P.length > 1);
     if (game.solved) t = 'Lovely! The traces light up. New etches another.';
-    else if (!drawn) t = 'Drag from a pad to its matching pad · drag back to rewind · tap a trace to clear it';
+    else if (!drawn) { t = 'Drag from a pad to its matching pad · drag back to rewind · tap a trace to clear it'; isTip = true; }
     else if (happy === p.K && bare) t = `Every pair is joined! Now reroute a trace through the ${bare === 1 ? 'bare square' : bare + ' bare squares'}.`;
     else if (board.marks && board.marks.size) t = 'The glowing squares are boxed in: no trace can reach them that way. Try another route.';
     else {
       if (happy !== tipHappy) { tipHappy = happy; tipN++; }   // a new tip each time a pair gets (or loses) its trace
-      t = TIPS[(tipN + hashStr(key)) % TIPS.length];
+      t = TIPS[(tipN + hashStr(key)) % TIPS.length]; isTip = true;
     }
     if ($('tip').textContent !== t) $('tip').textContent = t;
+    const el = $('tip'), off = isTip && !firstTips.on;
+    el.classList.toggle('tipline', isTip); el.style.visibility = off ? 'hidden' : ''; if (!off) el.style.opacity = '';
   }
 
   let toastTimer;
@@ -471,7 +505,7 @@
   });
   // New: straight away on an empty or finished board; with traces drawn on it, ask first (in the game's own box)
   const hasProgress = () => game && !game.solved && !waiting && board.paths.some((P) => P.length > 1);
-  const newPuzzle = () => { persist(); start(true); };
+  const newPuzzle = () => { if (hasProgress()) firstTips.done(game.p); persist(); start(true); };   // one left unfinished counts as a game
   $('newBtn').addEventListener('click', () => {
     if (!hasProgress()) { newPuzzle(); return; }
     $('newAsk').hidden = false; $('newNo').focus();
@@ -528,6 +562,7 @@
     game.ms = ms; clock.reset(ms / 1000);   // the clock and the win card show the same time
     if (isBest) S.best[key] = ms;
     S.wins = (S.wins || 0) + 1;   // read by the Arcade page
+    firstTips.done(game.p);
     S.endless[base()] = (S.endless[base()] || 0) + 1;
     board.marks = null;
     persist(); refresh(); renderPickers();

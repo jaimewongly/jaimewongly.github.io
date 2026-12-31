@@ -2,6 +2,38 @@
 
 // Square states.
 const EMPTY = 0, FILLED = 1, MARKED = 2, WRONG = 3;
+/* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+   Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+   Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+   that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+   After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+   display, so nothing around it moves. */
+const firstTips = (function (KEY, SEL) {
+  const LIMIT = 3;
+  let last = null;
+  const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+  function hide(fade) {
+    if (!SEL) return;   // no element to hide: the static text is just not written once firstTips.on is false
+    document.querySelectorAll(SEL).forEach((el) => {
+      if (!fade) { el.style.visibility = "hidden"; return; }
+      el.style.transition = "opacity .9s ease";
+      el.style.opacity = "0";
+      setTimeout(() => { if (el.matches(SEL)) el.style.visibility = "hidden"; else el.style.opacity = ""; }, 950);   // a feedback line came in meanwhile: keep it
+    });
+  }
+  if (count() >= LIMIT) hide(false);
+  return {
+    get on() { return count() < LIMIT; },
+    done(id) {
+      if (id !== undefined && id === last) return;
+      last = id;
+      const n = count();
+      if (n >= LIMIT) return;
+      try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+      if (n + 1 >= LIMIT) hide(true);
+    },
+  };
+})("pixelpals.tips", null);
 
 // Line logic for Hint. clue: run lengths ([0] for an empty line); known: 1 filled, 0 empty, -1 unknown.
 // Returns which squares can be filled and which can be empty in some arrangement that fits, or null if none fits.
@@ -113,7 +145,8 @@ class PlayScene extends Phaser.Scene {
     }
 
     // The first two puzzles carry a little tip under the buttons (set before layout: it takes room).
-    if (this.index === 0) HUD.setTip('Each number is a run of filled squares in that line. Runs have at least one gap between them.');
+    if (!firstTips.on) { /* tips are for the first 3 games only */ }
+    else if (this.index === 0) HUD.setTip('Each number is a run of filled squares in that line. Runs have at least one gap between them.');
     else if (this.index === 1) HUD.setTip('Tip: drag to fill a whole run at once. Mark (or right-click) puts a little x where nothing goes.');
     this.layoutBoard();
     this.buildBoard();
@@ -156,7 +189,7 @@ class PlayScene extends Phaser.Scene {
 
   // ---------- Bars (page elements, see hud.js) ----------
 
-  goBack() { this.endStroke(); HUD.hideWin(); this.scene.start('Select'); }
+  goBack() { if (!this.locked && this.p && this.cells && this.cells.some((row) => row.some((s) => s !== EMPTY))) firstTips.done(this.p.id); this.endStroke(); HUD.hideWin(); this.scene.start('Select'); }
 
   updateOops(bump) { HUD.setOops(this.mistakes, bump); }
 
@@ -610,6 +643,7 @@ class PlayScene extends Phaser.Scene {
   win() {
     this.locked = true;
     this.solvedNow = true;
+    firstTips.done(this.p.id);
     this.winCardUp = false; this.winLanded = false;
     Sfx.buzz('medium', 0.1);   // the solve (after the last square's tick and its line's tap)
     this.endStroke();

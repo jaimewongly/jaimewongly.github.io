@@ -102,7 +102,8 @@
     hideCard(); $("look-btn").hidden = true; $("pause-btn").hidden = false;
     paused = false; $("pause-btn").textContent = "Pause";
     hud();
-    setHint("Swipe a waiting vehicle the way it’s driving to rush it through.");
+    roundNo++;
+    setHint(firstTips.on ? "Swipe a waiting vehicle the way it’s driving to rush it through." : "", true);
     // the town is already going when the round starts: the opening traffic has had WARM_UP seconds to roll in,
     // so the first vehicles reach their lines within a couple of seconds (nobody is at a line yet, so nothing can bump)
     for (let i = 0; i < WARM_UP * 60 && state === "play"; i++) step(1 / 60);
@@ -283,6 +284,8 @@
     const prev = S.bests[S.layout], isBest = score > prev, first = !S.rounds;
     if (isBest) { S.bests[S.layout] = score; if (window.HOUSE_BESTS) HOUSE_BESTS.record('crossroads', 'best:' + S.layout, 'score', score, L.name); }
     S.rounds++;
+    if (reduced()) setHint("");   // its card comes before the tip's fade would end
+    firstTips.done(roundNo);   // every round ends in a bump: one game
     save(); hud();
     $("pause-btn").hidden = true;
     if (isBest && score > 0 && !first) newBestShow(prev);
@@ -545,7 +548,40 @@
     $("level").textContent = Math.max(1, stage - 1);
     if (pulse && !reduced()) { const p = $("score-pill"); p.classList.remove("pulse"); void p.offsetWidth; p.classList.add("pulse"); }
   }
-  function setHint(s) { $("hint").textContent = s; }
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+     Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+     Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+     that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+     After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+     display, so nothing around it moves. */
+  const firstTips = (function (KEY, SEL) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!fade) { el.style.visibility = "hidden"; return; }
+        el.style.transition = "opacity .9s ease";
+        el.style.opacity = "0";
+        setTimeout(() => { if (el.matches(SEL)) el.style.visibility = "hidden"; else el.style.opacity = ""; }, 950);   // a feedback line came in meanwhile: keep it
+      });
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })("crossroads:tips", "#hint.tipline");
+  // isTip: the how-to lines (first 3 rounds only, see firstTips); every other line is feedback
+  function setHint(s, isTip) { const h = $("hint"); h.textContent = s; h.classList.toggle("tipline", !!isTip); h.style.visibility = h.style.opacity = ""; }
+  let roundNo = 0;
   let toastT = 0;
   function toast(s) { const el = $("toast"); el.textContent = s; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 2200); }
   function showCard(which) {
@@ -643,7 +679,7 @@
   setLayout();
   renderModes();
   showCard("start-card");
-  setHint("Swipe to rush vehicles through. Tap to stop one.");
+  setHint(firstTips.on ? "Swipe to rush vehicles through. Tap to stop one." : "", true);
   requestAnimationFrame(frame);
   if (!S.seenHelp) { S.seenHelp = true; save(); drawHelp(); $("help").showModal(); $("help").scrollTop = 0; }
   // for the smoke robot: a round that ends on a new best of 5, so the blimp's new-best show plays

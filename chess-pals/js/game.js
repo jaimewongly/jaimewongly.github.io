@@ -134,7 +134,44 @@
   // when you checkmate a pal, their king lies tipped over on its square
   const toppled = () => (G && G.over && G.over.reason === 'checkmate' && wonBy(G.over) ? G.pos.kings[G.pos.turn] : -1);
 
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+     Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+     Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+     that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+     After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+     display, so nothing around it moves. */
+  const firstTips = (function (KEY, SEL) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      if (!SEL) return;   // no element to hide: callers gate the text with firstTips.on
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!fade) { el.style.visibility = "hidden"; return; }
+        el.style.transition = "opacity .9s ease";
+        el.style.opacity = "0";
+        setTimeout(() => { if (el.matches(SEL)) el.style.visibility = "hidden"; else el.style.opacity = ""; }, 950);   // a feedback line came in meanwhile: keep it
+      });
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })("chesspals.tips", null);
+  let tipGame = 0;   // a number per game, for firstTips.done
+
   function startGame(pal, side, moves = []) {
+    // a fresh game while one is still going (on the board, or saved from last time) leaves it unfinished
+    if (!moves.length && ((G && !G.over && G.hist.length) || (S.game && S.game.moves && S.game.moves.length))) firstTips.done('left' + tipGame);
+    tipGame++;
     const you = side === 'r' ? (Math.random() < 0.5 ? 0 : 1) : side === 'b' ? 1 : 0;
     disarm(); SND.hush();
     G = { pal, you, pos: new C.Position(C.START), hist: [], sans: [], over: null, req: 0, hint: null, recorded: false };
@@ -231,8 +268,10 @@
     if (G.over) return;
     if (G.req) return tip(`<b>${P.name}</b> is thinking…`);
     if (G.pos.inCheck()) return tip('<b>Check!</b> Your king is under attack. Move it, block, or take the attacker.');
-    if (sel >= 0) return tip(targets.length ? 'Tap a dot to move there, or tap another piece.' : "That piece can't move right now. Try another one.");
-    if (!G.hist.length || (G.hist.length === 1 && G.you === 1)) return tip(G.you ? `You're <b>black</b>. Tap a piece to see where it can go.` : `You're <b>white</b>, so you go first. Tap a piece to see where it can go.`);
+    // the how-to lines show for your first 3 games only (firstTips); after that just who you are / Your move
+    const how = firstTips.on;
+    if (sel >= 0 && (how || !targets.length)) return tip(targets.length ? 'Tap a dot to move there, or tap another piece.' : "That piece can't move right now. Try another one.");
+    if (!G.hist.length || (G.hist.length === 1 && G.you === 1)) return tip(G.you ? `You're <b>black</b>.${how ? ' Tap a piece to see where it can go.' : ''}` : `You're <b>white</b>, so you go first.${how ? ' Tap a piece to see where it can go.' : ''}`);
     tip('Your move.');
   }
 
@@ -439,7 +478,7 @@
     $('themBar').classList.remove('thinking');
     const P = PALS[G.pal], youWon = wonBy(st), draw = st.result === '1/2-1/2';
     const r = rec(G.pal);
-    if (!G.recorded) { G.recorded = true; if (draw) r.d++; else if (youWon) r.w++; else r.l++; }
+    if (!G.recorded) { G.recorded = true; if (draw) r.d++; else if (youWon) r.w++; else r.l++; firstTips.done('end' + tipGame); }
     persist();
     const pose = draw ? 'idle' : youWon ? 'sad' : 'tada';
     drawPal(pose); render();

@@ -48,6 +48,8 @@
   }
   function switchTo(change) {
     if (G && !G.done) saveProgress();
+    if (underWay() && ((change.size && change.size !== save.size) || (change.diff && change.diff !== save.diff))) firstTips.done(G.p.r);   // left unfinished for another kind
+
     Object.assign(save, change); store();
     $("newAsk").hidden = true;
     openEndless(save.size, save.diff, false);
@@ -108,7 +110,7 @@
     else openEndless(save.size, save.diff, true);
   };
   $("newNo").onclick = () => { $("newAsk").hidden = true; };
-  $("newYes").onclick = () => { $("newAsk").hidden = true; delete save.progress[G.k]; store(); openEndless(save.size, save.diff, true); };
+  $("newYes").onclick = () => { $("newAsk").hidden = true; firstTips.done(G.p.r); delete save.progress[G.k]; store(); openEndless(save.size, save.diff, true); };
   $("newAsk").addEventListener("click", e => { if (e.target.id === "newAsk") $("newAsk").hidden = true; });
 
   // ---------- a puzzle ----------
@@ -143,7 +145,7 @@
     G.prevOk = okSets();
     updateTools();
     clock.reset(G.elapsed);
-    $("board").classList.remove("locked"); status(saved ? "Welcome back! Your tanks are just as you left them." : "Tap a square to fill its tank up to there."); startTimer();
+    $("board").classList.remove("locked"); status(saved ? "Welcome back! Your tanks are just as you left them." : OPEN_TIP); startTimer();
   }
 
   // under the clock: this kind's best time so far
@@ -259,7 +261,44 @@
     const over = c.rows.some((h, r) => h > G.p.rows[r]) || c.cols.some((h, k) => h > G.p.cols[k]);
     status(over && save.colours ? "A red number has too much water." : "");
   }
-  function status(t) { $("status").textContent = t; }
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+     Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+     Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+     that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+     After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+     display, so nothing around it moves. */
+  const firstTips = (function (KEY, SEL) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!fade) { el.style.visibility = "hidden"; return; }
+        el.style.transition = "opacity .9s ease";
+        el.style.opacity = "0";
+        setTimeout(() => { if (el.matches(SEL)) el.style.visibility = "hidden"; else el.style.opacity = ""; }, 950);   // unless a line that isn't a tip came in meanwhile
+      });
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })("fishtanks.tips", "#status.tipline");
+  const OPEN_TIP = "Tap a square to fill its tank up to there.";
+  function status(t) {
+    const s = $("status"); s.textContent = t;
+    // the opening line is a tip (first 3 games only); the other lines always show
+    const tip = t === OPEN_TIP, off = tip && !firstTips.on;
+    s.classList.toggle("tipline", tip); s.style.visibility = off ? "hidden" : ""; if (!off) s.style.opacity = "";
+  }
   function saveProgress() {
     if (G.done) return;
     save.progress[G.k] = { lv: G.level, air: [...G.air], t: Math.floor(G.elapsed) };
@@ -453,6 +492,7 @@
     if (newBest) e.best = secs;
     if (newBest) clock.won(secs); clock.best = e.best;   // the chip's BEST after a win (a new one also goes to the friends' letters)
     e.n = (e.n || 0) + 1; e.cur = null;
+    firstTips.done(G.p.r);
     delete save.progress[G.k];
     store();
     fill(G.n, G.d);   // the next one starts being made now

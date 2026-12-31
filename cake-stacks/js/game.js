@@ -65,6 +65,7 @@
   let cells = [], clueEls = [];
 
   async function loadGame(nn, dd, fresh) {
+    if (fresh && progress()) firstTips.done(seed);   // a counter left unfinished for a new one
     n = nn; diff = dd; S.cur = { n, diff };
     const ticket = ++loadTicket;
     // a saved game is only used when it's whole (a damaged one is set aside and a fresh counter made)
@@ -189,9 +190,23 @@
       const wainTop = Math.round(Math.min(padTop - 8, under + Math.max(10, (padTop - under) / 2)));
       o = { wainTop, floorTop: total - last >= 70 ? Math.max(wainTop + 60, total - 70) : total + 20 };
     }
+    // glow-up A: the tiles start under the pickers (the lowest tab above the board), or under the awning
+    const tabs = [...document.querySelectorAll(".tab")].map(e => e.getBoundingClientRect()).filter(r => r.height && r.bottom <= b.top);
+    o.tileTop = tabs.length ? Math.max(...tabs.map(r => r.bottom)) + sy + 8 : top;
     el.setAttribute("viewBox", `0 0 ${W} ${Math.round(total)}`);
     el.style.width = W + "px"; el.style.height = Math.round(total) + "px";
     el.innerHTML = ART.room(W, Math.round(total), Object.assign(o, { holes, top }));
+    paintTable(SIDEWAYS.matches ? o.floorTop : box(".pad").top + sy);
+  }
+  // glow-up A (2026-12-31): the counter is an oak display table (js/art.js table), drawn to measure under the cells,
+  // its legs reaching down to legB (page y): the number pad on phones, the floor on a sideways iPad
+  function paintTable(legB) {
+    const b = $("board"), ctr = b.querySelector(".counter"), cl = b.querySelector(".cloth");
+    if (!ctr || !cl || !ART.table) return;
+    const br = b.getBoundingClientRect(), c = ctr.getBoundingClientRect(), t = cl.getBoundingClientRect();
+    let lay = b.querySelector(".table");
+    if (!lay) { lay = document.createElement("div"); lay.className = "table"; lay.setAttribute("aria-hidden", "true"); b.insertBefore(lay, b.firstChild); }
+    lay.innerHTML = ART.table(br.width, br.height, c.left - br.left, c.top - br.top, c.width, c.height, t.left - br.left, t.top - br.top, t.width, t.height, legB - scrollY - br.top);
   }
   window.addEventListener("resize", fitBoard);
   window.addEventListener("load", fitBoard);
@@ -533,8 +548,42 @@
     "A customer who sees every cake has them lined up from shortest to tallest.",
   ];
   let tipTimer = 0;
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+     Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+     Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+     that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+     After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+     display, so nothing around it moves. */
+  const firstTips = (function (KEY, SEL) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!fade) { el.style.visibility = "hidden"; return; }
+        el.style.transition = "opacity .9s ease";
+        el.style.opacity = "0";
+        setTimeout(() => { if (el.matches(SEL)) el.style.visibility = "hidden"; else el.style.opacity = ""; }, 950);   // a feedback line came in meanwhile: keep it
+      });
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })("cakestacks:tips", "#hint.tipline");
   function setHint(t, kind) {
     const h = $("hint"); h.textContent = t; h.classList.toggle("kind", !!kind);
+    // the tip lines are tips (first 3 games only); feedback lines always show
+    const tip = TIPS.includes(t) || t === tipFor(), off = tip && !firstTips.on;
+    h.classList.toggle("tipline", tip); h.style.visibility = off ? "hidden" : ""; if (!off) h.style.opacity = "";
     clearTimeout(tipTimer);
     if (kind) tipTimer = setTimeout(() => { if (!done) setHint(tipFor()); }, 6000);
   }
@@ -551,6 +600,7 @@
     if (isBest) S.best[bk] = t;
     S.endless[key(n, diff)] = (S.endless[key(n, diff)] || 0) + 1;
     S.wins = (S.wins || 0) + 1;   // read by the Arcade page
+    firstTips.done(seed);
     pick = -1;
     persist();
     celebrate(() => showRibbon(t, prev));

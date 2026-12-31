@@ -82,7 +82,8 @@
     $("win").hidden = true; $("stuck").hidden = true;
     renderAll(); layout(); updateUI();
     if (G.won) { say("This garden is already in bloom. Pick another, or <b>start it over</b>.", "yay"); bloomField(false); if (G.owed) { const g = G; setTimeout(() => owedCard(g), 400); } }
-    else say(G.hist.length ? "Welcome back! Your garden waited for you." : HINT0);
+    else if (G.hist.length) say("Welcome back! Your garden waited for you.");
+    else sayFirst();
   }
 
   // ---------- drawing the board ----------
@@ -163,7 +164,45 @@
   const HINT0 = "<b>Tap</b> two matching <b>free</b> tiles to pick them. Stuck? Tap me!";
   const hint = $("hint"), hazel = $("hazel");
   let poseT = 0;
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+     Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+     Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+     that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+     After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+     display, so nothing around it moves. */
+  const firstTips = (function (KEY, SEL) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!fade) { el.style.visibility = "hidden"; return; }
+        el.style.transition = "opacity .9s ease";
+        el.style.opacity = "0";
+        setTimeout(() => { if (el.style.opacity === "0") el.style.visibility = "hidden"; }, 950);
+      });
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })("tile-garden-tips", "#hint.first-tip");
+  // Hazel's opening line is the static tip: after 3 games her bubble stays hidden until she has something new to say
+  function sayFirst(pre = "") {
+    if (firstTips.on) { say(pre + HINT0); hint.classList.add("first-tip"); }
+    else if (pre) say(pre.trim());
+    else hint.style.visibility = "hidden";
+  }
   function say(html, kind = "") {
+    hint.style.opacity = hint.style.visibility = "";
     hint.innerHTML = html;
     hint.className = "hint" + (kind ? " " + kind : "");
     void hint.offsetWidth; hint.classList.add("pop");
@@ -325,7 +364,7 @@
     G.kinds = G.start.slice(); G.alive = pos.map(() => true); G.hist = []; G.elapsed = 0; G.shuffles = MAX_SHUFFLES; G.won = false;  delete G.owed;
     sel = -1; hintPair = null; streak = 0; stopTimer(); endShow(); SND.hush(); $("sky").textContent = ""; busy = false;
     $("win").hidden = true; renderAll(); updateUI(); save();
-    say("A fresh start. " + HINT0);
+    sayFirst("A fresh start. ");
   }
   function nextGarden() {
     S.dealNo[S.layout] = (S.dealNo[S.layout] || 1) + 1;
@@ -359,7 +398,7 @@
     winCard(G.owed.prev);
   }
   function win() {
-    G.won = true; stopTimer(); busy = true; sel = -1;
+    G.won = true; stopTimer(); busy = true; sel = -1; firstTips.done(G.key);
     const k = bestKey(), prev = S.best[k], secs = Math.floor(G.elapsed), isBest = !prev || secs < prev;
     if (isBest) S.best[k] = secs;
     if (isBest) clock.won(secs); clock.best = S.best[k];   // the chip's BEST after a win (a new one also goes to the friends' letters)
@@ -505,6 +544,7 @@
   $("layouts").addEventListener("click", e => {
     const b = e.target.closest("[data-layout]"); if (!b || busy) return;
     if (S.layout === b.dataset.layout) return;
+    if (G.hist.length && !G.won) firstTips.done(G.key);   // only one garden is kept, so this one is left unfinished
     stopTimer(); S.layout = b.dataset.layout; save(); renderLayouts(); newGame(target());
   });
 
@@ -540,7 +580,7 @@
   $("shuffle-btn").addEventListener("click", () => shuffle(false));
   // New (in the garden row): a garden with tiles picked asks first in the house sheet; a fresh or bloomed one doesn't
   $("new-btn").addEventListener("click", () => { if (busy) return; if (G.hist.length && !G.won) openModal("newask", $("newask-yes")); else nextGarden(); });
-  $("newask-yes").addEventListener("click", () => { closeModal("newask"); nextGarden(); });
+  $("newask-yes").addEventListener("click", () => { closeModal("newask"); firstTips.done(G.key); nextGarden(); });
   $("stuck-undo").addEventListener("click", () => { closeModal("stuck"); undo(); });
   $("stuck-shuffle").addEventListener("click", () => { closeModal("stuck"); shuffle(true); });
   $("stuck-restart").addEventListener("click", () => { closeModal("stuck"); restart(); });

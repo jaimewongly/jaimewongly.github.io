@@ -201,7 +201,41 @@
     loadingFor = null;
     if (saved && saved.puzzle) { $("loading").hidden = true; startGame(saved); } else newGame();
   }
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+     Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+     Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+     that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+     After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+     display, so nothing around it moves. */
+  const firstTips = (function (KEY, SEL) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!fade) { el.style.visibility = "hidden"; return; }
+        el.style.transition = "opacity .9s ease";
+        el.style.opacity = "0";
+        setTimeout(() => { if (el.matches(SEL)) el.style.visibility = "hidden"; else el.style.opacity = ""; }, 950);   // a feedback line came in meanwhile: keep it
+      });
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })("stained-glass-tips", "#hint-toast.first-tip");
+  // the opening line is a toast that closes on the first move, so only its text is gated (the selector above
+  // matches nothing on purpose: hints and messages share the toast and always show)
   function firstTip() {
+    if (!firstTips.on) return "";
     if (isM()) return !game.undo.length && game.placed.every((pl) => !pl) ? "Tap a piece, then a cell. Light each lantern." : "";
     return game.puzzle.mirrors.length && !game.undo.length ? "Tap a mirror to turn it. Light each lantern." : "";
   }
@@ -769,7 +803,7 @@
   let pendingWin = null;
   function record() {
     game.elapsed = clock.stop() * 1000;
-    game.solved = true;
+    game.solved = true; firstTips.done(game);
     const t = game.elapsed, prev = store.best[game.key], isBest = !prev || t < prev;
     if (isBest) store.best[game.key] = t;
     const entry = galleryEntry();
@@ -943,7 +977,7 @@
   $("sound-btn").onclick = () => { store.sound = !store.sound; saveStore(); syncSound(); if (store.sound) Sfx.turn(0); };
   syncSound();
   $("new-btn").onclick = () => {
-    if (inProgress()) ask("Start a new window? This one will be lost.", () => { delete store.games[keyOf()]; newGame(); });
+    if (inProgress()) ask("Start a new window? This one will be lost.", () => { firstTips.done(game); delete store.games[keyOf()]; newGame(); });
     else { delete store.games[keyOf()]; newGame(); }
   };
   $("win-new-btn").onclick = () => { closeWinCard(); delete store.games[keyOf()]; newGame(); };

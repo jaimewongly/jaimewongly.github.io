@@ -16,6 +16,38 @@
   const { U } = ART;
   const Q = new URLSearchParams(location.search);
   const DEMO = Q.get("demo");   // test pages never save
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+     Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+     Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+     that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+     After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+     display, so nothing around it moves. */
+  const firstTips = (function (KEY, SEL) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      if (!SEL) return;   // no element to hide: the static text is just not written once firstTips.on is false
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!fade) { el.style.visibility = "hidden"; return; }
+        el.style.transition = "opacity .9s ease";
+        el.style.opacity = "0";
+        setTimeout(() => { if (el.matches(SEL)) el.style.visibility = "hidden"; else el.style.opacity = ""; }, 950);   // a feedback line came in meanwhile: keep it
+      });
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })("raindrop-run-tips", null);
   const STEP = 150;   // ms for the rain to run through one cell
 
   /* ---------- saved data ---------- */
@@ -121,7 +153,7 @@
     clock.best = store.bestTimes[game.key] || null;
     if (game.solved) clock.reset(game.t || 0); else clock.start(game.t || 0);
     if (game.solved) finishedLook();
-    else tip(game.pl.some(Boolean) || game.tries ? "" : LESSON_TIP[lessonOf(game.puzzle)] || "Drag the pieces into the garden, then press Let it rain.", lessonOf(game.puzzle) != null ? 0 : 6000);
+    else tip(game.pl.some(Boolean) || game.tries ? "" : LESSON_TIP[lessonOf(game.puzzle)] || (firstTips.on ? "Drag the pieces into the garden, then press Let it rain." : ""), lessonOf(game.puzzle) != null ? 0 : 6000);
     renderTray(); updateStatus();
     persist();
     makeAhead();
@@ -585,6 +617,7 @@
   let pending = null, cardAt = 0;
   function record() {
     game.solved = true;
+    if (!DEMO) firstTips.done(game.puzzle);
     const s = store.stats[game.key] || (store.stats[game.key] = { solved: 0, perfect: 0 });
     const n = game.tries, perfect = n <= 1;
     s.solved++; if (perfect) s.perfect++;
@@ -860,7 +893,7 @@
   $("sound-btn").onclick = () => { store.sound = !store.sound; saveStore(); syncSound(); if (store.sound) Sfx.tap(); };
   syncSound();
   $("new-btn").onclick = () => {
-    if (inProgress()) ask("Start a new puzzle? This one will be lost.", () => { delete store.games[keyOf()]; newGame(); });
+    if (inProgress()) ask("Start a new puzzle? This one will be lost.", () => { if (!DEMO) firstTips.done(game.puzzle); delete store.games[keyOf()]; newGame(); });
     else { delete store.games[keyOf()]; newGame(); }
   };
   $("win-new-btn").onclick = () => { closeWinCard(); delete store.games[keyOf()]; newGame(); };
