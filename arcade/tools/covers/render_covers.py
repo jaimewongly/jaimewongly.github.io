@@ -24,10 +24,57 @@ LIVE_BOARDS = {"trail-ride": ("trail-ride/tools/cover-board.html", "#board"), "b
 # boards taken from the game itself on a phone (390 x 844, 3x) through its own picture-capture switches (localhost only):
 # the page, the set-up script, and a script returning the board's [x, y, w, h] on the page
 GAME_BOARDS = {
+    # Cookie Box (glow-up 2026-12-31): the folded bakery box on a Hard order, five cookies packed (hints), over the glass
+    # display case with the rest; the order card and friend are set aside so the box and case fit the phone together
+    "cookie-box": ("cookie-box/", """(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)); document.querySelectorAll('dialog[open]').forEach(d => d.close()); document.querySelector('#opts [data-opt="hard"]').click(); await w(900);
+      document.getElementById('card').style.display = 'none'; document.getElementById('counter').style.display = 'none'; await w(500);
+      for (let i = 0; i < 5; i++) { document.getElementById('hint-btn').click(); await w(700); } await w(800); document.getElementById('hint').textContent = ''; return true; })()""",
+     """(() => { const a = document.getElementById('box').getBoundingClientRect(), s = document.getElementById('shelf').getBoundingClientRect(); return [s.left, a.top - 12, s.width, s.bottom - a.top + 18]; })()"""),
+    # Cake Stacks (glow-up 2026-12-31): the oak display table, piped edge to pink valance, a Medium 4x4 nine cakes in
+    "cake-stacks": ("cake-stacks/", """(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)); document.querySelectorAll('dialog[open]').forEach(d => d.close()); let q = 7; Math.random = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
+      document.querySelector('#sizes [data-n="4"]').click(); await w(400); document.querySelector('#diffs [data-d="medium"]').click(); await w(400);
+      document.getElementById('new-btn').click(); await w(900); for (let i = 0; i < 9; i++) { document.getElementById('hint-btn').click(); await w(250); }
+      await w(600); document.querySelectorAll('.pick, .off').forEach(e => e.classList.remove('pick', 'off')); document.getElementById('hint').textContent = ''; return true; })()""",
+     """(() => { const b = document.getElementById('board').getBoundingClientRect(); return [8, b.top - 6, 374, b.height + 28]; })()"""),
+    # Lofty (glow-up 2026-12-31): the wicker basket rim with its sandbags, an Easy 6x6 sky with eight squares to go
+    "balloon-heights": ("balloon-heights/", """(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)); document.querySelectorAll('dialog[open]').forEach(d => d.close()); let q = 11; Math.random = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
+      document.querySelector('#sizes [data-n="6"]').click(); await w(400); document.querySelector('#diffs [data-d="easy"]').click(); await w(400);
+      document.getElementById('new-btn').click(); await w(900); for (let i = 0; i < 14; i++) { document.getElementById('hint-btn').click(); await w(250); }
+      await w(600); document.querySelectorAll('.pick, .off').forEach(e => e.classList.remove('pick', 'off')); document.getElementById('hint').textContent = ''; return true; })()""",
+     """(() => { const a = document.getElementById('board-wrap').getBoundingClientRect(); return [0, a.top, 390, a.height]; })()"""),
+    # Two by Two (glow-up 2026-12-31): the Sea Friends rope crate of glassy rock pools, a tidy late game (a set save)
+    "double-bubble": ("double-bubble/", """(() => { document.querySelectorAll('.how, .toast').forEach(e => e.hidden = true); return true; })()""",
+     """(() => { const a = document.getElementById('board').getBoundingClientRect(); return [a.left - 3, a.top - 3, a.width + 6, a.height + 6]; })()""",
+     """localStorage.setItem('fins-frosting-v1', JSON.stringify({ settings: { theme: 'fish', best: 0, sound: false, found: { fish: 11, cupcake: 11 } }, state: { tiles: [{"level":1,"r":0,"c":3},{"level":1,"r":1,"c":0},{"level":2,"r":1,"c":2},{"level":2,"r":2,"c":0},{"level":3,"r":2,"c":1},{"level":4,"r":2,"c":2},{"level":5,"r":2,"c":3},{"level":9,"r":3,"c":0},{"level":8,"r":3,"c":1},{"level":7,"r":3,"c":2},{"level":6,"r":3,"c":3}], score: 5120, won: true, keepGoing: true }, history: [] }))"""),
     # Strata (2026-12-30): a fresh Medium cliff in the Ice Age's frosty rocks, one crumble in (fossil pieces and specials)
     "strata": ("strata/", """(async () => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); __strata.bg('eras'); let q = +(new URLSearchParams(location.search).get('seed') || 11); Math.random = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }; __strata.fresh(); await __strata.taps(1);
       document.querySelectorAll('.tip, .hint, .pts, .hand, .hot, .crack, .run, .find').forEach(e => e.remove()); return true; })()""",
      """(() => { const r = document.getElementById('cliff').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; })()"""),
+    # Fish Tanks (glow-up 3, 2026-12-31): an 8x8 Easy board mid-solve (seven tanks filled, a few Air marks, three to go) on
+    # the pale butter wall, and the walnut shelf with the fern, net, flake tin, lit tank and air pump lifted up under the
+    # board (the Water/Air switch, the buttons and the status line hidden for the picture); a fixed puzzle from a set seed
+    "fish-tanks": ("fish-tanks/", """(async () => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); document.activeElement && document.activeElement.blur();
+      document.querySelector('.tools').style.visibility = 'hidden'; document.getElementById('status').style.visibility = 'hidden';
+      const P = document.querySelector('.sea-bg .ps-props'), S = document.querySelector('.sea-bg .ps-shelf2'), w = document.getElementById('boardWrap').getBoundingClientRect();
+      const h = P.getBoundingClientRect().height, top = Math.round(w.bottom + 52), sh = top + h - 15;
+      P.style.bottom = (innerHeight - top - h) + 'px'; S.style.bottom = (innerHeight - sh - 20) + 'px';
+      window.__clip = [0, w.top - 4, document.documentElement.clientWidth, sh + 20 - (w.top - 4)]; return true; })()""",
+     """window.__clip""",
+     """(() => {  const N = 8, d = "easy", p = TankGen.generate(N, d, 20261231);  const regions = [...Array(N)].map((_, r) => p.r.slice(r * N, r * N + N).split(""));  const b = new TankGen.Board(regions), res = TankGen.solve(b, b.targets(p.rows, p.cols));  const sol = {}; for (const [t, i] of b.idx) sol[t] = res.levels[i];  const tanks = {}; regions.forEach((row, r) => row.forEach((t, c) => { (tanks[t] ||= { bot: r, cells: [] }); tanks[t].bot = Math.max(tanks[t].bot, r); tanks[t].cells.push([r, c]); }));  const ids = Object.keys(tanks).sort(), lv = {}, air = [];  const leave = new Set(ids.filter((_, i) => i % 3 === 1));  for (const t of ids) {   lv[t] = leave.has(t) ? tanks[t].bot + 1 : sol[t];   if (!leave.has(t)) for (const [r, c] of tanks[t].cells) if (r < sol[t] && (r + c) % 2 === 0) air.push(r + "," + c);  }  const k = N + "-" + d;  const save = { seenHow: true, size: String(N), diff: d, colours: true, endless: { [k]: { cur: p, n: 12 } }, progress: { ["endless-" + k]: { lv, air, t: 214 } }, ready: {} };  localStorage.setItem("fishtanks.v1", JSON.stringify(save));  return [ids.length, [...leave].join("")]; })()"""),
+    # Hamster Tubes (glow-up 2026-12-31): a tidy Easy board two tiles from done in the game's own room, from the
+    # status strip down to the dresser top: the shelf with the seed jar, books, the framed sunflower and
+    # the pea shoots (Carley's photo moves to the cover's wall, covers.html, so the phone shelf's middle crop keeps her), the honey-wood cage, and the wheel and seed sack on the dresser (a fixed puzzle: Math.random held)
+    "hamster-tubes": ("hamster-tubes/", """(async () => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); Math.random = () => 0.3;
+      document.getElementById('new-btn').click(); await new Promise(r => setTimeout(r, 1500));
+      const p = __tubes.puz, TB = window.Tubes, cells = [...document.querySelectorAll('#board .cell')], leave = [3, 15, 22];
+      for (let i = 0; i < p.sol.length; i++) { if (i === p.bowl || leave.includes(i)) continue;
+        let k = 0; while (k < 4 && TB.rot(p.start[i], k) !== p.sol[i]) k++;
+        for (let j = 0; j < k; j++) { const r = cells[i].getBoundingClientRect(), o = { bubbles: true, clientX: r.x + 5, clientY: r.y + 5, pointerId: 1, button: 0 };
+          cells[i].dispatchEvent(new PointerEvent('pointerdown', o)); cells[i].dispatchEvent(new PointerEvent('pointerup', o)); } }
+      await new Promise(r => setTimeout(r, 900)); document.activeElement && document.activeElement.blur();
+      const ph = document.getElementById('ht-photo'); if (ph) ph.remove(); return true; })()""",
+     """(() => { const s = document.querySelector('.hs-strip').getBoundingClientRect(), z = window.__zoomRegions.filter((q) => q.label !== 'Carley photo');
+      const y0 = s.bottom + 4, y1 = Math.max(...z.map((q) => q.y + q.h)) - 2; return [0, y0, document.documentElement.clientWidth, y1 - y0]; })()"""),
     # Pocket Parlour (2026-12-29, Jaime: the whole table, pockets and rails, not cut off): the upright phone table mid-game
     "billiards": ("billiards/", """(() => { __bl.startClear(15); document.querySelectorAll('dialog[open]').forEach(d => d.close());
       const T = __bl.T, at = {0: [.22, .55], 1: [.55, .28], 3: [.62, .7], 5: [.78, .3], 6: [.86, .52], 8: [.6, .42], 9: [.66, .52], 11: [.47, .8], 12: [.35, .22]};
@@ -90,10 +137,13 @@ def main():
                 e = errors(b); print("board", id, "ok" if ok and not e else (e or "not ready"), flush=True)
             b.cmd("Emulation.setDefaultBackgroundColorOverride")
             b.cmd("Emulation.setDeviceMetricsOverride", width=390, height=844, deviceScaleFactor=3, mobile=True)
-            for id, (page, setup, rect) in GAME_BOARDS.items():
+            for id, (page, setup, rect, *pre) in GAME_BOARDS.items():
                 if ids and id not in ids: continue
                 b.take_events(); b.cmd("Page.navigate", url=f"http://127.0.0.1:{port}/{page}")
-                time.sleep(4); b.js(setup); time.sleep(1.5)
+                time.sleep(4)
+                if pre:   # an optional 4th script: sets the game's save up, then the page is loaded again to open it
+                    b.js(pre[0]); b.cmd("Page.navigate", url=f"http://127.0.0.1:{port}/{page}"); time.sleep(4)
+                b.js(setup); time.sleep(1.5)
                 r = b.js(rect)
                 shot = b.cmd("Page.captureScreenshot", format="png", clip={"x": r[0], "y": r[1], "width": r[2], "height": r[3], "scale": 1})
                 open(os.path.join(HERE, "boards", id + ".png"), "wb").write(base64.b64decode(shot["data"]))

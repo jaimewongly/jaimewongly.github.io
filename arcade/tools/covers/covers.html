@@ -25,6 +25,7 @@ img.board.shaped{border:0;border-radius:0;box-shadow:none;background:none;filter
 .art{position:absolute}.art svg{display:block;width:100%;height:100%;overflow:visible}
 </style></head><body>
 <div id="scene"></div>
+<script src="../../js/thanks-art.js"></script>
 <script>
 const Q = new URLSearchParams(location.search), C = Q.get("c"), FRIENDS = Q.get("friends") !== "0";
 const FR = "friends/";   // the covers' own poster copies: the arcade's img/friends are the bare visiting looks since 2026-12-23
@@ -986,7 +987,7 @@ if (C === "stuffy-sort" || C === "snug-lunch") document.querySelectorAll("img.bo
 // Stuffy Sort's stitched stars and moons and Roly Poly's confetti are the motif layer now (CTHEME), a full wallpaper repeat
 if (Q.get("bp") !== "0") {
   // a tall board shown big, like Jazz Jam's (Pocket Parlour's whole upright table, Jaime 2026-12-29): [height, centre x, top]
-  const TALL = { "billiards": [392, 318, 26] };
+  const TALL = { "billiards": [392, 318, 26], "hamster-tubes": [398, 310, 16] };   /* Hamster Tubes: the cage in its room, shelf to dresser (2026-12-31) */
   const BOX = +(Q.get("bs") || 300), CX = +(Q.get("bcx") || (C === "balloon-heights" ? 296 : C === "little-pinball" ? 318 : TALL[C] ? TALL[C][1] : 270))   /* Lofty: her balloon leans left, clear of the board (Jaime) */, CY = +(Q.get("bcy") || 190);
   const b = document.querySelector("img.board");
   if (b && !Q.get("keepboard") && !b.dataset.keep) {
@@ -1067,6 +1068,19 @@ if (CTHEME[C] && CTHEME[C].m) {
     g += atS(X, Y, rot, k, SH[s](cc ? t[cc] : t.i, t.w));
   }
   document.body.insertAdjacentHTML("afterbegin", `<svg id="motif" style="position:fixed;left:0;top:0;width:${W}px;height:480px" viewBox="0 0 ${W} 480">${g}</svg>`);
+}
+// Hamster Tubes (2026-12-31): Carley's photo (her thanks portrait, arcade/js/thanks-art.js) hangs on a nail on the wall
+// above Cheese, in the game's own honey-wood frame, so the phone shelf's small card (the middle of the tile) shows her
+if (C === "hamster-tubes" && FRIENDS && window.THANKS_ART) {
+  const k = 1.95, w = 34 * k, h = 40 * k, b = 4.2 * k, X = 46, Y = 150, cx = X + w / 2, sw = (n) => `stroke="${O}" stroke-width="${n}" stroke-linejoin="round" stroke-linecap="round"`;
+  const pic = THANKS_ART.portrait("Carley").replace('<svg viewBox="0 2 100 116" aria-hidden="true">', `<svg x="${X + b}" y="${Y + b}" width="${w - 2 * b}" height="${h - 2 * b}" viewBox="0 2 100 116" preserveAspectRatio="xMidYMid slice">`);
+  add(`<svg class="layer" viewBox="0 0 480 480" style="z-index:2"><path d="M${cx} ${Y - 20} L${X + 12} ${Y + 3} M${cx} ${Y - 20} L${X + w - 12} ${Y + 3}" stroke="${O}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <rect x="${X + 3}" y="${Y + 5}" width="${w}" height="${h}" rx="6" fill="#a3cadc"/>
+    <rect x="${X}" y="${Y}" width="${w}" height="${h}" rx="6" fill="#d9a066" ${sw(3.2)}/>
+    <path d="M${X + 5} ${Y + 3.8} H${X + w - 5}" stroke="#f1c890" stroke-width="2.6" stroke-linecap="round"/><path d="M${X + w - 3.8} ${Y + 7} V${Y + h - 5}" stroke="#b97f45" stroke-width="2.8" stroke-linecap="round"/>
+    ${pic}<rect x="${X + b}" y="${Y + b}" width="${w - 2 * b}" height="${h - 2 * b}" rx="1.5" fill="none" ${sw(2.2)}/>
+    <path d="M${X + b + 4} ${Y + b + 15} L${X + b + 15} ${Y + b + 4}" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".75"/>
+    <circle cx="${cx}" cy="${Y - 20}" r="4" fill="#e8c069" ${sw(2.2)}/></svg>`);
 }
 document.title = "ready";
 })();

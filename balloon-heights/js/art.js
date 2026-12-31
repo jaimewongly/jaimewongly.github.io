@@ -150,6 +150,80 @@ window.ART = (() => {
   // a far-away festival balloon drifting in the sky: one of the storm's patterned balloons (drawn by fancy, untouched)
   function far(seed) { return fancy(seed); }
 
+  // ---------- glow-up A (2026-12-31): a sunrise sky, built far balloons, flat clouds, a wicker basket rim ----------
+  const r1 = (n) => Math.round(n * 10) / 10;
+  // the sky behind, W x H: flat bands (cool up high, warm at the horizon), a rising sun low on the right and two
+  // layers of far blue hills just behind the meadow's top. ft, fh: the board's top and height; hz: the horizon.
+  function sunrise(W, H, ft, fh, hz) {
+    let g = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">`;
+    const bands = [[0, "#c8e7ea"], [ft + 40, "#d4eee9"], [ft + fh * .62, "#e6f1df"], [hz - 120, "#f8ecd2"], [hz - 64, "#fbe0bd"]];
+    for (let i = 1; i < bands.length; i++) bands[i][0] = Math.min(hz - 64 - (bands.length - 1 - i) * 18, Math.max(bands[i][0], bands[i - 1][0] + 18));
+    bands.forEach(([y, c], i) => { const y1 = i + 1 < bands.length ? bands[i + 1][0] : H; if (y1 > y) g += `<rect y="${r1(y)}" width="${W}" height="${r1(y1 - y)}" fill="${c}"/>`; });
+    const sx = W * .72, sy = hz - 6;
+    for (let i = 0; i < 7; i++) { const a = Math.PI * (1.08 + i * .14);
+      g += `<path d="M${r1(sx + Math.cos(a) * 40)} ${r1(sy + Math.sin(a) * 40)} L${r1(sx + Math.cos(a) * 50)} ${r1(sy + Math.sin(a) * 50)}" stroke="#f6c66a" stroke-width="3.4"/>`; }
+    g += `<circle cx="${r1(sx)}" cy="${r1(sy)}" r="33" fill="#ffd77a" stroke="#f0b85a" stroke-width="2"/><circle cx="${r1(sx)}" cy="${r1(sy)}" r="24" fill="#ffe4a0"/>`;
+    const hills = (base, amp, len, ph, c) => { let d = `M-4 ${H} L-4 ${r1(base)}`; for (let x = 0; x <= W + 8; x += 8) d += ` L${x} ${r1(base + Math.sin(x / len + ph) * amp)}`; return `<path d="${d} L${W + 4} ${H}Z" fill="${c}"/>`; };
+    g += hills(hz - 30, 12, 60, 1.2, "#bcd8d2") + hills(hz - 14, 9, 44, 3.1, "#a9cfbf");
+    return g + `</svg>`;
+  }
+  // a long flat cloud: a flat base w px long, a soft lit top, no outline; drawn 1:1 (about w + 30 px wide, 27 tall)
+  function cloudFlat(w) {
+    const x0 = Math.min(0, w - 78), vw = w + 9 - x0;
+    return `<svg viewBox="${x0} -25 ${vw} 27" width="${vw}" height="27" aria-hidden="true"><path d="M0 0 H${w} q8 0 6 -6 q-3 -7 -14 -5 q-4 -9 -16 -7 q-7 -10 -20 -5 q-9 -6 -18 2 q-12 -2 -14 6 q-2 5 6 5z" fill="#fbf7ee" stroke="#e5e7dc" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+  }
+  // a far balloon, built properly: gores, a load band, ropes and a woven basket (drawn 40 wide, 46 tall)
+  const FAR = [["#f2b6a6", "#e8917c"], ["#bfe0d8", "#8fc6b8"], ["#f6d98a", "#ecc05e"]];
+  function farBuilt(i) {
+    const [c1, c2] = FAR[i % FAR.length];
+    return `<svg viewBox="-20 -28 40 48" aria-hidden="true" stroke="${O}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">` +
+      `<path d="M0 -26 C14 -26 18 -12 12 -2 L5 6 H-5 L-12 -2 C-18 -12 -14 -26 0 -26Z" fill="${c1}"/>` +
+      `<path d="M0 -26 C6 -18 6 -6 3 6 M0 -26 C-6 -18 -6 -6 -3 6" fill="none" stroke="${c2}" stroke-width="3"/>` +
+      `<path d="M0 -26 C14 -26 18 -12 12 -2 L5 6 H-5 L-12 -2 C-18 -12 -14 -26 0 -26Z" fill="none"/>` +
+      `<path d="M-10 -4 H10" stroke="#fffaf3" stroke-width="2"/>` +
+      `<path d="M-5 6 L-3.4 12 M5 6 L3.4 12" fill="none"/><rect x="-4" y="12" width="8" height="6" rx="1.4" fill="#c99560"/>` +
+      `<path d="M-2 13 v4 M1 13 v4" stroke="#a87445" stroke-width="1"/></svg>`;
+  }
+  // the board's rim, fw x fh (the frame's border box): a woven wicker basket with a padded leather top rim, a twisted
+  // rope round the outside and two canvas sandbags hung on ropes. The sky inside is the board's own colour.
+  function rim(fw, fh) {
+    const B = 16, rr = 24;
+    let t = `<svg width="${r1(fw + 8)}" height="${r1(fh + 30)}" viewBox="-4 -4 ${r1(fw + 8)} ${r1(fh + 30)}" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">`;
+    t += `<defs><pattern id="lofty-wk" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#cf9a5f"/>` +
+      `<rect x=".6" y=".6" width="6.8" height="3" rx="1.4" fill="#e7b97c"/><rect x=".6" y="4.2" width="6.8" height="3" rx="1.4" fill="#ddaa6c"/>` +
+      `<rect x="8.6" y=".6" width="3" height="6.8" rx="1.4" fill="#e2b276"/><rect x="12.2" y=".6" width="3" height="6.8" rx="1.4" fill="#d8a466"/>` +
+      `<rect x=".6" y="8.6" width="3" height="6.8" rx="1.4" fill="#e2b276"/><rect x="4.2" y="8.6" width="3" height="6.8" rx="1.4" fill="#d8a466"/>` +
+      `<rect x="8.6" y="8.6" width="6.8" height="3" rx="1.4" fill="#e7b97c"/><rect x="8.6" y="12.2" width="6.8" height="3" rx="1.4" fill="#ddaa6c"/></pattern></defs>`;
+    t += `<rect x="4" y="8" width="${r1(fw)}" height="${r1(fh)}" rx="${rr}" fill="#b98a52"/>`;
+    t += `<rect x="0" y="0" width="${r1(fw)}" height="${r1(fh)}" rx="${rr}" fill="url(#lofty-wk)" stroke="${O}" stroke-width="3"/>`;
+    t += `<path d="M${r1(fw - 5)} ${rr} V${r1(fh - rr)} Q${r1(fw - 5)} ${r1(fh - 5)} ${r1(fw - rr)} ${r1(fh - 5)} H${rr}" fill="none" stroke="#a87445" stroke-opacity=".55" stroke-width="5"/>`;
+    const top = `M2 ${rr + 2} Q2 2 ${rr + 2} 2 H${r1(fw - rr - 2)} Q${r1(fw - 2)} 2 ${r1(fw - 2)} ${rr + 2}`;
+    t += `<path d="${top}" fill="none" stroke="${O}" stroke-width="10"/><path d="${top}" fill="none" stroke="#a8693f" stroke-width="6"/>` +
+      `<path d="M${rr} 1 H${r1(fw - rr)}" stroke="#c98a5a" stroke-width="1.6" stroke-dasharray="4 4"/>`;
+    t += `<rect x="${B}" y="${B}" width="${r1(fw - 2 * B)}" height="${r1(fh - 2 * B)}" rx="12" fill="#bfe2e3" stroke="${O}" stroke-width="2.5"/>`;
+    t += `<path d="M${B + 6} ${B + 4} H${r1(fw - B - 30)}" stroke="#d4eeee" stroke-width="3"/>`;
+    // the twisted rope: a cord round the outside with a slanted twist every 9px along the straight edges
+    t += `<rect x="-1" y="-1" width="${r1(fw + 2)}" height="${r1(fh + 2)}" rx="${rr + 1}" fill="none" stroke="${O}" stroke-width="6"/>` +
+      `<rect x="-1" y="-1" width="${r1(fw + 2)}" height="${r1(fh + 2)}" rx="${rr + 1}" fill="none" stroke="#e8cf9a" stroke-width="3"/>`;
+    const ptAt = (d) => {
+      if (d < fw - 2 * rr) return [rr + d, -1, 0];
+      d -= fw - 2 * rr; if (d < fh - 2 * rr) return [fw + 1, rr + d, 1];
+      d -= fh - 2 * rr; if (d < fw - 2 * rr) return [fw - rr - d, fh + 1, 0];
+      d -= fw - 2 * rr; return [-1, fh - rr - d, 1]; };
+    const total = 2 * (fw - 2 * rr) + 2 * (fh - 2 * rr);
+    let tw = "";
+    for (let d = 4; d < total; d += 9) { const [x, y, v] = ptAt(d); tw += v ? `M${r1(x - 1.6)} ${r1(y - 2)} L${r1(x + 1.6)} ${r1(y + 2)}` : `M${r1(x - 2)} ${r1(y + 1.6)} L${r1(x + 2)} ${r1(y - 1.6)}`; }
+    t += `<path d="${tw}" stroke="#b99358" stroke-width="1.3"/>`;
+    // two canvas sandbags on short ropes from rings on the rim, a stitched seam and a patch
+    const bag = (x, y, s) => `<g transform="translate(${r1(x)} ${r1(y)}) scale(${s} 1.25)">` +
+      `<circle cx="0" cy="-15" r="3" fill="none" stroke="${O}" stroke-width="2"/><path d="M0 -12 V-6" stroke="#b99358" stroke-width="2.4"/>` +
+      `<path d="M-3 -6 h6 l1 3 q8 4 7 14 q-1 7 -11 7 q-10 0 -11 -7 q-1 -10 7 -14z" fill="#e2cfa2" stroke="${O}" stroke-width="1.8"/>` +
+      `<path d="M-4 -3.4 h8" stroke="#b99358" stroke-width="2.6"/><path d="M5 0 q4 6 2 14" fill="none" stroke="#c9b07c" stroke-width="3"/>` +
+      `<path d="M-6 4 q0 6 2 10" fill="none" stroke="#c8b386" stroke-width="1.2" stroke-dasharray="2 2"/>` +
+      `<rect x="-3" y="5" width="6" height="5" rx="1" fill="#d9c79e" stroke="#b99358" stroke-width="1"/></g>`;
+    t += bag(5, fh * .3, 1.25) + bag(fw - 5, fh * .62, -1.25);
+    return t + `</svg>`;
+  }
   // a little festival pennant on a pole, for the board's top corners (side: -1 flies left, 1 flies right)
   function pennant(side, c) {
     const f = side < 0 ? "M10 3 L-6 7.5 L10 12 Z" : "M10 3 L26 7.5 L10 12 Z";
@@ -217,5 +291,5 @@ window.ART = (() => {
     </svg>`;
   }
 
-  return { NAME, TAG, ENV, balloon, key, arrow, host, mascot, win, fancy, cloud, far, meadow, pennant };
+  return { NAME, TAG, ENV, balloon, key, arrow, host, mascot, win, fancy, cloud, far, meadow, pennant, sunrise, cloudFlat, farBuilt, rim };
 })();

@@ -647,5 +647,35 @@
     },
   };
 })();
+// Han's photo (2026-12-31): Hanagrams is named for her, so her blossom-pink photo (js/han-photo.js) stands on the
+// clock chip when the clock has its own row (phones), or just left of it when they share one (wide screens), or
+// beside the swaps chip with the clock hidden. Placed from where the chips really are; never over a button or text.
+(function () {
+  const strip = document.querySelector(".hs-strip"), clock = document.getElementById("clock"), left = strip && strip.querySelector(".hs-left");
+  if (!window.HAN_PHOTO || !strip || !clock || !left) return;
+  const el = document.createElement("div"); el.className = "han-photo"; el.setAttribute("aria-hidden", "true");
+  strip.appendChild(el);
+  let drawnW = 0;
+  const place = () => {
+    const s = strip.getBoundingClientRect(), c = clock.getBoundingClientRect(), l = left.getBoundingClientRect();
+    const seg = document.getElementById("diff-seg"), above = seg ? seg.getBoundingClientRect().bottom : s.top - 40;
+    const big = innerWidth >= 700, k = 48 / 46;               // the frame's box is 46 x 48
+    let w = big ? 40 : 32, x, base;
+    const clockOn = c.width > 0 && getComputedStyle(clock).display !== "none" && getComputedStyle(clock).visibility !== "hidden";
+    if (clockOn && c.top >= l.bottom - 2) {                    // the clock on its own row: stand on its top edge
+      w = Math.min(w, (c.top - above - 4) / k); x = Math.max(c.left, l.right) + 10; base = c.top + 1;
+    } else if (clockOn) {                                      // one row: stand on the strip's floor, left of the clock
+      x = c.left - 12 - w; base = c.bottom; if (x < l.right + 10) w = 0;
+    } else { x = l.right + 10; base = l.bottom; }              // no clock: beside the swaps chip
+    if (w < 24 || x + w > s.right + 2) { el.style.display = "none"; return; }
+    el.style.display = "";
+    if (Math.round(w) !== drawnW) { drawnW = Math.round(w); el.innerHTML = HAN_PHOTO.svg("petal", drawnW); }
+    el.style.left = Math.round(x - s.left) + "px"; el.style.top = Math.round(base - s.top - drawnW * k) + "px";
+  };
+  const later = () => requestAnimationFrame(place);
+  addEventListener("resize", later); if (window.ResizeObserver) { const ro = new ResizeObserver(later); [strip, clock, left].forEach((e) => ro.observe(e)); }
+  if (window.MutationObserver) new MutationObserver(later).observe(clock, { attributes: true, attributeFilter: ["hidden", "style", "class"] });
+  place(); setTimeout(place, 400);
+})();
 // the house soft tap for buttons that make no sound of their own (house-kit.js)
 if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => Sfx.tap());
