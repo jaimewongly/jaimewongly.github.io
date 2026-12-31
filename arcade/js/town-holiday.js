@@ -181,7 +181,7 @@
     svg.querySelectorAll("[data-b]").forEach((b) => { const r = rectOf(b); if (r) { blds.push({ id: b.getAttribute("data-b"), v: b.getAttribute("data-v") || "", r, el: b }); hard.push(r); } });
     svg.querySelectorAll(".lb, .friend, .mv-float").forEach((e) => { const r = rectOf(e); if (r) hard.push(r); });
     const SE = window.TOWN_SEASON; (SE && SE.groundSpots ? SE.groundSpots(layout) : []).forEach(([, x, y, size]) => hard.push([x - size * .55, y - size, x + size * .55, y + 2]));
-    (TREES[layout] || []).forEach(([x, y, s]) => hard.push([x - 13 * s, y - 46 * s, x + 13 * s, y + 3 * s]));
+    (TREES[layout] || []).forEach(([x, y, s]) => hard.push([x - 13 * s, y - 50 * s, x + 13 * s, y + 3 * s]));
     // the roads' and the railway's outlines (stroke 15 = a road, 12 = the rails)
     const lines = [...svg.querySelectorAll('path[stroke-width="15"], path[stroke-width="12"]')].filter((p) => p.getAttribute("fill") === "none");
     const onLine = (x, y) => { try { const p = new DOMPoint(x, y); return lines.some((l) => l.isPointInStroke(p)); } catch (e) { return false; } };
@@ -194,7 +194,7 @@
       const a = [x - w / 2, y - h, x + w / 2, y];
       if (!o.sky && (!ground(a[0], y) || !ground(a[2], y))) return false;
       if (hit(a, hard, o.m != null ? o.m : 2) || hit(a, used, 1)) return false;
-      if (!o.sky && !o.road && (onLine(x, y - 1) || onLine(a[0], y - 1) || onLine(a[2], y - 1) || onLine(x, y - h * .5))) return false;
+      if (!o.sky && !o.road && (onLine(x, y - 1) || onLine(a[0], y - 1) || onLine(a[2], y - 1) || onLine(x, y - h * .5) || onLine(x, y - h * .9))) return false;
       return true;
     }
     function take(x, y, w, h) { used.push([x - w / 2, y - h, x + w / 2, y]); }
@@ -364,13 +364,13 @@
 
     if (id === "valentine") {
       const pinks = ["#ff7f9c", "#e5483a", "#ffb3c6", "#ff7f9c"];
-      const HH = (x, y, i) => heart(x, y + 3, 1.15, pinks[i % 4], .8);
-      html += strings(HH, 6);
-      eavesAll(HH, 8, 2.2);
+      const HH = (x, y, i) => heart(x, y + 4, 1.5, pinks[i % 4], .9);
+      html += strings(HH, 5);
+      eavesAll(HH, 9, 2.4);
       // rose bushes and flower boxes by the doors, tulips all over the lawn, heart balloons
       P(steps, 14, 22 * Z, 15 * Z).forEach(([x, y], i) => { front += i % 3 === 2 ? flowerBox(x, y, 1.1 * Z) : roseBush(x, y, 1.05 * Z, i % 2 ? "#ff7f9c" : "#e5483a"); });
       P(lawn(5), wide ? 30 : 22, 16 * Z, 16 * Z, { m: 1 }).forEach(([x, y], i) => { front += prop("tulips", x, y, (17 + (i % 3) * 2) * Z, i % 2); });
-      P(lawn(13), wide ? 6 : 4, 20 * Z, 46 * Z, { m: 3 }).forEach(([x, y], i) => { front += bunch(x, y, i % 2 ? ["#ff7f9c", "#e5483a", "#ffb3c6"] : ["#e5483a", "#ffb3c6", "#ff7f9c", "#e5483a"], Z, "heart"); });
+      P(lawn(13), wide ? 9 : 7, 20 * Z, 46 * Z, { m: 3 }).forEach(([x, y], i) => { front += bunch(x, y, i % 2 ? ["#ff7f9c", "#e5483a", "#ffb3c6"] : ["#e5483a", "#ffb3c6", "#ff7f9c", "#e5483a"], Z, "heart"); });
       const petal = (x, y, r, c) => `<path transform="translate(${f(x)} ${f(y)}) rotate(${r})" d="M0,-3.6 C3.3,-3 3.6,2.1 0,3.6 C-3.6,2.1 -3.3,-3 0,-3.6Z" fill="${c}" stroke="${INK}" stroke-width=".8"/>`;
       P(lawn(29), 10, 8, 8, { m: 0 }).forEach(([x, y], i) => { front += petal(x, y - 3, (i * 53) % 180, i % 2 ? "#e5483a" : "#ff7f9c"); });
       if (still()) (wide ? [[140, 80], [380, 40], [620, 90], [960, 60], [1040, 110]] : [[40, 80], [120, 40], [290, 140], [366, 120]]).forEach(([x, y], i) => { html += heart(x, y, 1.6, pinks[i % 4], .9); });
@@ -409,12 +409,24 @@
       if (night) html = "";   // the sun's glasses only while the sun is up
       fly += `<path transform="translate(${12 + blimpOff[0]} ${-2 + blimpOff[1]})" d="M118,32.5 q-3.6,-2.8 -7.4,-.6 q-2,1.4 -3.8,-.6 q.6,3.6 4.4,3.4 q4,-.2 6.8,-2.2 q2.8,2 6.8,2.2 q3.8,.2 4.4,-3.4 q-1.8,2 -3.8,.6 q-3.8,-2.2 -7.4,.6Z" fill="${INK}"/>`;
       // (the sign and its snowman together: 74 wide, centred 8 right of the post)
-      const sg = wide ? [[920, 382], [938, 358], [734, 346], [146, 286]] : [[320, 352], [326, 340], [300, 357], [248, 280]];
-      P(sg.map(([x, y]) => [x + 8, y]), 1, 74, 36, { m: 1 }).map(([x, y]) => [x - 8, y]).forEach(([x, y]) => {
-        front += signpost(x, y, "Snowville", 1.45) + `<g transform="translate(${x + 34} ${y}) scale(1.6)"><circle cx="0" cy="-4" r="4" fill="#fbf6ee" ${S}/><circle cx="0" cy="-10.4" r="3" fill="#fbf6ee" ${S}/><path d="M0,-10 l2.6,.6 l-2.6,.6Z" fill="#ff9a3c"/><circle cx="-1" cy="-11" r=".5" fill="${INK}"/><circle cx="1" cy="-11" r=".5" fill="${INK}"/><path d="M-2.6,-13 h5.2 v-1 h-5.2Z M-1.8,-14 v-2.6 h3.6 v2.6Z" fill="#3f3a52"/><path d="M-3.4,1 h6.8" stroke="#8fd0f2" stroke-width="1.4" stroke-linecap="round" opacity=".8"/></g>`;
+      const sg = wide ? [[920, 382], [938, 358], [734, 346], [146, 286]] : [[320, 352], [326, 340], [300, 357], [254, 310], [248, 280], [248, 520], [300, 560]];
+      P(sg, 1, 58, 36, { m: 1 }).forEach(([x, y]) => {
+        // the snowman beside it, right if there is room, else left, else none
+        const sx = G.free(x + 36, y, 16, 30, { m: 0 }) ? x + 36 : G.free(x - 36, y, 16, 30, { m: 0 }) ? x - 36 : null;
+        front += signpost(x, y, "Snowville", 1.45) + (sx == null ? "" : `<g transform="translate(${sx} ${y}) scale(1.6)"><circle cx="0" cy="-4" r="4" fill="#fbf6ee" ${S}/><circle cx="0" cy="-10.4" r="3" fill="#fbf6ee" ${S}/><path d="M0,-10 l2.6,.6 l-2.6,.6Z" fill="#ff9a3c"/><circle cx="-1" cy="-11" r=".5" fill="${INK}"/><circle cx="1" cy="-11" r=".5" fill="${INK}"/><path d="M-2.6,-13 h5.2 v-1 h-5.2Z M-1.8,-14 v-2.6 h3.6 v2.6Z" fill="#3f3a52"/><path d="M-3.4,1 h6.8" stroke="#8fd0f2" stroke-width="1.4" stroke-linecap="round" opacity=".8"/></g>`);
       });
-      const duck = wide ? [700, 598] : [250, 590 + D];
-      front += `<g transform="translate(${duck[0]} ${duck[1]}) scale(1.9)"><path d="M-9,0 Q-10,-7 -3,-6 Q-4,-13 2,-13 Q7.4,-13 6.4,-7.4 L10,-7.6 Q8.6,-5 6,-5 Q10,-3 9,0 Q0,3 -9,0Z" fill="#ffd166" ${S}/><circle cx="3.4" cy="-10" r=".8" fill="${INK}"/><path d="M-6,-3 q3,-2 6,0" fill="none" stroke="${INK}" stroke-width=".8"/></g>`;
+      // googly eyes on every building, looking every which way
+      const eaves = window.TOWN_SEASON && window.TOWN_SEASON.eaves;
+      if (eaves) G.blds.forEach(({ id: bid, el }, i) => {
+        if (bid === "island" || bid === "speedway") return;
+        const w = eaves(el); if (!w || w.width < 24) return;
+        const cx = w.x + w.width / 2, cy = w.y + Math.min(9, Math.max(6, w.height * .22)), r = Math.min(5.2, w.width * .1), a = i * 1.7;
+        const eye = (x) => `<circle cx="${f(x)}" cy="${f(cy)}" r="${f(r)}" fill="#fffaf0" stroke="${INK}" stroke-width="1.2"/><circle cx="${f(x + Math.cos(a) * r * .45)}" cy="${f(cy + Math.sin(a) * r * .45)}" r="${f(r * .48)}" fill="#3f3a52"/>`;
+        const g = document.createElementNS(NS, "g"); g.setAttribute("class", "hol hol-lit"); g.setAttribute("aria-hidden", "true"); g.innerHTML = eye(cx - r * 1.15) + eye(cx + r * 1.15); el.appendChild(g);
+      });
+      // a little flock of rubber ducks in the sea
+      (wide ? [[700, 598, 1.9], [760, 640, 1.4], [440, 640, 1.5], [120, 650, 1.4]] : [[250, 590 + D, 1.9], [300, 636 + D, 1.4], [150, 646 + D, 1.5]]).forEach(([dx, dy, dk]) => {
+      front += `<g transform="translate(${dx} ${dy}) scale(${dk})"><path d="M-9,0 Q-10,-7 -3,-6 Q-4,-13 2,-13 Q7.4,-13 6.4,-7.4 L10,-7.6 Q8.6,-5 6,-5 Q10,-3 9,0 Q0,3 -9,0Z" fill="#ffd166" ${S}/><circle cx="3.4" cy="-10" r=".8" fill="${INK}"/><path d="M-6,-3 q3,-2 6,0" fill="none" stroke="${INK}" stroke-width=".8"/></g>`; });
       svg.querySelectorAll('[data-b="windmill"] .mv-spin').forEach((e) => { e.style.animationDirection = "reverse"; });
       // the castle friend's joke glasses (specs, nose, moustache), inside the friend's own group so they go where it goes
       const cb = G.blds.find((b) => b.id === "castle");
