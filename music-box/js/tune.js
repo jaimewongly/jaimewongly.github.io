@@ -95,6 +95,53 @@ window.Tune = (function () {
     return rec(0, -1);
   }
 
+  /* ---------- logic only, no guessing (2026-12-31) ---------- */
+  // Works a drum out the way a person does, never guessing. Each beat keeps the ways it could still be filled:
+  // - an arrow keeps a way for one beat only while the beat beside it still has a way that fits the arrow;
+  // - a note's count: when the beats that surely play it already make the count, no other beat plays it; when
+  //   the beats that still could play it are just enough, they all do;
+  // - one blank count is the pins left over (every beat's pins are known, so the counts add up to that).
+  // A tune is only handed out when this finishes it, so there is always a sure next pin (and one answer).
+  // `passes` stops early (for the hint). Returns { ok, cand } (cand[beat] = list of beatOptions).
+  function logic(p, passes = Infinity, pins = null) {
+    const { B, K } = p, cand = [];
+    for (let c = 0; c < B; c++) {
+      let o = beatOptions(p, c);
+      if (pins && pins[c] && pins[c].length) o = o.filter((x) => pins[c].every((r) => x.rows.includes(r)));
+      cand.push(o);
+    }
+    const counts = p.counts.slice(), blanks = counts.map((k, r) => (k == null ? r : -1)).filter((r) => r >= 0);
+    if (blanks.length === 1) counts[blanks[0]] = p.ch.reduce((a, b) => a + b, 0) - counts.reduce((a, k) => a + (k || 0), 0);
+    for (let changed = true, pass = 0; changed && pass < passes; pass++) {
+      changed = false;
+      for (let c = 0; c + 1 < B; c++) {
+        const a = p.arrows[c];
+        if (!a) continue;
+        const L = cand[c].filter((x) => cand[c + 1].some((y) => relOk(a, x.top, y.top)));
+        const R = cand[c + 1].filter((y) => L.some((x) => relOk(a, x.top, y.top)));
+        if (!L.length || !R.length) return { ok: false, cand };
+        if (L.length !== cand[c].length) { cand[c] = L; changed = true; }
+        if (R.length !== cand[c + 1].length) { cand[c + 1] = R; changed = true; }
+      }
+      for (let r = 0; r < K; r++) {
+        const k = counts[r];
+        if (k == null) continue;
+        let sure = 0, may = 0;
+        for (let c = 0; c < B; c++) { if (cand[c].every((x) => x.rows.includes(r))) sure++; if (cand[c].some((x) => x.rows.includes(r))) may++; }
+        if (sure > k || may < k) return { ok: false, cand };
+        if (sure === may) continue;
+        for (let c = 0; c < B; c++) {
+          const all = cand[c].every((x) => x.rows.includes(r)), some = cand[c].some((x) => x.rows.includes(r));
+          if (all || !some) continue;
+          const nw = cand[c].filter((x) => x.rows.includes(r) === (may === k));
+          if (!nw.length) return { ok: false, cand };
+          if (nw.length !== cand[c].length) { cand[c] = nw; changed = true; }
+        }
+      }
+    }
+    return { ok: cand.every((o) => o.length === 1), cand };
+  }
+
   /* ---------- a pleasant tune ---------- */
   // mostly steps, some small leaps, never more than two of one note in a row, and it ends on the home note
   function melody(B, K, rnd, minDistinct) {
@@ -180,24 +227,43 @@ window.Tune = (function () {
         p.givens.push(best); n = bn;
       }
       if (n !== 1) continue;
+      // one answer is not enough: it must be worked out without guessing (logic above). While the logic is stuck,
+      // put in the pin (from a stuck beat) that settles the most.
+      const left = (lg) => lg.cand.reduce((a, o) => a + o.length, 0);
+      let lg = logic(p);
+      for (let guard2 = 0; !lg.ok && guard2 < 2 * B; guard2++) {
+        let pin = null, pinLg = null;
+        lg.cand.forEach((o, c) => {
+          if (o.length < 2) return;
+          for (const r of p.sol[c]) {
+            if (p.givens.some((g) => g[0] === c && g[1] === r)) continue;
+            p.givens.push([c, r]); const t = logic(p); p.givens.pop();
+            if (!pinLg || left(t) < left(pinLg)) { pin = [c, r]; pinLg = t; }
+          }
+        });
+        if (!pin) break;
+        p.givens.push(pin); lg = pinLg;
+      }
+      if (!lg.ok) continue;
+      const fair = () => logic(p).ok;
       // blank arrows (and a blank count on Hard), as many as stay fair
       const maxBlank = Math.floor(D.blank * (B - 1));
       let blanks = 0;
       for (const i of shuffle([...Array(B - 1).keys()], rnd)) {
         if (blanks >= maxBlank) break;
         const a = p.arrows[i]; p.arrows[i] = null;
-        if (count(p, 2) === 1) blanks++; else p.arrows[i] = a;
+        if (fair()) blanks++; else p.arrows[i] = a;
       }
       let blankCounts = 0;
       for (const r of shuffle([...Array(K).keys()], rnd)) {
         if (blankCounts >= D.blankCounts) break;
         const k = p.counts[r]; p.counts[r] = null;
-        if (count(p, 2) === 1) blankCounts++; else p.counts[r] = k;
+        if (fair()) blankCounts++; else p.counts[r] = k;
       }
       // then any given pin that's no longer needed goes
       for (const g of shuffle(p.givens.slice(), rnd)) {
         const i = p.givens.indexOf(g); p.givens.splice(i, 1);
-        if (count(p, 2) !== 1) p.givens.splice(i, 0, g);
+        if (!fair()) p.givens.splice(i, 0, g);
       }
       // Easy starts with a helping pin (the first beat's, if it isn't there yet)
       for (let h = 0; h < D.help && p.givens.length < 2; h++) {
@@ -248,5 +314,5 @@ window.Tune = (function () {
     } catch (e) { return false; }
   }
 
-  return { SIZES, DIFFS, beatCount, rng, rel, relOk, top, count, generate, judge, valid, melody, beatOptions };
+  return { SIZES, DIFFS, beatCount, rng, rel, relOk, top, count, logic, generate, judge, valid, melody, beatOptions };
 })();
