@@ -539,13 +539,13 @@
     if (clock.running) ms = clock.stop() * 1000;
     locked = true; clearHint(); tipMsg = null;
     const st = stat(), score = g.score, t = Math.round(ms);
-    const isBest = score > (st.best || 0), isFast = !st.fastest || t < st.fastest;
+    const isBest = score > (st.best || 0), isFast = !st.fastest || t < st.fastest, prevFast = st.fastest || null;   // prevFast: the card's time line
     st.won++; if (isBest) st.best = score; if (isFast) st.fastest = t;
     S.wins++;
     // a Daily is filed under the day it was dealt for (gkey), even when it's finished after midnight
     if (isDaily()) { const dk = gkey.startsWith('daily-') ? gkey.slice(6) : today(), prev = S.dailyDone[dk]; S.dailyDone[dk] = { score: Math.max(score, prev ? prev.score : 0), ms: Math.min(t, prev ? prev.ms : Infinity) }; }
     persist(); renderPickers(); refresh();
-    const card = () => { winSkip = null; chipOff(); showWin(score, t, isBest); };
+    const card = () => { winSkip = null; chipOff(); showWin(score, t, isBest, prevFast); };
     if (reduced) { later(500, card); return; }
     skipT0 = performance.now(); chipOff();
     skipChip = document.createElement('div'); skipChip.className = 'skip-chip'; skipChip.textContent = 'Tap to skip';
@@ -578,7 +578,7 @@
   const winOverBoard = () => cardOverBoard($('win').querySelector('.wincard'), $('mat'));
   addEventListener("resize", winOverBoard);
 
-  function showWin(score, t, isBest) {
+  function showWin(score, t, isBest, prevFast) {   // prevFast: this level's fastest win (ms) before this one
     // the game's own piece: a little fan of cards, king to ace (friends stay off the win cards: Jaime, 2026-12-27)
     const fanCard = (c, a) => `<g transform="rotate(${a} 60 150)">${Art.card(c, deck).replace('<svg ', '<svg x="34" y="22" width="52" height="73" ')}</g>`;
     $('winArt').innerHTML = `<svg viewBox="0 12 120 92" aria-hidden="true">${fanCard({ suit: 'spades', rank: 13 }, -16)}${fanCard({ suit: 'hearts', rank: 12 }, 0)}${fanCard({ suit: 'spades', rank: 1 }, 16)}</svg>`;
@@ -586,6 +586,8 @@
     $('winInfo').textContent = `${isDaily() ? 'Daily' : DIFF[S.settings.suits][0] + ' · ' + DIFF[S.settings.suits][1]} · score ${score} · ${g.moves} moves${HOUSE_CLOCK.shown() ? ' · ' + fmt(t) : ''}`;
     const st = stat();
     $('winBest').innerHTML = isDaily() ? IC('daily') + 'Come back tomorrow for a new one' : isBest ? IC('star') + (st.won > 1 ? 'New best score!' : 'Your first win at this level!') : `Best score ${st.best} · ${st.won} won`;
+    // the house "New best time!" line, only on a real new best at this level (not the Daily: a new deal every day)
+    HOUSE_CLOCK.bestLine($('winBestT'), t / 1000, !isDaily() && prevFast ? prevFast / 1000 : null);
     $('win').hidden = false; winOverBoard(); $('winNext').focus(); SND.buzz('success');
   }
   function closeWin(quiet) {
