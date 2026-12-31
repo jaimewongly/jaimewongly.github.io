@@ -129,6 +129,9 @@
   const SIDEWAYS = matchMedia('(min-width: 700px) and (min-height: 700px) and (orientation: landscape)');
   function layout() {
     const big = TABLET.matches, W = document.documentElement.clientWidth;
+    document.documentElement.classList.toggle('lf-phone', !big);
+    if (!big) return phoneLayout(W);
+    phoneRoom = null; $('wrap').style.marginTop = '';
     if (SIDEWAYS.matches) {   // on its side: the board sits between the two side groups and takes the height
       const hf = document.querySelector('.app > .hf'), below = hf ? hf.getBoundingClientRect().bottom + window.scrollY : 120;
       const bw = Math.max(260, Math.min(820, W * 0.52, window.innerHeight - below - 30));
@@ -144,12 +147,57 @@
     drawRoom();
     return bw / (S.settings.size + 2 * LanternBoard.PAD);
   }
-  /* Lantern Manor's room (js/manor.js): fixed to the bottom of the screen in the space left under the game */
+  /* Phones, both looks (Jaime 2026-12-31, Lantern Manor option A): the board, then Undo / Hint / Restart at the bottom
+     as in every game, all on one screen with no scrolling. The tip line is a little popup standing on the status strip that only
+     shows while a hint explains itself. In the manor the board stands on the parlour floor in front of the hearth: the
+     room (window, ghost portrait, clock, bookcase) fills the space between the status strip and the board, and its floor
+     runs on down under the board and the buttons. When space is short the room shrinks before the board does; the board
+     keeps 7x7 squares of at least 42px, and only below that does the room give way to the plain wall. */
+  let phoneRoom = null;
+  const ROOM_TALL = 160, ROOM_MIN = 64, ROOM_LEAST = 48, ROOM_OVER = 8, ROOM_GAP = 4, MIN_CELL = 42;
+  function phoneLayout(W) {
+    const vh = window.innerHeight, wrap = $('wrap'), app = $('app');
+    wrap.style.marginTop = '';
+    const strip = document.querySelector('.hs-strip').getBoundingClientRect(), sy = window.scrollY;
+    const cs = getComputedStyle(app), gap = parseFloat(cs.rowGap) || 8, padB = parseFloat(cs.paddingBottom) || 0;
+    const below = gap + document.querySelector('.tools').offsetHeight + padB;   // the buttons and the floor under them
+    const bwMax = Math.min(W - 16, 600), bwMin = Math.min(bwMax, Math.ceil(MIN_CELL * (7 + 2 * LanternBoard.PAD)));
+    let bw = Math.max(bwMin, Math.min(bwMax, vh - (strip.bottom + sy) - gap - below)), Hv = 0;
+    if (Art.theme === 'manor') {
+      const both = vh - (strip.bottom + sy) - ROOM_GAP + ROOM_OVER - below;   // the room and the board share this
+      if (both - bwMax >= ROOM_MIN) { bw = bwMax; Hv = Math.min(ROOM_TALL, both - bwMax); }
+      else if (both - bwMin >= ROOM_LEAST) { bw = Math.max(bwMin, Math.min(bwMax, both - ROOM_MIN)); Hv = both - bw; }
+    }
+    bw = Math.floor(bw); Hv = Math.floor(Hv);
+    document.documentElement.style.setProperty('--bw', bw + 'px');
+    document.documentElement.style.setProperty('--tip-y', Math.round(strip.bottom - app.getBoundingClientRect().top + 2) + 'px');
+    if (Hv) {
+      const top = strip.bottom + sy + ROOM_GAP, natural = wrap.getBoundingClientRect().top + sy;
+      wrap.style.marginTop = Math.round(top + Hv - ROOM_OVER - natural) + 'px';
+      phoneRoom = { top: Math.round(top), Hv };
+    } else phoneRoom = null;
+    drawRoom();
+    return bw / (S.settings.size + 2 * LanternBoard.PAD);
+  }
+  /* Lantern Manor's room (js/manor.js): on an iPad, fixed to the bottom of the screen in the space left under the game */
   let roomKey = '';
   function drawRoom() {
     const el = $('room');
     if (Art.theme !== 'manor') { el.classList.remove('fits'); roomKey = ''; return; }
     const W = document.documentElement.clientWidth, H = window.innerHeight;
+    if (!TABLET.matches) {
+      if (!phoneRoom) { el.classList.remove('fits'); roomKey = ''; return; }
+      const top = phoneRoom.top - window.scrollY, h = Math.max(H, document.documentElement.scrollHeight) - phoneRoom.top;
+      el.classList.add('fits');
+      el.style.top = top + 'px'; el.style.height = h + 'px';
+      const k = 'p' + W + 'x' + h + 'x' + phoneRoom.Hv;
+      if (k === roomKey) return;
+      roomKey = k;
+      el.setAttribute('viewBox', `0 0 ${W} ${h}`);
+      el.innerHTML = MANOR.phoneRoom(W, h, phoneRoom.Hv);
+      return;
+    }
+    el.style.top = '';
     const free = H - $('app').getBoundingClientRect().bottom + 14;
     const h = Math.round(Math.min(TABLET.matches ? 210 : 170, free));
     if (h < 100 || SIDEWAYS.matches) { el.classList.remove('fits'); roomKey = ''; return; }   // too little room for it: the plain wall

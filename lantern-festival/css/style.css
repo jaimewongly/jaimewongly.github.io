@@ -339,3 +339,18 @@ body[data-theme="manor"] .app { position: relative; z-index: 1; }
 .mghost .pg-armR { transform-origin: 0% 50%; }
 .mghost.waving .pg-armR { animation: wave .36s ease-in-out infinite alternate; }
 @keyframes wave { from { transform: rotate(10deg) translateY(1px); } to { transform: rotate(-60deg) translateY(-3px); } }
+
+/* ---------- phones, both looks (Jaime 2026-12-31, Lantern Manor option A): everything on one screen ----------
+   Undo / Hint / Restart stay as text buttons at the bottom, as in every game; in the manor they stand on the parlour
+   floor (js/game.js phoneLayout). The tip line becomes a little popup sitting on the status strip (it grows upwards, never over the
+   board), shown only while a hint explains itself. Under a home bar the buttons sit just above it. */
+html.lf-phone .app { position: relative; padding-bottom: max(10px, calc(env(safe-area-inset-bottom) + 6px)); }
+html.lf-phone #tip { position: absolute; left: 50%; top: var(--tip-y, 0px); transform: translate(-50%, -100%); z-index: 3; margin: 0;
+  width: max-content; max-width: calc(100% - 16px); padding: 5px 12px; font-size: 13.5px; line-height: 1.25; font-weight: 500;
+  background: var(--card); color: var(--card-text); border: 2px solid var(--outline); border-radius: 14px; box-shadow: 0 3px 0 rgba(0, 0, 0, .22);
+  pointer-events: none; transition: opacity .2s ease; }
+html.lf-phone #tip:not(.on) { opacity: 0; visibility: hidden; }
+/* the status strip keeps one line when the board shrinks to make room */
+html.lf-phone .hs-strip { --hs-max: max(var(--bw, 600px), min(100%, 344px)); }
+/* short phones: the controls sit a little closer together, so the room and the board get the space */
+@media (max-height: 700px) { html.lf-phone .app { gap: 6px; } html.lf-phone .pickers { gap: 6px; } }
