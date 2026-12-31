@@ -52,7 +52,13 @@ window.ART = (function () {
     // the outer case and its top rim
     const T = g.top;
     s += `<rect x="4" y="${T + 4}" width="${W - 8}" height="${H - T - 8}" rx="18" fill="${COL.wood}" stroke="${O}" stroke-width="3"/>`;
-    s += `<rect x="12" y="${T + 12}" width="${W - 24}" height="${g.panelTop - T - 16}" rx="12" fill="${COL.velvet}" stroke="${O}" stroke-width="2.5"/>`;
+    // a walnut inlay line round the case (G3 glow-up 2026-12-31)
+    s += `<rect x="7.5" y="${T + 7.5}" width="${W - 15}" height="${H - T - 15}" rx="15" fill="none" stroke="${COL.woodLL}" stroke-width="1.6"/>`;
+    // the velvet lining is buttoned and quilted in soft diamonds (a big surface, so it can take a texture)
+    s += `<defs><pattern id="mb-quilt" width="28" height="28" patternUnits="userSpaceOnUse" x="12" y="${T + 12}"><rect width="28" height="28" fill="${COL.velvet}"/>` +
+      `<path d="M0 14 L14 0 L28 14 L14 28 Z" fill="none" stroke="${COL.velvetD}" stroke-width="1.5"/><path d="M3 12 L12 3" stroke="#9c4a55" stroke-width="1.6" stroke-linecap="round"/>` +
+      `<circle cx="14" cy="0" r="2" fill="#6a2b34"/><circle cx="0" cy="14" r="2" fill="#6a2b34"/><circle cx="28" cy="14" r="2" fill="#6a2b34"/><circle cx="14" cy="28" r="2" fill="#6a2b34"/></pattern></defs>`;
+    s += `<rect x="12" y="${T + 12}" width="${W - 24}" height="${g.panelTop - T - 16}" rx="12" fill="url(#mb-quilt)" stroke="${O}" stroke-width="2.5"/>`;
     // a soft fold in the velvet lining along the top, where the arrow tags hang
     s += `<path d="M14 ${g.drumTop - 6} H${W - 14}" stroke="${COL.velvetD}" stroke-width="3" stroke-linecap="round"/>`;
     // little brass corner studs on the case
@@ -94,7 +100,7 @@ window.ART = (function () {
     if (!g.lidH) return "";
     const { W, lidH: h } = g, S = sheetBox(g);
     let s = `<rect x="16" y="2" width="${W - 32}" height="${g.card ? h + 12 : h + 18}" rx="16" fill="${COL.woodD}" stroke="${O}" stroke-width="3"/>`;
-    s += `<rect x="26" y="10" width="${W - 52}" height="${h - (g.card ? 4 : -4)}" rx="10" fill="${COL.velvet}" stroke="${O}" stroke-width="2.2"/>`;
+    s += `<rect x="26" y="10" width="${W - 52}" height="${h - (g.card ? 4 : -4)}" rx="10" fill="url(#mb-quilt)" stroke="${O}" stroke-width="2.2"/>`;
     // the paper sheet, pinned with two brass tacks, with a five-line staff
     s += `<rect x="${S.x}" y="${S.y}" width="${S.w}" height="${S.h}" rx="6" fill="${COL.cream}" stroke="${O}" stroke-width="2"/>`;
     const st = staff(g);
@@ -140,7 +146,17 @@ window.ART = (function () {
   function drumBody(g, p) {
     const { x0, x1, drumTop: t, drumBot: b } = g;
     let s = `<rect x="${x0 - 8}" y="${t}" width="${x1 - x0 + 14}" height="${b - t}" rx="9" fill="${COL.brass}" stroke="${O}" stroke-width="2.6"/>`;
-    for (let r = 1; r < p.K; r++) { const y = r1(g.cy(r) + g.rh / 2); s += `<path d="M${x0 - 4} ${y} H${x1 + 3}" stroke="${COL.brassD}" stroke-width="1.6" stroke-linecap="round"/>`; }
+    // the drum reads round (G3 glow-up 2026-12-31): flat bands of light across its face, as a polished brass cylinder
+    // catches the lamp: a broad pale band and a bright thin streak toward the left, a soft shade band toward the right.
+    // They stay still while the pins turn past, as real light would.
+    const w = x1 - x0 + 14, X = (f) => r1(x0 - 8 + w * f);
+    s += `<rect x="${X(0.16)}" y="${t + 1.3}" width="${r1(w * 0.17)}" height="${r1(b - t - 2.6)}" fill="${COL.brassL}"/>`;
+    s += `<rect x="${X(0.21)}" y="${t + 1.3}" width="${r1(w * 0.035)}" height="${r1(b - t - 2.6)}" fill="${COL.brassLL}"/>`;
+    s += `<rect x="${X(0.78)}" y="${t + 1.3}" width="${r1(w * 0.12)}" height="${r1(b - t - 2.6)}" fill="#c99a44"/>`;
+    // engraved grooves between the note rows: a dark cut with a bright lip under it
+    for (let r = 1; r < p.K; r++) { const y = r1(g.cy(r) + g.rh / 2); s += `<path d="M${x0 - 4} ${y} H${x1 + 3}" stroke="${COL.brassD}" stroke-width="1.8" stroke-linecap="round"/><path d="M${x0 - 4} ${r1(y + 1.8)} H${x1 + 3}" stroke="${COL.brassLL}" stroke-width="1" stroke-linecap="round" opacity=".8"/>`; }
+    // bright rims at the top and bottom edges of the drum
+    s += `<path d="M${x0 - 2} ${t + 4} H${x1 + 1}" stroke="${COL.brassLL}" stroke-width="1.6" stroke-linecap="round"/><path d="M${x0 - 2} ${b - 4} H${x1 + 1}" stroke="${COL.brassD}" stroke-width="1.6" stroke-linecap="round"/>`;
     return s;
   }
   // the curve of the drum at each end: a darker band (drawn over the turning pins, so they slip round the back)
@@ -155,7 +171,7 @@ window.ART = (function () {
   // the turning surface for one turn of the drum: a little dimple in every hole, then the pins
   function dimples(g, p, dx = 0) {
     let s = "";
-    for (let c = 0; c < p.B; c++) for (let r = 0; r < p.K; r++) s += `<circle cx="${r1(g.cx(c) + dx)}" cy="${r1(g.cy(r))}" r="2.3" fill="${COL.brassD}"/>`;
+    for (let c = 0; c < p.B; c++) for (let r = 0; r < p.K; r++) { const x = r1(g.cx(c) + dx), y = r1(g.cy(r)); s += `<circle cx="${x}" cy="${r1(y + 0.8)}" r="3.4" fill="${COL.brassLL}" opacity=".7"/><circle cx="${x}" cy="${y}" r="3" fill="${COL.brassD}"/><circle cx="${x}" cy="${r1(y - 0.5)}" r="1.4" fill="#8f6a2a"/>`; }
     return s;
   }
   function pin(x, y, R, row, given) {
