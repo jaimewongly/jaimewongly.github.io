@@ -108,7 +108,7 @@
     let h = `<svg viewBox="-4 -4 ${bw + 8} ${2 * R + 8}" class="${cls || ""}">`;
     for (let i = 0; i < n; i++) {
       const cx = W / 2 + i * (W + G), st = states[i] || "";
-      h += `<g class="t ${st}" transform="translate(${cx} ${R})"><g class="pop"><path class="hx" d="${A.hex(0, 0, R)}"/><text x="0" y="1">${word[i].toUpperCase()}</text><g class="mk">${A.mark(st, 0, 17)}</g></g></g>`;
+      h += `<g class="t ${st}" transform="translate(${cx} ${R})"><g class="pop"><path class="hl" d="${A.hex(0, 4, R)}"/><path class="hx" d="${A.hex(0, 0, R)}"/><text x="0" y="1">${word[i].toUpperCase()}</text><g class="mk">${A.mark(st, 0, 17)}</g></g></g>`;
     }
     return h + "</svg>";
   }
@@ -128,7 +128,7 @@
       h += `<g class="row" data-r="${r}">`;
       for (let c = 0; c < n; c++) {
         const cx = W / 2 + c * (W + G), cy = R + r * P;
-        h += `<g class="t" data-r="${r}" data-c="${c}" transform="translate(${cx.toFixed(2)} ${cy})"><g class="pop"><path class="hx" d="${A.hex(0, 0, R)}"/><text x="0" y="1"></text><g class="mk"></g></g></g>`;
+        h += `<g class="t" data-r="${r}" data-c="${c}" transform="translate(${cx.toFixed(2)} ${cy})"><g class="pop"><path class="hl" d="${A.hex(0, 4, R)}"/><path class="hx" d="${A.hex(0, 0, R)}"/><text x="0" y="1"></text><g class="mk"></g></g></g>`;
       }
       h += "</g>";
     }

@@ -6,13 +6,13 @@
   --near: #8cbde6;   /* right letter, wrong spot: sky blue */
   --miss: #d8cfc4;   /* not in the word: pebble grey (its letter is a darker soft grey) */
   --gold: #ffc94a;   /* the win: each tile the bee taps turns honey gold */
-  --empty: #f6e9cc; --cur: #fdf6e8; --caret: #dd8a4a; --guess: #ffd45e; --guess-ledge: #e0b13a;
+  --empty: #fff3d6; --cur: #fdf6e8; --caret: #dd8a4a; --guess: #ffd45e; --guess-ledge: #e0b13a;
 }
 html { overflow-x: hidden; overscroll-behavior: none; height: 100%; }
 body {
   margin: 0; min-height: 100%; min-height: 100dvh; overflow-x: clip; display: flex; flex-direction: column;
   font-family: Fredoka, "Trebuchet MS", system-ui, sans-serif; color: var(--ink);
-  background: url("../img/comb.svg?v=1") 0 0 / 124.708px 108px repeat, #fbf0d6;
+  background: url("../img/comb.svg?v=2") 0 0 / 124.708px 108px repeat, #f4d483;
   -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
 }
 button { font: inherit; color: inherit; }
@@ -56,6 +56,7 @@ button { font: inherit; color: inherit; }
 .board-wrap { position: relative; flex: 1 1 auto; min-height: 200px; margin: 2px 8px 0; }
 #board { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .t .pop { transform-box: fill-box; transform-origin: 50% 50%; }
+.t .hl { fill: #d99a36; stroke: var(--O); stroke-width: 2.8; stroke-linejoin: round; }   /* glow-up: each cell sits on a honey-wax rim */
 .t .hx { fill: var(--empty); stroke: var(--O); stroke-width: 2.8; stroke-linejoin: round; transition: fill .12s; }
 .t text { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 27px; fill: #4a3426; text-anchor: middle; dominant-baseline: central; transition: transform .15s; }
 .t.cur .hx { fill: var(--cur); }
@@ -94,7 +95,7 @@ button { font: inherit; color: inherit; }
 .msg { font-size: 15.5px; font-weight: 500; color: var(--ink); background: var(--paper); border: 2px solid #e3cdb4; border-radius: 12px; padding: 2px 12px;
   opacity: 0; transition: opacity .2s; text-align: center; max-width: 100%; box-sizing: border-box; }
 .msg.on { opacity: 1; }
-.msg.tip { background: #fbf0d6; border-color: transparent; color: var(--soft); }
+.msg.tip { background: #fdf3dc; border-color: transparent; color: var(--soft); }
 
 /* ---------- keyboard ---------- */
 .kb { flex: none; display: flex; flex-direction: column; gap: 7px; align-items: center; padding: 0 4px; --kw: min(calc((100vw - 8px - 9 * 5px) / 10), 54px); --kh: 52px; }
@@ -111,7 +112,7 @@ button { font: inherit; color: inherit; }
 .k.go:active { box-shadow: 0 1px 0 var(--guess-ledge); }
 .k.bk svg { width: 26px; height: 20px; }
 .legend { flex: none; display: flex; justify-content: center; gap: 14px; margin-top: 10px; font-size: 13.5px; font-weight: 500; color: #6f5a49; }
-.legend span { display: flex; align-items: center; gap: 5px; background: #fbf0d6; border-radius: 8px; padding: 0 4px; }
+.legend span { display: flex; align-items: center; gap: 5px; background: #fdf3dc; border: 2px solid #e2ad4e; border-radius: 10px; padding: 0 7px 0 4px; }
 .legend svg { width: 22px; height: 24px; }
 .legend .mk { display: none; } .cb .legend .mk { display: inline; }
 body:has(#skip:not([hidden])) .legend { visibility: hidden; }   /* the Tap to skip pill sits there during the win show */
