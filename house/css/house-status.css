@@ -66,8 +66,8 @@
 
 /* "New best time! 1:42": the ONE best-time line on every clocked game's win card (Jaime, 2026-12-30), filled by
    HOUSE_CLOCK.bestLine(el, sec, prev) / clock.bestLine(el) / HOUSE_CLOCK.bestHTML(sec, prev) (house-clock.js).
-   A small butter-yellow ribbon in house ink, centred on its own line; nothing shows when it isn't a new best. */
-.hs-best-line { display: block; margin: 6px 0 2px; text-align: center; line-height: 1.2; }
+   A small butter-yellow ribbon in house ink, on its own line, lined up with the card's text; nothing shows when it isn't a new best. */
+.hs-best-line { display: block; margin: 6px 0 2px; text-align: inherit; line-height: 1.2; }
 .hs-best-line[hidden] { display: none; }
 .hs-best { display: inline-flex; align-items: baseline; gap: 5px; padding: 3px 12px 2px; border-radius: 999px;
   border: 1.5px solid #7a4e32; background: #fbe3a0; color: #7a4e32; font-family: inherit; font-size: 0.92rem;
