@@ -1,4 +1,4 @@
-// Sunny Stacks: Sunny, the reading sun (the game's mascot), and the little How to play pictures.
+// Letter Links: Sunny, the reading sun (the game's mascot), and the little How to play pictures.
 // Flat house style: the brown outline #7a4e32, house tall oval eyes with a highlight, no gloss.
 //   any element with data-sunny="read" | "peek" | "win" | "orn" gets that drawing.
 //   any element with data-pic="swipe" | "score" | "gem" | "clock" gets that How to play picture.

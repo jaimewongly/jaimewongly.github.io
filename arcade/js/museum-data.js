@@ -14,8 +14,8 @@
  *                      loaded by museum.html): the Dinosaur Hall shows the dinosaurs piece by piece, plus the fossils
  *                      and gems. The game's Western and lost-and-found finds stay in the game (Jaime, 2026-12-27).
  *   plants.found       The plant book (2026-12-30): { v: 1, found: [plant ids], at: { id: day }, from: { id: game id } },
- *                      ONE shared collection the five plant games fill (Hanagrams, Vine Weaver, Garden Strands, Sliding
- *                      Vines, Word Square Garden), read through ../house/js/plant-reward.js PLANT_REWARD.collection(), which
+ *                      ONE shared collection the five plant games fill (Hanagrams, Vine Weaver, Garden Strands, Hedge
+ *                      Slide, Word Square Garden), read through ../house/js/plant-reward.js PLANT_REWARD.collection(), which
  *                      also merges in the games' old per-game lists (read only). The plants are the house's own drawings,
  *                      baked (js/museum-plants.js, window.MUSEUM_PLANTS). A plant not grown yet is a seed (its silhouette).
  *                      Test switches: museum.html?plants=none shows them all as seeds; ?plants=all shows every one grown.
@@ -141,7 +141,7 @@
   // always the games' collection now (2026-12-30): what isn't grown yet is a seed. ?plants=all|none for pictures and tests.
   function plantMode() { const m = /[?&]plants=(all|none)\b/.exec(location.search); return m ? m[1] : "game"; }
   const collection = () => false;   // (the old "Conservatory's own collection" mode, retired: kept so older callers still work)
-  const PLANT_GAMES = { hanagrams: "Hanagrams", "vine-weaver": "Vine Weaver", "garden-strands": "Garden Strands", "sliding-vines": "Sliding Vines", "word-square": "Word Square Garden" };
+  const PLANT_GAMES = { hanagrams: "Hanagrams", "vine-weaver": "Vine Weaver", "garden-strands": "Garden Strands", "sliding-vines": "Hedge Slide", "word-square": "Word Square Garden" };
   function plantBook() {
     const R = window.PLANT_REWARD;
     if (R && typeof R.collection === "function") { try { return R.collection(); } catch (e) { /* fall through */ } }

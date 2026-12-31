@@ -1,4 +1,4 @@
-/* Orbit Cipher: the puzzle itself, no drawing. Shared by the game (js/app.js) and the checker (tools/check.html).
+/* Moon Dials: the puzzle itself, no drawing. Shared by the game (js/app.js) and the checker (tools/check.html).
  *
  * An orrery is a set of nested rings, one painted planet on each. Ring i has n[i] notches; its planet sits on notch
  * pos[i] and must end on notch goal[i] (its dotted silhouette). Each lever turns a group of rings at once:
