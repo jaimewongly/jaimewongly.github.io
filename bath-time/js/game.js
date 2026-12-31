@@ -202,10 +202,14 @@
   const withoutHeld = (V, k) => drawWith(V, k, { hand: "none" });
   // just the pictures, wherever a friend is showing (their words stay as they are)
   function redrawFriends() {
-    document.querySelectorAll(".pal-card").forEach((b) => { b.querySelector(".head").innerHTML = headSvg(b.dataset.k); });
-    if (!$("menu").hidden) $("panelPal").innerHTML = fullSvg(S.pal);
+    document.querySelectorAll(".pal-card").forEach((b) => { b.querySelector(".head").innerHTML = cardFig(b.dataset.k); });
+    if (!$("menu").hidden) $("panelPal").innerHTML = palFig(S.pal);
     if (G) { $("who").innerHTML = headSvg(G.pal); if (!$("endCard").hidden && G.winner !== "me") $("endArt").innerHTML = headSvg(G.pal); }
   }
+
+  // G2 glow-up (2026-12-31): the picker's friends stand whole on the harbour dock (the panel) and on a little dock in each card
+  const palFig = (id) => ART.palScene() + `<span class="fig">${fullSvg(id)}</span>`;
+  const cardFig = (id) => ART.cardStage() + `<span class="fig">${fullSvg(id)}</span>`;
 
   // ---------------- the page furniture ----------------
   $("backdrop").innerHTML = ART.backdrop();
@@ -222,12 +226,12 @@
     $("pals").innerHTML = CAST.map((f) => {
       const k = f.id, r = rec(k);
       return `<button class="pal-card" role="radio" aria-label="${f.name}${r.w + r.l ? `, ${r.w} won, ${r.l} lost` : ""}" aria-checked="${S.pal === k}" tabindex="${S.pal === k ? 0 : -1}" data-k="${k}">
-        <span class="head">${headSvg(k)}</span><span class="nm">${f.name}</span>
+        <span class="head stage">${cardFig(k)}</span><span class="nm">${f.name}</span>
         ${r.w + r.l ? `<span class="rec">${r.w} won · ${r.l} lost</span>` : ""}</button>`;
     }).join("");
     const name = nameOf(S.pal), r = rec(S.pal);
     $("panelHead").textContent = name;
-    $("panelPal").innerHTML = fullSvg(S.pal);
+    $("panelPal").innerHTML = palFig(S.pal);
     $("panelSay").textContent = pick(["Shall we play in the harbour?", "Hello! Ready to hide some toys?", "Ducks ahoy! Let's play!", "Oh, hi! Want to play?"]);
     $("panelStyle").textContent = `${name} plays a little differently every game. Listen to what they say: it's a clue.`;
     $("panelStats").textContent = r.w + r.l ? `Your games with ${name}: ${r.w} won · ${r.l} lost` : `You haven't played ${name} yet.`;
