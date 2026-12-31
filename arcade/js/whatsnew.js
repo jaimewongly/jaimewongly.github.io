@@ -3,6 +3,10 @@
  * { t: "sentence", app: true } for something only the App Store app has, which the website never shows.
  * Plain, warm words for players: no code words, no real people's names. A new update is one more line at the top. */
 window.ARCADE_WHATSNEW = [
+  { date: "2026-12-31", items: [
+    "A new puzzle at the Fairground: Weigh-In! Every prize beetle has a secret weight. Read the balance scales, tipped left, tipped right or perfectly level, and write each weight on the judge's card, then crown the heavyweight champ. Switch to Prize Gourds for the autumn giant gourd weigh-in, ribbons and all. Endless puzzles on Easy, Medium and Hard.",
+    "A new puzzle at the Bakery: Icing on Top! At the Pudding & Co. patisserie, dust sugar through lace stencils, one layer over the next and in just the right order, until the cake matches the order card. Endless cakes on Easy, Medium and Hard, and a menu to browse every cake in the shop.",
+  ] },
   { date: "2026-12-30", items: [
     "A new puzzle in the Cottage: Seating Plan! Friends are coming to dinner, and every one has a wish: next to a friend, right across from one, never beside another, by the window or by the kitchen door. Set out the place cards round a long table, a round one, a corner table or two tables until everyone is happy, and dinner is served. A fresh dinner every time, on Easy, Medium or Hard.",
     "Two new word puzzles in the Book Nook! In Sliding Vines, letter vines hang from a garden trellis: slide each one up or down until every row across spells a word, and the trellis bursts into bloom. In Word Square Garden, plant letter seeds in a garden bed so every row across and every column down is a word. Both make a fresh puzzle every time, on Easy, Medium or Hard, and each win sends a new plant to your collection.",

@@ -758,6 +758,8 @@
   //         { id: "favs-10", date: "2026-12-28", img: "img/dress-up.jpg", head: "10 favourites", line: "in the Closet", note: "...", links: [["Pick favourites", "/dress-up/"]] },
   // Test: town.html?board=demo&news=1 (these notices), ?board=show (every notice).
   const NEWS_DATA = [
+    { game: "weigh-in", date: "2026-12-31" },
+    { game: "icing-on-top", date: "2026-12-31" },
     { id: "blueberry-hair", date: "2026-12-30", img: "img/news-blueberry.jpg", head: "Blueberry", line: "a new hairdo", note: "Blueberry has a sleek ink mohawk and a full mane now. Visit the Closet to see his new look, hats and all." },
     { id: "roly-trick-lanes", date: "2026-12-30", img: "img/roly-poly-lanes.jpg", head: "Trick lanes", line: "at Roly Poly Lanes", note: "Every lane is a trick shot now, with ramps, bumpers and sliding pins. After ball 3 you can move on to the next lane, or keep throwing until it is clear. The old ten-frame game is still there too.", links: [["Play Roly Poly Lanes", "/roly-poly-lanes/", "roly-poly-lanes"], ["Classic ten frames", "/roly-poly-lanes/?classic=1", "roly-poly-lanes"]] },
     { id: "sunville", date: "2026-12-30", img: "img/news-sunville.jpg", head: "Welcome to Sunville", line: "our town has a name", note: "The town has a name now, on a little sign by the mailbox. Tap the sign if you would like to give your town a name of your own.", links: [] },
