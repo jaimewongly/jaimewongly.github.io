@@ -151,5 +151,7 @@
     { id: "post-toy-box", f: "daisy", g: ["toy-box"], src: "game:toy-box", title: "Tiki Getaway", where: "at the tiki getaway",
       me: { x: 96, feet: 414, h: 128 }, t: "Slid the blocks around the tiki box until the little mask got out. Took me three goes, and the third one was very quick. The moles say hello." },
   ];
-  posts.forEach((p) => { if (LC.BY[p.id]) return; p.k = "post"; LC.posts.push(p); LC.list.push(p); LC.BY[p.id] = p; });
+  // RETIRED 2026-12-30 (Jaime: the pictures came out too plain). They are never sent again, but stay in the list so a
+  // postcard already in someone's letter box still opens. Not in LC.posts, so nothing picks them.
+  posts.forEach((p) => { if (LC.BY[p.id]) return; p.k = "post"; p.retired = true; LC.list.push(p); LC.BY[p.id] = p; });
 })();
