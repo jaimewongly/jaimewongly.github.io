@@ -61,7 +61,7 @@
   $("dragon").innerHTML = ART.dragon(); $("rug").innerHTML = ART.rug(); $("dresserBg").innerHTML = ART.dresser();
   $("turnL").innerHTML = ART.turn(-1); $("turnR").innerHTML = ART.turn(1);
   $("dishes").innerHTML = ART.TOPS.map((n) => `<button class="dish" data-top="${n}" aria-pressed="false" aria-label="${n === "sugar" ? "A sugar cube" : n === "milk" ? "Milk" : n === "honey" ? "Honey" : n === "mint" ? "A mint leaf" : "A slice of lemon"}">${ART.dish(n)}</button>`).join("") + `<i class="ledge"></i>`;
-  $("bookIc").innerHTML = ART.book();
+  $("bookIc").innerHTML = ART.book(); $("stripBookIc").innerHTML = ART.book();
   $("dayIc").innerHTML = ART.kettle();
   $("how").innerHTML = `<div class="h-step a1">${ART.tin(REG.lion.tin)}<span>tea</span></div><i class="h-arrow"></i><div class="h-step">${ART.chinaSvg(REG.lion.china, { ry: 6 })}<span>teacup</span></div><i class="h-arrow"></i><div class="h-step">${TRUF.svg(REG.lion.treat, { size: 54, face: true })}<span>treat</span></div>`;
   function drawRosie() {
@@ -125,7 +125,7 @@
     const r = S.runs.shop, on = !!r && r.i > 0 && r.band === S.band;
     $("dayTitle").textContent = on ? "Carry on" : "Open the shop";
     $("daySub").textContent = on ? `Cup ${r.i + 1} of 8` : "Eight friends, then closing time";
-    document.querySelectorAll("#bands .chip").forEach((c) => c.setAttribute("aria-checked", String(c.dataset.band === S.band)));
+    renderBands();
     $("menuSay").textContent = rnd(HELLOS);
   }
   function showMenu() {
@@ -135,6 +135,14 @@
     renderMenu(); menuScene(); window.scrollTo(0, 0);
   }
   document.querySelectorAll("#bands .chip").forEach((c) => c.addEventListener("click", () => { S.band = c.dataset.band; save(); SND.pick(); renderMenu(); }));
+  function renderBands() { document.querySelectorAll("#bands .chip, #phoneBands button").forEach((c) => c.setAttribute("aria-checked", String(c.dataset.band === S.band))); }
+  // phones: the strip's chip picks how tricky right at the counter; a run is per band, so a new one opens (start() drops the old)
+  document.querySelectorAll("#phoneBands button").forEach((c) => c.addEventListener("click", () => {
+    if (c.dataset.band === S.band) return;
+    S.band = c.dataset.band; save(); renderBands(); start();
+  }));
+  // phones have no shop front: the closing card's Home and the shop door (both hidden there) open the next day instead
+  const goHome = () => { if (IPAD.matches) showMenu(); else start(); };
   $("dayBtn").addEventListener("click", () => start());
 
   // ---------------- a run: eight friends at the picked difficulty, then closing time ----------------
@@ -162,9 +170,9 @@
     const pool = PALS.pool(), ok = (id) => pool.includes(id);
     return ok(r.friends[i]) ? r.friends[i] : pool[i % pool.length];
   }
-  async function start() {
+  async function start(quiet) {
     if (starting) return; starting = true;
-    SND.pick();
+    if (!quiet) SND.pick();
     await Promise.race([PALS.ready, wait(2500)]);
     starting = false;
     const pool = PALS.pool(); if (!pool.length) return;
@@ -172,7 +180,7 @@
     if (r && (r.band !== S.band || r.i > 7)) r = null;
     if (!r) r = { mode: "shop", band: S.band, seed: "shop:" + Math.floor(Math.random() * 1e9).toString(36), i: 0 };
     if (!r.friends) r.friends = SHOP.guests(pool, r.seed);
-    R = r; S.runs.shop = r; save();
+    R = r; S.runs.shop = r; save(); renderBands();
     clearShow();
     $("menu").hidden = true; $("game").hidden = false; document.body.classList.add("playing"); menuScene();
     window.scrollTo(0, 0); fit();
@@ -831,10 +839,11 @@
     if ($("endCard").hidden || performance.now() - cardAt < 400 || e.target.closest("#endCard, button, a, input, select, label, dialog")) return;
     $("admireBtn").click();
   });
-  $("homeBtn").addEventListener("click", cardTap(showMenu));
+  $("homeBtn").addEventListener("click", cardTap(goHome));
   $("nextBtn").addEventListener("click", cardTap(() => start()));
   $("miniNext").addEventListener("click", () => start());
-  $("shopBtn").addEventListener("click", showMenu);
+  $("shopBtn").addEventListener("click", goHome);
+  $("stripBook").addEventListener("click", () => $("bookBtn").click());
 
   // ---------------- help, settings, the regulars' book ----------------
   const help = $("help"), settings = $("settings"), book = $("book");
@@ -887,10 +896,13 @@
     Object.assign(menu.style, { position: "fixed", left: sh.left + sh.width / 2 + "px", top: (top + bottom) / 2 + "px", width: Math.min(440, (sh.width + 10) / Z) + "px",
       transform: `translate(-50%, -50%) scale(${Z})`, zIndex: 30, maxWidth: "none", padding: "0", margin: "0" });
   }
-  window.addEventListener("resize", () => { if (!$("menu").hidden) menuScene(); });
+  window.addEventListener("resize", () => { if (!$("menu").hidden) { if (IPAD.matches) menuScene(); else start(); } });
 
   // ---------------- start ----------------
-  renderMenu(); menuScene();
+  renderMenu();
+  // phones go straight in: the counter opens on the first customer (or carries on the run), as Open the shop does
+  if (IPAD.matches) menuScene();
+  else { $("menu").hidden = true; $("game").hidden = false; document.body.classList.add("playing"); start(true); }
   if (!S.seenHelp) setTimeout(() => { openSheet(help); S.seenHelp = true; save(); }, 350);
 
   // for the test robot: play by script (nothing here is used by the game itself)
