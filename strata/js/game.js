@@ -173,6 +173,7 @@
   }
   function showHint() {
     clearHint();
+    return;   // Jaime 12-31: no over-the-board hints, they got in the way (the ? help explains the rules)
     if (st.taps >= 3 || busy) return;
     const g = bestGroup(); if (!g) return;
     const kinds = new Set(g.g.map(([r, c]) => board.g[r][c].k).filter((k) => k >= 0));
@@ -197,6 +198,7 @@
   };
   let tipEl = null, tipT = 0;
   function maybeTip() {
+    return;   // Jaime 12-31: no special-rock tips over the board either
     if (tipEl || busy) return;
     const have = new Set(board.g.flat().filter(Boolean).map((x) => x.sp).filter(Boolean));
     const next = Object.keys(TIPS).find((k) => have.has(k) && !st.tips.includes(k));

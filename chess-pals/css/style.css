@@ -345,3 +345,45 @@ body { overflow-x: clip; }
   .screen#menu { zoom: 1.2; }
   .screen#menu:not([hidden]) { min-height: calc((100dvh - 120px - env(safe-area-inset-top)) / 1.2); }
 }
+
+/* ---------- phones (phone glow-up, 2026-12-31): the pick-a-pal menu in a castle games room ----------
+   A calm stone wall instead of the picnic cloth (the game screen keeps the cloth), whole pals on the cards, the panel
+   laid out in rows so it's shorter, and the room's floor (js/room.js: fireplace, games table, bookcase) in the space
+   left under the panel. iPad never reaches this. */
+.pal-card .body { display: none; }
+.room { display: none; }
+@media (max-width: 699px) {
+  body:has(#menu:not([hidden])) {
+    background-color: #ecdfca;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='72' viewBox='0 0 120 72'%3E%3Cpath d='M0 0H58V34H0Z M62 0H120V34H62Z' fill='%23efe4d1'/%3E%3Cpath d='M30 38H88V72H30Z' fill='%23e8dac3'/%3E%3Cpath d='M0 36H120 M0 0.5H120 M60 0V36 M28 36V72 M90 36V72' fill='none' stroke='%23dccab0' stroke-width='3'/%3E%3Cpath d='M8 6 C20 5 40 5 50 6 M70 6 C84 5 100 5 112 6 M38 42 C52 41 66 41 80 42' fill='none' stroke='%23f7efe2' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M100 58 l4 -2 l2 3 Z M14 22 l3 -1 l1 2 Z' fill='%23d9c6a8'/%3E%3C/svg%3E");
+    background-size: 120px 72px;
+  }
+  #menu > .room { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: 0; z-index: -1; pointer-events: none; }
+  .room svg { display: block; width: 100%; height: 100%; }
+  .room.short .pennant { display: none; }
+  .pick-label { margin: 4px 2px 6px; }
+  .pal-card { padding: 6px 4px 8px; gap: 0; }
+  .pal-card .head { display: none; }
+  .pal-card .body { display: block; height: 104px; width: 72px; margin: -2px 0 2px; }
+  .pal-card .body svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .pal-card[aria-checked="true"] .body svg { animation: pal-bob 2.8s ease-in-out infinite; transform-origin: 50% 95%; }
+  .opt-row { margin: 12px 2px 10px; }
+  /* the panel in rows: the pal beside her words, then the record, then Play the full width */
+  .panel { padding: 8px 12px 12px; }
+  .panel-body { display: grid; grid-template-columns: 96px 1fr; grid-template-areas: "pal say" "pal style" "stats stats" "play play" "cont cont"; gap: 6px 10px; align-items: center; }
+  .panel-side { display: contents; }
+  .panel-pal { grid-area: pal; width: 96px; align-self: end; }
+  #panelSay { grid-area: say; align-self: end; font-size: 15px; padding: 6px 10px; }
+  .panel-style { grid-area: style; align-self: start; font-size: 14px; }
+  .panel-stats { grid-area: stats; font-size: 13.5px; }
+  #playBtn { grid-area: play; }
+  #contBtn { grid-area: cont; }
+}
+@media (max-width: 699px) and (max-height: 700px) {
+  .pal-card .body { height: 88px; width: 61px; }
+  .pal-card .rec { margin-top: 0; }
+  .opt-row { margin: 8px 2px 8px; }
+  .panel-pal { width: 84px; }
+  .panel-body { grid-template-columns: 84px 1fr; }
+  #playBtn { padding: 8px 22px; }
+}

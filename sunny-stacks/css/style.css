@@ -1089,3 +1089,31 @@ body { font-weight: 400; }
   .menu .btn-play { font-size: 1.7rem; }
   .menu .btn-daily { font-size: 1.22rem; }
 }
+
+/* ---------- phones (phone glow-up, 2026-12-31): bigger title tiles, the clock and board side by side, and a reading
+   spot on the meadow under the buttons (js/meadow.js): an oak, Sunny's picnic blanket and books, a little free library ---------- */
+.menu-row { display: contents; }
+.menu-meadow { display: none; }
+@media (max-width: 699px) {
+  .menu { gap: 10px; }
+  .title-tiles { gap: 8px; }
+  .title-tiles .tile { width: clamp(38px, 12.4vw, 56px); }
+  .menu-row { display: flex; justify-content: center; gap: 10px; width: min(100%, 360px); }
+  .menu-row .chips { flex: 1 1 0; width: auto; min-width: 0; gap: 6px; }
+  .menu-row .chips .pick { padding: 7px 6px; }
+  .menu-row .chips .pick:has(input:checked) .nm { margin-right: 14px; }
+  .menu-row .chips .pick:has(input:checked)::after { right: 6px; width: 16px; height: 16px; }
+  .menu-row .chips:only-child, .menu-row .chips[hidden] + .chips { flex: 0 1 175px; }
+  .menu > .menu-meadow { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 0; pointer-events: none;
+    height: clamp(92px, calc(100dvh - 590px), 262px); }
+  .menu-meadow svg { display: block; width: 100%; height: 100%; }
+  .menu-meadow .mw-short { display: none; }
+  /* Sunny sits on the blanket, under the oak */
+  .menu-sunny { left: calc(50% - 195px + 14px); bottom: 26px; width: 82px; }
+}
+@media (max-width: 699px) and (max-height: 769px) {
+  .menu-meadow .mw-tall { display: none; }
+  .menu-meadow .mw-short { display: inline; }
+  .menu-sunny { bottom: 12px; width: 64px; }
+}
+@media (max-width: 380px) { .menu-sunny { left: 10px; } }
