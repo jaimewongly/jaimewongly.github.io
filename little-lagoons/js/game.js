@@ -189,7 +189,7 @@
     else openEndless(curKey(), true);
   });
   $("#new-no").addEventListener("click", () => { $("#new-ask").hidden = true; });
-  $("#new-yes").addEventListener("click", () => { $("#new-ask").hidden = true; if (P) { delete save.prog[sid(P)]; persist(); } openEndless(curKey(), true); });
+  $("#new-yes").addEventListener("click", () => { $("#new-ask").hidden = true; if (P) { firstTips.done(tipId(P)); delete save.prog[sid(P)]; persist(); } openEndless(curKey(), true); });
   $("#new-ask").addEventListener("click", (e) => { if (e.target.id === "new-ask") $("#new-ask").hidden = true; });
   setTimeout(fill, 2500);   // make a few ahead once the page has settled
 
@@ -247,6 +247,47 @@
     "Islands never touch side by side, but corners are fine.", "All the sea joins up into one sea.",
     "No pools: the sea never makes a solid 2 × 2 block.",
   ];
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+     Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+     Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+     that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+     After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+     display, so nothing around it moves. */
+  const firstTips = (function (KEY, SEL) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      if (!SEL) return;   // no element to hide: callers gate the text with firstTips.on
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!fade) { el.style.visibility = "hidden"; return; }
+        el.style.transition = "opacity .9s ease";
+        el.style.opacity = "0";
+        setTimeout(() => { el.style.visibility = "hidden"; }, 950);
+      });
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })("little-lagoons-tips", null);
+  // Capy's opening line and rule tips are the how-to tips: after your first 3 lagoons her bubble hides while it would
+  // hold just one of those (visibility, so nothing moves), and still comes for counts, rule checks, hints and the win.
+  const tipId = (p) => sid(p) + ":" + p.id;
+  {
+    const st = $("#status"), plain = new Set(TIPS.concat("Tap a square to make it sea. Tap again for an island dot."));
+    const look = () => { st.style.visibility = !firstTips.on && plain.has(st.textContent) ? "hidden" : ""; };
+    new MutationObserver(look).observe(st, { childList: true, characterData: true, subtree: true });
+    look();
+  }
 
   function sizeBoard() {
     if (!P) return;
@@ -524,6 +565,7 @@
 
   function win() {
     won = true;
+    firstTips.done(tipId(P));
     seconds = clock.stop();
     const e = E(keyOf(P.w, P.difficulty));
     const prevBest = e.best == null ? null : e.best, firstBest = e.best == null || seconds < e.best;   // prevBest: the card's line

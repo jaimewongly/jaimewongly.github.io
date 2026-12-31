@@ -30,6 +30,39 @@
   // ---------- game state ----------
   // G.edges: 0 nothing, 1 line, 2 "no line" mark
   let G = null, GKEY = "", undo = [], openToken = 0;
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+     Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+     Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+     that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+     After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+     display, so nothing around it moves. */
+  const firstTips = (function (KEY, SEL) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      if (!SEL) return;   // no element to hide: callers gate the text with firstTips.on
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!fade) { el.style.visibility = "hidden"; return; }
+        el.style.transition = "opacity .9s ease";
+        el.style.opacity = "0";
+        setTimeout(() => { el.style.visibility = "hidden"; }, 950);
+      });
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })("masyu-tips", null);
+  // (the empty-board line and the rotating how-to tips are the tips; the loop feedback always shows)
 
   // ---------- making puzzles (in a worker, so the page never freezes) ----------
   let worker = null, reqId = 0;
@@ -73,6 +106,7 @@
 
   // ---------- opening a puzzle ----------
   async function openGame(fresh) {
+    if (fresh && G && !G.done && G.edges && G.edges.some((v) => v)) firstTips.done(G);   // New leaves this one unfinished
     persist(); stopClock(); SND.stopWin();
     const token = ++openToken, key = keyFor();
     const { n, diff } = store;
@@ -191,7 +225,7 @@
   function say(t) { $("hint").textContent = t; }
   function defaultHint() {
     if (!G) return;
-    if (!G.edges.some((v) => v === 1)) say(`Drag from cell to cell to draw the ${A.words.loop}. It's one loop through every ${A.words.bead}.`);
+    if (!G.edges.some((v) => v === 1)) say(firstTips.on ? `Drag from cell to cell to draw the ${A.words.loop}. It's one loop through every ${A.words.bead}.` : "");
     else say(statusLine());
   }
   function statusLine() {
@@ -215,7 +249,7 @@
       "Tap between two cells to mark \u201cno line here\u201d.",
       "Drag back along a line to rub it out.",
     ];
-    return tips[(G.edges.filter((v) => v === 1).length >> 2) % tips.length];
+    return firstTips.on ? tips[(G.edges.filter((v) => v === 1).length >> 2) % tips.length] : "";
   }
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -376,6 +410,7 @@
     SND.buzz("medium", 0.04);   // the solve (40 ms after the last move's tick, past the throttle)
     stopClock();
     G.done = true;
+    firstTips.done(G);
     const t = G.time, bk = bestKey();
     clock.reset(t / 1000);   // the clock and the win card always show the same time
     const prevBest = store.best[bk];
