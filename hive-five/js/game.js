@@ -97,11 +97,6 @@
   $("setBtn").innerHTML = A.gear();
   $("homeSkep").innerHTML = A.skepSvg();
   $("homeBee").innerHTML = A.beeSvg({ pose: "fly" });
-  // Han's photo (2026-12-31): this is her game ("B"), so her honey-hex photo (js/han-photo.js) hangs on a nail on the
-  // honeycomb wall left of the board, big enough to see her (Jaime: "WAY too small!"). Placed by placeHan() from where
-  // the board's hexes are really drawn; where the wall beside them is too narrow it stands small at the skep's foot.
-  const hanEl = window.HAN_PHOTO ? document.createElement("div") : null;
-  if (hanEl) { hanEl.className = "han-photo"; hanEl.setAttribute("aria-hidden", "true"); }
   $("flyBee").innerHTML = A.beeSvg({ pose: "fly" });
   $("marksIc").innerHTML = `<svg viewBox="-16 -17 32 34"><path d="${A.hex(0, 0, 15)}" fill="#ee8a3c" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/>${A.mark("hit", 0, 1, 0.9)}</svg>`;
   const legendHex = (st, label) => `<span><svg viewBox="-16 -17 32 34"><path d="${A.hex(0, 0, 15)}" fill="var(--${st})" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/><g class="mk">${A.mark(st, 0, 1, 0.85)}</g></svg>${label}</span>`;
@@ -138,34 +133,6 @@
       h += "</g>";
     }
     board.innerHTML = h;
-  }
-  let hanDrawn = "";
-  function placeHan() {
-    if (!hanEl) return;
-    const rows = board.querySelectorAll(".row"); if (!rows.length) return;
-    const a = rows[0].getBoundingClientRect(), z = rows[rows.length - 1].getBoundingClientRect(), wrap = $("boardWrap").getBoundingClientRect();
-    if (!a.width) return;
-    const room = Math.min(a.left, z.left) - 2, big = innerWidth >= 700;
-    const w = Math.floor(Math.min(big ? 86 : 60, room - (big ? 28 : 14)));
-    let key;
-    if (w >= 40) {   // on the wall beside the board, the nail level with the top row
-      if (hanEl.parentNode !== $("boardWrap")) $("boardWrap").appendChild(hanEl);
-      hanEl.className = "han-photo wall"; key = "w" + w;
-      if (key !== hanDrawn) hanEl.innerHTML = HAN_PHOTO.svg("hexhang", w);
-      hanEl.style.left = Math.round(room - w - (room - w) / 2 + 2 - wrap.left) + "px";
-      hanEl.style.top = Math.round(a.top - wrap.top - w * 0.06) + "px";
-    } else {         // no wall to spare: standing small at the skep's foot, as before
-      if (hanEl.parentNode !== $("home")) $("home").appendChild(hanEl);
-      hanEl.className = "han-photo"; hanEl.style.left = hanEl.style.top = ""; key = "s";
-      if (key !== hanDrawn) hanEl.innerHTML = HAN_PHOTO.svg("hex");
-    }
-    hanDrawn = key;
-  }
-  if (hanEl) {
-    const later = () => requestAnimationFrame(placeHan);
-    addEventListener("resize", later);
-    if (window.ResizeObserver) new ResizeObserver(later).observe($("boardWrap"));
-    if (window.MutationObserver) new MutationObserver(later).observe(board, { childList: true });
   }
   const tile = (r, c) => board.querySelector(`.t[data-r="${r}"][data-c="${c}"]`);
   const rowEl = (r) => board.querySelector(`.row[data-r="${r}"]`);

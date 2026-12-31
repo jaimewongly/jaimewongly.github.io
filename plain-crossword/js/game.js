@@ -884,33 +884,5 @@
       S.w = []; render(); win(); return 1;
     },
   };
-  // Han's photo (2026-12-31): she plays these crosswords every day, so her photo (js/han-photo.js) hangs on a nail on
-  // the wall just left of the puzzle book, level with its top. It hangs only where the wall has room for it.
-  (function () {
-    const book = $("book"); if (!window.HAN_PHOTO || !book) return;
-    const el = document.createElement("div"); el.className = "han-photo"; el.setAttribute("aria-hidden", "true"); book.appendChild(el);
-    let drawnW = 0, nudge = 0;
-    const place = () => {
-      // Jaime: "WAY too small!" A proper photo, about 56px on phones and 84px on iPads. Where the wall left of the book
-      // is a little narrow for that (tall phones, where the book fills the width), the book steps up to 12px right
-      // (never more than the wall on its right can spare) so the photo keeps its size without touching it.
-      const r = book.getBoundingClientRect(), big = innerWidth >= 700, want = big ? 84 : 56;
-      const left0 = r.left - nudge, right0 = innerWidth - r.right + nudge - 2;      // Lee leans 2px past the book's right
-      const room0 = left0 - 10;                                                       // the cover sticks out 8px left of the page
-      const n = Math.max(0, Math.min(12, want + 8 - room0, right0 - 24));
-      if (n !== nudge) { nudge = n; book.style.translate = n ? n + "px 0" : ""; }
-      const room = room0 + nudge;
-      let w = Math.min(want, room - 8);
-      if (!document.body.classList.contains("playing") || w < 26) { el.style.display = "none"; return; }
-      el.style.display = "";
-      if (Math.round(w) !== drawnW) { drawnW = Math.round(w); el.innerHTML = HAN_PHOTO.svg("nail", drawnW); }
-      const gap = Math.max(4, Math.min(22, (room - drawnW) / 2));
-      el.style.left = Math.round(-8 - gap - drawnW) + "px"; el.style.top = "4px";
-    };
-    const later = () => requestAnimationFrame(place);
-    addEventListener("resize", later); if (window.ResizeObserver) new ResizeObserver(later).observe(book);
-    if (window.MutationObserver) new MutationObserver(later).observe(document.body, { attributes: true, attributeFilter: ["class"] });
-    place();
-  })();
   if (window.HOUSE_ICONS) document.documentElement.style.setProperty("--tick", `url("${HOUSE_ICONS.url("check", 32)}")`);   // the used ticks in the Check / Reveal / Hint menus
 })();

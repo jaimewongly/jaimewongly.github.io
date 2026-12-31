@@ -1,8 +1,8 @@
 /* Han's photo (Jaime, 2026-12-31): a little framed chibi photo of Han ("B"), who plays this game every day.
  * Her portrait is COPIED EXACTLY from arcade/js/thanks-art.js (the "Han" entry, also in museum-art.js), with her two
  * beetles inlined from beetle-match/img/beetles (jewel, ladybird) so the photo needs no other folder.
- * KEEP IN STEP: if her portrait changes there, copy it here too (Hive Five, Hanagrams and Comfy Clues each keep this
- * same file). No name text, ever. HAN_PHOTO.svg(kind, px): the framed photo as one <svg>, px = its width in CSS px.
+ * KEEP IN STEP: if her portrait changes there, copy it here too. Hanagrams is the only game with her photo (Jaime,
+ * 2026-12-31: Hive Five and Comfy Clues took theirs down; the hex and nail kinds stay unused). No name text, ever. HAN_PHOTO.svg(kind, px): the framed photo as one <svg>, px = its width in CSS px.
  *   kind "hex":    a honey-hexagon frame on a back stand
  *   kind "hexhang": the honey-hexagon frame hanging on a nail by a string (Hive Five, on the wall beside the board)
  *   kind "petal":  a blossom-pink wooden frame on a back stand, a cherry blossom on its corner (Hanagrams)
