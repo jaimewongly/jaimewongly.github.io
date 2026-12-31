@@ -6,18 +6,19 @@
   .pc-name { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-weight: 700; }</style></head>
 <body>
 <!-- The arcade cover's board picture (arcade/tools/covers/render_covers.py LIVE_BOARDS): a Medium long-table dinner part
-     way, four place cards at their seats with the candles lit and two still waiting on the sideboard. ?seed= picks another. -->
-<svg id="board" viewBox="-2 -2 394 444"></svg>
+     way, four place cards at their seats with the candles lit and two still waiting on the sideboard strip. ?seed= picks another. -->
+<svg id="board" viewBox="-2 -48 394 494"></svg>
 <script src="../../dress-up/js/visit.js"></script>
 <script src="../js/plan.js"></script>
 <script src="../js/art.js"></script>
+<script src="../js/room.js"></script>
 <script src="../js/friends.js"></script>
 <script>
 (async function () {
   const q = new URLSearchParams(location.search);
   const p = SEAT.make(q.get("shape") || "long", q.get("diff") || "medium", +(q.get("seed") || 21)), P = SEAT.plan(p.shape, p.n, p.opt);
   await PHOTOS.need(p.ids);
-  let s = `<defs><clipPath id="room"><rect x="0" y="0" width="390" height="440" rx="12"/></clipPath></defs><g clip-path="url(#room)">` + ART.room(P);
+  let s = `<defs><clipPath id="room"><rect x="0" y="${ART.VIEW.y}" width="390" height="${ART.VIEW.h}" rx="12"/></clipPath></defs><g clip-path="url(#room)">` + ART.room(P);
   P.seats.forEach((st) => { s += ART.plate(st.x, st.y); });
   P.candles.forEach(([x, y]) => { s += ART.candle(x, y, false); });
   const seated = p.n - 2, wait = [];
@@ -26,8 +27,8 @@
     if (f < seated) s += `<g transform="translate(${st.x + st.ox * P.cardOut} ${st.y + st.oy * P.cardOut - 2})">${ART.card(id, SEAT.NAME[id], PHOTOS.get(id), f)}</g>`;
     else wait.push(f);
   }
-  wait.forEach((f, k) => { const id = p.ids[f]; s += `<g transform="translate(${195 + (k - (wait.length - 1) / 2) * 46} ${ART.TRAY.y + ART.TRAY.h / 2 - 1})">${ART.card(id, SEAT.NAME[id], PHOTOS.get(id), 20 + f)}</g>`; });
-  s += `</g><rect x="0" y="0" width="390" height="440" rx="12" fill="none" stroke="#7a4e32" stroke-width="3"/>`;
+  wait.forEach((f, k) => { const id = p.ids[f]; s += `<g transform="translate(${195 + (k - (wait.length - 1) / 2) * 60} ${ART.TRAY.y + 35}) scale(1.3)">${ART.card(id, SEAT.NAME[id], PHOTOS.get(id), 20 + f)}</g>`; });
+  s += `</g><rect x="0" y="${ART.VIEW.y}" width="390" height="${ART.VIEW.h}" rx="12" fill="none" stroke="#7a4e32" stroke-width="3"/>`;
   document.getElementById("board").innerHTML = s;
   await (document.fonts ? document.fonts.ready : Promise.resolve());
   setTimeout(() => { document.title = "ready"; }, 300);

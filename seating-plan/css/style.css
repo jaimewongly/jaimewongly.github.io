@@ -1,9 +1,9 @@
-/* Seating Plan: layout and colours. A soft sage wallpaper for the page, the dining room as the board, cream paper
-   buttons with wooden ledges, a sage main button, house brown outlines. */
+/* Seating Plan: layout and colours. A warm linen paper for the page, the navy and rust dining room as the board,
+   cream paper buttons with wooden ledges, a soft blue main button, house brown outlines. */
 :root {
   --ink: #7a4e32; --text: #5a4636; --muted: #8a6a55; --paper: #fffaf3; --ledge: #b98c5a;
-  --accent: #a9cf9c; --accent-ledge: #5f8f5a; --accent-text: #2f4a2c;
-  --wall: #dfe9d8; --font: Fredoka, "Trebuchet MS", system-ui, sans-serif;
+  --accent: #b9c6d6; --accent-ledge: #5d7088; --accent-text: #24384d;
+  --wall: #e6dccb; --font: Fredoka, "Trebuchet MS", system-ui, sans-serif;
   --serif: "Playfair Display", Georgia, serif;
 }
 * { box-sizing: border-box; }
@@ -46,12 +46,26 @@ button { cursor: pointer; }
 .seg button[aria-disabled="true"] { color: #b3a491; }
 #shape-seg button[data-shape="two"] { flex: 1.45; }
 .pickers .hs-new { flex: none; min-height: 42px; padding: 0 14px 0 10px; align-self: center; }
-.top .hs-strip { --hs-ink: #35593a; --hs-paper: #eef5e8; --hs-line: #6f9a6c; padding: 0 2px; }
+.top .hs-strip { --hs-ink: #2f4a63; --hs-paper: #eef1f4; --hs-line: #7d93ab; padding: 0 2px; }
+/* the dinner button: which table and how hard, opening the small sheet */
+.dinner-row { align-items: center; }
+.dinner-btn { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 16px;
+  border: 2.5px solid var(--ink); border-radius: 999px; background: var(--paper); box-shadow: 0 3px 0 var(--ledge); font-size: 1rem; color: var(--text); white-space: nowrap; }
+.dinner-btn b { font-weight: 600; } .dinner-btn .dinner-diff { color: var(--muted); font-weight: 500; }
+.dinner-btn svg { width: 14px; height: 14px; flex: none; }
+.dinner-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
+.dinner-card { width: min(100%, 420px); }
+.dinner-card .dm-label { margin: 12px 4px 5px; font-weight: 600; text-align: left; }
+.dinner-card .card-btns .tool { padding: 0 30px; }
+.dinner-card .dm-note { min-height: 1.3em; margin: 8px 0 0; font-size: 0.9rem; color: var(--muted); }
 
 /* ---------- the dining room ---------- */
 #board-wrap { position: relative; width: min(100%, 560px, var(--fit-w, 100%)); min-width: min(100%, 160px); margin-block: 2px 0; touch-action: none; container-type: inline-size; }
 #board { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; overflow: hidden; border-radius: 11px; }
-#board-wrap { border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ledge); background: #d8a466; }
+#board-wrap { border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ledge); background: #c08a55; }
+/* a phone held upright: the room edge to edge when it is full width */
+#board-wrap.bleed { width: 100vw; max-width: none; margin-inline: calc(50% - 50vw); border-radius: 0; border-left: 0; border-right: 0; }
+#board-wrap.bleed #board { border-radius: 0; }
 #board .pc-name { font-family: var(--serif); font-style: italic; font-weight: 700; }
 #board .card { transition: transform 0.26s cubic-bezier(.3,1.25,.5,1); cursor: pointer; }
 #board .card.drag { transition: none; }
@@ -135,12 +149,12 @@ button { cursor: pointer; }
 .tool .hi { width: 20px; height: 20px; }
 
 /* ---------- pop-ups ---------- */
-.modal { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(52, 70, 50, 0.4); z-index: 10; }
+.modal { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(40, 52, 66, 0.42); z-index: 10; }
 .card {
   background: var(--paper); border: 3px solid var(--ink); border-radius: 22px; padding: 18px 20px;
   width: min(100%, 390px); box-shadow: 0 5px 0 var(--ledge); text-align: center; color: var(--text);
 }
-.card h2 { margin: 0 0 6px; font-weight: 600; color: #4f7d52; }
+.card h2 { margin: 0 0 6px; font-weight: 600; color: #34475a; }
 .card p { margin: 5px 0; }
 .muted { color: var(--muted); }
 .card-btns { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
@@ -172,6 +186,17 @@ button { cursor: pointer; }
   .seg button { font-size: 0.86rem; padding: 0 6px; min-height: 34px; }
   .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .tool { padding: 0 6px; font-size: 0.92rem; white-space: nowrap; }
+  /* the room as big as it can be: no tagline, and the hint floats over the top of the wishes */
+  .hf .hf-tag { display: none; }
+  .screen { gap: 6px; } .top { gap: 6px; }
+  .hint-slot { position: relative; min-height: 0; height: 0; margin: -4px 0 0; z-index: 5; }
+  .hint-slot .hint-toast { position: absolute; top: 2px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 100%; }
+  .hint-slot .hint-toast.show { animation: none; }
+  /* every wish at once, four across as pictures (face, sign, face); a tap says the wish in words */
+  .wishes { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .wish { justify-content: center; padding: 0 3px; gap: 2px; min-height: 40px; }
+  .wish .tx { display: none; }
+  .wish .ph { width: 24px; height: 24px; } .wish .ph.sm { width: 19px; height: 19px; } .wish .ic { width: 20px; }
 }
 @media (max-width: 369px) {
   .hf .hf-tag { display: none; }
@@ -192,8 +217,10 @@ button { cursor: pointer; }
   .wish { min-height: 36px; }
   .wishes-head { display: none; }   /* the strip above already says how many are happy */
   /* three to a row as pictures (face, sign, face), so the room keeps its size; a tap says the wish in words */
-  .wishes { grid-template-columns: repeat(3, 1fr); gap: 5px; }
-  .wish { justify-content: center; padding: 0 4px; }
+  /* short phones: the wishes in one row that scrolls sideways, so the room is never smaller */
+  .wishes { display: flex; overflow-x: auto; gap: 5px; padding-bottom: 2px; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .wishes::-webkit-scrollbar { display: none; }
+  .wish { flex: none; width: calc((100% - 15px) / 3.4); justify-content: center; padding: 0 4px; scroll-snap-align: start; }
   .wish .tx { display: none; }
   .tool { min-height: 40px; }
 }

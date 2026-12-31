@@ -102,9 +102,10 @@
     const s = game.seat.indexOf(f);
     if (s >= 0) { const st = P.seats[s], k = P.cardOut; return { x: st.x + st.ox * k, y: st.y + st.oy * k - 2, s: 1 }; }
     const waiting = []; for (let g = 0; g < game.puzzle.n; g++) if (game.seat.indexOf(g) < 0) waiting.push(g);
-    const i = waiting.indexOf(f), m = waiting.length, gap = Math.min(46, 300 / Math.max(1, m - 1 || 1));
+    // the waiting cards stand bigger than the seated ones (easy to grab), a little smaller when many are waiting
+    const i = waiting.indexOf(f), m = waiting.length, k = Math.min(1.3, 352 / (Math.max(1, m) * 46)), gap = 46 * k;
     const T = ART.TRAY;
-    return { x: T.x + T.w / 2 + (i - (m - 1) / 2) * gap, y: T.y + T.h / 2 - 1, s: 1 };
+    return { x: T.x + T.w / 2 + (i - (m - 1) / 2) * gap, y: T.y + 35, s: k };
   }
   const cardEl = (f) => layers.cards.querySelector(`.card[data-f="${f}"]`);
   const place = (node, sp) => { node.style.transform = `translate(${sp.x.toFixed(1)}px, ${sp.y.toFixed(1)}px) scale(${sp.s})`; };
@@ -266,9 +267,9 @@
   }
   const inTray = (pt) => { const T = ART.TRAY; return pt.x > T.x - 4 && pt.x < T.x + T.w + 4 && pt.y > T.y - 8 && pt.y < T.y + T.h + 8; };
   function cardAt(pt) {
-    // the topmost card under the point (cards are 40 x 48, plus the stand)
+    // the topmost card under the point (cards are 40 x 48, plus the stand, times their size)
     const nodes = [...layers.cards.children].reverse();
-    for (const n of nodes) { const f = +n.dataset.f, sp = cardSpot(f); if (Math.abs(pt.x - sp.x) <= 23 && pt.y >= sp.y - 31 && pt.y <= sp.y + 31) return f; }
+    for (const n of nodes) { const f = +n.dataset.f, sp = cardSpot(f), k = sp.s; if (Math.abs(pt.x - sp.x) <= 23 * k && pt.y >= sp.y - 31 * k && pt.y <= sp.y + 31 * k) return f; }
     return -1;
   }
   function tapAt(pt) {
@@ -307,7 +308,7 @@
     }
     if (press.drag) {
       const n = cardEl(press.f), sp = cardSpot(press.f);
-      place(n, { x: sp.x + (pt.x - press.pt.x), y: sp.y + (pt.y - press.pt.y) - 6, s: 1.08 });
+      place(n, { x: sp.x + (pt.x - press.pt.x), y: sp.y + (pt.y - press.pt.y) - 6, s: sp.s * 1.08 });
     }
   });
   function endPress(cancelled) {
@@ -354,7 +355,10 @@
     const below = side ? 0 : [".hint-slot", ".wishes-box", ".tools"].reduce((n, s) => { const e = document.querySelector(s); const r = e ? e.getBoundingClientRect().height : 0; return n + (r > 0 ? r + 8 : 0); }, 0);
     const pad = parseFloat(getComputedStyle($("app")).paddingBottom) || 12;
     const h = Math.max(170, innerHeight - (side ? Math.max(8, top) : top) - below - pad - 4);
-    wrap.style.setProperty("--fit-w", Math.floor(h * SEAT.W / SEAT.H) + "px");
+    const fw = Math.floor(h * SEAT.W / ART.VIEW.h);
+    wrap.style.setProperty("--fit-w", fw + "px");
+    // on a phone held upright the room runs edge to edge when it can be full width
+    wrap.classList.toggle("bleed", !side && innerWidth <= 520 && fw >= innerWidth + 5);   // + 5: room for its top and bottom border
   }
   addEventListener("resize", () => { fitBoard(); drawWall(); });
 
@@ -517,14 +521,23 @@
     if (ev.key === "Escape") {
       if (!$("confirm-modal").hidden) $("confirm-no").click();
       else if (!$("how-modal").hidden) closeHow();
+      else if (!$("dinner-modal").hidden) closeDinner();
       else if (sel >= 0) { sel = -1; markSel(); }
       return;
     }
     if (modalOpen()) return;
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "z") { ev.preventDefault(); undo(); }
   });
+  // the dinner sheet: the table and the difficulty, folded behind one button
+  function openDinner() { if (show) show.finish(); $("dinner-note").textContent = ""; $("dinner-modal").hidden = false; $("dinner-done").focus({ preventScroll: true }); }
+  function closeDinner() { $("dinner-modal").hidden = true; }
+  $("dinner-btn").onclick = openDinner;
+  $("dinner-done").onclick = closeDinner;
+  $("dinner-modal").addEventListener("click", (ev) => { if (ev.target === $("dinner-modal")) closeDinner(); });
   const modalOpen = () => [...document.querySelectorAll(".modal")].some((m) => !m.hidden);
   function syncPickers() {
+    $("dinner-name").textContent = SEAT.SHAPE_NAME[store.shape];
+    $("dinner-diff").textContent = DIFF_NAME[store.diff];
     document.querySelectorAll("#shape-seg button").forEach((b) => {
       b.setAttribute("aria-checked", String(b.dataset.shape === store.shape));
       b.setAttribute("aria-disabled", String(!allowed(b.dataset.shape, store.diff)));
@@ -533,20 +546,22 @@
   }
   function switchTo(change) { persist(); stopShow(); Sfx.stopWin(); Object.assign(store, change); if (!allowed(store.shape, store.diff)) store.shape = "long"; saveStore(); openCurrent(); fitBoard(); }
   document.querySelectorAll("#shape-seg button").forEach((b) => { b.onclick = () => {
-    if (!allowed(b.dataset.shape, store.diff)) { tip("Two tables are set for Medium and Hard dinners.", 3000); return; }
+    if (!allowed(b.dataset.shape, store.diff)) { $("dinner-note").textContent = "Two tables are set for Medium and Hard dinners."; return; }
+    $("dinner-note").textContent = "";
     if (b.dataset.shape !== store.shape || !game) switchTo({ shape: b.dataset.shape });
   }; });
   document.querySelectorAll("#diff-seg button").forEach((b) => { b.onclick = () => { if (b.dataset.diff !== store.diff || !game) switchTo({ diff: b.dataset.diff }); }; });
   window.addEventListener("pagehide", () => persist());
 
-  /* ---------- the page wall: a pale sage wallpaper with the room's sprig ---------- */
+  /* ---------- the page wall: a warm linen paper with a faint posy ---------- */
   function drawWall() {
-    const w = innerWidth, h = innerHeight, svg = $("page-wall"), r = ART.rng(5151);
-    let s = `<rect width="${w}" height="${h}" fill="#dfe9d8"/>`;
+    const w = innerWidth, h = innerHeight, svg = $("page-wall"), r = ART.rng(5151), M = "#d3c5ab";
+    let s = `<rect width="${w}" height="${h}" fill="#e6dccb"/>`;
     for (let row = 0; row * 44 < h + 44; row++) for (let col = 0; col * 52 < w + 52; col++) {
-      const x = col * 52 + (row % 2 ? 26 : 0) + (r() - 0.5) * 8, y = row * 44 + (r() - 0.5) * 6, k = (row + col) % 2 ? -1 : 1;
-      s += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${k} 1)"><path d="M0 7C0 3 1 -1 3 -5" fill="none" stroke="#c9dcc0" stroke-width="1.6" stroke-linecap="round"/>` +
-        `<path d="M1 2C-3 1 -5 -2 -5 -4C-2 -4 0 -2 1 2Z" fill="#c9dcc0"/><path d="M2 -1C5 -2 7 -5 7 -7C4 -7 2 -5 2 -1Z" fill="#c9dcc0"/><circle cx="3.2" cy="-6.4" r="2" fill="#f1ebd9"/></g>`;
+      const x = col * 52 + (row % 2 ? 26 : 0) + (r() - 0.5) * 8, y = row * 44 + (r() - 0.5) * 6;
+      let p = "";
+      for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 - Math.PI / 2; p += `<circle cx="${(Math.cos(a) * 2.3).toFixed(1)}" cy="${(Math.sin(a) * 2.3).toFixed(1)}" r="1.7" fill="${M}"/>`; }
+      s += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><ellipse cx="-4.1" cy="2.7" rx="2.9" ry="1.35" transform="rotate(-30 -4.1 2.7)" fill="${M}"/><ellipse cx="4.1" cy="3.1" rx="2.9" ry="1.35" transform="rotate(30 4.1 3.1)" fill="${M}"/>${p}</g>`;
     }
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
     svg.innerHTML = s;

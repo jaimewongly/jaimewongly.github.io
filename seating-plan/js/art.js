@@ -313,20 +313,20 @@
       `<text x="0" y="${top + h - 7.5}" text-anchor="middle" class="pc-name" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-weight="700" font-size="${r1(fs)}"${fit} fill="${C.ink}">${name}</text>`;
   }
 
-  /* ---------- the sideboard where the cards wait ---------- */
-  const TRAY = { x: 10, y: 360, w: 370, h: 72 };
+  /* ---------- the sideboard strip where the cards wait, under the room ---------- */
+  // the board runs from y = VIEW.y (the top of the wall, set by room.js) to the bottom of the strip
+  const TRAY = { x: 8, y: 366, w: 374, h: 78 }, STRIP_Y = 358, VIEW = { y: 0, h: 444 };
   function sideboard() {
-    const { x, y, w, h } = TRAY;
-    return `<rect x="${x}" y="${y + 4}" width="${w}" height="${h}" rx="9" fill="#7a4e32" opacity="0.2"/>` +
-      `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="${C.wood}" stroke="${OL}" stroke-width="2.4"/>` +
-      `<rect x="${x + 6}" y="${y + 6}" width="${w - 12}" height="${h - 12}" rx="6" fill="${C.woodLight}" stroke="${C.woodDeep}" stroke-width="1.4"/>` +
-      `<rect x="${x + 22}" y="${y + 13}" width="${w - 44}" height="${h - 26}" rx="3" fill="${C.cloth}" stroke="${OL}" stroke-width="1.6"/>` +
-      `<rect x="${x + 26}" y="${y + 17}" width="${w - 52}" height="${h - 34}" rx="2" fill="none" stroke="${C.stitch}" stroke-width="1.2" stroke-dasharray="1 4" stroke-linecap="round"/>`;
+    const { x, y, w, h } = TRAY, y0 = STRIP_Y;
+    return `<rect x="0" y="${y0}" width="390" height="${VIEW.y + VIEW.h - y0}" fill="${C.wood}"/>` +
+      `<path d="M0 ${y0} H390" stroke="${OL}" stroke-width="3"/>` +
+      `<rect x="${x}" y="${y}" width="${w}" height="${h - 8}" rx="5" fill="${C.cloth}" stroke="${OL}" stroke-width="1.8"/>` +
+      `<rect x="${x + 5}" y="${y + 5}" width="${w - 10}" height="${h - 18}" rx="3" fill="none" stroke="${C.stitch}" stroke-width="1.2" stroke-dasharray="1 4" stroke-linecap="round"/>`;
   }
 
   /* ---------- the whole room (everything that never moves) ---------- */
   function room(P) {
-    let s = wall(P) + floor(P);
+    let s = ART.wall(P) + ART.floor(P);
     P.seats.forEach((st) => { const [x, y] = chairAt(st); s += chair(x, y, st.ox, st.oy); });
     P.tables.forEach((t) => { s += tableTop(t); });
     P.stands.forEach((st, i) => { s += `<g class="greens">${greenery(st.x, st.y, st.r, 11 + i)}</g>` + stand(st.x, st.y, st.r); });
@@ -335,5 +335,5 @@
     return s;
   }
 
-  window.ART = { C, OL, WALL_H, room, plate, candle, candleLight, card, dish, pie, steam, stand, chairAt, sideboard, TRAY, CARD_W, CARD_H, chair, wall, floor, greenery, rng };
+  window.ART = { C, OL, WALL_H, room, plate, candle, candleLight, card, dish, pie, steam, stand, chairAt, sideboard, TRAY, VIEW, CARD_W, CARD_H, chair, wall, floor, greenery, rng };
 })();
