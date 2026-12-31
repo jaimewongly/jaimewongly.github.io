@@ -253,13 +253,24 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .pal-card .head { width: 72px; height: 72px; } .pal-card .nm { font-size: 16px; }
   .album { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
 }
-/* iPad held sideways (and wide desktop windows): box on the left, tray, buttons and hint on the right, both big */
+/* ---------- the game at the bottom, the lunch's scene above (2026-12-31, Jaime's idea) ----------
+   While packing, the friend, the box, the tray, the buttons and the hint sit together in the lower part of the screen;
+   the room left over goes ABOVE them, where the lunch's own wall scene (js/setting.js) shows: the noren, the awning,
+   the shelves and the menus. The table under the box is only as tall as what sits on it. */
+/* --lift is the room left over on the screen, measured once as each box opens (js/game.js fit()), so a tray that
+   empties as you pack never makes the box jump */
+#game.screen { padding-top: var(--lift, 0px); }
+/* iPad held sideways (and wide desktop windows): the box in the middle of the screen, the friend on its left and the
+   tray, buttons and hint on its right, so the scene shows all round and above it */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
-  #game.screen { max-width: min(1400px, calc(100vw - 40px)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 36%);
-    grid-template-areas: "strip strip" "box side"; column-gap: 28px; align-items: start; }
-  #game .strip { grid-area: strip; max-width: 900px; width: 100%; justify-self: center; }
+  #game.screen { max-width: min(1400px, calc(100vw - 40px)); display: grid; grid-template-columns: minmax(220px, 1fr) auto minmax(300px, 1fr);
+    grid-template-areas: "strip box side"; column-gap: 28px; align-items: center; }
+  #game .strip { grid-area: strip; flex-direction: column; gap: 12px; min-width: 0; max-width: 300px; justify-self: center; }
+  #game .strip .say { flex: none; width: 100%; text-align: center; }
+  /* the bubble's tail points up at the friend above it */
+  #game .strip .say::before { left: calc(50% - 5px); top: -5.8px; transform: rotate(135deg); }
   #game .boxcol { display: block; grid-area: box; min-width: 0; }
-  #game .side { display: flex; flex-direction: column; grid-area: side; align-self: center; min-width: 0; }
+  #game .side { display: flex; flex-direction: column; grid-area: side; min-width: 0; }
   #game .tray { max-width: none; width: 100%; margin: 0 0 4px; }
   #game .hint { margin-top: 12px; }
 }
