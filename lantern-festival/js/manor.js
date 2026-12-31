@@ -178,10 +178,12 @@
     `<path d="M${x + 2.4} ${y + 0.6} V${y + h - 0.6} M${x + w - 2.4} ${y + 0.6} V${y + h - 0.6}" stroke="${band}" stroke-width="0.8"/>`;
   const BK = [['#9e4a3c', '#7e3a30'], ['#3e5272', '#33445e'], ['#b88f35', '#94722a'], ['#6a7a46', '#56643a'], ['#74486a', '#5e3a56'], ['#b8643e', '#9a5232'], ['#4f6e6b', '#405a58']];
 
-  function wallAndFloor(x0, x1) {
+  function wallAndFloor(x0, x1, yTop = -12) {
     let o = '';
     // flat wallpaper: little diamond sprigs (the board's diamond with four dots) in offset rows, low contrast
-    for (let r = 0, y = -12; y < 74; r++, y += 15) for (let x = x0 - (r % 2) * 9; x < x1; x += 18)
+    // (yTop: how far up the wall goes; on phones the wall runs up to the controls above the room)
+    const r0 = Math.floor((yTop + 12) / 15);
+    for (let r = r0, y = -12 + r0 * 15; y < 74; r++, y += 15) for (let x = x0 - (((r % 2) + 2) % 2) * 9; x < x1; x += 18)
       o += `<path d="M${x} ${y - 2.6} L${x + 2.6} ${y} L${x} ${y + 2.6} L${x - 2.6} ${y} Z" fill="${R2.sprig}"/><circle cx="${x}" cy="${y - 5.2}" r="0.9" fill="${R2.sprigD}"/><circle cx="${x}" cy="${y + 5.2}" r="0.9" fill="${R2.sprigD}"/><circle cx="${x - 5.2}" cy="${y}" r="0.9" fill="${R2.sprigD}"/><circle cx="${x + 5.2}" cy="${y}" r="0.9" fill="${R2.sprigD}"/>`;
     // the panelled dado: a chair rail, raised panels, a skirting board
     o += `<path d="M${x0} 76 H${x1} V112 H${x0} Z" fill="${R2.dado}"/>`;
@@ -462,11 +464,31 @@
     return o;
   }
 
+  /* Phones (Jaime's option A, 2026-12-31): the board stands on the parlour floor in front of the hearth. The room fills
+     a W x H box from just under the status strip to the bottom of the screen: the wall with the clock, moon window,
+     fireplace and bookcase standing on a floor line at y = Hv, then floorboards all the way down under the board and
+     the Undo / Hint / Restart buttons, which stand on the floor. */
+  function phoneRoom(W, H, Hv) {
+    const s = Math.min(Hv / 126, W / 390), ox = (W - 390 * s) / 2, oy = Hv - 112 * s;
+    const extra = (W - 390 * s) / s / 2, x0 = Math.floor(-extra - 12), x1 = Math.ceil(390 + extra + 12);
+    let o = `<rect width="${W}" height="${H}" fill="${R2.paper}"/>`;
+    // the floor: dark boards with staggered joints, from the floor line to the bottom
+    o += `<rect y="${f(Hv)}" width="${W}" height="${f(H - Hv + 1)}" fill="${R2.board}"/>`;
+    for (let k = 1, y = Hv + 11 * s; y < H; k++, y += 11 * s) o += `<path d="M0 ${f(y)} H${W}" stroke="${R2.boardJ}" stroke-width="${f(1.4 * s)}"/>`;
+    for (let k = 0, y = Hv; y < H; k++, y += 11 * s) for (let x = ((k * 37) % 70) * s; x < W; x += 70 * s) o += `<path d="M${f(x)} ${f(y + 1)} V${f(y + 11 * s - 1)}" stroke="${R2.boardJ}" stroke-width="${f(1.2 * s)}"/>`;
+    o += `<g transform="translate(${f(ox)} ${f(oy)}) scale(${f(s)})">` + wallAndFloor(x0, x1, -oy / s - 12) + '</g>';
+    o += `<path d="M0 ${f(Hv)} H${W}" stroke="${D}" stroke-width="${f(2 * s)}"/><path d="M0 1 H${W}" stroke="${C.trim}" stroke-width="2"/>`;
+    o += `<g transform="translate(${f(ox)} ${f(oy)}) scale(${f(s)})">`;
+    if (extra > 90) o += armchair(-34, 0.33) + sideTable(428, 0.55);
+    o += portrait(234, 8) + gClock() + moonWindow() + fireplace() + bookcase();
+    return o + '</g>';
+  }
+
   /* the toggle's two little pictures */
   function iconFestival() { return `<svg viewBox="-0.47 -0.52 0.94 0.98" aria-hidden="true">${Art._lantern('lit', { sw: 0.07, glow: false })}</svg>`; }
   function iconManor() { return `<svg viewBox="-0.44 -0.54 0.94 0.94" aria-hidden="true">${candle('lit', { sw: 0.07, glow: false })}</svg>`; }
 
-  window.MANOR = { C, D, candle, furniture, kindAt, haunted, tileExtra, panel, cornice, room, paleGhost, GHOST, iconFestival, iconManor };
+  window.MANOR = { C, D, candle, furniture, kindAt, haunted, tileExtra, panel, cornice, room, phoneRoom, paleGhost, GHOST, iconFestival, iconManor };
 
   /* ---- hand-over: while Art.theme is 'manor', walls and lamps are drawn here ---- */
   const A = window.Art;
