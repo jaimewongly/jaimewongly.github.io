@@ -154,7 +154,11 @@
     const W = wide ? Math.min(cw - 320 - 40 - 60, 860) : tall ? Math.min(cw - 64, 780) : Math.min(cw - 20, 620);
     // phones (2026-12-31): the height left after the header, tabs, buttons, Camel and the sheet's walnut tray, so a
     // small phone (375x667, 360x640) fits with no scrolling
-    const H = wide ? window.innerHeight - 200 : tall ? window.innerHeight - 500 : window.innerHeight - 384; // room for the title, buttons (and on phones, the tabs and Camel)
+    // sideways on an iPad (2026-12-31): the status bar and home bar insets come off the height too (the page pads by them),
+    // so a home-screen iPad (1180x820) fits with no scrolling; with no insets nothing changes
+    const ins = window.HOUSE_KIT && HOUSE_KIT.insets ? HOUSE_KIT.insets() : { top: 0, bottom: 0 };
+    const sideIns = wide ? ins.top + Math.max(0, ins.bottom - 14) : 0;
+    const H = wide ? window.innerHeight - 200 - sideIns : tall ? window.innerHeight - 500 : window.innerHeight - 384; // room for the title, buttons (and on phones, the tabs and Camel)
     const fit = Math.floor((Math.min(W - (wide || tall ? 0 : 16), Math.max(H, wide || tall ? 280 : 240)) - 2 * 8) / n);
     cs = Math.max(24, Math.min(wide || tall ? 150 : cw >= 600 ? 96 : 64, fit));
     pad = cs < 34 ? 6 : 8;
