@@ -910,9 +910,12 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("hoodoodigs.v1"), n = d && d.found && typeof d.found === "object" ? s.vals(d.found).length : 0;
       return { stats: [n && `${n} find${n === 1 ? "" : "s"}`], cont: !!(d && d.dig && typeof d.dig === "object") }; } },
   // Roly Poly Lanes (launched 2026-12-24). Cover buddy: Cheese in a coral bow tie. Saves in roly-poly-lanes.v1: best = top score, games = games finished, game = the one in progress.
-  { id: "roly-poly-lanes", name: "Roly Poly Lanes", url: "/roly-poly-lanes/", img: "img/roly-poly-lanes.jpg", saves: ["roly-poly-lanes."], blurb: "Pull back, swing forward and roll to knock down the pins, ten cozy frames on your own or taking turns with a friend.", color: "#b8cdea", tags: ["cozy", "action"],
-    read: (s) => { const d = s.json("roly-poly-lanes.v1"), b = d && typeof d.best === "number" ? d.best : null;
-      return { stats: [b !== null && `Best ${b}`], cont: !!(d && d.game && typeof d.game === "object") }; } },
+  { id: "roly-poly-lanes", name: "Roly Poly Lanes", url: "/roly-poly-lanes/", img: "img/roly-poly-lanes.jpg", saves: ["roly-poly-lanes."], blurb: "Pull back, swing forward and roll: trick lanes with ramps, bumpers and sliding pins, each a little puzzle to clear.", color: "#b8cdea", tags: ["cozy", "action"],
+    // trick lanes: lanes cleared in the first world (trick.best.alley holds fewest balls per lane, 0 = not yet). Old
+    // ten-frame saves (best, game) are simply not shown; ?classic=1 still reads them.
+    read: (s) => { const d = s.json("roly-poly-lanes.v1"), t = d && d.trick && typeof d.trick === "object" && d.trick.best && typeof d.trick.best === "object" ? d.trick.best.alley : null,
+        n = Array.isArray(t) ? t.filter((x) => typeof x === "number" && x > 0).length : 0, all = Array.isArray(t) ? Math.max(t.length, 9) : 9;
+      return { stats: [n > 0 && `${n} of ${all} lanes cleared`] }; } },
   // Teeny Golf (launched 2026-12-24). Cover buddy: Capy in his golf-ball hat with a putter. Saves in teeny-golf.v1: worlds[id] = { at: next hole, best: lowest total, cur: the ball mid-hole }, nine holes a world.
   { id: "teeny-golf", name: "Teeny Golf", url: "/teeny-golf/", img: "img/teeny-golf.jpg", saves: ["teeny-golf."], blurb: "Pull back to aim and let go to putt, round twenty-two cozy worlds with a friend to hold the flag.", color: "#c2e0b8", tags: ["cozy", "action"],
     read: (s) => { const d = s.json("teeny-golf.v1"), ws = d && d.worlds && typeof d.worlds === "object" ? s.vals(d.worlds).filter((w) => w && typeof w === "object") : [];
