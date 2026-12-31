@@ -265,3 +265,9 @@ body[data-site="canyon"] .cliff { background: #eda775; } body[data-site="canyon"
 @media (min-width: 700px) and (min-height: 900px) {
   #menu.screen, #case.screen { max-width: 640px; zoom: 1.22; }
 }
+/* iPads, on the menu: a badlands dig under it (js/game.js padDig; iPad wave 1, 2026-12-31); sideways the menu a size up */
+#padDig { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+#padDig svg { display: block; }
+@media (min-width: 700px) and (min-height: 700px) and (max-height: 899px) {
+  body.hd-pad #menu.screen { max-width: 640px; zoom: 1.1; }
+}

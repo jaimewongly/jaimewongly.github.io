@@ -100,7 +100,7 @@
     S.last = lv.id; save();
     placed = restoreBuild(); sel = -1; world = null; trailOn = false; mode = "build";
     shownRung = lv.bells.map(() => false);
-    $("menu").hidden = true; $("play").hidden = false; $("arcadeBtn").hidden = true; $("backBtn").hidden = false;
+    $("menu").hidden = true; $("play").hidden = false; $("arcadeBtn").hidden = true; $("backBtn").hidden = false; padRoom();
     $("done").hidden = true; $("admireBack").hidden = true; $("dock").hidden = false;
     const ch = CHS.find((c) => c.id === lv.ch), n = LEVELS.filter((l) => l.ch === lv.ch).indexOf(LEVELS[i]) + 1;
     $("plateTag").textContent = innerWidth < 360 ? `${ch.name.replace(/^The /, "")} · ${n}` : `${ch.name} · Level ${n}`;
@@ -669,8 +669,24 @@
     }).join("");
     $("goOnBtn").textContent = doneCount() ? `Play level ${LEVELS.filter((l) => l.ch === LEVELS[nx].ch).indexOf(LEVELS[nx]) + 1} of ${CHS.find((c) => c.id === LEVELS[nx].ch).name.replace(/^The /, "the ")}` : "Play";
     $("goOnBtn").dataset.i = nx;
-    drawJarButton();
+    drawJarButton(); padRoom();
   }
+  // iPad: the level menu stands in a fuller workshop drawn behind the page (art.js workshop: the bench, the half-built
+  // run, the jar, a pegboard of tools; sideways the bookcase and the clock too), the menu a size up. Only on the level
+  // menu; the rooms behind the board are unchanged, and phones keep the plain dotted wall (iPad wave 1, 2026-12-31).
+  const PAD = window.matchMedia("(min-width: 700px) and (min-height: 700px)");
+  function padRoom() {
+    const de = document.documentElement, W = de.clientWidth, H = de.clientHeight, land = W > H;
+    const on = PAD.matches && !$("menu").hidden && !!window.HOUSE_PROPS;
+    document.body.classList.toggle("mr-pad", on); document.body.classList.toggle("mr-pad-l", on && land);
+    let sc = $("padRoom");
+    if (!on) { if (sc) sc.innerHTML = ""; return; }
+    if (!sc) { sc = document.createElement("div"); sc.id = "padRoom"; sc.setAttribute("aria-hidden", "true"); document.body.insertBefore(sc, document.body.firstChild); }
+    const foot = document.querySelector("#menu .menu-note").getBoundingClientRect().bottom, box = document.querySelector("#menu .menu-top").getBoundingClientRect();
+    const o = { land, top: foot, left: box.left - 8, right: box.right + 8, skins: A.MARBLES.filter(marbleOpen).map((m) => m.id) };
+    sc.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${A.workshop(W, H, o)}</svg>`;
+  }
+  addEventListener("resize", () => { if (!$("menu").hidden) padRoom(); });
   function drawJarButton() {
     const open = A.MARBLES.filter(marbleOpen);
     $("jarArt").innerHTML = A.jar(open.map((m) => m.id));

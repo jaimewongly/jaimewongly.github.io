@@ -223,3 +223,10 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+/* iPad upright (2026-12-31): the bed as big as fits, with the seed tray and the buttons right under it, the group in the
+   middle of the space below the pickers. Phones never reach this. */
+@media (min-width: 700px) and (min-height: 700px) and (orientation: portrait) {
+  #board-wrap { width: min(100%, 820px, var(--fit-w, 100%)); margin-block: auto 0; }
+  #play-screen > .tools { margin-bottom: auto; }
+  #play-screen { gap: 12px; }
+}

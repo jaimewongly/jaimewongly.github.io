@@ -97,7 +97,7 @@
   /* ---------- the board ---------- */
   const SVGNS = "http://www.w3.org/2000/svg";
   const el = (tag, attrs, parent) => { const n = document.createElementNS(SVGNS, tag); for (const a in attrs) n.setAttribute(a, attrs[a]); if (parent) parent.appendChild(n); return n; };
-  const ORDER_AT = [334, 23];
+  const ORDER_AT = [336, 20];   // the card hangs as big as it can: its lower left corner stays just clear of the biggest cake's back edge
   let G = {}, TX = null;
   function buildBoard() {
     board.innerHTML = "";
@@ -105,7 +105,7 @@
     TX = ART.defs(P());
     G.defs = el("g", {}, board); G.defs.innerHTML = TX.svg;
     G.room = el("g", { id: "g-room" }, board);
-    G.room.innerHTML = ART.room(W, ROOM, [286, 384, 20]) + ART.counter(W, H, ROOM);
+    G.room.innerHTML = ART.room(W, ROOM, [287, 385, 17]) + ART.counter(W, H, ROOM);
     G.glow = el("ellipse", { cx: CX, cy: WIN_CY + 30, rx: 0, ry: 0, fill: "#fff6dc", opacity: 0.5, visibility: "hidden" }, board);
     G.stage = el("g", { id: "g-stage", transform: `translate(${CX} ${CY})` }, board);
     G.cake = el("g", { id: "g-cake" }, G.stage);

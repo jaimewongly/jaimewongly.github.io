@@ -394,3 +394,26 @@ body[data-view="menu"] .stage.venue .jg-bulbs i:nth-child(2n) { animation-delay:
 .stage[data-look="poppunk"] .jg-up.venue { background: #8fdc9a; } .stage[data-look="ska"] .jg-up.venue { background: #ffe08a; } .stage[data-look="funk"] .jg-up.venue { background: #ffad5c; }
 .stage[data-look="lofi"] .jg-up.venue { background: #d9b48a; } .stage[data-look="adventure"] .jg-up.venue { background: #c7e6a0; }
 @media (prefers-reduced-motion: reduce) { .stage .jv-a, .stage .jv-b, .stage .jv-tw, body[data-view="menu"] .stage.venue .jg-bulbs i { animation: none !important; } }
+/* iPad (2026-12-31): the set list as one block in the middle of the screen, a bigger stage and bigger crates. Phones never reach this. */
+@media (min-width: 700px) and (min-height: 700px) {
+  body[data-view="menu"] .main { justify-content: center; max-width: 860px; padding-bottom: 3dvh; }
+  body[data-view="menu"] #menu { flex: 0 1 auto; padding-left: 20px; padding-right: 20px; }
+  body[data-view="menu"] .stage { --sh: clamp(260px, 33dvh, 470px); }
+  .crates { gap: 16px 14px; }
+  .crate { height: clamp(64px, 7.6dvh, 98px); }
+  .crate .cr-top { height: 38%; }
+  .crate .cr-front { height: 64%; border-radius: 12px; }
+  .crate .cr-front b { font-size: clamp(14.5px, 1.75dvh, 21px); }
+  .crate .cr-front small { font-size: clamp(12px, 1.35dvh, 16px); }
+  .crate .cr-front small svg { width: 1.2em; height: 1.2em; }
+  .chip { min-height: 50px; min-width: 124px; font-size: 18px; }
+  .crates-note { font-size: 15px; }
+}
+/* iPad sideways: a little less stage so the four rows of crates fit under it */
+@media (min-width: 900px) and (min-height: 700px) and (orientation: landscape) {
+  body[data-view="menu"] .stage { --sh: clamp(220px, 29dvh, 420px); }
+  body[data-view="menu"] .main { max-width: 1000px; }
+  .crate { height: clamp(64px, 8.2dvh, 92px); }
+  .crates { gap: 10px 16px; }
+  body[data-view="menu"] #menu { gap: 6px; }
+}

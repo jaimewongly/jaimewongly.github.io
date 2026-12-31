@@ -4,6 +4,8 @@
  * Plain, warm words for players: no code words, no real people's names. A new update is one more line at the top. */
 window.ARCADE_WHATSNEW = [
   { date: "2026-12-31", items: [
+    "Polish day! Fresh looks for Sock Drawer, Snowfall Stars, Cookie Box, Cake Stacks, Lofty and Hamster Tubes. Two by Two has rock pools for the Sea Friends and a counter for the Cupcakes; Fish Tanks has a pale butter wall, with the pump bubbles inside the tank. Every Snug Lunch has its own box and scene, with the game sitting lower so the scene shows. On phones, Lantern Manor and Lantern Festival show the parlour and the festival street above the board. Carrot Patch has daytime polish and darker, freshly watered soil.",
+    "Lots of games are bigger and roomier on an iPad, the arcade shelf has new covers, and tips now show only for your first 3 games, then step aside.",
     "A new puzzle at the Fairground: Best in Show! Every prize beetle has a secret weight. Read the balance scales, tipped left, tipped right or perfectly level, and write each weight on the judge's card, then crown the heavyweight champ. Switch to Prize Gourds for the autumn giant gourd weigh-in, ribbons and all. Endless puzzles on Easy, Medium and Hard.",
     "A new puzzle at the Bakery: Pudding & Co.! At the patisserie, dust sugar through lace stencils, one layer over the next and in just the right order, until the cake matches the order card. Endless cakes on Easy, Medium and Hard, and a menu to browse every cake in the shop.",
     "The museum café has a tall Pudding & Co. cake cabinet behind the counter. Each new flavour you finish in Pudding & Co. takes its place on the shelves.",

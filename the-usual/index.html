@@ -23,7 +23,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261231fix">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224e">
-  <link rel="stylesheet" href="css/style.css?v=20261228fix">
+  <link rel="stylesheet" href="css/style.css?v=20261231fixc">
   <link rel="icon" id="favicon" href="data:,">
 </head>
 <body>
@@ -53,6 +53,15 @@
 
   <!-- ===== the counter ===== -->
   <main id="game" class="game" hidden>
+    <!-- phones open straight at the counter: how tricky, and the regulars' book, sit in this little strip (iPads keep the shop-front card) -->
+    <div class="pstrip" id="pstrip">
+      <div class="pseg" id="phoneBands" role="radiogroup" aria-label="How tricky">
+        <button role="radio" data-band="easy">Easy</button>
+        <button role="radio" data-band="medium">Medium</button>
+        <button role="radio" data-band="tricky">Tricky</button>
+      </div>
+      <button class="pbook" id="stripBook"><span class="ic" id="stripBookIc" aria-hidden="true"></span>Regulars' book</button>
+    </div>
     <div class="bar">
       <button class="btn round" id="shopBtn" aria-label="Back to the shop front" title="Back to the shop front"></button>
       <div class="cups-row" id="pipsWrap"><div class="pips" id="pips" role="img"></div><div class="closed" id="closed" aria-hidden="true">Closed</div></div>
@@ -139,7 +148,7 @@
   <script src="js/art.js?v=20261228fixb"></script>
   <script src="js/baked.js?v=20261225l"></script>
   <script src="js/friends.js?v=20261228fav10"></script>
-  <script src="js/game.js?v=20261229fix"></script>
+  <script src="js/game.js?v=20261231fixd"></script>
   <script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

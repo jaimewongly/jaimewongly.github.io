@@ -1,4 +1,4 @@
-/* Best in Show: the shelf of balance scales (two at a time, a swipe row or tabs for the rest), the judge's card and its
+/* Best in Show: the shelf of balance scales (all of them at once, in a grid sized to the room), the judge's card and its
  * number pad, saving, hints, the fair switch (beetles or gourds) and the win show, which each theme draws itself
  * (themes/*.js). */
 (function () {
@@ -11,7 +11,8 @@
   const THEMES = window.WEIGH_THEMES;
   const Q = new URLSearchParams(location.search);
   const DEMO = Q.get("demo");   // test pages never save
-  const PER_PAGE = 2;
+  // every scale on one page, laid out in a grid by fit() (Jaime, 2026-12-31): the pager stays only as a spare
+  const PER_PAGE = 99;
 
   /* ---------- saved data ---------- */
   function loadStore() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
@@ -91,7 +92,9 @@
     if (saved && saved.puzzle) startGame(saved, false); else newGame();
   }
 
-  /* ---------- the shelf: two scales a page ---------- */
+  /* ---------- the shelf: every scale at once ---------- */
+  let lay = { cols: 1, narrow: false };   // fit() picks: how many to a row, and the narrow grid scale or the wide one
+  const viewOf = () => (lay.narrow ? ART.NARROW : ART.VIEW);
   const SVGNS = "http://www.w3.org/2000/svg";
   function agreeOf(sc) { const v = game.vals; return [...sc.l, ...sc.r].every((i) => v[i] > 0) && WEIGH.holds(sc, v); }
   function agreeList() { return game.puzzle.scales.map(agreeOf); }
@@ -103,7 +106,8 @@
       const d = document.createElement("div"); d.className = "page"; d.dataset.p = pg;
       for (let k = pg * PER_PAGE; k < Math.min(sc.length, (pg + 1) * PER_PAGE); k++) {
         const s = document.createElementNS(SVGNS, "svg");
-        s.setAttribute("viewBox", `0 0 ${ART.VIEW.w} ${ART.VIEW.h}`); s.setAttribute("class", "scale"); s.dataset.k = k;
+        s.setAttribute("viewBox", `0 0 ${viewOf().w} ${viewOf().h}`); s.setAttribute("class", "scale"); s.dataset.k = k;
+        s.style.setProperty("--pivot", ART.pivot(lay.narrow) + "px");
         s.setAttribute("role", "img");
         d.appendChild(s);
       }
@@ -132,7 +136,9 @@
     const sc = game.puzzle.scales, ag = agreeList(), sel = game.solved ? -1 : game.sel;
     $("pages").querySelectorAll(".scale").forEach((s) => {
       const k = +s.dataset.k;
-      s.innerHTML = ART.scale(sc[k], k + 1, items, game.vals, { sel, agree: ag[k] });
+      // only a scale whose drawing changed is redrawn, so a tap elsewhere never restarts its tip or wobble
+      const html = ART.scale(sc[k], k + 1, items, game.vals, { sel, agree: ag[k], narrow: lay.narrow });
+      if (s._html !== html) { s.innerHTML = html; s._html = html; }
       s.setAttribute("aria-label", `Scale ${k + 1}: ${label(sc[k])}`);
     });
   }
@@ -151,6 +157,11 @@
   }
   $("prev-btn").onclick = () => goPage(page - 1, true);
   $("next-sc-btn").onclick = () => goPage(page + 1, true);
+  // the settle and wobble play once: the class goes when it ends, so a later redraw can't replay it
+  $("pages").addEventListener("animationend", (ev) => {
+    const s = ev.target.closest && ev.target.closest(".scale");
+    if (s && ev.target.classList.contains("sc-move")) s.classList.remove("settle", "wobble");
+  });
   $("pages").addEventListener("scroll", () => {
     const pages = $("pages"), pg = Math.round(pages.scrollLeft / Math.max(1, pages.clientWidth));
     if (pg !== page) { page = pg; syncTabs(); Sfx.page(); }
@@ -184,7 +195,12 @@
     items.forEach((it, i) => {
       const b = document.createElement("button"); b.className = "wi"; b.dataset.i = i;
       b.innerHTML = `<img src="${it.src}" alt=""><span class="slot"></span>`;
-      b.onclick = () => { if (!show && !game.solved) pick(i); };
+      // a tap on a written number rubs it out (one Undo) and picks that spot; a tap on the picture picks it
+      b.onclick = (ev) => {
+        if (show || game.solved) return;
+        if (ev.target.closest(".slot") && game.vals[i]) { game.undo.push(game.vals.slice()); game.vals[i] = 0; game.sel = i; afterMove("clear"); return; }
+        pick(i);
+      };
       box.appendChild(b);
     });
     syncCard();
@@ -239,6 +255,120 @@
     if (!game || game.solved || show || game.sel < 0 || !game.vals[game.sel]) return;
     game.undo.push(game.vals.slice()); game.vals[game.sel] = 0; afterMove("clear");
   }
+  /* ---------- drag a weight ---------- */
+  // Press a number on the pad or a weight on the card and drag it: it lifts and follows the finger, and the spot under
+  // it glows. On an empty spot it moves there, on another weight the two swap, back on the pad it comes off the card;
+  // anywhere else it glides home. A press that moves less than 6 px stays a tap, as before. Each drop is one Undo.
+  let drag = null, gliding = false;
+  const DRAG_PX = 6, GLIDE_MS = 200;
+  const slotOf = (i) => $("items").querySelector(`.wi[data-i="${i}"] .slot`);
+  const padBtn = (n) => $("pad").querySelector(`button[data-n="${n}"]`);
+  function dragDown(ev) {
+    if (!game || game.solved || show || gliding || drag || ev.button > 0) return;
+    let from = null;
+    const b = ev.target.closest(".pad button"), w = ev.target.closest(".wi");
+    if (b && !b.disabled) from = { pad: true, n: +b.dataset.n, el: b };
+    else if (w && game.vals[+w.dataset.i]) from = { i: +w.dataset.i, n: game.vals[+w.dataset.i], el: w.querySelector(".slot") };
+    if (!from) return;
+    drag = { from, id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, on: false, ghost: null, over: null };
+  }
+  function dragStart() {
+    const f = drag.from, r = f.el.getBoundingClientRect(), g = document.createElement("div");
+    g.className = "drag-ghost"; g.textContent = f.n;
+    Object.assign(g.style, { width: r.width + "px", height: r.height + "px", left: r.left + "px", top: r.top + "px" });
+    document.body.appendChild(g); requestAnimationFrame(() => g.classList.add("up"));
+    drag.on = true; drag.ghost = g; drag.home = r; drag.dx = drag.x0 - r.left; drag.dy = drag.y0 - r.top;
+    if (!f.pad) f.el.parentElement.classList.add("lifted");
+    else f.el.classList.add("lifted");
+    document.body.classList.add("dragging");
+    Sfx.pick();
+  }
+  // what a drop here would do: { i, kind: "move" | "swap" | "place" } on the card, { off: true } on the pad
+  function dropAt(x, y) {
+    const el = document.elementFromPoint(x, y), f = drag.from;
+    if (!el) return null;
+    const w = el.closest(".wi");
+    if (w && $("items").contains(w)) {
+      const i = +w.dataset.i;
+      if (f.pad) return game.vals[i] === f.n ? null : { i, kind: "place" };
+      if (i === f.i) return null;
+      return { i, kind: game.vals[i] ? "swap" : "move" };
+    }
+    if (!f.pad && el.closest("#pad")) return { off: true };
+    return null;
+  }
+  function setOver(t) {
+    const key = t ? (t.off ? "off" : t.i) : null;
+    if (drag.over === key) return;
+    drag.over = key;
+    document.querySelectorAll(".drop-ok").forEach((e) => e.classList.remove("drop-ok"));
+    if (!t) return;
+    if (t.off) { const b = padBtn(drag.from.n); if (b) b.classList.add("drop-ok"); }
+    else $("items").querySelector(`.wi[data-i="${t.i}"]`).classList.add("drop-ok");
+  }
+  function dragMove(ev) {
+    if (!drag || ev.pointerId !== drag.id) return;
+    if (!drag.on) {
+      if (Math.hypot(ev.clientX - drag.x0, ev.clientY - drag.y0) < DRAG_PX) return;
+      dragStart();
+    }
+    ev.preventDefault();
+    drag.ghost.style.translate = `${ev.clientX - drag.dx - drag.home.left}px ${ev.clientY - drag.dy - drag.home.top}px`;
+    setOver(dropAt(ev.clientX, ev.clientY));
+  }
+  // slide a ghost to a spot on screen, then take it away
+  function glide(g, rect, done) {
+    const ox = parseFloat(g.style.left), oy = parseFloat(g.style.top);
+    if (reduceMotion()) { g.remove(); done(); return; }
+    g.classList.add("gliding");
+    requestAnimationFrame(() => { g.style.translate = `${rect.left - ox}px ${rect.top - oy}px`; });
+    setTimeout(() => { g.remove(); done(); }, GLIDE_MS + 30);
+  }
+  function dragEnd(ev) {
+    if (!drag || ev.pointerId !== drag.id) return;
+    const d = drag;
+    if (!d.on) { drag = null; return; }   // a tap: the button's own click does the rest
+    eatDragClick();
+    const t = ev.type === "pointerup" ? dropAt(ev.clientX, ev.clientY) : null, f = d.from;
+    setOver(null); drag = null;
+    document.body.classList.remove("dragging");
+    const unlift = () => document.querySelectorAll(".lifted").forEach((e) => e.classList.remove("lifted"));
+    gliding = true;
+    const finish = (fn) => () => { unlift(); gliding = false; if (fn && game && !game.solved && !show) fn(); };
+    if (!t) { glide(d.ghost, d.home, finish(null)); Sfx.tap(); return; }
+    if (t.off) {
+      const b = padBtn(f.n);
+      glide(d.ghost, b ? b.getBoundingClientRect() : d.home, finish(() => { game.undo.push(game.vals.slice()); game.vals[f.i] = 0; afterMove("clear"); }));
+      return;
+    }
+    const dest = slotOf(t.i).getBoundingClientRect();
+    if (t.kind === "swap") {
+      // the other weight lifts out and glides to where this one came from
+      const o = slotOf(t.i), g2 = document.createElement("div");
+      g2.className = "drag-ghost"; g2.textContent = game.vals[t.i];
+      Object.assign(g2.style, { width: dest.width + "px", height: dest.height + "px", left: dest.left + "px", top: dest.top + "px" });
+      document.body.appendChild(g2); o.parentElement.classList.add("lifted");
+      glide(g2, d.home, () => {});
+    }
+    glide(d.ghost, dest, finish(() => {
+      game.undo.push(game.vals.slice()); if (game.undo.length > 200) game.undo.shift();
+      const v = game.vals;
+      if (t.kind === "place") { const j = v.indexOf(f.n); if (j >= 0) v[j] = 0; v[t.i] = f.n; if (game.sel === t.i) game.sel = nextEmpty(t.i); }
+      else { const was = v[t.i]; v[t.i] = v[f.i]; v[f.i] = t.kind === "swap" ? was : 0; }
+      afterMove("set", f.n);
+    }));
+  }
+  // a mouse fires a click after the drop; a finger doesn't, so the eater also goes at the next press
+  function eatDragClick() {
+    const off = () => { document.removeEventListener("click", eat, true); document.removeEventListener("pointerdown", off, true); };
+    const eat = (ev) => { ev.preventDefault(); ev.stopPropagation(); off(); };
+    document.addEventListener("click", eat, true); document.addEventListener("pointerdown", off, true);
+    setTimeout(off, 400);
+  }
+  ["items", "pad"].forEach((id) => $(id).addEventListener("pointerdown", dragDown));
+  addEventListener("pointermove", dragMove, { passive: false });
+  addEventListener("pointerup", dragEnd);
+  addEventListener("pointercancel", dragEnd);
   function afterMove(kind, n) {
     if (kind === "set") Sfx.set(n); else if (kind === "clear") Sfx.clear();
     const ag = agreeList();
@@ -315,31 +445,51 @@
     t.textContent = text; t.hidden = false;
     if (ms) tipTimer = setTimeout(() => { t.hidden = true; }, ms);
   }
-  // fit the two scales so the header, the card, the pad and the tools all stay in view
+  // fit every scale on the shelf at once, so the header, the card, the pad and the tools all stay in view. It tries one,
+  // two and three to a row (two or three on a wide screen) and keeps whichever draws the things on the scales biggest:
+  // one to a row uses the wide scale, a grid the narrow one. A taller screen gets bigger scales.
+  const GAP = 0;   // the cells touch: the theme's dotted line between them is the gap
   function fit() {
     const shelf = $("shelf"), pages = $("pages");
-    if (!shelf) return;
+    if (!shelf || !game) return;
     const side = matchMedia("(orientation: landscape) and (max-height: 520px), (min-width: 1000px) and (min-aspect-ratio: 5/4)").matches;
     const top = shelf.getBoundingClientRect().top + scrollY;
     const below = side ? 0 : [".weigh-card", ".pad", ".tools"].reduce((n, s) => { const e = document.querySelector(s); const r = e ? e.getBoundingClientRect().height : 0; return n + (r > 0 ? r + 7 : 0); }, 0) + 4;
     const pad = parseFloat(getComputedStyle($("app")).paddingBottom) || 12;
     const head = ($("shelf-nav").hidden ? 0 : $("shelf-nav").getBoundingClientRect().height + 4) + 14;
     const avail = innerHeight - (side ? Math.max(8, top) : top) - below - pad - head - 20;
-    const gap = 6, w = pages.clientWidth || 340;
-    let h = Math.max(96, Math.min((avail - gap) / 2, (w * ART.VIEW.h) / ART.VIEW.w));
+    const n = game.puzzle.scales.length, w = pages.clientWidth || 340, VH = ART.VIEW.h;
+    const wide = w >= 560 && n >= 3;
+    // u: screen px per drawing unit, for a layout of c to a row with r rows in a height of hAll
+    const unit = (c, r, hAll) => { const vw = (c === 1 ? ART.VIEW : ART.NARROW).w; return Math.min((w - (c - 1) * GAP) / c / vw, (hAll - (r - 1) * GAP) / r / VH); };
+    let best = null;
+    for (let c = wide ? 2 : 1; c <= Math.min(3, n); c++) {
+      const r = Math.ceil(n / c), u = unit(c, r, avail);
+      if (!best || u > best.u + 0.005) best = { c, r, u };
+    }
+    const narrow = best.c > 1;
+    if (narrow !== lay.narrow || best.c !== lay.cols) {
+      lay = { cols: best.c, narrow };
+      pages.querySelectorAll(".scale").forEach((s) => { s.setAttribute("viewBox", `0 0 ${viewOf().w} ${viewOf().h}`); s.style.setProperty("--pivot", ART.pivot(narrow) + "px"); });
+      drawScales();
+    }
+    const { c, r } = best, cellW = Math.floor(((w - (c - 1) * GAP) / c) * 10) / 10;   // rounded down, so a row never wraps
+    const uMax = unit(c, r, 1e6);
+    let u = Math.max(0.3, best.u);
+    pages.querySelectorAll(".scale").forEach((s, i) => { s.classList.toggle("sc-t", i >= c); s.classList.toggle("sc-l", i % c > 0); });
     const set = () => {
-      const sw = Math.min(w, (h * ART.VIEW.w) / ART.VIEW.h);
-      shelf.style.setProperty("--sc-h", h.toFixed(0) + "px"); shelf.style.setProperty("--sc-w", sw.toFixed(0) + "px"); shelf.style.setProperty("--sc-gap", gap + "px");
-      pages.style.height = (2 * h + gap).toFixed(0) + "px";
+      const h = u * VH;
+      shelf.style.setProperty("--sc-h", h.toFixed(1) + "px"); shelf.style.setProperty("--sc-w", String(c === 1 ? Math.min(cellW, Math.floor(u * ART.VIEW.w * 10) / 10) : cellW) + "px");
+      shelf.style.setProperty("--sc-gap", GAP + "px");
+      pages.style.height = (r * h + (r - 1) * GAP).toFixed(0) + "px";
     };
     set();
     // then measure: if the page still runs past the screen (fonts, insets, the fringe), take the rest off the scales;
     // if it leaves room, give it back
-    const hMax = (w * ART.VIEW.h) / ART.VIEW.w;
     for (let i = 0; i < 4; i++) {
       const over = (side ? shelf.getBoundingClientRect().bottom + 16 + pad : document.documentElement.scrollHeight) - innerHeight;
-      if (over <= 0 && (over > -6 || h >= hMax)) break;
-      h = Math.max(96, Math.min(hMax, h - over / 2 - 1)); set();
+      if (over <= 0 && (over > -6 || u >= uMax)) break;
+      u = Math.max(0.3, Math.min(uMax, u - (over / r + 1) / VH)); set();
     }
     pages.scrollLeft = page * pages.clientWidth;
   }
@@ -383,8 +533,8 @@
     $("finish-title").textContent = t.winTitle;
     $("finish-line").textContent = `The ${champ.name.toLowerCase()} weighs ${champ.w}, the heaviest of ${list.length}.`;
     HOUSE_CLOCK.bestLine($("finish-best"), game.t | 0, game.prevBest || null);
-    $("finish-pic").innerHTML = `<svg viewBox="0 0 150 120" aria-hidden="true"><ellipse cx="66" cy="110" rx="46" ry="7" fill="#e6dccb"/>` +
-      `<image href="${champ.src}" x="16" y="8" width="100" height="100"/>${t.prize(122, 34, 1)}</svg>`;
+    $("finish-pic").innerHTML = `<svg viewBox="0 0 150 120" aria-hidden="true">` + (t.cardPic ? t.cardPic(champ) :
+      `<ellipse cx="66" cy="110" rx="46" ry="7" fill="#e6dccb"/><image href="${champ.src}" x="16" y="8" width="100" height="100"/>${t.prize(122, 34, 1)}`) + `</svg>`;
     $("next-btn").textContent = t.nextWord; $("next2-btn").textContent = t.nextWord;
     $("finish-modal").hidden = false; $("after").hidden = true; cardAt = performance.now();
     $("next-btn").focus({ preventScroll: true });

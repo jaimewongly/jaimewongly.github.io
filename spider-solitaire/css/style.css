@@ -250,6 +250,15 @@ body:has(.lacey-dance) .ss-lacey { opacity: 0; }
   .tip { font-size: 19px; max-width: 760px; margin-top: 8px; }
   .dialog { width: min(100%, 500px); }
 }
+/* a sideways iPad (iPad sweep 2026-12-31): the table's height decides the cards, so the words below take one line
+   and the gaps tighten, and the cards grow into the height they hand back (phones untouched) */
+@media (min-width: 1100px) and (min-height: 700px) and (orientation: landscape) {
+  .pickers { margin-bottom: 4px; }
+  .hs-strip { margin-bottom: 4px; }
+  .mat { margin-bottom: 10px; }
+  .foot { padding-top: 6px; }
+  .tip { max-width: 1100px; min-height: 1.3em; margin-top: 4px; }
+}
 @media (max-width: 420px) {
   .foot { gap: 5px; padding-left: 0; padding-right: 0; }
   .tools { gap: 4px; flex-wrap: nowrap; }

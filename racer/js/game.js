@@ -1999,7 +1999,7 @@
   function openTracks() {
     show("tracks");
     $("trackList").innerHTML = TRACKS.filter((tr) => !(tr.test || tr.preview) || Q.get("track") === tr.id).map((tr) =>   // a test track (tr.test or tr.preview) shows only when asked for by ?track=
-      `<button class="trk" data-id="${tr.id}" aria-pressed="${tr.id === T.id}">` +
+      `<button class="trk" data-id="${tr.id}" aria-pressed="${tr.id === (PAD.matches ? opts.track : T.id)}">` +
       `<span class="pic">${CARD[tr.id] ? `<img alt="" src="${CARD[tr.id]}" width="500" height="280" decoding="async">` : ""}</span><span class="tn">${tr.name}</span>` +
       `<span class="tb">${tr.blurb || ""}</span><span class="tt">${best[tr.id] ? "Best " + fmtTime(best[tr.id]) : "No time yet"}</span></button>`).join("");
     $("trackList").querySelectorAll(".trk").forEach((b) => b.addEventListener("click", () => { opts.track = b.dataset.id; save(); startRace(); }));
@@ -2062,6 +2062,7 @@
     const t0 = performance.now();
     if (!last) last = now; let dt = (now - last) / 1000; last = now; dt = Math.min(dt, 0.1);
     if ((++frame.n & 31) === 0) fit();   // cheap: re-measure now and then, also on the menus and the results
+    if (state === "menu") padGrid();
     if (state === "menu" || state === "results" || !player) { if (player && state === "results") render(); return; }
     if (!paused) { acc += dt; let n = 0; while (acc >= DT && n++ < 6) { step(); acc -= DT; } if (n >= 6) acc = 0; }
     // paused: the whole view holds still. The scenery files animate from performance.now() (clouds, sails, water,
@@ -2078,6 +2079,24 @@
     // quiet fallback for a slow phone: less sharpness if frames keep running long
     perfSum += performance.now() - t0; perfN++;
     if (perfN === 120) { if (perfSum / perfN > 13 && dprCap > 1) { dprCap = 1; fit(); } perfN = 0; perfSum = 0; }
+  }
+  // iPad: the menu floats over the start line. The karts are put on the grid (no race starts: the state stays "menu",
+  // nothing steps) and the scene is drawn once, again only when the screen, the driver or the kart changes. A world
+  // whose pictures aren't baked yet shows the Windmill Garden instead (iPad wave 1, 2026-12-31). Phones: as before.
+  const PAD = window.matchMedia("(min-width: 700px) and (min-height: 700px)");
+  let gridKey = "";
+  function padGrid() {
+    const on = PAD.matches && document.body.dataset.screen === "menu";
+    document.body.classList.toggle("pad-grid", on);
+    if (!on) { gridKey = ""; return; }
+    const ready = (th) => (th && WORLD_BAKE[th] && window[WORLD_BAKE[th]] ? th : null) === loadedTheme;
+    if (!ready(T.theme)) setTrack("garden");
+    const key = [W, H, DPR, T.id, opts.pick, opts.own].join();
+    if (key === gridKey) return;
+    gridKey = key;
+    const keep = nextOrder, track = opts.track;
+    opts.track = T.id;
+    try { setupRace(); performance.now = sceneNow; render(); } catch (e) { /* the plain menu, as before */ } finally { performance.now = realNow; opts.track = track; nextOrder = keep; }
   }
   function engineSound() {
     if (paused || state === "menu" || state === "results") return;

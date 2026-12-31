@@ -82,6 +82,14 @@
       #rotate .on-phone { display: none; }
       #rotate .on-pad { display: inline; }
     }
+    /* an iPad held upright on the front door: the pizzeria shows through (Lion, the sign) and the note is a card where
+       the buttons go; title.js leaves its own buttons out under it (iPad wave 1, 2026-12-31). Phones: unchanged. */
+    #rotate .rot-card { display: contents; }
+    @media (min-width: 700px) and (min-height: 700px) {
+      body.pad-title #rotate { background: rgba(60, 40, 50, .12); justify-content: flex-end; padding-bottom: 96px; box-sizing: border-box; }
+      body.pad-title #rotate .rot-card { display: flex; flex-direction: row; align-items: center; gap: 30px; background: #fffaf3; border: 4px solid #7a4e32; border-radius: 28px;
+        box-shadow: 0 6px 0 #7a4e32; padding: 34px 48px; width: 600px; max-width: calc(100% - 48px); box-sizing: border-box; text-align: left; }
+    }
     #loading { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; text-align: center; padding: 20px; background: #eedcbc;
       font: 600 22px "Fredoka", "Trebuchet MS", sans-serif; color: #7a4e32; }
   </style>
@@ -89,7 +97,7 @@
 <body>
   <div id="loading">Warming up the oven…</div>
   <div id="game"></div>
-  <div id="rotate"><a class="rot-arcade" data-arcade href="https://jaimewongly.github.io/arcade/" aria-label="Back to the arcade"></a><div class="phone" id="rotatePhone"></div><span>Turn your <span class="on-phone">phone</span><span class="on-pad">iPad</span> sideways<br>to run the kitchen!</span></div>
+  <div id="rotate"><a class="rot-arcade" data-arcade href="https://jaimewongly.github.io/arcade/" aria-label="Back to the arcade"></a><div class="rot-card"><div class="phone" id="rotatePhone"></div><span>Turn your <span class="on-phone">phone</span><span class="on-pad">iPad</span> sideways<br>to run the kitchen!</span></div></div>
   <script src="../house/js/house-kit.js?v=20261231fixb"></script>
   <script src="../house/js/house-icons.js?v=20261230consd"></script>
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
@@ -97,7 +105,7 @@
   <script src="js/data.js?v=20261231decor"></script>
   <script src="js/pizza-art.js?v=20261231decorb"></script>
   <script src="js/pizza-cast.js?v=20261231fixd"></script>
-  <script src="js/title.js?v=20261231fixb"></script>
+  <script src="js/title.js?v=20261231fix"></script>
   <script src="js/shop.js?v=20261231decord"></script>
   <script src="js/rush.js?v=20261231decorc"></script>
   <script src="js/main.js?v=20261225turn"></script>

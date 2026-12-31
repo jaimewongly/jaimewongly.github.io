@@ -61,7 +61,7 @@
   $("dragon").innerHTML = ART.dragon(); $("rug").innerHTML = ART.rug(); $("dresserBg").innerHTML = ART.dresser();
   $("turnL").innerHTML = ART.turn(-1); $("turnR").innerHTML = ART.turn(1);
   $("dishes").innerHTML = ART.TOPS.map((n) => `<button class="dish" data-top="${n}" aria-pressed="false" aria-label="${n === "sugar" ? "A sugar cube" : n === "milk" ? "Milk" : n === "honey" ? "Honey" : n === "mint" ? "A mint leaf" : "A slice of lemon"}">${ART.dish(n)}</button>`).join("") + `<i class="ledge"></i>`;
-  $("bookIc").innerHTML = ART.book();
+  $("bookIc").innerHTML = ART.book(); $("stripBookIc").innerHTML = ART.book();
   $("dayIc").innerHTML = ART.kettle();
   $("how").innerHTML = `<div class="h-step a1">${ART.tin(REG.lion.tin)}<span>tea</span></div><i class="h-arrow"></i><div class="h-step">${ART.chinaSvg(REG.lion.china, { ry: 6 })}<span>teacup</span></div><i class="h-arrow"></i><div class="h-step">${TRUF.svg(REG.lion.treat, { size: 54, face: true })}<span>treat</span></div>`;
   function drawRosie() {
@@ -72,7 +72,7 @@
   // the closing card shows the shop's own piece, a cup of tea with its leaf (friends stay off the win cards: Jaime, 2026-12-27)
   $("endArt").innerHTML = ART.cup("full").replace('class="cup"', 'class="cup leafy"').replace('viewBox="-30 -40 60 46"', 'viewBox="-31 -45 62 56"')
     .replace('fill="#fffdf8" stroke="none"', 'fill="#e0a868" stroke="none"');
-  PALS.ready.then(() => { drawRosie(); drawFrames(); if (!$("menu").hidden) renderMenu(); });
+  PALS.ready.then(() => { drawRosie(); drawFrames(); if (!$("menu").hidden) { renderMenu(); sceneFriend = ""; menuScene(); } });
 
   // ---------------- the antique photo frames on top of the tin cabinet, right of the dragon kettle ----------------
   // The player's favourite friends first (the arcade's shared favourites); any frame left over gets one of this shop's
@@ -125,16 +125,24 @@
     const r = S.runs.shop, on = !!r && r.i > 0 && r.band === S.band;
     $("dayTitle").textContent = on ? "Carry on" : "Open the shop";
     $("daySub").textContent = on ? `Cup ${r.i + 1} of 8` : "Eight friends, then closing time";
-    document.querySelectorAll("#bands .chip").forEach((c) => c.setAttribute("aria-checked", String(c.dataset.band === S.band)));
+    renderBands();
     $("menuSay").textContent = rnd(HELLOS);
   }
   function showMenu() {
     token++; clearShow(); phase = "menu"; R = null; ord = null;
     document.body.classList.remove("playing");
     $("game").hidden = true; $("menu").hidden = false;
-    renderMenu(); window.scrollTo(0, 0);
+    renderMenu(); menuScene(); window.scrollTo(0, 0);
   }
   document.querySelectorAll("#bands .chip").forEach((c) => c.addEventListener("click", () => { S.band = c.dataset.band; save(); SND.pick(); renderMenu(); }));
+  function renderBands() { document.querySelectorAll("#bands .chip, #phoneBands button").forEach((c) => c.setAttribute("aria-checked", String(c.dataset.band === S.band))); }
+  // phones: the strip's chip picks how tricky right at the counter; a run is per band, so a new one opens (start() drops the old)
+  document.querySelectorAll("#phoneBands button").forEach((c) => c.addEventListener("click", () => {
+    if (c.dataset.band === S.band) return;
+    S.band = c.dataset.band; save(); renderBands(); start();
+  }));
+  // phones have no shop front: the closing card's Home and the shop door (both hidden there) open the next day instead
+  const goHome = () => { if (IPAD.matches) showMenu(); else start(); };
   $("dayBtn").addEventListener("click", () => start());
 
   // ---------------- a run: eight friends at the picked difficulty, then closing time ----------------
@@ -162,9 +170,9 @@
     const pool = PALS.pool(), ok = (id) => pool.includes(id);
     return ok(r.friends[i]) ? r.friends[i] : pool[i % pool.length];
   }
-  async function start() {
+  async function start(quiet) {
     if (starting) return; starting = true;
-    SND.pick();
+    if (!quiet) SND.pick();
     await Promise.race([PALS.ready, wait(2500)]);
     starting = false;
     const pool = PALS.pool(); if (!pool.length) return;
@@ -172,9 +180,9 @@
     if (r && (r.band !== S.band || r.i > 7)) r = null;
     if (!r) r = { mode: "shop", band: S.band, seed: "shop:" + Math.floor(Math.random() * 1e9).toString(36), i: 0 };
     if (!r.friends) r.friends = SHOP.guests(pool, r.seed);
-    R = r; S.runs.shop = r; save();
+    R = r; S.runs.shop = r; save(); renderBands();
     clearShow();
-    $("menu").hidden = true; $("game").hidden = false; document.body.classList.add("playing");
+    $("menu").hidden = true; $("game").hidden = false; document.body.classList.add("playing"); menuScene();
     window.scrollTo(0, 0); fit();
     $("pal").innerHTML = ""; $("pal").className = "pal";
     nextOrder();
@@ -831,10 +839,11 @@
     if ($("endCard").hidden || performance.now() - cardAt < 400 || e.target.closest("#endCard, button, a, input, select, label, dialog")) return;
     $("admireBtn").click();
   });
-  $("homeBtn").addEventListener("click", cardTap(showMenu));
+  $("homeBtn").addEventListener("click", cardTap(goHome));
   $("nextBtn").addEventListener("click", cardTap(() => start()));
   $("miniNext").addEventListener("click", () => start());
-  $("shopBtn").addEventListener("click", showMenu);
+  $("shopBtn").addEventListener("click", goHome);
+  $("stripBook").addEventListener("click", () => $("bookBtn").click());
 
   // ---------------- help, settings, the regulars' book ----------------
   const help = $("help"), settings = $("settings"), book = $("book");
@@ -860,8 +869,40 @@
   // a little life: the kettle lets out a curl of steam now and then while the shop is open
   setInterval(() => { if (!RM() && !document.hidden && !$("game").hidden && phase === "pick") { puff($("puffs"), -4, 0, 0); puff($("puffs"), 5, -2, 260); } }, 5200);
 
+  // ---------------- iPad: the shop front hangs on the tea-counter wall (iPad wave 1, 2026-12-31) ----------------
+  // On an iPad the menu card sits where the tin cabinet goes, over the shop itself: Rosie behind the counter with the
+  // cups and the cake stand, and a regular waiting on the rug. Only a picture (inert): nothing in it takes a tap, and
+  // a run starts exactly as before. Phones keep the plain shop front.
+  const IPAD = window.matchMedia("(min-width: 700px) and (min-height: 700px)");
+  let sceneFriend = "";
+  function menuScene() {
+    const menu = $("menu"), game = $("game"), on = IPAD.matches && !menu.hidden;
+    const was = document.body.classList.contains("menu-scene");
+    document.body.classList.toggle("menu-scene", on);
+    game.inert = on; if (on) game.setAttribute("aria-hidden", "true"); else game.removeAttribute("aria-hidden");
+    if (!menu.hidden) game.hidden = !on;
+    if (!on) { if (was) menu.removeAttribute("style"); return; }
+    if (!was || !sceneFriend) {
+      resetTray(false); standSet(SHOP.stand(REG.lion.treat, 0, "menu"));
+      document.querySelectorAll("#steps .st").forEach((li) => li.classList.remove("done", "now")); stage.dataset.step = "";
+      const pool = PALS.pool().filter((id) => id !== "rosie");
+      sceneFriend = pool.length ? pool[(new Date().getDate() * 5) % pool.length] : "";
+      pal.innerHTML = sceneFriend ? PALS.draw(sceneFriend) : ""; pal.className = "pal";
+    }
+    fit();
+    // the card is centred over the cabinet's spot, from under the header to the cabinet's foot, a size up
+    const Z = innerWidth > innerHeight ? 1.1 : 1.3, sh = $("shelf").getBoundingClientRect(), hf = document.querySelector(".hf").getBoundingClientRect();
+    const top = hf.bottom + 6, bottom = Math.max(sh.bottom + 4, top + 200);
+    Object.assign(menu.style, { position: "fixed", left: sh.left + sh.width / 2 + "px", top: (top + bottom) / 2 + "px", width: Math.min(440, (sh.width + 10) / Z) + "px",
+      transform: `translate(-50%, -50%) scale(${Z})`, zIndex: 30, maxWidth: "none", padding: "0", margin: "0" });
+  }
+  window.addEventListener("resize", () => { if (!$("menu").hidden) { if (IPAD.matches) menuScene(); else start(); } });
+
   // ---------------- start ----------------
   renderMenu();
+  // phones go straight in: the counter opens on the first customer (or carries on the run), as Open the shop does
+  if (IPAD.matches) menuScene();
+  else { $("menu").hidden = true; $("game").hidden = false; document.body.classList.add("playing"); start(true); }
   if (!S.seenHelp) setTimeout(() => { openSheet(help); S.seenHelp = true; save(); }, 350);
 
   // for the test robot: play by script (nothing here is used by the game itself)
