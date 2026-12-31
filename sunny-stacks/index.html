@@ -21,7 +21,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='5' y='8' width='30' height='29' rx='6' fill='%2395602a' stroke='%237a4e32' stroke-width='2.5'/%3E%3Crect x='5' y='4' width='30' height='29' rx='6' fill='%23dba45a' stroke='%237a4e32' stroke-width='2.5'/%3E%3Ctext x='20' y='27' text-anchor='middle' font-family='Arial Rounded MT Bold,Nunito,Arial,sans-serif' font-weight='900' font-size='22' fill='%234a2a10'%3ES%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261231fix">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
-  <link rel="stylesheet" href="css/style.css?v=20261231ipad">
+  <link rel="stylesheet" href="css/style.css?v=20261231fix">
 </head>
 <body>
   <!-- the reading room: a softly blurred photo behind the game -->
@@ -44,6 +44,8 @@
         <label class="pick"><input type="radio" name="pace-kind" value="timed" checked><span class="nm"><i data-hi="timer"></i>Timed</span><span class="ds">Quick rounds, fresh boards</span></label>
         <label class="pick"><input type="radio" name="pace-kind" value="relaxed"><span class="nm"><i data-hi="endless"></i>Relaxed</span><span class="ds">No clock. Take your time.</span></label>
       </fieldset>
+      <!-- phones: the clock and the board side by side, so the menu fits with room for the reading spot below -->
+      <div class="menu-row">
       <fieldset class="cards chips" id="pace-len">
         <legend>Clock</legend>
         <label class="pick"><input type="radio" name="pace" value="90" checked><span class="nm">1:30</span></label>
@@ -54,11 +56,13 @@
         <label class="pick"><input type="radio" name="size" value="4" checked><span class="nm">4 × 4</span></label>
         <label class="pick"><input type="radio" name="size" value="5"><span class="nm">5 × 5</span></label>
       </fieldset>
+      </div>
 
       <button id="play" class="btn btn-primary btn-play" type="button" disabled>Loading words…</button>
       <button id="daily" class="btn btn-daily" type="button" disabled><i data-hi="daily"></i> Today's board</button>
       <p id="menu-best" class="best"></p>
       <p id="daily-note" class="best daily-note"></p>
+      <div class="menu-meadow" aria-hidden="true"></div>
       <div class="menu-sunny" aria-hidden="true" data-sunny="read"></div>
     </section>
 
@@ -192,6 +196,10 @@
   <script src="js/sunny.js?v=20261223sun"></script>
   <script src="js/stamped.js?v=20261224winbuzz"></script>
   <script src="js/game.js?v=20261228driftb"></script>
+  <script src="../house/js/props.js?v=20261231fixd"></script>
+  <script src="../house/js/props-more.js?v=20261231"></script>
+  <script src="../house/js/trees.js?v=20261225c"></script>
+  <script src="js/meadow.js?v=20261231phone"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

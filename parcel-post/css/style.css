@@ -301,3 +301,15 @@ body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height
 .skip-chip { position: fixed; z-index: 60; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); pointer-events: none;
   font-size: 14px; font-weight: 500; color: #5a4636; background: #fffaf3; border: 2px solid #7a4e32; border-radius: 999px; padding: 2px 12px; opacity: .92; }
 .skip-chip[hidden] { display: none; }
+
+/* ---------- phones (phone glow-up, 2026-12-31): the sheet stands out, and the counter fills the space under Camel ----------
+   The P.O. box wall stays. The sheet sits in a walnut tray (its oak rim and darker under-squares are in js/game.js),
+   and js/counter.js draws a panelled post office counter with a stamp rack, parcels, a dial scale, stamps and a mail
+   sack, sized to the space left under Camel. It stands in for the plain counter strip (body::after) on phones. */
+.counter { display: none; }
+@media (max-width: 699px) and (orientation: portrait) {
+  .board-wrap { padding: 5px; background: #74482d; border: 3px solid var(--o); border-radius: 18px; box-shadow: inset 0 0 0 2px #8a5a3a, 0 4px 0 #5a3e2a; }
+  .counter { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: 0; z-index: 0; pointer-events: none; }
+  .counter svg { display: block; width: 100%; height: 100%; }
+  body.has-counter::after { display: none; }
+}

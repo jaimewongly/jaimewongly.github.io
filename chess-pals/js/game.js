@@ -616,7 +616,7 @@
     $('pals').innerHTML = ORDER.map((k) => {
       const P = PALS[k], r = rec(k);
       return `<button class="pal-card" role="radio" aria-label="${P.full}, ${P.level}" aria-checked="${S.pal === k}" data-k="${k}">
-        <span class="head">${Art.palHead(k)}</span><span class="nm">${P.name}</span>
+        <span class="head">${Art.palHead(k)}</span><span class="body">${Art.pal(k)}</span><span class="nm">${P.name}</span>
         <span class="lv"><b>${P.level}</b> · ${elo(k)}</span><span class="rec">${r.w + r.d + r.l ? `${r.w} won · ${r.d ? `${r.d} drawn · ` : ''}${r.l} lost` : 'new pal'}</span></button>`;
     }).join('');
     document.querySelectorAll('#sides button').forEach((b) => b.setAttribute('aria-checked', b.dataset.side === S.side));
@@ -630,6 +630,7 @@
     const g = S.game;
     $('contBtn').hidden = !(g && g.moves && g.moves.length);
     if (g) $('contBtn').textContent = `Carry on your game vs ${PALS[g.pal].name}`;
+    if (window.Room) Room.fit();   // the games room under the panel (phones) takes the height that's left
   }
   $('pals').addEventListener('click', (e) => {
     const b = e.target.closest('.pal-card'); if (!b) return;
