@@ -20,15 +20,12 @@
 
     colors: {
       outline: O,
-      // the luau box (glow-up 2026-12-31): golden bamboo poles lashed with red twine at the corners, and a deep
-      // palm-leaf green floor, so the carved wood and the red mask stand out (it was a dark walnut box on a dark floor)
-      wall: "#d6a94e",       // bamboo gold
-      wallTop: "#e9c877",    // the bamboo's sunlit inner side
-      wallShade: "#b7883a",  // the bamboo's outer, shady side
-      joint: "#8a6326",      // the bamboo nodes
-      twine: "#c9472f",      // the corner lashings
-      floor: "#3a6b3d",
-      floorLine: "#335f36",
+      // torch-lit dusk: a dark walnut box, and warm-lit coconut and carved-wood blocks that stand out on its dark floor
+      wall: "#6b4527",
+      wallTop: "#86593a",
+      joint: "#4e301b",      // the bamboo joints along the wall
+      floor: "#4a3221",
+      floorLine: "#3e2a1b",
       woods: ["#b07a48", "#e6cfa8", "#8a5a36", "#c9955e", "#a86f40"],
       grains: ["#7a4e2a", "#b89a70", "#5e3a1f", "#94683a", "#774a26"],
       grain: "#7a4e2a",
@@ -48,56 +45,24 @@
       hint: "#ffd45e",
     },
 
-    // the box: four golden bamboo poles (the right one cut for the gap on the exit row), red twine lashing each corner,
-    // a hibiscus tucked in the top-left lashing, and the green floor. n = cells across, exitRow = the gap's row
+    // the box: the bamboo wall (with the gap on the exit row) and the floor. n = cells across, exitRow = the gap's row
     box(n, exitRow) {
       const S = ART.S, W = ART.WALL, c = ART.colors, size = n * S;
-      const gy = exitRow * S, T = W - 3, o = -W + 1.5;      // pole thickness, and the outer pole's offset
-      // one pole: from a to b along its length, at "at" across; vertical or not. Light inner half, shady outer half, nodes
-      const pole = (a, b, at, vert, outerSign, cutA, cutB) => {
-        const len = b - a;
-        const R = (x, y, w, h, rx, fill, extra = "") => vert ? `<rect x="${f2(y)}" y="${f2(x)}" width="${f2(h)}" height="${f2(w)}" rx="${rx}" fill="${fill}" ${extra}/>`
-          : `<rect x="${f2(x)}" y="${f2(y)}" width="${f2(w)}" height="${f2(h)}" rx="${rx}" fill="${fill}" ${extra}/>`;
-        let g = R(a, at, len, T, T / 2, c.wall, `stroke="${O}" stroke-width="2.6"`);
-        // the shady outer half (flat), kept inside the outline
-        const sh = outerSign < 0 ? at + 1.6 : at + T / 2;
-        g += R(a + 3, sh, len - 6, T / 2 - 1.6, 3, c.wallShade);
-        // nodes: a dark ring with a light lip beside it, one per cell boundary
-        for (let k = 0; k <= n; k++) {
-          const t = k * S + (k === 0 ? S * 0.45 : k === n ? -S * 0.45 : 0);
-          if (t < a + 8 || t > b - 8) continue;
-          const d1 = vert ? `M${f2(at + 1.5)} ${f2(t)}h${f2(T - 3)}` : `M${f2(t)} ${f2(at + 1.5)}v${f2(T - 3)}`;
-          const d2 = vert ? `M${f2(at + 3)} ${f2(t + 2.6)}h${f2(T - 6)}` : `M${f2(t + 2.6)} ${f2(at + 3)}v${f2(T - 6)}`;
-          g += `<path d="${d1}" stroke="${c.joint}" stroke-width="2.4" stroke-linecap="round"/><path d="${d2}" stroke="${c.wallTop}" stroke-width="1.5" stroke-linecap="round"/>`;
-        }
-        // a cut end shows the pale hollow ring of the bamboo
-        const cut = (t) => vert ? `<ellipse cx="${f2(at + T / 2)}" cy="${f2(t)}" rx="${f2(T / 2 - 1)}" ry="3.2" fill="#f2dc9e" stroke="${O}" stroke-width="2"/><ellipse cx="${f2(at + T / 2)}" cy="${f2(t)}" rx="${f2(T / 2 - 5)}" ry="1.4" fill="${c.joint}"/>` : "";
-        if (cutA) g += cut(a + 2);
-        if (cutB) g += cut(b - 2);
-        return g;
-      };
-      let g = "";
-      // the floor first, so the poles sit on its edge
-      g += `<rect x="-4" y="-4" width="${size + 8}" height="${size + 8}" fill="${c.floor}"/>`;
-      // big soft leaf shadows across the floor (big shapes, low contrast, so the blocks still read)
-      const leaf = (x, y, r, k) => `<g transform="translate(${f2(x)} ${f2(y)}) rotate(${r}) scale(${k})"><path d="M0 0C24 -30 70 -34 104 -4C70 22 26 22 0 0Z" fill="${c.floorLine}"/>` +
-        `<path d="M8 -1Q52 -9 98 -4M34 -5l10 -16M58 -6l12 -17M80 -5l9 -13M36 -3l10 14M60 -4l12 15M82 -4l8 11" stroke="${c.floor}" stroke-width="3" stroke-linecap="round" fill="none"/></g>`;
-      g += leaf(-2, size * 0.18, 18, size / 300) + leaf(size + 2, size * 0.62, 196, size / 280) + leaf(size * 0.2, size + 2, -58, size / 340);
-      // the side poles, then the top and bottom ones across them
-      g += pole(-W + 2, size + W - 2, o, true, -1);
-      g += pole(-W + 2, gy - 1, size + 1.5, true, 1, false, true);
-      g += pole(gy + S + 1, size + W - 2, size + 1.5, true, 1, true, false);
-      g += pole(-W - 1, size + W + 1, o, false, -1);
-      g += pole(-W - 1, size + W + 1, size + 1.5, false, 1);
-      // the gap: the floor runs out through the cut in the right pole
-      g += `<rect x="${size - 2}" y="${gy + 3}" width="${W + 3}" height="${S - 6}" fill="${c.floor}"/>`;
-      // red twine lashing each corner: a few wraps crossed over
-      const lash = (x, y, r) => `<g transform="translate(${f2(x)} ${f2(y)}) rotate(${r})">` +
-        `<rect x="-9" y="-6.5" width="18" height="13" rx="4" fill="${c.twine}" stroke="${O}" stroke-width="2"/>` +
-        `<path d="M-4.5 -6v12M0 -6v12M4.5 -6v12" stroke="${c.carve}" stroke-width="1.6"/></g>`;
-      const m = -W / 2 + 1.5, M = size + W / 2 - 1.5;
-      g += lash(m, m, 45) + lash(M, m, -45) + lash(m, M, -45) + lash(M, M, 45);
-      g += `<g transform="translate(${f2(m + 4)} ${f2(m + 2)}) scale(.62)">${hibiscus()}</g>`;
+      const gy = exitRow * S;
+      let g = `<rect x="${-W}" y="${-W}" width="${size + 2 * W}" height="${size + 2 * W}" rx="22" fill="${c.wall}" stroke="${O}" stroke-width="3"/>`;
+      // a lighter strip along the top of each wall, and little bamboo joints along it
+      g += `<rect x="${-W + 5}" y="${-W + 5}" width="${size + 2 * W - 10}" height="${size + 2 * W - 10}" rx="17" fill="none" stroke="${c.wallTop}" stroke-width="3"/>`;
+      for (let k = 1; k < n; k++) {
+        const t = k * S;
+        g += `<path d="M${t} ${-W + 3}v${W - 5}M${t} ${size + 2}v${W - 5}M${-W + 3} ${t}h${W - 5}" stroke="${c.joint}" stroke-width="2.2" stroke-linecap="round"/>`;
+        if (k !== exitRow && k !== exitRow + 1) g += `<path d="M${size + 2} ${t}h${W - 5}" stroke="${c.joint}" stroke-width="2.2" stroke-linecap="round"/>`;
+      }
+      g += `<rect x="-2" y="-2" width="${size + 4}" height="${size + 4}" rx="8" fill="${c.floor}" stroke="${O}" stroke-width="2.4"/>`;
+      for (let k = 1; k < n; k++) g += `<path d="M2 ${k * S}H${size - 2}" stroke="${c.floorLine}" stroke-width="2"/>`;   // floor planks
+      // the gap: cut through the right wall on the exit row
+      g += `<rect x="${size - 1.5}" y="${gy + 3}" width="${W + 4}" height="${S - 6}" fill="${c.floor}"/>`;
+      g += `<path d="M${size + 1} ${gy + 3}H${size + W + 2}M${size + 1} ${gy + S - 3}H${size + W + 2}" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`;
+      g += `<path d="M${size + 1} ${gy + 3}V${gy - 1}M${size + 1} ${gy + S - 3}V${gy + S + 1}" stroke="${c.floor}" stroke-width="3"/>`;
       return g;
     },
     // a little painted arrow on the floor by the gap, with a tiki torch on the wall either side of it
@@ -302,17 +267,6 @@
   }
 
   // a tiki torch standing at (0, 0) (the bottom of its pole). big: a flared flame
-  // a hibiscus: five round red petals, a darker throat and a golden stamen, drawn at (0, 0) about 34 units across
-  function hibiscus() {
-    const c = ART.colors;
-    const pet = "M0 0C-6 -3 -11 -10 -9 -15Q-7 -18 -4.5 -16.5Q-2.5 -19 0 -17.6Q2.6 -19 4.6 -16.6Q7.4 -17.8 9 -14.8C11 -10 6 -3 0 0Z";
-    let g = "";
-    for (let i = 0; i < 5; i++) g += `<path d="${pet}" transform="rotate(${i * 72 - 8})" fill="#e2583f" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`;
-    for (let i = 0; i < 5; i++) g += `<path d="M0 -2L0 -9" transform="rotate(${i * 72 - 8})" stroke="#b8392b" stroke-width="1.6" stroke-linecap="round"/>`;
-    g += `<circle r="4.4" fill="#9e2f25"/><path d="M0 0Q6 -7 9.5 -15" fill="none" stroke="${c.flameCore}" stroke-width="2" stroke-linecap="round"/>`;
-    g += `<circle cx="9.6" cy="-15.6" r="1.8" fill="${c.flameCore}" stroke="${O}" stroke-width="1"/><circle cx="7.2" cy="-14.4" r="1.4" fill="${c.flameCore}"/><circle cx="11.6" cy="-13.6" r="1.4" fill="${c.flameCore}"/>`;
-    return g;
-  }
   function torch(s = 1, big) {
     const c = ART.colors;
     const flame = big
