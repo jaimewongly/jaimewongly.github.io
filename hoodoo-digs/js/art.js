@@ -784,7 +784,7 @@ window.FOSSIL_ART = (() => {
   // top: the menu's foot (nothing is drawn above it except the side towers); o: { land, left, right }.
   function digScene(W, H, top, o = {}) {
     const P = window.HOUSE_PROPS, land = !!o.land, R = H - top, cols = HOODOO_COLS, LW2 = 2.5;
-    if (R < 150) return "";
+    if (R < (W < 700 ? 110 : 150)) return "";
     let s = "";
     const put = (svg, x, y, w, h) => svg.replace("<svg ", `<svg x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" `);
     const yA = top + R * (land ? 0.3 : 0.36), yB = top + R * (land ? 0.54 : 0.6);   // the ledge's top, the dig floor
@@ -803,7 +803,7 @@ window.FOSSIL_ART = (() => {
     // upright: the game's hoodoos standing on the ledge at both ends, no taller than the room under the menu
     if (!land) {
       const hh = Math.min(R * 0.42, yA - top - 4);
-      if (hh > 70) s += hoodooCluster(W * 0.1, yA + 6, hh, Math.max(18, hh * 0.17), cols, LW2, false) + hoodooOne(W * 0.92, yA + 4, hh * 0.72, Math.max(16, hh * 0.15), cols, LW2, { v: 2 });
+      if (hh > (W < 700 ? 40 : 70)) s += hoodooCluster(W * 0.1, yA + 6, hh, Math.max(18, hh * 0.17), cols, LW2, false) + hoodooOne(W * 0.92, yA + 4, hh * 0.72, Math.max(16, hh * 0.15), cols, LW2, { v: 2 });
     }
     // the canvas dig tent on the ledge: an A-frame with its door flap tied back, a pole and a little pennant
     {

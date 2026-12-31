@@ -371,6 +371,11 @@ h2.stamp { animation: stamp .5s cubic-bezier(.3, .7, .4, 1) backwards; }
   :root { --tile-h: 84px; }
   main { padding-bottom: 20px; }
 }
+/* iPad sweep (2026-12-31): an iPad on its side shows the puzzle list three across, so the wide page is used */
+@media (min-width: 1000px) and (min-height: 700px) and (orientation: landscape) {
+  main:has(#picker:not([hidden])) { max-width: 1180px; }
+  .puzzle-list .puzzle-card { flex-basis: 350px; }
+}
 
 /* Tall colour blocks (Jaime's pick, 2026-12-20): flat columns in the four group colours, softened toward cream.
    Each column is one colour; the 400px tile repeats across, so every screen width is filled. */

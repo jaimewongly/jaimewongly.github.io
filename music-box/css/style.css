@@ -209,7 +209,7 @@ button { cursor: pointer; }
 }
 @media (min-width: 1000px) and (min-aspect-ratio: 5/4) {
   /* the controls as one stack, centred top to bottom beside the dome (the spare height goes above and below it) */
-  #play-screen { max-width: 1200px; margin: 0 auto; column-gap: 28px; align-content: center; grid-template-columns: 470px auto; grid-template-rows: 1fr auto auto auto 1fr; row-gap: 14px; }
+  #play-screen { max-width: 1200px; margin: 0 auto; column-gap: 28px; align-content: center; justify-content: center; grid-template-columns: 470px auto; grid-template-rows: 1fr auto auto auto 1fr; row-gap: 14px; }
   #play-screen > .top { grid-row: 2; } #play-screen > .hint-slot { grid-row: 3; } #play-screen > .tools { grid-row: 4; }
   #play-screen > #board-wrap { grid-row: 1 / span 5; align-self: center; }
   #play-screen > .top { max-width: 560px; }

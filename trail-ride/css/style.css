@@ -178,3 +178,29 @@ button { font-family: inherit; color: inherit; }
   .goal-peek { left: calc(8px + (100% - 24px) * 0.4651 / 2); }   /* over the cliff column */
   .skip-note { left: 16px; }
 }
+
+/* iPad sweep (2026-12-31). Upright iPad: a wider cliff and bigger keys. */
+@media (min-width: 760px) and (min-height: 1000px) and (orientation: portrait) {
+  .screen { max-width: 720px; }
+  .opts { max-width: 640px; }
+  .k { flex-basis: 58px; height: 62px; font-size: 25px; border-radius: 11px; }
+  .kb { gap: 9px; } .kb .row { gap: 8px; }
+  .act { height: 52px; padding: 0 24px; font-size: 18px; }
+  .tabs button, .newb { height: 44px; font-size: 18px; }
+}
+@media (min-width: 1000px) and (min-height: 1300px) and (orientation: portrait) { .screen { max-width: 860px; } .opts { max-width: 720px; } .k { flex-basis: 66px; height: 68px; } }
+/* An iPad on its side: like a turned phone, the cliff fills the height on the left and the pills and keys sit
+   beside it, centred top to bottom. */
+@media (min-width: 1000px) and (min-height: 700px) and (orientation: landscape) {
+  .screen { max-width: 1240px; }
+  #play:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr); column-gap: 24px; padding: 6px 20px 16px; }
+  #play .scene-wrap { grid-column: 1; grid-row: 1 / 5; border: 3px solid var(--O); border-radius: 16px; }
+  #play .opts { grid-column: 2; grid-row: 2; padding: 0 4px 14px; max-width: 560px; }
+  #play .dock, #play .done { grid-column: 2; grid-row: 3; }
+  .k { flex-basis: 50px; height: 60px; font-size: 24px; border-radius: 11px; }
+  .kb { gap: 9px; } .kb .row { gap: 7px; }
+  .act { height: 52px; padding: 0 24px; font-size: 18px; } .actions { margin-bottom: 14px; }
+  .tabs button, .newb { height: 44px; font-size: 18px; }
+  .goal-peek { left: calc(20px + (100% - 64px) * 0.5238 / 2); }   /* over the cliff column */
+  .skip-note { left: 30px; }
+}

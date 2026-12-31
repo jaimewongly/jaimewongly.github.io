@@ -170,7 +170,8 @@ class TitleScene extends Phaser.Scene {
     fadeIn(this);
     // an iPad held upright: the page's turn-sideways card sits over the front door where the buttons go, so the
     // pizzeria shows through and its own buttons stay out (index.html, body.pad-title; iPad wave 1, 2026-12-31)
-    const padUp = portrait && window.matchMedia('(min-width: 700px) and (min-height: 700px)').matches;
+    // (phones too, since the phone menus pass: the turn-sideways card shows wherever the page's #rotate does)
+    const padUp = portrait && window.matchMedia('(orientation: portrait) and (max-width: 1100px)').matches;
     document.body.classList.toggle('pad-title', padUp);
     this.events.once('shutdown', () => document.body.classList.remove('pad-title'));
     const cx = portrait ? W / 2 : 330, floor = 640;

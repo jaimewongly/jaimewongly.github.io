@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261231fix">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <link rel="stylesheet" href="../house/css/house-status.css?v=20261230best">
-  <link rel="stylesheet" href="css/style.css?v=20261230fix">
+  <link rel="stylesheet" href="css/style.css?v=20261231fix">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='9' y='7' width='24' height='30' rx='5' fill='%23e9d3b4' stroke='%237a4e32' stroke-width='2.5'/%3E%3Crect x='6' y='4' width='24' height='30' rx='5' fill='%23fffaf0' stroke='%237a4e32' stroke-width='2.5'/%3E%3Ccircle cx='18' cy='18' r='6' fill='%23ff8fa6' stroke='%237a4e32' stroke-width='2'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -49,12 +49,13 @@
     </div>
 
     <footer class="foot" id="foot">
-      <button class="mascot-btn" id="hazel" aria-label="Ask Hazel for a hint" title="Tap Hazel for a hint"></button>
+      <span class="perch"><button class="mascot-btn" id="hazel" aria-label="Ask Hazel for a hint" title="Tap Hazel for a hint"></button></span>
       <p class="hint" id="hint"><b>Tap</b> two matching <b>free</b> tiles to pick them. Stuck? Tap Hazel.</p>
     </footer>
   </div>
 
   <div class="ground" id="ground" aria-hidden="true"></div>
+  <div class="gscene" id="gscene" aria-hidden="true"></div>
 
   <div class="toast" id="toast" role="status" hidden></div>
   <div class="sky" id="sky" aria-hidden="true"></div>
@@ -125,12 +126,14 @@
   <script src="../house/js/house-kit.js?v=20261231fixb"></script>
   <script src="../house/js/house-icons.js?v=20261230consd"></script>
   <script src="../house/js/house-clock.js?v=20261230bestb"></script>
-  <script src="js/art.js?v=20261223mole"></script>
+  <script src="../house/js/props.js?v=20261231fixd"></script>
+  <script src="../house/js/props-more.js?v=20261231g1"></script>
+  <script src="js/art.js?v=20261231fixb"></script>
   <script src="js/deal.js?v=2"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
   <script src="js/winsound.js?v=20261224level"></script>
   <script src="js/sound.js?v=20261227wake"></script>
-  <script src="js/game.js?v=20261231tips"></script>
+  <script src="js/game.js?v=20261231fixc"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

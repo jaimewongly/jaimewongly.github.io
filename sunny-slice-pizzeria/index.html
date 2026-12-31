@@ -85,6 +85,14 @@
     /* an iPad held upright on the front door: the pizzeria shows through (Lion, the sign) and the note is a card where
        the buttons go; title.js leaves its own buttons out under it (iPad wave 1, 2026-12-31). Phones: unchanged. */
     #rotate .rot-card { display: contents; }
+    /* phones upright: the same, the card a size smaller (phone menus pass, 2026-12-31) */
+    @media (max-width: 699px), (max-height: 699px) {
+      body.pad-title #rotate { background: rgba(60, 40, 50, .12); justify-content: flex-end; padding-bottom: max(64px, calc(env(safe-area-inset-bottom) + 40px)); box-sizing: border-box; }
+      body.pad-title #rotate .rot-card { display: flex; flex-direction: row; align-items: center; gap: 12px; background: #fffaf3; border: 3px solid #7a4e32; border-radius: 22px;
+        box-shadow: 0 5px 0 #7a4e32; padding: 14px 20px 14px 10px; width: 340px; max-width: calc(100% - 32px); box-sizing: border-box; text-align: left; font-size: 19px; }
+      body.pad-title #rotate .rot-card .phone { flex: none; margin: 0 19px; }
+    }
+    @media (max-height: 699px) and (orientation: portrait) { body.pad-title #rotate { padding-bottom: 22px; } body.pad-title #rotate .rot-card { font-size: 17px; padding-top: 10px; padding-bottom: 10px; } }
     @media (min-width: 700px) and (min-height: 700px) {
       body.pad-title #rotate { background: rgba(60, 40, 50, .12); justify-content: flex-end; padding-bottom: 96px; box-sizing: border-box; }
       body.pad-title #rotate .rot-card { display: flex; flex-direction: row; align-items: center; gap: 30px; background: #fffaf3; border: 4px solid #7a4e32; border-radius: 28px;
@@ -105,7 +113,7 @@
   <script src="js/data.js?v=20261231decor"></script>
   <script src="js/pizza-art.js?v=20261231decorb"></script>
   <script src="js/pizza-cast.js?v=20261231fixd"></script>
-  <script src="js/title.js?v=20261231fix"></script>
+  <script src="js/title.js?v=20261231fixb"></script>
   <script src="js/shop.js?v=20261231decord"></script>
   <script src="js/rush.js?v=20261231decorc"></script>
   <script src="js/main.js?v=20261225turn"></script>

@@ -112,5 +112,10 @@ dialog.sheet h2 { margin: 0 0 8px; text-align: center; font-size: 22px; font-wei
   .hf { --hf-size: 18px; --hf-size-wide: 18px; padding-top: 2px; padding-bottom: 2px; } .hf-tag { display: none; }
   .hud { flex-direction: column; align-items: flex-start; right: auto; max-width: none; margin: 0; top: 8px; }
 }
+/* an iPad on its side (iPad sweep 2026-12-31): the pills sit down the left on the rock, so the trench gets the full height */
+@media (orientation: landscape) and (min-width: 1000px) and (min-height: 700px) {
+  .hud { flex-direction: column; align-items: flex-start; right: auto; max-width: none; margin: 0; top: 16px; left: 20px; gap: 10px; }
+  .pill { font-size: 20px; padding: 4px 14px; } .pill.push .pips i { width: 11px; height: 11px; }
+}
 /* the iPad: the HUD grows with the board */
 @media (min-width: 700px) and (min-height: 900px) { .hud { top: 12px; max-width: 760px; } .pill { font-size: 22px; padding: 4px 16px; } .pill.push .pips i { width: 12px; height: 12px; } .skip-chip { font-size: 22px; padding: 6px 20px; bottom: calc(24px + env(safe-area-inset-bottom)); } }

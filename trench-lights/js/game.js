@@ -114,7 +114,7 @@
     PW = Math.max(1, r.width); PH = Math.max(1, r.height); dpr = Math.min(3, window.devicePixelRatio || 1);
     cv.width = Math.round(PW * dpr); cv.height = Math.round(PH * dpr);
     // the board (from just above the ceiling's edge to the floor) plus 46px for the score pills over the rock
-    const land = PW > PH * 1.3 && PH < 520, HUDPX = land ? 0 : PW >= 700 && PH >= 900 ? 66 : 46, needW = W + 24, needH = BOTTOM + 12;
+    const land = PW > PH * 1.3 && (PH < 520 || PW >= 1000), HUDPX = land ? 0 : PW >= 700 && PH >= 900 ? 66 : 46, needW = W + 24, needH = BOTTOM + 12;
     k = Math.min(PW / needW, (PH - HUDPX) / needH, 2.1);
     const extra = Math.max(0, PH / k - needH - HUDPX / k);
     view = { x0: W / 2 - PW / k / 2, x1: W / 2 + PW / k / 2, y0: -12 - HUDPX / k - extra * 0.42 };

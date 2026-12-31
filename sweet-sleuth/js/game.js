@@ -564,6 +564,9 @@
     say(g.guesses.length || g.cur.some(Boolean) ? `Welcome back! It's ${custName()}, still waiting for my box.` : hello());
   } else newGame();
   if (!save.seenHow) openHow();
+  // the shop's chair rail (phone glow-up G1, 2026-12-31): the cocoa wainscot starts just under the counter's shelf
+  const dado = () => { const c = document.querySelector(".counter"); if (c) document.documentElement.style.setProperty("--dado", Math.round(c.getBoundingClientRect().bottom + 2) + "px"); };
+  dado(); addEventListener("resize", dado); if (document.fonts && document.fonts.ready) document.fonts.ready.then(dado);
   // tests and the smoke robot: serve the right box for the current customer (the win, the rain and the card)
   window.__sleuth = { demoWin() { if (how.open) closeHow(); if (st.done) newGame(); st.cur = st.secret.slice(); serve(); return 1; } };
 })();

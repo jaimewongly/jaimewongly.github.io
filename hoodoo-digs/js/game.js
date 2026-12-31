@@ -61,8 +61,8 @@
   const PAD = window.matchMedia("(min-width: 700px) and (min-height: 700px)");
   function padDig() {
     const de = document.documentElement, W = de.clientWidth, H = de.clientHeight, land = W > H;
-    const on = PAD.matches && !$("menu").hidden;
-    document.body.classList.toggle("hd-pad", on); document.body.classList.toggle("hd-pad-l", on && land);
+    const on = !$("menu").hidden;   // phones too since the phone menus pass (the scene needs room: none on a sideways phone)
+    document.body.classList.toggle("hd-pad", on && PAD.matches); document.body.classList.toggle("hd-pad-l", on && PAD.matches && land);
     let sc = $("padDig");
     if (!on) { if (sc) sc.innerHTML = ""; return; }
     if (!sc) { sc = document.createElement("div"); sc.id = "padDig"; sc.setAttribute("aria-hidden", "true"); $("sky").after(sc); }

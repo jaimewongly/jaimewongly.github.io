@@ -20,7 +20,7 @@ body {
   background-color: #262a5c;
   /* Midnight sky (Jaime's pick): deep indigo with scattered flat sparkles (scenery may use a soft gradient) */
   background-image: var(--sparkles, none), linear-gradient(180deg, #1d2150 0%, #2c3270 60%, #3d3a7e 100%);
-  background-size: 260px 280px, 100% 100%;
+  background-size: 72px 72px, 100% 100%;   /* the treasury's navy damask wall (phone glow-up G1) */
   background-attachment: fixed;
   height: 100vh; height: 100dvh; /* a fixed height, so the board can size itself to the space that is left */
   display: flex; flex-direction: column;
@@ -38,6 +38,11 @@ button { font-family: inherit; color: inherit; }
 body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 30px; pointer-events: none; z-index: 0;
   background: var(--scallops, none) repeat-x left bottom / 80px 30px; }
 .hf, .layout { position: relative; z-index: 1; }
+/* the treasury under the board (phone glow-up G1, 2026-12-31): drawn by game.js under the board on upright screens */
+.treasury { position: fixed; left: 0; right: 0; bottom: 0; z-index: 0; pointer-events: none; display: none; }
+.treasury.on { display: block; }
+.treasury svg { display: block; }
+body.has-treasury::after { display: none; }
 
 /* ---- the house frame, in Sparkle Swap's colours ----------------------------------------------- */
 .hf { --hf-title: var(--accent); --hf-shadow: var(--shadow); --hf-tag: var(--soft); flex: none; }
@@ -116,7 +121,7 @@ body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height
 .cells i { background: var(--cell-a); }
 .gems { overflow: hidden; border-radius: 13px; }
 .gem { position: absolute; left: 0; top: 0; width: var(--cell); height: var(--cell); will-change: transform; pointer-events: none; }
-.gem img { position: absolute; inset: 7%; width: 86%; height: 86%; display: block; pointer-events: none; -webkit-user-drag: none; }
+.gem img { position: absolute; inset: 4%; width: 92%; height: 92%; display: block; pointer-events: none; -webkit-user-drag: none; }
 .gem.sel img { animation: sel-bob 0.9s ease-in-out infinite; }
 .gem.sel::before { content: ""; position: absolute; inset: 3%; border-radius: 30%; border: 3px solid var(--ink); background: #fff6c9; }
 @keyframes sel-bob { 0%, 100% { transform: scale(1.06); } 50% { transform: scale(1.12) translateY(-3%); } }

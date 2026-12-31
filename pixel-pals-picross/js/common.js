@@ -89,14 +89,17 @@ const BACKGROUNDS = [
     // (pass 2): a soft plaster wall with a sunny window, a beam of daylight, a wainscot and a skirting board
     draw(g, w, h) {
       g.fillStyle(0xf3e2c9).fillRect(0, 0, w, h);
-      const rnd = new Phaser.Math.RandomDataGenerator(['studio']);
-      for (let i = 0; i < Math.round(w * h / 1800); i++) {
-        g.fillStyle(rnd.pick([0xf7e9d4, 0xeedac0, 0xf5e5cd]), 0.6);
-        g.fillEllipse(rnd.between(0, w), rnd.between(0, h), rnd.realInRange(10, 34), rnd.realInRange(6, 16));
-      }
-      for (let i = 0; i < Math.round(w * h / 22000); i++) {   // a few hairline plaster cracks
-        const x = rnd.between(0, w), y = rnd.between(0, h), a = rnd.realInRange(8, 16);
-        g.lineStyle(1, 0xe2cba9, 0.8).beginPath().moveTo(x, y).lineTo(x + a * 0.5, y + a * 0.4).lineTo(x + a * 0.6, y + a).strokePath();
+      // (phone glow-up G1, 2026-12-31) a painter's wallpaper: small tonal pixel flowers on a half-drop, a rose
+      // one and a sage one in turn, so the wall above the chair rail reads as papered, not bare plaster
+      const S = 2.2, step = 44;
+      for (let r = 0, yy = 10; yy < h; r++, yy += step * 0.8) {
+        for (let xx = (r % 2 ? step / 2 : 0) + 8; xx < w + step; xx += step) {
+          const rose = ((xx / step | 0) + r) % 2 === 0;
+          g.fillStyle(rose ? 0xf0d3c0 : 0xe4dcbc);
+          g.fillRect(xx - S / 2, yy - S * 1.5, S, S).fillRect(xx - S * 1.5, yy - S / 2, S, S).fillRect(xx + S / 2, yy - S / 2, S, S).fillRect(xx - S / 2, yy + S / 2, S, S);
+          g.fillStyle(0xf8ead4).fillRect(xx - S / 2, yy - S / 2, S, S);
+          g.fillStyle(0xe7d6b6).fillRect(xx + S * 1.6, yy + S * 1.6, S * 0.8, S * 0.8);
+        }
       }
       // the window, high on the wall, with a beam of daylight falling across
       const u = Math.max(0.8, Math.min(1.5, Math.min(w, h) / 390));
@@ -491,6 +494,41 @@ function drawWoodFrame(g, x, y, w, h, t) {
   g.fillStyle(hex(THEME.band)).fillRect(x + t, y + t, w - 2 * t, h - 2 * t);
   g.lineStyle(1.5, WOOD.dark, 1).strokeRect(x + t, y + t, w - 2 * t, h - 2 * t);
   return { x: x + t, y: y + t, w: w - 2 * t, h: h - 2 * t };
+}
+
+// a cloth draped over a picture that's still to find (phone glow-up G1, 2026-12-31): three swags along the bottom
+// showing a strip of blank canvas, fold lines in a darker tone, a light crease on each swag, a brass rod and a tassel
+const DRAPES = [[0xf3c2cc, 0xdc98a8, 0xfbe0e5], [0xbfe3d6, 0x8fc6b3, 0xdff3ec], [0xf8dc9a, 0xdcb466, 0xfdeec6], [0xd6cbef, 0xb0a1d9, 0xebe5f8]];
+function drawDrape(g, x, y, w, h, n) {
+  const [face, fold, lite] = DRAPES[n % DRAPES.length], V = (a, b) => new Phaser.Math.Vector2(a, b);
+  const lw = Math.max(1.2, w * 0.014), base = y + h * 0.7, dip = h * 0.17;
+  g.fillStyle(0xfffaf0).fillRect(x, y, w, h);   // the blank canvas peeking out under the cloth
+  g.lineStyle(1, hex(THEME.grid), 1).lineBetween(x + w * 0.18, y + h * 0.9, x + w * 0.5, y + h * 0.9);
+  const pts = [V(x - 1, y), V(x + w + 1, y)];
+  const N = 36;
+  for (let k = N; k >= 0; k--) {
+    const f = k / N, seg = (f * 3) % 1;
+    pts.push(V(x + w * f + (k === N ? 1 : k === 0 ? -1 : 0), base + dip * Math.sin(Math.PI * seg)));
+  }
+  g.fillStyle(face).fillPoints(pts, true);
+  // folds: from the rod down to where two swags meet, and a light crease down the middle of each swag
+  for (const f of [1 / 3, 2 / 3]) {
+    g.lineStyle(lw, fold, 1).beginPath().moveTo(x + w * (f - 0.04), y + 2).lineTo(x + w * f, base - 1).strokePath();
+  }
+  for (const f of [1 / 6, 1 / 2, 5 / 6]) {
+    g.lineStyle(lw * 1.2, lite, 1).beginPath().moveTo(x + w * (f - 0.02), y + h * 0.12).lineTo(x + w * f, base + dip * 0.7).strokePath();
+  }
+  g.lineStyle(Math.max(1.3, w * 0.016), hex(THEME.cardEdge), 1).strokePoints(pts, true);
+  // the brass rod across the top with a knob at each end, and a tassel in the middle
+  const rh = Math.max(3, h * 0.05);
+  g.fillStyle(GOLD.face).fillRoundedRect(x - 3, y - rh / 2, w + 6, rh, rh / 2);
+  g.lineStyle(1.2, hex(THEME.cardEdge), 1).strokeRoundedRect(x - 3, y - rh / 2, w + 6, rh, rh / 2);
+  for (const kx of [x - 3, x + w + 3]) { g.fillStyle(GOLD.boss).fillCircle(kx, y, rh * 0.75); g.lineStyle(1.1, hex(THEME.cardEdge), 1).strokeCircle(kx, y, rh * 0.75); }
+  const tx = x + w / 2, ty = base + dip * 0.15, tr = Math.max(2.4, w * 0.035);
+  g.lineStyle(1.2, GOLD.dark, 1).lineBetween(tx, y + rh, tx, ty);
+  g.fillStyle(GOLD.face).fillCircle(tx, ty, tr); g.lineStyle(1.1, hex(THEME.cardEdge), 1).strokeCircle(tx, ty, tr);
+  g.fillStyle(GOLD.face).fillTriangle(tx - tr, ty + tr * 0.6, tx + tr, ty + tr * 0.6, tx, ty + tr * 3);
+  g.lineStyle(1.1, hex(THEME.cardEdge), 1).strokeTriangle(tx - tr, ty + tr * 0.6, tx + tr, ty + tr * 0.6, tx, ty + tr * 3);
 }
 
 // a small name plate under a frame: brass for a found picture, cream card for one still to find
