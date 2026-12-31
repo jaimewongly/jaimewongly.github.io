@@ -225,62 +225,49 @@ window.ART = (function () {
     return s;
   }
   // Baba, the black bear (Choo-Choo Circuit's conductor, here without his cap), curled up asleep for the winter on a bed
-  // of moss and dry leaves (keep him dry). Lying on his side, head on his paws at the front, round ears, tan snout.
+  // of moss (keep him dry). Round 3 (2026-12-31): drawn for his silhouette at tile size: lying on his front, head low
+  // at the front with a short snout and round ears, a shoulder hump, the back sloping to a round haunch with the back
+  // foot tucked under, a stub of a tail, and both chunky front paws out in front under his chin. A simple face.
   // look: "" asleep | "splash" woken with a start | "awake" (the win: awake and happy)
   function caterpillar(look = "") {
-    // (2026-12-31 detail pass: a soft nightcap with a bobble, a leaf quilt tucked over him, toe beans, a shaded muzzle,
-    // lashes on his closed eyes and a little "z" bubble)
-    const FUR = "#8983aa", FUR_D = "#6f6992", FUR_L = "#a29dbf", SNOUT = "#d2a77c", SNOUT_D = "#b88d64", EAR = "#c9b3cc";
-    const CAP = "#5b6fb8", BOB = "#fff3dc";
+    const FUR = "#8983aa", FUR_D = "#6f6992", FUR_L = "#a29dbf", SNOUT = "#d2a77c", EAR = "#c9b3cc", PAD = "#5d5779";
     let s = ground1();
-    // the bed: a mound of moss, a couple of dry leaves
-    s += `<path d="M-44 36C-46 25 -32 20 -18 23C-6 18 14 18 28 21C40 20 47 28 43 36Z" fill="#7fae62" ${ol(2.4)}/>`;
-    s += `<path d="M-36 31q4 -3 8 0M30 31q4 -3 8 0" fill="none" stroke="#a6d08a" stroke-width="2" stroke-linecap="round"/>`;
-    s += `<path d="M-34 33l7 -3l4 4l-7 2zM28 33l7 -2l2 5l-7 1z" fill="#d79a52" ${ol(1.4)}/>`;
-    // the body, a round loaf lying behind, a stub of a tail
-    s += `<path d="M-14 26C-26 22 -24 -6 -4 -10C14 -14 38 -6 40 12C42 26 30 30 16 29Z" fill="${FUR}" ${ol(2.6)}/>`;
-    s += `<circle cx="40" cy="8" r="4.4" fill="${FUR}" ${ol(2)}/>`;
-    s += `<path d="M2 -7C14 -11 28 -6 33 2" fill="none" stroke="${FUR_L}" stroke-width="4" stroke-linecap="round"/>`;
-    // the leaf quilt tucked over his back: a big green leaf with its midrib and veins, its edge turned down
-    s += `<path d="M-6 6C4 -4 26 -6 41 8C44 18 38 28 22 30H-4C-10 22 -10 12 -6 6Z" fill="#78b85f" ${ol(2.4)}/>`;
-    s += `<path d="M-4 20C8 12 24 10 40 12" fill="none" stroke="#5e9a4a" stroke-width="2.2" stroke-linecap="round"/>`;
-    s += `<path d="M6 16l-3 -8M16 13l-2 -9M26 12l0 -8M12 15l3 9M22 13l4 10M32 12l4 8" fill="none" stroke="#5e9a4a" stroke-width="1.6" stroke-linecap="round"/>`;
-    s += `<path d="M0 6C10 -1 24 -2 36 6" fill="none" stroke="#a6d68c" stroke-width="2.6" stroke-linecap="round"/>`;
-    // the back paw peeking out under the quilt, with toe beans
-    s += `<ellipse cx="34" cy="27" rx="8" ry="5.4" fill="${FUR}" ${ol(2.2)}/><ellipse cx="36" cy="27.5" rx="3.2" ry="2.4" fill="${EAR}"/><circle cx="31" cy="25" r="1.1" fill="${EAR}"/><circle cx="34" cy="23.6" r="1.1" fill="${EAR}"/>`;
-    // the head at the front, resting low; round ears with pink insides (the right one under the cap)
-    const hx = -20, hy = 8;
-    s += `<circle cx="${hx - 12}" cy="${hy - 14}" r="7.2" fill="${FUR}" ${ol(2.4)}/><circle cx="${hx - 12}" cy="${hy - 14}" r="3.4" fill="${EAR}"/>`;
-    s += `<ellipse cx="${hx}" cy="${hy}" rx="19" ry="17" fill="${FUR}" ${ol(2.6)}/>`;
-    s += `<path d="M${hx - 14} ${hy - 9}Q${hx - 6} ${hy - 15} ${hx + 4} ${hy - 14}" fill="none" stroke="${FUR_L}" stroke-width="3" stroke-linecap="round"/>`;
-    // the nightcap: a soft cone over the top of his head, flopped over his back with a cream bobble
-    s += `<path d="M${hx - 13} ${hy - 9}C${hx - 10} ${hy - 22} ${hx + 6} ${hy - 26} ${hx + 18} ${hy - 22}C${hx + 30} ${hy - 20} ${hx + 36} ${hy - 12} ${hx + 40} ${hy - 4}L${hx + 34} ${hy - 6}C${hx + 30} ${hy - 12} ${hx + 24} ${hy - 14} ${hx + 16} ${hy - 12}C${hx + 6} ${hy - 12} ${hx - 2} ${hy - 9} ${hx - 13} ${hy - 9}Z" fill="${CAP}" ${ol(2.4)}/>`;
-    s += `<path d="M${hx + 2} ${hy - 20}C${hx + 12} ${hy - 24} ${hx + 26} ${hy - 20} ${hx + 34} ${hy - 10}" fill="none" stroke="#7d8fd0" stroke-width="2.6" stroke-linecap="round"/>`;
-    s += `<path d="M${hx - 15} ${hy - 8}Q${hx + 2} ${hy - 15} ${hx + 19} ${hy - 11}" fill="none" stroke="${BOB}" stroke-width="5" stroke-linecap="round"/><path d="M${hx - 15} ${hy - 8}Q${hx + 2} ${hy - 15} ${hx + 19} ${hy - 11}" fill="none" stroke="${O}" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="0.1 30"/>`;
-    s += `<circle cx="${hx + 40}" cy="${hy - 2}" r="5" fill="${BOB}" ${ol(2.2)}/>`;
-    // the muzzle, shaded underneath, a heart-ish nose
-    s += `<ellipse cx="${hx - 2}" cy="${hy + 8}" rx="9.5" ry="7" fill="${SNOUT}" ${ol(2)}/><path d="M${hx - 9} ${hy + 11}Q${hx - 2} ${hy + 16} ${hx + 5} ${hy + 11}" fill="none" stroke="${SNOUT_D}" stroke-width="2.4" stroke-linecap="round"/>`;
-    s += `<path d="M${hx - 6} ${hy + 4}Q${hx - 2} ${hy + 1} ${hx + 2} ${hy + 4}Q${hx} ${hy + 8} ${hx - 2} ${hy + 8}Q${hx - 4} ${hy + 8} ${hx - 6} ${hy + 4}Z" fill="#4a3a44"/><circle cx="${hx - 3.4}" cy="${hy + 3.6}" r="0.9" fill="#f3e6ee"/>`;
-    s += `<ellipse cx="${hx - 13}" cy="${hy + 6}" rx="3.6" ry="2.3" fill="#ffb0c0"/><ellipse cx="${hx + 10}" cy="${hy + 5}" rx="3.6" ry="2.3" fill="#ffb0c0"/>`;
-    // a front paw tucked under the chin, with toe beans
-    s += `<ellipse cx="${hx + 12}" cy="${hy + 17}" rx="10" ry="6.4" fill="${FUR}" ${ol(2.4)}/><path d="M${hx + 8} ${hy + 19}v3M${hx + 13} ${hy + 19}v3" stroke="${FUR_D}" stroke-width="1.8" stroke-linecap="round"/>`;
+    s += `<path d="M-44 36C-46 26 -32 22 -18 24C-6 20 14 20 28 22C40 21 47 28 43 36Z" fill="#7fae62" ${ol(2.4)}/>`;
+    s += `<path d="M-30 33l7 -3l4 4l-7 2zM30 33l7 -2l2 5l-7 1z" fill="#d79a52" ${ol(1.4)}/>`;
+    s += `<g transform="translate(3 -1)">`;
+    // the haunch and the back foot tucked under it
+    s += `<path d="M10 28C6 14 14 2 26 4C38 6 44 18 40 28Z" fill="${FUR_D}" ${ol(2.4)}/>`;
+    s += `<path d="M22 30C20 24 26 22 34 23C40 24 42 29 38 31H24Z" fill="${FUR}" ${ol(2.2)}/>`;
+    // the body: a shoulder hump behind the head, the back sloping down to the rump
+    s += `<path d="M-22 28C-26 12 -16 -8 -2 -13C8 -16 18 -12 26 -6C34 0 41 8 41 18C41 25 38 29 32 29Z" fill="${FUR}" ${ol(2.6)}/>`;
+    s += `<path d="M-12 -6C-6 -11 4 -13 12 -11" fill="none" stroke="${FUR_L}" stroke-width="4" stroke-linecap="round"/>`;
+    s += `<path d="M24 26C20 18 22 10 30 6" fill="none" stroke="${FUR_D}" stroke-width="2.6" stroke-linecap="round"/>`;
+    s += `<circle cx="42" cy="12" r="4" fill="${FUR}" ${ol(2)}/>`;
+    // the two front paws out in front, chunky, toes to the front
+    const paw = (x, y, c) => `<path d="M${x - 12} ${y + 4}C${x - 13} ${y - 3} ${x - 6} ${y - 6} ${x + 3} ${y - 5}C${x + 10} ${y - 4} ${x + 12} ${y + 1} ${x + 10} ${y + 5}Z" fill="${c}" ${ol(2.2)}/>` +
+      `<path d="M${x - 9} ${y + 4.6}v-2.6M${x - 5} ${y + 4.8}v-3M${x - 1} ${y + 4.8}v-2.6" stroke="${PAD}" stroke-width="1.6" stroke-linecap="round"/>`;
+    s += paw(-12, 27, FUR_D) + paw(-26, 29, FUR);
+    // the head at the front, low on the paws: round, with two round ears and a short snout
+    const hx = -24, hy = 8;
+    s += `<circle cx="${hx + 9}" cy="${hy - 12}" r="5.6" fill="${FUR_D}" ${ol(2.2)}/>`;
+    s += `<circle cx="${hx - 4}" cy="${hy - 13}" r="6.4" fill="${FUR}" ${ol(2.4)}/><circle cx="${hx - 4}" cy="${hy - 13}" r="3" fill="${EAR}"/>`;
+    s += `<ellipse cx="${hx}" cy="${hy}" rx="15" ry="13.5" fill="${FUR}" ${ol(2.6)}/>`;
+    s += `<path d="M${hx - 13} ${hy + 4}C${hx - 18} ${hy + 4} ${hx - 21} ${hy + 8} ${hx - 19} ${hy + 12}C${hx - 16} ${hy + 15} ${hx - 8} ${hy + 15} ${hx - 4} ${hy + 12}Z" fill="${SNOUT}" ${ol(2.2)}/>`;
+    s += `<ellipse cx="${hx - 19}" cy="${hy + 7.5}" rx="3" ry="2.4" fill="#4a3a44"/>`;
     if (look === "splash") {
-      s += `<ellipse cx="${hx - 7}" cy="${hy - 4}" rx="3.4" ry="4.6" fill="#fffaf2" ${ol(1.6)}/><ellipse cx="${hx + 5}" cy="${hy - 4}" rx="3.4" ry="4.6" fill="#fffaf2" ${ol(1.6)}/>`;
-      s += `<circle cx="${hx - 7}" cy="${hy - 3.4}" r="1.7" fill="#4a2f1c"/><circle cx="${hx + 5}" cy="${hy - 3.4}" r="1.7" fill="#4a2f1c"/>`;
-      s += `<ellipse cx="${hx - 2}" cy="${hy + 13.4}" rx="2" ry="1.6" fill="#4a2f1c"/>`;
-      s += splash(hx - 2, hy - 20);
+      s += `<circle cx="${hx - 4}" cy="${hy - 2}" r="3.6" fill="#fffaf2" ${ol(1.6)}/><circle cx="${hx - 4.6}" cy="${hy - 1.6}" r="1.6" fill="#4a2f1c"/>`;
+      s += splash(hx + 2, hy - 20);
     } else if (look === "awake") {
-      s += `<ellipse cx="${hx - 7}" cy="${hy - 3}" rx="2.4" ry="3.6" fill="#4a2f1c"/><ellipse cx="${hx + 5}" cy="${hy - 3}" rx="2.4" ry="3.6" fill="#4a2f1c"/><circle cx="${hx - 6.2}" cy="${hy - 4.4}" r="0.9" fill="#fffaf3"/><circle cx="${hx + 5.8}" cy="${hy - 4.4}" r="0.9" fill="#fffaf3"/>`;
-      s += `<path d="M${hx - 5} ${hy + 13}Q${hx - 2} ${hy + 16} ${hx + 1} ${hy + 13}" fill="none" stroke="#4a2f1c" stroke-width="1.8" stroke-linecap="round"/>`;
-    } else {   // asleep: closed eyes with lashes, and a little "z" bubble drifting up
-      s += `<path d="M${hx - 11} ${hy - 4}Q${hx - 7} ${hy - 1} ${hx - 3} ${hy - 4}M${hx + 1} ${hy - 4}Q${hx + 5} ${hy - 1} ${hx + 9} ${hy - 4}" fill="none" stroke="#4a2f1c" stroke-width="2.2" stroke-linecap="round"/>`;
-      s += `<path d="M${hx - 11} ${hy - 4}l-2 1.4M${hx + 9} ${hy - 4}l2 1.4" stroke="#4a2f1c" stroke-width="1.5" stroke-linecap="round"/>`;
-      s += `<g class="zz"><circle cx="${hx + 24}" cy="${hy - 34}" r="9.5" fill="#e6ecfa" ${ol(2)}/><circle cx="${hx + 14}" cy="${hy - 24}" r="2.6" fill="#e6ecfa" ${ol(1.4)}/>` +
-        `<path d="M${hx + 20} ${hy - 38}h7l-7 7h7" fill="none" stroke="#4a5c9e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+      s += `<ellipse cx="${hx - 4}" cy="${hy - 2}" rx="2.2" ry="3" fill="#4a2f1c"/><path d="M${hx - 14} ${hy + 13}q3 2 6 0" fill="none" stroke="#4a2f1c" stroke-width="1.6" stroke-linecap="round"/>`;
+      s += `<ellipse cx="${hx + 4}" cy="${hy + 4}" rx="3.2" ry="2" fill="#ffb0c0"/>`;
+    } else {
+      s += `<path d="M${hx - 8} ${hy - 2}Q${hx - 4} ${hy + 1.4} ${hx} ${hy - 2}" fill="none" stroke="#4a2f1c" stroke-width="2.2" stroke-linecap="round"/>`;
+      s += `<ellipse cx="${hx + 4}" cy="${hy + 4}" rx="3.2" ry="2" fill="#ffb0c0"/>`;
     }
+    s += `</g>`;
+    if (!look) s += `<g class="zz"><path d="M-2 -40h7l-7 7h7M8 -30h5l-5 5h5" fill="none" stroke="#e6eaf6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
     return s;
   }
-
   // splash drops flying up off something that got wet
   function splash(x, y) {
     return [[-16, -14, 0.7, -30], [14, -16, 0.65, 30], [-24, 0, 0.5, -60], [22, -2, 0.5, 60]].map(([dx, dy, k, rot]) => drop(x + dx, y + dy, k, rot)).join("");
