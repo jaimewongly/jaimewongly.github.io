@@ -331,16 +331,16 @@ window.ARCADE_GAMES = [
   // finds go in the shared plant book plants.found (house/js/plant-reward.js; the old sliding-vines.found is merged in).
   { id: "sliding-vines", name: "Sliding Vines", url: "/sliding-vines/", img: "img/sliding-vines.jpg", saves: ["sliding-vines"], blurb: "Slide the letter vines up and down the garden trellis until every row across spells a word.", color: "#cfe0b8", tags: ["puzzle"],
     read: (s) => { const d = s.json("sliding-vines-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
-      const n = st.reduce((a, x) => a + (x.solved | 0), 0), c = st.reduce((a, x) => a + (x.clean | 0), 0);
-      return { stats: [n && `${n} solved`, c && `${c} with no hints`], cont: s.vals(d.games).some((g) => g && !g.solved && (g.moves | 0) > 0) }; } },
+      const n = st.reduce((a, x) => a + (x.solved | 0), 0);
+      return { stats: [n && `${n} solved`], cont: s.vals(d.games).some((g) => g && !g.solved && (g.moves | 0) > 0) }; } },
   // WORD SQUARE GARDEN (2026-12-30): plant the letter seeds in a garden bed so every row across and every column down is a
   // word (Easy 3x3, Medium 4x4, Hard 5x5 with little box hedges in the corners). Endless, one answer each. Saves in
   // word-square-v1: stats = { <diff>: { solved, clean } }, games = the bed in play per difficulty; the plants it
   // finds go in the shared plant book plants.found (house/js/plant-reward.js; the old word-square.found is merged in).
   { id: "word-square", name: "Word Square Garden", url: "/word-square/", img: "img/word-square.jpg", saves: ["word-square"], blurb: "Plant the letter seeds in the garden bed so every row across and every column down spells a word.", color: "#eac2b3", tags: ["puzzle"],
     read: (s) => { const d = s.json("word-square-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
-      const n = st.reduce((a, x) => a + (x.solved | 0), 0), c = st.reduce((a, x) => a + (x.clean | 0), 0);
-      return { stats: [n && `${n} solved`, c && `${c} with no hints`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.place) && g.place.some((t) => t >= 0)) }; } },
+      const n = st.reduce((a, x) => a + (x.solved | 0), 0);
+      return { stats: [n && `${n} solved`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.place) && g.place.some((t) => t >= 0)) }; } },
   // GARDEN STRANDS (2026-12-30): a plot of letters and a theme on its seed packet; trace the theme words snaking through
   // the grid (every letter used once), and the one long spanning word from side to side. Endless (Easy 5x6, Medium 6x7,
   // Hard 6x8). Saves in garden-strands.v1: grown = { easy: n, medium: n, hard: n } (plots finished), games = the plot in
@@ -416,8 +416,7 @@ window.ARCADE_GAMES = [
     read(s) {
       const d = s.json("sunnyslice.rush");
       if (!d) return;
-      const stars = s.vals(d.dayStars).reduce((a, b) => a + b, 0);
-      return { stats: [stars && `★ ${stars}`, d.served && `${d.served} served`] };
+      return { stats: [d.served && `${d.served} served`] };
     },
   },
   {
@@ -514,8 +513,8 @@ window.ARCADE_GAMES = [
   // stats = { "<size>-<diff>": { solved, clean } } (clean = no hints), games = the garden in play for each size and difficulty.
   { id: "rain-garden", name: "Rain Garden", url: "/rain-garden/", img: "img/rain-garden.jpg", saves: ["rain-garden-"], blurb: "Set down the watering cans, follow the water downhill, and give every flower bed exactly the drops it needs.", color: "#c0d8e8", tags: ["puzzle"],
     read: (s) => { const d = s.json("rain-garden-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
-      const n = st.reduce((a, x) => a + (x.solved | 0), 0), c = st.reduce((a, x) => a + (x.clean | 0), 0);
-      return { stats: [n && `${n} garden${n === 1 ? "" : "s"} grown`, c && `${c} without hints`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.cans) && g.cans.length > 0) }; } },
+      const n = st.reduce((a, x) => a + (x.solved | 0), 0);
+      return { stats: [n && `${n} garden${n === 1 ? "" : "s"} grown`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.cans) && g.cans.length > 0) }; } },
   // RAINDROP RUN (2026-12-29): set leaves, gutters, splitters and buckets from the tray into the garden (they never turn),
   // then let it rain: every flower wants exactly one stream, and the lanterns and caterpillars must stay dry. Endless.
   // Saves in raindrop-run-v1: stats = { "<size>-<diff>": { solved, perfect } } (perfect = on the first rain; no longer
@@ -573,8 +572,8 @@ window.ARCADE_GAMES = [
   // { solved, perfect } } (perfect = in the fewest presses), games = the orrery in play for each size and difficulty.
   { id: "orbit-cipher", name: "Orbit Cipher", url: "/orbit-cipher/", img: "img/orbit-cipher.jpg", saves: ["orbit-cipher-"], blurb: "Pull the brass levers to turn the painted rings, and line every planet up with its silhouette.", color: "#c9d5e8", tags: ["puzzle"],
     read: (s) => { const d = s.json("orbit-cipher-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
-      const n = st.reduce((a, x) => a + (x.solved | 0), 0), p = st.reduce((a, x) => a + (x.perfect | 0), 0);
-      return { stats: [n && `${n} solved`, p && `${p} perfect`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.presses) && g.presses.length > 0) }; } },
+      const n = st.reduce((a, x) => a + (x.solved | 0), 0);
+      return { stats: [n && `${n} solved`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.presses) && g.presses.length > 0) }; } },
   // STAINED GLASS (2026-12-28): turn mirrors to send sunlight through coloured panes and light every lantern. Endless.
   // Saves in stained-glass-v1: gallery = finished windows, games = the board in play for each size and difficulty.
   { id: "stained-glass", name: "Stained Glass", url: "/stained-glass/", img: "img/stained-glass.jpg", saves: ["stained-glass-"], blurb: "Turn the mirrors, mix the light, and light every lantern in a garden window.", color: "#c8cfea", tags: ["puzzle"],
@@ -860,8 +859,8 @@ window.ARCADE_GAMES = [
   // its plants go in the shared plant book plants.found (house/js/plant-reward.js).
   { id: "hanagrams", name: "Hanagrams", url: "/hanagrams/", img: "img/hanagrams.jpg", saves: ["hanagrams"], blurb: "Swap the mixed-up letters of a flower of crossing words until every word is right and it blooms.", color: "#cdddb0", tags: ["puzzle"],
     read: (s) => { const d = s.json("hanagrams-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
-      const n = st.reduce((a, x) => a + (x.bloomed | 0), 0), f = st.reduce((a, x) => a + (x.perfect | 0), 0);
-      return { stats: [n && `${n} flower${n === 1 ? "" : "s"} bloomed`, f && `${f} perfect`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.path) && g.path.length > 0) }; } },
+      const n = st.reduce((a, x) => a + (x.bloomed | 0), 0);
+      return { stats: [n && `${n} flower${n === 1 ? "" : "s"} bloomed`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.path) && g.path.length > 0) }; } },
   { id: "hive-five", name: "Hive Five", url: "/hive-five/", img: "img/hive-five.jpg", saves: ["hivefive."], blurb: "Guess the hidden word in six tries, and help a little bee fill the honeycomb.", color: "#f7e3a1", tags: ["puzzle", "cozy"],
     read: (s) => { const d = s.json("hivefive.v1"), f = d && d.found && typeof d.found === "object" ? s.vals(d.found).reduce((a, b) => a + (+b || 0), 0) : 0;
       return { stats: [f && `${f} word${f === 1 ? "" : "s"} found`], cont: !!(d && d.game && !d.game.done && Array.isArray(d.game.guesses) && d.game.guesses.length) }; } },
@@ -941,8 +940,8 @@ window.ARCADE_GAMES = [
   // in play for each difficulty.
   { id: "just-a-splash", name: "Just a Splash", url: "/just-a-splash/", img: "img/just-a-splash.jpg", saves: ["just-a-splash-"], blurb: "Fill, pour and tip out unmarked jugs to serve exactly what each friend orders at the tea shop counter.", color: "#c1e3b5", tags: ["puzzle"],
     read: (s) => { const d = s.json("just-a-splash-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
-      const n = st.reduce((a, x) => a + (x.served | 0), 0), f = st.reduce((a, x) => a + (x.fewest | 0), 0);
-      return { stats: [n && `${n} served`, f && `${f} in the fewest pours`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.path) && g.path.length > 0) }; } },
+      const n = st.reduce((a, x) => a + (x.served | 0), 0);
+      return { stats: [n && `${n} served`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.path) && g.path.length > 0) }; } },
   { id: "the-usual", name: "The Usual, Please", url: "/the-usual/", img: "img/the-usual.jpg", saves: ["theusual."], blurb: "Find each friend's favourite tea tin on Rosie's shelf of look-alikes, then scoop, pour and steep.", color: "#f2dea6", tags: ["puzzle", "cozy"],
     read: (s) => { const d = s.json("theusual.v1"), n = d && typeof d.served === "number" && d.served > 0 ? Math.floor(d.served) : 0, r = d && d.runs && typeof d.runs === "object" ? d.runs : {};
       return { stats: [n && `${n} cup${n === 1 ? "" : "s"} served`], cont: [r.shop, r.day, r.slow].some((x) => x && typeof x === "object" && x.i % 8 > 0) }; } },

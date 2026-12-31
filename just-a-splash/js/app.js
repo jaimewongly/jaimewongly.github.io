@@ -551,16 +551,16 @@
     sel = { t: "jug", i }; restAll();
     drawMarks(ring);
     Sfx.hint();
-    tip(`Hint: ${say}. ${sol.length === 1 ? "That serves it!" : `${sol.length} pours to go.`}`, 6000);
+    tip(`Hint: ${say}.${sol.length === 1 ? " That serves it!" : ""}`, 6000);
     updateStatus(); persist();
   }
 
   /* ---------- status ---------- */
   function updateStatus() {
     const p = P();
-    // the order itself is on each friend's speech bubble, so the strip keeps to the pours (room for the clock)
-    HOUSE_STATUS.chip($("order-read"), [["Pours", game.path.length], ["Fewest", p.par]]);
-    $("order-read").setAttribute("aria-label", `The order: ${p.orders.map(cups).join(" and ")} of ${DRINK[p.drink].name}. Pours ${game.path.length}, fewest ${p.par}`);
+    // the strip just says the order (no pour counting: Jaime's call, 2026-12-30), with room for the clock
+    HOUSE_STATUS.chip($("order-read"), [["Order", p.orders.map(cups).join(" + ")]]);
+    $("order-read").setAttribute("aria-label", `The order: ${p.orders.map(cups).join(" and ")} of ${DRINK[p.drink].name}`);
     syncButtons();
   }
   function syncButtons() {
@@ -607,7 +607,7 @@
     const p = P(), n = game.path.length;
     game.solved = true;
     const s = store.stats[p.diff] || (store.stats[p.diff] = { served: 0, fewest: 0 });
-    s.served++; if (n <= p.par) s.fewest++;
+    s.served++;   // s.fewest is no longer counted (old saves keep theirs, nothing reads it)
     game.t = clock.stop();
     if (game.t > 0 && !(store.bestTimes[game.key] <= game.t)) store.bestTimes[game.key] = game.t;
     clock.best = store.bestTimes[game.key] || null;
@@ -751,8 +751,8 @@
     $("win-thumb").innerHTML = ART.thumb(p.drink);
     $("win-title").textContent = p.orders.length === 2 ? "Both orders served!" : "Order served!";
     const what = p.orders.length === 2 ? `${p.orders[0]} and ${cups(p.orders[1])}` : cups(p.orders[0]);
-    $("win-info").textContent = `${what} of ${D.name} in ${n} ${n === 1 ? "pour" : "pours"}` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : "");
-    $("win-best").textContent = n <= p.par ? `Fewest possible: ${p.par} pours. You matched it!` : n === p.par + 1 ? `Fewest possible: ${p.par} pours. Just one over!` : `Fewest possible: ${p.par} pours, if you'd like to look for a shorter way.`;
+    $("win-info").textContent = `${what} of ${D.name}, poured just right.`;
+    $("win-best").textContent = p.orders.length === 2 ? "Two happy friends at the counter." : "A happy friend at the counter.";
   }
   function cardOverBoard() {
     const card = $("win-modal").querySelector(".win-card");
@@ -805,7 +805,7 @@
     () => ({ pic: examplePic(0, 4),
       text: "A pour stops when the other jug is <b>full</b> or this one is <b>empty</b>. Here's how <b>5 and 3 make 4</b>: fill, pour, tip out, pour..." }),
     () => ({ pic: examplePic(4, 6),
-      text: "...then fill the 5 again: the 3 takes just <b>1 more</b>, and <b>4 cups</b> are left. <b>Fewest</b> shows the fewest pours there are; <b>Undo</b> is free and <b>Hint</b> shows the next pour." }),
+      text: "...then fill the 5 again: the 3 takes just <b>1 more</b>, and <b>4 cups</b> are left. <b>Undo</b> is free and <b>Hint</b> shows the next pour." }),
     () => ({ pic: sv("0 0 440 360", `<g transform="translate(140 52)">${ART.bubble(0, 0, 4, "lemonade", true, 0)}</g><g transform="translate(300 52)">${ART.bubble(0, 0, 2, "lemonade", true, 0)}</g>` + jugPic([["pitcher", 7, 4, 80], ["jar", 5, 0, 220], ["mug", 3, 2, 360]], 300, "lemonade")),
       text: "On <b>Master</b>, two friends order at once: make <b>both amounts</b> in two different jugs, at the same time." }),
   ];

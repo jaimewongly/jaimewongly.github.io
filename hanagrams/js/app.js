@@ -303,7 +303,7 @@
     const p = P(), used = game.path.length;
     game.solved = true;
     const s = store.stats[p.diff] || (store.stats[p.diff] = { bloomed: 0, perfect: 0 });
-    s.bloomed++; if (used <= p.min) s.perfect++;
+    s.bloomed++;   // (s.perfect is no longer counted or shown; old saves keep theirs)
     persist();
     pending = { used, plant: findPlant() };
   }
@@ -460,7 +460,7 @@
     $("win-thumb").innerHTML = art ? art : `<svg viewBox="-30 -30 60 60">${ART.blossom(0, 0, 26, 0, { lw: 2 })}</svg>`;
     $("win-title").textContent = "In full bloom!";
     $("win-info").textContent = `${p.words.length} words in ${used} ${used === 1 ? "swap" : "swaps"}` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : "");
-    $("win-best").textContent = used <= p.min ? `Fewest possible: ${p.min}. A perfect bloom!` : used === p.min + 1 ? `Fewest possible: ${p.min}. Just one over!` : `Fewest possible: ${p.min} swaps.`;
+    $("win-best").textContent = "Every letter is home.";
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
     $("win-found").innerHTML = plant && plant.name ? `${plant.fresh ? "A new plant:" : "An old favourite:"} <b class="plant-name">${esc(plant.name)}</b><br><small>${esc(plant.line)}</small>` : "";
     $("win-found").hidden = !(plant && plant.name);
@@ -493,7 +493,7 @@
     () => ({ pic: sv("-20 -20 560 160", word("patlo", "gygyn", 0)) + `<div class="key"><span>${sv("-8 -8 116 124", ART.tile(100, "", "g", { marks: marksOn() }))} right spot</span><span>${sv("-8 -8 116 124", ART.tile(100, "", "y", { marks: marksOn() }))} in this word, wrong spot</span><span>${sv("-8 -8 116 124", ART.tile(100, "", "n"))} not in this word</span></div>`,
       text: "Here the word is PETAL. <b>Green</b> letters are home and stay put. A <b>gold</b> letter belongs in a word through its tile, just somewhere else. Where two words cross, it can be either one." }),
     () => ({ pic: sv("0 0 300 150", `<g transform="translate(40 18) scale(1.2)">${ART.sapling(3, 6)}</g><text x="170" y="70" font-family="Fredoka, sans-serif" font-size="26" font-weight="600" fill="#5a3a26">Swaps left</text><text x="210" y="112" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="40" font-weight="700" fill="#5a3a26">9</text>`),
-      text: "Finish within your <b>swaps</b> (a perfect bloom uses the fewest). Run out and you can keep going. <b>Undo</b> is free, and <b>Hint</b> makes one good swap for you." }),
+      text: "Try to finish within your <b>swaps</b>. Run out and you can keep going. <b>Undo</b> is free, and <b>Hint</b> makes one good swap for you." }),
     () => ({ pic: sv("-34 -34 68 68", ART.blossom(0, 0, 28, 0, { lw: 2.2 })),
       text: "Every flower you bloom finds a new <b>plant</b> for the museum <b>Conservatory</b>, mostly flowers and blossoms. All five plant games fill the same 100. Easy, Medium or Hard: a bigger flower, fewer spare swaps.<br><span class=\"ded\">For B, who loves a crossword.</span>" }),
   ];

@@ -6,7 +6,7 @@
 
   const SAVE_KEY = "fours-company-progress-v1";
   const SOUND_KEY = "fours-company-sound";
-  const MAX_MISTAKES = 4;
+  const MAX_MISTAKES = 6;   // was 4; more chances (Jaime, 2026-12-30: "sometimes I run out entirely")
   const LEVEL_NAMES = ["Amber", "Sage", "Blue", "Rose"];
   const LEVEL_EMOJI = ["🟧", "🟩", "🟦", "🟥"];
 
@@ -451,7 +451,7 @@
     });
   }
 
-  // the mistakes left are candle-lamps (glow-up 2026-12-25): all four always stand in a row, the lit ones are the
+  // the mistakes left are candle-lamps (glow-up 2026-12-25): all six always stand in a row, the lit ones are the
   // mistakes you have left, and a wrong guess blows the last lit one out with a little puff of smoke
   const LAMP = '<svg class="lamp" viewBox="0 0 20 28"><circle class="hl" cx="10" cy="10" r="9.5" fill="#ffe08a" opacity=".55"/>' +
     '<path class="sm" d="M10 6 C8 4 12 2 10 0" fill="none" stroke="#b9a99a" stroke-width="1.4" stroke-linecap="round"/>' +
@@ -792,7 +792,9 @@
     const st = current.state;
     const won = st.result === "won";
     const messages = [["Perfect! Not a single slip!", "star"], ["Brilliant!", "party"], ["Great job!", "balloon"], ["Phew, you did it!", "heart"], ["Down to the wire!", "sparkle"]].map(([m, i]) => m + " " + HOUSE_ICONS.svg(i));
-    els.endTitle.innerHTML = won ? messages[Math.min(st.mistakes, 4)] : "So close!";
+    // graded titles stay (Jaime likes them), spread over the six lamps: 0, 1, 2-3, 4, 5 (the last lamp)
+    const grade = st.mistakes <= 0 ? 0 : st.mistakes === 1 ? 1 : st.mistakes <= 3 ? 2 : st.mistakes === 4 ? 3 : 4;
+    els.endTitle.innerHTML = won ? messages[grade] : "So close!";
     els.endText.textContent = won
       ? `You found all four groups with ${st.mistakes === 0 ? "no" : st.mistakes} mistake${st.mistakes === 1 ? "" : "s"}.`
       : "Out of hearts this time. Want another go?";
