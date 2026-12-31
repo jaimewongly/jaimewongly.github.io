@@ -10,6 +10,8 @@ Checks, on the real town page at phone size:
   - a postcard only comes from a place she has played, and is about one mail in six (over many draws);
   - a card on the board is the friend's envelope; it opens, "Open the card" shows the inside, it files into the mailbox;
   - a postcard is pinned picture side up, turns over (and back), and the mailbox marks both kinds;
+  - the loop: nothing repeats until every piece of its kind has come; then from the beginning (cards season by season),
+    saved in cozy.letters.v1; an older save still works; postcards are addressed to the town mailbox;
   - no page errors, and the words never spill out of a postcard's back.
 Exit 1 on any failure."""
 import argparse, functools, http.server, json, os, sys, threading, time
@@ -108,6 +110,54 @@ def main():
               const w = host.querySelector('.lc-pwords').getBoundingClientRect(), c = host.querySelector('.lc-pb').getBoundingClientRect(); if (w.bottom > c.bottom - 10) out.push(p.id + ' ' + Math.round(w.bottom - c.bottom)); });
             host.remove(); return JSON.stringify(out); })()"""))
         ok(not over, f"every postcard's words fit at 360px {over}")
+        # the loop (js/letters-loop.js): nothing repeats until every piece of its kind has come; then from the beginning
+        b.cmd("Page.navigate", url=f"{base}/arcade/town.html?season=winter&time=day"); wait("window.COZY_LETTERS && window.LETTERS_LOOP")
+        loop = json.loads(js("""(() => { const S = COZY_LETTERS.state(), LC = LETTERS_CARDS, D = COZY_LETTERS.data, out = {}, t0 = Date.now() - 400 * 864e5;
+            const fresh = () => { S.wait = null; S.next = 0; };
+            localStorage.setItem('arcade.played', '{}');   // no postcards in the way
+            // a season with a card still unseen: that card, never a repeat
+            const xm = LC.cards.filter((c) => c.s === LC.season()), key = LC.seasonKey();
+            S.sent = { 'baba-rain-book': t0 }; delete S.loop; xm.slice(1).forEach((c, i) => { S.sent[c.id] = t0 + i * 1000; });
+            fresh(); S.cardSeason = null; COZY_LETTERS.check(); out.unseen = S.wait && S.wait.id === xm[0].id;
+            // every card of the season seen: they come again, oldest first, one round through and then the next
+            const order = []; for (let i = 0; i < xm.length + 1; i++) { fresh(); S.cardSeason = null; COZY_LETTERS.check(); order.push(S.wait && S.wait.id); }
+            out.order = order; out.round = S.loop && S.loop['card:' + LC.season()] && S.loop['card:' + LC.season()].n;
+            out.oneASeason = (() => { fresh(); COZY_LETTERS.check(); return !S.wait || COZY_LETTERS.kindOf(S.wait) !== 'card'; })();
+            // other seasons never loop because this one did
+            out.otherSeasons = Object.keys(S.loop).every((g) => g === 'card:' + LC.season());
+            // letters: one never-sent letter left, so it is the only one that may come (over many draws)
+            S.cardSeason = key; const plain = D.L.filter((l) => l.k === 'own'), last = plain[plain.length - 1];
+            S.sent = {}; D.L.forEach((l, i) => { if (l !== last) S.sent[l.id] = t0 + i * 1000; }); LC.list.forEach((l) => { S.sent[l.id] = t0; }); delete S.loop;
+            let bad = 0; for (let i = 0; i < 200; i++) { fresh(); COZY_LETTERS.check(); if (S.wait && S.wait.id !== last.id) bad++; if (S.wait) { delete S.sent[last.id]; } }
+            out.lettersNoRepeat = bad;
+            // every letter seen: the letters loop, the oldest one that fits first, and no letter twice in a round
+            S.sent[last.id] = Date.now(); delete S.loop; const got = [];
+            for (let i = 0; i < 40; i++) { fresh(); COZY_LETTERS.check(); if (S.wait) got.push(S.wait.id); }
+            const fits = D.L.filter((l) => COZY_LETTERS.eligible(l.id)).sort((a, b) => S.sent[a.id] - S.sent[b.id]);
+            out.letterFirst = got[0] === (fits[0] && fits[0].id); out.letterDupes = got.length - new Set(got).size; out.letterCount = got.length;
+            // postcards: all seen, so they may come again, still only from places she has played
+            localStorage.setItem('arcade.played', JSON.stringify({ racer: Date.now() })); delete S.loop; let posts = 0, wrong = 0;
+            for (let i = 0; i < 400; i++) { fresh(); COZY_LETTERS.check(); if (S.wait && COZY_LETTERS.kindOf(S.wait) === 'post') { posts++; if (!LC.BY[S.wait.id].g || LC.BY[S.wait.id].g.indexOf('racer') < 0) wrong++; } }
+            out.posts = posts; out.postWrong = wrong;
+            // the loop is saved with the letters
+            out.saved = !!(JSON.parse(localStorage.getItem('cozy.letters.v1')).loop || {}).post;
+            return JSON.stringify(out); })()""", 60))
+        ok(loop["unseen"], "a season's unseen card comes before any repeat")
+        xm_ids = json.loads(js("JSON.stringify(LETTERS_CARDS.cards.filter((c) => c.s === LETTERS_CARDS.season()).map((c) => c.id))"))
+        want = xm_ids[1:] + xm_ids[:1]   # the unseen one came last, so it repeats last
+        ok(loop["order"][:len(xm_ids)] == want and loop["order"][-1] == want[0] and loop["round"] == 2, f"a season's cards loop from the beginning ({loop['order']}, round {loop['round']})")
+        ok(loop["oneASeason"] and loop["otherSeasons"], "still one card a season, and each season loops on its own")
+        ok(loop["lettersNoRepeat"] == 0, f"no letter repeats while one is still unseen ({loop['lettersNoRepeat']})")
+        ok(loop["letterFirst"] and loop["letterDupes"] == 0 and loop["letterCount"] > 10, f"letters loop oldest first, none twice in a round ({loop})")
+        ok(loop["posts"] > 10 and loop["postWrong"] == 0, f"postcards loop, only from played places ({loop['posts']}, {loop['postWrong']})")
+        ok(loop["saved"], "the loop is kept in cozy.letters.v1")
+        # an older save (no sent, no loop; or a broken loop) still works
+        old = js("""(() => { localStorage.setItem('cozy.letters.v1', JSON.stringify({ v: 1, next: 0, wait: null, read: [], loop: 'x' })); return 1; })()""")
+        b.cmd("Page.navigate", url=f"{base}/arcade/town.html?season=winter&time=day"); wait("window.COZY_LETTERS")
+        ok(js("!!COZY_LETTERS.state().wait && typeof COZY_LETTERS.state().loop === 'object'"), "an older save still gets its mail")
+        # the town's postcards are addressed to the mailbox (option B)
+        js("COZY_LETTERS.deliver('post-moon'); document.getElementById('sq-letter').click(); 1")
+        ok(wait("!!document.querySelector('.lc-pb svg')", 250) and js("document.querySelector('.lc-pb svg').textContent.indexOf('To the mailbox') >= 0"), "a postcard's back is addressed to the town mailbox")
         errs = [e["params"]["exceptionDetails"].get("exception", {}).get("description", "error")[:200] for e in b.take_events() if e.get("method") == "Runtime.exceptionThrown"]
         ok(not errs, f"no page errors {errs}")
     finally:

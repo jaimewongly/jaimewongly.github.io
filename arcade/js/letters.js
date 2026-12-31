@@ -37,6 +37,12 @@
   const BY = {}; D.L.forEach((l) => { BY[l.id] = l; });
   const LC = window.LETTERS_CARDS;   // seasonal cards and postcards (js/letters-cards.js); the letters work without it
   if (LC) LC.list.forEach((l) => { BY[l.id] = l; });
+  // mail that loops once she has had every piece of its kind (js/letters-loop.js); without it, nothing ever repeats
+  const LP = window.LETTERS_LOOP, POOL = D.L.concat(LC ? LC.list : []);
+  const unsent = (l) => LP ? LP.fresh(S, l, LP.items(POOL, l)) : !S.sent[l.id];
+  const firstOf = (list) => (LP && LP.oldest(S, list)) || null;   // all repeats: from the beginning, oldest first
+  // the pieces of list that may come now (ok: it fits); when none is fresh, maybe the next round of a looping kind
+  const canSend = (list, ok) => { const c = list.filter((l) => unsent(l) && ok(l)); return c.length || !LP ? c : LP.renew(S, list.filter(ok), POOL); };
   const kindOf = (rec) => { const l = rec && BY[rec.id]; return l && (l.k === "card" || l.k === "post") ? l.k : null; };
   const NAME = (f) => A.F[f].name;
   const G = window.COZY_GIFTS, GA = window.COZY_GIFT_ART || {};
@@ -95,21 +101,24 @@
   }
   function pick(now) {
     const recent = S.read.slice(-2).map((r) => r.f);
-    // a letter is never sent twice (Jaime, 2026-12-30: a repeat breaks the spell). When every letter that fits now has
-    // been sent, nothing comes: the flag stays down, no message. New letters arrive with later updates.
+    // a letter is never sent twice (Jaime, 2026-12-30: a repeat breaks the spell) until she has had EVERY piece of its
+    // kind: then that kind may loop from the beginning (js/letters-loop.js; seasonal cards loop season by season). When
+    // nothing that fits now is left, nothing comes: the flag stays down, no message.
     if (LC) {
       // the season's card is the first mail of a new season (one card a season, when one is left to send)
-      const cards = LC.cards.filter((l) => !S.sent[l.id] && eligible(l, now));
-      if (cards.length) return cards[Math.floor(Math.random() * cards.length)];
+      const cards = canSend(LC.cards, (l) => eligible(l, now));
+      if (cards.length) return firstOf(cards) || cards[Math.floor(Math.random() * cards.length)];
       // a postcard: about one piece of mail in six, from a place she has played, not from the last two writers if it can help it
-      const posts = LC.posts.filter((l) => !S.sent[l.id] && eligible(l, now));
+      const posts = canSend(LC.posts, (l) => eligible(l, now));
       if (posts.length && Math.random() < 1 / 6) {
+        const again = firstOf(posts); if (again) return again;
         const fresh = posts.filter((l) => recent.indexOf(l.f) < 0), from = fresh.length ? fresh : posts;
         return from[Math.floor(Math.random() * from.length)];
       }
     }
-    const all = D.L.filter((l) => !S.sent[l.id] && eligible(l, now));
+    const all = canSend(D.L, (l) => eligible(l, now));
     if (!all.length) return null;
+    const again = firstOf(all); if (again) return again;
     let pool = all.filter((l) => recent.indexOf(l.f) < 0); if (!pool.length) pool = all;
     const special = pool.filter((l) => l.k === "play" || l.k === "outfit" || l.k === "best");
     if (special.length && Math.random() < 0.5) {   // about half the time, a letter about her play, when there is one
@@ -144,7 +153,8 @@
     if (l.k === "card" || l.k === "post") { gift = null; if (LC) LC.ready(); }   // the friends' drawings, ready for the opening
     const g = gift === undefined ? (Math.random() < 0.2 ? giftFor(l.f) : null) : gift;   // about one letter in five
     if (g) S.wait.gift = g;
-    S.sent[l.id] = now; S.next = 0; save();
+    if (LP) LP.mark(S, l, LP.items(POOL, l), now); else S.sent[l.id] = now;
+    S.next = 0; save();
   }
   function check() {
     const now = Date.now();

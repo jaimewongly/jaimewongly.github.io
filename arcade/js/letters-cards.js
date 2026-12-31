@@ -3,7 +3,8 @@
  * Two more kinds of mail, sharing the one letter slot and its 3 to 5 day wait (js/letters.js):
  *  - SEASONAL CARDS (k "card"): a folded card from one friend, once a season: the first piece of mail due in each new
  *    town season is that season's card (when one is left to send). The winter card is a Christmas card from Dec 21 to
- *    Jan 6, a plain winter card after that. Each card is sent once, like every letter.
+ *    Jan 6, a plain winter card after that. Each card is sent once, like every letter, until every card of its season
+ *    has come; then that season's cards loop from the beginning (js/letters-loop.js).
  *    Closed: the front, a baked scene (img/letters/card-<id>.webp, drawn in tools/letters/card-scenes-*.js, baked by
  *    tools/letters/make_letter_art.py) with the friend standing in it (the closet's own drawing, live, so they wear their
  *    closet outfit) and the greeting on a ribbon. Opened: the inside cover (a scatter of the season's motifs, the
@@ -12,7 +13,7 @@
  *    place, any time). About one piece of mail in six, when one fits. The picture side is that place's real art (a
  *    racer course, a room, a museum hall, a Jazz Jam venue), baked to img/letters/post-<id>.webp by the same tool,
  *    with a tiny sender standing in it. The back: the message, a stamp cut from the same picture, a postmark, and
- *    on the right the sender's panel (their portrait, where they are, the day): no made-up address.
+ *    on the right "To the mailbox", the town mailbox drawn, from whom and the day (ADDRESS; no made-up address).
  * Motion (js/letters.js): a card opens with a lift and a fade (the front lifts away, the inside rises into place); a
  * postcard turns over with a shuffle (the picture side slides out to the side and tucks under the back). No flips.
  * Flat fills, one #7a4e32 outline, no gradients, never pure white.
@@ -253,10 +254,11 @@
   const MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
   const MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const INKS = ["#c0573e", "#3f78a8", "#5b8a4a", "#8a5a9a"];
-  // the right-hand side of the back. "panel" (the default): the sender's portrait, name, where and when, on a warm
-  // drawn panel. "mailbox": addressed to the town mailbox, with the mailbox drawn. "sticker": a round souvenir
-  // sticker of the place. (Jaime, 2026-12-30: the made-up street address didn't make sense.)
-  const ADDRESS = ["panel", "mailbox", "sticker"];
+  // the right-hand side of the back. "mailbox" (the default, Jaime's pick B, 2026-12-30): addressed to the town
+  // mailbox, with the mailbox drawn. "panel": the sender's portrait, name, where and when, on a warm drawn panel.
+  // "sticker": a round souvenir sticker of the place. (Jaime, 2026-12-30: the made-up street address didn't make sense.)
+  // ADDRESS[0] is the one the town shows.
+  const ADDRESS = ["mailbox", "panel", "sticker"];
   function addressSide(p, rec, kind) {
     const N = window.LETTERS_ART && window.LETTERS_ART.F[p.f] ? window.LETTERS_ART.F[p.f].name : "";
     const d = new Date(rec.at || Date.now()), day = `${d.getDate()} ${MONTH[d.getMonth()]}`;
@@ -280,7 +282,7 @@
       T(536, 322, 25, N, 900, "start", 104) +
       `<path d="M448 366 H634" stroke="${O}" stroke-width="2" opacity=".4"/>` + T(541, 394, 17, p.where, 800, "middle", 196);
   }
-  function postBack(rec, kind = "panel") {
+  function postBack(rec, kind = ADDRESS[0]) {
     const p = entry(rec), d = new Date(rec.at || Date.now()), inkC = INKS[(p.id.length + p.f.length) % INKS.length];
     const sid = nid("s"), mid = nid("m"), name = p.mark || p.title.replace(/^The /, "").toUpperCase();
     const stamp = `<g transform="translate(590,98) rotate(3)"><path d="${perf(92, 112, 4.4)}" fill="#fdf3e2" ${ol(2.4)}/><clipPath id="${sid}"><rect x="-36" y="-46" width="72" height="92"/></clipPath>` +
