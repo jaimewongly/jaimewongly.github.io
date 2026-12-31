@@ -418,10 +418,11 @@
     if (fresh) store.chart.push(c.id);
     game.sky = c.id;
     game.t = clock.stop();
+    const prevBest = store.bestTimes[game.key] || null;   // this size + difficulty's best before this win (the card's line)
     if (game.t > 0 && !(store.bestTimes[game.key] <= game.t)) store.bestTimes[game.key] = game.t;
     clock.best = store.bestTimes[game.key] || null;
     persist();
-    pending = { n, perfect, sky: c, fresh };
+    pending = { n, perfect, sky: c, fresh, winT: game.t, prevBest };
     $("console").classList.add("done");
     updateStatus();
   }
@@ -534,9 +535,9 @@
 
   function win() {
     if (!game || !pending) return;
-    const { n, perfect, sky, fresh } = pending; pending = null;
+    const { n, perfect, sky, fresh, winT, prevBest } = pending; pending = null;
     stopShow(); Sfx.stopWin(); point([]); tip("");
-    fillWinCard(n, perfect, sky, fresh);
+    fillWinCard(n, perfect, sky, fresh, winT, prevBest);
     const toCard = () => { stopShow(); if (game && game.solved) { if (!opened) finishedLook(); showWinCard(); Sfx.chime(); Sfx.buzz("success"); } };
     if (reduceMotion()) { finishedLook(); setTimeout(toCard, 900); return; }
 
@@ -596,11 +597,12 @@
     document.addEventListener("pointerdown", skip, true);
     document.addEventListener("keydown", skip, true);
   }
-  function fillWinCard(n, perfect, c, fresh) {
+  function fillWinCard(n, perfect, c, fresh, winT, prevBest) {
     const p = game.puzzle, hints = game.hints | 0;
     $("win-thumb").innerHTML = ART.thumb(p);
     $("win-info").textContent = `Solved in ${n} ${n === 1 ? "press" : "presses"}` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : "");
     $("win-best").textContent = perfect ? "Perfect: that's the fewest it can take!" : `The fewest it can take is ${p.best}.`;
+    HOUSE_CLOCK.bestLine($("win-best-t"), winT, prevBest);   // the house "New best time!" line, only on a real new best
     const all = ART.CONSTS.length;
     $("win-sky").innerHTML = "";
     if (c) $("win-sky").append(skyLine(c, fresh ? `New in your star chart: ${c.name.replace(" ", "\u00a0")} (${store.chart.length} of ${all})` : `Tonight's sky: ${c.name}. Your star chart is full!`));
