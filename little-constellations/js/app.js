@@ -557,9 +557,7 @@
     Sfx.win();   // Supernova, Jaime's Sound Lab pick
 
     updateBest();
-    fillWinCard(entry, isBest
-      ? (prev ? 'A new best time!' : `Your first ${game.puzzle.w}×${game.puzzle.h} ${DIFF_NAME[store.diff]} solve!`)
-      : `Best: ${fmt(prev)}`);
+    fillWinCard(entry, prev || null);
     const toCard = () => { stopShow(); if (game.winId === entry.id) { showWinCard(); Sfx.chime(); Sfx.buzz('success'); } };   // success: the very end of the win show
     if (!anim) {   // reduced motion: no shower, lines lit at once, the card soon after
       setTimeout(toCard, 900);
@@ -588,10 +586,10 @@
   }
 
   // The win card. Only its own buttons close it (never a click outside).
-  function fillWinCard(entry, bestText) {
+  function fillWinCard(entry, prevBest) {   // prevBest: this board size + difficulty's best (ms) before this win
     const n = entry.hints || 0;
     $('win-time').textContent = `Time: ${fmt(entry.ms)}` + (n ? ` · ${n} ${n === 1 ? 'hint' : 'hints'}` : '');
-    $('win-best').textContent = bestText;
+    HOUSE_CLOCK.bestLine($('win-best'), entry.ms / 1000, prevBest ? prevBest / 1000 : null);   // the house "New best time!" line, only on a real new best
     $('win-thumb').innerHTML = thumbSVG(entry);
   }
   // the win card sits in the middle of the board, kept on screen

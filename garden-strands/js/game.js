@@ -491,6 +491,7 @@
     $("win-info").textContent = `${n} theme words` + (extra ? ` · ${extra} more found` : "") + (h ? ` · ${h} ${h === 1 ? "hint" : "hints"}` : "");
     const g = store.grown[store.diff] || 0, nm = { easy: "Easy", medium: "Medium", hard: "Hard" }[store.diff];
     $("win-best").textContent = `${p.clue}. Plots grown on ${nm}: ${g}`;
+    clock.bestLine($("win-best-t"));   // the house "New best time!" line: the time just stopped against the BEST it beat
     const pl = lastPlant, wp = $("win-plant"), esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
     wp.innerHTML = pl && pl.name ? `<span class="wp-art">${pl.svg(64)}</span><span class="wp-tx">${pl.fresh ? "A new plant:" : "An old favourite:"} <b>${esc(pl.name)}</b><small>${esc(pl.line)}</small></span>` : "";
     wp.hidden = !(pl && pl.name);

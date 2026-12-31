@@ -241,7 +241,7 @@
   // ---------- winning ----------
   function win() {
     done = true;
-    const key = lkey(), secs = clock.stop();
+    const key = lkey(), secs = clock.stop(), prevBest = store.bestTimes[store.diff] || null;   // the best before this win (the card's line)
     if (secs > 0 && !(store.bestTimes[store.diff] <= secs)) store.bestTimes[store.diff] = secs;
     clock.best = store.bestTimes[store.diff] || null;
     store.endlessDone[store.diff] = (store.endlessDone[store.diff] || 0) + 1;
@@ -268,6 +268,7 @@
     $("win-moves").textContent = `You got out in ${moves} moves.`;   // one line for every win (no "Perfect!", Jaime 2026-12-30)
     const n = store.endlessDone[store.diff];
     $("win-best").textContent = `${n} endless ${DIFF_NAME[store.diff].toLowerCase()} puzzle${n === 1 ? "" : "s"} solved`;
+    HOUSE_CLOCK.bestLine($("win-best-t"), secs, prevBest);   // the house "New best time!" line, only on a real new best
     say("The little tiki is free. Lovely!");
     showTimers.push(setTimeout(() => { if (done) showCard(); }, reduced() ? 200 : 2500));
   }

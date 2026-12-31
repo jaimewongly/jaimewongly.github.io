@@ -87,10 +87,12 @@
     const b = store.bestTimes[P().diff]; clock.best = b > 0 ? b : null;
     if (game.solved) clock.reset(game.t || 0); else clock.start(game.t || 0);
   }
+  let winPrev = null;
   function persist() {
     if (!game) return;
     if (game.solved && clock.running) {   // the win: the clock stops and the best for this difficulty may improve
       const sec = clock.stop(), d = P().diff; game.t = sec;
+      winPrev = store.bestTimes[d] > 0 ? store.bestTimes[d] : null;   // the best before this win (the card's line)
       if (!(store.bestTimes[d] <= sec)) store.bestTimes[d] = sec;
       clock.best = store.bestTimes[d];
     } else if (!game.solved) game.t = clock.sec;
@@ -363,8 +365,8 @@
     const s = store.stats[P().diff] || (store.stats[P().diff] = { solved: 0, clean: 0 });
     s.solved++; if (!game.hints) s.clean++;
     reward = PLANT_REWARD.give(!!DEMO);
-    persist();
-    pending = { moves: game.moves };
+    winPrev = null; persist();
+    pending = { moves: game.moves, winT: game.t, prevBest: winPrev };
   }
   function stopShow() {
     if (!show) return;
@@ -438,10 +440,10 @@
   }
   function win() {
     if (!game || !pending) return;
-    const { moves } = pending; pending = null;
+    const { moves, winT, prevBest } = pending; pending = null;
     stopShow(); Sfx.stopWin(); tip(""); sel = -1; drawSel();
-    fillWinCard(moves);
-    PLANT_REWARD.ready().then(() => { if (game && game.solved) fillWinCard(moves); });   // the plant drawings may still be on their way
+    fillWinCard(moves, winT, prevBest);
+    PLANT_REWARD.ready().then(() => { if (game && game.solved) fillWinCard(moves, winT, prevBest); });   // the plant drawings may still be on their way
     const toCard = () => { stopShow(); if (game && game.solved) { finishedLook(); showWinCard(); Sfx.chime(); Sfx.buzz("success"); } };
     if (reduceMotion()) { finishedLook(); setTimeout(toCard, 900); return; }
 
@@ -522,7 +524,7 @@
     document.addEventListener("pointerdown", skip, true);
     document.addEventListener("keydown", skip, true);
   }
-  function fillWinCard(moves) {
+  function fillWinCard(moves, winT, prevBest) {
     const p = P(), hints = game.hints | 0, best = p.extra * p.len;
     const plant = reward;
     $("win-thumb").innerHTML = plant && plant.svg ? plant.svg(130) : `<svg viewBox="0 0 100 ${100 + 3 * U}">${ART.vineThumb("VINE".slice(0, 3), true)}</svg>`;
@@ -532,6 +534,7 @@
     if (window.FIND_CARD && plant && plant.name) $("win-plant").appendChild(FIND_CARD.readButton(() => FIND_CARD.plant(plant)));   // its plaque, as in the museum (house/js/find-card.js)
     const st = store.stats[p.diff] || { solved: 1 };
     $("win-best").textContent = `${DIFF_NAME[p.diff]} trellises in bloom: ${st.solved}` + (best ? "" : "");
+    HOUSE_CLOCK.bestLine($("win-best-t"), winT, prevBest);   // the house "New best time!" line, only on a real new best
   }
   function cardOverBoard() {
     const card = $("win-modal").querySelector(".win-card");

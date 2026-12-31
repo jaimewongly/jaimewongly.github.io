@@ -599,7 +599,7 @@
   function showWin(ms, isBest, prevBest) {
     $('winLantern').innerHTML = Art.lantern('joy', { sw: 0.05 });
     $('winInfo').textContent = `${p.n}×${p.n} · ${DIFF_NAME[S.settings.diff]} · Endless ${S.endless[base()]} · ${fmt(ms)}${game.hints ? ' · ' + game.hints + (game.hints === 1 ? ' hint' : ' hints') : ''}`;
-    $('winBest').innerHTML = isBest ? (prevBest ? HOUSE_ICONS.svg('star') + ' New best time!' : HOUSE_ICONS.svg('star') + ' Your first time on this board!') : 'Best ' + fmt(prevBest);
+    HOUSE_CLOCK.bestLine($('winBest'), ms / 1000, prevBest ? prevBest / 1000 : null);   // the house "New best time!" line, only on a real new best (prevBest: ms, before this win)
     disarmSkip();
     $('win').hidden = false; winOverBoard();
     $('winNext').focus();

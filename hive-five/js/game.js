@@ -305,6 +305,7 @@
     el.classList.remove("shake"); void el.getBoundingClientRect(); el.classList.add("shake");
     setTimeout(() => el.classList.remove("shake"), 450);
   }
+  let winBest = null;   // { g, prev }: the word just found and this kind's best before it (the card's "New best time!" line)
   async function submit() {
     const g = S.game, r = g.guesses.length, w = g.typed;
     if (w.length < g.len || w.includes(" ")) return shake(r, `${NUM[g.len][0].toUpperCase() + NUM[g.len].slice(1)} letters, please`);
@@ -316,7 +317,8 @@
     if (won || lost) {
       g.done = true; g.won = won; S.played[g.len]++; if (won) S.found[g.len]++;
       g.t = clock.stop();   // the house clock stops; a found word may be this kind's new best
-      if (won) { const k = kindKey(g); if (!(S.bestTimes[k] <= g.t)) S.bestTimes[k] = Math.max(1, g.t); clock.best = S.bestTimes[k]; }
+      winBest = null;
+      if (won) { const k = kindKey(g); winBest = { g, prev: S.bestTimes[k] || null }; if (!(S.bestTimes[k] <= g.t)) S.bestTimes[k] = Math.max(1, g.t); clock.best = S.bestTimes[k]; }
     }
     save();
     busy = true;
@@ -457,9 +459,11 @@
     $("endTitle").textContent = won ? (tries === 1 ? "First try!" : tries === TRIES ? "Phew, just in time!" : "You found it!") : "Here's the word";
     $("endWord").innerHTML = rowSvg(g.answer, Array(g.len).fill(won ? "gold" : "hit"));
     $("endText").textContent = won ? `Found in ${tries} ${tries === 1 ? "try" : "tries"}. The honeycomb is full.` : "Good tries! A new word is waiting.";
+    // the house "New best time!" line: only for the word just found, and only when it beats a real best for this kind
+    HOUSE_CLOCK.bestLine($("endBest"), won && winBest && winBest.g === g ? g.t : null, won && winBest && winBest.g === g ? winBest.prev : null);
     const card = $("endBack").querySelector(".card");
     card.classList.toggle("ready", !won);
-    [$("endText"), card.querySelector(".card-btns")].forEach((el) => el.classList.add("late"));
+    [$("endText"), $("endBest"), card.querySelector(".card-btns")].forEach((el) => el.classList.add("late"));
     $("endBack").hidden = false; $("after").hidden = true; cardAt = performance.now();
     clearTimeout(msgT); $("msg").className = "msg";
   }

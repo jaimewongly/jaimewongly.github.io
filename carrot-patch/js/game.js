@@ -520,8 +520,8 @@
     confetti();
     const carrots = st.n - st.total;
     // the card's words go in now, while it is still off screen, so Daisy knows how tall it will be (js/twobits.js)
-    fillRibbon("win", isBest ? "New best time!" : "Harvest complete!",
-      `${carrots} carrots in ${fmt(time)}s, and every mole still snoozing.` + (!isBest ? ` Best: ${fmt(prev)}s.` : ""), ART.carrot());
+    fillRibbon("win", "Harvest complete!", `${carrots} carrots in ${fmt(time)}s, and every mole still snoozing.`, ART.carrot());
+    HOUSE_CLOCK.bestLine($("r-best"), time / 1000, prev ? prev / 1000 : null);   // the house "New best time!" line, only on a new best
     const card = () => { $("ribbon").className = "ribbon show win"; sinkTops(); };
     harvest(from == null ? 0 : from);
     if (reducedMotion.matches) card();
@@ -622,6 +622,7 @@
   function fillRibbon(kind, title, msg, art) {
     $("r-title").textContent = title;
     $("r-msg").textContent = msg;
+    HOUSE_CLOCK.bestLine($("r-best"), null, null);   // the best-time line is filled after, on a win only
     $("r-art").innerHTML = art;
     $("again").textContent = kind === "win" ? "Play again" : "Try again";
     const idx = ORDER.indexOf(st.diff);

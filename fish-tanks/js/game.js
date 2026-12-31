@@ -463,8 +463,8 @@
     if (!reduced()) { slosh(); startShow(); showT.push(setTimeout(finale, FINALE)); }
     clearTimeout(winSndT); winSndT = setTimeout(() => SND.win(), 150);
     $("winFish").innerHTML = A.fish(FISH_NAMES[G.i % 4], "joy");
-    $("winTime").innerHTML = `${G.N}×${G.N} ${G.d} · endless ${E(G.n, G.d).n} · ${fmt(secs)}` +
-      (newBest && prev ? ` · <span class="new-best">new best!</span>` : prev ? ` · best ${fmt(prev)}` : "");
+    $("winTime").textContent = `${G.N}×${G.N} ${G.d} · endless ${E(G.n, G.d).n} · ${fmt(secs)}`;
+    HOUSE_CLOCK.bestLine($("winBestT"), secs, prev);   // the house "New best time!" line, only on a new best
     showT.push(setTimeout(showCard, delay));
   }
 

@@ -643,7 +643,7 @@
     m.innerHTML = ART.camel("cheer", { happy: true }); m.classList.add("cheer");
     // bows pop on in a ripple from the top-left corner
     const order = parcels.map((p, i) => [p.r + p.h / 2 + p.c + p.w / 2, i]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-    const card = () => { showEnd = null; chipOff(); SND.buzz("success"); showCard(t, isBest && !!prev, !prev); };   // the very end
+    const card = () => { showEnd = null; chipOff(); SND.buzz("success"); showCard(t, prev); };   // the very end
     showEnd = () => {
       winTimers.forEach(clearTimeout); winTimers = [];
       $("sky").innerHTML = "";
@@ -717,12 +717,12 @@
     return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="${ART.stampPath(3, 3, 34, 34, 2.2)}" fill="#fffdf7" stroke="${ART.O}" stroke-width="2"/><rect x="9" y="9" width="22" height="22" rx="2" fill="${face}"/><path d="M17,19 c-3,-4 3,-6 3,-2 c0,-4 6,-2 3,2 l-3,3 z" fill="#fffdf7"/></svg>`;
   };
   const bowPiece = () => `<svg viewBox="-28 -21 56 44" xmlns="http://www.w3.org/2000/svg">${ART.bow(0, 0, 1)}</svg>`;
-  function showCard(t, beat, first) {
+  function showCard(t, prev) {   // prev: this size + difficulty's best (ms) before this win
     // the game's own piece, a wrapped parcel with its bow (friends stay off the win cards: Jaime, 2026-12-27)
     $("win-mabel").innerHTML = `<svg viewBox="-4 -4 128 128" aria-hidden="true">${ART.paperDefs("wcp", 40)}${ART.parcel(0, 0, 3, 3, 40, 0, { bow: true, pat: "wcp", bowScale: 1.75 })}</svg>`;
     $("win-what").textContent = `${n}×${n} · ${DIFF_NAME[diff]}`;
     $("win-time").textContent = fmt(t);
-    $("win-best").innerHTML = beat ? HOUSE_ICONS.svg("star") + " New best time!" : first ? HOUSE_ICONS.svg("star") + " Your first one!" : "best " + fmt(S.best[bestKey()]);
+    HOUSE_CLOCK.bestLine($("win-best"), t / 1000, prev ? prev / 1000 : null);   // the house "New best time!" line, only on a real new best
     $("win").hidden = false;
     placeCard();
     $("next-btn").focus();

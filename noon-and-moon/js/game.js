@@ -394,7 +394,7 @@
     if (isBest) S.best[k] = t;
     S.endless[key(n, diff)] = (S.endless[key(n, diff)] || 0) + 1;
     persist();
-    sweep(() => showRibbon(t, isBest, !prev));
+    sweep(() => showRibbon(t, prev));
   }
 
   // The show: the night-to-dawn sweep runs over the board while a big sun and a big moon float in and
@@ -557,11 +557,12 @@
     });
   }
 
-  function showRibbon(t, isBest, first) {
+  function showRibbon(t, prev) {   // prev: this size + difficulty's best (ms) before this win
     $("r-art").innerHTML = ART.sun("happy") + ART.moon("happy");
+    const newBest = HOUSE_CLOCK.bestHTML(t / 1000, prev ? prev / 1000 : null);   // the house "New best time!" line, or ""
     $("r-sub").innerHTML = `${n}×${n} · ${DIFF_NAME[diff]} · Endless ${S.endless[key(n, diff)]} · ${fmt(t)}` +
       (hints ? ` · ${hints} hint${hints === 1 ? "" : "s"}` : "") +
-      (isBest ? `<br><span class="nb">${first ? "First solve!" : "New best time!"}</span>` : `<br>Best ${fmt(S.best[gk(n, diff)])}`);
+      (newBest ? "<br>" + newBest : "");
     clock.best = S.best[gk(n, diff)] / 1000;
     HOUSE_STATUS.chip($("num"), [["Solved", S.endless[key(n, diff)] || 0]]);
     $("ribbon").classList.add("show");

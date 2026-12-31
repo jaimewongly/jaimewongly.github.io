@@ -344,6 +344,7 @@
     }
     return true;
   }
+  let winBest = null;   // { secs, prev } of the win just made (the card's "New best time!" line)
   function checkWin() {
     if (!cur.every((m, i) => m === puz.sol[i])) {
       if (!closedNetwork()) return;
@@ -351,6 +352,7 @@
     }
     done = true;
     const secs = clock.stop();
+    winBest = { secs, prev: S.bestTimes[bestKey()] || null };   // the best before this win, for the card's line
     if (secs > 0 && !(S.bestTimes[bestKey()] <= secs)) S.bestTimes[bestKey()] = secs;
     clock.best = S.bestTimes[bestKey()] || null;
     S.endless[diff] = (S.endless[diff] || 0) + 1;
@@ -623,7 +625,8 @@
     SND.buzz("success");   // the very end of the win: the card comes up
     $("r-art").innerHTML = ART.hamster(72, true, ART.HERO, true);
     const H = puz.houses.length;
-    $("r-sub").innerHTML = `${DIFF_NAME[diff]} ${BW}×${BH} · ${S.endless[diff]} solved<br>All ${H} hamsters made it to the bowl${hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : ""}.`;
+    const newBest = winBest ? HOUSE_CLOCK.bestHTML(winBest.secs, winBest.prev) : "";   // the house "New best time!" line, or ""
+    $("r-sub").innerHTML = `${DIFF_NAME[diff]} ${BW}×${BH} · ${S.endless[diff]} solved<br>All ${H} hamsters made it to the bowl${hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : ""}.` + (newBest ? "<br>" + newBest : "");
     renderChrome();
 
     $("ribbon").classList.add("show");

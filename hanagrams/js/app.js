@@ -57,10 +57,12 @@
     const b = store.bestTimes[P().diff]; clock.best = b > 0 ? b : null;
     if (game.solved) clock.reset(game.t || 0); else clock.start(game.t > 0 ? game.t : 0);
   }
+  let winPrev = null;
   function persist() {
     if (!game) return;
     if (game.solved && clock.running) {   // the win: the clock stops and the best for this difficulty may improve
       const sec = clock.stop(), d = P().diff; game.t = sec;
+      winPrev = !DEMO && store.bestTimes[d] > 0 ? store.bestTimes[d] : null;   // the best before this win (the card's line)
       if (!DEMO && !(store.bestTimes[d] <= sec)) store.bestTimes[d] = sec;
       clock.best = store.bestTimes[d] || null;
     } else if (!game.solved) game.t = clock.sec;
@@ -304,8 +306,8 @@
     game.solved = true;
     const s = store.stats[p.diff] || (store.stats[p.diff] = { bloomed: 0, perfect: 0 });
     s.bloomed++;   // (s.perfect is no longer counted or shown; old saves keep theirs)
-    persist();
-    pending = { used, plant: findPlant() };
+    winPrev = null; persist();
+    pending = { used, plant: findPlant(), winT: game.t, prevBest: winPrev };
   }
   function stopShow() {
     if (!show) return;
@@ -461,6 +463,7 @@
     $("win-title").textContent = "In full bloom!";
     $("win-info").textContent = `${p.words.length} words in ${used} ${used === 1 ? "swap" : "swaps"}` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : "");
     $("win-best").textContent = "Every letter is home.";
+    HOUSE_CLOCK.bestLine($("win-best-t"), info.winT, info.prevBest);   // the house "New best time!" line, only on a real new best
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
     $("win-found").innerHTML = plant && plant.name ? `${plant.fresh ? "A new plant:" : "An old favourite:"} <b class="plant-name">${esc(plant.name)}</b><br><small>${esc(plant.line)}</small>` : "";
     $("win-found").hidden = !(plant && plant.name);

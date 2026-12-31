@@ -87,9 +87,9 @@ body {
 .pills { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .pill { border: 2.5px solid var(--ink); border-radius: 999px; padding: 4px 16px; font-weight: 600; font-size: 17px; color: var(--ink); background: var(--cream); }
 .pill.best { background: #f9dc85; }
-.stars { display: flex; justify-content: center; gap: 6px; margin: 0 0 8px; }
-.stars[hidden] { display: none; }
-.stars svg { width: 40px; height: 40px; }
+.done-mark { display: flex; justify-content: center; gap: 6px; margin: 0 0 8px; }
+.done-mark[hidden] { display: none; }
+.done-mark svg { width: 40px; height: 40px; }
 .pep-big { width: 112px; height: 118px; margin: -4px auto 0; }
 .pep-big svg, .pep-big img { width: 100%; height: 100%; display: block; overflow: visible; }
 
@@ -100,8 +100,8 @@ body {
 .lv b { font-weight: 600; font-size: 13.5px; color: var(--ink); }
 .lv .lv-balls { display: flex; gap: 1px; height: 20px; align-items: center; }
 .lv .lv-balls svg { width: 18px; height: 18px; }
-.lv .lv-stars { display: flex; gap: 1px; }
-.lv .lv-stars svg { width: 15px; height: 15px; }
+.lv .lv-done { display: flex; gap: 1px; min-height: 15px; }
+.lv .lv-done svg { width: 15px; height: 15px; }
 
 /* 8-ball: you and your friend in the bar; the one whose turn it is sits on gold */
 .readout.who { min-width: 0; padding: 3px 12px 3px 6px; gap: 5px; transition: background .2s, border-color .2s; }
@@ -158,7 +158,7 @@ dialog.sheet form { text-align: center; margin-top: 14px; }
   .readout { font-size: 20px; padding: 5px 18px 5px 10px; } .readout .ri, .readout .ri svg { width: 26px; height: 26px; }
   .note { font-size: 17px; }
   .pep-big { width: 140px; height: 148px; }
-  .lv { font-size: 15px; min-height: 92px; } .lv b { font-size: 16px; } .lv .lv-balls svg { width: 22px; height: 22px; } .lv .lv-stars svg { width: 19px; height: 19px; }
+  .lv { font-size: 15px; min-height: 92px; } .lv b { font-size: 16px; } .lv .lv-balls svg { width: 22px; height: 22px; } .lv .lv-done { min-height: 19px; } .lv .lv-done svg { width: 19px; height: 19px; }
 }
 @media (min-width: 1100px) and (min-height: 700px) { .screen, .bar { max-width: 980px; } }
 /* short phones: everything a little tighter, so the table keeps its size */

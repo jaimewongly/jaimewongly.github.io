@@ -273,7 +273,112 @@
     $("map").innerHTML = svg.replace(/<\/svg>\s*$/, tapLayer(layout) + "</svg>");
     motion($("map").querySelector("svg"));
     if (SEASON) try { SEASON.apply($("map").querySelector("svg"), layout); } catch (e) { console.warn("town: the season's look failed", e); }
+    try { walkers(L.K || 1); } catch (e) { console.warn("town: the walking friends failed", e); }
     drawSpot();
+  }
+
+  // ---------- the walking friends (Jaime, 2026-12-30) ----------
+  // Each friend walks a short strip and back on a 16 s loop (eased walk, a pause with a little hop, walk back, a pause),
+  // always facing you, with a step-bob and a +-3 degree sway; each starts at a different point of the loop.
+  // Kind to the phone: they don't move inside the map. Each is lifted off it once, outlined on a small canvas (the same
+  // outline-brown rim and night dim the map's #twInk filter gives them, so that filter never re-runs), and laid in a thin
+  // layer over the map (.fw), moved by CSS transforms only. They stand still for reduced motion, and pause while the
+  // page is hidden, a sheet is open or the map is scrolled off screen (the map's own moving bits pause then too:
+  // body.map-off). They take no taps: the places' tap areas are unchanged. If a canvas can't be made, that friend just
+  // stands on the map as before.
+  const FW_LOOP = 16, fwCache = new Map();
+  // anything else in the friend's group (the April Fools glasses, js/town-holiday.js): an SVG file of just those, in
+  // the friend's own box, drawn over the picture before it is outlined
+  function fwExtras(g, W, H) {
+    const el = g.firstElementChild, more = [...g.children].slice(1); if (!el || !more.length) return null;
+    const v = ["x", "y", "width", "height"].map((a) => +el.getAttribute(a) || 0);
+    const txt = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v.join(" ")}" width="${W}" height="${H}" preserveAspectRatio="none" overflow="visible">${more.map((e) => new XMLSerializer().serializeToString(e)).join("")}</svg>`;
+    return txt;
+  }
+  const fwLoad = (url) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("picture")); i.src = url; });
+  function fwPicture(g, W, H) {   // the friend's own picture: its image, or its dressed closet drawing as an SVG file
+    const el = g.firstElementChild; if (!el) return null;
+    if (el.tagName.toLowerCase() === "image") { const u = el.getAttribute("href"); return u ? { key: u, url: u } : null; }
+    const c = el.cloneNode(true);
+    ["x", "y"].forEach((a) => c.removeAttribute(a));
+    c.setAttribute("width", W); c.setAttribute("height", H); c.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    const txt = new XMLSerializer().serializeToString(c);
+    return { key: txt, url: URL.createObjectURL(new Blob([txt], { type: "image/svg+xml" })), blob: true };
+  }
+  function fwOutline(img, W, H, pad, rim, dim) {
+    const cv = document.createElement("canvas"); cv.width = W + 2 * pad; cv.height = H + 2 * pad;
+    const sil = document.createElement("canvas"); sil.width = cv.width; sil.height = cv.height;
+    const s = sil.getContext("2d"); s.drawImage(img, pad, pad, W, H);
+    const d = s.getImageData(0, 0, sil.width, sil.height), p = d.data;
+    for (let i = 0; i < p.length; i += 4) { p[i + 3] = p[i + 3] > 190 ? 255 : 0; p[i] = 122; p[i + 1] = 78; p[i + 2] = 50; }   // its solid part, outline brown
+    s.putImageData(d, 0, 0);
+    const x = cv.getContext("2d");
+    [rim, rim * .55].forEach((r) => { for (let k = 0; k < 16; k++) { const t = k / 8 * Math.PI; x.drawImage(sil, Math.cos(t) * r, Math.sin(t) * r); } });
+    x.drawImage(img, pad, pad, W, H);
+    if (dim && dim.length >= 20) {   // the night's dim, as the map's feColorMatrix does it
+      const o = x.getImageData(0, 0, cv.width, cv.height), q = o.data, m = dim;
+      for (let i = 0; i < q.length; i += 4) {
+        if (!q[i + 3]) continue;
+        const r = q[i], gg = q[i + 1], b = q[i + 2], a = q[i + 3];
+        q[i] = m[0] * r + m[1] * gg + m[2] * b + m[3] * a + m[4] * 255; q[i + 1] = m[5] * r + m[6] * gg + m[7] * b + m[8] * a + m[9] * 255;
+        q[i + 2] = m[10] * r + m[11] * gg + m[12] * b + m[13] * a + m[14] * 255;
+      }
+      x.putImageData(o, 0, 0);
+    }
+    return cv;
+  }
+  function fwCanvas(g, W, H, pad, rim, dim) {
+    const pic = fwPicture(g, W, H); if (!pic) return Promise.reject(new Error("no picture"));
+    const extra = fwExtras(g, W, H);
+    const key = [pic.key, extra || "", W, H, pad, rim.toFixed(2), dim ? dim.join(" ") : ""].join("|");
+    if (fwCache.has(key)) { if (pic.blob) URL.revokeObjectURL(pic.url); return fwCache.get(key); }
+    const exUrl = extra ? URL.createObjectURL(new Blob([extra], { type: "image/svg+xml" })) : null;
+    const pr = Promise.all([fwLoad(pic.url), exUrl ? fwLoad(exUrl) : null]).then(([img, ex]) => {
+      let src = img;
+      if (ex) { src = document.createElement("canvas"); src.width = W; src.height = H; const c = src.getContext("2d"); c.drawImage(img, 0, 0, W, H); c.drawImage(ex, 0, 0, W, H); }
+      return fwOutline(src, W, H, pad, rim, dim);
+    }).finally(() => { if (pic.blob) URL.revokeObjectURL(pic.url); if (exUrl) URL.revokeObjectURL(exUrl); });
+    fwCache.set(key, pr); pr.catch(() => fwCache.delete(key));
+    return pr;
+  }
+  function walkers(K) {
+    const map = $("map"), wrap = map.parentNode, svg = map.querySelector("svg.town-map");
+    const old = wrap.querySelector(".fw"); if (old) old.remove();
+    const gs = svg ? [...svg.querySelectorAll(".friend")] : []; if (!gs.length) return;
+    const wr = wrap.getBoundingClientRect(), ctm = svg.getScreenCTM(), sc = ctm ? Math.hypot(ctm.a, ctm.b) : 1;
+    if (!(sc > 0) || !wr.width) return;
+    const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1)), rim = .95 * K * sc * dpr, pad = Math.ceil(rim) + 2, padC = pad / dpr;
+    const dimEl = svg.querySelector("#twInk .sn-dim"), dim = dimEl ? dimEl.getAttribute("values").trim().split(/[\s,]+/).map(Number) : null;
+    const lay = document.createElement("div"); lay.className = "fw"; lay.setAttribute("aria-hidden", "true");
+    // the step-bob and sway, shared: ten steps each way, a little hop in each pause
+    const A = (2.5 * K * sc).toFixed(2), hop = (2.6 * K * sc).toFixed(2), kf = [];
+    const at = (p, y, r) => kf.push(`${(p * 100).toFixed(2)}%{transform:translateY(${y}px) rotate(${r}deg);animation-timing-function:ease-in-out}`);
+    [[0, .32], [.5, .82]].forEach(([a, b]) => { const n = 10, d = (b - a) / n; for (let i = 0; i < n; i++) { at(a + i * d, 0, 0); at(a + (i + .5) * d, -A, i % 2 ? -3 : 3); } at(b, 0, 0); });
+    [.41, .91].forEach((c) => { at(c - .025, 0, 0); at(c, -hop, 0); at(c + .025, 0, 0); });
+    at(1, 0, 0);
+    let css = `@keyframes fw-b{${kf.join("")}}`;
+    gs.forEach((g, n) => {
+      const el = g.firstElementChild, r = el && el.getBoundingClientRect(); if (!r || !r.width) return;
+      const D = ((+g.dataset.walk || 0) * sc).toFixed(1), delay = `${(-(n * 3.7) % FW_LOOP).toFixed(1)}s`;
+      css += `@keyframes fw-x${n}{0%{transform:translateX(0);animation-timing-function:ease-in-out}32%{transform:translateX(${D}px)}50%{transform:translateX(${D}px);animation-timing-function:ease-in-out}82%{transform:translateX(0)}100%{transform:translateX(0)}}`;
+      const box = document.createElement("div"); box.className = "fw-x";
+      box.style.cssText = `left:${(r.left - wr.left - padC).toFixed(1)}px;top:${(r.top - wr.top - padC).toFixed(1)}px;width:${(r.width + 2 * padC).toFixed(1)}px;height:${(r.height + 2 * padC).toFixed(1)}px;animation-name:fw-x${n};animation-delay:${delay}`;
+      const bob = document.createElement("div"); bob.className = "fw-b"; bob.style.animationDelay = delay;
+      box.appendChild(bob); lay.appendChild(box);
+      fwCanvas(g, Math.round(r.width * dpr), Math.round(r.height * dpr), pad, rim, dim).then((cv) => {
+        if (!lay.isConnected) return;
+        bob.appendChild(cv.isConnected ? fwCopy(cv) : cv);
+        g.setAttribute("display", "none");
+      }).catch(() => box.remove());
+    });
+    const st = document.createElement("style"); st.textContent = css; lay.appendChild(st);
+    wrap.appendChild(lay);
+  }
+  // a canvas already shown elsewhere (the same friend at the same size, drawn again): a copy of it
+  function fwCopy(cv) { const c = document.createElement("canvas"); c.width = cv.width; c.height = cv.height; c.getContext("2d").drawImage(cv, 0, 0); return c; }
+  // the map off screen (scrolled down to the notice board): every moving bit on it pauses
+  if ("IntersectionObserver" in window) {
+    try { new IntersectionObserver((es) => es.forEach((e) => document.body.classList.toggle("map-off", !e.isIntersecting))).observe($("map")); } catch (e) { /* they keep moving */ }
   }
 
   // ---------- tiles and sheets ----------

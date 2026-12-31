@@ -461,11 +461,12 @@
     const p = game.puzzle, s = store.stats[game.key] || (store.stats[game.key] = { solved: 0 });
     s.solved++;
     game.t = clock.stop();
+    const prevBest = store.bestTimes[game.key] || null;   // this size + difficulty's best before this win (the card's line)
     if (game.t > 0 && !(store.bestTimes[game.key] <= game.t)) store.bestTimes[game.key] = game.t;
     clock.best = store.bestTimes[game.key] || null;
     store.book = [{ name: p.name, B: p.B, K: p.K, sol: game.pins.map((rows) => rows.slice()), diff: p.diff, size: p.size }].concat(store.book).slice(0, BOOK_MAX);
     persist();
-    pending = { hints: game.hints | 0 };
+    pending = { hints: game.hints | 0, t: game.t, prevBest };
     updateStatus();
   }
   function stopShow() {
@@ -504,10 +505,10 @@
   }
   function win() {
     if (!game || !pending) return;
-    const { hints } = pending; pending = null;
+    const { hints, t: winT, prevBest } = pending; pending = null;
     stopShow(); stopPlay(); Sfx.stopWin(); tip(""); L.hi.innerHTML = ""; closePeek();
     writeSheet(true);   // a clean sheet: the show writes the tune onto it
-    fillWinCard(hints);
+    fillWinCard(hints, winT, prevBest);
     const toCard = () => { stopShow(); if (game && game.solved) { writeSheet(false); showWinCard(); Sfx.chime(); Sfx.buzz("success"); } };
     if (reduceMotion()) { setTimeout(toCard, 900); return; }
     const p = game.puzzle, beat = beatOf(p);
@@ -551,12 +552,13 @@
     document.addEventListener("pointerdown", skip, true);
     document.addEventListener("keydown", skip, true);
   }
-  function fillWinCard(hints) {
+  function fillWinCard(hints, t, prevBest) {
     const p = game.puzzle, n = store.book.length;
     $("win-thumb").innerHTML = ART.thumb(p, game.pins, 196);
     $("win-name").textContent = `\u201c${p.name}\u201d`;
     $("win-info").textContent = `${DIFF_NAME[p.diff]}, ${p.B} beats` + (hints ? ` \u00b7 ${hints} ${hints === 1 ? "hint" : "hints"}` : "");
     $("win-best").textContent = n <= 1 ? "The first tune in your tune book." : `Tune ${n} in your tune book.`;
+    HOUSE_CLOCK.bestLine($("win-best-t"), t, prevBest);   // the house "New best time!" line, only on a real new best
   }
   // the win card sits over the middle of the board
   function cardOverBoard() {

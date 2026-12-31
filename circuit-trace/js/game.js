@@ -585,7 +585,7 @@
   function showWin(ms, isBest, prevBest) {
     $('winArt').innerHTML = ['led', 'battery', 'chip', 'resistor', 'led'].map((k, i) => Art.FRIENDS[k]({ on: true, color: i ? '#ffd24d' : '#ff7f95' })).join('');
     $('winInfo').textContent = `${p.n}×${p.n} · ${DIFF_NAME[S.settings.diff]} · Endless ${S.endless[base()]} · ${fmt(ms)}${hints ? ' · ' + hints + (hints === 1 ? ' hint' : ' hints') : ''}`;
-    $('winBest').innerHTML = isBest ? HOUSE_ICONS.svg('star') + (prevBest ? ' New best time!' : ' Your first time on this one!') : 'Best ' + fmt(prevBest);
+    HOUSE_CLOCK.bestLine($('winBest'), ms / 1000, prevBest ? prevBest / 1000 : null);   // the house "New best time!" line, only on a new best
     noSkip();
     $('win').hidden = false;
     SND.buzz('success');   // the very end of the win show

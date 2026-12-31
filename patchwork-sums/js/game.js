@@ -499,7 +499,7 @@
     won = true;
     seconds = clock.stop();
     clearTimeout(flagTimer); flags.clear(); tip = "";
-    const e = E(cur.level), firstBest = !e.best || seconds < e.best;
+    const e = E(cur.level), prevBest = e.best || null, firstBest = !e.best || seconds < e.best;   // prevBest: the card's line
     if (firstBest) e.best = seconds;
     e.n = (e.n || 0) + 1; e.cur = null;
     setE(cur.level, e);
@@ -517,7 +517,8 @@
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let chimed = false;
     const chime = () => { if (!chimed) { chimed = true; Sound.play("win"); } };
-    $("winText").textContent = T.winText(fmt(seconds)) + ` Endless puzzle ${E(cur.level).n}${firstBest ? ", your best yet!" : "."}`;
+    $("winText").textContent = T.winText(fmt(seconds)) + ` Endless puzzle ${E(cur.level).n}.`;
+    HOUSE_CLOCK.bestLine($("winBestT"), seconds, prevBest);   // the house "New best time!" line, only on a real new best
     renderHelper();
     const openCard = () => {
       endWinShow();

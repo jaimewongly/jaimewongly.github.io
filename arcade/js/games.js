@@ -499,11 +499,12 @@ window.ARCADE_GAMES = [
       return { stats: [n && `${n} of 24 levels`], cont: false }; } },
   // SHUNTING YARD (2026-12-29): fetch freight cars from dead-end sidings and leave others behind until Baba's train
   // matches the station board, then it leaves for town. Endless. Saves in shunting-yard-v1: stats = { "<size>-<diff>":
-  // { solved, perfect } } (perfect = on par, the fewest moves), games = the yard in play for each size and difficulty.
+  // { solved, perfect } } (perfect = on par, the fewest moves; no longer shown since 2026-12-30, no scoring), games = the
+  // yard in play for each size and difficulty.
   { id: "shunting-yard", name: "Baba's Rail Yard", url: "/shunting-yard/", img: "img/shunting-yard.jpg", saves: ["shunting-yard-"], blurb: "Fetch the freight cars from the sidings and send Baba's train off to town in the right order.", color: "#bdd8e5", tags: ["puzzle"],
     read: (s) => { const d = s.json("shunting-yard-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
-      const n = st.reduce((a, x) => a + (x.solved | 0), 0), p = st.reduce((a, x) => a + (x.perfect | 0), 0);
-      return { stats: [n && `${n} trains sent`, p && `${p} on par`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.moves) && g.moves.length > 0) }; } },
+      const n = st.reduce((a, x) => a + (x.solved | 0), 0);
+      return { stats: [n && `${n} trains sent`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.moves) && g.moves.length > 0) }; } },
   // VINE WEAVER (2026-12-30): drag one vine from its pot across a garden trellis, wrapping every peg once (a Hamiltonian
   // path): turn at the knots, end at the bud, no way across a missing slat. Endless (Easy 4x5, Medium 5x6, Hard 6x7). Each
   // finished trellis finds a plant for the Conservatory. Saves in vine-weaver.v1: wins = { diff: n }, best = { diff: ms },
@@ -537,26 +538,28 @@ window.ARCADE_GAMES = [
       return { stats: [top && `Best ${top.toLocaleString("en-US")}`], cont: !!(d.run && typeof d.run === "object") }; } },
   // PAPER PLANE POST (2026-12-29): fold a paper plane (Dart, Glider or Looper) and flick it across town to post a letter
   // through a friend's open window. Three neighbourhoods of six deliveries. Saves in paperplane.save (v1): best[delivery id]
-  // = fewest throws; stars from par (3 at par, 2 at one over, 1 delivered). Sound in paperplane.sound.
+  // = fewest throws (a delivery is done once it has one; no stars or par since 2026-12-30). Sound in paperplane.sound.
   { id: "paper-plane-post", name: "Paper Plane Post", url: "/paper-plane-post/", img: "img/paper-plane-post.jpg", saves: ["paperplane."], blurb: "Pick a plane, pull back and let go. Ride the wind and post each letter through a friend's open window.", color: "#f1d1bb", tags: ["action"],
     read: (s) => { const d = s.json("paperplane.save") || {}, b = d.best && typeof d.best === "object" ? d.best : {};
       const n = Object.keys(b).filter((k) => typeof b[k] === "number").length;
       return { stats: [n && `${n} of 18 delivered`], cont: n > 0 && n < 18 }; } },
   // TIDE POOLS (2026-12-29): a crab collects every shell among the rock pools and gets back to its home rock;
   // every step the tide rises one and low rocks go under (currents on Medium and Hard). Endless. Saves in tide-pools-v1:
-  // stats = { "<size>-<diff>": { solved, par } } (par = home in the fewest steps), games = the beach in play for each
+  // stats = { "<size>-<diff>": { solved, par } } (par = home in the fewest steps; no longer shown since 2026-12-30, no
+  // scoring), games = the beach in play for each
   // size and difficulty (path = the crab's steps).
   { id: "tide-pools", name: "Tide Pools", url: "/tide-pools/", img: "img/tide-pools.jpg", saves: ["tide-pools-"], blurb: "Every step the tide rises. Plan the crab's route to every shell and back home before the rocks go under.", color: "#e9d6b4", tags: ["puzzle"],
     read: (s) => { const d = s.json("tide-pools-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
-      const n = st.reduce((a, x) => a + (x.solved | 0), 0), p = st.reduce((a, x) => a + (x.par | 0), 0);
-      return { stats: [n && `${n} beach${n === 1 ? "" : "es"} cleared`, p && `${p} on par`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.path) && g.path.length > 0) }; } },
+      const n = st.reduce((a, x) => a + (x.solved | 0), 0);
+      return { stats: [n && `${n} beach${n === 1 ? "" : "es"} cleared`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.path) && g.path.length > 0) }; } },
   // SNAIL MAIL (2026-12-29): tilt the garden after the rain and every snail slides at once, until it bumps into something;
   // get each one onto its own mailbox, and Camel the postman brings the letters. Endless. Saves in snail-mail-v1: stats =
-  // { "<size>-<diff>": { solved, perfect } } (perfect = on par), games = the garden in play for each size and difficulty.
+  // { "<size>-<diff>": { solved, perfect } } (perfect = on par; no longer shown since 2026-12-30, no scoring), games = the
+  // garden in play for each size and difficulty.
   { id: "snail-mail", name: "Snail Mail", url: "/snail-mail/", img: "img/snail-mail.jpg", saves: ["snail-mail-"], blurb: "Tilt the garden and every snail slides at once. Get each one home to its own mailbox.", color: "#cbe0bd", tags: ["puzzle"],
     read: (s) => { const d = s.json("snail-mail-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
-      const n = st.reduce((a, x) => a + (x.solved | 0), 0), p = st.reduce((a, x) => a + (x.perfect | 0), 0);
-      return { stats: [n && `${n} solved`, p && `${p} on par`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.moves) && g.moves.length > 0) }; } },
+      const n = st.reduce((a, x) => a + (x.solved | 0), 0);
+      return { stats: [n && `${n} solved`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.moves) && g.moves.length > 0) }; } },
   // SEATING PLAN (2026-12-30): friends come to dinner, each with a wish (next to, not next to, across from, by the window,
   // by the door, at an end); set out the place cards so every wish comes true. Endless, generated, one answer each.
   // Saves in seating-plan-v1: stats = { "<shape>-<diff>": { solved } }, bestTimes, games = the dinner in play for each.
@@ -592,11 +595,12 @@ window.ARCADE_GAMES = [
       return { stats: [n && `${n} window${n === 1 ? "" : "s"}`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
         cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.undo) && g.undo.length > 0) }; } },
   // TRAIL RIDE (2026-12-28): a word ladder up a Western cliff, endless trails. Saves in trailride.v1: stats.rides = trails
-  // finished, stats.gold = gold stars (finished at par), trail = the one being ridden (won: true once at the top).
+  // finished, stats.gold = old gold stars (finished at par; no longer counted or shown since 2026-12-30), trail = the one
+  // being ridden (won: true once at the top).
   { id: "trail-ride", name: "Trail Ride", url: "/trail-ride/", img: "img/trail-ride.jpg", saves: ["trailride."], blurb: "Change one letter at a time, every step a real word, and ride Blueberry the pony up the cliff to the sunset lookout.", color: "#edcdb6", tags: ["puzzle"],
     read: (s) => { const d = s.json("trailride.v1"), st = d && d.stats && typeof d.stats === "object" ? d.stats : {}, t = d && d.trail;
-      const r = st.rides | 0, g = st.gold | 0;
-      return { stats: [r && `${r} trail${r === 1 ? "" : "s"}`, g && `${g} gold star${g === 1 ? "" : "s"}`], cont: !!(t && typeof t === "object" && !t.won && Array.isArray(t.words) && t.words.length > 1) }; } },
+      const r = st.rides | 0;
+      return { stats: [r && `${r} trail${r === 1 ? "" : "s"}`], cont: !!(t && typeof t === "object" && !t.won && Array.isArray(t.words) && t.words.length > 1) }; } },
   // JAZZ JAM (2026-12-28, hidden until the hub launches it): a calm rhythm game in the museum's Jazz Lounge; Lion plays the
   // double bass. 70 songs. Saves in jazz-jam-v1: best = { songId: { easy, hard } } stars, perfect = { songId: { easy, hard } }.
   { id: "jazz-jam", name: "Jazz Jam", url: "/jazz-jam/", img: "img/jazz-jam.jpg", saves: ["jazz-jam-"], blurb: "Play Lion's double bass with the house band: tap the notes as they slide down the strings, from slow walks to swing, bossa and a waltz.", color: "#c7cde6", tags: ["action", "cozy"],
@@ -964,9 +968,13 @@ window.ARCADE_GAMES = [
       return { stats: [b && `Best ${b.toLocaleString("en")}`], cont: !!(d && d.cur && typeof d.cur === "object") }; } },
   // Pocket Parlour (billiards; built 2026-12-26, launched 2026-12-27 on Jaime's yes). A cozy billiards table
   // in Pepper's parlour: Clear the table (a little rack of 6 or the full 15) and twelve trick shots. Pepper hosts and is the cover
-  // buddy, with a cue held upright. Saves in billiards.v1: best = { r6, r15: fewest shots }, stars[shot id] = 1..3, cur = the table in progress.
+  // buddy, with a cue held upright. Saves in billiards.v1: best = { r6, r15: fewest shots }, done[shot id] = 1 (since 2026-12-30, no stars; an old save's
+  // stars[shot id] = 1..3 still count as done), cur = the table in progress.
   { id: "billiards", name: "Pocket Parlour", url: "/billiards/", img: "img/billiards.jpg", saves: ["billiards."], blurb: "Pull back, let go and clear the table at your own pace in Pepper's cozy parlour, or try a dozen gentle trick shots.", color: "#b8e0dc", tags: ["cozy", "action"],
-    read: (s) => { const d = s.json("billiards.v1"), st = d && d.stars && typeof d.stars === "object" ? s.vals(d.stars).filter((v) => v === 1 || v === 2 || v === 3).length : 0;
+    read: (s) => { const d = s.json("billiards.v1"), ids = new Set();
+      if (d && d.stars && typeof d.stars === "object") for (const k in d.stars) if ([1, 2, 3].includes(d.stars[k])) ids.add(k);
+      if (d && d.done && typeof d.done === "object") for (const k in d.done) if (d.done[k] === 1) ids.add(k);
+      const st = ids.size;
       const b = d && d.best && typeof d.best === "object" ? d.best.r15 : 0;
       return { stats: [typeof b === "number" && b > 0 && `Best ${b} shots`, st && `${st} trick shot${st === 1 ? "" : "s"}`], cont: !!(d && d.cur && typeof d.cur === "object") }; } },
   // Toot Toot Rally (kart racing; at the town's Speedway since 2026-12-25, on the games list since 2026-12-28 so nobody

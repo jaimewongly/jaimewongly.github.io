@@ -171,7 +171,6 @@ button:disabled { opacity: .45; cursor: default; }
 .wincard { text-align: center; }
 .winlantern { width: 84px; height: 84px; margin: -4px auto 0; display: block; overflow: visible; }
 .wincard p { margin: 4px 0; font-size: 16px; }
-.winbest { font-weight: 600; }
 
 @media (max-width: 420px) {
   .app { padding-top: calc(env(safe-area-inset-top) + 26px); gap: 8px; }

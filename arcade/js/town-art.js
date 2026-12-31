@@ -2658,12 +2658,15 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
         cottage: [74, 427], fair: [208, 438], station: [334, 428], harbour: [208, 580 + D] },
       taps: { observatory: [4, 38, 112, 122], castle: [130, 4, 126, 176], windmill: [250, 22, 136, 140], booknook: [12, 176, 104, 122], bakery: [276, 176, 104, 122],
         clock: [146, 192, 98, 158], cottage: [10, 312, 136, 150], fair: [150, 348, 116, 124], station: [286, 346, 96, 116], harbour: [10, 498 + D, 256, 132] },
-      friends: { clock: [154, 308], island: [344, 582 + D], windmill: [286, 124], cottage: [26, 354] },   // cottage friend: up between the Book Nook and the Cozy Cottage (round 3)
+      // (walking friends, Jaime 2026-12-30) each friend's feet at the left end of a short walk of walk[spot] map px; the
+      // castle's friend came down to the meadow between the Bakery and the Station (the castle has its top flag back)
+      friends: { clock: [131, 308], island: [334, 582 + D], windmill: [262, 124], cottage: [18, 354], meadow: [332, 352] },
+      walk: { clock: 22, island: 16, windmill: 22, cottage: 22, meadow: 26 },
       // the museum (Jaime 2026-12-27: its sand island looked cut off from the beach): with the Speedway's band it stands on
       // dry land in that band, right of the road, its sign in line with the Speedway's and a short path to the road; the
       // palm island keeps its own corner of the sea. With no band (the app) there is no room above the beach: it stands
       // on a sand headland that flows out of the beach (shore -47 meets the beach's edge), the island in the harbour bay.
-      museum: !D ? { pos: [320, 566, .86], shore: -47, sign: [320, 574], tap: [264, 498, 122, 114], island: [122, 568], friend: [140, 572], boat: [88, 632] } : { pos: [296, 484 + D, .86], shore: null, sign: [296, 490 + D], tap: [242, 408 + D, 108, 118], island: [332, 584 + D], friend: [350, 588 + D], boat: [108, 626 + D],
+      museum: !D ? { pos: [320, 566, .86], shore: -47, sign: [320, 574], tap: [264, 498, 122, 114], island: [122, 568], friend: [140, 572], boat: [88, 632] } : { pos: [296, 484 + D, .86], shore: null, sign: [296, 490 + D], tap: [242, 408 + D, 108, 118], island: [332, 584 + D], friend: [334, 588 + D], boat: [108, 626 + D],
         under: `<path d="M203,${482 + D} H262" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M190,${482 + D} H262" fill="none" stroke="#f6e7c6" stroke-width="8" stroke-linecap="round"/>` },
       // the Speedway: in its band on the left, above the lighthouse; the grass and trees to its right fill the band
       speedway: D ? { pos: [104, 591, 1], sign: [104, 594] } : null,
@@ -2687,7 +2690,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
   <ellipse cx="195" cy="300" rx="50" ry="19" fill="#f6e7c6" ${S}/>
   <path d="M165,298 h8 M180,308 h8 M205,309 h8 M220,298 h8 M172,290 h7 M212,289 h7" stroke="#dcc79c" stroke-width="2" stroke-linecap="round"/>
   ${rails(track)}
-  <g>${extras}${sTree(14, 196, 1)}${sTree(376, 200, .95)}${sPine(134, 236, .9)}${sPine(256, 240, .85)}${sTree(124, 362, .9)}${sTree(268, 372, .9)}${sPine(374, 368, .9)}</g>`;
+  <g>${extras}${sTree(14, 196, 1)}${sTree(376, 200, .95)}${sPine(134, 236, .9)}${sPine(256, 240, .85)}${sTree(124, 362, .9)}${sTree(268, 372, .9)}${sPine(386, 374, .8)}</g>`;
       },
       track: (o) => o.spread ? "M-400,497 Q-100,499 -6,493 Q195,481 396,493 Q700,503 790,497" : "M-6,493 Q195,481 396,493", train: [132, 488, .68],
       front: (B, Boat, Train, M) => M ? `${Train()}${M.art}${dock(195, 508 + D, 566 + D)}${B("harbour")}${Boat(M.boat[0], M.boat[1], .95)}${g(M.island[0], M.island[1], 1, island2())}`
@@ -2715,12 +2718,14 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     const roads = ["M300,270 Q300,300 344,300 H862 Q906,300 906,266", "M152,114 Q150,262 300,300", "M470,176 Q474,256 560,296", "M800,114 Q800,230 650,298", "M600,300 V464", "M128,426 Q132,464 220,464 H650 Q706,464 724,430"];
     const track = `M${X0},492 Q400,482 740,492 Q880,496 956,424 Q1010,372 ${X1},340`;
     const coast = `M${X0},518 Q400,508 760,518 Q900,522 982,446 Q1040,390 ${X1},366`;
-    const trees = [[36, 200, 1], [236, 176, .9, 1], [330, 150, .8], [640, 170, .9, 1], [690, 222, .9], [960, 170, .9], [1050, 230, 1, 1], [200, 330, .9, 1], [44, 310, 1], [450, 250, .85, 1],
-      [480, 372, .9], [760, 262, .85, 1], [820, 372, .9, 1], [1010, 330, 1], [280, 414, .85], [570, 420, .8, 1], [860, 430, .8],
+    const trees = [[36, 200, 1], [236, 176, .9, 1], [330, 150, .8], [640, 170, .9, 1], [690, 222, .9], [960, 170, .9], [1050, 230, 1, 1], [176, 338, .9, 1], [44, 310, 1], [450, 250, .85, 1],
+      [480, 372, .9], [760, 262, .85, 1], [804, 366, .9, 1], [1010, 330, 1], [280, 414, .85], [570, 420, .8, 1], [860, 430, .8],
       [-60, 180, 1], [-140, 260, .9, 1], [-40, 380, 1.1], [-200, 400, .9], [-120, 470, .9, 1], [1160, 200, 1, 1], [1220, 280, 1], [1140, 320, .9, 1], [1300, 220, .9]];
     LAYOUTS.wide = {
       viewBox: "0 0 1100 622", aspect: "xMidYMid meet", K, pos, sign, taps: {},
-      friends: { clock: at("clock", -41, 6), island: [island[0] + 18 * K, island[1] + 4 * K], windmill: at("windmill", -46, 14), cottage: at("cottage", -48, -62) },
+      // walking friends (2026-12-30): the phone's rules, its own spots; walk lengths in phone map px (x K)
+      friends: { clock: at("clock", -62, 6), island: [island[0] + 8 * K, island[1] + 4 * K], windmill: at("windmill", -78, 14), cottage: [214, 318], meadow: [846, 376] },
+      walk: { clock: 22, island: 16, windmill: 22, cottage: 22, meadow: 26 },
       // the museum stands on the shore of the lower street; the palm island keeps its place here
       museum: { pos: [566, 570, .78], shore: -45, sign: [566, 578] },
       // the Speedway: on the meadow between the Cozy Cottage and the Fairground, just above the lower street
@@ -2842,26 +2847,29 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     // the Speedway (website only for now): o.speedway true / false forces it (tests); o.speedNew: its sign wears "New!"
     const sp = (o.speedway != null ? o.speedway : speedwayOn()) && L.speedway ? L.speedway : null;
     const SP = sp ? g(sp.pos[0], sp.pos[1], sp.pos[2] * K, mark("speedway", version("speedway", pick.speedway).id, speedDraw(pick, { move: !o.still }))) : "";
-    const feet = [L.friends.clock, mus && mus.friend ? mus.friend : L.friends.island, perchAt(L, pick.castle), L.friends.windmill, L.friends.cottage];
+    // friend 2 stands in the meadow where the layout has one, else on the castle's perch (drawn behind the castle)
+    const meadow = !!L.friends.meadow, feet = [L.friends.clock, mus && mus.friend ? mus.friend : L.friends.island, meadow ? L.friends.meadow : perchAt(L, pick.castle), L.friends.windmill, L.friends.cottage];
+    const SPOT = ["clock", "island", "meadow", "windmill", "cottage"], walk = L.walk || {};
     const friend = (i) => {
       const f = fr[i]; if (!f) return "";
       const [x, y] = feet[i], hgt = 55 * K * (f.k || 1), w = hgt * (f.ar || .7);
       const box = `x="${(x - w / 2).toFixed(1)}" y="${(y - hgt).toFixed(1)}" width="${w.toFixed(1)}" height="${hgt.toFixed(1)}"`;
       const inner = f.svg ? f.svg.replace(/^\s*<svg/, `<svg ${box} preserveAspectRatio="xMidYMax meet"`) : `<image href="${esc(f.img)}" ${box} preserveAspectRatio="xMidYMax meet"/>`;
-      return `<g class="friend" data-friend="${esc(f.id)}" filter="url(#twInk)">${inner}</g>`;
+      // town.js lifts each friend off the map into its walking layer (data-walk: how far it walks, in map px)
+      return `<g class="friend" data-friend="${esc(f.id)}" data-spot="${SPOT[i]}" data-walk="${(walk[SPOT[i]] || 0) * K}" filter="url(#twInk)">${inner}</g>`;
     };
-    const B = (id) => { if (o.hide === id) return ""; const b = placed(L, id, pick[id]); return g(b.x, b.y, b.k, mark(id, b.v.id, b.v.draw({ perched: id === "castle" && !!fr[2] }))); };
+    const B = (id) => { if (o.hide === id) return ""; const b = placed(L, id, pick[id]); return g(b.x, b.y, b.k, mark(id, b.v.id, b.v.draw({ perched: id === "castle" && !!fr[2] && !meadow }))); };
     const signs = ORDER.map((id) => o.hide === id ? "" : signAt(L, id, id === "clock" ? null : (counts[id] || 0), o.on === id)).join("");
     let vb = L.viewBox;
     return `<svg class="town-map" viewBox="${vb}" preserveAspectRatio="${L.aspect || "xMinYMin slice"}" font-family='${FONT}' role="img" aria-label="The arcade town">
   ${INKY(K, o.ink)}
   ${L.back(o)}
-  ${B("observatory")}${friend(2)}${B("castle")}${B("windmill")}
+  ${B("observatory")}${meadow ? "" : friend(2)}${B("castle")}${B("windmill")}
   ${B("booknook")}${B("bakery")}${B("clock")}
   ${B("cottage")}${B("fair")}${B("station")}
   ${SP}
   ${L.front(B, (x, y, k) => afloat(x, y, k, (version("harbour", pick.harbour).boat || boat)()), () => "", M)}
-  ${[0, 1, 3, 4].map(friend).join("")}
+  ${(meadow ? [0, 1, 2, 3, 4] : [0, 1, 3, 4]).map(friend).join("")}
   ${signs}${M ? `<g class="lb" transform="translate(${M.sign[0]} ${M.sign[1]}) scale(${K})">${sign(MUSEUM, null, false)}</g>` : ""}
   ${sp ? `<g class="lb" transform="translate(${sp.sign[0]} ${sp.sign[1]}) scale(${K})">${sign(SPEEDWAY, null, false)}${o.speedNew ? newTag(signSize(SPEEDWAY, null).w / 2 + 6, -5) : ""}</g>` : ""}
   ${trainOn(L, o)}

@@ -182,10 +182,10 @@ body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height
 .row > span .ic { width: 22px; height: 22px; margin-right: 4px; }
 .lvl .ic { width: 16px; height: 16px; vertical-align: -0.15em; }
 .big-btn .ic { width: 18px; height: 18px; vertical-align: -0.2em; }
-.res-msg .stars { display: flex; justify-content: center; gap: 6px; margin: 2px 0 6px; }
-.res-msg .stars .ic { width: 36px; height: 36px; }
+.res-msg .done-mark { display: flex; justify-content: center; margin: 2px 0 6px; }
+.res-msg .done-mark .hi { width: 36px; height: 36px; }
 .lv small { display: flex; justify-content: center; gap: 1px; }
-.lv small .ic { width: 12px; height: 12px; }
+.lv small .hi { width: 13px; height: 13px; }
 .toast .ic { width: 20px; height: 20px; }
 /* the house hint icon's small animation: its rays pulse now and then */
 .ic-bulb .rays { transform-box: view-box; transform-origin: 12px 12px; animation: hint-rays 2.6s ease-in-out infinite; }
@@ -256,8 +256,6 @@ body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height
 .res-gems img:nth-child(4) { animation-delay: 0.36s; } .res-gems img:nth-child(5) { animation-delay: 0.48s; }
 @keyframes res-hop { 0%, 100% { transform: translateY(4px); } 50% { transform: translateY(-6px); } }
 .res-msg { font-size: 17px; line-height: 1.4; margin: 4px 0; }
-.res-msg .stars { font-size: 30px; letter-spacing: 4px; color: #f2b632; display: block; }
-.res-msg .stars .off { color: #e6d9cf; }
 .res-btns { display: flex; flex-direction: column; align-items: center; gap: 0; }
 
 .toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0; z-index: 30;

@@ -626,7 +626,7 @@
     const yb = (g, x, y, c, tail) => { g.save(); g.translate(x, y); g.scale(0.6, 0.6); Art.ball(g, Art.YARN[c][1], -1, 1.15, tail); g.restore(); };
     Art.paintCanvas($('winLuigi').firstChild, $('winLuigi').clientWidth || 120, 54, (g) => { yb(g, 15, 7, 4, false); yb(g, 3, 24, 0, false); yb(g, 26, 24, 1, true); });
     $('winInfo').textContent = `${p.n}×${p.n} · ${DIFF_NAME[S.settings.diff]} · Endless ${S.endless[base()]} · ${fmt(ms)}${hints ? ' · ' + hints + (hints === 1 ? ' hint' : ' hints') : ''}`;
-    $('winBest').innerHTML = isBest ? HOUSE_ICONS.svg('star') + (prevBest ? ' New best time!' : ' Your first time on this one!') : 'Best ' + fmt(prevBest);
+    HOUSE_CLOCK.bestLine($('winBest'), ms / 1000, prevBest ? prevBest / 1000 : null);   // the house "New best time!" line, only on a real new best (prevBest: ms, before this win)
     $('win').hidden = false;
     if (S.owed) { S.owed = null; save(); }
     SND.buzz('success');   // the end of the win: the card settles

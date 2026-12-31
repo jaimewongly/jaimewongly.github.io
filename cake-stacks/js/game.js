@@ -553,7 +553,7 @@
     S.wins = (S.wins || 0) + 1;   // read by the Arcade page
     pick = -1;
     persist();
-    celebrate(() => showRibbon(t, isBest, !prev));
+    celebrate(() => showRibbon(t, prev));
   }
 
   function celebrate(then) {
@@ -620,10 +620,11 @@
     setTimeout(() => box.remove(), 3800);
   }
 
-  function showRibbon(t, isBest, first) {
+  function showRibbon(t, prev) {   // prev: this board's best before the win (ms)
+    const bl = HOUSE_CLOCK.bestHTML(t / 1000, prev ? prev / 1000 : null);   // the house "New best time!" line
     $("r-art").innerHTML = ART.mascot();
     $("r-sub").innerHTML = `${n}×${n} ${DIFF_NAME[diff]} · Endless ${S.endless[key(n, diff)]} · ${fmt(t)}${hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : ""}` +
-      (isBest ? `<br><span class="nb">${first ? "First one served!" : "New best time!"}</span>` : `<br>Best ${fmt(S.best[bestKey()])}`);
+      (bl ? "<br>" + bl : "");
     renderChrome();
     $("ribbon").classList.add("show"); cardAt = performance.now();
     SND.buzz("success");   // the very end of the win show

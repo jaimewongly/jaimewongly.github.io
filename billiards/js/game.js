@@ -23,6 +23,11 @@
   for (const k of Object.keys(SAVE.best)) if (!(Number.isInteger(SAVE.best[k]) && SAVE.best[k] > 0 && SAVE.best[k] < 1e5)) delete SAVE.best[k];
   if (!SAVE.stars || typeof SAVE.stars !== "object") SAVE.stars = {};
   for (const k of Object.keys(SAVE.stars)) if (![1, 2, 3].includes(SAVE.stars[k])) delete SAVE.stars[k];
+  // no stars since 2026-12-30 (Jaime: more fun to just play and experiment): a trick shot is simply done. done[shot id] = 1;
+  // an old save's star levels (stars[shot id] = 1..3, kept as they were, no longer written) all count as done.
+  if (!SAVE.done || typeof SAVE.done !== "object" || Array.isArray(SAVE.done)) SAVE.done = {};
+  for (const k of Object.keys(SAVE.done)) if (SAVE.done[k] !== 1) delete SAVE.done[k];
+  for (const k of Object.keys(SAVE.stars)) SAVE.done[k] = 1;
   if (!(Number.isInteger(SAVE.cleared) && SAVE.cleared >= 0)) SAVE.cleared = 0;
   // 8-ball: who you play most, and how the games went (wins and losses only, no runs or streaks)
   if (!SAVE.eight || typeof SAVE.eight !== "object") SAVE.eight = {};
@@ -243,10 +248,10 @@
     const box = $("levels"); box.innerHTML = "";
     LEVELS.forEach((L, i) => {
       const b = document.createElement("button"); b.className = "lv";
-      const st = SAVE.stars[L.id] || 0;
-      b.setAttribute("aria-label", `${i + 1}. ${L.name}${st ? `, ${st} star${st > 1 ? "s" : ""}` : ""}`);
+      const dn = SAVE.done[L.id] === 1;
+      b.setAttribute("aria-label", `${i + 1}. ${L.name}${dn ? ", done" : ""}`);
       const targets = L.balls.filter((q) => q[3]).slice(0, 3);
-      b.innerHTML = `<span class="lv-balls">${targets.map((q) => A.ballSvg(q[0], 18)).join("")}</span><b>${L.name}</b><span class="lv-stars">${[0, 1, 2].map((k) => A.star(k < st, 15)).join("")}</span>`;
+      b.innerHTML = `<span class="lv-balls">${targets.map((q) => A.ballSvg(q[0], 18)).join("")}</span><b>${L.name}</b><span class="lv-done">${dn ? HOUSE_ICONS.svg("check") : ""}</span>`;
       b.addEventListener("click", () => startTrick(i));
       box.appendChild(b);
     });
@@ -625,9 +630,8 @@
       const cb = cueBall(); if (cb) cb.on = false;
       SND.dim(); if (!rm) setTimeout(() => show && show.kind === "clear" && SND.show(), 950); else SND.show();
     } else {
-      const L = LEVELS[G.lvl], st = G.shots <= L.par ? 3 : G.shots <= L.par + 2 ? 2 : 1;
-      G.stars = st; G.newBest = !SAVE.stars[L.id] || st > SAVE.stars[L.id];
-      if (G.newBest) SAVE.stars[L.id] = st;
+      const L = LEVELS[G.lvl];
+      SAVE.done[L.id] = 1;
       persist();
       // the potted targets come back out of their pockets and line up to take a bow
       let pots = (G.pots || []).filter((q, i, a) => a.findIndex((z) => z.n === q.n) === i);
@@ -638,8 +642,8 @@
       cheerImg("pepper");
       show = { kind: "trick", at: now, t: 0, rm, beat: 0, conf: [], fleck: [], twk: [], puffs: 0, row, landed: 0, popped: 0, fired: new Set(),
         rings: rm ? [] : pk.flatMap((p) => [0, 1, 2].map((k) => ({ pk: p, at: 0.05 + k * 0.16 }))),
-        plaque: { title: L.name, sub: st === 3 ? "Perfect shot!" : st === 2 ? "Lovely shot!" : "Nice shot!", at: 0.15 },
-        starAt: rm ? [1.0, 1.15, 1.3] : [1.9, 2.35, 2.8], hopAt: rm ? [] : [3.9, 4.9],
+        plaque: { title: L.name, sub: "Lovely shot!", at: 0.15 },
+        burstAt: rm ? [1.0, 1.15, 1.3] : [1.9, 2.35, 2.8], hopAt: rm ? [] : [3.9, 4.9],
         fr: { id: "pepper", at: rm ? 1.2 : 3.1, hops: rm ? [] : [3.8, 4.3, 6.9], bows: [], cue: true },
         lap: rm ? null : { at: 3.4, dur: 2.2, rest: 0.5 }, puffAt: rm ? [] : [4.6, 5.0], fanAt: rm ? -1 : 4.6,
         frameAt: rm ? 1.6 : 5.6, twkFrom: rm ? 99 : 6.0,
@@ -714,10 +718,11 @@
       while (s.sung < s.parade.length && s.t >= s.parade[s.sung].at) { if (!rm || s.sung % 5 === 0) SND.sing(s.sung); s.sung++; }
     } else if (s.kind === "trick") {
       while (s.popped < s.row.length && s.t >= s.row[s.popped].at) { SND.sing(s.popped + 2); s.popped++; }
-      // the stars land one by one on their walnut board, each with a chime and a little sparkle
-      while (s.landed < 3 && s.t >= s.starAt[s.landed] + (rm ? 0 : 0.28)) {
-        const i = s.landed;
-        if (i < G.stars) { SND.star(i); if (!rm) flecks(8, V.w / 2 + (i - 1) * starSize() * 1.2, starY(), 120); }
+      // three little bursts of confetti and brass flecks across the middle, one by one, each with a chime
+      // (until 2026-12-30 these were the 1-3 stars landing on a walnut board; same moments, now the same for everyone)
+      while (s.landed < 3 && s.t >= s.burstAt[s.landed] + (rm ? 0 : 0.28)) {
+        const i = s.landed, X = V.w / 2 + (i - 1) * midGap(), Y = midY();
+        SND.star(i); if (!rm) { flecks(8, X, Y, 120); WINS.burst(s.conf, 12, X, Y, true); }
         s.landed++;
       }
       if (!rm) for (const h of s.hopAt) if (s.t >= h && s.t - dt < h) SND.respot();
@@ -801,24 +806,8 @@
       A.ball(c, b.n, X, Y, R * 1.6, { s: sc, a: rm ? clamp((s.t - b.at) / 0.3, 0, 1) : 1 });
     });
   }
-  const starSize = () => Math.min(68, V.w * 0.17, V.h * 0.15);
-  const starY = () => V.h * 0.4;
-  // the trick-shot stars sit on a walnut board with a brass edge
-  function starBoard(c, k) {
-    if (k <= 0) return;
-    const sz = starSize(), w = sz * 3.9, h = sz * 1.45, X = V.w / 2, Y = starY();
-    c.save(); c.globalAlpha = clamp(k * 2, 0, 1);
-    const e = show && !show.rm ? WINS.easeBack(k) : 1;
-    c.translate(X, Y); c.scale(e, e);
-    c.lineJoin = "round"; c.strokeStyle = A.O;
-    c.fillStyle = "rgba(60,30,14,.2)"; A.rr(c, -w / 2 + 3, -h / 2 + 6, w, h, h * 0.3); c.fill();
-    c.fillStyle = "#e2bb62"; A.rr(c, -w / 2, -h / 2, w, h, h * 0.3); c.fill(); c.lineWidth = 2.6; c.stroke();
-    c.fillStyle = "#74482d"; A.rr(c, -w / 2 + 6, -h / 2 + 6, w - 12, h - 12, h * 0.24); c.fill(); c.lineWidth = 1.8; c.stroke();
-    c.strokeStyle = "#8a5a3a"; c.lineWidth = 1.4;
-    for (const f of [0.28, 0.6]) { c.beginPath(); c.moveTo(-w / 2 + 14, -h / 2 + h * f); c.bezierCurveTo(-w * 0.1, -h / 2 + h * f - 5, w * 0.1, -h / 2 + h * f + 5, w / 2 - 14, -h / 2 + h * f); c.stroke(); }
-    c.fillStyle = "#a8823a"; for (const sx of [-1, 1]) for (const sy of [-1, 1]) { c.beginPath(); c.arc(sx * (w / 2 - 12), sy * (h / 2 - 12), 2.4, 0, Math.PI * 2); c.fill(); }
-    c.restore();
-  }
+  const midGap = () => Math.min(68, V.w * 0.17, V.h * 0.15) * 1.2;   // the trick-shot bursts, across the middle
+  const midY = () => V.h * 0.4;
   // a house star: flat gold, the one outline, a deeper facet on one side and a small shine
   function niceStar(c, X, Y, r, on) {
     const pts = [];
@@ -893,21 +882,6 @@
     const sk = fin || rm ? 1 : WINS.easeOut((t - 0.15) / 1.35);
     const sp = { x: lerp(-V.w * 0.12, B.spot.x, sk), y: lerp(-V.h * 0.08, B.spot.y, sk), rx: lerp(B.spot.rx * 0.3, B.spot.rx, sk), ry: lerp(B.spot.rx * 0.3, B.spot.ry, sk) };
     WINS.dim(c, V.w, V.h, sp, da);
-    if (s.kind === "trick") {
-      const bk = fin ? 1 : (t - s.starAt[0] + 0.5) / 0.4;
-      starBoard(c, bk);
-      const sz = starSize();
-      for (let i = 0; i < 3; i++) {
-        const t0 = s.starAt[i], q = fin ? 9 : (t - t0) / (rm ? 0.3 : 0.28);
-        if (q <= 0) continue;
-        const X = V.w / 2 + (i - 1) * sz * 1.2, Y0 = starY(), on = i < G.stars;
-        let Y = Y0, sc = 1, a = 1;
-        if (rm) a = clamp(q, 0, 1);
-        else if (q < 1) { Y = Y0 - (1 - q * q) * sz * 1.4; a = clamp(q * 3, 0, 1); }
-        else { const b = (t - t0 - 0.28) / 0.3; if (b < 1) sc = 1 + 0.16 * Math.sin(b * Math.PI) * (on ? 1 : 0.4); }
-        c.globalAlpha = a; niceStar(c, X, Y, (sz / 2) * sc * 0.9, on); c.globalAlpha = 1;
-      }
-    }
     // the confetti falls behind the trophy and the friend, so it never covers a face or the words
     for (const p of s.conf) WINS.bit(c, p);
     // the brass trophy rises on its plinth
@@ -1002,14 +976,14 @@
     if (G.mode === "eight") {
       const F = E8.friend(G.pal);
       $("endTitle").textContent = G.won ? "You won!" : "Good game!";
-      $("endStars").hidden = true;
+      $("endDone").hidden = true;
       $("endFace").hidden = false; $("endFace").innerHTML = FACE[F.id];
       $("endSub").textContent = `${F.name}: "${G.won ? F.lose : F.win}"${G.won ? "" : " Rematch?"}`;
       btn("Done", "", menu); btn("Rematch", "primary", () => startEight(F.id));
       $("admireBtn").hidden = !G.won;
     } else if (G.mode === "clear") {
       $("endTitle").textContent = "Table cleared!";
-      $("endStars").hidden = true;
+      $("endDone").hidden = true;
       pill(`${G.shots} shot${G.shots === 1 ? "" : "s"}`);
       const best = SAVE.best["r" + G.rack];
       if (G.newBest && SAVE.cleared > 1) pill("New best!", "best"); else if (best && !G.newBest) pill(`Best ${best}`);
@@ -1018,9 +992,9 @@
     } else {
       const L = LEVELS[G.lvl];
       $("endTitle").textContent = L.name;
-      $("endStars").hidden = false; $("endStars").innerHTML = [0, 1, 2].map((k) => A.star(k < G.stars, 40)).join("");
+      $("endDone").hidden = false; $("endDone").innerHTML = HOUSE_ICONS.svg("check");
       pill(`${G.shots} shot${G.shots === 1 ? "" : "s"}`);
-      $("endSub").textContent = G.stars === 3 ? "Spot on!" : `Three stars in ${L.par} shot${L.par === 1 ? "" : "s"}. Have another go any time.`;
+      $("endSub").textContent = "Every gold-ring ball is in.";
       btn("Try again", "", () => startTrick(G.lvl));
       if (G.lvl < LEVELS.length - 1) btn("Next shot", "primary", () => startTrick(G.lvl + 1));
       else btn("All shots", "primary", levelsCard);

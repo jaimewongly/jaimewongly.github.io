@@ -165,7 +165,6 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
 .wincard { text-align: center; }
 .winart { width: 100px; height: 118px; margin: -4px auto 4px; display: block; }
 .wincard p { margin: 4px 0; font-size: 16px; }
-.winbest { font-weight: 600; }
 
 @media (max-width: 420px) {
   .app { gap: 8px; }

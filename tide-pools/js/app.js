@@ -358,8 +358,8 @@
   function updateStatus() {
     const p = P(), s = state(), n = p.shells.length, k = s.mask.toString(2).replace(/0/g, "").length;
     HOUSE_STATUS.chip($("shell-count"), [["Shells", `${game.solved ? n : k}/${n}`]]);
-    HOUSE_STATUS.chip($("tide-read"), [["Tide", s.T], ["Par", p.par]]);
-    $("tide-read").setAttribute("aria-label", `Tide ${s.T}; the home rock goes under at ${top()}. Par ${p.par}`);
+    HOUSE_STATUS.chip($("tide-read"), [["Tide", s.T]]);
+    $("tide-read").setAttribute("aria-label", `Tide ${s.T}; the home rock goes under at ${top()}`);
     syncButtons();
   }
   function syncButtons() {
@@ -399,7 +399,6 @@
   // after another, and keeps the best. Then the sky turns to sunset and the sun goes down over the far sea.
   // 1.2 s of grace, then a tap skips to the end.
   let pending = null, cardAt = 0;
-  const stars = (n, par) => n <= par ? 3 : n <= par + 2 ? 2 : 1;
   function record() {
     const p = P(), n = game.path.length;
     game.solved = true;
@@ -408,11 +407,12 @@
     game.look = kinds.includes(0) ? 0 : kinds[0];
     const s = store.stats[game.key] || (store.stats[game.key] = { solved: 0, par: 0 });
     s.solved++; if (n <= p.par) s.par++;
+    const prevBest = store.bestTimes[game.key] > 0 ? store.bestTimes[game.key] : null;   // for the card's New best time! line
     game.t = clock.stop();
     if (game.t > 0 && !(store.bestTimes[game.key] <= game.t)) store.bestTimes[game.key] = game.t;
     clock.best = store.bestTimes[game.key] || null;
     persist();
-    pending = { n };
+    pending = { n, prev: prevBest };
   }
   function stopShow() {
     if (!show) return;
@@ -456,9 +456,9 @@
   }
   function win() {
     if (!game || !pending) return;
-    const { n } = pending; pending = null;
+    const { n, prev } = pending; pending = null;
     stopShow(); Sfx.stopWin(); tip("");
-    fillWinCard(n);
+    fillWinCard(n, prev);
     const toCard = () => { stopShow(); if (game && game.solved) { finishedLook(); showWinCard(); Sfx.chime(); Sfx.buzz("success"); } };
     if (reduceMotion()) { finishedLook(); setTimeout(toCard, 900); return; }
 
@@ -528,13 +528,12 @@
     document.addEventListener("pointerdown", skip, true);
     document.addEventListener("keydown", skip, true);
   }
-  function fillWinCard(n) {
-    const p = P(), hints = game.hints | 0, st = stars(n, p.par);
+  // no stars or par here (2026-12-30, Jaime: more fun to just play and experiment): a plain done check and the count
+  function fillWinCard(n, prev) {
+    const hints = game.hints | 0;
+    HOUSE_CLOCK.bestLine($("win-best-t"), game.t, prev);
     $("win-thumb").innerHTML = ART.thumb(game.look);
-    $("win-stars").innerHTML = [0, 1, 2].map((k) => HOUSE_ICONS.svg(k < st ? "star" : "star-empty")).join("");
-    $("win-stars").setAttribute("aria-label", `${st} of 3 stars`);
-    $("win-info").textContent = `Home in ${n} steps (par ${p.par})` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : "");
-    $("win-best").textContent = n <= p.par ? "Right on par: the fewest steps there are." : n <= p.par + 2 ? `Just ${n - p.par} over par. So close to the fewest steps!` : `Par is ${p.par}. There's a shorter way round, if you'd like to look.`;
+    $("win-info").textContent = `Home in ${n} steps` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : "");
   }
   // the win card sits over the middle of the beach
   function cardOverBoard() {
@@ -567,7 +566,7 @@
     () => ({ pic: sv("-10 -10 340 166", sea(320, 120, 0.35) + cellPic(60, 60, 5, 6, "dry") + crabAt(60, 60) + cellPic(160, 60, 6, 3, "next") + cellPic(260, 60, 7, 8, "dry") + label(160, 150, "tide 2")),
       text: "With the tide at 2, rocks of height 3 get <b>ripples</b>: they go under with the next step, so the crab <b>can't step onto them</b>. Be off them in time!" }),
     () => ({ pic: sv("-10 -10 240 166", sea(220, 120, 0.4) + cellPic(60, 60, 8, 14, "dry", "", true) + crabAt(60, 60, -1, "happy") + `<g transform="translate(160 60)">${ART.tideStick(9, 14).replace("<svg", '<svg x="-26" y="-44" width="52" height="88"')}</g>` + label(160, 142, "the tide")),
-      text: "The <b>home rock</b> is the highest: get back before the tide reaches its number. <b>Tide</b>, up top, counts your steps; <b>par</b> is the fewest. <b>Undo</b> is free, and <b>Hint</b> shows the next step." }),
+      text: "The <b>home rock</b> is the highest: get back before the tide reaches its number. <b>Tide</b>, up top, counts your steps. <b>Undo</b> is free, and <b>Hint</b> shows the next step." }),
     () => ({ pic: sv("-10 -10 340 166", sea(320, 120, 0.2) + cellPic(60, 60, 11, 3, "dry", `<g transform="translate(16 14)">${ART.shell(3, 0.95)}</g>`) + cellPic(160, 60, 12, 9, "dry") + crabAt(160, 60) + cellPic(260, 60, 13, 12, "dry", `<g transform="translate(16 14)">${ART.shell(1, 0.95)}</g>`) + label(60, 150, "first!") + label(260, 150, "can wait")),
       text: "<b>The trick:</b> each number is a countdown. <b>Low rocks go under first</b>, so fetch their shells early; tall rocks can wait. Plan the order, then take the shortest way." }),
     () => ({ pic: currentPic(), text: "On Medium and Hard, arrows in the water are <b>currents</b>. Step in and it carries the crab to the rock at its end, all in <b>one step</b>. Never against the arrow." }),

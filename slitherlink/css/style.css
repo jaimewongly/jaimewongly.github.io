@@ -148,7 +148,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .r-text { min-width: 0; }
 .r-title { font-size: 23px; font-weight: 600; color: var(--accent); line-height: 1.1; }
 .r-sub { font-size: 14.5px; color: var(--ink-soft); }
-.r-sub .nb { color: #c98a00; font-weight: 600; }
 .r-btns { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; margin-top: 6px; }
 
 /* ---------- dialogs ---------- */

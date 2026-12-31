@@ -18,8 +18,9 @@
 
   const all = []; LV.forEach((n, ni) => n.deliveries.forEach((d, di) => all.push({ n, d, ni, di })));
   const byId = (id) => all.find((e) => e.d.id === id);
-  const starsFor = (d, throws) => (throws == null ? 0 : throws <= d.par ? 3 : throws <= d.par + 1 ? 2 : 1);
-  const hoodStars = (n) => n.deliveries.reduce((a, d) => a + starsFor(d, save.best[d.id]), 0);
+  // no stars or par shown (2026-12-30, Jaime: more fun to just play and experiment): a delivery is simply done
+  const isDone = (d) => save.best[d.id] != null;
+  const hoodDone = (n) => n.deliveries.filter(isDone).length;
 
   // ---------- state ----------
   const S = {
@@ -101,14 +102,14 @@
   const friendName = (id) => NAMES[id] || id;
 
   // ---------- the HUD ----------
-  const star = (on) => (window.HOUSE_ICONS ? HOUSE_ICONS.svg(on ? "star" : "star-empty") : "");
+  const check = () => (window.HOUSE_ICONS ? HOUSE_ICONS.svg("check") : "");
   function hud() {
     const e = S.e, d = e.d;
     $("where").textContent = `${e.n.name} ${e.di + 1} · ${d.name}`;
-    $("throws").textContent = `Throws ${S.throws} · Par ${d.par}`;
-    const b = save.best[d.id], st = starsFor(d, b);
-    $("best").innerHTML = b == null ? "" : [0, 1, 2].map((i) => star(i < st)).join("");
-    $("best").setAttribute("aria-label", b == null ? "" : `Best: ${b} throws, ${st} stars`);
+    $("throws").textContent = `Throws ${S.throws}`;
+    const b = save.best[d.id];
+    $("best").innerHTML = b == null ? "" : check();
+    $("best").setAttribute("aria-label", b == null ? "" : "Delivered before");
     const busy = S.phase === "fly";
     $("restartBtn").disabled = busy; $("mapBtn").disabled = busy;
   }
@@ -268,13 +269,12 @@
     S.camT = [Math.max(-140, Math.min(Math.max(-140, S.L.W + 70 - S.cam.w), w.x + w.w / 2 - S.cam.w * 0.55)), S.cam.y];
     S.phase = "deliver"; S.win.done = true; $("loopChip").hidden = true; flyUi();
     SND.delivered();
-    const stars = starsFor(d, S.throws);
-    const hoodDone = S.e.n.deliveries.every((x) => save.best[x.id] != null);
-    const bigShow = hoodDone && !save.shows[S.e.n.id];
-    S.dv = { t: 0, stars, first, prevBest, bigShow };
+    const allIn = S.e.n.deliveries.every(isDone);
+    const bigShow = allIn && !save.shows[S.e.n.id];
+    S.dv = { t: 0, first, prevBest, bigShow };
     runSkippable(2.6, () => {
       S.dv = null; S.win.pop = 0; S.win.lit = 1;
-      if (bigShow) { save.shows[S.e.n.id] = 1; store(); startShow(); } else deliveryCard(stars, prevBest);
+      if (bigShow) { save.shows[S.e.n.id] = 1; store(); startShow(); } else deliveryCard(prevBest);
     });
   }
   // a show with the house skip: nothing for GRACE ms, then "Tap to skip" and a tap (or Enter, Space, Escape) skips it
@@ -309,32 +309,32 @@
   let eatClick = 0, cardAt = 0;
   addEventListener("click", (e) => { if (performance.now() - eatClick < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
 
-  // the friend at the window with the letter in their paws, the stars above (the delivery card's picture)
-  function friendCardSvg(id, stars) {
+  // the friend at the window with the letter in their paws, a done check above (the delivery card's picture)
+  function friendCardSvg(id) {
     const fsvg = (window.PPP_FRIENDS || {})[id];
-    const env = envelopeSvg(stars).replace('<svg viewBox="0 0 150 104" aria-hidden="true">', "").replace(/<\/svg>$/, "");
-    if (!fsvg) return envelopeSvg(stars);
+    const env = envelopeSvg().replace('<svg viewBox="0 0 150 104" aria-hidden="true">', "").replace(/<\/svg>$/, "");
+    if (!fsvg) return envelopeSvg();
     const href = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(fsvg);
     return `<svg viewBox="0 0 190 122" aria-hidden="true"><image href="${href}" x="4" y="20" width="82" height="99"/>` +
       `<g transform="translate(62 26) scale(0.84)">${env}</g></svg>`;
   }
-  function envelopeSvg(stars) {
-    const st = [0, 1, 2].map((i) => `<g transform="translate(${44 + i * 31} ${i === 1 ? 6 : 14}) scale(${i === 1 ? 1.25 : 1.05})">${HOUSE_ICONS.svg(i < stars ? "star" : "star-empty").replace("<svg", '<svg width="26" height="26" x="-13" y="-13"')}</g>`).join("");
+  function envelopeSvg() {
+    const st = `<g transform="translate(75 8) scale(1.25)">${HOUSE_ICONS.svg("check").replace("<svg", '<svg width="26" height="26" x="-13" y="-13"')}</g>`;
     return `<svg viewBox="0 0 150 104" aria-hidden="true"><g transform="translate(25 34)"><rect x="0" y="0" width="100" height="64" rx="7" fill="#fffaf3" stroke="#7a4e32" stroke-width="3.2"/>` +
       `<path d="M3 4 L50 38 L97 4" fill="none" stroke="#7a4e32" stroke-width="3.2" stroke-linejoin="round"/><rect x="72" y="40" width="18" height="16" rx="2" fill="#ff8fa8" stroke="#7a4e32" stroke-width="2.4"/>` +
       `<circle cx="50" cy="38" r="6" fill="#e0574b" stroke="#7a4e32" stroke-width="2.4"/></g>${st}</svg>`;
   }
-  function deliveryCard(stars, prevBest) {
+  function deliveryCard(prevBest) {
     const d = S.e.d, last = S.e.di === S.e.n.deliveries.length - 1;
-    $("dPic").innerHTML = friendCardSvg(d.friend, stars);
+    $("dPic").innerHTML = friendCardSvg(d.friend);
     $("dTitle").textContent = "Delivered!";
-    $("dInfo").textContent = `${S.throws} ${S.throws === 1 ? "throw" : "throws"} · par ${d.par}` + (S.throws === 1 && d.par > 1 ? " · straight in!" : S.throws < d.par ? " · under par!" : "");
+    $("dInfo").textContent = `${S.throws} ${S.throws === 1 ? "throw" : "throws"}` + (S.throws === 1 && d.par > 1 ? " · straight in!" : "");
     const b = save.best[d.id];
     $("dBest").textContent = prevBest != null && S.throws < prevBest ? `A new best! (was ${prevBest})` : `Best: ${b} ${b === 1 ? "throw" : "throws"}`;
     $("dNext").textContent = last ? (nextHood() ? "Next neighbourhood" : "Neighbourhoods") : "Next delivery";
     $("deliv").hidden = false; cardAt = performance.now();
     S.phase = "card"; hud();
-    for (let i = 0; i < stars; i++) setTimeout(() => SND.star(i), 250 + i * 260);
+    for (let i = 0; i < 3; i++) setTimeout(() => SND.star(i), 250 + i * 260);   // the same little three-note chime for every delivery
   }
   const nextHood = () => LV[S.e.ni + 1] || null;
   function goNext() {
@@ -367,11 +367,11 @@
     runSkippable(S.show.len, () => { showStop = null; if (S.show) S.show.skip(); winCard(); });
   }
   function winCard() {
-    const n = S.e.n, st = hoodStars(n), tot = n.deliveries.reduce((a, d) => a + (save.best[d.id] || 0), 0), par = n.deliveries.reduce((a, d) => a + d.par, 0);
+    const n = S.e.n, tot = n.deliveries.reduce((a, d) => a + (save.best[d.id] || 0), 0);
     $("wPic").innerHTML = PPP_SHOW.stampSvg(n);
     $("wTitle").textContent = `${n.name}: all delivered!`;
-    $("wInfo").textContent = `${st} of ${n.deliveries.length * 3} stars`;
-    $("wBest").textContent = `Fewest throws: ${tot} (par ${par})`;
+    $("wInfo").textContent = `${n.deliveries.length} letters posted to ${n.deliveries.length} friends`;
+    $("wBest").textContent = `${tot} throws in all`;
     $("wNext").textContent = nextHood() ? "Next neighbourhood" : "Neighbourhoods";
     $("win").hidden = false; cardAt = performance.now(); S.phase = "wincard";
     if (S.show) S.show.over = true;
@@ -380,8 +380,8 @@
   // ---------- the map ----------
   function openMap() {
     const box = $("hoods");
-    box.innerHTML = LV.map((n) => `<div class="hood" style="background:${ART.LOOKS[n.look].sky}"><span class="count">${star(true)}${hoodStars(n)}/${n.deliveries.length * 3}</span><b>${n.name}</b><small>${n.tag}</small>` +
-      `<div class="envs">${n.deliveries.map((d, i) => { const st = starsFor(d, save.best[d.id]); return `<button class="env${S.e && S.e.d.id === d.id ? " here" : ""}" data-id="${d.id}" aria-label="${n.name} ${i + 1}: ${d.name}${save.best[d.id] != null ? `, ${st} stars` : ""}">${i + 1}<span class="st">${save.best[d.id] != null ? [0, 1, 2].map((j) => star(j < st)).join("") : ""}</span></button>`; }).join("")}</div>` +
+    box.innerHTML = LV.map((n) => `<div class="hood" style="background:${ART.LOOKS[n.look].sky}"><span class="count">${check()}${hoodDone(n)}/${n.deliveries.length}</span><b>${n.name}</b><small>${n.tag}</small>` +
+      `<div class="envs">${n.deliveries.map((d, i) => `<button class="env${S.e && S.e.d.id === d.id ? " here" : ""}" data-id="${d.id}" aria-label="${n.name} ${i + 1}: ${d.name}${isDone(d) ? ", delivered" : ""}">${i + 1}<span class="st">${isDone(d) ? check() : ""}</span></button>`).join("")}</div>` +
       (save.shows[n.id] ? `<button class="btn" data-show="${n.id}" style="margin-top:8px;min-height:38px;font-size:14.5px">Watch the show</button>` : "") + `</div>`).join("");
     box.querySelectorAll(".env").forEach((b) => b.addEventListener("click", () => { $("map").hidden = true; load(b.dataset.id); }));
     box.querySelectorAll("[data-show]").forEach((b) => b.addEventListener("click", () => {

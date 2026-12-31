@@ -625,6 +625,7 @@
     $("win-thumb").innerHTML = thumb();
     $("win-info").textContent = `${DIFF_NAME[p.diff]} · ${gears} gears, ${clocks} ${clocks === 1 ? "clock" : "clocks"}` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : "");
     $("win-best").textContent = `Walls finished on ${DIFF_NAME[p.diff]}, ${SIZE_NAME[p.size].toLowerCase()}: ${n}`;
+    clock.bestLine($("win-best-t"));   // the house "New best time!" line: the time just stopped against the BEST it beat
   }
   function cardOverBoard() {
     const card = $("win-modal").querySelector(".win-card"), r = $("board-wrap").getBoundingClientRect();

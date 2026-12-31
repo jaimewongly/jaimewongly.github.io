@@ -494,10 +494,10 @@
     persist();
     renderAll();
     SND.win();   // its first beat buzzes "medium": the loop is closed
-    showWonBoard(false, newBest && prevBest);
+    showWonBoard(false, prevBest);
   }
 
-  function showWonBoard(instant, newBest) {
+  function showWonBoard(instant, prevBest) {   // prevBest: this size + difficulty's best (ms) before this win
     $("board").classList.add("won");
     const inside = G.inside || "";
     const cells = []; for (let k = 0; k < n * n; k++) if (inside[k] === "1") cells.push(k);
@@ -524,7 +524,8 @@
     const subs = TH.words.winSubs;
     let sub = `${subs[Math.floor(Math.random() * subs.length)]} ${fmt(elapsed)}`;
     if (hintsUsed) sub += hintsUsed === 1 ? ", with 1 hint" : `, with ${hintsUsed} hints`;
-    if (newBest) sub += ` <span class="nb">New best!</span>`;
+    const newBest = instant ? "" : HOUSE_CLOCK.bestHTML(elapsed / 1000, prevBest ? prevBest / 1000 : null);   // the house "New best time!" line
+    if (newBest) sub += "<br>" + newBest;
     $("r-title").textContent = TH.words.winTitle;
     $("r-sub").innerHTML = sub;
     if (instant) return;

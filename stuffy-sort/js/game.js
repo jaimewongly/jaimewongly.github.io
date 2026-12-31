@@ -598,7 +598,8 @@
   function win(demo) {
     won = true; sel = null; clearHint(); draw();
     const lv = puz.level;
-    { const t = clock.stop(); if (!demo && !(save.bestTimes[lv] <= t)) save.bestTimes[lv] = Math.max(1, t); clock.best = save.bestTimes[lv] || null; }
+    const winT = clock.stop(), prevBest = demo ? null : save.bestTimes[lv] || null;   // prevBest: this difficulty's best before this win (the card's line)
+    if (!demo && !(save.bestTimes[lv] <= winT)) save.bestTimes[lv] = Math.max(1, winT); clock.best = save.bestTimes[lv] || null;
     if (!demo) save.count[lv] = (save.count[lv] || 0) + 1;
     if (!demo) save.owed = lv;   // solved but not moved on from: coming back opens a fresh one
     persist();
@@ -608,6 +609,7 @@
     const wait = F.run() || 700;
     say("");
     $("r-msg").textContent = "Every plushie has the right seat.";
+    HOUSE_CLOCK.bestLine($("r-best"), winT, prevBest);   // the house "New best time!" line, only on a real new best
     const run = RUN, card = () => { if (won && run === RUN) { endSkip(); $("ribbon").hidden = false; cardAt = performance.now(); buzz("success"); } };
     setTimeout(card, wait);
     if (wait > 1200) skipFor(() => {   // a tap after the grace jumps to the finished bookcase and the card

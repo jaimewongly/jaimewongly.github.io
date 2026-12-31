@@ -609,10 +609,11 @@
     const s = store.stats[p.diff] || (store.stats[p.diff] = { served: 0, fewest: 0 });
     s.served++;   // s.fewest is no longer counted (old saves keep theirs, nothing reads it)
     game.t = clock.stop();
+    const prevBest = store.bestTimes[game.key] || null;   // this difficulty's best before this win (the card's line)
     if (game.t > 0 && !(store.bestTimes[game.key] <= game.t)) store.bestTimes[game.key] = game.t;
     clock.best = store.bestTimes[game.key] || null;
     persist();
-    pending = { n };
+    pending = { n, winT: game.t, prevBest };
   }
   function stopShow() {
     if (!show) return;
@@ -659,9 +660,9 @@
   }
   function win() {
     if (!game || !pending) return;
-    const { n } = pending; pending = null;
+    const { n, winT, prevBest } = pending; pending = null;
     stopShow(); Sfx.stopWin(); tip("");
-    fillWinCard(n);
+    fillWinCard(n, winT, prevBest);
     const toCard = () => { stopShow(); if (game && game.solved) { finishedLook(); showWinCard(); Sfx.chime(); Sfx.buzz("success"); } };
     if (reduceMotion()) { finishedLook(); setTimeout(toCard, 900); return; }
 
@@ -746,13 +747,14 @@
     document.addEventListener("pointerdown", skip, true);
     document.addEventListener("keydown", skip, true);
   }
-  function fillWinCard(n) {
+  function fillWinCard(n, winT, prevBest) {
     const p = P(), hints = game.hints | 0, D = DRINK[p.drink];
     $("win-thumb").innerHTML = ART.thumb(p.drink);
     $("win-title").textContent = p.orders.length === 2 ? "Both orders served!" : "Order served!";
     const what = p.orders.length === 2 ? `${p.orders[0]} and ${cups(p.orders[1])}` : cups(p.orders[0]);
     $("win-info").textContent = `${what} of ${D.name}, poured just right.`;
     $("win-best").textContent = p.orders.length === 2 ? "Two happy friends at the counter." : "A happy friend at the counter.";
+    HOUSE_CLOCK.bestLine($("win-best-t"), winT, prevBest);   // the house "New best time!" line, only on a real new best
   }
   function cardOverBoard() {
     const card = $("win-modal").querySelector(".win-card");

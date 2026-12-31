@@ -280,7 +280,8 @@
     else if (st.guesses.length >= st.rows) { st.done = true; st.won = false; }
     if (st.done) {   // the clock stops; an exactly-right box may be this kind's new best
       st.t = clock.stop();
-      if (st.won) { const k = kindKey(st); if (!(save.bestTimes[k] <= st.t)) save.bestTimes[k] = Math.max(1, st.t); clock.best = save.bestTimes[k]; }
+      winPrev = null;
+      if (st.won) { const k = kindKey(st); winPrev = save.bestTimes[k] || null; if (!(save.bestTimes[k] <= st.t)) save.bestTimes[k] = Math.max(1, st.t); clock.best = save.bestTimes[k]; }
     }
     persist();
     render(st.guesses.length - 1);
@@ -313,6 +314,7 @@
 
   // ---------- win: the customer throws chocolates everywhere ----------
   let cardDue = null;   // the box whose win card is on its way
+  let winPrev = null;   // this kind's best time before the win just made (the card's "New best time!" line)
   function celebrate() {
     hop();
     say(`That's exactly my box. Hooray!`);
@@ -372,6 +374,7 @@
       ? `${c.name} got the perfect box. Lovely sleuthing!`
       : `${c.name} picked these. Every box is a new puzzle!`;
     $("c-box").innerHTML = st.secret.map((k) => T.svg(k, { face: true })).join("");
+    HOUSE_CLOCK.bestLine($("c-best"), won ? st.t : null, won ? winPrev : null);   // the house "New best time!" line, only on a real new best
     $("admire").textContent = won ? "Admire it" : "See my rows";
     $("card").hidden = false;
   }
