@@ -6,11 +6,15 @@
  * The metal and pan colours come from the theme (WEIGH_THEMES[id].scale), so the beetles' brass and the gourds'
  * dusky gold each suit their cloth.
  *   ART.scale(sc, k, items, vals, opts) -> SVG markup for one scale, in a 360 x 160 box
- *   ART.VIEW = { w: 360, h: 160 }, ART.TILT = the tip in degrees */
+ *   opts.narrow draws the grid's shorter-beamed scale in a NARROW box (268 x 160)
+ *   ART.VIEW = { w: 360, h: 160 }, ART.NARROW, ART.pivot(narrow) = the beam's pivot x, ART.TILT = the tip in degrees */
 window.ART = (function () {
   "use strict";
   const OL = "#7a4e32";
   const VIEW = { w: 360, h: 160 };
+  // the narrow scale for the grid (two or three to a row): a shorter beam, the same pans, post and things, so the
+  // things on it come out bigger in a half-width cell (Jaime, 2026-12-31: every scale in view at once)
+  const NARROW = { w: 268, h: 160 };
   const TILT = 10;
   const DEF = { brass: "#e0ae48", brassD: "#b07f2a", brassL: "#f2cc72", pan: "#e8b955", panD: "#c9962e", chain: OL,
     tag: "#fbf3e4", tagText: "#5a3a26", chip: "#f2c94c", chipEmpty: "#fbf3e4", ring: "#ffe7a0", ringLine: "#d8475a", tick: "#fbf3e4", tickLine: "#4f7d52" };
@@ -35,10 +39,11 @@ window.ART = (function () {
    * opts: { sel: the picked item or -1, agree: true for a tick } */
   function scale(sc, k, items, vals, opts = {}) {
     const P = pal();
-    const cx = 180, py = 28, half = 118, drop = 84, pw = 60, ang = (-sc.tip * TILT * Math.PI) / 180;
+    const W = opts.narrow ? NARROW.w : VIEW.w;
+    const cx = W / 2, py = 28, half = opts.narrow ? 74 : 118, drop = 84, pw = 60, ang = (-sc.tip * TILT * Math.PI) / 180;
     // a flat backing that lights up when a hint points at this scale (css: .scale.flash .sc-panel)
-    let s = `<rect class="sc-panel" x="3" y="3" width="354" height="154" rx="12" fill="${P.ring}" fill-opacity="0"/>`;
-    s += `<rect class="sc-hit" x="0" y="0" width="360" height="160" fill="#000" fill-opacity="0"/>`;
+    let s = `<rect class="sc-panel" x="3" y="3" width="${W - 6}" height="154" rx="12" fill="${P.ring}" fill-opacity="0"/>`;
+    s += `<rect class="sc-hit" x="0" y="0" width="${W}" height="160" fill="#000" fill-opacity="0"/>`;
     // the base, the post and the level mark the pointer swings over
     s += `<ellipse cx="${cx}" cy="155" rx="44" ry="4" fill="${P.shadow || "#00000022"}"/>`;
     s += `<rect x="${cx - 34}" y="142" width="68" height="12" rx="6" fill="${P.brassD}" stroke="${OL}" stroke-width="2.3"/>`;
@@ -77,8 +82,8 @@ window.ART = (function () {
     s += `<circle cx="${cx}" cy="${py}" r="8.4" fill="${P.brass}" stroke="${OL}" stroke-width="2.2"/><circle cx="${cx}" cy="${py}" r="2.6" fill="${OL}"/>`;
     s += rings + front + `</g>`;
     s += tag(17, 12, k, P);
-    s += `<g class="sc-tick"${opts.agree ? "" : ` visibility="hidden"`}><circle cx="342" cy="17" r="13" fill="${P.tick}" stroke="${OL}" stroke-width="2.2"/><path d="M335.5 17.5l4.5 4.5l8 -9" fill="none" stroke="${P.tickLine}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    s += `<g class="sc-tick"${opts.agree ? "" : ` visibility="hidden"`}><circle cx="${W - 18}" cy="17" r="13" fill="${P.tick}" stroke="${OL}" stroke-width="2.2"/><path d="M${W - 24.5} 17.5l4.5 4.5l8 -9" fill="none" stroke="${P.tickLine}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g>`;
     return s;
   }
-  return { OL, VIEW, TILT, scale, spots };
+  return { OL, VIEW, NARROW, TILT, scale, spots, pivot: (narrow) => (narrow ? NARROW.w : VIEW.w) / 2 };
 })();
