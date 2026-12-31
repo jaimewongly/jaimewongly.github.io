@@ -202,9 +202,6 @@ body.playing .shelf-foot { display: none; }
   background: var(--paper); border: 2.5px solid var(--ol); border-radius: 5px 9px 9px 5px;
 }
 .grid-box::before, .grid-box::after { content: ""; position: absolute; pointer-events: none; }
-/* Han's photo on its nail, on the wall left of the book (placed by game.js; hidden where there is no wall to spare) */
-.grid-box .han-photo { position: absolute; pointer-events: none; }
-.grid-box .han-photo svg { display: block; }
 .grid-box::before {   /* the cover */
   z-index: -2; top: 7px; right: 4px; bottom: -8px; left: -8px;
   background: var(--cover); border: 2.5px solid var(--ol); border-radius: 8px;
