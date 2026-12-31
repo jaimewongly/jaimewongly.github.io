@@ -356,3 +356,38 @@ html, body { touch-action: manipulation; }
 .skip-chip[hidden] { display: none; }
 html { overflow-x: hidden; overscroll-behavior: none; }   /* the overflow-clip pattern: a win never widens the page */
 body { overflow-x: clip; }
+
+/* ---------- day or night (js/night.js, 2026-12-31): the Pumpkin Patch scene and the switch ---------- */
+.night-scene { display: none; position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.night-scene svg { display: block; }
+.night-scene .nt-bob { animation: nt-bob 3.6s ease-in-out infinite; }
+@keyframes nt-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+/* the house theme switch: a two-button pill at the end of the size row, a drawn carrot and a drawn pumpkin;
+   the picked one is filled in the accent with a 3px ledge, the other stays cream (handbook: Theme toggles) */
+.theme-seg { flex: none; display: flex; gap: 2px; padding: 3px; border: 2.5px solid var(--o); border-radius: 14px; background: var(--cream); box-shadow: 0 3px 0 #dfd2b6; }
+.theme-seg button { flex: none; width: 34px; border: 0; padding: 0; border-radius: 10px; background: transparent; display: grid; place-items: center; }
+.theme-seg button svg { width: 26px; height: 26px; display: block; pointer-events: none; }
+.theme-seg button[aria-checked="true"] { background: #9bd583; box-shadow: 0 3px 0 var(--leaf-deep); }
+html[data-theme='night'] .theme-seg button[aria-checked="true"] { background: #2c5a6a; box-shadow: 0 3px 0 #163038; }
+.theme-seg button[aria-checked="false"] svg { opacity: .75; }
+@media (min-width: 700px) and (min-height: 700px) {
+  .theme-seg { border-radius: 16px; } .theme-seg button { width: 42px; } .theme-seg button svg { width: 32px; height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) { .night-scene * { animation: none !important; } }
+/* the size row with the switch at its end fits one line on every phone: New keeps its plus (its word comes back on
+   wider screens), the three sizes tighten, and on the smallest phones a long name may take two short lines */
+@media (max-width: 440px) {
+  .tabs { gap: 4px; }
+  .tab { padding: 0 6px; font-size: 14px; }
+  .tabs .hs-new .hs-new-t { display: none; }
+  .tabs .tab-new { padding: 0 9px; }
+  .theme-seg { padding: 2px; gap: 1px; } .theme-seg button { width: 29px; } .theme-seg button svg { width: 23px; height: 23px; }
+  html[data-theme='night'] .hf { --hf-tag-tight: 9.2px; }
+}
+@media (max-width: 380px) { .tab { font-size: 13px; padding: 0 5px; } }
+@media (max-width: 360px) {
+  .tabs { gap: 3px; }
+  .tab { font-size: 12.5px; padding: 0 4px; white-space: normal; line-height: 1.05; }
+  .tabs .tab-new { padding: 0 7px; }
+  .theme-seg button { width: 26px; } .theme-seg button svg { width: 21px; height: 21px; }
+}

@@ -178,7 +178,7 @@ const CTHEME = {
   "sunny-stacks": { w: "#c7e6d2", i: "#a2ddb7", m: lay("sun", "tile") },   // card #bbe2c9
   "mole-pop": { w: "#c9e1ab", i: "#b4d391", m: lay("clover", "sprout", "flower") },   // card #cae3b5
   "fours-company": { w: "#f8d9b9", i: "#f9c28b", m: lay("four", "heart") },   // card #f4d1af
-  "galaxies": { w: "#f4cdcf", i: "#f0a3a8", m: lay("imp", "swirl") },   // card #efc3c6
+  "galaxies": { w: "#b3b9e6", i: "#8a96e0", m: [["smoon", 36, 38, -10, 1.05], ["cross", 102, 32, 0, .85], ["sstar", 100, 100, 12, .8], ["cross", 34, 104, 0, .8], ["dot", 68, 70, 0, .8]] },   // card #bfc4e3
   "patchwork-sums": { w: "#568c77", i: "#7fae98", T: 140, m: lay("cup", "flower") },   // card #bbddd0  DARK
   "little-pinball": { w: "#f6d1cb", i: "#f3aba0", m: lay("star", "marble") },   // card #f0c8c2
   "parcel-post": { w: "#ebcdb2", i: "#e7b488", m: lay("stamp", "bow") },   // card #e9caaf
@@ -449,7 +449,7 @@ const B6 = {   // the approved friends sheet (Jaime, 2026-12-21): [wall, board x
   "masyu": ["#e0eefa", 128, 24, 330, 4, 299, 137],
   "crossroads": ["#dff2d4", 128, 24, 330, 4, 265, 151],
   "toy-box": ["#cdd8c7", 128, 24, 330, 4, 293, 134]   /* medium level 82, a full box */,
-  "galaxies": ["#f6e6d6", 128, 24, 330, 4, 300, 139],
+  "galaxies": ["#f6e6d6", 128, 24, 330, 8, 254, 116],   // Lantern Graveyard (2026-12-31): a 7x7 mid-play with hides (galaxies-board.html), the Grave Wraith standing beside it
   "cookie-box": ["#fce8ed", 128, 24, 330, 4, 271, 179]   /* a hard 3x3 box with five cookies in */,
   "circuit-trace": ["#e0efe4", 200, 24, 258, 4, 278, 160],
   "hamster-tubes": ["#faefd7", 128, 24, 330, 4, 307, 135],
@@ -859,16 +859,15 @@ if (NEWER[C]) {
       castArt(s);
     } else if (C === "icing-on-top") {
       // Pudding (closet id snowball), the patissier of Pudding & Co. (Jaime, 2026-12-31: the cover friend), standing proud
-      // beside his cake. All closet pieces: the denim pinafore over a cream tee (OUTFIT "pin-denim"; the closet has no
-      // apron, and the pinafore's bib and straps are the nearest thing) drawn by the closet itself (visit.js), his scarf
-      // off, and Pepper's "Chef's hat, ribbon" (CAST.pepper.frags.HAT, the closet's chef hats, made for the house head)
-      const hat = (CAST.pepper.frags.HAT || {})[Q.get("hat") || "chef-ribbon"] || "";
-      localStorage.setItem("cozy.wardrobe", JSON.stringify({ snowball: { scarf: "none", outfit: Q.get("look") || "pin-denim" } }));
+      // beside his cake, all in closet pieces drawn by the closet itself (visit.js): the Patissier apron over a honey-gold tee
+      // (OUTFIT "apron", made for him and now everyone's), his scarf off, and the chef's hat with the ribbon band (Pepper's
+      // "Chef's hat, ribbon", which Pudding can pick in the closet too). ?look= and ?hat= try other closet ids.
+      localStorage.setItem("cozy.wardrobe", JSON.stringify({ v: 2, snowball: { scarf: "none", outfit: Q.get("look") || "apron", head: Q.get("hat") || "chef-ribbon" } }));
       localStorage.removeItem("cozy.favourites");
       await load(CODE + "dress-up/js/visit.js"); await COZY_VISIT.ready;
       const s = COZY_VISIT.drawFriend("snowball", { viewBox: "0 -40 200 290" });
       localStorage.removeItem("cozy.wardrobe");
-      castArt(s.replace(/<\/svg>\s*$/, hat + "</svg>"));
+      castArt(s);
     } else if (C === "hanagrams") {
       // Rosie (or ?buddy=), in her home Strawberry patch look, holding up a little sprig of cherry blossom in her right paw (the game's own blossoms)
       await load(CODE + "hanagrams/js/art.js");
@@ -1008,7 +1007,7 @@ if (Q.get("bp") !== "0") {
   const FIX = {
     "sweet-sleuth": [1, 10], "plain-crossword": [1.045, -15], "hamster-tubes": [1, -26], "cookie-box": [1, -26],
     "yarn-paws": [1, -30], "kakuro": [1.045, -15], "sock-drawer": [1.05, -26],
-    "lantern-festival": [1, -26], "galaxies": [1, -26], "snowfall-stars": [1, -25], "sunny-stacks": [1, -27],
+    "lantern-festival": [1, -26], "snowfall-stars": [1, -25], "sunny-stacks": [1, -27],
     "circuit-trace": [1, -26], "double-bubble-frosting": [1, -26], "tile-garden": [0.95, -28], "balance": [1, -25],
     "carrot-patch": [1.2, -8], "picross": [1, -30], "crossroads": [1, -26], "chess-pals": [1, -24], "stuffy-sort": [1, -4],
   };
@@ -1021,7 +1020,7 @@ if (Q.get("bp") !== "0") {
       e.style.top = (t + h - h * sc + dy).toFixed(1) + "px";
     }
   }
-  // Many Monsters: Pudding's monster mask, now an Ember Imp (brick red, two sly eyes, a toothy grin, devil horns: the 2026-12-28 glow-up)
+  // Many Monsters: the Grave Wraith (Jaime's favourite monster, 2026-12-31), drawn by the game's own art (galaxies-board.html?buddy=1)
   if (C === "galaxies") scene.querySelectorAll("img.fr").forEach((e) => { e.src = e.src.replace("fr-galaxies", "fr3-galaxies"); });
   // Pixel Pals: Luigi holds a pencil (Jaime). It is gripped in his raised paw (Jaime, 2026-12-24: it was "floating beside
   // his hand"): the pencil crosses the paw, and the paw's rounded end is drawn again over it, like the golf caddies' flag paws

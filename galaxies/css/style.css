@@ -3,26 +3,13 @@
 html, body, button, a, input, select, textarea, label { touch-action: manipulation; }
 /* Theme: every colour a theme would change is a variable here (monster colours live in js/art.js). */
 :root {
-  --ink: #3a2622;
-  --ink-soft: #7d625a;
-  --outline: #3a1d18;          /* burnt umber: every outline, and the monsters' pupils and mouths */
-  --cream: #fff6ea;
-  --white: #fff6ea;            /* eye whites and teeth */
-  --tongue: #e0707a;
-  --shadow: #dcc2a6;           /* the flat shadow under buttons and cards on cream (dialogs, the win card) */
-  --wall-shadow: #161d38;      /* the flat shadow under things that sit on the night wall */
-  --on-wall: #eadfcb;          /* words straight on the night wall */
-  --bg: #263256;               /* the bedroom wall at night (2026-12-29 glow-up): ink navy, a few stars and gold flecks */
-  --floor: #8a5d45;            /* floorboards, in lamplight */
-  --accent: #c44a3b;           /* main buttons (brick) */
-  --accent-deep: #94301f;
-  --accent-2: #8b4a86;         /* difficulty tabs (plum) */
-  --accent-2-deep: #66305f;
-  --ground: #f7ecde;           /* the unfilled board */
-  --frame: #6a3a32;            /* the oxblood quilt's border, and its drop behind the buttons (also in js/art.js) */
-  --grid: #e8d8c4;             /* the quilt's stitching */
-  --oops: #f07b8e;
-  --hintc: #ffbe3d;
+  /* the look's colours: game.js sets them from js/art.js (THEMES[...].css) when the page opens and on a switch;
+     these are the Lantern Graveyard's, the default */
+  --ink: #4a3a40; --ink-soft: #7a6470; --outline: #2a2034; --cream: #f4ead6; --white: #f2e6cc; --tongue: #d9707a;
+  --shadow: #c7bba6; --wall-shadow: #141830; --on-wall: #e6dcc6; --bg: #232a4a; --floor: #2f3a3e;
+  --accent: #e9a13b; --accent-deep: #b2731f; --on-accent: #2a2034; --accent-2: #4f72b8; --accent-2-deep: #36528c; --on-accent-2: #f4ead6;
+  --title: #3f5ea2; --ground: #4b6747; --frame: #3a5238; --grid: #526f4d; --oops: #f07b8e; --hintc: #ffd36a;
+  --hf-tag: #7a6470; --hf-shadow: #141830;
 }
 
 * { box-sizing: border-box; }
@@ -37,23 +24,37 @@ body { overflow-x: clip; }
 body {
   font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   color: var(--ink);
-  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='230' height='210'%3E%3Cpath d='M34 34l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8ZM160 123.4l1.4 3.2 3.2 1.4-3.2 1.4-1.4 3.2-1.4-3.2-3.2-1.4 3.2-1.4ZM92 182.4l1.1 2.5 2.5 1.1-2.5 1.1-1.1 2.5-1.1-2.5-2.5-1.1 2.5-1.1Z' fill='%2338467a'/%3E%3Cpath d='M196 32.6l1.0 2.4 2.4 1.0-2.4 1.0-1.0 2.4-1.0-2.4-2.4-1.0 2.4-1.0ZM58 117.2l0.8 2.0 2.0 0.8-2.0 0.8-0.8 2.0-0.8-2.0-2.0-0.8 2.0-0.8Z' fill='%23b8913f'/%3E%3Cg fill='%23313e6c'%3E%3Ccircle cx='118' cy='70' r='2'/%3E%3Ccircle cx='14' cy='168' r='2.2'/%3E%3Ccircle cx='212' cy='186' r='1.6'/%3E%3C/g%3E%3Cpath d='M128 136a9 9 0 1 0 9 11 7 7 0 1 1-9-11Z' fill='%2338467a'/%3E%3C/svg%3E") 50% 0 / 230px 210px;
+  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='230' height='210'%3E%3Cpath d='M34 34l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8ZM160 123.4l1.4 3.2 3.2 1.4-3.2 1.4-1.4 3.2-1.4-3.2-3.2-1.4 3.2-1.4ZM92 182.4l1.1 2.5 2.5 1.1-2.5 1.1-1.1 2.5-1.1-2.5-2.5-1.1 2.5-1.1ZM196 32.6l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1Z' fill='%233c4573'/%3E%3Cg fill='%232f3760'%3E%3Ccircle cx='118' cy='70' r='1.8'/%3E%3Ccircle cx='14' cy='168' r='2'/%3E%3Ccircle cx='212' cy='186' r='1.5'/%3E%3C/g%3E%3C/svg%3E") 50% 0 / 230px 210px;
   -webkit-tap-highlight-color: transparent;
   overflow: hidden;
 }
-/* ---------- the monsters' bedroom (2026-12-25 glow-up) ----------
+html[data-theme="bayou"] body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='230' height='210'%3E%3Cpath d='M34 34l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8ZM160 123.4l1.4 3.2 3.2 1.4-3.2 1.4-1.4 3.2-1.4-3.2-3.2-1.4 3.2-1.4ZM92 182.4l1.1 2.5 2.5 1.1-2.5 1.1-1.1 2.5-1.1-2.5-2.5-1.1 2.5-1.1Z' fill='%232a4a4e'/%3E%3Cg fill='%231d3a3e'%3E%3Ccircle cx='118' cy='70' r='1.8'/%3E%3Ccircle cx='14' cy='168' r='2'/%3E%3C/g%3E%3C/svg%3E"); }
+/* ---------- the scenery (the spooky makeover, 2026-12-31; the old bedroom's layout) ----------
    The wall is the page; the floor (skirting board, floorboards, a few footprints) starts where game.js says the
    bed stands (--floor-y). The board is the quilt on the bed: its drop hangs behind the buttons, and the bed's front
    (hem, legs, the dark gap with the monster under the bed) is the last thing on the page. All flat colours. */
 .room { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.floor { position: absolute; left: 0; right: 0; bottom: 0; top: var(--floor-y, 72%); border-top: 3px solid var(--outline);
-  background: var(--floor) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='44'%3E%3Crect width='160' height='44' fill='%238a5d45'/%3E%3Cpath d='M0 21.25h160M0 43.25h160M40 0v21M120 22v21' stroke='%23764d38' stroke-width='1.5'/%3E%3C/svg%3E") 50% 16px / 160px 44px; }
-.floor::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 11px; background: #d8c3a5; border-bottom: 2.5px solid var(--outline); }
-.floor .prints { position: absolute; left: 4%; top: 30px; width: 150px; height: 60px; opacity: .2; }
-.drop { display: none; position: absolute; z-index: -1; border: solid var(--outline); border-width: 0 3px; background: var(--frame); }
-.drop::after { content: ""; position: absolute; left: 8px; right: 8px; top: calc(24px + var(--band-top, 0px)); height: var(--band, 0px);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='18'%3E%3Cpath d='M16 3.5l1.6 3.9 3.9 1.6-3.9 1.6-1.6 3.9-1.6-3.9-3.9-1.6 3.9-1.6Z' fill='%23b98040'/%3E%3Cpath d='M46 4.5a4.6 4.6 0 1 0 4.6 5.6 3.6 3.6 0 1 1-4.6-5.6Z' fill='%23b98040'/%3E%3Ccircle cx='31' cy='9' r='1.3' fill='%2385483d'/%3E%3Ccircle cx='61' cy='9' r='1.3' fill='%2385483d'/%3E%3C/svg%3E") 50% 50% / 64px 18px repeat-x; }
-.drop::before { content: ""; position: absolute; inset: 0 5px; border: dashed #d9a84a; border-width: 0 2px; }
+.floor { position: absolute; left: 0; right: 0; bottom: 0; top: var(--floor-y, 72%); background: var(--floor); }
+.drop { display: none !important; }
+/* the churchyard (or swamp) behind the buttons, the moon by the size row, the boughs across the top (bayou) */
+.yard { position: absolute; left: 0; right: 0; }
+.yard svg, .topart svg, .moon svg, .bframe svg, .bframe-over svg { display: block; overflow: visible; }
+.topart { position: absolute; left: 0; top: 0; }
+.moon { position: absolute; }
+.moon svg { width: 100%; height: 100%; }
+/* the wall round the board (behind it) and the ivy, crows or posts on it (in front, never in the way of a tap) */
+.bframe { position: absolute; z-index: -1; pointer-events: none; }
+.bframe-over { position: absolute; z-index: 3; pointer-events: none; }
+/* the win, reskinned (art only, the same 2 s as the stomp): lanterns flare and the mist rolls back, or the fireflies
+   rise and the moon's reflection ripples */
+.winfx .yard .glow { animation: flare 2s ease-in-out; transform-box: fill-box; transform-origin: center; }
+@keyframes flare { 30%, 70% { opacity: .42; transform: scale(1.5); } }
+.winfx .yard .mist { animation: mistback 2.1s ease-in-out; }
+@keyframes mistback { 40%, 70% { transform: translateX(-34px); opacity: .35; } }
+.winfx .yard .yf, .winfx .ff { animation: rise 2s ease-in-out; }
+@keyframes rise { 50% { translate: 0 -16px; } }
+.winfx .yard .refl { animation: ripple .5s ease-in-out 4; transform-box: fill-box; transform-origin: center; }
+@keyframes ripple { 50% { transform: scaleX(1.18) translateX(2px); } }
 .bed { display: none; flex: none; position: relative; justify-content: center; margin-bottom: calc(-1 * max(8px, env(safe-area-inset-bottom))); }
 .bed-on .drop { display: block; }
 .bed-on .bed { display: flex; margin-top: 10px; }
@@ -67,12 +68,10 @@ body {
   border: solid var(--outline); border-width: 0 0 2.5px 2.5px; transform: rotate(45deg); }
 @media (min-width: 700px) and (min-height: 700px) { .bubble .hint { font-size: 16px; padding: 4px 14px; } }
 .bed-art { display: block; overflow: visible; }
-.headboard { position: absolute; z-index: -1; pointer-events: none; }
-.headboard svg { display: block; overflow: visible; }
-.ff { position: absolute; width: 22px; height: 26px; margin: -13px 0 0 -11px; animation: ffdrift 9s ease-in-out infinite; }
-.ff .ff-tail { animation: fftail 4.5s ease-in-out infinite; animation-delay: inherit; }
+.ff { position: absolute; width: 24px; height: 26px; margin: -13px 0 0 -12px; overflow: visible; animation: ffdrift 9s ease-in-out infinite; }
+.ff .halo { animation: ffglow 4.5s ease-in-out infinite; animation-delay: inherit; }
 @keyframes ffdrift { 50% { transform: translate(6px, -8px); } }
-@keyframes fftail { 0%, 100% { fill: #d3d97a; } 50% { fill: #eef0a6; } }
+@keyframes ffglow { 50% { opacity: .15; } }
 @media (max-width: 760px) { .ff-wide { display: none; } }   /* phones: only the two up by the title, clear of the board */
 .ub-hit, .sock-hit { cursor: pointer; }
 .ub-mon { transition: transform .3s cubic-bezier(.3, 1.4, .5, 1); }
@@ -94,12 +93,17 @@ body {
 .optrow { position: relative; }
 .wallart { display: none; pointer-events: none; gap: 12px; align-items: flex-start; }
 .wallart svg { display: block; flex: none; }
-.wallart-a { position: absolute; right: 4px; top: -1px; }
-.wa-window { width: 56px; height: 71px; }
+.wallart .moon-art { width: 96px; height: 62px; }
 .wa-portrait { display: none !important; width: 80px; height: 63px; margin-top: 6px; }
-@media (min-width: 370px) { .wallart-a { display: flex; } }
-/* phones: New made the difficulty row longer, so the window is a little smaller and sits a touch higher, clear of Hard */
-@media (max-width: 699px) { .wallart-a { right: 0; top: -8px; } .wa-window { width: 42px; height: 53px; } }
+/* the two looks: a two-way pill at the right end of the size row (house rule "Theme toggles", 2026-12-31).
+   The picked one is filled in the accent with a 3px ledge; the other is cream. As tall as the pills beside it. */
+.theme-seg { display: flex; flex: none; gap: 2px; padding: 2px; height: 38px; border: 2px solid var(--outline); border-radius: 999px;
+  background: var(--cream); box-shadow: 0 3px 0 var(--wall-shadow); }
+.theme-seg button { width: 40px; height: 100%; padding: 0; border: 0; border-radius: 999px; background: transparent; display: grid; place-items: center; }
+.theme-seg button[aria-checked="true"] { background: var(--accent); box-shadow: inset 0 -3px 0 var(--accent-deep), 0 0 0 1.5px var(--outline); }
+.theme-seg button[aria-checked="false"] svg { opacity: .8; }
+.theme-seg svg { width: 26px; height: 26px; display: block; pointer-events: none; overflow: visible; }
+.theme-seg button:focus-visible { outline: 2px solid var(--outline); outline-offset: 1px; }
 button { font: inherit; color: inherit; cursor: pointer; }
 
 #app {
@@ -125,8 +129,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .tabs { display: flex; gap: 6px; justify-content: flex-start; margin: 0; flex-wrap: wrap; }
 .tab { border: 2px solid var(--outline); background: var(--cream); min-height: 38px; padding: 0 13px; border-radius: 999px;
   font-size: 16px; font-weight: 500; color: var(--ink); box-shadow: 0 3px 0 var(--wall-shadow); }
-.tab.active { background: var(--accent); color: var(--cream); box-shadow: 0 3px 0 var(--accent-deep); }
-.tabs.small .tab.active { background: var(--accent-2); box-shadow: 0 3px 0 var(--accent-2-deep); }
+.tab.active { background: var(--accent); color: var(--on-accent); box-shadow: 0 3px 0 var(--accent-deep); }
+.tabs.small .tab.active { background: var(--accent-2); color: var(--on-accent-2); box-shadow: 0 3px 0 var(--accent-2-deep); }
 
 /* New, at the left end of the difficulty row (house rule, consistency pass 2026-12-30): a cream pill like the tabs */
 .diffline { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
@@ -137,27 +141,29 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- board ---------- */
 .board-wrap { flex: 1; min-height: 0; display: flex; padding: 4px 0 8px; }
-.board { margin: auto; position: relative; background: var(--frame); border: 3px solid var(--outline); border-radius: 18px;
-  box-shadow: 0 5px 0 var(--wall-shadow); padding: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.board svg { display: block; width: var(--bw, 300px); height: var(--bw, 300px); cursor: pointer; border-radius: 15px; } /* round like the board, so the frame stays inside its outline */
+.board { margin: auto; position: relative; background: var(--ground); border: 3px solid var(--outline); border-radius: 6px; padding: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.board svg { display: block; width: var(--bw, 300px); height: var(--bw, 300px); cursor: pointer; overflow: visible; } /* features may reach out over the wall */
+/* the board sits close under the status row, not centred (Jaime, 2026-12-31: the gap above it was an accident, and
+   the low board hid the gate, crypt and boardwalk); the free room goes below it, where the scene shows. Not on an
+   iPad on its side, where the board fills the middle column. */
+@media not all and (min-width: 700px) and (min-height: 700px) and (orientation: landscape) { .board { margin: calc(var(--fr, 12px) + 4px) auto auto; } }
 .board.won svg { cursor: default; }
 .board.busy::after { content: "Making a new puzzle…"; position: absolute; inset: 0; display: grid; place-items: center; border-radius: 15px;
-  background: rgba(255,250,243,.85); color: var(--ink-soft); font-size: 18px; }
+  background: var(--cream); color: var(--ink-soft); font-size: 18px; opacity: .9; z-index: 4; }
 
 /* svg parts */
 .frame { fill: var(--frame); }
-.cell { fill: var(--ground); transition: fill .25s; }
-.grid { stroke: var(--grid); stroke-width: .3; fill: none; pointer-events: none; }   /* the quilt's stitching: thin and solid */
-.blobs { pointer-events: none; }
-.nick { fill: var(--ground); }
-.won .nick { fill: var(--outline); }   /* solved: the corner gaps between rounded monsters close up in the outline colour, never a pale notch */
-.walls { stroke: var(--outline); stroke-width: .85; fill: none; stroke-linecap: round; pointer-events: none; }
-.edge { fill: none; stroke: var(--outline); stroke-width: 1.3; pointer-events: none; }
+.field { fill: var(--ground); }
+.grid { stroke: var(--grid); stroke-width: .3; fill: none; pointer-events: none; stroke-linecap: round; }
+#bodies, #feats { pointer-events: none; }
 /* missing twins: a small pink dot on a square with no twin straight across its eye (blocked, or off the board) */
 .bad { fill: var(--oops); pointer-events: none; }
 .won .grid { opacity: 0; transition: opacity .6s; }
-.face { opacity: 0; transition: opacity .3s; pointer-events: none; }
-.face.on, .face.unsure { opacity: 1; }
+.face { pointer-events: none; }
+/* a growing monster keeps its mouth shut (.mute); a finished one shows its own (.fin); an unsure one wobbles (.hmm) */
+.face .fin { display: none; }
+.face.on .fin { display: inline; }
+.face.on .mute, .face.unsure .mute { display: none; }
 /* balanced and closed in, but not the right shape yet: no smile, just a small wobbly mouth */
 /* (2026-12-26, Jaime: the first wobbly mouth was too small to tell apart) a wide wavy mouth and worried brows */
 .face .hmm { display: none; fill: none; stroke: var(--outline); stroke-width: .7; stroke-linecap: round; stroke-linejoin: round; }
@@ -165,7 +171,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .face .hmm .drop { fill: #bfe3f5; stroke-width: .4; transform: translate(1.4px, -.8px); }   /* a little worried sweat drop: a cue that is not just another mouth */
 .face.wobble .hmm .wob { animation: wobble .6s ease-in-out; transform-box: fill-box; transform-origin: center; }
 @keyframes wobble { 20% { transform: rotate(-6deg); } 50% { transform: rotate(5deg); } 80% { transform: rotate(-3deg); } }
-.face.unsure:not(.on) .fin { display: none; }
 .face.unsure:not(.on) .hmm { display: inline; }
 .face .mouth { fill: none; stroke: var(--outline); stroke-width: .55; stroke-linecap: round; stroke-linejoin: round; }
 .face .cheek { display: none; }   /* imps don't blush */
@@ -191,9 +196,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes selspin { to { transform: rotate(360deg); } }
 .eye { pointer-events: none; }
 .eye .lid { animation: blink 6s infinite; transform-box: fill-box; transform-origin: center; }
-.eye .white { fill: var(--white); stroke: var(--outline); stroke-width: .55; }
 .eye .selring { r: 5.2px; }   /* round both eyes, not one */
-.eye .pupil { fill: var(--outline); }
 .eye .look { transition: transform .12s ease-out; }
 /* tap an eye and it blinks at you; a monster that has just got its smile does one small hop; left alone, one yawns.
    (!important: each eye's own blink timing is set on the element, and would stretch these out.) */
@@ -213,12 +216,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .flash.on { animation: flash 1.6s ease-out; }
 .flash.bad { fill: var(--oops); }
 @keyframes flash { 0%, 60% { opacity: .65; } 100% { opacity: 0; } }
+/* the win's dress-up beat: each finished monster's hide pops again (it is already on during play) */
+.hpop { animation: hpop .4s ease-out both; }
+@keyframes hpop { 0% { opacity: 0; } 100% { opacity: 1; } }
 
 /* ---------- controls ---------- */
 .controls { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
 .btn { border: 2.5px solid var(--outline); min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 17px; font-weight: 500;
   background: var(--cream); color: var(--ink); box-shadow: 0 3px 0 var(--shadow); display: inline-flex; align-items: center; gap: 5px; justify-content: center; }
-.btn.primary { background: var(--accent); color: var(--cream); box-shadow: 0 3px 0 var(--accent-deep); }
+.btn.primary { background: var(--accent); color: var(--on-accent); box-shadow: 0 3px 0 var(--accent-deep); }
 .btn.ghost { background: var(--cream); color: var(--ink); min-height: 44px; min-width: 132px; padding: 0 16px; font-size: 16px; box-shadow: 0 3px 0 var(--shadow); }
 .btn:disabled { opacity: .45; cursor: default; }
 .controls .btn:not(.primary) { box-shadow: 0 3px 0 var(--wall-shadow); }
@@ -241,7 +247,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ribbon.show { transform: translate(-50%, -50%) scale(1); opacity: 1; pointer-events: auto; }
 .r-art svg { width: 56px; height: 46px; display: block; }
 .r-text { min-width: 0; }
-.r-title { font-size: 25px; font-weight: 600; color: var(--accent); line-height: 1.1; }
+.r-title { font-size: 25px; font-weight: 600; color: var(--title); line-height: 1.1; }
 .r-sub { font-size: 14.5px; color: var(--ink-soft); margin-top: 2px; }
 .r-btns { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 4px 0 4px; }
 .r-btns .btn { min-width: 150px; }
@@ -250,7 +256,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sheet { border: 3px solid var(--outline); border-radius: 24px; background: var(--cream); color: var(--ink);
   max-width: min(460px, calc(100% - 24px)); max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); padding: 16px 20px 18px; box-shadow: 0 6px 0 var(--shadow); }
 .sheet::backdrop { background: rgba(90, 62, 40, .3); }
-.sheet h2 { margin: 0 0 6px; color: var(--accent); font-weight: 600; }
+.sheet h2 { margin: 0 0 6px; color: var(--title); font-weight: 600; }
 .sheet p { margin: 8px 0; line-height: 1.4; }
 .sheet form { text-align: center; margin-top: 12px; }
 /* How to play: six short pages, each a little board drawn the game's way, a line or two, page dots, Back and Next */
@@ -267,14 +273,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hb-fig figcaption { min-height: 1.3em; margin-top: 8px; font-size: 14px; font-weight: 500; color: var(--ink); line-height: 1.2; }
 .n3 .hb-fig { width: min(104px, 26.5vw); }
 .n3 .hb-fig figcaption { font-size: 13px; min-height: 2.4em; }
-.how-ring { fill: none; stroke: var(--accent); stroke-width: 1; }
-.how-link { fill: none; stroke: var(--accent); stroke-width: .6; stroke-linecap: round; }
+.how-ring { fill: none; stroke: var(--hintc); stroke-width: 1; }
+.how-link { fill: none; stroke: var(--hintc); stroke-width: .6; stroke-linecap: round; }
 .how-text { min-height: 5.5em; margin: 8px 0 0 !important; font-size: 16px; line-height: 1.35 !important; }
-.how-text b { color: var(--accent-deep); font-weight: 600; }
+.how-text b { color: var(--title); font-weight: 600; }
 .pdot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--oops); margin-right: 6px; vertical-align: 0; }
 .how-dots { display: flex; gap: 6px; justify-content: center; margin: 6px 0 4px; }
 .how-dots i { width: 9px; height: 9px; border-radius: 50%; background: #e6d6bc; }
-.how-dots i.on { background: var(--accent); }
+.how-dots i.on { background: var(--title); }
 .how-btns { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
 .how-btns .btn { min-width: 110px; }
 @media (max-height: 700px) { .how-stage { height: 214px; } .n1 .hb svg { width: 176px; height: 176px; } .how-text { font-size: 15px; } }
@@ -289,6 +295,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ---------- small screens ---------- */
 @media (max-width: 520px) {
   .tab { padding: 0 10px; font-size: 15px; min-height: 36px; }
+  .theme-seg { height: 36px; } .theme-seg button { width: 36px; } .theme-seg svg { width: 24px; height: 24px; }
   .hs-strip { margin: 6px auto 2px; }
   .tab.hs-new { padding: 0 9px 0 7px; }
   .controls { gap: 6px; }
@@ -328,7 +335,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .r-title { font-size: 29px; }
   .r-sub { font-size: 17px; }
   .r-btns .btn { min-width: 180px; }
-  .wa-window { width: 70px; height: 89px; }
+  .theme-seg { height: 44px; } .theme-seg button { width: 48px; } .theme-seg svg { width: 30px; height: 30px; }
   .wa-portrait { display: block !important; width: 100px; height: 79px; }
 }
 /* iPad on its side: the board takes the full height in the middle, the choices on its left, the buttons on its right */
@@ -348,7 +355,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .side-l { grid-column: 1; grid-row: 2 / 4; }
   .side-r { grid-column: 3; grid-row: 2 / 4; }
   .bed { grid-column: 2; grid-row: 3; }
-  .wallart-a { display: none; }
   .wallart-b { display: flex; justify-content: center; margin-bottom: 14px !important; }
   .side-r .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .side-r .controls .btn { white-space: nowrap; padding: 0 10px; font-size: 17.5px; }
