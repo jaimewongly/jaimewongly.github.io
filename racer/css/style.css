@@ -105,7 +105,29 @@ body:not([data-steer="tilt"]) .tilt-only { display: none; }
 
 .menu-card { width: min(760px, 100%); }
 /* iPad: the driver picker floats over the start line, a size up (js/game.js padGrid; iPad wave 1, 2026-12-31) */
-body.pad-grid #menu { background: rgba(255, 246, 230, .15); }
+body.pad-grid #menu, body.phone-grid #menu { background: rgba(255, 246, 230, .15); }
+/* phones: the start line behind the picker too; upright, the kart options sit beside the kart so the cast gets the room */
+@media (orientation: portrait) {
+  body.phone-grid #menu { align-items: center; }
+  body.phone-grid .kartcol { display: grid; grid-template-columns: 96px 1fr; column-gap: 10px; row-gap: 6px; align-items: center; }
+  body.phone-grid .kartcol > * { grid-column: 2; }
+  body.phone-grid #preview { grid-column: 1; grid-row: 1 / span 4; width: 96px; height: 110px; }
+  body.phone-grid .pick { max-height: calc(100dvh - 430px); }
+  body.phone-grid .menu-head h1 { font-size: 26px; white-space: nowrap; }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  body.phone-grid .card { padding-top: 8px; padding-bottom: 10px; }
+  body.phone-grid .menu-head h1 { font-size: 23px; }
+  body.phone-grid .menu-head .round { width: 38px; height: 38px; }
+  body.phone-grid .col h2 { margin: 2px 0 4px; font-size: 15px; }
+  body.phone-grid .kartcol { row-gap: 3px; }
+  body.phone-grid #preview { width: 80px; height: 92px; }
+  body.phone-grid .seg button { padding-top: 3px; padding-bottom: 3px; font-size: 13px; }
+  body.phone-grid .sens-cap { font-size: 12px; margin-bottom: 0; }
+  body.phone-grid .opt { font-size: 14px; }
+  body.phone-grid .btn { padding-top: 6px; padding-bottom: 6px; }
+  body.phone-grid .pick { max-height: calc(100dvh - 392px); }
+}
 body.pad-grid .menu-card { zoom: 1.28; width: min(760px, 100%); }
 @media (orientation: portrait) {
   body.pad-grid .menu-card { zoom: 1.32; width: 560px; margin: 125px auto auto; }

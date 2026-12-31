@@ -1999,7 +1999,7 @@
   function openTracks() {
     show("tracks");
     $("trackList").innerHTML = TRACKS.filter((tr) => !(tr.test || tr.preview) || Q.get("track") === tr.id).map((tr) =>   // a test track (tr.test or tr.preview) shows only when asked for by ?track=
-      `<button class="trk" data-id="${tr.id}" aria-pressed="${tr.id === (PAD.matches ? opts.track : T.id)}">` +
+      `<button class="trk" data-id="${tr.id}" aria-pressed="${tr.id === opts.track}">` +
       `<span class="pic">${CARD[tr.id] ? `<img alt="" src="${CARD[tr.id]}" width="500" height="280" decoding="async">` : ""}</span><span class="tn">${tr.name}</span>` +
       `<span class="tb">${tr.blurb || ""}</span><span class="tt">${best[tr.id] ? "Best " + fmtTime(best[tr.id]) : "No time yet"}</span></button>`).join("");
     $("trackList").querySelectorAll(".trk").forEach((b) => b.addEventListener("click", () => { opts.track = b.dataset.id; save(); startRace(); }));
@@ -2086,8 +2086,8 @@
   const PAD = window.matchMedia("(min-width: 700px) and (min-height: 700px)");
   let gridKey = "";
   function padGrid() {
-    const on = PAD.matches && document.body.dataset.screen === "menu";
-    document.body.classList.toggle("pad-grid", on);
+    const on = document.body.dataset.screen === "menu";   // phones too since the phone menus pass (2026-12-31)
+    document.body.classList.toggle("pad-grid", on && PAD.matches); document.body.classList.toggle("phone-grid", on && !PAD.matches);
     if (!on) { gridKey = ""; return; }
     const ready = (th) => (th && WORLD_BAKE[th] && window[WORLD_BAKE[th]] ? th : null) === loadedTheme;
     if (!ready(T.theme)) setTrack("garden");
