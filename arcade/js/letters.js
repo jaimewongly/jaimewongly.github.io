@@ -42,7 +42,8 @@
   const unsent = (l) => LP ? LP.fresh(S, l, LP.items(POOL, l)) : !S.sent[l.id];
   const firstOf = (list) => (LP && LP.oldest(S, list)) || null;   // all repeats: from the beginning, oldest first
   // the pieces of list that may come now (ok: it fits); when none is fresh, maybe the next round of a looping kind
-  const canSend = (list, ok) => { const c = list.filter((l) => unsent(l) && ok(l)); return c.length || !LP ? c : LP.renew(S, list.filter(ok), POOL); };
+  // never-sent pieces always go ahead of repeats
+  const canSend = (list, ok) => { const c = list.filter((l) => unsent(l) && ok(l)), nu = c.filter((l) => !S.sent[l.id]); return nu.length ? nu : c.length || !LP ? c : LP.renew(S, list.filter(ok), POOL); };
   const kindOf = (rec) => { const l = rec && BY[rec.id]; return l && (l.k === "card" || l.k === "post") ? l.k : null; };
   const NAME = (f) => A.F[f].name;
   const G = window.COZY_GIFTS, GA = window.COZY_GIFT_ART || {};

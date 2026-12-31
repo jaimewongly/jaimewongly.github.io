@@ -10,7 +10,8 @@ Checks, on the real town page at phone size:
   - a postcard only comes from a place she has played, and is about one mail in six (over many draws);
   - a card on the board is the friend's envelope; it opens, "Open the card" shows the inside, it files into the mailbox;
   - a postcard is pinned picture side up, turns over (and back), and the mailbox marks both kinds;
-  - the loop: nothing repeats until every piece of its kind has come; then from the beginning (cards season by season),
+  - the loop: nothing repeats until every piece of its kind has come (letters: every one she can get right now); then
+    from the beginning (cards season by season),
     saved in cozy.letters.v1; an older save still works; postcards are addressed to the town mailbox;
   - no page errors, and the words never spill out of a postcard's back.
 Exit 1 on any failure."""
@@ -151,6 +152,29 @@ def main():
         ok(loop["letterFirst"] and loop["letterDupes"] == 0 and loop["letterCount"] > 10, f"letters loop oldest first, none twice in a round ({loop})")
         ok(loop["posts"] > 10 and loop["postWrong"] == 0, f"postcards loop, only from played places ({loop['posts']}, {loop['postWrong']})")
         ok(loop["saved"], "the loop is kept in cozy.letters.v1")
+        # letters loop on what she can get now: best and play letters for games never bested or played don't block it
+        lz = json.loads(js("""(() => { const S = COZY_LETTERS.state(), LC = LETTERS_CARDS, D = COZY_LETTERS.data, out = {}, t0 = Date.now() - 300 * 864e5;
+            const fresh = () => { S.wait = null; S.next = 0; };
+            localStorage.setItem('arcade.played', '{}'); localStorage.removeItem('cozy.bests.v1'); localStorage.removeItem('cozy.wardrobe');
+            S.cardSeason = LC.seasonKey(); delete S.loop; S.bests = {}; S.sent = {};
+            D.L.forEach((l, i) => { if (l.k !== 'best' && l.k !== 'play') S.sent[l.id] = t0 + i * 1000; }); LC.list.forEach((l) => { S.sent[l.id] = t0; });
+            const got = []; for (let i = 0; i < 30; i++) { fresh(); COZY_LETTERS.check(); if (S.wait) got.push(S.wait.id); }
+            const fits = D.L.filter((l) => COZY_LETTERS.eligible(l.id)).sort((a, b) => S.sent[a.id] - S.sent[b.id]);
+            out.count = got.length; out.dupes = got.length - new Set(got).size; out.first = got[0] === (fits[0] && fits[0].id);
+            out.noBestPlay = got.every((id) => ['best', 'play'].indexOf(D.L.find((l) => l.id === id).k) < 0);
+            // a game she now plays: its never-sent play letter comes ahead of any repeat
+            const pl = D.L.find((l) => l.k === 'play'); localStorage.setItem('arcade.played', JSON.stringify({ [pl.g[0]]: Date.now() }));
+            fresh(); COZY_LETTERS.check(); out.newPlay = !!S.wait && D.L.find((l) => l.id === S.wait.id).k === 'play' && !got.includes(S.wait.id);
+            localStorage.setItem('arcade.played', '{}');
+            // a new best: one best letter for it, and never a second for the same best
+            const g = (window.ARCADE_GAMES || []).find((x) => x.id === 'sock-drawer') || window.ARCADE_GAMES[0];
+            localStorage.setItem('cozy.bests.v1', JSON.stringify({ [g.id + '|endless']: { kind: 'time', value: 95, at: Date.now() - 60000, label: '' } }));
+            let bests = 0; for (let i = 0; i < 40; i++) { fresh(); COZY_LETTERS.check(); if (S.wait && D.L.find((l) => l.id === S.wait.id).k === 'best') bests++; }
+            out.bests = bests; localStorage.removeItem('cozy.bests.v1');
+            return JSON.stringify(out); })()""", 60))
+        ok(lz["count"] > 10 and lz["dupes"] == 0 and lz["first"] and lz["noBestPlay"], f"letters loop on what she can get now, oldest first, none twice in a round ({lz})")
+        ok(lz["newPlay"], "a letter that newly fits comes ahead of any repeat")
+        ok(lz["bests"] == 1, f"a new best brings one best letter, never a second for the same best ({lz['bests']})")
         # an older save (no sent, no loop; or a broken loop) still works
         old = js("""(() => { localStorage.setItem('cozy.letters.v1', JSON.stringify({ v: 1, next: 0, wait: null, read: [], loop: 'x' })); return 1; })()""")
         b.cmd("Page.navigate", url=f"{base}/arcade/town.html?season=winter&time=day"); wait("window.COZY_LETTERS")

@@ -6,7 +6,11 @@
  * Before she has had EVERY piece of a group at least once (S.sent, ever), nothing of that group repeats. Once she has,
  * the group starts a new round: each piece may come once more, oldest first, until the round is through (every piece,
  * or every piece that fits right now: a postcard from a place she hasn't played can't hold the others back); then another.
- * A piece added in a later update is new again: its group stops repeating until it has come, and then the round goes on.
+ * LETTERS are looser (hub, 2026-12-30): they start looping once every letter she could get RIGHT NOW has come, so best
+ * and play letters for games she has never bested or played don't hold the loop back for ever. (A best letter still
+ * only comes for a new best: js/letters.js keeps that, S.bests.)
+ * A piece added in a later update, or a letter that newly fits, is new again: it comes before any repeat, and then the
+ * round goes on.
  * The rounds live in the letters save (cozy.letters.v1) as S.loop = { "<group>": { n: round number, sent: { id: at } } };
  * a save from before the loop has no S.loop and simply starts without one. Pure logic: no page, no storage of its own.
  *
@@ -29,6 +33,8 @@
   }
   // has she had every piece of this group at least once?
   const seenAll = (S, list) => list.length > 0 && list.every((x) => !!sentMap(S)[x.id]);
+  // letters may start looping on what fits now; cards and postcards only once every piece has come
+  const loose = (g) => g === "letter";
   // the group's current round (started when first needed; a finished round makes way for the next)
   function round(S, g, list) {
     const L = rounds(S); let r = L[g];
@@ -40,8 +46,9 @@
   // twice in one round
   function fresh(S, l, list) {
     if (!sentMap(S)[l.id]) return true;
-    if (!seenAll(S, list)) return false;
-    return !round(S, group(l), list).sent[l.id];
+    const g = group(l), started = loose(g) && rounds(S)[g];
+    if (!started && !seenAll(S, list)) return false;
+    return !round(S, g, list).sent[l.id];
   }
   // it has been sent: the first time into S.sent (for ever), a repeat into the round
   function mark(S, l, list, now) {
@@ -54,8 +61,10 @@
   function renew(S, fitting, pool) {
     if (!fitting.length) return [];
     const g = group(fitting[0]), list = items(pool, fitting[0]);
-    if (fitting.some((x) => group(x) !== g) || !seenAll(S, list)) return [];
-    const r = round(S, g, list);
+    if (fitting.some((x) => group(x) !== g) || (!loose(g) && !seenAll(S, list))) return [];
+    if (fitting.some((x) => !sentMap(S)[x.id])) return [];   // something that fits has never come: no loop yet
+    const fresh = !rounds(S)[g], r = round(S, g, list);
+    if (fresh) return fitting.slice();   // the first round begins (a loose group, on what fits now)
     if (fitting.some((x) => !r.sent[x.id])) return [];
     r.n = (+r.n || 1) + 1; r.sent = {};
     return fitting.slice();
@@ -67,5 +76,5 @@
     if (!list.length || list.some((x) => !sent[x.id])) return null;
     return list.slice().sort((a, b) => sent[a.id] - sent[b.id])[0];
   }
-  window.LETTERS_LOOP = { group, items, seenAll, fresh, mark, renew, oldest };
+  window.LETTERS_LOOP = { group, items, seenAll, loose, fresh, mark, renew, oldest };
 })();
