@@ -194,6 +194,14 @@ button { font-family: inherit; color: inherit; }
   .pill { height: 40px; font-size: 17px; }
   .lv-grid { grid-template-columns: repeat(8, 1fr); }
 }
+/* iPad, on the level menu: a fuller workshop behind the page (js/game.js padRoom; iPad wave 1, 2026-12-31) */
+#padRoom { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+#padRoom svg { display: block; }
+body.mr-pad .hf, body.mr-pad .screen { position: relative; z-index: 1; }
+body.mr-pad .hf { zoom: 1.15; }
+body.mr-pad #menu { zoom: 1.22; max-width: 600px; overflow: visible; margin-top: 30px; }
+body.mr-pad.mr-pad-l #menu { zoom: 1.06; max-width: 640px; margin-top: 0; }
+@media (max-height: 800px) { body.mr-pad.mr-pad-l .hf { zoom: 1; } body.mr-pad.mr-pad-l #menu { zoom: .96; padding-bottom: 8px; gap: 10px; } }
 @media (max-width: 370px) {
   #play { padding: 0 6px 6px; }
   .pill { font-size: 13px; padding: 0 8px; gap: 4px; height: 32px; }
