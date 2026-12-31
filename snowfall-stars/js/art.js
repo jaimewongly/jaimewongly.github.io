@@ -189,27 +189,24 @@
   /* The cabin window round the board (glow-up 2026-12-31): real joinery. Mitred corners, grain, a lit and a shaded
      side, two hinges and a brass latch, a deeper sill with a pine sprig, snow piled on top and along the sill.
      x0..x1, y0..y1: the frame's outer edges in cell units; t: frame thickness */
-  function windowFrame(x0, y0, x1, y1, t, sw) {
+  function windowFrame(x0, y0, x1, y1, t, sw, tl = t) {
+    // tl: the top and left rails are wider (2026-12-31 c): they carry the string of counter bulbs (counters())
     const w = x1 - x0, h = y1 - y0, W = "#c08a62", Wl = "#d9a97c", Wd = "#a8744e", G = "#a4714b";
     let s = `<rect x="${f(x0)}" y="${f(y0)}" width="${f(w)}" height="${f(h)}" rx="${f(t * .5)}" fill="${W}" stroke="${O}" stroke-width="${f(sw)}"/>`;
     // lit top and left rails, shaded bottom and right rails (flat bands inside the outline)
     const e = t * 0.22;
-    s += `<path d="M${f(x0 + e)} ${f(y1 - e)} V${f(y0 + e)} H${f(x1 - e)} L${f(x1 - t)} ${f(y0 + t)} H${f(x0 + t)} V${f(y1 - t)} Z" fill="${Wl}"/>`;
-    s += `<path d="M${f(x1 - e)} ${f(y0 + e)} V${f(y1 - e)} H${f(x0 + e)} L${f(x0 + t)} ${f(y1 - t)} H${f(x1 - t)} V${f(y0 + t)} Z" fill="${Wd}"/>`;
+    s += `<path d="M${f(x0 + e)} ${f(y1 - e)} V${f(y0 + e)} H${f(x1 - e)} L${f(x1 - t)} ${f(y0 + tl)} H${f(x0 + tl)} V${f(y1 - t)} Z" fill="${Wl}"/>`;
+    s += `<path d="M${f(x1 - e)} ${f(y0 + e)} V${f(y1 - e)} H${f(x0 + e)} L${f(x0 + tl)} ${f(y1 - t)} H${f(x1 - t)} V${f(y0 + tl)} Z" fill="${Wd}"/>`;
     // mitred corners
-    s += `<path d="M${f(x0)} ${f(y0)} L${f(x0 + t)} ${f(y0 + t)} M${f(x1)} ${f(y0)} L${f(x1 - t)} ${f(y0 + t)} M${f(x0)} ${f(y1)} L${f(x0 + t)} ${f(y1 - t)} M${f(x1)} ${f(y1)} L${f(x1 - t)} ${f(y1 - t)}" stroke="${O}" stroke-width="${f(sw * .55)}" stroke-linecap="round"/>`;
+    s += `<path d="M${f(x0)} ${f(y0)} L${f(x0 + tl)} ${f(y0 + tl)} M${f(x1)} ${f(y0)} L${f(x1 - t)} ${f(y0 + tl)} M${f(x0)} ${f(y1)} L${f(x0 + tl)} ${f(y1 - t)} M${f(x1)} ${f(y1)} L${f(x1 - t)} ${f(y1 - t)}" stroke="${O}" stroke-width="${f(sw * .55)}" stroke-linecap="round"/>`;
     // wood grain on each rail
     const gr = (xa, ya, xb, yb) => `<path d="M${f(xa)} ${f(ya)} Q${f((xa + xb) / 2 + (yb - ya) * .02)} ${f((ya + yb) / 2 + (xb - xa) * .02)} ${f(xb)} ${f(yb)}" fill="none" stroke="${G}" stroke-width="${f(sw * .35)}" stroke-linecap="round" opacity=".8"/>`;
-    s += gr(x0 + w * .18, y0 + t * .5, x0 + w * .46, y0 + t * .55) + gr(x0 + w * .6, y0 + t * .45, x0 + w * .82, y0 + t * .5);
-    s += gr(x0 + t * .5, y0 + h * .3, x0 + t * .55, y0 + h * .55) + gr(x1 - t * .5, y0 + h * .2, x1 - t * .45, y0 + h * .4);
+    s += gr(x0 + w * .18, y0 + tl * .2, x0 + w * .46, y0 + tl * .24) + gr(x0 + w * .6, y0 + tl * .18, x0 + w * .82, y0 + tl * .22);
+    s += gr(x0 + tl * .2, y0 + h * .3, x0 + tl * .24, y0 + h * .55) + gr(x1 - t * .5, y0 + h * .2, x1 - t * .45, y0 + h * .4);
     s += gr(x0 + w * .25, y1 - t * .5, x0 + w * .55, y1 - t * .45);
-    // the painted inside of the frame
-    s += `<rect x="${f(x0 + t)}" y="${f(y0 + t)}" width="${f(w - 2 * t)}" height="${f(h - 2 * t)}" rx="${f(t * 0.5)}" fill="${C.card}" stroke="${O}" stroke-width="${f(sw * 0.8)}"/>`;
-    s += `<path d="M${f(x0 + t * 1.5)} ${f(y0 + t * 1.35)} H${f(x1 - t * 1.5)}" stroke="#e9e0d2" stroke-width="${f(t * .18)}" stroke-linecap="round"/>`;
-    // two hinges on the left rail and a brass latch on the right
-    for (const hy of [y0 + h * .22, y0 + h * .72]) {
-      s += `<rect x="${f(x0 - t * .12)}" y="${f(hy - t * .5)}" width="${f(t * .7)}" height="${f(t)}" rx="${f(t * .15)}" fill="#8e94a3" stroke="${O}" stroke-width="${f(sw * .6)}"/><path d="M${f(x0 - t * .12)} ${f(hy)} H${f(x0 + t * .58)}" stroke="${O}" stroke-width="${f(sw * .4)}"/><circle cx="${f(x0 + t * .3)}" cy="${f(hy - t * .25)}" r="${f(t * .07)}" fill="#5f6573"/><circle cx="${f(x0 + t * .3)}" cy="${f(hy + t * .25)}" r="${f(t * .07)}" fill="#5f6573"/>`;
-    }
+    // the inside edge of the frame (the panes fill it right up to the rails: no painted band any more)
+    s += `<rect x="${f(x0 + tl)}" y="${f(y0 + tl)}" width="${f(w - tl - t)}" height="${f(h - tl - t)}" rx="${f(t * 0.5)}" fill="${C.card}" stroke="${O}" stroke-width="${f(sw * 0.8)}"/>`;
+    // a brass latch on the right rail (the left rail carries the counter lights, so no hinges)
     const ly = y0 + h * .5;
     s += `<rect x="${f(x1 - t * .82)}" y="${f(ly - t * .55)}" width="${f(t * .64)}" height="${f(t * 1.1)}" rx="${f(t * .14)}" fill="#e0bd72" stroke="${O}" stroke-width="${f(sw * .6)}"/>`;
     s += `<path d="M${f(x1 - t * .5)} ${f(ly)} H${f(x1 + t * .32)}" stroke="${O}" stroke-width="${f(t * .3)}" stroke-linecap="round"/><path d="M${f(x1 - t * .5)} ${f(ly)} H${f(x1 + t * .32)}" stroke="#e0bd72" stroke-width="${f(t * .16)}" stroke-linecap="round"/><circle cx="${f(x1 + t * .34)}" cy="${f(ly)}" r="${f(t * .2)}" fill="#e0bd72" stroke="${O}" stroke-width="${f(sw * .5)}"/>`;
@@ -226,8 +223,7 @@
       return `<path d="${d}" fill="#fbfdff" stroke="${O}" stroke-width="${f(sw * 0.8)}" stroke-linejoin="round"/>` +
         `<path d="M${f(xa + bh * .4)} ${f(y + bh * .78)} H${f(xb - bh * .4)}" stroke="#d6e6f6" stroke-width="${f(bh * .22)}" stroke-linecap="round"/>`;
     };
-    s += bumps(x0 - t * 0.25, x1 + t * 0.25, y0 - t * 0.45, t * 0.95);
-    s += garland(x0 + t * 0.2, x1 - t * 0.2, y0 + t * 0.28, t, sw);
+    s += bumps(x0 - t * 0.25, x1 + t * 0.25, y0 - t * 0.72, t * 0.95);
     s += bumps(sx + t * 0.1, sx + sW - t * 0.1, sy - t * 0.55, t * 0.8);
     // a strand of lights draped along the front of the sill (Christmas, 2026-12-31 b)
     {
@@ -289,20 +285,47 @@
     return `<path d="${d}" fill="none" stroke="${colr}" stroke-width="${f(w)}" stroke-linecap="round"/>`;
   }
 
-  /* row / column counter pips around a board. need: stars per line; counts: {rows:[], cols:[]} */
+  /* One Christmas bulb on the counter light string, hanging straight down from its socket at 0,0 (rotate it for the
+     left rail). state: 'off' (dark glass) | 'on' (lit warm) | 'over' (too many: lit red, blinks); s: size */
+  function bulb(state = 'off', s = 1, sw = 0.03) {
+    const rx = 0.145 * s, ry = 0.16 * s, cap = 0.08 * s, cy = cap + ry * 0.92;
+    const glass = state === 'on' ? '#ffd35c' : state === 'over' ? '#ef3f4f' : '#4a4f6e';
+    let o = '';
+    if (state !== 'off') o += `<circle class="bl-halo" cx="0" cy="${f(cy)}" r="${f(ry * 1.4)}" fill="${state === 'on' ? '#fff0b0' : '#ffb3ba'}" opacity=".5"/>`;
+    o += `<path d="M0 ${f(cap * 0.6)} C${f(rx * 1.25)} ${f(cap + ry * 0.3)} ${f(rx * 1.05)} ${f(cy + ry * 0.75)} 0 ${f(cy + ry)} C${f(-rx * 1.05)} ${f(cy + ry * 0.75)} ${f(-rx * 1.25)} ${f(cap + ry * 0.3)} 0 ${f(cap * 0.6)} Z" fill="${glass}" stroke="${O}" stroke-width="${f(sw)}" stroke-linejoin="round"/>`;
+    if (state !== 'off') o += `<ellipse cx="0" cy="${f(cy + ry * 0.05)}" rx="${f(rx * 0.42)}" ry="${f(ry * 0.5)}" fill="${state === 'on' ? '#fff6d0' : '#ffd0d4'}"/>`;
+    o += `<rect x="${f(-rx * 0.55)}" y="${f(-cap * 0.15)}" width="${f(rx * 1.1)}" height="${f(cap * 1.05)}" rx="${f(cap * 0.25)}" fill="#2f5a43" stroke="${O}" stroke-width="${f(sw * 0.8)}"/>`;
+    return o;
+  }
+
+  /* The row / column counters (2026-12-31 c): a string of Christmas bulbs along the top and left rails of the window,
+     one bulb per column and per row (two on the two-star windows). A bulb lights up warm once its line has its star;
+     a line with too many lights red and blinks. need: stars per line; counts: {rows:[], cols:[]};
+     o.edge: how far out from the board the rail's middle sits (cell units, > 0) */
   function counters(n, need, counts, o = {}) {
-    let s = '';
-    const sc = o.scale || 0.34, gap = sc * 1.02;
-    const one = (k, i, horiz) => {
-      const have = counts[k][i];
+    const E = o.edge || 0.3, sw = o.sw || 0.03, s1 = 1, gap = 0.4;
+    const wireAt = -E - 0.17;        // the wire runs along the outer half of the rail; the bulbs hang in towards the board
+    // the wire: a gentle droop between bulbs, top rail then left rail, from the corner
+    let w = `M${f(wireAt)} ${f(wireAt)}`, wl = `M${f(wireAt)} ${f(wireAt)}`;
+    const step = 1 / need;
+    for (let i = 0; i < n * need; i++) {
+      const a = i * step, b = (i + 1) * step;
+      w += ` Q${f(a + step / 2)} ${f(wireAt + 0.09)} ${f(i === n * need - 1 ? n - 0.02 : b)} ${f(wireAt)}`;
+      wl += ` Q${f(wireAt + 0.09)} ${f(a + step / 2)} ${f(wireAt)} ${f(i === n * need - 1 ? n - 0.02 : b)}`;
+    }
+    let s = `<path d="${w}" fill="none" stroke="#2f5a43" stroke-width="${f(sw * 1.4)}" stroke-linecap="round"/><path d="${wl}" fill="none" stroke="#2f5a43" stroke-width="${f(sw * 1.4)}" stroke-linecap="round"/>`;
+    let k = 0;
+    const one = (key, i, horiz) => {
+      const have = counts[key][i];
       for (let j = 0; j < need; j++) {
-        const st = have > need ? 'over' : j < have ? 'full' : 'empty';
+        const st = have > need ? 'over' : j < have ? 'on' : 'off';
         const off = (j - (need - 1) / 2) * gap;
-        const x = horiz ? i + 0.5 + off : -0.36, y = horiz ? -0.36 : i + 0.5 + off;
-        s += `<g transform="translate(${f(x)} ${f(y)}) scale(${sc})">${pip(st)}</g>`;
+        const along = i + 0.5 + off;
+        const tr = horiz ? `translate(${f(along)} ${f(wireAt + 0.03)})` : `translate(${f(wireAt + 0.03)} ${f(along)}) rotate(-90)`;
+        s += `<g class="bulb ${st}" transform="${tr}"${st === 'over' ? ` style="animation-delay:-${f((k++ * 0.37) % 1)}s"` : ''}>${bulb(st, s1, sw)}</g>`;
       }
     };
-    for (let i = 0; i < n; i++) { one('rows', i, false); one('cols', i, true); }
+    for (let i = 0; i < n; i++) { one('cols', i, true); one('rows', i, false); }
     return s;
   }
 
@@ -345,5 +368,5 @@
     return s;
   }
 
-  window.Art = { C, star, starPath, puffyPath, dot, pip, snowflake, sparkle, board, windowFrame, regionOutline, counters, penguin, face, regionIndex, mix };
+  window.Art = { C, star, starPath, puffyPath, dot, pip, bulb, snowflake, sparkle, board, windowFrame, regionOutline, counters, penguin, face, regionIndex, mix };
 })();

@@ -1,9 +1,10 @@
 /* Draws a Snowfall Stars window into an <svg> and keeps it in step with the stars and dots.
    Used by the game and by the animated how-to. Drawing units: 1 = one square.
-   The page has room on the left and top for the star pips that count each row and column. */
+   The window frame's top and left rails are wider: they carry the string of bulbs that count each row and column
+   (2026-12-31 c; before, star pips sat on a wide cream band inside the frame). */
 (function () {
   const NS = 'http://www.w3.org/2000/svg';
-  const PADL = 0.88, PADR = 0.38;
+  const PADL = 0.6, PADR = 0.32;
   const el = (tag, attrs = {}, html) => {
     const e = document.createElementNS(NS, tag);
     for (const k in attrs) e.setAttribute(k, attrs[k]);
@@ -54,8 +55,8 @@
       this.rowsStr = rows;
       const map = {}; this.colours.forEach((c, g) => (map[String.fromCharCode(97 + g)] = c));
       // the cabin window: a wooden frame with snow on top and a snowy sill, sized in screen pixels
-      const t = Math.min(0.26, Math.max(0.15, 7.5 / this.px));
-      let page = Art.windowFrame(-L + 0.04, -L + 0.04, n + R - 0.04, n + R - 0.04, t, this.sw);
+      const t = R - 0.08;
+      let page = Art.windowFrame(-L + 0.04, -L + 0.04, n + R - 0.04, n + R - 0.04, t, this.sw, L - 0.08);
       // patch borders: thick wooden frames, unmistakable, a little bolder on big pages
       const bsw = Math.max(this.sw * 1.15, 2.1 / this.px);
       page += `<g class="patches">${Art.board(rows, { map, sw: bsw, glow: true })}</g>`;
@@ -132,7 +133,7 @@
       if (this.pips) {
         const counts = { rows: res.cnt.slice(0, n), cols: res.cnt.slice(n, 2 * n) };
         if (!marks) { counts.rows = counts.rows.map((c) => Math.min(c, k)); counts.cols = counts.cols.map((c) => Math.min(c, k)); }
-        this.gPips.innerHTML = Art.counters(n, k, counts, { scale: 0.36 });
+        this.gPips.innerHTML = Art.counters(n, k, counts, { edge: (this.padL - 0.04) / 2, sw: this.sw * 0.8 });
       }
       // outlines: red for a patch with too many, soft red + "?" for a patch with no room left
       let ov = '';

@@ -139,9 +139,10 @@
       // leave room for what sits below the window: the buttons, the tips and the home-bar padding, as they measure now
       const below = Math.ceil($('wrap').parentElement.getBoundingClientRect().bottom - $('wrap').getBoundingClientRect().bottom) + 2;
       const room = window.innerHeight - top - Math.max(tab ? 185 : 118, below);
-      // the small windows (5x5, and 6x6 a little) may shrink more so the first screen fits a phone without scrolling,
-      // with squares still about 40px; the big ones keep their size, and the page scrolls a touch on short phones instead
-      const least = p.n <= 5 ? 240 : p.n === 6 ? 300 : 340;
+      // the window may shrink so the first screen fits a phone without scrolling, down to squares of about 40px on
+      // 5x5, 36px on 6x6, 28px on 8x8 and 26px on 10x10 (2026-12-31 c: with the counter bulbs on the frame, short
+      // phones no longer scroll)
+      const least = Math.round((p.n + StarBoard.PADL + StarBoard.PADR) * (p.n <= 5 ? 40 : p.n === 6 ? 36 : p.n === 8 ? 28 : 26));
       bw = Math.max(Math.min(260, least), Math.min(tab ? 820 : 600, vw, Math.max(room, Math.min(vw, least))));
     }
     document.documentElement.style.setProperty('--bw', Math.floor(bw) + 'px');

@@ -18,7 +18,7 @@ window.HowTo = (() => {
   const hand = (r, c) => `<g transform="translate(${c + 0.55} ${r + 0.55})"><path d="M0 0 L0.08 0.52 L0.2 0.4 L0.32 0.62 L0.43 0.56 L0.31 0.34 L0.49 0.31 Z" fill="#fff" stroke="#7a4e32" stroke-width="0.045" stroke-linejoin="round"/></g>`;
 
   const STEPS = [
-    { text: 'Place <b>one star</b> in every <b>row</b>, every <b>column</b> and every <b>colour patch</b> (the wooden frames show where each patch ends). The pips count rows and columns.',
+    { text: 'Place <b>one star</b> in every <b>row</b>, every <b>column</b> and every <b>colour patch</b> (the wooden frames show where each patch ends). The lights along the top and left light up as each column and row gets its star.',
       frames: [{ ov: band(2, 0, 5, 1) }, { s: [[2, 4]], ov: band(2, 0, 5, 1) },
         { s: [[2, 4]], ov: band(0, 1, 1, 5) }, { s: [[2, 4], [3, 1]], ov: band(0, 1, 1, 5) },
         { s: [[2, 4], [3, 1]], ov: () => Art.regionOutline(rows5, 'b', RED, 0.11) }, { s: [[2, 4], [3, 1], [1, 2]], ov: () => Art.regionOutline(rows5, 'b', RED, 0.11) }] },
