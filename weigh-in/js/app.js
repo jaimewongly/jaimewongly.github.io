@@ -132,7 +132,9 @@
     const sc = game.puzzle.scales, ag = agreeList(), sel = game.solved ? -1 : game.sel;
     $("pages").querySelectorAll(".scale").forEach((s) => {
       const k = +s.dataset.k;
-      s.innerHTML = ART.scale(sc[k], k + 1, items, game.vals, { sel, agree: ag[k] });
+      // only a scale whose drawing changed is redrawn, so a tap elsewhere never restarts its tip or wobble
+      const html = ART.scale(sc[k], k + 1, items, game.vals, { sel, agree: ag[k] });
+      if (s._html !== html) { s.innerHTML = html; s._html = html; }
       s.setAttribute("aria-label", `Scale ${k + 1}: ${label(sc[k])}`);
     });
   }
@@ -151,6 +153,11 @@
   }
   $("prev-btn").onclick = () => goPage(page - 1, true);
   $("next-sc-btn").onclick = () => goPage(page + 1, true);
+  // the settle and wobble play once: the class goes when it ends, so a later redraw can't replay it
+  $("pages").addEventListener("animationend", (ev) => {
+    const s = ev.target.closest && ev.target.closest(".scale");
+    if (s && ev.target.classList.contains("sc-move")) s.classList.remove("settle", "wobble");
+  });
   $("pages").addEventListener("scroll", () => {
     const pages = $("pages"), pg = Math.round(pages.scrollLeft / Math.max(1, pages.clientWidth));
     if (pg !== page) { page = pg; syncTabs(); Sfx.page(); }
