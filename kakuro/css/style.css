@@ -251,12 +251,13 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 /* upright: a big board with the keypad under it, both the same width */
 @media (min-width: 700px) and (min-height: 900px) and (orientation: portrait) {
   /* the keypad grows with the board, so the height left for the board is what's left after the header, tip and panel */
-  .play-area { --tab: min(calc(100vw - 40px), 880px, calc((100dvh - 530px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 1.1)); gap: 12px; }
+  .play-area { --tab: min(calc(100vw - 40px), 880px, calc((100dvh - 610px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 1.1)); gap: 12px; }   /* 610: measured so 1024x1366 and 820x1180 fit with no scroll, home-screen insets too (2026-12-31) */
   .board-wrap { --size: var(--tab); padding: 3px; border-radius: 14px; }
   .board { border-radius: 11px; gap: 1.5px; }
   .tip { max-width: var(--tab); font-size: 1.05rem; }
   .side { width: var(--tab); gap: 12px; }
   .helper { font-size: 1.08rem; min-height: 86px; padding: 8px 12px; border-radius: 16px; }
+  .helper { min-height: 0; height: 112px; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; }   /* a set height, so a run with many ways never pushes the keypad off the screen */
   .rtab { font-size: 1rem; min-height: 36px; }
   .pad { gap: 8px; }
   .pad button { font-size: 1.9rem; aspect-ratio: 1.2; border-width: 3px; border-radius: 14px; }
