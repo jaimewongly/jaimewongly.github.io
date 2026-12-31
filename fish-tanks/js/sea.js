@@ -263,10 +263,10 @@
     const t = document.querySelector(".tools");
     if (!t || !t.getClientRects().length) return;          // (during a win the tools hide: keep the last fit)
     const sb = F.getBoundingClientRect().height || 0;
-    const band = innerHeight - t.getBoundingClientRect().bottom - 6 - 15 - sb;
+    const band = innerHeight - t.getBoundingClientRect().bottom - 4 - 15 - sb;
     let h = Math.min(130, band), w = h * 400 / 92;
     if (w > innerWidth - 8) { w = innerWidth - 8; h = w * 92 / 400; }
-    if (h < 56) { P.style.display = "none"; return; }
+    if (h < 50) { P.style.display = "none"; return; }
     P.style.display = ""; P.style.height = h + "px"; P.style.width = w + "px";
   };
   addEventListener("resize", place); addEventListener("load", place);
