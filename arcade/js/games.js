@@ -23,14 +23,13 @@
 // lines below; delete an id here to bring that game back. Hidden games get no tile, no chip count, no search
 // result and no offline pre-load.
 window.ARCADE_HIDDEN = ["lets-go-fishing", "moss-and-pip", "snack-snake", "cookie-rush", "cozy-kitchen"];  // cookie-rush and cozy-kitchen retired by Jaime 2026-12-21 (cozy-kitchen: "not polished enough ... now that we have Cookie Box"); their pages stay online
-// SEATING PLAN (seatingplan branch, 2026-12-30): hidden until the hub launches it (cover buddy, share picture, portfolio card). Delete this line to reveal it.
-window.ARCADE_HIDDEN.push("seating-plan");
 
 
 // ADDED: the day each game joined the arcade (YYYY-MM-DD), for the town's "New games!" notice board (Jaime, 2026-12-24).
 // The board pops up when a game was added since this device last saw it. Games from before the board all read
 // 2026-12-21; a new game gets the day it launches. A game without a date is never on the board.
 window.ARCADE_ADDED = {
+  "seating-plan": "2026-12-30",   // SEATING PLAN
   "sliding-vines": "2026-12-30",   // SLIDING VINES
   "word-square": "2026-12-30",   // WORD SQUARE GARDEN
   "chess-pals": "2026-12-21", "sunny-stacks": "2026-12-21", "carrot-patch": "2026-12-21",
