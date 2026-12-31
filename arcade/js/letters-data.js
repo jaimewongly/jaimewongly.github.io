@@ -55,6 +55,10 @@
     { id: "baba-windows-open", f: "baba", k: "season", s: "spring", t: "Opened the station windows at 8 for the first time this year. Swept out the winter dust and sat on the bench with a book until the 9:15. Robins are nesting in the clock tower." },
     { id: "baba-hill-lunch", f: "baba", k: "season", s: "summer", t: "Took my lunch up the hill behind the line at 12:30. Tomato sandwiches, a flask of iced tea and a book. Watched the 1:10 go by below. Good spot." },
     { id: "baba-fog", f: "baba", k: "season", s: "autumn", t: "Fog until 10 this morning. Ran the 8:05 with the lamps lit and the whistle going at every crossing. Home by 11, then tea, then a nap I hadn't planned." },
+    { id: "baba-joke-connections", f: "baba", k: "own", t: "Heard one from the driver on the 7:15. Why did the train get a medal? It made all the right connections. I laughed at about 7:20. Pass it on." },
+    { id: "baba-joke-on-time", f: "baba", k: "own", t: "A joke for you, from the waiting room. What do you call a train that's always on time? Nobody knows. It hasn't happened yet. The 6:50 heard me tell it and came in four minutes late." },
+    { id: "baba-joke-steep", f: "baba", k: "own", t: "Saved this one since Tuesday. What does a tea bag do before a big decision? It steeps on it. Had a pot at 4 to think it over. Still good." },
+    { id: "baba-joke-gravity", f: "baba", k: "own", t: "Read for an hour at 9. The book is about anti-gravity, and I can't put it down. That's the joke. I'll tell the driver at 10." },
 
     // ---------------- Capy: slow and contented, starts in the middle of a thought ----------------
     { id: "capy-float", f: "capy", k: "own", t: "The lagoon was warm enough today to float without trying. A crab sat on my foot most of the afternoon and I didn't have the heart to move him." },
@@ -77,6 +81,10 @@
     { id: "capy-ducklings", f: "capy", k: "season", s: "spring", t: "Which is why seven ducklings are following me about now. Their mother doesn't seem to mind. I've been swimming very slowly so they can keep up." },
     { id: "capy-paddlers", f: "capy", k: "season", s: "summer", t: "Mostly visitors this week, it being summer. Daisy, Pip and Jingles all came for a paddle on the same afternoon. I stayed exactly where I was and they floated round me." },
     { id: "capy-mist", f: "capy", k: "season", s: "autumn", t: "Turns out autumn mornings are misty on the water. I couldn't see the far bank until ten, so I stayed in the middle and listened to the ducks. They talk a lot in the fog." },
+    { id: "capy-joke-shellfish", f: "capy", k: "own", t: "So the crab has a new shell and won't let anyone else try it on. A bit shellfish, I told him. He didn't laugh, but the turtle did, slowly. You can have that one." },
+    { id: "capy-joke-fsh", f: "capy", k: "own", t: "Which reminds me of the joke the ducks tell. What do you call a fish with no eyes? A fsh. I've been thinking about it all afternoon. It gets better." },
+    { id: "capy-joke-shallow", f: "capy", k: "own", t: "And then I tried to write you a joke about the lagoon, but it came out too shallow. So I floated on it instead. That was the joke, I think." },
+    { id: "capy-joke-later", f: "capy", k: "own", t: "Mostly I've been resting. I was going to tell you a joke about being lazy, but I'll do it later. Baba says that was the joke. I'll take Baba's word for it." },
 
     // ---------------- Jingles: a performer off duty, warm, laughs at himself; one aside in brackets ----------------
     { id: "jingles-tent", f: "jingles", k: "own", t: "Pip and I put the big tent up this morning in record time (a record for us, which isn't saying much). It stood for a whole hour before the middle pole sat down. We had lunch underneath it anyway." },
@@ -99,6 +107,10 @@
     { id: "jingles-kites", f: "jingles", k: "season", s: "spring", t: "Windy enough for kites, so Pip and I flew two from the top of the meadow. Mine went higher (I'd like that on record). His stayed up longer, which he says is the real test." },
     { id: "jingles-lagoon-hat", f: "jingles", k: "season", s: "summer", t: "Too hot for the costume, so I went to the lagoon in my bathing suit and the jester hat (the bells still work underwater, faintly). Capy didn't wake up. We had ice lollies on the bank afterwards." },
     { id: "jingles-chestnuts", f: "jingles", k: "season", s: "autumn", t: "Picked up a pocketful of chestnuts on the way to the meadow and juggled them all afternoon. They're much better than oranges (they don't squash). The troupe has asked me to stop now." },
+    { id: "jingles-joke-juggling", f: "jingles", k: "own", t: "I've given up juggling. I just couldn't keep it up (Pip says I've told this one four times, and he's laughed at three). Pass it on to someone who hasn't heard it." },
+    { id: "jingles-joke-socks", f: "jingles", k: "own", t: "Saving the best for you. Why do clowns wear loud socks? So their feet don't fall asleep. (Mine are very loud. My feet have never been so awake.)" },
+    { id: "jingles-joke-balance", f: "jingles", k: "own", t: "A new one for the act. Why did the tightrope walker go to the bank? To check her balance. The crowd liked it more than the tightrope (which is fair)." },
+    { id: "jingles-joke-cow", f: "jingles", k: "own", t: "Try this one on a friend. Knock knock. Who's there? Interrupting cow. Interrupting c- Moo. (Pip still hasn't let me finish it. He says that's how it works.)" },
 
     // ---------------- Leelee: neat and bookish, dry, loves lunch; a P.S. with a plain clue ----------------
     { id: "leelee-pork-buns", f: "leelee", k: "own", t: "Had two pork buns for lunch in the Conservatory, under the big fern. The new vine has reached the second shelf since Monday. I found the word \"tendril\" in a crossword and have been saying it all afternoon.", ps: "A clue for you: green climber on old walls (3 letters)." },
@@ -121,6 +133,10 @@
     { id: "leelee-plum-blossom", f: "leelee", k: "season", s: "spring", t: "The plum tree outside the Conservatory is in flower, so I had lunch underneath it. Petals kept landing in my rice. I ate a few of those too, by accident.", ps: "A clue for you: a flower that hasn't opened yet (3 letters)." },
     { id: "leelee-bandstand", f: "leelee", k: "season", s: "summer", t: "Took a picnic of cold dumplings and watermelon to the bandstand and read in the shade. A band turned up to practise, which I hadn't planned on, but they were rather good. I stayed for all of it.", ps: "A clue for you: the hottest season of the year (6 letters)." },
     { id: "leelee-mooncakes", f: "leelee", k: "season", s: "autumn", t: "Bought two mooncakes at the bakery, one red bean and one lotus seed. I cut each into four so they would last longer. They lasted until about three o'clock.", ps: "A clue for you: the season when leaves fall (6 letters)." },
+    { id: "leelee-joke-zebra", f: "leelee", k: "own", t: "I've been reading the dictionary at lunch. Turns out the zebra did it. I've been waiting all week to tell someone that.", ps: "A clue for you: the striped one, near the end of the dictionary (5 letters)." },
+    { id: "leelee-joke-thesaurus", f: "leelee", k: "own", t: "Someone borrowed my thesaurus and never brought it back. I'm upset, I'm put out, I'm cross, and I'm afraid that's all I've got. Noodles for lunch helped.", ps: "A clue for you: a book of words that mean the same (9 letters)." },
+    { id: "leelee-joke-read", f: "leelee", k: "own", t: "A riddle from the library. What's black and white and read all over? Me, most afternoons, under the big fern with a book. Then lunch.", ps: "A clue for you: a black and white bear (5 letters)." },
+    { id: "leelee-joke-covers", f: "leelee", k: "own", t: "I told this one to the librarian today. Where do books go to sleep? Under the covers. She stamped my card and smiled, which counts.", ps: "A clue for you: the outside of a book (5 letters)." },
 
     // ---------------- Rosie: a warm grand-auntie with opinions; names the tea she's drinking ----------------
     { id: "rosie-pot", f: "rosie", k: "outfit", t: "Thank you for my new {item} pattern. I wore it to open the shop this morning, and three regulars asked where I got it, so I told them a friend picked it out. I'm having jasmine tea as I write this, still wearing it." },
@@ -143,6 +159,10 @@
     { id: "rosie-petals-step", f: "rosie", k: "season", s: "spring", t: "The cherry tree by the door has dropped its petals all over my step, and I haven't swept them. Customers keep bringing them in on their feet, and I don't mind at all. Cherry blossom green tea today, naturally." },
     { id: "rosie-pavement", f: "rosie", k: "season", s: "summer", t: "I've put two little tables out on the pavement for the summer. Pepper and Pip sat out there all afternoon arguing about pool. Mint tea for me, from the pot on the windowsill." },
     { id: "rosie-pumpkin-spice", f: "rosie", k: "season", s: "autumn", t: "Everyone comes in with red noses and cold paws now and orders the biggest pot on the menu. I've put a blanket on every chair. Pumpkin spice tea today, which I said I'd never sell, and it's selling very well." },
+    { id: "rosie-joke-scone", f: "rosie", k: "own", t: "Darjeeling today, and a joke from the kitchen. Why did the scone go to the doctor? It was feeling crummy. Tell it to someone with a cup in their hand." },
+    { id: "rosie-joke-sugar", f: "rosie", k: "own", t: "Assam in my cup and a new one for the counter. Why do sugar cubes never win an argument? They dissolve under pressure. Baba didn't laugh, but took an extra lump." },
+    { id: "rosie-joke-fruitcake", f: "rosie", k: "own", t: "Lapsang this afternoon, smoky and strong. Why did the fruitcake go to the dance on its own? It couldn't find a date, though there were plenty in it. I've been chuckling over the tins all day." },
+    { id: "rosie-joke-kettle", f: "rosie", k: "own", t: "Jasmine in the pot today. What did the teapot say to the kettle? You're always getting me into hot water. I've told it to every customer since ten. Pass it on." },
 
     // ---------------- Tumble: scrappy and honest, owns up; lists what turned up in the drawer ----------------
     { id: "tumble-seed", f: "tumble", k: "own", t: "This week in the drawer: two odd socks, a button, a pencil stub and one of Cheese's sunflower seeds. I ate the seed. I told Cheese, and he said it was fine." },
@@ -165,6 +185,10 @@
     { id: "tumble-sock-kite", f: "tumble", k: "season", s: "spring", t: "Windy, so I flew a kite made from an old sock and some string. It flew, low. In the drawer this week: more string, and a seed packet that fell out of Hazel's basket, which I'll take back to her." },
     { id: "tumble-pond-weed", f: "tumble", k: "season", s: "summer", t: "Went swimming at the lagoon with Pip and came home with pond weed in my fur. Found in the drawer this week: a swimming cap with a duck on it, too late to help." },
     { id: "tumble-chestnuts", f: "tumble", k: "season", s: "autumn", t: "Went chestnut hunting in the park and filled both overall pockets. Then I found a hole in one of the pockets. The drawer this week: eleven chestnuts and a note to myself to fix the pocket." },
+    { id: "tumble-joke-sock", f: "tumble", k: "own", t: "This week in the drawer: one sock. What did the left sock say to the right sock? I don't know. I've never found them both at once." },
+    { id: "tumble-joke-button", f: "tumble", k: "own", t: "This week in the drawer: a button and a bit of string. What did the button say to the coat? I'm hanging on by a thread. I've sewn it back on, so it's fine now." },
+    { id: "tumble-joke-pencil", f: "tumble", k: "own", t: "Found a pencil stub in the drawer. I was going to write you a joke with it, but there was no point. So I borrowed a pen. This is the joke." },
+    { id: "tumble-joke-stick", f: "tumble", k: "own", t: "This week in the drawer: a stick, a sock and a toffee wrapper. What's brown and sticky? A stick. Cheese told me that one, and I've told everybody." },
 
     // ---------------- Pepper: confident, wry, a little competitive, brisk; "Anyway." ----------------
     { id: "pepper-cushion", f: "pepper", k: "own", t: "Made the three-cushion shot in the parlour today, first try, with Luigi watching. He says he blinked and missed it. Anyway. The new chalk came, and it's the good blue kind." },
@@ -187,6 +211,10 @@
     { id: "pepper-lost-ball", f: "pepper", k: "season", s: "spring", t: "Spring cleaning at the parlour. I chalked every cue, brushed the felt, and found a ball under the radiator that's been missing since autumn. Anyway, we have a full set again." },
     { id: "pepper-cloud-lunch", f: "pepper", k: "season", s: "summer", t: "Took the blimp up with a picnic basket and ate lunch above the clouds. Sandwiches taste better up there. Anyway, I dropped a napkin, so if you find one, it's mine." },
     { id: "pepper-west-wind", f: "pepper", k: "season", s: "autumn", t: "Strong west wind this week, the best kind for flying fast. I made it from the lighthouse to the station in eleven minutes. Anyway, Snowball says his balloon could do it in ten, and I've told him to prove it." },
+    { id: "pepper-joke-liar", f: "pepper", k: "own", t: "Luigi asked for a pool joke, so here's the one I gave him. What do you call a player who never misses? A liar. Anyway. I missed twice today." },
+    { id: "pepper-joke-pun", f: "pepper", k: "own", t: "Entered the pun contest at the parlour with ten puns, sure one would win. No pun in ten did. Anyway. I'm entering again next month." },
+    { id: "pepper-joke-hide", f: "pepper", k: "own", t: "Played hide and seek with the kittens, and they never found me. Good players are hard to find. Anyway, I came out for the cake." },
+    { id: "pepper-joke-colour", f: "pepper", k: "own", t: "Why did the billiard ball go home early? It was feeling a bit off-colour. Anyway. The regulars groaned for a full minute, which I'm counting as a win." },
 
     // ---------------- Hazel: a practical gardener; always opens on the weather ----------------
     { id: "hazel-tiles", f: "hazel", k: "own", t: "Grey and still today, good weather for working. The tiles by the windmill had heaved up again, so I spent the morning standing on them one at a time until they settled. My knees have opinions about it." },
@@ -209,6 +237,10 @@
     { id: "hazel-seed-trays", f: "hazel", k: "season", s: "spring", t: "Warm sun after a cold night. The seed trays on the windowsill have all come up at once: peas, lettuce and marigolds. I've put them outside for the day to get used to the air, and they come back in at sunset." },
     { id: "hazel-tomato-box", f: "hazel", k: "season", s: "summer", t: "Hot and sticky, with thunder in the evening. The tomatoes are ripening faster than I can eat them, so I left a box at the end of the path for anyone to take. Lion took six and left a slice of pizza in the box." },
     { id: "hazel-big-pumpkin", f: "hazel", k: "season", s: "autumn", t: "Cool and clear, with frost at the edges. I picked the big pumpkin today, and it took both arms and a wheelbarrow. Daisy wants it for soup and Skunky wants it for cookies, so I'm thinking it over." },
+    { id: "hazel-joke-scarecrow", f: "hazel", k: "own", t: "Bright and breezy today. Why did the scarecrow win a prize? He was outstanding in his field. I told him so myself, and he took it very well." },
+    { id: "hazel-joke-astronut", f: "hazel", k: "own", t: "Clear skies tonight, the stars all out. What do you call a nut in space? An astro-nut. I've buried one under the oak for you, just in case." },
+    { id: "hazel-joke-leaf", f: "hazel", k: "own", t: "Windy and cold, leaves everywhere. What did the oak say when autumn came? Leaf me alone. I've raked the path twice, and it said it again." },
+    { id: "hazel-joke-plot", f: "hazel", k: "own", t: "Damp and grey, so I stayed in with the seed catalogues. I'd tell you a joke about the vegetable garden, but I'm still working on the plot." },
 
     // ---------------- Cheese: an earnest tinkerer, small things are big news; "Update:" ----------------
     { id: "cheese-north-tube", f: "cheese", k: "own", t: "Update: the bend in the north tube is finished. I ran through it eleven times to test it, then once more for fun. My cheeks are full of seeds from the bowl at the end." },
@@ -231,6 +263,10 @@
     { id: "cheese-rusty-gear", f: "cheese", k: "season", s: "spring", t: "Update: spring clean of the workshop. I found a gear I lost last winter under the bench, a bit rusty. It's soaking in oil overnight and should turn again by morning." },
     { id: "cheese-paper-fan", f: "cheese", k: "season", s: "summer", t: "Update: built a little fan from a cog and four paper blades. When I wind it up, it blows cool air at my bed for exactly six minutes. I wind it up a lot." },
     { id: "cheese-full-cheeks", f: "cheese", k: "season", s: "autumn", t: "Update: autumn means storing seeds for winter. I've filled every cupboard and both cheeks. Leelee asked where I keep them all, and I said it's a secret, mostly because I've lost track." },
+    { id: "cheese-joke-plagiarism", f: "cheese", k: "own", t: "Update: I've invented a new word. Plagiarism. Mabel says someone got there first, which I think proves how good it is." },
+    { id: "cheese-joke-belt", f: "cheese", k: "own", t: "Update: I made a belt out of old watch parts. It was a waste of time. That's the joke, and also what happened." },
+    { id: "cheese-joke-magnet", f: "cheese", k: "own", t: "Update: the new magnet in the workshop picked up every screw on the bench. Why was the magnet so popular? Everyone found it attractive. I've told it to the screws." },
+    { id: "cheese-joke-halloumi", f: "cheese", k: "own", t: "Update: Lion told me a joke about my name. What does a cheese say when it looks in the mirror? Halloumi. I've been saying it to my mirror all week." },
 
     // ---------------- Mabel: a careful observer, quietly delighted; "Field note:" and exactly where ----------------
     { id: "mabel-stag", f: "mabel", k: "own", t: "Field note: a stag beetle under the third flowerpot from the gate, bigger than last year's. He let me watch him for a whole minute before he walked off, which I took as a kindness." },
@@ -253,6 +289,10 @@
     { id: "mabel-ladybirds-wake", f: "mabel", k: "season", s: "spring", t: "Field note: the ladybirds on the oak by the pond are awake. I saw the first one at ten, walking slowly up the bark in the sun. By lunch there were five, warming up in a row on one sunny branch." },
     { id: "mabel-rose-chafer", f: "mabel", k: "season", s: "summer", t: "Field note: a rose chafer, a beetle as green and shiny as a sweet wrapper, asleep inside one of Hazel's roses at about noon. Jingles and Pip came over to look with me. Nobody said anything for a long time, which was the best part." },
     { id: "mabel-leaf-pile", f: "mabel", k: "season", s: "autumn", t: "Field note: a black beetle under the leaf pile by the arcade steps, about two in the afternoon. He was very busy and very shiny. I put the leaves back over him the way I found them." },
+    { id: "mabel-joke-glow", f: "mabel", k: "own", t: "Field note: two fireflies by the gate at dusk, blinking at each other. One flew off, and I'm sure the other said, got to glow. I've been smiling about it since." },
+    { id: "mabel-joke-escargot", f: "mabel", k: "own", t: "Field note: a snail on the third step, going nowhere fast. Why did the snail paint an S on his shell? So everyone would say, look at that S car go. He hadn't, but I said it anyway." },
+    { id: "mabel-joke-new-leaf", f: "mabel", k: "own", t: "Field note: the green caterpillar on the bean plant has finished one leaf and started the next. What does a caterpillar say at New Year? Time to turn over a new leaf. He's well ahead of schedule." },
+    { id: "mabel-joke-spotter", f: "mabel", k: "own", t: "Field note: a ladybird on Hazel's rake, seven spots, counted twice. Why is a ladybird so good at finding things? She's a natural spotter. Like me, with more spots." },
 
     // ---------------- Lion: gracious, a touch formal; one chess or kitchen comparison ----------------
     { id: "lion-pickle", f: "lion", k: "own", t: "Pickle and I played a long game yesterday, and he found a move I had never seen. I shook his paw and asked him to show it to me twice more. Like a good dough, a new idea needs time to rise, and I shall give this one time." },
@@ -275,6 +315,10 @@
     { id: "lion-kitchen-wall", f: "lion", k: "season", s: "spring", t: "I have planted tomatoes and peppers along the kitchen wall. Like a chess opening, the work is all at the start, and then you wait and see. Hazel says I water them too often." },
     { id: "lion-grill", f: "lion", k: "season", s: "summer", t: "Too hot for the big oven, so I am making flatbreads on the grill outside. Simple cooking, like a simple game, has nowhere to hide a mistake. Pickle says they are the best I have made." },
     { id: "lion-chestnuts", f: "lion", k: "season", s: "autumn", t: "The chestnuts are in, so I roast them in the pizza oven after closing. They must come out at exactly the right moment, like a trade on the chessboard: a moment early is fine, a moment late costs you. Daisy and I ate a whole bag on the step." },
+    { id: "lion-joke-rulers", f: "lion", k: "own", t: "A small riddle for you. Why is a king like a yardstick? Both are rulers. Like a good opening, it is short and does its work at once." },
+    { id: "lion-joke-tokens", f: "lion", k: "own", t: "Why is the arcade such a friendly place? It runs on tokens of affection. I told it to Pickle across the chessboard, and he lost a pawn laughing." },
+    { id: "lion-joke-cheetahs", f: "lion", k: "own", t: "Why don't lions play cards on the savanna? Too many cheetahs. Like an old family recipe, it is better each time I make it. I shall make it again tomorrow." },
+    { id: "lion-joke-reign", f: "lion", k: "own", t: "It has rained all week, so this one is fitting. What is a king's favourite weather? Reign. Like a soup on the stove, it needs a moment to warm up." },
 
     // ---------------- Blueberry: the newest friend, earnest, plain-spoken, a bit proud; says what he can see ----------------
     { id: "blueberry-lookout", f: "blueberry", k: "own", t: "Made it up to the lookout today without stopping once. From up here I can see the whole ranch, the river, and Baba's train going round the hill. I'm going to sit a while before I go down." },
@@ -297,6 +341,10 @@
     { id: "blueberry-creek-full", f: "blueberry", k: "season", s: "spring", t: "The creek by the trail is full and loud with melted snow. From the stepping stones I can see little green shoots all along the bank. I didn't slip on the stones this time." },
     { id: "blueberry-knee-deep", f: "blueberry", k: "season", s: "summer", t: "Too hot for the trail by lunch, so I went and stood in the creek up to my knees. From there I could see Pip on the far bank, drying off in the sun. We both stayed until the shadows got long." },
     { id: "blueberry-chimneys", f: "blueberry", k: "season", s: "autumn", t: "Windy on the trail today, and the leaves were blowing up the cliff faster than me. From the lookout I could see the whole town with its chimneys going. I raced the last leaf down and won." },
+    { id: "blueberry-joke-horsing", f: "blueberry", k: "own", t: "Why did the pony get sent to his room? He kept horsing around. I can see my room from the lookout, and I've been very good this week." },
+    { id: "blueberry-joke-stable", f: "blueberry", k: "own", t: "What's a pony's favourite game? Stable tennis. From up here I can see the stable roof, and nobody playing tennis on it. Yet." },
+    { id: "blueberry-joke-doggie", f: "blueberry", k: "own", t: "A cowboy joke from the ranch. Why did the cowboy get a dachshund? He wanted to get a long little doggie. I can see the whole ranch from here, and not one dachshund." },
+    { id: "blueberry-joke-granite", f: "blueberry", k: "own", t: "Climbed the cliff today and told it a joke on the way. What did the cliff say to the climber? Don't take me for granite. From the ledge the whole town looks very small." },
     // ---------------- Pip: a cheerful seal, sporty, plain words; ends on what he balanced on his nose today ----------------
     { id: "pip-harbour", f: "pip", k: "own", t: "Swam out to the harbour wall and back before breakfast. One of the fishing boats was just coming in, and the skipper threw me a sprat, which I caught first try. Balanced on my nose today: an empty teacup, for nearly a minute." },
     { id: "pip-tent", f: "pip", k: "own", t: "Helped Jingles put the big tent up again. My job is holding the rope and clapping, and I did both very well. Balanced on my nose today: Jingles's hat, which he says I can keep for a bit." },
@@ -318,6 +366,10 @@
     { id: "pip-blue-boat", f: "pip", k: "season", s: "spring", t: "The harbour is busy again, with boats coming out of the boatyard fresh painted. I swam alongside a blue one all the way out to the buoy. Balanced on my nose today: a cork from a fishing net." },
     { id: "pip-sandcastle", f: "pip", k: "season", s: "summer", t: "Built a sandcastle on the beach with Cheese, who dug the tunnels. The tide came in and filled the moat exactly the way we planned. Balanced on my nose today: the bucket, upside down." },
     { id: "pip-driftwood", f: "pip", k: "season", s: "autumn", t: "A big storm went over last night, so I stayed in and listened to the waves on the harbour wall. In the morning the beach was covered in shells and driftwood. Balanced on my nose today: a smooth piece of driftwood nearly as long as me." },
+    { id: "pip-joke-tide", f: "pip", k: "own", t: "Why did the seal cross the harbour? To get to the other tide. The skipper laughed so hard he dropped his sprat. Balanced on my nose today: the sprat." },
+    { id: "pip-joke-seal", f: "pip", k: "own", t: "How do you close a letter at the harbour? With a seal. That's me, so this letter is sealed. Balanced on my nose today: this envelope, before I sent it." },
+    { id: "pip-joke-mist", f: "pip", k: "own", t: "Tried to catch the fog over the harbour this morning. I mist. Balanced on my nose today: a cup of cocoa, to warm up after." },
+    { id: "pip-joke-mussel", f: "pip", k: "own", t: "What's the strongest creature in the sea? A mussel. Jingles said I should tell you that one. Balanced on my nose today: a mussel shell, which is lighter than it looks." },
 
     // ---------------- Pudding: a gentle polar bear who keeps the sweet shop and makes stained glass; ends on the shop window ----------------
     { id: "pudding-early", f: "snowball", k: "own", t: "Opened the shop early this morning, since it was cold enough to keep the chocolates firm without trying. Mabel came in and took a very long time choosing, which I like in a customer. In the shop window this week: peppermint creams." },
@@ -340,6 +392,10 @@
     { id: "pudding-piped-flowers", f: "snowball", k: "season", s: "spring", t: "The shop is busy with spring orders, and everyone wants something pale and pretty. I've been piping little sugar flowers until my paws ache. In the shop window this week: sugared almonds in pink, yellow and pale green." },
     { id: "pudding-ice-block", f: "snowball", k: "season", s: "summer", t: "Hot again, so Camel brought a big block of ice up from the station, and I've put it in the corner with a fan behind it. Customers keep standing next to it, which I understand. In the shop window this week: frozen raspberry lollies." },
     { id: "pudding-toffee-apples", f: "snowball", k: "season", s: "autumn", t: "Toffee apple week. Hazel sent over a whole crate of apples, and the shop smells of hot sugar in the best way. In the shop window this week: toffee apples on sticks, in rows." },
+    { id: "pudding-joke-iceburgers", f: "snowball", k: "own", t: "Baba came in and asked what polar bears have for lunch. Ice-burgers, I said, and Baba nearly smiled. In the shop window this week: mint chocolate snowflakes." },
+    { id: "pudding-joke-igloo", f: "snowball", k: "own", t: "I've been saving this one for you. How does a polar bear build a house? Igloos it together. In the shop window this week: sugar mice." },
+    { id: "pudding-joke-panes", f: "snowball", k: "own", t: "Why did the window go to the doctor? It had panes. Mine is fine now, with a little lead and a lot of patience. In the shop window this week: lemon drops." },
+    { id: "pudding-joke-caramel", f: "snowball", k: "own", t: "Why did the caramel get the job? It really stuck at it. I've told it to every customer this week. In the shop window this week: salted caramels, naturally." },
 
     // ---------------- Snowball: the balloon-riding pig, breezy and good-humoured; ends on how high he got today ----------------
     { id: "snowpig-sunrise", f: "snowpig", k: "own", t: "Took the balloon up at sunrise with a flask of cocoa. The whole town was still asleep except Baba and his first train. Highest today: level with the top of the lighthouse." },
@@ -362,6 +418,10 @@
     { id: "snowpig-kites", f: "snowpig", k: "season", s: "spring", t: "A breezy spring day, and the sky is full of kites. I steered well round all of them and untangled one that caught on my rope. Highest today: just above the highest kite." },
     { id: "snowpig-dripping", f: "snowpig", k: "season", s: "summer", t: "Too hot in the basket by noon, so I came down at the lagoon for a swim with Pip. Then we went back up together to dry off. Highest today: above the bandstand, dripping." },
     { id: "snowpig-geese", f: "snowpig", k: "season", s: "autumn", t: "The geese are flying south, and I met a whole line of them this morning. They went round me very politely. Highest today: level with the geese, which is very high indeed." },
+    { id: "snowpig-joke-buster", f: "snowpig", k: "own", t: "What did the balloon say to the pin? Hi, buster. I keep pins well away from the basket. Highest today: just over the windmill." },
+    { id: "snowpig-joke-squeal", f: "snowpig", k: "own", t: "Why can't pigs keep a secret? They always squeal. So I'm telling you this one straight away. Highest today: level with the clock tower." },
+    { id: "snowpig-joke-weather", f: "snowpig", k: "own", t: "Why did the cloud stay home? It was feeling under the weather. I flew right over it, so I wasn't. Highest today: above the clouds, for a minute." },
+    { id: "snowpig-joke-hog", f: "snowpig", k: "own", t: "Why do pigs make terrible drivers? They hog the road. Luckily there are no roads up here. Highest today: halfway to the top of the hill." },
 
     // ---------------- Lenteja: a Persian cat, elegant and particular, secretly soft; always puts one thing back where it belongs ----------------
     { id: "lenteja-sugar", f: "lenteja", k: "own", t: "Helped Rosie in the tea shop this afternoon. Someone had put the sugar bowl on the cake stand and a cake on the windowsill. I put both back where they belong, and Rosie gave me the last scone." },
@@ -384,6 +444,10 @@
     { id: "lenteja-petals", f: "lenteja", k: "season", s: "spring", t: "Blossom is falling all over town, and most of it lands on me. I spent the afternoon picking pink petals out of my ruff. I put them back where they belong, under the tree." },
     { id: "lenteja-second-cat", f: "lenteja", k: "season", s: "summer", t: "Hot enough that I let Rosie brush me on the shop step, which I never allow. She brushed out a whole second cat's worth of fur. I put the brush back where it belongs, in its drawer." },
     { id: "lenteja-daisy-pat", f: "lenteja", k: "season", s: "autumn", t: "Cool mornings again, and my coat has come in thick and fluffy. Daisy asked if she could pat it, and I said yes, once. After a while I put her paw back where it belongs." },
+    { id: "lenteja-joke-mouse", f: "lenteja", k: "own", t: "Why did the cat sit on the computer? To keep an eye on the mouse. Mabel did not find it as funny as I did. I put her teacup back on its saucer to make up for it." },
+    { id: "lenteja-joke-mousekeeping", f: "lenteja", k: "own", t: "What is a tidy cat's favourite magazine? Good Mousekeeping. I've put Rosie's magazines back in a neat pile, where they belong." },
+    { id: "lenteja-joke-mewsical", f: "lenteja", k: "own", t: "Why are cats such good singers? We're very mewsical. Luigi played the music box while I tidied, and I put the spoons back where they belong." },
+    { id: "lenteja-joke-catastrophe", f: "lenteja", k: "own", t: "Someone left every book on Rosie's shelf upside down. A cat-astrophe, I called it. I put them back the right way up, and Rosie gave me a biscuit." },
 
     // ---------------- Luigi: the dapper host of the Yarn Paws kittens; ends on tonight's tune on his music box ----------------
     { id: "luigi-chairs", f: "luigi", k: "own", t: "The kittens found a new ball of yarn this morning and had it round every chair leg by ten. I've left it there, since they seem so proud of it. Tonight's tune on the music box: a slow waltz." },
@@ -406,6 +470,10 @@
     { id: "luigi-catnip", f: "luigi", k: "season", s: "spring", t: "Planted catnip in a pot by the door. I don't expect it to last long. Tonight's tune on the music box: a spring song, with the windows open." },
     { id: "luigi-harbour-trip", f: "luigi", k: "season", s: "summer", t: "Took the kittens to the harbour to watch the boats come in. Pip did tricks for them on the steps, and they've talked about nothing else since. Tonight's tune on the music box: a little song about boats, by request." },
     { id: "luigi-leaf-pile", f: "luigi", k: "season", s: "autumn", t: "The kittens have discovered leaf piles. I raked one up this morning and within a minute it was spread over the whole lawn and two kittens. Tonight's tune on the music box: a waltz for the falling leaves." },
+    { id: "luigi-joke-choc-mouse", f: "luigi", k: "own", t: "The kittens asked for pudding, so I told them this. What's a kitten's favourite dessert? Chocolate mouse. They didn't believe me. Tonight's tune on the music box: a gentle polka." },
+    { id: "luigi-joke-notes", f: "luigi", k: "own", t: "Why did the music teacher need a ladder? To reach the high notes. The kittens climbed the bookshelf to try it. Tonight's tune on the music box: a lullaby, very low." },
+    { id: "luigi-joke-apaws", f: "luigi", k: "own", t: "How do kittens show they liked the show? With a round of a-paws. Mine gave me one after supper. Tonight's tune on the music box: the same waltz, by request." },
+    { id: "luigi-joke-hat", f: "luigi", k: "own", t: "What did the bowtie say to the hat? You go on ahead, I'll just hang around. The kittens didn't get it, but the hat stand did. Tonight's tune on the music box: a slow foxtrot." },
 
     // ---------------- Daisy: the bunny of the carrot patch, bright and busy, cheerful at chess; the moles always say hello ----------------
     { id: "daisy-first-carrot", f: "daisy", k: "own", t: "Pulled the first big carrot of the year this morning, and it took both paws and a sit-down. It's on the kitchen table now, too handsome to eat. The moles say hello." },
@@ -428,6 +496,10 @@
     { id: "daisy-first-radish", f: "daisy", k: "season", s: "spring", t: "The peas are up along the fence, and the first radishes are ready already. I ate one straight from the ground, after a quick wipe. The moles say hello, and they've been very good about the peas." },
     { id: "daisy-strawberries", f: "daisy", k: "season", s: "summer", t: "The strawberries at the end of the patch are ripe, and I've been eating more than I pick. Rosie wants a basket for the shop. The moles say hello, and that they didn't eat any, which I believe." },
     { id: "daisy-leaf-blanket", f: "daisy", k: "season", s: "autumn", t: "Spent the day tucking the patch in for winter under a blanket of leaves. It looks very snug now, all brown and gold. The moles say hello, and goodnight." },
+    { id: "daisy-joke-glasses", f: "daisy", k: "own", t: "Why are carrots good for your eyes? Have you ever seen a rabbit in glasses? I asked Pickle, and he took his off to think about it. The moles say hello." },
+    { id: "daisy-joke-lettuce", f: "daisy", k: "own", t: "The moles taught me this one. Knock knock. Who's there? Lettuce. Lettuce who? Lettuce in, it's raining out here. The moles say hello." },
+    { id: "daisy-joke-hairline", f: "daisy", k: "own", t: "What do you call a row of rabbits hopping backwards? A receding hare line. Lion laughed so hard his crown slipped. The moles say hello." },
+    { id: "daisy-joke-fresh", f: "daisy", k: "own", t: "What do you call a carrot that answers back? Fresh. Mine have been very polite this week. The moles say hello." },
 
     // ---------------- Skunky: the baker who races the Cookie Tin, quick and cheerful; always signs off in a rush ----------------
     { id: "skunky-dropped", f: "skunky", k: "own", t: "Baked a double batch of oat cookies this morning and dropped one batch on the way to the shop. The birds were very happy about it. Got to go: the second batch is nearly done." },
@@ -450,6 +522,10 @@
     { id: "skunky-lemon-blossom", f: "skunky", k: "season", s: "spring", t: "Lemon cookies for spring, pale yellow with a sugar flower on each one. Rosie took a whole tin for the tea shop. Got to go: I'm baking her another." },
     { id: "skunky-ice-cream", f: "skunky", k: "season", s: "summer", t: "Too hot for warm cookies, so I've been making ice cream sandwiches: two cookies with a scoop of vanilla in the middle. They melt fast, so you have to eat them right at the counter. Got to go: someone's dripping." },
     { id: "skunky-leaf-skid", f: "skunky", k: "season", s: "autumn", t: "Leaves all over the speedway this week, and the Cookie Tin skids through them sideways. I won the Sunday race anyway, going round the last bend sideways too. Got to go: I'm sweeping the track." },
+    { id: "skunky-joke-wafer", f: "skunky", k: "own", t: "Why did the little cookie cry? Its mother had been a wafer so long. I told it to the oats and they took it hard. Got to go: the next batch is browning." },
+    { id: "skunky-joke-fork", f: "skunky", k: "own", t: "Why did the race car get a flat tyre? There was a fork in the road. Pickle groaned all the way round the speedway. Got to go: lap two." },
+    { id: "skunky-joke-eggs", f: "skunky", k: "own", t: "Why don't eggs tell each other jokes? They'd crack each other up. I kept that one well away from the batter. Got to go: the oven's ringing." },
+    { id: "skunky-joke-odour", f: "skunky", k: "own", t: "What did the judge say when the skunk walked in? Odour in the court. I'm allowed that one, being a skunk. Got to go: the cookies are cooling." },
 
     // ---------------- Pickle: the alligator who digs fossils and plays chess; careful and modest, always gives the exact size ----------------
     { id: "pickle-fern", f: "gator", k: "own", t: "Found a fossil fern in the cliff by the river this morning, the whole leaf, 14 centimetres from end to end. I brushed it clean and wrapped it in my scarf to carry home. It's on the mantelpiece now, where I can see it from my chair." },
@@ -472,6 +548,10 @@
     { id: "pickle-jawbone", f: "gator", k: "season", s: "spring", t: "The creek is high with spring melt, so I'm digging up on the dry ridge instead. I found part of a jawbone there, 22 centimetres long with three teeth still in it. I've asked the museum to keep a space for it." },
     { id: "pickle-long-evenings", f: "gator", k: "season", s: "summer", t: "Long summer evenings mean more time for digging. I worked until nine last night and found a fossil leaf the size of my palm, very clear. I ate my supper sitting on the rock it came out of." },
     { id: "pickle-fireside-chess", f: "gator", k: "season", s: "autumn", t: "Autumn rain all week, too wet for digging, so Lion and I played chess by the fire. He won, as usual, and I learned a new trap, also as usual. My notebook is 3 centimetres thicker now with all the games in it." },
+    { id: "pickle-joke-vest", f: "gator", k: "own", t: "What do you call an alligator in a vest? An investigator. I tried it out in my digging vest, the one with eleven pockets. It suits." },
+    { id: "pickle-joke-lazy-bones", f: "gator", k: "own", t: "Found a fossil today, a leg bone 22 centimetres long, lying flat in the mud as if it had never moved. What do you call a fossil that won't get up? Lazy bones." },
+    { id: "pickle-joke-road", f: "gator", k: "own", t: "Why did the dinosaur cross the road? Because chickens hadn't been invented yet. I told it to Lion across the chessboard, and he took 3 minutes to make his next move." },
+    { id: "pickle-joke-snore", f: "gator", k: "own", t: "What do you call a sleeping dinosaur? A dino-snore. I found a jawbone today, 9 centimetres long. It looked very peaceful." },
 
     // ---------------- Camel: the post camel, unhurried and observant; tells you one parcel he delivered and his guess at what's inside ----------------
     { id: "camel-string", f: "camel", k: "own", t: "Long round today, from the station out to the lagoon and back over the hill. Delivered: a long, thin parcel to Lion. I think it's a new string for his bass." },
@@ -494,6 +574,10 @@
     { id: "camel-grass-verge", f: "camel", k: "season", s: "spring", t: "Spring rain has turned the hill road to mud, so I've been walking along the grass verge. My feet are very clean and everyone else's are not. Delivered: a wide, floppy parcel to Daisy. I think it's a sun hat for the summer." },
     { id: "camel-dawn-round", f: "camel", k: "season", s: "summer", t: "Started the round at dawn to beat the heat, and had the whole town to myself until six. Even the ducks were asleep. Delivered: a cold, damp box to Pudding. I think it's ice cream." },
     { id: "camel-sweeping", f: "camel", k: "season", s: "autumn", t: "Leaves piled up against every door this week, so each delivery comes with a bit of sweeping. Delivered: a tall, thin parcel to Lion. I think it's a rolling pin." },
+    { id: "camel-joke-pen-pals", f: "camel", k: "own", t: "What do you call two pens who write to each other every week? Pen pals. Delivered: a flat, square parcel to Leelee. I think it's a book of crosswords." },
+    { id: "camel-joke-humphrey", f: "camel", k: "own", t: "What do you call a camel with no humps? Humphrey. Delivered: a heavy parcel to Hazel. I think it's a new spade." },
+    { id: "camel-joke-sack", f: "camel", k: "own", t: "Why did the postman get the sack? To carry the post in. Delivered: a rattly parcel to Cheese. I think it's a box of screws." },
+    { id: "camel-joke-fan", f: "camel", k: "own", t: "What kind of mail do film stars get? Fan mail. Delivered: a long, wrapped parcel to Jingles. I think it's a new juggling club." },
 
     // ---------------- new bests (Jaime, 2026-12-30): any friend can write about any game. k "best": g, the game ("*": any
     // game with a clock, {game} its name); b, what kind of best (time, lap, strokes, score, event); w, which one ("ace",

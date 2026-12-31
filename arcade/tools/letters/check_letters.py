@@ -23,7 +23,7 @@ Fails (exit 1) when:
     real date, a religious word anywhere (no crosses, angels, temples, deities...), a scary word on a Halloween card,
     a placeholder other than {town} (and {animal}, Lunar New Year only), the Lunar New Year table not covering this
     year and the ten after it (each date a real late-January / February day, the animals in their twelve-year order),
-    the town's name written out instead of read from js/town-name.js, or the file not loaded just before letters-cards.js (town.html) or not in SHELL.
+    the town's name written out instead of read from js/town-name.js, or the file not loaded before letters-cards.js and town-holiday.js (town.html) or not in SHELL.
 It also prints how many letters each friend has (the rule of thumb: eight or more), and their best letters.
 The robot test for the best letters is robot_best.py, beside this (it needs a browser)."""
 import collections, os, re, sys
@@ -108,7 +108,11 @@ def holidays(seen, sign, paper, town, sw, imgs):
         for n in ("letters.js", "letters-cards.js", "letters-data.js", "letters-loop.js", "letters-holidays.js"):
             if name.group(1) in read(n): fails.append(f"{n}: the town's name is written out (use {{town}}: COZY_TOWN.get())")
     if "COZY_TOWN" not in src: fails.append("letters-holidays.js: {town} must read COZY_TOWN.get() (js/town-name.js)")
-    if not re.search(r'letters-holidays\.js\?v=[^"]+"></script>\s*<script src="js/letters-cards\.js', town): fails.append("town.html: letters-holidays.js must load just before letters-cards.js")
+    # before letters-cards.js (which reads it), and before town-holiday.js too (its Lunar New Year table): not
+    # necessarily right next to letters-cards.js
+    hi, ci = town.find("js/letters-holidays.js"), town.find("js/letters-cards.js")
+    th = town.find("js/town-holiday.js")
+    if hi < 0 or ci < 0 or hi > ci or (th >= 0 and hi > th): fails.append("town.html: letters-holidays.js must load before letters-cards.js and town-holiday.js")
     if '"js/letters-holidays.js"' not in sw: fails.append("sw.js SHELL is missing js/letters-holidays.js")
     print(f"{len(cards)} holiday cards: " + ", ".join(f"{h} {len(per[h])}" for h in order))
     return fails
