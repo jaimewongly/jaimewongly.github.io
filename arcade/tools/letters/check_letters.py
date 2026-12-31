@@ -19,7 +19,7 @@ Fails (exit 1) when:
   - postcards aren't addressed to the town mailbox by default (ADDRESS[0] must be "mailbox", Jaime's pick B);
   - a season has fewer than four seasonal cards, or a friend sends two cards in one season;
   - the holiday cards (js/letters-holidays.js) break a rule: an id used twice, an unknown friend or holiday, a missing
-    baked front, a friend sending two cards for one holiday, fewer than eight Halloween cards, a window that isn't a
+    baked front, a friend sending two cards for one holiday, a holiday with fewer than four cards, fewer than twenty Halloween cards, a window that isn't a
     real date, a religious word anywhere (no crosses, angels, temples, deities...), a scary word on a Halloween card,
     a placeholder other than {town} (and {animal}, Lunar New Year only), the Lunar New Year table not covering this
     year and the ten after it (each date a real late-January / February day, the animals in their twelve-year order),
@@ -94,7 +94,9 @@ def holidays(seen, sign, paper, town, sw, imgs):
         fails += [f"{h}: {f} sends two cards" for f, n in collections.Counter(fs).items() if n > 1]
     for h in wins:
         if not per[h]: fails.append(f"{h}: no cards")
-    if len(per["halloween"]) < 8: fails.append(f"halloween: only {len(per['halloween'])} cards (eight or more)")
+    for h in wins:
+        if per[h] and len(per[h]) < 4: fails.append(f"{h}: only {len(per[h])} cards (four or more, enough for four years)")
+    if len(per["halloween"]) < 20: fails.append(f"halloween: only {len(per['halloween'])} cards (twenty or more: four Octobers, about five a year)")
     # the scenes themselves: no religious words in their names or notes
     scenes = open(os.path.join(HERE, "card-scenes-h.js"), encoding="utf-8").read() if os.path.exists(os.path.join(HERE, "card-scenes-h.js")) else ""
     for w in sorted(set(x.lower() for x in re.findall(RELIGIOUS, re.sub(r"no crosses, angels, temples or deities", "", scenes), re.I))): fails.append(f"card-scenes-h.js: a religious word ({w})")
