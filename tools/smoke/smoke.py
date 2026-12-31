@@ -750,9 +750,13 @@ def main():
 # The Bug Zoo's beetles once went still without anyone noticing (2026-12-28). With every beetle found, at a phone size,
 # each room below must have things moving on screen by themselves: the beetles in view of the Bug Zoo (at least half
 # of them), and at least one thing in the Aquarium, the Cafe and the Jazz Lounge. (The Dinosaur Hall moves on a tap.)
-MUSEUM_MOVING = """(async (sel) => { const els = [...document.querySelectorAll(sel)].filter((e) => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; });
-  const s = () => els.map((e) => { const c = getComputedStyle(e); return c.transform + "|" + c.opacity; }); const a = s(); await new Promise((r) => setTimeout(r, 1200)); const b = s();
-  return [els.length, a.filter((t, i) => t !== b[i]).length]; })"""
+# Each room is watched until enough has moved, for up to its own time: 1.2 s, but 13 s in the Cafe. Since the tall cafe
+# (2026-12-31: the vitrine on the back wall, no pendant lamp or window) nothing there moves all the time on a cold-drink
+# day: the guest sips every 12 s (mu-sip), and tea and cocoa steam, so the watch spans one whole sip.
+MUSEUM_MOVING = """(async (sel, ms, want) => { const els = [...document.querySelectorAll(sel)].filter((e) => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; });
+  const s = () => els.map((e) => { const c = getComputedStyle(e); return c.transform + "|" + c.opacity; }); const a = s(), moved = new Set(), t0 = Date.now(); want = want || Math.max(1, els.length >> 1);
+  while (Date.now() - t0 < ms) { await new Promise((r) => setTimeout(r, Math.min(200, ms))); s().forEach((t, i) => { if (t !== a[i]) moved.add(i); }); if (moved.size >= want) break; }
+  return [els.length, moved.size]; })"""
 
 
 def museum_motion(b, base):
@@ -762,9 +766,9 @@ def museum_motion(b, base):
     b.js("""(async () => { const ids = (await fetch('/beetle-match/img/beetles.json').then((r) => r.json())).map((x) => x.id); localStorage.clear();
       localStorage.setItem('beetlematch.v1', JSON.stringify({ found: ids })); localStorage.setItem('cozy.museum.bugs', JSON.stringify({ shown: ids })); return ids.length; })()""")
     b.take_events()
-    for room, sel, need in (("bugzoo", ".bt-b:not(.locked) .mv", "half"), ("aquarium", "#mu-scene *", 1), ("cafe", "#mu-scene *", 1), ("lounge", "#mu-scene *", 1)):
+    for room, sel, need, ms in (("bugzoo", ".bt-b:not(.locked) .mv", "half", 1200), ("aquarium", "#mu-scene *", 1, 1200), ("cafe", "#mu-scene *", 1, 13000), ("lounge", "#mu-scene *", 1, 1200)):
         b.cmd("Page.navigate", url=f"{base}/arcade/museum.html?smoke={room}#{room}"); time.sleep(3.5)
-        n, moving = b.js(f"({MUSEUM_MOVING})({json.dumps(sel)})") or [0, 0]
+        n, moving = b.js(f"({MUSEUM_MOVING})({json.dumps(sel)}, {ms}, {0 if need == 'half' else need})", timeout=ms / 1000 + 30) or [0, 0]
         want = max(1, n // 2) if need == "half" else need
         if moving < want:
             res["why"].append(f"museum {room} has gone still: {moving} of {n} things on screen moved (want {want})")
