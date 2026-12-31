@@ -69,7 +69,7 @@ def sheet(b, port, out):
     tmp = os.path.join(HERE, "_sheet"); os.makedirs(tmp, exist_ok=True)
     shots = []
     for i in range(9):
-        b.cmd("Page.navigate", url=f"http://127.0.0.1:{port}/roly-poly-lanes/?trick=1&rec=1")
+        b.cmd("Page.navigate", url=f"http://127.0.0.1:{port}/roly-poly-lanes/?rec=1")
         wait_for(b, "!!(window.__bowl && window.__bowl.trickLane)")
         wait_for(b, "window.__bowl.artReady()")
         b.js(f"__bowl.shotOf({i}, {VIEW[i]})")
