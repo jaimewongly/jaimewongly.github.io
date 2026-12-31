@@ -64,6 +64,9 @@
   // Rings are the bands first (ids left to right; dir +1 slides right), then the rays (ids outside in;
   // dir +1 moves each horse one band in, so "out" is dir -1). Goal: each band one colour.
   const BANDS = [0, 3, 2, 1];   // outside in: coral, gold, mint, blue
+  // Easy's little 3x4 rainbow rides red, yellow and blue (Jaime, 2026-12-30) instead of coral, gold and mint.
+  // Only which colours sit on which band changes: the moves, the search and the puzzles are the same.
+  const BANDS_OF = { rb3x4: [0, 3, 1] };
   function buildRainbow(name) {
     const m = /^rb(\d+)x(\d+)$/.exec(name);
     const R = +m[1], C = +m[2];
@@ -71,8 +74,9 @@
     for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) spots.push({ r, c });
     for (let r = 0; r < R; r++) rings.push({ kind: "band", r, ids: Array.from({ length: C }, (_, c) => r * C + c) });
     for (let c = 0; c < C; c++) rings.push({ kind: "ray", c, ids: Array.from({ length: R }, (_, r) => r * C + c) });
-    const target = spots.map((p) => BANDS[p.r]).join("");
-    return { name, rainbow: true, R, C, rings, spots, target, bands: BANDS.slice(0, R), n: C };
+    const bands = BANDS_OF[name] || BANDS.slice(0, R);
+    const target = spots.map((p) => bands[p.r]).join("");
+    return { name, rainbow: true, R, C, rings, spots, target, bands, n: C };
   }
 
   const cache = {};

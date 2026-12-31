@@ -12,11 +12,12 @@ Play: https://jaimewongly.github.io/carousel/
   "fewest swipes". Every puzzle is a scramble of the finished rainbow, so it can always be solved.
   (The older overlapping-carousel shapes are still in the engine, unused.)
 - **Play:** endless only (house rule, 2026-12-27: games that make their own puzzles have no levels). Pick a difficulty
-  at the top and a fresh puzzle is made every time: Easy (3 bands × 4, 2–3 swipes; the very first puzzle just 1–2, to
+  at the top and a fresh puzzle is made every time: Easy (3 bands × 4 in red, yellow and blue, 2–3 swipes; the very first puzzle just 1–2, to
   teach), Medium (3 × 6, 4–5) and Hard (4 × 5, adds the blue band, 6–8).
 - **Controls:** swipe the rainbow, or tap a horse and use the band (left/right) and ray (in/out) arrows under the
   board; arrow keys too. Undo, Restart, and Hint (an arrow on the board for the first swipe of a shortest answer;
   if you've wandered far, the quickest way back onto a known route).
 - **Stars:** the win ribbon shows three for the fewest swipes, two for a few more, one otherwise.
 - **Art:** name, colours and the horse drawing live in `js/art.js`; page colours at the top of `css/style.css`.
+  The fairground sky's clouds, bunting and balloons are placed round the real layout by `js/sky.js`.
   The display name is `THEME.name`; if it changes, also update `<title>` and the og tags in `index.html`.
