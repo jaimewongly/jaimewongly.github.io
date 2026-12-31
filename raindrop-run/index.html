@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#d4e8f0">
-  <title>Raindrop Run</title>
-  <meta name="description" content="Raindrop Run: set leaves, gutters and splitters into the garden, then let it rain and watch the water run to every flower. An endless placing puzzle.">
+  <meta name="theme-color" content="#1b2a4a">
+  <title>Drip Drop</title>
+  <meta name="description" content="Drip Drop: set ledges, stone pipes and crystals in the cave, then let it drip and watch the water run to every cave flower. An endless placing puzzle.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Raindrop Run">
-  <meta property="og:description" content="Set the leaves, gutters and splitters, then let it rain. Every flower needs one stream, and nothing may splash the lanterns.">
+  <meta property="og:title" content="Drip Drop">
+  <meta property="og:description" content="Set the ledges, pipes and crystals, then let it drip. Every cave flower needs one stream, and nothing may wake the sleeping bear.">
   <meta property="og:url" content="https://jaimewongly.github.io/raindrop-run/">
-  <meta property="og:image" content="https://jaimewongly.github.io/raindrop-run/og-image.jpg?v=20261229glow">
+  <meta property="og:image" content="https://jaimewongly.github.io/raindrop-run/og-image.jpg?v=20261231drip">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Raindrop Run">
-  <meta name="twitter:description" content="Set the leaves, gutters and splitters, then let it rain. Every flower needs one stream, and nothing may splash the lanterns.">
-  <meta name="twitter:image" content="https://jaimewongly.github.io/raindrop-run/og-image.jpg?v=20261229glow">
+  <meta name="twitter:title" content="Drip Drop">
+  <meta name="twitter:description" content="Set the ledges, pipes and crystals, then let it drip. Every cave flower needs one stream, and nothing may wake the sleeping bear.">
+  <meta name="twitter:image" content="https://jaimewongly.github.io/raindrop-run/og-image.jpg?v=20261231drip">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -24,14 +24,14 @@
   <link rel="stylesheet" href="../house/css/house-status.css?v=20261230best">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
-    /* Raindrop Run: a rain-blue title on the cream plate; a little cloud lets a drop fall on the plate's corner */
-    .hf { --hf-title: #3d7fb8; --hf-shadow: #b7d6ee; --hf-tag: #8a7463; }
+    /* the grotto: a deep-water title on the cream plate; a little stalactite lets a drip fall on the plate's corner */
+    .hf { --hf-title: #2c6f8f; --hf-shadow: #b8e4ee; --hf-tag: #8a7463; }
     .hf .hf-orn { left: -24px; top: -20px; width: 46px; height: 38px; }
     @media (max-width: 380px) { .hf .hf-orn { left: -18px; top: -18px; width: 36px; height: 30px; } }
     .hf-plate { overflow: visible; }
     .hf .sound-btn svg { stroke: #5a4636; } .hf .sound-btn .spk { fill: #fffaf3; } .hf .sound-btn .mute { stroke: #e0574b; }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=7">
+  <link rel="stylesheet" href="css/style.css?v=9">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 3C27 13 33 19 33 25A13 13 0 0 1 7 25C7 19 13 13 20 3Z' fill='%238fc6f0' stroke='%237a4e32' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M13 25a7 7 0 0 0 5 6' fill='none' stroke='%23d9eefa' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -41,7 +41,7 @@
       <header class="top">
         <div class="hf">
           <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="icon-btn hf-btn" id="how-btn" aria-label="How to play">?</button></div>
-          <h1 class="hf-plate"><span class="hf-name">Raindrop Run</span><span class="hf-tag">set the pieces, then let it rain</span><span class="hf-orn" aria-hidden="true" id="orn"></span></h1>
+          <h1 class="hf-plate"><span class="hf-name">Drip Drop</span><span class="hf-tag">set the pieces, then let it drip</span><span class="hf-orn" aria-hidden="true" id="orn"></span></h1>
           <div class="hf-side hf-r"><button class="icon-btn sound-btn hf-btn" id="sound-btn" aria-pressed="true" aria-label="Sound on">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
           </button></div>
@@ -49,7 +49,7 @@
         <div class="pickers">
           <!-- house rule (consistency pass 2026-12-30): New at the left end of the picker row, then one status strip -->
           <button class="tool primary hs-new" id="new-btn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
-          <div class="seg" id="size-seg" role="radiogroup" aria-label="Garden size">
+          <div class="seg" id="size-seg" role="radiogroup" aria-label="Cave size">
             <button data-size="small" role="radio">Small</button>
             <button data-size="big" role="radio">Big</button>
           </div>
@@ -63,12 +63,12 @@
       </header>
 
       <main id="board-wrap">
-        <svg id="board" role="img" aria-label="The garden"></svg>
+        <svg id="board" role="img" aria-label="The cave"></svg>
       </main>
       <div class="hint-slot"><div id="hint-toast" class="hint-toast" role="status" aria-live="polite" hidden></div></div>
       <div class="tray-row">
         <div class="tray" id="tray" role="group" aria-label="Pieces to place"></div>
-        <button class="rain-btn" id="rain-btn"><span class="rain-ic" aria-hidden="true"></span><span>Let it rain</span></button>
+        <button class="rain-btn" id="rain-btn"><span class="rain-ic" aria-hidden="true"></span><span>Let it drip</span></button>
       </div>
 
       <nav class="tools">
@@ -84,7 +84,7 @@
   <div class="modal" id="win-modal" hidden>
     <div class="card win-card" role="dialog" aria-labelledby="win-title">
       <div class="win-thumb" id="win-thumb"></div>
-      <h2 id="win-title">The garden is in bloom!</h2>
+      <h2 id="win-title">The cave is in bloom!</h2>
       <p id="win-info"></p>
       <p id="win-best-t" class="hs-best-line" hidden></p>
       <div class="card-btns">
@@ -112,22 +112,22 @@
         <h2 id="how-title">How to play</h2>
         <figure class="how-ex">
           <div class="how-pic" id="how-pic"></div>
-          <figcaption>A leaf turns the rain to the flower, so it misses the lantern.</figcaption>
+          <figcaption>A ledge turns the drips to the flower, so they miss the lantern.</figcaption>
         </figure>
         <ol class="how-steps">
-          <li><span class="how-n">1</span><span>Rain falls <b>straight down</b> from each cloud (the dotted drops show where). <b>Drag a piece</b> onto an empty spot to steer it. Water sent sideways <b>falls again</b> from the next spot.</span></li>
+          <li><span class="how-n">1</span><span>Drips fall <b>straight down</b> from each stalactite (the dotted drops show where). <b>Drag a piece</b> onto an empty spot to steer it. Water sent sideways <b>falls again</b> from the next spot.</span></li>
           <li><span class="how-n">2</span><span>Each <b>flower</b> wants <b>exactly one stream</b>. Two flood it; none leaves it dry.</span></li>
-          <li><span class="how-n">3</span><span><b>Keep the rain off</b> the paper lanterns. Then press <b>Let it rain</b>. Tries are free.</span></li>
+          <li><span class="how-n">3</span><span><b>Keep the drips off</b> the lanterns and Baba. Then press <b>Let it drip</b>. Tries are free.</span></li>
         </ol>
         <div class="how-foot" id="how-foot1"><p class="how-help">Every piece is needed.</p><div class="how-sws" id="how-sws1"></div><button class="tool" id="how-next">The pieces</button><button class="tool primary" id="how-close">Got it</button></div>
       </div>
       <div class="how-page" id="how-p2" hidden>
         <h2>The pieces</h2>
         <ul class="how-grid" id="how-pieces"></ul>
-        <div class="how-foot"><p class="how-help">Tap a placed piece to pick it up.</p><button class="tool" id="how-next2">In the garden</button><button class="tool primary" id="how-close2">Got it</button></div>
+        <div class="how-foot"><p class="how-help">Tap a placed piece to pick it up.</p><button class="tool" id="how-next2">In the cave</button><button class="tool primary" id="how-close2">Got it</button></div>
       </div>
       <div class="how-page" id="how-p3" hidden>
-        <h2>In the garden</h2>
+        <h2>In the cave</h2>
         <ul class="how-grid" id="how-garden"></ul>
         <div class="how-foot"><p class="how-help"><b>Hint</b> takes back a wrong piece or sets a right one.</p><button class="tool" id="how-back">Back</button><button class="tool primary" id="how-close3">Got it</button></div>
       </div>
@@ -137,7 +137,7 @@
   <!-- the first time a piece or a garden thing turns up: its picture and one line (2026-12-29); a tap anywhere closes it -->
   <div class="modal" id="new-modal" hidden>
     <div class="card how new-card" role="dialog" aria-labelledby="new-title">
-      <h2 id="new-title">New in this garden</h2>
+      <h2 id="new-title">New in this cave</h2>
       <ul class="how-grid how-list" id="new-list"></ul>
       <div class="how-foot"><p class="how-help">It's in How to play too.</p><button class="tool primary" id="new-close">Got it</button></div>
     </div>
@@ -146,15 +146,13 @@
   <script src="../house/js/house-kit.js?v=20261231fixb"></script>
   <script src="../house/js/house-icons.js?v=20261230consd"></script>
   <script src="../house/js/house-clock.js?v=20261230bestb"></script>
-  <script src="../house/js/trees.js?v=20261225c"></script>
   <script src="../house/js/props.js?v=20261231fixd"></script>
-  <script src="../house/js/props-more.js?v=20261231g2"></script>
-  <script src="js/rain.js?v=7"></script>
-  <script src="js/art.js?v=7"></script>
+  <script src="js/rain.js?v=9"></script>
+  <script src="js/art.js?v=9"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
-  <script src="js/winsound.js?v=7"></script>
-  <script src="js/sound.js?v=7"></script>
-  <script src="js/app.js?v=7"></script>
+  <script src="js/winsound.js?v=9"></script>
+  <script src="js/sound.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

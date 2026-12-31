@@ -84,7 +84,7 @@
   // puzzles made ahead of time in a background worker (Hard can take a moment on a phone)
   const READY = {}, asked = new Set();
   let maker = null;
-  try { maker = new Worker("js/maker.js?v=20261224star"); maker.onmessage = (e) => { READY[e.data.key] = e.data.puz; }; maker.onerror = () => { maker = null; }; } catch { maker = null; }
+  try { maker = new Worker("js/maker.js?v=20261231ng"); maker.onmessage = (e) => { READY[e.data.key] = e.data.puz; }; maker.onerror = () => { maker = null; }; } catch { maker = null; }
   function prepare(diff, key) { if (!maker || asked.has(key) || READY[key]) return; asked.add(key); maker.postMessage({ diff, key }); }
   function prepareAhead() {
     for (const d of DIFFS) {
@@ -704,8 +704,17 @@
       setHint(`${F.name} thinks the ${cookieName(puz.cookies[wrong])} belongs somewhere else.`, true);
       persist(); return;
     }
-    const k = pos.findIndex((p) => p < 0);
+    // a cookie the clues settle for sure, in the fewest rounds of logic (any shelf cookie if the logic can't say)
+    let k = pos.findIndex((p) => p < 0);
     if (k < 0) return;
+    if (E.logic) {
+      const have = {};
+      pos.forEach((p, j) => { if (p >= 0) have[j] = p; });
+      for (let pass = 1, found = false; pass <= 12 && !found; pass++) {
+        const { cand } = E.logic(G, puz.cookies.length, puz.clues, have, pass);
+        for (let j = 0; j < cand.length; j++) if (pos[j] < 0 && cand[j] === 1 << puz.sol[j]) { k = j; found = true; break; }
+      }
+    }
     lastSnap = snap(); pos[k] = puz.sol[k];
     flash(cellEls[pos[k]], "placed"); flash(cellEls[pos[k]], "hint", 3100);
     setHint(`${F.name} points: the ${cookieName(puz.cookies[k])} goes ${G.cellName(pos[k])}.`, true);

@@ -32,7 +32,7 @@ window.ARCADE_ADDED = {
   "weigh-in": "2026-12-31",   // WEIGH-IN
   "icing-on-top": "2026-12-31",   // ICING ON TOP
   "seating-plan": "2026-12-30",   // SEATING PLAN
-  "sliding-vines": "2026-12-30",   // SLIDING VINES
+  "sliding-vines": "2026-12-30",   // HEDGE SLIDE
   "word-square": "2026-12-30",   // WORD SQUARE GARDEN
   "chess-pals": "2026-12-21", "sunny-stacks": "2026-12-21", "carrot-patch": "2026-12-21",
   "double-bubble": "2026-12-21", "sunny-slice": "2026-12-21", "spider-solitaire": "2026-12-21",
@@ -58,7 +58,7 @@ window.ARCADE_ADDED = {
   "marble-run": "2026-12-28",
   "stained-glass": "2026-12-29",
   "jazz-jam": "2026-12-29",
-  "orbit-cipher": "2026-12-29",   // ORBIT CIPHER
+  "orbit-cipher": "2026-12-29",   // MOON DIALS
   "clockwork-workshop": "2026-12-29",   // CLOCKWORK WORKSHOP
   "shunting-yard": "2026-12-29",   // SHUNTING YARD
   "rain-garden": "2026-12-29",   // RAIN GARDEN
@@ -166,7 +166,7 @@ window.ARCADE_KIND = {
   "garden-strands": "Word strands",   // GARDEN STRANDS
   "marble-run": "Contraption puzzle",   // MARBLE RUN
   "stained-glass": "Light and colour",   // STAINED GLASS
-  "orbit-cipher": "Ring rotation",   // ORBIT CIPHER
+  "orbit-cipher": "Ring rotation",   // MOON DIALS
   "clockwork-workshop": "Gear train logic",   // CLOCKWORK WORKSHOP
   "shunting-yard": "Train shunting",   // SHUNTING YARD
   "rain-garden": "Water flow counting",   // RAIN GARDEN
@@ -182,7 +182,7 @@ window.ARCADE_KIND = {
   "trench-lights": "Bubble shooter",   // TRENCH LIGHTS
   "strata": "Block crumbler",   // STRATA
   "just-a-splash": "Pouring logic",   // JUST A SPLASH
-  "sliding-vines": "Word rows",   // SLIDING VINES
+  "sliding-vines": "Word rows",   // HEDGE SLIDE
   "word-square": "Word square",   // WORD SQUARE GARDEN
 };
 
@@ -205,12 +205,12 @@ window.ARCADE_PLACE = {
   "trail-ride": "booknook",   // TRAIL RIDE: the word ladder joins the other word games
   "garden-strands": "booknook",   // GARDEN STRANDS: a word game, with the others in the Book Nook
   "hanagrams": "booknook",   // HANAGRAMS: Han's letter-swap flowers, with the other word games
-  "sliding-vines": "booknook",   // SLIDING VINES: with the other word games (garden-themed: the hub may move it to the windmill)
+  "sliding-vines": "booknook",   // HEDGE SLIDE: with the other word games (garden-themed: the hub may move it to the windmill)
   "word-square": "booknook",   // WORD SQUARE GARDEN: with the other word games, beside Comfy Clues
   "marble-run": "cottage",   // MARBLE RUN: a toy-shelf contraption puzzle, with the other cottage toys
   "stained-glass": "castle",   // STAINED GLASS: the castle windows (Jaime, 2026-12-29)
   "clockwork-workshop": "castle",   // CLOCKWORK WORKSHOP: the castle's clockmaker's room, beside the windows
-  "orbit-cipher": "observatory",   // ORBIT CIPHER: the observatory's own painted ceiling
+  "orbit-cipher": "observatory",   // MOON DIALS: the observatory's own painted ceiling
   "rain-garden": "windmill",   // RAIN GARDEN: a hillside flower garden, with the other garden games by the windmill
   "vine-weaver": "windmill",   // VINE WEAVER: a garden trellis on a brick wall, with the other garden games by the windmill
   "snail-mail": "windmill",   // SNAIL MAIL: the snails live in the garden by the windmill
@@ -272,7 +272,7 @@ window.ARCADE_ORDER = [
   "hive-five",   // HIVE-FIVE: second in the Book Nook (Jaime, 2026-12-29)
   "hanagrams",   // HANAGRAMS: third in the Book Nook
   "word-square",   // WORD SQUARE GARDEN: new in the Book Nook (web beta 2026-12-30)
-  "sliding-vines",   // SLIDING VINES: new in the Book Nook (web beta 2026-12-30)
+  "sliding-vines",   // HEDGE SLIDE: new in the Book Nook (web beta 2026-12-30)
   "teacup-cryptics",
   "garden-strands",   // GARDEN STRANDS: in the Book Nook after Teacup Cryptics (its green kept clear of Hanagrams')
   "little-constellations",
@@ -281,8 +281,8 @@ window.ARCADE_ORDER = [
   "fours-company",
   "snowfall-stars",
   "noon-and-moon",
-  "orbit-cipher",   // ORBIT CIPHER: with the other observatory puzzles
-  "paper-plane-post",   // PAPER PLANE POST: a warm peach between Orbit Cipher's blue and Teeny Golf's green, by the other flick games
+  "orbit-cipher",   // MOON DIALS: with the other observatory puzzles
+  "paper-plane-post",   // PAPER PLANE POST: a warm peach between Moon Dials's blue and Teeny Golf's green, by the other flick games
   "teeny-golf",
   "racer",   // Toot Toot Rally (on the list 2026-12-28): next to the other action games
   "jazz-jam",   // JAZZ JAM: first at the Fairground (Jaime, 2026-12-29)
@@ -338,11 +338,11 @@ window.ARCADE_ORDER = [
 ];
 
 window.ARCADE_GAMES = [
-  // SLIDING VINES (2026-12-30): letter vines hang from a pergola; slide each up or down until every row in the frame reads
+  // HEDGE SLIDE (2026-12-30): letter vines hang from a pergola; slide each up or down until every row in the frame reads
   // a word. Endless (Easy 3 rows of 4, Medium 4 of 5, Hard 5 of 5), one answer each. Saves in sliding-vines-v1: stats =
   // { <diff>: { solved, clean } } (clean = no hints), games = the trellis in play per difficulty; the plants it
   // finds go in the shared plant book plants.found (house/js/plant-reward.js; the old sliding-vines.found is merged in).
-  { id: "sliding-vines", name: "Sliding Vines", url: "/sliding-vines/", img: "img/sliding-vines.jpg", saves: ["sliding-vines"], blurb: "Slide the letter vines up and down the garden trellis until every row across spells a word.", color: "#cfe0b8", tags: ["puzzle"],
+  { id: "sliding-vines", name: "Hedge Slide", url: "/sliding-vines/", img: "img/sliding-vines.jpg", saves: ["sliding-vines"], blurb: "Slide the letter vines up and down the garden trellis until every row across spells a word.", color: "#cfe0b8", tags: ["puzzle"], aka: "Sliding Vines",
     read: (s) => { const d = s.json("sliding-vines-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0);
       return { stats: [n && `${n} solved`], cont: s.vals(d.games).some((g) => g && !g.solved && (g.moves | 0) > 0) }; } },
@@ -383,8 +383,8 @@ window.ARCADE_GAMES = [
     },
   },
   {
-    id: "sunny-stacks", name: "Sunny Stacks", url: "/sunny-stacks/", img: "img/sunny-stacks.jpg", saves: ["sunnystacks.", "wordgrid."],
-    blurb: "Swipe across wooden letter tiles to find words in quick, sunny rounds, or relax with no clock.", color: "#bbe2c9", tags: ["puzzle", "action"],
+    id: "sunny-stacks", name: "Letter Links", url: "/sunny-stacks/", img: "img/sunny-stacks.jpg", saves: ["sunnystacks.", "wordgrid."],
+    blurb: "Swipe across wooden letter tiles to find words in quick, sunny rounds, or relax with no clock.", color: "#bbe2c9", tags: ["puzzle", "action"], aka: "Sunny Stacks",
     read(s) {
       const best = Math.max(0, ...s.vals(s.json("wordgrid.best.v1")));
       return { stats: [best && `Best ${best.toLocaleString()} points`] };
@@ -510,7 +510,7 @@ window.ARCADE_GAMES = [
   // matches the station board, then it leaves for town. Endless. Saves in shunting-yard-v1: stats = { "<size>-<diff>":
   // { solved, perfect } } (perfect = on par, the fewest moves; no longer shown since 2026-12-30, no scoring), games = the
   // yard in play for each size and difficulty.
-  { id: "shunting-yard", name: "Baba's Rail Yard", url: "/shunting-yard/", img: "img/shunting-yard.jpg", saves: ["shunting-yard-"], blurb: "Fetch the freight cars from the sidings and send Baba's train off to town in the right order.", color: "#bdd8e5", tags: ["puzzle"],
+  { id: "shunting-yard", name: "Baba's Rail Yard", url: "/shunting-yard/", img: "img/shunting-yard.jpg", saves: ["shunting-yard-"], blurb: "Fetch the freight cars from the sidings and send Baba's train off to town in the right order.", color: "#bdd8e5", tags: ["puzzle"], aka: "Shunting Yard",
     read: (s) => { const d = s.json("shunting-yard-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0);
       return { stats: [n && `${n} trains sent`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.moves) && g.moves.length > 0) }; } },
@@ -529,11 +529,11 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("rain-garden-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0);
       return { stats: [n && `${n} garden${n === 1 ? "" : "s"} grown`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.cans) && g.cans.length > 0) }; } },
-  // RAINDROP RUN (2026-12-29): set leaves, gutters, splitters and buckets from the tray into the garden (they never turn),
+  // DRIP DROP (was RAINDROP RUN; 2026-12-29, the grotto redraw and rename 2026-12-31): set ledges (leaves), gutters, splitters and buckets from the tray into the garden (they never turn),
   // then let it rain: every flower wants exactly one stream, and the lanterns and caterpillars must stay dry. Endless.
   // Saves in raindrop-run-v1: stats = { "<size>-<diff>": { solved, perfect } } (perfect = on the first rain; no longer
   // shown anywhere since 2026-12-30, no scoring), games = the garden in play for each size and difficulty (pl = the pieces placed).
-  { id: "raindrop-run", name: "Raindrop Run", url: "/raindrop-run/", img: "img/raindrop-run.jpg", saves: ["raindrop-run-"], blurb: "Set the leaves and gutters, then let it rain. Every flower wants exactly one stream.", color: "#c0dae8", tags: ["puzzle"],
+  { id: "raindrop-run", name: "Drip Drop", url: "/raindrop-run/", img: "img/raindrop-run.jpg", saves: ["raindrop-run-"], blurb: "Set the ledges and stone pipes in a dripping cave, then let it drip. Every cave flower wants exactly one stream.", color: "#bfc7e3", tags: ["puzzle"], aka: "Raindrop Run",
     read: (s) => { const d = s.json("raindrop-run-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0);
       return { stats: [n && `${n} solved`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.pl) && g.pl.some(Boolean)) }; } },
@@ -572,14 +572,14 @@ window.ARCADE_GAMES = [
   // PUDDING & CO. (2026-12-31): dust sugar through stencils, in the right order, until the cake matches the order card.
   // Endless, generated, one answer each. Saves in icing-on-top-v1: stats = { "<size>-<diff>": { solved } }, bestTimes,
   // games = the cake in play for each size and difficulty (layers = the press order).
-  { id: "icing-on-top", name: "Pudding & Co.", url: "/icing-on-top/", img: "img/icing-on-top.jpg", saves: ["icing-on-top-"], blurb: "Dust sugar through lace stencils, one layer over the next, until the cake matches the order card.", color: "#e2ccbb", tags: ["puzzle"],
+  { id: "icing-on-top", name: "Pudding & Co.", url: "/icing-on-top/", img: "img/icing-on-top.jpg", saves: ["icing-on-top-"], blurb: "Dust sugar through lace stencils, one layer over the next, until the cake matches the order card.", color: "#e2ccbb", tags: ["puzzle"], aka: "Icing on Top",
     read: (s) => { const d = s.json("icing-on-top-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0);
       return { stats: [n && `${n} ${n === 1 ? "cake" : "cakes"} iced`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.layers) && g.layers.length > 0) }; } },
   // WEIGH-IN (2026-12-31): balance scales tip left, right or balance; work out every entrant's weight (all different).
   // Two fairs: Beetles (summer, the default) and Gourds (autumn). Endless, generated, one answer each.
   // Saves in weigh-in-v1: stats = { "<theme>-<diff>": { solved } }, bestTimes, games = the card in play for each.
-  { id: "weigh-in", name: "Best in Show", url: "/weigh-in/", img: "img/weigh-in.jpg", saves: ["weigh-in-"], blurb: "Read the balance scales and work out what every prize beetle or giant gourd weighs.", color: "#c7e0b8", tags: ["puzzle"],
+  { id: "weigh-in", name: "Best in Show", url: "/weigh-in/", img: "img/weigh-in.jpg", saves: ["weigh-in-"], blurb: "Read the balance scales and work out what every prize beetle or giant gourd weighs.", color: "#c7e0b8", tags: ["puzzle"], aka: "Weigh-In",
     read: (s) => { const d = s.json("weigh-in-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0);
       return { stats: [n && `${n} weighed in`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.vals) && g.vals.some((v) => v > 0)) }; } },
@@ -604,10 +604,10 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("clockwork-workshop-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0);
       return { stats: [n && `${n} ${n === 1 ? "wall" : "walls"} finished`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.place) && g.place.some(Boolean)) }; } },
-  // ORBIT CIPHER (2026-12-29): pull brass levers to turn the painted rings of the observatory ceiling until every planet
+  // MOON DIALS (2026-12-29): pull brass levers to turn the painted rings of the observatory ceiling until every planet
   // sits in its silhouette (Jaime's idea, like an orrery puzzle). Endless. Saves in orbit-cipher-v1: stats = { "<size>-<diff>":
   // { solved, perfect } } (perfect = in the fewest presses), games = the orrery in play for each size and difficulty.
-  { id: "orbit-cipher", name: "Orbit Cipher", url: "/orbit-cipher/", img: "img/orbit-cipher.jpg", saves: ["orbit-cipher-"], blurb: "Pull the brass levers to turn the painted rings, and line every planet up with its silhouette.", color: "#c9d5e8", tags: ["puzzle"],
+  { id: "orbit-cipher", name: "Moon Dials", url: "/orbit-cipher/", img: "img/orbit-cipher.jpg", saves: ["orbit-cipher-"], blurb: "Pull the brass levers to turn the painted rings, and line every planet up with its silhouette.", color: "#c9d5e8", tags: ["puzzle"], aka: "Orbit Cipher",
     read: (s) => { const d = s.json("orbit-cipher-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0);
       return { stats: [n && `${n} solved`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.presses) && g.presses.length > 0) }; } },

@@ -122,13 +122,13 @@ const SH = {   // the shape kit: each about 30px across, centred on 0,0, in one 
   ring: (c) => `<circle r="8" fill="none" stroke="${c}" stroke-width="4"/>`,
   // Rain Garden: a raindrop
   raindrop: (c) => `<path d="M0 -13 C5 -6 8.5 -1 8.5 3.5 A8.5 8.5 0 0 1 -8.5 3.5 C-8.5 -1 -5 -6 0 -13 Z" fill="${c}"/>`,
-  // Orbit Cipher: a ringed planet, the ring tilted, its front half crossing the body (a wall-coloured gap keeps it clear)
+  // Moon Dials: a ringed planet, the ring tilted, its front half crossing the body (a wall-coloured gap keeps it clear)
   planet: (c, w) => `<g transform="rotate(-16)"><ellipse rx="15" ry="4.6" fill="none" stroke="${c}" stroke-width="2.8"/><circle r="8.2" fill="${c}"/>` +
     `<path d="M-15 0 A15 4.6 0 0 0 15 0" fill="none" stroke="${w}" stroke-width="5.4"/><path d="M-15 0 A15 4.6 0 0 0 15 0" fill="none" stroke="${c}" stroke-width="2.8"/></g>`,
   // Snail Mail: a little snail, side on (shell, body and eye stalks in one tone, the spiral in the wall colour)
   snail: (c, w) => `<path d="M-14 9C-15 6 -12 5 -8 5H6C7 0 8 -5 10 -7 13 -10 17 -9 17 -4 17 1 16 5 16 9Z" fill="${c}"/><path d="M11 -7L9 -13M14 -7L16 -13" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>` +
     `<circle cx="9" cy="-13.5" r="2.4" fill="${c}"/><circle cx="16.4" cy="-13.5" r="2.4" fill="${c}"/><circle cx="-3" cy="-1" r="9.5" fill="${c}"/><path d="M1.5 -1A4.5 4.5 0 0 0 -7.5 -1A6 6 0 0 0 4.5 -1" fill="none" stroke="${w}" stroke-width="1.8" stroke-linecap="round"/>`,
-  // Raindrop Run: a single raindrop
+  // Drip Drop (was Raindrop Run): a single drip
   raindrop: (c, w) => `<path d="M0 -13C-6 -4 -9 1 -9 5A9 9 0 0 0 9 5C9 1 6 -4 0 -13Z" fill="${c}"/><path d="M-4.5 3A4.5 4.5 0 0 0 -1 7.5" fill="none" stroke="${w}" stroke-width="2" stroke-linecap="round"/>`,
   squig: (c) => `<path d="M-14 3 C-8 -12 -3 -12 0 2 C3 15 8 15 14 -2" fill="none" stroke="${c}" stroke-width="4.5" stroke-linecap="round"/>`,
   tri: (c) => `<path d="M0 -12 L12 10 H-12 Z" fill="none" stroke="${c}" stroke-width="3.6" stroke-linejoin="round"/>`,
@@ -211,7 +211,7 @@ const CTHEME = {
   "jazz-jam": { w: "#2a345e", i: "#3b467a", T: 136, m: [["notes", 34, 38, -8, 1.05], ["note", 104, 30, 10, .95], ["notes", 100, 100, 12, .9], ["note", 36, 104, -6, .9], ["dot", 70, 70]] },   // card #c7cde6  DARK
   "trail-ride": { w: "#f6d2b6", i: "#f3c19b", m: lay("shoe", "cactus", "spark") },   // card #edcdb6
   "bath-time": { w: "#cfdcf3", i: "#b7caed", m: lay("duck", "bubble") },   // card #c2d0eb
-  "raindrop-run": { w: "#cde3ee", i: "#a6d2e7", m: lay("raindrop", "cloud") },   // card #c0dae8
+  "raindrop-run": { w: "#c8d0ea", i: "#a2b1e2", m: lay("raindrop", "gem") },   // card #bfc7e3
   "snail-mail": { w: "#d3e7c6", i: "#b9dea1", m: lay("snail", "leaf") },   // card #cbe0bd
   "orbit-cipher": { w: "#c9d7ed", i: "#a2bbe6", m: lay("planet", "spark") },   // card #c9d5e8
   "shunting-yard": { w: "#c9e1ee", i: "#a1d0e8", m: lay("wagon", "tree") },   // card #bdd8e5
@@ -547,7 +547,7 @@ if (C === "chess-pals") {
   wall("#e8f3dc");
   shelf();
   board("chess-pals", 128, 26, 314, 2);
-  if (FRIENDS) art(Art.pal("lion", "idle"), 6, 223, 161, 233);   // feet on the shelf line with the others (2026-12-23)   // the same size as on Sunny Stacks and Lantern Festival (Jaime)   // just the lion (Jaime)
+  if (FRIENDS) art(Art.pal("lion", "idle"), 6, 223, 161, 233);   // feet on the shelf line with the others (2026-12-23)   // the same size as on Letter Links and Lantern Festival (Jaime)   // just the lion (Jaime)
 }
 // Merry Rounds (carousel): two bands finished with their bulbs lit, the inner two still mixed; Lion "for now" (Jaime, 2026-12-22)
 if (C === "carousel") {
@@ -613,7 +613,7 @@ if (C === "hoodoo-digs") {
 }
 // HIVE-FIVE-BEGIN (Hive Five, 2026-12-27): the honeycomb board mid-game (boards/hive-five.png, from the game at 390x844,
 // three guesses and a fourth being typed), on a honey wall; the game's own hero, the bee (hive-five/js/art.js), stands on
-// the shelf at house size (0.825 px a unit), the way Sunny Stacks shows Sunny. Bees appear in this game only (Jaime, for Han).
+// the shelf at house size (0.825 px a unit), the way Letter Links shows Sunny. Bees appear in this game only (Jaime, for Han).
 if (C === "hive-five") {
   await load(CODE + "hive-five/js/art.js");
   wall("#fde3a7");
@@ -630,7 +630,7 @@ if (C === "hive-five") {
 //   jazz-jam       boards/jazz-jam.png: Spotlight Swing on Hard at groove 4 (JAZZ.autoplay + JAZZ.groove(4, true)), 392 high at x 318
 //   trail-ride     boards/trail-ride.png: from trail-ride/tools/cover-board.html (the game's own cliff, COLD to WARM), 330 high at x 290
 //   bath-time      boards/bath-time.png: from bath-time/tools/cover-board.html (the harbour mid-game), 318 square at x 287
-//   raindrop-run   boards/raindrop-run.png: from raindrop-run/tools/cover-board.html (a small Medium garden one piece from done, the rain running), 330 high at x 292
+//   raindrop-run   boards/raindrop-run.png: from raindrop-run/tools/cover-board.html (Drip Drop's grotto: a small Medium cave one piece from done, Baba asleep, the drips running), 330 high at x 292
 //   snail-mail     boards/snail-mail.png: from snail-mail/tools/cover-board.html (a small Medium garden two tilts from home), 318 square at x 287
 //   orbit-cipher   boards/orbit-cipher.png: from orbit-cipher/tools/cover-board.html (a 4-ring Medium ceiling two presses from solved), 318 round at x 280
 //   shunting-yard  boards/shunting-yard.png: from shunting-yard/tools/cover-board.html (a Medium 6-car yard part way), 330 high at x 292
@@ -737,7 +737,7 @@ if (NEWER[C]) {
   wall(CTHEME[C].w);
   shelf();
   if (C === "orbit-cipher") {
-    // the ceiling stands on a brass orrery mount (Orbit Cipher review 2026-12-29) (so it reads as an orrery, not a wall clock): a cradle arc under it
+    // the ceiling stands on a brass orrery mount (Moon Dials review 2026-12-29) (so it reads as an orrery, not a wall clock): a cradle arc under it
     // from pivot to pivot, a stem with a knop, and a round-shouldered foot on the shelf. Behind the board.
     const X = 280, Y = 193, R = 176, B = "#e3ab3c", L = "#f8dc8a", D = "#b98222";
     const arc = `M${X - R} ${Y}A${R} ${R} 0 0 0 ${X + R} ${Y}`;
@@ -830,7 +830,7 @@ if (NEWER[C]) {
         `<path d="M19 1 H23" stroke-width="2.4"/><circle cx="26" cy="1" r="3.4" fill="${Lt}" stroke-width="1.8"/></g>`;
       castArt(CAST.luigi.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "raindrop-run") {
-      // Pickle, bare, keeping dry under a big leaf held up like an umbrella (its stem in his right paw, drawn behind him)
+      // Pickle, bare, keeping dry from the cave's drips under a big leaf held up like an umbrella (its stem in his right paw, drawn behind him)
       const L = "#7cc46a", LD = "#5ea94f";
       const held = `<path d="M164 226C168 160 166 90 146 30" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M164 226C168 160 166 90 146 30" fill="none" stroke="${LD}" stroke-width="4" stroke-linecap="round"/>` +
         `<path d="M40 40C44 0 90 -30 140 -26C176 -22 196 4 192 34C182 22 168 22 160 32C150 18 132 18 124 30C112 16 92 16 84 30C74 18 52 20 40 40Z" fill="${L}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>` +

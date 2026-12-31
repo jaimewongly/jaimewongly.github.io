@@ -1,4 +1,4 @@
-# Sunny Stacks (working title)
+# Letter Links (working title)
 
 A word game set in a bright, sunny library reading room. You swipe through touching letter tiles (sideways, up, down
 or diagonally) to make words. The default is a 4×4 board, Timed at 1:30 (bite-sized rounds and fresh boards); 3:00, Relaxed

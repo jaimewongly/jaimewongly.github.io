@@ -246,6 +246,55 @@
     return { count, pos: found };
   }
 
+  /* ---------- logic only, no guessing (2026-12-31) ---------- */
+  // Works a dinner out the way a person does, never guessing. Each friend keeps the seats they could still have:
+  // a place wish (window, door, end) keeps only those seats; a pair wish keeps a seat for one friend only while the
+  // other friend still has a seat that makes it true; a friend with one seat left takes it, and a seat only one
+  // friend can still have goes to them; two friends who can only share the same two seats keep everyone else out.
+  // A dinner is only handed out when this finishes it, so there is always a sure next card (and one answer).
+  // `fixed[f]` (seat or -1) are cards already down; `passes` stops early (for the hint). Returns { ok, cand }.
+  function logic(P, wishes, fixed = null, passes = Infinity) {
+    const n = P.n, FULL = (1 << n) - 1, cand = new Array(n).fill(FULL);
+    if (fixed) fixed.forEach((s, f) => { if (s >= 0) cand[f] = 1 << s; });
+    const one = (m) => m && !(m & (m - 1));
+    const pop = (m) => { let c = 0; for (; m; m &= m - 1) c++; return c; };
+    const pos = new Array(n).fill(-1);
+    for (let changed = true, pass = 0; changed && pass < passes; pass++) {
+      changed = false;
+      for (const w of wishes) {
+        const fs = friendsOf(w);
+        if (fs.length === 1) {
+          const f = fs[0];
+          let keep = 0;
+          for (let s = 0; s < n; s++) if ((cand[f] >> s) & 1) { pos[f] = s; if (holds(P, w, pos)) keep |= 1 << s; }
+          pos[f] = -1;
+          if (keep !== cand[f]) { cand[f] = keep; changed = true; }
+          continue;
+        }
+        const [a, b] = fs;
+        let ka = 0, kb = 0;
+        for (let s = 0; s < n; s++) if ((cand[a] >> s) & 1) for (let t = 0; t < n; t++) if (t !== s && (cand[b] >> t) & 1) {
+          pos[a] = s; pos[b] = t;
+          if (holds(P, w, pos)) { ka |= 1 << s; kb |= 1 << t; }
+        }
+        pos[a] = pos[b] = -1;
+        if (ka !== cand[a]) { cand[a] = ka; changed = true; }
+        if (kb !== cand[b]) { cand[b] = kb; changed = true; }
+      }
+      for (let f = 0; f < n; f++) if (one(cand[f])) for (let g = 0; g < n; g++) if (g !== f && cand[g] & cand[f]) { cand[g] &= ~cand[f]; changed = true; }
+      for (let s = 0; s < n; s++) {
+        let who = -1, cnt = 0;
+        for (let f = 0; f < n; f++) if ((cand[f] >> s) & 1) { who = f; cnt++; }
+        if (!cnt) return { ok: false, cand };
+        if (cnt === 1 && cand[who] !== 1 << s) { cand[who] = 1 << s; changed = true; }
+      }
+      for (let a = 0; a < n; a++) if (pop(cand[a]) === 2) for (let b = a + 1; b < n; b++) if (cand[b] === cand[a])
+        for (let g = 0; g < n; g++) if (g !== a && g !== b && cand[g] & cand[a]) { cand[g] &= ~cand[a]; changed = true; }
+      if (cand.some((m) => !m)) return { ok: false, cand };
+    }
+    return { ok: cand.every(one), cand };
+  }
+
   /* ---------- making a dinner ---------- */
   // how much each kind of wish is wanted at each difficulty (the maker draws them in a weighted order); keepers:
   // the order the maker tries to take wishes away again (the first kinds go first)
@@ -283,16 +332,16 @@
       let wishes = [];
       for (const c of cand) {
         wishes.push(c);
-        if (wishes.length >= 3 && solve(P, wishes, 2).count === 1) break;
+        if (wishes.length >= 3 && logic(P, wishes).ok) break;
       }
-      if (solve(P, wishes, 2).count !== 1) continue;
+      if (!logic(P, wishes).ok) continue;   // logic alone must seat everyone (no guessing), which also means one answer
       // take away every wish that isn't needed (the difficulty decides which kinds go first)
       const first = DROP_FIRST[diff];
       const rank = (w) => { const i = first.indexOf(w.t); return i < 0 ? first.length : i; };
       const tryOrder = shuffle(r, wishes).sort((p, q) => rank(p) - rank(q));
       for (const w of tryOrder) {
         const rest = wishes.filter((x) => x !== w);
-        if (solve(P, rest, 2).count === 1) wishes = rest;
+        if (logic(P, rest).ok) wishes = rest;
       }
       if (wishes.length > MAX_WISHES) continue;
       if (diff === "hard" && !wishes.some((w) => w.t === "apart")) continue;   // Hard always has a "not next to"
@@ -338,5 +387,5 @@
     });
   }
 
-  root.SEAT = { W, H, CAST, NAME, SHAPES, SHAPE_NAME, DIFFS, SIZES, MAX_WISHES, WISH_WORDS, PAIR, rngOf, plan, make, solve, holds, valid, wishStates, friendsOf, PLAN_OPTS };
+  root.SEAT = { W, H, CAST, NAME, SHAPES, SHAPE_NAME, DIFFS, SIZES, MAX_WISHES, WISH_WORDS, PAIR, rngOf, plan, make, solve, logic, holds, valid, wishStates, friendsOf, PLAN_OPTS };
 })(typeof self !== "undefined" ? self : this);

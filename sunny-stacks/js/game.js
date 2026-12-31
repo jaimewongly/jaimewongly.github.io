@@ -1,4 +1,4 @@
-// Sunny Stacks - game flow, input (swipe, tap, keyboard), scoring.
+// Letter Links - game flow, input (swipe, tap, keyboard), scoring.
 (function () {
   "use strict";
 

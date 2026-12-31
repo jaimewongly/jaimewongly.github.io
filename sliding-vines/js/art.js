@@ -1,4 +1,4 @@
-/* Sliding Vines art: a cedar pergola with letter vines hanging from its beam, the reading frame across the middle,
+/* Hedge Slide art: a cedar pergola with letter vines hanging from its beam, the reading frame across the middle,
  * leaves along every vine, blossoms and fireflies for the win, and the honey-stone garden wall behind the page.
  * Flat fills, one outline colour (#7a4e32), round joins, no gradients. Board units: U = 100 a slot. */
 (function () {

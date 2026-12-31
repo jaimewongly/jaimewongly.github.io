@@ -274,8 +274,17 @@
     if (!game || game.solved || show) return;
     const p = game.puzzle, wrong = [], waiting = [];
     for (let f = 0; f < p.n; f++) { const s = game.seat.indexOf(f); if (s >= 0 && s !== p.sol[f]) wrong.push(f); else if (s < 0) waiting.push(f); }
-    const pool = wrong.length ? wrong : waiting;
+    let pool = wrong.length ? wrong : waiting;
     if (!pool.length) return;
+    // no card in the wrong seat: one the wishes settle for sure, in the fewest rounds of logic
+    if (!wrong.length && SEAT.logic) {
+      const fixed = new Array(p.n).fill(-1);
+      for (let f = 0; f < p.n; f++) { const s = game.seat.indexOf(f); if (s >= 0) fixed[f] = s; }
+      for (let pass = 1; pass <= 12; pass++) {
+        const { cand } = SEAT.logic(P, p.wishes, fixed, pass), sure = waiting.filter((f) => cand[f] === 1 << p.sol[f]);
+        if (sure.length) { pool = sure; break; }
+      }
+    }
     const f = pool[Math.floor(Math.random() * pool.length)], s = p.sol[f];
     game.hints++;
     game.undo.push(game.seat.slice());

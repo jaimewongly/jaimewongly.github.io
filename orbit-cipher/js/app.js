@@ -1,4 +1,4 @@
-/* Orbit Cipher: the board, the levers, saving, hints and the win show (the painted dome slides open on the real sky). */
+/* Moon Dials: the board, the levers, saving, hints and the win show (the painted dome slides open on the real sky). */
 (function () {
   "use strict";
   const SVGNS = "http://www.w3.org/2000/svg";

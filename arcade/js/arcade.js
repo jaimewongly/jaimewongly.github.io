@@ -75,9 +75,10 @@
 
   // ---------- search (as you type; not saved, so every visit starts with the whole shelf) ----------
   // Matches the name, the blurb and the tag words; every word typed must match somewhere. Accents and
-  // punctuation are ignored, so "lets go" finds "Let's Go Fishing!".
+  // punctuation are ignored, so "lets go" finds "Let's Go Fishing!". A renamed game keeps its old name in aka, so
+  // searching the old name still finds it (e.g. Sliding Vines -> Hedge Slide, Orbit Cipher -> Moon Dials).
   const norm = (t) => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-  const HAY = new Map(GAMES.map((g) => [g.id, " " + norm([g.name, KIND[g.id] || "", g.blurb, ...(g.tags || []), g.soon ? "coming soon" : ""].join(" "))]));
+  const HAY = new Map(GAMES.map((g) => [g.id, " " + norm([g.name, g.aka || "", KIND[g.id] || "", g.blurb, ...(g.tags || []), g.soon ? "coming soon" : ""].join(" "))]));
   let query = "";
   const words = () => norm(query).split(" ").filter(Boolean);
   const matches = (g) => { const h = HAY.get(g.id); return words().every((w) => h.includes(" " + w) || (w.length > 2 && h.includes(w))); };
