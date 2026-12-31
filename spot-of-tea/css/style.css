@@ -240,3 +240,17 @@ body.rowhead .prog .pips svg { width: var(--pip, 17px); height: var(--pip, 17px)
   .how .h-wrong, .how .h-tap { animation: none; opacity: 0; }
   .how .h-right, .how .h-ring { animation: none; opacity: 1; }
 }
+/* iPad (2026-12-31): the shop picture and the cards under it grow to fill the screen, the block still in the middle. Phones never reach this. */
+@media (min-width: 700px) and (min-height: 700px) {
+  #menu.screen { max-width: min(800px, calc((100dvh - 480px) * 1.408 + 24px)); }
+  .hero { margin-bottom: 16px; }
+  .hello { margin-top: 16px; }
+  .places { gap: 10px; margin-bottom: 16px; }
+  .place { width: 112px; }
+  .place b { font-size: 15.5px; }
+  .pick-label { font-size: 17px; margin-bottom: 10px; }
+  .sizes { gap: 12px; }
+  .size { padding: 12px 6px 11px; }
+  .size b { font-size: 20px; }
+  .size .best { font-size: 14.5px; min-height: 18px; }
+}

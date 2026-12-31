@@ -322,3 +322,26 @@ body > .hf { padding-top: max(14px, var(--house-top, 0px)); }
 .skip-chip[hidden] { display: none; }
 html { overflow-x: hidden; overscroll-behavior: none; }   /* the overflow-clip pattern: a win never widens the page */
 body { overflow-x: clip; }
+/* iPad (2026-12-31): the pick-a-pal menu grows to fill more of the cloth, and sits in the middle both ways up.
+   zoom scales the whole menu evenly; the min-height is divided by it so the centring still matches the screen. Phones never reach this. */
+@media (min-width: 700px) and (min-height: 700px) and (orientation: portrait) {
+  .screen#menu { zoom: 1.08; }
+  .screen#menu:not([hidden]) { min-height: calc((100dvh - 140px - env(safe-area-inset-top)) / 1.08); }
+}
+@media (min-width: 960px) and (min-height: 1200px) and (orientation: portrait) {
+  .screen#menu { zoom: 1.22; }
+  .screen#menu:not([hidden]) { min-height: calc((100dvh - 140px - env(safe-area-inset-top)) / 1.22); }
+}
+@media (min-width: 1000px) and (min-height: 700px) and (orientation: landscape) {
+  .screen#menu { max-width: 680px; }
+  .screen#menu:not([hidden]) { min-height: calc(100dvh - 120px - env(safe-area-inset-top)); display: flex; flex-direction: column; justify-content: center; padding-bottom: 20px; }
+  .pal-card .head { width: 108px; height: 108px; }
+  .pal-card .nm { font-size: 20px; }
+  .pal-card .lv { font-size: 15px; }
+  .pick-label { font-size: 19px; }
+  .panel-pal { width: 170px; }
+}
+@media (min-width: 1000px) and (min-height: 950px) and (orientation: landscape) {
+  .screen#menu { zoom: 1.2; }
+  .screen#menu:not([hidden]) { min-height: calc((100dvh - 120px - env(safe-area-inset-top)) / 1.2); }
+}
