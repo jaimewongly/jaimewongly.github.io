@@ -406,3 +406,8 @@ html { background: #121a31; }
    snapped to the two far edges with a hole between them (this game only; house-status.css is unchanged) */
 .hs-strip { justify-content: center; gap: 4px 8px; }
 .hs-strip .hs-clock { margin-left: 0; }
+
+/* resting (disabled) buttons on the midnight sky (2026-12-31 f): a solid charcoal pill with a muted gold rim and soft
+   cream text, so Undo/Restart read clearly as "not yet" instead of a washed-out cream ghost (this game only) */
+.btn:disabled { background: #2a2a33; color: #b9ae99; border-color: #8c7546; box-shadow: 0 3px 0 #0c0b0e; }
+.btn:disabled svg { opacity: .7; }
