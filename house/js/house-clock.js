@@ -161,7 +161,7 @@
   // Shows only when sec really beats prev. No line on a first solve (no prev) or a slower one, and none while
   // "Show the clock" is off. The card says nothing else about times: the clock chip's BEST says the rest.
   const isNewBest = (sec, prev) => prev != null && isFinite(prev) && prev > 0 && sec != null && isFinite(sec) &&
-    Math.floor(sec) < Math.floor(prev) && shown();
+    sec < prev - 0.005 && shown();
   const bestHTML = (sec, prev) => isNewBest(sec, prev)
     ? '<span class="hs-best">New best time! <b>' + fmt(sec) + "</b></span>" : "";
   function bestLine(el, sec, prev) {
