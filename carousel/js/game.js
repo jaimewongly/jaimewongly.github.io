@@ -38,6 +38,9 @@
   // the house clock's bests (consistency pass 2026-12-30): seconds, one per difficulty
   for (const k of Object.keys(S.bestTimes)) if (!Object.hasOwn(DIFFS, k) || !(S.bestTimes[k] > 0)) delete S.bestTimes[k];
   for (const [k, g] of Object.entries(S.games)) if (!isObj(g) || !/^rb\dx\d$/.test(g.shape) || typeof g.start !== "string" || !Array.isArray(g.hist)) delete S.games[k];
+  // Easy's mint band turned blue (2026-12-30): a board saved before then gets its mint horses repainted blue, so it
+  // still matches its bands (the swipes saved with it are unchanged)
+  for (const g of Object.values(S.games)) if (g.shape === "rb3x4" && g.start.includes("2")) g.start = g.start.replace(/2/g, "1");
   for (const [k, e] of Object.entries(S.endless)) if (!isObj(e) || !(e.solved >= 0)) delete S.endless[k];
   // endless only now (Jaime, 2026-12-27): an old save's level progress, level boards and level stars are let go
   // quietly; its endless boards and counts stay
@@ -100,9 +103,10 @@
     // the striped awning arching over the top, scalloped underneath, with a little gold finial
     const A1 = outer + 9, A2 = outer + AW + 4, n = Math.max(12, C * 2 + 2);
     for (let k = 0; k < n; k++) {
-      const a0 = Math.PI + k * Math.PI / n, a1 = Math.PI + (k + 1) * Math.PI / n, sr = (A1 * Math.PI / n / 2 * 1.5).toFixed(1);   // shallow scallops
+      // deeper, clearer scallops and a bolder coral (Jaime, 2026-12-30)
+      const a0 = Math.PI + k * Math.PI / n, a1 = Math.PI + (k + 1) * Math.PI / n, sr = (A1 * Math.sin(Math.PI / n / 2) * 2 * 0.62).toFixed(1);
       el("path", { d: `M${P(A1, a0)}L${P(A2, a0)}A${A2} ${A2} 0 0 1 ${P(A2, a1)}L${P(A1, a1)}A${sr} ${sr} 0 0 1 ${P(A1, a0)}Z`,
-        fill: k % 2 ? "#fffaf3" : "#ff9f8a", stroke: O, "stroke-width": 2, "stroke-linejoin": "round" }, gRims);
+        fill: k % 2 ? "#fff6e8" : "#ff7a60", stroke: O, "stroke-width": 2.6, "stroke-linejoin": "round" }, gRims);
     }
     el("circle", { cx: 0, cy: -A2 - 7, r: 7, fill: "#ffd45e", stroke: O, "stroke-width": 2 }, gRims);
 
