@@ -20,13 +20,12 @@
 
     colors: {
       outline: O,
-      // torch-lit dusk: a honey bamboo box, and warm-lit coconut and carved-wood blocks that stand out on its lagoon-stone
-      // floor (G3 glow-up 2026-12-31: the floor was dark brown, so the wood blocks sank into it)
-      wall: "#8f5f36",
-      wallTop: "#b0794a",
-      joint: "#6b4527",      // the bamboo joints along the wall
-      floor: "#2f5a53",
-      floorLine: "#274c46",
+      // torch-lit dusk: a dark walnut box, and warm-lit coconut and carved-wood blocks that stand out on its dark floor
+      wall: "#6b4527",
+      wallTop: "#86593a",
+      joint: "#4e301b",      // the bamboo joints along the wall
+      floor: "#4a3221",
+      floorLine: "#3e2a1b",
       woods: ["#b07a48", "#e6cfa8", "#8a5a36", "#c9955e", "#a86f40"],
       grains: ["#7a4e2a", "#b89a70", "#5e3a1f", "#94683a", "#774a26"],
       grain: "#7a4e2a",

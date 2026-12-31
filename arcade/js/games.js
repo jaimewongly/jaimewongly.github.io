@@ -529,11 +529,11 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("rain-garden-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0);
       return { stats: [n && `${n} garden${n === 1 ? "" : "s"} grown`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.cans) && g.cans.length > 0) }; } },
-  // RAINDROP RUN (2026-12-29): set leaves, gutters, splitters and buckets from the tray into the garden (they never turn),
+  // DRIP DROP (was RAINDROP RUN; 2026-12-29, the grotto redraw and rename 2026-12-31): set ledges (leaves), gutters, splitters and buckets from the tray into the garden (they never turn),
   // then let it rain: every flower wants exactly one stream, and the lanterns and caterpillars must stay dry. Endless.
   // Saves in raindrop-run-v1: stats = { "<size>-<diff>": { solved, perfect } } (perfect = on the first rain; no longer
   // shown anywhere since 2026-12-30, no scoring), games = the garden in play for each size and difficulty (pl = the pieces placed).
-  { id: "raindrop-run", name: "Raindrop Run", url: "/raindrop-run/", img: "img/raindrop-run.jpg", saves: ["raindrop-run-"], blurb: "Set the leaves and gutters, then let it rain. Every flower wants exactly one stream.", color: "#c0dae8", tags: ["puzzle"],
+  { id: "raindrop-run", name: "Drip Drop", url: "/raindrop-run/", img: "img/raindrop-run.jpg", saves: ["raindrop-run-"], blurb: "Set the ledges and stone pipes in a dripping cave, then let it drip. Every cave flower wants exactly one stream.", color: "#bfc7e3", tags: ["puzzle"], aka: "Raindrop Run",
     read: (s) => { const d = s.json("raindrop-run-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0);
       return { stats: [n && `${n} solved`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.pl) && g.pl.some(Boolean)) }; } },

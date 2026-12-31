@@ -1,4 +1,4 @@
-/* Raindrop Run: the garden, placing pieces, the rain, saving, hints and the win show (every flower blooms, the clouds
+/* Drip Drop (was Raindrop Run; the grotto 2026-12-31; inside the code the cave is still "the garden", the drips "the rain"): the garden, placing pieces, the rain, saving, hints and the win show (every flower blooms, the clouds
  * part, the sun comes out, the whole garden flowers and a rainbow arches over the sky). */
 (function () {
   "use strict";
@@ -8,8 +8,8 @@
   const board = $("board"), wrap = $("board-wrap");
   const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const DIFF_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
-  const NAME = { L: "leaf", R: "leaf", G: "gutter", S: "splitter", B: "bucket" };
-  const LONG = { L: "left-hand leaf", R: "right-hand leaf", G: "gutter", S: "splitter", B: "bucket" };
+  const NAME = { L: "ledge", R: "ledge", G: "pipe", S: "crystal", B: "basin" };
+  const LONG = { L: "left-hand ledge", R: "right-hand ledge", G: "stone pipe", S: "crystal", B: "stone basin" };
   const ORDER = ["L", "R", "G", "S", "B"];
   // what a garden can hold, each with its one-time "new" tip the first time it shows up (2026-12-29)
   const THINGS = ["leaf", "flower", "lantern", "rock", "caterpillar", "gutter", "screwed", "splitter", "bucket"];
@@ -89,18 +89,18 @@
     const n = (k, one, many) => (k === 1 ? one : `${k} ${many}`);
     const sp = [...new Set(res.splash)], lan = sp.filter((i) => p.cells[i] !== "C").length, cat = sp.length - lan, parts = [];
     if (lan) parts.push(`${n(lan, "the lantern", "lanterns")} got splashed`);
-    if (cat) parts.push(`${n(cat, "the caterpillar", "caterpillars")} got splashed awake`);
+    if (cat) parts.push(`${n(cat, "Baba", "sleeping bears")} got splashed awake`);
     if (res.flooded.length) parts.push(`${n(res.flooded.length, "a flower", "flowers")} got two streams and flooded`);
     if (res.dry.length) parts.push(`${n(res.dry.length, "a flower", "flowers")} stayed dry`);
-    if (!parts.length) return "The garden isn't quite right yet.";
+    if (!parts.length) return "The cave isn't quite right yet.";
     const line = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
     return line[0].toUpperCase() + line.slice(1) + ".";
   }
 
   // the tip line under each lesson garden names its new thing (it stays until the first move)
-  const LESSON_TIP = ["The dotted drops show where the rain falls. Put a leaf in the drops' path to turn them to the flower.",
-    "Each flower wants just one stream, and the lanterns stay dry.", "Rocks just stop the water. That's fine.",
-    "Keep the sleeping caterpillar dry too.", "A gutter carries water sideways: a leaf can pour into it.",
+  const LESSON_TIP = ["The dotted drops show where the drips fall. Put a ledge in their path to turn them to the flower.",
+    "Each flower wants just one stream, and the lanterns stay dry.", "Boulders just stop the water. That's fine.",
+    "Baba is asleep for the winter. Keep him dry too.", "A stone pipe carries water sideways: a ledge can pour into it.",
     "Pieces with screws are already in place. Work round them."];
   const lessonOf = (p) => (Number.isInteger(p && p.lesson) ? p.lesson : null);
 
@@ -141,7 +141,7 @@
     const p = store.next[k], L = lessonNow();
     delete store.next[k];
     if (p && Rain.valid(p) && lessonOf(p) === L) { startGame(freshGame(p)); return; }
-    tip("Gathering the rain clouds...");
+    tip("Listening for the drips...");
     busy = true; syncButtons();
     make(store.size, store.diff, newSeed(), L).then((q) => { if (mine !== making) return; busy = false; startGame(freshGame(q)); });
   }
@@ -153,7 +153,7 @@
     clock.best = store.bestTimes[game.key] || null;
     if (game.solved) clock.reset(game.t || 0); else clock.start(game.t || 0);
     if (game.solved) finishedLook();
-    else tip(game.pl.some(Boolean) || game.tries ? "" : LESSON_TIP[lessonOf(game.puzzle)] || (firstTips.on ? "Drag the pieces into the garden, then press Let it rain." : ""), lessonOf(game.puzzle) != null ? 0 : 6000);
+    else tip(game.pl.some(Boolean) || game.tries ? "" : LESSON_TIP[lessonOf(game.puzzle)] || (firstTips.on ? "Drag the pieces into the cave, then press Let it drip." : ""), lessonOf(game.puzzle) != null ? 0 : 6000);
     renderTray(); updateStatus();
     persist();
     makeAhead();
@@ -226,7 +226,7 @@
     for (let i = 0; i < p.w * p.h; i++) {
       if (p.cells[i] !== "." || (game.pl[i] && !(drag && drag.from === i))) continue;
       const [x, y] = geo.at(i), on = i === over;
-      s += `<rect class="tg${on ? "" : " target"}" x="${x - 41}" y="${y - 41}" width="82" height="82" rx="11" fill="${on ? "#d8ecfa" : "none"}" fill-opacity="${on ? 0.75 : 0}" stroke="#4f86b8" stroke-width="${on ? 4.5 : 3}" stroke-dasharray="${on ? "" : "7 7"}" stroke-linecap="round" pointer-events="none"/>`;
+      s += `<rect class="tg${on ? "" : " target"}" x="${x - 41}" y="${y - 41}" width="82" height="82" rx="11" fill="${on ? "#4a6a9a" : "none"}" fill-opacity="${on ? 0.75 : 0}" stroke="#8fe4f4" stroke-width="${on ? 4.5 : 3}" stroke-dasharray="${on ? "" : "7 7"}" stroke-linecap="round" pointer-events="none"/>`;
     }
     layers.marks.insertAdjacentHTML("afterbegin", s);
   }
@@ -243,8 +243,8 @@
       let r = 0;
       while (r < p.h && p.cells[r * p.w + c] === "." && !game.pl[r * p.w + c]) r++;
       const x = c * U + 50, y1 = r < p.h ? r * U + 8 : geo.H + 12;
-      for (let y = geo.cloudY + 34; y < y1 - 6; y += 22) s += `<path d="M${x} ${y - 6}C${x - 4.5} ${y} ${x - 4.5} ${y + 4} ${x} ${y + 4.5}C${x + 4.5} ${y + 4} ${x + 4.5} ${y} ${x} ${y - 6}Z" fill="#4f8fc8"/>`;
-      if (r < p.h) s += `<path d="M${x - 9} ${y1 - 2}L${x} ${y1 + 6}L${x + 9} ${y1 - 2}" fill="none" stroke="#4f8fc8" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+      for (let y = geo.cloudY + 34; y < y1 - 6; y += 22) s += `<path d="M${x} ${y - 6}C${x - 4.5} ${y} ${x - 4.5} ${y + 4} ${x} ${y + 4.5}C${x + 4.5} ${y + 4} ${x + 4.5} ${y} ${x} ${y - 6}Z" fill="#8fe4f4"/>`;
+      if (r < p.h) s += `<path d="M${x - 9} ${y1 - 2}L${x} ${y1 + 6}L${x + 9} ${y1 - 2}" fill="none" stroke="#8fe4f4" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`;
     });
     g.innerHTML = s;
   }
@@ -396,8 +396,8 @@
   }
   function explain(i) {
     const c = game.puzzle.cells[i];
-    const say = { "#": "A rock: water that lands on it just stops.", F: "A flower: it wants exactly one stream of rain.",
-      X: "A paper lantern: keep the rain off it!", C: "A sleeping caterpillar: keep the rain off him!" }[c];
+    const say = { "#": "A boulder: water that lands on it just stops.", F: "A cave flower: it wants exactly one stream of drips.",
+      X: "A candle lantern: keep the drips off it!", C: "Baba, asleep for the winter: keep the drips off him!" }[c];
     if (say) tip(say, 3200);
     else if (Rain.isPiece(c)) tip(`That ${NAME[c]} is screwed down: it stays where it is.`, 3200);
     const g = cellG(i);
@@ -466,7 +466,7 @@
     if (!b || !canEdit()) return;
     ev.preventDefault();
     const t = b.dataset.t;
-    if (countOf(game.puzzle, game.pl, t) <= 0) { tip(`Every ${NAME[t]} is in the garden. Tap one to pick it back up.`, 2600); Sfx.bonk(); return; }
+    if (countOf(game.puzzle, game.pl, t) <= 0) { tip(`Every ${NAME[t]} is in the cave. Tap one to pick it back up.`, 2600); Sfx.bonk(); return; }
     startDrag(ev, t, "tray");
   });
   document.addEventListener("pointermove", moveDrag);
@@ -487,7 +487,7 @@
     let s = "";
     game.puzzle.clouds.forEach((c) => {
       for (let k = 0; k < 5; k++) {
-        const x = c * U + 50 + (k - 2) * 13 + (k % 2 ? 3 : -3);
+        const x = c * U + 50 + (k % 2 ? 1.5 : -1.5);   // the grotto: every drip falls from the stalactite's tip
         s += `<g class="drizzle" style="animation-delay:${(k * 0.17).toFixed(2)}s">${ART.drop(x, geo.cloudY + 26, 0.5)}</g>`;
       }
     });
@@ -502,7 +502,7 @@
     game.tries++;
     shown = res;
     drawClouds("rain"); drawCells(null);
-    tip(left ? `Here comes the rain (with ${left} ${left === 1 ? "piece" : "pieces"} still in the tray)...` : "Here comes the rain...");
+    tip(left ? `Here come the drips (with ${left} ${left === 1 ? "piece" : "pieces"} still in the tray)...` : "Here come the drips...");
     const ms = drawWater(res, true);
     drizzle(true);
     Sfx.rain(ms / 1000);
@@ -542,7 +542,7 @@
   function hint() {
     if (!canEdit()) return;
     const p = game.puzzle, sol = new Map(p.sol.map(([i, t]) => [i, t]));
-    const ring = (i) => { const [x, y] = geo.at(i), g = el("g", { class: "hint-ring" }, layers.top); g.innerHTML = `<rect x="${x - 48}" y="${y - 48}" width="96" height="96" rx="16" fill="none" stroke="#4f86b8" stroke-width="5"/>`; setTimeout(() => g.remove(), 3400); };
+    const ring = (i) => { const [x, y] = geo.at(i), g = el("g", { class: "hint-ring" }, layers.top); g.innerHTML = `<rect x="${x - 48}" y="${y - 48}" width="96" height="96" rx="16" fill="none" stroke="#8fe4f4" stroke-width="5"/>`; setTimeout(() => g.remove(), 3400); };
     const wrong = game.pl.findIndex((t, i) => t && sol.get(i) !== t);
     if (wrong >= 0) {
       const t = game.pl[wrong];
@@ -553,12 +553,12 @@
       return;
     }
     const miss = p.sol.find(([i, t]) => game.pl[i] !== t);
-    if (!miss) { tip("Every piece is in its spot. Let it rain!", 3500); pointRain(); return; }
+    if (!miss) { tip("Every piece is in its spot. Let it drip!", 3500); pointRain(); return; }
     game.hints++;
     const [i, t] = miss;
     place(t, i); ring(i); Sfx.hint();
     const left = p.sol.filter(([j, u]) => game.pl[j] !== u).length;
-    tip(`Hint: a ${LONG[t]} goes here. ${left ? `${left} more to place.` : "That's every piece. Let it rain!"}`, 5000);
+    tip(`Hint: a ${LONG[t]} goes here. ${left ? `${left} more to place.` : "That's every piece. Let it drip!"}`, 5000);
     if (!left) pointRain();
     persist();
   }
@@ -567,7 +567,7 @@
   /* ---------- status ---------- */
   function updateStatus() {
     const p = game.puzzle, n = p.cells.split("F").length - 1, k = shown ? Object.values(shown.drink).filter((x) => x === 1).length : game.solved ? n : 0;
-    HOUSE_STATUS.chip($("flower-count"), [["Watered", `${k}/${n}`], ["Rains", game.tries]]);
+    HOUSE_STATUS.chip($("flower-count"), [["Watered", `${k}/${n}`], ["Tries", game.tries]]);
     syncButtons();
   }
   function syncButtons() {
@@ -698,7 +698,7 @@
       [...layers.clouds.children].forEach((c) => {
         const cx = +c.dataset.c * U + 50, dir = cx < geo.W / 2 ? -1 : 1;
         c.classList.remove("cloud-bob");
-        c.animate([{ transform: "translate(0,0)", opacity: 1 }, { transform: `translate(${dir * (geo.W * 0.6)}px, -6px)`, opacity: 0 }], { duration: 1500, easing: "ease-in", fill: "forwards" });
+        c.animate([{ transform: "translate(0,0)", opacity: 1 }, { transform: `translate(${dir * 2}px, -14px)`, opacity: 0 }], { duration: 1500, easing: "ease-in", fill: "forwards" });   // the grotto: the drips are done, the stalactites draw back into the roof
       });
     });
     at(sunAt, () => {
@@ -766,7 +766,7 @@
   // no stars or scores here (2026-12-30, Jaime: more fun to just play and experiment): the card only says the garden is happy
   function fillWinCard(winT, prevBest) {
     $("win-thumb").innerHTML = ART.thumb();
-    $("win-info").textContent = "Every flower got its drink, and the lanterns stayed dry.";
+    $("win-info").textContent = "Every flower got its drink, and Baba slept right through it.";
     HOUSE_CLOCK.bestLine($("win-best-t"), winT, prevBest);   // the house "New best time!" line, only on a real new best
   }
   // the win card sits over the middle of the garden
@@ -794,18 +794,18 @@
   const stop = (x, y) => `<path d="M${x - 9} ${y}H${x + 9}" stroke="${ART.O}" stroke-width="5" stroke-linecap="round"/>`;
   // each thing: its picture (a 100-unit cell, with arrows for what it does to the rain), its name and one line
   const THING = {
-    leaf: { name: "Leaf", say: "Rain from above runs off its tip, to the side it points, then falls again from the next spot.",
-      pic: () => `<g transform="translate(-58 0) scale(0.92)">${ART.piece("L", "wet")}${arrow("M0 -60V-30Q0 -4 -40 -4")}${head(-42, -4, 180)}</g><g transform="translate(58 0) scale(0.92)">${ART.piece("R", "wet")}${arrow("M0 -60V-30Q0 -4 40 -4")}${head(42, -4, 0)}</g>`, wide: true },
-    gutter: { name: "Gutter", say: "Water that runs into it from the side slides along it, either way. Rain from above just stops in it.", wide: true,
-      pic: () => `<g transform="translate(-50 0)">${ART.piece("R", "wet")}</g><g transform="translate(50 0)">${ART.piece("G", "wet")}</g>${run("M-50 -64V-34Q-50 -4 -12 -4H96", 0)}${head(98, -4, 0)}` },
-    splitter: { name: "Splitter", say: "Parts rain from above into two streams, one out of each side.",
-      pic: () => `${ART.piece("S", "wet")}${run("M0 -62V-30Q-2 -6 -44 -5", 0)}${run("M0 -30Q2 -6 44 -5", 0)}${head(-46, -5, 180)}${head(46, -5, 0)}` },
-    bucket: { name: "Bucket", say: "Catches a stream you don't need, so it can't splash anything below.", pic: () => `${ART.piece("B", "wet", false, true)}${arrow("M0 -62V-30")}${head(0, -28, 90)}` },
-    flower: { name: "Flower", say: "Wants exactly one stream. Two flood it.", pic: () => `${ART.flowerBed(1, 1)}${arrow("M0 -62V-42")}${head(0, -40, 90)}` },
-    lantern: { name: "Paper lantern", say: "Keep the rain off it.", pic: () => ART.lantern() },
-    caterpillar: { name: "Sleeping caterpillar", say: "Keep the rain off him too.", pic: () => ART.caterpillar() },
-    rock: { name: "Rock", say: "Water that reaches it just stops. That's fine.", pic: () => `${ART.rock(0)}${arrow("M0 -62V-30")}${stop(0, -24)}` },
-    screwed: { name: "Screwed-down piece", say: "Already in place. It works like a normal piece, but can't be moved.", pic: () => ART.piece("R", "dry", true) },
+    leaf: { name: "Ledge", say: "A drip from above runs down it, out the low end, then falls again from the next spot.",
+      pic: () => `<g transform="translate(-58 0) scale(0.92)">${ART.piece("L", "wet")}${arrow("M0 -60V-30L-36 -10")}${head(-40, -8, 150)}</g><g transform="translate(58 0) scale(0.92)">${ART.piece("R", "wet")}${arrow("M0 -60V-30L36 -10")}${head(40, -8, 30)}</g>`, wide: true },
+    gutter: { name: "Stone pipe", say: "Water that runs into an open end flows through it, either way. Drips from above just stop on it.", wide: true,
+      pic: () => `<g transform="translate(-50 0)">${ART.piece("R", "wet")}</g><g transform="translate(50 0)">${ART.piece("G", "wet")}</g>${run("M-50 -64V-30L-12 -8H96", 0)}${head(98, -4, 0)}` },
+    splitter: { name: "Crystal", say: "Parts a drip from above into two streams, one down each side.",
+      pic: () => `${ART.piece("S", "wet")}${run("M0 -62V-38L-42 -10", 0)}${run("M0 -38L42 -10", 0)}${head(-45, -8, 146)}${head(45, -8, 34)}` },
+    bucket: { name: "Stone basin", say: "Catches a stream you don't need, so it can't splash anything below.", pic: () => `${ART.piece("B", "wet", false, true)}${arrow("M0 -62V-30")}${head(0, -28, 90)}` },
+    flower: { name: "Cave flower", say: "Wants exactly one stream. Two flood it.", pic: () => `${ART.flowerBed(1, 1)}${arrow("M0 -62V-42")}${head(0, -40, 90)}` },
+    lantern: { name: "Candle lantern", say: "Keep the drips off it.", pic: () => ART.lantern() },
+    caterpillar: { name: "Baba, asleep", say: "Our black bear is sleeping the winter away. Keep the drips off him too.", pic: () => ART.caterpillar() },
+    rock: { name: "Boulder", say: "Water that reaches it just stops. That's fine.", pic: () => `${ART.rock(0)}${arrow("M0 -62V-30")}${stop(0, -24)}` },
+    screwed: { name: "Bolted-down piece", say: "Already in place. It works like a normal piece, but can't be moved.", pic: () => ART.piece("R", "dry", true) },
     edge: { name: "Off the edge", say: "Water that runs off the side or into the pond is fine.", pic: () => `${ART.slot(1)}${arrow("M0 -62V40")}${head(0, 42, 90)}` },
   };
   const thingSvg = (k) => { const t = THING[k]; return `<svg viewBox="${t.wide ? "-118 -66 236 124" : "-60 -66 120 124"}" aria-hidden="true">${t.pic()}</svg>`; };
@@ -818,8 +818,8 @@
   // and it runs down to the flower, which opens. (CSS keyframes on a 6 s loop: the leaf grows in, the water draws in.)
   function howPicture() {
     const U2 = 100, cell = (c, r, inner, cls = "") => `<g transform="translate(${c * U2 + 50} ${r * U2 + 50})"${cls ? ` class="${cls}"` : ""}>${inner}</g>`;
-    let s = `<rect x="-8" y="-74" width="316" height="66" rx="16" fill="#dbe9f3" stroke="${ART.O}" stroke-width="3"/>`;
-    s += `<rect x="-8" y="-8" width="316" height="216" rx="16" fill="#c6df9e" stroke="${ART.O}" stroke-width="3"/>`;
+    let s = `<rect x="-8" y="-74" width="316" height="66" rx="16" fill="#3a4b73" stroke="${ART.O}" stroke-width="3"/>`;
+    s += `<rect x="-8" y="-8" width="316" height="216" rx="16" fill="#1d2b4c" stroke="${ART.O}" stroke-width="3"/>`;
     s += ART.cloud(150, -40, "rain");
     s += cell(0, 0, ART.slot(0)) + cell(1, 0, ART.slot(2)) + cell(2, 0, ART.slot(4)) + cell(0, 1, ART.slot(1)) + cell(1, 1, ART.lantern()) + cell(2, 1, `<g class="hx-bud">${ART.flowerBed(0, 0)}</g><g class="hx-open">${ART.flowerBed(0, 1)}</g>`);
     s += `<g transform="translate(150 50)"><g class="hx-leaf">${ART.piece("R", "wet")}</g></g>`;
@@ -827,7 +827,7 @@
     const water = (d, cls) => `<path class="hx-w ${cls}" d="${d}" pathLength="1" fill="none" stroke="${ART.WATER_D}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path class="hx-w ${cls}" d="${d}" pathLength="1" fill="none" stroke="${ART.WATER}" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>`;
     s += water(`M150 -28V0Q150 ${50 + ART.SY} 200 ${50 + ART.SY}H250Q250 ${50 + ART.SY} 250 ${100 + 20}`, "hx-w1");
     // the dotted drops showing where the rain would fall with no leaf: onto the lantern
-    s += `<g class="hx-guide">${[-6, 16, 38, 60, 82, 104].map((y) => `<path d="M150 ${y - 6}C145.5 ${y} 145.5 ${y + 4} 150 ${y + 4.5}C154.5 ${y + 4} 154.5 ${y} 150 ${y - 6}Z" fill="#4f8fc8"/>`).join("")}</g>`;
+    s += `<g class="hx-guide">${[-6, 16, 38, 60, 82, 104].map((y) => `<path d="M150 ${y - 6}C145.5 ${y} 145.5 ${y + 4} 150 ${y + 4.5}C154.5 ${y + 4} 154.5 ${y} 150 ${y - 6}Z" fill="#8fe4f4"/>`).join("")}</g>`;
     return `<svg viewBox="-12 -78 324 290" aria-hidden="true">${s}</svg>`;
   }
   $("how-pic").innerHTML = howPicture();
@@ -863,7 +863,7 @@
     const fresh = thingsIn(game.puzzle).filter((k) => !store.seen[k]);
     if (!fresh.length) return;
     fresh.forEach((k) => { store.seen[k] = 1; }); saveStore();
-    $("new-title").textContent = fresh.length === 1 ? `New: the ${THING[fresh[0]].name.toLowerCase()}` : "New in this garden";
+    $("new-title").textContent = fresh.length === 1 ? `New: the ${THING[fresh[0]].name.toLowerCase()}` : "New in this cave";
     $("new-list").innerHTML = fresh.map((k) => thingRow(k)).join("");
     $("new-modal").hidden = false;
     $("new-close").focus({ preventScroll: true });
@@ -897,7 +897,7 @@
     else { delete store.games[keyOf()]; newGame(); }
   };
   $("win-new-btn").onclick = () => { closeWinCard(); delete store.games[keyOf()]; newGame(); };
-  $("admire-btn").onclick = () => { closeWinCard(); tip("The whole garden is in bloom. Tap New for another.", 4000); };
+  $("admire-btn").onclick = () => { closeWinCard(); tip("The whole cave is in bloom. Tap New for another.", 4000); };
   // a tap anywhere around the win card closes it, the same as Admire it (wins.md); a tap on the card does nothing
   $("win-modal").addEventListener("click", (ev) => {
     if (ev.target !== $("win-modal") || performance.now() - cardAt < 400) return;
@@ -948,112 +948,120 @@
     // detail (tufts, stepping stones) may lie in the empty slot but never under a tip that is showing (the scene is
     // laid again whenever a tip comes or goes)
     const hit = hitIn(busy), hitLow = hitIn(solid);
-    const O = ART.O;
-    let s = `<rect width="${w}" height="${h}" fill="#d3e5ef"/>`;
-    // the hedge along the lawn's edge: one bumpy outlined shape, with a lighter band of sunlit leaves
-    let hedge = `M-10 ${hz + 6}`, x = -10;
-    while (x < w + 10) { const bw = 26 + r() * 16, bh = 12 + r() * 9; hedge += `Q${(x + bw / 2).toFixed(1)} ${(hz - 26 - bh).toFixed(1)} ${(x + bw).toFixed(1)} ${(hz - 24).toFixed(1)}`; x += bw; }
-    hedge += `L${w + 10} ${hz + 6}Z`;
-    // G2 (2026-12-31): soft far hills behind the hedge, and the garden's windmill on them where it is seen whole
-    let hills = `M-10 ${hz - 20}`;
-    for (let x2 = -10, k = 0; x2 < w + 10; k++) { const hw = 120 + r() * 90; hills += `Q${(x2 + hw / 2).toFixed(0)} ${(hz - 70 - r() * 40).toFixed(0)} ${(x2 + hw).toFixed(0)} ${(hz - 26).toFixed(0)}`; x2 += hw; }
-    s += `<path d="${hills}L${w + 10} ${hz}H-10Z" fill="#a9d39a" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`;
-    for (let t = 0; t < 80; t++) {
-      const sc = (w >= 700 ? 1.25 : 0.8) + r() * 0.2, mx = 30 + r() * (w - 60), my = hz - 30;
-      if (hit(mx - 40 * sc, my - 122 * sc, mx + 40 * sc, my, 10)) continue;
-      s += `<g transform="translate(${mx.toFixed(1)} ${my}) scale(${sc.toFixed(2)})">${ART.windmill()}</g>`;
-      busy.push({ left: mx - 44 * sc, right: mx + 44 * sc, top: my - 124 * sc, bottom: my + 4 });
-      break;
+    const O = ART.O, big = w >= 700;
+    // the grotto (Drip Drop, 2026-12-31): a dark blue cave. Back: rock walls in two shades closing in from both sides,
+    // the cave roof with its stalactites, a few crystal glints. Middle: the cave floor at the board's foot, with
+    // stalagmites, crystal clusters, cave mushrooms and a lantern or two with a warm pool of light. Flat fills only.
+    let s = `<rect width="${w}" height="${h}" fill="#1b2a4a"/>`;
+    // the far rock walls: two bumpy bands down each side, the nearer one outlined
+    const wallBand = (side, reach, col, line) => {
+      let d = side < 0 ? `M-10 -10` : `M${w + 10} -10`;
+      for (let y = -10; y <= h + 40; y += 46) { const x = side < 0 ? reach * (0.55 + r() * 0.45) : w - reach * (0.55 + r() * 0.45); d += `L${x.toFixed(0)} ${y}`; }
+      d += side < 0 ? `L-10 ${h + 40}Z` : `L${w + 10} ${h + 40}Z`;
+      return `<path d="${d}" fill="${col}"${line ? ` stroke="#14203a" stroke-width="2" stroke-linejoin="round"` : ""}/>`;
+    };
+    s += wallBand(-1, w * 0.3, "#22335a") + wallBand(1, w * 0.3, "#22335a") + wallBand(-1, w * 0.13, "#2c3d63", 1) + wallBand(1, w * 0.13, "#2c3d63", 1);
+    // strata lines and crystal glints on the walls (small, flat, where nothing sits in front)
+    for (let k = 0; k < Math.round(h / 34); k++) {
+      const x = r() < 0.5 ? 4 + r() * w * 0.1 : w - 4 - r() * w * 0.1, y = r() * h;
+      s += `<path d="M${(x - 8).toFixed(0)} ${y.toFixed(0)}q8 -4 16 0" fill="none" stroke="#3a4b73" stroke-width="2" stroke-linecap="round"/>`;
     }
-    // house trees behind the hedge, only where they are seen whole (not behind the board or anything else)
-    const trees = [];
-    for (let t = 0, n = 0; t < 60 && n < Math.ceil(w / 150); t++) {
-      const sc = (side ? 1.5 : 1.25) + r() * 0.5, tx = 20 + r() * (w - 40), tw = 36 * sc, th = 48 * sc;
-      if (hit(tx - tw * 0.6, hz - 22 - th, tx + tw * 0.6, hz - 18, 20) || trees.some(([px]) => Math.abs(px - tx) < tw * 0.8)) continue;
-      trees.push([tx, sc]); n++;
-      busy.push({ left: tx - tw * 0.6, right: tx + tw * 0.6, top: hz - 22 - th, bottom: hz - 14 });   // flowers keep off the trees
+    for (let k = 0, t = 0; k < Math.round((w * h) / 9000) && t < 600; t++) {
+      const x = 8 + r() * (w - 16), y = 8 + r() * (h - 16);
+      if (hit(x - 5, y - 6, x + 5, y + 6, 6)) continue;
+      s += `<path transform="translate(${x.toFixed(0)} ${y.toFixed(0)})" d="M0 -4L1 -1L4 0L1 1L0 4L-1 1L-4 0L-1 -1Z" fill="${["#6f90c8", "#8c7fc0", "#5f9fc0"][k % 3]}"/>`;
+      k++;
     }
-    trees.sort((a, b) => a[1] - b[1]).forEach(([tx, sc], k) => { s += HOUSE_TREES.svg(["oak", "apple", "blossom", "oak", "pine", "birch"][k % 6], tx.toFixed(1), hz - 20, sc.toFixed(2), (k * 0.37 + 0.1) % 1); });
-    s += `<path d="${hedge}" fill="#76b664" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`;
-    s += `<path d="${hedge.replace(/Q([\d.]+) ([\d.-]+) /g, (m0, a, b2) => `Q${a} ${(+b2 + 8).toFixed(1)} `).replace(/L[\d.]+ [\d.]+Z$/, "")}" fill="none" stroke="#93cc7c" stroke-width="5" stroke-linecap="round"/>`;
-    // the lawn, and tufts of grass on it
-    s += `<rect x="-4" y="${hz - 4}" width="${w + 8}" height="${h - hz + 8}" fill="#a9d283" stroke="${O}" stroke-width="2.4"/>`;
-    for (let k = 0; k < Math.ceil((w * (h - hz)) / 2600); k++) {
-      const tx = r() * w, ty = hz + 10 + r() * (h - hz - 14);
-      if (hitLow(tx - 6, ty - 8, tx + 6, ty, 2)) continue;
-      s += `<path d="M${(tx - 4).toFixed(0)} ${ty.toFixed(0)}l-2 -6M${tx.toFixed(0)} ${ty.toFixed(0)}v-8M${(tx + 4).toFixed(0)} ${ty.toFixed(0)}l2 -6" stroke="#8fc070" stroke-width="2.4" stroke-linecap="round"/>`;
+    // the cave roof along the top: a bumpy band of dark rock with stalactites of its own
+    {
+      const rh = big ? 34 : 24;
+      let d = `M-10 -10H${w + 10}V${rh}`;
+      for (let x = w + 10; x > -10;) { const bw = 30 + r() * 40; d += `Q${(x - bw / 2).toFixed(0)} ${(rh + 8 + r() * 12).toFixed(0)} ${(x - bw).toFixed(0)} ${rh}`; x -= bw; }
+      s += `<path d="${d}Z" fill="#14203a"/>`;
+      for (let k = 0, t = 0; k < Math.ceil(w / 70) && t < 200; t++) {
+        const x = 10 + r() * (w - 20), len = (big ? 40 : 24) + r() * (big ? 50 : 34), wd = len * 0.32;
+        if (hit(x - wd, 0, x + wd, rh + len, 6)) continue;
+        s += `<path d="M${(x - wd).toFixed(1)} ${rh - 6}L${x.toFixed(1)} ${(rh + len).toFixed(1)}L${(x + wd).toFixed(1)} ${rh - 6}Z" fill="#3a4b73" stroke="#14203a" stroke-width="2" stroke-linejoin="round"/><path d="M${(x - wd * 0.5).toFixed(1)} ${rh}L${(x - 1).toFixed(1)} ${(rh + len * 0.7).toFixed(1)}" stroke="#4d6190" stroke-width="2.4" stroke-linecap="round"/>`;
+        busy.push({ left: x - wd - 6, right: x + wd + 6, top: 0, bottom: rh + len + 6 }); k++;
+      }
     }
-    const stone = (px, py, rx, ry, k) => `<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${["#ddd3c2", "#d2c8b7", "#e3d8c3"][k % 3]}" stroke="${O}" stroke-width="2.4"/><path d="M${(px - rx * 0.5).toFixed(1)} ${(py - ry * 0.2).toFixed(1)}q${(rx * 0.3).toFixed(1)} ${(-ry * 0.45).toFixed(1)} ${(rx * 0.7).toFixed(1)} ${(-ry * 0.5).toFixed(1)}" fill="none" stroke="#efe7d8" stroke-width="2.4" stroke-linecap="round"/>`;
-    // the pond's two ends on the page (the pond runs from -6 to W+6 in the board's own units)
+    // the cave floor along the board's foot: a bumpy rock edge, pebbles on it
+    {
+      let d = `M-10 ${h + 10}V${hz}`;
+      for (let x = -10; x < w + 10;) { const bw = 24 + r() * 30; d += `Q${(x + bw / 2).toFixed(0)} ${(hz - 8 - r() * 8).toFixed(0)} ${(x + bw).toFixed(0)} ${hz}`; x += bw; }
+      s += `<path d="${d}V${h + 10}Z" fill="#2c3d63" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`;
+      s += `<path d="M-10 ${hz + 8}H${w + 10}" stroke="#3a4b73" stroke-width="3" stroke-linecap="round" opacity="0"/>`;
+      for (let k = 0; k < Math.ceil((w * (h - hz)) / 2600); k++) {
+        const tx = r() * w, ty = hz + 10 + r() * (h - hz - 14);
+        if (hitLow(tx - 6, ty - 4, tx + 6, ty + 4, 2)) continue;
+        s += `<ellipse cx="${tx.toFixed(0)}" cy="${ty.toFixed(0)}" rx="${(3 + r() * 3).toFixed(1)}" ry="2.4" fill="#3a4b73"/>`;
+      }
+    }
+    // stalagmites standing on the floor line, only where they are seen whole
+    const stalag = (x, y, k) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(2)})"><path d="M-16 0C-14 -14 -8 -34 -3 -52Q0 -56 3 -52C8 -34 14 -14 16 0Z" fill="#56688f" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/><path d="M-9 -4C-8 -16 -5 -30 -2 -44" fill="none" stroke="#7588b0" stroke-width="3.4" stroke-linecap="round"/><path d="M5 -14l3 4M2 -30l3 3" stroke="#3e4f78" stroke-width="2" stroke-linecap="round"/><path d="M8 0C9 -8 12 -14 14 -18C17 -12 20 -6 20 0Z" fill="#4d5f87" stroke="${O}" stroke-width="2" stroke-linejoin="round"/></g>`;
+    for (let t = 0, n = 0; t < 80 && n < Math.ceil(w / 160); t++) {
+      const k = (side ? 1.3 : 1) * (0.8 + r() * 0.5), x = 20 + r() * (w - 40), y = hz + 2;
+      if (hit(x - 18 * k, y - 58 * k, x + 22 * k, y, 12)) continue;
+      s += stalag(x, y, k); n++;
+      busy.push({ left: x - 20 * k, right: x + 24 * k, top: y - 60 * k, bottom: y + 4 });
+    }
+    // the stepping stones (as before, now slate): from the pool's foot across the floor
+    const stone = (px, py, rx, ry, k) => `<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${["#56688f", "#4d5f87", "#5c6e96"][k % 3]}" stroke="${O}" stroke-width="2.4"/><path d="M${(px - rx * 0.5).toFixed(1)} ${(py - ry * 0.2).toFixed(1)}q${(rx * 0.3).toFixed(1)} ${(-ry * 0.45).toFixed(1)} ${(rx * 0.7).toFixed(1)} ${(-ry * 0.5).toFixed(1)}" fill="none" stroke="#7588b0" stroke-width="2.4" stroke-linecap="round"/>`;
     const vb = geo ? geo.vb.split(" ").map(Number) : [-22, 0, 544, 1], ux = br.width / vb[2];
     const bW = vb[2] + 2 * vb[0], pondL = br.left + (-6 - vb[0]) * ux, pondR = br.left + (bW + 6 - vb[0]) * ux;
-    // a round hedge bush with a low flower clump in front, at each end of the pond
-    let pathFrom = br.left;   // where a sideways path may start: left of the board and the left bush
-    [[-1, pondL], [1, pondR]].forEach(([m, end], j) => {
-      // one size for the board it stands by: never taller than the pond (so it stays clear of the stone kerb above)
-      const room = m < 0 ? end - 10 : w - 10 - end, sc = Math.min(1.9, (72 * ux - 6) / 16, (room - 3) / 24), bw = 24 * sc;
-      const bx = end + m * (bw / 2 + 2), by = br.bottom + 1, cs = Math.min(32, sc * 15), cx = Math.max(10 + cs / 2, Math.min(w - 10 - cs / 2, bx + m * bw * 0.42));
-      if (sc < 0.9 || bx - bw / 2 < 8 || bx + bw / 2 > w - 8 || hitIn(flank)(bx - bw / 2, by - 16 * sc, bx + bw / 2, by, 6)) return;
-      s += HOUSE_TREES.svg("shrub", bx.toFixed(1), by.toFixed(1), sc.toFixed(2), 0.3 + j * 0.4);
-      const bb = { left: bx - bw / 2 - 4, right: bx + bw / 2 + 4, top: by - 16 * sc - 4, bottom: by + 8 }; busy.push(bb); solid.push(bb); if (m < 0) pathFrom = Math.min(pathFrom, bb.left);   // the path and flowers keep off it
-      if (window.HOUSE_PROPS && cx - cs / 2 >= 9 && cx + cs / 2 <= w - 9 && !hitIn(flank)(cx - cs / 2, by + 3 - cs, cx + cs / 2, by + 3, 6)) s += HOUSE_PROPS.svg("wildflowers", { x: cx, y: by + 3, size: cs, variant: j * 2 });
-    });
+    let pathFrom = br.left;
     if (!side && br.width) {
-      // phones upright: five big stepping stones in one even curve, from the pond's foot down to the lawn beside the
-      // tray, each a little smaller than the last; a stone that would come within 12px of the UI or a showing tip is
-      // left out rather than squeezed in
       const tr = document.querySelector(".tray-row").getBoundingClientRect(), tray = document.querySelector(".tray").getBoundingClientRect();
       const gapL = tray.left - 8, gapR = w - 8 - document.querySelector(".rain-btn").getBoundingClientRect().right, dir = gapR > gapL + 4 ? 1 : -1;
       const gap = dir < 0 ? gapL : gapR, x2 = gap >= 44 ? (dir < 0 ? 4 + gap / 2 : w - 4 - gap / 2) : (dir < 0 ? 30 : w - 30);
       const x0 = dir < 0 ? pondL + br.width * 0.2 : pondR - br.width * 0.2, y0 = br.bottom + 22, y2 = Math.min(h - 18, tr.top + tr.height / 2);
-      const x1 = x2, y1 = y0 + 8;
-      const path = [];
+      const x1 = x2, y1 = y0 + 8, path = [];
       for (let k = 0; k < 5; k++) {
         const t = k / 4, px = (1 - t) * (1 - t) * x0 + 2 * t * (1 - t) * x1 + t * t * x2, py = (1 - t) * (1 - t) * y0 + 2 * t * (1 - t) * y1 + t * t * y2;
         const rx = Math.min(19 - k * 1.6, gap >= 44 && k >= 3 ? gap / 2 - 9 - k : 99), ry = rx * 0.5;
         if (rx < 10 || hitLow(px - rx, py - ry, px + rx, py + ry, 12)) continue;
         path.push([px, py, rx, ry, k]);
       }
-      // the path is laid whole or not at all (a showing tip can hide it), never as a stray stone or two
-      if (path.length >= 4) path.forEach(([px, py, rx, ry, k]) => {
-        s += stone(px, py, rx, ry, k);
-        busy.push({ left: px - rx, right: px + rx, top: py - ry, bottom: py + ry });   // flowers and trees keep off the path
-      });
+      if (path.length >= 4) path.forEach(([px, py, rx, ry, k]) => { s += stone(px, py, rx, ry, k); busy.push({ left: px - rx, right: px + rx, top: py - ry, bottom: py + ry }); });
     } else {
-      // garden at the side: six big stepping stones in one gentle curve, from the pond's foot out across the lawn
-      const pathY = hz + Math.min(h - hz - 22, 22 + r() * 10), big = w >= 1000 ? 1.25 : 1, path = [];
+      const pathY = hz + Math.min(h - hz - 22, 22 + r() * 10), bg = w >= 1000 ? 1.25 : 1, path = [];
       for (let k = 0; k < 6; k++) {
-        const rx = (19 - k * 1.1) * big, ry = rx * 0.5, px = pathFrom - 14 - rx - k * 44 * big, py = Math.min(h - 14, pathY + k * k * 0.9 - k * 2);
+        const rx = (19 - k * 1.1) * bg, ry = rx * 0.5, px = pathFrom - 14 - rx - k * 44 * bg, py = Math.min(h - 14, pathY + k * k * 0.9 - k * 2);
         if (px - rx < 14 || hitLow(px - rx, py - ry, px + rx, py + ry, 10)) continue;
         path.push([px, py, rx, ry, k]);
       }
       if (path.length >= 4) path.forEach(([px, py, rx, ry, k]) => { s += stone(px, py, rx, ry, k); busy.push({ left: px - rx - 6, right: px + rx + 6, top: py - ry - 6, bottom: py + ry + 6 }); });
     }
-    // a house tree or two standing on the lawn itself, when the lawn has the room (phones held upright)
-    for (let t = 0, n = 0; t < 80 && n < 2; t++) {
-      const sc = 1.1 + r() * 0.3, tx = 20 + r() * (w - 40), ty = hz + 56 * sc + r() * Math.max(0, h - hz - 60 * sc);
-      if (hit(tx - 19 * sc, ty - 50 * sc, tx + 19 * sc, ty + 2, 14) || trees.some(([px]) => Math.abs(px - tx) < 64 * sc)) continue;
-      trees.push([tx, sc]); n++;
-      s += HOUSE_TREES.svg(["apple", "oak"][n % 2], tx.toFixed(1), ty.toFixed(1), sc.toFixed(2), 0.2 + n * 0.3);
-    }
-    // flower clumps on the lawn (house props), where there's room for them whole
-    if (window.HOUSE_PROPS) {
-      const kinds = [["tulips", 0], ["watering-can", 0], ["wildflowers", 1], ["sunflower", 0], ["seed-crate", 0], ["tulips", 2], ["wildflowers", 0], ["tulips", 1], ["wildflowers", 2]], placed = [];
-      for (let t = 0, n = 0, m = 0; t < 900 && n < Math.ceil(w / 60); t++) {
-        if (t && t % 40 === 0) m++;   // a kind that finds no room after 40 tries gives way to the next (G2)
-        const [name, v] = kinds[(n + m) % kinds.length], size = (name === "sunflower" ? 56 : 40) * (w >= 700 ? 1.3 : 1);
+    // on the floor: crystal clusters, cave mushrooms and a lantern or two, each whole and clear of everything
+    const crystals = (x, y, k, v) => {
+      const C = [["#8fe8f2", "#c8f4fa", "#5fbfd6"], ["#c8b6f2", "#e4dafa", "#9f8ad6"], ["#f4a6d0", "#fbd2e8", "#d67fae"]][v % 3];
+      return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(2)})">` + [[-9, 22, -12], [0, 32, 0], [10, 18, 14]].map(([dx, hh, rot]) =>
+        `<g transform="translate(${dx} 0) rotate(${rot})"><path d="M-5 0L-5 ${-hh + 6}L0 ${-hh}L5 ${-hh + 6}L5 0Z" fill="${C[0]}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><path d="M-5 ${-hh + 6}L0 ${-hh}V0H-5Z" fill="${C[1]}"/><path d="M5 ${-hh + 6}L0 ${-hh}V0H5Z" fill="${C[2]}"/><path d="M-5 0L-5 ${-hh + 6}L0 ${-hh}L5 ${-hh + 6}L5 0Z" fill="none" stroke="${O}" stroke-width="2" stroke-linejoin="round"/></g>`).join("") +
+        `<ellipse cx="0" cy="1" rx="17" ry="4" fill="#3a4b73" stroke="${O}" stroke-width="2"/></g>`;
+    };
+    const mushrooms = (x, y, k) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(2)})"><path d="M-8 0V-12M7 0V-8" stroke="${O}" stroke-width="6" stroke-linecap="round"/><path d="M-8 0V-12M7 0V-8" stroke="#efe3cc" stroke-width="3" stroke-linecap="round"/>` +
+      `<path d="M-19 -11Q-8 -28 3 -11Z" fill="#7fd0c6" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="-11" cy="-16" r="1.8" fill="#e4f8f4"/><circle cx="-4" cy="-19" r="1.5" fill="#e4f8f4"/>` +
+      `<path d="M0 -7Q7 -19 15 -7Z" fill="#c8b6f2" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="7" cy="-12" r="1.5" fill="#f3edff"/></g>`;
+    const lamp = (x, y, k) => `<ellipse cx="${x.toFixed(1)}" cy="${(y + 2).toFixed(1)}" rx="${(26 * k).toFixed(1)}" ry="${(6 * k).toFixed(1)}" fill="#6a6250"/>` + (window.HOUSE_PROPS ? HOUSE_PROPS.svg("lantern", { x, y, size: 34 * k, variant: 1 }) : "");
+    {
+      const kinds = ["crystals", "mushrooms", "lamp", "crystals", "mushrooms", "crystals"], placed = [];
+      for (let t = 0, n = 0, m = 0; t < 900 && n < Math.ceil(w / 62); t++) {
+        if (t && t % 40 === 0) m++;
+        const kind = kinds[(n + m) % kinds.length], k = big ? 1.4 : 1, size = (kind === "lamp" ? 40 : 36) * k;
         const px = 10 + r() * (w - 20), py = hz + 14 + r() * Math.max(0, h - hz - 20);
-        if (px - size * 0.62 < 12 || px + size * 0.62 > w - 12 || hit(px - size / 2, py - size, px + size / 2, py, 12) || placed.some(([a, b, , , sz]) => Math.abs(a - px) < (size + sz) * 0.6 && Math.abs(b - py) < (size + sz) * 0.45)) continue;
-        placed.push([px, py, name, v, size]); n++;
+        if (px - size * 0.62 < 10 || px + size * 0.62 > w - 10 || hit(px - size / 2, py - size, px + size / 2, py + 4, 12) || placed.some(([a, b2, , , sz]) => Math.abs(a - px) < (size + sz) * 0.6 && Math.abs(b2 - py) < (size + sz) * 0.45)) continue;
+        placed.push([px, py, kind, n, size, k]); n++;
       }
-      placed.sort((a, b) => a[1] - b[1]).forEach(([px, py, name, v, size]) => { s += HOUSE_PROPS.svg(name, { x: px, y: py, size, variant: v }); });
+      placed.sort((a, b2) => a[1] - b2[1]).forEach(([px, py, kind, n, , k]) => { s += kind === "crystals" ? crystals(px, py, k * 1.1, n) : kind === "mushrooms" ? mushrooms(px, py, k * 1.2) : lamp(px, py, k); });
     }
-    // house clouds in the open sky (cream, one outline, flat bottom), never behind the header or the board
-    for (let k = 0, t = 0; k < Math.ceil(w / 330) && t < 300; t++) {
-      const cw = (w >= 700 ? 90 : 62) * (0.8 + r() * 0.4), ch = cw * 0.5, cx = r() * (w - cw), cy = 8 + r() * Math.max(0, Math.min(hz - 80, h * 0.34) - ch);
-      if (hit(cx - 6, cy - 4, cx + cw + 6, cy + ch + 4, 14)) continue;
-      s += `<g transform="translate(${(cx + cw / 2).toFixed(1)} ${(cy + ch * 0.6).toFixed(1)}) scale(${(cw / 104).toFixed(3)})"><path d="M-40 14C-52 14 -52 -2 -39 -4C-33 -20 -14 -24 -4 -16C6 -28 30 -24 36 -6C50 -6 52 14 40 14Z" fill="#fffaf3" stroke="${O}" stroke-width="${(2.4 * 104 / cw).toFixed(2)}" stroke-linejoin="round"/></g>`;
-      busy.push({ left: cx - 30, right: cx + cw + 30, top: cy - 20, bottom: cy + ch + 20 }); k++;
+    // little stalactites with a drip hanging in the open space above (where the old clouds floated), never behind the
+    // header or the board
+    for (let k = 0, t = 0; k < Math.ceil(w / (big ? 260 : 330)) && t < 300; t++) {
+      const kk = big ? 1.3 : 1, cx = 20 + r() * (w - 40), cy = 30 + r() * Math.max(0, Math.min(hz - 120, h * 0.4));
+      if (hit(cx - 22 * kk, cy - 20 * kk, cx + 22 * kk, cy + 30 * kk, 14)) continue;
+      s += `<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(${kk})"><path d="M-16 -14H16L3 18Q0 22 -3 18Z" fill="#3a4b73" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/><path d="M-10 -12L-2 12" stroke="#4d6190" stroke-width="3" stroke-linecap="round"/><path d="M-22 -14H22" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>` +
+        `<path d="M0 25C3 29 4 31 4 32.5A4 4 0 0 1 -4 32.5C-4 31 -3 29 0 25Z" fill="${ART.WATER}" stroke="${O}" stroke-width="1.6"/></g>`;
+      busy.push({ left: cx - 40, right: cx + 40, top: cy - 30, bottom: cy + 44 }); k++;
     }
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
     svg.innerHTML = s;

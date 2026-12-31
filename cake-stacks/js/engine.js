@@ -134,6 +134,31 @@ self.Stacks = (() => {
     return { count, first: found[0], second: found[1] };
   }
 
+  // Logic only, no guessing (2026-12-31): every row and column keeps only the orderings that suit its own
+  // customers and what each of its squares can still be; that is repeated until nothing changes. A puzzle is only
+  // handed out when this finishes it, so there is always a sure next cake (and finishing means one answer).
+  // `passes` stops early (for the hint). Returns { ok, cand } (cand[i] = bit mask of sizes square i can still be).
+  function logic(n, clues, givens, passes = Infinity) {
+    const P = perms(n), FULL = (1 << (n + 1)) - 2;
+    const cand = givens.map(g => (g ? 1 << g : FULL)), lines = [];
+    const seenR = p => { let m = 0, s = 0; for (let i = p.length - 1; i >= 0; i--) if (p[i] > m) { m = p[i]; s++; } return s; };
+    for (let r = 0; r < n; r++) lines.push({ cells: [...Array(n)].map((_, c) => r * n + c), a: clues[3 * n + r], b: clues[n + r] });
+    for (let c = 0; c < n; c++) lines.push({ cells: [...Array(n)].map((_, r) => r * n + c), a: clues[c], b: clues[2 * n + c] });
+    for (const L of lines) L.perms = P.filter(p => (!L.a || seen(p) === L.a) && (!L.b || seenR(p) === L.b));
+    for (let changed = true, pass = 0; changed && pass < passes; pass++) {
+      changed = false;
+      for (const L of lines) {
+        L.perms = L.perms.filter(p => { for (let i = 0; i < n; i++) if (!(cand[L.cells[i]] & (1 << p[i]))) return false; return true; });
+        if (!L.perms.length) return { ok: false, cand };
+        const un = new Array(n).fill(0);
+        for (const p of L.perms) for (let i = 0; i < n; i++) un[i] |= 1 << p[i];
+        for (let i = 0; i < n; i++) { const c = L.cells[i]; if ((cand[c] & un[i]) !== cand[c]) { cand[c] &= un[i]; changed = true; } }
+      }
+    }
+    return { ok: cand.every(m => !(m & (m - 1))), cand };
+  }
+  const logicOk = (n, clues, givens) => logic(n, clues, givens).ok;
+
   // How much of the edge each difficulty keeps. Easy keeps lots of customers; Hard keeps only the
   // ones needed (every one left is needed for there to be just one answer).
   const KEEP = { easy: 0.62, medium: 0.4, hard: 0 };
@@ -152,23 +177,32 @@ self.Stacks = (() => {
       const i = diffs[Math.floor(r() * diffs.length)];
       givens[i] = sol[i];
     }
-    // send customers home one at a time, as long as the puzzle still has just one answer
+    // and enough to work it out without guessing: if line logic gets stuck, set out a cake where it got stuck
+    for (let guard = 0; guard < n * n; guard++) {
+      const res = logic(n, clues, givens);
+      if (res.ok) break;
+      const open = [];
+      for (let i = 0; i < n * n; i++) if (res.cand[i] & (res.cand[i] - 1)) open.push(i);
+      const i = open[Math.floor(r() * open.length)];
+      givens[i] = sol[i];
+    }
+    // send customers home one at a time, as long as the puzzle can still be worked out by logic alone
     const floor = Math.ceil(4 * n * KEEP[diff]);
     let left = 4 * n;
     for (const k of shuffle([...Array(4 * n)].map((_, i) => i), r)) {
       if (left <= floor) break;
       const was = clues[k];
       clues[k] = 0;
-      if (solve(n, clues, givens).count !== 1) clues[k] = was;
+      if (!logicOk(n, clues, givens)) clues[k] = was;
       else left--;
     }
     // Hard also tries taking back any cakes that were set out
     if (diff === "hard") for (let i = 0; i < n * n; i++) if (givens[i]) {
       const was = givens[i]; givens[i] = 0;
-      if (solve(n, clues, givens).count !== 1) givens[i] = was;
+      if (!logicOk(n, clues, givens)) givens[i] = was;
     }
     return { n, sol, clues, givens };
   }
 
-  return { rng, seen, clueLine, allClues, solve, generate, perms };
+  return { rng, seen, clueLine, allClues, solve, logic, generate, perms };
 })();

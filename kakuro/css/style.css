@@ -220,6 +220,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
   .hs-left #autoBtn::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); }
   .tools.small:empty { display: none; }
   .play-area { --kb: 478px; }   /* everything but the board, measured at 390x844 */
+  #play { padding-bottom: max(8px, env(safe-area-inset-bottom)); }   /* 8px under the tools, not 14: the board's own border made 390x844 scroll by 5px */
   .pickers { margin: 6px auto 4px; gap: 6px; }
   .play-area { gap: 6px; }
   .tip { margin-top: 4px; min-height: 2.4em; font-size: 0.82rem; line-height: 1.2; }
