@@ -986,7 +986,7 @@ if (C === "stuffy-sort" || C === "snug-lunch") document.querySelectorAll("img.bo
 // Stuffy Sort's stitched stars and moons and Roly Poly's confetti are the motif layer now (CTHEME), a full wallpaper repeat
 if (Q.get("bp") !== "0") {
   // a tall board shown big, like Jazz Jam's (Pocket Parlour's whole upright table, Jaime 2026-12-29): [height, centre x, top]
-  const TALL = { "billiards": [392, 318, 26], "hamster-tubes": [398, 310, 16] };   /* Hamster Tubes: the cage in its room, shelf to dresser (2026-12-31) */
+  const TALL = { "billiards": [392, 318, 26], "hamster-tubes": [398, 310, 16], "fish-tanks": [388, 306, 22] };   /* Hamster Tubes: the cage in its room, shelf to dresser; Fish Tanks: the board over its walnut shelf (2026-12-31) */
   const BOX = +(Q.get("bs") || 300), CX = +(Q.get("bcx") || (C === "balloon-heights" ? 296 : C === "little-pinball" ? 318 : TALL[C] ? TALL[C][1] : 270))   /* Lofty: her balloon leans left, clear of the board (Jaime) */, CY = +(Q.get("bcy") || 190);
   const b = document.querySelector("img.board");
   if (b && !Q.get("keepboard") && !b.dataset.keep) {
