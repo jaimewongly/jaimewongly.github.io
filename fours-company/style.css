@@ -426,7 +426,14 @@ html { background: url("img/little-squares.svg") 0 0 / 260px 260px repeat, var(-
 /* ================= Glow-up (2026-12-25): a little jazz club =================
    Word tiles are letter-press cards, found groups are wooden marquee signs with brass bulbs, the mistakes are
    candle-lamps, and a bandstand with Lenteja sits under the board. Same sizes and places as before. */
-html { background: url("img/wall.svg") 0 0 / 120px 120px repeat, #fbebd6; }
+html { background: url("img/wall.svg?v=2") 0 0 / 160px 160px repeat, #f2cdb2; }
+/* G3 glow-up (2026-12-31): the puzzle list shows each puzzle's four groups as four soft colour squares (full colour once found) */
+.puzzle-card .num b { border: 1.6px solid rgba(122, 78, 50, .55); }
+.puzzle-card .num b:nth-child(1) { background: #fbe0c8; } .puzzle-card .num b:nth-child(2) { background: #e2efdc; }
+.puzzle-card .num b:nth-child(3) { background: #dde8f3; } .puzzle-card .num b:nth-child(4) { background: #f7dde5; }
+.puzzle-card .num b.on0 { background: var(--lv0); } .puzzle-card .num b.on1 { background: var(--lv1); }
+.puzzle-card .num b.on2 { background: var(--lv2); } .puzzle-card .num b.on3 { background: var(--lv3); }
+.tagline { color: var(--ink); }
 :root { --honey: #f2c25a; --honey-edge: #c98f2c; --wood: #b77c4c; --wood-dark: #8f5a33; }
 
 /* letter-press cards: a paper speckle, a fine inner rule and a curl in each corner */
