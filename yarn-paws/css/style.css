@@ -182,9 +182,9 @@ button:disabled { opacity: .45; cursor: default; }
   .hint { font-size: 16px; }
 }
 
-/* glow-up 5 (2026-12-29): the yellow gingham is now a knitting nook. The page is the flat apricot wall; the
+/* glow-up 5 (2026-12-29): the yellow gingham is now a knitting nook. The page is the flat sky-blue wall (2026-12-30); the
    wallpaper print, wainscot, floor, rug, basket, fern and hoop are #room (js/art.js room), behind everything. */
-html body { background: #f9e4cc; position: relative; }
+html body { background: #c6e0f6; position: relative; }
 #room { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; z-index: -1; pointer-events: none; }
 /* the frame is a peg loom: honey wood with one outline, an inner lip and a round peg on each corner */
 .frame { border: 2.5px solid var(--outline); box-shadow: 0 5px 0 var(--outline); background: var(--frame); }
