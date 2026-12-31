@@ -263,6 +263,7 @@ window.ARCADE_ORDER = [
   "spot-of-tea",
   "the-usual",
   "hamster-tubes",
+  "trench-lights",   // Jaime, 2026-12-31: Trench Lights first in the Harbour
   "little-lagoons",
   "toy-box",
   "circuit-trace",
@@ -277,12 +278,11 @@ window.ARCADE_ORDER = [
   "little-constellations",
   "sparkle-swap",
   "yarn-paws",
-  "plain-crossword",
+  "fours-company",
   "snowfall-stars",
   "noon-and-moon",
   "orbit-cipher",   // ORBIT CIPHER: with the other observatory puzzles
   "paper-plane-post",   // PAPER PLANE POST: a warm peach between Orbit Cipher's blue and Teeny Golf's green, by the other flick games
-  "trench-lights",   // TRENCH LIGHTS: the deep blue bubble shooter, by the other aim-and-flick games
   "teeny-golf",
   "racer",   // Toot Toot Rally (on the list 2026-12-28): next to the other action games
   "jazz-jam",   // JAZZ JAM: first at the Fairground (Jaime, 2026-12-29)
@@ -292,10 +292,10 @@ window.ARCADE_ORDER = [
   "double-bubble",
   "sunny-stacks",
   "mole-pop",
-  "fours-company",
+  "plain-crossword",
   "galaxies",
   "patchwork-sums",
-  "marble-run",   // MARBLE RUN
+  "picross",
   "music-box",   // MUSIC BOX: beside Marble Run on the cottage shelf
   "seating-plan",   // SEATING PLAN: with the other cottage games
   "stained-glass",   // STAINED GLASS
@@ -312,8 +312,7 @@ window.ARCADE_ORDER = [
   "rain-garden",   // RAIN GARDEN: first among the windmill gardens, beside Beetle Match
   "beetle-match",
   "strata",   // STRATA: next to Hoodoo Digs, the other fossil game (before it: its warm wall sits clear of Pixel Pals' paper)
-  "hoodoo-digs",
-  "picross",
+  "marble-run",   // MARBLE RUN
   "slitherlink",
   "shunting-yard",   // SHUNTING YARD: beside Choo-Choo Circuit, Baba's other train game
   "crossroads",
@@ -329,6 +328,7 @@ window.ARCADE_ORDER = [
   "carousel",
   "balloon-heights",
   "carrot-patch",
+  "hoodoo-digs",
   "kakuro",
   "lets-go-fishing",
   "moss-and-pip",
