@@ -26,10 +26,12 @@ body { overflow-x: clip; overflow-y: visible; }
 .skip-chip[hidden] { display: none; }
 body {
   font-family: var(--font); color: var(--text);
-  /* a snowy village along the foot of the page under a soft winter sky */
-  background: url("../img/scene.svg?v=6") center bottom / max(1200px, 100vw) auto repeat-x fixed,
-    linear-gradient(#d3e3f5, #e8f1fb 55%, #eef4fb) fixed;
-  background-color: var(--page);
+  /* the snowy village at Christmas twilight along the foot of the page, under a deep blue sky with small stars
+     (glow-up 2026-12-31 b: real contrast; the village's lights and the window's garland carry the warmth) */
+  background: url("../img/scene.svg?v=7") center bottom / max(1200px, 100vw) auto repeat-x fixed,
+    url("../img/sky.svg?v=1") 0 0 / 300px 300px repeat fixed,
+    linear-gradient(#18224f, #2a3a78 45%, #4b5a9e 78%, #7a78b4) fixed;
+  background-color: #2a3a78;
   min-height: 100vh; min-height: 100dvh;
   -webkit-tap-highlight-color: transparent;
 }
@@ -88,7 +90,7 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
 
 .boardwrap { margin: 8px 0 6px; position: relative; width: var(--bw, 600px); height: var(--bw, 600px); }
 /* "Making a new window…": shows while the window itself is hidden */
-.making { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--muted); font-size: 17px; font-weight: 600; visibility: visible; }
+.making { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: #e8eefb; font-size: 17px; font-weight: 600; visibility: visible; }
 .making[hidden] { display: none; }
 .board { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; overflow: visible; }
 .board:focus { outline: none; }
@@ -100,6 +102,9 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
 @keyframes hop { 40% { transform: translateY(-22%) scale(1.14) rotate(-8deg); } 70% { transform: translateY(2%) scale(.96); } }
 .sbboard .flash rect { fill: rgba(255, 233, 150, .35); stroke: #f2a93a; stroke-width: .09; animation: flash 1.3s ease-in-out 2; pointer-events: none; }
 @keyframes flash { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+/* the garland's lights on the window frame: each bright centre breathes gently (off under reduced motion) */
+.sbboard .xb { animation: xb 2.4s ease-in-out infinite alternate; }
+@keyframes xb { from { opacity: .3; } to { opacity: 1; } }
 .sbboard .cell.pop .inner { animation: settle .5s cubic-bezier(.3, 1.5, .5, 1); }
 @keyframes settle { 0% { transform: translateY(-40%) rotate(-25deg) scale(.6); opacity: 0; } 55% { opacity: 1; } 100% { transform: none; } }
 .sbboard .cursor { fill: none; stroke: #e8576b; stroke-width: .07; display: none; pointer-events: none; }
@@ -176,7 +181,7 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
   .logo { width: 39px; height: 46px; }
   button.icon { width: 36px; height: 36px; }
   .seg button { padding: 5px 2px; font-size: 13.5px; }
-  body { background-size: auto 140px, auto; }
+  body { background-size: auto 168px, 260px 260px, auto; }
   .tools { gap: 6px; }
   .tools button { padding: 7px 11px; font-size: 13.5px; }
 }
