@@ -797,7 +797,7 @@
     els.endTitle.innerHTML = won ? messages[grade] : "So close!";
     els.endText.textContent = won
       ? `You found all four groups with ${st.mistakes === 0 ? "no" : st.mistakes} mistake${st.mistakes === 1 ? "" : "s"}.`
-      : "Out of hearts this time. Want another go?";
+      : "Out of candles this time. Want another go?";
     els.revealLabel.innerHTML = `${HOUSE_ICONS.svg("sparkle")} Puzzle #${current.index + 1} was called ${HOUSE_ICONS.svg("sparkle")}`;
     els.revealTitle.textContent = current.puzzle.title;
     els.reveal.classList.remove("unveil");
@@ -826,7 +826,7 @@
     // No title here: it would give the puzzle away to whoever you send it to
     const lines = [`Four's Company, puzzle #${current.index + 1}`];
     st.guesses.forEach((g) => lines.push(g.map((lv) => LEVEL_EMOJI[lv]).join("")));
-    lines.push(st.result === "won" ? `Solved with ${st.mistakes}/${MAX_MISTAKES} mistakes` : "Ran out of hearts!");
+    lines.push(st.result === "won" ? `Solved with ${st.mistakes}/${MAX_MISTAKES} mistakes` : "Ran out of candles!");
     lines.push(location.href.split("#")[0] + "#" + (current.index + 1));
     return lines.join("\n");
   }
