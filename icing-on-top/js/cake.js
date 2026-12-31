@@ -1,4 +1,4 @@
-/* Icing on Top: the cakes, the stencils, the puzzle maker and the solver (no drawing to the page here).
+/* Pudding & Co.: the cakes, the stencils, the puzzle maker and the solver (no drawing to the page here).
  *
  * Every stencil is a smooth flat shape in "cake units" (the cake fits in -100..100). Each one is also drawn to a
  * hidden 120 x 120 pixel mask (its sugar plus its outline). Dusting = painting the masks in order onto the cake.
@@ -7,7 +7,7 @@
  * (an outline's width) don't count as "visible", so every rule the answer needs shows plainly on the cake. */
 window.ICING = (function () {
   "use strict";
-  const NAME = "Icing on Top";               // the game's name, in ONE place ("Sugar Lace" is the other choice)
+  const NAME = "Pudding & Co.";               // the game's name, in ONE place ("Sugar Lace" is the other choice)
   const TAG = "a sugar stencil puzzle";
   const OUT = 4.6;                           // the brown outline round every layer, in cake units
   const G = 120, SC = G / 200;               // the hidden mask grid

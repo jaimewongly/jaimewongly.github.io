@@ -1,4 +1,4 @@
-/* Weigh-In win sound: "Judging Day", a bright fair-day flourish timed to the show: a soft wooden step and a rising
+/* Best in Show win sound: "Judging Day", a bright fair-day flourish timed to the show: a soft wooden step and a rising
  * felt-piano note as each thing joins the line-up (lightest first, so the tune climbs with the weights), a low warm
  * swell as the champion takes the stage, a rolled chord as the prize goes on, and a soft resolving chord at the end.
  * WinSound.play(ctx, dest, gain, plan) plays it through WinFX (house/js/winfx.js). plan: seconds, from js/app.js

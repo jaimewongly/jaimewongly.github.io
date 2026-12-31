@@ -58,7 +58,7 @@ def render(g, out_dir):
     bg = "#%02x%02x%02x" % c
     n = len(g["name"])
     fs = 70 if n <= 12 else 62 if n <= 16 else 56
-    page = TEMPLATE % dict(bg=bg, tile=b64(tile_path), name=html.escape(g["name"]),
+    page = TEMPLATE % dict(bg=bg, tile=b64(tile_path), name=html.escape(g["name"]).replace(" &amp; ", " &amp;&#160;"),   # a wrapped name breaks before "&", never after
                            blurb=html.escape(g["blurb"]), icon=icon, fs=fs)
     hp = os.path.abspath(os.path.join(out_dir, g["id"] + ".html"))
     open(hp, "w", encoding="utf-8").write(page)

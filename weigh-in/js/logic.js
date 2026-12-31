@@ -1,4 +1,4 @@
-/* Weigh-In: the puzzle maker, the plain checker and the deduction rater (no drawing here).
+/* Best in Show: the puzzle maker, the plain checker and the deduction rater (no drawing here).
  *
  * A puzzle is n things, each with a hidden whole weight from 1 to hi, no two the same. Balance scales compare one or
  * more things on each pan: the left pan is heavier (1), lighter (-1) or they balance (0).

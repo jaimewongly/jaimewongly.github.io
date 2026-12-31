@@ -1,4 +1,4 @@
-/* Weigh-In theme: Beetles, the summer fair (Jaime's pick 2026-12-31: the sunny meadow show tent). High summer in a
+/* Best in Show theme: Beetles, the summer fair (Jaime's pick 2026-12-31: the sunny meadow show tent). High summer in a
  * Sunville meadow: a blue sky with the house sun and Wobble Rock's clouds, far hills with the house trees, bunting, and
  * the green-and-cream show tent along the top. The scales stand on a cream linen cloth on a honey-wood bench, so the
  * dark shiny beetles pop; the entries are on a clipboard. The beetles are the real Beetle Match drawings
@@ -283,7 +283,7 @@
     [0, 72, 144, 216, 288].map((a) => `<circle cx="${(20 + Math.cos(((a - 90) * Math.PI) / 180) * 3).toFixed(1)}" cy="${(9 + Math.sin(((a - 90) * Math.PI) / 180) * 3).toFixed(1)}" r="2.3" fill="#f0a0b4" stroke="#7a4e32" stroke-width="0.9"/>`).join("") +
     `<circle cx="20" cy="9" r="1.7" fill="#f2c94c"/></g></svg>`);
   T.beetles = {
-    id: "beetles", label: "Beetles", name: "Beetle Weigh-In", tag: "a weighing puzzle", cardTitle: "Entry List",
+    id: "beetles", label: "Beetles", name: "Best in Show", tag: "a weighing puzzle", cardTitle: "Entry List",
     one: "beetle", many: "beetles", winTitle: "Heavyweight champ", nextWord: "Next show",
     help: {
       intro: "It's the summer beetle show at the Sunville fair. Every beetle has a secret weight, and the balance scales are the only way to tell.",

@@ -1,4 +1,4 @@
-/* Weigh-In sounds, made with the Web Audio API (no sound files). Built on Seating Plan's sound file (same volume
+/* Best in Show sounds, made with the Web Audio API (no sound files). Built on Seating Plan's sound file (same volume
    chain, Sound Lab voice and loudness levels): wooden scale clicks, a soft tip thunk, felt-piano notes. Everything goes through one quiet master volume and a soft low-pass
    filter so nothing is sharp. The audio starts on the first tap or key press. */
 (function () {

@@ -1,4 +1,4 @@
-/* Weigh-In drawings: the balance scale with its two pans (flat colour, house outline), drawn straight onto the show
+/* Best in Show drawings: the balance scale with its two pans (flat colour, house outline), drawn straight onto the show
  * table's cloth (the theme gives the table its look). A plain hanging number tag names each scale (rosettes are only
  * for prizes). There is no sign saying which way it tips: the beam itself tips a big, clear TILT degrees, or sits dead
  * level, and a little pointer on the post swings with it over a mark for level (Jaime, 2026-12-31). Items are pictures

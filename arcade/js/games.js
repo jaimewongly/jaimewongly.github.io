@@ -221,7 +221,7 @@ window.ARCADE_PLACE = {
   "tide-pools": "harbour",   // TIDE POOLS: the rock pools by the harbour
   "paper-plane-post": "harbour",   // PAPER PLANE POST: the town's post goes out by paper plane from the harbour
   "trench-lights": "harbour",   // TRENCH LIGHTS: the deep sea trench past the harbour, where the lantern lights glow
-  "weigh-in": "fair",   // WEIGH-IN: the beetle show and the giant gourd weigh-in are fairground contests
+  "weigh-in": "fair",   // BEST IN SHOW: the beetle show and the giant gourd weigh-in are fairground contests
   "jazz-jam": "fair",   // JAZZ JAM: the band plays at the Fairground (Jaime, 2026-12-29)
   "cookie-box": "bakery", "double-bubble-frosting": "bakery", "cake-stacks": "bakery", "sweet-sleuth": "bakery", "sunny-slice": "bakery",
   "snug-lunch": "bakery",
@@ -282,7 +282,7 @@ window.ARCADE_ORDER = [
   "teeny-golf",
   "racer",   // Toot Toot Rally (on the list 2026-12-28): next to the other action games
   "jazz-jam",   // JAZZ JAM: first at the Fairground (Jaime, 2026-12-29)
-  "weigh-in",   // WEIGH-IN: with the Fairground games
+  "weigh-in",   // BEST IN SHOW: with the Fairground games
   "bonk-a-clown",
   "sock-drawer",
   "double-bubble",
@@ -568,17 +568,17 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("snail-mail-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0);
       return { stats: [n && `${n} solved`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.moves) && g.moves.length > 0) }; } },
-  // ICING ON TOP (2026-12-31): dust sugar through stencils, in the right order, until the cake matches the order card.
+  // PUDDING & CO. (2026-12-31): dust sugar through stencils, in the right order, until the cake matches the order card.
   // Endless, generated, one answer each. Saves in icing-on-top-v1: stats = { "<size>-<diff>": { solved } }, bestTimes,
   // games = the cake in play for each size and difficulty (layers = the press order).
-  { id: "icing-on-top", name: "Icing on Top", url: "/icing-on-top/", img: "img/icing-on-top.jpg", saves: ["icing-on-top-"], blurb: "Dust sugar through lace stencils, one layer over the next, until the cake matches the order card.", color: "#e2ccbb", tags: ["puzzle"],
+  { id: "icing-on-top", name: "Pudding & Co.", url: "/icing-on-top/", img: "img/icing-on-top.jpg", saves: ["icing-on-top-"], blurb: "Dust sugar through lace stencils, one layer over the next, until the cake matches the order card.", color: "#e2ccbb", tags: ["puzzle"],
     read: (s) => { const d = s.json("icing-on-top-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0);
       return { stats: [n && `${n} ${n === 1 ? "cake" : "cakes"} iced`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.layers) && g.layers.length > 0) }; } },
   // WEIGH-IN (2026-12-31): balance scales tip left, right or balance; work out every entrant's weight (all different).
   // Two fairs: Beetles (summer, the default) and Gourds (autumn). Endless, generated, one answer each.
   // Saves in weigh-in-v1: stats = { "<theme>-<diff>": { solved } }, bestTimes, games = the card in play for each.
-  { id: "weigh-in", name: "Weigh-In", url: "/weigh-in/", img: "img/weigh-in.jpg", saves: ["weigh-in-"], blurb: "Read the balance scales and work out what every prize beetle or giant gourd weighs.", color: "#c7e0b8", tags: ["puzzle"],
+  { id: "weigh-in", name: "Best in Show", url: "/weigh-in/", img: "img/weigh-in.jpg", saves: ["weigh-in-"], blurb: "Read the balance scales and work out what every prize beetle or giant gourd weighs.", color: "#c7e0b8", tags: ["puzzle"],
     read: (s) => { const d = s.json("weigh-in-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0);
       return { stats: [n && `${n} weighed in`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.vals) && g.vals.some((v) => v > 0)) }; } },

@@ -1,4 +1,4 @@
-/* Weigh-In theme: Gourds, the autumn harvest fair at misty, spooky dusk (Jaime's pick 2026-12-31, "even more spooky":
+/* Best in Show theme: Gourds, the autumn harvest fair at misty, spooky dusk (Jaime's pick 2026-12-31, "even more spooky":
  * the arcade's first spooky game). The last orange light low in the sky, a big pale moon with layered clouds and a few
  * bats, bare twisted trees with the mist BEHIND them, a plum-and-cream harvest tent hung with paper lanterns, straw
  * bales, a jack-o'-lantern and the scarecrow (stitched X eyes, a flannel shirt, his crow; scenery, not a host).

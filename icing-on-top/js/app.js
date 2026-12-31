@@ -1,4 +1,4 @@
-/* Icing on Top: the shop counter, the stencils (tap to dust), the layers row (tap to lift, drag to swap), saving,
+/* Pudding & Co.: the shop counter, the stencils (tap to dust), the layers row (tap to lift, drag to swap), saving,
  * hints and the win show (the finished cake steps forward on its stand, a warm glow rises, the flavour's finishing
  * toppings land one by one round the back of the cake, sparkles twinkle, a little icing sugar falls, then the card). */
 (function () {

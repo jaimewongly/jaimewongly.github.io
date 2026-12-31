@@ -1,4 +1,4 @@
-/* Icing on Top: the LOOK in one swappable file (with js/art.js).
+/* Pudding & Co.: the LOOK in one swappable file (with js/art.js).
  * A light daytime patisserie where the cakes carry the colour. Every cake is ONE flavour family in real-ingredient
  * colours (no candy pink, mint, baby blue or neon), and every sugar dusted on it comes from that family.
  * The puzzle logic only reads each flavour's `sugars` (c, word), its `shapes` and its `likes` (stencils that suit it).

@@ -343,7 +343,7 @@
   const CAFE = { w: 390, h: 700, table: [262, 640, 1.12], guest: [316, 676, 160], server: [324, 432, 150], bunting: 6,
     // the case for n cupcakes: [x, y, w, h, columns, rows]
     caseFor: (n) => { const cols = n > 12 ? 5 : 4, rows = Math.max(3, Math.ceil(n / cols)); return [24, 152, 240, rows * (rows > 3 ? 46 : 60), cols, rows]; } };
-  // The tall café (Icing on Top is out; Jaime's pick 12-31, option A): Pudding & Co.'s vitrine fills the whole back
+  // The tall café (Pudding & Co. is out; Jaime's pick 12-31, option A): Pudding & Co.'s vitrine fills the whole back
   // wall (js/museum-patisserie.js draws it, in these same units, the counter top at y 962), you come in at the counter
   // and the page scrolls UP to its crown. The cupcakes sit in a glass-fronted counter, the MENUS on an easel on the
   // floor. dyC / dyF: how far the counter and the floor moved down from the short café's (counter 404, floor 490).
@@ -400,9 +400,9 @@
     const special = `<g transform="translate(${WX - 1} ${WY + WH + 13})"><rect x="0" y="2.500" width="86" height="42" rx="5" fill="${INK}"/><rect x="0" y="0" width="86" height="42" rx="5" fill="${WOOD2}" ${S(2.2)}/><rect x="5" y="5" width="76" height="32" rx="2.500" fill="#6b4a3a" ${S(1.6)}/>
       ${txt(43, 15, "TODAY", 7.500, { fill: "#f6cf8a", ls: "1.6" })}
       ${dn.length > 1 ? txt(43, 24.500, dn[0], 8, { fill: "#fff1dc", ls: ".6" }) + txt(43, 33, dn.slice(1).join(" "), 8, { fill: "#fff1dc", ls: ".6" }) : txt(43, 30, dn[0] || "TEA", 11, { fill: "#fff1dc", ls: ".8" })}</g>`;
-    // o.arch (Icing on Top is out): in place of the window and the chalk board, an archway through to the patisserie.
+    // o.arch (Pudding & Co. is out): in place of the window and the chalk board, an archway through to the patisserie.
     // Through it: the lit Pudding & Co. vitrine, its middle door and a little of the doors either side, two shelves
-    // of cakes (the page fills #muArchCakes from Icing on Top's own drawings). A tap on it walks on to the cabinet.
+    // of cakes (the page fills #muArchCakes from Pudding & Co.'s own drawings). A tap on it walks on to the cabinet.
     const AX0 = 287, AX1 = 373, AT = 150, AM = (AX0 + AX1) / 2, IVO = "#f2e7d1", WAL = "#7e5236", WALR = "#9c6c48", BR = "#c49a48", BRL = "#e2c27a";
     const archway = !o.arch ? "" : `<g data-play="arch" class="mu-play mu-arch"><path d="${arch(AX0 - 12, AX1 + 12, AT - 12, 404)}" fill="transparent"/>
       <path d="${arch(AX0 - 11, AX1 + 11, AT - 11, 404)}" fill="${WOOD2}" ${S(2.4)}/><path d="${arch(AX0 - 5.5, AX1 + 5.5, AT - 5.5, 404)}" fill="none" stroke="${GOLD}" stroke-width="2.2"/>

@@ -1,4 +1,4 @@
-/* Weigh-In: the prize gourd library (30 real pumpkins, squashes and gourds), for themes/gourds.js.
+/* Best in Show: the prize gourd library (30 real pumpkins, squashes and gourds), for themes/gourds.js.
  * Every gourd is drawn in a 100 x 100 box, standing on its base near y = 95, and built the same way:
  *   1. the stem, leaf or tendril goes UNDER the body, so it grows out of it
  *   2. the body: ONE closed smooth silhouette, filled in its shade colour

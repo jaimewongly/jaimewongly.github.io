@@ -647,7 +647,7 @@ if (C === "hive-five") {
 //   vine-weaver    boards/vine-weaver.png: from vine-weaver/tools/cover-board.html (a Medium 5x6 trellis, the vine two thirds of the way, the bud waiting), 330 high at x 292
 //   just-a-splash  boards/just-a-splash.png: from just-a-splash/tools/cover-board.html (a Medium tea order part way, a big pour from one jug into another, Capy at the counter), 330 high at x 292
 //   seating-plan   boards/seating-plan.png: from seating-plan/tools/cover-board.html (a Medium long-table dinner part way, four cards seated, two waiting on the sideboard), 330 high at x 292
-//   weigh-in       boards/weigh-in.png: from arcade/tools/covers/weigh-in-board.html (the Beetle Weigh-In summer fair: the show tent and two scales on the linen cloth, a Medium show part way), 330 high at x 292
+//   weigh-in       boards/weigh-in.png: from arcade/tools/covers/weigh-in-board.html (the Best in Show summer fair: the show tent and two scales on the linen cloth, a Medium show part way), 330 high at x 292
 //   icing-on-top   boards/icing-on-top.png: from arcade/tools/covers/icing-on-top-board.html (Pudding & Co., the walnut-and-ivory patisserie, a finished Grand Berry & Vanilla Cream cake on its stand as the win shows it), 318 high at x 292
 //   clockwork-workshop boards/clockwork-workshop.png: from clockwork-workshop/tools/cover-board.html (a small Medium wall, two gears still to place), 318 square at x 287
 const NEWER = { "marble-run": [330, 270, 25], "stained-glass": [330, 270, 30, "shaped"], "jazz-jam": [392, 318, 26],
@@ -848,7 +848,7 @@ if (NEWER[C]) {
         K.petal([8, -52], -70, 13, 4.6, "#e0684a", { shape: "lance", band: "#f0946a" }) + pot.front + `</g>`;
       castArt(homeSvg("snowpig").replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "weigh-in") {
-      // Snowball the white pig, the show's judge (Jaime, 2026-12-31: Weigh-In's cover friend), in exactly the look he
+      // Snowball the white pig, the show's judge (Jaime, 2026-12-31: Best in Show's cover friend), in exactly the look he
       // wears on the app's island loading screen: the closet's cream overalls (OUTFITS.overalls, "Overalls, cream"), his
       // bell ribbon in sky blue and his paper pinwheel. The belly circle goes under the overalls, as in the closet.
       const c = CAST.snowpig, fr = c.frags || {};

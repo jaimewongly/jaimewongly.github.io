@@ -1,4 +1,4 @@
-/* Icing on Top drawings (the swappable look, with js/theme.js): flat colour, one brown outline, no gradients.
+/* Pudding & Co. drawings (the swappable look, with js/theme.js): flat colour, one brown outline, no gradients.
  * A light daytime patisserie: the shop room (its colours all from ICING_THEME.shop, so another shop can be swapped
  * in), a marble counter, the cake in a gentle 3/4 view on a footed stand (an iced top, a piped rim, glaze drips or a
  * cream side, a fluted tart shell or an entremet's layers), the order card clipped to a brass rail, the stencil

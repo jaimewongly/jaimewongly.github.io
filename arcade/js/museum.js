@@ -39,7 +39,7 @@
   // the Bug Zoo's giant tree (update 2): js/museum-bugzoo.js runs the room (the old zoo below stays as its fallback)
   const BZ = window.MUSEUM_BUGZOO;
   const L = window.MUSEUM_LOUNGE;
-  // the café's patisserie, Pudding & Co. (js/museum-patisserie.js): Icing on Top's cakes, through the café's archway
+  // the café's patisserie, Pudding & Co. (js/museum-patisserie.js): the game's cakes, through the café's archway
   const PAT = window.MUSEUM_PAT, patOn = () => !!(PAT && PAT.on());
   let CF = A.CAFE;   // the café's layout in use: A.CAFE (short, with the window) or A.CAFE_T (tall, the vitrine on the back wall)
 
@@ -925,7 +925,7 @@
   // Each page has a back button that comes back to the café when it is opened with ?from=museum.
   const MENUS = [["cake-stacks", "Cake Stacks", "every cake in the caf\u00e9"], ["sweet-sleuth", "Sweet Sleuth", "every chocolate in the shop"], ["snug-lunch", "Snug Lunch", "every food in the kitchen"],
     ["cookie-box", "Cookie Box", "every cookie in the bakery"], ["kakuro", "Dim Sums", "every dish on the cart"],
-    ["icing-on-top", "Icing on Top", "every cake in the patisserie"]];
+    ["icing-on-top", "Pudding & Co.", "every cake in the patisserie"]];
   // each game's name comes from games.js (the master list), the one written here only if it can't be found; a hidden game's menu is left out
   const MENU_GAME = (dir) => (window.ARCADE_GAMES || []).find((g) => typeof g.url === "string" && g.url.startsWith(`/${dir}/`));   // the app build adds index.html
   const menus = () => MENUS.filter(([dir]) => !(window.ARCADE_HIDDEN || []).includes((MENU_GAME(dir) || {}).id)).map(([dir, name, what]) => [dir, (MENU_GAME(dir) || {}).name || name, what]);
@@ -955,7 +955,7 @@
         <p class="fact">${esc(st.line)}</p><ul class="mu-pieces">${st.pieces.map((p) => `<li class="${p.found ? "got" : ""}"><span>${esc(p.name.replace(st.name + " ", "").replace(/^./, (ch) => ch.toUpperCase()))}</span><i>${p.found ? "found" : "not found yet"}</i></li>`).join("")}</ul>
         ${st.got < st.of ? `<p class="fact mu-small">Dig for the rest in Strata.</p>` : ""}${nav(n + 1, sets.length, "creature")}${close}`;
     }
-    if (card.type === "cake") {   // one of Icing on Top's cakes in Pudding & Co.
+    if (card.type === "cake") {   // one of the game's cakes in Pudding & Co.'s cabinet
       const k = PAT.card(card.i);
       return `<div class="art${k.found ? "" : " locked"}" style="background:#f6eedd">${k.art}${k.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</div>
         <h2 id="mu-card-h">${esc(k.name)}</h2>${k.found ? `<span class="from">${esc(k.from)}</span>` : ""}<span class="flo">${A.ICON.flourish}</span><p class="fact">${esc(k.fact)}</p>${nav(card.i + 1, PAT.N, "cake")}${close}`;

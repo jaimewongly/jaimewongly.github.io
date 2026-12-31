@@ -1,4 +1,4 @@
-/* Weigh-In: the shelf of balance scales (two at a time, a swipe row or tabs for the rest), the judge's card and its
+/* Best in Show: the shelf of balance scales (two at a time, a swipe row or tabs for the rest), the judge's card and its
  * number pad, saving, hints, the fair switch (beetles or gourds) and the win show, which each theme draws itself
  * (themes/*.js). */
 (function () {
@@ -502,7 +502,7 @@
     if (!st) { st = document.createElement("style"); st.id = "theme-css"; document.head.appendChild(st); }
     st.textContent = t.css || "";
     $("game-name").textContent = t.name; $("game-tag").textContent = t.tag; $("orn").innerHTML = t.orn;
-    document.title = `${t.name} · Weigh-In`;
+    document.title = t.name === "Best in Show" ? t.name : `${t.name} · Best in Show`;
     const mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.content = t.colours.wall;
     drawWall();
   }

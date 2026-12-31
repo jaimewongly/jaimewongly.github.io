@@ -646,7 +646,7 @@ window.HELD = {"blimp":"<g transform=\"translate(-168 -200)\"><path d=\"M167,202
       f.pieces.push(p);
     } else if (!p.options.some((o) => o.id === "none")) p.options.push({ id: "none", label: f.id === "lion" ? "No crown" : f.id === "capy" ? "No fruit" : "Nothing", f: "none" });
     p.label = "Head"; p.crop = crop;
-    // (2026-12-31) Pudding (the patissier of Icing on Top's Pudding & Co.) can wear Pepper's chef's hats too: his head is
+    // (2026-12-31) Pudding (the patissier of Pudding & Co.) can wear Pepper's chef's hats too: his head is
     // the house head, the same shape as Pepper's, so her hats fit him as they are (shared copies in HEADS, chef-*)
     if (f.id === "snowball" && window.HEADS && window.CAST && CAST.pepper && CAST.pepper.frags && CAST.pepper.frags.HAT) {
       for (const [k, label] of CHEF_OPTS) if (CAST.pepper.frags.HAT["chef-" + k]) {

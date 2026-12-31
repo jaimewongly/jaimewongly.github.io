@@ -1,11 +1,11 @@
 /* Cozy Arcade Museum: the café's patisserie, "Pudding & Co." (Jaime's pick 2026-12-31: option A, the one tall vitrine).
  * The café's whole back wall, behind the counter (redesign 2026-12-31, her option A): you come in at the counter and
- * scroll UP through Icing on Top's 18 cakes to the carved crown. Three to a shelf on an ivory back, each drawn by Icing
- * on Top's own art (icing-on-top/js/theme.js, cake.js, art.js, loaded here when the café opens). Found cakes fill the
+ * scroll UP through Pudding & Co.'s 18 cakes to the carved crown. Three to a shelf on an ivory back, each drawn by the
+ * game's own art (icing-on-top/js/theme.js, cake.js, art.js, loaded here when the café opens). Found cakes fill the
  * shelves from the bottom up, so the ones earned are the ones seen on arrival; a cake not finished yet stands as a
  * silhouette in a deeper celadon glass (#muCakeSil, museum.html).
  *
- * Collecting: a cake is collected once its flavour has been finished in Icing on Top. The save is icing-on-top-v1:
+ * Collecting: a cake is collected once its flavour has been finished in Pudding & Co. The save is icing-on-top-v1:
  * cakes = [flavour ids] (kept by the game from 2026-12-31), plus any finished cake still in games[*] (solved, with
  * its puzzle's flavour), so cakes finished before the list existed count too.
  *
@@ -60,7 +60,7 @@
   }
   const count = () => ({ got: got().size, of: DATA.length });
 
-  // ---------- Icing on Top's own drawings ----------
+  // ---------- Pudding & Co.'s own drawings ----------
   // Its art.js is window.ART, the name Cake Stacks' art (the café's cake dome) uses too: the patisserie keeps its own
   // copy and puts back whatever window.ART was, so the dome is never disturbed.
   let IA = null, loading = null;
@@ -77,7 +77,7 @@
   const puzzle = (i) => { const d = DATA[i]; return { v: 2, fl: d[0], cake: d[1], st: d[2], ans: d[3], size: "petite", diff: "medium" }; };
   const flav = (i) => { try { return window.ICING.flavourOf(puzzle(i)); } catch (e) { return null; } };
   const nameOf = (i) => { const F = flav(i); return F ? F.name : DATA[i][0]; };
-  // one finished cake on its stand, with the flavour's finishing toppings (as Icing on Top's win shows it)
+  // one finished cake on its stand, with the flavour's finishing toppings (as Pudding & Co.'s win shows it)
   function drawCake(i) {
     const p = puzzle(i), F = flav(i), k = 1.2, D = IA.defs(p);
     let g = `<g transform="translate(150 118)">` + IA.cake3q(p, p.ans, { k, ids: D.ids });
@@ -105,8 +105,8 @@
     let art = ""; try { if (IA) { const c = drawCake(i), b = box(i); art = `<svg viewBox="${b.map(f1).join(" ")}" aria-hidden="true">${c.defs}${c.g}</svg>`; } } catch (e) { art = ""; }
     const F = flav(i), style = F && F.style;
     const fact = found ? ({ glaze: "A mirror glaze poured warm over the cake, set to a shine, then finished with its toppings.", cream: "Smooth iced sides tied with a ribbon of sugar, the top dusted layer by layer.", tart: "A fluted pastry shell baked golden, then dusted through the stencils, layer by layer." }[style] || "Dusted layer by layer through the stencils.")
-      : "Finish a cake of this flavour in Icing on Top and it takes its place on the shelf.";
-    return { name: found ? nameOf(i) : "Not found yet", found, art, fact, from: "From Icing on Top" };
+      : "Finish a cake of this flavour in Pudding & Co. and it takes its place on the shelf.";
+    return { name: found ? nameOf(i) : "Not found yet", found, art, fact, from: "From Pudding & Co." };
   }
 
   // ---------- the vitrine ----------
@@ -197,8 +197,8 @@
   // the buttons over the cakes, for their plaques (h: the café's height, in its units)
   const buttons = (have, h) => { const at = slots(have); return DATA.map((d, i) => { const [c, r] = at[i], f = have.has(d[0]);
     return `<button type="button" class="mu-cake${f ? "" : " locked"}" data-cake="${i}" aria-label="${f ? nameOf(i).replace(/"/g, "&quot;") : "Not found yet"}" style="left:${(100 * (GX0 + c * CW + 4) / 390).toFixed(2)}%;top:${(100 * (GY0 + r * RH + 4) / h).toFixed(2)}%;width:${(100 * (CW - 8) / 390).toFixed(2)}%;height:${(100 * (RH - 14) / h).toFixed(2)}%"></button>`; }).join(""); };
-  // the café draws vitrine() into #muPatWall at once (shelves, glass, crown); fill() puts the cakes in when Icing on
-  // Top's art has loaded, and the buttons over them
+  // the café draws vitrine() into #muPatWall at once (shelves, glass, crown); fill() puts the cakes in when the
+  // game's art has loaded, and the buttons over them
   const draw = () => vitrine(got());
   function fill(scene, h) {
     const have = got();
