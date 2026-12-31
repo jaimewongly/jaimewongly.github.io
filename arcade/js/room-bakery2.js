@@ -934,9 +934,22 @@
       `<path d="M${K0 + 15},${SY - 36} V${SY - 11} M${K0 + 1},${SY - 24} H${K0 + 29}" stroke="#d4a843" stroke-width="2.4"/>` +
       `<path d="M${K0 + 15},${SY - 24} C${K0 + 9},${SY - 31} ${K0 + 7},${SY - 22} ${K0 + 15},${SY - 24} C${K0 + 23},${SY - 31} ${K0 + 25},${SY - 22} ${K0 + 15},${SY - 24}Z" fill="#d4a843" ${S(1.1)}/></g>` +
       `<rect x="${K0}" y="${SY - 12}" width="30" height="4" fill="#5f3e50" ${S(1.3)}/>` +
-      [[K0 + 6, "#5a3e2a", "#d8a874"], [K0 + 15, "#d8a874", "#8a5a3a"], [K0 + 24, "#8a5a3a", "#efe4cc"]].map(([x, c, d]) =>
-        `<path d="M${x - 4.6},${SY - 11} L${x - 3.6},${SY - 7} H${x + 3.6} L${x + 4.6},${SY - 11}Z" fill="#c9b994" ${S(1)}/><path d="M${x - 4},${SY - 10.5} C${x - 4},${SY - 17.5} ${x + 4},${SY - 17.5} ${x + 4},${SY - 10.5}Z" fill="${c}" ${S(1.2)}/>` +
-        `<path d="M${x - 2.4},${SY - 14} q1.2,-1.4 2.4,0 t2.4,0" fill="none" stroke="${d}" stroke-width="1.1" stroke-linecap="round"/>`).join("") +
+      // the three chocolates in the deep fluted paper cups (Sweet Sleuth round 3, 2026-12-31): a cocoa truffle with gold
+      // leaf, a salted caramel square with its dark drizzle, a white rose heart with a rosebud
+      [0, 1, 2].map((i) => {
+        const x = K0 + 6 + i * 9, yb = SY - 11.6, cup = `M${x - 4.3},${yb} C${x - 4.3},${yb - 2.4} ${x + 4.3},${yb - 2.4} ${x + 4.3},${yb} C${x + 4.3},${yb + 1.6} ${x - 4.3},${yb + 1.6} ${x - 4.3},${yb}Z`;
+        let c = `<path d="${cup}" fill="#fff4e2" ${S(.8)}/><ellipse cx="${x}" cy="${yb - .2}" rx="3.5" ry="1" fill="#e6cda3"/>`;
+        if (i === 0) c += `<circle cx="${x}" cy="${yb - 3.4}" r="3.8" fill="#55301f" ${S(1)}/><circle cx="${x - 1.4}" cy="${yb - 5.6}" r=".5" fill="#a87a58"/><circle cx="${x + 1.6}" cy="${yb - 5.2}" r=".45" fill="#a87a58"/><circle cx="${x + .2}" cy="${yb - 4.6}" r=".4" fill="#b88a66"/><circle cx="${x + 2.2}" cy="${yb - 3.4}" r=".4" fill="#7a4a2e"/>` +
+          `<circle cx="${x}" cy="${yb - 3.4}" r="3.8" fill="none" ${S(1)}/><path d="M${x - .4},${yb - 7.6} l1.7,-.7 l.9,1 l-1.7,.7Z" fill="#e2b23e"/><path d="M${x - 2.6},${yb - 2.6} q-.2,-1.4 .6,-2.4" stroke="#8b5a40" stroke-width=".9" fill="none" stroke-linecap="round"/>`;
+        else if (i === 1) c += `<rect x="${x - 3.7}" y="${yb - 7.2}" width="7.4" height="7.4" rx="1.3" fill="#d49448" ${S(1)}/><path d="M${x - 2.4},${yb - .9} L${x + .8},${yb - 6.4} M${x},${yb - .4} L${x + 3.2},${yb - 5.6}" stroke="#8a4a1e" stroke-width="1.1" stroke-linecap="round"/>` +
+          `<path d="M${x - 2.6},${yb - 3} V${yb - 5.6}" stroke="#f3c886" stroke-width=".9" stroke-linecap="round"/><path d="M${x - 1.4},${yb - 6} l.6,.6 l-.6,.6 l-.6,-.6Z M${x + 2},${yb - 2.6} l.5,.5 l-.5,.5 l-.5,-.5Z" fill="#fbf2e2"/>`;
+        else c += `<path d="M${x},${yb + .4} C${x - 4},${yb - 1.6} ${x - 4.6},${yb - 4} ${x - 4.4},${yb - 5.4} C${x - 4.2},${yb - 7.4} ${x - 1.4},${yb - 7.8} ${x},${yb - 5.8} C${x + 1.4},${yb - 7.8} ${x + 4.2},${yb - 7.4} ${x + 4.4},${yb - 5.4} C${x + 4.6},${yb - 4} ${x + 4},${yb - 1.6} ${x},${yb + .4}Z" fill="#f5e6c6" ${S(1)}/>` +
+          `<path d="M${x},${yb - 1.4} C${x - 2},${yb - 2.4} ${x - 2.3},${yb - 3.6} ${x - 2.2},${yb - 4.2} C${x - 2.1},${yb - 5.2} ${x - .7},${yb - 5.4} ${x},${yb - 4.4} C${x + .7},${yb - 5.4} ${x + 2.1},${yb - 5.2} ${x + 2.2},${yb - 4.2} C${x + 2.3},${yb - 3.6} ${x + 2},${yb - 2.4} ${x},${yb - 1.4}Z" fill="none" stroke="#d8bb8e" stroke-width=".7"/>` +
+          `<circle cx="${x + 2.6}" cy="${yb - 3}" r=".5" fill="#c98a7e"/><circle cx="${x - 2.8}" cy="${yb - 2.6}" r=".4" fill="#c98a7e"/><path d="M${x - 2.2},${yb - 6.4} q1,-.6 2.2,0 q1.2,-.6 2.2,0" stroke="#7f9a58" stroke-width="1.1" fill="none" stroke-linecap="round"/><circle cx="${x}" cy="${yb - 6.4}" r="1.4" fill="#c97b78" ${S(.6)}/>`;
+        // the pleated front wall, a narrower base, over the chocolate's foot
+        return c + `<path d="M${x - 4.3},${yb} C${x - 4.3},${yb + 1.6} ${x + 4.3},${yb + 1.6} ${x + 4.3},${yb} L${x + 3.3},${yb + 2.8} Q${x},${yb + 3.8} ${x - 3.3},${yb + 2.8}Z" fill="#f6e2c0" ${S(.8)}/>` +
+          `<path d="M${x - 2.4},${yb + 1.4} L${x - 1.9},${yb + 3.2} M${x},${yb + 1.7} V${yb + 3.5} M${x + 2.4},${yb + 1.4} L${x + 1.9},${yb + 3.2}" stroke="#d6b385" stroke-width=".7" stroke-linecap="round"/>`;
+      }).join("") +
       `<rect x="${K0}" y="${SY - 9}" width="30" height="9" rx="1" fill="#8a5a7a" ${S(1.5)}/><path d="M${K0 + 2},${SY - 4.5} H${K0 + 28}" stroke="#d4a843" stroke-width="1.4"/>` + shadowE(K0 + 15, SY, 16, 1.6);
     // Cookie Box's tin: the round lid leaning on the wall behind, cookies peeking over the rim
     const cb = api.uid("cbox");

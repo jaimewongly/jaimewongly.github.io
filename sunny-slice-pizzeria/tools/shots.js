@@ -10,6 +10,7 @@
   // &decor=1: a decorated pizzeria (mint floor, sky walls, heart rug, tomato cloth, the pizza-slice sign, tulips,
   // pastel lights, mint cups, and Lion in his cowboy hat and denim apron)
   if (q.get('decor')) Save.data.decor.on = { floor: 'mint', wall: 'sky', rug: 'hearts', cloth: 'tomato', sign: 'slice', plant: 'tulips', bulbs: 'pastel', cups: 'mint', board: 'rose', hat: 'cowboy', apron: 'denim' };
+  if (q.get('on')) q.get('on').split(',').forEach(kv => { const [g, l] = kv.split(':'); Save.data.decor.on[g] = l; });
   // &favs=a,b,c pins favourite friends for this page only (nothing is saved)
   if (q.get('favs')) { const F = JSON.stringify(q.get('favs').split(',')), g0 = Storage.prototype.getItem; Storage.prototype.getItem = function (k) { return k === 'cozy.favourites' ? F : g0.call(this, k); }; }
   Save.write = () => {};

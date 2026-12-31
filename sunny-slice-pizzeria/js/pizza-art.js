@@ -490,12 +490,12 @@ const PIZZA_ART = {};
 
   // The warming rack: 256 x 100. A little hot cupboard in the ovens' enamel and basil, with two warm
   // glass bays. The game draws the waiting pizzas in the bays.
-  PIZZA_ART.warmer = function () {
+  PIZZA_ART.warmer = function (ct) {
     // (2026-12-31 makeover: an oak hot cupboard with an olive face and two warm stone bays)
     const bay = (x) => R(x, 14, 108, 64, 8, '#f6dca0', 3.2) + L(`M${x + 9},70 h90`, 3, '#e3b862');
     const s = R(24, 88, 28, 10, 4, '#8a5a32', 3) + R(204, 88, 28, 10, 4, '#8a5a32', 3)
       + R(2, 2, 252, 88, 16, '#a8703f')
-      + R(9, 7, 238, 78, 13, '#9aa982')
+      + R(9, 7, 238, 78, 13, (ct && ct.front) || '#9aa982')
       + bay(16) + bay(132);
     return svg(256, 100, '0 0 256 100', s);
   };
@@ -596,8 +596,8 @@ const PIZZA_ART = {};
   // and the drink machine on its own little cart on the right, by the dough boards
   // =====================================================================
   // A cart: w x 84, a deep counter top (things stand on it in two rows) and a front panel in the counter's woods.
-  PIZZA_ART.cart = (w = 272) => svg(w, 84, `0 0 ${w} 84`,
-    R(10, 36, w - 20, 46, 8, '#9aa982') + L(`M22,58 h${w - 44}`, 3, '#848f6a')
+  PIZZA_ART.cart = (w = 272, ct) => svg(w, 84, `0 0 ${w} 84`,
+    R(10, 36, w - 20, 46, 8, (ct && ct.front) || '#9aa982') + L(`M22,58 h${w - 44}`, 3, (ct && ct.panel) || '#848f6a')
     + R(2, 2, w - 4, 40, 9, '#ebdfc4') + L(`M12,32 h${w - 24}`, 2.6, '#d5c4a1'));   // (2026-12-31 second pass: a cream stone top on a sage cart)
   // Drink-machine spots: where each cup stands, from the machine's middle (1, 2 or 3 cups).
   // (2026-12-27: a little closer together, so the machine fits on its own cart by the dough boards.)
@@ -709,6 +709,7 @@ const PIZZA_ART = {};
   // sky hearts or butter daisies.
   PIZZA_ART.rugStyled = function (w, h, style) {
     const fill = { sage: C.rug, apricot: '#f2c4a0', dots: '#f6c8c0', hearts: '#cfe3f6', flowers: '#ffe7a8' }[style] || C.rug;
+    if (style && style !== 'sage') return svg(w, h, `0 0 ${w} ${h}`, PIZZA_ART.kilim(w, h, style));
     let s = style === 'sage' || !style ? rugBody(w, h) : R(2, 2, w - 4, h - 4, 30, fill);
     const spots = [];
     for (let y = 60, r = 0; y < h - 40; y += 74, r++) for (let x = 54 + (r % 2) * 46; x < w - 36; x += 92) spots.push([x, y]);
@@ -721,7 +722,7 @@ const PIZZA_ART = {};
   // The menu board, in a style: green chalk (the first), night chalk, cream card or a rose board.
   PIZZA_ART.boardStyled = function (style) {
     const S = { chalk: ['#5f9479', '#fffaf3', '#dbeee2', C.wood], navy: ['#4a5878', '#fffaf3', '#cdd6ea', C.woodDark],
-      cream: [C.cream, OL, C.ledge, C.tomato], rose: ['#d97b84', '#fffaf3', '#f8d4d0', C.wood] }[style] || null;
+      cream: [C.cream, OL, C.ledge, C.tomato], rose: ['#8c3f4b', '#fffaf3', '#e2b9b6', C.wood] }[style] || null;
     if (!S) return PIZZA_ART.board();
     const [face, ink, dash, frame] = S;
     const row = (y, size, price) => {
@@ -751,7 +752,7 @@ const PIZZA_ART = {};
   };
   // The counter cloth: a scalloped edge draped along the oven counter's front, any width x 44.
   PIZZA_ART.cloth = function (w, style) {
-    const S = { tomato: [C.tomato, C.cream], mint: ['#8fd3bd', C.cream], lace: [C.cream, C.ledge] }[style];
+    const S = { tomato: [C.tomato, C.cream], mint: ['#7f8f55', '#efe2c2'], lace: ['#f3e6cc', '#c4623e'] }[style];   // (2026-12-31: olive sprigs, and lace with terracotta eyelets)
     if (!S) return svg(w, 44, `0 0 ${w} 44`, '');
     const [fill, spot] = S, sc = 36;
     let d = `M0,2 L${w},2 L${w},24`;
@@ -759,8 +760,9 @@ const PIZZA_ART = {};
     d += ' Z';
     let s = `<path d="${d}" fill="${fill}" ${st(3.2)}/>`;
     for (let x = sc / 2; x < w; x += sc) {
-      if (style === 'lace') s += `<circle cx="${f(x)}" cy="27" r="4" fill="none" stroke="${spot}" stroke-width="2.4"/>`;
-      else s += `<circle cx="${f(x)}" cy="${style === 'mint' ? 20 : 26}" r="${style === 'mint' ? 4 : 3.4}" fill="${spot}"/>`;
+      if (style === 'lace') s += `<circle cx="${f(x)}" cy="27" r="4" fill="none" stroke="${spot}" stroke-width="2.4"/>` + `<circle cx="${f(x + sc / 2)}" cy="17" r="2" fill="${spot}"/>`;
+      else if (style === 'mint') s += L(`M${f(x)},30 L${f(x)},12`, 2, spot) + [17, 23].map(y => P(`M${f(x)},${y} C${f(x - 7)},${y - 1} ${f(x - 7)},${y - 6} ${f(x - 1)},${y - 4}Z M${f(x)},${y} C${f(x + 7)},${y - 1} ${f(x + 7)},${y - 6} ${f(x + 1)},${y - 4}Z`, spot, 0)).join('');
+      else s += `<circle cx="${f(x)}" cy="26" r="3.4" fill="${spot}"/>`;
     }
     return svg(w, 44, `0 0 ${w} 44`, s);
   };
@@ -786,9 +788,9 @@ const PIZZA_ART = {};
     if (style === 'beret') return g(P(`M-46,${b - 6} C-50,${b - 30} -14,${b - 44} 14,${b - 40} C40,${b - 36} 52,${b - 22} 44,${b - 8} C30,${b - 2} -30,${b} -46,${b - 6} Z`, C.tomato, 5)
       + P(`M8,${b - 40} L10,${b - 52} L16,${b - 50} L14,${b - 39} Z`, C.tomatoDark, 3.4)
       + L(`M-40,${b - 8} C-20,${b - 4} 20,${b - 4} 40,${b - 10}`, 3, C.tomatoDark));
-    if (style === 'bandana') return g(P(`M-40,${b - 2} C-42,${b - 36} 42,${b - 36} 40,${b - 2} C20,${b - 10} -20,${b - 10} -40,${b - 2} Z`, C.sky, 5)
+    if (style === 'bandana') return g(P(`M-40,${b - 2} C-42,${b - 36} 42,${b - 36} 40,${b - 2} C20,${b - 10} -20,${b - 10} -40,${b - 2} Z`, '#4d5c8a', 5)
       + [[-20, b - 18], [0, b - 24], [20, b - 18], [-8, b - 12], [12, b - 12]].map(([x, yy]) => `<circle cx="${x}" cy="${f(yy)}" r="3.2" fill="${C.cream}"/>`).join('')
-      + P(`M38,${b - 8} L58,${b - 18} L54,${b} Z`, C.sky, 4) + P(`M38,${b - 8} L56,${b + 6} L42,${b + 8} Z`, C.skyDark, 4));
+      + P(`M38,${b - 8} L58,${b - 18} L54,${b} Z`, '#4d5c8a', 4) + P(`M38,${b - 8} L56,${b + 6} L42,${b + 8} Z`, '#3b4870', 4));
     if (style === 'cowboy') return g(P(`M-64,${b - 4} C-60,${b + 8} 60,${b + 8} 64,${b - 4} C58,${b - 12} -58,${b - 12} -64,${b - 4} Z`, '#c98a55', 5)
       + P(`M-30,${b - 8} C-34,${b - 40} -22,${b - 52} -10,${b - 46} Q0,${b - 40} 10,${b - 46} C22,${b - 52} 34,${b - 40} 30,${b - 8} Z`, '#c98a55', 5)
       + P(`M-31,${b - 16} Q0,${b - 22} 31,${b - 16} L30,${b - 8} Q0,${b - 14} -30,${b - 8} Z`, C.tomato, 3.6)
@@ -807,6 +809,213 @@ const PIZZA_ART = {};
       + P(heartD(0, 191.5, 4.2), look.heart, 0)
       + `</g>`;
   };
+  // =====================================================================
+  // Decor patterns: the trattoria floors and wall dados (2026-12-31 mock)
+  // =====================================================================
+  // Each pattern is a list of flat shapes ("ops"), so the kitchen (Phaser graphics) and the decor cards (svg) draw
+  // exactly the same thing:  ['r', x, y, w, h, col]  ['p', [x, y, ...], col]  ['c', x, y, r, col]
+  // ['l', x1, y1, x2, y2, width, col]  ['rr', x, y, w, h, radius, col, width] (an outlined rounded box)
+  const seedRnd = (s) => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+  // keep a polygon between two heights (the floor never paints over the wall)
+  const clipY = (pts, y0, y1) => {
+    const cut = (P, keep, yy) => {
+      const out = [];
+      for (let i = 0; i < P.length; i++) {
+        const a = P[i], b = P[(i + 1) % P.length], ia = keep(a[1]), ib = keep(b[1]);
+        if (ia) out.push(a);
+        if (ia !== ib) { const t = (yy - a[1]) / (b[1] - a[1]); out.push([a[0] + t * (b[0] - a[0]), yy]); }
+      }
+      return out;
+    };
+    let P = []; for (let i = 0; i < pts.length; i += 2) P.push([pts[i], pts[i + 1]]);
+    P = cut(P, y => y >= y0, y0); if (P.length) P = cut(P, y => y <= y1, y1);
+    return P.length > 2 ? [].concat(...P) : null;
+  };
+  const steps = (a, lo, hi, T) => { const out = []; for (let v = a - Math.ceil(0.0001 + (a - lo) / T) * T; v < hi + T; v += T) out.push(v); return out; };
+
+  // The floor, between y0 and y1, its tile corners at (ox, oy); k scales it (1 in the kitchen).
+  PIZZA_ART.floorOps = function (F, x0, x1, y0, y1, k, ox, oy) {
+    const o = [['r', x0, y0, x1 - x0, y1 - y0, F.floor]], T = 142 * k, rnd = seedRnd(97);
+    const xs = steps(ox, x0, x1, T), ys = steps(oy, y0, y1, T);
+    const poly = (pts, col) => { const c = clipY(pts, y0, y1); if (c) o.push(['p', c, col]); };
+    const grid = (w, col) => { ys.forEach(y => { if (y > y0 && y < y1) o.push(['l', x0, y, x1, y, w, col]); }); xs.forEach(x => o.push(['l', x, y0 + 2, x, y1, w, col])); };
+    if (F.style === 'terrazzo') {
+      // a slab of green terrazzo: little chips of marble in cream, terracotta, deep green and ochre, set in a
+      // grid of slabs
+      const n = Math.round((x1 - x0) * (y1 - y0) / (560 * k * k));
+      for (let i = 0; i < n; i++) {
+        const x = x0 + rnd() * (x1 - x0), y = y0 + rnd() * (y1 - y0), big = rnd() < 0.1;
+        const s = (big ? 7 + rnd() * 4 : 2.6 + rnd() * 3.4) * k, a = rnd() * 6.28, col = F.chips[Math.floor(rnd() * F.chips.length)];
+        const pts = []; const m = 4 + Math.floor(rnd() * 2);
+        for (let j = 0; j < m; j++) { const t = a + j * 6.283 / m + (rnd() - 0.5) * 0.7, r = s * (0.65 + rnd() * 0.45); pts.push(x + Math.cos(t) * r, y + Math.sin(t) * r); }
+        poly(pts, col);
+      }
+      grid(2.5 * k, F.line);
+    } else if (F.style === 'majolica') {
+      // cream majolica tiles, each painted with a blue four-petal flower round an ochre heart; where four tiles
+      // meet, their painted corners make a little blue rosette
+      grid(2.5 * k, F.line);
+      xs.forEach(x => ys.forEach(y => {
+        const cx = x + T / 2, cy = y + T / 2, d = T * 0.095, pr = T * 0.07;
+        if (cy - d - pr >= y0 && cy - d - pr < y1) {
+          [[0, -d], [d, 0], [0, d], [-d, 0]].forEach(([dx, dy]) => o.push(['c', cx + dx, cy + dy, pr, F.ink]));
+          o.push(['c', cx, cy, T * 0.045, F.dot]);
+          [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([dx, dy]) => {   // little blue leaves between the petals and the tile's edge
+            const lx = cx + dx * T * 0.3, ly = cy + dy * T * 0.3, r = T * 0.035;
+            poly([lx, ly - r * 1.6, lx + r, ly, lx, ly + r * 1.6, lx - r, ly].map((v, i) => i % 2 ? (dx ? v : ly + (v - ly) * 0.8) : v), F.ink);
+          });
+        }
+        if (y - T * 0.1 >= y0 && y < y1) { [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([dx, dy]) => o.push(['c', x + dx * T * 0.055, y + dy * T * 0.055, T * 0.038, F.ink])); o.push(['c', x, y, T * 0.026, F.dot]); }
+      }));
+    } else if (F.style === 'herring') {
+      // plum slate laid in a herringbone: rows of long tiles leaning one way, then the other, each a slightly
+      // different slate
+      const W = 62 * k, h = 31 * k;
+      for (let c = 0, x = x0 - ((x0 % W) + W) % W; x < x1; x += W, c++) {
+        const s = c % 2 ? -1 : 1, off = c % 2 ? h / 2 : 0;
+        for (let y = y0 - W - 2 * h + off, i = 0; y < y1 + h; y += h, i++) {
+          const y2 = y + s * W, pts = [x, y, x + W, y2, x + W, y2 + h, x, y + h];
+          poly(pts, F.planks[Math.floor(rnd() * F.planks.length)]);
+          o.push(['L', [x, y, x + W, y2], 2.2 * k, F.line]);
+        }
+        o.push(['l', x, y0, x, y1, 2.2 * k, F.line]);
+      }
+    } else {
+      grid(2.5 * k, F.line);
+    }
+    // clip the seams too
+    return o.map(q => {
+      if (q[0] !== 'L') return q;
+      const [xa, ya, xb, yb] = q[1];
+      if ((ya < y0 && yb < y0) || (ya > y1 && yb > y1)) return null;
+      const t0 = ya === yb ? 0 : Math.max(0, Math.min(1, ((ya < yb ? y0 : y1) - ya) / (yb - ya))), t1 = ya === yb ? 1 : Math.max(0, Math.min(1, ((ya < yb ? y1 : y0) - ya) / (yb - ya)));
+      return ['l', xa + (xb - xa) * t0, ya + (yb - ya) * t0, xa + (xb - xa) * t1, ya + (yb - ya) * t1, q[2], q[3]];
+    }).filter(Boolean);
+  };
+
+  // The wainscot under the rail, between y0 and y1 (93 tall in the kitchen; k = its height / 93).
+  PIZZA_ART.dadoOps = function (W, x0, x1, y0, y1) {
+    const k = (y1 - y0) / 93, o = [['r', x0, y0, x1 - x0, y1 - y0, W.band]], rnd = seedRnd(31);
+    if (W.dado === 'brick') {
+      // a dado of old red brick under the dusty-rose plaster, like the ovens
+      const rows = 4, rh = (y1 - y0) / rows, bw = 62 * k, g = 3 * k;
+      for (let r = 0; r < rows; r++) for (let x = x0 - (r % 2 ? bw / 2 : 0) - ((x0 % bw) + bw) % bw; x < x1; x += bw)
+        o.push(['r', x + g / 2, y0 + r * rh + g / 2, bw - g, rh - g, W.bricks[Math.floor(rnd() * W.bricks.length)]]);
+    } else if (W.dado === 'panel') {
+      // painted cream panelling with olive mouldings and a little terracotta diamond on each
+      const pw = 96 * k;
+      for (let x = x0 - ((x0 % pw) + pw) % pw; x < x1; x += pw) {
+        o.push(['rr', x + 9 * k, y0 + 11 * k, pw - 18 * k, y1 - y0 - 22 * k, 6 * k, W.tile, 3 * k]);
+        const cx = x + pw / 2, cy = (y0 + y1) / 2, d = 8 * k;
+        o.push(['p', [cx, cy - d, cx + d, cy, cx, cy + d, cx - d, cy], W.dot]);
+      }
+    } else if (W.dado === 'azulejo') {
+      // cream tiles painted blue: a diamond on each, with an ochre dot
+      const TS = 31.33 * k;
+      for (let y = y0, r = 0; y < y1 - 1; y += TS, r++) for (let x = x0 - ((x0 % TS) + TS) % TS, i = 0; x < x1; x += TS, i++) {
+        const cx = x + TS / 2, cy = y + TS / 2, d = TS * 0.36;
+        o.push(['p', [cx, cy - d, cx + d, cy, cx, cy + d, cx - d, cy], W.tile], ['c', cx, cy, TS * 0.11, W.dot]);
+      }
+      for (let y = y0 + TS; y < y1 - 2; y += TS) o.push(['l', x0, y, x1, y, 2 * k, W.line]);
+      for (let x = x0 - ((x0 % TS) + TS) % TS; x < x1; x += TS) o.push(['l', x, y0, x, y1, 2 * k, W.line]);
+    } else if (W.dado === 'glaze') {
+      // square glazed tiles with a glint, like the first wall's terracotta ones
+      const TS = 31.33 * k;
+      for (let y = y0 + TS; y < y1 - 4 * k; y += TS) o.push(['l', x0, y, x1, y, 2.5 * k, W.tile]);
+      for (let x = x0 - ((x0 % TS) + TS) % TS, i = 0; x < x1; x += TS, i++) {
+        o.push(['l', x, y0, x, y1, 2.5 * k, W.tile]);
+        const y = y0 + (i % 3) * TS; o.push(['l', x + 6 * k, y + 7 * k, x + 13 * k, y + 7 * k, 2.5 * k, W.glint]);
+      }
+    }
+    return o;
+  };
+
+  PIZZA_ART.opsSvg = function (ops) {
+    return ops.map(q => {
+      switch (q[0]) {
+        case 'r': return `<rect x="${f(q[1])}" y="${f(q[2])}" width="${f(q[3])}" height="${f(q[4])}" fill="${q[5]}"/>`;
+        case 'p': return `<path d="M${q[1].map(f).join(' ')}Z" fill="${q[2]}"/>`;
+        case 'c': return `<circle cx="${f(q[1])}" cy="${f(q[2])}" r="${f(q[3])}" fill="${q[4]}"/>`;
+        case 'l': return `<path d="M${f(q[1])},${f(q[2])} L${f(q[3])},${f(q[4])}" stroke="${q[6]}" stroke-width="${f(q[5])}" stroke-linecap="round"/>`;
+        case 'rr': return `<rect x="${f(q[1])}" y="${f(q[2])}" width="${f(q[3])}" height="${f(q[4])}" rx="${f(q[5])}" fill="none" stroke="${q[6]}" stroke-width="${f(q[7])}"/>`;
+      }
+      return '';
+    }).join('');
+  };
+
+  // ---------- the trattoria rugs: flat-woven kilims (all ids kept: apricot, dots, hearts, flowers) ----------
+  // a stepped diamond (the kilim's lozenge)
+  const stepD = (cx, cy, rx, ry, n) => {
+    const sx = rx / n, sy = ry / n; let d = `M${f(cx)},${f(cy - ry)}`;
+    for (let i = 0; i < n; i++) d += ` h${f(sx)} v${f(sy)}`;
+    for (let i = 0; i < n; i++) d += ` h${f(-sx)} v${f(sy)}`;
+    for (let i = 0; i < n; i++) d += ` h${f(-sx)} v${f(-sy)}`;
+    for (let i = 0; i < n; i++) d += ` h${f(sx)} v${f(-sy)}`;
+    return d + 'Z';
+  };
+  const dm = (x, y, rx, ry, fill) => `<path d="M${f(x)},${f(y - ry)} L${f(x + rx)},${f(y)} L${f(x)},${f(y + ry)} L${f(x - rx)},${f(y)} Z" fill="${fill}"/>`;
+  const cross = (x, y, r, fill) => `<path d="M${f(x - r / 3)},${f(y - r)} h${f(r * 2 / 3)} v${f(r * 2 / 3)} h${f(r * 2 / 3)} v${f(r * 2 / 3)} h${f(-r * 2 / 3)} v${f(r * 2 / 3)} h${f(-r * 2 / 3)} v${f(-r * 2 / 3)} h${f(-r * 2 / 3)} v${f(-r * 2 / 3)} h${f(r * 2 / 3)} Z" fill="${fill}"/>`;
+  const fringe = (w, h, col) => {
+    let s = '';
+    for (let x = 22; x < w - 18; x += 11) s += `<path d="M${x},2 L${x},14 M${x},${h - 2} L${x},${h - 14}" stroke="${col}" stroke-width="3" stroke-linecap="round"/>`;
+    return s;
+  };
+  // the body of a kilim: fringe, an outlined field, a border band (with a chain of small diamonds) and the field
+  const kilim = (w, h, K, field) => {
+    let s = fringe(w, h, K.fringe) + R(4, 10, w - 8, h - 20, 12, K.border);
+    const b = Math.min(26, h * 0.14);
+    for (let x = 4 + b + 6; x < w - b; x += 20) s += dm(x, 10 + b / 2, 6, Math.min(6, b * 0.32), K.chain) + dm(x, h - 10 - b / 2, 6, Math.min(6, b * 0.32), K.chain);
+    for (let y = 10 + b + 10; y < h - 10 - b; y += 20) s += dm(4 + b / 2, y, Math.min(6, b * 0.32), 6, K.chain) + dm(w - 4 - b / 2, y, Math.min(6, b * 0.32), 6, K.chain);
+    s += `<rect x="${f(4 + b)}" y="${f(10 + b)}" width="${f(w - 8 - 2 * b)}" height="${f(h - 20 - 2 * b)}" rx="6" fill="${K.field}" ${st(2.6)}/>`;
+    return s + field(4 + b, 10 + b, w - 8 - 2 * b, h - 20 - 2 * b);
+  };
+  PIZZA_ART.kilim = function (w, h, style) {
+    if (style === 'dots') {
+      // Terracotta kilim: big stepped lozenges in olive and indigo down a terracotta field, small cream hooks beside
+      return kilim(w, h, { fringe: '#d8c39a', border: '#efe2c2', chain: '#4a5a86', field: '#c46a43' }, (x, y, W, H) => {
+        const n = H > 220 ? 3 : 1; let s = '';
+        for (let i = 0; i < n; i++) {
+          const cy = y + H * (i + 0.5) / n, ry = Math.min(H / n * 0.42, 62), rx = Math.min(W * 0.36, 96);
+          s += `<path d="${stepD(x + W / 2, cy, rx, ry, 4)}" fill="#efe2c2"/>` + `<path d="${stepD(x + W / 2, cy, rx * 0.72, ry * 0.72, 3)}" fill="#8c9a62"/>`
+            + `<path d="${stepD(x + W / 2, cy, rx * 0.4, ry * 0.4, 2)}" fill="#4a5a86"/>` + dm(x + W / 2, cy, rx * 0.12, ry * 0.12, '#efe2c2');
+          [-1, 1].forEach(d => { s += dm(x + W / 2 + d * (rx + 22), cy, 9, Math.min(14, ry * 0.4), '#efe2c2') + dm(x + W / 2 + d * (rx + 22), cy, 4, Math.min(6, ry * 0.18), '#4a5a86'); });
+        }
+        return s;
+      });
+    }
+    if (style === 'hearts') {
+      // Indigo flatweave: an all-over scatter of stepped crosses in ochre and cream on indigo, with a rust border
+      return kilim(w, h, { fringe: '#d8c39a', border: '#b8583a', chain: '#efe2c2', field: '#4d5c8a' }, (x, y, W, H) => {
+        let s = ''; const sx = W / 4, sy = H > 220 ? H / 6 : H / 2;
+        for (let r = 0, cy = y + sy / 2; cy < y + H; cy += sy, r++) for (let i = 0; i < 4; i++) {
+          const cx = x + sx * (i + 0.5) + (r % 2 ? sx / 2 : 0); if (cx > x + W - 10) continue;
+          const rr = Math.min(sx, sy) * 0.3;
+          s += (r + i) % 2 ? cross(cx, cy, rr, '#d9a441') + dm(cx, cy, rr * 0.28, rr * 0.28, '#4d5c8a') : dm(cx, cy, rr * 0.9, rr * 0.9, '#efe2c2') + dm(cx, cy, rr * 0.4, rr * 0.4, '#b8583a');
+        }
+        return s;
+      });
+    }
+    if (style === 'flowers') {
+      // Saffron kilim: big rust eight-point stars (the daisies' grown-up cousins) on saffron, olive border
+      return kilim(w, h, { fringe: '#d8c39a', border: '#8c9a62', chain: '#efe2c2', field: '#dfa94a' }, (x, y, W, H) => {
+        const n = H > 220 ? 3 : 1; let s = '';
+        const star8 = (cx, cy, r, fill) => { let d = ''; for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, rr = i % 2 ? r * 0.62 : r; d += (i ? ' L' : 'M') + f(cx + rr * Math.sin(a)) + ',' + f(cy - rr * Math.cos(a)); } return `<path d="${d}Z" fill="${fill}"/>`; };
+        for (let i = 0; i < n; i++) {
+          const cy = y + H * (i + 0.5) / n, r = Math.min(H / n * 0.4, W * 0.3, 58);
+          s += star8(x + W / 2, cy, r, '#b8583a') + star8(x + W / 2, cy, r * 0.58, '#efe2c2') + `<circle cx="${f(x + W / 2)}" cy="${f(cy)}" r="${f(r * 0.2)}" fill="#4a5a86"/>`;
+          [-1, 1].forEach(d => { s += dm(x + W / 2 + d * W * 0.36, cy, 7, 10, '#4a5a86'); });
+        }
+        return s;
+      });
+    }
+    // apricot -> Woven jute: a natural jute flatweave with a terracotta border and an olive diamond chain
+    return kilim(w, h, { fringe: '#cdb48a', border: '#c46a43', chain: '#efe2c2', field: '#d9bd8f' }, (x, y, W, H) => {
+      let s = `<rect x="${f(x + 12)}" y="${f(y + 12)}" width="${f(W - 24)}" height="${f(H - 24)}" rx="4" fill="none" stroke="#8c9a62" stroke-width="3" stroke-dasharray="10 8"/>`;
+      for (let cy = y + 34, i = 0; cy < y + H - 26; cy += 30, i++) s += dm(x + W / 2, cy, 8, 8, i % 2 ? '#c46a43' : '#8c9a62');
+      return s;
+    });
+  };
+
   // A picture of one decor look for the decor shop's cards: 100 x 100.
   PIZZA_ART.decorSwatch = function (group, look) {
     const put = (s, w, h, k, dx = 0, dy = 0) => `<g transform="translate(${f(50 - w * k / 2 + dx)} ${f(50 - h * k / 2 + dy)}) scale(${k})">${inner(s)}</g>`;
@@ -817,6 +1026,7 @@ const PIZZA_ART = {};
       case 'wall': b = R(10, 10, 80, 80, 14, look.wall, 3.5) + `<rect x="12" y="52" width="76" height="36" rx="0" fill="${look.band}"/>`
         + L('M12,52 L88,52', 3.5) + L('M12,70 L88,70 M36,52 L36,70 M64,70 L64,88', 2.6, look.tile); break;
       case 'rug': b = put(PIZZA_ART.rugStyled(352, 446, look.id), 352, 446, 0.19); break;
+      case 'counter': b = R(8, 26, 84, 40, 6, look.front, 3.5); break;
       case 'cloth': b = R(8, 26, 84, 26, 6, '#9aa982', 3.5) + (look.id === 'none' ? '' : put(PIZZA_ART.cloth(180, look.id), 180, 44, 0.46, 0, 8)); break;
       case 'board': b = put(PIZZA_ART.boardStyled(look.id), 190, 140, 0.48); break;
       case 'sign': b = put(PIZZA_ART.signStyled(true, look.id), 96, 64, 0.95); break;
@@ -939,7 +1149,7 @@ const PIZZA_ART = {};
   // One small corner of the kitchen, 400 x 170, with each group's look in its place (looks: { group: look }).
   // CORNER_VIEW is the part of it each group's swatch card shows. lion: a picture of Lion to stand in it (an svg).
   PIZZA_ART.CORNER_VIEW = {
-    floor: [150, 98, 173, 72], wall: [96, 24, 216, 90], rug: [8, 100, 168, 70], cloth: [262, 70, 138, 58],
+    floor: [150, 98, 173, 72], wall: [96, 24, 216, 90], rug: [8, 100, 168, 70], cloth: [262, 70, 138, 58], counter: [232, 50, 168, 96],
     board: [2, 16, 180, 75], sign: [100, 28, 112, 47], plant: [176, 22, 120, 50], bulbs: [24, 0, 168, 70],
     cups: [270, 34, 130, 54], hat: [174, 14, 152, 86], apron: [178, 66, 144, 100], all: [0, 0, 400, 170],
   };
@@ -952,9 +1162,14 @@ const PIZZA_ART = {};
     s += `<rect x="0" y="86" width="400" height="32" fill="${WL.band || C.wallBand}"/>`;
     s += L('M0,102 L400,102', 2, WL.tile || C.tileLine) + [0, 1].map(r => [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => L(`M${i * 48 + (r ? 24 : 0)},${87 + r * 16} l0,14`, 2, WL.tile || C.tileLine)).join('')).join('');
     s += `<rect x="0" y="80" width="400" height="6" fill="${C.woodLight}"/>` + L('M0,80 L400,80 M0,86 L400,86', 2.4);
+    if (WL.dado) s += PIZZA_ART.opsSvg(PIZZA_ART.dadoOps(WL, 0, 400, 86, 118));
+    s += `<rect x="0" y="80" width="400" height="6" fill="${C.woodLight}"/>` + L('M0,80 L400,80 M0,86 L400,86', 2.4);
+    if (FLk.style) s += PIZZA_ART.opsSvg(PIZZA_ART.floorOps(FLk, 0, 400, 118, 170, 0.45, 48, 150)) + L('M0,118 L400,118', 3);
+    else {
     s += `<rect x="0" y="118" width="400" height="52" fill="${FLk.floor || C.floor}"/>` + L('M0,118 L400,118', 3);
     s += L('M0,150 L400,150', 2, FLk.line || C.floorLine) + [48, 132, 216, 300, 384].map(x => L(`M${x},119 L${x},170`, 2, FLk.line || C.floorLine)).join('');
     s += [48, 216, 384].map(x => P(`M${x},144 L${x + 6},150 L${x},156 L${x - 6},150Z`, FLk.dot || '#eea698', 0)).join('') + P('M132,144 L138,150 L132,156 L126,150Z', FLk.dot || '#eea698', 0) + P('M300,144 L306,150 L300,156 L294,150Z', FLk.dot || '#eea698', 0);
+    }
     // the fairy lights along the top
     const cols = (lk('bulbs').cols) || DECOR.find(g => g.id === 'bulbs').looks[0].cols;
     s += L('M0,6 Q50,20 100,8 Q150,20 200,8 Q250,20 300,8 Q350,20 400,6', 2.4);
@@ -972,7 +1187,9 @@ const PIZZA_ART = {};
     // Lion, for his hat or apron
     if (lion) s += lion.replace(/^<svg([^>]*)>/, (m0, a) => '<svg' + a.replace(/\s(width|height)="[^"]*"/g, '') + ' x="186" y="-2" width="128" height="169">');
     // the counter on the right: its top, its front (with the cloth), the cups and a plate of breadsticks on it
-    s += R(290, 92, 116, 10, 3, C.woodLight, 3) + R(294, 102, 112, 44, 3, '#9aa982', 3) + L('M294,124 L406,124', 2.4, '#848f6a');   // (the counter's sage front, as in the kitchen)
+    const CT = lk('counter');
+    s += R(290, 92, 116, 10, 3, C.woodLight, 3) + R(294, 102, 112, 44, 3, CT.front || '#9aa982', 3) + R(302, 108, 46, 32, 3, 'none', 0, `stroke="${CT.panel || '#848f6a'}" stroke-width="2.4"`) + R(354, 108, 46, 32, 3, 'none', 0, `stroke="${CT.panel || '#848f6a'}" stroke-width="2.4"`)
+      + (CT.vein ? L('M308,132 L326,120 M360,130 L384,116', 1.8, CT.vein) : '');   // (the counter's sage front, as in the kitchen)
     const cl = lk('cloth').id || 'none';
     if (cl !== 'none') s += at(PIZZA_ART.cloth(220, cl), 294, 100, 0.5);
     const cup = lk('cups').cup ? lk('cups') : PIZZA_ART.CUP_LOOK;
