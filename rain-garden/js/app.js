@@ -151,14 +151,14 @@
       `<g class="drift b"><g transform="translate(${(W * 0.52).toFixed(0)} ${-RIM - 55})">${ART.cloud(0, 0, Math.min(60, W * 0.18), COL.cloud, ART.O)}</g></g>`;
   }
   // the garden's far edge (evening, 2026-12-31): the botanical garden's palm house glowing warm in the middle, lamp
-  // posts either side, wisteria trees at the ends, a few fireflies; the rainbow and the win's clouds pass behind it
+  // posts either side, a stone fountain at each end, a few fireflies; the rainbow and the win's clouds pass behind it
   function horizon() {
     layers.far.innerHTML = "";
     if (!SKY) return;
     const W = game.puzzle.C * CELL, y = -RIM + 7, r = ART.rnd(game.puzzle.C * 13 + 5), mid = W / 2;
     const at = (x, yy, k, svg) => `<g transform="translate(${x.toFixed(1)} ${yy.toFixed(1)}) scale(${k})">${svg}</g>`;
     const k = 0.86, half = 80 * k, wx = Math.max(20, mid - half - 66), lx = (wx + 24 + mid - half) / 2;
-    let s = at(wx, y + 4, 1, ART.wisteria(1)) + at(W - wx, y + 4, 1, `<g transform="scale(-1 1)">${ART.wisteria(0.92)}</g>`);
+    let s = at(wx, y - 3, 1.1, ART.fountain()) + at(W - wx, y - 3, 1.1, ART.fountain());
     s += at(lx, y + 2, 1, ART.lampPost()) + at(W - lx, y + 2, 1, ART.lampPost());
     s += at(mid, y, k, ART.palmHouse());
     for (let n = 0, t = 0; n < 4 && t < 40; t++) { const x = 8 + r() * (W - 16); if (Math.abs(x - mid) < half + 6) continue; s += ART.firefly(x, -RIM - 58 - r() * 12, 0.9, r() * 4); n++; }
