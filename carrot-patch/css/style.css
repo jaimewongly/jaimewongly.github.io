@@ -252,31 +252,12 @@ dialog p { margin: 0; line-height: 1.4; }
   .tab { padding: 0 9px; font-size: 14px; }
   .tag { display: none; }
 }
-/* The garden behind the game (js/garden.js, glow-up 2026-12-25): sky, far hills, lawn and the props placed around the bed */
-.garden { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; --horizon: 30vh; }
-.garden svg { display: block; overflow: visible; width: 100%; height: auto; }
-.gd-sky { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--horizon) + 40px);
-  background: linear-gradient(180deg, #d4ecfb 0, #e6f5fd 70%, #f3fae9 100%); }
-.gd-cloud { position: absolute; }
-.gd-cloud svg { width: auto; }
-.gd-far { position: absolute; left: 0; right: 0; top: calc(var(--horizon) - 150px); height: 200px; }
-.gd-far svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 200px; }
-.gd-lawn { position: absolute; left: 0; right: 0; top: calc(var(--horizon) + 48px); bottom: 0; background: #c8e5b1; }
-.gd-p { position: absolute; transform: translateY(-100%); }
-.gd-p-stones { transform: none; overflow: hidden; }
-.gd-p-stones svg { width: 60px; height: 100%; }
-.gd-snug .gd-p-shed, .gd-snug .gd-p-tree, .gd-snug .gd-p-crow, .gd-snug .gd-p-sun { display: none; }   /* no room above a tall bed */
-.gd-bedshadow { position: absolute; height: 30px; border-radius: 50%; background: rgba(80,120,60,.22); }
-.garden .gd-fence { position: absolute; left: 0; bottom: 0; width: 100%; height: 46px; }
-.gd-drift { animation: gd-drift var(--t) linear infinite; animation-delay: var(--d); }
-.gd-p-sun svg, .gd-t1 svg, .gd-t2 svg, .gd-t3 svg, .gd-t4 svg { transform-box: fill-box; transform-origin: 50% 100%; animation: gd-sway 5s ease-in-out infinite; }
-.gd-p-sun svg { animation-duration: 6.5s; }
-@keyframes gd-drift { from { transform: translateX(var(--from)) } to { transform: translateX(var(--to)) } }
-@keyframes gd-sway { 0%,100% { transform: rotate(-3deg) } 50% { transform: rotate(3deg) } }
+/* The garden behind the game by day (js/garden.js, "Cottage veg patch" 2026-12-31): one picture drawn around the bed */
+.garden { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.garden svg { display: block; }
 /* short landscape phones: a lower fence so the board keeps its room */
 @media (max-height: 480px) {
   #app { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
-  .garden .gd-fence { height: 30px; }
 }
 /* (2026-12-23) phones on their side: the cells stay a good size to tap and the whole page scrolls down the patch,
    instead of a window only about one row tall */
