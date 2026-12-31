@@ -103,12 +103,12 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
 @keyframes hop { 40% { transform: translateY(-22%) scale(1.14) rotate(-8deg); } 70% { transform: translateY(2%) scale(.96); } }
 .sbboard .flash rect { fill: rgba(255, 233, 150, .35); stroke: #f2a93a; stroke-width: .09; animation: flash 1.3s ease-in-out 2; pointer-events: none; }
 @keyframes flash { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
-/* the garland's lights on the window frame: each bright centre breathes gently (off under reduced motion) */
-.sbboard .xb { animation: xb 2.4s ease-in-out infinite alternate; }
-@keyframes xb { from { opacity: .3; } to { opacity: 1; } }
 /* the counter bulbs (2026-12-31 c): a line with too many stars blinks its bulb red */
 .sbboard .bulb.over { animation: bulbover 1s steps(2, jump-none) infinite; }
 @keyframes bulbover { 50% { opacity: .35; } }
+/* the twinkle lights across the top of the frame: each bright centre breathes gently (off under reduced motion) */
+.sbboard .tw { animation: sbtw 2.2s ease-in-out infinite alternate; }
+@keyframes sbtw { from { opacity: .25; } to { opacity: 1; } }
 .sbboard .cell.pop .inner { animation: settle .5s cubic-bezier(.3, 1.5, .5, 1); }
 @keyframes settle { 0% { transform: translateY(-40%) rotate(-25deg) scale(.6); opacity: 0; } 55% { opacity: 1; } 100% { transform: none; } }
 .sbboard .cursor { fill: none; stroke: #e8576b; stroke-width: .07; display: none; pointer-events: none; }

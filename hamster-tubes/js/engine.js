@@ -5,6 +5,7 @@
 // A finished board is one tree, with no loops, that joins every tile to the snack bowl.
 // Puzzles are only kept when the solver finds exactly one answer, and when no other turning joins every house
 // to the bowl, even one that leaves tubes over.
+// And only when the tube rules alone settle every tile, with no turning tried out (no guessing, 2026-12-31).
 (function (root) {
   "use strict";
   const DR = [-1, 0, 1, 0], DC = [0, 1, 0, -1];
@@ -87,13 +88,14 @@
       return true;
     }
 
+    let forced = false;   // the rules alone (no trying a turning) settle every tile
     function go(dom) {
       if (sols.length >= limit || gaveUp) return;
       if (++steps > budget) { gaveUp = true; return; }
       if (!propagate(dom)) return;
       let best = -1, bl = 9;
       for (let i = 0; i < N; i++) if (dom[i].length > 1 && dom[i].length < bl) { bl = dom[i].length; best = i; }
-      if (best < 0) { sols.push(dom.map((d) => d[0])); return; }
+      if (best < 0) { if (steps === 1) forced = true; sols.push(dom.map((d) => d[0])); return; }
       for (const m of dom[best]) {
         const nd = dom.slice(); nd[best] = [m];
         go(nd);
@@ -101,7 +103,7 @@
       }
     }
     go(dom0.map((d) => d.slice()));
-    return { count: sols.length, sols, gaveUp, steps };
+    return { count: sols.length, sols, gaveUp, steps, forced };
   }
 
   // ---------- the looser check: every house joined, leftovers allowed ----------
@@ -299,6 +301,7 @@
         const res = solve(n, sol, 2, 60000);
         if (res.gaveUp) break;
         let other;
+        if (res.count === 1 && !res.forced) break;   // one answer, but only by trying turnings out: grow a fresh board (no guessing, 2026-12-31)
         if (res.count === 1) {
           // one full answer; now make sure no other turning joins every house either (with tubes left over),
           // or a player could join all the homes and still be stuck short of the win (Jaime, 2026-12-27)

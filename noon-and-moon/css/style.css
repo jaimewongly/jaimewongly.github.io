@@ -357,3 +357,16 @@ body { overflow-x: clip; }
 .cell.given::before { content: ""; position: absolute; left: 7%; top: 7%; width: max(6px, 17%); aspect-ratio: 1; box-sizing: border-box;
   border-radius: 50%; background: #e0b04a; border: max(1.5px, calc(var(--cell) * .035)) solid var(--outline); pointer-events: none; z-index: 1; }
 .cell.nt::before { opacity: .5; }
+
+/* ---------- one family with the sky (2026-12-31 d) ----------
+   Each pane is a little piece of the sky behind the board: a sun sits in a square of the noon sky's blue, a moon in a
+   square of the night's navy, and an empty pane is warm cream (so it never looks like either). Light blue against
+   navy, plus the two shapes, keeps suns and moons apart even on a 12x12 board. Rule-break pink still wins. */
+.cell { background-color: #fff6e4; }
+.cell.s, .cell.given.s, .cell.dawn.s { background-color: #8ccff4; }
+.cell.m, .cell.given.m, .cell.dawn.m { background-color: #2f3778; }
+.cell.soft:not(.given) { background-color: var(--oops-soft); }
+.cell.err, .cell.given.err { background-color: var(--oops); }
+.cell.m.given { box-shadow: inset 0 0 0 2.5px #c98a52; }
+.cell.m.given.soft { box-shadow: inset 0 0 0 2.5px #c98a52, inset 0 0 0 4.5px #f5b3bc; }
+.cell.m.given.err { box-shadow: inset 0 0 0 2.5px #c98a52, inset 0 0 0 4.5px var(--oops-line); }

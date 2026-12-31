@@ -12,7 +12,7 @@ window.ART = (function () {
   const f1 = (n) => Math.round(n * 10) / 10;
   const WATER = "#5fd3ee", WATER_D = "#2f9fc0", PUDDLE = "#9be6f5";
   // the cave: dark slate tiles with a deeper lip, set in darker rock
-  const BOARD = "#1d2b4c", TILE = "#33466e", TILE_LIP = "#26375c", TILE_FIX = "#2d3f66", TILE_FIX_LIP = "#22325a", TILE_LINE = "#465b8c";
+  const BOARD = "#22325a", TILE = "#3a5386", TILE_LIP = "#2b416c", TILE_FIX = "#34497a", TILE_FIX_LIP = "#283c66", TILE_LINE = "#5470a6";
   const LEAF = "#7cc46a", LEAF_D = "#5ea94f", LEAF_L = "#a6dc8c";
   // the cave flowers' crystal petals and their middles (four colours)
   const PETALS = [["#8fe8f2", "#ffe08a"], ["#f4a6d0", "#fff0c8"], ["#c8b6f2", "#ffe08a"], ["#ffd27a", "#fff3d6"]];
@@ -37,10 +37,15 @@ window.ART = (function () {
   }
   // an empty spot: a dashed "set a piece here" outline, and now and then a crystal chip or a pebble or a drip mark
   function slot(v = 0) {
-    let s = tile(TILE, true) + `<rect x="-34" y="-35" width="68" height="64" rx="10" fill="none" stroke="#5f78ab" stroke-width="2.2" stroke-dasharray="6 7" stroke-linecap="round"/>`;
+    // (2026-12-31: a hollow carved into the stone, in place of the old dashed outline: a darker socket with a shadow
+    // under its top edge and a lit lip along its bottom, so it reads as "a piece sits in here")
+    let s = tile(TILE, true) + `<rect x="-33" y="-34" width="66" height="62" rx="11" fill="#30477a"/>` +
+      `<path d="M-33 -23V-23Q-33 -34 -22 -34H22Q33 -34 33 -23" fill="none" stroke="#24375f" stroke-width="5" stroke-linecap="round"/>` +
+      `<path d="M-27 28H27" stroke="#5d79b0" stroke-width="3" stroke-linecap="round"/>` +
+      `<rect x="-33" y="-34" width="66" height="62" rx="11" fill="none" stroke="#24375f" stroke-width="1.6"/>`;
     const dv = Math.imul(Math.abs(v | 0) + 11, 2654435761) >>> 0;
     // a tiny crystal glint in a corner (lilac or gold, never blue, so it is never read as a drip)
-    if (dv % 5 === 2) { const [x, y] = [[26, -26], [-27, 24], [25, 22], [-26, -25]][(dv >>> 3) % 4]; s += `<path transform="translate(${x} ${y})" d="M0 -7L4 0L0 6L-4 0Z" fill="${(dv >>> 6) % 2 ? "#c8b6f2" : "#ffd27a"}" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>`; }
+    if (dv % 5 === 2) { const [x, y] = [[27, -27], [-27, 25], [27, 24], [-27, -27]][(dv >>> 3) % 4]; s += `<path transform="translate(${x} ${y})" d="M0 -10Q1.6 -1.6 10 0Q1.6 1.6 0 10Q-1.6 1.6 -10 0Q-1.6 -1.6 0 -10Z" fill="${(dv >>> 6) % 2 ? "#c8b6f2" : "#ffd27a"}" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>`; }
     const k = v % 4;
     if (k === 1) { const [x, y] = [[-30, 30], [28, 30], [30, -28]][v % 3]; s += `<ellipse cx="${x}" cy="${y}" rx="5" ry="3.4" fill="#4a5f8f" stroke="#22325a" stroke-width="1.4"/><ellipse cx="${x + 7}" cy="${y + 2}" rx="3" ry="2.2" fill="#4a5f8f" stroke="#22325a" stroke-width="1.2"/>`; }
     else if (k === 3) { const [x, y] = [[26, 30], [-28, -28], [-30, 30]][v % 3]; s += `<path d="M${x - 6} ${y}q6 -4 12 0" fill="none" stroke="#405584" stroke-width="2.4" stroke-linecap="round"/>`; }
@@ -189,60 +194,78 @@ window.ART = (function () {
     }
     return s;
   }
-  // the candle lantern on a flat stone (keep it dry). A warm pool of light on the floor. look: "" | "splash" (put out)
+  // the candle lantern on a flat stone (keep it dry). look: "" | "splash" (put out)
   function lantern(look = "") {
-    const out = look === "splash";
+    // (2026-12-31 round 3: a clearer lantern: a brass carriage lantern with a hanging ring, a peaked cap, glass panes
+    // framed by brass posts and bars, a candle with its flame inside and a stepped base; warm light pools under it)
+    const out = look === "splash", B = "#d9a93e", BD = "#a87a2a", BL = "#f0cf7c";
     let s = ground1();
-    if (!out) s += `<ellipse cx="0" cy="30" rx="34" ry="9" fill="#5f6a7e"/><ellipse cx="0" cy="30" rx="22" ry="5.6" fill="#8a7f6a"/>`;
-    s += `<rect x="-24" y="24" width="48" height="12" rx="5" fill="#7f8db2" ${ol(2.4)}/><path d="M-18 28h10" stroke="#a3b1d4" stroke-width="2.4" stroke-linecap="round"/>`;
-    const d = out ? `translate(4 2) rotate(7)` : "";
-    s += `<g class="lan" transform="${d}">`;
-    // the handle ring, the cap, the glass with the candle in it, the base
-    s += `<path d="M-8 -36Q0 -48 8 -36" fill="none" ${ol(3)}/>`;
-    s += `<path d="M-16 -26L-10 -36H10L16 -26Z" fill="#4a5a80" ${ol(2.4)}/>`;
-    s += `<rect x="-14" y="-26" width="28" height="40" rx="3" fill="${out ? "#c9d2e4" : "#ffe9a8"}" ${ol(2.4)}/>`;
-    s += `<path d="M-14 -6H14M0 -26V14" stroke="#4a5a80" stroke-width="2.6"/>`;
-    s += `<rect x="-5" y="0" width="10" height="13" rx="2" fill="#fffaf3" ${ol(1.6)}/>`;
-    if (out) s += `<path d="M0 -2q-4 -6 0 -10q4 -4 0 -9" fill="none" stroke="#e6eaf2" stroke-width="2.2" stroke-linecap="round"/>`;
-    else s += `<path d="M0 -1C-5 -6 -4 -12 0 -18C4 -12 5 -6 0 -1Z" fill="#ff9a3c" ${ol(1.6)}/><path d="M0 -4C-2 -7 -2 -10 0 -12C2 -10 2 -7 0 -4Z" fill="#ffe08a"/>`;
-    s += `<rect x="-17" y="14" width="34" height="9" rx="3" fill="#4a5a80" ${ol(2.4)}/><path d="M-10 -22l-2 8" stroke="#fff6d8" stroke-width="2.4" stroke-linecap="round"/>`;
+    if (!out) s += `<ellipse cx="0" cy="31" rx="36" ry="9" fill="#6a6478"/><ellipse cx="0" cy="31" rx="24" ry="5.6" fill="#9a8a6e"/>`;
+    s += `<g class="lan" transform="${out ? "translate(4 2) rotate(7)" : ""}">`;
+    // the ring and the cap
+    s += `<circle cx="0" cy="-38.5" r="5" fill="none" stroke="${O}" stroke-width="6"/><circle cx="0" cy="-38.5" r="5" fill="none" stroke="${B}" stroke-width="2.6"/>`;
+    s += `<path d="M-6 -33H6L4 -36H-4Z" fill="${BD}" ${ol(2)}/>`;
+    s += `<path d="M0 -34L-21 -22H21Z" fill="${B}" ${ol(2.6)}/><path d="M0 -34L-21 -22H-6Z" fill="${BL}"/><path d="M0 -34L-21 -22H21Z" fill="none" ${ol(2.6)}/>`;
+    s += `<rect x="-19" y="-23" width="38" height="5" rx="2" fill="${BD}" ${ol(2.2)}/>`;
+    // the glass, lit warm (or dark once the candle is out), the candle and its flame
+    s += `<rect x="-15" y="-18" width="30" height="32" fill="${out ? "#8f9cba" : "#ffe7a3"}" ${ol(2.4)}/>`;
+    if (!out) s += `<rect x="-11" y="-14" width="22" height="24" fill="#fff3c8"/>`;
+    s += `<rect x="-4.5" y="0" width="9" height="14" rx="1.5" fill="#fffaf3" ${ol(1.6)}/><path d="M-4.5 3h9" stroke="#e9dcc4" stroke-width="1.4"/>`;
+    if (out) s += `<path d="M0 -1q-4 -5 0 -9q4 -4 0 -9" fill="none" stroke="#e6eaf2" stroke-width="2.2" stroke-linecap="round"/>`;
+    else s += `<path d="M0 -1C-5.5 -5 -4.5 -11 0 -16C4.5 -11 5.5 -5 0 -1Z" fill="#ff9a3c" ${ol(1.6)}/><path d="M0 -4C-2.2 -6.5 -2 -9 0 -11.5C2 -9 2.2 -6.5 0 -4Z" fill="#ffe08a"/>`;
+    // the brass frame: corner posts, a middle bar across the glass, little rivets
+    s += `<rect x="-19" y="-19" width="6" height="35" rx="2" fill="${B}" ${ol(2.2)}/><rect x="13" y="-19" width="6" height="35" rx="2" fill="${B}" ${ol(2.2)}/>`;
+    s += `<path d="M-13 -2H-5M5 -2H13" stroke="${O}" stroke-width="4.2" stroke-linecap="round"/><path d="M-13 -2H-5M5 -2H13" stroke="${B}" stroke-width="1.8" stroke-linecap="round"/>`;
+    s += `<path d="M-16 -15v26" stroke="${BL}" stroke-width="1.6" stroke-linecap="round"/>`;
+    // the stepped base and its feet
+    s += `<rect x="-20" y="14" width="40" height="7" rx="2" fill="${B}" ${ol(2.4)}/><rect x="-16" y="21" width="32" height="6" rx="2" fill="${BD}" ${ol(2.2)}/>`;
+    s += `<path d="M-14 27v3M14 27v3" stroke="${O}" stroke-width="4" stroke-linecap="round"/>`;
     s += `</g>`;
-    if (out) s += splash(-2, -10);
+    if (out) s += splash(-2, -12);
     return s;
   }
   // Baba, the black bear (Choo-Choo Circuit's conductor, here without his cap), curled up asleep for the winter on a bed
-  // of moss and dry leaves (keep him dry). Lying on his side, head on his paws at the front, round ears, tan snout.
+  // of moss (keep him dry). Round 3 (2026-12-31): drawn for his silhouette at tile size: lying on his front, head low
+  // at the front with a short snout and round ears, a shoulder hump, the back sloping to a round haunch with the back
+  // foot tucked under, a stub of a tail, and both chunky front paws out in front under his chin. A simple face.
   // look: "" asleep | "splash" woken with a start | "awake" (the win: awake and happy)
   function caterpillar(look = "") {
-    const FUR = "#8983aa", FUR_D = "#6f6992", FUR_L = "#a29dbf", SNOUT = "#d2a77c", EAR = "#c9b3cc";
+    const FUR = "#8983aa", FUR_D = "#6f6992", FUR_L = "#a29dbf", SNOUT = "#d2a77c", EAR = "#c9b3cc", PAD = "#5d5779";
     let s = ground1();
-    // the bed: moss with a few dry leaves
-    s += `<path d="M-42 34C-44 24 -30 20 -18 23C-6 18 14 18 26 22C38 20 46 28 42 35Z" fill="#7fae62" ${ol(2.4)}/>`;
-    s += `<path d="M-30 30l6 -3l4 4l-6 2zM24 30l7 -2l2 5l-7 1z" fill="#d79a52" ${ol(1.4)}/><path d="M6 33l6 -4l3 4l-6 2z" fill="#c9773f" ${ol(1.4)}/>`;
-    // the body: a round loaf lying behind, a back leg and a stub of a tail
-    s += `<path d="M-14 26C-26 22 -24 -6 -4 -10C14 -14 38 -6 40 12C42 26 30 30 16 29Z" fill="${FUR}" ${ol(2.6)}/>`;
-    s += `<path d="M2 -6C14 -10 30 -4 34 6" fill="none" stroke="${FUR_L}" stroke-width="4" stroke-linecap="round"/>`;
-    s += `<path d="M16 28C14 18 22 12 30 16C36 20 34 28 28 30Z" fill="${FUR_D}" ${ol(2.2)}/><circle cx="40" cy="6" r="4.4" fill="${FUR}" ${ol(2)}/>`;
-    // the head at the front, resting low; two round ears with pink insides
-    const hx = -20, hy = 8;
-    s += `<circle cx="${hx - 12}" cy="${hy - 14}" r="7.2" fill="${FUR}" ${ol(2.4)}/><circle cx="${hx - 12}" cy="${hy - 14}" r="3.4" fill="${EAR}"/>`;
-    s += `<circle cx="${hx + 9}" cy="${hy - 17}" r="7.2" fill="${FUR}" ${ol(2.4)}/><circle cx="${hx + 9}" cy="${hy - 17}" r="3.4" fill="${EAR}"/>`;
-    s += `<ellipse cx="${hx}" cy="${hy}" rx="19" ry="17" fill="${FUR}" ${ol(2.6)}/>`;
-    s += `<ellipse cx="${hx - 2}" cy="${hy + 8}" rx="9.5" ry="7" fill="${SNOUT}" ${ol(2)}/><path d="M${hx - 6} ${hy + 4}Q${hx - 2} ${hy + 1} ${hx + 2} ${hy + 4}Q${hx} ${hy + 8} ${hx - 2} ${hy + 8}Q${hx - 4} ${hy + 8} ${hx - 6} ${hy + 4}Z" fill="#4a3a44"/>`;
-    s += `<ellipse cx="${hx - 13}" cy="${hy + 6}" rx="3.6" ry="2.3" fill="#ffb0c0"/><ellipse cx="${hx + 10}" cy="${hy + 5}" rx="3.6" ry="2.3" fill="#ffb0c0"/>`;
-    // a front paw tucked under the chin
-    s += `<ellipse cx="${hx + 12}" cy="${hy + 17}" rx="10" ry="6.4" fill="${FUR}" ${ol(2.4)}/><path d="M${hx + 8} ${hy + 19}v3M${hx + 13} ${hy + 19}v3" stroke="${FUR_D}" stroke-width="1.8" stroke-linecap="round"/>`;
+    s += `<path d="M-44 36C-46 26 -32 22 -18 24C-6 20 14 20 28 22C40 21 47 28 43 36Z" fill="#7fae62" ${ol(2.4)}/>`;
+    s += `<path d="M-30 33l7 -3l4 4l-7 2zM30 33l7 -2l2 5l-7 1z" fill="#d79a52" ${ol(1.4)}/>`;
+    s += `<g transform="translate(3 -1)">`;
+    // the haunch and the back foot tucked under it
+    s += `<path d="M10 28C6 14 14 2 26 4C38 6 44 18 40 28Z" fill="${FUR_D}" ${ol(2.4)}/>`;
+    s += `<path d="M22 30C20 24 26 22 34 23C40 24 42 29 38 31H24Z" fill="${FUR}" ${ol(2.2)}/>`;
+    // the body: a shoulder hump behind the head, the back sloping down to the rump
+    s += `<path d="M-22 28C-26 12 -16 -8 -2 -13C8 -16 18 -12 26 -6C34 0 41 8 41 18C41 25 38 29 32 29Z" fill="${FUR}" ${ol(2.6)}/>`;
+    s += `<path d="M-12 -6C-6 -11 4 -13 12 -11" fill="none" stroke="${FUR_L}" stroke-width="4" stroke-linecap="round"/>`;
+    s += `<path d="M24 26C20 18 22 10 30 6" fill="none" stroke="${FUR_D}" stroke-width="2.6" stroke-linecap="round"/>`;
+    s += `<circle cx="42" cy="12" r="4" fill="${FUR}" ${ol(2)}/>`;
+    // the two front paws out in front, chunky, toes to the front
+    const paw = (x, y, c) => `<path d="M${x - 12} ${y + 4}C${x - 13} ${y - 3} ${x - 6} ${y - 6} ${x + 3} ${y - 5}C${x + 10} ${y - 4} ${x + 12} ${y + 1} ${x + 10} ${y + 5}Z" fill="${c}" ${ol(2.2)}/>` +
+      `<path d="M${x - 9} ${y + 4.6}v-2.6M${x - 5} ${y + 4.8}v-3M${x - 1} ${y + 4.8}v-2.6" stroke="${PAD}" stroke-width="1.6" stroke-linecap="round"/>`;
+    s += paw(-12, 27, FUR_D) + paw(-26, 29, FUR);
+    // the head at the front, low on the paws: round, with two round ears and a short snout
+    const hx = -24, hy = 8;
+    s += `<circle cx="${hx + 9}" cy="${hy - 12}" r="5.6" fill="${FUR_D}" ${ol(2.2)}/>`;
+    s += `<circle cx="${hx - 4}" cy="${hy - 13}" r="6.4" fill="${FUR}" ${ol(2.4)}/><circle cx="${hx - 4}" cy="${hy - 13}" r="3" fill="${EAR}"/>`;
+    s += `<ellipse cx="${hx}" cy="${hy}" rx="15" ry="13.5" fill="${FUR}" ${ol(2.6)}/>`;
+    s += `<path d="M${hx - 13} ${hy + 4}C${hx - 18} ${hy + 4} ${hx - 21} ${hy + 8} ${hx - 19} ${hy + 12}C${hx - 16} ${hy + 15} ${hx - 8} ${hy + 15} ${hx - 4} ${hy + 12}Z" fill="${SNOUT}" ${ol(2.2)}/>`;
+    s += `<ellipse cx="${hx - 19}" cy="${hy + 7.5}" rx="3" ry="2.4" fill="#4a3a44"/>`;
     if (look === "splash") {
-      s += `<ellipse cx="${hx - 7}" cy="${hy - 4}" rx="3.4" ry="4.6" fill="#fffaf2" ${ol(1.6)}/><ellipse cx="${hx + 5}" cy="${hy - 4}" rx="3.4" ry="4.6" fill="#fffaf2" ${ol(1.6)}/>`;
-      s += `<circle cx="${hx - 7}" cy="${hy - 3.4}" r="1.7" fill="#4a2f1c"/><circle cx="${hx + 5}" cy="${hy - 3.4}" r="1.7" fill="#4a2f1c"/>`;
-      s += splash(hx - 2, hy - 18);
+      s += `<circle cx="${hx - 4}" cy="${hy - 2}" r="3.6" fill="#fffaf2" ${ol(1.6)}/><circle cx="${hx - 4.6}" cy="${hy - 1.6}" r="1.6" fill="#4a2f1c"/>`;
+      s += splash(hx + 2, hy - 20);
     } else if (look === "awake") {
-      s += `<ellipse cx="${hx - 7}" cy="${hy - 3}" rx="2.4" ry="3.6" fill="#4a2f1c"/><ellipse cx="${hx + 5}" cy="${hy - 3}" rx="2.4" ry="3.6" fill="#4a2f1c"/>`;
-      s += `<path d="M${hx - 5} ${hy + 13}Q${hx - 2} ${hy + 16} ${hx + 1} ${hy + 13}" fill="none" stroke="#4a2f1c" stroke-width="1.8" stroke-linecap="round"/>`;
-    } else {   // asleep: closed eyes, and a little "z" drifting up
-      s += `<path d="M${hx - 11} ${hy - 4}Q${hx - 7} ${hy - 1} ${hx - 3} ${hy - 4}M${hx + 1} ${hy - 4}Q${hx + 5} ${hy - 1} ${hx + 9} ${hy - 4}" fill="none" stroke="#4a2f1c" stroke-width="2.2" stroke-linecap="round"/>`;
-      s += `<g class="zz"><path d="M${hx + 22} ${hy - 32}h7l-7 7h7" fill="none" stroke="#e6eaf6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+      s += `<ellipse cx="${hx - 4}" cy="${hy - 2}" rx="2.2" ry="3" fill="#4a2f1c"/><path d="M${hx - 14} ${hy + 13}q3 2 6 0" fill="none" stroke="#4a2f1c" stroke-width="1.6" stroke-linecap="round"/>`;
+      s += `<ellipse cx="${hx + 4}" cy="${hy + 4}" rx="3.2" ry="2" fill="#ffb0c0"/>`;
+    } else {
+      s += `<path d="M${hx - 8} ${hy - 2}Q${hx - 4} ${hy + 1.4} ${hx} ${hy - 2}" fill="none" stroke="#4a2f1c" stroke-width="2.2" stroke-linecap="round"/>`;
+      s += `<ellipse cx="${hx + 4}" cy="${hy + 4}" rx="3.2" ry="2" fill="#ffb0c0"/>`;
     }
+    s += `</g>`;
+    if (!look) s += `<g class="zz"><path d="M-2 -40h7l-7 7h7M8 -30h5l-5 5h5" fill="none" stroke="#e6eaf6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
     return s;
   }
   // splash drops flying up off something that got wet
@@ -298,11 +321,11 @@ window.ART = (function () {
     const W = p.w * U, H = p.h * U, r = rngOf((p.seed | 0) + 17);
     let s = pond(p);
     s += `<rect x="-8" y="-8" width="${W + 16}" height="${H + 16}" rx="18" fill="${BOARD}" ${ol(3)}/>`;
-    for (let y = 1; y < p.h; y++) for (let x = 1; x < p.w; x++) if (r() < 0.5) s += `<circle cx="${x * U + (r() - 0.5) * 3}" cy="${y * U + (r() - 0.5) * 3}" r="2.6" fill="#2e3f66"/>`;
+    for (let y = 1; y < p.h; y++) for (let x = 1; x < p.w; x++) if (r() < 0.5) s += `<circle cx="${x * U + (r() - 0.5) * 3}" cy="${y * U + (r() - 0.5) * 3}" r="2.6" fill="#30477a"/>`;
     s += stones(W, H, r);
     return s;
   }
-  const STONE = [["#56688f", "#6f82ab"], ["#4d5f87", "#6578a2"], ["#5c6e96", "#7588b0"]];
+  const STONE = [["#6f86b6", "#8ea3cf"], ["#667db0", "#8399c8"], ["#7890bf", "#97abd6"]];
   // a frame of rough cave stones laid along the board's edge, a square stone at each corner, crystals between a few
   function stones(W, H, r) {
     const A = -19, B = 0, th = B - A;
@@ -313,7 +336,7 @@ window.ART = (function () {
       let q = `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="6" fill="${c}" ${ol(2.4)}/>`;
       q += hor ? `<path d="M${f1(x + 5)} ${f1(y + 4)}H${f1(x + w * 0.55)}" stroke="${l}" stroke-width="2.6" stroke-linecap="round"/>`
         : `<path d="M${f1(x + 4)} ${f1(y + 5)}V${f1(y + h * 0.55)}" stroke="${l}" stroke-width="2.6" stroke-linecap="round"/>`;
-      if (k % 4 === 1) q += hor ? `<circle cx="${f1(x + w * 0.78)}" cy="${f1(y + h * 0.6)}" r="1.6" fill="#3e4f78"/>` : `<circle cx="${f1(x + w * 0.6)}" cy="${f1(y + h * 0.75)}" r="1.6" fill="#3e4f78"/>`;
+      if (k % 4 === 1) q += hor ? `<circle cx="${f1(x + w * 0.78)}" cy="${f1(y + h * 0.6)}" r="1.6" fill="#4f6493"/>` : `<circle cx="${f1(x + w * 0.6)}" cy="${f1(y + h * 0.75)}" r="1.6" fill="#3e4f78"/>`;
       return q;
     };
     const run = (from, to, place) => {
@@ -337,16 +360,40 @@ window.ART = (function () {
     return s;
   }
   // the underground pool: still teal water with ripples, a few flat stones and pale crystals standing at each end
+  // a cluster of three cut crystals on a rock at the pool's end (m: 1 leans right, -1 left): each a six-sided prism
+  // with a pointed top, its left faces lit and its right faces in shade, standing in a little rock base
+  const CRYS = [["#8fe8f2", "#c9f5fa", "#5fbfd6"], ["#c8b6f2", "#e6dcfa", "#9f8ad6"], ["#f4a6d0", "#fbd2e8", "#d67fae"]];
+  function crystal(x, y, hh, wd, rot, c) {
+    const [b, l, d] = c, t = -hh, s = -hh + wd * 1.1;
+    return `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${rot})">` +
+      `<path d="M${-wd} 0V${f1(s)}L0 ${t}L${wd} ${f1(s)}V0Z" fill="${b}" ${ol(2)}/>` +
+      `<path d="M${-wd} 0V${f1(s)}L0 ${t}L${f1(-wd * 0.25)} ${f1(s + 2)}V0Z" fill="${l}"/>` +
+      `<path d="M${wd} 0V${f1(s)}L0 ${t}L${f1(wd * 0.35)} ${f1(s + 3)}V0Z" fill="${d}"/>` +
+      `<path d="M${f1(-wd * 0.25)} ${f1(s + 2)}L0 ${t}L${f1(wd * 0.35)} ${f1(s + 3)}" fill="none" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/>` +
+      `<path d="M${f1(-wd * 0.6)} ${f1(s + 4)}V${f1(-3)}" stroke="#fffaf3" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>` +
+      `<path d="M${-wd} 0V${f1(s)}L0 ${t}L${wd} ${f1(s)}V0Z" fill="none" ${ol(2)}/></g>`;
+  }
+  function crystals(x, y, m, k = 1.45) { return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${k}) translate(${f1(-x)} ${f1(-y)})">${crystals0(x, y, m)}</g>`; }
+  function crystals0(x, y, m) {
+    let s = crystal(x - m * 9, y - 3, 17, 5, -m * 18, CRYS[1]) + crystal(x + m * 10, y - 3, 14, 4.5, m * 22, CRYS[2]) + crystal(x, y - 4, 26, 6.5, m * 4, CRYS[0]);
+    s += `<path d="M${f1(x - 18)} ${f1(y + 1)}Q${f1(x - 16)} ${f1(y - 8)} ${f1(x - 6)} ${f1(y - 6)}Q${x} ${f1(y - 10)} ${f1(x + 7)} ${f1(y - 6)}Q${f1(x + 17)} ${f1(y - 7)} ${f1(x + 18)} ${f1(y + 1)}Z" fill="#6f86b6" ${ol(2.2)}/>`;
+    return s + `<path d="M${f1(x - 12)} ${f1(y - 4)}q5 -3 10 -1" fill="none" stroke="#97abd6" stroke-width="2" stroke-linecap="round"/>`;
+  }
   function pond(p) {
     const W = p.w * U, H = p.h * U, y = H + 12, h = POND - 4;
-    let s = `<path d="M-6 ${y + 8}C${W * 0.2} ${y} ${W * 0.35} ${y + 10} ${W / 2} ${y + 6}C${W * 0.65} ${y + 2} ${W * 0.8} ${y + 10} ${W + 6} ${y + 6}V${y + h - 8}Q${W + 6} ${y + h} ${W - 4} ${y + h}H4Q-6 ${y + h} -6 ${y + h - 8}Z" fill="#2f8fa8" ${ol(3)}/>`;
+    // (2026-12-31: a proper stone basin sunk in the cave floor: a rim of lit stones with rounded corners, the water
+    // inside it, a paler band where the light catches its surface)
+    const yb = y + h + 4, ri = 8;
+    let s = `<path d="M-19 ${y - 12}H${W + 19}V${yb - 20}Q${W + 19} ${yb} ${W - 1} ${yb}H-1Q-19 ${yb} -19 ${yb - 20}Z" fill="#6f86b6" ${ol(3)}/>`;
+    for (let x = 30; x < W; x += 58) s += `<path d="M${x} ${yb - ri}V${yb}" stroke="#55699a" stroke-width="2"/>`;
+    s += `<path d="M-19 ${yb - 14}V${y + 4}M${W + 19} ${yb - 14}V${y + 4}" stroke="#8ea3cf" stroke-width="3" stroke-linecap="round" opacity="0"/>`;
+    s += `<path d="M${-19 + ri} ${y - 12}H${W + 19 - ri}V${yb - ri - 14}Q${W + 19 - ri} ${yb - ri} ${W + 5 - ri} ${yb - ri}H${-5 + ri}Q${-19 + ri} ${yb - ri} ${-19 + ri} ${yb - ri - 14}Z" fill="#2f8fa8" ${ol(2.4)}/>`;
+    s += `<rect x="${-19 + ri + 2}" y="${y + 2}" width="${W + 38 - 2 * ri - 4}" height="7" rx="3.5" fill="#46aac2"/>`;
+    s += `<path d="M${-12} ${yb - 3}H${W * 0.3}M${W * 0.55} ${yb - 3}H${W + 10}" stroke="#8ea3cf" stroke-width="2.4" stroke-linecap="round"/>`;
     for (let k = 0; k < p.w; k++) s += `<path class="ripple" d="M${k * U + 32} ${y + 26}q9 -5 18 0" fill="none" stroke="#7fd8ea" stroke-width="3" stroke-linecap="round"/>`;
     // flat stepping stones in the water
-    [[W * 0.26, y + 34, 15], [W * 0.55, y + 38, 11], [W * 0.78, y + 33, 13]].forEach(([x, py, rr]) => { s += `<ellipse cx="${f1(x)}" cy="${f1(py)}" rx="${rr}" ry="${f1(rr * 0.45)}" fill="#6f7fa6" ${ol(2.2)}/><path d="M${f1(x - rr * 0.5)} ${f1(py - 1)}h${f1(rr * 0.5)}" stroke="#8d9cc2" stroke-width="2.2" stroke-linecap="round"/>`; });
-    // a cluster of crystals at each end
-    const cluster = (x, m) => [[0, 22, "#8fe8f2"], [m * 8, 15, "#c8b6f2"], [m * -7, 12, "#f4a6d0"]].map(([dx, hh, c]) =>
-      `<path d="M${f1(x + dx - 5)} ${y + h - 6}L${f1(x + dx - 4)} ${y + h - 6 - hh}L${f1(x + dx)} ${y + h - 12 - hh}L${f1(x + dx + 4)} ${y + h - 6 - hh}L${f1(x + dx + 5)} ${y + h - 6}Z" fill="${c}" ${ol(2)}/>`).join("");
-    s += cluster(16, 1) + cluster(W - 16, -1);
+    [[W * 0.28, y + 32, 15], [W * 0.52, y + 38, 11], [W * 0.74, y + 31, 13]].forEach(([x, py, rr]) => { s += `<ellipse cx="${f1(x)}" cy="${f1(py)}" rx="${rr}" ry="${f1(rr * 0.45)}" fill="#6f7fa6" ${ol(2.2)}/><path d="M${f1(x - rr * 0.5)} ${f1(py - 1)}h${f1(rr * 0.5)}" stroke="#8d9cc2" stroke-width="2.2" stroke-linecap="round"/>`; });
+    s += crystals(24, yb - ri - 4, 1) + crystals(W - 24, yb - ri - 4, -1);
     return s;
   }
 

@@ -86,10 +86,11 @@
     return cand;
   }
   // level-1 logic until nothing changes; returns false on a contradiction
-  function propagate(G, cand) {
+  // `rounds` stops early (a quick look ahead for level 2)
+  function propagate(G, cand, rounds = 1000) {
     const { n, D, mir, cores, nb } = G;
     const seen = new Uint8Array(n), stack = [];
-    for (let guard = 0; guard < 1000; guard++) {
+    for (let guard = 0; guard < rounds; guard++) {
       let ch = false;
       for (let i = 0; i < n; i++) {
         let cnt = 0, last = -1;
@@ -158,7 +159,10 @@
     for (let i = 0; i < n; i++) { let c = 0; for (let d = 0; d < D; d++) c += cand[i * D + d]; if (c !== 1) return false; }
     return true;
   };
-  // level 2: "if this cell joined that galaxy, something breaks", so it can't
+  // level 2: "if this cell joined that galaxy, something right beside it breaks", so it can't. (2026-12-31, no
+  // guessing: this used to follow the whole board to a contradiction, which is trial and error; now it only looks
+  // PEEK quick rounds ahead, the kind of local check a person sees at a glance.)
+  const PEEK = 2;
   function tryOut(G, cand) {
     const { n, D } = G;
     for (let i = 0; i < n; i++) {
@@ -169,7 +173,7 @@
         if (!cand[i * D + d]) continue;
         const t = cand.slice();
         for (let e = 0; e < D; e++) if (e !== d) t[i * D + e] = 0;
-        if (!propagate(G, t)) { cand[i * D + d] = 0; return true; }
+        if (!propagate(G, t, PEEK)) { cand[i * D + d] = 0; return true; }
       }
     }
     return false;
