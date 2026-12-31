@@ -189,6 +189,18 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     width: min(calc(100dvh - 190px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), calc(100vw - 600px), 820px); }
   .controls { margin-top: 10px; }
 }
+/* iPad sweep (2026-12-31). Upright: the whole stack sits centred top to bottom with the board a little bigger, so no
+   plain wallpaper is left under it. On its side: the title and controls as one block centred beside the board. */
+@media (min-width: 700px) and (min-height: 1000px) and (orientation: portrait) {
+  #app { justify-content: center; }
+  .board-wrap { width: min(calc(100vw - 64px), 820px, calc(100dvh - 470px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); }
+}
+@media (min-width: 1000px) and (min-height: 700px) and (orientation: landscape) {
+  #app { grid-template-columns: 450px auto; grid-template-rows: 1fr auto auto auto auto auto 1fr; }
+  #app > .hf { grid-column: 1; grid-row: 2; }
+  #app > .pm-row { grid-row: 3; } #app > .hs-strip { grid-row: 4; } #app > .controls { grid-row: 5; } #app > .hint { grid-row: 6; }
+  .board-wrap { grid-row: 1 / -1; width: min(calc(100dvh - 64px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), calc(100vw - 580px), 860px); }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

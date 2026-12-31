@@ -193,3 +193,21 @@ body:has(#skip:not([hidden])) .legend { visibility: hidden; }   /* the Tap to sk
 @media (max-width: 359px) { .k.go { font-size: 13px; } }
 /* iPad: the cards grow with the big board, so they don't look lost on it */
 @media (min-width: 760px) and (min-height: 900px) { .card { zoom: 1.3; } }
+/* an iPad held sideways (2026-12-31, like Word Square and Dim Sums): the honeycomb fills the height on the left, the word
+   length, how tricky, the message and the keys stand in a column on the right. Phones never reach this. */
+@media (min-width: 1000px) and (min-aspect-ratio: 5/4) and (min-height: 700px) {
+  #game { max-width: 1280px; display: grid; grid-template-columns: minmax(0, 1fr) 590px; grid-template-rows: 1fr auto auto auto auto auto 1fr;
+    column-gap: 28px; padding: 0 24px max(14px, env(safe-area-inset-bottom)); }
+  #game > .board-wrap { grid-column: 1; grid-row: 1 / -1; margin: 4px 0 0; }
+  #game > .top { grid-column: 2; grid-row: 2; margin: 0 0 14px; }
+  #game > .msg-slot { grid-column: 2; grid-row: 3; height: 34px; margin-bottom: 8px; }
+  #game > .kb { grid-column: 2; grid-row: 4; --kw: 52px; --kh: 60px; }
+  #game > .legend { grid-column: 2; grid-row: 5; }
+  #game > .after { grid-column: 2; grid-row: 6; }
+  .msg { font-size: 17px; }
+  .k { font-size: 22px; }
+  .chip { min-height: 46px; font-size: 18px; }
+  .top { grid-template-columns: minmax(0, 1fr) 140px; }
+  .home-skep { width: 116px; }
+  .legend { font-size: 16px; }
+}

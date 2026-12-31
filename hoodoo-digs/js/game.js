@@ -53,7 +53,23 @@
     $("sites").innerHTML = F.SITES.map((x) => `<button class="site" data-s="${x.id}"><span class="site-art">${A.site(x.id)}</span><span class="site-txt"><b>${esc(x.name)}</b><span>${esc(x.line)}</span></span></button>`).join("");
     const c = F.collection();
     $("caseBtn").innerHTML = `<span class="cb-ic">${A.find("ammonite")}</span><span>Your finds <small>${c.count.found} of ${c.count.total}</small>${S.fresh.length ? '<b class="new-dot">New!</b>' : ""}</span>`;
+    padDig();
   }
+  // iPad: the ground under the menu becomes a badlands dig (art.js digScene: the striped ledge, the dig tent, the
+  // hoodoos, a dig square, a sieve, the wheelbarrow and a crate of finds). Only on the menu; phones keep the plain
+  // sandy ground (iPad wave 1, 2026-12-31).
+  const PAD = window.matchMedia("(min-width: 700px) and (min-height: 700px)");
+  function padDig() {
+    const de = document.documentElement, W = de.clientWidth, H = de.clientHeight, land = W > H;
+    const on = !$("menu").hidden;   // phones too since the phone menus pass (the scene needs room: none on a sideways phone)
+    document.body.classList.toggle("hd-pad", on && PAD.matches); document.body.classList.toggle("hd-pad-l", on && PAD.matches && land);
+    let sc = $("padDig");
+    if (!on) { if (sc) sc.innerHTML = ""; return; }
+    if (!sc) { sc = document.createElement("div"); sc.id = "padDig"; sc.setAttribute("aria-hidden", "true"); $("sky").after(sc); }
+    const foot = $("caseBtn").getBoundingClientRect(), box = $("sites").getBoundingClientRect();
+    sc.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${A.digScene(W, H, foot.bottom + 14, { land, left: box.left - 10, right: box.right + 10 })}</svg>`;
+  }
+  addEventListener("resize", () => { if (!$("menu").hidden) padDig(); });
   $("sizeChips").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (!b) return; S.size = b.dataset.v; save(); drawMenu(); SND.pick(); });
   $("sites").addEventListener("click", (e) => { const b = e.target.closest(".site"); if (!b) return; S.site = b.dataset.s; SND.pick(); startDig(); });
   $("contBtn").addEventListener("click", () => { if (S.dig) openDig(); });
@@ -102,7 +118,7 @@
     token++; busy = false;
     closeEnd(); hideWin(); closeClean(true);
     setSky(G.site);
-    $("menu").hidden = true; $("case").hidden = true; $("game").hidden = false;
+    $("menu").hidden = true; $("case").hidden = true; $("game").hidden = false; padDig();
     $("board").style.setProperty("--cols", G.cols); $("board").style.setProperty("--rows", G.rows);
     $("board").classList.remove("tumbling", "rubble"); $("meter").classList.remove("tipped");
     drawTools(); render(); drawMeter(); drawTray();
@@ -483,7 +499,7 @@
     $("caseBody").innerHTML = h;
     S.fresh = []; save();
     $("caseBack2").textContent = caseFrom === "game" ? "Back to the dig" : caseFrom === "done" ? "Dig again" : "Back to the menu";
-    $("menu").hidden = true; $("game").hidden = true; $("case").hidden = false; window.scrollTo(0, 0);
+    $("menu").hidden = true; $("game").hidden = true; $("case").hidden = false; padDig(); window.scrollTo(0, 0);
   }
   $("caseBtn").addEventListener("click", openCase);
   $("findsBtn").addEventListener("click", () => { if (!busy) openCase(); });

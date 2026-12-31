@@ -776,5 +776,91 @@ window.FOSSIL_ART = (() => {
   const favicon = () => "data:image/svg+xml," + encodeURIComponent(find("ammonite").replace("<svg ", '<svg width="64" height="64" '));
   // a little dust puff for hits
   const dust = (c) => `<svg viewBox="-12 -12 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M-9 3C-11 -2 -6 -6 -2 -4C0 -9 8 -8 8 -2C12 -1 11 6 6 6H-6C-8 6 -9 5 -9 3Z" fill="${c || "#f3e3c4"}" ${ol(1.4)}/></svg>`;
-  return { find, piece: pieceInner, skeleton, skelBox, box, wall, tool, site, badlands, backdrop, brush, meterHoodoo, pebble, boneIcon, chatter, hoodooOne, hoodooCluster, ornament, favicon, dust, SITE, DINO, GEO, ITEMS };
+  // ---------------------------------------------------------------- the iPad dig scene (iPad wave 1, 2026-12-31)
+  // On an iPad the empty ground under the menu becomes a real badlands dig, drawn in screen px: a striped rock ledge
+  // (the same bands as the hoodoos) with a canvas dig tent on top, the game's own hoodoos standing on it, and on the
+  // dig floor in front a roped-off dig square with an ammonite showing, a sieve, the hammer and brush, a
+  // wheelbarrow and a crate of finds on a lower step. Sideways, tall hoodoo towers stand either side of the menu.
+  // top: the menu's foot (nothing is drawn above it except the side towers); o: { land, left, right }.
+  function digScene(W, H, top, o = {}) {
+    const P = window.HOUSE_PROPS, land = !!o.land, R = H - top, cols = HOODOO_COLS, LW2 = 2.5;
+    if (R < (W < 700 ? 110 : 150)) return "";
+    let s = "";
+    const put = (svg, x, y, w, h) => svg.replace("<svg ", `<svg x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" `);
+    const yA = top + R * (land ? 0.3 : 0.36), yB = top + R * (land ? 0.54 : 0.6);   // the ledge's top, the dig floor
+    // sideways: tall towers either side of the menu, standing on the dig floor
+    if (land) {
+      const big = Math.min(330, yB - 70);
+      if (o.left > 150) s += hoodooCluster(Math.min(110, o.left * 0.5), yB + 6, big, 44, cols, LW2, false);
+      if (W - o.right > 150) s += hoodooCluster(W - Math.min(110, (W - o.right) * 0.5), yB + 6, big * 0.86, 42, cols, LW2, true);
+    }
+    // the ledge: a gently stepped top edge, its face in the hoodoos' bands
+    const ledge = `M-4 ${f(yA + 8)}L${f(W * 0.16)} ${f(yA + 4)}L${f(W * 0.2)} ${f(yA - 6)}L${f(W * 0.46)} ${f(yA - 10)}L${f(W * 0.52)} ${f(yA)}L${f(W * 0.78)} ${f(yA - 4)}L${f(W * 0.83)} ${f(yA + 6)}L${W + 4} ${f(yA + 2)}V${f(yB + 4)}H-4Z`;
+    const id = "fdl" + (++uid), face = yB - yA, bands = [[0.12, 0.1, cols[1]], [0.3, 0.07, cols[2]], [0.45, 0.1, "#e08f62"], [0.62, 0.07, cols[2]], [0.76, 0.1, cols[1]]];
+    s += `<clipPath id="${id}"><path d="${ledge}"/></clipPath><path d="${ledge}" fill="${cols[0]}"/><g clip-path="url(#${id})">` +
+      bands.map(([t, h, c], i) => `<path d="M-4 ${f(yA + face * t)}Q${f(W * 0.5)} ${f(yA + face * t + (i % 2 ? 5 : -5))} ${W + 4} ${f(yA + face * t)}V${f(yA + face * (t + h))}Q${f(W * 0.5)} ${f(yA + face * (t + h) + (i % 2 ? 5 : -5))} -4 ${f(yA + face * (t + h))}Z" fill="${c}"/>`).join("") +
+      `</g><path d="${ledge}" fill="none" ${ol(LW2)}/>`;
+    // upright: the game's hoodoos standing on the ledge at both ends, no taller than the room under the menu
+    if (!land) {
+      const hh = Math.min(R * 0.42, yA - top - 4);
+      if (hh > (W < 700 ? 40 : 70)) s += hoodooCluster(W * 0.1, yA + 6, hh, Math.max(18, hh * 0.17), cols, LW2, false) + hoodooOne(W * 0.92, yA + 4, hh * 0.72, Math.max(16, hh * 0.15), cols, LW2, { v: 2 });
+    }
+    // the canvas dig tent on the ledge: an A-frame with its door flap tied back, a pole and a little pennant
+    {
+      const th = Math.min(land ? 92 : 150, yA - top - 6), tw = th * 1.5, tx = W * (land ? 0.36 : 0.33), tb = yA - 8;
+      if (th > 50) {
+        s += `<path d="M${f(tx - tw / 2 - th * 0.12)} ${f(tb)}L${f(tx + th * 0.05)} ${f(tb - th * 0.98)}" ${ink(O, 2)}/><path d="M${f(tx + tw / 2 + th * 0.12)} ${f(tb)}L${f(tx + th * 0.05)} ${f(tb - th * 0.98)}" ${ink(O, 2)}/>`;
+        s += `<path d="M${f(tx - tw / 2)} ${f(tb)}L${f(tx)} ${f(tb - th * 0.92)}L${f(tx + tw / 2)} ${f(tb)}Z" fill="#f4e6cf" ${ol(LW2)}/>`;
+        s += `<path d="M${f(tx - tw * 0.04)} ${f(tb - th * 0.84)}L${f(tx - tw / 2 + tw * 0.08)} ${f(tb)}H${f(tx + tw * 0.32)}L${f(tx + tw * 0.04)} ${f(tb - th * 0.84)}Z" fill="#e3cfae"/>`;
+        s += `<path d="M${f(tx - tw * 0.2)} ${f(tb)}L${f(tx)} ${f(tb - th * 0.62)}L${f(tx + tw * 0.2)} ${f(tb)}Z" fill="#8f6a52" ${ol(2)}/>`;
+        s += `<path d="M${f(tx + tw * 0.2)} ${f(tb)}L${f(tx)} ${f(tb - th * 0.62)}L${f(tx + tw * 0.3)} ${f(tb)}Z" fill="#efdcbc" ${ol(2)}/>`;
+        s += `<path d="M${f(tx - tw / 2)} ${f(tb)}L${f(tx)} ${f(tb - th * 0.92)}L${f(tx + tw / 2)} ${f(tb)}" fill="none" ${ol(LW2)}/>`;
+        s += `<path d="M${f(tx)} ${f(tb - th * 0.92)}V${f(tb - th * 1.22)}" ${ink(O, 3)}/><path d="M${f(tx + 1)} ${f(tb - th * 1.21)}L${f(tx + th * 0.26)} ${f(tb - th * 1.13)}L${f(tx + 1)} ${f(tb - th * 1.05)}Z" fill="#ff8a72" ${ol(2)}/>`;
+      }
+    }
+    // the dig floor
+    s += `<rect x="-4" y="${f(yB)}" width="${W + 8}" height="${f(H - yB + 4)}" fill="#e9c08d" ${ol(LW2)}/>`;
+    s += `<path d="M-4 ${f(yB + (H - yB) * 0.55)}C${f(W * 0.3)} ${f(yB + (H - yB) * 0.45)} ${f(W * 0.6)} ${f(yB + (H - yB) * 0.65)} ${W + 4} ${f(yB + (H - yB) * 0.5)}V${H + 4}H-4Z" fill="#ddb07c"/>`;
+    const fl = H - yB, k = Math.min(land ? 0.95 : 1.35, fl / (land ? 112 : 160));   // the size of things on the floor
+    // a lower step at the right, with a crate of finds on it (an ammonite, a geode, a trilobite)
+    {
+      const sx = W * (land ? 0.68 : 0.64), sy = yB + fl * 0.18;
+      s += `<path d="M${f(sx)} ${f(yB + 2)}V${f(sy)}H${W + 4}V${f(yB + 2)}" fill="#e3a473" ${ol(LW2)}/><path d="M${f(sx)} ${f(sy - (sy - yB) * 0.45)}H${W + 4}" ${ink("#f7dcb6", 4)}/>`;
+      s += `<path d="M${f(sx)} ${f(sy)}H${W + 4}V${H + 4}H${f(sx)}Z" fill="#e9c08d" ${ol(LW2)}/>`;
+      const cw = 120 * k, ch = 62 * k, cx = sx + (W - sx) * 0.5, cb = sy + fl * 0.42;
+      s += put(find("ammonite"), cx - cw * 0.42, cb - ch - 34 * k, 40 * k, 40 * k) + put(find("geode"), cx - cw * 0.08, cb - ch - 30 * k, 36 * k, 36 * k) + put(find("trilobite"), cx + cw * 0.18, cb - ch - 28 * k, 34 * k, 34 * k);
+      s += `<rect x="${f(cx - cw / 2)}" y="${f(cb - ch)}" width="${f(cw)}" height="${f(ch)}" rx="4" fill="#c99560" ${ol(LW2)}/>`;
+      s += `<path d="M${f(cx - cw / 2 + 4)} ${f(cb - ch / 2)}H${f(cx + cw / 2 - 4)}" ${ink("#a97a48", 3)}/><path d="M${f(cx - cw / 2 + 12)} ${f(cb - ch + 4)}V${f(cb - 4)}M${f(cx + cw / 2 - 12)} ${f(cb - ch + 4)}V${f(cb - 4)}" ${ink("#a97a48", 3)}/>`;
+    }
+    // the dig square: four pegs and a string, the dug patch darker, an ammonite half out of it, the brush beside it
+    {
+      const dx = W * (land ? 0.47 : 0.45), dy = yB + fl * (land ? 0.5 : 0.4), dw = 150 * k, dh = 46 * k;
+      s += `<path d="M${f(dx - dw / 2)} ${f(dy - dh / 2)}L${f(dx + dw / 2)} ${f(dy - dh / 2)}L${f(dx + dw / 2 + 10 * k)} ${f(dy + dh / 2)}L${f(dx - dw / 2 - 10 * k)} ${f(dy + dh / 2)}Z" fill="#c58a55" ${ol(2)}/>`;
+      s += `<path d="M${f(dx - dw / 2 + 8 * k)} ${f(dy - dh / 2 + 6 * k)}H${f(dx + dw / 2 - 6 * k)}" ${ink("#b0774a", 3)}/>`;
+      s += put(find("ammonite"), dx - 20 * k, dy - 22 * k, 40 * k, 40 * k);
+      [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => { const px = dx + a * (dw / 2 + (b > 0 ? 10 * k : 0)), py = dy + b * dh / 2; s += `<path d="M${f(px)} ${f(py)}V${f(py - 16 * k)}" ${ink(O, 5)}/><path d="M${f(px)} ${f(py)}V${f(py - 16 * k)}" ${ink("#c99560", 2.4)}/>`; });
+      s += `<path d="M${f(dx - dw / 2)} ${f(dy - dh / 2 - 12 * k)}H${f(dx + dw / 2)}L${f(dx + dw / 2 + 10 * k)} ${f(dy + dh / 2 - 12 * k)}H${f(dx - dw / 2 - 10 * k)}Z" ${ink("#fffaf3", 1.6)}/>`;
+      s += put(brush(), dx + dw / 2 + 12 * k, dy + dh / 2 + 2 * k, 58 * k, 24 * k);
+      s += put(tool("hammer"), dx + dw / 2 + 4 * k, dy - dh / 2 - 34 * k, 48 * k, 52 * k);
+    }
+    // the sieve, lying on the floor by the ledge: a shallow wooden ring, its mesh and a few pebbles caught in it
+    {
+      const rx = 46 * k, ry = 15 * k, sx = W * (land ? 0.62 : 0.45), sy = yB + fl * (land ? 0.6 : 0.82);
+      s += `<path d="M${f(sx - rx)} ${f(sy)}V${f(sy + 9 * k)}A${f(rx)} ${f(ry)} 0 0 0 ${f(sx + rx)} ${f(sy + 9 * k)}V${f(sy)}Z" fill="#c99560" ${ol(LW2)}/>`;
+      s += `<ellipse cx="${f(sx)}" cy="${f(sy)}" rx="${f(rx)}" ry="${f(ry)}" fill="#c99560" ${ol(LW2)}/><ellipse cx="${f(sx)}" cy="${f(sy)}" rx="${f(rx - 6 * k)}" ry="${f(ry - 4 * k)}" fill="#efe2c8" ${ol(2)}/>`;
+      s += [-0.45, 0, 0.45].map((q) => `<path d="M${f(sx + q * (rx - 6 * k))} ${f(sy - (ry - 4 * k) * Math.sqrt(1 - q * q) + 1)}V${f(sy + (ry - 4 * k) * Math.sqrt(1 - q * q) - 1)}" ${ink("#cdb592", 1.6)}/>`).join("");
+      s += [[-18, 1, "#d9b48a"], [4, -3, "#c9a07a"], [20, 3, "#e3c9a4"]].map(([x, y, c]) => `<ellipse cx="${f(sx + x * k)}" cy="${f(sy + y * k)}" rx="${f(6 * k)}" ry="${f(3.6 * k)}" fill="${c}" ${ol(1.6)}/>`).join("");
+    }
+    // a wheelbarrow at the front left: a coral tub on one wheel, two handles and a leg
+    {
+      const b = 1.15 * k, wx = W * (land ? 0.29 : 0.14), wy = yB + fl * (land ? 0.86 : 0.8);
+      s += `<g transform="translate(${f(wx)} ${f(wy)}) scale(${f(b)})">` +
+        `<path d="M-6 -30L54 -30L66 -42" ${ink(O, 7)}/><path d="M-6 -30L54 -30L66 -42" ${ink("#a97a48", 3.4)}/><path d="M30 -30L36 0" ${ink(O, 6)}/><path d="M30 -30L36 0" ${ink("#a97a48", 2.6)}/>` +
+        `<path d="M-46 -58H26L14 -26H-30Z" fill="#ff8a72" ${ol(2.5)}/><path d="M-42 -50H23" ${ink("#ffb4a2", 3)}/><path d="M-30 -26H14" ${ink("#e8705a", 3)}/>` +
+        `<ellipse cx="-18" cy="-60" rx="22" ry="6" fill="#e3a473" ${ol(2)}/>` +
+        `<circle cx="-26" cy="-14" r="14" fill="#8f6a52" ${ol(2.5)}/><circle cx="-26" cy="-14" r="5" fill="#c6cfd8" ${ol(1.8)}/></g>`;
+    }
+    return s;
+  }
+  return { find, piece: pieceInner, skeleton, skelBox, box, wall, tool, site, badlands, backdrop, brush, meterHoodoo, pebble, boneIcon, chatter, hoodooOne, hoodooCluster, ornament, favicon, dust, digScene, SITE, DINO, GEO, ITEMS };
 })();

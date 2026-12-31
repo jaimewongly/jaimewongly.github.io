@@ -100,7 +100,7 @@
     S.last = lv.id; save();
     placed = restoreBuild(); sel = -1; world = null; trailOn = false; mode = "build";
     shownRung = lv.bells.map(() => false);
-    $("menu").hidden = true; $("play").hidden = false; $("arcadeBtn").hidden = true; $("backBtn").hidden = false;
+    $("menu").hidden = true; $("play").hidden = false; $("arcadeBtn").hidden = true; $("backBtn").hidden = false; padRoom();
     $("done").hidden = true; $("admireBack").hidden = true; $("dock").hidden = false;
     const ch = CHS.find((c) => c.id === lv.ch), n = LEVELS.filter((l) => l.ch === lv.ch).indexOf(LEVELS[i]) + 1;
     $("plateTag").textContent = innerWidth < 360 ? `${ch.name.replace(/^The /, "")} · ${n}` : `${ch.name} · Level ${n}`;
@@ -648,6 +648,7 @@
     return first !== undefined ? first : Math.max(0, LEVELS.findIndex((l) => l.id === S.last));
   }
   const PADLOCK = `<svg viewBox="-13 -16 26 30"><path d="M-7 -2V-7a7 7 0 0 1 14 0V-2" fill="none" stroke="#7a4e32" stroke-width="3.4"/><path d="M-7 -2V-7a7 7 0 0 1 14 0V-2" fill="none" stroke="#c9b59c" stroke-width="1.4"/><rect x="-11" y="-3" width="22" height="16" rx="4" fill="#e0b450" stroke="#7a4e32" stroke-width="2.2"/><circle cy="4" r="2.4" fill="#7a4e32"/></svg>`;
+  let curCh = 0;   // phones: the room whose level row shows on the menu
   function openMenu() {
     const wasShow = showing || mode === "won";
     endShow(); cancelDrag(); clearTimeout(introT); mode = "menu"; world = null;
@@ -657,10 +658,12 @@
     setRoom("workshop");
     if (window.MR_MUSIC) MR_MUSIC.room("workshop");
     const nx = nextToPlay();
+    // phones: only the current room shows its level row; the others are a one-line head (tap an open one to see it)
+    if (!curCh || !chOpen(curCh)) curCh = LEVELS[nx].ch;
     $("chapters").innerHTML = CHS.map((c) => {
       const ls = LEVELS.filter((l) => l.ch === c.id), open = chOpen(c.id), d = chDone(c.id);
       const prev = CHS.find((x) => x.id === c.id - 1);
-      return `<section class="chapter ch-${c.room}${open ? "" : " locked"}"><div class="ch-head"><div class="ch-art">${roomThumb(c.room)}</div><div><h2>${c.name}</h2><p>${d} of ${ls.length} done</p></div></div>` +
+      return `<section class="chapter ch-${c.room}${open ? "" : " locked"}${c.id === curCh ? " cur" : ""}" data-ch="${c.id}"><div class="ch-head"><div class="ch-art">${roomThumb(c.room)}</div><div><h2>${c.name}</h2><p>${d} of ${ls.length} done</p></div></div>` +
         `<div class="lv-grid">${ls.map((l, j) => {
           const i = LEVELS.indexOf(l), dn = S.done[l.id];
           return `<button class="lv${dn ? " lv-done" : ""}${i === nx && open && !dn ? " next" : ""}" data-i="${i}" ${open ? "" : " disabled"} aria-label="Level ${j + 1}, ${l.name}${open ? "" : ", locked"}${dn ? ", done" : ""}"><b>${j + 1}</b><span class="lv-marks">${dn ? tick : ""}</span></button>`;
@@ -669,13 +672,34 @@
     }).join("");
     $("goOnBtn").textContent = doneCount() ? `Play level ${LEVELS.filter((l) => l.ch === LEVELS[nx].ch).indexOf(LEVELS[nx]) + 1} of ${CHS.find((c) => c.id === LEVELS[nx].ch).name.replace(/^The /, "the ")}` : "Play";
     $("goOnBtn").dataset.i = nx;
-    drawJarButton();
+    drawJarButton(); padRoom();
   }
+  // iPad: the level menu stands in a fuller workshop drawn behind the page (art.js workshop: the bench, the half-built
+  // run, the jar, a pegboard of tools; sideways the bookcase and the clock too), the menu a size up. Only on the level
+  // menu; the rooms behind the board are unchanged, and since the phone menus pass, phones held upright get it too under a lighter menu (iPad wave 1, 2026-12-31).
+  const PAD = window.matchMedia("(min-width: 700px) and (min-height: 700px)");
+  function padRoom() {
+    const de = document.documentElement, W = de.clientWidth, H = de.clientHeight, land = W > H;
+    const on = !$("menu").hidden && !!window.HOUSE_PROPS && (PAD.matches || !land);   // phones upright too (phone menus pass)
+    document.body.classList.toggle("mr-pad", on && PAD.matches); document.body.classList.toggle("mr-pad-l", on && PAD.matches && land);
+    document.body.classList.toggle("mr-phone", on && !PAD.matches);
+    let sc = $("padRoom");
+    if (!on) { if (sc) sc.innerHTML = ""; return; }
+    if (!sc) { sc = document.createElement("div"); sc.id = "padRoom"; sc.setAttribute("aria-hidden", "true"); document.body.insertBefore(sc, document.body.firstChild); }
+    const note = document.querySelector("#menu .menu-note"), foot = (note.offsetParent ? note : $("chapters")).getBoundingClientRect().bottom, box = document.querySelector("#menu .menu-top").getBoundingClientRect();
+    const o = { land, top: foot, left: box.left - 8, right: box.right + 8, skins: A.MARBLES.filter(marbleOpen).map((m) => m.id) };
+    sc.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${A.workshop(W, H, o)}</svg>`;
+  }
+  addEventListener("resize", () => { if (!$("menu").hidden) padRoom(); });
   function drawJarButton() {
     const open = A.MARBLES.filter(marbleOpen);
     $("jarArt").innerHTML = A.jar(open.map((m) => m.id));
     $("jarCount").textContent = `${open.length} of ${A.MARBLES.length} marbles`;
   }
+  $("chapters").addEventListener("click", (e) => {
+    const h = e.target.closest(".chapter:not(.cur):not(.locked) .ch-head");
+    if (h && document.body.classList.contains("mr-phone")) { curCh = +h.closest(".chapter").dataset.ch; openMenu(); }
+  });
   $("chapters").addEventListener("click", (e) => { const b = e.target.closest(".lv"); if (b && chOpen(LEVELS[+b.dataset.i].ch)) openLevel(+b.dataset.i); });
   $("goOnBtn").addEventListener("click", () => openLevel(+$("goOnBtn").dataset.i || 0));
   $("backBtn").addEventListener("click", () => { if (mode === "run") stopRun(); openMenu(); });

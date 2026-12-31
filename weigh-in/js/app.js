@@ -1,4 +1,4 @@
-/* Best in Show: the shelf of balance scales (two at a time, a swipe row or tabs for the rest), the judge's card and its
+/* Best in Show: the shelf of balance scales (all of them at once, in a grid sized to the room), the judge's card and its
  * number pad, saving, hints, the fair switch (beetles or gourds) and the win show, which each theme draws itself
  * (themes/*.js). */
 (function () {
@@ -11,7 +11,8 @@
   const THEMES = window.WEIGH_THEMES;
   const Q = new URLSearchParams(location.search);
   const DEMO = Q.get("demo");   // test pages never save
-  const PER_PAGE = 2;
+  // every scale on one page, laid out in a grid by fit() (Jaime, 2026-12-31): the pager stays only as a spare
+  const PER_PAGE = 99;
 
   /* ---------- saved data ---------- */
   function loadStore() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
@@ -91,7 +92,9 @@
     if (saved && saved.puzzle) startGame(saved, false); else newGame();
   }
 
-  /* ---------- the shelf: two scales a page ---------- */
+  /* ---------- the shelf: every scale at once ---------- */
+  let lay = { cols: 1, narrow: false };   // fit() picks: how many to a row, and the narrow grid scale or the wide one
+  const viewOf = () => (lay.narrow ? ART.NARROW : ART.VIEW);
   const SVGNS = "http://www.w3.org/2000/svg";
   function agreeOf(sc) { const v = game.vals; return [...sc.l, ...sc.r].every((i) => v[i] > 0) && WEIGH.holds(sc, v); }
   function agreeList() { return game.puzzle.scales.map(agreeOf); }
@@ -103,7 +106,8 @@
       const d = document.createElement("div"); d.className = "page"; d.dataset.p = pg;
       for (let k = pg * PER_PAGE; k < Math.min(sc.length, (pg + 1) * PER_PAGE); k++) {
         const s = document.createElementNS(SVGNS, "svg");
-        s.setAttribute("viewBox", `0 0 ${ART.VIEW.w} ${ART.VIEW.h}`); s.setAttribute("class", "scale"); s.dataset.k = k;
+        s.setAttribute("viewBox", `0 0 ${viewOf().w} ${viewOf().h}`); s.setAttribute("class", "scale"); s.dataset.k = k;
+        s.style.setProperty("--pivot", ART.pivot(lay.narrow) + "px");
         s.setAttribute("role", "img");
         d.appendChild(s);
       }
@@ -133,7 +137,7 @@
     $("pages").querySelectorAll(".scale").forEach((s) => {
       const k = +s.dataset.k;
       // only a scale whose drawing changed is redrawn, so a tap elsewhere never restarts its tip or wobble
-      const html = ART.scale(sc[k], k + 1, items, game.vals, { sel, agree: ag[k] });
+      const html = ART.scale(sc[k], k + 1, items, game.vals, { sel, agree: ag[k], narrow: lay.narrow });
       if (s._html !== html) { s.innerHTML = html; s._html = html; }
       s.setAttribute("aria-label", `Scale ${k + 1}: ${label(sc[k])}`);
     });
@@ -441,31 +445,51 @@
     t.textContent = text; t.hidden = false;
     if (ms) tipTimer = setTimeout(() => { t.hidden = true; }, ms);
   }
-  // fit the two scales so the header, the card, the pad and the tools all stay in view
+  // fit every scale on the shelf at once, so the header, the card, the pad and the tools all stay in view. It tries one,
+  // two and three to a row (two or three on a wide screen) and keeps whichever draws the things on the scales biggest:
+  // one to a row uses the wide scale, a grid the narrow one. A taller screen gets bigger scales.
+  const GAP = 0;   // the cells touch: the theme's dotted line between them is the gap
   function fit() {
     const shelf = $("shelf"), pages = $("pages");
-    if (!shelf) return;
+    if (!shelf || !game) return;
     const side = matchMedia("(orientation: landscape) and (max-height: 520px), (min-width: 1000px) and (min-aspect-ratio: 5/4)").matches;
     const top = shelf.getBoundingClientRect().top + scrollY;
     const below = side ? 0 : [".weigh-card", ".pad", ".tools"].reduce((n, s) => { const e = document.querySelector(s); const r = e ? e.getBoundingClientRect().height : 0; return n + (r > 0 ? r + 7 : 0); }, 0) + 4;
     const pad = parseFloat(getComputedStyle($("app")).paddingBottom) || 12;
     const head = ($("shelf-nav").hidden ? 0 : $("shelf-nav").getBoundingClientRect().height + 4) + 14;
     const avail = innerHeight - (side ? Math.max(8, top) : top) - below - pad - head - 20;
-    const gap = 6, w = pages.clientWidth || 340;
-    let h = Math.max(96, Math.min((avail - gap) / 2, (w * ART.VIEW.h) / ART.VIEW.w));
+    const n = game.puzzle.scales.length, w = pages.clientWidth || 340, VH = ART.VIEW.h;
+    const wide = w >= 560 && n >= 3;
+    // u: screen px per drawing unit, for a layout of c to a row with r rows in a height of hAll
+    const unit = (c, r, hAll) => { const vw = (c === 1 ? ART.VIEW : ART.NARROW).w; return Math.min((w - (c - 1) * GAP) / c / vw, (hAll - (r - 1) * GAP) / r / VH); };
+    let best = null;
+    for (let c = wide ? 2 : 1; c <= Math.min(3, n); c++) {
+      const r = Math.ceil(n / c), u = unit(c, r, avail);
+      if (!best || u > best.u + 0.005) best = { c, r, u };
+    }
+    const narrow = best.c > 1;
+    if (narrow !== lay.narrow || best.c !== lay.cols) {
+      lay = { cols: best.c, narrow };
+      pages.querySelectorAll(".scale").forEach((s) => { s.setAttribute("viewBox", `0 0 ${viewOf().w} ${viewOf().h}`); s.style.setProperty("--pivot", ART.pivot(narrow) + "px"); });
+      drawScales();
+    }
+    const { c, r } = best, cellW = Math.floor(((w - (c - 1) * GAP) / c) * 10) / 10;   // rounded down, so a row never wraps
+    const uMax = unit(c, r, 1e6);
+    let u = Math.max(0.3, best.u);
+    pages.querySelectorAll(".scale").forEach((s, i) => { s.classList.toggle("sc-t", i >= c); s.classList.toggle("sc-l", i % c > 0); });
     const set = () => {
-      const sw = Math.min(w, (h * ART.VIEW.w) / ART.VIEW.h);
-      shelf.style.setProperty("--sc-h", h.toFixed(0) + "px"); shelf.style.setProperty("--sc-w", sw.toFixed(0) + "px"); shelf.style.setProperty("--sc-gap", gap + "px");
-      pages.style.height = (2 * h + gap).toFixed(0) + "px";
+      const h = u * VH;
+      shelf.style.setProperty("--sc-h", h.toFixed(1) + "px"); shelf.style.setProperty("--sc-w", String(c === 1 ? Math.min(cellW, Math.floor(u * ART.VIEW.w * 10) / 10) : cellW) + "px");
+      shelf.style.setProperty("--sc-gap", GAP + "px");
+      pages.style.height = (r * h + (r - 1) * GAP).toFixed(0) + "px";
     };
     set();
     // then measure: if the page still runs past the screen (fonts, insets, the fringe), take the rest off the scales;
     // if it leaves room, give it back
-    const hMax = (w * ART.VIEW.h) / ART.VIEW.w;
     for (let i = 0; i < 4; i++) {
       const over = (side ? shelf.getBoundingClientRect().bottom + 16 + pad : document.documentElement.scrollHeight) - innerHeight;
-      if (over <= 0 && (over > -6 || h >= hMax)) break;
-      h = Math.max(96, Math.min(hMax, h - over / 2 - 1)); set();
+      if (over <= 0 && (over > -6 || u >= uMax)) break;
+      u = Math.max(0.3, Math.min(uMax, u - (over / r + 1) / VH)); set();
     }
     pages.scrollLeft = page * pages.clientWidth;
   }

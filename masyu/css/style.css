@@ -163,6 +163,12 @@ body:has(#win:not([hidden])) .host .d-eyes { display: none; }
 @media (min-width: 700px) and (min-height: 1000px) {
   .board-wrap { width: min(760px, calc(100vw - 64px), calc(100dvh - 560px)); margin-bottom: 16px; }
 }
+/* iPad sweep (2026-12-31): an upright iPad: the sky board grows into the spare height and the whole stack sits centred
+   top to bottom, so no plain wallpaper is left at the bottom */
+@media (min-width: 700px) and (min-height: 1000px) and (orientation: portrait) {
+  #app { justify-content: center; }
+  .board-wrap { width: min(780px, calc(100vw - 48px), calc(100dvh - 470px)); }
+}
 /* any tablet (portrait or landscape): a size up for the controls */
 @media (min-width: 700px) and (min-height: 700px) {
   .optrow { width: min(100%, 520px); }

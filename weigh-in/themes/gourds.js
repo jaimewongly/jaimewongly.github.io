@@ -553,7 +553,7 @@
       `.wi.sel .slot { border: 3px solid #e0702c; background: #efe2c6; box-shadow: 0 0 0 3px #f3c99a; }`,
       `.pad button.used { background: #5f5b7c; color: #c9c4e0; border-color: #a29ec0; box-shadow: 0 3px 0 #2a2640; }`,
       `.how-pic .felt { background: #2f2e4c; border-color: #6b4e3e; }`,
-      `.page svg.scale + svg.scale { border-top-color: #4a4870; }`,
+      `.page svg.scale.sc-t { border-top-color: #4a4870; } .page svg.scale.sc-l { border-left-color: #4a4870; }`,
     ].join("\n"),
     icon: PUMPKIN.src,
     load, wall, orn, win, scarecrow,

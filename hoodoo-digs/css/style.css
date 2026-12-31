@@ -62,6 +62,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .case-btn small { font-size: 14px; font-weight: 500; color: var(--ink-soft); margin-left: 4px; }
 .case-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--tray-ledge); }
 @media (min-width: 700px) { .sites { grid-template-columns: repeat(3, 1fr); } .site { flex-direction: column; text-align: center; } .site-art { width: 100%; } }
+/* phones held upright: the three sites side by side, so the dig scene fills the sand under them (phone menus pass, 2026-12-31) */
+@media (max-width: 699px) and (orientation: portrait) {
+  .sites { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .site { flex-direction: column; align-items: stretch; text-align: center; gap: 6px; padding: 6px; }
+  .site-art { width: 100%; }
+  .site-txt b { font-size: 15.5px; }
+  .site-txt span { font-size: 12.5px; line-height: 1.25; }
+  .case-btn { margin-top: 12px; }
+}
+/* short phones: the sites keep their pictures and names (the one-line blurbs step aside) so the dig still has room */
+@media (max-width: 699px) and (orientation: portrait) and (max-height: 700px) {
+  .site-txt span { display: none; }
+}
 
 /* ---------- the Wobble meter ---------- */
 .meter { display: flex; align-items: center; gap: 8px; margin: 10px 4px 10px; padding: 6px 12px 6px 14px; min-height: 46px; background: var(--paper); border: 2px solid var(--outline); border-radius: 24px; }
@@ -264,4 +277,10 @@ body[data-site="canyon"] .cliff { background: #eda775; } body[data-site="canyon"
 /* iPads: the menu and the collection grow a size */
 @media (min-width: 700px) and (min-height: 900px) {
   #menu.screen, #case.screen { max-width: 640px; zoom: 1.22; }
+}
+/* iPads, on the menu: a badlands dig under it (js/game.js padDig; iPad wave 1, 2026-12-31); sideways the menu a size up */
+#padDig { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+#padDig svg { display: block; }
+@media (min-width: 700px) and (min-height: 700px) and (max-height: 899px) {
+  body.hd-pad #menu.screen { max-width: 640px; zoom: 1.1; }
 }

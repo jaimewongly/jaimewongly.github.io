@@ -194,6 +194,29 @@ button { font-family: inherit; color: inherit; }
   .pill { height: 40px; font-size: 17px; }
   .lv-grid { grid-template-columns: repeat(8, 1fr); }
 }
+/* iPad, on the level menu: a fuller workshop behind the page (js/game.js padRoom; iPad wave 1, 2026-12-31) */
+#padRoom { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+#padRoom svg { display: block; }
+body.mr-pad .hf, body.mr-pad .screen { position: relative; z-index: 1; }
+body.mr-pad .hf { zoom: 1.15; }
+body.mr-pad #menu { zoom: 1.22; max-width: 600px; overflow: visible; margin-top: 30px; }
+body.mr-pad.mr-pad-l #menu { zoom: 1.06; max-width: 640px; margin-top: 0; }
+@media (max-height: 800px) { body.mr-pad.mr-pad-l .hf { zoom: 1; } body.mr-pad.mr-pad-l #menu { zoom: .96; padding-bottom: 8px; gap: 10px; } }
+/* phones upright, on the level menu: lighter, only the current room's level row (the others a one-line head), and the
+   workshop scene under it (js/game.js padRoom; phone menus pass, 2026-12-31) */
+body.mr-phone .hf, body.mr-phone .screen { position: relative; z-index: 1; }
+body.mr-phone #menu { overflow: visible; }
+body.mr-phone .chapter:not(.cur) .lv-grid, body.mr-phone .chapter:not(.cur) .ch-lock { display: none; }
+body.mr-phone .chapter:not(.cur):not(.locked) .ch-head { cursor: pointer; }
+body.mr-phone #chapters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+body.mr-phone .chapter + .chapter { margin-top: 0; }
+body.mr-phone .chapter.cur { grid-column: 1 / -1; }
+body.mr-phone .chapter:not(.cur) { padding: 7px 8px; border-radius: 18px; }
+body.mr-phone .chapter:not(.cur) .ch-head { margin: 0; gap: 7px; }
+body.mr-phone .chapter:not(.cur) .ch-art { width: 44px; height: 34px; border-radius: 9px; }
+body.mr-phone .chapter:not(.cur) .ch-head h2 { font-size: 15px; line-height: 1.15; }
+body.mr-phone .chapter:not(.cur) .ch-head p { font-size: 12px; }
+@media (max-height: 700px) { body.mr-phone .menu-note { display: none; } }
 @media (max-width: 370px) {
   #play { padding: 0 6px 6px; }
   .pill { font-size: 13px; padding: 0 8px; gap: 4px; height: 32px; }
