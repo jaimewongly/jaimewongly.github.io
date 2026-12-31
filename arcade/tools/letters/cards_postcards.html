@@ -31,7 +31,7 @@
 <div class="note">
   <b>How they arrive.</b> They share the one letter slot and its 3 to 5 day wait, so it's still one piece of mail on the board.
   <ul>
-    <li><b>Seasonal cards:</b> the first mail of each new town season is that season's card, from one friend (10 cards: two each for spring, summer, autumn, winter and Christmas). Dec 21 to Jan 6 the winter card is a Christmas card. Each is sent once. It comes in the friend's own envelope; "Open the card" lifts the front away and the inside rises into place.</li>
+    <li><b>Seasonal cards:</b> the first mail of each new town season is that season's card, from one friend (20 cards: four each for spring, summer, autumn, winter and Christmas). Dec 21 to Jan 6 the winter card is a Christmas card. Nothing repeats until every card of its season has come; then that season loops from the beginning (letters and postcards loop the same way, each on its own). It comes in the friend's own envelope; "Open the card" lifts the front away and the inside rises into place.</li>
     <li><b>Postcards:</b> about one piece of mail in six, from a place she has played (15 places: seven rally courses, six town rooms, the Conservatory and Gull Pier for Jazz Jam). Pinned picture side up; "Turn it over" slides the picture out and tucks it under the back. No flips anywhere. Neither brings a present.</li>
   </ul>
 </div>
@@ -58,7 +58,7 @@
   document.getElementById("posts").innerHTML = ["post-treasure-hall", "post-big-boot", "post-gull-pier"].map((id) => { const r = rec(id);
     return col(`${name(r.f)}, ${r.where}`, [["Picture side", post(LC.postFront(r))], ["Turned over", post(LC.postBack(r))]]); }).join("");
   const r = rec("post-boathouse");
-  document.getElementById("addr").innerHTML = [["panel", "A. The sender's panel (default)", true], ["mailbox", "B. To the town mailbox"], ["sticker", "C. A souvenir sticker"]]
+  document.getElementById("addr").innerHTML = [["mailbox", "B. To the town mailbox (default)", true], ["panel", "A. The sender's panel"], ["sticker", "C. A souvenir sticker"]]
     .map(([k, l, d]) => col(l, [[d ? "Default" : "Option", post(LC.postBack(r, k)), d]])).join("");
   if (new URLSearchParams(location.search).get("all")) {
     document.getElementById("all").innerHTML = `<h2>Every card front</h2><div class="grid">${LC.cards.map((c) => `<figure>${card(LC.cardFront(rec(c.id)))}<figcaption>${c.greet}, ${name(c.f)}</figcaption></figure>`).join("")}</div>` +

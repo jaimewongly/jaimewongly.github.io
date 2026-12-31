@@ -55,6 +55,27 @@
     { id: "card-winter-leelee", f: "leelee", s: "winter", scene: "winter-leelee", greet: "Happy winter",
       t: "The pond by the bamboo froze over last night, and the stone lanterns have little snow hats on. I had hot soup on the bench and watched the snow come down.",
       ps: "A clue for you: it falls all winter and never makes a sound (4)." },
+    // the second ten (2026-12-30): two more a season, from friends who hadn't sent one
+    { id: "card-spring-rosie", f: "rosie", s: "spring", scene: "spring-rosie", greet: "Happy spring",
+      t: "The cherry tree by the door is in full bloom, so I've carried the little table out under it and set it for two. Every teapot in the shop has had a spring clean. Sencha today, the first of the new leaf." },
+    { id: "card-spring-snowpig", f: "snowpig", s: "spring", scene: "spring-snowpig", greet: "Hello, spring",
+      t: "Took the balloon up on the first warm morning of the year. The orchards are all in blossom, and from up there they look like someone spilled the sugar. Highest today: just over the windmill's sails, and then a little more." },
+    { id: "card-summer-pip", f: "pip", s: "summer", scene: "summer-pip", greet: "Happy summer",
+      t: "Swam out to the lighthouse and back before breakfast every day this week. The sea is properly warm at last, and the sandcastles on the beach are getting very ambitious. Balanced on my nose today: a beach ball, for a whole minute." },
+    { id: "card-summer-pepper", f: "pepper", s: "summer", scene: "summer-pepper", greet: "Hello, summer",
+      t: "Moored the blimp on the hay hills tonight, with the fields gone gold all the way to the edge of the map. I flew the whole loop before the wind got lazy. Anyway, summer is the best flying season, and I'm right." },
+    { id: "card-autumn-camel", f: "camel", s: "autumn", scene: "autumn-camel", greet: "Happy autumn",
+      t: "The lanes are deep in leaves now, and every round crunches the whole way. Delivered: one long, thin parcel for Hazel. My guess is a new rake, because the old one is down to four teeth. Warm wishes for the season." },
+    { id: "card-autumn-pickle", f: "gator", s: "autumn", scene: "autumn-pickle", greet: "Hello, autumn",
+      t: "The cottonwoods along the river have all turned yellow, and the hoodoos look orange in the late light. I found a fossil leaf at the dig today, 4 centimetres long, from a tree that grew here long before the river did." },
+    { id: "card-xmas-lion", f: "lion", s: "christmas", scene: "xmas-lion", greet: "Merry Christmas",
+      t: "The pizzeria is closed for the holiday, so tonight I baked for friends instead: a tall panettone, and a pizza in the shape of a star. Like a good endgame, the best supper is a simple one, played slowly. With warm wishes from my kitchen to yours." },
+    { id: "card-xmas-luigi", f: "luigi", s: "christmas", scene: "xmas-luigi", greet: "Season's greetings",
+      t: "The kittens hung their stockings by the fire last night and checked them twice before bed. Yarn balls on the tree this year, which has made it very popular. Tonight's tune on the music box: a carol, played slowly." },
+    { id: "card-winter-lenteja", f: "lenteja", s: "winter", scene: "winter-lenteja", greet: "Hello, winter",
+      t: "Snow on the hill behind the tea shop all morning. Someone had left the red sledge at the bottom, so I pulled it back up to the top, where it belongs. Then, I admit, I rode it down once." },
+    { id: "card-winter-skunky", f: "skunky", s: "winter", scene: "winter-skunky", greet: "Winter wishes",
+      t: "Snowed in at the bakery, so I baked: gingerbread, oat biscuits and a whole tray of jam stars, and the lane smells of it. The Cookie Tin has a hat of snow and won't start until noon. Got to go, the oven's pinging." },
   ];
 
   // ---------- the postcards ----------

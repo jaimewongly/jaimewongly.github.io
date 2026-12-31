@@ -674,4 +674,7 @@
       return o;
     },
   };
+  // the drawing kit, for the later scene sets (card-scenes-c.js)
+  (window.CARD_KIT = window.CARD_KIT || {}).a = { O, n1, st, P, F, L, G, Ci, El, seed, R, rr, leafP, inBanner, inFriend, puff, cloud, leafyD, crown, tree, farTree, pine,
+    tuft, stone, stem, leaf, tulip, daisy, bloom, petal, bird, scatter, fence, windmill, wateringCan, snail, beetle, pot, pumpkin, sunflower, fern, allium, spire, bench, barrow, ivy };
 })();
