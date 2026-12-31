@@ -24,6 +24,28 @@ LIVE_BOARDS = {"trail-ride": ("trail-ride/tools/cover-board.html", "#board"), "b
 # boards taken from the game itself on a phone (390 x 844, 3x) through its own picture-capture switches (localhost only):
 # the page, the set-up script, and a script returning the board's [x, y, w, h] on the page
 GAME_BOARDS = {
+    # Cookie Box (glow-up 2026-12-31): the folded bakery box on a Hard order, five cookies packed (hints), over the glass
+    # display case with the rest; the order card and friend are set aside so the box and case fit the phone together
+    "cookie-box": ("cookie-box/", """(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)); document.querySelectorAll('dialog[open]').forEach(d => d.close()); document.querySelector('#opts [data-opt="hard"]').click(); await w(900);
+      document.getElementById('card').style.display = 'none'; document.getElementById('counter').style.display = 'none'; await w(500);
+      for (let i = 0; i < 5; i++) { document.getElementById('hint-btn').click(); await w(700); } await w(800); document.getElementById('hint').textContent = ''; return true; })()""",
+     """(() => { const a = document.getElementById('box').getBoundingClientRect(), s = document.getElementById('shelf').getBoundingClientRect(); return [s.left, a.top - 12, s.width, s.bottom - a.top + 18]; })()"""),
+    # Cake Stacks (glow-up 2026-12-31): the oak display table, piped edge to pink valance, a Medium 4x4 nine cakes in
+    "cake-stacks": ("cake-stacks/", """(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)); document.querySelectorAll('dialog[open]').forEach(d => d.close()); let q = 7; Math.random = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
+      document.querySelector('#sizes [data-n="4"]').click(); await w(400); document.querySelector('#diffs [data-d="medium"]').click(); await w(400);
+      document.getElementById('new-btn').click(); await w(900); for (let i = 0; i < 9; i++) { document.getElementById('hint-btn').click(); await w(250); }
+      await w(600); document.querySelectorAll('.pick, .off').forEach(e => e.classList.remove('pick', 'off')); document.getElementById('hint').textContent = ''; return true; })()""",
+     """(() => { const b = document.getElementById('board').getBoundingClientRect(); return [8, b.top - 6, 374, b.height + 28]; })()"""),
+    # Lofty (glow-up 2026-12-31): the wicker basket rim with its sandbags, an Easy 6x6 sky with eight squares to go
+    "balloon-heights": ("balloon-heights/", """(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)); document.querySelectorAll('dialog[open]').forEach(d => d.close()); let q = 11; Math.random = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
+      document.querySelector('#sizes [data-n="6"]').click(); await w(400); document.querySelector('#diffs [data-d="easy"]').click(); await w(400);
+      document.getElementById('new-btn').click(); await w(900); for (let i = 0; i < 14; i++) { document.getElementById('hint-btn').click(); await w(250); }
+      await w(600); document.querySelectorAll('.pick, .off').forEach(e => e.classList.remove('pick', 'off')); document.getElementById('hint').textContent = ''; return true; })()""",
+     """(() => { const a = document.getElementById('board-wrap').getBoundingClientRect(); return [0, a.top, 390, a.height]; })()"""),
+    # Two by Two (glow-up 2026-12-31): the Sea Friends rope crate of glassy rock pools, a tidy late game (a set save)
+    "double-bubble": ("double-bubble/", """(() => { document.querySelectorAll('.how, .toast').forEach(e => e.hidden = true); return true; })()""",
+     """(() => { const a = document.getElementById('board').getBoundingClientRect(); return [a.left - 3, a.top - 3, a.width + 6, a.height + 6]; })()""",
+     """localStorage.setItem('fins-frosting-v1', JSON.stringify({ settings: { theme: 'fish', best: 0, sound: false, found: { fish: 11, cupcake: 11 } }, state: { tiles: [{"level":1,"r":0,"c":3},{"level":1,"r":1,"c":0},{"level":2,"r":1,"c":2},{"level":2,"r":2,"c":0},{"level":3,"r":2,"c":1},{"level":4,"r":2,"c":2},{"level":5,"r":2,"c":3},{"level":9,"r":3,"c":0},{"level":8,"r":3,"c":1},{"level":7,"r":3,"c":2},{"level":6,"r":3,"c":3}], score: 5120, won: true, keepGoing: true }, history: [] }))"""),
     # Strata (2026-12-30): a fresh Medium cliff in the Ice Age's frosty rocks, one crumble in (fossil pieces and specials)
     "strata": ("strata/", """(async () => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); __strata.bg('eras'); let q = +(new URLSearchParams(location.search).get('seed') || 11); Math.random = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }; __strata.fresh(); await __strata.taps(1);
       document.querySelectorAll('.tip, .hint, .pts, .hand, .hot, .crack, .run, .find').forEach(e => e.remove()); return true; })()""",
