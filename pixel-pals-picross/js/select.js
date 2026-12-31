@@ -242,15 +242,11 @@ class SelectScene extends Phaser.Scene {
     } else {
       const t = Math.max(5, cw * 0.065), m = Math.max(3, cw * 0.03);
       drawWoodFrame(g, ax - t - m, ay - t - m, cols * px + 2 * (t + m), rows * px + 2 * (t + m), t);
-      art.lineStyle(1, hex(THEME.grid), 1);
-      for (let k = 0; k <= cols; k++) art.lineBetween(ax + k * px, ay, ax + k * px, ay + rows * px);
-      for (let k = 0; k <= rows; k++) art.lineBetween(ax, ay + k * px, ax + cols * px, ay + k * px);
+      // phone glow-up G1 (2026-12-31): a picture still to find hangs under a soft draped cloth on a brass rod
+      // (was a faint grid with a grey "?"), the cloth's colour turning with the card so the wall reads as a gallery
+      drawDrape(art, ax, ay, cols * px, rows * px, i);
     }
     const texts = [];
-    if (!isSolved) {
-      texts.push(addText(this, 0, ay + rows * px / 2, '?', area * 0.5, THEME.inkSoft, { fontStyle: '600' })
-        .setOrigin(0.5).setAlpha(0.55));
-    }
 
     const artBot = ay + rows * px + Math.max(5, cw * 0.065) + 3;
     const labelY = artBot + (ch / 2 - artBot) / 2;
