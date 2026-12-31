@@ -147,6 +147,7 @@
     cur = null;
     drawAll(true);
     fitBoard();
+    requestAnimationFrame(drawWall);
   }
   // shown: what the board shows (normally the game's own state); quiet: no tide animation
   function drawAll(quiet, T0) {
@@ -654,7 +655,9 @@
   document.querySelectorAll("#diff-seg button").forEach((b) => { b.onclick = () => { if (b.dataset.diff !== store.diff || !game) switchTo({ diff: b.dataset.diff }); }; });
   window.addEventListener("pagehide", () => persist());
 
-  /* ---------- the wall: warm sand with pebbles and little shell bits (no stripes) ---------- */
+  /* ---------- the wall: warm sand with pebbles and little shell bits (no stripes); glow-up G2 (2026-12-31): the sea's
+     edge comes in behind the buttons, and a bucket and spade, driftwood, shore rocks and shells sit on the sand in the
+     band under the board (and down the sides when there is room). Scenery only: it never covers the board. ---------- */
   function drawWall() {
     const w = innerWidth, h = innerHeight, svg = $("page-wall"), r = Tide.rng(5151);
     let s = `<rect width="${w}" height="${h}" fill="#f1dfba"/>`;
@@ -666,15 +669,39 @@
     for (let i = 0; i < n; i++) {
       const x = r() * w, y = r() * h, t = r();
       if (t < 0.12) s += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${(r() * 360) | 0}) scale(0.32)" opacity="0.45">${ART.shell((i % 4), 1)}</g>`;
+      else if (t < 0.22) s += `<path d="M${x.toFixed(0)} ${y.toFixed(0)}q8 -5 16 0t16 0" fill="none" stroke="#e4cc9c" stroke-width="2.4" stroke-linecap="round"/>`;
       else if (t < 0.5) s += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(2.5 + t * 4).toFixed(1)}" ry="${(1.8 + t * 3).toFixed(1)}" fill="${r() < 0.5 ? "#dcc49a" : "#e3cfa8"}"/>`;
       else s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1 + t * 1.2).toFixed(2)}" fill="#e2cb9f"/>`;
+    }
+    const tl = document.querySelector(".tools"), bw = $("board-wrap");
+    const tb = tl && tl.getBoundingClientRect(), bb = bw && bw.getBoundingClientRect();
+    if (tb && bb && bb.height > 40) {
+      const seaY = Math.round(Math.min(h - 40, tb.top - 16));
+      s += ART.seaEdge(w, seaY, h, r);
+      // the props stand on the dry sand just above the wet edge; sized to the band under the board
+      const gy = seaY - 4, room = gy - bb.bottom;
+      const k = Math.max(0.5, Math.min(1, (room + 26) / 70));
+      const put = (x, art, kk = k) => { s += `<g transform="translate(${x.toFixed(0)} ${gy}) scale(${kk.toFixed(2)})">${art}</g>`; };
+      const lx = Math.max(34 * k, Math.min(70, bb.left + 34)), rx = w - Math.max(56 * k, Math.min(90, w - bb.right + 50));
+      put(lx, ART.bucket()); put(lx + 38 * k, ART.spade());
+      put(rx, ART.driftwood());
+      put(lx + 70 * k, ART.sandShell(1, 0.42));
+      put(rx - 70 * k, ART.starfish(0, -8, 0.7) + "", k);
+      // down the sides of the board when the screen has room for them (tablets, wide phones in landscape)
+      const side = bb.left;
+      if (side > 110) {
+        const kk = Math.min(1.2, side / 150);
+        s += `<g transform="translate(${(side * 0.5).toFixed(0)} ${(bb.top + bb.height * 0.45).toFixed(0)}) scale(${kk.toFixed(2)})">${ART.shoreRocks()}</g>`;
+        s += `<g transform="translate(${(w - side * 0.5).toFixed(0)} ${(bb.top + bb.height * 0.7).toFixed(0)}) scale(${kk.toFixed(2)})">${ART.sandShell(0, 0.6)}</g>`;
+        s += `<g transform="translate(${(w - side * 0.55).toFixed(0)} ${(bb.top + bb.height * 0.25).toFixed(0)}) scale(${kk.toFixed(2)})">${ART.starfish(0, 0, 0.9)}</g>`;
+      }
     }
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
     svg.innerHTML = s;
   }
   drawWall();
   $("orn").innerHTML = ART.ornament();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBoard);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitBoard(); requestAnimationFrame(drawWall); });
 
   /* ---------- start ---------- */
   if (DEMO) {

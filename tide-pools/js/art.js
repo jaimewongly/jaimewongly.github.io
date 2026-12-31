@@ -219,5 +219,90 @@
     return `<svg viewBox="-40 -56 80 90" aria-hidden="true"><g class="orn-bob"><g transform="translate(0 3) scale(0.88)">${crab(-1, "")}</g></g></svg>`;
   }
 
-  window.ART = { U, M, SKY, O, SEA, SAND, rngOf, blob, geometry, seaColour, sky, sun, frame, water, ripples, pool, rock, badge, starfish, shell, crab, current, fish, sparkle, tideStick, thumb, ornament, SHELL };
+
+  /* ---------- the beach round the board (glow-up G2, 2026-12-31): props on the sand, the sea's edge at the bottom ----------
+     Each prop stands on its base point (0, 0) and rises to about y = -60 (scale it to fit). Flat fills, a light side
+     (upper left) and a shade side, inner detail lines, a small flat shadow on the sand. */
+  const SH = "#dcc49a";   // the flat shadow on dry sand
+  const shadow = (rx, ry = 4, dx = 0) => `<ellipse cx="${dx}" cy="1" rx="${rx}" ry="${ry}" fill="${SH}"/>`;
+  // a seaside bucket: a teal pail with a rolled rim, a handle, a starfish sticker with a chip out of it, shells peeking out
+  function bucket() {
+    let s = shadow(30, 5, 4);
+    s += `<path d="M-18 -44C-24 -58 -10 -66 2 -66C14 -66 26 -58 20 -44" fill="none" stroke="${O}" stroke-width="5.4" stroke-linecap="round"/><path d="M-18 -44C-24 -58 -10 -66 2 -66C14 -66 26 -58 20 -44" fill="none" stroke="#ffd45e" stroke-width="2.2" stroke-linecap="round"/>`;
+    s += `<path d="M-24 -42L-19 -2Q-18 2 -14 2H14Q18 2 19 -2L24 -42Z" fill="#5fb8bf" ${st(3)}/>`;
+    s += `<path d="M-24 -42L-19 -2Q-18 2 -14 2H-8L-12 -42Z" fill="#8fd6d4"/><path d="M12 -42L9 2H14Q18 2 19 -2L24 -42Z" fill="#3f9aa3"/>`;
+    s += `<path d="M-24 -42L-19 -2Q-18 2 -14 2H14Q18 2 19 -2L24 -42Z" fill="none" ${st(3)}/>`;
+    s += `<path d="M-20.5 -12H20.5" stroke="#3f9aa3" stroke-width="1.6"/><path d="M-21.5 -20H21.5" stroke="#8fd6d4" stroke-width="1.6"/>`;
+    // the shells peeking over the rim, then the rim itself (an open well you can see into)
+    s += `<g transform="translate(-8 -47) rotate(-18) scale(0.42)">${shell(1)}</g><g transform="translate(9 -46) rotate(14) scale(0.36)">${shell(0)}</g>`;
+    s += `<path d="M-27 -44Q-27 -48 -23 -48H23Q27 -48 27 -44Q27 -40 23 -40H-23Q-27 -40 -27 -44Z" fill="#8fd6d4" ${st(3)}/><path d="M-21 -44H21" stroke="#3f9aa3" stroke-width="2.2" stroke-linecap="round"/>`;
+    s += `<circle cx="-22" cy="-44" r="2.6" fill="#ffd45e" ${st(1.8)}/><circle cx="22" cy="-44" r="2.6" fill="#ffd45e" ${st(1.8)}/>`;
+    // the sticker
+    s += `<g transform="translate(1 -22) scale(0.62)"><circle r="13" fill="${CREAM}" ${st(2.6)}/>${starfish(0, 0, 0.62).replace(/stroke-width="3"/, 'stroke-width="2.4"')}<path d="M9 -9l4 1l-1 4" fill="#5fb8bf" stroke="none"/></g>`;
+    // a little sand stuck at the foot
+    s += `<path d="M-17 -5q4 -3 8 0t8 0" fill="none" stroke="#e0c088" stroke-width="2.2" stroke-linecap="round"/>`;
+    return s;
+  }
+  // a spade stuck in the sand at a lean: a wooden handle with a grip bar, a yellow blade, a pile of dug sand
+  function spade() {
+    let s = `<path d="M-20 0C-16 -9 -6 -12 2 -10C10 -8 18 -4 22 0Z" fill="#e8cf9c" ${st(2.6)}/><path d="M-10 -5q5 -3 10 -1" fill="none" stroke="#d4b47c" stroke-width="1.8" stroke-linecap="round"/>`;
+    s += `<g transform="rotate(14)"><rect x="-3.2" y="-62" width="6.4" height="46" rx="3" fill="#d6a46a" ${st(2.6)}/><path d="M-1.2 -58V-20" stroke="#e8c48e" stroke-width="1.6" stroke-linecap="round"/><path d="M1.4 -50l0 6M1.4 -34l0 5" stroke="#b07f48" stroke-width="1.4" stroke-linecap="round"/>`;
+    s += `<rect x="-10" y="-68" width="20" height="7" rx="3.5" fill="#f2c66d" ${st(2.6)}/>`;
+    s += `<path d="M-11 -18H11L9 -6Q0 2 -9 -6Z" fill="#f2c66d" ${st(2.6)}/><path d="M-8 -16L-6.5 -7Q-3 -4 -1 -3.4V-16Z" fill="#f8dd93"/><path d="M5 -16V-5" stroke="#d9a73e" stroke-width="1.6" stroke-linecap="round"/></g>`;
+    return s;
+  }
+  // a piece of driftwood: a silvery log with grain, a knot, a broken branch stub and a ribbon of seaweed over it
+  function driftwood() {
+    let s = shadow(54, 5, 2);
+    s += `<path d="M-52 -14C-56 -20 -50 -26 -42 -24L28 -28C40 -30 50 -24 54 -16C56 -8 50 -2 40 -4L-40 -2C-50 -2 -54 -8 -52 -14Z" fill="#c9b49a" ${st(3)}/>`;
+    s += `<path d="M-46 -20L30 -25C38 -26 46 -22 49 -18L-46 -15Z" fill="#e2d4bc"/><path d="M-44 -6L40 -8C46 -8 50 -10 52 -12C50 -6 46 -4 40 -4L-40 -2C-44 -2 -46 -4 -44 -6Z" fill="#a8927a"/>`;
+    s += `<path d="M-52 -14C-56 -20 -50 -26 -42 -24L28 -28C40 -30 50 -24 54 -16C56 -8 50 -2 40 -4L-40 -2C-50 -2 -54 -8 -52 -14Z" fill="none" ${st(3)}/>`;
+    // the end grain and rings, the grain lines and a knot
+    s += `<ellipse cx="-46" cy="-13" rx="5" ry="9" fill="#e2d4bc" ${st(2.4)}/><ellipse cx="-46" cy="-13" rx="2.2" ry="4.6" fill="none" stroke="#b9a184" stroke-width="1.5"/>`;
+    s += `<path d="M-34 -18C-16 -20 4 -22 22 -21M-30 -10C-10 -12 12 -12 34 -12" fill="none" stroke="#9c866e" stroke-width="1.6" stroke-linecap="round"/>`;
+    s += `<ellipse cx="10" cy="-16" rx="6" ry="3.4" fill="#a8927a" ${st(2)}/><ellipse cx="10" cy="-16" rx="2.4" ry="1.3" fill="#8a745e"/>`;
+    // the broken branch stub
+    s += `<path d="M26 -27L34 -42L41 -40L35 -27" fill="#c9b49a" ${st(2.6)}/><path d="M34 -42l2 -4l2 3l3 -1" fill="none" ${st(2)}/>`;
+    // the seaweed draped over it
+    s += `<path d="M-14 -24C-12 -14 -18 -8 -14 0M-14 -24C-6 -20 -6 -10 -2 -2" fill="none" stroke="${O}" stroke-width="6" stroke-linecap="round"/><path d="M-14 -24C-12 -14 -18 -8 -14 0M-14 -24C-6 -20 -6 -10 -2 -2" fill="none" stroke="#6fae6a" stroke-width="2.6" stroke-linecap="round"/>`;
+    return s;
+  }
+  // a pair of shore rocks: a big one and a little one, a light top, a shade side, barnacles and a tuft of weed
+  function shoreRocks() {
+    let s = shadow(40, 5, 2);
+    s += `<path d="M-34 0C-38 -16 -28 -34 -10 -36C8 -38 22 -26 22 -12C22 -4 18 0 12 0Z" fill="#a8998a" ${st(3)}/>`;
+    s += `<path d="M-30 -10C-30 -24 -20 -32 -8 -32C2 -32 10 -28 14 -22C4 -26 -8 -24 -16 -16C-20 -12 -24 -10 -30 -10Z" fill="#c6b8a4"/><path d="M6 -4C14 -6 18 -12 18 -18C22 -10 18 -2 12 0Z" fill="#8a7c6e"/>`;
+    s += `<path d="M-34 0C-38 -16 -28 -34 -10 -36C8 -38 22 -26 22 -12C22 -4 18 0 12 0Z" fill="none" ${st(3)}/>`;
+    s += `<path d="M-20 -6C-12 -8 -4 -8 4 -6" fill="none" stroke="#8a7c6e" stroke-width="1.6" stroke-linecap="round"/>`;
+    for (const [x, y] of [[-4, -24], [2, -20], [-9, -19]]) s += `<circle cx="${x}" cy="${y}" r="2.4" fill="#e9e1d2" stroke="#8a7c6e" stroke-width="1.3"/><circle cx="${x}" cy="${y}" r="0.8" fill="#8a7c6e"/>`;
+    s += `<path d="M16 0C20 -12 34 -16 40 -6C42 -2 40 0 38 0Z" fill="#b8a998" ${st(3)}/><path d="M22 -6C26 -11 32 -12 36 -9" fill="none" stroke="#d6cab8" stroke-width="2" stroke-linecap="round"/>`;
+    s += `<g transform="translate(-28 0)"><path d="M0 0C-2 -8 -6 -12 -4 -18M0 0C1 -8 4 -12 3 -20M0 0C3 -5 8 -8 8 -13" fill="none" stroke="${O}" stroke-width="5.6" stroke-linecap="round"/><path d="M0 0C-2 -8 -6 -12 -4 -18M0 0C1 -8 4 -12 3 -20M0 0C3 -5 8 -8 8 -13" fill="none" stroke="#6fae6a" stroke-width="2.4" stroke-linecap="round"/></g>`;
+    return s;
+  }
+  // a shell or a starfish lying on the sand, with its own little shadow
+  function sandShell(kind, k = 0.5) {
+    return `<ellipse cx="0" cy="${(9 * k / 0.5).toFixed(1)}" rx="${(18 * k / 0.5).toFixed(1)}" ry="3" fill="${SH}"/><g transform="scale(${k})">${shell(kind)}</g>`;
+  }
+  // the sea's edge: wet sand, then the water with a scalloped line of foam, from y to the bottom of a w-wide page
+  function seaEdge(w, y, h, r) {
+    const step = 34, amp = 7;
+    let foam = `M-10 ${y + 14}`, wet = `M-10 ${y}`;
+    for (let x = -10; x < w + step; x += step) {
+      const j = (r() - 0.5) * 6;
+      wet += `Q${x + step / 2} ${y - 8 + j} ${x + step} ${y}`;
+      foam += `Q${x + step / 2} ${y + 14 + amp + j} ${x + step} ${y + 14}`;
+    }
+    let s = `<path d="${wet}V${h + 10}H-10Z" fill="#e6cc98"/>`;
+    s += `<path d="${foam}V${h + 10}H-10Z" fill="#8fd2cf"/>`;
+    s += `<path d="${foam}" fill="none" stroke="${CREAM}" stroke-width="7" stroke-linecap="round"/>`;
+    s += `<path d="${foam}" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round" transform="translate(0 4)"/>`;
+    // a second, deeper band of sea and a few glints on the water
+    let deep = `M-10 ${y + 44}`;
+    for (let x = -10; x < w + step * 2; x += step * 2) deep += `q${step / 2} -8 ${step} 0t${step} 0`;
+    s += `<path d="${deep}V${h + 10}H-10Z" fill="#76c2c8"/>`;
+    for (let k = 0; k < Math.ceil(w / 70); k++) { const gx = r() * w, gy = y + 30 + r() * Math.max(10, h - y - 40); s += `<path d="M${gx.toFixed(0)} ${gy.toFixed(0)}q6 -4 12 0" fill="none" stroke="#c9eee8" stroke-width="3" stroke-linecap="round"/>`; }
+    return s;
+  }
+
+  window.ART = { U, M, SKY, O, SEA, SAND, rngOf, blob, geometry, seaColour, sky, sun, frame, water, ripples, pool, rock, badge, starfish, shell, crab, current, fish, sparkle, tideStick, thumb, ornament, SHELL, bucket, spade, driftwood, shoreRocks, sandShell, seaEdge };
 })();
