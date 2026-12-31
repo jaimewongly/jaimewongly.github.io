@@ -224,7 +224,7 @@
       const x = 12 + i * (dw + gap);
       g += `<rect x="${f(x)}" y="${dTop}" width="${f(dw)}" height="${H - dTop + 10}" rx="6" fill="#e9b97f" ${S(1.8)}/><path d="M${f(x + 5)} ${dTop + 3} H${f(x + dw - 5)}" stroke="#f6d5a4" stroke-width="1.4" stroke-linecap="round"/><path d="M${f(x + dw - 3.5)} ${dTop + 6} V${H}" stroke="#cf9a5c" stroke-width="1.8"/>`;
       for (const px of [x + 20, x + dw - 20]) g += `<rect x="${f(px - 3)}" y="${dTop + 9}" width="6" height="22" rx="2.5" fill="#e0bd72" ${S(1.4)}/><path d="M${f(px - 1)} ${dTop + 12} V${dTop + 27}" stroke="#f2d79a" stroke-width="1.2" stroke-linecap="round"/>`;
-      if (H - dTop > 60) g += `<path d="M${f(x + 40)} ${H - 12} q${f(dw * .25)} -4 ${f(dw * .5)} 1" fill="none" stroke="#d6a165" stroke-width="1.5" stroke-linecap="round"/>`;
+      if (H - dTop > 60 && below == null) g += `<path d="M${f(x + 40)} ${H - 12} q${f(dw * .25)} -4 ${f(dw * .5)} 1" fill="none" stroke="#d6a165" stroke-width="1.5" stroke-linecap="round"/>`;
     }
     // the cage's own shadow on the dresser top
     g += `<rect x="${f(br.l + 6)}" y="${top + 4}" width="${f(br.w - 12)}" height="10" rx="5" fill="${SH_DRESSER}"/>`;
