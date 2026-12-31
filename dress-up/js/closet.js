@@ -297,6 +297,14 @@
       f.pieces.push(p);
     } else if (!p.options.some((o) => o.id === "none")) p.options.push({ id: "none", label: f.id === "lion" ? "No crown" : f.id === "capy" ? "No fruit" : "Nothing", f: "none" });
     p.label = "Head"; p.crop = crop;
+    // (2026-12-31) Pudding (the patissier of Icing on Top's Pudding & Co.) can wear Pepper's chef's hats too: his head is
+    // the house head, the same shape as Pepper's, so her hats fit him as they are (shared copies in HEADS, chef-*)
+    if (f.id === "snowball" && window.HEADS && window.CAST && CAST.pepper && CAST.pepper.frags && CAST.pepper.frags.HAT) {
+      for (const [k, label] of CHEF_OPTS) if (CAST.pepper.frags.HAT["chef-" + k]) {
+        HEADS["chef-" + k] = CAST.pepper.frags.HAT["chef-" + k];
+        if (!p.options.some((o) => o.id === "chef-" + k)) p.options.push({ id: "chef-" + k, label, head: "chef-" + k });
+      }
+    }
     if (f.id === "pepper" || f.id === "skunky") {
       const at = p.options.findIndex((o) => o.id === "own" || o.id === "chef") + 1;
       p.options.splice(at, 0, ...CHEF_OPTS.map(([k, label]) => ({ id: "chef-" + k, label, f: "chef-" + k })));
@@ -656,6 +664,32 @@
     OUT["braces-skirt"] = trousers("press") + inB(
       `<path d="M81,201 L77,156 M119,201 L123,156" stroke="${O}" stroke-width="11" stroke-linecap="round"/><path d="M81,201 L77,156 M119,201 L123,156" stroke="@n1@" stroke-width="6.4" stroke-linecap="round"/>` +
       `<circle cx="81" cy="200" r="2.6" fill="@n2@" stroke="${O}" stroke-width="1.6"/><circle cx="119" cy="200" r="2.6" fill="@n2@" stroke="${O}" stroke-width="1.6"/>`);
+
+    // 11. The patissier apron (Jaime, 2026-12-31: "a special apron for Pudding" in the closet, for everyone), worn over
+    // a plain tee (@t1@). A crisp cream bib (@n1@, never white) on a walnut neck strap (@w@) that loops up behind the
+    // neck, a little whisk-and-cake motif stitched on the bib in walnut and gold thread, walnut waist ties with a bow
+    // at the side, and a knee-length apron skirt with one wide front pocket (@n2@). The bib leaves the tee showing at
+    // the neck and sides, the arms hang in front of the skirt, and the hem stops above the feet (boots go under it).
+    OUT.apron = tee("@t1@") + inB(
+      `<path d="M82,178 L88,156 M118,178 L112,156" stroke="${O}" stroke-width="7.4" stroke-linecap="round"/><path d="M82,178 L88,156 M118,178 L112,156" stroke="@w@" stroke-width="3.6" stroke-linecap="round"/>` +
+      `<path d="M77,200 V178 C77,175.5 78.5,174 81,174 H119 C121.5,174 123,175.5 123,178 V200 Z" fill="@n1@" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
+      // the motif: a two-tier cake with a gold cherry, and a gold whisk beside it
+      `<g fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">` +
+      `<path d="M88.5,191.5 H101.5 V186.5 H88.5 Z M91,186.5 V182.5 H99 V186.5" stroke="#8a5f40"/>` +
+      `<circle cx="95" cy="180.4" r="1.5" fill="#d9a441" stroke="none"/>` +
+      `<path d="M108.5,185 C104,181.8 104.8,177 108.5,177 C112.2,177 113,181.8 108.5,185 Z M108.5,185 V177.8 M108.5,185 V191.5" stroke="#d9a441"/></g>`);
+    {
+      const APR = "M60,198 H140 L150,221 C120,227.5 80,227.5 50,221 Z";
+      const POCKET = "M85,205 H115 V213.5 C115,216 113.5,217.5 111,217.5 H89 C86.5,217.5 85,216 85,213.5 Z";
+      // the bow: two loops and two short tails, tied at the right of the waist (inside the body, clear of the arm)
+      const BOW = `<g transform="translate(127 197.5)" stroke="${O}" stroke-width="2.2" stroke-linejoin="round">` +
+        `<path d="M-1,1.5 L-6,15 L-1.6,13 Z M1,1.5 L6,15 L1.6,13 Z" fill="@w@"/>` +
+        `<path d="M0,0 C-5,-7 -12.5,-6.5 -12,0 C-12.5,6.5 -5,7 0,0 Z M0,0 C5,-7 12.5,-6.5 12,0 C12.5,6.5 5,7 0,0 Z" fill="@w@"/>` +
+        `<circle cx="0" cy="0" r="3" fill="@w@"/></g>`;
+      OUT["apron-skirt"] = skirt(APR, "@n1@",
+        `<path d="${POCKET}" fill="@n2@" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/><path d="M100,205.5 V217" stroke="${O}" stroke-width="2" stroke-linecap="round"/>`) +
+        offA(inB(`<rect x="40" y="194.5" width="120" height="6" fill="@w@"/><path d="M40,194.5 H160 M40,200.5 H160" stroke="${O}" stroke-width="2.4"/>` + BOW));
+    }
     }
   }
   const OUTFIT_SHARED = [
@@ -707,6 +741,9 @@
       .map(([n, n1, n2, tn, t1]) => ["pin-" + n, `Pinafore, ${n}, ${tn} tee`, "pinafore", { n1, n2, t1 }]),
     ...[["coral", "#ff9f8a"], ["butter", "#f7d36e"], ["mint", "#9fdcc6"], ["sky", "#9fcbf0"], ["rose", "#f29bb0"], ["lilac", "#c9b0e0"]]
       .map(([n, c]) => ["smock-" + n, "Smock dress, " + n, "smock", { n1: c }]),
+    // (2026-12-31) the patissier apron, over a soft honey-gold tee (Jaime: one of the apron's own colours, not rose; cream
+    // or ivory would vanish into Pudding's white fur): cream cloth, a deeper cream pocket, walnut strap and ties
+    ["apron", "Patissier apron", "apron", { n1: "#f6ead2", n2: "#ead7b4", w: "#8a5f40", t1: "#e4b25a" }],
     ...[["butter", "#f7d36e", "#e5bd4f", "sky", "#9fcbf0"], ["sage", "#a9c99a", "#8fb37f", "coral", "#ff9f8a"], ["navy", "#56709f", "#46608c", "butter", "#f7d36e"],
       ["coral", "#ff9f8a", "#ec8571", "mint", "#9fdcc6"], ["mustard", "#e0a53a", "#c78b26", "rose", "#f29bb0"], ["rose", "#f29bb0", "#df8399", "sky", "#9fcbf0"]]
       .map(([n, n1, n2, dn, t1]) => ["cardi-" + n, `Cardigan, ${n}, ${dn} sundress`, "cardigan", { n1, n2, t1, t2: "#fff4dc" }]),
@@ -1184,7 +1221,7 @@
   //   3. the shared things, in the order of that tab's list below: grouped by kind, colours in COLOURS order.
   // A new shared item goes into its tab's list here; one left out still shows, at the end, with a warning in the console.
   const ORDER = {
-    HAT: ["party", "party-mint",
+    HAT: ["chef-ribbon", "chef-pink", "chef-blue", "chef-band", "party", "party-mint",
       "cap-red", "cap-butter", "cap-mint", "cap-sky", "cap-navy",
       "cap-red-cream", "cap-cream-red", "cap-butter-tomato", "cap-mint-cream", "cap-sage-brown", "cap-sky-navy",
       "flower-red", "flower-coral", "flower", "flower-butter", "flower-mint", "flower-sky", "flower-white", "sprout", "leaf", "leaf2", "leafhat", "lily",
@@ -1220,6 +1257,8 @@
       "cardi-coral", "cardi-rose", "cardi-butter", "cardi-mustard", "cardi-sage", "cardi-navy",
       "pin-rose", "pin-berry", "pin-mustard", "pin-sage", "pin-denim", "pin-navy",
       "smock-coral", "smock-rose", "smock-butter", "smock-mint", "smock-sky", "smock-lilac",
+      // the patissier apron (2026-12-31)
+      "apron",
       // round-collar dresses
       "cd-cherry", "cd-coral", "cd-rose", "cd-butter", "cd-mint", "cd-sage", "cd-sky", "cd-navy"],
     WRIST: ["charmbeads", "shapes", "goldstar", "pearls", "watch-leather", "watch-gold", "watch-silver", "watch-sporty-red", "watch-sporty-green"],
