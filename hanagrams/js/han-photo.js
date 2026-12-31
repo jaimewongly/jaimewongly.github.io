@@ -1,9 +1,10 @@
 /* Han's photo (Jaime, 2026-12-31): a little framed chibi photo of Han ("B"), who plays this game every day.
  * Her portrait is COPIED EXACTLY from arcade/js/thanks-art.js (the "Han" entry, also in museum-art.js), with her two
  * beetles inlined from beetle-match/img/beetles (jewel, ladybird) so the photo needs no other folder.
- * KEEP IN STEP: if her portrait changes there, copy it here too (Hive Five, Hanagrams and Comfy Clues each keep this
- * same file). No name text, ever. HAN_PHOTO.svg(kind, px): the framed photo as one <svg>, px = its width in CSS px.
- *   kind "hex":    a honey-hexagon frame on a back stand (Hive Five)
+ * KEEP IN STEP: if her portrait changes there, copy it here too. Hanagrams is the only game with her photo (Jaime,
+ * 2026-12-31: Hive Five and Comfy Clues took theirs down; the hex and nail kinds stay unused). No name text, ever. HAN_PHOTO.svg(kind, px): the framed photo as one <svg>, px = its width in CSS px.
+ *   kind "hex":    a honey-hexagon frame on a back stand
+ *   kind "hexhang": the honey-hexagon frame hanging on a nail by a string (Hive Five, on the wall beside the board)
  *   kind "petal":  a blossom-pink wooden frame on a back stand, a cherry blossom on its corner (Hanagrams)
  *   kind "nail":   a teal wooden frame with a mustard mat, hanging on a nail by a string (Comfy Clues) */
 (function () {
@@ -49,11 +50,14 @@
   const glint = (x, y) => `<path d="M${x} ${y + 6} L${x + 6} ${y}" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".75"/>`;
 
   // ---- a honey-hexagon frame (flat top, so it stands on an edge), a strut behind, a honey drip on top. Box 50 x 44.
-  function hex() {
-    const cx = 22, cy = 21.5, R = 20, r = 15.2;
+  // hang: the same frame hanging on a brass nail by a string instead of standing (Hive Five's honeycomb wall). Box 44 x 53.
+  function hex(hang) {
+    const cx = 22, cy = hang ? 31.5 : 21.5, R = 20, r = 15.2;
     const pts = (rad) => Array.from({ length: 6 }, (_, i) => { const a = Math.PI / 3 * i; return `${(cx + rad * Math.cos(a)).toFixed(2)},${(cy + rad * Math.sin(a)).toFixed(2)}`; }).join(" ");
     const base = cy + R * Math.sin(Math.PI / 3);   // the bottom edge, where it stands
-    let g = `<path d="M${cx + 4} ${cy - 4} L${cx + 17} ${base} L${cx + 21} ${base} L${cx + 8} ${cy - 5} Z" fill="#c98a2c" ${S(1.3)}/>`;
+    const top = cy - R * Math.sin(Math.PI / 3);
+    let g = hang ? `<path d="M${cx} 3.4 L${cx - R / 2 + 1.5} ${top + .6} M${cx} 3.4 L${cx + R / 2 - 1.5} ${top + .6}" stroke="${O}" stroke-width="1.1" fill="none" stroke-linecap="round"/>`
+      : `<path d="M${cx + 4} ${cy - 4} L${cx + 17} ${base} L${cx + 21} ${base} L${cx + 8} ${cy - 5} Z" fill="#c98a2c" ${S(1.3)}/>`;
     g += `<polygon points="${pts(R)}" fill="#f2b43c" ${S(1.7)}/>`;
     g += `<polygon points="${pts(R - 2.4)}" fill="none" stroke="#f9d27a" stroke-width="1.2" stroke-linejoin="round"/>`;
     g += `<clipPath id="hanpHex"><polygon points="${pts(r)}"/></clipPath><g clip-path="url(#hanpHex)">${pic(cx - r, cy - r * .87, 2 * r, r * 1.74, "3 5 94 82")}</g>`;
@@ -61,7 +65,8 @@
     g += glint(cx - 9, cy - 11);
     // a drip of honey over the top edge
     g += `<path d="M${cx - 8} ${cy - R * .866 - .2} h7 v2.6 q0 3.4 -1.9 3.4 q-1.6 0 -1.6 -2.6 q0 -1.4 -1.7 -1.2 q-1.8 0 -1.8 -2.2 Z" fill="#e89a1c" ${S(1)}/>`;
-    return { box: [50, 44], g };
+    if (hang) g += `<circle cx="${cx}" cy="3.4" r="2.2" fill="#e8c069" ${S(1)}/>`;
+    return { box: hang ? [44, 53] : [50, 44], g };
   }
   // ---- a blossom-pink wooden frame on a back stand, a little cherry blossom on its top-right corner. Box 46 x 48.
   function petal() {
@@ -91,7 +96,7 @@
     g += `<circle cx="${cx}" cy="3.2" r="2.2" fill="#e8c069" ${S(1)}/>`;
     return { box: [40, 52], g };
   }
-  const KINDS = { hex, petal, nail };
+  const KINDS = { hex: () => hex(false), hexhang: () => hex(true), petal, nail };
   // the framed photo as one svg; px = its width in CSS px (height follows the box)
   function svg(kind, px) {
     const k = KINDS[kind](), [bw, bh] = k.box, s = (px || bw) / bw;

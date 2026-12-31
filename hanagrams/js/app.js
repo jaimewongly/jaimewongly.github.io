@@ -661,6 +661,50 @@
     const seg = document.getElementById("diff-seg"), above = seg ? seg.getBoundingClientRect().bottom : s.top - 40;
     const big = innerWidth >= 700, k = 48 / 46;               // the frame's box is 46 x 48
     let w = big ? 40 : 32, x, base;
+    // big first (Jaime: "WAY too small!", then "even bigger"): a proper photo standing in the meadow, about 80-100px
+    // on phones and up to 150px on iPads. It tries three roomy spots (the grass below the flower's left petals, the
+    // grass below its right petals, the hillside under the swaps chip) and takes whichever fits the biggest photo,
+    // testing the real page so it never covers a petal, a letter, a chip, a button or any text.
+    const wrap = document.getElementById("board-wrap"), tools = document.querySelector(".tools"), board = document.getElementById("board");
+    if (wrap && tools && board && !el.hidden) {
+      const b = wrap.getBoundingClientRect(), t = tools.getBoundingClientRect(), lb = l;
+      const cap = big ? 150 : 100, pad = big ? 14 : 6;
+      el.style.display = "none";                                // out of the way while the spots are tested
+      const shown = new Map();                                  // an invisible layer (opacity 0, like the mat's back) still hit-tests
+      const seen = (e) => { if (!shown.has(e)) shown.set(e, e === board || (getComputedStyle(e).opacity !== "0" && seen(e.parentNode))); return shown.get(e); };
+      const blocked = (x, y) => document.elementsFromPoint(x, y).some((e) => (e !== board && board.contains(e) && seen(e)) ||
+        e.closest("button, a, .hs-chip, #sapling, .hf-plate, .hint-toast, .seg"));
+      const clear = (x0, y0, w, h) => {                         // the frame's box, plus a few px of air
+        if (x0 < 2 || x0 + w > innerWidth - 2 || y0 < 0) return false;
+        const nx = Math.max(3, Math.ceil(w / 8)), ny = Math.max(3, Math.ceil(h / 8));
+        for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++)
+          if (blocked(x0 - 3 + (w + 6) * i / nx, y0 - 3 + (h + 6) * j / ny)) return false;
+        return true;
+      };
+      // each spot: where the frame stands for a width w -> [left, top]
+      const spots = [
+        (w) => [pad, t.top - pad - w * k],                     // grass, bottom left
+        (w) => [innerWidth - pad - w, t.top - pad - w * k],       // grass, bottom right
+        (w) => [pad, lb.bottom + 8],                           // hillside under the swaps chip
+      ];
+      let best = null;
+      spots.forEach((at, i) => {
+        let lo = 0, hi = cap;
+        if (clear(...at(40), 40, 40 * k)) {                     // the biggest width that fits here
+          lo = 40; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (clear(...at(m), m, m * k)) lo = m; else hi = m; }
+          if (lo === cap - 1 && clear(...at(cap), cap, cap * k)) lo = cap;
+        }
+        if (lo >= 40 && (!best || lo > best.w + 4)) best = { w: lo, i };   // ties go to the earlier spot
+      });
+      if (best) {
+        const gw = best.w, [gx, gy] = spots[best.i](gw);
+        if (gw !== drawnW) { drawnW = gw; el.innerHTML = HAN_PHOTO.svg("petal", drawnW); }
+        el.style.display = ""; el.classList.add("meadow");
+        el.style.left = Math.round(gx - s.left) + "px"; el.style.top = Math.round(gy - s.top) + "px";
+        return;
+      }
+    }
+    el.classList.remove("meadow");
     const clockOn = c.width > 0 && getComputedStyle(clock).display !== "none" && getComputedStyle(clock).visibility !== "hidden";
     if (clockOn && c.top >= l.bottom - 2) {                    // the clock on its own row: stand on its top edge
       w = Math.min(w, (c.top - above - 4) / k); x = Math.max(c.left, l.right) + 10; base = c.top + 1;
@@ -673,8 +717,11 @@
     el.style.left = Math.round(x - s.left) + "px"; el.style.top = Math.round(base - s.top - drawnW * k) + "px";
   };
   const later = () => requestAnimationFrame(place);
-  addEventListener("resize", later); if (window.ResizeObserver) { const ro = new ResizeObserver(later); [strip, clock, left].forEach((e) => ro.observe(e)); }
-  if (window.MutationObserver) new MutationObserver(later).observe(clock, { attributes: true, attributeFilter: ["hidden", "style", "class"] });
+  addEventListener("resize", later); if (window.ResizeObserver) { const ro = new ResizeObserver(later); [strip, clock, left, document.getElementById("board-wrap"), document.querySelector(".tools")].forEach((e) => e && ro.observe(e)); }
+  if (window.MutationObserver) {
+    new MutationObserver(later).observe(clock, { attributes: true, attributeFilter: ["hidden", "style", "class"] });
+    const bd = document.getElementById("board"); if (bd) new MutationObserver(later).observe(bd, { attributes: true, attributeFilter: ["viewBox"] });   // a new flower
+  }
   place(); setTimeout(place, 400);
 })();
 // the house soft tap for buttons that make no sound of their own (house-kit.js)
