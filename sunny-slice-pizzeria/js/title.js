@@ -1,5 +1,5 @@
 // The front door: the pizzeria from the street (an awning, the shop window with the wood-fired oven glowing
-// inside), Lion the chef with a fresh pizza and two regulars out front, the shop sign, and the way in.
+// inside), Lion the chef out front on his own with a fresh pizza (a bench and the tomato delivery beside him), the shop sign, and the way in.
 
 function stageOf(scene) {
   const portrait = isPortrait(scene);
@@ -144,6 +144,26 @@ class TitleScene extends Phaser.Scene {
     tr.lineStyle(LINE, OLN).strokeRoundedRect(tx - 34, floor - 60, 68, 14, 6);
   }
 
+  // A little wooden café bench on the pavement, centred on x, its feet on the floor line.
+  drawBench(x, floor) {
+    const g = this.add.graphics().setDepth(0.6), w = 150, seat = floor - 46, back = floor - 136;
+    g.fillStyle(0x9c6d45, 0.45).fillEllipse(x, floor + 4, w + 20, 18);
+    const plank = (px, py, pw, ph, col) => { g.fillStyle(col).fillRoundedRect(px, py, pw, ph, 5); g.lineStyle(LINE, OLN).strokeRoundedRect(px, py, pw, ph, 5); };
+    // the back legs and the two back rails
+    plank(x - w / 2 + 12, back, 12, floor - back - 2, 0x8f5a35);
+    plank(x + w / 2 - 24, back, 12, floor - back - 2, 0x8f5a35);
+    plank(x - w / 2 + 2, back + 4, w - 4, 18, 0xc98a52);
+    plank(x - w / 2 + 2, back + 38, w - 4, 16, 0xc98a52);
+    // the seat and its front legs
+    plank(x - w / 2 + 18, seat + 8, 13, floor - seat - 8, 0xa86c40);
+    plank(x + w / 2 - 31, seat + 8, 13, floor - seat - 8, 0xa86c40);
+    plank(x - w / 2 - 4, seat - 6, w + 8, 18, 0xe6b47c);
+    // a folded tea towel left on the seat
+    g.fillStyle(0xf4e6ca).fillRoundedRect(x + 14, seat - 16, 40, 12, 4);
+    g.lineStyle(3, OLN).strokeRoundedRect(x + 14, seat - 16, 40, 12, 4);
+    g.lineStyle(3, 0xc2553a).lineBetween(x + 24, seat - 16, x + 24, seat - 4).lineBetween(x + 44, seat - 16, x + 44, seat - 4);
+  }
+
   create() {
     const { portrait, W, H } = stageOf(this);
     fitCamera(this, W, H);
@@ -154,23 +174,16 @@ class TitleScene extends Phaser.Scene {
     this.add.image(cx, floor + 17, 'storefront').setOrigin(0.5, 1).setDisplaySize(610, 488);
     // a chalk A-board out on the pavement, sideways (where there's room beside the buttons)
     if (!portrait) this.add.image(1196, floor + 34, 'a-board').setOrigin(0.5, 1).setDisplaySize(96, 131).setDepth(0.6);
-    // the regulars: the closet's first two favourites, or Daisy and Leelee
-    let pals = [];
-    try { pals = (window.COZY_VISIT && window.COZY_VISIT.favourites()) || []; } catch (e) { pals = []; }
-    const pool = PIZZA_CAST.customers.map(c => c.id);
-    pals = pals.filter(id => pool.includes(id)).concat(['daisy', 'leelee', 'luigi'].filter(id => pool.includes(id)), pool).filter((id, i, a) => a.indexOf(id) === i).slice(0, 2);
-    const pal = (id, dx, mood) => {
-      const f = addFriend(this, id, mood, cx + dx, floor - 6, 1.02, 1);
-      if (!CALM) this.tweens.add({ targets: f, y: f.y - 8, duration: 900 + Math.abs(dx), yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-    };
-    if (pals[0]) pal(pals[0], -196, 'happy');
-    if (pals[1]) pal(pals[1], 196, 'wow');
-    const chef = addChef(this, cx, floor - 2, 1.22, 'happy', [4, ['pepperoni', 'basil', 'mushroom']]).setDepth(2);
-    if (!CALM) this.tweens.add({ targets: chef, y: chef.y - 6, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-    // their shadows on the pavement
+    // Lion alone out front: it's his pizzeria (Jaime, 2026-12-30). A café bench on one side, the morning's
+    // delivery (a crate of tomatoes and a sack of flour) on the other.
     const fl = this.add.graphics().setDepth(0.5);
-    fl.fillStyle(0x9c6d45, 0.45);
-    [[0, 150], [-196, 104], [196, 104]].forEach(([dx, rw]) => fl.fillEllipse(cx + dx, floor + 4, rw, 22));
+    fl.fillStyle(0x9c6d45, 0.45).fillEllipse(cx, floor + 4, 164, 22);
+    this.drawBench(cx - 196, floor);
+    fl.fillEllipse(cx + 196, floor + 4, 170, 18);
+    this.add.image(cx + 166, floor + 3, 'crate').setOrigin(0.5, 1).setDisplaySize(126, 87).setDepth(0.6);
+    this.add.image(cx + 250, floor + 3, 'sack').setOrigin(0.5, 1).setDisplaySize(64, 79).setDepth(0.62);
+    const chef = addChef(this, cx, floor - 2, 1.32, 'happy', [4, ['pepperoni', 'basil', 'mushroom']]).setDepth(2);
+    if (!CALM) this.tweens.add({ targets: chef, y: chef.y - 6, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     // the shop sign
     const lx = portrait ? W / 2 : 900, ly = portrait ? 800 : 214;
     const sg = this.add.graphics().setDepth(3);
