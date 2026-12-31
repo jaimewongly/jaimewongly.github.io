@@ -1,4 +1,4 @@
-/* The house prop collection, part two (2026-12-31): the 33 room, kitchen and night-patch props,
+/* The house prop collection, part two (2026-12-31): the 33 room, kitchen and night-patch props, and the 3 garden tools,
  * and the aquarium shop props (group A, from Fish Tanks).
  * Kept out of house/js/props.js so the games that load props.js don't download drawings they don't use.
  * Load it AFTER house/js/props.js (it registers into the same window.HOUSE_PROPS with HOUSE_PROPS.add):
@@ -1322,5 +1322,143 @@
     about: "a little aquarium fish net leaning over: a wooden handle with a teal grip and a fine mesh net on a brass rim",
     source: "fish-tanks/js/sea.js net() (glow-up 3, 2026-12-31)",
     draw() { return box(0.44, 78, net(68, 88)); },
+  });
+})();
+
+/* ---------- group G: garden tools (watering-can, wheelbarrow, seed-crate) ----------
+ * Drawn for the Carrot Patch daytime polish (option B "Cottage veg patch", Jaime's pick 2026-12-31, the day garden
+ * mirroring the Pumpkin Patch scene). Each has its own detail and a little story: the can's chipped paint and drip
+ * from the rose, the barrow heaped with fresh-pulled carrots, the crate of seed packets with a dog-eared corner.
+ * carrot-patch/js/garden.js keeps its own copies (it doesn't load this file); these are the library's. Day and
+ * night colourings ({ night: true } = the Pumpkin Patch's moonlit woods), palette keys to recolour. */
+(function () {
+  "use strict";
+  const H = window.HOUSE_PROPS, O = H.P.O;
+  const f = (n) => Math.round(n * 100) / 100;
+  const shp = (d, c, w = 2) => `<path d="${d}" fill="${c}" stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const ln = (d, c, w = 1.4) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const fl = (d, c) => `<path d="${d}" fill="${c}"/>`;
+  const g = (x, y, k, inner) => `<g transform="translate(${f(x)} ${f(y)}) scale(${f(k)})">${inner}</g>`;
+  // the scene art is drawn at about twice the box; this scales it in and keeps the outline near house weight
+  const fit = (dx, k, m, s) => `<g transform="scale(${f(k)}) translate(${f(dx)} 0)">${s.replace(/stroke-width="([\d.]+)"/g, (_, n) => `stroke-width="${f(n * m)}"`)}</g>`;
+
+  // ---------- watering-can: a painted tin can side-on ----------
+  // a barrel body with a rolled rim and two raised seams, a loop handle over the top, a back grip, a long spout to a
+  // brass rose with a pierced face; a light side and a shade side; a chip of bare tin and a drip falling from the rose
+  const PAINT = [["#5fa39a", "#7fbdb2", "#4a8a82"], ["#d9734e", "#e8956f", "#b85c3c"], ["#8fb8d8", "#acd0e6", "#6f9cc0"]];
+  const PAINT_N = [["#3f6e6a", "#527f7a", "#33585a"], ["#9a5a40", "#a86c50", "#7e4834"], ["#5a7a92", "#6a8aa2", "#4a6478"]];
+  function can(c, p) {
+    let t = `<ellipse cx="2" cy="0.6" rx="30" ry="3.6" fill="${c.shadow}" opacity=".2"/>`;
+    t += shp("M10 -10L34 -34L38 -30L14 -5Z", p[2], 1.8) + ln("M15 -12L33 -30", p[1], 1.2);
+    t += shp("M33 -36L38 -41L44 -31L38 -29Z", c.brassD, 1.6);
+    t += `<ellipse cx="42" cy="-36" rx="3.6" ry="6.4" transform="rotate(-36 42 -36)" fill="${c.brass}" stroke="${O}" stroke-width="1.6"/>`;
+    [[41.2, -38.4], [43.4, -36.6], [40.6, -35.6], [42.8, -34], [44, -38.8]].forEach(([a, b]) => { t += `<circle cx="${a}" cy="${b}" r="0.7" fill="${c.holes}"/>`; });
+    t += `<path d="M46 -30q-1.6 3 0 4.2q1.6 -1.2 0 -4.2Z" fill="${c.drip}" stroke="${O}" stroke-width="0.8"/>`;
+    t += ln("M-17 -30Q-4 -48 12 -30", O, 5.6) + ln("M-17 -30Q-4 -48 12 -30", p[2], 3.2) + ln("M-14 -32.5Q-4 -44.5 8 -33", p[1], 1);
+    t += ln("M-22 -26Q-34 -22 -24 -8", O, 5.2) + ln("M-22 -26Q-34 -22 -24 -8", p[2], 2.8);
+    t += shp("M-22 0L-23 -29Q-1 -33 21 -29L20 0Q-1 2 -22 0Z", p[0], 2.2);
+    t += fl("M8 -31L20.6 -29L19.8 -0.4Q14 0.6 8 0.9Z", p[2]) + fl("M-20 -27L-14 -28L-14.6 -2L-20.4 -2.2Z", p[1]);
+    t += shp("M-24 -29Q-1 -34 22 -29L22 -26.6Q-1 -31 -24 -26.6Z", p[1], 1.5);
+    t += ln("M-22.6 -12Q-1 -15 20.4 -12", O, 1.2) + ln("M-22.4 -10.6Q-1 -13.6 20.2 -10.6", p[1], 0.9) + ln("M-22.2 -3Q-1 -5.4 20 -3", O, 1.1);
+    [[-15, -29.4], [10, -29.4], [-21.6, -24]].forEach(([a, b]) => { t += `<circle cx="${a}" cy="${b}" r="0.9" fill="${O}"/>`; });
+    return t + shp("M-6 -21q3 -2 5 0q1 3 -2 4q-4 0 -3 -4Z", c.tin, 0.9);
+  }
+  H.add("watering-can", {
+    variants: 3, line: 1.4,
+    pal: {
+      day: { brass: "#e0bd72", brassD: "#c9a050", holes: "#8a6a34", drip: "#9fd3ea", tin: "#c9cfc8", shadow: "#5a3e2a" },
+      night: { brass: "#a8904e", brassD: "#8a7440", holes: "#4e4030", drip: "#6f95a3", tin: "#7f8f8c", shadow: "#0f1c22" },
+    },
+    about: "a painted tin watering can side-on: rolled rim, two seams, loop handle and back grip, a long spout to a pierced brass rose with a drip falling, a chip of bare tin (0 teal, 1 terracotta, 2 sky blue)",
+    source: "the Carrot Patch daytime polish (option B, 2026-12-31); carrot-patch/js/garden.js wateringCan()",
+    draw(v, k) { return fit(-8.5, 0.48, 1.15, can(k.c, (k.night ? PAINT_N : PAINT)[v])); },
+  });
+
+  // ---------- wheelbarrow: a wooden barrow heaped with fresh-pulled carrots ----------
+  function barrow(c, load) {
+    let t = `<ellipse cx="2" cy="0.8" rx="44" ry="3.8" fill="${c.shadow}" opacity=".2"/>`;
+    t += ln("M-14 -14L-20 0", O, 4.6) + ln("M-14 -14L-20 0", c.leg, 2.6);
+    t += ln("M-46 -26L-30 -22L28 -16", O, 5) + ln("M-46 -26L-30 -22L28 -16", c.shaft, 3);
+    t += shp("M-52 -28.4L-44 -26.6L-44.8 -23.4L-52.6 -25.2Z", c.grip, 1.2);
+    if (load) {
+      t += shp("M-28 -36Q-4 -48 24 -36Z", c.soil, 1.4);
+      const carrot = (a, b, r, len) => g(a, b, 1, `<g transform="rotate(${r})">` + shp(`M-3.4 0Q0 ${len} 0.6 ${len}Q3.4 2 3.4 0Q0 -1.6 -3.4 0Z`, c.carrot, 1.3) + ln(`M-1.8 ${f(len * 0.3)}h2.4M-1 ${f(len * 0.55)}h1.8`, c.carrotD, 0.9) + `</g>`);
+      const top = (a, b, r) => g(a, b, 1, `<g transform="rotate(${r})">` + shp("M0 0Q-6 -6 -4 -13Q-1 -8 0 0Q0 -9 3 -14Q4 -7 0 0Q5 -5 9 -8Q7 -2 0 0Z", c.leaf, 1.1) + ln("M0 0L-2.4 -8M0 0L2 -9", c.leafD, 0.8) + `</g>`);
+      [[-22, -37, 120, 15], [-12, -41, 100, 15], [-2, -43, 80, 14], [8, -42, 60, 15], [17, -39, 40, 14]].forEach(([a, b, r, l]) => { t += carrot(a, b, r, l); });
+      [[-21, -40, -36], [-12, -44, -18], [-3, -46, -4], [7, -45, 14], [16, -42, 30], [-8, -45, -10], [11, -44, 22]].forEach(([a, b, r]) => { t += top(a, b, r); });
+      [[-24, -39, 160, 13], [-6, -43, 150, 12], [12, -42, 20, 13], [22, -39, 10, 12]].forEach(([a, b, r, l]) => { t += carrot(a, b, r, l); });
+    }
+    t += shp("M-30 -38L26 -38L20 -14L-24 -14Z", c.wood, 2.2);
+    t += fl("M14 -38L26 -38L20 -14L10 -14Z", c.woodD) + fl("M-29 -37L-22 -37L-17.8 -15L-23.4 -15Z", c.woodL);
+    t += ln("M-28.4 -30H24M-26.4 -22H22", c.seam, 1.3);
+    [[-22, -34], [16, -34], [-20, -26], [14, -26], [-18, -18], [13, -18]].forEach(([a, b]) => { t += `<circle cx="${a}" cy="${b}" r="0.9" fill="${c.nail}"/>`; });
+    t += ln("M-6 -37l1.6 2.6M3 -29l-2 2", c.shaft, 0.9);
+    t += shp("M18 -38.6H27V-35.8L22.4 -35.6Z", c.strap, 1) + `<circle cx="24.4" cy="-37" r="0.7" fill="#3e3a44"/>`;
+    t += `<circle cx="24" cy="-9" r="9" fill="${c.tyre}" stroke="${O}" stroke-width="2"/><circle cx="24" cy="-9" r="6" fill="${c.rim}" stroke="${O}" stroke-width="1.2"/>`;
+    t += ln("M24 -15V-3M18 -9H30M19.8 -13.2L28.2 -4.8M28.2 -13.2L19.8 -4.8", c.spoke, 1);
+    t += `<circle cx="24" cy="-9" r="1.8" fill="${c.hub}" stroke="${O}" stroke-width="0.8"/>`;
+    return t + ln("M19.6 -15.6A9 9 0 0 1 27 -17.4", c.strap, 1.2) + ln("M20 -16L24 -9", c.fork, 2.4);
+  }
+  H.add("wheelbarrow", {
+    variants: 2, line: 1.4,
+    pal: {
+      day: { wood: "#c48e58", woodD: "#a8743f", woodL: "#d8a874", seam: "#8a5a3a", nail: "#5c3a2a", shaft: "#9a6a44", leg: "#6a4a34", grip: "#5c3a2a",
+        strap: "#7a7a74", tyre: "#4a4a48", rim: "#d9a441", spoke: "#a8823a", hub: "#6a5434", fork: "#8a6a44",
+        soil: "#8a5a3a", carrot: "#f08a3a", carrotD: "#c9652a", leaf: "#5fa04e", leafD: "#3f7a3a", shadow: "#5a3e2a" },
+      night: { wood: "#7a5a44", woodD: "#644836", woodL: "#8a6a52", seam: "#4e3a2c", nail: "#2c211c", shaft: "#6a5a50", leg: "#4e4038", grip: "#3a302a",
+        strap: "#5a6266", tyre: "#2e3236", rim: "#a8843a", spoke: "#7e6430", hub: "#4e4030", fork: "#5e4c3a",
+        soil: "#5e4838", carrot: "#c96a26", carrotD: "#9a4e1e", leaf: "#356552", leafD: "#1f4438", shadow: "#0f1c22" },
+    },
+    about: "a wooden wheelbarrow side-on: a three-board tray with nail heads and a metal corner strap, shafts to the handles, a back leg, a spoked wheel; 0 heaped with fresh-pulled carrots and their leafy tops, 1 empty",
+    source: "the Carrot Patch daytime polish (option B, 2026-12-31); carrot-patch/js/garden.js wheelbarrow()",
+    draw(v, k) { return fit(9.5, 0.44, 1.1, barrow(k.c, v === 0)); },
+  });
+
+  // ---------- seed-crate: a wooden crate of seed packets ----------
+  // paper packets with a crimped top, a picture window of the crop, a name band and a dog-eared corner, standing in
+  // a plank crate with a paper label
+  const SEEDS = [
+    { paper: "#f3e2bf", band: "#d9734e", sky: "#cfe6ee", crop: "carrot" }, { paper: "#e9eecf", band: "#6e9a52", sky: "#f6e3b8", crop: "pea" },
+    { paper: "#f6e0d4", band: "#c8453c", sky: "#e6efd2", crop: "radish" }, { paper: "#e6eef3", band: "#e8a33a", sky: "#cfe0ea", crop: "sunflower" },
+  ];
+  const SEEDS_N = [
+    { paper: "#a89c84", band: "#9a5a40", sky: "#6f8a94", crop: "carrot" }, { paper: "#9aa08a", band: "#4e6a42", sky: "#8a8064", crop: "pea" },
+    { paper: "#a8968c", band: "#8a3a34", sky: "#7f8a74", crop: "radish" }, { paper: "#96a0a6", band: "#a07a3a", sky: "#6f8494", crop: "sunflower" },
+  ];
+  function cropPic(crop, n) {
+    const or = n ? "#c96a26" : "#f08a3a", gr = n ? "#4a7c62" : "#5fa04e";
+    if (crop === "carrot") return shp("M-2.6 -6Q0 4 0.6 5Q2.8 -5 2.6 -6Z", or, 0.8) + shp("M0 -6Q-3 -9 -2 -12Q0 -9 0 -6Q1 -10 3 -11Q2 -8 0 -6Z", gr, 0.7);
+    if (crop === "pea") return shp("M-6 2Q0 -8 6 -2Q0 6 -6 2Z", n ? "#4a7c62" : "#7fb35a", 0.8) + `<circle cx="-2" cy="-0.6" r="1.6" fill="${n ? "#6a9a6a" : "#a6d07a"}"/><circle cx="1.6" cy="-1.6" r="1.6" fill="${n ? "#6a9a6a" : "#a6d07a"}"/>`;
+    if (crop === "radish") return shp("M0 -4Q5 -4 4.6 1Q3.6 5 0 6Q-3.6 5 -4.6 1Q-5 -4 0 -4Z", n ? "#9a4a4a" : "#d9574a", 0.8) + shp("M0 -4Q-3 -8 -1.6 -11Q0 -8 0 -4Q1.6 -9 3.4 -10Q2.4 -6 0 -4Z", gr, 0.7);
+    return `<circle cx="0" cy="-1" r="5.4" fill="${n ? "#b88f35" : "#f2b134"}" stroke="${O}" stroke-width="0.8"/><circle cx="0" cy="-1" r="2.6" fill="${n ? "#5e4838" : "#8a5a3a"}" stroke="${O}" stroke-width="0.6"/>`;
+  }
+  function packet(x, y, k, S, rot, n) {
+    let t = shp("M-11 -34L11 -34L11 -1Q0 0.4 -11 -1Z", S.paper, 1.6) + fl("M6 -33L10.2 -33L10.2 -1.4Q8 -1 6 -0.8Z", "#00000014");
+    let cr = "M-11 -34"; for (let i = 0; i < 11; i++) cr += `L${f(-11 + i * 2 + 1)} -36L${f(-11 + i * 2 + 2)} -34`;
+    t += `<path d="${cr}" fill="${S.paper}" stroke="${O}" stroke-width="1" stroke-linejoin="round"/>` + ln("M-11 -31.4H11", n ? "#7a7060" : "#c9b48a", 0.9);
+    t += `<rect x="-8" y="-28.6" width="16" height="15" rx="1.6" fill="${S.sky}" stroke="${O}" stroke-width="1"/>`;
+    t += fl("M-8 -16.2Q0 -19 8 -16.2V-15.2Q8 -13.6 6.4 -13.6H-6.4Q-8 -13.6 -8 -15.2Z", n ? "#5a7a5a" : "#b7d68f") + g(0, -20, 0.95, cropPic(S.crop, n));
+    t += `<rect x="-11" y="-10.6" width="22" height="5.6" fill="${S.band}" stroke="${O}" stroke-width="0.9"/>` + ln("M-7 -7.8H5", n ? "#c8bea8" : "#fdf3dc", 1) + ln("M-6 -3H3", n ? "#6a6050" : "#a8936a", 0.8);
+    t += shp("M11 -6L6.4 -1.2L11 -1Z", n ? "#8a806a" : "#e2cfa6", 0.9);
+    return g(x, y, k, `<g transform="rotate(${rot})">${t}</g>`);
+  }
+  H.add("seed-crate", {
+    variants: 1, line: 1.4,
+    pal: {
+      day: { wood: "#c48e58", woodD: "#a8743f", seam: "#8a5a3a", nail: "#5c3a2a", label: "#efe3c8", print: "#a8936a", shadow: "#5a3e2a" },
+      night: { wood: "#7a5a44", woodD: "#644836", seam: "#4e3a2c", nail: "#2c211c", label: "#a89c84", print: "#6a6050", shadow: "#0f1c22" },
+    },
+    about: "a plank crate of seed packets standing up (carrot, sunflower, radish, pea): crimped tops, little picture windows of each crop, name bands, a dog-eared corner, a paper label on the crate",
+    source: "the Carrot Patch daytime polish mock-ups (2026-12-31); the seed packets are carrot-patch/js/garden.js seedPacket()",
+    draw(v, k) {
+      const c = k.c, S = k.night ? SEEDS_N : SEEDS, n = k.night;
+      let t = `<ellipse cx="0" cy="1" rx="34" ry="3.4" fill="${c.shadow}" opacity=".2"/>`;
+      t += packet(-18, -12, 0.62, S[0], -8, n) + packet(-4, -14, 0.62, S[3], 2, n) + packet(10, -12, 0.62, S[2], 8, n) + packet(22, -10, 0.6, S[1], 14, n);
+      t += shp("M-30 -18H30V0H-30Z", c.wood, 1.8) + fl("M16 -17H29V-1H16Z", c.woodD);
+      t += ln("M-29 -9H29", c.seam, 1.2) + ln("M-22 -17V-1M22 -17V-1", c.seam, 1);
+      [[-26, -14], [26, -14], [-26, -4], [26, -4]].forEach(([a, b]) => { t += `<circle cx="${a}" cy="${b}" r="0.8" fill="${c.nail}"/>`; });
+      t += shp("M-10 -15h20v4h-20Z", c.label, 0.9) + ln("M-7 -13h12", c.print, 0.8);
+      return fit(-1, 0.56, 1.05, t);
+    },
   });
 })();
