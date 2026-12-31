@@ -178,3 +178,11 @@ lineup sheet, `?sheet=hems` every outfit shape on every friend).
 ## Leg-fill robot (2026-12-30)
 
 Trousers must fill the WHOLE leg down to the hem. The varsity joggers once tapered inside the leg and showed fur at the ankles, which boots hid. Run `python dress-up/tools/check_legs.py` after any legwear change, and add every new outfit with legs to its list.
+
+## The patissier apron (2026-12-31)
+
+`OUT.apron` / `apron-skirt` ("Patissier apron", made for Pudding as Icing on Top's patissier, worn by everyone): a
+rose tee under a cream bib (`#f6ead2`, never white) on a walnut neck strap, a whisk-and-cake motif stitched on the bib
+in walnut and gold, a walnut waistband with its bow at the right of the waist (inside the body, clear of the arm), and
+a short apron skirt with one wide pocket. Shoes go under its hem (it's a dress to `SHOES`). Pudding can also pick
+Pepper's four chef's hats (shared copies in `HEADS["chef-*"]`): his head is the house head, the same as hers.
