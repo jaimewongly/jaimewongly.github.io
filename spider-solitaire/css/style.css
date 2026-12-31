@@ -34,7 +34,7 @@ button { font-family: inherit; color: var(--text); }
 
 /* the house frame, themed: lavender title with Lacey hanging off the plate's corner */
 .hf { --hf-title: var(--title); --hf-shadow: var(--shadow); padding-top: 0; padding-bottom: 6px; }
-.hf-orn { left: auto; right: -14px; top: 2px; width: 40px; height: 64px; transform-origin: 50% 0; animation: hf-sway 5s ease-in-out infinite; }
+.hf-orn { left: -14px; right: auto; top: 2px; width: 40px; height: 64px; transform-origin: 50% 0; animation: hf-sway 5s ease-in-out infinite; }
 .hf-orn svg.lacey { position: absolute; left: 4px; top: 30px; width: 34px; height: 34px; }
 .hf-orn .thread { position: absolute; left: 20.25px; top: -2px; width: 1.5px; height: 40px;   /* runs into the top of her head (it ended short once the bow went) */
    background: var(--outline); border-radius: 1px; }
