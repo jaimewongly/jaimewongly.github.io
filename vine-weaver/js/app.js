@@ -282,7 +282,7 @@
   function plantsCount() { $("plantN").textContent = found.length; $("plantWord").textContent = found.length === 1 ? "plant" : "plants"; }
   function openPlants() {
     const ids = plantIds(), got = ids.filter((id) => found.includes(id));
-    $("plantsSub").textContent = ids.length ? `${got.length} of ${ids.length} growing in the museum Conservatory. Each trellis you finish finds a new one. Hanagrams, Garden Strands, Sliding Vines and Word Square Garden find plants for the same collection too.` : "Finish a trellis to find a plant.";
+    $("plantsSub").textContent = ids.length ? `${got.length} of ${ids.length} growing in the museum Conservatory. Each trellis you finish finds a new one. Hanagrams, Garden Strands, Hedge Slide and Word Square Garden find plants for the same collection too.` : "Finish a trellis to find a plant.";
     $("plantGrid").innerHTML = got.map((id) => `<div class="plant-cell"><div class="pc-art">${A.plantSvg(id, 86, 64, true)}</div>${plantName(id)}</div>`).join("")
       + (got.length < ids.length ? `<div class="plant-cell none"><div class="pc-art">${ids.length - got.length}</div>still to find</div>` : "");
     $("plants").showModal(); $("plants").scrollTop = 0;

@@ -2,8 +2,8 @@
    its sky strip, cream paper buttons with wooden ledges, a rain-blue main button, house brown outlines. */
 :root {
   --ink: #7a4e32; --text: #5a4636; --muted: #8a6a55; --paper: #fffaf3; --ledge: #b98c5a;
-  --accent: #9fcdf0; --accent-ledge: #4f86b8; --accent-text: #1f3f5c;
-  --wall: #d4e8f0; --font: Fredoka, "Trebuchet MS", system-ui, sans-serif;
+  --accent: #6fd6ec; --accent-ledge: #2f8fa8; --accent-text: #10233f;
+  --wall: #1b2a4a; --font: Fredoka, "Trebuchet MS", system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
@@ -77,7 +77,7 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { #board .glint, #board .bad-ring.pulse { animation: none; } }
 #board .drizzle { animation: drizzle 0.9s linear infinite; }
 @keyframes drizzle { 0% { transform: translateY(-14px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(34px); opacity: 0; } }
-#board .cloud-bob { animation: cloud-bob 6s ease-in-out infinite; }
+#board .cloud-bob { animation: none; }   /* the grotto: stalactites hold still */
 @keyframes cloud-bob { 50% { transform: translateX(4px); } }
 #board .bad-ring { animation: bad 0.9s ease-in-out 3; transform-box: fill-box; transform-origin: center; }
 @keyframes bad { 50% { transform: scale(1.12); opacity: 0.4; } }
@@ -110,11 +110,11 @@ button { cursor: pointer; }
 .slot { position: relative; width: 56px; min-height: 52px; border: 2.5px solid var(--ink); border-radius: 13px; background: #fffaf3; padding: 0; touch-action: none; box-shadow: 0 2px 0 #c9a77c; }
 .slot svg { display: block; width: 100%; height: 100%; pointer-events: none; }
 .slot .n { position: absolute; right: -7px; top: -8px; min-width: 22px; height: 22px; padding: 0 4px; border-radius: 11px; background: var(--paper); border: 2px solid var(--ink); font-size: 0.82rem; font-weight: 700; line-height: 18px; color: var(--text); pointer-events: none; }
-.slot.sel { background: #d8ecfa; box-shadow: 0 0 0 3px #4f86b8, 0 2px 0 #c9a77c; }
+.slot.sel { background: #d8f4fa; box-shadow: 0 0 0 3px #2f8fa8, 0 2px 0 #c9a77c; }
 .slot.empty { background: #ece3d3; box-shadow: 0 2px 0 #c9b79a; }
 /* all placed: the tray shows a flat cream picture of it (art.js trayPiece spent), solid, never see-through */
 .slot.empty .n { background: #e8dccb; }
-.slot.point::after { content: ""; position: absolute; inset: -7px; border: 3px dashed #4f86b8; border-radius: 17px; pointer-events: none; animation: point 0.9s ease-in-out 3; }
+.slot.point::after { content: ""; position: absolute; inset: -7px; border: 3px dashed #6fd6ec; border-radius: 17px; pointer-events: none; animation: point 0.9s ease-in-out 3; }
 @keyframes point { 50% { opacity: 0.3; } }
 .rain-btn { flex: 0 0 auto; min-width: 112px; border-radius: 18px; border: 3px solid var(--ink); background: var(--accent); color: var(--accent-text); box-shadow: 0 4px 0 var(--accent-ledge);
   font-weight: 600; font-size: 1.02rem; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 2px 10px; line-height: 1.1; touch-action: manipulation; }
@@ -143,7 +143,7 @@ button { cursor: pointer; }
   background: var(--paper); border: 3px solid var(--ink); border-radius: 22px; padding: 18px 20px;
   width: min(100%, 390px); box-shadow: 0 5px 0 var(--ledge); text-align: center; color: var(--text);
 }
-.card h2 { margin: 0 0 6px; font-weight: 600; color: #3d7fb8; }
+.card h2 { margin: 0 0 6px; font-weight: 600; color: #2c6f8f; }
 .card p { margin: 5px 0; }
 .muted { color: var(--muted); }
 .card-btns { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
@@ -158,7 +158,7 @@ button { cursor: pointer; }
 .how-ex figcaption { margin: 4px 0 0; font-size: 0.9rem; line-height: 1.3; font-weight: 500; text-align: center; text-wrap: balance; }
 .how-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
 .how-steps li { display: flex; gap: 9px; align-items: flex-start; line-height: 1.3; font-size: 0.95rem; }
-.how-n { flex: none; width: 24px; height: 24px; margin-top: -1px; border-radius: 50%; background: #9fcdf0; border: 2px solid var(--ink);
+.how-n { flex: none; width: 24px; height: 24px; margin-top: -1px; border-radius: 50%; background: #6fd6ec; border: 2px solid var(--ink);
   display: grid; place-items: center; font-weight: 700; font-size: 0.85rem; color: var(--accent-text); }
 .how-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
 .how-grid li { display: flex; gap: 10px; align-items: center; line-height: 1.26; font-size: 0.92rem; }

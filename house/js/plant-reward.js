@@ -23,7 +23,7 @@
   "use strict";
   const KEY = "plants.found";
   // the plant games, in the order the museum names them
-  const GAMES = { hanagrams: "Hanagrams", "vine-weaver": "Vine Weaver", "garden-strands": "Garden Strands", "sliding-vines": "Sliding Vines", "word-square": "Word Square Garden" };
+  const GAMES = { hanagrams: "Hanagrams", "vine-weaver": "Vine Weaver", "garden-strands": "Garden Strands", "sliding-vines": "Hedge Slide", "word-square": "Word Square Garden" };
   const LEGACY = { "hanagrams.found": "hanagrams", "vine-weaver.found": "vine-weaver", "garden-strands.found": "garden-strands", "sliding-vines.found": "sliding-vines", "word-square.found": "word-square" };
   // each game's own kind (about 70% of its finds); together they are all 100, each in exactly one game
   const KIND = {
@@ -66,7 +66,7 @@
   const ls = (() => { try { return window.localStorage; } catch (e) { return null; } })();
   const json = (k) => { try { return JSON.parse(ls.getItem(k)); } catch (e) { return null; } };
   const isDay = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
-  // any of the old shapes -> [[id, at]]: a plain array (Hanagrams, Vine Weaver), { found: [ids], at } (Sliding Vines,
+  // any of the old shapes -> [[id, at]]: a plain array (Hanagrams, Vine Weaver), { found: [ids], at } (Hedge Slide,
   // Word Square), { found: { id: { at } } } (Garden Strands)
   function legacyIds(v) {
     if (Array.isArray(v)) return v.filter((x) => typeof x === "string").map((x) => [x, ""]);

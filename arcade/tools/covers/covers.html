@@ -122,7 +122,7 @@ const SH = {   // the shape kit: each about 30px across, centred on 0,0, in one 
   ring: (c) => `<circle r="8" fill="none" stroke="${c}" stroke-width="4"/>`,
   // Rain Garden: a raindrop
   raindrop: (c) => `<path d="M0 -13 C5 -6 8.5 -1 8.5 3.5 A8.5 8.5 0 0 1 -8.5 3.5 C-8.5 -1 -5 -6 0 -13 Z" fill="${c}"/>`,
-  // Orbit Cipher: a ringed planet, the ring tilted, its front half crossing the body (a wall-coloured gap keeps it clear)
+  // Moon Dials: a ringed planet, the ring tilted, its front half crossing the body (a wall-coloured gap keeps it clear)
   planet: (c, w) => `<g transform="rotate(-16)"><ellipse rx="15" ry="4.6" fill="none" stroke="${c}" stroke-width="2.8"/><circle r="8.2" fill="${c}"/>` +
     `<path d="M-15 0 A15 4.6 0 0 0 15 0" fill="none" stroke="${w}" stroke-width="5.4"/><path d="M-15 0 A15 4.6 0 0 0 15 0" fill="none" stroke="${c}" stroke-width="2.8"/></g>`,
   // Snail Mail: a little snail, side on (shell, body and eye stalks in one tone, the spiral in the wall colour)
@@ -547,7 +547,7 @@ if (C === "chess-pals") {
   wall("#e8f3dc");
   shelf();
   board("chess-pals", 128, 26, 314, 2);
-  if (FRIENDS) art(Art.pal("lion", "idle"), 6, 223, 161, 233);   // feet on the shelf line with the others (2026-12-23)   // the same size as on Sunny Stacks and Lantern Festival (Jaime)   // just the lion (Jaime)
+  if (FRIENDS) art(Art.pal("lion", "idle"), 6, 223, 161, 233);   // feet on the shelf line with the others (2026-12-23)   // the same size as on Letter Links and Lantern Festival (Jaime)   // just the lion (Jaime)
 }
 // Merry Rounds (carousel): two bands finished with their bulbs lit, the inner two still mixed; Lion "for now" (Jaime, 2026-12-22)
 if (C === "carousel") {
@@ -613,7 +613,7 @@ if (C === "hoodoo-digs") {
 }
 // HIVE-FIVE-BEGIN (Hive Five, 2026-12-27): the honeycomb board mid-game (boards/hive-five.png, from the game at 390x844,
 // three guesses and a fourth being typed), on a honey wall; the game's own hero, the bee (hive-five/js/art.js), stands on
-// the shelf at house size (0.825 px a unit), the way Sunny Stacks shows Sunny. Bees appear in this game only (Jaime, for Han).
+// the shelf at house size (0.825 px a unit), the way Letter Links shows Sunny. Bees appear in this game only (Jaime, for Han).
 if (C === "hive-five") {
   await load(CODE + "hive-five/js/art.js");
   wall("#fde3a7");
@@ -737,7 +737,7 @@ if (NEWER[C]) {
   wall(CTHEME[C].w);
   shelf();
   if (C === "orbit-cipher") {
-    // the ceiling stands on a brass orrery mount (Orbit Cipher review 2026-12-29) (so it reads as an orrery, not a wall clock): a cradle arc under it
+    // the ceiling stands on a brass orrery mount (Moon Dials review 2026-12-29) (so it reads as an orrery, not a wall clock): a cradle arc under it
     // from pivot to pivot, a stem with a knop, and a round-shouldered foot on the shelf. Behind the board.
     const X = 280, Y = 193, R = 176, B = "#e3ab3c", L = "#f8dc8a", D = "#b98222";
     const arc = `M${X - R} ${Y}A${R} ${R} 0 0 0 ${X + R} ${Y}`;

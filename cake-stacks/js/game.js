@@ -51,7 +51,7 @@
   // ---------- making puzzles (in a worker when the browser has one) ----------
   let worker = null, jobId = 0;
   const waiting = {};
-  try { worker = new Worker("js/worker.js?v=20261221b"); worker.onmessage = e => { const f = waiting[e.data.id]; delete waiting[e.data.id]; if (f) f(e.data.puz); }; worker.onerror = () => { worker = null; }; } catch { worker = null; }
+  try { worker = new Worker("js/worker.js?v=20261231ng"); worker.onmessage = e => { const f = waiting[e.data.id]; delete waiting[e.data.id]; if (f) f(e.data.puz); }; worker.onerror = () => { worker = null; }; } catch { worker = null; }
   function make(nn, dd, seed) {
     return new Promise(res => {
       if (worker) { const id = ++jobId; waiting[id] = res; worker.postMessage({ id, n: nn, diff: dd, seed }); }
@@ -370,6 +370,12 @@
       const left = n - [...used].filter(Boolean).length;
       if (left < bestC) { bestC = left; bestI = i; }
     }
+    // no square with one size left: a square the customers settle for sure, in the fewest rounds of line logic
+    let sure = false;
+    if (bestC > 1 && ST.logic) for (let k = 1; k <= 4 * n && !sure; k++) {
+      const { cand } = ST.logic(n, puz.clues, grid, k);
+      for (let i = 0; i < n * n; i++) if (!grid[i] && !(cand[i] & (cand[i] - 1))) { bestI = i; sure = true; break; }
+    }
     if (bestI < 0) return;
     hist.push(snap());
     hints++;
@@ -377,7 +383,7 @@
     grid[bestI] = puz.sol[bestI]; notes[bestI] = 0;
     SND.place(grid[bestI]);
     renderAll();
-    setHint(bestC === 1 ? `Only a cake ${grid[bestI]} tall is left for this square's row and column.` : `Here's one to get you going: a cake ${grid[bestI]} tall goes here.`, true);
+    setHint(bestC === 1 ? `Only a cake ${grid[bestI]} tall is left for this square's row and column.` : sure ? `The customers along this square's row and column only leave room for a cake ${grid[bestI]} tall here.` : `Here's one to get you going: a cake ${grid[bestI]} tall goes here.`, true);
     persist();
     checkWin();
   }

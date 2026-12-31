@@ -1,4 +1,4 @@
-/* Orbit Cipher win sound: "The Dome Opens". Timed to the show: a brass click and a rising bell as each planet locks
+/* Moon Dials win sound: "The Dome Opens". Timed to the show: a brass click and a rising bell as each planet locks
  * home, a soft glass chord as the painted tracks light, a low rumble with gear ticks while the dome slides apart, then
  * celesta notes as the real stars come out, a soft whoosh for the shooting star and a bell chord as the real planets
  * line up. WinSound.play(ctx, dest, gain, plan) plays it through WinFX (house/js/winfx.js) and returns WinFX's
