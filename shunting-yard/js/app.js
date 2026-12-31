@@ -465,11 +465,12 @@
     const s = store.stats[game.key] || (store.stats[game.key] = { solved: 0, perfect: 0 });
     const n = game.moves.length, perfect = n <= game.puzzle.best;
     s.solved++; if (perfect) s.perfect++;
+    const prevBest = store.bestTimes[game.key] > 0 ? store.bestTimes[game.key] : null;   // for the card's New best time! line
     game.t = clock.stop();
     if (game.t > 0 && !(store.bestTimes[game.key] <= game.t)) store.bestTimes[game.key] = game.t;
     clock.best = store.bestTimes[game.key] || null;
     persist();
-    pending = { n, stamp: s.solved === 1 };   // the first finish of this yard, whatever the moves, inks its stamp
+    pending = { n, stamp: s.solved === 1, prev: prevBest };   // the first finish of this yard, whatever the moves, inks its stamp
     updateStatus();
   }
   function stopShow() {
@@ -539,9 +540,9 @@
 
   function win() {
     if (!game || !pending) return;
-    const { n, stamp } = pending; pending = null;
+    const { n, stamp, prev } = pending; pending = null;
     stopShow(); Sfx.stopWin(); tip(""); clearHint();
-    fillWinCard(n, stamp);
+    fillWinCard(n, stamp, prev);
     const toCard = () => { stopShow(); if (game && game.solved) { if (!finished) finishedLook(); showWinCard(); Sfx.chime(); Sfx.buzz("success"); } };
     if (reduceMotion()) { lightBoard(); finishedLook(); setTimeout(toCard, 900); return; }
 
@@ -621,8 +622,9 @@
       return `<span class="stamp${got ? " got" : ""}${now ? " new" : ""}">${ART.ticket(got, k++ % 6)}<span>${D[d]}, ${what}</span></span>`;
     }).join("")).join("");
   }
-  function fillWinCard(n, fresh) {
+  function fillWinCard(n, fresh, prev) {
     fillStamps(fresh);
+    HOUSE_CLOCK.bestLine($("win-best-t"), game.t, prev);
     const p = game.puzzle, hints = game.hints | 0;
     $("win-thumb").innerHTML = ART.thumb(p.cars);
     $("win-info").textContent = `Done in ${n} ${n === 1 ? "move" : "moves"}` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : "");
