@@ -372,12 +372,62 @@
     boardEl.style.setProperty("--cell", s + "px");
   }
 
+  // No guessing (2026-12-31): the moles are only kept when the whole patch can be worked out for sure from the
+  // first dig (each number on its own, two numbers together, and the moles left in the patch), so there is never
+  // a 50/50. About 1 in 8 random Hard patches passes, so this takes a few tries (a few milliseconds).
+  function solvable(start) {
+    const n = st.n, NB = [], adj = new Uint8Array(n), open = new Uint8Array(n), flag = new Uint8Array(n);
+    for (let i = 0; i < n; i++) { NB.push(neighbours(i)); for (const j of NB[i]) adj[i] += st.mole[j]; }
+    let opened = 0, flags = 0;
+    const safeN = n - st.total;
+    const dig = (i) => { if (open[i]) return; const q = [i]; open[i] = 1;
+      while (q.length) { const j = q.pop(); opened++; if (!adj[j]) for (const k of NB[j]) if (!open[k] && !flag[k]) { open[k] = 1; q.push(k); } } };
+    const sign = (j) => { if (!flag[j]) { flag[j] = 1; flags++; } };
+    dig(start);
+    for (;;) {
+      if (opened === safeN) return true;
+      let moved = false;
+      const cons = [];   // { cells: unknown squares, need: moles among them }
+      for (let i = 0; i < n; i++) {
+        if (!open[i] || !adj[i]) continue;
+        const unk = NB[i].filter((j) => !open[j] && !flag[j]);
+        if (!unk.length) continue;
+        const need = adj[i] - NB[i].reduce((a, j) => a + flag[j], 0);
+        if (need === 0) { unk.forEach(dig); moved = true; }
+        else if (need === unk.length) { unk.forEach(sign); moved = true; }
+        else cons.push({ cells: unk, need, set: new Set(unk) });
+      }
+      if (moved) continue;
+      const rest = [];
+      for (let i = 0; i < n; i++) if (!open[i] && !flag[i]) rest.push(i);
+      const left = st.total - flags;
+      if (left === 0) { rest.forEach(dig); continue; }
+      if (left === rest.length) { rest.forEach(sign); continue; }
+      cons.push({ cells: rest, need: left, set: new Set(rest) });
+      for (let a = 0; a < cons.length && !moved; a++) for (let b = 0; b < cons.length && !moved; b++) {
+        if (a === b) continue;
+        const A = cons[a], B = cons[b];
+        const onlyB = B.cells.filter((x) => !A.set.has(x)), shared = B.cells.length - onlyB.length;
+        if (!shared || !onlyB.length) continue;
+        const onlyA = A.cells.length - shared;
+        const lo = B.need - Math.min(A.need, shared), hi = B.need - Math.max(0, A.need - onlyA);   // moles in B's own part
+        if (lo === onlyB.length) { onlyB.forEach(sign); moved = true; }
+        else if (hi === 0) { onlyB.forEach(dig); moved = true; }
+      }
+      if (!moved) return false;
+    }
+  }
+
   function placeMoles(safe) {
     const banned = new Set(neighbours(safe).concat(safe));
     const pool = [];
     for (let i = 0; i < st.n; i++) if (!banned.has(i)) pool.push(i);
-    for (let k = pool.length - 1; k > 0; k--) { const j = Math.floor(rand() * (k + 1)); [pool[k], pool[j]] = [pool[j], pool[k]]; }
-    pool.slice(0, st.total).forEach((i) => { st.mole[i] = 1; });
+    for (let tries = 0; tries < 4000; tries++) {
+      for (let k = pool.length - 1; k > 0; k--) { const j = Math.floor(rand() * (k + 1)); [pool[k], pool[j]] = [pool[j], pool[k]]; }
+      st.mole.fill(0);
+      pool.slice(0, st.total).forEach((i) => { st.mole[i] = 1; });
+      if (solvable(safe)) break;
+    }
     for (let i = 0; i < st.n; i++) st.adj[i] = neighbours(i).reduce((a, j) => a + st.mole[j], 0);
     st.placed = true;
     st.start = performance.now();
