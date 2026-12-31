@@ -549,11 +549,12 @@ window.ARCADE_GAMES = [
       return { stats: [n && `${n} beach${n === 1 ? "" : "es"} cleared`, p && `${p} on par`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.path) && g.path.length > 0) }; } },
   // SNAIL MAIL (2026-12-29): tilt the garden after the rain and every snail slides at once, until it bumps into something;
   // get each one onto its own mailbox, and Camel the postman brings the letters. Endless. Saves in snail-mail-v1: stats =
-  // { "<size>-<diff>": { solved, perfect } } (perfect = on par), games = the garden in play for each size and difficulty.
+  // { "<size>-<diff>": { solved, perfect } } (perfect = on par; no longer shown since 2026-12-30, no scoring), games = the
+  // garden in play for each size and difficulty.
   { id: "snail-mail", name: "Snail Mail", url: "/snail-mail/", img: "img/snail-mail.jpg", saves: ["snail-mail-"], blurb: "Tilt the garden and every snail slides at once. Get each one home to its own mailbox.", color: "#cbe0bd", tags: ["puzzle"],
     read: (s) => { const d = s.json("snail-mail-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
-      const n = st.reduce((a, x) => a + (x.solved | 0), 0), p = st.reduce((a, x) => a + (x.perfect | 0), 0);
-      return { stats: [n && `${n} solved`, p && `${p} on par`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.moves) && g.moves.length > 0) }; } },
+      const n = st.reduce((a, x) => a + (x.solved | 0), 0);
+      return { stats: [n && `${n} solved`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.moves) && g.moves.length > 0) }; } },
   // MUSIC BOX (2026-12-29): pin a tune to a music-box drum from arrow tags (up or down a step, a leap, the same note)
   // and note counts; then the box plays it. Endless. Saves in music-box-v1: stats = { "<size>-<diff>": { solved } },
   // book = the finished tunes (newest first), games = the drum in play for each size and difficulty.

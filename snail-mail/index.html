@@ -31,7 +31,7 @@
     .hf-plate { overflow: visible; }
     .hf .sound-btn svg { stroke: #5a4636; } .hf .sound-btn .spk { fill: #fffaf3; } .hf .sound-btn .mute { stroke: #e0574b; }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=5">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cellipse cx='20' cy='31' rx='15' ry='6' fill='%23f6dcb2' stroke='%237a4e32' stroke-width='2.2'/%3E%3Ccircle cx='20' cy='18' r='12' fill='%23f08a7e' stroke='%237a4e32' stroke-width='2.2'/%3E%3Cpath d='M25 18a5 5 0 0 0-10 0a7 7 0 0 0 13 0' fill='none' stroke='%23cf6458' stroke-width='2'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -86,9 +86,8 @@
     <div class="card win-card" role="dialog" aria-labelledby="win-title">
       <div class="win-thumb" id="win-thumb"></div>
       <h2 id="win-title">Every letter delivered!</h2>
-      <div class="win-stars" id="win-stars" aria-hidden="true"></div>
+      <div class="win-done" aria-hidden="true"><i data-hi="check"></i></div>
       <p id="win-info"></p>
-      <p id="win-best" class="muted"></p>
       <div class="card-btns">
         <button class="tool" id="admire-btn">Admire it</button>
         <button class="tool primary" id="win-new-btn">New puzzle</button>
@@ -115,7 +114,7 @@
         <li><b>Tilt the garden</b>: swipe the garden, or tap an arrow. <b>Every snail slides at once</b>, all the way, until it bumps into the edge, a stone, a flower pot, a log or another snail.</li>
         <li>Get <b>every snail onto its own mailbox</b> at the same time. Then the postman comes with the letters.</li>
         <li>On Hard there is <b>sticky moss</b>: a snail that slides onto it stops right there. Puddles are just puddles: snails slide straight over them.</li>
-        <li>Every garden can be solved, from anywhere. <b>Par</b> is the fewest tilts it can be done in: match it for three stars.</li>
+        <li>Every garden can be solved, from anywhere. Take as many tilts as you like: there's no score.</li>
       </ul>
       <h3>Help</h3>
       <ul>
@@ -131,13 +130,13 @@
   <script src="../house/js/house-clock.js?v=20261230bestsc"></script>
   <script src="../house/js/props.js?v=20261229fix"></script>
   <script src="../house/js/trees.js?v=20261225c"></script>
-  <script src="js/garden.js?v=4"></script>
-  <script src="js/art.js?v=4"></script>
-  <script src="js/camel.js?v=4"></script>
+  <script src="js/garden.js?v=5"></script>
+  <script src="js/art.js?v=5"></script>
+  <script src="js/camel.js?v=5"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
-  <script src="js/winsound.js?v=4"></script>
-  <script src="js/sound.js?v=4"></script>
-  <script src="js/app.js?v=4"></script>
+  <script src="js/winsound.js?v=5"></script>
+  <script src="js/sound.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

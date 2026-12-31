@@ -324,7 +324,7 @@
 
   /* ---------- status ---------- */
   function updateStatus() {
-    HOUSE_STATUS.chip($("prog"), [["Tilts", game.moves.length], ["Par", game.puzzle.best]]);
+    HOUSE_STATUS.chip($("prog"), [["Tilts", game.moves.length]]);
     syncButtons();
   }
   function syncButtons() {
@@ -364,7 +364,6 @@
   // corner, the puddles sparkle, a rainbow arches over the garden, and the snails sway together. 1.2 s of grace, then a
   // tap skips to the end.
   let pending = null, cardAt = 0;
-  function stars(n, best) { return n <= best ? 3 : n <= best + 3 ? 2 : 1; }
   function record() {
     game.solved = true;
     const s = store.stats[game.key] || (store.stats[game.key] = { solved: 0, perfect: 0 });
@@ -474,7 +473,7 @@
     if (!game || !pending) return;
     const { n, perfect } = pending; pending = null;
     stopShow(); Sfx.stopWin(); pointDir(null); tip("");
-    fillWinCard(n, perfect);
+    fillWinCard(n);
     const toCard = () => { stopShow(); if (game && game.solved) { finishedLook(); showWinCard(); Sfx.chime(); Sfx.buzz("success"); } };
     if (reduceMotion()) { finishedLook(); setTimeout(toCard, 900); return; }
 
@@ -558,13 +557,11 @@
     document.addEventListener("pointerdown", skip, true);
     document.addEventListener("keydown", skip, true);
   }
-  function fillWinCard(n, perfect) {
-    const p = game.puzzle, hints = game.hints | 0, st = stars(n, p.best);
+  // no stars or par here (2026-12-30, Jaime: more fun to just play and experiment): a plain done check and the count
+  function fillWinCard(n) {
+    const hints = game.hints | 0;
     $("win-thumb").innerHTML = ART.thumb();
-    $("win-stars").innerHTML = [0, 1, 2].map((k) => HOUSE_ICONS.svg(k < st ? "star" : "star-empty")).join("");
-    $("win-stars").setAttribute("aria-label", `${st} of 3 stars`);
     $("win-info").textContent = `Solved in ${n} ${n === 1 ? "tilt" : "tilts"}` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : "");
-    $("win-best").textContent = perfect ? "Right on par: that's the fewest it can take!" : `Par is ${p.best}. ${st === 2 ? "So close!" : "Try a new one, or go again for three stars."}`;
   }
   // the win card sits over the middle of the garden
   function cardOverBoard() {

@@ -48,7 +48,7 @@ button { cursor: pointer; }
 
 /* New at the left end of the picker row (house rule, consistency pass 2026-12-30): the leaf-green main button */
 .pickers .hs-new { flex: none; min-height: 44px; padding: 0 14px 0 10px; align-self: center; }
-/* the house status strip under the pickers (house-status.css): TILTS · PAR and HOME on the left, the clock on the right */
+/* the house status strip under the pickers (house-status.css): TILTS and HOME on the left, the clock on the right */
 .top .hs-strip { --hs-ink: #4a2f1c; padding: 0 2px; }
 
 /* ---------- board ---------- */
@@ -136,8 +136,8 @@ button { cursor: pointer; }
 .muted { color: var(--muted); }
 .card-btns { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
 .win-thumb svg { width: 150px; height: auto; display: block; margin: 0 auto 4px; }
-.win-stars { display: flex; justify-content: center; gap: 4px; margin: 2px 0 4px; }
-.win-stars .hi { width: 34px; height: 34px; }
+.win-done { display: flex; justify-content: center; margin: 2px 0 4px; }
+.win-done .hi { width: 34px; height: 34px; }
 #win-info { font-weight: 600; font-size: 1.05rem; }
 .card.how { text-align: left; max-height: 90dvh; overflow: auto; }
 .how-intro { line-height: 1.4; }
