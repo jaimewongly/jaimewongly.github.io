@@ -256,6 +256,42 @@
   sea.innerHTML = wall + `<div class="ps-low">${wains}</div><div class="ps-rail"></div>` + hiL + hiR + `<div class="ps-floor"></div>` + shelf + propsSvg;
   document.body.prepend(sea);
 
+  // the "lighter squeeze" (2026-12-31): where the strip under the buttons has no room (the iPhone app, a small phone),
+  // the fern stands on a little walnut ledge left of the Water/Air switch and the flake tin on one to its right, in the
+  // gaps the switch leaves above Undo and Sound. Each is its own picture, cut from the same drawing (ground at 90.5).
+  const SIDE = [
+    { svg: lib("sword-fern", { x: 30, y: 90.5, size: 64, variant: 0 }), x0: 4, y0: 25.6, x1: 58.5 },
+    { svg: tin(98), x0: 73.4, y0: 28.4, x1: 139 },
+  ];
+  const ledge = (lw) => `<rect x="1" y="1" width="${n(lw - 2)}" height="6" rx="2" fill="#b07c55" stroke="${O}" stroke-width="2"/>` +
+    `<path d="M5 3.4 H${n(lw - 5)}" stroke="#c9976b" stroke-width="1.2" stroke-linecap="round"/><rect x="2" y="7" width="${n(lw - 4)}" height="2.4" fill="#000" opacity=".12"/>`;
+  const sideEls = SIDE.map((p) => {
+    const g = document.createElement("div"); g.className = "ps-side"; g.style.display = "none";
+    g.innerHTML = `<svg class="ps-ledge"></svg><svg class="ps-sprop" viewBox="${p.x0} ${p.y0} ${n(p.x1 - p.x0)} ${n(93 - p.y0)}">${p.svg}</svg>`;
+    sea.appendChild(g); return g;
+  });
+  const hideSide = () => sideEls.forEach((g) => { g.style.display = "none"; });
+  const placeSide = (t) => {
+    const mode = t.querySelector(".mode"), un = document.getElementById("undoBtn"), so = document.getElementById("soundBtn");
+    if (!mode || !un || !so) return hideSide();
+    const m = mode.getBoundingClientRect(), u = un.getBoundingClientRect(), s = so.getBoundingClientRect();
+    if (u.top < m.bottom) return hideSide();                  // the switch shares a row with the buttons: no gaps
+    const ledgeTop = u.top - 5 - 6, ph = Math.min(51, ledgeTop - (m.top - 4));
+    const areas = [[u.left + 2, m.left - 8], [m.right + 8, s.right - 2]];
+    if (ph < 34 || areas.some(([a, b]) => b - a < 40)) return hideSide();
+    SIDE.forEach((p, i) => {
+      const g = sideEls[i], [a0, a1] = areas[i], cx = (a0 + a1) / 2, bw = p.x1 - p.x0;
+      let k = ph / (90.5 - p.y0); if (bw * k > a1 - a0 - 14) k = (a1 - a0 - 14) / bw;
+      const w = bw * k, h = (93 - p.y0) * k, lw = Math.min(a1 - a0, w + 22);
+      const [L, S] = g.children;
+      L.setAttribute("viewBox", `0 0 ${n(lw)} 10`);
+      L.innerHTML = ledge(lw);
+      Object.assign(L.style, { left: n(cx - lw / 2) + "px", top: n(ledgeTop) + "px", width: n(lw) + "px", height: "10px" });
+      Object.assign(S.style, { left: n(cx - w / 2) + "px", top: n(ledgeTop + 2 - (90.5 - p.y0) * k) + "px", width: n(w) + "px", height: n(h) + "px" });
+      g.style.display = "";
+    });
+  };
+
   // fit the low shelf's props into the free strip under the buttons; none on a phone too short to have one
   // (the shelf and its props stand on the home bar's safe area, never under it: --sb, css/style.css)
   const P = sea.querySelector(".ps-props"), F = sea.querySelector(".ps-floor");
@@ -266,10 +302,11 @@
     const band = innerHeight - t.getBoundingClientRect().bottom - 4 - 15 - sb;
     let h = Math.min(130, band), w = h * 400 / 92;
     if (w > innerWidth - 8) { w = innerWidth - 8; h = w * 92 / 400; }
-    if (h < 50) { P.style.display = "none"; return; }
+    if (h < 50) { P.style.display = "none"; placeSide(t); return; }
+    hideSide();
     P.style.display = ""; P.style.height = h + "px"; P.style.width = w + "px";
   };
-  addEventListener("resize", place); addEventListener("load", place);
+  addEventListener("resize", place); addEventListener("load", place); addEventListener("scroll", place, { passive: true });
   if (window.ResizeObserver) new ResizeObserver(place).observe(document.documentElement);
   setTimeout(place, 0);
 })();
