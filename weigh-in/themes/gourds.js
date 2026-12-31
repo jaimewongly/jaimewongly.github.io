@@ -5,7 +5,7 @@
  * The gourds are the 30-variety library in themes/gourd-kit.js, a fresh mix every puzzle (the golden gourd is rare).
  * They sit on a deep indigo velvet cloth so the oranges and yellows glow.
  * Win: the gourds roll onto the straw stage, lightest first; then the champion grows and grows until it nearly fills
- * the stage, settles with a wobble, and a huge red 1st-prize rosette is pinned on it.
+ * the stage on its show stand, settles with a wobble, and the red 1st-prize rosette is pinned to the stand under it.
  * The fields are the same as themes/beetles.js (its header lists them); items may carry rare: true (seldom picked). */
 (function () {
   "use strict";
@@ -228,12 +228,29 @@
     if (label && r >= 14) s += `<text x="${f(x)}" y="${f(y + r * 0.2)}" text-anchor="middle" font-size="${f(r * 0.56)}" font-weight="700" fill="${gold}" stroke="${OL}" stroke-width="${f(Math.max(0.6, r * 0.035))}" paint-order="stroke">1st</text>`;
     return s;
   }
+  // the champion's show stand: a low wooden plinth with a plum velvet skirt, a gold braid and a scalloped hem
+  function stand(cx, top, foot) {
+    const w = 150, L = cx - w / 2, wood = "#8a5a3c", woodL = "#a8714a", gold = "#e2b04f";
+    let t = `<rect x="${f(L + 8)}" y="${f(top + 8)}" width="${w - 16}" height="${f(foot - top - 8)}" fill="${wood}" stroke="${OL}" stroke-width="2.2"/>`;
+    t += `<rect x="${f(L + 2)}" y="${f(foot - 7)}" width="${w - 4}" height="9" rx="2" fill="${wood}" stroke="${OL}" stroke-width="2.2"/>`;
+    t += ln(`M${f(L + 14)} ${f(foot - 10)}V${f(top + 12)}M${f(L + w - 14)} ${f(foot - 10)}V${f(top + 12)}`, woodL, 1.5);
+    // the velvet skirt over the front, scalloped along its hem
+    const sb = top + 34, n = 7, sw = (w - 28) / n;
+    let d = `M${f(L + 14)} ${f(top + 7)}H${f(L + w - 14)}V${f(sb)}`;
+    for (let i = n - 1; i >= 0; i--) d += `Q${f(L + 14 + (i + 0.5) * sw)} ${f(sb + 7)} ${f(L + 14 + i * sw)} ${f(sb)}`;
+    t += shp(d + "Z", PAL.plum, 2);
+    t += ln(`M${f(L + 16)} ${f(top + 13)}H${f(L + w - 16)}`, gold, 2.4);
+    for (let i = 0; i < n; i++) t += `<circle cx="${f(L + 14 + (i + 0.5) * sw)}" cy="${f(sb + 4.6)}" r="1.8" fill="${gold}" stroke="${OL}" stroke-width="0.8"/>`;
+    // the top slab, its front edge lit
+    t += `<rect x="${f(L)}" y="${f(top)}" width="${w}" height="9" rx="3" fill="${woodL}" stroke="${OL}" stroke-width="2.2"/>` + ln(`M${f(L + 4)} ${f(top + 6)}H${f(L + w - 4)}`, wood, 1.4);
+    return t;
+  }
   const orn = `<svg viewBox="0 0 100 100"><image href="${PUMPKIN.src}" x="0" y="0" width="100" height="100"/></svg>`;
 
   /* ---------- the win show: the line-up and the giant ----------
    * Same contract as the beetles' win (themes/beetles.js). The gourds roll in along the straw stage from the right,
    * lightest first; then the champion, last in the line, grows and grows until it nearly fills the stage, settles
-   * with a wobble, and a huge red rosette is pinned on. The scarecrow watches from the side, under the moon. */
+   * with a wobble, and the red rosette is pinned to its stand. The scarecrow watches from the side, under the moon. */
   function win(stage, items, at, motion) {
     const n = items.length, W = 360, ground = 258, r = rng(99);
     const x0 = 92, x1 = 336, gap = (x1 - x0) / Math.max(1, n - 1), size = Math.min(62, gap * 0.95);
@@ -257,12 +274,16 @@
       const cx = x0 + i * gap;
       s += `<g transform="translate(${f(cx)} ${ground + 2})"><g class="${i === n - 1 ? "wv-champ" : "wv-in"}" style="opacity:0"><image href="${items[i].src}" x="${f(-size / 2)}" y="${f(-size)}" width="${f(size)}" height="${f(size)}"/></g></g>`;
     }
-    // the giant: the champion again, drawn big (with a finer outline); it grows out of its spot at the end of the line
-    const G = 236, gx = 206, gy = ground + 6, last = items[n - 1], big = (BY[last.src] && BY[last.src].big) || last.src;
+    // the champion's show stand, centre stage: it comes up as the giant grows (the line-up rolls across that spot)
+    const gx = 180, standTop = ground - 34;
+    s += `<g class="wv-stand" style="opacity:0">${stand(gx, standTop, ground + 4)}</g>`;
+    // the giant: the champion again, drawn big (with a finer outline), standing on the stand; it grows out of its
+    // spot at the end of the line
+    const G = 206, gy = standTop + 3, last = items[n - 1], big = (BY[last.src] && BY[last.src].big) || last.src;
     s += `<g transform="translate(${gx} ${gy})"><g class="wv-giant" style="opacity:0"><image href="${big}" x="${-G / 2}" y="${-G * 0.96}" width="${G}" height="${G}"/></g></g>`;
-    s += `<g class="wv-gtag" visibility="hidden"><rect x="${gx - 18}" y="${ground + 8}" width="36" height="24" rx="7" fill="#fbf3e4" stroke="${OL}" stroke-width="2.2"/>` +
-      `<text x="${gx}" y="${ground + 25}" text-anchor="middle" font-size="16" font-weight="600" fill="#5a3a26">${last.w}</text></g>`;
-    s += `<g transform="translate(${gx + 74} ${gy - 136})"><g class="wv-ros" style="opacity:0">${rosette(0, 0, 34)}</g></g>`;
+    // the rosette is pinned to the stand's velvet skirt, right under the giant
+    s += `<g transform="translate(${gx} ${standTop + 21})"><g class="wv-ros" style="opacity:0">${rosette(0, 0, 16)}` +
+      `<circle cx="0" cy="-14.8" r="2.3" fill="#f6c84c" stroke="${OL}" stroke-width="1.1"/></g></g>`;
     const cols = ["#e8963a", "#c8582c", "#e2b04f", "#b9692e"];
     for (let i = 0; i < 16; i++) {
       const x = 12 + ((i * 53) % 336), d = (i % 5) * 0.23;
@@ -271,7 +292,7 @@
     stage.innerHTML = s;
     const q = (sel) => [...stage.querySelectorAll(sel)];
     const gs = q(".wv-in"), tags = q(".wv-tag"), champ = stage.querySelector(".wv-champ"), giant = stage.querySelector(".wv-giant");
-    const gtag = stage.querySelector(".wv-gtag"), ros = stage.querySelector(".wv-ros");
+    const standEl = stage.querySelector(".wv-stand"), ros = stage.querySelector(".wv-ros");
     const step = 3.0 / n, beats = [];
     // the line-up: each gourd rolls in from the right edge and rocks to a stop
     const roll = (el, i, t) => {
@@ -289,12 +310,14 @@
     };
     gs.forEach((el, i) => roll(el, i, 0.35 + i * step));
     roll(champ, n - 1, 0.35 + (n - 1) * step);
-    // the champion grows: the line fades back, the giant swells out of its spot, wobbles, and the rosette is pinned on
+    // the champion grows: the line-up fades away (all the way: no ghosts behind the giant), the stand comes up, the
+    // giant swells out of its spot onto it, wobbles, and the rosette is pinned to the stand
     const tGrow = 0.35 + n * step + 0.55, tRos = tGrow + 1.75, end = tRos + 2.0;
     beats.push(tGrow + 1.3);
     at(tGrow, () => {
-      gs.forEach((el) => { el.style.transition = "opacity 0.5s"; el.style.opacity = "0.3"; });
+      gs.forEach((el) => { el.style.transition = "opacity 0.5s"; el.style.opacity = "0"; });
       champ.style.opacity = "0"; tags.forEach((t) => t.setAttribute("visibility", "hidden"));
+      standEl.style.transition = motion ? "opacity 0.5s" : "none"; standEl.style.opacity = "1";
       giant.style.opacity = "1";
       if (motion) {
         const sx = x0 + (n - 1) * gap - gx, k0 = size / G;
@@ -307,7 +330,6 @@
           { transform: "translate(0, 0) scale(1)" }], { duration: 1550, easing: "ease-out" });
       }
     });
-    at(tGrow + 1.5, () => gtag.setAttribute("visibility", "visible"));
     at(tRos, () => {
       ros.style.opacity = "1";
       if (motion) {
@@ -317,9 +339,10 @@
     });
     function finish() {
       [...gs, champ, giant, ros].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
-      gs.forEach((el) => { el.style.transition = "none"; el.style.opacity = "0.3"; });
+      gs.forEach((el) => { el.style.transition = "none"; el.style.opacity = "0"; });
       champ.style.opacity = "0"; tags.forEach((t) => t.setAttribute("visibility", "hidden"));
-      giant.style.opacity = "1"; gtag.setAttribute("visibility", "visible"); ros.style.opacity = "1";
+      standEl.style.transition = "none"; standEl.style.opacity = "1";
+      giant.style.opacity = "1"; ros.style.opacity = "1";
       q(".wv-leaf").forEach((l) => l.classList.remove("fall"));
     }
     return { end, beats, champAt: tGrow, prizeAt: tRos, finish };

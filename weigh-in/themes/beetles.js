@@ -5,7 +5,7 @@
  * (../beetle-match/img/beetles/ and beetles.json, the same ones the museum's Beetle Hall shows), a fresh mix every
  * puzzle. Win: the beetles hop onto a stepped winners' podium, lightest first (the lowest steps), and the champion
  * jumps onto the top step, puffs up proud with a happy bounce and a glint of shine, and the red 1st-prize rosette is
- * pinned on. No numbers on the podium.
+ * pinned to the front of the top step, under it. No numbers on the podium.
  *
  * Every theme file adds one entry to window.WEIGH_THEMES with the same fields (themes/gourds.js has them too):
  *   id, label, name, tag, cardTitle, one, many, winTitle, nextWord, help { intro, looks }, colours, scale, css, icon,
@@ -45,6 +45,16 @@
   const sun = (x, y, size) => window.HOUSE_ICONS ? HOUSE_ICONS.svg("sun").replace("<svg ", `<svg x="${f(x - size / 2)}" y="${f(y - size / 2)}" width="${size}" height="${size}" `) : "";
   // Wobble Rock's cloud: one bumpy top, a flat bottom, a light underline
   const cloud = (x, y, k) => `<g transform="translate(${f(x)} ${f(y)}) scale(${k})"><path d="M-30 0Q-30 -14 -14 -13Q-6 -28 10 -20Q30 -20 30 0Z" fill="${PAL.cloud}" stroke="${OL}" stroke-width="${f(2 / k)}" stroke-linejoin="round"/><path d="M-22 -4H18" stroke="${PAL.cloudU}" stroke-width="3" stroke-linecap="round"/></g>`;
+  // a far cloud: the same shape, flat and paler, no outline (it sits behind the near ones)
+  const farCloud = (x, y, k) => `<path transform="translate(${f(x)} ${f(y)}) scale(${k})" d="M-30 0Q-30 -14 -14 -13Q-6 -28 10 -20Q30 -20 30 0Z" fill="#e2f1f4"/>`;
+  // a far-off bird: two soft arcs
+  const bird = (x, y, k) => ln(`M${f(x - 5 * k)} ${f(y - 1 * k)}Q${f(x - 2.5 * k)} ${f(y - 3.5 * k)} ${f(x)} ${f(y)}Q${f(x + 2.5 * k)} ${f(y - 3.5 * k)} ${f(x + 5 * k)} ${f(y - 1 * k)}`, "#6f8f9a", 1.3);
+  // the fair far off on the hills: a little tent and a flag on a pole, flat and faded, no outline
+  const farTent = (x, y, k) => fl(`M${f(x - 9 * k)} ${f(y)}L${f(x - 7 * k)} ${f(y - 7 * k)}L${f(x)} ${f(y - 13 * k)}L${f(x + 7 * k)} ${f(y - 7 * k)}L${f(x + 9 * k)} ${f(y)}Z`, "#eef0dc") +
+    fl(`M${f(x - 7.6 * k)} ${f(y - 6 * k)}L${f(x)} ${f(y - 13 * k)}L${f(x + 7.6 * k)} ${f(y - 6 * k)}Z`, "#e7a49a") + fl(`M${f(x - 0.5 * k)} ${f(y - 13 * k)}h${f(k)}v${f(-4 * k)}h${f(-k)}Z`, "#a7b9a0");
+  const farFlag = (x, y, c) => fl(`M${f(x - 0.5)} ${f(y)}V${f(y - 15)}h1V${f(y)}Z`, "#a7b9a0") + fl(`M${f(x + 0.5)} ${f(y - 15)}l6 2l-6 2Z`, c);
+  // a clover sprig: three round leaves, a shade darker than the grass
+  const clover = (x, y, r) => `<g fill="#7fbb62"><circle cx="${f(x)}" cy="${f(y - r)}" r="${f(r)}"/><circle cx="${f(x - r)}" cy="${f(y + r * 0.5)}" r="${f(r)}"/><circle cx="${f(x + r)}" cy="${f(y + r * 0.5)}" r="${f(r)}"/></g>`;
   const tree = (kind, x, y, s, look) => window.HOUSE_TREES ? HOUSE_TREES.svg(kind, x, y, s, look) : "";
   // a tuft of grass
   const tuft = (x, y, c, k = 1) => shp(`M${f(x - 8 * k)} ${f(y)}Q${f(x - 7 * k)} ${f(y - 9 * k)} ${f(x - 9 * k)} ${f(y - 14 * k)}Q${f(x - 3 * k)} ${f(y - 9 * k)} ${f(x - 2 * k)} ${f(y - 4 * k)}Q${f(x)} ${f(y - 13 * k)} ${f(x + 2 * k)} ${f(y - 18 * k)}Q${f(x + 4 * k)} ${f(y - 10 * k)} ${f(x + 3 * k)} ${f(y - 4 * k)}Q${f(x + 6 * k)} ${f(y - 9 * k)} ${f(x + 10 * k)} ${f(y - 12 * k)}Q${f(x + 8 * k)} ${f(y - 5 * k)} ${f(x + 8 * k)} ${f(y)}Z`, c, 1.4);
@@ -144,10 +154,19 @@
     const n = items.length, W = 360, ground = 270;
     let s = `<rect x="-300" y="-300" width="${W + 600}" height="900" fill="${PAL.sky}"/>`;   // past the viewBox, so a tall table is filled too
     s += fl(`M-300 150Q60 140 180 150T660 148V600H-300Z`, PAL.skyL);
-    s += sun(312, 98, 60) + cloud(58, 112, 0.75) + cloud(236, 140, 0.5);
+    // the sky in layers: a long thin haze of cloud high up, far soft clouds, then the near clouds (each with one behind it)
+    s += fl(`M-300 24Q40 16 120 22T300 18T660 22V30Q300 34 120 30T-300 32Z`, "#cbe8ef");
+    s += farCloud(148, 132, 0.42) + farCloud(282, 150, 0.36) + farCloud(20, 150, 0.4);
+    s += sun(312, 98, 60) + farCloud(88, 106, 0.6) + cloud(58, 112, 0.75) + farCloud(262, 134, 0.42) + cloud(236, 140, 0.5);
+    s += bird(116, 128, 1) + bird(130, 120, 0.8) + bird(142, 130, 0.7) + bird(270, 112, 0.8);
+    // a soft distant hill line with the fair far off on it: two little tents and a few flags
+    s += fl(`M-300 186Q20 170 100 180T250 174T660 178V600H-300Z`, "#cbe5c2");
+    s += farTent(238, 180, 1) + farTent(262, 182, 0.8) + farFlag(222, 182, "#cf5a54") + farFlag(282, 181, "#5b8fd6") + farFlag(296, 182, "#f2c94c");
     s += fl(`M-300 196Q40 172 120 188T300 184T660 186V600H-300Z`, PAL.hillFar);
     s += tree("oak", 22, 198, 1.2, 0.2) + tree("poplar", 340, 196, 1.1, 0.4) + tree("apple", 62, 204, 0.9, 0.7);
     s += fl(`M-300 206Q80 196 180 206T660 204V900H-300Z`, PAL.hill) + fl(`M-300 222Q100 214 200 222T660 220V900H-300Z`, PAL.field);
+    // the meadow behind the podium: clover and daisies
+    [[18, 238], [96, 232], [300, 234], [344, 244], [140, 246], [250, 248]].forEach(([cx, cy], i) => { s += i % 2 ? daisy(cx, cy, 2.6) : clover(cx, cy, 2.4); });
     s += fl(`M-300 ${ground + 6}Q90 ${ground - 2} 180 ${ground + 6}T660 ${ground + 4}V900H-300Z`, PAL.fieldD);
     s += bunting(-10, 8, 180, 50, 370, 8, 12, ["#cf5a54", "#f2c94c", "#5b8fd6", "#f0a060", "#7fb86a"], 13);
     s += `<g><path d="M66 58H294L284 75L294 92H66L76 75Z" fill="${PAL.gold}" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>` +
@@ -160,16 +179,35 @@
     const place = {};
     const COL = { 1: ["#f2c94c", "#f8dc7a", "#c99a2a"], 2: ["#d6dbe0", "#e8ecef", "#a9b0b8"], 3: ["#e0a46a", "#ecbc88", "#b57a44"] };
     let steps = "";
+    // a soft shadow on the grass under the whole podium
+    s += `<rect x="${f(x - 8)}" y="${ground + 3}" width="${f(total + 16)}" height="11" rx="5.5" fill="#86bc68"/>`;
     order.forEach((rank) => {
       const w = rank === 1 ? bw1 : bw, h = H[rank], top = ground - h, c = COL[rank] || ["#c9935a", "#dcae78", "#a5733f"];
+      // the body, a darker skirting board along its foot, and the moulded cap with a brass stud at each end
       steps += `<rect x="${f(x)}" y="${f(top)}" width="${f(w)}" height="${f(h + 8)}" fill="${c[0]}" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>`;
-      steps += `<rect x="${f(x - 2)}" y="${f(top - 6)}" width="${f(w + 4)}" height="8" rx="3" fill="${c[1]}" stroke="${OL}" stroke-width="2.2"/>`;
-      if (h > 34) steps += `<rect x="${f(x + 7)}" y="${f(top + 10)}" width="${f(w - 14)}" height="${f(h - 18)}" rx="5" fill="none" stroke="${c[2]}" stroke-width="2"/>`;
+      steps += `<rect x="${f(x)}" y="${ground - 1}" width="${f(w)}" height="9" fill="${c[2]}" stroke="${OL}" stroke-width="2"/>` + ln(`M${f(x + 3)} ${ground + 2.5}H${f(x + w - 3)}`, c[1], 1.3);
+      steps += `<rect x="${f(x - 2)}" y="${f(top - 6)}" width="${f(w + 4)}" height="8" rx="3" fill="${c[1]}" stroke="${OL}" stroke-width="2.2"/>` + ln(`M${f(x + 1)} ${f(top + 3.6)}H${f(x + w - 1)}`, c[2], 1.6);
+      steps += [x + 4, x + w - 4].map((sx) => `<circle cx="${f(sx)}" cy="${f(top - 2)}" r="1.6" fill="${c[2]}" stroke="${OL}" stroke-width="0.9"/>`).join("");
+      // the carved panel, on every step (the lowest too): a recessed frame with its lit lower edge, an inner line
+      // and, on the plain wooden steps, a little wood grain
+      const pt = top + (rank === 1 ? 15 : 9), pb = ground - 5, ph = pb - pt, px = x + 6, pw = w - 12;
+      steps += `<rect x="${f(px)}" y="${f(pt)}" width="${f(pw)}" height="${f(ph)}" rx="4" fill="none" stroke="${c[2]}" stroke-width="2"/>`;
+      steps += ln(`M${f(px + 3)} ${f(pb + 1.6)}H${f(px + pw - 3)}M${f(px + pw + 1.6)} ${f(pt + 3)}V${f(pb - 3)}`, c[1], 1.4);
+      if (ph > 10) steps += `<rect x="${f(px + 4)}" y="${f(pt + 4)}" width="${f(pw - 8)}" height="${f(ph - 8)}" rx="2.5" fill="none" stroke="${c[2]}" stroke-width="1.1"/>`;
+      if (rank >= 4) for (let g = 0; g < 2; g++) {
+        const gy = pt + 4 + ((g + 1) * (ph - 8)) / 3;
+        steps += ln(`M${f(px + 7)} ${f(gy)}Q${f(px + pw * 0.35)} ${f(gy - 2)} ${f(px + pw * 0.5)} ${f(gy)}T${f(px + pw - 7)} ${f(gy)}`, c[2], 1);
+      }
       if (rank === 1) steps += [0, 1, 2].map((i) => `<path d="M${f(x + w * (0.22 + i * 0.28) - 5)} ${f(top + 2)}L${f(x + w * (0.22 + i * 0.28) + 5)} ${f(top + 2)}L${f(x + w * (0.22 + i * 0.28))} ${f(top + 12)}Z" fill="${["#cf5a54", "#5b8fd6", "#cf5a54"][i]}" stroke="${OL}" stroke-width="1.3" stroke-linejoin="round"/>`).join("");
       place[rank] = { x: x + w / 2, top: top - 6, side: x + w / 2 < 180 ? -1 : 1 };
       x += w;
     });
     s += `<g class="wv-block">${steps}</g>`;
+    // the grass in front of the podium: tufts at its foot, clover, daisies and the house wildflowers at the sides
+    const L = 180 - total / 2, Rt = 180 + total / 2;
+    s += tuft(L - 4, ground + 9, "#6fae55", 0.7) + tuft(Rt + 4, ground + 9, "#6fae55", 0.7) + tuft(150, ground + 12, "#7cba5e", 0.55) + tuft(226, ground + 12, "#7cba5e", 0.55);
+    [[40, 290, 0], [120, 300, 1], [204, 296, 0], [280, 292, 1], [328, 312, 0], [70, 318, 1], [178, 326, 0], [250, 320, 1]].forEach(([cx, cy, k]) => { s += k ? daisy(cx, cy, 3) : clover(cx, cy, 2.8); });
+    s += flowers(14, 306, 34, 0) + flowers(348, 300, 32, 1) + tuft(98, 312, "#6fae55", 0.8) + tuft(300, 318, "#6fae55", 0.75);
     // the beetles: each parked on its step (lightest = lowest rank); the champion is bigger
     const size = Math.min(50, bw * 0.95), cS = 72;
     for (let i = 0; i < n - 1; i++) {
@@ -178,11 +216,13 @@
     }
     const p1 = place[1], last = items[n - 1];
     s += `<g transform="translate(${f(p1.x)} ${f(p1.top + 3)})"><g class="wv-champ" style="opacity:0"><g class="wv-proud"><image href="${last.src}" x="${-cS / 2}" y="${-cS}" width="${cS}" height="${cS}"/></g></g></g>`;
-    // glints of shine round the champion, then the rosette pinned on its side
+    // glints of shine round the champion, then the rosette pinned to the front of the top step, right under it
+    // (the beetles are too small to wear it): a brass pin holds it to the panel
     [[-34, -58, 16], [36, -70, 12], [30, -24, 10], [-30, -18, 9]].forEach(([dx, dy, z], i) => {
       s += `<g class="wv-glint" style="animation-delay:${(i * 0.12).toFixed(2)}s">${glint(p1.x + dx, p1.top + dy, z)}</g>`;
     });
-    s += `<g transform="translate(${f(p1.x + 30)} ${f(p1.top - 52)})"><g class="wv-ros" style="opacity:0">${rosette(0, 0, 16)}</g></g>`;
+    s += `<g transform="translate(${f(p1.x)} ${f(p1.top + 38)})"><g class="wv-ros" style="opacity:0">${rosette(0, 0, 15)}` +
+      `<circle cx="0" cy="-13.5" r="2.1" fill="#f6c84c" stroke="${OL}" stroke-width="1"/></g></g>`;
     // leaf confetti: a fixed pool
     const cols = ["#8cc56a", "#b9d79c", "#f2c94c", "#e86a5a", "#6fb3d9"];
     for (let i = 0; i < 16; i++) {
