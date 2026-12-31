@@ -528,7 +528,7 @@
     const timers = [], rafs = [], at = (s, fn) => timers.push(setTimeout(fn, s * 1000));
     layers.win.innerHTML = ""; layers.bow.innerHTML = ""; layers.skyBow.innerHTML = "";
     // the sky dims a little under the clouds (a flat blue-grey veil over the plot)
-    const veil = el("rect", { x: -RIM, y: -RIM, width: W + 2 * RIM, height: H + 2 * RIM, rx: 16, fill: "#5d7a92", opacity: 0 }, layers.win);
+    const veil = el("rect", { x: -RIM, y: -RIM, width: W + 2 * RIM, height: H + 2 * RIM, rx: 16, fill: "#5e4a72", opacity: 0 }, layers.win);
     const flowersG = el("g", {}, layers.win), rainG = el("g", {}, layers.win), bowG = SKY ? layers.skyBow : layers.bow, snailG = el("g", {}, layers.win), cloudG = el("g", {}, SKY ? layers.skyBow.parentNode.insertBefore(document.createElementNS(SVGNS, "g"), layers.hazel) : layers.win);
     // three long flat clouds roll in from the sides
     const cy0 = SKY ? -PAD - 4 : 8, cw = SKY ? 0.34 : 0.4;
