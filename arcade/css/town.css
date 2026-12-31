@@ -189,6 +189,15 @@ body.lt-wait .chip.sqgo .sqgo-mail { display: block; animation: sqgo-mail-in .45
 .row { padding: 6px 0 4px; }
 .row h3 { margin: 0 0 6px; font-size: 15px; font-weight: 900; }
 .row h3 small { font-size: 11.5px; font-weight: 800; color: var(--soft); margin-left: 6px; }
+/* Edit town's name box (js/town-name.js) */
+.tname { padding-bottom: 8px; }
+.tn input { width: 100%; height: 46px; border: 2.5px solid var(--ink); border-radius: 14px; background: #fff7e8; box-shadow: 0 3px 0 var(--ink); padding: 0 14px;
+  font: inherit; font-size: 18px; font-weight: 900; color: var(--ink); outline: 0; -webkit-appearance: none; appearance: none; }
+.tn input::placeholder { color: #b39478; }
+.tn input:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
+.tname { margin-bottom: 8px; }
+.tn-hint { display: flex; justify-content: space-between; gap: 8px; margin: 7px 2px 0; font-size: 11.5px; font-weight: 800; color: var(--soft); }
+.tn-ok { flex: none; color: #4f9a5a; opacity: 0; transition: opacity .25s; } .tn-ok.on { opacity: 1; }
 /* Edit town's place tabs: one sideways-scrolling row that stays at the top of the sheet */
 .etabs { position: sticky; top: 0; z-index: 2; display: flex; gap: 7px; overflow-x: auto; margin: 0 -14px 4px; padding: 6px 14px 10px; background: var(--cream);
   scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-padding: 0 14px; border-bottom: 2px solid #f0e2cf; }
@@ -812,3 +821,39 @@ body.sq-open:has(.lt-dim) #bar, body.sq-open:has(.lt-dim) .sq-env .sq-gift, body
 .sq-env .lc-pin { display: block; width: 100%; height: auto; }
 .lb-tx b .lb-kind { margin: 0 auto 0 -2px; padding: 0 7px; border-radius: 999px; background: #f6ead4; border: 1.5px solid var(--ink); font-size: 11px; font-style: normal; font-weight: 900; line-height: 17px; align-self: center; }
 @media (min-width: 600px) { .lc-words { font-size: 17px; } }
+
+/* ---------- option A (Jaime, 2026-12-30): no title on phones, Notices up top, the town's sign by the mailbox ---------- */
+.nbtop { display: none; }
+.hb .sqgo-mail { display: none; position: absolute; right: -4px; top: -9px; width: 22px; height: 17px; transform: rotate(8deg); pointer-events: none; }
+.hb .sqgo-mail svg { display: block; width: 22px; height: 17px; }
+body.lt-wait .hb .sqgo-mail { display: block; animation: sqgo-mail-in .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+.hb.lt-wiggle { animation: sqgo-wiggle .9s ease-in-out; }
+@media (prefers-reduced-motion: reduce) { body.lt-wait .hb .sqgo-mail, .hb.lt-wiggle { animation: none; } }
+@media not all and (min-width: 900px) and (orientation: landscape) {
+  .title { display: none; }
+  .nbtop { display: flex; }
+  .r1 { justify-content: center; gap: 6px; height: 50px; }
+  .r1 .hb { flex: 1 1 0; width: auto; min-width: 0; max-width: 104px; height: 48px; font-size: 10.5px; border-radius: 13px; gap: 2px; padding: 0 2px; }
+  .r1 .hb svg { width: 20px; height: 20px; }
+  .r1 .hb.nbtop > svg { width: 17px; height: 20px; }
+  .bar .chip.hello { flex: 1; }
+}
+@media (max-width: 374px) {
+  .r1 { gap: 4px; }
+  .r1 .hb { font-size: 9.5px; border-radius: 11px; padding: 0; }
+  .r1 .hb svg { width: 17px; height: 17px; }
+  .r1 .hb.nbtop > svg { width: 15px; height: 18px; }
+}
+.sq-foot { display: flex; align-items: flex-end; justify-content: center; gap: 26px; margin: -8px 0 18px; }
+.sq-foot .mb { transform: none; margin: 0; }
+.tsign { display: block; width: 150px; height: 176px; margin: 0 0 4px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tsign svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.tsign:active svg { transform: translateY(2px); }
+.tsign:focus-visible { outline: 3px solid #8fd0f2; outline-offset: 2px; border-radius: 12px; }
+@media (hover: hover) and (pointer: fine) { .tsign:hover svg { transform: translateY(-2px); } }
+@media (max-width: 340px) { .r1 { gap: 3px; } .r1 .hb { font-size: 9px; } }   /* 320: 4px clear either side of Photo wall / Edit town */
+@media (max-width: 350px) { .sq-foot { gap: 12px; } .tsign { width: 132px; height: 155px; } }
+@media (min-width: 600px) {
+  .sq-foot { align-self: flex-end; gap: 14px; margin: 0 0 -6px; }
+  .sq-foot .mb { margin: 0; }
+}

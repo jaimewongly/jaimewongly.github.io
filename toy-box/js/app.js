@@ -208,7 +208,7 @@
       pos = start.slice(); moves = 0; hist = []; done = false;
       hideWin(); $("board-wrap").classList.remove("won"); clock.start(0);
       build(); SND.tick(); persist(); updateStatus();
-      say(`Here it is again. Can you get out in ${fewest} moves?`);
+      say("Here it is again, from the start.");
       return;
     }
     if (!moves && pos.every((p, k) => p === start[k])) return;
@@ -265,11 +265,10 @@
     }
     $("win-art").innerHTML = A.winArt();
     SND.out();
-    const perfect = moves === fewest;
-    $("win-moves").textContent = perfect ? `Perfect! You got out in ${moves} moves.` : `You got out in ${moves} moves.`;   // the fewest possible is already shown above the board
+    $("win-moves").textContent = `You got out in ${moves} moves.`;   // one line for every win (no "Perfect!", Jaime 2026-12-30)
     const n = store.endlessDone[store.diff];
     $("win-best").textContent = `${n} endless ${DIFF_NAME[store.diff].toLowerCase()} puzzle${n === 1 ? "" : "s"} solved`;
-    say(perfect ? "Out in the fewest moves possible. Lovely!" : `It got away! Can you do it in ${fewest}? Tap Restart to try again.`);
+    say("The little tiki is free. Lovely!");
     showTimers.push(setTimeout(() => { if (done) showCard(); }, reduced() ? 200 : 2500));
   }
   function heroOut() { el(0).style.transform = `translate(${(N + 0.9) * S}px, ${T.EXIT_ROW * S}px)`; }

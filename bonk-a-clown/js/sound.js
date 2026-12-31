@@ -216,7 +216,7 @@ window.SND = (() => {
     count(k) { lab(LV.tap, (v) => v.tone({ f: 700 + k * 60, dur: 0.03, vol: 0.05, type: 'triangle', lp: 3000, attack: 0.002 })); },
     // the end card arrives
     card(at = 0) { buzz('success', at); lab(LV.card, (v) => v.bell({ f: LN.G5, vol: 0.06, parts: LINST.chime, len: 0.8, wet: 0.35 }), at); },
-    // "So close!": three warm notes that end up, not down
+    // the "Nice work!" ending: three warm notes that end up, not down
     close(at = 0) { buzz('light', at); lab(LV.card, (v) => [[LN.E5, 0], [LN.G5, 0.16], [LN.C6, 0.32]].forEach(([f, t]) => v.bell({ at: t, f, vol: 0.06, parts: LINST.musicBox, wet: 0.35 })), at); },
     // a game with a friend ends: the house music-box fanfare
     fanfare(at = 0) {

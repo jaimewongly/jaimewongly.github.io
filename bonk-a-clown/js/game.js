@@ -144,7 +144,7 @@
   // ---------------- shows ----------------
   const SHOWS = {
     best: { word: 'NEW HIGH SCORE!', dur: 4.8, bursts: [0.3, 1.2, 2.1, 3.0, 3.9], beats: 10, cheer: true },   // a third shorter (Jaime): it ends right after the last beat
-    close: { word: 'SO CLOSE!', dur: 2.8, bursts: [], beats: 0, cheer: false },
+    close: { word: 'NICE WORK!', dur: 2.8, bursts: [], beats: 0, cheer: false },
     duo: { word: 'WHAT A GAME!', dur: 4.8, bursts: [0.3, 1.6, 2.9], beats: 0, cheer: true },
   };
   function endGame() {
@@ -162,7 +162,7 @@
     SND.music.rest(true);
     if (kind === 'best') SND.show(); else if (kind === 'duo') SND.fanfare(0.1); else SND.close(0.1);
     const nm = nameOf(G.friend);
-    say(kind === 'duo' ? `${nm}: "Good game! That was fun."` : kind === 'best' ? 'A new high score!' : 'All done. So close!', true);
+    say(kind === 'duo' ? `${nm}: "Good game! That was fun."` : kind === 'best' ? 'A new high score!' : 'All done. Nice work!', true);
   }
   function burst(W, H) {
     const inks = ['coral', 'butter', 'sky', 'teal'], cols = ['#f4705a', '#ffd166', '#5cb9ea', '#4ecdc4'];
@@ -178,11 +178,11 @@
   function endCard() {
     phase = 'end';
     const mine = G.scores[0] | 0, theirs = G.scores[1] | 0, nm = nameOf(G.friend), hits = G.stats.hits;
-    $('endTitle').textContent = G.duo ? 'What a game!' : G.newBest ? 'New high score!' : 'So close!';
+    $('endTitle').textContent = G.duo ? 'What a game!' : G.newBest ? 'New high score!' : 'Nice work!';   // a friendly ending, no "So close!" (Jaime, 2026-12-30)
     $('endPills').innerHTML = G.duo ? `<span class="pill">You ${mine}</span><span class="pill">${esc(nm)} ${theirs}</span>` : `<span class="pill">You scored ${mine}</span>`;
     $('endSub').textContent = G.duo ? `${mine + theirs} points between you. ${mine === theirs ? 'A perfect tie!' : 'What a team!'}`
       : G.newBest ? (G.oldBest ? `You beat your old best of ${G.oldBest}. Hooray!` : 'Your very first best. Hooray!')
-        : (SAVE.best ? `Your best is ${SAVE.best}. Another go?` : 'Every clown is back on its feet. Another go?');
+        : 'Every clown is back on its feet. Another go?';
     const c = $('endCard'); c.hidden = false; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
     $('endBand').src = `img/show/end-card-${G.newBest || G.duo ? 'high' : 'close'}.svg?v=${window.BAC_VER || ''}`;
     SND.card();

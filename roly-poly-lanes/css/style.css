@@ -63,6 +63,9 @@ body {
 #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 .skip { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font-size: 13px; font-weight: 500; color: #fff4dc; visibility: hidden; pointer-events: none; }
 .skip.on { visibility: visible; }
+/* trick lanes: after the third ball, beside the lane (bottom right, clear of the ball) */
+.move-on { position: absolute; right: 10px; bottom: 12px; z-index: 2; font-size: 15px; padding: 7px 14px; }
+.move-on[hidden] { display: none; }
 
 .card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(88%, 340px); background: var(--paper); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 4px 0 #161d52; padding: 14px 16px 14px; text-align: center; z-index: 3; }
 .card[hidden] { display: none; }
@@ -131,7 +134,7 @@ dialog.sheet form { text-align: center; margin-top: 14px; }
 .cheese { position: absolute; left: 50%; bottom: calc(100% - 15px); width: 190px; height: 190px; margin-left: -95px; pointer-events: none; }
 .cheese img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .cheese img.tie { left: 42.667%; top: 70%; width: 14.667%; height: 8%; }
-@media (max-height: 640px) { .cheese { display: none; } }
+@media (max-height: 640px) { .card:not(.trick-card) .cheese { display: none; } }   /* the lane menu sizes its own Cheese (game.js fitCheeseCard) */
 /* on a short screen a tall card stays inside the lane and scrolls, so its last button can always be reached */
 @media (max-height: 640px) { .card { max-height: calc(100% - 8px); overflow-y: auto; } }
 /* the title stays on one line on the narrowest phones */
@@ -148,7 +151,7 @@ body .house-wake { max-width: calc(100vw - 20px); box-sizing: border-box; }
 html { overflow-x: hidden; overscroll-behavior: none; }
 body { overflow-x: clip; }
 
-/* ---- trick lanes (?trick=1) ---- */
+/* ---- trick lanes (the default) ---- */
 .trow { display: flex; align-items: center; gap: 8px; padding: 6px 10px; min-height: 40px; }
 .trow .tl { flex: none; font-weight: 600; font-size: 14px; color: var(--ink); background: #ffe7b3; border: 2px solid var(--ink); border-radius: 999px; padding: 1px 10px; }
 .trow .tn { flex: 1; min-width: 0; font-weight: 600; font-size: 16px; color: #e0574b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -173,3 +176,10 @@ body { overflow-x: clip; }
 .lane-stars { display: flex; justify-content: center; gap: 6px; margin: 2px 0 2px; }
 .lane-stars[hidden] { display: none; }
 .lane-card .btn { font-size: 15px; padding: 7px 12px; }
+/* a short lane: the menu tiles get lower so Cheese still fits above the card */
+.trick-card.tight { padding-top: 10px; padding-bottom: 10px; }
+.trick-card.tight .card-title { font-size: 22px; }
+.trick-card.tight .card-rule { margin: 4px auto 8px; }
+.trick-card.tight .lane-tile { min-height: 54px; padding: 3px 3px 4px; }
+.trick-card.tight .lane-tile .lt-name { min-height: 22px; }
+.trick-card.tight .trick-sum { margin-top: 6px; font-size: 13px; }

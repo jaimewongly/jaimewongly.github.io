@@ -143,6 +143,12 @@
   // the door: one soft, short ting as the door opens, the same in every place, so the town sounds like one town
   const door = (v, f) => v.bell({ f: f || N.E6, vol: 0.035, parts: INST.chime, len: 0.3, wet: 0.25 });
   const SOUNDS = {
+    // New Year's Eve (js/town-nye.js): a soft, low "pof" of a tapped firework, then a few tiny sparkles. Never loud
+    firework: (v) => {
+      v.noise({ at: 0, f: 520, to: 260, q: 1.1, dur: 0.22, vol: 0.06, attack: 0.008, filter: "lowpass", wet: 0.3 });
+      v.tone({ at: 0, f: 150, to: 70, dur: 0.16, vol: 0.05, type: "sine", attack: 0.006 });
+      [N.E6, N.B6, N.G6].forEach((f, i) => v.bell({ at: 0.12 + i * 0.06 + v.rnd() * 0.03, f, vol: 0.014, parts: INST.chime, len: 0.35, wet: 0.5 }));
+    },
     // the castle: a tiny fanfare, soft and round (muted brass)
     castle: (v) => {
       door(v, N.G6);
