@@ -773,10 +773,39 @@ window.PPP_ART = (() => {
 
   // ---------- the whole scene ----------
   // cam: { x, y, w, h } in world units (x, y: the bottom-left corner)
+  // far hills behind the town (G3 glow-up 2026-12-31): on a phone held upright the view is tall, and the sky over the
+  // roofs read empty. Two soft ridges rise behind the far skyline, paled toward the sky (no outline, like the far clouds),
+  // the nearer one with a far-off hill village and round trees; they slide by slower than the town (a gentle parallax).
+  // Purely for looks: physics.js never sees them.
+  const HILLS = { roofs: ["#8cc47a", "#fff1d8", "#e8836b"], fair: ["#94c67c", "#fff1d8", "#e8a35f"], harbour: ["#9cc48a", "#fff6ea", "#5fa8d3"] };
+  function farHills(c, L, cam) {
+    const Lk = LOOKS[L.look], Hc = HILLS[L.look] || HILLS.roofs, sky = Lk.sky, x0 = cam.x - 30, x1 = cam.x + cam.w + 30, base = cam.y - 20;
+    const ridge = (p, f) => { c.beginPath(); c.moveTo(x0, base); for (let x = x0; x <= x1 + 8; x += 8) c.lineTo(x, f(x - cam.x + cam.x * p)); c.lineTo(x1 + 8, base); c.closePath(); c.fill(); };
+    const tall = Math.max(1, Math.min(1.5, cam.h / 900));   // a tall phone view gets taller hills, so the sky over them isn't bare
+    const hA = (u) => tall * (300 + 56 * Math.sin(u / 230) + 30 * Math.sin(u / 97 + 2));
+    const hB = (u) => tall * (196 + 44 * Math.sin(u / 170 + 1) + 20 * Math.sin(u / 63));
+    c.fillStyle = fade(Hc[0], sky, 0.62); ridge(0.16, hA);
+    c.fillStyle = fade(Hc[0], sky, 0.44); ridge(0.24, hB);
+    // the hill village and trees, standing on ridge B
+    const p = 0.24, off = cam.x - cam.x * p, wall = fade(Hc[1], sky, 0.3), roof = fade(Hc[2], sky, 0.42), tree = fade("#5f9e58", sky, 0.42), trunk = fade("#a8743f", sky, 0.5);
+    for (let u = Math.floor((x0 - off) / 64) * 64; u < x1 - off; u += 64) {
+      const x = u + off, r = rnd(u * 0.031 + 5), g = hB(u) - 4;
+      if (r < 0.34) continue;
+      if (r < 0.66) {   // a little house: walls, a pitched roof, one window
+        c.fillStyle = wall; c.fillRect(x - 11, g - 2, 22, 18);
+        c.fillStyle = roof; c.beginPath(); c.moveTo(x - 14, g + 15); c.lineTo(x, g + 28); c.lineTo(x + 14, g + 15); c.closePath(); c.fill();
+        c.fillStyle = fade("#ffd98a", sky, 0.35); c.fillRect(x - 3, g + 4, 6, 6);
+      } else {          // a round tree
+        c.fillStyle = trunk; c.fillRect(x - 2, g - 2, 4, 14);
+        c.fillStyle = tree; c.beginPath(); c.arc(x, g + 20, 11 + r * 6, 0, TAU); c.fill();
+      }
+    }
+  }
   function back(c, L, cam, t) {
     const Lk = LOOKS[L.look];
     c.fillStyle = Lk.sky; c.fillRect(cam.x - 10, cam.y - 10, cam.w + 20, cam.h + 20);
     sky(c, L, cam, t, 0);
+    farHills(c, L, cam);
     // clouds drift slowly, far back (a gentle parallax)
     spots.clouds = [];
     for (let i = 0; i < 7; i++) {
