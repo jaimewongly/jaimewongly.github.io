@@ -56,12 +56,14 @@
   }
   // a ghost seat: a soft plushie-shaped space, no ears (Jaime's pick), dashed outer edge
   const GHOSTS = {};
-  const ghostSvg = () => GHOSTS[LOOK] || (GHOSTS[LOOK] = ((line, fill) => {
+  // the lower shelf is backed in slate-blue felt (Jaime, 2026-12-31, from mock B): its seats are slate too
+  const FELT = { back: "#3b4f7e", stitch: "#f6e2bd", ghostFill: "#4a5f90", ghostLine: "#a9b8de" };
+  const ghostSvg = (felt) => GHOSTS[LOOK + felt] || (GHOSTS[LOOK + felt] = ((line, fill) => {
     const sh = [`<ellipse cx="100" cy="114" rx="68" ry="60"/>`, `<ellipse cx="54" cy="188" rx="15" ry="26" transform="rotate(28 54 188)"/>`,
       `<ellipse cx="146" cy="188" rx="15" ry="26" transform="rotate(-28 146 188)"/>`, `<ellipse cx="100" cy="202" rx="46" ry="42"/>`,
       `<circle cx="58" cy="238" r="17"/>`, `<circle cx="142" cy="238" r="17"/>`].join("");
     return `<svg viewBox="${VB.join(" ")}" aria-hidden="true"><g class="gl" fill="none" stroke="${line}" stroke-width="9" stroke-dasharray="16 13" stroke-linecap="round">${sh}</g><g class="gf" fill="${fill}">${sh}</g></svg>`;
-  })(ATT() ? "#6f6792" : OAK.ghostLine, ATT() ? "#463e60" : OAK.ghostFill));
+  })(ATT() ? "#6f6792" : felt ? FELT.ghostLine : OAK.ghostLine, ATT() ? "#463e60" : felt ? FELT.ghostFill : OAK.ghostFill));
 
   // rule chip icons (flat, outlined)
   const sv = (w, inner, h = 20) => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${inner}</svg>`;
@@ -213,6 +215,8 @@
     else if (HEART === "low") s += carved(W / 2, cb + 11, 0.95);
     s += `<path d="M11,${inTop + 20} C12,${inTop + 140} 10,${inTop + 260} 12,${fb - 20} M${W - 11},${inTop + 40} C${W - 10},${inTop + 170} ${W - 12},${inTop + 280} ${W - 10},${fb - 30}" stroke="${OAK.dark}" stroke-width="1.6" fill="none"/>`;
     s += `<rect x="${x0}" y="${inTop}" width="${x1 - x0}" height="${panelBot - inTop}" fill="url(#${pid})"/>`;
+    { const { rowTop, faceY } = L.shelfY(rows - 1);   // the lower shelf: slate felt with a running stitch inside its edge
+      s += `<rect x="${x0}" y="${rowTop}" width="${x1 - x0}" height="${faceY - rowTop}" fill="${FELT.back}"/><rect x="${x0 + 6}" y="${rowTop + 6}" width="${x1 - x0 - 12}" height="${faceY - rowTop - 9}" rx="5" fill="none" stroke="${FELT.stitch}" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round" opacity=".8"/>`; }
     for (let r = 0; r < rows; r++) {
       const { faceY } = L.shelfY(r), fy = faceY + faceH;
       s += `<rect x="${x0}" y="${faceY}" width="${x1 - x0}" height="${faceH}" fill="${OAK.top}"/><rect x="${x0}" y="${fy}" width="${x1 - x0}" height="${frontH}" fill="${OAK.frame}"/>`;
@@ -220,7 +224,7 @@
       if (GLOW) {
         const top = inTop + r * L.rowH;
         // the inside of each cubby is in shadow under the shelf above and along the left wall
-        s += `<rect x="${x0}" y="${top}" width="${x1 - x0}" height="10" fill="#cf955a"/><rect x="${x0}" y="${top}" width="7" height="${faceY - top}" fill="#dba66b"/>`;
+        s += `<rect x="${x0}" y="${top}" width="${x1 - x0}" height="10" fill="${r === rows - 1 ? "rgba(0,0,0,.2)" : "#cf955a"}"/><rect x="${x0}" y="${top}" width="7" height="${faceY - top}" fill="${r === rows - 1 ? "rgba(0,0,0,.1)" : "#dba66b"}"/>`;
       }
       s += `<path d="M${x0},${faceY} H${x1} M${x0},${fy} H${x1}" stroke="${O}" stroke-width="3"/>`;
       if (r < rows - 1) s += `<path d="M${x0},${fy + frontH} H${x1}" stroke="${O}" stroke-width="3"/>`;
@@ -333,7 +337,7 @@
     for (let s = 0; s < L.rows; s++) {
       ghostEls[s] = [];
       for (let k = 0; k < 4; k++) {
-        const g = document.createElement("button"); g.className = "ghost"; g.innerHTML = ghostSvg();
+        const g = document.createElement("button"); const felt = !ATT() && s === L.rows - 1; g.className = felt ? "ghost felt" : "ghost"; g.innerHTML = ghostSvg(felt);
         g.setAttribute("aria-label", named(`Empty seat on shelf ${s + 1}`));
         const p = seatXY(s, k); Object.assign(g.style, { left: p.x + "px", top: p.y + "px", width: p.w + "px", height: p.h + "px" });
         g.addEventListener("click", () => { if (sel !== null) moveTo(sel, s, k); else say("Tap a plushie first, then tap a seat.", "tip"); });
@@ -858,7 +862,7 @@
     document.body.classList.toggle("look-attic", ATT());
     lookBtns.forEach((b) => b.setAttribute("aria-checked", String(b.dataset.look === LOOK)));
     $("orn").innerHTML = ATT() ? ATTIC.babaHead(true) : ORN_CUTE;
-    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = ATT() ? ATTIC.C.wall : "#4a5582";
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = ATT() ? ATTIC.C.wall : "#3b4f7e";
   }
   // switching keeps the puzzle: only the drawings change (seats, rule marks and hints stay as they were)
   function setLook(l) {
