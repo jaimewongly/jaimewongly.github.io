@@ -70,10 +70,16 @@ window.ART = (() => {
       <path d="${SOCK}" fill="none" ${s(2.2)}/><path d="M12 10 H29" fill="none" ${s(1.6)}/></g>`;
     return `<g transform="translate(${cx - size / 2} ${cy - size / 2}) scale(${sc}) ${tilt}">${body}<g transform="${o.flip ? "translate(1 0)" : ""}">${face}</g></g>`;
   }
-  // A little wooden peg that clips a pair together across the shared edge.
+  // A spring clothes peg (glow-up 2026-12-31): two wooden jaws, a lit edge and a steel spring coil.
   function peg(x, y, size, vertical) {
     const sc = size / 40;
-    return `<g transform="translate(${x} ${y}) scale(${sc}) ${vertical ? "rotate(90)" : ""}"><path d="M-3.5 -9 H3.5 C5 -9 5.5 -8 5.5 -7 V7 C5.5 8 5 9 3.5 9 H-3.5 C-5 9 -5.5 8 -5.5 7 V-7 C-5.5 -8 -5 -9 -3.5 -9 Z" fill="${P.peg}" ${s(1.8)}/><path d="M0 -8 V8" stroke="${O}" stroke-width="1.3"/><path d="M-5.5 -1 H5.5" stroke="${P.pegLight}" stroke-width="2"/></g>`;
+    return `<g transform="translate(${x} ${y}) scale(${sc}) ${vertical ? "rotate(90)" : ""}">` +
+      `<path d="M-6 -11 Q-6 -12.5 -4.5 -12.5 H-.8 V12 Q-.8 13 -2 13 H-4.2 Q-6 13 -6 11 Z" fill="${P.peg}" ${s(1.8)}/>` +
+      `<path d="M.8 -12.5 H4.5 Q6 -12.5 6 -11 V11 Q6 13 4.2 13 H2 Q.8 13 .8 12 Z" fill="#d29c5e" ${s(1.8)}/>` +
+      `<path d="M-4.2 -10 V-2 M-4.2 4.5 V10.5" stroke="${P.pegLight}" stroke-width="1.5" stroke-linecap="round"/>` +
+      `<path d="M-6 6.5 Q-3.4 5 -.8 6.5" fill="none" stroke="${O}" stroke-width="1.1"/>` +
+      `<rect x="-7.6" y="-.6" width="15.2" height="4.2" rx="2.1" fill="#c9cdd6" ${s(1.4)}/><path d="M-4.6 -.4 V3.4 M-1.6 -.4 V3.4 M1.4 -.4 V3.4 M4.4 -.4 V3.4" stroke="#8e94a3" stroke-width="1"/>` +
+      `</g>`;
   }
 
   // ---------- Tumble the raccoon ----------
@@ -245,6 +251,11 @@ window.ART = (() => {
   function room(w, h, floorTop, holes = [], o = {}) {
     const R = ROOM, ft = Math.round(Math.min(h - 12, Math.max(h * 0.3, floorTop))), wt = Math.round(Math.min(ft, Math.max(o.wainTop || 0, ft - (o.wain || 64))));
     let g = `<rect width="${w}" height="${h}" fill="${R.wall}"/>`;
+    // glow-up (2026-12-31): a calm sprig print on the sea-glass wall, low contrast, never stripes
+    g += `<g class="paper">`;
+    for (let y = 22, r = 0; y < h; y += 58, r++) for (let x = (r % 2) * 38 + 14; x < w + 20; x += 76)
+      g += `<g transform="translate(${x} ${y}) rotate(${r % 2 ? 18 : -14})"><path d="M0 6 Q0 0 2 -5" fill="none" stroke="#c4dfcf" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="-2.6" cy="0" rx="2.6" ry="1.4" transform="rotate(-30 -2.6 0)" fill="#cfe7d9"/><ellipse cx="3.4" cy="-2" rx="2.6" ry="1.4" transform="rotate(30 3.4 -2)" fill="#cfe7d9"/><circle cx="2" cy="-6" r="1.9" fill="#f6dfe6"/></g>`;
+    g += `</g>`;
     // the wainscot: a band of raised panels under a cream chair rail
     if (ft - wt >= 14) g += `<rect x="-4" y="${wt}" width="${w + 8}" height="${ft - wt}" fill="${R.wain}"/>`;
     const pw = 78, np = Math.max(1, Math.round(w / pw)), step = w / np;
@@ -288,6 +299,23 @@ window.ART = (() => {
     placed.forEach(([x, y, r, kids]) => { g += bubble(x, y, r) + kids.map(([a, b, c]) => bubble(a, b, c)).join(""); });
     g += `</g>`;
     if (o.corner) { const [cx, cy, cw, chh] = o.corner, k = Math.min(cw / 390, chh / 120); g += `<g transform="translate(${(cx + (cw - 390 * k) / 2).toFixed(1)} ${(cy + chh - 120 * k).toFixed(1)}) scale(${k.toFixed(3)})">${corner()}</g>`; }
+    return g + rug(w, h, ft);
+  }
+  // a braided rug on the floor (glow-up 2026-12-31): concentric braids, lit from the window side
+  function rug(w, h, ft) {
+    if (h - ft <= 50) return "";
+    const f = (v) => +v.toFixed(2), cy = ft + (h - ft) * 0.56, rx = Math.min(w * .44, 200), ry = Math.max(16, (h - ft) * .3);
+    let g = `<ellipse cx="${w / 2}" cy="${f(cy + 3)}" rx="${f(rx + 3)}" ry="${f(ry + 2)}" fill="${O}" opacity=".12"/>`;
+    [["#f2b8c6", "#e595a9"], ["#fff1d2", "#f0d8a8"], ["#b9dfe9", "#94c6d6"], ["#ffd98a", "#eab95c"], ["#f2b8c6", "#e595a9"]].forEach(([c, d], k) => {
+      const kx = rx - k * (rx * .17), ky = ry - k * (ry * .19);
+      if (kx < 10 || ky < 4) return;
+      g += `<ellipse cx="${w / 2}" cy="${f(cy)}" rx="${f(kx)}" ry="${f(ky)}" fill="${c}" ${s(k ? 1.2 : 2)}/>`;
+      const N = Math.round(kx / 7);
+      let br = "";
+      for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, px = w / 2 + Math.cos(a) * (kx - 3.5), py = cy + Math.sin(a) * (ky - 2.6); br += `M${f(px - 1.6)} ${f(py - 1.2)} L${f(px + 1.6)} ${f(py + 1.2)} `; }
+      g += `<path d="${br}" stroke="${d}" stroke-width="1.6" stroke-linecap="round"/>`;
+    });
+    g += `<path d="M${f(w / 2 - rx * .8)} ${f(cy - ry * .55)} Q${f(w / 2 - rx * .3)} ${f(cy - ry * 1.02)} ${f(w / 2 + rx * .2)} ${f(cy - ry * .98)}" fill="none" stroke="#fffaf0" stroke-width="2" stroke-linecap="round" opacity=".8"/>`;
     return g;
   }
   function basket(cx, by, w) {

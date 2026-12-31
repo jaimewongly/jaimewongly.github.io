@@ -355,16 +355,16 @@
     s += shp(`M${fx(-w * 0.05)} ${f(st + h * 0.06)}C${fx(-w * 0.05)} ${f(st - h * 0.14)} ${fx(w * 0.02)} ${f(st - h * 0.26)} ${fx(w * 0.12)} ${f(st - h * 0.3)}L${fx(w * 0.15)} ${f(st - h * 0.2)}C${fx(w * 0.08)} ${f(st - h * 0.16)} ${fx(w * 0.06)} ${f(st - h * 0.06)} ${fx(w * 0.06)} ${f(st + h * 0.06)}Z`, "#7a7a44", sw * 0.8);
     return s;
   }
-  // a tilled bed: a soil shape with a lighter top edge, a furrow every `step`, crumbs and little stones
+  // a tilled bed (freshly watered dark soil, Jaime 12-31, so it never blends with the board): a soil shape with a lighter top edge, a furrow every `step`, crumbs and little stones
   function soilBed(x0, x1, y0, y1, step, R) {
-    let t = shp(`M${f(x0 - 4)} ${f(y0 + 6)}Q${f((x0 + x1) / 2)} ${f(y0 - 2)} ${f(x1 + 4)} ${f(y0 + 6)}V${f(y1)}H${f(x0 - 4)}Z`, "#b98457", 1.6);
-    t += fl(`M${f(x0 - 2)} ${f(y0 + 7)}Q${f((x0 + x1) / 2)} ${f(y0 - 0.5)} ${f(x1 + 2)} ${f(y0 + 7)}V${f(y0 + 11)}Q${f((x0 + x1) / 2)} ${f(y0 + 4)} ${f(x0 - 2)} ${f(y0 + 11)}Z`, "#c99566");
+    let t = shp(`M${f(x0 - 4)} ${f(y0 + 6)}Q${f((x0 + x1) / 2)} ${f(y0 - 2)} ${f(x1 + 4)} ${f(y0 + 6)}V${f(y1)}H${f(x0 - 4)}Z`, "#6e4a32", 1.6);
+    t += fl(`M${f(x0 - 2)} ${f(y0 + 7)}Q${f((x0 + x1) / 2)} ${f(y0 - 0.5)} ${f(x1 + 2)} ${f(y0 + 7)}V${f(y0 + 11)}Q${f((x0 + x1) / 2)} ${f(y0 + 4)} ${f(x0 - 2)} ${f(y0 + 11)}Z`, "#82593c");
     for (let yy = y0 + step - 2; yy < y1 - 4; yy += step) {
-      t += ln(`M${f(x0 + 4)} ${f(yy + 3)}Q${f((x0 + x1) / 2)} ${f(yy)} ${f(x1 - 4)} ${f(yy + 3)}`, "#8a5a3a", 2.2);
-      t += ln(`M${f(x0 + 6)} ${f(yy + 6)}Q${f((x0 + x1) / 2)} ${f(yy + 3)} ${f(x1 - 6)} ${f(yy + 6)}`, "#a8744c", 1.2);
+      t += ln(`M${f(x0 + 4)} ${f(yy + 3)}Q${f((x0 + x1) / 2)} ${f(yy)} ${f(x1 - 4)} ${f(yy + 3)}`, "#4a2f20", 2.2);
+      t += ln(`M${f(x0 + 6)} ${f(yy + 6)}Q${f((x0 + x1) / 2)} ${f(yy + 3)} ${f(x1 - 6)} ${f(yy + 6)}`, "#87603f", 1.2);
     }
     const n = Math.round(((x1 - x0) * (y1 - y0)) / 560);
-    for (let i = 0; i < n; i++) { const x = x0 + 6 + R() * (x1 - x0 - 12), y = y0 + 12 + R() * (y1 - y0 - 16); t += R() < 0.75 ? `<path d="M${f(x - 2)} ${f(y)}q2 -2.4 4 0Z" fill="${R() < 0.5 ? "#d4a274" : "#9a6a44"}"/>` : `<ellipse cx="${f(x)}" cy="${f(y)}" rx="2" ry="1.4" fill="#d8cdb8" stroke="#8a5a3a" stroke-width="0.6"/>`; }
+    for (let i = 0; i < n; i++) { const x = x0 + 6 + R() * (x1 - x0 - 12), y = y0 + 12 + R() * (y1 - y0 - 16); t += R() < 0.75 ? `<path d="M${f(x - 2)} ${f(y)}q2 -2.4 4 0Z" fill="${R() < 0.5 ? "#94694a" : "#553724"}"/>` : `<ellipse cx="${f(x)}" cy="${f(y)}" rx="2" ry="1.4" fill="#d8cdb8" stroke="#8a5a3a" stroke-width="0.6"/>`; }
     return t;
   }
   // the raised bed's plank face under the board: nail heads at each plank join, corner posts, a soft shadow
