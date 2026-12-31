@@ -883,7 +883,8 @@
   // the other games' own menu pages, opened from the café's MENUS button: [game folder, game name, what is on it].
   // Each page has a back button that comes back to the café when it is opened with ?from=museum.
   const MENUS = [["cake-stacks", "Cake Stacks", "every cake in the caf\u00e9"], ["sweet-sleuth", "Sweet Sleuth", "every chocolate in the shop"], ["snug-lunch", "Snug Lunch", "every food in the kitchen"],
-    ["cookie-box", "Cookie Box", "every cookie in the bakery"], ["kakuro", "Dim Sums", "every dish on the cart"]];
+    ["cookie-box", "Cookie Box", "every cookie in the bakery"], ["kakuro", "Dim Sums", "every dish on the cart"],
+    ["icing-on-top", "Icing on Top", "every cake in the patisserie"]];
   // each game's name comes from games.js (the master list), the one written here only if it can't be found; a hidden game's menu is left out
   const MENU_GAME = (dir) => (window.ARCADE_GAMES || []).find((g) => typeof g.url === "string" && g.url.startsWith(`/${dir}/`));   // the app build adds index.html
   const menus = () => MENUS.filter(([dir]) => !(window.ARCADE_HIDDEN || []).includes((MENU_GAME(dir) || {}).id)).map(([dir, name, what]) => [dir, (MENU_GAME(dir) || {}).name || name, what]);
