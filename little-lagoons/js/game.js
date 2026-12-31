@@ -526,7 +526,7 @@
     won = true;
     seconds = clock.stop();
     const e = E(keyOf(P.w, P.difficulty));
-    const firstBest = e.best == null || seconds < e.best;
+    const prevBest = e.best == null ? null : e.best, firstBest = e.best == null || seconds < e.best;   // prevBest: the card's line
     e.n = (e.n || 0) + 1; e.best = e.best == null ? seconds : Math.min(e.best, seconds); e.cur = null;
     if (firstBest) clock.won(seconds); clock.best = e.best;   // the chip's BEST after a win (a new one also goes to the friends' letters)
     delete save.prog[sid(P)];
@@ -546,7 +546,8 @@
     ];
     $("#win-title").textContent = ["Lagoon found!", "Island time!", "You did it!"][P.id % 3];
     $("#win-text").textContent = `${lines[P.id % lines.length]} Solved in ${fmtTime(seconds)}${hints ? ` with ${hints} hint${hints > 1 ? "s" : ""}` : ""}.` +
-      ` Endless ${P.difficulty} lagoon ${P.num}${firstBest ? ", your best yet!" : "."}`;
+      ` Endless ${P.difficulty} lagoon ${P.num}.`;
+    HOUSE_CLOCK.bestLine($("#win-best-t"), seconds, prevBest);   // the house "New best time!" line, only on a real new best
     if (calm) { showCard(); return; }
     // the islands rise, the decorations pop up and flowers float up off the lagoon; the card follows.
     // A tap or key during the show skips straight to the card.
