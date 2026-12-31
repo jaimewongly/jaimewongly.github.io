@@ -393,10 +393,10 @@ body { overflow-x: clip; }
 
 /* ---------- Gold Constellations: the sky (2026-12-31 e) ----------
    One calm midnight sky all the way down (the day/night split, the hills and the big sun and moon are retired):
-   soft little stars, and gold constellations in fine lines, a little sun and crescent among them. */
+   soft stars with a few larger sparkles, and big gold constellations in bold lines (bolder 2026-12-31 f). */
 .nm-scene { display: none; }
-body { background: url("../img/sky-gold.svg?v=1") 60px 30px / 520px 520px repeat fixed,
-  url("../img/sky-stars.svg?v=1") 0 0 / 240px 240px repeat fixed,
+body { background: url("../img/sky-gold.svg?v=2") 60px 30px / 520px 520px repeat fixed,
+  url("../img/sky-stars.svg?v=2") 0 0 / 240px 240px repeat fixed,
   #121a31; }
 /* one flat midnight navy all the way down (2026-12-31 f): no gradient, so the bottom never looks un-coloured; the page
    itself is the same navy, so overscroll and the safe areas match too */
