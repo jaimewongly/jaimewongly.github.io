@@ -1,4 +1,4 @@
-/* Raindrop Run: the garden, placing pieces, the rain, saving, hints and the win show (every flower blooms, the clouds
+/* Drip Drop (was Raindrop Run; the grotto 2026-12-31; inside the code the cave is still "the garden", the drips "the rain"): the garden, placing pieces, the rain, saving, hints and the win show (every flower blooms, the clouds
  * part, the sun comes out, the whole garden flowers and a rainbow arches over the sky). */
 (function () {
   "use strict";
@@ -8,8 +8,8 @@
   const board = $("board"), wrap = $("board-wrap");
   const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const DIFF_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
-  const NAME = { L: "leaf", R: "leaf", G: "gutter", S: "splitter", B: "bucket" };
-  const LONG = { L: "left-hand leaf", R: "right-hand leaf", G: "gutter", S: "splitter", B: "bucket" };
+  const NAME = { L: "ledge", R: "ledge", G: "pipe", S: "crystal", B: "basin" };
+  const LONG = { L: "left-hand ledge", R: "right-hand ledge", G: "stone pipe", S: "crystal", B: "stone basin" };
   const ORDER = ["L", "R", "G", "S", "B"];
   // what a garden can hold, each with its one-time "new" tip the first time it shows up (2026-12-29)
   const THINGS = ["leaf", "flower", "lantern", "rock", "caterpillar", "gutter", "screwed", "splitter", "bucket"];
@@ -89,18 +89,18 @@
     const n = (k, one, many) => (k === 1 ? one : `${k} ${many}`);
     const sp = [...new Set(res.splash)], lan = sp.filter((i) => p.cells[i] !== "C").length, cat = sp.length - lan, parts = [];
     if (lan) parts.push(`${n(lan, "the lantern", "lanterns")} got splashed`);
-    if (cat) parts.push(`${n(cat, "the caterpillar", "caterpillars")} got splashed awake`);
+    if (cat) parts.push(`${n(cat, "Baba", "sleeping bears")} got splashed awake`);
     if (res.flooded.length) parts.push(`${n(res.flooded.length, "a flower", "flowers")} got two streams and flooded`);
     if (res.dry.length) parts.push(`${n(res.dry.length, "a flower", "flowers")} stayed dry`);
-    if (!parts.length) return "The garden isn't quite right yet.";
+    if (!parts.length) return "The cave isn't quite right yet.";
     const line = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
     return line[0].toUpperCase() + line.slice(1) + ".";
   }
 
   // the tip line under each lesson garden names its new thing (it stays until the first move)
-  const LESSON_TIP = ["The dotted drops show where the rain falls. Put a leaf in the drops' path to turn them to the flower.",
-    "Each flower wants just one stream, and the lanterns stay dry.", "Rocks just stop the water. That's fine.",
-    "Keep the sleeping caterpillar dry too.", "A gutter carries water sideways: a leaf can pour into it.",
+  const LESSON_TIP = ["The dotted drops show where the drips fall. Put a ledge in their path to turn them to the flower.",
+    "Each flower wants just one stream, and the lanterns stay dry.", "Boulders just stop the water. That's fine.",
+    "Baba is asleep for the winter. Keep him dry too.", "A stone pipe carries water sideways: a ledge can pour into it.",
     "Pieces with screws are already in place. Work round them."];
   const lessonOf = (p) => (Number.isInteger(p && p.lesson) ? p.lesson : null);
 
@@ -141,7 +141,7 @@
     const p = store.next[k], L = lessonNow();
     delete store.next[k];
     if (p && Rain.valid(p) && lessonOf(p) === L) { startGame(freshGame(p)); return; }
-    tip("Gathering the rain clouds...");
+    tip("Listening for the drips...");
     busy = true; syncButtons();
     make(store.size, store.diff, newSeed(), L).then((q) => { if (mine !== making) return; busy = false; startGame(freshGame(q)); });
   }
@@ -153,7 +153,7 @@
     clock.best = store.bestTimes[game.key] || null;
     if (game.solved) clock.reset(game.t || 0); else clock.start(game.t || 0);
     if (game.solved) finishedLook();
-    else tip(game.pl.some(Boolean) || game.tries ? "" : LESSON_TIP[lessonOf(game.puzzle)] || (firstTips.on ? "Drag the pieces into the garden, then press Let it rain." : ""), lessonOf(game.puzzle) != null ? 0 : 6000);
+    else tip(game.pl.some(Boolean) || game.tries ? "" : LESSON_TIP[lessonOf(game.puzzle)] || (firstTips.on ? "Drag the pieces into the cave, then press Let it drip." : ""), lessonOf(game.puzzle) != null ? 0 : 6000);
     renderTray(); updateStatus();
     persist();
     makeAhead();
@@ -396,8 +396,8 @@
   }
   function explain(i) {
     const c = game.puzzle.cells[i];
-    const say = { "#": "A rock: water that lands on it just stops.", F: "A flower: it wants exactly one stream of rain.",
-      X: "A paper lantern: keep the rain off it!", C: "A sleeping caterpillar: keep the rain off him!" }[c];
+    const say = { "#": "A boulder: water that lands on it just stops.", F: "A cave flower: it wants exactly one stream of drips.",
+      X: "A candle lantern: keep the drips off it!", C: "Baba, asleep for the winter: keep the drips off him!" }[c];
     if (say) tip(say, 3200);
     else if (Rain.isPiece(c)) tip(`That ${NAME[c]} is screwed down: it stays where it is.`, 3200);
     const g = cellG(i);
@@ -466,7 +466,7 @@
     if (!b || !canEdit()) return;
     ev.preventDefault();
     const t = b.dataset.t;
-    if (countOf(game.puzzle, game.pl, t) <= 0) { tip(`Every ${NAME[t]} is in the garden. Tap one to pick it back up.`, 2600); Sfx.bonk(); return; }
+    if (countOf(game.puzzle, game.pl, t) <= 0) { tip(`Every ${NAME[t]} is in the cave. Tap one to pick it back up.`, 2600); Sfx.bonk(); return; }
     startDrag(ev, t, "tray");
   });
   document.addEventListener("pointermove", moveDrag);
@@ -502,7 +502,7 @@
     game.tries++;
     shown = res;
     drawClouds("rain"); drawCells(null);
-    tip(left ? `Here comes the rain (with ${left} ${left === 1 ? "piece" : "pieces"} still in the tray)...` : "Here comes the rain...");
+    tip(left ? `Here come the drips (with ${left} ${left === 1 ? "piece" : "pieces"} still in the tray)...` : "Here come the drips...");
     const ms = drawWater(res, true);
     drizzle(true);
     Sfx.rain(ms / 1000);
@@ -553,12 +553,12 @@
       return;
     }
     const miss = p.sol.find(([i, t]) => game.pl[i] !== t);
-    if (!miss) { tip("Every piece is in its spot. Let it rain!", 3500); pointRain(); return; }
+    if (!miss) { tip("Every piece is in its spot. Let it drip!", 3500); pointRain(); return; }
     game.hints++;
     const [i, t] = miss;
     place(t, i); ring(i); Sfx.hint();
     const left = p.sol.filter(([j, u]) => game.pl[j] !== u).length;
-    tip(`Hint: a ${LONG[t]} goes here. ${left ? `${left} more to place.` : "That's every piece. Let it rain!"}`, 5000);
+    tip(`Hint: a ${LONG[t]} goes here. ${left ? `${left} more to place.` : "That's every piece. Let it drip!"}`, 5000);
     if (!left) pointRain();
     persist();
   }
@@ -567,7 +567,7 @@
   /* ---------- status ---------- */
   function updateStatus() {
     const p = game.puzzle, n = p.cells.split("F").length - 1, k = shown ? Object.values(shown.drink).filter((x) => x === 1).length : game.solved ? n : 0;
-    HOUSE_STATUS.chip($("flower-count"), [["Watered", `${k}/${n}`], ["Rains", game.tries]]);
+    HOUSE_STATUS.chip($("flower-count"), [["Watered", `${k}/${n}`], ["Tries", game.tries]]);
     syncButtons();
   }
   function syncButtons() {
@@ -766,7 +766,7 @@
   // no stars or scores here (2026-12-30, Jaime: more fun to just play and experiment): the card only says the garden is happy
   function fillWinCard(winT, prevBest) {
     $("win-thumb").innerHTML = ART.thumb();
-    $("win-info").textContent = "Every flower got its drink, and the lanterns stayed dry.";
+    $("win-info").textContent = "Every flower got its drink, and Baba slept right through it.";
     HOUSE_CLOCK.bestLine($("win-best-t"), winT, prevBest);   // the house "New best time!" line, only on a real new best
   }
   // the win card sits over the middle of the garden
@@ -794,18 +794,18 @@
   const stop = (x, y) => `<path d="M${x - 9} ${y}H${x + 9}" stroke="${ART.O}" stroke-width="5" stroke-linecap="round"/>`;
   // each thing: its picture (a 100-unit cell, with arrows for what it does to the rain), its name and one line
   const THING = {
-    leaf: { name: "Leaf", say: "Rain from above runs off its tip, to the side it points, then falls again from the next spot.",
+    leaf: { name: "Ledge", say: "A drip from above runs down it, out the low end, then falls again from the next spot.",
       pic: () => `<g transform="translate(-58 0) scale(0.92)">${ART.piece("L", "wet")}${arrow("M0 -60V-30L-36 -10")}${head(-40, -8, 150)}</g><g transform="translate(58 0) scale(0.92)">${ART.piece("R", "wet")}${arrow("M0 -60V-30L36 -10")}${head(40, -8, 30)}</g>`, wide: true },
-    gutter: { name: "Gutter", say: "Water that runs into it from the side slides along it, either way. Rain from above just stops in it.", wide: true,
+    gutter: { name: "Stone pipe", say: "Water that runs into an open end flows through it, either way. Drips from above just stop on it.", wide: true,
       pic: () => `<g transform="translate(-50 0)">${ART.piece("R", "wet")}</g><g transform="translate(50 0)">${ART.piece("G", "wet")}</g>${run("M-50 -64V-30L-12 -8H96", 0)}${head(98, -4, 0)}` },
-    splitter: { name: "Splitter", say: "Parts rain from above into two streams, one out of each side.",
+    splitter: { name: "Crystal", say: "Parts a drip from above into two streams, one down each side.",
       pic: () => `${ART.piece("S", "wet")}${run("M0 -62V-38L-42 -10", 0)}${run("M0 -38L42 -10", 0)}${head(-45, -8, 146)}${head(45, -8, 34)}` },
-    bucket: { name: "Bucket", say: "Catches a stream you don't need, so it can't splash anything below.", pic: () => `${ART.piece("B", "wet", false, true)}${arrow("M0 -62V-30")}${head(0, -28, 90)}` },
-    flower: { name: "Flower", say: "Wants exactly one stream. Two flood it.", pic: () => `${ART.flowerBed(1, 1)}${arrow("M0 -62V-42")}${head(0, -40, 90)}` },
-    lantern: { name: "Paper lantern", say: "Keep the rain off it.", pic: () => ART.lantern() },
-    caterpillar: { name: "Sleeping caterpillar", say: "Keep the rain off him too.", pic: () => ART.caterpillar() },
-    rock: { name: "Rock", say: "Water that reaches it just stops. That's fine.", pic: () => `${ART.rock(0)}${arrow("M0 -62V-30")}${stop(0, -24)}` },
-    screwed: { name: "Screwed-down piece", say: "Already in place. It works like a normal piece, but can't be moved.", pic: () => ART.piece("R", "dry", true) },
+    bucket: { name: "Stone basin", say: "Catches a stream you don't need, so it can't splash anything below.", pic: () => `${ART.piece("B", "wet", false, true)}${arrow("M0 -62V-30")}${head(0, -28, 90)}` },
+    flower: { name: "Cave flower", say: "Wants exactly one stream. Two flood it.", pic: () => `${ART.flowerBed(1, 1)}${arrow("M0 -62V-42")}${head(0, -40, 90)}` },
+    lantern: { name: "Candle lantern", say: "Keep the drips off it.", pic: () => ART.lantern() },
+    caterpillar: { name: "Baba, asleep", say: "Our black bear is sleeping the winter away. Keep the drips off him too.", pic: () => ART.caterpillar() },
+    rock: { name: "Boulder", say: "Water that reaches it just stops. That's fine.", pic: () => `${ART.rock(0)}${arrow("M0 -62V-30")}${stop(0, -24)}` },
+    screwed: { name: "Bolted-down piece", say: "Already in place. It works like a normal piece, but can't be moved.", pic: () => ART.piece("R", "dry", true) },
     edge: { name: "Off the edge", say: "Water that runs off the side or into the pond is fine.", pic: () => `${ART.slot(1)}${arrow("M0 -62V40")}${head(0, 42, 90)}` },
   };
   const thingSvg = (k) => { const t = THING[k]; return `<svg viewBox="${t.wide ? "-118 -66 236 124" : "-60 -66 120 124"}" aria-hidden="true">${t.pic()}</svg>`; };
@@ -863,7 +863,7 @@
     const fresh = thingsIn(game.puzzle).filter((k) => !store.seen[k]);
     if (!fresh.length) return;
     fresh.forEach((k) => { store.seen[k] = 1; }); saveStore();
-    $("new-title").textContent = fresh.length === 1 ? `New: the ${THING[fresh[0]].name.toLowerCase()}` : "New in this garden";
+    $("new-title").textContent = fresh.length === 1 ? `New: the ${THING[fresh[0]].name.toLowerCase()}` : "New in this cave";
     $("new-list").innerHTML = fresh.map((k) => thingRow(k)).join("");
     $("new-modal").hidden = false;
     $("new-close").focus({ preventScroll: true });
@@ -897,7 +897,7 @@
     else { delete store.games[keyOf()]; newGame(); }
   };
   $("win-new-btn").onclick = () => { closeWinCard(); delete store.games[keyOf()]; newGame(); };
-  $("admire-btn").onclick = () => { closeWinCard(); tip("The whole garden is in bloom. Tap New for another.", 4000); };
+  $("admire-btn").onclick = () => { closeWinCard(); tip("The whole cave is in bloom. Tap New for another.", 4000); };
   // a tap anywhere around the win card closes it, the same as Admire it (wins.md); a tap on the card does nothing
   $("win-modal").addEventListener("click", (ev) => {
     if (ev.target !== $("win-modal") || performance.now() - cardAt < 400) return;

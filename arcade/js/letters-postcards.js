@@ -44,7 +44,7 @@
       me: { x: 96, feet: 414, h: 128 }, t: "Long round today, out to the glasshouse with the trellis in it. Delivered: one small parcel, very light, to the gardener. My guess: string, for the vines." },
     { id: "post-rain-garden", f: "hazel", g: ["rain-garden"], src: "game:rain-garden", title: "Rain Garden", where: "on the rain garden hill",
       me: { x: 96, feet: 414, h: 128 }, t: "Showers on and off all day, which is just what the hillside garden wanted. I tipped the watering can into the last dry bed and every flower came up at once." },
-    { id: "post-raindrop-run", f: "gator", g: ["raindrop-run"], src: "game:raindrop-run", title: "Raindrop Run", where: "on the raindrop paths",
+    { id: "post-raindrop-run", f: "gator", g: ["raindrop-run"], src: "game:raindrop-run", title: "Drip Drop", where: "on the raindrop paths",
       me: { x: 96, feet: 414, h: 128 }, t: "Out on the raindrop paths under my leaf umbrella this afternoon. The drops run down them very neatly here. The biggest puddle was about two tails across." },
     { id: "post-trench-lights", f: "pip", g: ["trench-lights"], src: "game:trench-lights", title: "The Deep Trench", where: "down in the trench",
       me: { x: 584, feet: 414, h: 128 }, t: "Swam all the way down to the trench today, where the little lanterns glow in rows. Lit up a whole line of them in one go. Balanced on my nose today: a glowing pebble." },
