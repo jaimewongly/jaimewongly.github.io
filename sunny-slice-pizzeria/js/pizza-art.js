@@ -13,18 +13,20 @@ const PIZZA_ART = {};
 
 (function () {
   const OL = '#7a4e32';
+  // (2026-12-30 glow-up: an evening pizzeria in terracotta, cream and basil; the food keeps its own colours)
   const C = PIZZA_ART.C = {
     ol: OL, cream: '#fffaf3', paper: '#fff4e3', ledge: '#dfd2b6', sand: '#f3e2c6',
-    wall: '#9fcb9b', wallBand: '#e4f1dc', tileLine: '#b8d9b0',
-    floor: '#b9845a', floorLine: '#a3714b',
-    wood: '#d99a5c', woodDark: '#a86c3a', woodLight: '#f0c48a',
-    tomato: '#e5534b', tomatoDark: '#c9433c', coral: '#ee8079', coralLight: '#f8b3a6',
-    green: '#9bd583', greenDark: '#7cc46a', greenInk: '#3d6b33', basil: '#6fbf73',
-    mint: '#8fd3bd', mintDark: '#72bea5', mintLight: '#c9eadd',
-    butter: '#ffd166', butterDark: '#eeb23c', sky: '#9cc9ea', skyDark: '#7fb0d6',
+    wall: '#bf6f4c', wallBand: '#f4e6ca', tileLine: '#e0c9a2',
+    floor: '#dea67b', floorLine: '#c98f64',
+    wood: '#c98a52', woodDark: '#8f5a35', woodLight: '#e6b47c',
+    tomato: '#c2553a', tomatoDark: '#97412f', coral: '#d9846a', coralLight: '#eeb9a0',
+    green: '#9cbf7c', greenDark: '#7fa363', greenInk: '#4a6a39', basil: '#6fbf73',
+    mint: '#a9c592', mintDark: '#85a56e', mintLight: '#dbe6c9',
+    butter: '#f4c45a', butterDark: '#d89f3c', sky: '#9cc9ea', skyDark: '#7fb0d6',
     crustRaw: '#f8e8c8', crust: '#e9b36b', crustDark: '#d1924a',
     sauceRaw: '#ef8f72', sauce: '#e0583f', cheeseRaw: '#fff3c9', cheese: '#ffd466', cheeseSpot: '#f4ad4c',
-    blush: '#ffb0c0', rug: '#f2c4a0', rugDark: '#e0a37c',
+    blush: '#ffb0c0', rug: '#97b86f', rugDark: '#76994f', rugEdge: '#e8a640',
+    basilDoor: '#6f8f5c', basilDoorDark: '#58744a', amber: '#f2c66a',
   };
   let n = 0;
   const uid = (p) => 'ss-' + p + (++n);
@@ -139,7 +141,7 @@ const PIZZA_ART = {};
   // =====================================================================
   // Stations
   // =====================================================================
-  // Oven: 232 x 186. A cream enamel pizza oven with a tomato-red door, a handle, two knobs and a
+  // Oven: 232 x 186. A cream enamel pizza oven with a deep basil door, a handle, two knobs and a
   // stubby chimney, standing on little feet. The body is 232 x 150 from y 22; the big window
   // (19,76 194x80) is painted live by the game. tier 0-2 = Hotter Ovens level: a firebox drawer
   // slides in between the feet, and the game lights flames in it.
@@ -147,10 +149,10 @@ const PIZZA_ART = {};
     const knob = (x) => circ(x, 40, 10.5, C.butter, 3.5) + L(`M${x},40 L${x},33`, 3.2);
     let s = R(22, 170, 30, 14, 5, C.woodDark) + R(180, 170, 30, 14, 5, C.woodDark);
     if (tier >= 1) s += R(70, 164, 92, 19, 7, '#7b4a3c');
-    s += R(104, 6, 24, 20, 4, C.cream) + R(97, 2, 38, 10, 5, C.tomato)        // the chimney and its cap
+    s += R(104, 6, 24, 20, 4, C.cream) + R(97, 2, 38, 10, 5, C.basilDoor)     // the chimney and its cap
       + R(2, 22, 228, 150, 18, opts.body || C.cream)                           // the enamel body
       + knob(26) + knob(206)
-      + R(11, 56, 210, 109, 14, C.tomato)                                      // the door
+      + R(11, 56, 210, 109, 14, C.basilDoor)                                   // the door
       + R(60, 60, 112, 10, 5, C.cream, 3.2)                                    // its handle
       + R(19, 76, 194, 80, 10, opts.window || '#8d6f5e');                      // the window (the game paints over it)
     if (opts.flames) s += [96, 116, 136].map(x => `<g transform="translate(${x - 10} 152)">${inner(PIZZA_ART.flame(0))}</g>`).join('');
@@ -322,8 +324,15 @@ const PIZZA_ART = {};
   };
 
   // The rug the customers queue on: any size, rounded, with a stitched line.
-  PIZZA_ART.rug = (w, h) => svg(w, h, `0 0 ${w} ${h}`,
-    R(2, 2, w - 4, h - 4, 30, C.rug) + `<rect x="14" y="14" width="${w - 28}" height="${h - 28}" rx="20" fill="none" stroke="${C.cream}" stroke-width="3.5" stroke-dasharray="12 10" stroke-linecap="round"/>`);
+  // (2026-12-30: basil green with a mustard edge, a cream stitch and little basil sprigs down the middle)
+  const sprig = (x, y) => `<g transform="translate(${f(x)} ${f(y)})">`
+    + [-58, 0, 58].map(a => `<path transform="rotate(${a}) translate(0 -4)" d="M0,0 C-11,-8 -11,-24 0,-32 C11,-24 11,-8 0,0Z" fill="${C.rugDark}"/>`).join('')
+    + `<circle cx="0" cy="0" r="4.5" fill="${C.cream}"/></g>`;
+  const rugBody = (w, h) => R(2, 2, w - 4, h - 4, 30, C.rugEdge)
+    + `<rect x="13" y="13" width="${w - 26}" height="${h - 26}" rx="20" fill="${C.rug}" ${st(3)}/>`
+    + `<rect x="25" y="25" width="${w - 50}" height="${h - 50}" rx="12" fill="none" stroke="${C.cream}" stroke-width="3.5" stroke-dasharray="12 10" stroke-linecap="round"/>`
+    + (h > 200 ? [h * 0.3, h * 0.5, h * 0.7].map(y => sprig(w / 2, y)).join('') : sprig(w / 2, h / 2));
+  PIZZA_ART.rug = (w, h) => svg(w, h, `0 0 ${w} ${h}`, rugBody(w, h));
 
   // The runner behind the counter, where Lion stands: any size.
   PIZZA_ART.runner = (w, h) => svg(w, h, `0 0 ${w} ${h}`,
@@ -345,13 +354,13 @@ const PIZZA_ART = {};
     return svg(236, 150, '0 0 236 150', s);
   };
 
-  // The warming rack: 256 x 100. A little hot cupboard in the ovens' enamel and tomato, with two warm
+  // The warming rack: 256 x 100. A little hot cupboard in the ovens' enamel and basil, with two warm
   // glass bays. The game draws the waiting pizzas in the bays.
   PIZZA_ART.warmer = function () {
     const bay = (x) => R(x, 14, 108, 64, 8, '#ffe7a8', 3.2) + L(`M${x + 9},70 h90`, 3, '#eeb85a');
     const s = R(24, 88, 28, 10, 4, C.woodDark, 3) + R(204, 88, 28, 10, 4, C.woodDark, 3)
       + R(2, 2, 252, 88, 16, C.cream)
-      + R(9, 7, 238, 78, 13, C.tomato)
+      + R(9, 7, 238, 78, 13, C.basilDoor)
       + bay(16) + bay(132);
     return svg(256, 100, '0 0 256 100', s);
   };
@@ -375,7 +384,7 @@ const PIZZA_ART = {};
   // =====================================================================
   // Small things: hearts, coins, stars, smoke, emotes
   // =====================================================================
-  PIZZA_ART.heart = (full) => svg(28, 26, '-14 -13 28 26', P(heartD(0, 0.5, 8.4), full ? C.tomato : C.cream, 3));
+  PIZZA_ART.heart = (full) => svg(28, 26, '-14 -13 28 26', P(heartD(0, 0.5, 8.4), full ? '#e2594a' : C.cream, 3));
   PIZZA_ART.coin = () => svg(40, 40, '-20 -20 40 40', circ(0, 0, 16.5, C.butter, 3.4)
     + `<path d="M-6,-6 Q0,-9 6,-6 L0,8 Z" fill="${C.butterDark}" stroke="${C.butterDark}" stroke-width="2" stroke-linejoin="round"/>`);
   PIZZA_ART.star = (full) => svg(56, 56, '-28 -28 56 56', P(star(0, 1.5, 22, 11), full ? C.butter : C.cream, 4));
@@ -388,7 +397,7 @@ const PIZZA_ART = {};
     L('M-12,-6 Q-8,-1 -4,-6 M4,-6 Q8,-1 12,-6 M-5,8 Q0,3 5,8', 3.4, '#f3e2c6'));
   // the "ready" tick and the "burning" bang that pop on an oven: 40 x 40
   PIZZA_ART.tick = () => svg(40, 40, '-20 -20 40 40', circ(0, 0, 16, C.green, 3.4) + L('M-7,0.5 L-2,6 L7.5,-5.5', 4.6, C.cream));
-  PIZZA_ART.bang = () => svg(40, 40, '-20 -20 40 40', circ(0, 0, 16, C.tomato, 3.4) + L('M0,-8 L0,1.5', 5, C.cream) + `<circle cx="0" cy="8" r="2.8" fill="${C.cream}"/>`);
+  PIZZA_ART.bang = () => svg(40, 40, '-20 -20 40 40', circ(0, 0, 16, '#e5534b', 3.4) + L('M0,-8 L0,1.5', 5, C.cream) + `<circle cx="0" cy="8" r="2.8" fill="${C.cream}"/>`);
   // the pause bars, a check mark, a little arrow and a cross, for buttons: 32 x 32
   PIZZA_ART.glyph = function (id, col = OL) {
     const g = {
@@ -413,15 +422,13 @@ const PIZZA_ART = {};
   };
 
   // =====================================================================
-  // Sunny, the shop's pizza-slice mascot (logo, tab icon): 120 x 120
+  // Sunny, the shop's pizza-slice logo (title sign, tab icon): 120 x 120 (2026-12-30: no face, just a good slice)
   // =====================================================================
   PIZZA_ART.sunnyBody = function () {
     return P('M12,26 Q60,2 108,26 Q112,32 106,38 L66,110 Q60,118 54,110 L14,38 Q8,32 12,26Z', C.cheese, 5)
       + `<path d="M12,26 Q60,2 108,26 Q112,32 106,38 Q60,16 14,38 Q8,32 12,26Z" fill="${C.crust}" ${st(5)}/>`
-      + circ(34, 46, 7.5, '#e2594a', 3) + circ(88, 48, 7, '#e2594a', 3) + circ(60, 92, 6.5, '#e2594a', 3)
-      + `<ellipse cx="50" cy="58" rx="3.6" ry="5.4" fill="${OL}"/><ellipse cx="70" cy="58" rx="3.6" ry="5.4" fill="${OL}"/>`
-      + `<ellipse cx="41" cy="68" rx="6" ry="3.8" fill="${C.blush}"/><ellipse cx="79" cy="68" rx="6" ry="3.8" fill="${C.blush}"/>`
-      + L('M54,68 Q57,72 60,68 Q63,72 66,68', 3);
+      + circ(36, 50, 7.5, '#e2594a', 3) + circ(84, 52, 7, '#e2594a', 3) + circ(58, 72, 6.5, '#e2594a', 3) + circ(60, 94, 5.5, '#e2594a', 3)
+      + P('M38,74 C34,66 42,62 46,66 C48,70 44,76 38,74Z', C.basil, 2.6) + P('M76,72 C80,64 72,61 69,65 C67,69 70,74 76,72Z', C.basil, 2.6);
   };
   PIZZA_ART.sunny = () => svg(120, 120, '0 0 120 120', PIZZA_ART.sunnyBody());
 
@@ -517,16 +524,17 @@ const PIZZA_ART = {};
   // =====================================================================
   // Decor-shop looks
   // =====================================================================
-  // The queue rug, in a style: sage (the first one), rosy dots, sky hearts or butter daisies.
+  // The queue rug, in a style: sage (the first one: basil, see PIZZA_ART.rug), apricot (the old first one), rosy dots,
+  // sky hearts or butter daisies.
   PIZZA_ART.rugStyled = function (w, h, style) {
-    const fill = { sage: C.rug, dots: '#f6c8c0', hearts: '#cfe3f6', flowers: '#ffe7a8' }[style] || C.rug;
-    let s = R(2, 2, w - 4, h - 4, 30, fill);
+    const fill = { sage: C.rug, apricot: '#f2c4a0', dots: '#f6c8c0', hearts: '#cfe3f6', flowers: '#ffe7a8' }[style] || C.rug;
+    let s = style === 'sage' || !style ? rugBody(w, h) : R(2, 2, w - 4, h - 4, 30, fill);
     const spots = [];
     for (let y = 60, r = 0; y < h - 40; y += 74, r++) for (let x = 54 + (r % 2) * 46; x < w - 36; x += 92) spots.push([x, y]);
     if (style === 'dots') s += spots.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="${C.cream}"/>`).join('');
     if (style === 'hearts') s += spots.map(([x, y]) => `<path d="${heartD(x, y, 8)}" fill="${C.cream}"/>`).join('');
     if (style === 'flowers') s += spots.map(([x, y]) => [0, 72, 144, 216, 288].map(a => { const r = a * Math.PI / 180; return `<circle cx="${f(x + 8 * Math.sin(r))}" cy="${f(y - 8 * Math.cos(r))}" r="6" fill="${C.cream}"/>`; }).join('') + `<circle cx="${x}" cy="${y}" r="4.5" fill="${C.butterDark}"/>`).join('');
-    s += `<rect x="14" y="14" width="${w - 28}" height="${h - 28}" rx="20" fill="none" stroke="${C.cream}" stroke-width="3.5" stroke-dasharray="12 10" stroke-linecap="round"/>`;
+    if (style !== 'sage' && style) s += `<rect x="14" y="14" width="${w - 28}" height="${h - 28}" rx="20" fill="none" stroke="${C.cream}" stroke-width="3.5" stroke-dasharray="12 10" stroke-linecap="round"/>`;
     return svg(w, h, `0 0 ${w} ${h}`, s);
   };
   // The menu board, in a style: green chalk (the first), night chalk, cream card or a rose board.
@@ -562,7 +570,7 @@ const PIZZA_ART = {};
   };
   // The counter cloth: a scalloped edge draped along the oven counter's front, any width x 44.
   PIZZA_ART.cloth = function (w, style) {
-    const S = { tomato: [C.tomato, C.cream], mint: [C.mint, C.cream], lace: [C.cream, C.ledge] }[style];
+    const S = { tomato: [C.tomato, C.cream], mint: ['#8fd3bd', C.cream], lace: [C.cream, C.ledge] }[style];
     if (!S) return svg(w, 44, `0 0 ${w} 44`, '');
     const [fill, spot] = S, sc = 36;
     let d = `M0,2 L${w},2 L${w},24`;
@@ -659,7 +667,7 @@ const PIZZA_ART = {};
         + `<g transform="translate(-17 -2) scale(0.3 0.2)">${PIZZA_ART.dressed(4, ['pepperoni'], 12)}</g><g transform="translate(17 2) scale(0.3 0.2)">${PIZZA_ART.dressed(4, ['basil', 'mushroom'], 12)}</g></g>`; break;
       case 'chairs': case 'radio': b = put(inner(PIZZA_ART.radio()), 160, 140, 0.56, 0, -2); break;
       case 'lights': b = L('M8,30 Q50,58 92,30', 3.4)
-        + [[20, 40, C.tomato], [40, 49, C.butter], [60, 49, C.mint], [80, 40, C.sky]].map(([x, y, c]) => `<g transform="translate(${x - 11} ${y - 2}) scale(1.35)">${inner(PIZZA_ART.bulb(c))}</g>`).join(''); break;
+        + [[20, 40, C.amber], [40, 49, '#f6d68a'], [60, 49, C.amber], [80, 40, '#f6d68a']].map(([x, y, c]) => `<g transform="translate(${x - 11} ${y - 2}) scale(1.35)">${inner(PIZZA_ART.bulb(c))}</g>`).join(''); break;
       case 'ovenBell': b = put(inner(PIZZA_ART.oven(1)), 232, 186, 0.4, -2, -2) + `<g transform="translate(77 77)">${circ(0, 0, 15, C.cream, 3.2)}${L('M0,-8 L0,0 L6,4', 3.4)}</g>`; break;
       case 'cups': b = put(inner(PIZZA_ART.drinkMachine(2)), 132, 118, 0.62, 0, -2) + [-25, 25].map(x => `<g transform="translate(${f(50 + x * 0.62 - 10.5)} 47) scale(0.62)">${inner(PIZZA_ART.cup(PIZZA_ART.CUP_LOOK))}</g>`).join('') + badge('plus'); break;
       case 'pour': b = put(inner(PIZZA_ART.drinkMachine(1)), 132, 118, 0.62, 0, -2) + `<g transform="translate(39.5 47) scale(0.62)">${inner(PIZZA_ART.cup(PIZZA_ART.CUP_LOOK))}</g>` + badge('bolt'); break;
@@ -727,11 +735,14 @@ const PIZZA_ART = {};
       + P(`M${x - 34},${FL - 54} C${x - 44},${FL - 78} ${x - 22},${FL - 92} ${x - 12},${FL - 70} C${x - 6},${FL - 96} ${x + 16},${FL - 96} ${x + 14},${FL - 68} C${x + 26},${FL - 88} ${x + 46},${FL - 74} ${x + 36},${FL - 54} Z`, C.basil, 3.4)
       + circ(x - 16, FL - 64, 7, C.tomato, 2.8) + circ(x + 18, FL - 70, 7, C.tomato, 2.8);
     s += planter(36) + planter(W - 36);
-    // the awning over the window: a tomato canopy with a scalloped edge and its words
+    // the awning over the window: a basil canopy with a scalloped cream edge and its words (2026-12-30)
     let sc = '';
     for (let i = 12; i > 0; i--) { const xa = 24 + (W - 48) * i / 12, xb = 24 + (W - 48) * (i - 1) / 12; sc += ` Q${f((xa + xb) / 2)},124 ${f(xb)},94`; }
-    s += P(`M44,10 L${W - 44},10 L${W - 24},94${sc} Z`, C.tomato, 4);
-    s += L(`M50,24 L${W - 50},24`, 3, C.coralLight, 'opacity=".8"');
+    let sc2 = '';
+    for (let i = 12; i > 0; i--) { const xa = 24 + (W - 48) * i / 12, xb = 24 + (W - 48) * (i - 1) / 12; sc2 += ` Q${f((xa + xb) / 2)},136 ${f(xb)},94`; }
+    s += `<path d="M${W - 24},94${sc2} Z" fill="${C.cream}" ${st(4)}/>`;
+    s += P(`M44,10 L${W - 44},10 L${W - 24},94${sc} Z`, C.basilDoor, 4);
+    s += L(`M50,24 L${W - 50},24`, 3, '#9cbf7c');
     s += R(30, 2, W - 60, 14, 7, C.woodDark, 4);
     s += `<text x="${cx}" y="68" font-family="Fredoka, 'Trebuchet MS', sans-serif" font-weight="600" font-size="38" text-anchor="middle" fill="${C.cream}" letter-spacing="5">WOOD-FIRED PIZZA</text>`;
     return svg(W, 560, `0 0 ${W} 560`, s);
@@ -764,7 +775,7 @@ const PIZZA_ART = {};
     s += L('M0,150 L400,150', 2, FLk.line || C.floorLine) + [48, 132, 216, 300, 384].map(x => L(`M${x},119 L${x},170`, 2, FLk.line || C.floorLine)).join('');
     s += [48, 216, 384].map(x => P(`M${x},144 L${x + 6},150 L${x},156 L${x - 6},150Z`, FLk.dot || '#eea698', 0)).join('') + P('M132,144 L138,150 L132,156 L126,150Z', FLk.dot || '#eea698', 0) + P('M300,144 L306,150 L300,156 L294,150Z', FLk.dot || '#eea698', 0);
     // the fairy lights along the top
-    const cols = (lk('bulbs').cols) || ['#e5534b', '#ffd166', '#8fd3bd', '#9cc9ea', '#f6a05a'];
+    const cols = (lk('bulbs').cols) || DECOR.find(g => g.id === 'bulbs').looks[0].cols;
     s += L('M0,6 Q50,20 100,8 Q150,20 200,8 Q250,20 300,8 Q350,20 400,6', 2.4);
     [[22, 11], [62, 14], [122, 13], [162, 14], [222, 13], [262, 14], [322, 13], [362, 14]].forEach(([x, y], i) => { s += at(PIZZA_ART.bulb(cols[i % 5]), x - 8, y, 1.1); });
     // the menu board, the door with its sign, and the shelf with the plant

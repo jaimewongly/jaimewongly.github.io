@@ -5,9 +5,9 @@
  * turn it with the two big turn buttons, then press Go: the marble rolls out of the dispenser and Go becomes Stop.
  * Ring every bell in one run to finish the level. The run is the same every time for the same build (js/physics.js).
  * After a run the marble's dotted trail stays on the board until a piece moves; a run that misses keeps every piece
- * where it was. No timers, no lives, no streaks. The bonus star (few pieces) never locks anything.
+ * where it was. No timers, no lives, no streaks, and no stars or scores (taken out 2026-12-30): a level is simply done.
  *
- * Saves in localStorage "marblerun.v1": { done: { levelId: { bonus } }, builds: { levelId: [[k, x, y, rot]] }, bv: 2,
+ * Saves in localStorage "marblerun.v1": { done: { levelId: { bonus } } (bonus = the old few-pieces star, kept but unused), builds: { levelId: [[k, x, y, rot]] }, bv: 2,
  *   marble, seen: { kind: 1 }, seenHelp, sound, last } and "marblerun.music". (Before bv 2, builds were grid cells
  *   [k, col, row, rot]; load() turns them into board points once, and nothing else in the save changes.)
  */
@@ -225,10 +225,6 @@
   function renderInfo() {
     const n = shownRung.filter(Boolean).length, m = lv.bells.length;
     $("bellPill").innerHTML = `<span class="bells">${lv.bells.map((_, i) => bellIcon(shownRung[i])).join("")}</span>${n} of ${m}`;
-    const all = Object.values(lv.tray).reduce((a, b) => a + b, 0), bonus = lv.bonus || all, got = S.done[lv.id] && S.done[lv.id].bonus;
-    $("bonusPill").innerHTML = `<svg viewBox="-12 -12 24 24">${A.star(10, got ? "#ffd45e" : "#fffaf3")}</svg><span>Bonus: <b>${bonus}</b> piece${bonus === 1 ? "" : "s"} or fewer</span>`;
-    $("bonusPill").classList.toggle("met", !!got);
-    $("bonusPill").hidden = bonus >= all;
   }
   function renderTray() {
     const kinds = ORDER.filter((k) => lv.tray[k]);
@@ -520,11 +516,9 @@
   let showT0 = 0;
   const pastGrace = () => performance.now() - showT0 >= GRACE;
   function won() {
-    const all = Object.values(lv.tray).reduce((a, b) => a + b, 0), bonusN = lv.bonus || all;
-    const earned = placed.length <= bonusN;
     const before = doneCount(), wasDone = !!S.done[lv.id], chBefore = CHS.map((c) => chOpen(c.id));
     if (!replaying) {
-      S.done[lv.id] = { bonus: !!(earned || (S.done[lv.id] && S.done[lv.id].bonus)) };
+      S.done[lv.id] = { bonus: !!(S.done[lv.id] && S.done[lv.id].bonus) };   // an old save's bonus flag is kept as it was
       save();
     }
     const newMarble = !replaying && !wasDone ? A.MARBLES.find((m) => m.at > before && m.at <= doneCount()) : null;
@@ -534,7 +528,7 @@
     showT0 = performance.now();
     later(GRACE, () => { if (showing) $("skipNote").hidden = false; });
     if (window.MR_MUSIC) MR_MUSIC.win();
-    const res = { earned, bonusN, newMarble, newRoom };
+    const res = { newMarble, newRoom };
     winShow.res = res;
     if (calm()) { later(600, () => finishShow(false)); return; }
     // 1. the bells play their little tune together
@@ -551,9 +545,8 @@
     later(2500, () => { banner(); marbleHop(); confetti(160, 60, 26); });
     lv.lanterns.forEach((l, i) => later(4200 + i * 320, () => { lightLantern(i); SND.lantern(); confetti(l.x, l.y + 6, 14); }));
     later(4500, () => { sparkles(); SND.sparkle(); });
-    // 4. the stars fly up
-    later(5200, () => { flyStar(0); SND.star(); });
-    if (earned) later(5600, () => { flyStar(1); SND.star(); });
+    // 4. a last big burst of confetti from the middle of the board (this was the stars flying up, until 2026-12-30)
+    later(5200, () => { confetti(160, 210, 30); SND.star(); });
     later(6600, () => finishShow(false));
   }
   function winShow() { /* holds the result of the last win (winShow.res) */ }
@@ -582,9 +575,6 @@
     const pts = [[60, 120], [250, 90], [150, 250], [70, 330], [270, 300], [170, 60]];
     $("fx").insertAdjacentHTML("beforeend", pts.map(([x, y], i) => `<g transform="translate(${x} ${y})"><g class="spark" style="animation-delay:${i * 0.09}s">${A.sparkle(1.5)}</g></g>`).join(""));
   }
-  function flyStar(which) {
-    $("fx").insertAdjacentHTML("beforeend", `<g transform="translate(${which ? 196 : 124} 200)"><g class="fly-star">${A.star(26, which ? "#ffd45e" : "#ffe9a0")}</g></g>`);
-  }
   function finishShow(skipped) {
     if (!showing) return;
     winTimers.forEach(clearTimeout); winTimers = [];
@@ -596,7 +586,6 @@
       lv.lanterns.forEach((_, i) => lightLantern(i));
       let k = 0; while (world && !world.done && k++ < 240 * 30) world.step();
       if (world) { evI = world.events.length; drawBalls(); updatePieces(); drawTrail(); }
-      if (!$("fx").querySelector(".fly-star")) { flyStar(0); if (winShow.res && winShow.res.earned) flyStar(1); }
     }
     mode = "won";
     renderInfo(); renderControls();
@@ -607,27 +596,19 @@
     for (let j = 0; j < LEVELS.length; j++) if (chOpen(LEVELS[j].ch) && !S.done[LEVELS[j].id]) return j;
     return -1;
   }
-  // a bonus star only where a level can really be done with fewer pieces than the tray holds
-  const hasBonus = (l) => !!l.bonus && l.bonus < Object.values(l.tray).reduce((a, b) => a + b, 0);
   let cardAt = 0;
   $("done").addEventListener("click", (e) => { if (performance.now() - cardAt < 380) { e.stopPropagation(); e.preventDefault(); } }, true);
   function showCard() {
-    const r = winShow.res || { earned: false, bonusN: 1 };
+    const r = winShow.res || {};
     $("dock").hidden = true; $("done").hidden = false; $("admireBack").hidden = true;
     $("doneTitle").textContent = `${lv.name}: done!`;
-    const real = hasBonus(lv);
-    $("doneStars").innerHTML = `<div class="st"><svg viewBox="-28 -28 56 56">${A.star(24, "#ffe9a0")}<g transform="translate(0 2) scale(.62)">${A.bellShape()}</g></svg>Every bell</div>` + (!real ? "" :
-      `<div class="st"><svg viewBox="-28 -28 56 56">${A.star(24, r.earned || (S.done[lv.id] && S.done[lv.id].bonus) ? "#ffd45e" : "#f4ede2")}</svg>Bonus</div>`);
-    const got = S.done[lv.id] && S.done[lv.id].bonus;
-    $("doneLine").textContent = !real ? "Every bell rang." : r.earned ? `And the bonus star, with ${placed.length} piece${placed.length === 1 ? "" : "s"}.` :
-      got ? "You have this level's bonus star already." : `The bonus star is for ringing them all with ${r.bonusN} piece${r.bonusN === 1 ? "" : "s"} or fewer. Just for fun.`;
+    $("doneLine").textContent = "Every bell rang.";
     const nw = $("doneNew");
     const news = [];
     if (r.newMarble) { news.push(`<svg viewBox="-12 -12 24 24">${A.marble(r.newMarble.id, 0, 10)}</svg><span>A new marble for your jar: ${r.newMarble.name}!</span>`); SND.unlock(0.2); }
     if (r.newRoom) news.push(`<span>${r.newRoom.name} is open!</span>`);
     nw.hidden = !news.length; nw.innerHTML = news.join("");
     cardAt = performance.now();
-    $("fx").querySelectorAll(".fly-star").forEach((g) => g.parentNode.remove());
     const nx = nextIndex();
     $("nextBtn").hidden = nx < 0;
     $("levelsBtn").classList.toggle("btn-main", nx < 0);
@@ -644,7 +625,7 @@
   $("goBtn").addEventListener("click", go);
   $("nextBtn").addEventListener("click", () => { const nx = nextIndex(); if (nx >= 0) openLevel(nx); });
   $("levelsBtn").addEventListener("click", openMenu);
-  $("tweakBtn").addEventListener("click", () => { backToBuild(); hint("Your build is just as you left it. Try it with fewer pieces?"); });
+  $("tweakBtn").addEventListener("click", () => { backToBuild(); hint("Your build is just as you left it."); });
   $("replayBtn").addEventListener("click", () => {
     $("done").hidden = true; $("dock").hidden = false; $("fx").innerHTML = "";
     if (window.MR_MUSIC) MR_MUSIC.back();
@@ -682,7 +663,7 @@
       return `<section class="chapter ch-${c.room}${open ? "" : " locked"}"><div class="ch-head"><div class="ch-art">${roomThumb(c.room)}</div><div><h2>${c.name}</h2><p>${d} of ${ls.length} done</p></div></div>` +
         `<div class="lv-grid">${ls.map((l, j) => {
           const i = LEVELS.indexOf(l), dn = S.done[l.id];
-          return `<button class="lv${dn ? " lv-done" : ""}${i === nx && open && !dn ? " next" : ""}" data-i="${i}" ${open ? "" : " disabled"} aria-label="Level ${j + 1}, ${l.name}${open ? "" : ", locked"}${dn ? ", done" : ""}${dn && dn.bonus && hasBonus(l) ? ", bonus star" : ""}"><b>${j + 1}</b><span class="lv-marks">${dn ? tick : ""}${dn && dn.bonus && hasBonus(l) ? `<svg viewBox="-12 -12 24 24">${A.star(10)}</svg>` : ""}</span></button>`;
+          return `<button class="lv${dn ? " lv-done" : ""}${i === nx && open && !dn ? " next" : ""}" data-i="${i}" ${open ? "" : " disabled"} aria-label="Level ${j + 1}, ${l.name}${open ? "" : ", locked"}${dn ? ", done" : ""}"><b>${j + 1}</b><span class="lv-marks">${dn ? tick : ""}</span></button>`;
         }).join("")}</div>` +
         (open ? "" : `<div class="ch-lock">${PADLOCK}<span>Finish ${c.need} levels in ${prev.name.replace(/^The /, "the ")} to open this room. ${chDone(prev.id)} of ${c.need} so far.</span></div>`) + `</section>`;
     }).join("");

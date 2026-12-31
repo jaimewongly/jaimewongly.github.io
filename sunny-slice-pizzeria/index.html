@@ -39,7 +39,7 @@
   <meta property="og:title" content="Sunny Slice Pizzeria">
   <meta property="og:description" content="A busy pizza-kitchen game. Customers line up, ovens beep, and you dash between dough, toppings and ovens to serve them all.">
   <meta property="og:url" content="https://jaimewongly.github.io/sunny-slice-pizzeria/">
-  <meta property="og:image" content="https://jaimewongly.github.io/sunny-slice-pizzeria/og-image.jpg?v=20261226glow3">
+  <meta property="og:image" content="https://jaimewongly.github.io/sunny-slice-pizzeria/og-image.jpg?v=20261230lion">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -49,14 +49,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
   <style>
-    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #cfe6c6; }
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #eedcbc; }
     html { overflow-x: hidden; overscroll-behavior: none; }
     body { overflow-x: clip; }
     body { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
     /* the game fills the screen; its size is measured from this box, not from innerWidth (stale on iOS after a turn) */
     #game { position: fixed; inset: 0; overflow: hidden; }
     #game canvas { display: block; touch-action: none; }
-    #rotate { display: none; position: fixed; inset: 0; z-index: 5; background: #cfe6c6; color: #7a4e32;
+    #rotate { display: none; position: fixed; inset: 0; z-index: 5; background: #eedcbc; color: #7a4e32;
       flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center;
       font: 600 24px "Fredoka", "Trebuchet MS", sans-serif; }
     #rotate .phone { width: 56px; height: 94px; box-sizing: border-box; background: #fffaf3; border: 3px solid #7a4e32; border-radius: 13px; box-shadow: 0 4px 0 #dfd2b6; position: relative; animation: tilt 1.8s ease-in-out infinite; }
@@ -82,7 +82,7 @@
       #rotate .on-phone { display: none; }
       #rotate .on-pad { display: inline; }
     }
-    #loading { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; text-align: center; padding: 20px; background: #cfe6c6;
+    #loading { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; text-align: center; padding: 20px; background: #eedcbc;
       font: 600 22px "Fredoka", "Trebuchet MS", sans-serif; color: #7a4e32; }
   </style>
 </head>
@@ -93,13 +93,13 @@
   <script src="../house/js/house-kit.js?v=20261229care"></script>
   <script src="../house/js/house-icons.js?v=20261230consd"></script>
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
-  <script src="js/core.js?v=20261227wake"></script>
-  <script src="js/data.js?v=20261226green"></script>
-  <script src="js/pizza-art.js?v=20261227layout"></script>
+  <script src="js/core.js?v=20261230glow"></script>
+  <script src="js/data.js?v=20261230glowb"></script>
+  <script src="js/pizza-art.js?v=20261230glowc"></script>
   <script src="js/pizza-cast.js?v=20261230boys"></script>
-  <script src="js/title.js?v=20261226green"></script>
-  <script src="js/shop.js?v=20261226green"></script>
-  <script src="js/rush.js?v=20261228driftb"></script>
+  <script src="js/title.js?v=20261230lion"></script>
+  <script src="js/shop.js?v=20261230glowe"></script>
+  <script src="js/rush.js?v=20261230glowd"></script>
   <script src="js/main.js?v=20261225turn"></script>
 <script>document.getElementById('rotatePhone').innerHTML = PIZZA_ART.sunny();</script>
 <script>if (/[?&]shot=/.test(location.search)) document.write('<script src="tools/shots.js"><\/script>');</script>

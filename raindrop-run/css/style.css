@@ -148,8 +148,6 @@ button { cursor: pointer; }
 .muted { color: var(--muted); }
 .card-btns { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
 .win-thumb svg { width: 160px; height: auto; display: block; margin: 0 auto 4px; }
-.win-stars { display: flex; justify-content: center; gap: 4px; margin: 2px 0 4px; }
-.win-stars .hi { width: 34px; height: 34px; }
 #win-info { font-weight: 600; font-size: 1.05rem; }
 /* How to play (2026-12-29): three short pages, each one screen with no scrolling (320x568 and sideways phones too).
    Page 1 is a looping worked example over three numbered steps; pages 2 and 3 are captioned pictures. */

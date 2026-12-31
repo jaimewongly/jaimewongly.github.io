@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seasonal cards and postcards: contact sheet</title>
+<!-- The contact sheet for the seasonal cards and postcards (js/letters-cards.js, drawn exactly as the town shows them,
+     with the town's own CSS). Serve the repo root and open /arcade/tools/letters/cards_postcards.html
+     (?all=1 adds every card front and every postcard picture). -->
+<link rel="stylesheet" href="../../css/town.css">
+<style>
+  body { margin: 0; padding: 26px 30px 34px; background: #f4ead8; width: 1300px; height: auto; overflow: visible; display: block; }
+  h1 { margin: 0 0 6px; font-size: 30px; font-weight: 900; }
+  .note { margin: 0 0 18px; padding: 12px 18px; background: #fdf3e2; border: 2.5px solid var(--ink); border-radius: 14px; font-size: 15px; line-height: 1.45; box-shadow: 0 3px 0 #5e3a24; }
+  .note ul { margin: 4px 0 0; padding-left: 20px; }
+  h2 { margin: 20px 0 10px; font-size: 22px; font-weight: 900; }
+  .row { display: flex; gap: 22px; align-items: flex-start; flex-wrap: wrap; }
+  .col { width: 396px; }
+  .cap { font-size: 15px; font-weight: 900; margin: 0 0 6px 4px; }
+  .phone { width: 396px; padding: 16px 18px 20px; border-radius: 22px; background: #cfdde6; border: 2.5px solid var(--ink); display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .lbl { font-size: 12.5px; font-weight: 900; background: #fdf3e2; border: 2px solid var(--ink); border-radius: 999px; padding: 2px 10px; }
+  .lbl.def { background: var(--yel); }
+  .piece { width: 360px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 12px; }
+  .grid figure { margin: 0; width: 242px; font-size: 12px; font-weight: 800; }
+  .grid figure figcaption { margin-top: 3px; }
+</style>
+</head>
+<body>
+<h1>Seasonal cards and postcards</h1>
+<div class="note">
+  <b>How they arrive.</b> They share the one letter slot and its 3 to 5 day wait, so it's still one piece of mail on the board.
+  <ul>
+    <li><b>Seasonal cards:</b> the first mail of each new town season is that season's card, from one friend (10 cards: two each for spring, summer, autumn, winter and Christmas). Dec 21 to Jan 6 the winter card is a Christmas card. Each is sent once. It comes in the friend's own envelope; "Open the card" lifts the front away and the inside rises into place.</li>
+    <li><b>Postcards:</b> about one piece of mail in six, from a place she has played (15 places: seven rally courses, six town rooms, the Conservatory and Gull Pier for Jazz Jam). Pinned picture side up; "Turn it over" slides the picture out and tucks it under the back. No flips anywhere. Neither brings a present.</li>
+  </ul>
+</div>
+<h2>Seasonal cards</h2><div class="row" id="cards"></div>
+<h2>Postcards</h2><div class="row" id="posts"></div>
+<h2>The address side: three options</h2><div class="row" id="addr"></div>
+<div id="all"></div>
+<script>window.LETTERS_CARDS_BASE = "../../img/letters/"; window.LETTERS_VISIT_SRC = "../../../dress-up/js/visit.js";</script>
+<script src="../../js/letters-art.js"></script>
+<script src="../../js/letters-data.js"></script>
+<script src="../../../dress-up/js/visit.js"></script>
+<script src="../../js/letters-cards.js"></script>
+<script>
+(async function () {
+  const LC = window.LETTERS_CARDS, A = window.LETTERS_ART;
+  await LC.ready();
+  const at = new Date(2026, 11, 30).getTime();
+  const rec = (id) => Object.assign({ at }, LC.BY[id]);
+  const name = (f) => A.F[f].name;
+  const col = (cap, parts) => `<div class="col"><p class="cap">${cap}</p>${parts.map(([l, h, def]) => `<div class="phone"><span class="lbl${def ? " def" : ""}">${l}</span><div class="piece">${h}</div></div>`).join("")}</div>`;
+  const card = (h) => `<div class="lc-card">${h}</div>`, post = (h) => `<div class="lc-post"><div class="lc-face">${h}</div></div>`;
+  document.getElementById("cards").innerHTML = ["card-xmas-pudding", "card-spring-daisy", "card-autumn-tumble"].map((id) => { const r = rec(id);
+    return col(`${r.greet}, from ${name(r.f)}`, [["Closed, on arrival", card(LC.cardFront(r))], ["Opened", card(LC.cardInside(r))]]); }).join("");
+  document.getElementById("posts").innerHTML = ["post-treasure-hall", "post-big-boot", "post-gull-pier"].map((id) => { const r = rec(id);
+    return col(`${name(r.f)}, ${r.where}`, [["Picture side", post(LC.postFront(r))], ["Turned over", post(LC.postBack(r))]]); }).join("");
+  const r = rec("post-boathouse");
+  document.getElementById("addr").innerHTML = [["panel", "A. The sender's panel (default)", true], ["mailbox", "B. To the town mailbox"], ["sticker", "C. A souvenir sticker"]]
+    .map(([k, l, d]) => col(l, [[d ? "Default" : "Option", post(LC.postBack(r, k)), d]])).join("");
+  if (new URLSearchParams(location.search).get("all")) {
+    document.getElementById("all").innerHTML = `<h2>Every card front</h2><div class="grid">${LC.cards.map((c) => `<figure>${card(LC.cardFront(rec(c.id)))}<figcaption>${c.greet}, ${name(c.f)}</figcaption></figure>`).join("")}</div>` +
+      `<h2>Every postcard</h2><div class="grid">${LC.posts.map((p) => `<figure>${post(LC.postFront(rec(p.id)))}<figcaption>${p.title} (${name(p.f)})</figcaption></figure>`).join("")}</div>`;
+  }
+  setTimeout(() => { document.body.dataset.ready = "1"; }, 400);
+})();
+</script>
+</body>
+</html>

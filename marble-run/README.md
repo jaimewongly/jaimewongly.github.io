@@ -26,13 +26,13 @@ each room with its own calm colours and its own music voices. No timers, no live
   edge and screws = your pieces.
 - **Running:** Go turns into Stop. After a run the marble's dotted trail stays on the board until a piece moves; a run
   that misses keeps every piece where it was and says how many bells rang. The seesaw's green marble rings bells too.
-- **Stars:** every level gives one star; the bonus star is for finishing with the level's few-pieces count or fewer.
-  Stars never lock anything.
+- **No stars or scores** (taken out 2026-12-30, Jaime found them pointless): a finished level shows a green check.
+  Rooms and marbles open by levels finished. Old saves keep their `bonus` flag; nothing reads it.
 - **The marble jar:** nine marbles (cherry red, cat's-eyes, planet swirls, a ringed one, a galaxy), a new one every
   three levels finished. Pick the one that rolls from the jar on the levels page. Cosmetic only.
 - **The win** (the same length every level, about 6.5 s, tap anywhere to skip): the bells play a little tune and swing,
   every placed piece bounces in turn with its own sound, a ribbon banner drops in with a burst of paper confetti
-  and the marble hops, the lanterns light one by one with more confetti and sparkles, the stars fly up. Then the card: Next level, Replay run, Keep building, Levels, and a close button to admire the board.
+  and the marble hops, the lanterns light one by one with more confetti and sparkles, a last big confetti burst. Then the card: Next level, Replay run, Keep building, Levels, and a close button to admire the board.
 - **Physics** (`js/physics.js`): one small deterministic engine, a fixed 240 Hz step using only + - * / and sqrt, so a
   build always runs the same way. Capsule walls and pegs with bounce and friction; bells and lanterns are generous
   ring zones (not solid); springs, funnels, fans, the seesaw and the lift are scripted catches and throws. A run ends
@@ -45,7 +45,7 @@ each room with its own calm colours and its own music voices. No timers, no live
   `js/music.js`, an original 16-bar workshop tune with a clockwork tick (Workshop: marimba then celesta; Clock Tower:
   music box then marimba; Saloon: twangy guitar then harmonica). Its level matches Trail Ride's band: rendered
   samples measured -43.0 / -42.7 / -43.1 dB RMS against Trail Ride's -43.5.
-- **Saves:** localStorage `marblerun.v1` (done levels with their bonus star, each board's build as
+- **Saves:** localStorage `marblerun.v1` (done levels, with the old unused bonus flag, each board's build as
   `[kind, x, y, turns]`, the chosen marble, pieces seen, sound; `bv: 2`) and `marblerun.music`. Builds saved on the
   old grid (`[kind, col, row, turns]`) are turned into points once on load; a piece that no longer fits slides to
   the nearest free spot. Done levels and stars are never touched.
