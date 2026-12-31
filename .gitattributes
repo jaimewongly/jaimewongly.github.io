@@ -1,2 +1,4 @@
 # Never change line endings: every game must be served byte-for-byte as it was written.
 * -text
+# So a tool that rewrites a CRLF file as LF (or back) changes every line: tools/check_eol.py catches that,
+# and tools/merge_helper.py puts the endings back before merging main.

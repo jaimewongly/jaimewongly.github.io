@@ -9,6 +9,7 @@
 
 What it does, in the helper's worktree:
 1. Refuses if the worktree has uncommitted changes to tracked files (commit or stash them first).
+   Puts back any file the branch flipped between CRLF and LF (tools/check_eol.py --fix), committed.
 2. `git fetch` and `git merge origin/main`.
    Conflicts that are ONLY a `const CACHE = ...` line in a sw.js are resolved by itself: the higher number + 1
    (both sides bumped the same game). A file whose two sides use different line endings (one CRLF, one LF:
@@ -277,6 +278,22 @@ def bump_arcade(wt, dry):
     return want
 
 
+def restore_eol(wt, dry):
+    """Before merging: put back any file the branch flipped CRLF<->LF (tools/check_eol.py), so main's
+    edits to it merge line by line instead of conflicting the whole file."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import check_eol
+    check_eol.REPO = wt
+    flipped, fixed = check_eol.run(fix=not dry, quiet=True)
+    for x in flipped:
+        say(f"  would put back line endings: {x}")
+    if not fixed:
+        return
+    run(wt, "add", "-u")
+    run(wt, "commit", "-q", "-m", "Put back line endings the branch flipped (tools/check_eol.py)")
+    say("  put back flipped line endings (committed): " + ", ".join(fixed))
+
+
 def check_versions(wt):
     r = subprocess.run([sys.executable, os.path.join(wt, "tools", "check_versions.py"), "--base", "origin/main"],
                        cwd=wt, capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -314,6 +331,8 @@ def main():
 
     for attempt in range(3):
         run(wt, "fetch", "-q", "origin")
+        if attempt == 0:
+            restore_eol(wt, a.dry_run)
         merge_main(wt, a.dry_run)
         rebump_games(wt, a.dry_run)
         ver = bump_arcade(wt, a.dry_run)
