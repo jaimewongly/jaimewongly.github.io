@@ -28,6 +28,19 @@ GAME_BOARDS = {
     "strata": ("strata/", """(async () => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); __strata.bg('eras'); let q = +(new URLSearchParams(location.search).get('seed') || 11); Math.random = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }; __strata.fresh(); await __strata.taps(1);
       document.querySelectorAll('.tip, .hint, .pts, .hand, .hot, .crack, .run, .find').forEach(e => e.remove()); return true; })()""",
      """(() => { const r = document.getElementById('cliff').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; })()"""),
+    # Hamster Tubes (glow-up 2026-12-31): a tidy Easy board two tiles from done in the game's own room, from the
+    # status strip down to the dresser top: the shelf with the seed jar, books, the framed sunflower, Carley's photo and
+    # the pea shoots, the honey-wood cage, and the wheel and seed sack on the dresser (a fixed puzzle: Math.random held)
+    "hamster-tubes": ("hamster-tubes/", """(async () => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); Math.random = () => 0.3;
+      document.getElementById('new-btn').click(); await new Promise(r => setTimeout(r, 1500));
+      const p = __tubes.puz, TB = window.Tubes, cells = [...document.querySelectorAll('#board .cell')], leave = [3, 15, 22];
+      for (let i = 0; i < p.sol.length; i++) { if (i === p.bowl || leave.includes(i)) continue;
+        let k = 0; while (k < 4 && TB.rot(p.start[i], k) !== p.sol[i]) k++;
+        for (let j = 0; j < k; j++) { const r = cells[i].getBoundingClientRect(), o = { bubbles: true, clientX: r.x + 5, clientY: r.y + 5, pointerId: 1, button: 0 };
+          cells[i].dispatchEvent(new PointerEvent('pointerdown', o)); cells[i].dispatchEvent(new PointerEvent('pointerup', o)); } }
+      await new Promise(r => setTimeout(r, 900)); document.activeElement && document.activeElement.blur(); return true; })()""",
+     """(() => { const s = document.querySelector('.hs-strip').getBoundingClientRect(), z = window.__zoomRegions.filter((q) => q.label !== 'Carley photo');
+      const y0 = s.bottom + 4, y1 = Math.max(...z.map((q) => q.y + q.h)) - 2; return [0, y0, document.documentElement.clientWidth, y1 - y0]; })()"""),
     # Pocket Parlour (2026-12-29, Jaime: the whole table, pockets and rails, not cut off): the upright phone table mid-game
     "billiards": ("billiards/", """(() => { __bl.startClear(15); document.querySelectorAll('dialog[open]').forEach(d => d.close());
       const T = __bl.T, at = {0: [.22, .55], 1: [.55, .28], 3: [.62, .7], 5: [.78, .3], 6: [.86, .52], 8: [.6, .42], 9: [.66, .52], 11: [.47, .8], 12: [.35, .22]};
