@@ -137,6 +137,17 @@ dialog.sheet form { text-align: center; margin-top: 14px; }
   .card-sub { margin: 6px 0 8px; font-size: 14px; }
   .card .btn { min-height: 40px; padding: 5px 13px; } #contBtn { margin-top: 4px; }
 }
+/* an iPad on its side (iPad sweep 2026-12-31): like a turned phone, the title on the left, the friend on the right
+   and the booth in the middle taking the whole height */
+@media (orientation: landscape) and (min-width: 1000px) and (min-height: 700px) {
+  .page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: 100%; align-items: stretch; gap: 24px;
+    padding-top: max(18px, calc(env(safe-area-inset-top) + 18px)); padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
+  .page > .hf { grid-column: 1; grid-row: 1; align-self: start; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 14px 0 0; max-width: none; }
+  .page > .hf .hf-plate { order: -1; width: 100%; min-width: 0; }
+  .screen { grid-column: 2; grid-row: 1; max-width: none; }
+  .caddie { grid-column: 3; grid-row: 1; align-self: center; flex-direction: column; align-items: flex-start; max-width: none; }
+  .say { flex: none; width: 100%; }
+}
 @media (prefers-reduced-motion: reduce) { .card.pop { animation: none; } }
 /* the title stays on one line on the narrowest phones */
 @media (max-width: 340px) { .hf { --hf-size-tight: 14.5px; --hf-tag-tight: 9px; } .hf .hf-plate { padding-left: 5px !important; padding-right: 5px !important; } .hf-orn { left: -19px; top: -19px; width: 27px; height: 27px; } }
