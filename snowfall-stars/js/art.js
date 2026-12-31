@@ -215,6 +215,21 @@
         `<path d="M${f(xa + bh * .4)} ${f(y + bh * .78)} H${f(xb - bh * .4)}" stroke="#d6e6f6" stroke-width="${f(bh * .22)}" stroke-linecap="round"/>`;
     };
     { const bh = 0.24; s += bumps(x0 + 0.12, x1 - 0.12, y0 + gi - gw * 0.6 - bh * 0.95, bh); }
+    // twinkle lights (2026-12-31 e): one string of small round multicoloured lights draped over the snow on TOP of the
+    // frame only, above the garland, so they never look like the big gold counter bulbs below it
+    {
+      const xa = x0 + 0.3, xb = x1 - 0.3, k = Math.max(4, Math.round((xb - xa) / 0.62)), sg = (xb - xa) / k, y = y0 - 0.16, dip = 0.09, r = 0.055;
+      const TW = [['#e8434f', '#ffc2bb'], ['#3f9a62', '#c8f5cf'], ['#4f8ad8', '#cfeaff'], ['#f2b43a', '#fff1b8'], ['#d9609e', '#ffd3ee']];
+      let d = `M${f(xa)} ${f(y)}`;
+      for (let i = 0; i < k; i++) d += ` Q${f(xa + sg * (i + 0.5))} ${f(y + dip * 2)} ${f(xa + sg * (i + 1))} ${f(y)}`;
+      s += `<path d="${d}" fill="none" stroke="#3a3348" stroke-width="${f(sw * 0.5)}"/>`;
+      for (let i = 0; i < k * 2; i++) {
+        const tt = (i + 0.5) / 2, seg = Math.floor(tt), u = tt - seg, px = xa + sg * tt, py = y + 2 * u * (1 - u) * dip * 2;
+        const [c, lit] = TW[i % TW.length];
+        s += `<circle cx="${f(px)}" cy="${f(py + r * 0.9)}" r="${f(r)}" fill="${c}" stroke="${O}" stroke-width="${f(sw * 0.4)}"/>` +
+          `<circle class="tw" style="animation-delay:-${f((i * 0.61) % 2.2)}s" cx="${f(px)}" cy="${f(py + r * 0.9)}" r="${f(r * 0.5)}" fill="${lit}"/>`;
+      }
+    }
     for (const [hx, hy, a] of [[x0 + gi, y0 + gi, 0], [x1 - gi, y0 + gi, 90], [x1 - gi, y1 - gi, 180], [x0 + gi, y1 - gi, 270]]) s += holly(hx, hy, a, Math.min(0.23, t * 0.5), sw);
     return s;
   }
