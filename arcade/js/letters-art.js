@@ -478,7 +478,7 @@
     const rivets = [56, 64, 72, 80].map((y) => `<circle cx="49" cy="${y}" r="1.3" fill="${bd}"/>`).join("");
     return `<svg class="mb-svg" viewBox="0 0 132 176" aria-hidden="true">
       <defs><clipPath id="${cid}"><path d="M30 34 H106 A16 16 0 0 1 122 50 V86 H30 Z"/></clipPath></defs>
-      <ellipse cx="66" cy="166" rx="42" ry="7.5" fill="#9ccf86" stroke="${O}" stroke-width="2"/>
+      <ellipse class="gp" cx="66" cy="166" rx="42" ry="7.5" fill="#9ccf86" stroke="${O}" stroke-width="2"/>
       <ellipse cx="88" cy="166" rx="6" ry="3.2" fill="#d6cdbd" stroke="${O}" stroke-width="1.4"/><ellipse cx="97" cy="167.5" rx="4" ry="2.4" fill="#e6dccb" stroke="${O}" stroke-width="1.3"/>
       ${at(34, 161, M.tuft(1.5, "#86bd74"))}${at(104, 162, M.tuft(1.3, "#86bd74"))}${at(44, 163, M.sprig(0.9))}
       <rect x="57" y="84" width="18" height="80" rx="3" fill="#c99a62" stroke="${O}" stroke-width="2.4"/>

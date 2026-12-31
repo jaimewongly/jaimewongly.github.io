@@ -167,18 +167,19 @@
     phone: (L) => {
       const band = !!L.speedway;
       return {
-        spring: [["tulips", 294, 347, 22, 0], ["tulips", 313, 343, 18, 1], ["tulips", 30, 473, 19, 1], ["tulips", 372, 476, 19, 0], ...(band ? [["tulips", 250, 587, 20, 2]] : [])],
-        summer: [["sunflower", 293, 348, 24], ["sunflower", 304, 350, 20], ["sunflower", 314, 346, 22], ["wildflowers", 30, 472, 16, 0], ["wildflowers", 372, 475, 16, 1], ["wildflowers", 262, 405, 14, 2], ...(band ? [["wildflowers", 250, 586, 16, 0]] : [])],
-        autumn: [["scarecrow", 390, 113, 31, 0], ["pumpkin", 132, 453, 21, 0], ["pumpkin", 146, 456, 15, 1], ["pumpkin", 295, 346, 21, 0], ["pumpkin", 310, 349, 15, 1], ["pumpkin", 380, 471, 17, 0], ["leaf-pile", 30, 475, 26],
+        // (the meadow friend walks x 312-378 at y ~300-352: the props by it stand a little left, 2026-12-30)
+        spring: [["tulips", 282, 347, 22, 0], ["tulips", 300, 343, 18, 1], ["tulips", 30, 473, 19, 1], ["tulips", 372, 476, 19, 0], ...(band ? [["tulips", 250, 587, 20, 2]] : [])],
+        summer: [["sunflower", 280, 348, 24], ["sunflower", 291, 350, 20], ["sunflower", 301, 346, 22], ["wildflowers", 30, 472, 16, 0], ["wildflowers", 372, 475, 16, 1], ["wildflowers", 262, 405, 14, 2], ...(band ? [["wildflowers", 250, 586, 16, 0]] : [])],
+        autumn: [["scarecrow", 390, 113, 31, 0], ["pumpkin", 132, 453, 21, 0], ["pumpkin", 146, 456, 15, 1], ["pumpkin", 284, 346, 21, 0], ["pumpkin", 298, 349, 15, 1], ["pumpkin", 380, 471, 17, 0], ["leaf-pile", 30, 475, 26],
           ...(band ? [["pumpkin", 252, 586, 18, 0], ["leaf-pile", 272, 589, 22]] : [])],
-        winter: [["snowman", 302, 359, 46]],
+        winter: [["snowman", 289, 359, 46]],
         xtree: [134, 236, .9 * .7],
       };
     },
     wide: () => ({
-      spring: [["tulips", 206, 232, 24, 0], ["tulips", 223, 236, 19, 1], ["tulips", 330, 338, 22, 0], ["tulips", 845, 335, 22, 1], ["tulips", 960, 380, 22, 2]],
-      summer: [["sunflower", 204, 234, 26], ["sunflower", 217, 237, 22], ["sunflower", 230, 233, 24], ["wildflowers", 330, 338, 18, 0], ["wildflowers", 845, 335, 18, 1], ["wildflowers", 960, 380, 18, 2]],
-      autumn: [["scarecrow", 879, 112, 34, 0], ["pumpkin", 206, 232, 24, 0], ["pumpkin", 223, 236, 17, 1], ["pumpkin", 330, 338, 22, 0], ["leaf-pile", 352, 342, 28], ["pumpkin", 845, 335, 22, 0], ["leaf-pile", 960, 380, 28]],
+      spring: [["tulips", 206, 232, 24, 0], ["tulips", 223, 236, 19, 1], ["tulips", 330, 338, 22, 0], ["tulips", 874, 336, 22, 1], ["tulips", 960, 380, 22, 2]],
+      summer: [["sunflower", 204, 234, 26], ["sunflower", 217, 237, 22], ["sunflower", 230, 233, 24], ["wildflowers", 330, 338, 18, 0], ["wildflowers", 874, 336, 18, 1], ["wildflowers", 960, 380, 18, 2]],
+      autumn: [["scarecrow", 879, 112, 34, 0], ["pumpkin", 206, 232, 24, 0], ["pumpkin", 223, 236, 17, 1], ["pumpkin", 330, 338, 22, 0], ["leaf-pile", 352, 342, 28], ["pumpkin", 874, 336, 22, 0], ["leaf-pile", 960, 380, 28]],
       winter: [["snowman", 920, 362, 52]],
       xtree: [450, 250, .85 * 1.18 * .7],
     }),
@@ -539,9 +540,7 @@
     if (p) { fx += p.html; if (p.css) { const st = document.createElementNS(NS, "style"); st.textContent = p.css; svg.insertBefore(st, svg.firstChild); } }
     if (fx) add(`<g class="sn-fx">${fx}</g>`, firstSign);
     svg.classList.add("sn-" + season, "sn-" + time);
-    // under the phone town, the page shows the sea's colour at night, dusk and dawn and in winter
-    const town = svg.closest(".town");
-    if (town) town.style.background = layout === "phone" && (time !== "day" || S.winter) ? tint(S.winter ? "#a9cde0" : "#a8dcf0") : "";
+    // (under the town the page is the sea, with its waves, at every time of day: frame() below)
     if (q.get("seasondebug")) console.log("town season", S, "lit", lit);
   }
 
@@ -553,7 +552,7 @@
   function shoot(at) {
     const g = shootLayer;
     if (!g || !g.isConnected || !g.animate) return null;
-    if (!at && (still() || document.hidden || document.body.classList.contains("sheet-open") || document.body.classList.contains("still"))) return null;
+    if (!at && (still() || document.hidden || document.body.classList.contains("sheet-open") || document.body.classList.contains("still") || document.body.classList.contains("map-off"))) return null;
     const wide = shootLayout === "wide", r = Math.random;
     // the open sky: phone 0-390 wide, the stars' band y 8-70; wide 0-1100, y 0-70; kept off the moon
     const ang = 150 + r() * 16, len = wide ? 54 : 40, run = wide ? 120 : 84, rad = ang * Math.PI / 180;
@@ -571,6 +570,35 @@
     a.onfinish = () => t.remove();
     return a;
   }
+
+  // ---------- the page around the map (Jaime picked B, 2026-12-30) ----------
+  // The header takes the map's sky (pale by day, as before), with cream stars in its gaps at night and a few at dusk;
+  // below the map the harbour's sea runs on down past the notice board, with wave squiggles; a strip of the season's
+  // ground runs along the bottom under the town sign and the mailbox (town.css .sq::before). Colours only: set once.
+  const enc = (s) => s.replace(/#/g, "%23").replace(/</g, "%3C").replace(/>/g, "%3E").replace(/"/g, "'");
+  const svgUrl = (w, h, body) => `url("data:image/svg+xml;utf8,${enc(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'>${body}</svg>`)}")`;
+  function frame() {
+    const body = document.body; if (!body) return;
+    body.classList.add("tw-" + time, "tw-" + season);
+    const skyC = time === "day" ? "#e2f2fb" : (SKIES[time] || {}).top || "#e2f2fb";
+    const sea = tint(S.winter ? "#a9cde0" : "#a8dcf0"), ground = tint(GROUND[season]["#c5e6a6"] || "#c5e6a6");
+    const wave = dark ? mix(sea, "#fff3cf", .42) : time === "day" ? "#fffdf8" : mix(sea, "#fffdf8", .6);
+    const R = rng(7), st = (x, y, r) => `<path transform='translate(${f1(x)} ${f1(y)}) scale(${r / 4})' d='M0,-4 Q.7,-.7 4,0 Q.7,.7 0,4 Q-.7,.7 -4,0 Q-.7,-.7 0,-4Z' fill='#fff3cf'/>`;
+    const dot = (x, y, r) => `<circle cx='${f1(x)}' cy='${f1(y)}' r='${r}' fill='#fff3cf'/>`;
+    // two strips of sky show between the header's buttons: the top edge and the gap between its two rows (phone), or
+    // above and below the one row (desktop). Each gets a repeating band of stars sized to fit.
+    const band = (w, h, n) => { let s = ""; for (let i = 0; i < n; i++) { const x = (i + .3 + R() * .4) * w / n; s += i % 2 ? dot(x, h / 2 + (R() - .5) * 2, 1.4) : st(x, h / 2, Math.min(4.6, h / 2 - .6)); } return svgUrl(w, h, s); };
+    const duskBand = (w, h) => svgUrl(w, h, dot(w * .3, h / 2, 1.3) + dot(w * .8, h / 2 - 1, 1));
+    const starsA = dark ? band(118, 11, 3) : time === "dusk" ? duskBand(150, 11) : "none", starsB = dark ? band(94, 8, 3) : time === "dusk" ? duskBand(170, 8) : "none";
+    const waves = svgUrl(180, 120, `<path d='M14,30 q6,-5 12,0 q6,5 12,0 M110,70 q6,-5 12,0 q6,5 12,0 M50,104 q6,-5 12,0 q6,5 12,0' fill='none' stroke='${wave}' stroke-width='2.4' stroke-linecap='round'/>`);
+    // the grass strip's top edge: a soft wave with the house outline, the ground colour below it
+    const edge = svgUrl(48, 14, `<path d='M0,7 q12,-6 24,0 t24,0 V14 H0Z' fill='${ground}'/><path d='M0,7 q12,-6 24,0 t24,0' fill='none' stroke='${INK}' stroke-width='2.5'/>`);
+    const css = document.createElement("style"); css.id = "tw-frame";
+    css.textContent = `:root{--tw-sky:${skyC};--tw-sea:${sea};--tw-ground:${ground};--tw-starsA:${starsA};--tw-starsB:${starsB};--tw-waves:${waves};--tw-edge:${edge}}`;
+    document.head.appendChild(css);
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", skyC);
+  }
+  try { frame(); } catch (e) { /* the page keeps its plain colours */ }
 
   // test: one building group's winter-night dressing on its own (the variants contact sheet uses it)
   function dress(b) { const n = lightWindows(b) || lightDoor(b); if (S.winter) { snowCap(b, 4.2); xmasLights(b); } else if (!n) xmasLights(b, true); return n; }
