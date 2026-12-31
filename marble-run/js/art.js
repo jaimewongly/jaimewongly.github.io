@@ -355,8 +355,8 @@ window.MR_ART = (() => {
     } else {
       x0 = 40; x1 = W - 40; top = o.top;
       const room = floorY - top;
-      if (room < 120) return s;
-      bh = Math.round(Math.min(132, room * 0.44));
+      if (room < (W < 500 ? 100 : 120)) return s;
+      bh = Math.round(Math.min(W < 500 ? 96 : 132, Math.max(W < 500 ? 58 : 0, room * 0.44)));
     }
     const bt = floorY - bh, up = bt - top - 10, span = x1 - x0;   // up: the height free above the bench top
     // ---- the bench: legs and a low shelf, a crate of spare pieces on it, an apron, a thick oak top
@@ -391,15 +391,18 @@ window.MR_ART = (() => {
       s += run(x0 + 14 + 62 * k, k) + jarAt(x1 - 14 - 20 * k * 1.6, k * 1.6);
       return s;
     }
-    const kr = Math.min(1.15, up / 140), kj = Math.min(2.3, (up - 4) / 47);
-    if (kr > 0.55) s += run(x0 + 26 + 62 * kr, kr);
-    const jx = x1 - span * 0.27;
-    if (kj > 1) s += jarAt(jx, kj) + loose(jx + 26 * kj + 16);
-    s += mallet(x0 + span * 0.47);
-    if (P && up > 90) s += P.svg("pot-plant", { x: x1 - 46, y: bt + 2, size: Math.min(112, up + 10) });
+    // a phone (narrow): the pegboard (when there is height) goes high on the wall and everything on the bench stays under
+    // it; just the run and the jar on the bench
+    const narrow = W < 500, pegH = narrow ? Math.min(100, up - 116) : 0, low = narrow && pegH >= 80 ? up - pegH - 14 : up;
+    const kr = Math.min(narrow ? 0.85 : 1.15, low / 140), kj = Math.min(narrow ? 1.6 : 2.3, (low - 4) / 47);
+    if (kr > (narrow ? 0.35 : 0.55)) s += run(x0 + 20 + 62 * kr, kr);
+    const jx = x1 - span * (narrow ? 0.2 : 0.27);
+    if (kj > (narrow ? 0.7 : 1)) s += jarAt(jx, kj) + (narrow ? "" : loose(jx + 26 * kj + 16));
+    if (!narrow) s += mallet(x0 + span * 0.47);
+    if (P && up > 90 && !narrow) s += P.svg("pot-plant", { x: x1 - 46, y: bt + 2, size: Math.min(112, up + 10) });
     // ---- the pegboard on the wall over the middle of the bench, when there is room under the menu
-    const pt = top + 12, pb = bt - 40, pw = Math.min(310, span * 0.36), px = x0 + span * 0.47 - pw / 2, ph = Math.min(200, pb - pt);
-    if (ph >= 96) {
+    const pt = top + 12, pb = narrow ? pt + pegH : bt - 40, pw = narrow ? Math.min(190, span * 0.62) : Math.min(310, span * 0.36), px = x0 + span * (narrow ? 0.5 : 0.47) - pw / 2, ph = Math.min(200, pb - pt);
+    if (ph >= (narrow ? 80 : 96)) {
       const py = pb - ph;
       s += `<rect x="${f1(px)}" y="${f1(py)}" width="${f1(pw)}" height="${f1(ph)}" rx="8" fill="#e6cfa4" stroke="${O}" stroke-width="2.5"/>`;
       s += `<rect x="${f1(px + 6)}" y="${f1(py + 6)}" width="${f1(pw - 12)}" height="${f1(ph - 12)}" rx="5" fill="none" stroke="#c9a46e" stroke-width="2"/>`;
