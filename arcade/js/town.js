@@ -287,6 +287,15 @@
   // body.map-off). They take no taps: the places' tap areas are unchanged. If a canvas can't be made, that friend just
   // stands on the map as before.
   const FW_LOOP = 16, fwCache = new Map();
+  // anything else in the friend's group (the April Fools glasses, js/town-holiday.js): an SVG file of just those, in
+  // the friend's own box, drawn over the picture before it is outlined
+  function fwExtras(g, W, H) {
+    const el = g.firstElementChild, more = [...g.children].slice(1); if (!el || !more.length) return null;
+    const v = ["x", "y", "width", "height"].map((a) => +el.getAttribute(a) || 0);
+    const txt = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v.join(" ")}" width="${W}" height="${H}" preserveAspectRatio="none" overflow="visible">${more.map((e) => new XMLSerializer().serializeToString(e)).join("")}</svg>`;
+    return txt;
+  }
+  const fwLoad = (url) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("picture")); i.src = url; });
   function fwPicture(g, W, H) {   // the friend's own picture: its image, or its dressed closet drawing as an SVG file
     const el = g.firstElementChild; if (!el) return null;
     if (el.tagName.toLowerCase() === "image") { const u = el.getAttribute("href"); return u ? { key: u, url: u } : null; }
@@ -320,14 +329,15 @@
   }
   function fwCanvas(g, W, H, pad, rim, dim) {
     const pic = fwPicture(g, W, H); if (!pic) return Promise.reject(new Error("no picture"));
-    const key = [pic.key, W, H, pad, rim.toFixed(2), dim ? dim.join(" ") : ""].join("|");
+    const extra = fwExtras(g, W, H);
+    const key = [pic.key, extra || "", W, H, pad, rim.toFixed(2), dim ? dim.join(" ") : ""].join("|");
     if (fwCache.has(key)) { if (pic.blob) URL.revokeObjectURL(pic.url); return fwCache.get(key); }
-    const pr = new Promise((ok, no) => {
-      const img = new Image(); img.decoding = "async";
-      img.onload = () => { try { ok(fwOutline(img, W, H, pad, rim, dim)); } catch (e) { no(e); } if (pic.blob) URL.revokeObjectURL(pic.url); };
-      img.onerror = () => { no(new Error("picture")); if (pic.blob) URL.revokeObjectURL(pic.url); };
-      img.src = pic.url;
-    });
+    const exUrl = extra ? URL.createObjectURL(new Blob([extra], { type: "image/svg+xml" })) : null;
+    const pr = Promise.all([fwLoad(pic.url), exUrl ? fwLoad(exUrl) : null]).then(([img, ex]) => {
+      let src = img;
+      if (ex) { src = document.createElement("canvas"); src.width = W; src.height = H; const c = src.getContext("2d"); c.drawImage(img, 0, 0, W, H); c.drawImage(ex, 0, 0, W, H); }
+      return fwOutline(src, W, H, pad, rim, dim);
+    }).finally(() => { if (pic.blob) URL.revokeObjectURL(pic.url); if (exUrl) URL.revokeObjectURL(exUrl); });
     fwCache.set(key, pr); pr.catch(() => fwCache.delete(key));
     return pr;
   }

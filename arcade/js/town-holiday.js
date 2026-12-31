@@ -165,9 +165,9 @@
   // ---------- where things may go ----------
   // the scenery trees of each layout (town-art.js back()): [x, y, size]
   const TREES = {
-    phone: [[14, 196, 1], [376, 200, .95], [134, 236, .9], [256, 240, .85], [124, 362, .9], [268, 372, .9], [374, 368, .9]],
+    phone: [[14, 196, 1], [376, 200, .95], [134, 236, .9], [256, 240, .85], [124, 362, .9], [268, 372, .9], [386, 374, .8]],
     wide: [[36, 200, 1], [236, 176, .9], [330, 150, .8], [640, 170, .9], [690, 222, .9], [960, 170, .9], [1050, 230, 1], [200, 330, .9], [44, 310, 1], [450, 250, .85],
-      [480, 372, .9], [760, 262, .85], [820, 372, .9], [1010, 330, 1], [280, 414, .85], [570, 420, .8], [860, 430, .8]].map(([x, y, s]) => [x, y, s * 1.18]),
+      [480, 372, .9], [760, 262, .85], [804, 366, .9], [1010, 330, 1], [280, 414, .85], [570, 420, .8], [860, 430, .8]].map(([x, y, s]) => [x, y, s * 1.18]),
   };
   function geometry(svg, layout) {
     const wide = layout === "wide", T = window.TOWN_ART, L = T.LAYOUTS[layout], D = wide ? 0 : (L.H || 652) - 652, K = wide ? 1.18 : 1;
@@ -179,7 +179,9 @@
     };
     const blds = [], hard = [];
     svg.querySelectorAll("[data-b]").forEach((b) => { const r = rectOf(b); if (r) { blds.push({ id: b.getAttribute("data-b"), v: b.getAttribute("data-v") || "", r, el: b }); hard.push(r); } });
-    svg.querySelectorAll(".lb, .friend, .mv-float").forEach((e) => { const r = rectOf(e); if (r) hard.push(r); });
+    svg.querySelectorAll(".lb, .mv-float").forEach((e) => { const r = rectOf(e); if (r) hard.push(r); });
+    // the friends walk (town.js walkers()): each one's box reaches to the far end of its walk (data-walk, map px)
+    svg.querySelectorAll(".friend").forEach((e) => { const r = rectOf(e); if (r) { r[2] += +e.getAttribute("data-walk") || 0; hard.push(r); } });
     const SE = window.TOWN_SEASON; (SE && SE.groundSpots ? SE.groundSpots(layout) : []).forEach(([, x, y, size]) => hard.push([x - size * .55, y - size, x + size * .55, y + 2]));
     (TREES[layout] || []).forEach(([x, y, s]) => hard.push([x - 13 * s, y - 50 * s, x + 13 * s, y + 3 * s]));
     // the roads' and the railway's outlines (stroke 15 = a road, 12 = the rails)
@@ -429,8 +431,9 @@
       front += `<g transform="translate(${dx} ${dy}) scale(${dk})"><path d="M-9,0 Q-10,-7 -3,-6 Q-4,-13 2,-13 Q7.4,-13 6.4,-7.4 L10,-7.6 Q8.6,-5 6,-5 Q10,-3 9,0 Q0,3 -9,0Z" fill="#ffd166" ${S}/><circle cx="3.4" cy="-10" r=".8" fill="${INK}"/><path d="M-6,-3 q3,-2 6,0" fill="none" stroke="${INK}" stroke-width=".8"/></g>`; });
       svg.querySelectorAll('[data-b="windmill"] .mv-spin').forEach((e) => { e.style.animationDirection = "reverse"; });
       // the castle friend's joke glasses (specs, nose, moustache), inside the friend's own group so they go where it goes
-      const cb = G.blds.find((b) => b.id === "castle");
-      const fr = cb && [...svg.querySelectorAll(".friend")].map((e) => [e, G.rectOf(e)]).filter(([, r]) => r && r[3] < cb.r[3] && r[0] < cb.r[2] && r[2] > cb.r[0]).sort((a, b) => a[1][1] - b[1][1])[0];
+      // (2026-12-30: that friend now walks in the meadow; town.js draws the glasses onto its walking picture)
+      const cb = G.blds.find((b) => b.id === "castle"), mf = svg.querySelector('.friend[data-spot="meadow"]');
+      const fr = mf ? [mf, G.rectOf(mf)] : cb && [...svg.querySelectorAll(".friend")].map((e) => [e, G.rectOf(e)]).filter(([, r]) => r && r[3] < cb.r[3] && r[0] < cb.r[2] && r[2] > cb.r[0]).sort((a, b) => a[1][1] - b[1][1])[0];
       if (fr) {
         const r = fr[1], cx = (r[0] + r[2]) / 2, cy = r[1] + (r[3] - r[1]) * .42, k = (r[2] - r[0]) / 32;
         const g = document.createElementNS(NS, "g"); g.setAttribute("class", "hol"); g.setAttribute("aria-hidden", "true");
