@@ -109,10 +109,10 @@
   const CORNER_OPTS = { 6: [[2, 1, 0, 0], [1, 2, 0, 0], [1, 1, 1, 1]], 7: [[2, 1, 1, 0], [2, 1, 0, 1], [1, 2, 1, 0]], 8: [[2, 2, 0, 0], [2, 1, 1, 1]] };
   function cornerPlan(n, opt) {
     const list = CORNER_OPTS[n], [h, v, eh, ev] = list[opt % list.length];
-    const A = 110, armH = h * SP + 6 + (eh ? 44 : 0), armV = v * SP + 6 + (ev ? 44 : 0);
+    const A = 110, armH = h * SP + 16 + (eh ? 44 : 0), armV = v * SP + 6 + (ev ? 44 : 0);
     const w = A + armH, ht = A + armV, X0 = Math.round(CX - w / 2), Y0 = Math.round(CY - ht / 2);
     const seats = [], sides = [[], [], [], [], [], [], [], []];   // corner top, arm top, arm end, arm bottom, down-arm right, down-arm end, down-arm left, corner left
-    const cellX = (j) => X0 + A + SP / 2 + 6 + j * SP, cellY = (j) => Y0 + A + SP / 2 + 6 + j * SP;   // a little clear of the inner corner
+    const cellX = (j) => X0 + A + SP / 2 + 16 + j * SP, cellY = (j) => Y0 + A + SP / 2 + 6 + j * SP;   // a little clear of the inner corner
     for (let j = 0; j < h; j++) { sides[1].push(seats.length); seats.push(seat(cellX(j), Y0 + INSET, 0, -1, 0)); }
     if (eh) { sides[2].push(seats.length); seats.push(seat(X0 + w - INSET, Y0 + A / 2, 1, 0, 0)); }
     for (let j = h - 1; j >= 0; j--) { sides[3].push(seats.length); seats.push(seat(cellX(j), Y0 + A - INSET, 0, 1, 0)); }

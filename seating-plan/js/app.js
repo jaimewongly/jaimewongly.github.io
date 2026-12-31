@@ -150,6 +150,7 @@
   }
   function drawWishes() {
     const p = game.puzzle;
+    requestAnimationFrame(fitBoard);   // the wish list's height changes with the dinner, so the room is refitted
     $("wishes").innerHTML = p.wishes.map((w, i) => {
       const pair = SEAT.PAIR[w.t], nm = SEAT.NAME[p.ids[w.a]], words = SEAT.WISH_WORDS[w.t];
       const label = `${nm}: ${words.toLowerCase()}${pair ? " " + SEAT.NAME[p.ids[w.b]] : ""}`;
@@ -186,7 +187,8 @@
     const b = $("wishes").querySelector(`.wish[data-w="${i}"]`);
     if (b) { b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash"); }
     const t = { window: "the seats by the window", door: "the seats by the kitchen door", end: "the seats at an end" }[w.t];
-    if (t) tip(`Those are ${t}.`, 2600);
+    if (b && getComputedStyle(b.querySelector(".tx")).display === "none") tip(b.getAttribute("aria-label") + ".", 2600);   // short phones show the wishes as pictures: say it in words
+    else if (t) tip(`Those are ${t}.`, 2600);
   }
 
   /* ---------- moves ---------- */
@@ -218,7 +220,7 @@
     st.forEach((v, i) => { if (v === "ok" && lastOk[i] !== "ok") Sfx.wish(st.filter((x) => x === "ok").length - 1 + k, 0.12 + 0.12 * k++); });
     lastOk = st;
     if (isSolved(game.puzzle, game.seat)) { record(); win(); }
-    else if (game.seat.every((x) => x >= 0)) tip("Everyone is seated, but some wishes aren't happy yet.", 3200);
+    else if (game.seat.every((x) => x >= 0)) tip("All seated, but some wishes aren't happy yet.", 3200);
     updateStatus(); persist();
   }
   function undo() {
@@ -351,7 +353,7 @@
     const side = matchMedia("(orientation: landscape) and (max-height: 520px), (min-width: 1000px) and (min-aspect-ratio: 5/4)").matches;
     const below = side ? 0 : [".hint-slot", ".wishes-box", ".tools"].reduce((n, s) => { const e = document.querySelector(s); const r = e ? e.getBoundingClientRect().height : 0; return n + (r > 0 ? r + 8 : 0); }, 0);
     const pad = parseFloat(getComputedStyle($("app")).paddingBottom) || 12;
-    const h = Math.max(220, innerHeight - (side ? Math.max(8, top) : top) - below - pad - 4);
+    const h = Math.max(170, innerHeight - (side ? Math.max(8, top) : top) - below - pad - 4);
     wrap.style.setProperty("--fit-w", Math.floor(h * SEAT.W / SEAT.H) + "px");
   }
   addEventListener("resize", () => { fitBoard(); drawWall(); });
@@ -391,7 +393,7 @@
     P.tables.forEach((t) => t.sides.forEach((s) => s.forEach((i) => o.push(i))));
     return o;
   }
-  function rimSpot(s) { const st = P.seats[s], k = 23; return { x: st.x + st.ox * k, y: st.y + st.oy * k - 1, s: 0.58 }; }
+  function rimSpot(s) { const st = P.seats[s], k = 26; return { x: st.x + st.ox * k, y: st.y + st.oy * k - 1, s: 0.7 }; }
   // the win's food, pie and candle light are all laid out at the start of the show, hidden, and shown in turn
   function layDinner() {
     layers.food.innerHTML = ""; layers.centre.innerHTML = ""; layers.light.innerHTML = "";
@@ -404,7 +406,7 @@
   function showPie(anim) { layers.centre.querySelectorAll(".pie-g").forEach((g) => reveal(g, anim && "pie-in")); }
   function brighten(anim) {
     layers.light.querySelectorAll(".light-g").forEach((g) => reveal(g, anim && "glowin"));
-    layers.candles.querySelectorAll(".flame-k").forEach((n) => { n.style.transform = "scale(1.4)"; });
+    layers.candles.querySelectorAll(".candle").forEach((n) => n.classList.add("lit"));
   }
   function servedCard() {
     const p = game.puzzle, b = $("served"); b.hidden = false;
@@ -581,7 +583,7 @@
     get game() { return game; }, get plan() { return P; }, store, seatAt, unseat, undo, hint, restart, tapAt,
     // the screen point of a seat or a card (for real taps from the robot)
     where(kind, i) {
-      const sp = kind === "card" ? cardSpot(i) : { x: P.seats[i].x + P.seats[i].ox * P.cardOut, y: P.seats[i].y + P.seats[i].oy * P.cardOut };
+      const sp = kind === "card" ? cardSpot(i) : kind === "tray" ? { x: ART.TRAY.x + ART.TRAY.w * (i == null ? 0.9 : i), y: ART.TRAY.y + ART.TRAY.h / 2 } : { x: P.seats[i].x + P.seats[i].ox * P.cardOut, y: P.seats[i].y + P.seats[i].oy * P.cardOut };
       const m = board.getScreenCTM(), pt = new DOMPoint(sp.x, sp.y).matrixTransform(m);
       return { x: pt.x, y: pt.y };
     },

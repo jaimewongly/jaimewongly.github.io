@@ -12,7 +12,7 @@
     cloth: "#f6eddb", clothEdge: "#eadcbf", hem: "#d9c6a2", stitch: "#c9ad7e",
     plate: "#fcf6ea", plateRim: "#9cbf98", gold: "#d9a441", brass: "#e4b452", brassDeep: "#c99437", silver: "#dcd4c6",
     card: "#fcf4e5", ink: "#6b4429", leaf: "#7fa77a", leafDeep: "#5f8c5f", blossom: "#f6e7d0", blush: "#efb4a6",
-    curtain: "#d8958b", curtainDeep: "#c07b72", sky: "#f7d7ae", sun: "#fff1cf", hillFar: "#c4b0d3", hillNear: "#95c08a",
+    curtain: "#d8958b", curtainDeep: "#c07b72", sky: "#f7d7ae", sun: "#fff1cf", hillFar: "#bcd29c", hillNear: "#95c08a",
     frame: "#e1b45a", frameDeep: "#c08f3c", canvas: "#3f6f6a",
   };
   const r1 = (v) => Math.round(v * 10) / 10;
@@ -218,19 +218,21 @@
     return fork + knife + glass;
   }
   function candle(x, y, bright) {
-    const k = bright ? 1.35 : 1;
-    return `<g class="candle" transform="translate(${r1(x)} ${r1(y)})">` +
+    return `<g class="candle${bright ? " lit" : ""}" transform="translate(${r1(x)} ${r1(y)})">` +
       `<ellipse cx="0" cy="1" rx="10.5" ry="4.2" fill="${C.brass}" stroke="${OL}" stroke-width="1.8"/><ellipse cx="0" cy="-0.5" rx="5.2" ry="2" fill="${C.brassDeep}"/>` +
       `<path d="M-4.2 -0.5 V-19 Q0 -21 4.2 -19 V-0.5 Z" fill="#fbf3e2" stroke="${OL}" stroke-width="1.7" stroke-linejoin="round"/>` +
       `<path d="M1.6 -18.5 v6" stroke="#efe1c6" stroke-width="1.6" stroke-linecap="round"/>` +
       `<path d="M0 -20 v-2.6" stroke="${OL}" stroke-width="1.3"/>` +
-      `<g class="flame-k" style="transform:scale(${k})"><g class="flame"><path d="M0 -35 C4.6 -29 5.2 -24 0 -21.6 C-5.2 -24 -4.6 -29 0 -35 Z" fill="#f6a23e" stroke="${OL}" stroke-width="1.4" stroke-linejoin="round"/>` +
-      `<path d="M0 -30 C2.2 -27 2.4 -24.4 0 -23.2 C-2.4 -24.4 -2.2 -27 0 -30 Z" fill="#ffdb74"/><ellipse cx="0" cy="-24.6" rx="1" ry="1.5" fill="#fff6d6"/></g></g></g>`;
+      flame(1, "flame-n") + flame(1.45, "flame-b") + `</g>`;
   }
-  // the pool of candle light on the cloth at the win: two flat cream ellipses (no glow, blur or gradient)
-  function candleLight(x, y) {
-    return `<ellipse cx="${r1(x)}" cy="${r1(y + 1)}" rx="27" ry="14" fill="#fff0c4" opacity="0.7"/><ellipse cx="${r1(x)}" cy="${r1(y + 1)}" rx="17" ry="8.5" fill="#fff6dc" opacity="0.8"/>`;
+  // a flat flame standing on the wick at (0, -21.6), k times its everyday size (drawn bigger, never moved or blurred)
+  function flame(k, cls) {
+    const W = -21.6, p = (x, y) => `${r1(x * k)} ${r1(W + (y - W) * k)}`;
+    return `<g class="${cls}"><g class="flame"><path d="M${p(0, -35)} C${p(4.6, -29)} ${p(5.2, -24)} ${p(0, -21.6)} C${p(-5.2, -24)} ${p(-4.6, -29)} ${p(0, -35)} Z" fill="#f6a23e" stroke="${OL}" stroke-width="1.4" stroke-linejoin="round"/>` +
+      `<path d="M${p(0, -30)} C${p(2.2, -27)} ${p(2.4, -24.4)} ${p(0, -23.2)} C${p(-2.4, -24.4)} ${p(-2.2, -27)} ${p(0, -30)} Z" fill="#ffdb74"/><ellipse cx="0" cy="${p(0, -24.6).split(" ")[1]}" rx="${r1(k)}" ry="${r1(1.5 * k)}" fill="#fff6d6"/></g></g>`;
   }
+  // the win's candle light: no pool or glow (house rule); the candles' bigger flames are the light
+  function candleLight() { return ""; }
   function greenery(x, y, r, seed) {
     // a ring of leaves and little blossoms round the pie stand
     const g = rng(seed);
@@ -261,7 +263,9 @@
       `<path d="M${x - 7} ${y + 1} l2.5 -1.5 M${x + 6} ${y + 3} l-2 -2 M${x} ${y - 8} v3" stroke="#a35f28" stroke-width="1.6" stroke-linecap="round"/></g>`;
   }
   function steam(x, y) {
-    return `<g class="steam">` + [-8, 0, 8].map((dx, i) => `<path class="puff" style="animation-delay:${i * 0.45}s" d="M${x + dx} ${y} c-5 -6 5 -9 0 -15 c-5 -6 5 -9 0 -15" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round"/>`).join("") + `</g>`;
+    // three short wisps rising from the pie's vents, outlined like everything else, kept over the pie
+    return `<g class="steam">` + [-6, 0, 6].map((dx, i) => { const d = `M${x + dx} ${y + 8} c-3.5 -4 3.5 -6 0 -10 c-3.5 -4 3.5 -5 0 -8`;
+      return `<g class="puff" style="animation-delay:${i * 0.5}s"><path d="${d}" fill="none" stroke="${OL}" stroke-width="4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fffaf0" stroke-width="2" stroke-linecap="round"/></g>`; }).join("") + `</g>`;
   }
   // dinner on a plate: five dishes, chosen by seat
   function dish(x, y, kind) {
@@ -271,17 +275,21 @@
         `<ellipse cx="${x - 4}" cy="${y - 2}" rx="6.5" ry="5" fill="#8cc16b" ${o}/><ellipse cx="${x + 4}" cy="${y - 3}" rx="5.5" ry="4.6" fill="#6fae58" ${o}/><ellipse cx="${x + 1}" cy="${y + 4}" rx="6" ry="4.4" fill="#9bcb77" ${o}/>` +
         `<circle cx="${x - 3}" cy="${y + 4}" r="2.8" fill="#e8624f" ${o}/><circle cx="${x + 5}" cy="${y + 2}" r="2.5" fill="#e8624f" ${o}/><circle cx="${x + 1}" cy="${y - 5}" r="1.6" fill="#f5d24a"/></g>`;
       case 1: return `<g class="dish">` +   // a nest of pasta with basil
-        `<circle cx="${x}" cy="${y}" r="9" fill="#f2cd78" ${o}/><path d="M${x - 6} ${y - 2} q3 -4 6 0 t6 0 M${x - 6} ${y + 3} q3 -4 6 0 t6 0" fill="none" stroke="#d9a447" stroke-width="1.4"/>` +
-        `<circle cx="${x + 1}" cy="${y - 1}" r="2.6" fill="#d9553f" ${o}/><ellipse cx="${x + 5}" cy="${y - 5}" rx="2.6" ry="1.5" fill="#5f9e4f"/></g>`;
+        `<circle cx="${x}" cy="${y}" r="9.5" fill="#f2cd78" ${o}/>` +
+        `<path d="M${x} ${y} m-1.5 0 a1.5 1.5 0 1 1 3 0 a3.5 3.5 0 1 1 -6.5 0 a5.5 5.5 0 1 1 10.5 0 a7.5 7.5 0 1 1 -14 0.5" fill="none" stroke="#d29a3c" stroke-width="1.5" stroke-linecap="round"/>` +
+        `<circle cx="${x - 2}" cy="${y - 3}" r="2" fill="#d9553f" ${o}/><circle cx="${x + 3}" cy="${y + 2.5}" r="1.8" fill="#d9553f" ${o}/><ellipse cx="${x + 5}" cy="${y - 5}" rx="2.8" ry="1.6" fill="#5f9e4f" ${o} transform="rotate(-25 ${x + 5} ${y - 5})"/></g>`;
       case 2: return `<g class="dish">` +   // roast potatoes and green beans
         `<ellipse cx="${x - 4}" cy="${y - 3}" rx="4.4" ry="3.6" fill="#e6b45c" ${o}/><ellipse cx="${x + 3}" cy="${y - 4}" rx="4" ry="3.4" fill="#ecc06c" ${o}/><ellipse cx="${x - 1}" cy="${y + 3}" rx="4.2" ry="3.4" fill="#e2ab52" ${o}/>` +
         `<path d="M${x + 3} ${y + 1} l6 4 M${x + 2} ${y + 4} l6 3.5 M${x + 4} ${y - 1} l5 4" stroke="${OL}" stroke-width="3.2" stroke-linecap="round"/><path d="M${x + 3} ${y + 1} l6 4 M${x + 2} ${y + 4} l6 3.5 M${x + 4} ${y - 1} l5 4" stroke="#79b15a" stroke-width="1.8" stroke-linecap="round"/></g>`;
       case 3: return `<g class="dish">` +   // a slice of vegetable quiche with a sprig
-        `<path d="M${x - 8} ${y + 6} L${x} ${y - 9} L${x + 8} ${y + 6} Z" fill="#f4d27c" stroke="${OL}" stroke-width="1.3" stroke-linejoin="round"/><path d="M${x - 8} ${y + 6} L${x + 8} ${y + 6}" stroke="#c98a3e" stroke-width="2.6"/>` +
-        `<circle cx="${x - 1}" cy="${y + 1}" r="1.6" fill="#6fae58"/><circle cx="${x + 2.4}" cy="${y - 2.5}" r="1.4" fill="#e8624f"/><ellipse cx="${x + 7}" cy="${y - 4}" rx="2.6" ry="1.4" fill="#5f9e4f" transform="rotate(-30 ${x + 7} ${y - 4})"/></g>`;
+        `<path d="M${x} ${y - 9} L${x - 8.5} ${y + 5} Q${x} ${y + 9.5} ${x + 8.5} ${y + 5} Z" fill="#c98a3e" stroke="${OL}" stroke-width="1.3" stroke-linejoin="round"/>` +
+        `<path d="M${x} ${y - 6} L${x - 6.2} ${y + 3.6} Q${x} ${y + 6.4} ${x + 6.2} ${y + 3.6} Z" fill="#f6dc8a"/>` +
+        `<circle cx="${x - 1.6}" cy="${y + 1}" r="1.4" fill="#6fae58"/><circle cx="${x + 2}" cy="${y - 1.5}" r="1.3" fill="#6fae58"/><circle cx="${x + 1}" cy="${y + 3}" r="1.1" fill="#e9b94a"/>` +
+        `<ellipse cx="${x + 8}" cy="${y - 5}" rx="2.8" ry="1.5" fill="#5f9e4f" ${o} transform="rotate(-30 ${x + 8} ${y - 5})"/></g>`;
       default: return `<g class="dish">` +   // a bowl of tomato soup with a swirl of cream
         `<circle cx="${x}" cy="${y}" r="10" fill="${C.plate}" ${o}/><circle cx="${x}" cy="${y}" r="7.6" fill="#e5794f" ${o}/>` +
-        `<path d="M${x - 3} ${y} c0 -3 5 -3 5 0 c0 2 -3 3 -4 1" fill="none" stroke="#fbeedd" stroke-width="1.5" stroke-linecap="round"/><circle cx="${x + 3.5}" cy="${y + 3}" r="1.3" fill="#6fae58"/></g>`;
+        `<path d="M${x - 3} ${y} c0 -3 5 -3 5 0 c0 2 -3 3 -4 1" fill="none" stroke="#fbeedd" stroke-width="1.5" stroke-linecap="round"/><circle cx="${x + 3.5}" cy="${y + 3}" r="1.3" fill="#6fae58"/>` +
+        `<path d="M${x + 8} ${y + 8} l5 5" stroke="${OL}" stroke-width="3.6" stroke-linecap="round"/><path d="M${x + 8} ${y + 8} l5 5" stroke="#d9dde0" stroke-width="1.8" stroke-linecap="round"/></g>`;
     }
   }
 
@@ -290,7 +298,7 @@
   // a place card on its little brass stand, centred on (0, 0). photo: a data URL of the friend's portrait or null
   function card(id, name, photo, uid) {
     const w = CARD_W, h = CARD_H, top = -h / 2 - 3, py = top + 16;
-    const fs = Math.min(11.5, 37 / Math.max(1, name.length * 0.5));
+    const fs = Math.min(11.5, 74 / Math.max(1, name.length)), fit = name.length * fs * 0.5 > 30 ? ` textLength="30" lengthAdjust="spacingAndGlyphs"` : "";
     const face = photo
       ? `<clipPath id="pc-${uid}"><circle cx="0" cy="${py}" r="12"/></clipPath><image href="${photo}" x="-12" y="${py - 12}" width="24" height="24" preserveAspectRatio="xMidYMid slice" clip-path="url(#pc-${uid})"/>`
       : `<text x="0" y="${py + 5}" text-anchor="middle" class="pc-name" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-weight="700" font-size="14" fill="${C.ink}">${name[0]}</text>`;
@@ -301,7 +309,7 @@
       `<rect x="${-w / 2 + 2.6}" y="${top + 2.6}" width="${w - 5.2}" height="${h - 5.2}" rx="1.8" fill="none" stroke="${C.gold}" stroke-width="1.1"/>` +
       `<circle cx="0" cy="${py}" r="13" fill="#f3dfb8"/>` + face +
       `<circle cx="0" cy="${py}" r="13" fill="none" stroke="${C.gold}" stroke-width="1.6"/>` +
-      `<text x="0" y="${top + h - 7.5}" text-anchor="middle" class="pc-name" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-weight="700" font-size="${r1(fs)}" fill="${C.ink}">${name}</text>`;
+      `<text x="0" y="${top + h - 7.5}" text-anchor="middle" class="pc-name" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-weight="700" font-size="${r1(fs)}"${fit} fill="${C.ink}">${name}</text>`;
   }
 
   /* ---------- the sideboard where the cards wait ---------- */

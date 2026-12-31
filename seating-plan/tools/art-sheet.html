@@ -48,7 +48,7 @@
     for (let f = 0; f < p.n; f++) {
       const id = p.ids[f], name = SEAT.NAME[id], st = P.seats[p.sol[f]];
       if (f < seated || win) {
-        if (win) { const k = 17 + 6; s += `<g transform="translate(${st.x + st.ox * k} ${st.y + st.oy * k}) scale(0.58)">${ART.card(id, name, PHOTOS.get(id), uid++)}</g>`; }
+        if (win) { const k = 26; s += `<g transform="translate(${st.x + st.ox * k} ${st.y + st.oy * k - 1}) scale(0.7)">${ART.card(id, name, PHOTOS.get(id), uid++)}</g>`; }
         else s += `<g transform="translate(${st.x} ${st.y - 2})">${ART.card(id, name, PHOTOS.get(id), uid++)}</g>`;
       } else tray.push(f);
     }
