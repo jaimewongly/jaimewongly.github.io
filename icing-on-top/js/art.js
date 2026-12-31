@@ -233,6 +233,7 @@ window.ART = (function () {
   // gateaux under a dome, the pendant lamp on its rod, and the brass rail the order card is clipped to
   function room(W, h, railX) {
     const S = shop();
+    if (S.style === "walnut") return roomWalnut(W, h, railX);
     let s = `<rect x="-20" y="-20" width="${W + 40}" height="${h + 20}" fill="${S.wall}"/>`;
     for (let r = 0; r < 4; r++) { const y = 20 + r * 30; s += line(`M-10 ${y}H${W + 10}`, S.block, 1.6); for (let x = (r % 2) * 44 + 20; x < W; x += 88) s += line(`M${x} ${y}V${y + 30}`, S.block, 1.6); }
     s += `<path d="M-10 ${h - 64}H${W + 10}" stroke="${S.block}" stroke-width="1.6"/>`;
@@ -259,6 +260,56 @@ window.ART = (function () {
       [x0 + 6, x1 - 6].forEach((x) => { s += `<circle cx="${x}" cy="${y}" r="5.2" fill="${S.brassD}" stroke="${OL}" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="1.8" fill="${S.brassL}"/>`; }); }
     return s;
   }
+  // the brass rail for the order card: a rod on two round brackets
+  function rail(railX) {
+    const S = shop(), [x0, x1, y] = railX;
+    let s = `<rect x="${x0}" y="${y - 2.5}" width="${x1 - x0}" height="5" rx="2.5" fill="${S.brass}" stroke="${OL}" stroke-width="1.6"/>` + line(`M${x0 + 4} ${y - 1}H${x1 - 4}`, S.brassL, 1.2);
+    [x0 + 6, x1 - 6].forEach((x) => { s += `<circle cx="${x}" cy="${y}" r="5.2" fill="${S.brassD}" stroke="${OL}" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="1.8" fill="${S.brassL}"/>`; });
+    return s;
+  }
+  // a raised wood panel: the frame, its shadow line, an inner bead and a few soft grain lines
+  function wpanel(C, x, y, w, h, seed) {
+    const p = (d) => `M${x + d} ${y + d}H${x + w - d}V${y + h - d}H${x + d}Z`, r = rnd(seed);
+    let s = `<path d="${p(0)}" fill="${C.panel}" stroke="${C.rail}" stroke-width="3.4" stroke-linejoin="round"/><path d="${p(0)}" fill="none" stroke="${C.shade}" stroke-width="1.3" transform="translate(1.6 1.6)"/>`;
+    if (C.grain) for (let i = 0; i < 3; i++) { const gx = x + 12 + r() * (w - 24); s += line(`M${f2(gx)} ${y + 8}q${f2(4 - r() * 8)} ${f2((h - 16) / 2)} 0 ${f2(h - 16)}`, C.grain, 1.1); }
+    return s + `<path d="${p(6)}" fill="none" stroke="${C.bead}" stroke-width="1.4" stroke-linejoin="round"/>`;
+  }
+  // the walnut-and-ivory room (shop round 2, option 2): an ivory cornice, ivory raised panelling up high, a rich walnut
+  // wainscot under an ivory chair rail, the arched window in a walnut frame, the shelf of petits gateaux under their
+  // dome on brass brackets, the pendant lamp on its rod from a ceiling rose, and the brass rail for the order card
+  function roomWalnut(W, h, railX) {
+    const S = shop(), C = S.walnut, U = S.ivory, rl = h - 62;
+    let s = `<rect x="-20" y="-20" width="${W + 40}" height="${h + 20}" fill="${U.base}"/>`;
+    // the ivory panelling up high
+    [[-34, 50], [132, 74], [212, 74], [292, 92]].forEach(([x, w], i) => { s += wpanel(U, x, 24, w, rl - 32, 11 + i); });
+    // the morning sun falling through the window, very soft
+    s += `<path d="M122 40L176 40L252 ${h}L162 ${h}Z" fill="${S.sun}" opacity="0.32"/>`;
+    // the walnut wainscot under the chair rail
+    s += `<rect x="-10" y="${rl}" width="${W + 20}" height="${h - rl + 10}" fill="${C.base}"/>`;
+    [[-26, 40], [132, 74], [212, 74], [292, 92], [390, 40]].forEach(([x, w], i) => { s += wpanel(C, x, rl + 14, w, h - rl - 12, 31 + i); });
+    s += `<rect x="-10" y="${rl}" width="${W + 20}" height="8" fill="${S.trim}" stroke="${OL}" stroke-width="1.5"/>` + line(`M-10 ${rl + 11}H${W + 10}`, C.shade, 1.6);
+    // the ivory cornice along the ceiling, with a fine dentil line
+    s += `<rect x="-10" y="-10" width="${W + 20}" height="22" fill="${S.trim}" stroke="${OL}" stroke-width="1.8"/>` + line(`M-10 6H${W + 10}`, S.trimD, 1.2) + `<rect x="-10" y="12" width="${W + 20}" height="3" fill="${S.trimD}"/>`;
+    for (let x = 4; x < W; x += 12) s += `<rect x="${x}" y="7.5" width="6" height="3.5" fill="${S.trimD}" opacity="0.7"/>`;
+    // the tall arched window in its walnut frame, the name lettered in brass
+    const top = 40, win = `M22 ${h - 4}V${top + 40}Q22 ${top} 72 ${top}Q122 ${top} 122 ${top + 40}V${h - 4}Z`;
+    s += `<path d="${win}" fill="${S.glass}" stroke="${OL}" stroke-width="2.4"/>`;
+    s += `<path d="M26 ${h - 4}V${h - 42}Q40 ${h - 56} 56 ${h - 48}Q72 ${h - 60} 90 ${h - 50}Q106 ${h - 56} 118 ${h - 46}V${h - 4}Z" fill="${S.leaf}"/><path d="M26 ${h - 4}V${h - 28}Q50 ${h - 38} 72 ${h - 30}Q96 ${h - 38} 118 ${h - 28}V${h - 4}Z" fill="${S.leafD}"/>`;
+    s += `<circle cx="100" cy="${top + 26}" r="10" fill="${S.sunDisc}"/>`;
+    s += line(`M72 ${top + 2}V${h - 4}M22 ${top + 84}H122`, S.frame, 3.5) + `<path d="${win}" fill="none" stroke="${S.frame}" stroke-width="5"/>`;
+    s += `<path d="M19 ${h - 4}V${top + 40}Q19 ${top - 3} 72 ${top - 3}Q125 ${top - 3} 125 ${top + 40}V${h - 4}" fill="none" stroke="${OL}" stroke-width="2"/><path d="M25 ${h - 4}V${top + 40}Q25 ${top + 3} 72 ${top + 3}Q119 ${top + 3} 119 ${top + 40}V${h - 4}" fill="none" stroke="${OL}" stroke-width="1.4"/>`;
+    s += `<text x="72" y="${top + 52}" text-anchor="middle" class="win-name">Pudding</text><text x="72" y="${top + 69}" text-anchor="middle" class="win-name sm">&amp; Co.</text>`;
+    s += `<rect x="14" y="${h - 8}" width="116" height="9" rx="3" fill="${S.shelf}" stroke="${OL}" stroke-width="2"/>`;
+    // the shelf of petits gateaux under a glass dome, on two brass brackets
+    const sy = 104;
+    s += line(`M152 ${sy + 8}l8 10M268 ${sy + 8}l-8 10`, S.brass, 2.4) + `<rect x="140" y="${sy}" width="140" height="8" rx="3" fill="${S.shelf}" stroke="${OL}" stroke-width="2"/>` + miniCakes(sy);
+    // the pendant lamp, on a brass rod from a ceiling rose in the cornice
+    const lx = 210;
+    s += `<path d="M${lx - 10} 12h20v3a10 5 0 0 1 -20 0z" fill="${S.brass}" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/>` + line(`M${lx} 18V30`, OL, 4) + line(`M${lx} 18V30`, S.brass, 2);
+    s += shape(`M${lx - 14} 45Q${lx - 14} 30 ${lx} 30Q${lx + 14} 30 ${lx + 14} 45Z`, S.brass, 1.8) + `<circle cx="${lx}" cy="47" r="4" fill="#fff0c0" stroke="${OL}" stroke-width="1.2"/>` + line(`M${lx - 10} 42q2 -7 8 -9`, S.brassL, 1.6);
+    if (railX) s += rail(railX);
+    return s;
+  }
   function miniCakes(y) {
     const S = shop(), mini = (x, top, side, hi, deco) => shape(`M${x - 13} ${y}V${y - 10}A13 4 0 0 1 ${x + 13} ${y - 10}V${y}Z`, side, 1.5) + `<ellipse cx="${x}" cy="${y - 10}" rx="13" ry="4" fill="${top}" stroke="${OL}" stroke-width="1.5"/>` + line(`M${x - 9} ${y - 6}V${y - 2}`, hi, 2) + deco;
     return mini(162, "#ef9330", "#e5852b", "#f6b866", `<circle cx="166" cy="${y - 11}" r="2.2" fill="#f5c842" stroke="${OL}" stroke-width="1"/>`) +
@@ -270,10 +321,13 @@ window.ART = (function () {
   function counter(W, H, y0) {
     const S = shop();
     let s = `<rect x="-20" y="${y0}" width="${W + 40}" height="${H - y0 + 20}" fill="${S.stoneL}"/><rect x="-20" y="${y0 - 4}" width="${W + 40}" height="6" fill="${S.wood}" stroke="${OL}" stroke-width="1.8"/>`;
+    const head = s, clip = nid("ct"); s = "";   // the veins stay on the slab: clipped below its top edge
     // a tapered vein: a filled ribbon along a wandering path, wide in the middle, fine at both ends
+    const VP = {};   // each vein's path, by seed, so the gold veins can branch from it
     const vein = (seed, x, y, ang, len, w, col, branch) => {
       const r = rnd(seed), P = [[x, y]]; let a = ang;
       for (let i = 0; i < 9; i++) { a += (r() - 0.5) * 0.42; const l = P[i]; P.push([l[0] + Math.cos(a) * len / 9, l[1] + Math.sin(a) * len / 9]); }
+      VP[seed] = P;
       const L = [], R = [];
       P.forEach((q, i) => { const n = P[Math.min(i + 1, 9)], m = P[Math.max(i - 1, 0)], dx = n[0] - m[0], dy = n[1] - m[1], d = Math.hypot(dx, dy) || 1, t = Math.sin((i / 9) * Math.PI) * w * (0.6 + 0.4 * r()) + 0.25;
         L.push([q[0] - (dy / d) * t, q[1] + (dx / d) * t]); R.push([q[0] + (dy / d) * t, q[1] - (dx / d) * t]); });
@@ -288,8 +342,15 @@ window.ART = (function () {
     s += vein(5, 236, y0 + 2, 0.62, 220, 2, S.veinD);
     s += vein(9, -10, H - 46, -0.16, 190, 5, S.vein, [[4, -0.8, 70, 2, S.vein]]);
 
-    s += vein(17, 40, y0 + 60, 0.42, 150, 1, S.veinGold);
-    s += vein(19, 250, y0 + 120, -0.35, 130, 0.9, S.veinGold);
+    // gold (Jaime: "we just can't have enough of it"): every gold vein starts ON a soft vein (or an edge) and runs
+    // long enough to leave the slab, so none floats on its own. A few fine gold threads branch off those again.
+    const gold = (seed, from, i, da, len, w) => { const P = VP[from], a = Math.atan2(P[i + 1][1] - P[i][1], P[i + 1][0] - P[i][0]); return vein(seed, P[i][0], P[i][1], a + da, len, w, S.veinGold); };
+    s += vein(41, -20, y0 + 96, 0.06, 470, 0.8, S.veinGold);   // edge to edge across the whole slab
+    s += gold(43, 41, 4, 0.55, 320, 0.55);
+    s += gold(47, 3, 2, 0.6, 330, 0.75) + gold(49, 3, 6, -0.25, 320, 0.6);
+    s += gold(51, 5, 1, -0.35, 320, 0.7) + gold(53, 5, 5, 0.45, 320, 0.55);
+    s += gold(55, 9, 3, -0.35, 340, 0.65) + gold(59, 47, 5, -0.5, 340, 0.45);
+    s = head + `<clipPath id="${clip}"><rect x="-20" y="${y0 + 2}" width="${W + 40}" height="${H - y0}"/></clipPath><g clip-path="url(#${clip})">${s}</g>`;
     // the marble slab's front edge
     s += `<rect x="-20" y="${H - 9}" width="${W + 40}" height="20" fill="${S.stoneEdge}"/>` + line(`M-20 ${H - 9}H${W + 20}`, OL, 1.8);
     return s;
@@ -298,7 +359,7 @@ window.ART = (function () {
   function orderCard(p, list, w = 84, h = 104) {
     const S = shop(), F = flav(p), r = 25, k = r / 104;
     let s = `<rect x="${-w / 2}" y="3" width="${w}" height="${h}" rx="8" fill="#00000022"/><rect x="${-w / 2}" y="0" width="${w}" height="${h}" rx="8" fill="${S.card}" stroke="${OL}" stroke-width="2.2"/>`;
-    s += `<rect x="${-w / 2 + 4}" y="4" width="${w - 8}" height="${h - 8}" rx="6" fill="none" stroke="${S.accent}" stroke-width="1.6"/>`;
+    s += `<rect x="${-w / 2 + 4}" y="4" width="${w - 8}" height="${h - 8}" rx="6" fill="none" stroke="${S.cardLine || S.accent}" stroke-width="1.6"/>`;
     s += `<g transform="translate(0 41) scale(${f2(k)})">${cakeTop(p, list, { edge: 4.5 })}</g>`;
     s += `<text y="${h - 22}" text-anchor="middle" class="oc-t">${F.lines[0].replace("&", "&amp;")}</text><text y="${h - 10}" text-anchor="middle" class="oc-t">${F.lines[1].replace("&", "&amp;")}</text>`;
     // the clip: a little brass bulldog clip over the card's top edge
@@ -309,6 +370,7 @@ window.ART = (function () {
   /* ---------- the page behind the game: the same shop, a butter valance and an oak floor ---------- */
   function backdrop(w, h) {
     const S = shop();
+    if (S.style === "walnut") return backdropWalnut(w, h);
     let s = `<rect width="${w}" height="${h}" fill="${S.wall}"/>`;
     for (let y = 40, r = 0; y < h; y += 44, r++) { s += line(`M0 ${y}H${w}`, S.block, 1.6); for (let x = (r % 2) * 60 + 30; x < w; x += 120) s += line(`M${x} ${y}V${y + 44}`, S.block, 1.6); }
     const fy = h - Math.min(90, Math.max(50, h * 0.08));
@@ -319,10 +381,28 @@ window.ART = (function () {
     for (let i = 0; i < n; i++) s += `<path d="M${i * 39} 12H${(i + 1) * 39}V18Q${i * 39 + 19.5} 38 ${i * 39} 18Z" fill="${S.valance}" stroke="${OL}" stroke-width="1.8"/>`;
     return s + line(`M0 12H${w}`, OL, 2);
   }
+  // the walnut shop's page: the ivory wall, an ivory chair rail over a walnut wainscot, a honey-oak herringbone floor,
+  // and the ivory valance on its brass rod
+  function backdropWalnut(w, h) {
+    const S = shop(), C = S.walnut, [c1, c2, c3, ln] = S.floor;
+    const fy = h - Math.min(90, Math.max(50, h * 0.08)), wy = fy - Math.min(150, Math.max(70, h * 0.13));
+    let s = `<rect width="${w}" height="${h}" fill="${S.wall}"/><rect x="0" y="${f2(wy)}" width="${w}" height="${f2(fy - wy)}" fill="${C.base}"/>`;
+    const pw = 120, ph = fy - wy - 26;
+    for (let x = 10; x < w; x += pw + 10) s += wpanel(C, x, +f2(wy + 16), pw, +f2(ph), 70 + x);
+    s += `<rect x="-2" y="${f2(wy)}" width="${w + 4}" height="8" fill="${S.trim}" stroke="${OL}" stroke-width="1.6"/>`;
+    s += `<clipPath id="bf-clip"><rect x="0" y="${f2(fy)}" width="${w}" height="${f2(h - fy)}"/></clipPath><g clip-path="url(#bf-clip)"><rect x="0" y="${f2(fy)}" width="${w}" height="${f2(h - fy)}" fill="${c1}"/>`;
+    const cw = 24, ch = 12, cols = [c1, c2, c3];
+    for (let k = 0; k * cw < w + cw; k++) { const x = k * cw, sl = k % 2 ? -cw * 0.5 : cw * 0.5; for (let j = -3; fy + j * ch < h + ch * 2; j++) { const y = fy + j * ch + (k % 2 ? ch / 2 + cw * 0.5 : 0); s += `<path d="M${x} ${f2(y)}L${x + cw} ${f2(y - sl)}V${f2(y - sl + ch)}L${x} ${f2(y + ch)}Z" fill="${cols[(j + k * 2 + 9) % 3]}" stroke="${ln}" stroke-width="1.3" stroke-linejoin="round"/>`; } }
+    s += `</g><rect x="0" y="${f2(fy)}" width="${w}" height="5" fill="${ln}"/>` + line(`M0 ${f2(fy)}H${w}`, OL, 1.8);
+    s += `<rect width="${w}" height="12" fill="${S.brass}"/>`;
+    const n = Math.ceil(w / 39);
+    for (let i = 0; i < n; i++) s += `<path d="M${i * 39} 12H${(i + 1) * 39}V18Q${i * 39 + 19.5} 38 ${i * 39} 18Z" fill="${S.valance}" stroke="${OL}" stroke-width="1.8"/>`;
+    return s + line(`M0 12H${w}`, OL, 2);
+  }
   // the little rosette on the title plate: butter petals, a brass middle
   function ornament() {
     let s = `<svg viewBox="0 0 34 34">`;
-    for (let i = 0; i < 6; i++) s += `<path transform="translate(17 18) rotate(${i * 60})" d="M2 0C4.75 5.4 10.25 4.5 13 0C10.25 -4.5 4.75 -5.4 2 0Z" fill="${shop().accent}" stroke="${OL}" stroke-width="1.8"/>`;
+    for (let i = 0; i < 6; i++) s += `<path transform="translate(17 18) rotate(${i * 60})" d="M2 0C4.75 5.4 10.25 4.5 13 0C10.25 -4.5 4.75 -5.4 2 0Z" fill="${shop().orn || shop().accent}" stroke="${OL}" stroke-width="1.8"/>`;
     return s + `<circle cx="17" cy="18" r="4.4" fill="${shop().brass}" stroke="${OL}" stroke-width="1.8"/></svg>`;
   }
 

@@ -133,7 +133,7 @@ button { cursor: pointer; }
 }
 .tool:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
 .tool:disabled { cursor: default; background: #ddd0c8; color: #8b7d6e; border-color: #8f7a62; box-shadow: 0 3px 0 #8f6f5a; }
-.tool.primary { background: var(--accent); color: var(--accent-text); box-shadow: 0 3px 0 var(--accent-ledge); font-weight: 600; }
+.tool.primary { background: var(--primary, var(--accent)); color: var(--primary-text, var(--accent-text)); box-shadow: 0 3px 0 var(--primary-ledge, var(--accent-ledge)); font-weight: 600; }
 .tool .hi { width: 20px; height: 20px; }
 
 /* ---------- pop-ups ---------- */
