@@ -67,9 +67,8 @@ dialog#how .hs-sw { display: flex; margin: 8px auto 4px; }
 
 /* the counter: Pudding, his speech bubble and the customer's closed box */
 .counter { display: flex; align-items: flex-end; gap: 6px; padding: 0 10px; height: 84px; flex: none;
-  /* glow-up (2026-12-25): the chocolate shop's shelf behind the counter, jars and truffle boxes peeking out under the bubble */
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='30' viewBox='0 0 300 30'%3E%3Crect x='92' y='8' width='22' height='19' rx='5' fill='%23f3f6ee' stroke='%237a4e32' stroke-width='1.8'/%3E%3Ccircle cx='98.5' cy='21' r='3.6' fill='%235e3624'/%3E%3Ccircle cx='107' cy='21.5' r='3.6' fill='%23b97c4b'/%3E%3Ccircle cx='103' cy='15.5' r='3.4' fill='%23fbf0d9' stroke='%23d9c59f' stroke-width='1'/%3E%3Crect x='90' y='4.5' width='26' height='5' rx='2' fill='%23d9443c' stroke='%237a4e32' stroke-width='1.8'/%3E%3Cpath d='M95.5 11.5 V17' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round'/%3E%3Crect x='122' y='13' width='26' height='14' rx='3' fill='%23f2a7b4' stroke='%237a4e32' stroke-width='1.8'/%3E%3Crect x='132' y='13' width='6' height='14' fill='%23fffaf3' stroke='%237a4e32' stroke-width='1.4'/%3E%3Cpath d='M135 13 C130 7 125 9 129 12.5 Z M135 13 C140 7 145 9 141 12.5 Z' fill='%23fffaf3' stroke='%237a4e32' stroke-width='1.4' stroke-linejoin='round'/%3E%3Crect x='156' y='5' width='17' height='22' rx='4' fill='%23f3f6ee' stroke='%237a4e32' stroke-width='1.8'/%3E%3Crect x='159' y='16' width='5' height='5' rx='1.5' fill='%23f2b552' stroke='%237a4e32' stroke-width='0.9'/%3E%3Crect x='165' y='19' width='5' height='5' rx='1.5' fill='%23f2b552' stroke='%237a4e32' stroke-width='0.9'/%3E%3Crect x='161' y='22' width='5' height='4' rx='1.5' fill='%23b97c4b' stroke='%237a4e32' stroke-width='0.9'/%3E%3Crect x='154.5' y='2' width='20' height='4.5' rx='2' fill='%238fbf6a' stroke='%237a4e32' stroke-width='1.8'/%3E%3Cpath d='M159.5 9 V14' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M182 27 H204 M193 27 V23' stroke='%237a4e32' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M181 23 H205' stroke='%237a4e32' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M183 22 C183 10 203 10 203 22 Z' fill='%23eef4f2' stroke='%237a4e32' stroke-width='1.6'/%3E%3Ccircle cx='193' cy='9.8' r='1.8' fill='%23eef4f2' stroke='%237a4e32' stroke-width='1.3'/%3E%3Ccircle cx='193' cy='18' r='4.5' fill='%235e3624'/%3E%3Cpath d='M190 15.5 L193 14 L196 15.5 L194.5 17 Z' fill='%23f4c443'/%3E%3Cpath d='M186.5 19 C186.5 16 188 14 190 13' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round'/%3E%3Crect x='212' y='16' width='22' height='11' rx='2' fill='%23c98d55' stroke='%237a4e32' stroke-width='1.8'/%3E%3Crect x='215' y='8' width='16' height='9' rx='2' fill='%23e9a24e' stroke='%237a4e32' stroke-width='1.8'/%3E%3Cpath d='M223 8 V17 M223 16 V27' stroke='%23e0574b' stroke-width='2'/%3E%3C/svg%3E") bottom 8px center / 180px 18px no-repeat,
-    linear-gradient(#f0c690, #f0c690) bottom 5.5px left 11px / calc(100% - 22px) 2px no-repeat,
+  /* glow-up (2026-12-25): the chocolate shop's shelf behind the counter (its little jars and boxes came off 2026-12-31, Jaime: not needed) */
+  background: linear-gradient(#f0c690, #f0c690) bottom 5.5px left 11px / calc(100% - 22px) 2px no-repeat,
     linear-gradient(#c98d55, #c98d55) bottom 1.5px left 11px / calc(100% - 22px) 6px no-repeat,
     linear-gradient(#7a4e32, #7a4e32) bottom 0 left 9px / calc(100% - 18px) 10px no-repeat; }
 .host { border: 0; background: none; padding: 0 0 7px; height: 80px; width: 72px; flex: none; display: flex; justify-content: center; align-items: flex-end; }
@@ -78,7 +77,6 @@ dialog#how .hs-sw { display: flex; margin: 8px auto 4px; }
 .host.hop img { animation: hop 0.5s ease-out; }
 @keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-9px); } }
 .bubble { position: relative; flex: 1; align-self: center; margin: 0 0 0 6px; background: var(--paper); border: 2.5px solid var(--ink); border-radius: 14px; padding: 5px 9px; font-size: 13px; line-height: 1.2; min-height: 36px; max-height: 56px; display: flex; align-items: center;
-  align-self: flex-start; margin-top: 2px;   /* up top, so the jars and boxes on the shelf show underneath (Jaime 12-31) */
   /* too many words are trimmed at the bubble's edge, but not the tail on its left ("overflow: hidden" used to cut the tail off as well) */
   clip-path: inset(-4px -4px -4px -12px); }
 .bubble:before { content: ""; position: absolute; left: -9px; bottom: 8px; border: 8px solid transparent; border-right-color: var(--ink); border-left: 0; }
@@ -284,5 +282,43 @@ dialog#how .btn { width: 100%; }
 .row.cur button.slot.over .cup, .row.cur button.slot.over .cupf { transform: translateX(-50%) scale(1.12); }
 button.slot.lifted .tr { opacity: 0.3; }
 
-/* a narrow phone: a smaller closed box and bubble text, so the bubble stays two lines and the shelf shows under it */
+/* a narrow phone: a smaller closed box and bubble text, so the bubble stays two lines */
 @media (max-width: 360px) { #app .bubble { font-size: 11.5px; padding: 4px 7px; margin-left: 4px; } .counter { gap: 4px; } .secret svg { width: 78px; height: 39px; } }
+
+/* small phones held upright (2026-12-31, Jaime: "on the smallest phones the box is cramped"). The nine rows squeezed
+   to 15px on a 320x568 iPhone SE and the chocolates piled onto each other. Everything above and below the box gets
+   more compact so the rows keep their height: a one-line title plate (the tagline steps aside), shorter size tabs,
+   a lower shelf, a smaller tray and buttons. Taller phones and the iPad are untouched. */
+@media (max-width: 699px) and (max-height: 700px) and (orientation: portrait) {
+  #app { padding-top: max(8px, calc(env(safe-area-inset-top) + min(14px, env(safe-area-inset-top) * 100))); padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+  .hf { padding-bottom: 2px; }
+  .hf .hf-tag { display: none; }
+  .hf .hf-name { white-space: nowrap; font-size: 21px; }
+  .hf .hf-plate { padding: 5px 12px 6px; border-radius: 15px; }
+  .hf .hf-btn { width: 38px; height: 38px; } .hf .hf-btn svg { width: 21px; height: 21px; } .hf .hf-btn .hi-arcade { width: 22px; height: 22px; }
+  .hf .hf-orn { left: -10px; top: -11px; width: 24px; height: 24px; }
+  .tabs { padding: 4px 10px 5px; } .tab { height: 32px; }
+  .counter { height: 62px; } .host { height: 60px; width: 56px; padding-bottom: 6px; } .host img { max-height: 52px; max-width: 58px; }
+  #app .bubble { font-size: 12px; line-height: 1.15; max-height: 50px; padding-top: 3px; padding-bottom: 3px; }
+  .secret svg { width: 80px; height: 40px; }
+  .board { margin-top: 10px; padding: 5px 7px; } .board::before { top: -9px; }
+  .legend { height: 20px; }
+  .tray { margin-top: 3px; min-height: 54px; --smax: 50px; } .pick { height: 52px; }
+  .acts { padding-top: 6px; } .btn { height: 40px; font-size: 16px; }
+}
+/* the smallest (320x568): a touch tighter again */
+@media (max-width: 699px) and (max-height: 600px) and (orientation: portrait) {
+  .hf .hf-name { font-size: 18px; }
+  .hf .hf-plate { padding: 4px 9px 5px; }
+  .hf .hf-btn { width: 34px; height: 34px; } .hf .hf-btn svg { width: 19px; height: 19px; } .hf .hf-btn .hi-arcade { width: 20px; height: 20px; }
+  .hf .hf-side { gap: 4px; }
+  .tabs { gap: 4px; padding: 3px 8px 4px; } .tab { height: 30px; font-size: 13px; } .tab.rep { font-size: 12px; }
+  #app > .hs-strip { padding-bottom: 0; }
+  .counter { height: 58px; } .host { height: 56px; width: 50px; padding-bottom: 6px; } .host img { max-height: 46px; max-width: 52px; }
+  #app .bubble { font-size: 11px; line-height: 1.15; max-height: 46px; min-height: 30px; padding: 3px 7px; }
+  .secret svg { width: 70px; height: 35px; }
+  .board { margin-top: 9px; padding: 4px 6px; }
+  .legend { height: 18px; }
+  .tray { min-height: 48px; --smax: 44px; } .pick { height: 46px; }
+  .acts { padding-top: 5px; } .btn { height: 38px; font-size: 15px; }
+}
