@@ -360,7 +360,7 @@ window.ALLEY = (() => {
   function ball(b, design) {
     if (artReady) {
       const q = P(b.x, b.y, (b.st === 1 ? -0.06 : 0) + (b.z || 0)), r = L.BALL_R * q.s;
-      if (b.st !== 1 && !b.z) { ctx.beginPath(); ctx.ellipse(q.x, q.y, r * 1.05, r * 1.05 * CAM_H / q.d * 0.8, 0, 0, 7); ctx.fillStyle = 'rgba(70,40,20,.18)'; ctx.fill(); }
+      if (b.st !== 1 && b.st !== 3 && !(b.z < 0)) { const f = b.z ? P(b.x, b.y, 0) : q; ctx.beginPath(); ctx.ellipse(f.x, f.y, r * 1.05, r * 1.05 * CAM_H / f.d * 0.8, 0, 0, 7); ctx.fillStyle = 'rgba(70,40,20,.18)'; ctx.fill(); }
       return ballArt(q.x, q.y - r, r, design, b.roll, b.turn);
     }
     const D = BALLS[design] || BALLS.friend, low = b.st === 1 ? -0.06 : 0;
@@ -423,13 +423,88 @@ window.ALLEY = (() => {
     [['pip', -0.02], ['cheese', -0.3], ['friend', -0.56]].forEach(([d, y]) => ball({ x, y, st: 0, roll: 2.2 + y * 3, turn: 0, z: 0.3 }, d));
   }
 
-  // scene: { camY, look, pins, ball, design, sweep, t (seconds, for the lamps), monitor: { top, big } }
+  // ---- trick lanes (trick.js): the course's pieces, in the house style (flat fills, the one outline) ----
+  const TR = { ramp: '#f6c84c', rampSide: '#d9a52f', hole: '#3b2620', holeWall: '#5a3a28', rail: '#f0745c', wall: '#f0745c', wallTop: '#ffd166',
+    table: '#9fe0b8', track: '#74482d', kick: '#ffd166', peg: '#8fd0f2', pegTop: '#c4e6f7', dot: '#ffd166' };
+  function poly(pts, fill, k = 1) {
+    ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    ctx.lineWidth = lw(pts[0].s, k); ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke();
+  }
+  const nearY = (y) => Math.max(y, near());
+  // the flat parts, drawn on the lane before anything that stands on it
+  function courseFloor(C, T) {
+    const E = L.HALF + L.GUT;
+    for (const g of C.gaps || []) {
+      const y0 = nearY(g.y0); if (g.y1 <= y0) continue;
+      poly([P(g.x0, y0), P(g.x1, y0), P(g.x1, g.y1), P(g.x0, g.y1)], TR.hole);
+      if (g.y1 < L.DECK_END) poly([P(g.x0, g.y1), P(g.x1, g.y1), P(g.x1, g.y1, -0.3), P(g.x0, g.y1, -0.3)], TR.holeWall, 0.8);   // the hole's far wall
+    }
+    if (C.bumpers) for (const sx of [-1, 1]) {
+      const x = sx * L.HALF, y0 = nearY(0), y1 = L.LEN - 0.7; if (y1 <= y0) continue;
+      poly([P(x, y0, 0), P(x, y1, 0), P(x, y1, 0.08), P(x, y0, 0.08)], TR.rail);
+    }
+    for (const k of C.kicks || []) {
+      const xa = k.side * L.HALF, xb = k.side * E, y0 = k.y - 0.4; if (k.y <= near()) continue;
+      poly([P(xa, nearY(y0), 0), P(xb, nearY(y0), 0), P(xb, k.y, 0.1), P(xa, k.y, 0.1)], TR.kick);
+    }
+    for (const r of C.ramps || []) {
+      if (r.y1 <= near()) continue;
+      const y0 = nearY(r.y0), z0 = r.lift * (y0 - r.y0) / (r.y1 - r.y0);
+      for (const x of [r.x0, r.x1]) poly([P(x, y0, 0), P(x, r.y1, r.lift), P(x, r.y1, 0)], TR.rampSide, 0.8);
+      poly([P(r.x0, y0, z0), P(r.x1, y0, z0), P(r.x1, r.y1, r.lift), P(r.x0, r.y1, r.lift)], TR.ramp);
+      // one arrow up the ramp's middle
+      const at = (f, dx) => { const y = r.y0 + (r.y1 - r.y0) * f; return P(dx, y, r.lift * f); };
+      if (at(0.3, 0).d > 0.9) { ctx.beginPath(); const a = at(0.78, 0), b = at(0.32, -0.12), m = at(0.48, 0), c = at(0.32, 0.12); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(m.x, m.y); ctx.lineTo(c.x, c.y); ctx.closePath(); ctx.fillStyle = TR.rampSide; ctx.fill(); }
+    }
+    if (C.slide) {
+      const sl = C.slide, o = L.slideOff(C, T);
+      for (const y of [sl.y0 + 0.12, sl.y1 - 0.12]) if (y > near()) poly([P(-E, y - 0.025), P(E, y - 0.025), P(E, y + 0.025), P(-E, y + 0.025)], TR.track, 0.6);
+      if (sl.y1 > near()) poly([P(sl.x0 + o, nearY(sl.y0)), P(sl.x1 + o, nearY(sl.y0)), P(sl.x1 + o, sl.y1), P(sl.x0 + o, sl.y1)], TR.table);
+    }
+    if (C.turn) {
+      const tc = C.turn, a = L.turnAng(C, T), pts = [];
+      if (tc.y + tc.r > near()) {
+        for (let i = 0; i < 32; i++) { const q = i * Math.PI / 16; pts.push(P(tc.x + tc.r * Math.cos(q), nearY(tc.y + tc.r * Math.sin(q)))); }
+        poly(pts, TR.table);
+        for (let i = 0; i < 8; i++) { const q = a + i * Math.PI / 4, d = P(tc.x + tc.r * 0.84 * Math.cos(q), tc.y + tc.r * 0.84 * Math.sin(q)); ctx.beginPath(); ctx.ellipse(d.x, d.y, d.s * 0.025, d.s * 0.025 * CAM_H / d.d, 0, 0, 7); ctx.fillStyle = TR.dot; ctx.fill(); ctx.lineWidth = lw(d.s, 0.6); ctx.strokeStyle = INK; ctx.stroke(); }
+      }
+    }
+  }
+  // the parts that stand up: walls and posts, sorted in with the pins and the ball
+  function courseThings(C, out) {
+    const H = L.WALL_H;
+    for (const w of C.walls || []) {
+      if (Math.max(w.y0, w.y1) <= near()) continue;
+      out.push({ y: (w.y0 + w.y1) / 2, f: () => {
+        const a = { x: w.x0, y: nearY(w.y0) }, b = { x: w.x1, y: nearY(w.y1) };
+        poly([P(a.x, a.y, 0), P(b.x, b.y, 0), P(b.x, b.y, H), P(a.x, a.y, H)], TR.wall);
+        const p = P(a.x, a.y, H), q = P(b.x, b.y, H); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.lineWidth = lw(p.s, 2.2); ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.stroke(); ctx.lineWidth = lw(p.s, 1); ctx.strokeStyle = TR.wallTop; ctx.stroke();
+      } });
+    }
+    for (const g of C.pegs || []) {
+      if (g.y <= near()) continue;
+      out.push({ y: g.y, f: () => {
+        const b = P(g.x, g.y, 0), t = P(g.x, g.y, H), rx = g.r * b.s, ry = rx * CAM_H / b.d;
+        ctx.beginPath(); ctx.moveTo(b.x - rx, t.y); ctx.lineTo(b.x - rx, b.y); ctx.ellipse(b.x, b.y, rx, ry, 0, Math.PI, 0, true); ctx.lineTo(b.x + rx, t.y); ctx.closePath();
+        ctx.fillStyle = TR.peg; ctx.fill(); ctx.lineWidth = lw(b.s); ctx.strokeStyle = INK; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(t.x, t.y, rx, ry, 0, 0, 7); ctx.fillStyle = TR.pegTop; ctx.fill(); ctx.stroke();
+      } });
+    }
+  }
+
+  // scene: { camY, look, pins, ball, design, sweep, t (seconds, for the lamps), monitor: { top, big }, course, T (the lane's clock) }
   function draw(c, w, h, sc) {
     frame(c, w, h, sc.camY, sc.look);
     backdrop(sc.t); lane(); mask();
+    if (sc.course) courseFloor(sc.course, sc.T || 0);
     const things = [];
+    if (sc.course) courseThings(sc.course, things);
     for (const p of sc.pins || []) if (p.st !== 2 && (p.fade === undefined || p.fade > 0)) things.push({ y: p.y, f: () => { if (p.fade !== undefined) ctx.globalAlpha = p.fade; pin(p); ctx.globalAlpha = 1; } });
-    if (sc.ball && sc.ball.st !== 2 && sc.ball.y > near() - 0.2) things.push({ y: sc.ball.y, f: () => ball(sc.ball, sc.design) });
+    if (sc.ball && sc.ball.st !== 2 && sc.ball.y > near() - 0.2) things.push({ y: sc.ball.y, f: () => {
+      if (sc.ball.st === 3) ctx.globalAlpha = Math.max(0, Math.min(1, 1 + sc.ball.z * 2.4));   // dropping into a hole
+      ball(sc.ball, sc.design); ctx.globalAlpha = 1;
+    } });
     if (sc.sweep) things.push({ y: sc.sweep.y, f: () => sweep(sc.sweep) });
     things.push({ y: L.LEN - 1.6, f: () => monitor(sc.monitor) });
     things.sort((a, b) => b.y - a.y).forEach((t) => t.f());

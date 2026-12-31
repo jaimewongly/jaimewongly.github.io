@@ -489,11 +489,11 @@ window.ARCADE_GAMES = [
     },
   },
   // MARBLE RUN (2026-12-28): build-then-watch contraption puzzles, 24 levels in 3 rooms. Saves in marblerun.v1:
-  // done = { levelId: { bonus } } (bonus = the few-pieces star), builds = the pieces left on each board.
+  // done = { levelId: { bonus } } (bonus = the old few-pieces star, no longer shown since 2026-12-30), builds = the pieces left on each board.
   { id: "marble-run", name: "Marble Run", url: "/marble-run/", img: "img/marble-run.jpg", saves: ["marblerun."], blurb: "Set ramps, springs, fans and seesaws, press Go, and watch one marble ring every bell.", color: "#e0cae7", tags: ["puzzle"],
     read: (s) => { const d = s.json("marblerun.v1"), done = d && d.done && typeof d.done === "object" ? Object.values(d.done) : [];
-      const n = done.length, b = done.filter((x) => x && x.bonus).length;
-      return { stats: [n && `${n} of 24 levels`, b && `${b} bonus star${b === 1 ? "" : "s"}`], cont: false }; } },
+      const n = done.length;
+      return { stats: [n && `${n} of 24 levels`], cont: false }; } },
   // SHUNTING YARD (2026-12-29): fetch freight cars from dead-end sidings and leave others behind until Baba's train
   // matches the station board, then it leaves for town. Endless. Saves in shunting-yard-v1: stats = { "<size>-<diff>":
   // { solved, perfect } } (perfect = on par, the fewest moves), games = the yard in play for each size and difficulty.
@@ -518,12 +518,12 @@ window.ARCADE_GAMES = [
       return { stats: [n && `${n} garden${n === 1 ? "" : "s"} grown`, c && `${c} without hints`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.cans) && g.cans.length > 0) }; } },
   // RAINDROP RUN (2026-12-29): set leaves, gutters, splitters and buckets from the tray into the garden (they never turn),
   // then let it rain: every flower wants exactly one stream, and the lanterns and caterpillars must stay dry. Endless.
-  // Saves in raindrop-run-v1: stats = { "<size>-<diff>": { solved, perfect } } (perfect = on the first rain), games = the
-  // garden in play for each size and difficulty (pl = the pieces placed).
+  // Saves in raindrop-run-v1: stats = { "<size>-<diff>": { solved, perfect } } (perfect = on the first rain; no longer
+  // shown anywhere since 2026-12-30, no scoring), games = the garden in play for each size and difficulty (pl = the pieces placed).
   { id: "raindrop-run", name: "Raindrop Run", url: "/raindrop-run/", img: "img/raindrop-run.jpg", saves: ["raindrop-run-"], blurb: "Set the leaves and gutters, then let it rain. Every flower wants exactly one stream.", color: "#c0dae8", tags: ["puzzle"],
     read: (s) => { const d = s.json("raindrop-run-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
-      const n = st.reduce((a, x) => a + (x.solved | 0), 0), p = st.reduce((a, x) => a + (x.perfect | 0), 0);
-      return { stats: [n && `${n} solved`, p && `${p} on the first rain`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.pl) && g.pl.some(Boolean)) }; } },
+      const n = st.reduce((a, x) => a + (x.solved | 0), 0);
+      return { stats: [n && `${n} solved`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.pl) && g.pl.some(Boolean)) }; } },
   // TRENCH LIGHTS (2026-12-29): a bubble shooter in a deep sea trench. Aim a glowing jellyfish lantern, bank it off
   // the rock walls, match three to pop them; lanterns left hanging drop. Rows push down every few shots. Endless
   // generated layouts on Easy, Medium or Hard (the aim guide fades with difficulty); clearing one plays a fish's supper.

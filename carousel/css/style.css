@@ -9,10 +9,11 @@ html, body, button, a, input, select, textarea, label { touch-action: manipulati
   --outline: #7a4e32;
   --cream: #fffaf3;
   --bg: #f6ead8;
-  --accent: #d0604a;          /* main buttons (coral, like the first carousel) */
-  --accent-deep: #a8473a;
-  --accent-2: #4f9fd8;        /* difficulty tabs (carousel blue) */
-  --accent-2-deep: #3b7fb4;
+  --sky: #a3d6f3;
+  --accent: #e0553b;          /* main buttons (coral, like the first carousel; a step bolder 2026-12-30) */
+  --accent-deep: #b23f2c;
+  --accent-2: #3a98e0;        /* difficulty tabs (carousel blue) */
+  --accent-2-deep: #2a76b4;
   --ground: #fffaf0;          /* the board */
   --hintc: #ffbe3d;
   --bulb-off: #fff6e2;
@@ -24,8 +25,9 @@ html, body { margin: 0; height: 100%; }
 body {
   font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
   color: var(--ink);
-  /* Big top (Jaime's pick): soft circus-tent stripes in cream and peach */
-  background: repeating-linear-gradient(90deg, var(--bg) 0 34px, #f2ddc4 34px 68px);
+  /* the fairground sky (Jaime's pick, 2026-12-30, instead of the candy stripes): sky blue; the clouds,
+     bunting and balloons are drawn by js/sky.js into the open sky only */
+  background: var(--sky);
   -webkit-tap-highlight-color: transparent;
   overflow: hidden;
 }
@@ -34,8 +36,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* the big top's scalloped valance along the top and a soft sandy floor along the bottom (behind everything) */
 .bgx { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-.bgx-top { position: absolute; top: env(safe-area-inset-top, 0px); left: 0; right: 0; height: 34px; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2268%22%20height%3D%2234%22%20viewBox%3D%220%200%2068%2034%22%3E%3Cpath%20d%3D%22M0%200H68V14H0Z%22%20fill%3D%22%23ec9480%22/%3E%3Cpath%20d%3D%22M0%2014H34V19A17%2012%200%200%201%200%2019Z%22%20fill%3D%22%23ffb4a3%22%20stroke%3D%22%237a4e32%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221.6%22/%3E%3Cpath%20d%3D%22M34%2014H68V19A17%2012%200%200%201%2034%2019Z%22%20fill%3D%22%23fffaf3%22%20stroke%3D%22%237a4e32%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221.6%22/%3E%3C/svg%3E") repeat-x 0 0; opacity: .85; }
-.bgx-ground { position: absolute; left: -10%; right: -10%; bottom: 0; height: 44px; background: #ecd3ae; border-radius: 50% 50% 0 0 / 26px 26px 0 0; opacity: .85; }
+.bgx-top { position: absolute; top: env(safe-area-inset-top, 0px); left: 0; right: 0; height: 36px; background: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2268%22%20height=%2236%22%20viewBox=%220%200%2068%2036%22%3E%3Cpath%20d=%22M0%200H68V14H0Z%22%20fill=%22%23e8634b%22/%3E%3Cpath%20d=%22M0%2014H34V17A17%2015%200%200%201%200%2017Z%22%20fill=%22%23ff7f66%22%20stroke=%22%237a4e32%22%20stroke-width=%222%22/%3E%3Cpath%20d=%22M34%2014H68V17A17%2015%200%200%201%2034%2017Z%22%20fill=%22%23fff6e8%22%20stroke=%22%237a4e32%22%20stroke-width=%222%22/%3E%3Cpath%20d=%22M0%2014H68%22%20stroke=%22%237a4e32%22%20stroke-width=%222%22/%3E%3Cpath%20d=%22M0%2011.5H68%22%20stroke=%22%23ffd04a%22%20stroke-width=%223%22/%3E%3Ccircle%20cx=%220%22%20cy=%2214%22%20r=%222.6%22%20fill=%22%23ffd04a%22%20stroke=%22%237a4e32%22%20stroke-width=%221.2%22/%3E%3Ccircle%20cx=%2234%22%20cy=%2214%22%20r=%222.6%22%20fill=%22%23ffd04a%22%20stroke=%22%237a4e32%22%20stroke-width=%221.2%22/%3E%3Ccircle%20cx=%2268%22%20cy=%2214%22%20r=%222.6%22%20fill=%22%23ffd04a%22%20stroke=%22%237a4e32%22%20stroke-width=%221.2%22/%3E%3C/svg%3E") repeat-x 0 0; }
+.bgx-ground { position: absolute; left: -10%; right: -10%; bottom: 0; height: 52px; background: #8fd47c; border-top: 2px solid rgba(122, 78, 50, .35); border-radius: 50% 50% 0 0 / 26px 26px 0 0; }
+/* the bunting and balloons (js/sky.js): behind everything in #app, across the whole screen width */
+.sky { position: absolute; top: 0; height: 100%; left: calc(50% - 50vw); width: 100vw; z-index: -1; pointer-events: none; overflow: visible; }
+.sky .bal { animation: balbob 4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes balbob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-4px) rotate(2deg); } }
 
 #app {
   position: relative; z-index: 1;
@@ -70,7 +76,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .board-wrap { flex: 1; min-height: 0; display: flex; padding: 4px 0 4px; }
 .board { margin: auto; position: relative; overflow: hidden;
   /* a circus ring: a sawdust floor inside a plain red curb (outlined), with a sandy lip under it */
-  --curb: 0 0 0 7px #e8705a, 0 0 0 9.5px var(--outline), 0 6px 0 9.5px #d9b98f;
+  --curb: 0 0 0 7px #ec5c42, 0 0 0 9.5px var(--outline), 0 6px 0 9.5px #d9b98f;
   background: #f6e3c6; border: 0; border-radius: 22px;
   box-shadow: var(--curb); padding: 4px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .board svg { display: block; width: 300px; height: 300px; cursor: grab; overflow: visible; }
@@ -135,11 +141,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: var(--cream); color: var(--ink); box-shadow: 0 3px 0 #e0cbb0; display: inline-flex; align-items: center; gap: 5px; justify-content: center; }
 .btn.primary { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
 .btn.ghost { background: var(--cream); color: var(--ink); min-width: 132px; padding: 0 16px; font-size: 16px; }
-.btn:disabled { opacity: .45; cursor: default; }
+/* on the sky the buttons stay solid when resting: only the words fade (2026-12-30) */
+.btn:disabled { cursor: default; color: rgba(90, 70, 54, .45); }
+.btn:disabled [data-hi], .btn:disabled svg { opacity: .5; }
 .btn:active:not(:disabled), .tab:active { transform: translateY(2px); box-shadow: 0 1px 0 #e0cbb0; }
 .btn.primary:active:not(:disabled), .tab.active:active { box-shadow: 0 1px 0 var(--accent-deep); }
 .tabs.small .tab.active:active { box-shadow: 0 1px 0 var(--accent-2-deep); }
-.hint { margin: 8px auto 0; color: var(--ink-soft); font-size: 15px; text-align: center; max-width: 400px; min-height: 2.6em; line-height: 1.3; }
+.hint { margin: 8px auto 0; color: var(--ink); font-size: 15px; text-align: center; max-width: 400px; min-height: 2.6em; line-height: 1.3; }
 .hint b { color: var(--ink); font-weight: 600; }
 
 /* ---------- win card: centred over the board ---------- */
@@ -196,7 +204,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 
 /* the awning starts below the notch; behind the notch is just its plain coral band (2026-12-23) */
-.bgx::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: #ec9480; opacity: .85; }
+.bgx::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: #e8634b; }
 
 /* ---------- iPad (2026-12-23): bigger cards, read-outs and buttons beside the bigger ring. Not on an 820-tall
    iPad lying down, where every pixel of height goes to the ring ---------- */
@@ -205,6 +213,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .tab { min-height: 44px; font-size: 18.5px; padding: 0 16px; }
   #app > .hs-strip { width: min(100%, 520px); margin-top: 14px; }
   .optrow .hs-new { min-height: 44px; }
+  .bgx-ground { height: 76px; }   /* the tip's two lines sit on the grass, not across its edge */
   .mvrow { gap: 16px; margin: 10px 0 12px; }
   .mvlbl { font-size: 17px; }
   .mv { width: 56px; height: 48px; }

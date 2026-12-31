@@ -20,7 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
-  <link rel="stylesheet" href="css/style.css?v=20261230free">
+  <link rel="stylesheet" href="css/style.css?v=20261230nostars">
 </head>
 <body>
   <header class="hf">
@@ -42,14 +42,13 @@
       <button class="jar-btn" id="jarBtn" aria-label="The marble jar"><svg viewBox="-26 -28 52 54" id="jarArt" aria-hidden="true"></svg><span><b>Marble jar</b><small id="jarCount"></small></span></button>
     </div>
     <div id="chapters"></div>
-    <p class="menu-note">Stars are only for fun. Every level you finish counts toward the next room.</p>
+    <p class="menu-note">Every level you finish counts toward the next room.</p>
   </main>
 
   <!-- a level -->
   <main id="play" class="screen" hidden>
     <div class="info">
       <div class="pill" id="bellPill"></div>
-      <div class="pill pill-bonus" id="bonusPill"></div>
     </div>
     <div class="board-wrap" id="boardWrap">
       <div class="board-frame" id="boardFrame"><div class="frame-cap" id="frameCap"></div>
@@ -71,7 +70,6 @@
     <div class="done" id="done" hidden>
       <button class="done-x" id="doneX" aria-label="Close and look at the board"><i data-hi="close"></i></button>
       <h2 id="doneTitle"></h2>
-      <div class="done-stars" id="doneStars"></div>
       <p id="doneLine"></p>
       <div class="done-new" id="doneNew" hidden></div>
       <div class="done-btns">
@@ -100,7 +98,6 @@
         <li>Press <b>Go</b> and watch. The marble's dotted trail stays until you move a piece, so you can see what to nudge.</li>
         <li>Dark wood parts are fixed. Only the cream pieces with screws are yours to move.</li>
         <li><span class="help-peg" id="helpPeg"></span>The <b>green pins</b> are bumpers: the marble bounces off them. Tap one to see it wobble.</li>
-        <li>The <b>bonus star</b> is for using few pieces. It's only for fun and never locks anything.</li>
         <li>On a keyboard: Space is Go, arrows move a picked piece, Q and E turn it, Delete puts it away.</li>
       </ul>
       <button class="btn btn-main" id="helpOk">Let's build</button>
@@ -147,11 +144,11 @@
   <script src="../house/js/house-kit.js?v=20261229care"></script>
   <script src="../house/js/house-icons.js?v=20261230consd"></script>
   <script src="js/physics.js?v=20261230freee"></script>
-  <script src="js/levels.js?v=20261230freed"></script>
+  <script src="js/levels.js?v=20261230nostarsc"></script>
   <script src="js/art.js?v=20261230freeb"></script>
   <script src="js/sound.js?v=20261228a"></script>
   <script src="js/music.js?v=20261228a"></script>
-  <script src="js/game.js?v=20261230freec"></script>
+  <script src="js/game.js?v=20261230nostarsb"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

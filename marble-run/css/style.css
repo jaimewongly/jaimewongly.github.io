@@ -64,10 +64,6 @@ button { font-family: inherit; color: inherit; }
 .pill .bells { display: flex; gap: 1px; }
 .pill .bells svg { width: 20px; height: 24px; }
 .pill .bells .off { opacity: .32; }
-.pill-bonus { font-weight: 500; color: #6f5a49; }
-.pill-bonus b { font-weight: 600; color: var(--ink); }
-.pill-bonus svg { width: 22px; height: 22px; }
-.pill-bonus.met svg path { fill: #ffd45e; }
 .board-wrap { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; }
 .board-frame { position: relative; border: 6px solid var(--frame); border-radius: 20px; box-shadow: 0 0 0 2.5px var(--O), 0 5px 0 2.5px rgba(122, 78, 50, .35); overflow: hidden; background: #f7ecdb; }
 #board { display: block; width: 100%; height: 100%; touch-action: none; }
@@ -128,8 +124,6 @@ button { font-family: inherit; color: inherit; }
 @keyframes mr-pop { 0% { transform: scale(.6); opacity: .3; } 100% { transform: scale(1); opacity: 1; } }
 .spark { animation: mr-spark 1s ease-out both; transform-box: fill-box; transform-origin: center; }
 @keyframes mr-spark { 0% { transform: scale(0); opacity: 0; } 30% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(.6) translateY(-12px); opacity: 0; } }
-.fly-star { animation: mr-fly 1s cubic-bezier(.3, 1.4, .5, 1) both; transform-box: fill-box; transform-origin: center; }
-@keyframes mr-fly { 0% { transform: translateY(30px) scale(.3); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
 .note-up { animation: mr-note 1.3s ease-out both; }
 @keyframes mr-note { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-26px); opacity: 0; } }
 
@@ -143,9 +137,6 @@ button { font-family: inherit; color: inherit; }
 @keyframes mr-up { 0% { transform: translateY(40px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
 #done[hidden] { display: none; }
 #done h2 { margin: 0 30px 4px; font-size: 22px; color: #b8653a; font-weight: 600; }
-.done-stars { display: flex; justify-content: center; gap: 14px; margin: 2px 0 4px; }
-.done-stars .st { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12.5px; font-weight: 600; color: #8a7463; }
-.done-stars svg { width: 44px; height: 44px; }
 #done p { margin: 2px 0 0; font-size: 15px; line-height: 1.35; color: #6f5a49; }
 .done-new { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px auto 0; padding: 6px 12px; max-width: 320px; background: #eef6f8; border: 2.5px solid var(--O); border-radius: 16px; font-size: 14.5px; font-weight: 600; }
 .done-new[hidden] { display: none; }
@@ -207,7 +198,6 @@ button { font-family: inherit; color: inherit; }
   #play { padding: 0 6px 6px; }
   .pill { font-size: 13px; padding: 0 8px; gap: 4px; height: 32px; }
   .pill .bells svg { width: 16px; height: 20px; }
-  .pill-bonus svg { width: 18px; height: 18px; }
   .tray { gap: 5px; padding: 6px; }
   .tray button { height: 52px; }
   .turn { flex-basis: 54px; height: 52px; }
@@ -224,7 +214,7 @@ button { font-family: inherit; color: inherit; }
 }
 @media (prefers-reduced-motion: reduce) {
   .lantern, .mr-blades, .mr-gear, .mr-hand-m, .mr-hand-h, .breeze.on .bz-flow, .hf .hf-orn svg, .piece.sel .sel-ring { animation: none !important; }
-  .bell.ding .bell-swing, .piece.bounce > .body, .pop-in, .spark, .fly-star, .note-up, #done { animation-duration: .01s !important; }
+  .bell.ding .bell-swing, .piece.bounce > .body, .pop-in, .spark, .note-up, #done { animation-duration: .01s !important; }
 }
 /* a phone turned sideways: the board on the left, everything else beside it */
 @media (max-height: 520px) and (orientation: landscape) {
