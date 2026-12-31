@@ -254,3 +254,21 @@ body.rowhead .prog .pips svg { width: var(--pip, 17px); height: var(--pip, 17px)
   .size b { font-size: 20px; }
   .size .best { font-size: 14.5px; min-height: 18px; }
 }
+/* iPad held sideways (2026-12-31): two columns, as Stained Glass and Hive Five. The shop picture big on the left at the
+   full height, and Rosie's hello, the scene cards (all of them, in rows), and the sizes in a column on the right. */
+@media (min-width: 1000px) and (min-aspect-ratio: 5/4) and (min-height: 700px) {
+  #menu.screen { --side: clamp(330px, 27vw, 380px); max-width: 1400px; display: grid; grid-template-columns: minmax(0, 1fr) var(--side);
+    grid-template-rows: 1fr auto auto auto auto auto 1fr; column-gap: 28px; padding: 6px 24px calc(14px + env(safe-area-inset-bottom));
+    height: calc(100dvh - var(--hf-h, 108px)); min-height: 0; }
+  #menu .hero { display: contents; }
+  #menu .hero .pic { grid-column: 1; grid-row: 1 / -1; align-self: center; justify-self: center;
+    width: min(100%, calc((100dvh - var(--hf-h, 108px) - 26px) * 1.408)); }
+  #menu .hello { grid-column: 2; grid-row: 2; margin: 0 0 14px; }
+  #menu .places { grid-column: 2; grid-row: 3; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px;
+    overflow: visible; margin: 0 0 14px; padding: 2px; }
+  #menu .place { width: auto; }
+  #menu .place b { font-size: 14.5px; }
+  #menu #contBtn { grid-column: 2; grid-row: 4; }
+  #menu .pick-label { grid-column: 2; grid-row: 5; }
+  #menu .sizes { grid-column: 2; grid-row: 6; }
+}
