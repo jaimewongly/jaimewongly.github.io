@@ -97,18 +97,14 @@ body:not(.mu-cards-big) .mu-door-card small { font-size: 11.5px; }
 /* on a phone a room is the full width and scrolls a little if it must; on an iPad it is never taller than the screen */
 @media (min-width: 560px) { .mu-room-aquarium .mu-scene, .mu-room-cafe .mu-scene { max-width: max(420px, calc((100dvh - 220px) * var(--ar))); margin: 0 auto; } }
 @media (min-width: 560px) { .mu-scene { border: 3px solid var(--ink); border-radius: 18px; } .mu-hall-art svg { border: 3px solid var(--ink); border-radius: 18px; } }
-/* the café's patisserie, Pudding & Co., under the café scene and joined to it (one room) */
-.mu-pat { position: relative; width: 100%; border-bottom: 3px solid var(--ink); }
-.mu-pat .mu-pat-bg { display: block; width: 100%; height: auto; }
-.mu-pat .mu-cake { position: absolute; padding: 0; margin: 0; border: 0; background: none; border-radius: 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.mu-pat .mu-cake:focus-visible { outline: 3px solid var(--ink); outline-offset: -2px; }
-.mu-room-cafe .mu-scene:has(+ .mu-pat) { border-bottom: 0; }
+/* the café's patisserie, Pudding & Co.: the tall café's back wall (its cakes are buttons laid over the scene) */
+.mu-scene .mu-cake { position: absolute; padding: 0; margin: 0; border: 0; background: none; border-radius: 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mu-scene .mu-cake:focus-visible { outline: 3px solid var(--ink); outline-offset: -2px; }
 .mu-room-cafe .mu-scene { isolation: isolate; }   /* the tip and the joke bubbles slide under the sticky top bar and chips on a scroll */
-.mu-bg .mu-arch { cursor: pointer; }
-@media (min-width: 560px) {
-  .mu-room-cafe .mu-pat { max-width: max(420px, calc((100dvh - 220px) * var(--ar, .557))); margin: 0 auto; border: 3px solid var(--ink); border-top: 0; border-radius: 0 0 18px 18px; overflow: hidden; }
-  .mu-room-cafe .mu-scene:has(+ .mu-pat) { border-bottom: 0; border-radius: 18px 18px 0 0; }
-}
+.mu-bg .mu-upcue { transition: opacity .35s ease-out; }
+.mu-scene.up-seen .mu-bg .mu-upcue { opacity: 0; }
+.mu-chip-up { width: 12px; height: 10px; margin-left: 4px; vertical-align: -1px; }
+.mu-chip-up path { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* a thing on show in a scene: a real button laid over the drawing (left/top/width are set inline, in % of the scene) */
 .mu-it { position: absolute; transform: translate(-50%, -50%); padding: 0; margin: 0; border: 0; background: none; cursor: pointer; display: block; line-height: 0; }
