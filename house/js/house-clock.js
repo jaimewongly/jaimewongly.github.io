@@ -106,12 +106,12 @@
             (best == null || nv < best - 0.01)) { lastStop = null; recordBest(gameId(), pageVariant(opt), nv); }
         best = nv; render();
       },
-      start(from) { if (from != null) acc = +from || 0; run = true; last = performance.now(); tick(); render(); return c; },
+      start(from) { stopped = null; if (from != null) acc = +from || 0; run = true; last = performance.now(); tick(); render(); return c; },
       stop() { if (run) { step(); run = false; lastStop = { sec: acc, t: performance.now() }; stopped = { sec: Math.floor(acc), prev: best }; } render(); return Math.floor(acc); },
       get prevBest() { return stopped ? stopped.prev : null; },   // the BEST showing when the clock last stopped
       bestLine(el, sec) { return bestLine(el, sec != null ? sec : stopped && stopped.sec, stopped && stopped.prev); },
       won(sec) { lastStop = null; return recordBest(gameId(), pageVariant(opt), sec == null ? Math.floor(acc) : sec); },
-      reset(to) { run = false; acc = +to || 0; render(); return c; },
+      reset(to) { run = false; stopped = null; acc = +to || 0; render(); return c; },
       render, fmt,
     };
     function paused() { return covered(opt.pauseSel) || (opt.pauseWhen && opt.pauseWhen()); }
@@ -157,7 +157,8 @@
   //                                         prev: the best for this size + difficulty BEFORE this win
   //   HOUSE_CLOCK.bestHTML(sec, prev)       the same line as HTML ("" when it isn't one), for cards built as text
   //   clock.bestLine(el)                    the same, from the clock itself: the time it last stopped at, against
-  //                                         the BEST it was showing then (set clock.best for the board before stop())
+  //                                         the BEST it was showing then (set clock.best for the board before stop();
+  //                                         start() and reset() forget it, so another board never shows it)
   // Shows only when sec really beats prev. No line on a first solve (no prev) or a slower one, and none while
   // "Show the clock" is off. The card says nothing else about times: the clock chip's BEST says the rest.
   const isNewBest = (sec, prev) => prev != null && isFinite(prev) && prev > 0 && sec != null && isFinite(sec) &&
