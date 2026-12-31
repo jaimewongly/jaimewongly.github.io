@@ -137,6 +137,11 @@ dialog.sheet form { text-align: center; margin-top: 14px; }
   .card-sub { margin: 6px 0 8px; font-size: 14px; }
   .card .btn { min-height: 40px; padding: 5px 13px; } #contBtn { margin-top: 4px; }
 }
+/* an upright iPad (iPad sweep 2026-12-31): the booth is as tall as the screen allows, so the frame hugs it (no dark
+   strips inside the frame) and the friend's line sits the same width under it */
+@media (min-width: 700px) and (min-height: 1000px) and (orientation: portrait) {
+  .screen, .caddie { max-width: min(680px, calc((100dvh - 178px) * 0.5625 + 6px)); }
+}
 /* an iPad on its side (iPad sweep 2026-12-31): like a turned phone, the title on the left, the friend on the right
    and the booth in the middle taking the whole height */
 @media (orientation: landscape) and (min-width: 1000px) and (min-height: 700px) {
