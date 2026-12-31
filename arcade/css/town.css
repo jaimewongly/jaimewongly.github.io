@@ -569,6 +569,11 @@ html::-webkit-scrollbar { display: none; }
 .sq-card { position: relative; display: flex; align-items: center; gap: 8px; min-height: 58px; padding: 10px 9px 8px; margin: 0; background: var(--paper, #fffaf3); border: 2.5px solid var(--ink); border-radius: 4px;
   box-shadow: 0 3px 0 rgba(122, 78, 50, .35); transform: rotate(var(--tilt, 0deg)); font: inherit; color: var(--ink); text-align: left; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .sq-card[hidden] { display: none; }
+/* a holiday's notice (js/town-holiday.js): a paper across the whole board, not a button */
+.sq-card.sq-hol { grid-column: 1 / -1; cursor: default; }
+.sq-card.sq-hol svg { width: 40px; height: 34px; }
+.sq-card.sq-hol:active { transform: rotate(var(--tilt, 0deg)); box-shadow: 0 3px 0 rgba(122, 78, 50, .35); }
+@media (hover: hover) and (pointer: fine) { .sq-card.sq-hol:hover { transform: rotate(var(--tilt, 0deg)); } }
 .sq-card svg { flex: none; width: 34px; height: 29px; }
 .sq-card b { display: block; font-size: 14px; line-height: 1.15; font-weight: 800; }
 .sq-card small { display: block; margin-top: 2px; font-size: 11px; line-height: 1.2; font-weight: 700; color: #9a6a48; }
