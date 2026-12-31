@@ -4,7 +4,7 @@
    (2026-12-31 c; before, star pips sat on a wide cream band inside the frame). */
 (function () {
   const NS = 'http://www.w3.org/2000/svg';
-  const PADL = 0.6, PADR = 0.32;
+  const PADL = 0.52, PADR = 0.52;   // the same wooden rail on all four sides (2026-12-31 d)
   const el = (tag, attrs = {}, html) => {
     const e = document.createElementNS(NS, tag);
     for (const k in attrs) e.setAttribute(k, attrs[k]);
@@ -133,7 +133,7 @@
       if (this.pips) {
         const counts = { rows: res.cnt.slice(0, n), cols: res.cnt.slice(n, 2 * n) };
         if (!marks) { counts.rows = counts.rows.map((c) => Math.min(c, k)); counts.cols = counts.cols.map((c) => Math.min(c, k)); }
-        this.gPips.innerHTML = Art.counters(n, k, counts, { edge: (this.padL - 0.04) / 2, sw: this.sw * 0.8 });
+        this.gPips.innerHTML = Art.counters(n, k, counts, { edge: (this.padL - 0.04) / 2, sw: this.sw * 0.8, size: 0.9 });
       }
       // outlines: red for a patch with too many, soft red + "?" for a patch with no room left
       let ov = '';
