@@ -496,11 +496,12 @@ window.ARCADE_GAMES = [
       return { stats: [n && `${n} of 24 levels`], cont: false }; } },
   // SHUNTING YARD (2026-12-29): fetch freight cars from dead-end sidings and leave others behind until Baba's train
   // matches the station board, then it leaves for town. Endless. Saves in shunting-yard-v1: stats = { "<size>-<diff>":
-  // { solved, perfect } } (perfect = on par, the fewest moves), games = the yard in play for each size and difficulty.
+  // { solved, perfect } } (perfect = on par, the fewest moves; no longer shown since 2026-12-30, no scoring), games = the
+  // yard in play for each size and difficulty.
   { id: "shunting-yard", name: "Baba's Rail Yard", url: "/shunting-yard/", img: "img/shunting-yard.jpg", saves: ["shunting-yard-"], blurb: "Fetch the freight cars from the sidings and send Baba's train off to town in the right order.", color: "#bdd8e5", tags: ["puzzle"],
     read: (s) => { const d = s.json("shunting-yard-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
-      const n = st.reduce((a, x) => a + (x.solved | 0), 0), p = st.reduce((a, x) => a + (x.perfect | 0), 0);
-      return { stats: [n && `${n} trains sent`, p && `${p} on par`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.moves) && g.moves.length > 0) }; } },
+      const n = st.reduce((a, x) => a + (x.solved | 0), 0);
+      return { stats: [n && `${n} trains sent`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.moves) && g.moves.length > 0) }; } },
   // VINE WEAVER (2026-12-30): drag one vine from its pot across a garden trellis, wrapping every peg once (a Hamiltonian
   // path): turn at the knots, end at the bud, no way across a missing slat. Endless (Easy 4x5, Medium 5x6, Hard 6x7). Each
   // finished trellis finds a plant for the Conservatory. Saves in vine-weaver.v1: wins = { diff: n }, best = { diff: ms },

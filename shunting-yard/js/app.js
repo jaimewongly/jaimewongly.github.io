@@ -427,8 +427,7 @@
 
   /* ---------- status ---------- */
   function updateStatus() {
-    const p = game.puzzle;
-    HOUSE_STATUS.chip($("moves"), [["Moves", game.moves.length], ["Par", p.best]]);
+    HOUSE_STATUS.chip($("moves"), [["Moves", game.moves.length]]);
     $("undo-btn").disabled = game.solved || !game.moves.length;
     $("restart-btn").disabled = game.solved || !game.moves.length;
     $("hint-btn").disabled = game.solved;
@@ -470,7 +469,7 @@
     if (game.t > 0 && !(store.bestTimes[game.key] <= game.t)) store.bestTimes[game.key] = game.t;
     clock.best = store.bestTimes[game.key] || null;
     persist();
-    pending = { n, perfect, stamp: perfect && s.perfect === 1 };
+    pending = { n, stamp: s.solved === 1 };   // the first finish of this yard, whatever the moves, inks its stamp
     updateStatus();
   }
   function stopShow() {
@@ -540,9 +539,9 @@
 
   function win() {
     if (!game || !pending) return;
-    const { n, perfect, stamp } = pending; pending = null;
+    const { n, stamp } = pending; pending = null;
     stopShow(); Sfx.stopWin(); tip(""); clearHint();
-    fillWinCard(n, perfect, stamp);
+    fillWinCard(n, stamp);
     const toCard = () => { stopShow(); if (game && game.solved) { if (!finished) finishedLook(); showWinCard(); Sfx.chime(); Sfx.buzz("success"); } };
     if (reduceMotion()) { lightBoard(); finishedLook(); setTimeout(toCard, 900); return; }
 
@@ -611,22 +610,24 @@
     document.addEventListener("pointerdown", skip, true);
     document.addEventListener("keydown", skip, true);
   }
-  // the six ticket stamps, one for each size and difficulty, inked the first time that yard is solved on par
+  // the six ticket stamps, one for each size and difficulty, inked the first time that yard is solved (any finish: no
+  // par since 2026-12-30, Jaime: more fun to just play and experiment; stamps inked on par before then stay inked)
   function fillStamps(fresh) {
     const D = { easy: "Easy", medium: "Medium", hard: "Hard" };
     let k = 0;
     $("win-stamps").innerHTML = Yard.DIFFS.map((d) => Yard.SIZES.map((z) => {
-      const L = Yard.layoutOf(z, d), key = `${z}-${d}`, got = !!(store.stats[key] && store.stats[key].perfect), now = fresh && key === game.key;
+      const L = Yard.layoutOf(z, d), key = `${z}-${d}`, got = !!(store.stats[key] && (store.stats[key].solved > 0 || store.stats[key].perfect > 0)), now = fresh && key === game.key;
       const what = L.tt >= 0 ? "turntable" : `${L.cars} cars`;
       return `<span class="stamp${got ? " got" : ""}${now ? " new" : ""}">${ART.ticket(got, k++ % 6)}<span>${D[d]}, ${what}</span></span>`;
     }).join("")).join("");
   }
-  function fillWinCard(n, perfect, fresh) {
+  function fillWinCard(n, fresh) {
     fillStamps(fresh);
     const p = game.puzzle, hints = game.hints | 0;
     $("win-thumb").innerHTML = ART.thumb(p.cars);
     $("win-info").textContent = `Done in ${n} ${n === 1 ? "move" : "moves"}` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : "");
-    $("win-best").textContent = fresh ? "Right on par, and a new ticket stamp!" : perfect ? "Right on par: that's the fewest it can take!" : `Par is ${p.best}: the fewest it can take. Match it for this yard's ticket stamp.`;
+    $("win-best").textContent = fresh ? "A new ticket stamp for this yard!" : "";
+    $("win-best").hidden = !fresh;
   }
   // the win card sits over the middle of the board
   function cardOverBoard() {
@@ -692,7 +693,6 @@
       const num = (x, y, n, fill, ink) => `<g transform="translate(${x} ${y})"><circle r="7" fill="${fill}" stroke="${O}" stroke-width="1.4"/><text y="3.6" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="10" fill="${ink}">${n}</text></g>`;
       s += grass(h) + `<rect x="48" y="5" width="244" height="72" rx="10" fill="${HP.sign}" stroke="${O}" stroke-width="2.6"/>` +
         `<text x="62" y="22" font-family="Fredoka, sans-serif" font-weight="600" font-size="12" fill="#ffe08a">To town</text>` +
-        `<text x="278" y="22" text-anchor="end" font-family="Fredoka, sans-serif" font-weight="600" font-size="12" fill="#cfe7d6">Par 4</text>` +
         `<g transform="translate(92 52) scale(0.85)">${ART.sideEngine("idle")}</g>`;
       order.forEach((ci, k) => {
         const x = 146 + k * 46, on = 0.18 + k * 0.12;
@@ -760,7 +760,7 @@
     return `<svg viewBox="0 0 340 ${h}" aria-hidden="true">${s}</svg>`;
   }
   const HOW_PAGES = [
-    { head: "The goal", pic: "goal", text: "Line up every car behind Baba in the order on the <b>station board</b>: car 1 right behind his engine, then 2, then 3. Then the train is off to town. <b>Par</b> is the fewest moves; going over is fine." },
+    { head: "The goal", pic: "goal", text: "Line up every car behind Baba in the order on the <b>station board</b>: car 1 right behind his engine, then 2, then 3. Then the train is off to town. Take as many moves as you like." },
     { head: "Fetch cars: several at once", pic: "fetch", text: "Tap any car in a siding. Baba pulls it out <b>with every car between it and him</b>, all in one move, onto the back of his train. The cars deeper in the siding stay put." },
     { head: "Leave cars in a siding", pic: "drop", text: "Tap a car on the train: it <b>and every car farther from Baba</b> light up. Then tap a siding with enough empty slots, and Baba leaves them all there in one move. Park cars, then fetch them back in the order you need." },
     { head: "Hard: the turntable", pic: "turn", text: "On <b>Hard</b>, choose the <b>Turntable</b> yard (top left of the screen). The turntable is a siding for two cars: leave two there, tap its brass button, and they swap places (one move). <b>Hint</b> and <b>Undo</b> are always there." },

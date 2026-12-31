@@ -485,7 +485,7 @@ window.ART = (function () {
   }
 
   /* ---------- small pictures ---------- */
-  // a railway ticket for the win card; stamped (a round ink stamp with a little star) once that yard is solved on par
+  // a railway ticket for the win card; stamped (a round ink stamp with a little star) once that yard is solved (any finish since 2026-12-30)
   function ticket(got, ci = 0) {
     const ink = look(ci).d;
     let s = `<path d="M4 2 H58 A4 4 0 0 0 62 6 V12 A5 5 0 0 0 62 22 V28 A4 4 0 0 0 58 32 H4 A4 4 0 0 0 0 28 V22 A5 5 0 0 0 0 12 V6 A4 4 0 0 0 4 2 Z" transform="translate(0 0)" fill="${got ? "#f6e3b4" : "#efe4d2"}" stroke="${got ? O : "#a98b6f"}" stroke-width="1.6" ${got ? "" : 'stroke-dasharray="3 2.4"'}/>`;
