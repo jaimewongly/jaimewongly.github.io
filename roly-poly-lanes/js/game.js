@@ -702,7 +702,7 @@
     phase = 'react';
     if (now === 0) return laneCleared();
     const left = L.count(now);
-    const what = S.dropped ? 'Down the hole.' : S.gutter ? 'Into the gutter.' : n === 0 ? 'Missed them.' : `${n} down.`;
+    const what = n > 0 ? `${n} down.` : S.dropped ? 'Down the hole.' : S.gutter ? 'Into the gutter.' : 'Missed them.';
     say(`${what} ${left} to go.`);
     after(S.gutter || S.dropped ? 0.7 : 0.9, () => { phase = 'tidy'; after(0.5, nextBall); });
   }

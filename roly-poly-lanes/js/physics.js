@@ -111,8 +111,11 @@ window.LANE = (() => {
       b.x = Math.sign(b.x) * (L_HALF - BALL_R * 0.55); b.vx *= -0.6; S.ev.push({ t: 'bump', k: Math.abs(b.vx) });
     }
     if (b.z < WALL_H) {
-      for (const w of C.walls || []) { const k = offSeg(b, BALL_R, w, w.e === undefined ? 0.6 : w.e); if (k > 0.4) S.ev.push({ t: 'bump', k }); }
-      for (const g of C.pegs || []) { const k = offPeg(b, BALL_R, g, 0.7); if (k > 0.4) S.ev.push({ t: 'bump', k }); }
+      let touch = false;
+      for (const w of C.walls || []) { const k = offSeg(b, BALL_R, w, w.e === undefined ? 0.6 : w.e); if (k !== false) touch = true; if (k > 0.4) S.ev.push({ t: 'bump', k }); }
+      for (const g of C.pegs || []) { const k = offPeg(b, BALL_R, g, 0.7); if (k !== false) touch = true; if (k > 0.4) S.ev.push({ t: 'bump', k }); }
+      // a ball pressed square against a wall (or balanced on a wedge's point) never sits there: it rolls off to one side
+      if (touch && Math.abs(b.vx) < 0.35) b.vx = (b.x > 0.004 ? 1 : b.x < -0.004 ? -1 : S.R() < 0.5 ? -1 : 1) * 0.9;
     }
   }
   // a fallen pin against the course
@@ -134,17 +137,17 @@ window.LANE = (() => {
     if (b && b.st !== 2 && b.st !== 3) {
       const y0 = b.y;
       if (b.st === 0 && b.z > 0) {
-        b.vy = Math.max(1.8, b.vy - 0.22 * dt);   // flying: no hook, no gutter
+        b.vy = Math.max(C ? 2.6 : 1.8, b.vy - 0.22 * dt);   // flying: no hook, no gutter
       } else if (b.st === 0) {
         const ramp = clamp((b.y - 0.2 * LEN) / (0.5 * LEN), 0, 1);
         b.vx += b.spin * K.HOOK * ramp * dt;
-        b.vy = Math.max(1.8, b.vy - 0.22 * dt);
+        b.vy = Math.max(C ? 2.6 : 1.8, b.vy - 0.22 * dt);   // a trick lane's walls never leave a ball crawling
         if (Math.abs(b.x) > HALF && !(C && C.bumpers)) {
           b.st = 1; b.gx = Math.sign(b.x) * (HALF + GUT / 2);
           if (S.hitT < 0 && b.y < LEN - 0.25) { S.gutter = true; S.ev.push({ t: 'gutter' }); }
         }
       } else {
-        b.x += (b.gx - b.x) * Math.min(1, dt * 14); b.vx = 0; b.vy = Math.max(2.4, b.vy - 0.8 * dt);
+        b.x += (b.gx - b.x) * Math.min(1, dt * 14); b.vx = 0; b.vy = Math.max(C ? 3 : 2.4, b.vy - 0.8 * dt);
       }
       b.x += b.vx * dt; b.y += b.vy * dt;
       b.roll += Math.hypot(b.vx, b.vy) * dt / BALL_R; b.turn += b.spin * 5 * dt;
