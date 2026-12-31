@@ -843,6 +843,9 @@
 
   /* ---------------- start ---------------- */
   $("helloHost").innerHTML = window.ART.host("idle");
+  // the reading nook behind her on the menu's top card (G2 glow-up, 2026-12-31)
+  $("nook").insertAdjacentHTML("afterbegin", window.ART.nookWall());
+  $("nookIn").insertAdjacentHTML("afterbegin", window.ART.nook());
   $("plateOrn").innerHTML = window.ART.ornament();
   // the wall's diamonds, and the bookshelf: the menu's footer, and along the bottom of the play screen on wide
   // screens; both redrawn to fit when the window changes width
