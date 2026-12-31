@@ -7,7 +7,8 @@
  * of the last word made, at the foot of its ramp up, and walks the trail as a polyline (rest, ramp foot, ramp top,
  * next rest, ...), always facing the way he is going.
  *
- * Saves in localStorage "trailride.v1": { len, diff, sound, trail, parked, stats: { rides, gold }, seenHelp, recent }.
+ * Saves in localStorage "trailride.v1": { len, diff, sound, trail, parked, stats: { rides, gold }, seenHelp, recent }
+ *   (gold = old finishes on par; kept but no longer counted or shown since 2026-12-30: no stars or par to meet).
  * trail is the one on screen; parked keeps one unfinished trail for each other word length and trail ("4-medium"), so
  * a tap on the pills at the top opens that kind's trail just where she left it (2026-12-30: no trail picker screen).
  * No levels, no daily, no streaks: every trail is made fresh (TrailLadder.make).
@@ -139,19 +140,18 @@
     if (extra.nudge && !calm()) { const r = $("activeRow"); if (r) r.classList.add("row-nudge"); }
   }
   function renderPills() {
-    const t = T(), n = steps(), over = n > t.par;
+    const t = T(), n = steps();
     seg("lenSeg", "len", t.start.length); seg("diffSeg", "diff", t.diff);
-    HOUSE_STATUS.chip($("stepPill"), [["Steps", n], ["Par", t.par]]);
-    $("stepPill").classList.toggle("over", over);
+    HOUSE_STATUS.chip($("stepPill"), [["Steps", n]]);
     $("undoBtn").disabled = !n || t.won || showing;
     $("restartBtn").disabled = !n || t.won || showing;
     $("hintBtn").disabled = t.won || showing;
     $("kb").classList.toggle("idle", sel < 0);
   }
   let flagNow = [0, false];
-  function renderFlag(f, star) {
-    flagNow = [f, star];
-    $("flagG").innerHTML = TrailArt.flag(L.flagX, L.FL - 7, f, star);
+  function renderFlag(f) {
+    flagNow = [f, false];
+    $("flagG").innerHTML = TrailArt.flag(L.flagX, L.FL - 7, f, false);
   }
 
   // ---------------------------------------------------------------- the pony
@@ -284,7 +284,7 @@
     pony.walking = false; pony.k = steps() * 3; pony.face = restFace(pony.k); pony.onArrive = null;
     if (T().won) { pony.k = (L.M + 1) * 3; pony.face = -1; }
     renderAll(); clockTrail();
-    renderFlag(T().won ? 1 : 0, T().won && steps() <= T().par);
+    renderFlag(T().won ? 1 : 0);
     svg.classList.toggle("dusk", T().won);
     if (T().won) showDone(true);
     userScrolled = 0;
@@ -370,28 +370,30 @@
     renderWords();
   }
 
-  // ---------------------------------------------------------------- the win: up to the lookout, the flag, the star
+  // ---------------------------------------------------------------- the win: up to the lookout, the flag, the sparkles
+  // No stars or par since 2026-12-30 (Jaime: more fun to just play and experiment): every finish plays the same show
+  // (what a finish over par always played: the card at 4.2 s) and the gold sheriff's star showcase is gone.
   let winTimers = [], flagRaf = 0, winT0 = 0;
   const GRACE = 1200;   // the house grace: the tap that made the last word can't skip the win
   function later(ms, f) { winTimers.push(setTimeout(f, ms)); }
   function startWin() {
-    const t = T(), gold = steps() <= t.par;
-    if (!t.counted) countRide(gold);
+    const t = T();
+    if (!t.counted) countRide();
     showing = true; renderPills(); peek();
     winT0 = performance.now();
     $("skipNote").hidden = true;
     later(GRACE, () => { if (showing) $("skipNote").hidden = false; });
     // the pony rides up through the last ledge and on up to the lookout
-    walkTo(L.M + 1, () => winShow(gold));
+    walkTo(L.M + 1, () => winShow());
     glideScroll();
   }
-  function countRide(gold) {
+  function countRide() {
     const t = T();
     t.counted = true;
-    S.stats.rides++; if (gold) S.stats.gold++;
+    S.stats.rides++;
     save();
   }
-  function winShow(gold) {
+  function winShow() {
     if (!showing) return;
     // the flag runs up and unrolls, the sun sinks a little and the sky warms
     svg.classList.add("dusk");
@@ -400,19 +402,17 @@
     const t0 = performance.now();
     const rise = (now) => {
       const f = Math.min(1, (now - t0) / 1200);
-      renderFlag(f, gold && f >= 1);
+      renderFlag(f);
       if (f < 1 && showing) flagRaf = requestAnimationFrame(rise);
     };
     flagRaf = requestAnimationFrame(rise);
     // a happy little hop
     later(1250, () => hop());
     later(1400, () => {
-      if (gold) { stampStar(); SND.stamp(); SND.sparkle(0.25); } else SND.sparkle();
-      SND.winTune(gold, 0.3);
+      sparkBurst(); SND.sparkle();
+      SND.winTune(false, 0.3);
     });
-    // gold: the star lifts off its stamp and is shown off big in the middle of the screen (showStar), which then
-    // brings the result card and flies the star into it. No star: the card comes as before.
-    if (gold) later(2100, () => showStar()); else later(4200, () => finishWin());
+    later(4200, () => finishWin());
   }
   function hop() {
     if (calm()) return;
@@ -424,144 +424,24 @@
     };
     requestAnimationFrame(step);
   }
-  function stampStar() {
+  // a little burst of four-point sparkles over the lookout (until 2026-12-30 they ringed the gold star on par)
+  function sparkBurst() {
     const x = W / 2, y = L.FL - 72;
-    let g = `<g class="stamp-in"><g transform="translate(${x} ${y})">${TrailArt.sheriff(0, 0, 22)}</g></g>`;
+    let g = "";
     [[-40, -8], [38, -14], [-26, 22], [30, 20], [0, -34]].forEach(([dx, dy], i) => {
       g += `<g class="spark" style="animation-delay:${0.25 + i * 0.07}s"><path transform="translate(${x + dx} ${y + dy})" d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6 Z" fill="#fff3b0" stroke="#7a4e32" stroke-width="1.4" stroke-linejoin="round"/></g>`;
     });
     $("fx").innerHTML = g;
   }
-  // ---------------------------------------------------------------- the star showcase (Jaime, 2026-12-28)
-  // The gold star glides from its stamp on the cliff to the middle of the screen, grows to about 45% of the screen
-  // width with a little overshoot, tilts back and forth as if being admired, with flat rays turning behind it, flat
-  // four-point sparkles twinkling round it and a lighter band sweeping across its face. Then the result card comes
-  // and the star flies down into its place on the card. All flat shapes, outline #7a4e32, no gradients or glow.
-  // Reduced motion: the big star just fades in, holds, and fades out. A tap (after the grace) skips it.
-  const SHOW = { glide: 750, grow: 700, card: 4400, land: 800 };
-  const SHOW_CALM = { card: 3200, fade: 500 };
-  let show = null;
-  const SPARKS = [[-60, 150, 26, 0], [-18, 182, 18, 0.35], [25, 160, 24, 0.7], [70, 176, 17, 0.15], [112, 150, 25, 0.55],
-    [160, 182, 18, 0.9], [205, 158, 23, 0.25], [250, 178, 18, 0.65], [292, 150, 22, 0.45], [-100, 196, 14, 0.8]];
-  const SPARK_D = "M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6 Z";
-  const ease = (f) => (f < 0.5 ? 4 * f * f * f : 1 - Math.pow(-2 * f + 2, 3) / 2);
-  const easeBack = (f) => { const c = 1.9; return 1 + (c + 1) * Math.pow(f - 1, 3) + c * Math.pow(f - 1, 2); };
-  const clamp01 = (f) => Math.max(0, Math.min(1, f));
-  function bigR() { return Math.min(innerWidth * 0.225, innerHeight * 0.28, 200); }   // about 45% of a phone's width
-  function showStar() {
+  function finishWin(skipped) {
     if (!showing) return;
-    const stamp = $("fx").querySelector(".stamp-in");
-    let from = { x: innerWidth / 2, y: innerHeight * 0.4, r: 22 };
-    if (stamp) {
-      const b = stamp.getBoundingClientRect(), m = svg.getScreenCTM();
-      if (b.width) from = { x: b.left + b.width / 2, y: b.top + b.height / 2, r: 22 * (m ? m.a : 1) };
-      stamp.style.visibility = "hidden";   // the star lifts off the cliff; from here on it belongs to the card
-    }
-    const O = "#7a4e32", { d, balls } = TrailArt.sheriffShape(0, 0, 100);
-    let rays = "";
-    for (let i = 0; i < 16; i++) {
-      const a = (i * Math.PI) / 8, w = i % 2 ? 0.09 : 0.12, r1 = 124, r2 = i % 2 ? 180 : 212;
-      const p = (rr, aa) => `${f1(rr * Math.cos(aa))} ${f1(rr * Math.sin(aa))}`;
-      rays += `<path d="M${p(r1, a - w)} L${p(r2, a)} L${p(r1, a + w)} Z" fill="${i % 2 ? "#ffe9a3" : "#fff3c4"}" stroke="${O}" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
-    }
-    const sparks = SPARKS.map((sp, i) => `<path class="ss-k" d="${SPARK_D}" fill="${i % 2 ? "#fff3b0" : "#fffaf3"}" stroke="${O}" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`).join("");
-    const ballsC = balls.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join("");
-    const el = document.createElement("div");
-    el.className = "star-show"; el.setAttribute("aria-hidden", "true");
-    el.innerHTML = `<svg><defs><clipPath id="ssClip"><path d="${d}"/>${ballsC}</clipPath></defs>` +
-      `<rect class="ss-dim" x="0" y="0" width="100%" height="100%" fill="#4a3426"/>` +
-      `<g class="ss-rays">${rays}</g>` +
-      // the star drawn big: fill, the light band clipped to it, then the outline and tip balls on top (the outline
-      // stays a house-weight line, not a scaled-up one: ss-o widths are set in px each frame)
-      `<g class="ss-star"><path d="${d}" fill="#ffd45e"/>` +
-      `<g clip-path="url(#ssClip)"><g class="ss-band"><rect x="-26" y="-170" width="52" height="340" fill="#fff6d2"/><rect x="38" y="-170" width="14" height="340" fill="#fff6d2"/></g></g>` +
-      `<path class="ss-o" data-w="13" d="${d}" fill="none" stroke="${O}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>` +
-      balls.map(([x, y, r]) => `<circle class="ss-o" data-w="11" cx="${x}" cy="${y}" r="${r}" fill="#ffd45e" stroke="${O}" vector-effect="non-scaling-stroke"/>`).join("") +
-      `<circle cx="0" cy="0" r="22" fill="#e2a93c"/><path d="M-34 -46 L-15 -65 L-7 -57 L-26 -38 Z" fill="#fffaf3"/></g>` +
-      `<g class="ss-sparks">${sparks}</g></svg>`;
-    document.body.appendChild(el);
-    const q = (c) => el.querySelector(c);
-    show = { el, from, t0: performance.now(), calm: calm(), raf: 0, carded: false, chimed: false,
-      dim: q(".ss-dim"), rays: q(".ss-rays"), star: q(".ss-star"), band: q(".ss-band"), sparkG: q(".ss-sparks"), ks: [...el.querySelectorAll(".ss-k")], os: [...el.querySelectorAll(".ss-o")] };
-    show.raf = requestAnimationFrame(showFrame);
-  }
-  function showFrame(now) {
-    const s = show; if (!s) return;
-    const t = now - s.t0, cx = innerWidth / 2, cy = innerHeight * 0.42, R = bigR();
-    s.el.firstChild.setAttribute("viewBox", `0 0 ${innerWidth} ${innerHeight}`);
-    let x, y, r, rot = 0, dim, rayA, sparkA, sparkS = 1, band = null, op = 1, done = false;
-    if (!s.chimed && (s.calm || t >= SHOW.glide)) { s.chimed = true; SND.shine(); }   // the bright shimmer as it grows
-    const target = () => { const ds = $("doneStar"); const b = ds && ds.getBoundingClientRect(); return b && b.width ? { x: b.left + b.width / 2, y: b.top + b.height / 2, r: b.width * 21 / 52 } : null; };
-    if (s.calm) {
-      x = cx; y = cy; r = R;
-      if (t >= SHOW_CALM.card && !s.carded) cardIn();
-      op = t < SHOW_CALM.fade ? t / SHOW_CALM.fade : t < SHOW_CALM.card ? 1 : 1 - (t - SHOW_CALM.card) / SHOW_CALM.fade;
-      done = t >= SHOW_CALM.card + SHOW_CALM.fade;
-      dim = 0.36; rayA = 1; sparkA = 1;
-    } else if (t < SHOW.glide + SHOW.grow) {
-      const g = ease(clamp01(t / SHOW.glide)), k = easeBack(clamp01((t - SHOW.glide) / SHOW.grow));
-      x = s.from.x + (cx - s.from.x) * g; y = s.from.y + (cy - s.from.y) * g;
-      const r1 = s.from.r * 1.6;
-      r = t < SHOW.glide ? s.from.r + (r1 - s.from.r) * g : r1 + (R - r1) * k;
-      rot = t < SHOW.glide ? -14 * Math.sin(g * Math.PI) : 0;
-      dim = 0.36 * g; rayA = clamp01((t - SHOW.glide - 200) / 400); sparkA = clamp01((t - SHOW.glide - 300) / 300);
-    } else if (t < SHOW.card) {
-      const h = t - SHOW.glide - SHOW.grow;
-      x = cx; y = cy; r = R * (1 + 0.025 * Math.sin(h / 520));
-      rot = 9 * Math.sin(h / 360);
-      dim = 0.36; rayA = 1; sparkA = 1;
-      // two slow sweeps of light across the face
-      [[250, 900], [1650, 900]].forEach(([a, len]) => { if (h >= a && h < a + len) band = -175 + 350 * ease((h - a) / len); });
-    } else {
-      if (!s.carded) cardIn();
-      const f = ease(clamp01((t - SHOW.card) / SHOW.land)), to = target() || { x: cx, y: innerHeight, r: 0 };
-      const h = t - SHOW.glide - SHOW.grow;
-      x = cx + (to.x - cx) * f; y = cy + (to.y - cy) * f; r = R + (to.r - R) * f;
-      rot = 9 * Math.sin(h / 360) * (1 - f);
-      dim = 0.36 * (1 - f); rayA = 1 - clamp01(f * 2); sparkA = 1 - clamp01(f * 2.5); sparkS = 1 + f * 0.6;
-      done = f >= 1;
-    }
-    const sc = r / 100;
-    s.os.forEach((o) => o.setAttribute("stroke-width", f1(Math.min(+o.dataset.w * sc, (+o.dataset.w / 13) * 4.6))));   // px: at most a 4.6 px line
-    s.dim.setAttribute("opacity", f1(dim * op * 100) / 100);
-    s.star.setAttribute("transform", `translate(${f1(x)} ${f1(y)}) rotate(${f1(rot)}) scale(${(sc).toFixed(3)})`);
-    s.star.setAttribute("opacity", op);
-    s.rays.setAttribute("transform", `translate(${f1(x)} ${f1(y)}) rotate(${s.calm ? 0 : f1(t / 90)}) scale(${(sc).toFixed(3)})`);
-    s.rays.setAttribute("opacity", f1(rayA * op * 100) / 100);
-    s.band.setAttribute("transform", `rotate(24) translate(${band === null ? 400 : f1(band)} 0)`);
-    s.sparkG.setAttribute("opacity", f1(sparkA * op * 100) / 100);
-    s.ks.forEach((k, i) => {
-      const [a, dist, size, ph] = SPARKS[i], ar = (a * Math.PI) / 180, dd = dist * sc * sparkS;
-      const tw = s.calm ? 0.8 : Math.max(0, Math.sin((t / 1000 / (0.9 + (i % 3) * 0.25) + ph) * Math.PI * 2));
-      k.setAttribute("transform", `translate(${f1(x + dd * Math.cos(ar))} ${f1(y + dd * Math.sin(ar))}) rotate(${s.calm ? 0 : f1(t / 25 + i * 30) % 90}) scale(${(tw * size * sc / 6).toFixed(3)})`);
-    });
-    if (done) { stopShow(); return; }
-    s.raf = requestAnimationFrame(showFrame);
-  }
-  // the card comes up (the win is over, so taps work on it) and keeps its star slot empty until the star lands
-  function cardIn() {
-    show.carded = true;
-    finishWin(false, true);
-    $("doneStar").style.visibility = "hidden";
-  }
-  function stopShow() {
-    if (!show) return;
-    cancelAnimationFrame(show.raf); show.el.remove(); show = null;
-    const ds = $("doneStar"); ds.style.visibility = "";
-    if (!$("done").hidden && !calm()) { ds.classList.remove("star-land"); void ds.offsetWidth; ds.classList.add("star-land"); }
-  }
-  function finishWin(skipped, fromShow) {
-    if (!showing) return;
-    if (!fromShow) stopShow();
     winTimers.forEach(clearTimeout); winTimers = []; cancelAnimationFrame(flagRaf);
-    const gold = steps() <= T().par;
     if (skipped) {
       SND.hush();
       if (window.TR_MUSIC) TR_MUSIC.back();
       pony.walking = false; pony.k = (L.M + 1) * 3; pony.face = -1; pony.onArrive = null; pony.hop = 0;
       svg.classList.add("dusk");
-      renderFlag(1, gold);
-      if (gold && !$("fx").innerHTML) stampStar();
+      renderFlag(1);
       drawPony();
     }
     showing = false;
@@ -569,11 +449,11 @@
     showDone(false);
   }
   function showDone(quiet) {
-    const t = T(), n = steps(), gold = n <= t.par;
+    const t = T(), n = steps();
     $("dock").hidden = true; $("done").hidden = false;
-    $("doneStar").innerHTML = gold ? `<svg viewBox="-26 -26 52 52">${TrailArt.sheriff(0, 0, 21)}</svg>` : `<svg viewBox="-26 -26 52 52"><path d="M-3 22 V-22" stroke="#7a4e32" stroke-width="5" stroke-linecap="round"/><path d="M-1 -20 h20 l-5 7 l5 7 h-20 Z" fill="#e0574b" stroke="#7a4e32" stroke-width="2.6" stroke-linejoin="round"/></svg>`;
-    $("doneTitle").textContent = gold ? "Right on par!" : "Made it to the top!";
-    $("doneLine").innerHTML = (gold ? `A gold sheriff's star, in ${n} step${n === 1 ? "" : "s"}.` : `${n} steps. This trail's par was ${t.par}.`) +
+    $("doneStar").innerHTML = `<svg viewBox="-26 -26 52 52"><path d="M-3 22 V-22" stroke="#7a4e32" stroke-width="5" stroke-linecap="round"/><path d="M-1 -20 h20 l-5 7 l5 7 h-20 Z" fill="#e0574b" stroke="#7a4e32" stroke-width="2.6" stroke-linejoin="round"/></svg>`;
+    $("doneTitle").textContent = "Made it to the top!";
+    $("doneLine").innerHTML = `${n} step${n === 1 ? "" : "s"}.` +
       pathLine(t.words) + bestLine(t, n);
     renderPills();
     if (!quiet) setTimeout(() => $("nextBtn").focus({ preventScroll: true }), 50);
@@ -589,15 +469,14 @@
     return `<span class="done-path" id="donePath">${flow([...up.slice(0, 3), more, ...up.slice(-3)])}</span>` +
       `<span class="done-path done-path-all" id="donePathAll" hidden>${flow(up)}</span>`;
   }
-  // a quiet line under it: the shortest trail (the par path, over everyday words, so every word in it is a move the
-  // game takes and its length is par, as the help says), or a well-done when the player's trail was that short,
-  // whatever words they took. (The big list's true shortest often runs through words like TARN and TAIN and comes
-  // in under par, which would make "Right on par!" and the help's "fewest steps" read wrong.)
+  // a quiet line under it, a plain fact: the shortest trail (the par path, over everyday words, so every word in it is a
+  // move the game takes), or a note that hers was that short, whatever words she took. (The big list's true shortest
+  // often runs through words like TARN and TAIN, so it isn't used.)
   function bestLine(t, n) {
     const p = TrailLadder.path(t.start.length, t.start, t.goal);
     if (!p) return "";
     const d = p.length - 1;
-    if (n <= d) return `<span class="done-best">You found the shortest trail!</span>`;
+    if (n <= d) return `<span class="done-best">That's the shortest trail there is.</span>`;
     return `<span class="done-best">Shortest trail: ${flow(p.map((w) => w.toUpperCase()))} (${d} step${d === 1 ? "" : "s"})</span>`;
   }
   $("done").addEventListener("click", (e) => {
@@ -607,7 +486,6 @@
   function endWinView() {
     winTimers.forEach(clearTimeout); winTimers = []; cancelAnimationFrame(flagRaf);
     showing = false; SND.hush();
-    stopShow();
     $("skipNote").hidden = true; $("done").hidden = true; $("dock").hidden = false;
     $("fx").innerHTML = ""; svg.classList.remove("dusk");
     if (window.TR_MUSIC) TR_MUSIC.back();
@@ -697,8 +575,8 @@
   function drawSettings() {
     $("soundRow").setAttribute("aria-checked", String(S.sound));
     $("musicRow").setAttribute("aria-checked", String(S.sound && TR_MUSIC.isOn()));
-    const r = S.stats.rides, g = S.stats.gold;
-    $("setStats").textContent = r ? `Trails ridden: ${r}  ·  Gold stars: ${g}` : "";
+    const r = S.stats.rides;
+    $("setStats").textContent = r ? `Trails ridden: ${r}` : "";
   }
   $("soundRow").addEventListener("click", () => {
     S.sound = !S.sound; save(); SND.set(S.sound); TR_MUSIC.soundChanged(S.sound);

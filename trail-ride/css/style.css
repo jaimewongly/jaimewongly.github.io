@@ -40,7 +40,6 @@ button { font-family: inherit; color: inherit; }
 .newb.hs-new { padding: 0 13px 0 9px; }
 .newb:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--sh); }
 .tally.hs-strip { grid-area: tally; }
-#stepPill.over { --hs-ink: var(--rust); }
 .scene-wrap { position: relative; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; border-top: 3px solid var(--O); border-bottom: 3px solid var(--O); background: #e3a577; scrollbar-width: none; overscroll-behavior: contain; }
 .scene-wrap::-webkit-scrollbar { display: none; }
 #scene { display: block; width: 100%; touch-action: manipulation; }
@@ -100,8 +99,6 @@ button { font-family: inherit; color: inherit; }
 #scene.dusk .sky { fill: #f4a98e; }
 #scene.dusk .sky-low { fill: #fbc58e; }
 #scene.dusk .sun { transform: translateY(10px); }
-.stamp-in { animation: tr-stamp .5s cubic-bezier(.3, 1.6, .5, 1) both; transform-box: fill-box; transform-origin: center; }
-@keyframes tr-stamp { 0% { transform: scale(2.4) rotate(-20deg); opacity: 0; } 60% { opacity: 1; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
 .spark { animation: tr-spark .9s ease-out both; transform-box: fill-box; transform-origin: center; }
 @keyframes tr-spark { 0% { transform: scale(0); opacity: 0; } 30% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(.6) translateY(-10px); opacity: 0; } }
 
@@ -109,11 +106,6 @@ button { font-family: inherit; color: inherit; }
 .done { flex: none; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; margin: 10px 12px 12px; padding: 12px 14px; background: var(--paper); border: 3px solid var(--O); border-radius: 20px; box-shadow: 0 4px 0 var(--sh); }
 .done[hidden] { display: none; }
 .done-star svg { width: 52px; height: 52px; display: block; }
-/* the gold star showcase over the whole screen (game.js showStar); taps go through to the skip */
-.star-show { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
-.star-show svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
-.star-land svg { animation: tr-land .38s cubic-bezier(.3, 1.6, .5, 1); }
-@keyframes tr-land { 0% { transform: scale(1.25); } 100% { transform: scale(1); } }
 .done h2 { margin: 0; font-size: 20px; color: var(--rust); font-weight: 600; }
 .done p { margin: 2px 0 0; font-size: 15px; line-height: 1.3; color: #6f5a49; }
 .done-btns { grid-column: 1 / -1; display: flex; gap: 10px; margin-top: 6px; }
@@ -157,7 +149,7 @@ button { font-family: inherit; color: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   .row-active, .hint-arrow .bob, .falls path, .glider, .glider .flap, .sparrow.perch .sp-body, .hf .hf-orn svg { animation: none !important; }
-  .row-shake, .row-nudge, .tile-pop, .stamp-in, .spark { animation-duration: .01s !important; }
+  .row-shake, .row-nudge, .tile-pop, .spark { animation-duration: .01s !important; }
 }
 @media (max-width: 380px) {
   .actions { gap: 8px; }

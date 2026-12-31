@@ -584,11 +584,12 @@ window.ARCADE_GAMES = [
       return { stats: [n && `${n} window${n === 1 ? "" : "s"}`, times.length && `Fastest ${s.time(Math.min(...times) / 1000)}`],
         cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.undo) && g.undo.length > 0) }; } },
   // TRAIL RIDE (2026-12-28): a word ladder up a Western cliff, endless trails. Saves in trailride.v1: stats.rides = trails
-  // finished, stats.gold = gold stars (finished at par), trail = the one being ridden (won: true once at the top).
+  // finished, stats.gold = old gold stars (finished at par; no longer counted or shown since 2026-12-30), trail = the one
+  // being ridden (won: true once at the top).
   { id: "trail-ride", name: "Trail Ride", url: "/trail-ride/", img: "img/trail-ride.jpg", saves: ["trailride."], blurb: "Change one letter at a time, every step a real word, and ride Blueberry the pony up the cliff to the sunset lookout.", color: "#edcdb6", tags: ["puzzle"],
     read: (s) => { const d = s.json("trailride.v1"), st = d && d.stats && typeof d.stats === "object" ? d.stats : {}, t = d && d.trail;
-      const r = st.rides | 0, g = st.gold | 0;
-      return { stats: [r && `${r} trail${r === 1 ? "" : "s"}`, g && `${g} gold star${g === 1 ? "" : "s"}`], cont: !!(t && typeof t === "object" && !t.won && Array.isArray(t.words) && t.words.length > 1) }; } },
+      const r = st.rides | 0;
+      return { stats: [r && `${r} trail${r === 1 ? "" : "s"}`], cont: !!(t && typeof t === "object" && !t.won && Array.isArray(t.words) && t.words.length > 1) }; } },
   // JAZZ JAM (2026-12-28, hidden until the hub launches it): a calm rhythm game in the museum's Jazz Lounge; Lion plays the
   // double bass. 70 songs. Saves in jazz-jam-v1: best = { songId: { easy, hard } } stars, perfect = { songId: { easy, hard } }.
   { id: "jazz-jam", name: "Jazz Jam", url: "/jazz-jam/", img: "img/jazz-jam.jpg", saves: ["jazz-jam-"], blurb: "Play Lion's double bass with the house band: tap the notes as they slide down the strings, from slow walks to swing, bossa and a waltz.", color: "#c7cde6", tags: ["action", "cozy"],
