@@ -296,7 +296,7 @@ class RushScene extends Phaser.Scene {
     this.input.on('pointerdown', p => this.tap(p.worldX, p.worldY));
     // P, Esc or the space bar pause and unpause
     this.input.keyboard.on('keydown', e => {
-      if (!['p', 'P', 'Escape', ' '].includes(e.key) || this.mode !== 'play' || this.ended) return;
+      if (!['p', 'P', 'Escape', ' '].includes(e.key) || this.mode !== 'play' || this.ended || helpOpen()) return;
       if (this.menuO) this.resume(); else this.showMenu();
     });
     if (this.decorData) this.showDecor();
@@ -1566,8 +1566,9 @@ class RushScene extends Phaser.Scene {
     o.add(addButton(this, 760, 276, 280, 62, 'Keep cooking', { size: 26, kind: 'go', onClick: () => this.resume() }));
     o.add(addButton(this, 760, 354, 280, 62, 'Restart day', { size: 26, onClick: () => goTo(this, 'Kitchen', { day: this.dayN, level: this.day.level }) }));
     o.add(addButton(this, 760, 432, 280, 62, 'Home', { size: 26, onClick: () => goTo(this, 'Title') }));
-    o.add(addMuteButton(this, 724, 510).setDepth(0));
-    o.add(addMusicButton(this, 796, 510).setDepth(0));
+    o.add(addHelpButton(this, 688, 510).setDepth(0));
+    o.add(addMuteButton(this, 760, 510).setDepth(0));
+    o.add(addMusicButton(this, 832, 510).setDepth(0));
   }
 
   resume() {
