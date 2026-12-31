@@ -661,7 +661,7 @@
     // the card shows the game's own piece, a glowing star (friends stay off the win cards: Jaime, 2026-12-27)
     $('winArt').innerHTML = `<svg viewBox="-0.62 -0.72 1.24 1.46" aria-hidden="true">${Art.star('joy', { r: 0.56, sw: 0.045 })}</svg>`;
     $('winInfo').textContent = `${p.n}×${p.n} · ${DIFF_NAME[S.settings.diff]} · Endless ${S.endlessDone[sizeDiff()] || 0} · ${fmt(ms)}`;
-    $('winBest').innerHTML = isBest ? HOUSE_ICONS.svg('star') + (prevBest ? ' New best time!' : ' Your first time at this size!') : 'Best ' + fmt(prevBest);
+    HOUSE_CLOCK.bestLine($('winBest'), ms / 1000, prevBest ? prevBest / 1000 : null);   // the house "New best time!" line, only on a real new best (prevBest: ms, before this win)
     $('win').hidden = false; winOverBoard();
     // the card's buttons stay clear: where the snowman's head would be over them (short screens), he peeks up from
     // lower down. Measured once the card has finished sliding in.
