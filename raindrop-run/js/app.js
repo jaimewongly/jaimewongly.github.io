@@ -954,6 +954,17 @@
     let hedge = `M-10 ${hz + 6}`, x = -10;
     while (x < w + 10) { const bw = 26 + r() * 16, bh = 12 + r() * 9; hedge += `Q${(x + bw / 2).toFixed(1)} ${(hz - 26 - bh).toFixed(1)} ${(x + bw).toFixed(1)} ${(hz - 24).toFixed(1)}`; x += bw; }
     hedge += `L${w + 10} ${hz + 6}Z`;
+    // G2 (2026-12-31): soft far hills behind the hedge, and the garden's windmill on them where it is seen whole
+    let hills = `M-10 ${hz - 20}`;
+    for (let x2 = -10, k = 0; x2 < w + 10; k++) { const hw = 120 + r() * 90; hills += `Q${(x2 + hw / 2).toFixed(0)} ${(hz - 70 - r() * 40).toFixed(0)} ${(x2 + hw).toFixed(0)} ${(hz - 26).toFixed(0)}`; x2 += hw; }
+    s += `<path d="${hills}L${w + 10} ${hz}H-10Z" fill="#a9d39a" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`;
+    for (let t = 0; t < 80; t++) {
+      const sc = (w >= 700 ? 1.25 : 0.8) + r() * 0.2, mx = 30 + r() * (w - 60), my = hz - 30;
+      if (hit(mx - 40 * sc, my - 122 * sc, mx + 40 * sc, my, 10)) continue;
+      s += `<g transform="translate(${mx.toFixed(1)} ${my}) scale(${sc.toFixed(2)})">${ART.windmill()}</g>`;
+      busy.push({ left: mx - 44 * sc, right: mx + 44 * sc, top: my - 124 * sc, bottom: my + 4 });
+      break;
+    }
     // house trees behind the hedge, only where they are seen whole (not behind the board or anything else)
     const trees = [];
     for (let t = 0, n = 0; t < 60 && n < Math.ceil(w / 150); t++) {
@@ -966,7 +977,7 @@
     s += `<path d="${hedge}" fill="#76b664" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`;
     s += `<path d="${hedge.replace(/Q([\d.]+) ([\d.-]+) /g, (m0, a, b2) => `Q${a} ${(+b2 + 8).toFixed(1)} `).replace(/L[\d.]+ [\d.]+Z$/, "")}" fill="none" stroke="#93cc7c" stroke-width="5" stroke-linecap="round"/>`;
     // the lawn, and tufts of grass on it
-    s += `<rect x="-4" y="${hz - 4}" width="${w + 8}" height="${h - hz + 8}" fill="#b4d88e" stroke="${O}" stroke-width="2.4"/>`;
+    s += `<rect x="-4" y="${hz - 4}" width="${w + 8}" height="${h - hz + 8}" fill="#a9d283" stroke="${O}" stroke-width="2.4"/>`;
     for (let k = 0; k < Math.ceil((w * (h - hz)) / 2600); k++) {
       const tx = r() * w, ty = hz + 10 + r() * (h - hz - 14);
       if (hitLow(tx - 6, ty - 8, tx + 6, ty, 2)) continue;
@@ -1027,9 +1038,10 @@
     }
     // flower clumps on the lawn (house props), where there's room for them whole
     if (window.HOUSE_PROPS) {
-      const kinds = [["tulips", 0], ["wildflowers", 1], ["sunflower", 0], ["tulips", 2], ["wildflowers", 0], ["tulips", 1], ["wildflowers", 2]], placed = [];
-      for (let t = 0, n = 0; t < 400 && n < Math.ceil(w / 70); t++) {
-        const [name, v] = kinds[n % kinds.length], size = (name === "sunflower" ? 56 : 40) * (w >= 700 ? 1.3 : 1);
+      const kinds = [["tulips", 0], ["watering-can", 0], ["wildflowers", 1], ["sunflower", 0], ["seed-crate", 0], ["tulips", 2], ["wildflowers", 0], ["tulips", 1], ["wildflowers", 2]], placed = [];
+      for (let t = 0, n = 0, m = 0; t < 900 && n < Math.ceil(w / 60); t++) {
+        if (t && t % 40 === 0) m++;   // a kind that finds no room after 40 tries gives way to the next (G2)
+        const [name, v] = kinds[(n + m) % kinds.length], size = (name === "sunflower" ? 56 : 40) * (w >= 700 ? 1.3 : 1);
         const px = 10 + r() * (w - 20), py = hz + 14 + r() * Math.max(0, h - hz - 20);
         if (px - size * 0.62 < 12 || px + size * 0.62 > w - 12 || hit(px - size / 2, py - size, px + size / 2, py, 12) || placed.some(([a, b, , , sz]) => Math.abs(a - px) < (size + sz) * 0.6 && Math.abs(b - py) < (size + sz) * 0.45)) continue;
         placed.push([px, py, name, v, size]); n++;

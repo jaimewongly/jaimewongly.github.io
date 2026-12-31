@@ -4,7 +4,8 @@ window.ART = (function () {
   "use strict";
   const O = "#7a4e32", PAPER = "#fffaf3";
   const COL = {
-    grass: "#b9dc8c", grassLine: "#b0d585", grassDk: "#9cc56c", arrow: "#78a656", arrowSoft: "#8dba62", tuft: "#8fbf5f",
+    grass: "#acd47e", grassLine: "#97c46a", grassDk: "#8bb85c", arrow: "#5f8f42", arrowSoft: "#77a852", tuftDk: "#7fae52",   // G2: a deeper lawn
+    tuft: "#8fbf5f",
     soil: "#a0704a", soilDk: "#8a5c3c", soilLt: "#c9a27a",
     wood: "#d39a5e", woodDk: "#b07a45", woodLt: "#e6b981",
     stone: "#d8c196", stoneDk: "#a98c62", stoneLt: "#e6d5b0", stoneFoot: "#9c8058",
@@ -79,11 +80,19 @@ window.ART = (function () {
 
   // ---------- a flower bed: a timber-edged planter of dark soil that fills its square ----------
   // big: the win's full bloom (three flowers)
+  // G2 (2026-12-31): a raised planter with real depth: a flat shadow on the lawn, a darker front board under the
+  // rim, corner nails, and the soil sunk inside with the planter's inner wall shading its top edge
   function bedBox(x, y) {
-    return `<rect x="${x - 24}" y="${y - 23}" width="48" height="47" rx="9" fill="${COL.wood}" stroke="${O}" stroke-width="2.4"/>` +
-      `<path d="M${x - 15},${y - 20.6} H${x + 15} M${x - 21.6},${y - 6} V${y + 10} M${x + 21.6},${y - 6} V${y + 10}" stroke="${COL.woodLt}" stroke-width="1.6" stroke-linecap="round"/>` +
-      `<rect x="${x - 19}" y="${y - 18}" width="38" height="37" rx="6" fill="${COL.soil}" stroke="${O}" stroke-width="1.8"/>` +
-      `<path d="M${x - 12},${y - 7} q4,-2.4 8,0 M${x + 4},${y - 1} q4,-2.4 8,0 M${x - 13},${y + 6} q4,-2.4 8,0" fill="none" stroke="${COL.soilDk}" stroke-width="1.7" stroke-linecap="round"/>`;
+    return `<rect x="${x - 21}" y="${y - 19}" width="48" height="47" rx="9" fill="${COL.grassDk}"/>` +
+      `<rect x="${x - 24}" y="${y - 23}" width="48" height="48" rx="9" fill="${COL.woodDk}" stroke="${O}" stroke-width="2.4"/>` +
+      `<path d="M${x - 8},${y + 19.5} V${y + 23.5} M${x + 9},${y + 19.5} V${y + 23.5}" stroke="#8a5a32" stroke-width="1.5" stroke-linecap="round"/>` +
+      `<rect x="${x - 24}" y="${y - 23}" width="48" height="42" rx="9" fill="${COL.wood}" stroke="${O}" stroke-width="2.4"/>` +
+      `<path d="M${x - 15},${y - 20.6} H${x + 15} M${x - 21.6},${y - 6} V${y + 8}" stroke="${COL.woodLt}" stroke-width="1.6" stroke-linecap="round"/>` +
+      `<path d="M${x + 21.6},${y - 8} V${y + 10}" stroke="${COL.woodDk}" stroke-width="1.6" stroke-linecap="round"/>` +
+      [[-20.5, -19.5], [20.5, -19.5], [-20.5, 15.5], [20.5, 15.5]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="1.3" fill="${O}"/>`).join("") +
+      `<rect x="${x - 18}" y="${y - 17}" width="36" height="31" rx="6" fill="${COL.soil}" stroke="${O}" stroke-width="1.8"/>` +
+      `<path d="M${x - 16.2},${y - 11} V${y - 13} Q${x - 16.2},${y - 15.2} ${x - 14},${y - 15.2} H${x + 14} Q${x + 16.2},${y - 15.2} ${x + 16.2},${y - 13} V${y - 11} Z" fill="${COL.soilDk}"/>` +
+      `<path d="M${x - 13},${y - 3} h7 M${x + 5},${y + 2} h7 M${x - 12},${y + 9} h6" fill="none" stroke="${COL.soilDk}" stroke-width="1.7" stroke-linecap="round"/>`;
   }
   function bed(x, y, need, have, key, big) {
     const over = have > need, ok = have === need;
@@ -184,10 +193,17 @@ window.ART = (function () {
     for (let c = 1; c < p.C; c++) g += `M${c * CELL},2 V${H - 2} `;
     for (let y = 1; y < p.R; y++) g += `M2,${y * CELL} H${W - 2} `;
     o += `<path d="${g}" stroke="${COL.grassLine}" stroke-width="1.5"/>`;
+    // G2: a few grass tufts and clover leaves tucked into the squares' corners, so the lawn isn't one flat sheet
+    for (let i = 0; i < p.R * p.C; i++) {
+      const k = r(); if (k > 0.34) continue;
+      const cx = (i % p.C) * CELL, cy = ((i / p.C) | 0) * CELL, left = r() < 0.5;
+      if (k < 0.22) o += tuft(cx + (left ? 11 : CELL - 11), cy + CELL - 5, 0.8);
+      else { const x = cx + (left ? 10 : CELL - 10), y = cy + CELL - 10; o += [0, 120, 240].map((a) => `<circle cx="${f1(x + Math.cos((a - 90) * Math.PI / 180) * 2.8)}" cy="${f1(y + Math.sin((a - 90) * Math.PI / 180) * 2.8)}" r="2.7" fill="#8fc463" stroke="#6f9f4a" stroke-width="1"/>`).join(""); }
+    }
     return o;
   }
   function tuft(x, y, s = 1) {
-    return `<path d="M${f1(x - 5 * s)},${f1(y)} q${f1(1 * s)},${f1(-6 * s)} ${f1(-1 * s)},${f1(-9 * s)} M${f1(x)},${f1(y)} q0,${f1(-7 * s)} ${f1(1 * s)},${f1(-11 * s)} M${f1(x + 5 * s)},${f1(y)} q${f1(-1 * s)},${f1(-6 * s)} ${f1(2 * s)},${f1(-8 * s)}" fill="none" stroke="${COL.tuft}" stroke-width="2.2" stroke-linecap="round"/>`;
+    return `<path d="M${f1(x - 5 * s)},${f1(y)} q${f1(1 * s)},${f1(-6 * s)} ${f1(-1 * s)},${f1(-9 * s)} M${f1(x)},${f1(y)} q0,${f1(-7 * s)} ${f1(1 * s)},${f1(-11 * s)} M${f1(x + 5 * s)},${f1(y)} q${f1(-1 * s)},${f1(-6 * s)} ${f1(2 * s)},${f1(-8 * s)}" fill="none" stroke="${COL.tuftDk || COL.tuft}" stroke-width="2.2" stroke-linecap="round"/>`;
   }
   // the brook along the foot of the garden, where all the water ends up; reeds at each end, a lily pad
   function brook(p, level = 0) {
@@ -312,7 +328,7 @@ window.ART = (function () {
       if (at) items.push([at[1], barrel(at[0], at[1], bs)]);
       if (window.HOUSE_PROPS) {
         const n = Math.min(18, Math.round(w / (big ? 70 : 52)));
-        const kinds = [["tulips", 0], ["wildflowers", 0], ["tulips", 2], ["wildflowers", 1], ["sunflower", 0], ["tulips", 1], ["wildflowers", 2]];
+        const kinds = [["tulips", 0], ["wildflowers", 0], ["seed-crate", 0], ["tulips", 2], ["wildflowers", 1], ["sunflower", 0], ["wheelbarrow", 0], ["tulips", 1], ["wildflowers", 2]];
         for (let i = 0; i < n; i++) {
           const [name, v] = kinds[i % kinds.length], size = sz * (name === "sunflower" ? 1.2 : 1);
           // on an upright phone the foot is the button row: the flowers stand in the gap above it instead

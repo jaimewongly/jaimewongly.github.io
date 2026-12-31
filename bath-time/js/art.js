@@ -235,5 +235,42 @@ window.ART = (() => {
     return `<svg class="backdrop" width="100%" height="100%" aria-hidden="true">${`<rect width="100%" height="100%" fill="${SEA}"/>`}${top}${bottom}</svg>`;
   }
 
-  return { O, PAL, uid, DUCK, boat, duck, miss, hit, bonk, nope, wave, splashRing, dockCurl, ornament, favicon, backdrop };
+
+  // ---------- G2 glow-up (2026-12-31): the harbour the friend picker stands in ----------
+  // palScene(): the chosen friend's spot, a 130 x 180 picture: sky, the far quay with its little houses and the
+  // lighthouse, the harbour water with a duck, and a plank dock in front (nail heads, a front board,
+  // posts in the water, a bollard with a coil of rope) for the friend to stand on. Their feet go at y = 150.
+  // cardStage(): the same idea in small for each picker card (70 x 76; feet at y = 64).
+  function palScene() {
+    let s = R(0, 0, 130, 180, 0, "#e6f6f6");
+    s += `<path transform="translate(34 28) scale(.55)" d="M-30 0Q-30-14-14-13Q-6-28 10-20Q30-20 30 0Z" fill="#fff" ${sw(3.4)}/>`;
+    // the far quay: two little houses and the lighthouse
+    s += R(10, 54, 16, 16, 1, "#fde6d8", 1.4) + P("M8 55L18 45L28 55Z", "#f6bfae", 1.4) + R(15.5, 60, 5, 6, 1, "#cfe8f1");
+    s += R(28, 58, 14, 12, 1, "#e6f0d6", 1.4) + P("M26.5 59L30 53H40L43.5 59Z", "#b4d9c6", 1.4) + R(32.5, 62, 5, 5, 1, "#cfe8f1");
+    s += P("M104 70L106.5 40H113.5L116 70Z", "#fff6ea", 1.4) + `<path d="M105.4 52H114.6L115.1 58H104.9Z" fill="#fbb9ad"/>` + P("M104 70L106.5 40H113.5L116 70Z", "none", 1.4) +
+      R(105, 34, 10, 6.5, 1, "#fff3c4", 1.4) + P("M104 34.4Q110 26 116 34.4Z", "#f6bfae", 1.4);
+    s += R(-2, 69, 134, 6, 0, "#f3e6cf", 1.4);
+    // the water: two calm bands, wave marks and a duck bobbing near the dock
+    s += R(-2, 75, 134, 110, 0, "#a5dde5") + P("M-2 104q16-6 32 0t32 0t32 0t32 0t32 0V190H-2Z", "#95d5df");
+    s += LN("M-2 104q16-6 32 0t32 0t32 0t32 0t32 0", "#fff", 1.4) + LN("M14 88q3-3 6 0t6 0M86 96q3-3 6 0t6 0M40 122q3-3 6 0t6 0", "#fff", 1.6);
+    s += `<g transform="translate(18 114) scale(.5)">${P("M-14 0C-14 -10 -4 -12 2 -8C4 -16 14 -16 14 -8C14 -4 10 -2 8 -2C14 2 10 10 0 10C-10 10 -14 6 -14 0Z", PAL.duck, 3)}${P("M14 -10L21 -8L14 -6Z", PAL.beak, 2.4)}${C(9, -11, 1.6, O)}${LN("M-6 2q5 4 10 0", PAL.wing, 2.4)}</g>`;
+    // the dock: posts in the water, the front board with nail heads, the deck with its plank seams
+    for (const x of [12, 48, 84, 118]) s += R(x - 5, 156, 10, 30, 2.5, PAL.dockLedge, 1.6) + LN(`M${x - 2} 166v8`, "#a06a3a", 1.2);
+    s += R(-4, 152, 138, 10, 2, PAL.dock, 1.8) + [8, 40, 72, 104].map((x) => C(x, 157, 1.2, O)).join("");
+    s += R(-4, 130, 138, 24, 3, PAL.dockTop, 1.8);
+    s += LN("M30 131.5V152.5M66 131.5V152.5M100 131.5V152.5", "#c99a5c", 1.3) + LN("M4 135H24M40 135H58M74 135H94", "#f6dcae", 1.6);
+    s += C(52, 145, 1.6, "#d9a066") ;
+    // a bollard with a coil of rope, at the left end of the dock
+    s += `<ellipse cx="16" cy="147" rx="9" ry="2.6" fill="#c99a5c"/>` + R(11, 132, 10, 15, 3, "#8fa0a8", 1.6) + R(9, 130, 14, 5, 2.5, "#a9b8bf", 1.6) + LN("M14 136v8", "#c5d1d6", 1.6);
+    s += `<ellipse cx="30" cy="146" rx="8" ry="3.4" fill="#f6e2bd" ${sw(1.5)}/><ellipse cx="30" cy="145.4" rx="4.4" ry="1.7" fill="none" stroke="#d6b98a" stroke-width="1.3"/>` + LN("M21 136Q24 142 25 145", "#f6e2bd", 2.2);
+    return `<svg class="scene" viewBox="0 0 130 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${s}</svg>`;
+  }
+  function cardStage() {
+    let s = R(0, 0, 70, 76, 0, "#e6f6f6") + R(-2, 30, 74, 4, 0, "#f3e6cf") + R(-2, 34, 74, 40, 0, "#a5dde5");
+    s += LN("M8 44q2.5-2.5 5 0t5 0M48 40q2.5-2.5 5 0t5 0", "#fff", 1.3);
+    s += R(-2, 58, 74, 9, 2, PAL.dockTop, 1.4) + R(-2, 66, 74, 6, 1.5, PAL.dock, 1.4) + LN("M22 59V66M50 59V66", "#c99a5c", 1.1) + [10, 36, 60].map((x) => C(x, 69, .9, O)).join("");
+    for (const x of [12, 58]) s += R(x - 3.5, 72, 7, 8, 2, PAL.dockLedge, 1.2);
+    return `<svg class="stage-bg" viewBox="0 0 70 76" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${s}</svg>`;
+  }
+  return { palScene, cardStage, O, PAL, uid, DUCK, boat, duck, miss, hit, bonk, nope, wave, splashRing, dockCurl, ornament, favicon, backdrop };
 })();

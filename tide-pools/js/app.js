@@ -124,13 +124,17 @@
   const top = () => P().hts[P().home];
   function rockState(i, T) { const h = P().hts[i]; return h <= T ? "under" : h === T + 1 ? "next" : "dry"; }
   const tallOf = (h) => { const f = h / top(); return f < 0.4 ? 0 : f < 0.72 ? 1 : 2; };
+  // a shell on its rock (2026-12-31, Jaime: "way bigger, even if they take up the whole rock", so they read on Hard):
+  // nearly the rock's size, a little right of and below the centre so the height badge stays clear; still inside
+  // its own square, so neighbours never touch. The dotted step rings are drawn over the shells.
+  const SH_DX = 6, SH_DY = 8, SH_K = 1.75;
   function buildBoard() {
     const p = P();
     geo = ART.geometry(p);
     board.setAttribute("viewBox", geo.vb);
     board.innerHTML = "";
     layers = {};
-    ["sky", "rim", "sea", "pools", "ripples", "currents", "rocks", "warm", "marks", "shells", "fish", "crab", "badges", "fx", "top"].forEach((k) => { layers[k] = el("g", { class: k }, board); });
+    ["sky", "rim", "sea", "pools", "ripples", "currents", "rocks", "warm", "shells", "marks", "fish", "crab", "badges", "fx", "top"].forEach((k) => { layers[k] = el("g", { class: k }, board); });
     layers.sky.innerHTML = ART.sky(geo.W, "day");
     layers.rim.innerHTML = ART.frame(geo.W, geo.H);
     layers.sea.innerHTML = ART.water(geo.W, geo.H, 0);
@@ -147,6 +151,7 @@
     cur = null;
     drawAll(true);
     fitBoard();
+    requestAnimationFrame(drawWall);
   }
   // shown: what the board shows (normally the game's own state); quiet: no tide animation
   function drawAll(quiet, T0) {
@@ -163,7 +168,7 @@
       rk += `<g class="cellg" data-i="${i}" transform="translate(${x} ${y})"><g class="ci${cls}">${ART.rock(i, stt, tallOf(h), home)}${home && stt !== "under" ? ART.starfish(24, 22, 0.9) : ""}</g></g>`;
       bd += `<g transform="translate(${x} ${y})">${ART.badge(h, stt, home)}</g>`;
       const k = p.shells.indexOf(i);
-      if (k >= 0 && !(s.mask & (1 << k))) sh += `<g transform="translate(${x + 16} ${y + 14})"><g class="sh" data-k="${k}">${ART.shell(p.kinds[k], 0.95, stt === "under")}</g></g>`;
+      if (k >= 0 && !(s.mask & (1 << k))) sh += `<g transform="translate(${x + SH_DX} ${y + SH_DY})"><g class="sh" data-k="${k}">${ART.shell(p.kinds[k], SH_K, stt === "under")}</g></g>`;
     }
     layers.rocks.innerHTML = rk;
     layers.badges.innerHTML = bd;
@@ -559,7 +564,7 @@
   const crabAt = (x, y, look = -1, mood = "") => `<g transform="translate(${x + 4} ${y + 2}) scale(0.74)">${ART.crab(look, mood)}</g>`;
   const label = (x, y, t) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="24" fill="#5a4636">${t}</text>`;
   const HOW = [
-    () => ({ pic: sv("-10 -10 340 140", sea(320, 120, 0.2) + cellPic(60, 60, 1, 12, "dry", "", true) + crabAt(60, 60) + cellPic(160, 60, 2, 7, "dry") + cellPic(260, 60, 3, 6, "dry", `<g transform="translate(16 14)">${ART.shell(0, 0.95)}</g>`) + `<circle cx="160" cy="60" r="45" fill="none" stroke="#fffaf3" stroke-width="4.5" stroke-dasharray="9 9"/>`),
+    () => ({ pic: sv("-10 -10 340 140", sea(320, 120, 0.2) + cellPic(60, 60, 1, 12, "dry", "", true) + crabAt(60, 60) + cellPic(160, 60, 2, 7, "dry") + cellPic(260, 60, 3, 6, "dry", `<g transform="translate(${SH_DX} ${SH_DY})">${ART.shell(0, SH_K)}</g>`) + `<circle cx="160" cy="60" r="45" fill="none" stroke="#fffaf3" stroke-width="4.5" stroke-dasharray="9 9"/>`),
       text: "<b>Tap a rock next to the crab</b> (or swipe) to scuttle there. Pick up <b>every shell</b>, then come back to the <b>home rock</b> with the starfish." }),
     () => ({ pic: sv("-10 -10 340 166", `${label(75, 150, "tide 0")}${label(247, 150, "tide 3")}` + `<g>${sea(150, 120, 0.1)}${cellPic(75, 60, 4, 3, "dry")}</g>` + arrow(156, 166, 60) + `<g transform="translate(172 0)">${sea(150, 120, 0.6)}${cellPic(75, 60, 4, 3, "under")}</g>`),
       text: "Every step, the <b>tide rises one</b>. Each rock's number is its height: once the tide reaches it, the rock is <b>under the water</b>." }),
@@ -567,7 +572,7 @@
       text: "With the tide at 2, rocks of height 3 get <b>ripples</b>: they go under with the next step, so the crab <b>can't step onto them</b>. Be off them in time!" }),
     () => ({ pic: sv("-10 -10 240 166", sea(220, 120, 0.4) + cellPic(60, 60, 8, 14, "dry", "", true) + crabAt(60, 60, -1, "happy") + `<g transform="translate(160 60)">${ART.tideStick(9, 14).replace("<svg", '<svg x="-26" y="-44" width="52" height="88"')}</g>` + label(160, 142, "the tide")),
       text: "The <b>home rock</b> is the highest: get back before the tide reaches its number. <b>Tide</b>, up top, counts your steps. <b>Undo</b> is free, and <b>Hint</b> shows the next step." }),
-    () => ({ pic: sv("-10 -10 340 166", sea(320, 120, 0.2) + cellPic(60, 60, 11, 3, "dry", `<g transform="translate(16 14)">${ART.shell(3, 0.95)}</g>`) + cellPic(160, 60, 12, 9, "dry") + crabAt(160, 60) + cellPic(260, 60, 13, 12, "dry", `<g transform="translate(16 14)">${ART.shell(1, 0.95)}</g>`) + label(60, 150, "first!") + label(260, 150, "can wait")),
+    () => ({ pic: sv("-10 -10 340 166", sea(320, 120, 0.2) + cellPic(60, 60, 11, 3, "dry", `<g transform="translate(${SH_DX} ${SH_DY})">${ART.shell(3, SH_K)}</g>`) + cellPic(160, 60, 12, 9, "dry") + crabAt(160, 60) + cellPic(260, 60, 13, 12, "dry", `<g transform="translate(${SH_DX} ${SH_DY})">${ART.shell(1, SH_K)}</g>`) + label(60, 150, "first!") + label(260, 150, "can wait")),
       text: "<b>The trick:</b> each number is a countdown. <b>Low rocks go under first</b>, so fetch their shells early; tall rocks can wait. Plan the order, then take the shortest way." }),
     () => ({ pic: currentPic(), text: "On Medium and Hard, arrows in the water are <b>currents</b>. Step in and it carries the crab to the rock at its end, all in <b>one step</b>. Never against the arrow." }),
   ];
@@ -654,7 +659,9 @@
   document.querySelectorAll("#diff-seg button").forEach((b) => { b.onclick = () => { if (b.dataset.diff !== store.diff || !game) switchTo({ diff: b.dataset.diff }); }; });
   window.addEventListener("pagehide", () => persist());
 
-  /* ---------- the wall: warm sand with pebbles and little shell bits (no stripes) ---------- */
+  /* ---------- the wall: warm sand with pebbles and little shell bits (no stripes); glow-up G2 (2026-12-31): the sea's
+     edge comes in behind the buttons, and a bucket and spade, driftwood, shore rocks and shells sit on the sand in the
+     band under the board (and down the sides when there is room). Scenery only: it never covers the board. ---------- */
   function drawWall() {
     const w = innerWidth, h = innerHeight, svg = $("page-wall"), r = Tide.rng(5151);
     let s = `<rect width="${w}" height="${h}" fill="#f1dfba"/>`;
@@ -666,15 +673,39 @@
     for (let i = 0; i < n; i++) {
       const x = r() * w, y = r() * h, t = r();
       if (t < 0.12) s += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${(r() * 360) | 0}) scale(0.32)" opacity="0.45">${ART.shell((i % 4), 1)}</g>`;
+      else if (t < 0.22) s += `<path d="M${x.toFixed(0)} ${y.toFixed(0)}q8 -5 16 0t16 0" fill="none" stroke="#e4cc9c" stroke-width="2.4" stroke-linecap="round"/>`;
       else if (t < 0.5) s += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(2.5 + t * 4).toFixed(1)}" ry="${(1.8 + t * 3).toFixed(1)}" fill="${r() < 0.5 ? "#dcc49a" : "#e3cfa8"}"/>`;
       else s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1 + t * 1.2).toFixed(2)}" fill="#e2cb9f"/>`;
+    }
+    const tl = document.querySelector(".tools"), bw = $("board-wrap");
+    const tb = tl && tl.getBoundingClientRect(), bb = bw && bw.getBoundingClientRect();
+    if (tb && bb && bb.height > 40) {
+      const seaY = Math.round(Math.min(h - 40, tb.top - 16));
+      s += ART.seaEdge(w, seaY, h, r);
+      // the props stand on the dry sand just above the wet edge; sized to the band under the board
+      const gy = seaY - 4, room = gy - bb.bottom;
+      const k = Math.max(0.5, Math.min(1, (room + 26) / 70));
+      const put = (x, art, kk = k) => { s += `<g transform="translate(${x.toFixed(0)} ${gy}) scale(${kk.toFixed(2)})">${art}</g>`; };
+      const lx = Math.max(34 * k, Math.min(70, bb.left + 34)), rx = w - Math.max(56 * k, Math.min(90, w - bb.right + 50));
+      put(lx, ART.bucket()); put(lx + 38 * k, ART.spade());
+      put(rx, ART.driftwood());
+      put(lx + 70 * k, ART.sandShell(1, 0.42));
+      put(rx - 70 * k, ART.starfish(0, -8, 0.7) + "", k);
+      // down the sides of the board when the screen has room for them (tablets, wide phones in landscape)
+      const side = bb.left;
+      if (side > 110) {
+        const kk = Math.min(1.2, side / 150);
+        s += `<g transform="translate(${(side * 0.5).toFixed(0)} ${(bb.top + bb.height * 0.45).toFixed(0)}) scale(${kk.toFixed(2)})">${ART.shoreRocks()}</g>`;
+        s += `<g transform="translate(${(w - side * 0.5).toFixed(0)} ${(bb.top + bb.height * 0.7).toFixed(0)}) scale(${kk.toFixed(2)})">${ART.sandShell(0, 0.6)}</g>`;
+        s += `<g transform="translate(${(w - side * 0.55).toFixed(0)} ${(bb.top + bb.height * 0.25).toFixed(0)}) scale(${kk.toFixed(2)})">${ART.starfish(0, 0, 0.9)}</g>`;
+      }
     }
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
     svg.innerHTML = s;
   }
   drawWall();
   $("orn").innerHTML = ART.ornament();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBoard);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitBoard(); requestAnimationFrame(drawWall); });
 
   /* ---------- start ---------- */
   if (DEMO) {

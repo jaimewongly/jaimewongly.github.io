@@ -184,5 +184,44 @@
     return `<svg viewBox="-2 -2 142 108" aria-hidden="true"><g transform="rotate(-4 70 52)">` +
       [..."COZY"].map((ch, i) => sq(i, 0, ch)).join("") + sq(3, 1, "E") + sq(3, 2, "S") + `</g></svg>`;
   };
-  window.ART = { NAME, TAG, host, pageHost, ribbon, wall, badge, tile, ornament, shelf, winArt };
+
+  // ---------- the reading nook (G2 glow-up, 2026-12-31) ----------
+  // The menu's top card opens onto Leelee's reading corner: a bookshelf wall over a panelled dado, the reading chair
+  // with a lamp beside it, a braided rug on clear floor, and a side table with a cup of tea and a book. Drawn in a 340 x 150 box
+  // (the floor line at y = 132); Leelee herself is the page's #helloHost, placed over it by the CSS.
+  // nookWall(): the wall and floor alone, drawn far wider than the box so a wide card shows more room, not a stretch.
+  // Props come from the house library (house/js/props.js + props-more.js).
+  const FLOOR = 132;
+  function nookWall() {
+    let s = `<rect x="-700" y="-50" width="1740" height="${FLOOR + 50}" fill="#f3e2c2"/>`;
+    // the wallpaper: small scattered sprigs (never in rows), then the dado panels and its rail
+    const R = rng(31); let d = "";
+    for (let y = 8; y < 92; y += 26) for (let x = -690; x < 1030; x += 30) { const dx = R() * 18, dy = R() * 12; d += `M${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)}l2.6 -4l2.6 4l-2.6 4Z`; }
+    s += `<path d="${d}" fill="#e8d2a8"/>`;
+    s += `<rect x="-700" y="96" width="1740" height="${FLOOR - 96}" fill="#e6c79a"/>`;
+    for (let x = -690; x < 1030; x += 46) s += `<rect x="${x + 5}" y="103" width="36" height="${FLOOR - 110}" rx="3" fill="#dcb987" stroke="#c9a06e" stroke-width="1.5"/>`;
+    s += `<rect x="-700" y="92" width="1740" height="6" fill="#d6a874" stroke="${OL}" stroke-width="1.8"/><path d="M-700 94H1040" stroke="#ecc79a" stroke-width="1.4"/>`;
+    // the floor boards
+    s += `<rect x="-700" y="${FLOOR}" width="1740" height="40" fill="#c89462" stroke="${OL}" stroke-width="2"/>`;
+    s += `<path d="M-700 ${FLOOR + 9}H1040" stroke="#b07f50" stroke-width="1.4"/>`;
+    for (let x = -680; x < 1040; x += 58) s += `<path d="M${x} ${FLOOR + 1}V${FLOOR + 9}M${x + 29} ${FLOOR + 9}V${FLOOR + 20}" stroke="#b07f50" stroke-width="1.4"/>`;
+    return `<svg class="nook-bg" viewBox="0 0 340 150" preserveAspectRatio="xMidYMax meet" overflow="visible" aria-hidden="true">${s}</svg>`;
+  }
+  function nook() {
+    const P = window.HOUSE_PROPS; if (!P) return "";
+    let s = "";
+    const shadow = (x, rx) => `<ellipse cx="${x}" cy="${FLOOR + 2}" rx="${rx}" ry="3.2" fill="#a97a4c" opacity="0.55"/>`;
+    // the bookcase against the wall, the lamp, the rug, then the chair
+    s += shadow(48, 40) + P.svg("bookcase", { x: 48, y: FLOOR, size: 112 });
+    s += P.svg("wall-clock", { x: 150, y: 46, size: 30 });
+    s += P.svg("braid-rug", { x: 238, y: FLOOR + 12, size: 72 });   // on clear floor in front of Leelee, off the chair's legs
+    s += shadow(110, 12) + P.svg("floor-lamp", { x: 110, y: FLOOR, size: 92, variant: 1 });
+    s += shadow(160, 30) + P.svg("armchair", { x: 160, y: FLOOR, size: 84 });
+    // the side table, a cup of tea and a book lying on it
+    s += shadow(296, 22) + P.svg("side-table", { x: 296, y: FLOOR, size: 56 });
+    s += P.svg("book-lying", { x: 290, y: FLOOR - 33, size: 30 });
+    s += P.svg("teacup", { x: 304, y: FLOOR - 37, size: 22 });
+    return `<svg class="nook-scene" viewBox="0 0 340 150" overflow="visible" aria-hidden="true">${s}</svg>`;
+  }
+  window.ART = { nook, nookWall, NAME, TAG, host, pageHost, ribbon, wall, badge, tile, ornament, shelf, winArt };
 })();
