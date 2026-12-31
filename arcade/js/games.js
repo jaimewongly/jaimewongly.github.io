@@ -252,14 +252,19 @@ window.ARCADE_TOWN_TWINS = [
 
 window.ARCADE_ORDER = [
   // Jaime, 2026-12-25: her own order inside each town place (bakery, book nook, harbour, station, windmill, fair); Dim Sums last
+  "icing-on-top",   // Jaime, 2026-12-31: bakery order - Pudding & Co. first, Snug Lunch second, tea games last (The Usual very last)
   "snug-lunch",
+  "cookie-box",
+  "sweet-sleuth",
+  "cake-stacks",
+  "sunny-slice",
+  "double-bubble-frosting",
+  "just-a-splash",
   "spot-of-tea",
   "the-usual",
-  "just-a-splash",   // JUST A SPLASH: next to the other tea shop games
   "hamster-tubes",
   "little-lagoons",
   "toy-box",
-  "cookie-box",
   "circuit-trace",
   "fish-tanks",
   "trail-ride",   // TRAIL RIDE: top of the Book Nook (Jaime, 2026-12-29: "one of our best games ever")
@@ -269,7 +274,6 @@ window.ARCADE_ORDER = [
   "sliding-vines",   // SLIDING VINES: new in the Book Nook (web beta 2026-12-30)
   "teacup-cryptics",
   "garden-strands",   // GARDEN STRANDS: in the Book Nook after Teacup Cryptics (its green kept clear of Hanagrams')
-  "sweet-sleuth",
   "little-constellations",
   "sparkle-swap",
   "yarn-paws",
@@ -300,8 +304,6 @@ window.ARCADE_ORDER = [
   "little-pinball",
   "raindrop-run",   // RAINDROP RUN: a rainy blue between Little Pinball's red and Parcel Post's caramel
   "parcel-post",
-  "cake-stacks",
-  "icing-on-top",   // ICING ON TOP: beside Cake Stacks, the other cake puzzle
   "masyu",
   "tide-pools",   // TIDE POOLS: its warm sand between Masyu's blue and Stuffy Sort's night teal
   "stuffy-sort",
@@ -314,7 +316,6 @@ window.ARCADE_ORDER = [
   "picross",
   "slitherlink",
   "shunting-yard",   // SHUNTING YARD: beside Choo-Choo Circuit, Baba's other train game
-  "sunny-slice",
   "crossroads",
   "roly-poly-lanes",
   "spider-solitaire",
