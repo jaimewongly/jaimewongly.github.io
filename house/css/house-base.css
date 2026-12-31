@@ -12,8 +12,15 @@
    3. The notch rule, once: --house-top is how far down the title plate's header starts on a phone with a
       notch (the safe area plus 26px), and 0 on a screen with none. A game writes
       padding-top: max(14px, var(--house-top, 0px)) with its own no-notch number, and pins banners and toasts
-      with calc(var(--house-top) + ...). */
+      with calc(var(--house-top) + ...).
+   4. No selecting on a press (2026-12-31): a long press or press-and-drag on iPhone never selects the board or
+      the page in blue, and never opens the callout (copy / look up / save image). Text fields and contenteditable
+      stay selectable so typing still works. house-kit.js also stops selectstart and the long-press menu outside
+      fields. A game that wants selectable text sets user-select: text on that element. */
 :root { --house-top: calc(env(safe-area-inset-top) + min(26px, env(safe-area-inset-top) * 100)); }
 :where(html:not([data-house-scroll="own"])) { overflow-x: hidden; overscroll-behavior: none; }
 :where(html:not([data-house-scroll="own"])) body { overflow-x: clip; }
 html, body, button, a, input, select, textarea, label { touch-action: manipulation; }
+:where(body) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+:where(input, textarea, [contenteditable]:not([contenteditable="false"]), [contenteditable]:not([contenteditable="false"]) *) {
+  -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
