@@ -218,28 +218,43 @@
     return s + lips + `</svg>`;
   }
 
-  // a rocking chair, three-quarter view, turned toward the trunk: two curved rockers, a spindle back under a crest
-  // rail, a worn plum cushion on the seat
+  // a wooden rocking chair seen from the side, facing the trunk (front to the left): a tall spindle back leaning back
+  // under a crest rail, a seat with a worn plum cushion, armrests, and on each side a front and a back leg standing
+  // on one curved rocker (the far side peeks out behind, a shade darker). Drawn in its own frame (58 wide, floor at
+  // y 0, y up) and scaled to the gap beside the trunk, standing on the trunk's floor line.
   function chair(xa, xb, top, base) {
-    const w = xb - xa, X = (f) => r1(xa + w * f), Y = (f) => r1(top + (base - top) * f);
-    const wood = (d, wd) => `<path d="${d}" fill="none" stroke="${NO}" stroke-width="${wd + 2.6}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${C.walL}" stroke-width="${wd}" stroke-linecap="round" stroke-linejoin="round"/>`;
-    let s = `<g>`;
-    // the far side first: back rocker, back-left leg, far back post
-    s += wood(`M${X(0.02)},${Y(0.9)} Q${X(0.5)},${Y(1.0)} ${X(0.98)},${Y(0.84)}`, 4.4);
-    s += wood(`M${X(0.3)},${Y(0.62)} L${X(0.3)},${Y(0.93)}`, 4.4);
-    s += wood(`M${X(0.42)},${Y(0.58)} L${X(0.5)},${Y(0.04)}`, 5);
-    // the back: three spindles between the posts, under a curved crest rail
-    for (const f of [0.28, 0.5, 0.72]) s += wood(`M${X(0.5 + f * 0.4)},${Y(0.14)} L${X(0.44 + f * 0.36)},${Y(0.56)}`, 2.8);
-    s += wood(`M${X(0.46)},${Y(0.06)} Q${X(0.7)},${Y(-0.04)} ${X(0.98)},${Y(0.06)}`, 6.4);
-    // the seat (a cushion on it), then the near legs, arm and post
-    s += `<path d="M${X(0.08)},${Y(0.6)} L${X(0.42)},${Y(0.55)} L${X(0.86)},${Y(0.58)} L${X(0.6)},${Y(0.66)} Z" fill="${C.walL}" stroke="${NO}" stroke-width="2.4" stroke-linejoin="round"/>`;
-    s += `<path d="M${X(0.14)},${Y(0.6)} C${X(0.16)},${Y(0.5)} ${X(0.74)},${Y(0.49)} ${X(0.8)},${Y(0.57)} L${X(0.6)},${Y(0.635)} Z" fill="#8a6c8e" stroke="${NO}" stroke-width="2" stroke-linejoin="round"/>` +
-      `<path d="M${X(0.36)},${Y(0.565)} l3,0 M${X(0.56)},${Y(0.57)} l3,0" stroke="#6e5472" stroke-width="2.2" stroke-linecap="round"/>`;
-    s += wood(`M${X(0.12)},${Y(0.62)} L${X(0.1)},${Y(0.93)}`, 5);
-    s += wood(`M${X(0.62)},${Y(0.67)} L${X(0.62)},${Y(0.97)}`, 5);
-    s += wood(`M${X(0.86)},${Y(0.6)} L${X(1)},${Y(0.04)}`, 5.4);
-    s += wood(`M${X(0.12)},${Y(0.6)} L${X(0.13)},${Y(0.42)} Q${X(0.4)},${Y(0.36)} ${X(0.9)},${Y(0.4)}`, 3.8);
-    s += wood(`M${X(-0.04)},${Y(0.9)} Q${X(0.4)},${Y(1.04)} ${X(0.92)},${Y(0.9)}`, 5.4);
+    const k = (xb - xa) / 58, X = (x) => r1(xa + x * k), Y = (y) => r1(base - y * k);
+    const pts = (a) => a.map(([x, y], i) => `${i ? "L" : "M"}${X(x)},${Y(y)}`).join(" ");
+    const wood = (a, wd, c) => { const d = pts(a); return `<path d="${d}" fill="none" stroke="${NO}" stroke-width="${r1(wd * k + 2.4)}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${r1(wd * k)}" stroke-linecap="round" stroke-linejoin="round"/>`; };
+    const ry = (x) => 2.4 + 0.0135 * (x - 27) * (x - 27);   // the rocker's top edge: a shallow bowl, lowest mid-seat
+    const rocker = (dx, dy) => { const a = []; for (let x = 1; x <= 54.01; x += 3.4) a.push([x + dx, ry(x) + dy]); return a; };
+    const fx = 12, bx = 40;   // where the front and back legs meet the seat
+    // one side's frame: front leg, back leg, a stretcher between them, the rocker under both, the arm post and the arm
+    const side = (dx, dy, c) =>
+      wood([[fx - 1 + dx, ry(fx - 1) + dy], [fx + 2 + dx, 38 + dy]], 3.8, c) + wood([[bx + dx, ry(bx) + dy], [bx - 0.6 + dx, 38 + dy]], 3.8, c) +
+      wood([[fx + 0.6 + dx, 16 + dy], [bx - 0.3 + dx, 16 + dy]], 2.4, c) + wood(rocker(dx, dy), 4.2, c) +
+      wood([[fx + 2 + dx, 40 + dy], [fx + 2.6 + dx, 58 + dy]], 3, c) + wood([[7 + dx, 58.5 + dy], [24 + dx, 60.6 + dy], [37 + dx, 61.4 + dy]], 3.8, c);
+    let s = `<g class="rocker">`;
+    s += side(4, 3, C.wal);   // the far side, peeking out behind
+    // the back: a rear post (in line with the back leg), a front stile, three spindles, the crest rail on top
+    s += wood([[41.4, 37], [49.6, 95]], 4.4, C.walL) + wood([[33.6, 41], [41, 93]], 3, C.walL);
+    for (const f of [0.27, 0.52, 0.77]) s += wood([[33.6 + 8 * f, 41], [41 + 8.6 * f, 94]], 1.8, C.walL);
+    s += wood([[37.5, 95.4], [45, 97.4], [52.5, 98]], 5.6, C.walL);
+    s += `<path d="M${X(39.5)},${Y(97)} L${X(50.5)},${Y(98.8)}" stroke="${C.walTop}" stroke-width="${r1(1.6 * k)}" stroke-linecap="round"/>`;
+    // the near legs and their stretcher go under the seat
+    s += wood([[fx - 1, ry(fx - 1)], [fx + 2, 38]], 4.2, C.walL) + wood([[bx, ry(bx)], [bx - 0.6, 38]], 4.2, C.walL);
+    s += wood([[fx + 0.6, 16], [bx - 0.3, 16]], 2.6, C.walL);
+    // the seat: a thick board, and the cushion on it with a tuft
+    s += `<path d="${pts([[7, 35.4], [43, 35.4], [43, 40.6], [7, 40.6]])} Z" fill="${C.walL}" stroke="${NO}" stroke-width="2" stroke-linejoin="round"/>`;
+    s += `<path d="M${X(9)},${Y(37.6)} H${X(41)}" stroke="${C.walTop}" stroke-width="${r1(1.2 * k)}" stroke-linecap="round"/>`;
+    s += `<path d="M${X(9)},${Y(40.6)} C${X(8)},${Y(47.4)} ${X(12)},${Y(48)} ${X(22)},${Y(47.8)} C${X(32)},${Y(48)} ${X(36)},${Y(47.8)} ${X(36.8)},${Y(40.6)} Z" fill="#8a6c8e" stroke="${NO}" stroke-width="1.8" stroke-linejoin="round"/>` +
+      `<path d="M${X(21)},${Y(44.4)} l${r1(2.2 * k)},0" stroke="#6e5472" stroke-width="${r1(1.6 * k)}" stroke-linecap="round"/>`;
+    // the near rocker, the arm post rising from the front leg, the armrest running back to the back
+    s += wood(rocker(0, 0), 4.6, C.walL);
+    s += `<path d="${pts(rocker(0, 0.9).slice(2, -3))}" fill="none" stroke="${C.walTop}" stroke-width="${r1(1.2 * k)}" stroke-linecap="round"/>`;
+    s += wood([[fx + 2, 40], [fx + 2.6, 58]], 3.2, C.walL);
+    s += wood([[6.5, 58.5], [24, 60.6], [36.6, 61.4]], 4.2, C.walL);
+    s += `<circle cx="${X(6.5)}" cy="${Y(58.5)}" r="${r1(2.6 * k)}" fill="${C.walL}" stroke="${NO}" stroke-width="1.4"/>`;
     return s + `</g>`;
   }
 
@@ -274,7 +289,59 @@
     s += P("lantern", { x: lx, y: ly, size: 38 * g.k, variant: 2 });
     // the floor: plain boards with a skirting board where it meets the wall
     s += `<rect x="0" y="${floor}" width="${w}" height="${h - floor}" fill="${C.floor}"/><rect x="0" y="${floor - 8}" width="${w}" height="10" fill="${C.skirting}"/><path d="M0,${floor + 2} H${w}" stroke="${NO}" stroke-width="2"/>`;
+    if (g.rug) s += rugArt(g.rug);
     return s + `</svg>`;
+  }
+
+  // the floor in front of the trunk (phones): a worn rug tucked under the trunk, and on it a sewing basket with yarn,
+  // a spool of thread, a pincushion and a candle stub in a brass dish. r: { x, w: the board's left and width on the
+  // page; y0: the trunk's bottom; y1: the buttons' top; k: the board's scale }
+  function rugArt(r) {
+    const { x, w, y0, y1, k } = r, gap = y1 - y0;
+    if (gap < 14 * k) return "";
+    const rx0 = r1(x + 8 * k), rx1 = r1(x + w - 8 * k), rt = r1(y0 - 12 * k), rb = r1(y0 + Math.min(gap - 10 * k, 64 * k)), rh = rb - rt;
+    let s = `<g class="rug">`;
+    // fringe on both ends, then the rug: a faded rose field, a plum border band, a worn diamond, a bald patch
+    for (let y = rt + 5 * k; y < rb - 3 * k; y += 5 * k) s += `<path d="M${rx0},${r1(y)} h${r1(-5 * k)} M${rx1},${r1(y)} h${r1(5 * k)}" stroke="#c9b892" stroke-width="${r1(1.6 * k)}" stroke-linecap="round"/>`;
+    s += `<rect x="${rx0}" y="${rt}" width="${r1(rx1 - rx0)}" height="${r1(rh)}" rx="${r1(5 * k)}" fill="#523a5c" stroke="${NO}" stroke-width="2"/>`;
+    const bi = 5 * k;
+    s += `<rect x="${r1(rx0 + bi)}" y="${r1(rt + bi)}" width="${r1(rx1 - rx0 - 2 * bi)}" height="${r1(rh - 2 * bi)}" rx="${r1(3 * k)}" fill="#644862" stroke="#4a3352" stroke-width="${r1(1.6 * k)}"/>`;
+    const mx = (rx0 + rx1) / 2, my = rt + rh / 2, dw = Math.min(70 * k, (rx1 - rx0) * 0.22), dh = Math.max(4, rh / 2 - bi - 4 * k);
+    s += `<path d="M${r1(mx - dw)},${r1(my)} L${r1(mx)},${r1(my - dh)} L${r1(mx + dw)},${r1(my)} L${r1(mx)},${r1(my + dh)} Z" fill="#76566c" stroke="#4a3352" stroke-width="${r1(1.4 * k)}"/>`;
+    s += `<ellipse cx="${r1(rx0 + (rx1 - rx0) * 0.68)}" cy="${r1(my + rh * 0.12)}" rx="${r1(26 * k)}" ry="${r1(Math.min(9 * k, rh * 0.18))}" fill="#76586e" opacity=".8"/>`;
+    // a frayed corner: a little notch and two loose threads
+    s += `<path d="M${r1(rx1 - 16 * k)},${rb} l${r1(4 * k)},${r1(-4 * k)} l${r1(4 * k)},${r1(3 * k)} l${r1(4 * k)},${r1(-3 * k)}" fill="none" stroke="${NO}" stroke-width="1.4"/>`;
+    s += `</g>`;
+    // the bits sit on the rug in front of the trunk, at board size (smaller if the strip is short; none if tiny)
+    const q = Math.min(k, (rb - y0 - 4 * k) / 27);
+    if (q < 0.6 * k) return s;
+    const base = r1(Math.min(rb - 4 * q, y0 + 27 * q + 6 * k));
+    const at = (f, art) => `<g transform="translate(${r1(x + w * f)} ${base}) scale(${r1(q * 100) / 100})" stroke-linejoin="round" stroke-linecap="round">${art}</g>`;
+    const sh = (rx) => `<ellipse cx="0" cy="0" rx="${rx}" ry="2.6" fill="#2a1c26" opacity=".35"/>`;
+    // a wicker sewing basket with two balls of yarn and a knitting needle, a strand trailing out onto the rug
+    s += at(0.2, sh(18) + `<path d="M15,-9 C24,-6 21,1 33,0" fill="none" stroke="${O}" stroke-width="3.6"/><path d="M15,-9 C24,-6 21,1 33,0" fill="none" stroke="#d8c49c" stroke-width="1.8"/>` +
+      `<path d="M2,-17 L13,-31" stroke="${NO}" stroke-width="3.4"/><path d="M2,-17 L13,-31" stroke="${C.brassL}" stroke-width="1.6"/><circle cx="13.4" cy="-31.6" r="2.2" fill="${C.brass}" stroke="${NO}" stroke-width="1.2"/>` +
+      `<circle cx="-6" cy="-17" r="7.4" fill="#a58aa8" stroke="${NO}" stroke-width="1.6"/><path d="M-11,-19 Q-6,-14 -1,-21 M-10,-13 Q-5,-17 -2,-12" fill="none" stroke="#7e6482" stroke-width="1.3"/>` +
+      `<circle cx="6" cy="-16" r="6.2" fill="#d8c49c" stroke="${NO}" stroke-width="1.6"/><path d="M2,-18 Q6,-13 10,-18" fill="none" stroke="#b8a37a" stroke-width="1.3"/>` +
+      `<path d="M-16,-12 L-13,-1 Q0,2 13,-1 L16,-12 Z" fill="#8a6040" stroke="${NO}" stroke-width="1.8"/>` +
+      `<path d="M-10,-10 V-2 M-4,-10 V-1 M2,-10 V-1 M8,-10 V-2 M-14,-6 H14" stroke="#6e4a36" stroke-width="1.3"/>` +
+      `<ellipse cx="0" cy="-12" rx="17" ry="3.6" fill="#a57650" stroke="${NO}" stroke-width="1.6"/>`);
+    // a wooden spool of rust thread, lying on its side, a thread end loose
+    s += at(0.43, sh(9) + `<path d="M7,-6 q6,1 9,4" fill="none" stroke="#b0674a" stroke-width="1.4"/>` +
+      `<rect x="-6" y="-12" width="12" height="9" fill="#b0674a" stroke="${NO}" stroke-width="1.4"/><path d="M-6,-9.6 H6 M-6,-6.6 H6" stroke="#8e5038" stroke-width="1"/>` +
+      `<rect x="-8.5" y="-14" width="3.2" height="13.4" rx="1.4" fill="${C.walL}" stroke="${NO}" stroke-width="1.4"/><rect x="5.3" y="-14" width="3.2" height="13.4" rx="1.4" fill="${C.walL}" stroke="${NO}" stroke-width="1.4"/>`);
+    // a tomato pincushion with two pins in it
+    s += at(0.58, sh(10) + `<path d="M-3,-11 L-7,-20 M4,-11 L8,-19" stroke="${NO}" stroke-width="2.4"/><path d="M-3,-11 L-7,-20 M4,-11 L8,-19" stroke="#d4cdbc" stroke-width="1"/>` +
+      `<circle cx="-7.2" cy="-20.4" r="2" fill="${C.brass}" stroke="${NO}" stroke-width="1"/><circle cx="8.2" cy="-19.4" r="2" fill="#c9b3cc" stroke="${NO}" stroke-width="1"/>` +
+      `<ellipse cx="0" cy="-7" rx="10" ry="7" fill="#a8564a" stroke="${NO}" stroke-width="1.6"/><path d="M-4,-13 Q-6,-7 -4,-1 M4,-13 Q6,-7 4,-1 M0,-14 V0" fill="none" stroke="#86423a" stroke-width="1.2"/>` +
+      `<path d="M-3,-13.6 L0,-12 L3,-13.6 L1.4,-15.6 L-1.4,-15.6 Z" fill="#a9b48e" stroke="${NO}" stroke-width="1"/>`);
+    // a candle stub in a brass dish, a small flame and its soft glow
+    s += at(0.8, `<circle cx="0" cy="-20" r="13" fill="#ffb43d" opacity=".09"/>` + sh(12) +
+      `<path d="M8,-3 a4,4 0 1 1 6,-2" fill="none" stroke="${NO}" stroke-width="3.6"/><path d="M8,-3 a4,4 0 1 1 6,-2" fill="none" stroke="${C.brass}" stroke-width="1.8"/>` +
+      `<ellipse cx="0" cy="-2.4" rx="10.5" ry="3.2" fill="${C.brass}" stroke="${NO}" stroke-width="1.6"/>` +
+      `<path d="M-4.4,-3 V-13 Q0,-14.4 4.4,-13 V-3 Z" fill="#e8dcc0" stroke="${NO}" stroke-width="1.4"/><path d="M1.6,-13.4 V-8.6 a1.2,1.2 0 0 0 2.4,0 V-12.6" fill="#d8c8a6"/>` +
+      `<path d="M0,-13.6 V-16" stroke="${NO}" stroke-width="1.2"/><path class="flame" d="M0,-25 C3,-21 3.4,-17.6 0,-16.4 C-3.4,-17.6 -3,-21 0,-25 Z" fill="#ffb43d"/><path d="M0,-21.4 C1.4,-19.6 1.4,-18 0,-17.4 C-1.4,-18 -1.4,-19.6 0,-21.4 Z" fill="${C.moon}"/>`);
+    return s;
   }
 
   // ---------- small drawings: the look switch's pictures, the plate ornament ----------
