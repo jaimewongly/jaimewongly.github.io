@@ -88,7 +88,9 @@
 
   // ---------- the board
   const board = $("board"), wrap = $("board-wrap");
-  const CELL = 64, PAD = 26, R = 23;
+  // bigger discs on a slimmer oak frame (Jaime 2026-12-30: "make the board a little bigger"); SL = room round the frame for its corner posts and shadow
+  const CELL = 64, PAD = 18, R = 26, SL = 11;
+  const VB = () => ({ x: -PAD - SL, y: -PAD - SL, w: geo.W + PAD * 2 + SL * 2 + 4, h: geo.H + PAD * 2 + SL * 2 + 7 });
   let layers = {};
   function el(tag, attrs, parent) {
     const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
@@ -99,7 +101,7 @@
   function buildBoard() {
     const p = P(), W = p.cols * CELL, H = p.rows * CELL;
     geo = { W, H, at: (i) => [(i % p.cols) * CELL + CELL / 2, Math.floor(i / p.cols) * CELL + CELL / 2] };
-    board.setAttribute("viewBox", `${-PAD - 6} ${-PAD - 6} ${W + PAD * 2 + 14} ${H + PAD * 2 + 16}`);
+    { const v = VB(); board.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`); }
     board.innerHTML = "";
     layers = {};
     ["bed", "vines", "petals", "trace", "discs", "fx"].forEach((k) => { layers[k] = el("g", { class: "layer-" + k }, board); });
@@ -120,7 +122,7 @@
     });
     if (hintSet && game.order) {
       const cells = p.words[game.hint].cells, [x, y] = geo.at(cells[0]);
-      d += `<circle cx="${x}" cy="${y - R - 7}" r="7" fill="#e8a33a" stroke="${A.O}" stroke-width="2.2"/>`;
+      d += `<circle cx="${x}" cy="${y - R - 4}" r="7" fill="#e8a33a" stroke="${A.O}" stroke-width="2.2"/>`;
       layers.trace.innerHTML = `<path d="M${cells.map((c) => geo.at(c).join(" ")).join("L")}" fill="none" stroke="${A.C.hint}" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round" opacity="0.9"/>`;
     } else layers.trace.innerHTML = "";
     layers.discs.innerHTML = d;
@@ -402,7 +404,7 @@
     }
     // the warm light, the run-up and THE CLIMAX (fixed pieces, built once: the glow and a burst of petals)
     const extra = [];
-    const glow = el("rect", { x: -PAD - 6, y: -PAD - 6, width: geo.W + PAD * 2 + 14, height: geo.H + PAD * 2 + 16, rx: 18, fill: "#ffc860", opacity: 0, class: "win-glow" }, fx);
+    const vb = VB(), glow = el("rect", { x: vb.x, y: vb.y, width: vb.w, height: vb.h, rx: 18, fill: "#ffc860", opacity: 0, class: "win-glow" }, fx);
     fx.prepend(glow);
     const cx = mid.reduce((a, q) => a + q[0], 0) / mid.length, cy = mid.reduce((a, q) => a + q[1], 0) / mid.length, burst = [];
     if (!lite && NEW_BURST) for (let k = 0; k < 68; k++) {   // 0-27 seeds, 28-57 pollen, 58-67 sunflower petals
@@ -516,11 +518,12 @@
     const side = matchMedia("(orientation: landscape) and (max-height: 520px), (min-width: 1000px) and (min-aspect-ratio: 5/4)").matches;
     const tools = document.querySelector(".tools").getBoundingClientRect().height;
     // leave the flower border at the foot of the wall clear of the buttons (its height as drawn in art.js)
-    const border = side ? 0 : Math.round(Math.min(64, Math.max(40, innerWidth / 14)) * 1.15);
+    // (on the very shortest phones the buttons may rest on the flower tops, so the plot is not squeezed tiny)
+    const border = side ? 0 : Math.round(Math.min(64, Math.max(40, innerWidth / 14)) * (innerHeight < 620 ? 0.55 : 1.15));
     const below = side ? 0 : tools + 10 + border;
     const pad = parseFloat(getComputedStyle($("app")).paddingBottom) || 12;
     const vb = board.getAttribute("viewBox").split(" ").map(Number), aspect = vb[2] / vb[3];
-    const h = Math.max(200, innerHeight - (side ? Math.max(8, top) : top) - below - pad - 4);
+    const h = Math.max(160, innerHeight - (side ? Math.max(8, top) : top) - below - pad - 4);
     wrap.style.setProperty("--fit-w", Math.floor(h * aspect) + "px");
   }
   addEventListener("resize", () => { fitBoard(); drawWall(); });

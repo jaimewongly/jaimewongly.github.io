@@ -196,7 +196,7 @@ window.GS_ART = (function () {
     const fill = state === "pick" ? C.pick : state === "vine" ? C.vineDisc : state === "gold" ? C.goldDisc : C.disc;
     const ink = state === "vine" ? C.vineInk : state === "gold" ? C.goldInk : C.ink;
     let s = "";
-    if (hint) s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(R + 6)}" fill="none" stroke="${O}" stroke-width="6"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(R + 6)}" fill="none" stroke="${C.hint}" stroke-width="3" stroke-dasharray="7 5"/>`;
+    if (hint) s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(R + 4)}" fill="none" stroke="${O}" stroke-width="6"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(R + 4)}" fill="none" stroke="${C.hint}" stroke-width="3" stroke-dasharray="7 5"/>`;
     s += `<circle cx="${f(x)}" cy="${f(y + 2.5)}" r="${f(R)}" fill="${C.soilDark}"/>`;
     s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(R)}" fill="${fill}" stroke="${O}" stroke-width="2.6"/>`;
     if (!state) s += `<path d="M${f(x - R * 0.62)} ${f(y - R * 0.38)}A${f(R * 0.78)} ${f(R * 0.78)} 0 0 1 ${f(x - R * 0.1)} ${f(y - R * 0.76)}" fill="none" stroke="#fdf6e6" stroke-width="2.4" stroke-linecap="round"/>`;
