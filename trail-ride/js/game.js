@@ -59,9 +59,11 @@
     clock.best = b > 0 ? b : null;
     if (t.won) clock.reset(t.t || 0); else clock.start(t.t > 0 ? t.t : 0);
   }
+  let winBest = null;   // { sec, prev }: this ride's time and the best for its kind before it (the card's New best time! line)
   function clockWin(t) {   // the goal word: the clock stops, and the best for this kind of trail may improve
     const sec = clock.stop(), k = t.start.length + "-" + t.diff;
     t.t = sec;
+    winBest = { sec, prev: S.bestTimes[k] > 0 ? S.bestTimes[k] : null };
     if (!(S.bestTimes[k] > 0 && S.bestTimes[k] <= sec)) S.bestTimes[k] = Math.max(1, sec);
     clock.best = S.bestTimes[k];
   }
@@ -580,6 +582,9 @@
     $("doneTitle").textContent = "Made it to the top!";
     $("doneLine").innerHTML = `${n} step${n === 1 ? "" : "s"}.` +
       pathLine(t.words) + bestLine(t, n);
+    // the shared house line, only right after this win (never when a finished trail is opened again)
+    if (quiet) winBest = null;
+    HOUSE_CLOCK.bestLine($("win-best-t"), winBest && winBest.sec, winBest && winBest.prev);
     renderPills();
     if (!quiet) setTimeout(() => $("nextBtn").focus({ preventScroll: true }), 50);
   }
