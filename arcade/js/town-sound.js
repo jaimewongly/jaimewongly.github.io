@@ -335,12 +335,19 @@
   // fresh context (the games' sound.js does the same). Older iPhones also want a sound begun inside the tap itself,
   // so a silent one is, once per context.
   let stale = false;
+  // swap the context: its breeze, rain and season beds are stopped first, not only forgotten (2026-12-30)
+  function dropCtx() {
+    if (amb) { try { amb.stop(); } catch (e) { /* gone */ } }
+    rainStop(); seasonStop();
+    if (ctx) { try { ctx.onstatechange = null; ctx.close().catch(() => {}); } catch (x) { /* ignore */ } }
+    ctx = null; amb = null; clearTimeout(ambTimer); ambTimer = 0;
+  }
   document.addEventListener("visibilitychange", () => { if (document.hidden) { stale = true; restAmbience(); } else startAmbience(); });
   // back from a game by the Back button (the browser's page cache): a fresh context at once, and the ambience with it
   // wherever the browser lets sound start by itself; otherwise the first tap starts it (2026-12-27)
   addEventListener("pageshow", (e) => {
     if (!e.persisted) return;
-    if (ctx) { try { ctx.onstatechange = null; ctx.close().catch(() => {}); } catch (x) { /* ignore */ } ctx = null; amb = null; clearTimeout(ambTimer); ambTimer = 0; }
+    if (ctx) dropCtx();
     stale = false;
     if (on) { ensure(); startAmbience(); }
   });
@@ -355,7 +362,7 @@
   // a second or more after it was made is swapped too, on a real tap, not a press)
   function wake(e) {
     if (!on) return;
-    if (ctx && !(e && e.type === "pointerdown") && (frozen(ctx) || stale || (ctx.state !== "running" && ctx.__tapped)) && performance.now() - (ctx.__born || 0) > 1000) { try { ctx.onstatechange = null; ctx.close().catch(() => {}); } catch (x) { /* ignore */ } ctx = null; amb = null; clearTimeout(ambTimer); ambTimer = 0; }
+    if (ctx && !(e && e.type === "pointerdown") && (frozen(ctx) || stale || (ctx.state !== "running" && ctx.__tapped)) && performance.now() - (ctx.__born || 0) > 1000) dropCtx();
     stale = false;
     const c = ensure(); if (!c) return;
     if (e && e.isTrusted && e.type !== "pointerdown") c.__tapped = true;   // a later tap may swap it if it still isn't running
@@ -428,7 +435,7 @@
     out.connect(lim).connect(c.destination);
     try {
       const v = window.COZY_RAIN.voice(c, out);
-      rain = { c, out, lim, v, timer: setInterval(() => { if (c.state === "running") v.plan(c.currentTime + 0.6); }, 200) };
+      rain = { c, out, lim, v, timer: setInterval(() => { if (c.state === "closed") rainStop(); else if (c.state === "running") v.plan(c.currentTime + 0.6); }, 200) };
       v.plan(t + 0.6);
     } catch (e) { try { out.disconnect(); lim.disconnect(); } catch (x) { /* gone */ } rain = null; }
   }
@@ -455,7 +462,7 @@
     try {
       const v = window.COZY_SEASON_SOUND.voice(c, out, { season: S.season, night: S.night, rain: S.rain });
       if (!v) { out.disconnect(); lim.disconnect(); return; }
-      sea = { c, out, lim, v, timer: setInterval(() => { if (c.state === "running") v.plan(c.currentTime + 0.6); }, 200) };
+      sea = { c, out, lim, v, timer: setInterval(() => { if (c.state === "closed") seasonStop(); else if (c.state === "running") v.plan(c.currentTime + 0.6); }, 200) };
       v.plan(t + 0.6);
     } catch (e) { try { out.disconnect(); lim.disconnect(); } catch (x) { /* gone */ } sea = null; }
   }
