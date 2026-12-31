@@ -182,7 +182,7 @@
       spring: [["tulips", 206, 232, 24, 0], ["tulips", 223, 236, 19, 1], ["tulips", 330, 338, 22, 0], ["tulips", 874, 336, 22, 1], ["tulips", 960, 380, 22, 2]],
       summer: [["sunflower", 204, 234, 26], ["sunflower", 217, 237, 22], ["sunflower", 230, 233, 24], ["wildflowers", 330, 338, 18, 0], ["wildflowers", 874, 336, 18, 1], ["wildflowers", 960, 380, 18, 2]],
       autumn: [["scarecrow", 879, 112, 34, 0], ["pumpkin", 206, 232, 24, 0], ["pumpkin", 223, 236, 17, 1], ["pumpkin", 330, 338, 22, 0], ["leaf-pile", 352, 342, 28], ["pumpkin", 874, 336, 22, 0], ["leaf-pile", 960, 380, 28]],
-      winter: [["snowman", 920, 362, 52]],
+      winter: [["snowman", 946, 362, 52]],
       xtree: [450, 250, .85 * 1.18 * .7],
     }),
   };
@@ -586,7 +586,7 @@
     const body = document.body; if (!body) return;
     body.classList.add("tw-" + time, "tw-" + season);
     const skyC = time === "day" ? "#e2f2fb" : (SKIES[time] || {}).top || "#e2f2fb";
-    const sea = tint(S.winter ? "#a9cde0" : "#a8dcf0"), ground = tint(GROUND[season]["#c5e6a6"] || "#c5e6a6");
+    const sea = tint(S.winter ? "#a9cde0" : "#a8dcf0"), ground = S.winter && dark ? mix(tint(GROUND.winter["#c5e6a6"]), snowC, .55) : tint(GROUND[season]["#c5e6a6"] || "#c5e6a6");   // moonlit snow reads paler than the night sea
     const wave = dark ? mix(sea, "#fff3cf", .42) : time === "day" ? "#fffdf8" : mix(sea, "#fffdf8", .6);
     const R = rng(7), st = (x, y, r) => `<path transform='translate(${f1(x)} ${f1(y)}) scale(${r / 4})' d='M0,-4 Q.7,-.7 4,0 Q.7,.7 0,4 Q-.7,.7 -4,0 Q-.7,-.7 0,-4Z' fill='#fff3cf'/>`;
     const dot = (x, y, r) => `<circle cx='${f1(x)}' cy='${f1(y)}' r='${r}' fill='#fff3cf'/>`;

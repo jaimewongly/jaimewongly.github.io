@@ -880,7 +880,7 @@ body { background-color: var(--tw-sea, var(--wall)); background-image: var(--tw-
   background: var(--tw-edge, none) repeat-x 0 0 / 48px 14px, linear-gradient(var(--tw-ground, #c5e6a6), var(--tw-ground, #c5e6a6)) no-repeat 0 12px / 100% 100%; }
 @media (min-width: 600px) { .sq::before { height: 38px; } }
 .town-foot { background: var(--tw-ground, #c5e6a6); }
-.sq-foot .gp { display: none; }   /* the sign's and mailbox's own little patches of grass: the strip grounds them now */
+.sq-foot .gp, .tw-winter .sq-foot .gt { display: none; }   /* the sign's and mailbox's own little patches of grass: the strip grounds them now */
 .tw-night .sq-foot svg { filter: brightness(.88) saturate(.92); }
 .tw-night .town-foot { color: #f3ead8; } .tw-night .town-foot a { color: #fffaf0; }
 

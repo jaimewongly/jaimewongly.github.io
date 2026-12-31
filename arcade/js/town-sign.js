@@ -38,8 +38,8 @@
       <circle cx="19" cy="46" r="2" fill="${O}"/><circle cx="131" cy="46" r="2" fill="${O}"/><circle cx="19" cy="82" r="2" fill="${O}"/><circle cx="131" cy="82" r="2" fill="${O}"/>
       <rect x="20" y="46" width="110" height="36" rx="6" fill="#fdf3dc" stroke="${O}" stroke-width="2.6"/>
       ${words}
-      <g transform="translate(24 166)">${tuft}</g><g transform="translate(50 167) scale(.8)">${tuft}</g><g transform="translate(97 167) scale(.85)">${tuft}</g><g transform="translate(124 166)">${tuft}</g>
-      <g transform="translate(62 160)"><path d="M0 6 V-4" stroke="#6ea95f" stroke-width="1.8" stroke-linecap="round"/><circle cy="-6" r="3.6" fill="#f6b8c4" stroke="${O}" stroke-width="1.3"/><circle cy="-6" r="1.3" fill="#f2c94c"/></g>
+      <g class="gt"><g transform="translate(24 166)">${tuft}</g><g transform="translate(50 167) scale(.8)">${tuft}</g><g transform="translate(97 167) scale(.85)">${tuft}</g><g transform="translate(124 166)">${tuft}</g>
+      <g transform="translate(62 160)"><path d="M0 6 V-4" stroke="#6ea95f" stroke-width="1.8" stroke-linecap="round"/><circle cy="-6" r="3.6" fill="#f6b8c4" stroke="${O}" stroke-width="1.3"/><circle cy="-6" r="1.3" fill="#f2c94c"/></g></g>
       <ellipse cx="88" cy="167" rx="5" ry="2.8" fill="#d6cdbd" stroke="${O}" stroke-width="1.3"/>
     </svg>`;
   }

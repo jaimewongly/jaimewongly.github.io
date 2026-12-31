@@ -2660,7 +2660,7 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
         clock: [146, 192, 98, 158], cottage: [10, 312, 136, 150], fair: [150, 348, 116, 124], station: [286, 346, 96, 116], harbour: [10, 498 + D, 256, 132] },
       // (walking friends, Jaime 2026-12-30) each friend's feet at the left end of a short walk of walk[spot] map px; the
       // castle's friend came down to the meadow between the Bakery and the Station (the castle has its top flag back)
-      friends: { clock: [140, 308], island: [334, 582 + D], windmill: [262, 124], cottage: [18, 354], meadow: [332, 352] },
+      friends: { clock: [131, 308], island: [334, 582 + D], windmill: [262, 124], cottage: [18, 354], meadow: [332, 352] },
       walk: { clock: 22, island: 16, windmill: 22, cottage: 22, meadow: 26 },
       // the museum (Jaime 2026-12-27: its sand island looked cut off from the beach): with the Speedway's band it stands on
       // dry land in that band, right of the road, its sign in line with the Speedway's and a short path to the road; the
@@ -2718,13 +2718,13 @@ ART2.cottage = B_pick("cottage"); ART2.fair = B_pick("fair"); ART2.station = B_p
     const roads = ["M300,270 Q300,300 344,300 H862 Q906,300 906,266", "M152,114 Q150,262 300,300", "M470,176 Q474,256 560,296", "M800,114 Q800,230 650,298", "M600,300 V464", "M128,426 Q132,464 220,464 H650 Q706,464 724,430"];
     const track = `M${X0},492 Q400,482 740,492 Q880,496 956,424 Q1010,372 ${X1},340`;
     const coast = `M${X0},518 Q400,508 760,518 Q900,522 982,446 Q1040,390 ${X1},366`;
-    const trees = [[36, 200, 1], [236, 176, .9, 1], [330, 150, .8], [640, 170, .9, 1], [690, 222, .9], [960, 170, .9], [1050, 230, 1, 1], [200, 330, .9, 1], [44, 310, 1], [450, 250, .85, 1],
+    const trees = [[36, 200, 1], [236, 176, .9, 1], [330, 150, .8], [640, 170, .9, 1], [690, 222, .9], [960, 170, .9], [1050, 230, 1, 1], [176, 338, .9, 1], [44, 310, 1], [450, 250, .85, 1],
       [480, 372, .9], [760, 262, .85, 1], [804, 366, .9, 1], [1010, 330, 1], [280, 414, .85], [570, 420, .8, 1], [860, 430, .8],
       [-60, 180, 1], [-140, 260, .9, 1], [-40, 380, 1.1], [-200, 400, .9], [-120, 470, .9, 1], [1160, 200, 1, 1], [1220, 280, 1], [1140, 320, .9, 1], [1300, 220, .9]];
     LAYOUTS.wide = {
       viewBox: "0 0 1100 622", aspect: "xMidYMid meet", K, pos, sign, taps: {},
       // walking friends (2026-12-30): the phone's rules, its own spots; walk lengths in phone map px (x K)
-      friends: { clock: at("clock", -62, 6), island: [island[0] + 8 * K, island[1] + 4 * K], windmill: at("windmill", -78, 14), cottage: at("cottage", -56, -62), meadow: [846, 376] },
+      friends: { clock: at("clock", -62, 6), island: [island[0] + 8 * K, island[1] + 4 * K], windmill: at("windmill", -78, 14), cottage: [214, 318], meadow: [846, 376] },
       walk: { clock: 22, island: 16, windmill: 22, cottage: 22, meadow: 26 },
       // the museum stands on the shore of the lower street; the palm island keeps its place here
       museum: { pos: [566, 570, .78], shore: -45, sign: [566, 578] },
