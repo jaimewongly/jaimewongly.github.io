@@ -168,6 +168,11 @@ class TitleScene extends Phaser.Scene {
     const { portrait, W, H } = stageOf(this);
     fitCamera(this, W, H);
     fadeIn(this);
+    // an iPad held upright: the page's turn-sideways card sits over the front door where the buttons go, so the
+    // pizzeria shows through and its own buttons stay out (index.html, body.pad-title; iPad wave 1, 2026-12-31)
+    const padUp = portrait && window.matchMedia('(min-width: 700px) and (min-height: 700px)').matches;
+    document.body.classList.toggle('pad-title', padUp);
+    this.events.once('shutdown', () => document.body.classList.remove('pad-title'));
     const cx = portrait ? W / 2 : 330, floor = 640;
     this.drawStreet(floor);
     // the shop front behind the friends: the awning, the window and the oven's glow
@@ -202,6 +207,7 @@ class TitleScene extends Phaser.Scene {
     addText(this, lx + 6, ly + 40, 'P I Z Z E R I A', 34, THEME.ink, { fontStyle: '600' }).setOrigin(0.5).setDepth(4);
     addText(this, lx + 6, ly + 82, 'Run the busiest pizza kitchen in town!', 23, THEME.inkSoft).setOrigin(0.5).setDepth(4);
 
+    if (padUp) return;
     const by = portrait ? 1010 : 430;
     // one pizzeria, one run of days: the big button carries on from the day you're at
     const run = Save.run();
