@@ -76,6 +76,25 @@ To change any of that, copy `smoke.config.example.json` to `smoke.config.json` (
 `baseline/` holds small JPEG copies (half size or less) of a full run's screenshots plus that run's report. Games that are
 always moving will differ a little between runs; `compare.md` is a list of screens to look at, not a verdict.
 
+## The zoom check
+
+At phone size a plain prop looks fine; Jaime zooms in with her eyes. `zoomcheck.py` is a helper's self-check before
+sending a sheet (never a waiting step for her): one contact sheet with the play screen as on the device, then a 3x3
+split of it re-rendered at 3x (a real retina-style zoom, not blown-up pixels).
+
+    python tools/smoke/zoomcheck.py carrot-patch                          # tools/smoke/out/zoom/carrot-patch.png
+    python tools/smoke/zoomcheck.py carrot-patch --theme night --sizes iphone,ipad
+    python tools/smoke/zoomcheck.py lantern-festival --theme manor --compare lantern --out C:/somewhere/sheet.png
+
+- `--theme NAME` clicks the game's look switch (the radio whose data-look / data-theme is NAME, or whose label
+  names it); it says so if there is none.
+- `--compare a,b` adds the house library's drawings of those props (house/js/props.js) at the same zoom, light and
+  dark wall, to hold the crops against. Unknown names are listed.
+- `--grid N`, `--zoom Z` change the split and the magnification. A game can name its own prop regions with
+  `window.__zoomRegions = [{x, y, w, h, label}]` (CSS px) or `data-zoom="label"` on elements; those come first.
+
+Look at every close-up against the prop detail bar (handbook art-bar.md) and fix anything plainer than the library.
+
 ## The friends-list check
 
 `python tools/smoke/friends.py` reads the games' code (no browser) and writes `out/friends.md`:
