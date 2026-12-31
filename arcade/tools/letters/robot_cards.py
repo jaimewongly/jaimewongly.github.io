@@ -16,7 +16,7 @@ Checks, on the real town page at phone size:
   - the holiday cards (js/letters-holidays.js): each holiday's window (first day, the day itself, last day, and the
     days just outside), early and late arrivals (3 days either side), the 20-hour gap, a holiday card going ahead of
     the season's card, one per holiday per year, the season's card still coming once that season, the Halloween weekly
-    spread through October (no repeats until all eight have come), the loop, and the cards showing right (the April
+    spread through October (no repeats until all twenty have come), the loop, and the cards showing right (the April
     Fools' front pretends, the inside lets the joke out; Arcade Day signed by everyone and naming the town, a renamed
     town too; the year's animal filled in);
   - no page errors, and the words never spill out of a postcard's back.
@@ -68,11 +68,11 @@ read(at(2027, 4, 1, 13)); S.next = 0; CL.check(at(2027, 4, 2)); out.second = kin
 read(at(2027, 4, 2, 13)); S.next = 0; CL.check(at(2027, 4, 3)); out.third = kind();
 // 4. once per holiday per year; the other card next year; then the loop from the beginning
 reset(); const vals = [];
-for (const y of [2027, 2028, 2029]) { for (const d of [12, 13, 14, 15, 16]) { S.next = 0; S.cardSeason = LC.seasonKey(new Date(at(y, 2, d))); CL.check(at(y, 2, d)); if (S.wait && kind() === 'hol:valentine') vals.push(y + ':' + S.wait.id); read(at(y, 2, d, 14)); } }
+for (const y of [2027, 2028, 2029, 2030, 2031]) { for (const d of [12, 13, 14, 15, 16]) { S.next = 0; S.cardSeason = LC.seasonKey(new Date(at(y, 2, d))); CL.check(at(y, 2, d)); if (S.wait && kind() === 'hol:valentine') vals.push(y + ':' + S.wait.id); read(at(y, 2, d, 14)); } }
 out.vals = vals;
 // 5. October: she visits every day and reads what came; one Halloween card a week, Harvest Thanks once
 const october = (y) => { const got = []; let harvest = 0; for (let d = 1; d <= 31; d++) { const t = at(y, 10, d); CL.check(t); const k = kind(); if (k === 'hol:halloween') got.push([d, S.wait.id]); if (k === 'hol:harvest') harvest++; read(t + 36e5); } return { got, harvest }; };
-reset(); S.cardSeason = 'x'; out.oct1 = october(2027); out.oct2 = october(2028);
+reset(); S.cardSeason = 'x'; out.oct1 = october(2027); out.oct2 = october(2028); out.oct3 = october(2029); out.oct4 = october(2030); out.oct5 = october(2031);
 out.halloweenAll = LC.hols.filter((c) => c.s === 'halloween').map((c) => c.id);
 // 6. the cards show right
 reset(); CL.deliver('card-hol-fools-jingles'); out.foolsFront = LC.cardFront(S.wait).indexOf('Merry Christmas') >= 0; out.foolsInside = LC.cardInside(S.wait).indexOf("April Fools'") >= 0;
@@ -96,12 +96,13 @@ def holidays(b, base, js, wait, ok):
     ok(r["fresh10h"] is None and r["fresh21h"] == "hol:valentine", f"never within 20 hours of the last mail read ({r['fresh10h']}, {r['fresh21h']})")
     ok(r["first"] == "hol:fools" and r["second"] == "card" and r["third"] not in ("hol:fools", "card", None), f"the holiday goes ahead of the season's card, which comes next, once ({r['first']}, {r['second']}, {r['third']})")
     v = r["vals"]; ids = [x.split(":", 1)[1] for x in v]
-    ok(len(v) == 3 and len(set(ids[:2])) == 2 and ids[2] == ids[0], f"one Valentine's card a year, the other next year, then the loop from the beginning ({v})")
-    for name, o in (("2027", r["oct1"]), ("2028", r["oct2"])):
+    ok(len(v) == 5 and len(set(ids[:4])) == 4 and ids[4] == ids[0], f"one Valentine's card a year, a new one each year for four years, then the loop from the beginning ({v})")
+    for name, o in (("2027", r["oct1"]), ("2028", r["oct2"]), ("2029", r["oct3"]), ("2030", r["oct4"]), ("2031", r["oct5"])):
         weeks = [min(4, (d - 1) // 7) for d, _ in o["got"]]
         ok(weeks == [0, 1, 2, 3, 4] and o["harvest"] == 1, f"October {name}: one Halloween card each week (Oct 1-7, 8-14, 15-21, 22-28, 29-31), Harvest Thanks once ({o['got']}, harvest {o['harvest']})")
-    all8, seen = r["halloweenAll"], [i for _, i in r["oct1"]["got"]] + [i for _, i in r["oct2"]["got"]]
-    ok(len(all8) == 8 and len(seen) >= 9 and set(seen[:8]) == set(all8) and seen[8] == seen[0], f"no Halloween card repeats until all eight have come, then from the beginning ({seen})")
+    allh, seen = r["halloweenAll"], [i for k in ("oct1", "oct2", "oct3", "oct4", "oct5") for _, i in r[k]["got"]]
+    n = len(allh)
+    ok(n >= 20 and len(seen) > n and len(set(seen[:n])) == n and set(seen[:n]) == set(allh) and seen[n] == seen[0], f"no Halloween card repeats until all {n} have come (four Octobers), then from the beginning ({seen})")
     ok(r["foolsFront"] and r["foolsInside"], "the April Fools' front pretends to be a Christmas card, and the inside lets the joke out")
     ok("Goat" in r["lunarText"] and "{" not in r["lunarText"] and r["lunarFront"], f"the year's animal is filled in: {r['lunarText'][:90]}")
     ok(r["bdaySeals"] >= 22 and r["bdayName"], f"Arcade Day is signed by everyone and names the town ({r['bdaySeals']} drawings)")
