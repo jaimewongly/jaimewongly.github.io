@@ -125,7 +125,7 @@
     const top = Math.round(br.bottom + 8), ly = Math.round(hl.top - 6 - top);
     if (ly < 6) { scene.classList.remove("on"); document.body.classList.remove("has-treasury"); return; }
     scene.style.top = top + "px";
-    scene.innerHTML = GEMS.treasury(cw, innerHeight - top, ly, ly - 4);
+    scene.innerHTML = GEMS.treasury(cw, innerHeight - top, ly, ly - 4, window.HOUSE_PROPS ? HOUSE_PROPS.svg("candle", { size: 34, variant: 1 }) : "");
     scene.classList.add("on"); document.body.classList.add("has-treasury");
   }
 

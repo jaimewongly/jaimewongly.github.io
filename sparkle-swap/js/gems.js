@@ -272,8 +272,9 @@ window.GEMS = (function () {
   }
   // the treasury scene under the board (phone glow-up G1): a wainscot of navy panels with a gilt rail and, on a
   // moulded ledge above the tip line, an open treasure chest heaped with gems, a crown on a velvet cushion and two
-  // candles. W x H in CSS px; ly = the ledge's y; room = the space above the ledge for the props (0: no props).
-  function treasury(W, H, ly, room) {
+  // candles. W x H in CSS px; ly = the ledge's y; room = the space above the ledge for the props (0: no props); candleArt = the
+  // house candle (game.js passes it in, so this file stays free of the house props for the other pages that load it).
+  function treasury(W, H, ly, room, candleArt) {
     const O = INK, ol = (w) => `stroke="${O}" stroke-width="${w || 1.8}" stroke-linejoin="round" stroke-linecap="round"`;
     let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">`;
     // the wainscot below the ledge: deep navy panels with a gilt inner line
@@ -304,7 +305,7 @@ window.GEMS = (function () {
         `<circle cx="0" cy="-17" r="2.4" fill="#f2566c" ${ol(1.1)}/><circle cx="-7" cy="-16.5" r="1.7" fill="#5aaaf6" ${ol(1)}/><circle cx="7" cy="-16.5" r="1.7" fill="#3ec383" ${ol(1)}/>` +
         `<circle cx="0" cy="-32" r="1.8" fill="#fff3c4" ${ol(1)}/><circle cx="-14" cy="-28" r="1.5" fill="#fff3c4" ${ol(1)}/><circle cx="14" cy="-28" r="1.5" fill="#fff3c4" ${ol(1)}/>`;
       // a candle in a brass stick, with its warm pool of light on the ledge
-      const candle = `<ellipse cx="0" cy="-1" rx="17" ry="3.4" fill="#e8b44c" opacity="0.6"/><ellipse cx="0" cy="-1" rx="9" ry="2" fill="#ffd77a" opacity="0.8"/>` + (window.HOUSE_PROPS ? HOUSE_PROPS.svg("candle", { size: 34, variant: 1 }) : "");
+      const candle = `<ellipse cx="0" cy="-1" rx="17" ry="3.4" fill="#e8b44c" opacity="0.6"/><ellipse cx="0" cy="-1" rx="9" ry="2" fill="#ffd77a" opacity="0.8"/>` + (candleArt || "");
       const cx = W / 2;
       s += at(cx - Math.min(110, W * 0.3), candle) + at(cx - Math.min(48, W * 0.12), chest) + at(cx + Math.min(56, W * 0.15), crown) + at(cx + Math.min(118, W * 0.32), candle);
     }
