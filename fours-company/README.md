@@ -10,7 +10,7 @@ four: find them all before you run out of hearts. Over sixty puzzles to play, wi
 - Tap four words you think belong together, then press **Submit**.
 - Get it right and the group turns into a coloured bar with its name.
 - Watch out for words that seem to fit more than one group!
-- You have **4 mistakes** (hearts). If three of your four words belong together, you'll see "So close!"
+- You have **6 mistakes** (candle-lamps; it was 4 until 2026-12-30). If three of your four words belong together, you'll see "So close!"
 - Group colours show how tricky they are: **Amber** (easiest), **Sage**, **Blue**, **Rose** (trickiest).
 - At the end, **Copy my result** copies a little colour grid of your guesses to paste to friends.
 - **Shuffle** mixes the words up, **Deselect all** clears your picks. On a keyboard, Enter submits.
