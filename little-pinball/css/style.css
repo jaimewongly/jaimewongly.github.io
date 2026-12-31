@@ -93,6 +93,13 @@ dialog.sheet form { display: flex; justify-content: center; margin: 0; }
   .chip { font-size: 18px; padding: 4px 16px; }
   .chip.pics img { width: 17px; height: 17px; } .chip.goals img { width: 30px; height: 30px; }
 }
+/* an iPad on its side (iPad sweep 2026-12-31): the chips stack on the left, so the table gets the whole height */
+@media (min-width: 1000px) and (min-height: 700px) and (orientation: landscape) {
+  .page { position: relative; padding-top: max(14px, calc(env(safe-area-inset-top) + 14px)); }
+  .chips { position: absolute; left: max(28px, env(safe-area-inset-left)); top: 50%; transform: translateY(-50%); flex-direction: column; align-items: flex-start; gap: 12px; margin: 0; }
+  .chip { font-size: 20px; padding: 6px 18px; min-height: 40px; }
+  .stage { margin-top: 6px; }
+}
 @media (prefers-reduced-motion: reduce) { .card-wrap { animation: none; } }
 
 /* The house "Tap anywhere to bring the sound back" reminder: here it goes up under the header, over the chips,

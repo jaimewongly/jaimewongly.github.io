@@ -37,11 +37,13 @@
     W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
     dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    padB = (W < 520 ? 82 : 76); padT = 40;
+    padB = (W < 520 ? 82 : W >= 700 && H >= 700 ? 106 : 76); padT = 40;
     // the zoom: while aiming, the camera pulls back to show the plane and the window together when it can (a phone held
     // upright between 380 and 600 units across; wider screens always see at least VIEW.W)
     const tall = W / H < 0.8, kh = (H - padB * 0.45) / VIEW.H;
     S.kmax = Math.min(W / (tall ? 380 : VIEW.W), kh); S.kmin = Math.min(S.kmax, tall ? W / 600 : S.kmax);
+    // an iPad held upright (iPad sweep 2026-12-31): zoom in so the street fills the screen, not a tall empty sky
+    if (tall && W >= 700 && H >= 900) S.kmin = Math.min(S.kmax, Math.max(S.kmin, H / 640));
     setZoom(S.kmax);
     if (S.L) placeCam(true);
   }

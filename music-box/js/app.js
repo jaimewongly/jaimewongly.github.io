@@ -463,7 +463,7 @@
     const wrap = $("board-wrap"), side = sideways(), top = document.querySelector(".top").getBoundingClientRect().bottom + 8 + scrollY;
     const below = side ? 0 : [".hint-slot", ".tools"].reduce((n, s) => { const e = document.querySelector(s); const r = e ? e.getBoundingClientRect().height : 0; return n + (r > 0 ? r + 8 : 0); }, 0);
     const pad = parseFloat(getComputedStyle($("app")).paddingBottom) || 12;
-    const h = Math.max(160, innerHeight - (side ? 10 : top) - below - pad - 6);
+    const h = Math.max(160, innerHeight - (side ? (innerWidth >= 1000 ? 50 : 10) : top) - below - pad - 6);   // a big screen on its side: a little air above and below the lid (iPad sweep 2026-12-31)
     // held sideways the box shares the width with the controls column (470 px wide on big screens)
     const w = side ? (innerWidth >= 1000 ? innerWidth - 470 - 28 - 40 : innerWidth * 0.56)
       : Math.min(wrap.parentElement.clientWidth || innerWidth, innerWidth >= 700 && innerHeight >= 700 ? 680 : 560);
