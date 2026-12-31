@@ -151,7 +151,7 @@ class ShopScene extends Phaser.Scene {
     ar.lineStyle(3, OLN).strokePoints([{ x: W / 2 - 22, y: ay - 9 }, { x: W / 2 + 2, y: ay - 9 }, { x: W / 2 + 2, y: ay - 20 }, { x: W / 2 + 24, y: ay }, { x: W / 2 + 2, y: ay + 20 }, { x: W / 2 + 2, y: ay + 9 }, { x: W / 2 - 22, y: ay + 9 }], true);
     this.cards.add(ar);
     this.cards.add(addText(this, W / 2, y + 194, 'Make the pizzeria yours!', 32, THEME.red, { fontStyle: '600' }).setOrigin(0.5));
-    this.cards.add(addText(this, W / 2, y + 244, 'Floors, walls, rugs, signs, plants, cups, and hats and aprons for Lion.\nTry them on in the kitchen, between days.', 20, THEME.ink, { align: 'center', lineSpacing: 3 }).setOrigin(0.5));
+    this.cards.add(addText(this, W / 2, y + 244, 'Floors, walls, rugs, signs, plants, glasses, and hats and aprons for Lion.\nTry them on in the kitchen, between days.', 20, THEME.ink, { align: 'center', lineSpacing: 3 }).setOrigin(0.5));
     const run = Save.run();
     this.cards.add(addButton(this, W / 2, y + h - 40, 300, 58, 'Decorate ›', { size: 26, kind: 'go',
       onClick: () => goTo(this, 'Kitchen', { day: run.day, level: run.level, mode: 'upgrade', decor: { cat: 'floor', preview: null } }) }));
