@@ -494,19 +494,19 @@
     seconds = clock.stop();
     store.del("save-" + cur.key);
     const e = E(cur.ek);
-    const best = !e.best || seconds < e.best;
+    const prevBest = e.best || null, best = !e.best || seconds < e.best;   // prevBest: the card's line
     if (best) e.best = seconds;
     if (best) clock.won(seconds); clock.best = e.best;   // the chip's BEST after a win (a new one also goes to the friends' letters)
     e.n = (e.n || 0) + 1; e.cur = null;
     setE(cur.ek, e);
     store.set("wins", (Number(store.get("wins", 0)) || 0) + 1);   // every puzzle ever solved (read by the Arcade page)
-    const extra = best && e.n > 1 ? " Your best time yet!" : "";
     sel = -1; hinted = -1; flags.clear();
     render();
     $("board").classList.add("won");
     Sound.play("stitch");
     setTip("");
-    $("winText").textContent = A.winText(fmt(seconds)) + extra;
+    $("winText").textContent = A.winText(fmt(seconds));
+    HOUSE_CLOCK.bestLine($("winBestT"), seconds, prevBest);   // the house "New best time!" line, only on a real new best
     renderHelper();
     startSkip();
     winT.push(setTimeout(() => { if (won) { Sound.play("win"); rain(); } }, 900));
