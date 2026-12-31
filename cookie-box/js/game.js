@@ -168,6 +168,8 @@
     placeFriend();
     box.querySelectorAll(".face-crumbs").forEach((x) => x.remove());
     box.className = "friend" + (arrive && !reduced() ? " arrive" : "");
+    const pw = $("paws");   // the paws come up onto the card's edge just after the friend
+    if (pw) { pw.classList.remove("in"); if (arrive && !reduced()) { void pw.offsetWidth; pw.classList.add("in"); } }
     if (arrive) setTimeout(() => { if (!celebrating) box.className = "friend bob"; }, 600);
     say(greeting());
   }
@@ -176,7 +178,7 @@
     const img = $("friend-img"), box = $("friend");
     $("counter").classList.remove("whole");
     $("bubble").style.top = "";
-    if ((S.mode === "free" && !castIn) || ordWait) { img.style.visibility = "hidden"; faceAt = null; return; }   // the cast is on its way
+    if ((S.mode === "free" && !castIn) || ordWait) { img.style.visibility = "hidden"; faceAt = null; setPaws(null); return; }   // the cast is on its way
     img.style.visibility = "";
     const Wh = S.mode === "free" && VISITORS.whole(cur().cid);
     if (Wh) {
@@ -188,6 +190,7 @@
       box.style.width = Math.round(w) + "px"; box.style.height = Math.round(h) + "px";
       $("counter").style.setProperty("--bx", Math.round(Math.max(w, 70) + 18) + "px");
       faceAt = { w, h, mx: Wh.mx * w, my: Wh.my * h, u: (w / Wh.u) * 3.9 };
+      setPaws(null);
       levelBubble();
       return;
     }
@@ -200,6 +203,52 @@
     box.style.width = Math.round(w) + "px"; box.style.height = Math.round(chin + 4) + "px";
     $("counter").style.setProperty("--bx", Math.round(Math.max(w, 70) + 18) + "px");
     faceAt = { w, h, mx: F.hx * w, my: F.hb * h - 0.085 * h, u: w / 46 };
+    setPaws(F, w, h);
+  }
+  // round 2 (Jaime, 2026-12-31): the friend holds the order card's top edge with two little round paws, the way Lion
+  // peeks over the castle wall on the app icon, so they're someone standing behind the card, not a floating head.
+  // The paws are their own face fur colour (friends.js paw; a closet friend's is read from their picture).
+  const pawCache = {};
+  function pawColour(F, img) {
+    if (F.paw !== undefined) return F.paw;
+    const key = img.currentSrc || img.src;
+    if (key in pawCache) return pawCache[key];
+    try {
+      // the commonest light colour across the lower face, outline, eyes and shadows left out
+      const w = img.naturalWidth, h = img.naturalHeight, cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+      const x = cv.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h);
+      const y0 = Math.max(0, Math.round((F.hb - 0.3) * h)), y1 = Math.round(F.hb * h), d = x.getImageData(0, y0, w, Math.max(1, y1 - y0)).data, n = {};
+      let best = null;
+      for (let i = 0; i < d.length; i += 8) {
+        if (d[i + 3] < 250 || d[i] + d[i + 1] + d[i + 2] < 330) continue;
+        const k = ((d[i] >> 3) << 10) | ((d[i + 1] >> 3) << 5) | (d[i + 2] >> 3);
+        n[k] = (n[k] || 0) + 1; if (!best || n[k] > n[best]) best = k;
+      }
+      pawCache[key] = best === null ? null : "#" + [best >> 10, (best >> 5) & 31, best & 31].map((v) => ((v << 3) + 4).toString(16).padStart(2, "0")).join("");
+    } catch (e) { pawCache[key] = null; }   // a picture the page can't read: no paws rather than the wrong colour
+    return pawCache[key];
+  }
+  function setPaws(F, w) {
+    let el = $("paws");
+    if (!F) { if (el) el.hidden = true; return; }
+    if (!el) { el = document.createElement("div"); el.id = "paws"; el.className = "paws"; el.setAttribute("aria-hidden", "true"); $("card").appendChild(el); }
+    const img = $("friend-img");
+    const draw = () => {
+      const col = pawColour(F, img);
+      if (!col) { el.hidden = true; return; }
+      // sizes from Lion's icon: each paw a fat oval about a quarter of the picture wide, most of a paw's width apart
+      const pw = Math.round(w * 0.245), ph = Math.round(pw * 0.74), sep = w * 0.42, sw = 2.2;
+      const W = Math.ceil(sep + pw + sw * 2), H = Math.ceil(ph + sw * 2), cx = 10 - 2.5 + faceAt.mx;   // the card sits 2.5px of border in
+      const oval = (x) => `<ellipse cx="${(x).toFixed(1)}" cy="${(H / 2).toFixed(1)}" rx="${(pw / 2).toFixed(1)}" ry="${(ph / 2).toFixed(1)}" fill="${col}" stroke="#7a4e32" stroke-width="${sw}"/>`;
+      el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${oval(sw + pw / 2)}${oval(W - sw - pw / 2)}</svg>`;
+      el.style.left = (cx - W / 2).toFixed(1) + "px";
+      el.style.top = (-2.5 - H / 2 + 1).toFixed(1) + "px";   // centred on the card's top edge
+      el.hidden = false;
+    };
+    el.hidden = true;
+    if (F.paw === null) return;
+    if (F.paw || (img.complete && img.naturalWidth && img.src.endsWith(F.src || `img/friends/${F.id}.png`))) draw();
+    else img.addEventListener("load", draw, { once: true });
   }
   // a friend with no picture of their own, peeking over the order card like the others: the closet's whole drawing,
   // sized like the pictures (3/8 px a closet unit), with their chin about 38 units below their mouth
@@ -319,7 +368,7 @@
     // iPad: the box fills the packing column, whatever its width
     const maxW = pad ? document.querySelector(".packing").clientWidth - 36 : Math.min(innerWidth - 20, wide ? 470 : tab ? 560 : 460) - 36;
     let cell = Math.floor((maxW - (G.c - 1) * 7) / G.c);
-    cell = Math.max(54, Math.min(pad ? 132 : wide || tab ? 100 : 84, cell));
+    cell = Math.max(54, Math.min(pad ? 168 : wide || tab ? 100 : 84, cell));   // iPad: up to 168 (was 132, 2026-12-31: bigger box)
     document.documentElement.style.setProperty("--cell", cell + "px");
     // shrink until the page fits the screen height (a 3 by 3 tin may go a little smaller on a phone)
     const MINC = G.r >= 3 && innerWidth < 520 ? 46 : 50;
@@ -354,7 +403,7 @@
     $("shelf").classList.toggle("free", !!fp);
     // a 3 by 3 tin's nine cookies sit in one row on a phone: tighter gaps, slightly smaller slots
     const gap = fp ? 4 : n > 6 && innerWidth < 520 ? 3 : 6;
-    const slot = Math.max(fp ? 34 : n > 6 ? 32 : 38, Math.min(pad ? (fp ? 66 : n > 6 ? 58 : 78) : innerWidth < 520 ? 50 : 62, Math.floor((W - 16 - (perRow - 1) * gap) / perRow)));
+    const slot = Math.max(fp ? 34 : n > 6 ? 32 : 38, Math.min(pad ? (fp ? 76 : n > 6 ? 66 : 92) : innerWidth < 520 ? 50 : 62, Math.floor((W - 16 - (perRow - 1) * gap) / perRow)));
     $("shelf").style.setProperty("--slot", slot + "px");
     $("shelf").style.setProperty("--sgap", gap + "px");
   }
