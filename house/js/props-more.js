@@ -1,4 +1,5 @@
-/* The house prop collection, part two (2026-12-31): the 33 room, kitchen and night-patch props, and the 3 garden tools.
+/* The house prop collection, part two (2026-12-31): the 33 room, kitchen and night-patch props, and the 3 garden tools,
+ * and the aquarium shop props (group A, from Fish Tanks).
  * Kept out of house/js/props.js so the games that load props.js don't download drawings they don't use.
  * Load it AFTER house/js/props.js (it registers into the same window.HOUSE_PROPS with HOUSE_PROPS.add):
  *   <script src="../house/js/props.js"></script><script src="../house/js/props-more.js"></script>
@@ -1226,6 +1227,101 @@
         `<ellipse cx="0" cy="-7" rx="10" ry="7" fill="${c.tomato}" stroke="${c.line}" stroke-width="${w(1.6)}"/><path d="M-4,-13 Q-6,-7 -4,-1 M4,-13 Q6,-7 4,-1 M0,-14 V0" fill="none" stroke="${c.tomatoD}" stroke-width="${w(1.1)}"/>` +
         `<path d="M-3,-13.6 L0,-12 L3,-13.6 L1.4,-15.6 L-1.4,-15.6 Z" fill="${c.leaf}" stroke="${c.line}" stroke-width="${w(1)}"/>`);
     },
+  });
+})();
+
+/* ---------- group A: the aquarium shop (air-pump, flake-tin, fish-net) ----------
+ * From Fish Tanks' glow-up 3 low shelf (fish-tanks/js/sea.js, 2026-12-31): drawn there in a 400 x 92 strip with the
+ * shelf at y = 90, scaled into the prop box here. The game keeps its own copy (it draws them in place). */
+(function () {
+  "use strict";
+  const H = window.HOUSE_PROPS, O = H.P.O;
+  const SH = "#5a3e2a";
+  const n = (v) => Math.round(v * 10) / 10;
+  const shadow = (cx, rx) => `<ellipse cx="${cx}" cy="90.3" rx="${rx}" ry="2.4" fill="${SH}" opacity=".28"/>`;
+  const fishPath = "M34 51 C26 38 16 32 6 34 C8 41 12 45 17 48 C11 50 9 54 10 58 C14 57 18 57 21 58 C15 63 11 69 8 76 C18 78 28 70 34 58 Z " +
+    "M64 34 C62 23 53 16 42 15 C44 22 43 30 40 37 Z M30 54 C30 39 44 31 58 31 C72 31 82 41 82 54 C82 67 72 76 58 76 C44 76 30 69 30 54 Z";
+  // a round tin of fish flakes: a knurled brass shaker lid, a cobalt body with a light and a shade side, a paper label
+  // with a goldfish on it, and a few flakes spilled on the shelf
+  const tin = (cx) => {
+    const L = cx - 21, R = cx + 21, T = 42, B = 87;
+    const body = `M${L} ${T} V${B} Q${cx} ${B + 4.5} ${R} ${B} V${T} Z`;
+    let s = shadow(cx + 2, 26);
+    s += `<path d="${body}" fill="#4f86c6"/>`;
+    s += `<path d="M${L + 3} ${T + 2} V${B - 1} Q${L + 6} ${B + 1.4} ${L + 10} ${B + 2.2} V${T + 3} Z" fill="#7aa6dc"/>`;   // light side
+    s += `<path d="M${R - 9} ${T + 3} V${B + 2.2} Q${R - 5} ${B + 1.4} ${R - 2.4} ${B} V${T + 2} Z" fill="#3a6aa6"/>`;    // shade side
+    // the paper label, curving round the tin
+    s += `<path d="M${L} 54 Q${cx} 58.5 ${R} 54 V78 Q${cx} 82.5 ${L} 78 Z" fill="#fdf0d8" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>`;
+    s += `<path d="M${R - 8} 56.6 V80.4" stroke="#ecd6b2" stroke-width="5" />`;   // the label's own shade side
+    s += `<g transform="translate(${cx - 10} 57.4) scale(.22)"><path d="${fishPath}" fill="#ff8a70" stroke="${O}" stroke-width="5" stroke-linejoin="round"/><circle cx="66" cy="48" r="4.5" fill="${O}"/></g>`;
+    s += `<path d="M${cx - 9} 74.6 H${cx + 7}" stroke="#d9805e" stroke-width="1.6" stroke-linecap="round"/>`;
+    s += `<path d="M${cx - 6} 77.8 H${cx + 4}" stroke="#e8b48a" stroke-width="1.3" stroke-linecap="round"/>`;
+    s += `<path d="${body}" fill="none" stroke="${O}" stroke-width="2.3" stroke-linejoin="round"/>`;
+    s += `<path d="M${L} 46 Q${cx} 50 ${R} 46" stroke="#3a6aa6" stroke-width="1.4" fill="none"/>`;                    // a rolled seam under the lid
+    // the brass lid: a knurled band and a top with shaker holes and a flip flap
+    s += `<path d="M${L - 1.5} ${T} Q${cx} ${T + 5} ${R + 1.5} ${T} V${T - 8} Q${cx} ${T - 3} ${L - 1.5} ${T - 8} Z" fill="#c9a050" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`;
+    for (let x = L + 2; x < R; x += 4.2) s += `<path d="M${n(x)} ${n(T - 5.6 + Math.abs(x - cx) * -0.09 + 2.4)} v4" stroke="${x > cx + 8 ? "#a8823a" : "#e0bd72"}" stroke-width="1.3" stroke-linecap="round"/>`;
+    s += `<ellipse cx="${cx}" cy="${T - 8}" rx="${22.5}" ry="4.6" fill="#e0bd72" stroke="${O}" stroke-width="2"/>`;
+    s += `<path d="M${cx - 15} ${T - 8.4} Q${cx - 6} ${T - 11.8} ${cx + 4} ${T - 11.6}" stroke="#f3d99a" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
+    s += [[-9, -7.4], [-5, -6.2], [-1, -7.8], [-5.4, -9.4]].map(([dx, dy]) => `<circle cx="${cx + dx}" cy="${T + dy}" r="1.15" fill="${O}"/>`).join("");
+    s += `<path d="M${cx + 4} ${T - 8.6} Q${cx + 10} ${T - 17} ${cx + 17} ${T - 9.6} Q${cx + 11} ${T - 6.6} ${cx + 4} ${T - 8.6} Z" fill="#c9a050" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>`;  // the flap, flipped open
+    // spilled flakes
+    s += [[R + 6, 88.6, "#ff8a70", 20], [R + 12, 89.2, "#f2c14e", -30], [R + 3, 89.6, "#8fbf5a", 60], [R + 17, 88.8, "#ff8a70", -10]].map(([x, y, c, r]) =>
+      `<path d="M${x - 2} ${y} l1.6 -1.6 l2.6 .4 l-.6 2 Z" fill="${c}" stroke="${O}" stroke-width=".9" stroke-linejoin="round" transform="rotate(${r} ${x} ${y})"/>`).join("");
+    return s;
+  };
+  // the aquarium air pump: a moulded case with a lighter top face, a vent grille, a name plate, an airflow dial, a light,
+  // rubber feet, a brass nozzle on top (the air line runs from it) and the power cord trailing off the back
+  const pump = (x, cordRight) => {
+    const W = 62, T = 63, B = 86;
+    let s = shadow(x + W / 2, W / 2 + 4);
+    // the cord first, so it tucks behind the case
+    s += cordRight
+      ? `<path d="M${x + W - 4} ${B - 6} C${x + W + 10} ${B - 6} ${x + W + 8} 89 ${x + W + 22} 89" stroke="${O}" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M${x + W - 4} ${B - 6} C${x + W + 10} ${B - 6} ${x + W + 8} 89 ${x + W + 22} 89" stroke="#4a4a48" stroke-width="1.6" fill="none" stroke-linecap="round"/>`
+      : `<path d="M${x + 4} ${B - 6} C${x - 10} ${B - 6} ${x - 8} 89 ${x - 22} 89" stroke="${O}" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M${x + 4} ${B - 6} C${x - 10} ${B - 6} ${x - 8} 89 ${x - 22} 89" stroke="#4a4a48" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+    s += `<rect x="${x + 6}" y="${B - 1}" width="9" height="4.6" rx="2" fill="#4a4a48" stroke="${O}" stroke-width="1.4"/><rect x="${x + W - 15}" y="${B - 1}" width="9" height="4.6" rx="2" fill="#4a4a48" stroke="${O}" stroke-width="1.4"/>`;
+    // the nozzle
+    s += `<rect x="${x + W - 17}" y="${T - 8}" width="7" height="9" rx="1.6" fill="#c9a050" stroke="${O}" stroke-width="1.5"/><path d="M${x + W - 15.4} ${T - 6} v5" stroke="#e0bd72" stroke-width="1.2" stroke-linecap="round"/>`;
+    s += `<rect x="${x}" y="${T}" width="${W}" height="${B - T}" rx="8" fill="#5fb3a8"/>`;
+    s += `<path d="M${x + 3} ${T + 7.5} H${x + W - 3}" stroke="#4a968c" stroke-width="1.4"/>`;
+    s += `<path d="M${x + 1.4} ${T + 7} V${T + 6} Q${x + 1.4} ${T + 1.2} ${x + 8} ${T + 1.2} H${x + W - 8} Q${x + W - 1.4} ${T + 1.2} ${x + W - 1.4} ${T + 6} V${T + 7} Z" fill="#8fd0c4"/>`;   // the top face, catching the light
+    s += `<path d="M${x + W - 6} ${T + 9} V${B - 4}" stroke="#4a968c" stroke-width="3.4" stroke-linecap="round"/>`;                                  // shade side
+    s += `<path d="M${x + 4} ${T + 10} V${B - 5}" stroke="#86ccc0" stroke-width="2.2" stroke-linecap="round"/>`;                                       // light edge
+    // name plate and vent grille
+    s += `<rect x="${x + 9}" y="${T + 10}" width="20" height="5.6" rx="2" fill="#e0bd72" stroke="${O}" stroke-width="1.2"/><path d="M${x + 12} ${T + 12.8} h7 M${x + 21} ${T + 12.8} h4" stroke="#a8823a" stroke-width="1" stroke-linecap="round"/>`;
+    for (let i = 0; i < 3; i++) s += `<rect x="${x + 9}" y="${T + 18.4 + i * 3.6}" width="20" height="2" rx="1" fill="#3c7f77"/>`;
+    // the airflow dial: ticks round a cream knob with a pointer
+    const dx = x + W - 17, dy = T + 15.5;
+    for (let a = -120; a <= 120; a += 40) { const r = a * Math.PI / 180; s += `<path d="M${n(dx + Math.sin(r) * 8.2)} ${n(dy - Math.cos(r) * 8.2)} L${n(dx + Math.sin(r) * 9.8)} ${n(dy - Math.cos(r) * 9.8)}" stroke="${O}" stroke-width="1" stroke-linecap="round"/>`; }
+    s += `<circle cx="${dx}" cy="${dy}" r="6.2" fill="#fdf0d8" stroke="${O}" stroke-width="1.6"/><path d="M${dx + 2.6} ${dy + 3.6} A4.6 4.6 0 0 0 ${dx + 4.4} ${dy - .6}" stroke="#e2cfae" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+    s += `<path d="M${dx} ${dy} L${dx + 3.4} ${dy - 3.4}" stroke="${O}" stroke-width="1.6" stroke-linecap="round"/>`;
+    s += `<circle class="ps-led" cx="${x + 35}" cy="${T + 12.8}" r="2.3" fill="#7ee08f" stroke="${O}" stroke-width="1.1"/>`;
+    s += `<rect x="${x}" y="${T}" width="${W}" height="${B - T}" rx="8" fill="none" stroke="${O}" stroke-width="2.3"/>`;
+    return { s, nozzle: [x + W - 13.5, T - 8] };
+  };
+  // the fishing net, leaning
+  const net = (x, y) => `<g transform="rotate(14 ${x} ${y})"><rect x="${x - 2}" y="${y - 58}" width="4.4" height="58" rx="2" fill="#c48d58" stroke="${O}" stroke-width="1.6"/>` +
+    `<path d="M${x - .2} ${y - 52} V${y - 4}" stroke="#d8a874" stroke-width="1.1" stroke-linecap="round"/><rect x="${x - 2.6}" y="${y - 22}" width="5.6" height="5" rx="1" fill="#4a968c" stroke="${O}" stroke-width="1.2"/>` +
+    `<path d="M${x - 12} ${y - 76} Q${x} ${y - 46} ${x + 12} ${y - 76} Z" fill="#e4eff0" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>` +
+    `<path d="M${x - 8} ${y - 70} L${x + 6} ${y - 62} M${x + 8} ${y - 70} L${x - 6} ${y - 62} M${x - 10} ${y - 74} L${x + 10} ${y - 74}" stroke="#8fb4ba" stroke-width="1.1" stroke-linecap="round"/>` +
+    `<path d="M${x - 13} ${y - 76} H${x + 13}" stroke="${O}" stroke-width="3.6" stroke-linecap="round"/><path d="M${x - 12} ${y - 76} H${x + 12}" stroke="#c9a050" stroke-width="1.6" stroke-linecap="round"/></g>`;
+  // a drawing in the strip's coordinates, its foot at (cx, 90), scaled into the box (base point 0,0)
+  const box = (sc, cx, inner) => `<g transform="scale(${sc}) translate(${-cx} -90)">${inner}</g>`;
+
+  H.add("air-pump", {
+    about: "an aquarium air pump: a teal moulded case with a vent grille, a brass name plate, an airflow dial, a little green light, rubber feet, a brass nozzle on top and its power cord",
+    source: "fish-tanks/js/sea.js pump() (glow-up 3, 2026-12-31); the game runs its air line from the nozzle into a tank",
+    draw() { return box(0.44, 338, pump(296, true).s); },
+  });
+  H.add("flake-tin", {
+    about: "a round tin of fish flakes: a knurled brass shaker lid with its flap open, a cobalt body, a paper label with a goldfish, flakes spilled beside it",
+    source: "fish-tanks/js/sea.js tin() (glow-up 3, 2026-12-31)",
+    draw() { return box(0.55, 106, tin(98)); },
+  });
+  H.add("fish-net", {
+    about: "a little aquarium fish net leaning over: a wooden handle with a teal grip and a fine mesh net on a brass rim",
+    source: "fish-tanks/js/sea.js net() (glow-up 3, 2026-12-31)",
+    draw() { return box(0.44, 78, net(68, 88)); },
   });
 })();
 

@@ -5,8 +5,8 @@
 //    the pier's deck beams across the top with its two pilings (barnacles, a rope, weed) down the sides, and the
 //    seabed at the bottom: sand, kelp, a fan coral, rocks, shells, a starfish, the crab and an old anchor.
 //  - Cupcakes: the bakery. Strawberry-milk wallpaper with a little cream cupcake print, a mint scalloped valance at
-//    the top, then at the bottom a wall shelf of cakes and jars over a glass display counter full of treats.
-// The board itself stays the sandy pool shelf / the doily shelf (css/glow.css). Slow sways only; still with reduced motion.
+//    the top, then at the bottom a patisserie counter: a marble top with cakes and tea over a glass case of treats.
+// The board itself is the rope-handled rock-pool crate / the doily shelf (css/glow.css). Slow sways only; still with reduced motion.
 (function () {
   "use strict";
   const O = "#7a4e32";
@@ -118,26 +118,6 @@ ${side === "r" ? `        <svg y="15%" width="34" height="40" overflow="visible"
   const jar = (x, y, c, lid) => `<g transform="translate(${x} ${y})"><rect x="-12" y="-28" width="24" height="28" rx="6" fill="#e4f2f6" stroke="${O}" stroke-width="2.2"/>
     <rect x="-9" y="-18" width="18" height="15" rx="4" fill="${c}"/><rect x="-13" y="-34" width="26" height="8" rx="3" fill="${lid}" stroke="${O}" stroke-width="2"/>
     <path d="M-7 -24 L-7 -6" stroke="#fff3e6" stroke-width="2.4" stroke-linecap="round" opacity=".8"/></g>`;
-  const bracket = (x) => `<path d="M${x - 8} 204 L${x + 8} 204 L${x - 6} 222 Q${x - 9} 222 ${x - 8} 216 Z" fill="#a8703e" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`;
-  const macarons = (x, y) => [["#f7a8b8", "#e98aa0"], ["#a8dcc4", "#86c4a8"], ["#ffd98a", "#e8bc66"]].map(([c, d], i) =>
-    `<g transform="translate(${x + i * 22} ${y})"><rect x="-9" y="-6" width="18" height="6" rx="3" fill="${c}" stroke="${O}" stroke-width="1.8"/><rect x="-8" y="-9" width="16" height="3" fill="#fff3e6" stroke="${O}" stroke-width="1.4"/><rect x="-9" y="-15" width="18" height="6" rx="3" fill="${c}" stroke="${O}" stroke-width="1.8"/><path d="M-5 -13 h6" stroke="${d}" stroke-width="1.6" stroke-linecap="round"/></g>`).join("");
-  const tart = (x, y) => `<g transform="translate(${x} ${y})"><path d="M-14 -8 L14 -8 L11 0 L-11 0 Z" fill="#e8b67c" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><path d="M-10 -4 L10 -4" stroke="#c98f5a" stroke-width="1.6" stroke-dasharray="2 3"/>
-    <ellipse cx="0" cy="-9" rx="13" ry="3.4" fill="#fff0d0" stroke="${O}" stroke-width="1.8"/><circle cx="-5" cy="-11" r="3" fill="#ff6f7e" stroke="${O}" stroke-width="1.4"/><circle cx="2" cy="-12" r="3" fill="#8fb8ee" stroke="${O}" stroke-width="1.4"/><circle cx="8" cy="-10" r="2.6" fill="#ff6f7e" stroke="${O}" stroke-width="1.4"/></g>`;
-  const bakery =
-    // the wall shelf and what's on it
-    `<rect x="-1200" y="170" width="2800" height="58" fill="#c98f5a"/><rect x="-1200" y="166" width="2800" height="6" fill="#e8b67c" stroke="${O}" stroke-width="2"/>
-     <g fill="none" stroke="#a8703e" stroke-width="2">${[0, 1, 2, 3, 4].map((i) => `<rect x="${-6 + i * 84}" y="208" width="72" height="16" rx="3"/>`).join("")}</g>
-     <rect x="-1200" y="196" width="2800" height="8" fill="#c98f5a" stroke="${O}" stroke-width="2.2"/>${bracket(40)}${bracket(200)}${bracket(360)}
-     ${jar(26, 196, "#ffd86b", "#f2a6a0")}${P("cake-stand", 76, 196, 54)}${P("teapot", 134, 196, 40, 0)}${P("bread-basket", 186, 196, 46)}
-     ${jar(232, 196, "#c49bff", "#9fd3c0")}${P("cake-roll", 276, 196, 38, 1)}${P("mug", 316, 196, 30, 1)}${jar(368, 196, "#9be38d", "#f2a6a0")}
-     <!-- the display counter: wooden top, a glass front with two trays of treats, a panelled base -->
-     <rect x="-1200" y="228" width="2800" height="10" fill="#e8b67c" stroke="${O}" stroke-width="2.4"/>
-     <rect x="-1200" y="238" width="2800" height="44" fill="#e3f1f2" stroke="${O}" stroke-width="2.4"/>
-     <rect x="-1200" y="274" width="2800" height="8" fill="#fff0dc" stroke="${O}" stroke-width="1.8"/>
-     ${P("cake-slice", 28, 276, 32, 0)}${P("cupcake", 70, 276, 32, 2)}${tart(110, 274)}${P("cookie", 148, 276, 32, 1)}${P("cake-roll", 188, 276, 30, 1)}${P("cupcake", 228, 276, 32, 0)}${P("cake-slice", 270, 276, 32, 1)}${tart(310, 274)}${P("cupcake", 350, 276, 32, 1)}${P("cake-slice", 390, 276, 32, 3)}
-     <path d="M8 244 L20 256 M296 244 L306 252" stroke="#fff8ee" stroke-width="3" stroke-linecap="round" opacity=".7"/>
-     <rect x="-1200" y="282" width="2800" height="18" fill="#c98f5a" stroke="${O}" stroke-width="2.4"/>
-     <g fill="none" stroke="#a8703e" stroke-width="2"><rect x="8" y="286" width="84" height="10" rx="3"/><rect x="108" y="286" width="84" height="10" rx="3"/><rect x="208" y="286" width="84" height="10" rx="3"/><rect x="308" y="286" width="84" height="10" rx="3"/></g>`;
 
   // tall kelp climbing the pilings from the seabed (shows best in the wide margins of a tablet)
   const sideKelp = (side) => `<svg class="sc-wide" style="${side}:0;bottom:0;width:60px;height:460px" viewBox="0 0 60 460" preserveAspectRatio="xMidYMax meet"><g${side === "right" ? ' transform="translate(60 0) scale(-1 1)"' : ""}>
@@ -151,6 +131,43 @@ ${side === "r" ? `        <svg y="15%" width="34" height="40" overflow="visible"
   layer.setAttribute("aria-hidden", "true");
   layer.innerHTML =
     `<div class="sc-fish">${water}${rays}${piling("l")}${piling("r")}${pileBits("l")}${pileBits("r")}${sideKelp("left")}${sideKelp("right")}${deck}${svg("sc-bot", "left:0;bottom:0;width:100%;height:300px", "0 0 400 300", seabed)}</div>` +
-    `<div class="sc-cake">${wall}${valance}${sideShelf("left", [["24%", "jar", ["#ffd86b", "#f2a6a0"]], ["46%", "cupcake", 2], ["68%", "teapot", 1]])}${sideShelf("right", [["24%", "cake-stand", 0], ["46%", "jar", ["#c49bff", "#9fd3c0"]], ["68%", "cupcake", 0]])}${svg("sc-bot", "left:0;bottom:0;width:100%;height:300px", "0 0 400 300", bakery)}</div>`;
+    `<div class="sc-cake">${wall}${valance}${sideShelf("left", [["24%", "jar", ["#ffd86b", "#f2a6a0"]], ["46%", "cupcake", 2], ["68%", "teapot", 1]])}${sideShelf("right", [["24%", "cake-stand", 0], ["46%", "jar", ["#c49bff", "#9fd3c0"]], ["68%", "cupcake", 0]])}<svg class="sc-counter"></svg></div>`;
   document.body.prepend(layer);
+
+  // the patisserie counter along the foot of the bakery (glow-up 2026-12-31, Jaime's pick): a marble top with a
+  // strawberry cake on a stand, a roll cake and tea, then a glass case of cupcakes, slices and treats over a mint
+  // tiled base. Drawn to the screen's size (under the help card), so it is redrawn when the window changes.
+  const counter = layer.querySelector(".sc-counter");
+  function drawCounter() {
+    const W = innerWidth, H = innerHeight, help = document.querySelector(".help");
+    if (!help) return;
+    const S = (w) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+    const ct = Math.round(Math.max(help.getBoundingClientRect().bottom + 64, H - 104)), gl = ct + 14, base = Math.max(gl + 44, Math.min(H - 26, gl + 74));   // never folds up on a short screen
+    if (ct >= H) { counter.innerHTML = ""; return; }   // a short screen: the counter would be off the bottom anyway
+    let g = "";
+    // on the counter: a strawberry cake on a stand, a roll cake on a plate, the teapot and a cup (spread out more on wide screens)
+    const top = [["cake-stand", 0.17, 34, 76], ["cake-roll", 0.42, 26, 48], ["teapot", 0.64, 24, 50], ["teacup", 0.85, 20, 36]];
+    const reps = Math.max(1, Math.round(W / 480));
+    for (let k = 0; k < reps; k++) top.forEach(([n, fx, rx, sz]) => { const x = W * (k + fx) / reps; g += `<ellipse cx="${x}" cy="${ct + 1}" rx="${rx}" ry="3" fill="${O}" opacity=".14"/>` + P(n, x, ct + 1, sz, 0); });
+    g += `<rect x="-4" y="${ct}" width="${W + 8}" height="14" fill="#f6ece4" ${S(2.4)}/><path d="M0 ${ct + 4} H${W}" stroke="#fffaf3" stroke-width="2"/><path d="M30 ${ct + 9} q60 -4 120 1 M230 ${ct + 8} q50 -3 110 1" fill="none" stroke="#e6d3c8" stroke-width="1.6" stroke-linecap="round"/>`;
+    // the glass case: a brass top rail, a pale glass front with glints, a lit tray of cupcakes and slices
+    g += `<rect x="-4" y="${gl}" width="${W + 8}" height="${base - gl}" fill="#e6f3f2" ${S(2.4)}/>`;
+    const tray = base - 12, items = [["cupcake", 2, 30], ["cake-slice", 0, 32], ["cupcake", 0, 30], ["chocolate", 2, 28], ["cupcake", 1, 30], ["cake-slice", 1, 32], ["cookie", 2, 28], ["cupcake", 2, 30]];
+    const nI = Math.max(items.length, Math.round(W / 48));
+    for (let i = 0; i < nI; i++) { const [n, v, sz] = items[i % items.length]; g += P(n, W * (i + 0.5) / nI, tray, sz, v); }
+    g += `<rect x="-4" y="${tray}" width="${W + 8}" height="6" fill="#fffaf3" ${S(1.8)}/>`;
+    g += `<path d="M16 ${gl + 8} L34 ${gl + 26} M28 ${gl + 8} L36 ${gl + 16} M${W - 90} ${gl + 8} L${W - 72} ${gl + 26}" stroke="#fffdf8" stroke-width="3.2" stroke-linecap="round" opacity=".85"/>`;
+    g += `<rect x="-4" y="${gl}" width="${W + 8}" height="5" fill="#f2c25e" ${S(1.8)}/>`;
+    // the base: pastel mint tiles with grout, a brass kick rail
+    g += `<rect x="-4" y="${base}" width="${W + 8}" height="${Math.max(0, H - base + 4)}" fill="#bfe5d4" ${S(2.4)}/>`;
+    for (let x = -8, k = 0; x < W; x += 26, k++) for (let y = base + 4, r = 0; y < H; y += 13, r++) g += `<rect x="${x + (r % 2) * 13}" y="${y}" width="24" height="11" rx="2" fill="${(k + r) % 3 ? "#cdeadc" : "#b3dcc9"}"/>`;
+    g += `<rect x="-4" y="${base}" width="${W + 8}" height="4" fill="#f2c25e" ${S(1.6)}/>`;
+    counter.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    counter.innerHTML = g;
+  }
+  let pend = 0;
+  const later = () => { clearTimeout(pend); pend = setTimeout(drawCounter, 80); };
+  addEventListener("resize", later); addEventListener("load", later);
+  if (document.fonts) document.fonts.ready.then(later);
+  if (document.readyState !== "loading") later(); else addEventListener("DOMContentLoaded", later);
 })();

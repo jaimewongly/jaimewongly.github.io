@@ -139,6 +139,15 @@
     // frost (picked 2026-12-20): soft scalloped drifts in the window's corners, biggest at the bottom,
     // plus a light sprinkle of tiny frosted dots. Only filled shapes, never lines, so it can't read as cracks.
     if (o.frost !== false) s += frost(n);
+    // glow-up (2026-12-31): one glass glint per patch, on its first (top-left) square, like light on old glass
+    const seen = {};
+    let gl = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      const ch = rows[r][c]; if (seen[ch]) continue; seen[ch] = 1;
+      const x = c + 0.2, y = r + 0.62;
+      gl += `M${f(x)} ${f(y)} L${f(x + 0.3)} ${f(y - 0.3)} M${f(x + 0.1)} ${f(y + 0.14)} L${f(x + 0.22)} ${f(y + 0.02)}`;
+    }
+    s += `<path class="glint" d="${gl}" stroke="#fffaf3" stroke-width="0.07" stroke-linecap="round" opacity=".9"/>`;
     // white glazing lines between panes
     let g = '';
     for (let i = 1; i < n; i++) g += `M${i} 0V${n}M0 ${i}H${n}`;
@@ -175,25 +184,54 @@
     return s + '</g>';
   }
 
-  /* The cabin window round the board: wooden frame, snow piled on top, a snowy sill.
+  /* The cabin window round the board (glow-up 2026-12-31): real joinery. Mitred corners, grain, a lit and a shaded
+     side, two hinges and a brass latch, a deeper sill with a pine sprig, snow piled on top and along the sill.
      x0..x1, y0..y1: the frame's outer edges in cell units; t: frame thickness */
   function windowFrame(x0, y0, x1, y1, t, sw) {
-    const w = x1 - x0, h = y1 - y0;
-    let s = `<rect x="${f(x0)}" y="${f(y0)}" width="${f(w)}" height="${f(h)}" rx="${f(t * 1.3)}" fill="${C.wood}" stroke="${O}" stroke-width="${f(sw)}"/>`;
-    s += `<rect x="${f(x0 + t)}" y="${f(y0 + t)}" width="${f(w - 2 * t)}" height="${f(h - 2 * t)}" rx="${f(t * 0.7)}" fill="${C.card}" stroke="${O}" stroke-width="${f(sw * 0.8)}"/>`;
-    // the sill
-    const sh = t * 1.25, sx = x0 - t * 0.9, sy = y1 - t * 0.35;
-    s += `<rect x="${f(sx)}" y="${f(sy)}" width="${f(w + t * 1.8)}" height="${f(sh)}" rx="${f(sh * 0.45)}" fill="${C.sill}" stroke="${O}" stroke-width="${f(sw)}"/>`;
-    // snow piled on the top of the frame and along the sill: a row of soft bumps
+    const w = x1 - x0, h = y1 - y0, W = "#c08a62", Wl = "#d9a97c", Wd = "#a8744e", G = "#a4714b";
+    let s = `<rect x="${f(x0)}" y="${f(y0)}" width="${f(w)}" height="${f(h)}" rx="${f(t * .5)}" fill="${W}" stroke="${O}" stroke-width="${f(sw)}"/>`;
+    // lit top and left rails, shaded bottom and right rails (flat bands inside the outline)
+    const e = t * 0.22;
+    s += `<path d="M${f(x0 + e)} ${f(y1 - e)} V${f(y0 + e)} H${f(x1 - e)} L${f(x1 - t)} ${f(y0 + t)} H${f(x0 + t)} V${f(y1 - t)} Z" fill="${Wl}"/>`;
+    s += `<path d="M${f(x1 - e)} ${f(y0 + e)} V${f(y1 - e)} H${f(x0 + e)} L${f(x0 + t)} ${f(y1 - t)} H${f(x1 - t)} V${f(y0 + t)} Z" fill="${Wd}"/>`;
+    // mitred corners
+    s += `<path d="M${f(x0)} ${f(y0)} L${f(x0 + t)} ${f(y0 + t)} M${f(x1)} ${f(y0)} L${f(x1 - t)} ${f(y0 + t)} M${f(x0)} ${f(y1)} L${f(x0 + t)} ${f(y1 - t)} M${f(x1)} ${f(y1)} L${f(x1 - t)} ${f(y1 - t)}" stroke="${O}" stroke-width="${f(sw * .55)}" stroke-linecap="round"/>`;
+    // wood grain on each rail
+    const gr = (xa, ya, xb, yb) => `<path d="M${f(xa)} ${f(ya)} Q${f((xa + xb) / 2 + (yb - ya) * .02)} ${f((ya + yb) / 2 + (xb - xa) * .02)} ${f(xb)} ${f(yb)}" fill="none" stroke="${G}" stroke-width="${f(sw * .35)}" stroke-linecap="round" opacity=".8"/>`;
+    s += gr(x0 + w * .18, y0 + t * .5, x0 + w * .46, y0 + t * .55) + gr(x0 + w * .6, y0 + t * .45, x0 + w * .82, y0 + t * .5);
+    s += gr(x0 + t * .5, y0 + h * .3, x0 + t * .55, y0 + h * .55) + gr(x1 - t * .5, y0 + h * .2, x1 - t * .45, y0 + h * .4);
+    s += gr(x0 + w * .25, y1 - t * .5, x0 + w * .55, y1 - t * .45);
+    // the painted inside of the frame
+    s += `<rect x="${f(x0 + t)}" y="${f(y0 + t)}" width="${f(w - 2 * t)}" height="${f(h - 2 * t)}" rx="${f(t * 0.5)}" fill="${C.card}" stroke="${O}" stroke-width="${f(sw * 0.8)}"/>`;
+    s += `<path d="M${f(x0 + t * 1.5)} ${f(y0 + t * 1.35)} H${f(x1 - t * 1.5)}" stroke="#e9e0d2" stroke-width="${f(t * .18)}" stroke-linecap="round"/>`;
+    // two hinges on the left rail and a brass latch on the right
+    for (const hy of [y0 + h * .22, y0 + h * .72]) {
+      s += `<rect x="${f(x0 - t * .12)}" y="${f(hy - t * .5)}" width="${f(t * .7)}" height="${f(t)}" rx="${f(t * .15)}" fill="#8e94a3" stroke="${O}" stroke-width="${f(sw * .6)}"/><path d="M${f(x0 - t * .12)} ${f(hy)} H${f(x0 + t * .58)}" stroke="${O}" stroke-width="${f(sw * .4)}"/><circle cx="${f(x0 + t * .3)}" cy="${f(hy - t * .25)}" r="${f(t * .07)}" fill="#5f6573"/><circle cx="${f(x0 + t * .3)}" cy="${f(hy + t * .25)}" r="${f(t * .07)}" fill="#5f6573"/>`;
+    }
+    const ly = y0 + h * .5;
+    s += `<rect x="${f(x1 - t * .82)}" y="${f(ly - t * .55)}" width="${f(t * .64)}" height="${f(t * 1.1)}" rx="${f(t * .14)}" fill="#e0bd72" stroke="${O}" stroke-width="${f(sw * .6)}"/>`;
+    s += `<path d="M${f(x1 - t * .5)} ${f(ly)} H${f(x1 + t * .32)}" stroke="${O}" stroke-width="${f(t * .3)}" stroke-linecap="round"/><path d="M${f(x1 - t * .5)} ${f(ly)} H${f(x1 + t * .32)}" stroke="#e0bd72" stroke-width="${f(t * .16)}" stroke-linecap="round"/><circle cx="${f(x1 + t * .34)}" cy="${f(ly)}" r="${f(t * .2)}" fill="#e0bd72" stroke="${O}" stroke-width="${f(sw * .5)}"/>`;
+    // the sill: a top, a front face in shade, end brackets
+    const sh = t * 1.25, sx = x0 - t * 0.9, sy = y1 - t * 0.35, sW = w + t * 1.8;
+    s += `<rect x="${f(sx)}" y="${f(sy)}" width="${f(sW)}" height="${f(sh)}" rx="${f(sh * 0.3)}" fill="${C.sill}" stroke="${O}" stroke-width="${f(sw)}"/>`;
+    s += `<path d="M${f(sx + sh * .3)} ${f(sy + sh * .62)} H${f(sx + sW - sh * .3)}" stroke="#9a6842" stroke-width="${f(sh * .3)}" stroke-linecap="butt"/><path d="M${f(sx + sh * .3)} ${f(sy + sh * .22)} H${f(sx + sW - sh * .3)}" stroke="#cf9c74" stroke-width="${f(sh * .12)}" stroke-linecap="round"/>`;
+    // snow piled on the top of the frame and along the sill: soft bumps with a blue shade underneath
     const bumps = (xa, xb, y, bh) => {
       const k = Math.max(3, Math.round((xb - xa) / (bh * 2.6))), bw = (xb - xa) / k;
       let d = `M${f(xa)} ${f(y + bh * 0.5)}`;
       for (let i = 0; i < k; i++) d += ` q${f(bw * 0.5)} ${f(-bh * (i % 3 === 1 ? 1.25 : 1))} ${f(bw)} 0`;
       d += ` L${f(xb)} ${f(y + bh * 0.95)} L${f(xa)} ${f(y + bh * 0.95)} Z`;
-      return `<path d="${d}" fill="#fff" stroke="${O}" stroke-width="${f(sw * 0.8)}" stroke-linejoin="round"/>`;
+      return `<path d="${d}" fill="#fbfdff" stroke="${O}" stroke-width="${f(sw * 0.8)}" stroke-linejoin="round"/>` +
+        `<path d="M${f(xa + bh * .4)} ${f(y + bh * .78)} H${f(xb - bh * .4)}" stroke="#d6e6f6" stroke-width="${f(bh * .22)}" stroke-linecap="round"/>`;
     };
     s += bumps(x0 - t * 0.25, x1 + t * 0.25, y0 - t * 0.45, t * 0.95);
-    s += bumps(sx + t * 0.1, sx + w + t * 1.7, sy - t * 0.55, t * 0.8);
+    s += bumps(sx + t * 0.1, sx + sW - t * 0.1, sy - t * 0.55, t * 0.8);
+    // a pine sprig with two berries tucked in the sill snow (right end)
+    const px = sx + sW - t * 3.2, py = sy - t * .35;
+    s += `<g transform="translate(${f(px)} ${f(py)}) scale(${f(t * .9)})">` +
+      `<path d="M-1.6 .2 Q0 -.4 1.8 -.2" fill="none" stroke="#7a5a3a" stroke-width=".16" stroke-linecap="round"/>` +
+      [-1.3, -.8, -.3, .2, .7, 1.2].map((q, i) => `<path d="M${q} ${f(-.1 - q * .05)} l${i % 2 ? .3 : -.3} -.5" stroke="#5f9a5a" stroke-width=".2" stroke-linecap="round"/><path d="M${q} ${f(-.1 - q * .05)} l${i % 2 ? -.2 : .25} .4" stroke="#4f8a4c" stroke-width=".18" stroke-linecap="round"/>`).join("") +
+      `<circle cx="-.2" cy=".1" r=".26" fill="#e8576b" stroke="${O}" stroke-width=".08"/><circle cx=".25" cy=".22" r=".22" fill="#e8576b" stroke="${O}" stroke-width=".08"/><circle cx="-.28" cy=".02" r=".07" fill="#ffd6de"/></g>`;
     return s;
   }
 
