@@ -234,8 +234,8 @@
   }
   function restart() {
     if (!game || game.solved || show || !game.seat.some((f) => f >= 0)) return;
-    const go = () => { game.undo.push(game.seat.slice()); game.seat = game.seat.map(() => -1); sel = -1; moveCards(); markSel(); lastOk = syncWishes(); Sfx.unseat(); updateStatus(); persist(); };
-    ask("Put every place card back on the sideboard?", go);
+    // straight away, no question: Undo brings the whole seating back
+    game.undo.push(game.seat.slice()); game.seat = game.seat.map(() => -1); sel = -1; moveCards(); markSel(); lastOk = syncWishes(); Sfx.unseat(); updateStatus(); persist();
   }
   // a hint: one card goes to its own seat (a card sitting in someone else's seat is fixed first)
   function hint() {

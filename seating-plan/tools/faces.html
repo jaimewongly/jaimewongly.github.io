@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#e6dccb}</style></head><body>
+<svg id="g" xmlns="http://www.w3.org/2000/svg" width="1050" height="680" viewBox="0 0 350 227"></svg>
+<script src="../js/plan.js"></script>
+<script src="../js/art.js"></script>
+<script src="../js/room.js"></script>
+<script src="../../dress-up/js/visit.js"></script>
+<script src="../js/friends.js"></script>
+<script>
+window.draw = function (guide) {
+  let s = "";
+  SEAT.CAST.forEach(([id, name], i) => {
+    const x = 25 + (i % 7) * 50, y = 38 + Math.floor(i / 7) * 75;
+    s += `<g transform="translate(${x} ${y})">${ART.card(id, name, PHOTOS.get(id), "f" + i)}` +
+      (guide ? `<path d="M-15 -8 H15 M0 -23 V7" stroke="#e33" stroke-width="0.4" opacity="0.7"/>` : "") + `</g>`;
+  });
+  document.getElementById("g").innerHTML = s;
+};
+PHOTOS.need(SEAT.CAST.map((c) => c[0])).then(() => { draw(location.hash === "#g"); window.done = true; });
+</script></body></html>

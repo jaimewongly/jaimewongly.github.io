@@ -296,13 +296,23 @@
 
   /* ---------- the place cards ---------- */
   const CARD_W = 40, CARD_H = 48;
+  // each friend's own nudge for the photo inside the circle, [right, down] as a share of the photo, so the eyes, nose
+  // and mouth sit in the middle whatever their ears or hair are doing (tall ears may run off the top)
+  // (check them all: tools/faces.html, #g adds a crosshair)
+  const FACE = {
+    tumble: [0, -0.082], capy: [0, -0.065], baba: [0, -0.079], skunky: [0, 0.016], leelee: [0, -0.095],
+    jingles: [0, -0.057], daisy: [0, -0.13], mabel: [0, -0.082], snowball: [0, -0.087], hazel: [0, 0.016],
+    lion: [0, -0.043], pepper: [0, -0.103], lenteja: [0, -0.095], pip: [0, -0.06], luigi: [0, -0.082],
+    cheese: [0, -0.079], snowpig: [0, -0.068], blueberry: [0, -0.098], camel: [0, -0.046]
+  };
   // a place card on its little brass stand, centred on (0, 0). photo: a data URL of the friend's portrait or null
   function card(id, name, photo, uid) {
     // the photo takes most of the card (the friend's face zoomed to fill it) and the name sits on one tight line
     const w = CARD_W, h = CARD_H, top = -h / 2 - 3, R = 15.5, py = top + 3.5 + R, Z = 1.32, ir = R * Z;
     const fs = Math.min(9.6, 64 / Math.max(1, name.length)), fit = name.length * fs * 0.5 > 33 ? ` textLength="33" lengthAdjust="spacingAndGlyphs"` : "";
+    const fo = FACE[id] || [0, 0];
     const face = photo
-      ? `<clipPath id="pc-${uid}"><circle cx="0" cy="${py}" r="${R - 1}"/></clipPath><image href="${photo}" x="${r1(-ir)}" y="${r1(py - ir + 1.6)}" width="${r1(ir * 2)}" height="${r1(ir * 2)}" preserveAspectRatio="xMidYMid slice" clip-path="url(#pc-${uid})"/>`
+      ? `<clipPath id="pc-${uid}"><circle cx="0" cy="${py}" r="${R - 1}"/></clipPath><image href="${photo}" x="${r1(-ir + fo[0] * ir * 2)}" y="${r1(py - ir + 1.6 + fo[1] * ir * 2)}" width="${r1(ir * 2)}" height="${r1(ir * 2)}" preserveAspectRatio="xMidYMid slice" clip-path="url(#pc-${uid})"/>`
       : `<text x="0" y="${py + 6}" text-anchor="middle" class="pc-name" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-weight="700" font-size="17" fill="${C.ink}">${name[0]}</text>`;
     return `<rect x="${-w / 2 + 1.5}" y="${top + 3}" width="${w}" height="${h}" rx="3" fill="#7a4e32" opacity="0.22"/>` +
       `<path d="M-11 ${top + h - 1} v4 M11 ${top + h - 1} v4" stroke="${OL}" stroke-width="3.6" stroke-linecap="round"/><path d="M-11 ${top + h - 1} v4 M11 ${top + h - 1} v4" stroke="${C.brass}" stroke-width="1.8" stroke-linecap="round"/>` +
@@ -336,5 +346,5 @@
     return s;
   }
 
-  window.ART = { C, OL, WALL_H, room, plate, candle, candleLight, card, dish, pie, steam, stand, chairAt, sideboard, TRAY, VIEW, CARD_W, CARD_H, chair, wall, floor, greenery, rng };
+  window.ART = { C, OL, WALL_H, room, plate, candle, candleLight, card, FACE, dish, pie, steam, stand, chairAt, sideboard, TRAY, VIEW, CARD_W, CARD_H, chair, wall, floor, greenery, rng };
 })();
