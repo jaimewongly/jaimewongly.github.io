@@ -16,16 +16,17 @@ window.TrailArt = (function () {
   const f2 = (n) => Math.round(n * 100) / 100;
 
   // ---------------------------------------------------------------- the pony (Blueberry, option A, 2026-12-27)
-  // periwinkle coat, an indigo flowing mane, the teal blanket. Body, neck, head and muzzle are ONE silhouette:
+  // periwinkle coat, an ink flowing mane (2026-12-30, like his closet mane), the teal blanket.
+  // Body, neck, head and muzzle are ONE silhouette:
   // an outline pass first, then the fill pass on top, so there are no seams at the neck.
-  const PC = { coat: "#93b6ea", far: "#7294cf", mane: "#5b4fa0", maneD: "#463c86", muz: "#cfe0f7", hoof: "#5d4a3a",
+  const PC = { coat: "#93b6ea", far: "#7294cf", mane: "#2f2b4e", maneD: "#514c7c", muz: "#cfe0f7", hoof: "#5d4a3a",
     ear: "#f4b9c9", blush: "#f6a7c0", blanket: "#5fa59b", blanket2: "#8fcbc1", saddle: "#a8743f" };
   const BODY = `<ellipse cx="42" cy="54" rx="25" ry="14"/>`;
   const NECK = `<path d="M45 52 C47 40 53 31 60 27 L80 35 C78 46 73 53 66.5 57.5 C61 61.5 55 63 49 62 Z"/><ellipse cx="60" cy="53.5" rx="9.5" ry="9"/>`;
   const HEAD = `<ellipse cx="72" cy="27" rx="21" ry="18.5"/>`, MUZZLE = `<ellipse cx="87" cy="36" rx="12.2" ry="9.4"/>`;
   const EYES = [[73, 25, 4.3, 6.2], [86.5, 23.5, 3, 5]];                       // near eye, far eye
   const NOSTRILS = [[89, 32.6, 1.5, 2.1, -20], [95.2, 31.6, 1.2, 1.8, -10]];
-  // a hand-drawn hair shape: one outlined path, plus a few inner strand lines in the darker mane shade
+  // a hand-drawn hair shape: one outlined path, plus a few inner strand lines in the lighter mane shade
   const hair = (d, lines) => `<path d="${d}" fill="${PC.mane}" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` +
     lines.map((q) => `<path d="${q}" fill="none" stroke="${PC.maneD}" stroke-width="1.7" stroke-linecap="round"/>`).join("");
   // the flowing tail, behind the body
