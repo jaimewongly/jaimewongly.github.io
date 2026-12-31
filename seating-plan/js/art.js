@@ -298,19 +298,20 @@
   const CARD_W = 40, CARD_H = 48;
   // a place card on its little brass stand, centred on (0, 0). photo: a data URL of the friend's portrait or null
   function card(id, name, photo, uid) {
-    const w = CARD_W, h = CARD_H, top = -h / 2 - 3, py = top + 16;
-    const fs = Math.min(11.5, 74 / Math.max(1, name.length)), fit = name.length * fs * 0.5 > 30 ? ` textLength="30" lengthAdjust="spacingAndGlyphs"` : "";
+    // the photo takes most of the card (the friend's face zoomed to fill it) and the name sits on one tight line
+    const w = CARD_W, h = CARD_H, top = -h / 2 - 3, R = 15.5, py = top + 3.5 + R, Z = 1.32, ir = R * Z;
+    const fs = Math.min(9.6, 64 / Math.max(1, name.length)), fit = name.length * fs * 0.5 > 33 ? ` textLength="33" lengthAdjust="spacingAndGlyphs"` : "";
     const face = photo
-      ? `<clipPath id="pc-${uid}"><circle cx="0" cy="${py}" r="12"/></clipPath><image href="${photo}" x="-12" y="${py - 12}" width="24" height="24" preserveAspectRatio="xMidYMid slice" clip-path="url(#pc-${uid})"/>`
-      : `<text x="0" y="${py + 5}" text-anchor="middle" class="pc-name" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-weight="700" font-size="14" fill="${C.ink}">${name[0]}</text>`;
+      ? `<clipPath id="pc-${uid}"><circle cx="0" cy="${py}" r="${R - 1}"/></clipPath><image href="${photo}" x="${r1(-ir)}" y="${r1(py - ir + 1.6)}" width="${r1(ir * 2)}" height="${r1(ir * 2)}" preserveAspectRatio="xMidYMid slice" clip-path="url(#pc-${uid})"/>`
+      : `<text x="0" y="${py + 6}" text-anchor="middle" class="pc-name" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-weight="700" font-size="17" fill="${C.ink}">${name[0]}</text>`;
     return `<rect x="${-w / 2 + 1.5}" y="${top + 3}" width="${w}" height="${h}" rx="3" fill="#7a4e32" opacity="0.22"/>` +
       `<path d="M-11 ${top + h - 1} v4 M11 ${top + h - 1} v4" stroke="${OL}" stroke-width="3.6" stroke-linecap="round"/><path d="M-11 ${top + h - 1} v4 M11 ${top + h - 1} v4" stroke="${C.brass}" stroke-width="1.8" stroke-linecap="round"/>` +
       `<rect x="-16" y="${top + h + 2}" width="32" height="5" rx="2.5" fill="${C.brass}" stroke="${OL}" stroke-width="1.5"/>` +
       `<rect class="pc-body" x="${-w / 2}" y="${top}" width="${w}" height="${h}" rx="3" fill="${C.card}" stroke="${OL}" stroke-width="1.8"/>` +
-      `<rect x="${-w / 2 + 2.6}" y="${top + 2.6}" width="${w - 5.2}" height="${h - 5.2}" rx="1.8" fill="none" stroke="${C.gold}" stroke-width="1.1"/>` +
-      `<circle cx="0" cy="${py}" r="13" fill="#f3dfb8"/>` + face +
-      `<circle cx="0" cy="${py}" r="13" fill="none" stroke="${C.gold}" stroke-width="1.6"/>` +
-      `<text x="0" y="${top + h - 7.5}" text-anchor="middle" class="pc-name" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-weight="700" font-size="${r1(fs)}"${fit} fill="${C.ink}">${name}</text>`;
+      `<rect x="${-w / 2 + 2}" y="${top + 2}" width="${w - 4}" height="${h - 4}" rx="1.8" fill="none" stroke="${C.gold}" stroke-width="1"/>` +
+      `<circle cx="0" cy="${py}" r="${R}" fill="#f3dfb8"/>` + face +
+      `<circle cx="0" cy="${py}" r="${R}" fill="none" stroke="${C.gold}" stroke-width="1.6"/>` +
+      `<text x="0" y="${top + h - 4.6}" text-anchor="middle" class="pc-name" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-weight="700" font-size="${r1(fs)}"${fit} fill="${C.ink}">${name}</text>`;
   }
 
   /* ---------- the sideboard strip where the cards wait, under the room ---------- */

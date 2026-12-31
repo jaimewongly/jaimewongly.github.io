@@ -98,12 +98,13 @@
     drawWishes();
   }
   // where a card stands: at its seat (just past the plate, toward the chair), or in a row on the sideboard
+  const SEATED = 1.1;   // a seated card: as big as the seat spacing allows, clear of its neighbours and the cutlery
   function cardSpot(f) {
     const s = game.seat.indexOf(f);
-    if (s >= 0) { const st = P.seats[s], k = P.cardOut; return { x: st.x + st.ox * k, y: st.y + st.oy * k - 2, s: 1 }; }
+    if (s >= 0) { const st = P.seats[s], k = P.cardOut; return { x: st.x + st.ox * k, y: st.y + st.oy * k - 2, s: SEATED }; }
     const waiting = []; for (let g = 0; g < game.puzzle.n; g++) if (game.seat.indexOf(g) < 0) waiting.push(g);
-    // the waiting cards stand bigger than the seated ones (easy to grab), a little smaller when many are waiting
-    const i = waiting.indexOf(f), m = waiting.length, k = Math.min(1.3, 352 / (Math.max(1, m) * 46)), gap = 46 * k;
+    // the waiting cards stand bigger than the seated ones (easy to grab), packed closer when many are waiting
+    const i = waiting.indexOf(f), m = waiting.length, k = Math.min(1.34, 368 / (Math.max(1, m) * 42)), gap = 42 * k;
     const T = ART.TRAY;
     return { x: T.x + T.w / 2 + (i - (m - 1) / 2) * gap, y: T.y + 35, s: k };
   }
@@ -219,6 +220,8 @@
     // a bell for each wish that has just come true
     let k = 0;
     st.forEach((v, i) => { if (v === "ok" && lastOk[i] !== "ok") Sfx.wish(st.filter((x) => x === "ok").length - 1 + k, 0.12 + 0.12 * k++); });
+    // a soft low note if a wish that was true is broken now
+    if (k === 0 && kind !== "pick" && st.some((v, i) => v !== "ok" && lastOk[i] === "ok")) Sfx.broken(0.1);
     lastOk = st;
     if (isSolved(game.puzzle, game.seat)) { record(); win(); }
     else if (game.seat.every((x) => x >= 0)) tip("All seated, but some wishes aren't happy yet.", 3200);

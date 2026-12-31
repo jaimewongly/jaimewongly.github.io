@@ -756,6 +756,11 @@
   //         { id: "favs-10", date: "2026-12-28", img: "img/dress-up.jpg", head: "10 favourites", line: "in the Closet", note: "...", links: [["Pick favourites", "/dress-up/"]] },
   // Test: town.html?board=demo&news=1 (these notices), ?board=show (every notice).
   const NEWS_DATA = [
+    { id: "roly-trick-lanes", date: "2026-12-30", img: "img/roly-poly-lanes.jpg", head: "Trick lanes", line: "at Roly Poly Lanes", note: "Every lane is a trick shot now, with ramps, bumpers and sliding pins. After ball 3 you can move on to the next lane, or keep throwing until it is clear. The old ten-frame game is still there too.", links: [["Play Roly Poly Lanes", "/roly-poly-lanes/", "roly-poly-lanes"], ["Classic ten frames", "/roly-poly-lanes/?classic=1", "roly-poly-lanes"]] },
+    { id: "sunville", date: "2026-12-30", img: "img/news-sunville.jpg", head: "Welcome to Sunville", line: "our town has a name", note: "The town has a name now, on a little sign by the mailbox. Tap the sign if you would like to give your town a name of your own.", links: [] },
+    { id: "nye-fireworks", date: "2026-12-30", until: "2027-01-01", img: "img/news-fireworks.jpg", head: "New Year's Eve", line: "fireworks over town", note: "On December 31, right up to 2am, fireworks go off over town. Tap the sky to set off a few more of your own.", links: [] },
+    { id: "calmer-finishes", date: "2026-12-30", img: "img/trail-ride.jpg", head: "Calmer finishes", line: "no stars, no par", note: "No more stars or par in Snail Mail, Tide Pools, Paper Plane Post, Merry Rounds, Pocket Parlour trick shots, Trail Ride, Baba's Rail Yard and Sparkle Swap. Every game with a clock now shows a New best time! ribbon when you beat yours.", links: [["Play Trail Ride", "/trail-ride/", "trail-ride"]] },
+    { id: "evenings-town", date: "2026-12-30", img: "img/news-evening.jpg", head: "Evenings in town", line: "friends out for walks", note: "The sky and the sea now follow the time of day, from sunrise to a starry night, and friends go for little walks around town.", links: [] },
     { game: "seating-plan", date: "2026-12-30" },
     { game: "word-square", date: "2026-12-30" },
     { game: "sliding-vines", date: "2026-12-30" },
