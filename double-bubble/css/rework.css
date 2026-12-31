@@ -15,12 +15,16 @@ body[data-theme="fish"] { --board-bg: #5fb4d0; --cell-bg: #8ccfe3; --board-ledge
 .hf-name .t2 { color: #f2784b; }
 .app { gap: 9px; }
 
-/* mode tabs: two house tabs */
-.theme-switch { background: none; padding: 0; gap: 8px; border-radius: 0; width: 100%; }
-.theme-btn { flex: 1; justify-content: center; background: var(--cream); color: var(--o); border: 2.5px solid var(--o); border-radius: 14px;
-  box-shadow: 0 3px 0 var(--ledge); font-weight: 600; font-size: 15px; padding: 2px 10px 2px 6px; min-height: 44px; }
-.theme-btn img { width: 30px; height: 30px; }
-.theme-btn.on { background: #9bd583; color: #3d6b33; box-shadow: 0 3px 0 #7cc46a; }
+/* the row under the plate: New on the left, the look picker (house theme toggle, 2026-12-31) at the right end.
+   A two-button pill, each with a drawn mini tile; the picked one is green with a 3px ledge, the other cream. */
+.theme-switch { background: none; padding: 0; gap: 8px; border-radius: 0; width: 100%; justify-content: space-between; align-items: center; }
+.tseg { display: flex; flex: none; box-sizing: border-box; height: 44px; gap: 2px; padding: 3px; background: var(--cream);
+  border: 2.5px solid var(--o); border-radius: 999px; box-shadow: 0 3px 0 var(--ledge); }
+.theme-btn { min-height: 0; height: 100%; box-sizing: border-box; justify-content: center; gap: 4px; background: transparent; color: var(--o);
+  border: 0; border-radius: 999px; font-weight: 600; font-size: 14.5px; padding: 0 11px 0 5px; white-space: nowrap; }
+.theme-btn img { width: 26px; height: 26px; display: block; pointer-events: none; }
+.theme-btn[aria-checked="false"] img { opacity: 0.8; }
+.theme-btn.on { background: #9bd583; color: #3d6b33; box-shadow: inset 0 0 0 2px var(--o), 0 3px 0 #7cc46a; height: calc(100% - 3px); }
 
 /* the house status strip (house-status.css, consistency pass 2026-12-30): score and best as one info chip, Undo beside it */
 .bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -28,7 +32,6 @@ body[data-theme="fish"] { --board-bg: #5fb4d0; --cell-bg: #8ccfe3; --board-ledge
 .bar .hs-left { position: relative; }
 /* New: the first thing in the theme row, a cream button (green there would read as a picked theme) */
 .theme-switch #new { flex: none; padding: 0 12px 0 9px; font-weight: 600; }
-.theme-btn { white-space: nowrap; }
 .btn, .btn.small { background: var(--cream); color: var(--o); border: 2.5px solid var(--o); border-radius: 14px; box-shadow: 0 3px 0 var(--ledge); padding: 0 12px; font-size: 15px; min-height: 44px; }
 .btn:active { box-shadow: 0 1px 0 var(--ledge); }
 .btn.primary { background: #9bd583; color: #3d6b33; box-shadow: 0 3px 0 #7cc46a; }
@@ -63,6 +66,8 @@ body[data-theme="fish"] .app::after { content: ""; position: fixed; left: 0; rig
 /* small phones (320 wide): the theme row and the strip stay on one line each */
 @media (max-width: 359px) {
   .bar, .theme-switch { gap: 5px; }
+  .theme-btn { font-size: 13px; padding: 0 8px 0 3px; gap: 2px; }
+  .theme-btn img { width: 24px; height: 24px; }
   .btn, .btn.small { padding: 0 8px; font-size: 13.5px; }
   #undo { padding: 0 7px; }
 }
@@ -80,7 +85,9 @@ body[data-theme="fish"] .app::after { content: ""; position: fixed; left: 0; rig
 @media (min-width: 700px) and (min-height: 700px) {
   :root { --board: min(780px, calc(100vw - 64px), calc(100svh - 440px - env(safe-area-inset-top) - env(safe-area-inset-bottom))); }
   .app { gap: 12px; }
-  .theme-btn { font-size: 19px; min-height: 54px; border-radius: 16px; }
+  .tseg { height: 54px; padding: 4px; }
+  .theme-btn { font-size: 18px; padding: 0 15px 0 7px; gap: 6px; }
+  .theme-btn img { width: 32px; height: 32px; }
   .theme-btn img { width: 38px; height: 38px; }
   .btn, .btn.small, .btn.small, #undo { font-size: 19px; min-height: 54px; padding: 0 16px; border-radius: 16px; }
   .btn svg { width: 23px; height: 23px; }
