@@ -9,7 +9,8 @@
                                                  covers.html recipe, theme, card colour, cover and share picture
                                                  (it also runs by itself whenever the arcade is tested)
     python tools/smoke/smoke.py --drift          only the drift checks (no browser): tools/check_house.py,
-                                                 check_versions.py, check_launch.py and check_wins.py
+                                                 check_versions.py, check_launch.py, check_wins.py, check_collect.py
+                                                 and check_props.py
                                                  (they also run by themselves on every run, as a report section)
 
 It uses ONE headless browser for the whole run and one small local web server, and stops both when it ends.
@@ -850,7 +851,7 @@ def drift_checks(only=None):
     if not os.path.exists(os.path.join(tools, "drift_lib.py")): return []
     sys.path.insert(0, tools)
     out = []
-    for name, kw in (("check_house", {}), ("check_versions", {}), ("check_launch", {}), ("check_wins", {}), ("check_collect", {})):
+    for name, kw in (("check_house", {}), ("check_versions", {}), ("check_launch", {}), ("check_wins", {}), ("check_collect", {}), ("check_props", {})):
         buf = io.StringIO()
         try:
             mod = __import__(name)

@@ -48,7 +48,8 @@ Needs Python 3.12 or newer and Microsoft Edge (or Chrome). Pillow is needed for 
   site (or in another folder holding `<path>/` for each game). Result in `files.md`. This is the proof that a
   move changed nothing.
 - **Drift checks.** Every run (not `--live`, `--ref` or `--self-test`) also runs the four read-only checks in
-  `tools/` (`check_house.py`, `check_versions.py`, `check_launch.py`, `check_wins.py`) for the games in the run
+  `tools/` (`check_house.py`, `check_versions.py`, `check_launch.py`, `check_wins.py`, `check_collect.py`,
+  `check_props.py`) for the games in the run
   and adds their PASS / WARN / FAIL lines to the report under "Drift checks". They never fail the run.
   `--drift` runs only them, with no browser. See `docs/playbooks/DRIFT.md` and `docs/playbooks/testing.md`.
 - **Prove the robot works.** `python tools/smoke/smoke.py --self-test` copies one game to a temporary folder,

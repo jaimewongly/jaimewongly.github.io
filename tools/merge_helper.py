@@ -17,7 +17,8 @@ What it does, in the helper's worktree:
    number, so git kept one line) is moved to main's number + 1 too. Any other conflict: it lists the files and stops, the merge left in
    progress for you to finish (`git merge --continue`), then run this again.
 3. arcade/sw.js: if the branch changes served arcade files, CACHE becomes origin/main's number + 1.
-4. `python tools/check_versions.py --base origin/main` must show 0 fail, or it stops.
+4. `python tools/check_versions.py --base origin/main` must show 0 fail, or it stops; so must
+   `python tools/check_props.py` (every page loads the house prop files it draws from).
 5. `git push origin HEAD:main`. If main moved meanwhile, it goes back to step 2 (up to 3 tries).
 6. Removes the worktree and deletes the branch (unless --keep), fast-forwards the main checkout if it is clean
    and on main, and prints the in-flight line ("... merged+pushed <sha> (arcade vNNN)").
@@ -304,6 +305,18 @@ def check_versions(wt):
     return r.returncode == 0
 
 
+def check_props(wt):
+    """tools/check_props.py: every page loads the house prop files it draws from (a FAIL stops the merge)."""
+    path = os.path.join(wt, "tools", "check_props.py")
+    if not os.path.exists(path):
+        return True
+    r = subprocess.run([sys.executable, path], cwd=wt, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    for line in (r.stdout + r.stderr).strip().splitlines():
+        if line.startswith(("FAIL", "WARN", "check_props:", "Traceback")):
+            say("  " + line)
+    return r.returncode == 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("target", help="branch name or worktree path")
@@ -340,6 +353,9 @@ def main():
             say("  (dry run: check_versions runs on the branch as it is now)")
         if not check_versions(wt):
             say("STOP: check_versions has failures (fix them on the branch, commit, run this again)")
+            sys.exit(1)
+        if not check_props(wt):
+            say("STOP: check_props has failures: a page draws a house prop from a file it doesn't load (fix on the branch, commit, run this again)")
             sys.exit(1)
         if a.dry_run or a.no_push:
             say("dry run done" if a.dry_run else "checks pass; not pushed (--no-push)")

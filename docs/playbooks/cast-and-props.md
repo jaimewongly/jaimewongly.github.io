@@ -75,6 +75,13 @@ closet, visits, the four Polaroid strips, Stuffy Sort, arcade roster, notice pap
 - If it isn't there, **draw it into props.js** (its 40 x 40 box, standing on its base point, flat fills, the one
   outline, no faces on objects, no circle-blob foliage, never pure white), not into one game or room.
 - Adopting props.js in an existing game is done one game at a time, with a smoke run each.
+- **Group files (2026-12-31):** props.js holds the core (svg/image/night/palette) and the first props; the 33 room,
+  kitchen and night-patch props (books, clocks, fireplace, armchair, sofa, rugs, ghost, jack-o-lantern, fence, shed,
+  ovens...) live in `house/js/props-more.js`, so games that don't draw them don't download them. A game that adopts
+  one loads `../house/js/props-more.js` after props.js (with a `?v=` tag, and in its sw.js SHELL), or copies the
+  function in. A new batch of props can be a new `house/js/props-<group>.js` the same way. `python tools/check_props.py`
+  fails a page that draws a prop from a file it doesn't load (merge_helper runs it) and warns on a page loading a
+  prop file it never draws from.
 - Shapes props.js doesn't have yet: star, sparkle, heart and flower come from `house/js/house-icons.js`; clouds are
   Wobble Rock's (one bumpy shape, flat bottom); sun and moon are Noon & Moon's; the mole is Carrot Patch's;
   cookies are Cookie Box's; fruit is Tile Garden's.

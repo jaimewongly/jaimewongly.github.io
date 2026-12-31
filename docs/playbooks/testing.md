@@ -37,7 +37,7 @@ One sheet per look. Details in tools/smoke/README.md "The zoom check".
 
 ## The drift checks (static, no browser)
 
-Five read-only scripts in `tools/`, each printing PASS / WARN / FAIL per game ([DRIFT.md](DRIFT.md)):
+Six read-only scripts in `tools/`, each printing PASS / WARN / FAIL per game ([DRIFT.md](DRIFT.md)):
 
     python tools/check_house.py [folders]      # ../house/ files (no own copies), overflow clip, ?v= on every tag, no emoji, no vibrate/confirm
     python tools/check_versions.py [folders]   # since origin/main: CACHE moved, changed files' ?v= moved, tagged files in SHELL, games.js in 5 pages
@@ -45,6 +45,9 @@ Five read-only scripts in `tools/`, each printing PASS / WARN / FAIL per game ([
     python tools/check_wins.py [folders]       # GRACE = 1200, "Tap to skip" chip, How to play closes on any tap (WARN only)
     python tools/check_collect.py [--list]     # museum finds: every id a game gives is in its museum room with art, unobtainable items,
                                                # no repeated top-level const in reward modules, reward scripts ?v= tagged and in SHELL
+    python tools/check_props.py [folders]      # house props: a page that draws a prop loads the file it lives in (props.js or a
+                                               # props-*.js group file, after props.js) (FAIL); a page loading a prop file it
+                                               # never draws from (WARN). --list shows what each page draws. merge_helper runs it.
 
 Every smoke run adds them to its report ("Drift checks"), for the games in that run; they report and never fail
 the run. `python tools/smoke/smoke.py --drift [--only <folders>]` runs only them. A new game should come out

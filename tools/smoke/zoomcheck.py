@@ -16,7 +16,7 @@ What it does, for each size:
   zoom is, not blown-up pixels)
 - a game may name its own prop regions instead: window.__zoomRegions = [{x, y, w, h, label}] in CSS pixels,
   or elements with a data-zoom="label" attribute. Those are cropped first, then the grid.
-- --compare a,b,c adds the house library's drawings of those props (house/js/props.js, as house/props.html
+- --compare a,b,c adds the house library's drawings of those props (house/js/props.js + props-more.js, as house/props.html
   loads it) at the same zoom, on a light and a dark wall, so the crops can be held against the library.
 
 One sheet PNG per run (default tools/smoke/out/zoom/<game>[-theme].png; --out to choose). One headless browser and
@@ -206,9 +206,9 @@ def main():
             b.cmd("Page.navigate", url=f"{base}/house/props.html"); time.sleep(1.5)
             px = round(96 * a.zoom / 2)
             r = b.js(PROPS % (json.dumps(names), px)) or {}
-            if r.get("missing"): notes.append("not in house/js/props.js: " + ", ".join(r["missing"]))
+            if r.get("missing"): notes.append("not in house/js/props*.js: " + ", ".join(r["missing"]))
             time.sleep(0.3)
-            lib = [label(png(b, (x["x"], x["y"], x["w"], x["h"]), 1), f"library: {x['name']}", "house/js/props.js, every variant, light + dark wall") for x in r.get("rows", [])]
+            lib = [label(png(b, (x["x"], x["y"], x["w"], x["h"]), 1), f"library: {x['name']}", "house/js/props*.js, every variant, light + dark wall") for x in r.get("rows", [])]
             if lib: rows.append(lib)
     finally:
         b.close(); srv.shutdown(); srv.server_close()
