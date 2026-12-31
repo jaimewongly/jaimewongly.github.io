@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#efe6d6">
+  <title>Icing on Top: the menu</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cellipse cx='20' cy='31' rx='16' ry='5' fill='%23efe7da' stroke='%237a4e32' stroke-width='2.2'/%3E%3Ccircle cx='20' cy='19' r='13' fill='%23ef9330' stroke='%237a4e32' stroke-width='2.4'/%3E%3Ccircle cx='20' cy='19' r='6' fill='%23f5c842' stroke='%237a4e32' stroke-width='2'/%3E%3C/svg%3E">
+  <meta name="description" content="Every cake in the Icing on Top patisserie, drawn large.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../house/css/house-base.css?v=20261231fix">
+  <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
+  <link rel="stylesheet" href="css/menu.css?v=20261231menu">
+  <style>
+    .hf { --hf-title: #8a5a2a; --hf-shadow: #ead9b8; --hf-tag: #9a7a5a; }
+    .hf .hf-orn { left: -16px; top: -18px; width: 34px; height: 34px; }
+    .hf .hf-orn svg { overflow: visible; width: 100%; height: 100%; display: block; animation: orn 9s linear infinite; transform-origin: 50% 53%; }
+    @keyframes orn { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .hf .hf-orn svg { animation: none; } }
+    /* Icing on Top: the patisserie's limestone wall, the cakes set out on a pale oak shelf with a brass edge */
+    .menu-page {
+      --menu-ink: #7a4e32; --menu-soft: #8a6a4a; --menu-paper: #f8f1e4;
+      --menu-page-bg: #efe6d6; --menu-frame: #e2c294;
+      --menu-back: #f2d673; --menu-back-ink: #5a3a26; --menu-back-ledge: #c9a64a;
+    }
+    .menu-frame { border-radius: 22px; padding: 14px; box-shadow: inset 0 0 0 5px #e2c294, inset 0 0 0 7px #c49a48; }
+    .menu-intro { background: #f8f1e4; border: 2.5px solid #7a4e32; border-radius: 12px; padding: 5px 10px; margin: 0 0 10px; }
+    .menu-name { font: italic 700 17px/1.15 "Playfair Display", Georgia, serif; }
+    /* the cakes are wide and stand on their own cake stands: a bigger picture, no doily */
+    .menu-card { padding-top: 10px; }
+    .menu-card.no-plate .menu-art, .menu-card.no-plate .menu-art .menu-treat { width: 146px; height: 139px; }
+    .plaque-t { font: italic 600 10.5px "Playfair Display", Georgia, serif; fill: #c49a48; }
+    @media (max-width: 360px) { .menu-card.no-plate .menu-art, .menu-card.no-plate .menu-art .menu-treat { width: 124px; height: 118px; } }
+  </style>
+</head>
+<body class="menu-page">
+  <div class="menu-wrap">
+    <header class="hf">
+      <div class="hf-side hf-l"><a class="hf-btn" id="back" href="./" aria-label="Back to the game"></a></div>
+      <h1 class="hf-plate"><span class="hf-name">The Menu</span><span class="hf-tag">every cake in the patisserie</span><span class="hf-orn" id="orn" aria-hidden="true"></span></h1>
+      <div class="hf-side hf-r"></div>
+    </header>
+    <main class="menu-frame">
+      <p class="menu-intro">Every cake in the patisserie, finished with its toppings, just as it leaves the counter.</p>
+      <div class="menu-grid" id="grid"></div>
+    </main>
+    <a class="menu-back" href="./">Back to the game</a>
+  </div>
+  <script src="../house/js/house-icons.js?v=20261230consd"></script>
+  <script src="js/theme.js?v=3"></script>
+  <script src="js/cake.js?v=2"></script>
+  <script src="js/art.js?v=3"></script>
+  <script src="js/menu.js?v=20261231menu"></script>
+  <script>
+    // one line per flavour, in the order of the flavour list (js/theme.js); each cake is drawn the way the library draws it
+    const DESC = {
+      mango: "A glossy mango mirror glaze over passionfruit cream, as bright as a summer morning.",
+      pist: "Dark chocolate glaze over pistachio cream, with a toasted pistachio crumb round its foot.",
+      berry: "Vanilla bean cream, fresh strawberries and raspberries, and a sugar rose to finish.",
+      hazel: "Hazelnut sponge, soft caramel and cream in neat layers under a deep caramel glaze.",
+      coco: "Light coconut cream round a lemon curd heart, crowned with curls of fresh coconut.",
+      forest: "Chocolate sponge, dark cherries and whipped cream, wrapped in chocolate shavings.",
+      montblanc: "Chestnut cream piped in fine threads over crisp meringue, with a glac\u00e9 chestnut and red currants.",
+      lemon: "Sharp lemon curd in a butter sabl\u00e9 shell, under clouds of toasted meringue.",
+      tatin: "Apples caramelised to deep amber on buttery pastry, served with cr\u00e8me fra\u00eeche.",
+      matcha: "Matcha sponge and yuzu cream in fine layers under a green tea glaze.",
+      earlgrey: "Earl Grey cream and lemon curd layered with tea-scented sponge.",
+      apricot: "Roasted apricots on almond cream in a crisp shell, scattered with toasted almonds.",
+      coffee: "Espresso-soaked sponge and coffee cream with hazelnut, dusted with cocoa.",
+      cassis: "A deep blackcurrant glaze over vanilla mousse, topped with fresh currants.",
+      fig: "Ripe figs on honey cream in a golden tart shell, with a sprig of thyme.",
+      sesame: "Toasted black sesame cream with wild honey and shards of honeycomb.",
+      blueberry: "Lemon cream speckled with zest, piled with fresh blueberries.",
+      pear: "Poached pears on salted caramel in a buttery tart shell.",
+    };
+    const KIND_BG = { round: "#f3e9d2", heart: "#f2ddd2", tart: "#f0dcb0", entremet: "#e4e4cc" };
+    const items = ICING_THEME.FLAVOURS.map((F, n) => {
+      const p = ICING.make("petite", "medium", 7 + n * 31, F.id), k = 1.2, D = ART.defs(p);
+      let s = D.svg + `<g transform="translate(150 118)">` + ART.cake3q(p, p.ans, { k, ids: D.ids });
+      const spots = ART.toppingSpots(p, F.tops.length);
+      s += F.tops.map((t, i) => [spots[i][0] * k, spots[i][1] * k * ART.SQ, t]).sort((a, b) => a[1] - b[1]).map(([x, y, t]) => `<g transform="translate(${x} ${y})">${ART.topping(t)}</g>`).join("");
+      s += `</g>`;
+      const kind = p.cake === "square" ? "entremet" : p.cake;
+      return { art: `<svg viewBox="4 8 292 278" aria-hidden="true">${s}</svg>`, name: F.name, kind, kindBg: KIND_BG[kind], desc: DESC[F.id] || "" };
+    });
+    MENU.render(document.getElementById("grid"), items, { plate: false });
+    document.getElementById("back").innerHTML = HOUSE_ICONS.svg("arrow");
+    document.getElementById("orn").innerHTML = ART.ornament();
+    window.__done = 1;
+  </script>
+  <script>
+    // opened from the app's museum cafe (?from=museum): both back buttons lead back there. Otherwise nothing changes.
+    if (/[?&]from=museum(&|$)/.test(location.search)) document.querySelectorAll("#back, .menu-back").forEach(function (a) {
+      a.href = "../arcade/museum.html" + (/[?&]museum=1(&|$)/.test(location.search) ? "?museum=1" : "") + "#cafe";
+      if (a.id === "back") a.setAttribute("aria-label", "Back to the caf\u00e9"); else a.textContent = "Back to the caf\u00e9";
+    });
+  </script>
+</body>
+</html>
