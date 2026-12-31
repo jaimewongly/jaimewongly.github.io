@@ -6,7 +6,7 @@ window.ART = (() => {
   const BLUSH = "#ffb0c0";
   const SUN = "#ffd45e";      // sun face
   const RAY = "#ffa94d";      // sun rays
-  const MOON = "#d8d4fd";     // a pale moon, bright on the night-navy panes (2026-12-31 d)
+  const MOON = "#efece4";     // a pearl moon, bright on the charcoal panes (Gold Constellations, 2026-12-31 e)
   const STAR = "#fff3a8";
   const SW = 2.2;             // main outline, 40-unit art
   const f = n => n.toFixed(2);
@@ -91,7 +91,7 @@ window.ART = (() => {
       face = g(`<path d="M6.9 20.6 Q8.5 22.6 10.1 20.6 M12.8 20.6 Q14.4 22.6 16 20.6 M10.6 24.2 Q11.45 25.2 12.3 24.2" fill="none"/>`, 1.5);
     }
     // glow-up 10: two soft craters on the moon's back and a little star tucked in its curve
-    const craters = `<circle cx="9.2" cy="30.6" r="1.9" fill="#b4aef3"/><circle cx="15.6" cy="33" r="1.2" fill="#b4aef3"/><circle cx="7.4" cy="13.6" r="1.3" fill="#b4aef3"/>`;
+    const craters = `<circle cx="9.2" cy="30.6" r="1.9" fill="#cfcbc0"/><circle cx="15.6" cy="33" r="1.2" fill="#cfcbc0"/><circle cx="7.4" cy="13.6" r="1.3" fill="#cfcbc0"/>`;
     const tuck = star(30.6, 25.6, 3.6, "#fff3a8").replace('stroke-width="1.4"', 'stroke-width="1.1"');
     return svg(g(`<path d="${crescent}" fill="${MOON}"/>`) + craters + cheeks + face + tuck, "pc moon " + mood);
   };
