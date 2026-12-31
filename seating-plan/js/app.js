@@ -98,12 +98,13 @@
     drawWishes();
   }
   // where a card stands: at its seat (just past the plate, toward the chair), or in a row on the sideboard
+  const SEATED = 1.1;   // a seated card: as big as the seat spacing allows, clear of its neighbours and the cutlery
   function cardSpot(f) {
     const s = game.seat.indexOf(f);
-    if (s >= 0) { const st = P.seats[s], k = P.cardOut; return { x: st.x + st.ox * k, y: st.y + st.oy * k - 2, s: 1 }; }
+    if (s >= 0) { const st = P.seats[s], k = P.cardOut; return { x: st.x + st.ox * k, y: st.y + st.oy * k - 2, s: SEATED }; }
     const waiting = []; for (let g = 0; g < game.puzzle.n; g++) if (game.seat.indexOf(g) < 0) waiting.push(g);
-    // the waiting cards stand bigger than the seated ones (easy to grab), a little smaller when many are waiting
-    const i = waiting.indexOf(f), m = waiting.length, k = Math.min(1.3, 352 / (Math.max(1, m) * 46)), gap = 46 * k;
+    // the waiting cards stand bigger than the seated ones (easy to grab), packed closer when many are waiting
+    const i = waiting.indexOf(f), m = waiting.length, k = Math.min(1.34, 368 / (Math.max(1, m) * 42)), gap = 42 * k;
     const T = ART.TRAY;
     return { x: T.x + T.w / 2 + (i - (m - 1) / 2) * gap, y: T.y + 35, s: k };
   }
