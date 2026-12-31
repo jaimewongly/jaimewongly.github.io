@@ -64,9 +64,9 @@ self.Heights = (() => {
 
   // ---------- level 1: a placed height leaves its row and column; arrows trim the high and low ends ----------
   // Runs until nothing changes. Returns false if some square has no height left.
-  function basic(D, C) {
+  function basic(D, C, rounds = Infinity) {   // rounds: stop early (a quick look ahead)
     let changed = true;
-    while (changed) {
+    while (changed && rounds-- > 0) {
       changed = false;
       for (let i = 0; i < D.length; i++) {
         const m = D[i];
@@ -153,18 +153,20 @@ self.Heights = (() => {
     }
   }
 
-  // ---------- level 3: "what if" — try a height, and if levels 1-2 soon get stuck, it can't go there ----------
+  // ---------- level 3: a quick look ahead: try a height, and if the squares right round it break within PEEK
+  // quick rounds of crossing off and arrows, it can't go there. (2026-12-31, no guessing: this used to run every
+  // level-1 and 2 step to the end of the board, which is trial and error; now it is a short, local check.)
+  const PEEK = 2;
   function trial(D, C) {
     const order = [];
     for (let i = 0; i < D.length; i++) if (D[i] & (D[i] - 1)) order.push(i);
     order.sort((a, b) => pc(D[a]) - pc(D[b]));
-    // the quick look first (singles and arrows only), then the deeper one with pairs too
-    for (const depth of [1, 2]) for (const i of order) {
+    for (const i of order) {
       for (let v = 1; v <= C.n; v++) {
         const b = 1 << v;
         if (!(D[i] & b)) continue;
         const T = D.slice(); T[i] = b;
-        if (!settle(T, C, depth)) { D[i] &= ~b; return { i, v }; }
+        if (!basic(T, C, PEEK) || hiddenSingle(T, C) === false) { D[i] &= ~b; return { i, v }; }
       }
     }
     return null;
