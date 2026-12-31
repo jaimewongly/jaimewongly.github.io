@@ -5,9 +5,10 @@
 (needs Edge or Chrome; it serves the repo itself on a spare local port). Every letter but the best ones is marked as
 already sent, so the next letter must be a best letter when a fresh best is in "cozy.bests.v1". It checks that:
   1. a puzzle time (Sock Drawer, 1:42 on "8×8 Tricky") brings a best letter with "1:42" filled in and no { } left;
-  2. the same best never brings a second letter (the game is marked in the letters' save);
+  2. the same best never brings a second best letter (the game is marked in the letters' save; once every letter she
+     can get has come, an ordinary letter may come round again: js/letters-loop.js);
   3. a bowling score (Roly Poly Lanes, 187) brings one with "187" filled in;
-  4. a best older than a week, or no "cozy.bests.v1" at all, brings nothing.
+  4. a best older than a week, or no "cozy.bests.v1" at all, brings no best letter.
 Exit 1 on any failure."""
 import functools, http.server, json, os, socketserver, sys, threading, time
 
@@ -39,9 +40,15 @@ def main():
                 (0, eval)(src); return window.LETTERS_DATA.L.map(l => [l.id, l.k]); }})""")
             plain = {i: 1 for i, k in ids if k != "best"}
 
+            # this season's card already came (js/letters-cards.js seasonKey), so a season's card never takes the slot
+            def season_key():
+                t = time.localtime(); md = t.tm_mon * 100 + t.tm_mday
+                sn = "spring" if 320 <= md <= 620 else "summer" if 621 <= md <= 921 else "autumn" if 922 <= md <= 1220 else "winter"
+                return f"{t.tm_year - (1 if sn == 'winter' and t.tm_mon < 4 else 0)}-{sn}"
+
             def run(bests, sent_extra=None, state=None):
                 now = int(time.time() * 1000)
-                st = state or {"v": 1, "next": 0, "wait": None, "read": [], "sent": dict(plain, **(sent_extra or {}))}
+                st = state or {"v": 1, "next": 0, "wait": None, "read": [], "sent": dict(plain, **(sent_extra or {})), "cardSeason": season_key()}
                 setup = "localStorage.clear();" + f"localStorage.setItem('cozy.letters.v1', {json.dumps(json.dumps(st))});"
                 if bests is not None:
                     bb = {k: dict(v, at=now - v.pop("ago", 0)) for k, v in bests.items()}
@@ -71,7 +78,7 @@ def main():
             if s:
                 s2 = dict(s, wait=None, next=0, read=[w] if w else [])
                 s2 = run({"sock-drawer|8×8 Tricky": {"kind": "time", "value": 102, "label": "8×8 Tricky", "ago": 60000}}, state=s2)
-                if (s2 or {}).get("wait"):
+                if "best" in ((s2 or {}).get("wait") or {}).get("id", ""):   # an ordinary letter may come again now (the loop)
                     fails.append(f"2: a second letter came for the same best: {s2['wait'].get('id')}")
                 else:
                     print("PASS 2  the same best brings no second letter")
@@ -85,7 +92,8 @@ def main():
             # 4. too old, and no record at all
             s = run({"sock-drawer|8×8 Tricky": {"kind": "time", "value": 102, "label": "8×8 Tricky", "ago": 8 * DAY}})
             s0 = run(None)
-            if (s or {}).get("wait") or (s0 or {}).get("wait"):
+            bw = lambda x: "best" in ((x or {}).get("wait") or {}).get("id", "")
+            if bw(s) or bw(s0):
                 fails.append("4: a letter came for a best older than a week, or with no bests record")
             else:
                 print("PASS 4  nothing for an old best or a missing record")

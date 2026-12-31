@@ -3,7 +3,8 @@
  * Two more kinds of mail, sharing the one letter slot and its 3 to 5 day wait (js/letters.js):
  *  - SEASONAL CARDS (k "card"): a folded card from one friend, once a season: the first piece of mail due in each new
  *    town season is that season's card (when one is left to send). The winter card is a Christmas card from Dec 21 to
- *    Jan 6, a plain winter card after that. Each card is sent once, like every letter.
+ *    Jan 6, a plain winter card after that. Each card is sent once, like every letter, until every card of its season
+ *    has come; then that season's cards loop from the beginning (js/letters-loop.js).
  *    Closed: the front, a baked scene (img/letters/card-<id>.webp, drawn in tools/letters/card-scenes-*.js, baked by
  *    tools/letters/make_letter_art.py) with the friend standing in it (the closet's own drawing, live, so they wear their
  *    closet outfit) and the greeting on a ribbon. Opened: the inside cover (a scatter of the season's motifs, the
@@ -12,7 +13,7 @@
  *    place, any time). About one piece of mail in six, when one fits. The picture side is that place's real art (a
  *    racer course, a room, a museum hall, a Jazz Jam venue), baked to img/letters/post-<id>.webp by the same tool,
  *    with a tiny sender standing in it. The back: the message, a stamp cut from the same picture, a postmark, and
- *    on the right the sender's panel (their portrait, where they are, the day): no made-up address.
+ *    on the right "To the mailbox", the town mailbox drawn, from whom and the day (ADDRESS; no made-up address).
  * Motion (js/letters.js): a card opens with a lift and a fade (the front lifts away, the inside rises into place); a
  * postcard turns over with a shuffle (the picture side slides out to the side and tucks under the back). No flips.
  * Flat fills, one #7a4e32 outline, no gradients, never pure white.
@@ -54,6 +55,27 @@
     { id: "card-winter-leelee", f: "leelee", s: "winter", scene: "winter-leelee", greet: "Happy winter",
       t: "The pond by the bamboo froze over last night, and the stone lanterns have little snow hats on. I had hot soup on the bench and watched the snow come down.",
       ps: "A clue for you: it falls all winter and never makes a sound (4)." },
+    // the second ten (2026-12-30): two more a season, from friends who hadn't sent one
+    { id: "card-spring-rosie", f: "rosie", s: "spring", scene: "spring-rosie", greet: "Happy spring",
+      t: "The cherry tree by the door is in full bloom, so I've carried the little table out under it and set it for two. Every teapot in the shop has had a spring clean. Sencha today, the first of the new leaf." },
+    { id: "card-spring-snowpig", f: "snowpig", s: "spring", scene: "spring-snowpig", greet: "Hello, spring",
+      t: "Took the balloon up on the first warm morning of the year. The orchards are all in blossom, and from up there they look like someone spilled the sugar. Highest today: just over the windmill's sails, and then a little more." },
+    { id: "card-summer-pip", f: "pip", s: "summer", scene: "summer-pip", greet: "Happy summer",
+      t: "Swam out to the lighthouse and back before breakfast every day this week. The sea is properly warm at last, and the sandcastles on the beach are getting very ambitious. Balanced on my nose today: a beach ball, for a whole minute." },
+    { id: "card-summer-pepper", f: "pepper", s: "summer", scene: "summer-pepper", greet: "Hello, summer",
+      t: "Moored the blimp on the hay hills tonight, with the fields gone gold all the way to the edge of the map. I flew the whole loop before the wind got lazy. Anyway, summer is the best flying season, and I'm right." },
+    { id: "card-autumn-camel", f: "camel", s: "autumn", scene: "autumn-camel", greet: "Happy autumn",
+      t: "The lanes are deep in leaves now, and every round crunches the whole way. Delivered: one long, thin parcel for Hazel. My guess is a new rake, because the old one is down to four teeth. Warm wishes for the season." },
+    { id: "card-autumn-pickle", f: "gator", s: "autumn", scene: "autumn-pickle", greet: "Hello, autumn",
+      t: "The cottonwoods along the river have all turned yellow, and the hoodoos look orange in the late light. I found a fossil leaf at the dig today, 4 centimetres long, from a tree that grew here long before the river did." },
+    { id: "card-xmas-lion", f: "lion", s: "christmas", scene: "xmas-lion", greet: "Merry Christmas",
+      t: "The pizzeria is closed for the holiday, so tonight I baked for friends instead: a tall panettone, and a pizza in the shape of a star. Like a good endgame, the best supper is a simple one, played slowly. With warm wishes from my kitchen to yours." },
+    { id: "card-xmas-luigi", f: "luigi", s: "christmas", scene: "xmas-luigi", greet: "Season's greetings",
+      t: "The kittens hung their stockings by the fire last night and checked them twice before bed. Yarn balls on the tree this year, which has made it very popular. Tonight's tune on the music box: a carol, played slowly." },
+    { id: "card-winter-lenteja", f: "lenteja", s: "winter", scene: "winter-lenteja", greet: "Hello, winter",
+      t: "Snow on the hill behind the tea shop all morning. Someone had left the red sledge at the bottom, so I pulled it back up to the top, where it belongs. Then, I admit, I rode it down once." },
+    { id: "card-winter-skunky", f: "skunky", s: "winter", scene: "winter-skunky", greet: "Winter wishes",
+      t: "Snowed in at the bakery, so I baked: gingerbread, oat biscuits and a whole tray of jam stars, and the lane smells of it. The Cookie Tin has a hat of snow and won't start until noon. Got to go, the oven's pinging." },
   ];
 
   // ---------- the postcards ----------
@@ -253,10 +275,11 @@
   const MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
   const MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const INKS = ["#c0573e", "#3f78a8", "#5b8a4a", "#8a5a9a"];
-  // the right-hand side of the back. "panel" (the default): the sender's portrait, name, where and when, on a warm
-  // drawn panel. "mailbox": addressed to the town mailbox, with the mailbox drawn. "sticker": a round souvenir
-  // sticker of the place. (Jaime, 2026-12-30: the made-up street address didn't make sense.)
-  const ADDRESS = ["panel", "mailbox", "sticker"];
+  // the right-hand side of the back. "mailbox" (the default, Jaime's pick B, 2026-12-30): addressed to the town
+  // mailbox, with the mailbox drawn. "panel": the sender's portrait, name, where and when, on a warm drawn panel.
+  // "sticker": a round souvenir sticker of the place. (Jaime, 2026-12-30: the made-up street address didn't make sense.)
+  // ADDRESS[0] is the one the town shows.
+  const ADDRESS = ["mailbox", "panel", "sticker"];
   function addressSide(p, rec, kind) {
     const N = window.LETTERS_ART && window.LETTERS_ART.F[p.f] ? window.LETTERS_ART.F[p.f].name : "";
     const d = new Date(rec.at || Date.now()), day = `${d.getDate()} ${MONTH[d.getMonth()]}`;
@@ -280,7 +303,7 @@
       T(536, 322, 25, N, 900, "start", 104) +
       `<path d="M448 366 H634" stroke="${O}" stroke-width="2" opacity=".4"/>` + T(541, 394, 17, p.where, 800, "middle", 196);
   }
-  function postBack(rec, kind = "panel") {
+  function postBack(rec, kind = ADDRESS[0]) {
     const p = entry(rec), d = new Date(rec.at || Date.now()), inkC = INKS[(p.id.length + p.f.length) % INKS.length];
     const sid = nid("s"), mid = nid("m"), name = p.mark || p.title.replace(/^The /, "").toUpperCase();
     const stamp = `<g transform="translate(590,98) rotate(3)"><path d="${perf(92, 112, 4.4)}" fill="#fdf3e2" ${ol(2.4)}/><clipPath id="${sid}"><rect x="-36" y="-46" width="72" height="92"/></clipPath>` +

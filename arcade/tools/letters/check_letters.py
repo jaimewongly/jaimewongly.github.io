@@ -3,8 +3,8 @@
     python arcade/tools/letters/check_letters.py
 
 Fails (exit 1) when:
-  - a letter id is used twice (a letter must never be sent twice, so every id is for ever one letter; never reuse
-    or rename an id once it has shipped: players' saves remember sent ids);
+  - a letter id is used twice (nothing repeats until a player has had every piece of its kind, so every id is for ever
+    one letter; never reuse or rename an id once it has shipped: players' saves remember sent ids);
   - a letter's friend has no sign-off (SIGN), no stationery (F.<id> in letters-art.js) or isn't in ORDER;
   - a "play" letter names a game id that isn't in arcade/js/games.js, or a "season" letter has no proper season;
   - {item} turns up outside an "outfit" letter, or an outfit letter's friend has no closet entry (W);
@@ -14,6 +14,10 @@ Fails (exit 1) when:
     "*", {variant} only with a game's own best), or any other {placeholder};
   - a letter gift (dress-up/js/gifts.js) has no drawing in js/gift-art.js (rebuild it: make_gift_art.py) or comes from
     a friend who doesn't write.
+  - the loop (js/letters-loop.js) isn't wired: missing from town.html (before letters.js) or the arcade SHELL, or
+    letters.js choosing or marking mail without it (a raw "!S.sent[" or "S.sent[l.id] = now" outside the fallback);
+  - postcards aren't addressed to the town mailbox by default (ADDRESS[0] must be "mailbox", Jaime's pick B);
+  - a season has fewer than four seasonal cards, or a friend sends two cards in one season.
 It also prints how many letters each friend has (the rule of thumb: eight or more), and their best letters.
 The robot test for the best letters is robot_best.py, beside this (it needs a browser)."""
 import collections, os, re, sys
@@ -107,6 +111,23 @@ def main():
             if g: fails += [f"{i}: game id {x} is not in games.js" for x in re.findall(r'"([^"]+)"', g.group(1)) if x not in game_ids]
             elif not pl or pl.group(1) not in places: fails.append(f"{i}: no games and no known town place")
             if not os.path.exists(os.path.join(imgs, i + ".webp")): fails.append(f"{i}: no baked picture (make_letter_art.py)")
+    # the loop and the address side
+    town = open(os.path.join(JS, "..", "town.html"), encoding="utf-8").read(); sw = open(os.path.join(JS, "..", "sw.js"), encoding="utf-8").read()
+    lj = read("letters.js")
+    if not os.path.exists(os.path.join(JS, "letters-loop.js")): fails.append("js/letters-loop.js is missing")
+    if not re.search(r'letters-loop\.js\?v=[^"]+"></script>\s*<script src="js/letters\.js', town): fails.append("town.html: letters-loop.js must load just before letters.js")
+    if '"js/letters-loop.js"' not in sw: fails.append("sw.js SHELL is missing js/letters-loop.js")
+    if "!S.sent[l.id] &&" in lj or re.search(r"filter\(\(l\) => !S\.sent\[", lj): fails.append("letters.js picks mail with a raw !S.sent check (use canSend: the loop)")
+    if "LP.mark(S, l" not in lj or "canSend(D.L" not in lj or "canSend(LC.cards" not in lj or "canSend(LC.posts" not in lj: fails.append("letters.js doesn't choose and mark mail through the loop")
+    m = re.search(r'const ADDRESS = \["(\w+)"', lc)
+    if not m or m.group(1) != "mailbox": fails.append("postcards must be addressed to the town mailbox by default (ADDRESS[0])")
+    by_season = collections.defaultdict(list)
+    for i, f, mid, t in pieces:
+        s = re.search(r's: "(\w+)"', mid)
+        if i.startswith("card-") and s: by_season[s.group(1)].append(f)
+    for sn in ("spring", "summer", "autumn", "winter", "christmas"):
+        if len(by_season[sn]) < 4: fails.append(f"{sn}: only {len(by_season[sn])} seasonal cards (four or more)")
+        fails += [f"{sn}: {f} sends two cards" for f, n in collections.Counter(by_season[sn]).items() if n > 1]
     print(f"{sum(1 for p in pieces if p[0].startswith('card-'))} seasonal cards, {sum(1 for p in pieces if p[0].startswith('post-'))} postcards")
     print(f"{len(letters)} letters, {len(gifts)} gifts, {len(per)} friends: " + ", ".join(f"{f} {n}" for f, n in sorted(per.items())))
     print(f"{sum(best.values())} best letters: " + ", ".join(f"{f} {n}" for f, n in sorted(best.items())))

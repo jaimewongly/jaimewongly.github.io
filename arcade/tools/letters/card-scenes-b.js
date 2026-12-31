@@ -508,4 +508,7 @@
     s += flakes(53, 90, 0, 480);
     return s;
   } };
+  // the drawing kit, for the later scene sets (card-scenes-c.js)
+  (window.CARD_KIT = window.CARD_KIT || {}).b = { O, n1, sk, P, L, C, E, R, op, rnd, inBanner, blob, sparkle, stars, flakes, qpt, bulbs, pine, snowEdge, lamp, paperLantern,
+    apple, basket, tuft, hayBale, firefly, leaf, gift, crescent, wreath, stalk, spray, stoneLantern };
 })();

@@ -65,7 +65,7 @@ button { cursor: pointer; }
 .packet-clue { font-size: 1.22rem; font-weight: 600; color: #3f2a1a; text-wrap: balance; }
 
 /* ---------- the word tag: a wooden plant label with the letters being traced ---------- */
-.word-slot { height: 38px; width: 100%; display: flex; justify-content: center; align-items: center; pointer-events: none; }
+.word-slot { position: relative; z-index: 2; height: 38px; margin-block: -8px -20px; width: 100%; display: flex; justify-content: center; align-items: center; pointer-events: none; }   /* the tag hangs between the packet and the bed's top plank, so the plot gets that room (2026-12-30) */
 .word-tag { min-width: 120px; max-width: 100%; padding: 3px 18px; border-radius: 10px; text-align: center; font-weight: 600; font-size: 1.15rem; letter-spacing: 0.08em; line-height: 1.35;
   background: #e8c48a; color: #3f2a1a; border: 2.5px solid var(--ink); box-shadow: 0 3px 0 #9a6b40; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .word-tag:empty { visibility: hidden; }
@@ -77,7 +77,7 @@ button { cursor: pointer; }
 @keyframes tag-in { from { transform: translateY(-4px); } }
 
 /* ---------- board ---------- */
-#board-wrap { position: relative; width: min(100%, 520px, var(--fit-w, 100%)); min-width: min(100%, 200px); touch-action: none; }
+#board-wrap { position: relative; width: min(100%, 540px, var(--fit-w, 100%)); min-width: min(100%, 150px); touch-action: none; }
 #board { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; overflow: visible; touch-action: none; }
 #board .cellg { cursor: pointer; }
 #board .pop { animation: pop-in 0.36s ease-out both; transform-box: fill-box; transform-origin: center; }
@@ -132,6 +132,7 @@ dialog.how li { margin: 3px 0; }
 
 @media (max-width: 520px) {
   #app { padding-left: 8px; padding-right: 8px; }
+  #board-wrap { width: min(calc(100% - 6px), 540px, var(--fit-w, 100%)); }   /* the oak frame keeps about 12px of wall each side */
   .tools { display: grid; grid-template-columns: 1fr 1.3fr 1.1fr; gap: 6px; }
   .tool { padding: 0 6px; font-size: 0.92rem; white-space: nowrap; }
   .packet-clue { font-size: 1.1rem; }
@@ -151,19 +152,19 @@ dialog.how li { margin: 3px 0; }
   .screen { gap: 5px; } .top { gap: 6px; }
   .hf .hf-tag { display: none; }
   .packet-kicker { display: none; } .packet-pic { width: 34px; height: 34px; }
-  .word-slot { height: 32px; } .word-tag { font-size: 0.98rem; padding: 1px 14px; }
+  .word-slot { height: 32px; margin-block: -10px -11px; } .word-tag { font-size: 0.98rem; padding: 1px 14px; }   /* the tag straddles the packet's ledge and the bed's top plank */
   .tool { min-height: 40px; } .seg button { min-height: 36px; }
 }
 
 /* iPad and big screens */
 @media (min-width: 700px) and (min-height: 700px) {
   .top, .tools { max-width: 640px; }
-  #board-wrap { width: min(100%, 600px, var(--fit-w, 100%)); }
+  #board-wrap { width: min(100%, 680px, var(--fit-w, 100%)); }
   .seg button { min-height: 46px; font-size: 1.1rem; }
   .tool { min-height: 52px; padding: 0 22px; font-size: 1.12rem; }
   .packet { padding: 10px 16px 10px 12px; } .packet-pic { width: 58px; height: 58px; } .packet-clue { font-size: 1.45rem; }
   .pickers .hs-new { min-height: 52px; }
-  .word-slot { height: 46px; } .word-tag { font-size: 1.35rem; }
+  .word-slot { height: 46px; margin-block: -8px -24px; } .word-tag { font-size: 1.35rem; }
   .card { width: min(100%, 440px); }
   .win-thumb svg { width: 200px; }
   .hint-meter svg { width: 13px; height: 17px; }
@@ -173,7 +174,7 @@ dialog.how li { margin: 3px 0; }
   #play-screen { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto 1fr; column-gap: 14px; align-items: start; }
   #play-screen > .top { grid-column: 1; grid-row: 1; max-width: none; }
   #play-screen > #board-wrap { grid-column: 2; grid-row: 1 / span 4; width: var(--fit-w, 300px); }
-  #play-screen > .word-slot { grid-column: 1; grid-row: 2; }
+  #play-screen > .word-slot { grid-column: 1; grid-row: 2; margin-block: 0; }
   #play-screen > .tools { grid-column: 1; grid-row: 3; max-width: none; }
   #board-wrap { margin-block: 0; }
 }
