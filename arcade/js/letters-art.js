@@ -478,13 +478,13 @@
     const rivets = [56, 64, 72, 80].map((y) => `<circle cx="49" cy="${y}" r="1.3" fill="${bd}"/>`).join("");
     return `<svg class="mb-svg" viewBox="0 0 132 176" aria-hidden="true">
       <defs><clipPath id="${cid}"><path d="M30 34 H106 A16 16 0 0 1 122 50 V86 H30 Z"/></clipPath></defs>
-      <ellipse cx="66" cy="166" rx="42" ry="7.5" fill="#9ccf86" stroke="${O}" stroke-width="2"/>
+      <ellipse class="gp" cx="66" cy="166" rx="42" ry="7.5" fill="#9ccf86" stroke="${O}" stroke-width="2"/>
       <ellipse cx="88" cy="166" rx="6" ry="3.2" fill="#d6cdbd" stroke="${O}" stroke-width="1.4"/><ellipse cx="97" cy="167.5" rx="4" ry="2.4" fill="#e6dccb" stroke="${O}" stroke-width="1.3"/>
-      ${at(34, 161, M.tuft(1.5, "#86bd74"))}${at(104, 162, M.tuft(1.3, "#86bd74"))}${at(44, 163, M.sprig(0.9))}
+      <g class="gt">${at(34, 161, M.tuft(1.5, "#86bd74"))}${at(104, 162, M.tuft(1.3, "#86bd74"))}${at(44, 163, M.sprig(0.9))}</g>
       <rect x="57" y="84" width="18" height="80" rx="3" fill="#c99a62" stroke="${O}" stroke-width="2.4"/>
       <path d="M62 98 V112 M69 124 V142 M62 150 V157" stroke="#a97c48" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M58 100 C49 107 51 118 59 122 C51 128 51 139 59 145 C53 150 54 156 58 160" fill="none" stroke="#6ea95f" stroke-width="2" stroke-linecap="round"/>
-      ${at(52, 108, M.leaf(0.85, "#8fbf72"), -55)}${at(53, 131, M.leaf(0.8, "#a5cf8f"), -65)}${at(54, 153, M.leaf(0.7, "#8fbf72"), -60)}${at(59, 120, M.blossom(0.62, "#f6b8c4"))}${at(58, 143, M.blossom(0.55, "#fbe7a1"))}
+      <g class="gt"><path d="M58 100 C49 107 51 118 59 122 C51 128 51 139 59 145 C53 150 54 156 58 160" fill="none" stroke="#6ea95f" stroke-width="2" stroke-linecap="round"/>
+      ${at(52, 108, M.leaf(0.85, "#8fbf72"), -55)}${at(53, 131, M.leaf(0.8, "#a5cf8f"), -65)}${at(54, 153, M.leaf(0.7, "#8fbf72"), -60)}${at(59, 120, M.blossom(0.62, "#f6b8c4"))}${at(58, 143, M.blossom(0.55, "#fbe7a1"))}</g>
       ${at(80.2, 131, M.snailUp(0.74))}
       <rect x="38" y="82" width="64" height="9" rx="3" fill="#b8874f" stroke="${O}" stroke-width="2.2"/>
       <path d="M30 34 H106 A16 16 0 0 1 122 50 V86 H30 Z" fill="${b}"/>

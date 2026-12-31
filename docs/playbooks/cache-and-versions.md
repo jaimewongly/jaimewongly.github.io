@@ -66,6 +66,10 @@ Every game loads them from `../house/` with a `?v=` tag (`house-kit.js?v=2026122
 
 ## After the push (the hub)
 
+`python tools/merge_helper.py <branch>` lands a helper branch in one go: merges origin/main (resolves
+CACHE-only and line-ending-only conflicts itself, stops on any other), sets arcade CACHE to main + 1 when arcade
+files changed, runs check_versions, pushes to main, removes the worktree and branch. `--dry-run` first if unsure.
+
 Load the live page and confirm the new `CACHE` name is served and the console is clean. Log it as
 "PUSHED <sha>, arcade-vN; next free vN+1".
 

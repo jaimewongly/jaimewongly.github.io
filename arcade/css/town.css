@@ -569,6 +569,11 @@ html::-webkit-scrollbar { display: none; }
 .sq-card { position: relative; display: flex; align-items: center; gap: 8px; min-height: 58px; padding: 10px 9px 8px; margin: 0; background: var(--paper, #fffaf3); border: 2.5px solid var(--ink); border-radius: 4px;
   box-shadow: 0 3px 0 rgba(122, 78, 50, .35); transform: rotate(var(--tilt, 0deg)); font: inherit; color: var(--ink); text-align: left; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .sq-card[hidden] { display: none; }
+/* a holiday's notice (js/town-holiday.js): a paper across the whole board, not a button */
+.sq-card.sq-hol { grid-column: 1 / -1; cursor: default; }
+.sq-card.sq-hol svg { width: 40px; height: 34px; }
+.sq-card.sq-hol:active { transform: rotate(var(--tilt, 0deg)); box-shadow: 0 3px 0 rgba(122, 78, 50, .35); }
+@media (hover: hover) and (pointer: fine) { .sq-card.sq-hol:hover { transform: rotate(var(--tilt, 0deg)); } }
 .sq-card svg { flex: none; width: 34px; height: 29px; }
 .sq-card b { display: block; font-size: 14px; line-height: 1.15; font-weight: 800; }
 .sq-card small { display: block; margin-top: 2px; font-size: 11px; line-height: 1.2; font-weight: 700; color: #9a6a48; }
@@ -857,3 +862,33 @@ body.lt-wait .hb .sqgo-mail { display: block; animation: sqgo-mail-in .45s cubic
   .sq-foot { align-self: flex-end; gap: 14px; margin: 0 0 -6px; }
   .sq-foot .mb { margin: 0; }
 }
+
+/* ---------- the page around the map (Jaime picked B, 2026-12-30; colours from js/town-season.js frame()) ----------
+   The header takes the map's sky, with cream stars in the gaps between its buttons at night; below the map the harbour
+   sea runs on down with wave squiggles; a strip of the season's ground runs along the bottom under the town sign and
+   the mailbox. The header buttons stay cream. */
+body { background-color: var(--tw-sea, var(--wall)); background-image: var(--tw-waves, none); }
+.hdr { background: var(--tw-sky, var(--wall)); }
+.hdr::before { content: ""; position: absolute; z-index: -1; pointer-events: none; left: calc(-1 * env(safe-area-inset-left)); right: calc(-1 * env(safe-area-inset-right));
+  top: calc(-1 * env(safe-area-inset-top)); bottom: 0; background-color: var(--tw-sky, var(--wall)); background-image: var(--tw-starsA, none), var(--tw-starsB, none);
+  background-repeat: repeat-x; background-position: 4px env(safe-area-inset-top), 40px calc(env(safe-area-inset-top) + 61px); }
+@media (min-width: 900px) and (orientation: landscape) {
+  .hdr::before { background-position: 10px calc(env(safe-area-inset-top) + 1px), 60px calc(env(safe-area-inset-top) + 64px); }
+}
+.sq { position: relative; z-index: 0; }
+.sq::before { content: ""; position: absolute; z-index: -1; pointer-events: none; left: calc(-1 * env(safe-area-inset-left)); right: calc(-1 * env(safe-area-inset-right)); bottom: 0; height: 62px;
+  background: var(--tw-edge, none) repeat-x 0 0 / 48px 14px, linear-gradient(var(--tw-ground, #c5e6a6), var(--tw-ground, #c5e6a6)) no-repeat 0 12px / 100% 100%; }
+@media (min-width: 600px) { .sq::before { height: 38px; } }
+.town-foot { background: var(--tw-ground, #c5e6a6); }
+.sq-foot .gp, .tw-winter .sq-foot .gt { display: none; }   /* the sign's and mailbox's own little patches of grass: the strip grounds them now */
+.tw-night .sq-foot svg { filter: brightness(.88) saturate(.92); }
+.tw-night .town-foot { color: #f3ead8; } .tw-night .town-foot a { color: #fffaf0; }
+
+/* the walking friends (js/town.js walkers()): a thin layer over the map, CSS transforms only, no taps */
+.fw { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.fw-x { position: absolute; animation: none 16s linear infinite; will-change: transform; }
+.fw-b { width: 100%; height: 100%; transform-origin: 50% 96%; animation: fw-b 16s linear infinite; }
+.fw canvas { display: block; width: 100%; height: 100%; }
+.still .fw-x, .still .fw-b, .sheet-open .fw-x, .sheet-open .fw-b, .map-off .fw-x, .map-off .fw-b,
+.map-off .town-map * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .fw-x, .fw-b { animation: none !important; } }
