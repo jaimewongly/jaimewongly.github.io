@@ -532,7 +532,7 @@
     renderAll(); renderChrome();
     $("win-what").textContent = `${n}×${n} · ${DIFF_NAME[diff]} · endless show ${S.endless[key(n, diff)]}` + (hintCount ? ` · ${hintCount} hint${hintCount > 1 ? "s" : ""}` : "");
     $("win-time").innerHTML = HOUSE_ICONS.svg("timer") + " " + fmt(ms);
-    $("win-best").innerHTML = isBest ? HOUSE_ICONS.svg("star") + (prev ? ` new best (was ${fmt(prev)})` : " your first time here!") : `best ${fmt(prev)}`;
+    HOUSE_CLOCK.bestLine($("win-best"), ms / 1000, prev ? prev / 1000 : null);   // the house "New best time!" line, only on a new best
     $("win-bear").innerHTML = ART.tent("red", { mood: "happy" });   // the game's own piece: friends stay off the win cards
     $("pip").innerHTML = ART.seal({ mood: "happy" });
     document.querySelector(".foot").classList.add("won");
