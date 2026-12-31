@@ -52,7 +52,8 @@
 
   // ---------- the current game ----------
   let n, diff, G, P, sol, own, coreOf, col, hist, done, busy = false, hintsUsed;
-  const undressed = new Set();   // during the win show: monsters still waiting to put on their hides
+  const undressed = new Set();   // during the win show: monsters still waiting for their dress-up beat
+  const popAt = new Map();   // monster -> when its hide re-popped at the win (so a redraw keeps the pop running)
   let el = {};
 
   // A new player's very first puzzle (5x5 Easy) is hand-picked to teach: a 3 by 3 monster with its eye in the middle of a square,
@@ -166,14 +167,16 @@
     fitBoard();
   }
   // every monster's body and features, from the squares painted so far. full: finished (its own colour, all its
-  // features, its own mouth); otherwise growing (the light tint, its top feature, a shut mouth). Hides go on at the win.
+  // features, its own mouth, its full hide); otherwise growing (the light tint, its top feature, a shut mouth). At the
+  // win each hide re-pops on its dress-up beat.
   function drawBodies(fin) {
     const D = P.dots.length, cells = Array.from({ length: D }, () => []);
     for (let k = 0; k < n * n; k++) if (own[k] >= 0) cells[own[k]].push([k % n, Math.floor(k / n)]);
     const boxes = P.dots.map(dt => TH.faceBox(dt, U, 0, 0));
     let b = "", o = "";
     for (let d = 0; d < D; d++) {
-      const r = TH.creature(specOf(d), cells[d], P.dots[d], U, 0, 0, done || !!(fin && fin[d]), boxes.filter((_, j) => j !== d), { hide: done && !undressed.has(d), id: `hd${d}` });
+      const full = done || !!(fin && fin[d]), pa = popAt.get(d), age = pa == null ? -1 : performance.now() - pa;
+      const r = TH.creature(specOf(d), cells[d], P.dots[d], U, 0, 0, full, boxes.filter((_, j) => j !== d), { hide: full, pop: age >= 0 && age < 420 ? age : -1, id: `hd${d}` });
       b += r.body; o += r.over;
     }
     el.bodies.innerHTML = b; el.feats.innerHTML = o;
@@ -594,10 +597,10 @@
     el.eye.forEach(e => e.classList.remove("sel", "pick", "hop"));
     el.face.forEach(g => g.classList.remove("hop", "yawn"));
     const D = P.dots.length;
-    // each monster puts on its own fur, scales or stripes, one after another
+    // each monster's fur, scales or stripes pop again, one after another
     const order = [...Array(D).keys()].sort((a, b) => (P.dots[a].y + P.dots[a].x) - (P.dots[b].y + P.dots[b].x));
     const dress = d => {
-      if (undressed.delete(d)) drawBodies(null);
+      if (undressed.delete(d)) { popAt.set(d, performance.now()); drawBodies(null); }
       el.face[d].classList.add("on");
       if (!instant && !reduced()) { const e = el.eye[d]; e.classList.remove("cheer"); void e.getBBox(); e.classList.add("cheer"); }
     };
@@ -654,7 +657,7 @@
       ev.preventDefault(); ev.stopPropagation();
       winShow.timers.forEach(clearTimeout);
       undressed.clear(); document.body.classList.remove("winfx");
-      renderAll();   // done is set, so every monster gets its hide
+      popAt.clear(); renderAll();   // done is set, so every monster shows its hide, no pops left
       el.face.forEach(f => { f.classList.add("on"); f.classList.remove("react"); });
       if (ev.type === "pointerdown" || ev.key === " " || ev.key === "Enter") swallowClick();
       toCard();

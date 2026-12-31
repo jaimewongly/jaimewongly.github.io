@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Many Monsters: cover board</title>
+<style>html, body { margin: 0; background: transparent; } #board { display: block; width: 520px; height: auto; }</style></head>
+<body>
+<!-- The arcade cover's board picture for Many Monsters (render_covers.py LIVE_BOARDS), drawn with the game's own code:
+     a real 7x7 Easy from its generator, mid-play in the Lantern Graveyard look (2026-12-31): the stone wall with its
+     ivy and crows round the mossy lawn, most monsters finished with their full hides and faces, a few still growing
+     (light tint, one feature, a shut mouth). ?seed= picks another puzzle, ?look=bayou the Firefly Bayou.
+     ?buddy=1 draws the cover's buddy instead: a big Grave Wraith (Jaime's favourite monster), saved by hand as
+     boards/fr3-galaxies.png (transparent, cropped to the drawing). -->
+<svg id="board" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../../house/js/house-icons.js"></script>
+<script src="../../../house/js/props.js"></script>
+<script src="../../../house/js/trees.js"></script>
+<script src="../../../galaxies/js/art.js"></script>
+<script src="../../../galaxies/js/engine.js"></script>
+<script>
+(async function () {
+  const q = new URLSearchParams(location.search), X = window.Galaxies;
+  const TH = THEMES[q.get("look") || "graveyard"], GROUND = TH.id === "bayou" ? "#1a4042" : "#4b6747", GRID = TH.id === "bayou" ? "#24504f" : "#526f4d";
+  const el = document.getElementById("board");
+  if (q.get("buddy")) {
+    // the Grave Wraith standing: a tall 1x2 monster, finished, with its wisps hide, wisp crest and hands
+    const sp = TH.species.find((s) => s.name === "Grave Wraith"), cs = 100;
+    const r = TH.creature(sp, [[0, 0], [0, 1]], { x: 1, y: 2 }, cs, 0, 0, true, null, { hide: true, face: true, id: "bw" });
+    el.innerHTML = r.body + r.over;
+    const bb = el.getBBox(), m = 4;
+    el.setAttribute("viewBox", `${bb.x - m} ${bb.y - m} ${bb.width + 2 * m} ${bb.height + 2 * m}`);
+    el.style.width = (bb.width + 2 * m) * 2 + "px";
+  } else {
+    const n = +(q.get("n") || 7);
+    let seed = +(q.get("seed") || 55), pz = null;
+    while (!(pz = X.generate(n, n, "easy", seed))) seed += 7919;
+    const P = { w: n, h: n, dots: pz.dots }, D = P.dots.length, sol = pz.solution;
+    const col = X.colourise({ w: n, h: n, dots: P.dots, solution: sol }, TH.species.length);
+    // mid-play: every monster finished except a few (the ones whose eyes sit lowest right), which have grown a little
+    const order = [...Array(D).keys()].sort((a, b) => (P.dots[b].x + P.dots[b].y) - (P.dots[a].x + P.dots[a].y));
+    const growing = new Set(order.slice(0, +(q.get("grow") || 3)));
+    const BW = 420, FR = 17, B = 3, fw = BW + 2 * B + 2 * FR, cs = BW / n, ox = FR + B, oy = FR + B;
+    const cells = Array.from({ length: D }, () => []);
+    for (let k = 0; k < n * n; k++) {
+      const d = sol[k], core = X.core(P, d).includes(k);
+      if (!growing.has(d) || core) cells[d].push([k % n, Math.floor(k / n)]);
+    }
+    let grid = "";
+    for (let i = 1; i < n; i++) grid += `M${ox + i * cs} ${oy}V${oy + BW}M${ox} ${oy + i * cs}H${ox + BW}`;
+    const boxes = P.dots.map((dt) => TH.faceBox(dt, cs, ox, oy));
+    let bodies = "", over = "";
+    for (let d = 0; d < D; d++) {
+      const full = !growing.has(d), r = TH.creature(TH.species[col[d] % TH.species.length], cells[d], P.dots[d], cs, ox, oy, full, boxes.filter((_, j) => j !== d), { hide: full, face: true, id: `cb${d}` });
+      bodies += r.body; over += r.over;
+    }
+    const nest = (s) => s.replace(/^<svg /, `<svg x="0" y="0" overflow="visible" `);
+    el.innerHTML = nest(TH.room.frame(fw, FR)) +
+      `<rect x="${FR + B / 2}" y="${FR + B / 2}" width="${BW + B}" height="${BW + B}" rx="6" fill="${GROUND}" stroke="${TH.outline}" stroke-width="${B}"/>` +
+      `<path d="${grid}" stroke="${GRID}" stroke-width="1.2" fill="none"/>${bodies}${over}` + nest(TH.room.frameOver(fw, FR));
+    const bb = el.getBBox(), m = 2, x0 = Math.min(0, bb.x) - m, y0 = Math.min(0, bb.y) - m;
+    const x1 = Math.max(fw, bb.x + bb.width) + m, y1 = Math.max(fw, bb.y + bb.height) + m;
+    el.setAttribute("viewBox", `${x0} ${y0} ${x1 - x0} ${y1 - y0}`);
+  }
+  setTimeout(() => { document.title = "ready"; }, 300);
+})();
+</script>
+</body>
+</html>

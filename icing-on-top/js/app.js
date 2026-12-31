@@ -40,6 +40,11 @@
     for (const k in store.next) { const p = store.next[k]; if (!ICING.valid(p) || k !== `${p.size}-${p.diff}`) delete store.next[k]; }
     for (const k in store.bestTimes) if (!(store.bestTimes[k] > 0)) delete store.bestTimes[k];
     for (const k in store.stats) { const s = store.stats[k]; if (!obj(s)) { delete store.stats[k]; continue; } s.solved = s.solved | 0; }
+    // cakes: every flavour finished at least once (flavour ids), for the museum café's cake cabinet. A finished cake
+    // still in the save counts too, so cakes made before this list (2026-12-31) are not lost.
+    const ids = ICING.FLAVOUR_IDS || [];
+    store.cakes = Array.isArray(store.cakes) ? store.cakes.filter((id, i, a) => ids.includes(id) && a.indexOf(id) === i) : [];
+    for (const k in store.games) { const g = store.games[k]; if (g.solved && ids.includes(g.puzzle.fl) && !store.cakes.includes(g.puzzle.fl)) store.cakes.push(g.puzzle.fl); }
   }
   const keyOf = () => `${store.size}-${store.diff}`;
   const newSeed = () => (Math.random() * 2 ** 32) >>> 0;
@@ -330,6 +335,7 @@
     if (game.t > 0 && !(was <= game.t)) store.bestTimes[game.key] = game.t;
     clock.best = store.bestTimes[game.key] || null;
     delete store.prev[game.key];
+    if (!store.cakes.includes(P().fl)) store.cakes.push(P().fl);   // this flavour's cake joins the museum café's cabinet
     persist(); updateStatus();
   }
   function stopShow() {

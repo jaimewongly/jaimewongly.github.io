@@ -46,7 +46,7 @@ T = {
   "sunny-stacks":    (142, 'lay("sun", "tile")', (38, 84), (40, 81)),
   "mole-pop":        (92,  'lay("clover", "sprout", "flower")', {"w": "#c9e1ab", "i": "#b4d391"}, (45, 80)),
   "fours-company":   (30,  'lay("four", "heart")', (82, 85), (75, 82)),   # Four's Company: its orange category banner and gold tiles
-  "galaxies":        (356, 'lay("imp", "swirl")', (64, 88), (58, 85)),
+  "galaxies":        (232, '[["smoon", 36, 38, -10, 1.05], ["cross", 102, 32, 0, .85], ["sstar", 100, 100, 12, .8], ["cross", 34, 104, 0, .8], ["dot", 68, 70, 0, .8]]', (50, 80), (40, 82)),   # Lantern Graveyard (2026-12-31): the churchyard's night-sky blue, washed light (its dark neighbours rule out a navy wall), with moons, stars and grave crosses
   "patchwork-sums": (157, 'lay("cup", "flower")', {"w": "#568c77", "i": "#7fae98", "T": 140, "dark": 1}, (34, 80)),   # Teatime Sums glow-up 13: the tea shop's jade teacup wallpaper (dark: the board is cream)
   "little-pinball": (8,   'lay("star", "marble")', (70, 88), (60, 85)),   # its red-and-cream cabinet
   "parcel-post": (28,  'lay("stamp", "bow")', (58, 81), (56, 80)),   # kraft-paper caramel

@@ -14,6 +14,8 @@
   const obj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
   if (!obj(S)) S = {};
   S.settings = Object.assign({ size: 7, diff: 'easy', marks: true, sound: true, seenHow: false }, obj(S.settings) ? S.settings : {});
+  // the look (house rule "Theme toggles"): the festival on a first visit, then whichever was picked last
+  if (S.settings.theme !== 'manor') S.settings.theme = 'festival';
   if (!SIZES.includes(S.settings.size)) S.settings.size = 7;
   if (!DIFFS.includes(S.settings.diff)) S.settings.diff = 'easy';
   for (const k of ['best', 'games', 'endless']) if (!obj(S[k])) S[k] = {};   // endless: puzzles solved, per board
@@ -78,7 +80,7 @@
   function start(fresh) {
     // any win still playing out (timers, card, rising sky lanterns, fireworks) stops with the old board
     closeWin(); SND.stopWin();
-    $('sky').innerHTML = ''; $('fx').innerHTML = '';
+    $('sky').innerHTML = ''; $('fx').innerHTML = ''; $('room').classList.remove('glow');
     const b = base();
     key = 'endless-' + b;
     let g = S.games[key];
@@ -135,10 +137,29 @@
     }
     const vw = Math.min(W, big ? 880 : 640) - 16;
     const top = $('wrap').getBoundingClientRect().top + window.scrollY;
-    const room = window.innerHeight - top - (big ? 120 : 92);   // leave room for the buttons below
+    // (the manor's room under the board gets a strip of its own on an iPad; on phones it takes what is left)
+    const room = window.innerHeight - top - (big ? 120 : 92) - (big && Art.theme === 'manor' ? 150 : 0);   // leave room for the buttons below
     const bw = Math.max(260, Math.min(big ? 820 : 600, vw, Math.max(room, Math.min(vw, 340))));
     document.documentElement.style.setProperty('--bw', Math.floor(bw) + 'px');
+    drawRoom();
     return bw / (S.settings.size + 2 * LanternBoard.PAD);
+  }
+  /* Lantern Manor's room (js/manor.js): fixed to the bottom of the screen in the space left under the game */
+  let roomKey = '';
+  function drawRoom() {
+    const el = $('room');
+    if (Art.theme !== 'manor') { el.classList.remove('fits'); roomKey = ''; return; }
+    const W = document.documentElement.clientWidth, H = window.innerHeight;
+    const free = H - $('app').getBoundingClientRect().bottom + 14;
+    const h = Math.round(Math.min(TABLET.matches ? 210 : 170, free));
+    if (h < 100 || SIDEWAYS.matches) { el.classList.remove('fits'); roomKey = ''; return; }   // too little room for it: the plain wall
+    el.classList.add('fits');
+    const k = W + 'x' + h;
+    if (k === roomKey) return;
+    roomKey = k;
+    el.style.height = h + 'px';
+    el.setAttribute('viewBox', `0 0 ${W} ${h}`);
+    el.innerHTML = MANOR.room(W, h);
   }
   let rsz;
   window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { const px = layout(); if (board) board.setPx(px); }, 120); });
@@ -425,6 +446,7 @@
     SND.buzz('medium', 0.05);   // solved (just after the last lantern's tick)
     board.marks = true;
     const lampSq = p.whites.filter((i) => board.lamps[i]);
+    if (Art.theme === 'manor') return manorWin(last, lampSq, dist, card);   // the spooky look has its own show (same tap-to-skip)
     lampSq.forEach((i) => board.sq[i].classList.add('ember'));
     // the board goes back to dusk so the lanterns glow; lanterns beam
     const toDusk = () => { board.joy = true; board.dusk = true; board.lampState = []; board.update(null, { instant: true }); };
@@ -513,6 +535,108 @@
     later(lastBurst + 1050, card);
   }
 
+  /* Lantern Manor's win, one continuous build: the last candle catches, light rolls room by room across the board
+     in one wave (every candle flaring as it passes, each ghost drifting up off its square), the room's windows glow
+     gold and the mantel candles light, then a few ghosts float out through the moon window one by one, the last
+     one waving from the sill before it slips out; then the card. Tap to skip, like the festival's. */
+  function manorWin(last, lampSq, dist, card) {
+    const n = p.n, roomEl = $('room');
+    const allLit = () => { board.svg.classList.remove('mwin'); board.joy = true; board.lampState = []; board.update(null, { instant: true }); roomEl.classList.add('glow'); };
+    if (reduced) { allLit(); later(500, card); return; }
+    armSkip(() => {
+      winTimers.forEach(clearTimeout); winTimers = [];
+      $('sky').innerHTML = ''; $('fx').innerHTML = '';
+      board.svg.querySelectorAll('.flares').forEach((g) => g.remove());
+      allLit(); SND.chime(0); card();
+    });
+    const STEP = 60, svgEl = (t, c) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); if (c) e.setAttribute('class', c); return e; };
+    const fl = svgEl('g', 'flares'); board.svg.insertBefore(fl, board.svg.querySelector('.lamps'));
+    const at = (i) => [i % n + 0.5, ((i / n) | 0) + 0.5];
+    const flare = (i, big) => {
+      const [x, y] = at(i), ring = svgEl('circle', 'flarering' + (big ? ' big' : ''));
+      ring.setAttribute('cx', x); ring.setAttribute('cy', y); ring.setAttribute('r', 0.62);
+      fl.appendChild(ring); setTimeout(() => ring.remove(), 900);
+      board.lampEl[i].innerHTML = `<g class="inner">${Art.lantern('joy', { sw: board.sw })}</g>`;
+      board.lampState[i] = 'joy';
+      const lg = board.lampEl[i]; lg.classList.remove('pop', 'catch'); lg.getBoundingClientRect(); lg.classList.add('catch');
+    };
+    // 1. the last candle catches
+    flare(last, true); SND.chime(0.02);
+    // 2. the wave: every square brightens as it passes (CSS, timed by --wd), candles flare, ghosts drift up
+    let maxD = 0;
+    for (const i of p.whites) { const d = dist(i); maxD = Math.max(maxD, d); board.sq[i].style.setProperty('--wd', d.toFixed(2)); }
+    const W0 = 260;
+    later(W0, () => board.svg.classList.add('mwin'));
+    lampSq.forEach((i) => { if (i !== last) later(W0 + dist(i) * STEP + 80, () => flare(i, false)); });
+    for (let k = 0; k < 8; k++) later(W0 + (k / 8) * maxD * STEP, () => SND.spark(k + 1));
+    // the ghosts that will leave by the window: up to six, spread across the board, floating up as the light reaches them
+    const haunt = p.whites.filter((i) => !board.lamps[i] && board.sq[i].classList.contains('haunt'));
+    const want = Math.min(6, haunt.length), pick = [];
+    const byD = haunt.slice().sort((a, b) => dist(a) - dist(b));
+    for (let k = 0; k < want; k++) pick.push(byD[Math.round((k + 0.5) * byD.length / want - 0.5)]);
+    const cell = board.centre(0).cell, gs = Math.max(30, Math.min(58, cell * 0.95));
+    const sb = board.svg.getBoundingClientRect();
+    const ghosts = pick.map((i) => {
+      board.sq[i].classList.add('fsrc');
+      const c = board.centre(i), d = document.createElement('div');
+      d.className = 'mghost'; d.style.width = gs + 'px'; d.style.height = gs * 1.1 + 'px'; d.style.opacity = '0';
+      d.innerHTML = `<svg viewBox="-16 -24 32 34"><g class="bob">${MANOR.paleGhost()}</g></svg>`;
+      return { i, d, x: sb.left + c.x - gs / 2, y: sb.top + c.y - gs * 0.62 };
+    });
+    ghosts.forEach((g) => later(W0 + dist(g.i) * STEP + 140, () => {
+      $('sky').appendChild(g.d);
+      g.hx = g.x + (Math.random() * 2 - 1) * cell * 0.2; g.hy = g.y - cell * 0.45;
+      g.d.animate([{ transform: `translate(${g.x}px, ${g.y}px) scale(.6)`, opacity: 0 }, { transform: `translate(${g.hx}px, ${g.hy}px) scale(1)`, opacity: 1 }],
+        { duration: 700, easing: 'ease-out', fill: 'forwards' });
+    }));
+    // 3. the windows glow gold, the mantel candles light
+    const waveEnd = W0 + maxD * STEP + 820;
+    later(waveEnd, () => { roomEl.classList.add('glow'); SND.chime(0); SND.buzz('medium'); });
+    // 4. out through the moon window, one by one; the last one waves from the sill
+    const GAP = 430, FLY = 1350, WAVE = 1500, OUT = 650;
+    const target = () => {
+      const w = roomEl.classList.contains('fits') && roomEl.querySelector('#mwin'), sill = w && roomEl.querySelector('#msill');
+      if (w) { const a = w.getBoundingClientRect(), b = sill.getBoundingClientRect(); return { x: a.left + a.width / 2, y: a.top + a.height * 0.55, sx: a.left + a.width / 2, sy: b.top, k: Math.max(0.42, Math.min(0.85, a.height * 0.5 / (gs * 1.1))) }; }
+      return { x: window.innerWidth / 2, y: -gs * 1.5, sx: window.innerWidth / 2, sy: gs * 1.6, k: 0.8 };   // no room on screen: up and away
+    };
+    const t0 = waveEnd + 450;
+    // nearest the window go first, so they don't cross each other
+    ghosts.sort((a, b) => b.y - a.y);
+    ghosts.forEach((g, k) => later(t0 + k * GAP, () => {
+      const T = target(), lastOne = k === ghosts.length - 1, gw = gs, gh = gs * 1.1;
+      g.d.style.opacity = '1'; g.d.getAnimations().forEach((a) => a.cancel());
+      const x0 = g.hx, y0 = g.hy, mx = (x0 + T.x) / 2 + (x0 < T.x ? -30 : 30), my = Math.min(y0, T.y) - 40;
+      SND.spark(4 + (k % 5));
+      if (!lastOne) {
+        g.d.animate([
+          { transform: `translate(${x0}px, ${y0}px) scale(1)`, opacity: 1 },
+          { transform: `translate(${mx - gw / 2 + gw / 2}px, ${my}px) scale(.9)`, opacity: 1, offset: 0.45 },
+          { transform: `translate(${T.x - gw / 2}px, ${T.y - gh / 2}px) scale(${T.k})`, opacity: 1, offset: 0.85 },
+          { transform: `translate(${T.x - gw / 2}px, ${T.y - gh / 2 - 6}px) scale(${T.k * 0.5})`, opacity: 0 },
+        ], { duration: FLY, easing: 'ease-in-out', fill: 'forwards' });
+        later(FLY + 60, () => g.d.remove());
+        return;
+      }
+      // the last one lands on the sill, waves, then slips out after the others
+      const sx = T.sx - gw / 2, sy = T.sy - gh * (0.5 + T.k * 0.5) + gh * (1 - T.k) * 0;
+      const land = g.d.animate([
+        { transform: `translate(${x0}px, ${y0}px) scale(1)` },
+        { transform: `translate(${mx}px, ${my}px) scale(.9)`, offset: 0.45 },
+        { transform: `translate(${sx}px, ${sy}px) scale(${T.k})` },
+      ], { duration: FLY, easing: 'ease-in-out', fill: 'forwards' });
+      land.onfinish = () => { g.d.classList.add('waving'); };
+      later(FLY + WAVE, () => {
+        g.d.classList.remove('waving');
+        g.d.animate([
+          { transform: `translate(${sx}px, ${sy}px) scale(${T.k})`, opacity: 1 },
+          { transform: `translate(${T.x - gw / 2}px, ${T.y - gh / 2 - 10}px) scale(${T.k * 0.5})`, opacity: 0 },
+        ], { duration: OUT, easing: 'ease-in', fill: 'forwards' });
+      });
+      later(FLY + WAVE + OUT + 250, () => { g.d.remove(); SND.chime(0); card(); });
+    }));
+    if (!ghosts.length) later(waveEnd + 1400, card);
+  }
+
   /* tap-to-skip: the first pointerdown or key during the show finishes it; the click that follows is swallowed */
   // The house 1.2 s grace first (the lantern that finished it never skips the show), then the "Tap to skip" chip.
   let skipOff = null;
@@ -598,6 +722,7 @@
 
   function showWin(ms, isBest, prevBest) {
     $('winLantern').innerHTML = Art.lantern('joy', { sw: 0.05 });
+    $('winTitle').textContent = Art.theme === 'manor' ? 'The manor is lit!' : 'The festival is lit!';
     $('winInfo').textContent = `${p.n}×${p.n} · ${DIFF_NAME[S.settings.diff]} · Endless ${S.endless[base()]} · ${fmt(ms)}${game.hints ? ' · ' + game.hints + (game.hints === 1 ? ' hint' : ' hints') : ''}`;
     HOUSE_CLOCK.bestLine($('winBest'), ms / 1000, prevBest ? prevBest / 1000 : null);   // the house "New best time!" line, only on a real new best (prevBest: ms, before this win)
     disarmSkip();
@@ -631,19 +756,53 @@
   $('helpBtn').addEventListener('click', openHow);
   $('setHow').addEventListener('click', () => { closeSettings(); openHow(); });
 
+  /* ---------- the look: Lantern Festival (default) or Lantern Manor (house rule "Theme toggles") ---------- */
+  const LOOK = {
+    festival: { name: 'Lantern Festival', tag: 'a Light Up logic puzzle', tip: 'Tap to hang a lantern · long-press or right-click for a “no lantern” dot', bar: '#37345e' },
+    manor: { name: 'Lantern Manor', tag: 'a haunted Light Up puzzle', tip: 'Tap to light a candle · long-press or right-click for a “no candle” dot', bar: '#1a2e36' },
+  };
+  function applyTheme(t) {
+    const L = LOOK[t];
+    Art.theme = t;
+    document.body.dataset.theme = t;
+    document.querySelector('.hf-name').textContent = L.name;
+    document.querySelector('.hf-tag').textContent = L.tag;
+    document.title = L.name;
+    const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', L.bar);
+    const tipEl = $('tip'); tipEl.dataset.base = L.tip; if (!tipEl.classList.contains('on')) tipEl.textContent = L.tip;
+    $('board').setAttribute('aria-label', t === 'manor' ? 'Puzzle board. Arrow keys move, Space lights a candle, D puts a dot.' : 'Puzzle board. Arrow keys move, Space hangs a lantern, D puts a dot.');
+    $('themes').querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.theme === t)));
+    decorate();
+  }
+  $('themes').querySelector('[data-theme="festival"]').innerHTML = MANOR.iconFestival();
+  $('themes').querySelector('[data-theme="manor"]').innerHTML = MANOR.iconManor();
+  $('themes').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b || b.dataset.theme === S.settings.theme) return;
+    // switching keeps the puzzle: only the art changes (a win still playing jumps to its end first)
+    if (skipOff) { winTimers.forEach(clearTimeout); winTimers = []; disarmSkip(); $('sky').innerHTML = ''; $('fx').innerHTML = ''; if (game && game.solved) showWin(game.ms, false, S.best[key]); }
+    S.settings.theme = b.dataset.theme; save();
+    applyTheme(S.settings.theme);
+    if (board) {
+      board.build();
+      if (game && game.solved) { board.joy = true; board.marks = true; board.lampState = []; board.update(null, { instant: true }); if (Art.theme === 'manor') $('room').classList.add('glow'); }
+    }
+    const px = layout(); if (board) board.setPx(px);
+  });
+
   /* ---------- decorations ---------- */
   function decorate() {
     $('logo').innerHTML = Art.lantern('lit', { sw: 0.055, glow: false });
     const w = Math.max(document.documentElement.clientWidth, 320), L = $('lights');
+    if (Art.theme === 'manor') { L.setAttribute('viewBox', `0 0 ${w} 44`); L.innerHTML = MANOR.cornice(w); drawRoom(); return; }
     L.setAttribute('viewBox', `0 0 ${w} 44`);
     L.innerHTML = Art.lightString(-10, 2, w + 10, 2, { sag: 6, gap: 26, r: 3.2, lanterns: 4 });
     L.querySelectorAll('.bk').forEach((c, k) => { c.classList.add('bulb'); c.style.animationDelay = (k * 0.74 % 2.8).toFixed(2) + 's'; });
   }
   window.addEventListener('resize', decorate);
 
-  decorate();
+  applyTheme(S.settings.theme);
   // for the test robot, on this computer only: hang every lantern in its place so the win show plays
-  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__lanterns = { solveIt() { const A = answer(); if (!A || !game || game.solved) return false; p.whites.forEach((j) => setState(j, A[j] === 1 ? 1 : 0)); refresh(); win(); return true; } };
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__lanterns = { solveIt() { const A = answer(); if (!A || !game || game.solved) return false; p.whites.forEach((j) => setState(j, A[j] === 1 ? 1 : 0)); lastPlaced = p.whites.find((j) => A[j] === 1 && j >= (p.n * p.n) / 2) ?? lastPlaced; board.update(lastPlaced); refresh(); win(); return true; } };
 
   start(false);
   if (!S.settings.seenHow) openHow();

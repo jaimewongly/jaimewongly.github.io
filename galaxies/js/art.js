@@ -213,7 +213,7 @@ window.THEMES = (() => {
     fluffytail(g, c, th, body) { return LOW.tail(g, c, th, body, "fluff"); },
   };
 
-  // ---------- hides (clipped inside the body, in the body's own deeper tone; put on at the win) ----------
+  // ---------- hides (clipped inside the body, in the body's own deeper tone; on every finished monster) ----------
   function texPoints(g, dot, offs) {
     const u = g.cs, fx = g.ox + dot.x / 2 * u, fy = g.oy + dot.y / 2 * u, pts = [];
     for (const k of g.set) { const [x, y] = k.split(",").map(Number);
@@ -335,17 +335,17 @@ window.THEMES = (() => {
     if (k === "feet") return [[b.x0, b.y + .01 * u, b.x1, b.y + .14 * u]];
     return [[b.x1 + .01 * u, b.y - .5 * u, b.x1 + .24 * u, b.y]]; }
   const allowed = (n) => n <= 1 ? 1 : n <= 3 ? 2 : n <= 5 ? 3 : 4;
-  // One monster: its body (one outline round its squares, a hide clipped inside it at the win) and its features
+  // One monster: its body (one outline round its squares, a hide clipped inside it once finished) and its features
   // (`over`, drawn after every body). full: finished (its own colour, all the features that fit, its own mouth);
   // otherwise growing (the light tint, just the top feature). Features never land on another monster's face (avoid).
-  // o: { hide, id (unique clip id), face (also draw the whole face inside the body: pictures only) }
+  // o: { hide, pop (ms into the hide's win re-pop, else -1), id (unique clip id), face (also draw the whole face: pictures only) }
   function creature(th, sp, cells, dot, cs, ox, oy, full, avoid, o = {}) {
     if (!cells.length) return { body: "", over: "" };
     const O = th.O, g = geom(cells, cs, ox, oy), body = full ? sp.fill : sp.light;
     const path = shapePath(cells, cs, ox, oy, { r: sp.r * cs / 48, top: "flat", bottom: sp.hem || "flat" });
     const c = full ? sp : Object.assign({}, sp, { deep: sp.fill });
     let s = `<path d="${path}" fill="${body}"/>`, over = "";
-    if (o.hide && sp.tex) s += `<clipPath id="${o.id}"><path d="${path}"/></clipPath><g clip-path="url(#${o.id})">${TEX[sp.tex](g, dot, c, th)}</g>`;
+    if (o.hide && sp.tex) s += `<clipPath id="${o.id}"><path d="${path}"/></clipPath><g clip-path="url(#${o.id})"${o.pop >= 0 ? ` class="hpop" style="animation-delay:-${Math.round(o.pop)}ms"` : ""}>${TEX[sp.tex](g, dot, c, th)}</g>`;
     s += `<path d="${path}" fill="none" stroke="${O}" stroke-width="${f(2.3 * cs / 48)}" stroke-linejoin="round"/>`;
     const want = full ? allowed(g.n) : 1, chosen = [];
     for (const k of sp.feats) { if (chosen.length >= want) break; if (!(avoid || []).some(r => fbox(k, g).some(b => hit(b, r)))) chosen.push(k); }
