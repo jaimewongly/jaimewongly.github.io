@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   const KEY = (new URLSearchParams(location.search).get("room") || "").toUpperCase();
-  if (!"ABC".includes(KEY) || !KEY) return;
+  if (!KEY) return;
   const TALL = 46, TOP = -TALL, BASE = 67;   // the wall runs from TOP to the skirting at BASE
   const OL = ART.OL, C = ART.C;
   const r1 = (v) => Math.round(v * 10) / 10;
@@ -23,8 +23,20 @@
     C: { wall: "#e7b2a3", wallDeep: "#d99d8e", motif: "#f6e6cf", bud: "#f6e6cf", dot: "#e4b452", dado: 40, panel: "#9cbf98", panelLine: "#f4e7cf",
       rug: "#9cc095", rugDeep: "#6a956a", rugBand: "#7fa77a", rugLine: "#f4e7cf", rugAccent: "#e39a88", rugGold: "#e4b452", rugShape: "rect",
       curtain: "#7fa98a", curtainDeep: "#668f72", door: "C", win: "C", art: "C", lamp: "C" },
+    // round 2: magazine palettes on B's pieces
+    D: {"wall": "#c9a24a", "motif": "#6f7a3a", "bud": "#f1e2c0", "dot": "#f1e2c0", "panel": "#6f7a45", "panelLine": "#e9dcbc", "rug": "#b8613b", "rugDeep": "#8f4528", "rugBand": "#9e4f2e", "rugLine": "#f1e2c0", "rugAccent": "#c9a24a", "curtain": "#efe3c8", "curtainDeep": "#d8c6a2", "doorCol": "#34475a", "doorDeep": "#2b3b4b", "cushion": "#8a9455", "cushionDeep": "#6f7a45", "floor": "#c99a62", "floorDeep": "#b4864f", "page": "#ece2cd", "pageMotif": "#d9cbb0", "name": "Olive & Ochre", "dado": 32, "rugGold": "#eab85a", "rugShape": "rect", "door": "B", "win": "B", "art": "B", "lamp": "B", "pattern": "posy", "accent": "#d9c98a", "accentLedge": "#9a8540", "accentText": "#4a3f1c"},
+    E: {"wall": "#34475a", "motif": "#c9a24a", "bud": "#efe3c8", "dot": "#c9a24a", "panel": "#efe3c8", "panelLine": "#c9ad7e", "rug": "#b8613b", "rugDeep": "#8a4428", "rugBand": "#34475a", "rugLine": "#efe3c8", "rugAccent": "#d9a441", "curtain": "#b8613b", "curtainDeep": "#96492b", "doorCol": "#efe3c8", "doorDeep": "#e0cfab", "cushion": "#d9a441", "cushionDeep": "#b8862f", "floor": "#c08a55", "floorDeep": "#a97845", "page": "#e6dccb", "pageMotif": "#d3c5ab", "name": "Navy & Rust", "dado": 32, "rugGold": "#eab85a", "rugShape": "rect", "door": "B", "win": "B", "art": "B", "lamp": "B", "pattern": "posy", "accent": "#b9c6d6", "accentLedge": "#5d7088", "accentText": "#24384d"},
+    F: {"wall": "#3f5e4a", "motif": "#9cb88a", "bud": "#f1e6cc", "dot": "#d6a44a", "panel": "#efe3c8", "panelLine": "#c9ad7e", "rug": "#d6a44a", "rugDeep": "#3f5e4a", "rugBand": "#3f5e4a", "rugLine": "#f1e6cc", "rugAccent": "#c26a45", "curtain": "#efe3c8", "curtainDeep": "#d8c6a2", "doorCol": "#f1e6cc", "doorDeep": "#e0d2b0", "cushion": "#c26a45", "cushionDeep": "#a35535", "floor": "#c99a62", "floorDeep": "#b4864f", "page": "#e9e4d2", "pageMotif": "#cfd6bd", "name": "Forest & Cream", "dado": 32, "rugGold": "#eab85a", "rugShape": "rect", "door": "B", "win": "B", "art": "B", "lamp": "B", "pattern": "posy", "accent": "#b9cfae", "accentLedge": "#5f8a5f", "accentText": "#2a4430"},
+    G: {"wall": "#d7a73f", "motif": "#8a5a32", "bud": "#f3e5c4", "dot": "#f3e5c4", "panel": "#7a5236", "panelLine": "#a87a52", "rug": "#4a5d70", "rugDeep": "#2f3f50", "rugBand": "#2f3f50", "rugLine": "#f1e2c0", "rugAccent": "#d7a73f", "curtain": "#f1e2c0", "curtainDeep": "#d8c6a2", "doorCol": "#7a5236", "doorDeep": "#6a4630", "cushion": "#3f5e4a", "cushionDeep": "#2f4a3a", "floor": "#c99a62", "floorDeep": "#b4864f", "page": "#efe3c6", "pageMotif": "#e0cfa3", "name": "Walnut & Mustard", "dado": 32, "rugGold": "#eab85a", "rugShape": "rect", "door": "B", "win": "B", "art": "B", "lamp": "B", "pattern": "posy", "accent": "#e8c779", "accentLedge": "#a87d2c", "accentText": "#4a3510"},
+    H: {"wall": "#c4704d", "motif": "#f0d9bd", "bud": "#2f3f50", "dot": "#f0d9bd", "panel": "#2f3f50", "panelLine": "#7d8a99", "rug": "#34475a", "rugDeep": "#263545", "rugBand": "#c4704d", "rugLine": "#f0e2c6", "rugAccent": "#d9a441", "curtain": "#34475a", "curtainDeep": "#263545", "doorCol": "#f0e2c6", "doorDeep": "#ddcba8", "cushion": "#d9a441", "cushionDeep": "#b8862f", "floor": "#c08a55", "floorDeep": "#a97845", "page": "#eedccb", "pageMotif": "#dfc6b0", "name": "Ink & Terracotta", "dado": 32, "rugGold": "#eab85a", "rugShape": "rect", "door": "B", "win": "B", "art": "B", "lamp": "B", "pattern": "posy", "accent": "#e9b69c", "accentLedge": "#b0603f", "accentText": "#4a2414"},
+    I: {"wall": "#5b3d4f", "motif": "#c9a24a", "bud": "#efe3c8", "dot": "#c9a24a", "panel": "#efe3c8", "panelLine": "#c9ad7e", "rug": "#d0a046", "rugDeep": "#8a6a2f", "rugBand": "#5b3d4f", "rugLine": "#efe3c8", "rugAccent": "#7f9a6a", "curtain": "#d0a046", "curtainDeep": "#b0852f", "doorCol": "#7f9a6a", "doorDeep": "#6a8558", "cushion": "#7f9a6a", "cushionDeep": "#66804f", "floor": "#c99a62", "floorDeep": "#b4864f", "page": "#ebe2d6", "pageMotif": "#dacdbf", "name": "Aubergine & Ochre", "dado": 32, "rugGold": "#eab85a", "rugShape": "rect", "door": "B", "win": "B", "art": "B", "lamp": "B", "pattern": "posy", "accent": "#d9c08a", "accentLedge": "#8a6a2f", "accentText": "#3e2c10"},
+    J: {"wall": "#2f6466", "motif": "#e4b452", "bud": "#f1e6cc", "dot": "#e4b452", "panel": "#e9dcbf", "panelLine": "#c9ad7e", "rug": "#b8613b", "rugDeep": "#8a4428", "rugBand": "#2f6466", "rugLine": "#f1e6cc", "rugAccent": "#e4b452", "curtain": "#d9a441", "curtainDeep": "#b8862f", "doorCol": "#f1e6cc", "doorDeep": "#e0d2b0", "cushion": "#b8613b", "cushionDeep": "#96492b", "floor": "#c99a62", "floorDeep": "#b4864f", "page": "#e3e6dc", "pageMotif": "#cdd5c6", "name": "Teal & Brass", "dado": 32, "rugGold": "#eab85a", "rugShape": "rect", "door": "B", "win": "B", "art": "B", "lamp": "B", "pattern": "posy", "accent": "#a9cdc6", "accentLedge": "#3f7f7a", "accentText": "#173c3a"},
+    K: {"wall": "#efd59b", "motif": "#7f8a4a", "bud": "#c26a45", "dot": "#c26a45", "panel": "#7f8a4a", "panelLine": "#efe3c8", "rug": "#c9764f", "rugDeep": "#9e5236", "rugBand": "#7f8a4a", "rugLine": "#f4e3c3", "rugAccent": "#efd59b", "curtain": "#7f8a4a", "curtainDeep": "#67713a", "doorCol": "#34475a", "doorDeep": "#2b3b4b", "cushion": "#e4b452", "cushionDeep": "#c4952f", "floor": "#d8a466", "floorDeep": "#c9945a", "page": "#f1e8d2", "pageMotif": "#e3d6b3", "name": "Butter & Olive", "dado": 32, "rugGold": "#eab85a", "rugShape": "rect", "door": "B", "win": "B", "art": "B", "lamp": "B", "pattern": "posy", "accent": "#cdd39a", "accentLedge": "#7f8a4a", "accentText": "#3a4018"},
+    L: {"wall": "#e9dcc0", "motif": "#b8613b", "bud": "#3f5e4a", "dot": "#b8613b", "panel": "#a9573a", "panelLine": "#e9dcc0", "rug": "#3f5e4a", "rugDeep": "#2c4636", "rugBand": "#a9573a", "rugLine": "#efe3c8", "rugAccent": "#d9a441", "curtain": "#b8613b", "curtainDeep": "#96492b", "doorCol": "#3f5e4a", "doorDeep": "#2f4a3a", "cushion": "#d9a441", "cushionDeep": "#b8862f", "floor": "#c99a62", "floorDeep": "#b4864f", "page": "#e2d7c3", "pageMotif": "#d1c3aa", "name": "Rust & Linen", "dado": 32, "rugGold": "#eab85a", "rugShape": "rect", "door": "B", "win": "B", "art": "B", "lamp": "B", "pattern": "posy", "accent": "#e3b49a", "accentLedge": "#a9573a", "accentText": "#4a2414"},
+    M: {"wall": "#45474d", "motif": "#d9a441", "bud": "#efe3c8", "dot": "#d9a441", "panel": "#d9a441", "panelLine": "#f1e2c0", "rug": "#e0b04f", "rugDeep": "#45474d", "rugBand": "#45474d", "rugLine": "#f1e2c0", "rugAccent": "#b8613b", "curtain": "#efe3c8", "curtainDeep": "#d8c6a2", "doorCol": "#b8613b", "doorDeep": "#96492b", "cushion": "#b8613b", "cushionDeep": "#96492b", "floor": "#c08a55", "floorDeep": "#a97845", "page": "#e5e1d8", "pageMotif": "#d3cec2", "name": "Charcoal & Saffron", "dado": 32, "rugGold": "#eab85a", "rugShape": "rect", "door": "B", "win": "B", "art": "B", "lamp": "B", "pattern": "posy", "accent": "#ecca7c", "accentLedge": "#a9822f", "accentText": "#3e2e0c"},
   };
   const T = THEMES[KEY];
+  if (!T) return;
   SEAT.H = 440 + TALL;   // the board fits by its new height
   document.addEventListener("DOMContentLoaded", () => { const b = document.getElementById("board"); if (b) b.setAttribute("viewBox", `0 ${TOP} 390 ${440 + TALL}`); });
 
@@ -47,10 +59,10 @@
   function wallpaper(W, bottom) {
     let s = `<rect x="0" y="${TOP}" width="${W}" height="${BASE - TOP}" fill="${T.wall}"/>`;
     const r = rng(KEY.charCodeAt(0) * 13);
-    const sx = KEY === "B" ? 46 : 34, sy = KEY === "B" ? 27 : 21;
+    const posyOn = KEY === "B" || T.pattern === "posy", sx = posyOn ? 46 : 34, sy = posyOn ? 27 : 21;
     for (let row = 0; TOP + 8 + row * sy < bottom - 4; row++) for (let col = -1; col < W / sx + 1; col++) {
       const x = col * sx + (row % 2 ? sx / 2 : 0) + (r() - 0.5) * 3, y = TOP + 10 + row * sy + (r() - 0.5) * 2;
-      if (KEY === "B") s += posy(x, y, 0.8, T.bud, "#f4c65a");
+      if (posyOn) s += posy(x, y, 0.8, T.bud, "#f4c65a");
       else s += sprig(x, y, 0.85, (row + col) % 2 === 0, T.motif, T.bud);
       if ((row * 5 + col * 3) % 4 === 0) s += `<circle cx="${r1(x + sx / 2)}" cy="${r1(y + sy / 2 - 2)}" r="1.5" fill="${T.dot}"/>`;
     }
@@ -89,11 +101,11 @@
       s += `<rect x="${x - w / 2 + 3}" y="${y + h - 9}" width="${w - 6}" height="6" rx="1.5" fill="${C.brass}" stroke="${OL}" stroke-width="1.4"/>`;
     } else if (T.door === "B") {
       // a sage-green door with four glass panes glowing from the kitchen, a panel below and a brass knob
-      s += `<rect x="${x - w / 2}" y="${y}" width="${w}" height="${h}" rx="2" fill="#5f8f86" stroke="${OL}" stroke-width="2.2"/>`;
+      s += `<rect x="${x - w / 2}" y="${y}" width="${w}" height="${h}" rx="2" fill="${T.doorCol || "#5f8f86"}" stroke="${OL}" stroke-width="2.2"/>`;
       s += `<rect x="${x - 19}" y="${y + 7}" width="38" height="40" rx="2" fill="#f7d7ae" stroke="${OL}" stroke-width="1.8"/>`;
-      s += `<path d="M${x} ${y + 7} v40 M${x - 19} ${y + 27} h38" stroke="#5f8f86" stroke-width="3.4"/><path d="M${x} ${y + 7} v40 M${x - 19} ${y + 27} h38" stroke="${OL}" stroke-width="1" opacity="0.5"/>`;
+      s += `<path d="M${x} ${y + 7} v40 M${x - 19} ${y + 27} h38" stroke="${T.doorCol || "#5f8f86"}" stroke-width="3.4"/><path d="M${x} ${y + 7} v40 M${x - 19} ${y + 27} h38" stroke="${OL}" stroke-width="1" opacity="0.5"/>`;
       s += `<path d="M${x - 15} ${y + 15} l5 -5 M${x + 4} ${y + 35} l5 -5" stroke="#fff1cf" stroke-width="1.8" stroke-linecap="round"/>`;
-      s += `<rect x="${x - 18}" y="${y + 55}" width="36" height="${h - 63}" rx="2.5" fill="#55807a" stroke="${OL}" stroke-width="1.6"/>`;
+      s += `<rect x="${x - 18}" y="${y + 55}" width="36" height="${h - 63}" rx="2.5" fill="${T.doorDeep || "#55807a"}" stroke="${OL}" stroke-width="1.6"/>`;
       s += `<circle cx="${x + 18}" cy="${y + 52}" r="3.4" fill="${C.brass}" stroke="${OL}" stroke-width="1.4"/>`;
     } else {
       // a cream door with an arched fanlight, a porthole, a sprig wreath and a brass knob
@@ -319,5 +331,22 @@
     const old = ART.wall(P) + ART.floor(P);
     return wall(P) + floor(P) + s.slice(old.length);
   };
+  if (T.cushion) Object.assign(C, { cushion: T.cushion, cushionDeep: T.cushionDeep, floor: T.floor, floorDeep: T.floorDeep });
+  if (T.page) {
+    const css = document.createElement("style");
+    css.textContent = `:root{--wall:${T.page};--accent:${T.accent};--accent-ledge:${T.accentLedge};--accent-text:${T.accentText}} #board-wrap{background:${T.floor}}`;
+    document.head.appendChild(css);
+    const paint = () => {
+      const svg = document.getElementById("page-wall"); if (!svg) return;
+      const w = innerWidth, h = innerHeight, r = rng(5151);
+      let p = `<rect width="${w}" height="${h}" fill="${T.page}"/>`;
+      for (let row = 0; row * 44 < h + 44; row++) for (let col = 0; col * 52 < w + 52; col++) {
+        const x = col * 52 + (row % 2 ? 26 : 0) + (r() - 0.5) * 8, y = row * 44 + (r() - 0.5) * 6;
+        p += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})">` + posy(0, 0, 0.9, T.pageMotif, T.pageMotif).replace(new RegExp(T.motif, "g"), T.pageMotif) + `</g>`;
+      }
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`); svg.innerHTML = p;
+    };
+    addEventListener("load", () => setTimeout(paint, 0)); addEventListener("resize", () => setTimeout(paint, 0));
+  }
   window.ROOM_MOCK = { KEY, TALL };
 })();
