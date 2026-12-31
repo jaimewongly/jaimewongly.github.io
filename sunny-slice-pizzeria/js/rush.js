@@ -304,13 +304,21 @@ class RushScene extends Phaser.Scene {
     const WL = decorLook('wall'), FL = decorLook('floor');
     // Flat bands, edge to edge (so wide phones have no gaps). The wall, with a tiled wainscot under a rail:
     g.fillStyle(hex(WL.wall)).fillRect(x0, v.y - 10, ww, WALL_Y + 10 - v.y);
+    // (2026-12-31 makeover: the ovens' fires are the room's light: two flat rings of warm light on the wall round each)
+    if (WL.id === 'butter') OVENS.slice(0, this.nOvens).forEach(o => { g.fillStyle(0xf4e5c6).fillEllipse(o.x, o.y - 30, 280, 250); g.fillStyle(0xf8ecd2).fillEllipse(o.x, o.y - 30, 236, 200); });
     g.fillStyle(hex(WL.band)).fillRect(x0, 164, ww, WALL_Y - 164);
-    g.lineStyle(3, hex(WL.tile)).lineBetween(x0, 210, x1, 210);
-    for (let r = 0; r < 2; r++) for (let x = Math.floor(x0 / 96) * 96 + (r ? 48 : 0); x < x1; x += 96) g.lineBetween(x, 167 + r * 45, x, 209 + r * 46);
-    // (on the first, terracotta wall: bricks showing through the plaster here and there, 2026-12-30)
     if (WL.id === 'butter') {
-      const brick = (x, y) => { g.fillStyle(0xd3875f).fillRoundedRect(x, y, 40, 17, 4); g.lineStyle(2.5, 0x93502f).strokeRoundedRect(x, y, 40, 17, 4); };
-      [[14, 128], [58, 128], [470, 128], [1352, 128], [1396, 128], [-70, 128], [1460, 128]].forEach(([x, y]) => brick(x, y));
+      // (2026-12-31 makeover: the first wall is cream plaster over a wainscot of square glazed terracotta tiles,
+      // each with a little glaze glint)
+      const TS = 31.33;
+      g.lineStyle(2.5, hex(WL.tile));
+      for (let y = 165 + TS; y < WALL_Y - 4; y += TS) g.lineBetween(x0, y, x1, y);
+      for (let x = Math.floor(x0 / TS) * TS; x < x1; x += TS) g.lineBetween(x, 165, x, WALL_Y);
+      g.lineStyle(2.5, 0xd88a62);
+      for (let x = Math.floor(x0 / TS) * TS, i = 0; x < x1; x += TS, i++) { const y = 165 + (i % 3) * TS; g.lineBetween(x + 6, y + 7, x + 13, y + 7); }
+    } else {
+      g.lineStyle(3, hex(WL.tile)).lineBetween(x0, 210, x1, 210);
+      for (let r = 0; r < 2; r++) for (let x = Math.floor(x0 / 96) * 96 + (r ? 48 : 0); x < x1; x += 96) g.lineBetween(x, 167 + r * 45, x, 209 + r * 46);
     }
     g.fillStyle(hex(A.woodLight)).fillRect(x0, 154, ww, 11);
     g.lineStyle(3, OLN).lineBetween(x0, 154, x1, 154).lineBetween(x0, 165, x1, 165);
@@ -327,11 +335,17 @@ class RushScene extends Phaser.Scene {
     }
     // the counter along the back wall, for the ovens: a top, and a front with a towel and a cutter hung on it
     g.fillStyle(hex(A.woodLight)).fillRect(COUNTER_X, WALL_Y, x1 - COUNTER_X, 20);
-    g.fillStyle(hex(A.wood)).fillRect(COUNTER_X, WALL_Y + 20, SIDE_X - COUNTER_X, 32);
+    // (2026-12-31 makeover: a wood top over an olive-painted front, with little panels)
+    g.fillStyle(0x7f8c58).fillRect(COUNTER_X, WALL_Y + 20, SIDE_X - COUNTER_X, 32);
+    g.lineStyle(2.5, 0x6a7648);
+    for (let x = COUNTER_X + 14; x + 90 < SIDE_X; x += 104) g.strokeRoundedRect(x, WALL_Y + 26, 90, 20, 4);
     g.lineStyle(3, hex(A.woodDark)).lineBetween(COUNTER_X, WALL_Y + 20, SIDE_X, WALL_Y + 20);
-    // ...and round the corner, the dough counter down the right side: its top, a ledge and a darker front panel
-    g.fillStyle(0xdca36a).fillRect(SIDE_X, WALL_Y + 20, x1 - SIDE_X, bottom - WALL_Y - 20);
-    g.fillStyle(hex(A.wood)).fillRect(SIDE_X - 7, WALL_Y + 52, 7, bottom - WALL_Y - 52);
+    // ...and round the corner, the dough counter down the right side: a top of sage glazed tiles, and an olive front
+    g.fillStyle(0xb7bf94).fillRect(SIDE_X, WALL_Y + 20, x1 - SIDE_X, bottom - WALL_Y - 20);
+    g.lineStyle(2.5, 0xa0a97c);
+    for (let y = WALL_Y + 20 + 62; y < bottom; y += 62) g.lineBetween(SIDE_X, y, x1, y);
+    for (let x = SIDE_X + 62; x < x1; x += 62) g.lineBetween(x, WALL_Y + 22, x, bottom);
+    g.fillStyle(0x7f8c58).fillRect(SIDE_X - 7, WALL_Y + 52, 7, bottom - WALL_Y - 52);
     g.lineStyle(LINE, OLN).lineBetween(x0, WALL_Y, x1, WALL_Y).lineBetween(COUNTER_X, WALL_Y + 52, SIDE_X - 7, WALL_Y + 52)
       .lineBetween(COUNTER_X, WALL_Y, COUNTER_X, WALL_Y + 52).lineBetween(SIDE_X - 7, WALL_Y + 52, SIDE_X - 7, bottom);
     g.lineStyle(3, hex(A.woodDark)).lineBetween(SIDE_X, WALL_Y + 53, SIDE_X, bottom);
@@ -1939,7 +1953,7 @@ class RushScene extends Phaser.Scene {
       const w = ovenWindow(o), unit = w.w / 4;
       w.x += shake;
       const frame = hot ? RED : ready ? GREEN : 0;
-      const glass = !any ? 0x8d6f5e : allBurnt ? 0x5d4a44 : hot ? 0xf9a35f : 0xffcb62;
+      const glass = !any ? 0x5e4034 : allBurnt ? 0x5d4a44 : hot ? 0xf9a35f : 0xffcb62;
       const dark = !any || allBurnt;
       // (the window is a kept picture for each look it has)
       this.shape('win' + o.x, 'win-' + frame + '-' + glass + '-' + dark, { x: -3, y: -3, w: w.w + 6, h: w.h + 6 }, (q, X, Y) => {
