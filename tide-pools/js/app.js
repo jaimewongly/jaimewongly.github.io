@@ -407,11 +407,12 @@
     game.look = kinds.includes(0) ? 0 : kinds[0];
     const s = store.stats[game.key] || (store.stats[game.key] = { solved: 0, par: 0 });
     s.solved++; if (n <= p.par) s.par++;
+    const prevBest = store.bestTimes[game.key] > 0 ? store.bestTimes[game.key] : null;   // for the card's New best time! line
     game.t = clock.stop();
     if (game.t > 0 && !(store.bestTimes[game.key] <= game.t)) store.bestTimes[game.key] = game.t;
     clock.best = store.bestTimes[game.key] || null;
     persist();
-    pending = { n };
+    pending = { n, prev: prevBest };
   }
   function stopShow() {
     if (!show) return;
@@ -455,9 +456,9 @@
   }
   function win() {
     if (!game || !pending) return;
-    const { n } = pending; pending = null;
+    const { n, prev } = pending; pending = null;
     stopShow(); Sfx.stopWin(); tip("");
-    fillWinCard(n);
+    fillWinCard(n, prev);
     const toCard = () => { stopShow(); if (game && game.solved) { finishedLook(); showWinCard(); Sfx.chime(); Sfx.buzz("success"); } };
     if (reduceMotion()) { finishedLook(); setTimeout(toCard, 900); return; }
 
@@ -528,8 +529,9 @@
     document.addEventListener("keydown", skip, true);
   }
   // no stars or par here (2026-12-30, Jaime: more fun to just play and experiment): a plain done check and the count
-  function fillWinCard(n) {
+  function fillWinCard(n, prev) {
     const hints = game.hints | 0;
+    HOUSE_CLOCK.bestLine($("win-best-t"), game.t, prev);
     $("win-thumb").innerHTML = ART.thumb(game.look);
     $("win-info").textContent = `Home in ${n} steps` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : "");
   }
