@@ -386,7 +386,7 @@
     $("winName").innerHTML = name ? `${w.pl.isNew ? "" : "An old favourite: "}<b>${name}</b><br><small>${w.pl.line || "Now growing in the Conservatory"}</small>` : "";
     if (window.FIND_CARD && name && w.pl.r) $("winName").appendChild(FIND_CARD.readButton(() => FIND_CARD.plant(w.pl.r)));   // its plaque, as in the museum (house/js/find-card.js)
     $("winTime").textContent = `${DNAME[diff]} trellis in ${fmt(w.ms)}`;
-    $("winBest").textContent = w.best ? (w.prev ? `A new best! (was ${fmt(w.prev)})` : `Your best on ${DNAME[diff]}`) : `Best on ${DNAME[diff]}: ${fmt(save.best[diff])}`;
+    HOUSE_CLOCK.bestLine($("winBest"), w.ms / 1000, w.prev ? w.prev / 1000 : null);   // the house "New best time!" line, only on a real new best (w.prev: ms, before this win)
     $("win").hidden = false; $("backCard").hidden = true; document.body.classList.remove("admiring"); cardAt = performance.now();
   }
   function hideCard() { $("win").hidden = true; $("backCard").hidden = true; document.body.classList.remove("admiring"); }
