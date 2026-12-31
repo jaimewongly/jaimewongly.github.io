@@ -167,48 +167,228 @@
     s += `</g>` + crow(-40, -101, 0.95);
     return `<g transform="translate(${f(x)} ${f(gy)}) scale(${f(k * 100) / 100})">${s}</g>`;
   }
-  // a little sheet ghost for the scene: round head, wavy hem; asleep (closed eyes) or peeking (dot eyes)
-  function sceneGhost(x, y, k, body, eye, sleep) {
+  // a little sheet ghost for the scene: a round dome head, two nub arms, a soft wavy hem, a shaded side; asleep
+  // (closed-eye smiles and a tiny drawn "z") or peeking (round eyes with a glint); always rosy cheeks and a little smile
+  function sceneGhost(x, y, k, body, eye, sleep, shade) {
     const Q = (pts) => pts.map(([a, b]) => [x + a * k, y + b * k]);
-    let s = shp(sm(Q([[-10, -14], [-4, -21], [4, -21], [10, -14], [11, -2], [12, 8], [8, 6], [4, 9], [0, 6], [-4, 9], [-8, 6], [-12, 8], [-11, -2]]), 0.8), body, 1.8);
-    const ey = y - 11 * k;
-    if (sleep) s += ln(`M${f(x - 6 * k)} ${f(ey - 0.6 * k)}Q${f(x - 3.8 * k)} ${f(ey + 2.2 * k)} ${f(x - 1.6 * k)} ${f(ey - 0.6 * k)}M${f(x + 1.6 * k)} ${f(ey - 0.6 * k)}Q${f(x + 3.8 * k)} ${f(ey + 2.2 * k)} ${f(x + 6 * k)} ${f(ey - 0.6 * k)}`, eye, 1.4 * k);
-    else s += `<ellipse cx="${f(x - 3.6 * k)}" cy="${f(ey)}" rx="${f(1.7 * k)}" ry="${f(2.4 * k)}" fill="${eye}"/><ellipse cx="${f(x + 3.6 * k)}" cy="${f(ey)}" rx="${f(1.7 * k)}" ry="${f(2.4 * k)}" fill="${eye}"/>`;
+    const P2 = (a, b) => `${f(x + a * k)} ${f(y + b * k)}`;
+    shade = shade || C.ghostShade;
+    let s = `<ellipse cx="${f(x + 13 * k)}" cy="${f(y - 7 * k)}" rx="${f(4.2 * k)}" ry="${f(2.6 * k)}" transform="rotate(-30 ${P2(13, -7)})" fill="${body}" stroke="${OL}" stroke-width="1.6"/>`;
+    s += `<ellipse cx="${f(x - 13 * k)}" cy="${f(y - 8 * k)}" rx="${f(4.2 * k)}" ry="${f(2.6 * k)}" transform="rotate(35 ${P2(-13, -8)})" fill="${body}" stroke="${OL}" stroke-width="1.6"/>`;
+    s += shp(sm(Q([[0, -22], [8, -19.6], [11.4, -12], [12, -3], [13.4, 5.4], [10, 8.4], [6.6, 6.2], [3.2, 8.8], [0, 6.6], [-3.2, 8.8], [-6.6, 6.2], [-10, 8.4], [-13.4, 5.4], [-12, -3], [-11.4, -12], [-8, -19.6]]), 0.85), body, 1.8);
+    s += fl(sm(Q([[6.5, -18.4], [10, -12], [10.6, -3], [11.8, 4.6], [9.6, 6.6], [8.4, -2], [8.2, -12]]), 0.9), shade);
+    const ey = -11;
+    s += `<ellipse cx="${f(x - 7.4 * k)}" cy="${f(y - 6.6 * k)}" rx="${f(2.3 * k)}" ry="${f(1.4 * k)}" fill="#e3b0c0"/><ellipse cx="${f(x + 7.4 * k)}" cy="${f(y - 6.6 * k)}" rx="${f(2.3 * k)}" ry="${f(1.4 * k)}" fill="#e3b0c0"/>`;
+    if (sleep) {
+      s += ln(`M${P2(-6, ey)}Q${P2(-4, ey + 2.4)} ${P2(-2, ey)}M${P2(2, ey)}Q${P2(4, ey + 2.4)} ${P2(6, ey)}`, eye, Math.max(1, 1.3 * k));
+      s += ln(`M${P2(13, -27)}H${P2(17, -27).split(" ")[0]}L${P2(13, -23)}H${P2(17, -23).split(" ")[0]}`, shade, Math.max(1, 1.1 * k));
+    } else {
+      s += `<ellipse cx="${f(x - 4 * k)}" cy="${f(y + ey * k)}" rx="${f(1.9 * k)}" ry="${f(2.5 * k)}" fill="${eye}"/><ellipse cx="${f(x + 4 * k)}" cy="${f(y + ey * k)}" rx="${f(1.9 * k)}" ry="${f(2.5 * k)}" fill="${eye}"/>`;
+      s += `<circle cx="${f(x - 3.4 * k)}" cy="${f(y + (ey - 1) * k)}" r="${f(0.7 * k)}" fill="#f2ecdf"/><circle cx="${f(x + 4.6 * k)}" cy="${f(y + (ey - 1) * k)}" r="${f(0.7 * k)}" fill="#f2ecdf"/>`;
+    }
+    s += ln(`M${P2(-1.6, -6.8)}Q${P2(0, -5.2)} ${P2(1.6, -6.8)}`, eye, Math.max(0.9, 1.1 * k));
     return s;
   }
-  // the little brown shed (never a barn): plank walls, a dark roof, one warm window lit, a door
-  function shed(x, gy) {
-    let t = shp(`M${x} ${gy}V${gy - 44}H${x + 58}V${gy}Z`, "#8a5a3a", 2.2);
-    t += ln(`M${x + 12} ${gy - 42}V${gy}M${x + 24} ${gy - 42}V${gy}M${x + 36} ${gy - 42}V${gy}M${x + 48} ${gy - 42}V${gy}`, "#74482d", 1.2);
-    t += shp(`M${x - 6} ${gy - 42}L${x + 29} ${gy - 66}L${x + 64} ${gy - 42}Z`, "#5c3a2a", 2.2);
-    t += `<rect x="${x + 7}" y="${gy - 34}" width="16" height="14" rx="2" fill="${C.lit}" stroke="${OL}" stroke-width="1.8"/>` + ln(`M${x + 15} ${gy - 34}V${gy - 20}M${x + 7} ${gy - 27}H${x + 23}`, OL, 1.3);
-    t += `<rect x="${x + 33}" y="${gy - 30}" width="16" height="30" rx="2" fill="#74482d" stroke="${OL}" stroke-width="1.8"/><circle cx="${x + 45}" cy="${gy - 15}" r="1.6" fill="#d9a441"/>`;
+  // a pumpkin for the scene: three outlined lobes (the outlines are the deep ribs), groove lines, a glaze stroke and dot,
+  // a curved stem and a curly tendril. (x, by) is its foot; w its width. v: 0 orange, 1 butter, 2 cream ("ghost" pumpkin)
+  const PK = [["#e8893a", "#c96a26", "#f6b06a"], ["#f2b45a", "#d99436", "#f8cf88"], ["#e6dac0", "#c4b48e", "#f4ecda"]];
+  function npumpkin(x, by, w, v = 0, flip = 1) {
+    const c = PK[v], h = w * 0.7, cy = by - h / 2, sw = Math.max(1.2, Math.min(2.2, w / 22));
+    const el = (dx, rx, ry, fill) => `<ellipse cx="${f(x + dx)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="${fill}" stroke="${OL}" stroke-width="${sw}"/>`;
+    let s = el(-w * 0.2, w * 0.3, h * 0.48, c[0]) + el(w * 0.2, w * 0.3, h * 0.48, c[0]);
+    s += ln(`M${f(x - w * 0.36)} ${f(cy - h * 0.3)}Q${f(x - w * 0.44)} ${f(cy)} ${f(x - w * 0.36)} ${f(cy + h * 0.3)}M${f(x + w * 0.36)} ${f(cy - h * 0.3)}Q${f(x + w * 0.44)} ${f(cy)} ${f(x + w * 0.36)} ${f(cy + h * 0.3)}`, c[1], sw * 0.8);
+    s += el(0, w * 0.22, h * 0.5, c[0]);
+    s += ln(`M${f(x + w * 0.04)} ${f(cy - h * 0.36)}Q${f(x + w * 0.09)} ${f(cy)} ${f(x + w * 0.04)} ${f(cy + h * 0.36)}`, c[1], sw * 0.7);
+    s += ln(`M${f(x - w * 0.14)} ${f(cy - h * 0.26)}Q${f(x - w * 0.17)} ${f(cy - h * 0.08)} ${f(x - w * 0.15)} ${f(cy + h * 0.06)}`, c[2], sw * 0.9);
+    s += `<circle cx="${f(x - w * 0.12)}" cy="${f(cy + h * 0.18)}" r="${f(sw * 0.55)}" fill="${c[2]}"/>`;
+    const st = by - h * 0.92, fx = (d) => f(x + d * flip);
+    s += shp(`M${fx(-w * 0.05)} ${f(st + h * 0.06)}C${fx(-w * 0.05)} ${f(st - h * 0.14)} ${fx(w * 0.02)} ${f(st - h * 0.26)} ${fx(w * 0.12)} ${f(st - h * 0.3)}L${fx(w * 0.15)} ${f(st - h * 0.2)}C${fx(w * 0.08)} ${f(st - h * 0.16)} ${fx(w * 0.06)} ${f(st - h * 0.06)} ${fx(w * 0.06)} ${f(st + h * 0.06)}Z`, "#7a7a44", sw * 0.8);
+    s += ln(`M${fx(w * 0.02)} ${f(st - h * 0.1)}C${fx(-w * 0.14)} ${f(st - h * 0.22)} ${fx(-w * 0.24)} ${f(st - h * 0.06)} ${fx(-w * 0.16)} ${f(st + h * 0.02)}C${fx(-w * 0.11)} ${f(st + h * 0.06)} ${fx(-w * 0.08)} ${f(st - h * 0.04)} ${fx(-w * 0.12)} ${f(st - h * 0.06)}`, C.tendril, Math.max(0.9, sw * 0.6));
+    return s;
+  }
+  // a pumpkin leaf lying in the patch: five round lobes, a vein star (the tile leaf, small); r turns it
+  function pleaf(x, y, sz, r = 0, c = C.leaf) {
+    const pts = [], tips = [];
+    for (let i = 0; i < 5; i++) {
+      const a0 = (-90 + r + i * 72) * Math.PI / 180, Pp = (da, rr) => [x + Math.cos(a0 + da * Math.PI / 180) * rr, y + Math.sin(a0 + da * Math.PI / 180) * rr * 0.72];
+      pts.push(Pp(-36, sz * 0.66), Pp(-18, sz * 0.92), Pp(0, sz), Pp(18, sz * 0.92));
+      tips.push(Pp(0, sz * 0.7));
+    }
+    return shp(sm(pts, 1), c, Math.max(1, sz / 9), C.leafLine) + ln(tips.map((p) => `M${f(x)} ${f(y)}L${f(p[0])} ${f(p[1])}`).join(""), C.vein, Math.max(0.8, sz / 12));
+  }
+  // a curly tendril: a little spiral at the end of a short stalk
+  const curl = (x, y, s, dir = 1) => ln(`M${f(x)} ${f(y)}c${f(dir * 3 * s)} ${f(-1 * s)} ${f(dir * 5 * s)} ${f(-4 * s)} ${f(dir * 3 * s)} ${f(-6 * s)}c${f(-dir * 2 * s)} ${f(-1.6 * s)} ${f(-dir * 4 * s)} ${f(0.6 * s)} ${f(-dir * 2.4 * s)} ${f(2.2 * s)}c${f(dir * 1.2 * s)} ${f(1 * s)} ${f(dir * 2.2 * s)} ${f(-0.4 * s)} ${f(dir * 1.4 * s)} ${f(-1.4 * s)}`, C.tendril, Math.max(0.9, 1.1 * s));
+  // a pumpkin vine: a wandering stem with leaves and curls along it
+  function vine(pts, s, R) {
+    let t = ln(sm(pts, 1, false), "#2a4a3a", 3.4 * s) + ln(sm(pts, 1, false), "#4f7a52", 1.8 * s);
+    for (let i = 1; i < pts.length; i++) {
+      const [a, b] = pts[i], [pa, pb] = pts[i - 1], mx = (a + pa) / 2, my = (b + pb) / 2;
+      if (i % 2) t += pleaf(mx, my - 4 * s, 8 * s, R() * 60, R() < 0.5 ? C.leaf : C.leafL);
+      else t += curl(mx, my, 0.9 * s, R() < 0.5 ? 1 : -1);
+    }
     return t;
   }
-  // a crooked wooden fence: posts that lean a little each, two wobbly rails
+  // a fallen leaf (maple or almond), rust, ochre or brown
+  const FALL = ["#b4643a", "#c98a3e", "#8a5a3a", "#a8503a"];
+  function fallen(x, y, s, r, c, maple) {
+    const d = maple ? "M0,-5 L1.4,-2.2 L4.4,-3 L3.2,0 L5,1.6 L1.4,2 L0,4.6 L-1.4,2 L-5,1.6 L-3.2,0 L-4.4,-3 L-1.4,-2.2Z" : "M0,-5 C3,-3 3,2 0,5 C-3,2 -3,-3 0,-5Z";
+    return `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(r)}) scale(${f(s)} ${f(s * 0.62)})"><path d="${d}" fill="${c}" stroke="${OL}" stroke-width="${f(0.9 / s)}" stroke-linejoin="round"/><path d="M0,-3.6 V3.6" stroke="${OL}" stroke-width="${f(0.6 / s)}" opacity=".7"/></g>`;
+  }
+  // a tuft of night grass
+  const tuft = (x, y, s, c) => fl(`M${f(x - 5 * s)} ${f(y)}Q${f(x - 5 * s)} ${f(y - 5 * s)} ${f(x - 7 * s)} ${f(y - 9 * s)}Q${f(x - 2.4 * s)} ${f(y - 6 * s)} ${f(x - 1.4 * s)} ${f(y - 3 * s)}Q${f(x - 0.6 * s)} ${f(y - 9 * s)} ${f(x + 1 * s)} ${f(y - 12 * s)}Q${f(x + 2 * s)} ${f(y - 7 * s)} ${f(x + 2 * s)} ${f(y - 3.4 * s)}Q${f(x + 4 * s)} ${f(y - 7 * s)} ${f(x + 7 * s)} ${f(y - 8 * s)}Q${f(x + 5 * s)} ${f(y - 4 * s)} ${f(x + 5 * s)} ${f(y)}Z`, c);
+  // a little gourd: a pear-shaped body with a green cap and a short stem
+  function gourd(x, by, s, c, c2) {
+    let t = shp(sm([[x, by], [x + 5 * s, by - 2 * s], [x + 5.4 * s, by - 7 * s], [x + 2.6 * s, by - 11 * s], [x + 2.4 * s, by - 16 * s], [x, by - 18 * s], [x - 2.4 * s, by - 16 * s], [x - 2.6 * s, by - 11 * s], [x - 5.4 * s, by - 7 * s], [x - 5 * s, by - 2 * s]], 1), c, Math.max(1, 1.2 * s));
+    t += fl(sm([[x - 2.4 * s, by - 15.4 * s], [x, by - 17.8 * s], [x + 2.4 * s, by - 15.4 * s], [x, by - 14 * s]], 1), c2);
+    t += ln(`M${f(x)} ${f(by - 17.6 * s)}q${f(0.6 * s)} ${f(-2 * s)} ${f(2 * s)} ${f(-2.6 * s)}`, "#5e4632", Math.max(1, 1.3 * s));
+    t += ln(`M${f(x - 3.4 * s)} ${f(by - 8 * s)}q${f(-0.6 * s)} ${f(2 * s)} ${f(0.2 * s)} ${f(4 * s)}`, "#f4ecda", Math.max(0.8, 0.9 * s));
+    return t;
+  }
+  // a low fog wisp: a long soft flat cloud lying on the ground
+  const wisp = (x, y, w, c) => fl(`M${f(x - w / 2)} ${f(y)}C${f(x - w * 0.42)} ${f(y - 6)} ${f(x - w * 0.22)} ${f(y - 7)} ${f(x - w * 0.08)} ${f(y - 4)}C${f(x + w * 0.04)} ${f(y - 9)} ${f(x + w * 0.3)} ${f(y - 8)} ${f(x + w * 0.36)} ${f(y - 3)}C${f(x + w * 0.46)} ${f(y - 4)} ${f(x + w * 0.52)} ${f(y - 1)} ${f(x + w / 2)} ${f(y)}Z`, c);
+  // the patch floor: soil rows, a winding path with stepping stones, vines, little gourds, fallen leaves, grass tufts and
+  // low fog, scattered in [x0, x1] x [y0, y1] around the keep-out boxes (the jack-o'-lantern, the ghost and its pumpkins)
+  function patchFloor(x0, x1, y0, y1, pathX, keep, seed, s) {
+    const R = rng(seed), W = x1 - x0, Hh = y1 - y0;
+    if (Hh < 30) return "";
+    const free = (x, y, pad = 0) => keep.every((b) => x < b[0] - pad || x > b[2] + pad || y < b[1] - pad || y > b[3] + pad);
+    let t = "";
+    // soil rows: long mounded beds, each a dark furrow under a lighter lip, a little further apart nearer the front
+    const rows = Math.max(3, Math.min(6, Math.round(Hh / 40)));
+    for (let i = 0; i < rows; i++) {
+      const q = (i + 0.5) / rows, y = y0 + Hh * (q * q * 0.3 + q * 0.7), a = 3 + i, th = (8 + i * 2) * Math.min(1.2, s);
+      const top = `M${f(x0 - 10)} ${f(y)}Q${f(x0 + W * 0.3)} ${f(y - a)} ${f(x0 + W * 0.55)} ${f(y - 1)}T${f(x1 + 10)} ${f(y - 2)}`;
+      t += fl(`${top}V${f(y + th)}Q${f(x0 + W * 0.7)} ${f(y + th - 3)} ${f(x0 + W * 0.45)} ${f(y + th + 1)}T${f(x0 - 10)} ${f(y + th)}Z`, "#243530");
+      t += fl(`M${f(x0 - 10)} ${f(y + th)}Q${f(x0 + W * 0.25)} ${f(y + th + 2)} ${f(x0 + W * 0.45)} ${f(y + th + 1)}Q${f(x0 + W * 0.7)} ${f(y + th - 3)} ${f(x1 + 10)} ${f(y + th - 1)}V${f(y + th + 4)}H${f(x0 - 10)}Z`, "#141f24");
+      t += ln(top, "#34484a", 1.8);
+      for (let x = x0 + 6 + R() * 20; x < x1; x += 26 + R() * 30) t += `<ellipse cx="${f(x)}" cy="${f(y + th * 0.45)}" rx="${f(1.6 * s)}" ry="${f(1 * s)}" fill="#1a282a"/>`;
+    }
+    // the path: a winding strip of pale trodden earth from the front up to the bed, stepping stones on it
+    const pw = (yy) => (18 + ((yy - y0) / Hh) * 30) * Math.min(1.3, s);
+    const pxs = (yy) => pathX + Math.sin(((yy - y0) / Hh) * 3.4 + 0.6) * 22;
+    const L = [], Rr = [];
+    for (let yy = y0 - 6; yy <= y1 + 12; yy += 8) { L.push([pxs(yy) - pw(yy) / 2, yy]); Rr.push([pxs(yy) + pw(yy) / 2, yy]); }
+    t += `<path d="${sm(L.concat(Rr.reverse()), 0.6)}" fill="#33443f" stroke="#1a282a" stroke-width="1.4"/>`;
+    for (let yy = y0 + 6; yy < y1; yy += 9 + R() * 8) { const sd = R() < 0.5 ? -1 : 1; t += `<ellipse cx="${f(pxs(yy) + sd * (pw(yy) / 2 + 2))}" cy="${f(yy)}" rx="${f(2 + R() * 1.4)}" ry="${f(1.3 + R() * 0.6)}" fill="#3d5052"/>`; }
+    for (let yy = y0 + 14, j = 0; yy < y1 - 4; yy += 20 + j * 4, j++) {
+      const sx = pxs(yy) + (j % 2 ? 4 : -4), rw = (8 + j * 1.6) * Math.min(1.3, s);
+      t += `<ellipse cx="${f(sx)}" cy="${f(yy)}" rx="${f(rw)}" ry="${f(rw * 0.42)}" fill="#4a5c5c" stroke="#152228" stroke-width="1.4"/>` + ln(`M${f(sx - rw * 0.5)} ${f(yy - rw * 0.14)}Q${f(sx)} ${f(yy - rw * 0.34)} ${f(sx + rw * 0.4)} ${f(yy - rw * 0.18)}`, "#61777a", 1.4);
+    }
+    const onPath = (x, y) => Math.abs(x - pxs(y)) < pw(y) / 2 + 8;
+    // vines wandering along the rows, off the path, leaves and curls along them
+    [[0.18, -1], [0.34, 1], [0.5, 1], [0.62, -1], [0.88, 1], [0.8, -1]].forEach(([q, side]) => {
+      const y = y0 + Hh * q, px = pxs(y), xa = side < 0 ? x0 + 6 : px + pw(y) / 2 + 14, xb = side < 0 ? px - pw(y) / 2 - 14 : x1 - 6;
+      if (xb - xa < 60) return;
+      const n = Math.max(3, Math.round((xb - xa) / (36 * s))), pts = [];
+      for (let i = 0; i <= n; i++) pts.push([xa + ((xb - xa) * i) / n, y + (i % 2 ? -6 : 3) * s + (R() - 0.5) * 4]);
+      if (pts.every(([a, b]) => free(a, b, 4))) t += vine(pts, s, R);
+    });
+    // little gourds, fallen leaves and tufts, scattered
+    const tries = Math.round(((W * Hh) / 520) * Math.min(1, Hh / 260));
+    let gourds = 0;
+    for (let i = 0; i < tries; i++) {
+      const x = x0 + 8 + R() * (W - 16), y = y0 + 28 + R() * (Hh - 32), u = R();
+      if (!free(x, y, 14) || onPath(x, y)) continue;
+      if (u < 0.1 && gourds < 6) { gourds++; t += (R() < 0.5 ? gourd(x, y, 1.15 * s, R() < 0.5 ? "#d9b85a" : "#b9c27a", "#5d8a50") : npumpkin(x, y, (15 + R() * 8) * s, R() < 0.5 ? 1 : 2, R() < 0.5 ? 1 : -1)); }
+      else if (u < 0.42) t += fallen(x, y, (1.2 + R() * 0.6) * s, R() * 360, FALL[Math.floor(R() * FALL.length)], R() < 0.5);
+      else if (u < 0.82) t += tuft(x, y, (0.9 + R() * 0.6) * s, R() < 0.5 ? "#2f5048" : "#3c6352");
+    }
+    // low fog: a few long wisps lying over the rows
+    for (let i = 0; i < 5; i++) t += wisp(x0 + W * (0.1 + 0.2 * i + (R() - 0.5) * 0.1), y0 + Hh * (0.2 + R() * 0.7), W * (0.28 + R() * 0.15), i % 2 ? "#2e4850" : "#365460");
+    return t;
+  }
+  // the little brown shed (never a barn): plank walls with nail heads, a shingled roof with a stovepipe, a warm lit
+  // window with a sill, a plank door with a Z brace and a stone step, a lantern hanging by the door
+  function shed(x, gy) {
+    const WD = "#74482d", WL = "#946240", RO = "#5c3a2a", RD = "#3f271c";
+    let t = shp(`M${x} ${gy}V${gy - 44}H${x + 58}V${gy}Z`, "#8a5a3a", 2.2);
+    t += fl(`M${x + 12.6} ${gy - 43}H${x + 23.4}V${gy - 1}H${x + 12.6}Z M${x + 36.6} ${gy - 43}H${x + 47.4}V${gy - 1}H${x + 36.6}Z`, WL);
+    t += ln(`M${x + 12} ${gy - 42}V${gy}M${x + 24} ${gy - 42}V${gy}M${x + 36} ${gy - 42}V${gy}M${x + 48} ${gy - 42}V${gy}`, WD, 1.2);
+    [6, 18, 30, 42, 53].forEach((dx) => { t += `<circle cx="${x + dx}" cy="${gy - 40}" r="0.8" fill="${RD}"/><circle cx="${x + dx}" cy="${gy - 4}" r="0.8" fill="${RD}"/>`; });
+    // the stovepipe, a curl of smoke
+    t += shp(`M${x + 41} ${gy - 54}V${gy - 66}H${x + 47}V${gy - 54}Z`, "#4e4a52", 1.6) + shp(`M${x + 39.6} ${gy - 66}H${x + 48.4}V${gy - 69}H${x + 39.6}Z`, "#3e3a44", 1.4);
+    t += ln(`M${x + 44} ${gy - 71}c-3 -3 3 -5 0 -8c-3 -3 3 -5 1 -8`, "#4a6672", 2) + ln(`M${x + 47} ${gy - 80}c2 -2 -1 -4 1 -6`, "#3e5866", 1.6);
+    // the roof: the slope, rows of scalloped shingles, a ridge cap and an eave board
+    t += shp(`M${x - 6} ${gy - 42}L${x + 29} ${gy - 67}L${x + 64} ${gy - 42}Z`, RO, 2.2);
+    [-61, -55.5, -50, -44.5].forEach((yy, n) => {
+      const hw = (35 * (yy + 67)) / 25 - 2.4, x0 = x + 29 - hw, step = 6;
+      let d = `M${f(x0)} ${gy + yy}`;
+      for (let xx = x0 + (n % 2 ? step / 2 : 0); xx + step <= x + 29 + hw + 0.1; xx += step) d += `M${f(xx)} ${gy + yy}q${step / 2} 3.2 ${step} 0`;
+      t += ln(d, RD, 1.1);
+    });
+    t += shp(`M${x - 8} ${gy - 43.6}H${x + 66}V${gy - 40}H${x - 8}Z`, "#6e4630", 1.6);
+    t += `<circle cx="${x + 29}" cy="${gy - 66.4}" r="2.4" fill="${RO}" stroke="${OL}" stroke-width="1.4"/>`;
+    // the window: a frame, warm glass in four panes, a sill
+    t += `<rect x="${x + 5}" y="${gy - 36}" width="20" height="18" rx="2" fill="#6a4128" stroke="${OL}" stroke-width="1.8"/>`;
+    t += `<rect x="${x + 7.6}" y="${gy - 33.4}" width="14.8" height="12.8" rx="1" fill="${C.lit}"/>` + fl(`M${x + 7.6} ${gy - 27}H${x + 22.4}V${gy - 20.6}H${x + 7.6}Z`, "#f6bf52");
+    t += ln(`M${x + 15} ${gy - 33.4}V${gy - 20.6}M${x + 7.6} ${gy - 27}H${x + 22.4}`, "#6a4128", 1.6) + ln(`M${x + 9.4} ${gy - 31.6}l2.6 0`, "#fff0c4", 1.1);
+    t += shp(`M${x + 3.4} ${gy - 18.4}H${x + 26.6}V${gy - 15.6}H${x + 3.4}Z`, "#946240", 1.4);
+    // the door: planks, a Z brace, a latch, a stone step
+    t += `<rect x="${x + 31}" y="${gy - 31}" width="17" height="31" rx="2" fill="#6a4128" stroke="${OL}" stroke-width="1.8"/>`;
+    t += ln(`M${x + 36.6} ${gy - 30}V${gy}M${x + 42.2} ${gy - 30}V${gy}`, "#55331f", 1);
+    t += ln(`M${x + 33} ${gy - 25}H${x + 46}L${x + 33} ${gy - 7}H${x + 46}`, "#8a5a3a", 2.2);
+    t += `<circle cx="${x + 45}" cy="${gy - 15}" r="1.6" fill="#d9a441" stroke="${OL}" stroke-width="0.8"/>`;
+    t += shp(`M${x + 28} ${gy + 0.5}Q${x + 39.5} ${gy - 3.5} ${x + 51} ${gy + 0.5}Z`, "#5a6a6a", 1.2);
+    // the lantern on its bracket by the door
+    t += ln(`M${x + 50} ${gy - 34}H${x + 55.6}V${gy - 31.6}`, "#3e3a44", 1.4);
+    t += shp(`M${x + 52.8} ${gy - 31.6}H${x + 58.4}L${x + 57.6} ${gy - 30}H${x + 53.6}Z`, "#3e3a44", 1);
+    t += `<rect x="${x + 53.4}" y="${gy - 30}" width="4.4" height="6" rx="0.8" fill="${C.lit}" stroke="${OL}" stroke-width="1"/>` + ln(`M${x + 55.6} ${gy - 29.6}V${gy - 24.4}`, "#3e3a44", 0.7);
+    t += shp(`M${x + 53} ${gy - 24}H${x + 58.2}V${gy - 22.8}H${x + 53}Z`, "#3e3a44", 0.8);
+    return t;
+  }
+  // a crooked wooden fence: posts that lean a little each with pointed or round tops, a lighter face, grain and nail heads;
+  // two wobbly rails, outlined
   function fence(x0, x1, gy, h, seed, gapAt) {
     const r = rng(seed); let t = "";
-    const rails = (yy) => ln(`M${f(x0)} ${f(yy)}Q${f((x0 + x1) / 2)} ${f(yy + 4)} ${f(x1)} ${f(yy - 2)}`, OL, 5) + ln(`M${f(x0)} ${f(yy)}Q${f((x0 + x1) / 2)} ${f(yy + 4)} ${f(x1)} ${f(yy - 2)}`, C.fence, 3);
-    t += rails(gy - h * 0.65);
+    const rail = (yy) => ln(`M${f(x0)} ${f(yy)}Q${f((x0 + x1) / 2)} ${f(yy + 4)} ${f(x1)} ${f(yy - 2)}`, OL, 5.4) + ln(`M${f(x0)} ${f(yy)}Q${f((x0 + x1) / 2)} ${f(yy + 4)} ${f(x1)} ${f(yy - 2)}`, C.fence, 3.4) +
+      ln(`M${f(x0)} ${f(yy - 0.8)}Q${f((x0 + x1) / 2)} ${f(yy + 3.2)} ${f(x1)} ${f(yy - 2.8)}`, "#7c6a5e", 1);
+    const ry = (yy, x) => { const u = (x - x0) / (x1 - x0); return yy * 1 + (1 - u) * (1 - u) * 0 + 2 * u * (1 - u) * 4 + u * u * -2; };
+    t += rail(gy - h * 0.65);
     for (let x = x0; x <= x1; x += 26) {
-      const lean = (r() - 0.5) * 10, hh = h * (0.85 + r() * 0.3);
-      t += shp(`M${f(x - 5)} ${f(gy)}L${f(x - 5 + lean)} ${f(gy - hh + 6)}L${f(x + lean)} ${f(gy - hh)}L${f(x + 5 + lean)} ${f(gy - hh + 6)}L${f(x + 5)} ${f(gy)}Z`, C.fence, 2);
+      const lean = (r() - 0.5) * 10, hh = h * (0.85 + r() * 0.3), round = r() < 0.35;
+      const top = round ? `Q${f(x + lean)} ${f(gy - hh - 3)} ${f(x + 5 + lean)} ${f(gy - hh + 4)}` : `L${f(x + lean)} ${f(gy - hh)}L${f(x + 5 + lean)} ${f(gy - hh + 6)}`;
+      t += shp(`M${f(x - 5)} ${f(gy)}L${f(x - 5 + lean)} ${f(gy - hh + (round ? 4 : 6))}${top}L${f(x + 5)} ${f(gy)}Z`, C.fence, 2);
+      t += ln(`M${f(x - 2.6 + lean * 0.9)} ${f(gy - hh + 9)}L${f(x - 2.6)} ${f(gy - 3)}`, "#7c6a5e", 1.4);
       t += ln(`M${f(x + 2 + lean * 0.6)} ${f(gy - hh + 10)}L${f(x + 2)} ${f(gy - 4)}`, C.fenceD, 1.2);
+      [0.65, 0.3].forEach((q) => { const yy = ry(gy - h * q, x); t += `<circle cx="${f(x + lean * q)}" cy="${f(yy)}" r="1" fill="#3a302a"/>`; });
     }
-    t += rails(gy - h * 0.3);
+    t += rail(gy - h * 0.3);
     return t;
   }
-  // the jack-o'-lantern: the house pumpkin, big, its carved face lit from inside
+  // the jack-o'-lantern: a big scene pumpkin, its carved face lit from inside, a warm flat pool of light on the ground
   function jack(x, by, size) {
-    const k = (size / 40) * 1.9;
-    return pumpkin(x, by, size) + `<g transform="translate(${f(x)} ${f(by)}) scale(${f(k * 100) / 100})" stroke="${OL}" stroke-width="0.7" stroke-linejoin="round" fill="${C.lit}">` +
-      `<path d="M-6.2 -5.2 L-3.6 -8.6 L-1.2 -5.2Z M1.2 -5.2 L3.6 -8.6 L6.2 -5.2Z"/>` +
-      `<path d="M-6.6 -3.4 Q0 1.4 6.6 -3.4 L4.4 -2.4 L2.8 -3.6 L1.2 -1.8 L-1.2 -1.8 L-2.8 -3.6 L-4.4 -2.4Z"/></g>`;
+    const w = size * 0.95, h = w * 0.7, cy = by - h / 2;
+    let s = `<ellipse cx="${f(x)}" cy="${f(by + 1)}" rx="${f(w * 0.72)}" ry="${f(h * 0.2)}" fill="#33382e"/><ellipse cx="${f(x)}" cy="${f(by + 1)}" rx="${f(w * 0.48)}" ry="${f(h * 0.13)}" fill="#423f2e"/>`;
+    s += npumpkin(x, by, w, 0);
+    const P2 = (a, b) => `${f(x + a * w)} ${f(cy + b * h)}`;
+    s += `<g fill="${C.lit}" stroke="#8a4a22" stroke-width="${f(Math.max(1, w / 30))}" stroke-linejoin="round">` +
+      `<path d="M${P2(-0.27, -0.06)}L${P2(-0.17, -0.3)}L${P2(-0.07, -0.06)}Z M${P2(0.07, -0.06)}L${P2(0.17, -0.3)}L${P2(0.27, -0.06)}Z"/>` +
+      `<path d="M${P2(-0.03, 0.02)}L${P2(0, -0.08)}L${P2(0.03, 0.02)}Z"/>` +
+      `<path d="M${P2(-0.3, 0.1)}Q${P2(0, 0.42)} ${P2(0.3, 0.1)}L${P2(0.2, 0.16)}L${P2(0.13, 0.1)}L${P2(0.05, 0.19)}L${P2(-0.05, 0.19)}L${P2(-0.13, 0.1)}L${P2(-0.2, 0.16)}Z"/></g>`;
+    return s;
   }
+  // a lantern on a crooked post, its brass lantern hanging from the arm (no halo: the light falls on the ground)
   const lanternPost = (x, gy, k) => `<g transform="translate(${f(x)} ${f(gy)}) scale(${f(k * 100) / 100})">` +
-    ln("M0 0V-44", OL, 4) + ln("M0 0V-44", C.fence, 2.4) + ln("M0 -42H14", OL, 3) +
-    `<circle cx="12" cy="-18" r="17" fill="#2e4a52"/><circle cx="12" cy="-18" r="11" fill="#4a6060"/>` +
+    `<ellipse cx="8" cy="0" rx="16" ry="3" fill="#3a3a2e"/>` +
+    ln("M0 0V-44", OL, 4.4) + ln("M0 0V-44", C.fence, 2.6) + ln("M0 -42H15", OL, 3.4) + ln("M0 -42H15", C.fence, 1.6) + ln("M3 -42L0 -37", OL, 1.6) + ln("M12 -42V-31", "#3e3a44", 1.4) +
     (P() ? P().svg("lantern", { x: 12, y: -6, size: 26, variant: 1 }) : "") + `</g>`;
+  // a straw bale by the scarecrow: a squared bundle of straw, two twine bands, straw ends sticking out
+  function bale(x, gy, k) {
+    const Q = (a, b) => `${f(x + a * k)} ${f(gy + b * k)}`;
+    let t = shp(`M${Q(-15, 0)}L${Q(-15, -14)}Q${Q(0, -16)} ${Q(15, -14)}L${Q(15, 0)}Q${Q(0, 1.4)} ${Q(-15, 0)}Z`, "#c9a24e", 1.8);
+    t += ln(`M${Q(-12, -4)}H${Q(12, -4).split(" ")[0]}M${Q(-12, -9)}H${Q(12, -9).split(" ")[0]}`, "#a8843a", 1);
+    t += ln(`M${Q(-6, -14.6)}V${Q(-6, 0.4).split(" ")[1]}M${Q(6, -14.6)}V${Q(6, 0.4).split(" ")[1]}`, "#7a5a36", 1.6);
+    t += ln(`M${Q(-15, -12)}l${f(-3 * k)} ${f(-2 * k)}M${Q(-15, -6)}l${f(-3.4 * k)} ${f(0.4 * k)}M${Q(15, -10)}l${f(3 * k)} ${f(-1.6 * k)}M${Q(-2, -15)}l${f(-1 * k)} ${f(-3 * k)}M${Q(3, -15)}l${f(1.4 * k)} ${f(-2.6 * k)}`, "#d9b85a", 1.4);
+    return t;
+  }
+
+  // a little pumpkin patch: a vine behind with leaves and curls, a big orange pumpkin, a butter one and a small cream one
+  function pumpkinPatch(x, by, k) {
+    const R = rng(5);
+    let t = vine([[x - 34 * k, by - 4 * k], [x - 14 * k, by - 12 * k], [x + 8 * k, by - 6 * k], [x + 28 * k, by - 14 * k], [x + 46 * k, by - 4 * k]], k, R);
+    t += pleaf(x + 34 * k, by - 2 * k, 9 * k, 20, C.leafL);
+    return t + npumpkin(x - 16 * k, by, 36 * k, 0) + npumpkin(x + 22 * k, by + 2 * k, 26 * k, 1, -1) + npumpkin(x + 4 * k, by + 4 * k, 15 * k, 2);
+  }
 
   // ---------- the scene, placed around the bed like the day garden (js/garden.js) ----------
   const layer = document.createElement("div");
@@ -251,41 +431,45 @@
     g += fl(`M0 ${f(horizon - 12)}H${W}V${H}H0Z`, C.ground);
 
     // things standing behind the bed (narrow) or beside it on the ground (wide)
+    const GF = "#a9c4cc";   // the far ghost, a touch dimmer than the near one
     if (roomy) {
       const feet = Math.min(r.bottom - 6, fenceTop - 30), k = 1.5 * s;
+      g += patchFloor(0, W, horizon + 6, H - 14, W / 2, [[r.left - 280 * s, feet - 120 * k, r.left - 10, feet + 10], [r.right + 30 * s, feet - 120 * k, r.right + 260 * s, feet + 30 * k]], 31, Math.min(1.6, s * 1.2));
       g += fence(r.left - 260 * s, r.left - 20, feet - 40 * s, 22 * k, 7);
       g += `<g transform="translate(${f(r.left - 230 * s)} ${f(feet)}) scale(${f(k)})">${shed(0, 0)}</g>`;
       g += lanternPost(r.left - 60 * s, feet, k);
-      g += scarecrow(r.right + 110 * s, feet, 0.58 * k);
-      g += `<g class="nt-bob">${sceneGhost(r.right + 220 * s, feet - 14 * k, 0.9 * k, C.ghostFar, C.groundD, true)}</g>`;
+      g += scarecrow(r.right + 110 * s, feet, 0.58 * k) + bale(r.right + 150 * s, feet + 2, k) + npumpkin(r.right + 84 * s, feet + 2, 16 * k, 1, -1);
+      g += `<g class="nt-bob">${sceneGhost(r.right + 220 * s, feet - 14 * k, 0.9 * k, GF, C.ghostInk, true, "#8fb0bc")}</g>`;
     } else if (!snug) {
       const X = (mx) => r.left + ((mx - 15) / 360) * r.width, Y = r.top + 2, k = s;
       g += fence(X(10), X(230), Y - 2 * k, 22 * k, 7);
       g += `<g transform="translate(${f(X(248))} ${f(Y - 4 * k)}) scale(${f(k)})">${shed(0, 0)}</g>`;
-      g += `<g class="nt-bob">${sceneGhost(X(326), Y - 8 * k, 0.8 * k, C.ghostFar, C.sky0, true)}</g>`;
+      g += `<g class="nt-bob">${sceneGhost(X(326), Y - 10 * k, 0.8 * k, GF, C.ghostInk, true, "#8fb0bc")}</g>`;
       g += lanternPost(X(200), Y - 4 * k, k);
-      g += scarecrow(X(112), Y, 0.58 * k);
+      g += scarecrow(X(112), Y, 0.58 * k) + bale(X(146), Y, 0.9 * k) + npumpkin(X(84), Y, 15 * k, 1, -1);
     }
-    // in front of the bed: low mist, stepping stones, the jack-o'-lantern, a ghost peeking from behind two pumpkins
+    // in front of the bed: the patch floor, the jack-o'-lantern, a ghost peeking from behind a little pumpkin patch
     if (roomy) {
       const feet = Math.min(r.bottom - 6, fenceTop - 30), k = 1.4 * s;
-      g += `<circle cx="${f(r.left - 120 * s)}" cy="${f(feet + 10 * k - 20 * k)}" r="${f(24 * k)}" fill="${C.glow}"/>` + jack(r.left - 120 * s, feet + 10 * k, 46 * k);
-      g += `<g class="nt-bob">${sceneGhost(r.right + 60 * s, feet + 2 * k, 1.1 * k, C.ghostFar, C.groundD, false)}</g>` + pumpkin(r.right + 42 * s, feet + 20 * k, 40 * k) + pumpkin(r.right + 80 * s, feet + 22 * k, 28 * k, 1);
+      g += jack(r.left - 120 * s, feet + 10 * k, 46 * k);
+      g += `<g class="nt-bob">${sceneGhost(r.right + 60 * s, feet + 2 * k, 1.1 * k, C.ghost, C.ghostInk, false)}</g>` + pumpkinPatch(r.right + 62 * s, feet + 20 * k, k);
     } else {
       const fs = Math.min(Math.max(1.3, Math.min(2, r.width / 600)), Math.max(0.8, (W - r.width) / 300 + 0.85, (fenceTop - r.bottom) / 200)), front = Math.min(fenceTop - 4, r.bottom + 74 * fs);
       const sx = (mx) => r.left + ((mx - 15) / 360) * r.width, Yf = (my) => front + (my - 718) * fs;
-      g += fl(`M0 ${f(r.bottom + 14)}Q${f(W * 0.25)} ${f(r.bottom + 4)} ${f(W * 0.5)} ${f(r.bottom + 14)}T${W} ${f(r.bottom + 10)}V${f(r.bottom + 30)}Q${f(W * 0.75)} ${f(r.bottom + 24)} ${f(W * 0.5)} ${f(r.bottom + 32)}T0 ${f(r.bottom + 28)}Z`, C.mistLow);
-      g += `<ellipse cx="${f(r.left + r.width / 2)}" cy="${f(Math.min(fenceTop - 8, r.bottom + 34))}" rx="20" ry="6" fill="${C.stone}"/><ellipse cx="${f(r.left + r.width / 2 - 5)}" cy="${f(Math.min(fenceTop - 4, r.bottom + 60))}" rx="18" ry="6" fill="${C.stone}"/>`;
       // the jack-o'-lantern stays left of the Dig and Sign row (and its hint), the ghost and its pumpkins right of it
       const rs = [...document.querySelectorAll(".controls > *")].map((e) => e.getBoundingClientRect()).filter((q) => q.width);
       const cr = rs.length ? { left: Math.min(...rs.map((q) => q.left)), right: Math.max(...rs.map((q) => q.right)), top: Math.min(...rs.map((q) => q.top)), bottom: Math.max(...rs.map((q) => q.bottom)), width: 1 } : null;
       const hit = cr && cr.width && Yf(730) > cr.top - 10 && Yf(690) < cr.bottom + 10;
       const jx = hit ? Math.min(sx(56), cr.left - 30 * fs) : sx(56);
       const gx = hit ? Math.max(sx(312), cr.right + 26 * fs) : sx(312);
-      if (jx > 20 * fs) g += `<circle cx="${f(jx)}" cy="${f(Yf(698))}" r="${f(24 * fs)}" fill="${C.glow}"/>` + jack(jx, Yf(718), 46 * fs);
-      if (gx + 48 * fs < W) g += `<g class="nt-bob">${sceneGhost(gx + 18 * fs, Yf(712), 1.1 * fs, C.ghostFar, C.ground, false)}</g>` + pumpkin(gx, Yf(730), 40 * fs) + pumpkin(gx + 38 * fs, Yf(732), 28 * fs, 1);
+      const keep = [[jx - 30 * fs, Yf(690), jx + 30 * fs, Yf(724)], [gx - 26 * fs, Yf(690), gx + 54 * fs, Yf(736)]];
+      if (cr) keep.push([cr.left + 10, cr.top + 4, cr.right - 10, cr.bottom - 4]);
+      g += patchFloor(0, W, Math.min(r.bottom + 10, (cr ? cr.top : H) - 44), H - 12, r.left + r.width / 2, keep, 31, Math.max(0.9, Math.min(1.6, fs * 1.2)));
+      g += fl(`M0 ${f(r.bottom + 14)}Q${f(W * 0.25)} ${f(r.bottom + 4)} ${f(W * 0.5)} ${f(r.bottom + 14)}T${W} ${f(r.bottom + 10)}V${f(r.bottom + 26)}Q${f(W * 0.75)} ${f(r.bottom + 20)} ${f(W * 0.5)} ${f(r.bottom + 28)}T0 ${f(r.bottom + 24)}Z`, C.mistLow);
+      if (jx > 20 * fs) g += jack(jx, Yf(718), 46 * fs);
+      if (gx + 48 * fs < W) g += `<g class="nt-bob">${sceneGhost(gx + 18 * fs, Yf(712), 1.1 * fs, C.ghost, C.ghostInk, false)}</g>` + pumpkinPatch(gx + 14 * fs, Yf(730), fs);
     }
-    // the crooked fence along the bottom, under the buttons
+    // the crooked fence along the bottom, under the buttons, a vine climbing it
     const fh = H <= 480 ? 24 : 36;
     g += fl(`M0 ${H - 8}H${W}V${H}H0Z`, C.groundD) + fence(-6, W + 30, H + 2, fh, 9);
     layer.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg>`;
