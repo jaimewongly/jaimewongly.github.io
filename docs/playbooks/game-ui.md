@@ -69,6 +69,17 @@ Top to bottom: header, **pickers**, **status strip**, board, tip line, **tool ro
   game's existing best saves; new ones go in the game's own save as `bestTimes["<size>-<diff>"]` plus `t` on a
   saved board. No clock for games whose clock is the game (Sunny Stacks), versus games, no-solve games (Two by
   Two, Sparkle Swap) or toys.
+- **"New best time!" on the win card** (Jaime, 2026-12-30): every clocked game says it ONE way, the house line
+  `New best time! 1:42` in a small butter ribbon (`.hs-best`, house-status.css). Put an empty `<p>` (or `<div>`) in
+  the card and fill it at the win with `HOUSE_CLOCK.bestLine(el, sec, prevBest)` (`prevBest`: the best for this size
+  + difficulty *before* this win), or `clock.bestLine(el)` when `clock.best` was set for the board before `stop()`;
+  `HOUSE_CLOCK.bestHTML(sec, prevBest)` gives the same line as text for cards built as a string. It shows only on a
+  real new best: nothing on a first solve, a slower solve, or while "Show the clock" is off. No other time words on
+  the card (no "Best 1:05", "Your first time...", "was 1:20", star icons, or a "New best time!" title): the clock
+  chip's `BEST` says the rest. Keep the game's own best saves (letters and covers read them).
+- **No scoring on puzzles**: no stars, grades or par as a target; a finished level shows a small house check
+  (`data-hi="check"`), and a stamp or reward comes with every finish. Score stays only where it is the genre
+  (pinball, bowling, arcade high scores, golf par, racing).
 - **"Show the clock"**: one arcade-wide key `cozy.show-clock` (`"off"` hides every clock; bests still count).
   `HOUSE_CLOCK.mountSwitch(parent, before)` puts the quiet house switch in Settings, or in How to play's footer
   when the game has no Settings. One per game.

@@ -18,6 +18,7 @@
 //   clock.sec                   // the seconds so far (save them with the board if the game keeps boards)
 //   clock.won(sec)              // a win: note a new best for the friends' letters (the best setter does it by itself
 //                               // when a game sets clock.best to the time it just stopped; this is for the others)
+//   clock.bestLine(el)          // the win card's ONE "New best time! 1:42" line (see bestLine below); every clocked game
 //   options: onTick(sec) every second while running; pauseWhen() -> true to pause for a game's own overlay;
 //            pauseSel: extra CSS selectors of overlays that pause it when visible.
 //            variant() -> words for the board ("8×8 Tricky"); by default the page's checked picker buttons.
@@ -92,7 +93,7 @@
   }
 
   function make(opt = {}) {
-    let acc = 0, run = false, last = 0, best = null, lastWhole = -1, timer = 0, lastStop = null;
+    let acc = 0, run = false, last = 0, best = null, lastWhole = -1, timer = 0, lastStop = null, stopped = null;
     const c = {
       el: opt.el || null,
       get sec() { return Math.floor(acc); },
@@ -106,7 +107,9 @@
         best = nv; render();
       },
       start(from) { if (from != null) acc = +from || 0; run = true; last = performance.now(); tick(); render(); return c; },
-      stop() { if (run) { step(); run = false; lastStop = { sec: acc, t: performance.now() }; } render(); return Math.floor(acc); },
+      stop() { if (run) { step(); run = false; lastStop = { sec: acc, t: performance.now() }; stopped = { sec: Math.floor(acc), prev: best }; } render(); return Math.floor(acc); },
+      get prevBest() { return stopped ? stopped.prev : null; },   // the BEST showing when the clock last stopped
+      bestLine(el, sec) { return bestLine(el, sec != null ? sec : stopped && stopped.sec, stopped && stopped.prev); },
       won(sec) { lastStop = null; return recordBest(gameId(), pageVariant(opt), sec == null ? Math.floor(acc) : sec); },
       reset(to) { run = false; acc = +to || 0; render(); return c; },
       render, fmt,
@@ -149,6 +152,26 @@
   }
   window.addEventListener("storage", (e) => { if (e.key === KEY) applyShown(); });
 
+  // "New best time!" on a win card (Jaime, 2026-12-30): the ONE line every clocked game shows, same words, same look.
+  //   HOUSE_CLOCK.bestLine(el, sec, prev)   el: the card's line (an empty <p>/<div>); sec: this win's time;
+  //                                         prev: the best for this size + difficulty BEFORE this win
+  //   HOUSE_CLOCK.bestHTML(sec, prev)       the same line as HTML ("" when it isn't one), for cards built as text
+  //   clock.bestLine(el)                    the same, from the clock itself: the time it last stopped at, against
+  //                                         the BEST it was showing then (set clock.best for the board before stop())
+  // Shows only when sec really beats prev. No line on a first solve (no prev) or a slower one, and none while
+  // "Show the clock" is off. The card says nothing else about times: the clock chip's BEST says the rest.
+  const isNewBest = (sec, prev) => prev != null && isFinite(prev) && prev > 0 && sec != null && isFinite(sec) &&
+    Math.floor(sec) < Math.floor(prev) && shown();
+  const bestHTML = (sec, prev) => isNewBest(sec, prev)
+    ? '<span class="hs-best">New best time! <b>' + fmt(sec) + "</b></span>" : "";
+  function bestLine(el, sec, prev) {
+    if (!el) return false;
+    const h = bestHTML(sec, prev);
+    el.innerHTML = h; el.hidden = !h; el.classList.add("hs-best-line");
+    return !!h;
+  }
+
   window.HOUSE_STATUS = { chip, fmt };
-  window.HOUSE_CLOCK = { make, shown, mountSwitch, fmt, KEY, win: (sec, variant) => recordBest(gameId(), variant || pageVariant(), sec) };
+  window.HOUSE_CLOCK = { make, shown, mountSwitch, fmt, KEY, bestLine, bestHTML, isNewBest,
+    win: (sec, variant) => recordBest(gameId(), variant || pageVariant(), sec) };
 })();
