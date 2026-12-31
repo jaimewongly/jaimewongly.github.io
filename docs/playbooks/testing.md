@@ -26,6 +26,15 @@ nothing useful). Every new game ships with one; about 30 older games still lack 
 Expose the hook on a short global (`window.__<game>` or `window.<GAME>.demoWin`) that works on the live site too,
 not only on localhost.
 
+## The zoom check (any art change, before a sheet goes to Jaime)
+
+    python tools/smoke/zoomcheck.py <folder> [--theme <look>] [--sizes iphone,ipad] [--compare <prop ids>] [--out <png>]
+
+One contact sheet: the play screen as on the phone, then a 3x3 split re-rendered at 3x, plus the house library's
+drawings of `--compare` props. Look at every close-up against the prop detail bar (handbook art-bar.md) and fix
+anything plainer than the library before sending the sheet. A self-check: it never adds a wait for Jaime.
+One sheet per look. Details in tools/smoke/README.md "The zoom check".
+
 ## The drift checks (static, no browser)
 
 Five read-only scripts in `tools/`, each printing PASS / WARN / FAIL per game ([DRIFT.md](DRIFT.md)):
