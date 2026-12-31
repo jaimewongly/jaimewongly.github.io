@@ -54,7 +54,7 @@ button { cursor: pointer; }
 /* ---------- board ---------- */
 #board-wrap { position: relative; width: min(calc(100% - 10px), 560px, var(--fit-w, 100%)); min-width: min(100%, 160px); touch-action: none; }
 #board { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; overflow: visible; }
-.hint-slot { min-height: 52px; margin: -2px 0; width: 100%; display: flex; justify-content: center; align-items: center; pointer-events: none; }
+.hint-slot { position: relative; z-index: 2; min-height: 52px; margin: -2px 0; width: 100%; display: flex; justify-content: center; align-items: center; pointer-events: none; }
 .hint-toast {
   max-width: 100%; padding: 4px 14px; border-radius: 16px; background: var(--paper); color: var(--text); border: 2px solid var(--ink);
   font-size: 0.9rem; line-height: 1.2; font-weight: 500; text-align: center; text-wrap: balance; box-shadow: 0 3px 0 var(--ledge);
@@ -183,6 +183,7 @@ button { cursor: pointer; }
 /* Han's photo, placed by app.js on the clock chip (or beside the chips): a picture only, never in the way */
 .hs-strip { position: relative; }
 .han-photo { position: absolute; pointer-events: none; z-index: 1; }
+.han-photo.meadow { z-index: 0; }   /* in the meadow under the flower: a hint toast there passes in front of it */
 .han-photo svg { display: block; }
 .status.hs-strip { --hs-paper: #f3dcb4; --hs-ink: #5a3a26; }
 #prog.out { --hs-ink: #9a4a2a; }
