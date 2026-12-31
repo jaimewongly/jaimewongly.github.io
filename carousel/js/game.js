@@ -325,12 +325,11 @@
 
   // ---------- status ----------
   function updateStatus() {
-    HOUSE_STATUS.chip($("spins"), [["Swipes", G0.spins], ["Fewest", G0.par]]);
+    HOUSE_STATUS.chip($("spins"), [["Swipes", G0.spins]]);
     HOUSE_STATUS.chip($("num"), [["Solved", S.endless[S.diff] ? S.endless[S.diff].solved : 0]]);
     $("undo-btn").disabled = !G0.hist.length || G0.done;
     $("restart-btn").disabled = !G0.hist.length;
     $("hint-btn").disabled = !!G0.done;
-    $("spins").classList.toggle("over", G0.spins > G0.par && !G0.done);
     document.querySelectorAll(".mv").forEach((b) => { b.disabled = picked == null || !!G0.done; });
     renderPickers();
   }
@@ -340,7 +339,7 @@
     "<b>Swipe along a band</b> to slide its horses round. One leaving an end comes back in at the other.",
     "Line the wrong horses up on one ray, then move the ray. <b>Undo</b> is free, and <b>Hint</b> shows a next swipe.",
     "A band's floor brightens when all its horses are the right colour.",
-    "Finish in the fewest swipes for three stars.",
+    "There's no score: take as many swipes as you like.",
   ];
   function tip() {
     if (G0.done) { say("A rainbow of horses! Tap <b>New</b> for another."); return; }
@@ -613,24 +612,19 @@
   });
 
   // ---------- the win ----------
-  function stars() {
-    if (G0.spins <= G0.par) return 3;
-    if (G0.spins <= G0.par + Math.max(2, Math.ceil(G0.par / 2))) return 2;
-    return 1;
-  }
+  // no stars or fewest-swipes target (2026-12-30, Jaime: more fun to just play and experiment): a plain done check.
+  // The save's endless.three count (old three-star wins) is kept as it was, unread.
   function win() {
     G0.done = true;
     G0.t = clock.stop();
     if (G0.t > 0 && !(S.bestTimes[S.diff] <= G0.t)) S.bestTimes[S.diff] = G0.t;
     clock.best = S.bestTimes[S.diff] || null;
     pick(null);
-    const st = stars();
-    const e = S.endless[S.diff] || (S.endless[S.diff] = { solved: 0, three: 0 }); e.solved++; if (st === 3) e.three = (e.three || 0) + 1;
+    const e = S.endless[S.diff] || (S.endless[S.diff] = { solved: 0, three: 0 }); e.solved++;
     $("board").classList.add("won");
     say("A rainbow of horses! Tap <b>Next</b> for another.");
     show();
-    $("r-stars").innerHTML = [1, 2, 3].map((i) => `<i data-hi="${i <= st ? "star" : "star-empty"}"></i>`).join("");
-    $("r-sub").innerHTML = `${G0.spins} swipe${G0.spins === 1 ? "" : "s"}` + (G0.spins <= G0.par ? " · the fewest possible!" : ` · it can be done in ${G0.par}`);
+    $("r-sub").innerHTML = `${G0.spins} swipe${G0.spins === 1 ? "" : "s"}`;
   }
   // ---------- the circus FX layer: spotlights, confetti cannons and star fireworks, drawn flat on a canvas ----------
   const FX = (() => {

@@ -24,7 +24,7 @@
     .hf { --hf-title: #e0553b; --hf-shadow: #ecd3b8; --hf-size-tight: 20px; }
     .hf .hf-orn { left: -22px; top: -24px; width: 38px; height: 38px; }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=20261230glow">
+  <link rel="stylesheet" href="css/style.css?v=20261230fix">
   <link rel="icon" id="favicon" href="data:,">
 </head>
 <body>
@@ -61,7 +61,7 @@
     <div class="r-art" id="r-art" aria-hidden="true"></div>
     <div class="r-text">
       <div class="r-title" id="r-title">All aboard!</div>
-      <div class="r-stars" id="r-stars"></div>
+      <div class="r-done"><i data-hi="check"></i></div>
       <div class="r-sub" id="r-sub"></div>
     </div>
     <div class="r-btns">
@@ -79,7 +79,7 @@
       <li><span class="dotnum">3</span><span><b>Swipe a horse outwards</b> (or inwards) to move its whole ray one band. The outside horse comes back in at the bottom.</span></li>
       <li><span class="dotnum">4</span><span>Or <b>tap a horse</b> and use the arrows under the board.</span></li>
     </ul>
-    <p class="small-print">Undo is free and Hint shows a next swipe. Finish in the fewest swipes for three stars. Every puzzle can be solved.</p>
+    <p class="small-print">Undo is free and Hint shows a next swipe. There's no score, and every puzzle can be solved.</p>
     <form method="dialog"><button class="btn primary">Let's play</button></form>
   </dialog>
 
@@ -101,7 +101,7 @@
   <script src="js/art.js?v=20261221p"></script>
   <script src="js/sound.js?v=20261227wake"></script>
   <script src="js/engine.js?v=20261230glowb"></script>
-  <script src="js/game.js?v=20261230glowc"></script>
+  <script src="js/game.js?v=20261230fixb"></script>
   <script src="js/sky.js?v=20261230sky"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
