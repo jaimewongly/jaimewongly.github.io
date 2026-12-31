@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Icing on Top: the cake library</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 22px; background: #efe6d6; font: 14px/1.3 Fredoka, system-ui, sans-serif; color: #7a4e32; }
+  h1 { margin: 0 0 4px; font-weight: 600; font-size: 26px; } p.sub { margin: 0 0 16px; color: #8a6a4a; }
+  .grid { display: grid; grid-template-columns: repeat(var(--cols, 4), 300px); gap: 14px; }
+  .c { background: #f8f1e4; border: 2px solid #7a4e32; border-radius: 14px; padding: 8px 8px 10px; text-align: center; }
+  .c svg { width: 100%; display: block; }
+  .c b { display: block; font: italic 600 17px "Playfair Display", serif; margin-top: 2px; }
+  .c i { font-style: normal; font-size: 12px; color: #8a6a4a; }
+  .sw { display: flex; justify-content: center; gap: 4px; margin-top: 6px; }
+  .sw span { width: 22px; height: 14px; border: 1.5px solid #7a4e32; border-radius: 4px; }
+  .plaque-t { font: italic 600 10.5px "Playfair Display", serif; fill: #c49a48; }
+</style></head>
+<body>
+<h1>Icing on Top: the cake library</h1>
+<p class="sub">Every flavour family, finished with its win toppings. <code>?tops=0</code> for the bare cakes, <code>?diff=hard&size=grand</code>, <code>?cols=3</code></p>
+<div class="grid" id="grid"></div>
+<script src="../js/theme.js"></script>
+<script src="../js/cake.js"></script>
+<script src="../js/art.js"></script>
+<script>
+  const q = new URLSearchParams(location.search), size = q.get("size") || "petite", diff = q.get("diff") || "medium", tops = q.get("tops") !== "0", seed = +q.get("seed") || 7;
+  document.documentElement.style.setProperty("--cols", q.get("cols") || 4);
+  const only = q.get("only");
+  let html = "";
+  ICING_THEME.FLAVOURS.filter((F) => !only || only.split(",").includes(F.id)).forEach((F, n) => {
+    const p = ICING.make(size, diff, seed + n * 31, F.id), k = 1.2, D = ART.defs(p);
+    let s = D.svg + `<g transform="translate(150 118)">` + ART.cake3q(p, p.ans, { k, ids: D.ids });
+    if (tops) {
+      const spots = ART.toppingSpots(p, F.tops.length);
+      s += F.tops.map((t, i) => [spots[i][0] * k, spots[i][1] * k * ART.SQ, t]).sort((a, b) => a[1] - b[1]).map(([x, y, t]) => `<g transform="translate(${x} ${y})">${ART.topping(t)}</g>`).join("");
+    }
+    s += `</g>`;
+    html += `<div class="c"><svg viewBox="0 0 300 290">${s}</svg><b>${F.name}</b><i>${p.cake === "square" ? "entremet" : p.cake} · ${F.style}</i>` +
+      `<div class="sw">${[F.P.top].concat(F.sugars.map((x) => x.c)).map((c) => `<span style="background:${c}"></span>`).join("")}</div></div>`;
+  });
+  document.getElementById("grid").innerHTML = html;
+  window.__done = 1;
+</script>
+</body>
+</html>

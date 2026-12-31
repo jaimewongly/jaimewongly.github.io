@@ -1,27 +1,149 @@
-/* Icing on Top: the LOOK in one swappable file (art direction to be picked by Jaime; swap this file and js/art.js).
- * Sugar colours (the puzzle's colours), the cakes' base colours, and the house paints the drawings use.
- * The puzzle logic only reads `sugars` (id, c, word) and each cake's `bases` (c = the top, side = its side in 3/4). */
-window.ICING_THEME = {
-  sugars: [
-    { id: "blush", c: "#f4b4c1", word: "Blush" },
-    { id: "rose", c: "#d9718c", word: "Rose" },
-    { id: "pist", c: "#a3c683", word: "Pistachio" },
-    { id: "berry", c: "#a3365a", word: "Berry" },
-    { id: "navy", c: "#3d4a78", word: "Midnight" },
-    { id: "gold", c: "#dca64a", word: "Gilded" },
-    { id: "cream", c: "#fbf0dc", word: "Vanilla" },
-  ],
-  bases: {
-    round: [{ c: "#f8d6da", side: "#eab5bd" }, { c: "#f6e8cf", side: "#e3cca4" }, { c: "#d3e5bf", side: "#b5cf9c" }],
-    heart: [{ c: "#f8d6da", side: "#eab5bd" }, { c: "#f6e8cf", side: "#e3cca4" }],
-    tart: [{ c: "#f6dc9e", side: "#d59c50" }, { c: "#f3d2d6", side: "#d59c50" }],
-    cookie: [{ c: "#e3b673", side: "#c99554" }],
-  },
-  paint: {
-    ink: "#7a4e32", text: "#5a4636", paper: "#fffaf3", cream: "#fbf0dc",
-    berry: "#a3365a", navy: "#33406b", navyD: "#28325a",
-    gold: "#d9a84a", goldL: "#ecca7e", goldD: "#b88a3e", marble: "#efe9e2", vein: "#ddd2c6",
-    glass: "#e4efed", glare: "#f7fbf9", pastry: "#e6b366", pastryLine: "#d29a4c", chip: "#cf9b58",
-    candles: ["#a3365a", "#a3c683", "#f4b4c1"], piping: { light: "#a3365a", dark: "#fbf0dc" },
-  },
-};
+/* Icing on Top: the LOOK in one swappable file (with js/art.js).
+ * A light daytime patisserie where the cakes carry the colour. Every cake is ONE flavour family in real-ingredient
+ * colours (no candy pink, mint, baby blue or neon), and every sugar dusted on it comes from that family.
+ * The puzzle logic only reads each flavour's `sugars` (c, word), its `shapes` and its `likes` (stencils that suit it).
+ *
+ * A flavour:
+ *   name, lines (the two lines on the order card), shapes (round, heart, tart, square), style (glaze: a mirror glaze
+ *   with drips; cream: a smooth iced side with a ribbon band; tart: a fluted pastry shell; a square cake with
+ *   `layers` is an entremet with its layers showing on the side), P (the cake's own colours), tex (the textures on
+ *   its fills), sugars (the puzzle's colours), likes (stencil kinds that suit it), tops (the win's finishing toppings). */
+(function () {
+  // THE SHOP: one palette object, swappable (Jaime is still choosing; SHOPS.lime is the approved round-2 look).
+  // Every colour of the shop room, the counter, the tray and the buttons comes from here.
+  const SHOPS = {
+    lime: {
+      name: "Limestone and oak, morning light",
+      wall: "#efe6d6", block: "#e2d6c2", stone: "#e6dccb", stoneL: "#ece4d6", stoneEdge: "#d9ccb6",
+      vein: "#ddd2c1", veinD: "#cbbda7", veinGold: "#d8b866",
+      accent: "#f2d673", accentD: "#c9a64a", brass: "#c49a48", brassD: "#a47c34", brassL: "#e2c27a",
+      wood: "#d4ae7a", woodD: "#b98f5c", woodL: "#e2c294", glass: "#eef0e2", leaf: "#c3c493", leafD: "#adb07c",
+      sun: "#fff3c4", sunDisc: "#fbe39a", row: "#f3ecdf", card: "#f8f1e4", cardUsed: "#e2d8c8", cardRule: "#eadfcc",
+      valance: "#f2d673", text: "#7a4e32", textSoft: "#8a6a4a",
+    },
+  };
+  const STAND = { stand: "#efe7da", standD: "#d6cbbb", standLace: "#f6f0e5" };
+  const PASTRY = { crust: "#e6b366", crustD: "#cf9a52", crustL: "#f0c886" };
+  const P = (o) => Object.assign({}, STAND, PASTRY, o);
+  const S = (c, word, fine) => (fine ? { c, word, fine: true } : { c, word });   // fine: only on small stencils (seeds, flecks)
+
+  const FLAVOURS = [
+    { id: "mango", name: "Mango & Passionfruit", lines: ["Mango &", "Passionfruit"], shapes: ["round"], style: "glaze",
+      P: P({ top: "#ef9330", topHi: "#fbd28c", side: "#e5852b", gloss: "#f6b866", ribbon: "#e5852b", pearl: "#f2e2bc", pipe: "#f4c04e", pipeHi: "#fbe0a0" }),
+      tex: { top: "sheen", side: "none" },
+      sugars: [S("#f5c842", "Passionfruit"), S("#f6e9cf", "Coconut"), S("#c45f1c", "Mango"), S("#4a3426", "Seed", 1), S("#9caa52", "Lime")],
+      likes: ["skyline", "dots", "scring", "pearls"],
+      tops: [["macaron", "#f4c04e", "#f6e9cf"], ["passion"], ["mango"], ["plaque"], ["passion"], ["mango"], ["macaron", "#f6e9cf", "#f5c842"]] },
+    { id: "pist", name: "Pistachio & Dark Chocolate", lines: ["Pistachio &", "Dark Chocolate"], shapes: ["round", "tart"], style: "glaze",
+      P: P({ top: "#58362a", topHi: "#8a6250", side: "#4e2e22", gloss: "#74493a", ribbon: "#4e2e22", pearl: "#8c9a55", pipe: "#4e2e22", pipeHi: "#7a5240", crumb: ["#8c9a55", "#b8c27a"] }),
+      tex: { top: "sheen", side: "none", foot: "crumb" },
+      sugars: [S("#cdc895", "Pistachio cream"), S("#8c9a55", "Pistachio"), S("#b8995c", "Roasted nut"), S("#efe5c6", "White chocolate"), S("#9a6a44", "Praline")],
+      likes: ["disc", "dots", "nuts", "pearls"],
+      tops: [["macaron", "#a8b46a", "#4e2e22"], ["pistachio"], ["shard", "#3e241a"], ["plaque", "#3e241a"], ["pistachio"], ["gold"], ["macaron", "#efe5c6", "#8c9a55"]] },
+    { id: "berry", name: "Berry & Vanilla Cream", lines: ["Berry &", "Vanilla Cream"], shapes: ["round", "heart"], style: "cream",
+      P: P({ top: "#f4e7d4", topHi: "#fbf4e8", side: "#f0e0ca", ribbon: "#e9d6b2", pearl: "#f4e7d4", pipe: "#f2e3cc", pipeHi: "#fbf4e8" }),
+      tex: { top: "vanilla", side: "vanilla" },
+      sugars: [S("#b52e45", "Raspberry"), S("#df5a40", "Strawberry"), S("#7a2238", "Blackberry"), S("#dcc092", "Vanilla"), S("#e08c82", "Rhubarb")],
+      likes: ["ruffles", "dots", "scring", "pearls"],
+      tops: [["macaron", "#b8323f", "#f4e7d4"], ["strawberry", -18], ["sugarflower"], ["plaque"], ["macaron", "#e9d6b2", "#b8323f"], ["strawberry", 24], ["macaron", "#b8323f", "#f4e7d4", 0.9]] },
+    { id: "hazel", name: "Hazelnut & Caramel", lines: ["Hazelnut &", "Caramel"], shapes: ["square", "round"], style: "glaze",
+      P: P({ top: "#7a4a2e", topHi: "#b07a56", side: "#6a3e26", gloss: "#946044", ribbon: "#6a3e26", pearl: "#e3c084", pipe: "#e0b878", pipeHi: "#f2d6a2", crumb: ["#b98250", "#e0b878"],
+        layers: [["#7a4a2e", 0.2], ["#f2dfb4", 0.18], ["#c89058", 0.3, "pores"], ["#e3a648", 0.14], ["#8e5a36", 0.18, "pores"]] }),
+      tex: { top: "sheen", side: "none", foot: "crumb" },
+      sugars: [S("#e3a648", "Caramel"), S("#f5ead6", "Vanilla cream"), S("#b98250", "Hazelnut"), S("#3a2218", "Dark chocolate"), S("#e8cf8a", "Nougat")],
+      likes: ["nuts", "dots", "disc", "lace"],
+      tops: [["hazelnut"], ["shard", "#e3a648"], ["hazelnut"], ["plaque", "#3a2218"], ["macaron", "#c89058", "#e3a648"], ["hazelnut"], ["gold"]] },
+    { id: "coco", name: "Coconut & Lemon", lines: ["Coconut &", "Lemon"], shapes: ["round"], style: "cream",
+      P: P({ top: "#f5eedd", topHi: "#fcf8ee", side: "#f2e8d2", ribbon: "#efc840", pearl: "#f5eedd", pipe: "#f0e6cf", pipeHi: "#fcf8ee" }),
+      tex: { top: "coconut", side: "coconut" },
+      sugars: [S("#f2e08e", "Lemon"), S("#f0c63e", "Lemon curd"), S("#d29a2a", "Candied peel"), S("#b88a58", "Toasted coconut"), S("#8e6038", "Brown butter")],
+      likes: ["curls", "dots", "flower", "scring"],
+      tops: [["cococurl"], ["lemon", "#f0c63e"], ["cococurl"], ["plaque"], ["kiss", "#f8f1e2"], ["lemon", "#f0c63e"], ["cococurl"]] },
+    { id: "forest", name: "Black Forest", lines: ["Black", "Forest"], shapes: ["round"], style: "cream",
+      P: P({ top: "#f2e4cf", topHi: "#fbf3e6", side: "#4a2a20", sideHi: "#6e4434", ribbon: null, pearl: "#f2e4cf", pipe: "#f4e8d6", pipeHi: "#fdf8ee" }),
+      tex: { top: "vanilla", side: "shavings" },
+      sugars: [S("#8e1e2c", "Cherry"), S("#c23a3a", "Morello"), S("#3f241c", "Dark chocolate"), S("#8a5a3e", "Cocoa"), S("#d6b88a", "Vanilla")],
+      likes: ["curls", "pearls", "rosette", "dots"],
+      tops: [["cherry"], ["chococurl"], ["rosettecream"], ["plaque", "#3f241c"], ["cherry"], ["rosettecream"], ["cherry"]] },
+    { id: "montblanc", name: "Mont Blanc", lines: ["Mont", "Blanc"], shapes: ["round"], style: "cream",
+      P: P({ top: "#b48a6e", topHi: "#d2ae94", side: "#a07a5e", sideHi: "#c39f84", ribbon: null, pearl: "#f3ebdf", pipe: "#9a7258", pipeHi: "#c09a7e" }),
+      tex: { top: "vermicelli", side: "vermicelli" },
+      sugars: [S("#f3ebdf", "Meringue"), S("#6b4230", "Marron"), S("#e0b468", "Glacé chestnut"), S("#7a2e58", "Cassis"), S("#3a241c", "Cocoa")],
+      likes: ["disc", "pearls", "lace", "scring"],
+      tops: [["kiss", "#f3ebdf"], ["marron"], ["kiss", "#f3ebdf"], ["plaque"], ["cassis"], ["marron"], ["kiss", "#f3ebdf"]] },
+    { id: "lemon", name: "Lemon Meringue", lines: ["Lemon", "Meringue"], shapes: ["tart"], style: "tart",
+      P: P({ top: "#f2cc48", topHi: "#fbe7a0", pipe: "#f6eee0", pipeHi: "#fdf9f1" }),
+      tex: { top: "curd", side: "crumb" },
+      sugars: [S("#f6eee0", "Meringue"), S("#c98a52", "Toasted meringue"), S("#8a4e2c", "Burnt sugar"), S("#8fa040", "Lime zest"), S("#e3bb84", "Sablé")],
+      likes: ["rosette", "petalring", "scring", "flower"],
+      tops: [["kiss", "#f6eee0", 1, "#c98a52"], ["lemon", "#f2cc48"], ["kiss", "#f6eee0", 1, "#c98a52"], ["plaque"], ["zest", "#8fa040"], ["kiss", "#f6eee0", 1, "#c98a52"], ["lemon", "#f2cc48"]] },
+    { id: "tatin", name: "Tarte Tatin", lines: ["Tarte", "Tatin"], shapes: ["tart"], style: "tart",
+      P: P({ top: "#d8873e", topHi: "#f0b878", pipe: "#f4ead6", pipeHi: "#fdf8ee", fan: "#b86a2c" }),
+      tex: { top: "apple", side: "crumb" },
+      sugars: [S("#f4ead6", "Crème fraîche"), S("#f0d690", "Apple"), S("#7e3e1c", "Dark caramel"), S("#b4642e", "Cinnamon"), S("#98a048", "Green apple")],
+      likes: ["petalring", "disc", "scring", "flower"],
+      tops: [["apple"], ["shard", "#c46a28"], ["apple"], ["plaque"], ["cinnamon"], ["quenelle", "#f4ead6"], ["apple"]] },
+    { id: "matcha", name: "Matcha & Yuzu", lines: ["Matcha &", "Yuzu"], shapes: ["square"], style: "glaze",
+      P: P({ top: "#8f9b52", topHi: "#bcc584", side: "#7f8c46", gloss: "#a5b06a", pearl: "#f2e8d0", pipe: "#f2e8d0", pipeHi: "#fdf8ec",
+        layers: [["#8f9b52", 0.2], ["#f0d060", 0.16], ["#e8d49a", 0.28, "pores"], ["#a8b06a", 0.2], ["#7f8c46", 0.16, "pores"]] }),
+      tex: { top: "sheen", side: "none" },
+      sugars: [S("#f0c23a", "Yuzu"), S("#f2e8d0", "White chocolate"), S("#5e6e30", "Matcha"), S("#7a3a34", "Red bean"), S("#e0962a", "Yuzu peel")],
+      likes: ["dots", "flower", "petalring", "scring"],
+      tops: [["lemon", "#f0c23a"], ["shard", "#f2e8d0"], ["macaron", "#a8b06a", "#f2e8d0"], ["plaque"], ["lemon", "#f0c23a"], ["gold"], ["macaron", "#f2e8d0", "#f0c23a"]] },
+    { id: "earlgrey", name: "Earl Grey & Lemon", lines: ["Earl Grey &", "Lemon"], shapes: ["square", "heart"], style: "cream",
+      P: P({ top: "#c9b8a4", topHi: "#e2d6c6", side: "#bfac96", ribbon: "#efcc4a", pearl: "#f2e8d6", pipe: "#f2e8d6", pipeHi: "#fbf6ec",
+        layers: [["#c9b8a4", 0.24], ["#efcc4a", 0.14], ["#e6d2a6", 0.26, "pores"], ["#f2e8d6", 0.14], ["#a08670", 0.22, "pores"]] }),
+      tex: { top: "tea", side: "tea" },
+      sugars: [S("#efcc4a", "Lemon"), S("#c88a2e", "Bergamot"), S("#4a3a30", "Tea leaf"), S("#9a7e66", "Milk tea"), S("#f2e8d6", "Vanilla")],
+      likes: ["lace", "flower", "scring", "pearls"],
+      tops: [["lemon", "#efcc4a"], ["tealeaf"], ["macaron", "#c9b8a4", "#efcc4a"], ["plaque"], ["peel", "#c88a2e"], ["tealeaf"], ["lemon", "#efcc4a"]] },
+    { id: "apricot", name: "Apricot & Almond", lines: ["Apricot &", "Almond"], shapes: ["tart"], style: "tart",
+      P: P({ top: "#eea04e", topHi: "#f8cc8a", pipe: "#f3e4c8", pipeHi: "#fdf6ea" }),
+      tex: { top: "sheen", side: "crumb" },
+      sugars: [S("#f3e4c8", "Almond cream"), S("#c25e28", "Apricot"), S("#b5844e", "Toasted almond"), S("#8c9a55", "Pistachio"), S("#7e5232", "Brown butter")],
+      likes: ["petalring", "nuts", "disc", "scring"],
+      tops: [["apricot"], ["almond"], ["apricot"], ["plaque"], ["pistachio"], ["almond"], ["apricot"]] },
+    { id: "coffee", name: "Coffee & Hazelnut", lines: ["Coffee &", "Hazelnut"], shapes: ["square"], style: "cream",
+      P: P({ top: "#efe2c8", topHi: "#f8f0e0", side: "#e6d6ba", pearl: "#efe2c8", pipe: "#efe2c8", pipeHi: "#fbf5ea",
+        layers: [["#efe2c8", 0.22], ["#a87448", 0.22, "pores"], ["#efe2c8", 0.2], ["#9a6640", 0.22, "pores"], ["#dcae6a", 0.14, "pores"]] }),
+      tex: { top: "cocoa", side: "none" },
+      sugars: [S("#5a3424", "Cocoa"), S("#2f1c14", "Espresso"), S("#b07a4a", "Crema"), S("#8a5a34", "Hazelnut"), S("#dcae6a", "Biscuit")],
+      likes: ["lace", "dots", "scring", "nuts"],
+      tops: [["bean"], ["hazelnut"], ["chococurl"], ["plaque", "#2f1c14"], ["bean"], ["macaron", "#b07a4a", "#efe2c8"], ["hazelnut"]] },
+    { id: "cassis", name: "Blackcurrant & Vanilla", lines: ["Blackcurrant &", "Vanilla"], shapes: ["heart", "round"], style: "glaze",
+      P: P({ top: "#5a2244", topHi: "#8a4a70", side: "#4e1c3a", gloss: "#7a3a60", ribbon: "#4e1c3a", pearl: "#f0e2c4", pipe: "#f0e2c4", pipeHi: "#fbf4e6" }),
+      tex: { top: "sheen", side: "none" },
+      sugars: [S("#f0e2c4", "Vanilla"), S("#8e3a6a", "Cassis"), S("#b87ea0", "Cassis cream"), S("#c8a050", "Gold"), S("#6e7a3e", "Currant leaf")],
+      likes: ["dots", "pearls", "ruffles", "lace"],
+      tops: [["currants"], ["macaron", "#f0e2c4", "#8e3a6a"], ["currants"], ["plaque"], ["gold"], ["macaron", "#f0e2c4", "#8e3a6a"], ["currants"]] },
+    { id: "fig", name: "Fig & Honey", lines: ["Fig &", "Honey"], shapes: ["tart"], style: "tart",
+      P: P({ top: "#e8c070", topHi: "#f6dca4", pipe: "#f4e8d2", pipeHi: "#fdf8ee" }),
+      tex: { top: "speckle", side: "crumb" },
+      sugars: [S("#b44a4c", "Fig"), S("#5a2e46", "Black fig"), S("#c8842a", "Honey"), S("#f4e8d2", "Cream"), S("#7e8a4a", "Thyme")],
+      likes: ["petalring", "wreath", "disc", "rosette"],
+      tops: [["fig"], ["honeycomb"], ["fig"], ["plaque"], ["thyme"], ["honeycomb"], ["fig"]] },
+    { id: "sesame", name: "Black Sesame & Honey", lines: ["Black Sesame", "& Honey"], shapes: ["round"], style: "cream",
+      P: P({ top: "#6e6660", topHi: "#8e8680", side: "#5e5650", ribbon: "#e0a840", pearl: "#efe4cc", pipe: "#e8dcc4", pipeHi: "#f8f0e2" }),
+      tex: { top: "sesame", side: "sesame" },
+      sugars: [S("#e0a840", "Honey"), S("#efe4cc", "White sesame"), S("#b89060", "Toasted sesame"), S("#2e2a28", "Black sesame"), S("#c8782a", "Honeycomb")],
+      likes: ["dots", "curls", "scring", "pearls"],
+      tops: [["honeycomb"], ["tuile"], ["macaron", "#4a4440", "#e0a840"], ["plaque"], ["honeycomb"], ["tuile"], ["macaron", "#efe4cc", "#e0a840"]] },
+    { id: "blueberry", name: "Blueberry & Lemon", lines: ["Blueberry &", "Lemon"], shapes: ["heart", "round"], style: "cream",
+      P: P({ top: "#f4e6b8", topHi: "#fbf2d6", side: "#f0dca8", ribbon: "#4a4876", pearl: "#f4e6b8", pipe: "#f6ecc8", pipeHi: "#fdf8e8" }),
+      tex: { top: "zest", side: "zest" },
+      sugars: [S("#4a4876", "Blueberry"), S("#8a8cb0", "Bloom"), S("#ecc440", "Lemon curd"), S("#d0a030", "Zest"), S("#7a3a6a", "Compote")],
+      likes: ["dots", "pearls", "flower", "ruffles"],
+      tops: [["blueberries"], ["lemon", "#ecc440"], ["kiss", "#f8f1e2"], ["plaque"], ["blueberries"], ["macaron", "#f6ecc8", "#4a4876"], ["lemon", "#ecc440"]] },
+    { id: "pear", name: "Salted Caramel & Pear", lines: ["Salted Caramel", "& Pear"], shapes: ["tart"], style: "tart",
+      P: P({ top: "#c8803c", topHi: "#e6aa6a", pipe: "#f4ead6", pipeHi: "#fdf8ee" }),
+      tex: { top: "salt", side: "crumb" },
+      sugars: [S("#e8dc9a", "Pear"), S("#f4ead6", "Cream"), S("#7a3e1a", "Dark caramel"), S("#a8a64a", "Pear skin"), S("#3a2a22", "Vanilla bean", 1)],
+      likes: ["petalring", "nuts", "lace", "scring"],
+      tops: [["pear"], ["shard", "#a85a24"], ["pear"], ["plaque"], ["gold"], ["shard", "#a85a24"], ["pear"]] },
+  ];
+
+  window.ICING_THEME = {
+    SHOPS, shop: SHOPS.lime, FLAVOURS,
+    paint: { ink: "#7a4e32", text: "#5a4636", paper: "#fbf6ec", cream: "#f6efe3", gold: "#c49a48", goldL: "#e2c27a", goldD: "#a47c34", glare: "#fbf8f0" },
+  };
+})();

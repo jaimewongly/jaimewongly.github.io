@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f1d6d2">
+  <meta name="theme-color" content="#efe6d6">
   <title>Icing on Top</title>
   <meta name="description" content="Icing on Top: a sugar stencil puzzle. Dust stencils of sugar onto a cake in the right order until it matches the order card. Endless cakes, Easy to Hard.">
   <meta property="og:type" content="website">
@@ -15,20 +15,20 @@
   <meta name="twitter:description" content="Dust stencils of sugar onto the cake in the right order, each layer over the last, until it matches the order card.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
   <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
-    /* Icing on Top: a berry title on the cream plate; a little sugar rosette turns on the plate's corner */
-    .hf { --hf-title: #a3365a; --hf-shadow: #ecc6c4; --hf-tag: #8a6a55; }
+    /* Icing on Top: a warm brown title on the cream plate; a little butter rosette turns on the plate's corner */
+    .hf { --hf-title: #8a5a2a; --hf-shadow: #ead9b8; --hf-tag: #9a7a5a; }
     .hf .hf-orn { left: -16px; top: -18px; width: 34px; height: 34px; }
     @media (max-width: 380px) { .hf .hf-orn { left: -12px; top: -15px; width: 28px; height: 28px; } }
     .hf-plate { overflow: visible; }
     .hf .sound-btn svg { stroke: #5a4636; } .hf .sound-btn .spk { fill: #fffaf3; } .hf .sound-btn .mute { stroke: #e0574b; }
   </style>
   <link rel="stylesheet" href="css/style.css?v=1">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cellipse cx='20' cy='31' rx='16' ry='5' fill='%23d9a84a' stroke='%237a4e32' stroke-width='2.2'/%3E%3Ccircle cx='20' cy='19' r='13' fill='%23f8d6da' stroke='%237a4e32' stroke-width='2.4'/%3E%3Ccircle cx='20' cy='19' r='6' fill='%23a3c683' stroke='%237a4e32' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cellipse cx='20' cy='31' rx='16' ry='5' fill='%23efe7da' stroke='%237a4e32' stroke-width='2.2'/%3E%3Ccircle cx='20' cy='19' r='13' fill='%23ef9330' stroke='%237a4e32' stroke-width='2.4'/%3E%3Ccircle cx='20' cy='19' r='6' fill='%23f5c842' stroke='%237a4e32' stroke-width='2'/%3E%3C/svg%3E">
 </head>
 <body>
   <svg class="page-wall" id="page-wall" aria-hidden="true"></svg>
@@ -51,7 +51,7 @@
       </header>
 
       <main id="board-wrap">
-        <svg id="board" viewBox="0 0 390 350" role="img" aria-label="The cake on its gold turntable, the order card and the sifter"></svg>
+        <svg id="board" viewBox="0 0 390 350" role="img" aria-label="The cake on its stand on the marble counter, and the order card clipped to its brass rail"></svg>
         <div class="peek" id="peek" hidden><div class="peek-card"><div class="peek-pic" id="peek-pic"></div><div class="peek-t">The order</div></div></div>
       </main>
       <div class="hint-slot"><div id="hint-toast" class="hint-toast" role="status" aria-live="polite" hidden></div></div>
@@ -65,6 +65,7 @@
 
       <section class="served" id="served" hidden>
         <div class="served-title" id="served-title"></div>
+        <p class="served-sub">Matches the order, layer for layer</p>
         <p class="served-line" id="served-line"></p>
         <p class="served-best" id="served-best"></p>
         <div class="card-btns"><button class="tool" id="admire-btn">Admire it</button><button class="tool primary" id="next-btn">Next cake</button></div>

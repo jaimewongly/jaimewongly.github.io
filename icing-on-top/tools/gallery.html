@@ -7,7 +7,7 @@
   .grid { display: grid; grid-template-columns: repeat(var(--cols, 3), 260px); gap: 14px; }
   .c { background: #fffaf3; border: 2px solid #7a4e32; border-radius: 12px; padding: 8px; }
   .c svg { width: 100%; display: block; }
-  .c b { color: #a3365a; }
+  .c b { color: #7a4e32; }
 </style></head>
 <body>
 <p>Generated cakes for review (the order card's cake, large) and the press order. <code>?size=grand&diff=hard&n=6&seed=1&cols=3</code></p>
@@ -21,7 +21,7 @@
   let html = "";
   for (let i = 0; i < n; i++) {
     const p = ICING.make(size, diff, seed + i * 101);
-    const nm = (s) => `${ICING.COLOURS[p.st[s].c].word} ${p.st[s].k}`;
+    const nm = (s) => `${ICING.sugarOf(p, p.st[s]).word} ${p.st[s].k}`;
     const spare = p.st.map((_, i) => i).filter((i) => !p.ans.includes(i));
     html += `<div class="c"><svg viewBox="-108 -108 216 216">${ART.cakeTop(p, p.ans)}</svg><b>${p.name}</b> (${size} ${diff}, seed ${seed + i * 101})<br>` +
       `order: ${p.ans.map(nm).join(" &gt; ")}${spare.length ? `<br>spare: ${spare.map(nm).join(", ")}` : ""}<br>answers counted as one: ${p.sols.length}</div>`;

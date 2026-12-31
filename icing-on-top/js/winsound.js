@@ -1,6 +1,6 @@
-/* Icing on Top win sound: "Into the Window", gentle and timed to the show: a soft turntable whoosh as the cake spins,
- * a warm felt-piano chord as it tips to the 3/4 view, a tiny rising tink for each piping dot, a bell for each candle
- * lit, a low glass ring as the dome settles, a soft glide and a resolving chord as the cake reaches the window.
+/* Icing on Top win sound: gentle and timed to the show: a soft airy whoosh as the cake steps forward on its stand,
+ * a warm felt-piano chord as the glow rises, a tiny rising tink for each topping that lands, a bell for each of the
+ * three sparkles, a low glass ring as the icing sugar settles, a soft rising arpeggio and a resolving chord at the end.
  * WinSound.play(ctx, dest, gain, plan) plays it through WinFX (house/js/winfx.js). plan: seconds, from app.js. */
 window.WinSound = (function () {
   "use strict";

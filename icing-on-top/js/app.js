@@ -1,7 +1,6 @@
-/* Icing on Top: the counter, the stencils (tap to dust), the layers row (tap to lift, drag to swap), saving, hints
- * and the win show (the cake spins on its turntable, tilts to a 3/4 view on its gold stand, piping goes round the rim,
- * three candles light, the glass dome lowers, and the cake glides into the Pudding & Co. window with its name card and
- * a gold-foil box). */
+/* Icing on Top: the shop counter, the stencils (tap to dust), the layers row (tap to lift, drag to swap), saving,
+ * hints and the win show (the finished cake steps forward on its stand, a warm glow rises, the flavour's finishing
+ * toppings land one by one round the back of the cake, sparkles twinkle, a little icing sugar falls, then the card). */
 (function () {
   "use strict";
   const STORE = "icing-on-top-v1";
@@ -11,8 +10,8 @@
   const DIFF_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" }, SIZE_NAME = { petite: "Petite", grand: "Grand" };
   const Q = new URLSearchParams(location.search);
   const DEMO = Q.get("demo");   // test pages never save
-  const W = 390, H = 350, CX = 195, CY = 168, PLATE = 146;
-  const SCALE = { petite: 1.0, grand: 1.16 };
+  const W = 390, H = 350, CX = 195, CY = 174, ROOM = 172;
+  const SCALE = { petite: 1.06, grand: 1.14 }, WIN_K = { petite: 1.2, grand: 1.23 }, WIN_CY = 180, SQ = ART.SQ;
   const OL = ART.OL, f2 = ICING.f2;
   document.title = ICING.NAME; $("hf-name").textContent = ICING.NAME; $("hf-tag").textContent = ICING.TAG;
 
@@ -48,7 +47,7 @@
   /* ---------- game state ---------- */
   let game = null, M = null, target = null, show = null, busy = false;
   const P = () => game.puzzle;
-  const k = () => SCALE[P().size] || 1;
+  const k = () => SCALE[P().size] || 1.06;
   function persist() { if (game) { if (!game.solved && clock.running) game.t = clock.sec; store.games[game.key] = game; saveStore(); } }
   function freshGame(p) { return { key: `${p.size}-${p.diff}`, puzzle: p, layers: [], undo: [], hints: 0, solved: false, t: 0 }; }
   const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: (sec) => { if (game && !game.solved) { game.t = sec; if (sec % 5 === 0) persist(); } } });
@@ -93,33 +92,39 @@
   /* ---------- the board ---------- */
   const SVGNS = "http://www.w3.org/2000/svg";
   const el = (tag, attrs, parent) => { const n = document.createElementNS(SVGNS, tag); for (const a in attrs) n.setAttribute(a, attrs[a]); if (parent) parent.appendChild(n); return n; };
-  const ORDER_AT = [4, 232];
-  let G = {};
+  const ORDER_AT = [334, 23];
+  let G = {}, TX = null;
   function buildBoard() {
     board.innerHTML = "";
     G = {};
-    G.counter = el("g", { id: "g-counter" }, board);
-    G.counter.innerHTML = ART.counter(W, H) + `<g transform="translate(${CX} ${CY + 7})"><ellipse rx="${PLATE}" ry="${PLATE}" fill="${ART.C.goldD}"/></g><g transform="translate(${CX} ${CY})">${ART.plateTop(PLATE, PLATE)}</g>`;
-    G.cake = el("g", { id: "g-cake", transform: `translate(${CX} ${CY}) scale(${k()})` }, board);
-    G.order = el("g", { id: "g-order", transform: `translate(${ORDER_AT[0]} ${ORDER_AT[1]}) rotate(-5 48 56)`, role: "button", "aria-label": "The order card: tap to see it up close" }, board);
+    TX = ART.defs(P());
+    G.defs = el("g", {}, board); G.defs.innerHTML = TX.svg;
+    G.room = el("g", { id: "g-room" }, board);
+    G.room.innerHTML = ART.room(W, ROOM, [286, 384, 20]) + ART.counter(W, H, ROOM);
+    G.glow = el("ellipse", { cx: CX, cy: WIN_CY + 30, rx: 0, ry: 0, fill: "#fff6dc", opacity: 0.5, visibility: "hidden" }, board);
+    G.stage = el("g", { id: "g-stage", transform: `translate(${CX} ${CY})` }, board);
+    G.cake = el("g", { id: "g-cake" }, G.stage);
+    G.tops = el("g", { id: "g-tops" }, G.stage);
+    G.order = el("g", { id: "g-order", transform: orderAt(0), role: "button", "aria-label": "The order card: tap to see it up close" }, board);
     G.order.innerHTML = ART.orderCard(P(), P().ans);
     G.sugar = el("g", { id: "g-sugar" }, board);
-    G.grains = Array.from({ length: 12 }, () => el("circle", { r: 2.8, cx: 0, cy: 0, fill: "#fff", stroke: OL, "stroke-width": 1.2, opacity: 0 }, G.sugar));
+    G.grains = Array.from({ length: 14 }, () => el("circle", { r: 2.4, cx: 0, cy: 0, fill: "#f6efe3", stroke: OL, "stroke-width": 1, opacity: 0 }, G.sugar));
     G.show = el("g", { id: "g-show" }, board);
     G.order.addEventListener("click", () => { if (!show && !game.solved) openPeek(); });
     drawCake();
   }
+  const orderAt = (a) => `translate(${ORDER_AT[0]} ${f2(ORDER_AT[1] - 170 * a)}) rotate(4)`;
   function drawCake(fresh) {
-    G.cake.innerHTML = ART.cakeTop(P(), game.layers);
+    G.cake.innerHTML = ART.cake3q(P(), game.layers, { k: k(), ids: TX.ids });
     if (fresh != null) { const n = G.cake.querySelector(`.lay[data-n="${fresh}"]`); if (n) n.classList.add("lay-in"); }
   }
   // a quick sugar shimmer as the layer lands: a few grains of its sugar settle over where it goes (no tool over the cake)
   function dustAnim(s) {
     if (reduceMotion()) return;
-    const box = M.st[s].box, bx = CX + ((box[0] + box[2]) / 2) * k(), by = CY + ((box[1] + box[3]) / 2) * k();
-    const bw = Math.max(24, (box[2] - box[0]) * k() * 0.4), col = ART.colOf(P().st[s]);
+    const box = M.st[s].box, bx = CX + ((box[0] + box[2]) / 2) * k(), by = CY + ((box[1] + box[3]) / 2) * k() * SQ;
+    const bw = Math.max(24, (box[2] - box[0]) * k() * 0.4), col = ART.colOf(P(), P().st[s]);
     G.grains.forEach((c, i) => {
-      const x = bx + ((((i * 37) % 11) - 5) / 5) * bw, y = by - 14 + ((i * 13) % 5) * 4;
+      const x = bx + ((((i * 37) % 11) - 5) / 5) * bw, y = by - 14 + ((i * 13) % 5) * 3;
       c.setAttribute("cx", f2(x)); c.setAttribute("cy", f2(y)); c.setAttribute("fill", col);
       c.getAnimations().forEach((a) => a.cancel());
       c.animate([{ opacity: 0, transform: "translateY(-10px)" }, { opacity: 1, transform: "translateY(0px)", offset: 0.3 }, { opacity: 0, transform: "translateY(12px)" }],
@@ -135,11 +140,13 @@
   }
 
   /* ---------- the stencil tray and the layers row ---------- */
-  const pics = {};
+  const pics = {}, chips = {};
   const pic = (s) => pics[s] || (pics[s] = ART.cardPic(P(), s, M.st[s].box));
-  const stencilName = (s) => `${ICING.COLOURS[P().st[s].c].word.toLowerCase()} ${ICING.MOTIF[P().st[s].k].toLowerCase()}`;
+  const chip = (s) => chips[s] || (chips[s] = ART.cardPic(P(), s, M.st[s].box, true));
+  const stencilName = (s) => `${ICING.sugarOf(P(), P().st[s]).word.toLowerCase()} ${ICING.MOTIF[P().st[s].k].toLowerCase()}`;
   function drawTray() {
     for (const kk in pics) delete pics[kk];
+    for (const kk in chips) delete chips[kk];
     $("tray").innerHTML = P().tray.map((s) => `<button class="stc" data-s="${s}">${pic(s)}<span class="num" hidden></span></button>`).join("");
     $("tray").querySelectorAll(".stc").forEach((b) => { b.onclick = () => tapStencil(+b.dataset.s); });
     syncTray();
@@ -154,7 +161,7 @@
   function drawLayers(fresh) {
     const L = game.layers, n = Math.max(P().ans.length, L.length);
     let s = "";
-    for (let i = 0; i < n; i++) s += i < L.length ? `<button class="lchip${i === fresh ? " fresh" : ""}" data-n="${i}" aria-label="Layer ${i + 1}, ${stencilName(L[i])}: tap to lift it, or drag it onto another layer to swap">${pic(L[i])}<span class="num">${i + 1}</span></button>` : `<span class="lslot">${i + 1}</span>`;
+    for (let i = 0; i < n; i++) s += i < L.length ? `<button class="lchip${i === fresh ? " fresh" : ""}" data-n="${i}" aria-label="Layer ${i + 1}, ${stencilName(L[i])}: tap to lift it, or drag it onto another layer to swap">${chip(L[i])}<span class="num">${i + 1}</span></button>` : `<span class="lslot">${i + 1}</span>`;
     $("layers").innerHTML = s;
   }
 
@@ -176,7 +183,7 @@
     snap(); game.layers.splice(n, 1);
     Sfx.lift();
     after(null);
-    if (ghost) { G.cake.querySelector("g[clip-path]").appendChild(ghost); setTimeout(() => ghost.remove(), 320); }
+    if (ghost) { G.cake.querySelector(".lays").appendChild(ghost); setTimeout(() => ghost.remove(), 320); }
   }
   function swap(a, b) {
     if (!playable() || a === b) return;
@@ -305,15 +312,14 @@
   addEventListener("resize", () => { fitBoard(); drawWall(); });
 
   /* ---------- the win show ---------- */
-  // One build to one finale, times in seconds. Same length at every size and difficulty.
+  // One build to one finale, times in seconds. Same length at every size and difficulty. (The names are the sound's
+  // cue points: spin = the cake steps forward, tilt = the glow, dots = the toppings, light = three sparkles,
+  // dome = the icing sugar falling, glide = the glow swells, name and box = the last sparkles.)
   const T = { away: 0.45, spin0: 0.35, spin1: 1.95, tilt0: 1.95, tilt1: 2.85, dots0: 2.9, dots1: 4.2, rise0: 4.25, rise1: 4.7, light: [4.8, 5.1, 5.4],
     dome0: 5.65, dome1: 6.35, glide0: 6.5, glide1: 7.9, name0: 8.0, box0: 8.3, end: 9.2 };
-  const Q46 = 0.46, SHELF = 300, S_END = 0.64, SIDE = 24, PED = 118, NDOTS = 26;
   const ease = (x) => { x = Math.max(0, Math.min(1, x)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
   const lerp = (a, b, t) => a + (b - a) * t;
   const popc = (x) => { x = Math.max(0, Math.min(1, x)); return x <= 0 ? 0 : x < 0.6 ? (x / 0.6) * 1.18 : 1.18 - 0.18 * ((x - 0.6) / 0.4); };
-  // where the cake ends in the window: its gold foot stands on the marble shelf
-  function endY() { const kk = k(), h = S_END * kk * SIDE, thk = 7 * S_END, foot = PED * S_END + 46 * S_END * Q46; return SHELF + 6 - (h + thk + foot); }
   function record() {
     game.solved = true;
     const s = store.stats[game.key] || (store.stats[game.key] = { solved: 0 });
@@ -342,78 +348,53 @@
   }
   // every piece of the show is made once, then each frame only moves it (a fixed pool)
   let S = null;
+  const SPARKS = [[52, 10, 9, 0], [338, 48, 7, 0], [36, 158, 6, 1], [356, 178, 10, 0], [112, -8, 5, 1]];
   function buildStage() {
-    const p = P(), kk = k(), b = ART.base(p), g = G.show;
-    g.innerHTML = "";
+    const p = P(), F = ART.flav(p), kk = k(), g = G.show, sc = kk / (WIN_K[p.size] || 1.2);
+    g.innerHTML = ""; G.tops.innerHTML = "";
+    drawCake();
     S = {};
-    S.shop = el("g", {}, g); S.shop.innerHTML = ART.shop(W, H, SHELF);
-    S.ped = el("g", { class: "nss" }, g); S.ped.innerHTML = ART.pedestal(PED, Q46, 1);
-    S.plateSide = el("ellipse", { rx: 100, ry: 100, fill: ART.C.goldD, stroke: OL, "stroke-width": 2.6, class: "nss" }, g);
-    S.plate = el("g", { class: "nss" }, g); S.plate.innerHTML = ART.plateTop(100, 100);
-    const outer = ART.outline(p);
-    S.sideInk = el("g", { class: "nss" }, g); S.sideFill = el("g", {}, g);
-    S.copies = [];
-    for (let j = 0; j < 10; j++) S.copies.push([el("path", { d: outer, fill: OL, stroke: OL, "stroke-width": 6, "stroke-linejoin": "round" }, S.sideInk), el("path", { d: outer, fill: p.cake === "tart" ? ART.C.pastry : b.side }, S.sideFill)]);
-    S.top = el("g", {}, g); S.top.innerHTML = ART.cakeTop(p, p.ans);
-    const rim = ICING.cakeGeom(p.cake).rim(NDOTS), light = parseInt(b.c.slice(1, 3), 16) > 200;
-    S.dots = rim.map(([x, y]) => [x, y, el("circle", { r: 0, fill: light ? ART.C.piping.light : ART.C.piping.dark, stroke: OL, "stroke-width": 1.8 }, g)]);
-    S.candles = [[-40, 12], [0, -14], [40, 12]].map(([x, y], i) => {
-      const w = el("g", {}, g), stick = el("g", {}, w), fl = el("g", {}, w);
-      stick.innerHTML = ART.candle(ART.C.candles[i]); fl.innerHTML = ART.flame();
-      return { x, y, w, stick, fl };
+    // the toppings, back to front, each in its own spot round the back of the top
+    const spots = ART.toppingSpots(p, F.tops.length);
+    S.tops = F.tops.map((spec, i) => ({ spec, i, x: spots[i][0] * kk, y: spots[i][1] * kk * SQ })).sort((a, b) => a.y - b.y).map((o) => {
+      const w = el("g", { visibility: "hidden" }, G.tops), inner = el("g", {}, w);
+      inner.innerHTML = ART.topping(o.spec);
+      return Object.assign(o, { w, inner, sc });
     });
-    S.dome = el("g", {}, g); S.domeIn = el("g", {}, S.dome);
-    const drx = kk * 100 * 1.14; S.domeIn.innerHTML = ART.dome(drx, drx * Q46, 128);
-    S.name = el("g", {}, g); S.nameIn = el("g", {}, S.name); S.nameIn.innerHTML = ART.nameCard(p.name);
-    S.box = el("g", {}, g); S.boxIn = el("g", {}, S.box); S.boxIn.innerHTML = ART.foilBox();
-    S.cyEnd = endY();
+    S.order = S.tops.slice().sort((a, b) => a.i - b.i);
+    const cream = ART.flav(p).P.pipe, gold = ART.shop().accent;
+    S.sparks = SPARKS.map(([x, y, r, c]) => { const w = el("g", { visibility: "hidden" }, g); w.innerHTML = ART.sparkle(r, c ? "#f6efe3" : gold); return { x, y: WIN_CY + y - 46, w }; });
+    S.cream = cream;
   }
   function render(t) {
-    const kk = k(), u = ease((t - T.tilt0) / (T.tilt1 - T.tilt0)), gl = ease((t - T.glide0) / (T.glide1 - T.glide0));
-    const sc = lerp(1, S_END, gl), cy = lerp(CY, S.cyEnd, gl), q = 1 - (1 - Q46) * u, th = 360 * ease((t - T.spin0) / (T.spin1 - T.spin0));
-    const h = sc * kk * SIDE * u, prx = sc * lerp(PLATE, kk * 100 * 1.24, u), thk = 7 * sc * u, plateY = cy + h;
-    // the play pieces step aside, then the counter slides away as the shop front comes down
-    const aw = ease(t / T.away);
-    G.order.setAttribute("transform", `translate(${f2(ORDER_AT[0] - 160 * aw)} ${f2(ORDER_AT[1] + 60 * aw)}) rotate(-5 48 56)`);
-    G.cake.setAttribute("visibility", "hidden");
-    G.counter.setAttribute("transform", `translate(0 ${f2((H + 30) * gl)})`);
-    G.counter.querySelectorAll(":scope > g").forEach((n) => n.setAttribute("visibility", "hidden"));
-    S.shop.setAttribute("transform", `translate(0 ${f2(-(H + 30) * (1 - gl))})`);
-    // the gold stand, all at the cake's own tilt: the stem and foot grow below the plate as it tips
-    S.ped.setAttribute("transform", `translate(${CX} ${f2(plateY + thk)}) scale(${f2(sc)} ${f2(sc * u)})`);
-    S.ped.setAttribute("visibility", u > 0.02 ? "visible" : "hidden");
-    S.plateSide.setAttribute("transform", `translate(${CX} ${f2(plateY + (u > 0.02 ? thk : 7))}) scale(${f2(prx / 100)} ${f2(prx * q / 100)})`);
-    S.plate.setAttribute("transform", `translate(${CX} ${f2(plateY)}) scale(${f2(prx / 100)} ${f2(prx * q / 100)})`);
-    // the cake's side wall: copies of its outline, stepped down
-    S.copies.forEach(([a, b], j) => { const tr = `translate(${CX} ${f2(cy + (h * j) / 9)}) scale(${f2(sc * kk)} ${f2(sc * kk * q)})`; a.setAttribute("transform", tr); b.setAttribute("transform", tr); });
-    S.sideInk.setAttribute("visibility", u > 0.02 ? "visible" : "hidden"); S.sideFill.setAttribute("visibility", u > 0.02 ? "visible" : "hidden");
-    S.top.setAttribute("transform", `translate(${CX} ${f2(cy)}) scale(${f2(sc * kk)} ${f2(sc * kk * q)}) rotate(${f2(th)})`);
-    // piping round the rim, one dot at a time
-    const n = S.dots.length;
-    S.dots.forEach(([x, y, c], i) => {
-      const t0 = T.dots0 + (i / n) * (T.dots1 - T.dots0 - 0.2), pp = popc((t - t0) / 0.22);
-      c.setAttribute("cx", f2(CX + x * sc * kk)); c.setAttribute("cy", f2(cy + y * sc * kk * q)); c.setAttribute("r", f2(4.6 * sc * pp));
+    const p = P(), kk = k(), wk = WIN_K[p.size] || 1.2;
+    // the order card is unclipped and lifted away, then the cake steps forward on its stand
+    G.order.setAttribute("transform", orderAt(ease(t / T.away)));
+    const g = ease((t - T.spin0) / (T.tilt1 - T.spin0)), sc = lerp(1, wk / kk, g);
+    G.stage.setAttribute("transform", `translate(${CX} ${f2(lerp(CY, WIN_CY, g))}) scale(${f2(sc)})`);
+    // a warm glow rises behind it, and swells a little near the end
+    const gl = ease((t - T.tilt0) / (T.tilt1 - T.tilt0)), sw = 1 + 0.05 * ease((t - T.glide0) / (T.glide1 - T.glide0));
+    G.glow.setAttribute("visibility", gl > 0 ? "visible" : "hidden");
+    G.glow.setAttribute("rx", f2(190 * gl * sw)); G.glow.setAttribute("ry", f2(140 * gl * sw));
+    // the toppings land one at a time, dropping in with a little pop
+    const n = S.order.length;
+    S.order.forEach((o, i) => {
+      const t0 = T.dots0 + (i / n) * (T.dots1 - T.dots0 - 0.2), pp = popc((t - t0) / 0.26), drop = 1 - ease((t - t0) / 0.2);
+      o.w.setAttribute("visibility", pp > 0 ? "visible" : "hidden");
+      o.w.setAttribute("transform", `translate(${f2(o.x)} ${f2(o.y - 34 * drop)})`);
+      o.inner.setAttribute("transform", `scale(${f2(o.sc * pp)})`);
     });
-    // three candles rise, then light left to right
-    const rise = ease((t - T.rise0) / (T.rise1 - T.rise0));
-    S.candles.forEach((c, i) => {
-      c.w.setAttribute("transform", `translate(${f2(CX + c.x * sc * kk)} ${f2(cy + c.y * sc * kk * q)}) scale(${f2(sc)})`);
-      c.w.setAttribute("visibility", rise > 0 ? "visible" : "hidden");
-      c.stick.setAttribute("transform", `scale(1 ${f2(rise)})`);
-      const fp = popc((t - T.light[i]) / 0.3);
-      c.fl.setAttribute("transform", `translate(0 -35) scale(${f2(fp)}) translate(0 35)`);
-      c.fl.setAttribute("visibility", fp > 0 ? "visible" : "hidden");
+    // three sparkles, then the last two with the closing chord
+    const at = [T.light[0], T.light[1], T.light[2], T.name0, T.box0];
+    S.sparks.forEach((sp, i) => { const pp = popc((t - at[i]) / 0.3); sp.w.setAttribute("visibility", pp > 0 ? "visible" : "hidden"); sp.w.setAttribute("transform", `translate(${sp.x} ${f2(sp.y)}) scale(${f2(pp)})`); });
+    // a little icing sugar falls over the finished cake
+    const top = WIN_CY - 100 * wk * SQ;
+    G.grains.forEach((c, i) => {
+      const t0 = T.dome0 + (i % 7) * 0.09, u = (t - t0) / 1.1;
+      if (u <= 0 || u >= 1 || t > T.end) { c.setAttribute("opacity", 0); return; }
+      c.setAttribute("fill", S.cream); c.setAttribute("cx", f2(CX + (((i * 53) % 13) - 6) * 15));
+      c.setAttribute("cy", f2(top - 30 + u * (70 + (i % 4) * 14))); c.setAttribute("opacity", f2(Math.sin(u * Math.PI)));
     });
-    // the glass dome lowers onto the plate
-    const dd = ease((t - T.dome0) / (T.dome1 - T.dome0));
-    S.dome.setAttribute("transform", `translate(${CX} ${f2(plateY)}) scale(${f2(sc)})`);
-    S.domeIn.setAttribute("transform", `translate(0 ${f2(-320 * (1 - dd))})`);
-    S.dome.setAttribute("visibility", t >= T.dome0 ? "visible" : "hidden");
-    // the name card and the gold-foil box on the shelf
-    const np = popc((t - T.name0) / 0.35), bp = popc((t - T.box0) / 0.35);
-    S.name.setAttribute("transform", `translate(98 ${SHELF + 24})`); S.nameIn.setAttribute("transform", `scale(${f2(np)})`);
-    S.box.setAttribute("transform", `translate(304 ${SHELF + 34})`); S.boxIn.setAttribute("transform", `scale(${f2(bp)})`);
-    S.name.setAttribute("visibility", np > 0 ? "visible" : "hidden"); S.box.setAttribute("visibility", bp > 0 ? "visible" : "hidden");
   }
   function finishedLook() {
     stopShow(); buildStage(); render(T.end + 1); showCard();
@@ -422,12 +403,12 @@
     const p = P();
     $("dock").hidden = true; $("served").hidden = false;
     $("served-title").textContent = p.name;
-    $("served-line").textContent = `${p.ans.length} layers · ${HOUSE_CLOCK.fmt(game.t)}${game.hints ? ` · ${game.hints} ${game.hints === 1 ? "hint" : "hints"}` : ""}`;
+    $("served-line").textContent = `${p.ans.length} layers · ${DIFF_NAME[p.diff]} · ${HOUSE_CLOCK.fmt(game.t)}${game.hints ? ` · ${game.hints} ${game.hints === 1 ? "hint" : "hints"}` : ""}`;
     HOUSE_CLOCK.bestLine($("served-best"), game.t, game.prevBest);
     cardAt = performance.now(); tip(""); fitBoard();
   }
   let cardAt = 0;
-  function admire() { $("served").hidden = true; tip("Tap the window to see the card again.", 2600); fitBoard(); }
+  function admire() { $("served").hidden = true; tip("Tap the cake to see the card again.", 2600); fitBoard(); }
   function win() {
     stopShow(); Sfx.stopWin(); tip("");
     const toCard = () => { stopShow(); if (game && game.solved) { render(T.end + 1); showCard(); Sfx.chime(); $("next-btn").focus({ preventScroll: true }); } };
@@ -435,7 +416,7 @@
     const LEAD = 0.55;   // the last layer settles first
     if (reduceMotion()) { render(T.end + 1); setTimeout(toCard, 700); return; }
     render(-LEAD);
-    Sfx.win(Object.assign({ lead: LEAD, n: S.dots.length }, T));
+    Sfx.win(Object.assign({ lead: LEAD, n: S.order.length }, T));
     const t0 = performance.now(), timers = [];
     const frame = () => { const t = (performance.now() - t0) / 1000 - LEAD; render(t); if (t >= T.end) { toCard(); return; } show.raf = requestAnimationFrame(frame); };
     const GRACE = 1200;   // ms: taps and keys are ignored this long, then the "Tap to skip" chip shows
@@ -465,9 +446,9 @@
 
   /* ---------- how to play ---------- */
   function howPicture() {
-    const demo = { cake: "round", base: 1, st: [{ k: "rosette", r: 76, n: 6, c: 2, rot: 30 }, { k: "lace", r: 58, n: 12, holes: true, c: 3 }, { k: "flower", r: 34, n: 5, c: 5 }] };
-    const card = (i, x) => `<g transform="translate(${x} 22)"><rect width="56" height="66" rx="8" fill="#fffaf3" stroke="#d9a84a" stroke-width="3"/><g transform="translate(28 33) scale(0.24)">${ART.layer(ICING.geom(demo.st[i]), ART.colOf(demo.st[i]))}</g><circle cx="52" cy="4" r="10" fill="#fffaf3" stroke="${OL}" stroke-width="2.2"/><text x="52" y="8.5" text-anchor="middle" font-weight="700" font-size="12" fill="#5a4636">${i + 1}</text></g>`;
-    return `<svg viewBox="0 0 300 140" aria-hidden="true"><rect width="300" height="140" rx="12" fill="#efe9e2"/>${card(0, 10)}${card(1, 72)}${card(2, 134)}` +
+    const demo = { fl: "berry", cake: "round", base: 0, st: [{ k: "rosette", r: 76, n: 6, c: 3, rot: 30 }, { k: "lace", r: 58, n: 12, holes: true, c: 0 }, { k: "ruffles", r: 0, n: 1, rr: 26, c: 1 }] };
+    const card = (i, x) => `<g transform="translate(${x} 22)"><rect width="56" height="66" rx="8" fill="#f8f1e4" stroke="${OL}" stroke-width="2.4"/><g transform="translate(28 33) scale(0.24)">${ART.layer(ICING.geom(demo.st[i]), ART.colOf(demo, demo.st[i]))}</g><circle cx="52" cy="4" r="10" fill="#fffaf3" stroke="${OL}" stroke-width="2.2"/><text x="52" y="8.5" text-anchor="middle" font-weight="700" font-size="12" fill="#5a4636">${i + 1}</text></g>`;
+    return `<svg viewBox="0 0 300 140" aria-hidden="true"><rect width="300" height="140" rx="12" fill="#ece4d6"/>${card(0, 10)}${card(1, 72)}${card(2, 134)}` +
       `<path d="M198 62h18" stroke="${OL}" stroke-width="3" stroke-linecap="round"/><path d="M212 54l8 8-8 8" fill="none" stroke="${OL}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` +
       `<g transform="translate(260 70) scale(0.36)">${ART.cakeTop(demo, [0, 1, 2])}</g></svg>`;
   }
@@ -541,7 +522,7 @@
     if (SIZE_NAME[Q.get("size")]) store.size = Q.get("size");
     if (DIFF_NAME[Q.get("diff")]) store.diff = Q.get("diff");
     syncPickers();
-    const p = ICING.make(store.size, store.diff, +(Q.get("seed") || 4242));
+    const p = ICING.make(store.size, store.diff, +(Q.get("seed") || 4242), Q.get("fl"));
     const g = freshGame(p);
     if (DEMO === "mid") g.layers = p.ans.slice(0, Math.ceil(p.ans.length / 2));
     else if (DEMO === "near") g.layers = p.ans.slice(0, p.ans.length - 1);
