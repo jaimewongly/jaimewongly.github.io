@@ -190,7 +190,6 @@ button { font: inherit; color: inherit; }
 .wincard .big { font-size: 30px; font-weight: 600; color: var(--title); line-height: 1.05; margin-top: 2px; }
 .wincard .sub { font-size: 15px; color: var(--soft); margin-top: 2px; }
 .wtime { font-size: 24px; font-weight: 600; margin-top: 4px; }
-.wbest { font-size: 14px; color: #3f7d2c; min-height: 18px; }
 .wbtns { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
 
 @media (max-width: 480px) {
@@ -271,7 +270,6 @@ body > .hf { padding-top: calc(14px + min(3px, env(safe-area-inset-top) * 100));
   .wincard .big { font-size: 36px; }
   .wincard .sub { font-size: 17px; }
   .wtime { font-size: 28px; }
-  .wbest { font-size: 16px; }
   .wbtns .btn { font-size: 18px; padding: 8px 16px; }
 }
 

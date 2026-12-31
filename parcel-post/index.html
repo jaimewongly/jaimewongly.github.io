@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
   <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
-  <link rel="stylesheet" href="css/style.css?v=20261230cons">
+  <link rel="stylesheet" href="css/style.css?v=20261230fix">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
     .hf { --hf-title: #e0574b; } /* Parcel Post: its own red title on the house plate */
@@ -115,7 +115,7 @@
       <div class="big" id="win-title">All wrapped up!</div>
       <div class="sub" id="win-what">7×7 · Medium</div>
       <div class="wtime" id="win-time">0:00</div>
-      <div class="wbest" id="win-best"></div>
+      <div class="hs-best-line" id="win-best" hidden></div>
       <div class="wbtns"><button class="btn" id="admire-btn">Admire it</button><button class="btn primary" id="next-btn">Next sheet →</button></div>
     </div>
   </div>
@@ -128,7 +128,7 @@
   <script src="js/art.js?v=20261225glow"></script>
   <script src="js/gen.js?v=1"></script>
   <script src="js/sound.js?v=20261227wake"></script>
-  <script src="js/game.js?v=20261230bests"></script>
+  <script src="js/game.js?v=20261230fixb"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
