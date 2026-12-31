@@ -388,7 +388,7 @@
     const lap = celebrate();
     say(`Solved! Every ${A.words.bead} is on the ${A.words.loop}.`);
     $("win-time").textContent = `Time: ${fmt(t)}`;
-    $("win-best").textContent = newBest ? (prevBest ? "A new best time!" : "Your first one at this size!") : `Best: ${fmt(prevBest)}`;
+    HOUSE_CLOCK.bestLine($("win-best"), t / 1000, prevBest ? prevBest / 1000 : null);   // the house "New best time!" line, only on a real new best (prevBest: ms, before this win)
 
     // the card comes up once the rainbow has drawn, the blimp has sailed its first lap and the last cloud
     // has settled back; a tap or key during the show brings it at once, rainbow whole and the blimp parked
