@@ -315,10 +315,7 @@ body::before, body::after { content: none; }
 .cell.given.m { background-color: #d9d6fb; }
 .cell.dawn.s { background-color: #ffe39a; }
 .cell.dawn.m { background-color: #d9d6fb; }
-/* the glass sheen: two flat light strokes in the top corner of every pane (over the piece, never in the way of a tap) */
-.cell::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(135deg, rgba(255,252,244,.8) 0, rgba(255,252,244,.8) 9%, transparent 9%, transparent 15%, rgba(255,252,244,.5) 15%, rgba(255,252,244,.5) 19%, transparent 19%); }
-.cell.nt::after { opacity: .35; }
+/* (the glass sheen strokes on every pane were taken off 2026-12-31: Jaime doesn't like gleam effects) */
 /* a resting button stays solid cream over the hills (no see-through green) */
 .btn:disabled { opacity: 1; background: #f3e9db; color: #b19c88; border-color: #b9987c; box-shadow: 0 3px 0 #e3cdb4; }
 .btn:disabled svg { opacity: .55; }
@@ -345,3 +342,18 @@ body { overflow-x: clip; }
 .cell { background-color: #e8f1ff; box-shadow: inset 0 0 0 1.5px #8a5a34; }
 .cell.given.s, .cell.dawn.s { background-color: #ffde85; }
 .cell.given.m, .cell.dawn.m { background-color: #d3cffc; }
+
+/* ---------- clarity (2026-12-31 c) ----------
+   Every sun sits on the same warm tint and every moon on the same lilac, whether it was there from the start or you
+   put it there (before, only the starting pieces were tinted, so suns and moons each came in two looks). A starting
+   piece is marked instead by a small brass pin in its top-left corner and a slightly bolder pane edge: fixed in place. */
+.cell.s { background-color: #ffde85; }
+.cell.m { background-color: #d3cffc; }
+.cell.soft:not(.given) { background-color: var(--oops-soft); }
+.cell.err { background-color: var(--oops); }
+.cell.given { box-shadow: inset 0 0 0 2.5px #8a5a34; }
+.cell.given.soft { box-shadow: inset 0 0 0 2.5px #8a5a34, inset 0 0 0 4.5px #f5b3bc; }
+.cell.given.err { box-shadow: inset 0 0 0 2.5px #8a5a34, inset 0 0 0 4.5px var(--oops-line); }
+.cell.given::before { content: ""; position: absolute; left: 7%; top: 7%; width: max(6px, 17%); aspect-ratio: 1; box-sizing: border-box;
+  border-radius: 50%; background: #e0b04a; border: max(1.5px, calc(var(--cell) * .035)) solid var(--outline); pointer-events: none; z-index: 1; }
+.cell.nt::before { opacity: .5; }

@@ -73,8 +73,8 @@ window.ART = (() => {
       face = eye(16.3, 19.6) + eye(23.7, 19.6) +
         g(`<path d="M18 22.8 Q20 25 22 22.8" fill="none"/>`, 1.5);
     }
-    const shine = `<path d="M12.6 15.6 Q14 12.4 17.4 11.4" fill="none" stroke="#fff0b8" stroke-width="1.6" stroke-linecap="round"/>`;
-    return svg(g(`<path d="${rays2}" fill="#ffcf5c"/><path d="${rays}" fill="${RAY}"/><circle cx="20" cy="20" r="12" fill="${SUN}"/>`) + shine + cheeks + face, "pc sun " + mood);
+    // (no shine stroke on the sun: Jaime doesn't like gleam effects, 2026-12-31)
+    return svg(g(`<path d="${rays2}" fill="#ffcf5c"/><path d="${rays}" fill="${RAY}"/><circle cx="20" cy="20" r="12" fill="${SUN}"/>`) + cheeks + face, "pc sun " + mood);
   };
 
   // The face sits in the middle of the crescent's fat part, eyes level.
