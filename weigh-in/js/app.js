@@ -497,8 +497,8 @@
     $("finish-title").textContent = t.winTitle;
     $("finish-line").textContent = `The ${champ.name.toLowerCase()} weighs ${champ.w}, the heaviest of ${list.length}.`;
     HOUSE_CLOCK.bestLine($("finish-best"), game.t | 0, game.prevBest || null);
-    $("finish-pic").innerHTML = `<svg viewBox="0 0 150 120" aria-hidden="true"><ellipse cx="66" cy="110" rx="46" ry="7" fill="#e6dccb"/>` +
-      `<image href="${champ.src}" x="16" y="8" width="100" height="100"/>${t.prize(122, 34, 1)}</svg>`;
+    $("finish-pic").innerHTML = `<svg viewBox="0 0 150 120" aria-hidden="true">` + (t.cardPic ? t.cardPic(champ) :
+      `<ellipse cx="66" cy="110" rx="46" ry="7" fill="#e6dccb"/><image href="${champ.src}" x="16" y="8" width="100" height="100"/>${t.prize(122, 34, 1)}`) + `</svg>`;
     $("next-btn").textContent = t.nextWord; $("next2-btn").textContent = t.nextWord;
     $("finish-modal").hidden = false; $("after").hidden = true; cardAt = performance.now();
     $("next-btn").focus({ preventScroll: true });
