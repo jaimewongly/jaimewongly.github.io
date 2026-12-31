@@ -66,6 +66,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn.primary:active:not(:disabled) { box-shadow: 0 1px 0 var(--accent-ledge); }
 .btn:disabled { opacity: .45; }
 .btn:focus-visible, .pl:focus-visible, .env:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+/* the iPad (iPad sweep 2026-12-31): bigger plane picker, buttons and pills, so they don't look lost in the corners */
+@media (min-width: 700px) and (min-height: 700px) {
+  .planes { gap: 10px; } .tools { gap: 10px; } .bar { padding: 0 16px calc(16px + env(safe-area-inset-bottom)); }
+  .pl { width: 92px; height: 86px; font-size: 17px; border-radius: 20px; } .pl svg { width: 64px; height: auto; } .pl .tip { width: 28px; height: 28px; }
+  .btn { min-height: 60px; font-size: 20px; padding: 0 22px; } .btn.icon { width: 62px; } .btn.icon i, .btn.icon svg { width: 32px; height: 32px; }
+  .pill { font-size: 18px; padding: 4px 14px; } .say { font-size: 19px; top: 62px; } .hud { top: 12px; }
+  .loop-chip { bottom: calc(116px + env(safe-area-inset-bottom)); font-size: 19px; }
+}
 @media (max-width: 359px) { .pl { width: 58px; font-size: 12.5px; } .btn.icon { width: 42px; min-height: 42px; } .pill { font-size: 13px; padding: 2px 8px; } }
 
 /* ---------- the cards ---------- */
