@@ -966,10 +966,14 @@
       const x = r() < 0.5 ? 4 + r() * w * 0.1 : w - 4 - r() * w * 0.1, y = r() * h;
       s += `<path d="M${(x - 8).toFixed(0)} ${y.toFixed(0)}q8 -4 16 0" fill="none" stroke="#3a4b73" stroke-width="2" stroke-linecap="round"/>`;
     }
-    for (let k = 0, t = 0; k < Math.round((w * h) / 9000) && t < 600; t++) {
-      const x = 8 + r() * (w - 16), y = 8 + r() * (h - 16);
-      if (hit(x - 5, y - 6, x + 5, y + 6, 6)) continue;
-      s += `<path transform="translate(${x.toFixed(0)} ${y.toFixed(0)})" d="M0 -4L1 -1L4 0L1 1L0 4L-1 1L-4 0L-1 -1Z" fill="${["#6f90c8", "#8c7fc0", "#5f9fc0"][k % 3]}"/>`;
+    // the sparkles (bigger, 2026-12-31: Jaime loves them): four-point stars in three sizes, a few with a tiny one beside
+    const sparkle = (x, y, rr, col) => `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" d="M0 ${-rr}Q${(rr * 0.16).toFixed(1)} ${(-rr * 0.16).toFixed(1)} ${rr} 0Q${(rr * 0.16).toFixed(1)} ${(rr * 0.16).toFixed(1)} 0 ${rr}Q${(-rr * 0.16).toFixed(1)} ${(rr * 0.16).toFixed(1)} ${-rr} 0Q${(-rr * 0.16).toFixed(1)} ${(-rr * 0.16).toFixed(1)} 0 ${-rr}Z" fill="${col}"/>`;
+    for (let k = 0, t = 0; k < Math.round((w * h) / (big ? 26000 : 14000)) && t < 1500; t++) {
+      const rr = (big ? 1.4 : 1) * [6, 8, 10.5][k % 3] * (t > 900 ? 0.7 : 1), x = 6 + r() * (w - 12), y = 6 + r() * (h - 12);
+      if (hit(x - rr, y - rr, x + rr, y + rr, 3)) continue;
+      const col = ["#8fd8f0", "#b9a6ec", "#ffe08a", "#9fc4f4"][k % 4];
+      s += sparkle(x, y, rr, col);
+      if (k % 3 === 2) s += sparkle(x + rr * 1.2, y - rr * 0.9, rr * 0.4, col);
       k++;
     }
     // the cave roof along the top: a bumpy band of dark rock with stalactites of its own

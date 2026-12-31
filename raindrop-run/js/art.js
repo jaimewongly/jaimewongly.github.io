@@ -40,7 +40,7 @@ window.ART = (function () {
     let s = tile(TILE, true) + `<rect x="-34" y="-35" width="68" height="64" rx="10" fill="none" stroke="#5f78ab" stroke-width="2.2" stroke-dasharray="6 7" stroke-linecap="round"/>`;
     const dv = Math.imul(Math.abs(v | 0) + 11, 2654435761) >>> 0;
     // a tiny crystal glint in a corner (lilac or gold, never blue, so it is never read as a drip)
-    if (dv % 5 === 2) { const [x, y] = [[26, -26], [-27, 24], [25, 22], [-26, -25]][(dv >>> 3) % 4]; s += `<path transform="translate(${x} ${y})" d="M0 -7L4 0L0 6L-4 0Z" fill="${(dv >>> 6) % 2 ? "#c8b6f2" : "#ffd27a"}" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>`; }
+    if (dv % 5 === 2) { const [x, y] = [[27, -27], [-27, 25], [27, 24], [-27, -27]][(dv >>> 3) % 4]; s += `<path transform="translate(${x} ${y})" d="M0 -10Q1.6 -1.6 10 0Q1.6 1.6 0 10Q-1.6 1.6 -10 0Q-1.6 -1.6 0 -10Z" fill="${(dv >>> 6) % 2 ? "#c8b6f2" : "#ffd27a"}" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>`; }
     const k = v % 4;
     if (k === 1) { const [x, y] = [[-30, 30], [28, 30], [30, -28]][v % 3]; s += `<ellipse cx="${x}" cy="${y}" rx="5" ry="3.4" fill="#4a5f8f" stroke="#22325a" stroke-width="1.4"/><ellipse cx="${x + 7}" cy="${y + 2}" rx="3" ry="2.2" fill="#4a5f8f" stroke="#22325a" stroke-width="1.2"/>`; }
     else if (k === 3) { const [x, y] = [[26, 30], [-28, -28], [-30, 30]][v % 3]; s += `<path d="M${x - 6} ${y}q6 -4 12 0" fill="none" stroke="#405584" stroke-width="2.4" stroke-linecap="round"/>`; }
